@@ -13,9 +13,10 @@ of a positive actual face makes the fans disjoint, including at the ear
 chord.  The integer lifts then force one complete turn of the core.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -115,7 +116,7 @@ theorem fan_face_positive (hB : D.B=14) (hk : C.cycle.length=7)
   have hface := O.positive_cross_face_step C hB hk i _ hstop f hf
   rw [← O.advance_succ] at hface
   refine ⟨f,hface,?_⟩
-  obtain ⟨z,haz,hoz,hfz,hop,_⟩ := ActualFace.next_positive_edges f _ hf
+  obtain ⟨z,haz,hoz,hfz,hop,_⟩ := DiskCovering.N22.Lower.Classification.ActualFace.next_positive_edges f _ hf
   have hz : z∈f.val := by rw [hfz]; simp
   rw [hface] at hz
   simp only [Finset.mem_insert,Finset.mem_singleton] at hz
@@ -229,8 +230,8 @@ theorem actual_fan (hB : D.B=14) (hk : C.cycle.length=7)
   obtain ⟨t,_,rfl⟩ := Finset.mem_image.mp ho
   have ht : t.val≤O.fanSteps C i := by omega
   have hadj := O.fan_neighbor C hB hk i t.val ht
-  obtain ⟨f,hf,ho⟩ := InteriorVoronoiDegree.neighbor_has_face D.normalizedCover
-    (C.vertex_is_interior i) (InteriorVoronoiDegree.mem_neighbors.mpr hadj)
+  obtain ⟨f,hf,ho⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face D.normalizedCover
+    (C.vertex_is_interior i) (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hadj)
   exact ⟨f,hf,ho⟩
 
 theorem fanOwners_card (i : Fin C.cycle.length) :
@@ -302,4 +303,4 @@ theorem fanSteps_le_three (hB : D.B=14) (hk : C.cycle.length=7)
 
 end OwnerCoreCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

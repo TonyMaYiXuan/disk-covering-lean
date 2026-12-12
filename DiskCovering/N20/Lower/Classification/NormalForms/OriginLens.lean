@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N20.Lower.Forest.RawTreeAdapter
+public import DiskCovering.N20.Lower.Residual.RawTreeAdapter
 
 @[expose] public section
 
@@ -8,9 +8,10 @@ public import DiskCovering.N20.Lower.Forest.RawTreeAdapter
 This file is only the pure finite function.  Its continuous semantics is
 proved separately from the same root center and actual face witnesses. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.OriginLens
+namespace DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
+open Geometry.Basic (length)
 
-open Forest
+open Residual.Forest
 
 def D : ℤ := 10000000
 def A : ℤ := 873043
@@ -159,4 +160,4 @@ def originAccept (B : ℕ) (neighbors : Array (List ℕ)) (base : RawMatrix) : B
 theorem empty_choice (B : ℕ) (base : RawMatrix) : originChoice B [] base = true := by
   simp [originChoice,neighborList]
 
-end DiskCovering.N20.Classification.NormalForms.OriginLens
+end DiskCovering.N20.Lower.Classification.NormalForms.OriginLens

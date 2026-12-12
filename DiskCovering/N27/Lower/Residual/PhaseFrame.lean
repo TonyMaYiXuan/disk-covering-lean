@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.CompetitorGeometry
-public import DiskCovering.Certificate.Interval.CyclicAngleTransport
+public import DiskCovering.Energy.Graph.CyclicAngleTransport
 
 @[expose] public section
 
@@ -14,11 +14,11 @@ to the actual cyclic gaps, whose sum is one turn. All endpoints of the source
 domain are retained. Centers, anchors and common witnesses undergo one common
 plane isometry.
 -/
-namespace DiskCovering.N27.Residual.PhaseFrame
+namespace DiskCovering.N27.Lower.Residual.PhaseFrame
 
 open scoped BigOperators
-open SourcePathDomain PathDomain RelativeBoundaryAngle UnitDiskVoronoi
-open Exact.CyclicAngleTransport
+open DiskCovering.N27.Lower.Residual.SourcePathDomain DiskCovering.N27.Lower.Residual.PathDomain DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
+open Energy.Graph.Exact.CyclicAngleTransport
 
 noncomputable section
 
@@ -53,17 +53,17 @@ theorem prefixAt_succ {B : ℕ} (gap : Fin B → ℝ) (count : ℕ) (hcount : co
   rw [Finset.sum_add_distrib,hsingle]
 
 theorem prefix_eq_prefixAt {B : ℕ} (gap : Fin B → ℝ) (i : Fin B) :
-    Exact.CyclicAngleTransport.anglePrefix gap i=prefixAt gap i.val := by
+    Energy.Graph.Exact.CyclicAngleTransport.anglePrefix gap i=prefixAt gap i.val := by
   change (∑ k : Fin B, if 0 ≤ k.val ∧ k.val < i.val then gap k else 0) = _
   simp [prefixAt]
 
 def gaps {B : ℕ} (turn : Fin B → ℝ) (i : Fin B) : ℝ :=
-  forwardSpan turn i (Cyclic.next i)
+  forwardSpan turn i (SourcePathDomain.Cyclic.next i)
 
 theorem next_castSucc {n : ℕ} (i : Fin n) :
-    Cyclic.next i.castSucc=i.succ := by
+    SourcePathDomain.Cyclic.next i.castSucc=i.succ := by
   apply Fin.ext
-  simp [Cyclic.next,Nat.mod_eq_of_lt (show i.val+1<n+1 by omega)]
+  simp [SourcePathDomain.Cyclic.next,Nat.mod_eq_of_lt (show i.val+1<n+1 by omega)]
 
 theorem prefix_gaps {n : ℕ} (turn : Fin (n+1) → ℝ) (i : Fin (n+1)) :
     prefixAt (gaps turn) i.val=turn i-turn 0 := by
@@ -87,9 +87,9 @@ theorem gaps_sum {n : ℕ} (hn : 0<n) (turn : Fin (n+1) → ℝ) :
   have hprefix := prefix_gaps turn (Fin.last n)
   change prefixAt (gaps turn) n=turn (Fin.last n)-turn 0 at hprefix
   rw [prefixAt_full,hl,hprefix] at hp
-  have hnext : Cyclic.next (Fin.last n)=(0 : Fin (n+1)) := by
+  have hnext : SourcePathDomain.Cyclic.next (Fin.last n)=(0 : Fin (n+1)) := by
     apply Fin.ext
-    simp [Cyclic.next]
+    simp [SourcePathDomain.Cyclic.next]
   have hwrap : wrap (Fin.last n) (0 : Fin (n+1))=1 := by simp [wrap,hn]
   have hlast : gaps turn (Fin.last n)=turn 0-turn (Fin.last n)+1 := by
     simp only [gaps,hnext,forwardSpan,hwrap,Rat.cast_one]
@@ -98,11 +98,11 @@ theorem gaps_sum {n : ℕ} (hn : 0<n) (turn : Fin (n+1) → ℝ) :
 
 theorem prefix_forwardSpan {n : ℕ} (hn : 0<n) (gap : Fin (n+1) → ℝ)
     (hsum : ∑ i,gap i=1) (i : Fin (n+1)) :
-    forwardSpan (fun j => prefixAt gap j.val) i (Cyclic.next i)=gap i := by
+    forwardSpan (fun j => prefixAt gap j.val) i (SourcePathDomain.Cyclic.next i)=gap i := by
   by_cases hi : i.val+1<n+1
-  · have hnext : (Cyclic.next i).val=i.val+1 := by
-      simp [Cyclic.next,Nat.mod_eq_of_lt hi]
-    have hw : wrap i (Cyclic.next i) = 0 := by
+  · have hnext : (SourcePathDomain.Cyclic.next i).val=i.val+1 := by
+      simp [SourcePathDomain.Cyclic.next,Nat.mod_eq_of_lt hi]
+    have hw : wrap i (SourcePathDomain.Cyclic.next i) = 0 := by
       unfold wrap
       rw [hnext]
       have hnot : ¬ (i.val + 1 < i.val) := by omega
@@ -115,9 +115,9 @@ theorem prefix_forwardSpan {n : ℕ} (hn : 0<n) (gap : Fin (n+1) → ℝ)
   · have hiLast : i.val=n := by omega
     have hiEq : i=Fin.last n := Fin.ext hiLast
     subst i
-    have hnext : Cyclic.next (Fin.last n)=(0 : Fin (n+1)) := by
+    have hnext : SourcePathDomain.Cyclic.next (Fin.last n)=(0 : Fin (n+1)) := by
       apply Fin.ext
-      simp [Cyclic.next]
+      simp [SourcePathDomain.Cyclic.next]
     have hp := prefixAt_succ gap n (by omega : n<n+1)
     have hl : (⟨n,by omega⟩ : Fin (n+1))=Fin.last n := rfl
     rw [prefixAt_full,hsum,hl] at hp
@@ -125,48 +125,48 @@ theorem prefix_forwardSpan {n : ℕ} (hn : 0<n) (gap : Fin (n+1) → ℝ)
       wrap,hn,ite_true,Rat.cast_one]
     linarith
 
-def turn {n : ℕ} (frame : Exact.CyclicAngleTransport.Data (n+1))
+def turn {n : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1))
     (original : Fin (n+1) → ℝ) (i : Fin (n+1)) : ℝ :=
-  Exact.CyclicAngleTransport.anglePrefix (fun j => gaps original (frame.gap j)) i
+  Energy.Graph.Exact.CyclicAngleTransport.anglePrefix (fun j => gaps original (frame.gap j)) i
 
-def coordinates {n : ℕ} (frame : Exact.CyclicAngleTransport.Data (n+1))
+def coordinates {n : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1))
     (original : Fin (n+1) → ℝ) (i : Fin n) : ℝ := turn frame original i.succ
 
-theorem turn_zero {n : ℕ} (frame : Exact.CyclicAngleTransport.Data (n+1))
+theorem turn_zero {n : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1))
     (original : Fin (n+1) → ℝ) : turn frame original 0=0 := by
   simp [turn,prefix_eq_prefixAt,prefixAt_zero]
 
-theorem turns_coordinates {n : ℕ} (frame : Exact.CyclicAngleTransport.Data (n+1))
+theorem turns_coordinates {n : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1))
     (original : Fin (n+1) → ℝ) :
-    SourcePhysical.turns (coordinates frame original)=turn frame original := by
+    DiskCovering.N27.Lower.Residual.SourcePhysical.turns (coordinates frame original)=turn frame original := by
   funext i
   refine Fin.cases ?_ (fun _ => rfl) i
   exact (turn_zero frame original).symm
 
 /-- The same finite Data/check preserves the FULL closed turn domain. -/
-theorem domain {n : ℕ} (hn : 0<n) (frame : Exact.CyclicAngleTransport.Data (n+1))
+theorem domain {n : ℕ} (hn : 0<n) (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1))
     (checked : frame.check=true) (original : Fin (n+1) → ℝ)
-    (hdomain : Cyclic.Domain original) : Cyclic.Domain (turn frame original) := by
-  have valid := Exact.CyclicAngleTransport.Data.check_sound checked
+    (hdomain : SourcePathDomain.Cyclic.Domain original) : SourcePathDomain.Cyclic.Domain (turn frame original) := by
+  have valid := Energy.Graph.Exact.CyclicAngleTransport.Data.check_sound checked
   have hsum : (∑ i,gaps original (frame.gap i))=1 := by
     rw [frame.sum_gap valid]
     exact gaps_sum hn original
   intro i
-  have hid : forwardSpan (turn frame original) i (Cyclic.next i)=
+  have hid : forwardSpan (turn frame original) i (SourcePathDomain.Cyclic.next i)=
       gaps original (frame.gap i) := by
-    change forwardSpan (fun j => Exact.CyclicAngleTransport.anglePrefix
-      (fun k => gaps original (frame.gap k)) j) i (Cyclic.next i) = _
+    change forwardSpan (fun j => Energy.Graph.Exact.CyclicAngleTransport.anglePrefix
+      (fun k => gaps original (frame.gap k)) j) i (SourcePathDomain.Cyclic.next i) = _
     simp_rw [prefix_eq_prefixAt]
     exact prefix_forwardSpan hn (fun j => gaps original (frame.gap j)) hsum i
   rw [hid]
   exact hdomain (frame.gap i)
 
 theorem turn_identity {n : ℕ} (hn : 0<n)
-    (frame : Exact.CyclicAngleTransport.Data (n+1)) (checked : frame.check=true)
+    (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1)) (checked : frame.check=true)
     (original : Fin (n+1) → ℝ) (i : Fin (n+1)) :
     turn frame original i=(frame.sign : ℝ)*(original (frame.anchor i)-original frame.base)+
       (frame.period i : ℝ) := by
-  have h := frame.prefix_identity (Exact.CyclicAngleTransport.Data.check_sound checked)
+  have h := frame.prefix_identity (Energy.Graph.Exact.CyclicAngleTransport.Data.check_sound checked)
     (gaps original) i
   rw [gaps_sum hn original] at h
   simp_rw [prefix_eq_prefixAt,prefix_gaps] at h
@@ -175,22 +175,22 @@ theorem turn_identity {n : ℕ} (hn : 0<n)
   rw [h]
   ring
 
-def transformPoint {B : ℕ} (frame : Exact.CyclicAngleTransport.Data B)
+def transformPoint {B : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data B)
     (base : ℝ) (p : Point) : Point :=
-  Exact.CyclicAngleTransport.reflect frame.reverse (rotatePoint (-base) p)
+  Energy.Graph.Exact.CyclicAngleTransport.reflect frame.reverse (rotatePoint (-base) p)
 
-theorem transform_sqDist {B : ℕ} (frame : Exact.CyclicAngleTransport.Data B)
+theorem transform_sqDist {B : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data B)
     (base : ℝ) (p q : Point) :
     sqDist (transformPoint frame base p) (transformPoint frame base q)=sqDist p q := by
-  simp only [transformPoint,Exact.CyclicAngleTransport.sqDist_reflect,
-    CompetitorGeometry.sqDist_rotate]
+  simp only [transformPoint,Energy.Graph.Exact.CyclicAngleTransport.sqDist_reflect,
+    DiskCovering.N27.Lower.Residual.CompetitorGeometry.sqDist_rotate]
 
 theorem unitPoint_circle (θ : ℝ) :
-    unitPoint θ=Exact.CyclicAngleTransport.circle θ := by
-  simp [unitPoint,PolarChordDistance.polarPoint,Exact.CyclicAngleTransport.circle]
+    unitPoint θ=Energy.Graph.Exact.CyclicAngleTransport.circle θ := by
+  simp [unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,Energy.Graph.Exact.CyclicAngleTransport.circle]
 
 theorem unitPoint_turn (t : ℝ) : unitPoint (2*Real.pi*t)=boundaryPoint t := by
-  simp [unitPoint,PolarChordDistance.polarPoint,boundaryPoint]
+  simp [unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,boundaryPoint]
 
 theorem rotate_unitPoint (base t : ℝ) :
     rotatePoint (-base) (unitPoint (2*Real.pi*t))=unitPoint (2*Real.pi*(t-base)) := by
@@ -200,13 +200,13 @@ theorem rotate_unitPoint (base t : ℝ) :
 /-- Integer periods are removed only after the exact shared-turn identity;
 every transformed anchor uses the same reflection and the same base phase. -/
 theorem transform_anchor {n : ℕ} (hn : 0<n)
-    (frame : Exact.CyclicAngleTransport.Data (n+1)) (checked : frame.check=true)
+    (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1)) (checked : frame.check=true)
     (original : Fin (n+1) → ℝ) (i : Fin (n+1)) :
     transformPoint frame (original frame.base)
       (unitPoint (2*Real.pi*original (frame.anchor i)))=
       unitPoint (2*Real.pi*turn frame original i) := by
   rw [transformPoint,rotate_unitPoint,unitPoint_circle,unitPoint_circle]
-  rw [Exact.CyclicAngleTransport.reflect_circle,turn_identity hn frame checked]
+  rw [Energy.Graph.Exact.CyclicAngleTransport.reflect_circle,turn_identity hn frame checked]
   have hid : 2*Real.pi*((frame.sign : ℝ)*(original (frame.anchor i)-original frame.base)+
       (frame.period i : ℝ))=(frame.sign : ℝ)*(2*Real.pi*(original (frame.anchor i)-original frame.base))+
         (frame.period i : ℝ)*(2*Real.pi) := by ring
@@ -215,21 +215,21 @@ theorem transform_anchor {n : ℕ} (hn : 0<n)
   · exact (Real.cos_add_int_mul_two_pi _ _).symm
   · exact (Real.sin_add_int_mul_two_pi _ _).symm
 
-def transformPlacement {B k : ℕ} (frame : Exact.CyclicAngleTransport.Data B)
+def transformPlacement {B k : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data B)
     (base : ℝ) (p : Placement k) : Placement k where
   centerMap := p.centerMap
   anchors := fun i => transformPoint frame base (p.anchors i)
   faceWitness := fun i => transformPoint frame base (p.faceWitness i)
 
-theorem position {B k : ℕ} (frame : Exact.CyclicAngleTransport.Data B)
+theorem position {B k : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data B)
     (base : ℝ) (p : Placement k) (centers : Fin k → Point) (v : Hub ⊕ ℕ) :
     (transformPlacement frame base p).position (fun i => transformPoint frame base (centers i)) v=
       transformPoint frame base (p.position centers v) := by
   rcases v with (i | f) | i <;> rfl
 
-theorem premises {B k : ℕ} (frame : Exact.CyclicAngleTransport.Data B)
+theorem premises {B k : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Data B)
     (base : ℝ) (p : Placement k) (centers : Fin k → Point) (radius : ℝ)
-    (data : DiskCovering.N27.Residual.Data)
+    (data : DiskCovering.N27.Lower.Residual.Data)
     (h : p.Premises data centers radius) :
     (transformPlacement frame base p).Premises data
       (fun i => transformPoint frame base (centers i)) radius := by
@@ -241,4 +241,4 @@ theorem premises {B k : ℕ} (frame : Exact.CyclicAngleTransport.Data B)
 
 
 end
-end DiskCovering.N27.Residual.PhaseFrame
+end DiskCovering.N27.Lower.Residual.PhaseFrame

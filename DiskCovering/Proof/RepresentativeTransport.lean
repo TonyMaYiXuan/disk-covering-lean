@@ -4,9 +4,9 @@ public import DiskCovering.Proof.BranchRefutation
 
 @[expose] public section
 
-namespace DiskCovering.RepresentativeTransport
+namespace DiskCovering.Proof.RepresentativeTransport
 
-open BranchRefutation
+open DiskCovering.Proof.BranchRefutation
 
 variable {Case Index : Type*} {Model : ℝ → Type*}
   {Representative : Index → ℝ → Type*}
@@ -27,4 +27,4 @@ theorem excludes {R : ℝ} {realizes source : Domain Case Model}
   obtain ⟨i, target, htarget⟩ := transport ρ k model hρ hmodel hsource
   exact reject i ρ target hρ htarget
 
-end DiskCovering.RepresentativeTransport
+end DiskCovering.Proof.RepresentativeTransport

@@ -12,9 +12,10 @@ unique filling uses the nonempty selected face family.  Thus no Jordan or
 disk-topology assumption is inserted into the finite normal-form input.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles FiniteCycleFilling
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -31,9 +32,9 @@ theorem filling_euler_upper (hoff : D.originSite∉C.cycleVertices)
     (hinterior : D.interiorSites=insert D.originSite C.cycleVertices) :
     C.fillingFaces.card+C.fillingVertices.card≤C.fillingEdges.card+1 := by
   let _ : Nonempty C.fillingVertices := ⟨⟨D.originSite,Finset.mem_insert_self _ _⟩⟩
-  let src := SubgraphChains.source actualEdgeSrc C.fillingVertices C.fillingEdges
+  let src := DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeSrc C.fillingVertices C.fillingEdges
     (fun e he => (C.filling_edge_endpoints hinterior e he).1)
-  let dst := SubgraphChains.source actualEdgeDst C.fillingVertices C.fillingEdges
+  let dst := DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeDst C.fillingVertices C.fillingEdges
     (fun e he => (C.filling_edge_endpoints hinterior e he).2)
   let v : C.fillingFaces → ActualEdge D.center → ZMod 2 :=
     fun f => actualEdgeFaceBoundary f.val
@@ -45,16 +46,16 @@ theorem filling_euler_upper (hoff : D.originSite∉C.cycleVertices)
     intro hfe
     exact he ((C.mem_fillingEdges e).mpr ⟨f.val,f.property,hfe⟩)
   have hclosed (f:C.fillingFaces) :
-      (incidence src dst).mulVecLin (SubgraphChains.restrict C.fillingEdges (v f))=0 := by
-    exact SubgraphChains.closed_restrict actualEdgeSrc actualEdgeDst
+      (incidence src dst).mulVecLin (DiskCovering.N22.Lower.Classification.SubgraphChains.restrict C.fillingEdges (v f))=0 := by
+    exact DiskCovering.N22.Lower.Classification.SubgraphChains.closed_restrict actualEdgeSrc actualEdgeDst
       C.fillingVertices C.fillingEdges _ _ (v f) (hsupport f)
       (actualFaceBoundary_closed D.prepared.general_position.no_three f.val)
-  have h := SubgraphChains.independent_cycles_card src dst
-    (SubgraphChains.source_ne actualEdgeSrc actualEdgeDst C.fillingVertices
+  have h := DiskCovering.N22.Lower.Classification.SubgraphChains.independent_cycles_card src dst
+    (DiskCovering.N22.Lower.Classification.SubgraphChains.source_ne actualEdgeSrc actualEdgeDst C.fillingVertices
       C.fillingEdges _ _ actualEdge_ne)
     (C.filling_graph_connected hoff hinterior)
-    (fun f => SubgraphChains.restrict C.fillingEdges (v f))
-    (SubgraphChains.independent_restrict C.fillingEdges v hv hsupport) hclosed
+    (fun f => DiskCovering.N22.Lower.Classification.SubgraphChains.restrict C.fillingEdges (v f))
+    (DiskCovering.N22.Lower.Classification.SubgraphChains.independent_restrict C.fillingEdges v hv hsupport) hclosed
   simpa only [Fintype.card_coe] using h
 
 theorem complement_euler_upper (hoff : D.originSite∉C.cycleVertices)
@@ -67,14 +68,14 @@ theorem complement_euler_upper (hoff : D.originSite∉C.cycleVertices)
       exact hoff ((C.mem_cycleVertices _).mpr ⟨⟨0,C.cycle.length_pos⟩,h⟩)
     simp [complementVertices,hne]
   let _ : Nonempty C.complementVertices := ⟨⟨_,hroot⟩⟩
-  let src := SubgraphChains.source actualEdgeSrc C.complementVertices C.complementEdges
+  let src := DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeSrc C.complementVertices C.complementEdges
     (fun e he => (C.complement_edge_endpoints hoff e he).1)
-  let dst := SubgraphChains.source actualEdgeDst C.complementVertices C.complementEdges
+  let dst := DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeDst C.complementVertices C.complementEdges
     (fun e he => (C.complement_edge_endpoints hoff e he).2)
-  let v := SubgraphChains.withSubfamilySum
+  let v := DiskCovering.N22.Lower.Classification.SubgraphChains.withSubfamilySum
     (@actualEdgeFaceBoundary D.m D.center) C.fillingFaces
   have hv : LinearIndependent (ZMod 2) v :=
-    SubgraphChains.withSubfamilySum_independent _ (all_face_boundaries_independent (D := D))
+    DiskCovering.N22.Lower.Classification.SubgraphChains.withSubfamilySum_independent _ (all_face_boundaries_independent (D := D))
       C.fillingFaces C.fillingFaces_nonempty
   have hnone : v none=C.edgeChain := C.fillingFaces_boundary
   have hsupport (f:Option {f:D.Face // f∉C.fillingFaces})
@@ -90,18 +91,18 @@ theorem complement_euler_upper (hoff : D.originSite∉C.cycleVertices)
       intro hfe
       exact he (C.complement_face_edges f.val f.property e hfe)
   have hclosed (f:Option {f:D.Face // f∉C.fillingFaces}) :
-      (incidence src dst).mulVecLin (SubgraphChains.restrict C.complementEdges (v f))=0 := by
-    apply SubgraphChains.closed_restrict actualEdgeSrc actualEdgeDst
+      (incidence src dst).mulVecLin (DiskCovering.N22.Lower.Classification.SubgraphChains.restrict C.complementEdges (v f))=0 := by
+    apply DiskCovering.N22.Lower.Classification.SubgraphChains.closed_restrict actualEdgeSrc actualEdgeDst
       C.complementVertices C.complementEdges _ _ (v f) (hsupport f)
     cases f with
     | none => rw [hnone]; exact C.edgeChain_closed
     | some f => exact actualFaceBoundary_closed D.prepared.general_position.no_three f.val
-  have h := SubgraphChains.independent_cycles_card src dst
-    (SubgraphChains.source_ne actualEdgeSrc actualEdgeDst C.complementVertices
+  have h := DiskCovering.N22.Lower.Classification.SubgraphChains.independent_cycles_card src dst
+    (DiskCovering.N22.Lower.Classification.SubgraphChains.source_ne actualEdgeSrc actualEdgeDst C.complementVertices
       C.complementEdges _ _ actualEdge_ne)
     (C.complement_graph_connected hoff hinterior)
-    (fun f => SubgraphChains.restrict C.complementEdges (v f))
-    (SubgraphChains.independent_restrict C.complementEdges v hv hsupport) hclosed
+    (fun f => DiskCovering.N22.Lower.Classification.SubgraphChains.restrict C.complementEdges (v f))
+    (DiskCovering.N22.Lower.Classification.SubgraphChains.independent_restrict C.complementEdges v hv hsupport) hclosed
   simp only [Fintype.card_coe,Fintype.card_option] at h
   change (Fintype.card {f : D.Face // f∉C.fillingFaces}+1)+C.complementVertices.card ≤
     C.complementEdges.card+1 at h
@@ -173,7 +174,7 @@ private theorem actual_triangle_edge_card (f : D.Face) : f.linkTriangle.edges.ca
   have h01 := f.labels.injective.ne (by decide : (0:Fin 3)≠1)
   have h02 := f.labels.injective.ne (by decide : (0:Fin 3)≠2)
   have h12 := f.labels.injective.ne (by decide : (1:Fin 3)≠2)
-  simp [ActualFace.linkTriangle,FiniteLinkEuler.Triangle.edges,
+  simp [DiskCovering.N22.Lower.Classification.ActualFace.linkTriangle,Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,
     h01,h02,h12,Ne.symm h01,Ne.symm h02]
 
 theorem filling_face_edge_card (f : D.Face) (hf : f∈C.fillingFaces) :
@@ -259,4 +260,4 @@ theorem fourteen_seven_filling_card (hB : D.B=14) (hk : C.cycle.length=7) :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

@@ -11,11 +11,12 @@ The left endpoint of arc i is assigned to owner pred(i) and owner i, so that
 anchor i has the original rod convention (owner i, owner i+1) after the
 explicit owner shift. No symmetry of the competing cover is assumed. -/
 
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
+open Geometry.Basic (Rotation length length_le_of_sq_le vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
 noncomputable section
 
@@ -52,6 +53,7 @@ theorem normalized_turn_bounds {b : ℕ} (t : ℕ → ℝ) (A : ℝ)
   constructor <;> nlinarith
 
 namespace ActualBoundaryData
+open Geometry.Basic (Rotation length length_le_of_sq_le vsub)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -65,9 +67,9 @@ theorem next_previous (i : Fin D.boundaryCount) : D.cycle.next (D.previous i) = 
   · have hb : D.boundaryCount - 1 + 1 = D.boundaryCount := by
       have := D.cycle.count_pos
       omega
-    simp [previous, hi, BoundaryCycle.next, hb]
+    simp [previous, hi, Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, hb]
   · have hv : i.val - 1 + 1 = i.val := by omega
-    simp [previous, hi, BoundaryCycle.next, hv,
+    simp [previous, hi, Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, hv,
       Nat.mod_eq_of_lt i.isLt]
 
 theorem previous_next (i : Fin D.boundaryCount) : D.previous (D.cycle.next i) = i := by
@@ -113,7 +115,7 @@ def ownerFrame (i : Fin D.boundaryCount) : Point :=
 theorem anchorFrame_eq (i : Fin D.boundaryCount) :
     D.anchorFrame i = boundaryPoint (D.angle i) := by
   unfold anchorFrame frame angle
-  rw [BoundaryPhase.rotate_to_origin]
+  rw [Geometry.Radial.BoundaryPhase.rotate_to_origin]
   have hi := D.liftedTurn_at i.castSucc
   change D.liftedTurn i.val = _ at hi
   rw [hi]
@@ -124,7 +126,7 @@ theorem first_anchorFrame :
   simp [angle, boundaryPoint]
 
 theorem frame_sqDist (p q : Point) : sqDist (D.frame p) (D.frame q) = sqDist p q :=
-  BoundaryPhase.sqDist_rotatePoint (-D.liftedTurn 0) p q
+  Geometry.Radial.BoundaryPhase.sqDist_rotatePoint (-D.liftedTurn 0) p q
 
 theorem frame_length (p q : Point) :
     length (vsub (D.frame p) (D.frame q)) = length (vsub p q) :=
@@ -149,7 +151,7 @@ theorem anchorFrame_rods (i : Fin D.boundaryCount) :
       length (vsub (D.anchorFrame i) (D.ownerFrame (D.cycle.next i))) ≤ ρ := by
   have hs := D.cycle.switch_eq_next_start (D.previous i)
   rw [D.next_previous] at hs
-  have hr := D.cycle.switch_rods D.prepared.cover (D.previous i)
+  have hr := (Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods D.cycle) D.prepared.cover (D.previous i)
   rw [hs, D.next_previous] at hr
   constructor
   · unfold anchorFrame ownerFrame centerFrame
@@ -185,4 +187,4 @@ theorem complete_angle_domain (hρ : ρ < radiusMajorant) :
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

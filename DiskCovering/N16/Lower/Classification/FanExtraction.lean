@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreB12Source
 
 /-! The two actual core sizes discharge the positive-fan source obligation. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
-open DiskCovering.N16.Root DiskCovering.N16.Residual.Forest
+open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16
+open DiskCovering Root
 
 theorem fanSource : FanSourceGoal := by
   intro ρ s
@@ -25,4 +25,4 @@ theorem fanSource : FanSourceGoal := by
       b12_fan_source ρ s h
     exact ⟨key,source,start,false,hmem,hboundary,hstart,hanchor,hrods,hretained⟩
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

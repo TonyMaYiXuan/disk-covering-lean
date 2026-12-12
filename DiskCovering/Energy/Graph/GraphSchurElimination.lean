@@ -4,7 +4,7 @@ public import DiskCovering.Energy.Graph.GraphEnergy
 
 @[expose] public section
 
-namespace DiskCovering.Energy
+namespace DiskCovering.Energy.Graph
 
 open DiskCovering
 open scoped BigOperators
@@ -39,10 +39,10 @@ private theorem orientedEdgeEnergy {V : Type*} [Fintype V] [DecidableEq V]
 directed edge list is exactly its weighted rod energy. -/
 theorem networkEnergy_edgeNetwork {E V : Type*} [Fintype E] [Fintype V]
     [DecidableEq V] (edges : E → V × V) (w : E → ℝ) (z : V → Point) :
-    networkEnergy (DiskCovering.edgeNetwork edges w) z =
-      DiskCovering.weightedEnergy edges w z := by
+    networkEnergy (Graph.edgeNetwork edges w) z =
+      Graph.weightedEnergy edges w z := by
   classical
-  unfold networkEnergy DiskCovering.edgeNetwork DiskCovering.weightedEnergy
+  unfold networkEnergy Graph.edgeNetwork Graph.weightedEnergy
   simp_rw [Finset.sum_mul]
   let term : E → V → V → ℝ := fun e i j =>
     (if (edges e).1 ≠ (edges e).2 then
@@ -192,7 +192,7 @@ private theorem raw_schurEliminate_energy_le
     rw [← hfull]
     simp [c]
     field_simp [ne_of_gt hden]
-  have hstar := DiskCovering.star_mesh_elimination_signed
+  have hstar := Graph.star_mesh_elimination_signed
     (s := s) (w := w) (a := z) (p := z p) (c := c)
     (total := networkTotal W p) hden hsum hmeanx hmeany
   let base : V → V → ℝ := fun i j =>
@@ -341,4 +341,4 @@ theorem schurEliminate_energy_le
   schurEliminate_signed_energy_le W p z hsym hdiag hden
 
 
-end DiskCovering.Energy
+end DiskCovering.Energy.Graph

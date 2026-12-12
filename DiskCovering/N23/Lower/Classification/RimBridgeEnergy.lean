@@ -10,9 +10,11 @@ public import DiskCovering.N23.Lower.Classification.PhysicalBinding
 Both triangles are the original inside and outside faces of that edge.
 The inside third vertex is retained even when it is another shallow site;
 only the full-wheel specialization replaces it by the unique deep site. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (shared_edge_energy)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -41,7 +43,7 @@ theorem rim_bridge_energy (i : Fin D.centralBoundary.size) :
       (D.center (D.boundary.owner (D.supportOwner i))))-2*D.rho) 0)^2≤4*D.rho^2 := by
   obtain ⟨_,_,ha,hb,_,_⟩:=directed_edge_owners D.normalizedCover
     (D.centralBoundary.insideFace i) (D.centralBoundary.inside_edge i)
-  apply D.shared_edge_energy (D.centralBoundary.insideFace i) (D.centralBoundary.outsideFace i)
+  apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.shared_edge_energy D) (D.centralBoundary.insideFace i) (D.centralBoundary.outsideFace i)
   · exact ha
   · exact hb
   · exact (D.rimInsideThird_spec i).1
@@ -96,4 +98,4 @@ theorem eight_wheel_bridge_energy (hs : D.centralShell.card=8)
   simpa only [hs,Nat.cast_ofNat,show (4 : ℝ)*8=32 by norm_num] using h
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

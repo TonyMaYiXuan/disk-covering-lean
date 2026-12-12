@@ -4,7 +4,7 @@ public import DiskCovering.Geometry.Basic.Plane
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
 
 /-- A rotation about the fixed target origin, with no numerical angle. -/
 structure Rotation where
@@ -96,4 +96,4 @@ theorem direction_coefficients (q : Rotation) (L : ℝ) (hL : 0 < L) :
   constructor <;> field_simp
 
 end Rotation
-end DiskCovering
+end DiskCovering.Geometry.Basic

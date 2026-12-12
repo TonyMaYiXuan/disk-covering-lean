@@ -5,7 +5,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-namespace DiskCovering.N22.Candidate.BivariatePolynomial
+namespace DiskCovering.N22.Lower.Candidate.BivariatePolynomial
 
 /-- Constant coefficient first, in both variables. Rows are coefficients of
 successive powers of the outer variable. Trailing zero coefficients are legal. -/
@@ -145,4 +145,4 @@ theorem bPolyEq_sound {p q : BPoly} (h : bPolyEq p q = true) (y x : ℝ) :
   rw [evalBPoly_sub] at hv
   exact sub_eq_zero.mp hv
 
-end DiskCovering.N22.Candidate.BivariatePolynomial
+end DiskCovering.N22.Lower.Candidate.BivariatePolynomial

@@ -5,11 +5,15 @@ public import DiskCovering.N26.Lower.B16.K9.TwoEars
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Caps
+namespace DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (edge)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open B16Nine.TwoEars Minimality Minimality.AnnulusFaces Minimality.BoundaryCaps26
-open Classification UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle VoronoiFaceOrientation
-open VoronoiStarArea Minimality.EarRows
+open K9.Residual.B16Nine.TwoEars DiskCovering.N26.Lower.Minimality Minimality.AnnulusFaces Minimality.BoundaryCaps26
+open DiskCovering.N26.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea Minimality.EarRows
 open scoped Classical BigOperators
 noncomputable section
 
@@ -66,8 +70,8 @@ private theorem signature (i : Fin D.B) : marks D (pick D hb i)∈choices i := b
       intro j hj
       apply (mem_marks D _ _).2
       apply paired D i
-      simpa only [sides,BoundaryCycle.boundaryEdge,Finset.mem_insert,Finset.mem_singleton,
-        D.boundary.next_eq_finRotate,D.boundary.owner_injective.eq_iff] using hj
+      simpa only [sides,DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge,Finset.mem_insert,Finset.mem_singleton,
+        (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),D.boundary.owner_injective.eq_iff] using hj
     have eq : sides i=marks D (row D i) := by
       apply Finset.eq_of_subset_of_card_le sub
       rw [(local_order hb i i).1]
@@ -112,19 +116,19 @@ theorem bounds : (earStarts D.boundary).card≤2 ∧ (allOwnerFaces D.center).ca
     rw [Finset.card_image_of_injective _ inj,Finset.card_univ,Fintype.card_fin]
     exact hb
   have rho := (D.rho_lt.trans_le cap).le
-  have faceCount := RawRows.count_faces D.boundary D.normalizedCover rho
+  have faceCount := Minimality.RawRows.count_faces D.boundary D.normalizedCover rho
   change Fintype.card D.Face+D.B+2=2*D.m at faceCount
   have rem : (Finset.univ\G).card=18 := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ G),Finset.card_univ,gc]
     omega
-  have other := Finset.sum_le_sum (s:=Finset.univ\G) (fun f _ => RawRows.face_cost D.normalizedCover rho f)
-  change (∑ f∈Finset.univ\G,scale D f)≤∑ _∈Finset.univ\G,VoronoiStarArea.A at other
+  have other := Finset.sum_le_sum (s:=Finset.univ\G) (fun f _ => Minimality.RawRows.face_cost D.normalizedCover rho f)
+  change (∑ f∈Finset.univ\G,scale D f)≤∑ _∈Finset.univ\G,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A at other
   rw [Finset.sum_const,nsmul_eq_mul,rem,Nat.cast_ofNat] at other
   have partition := Finset.sum_sdiff (f:=scale D) (Finset.subset_univ G)
   have image : (∑ f∈G,scale D f)=∑ i,scale D (F i) := Finset.sum_image (fun _ _ _ _ eq => inj eq)
-  have area := RawRows.shoelace D.boundary D.normalizedCover rho
+  have area := Minimality.RawRows.shoelace D.boundary D.normalizedCover rho
   change (∑ i,W D.boundary i)=∑ f,scale D f at area
-  have max : (∑ i,W D.boundary i)-(∑ i,scale D (F i))≤18*VoronoiStarArea.A := by
+  have max : (∑ i,W D.boundary i)-(∑ i,scale D (F i))≤18*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A := by
     rw [image] at partition
     linarith only [other,area,partition]
   have off (i : Fin D.B) (h : i∈C) : finRotate D.B i∉C := by
@@ -132,13 +136,13 @@ theorem bounds : (earStarts D.boundary).card≤2 ∧ (allOwnerFaces D.center).ca
     have ne : i≠finRotate D.B i := by
       intro same
       apply D.boundary.neighbor_labels_ne (by change 2≤D.B; omega) i
-      exact congrArg D.boundary.owner (by simpa only [D.boundary.next_eq_finRotate] using same)
+      exact congrArg D.boundary.owner (by simpa only [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] using same)
     have first : finRotate D.B i∈sides i := Finset.mem_insert_of_mem (Finset.mem_singleton.mpr rfl)
     have second : finRotate D.B i∈sides (finRotate D.B i) := Finset.mem_insert_self _ _
     exact Finset.disjoint_left.mp (separate h j ne) first second
   have single (i : Fin D.B) (h : i∈C) : -(548/100:ℝ)≤∑ j∈sides i,x j := by
     let e := ears D hb i h
-    have p := CapBack.paid_at D cap (Or.inr hb) e.front e.back i e.shape e.edge
+    have p := Minimality.CapBack.paid_at D cap (Or.inr hb) e.front e.back i e.shape e.edge
     have distinct : i≠finRotate D.B i := by
       intro eq; exact off i h (eq ▸ h)
     rw [sides,Finset.sum_insert (by simpa using distinct : i∉({finRotate _ i}:Finset _)),Finset.sum_singleton]
@@ -152,7 +156,7 @@ theorem bounds : (earStarts D.boundary).card≤2 ∧ (allOwnerFaces D.center).ca
           (ears D hb j hj).back=e.back := by subst j; rfl
       simp only [F,pick,dite_eq_right no,Equiv.symm_apply_apply,dite_eq_left on]
       exact agree _ _ ((finRotate D.B).symm_apply_apply i)
-    rw [a,b]; rw [D.boundary.next_eq_finRotate] at p; linarith only [p]
+    rw [a,b]; rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] at p; linarith only [p]
   have paid := Finset.sum_le_sum (s:=C) (fun i hi => single i hi)
   rw [Finset.sum_const,nsmul_eq_mul,←Finset.sum_biUnion separate] at paid
   have count : V.card=2*C.card := by
@@ -165,8 +169,8 @@ theorem bounds : (earStarts D.boundary).card≤2 ∧ (allOwnerFaces D.center).ca
     have a : i∉earStarts D.boundary := fun h => outside i h (Finset.mem_insert_self _ _)
     have b : (finRotate D.B).symm i∉earStarts D.boundary := fun h =>
       outside _ h (Finset.mem_insert_of_mem (Finset.mem_singleton.mpr ((finRotate D.B).apply_symm_apply i).symm))
-    have p := AnnulusTwelve.price_row D cap i
-    norm_num only [AnnulusTwelve.intercept,Rat.cast_div,Rat.cast_neg,Rat.cast_ofNat] at p
+    have p := Minimality.AnnulusTwelve.price_row D cap i
+    norm_num only [Minimality.AnnulusTwelve.intercept,Rat.cast_div,Rat.cast_neg,Rat.cast_ofNat] at p
     dsimp only [x]
     simp only [F,pick,dite_eq_right a,dite_eq_right b]
     linarith only [p])
@@ -177,7 +181,7 @@ theorem bounds : (earStarts D.boundary).card≤2 ∧ (allOwnerFaces D.center).ca
   have counts : (T.card:ℝ)+2*(C.card:ℝ)=16 := by exact_mod_cast ts
   have total := Finset.sum_sdiff (f:=x) (Finset.subset_univ V)
   change (∑ i∈T,x i)+(∑ i∈V,x i)=∑ i,x i at total
-  have wind := RawRows.angle_total D.boundary D.normalizedCover rho
+  have wind := Minimality.RawRows.angle_total D.boundary D.normalizedCover rho
   have all : (∑ i,x i)=(∑ i,W D.boundary i)-(∑ i,scale D (F i))-24*Real.pi := by
     simp only [x,Finset.sum_sub_distrib,←Finset.mul_sum,wind]; ring
   have small : C.card≤2 := by
@@ -193,4 +197,4 @@ theorem bounds : (earStarts D.boundary).card≤2 ∧ (allOwnerFaces D.center).ca
   exact (Finset.card_le_card covers).trans (Finset.card_image_le.trans small)
 
 end
-end DiskCovering.N26.Residual.B16Caps
+end DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps

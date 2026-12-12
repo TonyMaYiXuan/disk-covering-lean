@@ -19,9 +19,11 @@ or a supplied geometric ordering of the neighbor cycle.  The opposite-edge
 length then uses the actual three equidistances, not merely three rods.
 -/
 
-namespace DiskCovering.VoronoiStarBudget
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (cross dot length length_nonneg length_sq length_vsub_swap sqDist_pos vadd vsmul vsub)
 
-open UnitDiskVoronoi RadialNormalization VectorAngle FiniteSectorPacking
+open Radial.RadialNormalization Basic.VectorAngle FiniteComplex.FiniteSectorPacking
 open scoped BigOperators Classical
 noncomputable section
 
@@ -171,7 +173,7 @@ theorem cones_disjoint {n : ℕ} {c : Fin n → Point} {r : ℝ}
     have hx' := (mul_eq_zero.mp hx).resolve_left hcross
     have hy' := (mul_eq_zero.mp hy).resolve_left hcross
     apply Prod.ext <;> linarith
-  have hfaces : f.val=g.val := VoronoiFace.witness_injective
+  have hfaces : f.val=g.val := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective
     h.no_three_collinear h.no_four_cocircular h.no_boundary_circumcenter hpq
   exact hfg (Subtype.ext hfaces)
 
@@ -190,7 +192,7 @@ theorem angle_budget {n : ℕ} {c : Fin n → Point} {r : ℝ}
       let := he
       let e := Fintype.equivFin (IncidentFace c z)
       have hk : 0<Fintype.card (IncidentFace c z) := Fintype.card_pos
-      have hsum := FiniteSectorPacking.angle_sum_le_two_pi hk
+      have hsum := FiniteComplex.FiniteSectorPacking.angle_sum_le_two_pi hk
         (fun i => ray₀ (e.symm i)) (fun i => ray₁ (e.symm i))
         (fun i => face_cross_ne h (e.symm i))
         (fun i j hij w hi hj => cones_disjoint h (e.symm i) (e.symm j)
@@ -240,14 +242,14 @@ theorem opposite_sine {n : ℕ} {c : Fin n → Point} {r : ℝ}
     apply Real.sqrt_pos.mpr
     exact sqDist_pos (fun he => (other_ne f 1) (h.distinct he))
   by_cases hp : 0≤cross (ray₀ f) (ray₁ f)
-  · exact CircleTriangleSine.chord_eq_two_radius_sine (radius_bound h f).1
+  · exact Circle.CircleTriangleSine.chord_eq_two_radius_sine (radius_bound h f).1
       hz ha hb hl₀ hl₁ (angle_mem_Icc _ _) (cross_eq_of_nonneg hp)
   · have hrev : 0≤cross (ray₁ f) (ray₀ f) := by
       have he : cross (ray₁ f) (ray₀ f)= -cross (ray₀ f) (ray₁ f) := by
         dsimp [cross]; ring
       rw [he]
       linarith
-    have hh := CircleTriangleSine.chord_eq_two_radius_sine (radius_bound h f).1
+    have hh := Circle.CircleTriangleSine.chord_eq_two_radius_sine (radius_bound h f).1
       hz hb ha hl₁ hl₀ (angle_mem_Icc _ _) (cross_eq_of_nonneg hrev)
     simpa only [faceAngle,oppositeLength,ray₀,ray₁,angle_symm,
       length_vsub_swap] using hh
@@ -319,9 +321,9 @@ theorem normalized_length_mem {n : ℕ} {c : Fin n → Point} {r U : ℝ}
 other labels, and every actual interior edge has exactly two faces. -/
 theorem incident_card_eq_neighbor_card {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) {z : Fin n} (hz : z∉unitBoundaryCells c) :
-    Fintype.card (IncidentFace c z)=(InteriorVoronoiDegree.neighbors c z).card := by
+    Fintype.card (IncidentFace c z)=(DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c z).card := by
   classical
-  let N := VoronoiInteriorLink.Neighbor c z
+  let N := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c z
   have row (f : IncidentFace c z) :
       (Finset.univ.filter (fun j : N => j.val∈f.val.val)).card=2 := by
     let a : N := ⟨other f 0,(other_ne f 0).symm,f.val.witness,
@@ -363,7 +365,7 @@ theorem incident_card_eq_neighbor_card {n : ℕ} {c : Fin n → Point} {r : ℝ}
         exact ⟨⟨f,hfg⟩,hfj,rfl⟩
     have hc : T.card=S.card := by
       rw [←himage,Finset.card_image_of_injective _ Subtype.val_injective]
-    exact hc.trans (VoronoiInteriorLink.interior_pair_faces_card h hz j.property)
+    exact hc.trans (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.interior_pair_faces_card h hz j.property)
   have hcount : 2*Fintype.card (IncidentFace c z)=2*Fintype.card N := by
     calc
       _ = ∑ _f : IncidentFace c z,(2 : ℕ) := by simp [Nat.mul_comm]
@@ -379,9 +381,9 @@ theorem incident_card_eq_neighbor_card {n : ℕ} {c : Fin n → Point} {r : ℝ}
         rw [←Finset.card_filter,col j]
       _ = _ := by simp [Nat.mul_comm]
   have hcards : Fintype.card (IncidentFace c z)=Fintype.card N := by omega
-  let e : N ≃ (InteriorVoronoiDegree.neighbors c z) :=
-    { toFun := fun j => ⟨j.val,InteriorVoronoiDegree.mem_neighbors.mpr j.property⟩
-      invFun := fun j => ⟨j.val,InteriorVoronoiDegree.mem_neighbors.mp j.property⟩
+  let e : N ≃ (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c z) :=
+    { toFun := fun j => ⟨j.val,DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr j.property⟩
+      invFun := fun j => ⟨j.val,DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp j.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   exact hcards.trans (by simpa using Fintype.card_congr e)
@@ -408,7 +410,7 @@ theorem perimeter_budget {n : ℕ} {c : Fin n → Point} {r U : ℝ}
   have hcos : 0≤Real.cos a := Real.cos_nonneg_of_mem_Icc
     ⟨by linarith [Real.pi_pos],hahi⟩
   have hsum := Finset.sum_le_sum (fun f (_ : f∈(Finset.univ : Finset (IncidentFace c z))) =>
-    FiniteWheelArea.sin_le_tangent ha (angle_mem_Icc (ray₀ f) (ray₁ f)))
+    Wheel.FiniteWheelArea.sin_le_tangent ha (angle_mem_Icc (ray₀ f) (ray₁ f)))
   have hmean : k*a=2*Real.pi := by dsimp [a]; field_simp [hk0.ne']
   have hsin : (∑ f : IncidentFace c z, Real.sin (faceAngle f))≤k*Real.sin a := by
     have hs : (∑ f : IncidentFace c z, Real.sin (faceAngle f))≤k*Real.sin a+
@@ -442,8 +444,8 @@ theorem interior_perimeter_budget {n : ℕ} {c : Fin n → Point} {r U : ℝ}
         Real.sin (2*Real.pi/(Fintype.card (IncidentFace c z) : ℝ)) := by
   apply perimeter_budget h hU hrU z
   rw [incident_card_eq_neighbor_card h hz]
-  exact InteriorVoronoiDegree.interior_degree_at_least_four h hprivate z hz
+  exact DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_degree_at_least_four h hprivate z hz
 
 
 end
-end DiskCovering.VoronoiStarBudget
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget

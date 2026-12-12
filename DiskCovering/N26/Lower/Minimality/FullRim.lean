@@ -1,17 +1,20 @@
 module
 
-public import DiskCovering.N26.Lower.Minimality.BoundaryCaps26
+public import DiskCovering.N26.Lower.Minimality.BoundaryCaps
 public import DiskCovering.N26.Lower.Classification.ActualWord
 public import DiskCovering.N26.Lower.Classification.CentralBranches
 public import DiskCovering.N26.Lower.B14.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FullRim
+namespace DiskCovering.N26.Lower.Minimality.FullRim
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi RadialNormalization Classification Classification.ActualCentral
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount VoronoiFaceOrientation
-open UnitDiskVoronoi.RadialBoundaryCycle Residual Residual.WindowWords
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.N26.Lower.Classification Classification.ActualCentral
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.N26.Lower.Residual Residual.WindowWords
 open scoped Classical BigOperators
 noncomputable section
 
@@ -19,21 +22,21 @@ theorem no_owner_face {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤wo
     IsEmpty (OwnerFace D.center) := by
   constructor
   intro f
-  have mem : f.val∈BoundaryCaps26.allOwnerFaces D.center := Finset.mem_filter.mpr ⟨Finset.mem_univ _,f.property⟩
-  rw [BoundaryCaps26.fourteen_no_owner_face D.boundary D.normalizedCover (D.rho_lt.trans_le hR).le D.within_budget hb] at mem
+  have mem : f.val∈DiskCovering.N26.Lower.Minimality.BoundaryCaps26.allOwnerFaces D.center := Finset.mem_filter.mpr ⟨Finset.mem_univ _,f.property⟩
+  rw [DiskCovering.N26.Lower.Minimality.BoundaryCaps26.fourteen_no_owner_face D.boundary D.normalizedCover (D.rho_lt.trans_le hR).le D.within_budget hb] at mem
   exact Finset.notMem_empty _ mem
 
 theorem rim_size {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤workingUpper)
     (hm : D.m=26) (hb : D.B=14) (A : Frame D.center D.rho D.boundary)
     (full : originalBlock A.root=interiorSites D.center) : 9≤A.rim.size ∧ A.rim.size≤11 := by
-  let D' := Classification.atCap D hR
-  obtain ⟨X⟩ := D'.actual_angular_cycle_exists_of_third ((D.rho_lt.trans_le hR).trans (by norm_num [workingUpper]))
-  obtain ⟨lo,_⟩ := (Classification.shell_cases X hm).1 hb
+  let D' := DiskCovering.N26.Lower.Classification.atCap D hR
+  obtain ⟨X⟩ := (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.actual_angular_cycle_exists_of_third D') ((D.rho_lt.trans_le hR).trans (by norm_num [workingUpper]))
+  obtain ⟨lo,_⟩ := (DiskCovering.N26.Lower.Classification.shell_cases X hm).1 hb
   have sub : Finset.univ.image X.cycle.vertex ⊆ originalBlock A.root ∩ shellSites D.center := by
     intro v hv
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hv
     rw [full]
-    exact Finset.mem_inter.mpr ⟨mem_interiorSites.mpr (X.vertex_is_interior i),Classification.cycle_shell D' X i⟩
+    exact Finset.mem_inter.mpr ⟨mem_interiorSites.mpr (X.vertex_is_interior i),DiskCovering.N26.Lower.Classification.cycle_shell D' X i⟩
   have ct := Finset.card_le_card sub
   rw [Finset.card_image_of_injective _ X.cycle.vertex_injective,Finset.card_univ,Fintype.card_fin,
     ←A.rim.size_eq_shell_card] at ct
@@ -81,7 +84,7 @@ theorem middle_triangle (full : originalBlock A.root = interiorSites d) (ho : Is
   have hh : (C.owner (A.ownerAt full i j.castSucc),C.owner (A.ownerAt full i j.succ))∈
       directedEdges (positiveTriangle (A.middleFace i j)) := by
     rw [A.ownerAt_next full ho i j]
-    apply BoundaryFaceOrientation.boundary_face_directed C A.diagram.normalized A.diagram.radius_lt_half
+    apply DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed C A.diagram.normalized A.diagram.radius_lt_half
     · rw [hs,hu]; simp
     · rw [←A.ownerAt_next full ho i j,hs,hv]; simp
   refine ⟨?_,hh⟩
@@ -121,7 +124,7 @@ theorem middle_ne_join (full : originalBlock A.root=interiorSites d)
   rw [A.middle_one_shell full,A.outer_two_shell] at eq
   have e := congrArg Finset.card eq
   have ne : A.rim.vertex j≠A.rim.vertex (finRotate A.rim.size j) :=
-    A.rim.vertex.injective.ne (FiniteCyclicList.rotate_ne (by have := A.seven; omega) j).symm
+    A.rim.vertex.injective.ne (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := A.seven; omega) j).symm
   rw [Finset.card_singleton,Finset.card_pair ne] at e
   omega
 
@@ -151,7 +154,7 @@ theorem catalog_alternative {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : 
     (hm : D.m=26) (hb : D.B=14) (A : Frame D.center D.rho D.boundary)
     (full : originalBlock A.root=interiorSites D.center) :
     (∃ i,3≤A.advance i) ∨
-    ∃ job∈B14.windows, ∃ start<(word A).length, ∃ rev, matchAt job.key (word A) rev start=true := by
+    ∃ job∈B14.Residual.windows, ∃ start<(word A).length, ∃ rev, matchAt job.key (word A) rev start=true := by
   by_cases large : ∃ i,3≤A.advance i
   · exact Or.inl large
   right
@@ -164,9 +167,9 @@ theorem catalog_alternative {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : 
   have size := rim_size D hR hm hb A full
   have hs : 9≤(word A).length ∧ (word A).length≤11 := by simpa [word] using size
   have total := (word_total A full (no_owner_face D hR hb)).trans hb
-  have ok := B14.all_pure (word A) hs total small
-  obtain ⟨job,hj,start,hs,rev,hraw,_⟩ := WindowWords.read_hit (word A) B14.windows ok
+  have ok := B14.Residual.all_pure (word A) hs total small
+  obtain ⟨job,hj,start,hs,rev,hraw,_⟩ := Residual.WindowWords.read_hit (word A) B14.Residual.windows ok
   exact ⟨job,hj,start,hs,rev,hraw⟩
 
 end
-end DiskCovering.N26.Minimality.FullRim
+end DiskCovering.N26.Lower.Minimality.FullRim

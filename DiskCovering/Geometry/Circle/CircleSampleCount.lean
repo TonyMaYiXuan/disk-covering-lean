@@ -14,9 +14,10 @@ cosine enclosures and the triangle-free property of the thirteen-cycle.
 This avoids importing a circle measure or assuming an ordered arc cover.
 -/
 
-namespace DiskCovering.CircleSampleCount
+namespace DiskCovering.Geometry.Circle.CircleSampleCount
+open DiskCovering.Geometry.Basic (sqDist_eq sqNorm)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -34,7 +35,7 @@ def turn (i : Sample) : ℚ := (i.val : ℚ)/13
 
 def check : Bool := (List.finRange 13).all fun i =>
   (List.finRange 13).all fun j =>
-    if far i j then RationalTrig.checkCosTurn |turn i-turn j| (-1) (569/1000)
+    if far i j then Exact.Interval.RationalTrig.checkCosTurn |turn i-turn j| (-1) (569/1000)
     else true
 
 theorem actual_check : check = true := by decide +kernel
@@ -54,9 +55,9 @@ theorem far_distance {i j : Sample} (hij : far i j) :
   have hall := List.all_eq_true.mp actual_check
   have hi := hall i (List.mem_finRange i)
   have hj := List.all_eq_true.mp hi j (List.mem_finRange j)
-  have hc : RationalTrig.checkCosTurn |turn i-turn j| (-1) (569/1000) = true := by
+  have hc : Exact.Interval.RationalTrig.checkCosTurn |turn i-turn j| (-1) (569/1000) = true := by
     simpa only [ite_eq_left hij] using hj
-  have hbound := (RationalTrig.cosTurnBounds_sound _ _ _ hc).2
+  have hbound := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc).2
   have hcos : Real.cos (2*Real.pi*((turn i : ℝ)-(turn j : ℝ))) ≤ 569/1000 := by
     have habs : 2*Real.pi*|((turn i : ℝ)-(turn j : ℝ))| =
         |2*Real.pi*((turn i : ℝ)-(turn j : ℝ))| := by
@@ -124,4 +125,4 @@ theorem seven_le_of_circle_cover {n : ℕ} (c : Fin n → Point) {r : ℝ}
 
 
 end
-end DiskCovering.CircleSampleCount
+end DiskCovering.Geometry.Circle.CircleSampleCount

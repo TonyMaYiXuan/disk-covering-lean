@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N22.Lower.Compact.Residual.RectanglePrimitives
+public import DiskCovering.N22.Lower.Residual.Compact.RectanglePrimitives
 public import DiskCovering.N22.Lower.Geometry.CircleFootprintCaps
 
 @[expose] public section
@@ -14,26 +14,26 @@ using exact rational cosine bounds.  In particular the outer footprint is
 not incorrectly assumed to decrease on [1/10,1].
 -/
 
-namespace DiskCovering.N22.Residual.DeepFootprint
+namespace DiskCovering.N22.Lower.Residual.DeepFootprint
 
-open RectanglePrimitives BallEndpoint
+open Compact.RectanglePrimitives DiskCovering.N22.Lower.Residual.BallEndpoint
 
 noncomputable def paired (d : ℝ) : ℝ :=
-  CircleFootprintCaps.fullFootprint (9/10) d+
-    (11/10)*CircleFootprintCaps.fullFootprint (11/10) d
+  DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.fullFootprint (9/10) d+
+    (11/10)*DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.fullFootprint (11/10) d
 
 theorem footprint_agrees (q d : ℝ) :
-    CircleFootprintCaps.footprint q d=RadialFootprint.footprint q d := by
-  simp [CircleFootprintCaps.footprint,RadialFootprint.footprint,cosLaw]
+    DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.footprint q d=DiskCovering.N22.Lower.Residual.RadialFootprint.footprint q d := by
+  simp [DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.footprint,DiskCovering.N22.Lower.Residual.RadialFootprint.footprint,cosLaw]
 
-theorem paired_eq {d : ℝ} (hd : d≠0) : paired d=RadialFootprint.paired d := by
-  simp only [paired,CircleFootprintCaps.fullFootprint_eq hd,footprint_agrees,
-    RadialFootprint.paired]
+theorem paired_eq {d : ℝ} (hd : d≠0) : paired d=DiskCovering.N22.Lower.Residual.RadialFootprint.paired d := by
+  simp only [paired,DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.fullFootprint_eq hd,footprint_agrees,
+    DiskCovering.N22.Lower.Residual.RadialFootprint.paired]
 
 theorem paired_small {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1/10) : paired d ≤ 1 := by
-  have hz := CircleFootprintCaps.fullFootprint_outer_zero hd0
+  have hz := DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.fullFootprint_outer_zero hd0
     (by norm_num : (1 : ℝ) < 11/10) (by linarith : d+1 ≤ 11/10)
-  have hi := (CircleFootprintCaps.fullFootprint_mem (9/10) d).2
+  have hi := (DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.fullFootprint_mem (9/10) d).2
   simp only [paired,hz,mul_zero,add_zero]
   exact hi
 
@@ -157,4 +157,4 @@ theorem check_sound {n : ℕ} (c : Certificate n) (hc : check c=true)
     (fun j => (c.cut j : ℝ)) hfirst hlast
   exact rowCheck_sound _ _ _ (hh.2.2.2 i) hlo hhi
 
-end DiskCovering.N22.Residual.DeepFootprint
+end DiskCovering.N22.Lower.Residual.DeepFootprint

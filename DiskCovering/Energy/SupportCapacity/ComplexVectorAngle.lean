@@ -12,7 +12,9 @@ geometric angle.  This bridge keeps the actual endpoints: a winding equation
 for their complex ratios gives an inequality for those very edge capacities.
 -/
 
-namespace DiskCovering.AngleIncrement
+namespace DiskCovering.Energy.SupportCapacity.AngleIncrement
+open Geometry.Basic.AngleIncrement (pointComplex pointComplex_norm signedIncrement)
+open Geometry.Basic (cross dot length)
 
 open scoped BigOperators
 noncomputable section
@@ -36,21 +38,21 @@ theorem cos_signedIncrement {p q : Point}
 
 theorem abs_signedIncrement {p q : Point}
     (hp : 0 < length p) (hq : 0 < length q) :
-    |signedIncrement p q| = VectorAngle.angle p q := by
-  unfold VectorAngle.angle
+    |signedIncrement p q| = Geometry.Basic.VectorAngle.angle p q := by
+  unfold Geometry.Basic.VectorAngle.angle
   rw [← cos_signedIncrement hp hq, ← Real.cos_abs (signedIncrement p q)]
   exact (Real.arccos_cos (abs_nonneg _)
     (Complex.abs_arg_le_pi (pointComplex q / pointComplex p))).symm
 
 theorem signedIncrement_le_angle {p q : Point}
     (hp : 0 < length p) (hq : 0 < length q) :
-    signedIncrement p q ≤ VectorAngle.angle p q := by
+    signedIncrement p q ≤ Geometry.Basic.VectorAngle.angle p q := by
   rw [← abs_signedIncrement hp hq]
   exact le_abs_self _
 
 theorem signed_value_eq_increment {p q : Point}
     (hp : 0 < length p) (hq : 0 < length q) :
-    SignedAngle.value p q = signedIncrement p q := by
+    Geometry.Basic.SignedAngle.value p q = signedIncrement p q := by
   have him : (pointComplex q / pointComplex p).im = cross p q / length p ^ 2 := by
     rw [Complex.div_im, Complex.normSq_eq_norm_sq, pointComplex_norm]
     simp only [pointComplex, cross]
@@ -61,19 +63,19 @@ theorem signed_value_eq_increment {p q : Point}
       rw [him]
       exact div_nonneg hc hden.le
     have ha : 0 ≤ signedIncrement p q := Complex.arg_nonneg_iff.mpr hi
-    rw [SignedAngle.value, ite_eq_left hc, ← abs_signedIncrement hp hq, abs_of_nonneg ha]
+    rw [Geometry.Basic.SignedAngle.value, ite_eq_left hc, ← abs_signedIncrement hp hq, abs_of_nonneg ha]
   · have hi : (pointComplex q / pointComplex p).im < 0 := by
       rw [him]
       exact div_neg_of_neg_of_pos (lt_of_not_ge hc) hden
     have ha : signedIncrement p q < 0 := Complex.arg_neg_iff.mpr hi
-    rw [SignedAngle.value, ite_eq_right hc, ← abs_signedIncrement hp hq, abs_of_neg ha, neg_neg]
+    rw [Geometry.Basic.SignedAngle.value, ite_eq_right hc, ← abs_signedIncrement hp hq, abs_of_neg ha, neg_neg]
 
 theorem second_endpoint_phase {p q : Point} {a : ℝ}
     (hp : 0 < length p) (hq : 0 < length q)
-    (hrep : p = PolarChordDistance.polarPoint (length p) a) :
-    q = PolarChordDistance.polarPoint (length q) (a + signedIncrement p q) := by
+    (hrep : p = Geometry.Wheel.PolarChordDistance.polarPoint (length p) a) :
+    q = Geometry.Wheel.PolarChordDistance.polarPoint (length q) (a + signedIncrement p q) := by
   rw [← signed_value_eq_increment hp hq]
-  exact SignedAngle.second_endpoint_phase hp hrep
+  exact Geometry.Basic.SignedAngle.second_endpoint_phase hp hrep
 
 /-- Positive integral winding forces total unoriented edge capacity at
 least one, even before any convexity or star-shapedness has been proved. -/
@@ -82,7 +84,7 @@ theorem one_le_sum_view_of_winding {ι : Type*} [Fintype ι]
     (hp : ∀ i, 0 < length (p i))
     (hturn : (∑ i, signedIncrement (p i) (p (next i))) =
       2 * Real.pi * (w : ℝ)) :
-    1 ≤ ∑ i, SupportCapacityGeometry.viewShare (p i) (p (next i)) := by
+    1 ≤ ∑ i, DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.viewShare (p i) (p (next i)) := by
   have hsum := Finset.sum_le_sum (s := Finset.univ)
     (fun i _ => signedIncrement_le_angle (hp i) (hp (next i)))
   rw [hturn] at hsum
@@ -90,11 +92,11 @@ theorem one_le_sum_view_of_winding {ι : Type*} [Fintype ι]
   have hwR : (1 : ℝ) ≤ w := by exact_mod_cast hwN
   have hpi : 0 < 2 * Real.pi := by positivity
   have hmul := mul_le_mul_of_nonneg_left hwR hpi.le
-  have htotal : 2 * Real.pi ≤ ∑ i, VectorAngle.angle (p i) (p (next i)) := by
+  have htotal : 2 * Real.pi ≤ ∑ i, Geometry.Basic.VectorAngle.angle (p i) (p (next i)) := by
     linarith
-  simp only [SupportCapacityGeometry.viewShare, ← Finset.sum_div]
+  simp only [DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.viewShare, ← Finset.sum_div]
   exact (le_div_iff₀ hpi).mpr (by simpa using htotal)
 
 
 end
-end DiskCovering.AngleIncrement
+end DiskCovering.Energy.SupportCapacity.AngleIncrement

@@ -6,8 +6,10 @@ public import DiskCovering.Energy.Analytic.CosineCurvature
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhaseAffine
-open AffineBound Exact.AffineReplay CompactData
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine
+open DiskCovering.N24.Lower.Minimality (comparisonQ)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Exact.Interval.AffineBound DiskCovering.N24.Lower.Exact.AffineReplay Exact.Certificate.CompactStream
 open scoped BigOperators
 
 abbrev Axis := Fin 14
@@ -55,8 +57,8 @@ def price (c : Cell) (j : Constraint) : ℚ :=
   ((c.dual.toList.filter (fun p => p.1=j.val)).map Prod.snd).sum
 
 def code (c : Cell) : PriceCode 14 36 := .explicit (price c)
-def boxCoeff (c : Cell) (i : Axis) := Interval.pointBounds (coeff c i)
-def paid (c : Cell) := AffineBound.value (sys c) (propose (sys c) (boxCoeff c) (code c))
+def boxCoeff (c : Cell) (i : Axis) := DiskCovering.Exact.Interval.pointBounds (coeff c i)
+def paid (c : Cell) := DiskCovering.Exact.Interval.AffineBound.value (sys c) (propose (sys c) (boxCoeff c) (code c))
 
 abbrev roundingPayment : ℚ := 0
 
@@ -67,20 +69,20 @@ def check (c : Cell) := decide (c.word.length=8 ∧ c.index.length=3 ∧ c.chann
    else c.gradient.size=14 ∧ comparisonQ^2<c.constant-roundingPayment+paid c))
 
 noncomputable def support (c : Cell) (x : Axis → ℝ) : ℝ :=
-  (c.constant:ℝ)-(roundingPayment:ℝ)+AffineBound.dot (fun i => (coeff c i:ℝ)) x
+  (c.constant:ℝ)-(roundingPayment:ℝ)+DiskCovering.Exact.Interval.AffineBound.dot (fun i => (coeff c i:ℝ)) x
 
 /-- All affine residuals are charged at the endpoints of the same coordinate box. -/
 theorem sound (c : Cell) (ok : check c=true) {x : Axis → ℝ} (hx : (sys c).Holds x)
     {E : ℝ} (tangent : c.empty=false → support c x≤E) : (comparisonQ:ℝ)^2<E := by
   obtain ⟨_,_,_,_,_,h⟩ := of_decide_eq_true ok
   have lower := propose_sound (sys c) (boxCoeff c) (code c)
-    (fun i => (coeff c i:ℝ)) x (fun i => Interval.pointBounds_contains _) hx
-  change (paid c:ℝ) ≤ AffineBound.dot (fun i => (coeff c i:ℝ)) x at lower
+    (fun i => (coeff c i:ℝ)) x (fun i => DiskCovering.Exact.Interval.pointBounds_contains _) hx
+  change (paid c:ℝ) ≤ DiskCovering.Exact.Interval.AffineBound.dot (fun i => (coeff c i:ℝ)) x at lower
   cases he : c.empty with
   | true =>
     simp only [he, ite_true] at h
-    have zero : AffineBound.dot (fun i => (coeff c i:ℝ)) x = 0 := by
-      simp [AffineBound.dot, coeff, he]
+    have zero : DiskCovering.Exact.Interval.AffineBound.dot (fun i => (coeff c i:ℝ)) x = 0 := by
+      simp [DiskCovering.Exact.Interval.AffineBound.dot, coeff, he]
     rw [zero] at lower
     have hp : (0:ℝ)<paid c := by exact_mod_cast h.2
     linarith
@@ -115,4 +117,4 @@ def readCell : Reader Cell := fun c => do
     let (d,c) ← readList readDual c
     return (⟨word,source,index,channels.toArray,tag=1,k,g.toArray,d.toArray⟩,c)
 
-end DiskCovering.N24.B15.Rings.Phase.PhaseAffine
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine

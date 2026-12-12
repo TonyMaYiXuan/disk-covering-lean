@@ -6,11 +6,15 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineStars
+namespace DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqDist_eq vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.ActualCentral Classification.Uniform Candidate UnitDiskVoronoi
-open CentralRootBlock TwoLayerBoundaryCount InteriorVoronoiDegree B16Ring B16Uniform B16Uniform.Census
-open _root_.DiskCovering.N26.Residual.Star VoronoiNeighborCircle RelativeBoundaryAngle PolarChordDistance B16Caps.Fans
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Ring.Residual.B16Ring Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census
+open DiskCovering.N26.Lower.Residual.Star DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNeighborCircle DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.PolarChordDistance Caps.Residual.B16Caps.Fans
 open scoped Classical BigOperators
 noncomputable section
 
@@ -23,15 +27,15 @@ theorem full_turn {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤worki
   let S := scaledSite D.center
   let X := S z
   let v := fun i => vsub (S i) X
-  let p := fun i => DiskRayCone.phase (v i)
+  let p := fun i => DiskCovering.Geometry.CentralPatch.DiskRayCone.phase (v i)
   let a := fun i => Real.arccos (length (v i)/2)
   have hp (i : Fin D.m) : p i∈Set.Icc (0:ℝ) (2*Real.pi) :=
-    ⟨(DiskRayCone.phase_mem _).1,(DiskRayCone.phase_mem _).2.le⟩
+    ⟨(DiskCovering.Geometry.CentralPatch.DiskRayCone.phase_mem _).1,(DiskCovering.Geometry.CentralPatch.DiskRayCone.phase_mem _).2.le⟩
   have hs (i : Fin D.m) (hi : i∈neighbors D.center z) : 0<length (v i) ∧ length (v i)≤2 :=
     neighbor_distance D cap hi
   have rep (i : Fin D.m) (hi : i∈neighbors D.center z) :
-      v i=polarPoint (length (v i)) (p i) := DiskRayCone.phase_rep _ (hs i hi).1
-  have cov := WeightedCircularCaps.total_le_sum_caps (neighbors D.center z) p a
+      v i=polarPoint (length (v i)) (p i) := DiskCovering.Geometry.CentralPatch.DiskRayCone.phase_rep _ (hs i hi).1
+  have cov := DiskCovering.Geometry.Circle.WeightedCircularCaps.total_le_sum_caps (neighbors D.center z) p a
     (fun t : ℝ => t) (period:=2*Real.pi) (total:=2*Real.pi)
     (by positivity) (fun _ _ h => h) (fun _ => rfl)
     (fun i _ => hp i) (fun i _ => ⟨Real.arccos_nonneg _,by
@@ -63,17 +67,17 @@ theorem full_turn {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤worki
   change Real.pi≤∑ j∈neighbors D.center z, a j
   linarith only [cov]
 
-def scaledGap {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Metric.Faces}
+def scaledGap {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Ring.Residual.B16Ring.Metric.Faces}
     (T : RealizationOf D fs) (i j : Center) : ℝ :=
   length (vsub (scaledSite D.center (T.label j)) (scaledSite D.center (T.label i)))
 
 /-- The footprint is zero precisely by convention on omitted edges.
 Retained edges use the angle of the corresponding pair of actual centers. -/
-def angle {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Metric.Faces}
+def angle {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Ring.Residual.B16Ring.Metric.Faces}
     (T : RealizationOf D fs) (i j : Center) : ℝ :=
   if j∈adjacentLabels fs i then Real.arccos (scaledGap T i j/2)/Real.pi else 0
 
-theorem angle_box {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Metric.Faces}
+theorem angle_box {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Ring.Residual.B16Ring.Metric.Faces}
     (T : RealizationOf D fs) (i j : Center) : angle T i j∈Set.Icc (0:ℝ) (1/2) := by
   by_cases h : j∈adjacentLabels fs i
   · rw [angle,ite_eq_left h]
@@ -89,7 +93,7 @@ The degree calculation alone would lose these individual distances. -/
 theorem all_stars {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=16)
     (full : originalBlock A.root=interiorSites D.center) (cap : R≤workingUpper)
-    {fs : Metric.Faces} (T : RealizationOf D fs)
+    {fs : Ring.Residual.B16Ring.Metric.Faces} (T : RealizationOf D fs)
     (inj : Function.Injective (T.label ∘ centerLabel))
     (onto : Finset.univ.image (T.label ∘ centerLabel)=originalBlock A.root)
     (count : fs.toFinset.card=34) (shapes : ∀t∈fs,t.card=3) (v : Label) :
@@ -126,7 +130,7 @@ theorem tangent_cos {x q : ℝ} (hx : x∈Set.Icc (0:ℝ) (Real.pi/2))
     linarith only [mul]
 
 theorem active_edge {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    {fs : Metric.Faces} (T : RealizationOf D fs) (inj : Function.Injective T.label)
+    {fs : Ring.Residual.B16Ring.Metric.Faces} (T : RealizationOf D fs) (inj : Function.Injective T.label)
     {i j : Center} (active : j∈adjacentLabels fs i) {q : ℝ} (hq : q∈Set.Icc (0:ℝ) (1/2)) :
     length (vsub (D.center (T.label j)) (D.center (T.label i))) +
        (2*workingUpper*Real.pi*Real.sin (Real.pi*q))*angle T i j ≤
@@ -174,4 +178,4 @@ theorem active_edge {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤wor
     _ ≤ _ := add_le_add scaledLin le_rfl
 
 end
-end DiskCovering.N26.Residual.B16NineStars
+end DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars

@@ -5,16 +5,19 @@ public import DiskCovering.N26.Lower.B16.UncappedWords.Model
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineSigned
-open Classification Classification.Uniform Classification.ActualCentral B16Ring B16Uniform
-open Candidate Candidate.Response B16HardPairs AreaPrice Exact.HermitianSchur CompactData
-open B16Ring.Metric CentralRootBlock TwoLayerBoundaryCount UnitDiskVoronoi
+namespace DiskCovering.N26.Lower.B16.K9.Signed.Residual.B16NineSigned
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length_nonneg length_sq sqNorm)
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral Ring.Residual.B16Ring Uniform.Residual.B16Uniform
+open DiskCovering.N26.Lower.Candidate Candidate.Response HardPairs.Residual.B16HardPairs DiskCovering.N26.Lower.Exact.Kernels.AreaPrice Energy.Schur.Exact.HermitianSchur Exact.Certificate.CompactStream
+open Ring.Residual.B16Ring.Metric DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 structure Price where
   word : List Nat
   core : Nat
-  packet : B16Uniform.Packet
+  packet : Uniform.Residual.B16Uniform.Packet
   referenceWeight : Int
   turns : List Turn
   radial : List (Fin 25 × Nat)
@@ -27,32 +30,32 @@ structure Price where
 
 def Price.offset (p : Price) : ℚ := if p.reverse then 15/16 else 0
 def targetFloor : ℚ := 3378128603/10^9
-def hubCap : ℚ := (5*AreaPrice.u-1)^2
+def hubCap : ℚ := (5*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u-1)^2
 def center := siteIx (modCenter 25)
 
 def Price.primary (p : Price) : Terms 76 :=
-  ((((source.form p.packet.charges ++ Schur.scale (-den) (source.target (13/25))) ++
-    p.radial.flatMap radialAtom) ++ [((p.hub:ℚ),Atom.norm center)]) ++ Schur.scale p.outer (regionForm p.word 0)) ++
-    (Schur.scale p.shell (regionForm p.word 4) ++
-      (Schur.scale p.remaining (regionForm p.word 3) ++ Schur.scale p.pool (regionForm p.word 5)))
+  ((((source.form p.packet.charges ++ DiskCovering.N26.Lower.Exact.Kernels.Schur.scale (-den) (source.target (13/25))) ++
+    p.radial.flatMap radialAtom) ++ [((p.hub:ℚ),Atom.norm center)]) ++ DiskCovering.N26.Lower.Exact.Kernels.Schur.scale p.outer (regionForm p.word 0)) ++
+    (DiskCovering.N26.Lower.Exact.Kernels.Schur.scale p.shell (regionForm p.word 4) ++
+      (DiskCovering.N26.Lower.Exact.Kernels.Schur.scale p.remaining (regionForm p.word 3) ++ DiskCovering.N26.Lower.Exact.Kernels.Schur.scale p.pool (regionForm p.word 5)))
 
 def Price.form (p : Price) : Terms 77 :=
-  (SharedSchurKernel.relabel B16Bare.embedded p.primary ++ [((p.referenceWeight:ℚ),Atom.norm B16Bare.reference)]) ++
-    B16Bare.gaugeForm p.turns
+  (Energy.Schur.SharedSchurKernel.relabel Bare.Residual.B16Bare.embedded p.primary ++ [((p.referenceWeight:ℚ),Atom.norm Bare.Residual.B16Bare.reference)]) ++
+    Bare.Residual.B16Bare.gaugeForm p.turns
 
 def Price.fee (p : Price) : ℚ := source.cost p.packet.charges+radialCost p.radial+p.hub*hubCap+
   p.outer*regionUpper 0+p.shell*regionUpper 4+p.remaining*regionUpper 3+p.pool*regionUpper 5+
   p.referenceWeight+turnCost p.turns
 
 def Price.check (p : Price) : Bool := p.packet.paid.all (fun a => cornerOK p.packet a.2) &&
-    (decide (p.fee<den*targetFloor) && Exact.HermitianSchur.check p.form)
+    (decide (p.fee<den*targetFloor) && Energy.Schur.Exact.HermitianSchur.check p.form)
 
 def Price.checkFast (p : Price) : Bool := p.packet.paid.all (fun a => cornerOK p.packet a.2) &&
-    (decide (p.fee<den*targetFloor) && Schur.nativeCheck p.form)
+    (decide (p.fee<den*targetFloor) && DiskCovering.N26.Lower.Exact.Kernels.Schur.nativeCheck p.form)
 
 @[csimp] theorem Price.check_eq_fast : Price.check = Price.checkFast := by
   funext p
-  simp only [Price.check, Price.checkFast, Schur.nativeCheck_eq]
+  simp only [Price.check, Price.checkFast, DiskCovering.N26.Lower.Exact.Kernels.Schur.nativeCheck_eq]
 
 def Price.fits (p : Price) (w : List Nat) (fs : Faces) : Bool :=
   (p.word==w && present p.packet fs) &&
@@ -61,20 +64,20 @@ def Price.fits (p : Price) (w : List Nat) (fs : Faces) : Bool :=
        (t.rot.left≤lowerAngle M t.b-p.offset ∧ upperAngle M t.b-p.offset≤t.rot.right)))
 
 def Price.fanCheck (p : Price) (f : List (List Nat)) : Bool :=
-  let fs := B16Caps.Fans.network f p.core
-  !Metric.consistent fs || p.fits p.word fs
+  let fs := Caps.Residual.B16Caps.Fans.network f p.core
+  !Ring.Residual.B16Ring.Metric.consistent fs || p.fits p.word fs
 
 def Price.verified (p : Price) : Bool :=
-  p.check && (B16Caps.Fans.refinements p.word).all p.fanCheck
+  p.check && (Caps.Residual.B16Caps.Fans.refinements p.word).all p.fanCheck
 
 def readPrice : Reader Price := fun c => do
   let (w,c) ← readList readNat c
   let (m,c) ← readNat c
-  let (p,c) ← B16Uniform.readPacket c
+  let (p,c) ← Uniform.Residual.B16Uniform.readPacket c
   let (unit,c) ← readInt c
   let (ts,c) ← readList readTurn c
   let (rs,c) ← readList (fun c => do
-    let (i,c) ← B16Uniform.index 25 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 25 c
     let (n,c) ← readNat c
     return ((i,n),c)) c
   let (hub,c) ← readNat c
@@ -82,7 +85,7 @@ def readPrice : Reader Price := fun c => do
   let (shell,c) ← readNat c
   let (remaining,c) ← readNat c
   let (pool,c) ← readNat c
-  let (reverse,c) ← B16Uniform.index 2 c
+  let (reverse,c) ← Uniform.Residual.B16Uniform.index 2 c
   return (⟨w,m,p,unit,ts,rs,hub,owners,shell,remaining,pool,reverse.val==1⟩,c)
 
 def rows (p : Payload) := (parse p (readList readPrice)).getD []
@@ -100,7 +103,7 @@ noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=16) (cut : Fin A.rim.size) (s9 : A.rim.size=9)
     (ten : (originalBlock A.root).card=10) (full : originalBlock A.root=interiorSites D.center)
-    (single : CentralBarrier.deepSites D.center={A.root.val}) (cap : R≤workingUpper)
+    (single : DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={A.root.val}) (cap : R≤workingUpper)
     {fs : Faces} (T : RealizationOf D fs) (lab : T.label=label D A hb cut)
 
 include hm hb s9 ten full single cap lab in
@@ -113,16 +116,16 @@ theorem excludes (p : Price) (ok : p.check=true) (fitted : p.fits (word D A hb c
   let z := placement T p.packet
   obtain ⟨θ,ord,pts⟩ := ordered T cap
   let ref := unitAt (2*Real.pi*((p.offset:ℝ)-gauge θ))
-  let Z := B16Bare.extended z ref
-  have baseZ : Z ∘ B16Bare.embedded=z := B16Bare.extended_embed z ref
-  have unit : sqNorm (Z B16Bare.reference)=1 := by
-    simp only [Z,B16Bare.extended,ite_true,ref,unitAt,sqNorm]
+  let Z := Bare.Residual.B16Bare.extended z ref
+  have baseZ : Z ∘ Bare.Residual.B16Bare.embedded=z := Bare.Residual.B16Bare.extended_embed z ref
+  have unit : sqNorm (Z Bare.Residual.B16Bare.reference)=1 := by
+    simp only [Z,Bare.Residual.B16Bare.extended,ite_true,ref,unitAt,sqNorm]
     nlinarith only [Real.sin_sq_add_cos_sq (2*Real.pi*((p.offset:ℝ)-gauge θ))]
   have rods := price_sum source z p.packet.charges (by
     intro e he
     obtain ⟨a,mem,rfl⟩ := List.mem_map.mp he
     exact charge_valid T p.packet a.2 (List.all_eq_true.mp physical a mem) contains cap)
-  have gaugeFee := B16Bare.gaugeSum T p.packet cap ord pts p.offset p.turns (List.all_eq_true.mp angles)
+  have gaugeFee := Bare.Residual.B16Bare.gaugeSum T p.packet cap ord pts p.offset p.turns (List.all_eq_true.mp angles)
   have radii := radialSum p.radial (radialActual D A hb cut s9 cap T lab p.packet)
   have ecc := (singleton_eccentricity D cap single).2
   have hubLabel : T.label (modCenter 25)=A.root.val := by
@@ -135,7 +138,7 @@ theorem excludes (p : Price) (ok : p.check=true) (fitted : p.fits (word D A hb c
     have radius := (div_lt_iff₀ workingUpper_pos).mp ecc
     have prod : (5-1/workingUpper)*workingUpper=5*workingUpper-1 := by field_simp
     rw [prod] at radius
-    simpa [hubCap,workingUpper,AreaPrice.u,sq] using mul_self_le_mul_self (length_nonneg _) radius.le
+    simpa [hubCap,workingUpper,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,sq] using mul_self_le_mul_self (length_nonneg _) radius.le
   have budgets (i : Fin 6) : eval z (regionForm p.word i)≤(regionUpper i:ℝ) := by
     rw [same]
     exact region_valid D A hm hb cut s9 ten full cap T lab p.packet i
@@ -144,55 +147,55 @@ theorem excludes (p : Price) (ok : p.check=true) (fitted : p.fits (word D A hb c
   have hs := mul_le_mul_of_nonneg_left (budgets 4) (Nat.cast_nonneg p.shell : (0:ℝ)≤p.shell)
   have hr := mul_le_mul_of_nonneg_left (budgets 3) (Nat.cast_nonneg p.remaining : (0:ℝ)≤p.remaining)
   have hp := mul_le_mul_of_nonneg_left (budgets 5) (Nat.cast_nonneg p.pool : (0:ℝ)≤p.pool)
-  have target : (targetFloor:ℝ)≤AreaPrice.area z source.pins+(13/25:ℝ)*chordSum z source.pins := by
-    simpa only [z,source,AreaPrice.area,chordSum,cycleEdges,List.map_ofFn,List.sum_ofFn,Function.comp_apply,
+  have target : (targetFloor:ℝ)≤DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.area z source.pins+(13/25:ℝ)*chordSum z source.pins := by
+    simpa only [z,source,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.area,chordSum,cycleEdges,List.map_ofFn,List.sum_ofFn,Function.comp_apply,
       at_pin,targetFloor,Rat.cast_div,Rat.cast_pow,Rat.cast_ofNat] using B16NineSigned.lower_tight T cap
   have lower := mul_le_mul_of_nonneg_left target (show (0:ℝ)≤(den:ℝ) by norm_num [den])
   have bound : (p.fee:ℝ)<(den:ℝ)*(targetFloor:ℝ) := by exact_mod_cast (of_decide_eq_true strict : p.fee<den*targetFloor)
   simp only [Price.fee,Rat.cast_add,Rat.cast_mul,Rat.cast_natCast,Rat.cast_intCast] at bound
-  have refValue : eval Z [((p.referenceWeight:ℚ),Atom.norm B16Bare.reference)]=(p.referenceWeight:ℝ) := by
-    simp [eval,Atom.eval,unit]
+  have refValue : eval Z [((p.referenceWeight:ℚ),Atom.norm Bare.Residual.B16Bare.reference)]=(p.referenceWeight:ℝ) := by
+    simp [eval,Energy.Schur.Exact.HermitianSchur.Atom.eval,unit]
   have hubValue : eval z [((p.hub:ℚ),Atom.norm center)]=(p.hub:ℝ)*sqNorm (z center) := by
-    simp [eval,Atom.eval]
-  have h := Exact.HermitianSchur.check_sound _ hpd Z
-  simp only [Price.form,Schur.eval_append,SharedSchurKernel.eval_relabel,baseZ,Price.primary,Schur.eval_scale,
-    Source.target,cycle_sound,chord_sound,refValue,hubValue,Rat.cast_neg,Rat.cast_natCast,
+    simp [eval,Energy.Schur.Exact.HermitianSchur.Atom.eval]
+  have h := Energy.Schur.Exact.HermitianSchur.check_sound _ hpd Z
+  simp only [Price.form,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,Energy.Schur.SharedSchurKernel.eval_relabel,baseZ,Price.primary,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_scale,
+    DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.target,cycle_sound,chord_sound,refValue,hubValue,Rat.cast_neg,Rat.cast_natCast,
     Rat.cast_div,Rat.cast_ofNat] at h
-  change eval Z (B16Bare.gaugeForm p.turns)≤_ at gaugeFee
+  change eval Z (Bare.Residual.B16Bare.gaugeForm p.turns)≤_ at gaugeFee
   change eval z (p.radial.flatMap radialAtom)≤_ at radii
   nlinarith only [rods,gaugeFee,radii,hhub,ho,hs,hr,hp,lower,h,bound]
 
 include hm hb s9 ten full single cap in
 theorem original (p : Price) (passed : p.verified=true) (name : p.word=word D A hb cut)
-    (core : B16UncappedWords.includes p.core (centralCode D A hb cut)=true) : False := by
-  let fan := B16Caps.Fans.fan D hb A full cut
-  obtain ⟨T,lab⟩ := B16Caps.Fans.realization D A hb full cut cap hm (by omega)
-  have inside (f : Finset Center) (mem : f∈B16Caps.Fans.network fan p.core) :
-      f∈B16Caps.Fans.network fan (centralCode D A hb cut) := by
+    (core : UncappedWords.Residual.B16UncappedWords.includes p.core (centralCode D A hb cut)=true) : False := by
+  let fan := Caps.Residual.B16Caps.Fans.fan D hb A full cut
+  obtain ⟨T,lab⟩ := Caps.Residual.B16Caps.Fans.realization D A hb full cut cap hm (by omega)
+  have inside (f : Finset Center) (mem : f∈Caps.Residual.B16Caps.Fans.network fan p.core) :
+      f∈Caps.Residual.B16Caps.Fans.network fan (centralCode D A hb cut) := by
     rcases List.mem_append.mp mem with inner|outside
     · apply List.mem_append_left
       rcases List.mem_append.mp inner with rim|inside
       · exact List.mem_append_left _ rim
-      · exact List.mem_append_right _ (B16UncappedWords.subcore core _ inside)
+      · exact List.mem_append_right _ (UncappedWords.Residual.B16UncappedWords.subcore core _ inside)
     · exact List.mem_append_right _ outside
-  let S : RealizationOf D (B16Caps.Fans.network fan p.core) :=
+  let S : RealizationOf D (Caps.Residual.B16Caps.Fans.network fan p.core) :=
     ⟨T.arc,T.forward,T.label,T.outer,fun f hf => T.faces f (inside f hf)⟩
   unfold Price.verified at passed
   obtain ⟨good,fans⟩ := Bool.and_eq_true_iff.mp passed
-  have here : fan∈B16Caps.Fans.refinements p.word := by
+  have here : fan∈Caps.Residual.B16Caps.Fans.refinements p.word := by
     rw [name]
-    exact B16Caps.Fans.in_domain D hb cap hm A full cut
+    exact Caps.Residual.B16Caps.Fans.in_domain D hb cap hm A full cut
   have row : p.fanCheck fan=true := List.all_eq_true.mp fans fan here
   unfold Price.fanCheck at row
   dsimp only at row
   rcases Bool.or_eq_true_iff.mp row with inconsistent|paid
-  · have contra : Metric.consistent (B16Caps.Fans.network fan p.core)=false := by
+  · have contra : Ring.Residual.B16Ring.Metric.consistent (Caps.Residual.B16Caps.Fans.network fan p.core)=false := by
       simpa only [Bool.not_eq_true'] using inconsistent
-    exact Bool.noConfusion (contra.symm.trans (Metric.actual_consistent S cap))
-  · have matchWord : p.fits (word D A hb cut) (B16Caps.Fans.network fan p.core)=true := by
+    exact Bool.noConfusion (contra.symm.trans (Ring.Residual.B16Ring.Metric.actual_consistent S cap))
+  · have matchWord : p.fits (word D A hb cut) (Caps.Residual.B16Caps.Fans.network fan p.core)=true := by
       rw [←name]
       exact paid
     exact excludes D A hm hb cut s9 ten full single cap S lab p good matchWord
 
 end
-end DiskCovering.N26.Residual.B16NineSigned
+end DiskCovering.N26.Lower.B16.K9.Signed.Residual.B16NineSigned

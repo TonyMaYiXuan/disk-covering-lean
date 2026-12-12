@@ -18,7 +18,8 @@ entries and corresponding columns. The checker verifies the entire
 identity; no claim about a numerical eigensolver is used.
 -/
 
-namespace DiskCovering.Energy.BoundaryGramResponse
+namespace DiskCovering.Energy.Graph.BoundaryGramResponse
+open Geometry.Basic (sqNorm sqNorm_nonneg)
 
 open scoped BigOperators
 
@@ -65,7 +66,7 @@ separate from the unit-circle identity, which has a nonzero known cost. -/
 theorem zero_sum_pair_identity (a : V → ℝ) (z : V → Point)
     (ha : (∑ i, a i) = 0) :
     (∑ i, ∑ j, a i * a j * sqDist (z i) (z j)) =
-      -2 * sqNorm (BoundaryGram.barycenter a z) := by
+      -2 * sqNorm (DiskCovering.Energy.Graph.BoundaryGram.barycenter a z) := by
   have hd (i j : V) :
       a i * a j * sqDist (z i) (z j) =
         (a i * sqNorm (z i)) * a j + a i * (a j * sqNorm (z j)) -
@@ -80,13 +81,13 @@ theorem zero_sum_pair_identity (a : V → ℝ) (z : V → Point)
         2 * (∑ i, ∑ j, (a i * (z i).2) * (a j * (z j).2)) := by
       simp_rw [hd,Finset.sum_sub_distrib,Finset.sum_add_distrib,Finset.mul_sum]
     _ = _ := by
-      simp only [double_product,ha,sqNorm,BoundaryGram.barycenter]
+      simp only [double_product,ha,sqNorm,DiskCovering.Energy.Graph.BoundaryGram.barycenter]
       ring
 
 theorem zero_sum_energy (a : V → ℝ) (z : V → Point)
     (ha : (∑ i, a i) = 0) :
     networkEnergy (fun i j => -(a i * a j)) z =
-      sqNorm (BoundaryGram.barycenter a z) := by
+      sqNorm (DiskCovering.Energy.Graph.BoundaryGram.barycenter a z) := by
   simp only [networkEnergy,neg_mul,Finset.sum_neg_distrib]
   rw [zero_sum_pair_identity a z ha]
   ring
@@ -190,4 +191,4 @@ theorem check_sound {n : Nat} (upper lower : QMatrix n) (c : Certificate)
 
 end
 
-end DiskCovering.Energy.BoundaryGramResponse
+end DiskCovering.Energy.Graph.BoundaryGramResponse

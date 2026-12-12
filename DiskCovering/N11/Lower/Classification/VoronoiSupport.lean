@@ -12,13 +12,17 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Graph
 
 set_option maxHeartbeats 1000000
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
+open Root (upper)
+open Geometry.Circle (CircularCap)
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve cross dot length sqNorm sqNorm_nonneg unitDisk_iff vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell closest_cell_exists unitBoundaryCells)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.Classification11
-open DiskCovering.N11.FrontierSupport11
-open DiskCovering.UnitDiskVoronoi
+open Root
+open DiskCovering.N11.Lower.Classification.Classification11
+open Frontier.FrontierSupport11
+open Geometry.UnitDiskVoronoi
 open scoped Topology
 
 noncomputable section
@@ -34,7 +38,7 @@ theorem strictCoverRadialPreparation11
       r < ρ ∧ ρ < radius ∧ covers 11 moved ρ ∧
       (∀ i, sqNorm (moved i) < 1 - ρ ^ 2) ∧
       GeneralPosition11 moved :=
-  RadialGPAdapter11.strict_cover_has_radially_normalized_gp_eleven
+  DiskCovering.N11.Lower.Classification.RadialGPAdapter11.strict_cover_has_radially_normalized_gp_eleven
     hcover hsmall
 
 /-- The same normalized cover already has all eleven full-dimensional
@@ -51,7 +55,7 @@ theorem strictCoverBoundaryCount11
         ∀ x, CircularCap A C x → VoronoiCell moved i x) ∧
       ((unitBoundaryCells moved).card = 9 ∨
         (unitBoundaryCells moved).card = 10) :=
-  RadialGPAdapter11.strict_cover_eleven_two_families hcover hsmall
+  DiskCovering.N11.Lower.Classification.RadialGPAdapter11.strict_cover_eleven_two_families hcover hsmall
 
 private def pairStrictRegion11 (centers : Fin 11 → Point)
     (i j : Fin 11) : Set Point :=
@@ -59,36 +63,36 @@ private def pairStrictRegion11 (centers : Fin 11 → Point)
     (sqDist q (centers i) < sqDist q (centers k) ∧
       sqDist q (centers j) < sqDist q (centers k))}
 
-private theorem circleParameter_frame11 {p : N11.RadialCapCore.Point}
-    (hp : N11.RadialCapCore.sqNorm p = 1) (t : ℝ) :
-    N11.RadialCapCore.frame p (N11.RadialCapCore.circleParameter p t) =
+private theorem circleParameter_frame11 {p : DiskCovering.N11.Lower.Classification.RadialCapCore.Point}
+    (hp : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p = 1) (t : ℝ) :
+    DiskCovering.N11.Lower.Classification.RadialCapCore.frame p (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t) =
       ((1 - t ^ 2) / (1 + t ^ 2), 2 * t / (1 + t ^ 2)) := by
   have hden : 1 + t ^ 2 ≠ 0 := by positivity
   have hpcoord : p.1 ^ 2 + p.2 ^ 2 = 1 := by
-    simpa [N11.RadialCapCore.sqNorm] using hp
+    simpa [DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using hp
   apply Prod.ext
-  · dsimp [N11.RadialCapCore.frame, N11.RadialCapCore.circleParameter,
-      N11.RadialCapCore.scale, N11.RadialCapCore.addPoint,
-      N11.RadialCapCore.rot90, N11.RadialCapCore.dot]
+  · dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.frame, DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.scale, DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.rot90, DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
     have hid : p.1 * (p.1 * (1 - t ^ 2) - 2 * t * p.2) +
         p.2 * ((1 - t ^ 2) * p.2 + 2 * t * p.1) =
         (1 - t ^ 2) * (p.1 ^ 2 + p.2 ^ 2) := by ring
     field_simp [hden]
     nlinarith [hid, hpcoord]
-  · dsimp [N11.RadialCapCore.frame, N11.RadialCapCore.circleParameter,
-      N11.RadialCapCore.scale, N11.RadialCapCore.addPoint,
-      N11.RadialCapCore.rot90, N11.RadialCapCore.dot]
+  · dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.frame, DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.scale, DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.rot90, DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
     have hid : p.1 * ((1 - t ^ 2) * p.2 + 2 * t * p.1) -
         p.2 * (p.1 * (1 - t ^ 2) - 2 * t * p.2) =
         2 * t * (p.1 ^ 2 + p.2 ^ 2) := by ring
     field_simp [hden]
     linear_combination hid + 2 * t * hpcoord
 
-private theorem circleParameter_injective11 {p : N11.RadialCapCore.Point}
-    (hp : N11.RadialCapCore.sqNorm p = 1) {s t : ℝ}
-    (heq : N11.RadialCapCore.circleParameter p s =
-      N11.RadialCapCore.circleParameter p t) : s = t := by
-  have hframe := congrArg (N11.RadialCapCore.frame p) heq
+private theorem circleParameter_injective11 {p : DiskCovering.N11.Lower.Classification.RadialCapCore.Point}
+    (hp : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p = 1) {s t : ℝ}
+    (heq : DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p s =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t) : s = t := by
+  have hframe := congrArg (DiskCovering.N11.Lower.Classification.RadialCapCore.frame p) heq
   rw [circleParameter_frame11 hp s, circleParameter_frame11 hp t] at hframe
   have hfirst := congrArg Prod.fst hframe
   have hsecond := congrArg Prod.snd hframe
@@ -108,7 +112,7 @@ private theorem circleParameter_injective11 {p : N11.RadialCapCore.Point}
   nlinarith [sq_nonneg s]
 
 private theorem circleParameter_continuous11 (p : Point) :
-    Continuous (fun t : ℝ => N11.RadialCapCore.circleParameter p t) := by
+    Continuous (fun t : ℝ => DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t) := by
   have ht2 : Continuous (fun t : ℝ => t ^ 2) := by fun_prop
   have hden : Continuous (fun t : ℝ => 1 + t ^ 2) :=
     continuous_const.add ht2
@@ -118,15 +122,15 @@ private theorem circleParameter_continuous11 (p : Point) :
   have hscale : Continuous (fun t : ℝ => (1 : ℝ) / (1 + t ^ 2)) :=
     continuous_const.div₀ hden hden0
   let f : ℝ → Point := fun t =>
-    N11.RadialCapCore.addPoint
-      (N11.RadialCapCore.scale (1 - t ^ 2) p)
-      (N11.RadialCapCore.scale (2 * t) (N11.RadialCapCore.rot90 p))
+    DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.scale (1 - t ^ 2) p)
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.scale (2 * t) (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p))
   have hf : Continuous f := by
-    change Continuous (fun t : ℝ => N11.RadialCapCore.addPoint
-      (N11.RadialCapCore.scale (1 - t ^ 2) p)
-      (N11.RadialCapCore.scale (2 * t) (N11.RadialCapCore.rot90 p)))
-    fun_prop [N11.RadialCapCore.addPoint,
-      N11.RadialCapCore.scale, N11.RadialCapCore.rot90]
+    change Continuous (fun t : ℝ => DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.scale (1 - t ^ 2) p)
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.scale (2 * t) (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p)))
+    fun_prop [DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.scale, DiskCovering.N11.Lower.Classification.RadialCapCore.rot90]
   change Continuous (fun t : ℝ =>
     ((1 / (1 + t ^ 2)) * (f t).1, (1 / (1 + t ^ 2)) * (f t).2))
   exact Continuous.prodMk
@@ -144,65 +148,65 @@ theorem circleParameter_switch11
     (hp : sqNorm p = 1)
     (hpi : VoronoiCell centers i p) (hpj : VoronoiCell centers j p) :
     ∃ ε : ℝ, 0 < ε ∧
-      N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p) ≠ 0 ∧
-      (0 < N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p) →
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p) ≠ 0 ∧
+      (0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p) →
         (∀ t, 0 < t → |t| < ε →
-          VoronoiCell centers j (N11.RadialCapCore.circleParameter p t) ∧
-            ¬ VoronoiCell centers i (N11.RadialCapCore.circleParameter p t)) ∧
+          VoronoiCell centers j (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t) ∧
+            ¬ VoronoiCell centers i (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t)) ∧
         (∀ t, t < 0 → |t| < ε →
-          VoronoiCell centers i (N11.RadialCapCore.circleParameter p t) ∧
-            ¬ VoronoiCell centers j (N11.RadialCapCore.circleParameter p t))) ∧
-      (N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p) < 0 →
+          VoronoiCell centers i (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t) ∧
+            ¬ VoronoiCell centers j (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t))) ∧
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p) < 0 →
         (∀ t, 0 < t → |t| < ε →
-          VoronoiCell centers i (N11.RadialCapCore.circleParameter p t) ∧
-            ¬ VoronoiCell centers j (N11.RadialCapCore.circleParameter p t)) ∧
+          VoronoiCell centers i (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t) ∧
+            ¬ VoronoiCell centers j (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t)) ∧
         (∀ t, t < 0 → |t| < ε →
-          VoronoiCell centers j (N11.RadialCapCore.circleParameter p t) ∧
-            ¬ VoronoiCell centers i (N11.RadialCapCore.circleParameter p t))) := by
+          VoronoiCell centers j (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t) ∧
+            ¬ VoronoiCell centers i (DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t))) := by
   classical
-  let n : N11.RadialCapCore.Point :=
-    N11.RadialCapCore.subPoint (centers j) (centers i)
-  let g : ℝ := N11.RadialCapCore.dot n (N11.RadialCapCore.rot90 p)
-  let d : ℝ := N11.RadialCapCore.dot n p
+  let n : DiskCovering.N11.Lower.Classification.RadialCapCore.Point :=
+    DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)
+  let g : ℝ := DiskCovering.N11.Lower.Classification.RadialCapCore.dot n (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p)
+  let d : ℝ := DiskCovering.N11.Lower.Classification.RadialCapCore.dot n p
   have hinj := hgp.1
   have hcenters : centers i ≠ centers j := fun heq => hij (hinj heq)
-  have hiwall : N11.RadialCapCore.sqNorm (centers i) < 1 := by
+  have hiwall : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers i) < 1 := by
     have this := hwall i
-    change N11.RadialCapCore.sqNorm (centers i) < 1 - ρ ^ 2 at this
+    change DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers i) < 1 - ρ ^ 2 at this
     nlinarith [sq_nonneg ρ]
-  have hjwall : N11.RadialCapCore.sqNorm (centers j) < 1 := by
+  have hjwall : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers j) < 1 := by
     have this := hwall j
-    change N11.RadialCapCore.sqNorm (centers j) < 1 - ρ ^ 2 at this
+    change DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers j) < 1 - ρ ^ 2 at this
     nlinarith [sq_nonneg ρ]
-  have hsecat := N11.RadialCapCore.bisector_strict_secant
+  have hsecat := DiskCovering.N11.Lower.Classification.RadialCapCore.bisector_strict_secant
     (centers i) (centers j) hiwall hjwall hcenters
-  have htie : N11.RadialCapCore.sqDist p (centers i) =
-      N11.RadialCapCore.sqDist p (centers j) := by
+  have htie : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers i) =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers j) := by
     exact le_antisymm (hpi.2 j) (hpj.2 i)
-  have hbisector := (N11.RadialCapCore.equidistance_iff_bisector
+  have hbisector := (DiskCovering.N11.Lower.Classification.RadialCapCore.equidistance_iff_bisector
     p (centers i) (centers j)).mp htie
-  have hnsq : N11.RadialCapCore.sqNorm n =
-      N11.RadialCapCore.sqDist (centers i) (centers j) := by
-    dsimp [n, N11.RadialCapCore.sqNorm, N11.RadialCapCore.sqDist,
-      N11.RadialCapCore.subPoint]
+  have hnsq : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm n =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (centers i) (centers j) := by
+    dsimp [n, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
     ring
-  have hsec : d ^ 2 < N11.RadialCapCore.sqNorm n := by
-    have hbisD : 2 * d = N11.RadialCapCore.sqNorm (centers j) -
-        N11.RadialCapCore.sqNorm (centers i) := by simpa [d, n] using hbisector
+  have hsec : d ^ 2 < DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm n := by
+    have hbisD : 2 * d = DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers j) -
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers i) := by simpa [d, n] using hbisector
     rw [hnsq]
     nlinarith [hsecat, hbisD]
   have hg : g ≠ 0 := by
     dsimp [g, d, n]
-    exact N11.RadialCapCore.strict_secant_tangent_coefficient_ne_zero
-      (N11.RadialCapCore.subPoint (centers j) (centers i)) p
-      (N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint (centers j) (centers i)) p)
+    exact DiskCovering.N11.Lower.Classification.RadialCapCore.strict_secant_tangent_coefficient_ne_zero
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) p
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) p)
       hp rfl hsec
   have hstrictI : ∀ k, k ≠ i → k ≠ j →
       sqDist p (centers i) < sqDist p (centers k) := by
@@ -211,7 +215,7 @@ theorem circleParameter_switch11
       intro heq
       have hik : i ≠ k := by intro h; exact hki h.symm
       have hjk : j ≠ k := by intro h; exact hkj h.symm
-      have hboundary : DiskCovering.BoundaryCircumcenter
+      have hboundary : Geometry.Basic.BoundaryCircumcenter
           (centers i) (centers j) (centers k) :=
         ⟨p, hp, htie, heq⟩
       exact hgp.2.2.2 i j k hij hjk hik hboundary
@@ -223,7 +227,7 @@ theorem circleParameter_switch11
       intro heq
       have hki' : i ≠ k := by intro h; exact hki h.symm
       have hjk : j ≠ k := by intro h; exact hkj h.symm
-      have hboundary : DiskCovering.BoundaryCircumcenter
+      have hboundary : Geometry.Basic.BoundaryCircumcenter
           (centers i) (centers j) (centers k) :=
         ⟨p, hp, htie, htie.trans heq⟩
       exact hgp.2.2.2 i j k hij hjk hki' hboundary
@@ -272,12 +276,12 @@ theorem circleParameter_switch11
       · exact Or.inr (Or.inl hkj)
       · exact Or.inr (Or.inr ⟨hstrictI k hki hkj, hstrictJ k hki hkj⟩)
   let q : ℝ → Point := fun t =>
-    N11.RadialCapCore.circleParameter p t
+    DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t
   have hqcont : Continuous q := by
-    change Continuous (fun t : ℝ => N11.RadialCapCore.circleParameter p t)
+    change Continuous (fun t : ℝ => DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t)
     exact circleParameter_continuous11 p
   have hqzero : q 0 = p := by
-    exact N11.RadialCapCore.circleParameter_zero p
+    exact DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_zero p
   have hpre : q ⁻¹' S ∈ 𝓝 (0 : ℝ) := by
     have hqopen : IsOpen (q ⁻¹' S) := hopen.preimage hqcont
     apply hqopen.mem_nhds
@@ -317,34 +321,34 @@ theorem circleParameter_switch11
           (sqDist (q t) (centers i) - sqDist (q t) (centers j)) =
         4 * t * (g - t * d) := by
     change (1 + t ^ 2) *
-        (N11.RadialCapCore.sqDist (q t) (centers i) -
-          N11.RadialCapCore.sqDist (q t) (centers j)) =
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (q t) (centers i) -
+          DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (q t) (centers j)) =
       4 * t * (g - t * d)
-    have hqi := N11.RadialCapCore.distance_difference_affine
+    have hqi := DiskCovering.N11.Lower.Classification.RadialCapCore.distance_difference_affine
       (q t) (centers i) (centers j)
-    have hpi := N11.RadialCapCore.distance_difference_affine
+    have hpi := DiskCovering.N11.Lower.Classification.RadialCapCore.distance_difference_affine
       p (centers i) (centers j)
-    have hline := N11.RadialCapCore.circleParameter_line_difference n p t
-    have hdiff : N11.RadialCapCore.sqDist (q t) (centers i) -
-        N11.RadialCapCore.sqDist (q t) (centers j) =
-        2 * (N11.RadialCapCore.dot n (q t) - N11.RadialCapCore.dot n p) := by
+    have hline := DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_line_difference n p t
+    have hdiff : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (q t) (centers i) -
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (q t) (centers j) =
+        2 * (DiskCovering.N11.Lower.Classification.RadialCapCore.dot n (q t) - DiskCovering.N11.Lower.Classification.RadialCapCore.dot n p) := by
       dsimp [n]
-      dsimp [N11.RadialCapCore.sqDist, N11.RadialCapCore.sqNorm,
-        N11.RadialCapCore.dot, N11.RadialCapCore.subPoint] at hqi hpi ⊢
+      dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.dot, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint] at hqi hpi ⊢
       have htie' := htie
-      dsimp [N11.RadialCapCore.sqDist] at htie'
+      dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] at htie'
       nlinarith [hqi, hpi, htie']
     rw [hdiff]
     dsimp [g, d] at ⊢
-    dsimp [n, N11.RadialCapCore.subPoint] at hline ⊢
-    dsimp [N11.RadialCapCore.dot] at hline ⊢
+    dsimp [n, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint] at hline ⊢
+    dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.dot] at hline ⊢
     nlinarith [hline]
   have hunit (t : ℝ) : inUnitDisk (q t) := by
     apply (unitDisk_iff (q t)).2
-    have hnorm := N11.RadialCapCore.circleParameter_unit p hp t
-    simpa [DiskCovering.sqNorm, DiskCovering.sqDist,
-      DiskCovering.inUnitDisk, N11.RadialCapCore.sqNorm,
-      N11.RadialCapCore.sqDist] using hnorm.le
+    have hnorm := DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_unit p hp t
+    simpa [Geometry.Basic.sqNorm, DiskCovering.sqDist,
+      DiskCovering.inUnitDisk, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hnorm.le
   have hnear (t : ℝ) (ht : |t| < ε) :
       t ∈ Metric.ball (0 : ℝ) δ ∧ |t| < εs := by
     have htδ : |t| < δ := lt_of_lt_of_le ht (min_le_left _ _)
@@ -478,24 +482,24 @@ private theorem boundaryOwner_twoCirclePoints11
         _ ≤ sqDist p (centers k) := hcell.2 k
     obtain ⟨ε, hε, htan, hpositive, hnegative⟩ :=
       circleParameter_switch11 hgp hwall i j hji.symm p hp hcell hjcell
-    let t₁ : ℝ := if 0 < N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint (centers j) (centers i))
-        (N11.RadialCapCore.rot90 p) then -(ε / 3) else ε / 3
-    let t₂ : ℝ := if 0 < N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint (centers j) (centers i))
-        (N11.RadialCapCore.rot90 p) then -(ε / 2) else ε / 2
+    let t₁ : ℝ := if 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p) then -(ε / 3) else ε / 3
+    let t₂ : ℝ := if 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p) then -(ε / 2) else ε / 2
     have htne : t₁ ≠ t₂ := by
-      by_cases hgpos : 0 < N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p)
+      by_cases hgpos : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p)
       · simp [t₁, t₂, hgpos]
         linarith
       · simp [t₁, t₂, hgpos]
         linarith
     have ht₁abs : |t₁| < ε := by
-      by_cases hgpos : 0 < N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p)
+      by_cases hgpos : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p)
       · have heq : t₁ = -(ε / 3) := by simp [t₁, hgpos]
         rw [heq, abs_of_neg (by linarith : -(ε / 3) < 0)]
         linarith
@@ -503,55 +507,55 @@ private theorem boundaryOwner_twoCirclePoints11
         rw [heq, abs_of_pos (by linarith : 0 < ε / 3)]
         linarith
     have ht₂abs : |t₂| < ε := by
-      by_cases hgpos : 0 < N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p)
+      by_cases hgpos : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p)
       · have heq : t₂ = -(ε / 2) := by simp [t₂, hgpos]
         rw [heq, abs_of_neg (by linarith : -(ε / 2) < 0)]
         linarith
       · have heq : t₂ = ε / 2 := by simp [t₂, hgpos]
         rw [heq, abs_of_pos (by linarith : 0 < ε / 2)]
         linarith
-    let x := N11.RadialCapCore.circleParameter p t₁
-    let y := N11.RadialCapCore.circleParameter p t₂
+    let x := DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t₁
+    let y := DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t₂
     have hxy : x ≠ y := by
       intro heq
       have hparam := circleParameter_injective11 hp heq
       exact htne hparam
     have hxcell : VoronoiCell centers i x := by
-      by_cases hpos : 0 < N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p)
+      by_cases hpos : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p)
       · have htneg : t₁ < 0 := by simp [t₁, hpos]; linarith
         exact ((hpositive hpos).2 t₁ htneg ht₁abs).1
-      · have hneg : N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p) < 0 := by
+      · have hneg : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p) < 0 := by
             by_contra hnot
             exact htan (le_antisymm (le_of_not_gt hpos) (le_of_not_gt hnot))
         have htpos : 0 < t₁ := by simp [t₁, hpos]; linarith
         exact ((hnegative hneg).1 t₁ htpos ht₁abs).1
     have hycell : VoronoiCell centers i y := by
-      by_cases hpos : 0 < N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p)
+      by_cases hpos : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p)
       · have htneg : t₂ < 0 := by simp [t₂, hpos]; linarith
         exact ((hpositive hpos).2 t₂ htneg ht₂abs).1
-      · have hneg : N11.RadialCapCore.dot
-          (N11.RadialCapCore.subPoint (centers j) (centers i))
-          (N11.RadialCapCore.rot90 p) < 0 := by
+      · have hneg : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.rot90 p) < 0 := by
             by_contra hnot
             exact htan (le_antisymm (le_of_not_gt hpos) (le_of_not_gt hnot))
         have htpos : 0 < t₂ := by simp [t₂, hpos]; linarith
         exact ((hnegative hneg).1 t₂ htpos ht₂abs).1
     have hxnorm : sqNorm x = 1 := by
       dsimp [x]
-      simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using
-        N11.RadialCapCore.circleParameter_unit p hp t₁
+      simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using
+        DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_unit p hp t₁
     have hynorm : sqNorm y = 1 := by
       dsimp [y]
-      simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using
-        N11.RadialCapCore.circleParameter_unit p hp t₂
+      simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using
+        DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_unit p hp t₂
     exact ⟨x, y, hxy, hxnorm, hynorm, hxcell, hycell⟩
   · have hstrict : ∀ j, j ≠ i →
         sqDist p (centers i) < sqDist p (centers j) := by
@@ -580,11 +584,11 @@ private theorem boundaryOwner_twoCirclePoints11
       · exact Or.inl hji
       · exact Or.inr (hstrict j hji)
     let q : ℝ → Point := fun t =>
-      N11.RadialCapCore.circleParameter p t
+      DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t
     have hqcont : Continuous q := by
-      change Continuous (fun t : ℝ => N11.RadialCapCore.circleParameter p t)
+      change Continuous (fun t : ℝ => DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter p t)
       exact circleParameter_continuous11 p
-    have hqzero : q 0 = p := N11.RadialCapCore.circleParameter_zero p
+    have hqzero : q 0 = p := DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_zero p
     have hpre : q ⁻¹' S ∈ 𝓝 (0 : ℝ) := by
       have hqopen : IsOpen (q ⁻¹' S) := hopen.preimage hqcont
       apply hqopen.mem_nhds
@@ -616,10 +620,10 @@ private theorem boundaryOwner_twoCirclePoints11
       have hqS : q t ∈ S := hmem
       refine ⟨?_, ?_⟩
       · apply (unitDisk_iff (q t)).2
-        have hnorm := N11.RadialCapCore.circleParameter_unit p hp t
-        simpa [DiskCovering.sqNorm, DiskCovering.sqDist,
-          DiskCovering.inUnitDisk, N11.RadialCapCore.sqNorm,
-          N11.RadialCapCore.sqDist] using hnorm.le
+        have hnorm := DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_unit p hp t
+        simpa [Geometry.Basic.sqNorm, DiskCovering.sqDist,
+          DiskCovering.inUnitDisk, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm,
+          DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hnorm.le
       · intro j
         by_cases hji : j = i
         · simp [hji]
@@ -635,12 +639,12 @@ private theorem boundaryOwner_twoCirclePoints11
       exact hcellAt t₂ ht₂.2
     have hxnorm : sqNorm x = 1 := by
       dsimp [x, q]
-      simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using
-        N11.RadialCapCore.circleParameter_unit p hp t₁
+      simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using
+        DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_unit p hp t₁
     have hynorm : sqNorm y = 1 := by
       dsimp [y, q]
-      simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using
-        N11.RadialCapCore.circleParameter_unit p hp t₂
+      simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using
+        DiskCovering.N11.Lower.Classification.RadialCapCore.circleParameter_unit p hp t₂
     exact ⟨x, y, hxy, hxnorm, hynorm, hxcell, hycell⟩
 
 /-- Every boundary owner's lifted contact arc has positive length.  The
@@ -665,7 +669,7 @@ private theorem boundaryCell_positiveInterval11
           boundaryPoint11 v = boundaryPoint11 u := by
   obtain ⟨anchor, lo, upper, hanchorRange, hanchorCell, hle,
     hspan, hinterval, hrep⟩ :=
-    Classification11.boundaryCell_contact_lies_in_one_lifted_interval
+    DiskCovering.N11.Lower.Classification.Classification11.boundaryCell_contact_lies_in_one_lifted_interval
       centers hcover hρ hnoReturn i hi
   obtain ⟨a, b, hab, ha, hb, hca, hcb⟩ :=
     boundaryOwner_twoCirclePoints11 hgp hwall i
@@ -816,25 +820,25 @@ private theorem boundaryArcEndpoints11_ne
   nlinarith [Real.pi_pos, arc.lo_lt_hi]
 
 theorem boundaryPoint11_eq_sharedBoundaryPoint (u : ℝ) :
-    boundaryPoint11 u = DiskCovering.UnitDiskVoronoi.boundaryPoint u := rfl
+    boundaryPoint11 u = Geometry.UnitDiskVoronoi.boundaryPoint u := rfl
 
 private theorem boundaryArcLeftEndpoint11_is_tie
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     {i : Fin 11} (arc : BoundaryArcWitness11 centers i) :
     boundaryArcEndpoint11 arc false ∈
-      DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+      Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
   by_contra hnot
-  have hnotShared : DiskCovering.UnitDiskVoronoi.boundaryPoint arc.lo ∉
-      DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+  have hnotShared : Geometry.UnitDiskVoronoi.boundaryPoint arc.lo ∉
+      Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
     simpa [boundaryArcEndpoint11, boundaryPoint11_eq_sharedBoundaryPoint] using hnot
-  have hfinite := DiskCovering.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1
-  have hopen : IsOpen ((DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) :=
+  have hfinite := Geometry.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1
+  have hopen : IsOpen ((Geometry.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) :=
     hfinite.isClosed.isOpen_compl
   have hcontinuous : Continuous (fun u : ℝ =>
-      DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
-    fun_prop [DiskCovering.UnitDiskVoronoi.boundaryPoint]
-  have hpre : (fun u : ℝ => DiskCovering.UnitDiskVoronoi.boundaryPoint u) ⁻¹'
-      ((DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) ∈ 𝓝 arc.lo := by
+      Geometry.UnitDiskVoronoi.boundaryPoint u) := by
+    fun_prop [Geometry.UnitDiskVoronoi.boundaryPoint]
+  have hpre : (fun u : ℝ => Geometry.UnitDiskVoronoi.boundaryPoint u) ⁻¹'
+      ((Geometry.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) ∈ 𝓝 arc.lo := by
     apply (hopen.preimage hcontinuous).mem_nhds
     exact hnotShared
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hpre
@@ -862,8 +866,8 @@ private theorem boundaryArcLeftEndpoint11_is_tie
   let u := arc.lo - ε
   have hul : u < arc.lo := by dsimp [u]; linarith
   have hnotInterval : ∀ x, x ∈ Set.Icc u arc.lo →
-      DiskCovering.UnitDiskVoronoi.boundaryPoint x ∉
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+      Geometry.UnitDiskVoronoi.boundaryPoint x ∉
+        Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
     intro x hx
     have habs : |x - arc.lo| < δ := by
       rw [abs_of_nonpos (sub_nonpos.mpr hx.2)]
@@ -877,27 +881,27 @@ private theorem boundaryArcLeftEndpoint11_is_tie
       simpa [Metric.mem_ball, Real.dist_eq] using habs
     exact hball hxball
   have hstartShared : VoronoiCell centers i
-      (DiskCovering.UnitDiskVoronoi.boundaryPoint arc.lo) := by
+      (Geometry.UnitDiskVoronoi.boundaryPoint arc.lo) := by
     rw [← boundaryPoint11_eq_sharedBoundaryPoint]
     simpa [boundaryArcEndpoint11] using
       boundaryArcEndpoint11_cell arc false
-  have huUnit : inUnitDisk (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
+  have huUnit : inUnitDisk (Geometry.UnitDiskVoronoi.boundaryPoint u) := by
     apply (unitDisk_iff _).2
-    exact (DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm u).le
+    exact (Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm u).le
   obtain ⟨j, hjAtU⟩ := closest_cell_exists centers
-    (DiskCovering.UnitDiskVoronoi.boundaryPoint u) huUnit
+    (Geometry.UnitDiskVoronoi.boundaryPoint u) huUnit
   have hjConst :=
-    DiskCovering.UnitDiskVoronoi.boundary_owner_constant_on_tie_free_interval
+    Geometry.UnitDiskVoronoi.boundary_owner_constant_on_tie_free_interval
       centers hul.le j hnotInterval hjAtU
   have hjAtLo := hjConst arc.lo ⟨hul.le, le_rfl⟩
   obtain ⟨owner, howner, hownerUnique⟩ :=
-    DiskCovering.UnitDiskVoronoi.boundary_cell_unique_off_ties centers
-      (DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm arc.lo) hnotShared
+    Geometry.UnitDiskVoronoi.boundary_cell_unique_off_ties centers
+      (Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm arc.lo) hnotShared
   have hownerI : i = owner := hownerUnique i hstartShared
   have hownerJ : j = owner := hownerUnique j hjAtLo
   have hji : j = i := hownerJ.trans hownerI.symm
   have huCellShared : VoronoiCell centers i
-      (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by simpa [hji] using hjAtU
+      (Geometry.UnitDiskVoronoi.boundaryPoint u) := by simpa [hji] using hjAtU
   have huCell : VoronoiCell centers i (boundaryPoint11 u) := by
     simpa [boundaryPoint11_eq_sharedBoundaryPoint] using huCellShared
   have huBand : u ∈ Set.Icc
@@ -919,19 +923,19 @@ private theorem boundaryArcRightEndpoint11_is_tie
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     {i : Fin 11} (arc : BoundaryArcWitness11 centers i) :
     boundaryArcEndpoint11 arc true ∈
-      DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+      Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
   by_contra hnot
-  have hnotShared : DiskCovering.UnitDiskVoronoi.boundaryPoint arc.hi ∉
-      DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+  have hnotShared : Geometry.UnitDiskVoronoi.boundaryPoint arc.hi ∉
+      Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
     simpa [boundaryArcEndpoint11, boundaryPoint11_eq_sharedBoundaryPoint] using hnot
-  have hfinite := DiskCovering.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1
-  have hopen : IsOpen ((DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) :=
+  have hfinite := Geometry.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1
+  have hopen : IsOpen ((Geometry.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) :=
     hfinite.isClosed.isOpen_compl
   have hcontinuous : Continuous (fun u : ℝ =>
-      DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
-    fun_prop [DiskCovering.UnitDiskVoronoi.boundaryPoint]
-  have hpre : (fun u : ℝ => DiskCovering.UnitDiskVoronoi.boundaryPoint u) ⁻¹'
-      ((DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) ∈ 𝓝 arc.hi := by
+      Geometry.UnitDiskVoronoi.boundaryPoint u) := by
+    fun_prop [Geometry.UnitDiskVoronoi.boundaryPoint]
+  have hpre : (fun u : ℝ => Geometry.UnitDiskVoronoi.boundaryPoint u) ⁻¹'
+      ((Geometry.UnitDiskVoronoi.boundaryTiePoints centers)ᶜ) ∈ 𝓝 arc.hi := by
     apply (hopen.preimage hcontinuous).mem_nhds
     exact hnotShared
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hpre
@@ -959,8 +963,8 @@ private theorem boundaryArcRightEndpoint11_is_tie
   let u := arc.hi + ε
   have hihu : arc.hi < u := by dsimp [u]; linarith
   have hnotInterval : ∀ x, x ∈ Set.Icc arc.hi u →
-      DiskCovering.UnitDiskVoronoi.boundaryPoint x ∉
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+      Geometry.UnitDiskVoronoi.boundaryPoint x ∉
+        Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
     intro x hx
     have habs : |x - arc.hi| < δ := by
       rw [abs_of_nonneg (sub_nonneg.mpr hx.1)]
@@ -972,12 +976,12 @@ private theorem boundaryArcRightEndpoint11_is_tie
       simpa [Metric.mem_ball, Real.dist_eq] using habs
     exact hball hxball
   have hstartShared : VoronoiCell centers i
-      (DiskCovering.UnitDiskVoronoi.boundaryPoint arc.hi) := by
+      (Geometry.UnitDiskVoronoi.boundaryPoint arc.hi) := by
     rw [← boundaryPoint11_eq_sharedBoundaryPoint]
     simpa [boundaryArcEndpoint11] using
       boundaryArcEndpoint11_cell arc true
   have huCellShared :=
-    DiskCovering.UnitDiskVoronoi.boundary_owner_constant_on_tie_free_interval
+    Geometry.UnitDiskVoronoi.boundary_owner_constant_on_tie_free_interval
       centers hihu.le i hnotInterval hstartShared u ⟨hihu.le, le_rfl⟩
   have huCell : VoronoiCell centers i (boundaryPoint11 u) := by
     simpa [boundaryPoint11_eq_sharedBoundaryPoint] using huCellShared
@@ -1009,7 +1013,7 @@ private theorem boundaryEndpointEventPoint11_is_tie
       BoundaryArcWitness11 centers i.val)
     (e : BoundaryOwner11 centers × Bool) :
     boundaryEndpointEventPoint11 arc e ∈
-      DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+      Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
   rcases e with ⟨i, b⟩
   cases b with
   | false => exact boundaryArcLeftEndpoint11_is_tie hgp (arc i)
@@ -1094,7 +1098,7 @@ private theorem boundaryCells_card_le_tiePoints11
     (arc : ∀ i : BoundaryOwner11 centers,
       BoundaryArcWitness11 centers i.val) :
     (unitBoundaryCells centers).card ≤
-      (DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers).ncard := by
+      (Geometry.UnitDiskVoronoi.boundaryTiePoints centers).ncard := by
   classical
   let E := BoundaryOwner11 centers × Bool
   let endpoint : E → Point := boundaryEndpointEventPoint11 arc
@@ -1119,7 +1123,7 @@ private theorem boundaryCells_card_le_tiePoints11
       _ = 2 * endpointSet.card := by simp [mul_comm]
   have hboundaryLe : (unitBoundaryCells centers).card ≤ endpointSet.card := by
     omega
-  have hfinite := DiskCovering.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1
+  have hfinite := Geometry.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1
   have hsubset : endpointSet ⊆ hfinite.toFinset := by
     intro p hp
     obtain ⟨e, _, rfl⟩ := Finset.mem_image.mp hp
@@ -1130,24 +1134,24 @@ private theorem boundaryCells_card_le_tiePoints11
   calc
     (unitBoundaryCells centers).card ≤ endpointSet.card := hboundaryLe
     _ ≤ hfinite.toFinset.card := hendpointLe
-    _ = (DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers).ncard := by
+    _ = (Geometry.UnitDiskVoronoi.boundaryTiePoints centers).ncard := by
       exact (Set.ncard_eq_toFinset_card _ hfinite).symm
 
 theorem tripleCross_ne_of_GP11
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     (i j k : Fin 11) (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
-    N11.RadialCapCore.cross
-        (N11.RadialCapCore.subPoint (centers i) (centers j))
-        (N11.RadialCapCore.subPoint (centers k) (centers j)) ≠ 0 := by
+    DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers j)) ≠ 0 := by
   have harea := hgp.2.1 i j k hij hjk hik
-  have hid : N11.RadialCapCore.cross
-      (N11.RadialCapCore.subPoint (centers i) (centers j))
-      (N11.RadialCapCore.subPoint (centers k) (centers j)) =
-      -DiskCovering.PerturbationCurve.orientation
+  have hid : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j))
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers j)) =
+      -Geometry.Basic.PerturbationCurve.orientation
         (centers i) (centers j) (centers k) := by
-    dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.subPoint,
-      DiskCovering.PerturbationCurve.orientation,
-      DiskCovering.cross, DiskCovering.vsub]
+    dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint,
+      Geometry.Basic.PerturbationCurve.orientation,
+      Geometry.Basic.cross, Geometry.Basic.vsub]
     ring
   rw [hid]
   exact neg_ne_zero.mpr harea
@@ -1162,9 +1166,9 @@ private theorem middleFace_support11
     (hbc : transverse t (centers b) < transverse t (centers c))
     (hface : VoronoiCell centers a p ∧ VoronoiCell centers b p ∧
       VoronoiCell centers c p)
-    (hcross : N11.RadialCapCore.cross
-        (N11.RadialCapCore.subPoint (centers a) (centers b))
-        (N11.RadialCapCore.subPoint (centers c) (centers b)) ≠ 0) :
+    (hcross : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers a) (centers b))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers c) (centers b)) ≠ 0) :
     IsMaxOn (H t) {x | VoronoiCell centers b x} p ∨
       IsMinOn (H t) {x | VoronoiCell centers b x} p := by
   have hpa : sqDist p (centers b) = sqDist p (centers a) :=
@@ -1172,20 +1176,20 @@ private theorem middleFace_support11
   have hpc : sqDist p (centers b) = sqDist p (centers c) :=
     le_antisymm (hface.2.1.2 c) (hface.2.2.2 b)
   have hsigned : ∀ x, VoronoiCell centers b x →
-      N11.RadialCapCore.cross
-        (N11.RadialCapCore.subPoint (centers a) (centers b))
-        (N11.RadialCapCore.subPoint (centers c) (centers b)) *
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers a) (centers b))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers c) (centers b)) *
         (H t x - H t p) ≤ 0 := by
     intro x hx
     have hxb : sqDist x (centers b) ≤ sqDist x (centers a) := hx.2 a
     have hxc : sqDist x (centers b) ≤ sqDist x (centers c) := hx.2 c
-    exact FrontierSupport11.middle_support t
+    exact Frontier.FrontierSupport11.middle_support t
       (centers a) (centers b) (centers c) p x hab hbc hpa hpc hxb hxc
-  rcases FrontierSupport11.signed_support_alternative
+  rcases Frontier.FrontierSupport11.signed_support_alternative
       {x : Point | VoronoiCell centers b x} (H t) p
-      (N11.RadialCapCore.cross
-        (N11.RadialCapCore.subPoint (centers a) (centers b))
-        (N11.RadialCapCore.subPoint (centers c) (centers b)))
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers a) (centers b))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers c) (centers b)))
       hcross hsigned with hmax | hmin
   · exact Or.inl hmax
   · exact Or.inr hmin
@@ -1196,20 +1200,20 @@ private theorem tripleFace_supported11
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     (t : ℝ) (i j k : Fin 11) (p : Point)
     (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
-    (hijT : FrontierSupport11.transverse t (centers i) ≠
-      FrontierSupport11.transverse t (centers j))
-    (hjkT : FrontierSupport11.transverse t (centers j) ≠
-      FrontierSupport11.transverse t (centers k))
-    (hikT : FrontierSupport11.transverse t (centers i) ≠
-      FrontierSupport11.transverse t (centers k))
+    (hijT : Frontier.FrontierSupport11.transverse t (centers i) ≠
+      Frontier.FrontierSupport11.transverse t (centers j))
+    (hjkT : Frontier.FrontierSupport11.transverse t (centers j) ≠
+      Frontier.FrontierSupport11.transverse t (centers k))
+    (hikT : Frontier.FrontierSupport11.transverse t (centers i) ≠
+      Frontier.FrontierSupport11.transverse t (centers k))
     (hface : VoronoiCell centers i p ∧ VoronoiCell centers j p ∧
       VoronoiCell centers k p) :
     ∃ owner, (owner = i ∨ owner = j ∨ owner = k) ∧
       (IsMaxOn (H t) {x | VoronoiCell centers owner x} p ∨
         IsMinOn (H t) {x | VoronoiCell centers owner x} p) := by
-  let zi := FrontierSupport11.transverse t (centers i)
-  let zj := FrontierSupport11.transverse t (centers j)
-  let zk := FrontierSupport11.transverse t (centers k)
+  let zi := Frontier.FrontierSupport11.transverse t (centers i)
+  let zj := Frontier.FrontierSupport11.transverse t (centers j)
+  let zk := Frontier.FrontierSupport11.transverse t (centers k)
   rcases lt_or_gt_of_ne (by simpa [zi, zj] using hijT) with hijLt | hjiLt
   · rcases lt_or_gt_of_ne (by simpa [zj, zk] using hjkT) with hjkLt | hkjLt
     · have hs := middleFace_support11 t i j k p hijLt hjkLt hface
@@ -1255,7 +1259,7 @@ private theorem exists_slope_avoiding_transverse11
     (directions : Finset Point)
     (hnonzero : ∀ v ∈ directions, v ≠ (0, 0)) :
     ∃ t : ℝ, ∀ v ∈ directions,
-      FrontierSupport11.transverse t v ≠ 0 := by
+      Frontier.FrontierSupport11.transverse t v ≠ 0 := by
   classical
   let bad : Finset ℝ :=
     (directions.filter fun v : Point => v.1 ≠ 0).image
@@ -1265,13 +1269,13 @@ private theorem exists_slope_avoiding_transverse11
   intro v hv hz
   by_cases hx : v.1 = 0
   · have hy : v.2 = 0 := by
-      dsimp [FrontierSupport11.transverse] at hz
+      dsimp [Frontier.FrontierSupport11.transverse] at hz
       rw [hx] at hz
       simpa using hz
     exact hnonzero v hv (Prod.ext hx hy)
   · have hratio : t = v.2 / v.1 := by
       apply (eq_div_iff hx).mpr
-      dsimp [FrontierSupport11.transverse] at hz
+      dsimp [Frontier.FrontierSupport11.transverse] at hz
       linarith
     apply ht
     rw [hratio]
@@ -1289,14 +1293,14 @@ theorem exists_diagram_height11
     (hanchor : ∀ b, sqNorm (anchors b) = 1) :
     ∃ t : ℝ,
       (∀ i j, i ≠ j →
-        FrontierSupport11.transverse t (centers i) ≠
-          FrontierSupport11.transverse t (centers j)) ∧
-      (∀ b, FrontierSupport11.transverse t (anchors b) ≠ 0) := by
+        Frontier.FrontierSupport11.transverse t (centers i) ≠
+          Frontier.FrontierSupport11.transverse t (centers j)) ∧
+      (∀ b, Frontier.FrontierSupport11.transverse t (anchors b) ≠ 0) := by
   classical
   let centerPairs : Finset (Fin 11 × Fin 11) :=
     (Finset.univ : Finset (Fin 11 × Fin 11)).filter fun e => e.1 ≠ e.2
   let centerDirections : Finset Point := centerPairs.image fun e =>
-    N11.RadialCapCore.subPoint (centers e.1) (centers e.2)
+    DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers e.1) (centers e.2)
   let anchorDirections : Finset Point := Finset.univ.image anchors
   let directions := centerDirections ∪ anchorDirections
   have hnonzero : ∀ v ∈ directions, v ≠ (0, 0) := by
@@ -1308,35 +1312,35 @@ theorem exists_diagram_height11
         intro heq
         exact he' (hgp.1 heq)
       intro hz
-      have hzero : N11.RadialCapCore.sqDist (centers e.1) (centers e.2) = 0 := by
-        rw [← N11.RadialCapCore.sqNorm_subPoint]
+      have hzero : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (centers e.1) (centers e.2) = 0 := by
+        rw [← DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm_subPoint]
         rw [hz]
-        simp [N11.RadialCapCore.sqNorm]
-      exact hcenters ((N11.RadialCapCore.sqDist_eq_zero_iff _ _).mp hzero)
+        simp [DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
+      exact hcenters ((DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist_eq_zero_iff _ _).mp hzero)
     · obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hb
       intro hz
-      have hz' : N11.RadialCapCore.sqNorm (anchors b) = 0 := by
+      have hz' : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (anchors b) = 0 := by
         rw [hz]
-        simp [N11.RadialCapCore.sqNorm]
+        simp [DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
       have hu := hanchor b
-      change N11.RadialCapCore.sqNorm (anchors b) = 1 at hu
+      change DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (anchors b) = 1 at hu
       linarith
   obtain ⟨t, ht⟩ := exists_slope_avoiding_transverse11 directions hnonzero
   refine ⟨t, ?_, ?_⟩
   · intro i j hij
-    have hmem : N11.RadialCapCore.subPoint (centers i) (centers j) ∈ directions :=
+    have hmem : DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j) ∈ directions :=
       Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr
         ⟨(i, j), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩, rfl⟩))
     have h := ht _ hmem
-    have hid : FrontierSupport11.transverse t
-        (N11.RadialCapCore.subPoint (centers i) (centers j)) =
-        FrontierSupport11.transverse t (centers i) -
-          FrontierSupport11.transverse t (centers j) := by
-      dsimp [FrontierSupport11.transverse,
-        N11.RadialCapCore.subPoint]
+    have hid : Frontier.FrontierSupport11.transverse t
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j)) =
+        Frontier.FrontierSupport11.transverse t (centers i) -
+          Frontier.FrontierSupport11.transverse t (centers j) := by
+      dsimp [Frontier.FrontierSupport11.transverse,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
       ring
-    have hdiff : FrontierSupport11.transverse t (centers i) -
-        FrontierSupport11.transverse t (centers j) ≠ 0 := by
+    have hdiff : Frontier.FrontierSupport11.transverse t (centers i) -
+        Frontier.FrontierSupport11.transverse t (centers j) ≠ 0 := by
       intro hzero
       apply h
       rw [hid]
@@ -1359,75 +1363,75 @@ private theorem boundarySwitch_supported11
     (hp : sqNorm p = 1)
     (hpi : VoronoiCell centers i p) (hpj : VoronoiCell centers j p)
     (hwall : ∀ k, sqNorm (centers k) < 1)
-    (hpairHeight : FrontierSupport11.transverse t (centers i) ≠
-      FrontierSupport11.transverse t (centers j))
-    (hpointHeight : FrontierSupport11.transverse t p ≠ 0) :
+    (hpairHeight : Frontier.FrontierSupport11.transverse t (centers i) ≠
+      Frontier.FrontierSupport11.transverse t (centers j))
+    (hpointHeight : Frontier.FrontierSupport11.transverse t p ≠ 0) :
     ∃ owner, (owner = i ∨ owner = j) ∧
       (IsMaxOn (H t) {x | VoronoiCell centers owner x} p ∨
         IsMinOn (H t) {x | VoronoiCell centers owner x} p) := by
-  let n : N11.RadialCapCore.Point :=
-    N11.RadialCapCore.subPoint (centers j) (centers i)
-  let sideCoeff := FrontierSupport11.switchS t n *
-    FrontierSupport11.switchK t p
-  let coeff := FrontierSupport11.switchS t n *
-    N11.RadialCapCore.cross p n
+  let n : DiskCovering.N11.Lower.Classification.RadialCapCore.Point :=
+    DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)
+  let sideCoeff := Frontier.FrontierSupport11.switchS t n *
+    Frontier.FrontierSupport11.switchK t p
+  let coeff := Frontier.FrontierSupport11.switchS t n *
+    DiskCovering.N11.Lower.Classification.RadialCapCore.cross p n
   have hcenters : centers i ≠ centers j := by
     intro heq
     exact hij (hgp.1 heq)
-  have hiwall : N11.RadialCapCore.sqNorm (centers i) < 1 := by
+  have hiwall : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers i) < 1 := by
     change sqNorm (centers i) < 1 at *
     exact hwall i
-  have hjwall : N11.RadialCapCore.sqNorm (centers j) < 1 := by
+  have hjwall : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers j) < 1 := by
     change sqNorm (centers j) < 1 at *
     exact hwall j
-  have htie : N11.RadialCapCore.sqDist p (centers i) =
-      N11.RadialCapCore.sqDist p (centers j) :=
+  have htie : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers i) =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers j) :=
     le_antisymm (hpi.2 j) (hpj.2 i)
-  have hbisector := (N11.RadialCapCore.equidistance_iff_bisector
+  have hbisector := (DiskCovering.N11.Lower.Classification.RadialCapCore.equidistance_iff_bisector
     p (centers i) (centers j)).mp htie
-  have hsecat := N11.RadialCapCore.bisector_strict_secant
+  have hsecat := DiskCovering.N11.Lower.Classification.RadialCapCore.bisector_strict_secant
     (centers i) (centers j) hiwall hjwall hcenters
-  have hnsq : N11.RadialCapCore.sqNorm n =
-      N11.RadialCapCore.sqDist (centers i) (centers j) := by
-    dsimp [n, N11.RadialCapCore.sqNorm, N11.RadialCapCore.sqDist,
-      N11.RadialCapCore.subPoint]
+  have hnsq : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm n =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (centers i) (centers j) := by
+    dsimp [n, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
     ring
-  have hdot : N11.RadialCapCore.dot n p ^ 2 <
-      N11.RadialCapCore.sqNorm n := by
-    have hbis : 2 * N11.RadialCapCore.dot n p =
-        N11.RadialCapCore.sqNorm (centers j) -
-          N11.RadialCapCore.sqNorm (centers i) := by simpa [n] using hbisector
+  have hdot : DiskCovering.N11.Lower.Classification.RadialCapCore.dot n p ^ 2 <
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm n := by
+    have hbis : 2 * DiskCovering.N11.Lower.Classification.RadialCapCore.dot n p =
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers j) -
+          DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm (centers i) := by simpa [n] using hbisector
     rw [hnsq]
     nlinarith [hsecat, hbis]
-  have horth : N11.RadialCapCore.dot p n ^ 2 +
-      N11.RadialCapCore.cross p n ^ 2 =
-      N11.RadialCapCore.sqNorm p * N11.RadialCapCore.sqNorm n := by
-    dsimp [N11.RadialCapCore.dot, N11.RadialCapCore.cross,
-      N11.RadialCapCore.sqNorm]
+  have horth : DiskCovering.N11.Lower.Classification.RadialCapCore.dot p n ^ 2 +
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross p n ^ 2 =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p * DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm n := by
+    dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.dot, DiskCovering.N11.Lower.Classification.RadialCapCore.cross,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
     ring
-  have hpDot : N11.RadialCapCore.dot p n = N11.RadialCapCore.dot n p := by
-    dsimp [N11.RadialCapCore.dot]
+  have hpDot : DiskCovering.N11.Lower.Classification.RadialCapCore.dot p n = DiskCovering.N11.Lower.Classification.RadialCapCore.dot n p := by
+    dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
     ring
-  have hcross : N11.RadialCapCore.cross p n ≠ 0 := by
+  have hcross : DiskCovering.N11.Lower.Classification.RadialCapCore.cross p n ≠ 0 := by
     intro hzero
-    have hpCore : N11.RadialCapCore.sqNorm p = 1 := hp
+    have hpCore : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p = 1 := hp
     rw [hpCore, hpDot, hzero] at horth
     nlinarith [hdot]
-  have hswitchS : FrontierSupport11.switchS t n ≠ 0 := by
-    have hid : FrontierSupport11.switchS t n =
-        FrontierSupport11.transverse t (centers j) -
-          FrontierSupport11.transverse t (centers i) := by
-      dsimp [FrontierSupport11.switchS, FrontierSupport11.transverse,
-        n, N11.RadialCapCore.subPoint]
+  have hswitchS : Frontier.FrontierSupport11.switchS t n ≠ 0 := by
+    have hid : Frontier.FrontierSupport11.switchS t n =
+        Frontier.FrontierSupport11.transverse t (centers j) -
+          Frontier.FrontierSupport11.transverse t (centers i) := by
+      dsimp [Frontier.FrontierSupport11.switchS, Frontier.FrontierSupport11.transverse,
+        n, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
       ring
     intro hz
     apply hpairHeight
     rw [hid] at hz
     exact (sub_eq_zero.mp hz).symm
-  have hswitchK : FrontierSupport11.switchK t p ≠ 0 := by
-    have hid : FrontierSupport11.switchK t p =
-        -FrontierSupport11.transverse t p := by
-      dsimp [FrontierSupport11.switchK, FrontierSupport11.transverse]
+  have hswitchK : Frontier.FrontierSupport11.switchK t p ≠ 0 := by
+    have hid : Frontier.FrontierSupport11.switchK t p =
+        -Frontier.FrontierSupport11.transverse t p := by
+      dsimp [Frontier.FrontierSupport11.switchK, Frontier.FrontierSupport11.transverse]
       ring
     intro hz
     apply hpointHeight
@@ -1441,28 +1445,28 @@ private theorem boundarySwitch_supported11
     exact mul_ne_zero hswitchS hswitchK
   have hsideI (hpositive : 0 ≤ sideCoeff) :
       ∀ x, VoronoiCell centers i x →
-        sideCoeff * N11.RadialCapCore.dot n
-          (N11.RadialCapCore.subPoint x p) ≤ 0 := by
+        sideCoeff * DiskCovering.N11.Lower.Classification.RadialCapCore.dot n
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint x p) ≤ 0 := by
     intro x hx
-    have hcomp := FrontierSupport11.comparison_support
+    have hcomp := Frontier.FrontierSupport11.comparison_support
       (centers j) (centers i) p x htie (hx.2 j)
     exact mul_nonpos_of_nonneg_of_nonpos hpositive hcomp
   have hsideJ (hnegative : sideCoeff ≤ 0) :
       ∀ x, VoronoiCell centers j x →
-        sideCoeff * N11.RadialCapCore.dot n
-          (N11.RadialCapCore.subPoint x p) ≤ 0 := by
+        sideCoeff * DiskCovering.N11.Lower.Classification.RadialCapCore.dot n
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint x p) ≤ 0 := by
     intro x hx
-    have hcomp := FrontierSupport11.comparison_support
+    have hcomp := Frontier.FrontierSupport11.comparison_support
       (centers i) (centers j) p x htie.symm (hx.2 i)
-    have hdot : 0 ≤ N11.RadialCapCore.dot n
-        (N11.RadialCapCore.subPoint x p) := by
-      have hid : N11.RadialCapCore.dot n
-          (N11.RadialCapCore.subPoint x p) =
-          -N11.RadialCapCore.dot
-            (N11.RadialCapCore.subPoint (centers i) (centers j))
-            (N11.RadialCapCore.subPoint x p) := by
-        dsimp [n, N11.RadialCapCore.subPoint,
-          N11.RadialCapCore.dot]
+    have hdot : 0 ≤ DiskCovering.N11.Lower.Classification.RadialCapCore.dot n
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint x p) := by
+      have hid : DiskCovering.N11.Lower.Classification.RadialCapCore.dot n
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint x p) =
+          -DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint x p) := by
+        dsimp [n, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint,
+          DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
         ring
       rw [hid]
       linarith
@@ -1473,11 +1477,11 @@ private theorem boundarySwitch_supported11
       intro x hx
       have hside := hsideI hpositive.le x hx
       have hcoverPoint : inUnitDisk x := hx.1
-      have hunitx : N11.RadialCapCore.sqNorm x ≤ 1 := by
+      have hunitx : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm x ≤ 1 := by
         exact (unitDisk_iff x).mp hcoverPoint
-      have hsigned := FrontierSupport11.switch_support t p n x hp hunitx hside
+      have hsigned := Frontier.FrontierSupport11.switch_support t p n x hp hunitx hside
       simpa [coeff] using hsigned
-    rcases FrontierSupport11.signed_support_alternative
+    rcases Frontier.FrontierSupport11.signed_support_alternative
         {x : Point | VoronoiCell centers i x} (H t) p coeff hcoeff hglobal with
       hmax | hmin
     · exact ⟨i, Or.inl rfl, Or.inl hmax⟩
@@ -1489,57 +1493,57 @@ private theorem boundarySwitch_supported11
       intro x hx
       have hside := hsideJ hnegative.le x hx
       have hcoverPoint : inUnitDisk x := hx.1
-      have hunitx : N11.RadialCapCore.sqNorm x ≤ 1 :=
+      have hunitx : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm x ≤ 1 :=
         (unitDisk_iff x).mp hcoverPoint
-      have hsigned := FrontierSupport11.switch_support t p n x hp hunitx hside
+      have hsigned := Frontier.FrontierSupport11.switch_support t p n x hp hunitx hside
       simpa [coeff] using hsigned
-    rcases FrontierSupport11.signed_support_alternative
+    rcases Frontier.FrontierSupport11.signed_support_alternative
         {x : Point | VoronoiCell centers j x} (H t) p coeff hcoeff hglobal with
       hmax | hmin
     · exact ⟨j, Or.inr rfl, Or.inl hmax⟩
     · exact ⟨j, Or.inr rfl, Or.inr hmin⟩
 
 private def affineRay11 (p d : Point) (s : ℝ) : Point :=
-  N11.RadialCapCore.addPoint p (N11.RadialCapCore.scale s d)
+  DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint p (DiskCovering.N11.Lower.Classification.RadialCapCore.scale s d)
 
 private theorem coreDot_comm11 (p q : Point) :
-    N11.RadialCapCore.dot p q = N11.RadialCapCore.dot q p := by
-  dsimp [N11.RadialCapCore.dot]
+    DiskCovering.N11.Lower.Classification.RadialCapCore.dot p q = DiskCovering.N11.Lower.Classification.RadialCapCore.dot q p := by
+  dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
   ring
 
 private theorem affineRay_continuous11 (p d : Point) :
     Continuous (fun s : ℝ => affineRay11 p d s) := by
-  fun_prop [affineRay11, N11.RadialCapCore.addPoint,
-    N11.RadialCapCore.scale]
+  fun_prop [affineRay11, DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint,
+    DiskCovering.N11.Lower.Classification.RadialCapCore.scale]
 
 private theorem distanceDifference_affineRay11
     (a b p d : Point) (s : ℝ) :
-    N11.RadialCapCore.sqDist (affineRay11 p d s) a -
-      N11.RadialCapCore.sqDist (affineRay11 p d s) b =
-    (N11.RadialCapCore.sqDist p a - N11.RadialCapCore.sqDist p b) +
-      2 * s * N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint b a) d := by
-  dsimp [affineRay11, N11.RadialCapCore.sqDist,
-    N11.RadialCapCore.addPoint, N11.RadialCapCore.scale,
-    N11.RadialCapCore.subPoint, N11.RadialCapCore.dot]
+    DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (affineRay11 p d s) a -
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (affineRay11 p d s) b =
+    (DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p a - DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p b) +
+      2 * s * DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a) d := by
+  dsimp [affineRay11, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist,
+    DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint, DiskCovering.N11.Lower.Classification.RadialCapCore.scale,
+    DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint, DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
   ring
 
 private def strictRayRegion11 (centers : Fin 11 → Point)
     (i : Fin 11) (excluded : Finset (Fin 11)) : Set Point :=
-  {x | N11.RadialCapCore.sqNorm x < 1} ∩
+  {x | DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm x < 1} ∩
     ⋂ l : Fin 11, {x | l ∈ excluded ∨
-      N11.RadialCapCore.sqDist x (centers i) <
-        N11.RadialCapCore.sqDist x (centers l)}
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist x (centers i) <
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist x (centers l)}
 
 private theorem strictRayRegion_open11
     (centers : Fin 11 → Point) (i : Fin 11)
     (excluded : Finset (Fin 11)) :
     IsOpen (strictRayRegion11 centers i excluded) := by
-  have hnorm : Continuous (fun x : Point => N11.RadialCapCore.sqNorm x) := by
-    fun_prop [N11.RadialCapCore.sqNorm]
+  have hnorm : Continuous (fun x : Point => DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm x) := by
+    fun_prop [DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
   have hdist (l : Fin 11) :
-      Continuous (fun x : Point => N11.RadialCapCore.sqDist x (centers l)) := by
-    fun_prop [N11.RadialCapCore.sqDist]
+      Continuous (fun x : Point => DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist x (centers l)) := by
+    fun_prop [DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist]
   unfold strictRayRegion11
   apply (isOpen_Iio.preimage hnorm).inter
   apply isOpen_iInter_of_finite
@@ -1555,8 +1559,8 @@ private theorem affineRay_enters_open11
   have hcont : Continuous q := by
     change Continuous (fun s : ℝ => affineRay11 p d s)
     exact affineRay_continuous11 p d
-  have hzero : q 0 = p := by simp [q, affineRay11, N11.RadialCapCore.addPoint,
-    N11.RadialCapCore.scale]
+  have hzero : q 0 = p := by simp [q, affineRay11, DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint,
+    DiskCovering.N11.Lower.Classification.RadialCapCore.scale]
   have hpre : q ⁻¹' U ∈ 𝓝 (0 : ℝ) := by
     have hqopen : IsOpen (q ⁻¹' U) := hopen.preimage hcont
     apply hqopen.mem_nhds
@@ -1580,52 +1584,52 @@ theorem outwardSharedEndpoint11
     (hface : VoronoiCell centers i p ∧ VoronoiCell centers j p ∧
       VoronoiCell centers k p)
     (hd : d ≠ (0, 0))
-    (hperp : N11.RadialCapCore.dot
-      (N11.RadialCapCore.subPoint (centers j) (centers i)) d = 0)
-    (hthird : N11.RadialCapCore.dot d
-      (N11.RadialCapCore.subPoint (centers k) (centers i)) < 0) :
+    (hperp : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) d = 0)
+    (hthird : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) < 0) :
     ∃ q, q ∈ sharedPairCellSet centers i j ∧
-      N11.RadialCapCore.dot d p < N11.RadialCapCore.dot d q ∧
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot d p < DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q ∧
       (sqNorm q = 1 ∨ ∃ l, l ≠ i ∧ l ≠ j ∧
         VoronoiCell centers l q) := by
   classical
-  have htieIJ : N11.RadialCapCore.sqDist p (centers i) =
-      N11.RadialCapCore.sqDist p (centers j) :=
+  have htieIJ : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers i) =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers j) :=
     le_antisymm (hface.1.2 j) (hface.2.1.2 i)
-  have htieIK : N11.RadialCapCore.sqDist p (centers i) =
-      N11.RadialCapCore.sqDist p (centers k) :=
+  have htieIK : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers i) =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers k) :=
     le_antisymm (hface.1.2 k) (hface.2.2.2 i)
-  have hpdisk : 0 ≤ N11.RadialCapCore.sqNorm p ∧
-      N11.RadialCapCore.sqNorm p ≤ 1 := by
+  have hpdisk : 0 ≤ DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p ∧
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p ≤ 1 := by
     have h := (unitDisk_iff p).mp hface.1.1
-    have hcore : N11.RadialCapCore.sqNorm p ≤ 1 := by
-      simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using h
-    exact ⟨N11.RadialCapCore.sqNorm_nonneg p, hcore⟩
-  have hpBoundaryFalse : N11.RadialCapCore.sqNorm p ≠ 1 := by
+    have hcore : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p ≤ 1 := by
+      simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using h
+    exact ⟨DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm_nonneg p, hcore⟩
+  have hpBoundaryFalse : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p ≠ 1 := by
     intro hp1
-    have hbc : DiskCovering.BoundaryCircumcenter
+    have hbc : Geometry.Basic.BoundaryCircumcenter
         (centers i) (centers j) (centers k) :=
-      ⟨p, by simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using hp1,
+      ⟨p, by simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using hp1,
         htieIJ, htieIK⟩
     exact hgp.2.2.2 i j k hij hjk hik hbc
-  have hpinside : N11.RadialCapCore.sqNorm p < 1 :=
+  have hpinside : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm p < 1 :=
     lt_of_le_of_ne hpdisk.2 hpBoundaryFalse
   have hstrictOutside : ∀ l, l ≠ i → l ≠ j → l ≠ k →
-      N11.RadialCapCore.sqDist p (centers i) <
-        N11.RadialCapCore.sqDist p (centers l) ∧
-      N11.RadialCapCore.sqDist p (centers j) <
-        N11.RadialCapCore.sqDist p (centers l) := by
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers i) <
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers l) ∧
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers j) <
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers l) := by
     intro l hli hlj hlk
-    have hneI : N11.RadialCapCore.sqDist p (centers i) ≠
-        N11.RadialCapCore.sqDist p (centers l) := by
+    have hneI : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers i) ≠
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers l) := by
       intro heq
-      have hfour : DiskCovering.FourPointCocircular
+      have hfour : Geometry.Basic.FourPointCocircular
           (centers i) (centers j) (centers k) (centers l) :=
         ⟨p, htieIJ, htieIK, heq⟩
       exact hgp.2.2.1 i j k l hij hik hli.symm hjk hlj.symm hlk.symm hfour
     have hI := lt_of_le_of_ne (hface.1.2 l) hneI
-    have hneJ : N11.RadialCapCore.sqDist p (centers j) ≠
-        N11.RadialCapCore.sqDist p (centers l) := by
+    have hneJ : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers j) ≠
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers l) := by
       intro heq
       exact hneI (htieIJ.trans heq)
     have hJ := lt_of_le_of_ne (hface.2.1.2 l) hneJ
@@ -1651,37 +1655,37 @@ theorem outwardSharedEndpoint11
     constructor <;> linarith
   let q0 := affineRay11 p d τ
   have hq0U := hnear τ hτ.2
-  have hq0Norm : N11.RadialCapCore.sqNorm q0 < 1 := hq0U.1
-  have hq0Pair : N11.RadialCapCore.sqDist q0 (centers i) =
-      N11.RadialCapCore.sqDist q0 (centers j) := by
+  have hq0Norm : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm q0 < 1 := hq0U.1
+  have hq0Pair : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers i) =
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers j) := by
     have hdiff := distanceDifference_affineRay11
       (centers i) (centers j) p d τ
     rw [htieIJ, hperp] at hdiff
-    have hz : N11.RadialCapCore.sqDist q0 (centers i) -
-        N11.RadialCapCore.sqDist q0 (centers j) = 0 := by
+    have hz : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers i) -
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers j) = 0 := by
       dsimp [q0]
       nlinarith [hdiff]
     exact sub_eq_zero.mp hz
-  have hq0Third : N11.RadialCapCore.sqDist q0 (centers i) <
-      N11.RadialCapCore.sqDist q0 (centers k) := by
+  have hq0Third : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers i) <
+      DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers k) := by
     have hdiff := distanceDifference_affineRay11
       (centers i) (centers k) p d τ
-    have hbase : N11.RadialCapCore.sqDist p (centers i) -
-        N11.RadialCapCore.sqDist p (centers k) = 0 :=
+    have hbase : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers i) -
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist p (centers k) = 0 :=
       sub_eq_zero.mpr htieIK
-    have hthird' : N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint (centers k) (centers i)) d < 0 := by
+    have hthird' : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) d < 0 := by
       calc
-        _ = N11.RadialCapCore.dot d
-            (N11.RadialCapCore.subPoint (centers k) (centers i)) :=
+        _ = DiskCovering.N11.Lower.Classification.RadialCapCore.dot d
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) :=
           coreDot_comm11 _ _
         _ < 0 := hthird
-    have hmove : 2 * τ * N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint (centers k) (centers i)) d < 0 := by
+    have hmove : 2 * τ * DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) d < 0 := by
       nlinarith [mul_neg_of_pos_of_neg hτ.1 hthird']
     rw [hbase] at hdiff
-    have hdiffNeg : N11.RadialCapCore.sqDist (affineRay11 p d τ)
-        (centers i) - N11.RadialCapCore.sqDist (affineRay11 p d τ)
+    have hdiffNeg : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (affineRay11 p d τ)
+        (centers i) - DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist (affineRay11 p d τ)
         (centers k) < 0 := by
       rw [hdiff]
       simpa using hmove
@@ -1690,21 +1694,21 @@ theorem outwardSharedEndpoint11
   have hq0A : VoronoiCell centers i q0 := by
     refine ⟨?_, ?_⟩
     · apply (unitDisk_iff q0).2
-      simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using hq0Norm.le
+      simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using hq0Norm.le
     · intro l
       by_cases hli : l = i
       · simp [hli]
       · by_cases hlj : l = j
         · rw [hlj]
-          simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hq0Pair.le
+          simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hq0Pair.le
         · by_cases hlk : l = k
           · rw [hlk]
-            simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hq0Third.le
+            simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hq0Third.le
           · have hnot : l ∉ tri := by simp [tri, hli, hlj, hlk]
             have hstrict := (Set.mem_iInter.mp hq0U.2 l)
             rcases hstrict with hin | hlt
             · exact (hnot hin).elim
-            · simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hlt.le
+            · simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hlt.le
   have hq0B : VoronoiCell centers j q0 := by
     refine ⟨hq0A.1, ?_⟩
     intro l
@@ -1712,80 +1716,80 @@ theorem outwardSharedEndpoint11
     · simp [hlj]
     · by_cases hli : l = i
       · rw [hli]
-        simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hq0Pair.symm.le
+        simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hq0Pair.symm.le
       · by_cases hlk : l = k
         · rw [hlk]
-          have hle : N11.RadialCapCore.sqDist q0 (centers j) ≤
-              N11.RadialCapCore.sqDist q0 (centers k) :=
+          have hle : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers j) ≤
+              DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers k) :=
             hq0Pair.symm.le.trans hq0Third.le
-          simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hle
+          simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hle
         · have hstrict := (Set.mem_iInter.mp hq0U.2 l)
           rcases hstrict with hin | hlt
           · have hnot : l ∉ tri := by simp [tri, hli, hlj, hlk]
             exact (hnot hin).elim
-          · have hle : N11.RadialCapCore.sqDist q0 (centers j) ≤
-                N11.RadialCapCore.sqDist q0 (centers l) :=
+          · have hle : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers j) ≤
+                DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q0 (centers l) :=
               hq0Pair.symm.le.trans hlt.le
-            simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hle
+            simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hle
   have hpShared : p ∈ sharedPairCellSet centers i j := ⟨hface.1, hface.2.1⟩
   have hq0Shared : q0 ∈ sharedPairCellSet centers i j := ⟨hq0A, hq0B⟩
-  have hnormd : 0 < N11.RadialCapCore.sqNorm d := by
+  have hnormd : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm d := by
     have hcoord : d.1 ≠ 0 ∨ d.2 ≠ 0 := by
       by_contra h
       push Not at h
       exact hd (Prod.ext h.1 h.2)
     rcases hcoord with hdx | hdy
     · have hsq : 0 < d.1 ^ 2 := sq_pos_of_ne_zero hdx
-      dsimp [N11.RadialCapCore.sqNorm]
+      dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
       nlinarith [sq_nonneg d.2]
     · have hsq : 0 < d.2 ^ 2 := sq_pos_of_ne_zero hdy
-      dsimp [N11.RadialCapCore.sqNorm]
+      dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
       nlinarith [sq_nonneg d.1]
-  have hdotq0 : N11.RadialCapCore.dot d p <
-      N11.RadialCapCore.dot d q0 := by
-    have hlin : N11.RadialCapCore.dot d q0 - N11.RadialCapCore.dot d p =
-        τ * N11.RadialCapCore.sqNorm d := by
-      dsimp [q0, τ, affineRay11, N11.RadialCapCore.addPoint,
-        N11.RadialCapCore.scale, N11.RadialCapCore.dot,
-        N11.RadialCapCore.sqNorm]
+  have hdotq0 : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d p <
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q0 := by
+    have hlin : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q0 - DiskCovering.N11.Lower.Classification.RadialCapCore.dot d p =
+        τ * DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm d := by
+      dsimp [q0, τ, affineRay11, DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.scale, DiskCovering.N11.Lower.Classification.RadialCapCore.dot,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
       ring
     nlinarith [hlin, mul_pos hτ.1 hnormd]
   have hsharedNonempty : (sharedPairCellSet centers i j).Nonempty :=
     ⟨q0, hq0Shared⟩
   have hscoreCont : Continuous (fun x : Point =>
-      N11.RadialCapCore.dot d x) := by
-    fun_prop [N11.RadialCapCore.dot]
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot d x) := by
+    fun_prop [DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
   obtain ⟨q, hqmem, hqMax⟩ :=
     (sharedPairCellSet_isCompact centers i j).exists_isMaxOn
       hsharedNonempty hscoreCont.continuousOn
-  have hpq : N11.RadialCapCore.dot d p < N11.RadialCapCore.dot d q := by
+  have hpq : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d p < DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q := by
     exact hdotq0.trans_le (hqMax hq0Shared)
   rcases hqmem with ⟨hqi, hqj⟩
-  have hqnorm : N11.RadialCapCore.sqNorm q ≤ 1 :=
+  have hqnorm : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm q ≤ 1 :=
     (unitDisk_iff q).mp hqi.1
-  by_cases hqBoundary : N11.RadialCapCore.sqNorm q = 1
+  by_cases hqBoundary : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm q = 1
   · exact ⟨q, ⟨hqi, hqj⟩, hpq, Or.inl (by
-      simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using hqBoundary)⟩
-  · have hqInterior : N11.RadialCapCore.sqNorm q < 1 :=
+      simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using hqBoundary)⟩
+  · have hqInterior : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm q < 1 :=
       lt_of_le_of_ne hqnorm hqBoundary
     by_cases hqHasThird : ∃ l, l ≠ i ∧ l ≠ j ∧ VoronoiCell centers l q
     · exact ⟨q, ⟨hqi, hqj⟩, hpq, Or.inr hqHasThird⟩
     · have hstrictMax : ∀ l, l ≠ i → l ≠ j →
-          N11.RadialCapCore.sqDist q (centers i) <
-            N11.RadialCapCore.sqDist q (centers l) := by
+          DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers i) <
+            DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers l) := by
         intro l hli hlj
-        have hleCore : N11.RadialCapCore.sqDist q (centers i) ≤
-            N11.RadialCapCore.sqDist q (centers l) := by
-          simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hqi.2 l
+        have hleCore : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers i) ≤
+            DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers l) := by
+          simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hqi.2 l
         by_contra hnot
-        have heq : N11.RadialCapCore.sqDist q (centers i) =
-            N11.RadialCapCore.sqDist q (centers l) :=
+        have heq : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers i) =
+            DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers l) :=
           le_antisymm hleCore (le_of_not_gt hnot)
         have hlcell : VoronoiCell centers l q := by
           refine ⟨hqi.1, ?_⟩
           intro m
           have heqD : sqDist q (centers i) = sqDist q (centers l) := by
-            simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using heq
+            simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using heq
           calc
             sqDist q (centers l) = sqDist q (centers i) := heqD.symm
             _ ≤ sqDist q (centers m) := hqi.2 m
@@ -1800,7 +1804,7 @@ theorem outwardSharedEndpoint11
         · by_cases hlj : l = j
           · exact Or.inl (by simp [pair, hlj])
           · exact Or.inr (by
-              simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using
+              simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using
                 hstrictMax l hli hlj)
       have hUmaxOpen := strictRayRegion_open11 centers i pair
       obtain ⟨δmax, hδmax, hnearmax⟩ :=
@@ -1812,35 +1816,35 @@ theorem outwardSharedEndpoint11
         constructor <;> linarith
       let q' := affineRay11 q d s
       have hq'U := hnearmax s hs.2
-      have hpairMax : N11.RadialCapCore.sqDist q (centers i) =
-          N11.RadialCapCore.sqDist q (centers j) := by
+      have hpairMax : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers i) =
+          DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers j) := by
         have hpairD : sqDist q (centers i) = sqDist q (centers j) :=
           le_antisymm (hqi.2 j) (hqj.2 i)
-        simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hpairD
-      have hq'Pair : N11.RadialCapCore.sqDist q' (centers i) =
-          N11.RadialCapCore.sqDist q' (centers j) := by
+        simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hpairD
+      have hq'Pair : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q' (centers i) =
+          DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q' (centers j) := by
         have hdiff := distanceDifference_affineRay11
           (centers i) (centers j) q d s
         rw [sub_eq_zero.mpr hpairMax, hperp] at hdiff
-        have hz : N11.RadialCapCore.sqDist q' (centers i) -
-            N11.RadialCapCore.sqDist q' (centers j) = 0 := by
+        have hz : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q' (centers i) -
+            DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q' (centers j) = 0 := by
           simpa [q'] using hdiff
         exact sub_eq_zero.mp hz
       have hq'CellI : VoronoiCell centers i q' := by
         refine ⟨?_, ?_⟩
         · apply (unitDisk_iff q').2
-          simpa [DiskCovering.sqNorm, N11.RadialCapCore.sqNorm] using hq'U.1.le
+          simpa [Geometry.Basic.sqNorm, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm] using hq'U.1.le
         · intro l
           by_cases hli : l = i
           · simp [hli]
           · by_cases hlj : l = j
             · rw [hlj]
-              simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hq'Pair.le
+              simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hq'Pair.le
             · have hmem := (Set.mem_iInter.mp hq'U.2 l)
               rcases hmem with hmem | hlt
               · have hnot : l ∉ pair := by simp [pair, hli, hlj]
                 exact (hnot hmem).elim
-              · simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hlt.le
+              · simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hlt.le
       have hq'CellJ : VoronoiCell centers j q' := by
         refine ⟨hq'CellI.1, ?_⟩
         intro l
@@ -1848,23 +1852,23 @@ theorem outwardSharedEndpoint11
         · simp [hlj]
         · by_cases hli : l = i
           · rw [hli]
-            simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hq'Pair.symm.le
+            simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hq'Pair.symm.le
           · have hmem := (Set.mem_iInter.mp hq'U.2 l)
             rcases hmem with hmem | hlt
             · have hnot : l ∉ pair := by simp [pair, hli, hlj]
               exact (hnot hmem).elim
-            · have hle : N11.RadialCapCore.sqDist q' (centers j) ≤
-                  N11.RadialCapCore.sqDist q' (centers l) :=
+            · have hle : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q' (centers j) ≤
+                  DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q' (centers l) :=
                 hq'Pair.symm.le.trans hlt.le
-              simpa [DiskCovering.sqDist, N11.RadialCapCore.sqDist] using hle
+              simpa [DiskCovering.sqDist, DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist] using hle
       have hq'Shared : q' ∈ sharedPairCellSet centers i j := ⟨hq'CellI, hq'CellJ⟩
-      have hdotq' : N11.RadialCapCore.dot d q <
-          N11.RadialCapCore.dot d q' := by
-        have hlin : N11.RadialCapCore.dot d q' -
-            N11.RadialCapCore.dot d q = s * N11.RadialCapCore.sqNorm d := by
-          dsimp [q', affineRay11, N11.RadialCapCore.addPoint,
-            N11.RadialCapCore.scale, N11.RadialCapCore.dot,
-            N11.RadialCapCore.sqNorm]
+      have hdotq' : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q <
+          DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q' := by
+        have hlin : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q' -
+            DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q = s * DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm d := by
+          dsimp [q', affineRay11, DiskCovering.N11.Lower.Classification.RadialCapCore.addPoint,
+            DiskCovering.N11.Lower.Classification.RadialCapCore.scale, DiskCovering.N11.Lower.Classification.RadialCapCore.dot,
+            DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
           ring
         nlinarith [hlin, mul_pos hs.1 hnormd]
       exact False.elim ((not_le_of_gt hdotq') (hqMax hq'Shared))
@@ -1872,8 +1876,8 @@ theorem outwardSharedEndpoint11
 private theorem cellSupportedExtremum_unique11
     {centers : Fin 11 → Point} (t : ℝ)
     (hgeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (i : Fin 11) (isMax : Bool) {A B : Point}
     (hA : VoronoiCell centers i A) (hB : VoronoiCell centers i B)
     (hAext : if isMax then
@@ -1884,58 +1888,58 @@ private theorem cellSupportedExtremum_unique11
       else IsMinOn (H t) {x | VoronoiCell centers i x} B) :
     A = B := by
   let u : Point := (1, t)
-  have hu : 0 < N11.RadialCapCore.sqNorm u := by
-    dsimp [u, N11.RadialCapCore.sqNorm]
+  have hu : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm u := by
+    dsimp [u, DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm]
     nlinarith [sq_nonneg t]
   have hcross : ∀ j, j ≠ i →
-      N11.RadialCapCore.cross u
-        (N11.RadialCapCore.subPoint (centers j) (centers i)) ≠ 0 := by
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross u
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) ≠ 0 := by
     intro j hji hzero
     apply hgeneric i j hji.symm
-    dsimp [u, N11.RadialCapCore.cross, N11.RadialCapCore.subPoint,
-      FrontierSupport11.transverse] at hzero ⊢
+    dsimp [u, DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint,
+      Frontier.FrontierSupport11.transverse] at hzero ⊢
     linarith
-  have hAcore : N11.RadialCapCore.Cell centers i A :=
-    (RadialGPAdapter11.core_cell_iff centers i A).mpr hA
-  have hBcore : N11.RadialCapCore.Cell centers i B :=
-    (RadialGPAdapter11.core_cell_iff centers i B).mpr hB
-  have hHu : H t = N11.RadialCapCore.dot u := by
+  have hAcore : DiskCovering.N11.Lower.Classification.RadialCapCore.Cell centers i A :=
+    (DiskCovering.N11.Lower.Classification.RadialGPAdapter11.core_cell_iff centers i A).mpr hA
+  have hBcore : DiskCovering.N11.Lower.Classification.RadialCapCore.Cell centers i B :=
+    (DiskCovering.N11.Lower.Classification.RadialGPAdapter11.core_cell_iff centers i B).mpr hB
+  have hHu : H t = DiskCovering.N11.Lower.Classification.RadialCapCore.dot u := by
     funext x
-    dsimp [H, u, N11.RadialCapCore.dot]
+    dsimp [H, u, DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
     ring
   cases isMax with
   | false =>
       simp at hAext hBext
-      have hAmin : IsMinOn (N11.RadialCapCore.dot u)
-          {x | N11.RadialCapCore.Cell centers i x} A := by
+      have hAmin : IsMinOn (DiskCovering.N11.Lower.Classification.RadialCapCore.dot u)
+          {x | DiskCovering.N11.Lower.Classification.RadialCapCore.Cell centers i x} A := by
         rw [← hHu]
-        simpa only [RadialGPAdapter11.core_cell_iff] using hAext
-      have hBmin : IsMinOn (N11.RadialCapCore.dot u)
-          {x | N11.RadialCapCore.Cell centers i x} B := by
+        simpa only [DiskCovering.N11.Lower.Classification.RadialGPAdapter11.core_cell_iff] using hAext
+      have hBmin : IsMinOn (DiskCovering.N11.Lower.Classification.RadialCapCore.dot u)
+          {x | DiskCovering.N11.Lower.Classification.RadialCapCore.Cell centers i x} B := by
         rw [← hHu]
-        simpa only [RadialGPAdapter11.core_cell_iff] using hBext
-      exact N11.RadialCapCore.cell_minimizer_unique centers i u hu hcross
+        simpa only [DiskCovering.N11.Lower.Classification.RadialGPAdapter11.core_cell_iff] using hBext
+      exact DiskCovering.N11.Lower.Classification.RadialCapCore.cell_minimizer_unique centers i u hu hcross
         hAcore hBcore hAmin hBmin
   | true =>
       simp at hAext hBext
-      have hAmax : IsMaxOn (N11.RadialCapCore.dot u)
-          {x | N11.RadialCapCore.Cell centers i x} A := by
+      have hAmax : IsMaxOn (DiskCovering.N11.Lower.Classification.RadialCapCore.dot u)
+          {x | DiskCovering.N11.Lower.Classification.RadialCapCore.Cell centers i x} A := by
         rw [← hHu]
-        simpa only [RadialGPAdapter11.core_cell_iff] using hAext
-      have hBmax : IsMaxOn (N11.RadialCapCore.dot u)
-          {x | N11.RadialCapCore.Cell centers i x} B := by
+        simpa only [DiskCovering.N11.Lower.Classification.RadialGPAdapter11.core_cell_iff] using hAext
+      have hBmax : IsMaxOn (DiskCovering.N11.Lower.Classification.RadialCapCore.dot u)
+          {x | DiskCovering.N11.Lower.Classification.RadialCapCore.Cell centers i x} B := by
         rw [← hHu]
-        simpa only [RadialGPAdapter11.core_cell_iff] using hBext
-      exact N11.RadialCapCore.cell_maximizer_unique centers i u hu hcross
+        simpa only [DiskCovering.N11.Lower.Classification.RadialGPAdapter11.core_cell_iff] using hBext
+      exact DiskCovering.N11.Lower.Classification.RadialCapCore.cell_maximizer_unique centers i u hu hcross
         hAcore hBcore hAmax hBmax
 
 private theorem geometricFace_supportSlot_exists11
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     (t : ℝ)
     (hgeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
-    (f : GeometryFaces11.GeometricFace11 centers) :
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) :
     ∃ slot : Fin 11 × Bool,
       slot.1 ∈ f.val ∧
       (if slot.2 then
@@ -1971,18 +1975,18 @@ private theorem geometricFace_supportSlot_exists11
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     (t : ℝ)
     (hgeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
-    (f : GeometryFaces11.GeometricFace11 centers) : Fin 11 × Bool :=
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) : Fin 11 × Bool :=
   Classical.choose (geometricFace_supportSlot_exists11 hgp t hgeneric f)
 
 private theorem geometricFace_supportSlot11_spec
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     (t : ℝ)
     (hgeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
-    (f : GeometryFaces11.GeometricFace11 centers) :
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) :
     (geometricFace_supportSlot11 hgp t hgeneric f).1 ∈ f.val ∧
       (if (geometricFace_supportSlot11 hgp t hgeneric f).2 then
         IsMaxOn (H t)
@@ -1997,8 +2001,8 @@ private theorem geometricFace_supportSlot11_injective
     {centers : Fin 11 → Point} (hgp : GeneralPosition11 centers)
     (t : ℝ)
     (hgeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j)) :
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j)) :
     Function.Injective (geometricFace_supportSlot11 hgp t hgeneric) := by
   intro f g hslot
   let slot := geometricFace_supportSlot11 hgp t hgeneric f
@@ -2018,7 +2022,7 @@ private theorem geometricFace_supportSlot11_injective
   have hw : f.witness = g.witness :=
     cellSupportedExtremum_unique11 t hgeneric slot.1 slot.2
       hfCell hgCell hf.2 hgExt
-  exact DiskCovering.UnitDiskVoronoi.VoronoiFace.witness_injective
+  exact Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective
     hgp.2.1 hgp.2.2.1 hgp.2.2.2 hw
 
 private def heightScale11 (t : ℝ) : ℝ := Real.sqrt (1 + t ^ 2)
@@ -2070,9 +2074,9 @@ private theorem diskHeightMinPoint11_value (t : ℝ) :
   nlinarith
 
 private theorem height_transverse_sq_identity11 (t : ℝ) (p : Point) :
-    (H t p) ^ 2 + (FrontierSupport11.transverse t p) ^ 2 =
+    (H t p) ^ 2 + (Frontier.FrontierSupport11.transverse t p) ^ 2 =
       (1 + t ^ 2) * sqNorm p := by
-  dsimp [H, FrontierSupport11.transverse, sqNorm]
+  dsimp [H, Frontier.FrontierSupport11.transverse, sqNorm]
   ring
 
 private theorem height_bounds_on_unitDisk11 (t : ℝ) {p : Point}
@@ -2082,7 +2086,7 @@ private theorem height_bounds_on_unitDisk11 (t : ℝ) {p : Point}
   have hid := height_transverse_sq_identity11 t p
   have hsq := heightScale11_sq t
   have hs := heightScale11_pos t
-  have htrans := sq_nonneg (FrontierSupport11.transverse t p)
+  have htrans := sq_nonneg (Frontier.FrontierSupport11.transverse t p)
   have hHsq : (H t p) ^ 2 ≤ (heightScale11 t) ^ 2 := by
     nlinarith
   constructor
@@ -2112,12 +2116,12 @@ private theorem diskHeightPoints11_ne (t : ℝ) :
   norm_num at hx
 
 private theorem diskHeightPoints11_transverse_zero (t : ℝ) (isMax : Bool) :
-    FrontierSupport11.transverse t
+    Frontier.FrontierSupport11.transverse t
       (if isMax then diskHeightMaxPoint11 t else diskHeightMinPoint11 t) = 0 := by
   have hs := heightScale11_pos t
   cases isMax <;>
     dsimp [diskHeightMaxPoint11, diskHeightMinPoint11,
-      FrontierSupport11.transverse] <;>
+      Frontier.FrontierSupport11.transverse] <;>
     field_simp [ne_of_gt hs] <;> ring
 
 private noncomputable def diskHeightOwner11
@@ -2168,7 +2172,7 @@ private theorem diskHeightSlot11_supported
 
 private noncomputable def boundaryTieFinset11
     (centers : Fin 11 → Point) (hgp : GeneralPosition11 centers) : Finset Point :=
-  (DiskCovering.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1).toFinset
+  (Geometry.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1).toFinset
 
 private abbrev BoundaryTie11
     (centers : Fin 11 → Point) (hgp : GeneralPosition11 centers) :=
@@ -2177,7 +2181,7 @@ private abbrev BoundaryTie11
 private theorem BoundaryTie11.mem_tieSet
     {centers : Fin 11 → Point} {hgp : GeneralPosition11 centers}
     (p : BoundaryTie11 centers hgp) :
-    p.val ∈ DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+    p.val ∈ Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
   simpa [boundaryTieFinset11] using p.prop
 
 private theorem boundaryTie_supportSlot_exists11
@@ -2185,10 +2189,10 @@ private theorem boundaryTie_supportSlot_exists11
     (hwall : ∀ k, sqNorm (centers k) < 1)
     (t : ℝ)
     (hcenterGeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0)
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0)
     (p : BoundaryTie11 centers hgp) :
     ∃ slot : Fin 11 × Bool,
       VoronoiCell centers slot.1 p.val ∧
@@ -2197,11 +2201,11 @@ private theorem boundaryTie_supportSlot_exists11
       else IsMinOn (H t) {x | VoronoiCell centers slot.1 x} p.val) := by
   have hpSet := p.mem_tieSet
   change p.val ∈ ⋃ ij : Fin 11 × Fin 11,
-    DiskCovering.UnitDiskVoronoi.boundaryPairTiePoints centers ij.1 ij.2 at hpSet
+    Geometry.UnitDiskVoronoi.boundaryPairTiePoints centers ij.1 ij.2 at hpSet
   obtain ⟨ij, hijData⟩ := Set.mem_iUnion.mp hpSet
   have hdata : ij.1 ≠ ij.2 ∧ sqNorm p.val = 1 ∧
       VoronoiCell centers ij.1 p.val ∧ VoronoiCell centers ij.2 p.val := by
-    simpa [DiskCovering.UnitDiskVoronoi.boundaryPairTiePoints] using hijData
+    simpa [Geometry.UnitDiskVoronoi.boundaryPairTiePoints] using hijData
   obtain ⟨owner, howner, hsupported⟩ := boundarySwitch_supported11
     hgp t ij.1 ij.2 hdata.1 p.val hdata.2.1 hdata.2.2.1
     hdata.2.2.2 hwall (hcenterGeneric _ _ hdata.1)
@@ -2219,10 +2223,10 @@ private noncomputable def boundaryTie_supportSlot11
     (hwall : ∀ k, sqNorm (centers k) < 1)
     (t : ℝ)
     (hcenterGeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0)
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0)
     (p : BoundaryTie11 centers hgp) : Fin 11 × Bool :=
   Classical.choose (boundaryTie_supportSlot_exists11 hgp hwall t
     hcenterGeneric htieGeneric p)
@@ -2232,10 +2236,10 @@ private theorem boundaryTie_supportSlot11_spec
     (hwall : ∀ k, sqNorm (centers k) < 1)
     (t : ℝ)
     (hcenterGeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0)
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0)
     (p : BoundaryTie11 centers hgp) :
     VoronoiCell centers
         (boundaryTie_supportSlot11 hgp hwall t hcenterGeneric htieGeneric p).1 p.val ∧
@@ -2252,10 +2256,10 @@ private theorem boundaryTie_supportSlot11_injective
     (hwall : ∀ k, sqNorm (centers k) < 1)
     (t : ℝ)
     (hcenterGeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0) :
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0) :
     Function.Injective
       (boundaryTie_supportSlot11 hgp hwall t hcenterGeneric htieGeneric) := by
   intro p q hpq
@@ -2278,7 +2282,7 @@ private theorem boundaryTie_supportSlot11_injective
 
 private abbrev GeometryBudgetEvent11
     (centers : Fin 11 → Point) (hgp : GeneralPosition11 centers) :=
-  Sum (Sum (GeometryFaces11.GeometricFace11 centers)
+  Sum (Sum (DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
     (BoundaryTie11 centers hgp)) Bool
 
 private def geometryBudgetEventPoint11
@@ -2292,18 +2296,18 @@ private def geometryBudgetEventPoint11
 private theorem geometricFace_witness_ne_boundaryTie11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (hcover : covers 11 centers ρ) (hgp : GeneralPosition11 centers)
-    (f : GeometryFaces11.GeometricFace11 centers)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
     (p : BoundaryTie11 centers hgp) : f.witness ≠ p.val := by
   intro heq
   have hfNorm := (f.witness_rods hcover hgp.2.1 hgp.2.2.1 hgp.2.2.2).1
-  have hpNorm := DiskCovering.UnitDiskVoronoi.boundaryTiePoints_unit p.mem_tieSet
+  have hpNorm := Geometry.UnitDiskVoronoi.boundaryTiePoints_unit p.mem_tieSet
   rw [heq, hpNorm] at hfNorm
   linarith
 
 private theorem geometricFace_witness_ne_diskHeightPoint11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (hcover : covers 11 centers ρ) (hgp : GeneralPosition11 centers)
-    (t : ℝ) (f : GeometryFaces11.GeometricFace11 centers)
+    (t : ℝ) (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
     (isMax : Bool) :
     f.witness ≠
       (if isMax then diskHeightMaxPoint11 t else diskHeightMinPoint11 t) := by
@@ -2321,7 +2325,7 @@ private theorem boundaryTie_ne_diskHeightPoint11
     {centers : Fin 11 → Point} {hgp : GeneralPosition11 centers}
     (t : ℝ)
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0)
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0)
     (p : BoundaryTie11 centers hgp) (isMax : Bool) :
     p.val ≠
       (if isMax then diskHeightMaxPoint11 t else diskHeightMinPoint11 t) := by
@@ -2335,13 +2339,13 @@ private theorem geometryBudgetEventPoint11_injective
     (hcover : covers 11 centers ρ) (hgp : GeneralPosition11 centers)
     (t : ℝ)
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0) :
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0) :
     Function.Injective (geometryBudgetEventPoint11 (hgp := hgp) t) := by
   intro e₁ e₂ heq
   rcases e₁ with (f₁ | p₁) | b₁ <;>
     rcases e₂ with (f₂ | p₂) | b₂
   · congr 2
-    exact DiskCovering.UnitDiskVoronoi.VoronoiFace.witness_injective
+    exact Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective
       hgp.2.1 hgp.2.2.1 hgp.2.2.2 heq
   · exact False.elim
       (geometricFace_witness_ne_boundaryTie11 hcover hgp f₁ p₂ heq)
@@ -2368,10 +2372,10 @@ private noncomputable def geometryBudgetEventSlot11
     (hwall : ∀ k, sqNorm (centers k) < 1)
     (t : ℝ)
     (hcenterGeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0) :
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0) :
     GeometryBudgetEvent11 centers hgp → Fin 11 × Bool
   | .inl (.inl f) => geometricFace_supportSlot11 hgp t hcenterGeneric f
   | .inl (.inr p) =>
@@ -2383,10 +2387,10 @@ private theorem geometryBudgetEventSlot11_cell
     (hwall : ∀ k, sqNorm (centers k) < 1)
     (t : ℝ)
     (hcenterGeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0)
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0)
     (e : GeometryBudgetEvent11 centers hgp) :
     VoronoiCell centers
       (geometryBudgetEventSlot11 hgp hwall t hcenterGeneric htieGeneric e).1
@@ -2403,10 +2407,10 @@ private theorem geometryBudgetEventSlot11_supported
     (hwall : ∀ k, sqNorm (centers k) < 1)
     (t : ℝ)
     (hcenterGeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.transverse t (centers i) ≠
-        FrontierSupport11.transverse t (centers j))
+      Frontier.FrontierSupport11.transverse t (centers i) ≠
+        Frontier.FrontierSupport11.transverse t (centers j))
     (htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0)
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0)
     (e : GeometryBudgetEvent11 centers hgp) :
     let slot := geometryBudgetEventSlot11 hgp hwall t
       hcenterGeneric htieGeneric e
@@ -2438,7 +2442,7 @@ theorem geometricFace_boundary_budget11
     (hnoReturn : ∀ i A C, sqNorm A = 1 → sqNorm C = 1 →
       VoronoiCell centers i A → VoronoiCell centers i C →
       ∀ x, CircularCap A C x → VoronoiCell centers i x) :
-    (GeometryFaces11.canonicalFaceRows11 centers).length +
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).length +
       (unitBoundaryCells centers).card + 2 ≤ 22 := by
   classical
   let arc : ∀ i : BoundaryOwner11 centers,
@@ -2453,11 +2457,11 @@ theorem geometricFace_boundary_budget11
     fun k => (tieEnum k).val
   have hanchors : ∀ k, sqNorm (anchors k) = 1 := by
     intro k
-    exact DiskCovering.UnitDiskVoronoi.boundaryTiePoints_unit (tieEnum k).mem_tieSet
+    exact Geometry.UnitDiskVoronoi.boundaryTiePoints_unit (tieEnum k).mem_tieSet
   obtain ⟨t, hcenterGeneric, hanchorGeneric⟩ :=
     exists_diagram_height11 hgp anchors hanchors
   have htieGeneric : ∀ p : BoundaryTie11 centers hgp,
-      FrontierSupport11.transverse t p.val ≠ 0 := by
+      Frontier.FrontierSupport11.transverse t p.val ≠ 0 := by
     intro p
     let k : Fin (boundaryTieFinset11 centers hgp).card := tieEnum.symm p
     have hk := hanchorGeneric k
@@ -2493,20 +2497,20 @@ theorem geometricFace_boundary_budget11
       (by simpa [slot, s] using heCell) hfCell
       (by simpa [slot, s] using heExt) hfExt
   have hcard : Fintype.card (GeometryBudgetEvent11 centers hgp) ≤ 22 := by
-    exact FrontierSupport11.event_budget point hpointInjective slot hslotPoint
+    exact Frontier.FrontierSupport11.event_budget point hpointInjective slot hslotPoint
   have hTieCard : Fintype.card (BoundaryTie11 centers hgp) =
-      (DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers).ncard := by
+      (Geometry.UnitDiskVoronoi.boundaryTiePoints centers).ncard := by
     rw [Fintype.card_coe]
     rw [boundaryTieFinset11]
     exact (Set.ncard_eq_toFinset_card _
-      (DiskCovering.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1)).symm
+      (Geometry.UnitDiskVoronoi.boundaryTiePoints_finite centers hgp.1)).symm
   have hcardEq : Fintype.card (GeometryBudgetEvent11 centers hgp) =
-      (GeometryFaces11.canonicalFaceRows11 centers).length +
-        (DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers).ncard + 2 := by
-    simp [GeometryBudgetEvent11, GeometryFaces11.canonicalFaceRows11_length,
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).length +
+        (Geometry.UnitDiskVoronoi.boundaryTiePoints centers).ncard + 2 := by
+    simp [GeometryBudgetEvent11, DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11_length,
       hTieCard, Fintype.card_sum, Fintype.card_coe]
   rw [hcardEq] at hcard
   omega
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

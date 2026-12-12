@@ -17,9 +17,9 @@ radial coordinate twice, and applies the algebraic Schur certificate.  Its
 domain convexity comes from the already proved F-capacity concavity.
 -/
 
-namespace DiskCovering.RadialLens
+namespace DiskCovering.N25.Lower.Energy.RadialLens
 
-open SupportCapacity Set
+open DiskCovering.Energy.SupportCapacity Set
 noncomputable section
 
 def firstRaw (R p γ q : ℝ) : ℝ :=
@@ -106,7 +106,7 @@ theorem radialSecond_lower {u a : ℝ} (hu : 0<u) (hbound : 17*u^2≤1)
   · subst a
     have hT:=(radial_bounds hu hbound ⟨le_rfl,maxArc_nonneg hu⟩).1
     have hq: 0<radialRoot u 0 := Real.sqrt_pos.mpr
-      (SupportCapacity.radicand_pos hu hbound le_rfl ha.2)
+      (DiskCovering.Energy.SupportCapacity.radicand_pos hu hbound le_rfl ha.2)
     have hf : radialFirst u 0=0 := by simp [radialFirst]
     rw [hf]
     simp only [zero_pow,ne_eq,OfNat.ofNat_ne_zero,not_false_eq_true,mul_zero]
@@ -122,7 +122,7 @@ theorem radialSecond_lower {u a : ℝ} (hu : 0<u) (hbound : 17*u^2≤1)
       rw [comparisonB_decompose (by linarith [hT.2.2.2.2])]
       unfold profileRatio
       congr 2
-    simp only [BasicKind.shift,BasicKind.span,Nat.cast_one] at hc
+    simp only [DiskCovering.Energy.SupportCapacity.BasicKind.shift,DiskCovering.Energy.SupportCapacity.BasicKind.span,Nat.cast_one] at hc
     rw [hb] at hc
     rw [radialSecond_eq_ratio hu hbound ha']
     exact mul_le_mul_of_nonneg_right hc.le (sq_nonneg _)
@@ -155,7 +155,7 @@ theorem mix_deriv (a b t : ℝ) : HasDerivAt (mix a b) (b-a) t := by
 
 private theorem F_angle (u a : ℝ) :
     Real.pi*F u a=Real.arcsin (1/(radialT u a-1)) := by
-  unfold F basicCapacity profile BasicKind.shift BasicKind.span
+  unfold F basicCapacity profile DiskCovering.Energy.SupportCapacity.BasicKind.shift DiskCovering.Energy.SupportCapacity.BasicKind.span
   norm_num only [Nat.cast_one]
   field_simp [Real.pi_ne_zero]
 
@@ -237,12 +237,12 @@ theorem tangent_le {u a₀ g₀ a g : ℝ}
     segment_anchor hu hbound h₀ h₁ ht
   have hdR (t:ℝ) (ht:t∈Ico 0 1) : HasDerivAt R (Rp t) t := by
     have ha:=(hdomain t ht).1
-    exact ((hasDerivAt_radialT hu.ne' (SupportCapacity.radicand_pos hu hbound ha.1 ha.2)).comp
+    exact ((hasDerivAt_radialT hu.ne' (DiskCovering.Energy.SupportCapacity.radicand_pos hu hbound ha.1 ha.2)).comp
       t (mix_deriv a₀ a t)).sub_const 1
   have hdRp (t:ℝ) (ht:t∈Ico 0 1) : HasDerivAt Rp (Rpp t) t := by
     have ha:=(hdomain t ht).1
     have hdRp0 := ((hasDerivAt_radialFirst hu.ne'
-      (SupportCapacity.radicand_pos hu hbound ha.1 ha.2)).comp
+      (DiskCovering.Energy.SupportCapacity.radicand_pos hu hbound ha.1 ha.2)).comp
       t (mix_deriv a₀ a t)).const_mul (a-a₀)
     refine (hdRp0.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s => by
       dsimp [Rp]; ring)).congr_deriv (by dsimp [Rpp]; ring)
@@ -297,4 +297,4 @@ theorem tangent_le {u a₀ g₀ a g : ℝ}
 
 
 end
-end DiskCovering.RadialLens
+end DiskCovering.N25.Lower.Energy.RadialLens

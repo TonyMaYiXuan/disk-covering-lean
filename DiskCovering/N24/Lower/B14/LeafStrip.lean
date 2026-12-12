@@ -4,12 +4,14 @@ public import DiskCovering.N24.Lower.B14.LeafChart
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafChart
-open LeafLayouts NoAttachment PlacedStress OwnerFan VoronoiAnnulusLink
+namespace DiskCovering.N24.Lower.B14.LeafChart
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B14.LeafLayouts DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped Classical
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D}
-variable {T : AnnularPacket.Ticket} {P : Placement D C} (ch : Chart T P) (hk : C.rim.size=8)
+variable {T : DiskCovering.N24.Lower.B14.AnnularPacket.Ticket} {P : Placement D C} (ch : Chart T P) (hk : C.rim.size=8)
   (r : Fin 8) (sig : ℕ) (a : Fin D.m) (s : Fin C.rim.size)
   (site : Fin 24 ↪ Fin D.m)
 
@@ -18,7 +20,7 @@ private theorem predecessor (j : Fin 8) :
   apply (finRotate _).injective
   rw [next_previous]
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   change j.val=(((j.val+7)%8)+1)%C.rim.size
   rw [hk]; have := j.isLt; omega
 
@@ -27,7 +29,7 @@ include ch in
 owner/rim frame. Reflection reverses the two parts of the root fan together. -/
 theorem original (cut : P.S (r.cast hk.symm)=s)
     (wid : ∀ j : Fin 8,widthAt r.val sig j.val=span D C (P.S (j.cast hk.symm)))
-    (rs : fan sig r.val=(star D C s).length-5) (sz : fan sig 9=(InteriorVoronoiDegree.neighbors D.center a).card-2)
+    (rs : fan sig r.val=(star D C s).length-5) (sz : fan sig 9=(DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center a).card-2)
     (own : ∀ i : Fin 14,site (ownerId i)=D.boundary.owner (P.O i))
     (shell : ∀ j : Fin 8,site (siteLabel (14+j.val))=C.rim.vertex (P.S (j.cast hk.symm)))
     (leaf : site 23=a) (root : RootFaces D C a s) (regular : RegularFaces D C s)
@@ -44,9 +46,9 @@ theorem original (cut : P.S (r.cast hk.symm)=s)
   let v := P.S (j.cast hk.symm)
   let w := widthAt r.val sig j.val
   let slot (h : ℕ) := (prefixAt r.val sig j.val+h)%14
-  let V (h : ℕ) := D.boundary.owner (NoAttachment.vertex D C v h)
+  let V (h : ℕ) := D.boundary.owner (DiskCovering.N24.Lower.B14.NoAttachment.vertex D C v h)
   have small (h : ℕ) : slot h<14 := Nat.mod_lt _ (by decide)
-  have slotId (h : ℕ) (hw : h≤w) : site (siteLabel (slot h))=V (NoAttachment.orient P.rev w h) := by
+  have slotId (h : ℕ) (hw : h≤w) : site (siteLabel (slot h))=V (DiskCovering.N24.Lower.B14.NoAttachment.orient P.rev w h) := by
     have id : siteLabel (slot h)=ownerId (ringLabel (prefixAt r.val sig j.val+h)) :=
       Fin.ext (Nat.mod_eq_of_lt ((small h).trans (by decide)))
     rw [id,own,word_positions D C ch hk wid j h hw]
@@ -68,12 +70,12 @@ theorem original (cut : P.S (r.cast hk.symm)=s)
         (finRotate _).injective (n.trans (next_previous _ _).symm)
       apply coded site (by have:=small 0;omega) prev24 j24 (C.rim.outsideFace (P.S (prev.cast hk.symm)))
       rw [sta,pre,cur,C.rim.outside_vertices,n]
-      simp only [NoAttachment.orient,hr,Bool.false_eq_true,ite_false,V,NoAttachment.vertex_zero,←pr,guard_label]
+      simp only [DiskCovering.N24.Lower.B14.NoAttachment.orient,hr,Bool.false_eq_true,ite_false,V,DiskCovering.N24.Lower.B14.NoAttachment.vertex_zero,←pr,guard_label]
       ext x; simp [or_comm,or_left_comm,or_assoc]
     · simp only [hr,ite_true] at n
       apply coded site (by have:=small 0;omega) prev24 j24 (C.rim.outsideFace v)
       rw [sta,pre,cur,C.rim.outside_vertices,n]
-      simp only [NoAttachment.orient,hr,ite_true,Nat.sub_zero,spanEq,V,NoAttachment.vertex_span,guard_label]
+      simp only [DiskCovering.N24.Lower.B14.NoAttachment.orient,hr,ite_true,Nat.sub_zero,spanEq,V,DiskCovering.N24.Lower.B14.NoAttachment.vertex_span,guard_label]
       ext x; simp only [v,Finset.mem_insert,Finset.mem_singleton]; tauto
   have edge (h : ℕ) (hw : h<w) :
       HasOriginalFace D site (tri (if j.val=r.val ∧ left≤h ∧ h<left+ll then 23 else 14+j.val)
@@ -94,9 +96,9 @@ theorem original (cut : P.S (r.cast hk.symm)=s)
         have actual := roo p (by simpa only [←ve,←spanEq] using ph)
         obtain ⟨f,eq⟩ := actual
         refine ⟨f,?_⟩
-        change f.val={if front≤p ∧ p<front+((InteriorVoronoiDegree.neighbors D.center a).card-2)
-          then a else C.rim.vertex s,D.boundary.owner (NoAttachment.vertex D C s p),
-          D.boundary.owner (NoAttachment.vertex D C s (p+1))} at eq
+        change f.val={if front≤p ∧ p<front+((DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center a).card-2)
+          then a else C.rim.vertex s,D.boundary.owner (DiskCovering.N24.Lower.B14.NoAttachment.vertex D C s p),
+          D.boundary.owner (DiskCovering.N24.Lower.B14.NoAttachment.vertex D C s (p+1))} at eq
         rw [←sz] at eq
         by_cases use : left≤h ∧ h<left+ll
         · rw [ite_eq_left (mid.mp use)] at eq
@@ -119,9 +121,9 @@ theorem original (cut : P.S (r.cast hk.symm)=s)
     apply coded site fh (by have:=small h;omega) (by have:=small (h+1);omega) f
     rw [slotId h hw.le,slotId (h+1) (by omega)]
     cases hr : P.rev
-    · simpa only [first,p,NoAttachment.orient,hr,Bool.false_eq_true,ite_false] using original
+    · simpa only [first,p,DiskCovering.N24.Lower.B14.NoAttachment.orient,hr,Bool.false_eq_true,ite_false] using original
     · have eq : w-h=(w-(h+1))+1 := by omega
-      simp only [p,NoAttachment.orient,hr,ite_true,eq] at original ⊢
+      simp only [p,DiskCovering.N24.Lower.B14.NoAttachment.orient,hr,ite_true,eq] at original ⊢
       rw [original]
       ext u
       simp only [Finset.mem_insert,Finset.mem_singleton]
@@ -133,16 +135,16 @@ theorem original (cut : P.S (r.cast hk.symm)=s)
     have ve : v=s := cut
     have width : w=rr+ll := by simp [w,widthAt,rr,ll]
     have smallH : h≤w := by rcases he with e|e <;> omega
-    have pos : NoAttachment.orient P.rev w h=front ∨ NoAttachment.orient P.rev w h=front+ll := by
+    have pos : DiskCovering.N24.Lower.B14.NoAttachment.orient P.rev w h=front ∨ DiskCovering.N24.Lower.B14.NoAttachment.orient P.rev w h=front+ll := by
       cases hr : P.rev
-      · simp only [NoAttachment.orient,Bool.false_eq_true,ite_false]
+      · simp only [DiskCovering.N24.Lower.B14.NoAttachment.orient,Bool.false_eq_true,ite_false]
         simpa only [left,hr,Bool.false_eq_true,ite_false] using he
       · have leftEq : left = rr-front := by simp only [left,hr,ite_true]
         change w-h=front ∨ w-h=front+ll
         rcases he with e|e <;> omega
-    have bridgeFace (i : ℕ) (hi : NoAttachment.orient P.rev w h = i)
+    have bridgeFace (i : ℕ) (hi : DiskCovering.N24.Lower.B14.NoAttachment.orient P.rev w h = i)
         (f : D.Face)
-        (shape : f.val = {a,C.rim.vertex s,D.boundary.owner (NoAttachment.vertex D C s i)}) :
+        (shape : f.val = {a,C.rim.vertex s,D.boundary.owner (DiskCovering.N24.Lower.B14.NoAttachment.vertex D C s i)}) :
         HasOriginalFace D site (tri (slot h) (14+r.val) 23) := by
       apply coded site (by have := small h;omega) j24 (by decide) f
       rw [slotId h smallH,hi,shell,show siteLabel 23=23 from rfl,leaf,shape]
@@ -156,7 +158,7 @@ theorem original (cut : P.S (r.cast hk.symm)=s)
       exact bridgeFace front first f F
     · obtain ⟨f,F⟩ := bridge2
       apply bridgeFace (front+ll) last f
-      simpa only [ll,sz,NoAttachment.vertex] using F
+      simpa only [ll,sz,DiskCovering.N24.Lower.B14.NoAttachment.vertex] using F
   intro t mem
   obtain head|tail := List.mem_cons.mp mem
   · exact head ▸ core
@@ -172,4 +174,4 @@ theorem original (cut : P.S (r.cast hk.symm)=s)
       exact False.elim (List.not_mem_nil bs)
 
 end
-end DiskCovering.N24.B14.LeafChart
+end DiskCovering.N24.Lower.B14.LeafChart

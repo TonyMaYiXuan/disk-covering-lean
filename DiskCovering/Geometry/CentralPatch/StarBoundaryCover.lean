@@ -22,7 +22,9 @@ the actual squared-distance disks below.  The final theorems apply this
 result to genuine private points in the actual clipped Voronoi cells.
 -/
 
-namespace DiskCovering.StarBoundaryCover
+namespace DiskCovering.Geometry.CentralPatch.StarBoundaryCover
+open DiskCovering.Geometry.Basic (blend sqDist_pos sqNorm sqNorm_nonneg unitDisk_iff vadd vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell cell_distance_le closest_cell_exists private_point_cell unitBoundaryCells)
 
 noncomputable section
 
@@ -100,7 +102,7 @@ theorem ray_frontier {K : Set Point} (hK : IsCompact K)
     let V : Set ℝ := (ray u x) ⁻¹' interior K
     have hVopen : IsOpen V := isOpen_interior.preimage (ray_continuous u x)
     obtain ⟨s, hts, hsB, hsV⟩ :=
-      CircleArcConvexity.exists_right_mem_open hVopen hint htB
+      Circle.CircleArcConvexity.exists_right_mem_open hVopen hint htB
     have hsInt : ray u x s ∈ interior K := hsV
     have hsK : ray u x s ∈ K := interior_subset hsInt
     have hsT : s ∈ T :=
@@ -222,7 +224,7 @@ theorem voronoiCell_isCompact {n : ℕ} (c : Fin n → Point) (i : Fin n) :
     IsCompact {p : Point | VoronoiCell c i p} := by
   have hbox : IsCompact (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (-1 : ℝ) 1) :=
     isCompact_Icc.prod isCompact_Icc
-  apply hbox.of_isClosed_subset (UnitDiskVoronoi.voronoiCell_isClosed c i)
+  apply hbox.of_isClosed_subset (DiskCovering.Geometry.UnitDiskVoronoi.voronoiCell_isClosed c i)
   intro p hp
   change p.1 ∈ Set.Icc (-1 : ℝ) 1 ∧ p.2 ∈ Set.Icc (-1 : ℝ) 1
   have hnorm : sqNorm p ≤ 1 := (unitDisk_iff p).mp hp.1
@@ -304,7 +306,7 @@ theorem cellUnion_frontier_has_external_neighbor {n : ℕ} {c : Fin n → Point}
     (hinterior : ∀ i ∈ inside, i ∉ unitBoundaryCells c)
     {x : Point} (hx : x ∈ frontier (cellUnion c inside)) :
     ∃ i ∈ inside, ∃ j, j ∉ inside ∧
-      UnitDiskVoronoi.VoronoiAdjacent c i j ∧ VoronoiCell c j x := by
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent c i j ∧ VoronoiCell c j x := by
   classical
   have hxK : x ∈ cellUnion c inside := by
     have hxcl := hx.1
@@ -354,7 +356,7 @@ theorem cellUnion_frontier_cover_of_adjacency_cut {n : ℕ}
     (inside outer : Finset (Fin n))
     (hinterior : ∀ i ∈ inside, i ∉ unitBoundaryCells c)
     (hcut : ∀ i ∈ inside, ∀ j, j ∉ inside →
-      UnitDiskVoronoi.VoronoiAdjacent c i j → j ∈ outer) :
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent c i j → j ∈ outer) :
     ∀ y ∈ frontier (cellUnion c inside), ∃ j ∈ outer, sqDist y (c j) ≤ r^2 := by
   intro y hy
   obtain ⟨i, hi, j, hjout, hadj, hyj⟩ :=
@@ -391,4 +393,4 @@ theorem private_cellUnion_has_uncovered_frontier {n : ℕ}
   exact h
 
 end
-end DiskCovering.StarBoundaryCover
+end DiskCovering.Geometry.CentralPatch.StarBoundaryCover

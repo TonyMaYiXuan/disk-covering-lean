@@ -7,9 +7,10 @@ public import DiskCovering.N23.Lower.Classification.LocalEarTriangleCapacity
 /-! The actual two-patch capacity and mate-index identities shared by
 R1 and the optional old B15 branch. This light module contains only the
 original faces, ports and phase demand; no B15 exclusion is imported. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -18,7 +19,7 @@ abbrev ShortPairECharge := NormalFace D S ⊕ Fin 2
 
 def shortPairArc (hz : ShellNeighbors D S) (g : PatchFace D S) :
     ShortPairECharge D S→ℝ
-  | .inl n => D.arc (chargeOwner D S hz (.inl n))
+  | .inl n => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inl n))
   | .inr j => portArc D S hz (g.val,j)
 
 def shortPairFace (g : PatchFace D S) : ShortPairECharge D S→Face D S
@@ -118,7 +119,7 @@ theorem short_pair_envelope_demand (hz : ShellNeighbors D S)
           (portArc D S hz (f.val,j)))/2) := by
   have hNpoint (n : NormalFace D S) : edgeView D S n.val≤
       pricedEnvelope .E U 0 (shortPairArc D S hz g (.inl n)) := by
-    have he := Geometry.EarCurvature.pricedEnvelope_maximum .E
+    have he := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
       (D.physical_arc (chargeOwner D S hz (.inl n)))
       (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10)) (edgePhase_mem D S n.val)
     simp only [zero_mul,sub_zero] at he
@@ -126,10 +127,10 @@ theorem short_pair_envelope_demand (hz : ShellNeighbors D S)
   have hN := Finset.sum_le_sum (s:=(Finset.univ : Finset (NormalFace D S)))
     (fun n _=>hNpoint n)
   have hgview := short_patch_two_E D S hz g hg 0 1 (by decide)
-  have hgzero := Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have hgzero := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (portArc_mem D S hz (g.val,0))
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10)) (earRimPhase_mem D S g 0)
-  have hgone := Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have hgone := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (portArc_mem D S hz (g.val,1))
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10)) (earRimPhase_mem D S g 1)
   simp only [zero_mul,sub_zero] at hgzero hgone
@@ -141,7 +142,7 @@ theorem short_pair_envelope_demand (hz : ShellNeighbors D S)
       pricedEnvelope .J U 0
         (max (shortPairArc D S hz g (shortPairMateIndex D S f j))
           (portArc D S hz (f.val,j))) := by
-    have he := Geometry.EarCurvature.pricedEnvelope_maximum .J
+    have he := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .J
       (pairedArc_mem D S hz (f.val,j))
       (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10)) (edgePhase_mem D S f.val)
     simp only [zero_mul,sub_zero] at he
@@ -173,11 +174,11 @@ theorem short_pair_arc_sum (hz : ShellNeighbors D S)
     (f g : PatchFace D S) (hfg : f≠g) :
     (∑ e : ShortPairECharge D S,shortPairArc D S hz g e)+
       (∑ j : Fin 2,portArc D S hz (f.val,j))=
-        ∑ c : Charge D S,D.arc (chargeOwner D S hz c) := by
+        ∑ c : Charge D S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c) := by
   simp only [Fintype.sum_sum_type,Fintype.sum_prod_type,shortPairArc,
     chargeOwner,chargeEdge,portArc]
   rw [two_patch_univ D S hp f g hfg,Finset.sum_pair hfg]
   ring
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 /-! Actual angular capacities and actual angular derivatives. The maximizer
 criterion below is derived from concavity in the physical chord angle; it
 does not assume that a stationary point is a global maximum. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 noncomputable section
 
@@ -212,4 +212,4 @@ theorem angular_priced_maximum (kind : PricedKind) {T η u₀ : ℝ} (hT : 3 < T
   nlinarith
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

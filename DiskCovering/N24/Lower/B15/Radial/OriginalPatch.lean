@@ -11,9 +11,13 @@ meta import DiskCovering.Geometry.Radial.DiskRadialShadow
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial
-open UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount CentralBarrier CentralRootBlock
-open CentralPatchBoundary VoronoiPatchWinding SignedAngle SupportCapacityGeometry PolarChordDistance
+namespace DiskCovering.N24.Lower.B15.Radial
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open Geometry.Radial (RadialStrictVoronoiCover radialProjectionAt radialProjectionAt_nonexpansive radialProjectionAt_ray sqDist_swap sqDist_vsmul)
+open Geometry.Basic (length length_vsub_swap vsmul)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralRootBlock
+open Geometry.CentralPatch.CentralPatchBoundary Geometry.UnitDiskVoronoi.VoronoiPatchWinding Geometry.Basic.SignedAngle Energy.SupportCapacity.SupportCapacityGeometry Geometry.Wheel.PolarChordDistance
 open scoped BigOperators Classical
 noncomputable section
 
@@ -63,7 +67,7 @@ theorem rim_sum (hu : D.rho≤comparisonRadius) (hdeep : deepSites D.center⊆or
   · linarith [shell_far D.covering hs,comparison_lt_quarter]
   have hdeepi : i∈deepSites D.center := Finset.mem_sdiff.mpr ⟨mem_interiorSites.mpr ho,hs⟩
   exact False.elim ((Finset.mem_filter.mp hf).2
-    (CentralPatchLink.deep_face_subset D.normalizedCover root (hdeep hdeepi) hs f hi))
+    (Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover root (hdeep hdeepi) hs f hi))
 
 /-- Replace every original shell side by its two IIO rods, then recombine
 the rods at the next shell site. Both replacements occur in genuine disks
@@ -124,14 +128,14 @@ theorem gap_abs (hu : D.rho≤comparisonRadius) (i : Fin P.size) : |gap D P i|�
     have z := mul_le_mul_of_nonneg_left ht tau_pos.le
     have hw : tau*wall=comparisonRadius := by unfold tau; field_simp [wall_pos.ne']
     linarith
-  have hcheck : RationalTrig.checkSinTurn (2/25) (245301651/509396698) 1=true := by native_decide
-  have ht := (RationalTrig.sinTurnBounds_sound _ _ _ hcheck).1
+  have hcheck : Exact.Interval.RationalTrig.checkSinTurn (2/25) (245301651/509396698) 1=true := by native_decide
+  have ht := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hcheck).1
   have lt : tau≤Real.sin (4*Real.pi/25) := by
     convert ht using 1 <;> norm_num [tau,wall,comparisonRadius,comparisonQ]; ring
   have asin : Real.arcsin tau≤4*Real.pi/25 := by
     have z := Real.arcsin_le_arcsin lt
     rwa [Real.arcsin_sin (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])] at z
-  rw [gap,SignedAngle.abs_turn]
+  rw [gap,Geometry.Basic.SignedAngle.abs_turn]
   apply (div_le_iff₀ (by positivity : 0<2*Real.pi)).mpr
   linarith [Real.arcsin_le_arcsin (wt _ wx),Real.arcsin_le_arcsin (wt _ wy)]
 
@@ -181,4 +185,4 @@ theorem eight_simplex (hu : D.rho≤comparisonRadius) (hdeep : deepSites D.cente
     ring
 
 end
-end DiskCovering.N24.B15.Radial
+end DiskCovering.N24.Lower.B15.Radial

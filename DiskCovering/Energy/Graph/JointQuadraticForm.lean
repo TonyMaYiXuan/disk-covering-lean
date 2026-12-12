@@ -21,7 +21,7 @@ bounded. The certificate contains only rational coefficients and finite
 indices. Its soundness does not depend on a numerical optimizer.
 -/
 
-namespace DiskCovering.Energy.JointQuadraticForm
+namespace DiskCovering.Energy.Graph.JointQuadraticForm
 
 open scoped BigOperators
 
@@ -29,7 +29,7 @@ abbrev QMatrix (m : Nat) := Fin m → Fin m → ℚ
 
 structure System (m k : Nat) where
   slacks : Fin k → Fin m → ℚ
-  box : Fin m → Interval.Bounds
+  box : Fin m → Exact.Interval.Bounds
 
 structure Product (k : Nat) where
   left : Fin k
@@ -39,7 +39,7 @@ structure Product (k : Nat) where
 
 structure Certificate (m k : Nat) where
   products : Array (Product k)
-  squares : Array BoundaryGramResponse.GramRow
+  squares : Array DiskCovering.Energy.Graph.BoundaryGramResponse.GramRow
   deriving Repr, DecidableEq
 
 def outer {m : Nat} (a b : Fin m → ℚ) : QMatrix m :=
@@ -51,7 +51,7 @@ def symOuter {m : Nat} (a b : Fin m → ℚ) : QMatrix m :=
 def productMatrix {m k : Nat} (S : System m k) (p : Product k) : QMatrix m :=
   fun i j => p.weight * symOuter (S.slacks p.left) (S.slacks p.right) i j
 
-def squareMatrix {m : Nat} (g : BoundaryGramResponse.GramRow) : QMatrix m :=
+def squareMatrix {m : Nat} (g : DiskCovering.Energy.Graph.BoundaryGramResponse.GramRow) : QMatrix m :=
   fun i j => g.weight * outer g.at g.at i j
 
 def contribution {m k : Nat} (S : System m k) (c : Certificate m k) : QMatrix m :=
@@ -64,7 +64,7 @@ def residual {m k : Nat} (S : System m k) (Q : QMatrix m)
 
 def boxValue {m k : Nat} (S : System m k) (Q : QMatrix m) : ℚ :=
   ∑ i, ∑ j,
-    (Interval.scaleBounds (Interval.mulBounds (S.box i) (S.box j)) (Q i j)).lo
+    (Exact.Interval.scaleBounds (Exact.Interval.mulBounds (S.box i) (S.box j)) (Q i j)).lo
 
 def value {m k : Nat} (S : System m k) (Q : QMatrix m)
     (c : Certificate m k) : ℚ := boxValue S (residual S Q c)
@@ -176,7 +176,7 @@ theorem contribution_nonneg {m k : Nat} (S : System m k) (c : Certificate m k)
     exact mul_nonneg hw (sq_nonneg _)
 
 theorem boxValue_le {m k : Nat} (S : System m k) (Q : QMatrix m)
-    (x : Fin m → ℝ) (hbox : ∀ i, Interval.Contains (S.box i) (x i)) :
+    (x : Fin m → ℝ) (hbox : ∀ i, Exact.Interval.Contains (S.box i) (x i)) :
     (boxValue S Q : ℝ) ≤ qEval Q x := by
   simp only [boxValue, Rat.cast_sum, qEval]
   apply Finset.sum_le_sum
@@ -184,10 +184,10 @@ theorem boxValue_le {m k : Nat} (S : System m k) (Q : QMatrix m)
   apply Finset.sum_le_sum
   intro j _
   calc
-    ((Interval.scaleBounds (Interval.mulBounds (S.box i) (S.box j)) (Q i j)).lo : ℝ)
+    ((Exact.Interval.scaleBounds (Exact.Interval.mulBounds (S.box i) (S.box j)) (Q i j)).lo : ℝ)
         ≤ (x i * x j) * (Q i j : ℝ) :=
-      (Interval.scaleBounds_contains
-        (Interval.mulBounds_contains (hbox i) (hbox j)) (Q i j)).1
+      (Exact.Interval.scaleBounds_contains
+        (Exact.Interval.mulBounds_contains (hbox i) (hbox j)) (Q i j)).1
     _ = (Q i j : ℝ) * x i * x j := by ring
 
 /-- The lower bound holds on the entire original box with its actual
@@ -195,7 +195,7 @@ nonnegative affine slacks. A nonzero linear term is part of `Q`; no
 stationarity, sampled-point claim or external optimization premise occurs. -/
 theorem check_sound {m k : Nat} (S : System m k) (Q : QMatrix m)
     (c : Certificate m k) (hcheck : check c = true) (x : Fin m → ℝ)
-    (hbox : ∀ i, Interval.Contains (S.box i) (x i))
+    (hbox : ∀ i, Exact.Interval.Contains (S.box i) (x i))
     (hslack : ∀ r, 0 ≤ dot (S.slacks r) x) :
     (value S Q c : ℝ) ≤ qEval Q x := by
   have hn := contribution_nonneg S c hcheck x hslack
@@ -209,4 +209,4 @@ theorem check_sound {m k : Nat} (S : System m k) (Q : QMatrix m)
 
 end
 
-end DiskCovering.Energy.JointQuadraticForm
+end DiskCovering.Energy.Graph.JointQuadraticForm

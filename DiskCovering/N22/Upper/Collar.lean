@@ -13,8 +13,11 @@ Jordan or polygon-filling hypothesis is used in the upper construction.
 -/
 
 namespace DiskCovering.N22.Upper
+open Geometry.Basic (InTriangle blend cross dot sqNorm sqNorm_nonneg switching_triangle_covered unitDisk_iff vadd vsub)
+open Geometry.Rod (orient orient_cyclic triangle_flip triangle_of_halfplanes triangle_split_collinear)
+open Geometry.Circle (CircularCap)
 noncomputable section
-open Construction
+open DiskCovering.N22.Root.Construction
 
 theorem anchor_dist_b {c s : ℝ} (hunit : c^2+s^2=1) (r : ℝ) :
     sqDist (anchor c s r) (b0 c r)=r^2 := by
@@ -136,8 +139,8 @@ theorem collar_core_covered {c s r : ℝ}
   obtain h | h := triangle_flip ho.1 ho.2.1 ho.2.2.1 ho.2.2.2 hp
   · exact half_triangle_covered hunit r h
   · have h' : InTriangle (b0 c r) (mid c s r) (anchor c s r) p := by
-      apply MeshCertificate.triangle_reverse.mp
-      exact MeshCertificate.triangle_cycle.mp h
+      apply Geometry.Rod.MeshCertificate.triangle_reverse.mp
+      exact Geometry.Rod.MeshCertificate.triangle_cycle.mp h
     obtain hb | hm := switching_triangle_covered
       (anchor_dist_b hunit r).le (anchor_dist_m hunit r).le h'
     · exact ⟨3,hb⟩
@@ -166,7 +169,7 @@ theorem half_sector_covered {c s r : ℝ}
   by_cases hside : 0≤cross p (anchor c s r)
   · by_cases hcap : (anchor c s r).1≤p.1
     · refine ⟨3,?_⟩
-      apply CircularCap.distance_le hbnorm hqnorm hsmall
+      apply Geometry.Circle.CircularCap.distance_le hbnorm hqnorm hsmall
         (anchorBefore_dist_b hunit r).le hqb
       refine ⟨hp,?_⟩
       have hm := mul_le_mul_of_nonneg_left hcap (by linarith : 0≤2*(anchor c s r).1)
@@ -204,7 +207,7 @@ theorem half_sector_covered {c s r : ℝ}
       linarith
     by_cases hcap : r*(6*c^2-1)≤c*p.1+s*p.2
     · refine ⟨5,?_⟩
-      apply CircularCap.distance_le hqnorm hmnorm hsmall hqm (anchorAfter_dist_m hunit r).le
+      apply Geometry.Circle.CircularCap.distance_le hqnorm hmnorm hsmall hqm (anchorAfter_dist_m hunit r).le
       refine ⟨hp,?_⟩
       have he : dot (vadd (anchor c s r) (anchorAfter c s r)) p-
           dot (vadd (anchor c s r) (anchorAfter c s r)) (anchor c s r)=
@@ -250,11 +253,11 @@ theorem half_sector_covered {c s r : ℝ}
         exact ho.2.1
       have hcol : orient (chordM c s r) (0,0) (mid c s r)=0 := by
         dsimp [orient,cross,vsub,chordM,mid]; ring
-      have ht' := MeshCertificate.triangle_cycle.mp (MeshCertificate.triangle_cycle.mp ht)
+      have ht' := Geometry.Rod.MeshCertificate.triangle_cycle.mp (Geometry.Rod.MeshCertificate.triangle_cycle.mp ht)
       obtain ht' | ht' := triangle_split_collinear harea' hgap hinner hcol ht'
       · exact ⟨5,triangle_in_disk (chordM_distance hunit r) hM0 hqm ht'⟩
       · exact collar_core_covered hunit hc hs hr hc2
-          (Or.inr (MeshCertificate.triangle_cycle.mp ht'))
+          (Or.inr (Geometry.Rod.MeshCertificate.triangle_cycle.mp ht'))
 
 /-- Reflection joins the two closed half-sectors, without a symmetry
 assumption on competitors: this theorem concerns only the fixed construction. -/

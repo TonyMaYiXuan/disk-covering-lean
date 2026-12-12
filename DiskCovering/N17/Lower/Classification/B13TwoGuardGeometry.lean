@@ -10,10 +10,12 @@ identity, and its own original witness gives the two one-rod angles.
 No separate absolute core-edge estimate is substituted for this block.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.AngleIncrement
-open ActualPrice
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.AngleIncrement
+open DiskCovering.N17.Lower.Classification.ActualPrice ActualPriceInput.ActualPrice
 open scoped BigOperators RealInnerProductSpace
 open InnerProductGeometry
 
@@ -43,6 +45,8 @@ theorem one_rod_owner_angle {x b : ℂ} {ρ : ℝ}
     hx hβ0 hβhalf hmargin
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -145,6 +149,7 @@ theorem two_owner_face_increment (f : G.Face) (b c : Fin G.boundary.count)
 end PreparedCover
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -204,7 +209,7 @@ theorem two_edge_ear_capacity (j : Fin S.cycle.length) (f : G.Face)
       Real.pi*(G.twoGuardCapacity b+G.twoGuardCapacity c)=
         Real.arcsin (2*(U:ℝ)/G.ownerRadius b)+Real.arcsin ((U:ℝ)/G.ownerRadius b)+
         Real.arcsin (2*(U:ℝ)/G.ownerRadius c)+Real.arcsin ((U:ℝ)/G.ownerRadius c) := by
-    unfold PreparedCover.twoGuardCapacity
+    unfold DiskCovering.N17.Lower.Classification.PreparedCover.twoGuardCapacity
     field_simp [ne_of_gt Real.pi_pos]
     ring
   rw [hform]
@@ -226,8 +231,8 @@ theorem two_guard_ear_price (hB : G.boundary.count=13)
       2*Real.pi*(641/1000-G.earArc i) := by
   have hq := G.thirteen_ear_Q_conditions hB i hear
   have hh := G.thirteen_ear_arc_bounds hB i hear
-  have hleft := B13RadialComparison.ear_route_price (G.ownerRadius_lower_U i) hh hq.1
-  have hright := B13RadialComparison.ear_route_price
+  have hleft := DiskCovering.N17.Lower.Classification.B13RadialComparison.ear_route_price (G.ownerRadius_lower_U i) hh hq.1
+  have hright := DiskCovering.N17.Lower.Classification.B13RadialComparison.ear_route_price
     (G.ownerRadius_lower_U (G.next (G.next i))) hh hq.2
   change G.twoGuardCapacity i+G.earArc i≤641/1000 at hleft
   change G.twoGuardCapacity (G.next (G.next i))+G.earArc i≤641/1000 at hright
@@ -240,4 +245,4 @@ theorem two_guard_ear_price (hB : G.boundary.count=13)
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

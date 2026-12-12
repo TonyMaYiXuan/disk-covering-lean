@@ -7,19 +7,20 @@ meta import DiskCovering.N24.Lower.Candidate.Variance
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
+open Geometry.Basic (length)
 open scoped BigOperators
-open HarmonicFourier HarmonicTensorBounds CosinePolynomial
+open DiskCovering.Energy.Harmonic.HarmonicFourier DiskCovering.Energy.Harmonic.HarmonicTensorBounds DiskCovering.Energy.Analytic.CosinePolynomial
 noncomputable section
 
 private def pairKernel (θ : Anchor → ℝ) (p : Anchor × Anchor) := Real.cos (θ p.1-θ p.2)
 
 theorem rod_error (p : Proposal) (ok : p.check=true) (θ : Anchor → ℝ) (e : Rod) :
     |sqDist (harmonic exactResponse θ (edges e).1) (harmonic exactResponse θ (edges e).2)-
-      HarmonicFourier.quadratic (rows p e) θ| ≤ 1/10^11 := by
+      DiskCovering.Energy.Harmonic.HarmonicFourier.quadratic (rows p e) θ| ≤ 1/10^11 := by
   have hrod : sqDist (harmonic exactResponse θ (edges e).1) (harmonic exactResponse θ (edges e).2) =
-      HarmonicFourier.quadratic (trueRow e) θ :=
-    rod_quadratic edges (DirichletResponse.fullResponse exactResponse) θ e
+      DiskCovering.Energy.Harmonic.HarmonicFourier.quadratic (trueRow e) θ :=
+    rod_quadratic edges (DiskCovering.Energy.Harmonic.DirichletResponse.fullResponse exactResponse) θ e
   rw [hrod]
   let x := trueRow e
   let y := rows p e
@@ -29,11 +30,11 @@ theorem rod_error (p : Proposal) (ok : p.check=true) (θ : Anchor → ℝ) (e : 
     have hu := mass_le_mass_sub_add x y
     linarith [h.1,h.2]
   have hq := quadratic_error x y
-  have htest := pairing_bound (HarmonicTensorBounds.quadratic x-HarmonicTensorBounds.quadratic y)
+  have htest := pairing_bound (DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic x-DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic y)
     (pairKernel θ) 1 (fun m => Real.abs_cos_le_one _)
-  have eq : HarmonicFourier.quadratic x θ-HarmonicFourier.quadratic y θ =
-      ∑ a, (HarmonicTensorBounds.quadratic x-HarmonicTensorBounds.quadratic y) a*pairKernel θ a := by
-    simp only [Fintype.sum_prod_type,HarmonicFourier.quadratic,HarmonicTensorBounds.quadratic,
+  have eq : DiskCovering.Energy.Harmonic.HarmonicFourier.quadratic x θ-DiskCovering.Energy.Harmonic.HarmonicFourier.quadratic y θ =
+      ∑ a, (DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic x-DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic y) a*pairKernel θ a := by
+    simp only [Fintype.sum_prod_type,DiskCovering.Energy.Harmonic.HarmonicFourier.quadratic,DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic,
       tensor,pairKernel,Pi.sub_apply,sub_mul,Finset.sum_sub_distrib]
   rw [eq]
   have hu := mul_le_mul (add_le_add hx h.2) h.1 (mass_nonneg _) (by norm_num : (0:ℝ)≤3+2)
@@ -67,7 +68,7 @@ private theorem pair_freq_ok : scalarFrequencyRows.all (fun m => (scalarBucket m
   native_decide
 
 theorem grouped_rod (e : Rod) (θ : Anchor → ℝ) :
-    HarmonicFourier.quadratic (rows proposal e) θ =
+    DiskCovering.Energy.Harmonic.HarmonicFourier.quadratic (rows proposal e) θ =
     (scalarFrequencyRows.map (fun m => (rodCoeff m e:ℝ)*Real.cos (modePhase m θ))).sum := by
   let f := fun p : Anchor × Anchor => (pairProduct p e:ℝ)*Real.cos (θ p.1-θ p.2)
   have pp := List.mergeSort_perm allPairs pairOrder
@@ -91,11 +92,11 @@ theorem grouped_rod (e : Rod) (θ : Anchor → ℝ) :
     dsimp only [f]
     rw [←raw_phase_pair p θ]
     obtain ha | hb := of_decide_eq_true checked
-    · simp [modePhase, CosinePolynomial.phase, rawFrequencyReal, ha]
-    · simp [modePhase, CosinePolynomial.phase, rawFrequencyReal, hb, neg_mul, Finset.sum_neg_distrib]
+    · simp [modePhase, DiskCovering.Energy.Analytic.CosinePolynomial.phase, rawFrequencyReal, ha]
+    · simp [modePhase, DiskCovering.Energy.Analytic.CosinePolynomial.phase, rawFrequencyReal, hb, neg_mul, Finset.sum_neg_distrib]
   rw [eq,List.sum_map_mul_right]
   simp only [rodCoeff, Rat.cast_list_sum, List.map_map]
   rfl
 
 end
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

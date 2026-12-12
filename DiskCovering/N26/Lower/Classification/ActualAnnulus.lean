@@ -7,9 +7,11 @@ public import Mathlib.Data.Fintype.BigOperators
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification.ActualCentral
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount VoronoiFaceOrientation
+namespace DiskCovering.N26.Lower.Classification.ActualCentral
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 variable {n : ℕ} {d : Fin n → Point} {σ : ℝ} {C : BoundaryCycle d} (A : Frame d σ C)
@@ -36,14 +38,14 @@ theorem Frame.star_three (i : Fin A.rim.size) : 3 ≤ (A.star i).length := by
     apply Fin.ext
     dsimp [k]; omega
   rw [hk,show P.vertex ⟨k.val,by have := k.isLt; omega⟩ =
-    A.rim.vertex (VoronoiAnnulusLink.previous A.rim i) from P.first_eq]
+    A.rim.vertex (Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i) from P.first_eq]
   simpa only [Finset.insert_subset_iff,Finset.singleton_subset_iff] using
     And.intro (Finset.mem_inter.mp (A.rim.vertex_mem i)).1
     ⟨(Finset.mem_inter.mp (A.rim.vertex_mem _)).1,(Finset.mem_inter.mp (A.rim.vertex_mem _)).1⟩
 
 theorem firstFace (i : Fin A.rim.size) (k : Fin ((A.star i).length-1))
     (hk : k.val = 0) :
-    (A.star i).face k = A.rim.outsideFace (VoronoiAnnulusLink.previous A.rim i) := by
+    (A.star i).face k = A.rim.outsideFace (Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i) := by
   let P := A.star i
   have h := P.face_direction k
   have hkl : k.val < P.length-1 := k.isLt
@@ -51,8 +53,8 @@ theorem firstFace (i : Fin A.rim.size) (k : Fin ((A.star i).length-1))
       ⟨0,by have := P.length_ge_two; omega⟩ := Fin.ext hk
   rw [h0,P.first_eq] at h
   apply directed_edge_unique A.diagram.normalized _ _ _ h
-  have he := A.rim.outside_edge (VoronoiAnnulusLink.previous A.rim i)
-  rw [VoronoiAnnulusLink.next_previous A.rim i] at he
+  have he := A.rim.outside_edge (Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)
+  rw [Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous A.rim i] at he
   exact he
 
 theorem lastFace (i : Fin A.rim.size) (k : Fin ((A.star i).length-1))
@@ -77,7 +79,7 @@ theorem lastFace (i : Fin A.rim.size) (k : Fin ((A.star i).length-1))
     have := congrArg Fin.val he
     dsimp [r,l] at this
     omega
-  have he := (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid A.diagram.normalized _)
+  have he := (Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid A.diagram.normalized _)
     (P.face_direction k) hv (P.vertex_ne r) hne).2
   rw [hlast] at he
   exact directed_edge_unique A.diagram.normalized _ _ _ he (A.rim.outside_edge i)
@@ -96,7 +98,7 @@ theorem Frame.exterior_cases (hQ : originalBlock A.root = interiorSites d)
     exact mem_interiorSites.mpr hI
   have hvS : v ∈ shellSites d := by
     by_contra hS
-    exact hf (CentralPatchLink.deep_face_subset A.diagram.normalized A.root hvQ hS f hv)
+    exact hf (Geometry.CentralPatch.CentralPatchLink.deep_face_subset A.diagram.normalized A.root hvQ hS f hv)
   have hm : v ∈ Finset.univ.image A.rim.vertex := by
     rw [A.rim.vertex_image]; exact Finset.mem_inter.mpr ⟨hvQ,hvS⟩
   obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hm
@@ -180,14 +182,14 @@ theorem Frame.rimFace_injective : Function.Injective A.rim.outsideFace := by
   · exact (A.rim.vertex.injective h₂).symm
   · have hi := A.rim.vertex.injective h₁
     have hj := A.rim.vertex.injective h₂
-    exact False.elim (FiniteCyclicList.rotate_twice_ne A.rim.size_ge_three i (by
+    exact False.elim (Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne A.rim.size_ge_three i (by
       calc
         finRotate A.rim.size (finRotate A.rim.size i) = finRotate A.rim.size j := by rw [← hj]
         _ = i := hi.symm))
 
 abbrev OwnerFace (d : Fin n → Point) := {f : VoronoiFace d // f.val ⊆ unitBoundaryCells d}
 
-private abbrev Roles := CentralPatchEuler.PatchFace d (originalBlock A.root) ⊕
+private abbrev Roles := Geometry.CentralPatch.CentralPatchEuler.PatchFace d (originalBlock A.root) ⊕
   (OwnerFace d ⊕ (Fin A.rim.size ⊕ (Σ i : Fin A.rim.size, Fin (A.advance i))))
 
 private def realize : Roles A → VoronoiFace d
@@ -198,7 +200,7 @@ private def realize : Roles A → VoronoiFace d
 
 private def grade (f : VoronoiFace d) := (f.val ∩ interiorSites d).card
 
-private theorem grade_patch (f : CentralPatchEuler.PatchFace d (originalBlock A.root)) :
+private theorem grade_patch (f : Geometry.CentralPatch.CentralPatchEuler.PatchFace d (originalBlock A.root)) :
     grade (realize A (.inl f)) = 3 := by
   change (f.val.val ∩ interiorSites d).card = 3
   rw [Finset.inter_eq_left.mpr (f.property.trans (originalBlock_subset A.root)),f.val.card]
@@ -246,18 +248,18 @@ theorem Frame.advance_sum (hQ : originalBlock A.root = interiorSites d) :
     (∑ i, A.advance i) + Fintype.card (OwnerFace d) = C.count := by
   let e := Equiv.ofBijective (realize A) (realize_bijective A hQ)
   have hr := Fintype.card_congr e
-  change Fintype.card (CentralPatchEuler.PatchFace d (originalBlock A.root) ⊕
+  change Fintype.card (Geometry.CentralPatch.CentralPatchEuler.PatchFace d (originalBlock A.root) ⊕
     (OwnerFace d ⊕ (Fin A.rim.size ⊕ (Σ i : Fin A.rim.size, Fin (A.advance i))))) =
     Fintype.card (VoronoiFace d) at hr
-  simp only [Fintype.card_sum,Fintype.card_fin,Fintype.card_sigma,CentralPatchEuler.face_card,
+  simp only [Fintype.card_sum,Fintype.card_fin,Fintype.card_sigma,Geometry.CentralPatch.CentralPatchEuler.face_card,
     Fintype.card_coe] at hr
-  have hall := BoundaryFaceOrientation.face_count C A.diagram.normalized A.diagram.radius_lt_half
+  have hall := Geometry.Radial.BoundaryFaceOrientation.face_count C A.diagram.normalized A.diagram.radius_lt_half
   have hpart := boundary_card_add_interior_card d
   rw [← C.count_eq_boundary_card,← hQ] at hpart
   have hcentral := A.faces
-  rw [show Fintype.card (OwnerFace d) = (CentralPatchEuler.faceSets d (unitBoundaryCells d)).card
-      from CentralPatchEuler.face_card d (unitBoundaryCells d)]
+  rw [show Fintype.card (OwnerFace d) = (Geometry.CentralPatch.CentralPatchEuler.faceSets d (unitBoundaryCells d)).card
+      from Geometry.CentralPatch.CentralPatchEuler.face_card d (unitBoundaryCells d)]
   omega
 
 end
-end DiskCovering.N26.Classification.ActualCentral
+end DiskCovering.N26.Lower.Classification.ActualCentral

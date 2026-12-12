@@ -8,10 +8,15 @@ public import DiskCovering.N23.Lower.Geometry.B13RingPrice
 /-! Original positive face areas cancel to the original owner polygon.
 The B13 analytic ring is constructed from the same centers and switches,
 with its winding derived from the shared boundary-center theorem. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (cross length length_nonneg length_sq vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.Rod (orient)
 
-open UnitDiskVoronoi VoronoiFaceOrientation WheelTriangleGeometry
-open FiniteBoundaryIntegral FiniteLinkEuler
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Wheel.WheelTriangleGeometry
+open DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -118,9 +123,9 @@ theorem area_sum_eq_owner_shoelace :
     (fun f _ g _ e hf hg => directed_edge_unique D.normalizedCover f g e hf hg)
     (by rintro ⟨u, v⟩ _; dsimp only [Prod.swap, cross]; ring)
   simp_rw [← D.faceArea_integral] at h
-  rw [BoundaryFaceOrientation.full_boundary_eq_outer
+  rw [DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer
     D.boundary D.normalizedCover D.rho_half] at h
-  rw [BoundaryFaceOrientation.outerEdges, Finset.sum_image] at h
+  rw [DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges, Finset.sum_image] at h
   · exact h
   · intro i _ j _ he
     exact D.owner_injective (congrArg Prod.fst he)
@@ -133,10 +138,10 @@ theorem owner13_next (hB : D.B = 13) (i : Fin 13) :
       D.boundary.owner (D.boundary.next (Fin.cast hB.symm i)) := by
   apply congrArg D.boundary.owner
   apply Fin.ext
-  simp only [Fin.val_cast, RadialBoundaryCycle.BoundaryCycle.next,
-    FiniteDirectedCycles.finRotate_val, hB]
+  simp only [Fin.val_cast, DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,
+    DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val, hB]
 
-def b13Ring (hB : D.B = 13) : B13RingPrice.Ring where
+def b13Ring (hB : D.B = 13) : DiskCovering.N23.Lower.Geometry.B13RingPrice.Ring where
   center := fun i => D.center (D.owner13 hB i)
   next := finRotate 13
   witness := fun i => D.boundary.switch (Fin.cast hB.symm i)
@@ -157,13 +162,13 @@ def b13Ring (hB : D.B = 13) : B13RingPrice.Ring where
     have hsq : D.rho^2 ≤ U^2 := by nlinarith [D.radius_nonneg, D.rho_lt, U_pos]
     exact h.trans hsq
   winding := by
-    have h := BoundaryCenterWinding.boundary_centers_turn_one
+    have h := DiskCovering.Geometry.Radial.BoundaryCenterWinding.boundary_centers_turn_one
       D.boundary D.normalizedCover D.rho_half
-    simp only [SignedAngle.turn, ← Finset.sum_div] at h
+    simp only [DiskCovering.Geometry.Basic.SignedAngle.turn, ← Finset.sum_div] at h
     have he := Equiv.sum_comp (finCongr hB.symm)
-      (fun i => SignedAngle.value (D.center (D.boundary.owner i))
+      (fun i => DiskCovering.Geometry.Basic.SignedAngle.value (D.center (D.boundary.owner i))
         (D.center (D.boundary.owner (D.boundary.next i))))
-    have hv : (∑ i : Fin D.B, SignedAngle.value (D.center (D.boundary.owner i))
+    have hv : (∑ i : Fin D.B, DiskCovering.Geometry.Basic.SignedAngle.value (D.center (D.boundary.owner i))
         (D.center (D.boundary.owner (D.boundary.next i)))) = 2*Real.pi := by
       have hh := (div_eq_iff (by positivity : (2:ℝ)*Real.pi ≠ 0)).mp h
       simpa only [one_mul] using hh
@@ -190,4 +195,4 @@ theorem b13Ring_area_eq (hB : D.B = 13) :
   rfl
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -13,9 +13,10 @@ four-owner sets disjoint.  The three 3ρ replacement disks and two remaining
 original owner disks cannot cover the unit circle.  Positivity is an
 explicit hypothesis; the statement is not extended to repeated owners.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (b14_adjacent_fan_sum_le_five)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -28,11 +29,11 @@ theorem b14_positive_three_fans_disjoint (hB : D.B=14)
     Disjoint (D.fanOwners hq i) (D.fanOwners hq j) := by
   apply D.positive_nonadjacent_fans_disjoint hq hc hpos i j hne
   · intro he
-    have h:=D.b14_adjacent_fan_sum_le_five hB hq i
+    have h:=(DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b14_adjacent_fan_sum_le_five D) hB hq i
     rw [hi,he,hj] at h
     omega
   · intro he
-    have h:=D.b14_adjacent_fan_sum_le_five hB hq j
+    have h:=(DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b14_adjacent_fan_sum_le_five D) hB hq j
     rw [hj,he,hi] at h
     omega
 
@@ -94,4 +95,4 @@ theorem b14_positive_at_most_two_three_fans (hB : D.B=14)
     (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hjK).2 (Finset.mem_filter.mp hkK).2
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

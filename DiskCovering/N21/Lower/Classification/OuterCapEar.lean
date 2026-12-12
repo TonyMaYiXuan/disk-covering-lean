@@ -18,11 +18,13 @@ would form a disjoint nonempty closed component.  Thus the middle owner
 cannot support an III boundary edge.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiCycleFilling
-open VoronoiFaceCoefficients VoronoiWalkChains
-open FiniteDirectedCycles
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiCycleFilling
+open Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients Geometry.UnitDiskVoronoi.VoronoiWalkChains
+open Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -55,7 +57,7 @@ theorem boundary_pair_excludes_other (i : Fin D.B) (f : D.Face)
   have hiv : D.boundary.owner i≠v := fun he=>hv (he ▸ hi)
   have hjv : D.boundary.owner (D.boundary.next i)≠v := fun he=>hv (he ▸ hj)
   obtain ⟨g,hg,_⟩ := D.triple_tie_exhaustive hij hjv hiv hpi hpj hpv
-  have he : g=f := BoundaryFaceIncidence.boundary_pair_face_unique
+  have he : g=f := Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique
     D.normalizedCover hij (D.boundary.switch_unit i)
     (D.boundary.switch_cells i).1 (D.boundary.switch_cells i).2 g f
     (by rw [hg]; simp) (by rw [hg]; simp) hi hj
@@ -117,9 +119,9 @@ theorem outer_ear_neighbors (i : Fin D.B) (f : D.Face)
   have hcover : frontier {q : Point | VoronoiCell D.center b q}⊆A∪B := by
     intro p hp
     have hpb := hfrontCell hp
-    rcases InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
+    rcases Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
     · exact Or.inl (Or.inl (Or.inl ⟨hpb,hu⟩))
-    · have hjb : j≠b := (InteriorVoronoiDegree.mem_neighbors.mp hj).1.symm
+    · have hjb : j≠b := (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj).1.symm
       by_cases hja : j=a
       · exact Or.inl (Or.inl (Or.inr ⟨hpb,by simpa only [hja] using hpj⟩))
       by_cases hjc : j=c
@@ -239,25 +241,25 @@ theorem outer_ear_middle_unused (i : Fin D.B) (f : D.Face)
 /-- These two small gates concern only the original finite cyclic indices. -/
 theorem thirteen_three_block_gate : ∀ i j : Fin 13,
     i≠j → finRotate 13 i≠j → finRotate 13 j≠i →
-    (OuterCapGeometry.block i j).card≤3 →
+    (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j).card≤3 →
       j=finRotate 13 (finRotate 13 i) ∧
-      OuterCapGeometry.block i j={i,finRotate 13 i,j} ∧
-      (OuterCapGeometry.block i j).card=3 := by
+      DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j={i,finRotate 13 i,j} ∧
+      (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j).card=3 := by
   native_decide
 
 theorem next_two_block_gate {n : ℕ} (hn : n=13 ∨ n=14) :
     ∀ i : Fin n,
-      OuterCapGeometry.block i (finRotate n (finRotate n i))=
+      DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i (finRotate n (finRotate n i))=
         {i,finRotate n i,finRotate n (finRotate n i)} ∧
-      (OuterCapGeometry.block i (finRotate n (finRotate n i))).card=3 := by
+      (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i (finRotate n (finRotate n i))).card=3 := by
   rcases hn with rfl | rfl <;> native_decide
 
 theorem thirteen_short_block {n : ℕ} (hn : n=13) (i j : Fin n)
     (hij : i≠j) (hnext : finRotate n i≠j) (hprev : finRotate n j≠i)
-    (hcard : (OuterCapGeometry.block i j).card≤3) :
+    (hcard : (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j).card≤3) :
     j=finRotate n (finRotate n i) ∧
-      OuterCapGeometry.block i j={i,finRotate n i,j} ∧
-      (OuterCapGeometry.block i j).card=3 := by
+      DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j={i,finRotate n i,j} ∧
+      (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j).card=3 := by
   subst n
   exact thirteen_three_block_gate i j hij hnext hprev hcard
 
@@ -292,7 +294,7 @@ theorem owners_card (hB : D.B=13 ∨ D.B=14) : E.owners.card=3 := by
   simp only [D.next_eq_rotate]
   exact (next_two_block_gate hB E.first).2
 
-theorem actual_arc_sum : (∑ o∈E.owners,D.arc o)<(B14Outer.Data.C4 : ℝ) := E.arc_bound
+theorem actual_arc_sum : (∑ o∈E.owners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<(B14Outer.Data.C4 : ℝ) := E.arc_bound
 
 theorem middle_unused : D.boundary.next E.first∉C.supportOwners :=
   C.outer_ear_middle_unused E.first E.face E.face_eq
@@ -331,7 +333,7 @@ theorem b13_cap_of_actual_pair (hR : R≤(upperRadius : ℝ)) (hB : D.B=13)
       (haf : D.boundary.owner a∈f.val) (hbf : D.boundary.owner b∈f.val)
       (hshort : D.outerArc a b<(B14Outer.Data.C4 : ℝ) ∧
         (D.outerBlock a b).card+10≤D.B) : Nonempty C.ThreeOwnerCap := by
-    have hcard : (OuterCapGeometry.block a b).card≤3 := by
+    have hcard : (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block a b).card≤3 := by
       change (D.outerBlock a b).card≤3
       omega
     obtain ⟨he,_,_⟩ := thirteen_short_block hB a b hab
@@ -368,4 +370,4 @@ theorem b13_cap_of_actual_pair (hR : R≤(upperRadius : ℝ)) (hB : D.B=13)
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

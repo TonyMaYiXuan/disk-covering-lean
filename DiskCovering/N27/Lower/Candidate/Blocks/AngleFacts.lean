@@ -1,55 +1,14 @@
 module
 
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck000
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck000
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck011
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck011
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck023
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck023
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck035
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck035
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck046
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck046
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck058
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck058
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck070
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck070
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck081
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck081
-public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck093
-meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheck093
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck00
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck00
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck01
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck01
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck02
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck02
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck03
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck03
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck04
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck04
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck05
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck05
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck06
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck06
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck07
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck07
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck08
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck08
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck09
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck09
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck10
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck10
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck11
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck11
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck12
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck12
-public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck13
-meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheck13
+public import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheckAll
+meta import DiskCovering.N27.Lower.Candidate.Blocks.AngleCheckAll
+public import DiskCovering.N27.Lower.Candidate.Blocks.GramCheckAll
+meta import DiskCovering.N27.Lower.Candidate.Blocks.GramCheckAll
 
 @[expose] public section
 
-namespace DiskCovering.N27.Candidate.MinorantData
+namespace DiskCovering.N27.Lower.Candidate.Blocks.MinorantData
+open DiskCovering.N27.Lower.Candidate.MinorantData (gram pairs)
 
 open scoped BigOperators
 
@@ -161,10 +120,10 @@ theorem pair_valid (e : Fin 105) : (pairs e).Valid := by
   · exact p103
   · exact p104
 
-theorem actual_check : FullAngle.check pairs gram = true := by
-  unfold FullAngle.check
+theorem actual_check : DiskCovering.N27.Lower.Candidate.FullAngle.check pairs gram = true := by
+  unfold DiskCovering.N27.Lower.Candidate.FullAngle.check
   refine Bool.and_eq_true_iff.mpr ⟨decide_eq_true pair_valid, ?_⟩
-  unfold GramDomination.check
+  unfold Energy.Graph.GramDomination.check
   refine Bool.and_eq_true_iff.mpr ⟨?_, ?_⟩
   · apply decide_eq_true
     intro i j
@@ -185,8 +144,8 @@ theorem actual_check : FullAngle.check pairs gram = true := by
     · exact gram13 j
   · native_decide
 
-theorem actual_trig_check : FullAngle.checkTrig pairs = true := by
-  unfold FullAngle.checkTrig
+theorem actual_trig_check : DiskCovering.N27.Lower.Candidate.FullAngle.checkTrig pairs = true := by
+  unfold DiskCovering.N27.Lower.Candidate.FullAngle.checkTrig
   apply decide_eq_true
   intro e
   change TrigAt (pairs e)
@@ -297,4 +256,4 @@ theorem actual_trig_check : FullAngle.checkTrig pairs = true := by
   · exact tr103
   · exact tr104
 
-end DiskCovering.N27.Candidate.MinorantData
+end DiskCovering.N27.Lower.Candidate.Blocks.MinorantData

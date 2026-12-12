@@ -5,9 +5,12 @@ public import DiskCovering.N26.Lower.B16.Caps.Windows
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineLinked
-open B16Nine B16Nine.OriginalWinding B16Nine.PocketTurns Classification Classification.ActualCentral
-open Candidate UnitDiskVoronoi CentralRootBlock B16Ring B15Macro
+namespace DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length length_vsub_swap)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.OriginalWinding DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.PocketTurns DiskCovering.N26.Lower.Classification Classification.ActualCentral
+open DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock Ring.Residual.B16Ring B15.Macro.Residual.B15Macro
 open scoped BigOperators Classical
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Frame D.center D.rho D.boundary)
@@ -22,8 +25,8 @@ def checkWord (w : List Nat) (pos : Shell → Anchor) (width : Shell → Nat) :=
       decide (leftPin (a+j)∈ordinaryPins (pos i) (width i))))
 
 include cap in
-theorem window_of_check {w : List Nat} (hm : D.m=26) (full : originalBlock A.root=TwoLayerBoundaryCount.interiorSites D.center)
-    (ok : checkWord w (position A s9 hb) (fun i => Winding.step D A hb (Fin.cast s9.symm i))=true) :
+theorem window_of_check {w : List Nat} (hm : D.m=26) (full : originalBlock A.root=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center)
+    (ok : checkWord w (position A s9 hb) (fun i => Ring.Residual.B16Ring.Winding.step D A hb (Fin.cast s9.symm i))=true) :
     Window A s9 hb w full := by
   obtain ⟨l,r⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨sz,owners⟩ := Bool.and_eq_true_iff.mp l
@@ -32,16 +35,16 @@ theorem window_of_check {w : List Nat} (hm : D.m=26) (full : originalBlock A.roo
   have row := Bool.and_eq_true_iff.mp (List.all_eq_true.mp r i (List.mem_finRange _))
   obtain ⟨lo,hi⟩ := of_decide_eq_true row.1
   refine ⟨lo,hi,fun u a b => ?_⟩
-  rw [B16Caps.Fans.all_pins D A hb s9 cap hm full]
+  rw [Caps.Residual.B16Caps.Fans.all_pins D A hb s9 cap hm full]
   have j := of_decide_eq_true (List.all_eq_true.mp row.2 (u-mark w i.val) (List.mem_range.mpr (by omega)))
   simpa only [Nat.add_sub_of_le a] using j
 
 include cap in
 private theorem bounded_half (i : Shell) :
     |first A s9 i|≤1/12 ∧ |second A s9 i|≤1/12 := by
-  have h := WindingLinear.real_line A s9 cap i .F 0
-  have row : SupportCapacity.F workingUpper (share A s9 i)≤(18231:ℝ)/125000 := by
-    simpa [WindingLinear.lineFor,SupportTangents.linesF] using h
+  have h := DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.real_line A s9 cap i .F 0
+  have row : Energy.SupportCapacity.F workingUpper (share A s9 i)≤(18231:ℝ)/125000 := by
+    simpa [DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.lineFor,Classification.SupportTangents.linesF] using h
   obtain ⟨a,b⟩ := half_bounds A s9 cap i
   constructor <;> linarith
 
@@ -73,7 +76,7 @@ theorem increments {w : List Nat} {full} (geo : Window A s9 hb w full) (i : Shel
   have eq : at9 (i.val+1)=finRotate 9 i := by
     apply Fin.ext
     change (i.val+1)%9=(finRotate 9 i).val
-    exact (FiniteDirectedCycles.finRotate_val i).symm
+    exact (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
   change represents (site A s9 (at9 (i.val+1))) v' ∧ 0<length (site A s9 (at9 (i.val+1))) ∧ |v'-b|≤(sc:ℝ) at t
   rw [eq] at t
   have hs : |v-b|≤(sc:ℝ) := s.2.2
@@ -124,4 +127,4 @@ theorem start_small {w : List Nat} {full} (geo : Window A s9 hb w full) :
   exact h.trans (by norm_num [sc])
 
 end
-end DiskCovering.N26.Residual.B16NineLinked
+end DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked

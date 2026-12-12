@@ -11,25 +11,26 @@ meta import DiskCovering.N24.Lower.Geometry.SupportCapacityWitness
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.SupportPrices
-open DiskCovering.SupportCapacity
+namespace DiskCovering.N24.Lower.Minimality.SupportPrices
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Energy.SupportCapacity
 open scoped BigOperators
 
 abbrev rQ : ℚ := 1227/5000
 abbrev capQ : ℚ := 1973/25000
 
-private theorem sine_check : RationalTrig.checkSinTurn (capQ/2) (245401/1000000) 1 = true := by
+private theorem sine_check : Exact.Interval.RationalTrig.checkSinTurn (capQ/2) (245401/1000000) 1 = true := by
   native_decide
 
 theorem coarse_arc_bound : maxArc (rQ : ℝ) ≤ (capQ : ℝ) := by
-  apply ScalarPointCertificate.arc_cap_of_sin (by norm_num [rQ]) (by norm_num [capQ])
+  apply Energy.SupportCapacity.ScalarPointCertificate.arc_cap_of_sin (by norm_num [rQ]) (by norm_num [capQ])
     (by norm_num [capQ])
-  exact (RadialStrictVoronoiCover.radius_lt_sin_of_check sine_check
+  exact (Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check sine_check
     (by norm_num [rQ] : rQ < 245401/1000000)).le
 
 theorem actual_arc_domain {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
-    (hr : D.rho ≤ comparisonRadius) (i : Fin D.B) : D.arc i ∈ physicalDomain (rQ : ℝ) := by
-  refine ⟨(D.arc_pos i).le, D.arc_le_arcsin_of_le ?_ i⟩
+    (hr : D.rho ≤ comparisonRadius) (i : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i ∈ physicalDomain (rQ : ℝ) := by
+  refine ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) i).le, (Energy.Analytic.RadialStrictVoronoiCover.arc_le_arcsin_of_le D) ?_ i⟩
   exact hr.trans (by norm_num [rQ, comparisonRadius, comparisonQ])
 
 /-- Shifted caps have the same nonnegative price in both groups. The
@@ -50,10 +51,10 @@ theorem mixed_exclusion {s t : ℕ} (a : Fin s → ℝ) (b : Fin t → ℝ)
   rw [mul_add] at hmul
   linarith
 
-theorem line_sound {d : TangentCertificate.Certificate}
-    (h : TangentCertificate.check rQ capQ d = true) (hd : ThirdRadius.Admissible d.kind)
+theorem line_sound {d : Energy.SupportCapacity.TangentCertificate.Certificate}
+    (h : Energy.SupportCapacity.TangentCertificate.check rQ capQ d = true) (hd : Energy.SupportCapacity.ThirdRadius.Admissible d.kind)
     {a : ℝ} (ha : a ∈ physicalDomain (rQ : ℝ)) :
     basicCapacity d.kind rQ a ≤ (d.intercept : ℝ) - (d.price : ℝ) * a :=
-  TangentCertificate.sound_third h (by norm_num [rQ]) hd coarse_arc_bound ha
+  Energy.SupportCapacity.TangentCertificate.sound_third h (by norm_num [rQ]) hd coarse_arc_bound ha
 
-end DiskCovering.N24.Minimality.SupportPrices
+end DiskCovering.N24.Lower.Minimality.SupportPrices

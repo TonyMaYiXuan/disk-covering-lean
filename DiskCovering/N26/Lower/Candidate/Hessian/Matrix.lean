@@ -1,11 +1,11 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 public import DiskCovering.Exact.Matrix.SparseAccum
 public import DiskCovering.Exact.Matrix.RationalLDL
 public import DiskCovering.N26.Lower.Candidate.Curvature
 public import DiskCovering.N26.Lower.NativeKernel
-meta import DiskCovering.Exact.Certificate.CompactData
+meta import DiskCovering.Exact.Certificate.CompactStream
 meta import DiskCovering.Exact.Matrix.SparseAccum
 meta import DiskCovering.Exact.Matrix.RationalLDL
 meta import DiskCovering.N26.Lower.Candidate.Curvature
@@ -13,8 +13,9 @@ meta import DiskCovering.N26.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
-open CompactData
+namespace DiskCovering.N26.Lower.Candidate.Hessian
+open Geometry.Basic (length)
+open Exact.Certificate.CompactStream
 
 structure Mode where
   width : Nat
@@ -78,13 +79,13 @@ def shift (p : Packet) : Array Int :=
   Array.ofFn (fun i : Fin 225 => if i.val%16 = 0 then -p.safety else 0)
 
 def plainMatrix (p : Packet) (k : List Nat) : Array Int :=
-  SparseAccum.sparseFold (shift p) (p.modes.flatMap fun m => outer m (scaleFor p m k))
+  Exact.Matrix.SparseAccum.sparseFold (shift p) (p.modes.flatMap fun m => outer m (scaleFor p m k))
 
 theorem plain_entry (p : Packet) (k : List Nat) (i j : Fin 15) :
     (plainMatrix p k).getD (15*i.val+j.val) 0 = (shift p).getD (15*i.val+j.val) 0 +
-      SparseAccum.sparseProjection (p.modes.flatMap fun m => outer m (scaleFor p m k))
+      Exact.Matrix.SparseAccum.sparseProjection (p.modes.flatMap fun m => outer m (scaleFor p m k))
         (15*i.val+j.val) := by
-  apply SparseAccum.sparseFold_read
+  apply Exact.Matrix.SparseAccum.sparseFold_read
   simp only [shift,Array.size_ofFn]
   have := i.isLt
   have := j.isLt
@@ -126,12 +127,12 @@ def rationalEntries (a : Array Int) : Matrix (Fin 15) (Fin 15) ℚ :=
 
 def checkJob (p : Packet) (j : Job) : Bool :=
   let a := jobMatrix p j
-  RationalLDL.checkCached (rationalEntries a)
+  Exact.Matrix.RationalLDL.checkCached (rationalEntries a)
 
 theorem checkJob_sound (p : Packet) (j : Job) (h : checkJob p j = true) :
     ((rationalEntries (jobMatrix p j)).map ((↑) : ℚ → ℝ)).PosDef := by
-  apply RationalLDL.check_sound
-  rwa [← RationalLDL.checkCached_eq]
+  apply Exact.Matrix.RationalLDL.check_sound
+  rwa [← Exact.Matrix.RationalLDL.checkCached_eq]
 
 def checkBlock (p : Packet) (start count : Nat) : Bool :=
   ((jobs.drop start).take count).all (checkJob p)
@@ -154,8 +155,8 @@ def encodeModes (p : Packet) : Array EncodedMode :=
 
 private theorem sparseAdd_eq_set (acc : Array Int) (idx : Nat) (v : Int) :
     (if h : idx < acc.size then acc.set idx (acc[idx] + v) else acc) =
-      SparseAccum.sparseAdd acc idx v := by
-  unfold SparseAccum.sparseAdd
+      Exact.Matrix.SparseAccum.sparseAdd acc idx v := by
+  unfold Exact.Matrix.SparseAccum.sparseAdd
   by_cases h : idx < acc.size
   · simp only [h, ↓reduceDIte, ↓reduceIte, Array.set!_eq_setIfInBounds,
       Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h, Option.getD_some]
@@ -164,20 +165,20 @@ private theorem sparseAdd_eq_set (acc : Array Int) (idx : Nat) (v : Int) :
   · simp only [h, ↓reduceDIte, ↓reduceIte]
 
 private theorem sparseFold_append (acc : Array Int) (xs ys : List (Nat × Int)) :
-    SparseAccum.sparseFold acc (xs ++ ys) =
-      SparseAccum.sparseFold (SparseAccum.sparseFold acc xs) ys := by
-  simp only [SparseAccum.sparseFold, List.foldl_append]
+    Exact.Matrix.SparseAccum.sparseFold acc (xs ++ ys) =
+      Exact.Matrix.SparseAccum.sparseFold (Exact.Matrix.SparseAccum.sparseFold acc xs) ys := by
+  simp only [Exact.Matrix.SparseAccum.sparseFold, List.foldl_append]
 
 private theorem hessianAccumOuterInner_eq (acc : Array Int) (s ci : Int) (rowOff : Nat)
     (freq : Array (Nat × Int)) (r : Nat) (hr : r ≤ freq.size) :
-    N26.NativeKernel.hessianAccumOuterInner acc s ci rowOff freq r =
-      SparseAccum.sparseFold acc
+    DiskCovering.N26.Lower.NativeKernel.hessianAccumOuterInner acc s ci rowOff freq r =
+      Exact.Matrix.SparseAccum.sparseFold acc
         ((freq.toList.drop (freq.size - r)).map fun j => (rowOff + (j.1 - 1), s * ci * j.2)) := by
   induction r generalizing acc with
   | zero =>
     have hnil : freq.toList.drop freq.size = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.hessianAccumOuterInner, Nat.sub_zero, hnil, List.map_nil,
-      SparseAccum.sparseFold, List.foldl_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.hessianAccumOuterInner, Nat.sub_zero, hnil, List.map_nil,
+      Exact.Matrix.SparseAccum.sparseFold, List.foldl_nil]
   | succ r ih =>
     have hlt : freq.size - (r + 1) < freq.toList.length := by simp; omega
     have hlt' : freq.size - (r + 1) < freq.size := by omega
@@ -187,8 +188,8 @@ private theorem hessianAccumOuterInner_eq (acc : Array Int) (s ci : Int) (rowOff
       simp only [Array.getElem_toList]
       congr 1
       rw [show freq.size - (r + 1) + 1 = freq.size - r by omega]
-    rw [N26.NativeKernel.hessianAccumOuterInner, hdrop, List.map_cons,
-      SparseAccum.sparseFold, List.foldl_cons, ← SparseAccum.sparseFold, ih _ (by omega)]
+    rw [DiskCovering.N26.Lower.NativeKernel.hessianAccumOuterInner, hdrop, List.map_cons,
+      Exact.Matrix.SparseAccum.sparseFold, List.foldl_cons, ← Exact.Matrix.SparseAccum.sparseFold, ih _ (by omega)]
     congr 1
     have hget : freq.getD (freq.size - (r + 1)) (0, 0) = freq[freq.size - (r + 1)] := by
       rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hlt', Option.getD_some]
@@ -197,15 +198,15 @@ private theorem hessianAccumOuterInner_eq (acc : Array Int) (s ci : Int) (rowOff
 
 private theorem hessianAccumOuterOuter_eq (acc : Array Int) (s : Int)
     (freq : Array (Nat × Int)) (r : Nat) (hr : r ≤ freq.size) :
-    N26.NativeKernel.hessianAccumOuterOuter acc s freq r =
-      SparseAccum.sparseFold acc
+    DiskCovering.N26.Lower.NativeKernel.hessianAccumOuterOuter acc s freq r =
+      Exact.Matrix.SparseAccum.sparseFold acc
         ((freq.toList.drop (freq.size - r)).flatMap fun i =>
           freq.toList.map fun j => ((i.1 - 1) * 15 + (j.1 - 1), s * i.2 * j.2)) := by
   induction r generalizing acc with
   | zero =>
     have hnil : freq.toList.drop freq.size = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.hessianAccumOuterOuter, Nat.sub_zero, hnil, List.flatMap_nil,
-      SparseAccum.sparseFold, List.foldl_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.hessianAccumOuterOuter, Nat.sub_zero, hnil, List.flatMap_nil,
+      Exact.Matrix.SparseAccum.sparseFold, List.foldl_nil]
   | succ r ih =>
     have hlt : freq.size - (r + 1) < freq.toList.length := by simp; omega
     have hlt' : freq.size - (r + 1) < freq.size := by omega
@@ -215,7 +216,7 @@ private theorem hessianAccumOuterOuter_eq (acc : Array Int) (s : Int)
       simp only [Array.getElem_toList]
       congr 1
       rw [show freq.size - (r + 1) + 1 = freq.size - r by omega]
-    rw [N26.NativeKernel.hessianAccumOuterOuter, hdrop, List.flatMap_cons, sparseFold_append,
+    rw [DiskCovering.N26.Lower.NativeKernel.hessianAccumOuterOuter, hdrop, List.flatMap_cons, sparseFold_append,
       ih _ (by omega)]
     congr 1
     have hget : freq.getD (freq.size - (r + 1)) (0, 0) = freq[freq.size - (r + 1)] := by
@@ -225,16 +226,16 @@ private theorem hessianAccumOuterOuter_eq (acc : Array Int) (s : Int)
 
 private theorem hessianPlainMatrixAux_eq (p : Packet) (k : List Nat) (r : Nat)
     (hr : r ≤ (encodeModes p).size) (acc : Array Int) :
-    N26.NativeKernel.hessianPlainMatrixAux p.tables (encodeModes p) k r acc =
-      SparseAccum.sparseFold acc
+    DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrixAux p.tables (encodeModes p) k r acc =
+      Exact.Matrix.SparseAccum.sparseFold acc
         ((p.modes.drop (p.modes.length - r)).flatMap fun m => outer m (scaleFor p m k)) := by
   have hsz : (encodeModes p).size = p.modes.length := by
     simp only [encodeModes, List.size_toArray, List.length_map]
   induction r generalizing acc with
   | zero =>
     have hnil : p.modes.drop p.modes.length = [] := List.drop_eq_nil_of_le (le_refl _)
-    simp only [N26.NativeKernel.hessianPlainMatrixAux, Nat.sub_zero, hnil, List.flatMap_nil,
-      SparseAccum.sparseFold, List.foldl_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrixAux, Nat.sub_zero, hnil, List.flatMap_nil,
+      Exact.Matrix.SparseAccum.sparseFold, List.foldl_nil]
   | succ r ih =>
     have hhr : r + 1 ≤ p.modes.length := hsz ▸ hr
     have hlt : p.modes.length - (r + 1) < p.modes.length := by omega
@@ -244,7 +245,7 @@ private theorem hessianPlainMatrixAux_eq (p : Packet) (k : List Nat) (r : Nat)
       rw [List.drop_eq_getElem_cons hlt]
       congr 1
       rw [show p.modes.length - (r + 1) + 1 = p.modes.length - r by omega]
-    rw [N26.NativeKernel.hessianPlainMatrixAux, hdrop, List.flatMap_cons, sparseFold_append,
+    rw [DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrixAux, hdrop, List.flatMap_cons, sparseFold_append,
       ih (by omega)]
     congr 1
     have hget : (encodeModes p).getD ((encodeModes p).size - (r + 1)) (0, 0, 0, 0, 0, 0, #[]) =
@@ -261,11 +262,11 @@ private theorem hessianPlainMatrixAux_eq (p : Packet) (k : List Nat) (r : Nat)
     exact houter
 
 def plainMatrixFast (p : Packet) (k : List Nat) : Array Int :=
-  N26.NativeKernel.hessianPlainMatrix p.safety p.tables (encodeModes p) k
+  DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrix p.safety p.tables (encodeModes p) k
 
 private theorem plainMatrixFast_eq (p : Packet) (k : List Nat) :
     plainMatrixFast p k = plainMatrix p k := by
-  unfold plainMatrixFast N26.NativeKernel.hessianPlainMatrix plainMatrix
+  unfold plainMatrixFast DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrix plainMatrix
   have hinit : (Array.ofFn (n := 225) fun i => if i.val % 16 == 0 then -p.safety else 0) = shift p := by
     unfold shift
     apply congrArg (@Array.ofFn _ 225)
@@ -282,7 +283,7 @@ private theorem plainMatrixFast_eq (p : Packet) (k : List Nat) :
   funext p k
   exact (plainMatrixFast_eq p k).symm
 
-private def RepLDL (st : Array (Array Rat) × Array Rat) (s : RationalLDL.State 15) : Prop :=
+private def RepLDL (st : Array (Array Rat) × Array Rat) (s : Exact.Matrix.RationalLDL.State 15) : Prop :=
   (∀ i j : Fin 15, (st.1.getD i.val #[]).getD j.val 0 = s.lower i j) ∧
   (∀ i : Fin 15, st.2.getD i.val 0 = s.pivots i)
 
@@ -343,20 +344,20 @@ private theorem sum_fin_lt_eq_foldl (f : Fin 15 → Rat) (k : Nat) (hk : k ≤ 1
     rw [hval, ite_eq_right (by omega)]
   rw [hleft, hright, add_zero]
 
-private theorem ldlSumPivotAux_eq {st : Array (Array Rat) × Array Rat} {s : RationalLDL.State 15}
+private theorem ldlSumPivotAux_eq {st : Array (Array Rat) × Array Rat} {s : Exact.Matrix.RationalLDL.State 15}
     (hrep : RepLDL st s) (k : Fin 15) (r : Nat) (hr : r ≤ k.val) (acc : Rat) :
-    N26.NativeKernel.ldlSumPivotAux st.1 st.2 k.val r acc =
+    DiskCovering.N26.Lower.NativeKernel.ldlSumPivotAux st.1 st.2 k.val r acc =
       acc + (((List.finRange 15).drop (k.val - r)).take r).foldl
         (fun a j => a + s.lower k j * s.lower k j * s.pivots j) 0 := by
   induction r generalizing acc with
-  | zero => simp [N26.NativeKernel.ldlSumPivotAux]
+  | zero => simp [DiskCovering.N26.Lower.NativeKernel.ldlSumPivotAux]
   | succ r ih =>
     have hlt : k.val - (r + 1) < (List.finRange 15).length := by simp; have := k.isLt; omega
     have hdrop : (List.finRange 15).drop (k.val - (r + 1)) =
         ⟨k.val - (r + 1), by have := k.isLt; omega⟩ :: (List.finRange 15).drop (k.val - r) := by
       rw [List.drop_eq_getElem_cons hlt, List.getElem_finRange]
       congr 1; congr 1; omega
-    rw [N26.NativeKernel.ldlSumPivotAux, hdrop, List.take_succ_cons, List.foldl_cons, zero_add]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlSumPivotAux, hdrop, List.take_succ_cons, List.foldl_cons, zero_add]
     have hterm : ((st.1.getD k.val #[]).getD (k.val - (r + 1)) 0 *
         (st.1.getD k.val #[]).getD (k.val - (r + 1)) 0 * st.2.getD (k.val - (r + 1)) 0) =
         s.lower k ⟨k.val - (r + 1), by have := k.isLt; omega⟩ *
@@ -370,20 +371,20 @@ private theorem ldlSumPivotAux_eq {st : Array (Array Rat) × Array Rat} {s : Rat
        s.lower k ⟨k.val - (r + 1), by have := k.isLt; omega⟩ *
        s.pivots ⟨k.val - (r + 1), by have := k.isLt; omega⟩), add_assoc]
 
-private theorem ldlSumOffAux_eq {st : Array (Array Rat) × Array Rat} {s : RationalLDL.State 15}
+private theorem ldlSumOffAux_eq {st : Array (Array Rat) × Array Rat} {s : Exact.Matrix.RationalLDL.State 15}
     (hrep : RepLDL st s) (i k : Fin 15) (r : Nat) (hr : r ≤ k.val) (acc : Rat) :
-    N26.NativeKernel.ldlSumOffAux st.1 st.2 i.val k.val r acc =
+    DiskCovering.N26.Lower.NativeKernel.ldlSumOffAux st.1 st.2 i.val k.val r acc =
       acc + (((List.finRange 15).drop (k.val - r)).take r).foldl
         (fun a j => a + s.lower i j * s.lower k j * s.pivots j) 0 := by
   induction r generalizing acc with
-  | zero => simp [N26.NativeKernel.ldlSumOffAux]
+  | zero => simp [DiskCovering.N26.Lower.NativeKernel.ldlSumOffAux]
   | succ r ih =>
     have hlt : k.val - (r + 1) < (List.finRange 15).length := by simp; have := k.isLt; omega
     have hdrop : (List.finRange 15).drop (k.val - (r + 1)) =
         ⟨k.val - (r + 1), by have := k.isLt; omega⟩ :: (List.finRange 15).drop (k.val - r) := by
       rw [List.drop_eq_getElem_cons hlt, List.getElem_finRange]
       congr 1; congr 1; omega
-    rw [N26.NativeKernel.ldlSumOffAux, hdrop, List.take_succ_cons, List.foldl_cons, zero_add]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlSumOffAux, hdrop, List.take_succ_cons, List.foldl_cons, zero_add]
     have hterm : ((st.1.getD i.val #[]).getD (k.val - (r + 1)) 0 *
         (st.1.getD k.val #[]).getD (k.val - (r + 1)) 0 * st.2.getD (k.val - (r + 1)) 0) =
         s.lower i ⟨k.val - (r + 1), by have := k.isLt; omega⟩ *
@@ -399,21 +400,21 @@ private theorem ldlSumOffAux_eq {st : Array (Array Rat) × Array Rat} {s : Ratio
        s.pivots ⟨k.val - (r + 1), by have := k.isLt; omega⟩), add_assoc]
 
 private theorem ldlStep15_rep (a : Array Int) {st : Array (Array Rat) × Array Rat}
-    {s : RationalLDL.State 15} (hrep : RepLDL st s) (k : Fin 15) :
+    {s : Exact.Matrix.RationalLDL.State 15} (hrep : RepLDL st s) (k : Fin 15) :
     let A : Array Rat := Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0)
-    RepLDL (N26.NativeKernel.ldlStep15 A st k.val) (RationalLDL.step (rationalEntries a) s k) := by
+    RepLDL (DiskCovering.N26.Lower.NativeKernel.ldlStep15 A st k.val) (Exact.Matrix.RationalLDL.step (rationalEntries a) s k) := by
   intro A
   have hA : ∀ i j : Fin 15, A.getD (15 * i.val + j.val) 0 = rationalEntries a i j := by
     intro i j
     have hij : 15 * i.val + j.val < 225 := by have := i.isLt; have := j.isLt; omega
     exact array_ofFn_getD_val (fun idx : Fin 225 => Rat.ofInt (a.getD idx.val 0)) 0 ⟨15 * i.val + j.val, hij⟩
-  have hpiv : A.getD (15 * k.val + k.val) 0 - N26.NativeKernel.ldlSumPivotAux st.1 st.2 k.val k.val 0 =
+  have hpiv : A.getD (15 * k.val + k.val) 0 - DiskCovering.N26.Lower.NativeKernel.ldlSumPivotAux st.1 st.2 k.val k.val 0 =
       rationalEntries a k k - ∑ j : Fin 15, if j.val < k.val then s.lower k j * s.lower k j * s.pivots j else 0 := by
     rw [hA k k, ldlSumPivotAux_eq hrep k k.val (le_refl _), Nat.sub_self, List.drop_zero, zero_add,
       sum_fin_lt_eq_foldl _ k.val (Nat.le_of_lt k.isLt)]
   constructor
   · intro i j
-    unfold N26.NativeKernel.ldlStep15 RationalLDL.step
+    unfold DiskCovering.N26.Lower.NativeKernel.ldlStep15 Exact.Matrix.RationalLDL.step
     dsimp only
     rw [array_ofFn_getD_val, array_ofFn_getD_val]
     by_cases hjk : j = k
@@ -426,7 +427,7 @@ private theorem ldlStep15_rep (a : Array Int) {st : Array (Array Rat) × Array R
         by_cases hlt : j < i
         · have hlt' : j.val < i.val := hlt
           simp only [hlt, hlt', ↓reduceIte]
-          have hoff : A.getD (15 * i.val + j.val) 0 - N26.NativeKernel.ldlSumOffAux st.1 st.2 i.val j.val j.val 0 =
+          have hoff : A.getD (15 * i.val + j.val) 0 - DiskCovering.N26.Lower.NativeKernel.ldlSumOffAux st.1 st.2 i.val j.val j.val 0 =
               rationalEntries a i j - ∑ t : Fin 15, if t.val < j.val then s.lower i t * s.lower j t * s.pivots t else 0 := by
             rw [hA i j, ldlSumOffAux_eq hrep i j j.val (le_refl _), Nat.sub_self,
               List.drop_zero, zero_add, sum_fin_lt_eq_foldl _ j.val (Nat.le_of_lt j.isLt)]
@@ -436,7 +437,7 @@ private theorem ldlStep15_rep (a : Array Int) {st : Array (Array Rat) × Array R
     · have hjkb : (j.val == k.val) = false := beq_false_of_ne (fun h => hjk (Fin.ext h))
       simp only [hjk, hjkb, Bool.false_eq_true, ↓reduceIte, hrep.1 i j]
   · intro i
-    unfold N26.NativeKernel.ldlStep15 RationalLDL.step
+    unfold DiskCovering.N26.Lower.NativeKernel.ldlStep15 Exact.Matrix.RationalLDL.step
     dsimp only
     rw [array_ofFn_getD_val]
     by_cases hik : i = k
@@ -447,33 +448,33 @@ private theorem ldlStep15_rep (a : Array Int) {st : Array (Array Rat) × Array R
 
 private theorem ldlRun15Aux_rep (a : Array Int) (r : Nat) (hr : r ≤ 15) :
     let A : Array Rat := Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0)
-    ∀ st, RepLDL st (RationalLDL.run (rationalEntries a) (15 - r)) →
-      RepLDL (N26.NativeKernel.ldlRun15Aux A r st) (RationalLDL.run (rationalEntries a) 15) := by
+    ∀ st, RepLDL st (Exact.Matrix.RationalLDL.run (rationalEntries a) (15 - r)) →
+      RepLDL (DiskCovering.N26.Lower.NativeKernel.ldlRun15Aux A r st) (Exact.Matrix.RationalLDL.run (rationalEntries a) 15) := by
   intro A
   induction r with
   | zero =>
     intro st hrep
-    simpa [N26.NativeKernel.ldlRun15Aux] using hrep
+    simpa [DiskCovering.N26.Lower.NativeKernel.ldlRun15Aux] using hrep
   | succ r ih =>
     intro st hrep
-    rw [N26.NativeKernel.ldlRun15Aux]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlRun15Aux]
     apply ih (by omega)
     have hlt : 15 - (r + 1) < 15 := by omega
     have hstep := ldlStep15_rep a hrep ⟨15 - (r + 1), hlt⟩
     have heq : 15 - r = (15 - (r + 1)) + 1 := by omega
-    rw [heq, RationalLDL.run, dite_eq_left hlt]
+    rw [heq, Exact.Matrix.RationalLDL.run, dite_eq_left hlt]
     exact hstep
 
-private theorem ldlFactorSumAux_eq {st : Array (Array Rat) × Array Rat} {s : RationalLDL.State 15}
+private theorem ldlFactorSumAux_eq {st : Array (Array Rat) × Array Rat} {s : Exact.Matrix.RationalLDL.State 15}
     (hrep : RepLDL st s) (i j : Fin 15) (r : Nat) (hr : r ≤ 15) (acc : Rat) :
-    N26.NativeKernel.ldlFactorSumAux st.1 st.2 i.val j.val r acc =
+    DiskCovering.N26.Lower.NativeKernel.ldlFactorSumAux st.1 st.2 i.val j.val r acc =
       acc + (((List.finRange 15).drop (15 - r)).map fun k => s.lower i k * s.pivots k * s.lower j k).sum := by
   induction r generalizing acc with
   | zero =>
     have hnil : (List.finRange 15).drop 15 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.ldlFactorSumAux, Nat.sub_zero, hnil, List.map_nil, List.sum_nil, add_zero]
+    simp only [DiskCovering.N26.Lower.NativeKernel.ldlFactorSumAux, Nat.sub_zero, hnil, List.map_nil, List.sum_nil, add_zero]
   | succ r ih =>
-    rw [N26.NativeKernel.ldlFactorSumAux, finRange_drop_cons 15 r hr, List.map_cons, List.sum_cons, ih (by omega)]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlFactorSumAux, finRange_drop_cons 15 r hr, List.map_cons, List.sum_cons, ih (by omega)]
     set k : Fin 15 := ⟨15 - (r + 1), by omega⟩
     dsimp only
     rw [hrep.1 i k, hrep.1 j k, hrep.2 k]
@@ -486,8 +487,8 @@ private theorem ldlFactorSumAux_eq {st : Array (Array Rat) × Array Rat} {s : Ra
         simp only [h1b, h2b, Bool.false_eq_true, ↓reduceIte, add_assoc]
 
 private theorem ldlCheckUnitLowerRowAux_eq {st : Array (Array Rat) × Array Rat}
-    {s : RationalLDL.State 15} (hrep : RepLDL st s) (i : Fin 15) (r : Nat) (hr : r ≤ 15) :
-    N26.NativeKernel.ldlCheckUnitLowerRowAux st.1 i.val r =
+    {s : Exact.Matrix.RationalLDL.State 15} (hrep : RepLDL st s) (i : Fin 15) (r : Nat) (hr : r ≤ 15) :
+    DiskCovering.N26.Lower.NativeKernel.ldlCheckUnitLowerRowAux st.1 i.val r =
       ((List.finRange 15).drop (15 - r)).all fun j =>
         if i = j then decide (s.lower i j = 1)
         else if i < j then decide (s.lower i j = 0)
@@ -495,9 +496,9 @@ private theorem ldlCheckUnitLowerRowAux_eq {st : Array (Array Rat) × Array Rat}
   induction r with
   | zero =>
     have hnil : (List.finRange 15).drop 15 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.ldlCheckUnitLowerRowAux, Nat.sub_zero, hnil, List.all_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.ldlCheckUnitLowerRowAux, Nat.sub_zero, hnil, List.all_nil]
   | succ r ih =>
-    rw [N26.NativeKernel.ldlCheckUnitLowerRowAux, finRange_drop_cons 15 r hr, List.all_cons]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlCheckUnitLowerRowAux, finRange_drop_cons 15 r hr, List.all_cons]
     set j : Fin 15 := ⟨15 - (r + 1), by omega⟩
     have hfirst : (if (i.val == j.val) then (st.1.getD i.val #[]).getD j.val 0 == 1
         else if i.val < j.val then (st.1.getD i.val #[]).getD j.val 0 == 0 else true) =
@@ -518,8 +519,8 @@ private theorem ldlCheckUnitLowerRowAux_eq {st : Array (Array Rat) × Array Rat}
     exact congrArg₂ Bool.and hfirst (ih (by omega))
 
 private theorem ldlCheckUnitLowerAux_eq {st : Array (Array Rat) × Array Rat}
-    {s : RationalLDL.State 15} (hrep : RepLDL st s) (r : Nat) (hr : r ≤ 15) :
-    N26.NativeKernel.ldlCheckUnitLowerAux st.1 r =
+    {s : Exact.Matrix.RationalLDL.State 15} (hrep : RepLDL st s) (r : Nat) (hr : r ≤ 15) :
+    DiskCovering.N26.Lower.NativeKernel.ldlCheckUnitLowerAux st.1 r =
       ((List.finRange 15).drop (15 - r)).all fun i =>
         (List.finRange 15).all fun j =>
           if i = j then decide (s.lower i j = 1)
@@ -528,9 +529,9 @@ private theorem ldlCheckUnitLowerAux_eq {st : Array (Array Rat) × Array Rat}
   induction r with
   | zero =>
     have hnil : (List.finRange 15).drop 15 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.ldlCheckUnitLowerAux, Nat.sub_zero, hnil, List.all_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.ldlCheckUnitLowerAux, Nat.sub_zero, hnil, List.all_nil]
   | succ r ih =>
-    rw [N26.NativeKernel.ldlCheckUnitLowerAux, finRange_drop_cons 15 r hr, List.all_cons]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlCheckUnitLowerAux, finRange_drop_cons 15 r hr, List.all_cons]
     have hrow := ldlCheckUnitLowerRowAux_eq hrep ⟨15 - (r + 1), by omega⟩ 15 (le_refl 15)
     simp only [Nat.sub_self, List.drop_zero] at hrow
     exact congrArg₂ Bool.and hrow (ih (by omega))
@@ -538,19 +539,19 @@ private theorem ldlCheckUnitLowerAux_eq {st : Array (Array Rat) × Array Rat}
 private theorem ldlCheckFactorRowAux_eq (a : Array Int) (A : Array Rat)
     (hA : ∀ i j : Fin 15, A.getD (15 * i.val + j.val) 0 = rationalEntries a i j)
     {st : Array (Array Rat) × Array Rat}
-    {s : RationalLDL.State 15} (hrep : RepLDL st s) (i : Fin 15) (r : Nat) (hr : r ≤ 15) :
-    N26.NativeKernel.ldlCheckFactorRowAux A st.1 st.2 i.val r =
+    {s : Exact.Matrix.RationalLDL.State 15} (hrep : RepLDL st s) (i : Fin 15) (r : Nat) (hr : r ≤ 15) :
+    DiskCovering.N26.Lower.NativeKernel.ldlCheckFactorRowAux A st.1 st.2 i.val r =
       ((List.finRange 15).drop (15 - r)).all fun j =>
         decide (rationalEntries a i j =
           ((List.finRange 15).map fun k => s.lower i k * s.pivots k * s.lower j k).sum) := by
   induction r with
   | zero =>
     have hnil : (List.finRange 15).drop 15 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.ldlCheckFactorRowAux, Nat.sub_zero, hnil, List.all_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.ldlCheckFactorRowAux, Nat.sub_zero, hnil, List.all_nil]
   | succ r ih =>
-    rw [N26.NativeKernel.ldlCheckFactorRowAux, finRange_drop_cons 15 r hr, List.all_cons]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlCheckFactorRowAux, finRange_drop_cons 15 r hr, List.all_cons]
     have hfirst : (A.getD (15 * i.val + (15 - (r + 1))) 0 ==
-        N26.NativeKernel.ldlFactorSumAux st.1 st.2 i.val (15 - (r + 1)) 15 0) =
+        DiskCovering.N26.Lower.NativeKernel.ldlFactorSumAux st.1 st.2 i.val (15 - (r + 1)) 15 0) =
         decide (rationalEntries a i ⟨15 - (r + 1), by omega⟩ =
           ((List.finRange 15).map fun k =>
             s.lower i k * s.pivots k * s.lower ⟨15 - (r + 1), by omega⟩ k).sum) := by
@@ -562,8 +563,8 @@ private theorem ldlCheckFactorRowAux_eq (a : Array Int) (A : Array Rat)
 private theorem ldlCheckFactorAux_eq (a : Array Int) (A : Array Rat)
     (hA : ∀ i j : Fin 15, A.getD (15 * i.val + j.val) 0 = rationalEntries a i j)
     {st : Array (Array Rat) × Array Rat}
-    {s : RationalLDL.State 15} (hrep : RepLDL st s) (r : Nat) (hr : r ≤ 15) :
-    N26.NativeKernel.ldlCheckFactorAux A st.1 st.2 r =
+    {s : Exact.Matrix.RationalLDL.State 15} (hrep : RepLDL st s) (r : Nat) (hr : r ≤ 15) :
+    DiskCovering.N26.Lower.NativeKernel.ldlCheckFactorAux A st.1 st.2 r =
       ((List.finRange 15).drop (15 - r)).all fun i =>
         (List.finRange 15).all fun j =>
           decide (rationalEntries a i j =
@@ -571,32 +572,32 @@ private theorem ldlCheckFactorAux_eq (a : Array Int) (A : Array Rat)
   induction r with
   | zero =>
     have hnil : (List.finRange 15).drop 15 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.ldlCheckFactorAux, Nat.sub_zero, hnil, List.all_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.ldlCheckFactorAux, Nat.sub_zero, hnil, List.all_nil]
   | succ r ih =>
-    rw [N26.NativeKernel.ldlCheckFactorAux, finRange_drop_cons 15 r hr, List.all_cons]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlCheckFactorAux, finRange_drop_cons 15 r hr, List.all_cons]
     have hrow := ldlCheckFactorRowAux_eq a A hA hrep ⟨15 - (r + 1), by omega⟩ 15 (le_refl 15)
     simp only [Nat.sub_self, List.drop_zero] at hrow
     exact congrArg₂ Bool.and hrow (ih (by omega))
 
 private theorem ldlCheckPivotsAux_eq {st : Array (Array Rat) × Array Rat}
-    {s : RationalLDL.State 15} (hrep : RepLDL st s) (r : Nat) (hr : r ≤ 15) :
-    N26.NativeKernel.ldlCheckPivotsAux st.2 r =
+    {s : Exact.Matrix.RationalLDL.State 15} (hrep : RepLDL st s) (r : Nat) (hr : r ≤ 15) :
+    DiskCovering.N26.Lower.NativeKernel.ldlCheckPivotsAux st.2 r =
       ((List.finRange 15).drop (15 - r)).all fun i => decide (0 < s.pivots i) := by
   induction r with
   | zero =>
     have hnil : (List.finRange 15).drop 15 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.ldlCheckPivotsAux, Nat.sub_zero, hnil, List.all_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.ldlCheckPivotsAux, Nat.sub_zero, hnil, List.all_nil]
   | succ r ih =>
-    rw [N26.NativeKernel.ldlCheckPivotsAux, finRange_drop_cons 15 r hr, List.all_cons]
+    rw [DiskCovering.N26.Lower.NativeKernel.ldlCheckPivotsAux, finRange_drop_cons 15 r hr, List.all_cons]
     have hfirst : decide ((0 : Rat) < st.2.getD (15 - (r + 1)) 0) =
         decide (0 < s.pivots ⟨15 - (r + 1), by omega⟩) := by
       rw [hrep.2 ⟨15 - (r + 1), by omega⟩]
     exact congrArg₂ Bool.and hfirst (ih (by omega))
 
 private theorem ldlCheck15_eq (a : Array Int) :
-    N26.NativeKernel.ldlCheck15 a = RationalLDL.checkCached (rationalEntries a) := by
-  rw [RationalLDL.checkCached_eq]
-  unfold N26.NativeKernel.ldlCheck15 RationalLDL.check RationalLDL.final
+    DiskCovering.N26.Lower.NativeKernel.ldlCheck15 a = Exact.Matrix.RationalLDL.checkCached (rationalEntries a) := by
+  rw [Exact.Matrix.RationalLDL.checkCached_eq]
+  unfold DiskCovering.N26.Lower.NativeKernel.ldlCheck15 Exact.Matrix.RationalLDL.check Exact.Matrix.RationalLDL.final
   dsimp only
   have hA : ∀ i j : Fin 15,
       (Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0)).getD (15 * i.val + j.val) 0 =
@@ -607,7 +608,7 @@ private theorem ldlCheck15_eq (a : Array Int) :
   have hinit : RepLDL
       (Array.ofFn (n := 15) fun i => Array.ofFn (n := 15) fun j => if i.val == j.val then (1 : Rat) else 0,
        Array.replicate 15 (0 : Rat))
-      (RationalLDL.run (rationalEntries a) 0) := by
+      (Exact.Matrix.RationalLDL.run (rationalEntries a) 0) := by
     constructor
     · intro i j
       rw [array_ofFn_getD_val, array_ofFn_getD_val]
@@ -623,15 +624,15 @@ private theorem ldlCheck15_eq (a : Array Int) :
         Array.getElem_replicate]
       rfl
   have hrep := ldlRun15Aux_rep a 15 (le_refl 15) _ hinit
-  have h1 : N26.NativeKernel.ldlCheckUnitLowerAux
-      (N26.NativeKernel.ldlRun15Aux
+  have h1 : DiskCovering.N26.Lower.NativeKernel.ldlCheckUnitLowerAux
+      (DiskCovering.N26.Lower.NativeKernel.ldlRun15Aux
         (Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0)) 15
         (Array.ofFn (n := 15) fun i => Array.ofFn (n := 15) fun j => if i.val == j.val then 1 else 0,
          Array.replicate 15 0)).1 15 =
-      FiniteMatrixCertificate.unitLowerCheck (RationalLDL.run (rationalEntries a) 15).lower := by
+      Exact.Matrix.FiniteMatrixCertificate.unitLowerCheck (Exact.Matrix.RationalLDL.run (rationalEntries a) 15).lower := by
     rw [ldlCheckUnitLowerAux_eq hrep 15 (le_refl 15), Nat.sub_self, List.drop_zero,
-      Bool.eq_iff_iff, FiniteMatrixCertificate.unitLowerCheck_eq_true_iff]
-    simp only [List.all_eq_true, List.mem_finRange, true_implies, FiniteMatrixCertificate.UnitLower]
+      Bool.eq_iff_iff, Exact.Matrix.FiniteMatrixCertificate.unitLowerCheck_eq_true_iff]
+    simp only [List.all_eq_true, List.mem_finRange, true_implies, Exact.Matrix.FiniteMatrixCertificate.UnitLower]
     constructor
     · intro h
       refine ⟨fun i => ?_, fun i j hij => ?_⟩
@@ -649,22 +650,22 @@ private theorem ldlCheck15_eq (a : Array Int) :
         by_cases hlt : i < j
         · simp [hlt, hup i j hlt]
         · simp [hlt]
-  have h2 : N26.NativeKernel.ldlCheckFactorAux
+  have h2 : DiskCovering.N26.Lower.NativeKernel.ldlCheckFactorAux
       (Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0))
-      (N26.NativeKernel.ldlRun15Aux
+      (DiskCovering.N26.Lower.NativeKernel.ldlRun15Aux
         (Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0)) 15
         (Array.ofFn (n := 15) fun i => Array.ofFn (n := 15) fun j => if i.val == j.val then 1 else 0,
          Array.replicate 15 0)).1
-      (N26.NativeKernel.ldlRun15Aux
+      (DiskCovering.N26.Lower.NativeKernel.ldlRun15Aux
         (Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0)) 15
         (Array.ofFn (n := 15) fun i => Array.ofFn (n := 15) fun j => if i.val == j.val then 1 else 0,
          Array.replicate 15 0)).2 15 =
-      FiniteMatrixCertificate.matrixEqb (rationalEntries a)
-        ((RationalLDL.run (rationalEntries a) 15).lower *
-          Matrix.diagonal (RationalLDL.run (rationalEntries a) 15).pivots *
-          (RationalLDL.run (rationalEntries a) 15).lower.transpose) := by
+      Exact.Matrix.FiniteMatrixCertificate.matrixEqb (rationalEntries a)
+        ((Exact.Matrix.RationalLDL.run (rationalEntries a) 15).lower *
+          Matrix.diagonal (Exact.Matrix.RationalLDL.run (rationalEntries a) 15).pivots *
+          (Exact.Matrix.RationalLDL.run (rationalEntries a) 15).lower.transpose) := by
     rw [ldlCheckFactorAux_eq a _ hA hrep 15 (le_refl 15), Nat.sub_self, List.drop_zero,
-      Bool.eq_iff_iff, FiniteMatrixCertificate.matrixEqb_eq_true_iff]
+      Bool.eq_iff_iff, Exact.Matrix.FiniteMatrixCertificate.matrixEqb_eq_true_iff]
     simp only [List.all_eq_true, List.mem_finRange, true_implies, decide_eq_true_eq]
     constructor
     · intro h
@@ -677,23 +678,23 @@ private theorem ldlCheck15_eq (a : Array Int) :
       simpa only [← Fin.sum_univ_def, Matrix.mul_apply, Matrix.diagonal_apply,
         Matrix.transpose_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
         ite_true] using hij
-  have h3 : N26.NativeKernel.ldlCheckPivotsAux
-      (N26.NativeKernel.ldlRun15Aux
+  have h3 : DiskCovering.N26.Lower.NativeKernel.ldlCheckPivotsAux
+      (DiskCovering.N26.Lower.NativeKernel.ldlRun15Aux
         (Array.ofFn (n := 225) fun idx => Rat.ofInt (a.getD idx.val 0)) 15
         (Array.ofFn (n := 15) fun i => Array.ofFn (n := 15) fun j => if i.val == j.val then 1 else 0,
          Array.replicate 15 0)).2 15 =
-      FiniteMatrixCertificate.allFin (fun i : Fin 15 => 0 < (RationalLDL.run (rationalEntries a) 15).pivots i) := by
+      Exact.Matrix.FiniteMatrixCertificate.allFin (fun i : Fin 15 => 0 < (Exact.Matrix.RationalLDL.run (rationalEntries a) 15).pivots i) := by
     rw [ldlCheckPivotsAux_eq hrep 15 (le_refl 15), Nat.sub_self, List.drop_zero,
-      Bool.eq_iff_iff, FiniteMatrixCertificate.allFin_eq_true_iff]
+      Bool.eq_iff_iff, Exact.Matrix.FiniteMatrixCertificate.allFin_eq_true_iff]
     simp only [List.all_eq_true, List.mem_finRange, true_implies, decide_eq_true_eq]
   rw [h1, h2, h3]
 
 def jobMatrixWithModes (p : Packet) (modes : Array EncodedMode) (job : Job) : Array Int :=
   match job with
-  | .plain k => N26.NativeKernel.hessianPlainMatrix p.safety p.tables modes k
+  | .plain k => DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrix p.safety p.tables modes k
   | .elevated a b j =>
-    let left := if j < 5 then N26.NativeKernel.hessianPlainMatrix p.safety p.tables modes (pairIndex a b j) else #[]
-    let right := if 0 < j then N26.NativeKernel.hessianPlainMatrix p.safety p.tables modes (pairIndex a b (j-1)) else #[]
+    let left := if j < 5 then DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrix p.safety p.tables modes (pairIndex a b j) else #[]
+    let right := if 0 < j then DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrix p.safety p.tables modes (pairIndex a b (j-1)) else #[]
     Array.ofFn fun i : Fin 225 =>
       ((5-j : Nat) : Int)*left.getD i.val 0 + (j : Int)*right.getD i.val 0
 
@@ -703,14 +704,14 @@ private theorem jobMatrixWithModes_eq (p : Packet) (job : Job) :
   | plain k => exact plainMatrixFast_eq p k
   | elevated a b j =>
     simp only [jobMatrixWithModes, jobMatrix]
-    have hl : N26.NativeKernel.hessianPlainMatrix p.safety p.tables (encodeModes p) (pairIndex a b j) =
+    have hl : DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrix p.safety p.tables (encodeModes p) (pairIndex a b j) =
         plainMatrix p (pairIndex a b j) := plainMatrixFast_eq p _
-    have hr : N26.NativeKernel.hessianPlainMatrix p.safety p.tables (encodeModes p) (pairIndex a b (j - 1)) =
+    have hr : DiskCovering.N26.Lower.NativeKernel.hessianPlainMatrix p.safety p.tables (encodeModes p) (pairIndex a b (j - 1)) =
         plainMatrix p (pairIndex a b (j - 1)) := plainMatrixFast_eq p _
     rw [hl, hr]
 
 def checkJobFast (p : Packet) (j : Job) : Bool :=
-  N26.NativeKernel.ldlCheck15 (jobMatrix p j)
+  DiskCovering.N26.Lower.NativeKernel.ldlCheck15 (jobMatrix p j)
 
 @[csimp] theorem checkJob_eq_fast : @checkJob = @checkJobFast := by
   funext p j
@@ -720,7 +721,7 @@ def checkJobFast (p : Packet) (j : Job) : Bool :=
 def checkBlockFast (p : Packet) (start count : Nat) : Bool :=
   let modes := encodeModes p
   ((jobs.drop start).take count).all fun j =>
-    N26.NativeKernel.ldlCheck15 (jobMatrixWithModes p modes j)
+    DiskCovering.N26.Lower.NativeKernel.ldlCheck15 (jobMatrixWithModes p modes j)
 
 @[csimp] theorem checkBlock_eq_fast : @checkBlock = @checkBlockFast := by
   funext p start count
@@ -730,4 +731,4 @@ def checkBlockFast (p : Packet) (start count : Nat) : Bool :=
   funext j
   rw [jobMatrixWithModes_eq, checkJob, ldlCheck15_eq]
 
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

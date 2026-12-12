@@ -10,9 +10,10 @@ The selected cap port of P0 is the incoming port fixed by the cycle.
 All four paired max parameters follow the alternating mate relation;
 there is no PP endpoint or invented common endpoint between the patches.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.SixChargeAlternatingCycle
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SixChargeAlternatingCycle
+open Root (U)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable {D : StrictVoronoiCover} {S : OriginStar D}
@@ -126,7 +127,7 @@ private theorem sum_six (v : Fin 6→ℝ) :
 
 /-- The sum is over all six original charges, once each. -/
 theorem charge_arc_sum (hz : ShellNeighbors D S) :
-    (∑ c : Charge D S,D.arc (chargeOwner D S hz c))=∑ i : Fin 6,C.arcs hz i := by
+    (∑ c : Charge D S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))=∑ i : Fin 6,C.arcs hz i := by
   have hc:=port_cost_sum D S hz (fun a=>a)
   have hs:=Equiv.sum_comp C.face (fun f : Face D S=>
     if normal D S f then portArc D S hz (f,0) else
@@ -162,13 +163,13 @@ theorem priced_demand_of_patch_bounds (hz : ShellNeighbors D S) {η b0 b2 : ℝ}
     1≤pricedEnvelope .E U η (C.arcs hz 0)+pricedEnvelope .E U η (C.arcs hz 1)+
       b0+b2+η*(∑ i : Fin 4,C.phases i) := by
   have hd:=C.capacity_demand_of_patch_bounds hz h0 h2
-  have hE0:=Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have hE0:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (C.arcs_mem hz 0) hη (C.phases_mem 3)
-  have hE1:=Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have hE1:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (C.arcs_mem hz 1) hη (C.phases_mem 1)
   rw [sum_four]
   nlinarith only [hd,hE0,hE1]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.SixChargeAlternatingCycle
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SixChargeAlternatingCycle
 

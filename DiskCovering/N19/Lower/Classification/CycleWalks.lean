@@ -11,9 +11,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 specified vertex.  This is the finite deletion argument used by the N19
 III patch; no connectedness or planar filling is postulated. -/
 
-namespace DiskCovering.N19.Classification.CycleWalks
+namespace DiskCovering.N19.Lower.Classification.CycleWalks
 
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
@@ -116,4 +116,4 @@ theorem avoiding_path {k : ℕ} (hk : 0 < k) (G : SimpleGraph V)
   exact hp
 
 end
-end DiskCovering.N19.Classification.CycleWalks
+end DiskCovering.N19.Lower.Classification.CycleWalks

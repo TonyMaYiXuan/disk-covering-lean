@@ -10,8 +10,8 @@ triangle is required to be a genuine three-clique of the same injective
 physical vertex map.  The obstruction is either a nonempty closed face
 family or a four-cycle cut containing at least two other actual sites.
 No degree or planarity claim about a partial graph enters this checker. -/
-namespace DiskCovering.N27.Classification.LocalFaceObstruction
-open UnitDiskVoronoi QuadrilateralRegion
+namespace DiskCovering.N27.Lower.Classification.LocalFaceObstruction
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Circle.QuadrilateralRegion
 set_option maxHeartbeats 0
 
 structure Certificate where
@@ -50,7 +50,7 @@ theorem Certificate.excluded (c : Certificate) (hc : c.check=true)
     (hadj : ∀ f a b,a≠b →
       VoronoiAdjacent C.centers (vertex (c.triangle f a)) (vertex (c.triangle f b))) : False := by
   obtain ⟨ht,hf⟩ := of_decide_eq_true (Bool.and_eq_true_iff.mp hc).1
-  let I := FaceRealization.ofTriples C vertex hinj c.triangle ht hf hadj
+  let I := DiskCovering.N27.Lower.Classification.FaceRealization.ofTriples C vertex hinj c.triangle ht hf hadj
   have hb := (Bool.and_eq_true_iff.mp hc).2
   cases he : c.boundary with
   | none =>
@@ -73,4 +73,4 @@ theorem Certificate.excluded_of_graph (c : Certificate) (hc : c.check=true)
   c.excluded C hc vertex hinj (fun f a b hab => hadj _ _ (of_decide_eq_true hs f a b hab))
 
 end
-end DiskCovering.N27.Classification.LocalFaceObstruction
+end DiskCovering.N27.Lower.Classification.LocalFaceObstruction

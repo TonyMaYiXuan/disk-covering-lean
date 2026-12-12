@@ -10,16 +10,17 @@ outer cap.  The two endpoint normal packets and the three cap arcs use
 the joint physical endpoint estimate.  The remaining five used owners
 are disjoint from all three original cap owners, so the fourteen-owner
 circle resource is preserved exactly. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity
-open Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity
+open DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
 
 namespace NormalOwnerGrouping.Data
-variable {D S} (G : NormalOwnerGrouping.Data D S)
+variable {D S} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 /-- Remove two different actual selected cap owners simultaneously.
 The input is their joint net capacity plus the whole cap arc.  No cap
@@ -28,7 +29,7 @@ theorem selected_cap_two_joint_budget (K : Finset (Fin D.B)) (hk : K.card=3)
     {a b : Fin D.B} (hab : a≠b) (ha : a∈G.usedOwners) (hb : b∈G.usedOwners)
     (hinter : G.usedOwners∩K={a,b}) {β : ℝ}
     (hjoint : G.ownerNet (eta : ℝ) a+G.ownerNet (eta : ℝ) b+
-      (∑ o∈K,D.arc o)<β) :
+      (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<β) :
     1<G.baseCost-G.ownerCost a-G.ownerCost b-1+
       ((D.B : ℝ)-(G.usedOwners.card : ℝ)-1)*(gapCap : ℝ)+β+2*(eta : ℝ) := by
   let T:=(G.usedOwners.erase a).erase b
@@ -53,7 +54,7 @@ theorem selected_cap_two_joint_budget (K : Finset (Fin D.B)) (hk : K.card=3)
   have hp:=Finset.sum_le_sum (s:=T) (fun o ho=>G.owner_net_price o
     (Finset.mem_erase.mp (Finset.mem_erase.mp ho).2).2)
   rw [Finset.sum_sub_distrib] at hp
-  have hArc:=NormalOwnerGrouping.disjoint_arc_lower D T K hdis
+  have hArc:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D T K hdis
   have hcardA : ((G.usedOwners.erase a).card : ℝ)+1=(G.usedOwners.card : ℝ) := by
     exact_mod_cast Finset.card_erase_add_one ha
   have hcardB : (T.card : ℝ)+1=((G.usedOwners.erase a).card : ℝ) := by
@@ -102,7 +103,7 @@ theorem b14_one_fan_cap_intersection (C : D.B14Ear) (hs : D.centralShell.card=8)
   constructor
   · intro ho
     obtain ⟨hu,hc⟩:=Finset.mem_inter.mp ho
-    simp only [B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] at hc
+    simp only [DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] at hc
     rcases hc with rfl | rfl | rfl
     · simp
     · exact (ht hu).elim
@@ -110,8 +111,8 @@ theorem b14_one_fan_cap_intersection (C : D.B14Ear) (hs : D.centralShell.card=8)
   · intro ho
     simp only [Finset.mem_insert,Finset.mem_singleton] at ho
     rcases ho with rfl | rfl
-    · exact Finset.mem_inter.mpr ⟨h0,by simp [B14Ear.capIndices]⟩
-    · exact Finset.mem_inter.mpr ⟨h2,by simp [B14Ear.capIndices]⟩
+    · exact Finset.mem_inter.mpr ⟨h0,by simp [DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear.capIndices]⟩
+    · exact Finset.mem_inter.mpr ⟨h2,by simp [DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear.capIndices]⟩
 
 /-- Six normal singleton packets and one repeated-NN packet cannot
 place the repeated owner outside both cap endpoints. This consumes
@@ -152,7 +153,7 @@ theorem r1_one_collision_ordinary_cap_impossible (C : D.B14Ear)
   have hcap := two_normal_cap_net D S C (G.single a) (G.single b)
     (G.single_owner a) (G.single_owner b)
   have hjoint : G.ownerNet (eta : ℝ) a.val+G.ownerNet (eta : ℝ) b.val+
-      (∑ o∈C.capIndices,D.arc o)<1/3 := by
+      (∑ o∈C.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<1/3 := by
     rw [G.ownerNet_single,G.ownerNet_single]
     unfold NormalOwnerGrouping.Data.singleNet
     norm_num only [eta,Rat.cast_div,Rat.cast_ofNat]
@@ -209,4 +210,4 @@ theorem r1_cap_unique_repeat_endpoint (C : D.B14Ear)
     exact ⟨j,hj,Or.inr he⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -8,10 +8,11 @@ public import DiskCovering.Geometry.Radial.BoundaryArcCapacity
 lie in one small disk occupies at most that disk's sharp angular cap.
 Each arc may use a different lift, but all lifts represent the same center;
 the packing argument transports equality of physical circle points. -/
-namespace DiskCovering.FiniteArcCapacity
+namespace DiskCovering.Geometry.Radial.FiniteArcCapacity
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
-open PolarChordDistance RelativeBoundaryAngle BoundaryDirectionCap BoundaryArcCapacity
+open Wheel.PolarChordDistance Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Radial.BoundaryDirectionCap DiskCovering.Geometry.Radial.BoundaryArcCapacity
 
 noncomputable section
 
@@ -64,7 +65,7 @@ theorem sum_arc_lengths_le {ι : Type*} (s : Finset ι) (lo hi : ι → ℝ)
     exact ⟨hL,by dsimp [l,h]; linarith [hord i hiS],hH⟩
   have horder (i : ι) (hiS : i ∈ s) (j : ι) (hjS : j ∈ s) (hij : i ≠ j) :
       h i ≤ l j ∨ h j ≤ l i := by
-    apply FiniteIntervalPacking.interval_order_of_disjoint
+    apply FiniteComplex.FiniteIntervalPacking.interval_order_of_disjoint
       (hcap i hiS).2.1 (hcap j hjS).2.1
     intro x hxi hxj
     have he := direction_eq_of_polar (ne_of_gt hR) (hrep i hiS) (hrep j hjS)
@@ -73,11 +74,11 @@ theorem sum_arc_lengths_le {ι : Type*} (s : Finset ι) (lo hi : ι → ℝ)
       constructor <;> linarith [hxi.1,hxi.2]
     · dsimp [l,h] at hxj
       constructor <;> linarith [hxj.1,hxj.2]
-  have hpacked := FiniteIntervalPacking.sum_positive_lengths_le s l h
+  have hpacked := FiniteComplex.FiniteIntervalPacking.sum_positive_lengths_le s l h
     (show -Real.arcsin (2*r) ≤ Real.arcsin (2*r) by linarith) hcap horder
   have hterms (i : ι) : h i-l i = hi i-lo i := by dsimp [h,l]; ring
   simp only [hterms] at hpacked
   linarith
 
 end
-end DiskCovering.FiniteArcCapacity
+end DiskCovering.Geometry.Radial.FiniteArcCapacity

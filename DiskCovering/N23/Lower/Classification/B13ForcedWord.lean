@@ -10,9 +10,9 @@ public import DiskCovering.N23.Lower.Classification.OriginEarBudget
 small binary-word lemma consumes only four/four face counts and the two
 actual common deep neighbors.  The resulting cyclic fan record retains
 the original physical OOI face and is consumed by its analytic theorem. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi B13CyclicWords InteriorVoronoiDegree
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B13CyclicWords DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -27,7 +27,7 @@ theorem rimEight_next (hB : D.B=13) (i : Fin 8) :
     D.rimEight hB (finRotate 8 i)=finRotate D.centralBoundary.size (D.rimEight hB i) := by
   apply Fin.ext
   change (finRotate 8 i).val=(finRotate D.centralBoundary.size (D.rimEight hB i)).val
-  rw [FiniteDirectedCycles.finRotate_val,FiniteDirectedCycles.finRotate_val,
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,
     show ((D.rimEight hB i).val) = i.val from rfl,D.b13_rim_eight hB]
 
 theorem rimEight_previous (hB : D.B=13) (i : Fin 8) :
@@ -92,7 +92,7 @@ theorem b13_five_shallow (hB : D.B=13) {x y t : Fin D.m}
     (hxy : VoronoiAdjacent D.center x y) (ht : t∈D.interiorSites) (ht5 : D.degree t=5) :
     t∈D.centralShell := by
   have htQ := (D.no_outside_iff (D.b13_no_outside hB) t).mpr
-    (TwoLayerBoundaryCount.mem_interiorSites.mp ht)
+    (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp ht)
   refine Finset.mem_inter.mpr ⟨htQ,?_⟩
   by_contra hn
   have hd : t∈D.centralDeep := Finset.mem_sdiff.mpr ⟨htQ,hn⟩
@@ -185,7 +185,7 @@ theorem b13_adjacent_deep_excludes (hB : D.B=13) {x y : Fin D.m}
     · have hsne : D.centralBoundary.vertex (D.rimEight hB i)≠t := by
         intro h
         exact he (hinj (h.trans htpoint.symm))
-      have hd6 := hother _ (TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)) hsne
+      have hd6 := hother _ (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)) hsne
       rw [hd6] at hd
       by_cases hj : junction w i
       · rw [ite_eq_left ((hcommon i).mpr hj)] at hd
@@ -229,4 +229,4 @@ theorem b13_impossible (hB : D.B=13) : False := by
   exact D.b13_adjacent_deep_excludes hB hx hy hxy
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

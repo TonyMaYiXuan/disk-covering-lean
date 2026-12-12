@@ -18,7 +18,8 @@ assigned to a remaining disk. There is no limiting wedge or closed-union
 argument and no change of physical radius.
 -/
 
-namespace DiskCovering.CirclePairInnerPoint
+namespace DiskCovering.Geometry.Circle.CirclePairInnerPoint
+open DiskCovering.Geometry.Basic (blend blend_sqNorm sqDist_pos sqNorm unitDisk_iff)
 
 noncomputable section
 
@@ -168,4 +169,4 @@ theorem strict_cover_assigns_complement {n : ℕ} {centers : Fin n → Point}
   exact (not_lt_of_ge (hk.trans hsq.le)) (hother k hselected hki hkj)
 
 end
-end DiskCovering.CirclePairInnerPoint
+end DiskCovering.Geometry.Circle.CirclePairInnerPoint

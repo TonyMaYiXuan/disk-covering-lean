@@ -7,7 +7,8 @@ public import DiskCovering.N14.Lower.Geometry.StrictAffineSupport
 /-! Convexity of the finite barycentric hull used by strict affine support.
 This connects the actual closed-core carrier to the same hull representation
 used by the real pair/face intersection theorem. -/
-namespace DiskCovering.StrictAffineSupport
+namespace DiskCovering.N14.Lower.Geometry.StrictAffineSupport
+open DiskCovering.Geometry.Basic (blend)
 open scoped BigOperators
 noncomputable section
 
@@ -65,4 +66,4 @@ theorem hull_blend {c : V → Point} {s : Finset V} {p q : Point} {t : ℝ}
   rwa [he] at h
 
 end
-end DiskCovering.StrictAffineSupport
+end DiskCovering.N14.Lower.Geometry.StrictAffineSupport

@@ -77,7 +77,7 @@ theorem multiplier_bounds (i : Fin 11) : -(7/625 : ℝ) < multiplier i ∧ multi
 end
 end DiskCovering.N18.Root
 
-namespace DiskCovering.N18
+namespace DiskCovering.N18.Root
 
 noncomputable def radius : ℝ := Real.sqrt (Root.vector Root.radiusIndex)
 
@@ -97,4 +97,4 @@ theorem radius_sq_lt_one : radius^2 < 1 := by
   rw [radius_sq]
   exact Root.squaredRadius_lt_one
 
-end DiskCovering.N18
+end DiskCovering.N18.Root

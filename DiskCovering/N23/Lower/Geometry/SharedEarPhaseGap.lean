@@ -6,9 +6,10 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPhaseLower
 
 /-! A root endpoint has a strictly smaller port allowance than an ear
 tip. The gap is uniform on the original closed arc domain. -/
-namespace DiskCovering.N23.Geometry.SharedEarPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPhase
+open Root (U)
 
-open SupportCapacity SupportCapacity.TangentCertificate SharedEarShadow
+open Energy.SupportCapacity Energy.SupportCapacity.TangentCertificate DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 def doubleDifference (T : ℝ) : ℝ := profile 1 2 T-2*profile 1 1 T
@@ -54,18 +55,18 @@ theorem doubleDifference_strictAnti : StrictAntiOn doubleDifference (Set.Ioi (3 
   exact doubleDifferenceFirst_neg ht
 
 theorem doubleDifference_at_upper : (93 : ℝ)/5000 ≤ doubleDifference (31/8) := by
-  have hsW := checkSinPi_sound SharedEarPhaseCheck.wideFloor_checked
-  have hsWR : (SharedEarPhaseData.wideFloor.hi : ℝ) ≤ (16 : ℝ)/23 := by
-    have hcast := (Rat.cast_le (K:=ℝ)).mpr SharedEarPhaseCheck.wideFloor_comparison.le
+  have hsW := checkSinPi_sound DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.wideFloor_checked
+  have hsWR : (DiskCovering.N23.Lower.Geometry.SharedEarPhaseData.wideFloor.hi : ℝ) ≤ (16 : ℝ)/23 := by
+    have hcast := (Rat.cast_le (K:=ℝ)).mpr DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.wideFloor_comparison.le
     norm_num only [Rat.cast_div, Rat.cast_ofNat] at hcast
     exact hcast
   have hW := Real.arcsin_le_arcsin (hsW.2.trans hsWR)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hW
   rw [Real.arcsin_sin (by nlinarith only [Real.pi_pos])
     (by nlinarith only [Real.pi_pos])] at hW
-  have hsN := checkSinPi_sound SharedEarPhaseCheck.normalCeiling_checked
-  have hsNR : (8 : ℝ)/23 ≤ (SharedEarPhaseData.normalCeiling.lo : ℝ) := by
-    have hcast := (Rat.cast_le (K:=ℝ)).mpr SharedEarPhaseCheck.normalCeiling_comparison.le
+  have hsN := checkSinPi_sound DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.normalCeiling_checked
+  have hsNR : (8 : ℝ)/23 ≤ (DiskCovering.N23.Lower.Geometry.SharedEarPhaseData.normalCeiling.lo : ℝ) := by
+    have hcast := (Rat.cast_le (K:=ℝ)).mpr DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.normalCeiling_comparison.le
     norm_num only [Rat.cast_div, Rat.cast_ofNat] at hcast
     exact hcast
   have hN := Real.arcsin_le_arcsin (hsNR.trans hsN.1)
@@ -80,11 +81,11 @@ theorem doubleDifference_at_upper : (93 : ℝ)/5000 ≤ doubleDifference (31/8) 
 
 theorem wide_sub_two_normal_lower {a : ℝ} (ha : a ∈ physicalDomain U) :
     (93 : ℝ)/5000 ≤ wide a-2*normal a := by
-  obtain ⟨_,hupper,hT,_⟩ := EarCurvature.closed_radial ha
+  obtain ⟨_,hupper,hT,_⟩ := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
   have hm := doubleDifference_strictAnti hT
     (by norm_num : (31/8 : ℝ) ∈ Set.Ioi 3) hupper
   have h := doubleDifference_at_upper.trans hm.le
-  norm_num only [doubleDifference, basicCapacity, BasicKind.shift, BasicKind.span,
+  norm_num only [doubleDifference, basicCapacity, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span,
     Rat.cast_one, Rat.cast_ofNat] at h ⊢
   exact h
 
@@ -94,4 +95,4 @@ theorem endpoint_gap {a : ℝ} (ha : a ∈ physicalDomain U) :
   linarith only [h]
 
 end
-end DiskCovering.N23.Geometry.SharedEarPhase
+end DiskCovering.N23.Lower.Geometry.SharedEarPhase

@@ -14,10 +14,13 @@ boundary cycle and every edge uses one genuine Voronoi face witness.  The
 existence theorem constructs these data from the covering itself.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Radial (sqDist_swap)
+open Geometry.Basic (blend length sqNorm vsmul)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount CapacityPoints RepeatGap
-open CapacityGeometry VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.CapacityPoints DiskCovering.N20.Lower.Classification.RepeatGap
+open DiskCovering.N20.Lower.Classification.CapacityGeometry Geometry.Basic.VectorAngle
 open scoped BigOperators
 noncomputable section
 
@@ -47,13 +50,13 @@ theorem working_sq_le (hRU : R ≤ radiusUpper) : D.workingRadius^2 ≤ radiusUp
 theorem owner_radial (hRU : R ≤ radiusUpper) (b : Fin D.cycle.count) :
     radiusUpper*radialT radiusUpper (responsibility D b) ≤
       length (D.prepared.center (D.cycle.owner b)) := by
-  have he (u : ℝ) : RelativeBoundaryAngle.unitPoint (2*Real.pi*u)=boundaryPoint u := by
-    simp [RelativeBoundaryAngle.unitPoint, PolarChordDistance.polarPoint, boundaryPoint]
+  have he (u : ℝ) : Geometry.Wheel.RelativeBoundaryAngle.unitPoint (2*Real.pi*u)=boundaryPoint u := by
+    simp [Geometry.Wheel.RelativeBoundaryAngle.unitPoint, Geometry.Wheel.PolarChordDistance.polarPoint, boundaryPoint]
   apply responsibility_radial_lower radiusUpper_pos radiusUpper_lt_third
     (responsibility_pos D b).le (responsibility_physical D hRU b)
     (lo := 2*Real.pi*D.cycle.turns b.castSucc)
     (hi := 2*Real.pi*D.cycle.turns b.succ)
-  · unfold responsibility UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc
+  · unfold responsibility Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc
     field_simp [Real.pi_pos.ne']
   · rw [he]
     exact (cell_distance_le D.prepared.cover (D.cycle.arc_endpoints b).1).trans
@@ -73,7 +76,7 @@ theorem owner_unit_radial (hRU : R ≤ radiusUpper) (b : Fin D.cycle.count) :
 /-- A geometric object, constructed below.  In particular it contains no
 preselected core, discrete orbit, capacity inequality, or classification. -/
 structure GuardedCycle where
-  cycle : FiniteDirectedCycles.SimpleCycle (innerBoundary D.prepared.center)
+  cycle : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle (innerBoundary D.prepared.center)
   nonzero_angle : (∑ i, AngularStep.step (D.prepared.center (cycle.vertex i))
     (D.prepared.center (cycle.vertex (finRotate cycle.length i)))) ≠ 0
   guard : Fin cycle.length → Fin D.cycle.count
@@ -97,6 +100,8 @@ theorem guardedCycle_exists (hRU : R ≤ radiusUpper) : Nonempty (GuardedCycle D
   exact ⟨⟨cycle,hangle,guard,face,hleft,hright,howner⟩⟩
 
 namespace GuardedCycle
+open Geometry.Radial (sqDist_swap)
+open Geometry.Basic (blend length sqNorm vsmul)
 
 variable {D} (E : GuardedCycle D)
 
@@ -142,9 +147,9 @@ def shadow (i : Fin E.k) : Set Point := {d | ∃ t s : ℝ,
 theorem shadows_cover (hRU : R ≤ radiusUpper) (d : Point) (hd : sqNorm d=1) :
     ∃ i, d ∈ E.shadow i := by
   have hdne : d ≠ (0,0) := by intro he; simp [he,sqNorm] at hd
-  obtain ⟨i,hi⟩ := DirectionCover.cycle_covers_all_directions E.point
+  obtain ⟨i,hi⟩ := DiskCovering.N20.Lower.Classification.SupportedCycle.DirectionCover.cycle_covers_all_directions E.point
     (fun i t ht ht1 => E.edge_avoids_origin hRU i ht ht1) E.nonzero_angle d
-  exact ⟨i,DirectionCover.cone_positive_ray hdne hi⟩
+  exact ⟨i,DiskCovering.N20.Lower.Classification.SupportedCycle.DirectionCover.cone_positive_ray hdne hi⟩
 
 theorem face_rods (hRU : R ≤ radiusUpper) (i : Fin E.k) :
     sqDist (E.point i) (E.face i).witness ≤ radiusUpper^2 ∧
@@ -154,9 +159,9 @@ theorem face_rods (hRU : R ≤ radiusUpper) (i : Fin E.k) :
   have h1 := (D.faceWitness_rods (E.face i) (E.left_mem i)).trans (working_sq_le D hRU)
   have h2 := (D.faceWitness_rods (E.face i) (E.right_mem i)).trans (working_sq_le D hRU)
   have h3 := (D.faceWitness_rods (E.face i) (E.guard_mem i)).trans (working_sq_le D hRU)
-  exact ⟨by simpa only [Data.faceWitness,sqDist_swap] using h1,
-    by simpa only [Data.faceWitness,sqDist_swap] using h2,
-    by simpa only [Data.faceWitness,sqDist_swap] using h3⟩
+  exact ⟨by simpa only [DiskCovering.N20.Lower.Classification.Data.faceWitness,sqDist_swap] using h1,
+    by simpa only [DiskCovering.N20.Lower.Classification.Data.faceWitness,sqDist_swap] using h2,
+    by simpa only [DiskCovering.N20.Lower.Classification.Data.faceWitness,sqDist_swap] using h3⟩
 
 theorem shadow_diameter (hRU : R ≤ radiusUpper) (i : Fin E.k)
     {p q : Point} (hp : p ∈ E.shadow i) (hq : q ∈ E.shadow i) :
@@ -271,7 +276,7 @@ theorem F_le_G {a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ Real.arcsin radiusUpper/Rea
 
 theorem G_le_zero {a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ Real.arcsin radiusUpper/Real.pi) :
     G radiusUpper a ≤ G radiusUpper 0 :=
-  SupportLines.G_antitone radiusUpper_pos radiusUpper_lt_third (by norm_num) ha0 ha
+  DiskCovering.N20.Lower.Classification.SupportLines.G_antitone radiusUpper_pos radiusUpper_lt_third (by norm_num) ha0 ha
 
 theorem G_lt_three_tenths {a : ℝ} (ha0 : 0 ≤ a)
     (ha : a ≤ Real.arcsin radiusUpper/Real.pi) : G radiusUpper a < 3/10 := by
@@ -284,4 +289,4 @@ theorem F_lt_three_tenths {a : ℝ} (ha0 : 0 ≤ a)
   (F_le_G ha0 ha).trans_lt (G_lt_three_tenths ha0 ha)
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

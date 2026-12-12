@@ -11,7 +11,7 @@ wheel quartic certificate.  The supplied factors are arbitrary polynomials;
 there is no Cholesky, LDL, optimizer, or branch-tree algorithm to formalize.
 -/
 
-namespace DiskCovering.CappedPolynomial
+namespace DiskCovering.N11.Lower.Energy.CappedPolynomial
 
 open scoped BigOperators
 open MvPolynomial
@@ -137,4 +137,4 @@ theorem check_sound {n m : ℕ} (a τ : ℚ) (degree : ℕ)
   linarith
 
 
-end DiskCovering.CappedPolynomial
+end DiskCovering.N11.Lower.Energy.CappedPolynomial

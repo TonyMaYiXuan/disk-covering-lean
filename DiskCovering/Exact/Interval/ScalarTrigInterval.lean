@@ -12,9 +12,9 @@ Rational sine/cosine checks reuse the maintained RationalTrigBounds checker;
 arcsine bounds use inverse monotonicity, never an unproved atan or pi oracle.
 -/
 
-namespace DiskCovering.ScalarTrigInterval
+namespace DiskCovering.Exact.Interval.ScalarTrigInterval
 
-open DiskCovering.Interval
+
 
 def piBounds : Bounds :=
   ⟨314159265358979323846 / 10^20, 314159265358979323847 / 10^20⟩
@@ -37,11 +37,11 @@ theorem positive {a : Bounds} {x : ℝ} (ha : 0 < a.lo)
 /-- Certified rational midpoint evaluation plus the global sine Lipschitz
 bound. The input interval is checked against [q-e,q+e] using rational order. -/
 theorem sin_contains {a b : Bounds} {x : ℝ} (q e lo hi : ℚ)
-    (hc : RationalTrig.checkSinRadian q lo hi = true)
+    (hc : DiskCovering.Exact.Interval.RationalTrig.checkSinRadian q lo hi = true)
     (ha : q-e ≤ a.lo ∧ a.hi ≤ q+e)
     (hb : b.lo ≤ lo-e ∧ hi+e ≤ b.hi)
     (hx : Contains a x) : Contains b (Real.sin x) := by
-  have hs := RationalTrig.sinRadianBounds_sound q lo hi hc
+  have hs := DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound q lo hi hc
   have haR : (q : ℝ)-e ≤ (a.lo : ℝ) ∧
       (a.hi : ℝ) ≤ (q : ℝ)+e := by exact_mod_cast ha
   have hbR : (b.lo : ℝ) ≤ (lo : ℝ)-e ∧
@@ -55,11 +55,11 @@ theorem sin_contains {a b : Bounds} {x : ℝ} (q e lo hi : ℚ)
 
 /-- The corresponding cosine bridge uses exactly the same interval contract. -/
 theorem cos_contains {a b : Bounds} {x : ℝ} (q e lo hi : ℚ)
-    (hc : RationalTrig.checkCosRadian q lo hi = true)
+    (hc : DiskCovering.Exact.Interval.RationalTrig.checkCosRadian q lo hi = true)
     (ha : q-e ≤ a.lo ∧ a.hi ≤ q+e)
     (hb : b.lo ≤ lo-e ∧ hi+e ≤ b.hi)
     (hx : Contains a x) : Contains b (Real.cos x) := by
-  have hs := RationalTrig.cosRadianBounds_sound q lo hi hc
+  have hs := DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds_sound q lo hi hc
   have haR : (q : ℝ)-e ≤ (a.lo : ℝ) ∧
       (a.hi : ℝ) ≤ (q : ℝ)+e := by exact_mod_cast ha
   have hbR : (b.lo : ℝ) ≤ (lo : ℝ)-e ∧
@@ -76,8 +76,8 @@ arcsin(x). All four rational sine endpoints are checked; only the upper value
 at the lower angle and lower value at the upper angle are used for inversion. -/
 theorem arcsin_contains {a b : Bounds} {x : ℝ}
     (loSinLo loSinHi hiSinLo hiSinHi : ℚ)
-    (hlo : RationalTrig.checkSinRadian b.lo loSinLo loSinHi = true)
-    (hhi : RationalTrig.checkSinRadian b.hi hiSinLo hiSinHi = true)
+    (hlo : DiskCovering.Exact.Interval.RationalTrig.checkSinRadian b.lo loSinLo loSinHi = true)
+    (hhi : DiskCovering.Exact.Interval.RationalTrig.checkSinRadian b.hi hiSinLo hiSinHi = true)
     (hcheck : -1 ≤ a.lo ∧ a.hi ≤ 1 ∧ 0 ≤ b.lo ∧ b.lo ≤ b.hi ∧ b.hi ≤ 3/2 ∧
       loSinHi ≤ a.lo ∧ a.hi ≤ hiSinLo)
     (hx : Contains a x) : Contains b (Real.arcsin x) := by
@@ -90,9 +90,9 @@ theorem arcsin_contains {a b : Bounds} {x : ℝ}
     have hq : (2 : ℚ) * b.hi ≤ 3 := by linarith [hb1]
     have hr : (2 : ℝ) * (b.hi : ℝ) ≤ 3 := by exact_mod_cast hq
     linarith
-  have hsinlo := (RationalTrig.sinRadianBounds_sound b.lo
+  have hsinlo := (DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound b.lo
     loSinLo loSinHi hlo).2
-  have hsinhi := (RationalTrig.sinRadianBounds_sound b.hi
+  have hsinhi := (DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound b.hi
     hiSinLo hiSinHi hhi).1
   have hslR : (loSinHi : ℝ) ≤ a.lo := by exact_mod_cast hsl
   have hshR : (a.hi : ℝ) ≤ hiSinLo := by exact_mod_cast hsh
@@ -107,4 +107,4 @@ theorem arcsin_contains {a b : Bounds} {x : ℝ}
     (Real.arcsin_le_iff_le_sin hxDom bhiDom).2
       (hx.2.trans (hshR.trans hsinhi))⟩
 
-end DiskCovering.ScalarTrigInterval
+end DiskCovering.Exact.Interval.ScalarTrigInterval

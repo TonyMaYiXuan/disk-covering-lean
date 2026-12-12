@@ -13,7 +13,7 @@ pin locations and the stated facet resources remain geometric input.
 No Lean process was run while writing this source.
 -/
 
-namespace DiskCovering.N22.Certificates.AngleTransport
+namespace DiskCovering.N22.Lower.Certificates.AngleTransport
 
 open scoped BigOperators
 
@@ -52,21 +52,21 @@ theorem coneCheck_sound {n f : ℕ} (V : Fin f → Fin n → ℚ)
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc.2 i) (hx i)
 
 structure Certificate {v r t n f k : ℕ}
-    (c : EnergyInterface.Certificate v r t n f k) where
+    (c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k) where
   pinCoefficient : Fin v → Fin n → ℚ
   reflected : Fin t → Bool
   lowerMultiplier : Fin t → Fin f → ℚ
   upperMultiplier : Fin t → Fin f → ℚ
 
 def linearPhase {v r t n f k : ℕ}
-    {c : EnergyInterface.Certificate v r t n f k}
+    {c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k}
     (a : Certificate c) (e : Fin t) (i : Fin n) : ℚ :=
   let delta := a.pinCoefficient (c.boundaryPair e).target i -
     a.pinCoefficient (c.boundaryPair e).source i
   if a.reflected e then 1-delta else delta
 
 def check {v r t n f k : ℕ}
-    (c : EnergyInterface.Certificate v r t n f k) (a : Certificate c) : Bool :=
+    (c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k) (a : Certificate c) : Bool :=
   decide (∀ e i, (c.anglePair e).reference + (c.anglePair e).direction i =
     linearPhase a e i) &&
   decide (∀ e, coneCheck c.facet
@@ -76,24 +76,24 @@ def check {v r t n f k : ℕ}
     (fun i => (c.anglePair e).upper-(c.anglePair e).reference-(c.anglePair e).direction i)
     (a.upperMultiplier e) = true)
 
-theorem turn_eq_linear {n : ℕ} (p : CosineSimplexCertificate.Pair n)
+theorem turn_eq_linear {n : ℕ} (p : DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.Pair n)
     (x : Fin n → ℝ) (hsum : ∑ i, x i=1) :
-    CosineSimplexCertificate.turn p x =
+    DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.turn p x =
       ∑ i, ((p.reference+p.direction i : ℚ) : ℝ)*x i := by
   simp only [Rat.cast_add, add_mul, Finset.sum_add_distrib, ← Finset.mul_sum, hsum,
-    mul_one, CosineSimplexCertificate.turn]
+    mul_one, DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.turn]
   congr 1
   apply Finset.sum_congr rfl
   intro i hi
   ring
 
 theorem phase_bounds {v r t n f k : ℕ}
-    (c : EnergyInterface.Certificate v r t n f k) (a : Certificate c)
+    (c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k) (a : Certificate c)
     (hcheck : check c a = true) (x : Fin n → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hsum : ∑ i, x i=1)
     (hfacet : ∀ p, 0 ≤ ∑ i, (c.facet p i : ℝ)*x i) :
-    ∀ e, 0 ≤ CosineSimplexCertificate.turn (c.anglePair e) x ∧
-      CosineSimplexCertificate.turn (c.anglePair e) x ≤ ((c.anglePair e).upper : ℝ) := by
+    ∀ e, 0 ≤ DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.turn (c.anglePair e) x ∧
+      DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.turn (c.anglePair e) x ≤ ((c.anglePair e).upper : ℝ) := by
   have hc := hcheck
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at hc
   intro e
@@ -103,7 +103,7 @@ theorem phase_bounds {v r t n f k : ℕ}
   · rwa [turn_eq_linear _ x hsum]
   · have heq : (∑ i, (((c.anglePair e).upper-(c.anglePair e).reference-
           (c.anglePair e).direction i : ℚ) : ℝ)*x i) =
-        ((c.anglePair e).upper : ℝ)-CosineSimplexCertificate.turn (c.anglePair e) x := by
+        ((c.anglePair e).upper : ℝ)-DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.turn (c.anglePair e) x := by
       rw [turn_eq_linear _ x hsum]
       simp only [Rat.cast_sub, Rat.cast_add, sub_mul, add_mul,
         Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, hsum, mul_one]
@@ -112,18 +112,18 @@ theorem phase_bounds {v r t n f k : ℕ}
     linarith
 
 noncomputable def pinTurn {v r t n f k : ℕ}
-    {c : EnergyInterface.Certificate v r t n f k}
+    {c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k}
     (a : Certificate c) (x : Fin n → ℝ) (i : Fin v) : ℝ :=
   ∑ j, (a.pinCoefficient i j : ℝ)*x j
 
 noncomputable def pinPoint {v r t n f k : ℕ}
-    {c : EnergyInterface.Certificate v r t n f k}
+    {c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k}
     (a : Certificate c) (rotation : ℝ) (x : Fin n → ℝ) (i : Fin v) : Point :=
   (Real.cos (rotation+2*Real.pi*pinTurn a x i),
    Real.sin (rotation+2*Real.pi*pinTurn a x i))
 
 theorem pinPoint_sqDist {v r t n f k : ℕ}
-    {c : EnergyInterface.Certificate v r t n f k}
+    {c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k}
     (a : Certificate c) (rotation : ℝ) (x : Fin n → ℝ) (i j : Fin v) :
     sqDist (pinPoint a rotation x i) (pinPoint a rotation x j) =
       2*(1-Real.cos (2*Real.pi*(pinTurn a x j-pinTurn a x i))) := by
@@ -135,19 +135,19 @@ theorem pinPoint_sqDist {v r t n f k : ℕ}
     Real.sin_sq_add_cos_sq (rotation+2*Real.pi*pinTurn a x j)]
 
 theorem angle_binding {v r t n f k : ℕ}
-    (c : EnergyInterface.Certificate v r t n f k) (a : Certificate c)
+    (c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k) (a : Certificate c)
     (hcheck : check c a = true) (z : Fin v → Point) (rotation : ℝ)
     (x : Fin n → ℝ) (hsum : ∑ i, x i=1)
     (hpin : ∀ e,
       z (c.boundaryPair e).source = pinPoint a rotation x (c.boundaryPair e).source ∧
       z (c.boundaryPair e).target = pinPoint a rotation x (c.boundaryPair e).target) :
     ∀ e, sqDist (z (c.boundaryPair e).source) (z (c.boundaryPair e).target) =
-      2*(1-Real.cos (2*Real.pi*CosineSimplexCertificate.turn (c.anglePair e) x)) := by
+      2*(1-Real.cos (2*Real.pi*DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.turn (c.anglePair e) x)) := by
   have hc := hcheck
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at hc
   intro e
   rw [(hpin e).1, (hpin e).2, pinPoint_sqDist]
-  have ht : CosineSimplexCertificate.turn (c.anglePair e) x =
+  have ht : DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.turn (c.anglePair e) x =
       if a.reflected e then
         1-(pinTurn a x (c.boundaryPair e).target-pinTurn a x (c.boundaryPair e).source)
       else pinTurn a x (c.boundaryPair e).target-pinTurn a x (c.boundaryPair e).source := by
@@ -171,7 +171,7 @@ theorem angle_binding {v r t n f k : ℕ}
 phase bounds and all cosine identities have been discharged by finite
 transport certificates, rather than supplied as independent assumptions. -/
 theorem excludes {v r t n f k : ℕ}
-    (c : EnergyInterface.Certificate v r t n f k) (hc : EnergyInterface.check c = true)
+    (c : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k) (hc : DiskCovering.N22.Lower.Certificates.EnergyInterface.check c = true)
     (a : Certificate c) (ha : check c a = true)
     (z : Fin v → Point) (rotation : ℝ) (x : Fin n → ℝ)
     (hrod : ∀ e, sqDist (z (c.rod e).source) (z (c.rod e).target) ≤ (c.cap : ℝ)^2)
@@ -181,7 +181,7 @@ theorem excludes {v r t n f k : ℕ}
       z (c.boundaryPair e).source = pinPoint a rotation x (c.boundaryPair e).source ∧
       z (c.boundaryPair e).target = pinPoint a rotation x (c.boundaryPair e).target) :
     False :=
-  EnergyInterface.check_sound c hc z x hrod hx hsum hfacet
+  DiskCovering.N22.Lower.Certificates.EnergyInterface.check_sound c hc z x hrod hx hsum hfacet
     (phase_bounds c a ha x hx hsum hfacet) (angle_binding c a ha z rotation x hsum hpin)
 
-end DiskCovering.N22.Certificates.AngleTransport
+end DiskCovering.N22.Lower.Certificates.AngleTransport

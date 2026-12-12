@@ -4,9 +4,9 @@ public import DiskCovering.Energy.Graph.RoundedSchur
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.SchurReplay
+namespace DiskCovering.N24.Lower.B15.SchurReplay
 
-open Energy.RoundedSchur
+open Energy.Graph.RoundedSchur
 open scoped BigOperators
 
 abbrev Rows (n : Nat) := Vector (Vector Nat n) n
@@ -97,4 +97,4 @@ theorem run_view {n : Nat} (ps : List Nat) (W : Rows n) :
     · rfl
     · rfl
 
-end DiskCovering.N24.B15.SchurReplay
+end DiskCovering.N24.Lower.B15.SchurReplay

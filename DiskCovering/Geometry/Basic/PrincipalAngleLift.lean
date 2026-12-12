@@ -14,25 +14,25 @@ integer correction of a nonconsecutive chord is derived from the same
 physical endpoints, not supplied as a freely adjustable angle.
 -/
 
-namespace DiskCovering.PrincipalAngleLift
+namespace DiskCovering.Geometry.Basic.PrincipalAngleLift
 
-open VectorAngle PolarChordDistance FiniteSectorPacking SignedAngle
+open DiskCovering.Geometry.Basic.VectorAngle Wheel.PolarChordDistance FiniteComplex.FiniteSectorPacking DiskCovering.Geometry.Basic.SignedAngle
 open scoped BigOperators
 noncomputable section
 
 def «prefix» (p : ℕ→Point) (m : ℕ) : ℝ :=
-  ∑ i∈Finset.range m,SignedAngle.turn (p i) (p (i+1))
+  ∑ i∈Finset.range m,DiskCovering.Geometry.Basic.SignedAngle.turn (p i) (p (i+1))
 
 @[simp] theorem prefix_zero (p : ℕ→Point) : «prefix» p 0=0 := by simp [«prefix»]
 
 theorem prefix_succ (p : ℕ→Point) (m : ℕ) :
-    «prefix» p (m+1)=«prefix» p m+SignedAngle.turn (p m) (p (m+1)) := by
+    «prefix» p (m+1)=«prefix» p m+DiskCovering.Geometry.Basic.SignedAngle.turn (p m) (p (m+1)) := by
   exact Finset.sum_range_succ _ _
 
 def phase (p : ℕ→Point) (a : ℝ) (m : ℕ) : ℝ := a+«prefix» p m
 
 theorem phase_increment (p : ℕ→Point) (a : ℝ) (m : ℕ) :
-    phase p a (m+1)-phase p a m=SignedAngle.turn (p m) (p (m+1)) := by
+    phase p a (m+1)-phase p a m=DiskCovering.Geometry.Basic.SignedAngle.turn (p m) (p (m+1)) := by
   rw [phase,phase,prefix_succ]
   ring
 
@@ -46,10 +46,10 @@ theorem phase_rep {n : ℕ} (p : ℕ→Point) (a : ℝ)
   | succ i ih =>
     intro hi
     have hprev:=ih (by omega)
-    have hnext:=SignedAngle.second_endpoint_phase (q := p (i+1)) (hp i (by omega)) hprev
-    have hangle : 2*Real.pi*phase p a i+SignedAngle.value (p i) (p (i+1))=
+    have hnext:=DiskCovering.Geometry.Basic.SignedAngle.second_endpoint_phase (q := p (i+1)) (hp i (by omega)) hprev
+    have hangle : 2*Real.pi*phase p a i+DiskCovering.Geometry.Basic.SignedAngle.value (p i) (p (i+1))=
         2*Real.pi*phase p a (i+1) := by
-      rw [phase,phase,prefix_succ,SignedAngle.turn]
+      rw [phase,phase,prefix_succ,DiskCovering.Geometry.Basic.SignedAngle.turn]
       field_simp [Real.pi_ne_zero]
       ring
     simpa only [Nat.succ_eq_add_one,hangle] using hnext
@@ -57,12 +57,12 @@ theorem phase_rep {n : ℕ} (p : ℕ→Point) (a : ℝ)
 structure Lift (p : ℕ→Point) (n : ℕ) where
   angle : ℕ→ℝ
   polar : ∀ i,i≤n→p i=polarPoint (length (p i)) (2*Real.pi*angle i)
-  principal : ∀ i,i<n→angle (i+1)-angle i=SignedAngle.turn (p i) (p (i+1))
+  principal : ∀ i,i<n→angle (i+1)-angle i=DiskCovering.Geometry.Basic.SignedAngle.turn (p i) (p (i+1))
 
 /-- Existence is a finite construction on the unchanged actual points. -/
 def actual {n : ℕ} (p : ℕ→Point)
     (hp : ∀ i,i≤n→0<length (p i)) : Lift p n := by
-  let hex:=FiniteSectorPacking.exists_phase (hp 0 (by omega))
+  let hex:=FiniteComplex.FiniteSectorPacking.exists_phase (hp 0 (by omega))
   let a:=Classical.choose hex
   have hrep : p 0=polarPoint (length (p 0)) a := (Classical.choose_spec hex).2
   refine ⟨phase p (a/(2*Real.pi)),?_,?_⟩
@@ -117,12 +117,12 @@ This supplies the integer in an LP frame without allowing another branch. -/
 theorem Lift.chord_integer {n : ℕ} {p : ℕ→Point} (L : Lift p n)
     {i j : ℕ} (hi : i≤n) (hj : j≤n)
     (hpi : 0<length (p i)) (hpj : 0<length (p j)) :
-    ∃ k : ℤ,L.angle j-L.angle i+(k : ℝ)=SignedAngle.turn (p i) (p j) := by
-  have hnext:=SignedAngle.second_endpoint_phase (q := p j) hpi (L.polar i hi)
+    ∃ k : ℤ,L.angle j-L.angle i+(k : ℝ)=DiskCovering.Geometry.Basic.SignedAngle.turn (p i) (p j) := by
+  have hnext:=DiskCovering.Geometry.Basic.SignedAngle.second_endpoint_phase (q := p j) hpi (L.polar i hi)
   have hrep : p j=polarPoint (length (p j))
-      (2*Real.pi*(L.angle i+SignedAngle.turn (p i) (p j))) := by
+      (2*Real.pi*(L.angle i+DiskCovering.Geometry.Basic.SignedAngle.turn (p i) (p j))) := by
     convert hnext using 1
-    unfold SignedAngle.turn
+    unfold DiskCovering.Geometry.Basic.SignedAngle.turn
     field_simp [Real.pi_ne_zero]
   obtain ⟨k,hk⟩:=polar_phase_difference_integer hpj (L.polar j hj) hrep
   refine ⟨-k,?_⟩
@@ -139,7 +139,7 @@ theorem turnRotation_polar (t R a : ℝ) :
     (turnRotation t).apply (polarPoint R (2*Real.pi*a))=
       polarPoint R (2*Real.pi*(a+t)) := by
   apply Prod.ext <;>
-    simp only [turnRotation,Rotation.apply,polarPoint,mul_add,Real.cos_add,Real.sin_add] <;>
+    simp only [turnRotation,DiskCovering.Geometry.Basic.Rotation.apply,polarPoint,mul_add,Real.cos_add,Real.sin_add] <;>
     ring
 
 def Lift.rotate {n : ℕ} {p : ℕ→Point} (L : Lift p n) (t : ℝ) :
@@ -147,7 +147,7 @@ def Lift.rotate {n : ℕ} {p : ℕ→Point} (L : Lift p n) (t : ℝ) :
   angle i:=L.angle i+t
   polar i hi:=by
     have he : length ((turnRotation t).apply (p i))=length (p i) := by
-      simp only [length,Rotation.sqNorm_apply]
+      simp only [length,DiskCovering.Geometry.Basic.Rotation.sqNorm_apply]
     rw [he]
     calc
       _ = (turnRotation t).apply
@@ -155,9 +155,9 @@ def Lift.rotate {n : ℕ} {p : ℕ→Point} (L : Lift p n) (t : ℝ) :
         congrArg (turnRotation t).apply (L.polar i hi)
       _ = _ := turnRotation_polar t (length (p i)) (L.angle i)
   principal i hi:=by
-    have he : SignedAngle.turn ((turnRotation t).apply (p i))
-        ((turnRotation t).apply (p (i+1)))=SignedAngle.turn (p i) (p (i+1)) := by
-      simp only [SignedAngle.turn,SignedAngle.rotation_value]
+    have he : DiskCovering.Geometry.Basic.SignedAngle.turn ((turnRotation t).apply (p i))
+        ((turnRotation t).apply (p (i+1)))=DiskCovering.Geometry.Basic.SignedAngle.turn (p i) (p (i+1)) := by
+      simp only [DiskCovering.Geometry.Basic.SignedAngle.turn,DiskCovering.Geometry.Basic.SignedAngle.rotation_value]
     rw [he]
     have hh:=L.principal i hi
     linarith
@@ -172,4 +172,4 @@ theorem mean_gauge {ι : Type*} [Fintype ι] (a b : ι→ℝ) (hne : 0<Fintype.c
 
 
 end
-end DiskCovering.PrincipalAngleLift
+end DiskCovering.Geometry.Basic.PrincipalAngleLift

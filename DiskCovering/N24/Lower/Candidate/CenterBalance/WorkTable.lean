@@ -6,8 +6,9 @@ public import DiskCovering.N24.Lower.Candidate.ContactWork
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
-open VirtualWork
+namespace DiskCovering.N24.Lower.Candidate.CenterBalance
+open Geometry.Basic (vsmul vsub)
+open DiskCovering.N24.Lower.Candidate.VirtualWork
 open scoped BigOperators
 noncomputable section
 
@@ -826,4 +827,4 @@ def workTable (r : Fin 35) (j : Fin 23) : ℝ :=
   (rows[r.val]'r.isLt)[j.val]'j.isLt
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate.CenterBalance

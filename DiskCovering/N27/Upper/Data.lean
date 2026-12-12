@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.Rod.MeshCertificate
 
 namespace DiskCovering.N27.Upper
 noncomputable section
-open Configuration Chart
+open DiskCovering.N27.Upper.Configuration Root.Chart
 
 def act (g : Fin 6) (p : Point) : Point := (![
   ((1 : ℝ)*p.1 + (0 : ℝ)*p.2, (0 : ℝ)*p.1 + (1 : ℝ)*p.2),
@@ -18,18 +18,18 @@ def act (g : Fin 6) (p : Point) : Point := (![
   (((-1 / 2) : ℝ)*p.1 + ((-3 / 2) : ℝ)*p.2, ((-1 / 2) : ℝ)*p.1 + ((1 / 2) : ℝ)*p.2)] : Fin 6 → Point) g
 
 def centerPermutation : Fin 6 → Fin 27 → Fin 27 := ![
-  ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26],
-  ![5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0, 1, 2, 3, 4, 16, 17, 15, 21, 22, 23, 24, 25, 26, 18, 19, 20],
-  ![10, 11, 12, 13, 14, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 15, 16, 24, 25, 26, 18, 19, 20, 21, 22, 23],
-  ![1, 0, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 16, 15, 17, 20, 19, 18, 26, 25, 24, 23, 22, 21],
-  ![6, 5, 4, 3, 2, 1, 0, 14, 13, 12, 11, 10, 9, 8, 7, 17, 16, 15, 23, 22, 21, 20, 19, 18, 26, 25, 24],
-  ![11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 14, 13, 12, 15, 17, 16, 26, 25, 24, 23, 22, 21, 20, 19, 18]]
+  (fun | 0 => 0 | 1 => 1 | 2 => 2 | 3 => 3 | 4 => 4 | 5 => 5 | 6 => 6 | 7 => 7 | 8 => 8 | 9 => 9 | 10 => 10 | 11 => 11 | 12 => 12 | 13 => 13 | 14 => 14 | 15 => 15 | 16 => 16 | 17 => 17 | 18 => 18 | 19 => 19 | 20 => 20 | 21 => 21 | 22 => 22 | 23 => 23 | 24 => 24 | 25 => 25 | _ => 26),
+  (fun | 0 => 5 | 1 => 6 | 2 => 7 | 3 => 8 | 4 => 9 | 5 => 10 | 6 => 11 | 7 => 12 | 8 => 13 | 9 => 14 | 10 => 0 | 11 => 1 | 12 => 2 | 13 => 3 | 14 => 4 | 15 => 16 | 16 => 17 | 17 => 15 | 18 => 21 | 19 => 22 | 20 => 23 | 21 => 24 | 22 => 25 | 23 => 26 | 24 => 18 | 25 => 19 | _ => 20),
+  (fun | 0 => 10 | 1 => 11 | 2 => 12 | 3 => 13 | 4 => 14 | 5 => 0 | 6 => 1 | 7 => 2 | 8 => 3 | 9 => 4 | 10 => 5 | 11 => 6 | 12 => 7 | 13 => 8 | 14 => 9 | 15 => 17 | 16 => 15 | 17 => 16 | 18 => 24 | 19 => 25 | 20 => 26 | 21 => 18 | 22 => 19 | 23 => 20 | 24 => 21 | 25 => 22 | _ => 23),
+  (fun | 0 => 1 | 1 => 0 | 2 => 14 | 3 => 13 | 4 => 12 | 5 => 11 | 6 => 10 | 7 => 9 | 8 => 8 | 9 => 7 | 10 => 6 | 11 => 5 | 12 => 4 | 13 => 3 | 14 => 2 | 15 => 16 | 16 => 15 | 17 => 17 | 18 => 20 | 19 => 19 | 20 => 18 | 21 => 26 | 22 => 25 | 23 => 24 | 24 => 23 | 25 => 22 | _ => 21),
+  (fun | 0 => 6 | 1 => 5 | 2 => 4 | 3 => 3 | 4 => 2 | 5 => 1 | 6 => 0 | 7 => 14 | 8 => 13 | 9 => 12 | 10 => 11 | 11 => 10 | 12 => 9 | 13 => 8 | 14 => 7 | 15 => 17 | 16 => 16 | 17 => 15 | 18 => 23 | 19 => 22 | 20 => 21 | 21 => 20 | 22 => 19 | 23 => 18 | 24 => 26 | 25 => 25 | _ => 24),
+  (fun | 0 => 11 | 1 => 10 | 2 => 9 | 3 => 8 | 4 => 7 | 5 => 6 | 6 => 5 | 7 => 4 | 8 => 3 | 9 => 2 | 10 => 1 | 11 => 0 | 12 => 14 | 13 => 13 | 14 => 12 | 15 => 15 | 16 => 17 | 17 => 16 | 18 => 26 | 19 => 25 | 20 => 24 | 21 => 23 | 22 => 22 | 23 => 21 | 24 => 20 | 25 => 19 | _ => 18)]
 
 def weightedDist (p q : Point) : ℝ := (p.1-q.1)^2+3*(p.2-q.2)^2
 
 def reflection (c q : Point) : Point :=
-  (2*Chart.weightedDot q c/Chart.weightedNorm c*c.1-q.1,
-   2*Chart.weightedDot q c/Chart.weightedNorm c*c.2-q.2)
+  (2*Root.Chart.weightedDot q c/Root.Chart.weightedNorm c*c.1-q.1,
+   2*Root.Chart.weightedDot q c/Root.Chart.weightedNorm c*c.2-q.2)
 
 def c0 (z : Root.Vector) : Point := (a z,b z)
 def c2 (z : Root.Vector) : Point := (c z,d z)
@@ -78,84 +78,9 @@ def representativeIndices : Fin 5 → Fin 3 → Fin 27 := ![
   ![15, 16, 19],
   ![15, 18, 26]]
 
-def centerIndices : Fin 37 → Fin 3 → Fin 27 := ![
-  ![0, 1, 19],
-  ![0, 18, 14],
-  ![0, 19, 18],
-  ![1, 2, 20],
-  ![1, 20, 19],
-  ![2, 3, 20],
-  ![3, 4, 21],
-  ![3, 21, 20],
-  ![4, 5, 21],
-  ![5, 6, 22],
-  ![5, 22, 21],
-  ![6, 7, 23],
-  ![6, 23, 22],
-  ![7, 8, 23],
-  ![8, 9, 24],
-  ![8, 24, 23],
-  ![9, 10, 24],
-  ![10, 11, 25],
-  ![10, 25, 24],
-  ![11, 12, 26],
-  ![11, 26, 25],
-  ![12, 13, 26],
-  ![13, 14, 18],
-  ![13, 18, 26],
-  ![15, 16, 17],
-  ![15, 19, 16],
-  ![15, 17, 25],
-  ![15, 18, 19],
-  ![15, 26, 18],
-  ![15, 25, 26],
-  ![16, 22, 17],
-  ![16, 19, 20],
-  ![16, 20, 21],
-  ![16, 21, 22],
-  ![17, 22, 23],
-  ![17, 23, 24],
-  ![17, 24, 25]]
+def centerIndices : Fin 37 → Fin 3 → Fin 27 := (fun | 0 => ![0, 1, 19] | 1 => ![0, 18, 14] | 2 => ![0, 19, 18] | 3 => ![1, 2, 20] | 4 => ![1, 20, 19] | 5 => ![2, 3, 20] | 6 => ![3, 4, 21] | 7 => ![3, 21, 20] | 8 => ![4, 5, 21] | 9 => ![5, 6, 22] | 10 => ![5, 22, 21] | 11 => ![6, 7, 23] | 12 => ![6, 23, 22] | 13 => ![7, 8, 23] | 14 => ![8, 9, 24] | 15 => ![8, 24, 23] | 16 => ![9, 10, 24] | 17 => ![10, 11, 25] | 18 => ![10, 25, 24] | 19 => ![11, 12, 26] | 20 => ![11, 26, 25] | 21 => ![12, 13, 26] | 22 => ![13, 14, 18] | 23 => ![13, 18, 26] | 24 => ![15, 16, 17] | 25 => ![15, 19, 16] | 26 => ![15, 17, 25] | 27 => ![15, 18, 19] | 28 => ![15, 26, 18] | 29 => ![15, 25, 26] | 30 => ![16, 22, 17] | 31 => ![16, 19, 20] | 32 => ![16, 20, 21] | 33 => ![16, 21, 22] | 34 => ![17, 22, 23] | 35 => ![17, 23, 24] | _ => ![17, 24, 25])
 
-def weightedWitnesses (z : Root.Vector) : Fin 37 → Point := ![
-  circumcenter (weightedCenters z 0) (weightedCenters z 1) (weightedCenters z 19),
-  act 0 (representativeWitness z 0),
-  act 0 (representativeWitness z 1),
-  act 3 (representativeWitness z 0),
-  act 3 (representativeWitness z 1),
-  circumcenter (weightedCenters z 2) (weightedCenters z 3) (weightedCenters z 20),
-  circumcenter (weightedCenters z 3) (weightedCenters z 4) (weightedCenters z 21),
-  act 0 (representativeWitness z 2),
-  act 1 (representativeWitness z 0),
-  circumcenter (weightedCenters z 5) (weightedCenters z 6) (weightedCenters z 22),
-  act 1 (representativeWitness z 1),
-  act 4 (representativeWitness z 0),
-  act 4 (representativeWitness z 1),
-  circumcenter (weightedCenters z 7) (weightedCenters z 8) (weightedCenters z 23),
-  circumcenter (weightedCenters z 8) (weightedCenters z 9) (weightedCenters z 24),
-  act 1 (representativeWitness z 2),
-  act 2 (representativeWitness z 0),
-  circumcenter (weightedCenters z 10) (weightedCenters z 11) (weightedCenters z 25),
-  act 2 (representativeWitness z 1),
-  act 5 (representativeWitness z 0),
-  act 5 (representativeWitness z 1),
-  circumcenter (weightedCenters z 12) (weightedCenters z 13) (weightedCenters z 26),
-  circumcenter (weightedCenters z 13) (weightedCenters z 14) (weightedCenters z 18),
-  act 2 (representativeWitness z 2),
-  circumcenter (weightedCenters z 15) (weightedCenters z 16) (weightedCenters z 17),
-  act 0 (representativeWitness z 3),
-  act 2 (representativeWitness z 3),
-  circumcenter (weightedCenters z 15) (weightedCenters z 18) (weightedCenters z 19),
-  act 0 (representativeWitness z 4),
-  circumcenter (weightedCenters z 15) (weightedCenters z 25) (weightedCenters z 26),
-  act 1 (representativeWitness z 3),
-  circumcenter (weightedCenters z 16) (weightedCenters z 19) (weightedCenters z 20),
-  act 1 (representativeWitness z 4),
-  circumcenter (weightedCenters z 16) (weightedCenters z 21) (weightedCenters z 22),
-  circumcenter (weightedCenters z 17) (weightedCenters z 22) (weightedCenters z 23),
-  act 2 (representativeWitness z 4),
-  circumcenter (weightedCenters z 17) (weightedCenters z 24) (weightedCenters z 25)
-]
+def weightedWitnesses (z : Root.Vector) : Fin 37 → Point := (fun | 0 => circumcenter (weightedCenters z 0) (weightedCenters z 1) (weightedCenters z 19) | 1 => act 0 (representativeWitness z 0) | 2 => act 0 (representativeWitness z 1) | 3 => act 3 (representativeWitness z 0) | 4 => act 3 (representativeWitness z 1) | 5 => circumcenter (weightedCenters z 2) (weightedCenters z 3) (weightedCenters z 20) | 6 => circumcenter (weightedCenters z 3) (weightedCenters z 4) (weightedCenters z 21) | 7 => act 0 (representativeWitness z 2) | 8 => act 1 (representativeWitness z 0) | 9 => circumcenter (weightedCenters z 5) (weightedCenters z 6) (weightedCenters z 22) | 10 => act 1 (representativeWitness z 1) | 11 => act 4 (representativeWitness z 0) | 12 => act 4 (representativeWitness z 1) | 13 => circumcenter (weightedCenters z 7) (weightedCenters z 8) (weightedCenters z 23) | 14 => circumcenter (weightedCenters z 8) (weightedCenters z 9) (weightedCenters z 24) | 15 => act 1 (representativeWitness z 2) | 16 => act 2 (representativeWitness z 0) | 17 => circumcenter (weightedCenters z 10) (weightedCenters z 11) (weightedCenters z 25) | 18 => act 2 (representativeWitness z 1) | 19 => act 5 (representativeWitness z 0) | 20 => act 5 (representativeWitness z 1) | 21 => circumcenter (weightedCenters z 12) (weightedCenters z 13) (weightedCenters z 26) | 22 => circumcenter (weightedCenters z 13) (weightedCenters z 14) (weightedCenters z 18) | 23 => act 2 (representativeWitness z 2) | 24 => circumcenter (weightedCenters z 15) (weightedCenters z 16) (weightedCenters z 17) | 25 => act 0 (representativeWitness z 3) | 26 => act 2 (representativeWitness z 3) | 27 => circumcenter (weightedCenters z 15) (weightedCenters z 18) (weightedCenters z 19) | 28 => act 0 (representativeWitness z 4) | 29 => circumcenter (weightedCenters z 15) (weightedCenters z 25) (weightedCenters z 26) | 30 => act 1 (representativeWitness z 3) | 31 => circumcenter (weightedCenters z 16) (weightedCenters z 19) (weightedCenters z 20) | 32 => act 1 (representativeWitness z 4) | 33 => circumcenter (weightedCenters z 16) (weightedCenters z 21) (weightedCenters z 22) | 34 => circumcenter (weightedCenters z 17) (weightedCenters z 22) (weightedCenters z 23) | 35 => act 2 (representativeWitness z 4) | _ => circumcenter (weightedCenters z 17) (weightedCenters z 24) (weightedCenters z 25))
 
 def witnessesAt (z : Root.Vector) (i : Fin 37) : Point := toPlane (weightedWitnesses z i)
 
@@ -179,7 +104,7 @@ def vertices (z : Root.Vector) (i : ℕ) : Point :=
 
 theorem next_prev (i : Fin 15) : next (prev i) = i := by fin_cases i <;> rfl
 
-def initial : List MeshCertificate.Face := [
+def initial : List Geometry.Rod.MeshCertificate.Face := [
   ⟨27,28,29⟩,
   ⟨27,29,30⟩,
   ⟨27,30,31⟩,
@@ -194,7 +119,7 @@ def initial : List MeshCertificate.Face := [
   ⟨27,39,40⟩,
   ⟨27,40,41⟩]
 
-def final : List MeshCertificate.Face := [
+def final : List Geometry.Rod.MeshCertificate.Face := [
   ⟨0,1,19⟩,
   ⟨0,18,14⟩,
   ⟨0,19,18⟩,
@@ -263,7 +188,7 @@ def final : List MeshCertificate.Face := [
   ⟨0,14,41⟩,
   ⟨14,40,41⟩]
 
-def steps : List MeshCertificate.Step := [
+def steps : List Geometry.Rod.MeshCertificate.Step := [
   .flip 34 35 27 33,
   .flip 35 36 27 33,
   .flip 36 37 27 33,
@@ -392,7 +317,7 @@ def steps : List MeshCertificate.Step := [
   .flip 18 14 41 0,
   .flip 1 19 18 0]
 
-theorem trace_endpoint : (MeshCertificate.run steps initial).toFinset = final.toFinset := by
+theorem trace_endpoint : (Geometry.Rod.MeshCertificate.run steps initial).toFinset = final.toFinset := by
   decide +kernel
 
 def orientationData : Array (Fin 3 → Fin 42) := #[

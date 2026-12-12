@@ -1,13 +1,13 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.PhysicalNetwork
-public import DiskCovering.Certificate.Interval.CyclicAngleTransport
+public import DiskCovering.Energy.Graph.CyclicAngleTransport
 
 @[expose] public section
 
 /-! Full-geometry transport uses one map of each physical label and a
 checked image for every rod, including zero-weight rods. -/
-namespace DiskCovering.N27.Residual
+namespace DiskCovering.N27.Lower.Residual
 
 structure FullTransport (source target : Geometry) where
   center : ℕ → ℕ
@@ -64,7 +64,7 @@ theorem full {source target : Geometry} {n : ℕ}
   change sqDist (p.position c (.inl (target.rods.get (m.rod e)).1))
       (p.position c (.inr (target.rods.get (m.rod e)).2)) ≤ r^2 at hh
   rw [← he] at hh
-  simpa only [Geometry.endpoints, position, vertex] using hh
+  simpa only [DiskCovering.N27.Lower.Residual.Geometry.endpoints, position, vertex] using hh
 
 end FullTransport
 
@@ -72,23 +72,23 @@ namespace Placement
 
 def reflect (reverse : Bool) {n : ℕ} (p : Placement n) : Placement n where
   centerMap := p.centerMap
-  anchors := fun i => Exact.CyclicAngleTransport.reflect reverse (p.anchors i)
-  faceWitness := fun i => Exact.CyclicAngleTransport.reflect reverse (p.faceWitness i)
+  anchors := fun i => Energy.Graph.Exact.CyclicAngleTransport.reflect reverse (p.anchors i)
+  faceWitness := fun i => Energy.Graph.Exact.CyclicAngleTransport.reflect reverse (p.faceWitness i)
 
 theorem reflect_position (reverse : Bool) {n : ℕ} (p : Placement n)
     (c : Fin n → Point) (v : Hub ⊕ ℕ) :
-    (p.reflect reverse).position (fun i => Exact.CyclicAngleTransport.reflect reverse (c i)) v =
-      Exact.CyclicAngleTransport.reflect reverse (p.position c v) := by
+    (p.reflect reverse).position (fun i => Energy.Graph.Exact.CyclicAngleTransport.reflect reverse (c i)) v =
+      Energy.Graph.Exact.CyclicAngleTransport.reflect reverse (p.position c v) := by
   rcases v with (i | f) | i <;> rfl
 
 theorem reflect_full (reverse : Bool) {n : ℕ} (p : Placement n)
     (g : Geometry) (c : Fin n → Point) (r : ℝ)
     (hp : p.FullPremises g c r) :
     (p.reflect reverse).FullPremises g
-      (fun i => Exact.CyclicAngleTransport.reflect reverse (c i)) r := by
+      (fun i => Energy.Graph.Exact.CyclicAngleTransport.reflect reverse (c i)) r := by
   intro e
-  rw [reflect_position, reflect_position, Exact.CyclicAngleTransport.sqDist_reflect]
+  rw [reflect_position, reflect_position, Energy.Graph.Exact.CyclicAngleTransport.sqDist_reflect]
   exact hp e
 
 end Placement
-end DiskCovering.N27.Residual
+end DiskCovering.N27.Lower.Residual

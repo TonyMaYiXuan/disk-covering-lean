@@ -8,7 +8,7 @@ public import DiskCovering.Geometry.Radial.BoundaryPhase
 @[expose] public section
 
 /-! The real turn lift and straight segment between two ordered gap vectors. -/
-namespace DiskCovering.N24.Candidate.GapChart
+namespace DiskCovering.N24.Lower.Candidate.GapChart
 open scoped BigOperators
 noncomputable section
 
@@ -20,7 +20,7 @@ theorem lift_differences (f : ℕ → ℝ) (a : ℝ) (i : Fin 15) :
     lift a (fun j => f (j.val+1)-f j.val) i = a+(f i.val-f 0) := by
   unfold lift
   congr 1
-  exact BoundaryPhase.prefix_gap 15 f i.val i.isLt.le
+  exact Geometry.Radial.BoundaryPhase.prefix_gap 15 f i.val i.isLt.le
 
 def shift (a : ℝ) (g h : Fin 15 → ℝ) (i : Fin 14) := lift a h i.succ-lift a g i.succ
 
@@ -32,10 +32,10 @@ theorem difference (a : ℝ) (g h : Fin 15 → ℝ) :
   · rfl
 
 theorem line_lift (a : ℝ) (g h : Fin 15 → ℝ) (t : ℝ) :
-    CosinePolynomial.line (lift a g) (fun i => lift a h i-lift a g i) t =
+    Energy.Analytic.CosinePolynomial.line (lift a g) (fun i => lift a h i-lift a g i) t =
       lift a (fun j => (1-t)*g j+t*h j) := by
   funext i
-  unfold CosinePolynomial.line lift
+  unfold Energy.Analytic.CosinePolynomial.line lift
   have hh (j : Fin 15) :
       (if j < i then (1-t)*g j+t*h j else 0) =
       (1-t)*(if j < i then g j else 0)+t*(if j < i then h j else 0) := by
@@ -65,8 +65,8 @@ theorem deficit_pos : 0 < deficit := by
   linarith
 
 theorem upper_lt_sin_half : (245301651/1000000000 : ℝ) < Real.sin (cap/2) := by
-  have h := (abs_le.mp (AnchoredTaylorSeventh.sine_error (cap/2))).1
-  norm_num [cap,AnchoredTaylorSeventh.sinePolynomial] at h ⊢
+  have h := (abs_le.mp (Energy.Analytic.AnchoredTaylorSeventh.sine_error (cap/2))).1
+  norm_num [cap,Energy.Analytic.AnchoredTaylorSeventh.sinePolynomial] at h ⊢
   linarith
 
 theorem angular_upper {r : ℝ} (h : r ≤ 245301651/1000000000) :
@@ -82,15 +82,15 @@ theorem simplex_coordinates (g : Fin 15 → ℝ)
     (hg : ∀ i, g i ≤ cap) (hperiod : ∑ i, g i = 2*Real.pi) :
     ∃ x : Fin 15 → ℝ, (∀ i, 0 ≤ x i) ∧ (∑ i, x i = 1) ∧
       ∀ i, g i = cap-deficit*x i := by
-  refine ⟨GapSimplex.coordinate cap deficit g, ?_, ?_, ?_⟩
-  · exact GapSimplex.coordinate_nonneg cap deficit g deficit_pos hg
-  · exact GapSimplex.coordinate_sum cap (2*Real.pi) deficit g deficit_pos (by rfl) hperiod
-  · exact GapSimplex.gap_reconstruct cap deficit g deficit_pos
+  refine ⟨Energy.Analytic.GapSimplex.coordinate cap deficit g, ?_, ?_, ?_⟩
+  · exact Energy.Analytic.GapSimplex.coordinate_nonneg cap deficit g deficit_pos hg
+  · exact Energy.Analytic.GapSimplex.coordinate_sum cap (2*Real.pi) deficit g deficit_pos (by rfl) hperiod
+  · exact Energy.Analytic.GapSimplex.gap_reconstruct cap deficit g deficit_pos
 
 theorem sum_of_angleLift (f : ℕ → ℝ) (hp : f 15 = f 0+2*Real.pi) :
     (∑ j : Fin 15, (f (j.val+1)-f j.val)) = 2*Real.pi := by
-  have h := BoundaryPhase.prefix_gap 15 f 15 le_rfl
-  simpa only [Fin.isLt,ite_true,hp,add_sub_cancel_left,BoundaryPhase.gap] using h
+  have h := Geometry.Radial.BoundaryPhase.prefix_gap 15 f 15 le_rfl
+  simpa only [Fin.isLt,ite_true,hp,add_sub_cancel_left,Geometry.Radial.BoundaryPhase.gap] using h
 
 end
-end DiskCovering.N24.Candidate.GapChart
+end DiskCovering.N24.Lower.Candidate.GapChart

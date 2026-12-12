@@ -12,10 +12,11 @@ The union may be disconnected and the owner's supported edges need not be
 consecutive.  The common G cap and every endpoint bound apply to this same
 set and hence can safely be combined. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (blend length vsmul)
 
 open scoped BigOperators
-open Set UnitDiskVoronoi VectorAngle RelativeBoundaryAngle
+open Set DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
@@ -31,10 +32,10 @@ def ownerDirections (j : Fin C.K) : Set ℝ :=
   ⋃ i ∈ C.supportFiber j, C.edgeDirections i
 
 def edgeWidth (i : Fin C.cycle.length) : ℝ :=
-  DirectionalMeasure.width (C.edgeDirections i)
+  DiskCovering.N22.Lower.Geometry.DirectionalMeasure.width (C.edgeDirections i)
 
 def ownerWidth (j : Fin C.K) : ℝ :=
-  DirectionalMeasure.width (C.ownerDirections j)
+  DiskCovering.N22.Lower.Geometry.DirectionalMeasure.width (C.ownerDirections j)
 
 theorem edgeDirections_subset (i : Fin C.cycle.length) :
     C.edgeDirections i ⊆ Icc (0 : ℝ) 1 := fun _ h => h.1
@@ -47,7 +48,7 @@ theorem ownerDirections_subset (j : Fin C.K) :
   exact h.1
 
 theorem one_le_sum_ownerWidth : 1 ≤ ∑ j, C.ownerWidth j := by
-  apply DirectionalMeasure.one_le_sum_widths C.ownerDirections C.ownerDirections_subset
+  apply DiskCovering.N22.Lower.Geometry.DirectionalMeasure.one_le_sum_widths C.ownerDirections C.ownerDirections_subset
   intro u hu
   obtain ⟨i,t,«λ»,ht0,ht1,«hλ»,hp⟩ :=
     C.covers_every_direction (boundaryPoint u) (boundaryPoint_sqNorm u)
@@ -57,11 +58,11 @@ theorem one_le_sum_ownerWidth : 1 ≤ ∑ j, C.ownerWidth j := by
   · exact ⟨hu,t,«λ»,ht0,ht1,«hλ»,hp⟩
 
 theorem ownerWidth_nonneg (j : Fin C.K) : 0 ≤ C.ownerWidth j :=
-  DirectionalMeasure.width_nonneg _
+  DiskCovering.N22.Lower.Geometry.DirectionalMeasure.width_nonneg _
 
 theorem ownerWidth_le_sum_edges (j : Fin C.K) :
     C.ownerWidth j ≤ ∑ i ∈ C.supportFiber j, C.edgeWidth i :=
-  DirectionalMeasure.width_biUnion_le (C.supportFiber j) C.edgeDirections
+  DiskCovering.N22.Lower.Geometry.DirectionalMeasure.width_biUnion_le (C.supportFiber j) C.edgeDirections
 
 theorem ownerWidth_le_sum_bounds (j : Fin C.K) (b : Fin C.cycle.length → ℝ)
     (hb : ∀ i ∈ C.supportFiber j, C.edgeWidth i ≤ b i) :
@@ -71,13 +72,13 @@ theorem ownerWidth_le_sum_bounds (j : Fin C.K) (b : Fin C.cycle.length → ℝ)
 /-- G bounds the measure of the whole actual union, regardless of how
 many separated pieces its supported edges form. -/
 theorem ownerWidth_le_repeated (j : Fin C.K) :
-    C.ownerWidth j ≤ Residual.capacity .repeated (D.arc (C.usedOwner j)) := by
+    C.ownerWidth j ≤ DiskCovering.N22.Lower.Residual.capacity .repeated ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)) := by
   let O := D.center (D.boundary.owner (C.usedOwner j))
-  have hR : 0 ≤ 2*Residual.U := by norm_num [Residual.U]
-  have hO : 2*Residual.U < length O := D.owner_length_gt_two_U _
-  have hwidth : C.ownerWidth j ≤ DiskRayCone.width O (2*Residual.U) := by
-    apply DirectionalMeasure.width_le_cap (C.ownerDirections_subset j)
-      (DiskRayCone.center_mem O) (DiskRayCone.width_mem hR hO)
+  have hR : 0 ≤ 2*DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
+  have hO : 2*DiskCovering.N22.Lower.Residual.U < length O := D.owner_length_gt_two_U _
+  have hwidth : C.ownerWidth j ≤ DiskCovering.Geometry.CentralPatch.DiskRayCone.width O (2*DiskCovering.N22.Lower.Residual.U) := by
+    apply DiskCovering.N22.Lower.Geometry.DirectionalMeasure.width_le_cap (C.ownerDirections_subset j)
+      (DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem O) (DiskCovering.Geometry.CentralPatch.DiskRayCone.width_mem hR hO)
     intro u hu
     obtain ⟨i, hi⟩ := mem_iUnion.mp hu
     obtain ⟨hij,hu, t,«λ»,ht0,ht1,«hλ»,hpoint⟩ := mem_iUnion.mp hi
@@ -87,7 +88,7 @@ theorem ownerWidth_le_repeated (j : Fin C.K) :
       rw [howner]
     have hrods := C.edge_in_owner_disk i
     rw [heq] at hrods
-    exact DiskRayCone.blend_ray_mem hR hO ht0 ht1 «hλ» hpoint hrods.1 hrods.2
+    exact DiskCovering.Geometry.CentralPatch.DiskRayCone.blend_ray_mem hR hO ht0 ht1 «hλ» hpoint hrods.1 hrods.2
   exact hwidth.trans (C.repeated_width_le_capacity (C.usedOwner j))
 
 /-- The actual two endpoint angles give the full width of an edge cone.
@@ -98,16 +99,16 @@ theorem edgeWidth_le_endpoint_angles (i : Fin C.cycle.length) :
   let O := C.outsideWitness i
   let p := C.edgeStart i
   let q := C.edgeEnd i
-  let a := DiskRayCone.phase O
+  let a := DiskCovering.Geometry.CentralPatch.DiskRayCone.phase O
   let A := angle O p
   let B := angle O q
   let W := (A+B)/(2*Real.pi)
-  have hR : 0 ≤ Residual.U := by norm_num [Residual.U]
-  have hO : Residual.U < length O := C.outside_witness_avoids_origin i
-  have hp := RelativeLiftAngle.projection_pos_of_disk hR hO (C.outside_witness_rods i).1
-  have hq := RelativeLiftAngle.projection_pos_of_disk hR hO (C.outside_witness_rods i).2.1
-  have hA := RelativeLiftAngle.angle_eq_abs_lift (hR.trans_lt hO) hp
-  have hB := RelativeLiftAngle.angle_eq_abs_lift (hR.trans_lt hO) hq
+  have hR : 0 ≤ DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
+  have hO : DiskCovering.N22.Lower.Residual.U < length O := C.outside_witness_avoids_origin i
+  have hp := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hR hO (C.outside_witness_rods i).1
+  have hq := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hR hO (C.outside_witness_rods i).2.1
+  have hA := DiskCovering.Geometry.Wheel.RelativeLiftAngle.angle_eq_abs_lift (hR.trans_lt hO) hp
+  have hB := DiskCovering.Geometry.Wheel.RelativeLiftAngle.angle_eq_abs_lift (hR.trans_lt hO) hq
   have hW : W ∈ Icc (0 : ℝ) 1 := by
     have ha := angle_mem_Icc O p
     have hb := angle_mem_Icc O q
@@ -117,11 +118,11 @@ theorem edgeWidth_le_endpoint_angles (i : Fin C.cycle.length) :
       dsimp [A,B]
       linarith [ha.2,hb.2]
   have hbound : C.edgeWidth i ≤ W := by
-    apply DirectionalMeasure.width_le_cap (C.edgeDirections_subset i)
-      (AngularSegment.segmentCapCenter_mem p q a) hW
+    apply DiskCovering.N22.Lower.Geometry.DirectionalMeasure.width_le_cap (C.edgeDirections_subset i)
+      (DiskCovering.Geometry.Rod.AngularSegment.segmentCapCenter_mem p q a) hW
     intro u hu
     obtain ⟨_,t,«λ»,ht0,ht1,«hλ»,hpoint⟩ := hu
-    apply AngularSegment.segment_cap hp hq ht0 ht1 «hλ» hpoint
+    apply DiskCovering.Geometry.Rod.AngularSegment.segment_cap hp hq ht0 ht1 «hλ» hpoint
     · exact hA.symm.le
     · exact hB.symm.le
     · have he : A+B=2*Real.pi*W := by
@@ -137,11 +138,11 @@ direction set.  In particular, no consecutivity of a double owner is used. -/
 theorem ownerWidth_le_mixed (j : Fin C.K) (b : Fin C.cycle.length → ℝ)
     (hb : ∀ i ∈ C.supportFiber j, C.edgeWidth i ≤ b i)
     {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) :
-    C.ownerWidth j ≤ (1-τ)*Residual.capacity .repeated (D.arc (C.usedOwner j))+
+    C.ownerWidth j ≤ (1-τ)*DiskCovering.N22.Lower.Residual.capacity .repeated ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j))+
       τ*(∑ i ∈ C.supportFiber j, b i) :=
-  DirectionalMeasure.width_le_convex (C.ownerWidth_le_repeated j)
+  DiskCovering.N22.Lower.Geometry.DirectionalMeasure.width_le_convex (C.ownerWidth_le_repeated j)
     (C.ownerWidth_le_sum_bounds j b hb) hτ0 hτ1
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

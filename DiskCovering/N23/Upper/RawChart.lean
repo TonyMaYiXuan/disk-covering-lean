@@ -11,6 +11,8 @@ from unit vectors and circle intersections; the seventeenth is the axis rod.
 The remaining seam is explicitly primitive number 15. -/
 
 namespace DiskCovering.N23.Upper
+open Geometry.Circle (mirror)
+open Geometry.Basic (sqNorm vadd vsub)
 
 structure RawChart where
   r : ℝ
@@ -39,36 +41,58 @@ def P17 (q : RawChart) : Point := vadd (q.w 4) q.re
 def P11 (q : RawChart) : Point := vsub (q.w 2) q.b
 
 def center (q : RawChart) : Fin 23 → Point :=
-  ![mirror q.M2, q.M2, q.M0, mirror q.M1, q.M1,
-    mirror q.M3, q.C, q.M3, q.p8, mirror q.p8,
-    q.P10, q.P11, mirror q.P17, mirror q.P11, mirror q.P10,
-    q.p15, mirror q.p15, q.P17, q.p18, mirror q.p18,
-    mirror q.P21, q.P21, q.P22]
+  fun i =>
+  match i.val with
+  | 0 => mirror q.M2
+  | 1 => q.M2
+  | 2 => q.M0
+  | 3 => mirror q.M1
+  | 4 => q.M1
+  | 5 => mirror q.M3
+  | 6 => q.C
+  | 7 => q.M3
+  | 8 => q.p8
+  | 9 => mirror q.p8
+  | 10 => q.P10
+  | 11 => q.P11
+  | 12 => mirror q.P17
+  | 13 => mirror q.P11
+  | 14 => mirror q.P10
+  | 15 => q.p15
+  | 16 => mirror q.p15
+  | 17 => q.P17
+  | 18 => q.p18
+  | 19 => mirror q.p18
+  | 20 => mirror q.P21
+  | 21 => q.P21
+  | _ => q.P22
 
 def face (q : RawChart) : Fin 23 → Point :=
-  ![q.Q12,
-    vadd q.C q.a,
-    vadd q.Q12 (2*q.a.1,0),
-    vadd q.M0 q.re,
-    mirror (vadd q.P10 q.re),
-    mirror q.Q23,
-    mirror (vsub q.M3 q.re),
-    mirror (vadd q.P21 q.re),
-    mirror (vsub q.M2 q.re),
-    vadd q.P10 q.re,
-    vsub q.p15 q.b,
-    vadd q.M2 q.a,
-    mirror (vadd q.Q12 (2*q.a.1,0)),
-    mirror (vadd q.M2 q.a),
-    mirror q.Q12,
-    mirror (vadd q.C q.a),
-    mirror (vsub q.p15 q.b),
-    vadd q.P21 q.re,
-    vsub q.M2 q.re,
-    vsub q.M3 q.re,
-    vadd q.P22 q.re,
-    q.Q23,
-    vsub q.C q.re]
+  fun i =>
+  match i.val with
+  | 0 => q.Q12
+  | 1 => vadd q.C q.a
+  | 2 => vadd q.Q12 (2*q.a.1,0)
+  | 3 => vadd q.M0 q.re
+  | 4 => mirror (vadd q.P10 q.re)
+  | 5 => mirror q.Q23
+  | 6 => mirror (vsub q.M3 q.re)
+  | 7 => mirror (vadd q.P21 q.re)
+  | 8 => mirror (vsub q.M2 q.re)
+  | 9 => vadd q.P10 q.re
+  | 10 => vsub q.p15 q.b
+  | 11 => vadd q.M2 q.a
+  | 12 => mirror (vadd q.Q12 (2*q.a.1,0))
+  | 13 => mirror (vadd q.M2 q.a)
+  | 14 => mirror q.Q12
+  | 15 => mirror (vadd q.C q.a)
+  | 16 => mirror (vsub q.p15 q.b)
+  | 17 => vadd q.P21 q.re
+  | 18 => vsub q.M2 q.re
+  | 19 => vsub q.M3 q.re
+  | 20 => vadd q.P22 q.re
+  | 21 => q.Q23
+  | _ => vsub q.C q.re
 
 def boundary (q : RawChart) : Fin 15 → Point :=
   ![q.w 0,q.w 1,q.w 2,q.w 3,q.w 4,q.w 5,q.w 6,
@@ -81,23 +105,25 @@ def node (q : RawChart) (i : Fin 61) : Point :=
   else q.boundary ⟨i.val-46,by omega⟩
 
 def primitiveVector (q : RawChart) : Fin 17 → Point :=
-  ![q.a,
-    q.b,
-    vsub (q.w 6) q.P22,
-    vsub (q.w 5) q.P21,
-    vsub (q.w 4) q.P10,
-    vsub (q.w 3) q.P17,
-    vsub q.p15 (vadd q.M2 q.a),
-    vsub (q.w 3) q.p15,
-    vsub (q.w 2) q.p15,
-    vsub (q.w 1) q.P11,
-    vsub q.p8 (vadd q.Q12 (2*q.a.1,0)),
-    vsub (q.w 1) q.p8,
-    vsub (q.w 0) q.p8,
-    vsub q.p18 (1,0),
-    vsub q.p18 (vadd q.M0 q.re),
-    vsub q.p18 (q.w 0),
-    q.re]
+  fun i =>
+  match i.val with
+  | 0 => q.a
+  | 1 => q.b
+  | 2 => vsub (q.w 6) q.P22
+  | 3 => vsub (q.w 5) q.P21
+  | 4 => vsub (q.w 4) q.P10
+  | 5 => vsub (q.w 3) q.P17
+  | 6 => vsub q.p15 (vadd q.M2 q.a)
+  | 7 => vsub (q.w 3) q.p15
+  | 8 => vsub (q.w 2) q.p15
+  | 9 => vsub (q.w 1) q.P11
+  | 10 => vsub q.p8 (vadd q.Q12 (2*q.a.1,0))
+  | 11 => vsub (q.w 1) q.p8
+  | 12 => vsub (q.w 0) q.p8
+  | 13 => vsub q.p18 (1,0)
+  | 14 => vsub q.p18 (vadd q.M0 q.re)
+  | 15 => vsub q.p18 (q.w 0)
+  | _ => q.re
 
 def primitiveSquared (q : RawChart) (i : Fin 17) : ℝ := sqNorm (q.primitiveVector i)
 

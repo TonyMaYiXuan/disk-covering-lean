@@ -4,9 +4,9 @@ public import DiskCovering.N26.Lower.Residual.StarGroupTables
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.GroupCircle
+namespace DiskCovering.N26.Lower.Residual.Star.GroupCircle
 
-open Six
+open DiskCovering.N26.Lower.Residual.Star.Six
 open scoped Classical BigOperators
 noncomputable section
 
@@ -28,10 +28,10 @@ def Price.upper {n : ℕ} (r : Price) (near marked : Fin n → Bool) : ℚ :=
   10*r.base.unused+(∑ i, (r.limit (role near marked i false)+r.limit (role near marked i true)))/2
 
 def Price.gap {n : ℕ} (r : Price) (near marked : Fin n → Bool) : Prop :=
-  r.upper near marked<Row.piLo*(r.base.total+r.group)
+  r.upper near marked<Six.Row.piLo*(r.base.total+r.group)
 
 instance {n : ℕ} (r : Price) (near marked : Fin n → Bool) : Decidable (r.gap near marked) := by
   unfold Price.gap; infer_instance
 
 end
-end DiskCovering.N26.Residual.Star.GroupCircle
+end DiskCovering.N26.Lower.Residual.Star.GroupCircle

@@ -13,7 +13,7 @@ meta import DiskCovering.Exact.Matrix.HarmonicResponse
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! Exact positive KKT multipliers for the same four-variable root.
 
@@ -23,10 +23,11 @@ reflection projections of the exact residual projector.  Only small
 rational interval gates enter the proof; numerical residuals are used
 solely for invertibility and enclosure, never as exact stationarity.
 -/
-namespace DiskCovering.N23.Candidate.KKTCompletion
+namespace DiskCovering.N23.Lower.Candidate.KKTCompletion
+open Root (boundary faceWitness)
 open scoped BigOperators Matrix
-open DiskCovering.Interval IntervalMatrixPositive HarmonicResponse
-open KKTInput ContactMechanics GeometryBounds ContactBounds
+open Exact.Interval Energy.Graph.IntervalMatrixPositive Exact.Matrix.HarmonicResponse
+open DiskCovering.N23.Lower.Candidate.KKTInput DiskCovering.N23.Lower.Candidate.ContactMechanics DiskCovering.N23.Lower.Candidate.GeometryBounds DiskCovering.N23.Lower.Candidate.ContactBounds
 noncomputable section
 
 def split : Fin 38 ⊕ Fin 8 ≃ Fin 46 where
@@ -44,7 +45,7 @@ def split : Fin 38 ⊕ Fin 8 ≃ Fin 46 where
 
 noncomputable def A : Matrix (Fin 46) (Fin 38) ℝ :=
   augmented centers faceWitness boundary
-noncomputable def S : Matrix (Fin 38) (Fin 38) ℝ := KKTLinear.selected split A
+noncomputable def S : Matrix (Fin 38) (Fin 38) ℝ := DiskCovering.N23.Lower.Candidate.KKTLinear.selected split A
 def B : Matrix (Fin 38) (Fin 38) ℝ := fun i j => (inverseProposal i j : ℝ)
 def target (i : Fin 46) : ℝ := if i = 45 then 1 else 0
 
@@ -71,7 +72,7 @@ private def outerPrices (c : Fin 23 → PointBox) (q : Fin 15 → PointBox)
     (b : Fin 15) : Fin 2 → Bounds :=
   let x := c (boundaryOwner b 0)
   let y := c (boundaryOwner b 1)
-  let t := ContactBounds.tangentBox (q b)
+  let t := DiskCovering.N23.Lower.Candidate.ContactBounds.tangentBox (q b)
   let alpha := mulBounds (negBounds (dotBox y t)) (inverseBox (dotBox (subPoint x y) t))
   ![alpha, subBounds (pointBounds 1) alpha]
 
@@ -92,18 +93,18 @@ private def flatAt (boxes : Fin 23 → PointBox) (k : Fin 46) : Bounds :=
   if k.val % 2 = 0 then (boxes ⟨k.val/2,by omega⟩).1 else (boxes ⟨k.val/2,by omega⟩).2
 
 private theorem flatAt_eq (boxes : Fin 23 → PointBox) (j : Fin 45) :
-    flatAt boxes (Constraints.sourceCoordinate j) = flattenBox boxes j := rfl
+    flatAt boxes (DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate j) = flattenBox boxes j := rfl
 
 @[no_expose] def contactArray : Array (Array Bounds) :=
   let c := (Vector.ofFn centerBox).get
   let q := (Vector.ofFn faceWitnessBox).get
   let z := (Vector.ofFn boundaryBox).get
-  let fo := (FiniteTable.materialize faceOwner).get
-  let bo := (FiniteTable.materialize boundaryOwner).get
-  let coord := (Vector.ofFn Constraints.sourceCoordinate).get
-  let fp := (FiniteTable.materialize (facePrices c q)).get
-  let op := (FiniteTable.materialize (outerPrices c z)).get
-  let gradients := FiniteTable.materialize fun (k : Fin 38) (i : Fin 23) =>
+  let fo := (Exact.Certificate.FiniteTable.materialize faceOwner).get
+  let bo := (Exact.Certificate.FiniteTable.materialize boundaryOwner).get
+  let coord := (Vector.ofFn DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate).get
+  let fp := (Exact.Certificate.FiniteTable.materialize (facePrices c q)).get
+  let op := (Exact.Certificate.FiniteTable.materialize (outerPrices c z)).get
+  let gradients := Exact.Certificate.FiniteTable.materialize fun (k : Fin 38) (i : Fin 23) =>
     if h : k.val < 23 then
       let f : Fin 23 := ⟨k.val,h⟩
       gradientAt (c i) (fo f) (fp f) (q f) i
@@ -111,11 +112,11 @@ private theorem flatAt_eq (boxes : Fin 23 → PointBox) (j : Fin 45) :
       let b : Fin 15 := ⟨k.val - 23,by omega⟩
       gradientAt (c i) (bo b) (op b) (z b) i
   rectangleData fun (i : Fin 46) k => if h : i.val < 45 then
-    Rounded.outward (10^60) (flatAt (gradients.get k) (coord ⟨i.val,h⟩))
+    Exact.Interval.Rounded.outward (10^60) (flatAt (gradients.get k) (coord ⟨i.val,h⟩))
     else pointBounds 1
 
 private theorem contactArray_eq : contactArray = rectangleData augmentedBox := by
-  simp only [contactArray, FiniteTable.vector_get_ofFn, FiniteTable.materialize_get,
+  simp only [contactArray, Exact.Certificate.FiniteTable.vector_get_ofFn, Exact.Certificate.FiniteTable.materialize_get,
     facePrices_eq, outerPrices_eq, gradientAt_eq, flatAt_eq]
   rfl
 
@@ -216,7 +217,7 @@ private theorem defectsCached_eq (contacts : Array (Array Bounds)) (inv : Fin 38
     rectangleRead (defectsCached contacts inv) i j =
       subBounds (pointBounds (if i = j then 1 else 0))
         (sumBounds fun k => scaleBounds (rectangleRead contacts (selectedRow k) j) (inv i k)) := by
-  simp only [defectsCached, rectangleRead_data, FiniteTable.vector_get_ofFn, dotColumn_sparse, sparseDot_eq]
+  simp only [defectsCached, rectangleRead_data, Exact.Certificate.FiniteTable.vector_get_ofFn, dotColumn_sparse, sparseDot_eq]
 
 private def checkSelected (defect : Fin 38 → Fin 38 → Bounds)
     (inv : Fin 38 → Fin 38 → ℚ) : Bool :=
@@ -269,7 +270,7 @@ theorem selectedDefect_contains (i j : Fin 38) :
   · apply sumBounds_contains
     intro k
     have h := scaleBounds_contains (contactBox_contains (selectedRow k) j) (inverseProposal i k)
-    simpa only [B,S,KKTLinear.selected,split_selected,mul_comm] using h
+    simpa only [B,S,DiskCovering.N23.Lower.Candidate.KKTLinear.selected,split_selected,mul_comm] using h
 
 theorem selected_defect : rowNorm (1-B*S) ≤ (defectBound : ℝ) := by
   have hc := selected_conditions
@@ -325,17 +326,17 @@ theorem trueInverseBox_contains (i j : Fin 38) : Contains (trueInverseBox i j) (
   constructor <;> simp only [trueInverseBox,Rat.cast_sub,Rat.cast_add] <;> linarith
 
 noncomputable def projector : Matrix (Fin 46) (Fin 46) ℝ :=
-  KKTLinear.residualProjector split A S⁻¹
+  DiskCovering.N23.Lower.Candidate.KKTLinear.residualProjector split A S⁻¹
 
 theorem projector_left_null : projector*A = 0 :=
-  KKTLinear.projector_left_null split A S⁻¹ selected_left_inverse
+  DiskCovering.N23.Lower.Candidate.KKTLinear.projector_left_null split A S⁻¹ selected_left_inverse
 
 theorem projector_selected (i : Fin 46) (j : Fin 38) :
     projector i (selectedRow j) = (if i = selectedRow j then 1 else 0)-(A*S⁻¹) i j := by
   classical
   have he (k : Fin 38) : selectedRow k = selectedRow j ↔ k = j := by
     rw [← split_selected k, ← split_selected j, split.injective.eq_iff, Sum.inl.injEq]
-  simp [projector,KKTLinear.residualProjector,KKTLinear.restriction,
+  simp [projector,DiskCovering.N23.Lower.Candidate.KKTLinear.residualProjector,DiskCovering.N23.Lower.Candidate.KKTLinear.restriction,
     Matrix.mul_apply,Matrix.sub_apply,Matrix.one_apply,he]
 
 theorem projector_omitted (i : Fin 46) (j : Fin 8) :
@@ -346,7 +347,7 @@ theorem projector_omitted (i : Fin 46) (j : Fin 8) :
     have hs : (Sum.inl k : Fin 38 ⊕ Fin 8) = Sum.inr j :=
       split.injective (show split (Sum.inl k) = split (Sum.inr j) from h)
     cases hs
-  simp [projector,KKTLinear.residualProjector,KKTLinear.restriction,
+  simp [projector,DiskCovering.N23.Lower.Candidate.KKTLinear.residualProjector,DiskCovering.N23.Lower.Candidate.KKTLinear.restriction,
     Matrix.mul_apply,Matrix.sub_apply,Matrix.one_apply,he]
 
 def projectorBox (i u : Fin 46) : Bounds :=
@@ -378,61 +379,68 @@ theorem projectorBox_contains (i u : Fin 46) : Contains (projectorBox i u) (proj
 noncomputable def residualRows : Matrix (Fin 8) (Fin 46) ℝ :=
   fun i u => projector (omittedRow i) u
 noncomputable def oddRows : Matrix (Fin 8) (Fin 46) ℝ :=
-  residualRows-residualRows*Reflection.D
+  residualRows-residualRows*DiskCovering.N23.Lower.Candidate.Reflection.D
 
 theorem residualRows_left_null : residualRows*A = 0 := by
   ext i k
   exact congrFun (congrFun projector_left_null (omittedRow i)) k
 
 theorem oddRows_left_null : oddRows*A = 0 :=
-  KKTLinear.odd_left_null A Reflection.D Reflection.P residualRows
-    residualRows_left_null Reflection.matrix_equivariance
+  DiskCovering.N23.Lower.Candidate.KKTLinear.odd_left_null A DiskCovering.N23.Lower.Candidate.Reflection.D DiskCovering.N23.Lower.Candidate.Reflection.P residualRows
+    residualRows_left_null DiskCovering.N23.Lower.Candidate.Reflection.matrix_equivariance
 
-theorem reflection_target : Reflection.D.mulVec target = target := by
+theorem reflection_target : DiskCovering.N23.Lower.Candidate.Reflection.D.mulVec target = target := by
   funext i
-  have h : Reflection.D.mulVec target i = Reflection.rowSign i*target (Reflection.rowPermutation i) := by
-    simp [Matrix.mulVec,dotProduct,Reflection.D,ite_mul]
+  have h : DiskCovering.N23.Lower.Candidate.Reflection.D.mulVec target i = DiskCovering.N23.Lower.Candidate.Reflection.rowSign i*target (DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation i) := by
+    simp [Matrix.mulVec,dotProduct,DiskCovering.N23.Lower.Candidate.Reflection.D,ite_mul]
   rw [h]
-  fin_cases i <;> norm_num [target,Reflection.rowPermutation,Reflection.rowSign]
+  have h45p : DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation 45 = 45 := by decide +kernel
+  have h45s : DiskCovering.N23.Lower.Candidate.Reflection.rowSignInt 45 = 1 := by decide +kernel
+  have hne : ∀ k : Fin 46, k ≠ 45 → DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation k ≠ 45 := by decide +kernel
+  by_cases hi : i = 45
+  · subst hi
+    simp [target, h45p, DiskCovering.N23.Lower.Candidate.Reflection.rowSign, h45s]
+  · simp [target, hi, hne i hi]
 
 theorem oddRows_target : oddRows.mulVec target = 0 :=
-  KKTLinear.odd_target_zero residualRows Reflection.D target reflection_target
+  DiskCovering.N23.Lower.Candidate.KKTLinear.odd_target_zero residualRows DiskCovering.N23.Lower.Candidate.Reflection.D target reflection_target
 
 theorem oddRows_entry (i : Fin 8) (u : Fin 46) :
     oddRows i u = projector (omittedRow i) u-
-      projector (omittedRow i) (Reflection.rowPermutation u)*Reflection.rowSign u := by
-  have hiff (v : Fin 46) : Reflection.rowPermutation v = u ↔ v = Reflection.rowPermutation u := by
+      projector (omittedRow i) (DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation u)*DiskCovering.N23.Lower.Candidate.Reflection.rowSign u := by
+  have hiff (v : Fin 46) : DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation v = u ↔ v = DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation u := by
     constructor
     · intro h
-      have hh := congrArg Reflection.rowPermutation h
-      simpa only [Reflection.row_involution] using hh
+      have hh := congrArg DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation h
+      simpa only [DiskCovering.N23.Lower.Candidate.Reflection.row_involution] using hh
     · intro h
-      rw [h,Reflection.row_involution]
-  simp [oddRows,residualRows,Matrix.sub_apply,Matrix.mul_apply,Reflection.D,
-    hiff,mul_ite,Reflection.rowSign_permutation]
+      rw [h,DiskCovering.N23.Lower.Candidate.Reflection.row_involution]
+  simp [oddRows,residualRows,Matrix.sub_apply,Matrix.mul_apply,DiskCovering.N23.Lower.Candidate.Reflection.D,
+    hiff,mul_ite,DiskCovering.N23.Lower.Candidate.Reflection.rowSign_permutation]
 
-theorem rowSign_cast (u : Fin 46) : (rowSignQ u : ℝ) = Reflection.rowSign u := by
-  fin_cases u <;> norm_num [rowSignQ,Reflection.rowSign]
+theorem rowSign_cast (u : Fin 46) : (rowSignQ u : ℝ) = DiskCovering.N23.Lower.Candidate.Reflection.rowSign u := by
+  have h : ∀ k : Fin 46, rowSignQ k = (DiskCovering.N23.Lower.Candidate.Reflection.rowSignInt k : ℚ) := by decide +kernel
+  simpa [DiskCovering.N23.Lower.Candidate.Reflection.rowSign] using congrArg (Rat.cast : ℚ → ℝ) (h u)
 
 def oddBox (i : Fin 8) (u : Fin 46) : Bounds :=
   subBounds (projectorBox (omittedRow i) u)
-    (scaleBounds (projectorBox (omittedRow i) (Reflection.rowPermutation u)) (rowSignQ u))
+    (scaleBounds (projectorBox (omittedRow i) (DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation u)) (rowSignQ u))
 
 theorem oddBox_contains (i : Fin 8) (u : Fin 46) : Contains (oddBox i u) (oddRows i u) := by
   rw [oddRows_entry]
   have h := subBounds_contains (projectorBox_contains (omittedRow i) u)
-    (scaleBounds_contains (projectorBox_contains (omittedRow i) (Reflection.rowPermutation u)) (rowSignQ u))
+    (scaleBounds_contains (projectorBox_contains (omittedRow i) (DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation u)) (rowSignQ u))
   simpa only [oddBox,rowSign_cast] using h
 
 noncomputable def leftRows : Matrix (Fin 8) (Fin 46) ℝ :=
-  fun i u => if h : i.val < 3 then RootContactKernel.tangent ⟨i.val,h⟩ u
+  fun i u => if h : i.val < 3 then DiskCovering.N23.Lower.Candidate.RootContactKernel.tangent ⟨i.val,h⟩ u
     else oddRows (oddSource ⟨i.val-3,by omega⟩) u
 
 theorem leftRows_left_null : leftRows*A = 0 := by
   ext i k
   change (∑ u, leftRows i u*A u k) = 0
   by_cases hi : i.val < 3
-  · have h := RootContactKernel.tangent_left_kernel ⟨i.val,hi⟩ k
+  · have h := DiskCovering.N23.Lower.Candidate.RootContactKernel.tangent_left_kernel ⟨i.val,hi⟩ k
     simp only [leftRows,dite_eq_left hi,A]
     convert h using 1
     apply Finset.sum_congr rfl
@@ -442,8 +450,8 @@ theorem leftRows_left_null : leftRows*A = 0 := by
     exact congrFun (congrFun oddRows_left_null (oddSource ⟨i.val-3,by omega⟩)) k
 
 theorem tangent_target (j : Fin 3) :
-    (∑ u : Fin 46, RootContactKernel.tangent j u*target u) = 0 := by
-  simp [target,mul_ite,RootContactKernel.tangent_normalization]
+    (∑ u : Fin 46, DiskCovering.N23.Lower.Candidate.RootContactKernel.tangent j u*target u) = 0 := by
+  simp [target,mul_ite,DiskCovering.N23.Lower.Candidate.RootContactKernel.tangent_normalization]
 
 theorem leftRows_target : leftRows.mulVec target = 0 := by
   funext i
@@ -459,8 +467,8 @@ def tangentBox (j : Fin 3) (u : Fin 46) : Bounds :=
     flattenBox (centerDerivativeBox j.succ) ⟨u.val,h⟩ else pointBounds 0
 
 theorem tangentBox_contains (j : Fin 3) (u : Fin 46) :
-    Contains (tangentBox j u) (RootContactKernel.tangent j u) := by
-  unfold tangentBox RootContactKernel.tangent Constraints.tangent
+    Contains (tangentBox j u) (DiskCovering.N23.Lower.Candidate.RootContactKernel.tangent j u) := by
+  unfold tangentBox DiskCovering.N23.Lower.Candidate.RootContactKernel.tangent DiskCovering.N23.Lower.Candidate.Constraints.tangent
   split_ifs
   · exact flattenBox_contains _ _
       (centerDerivativeBox_contains Root.exactRoot Root.exactRoot_isRoot.1 j.succ) _
@@ -477,7 +485,7 @@ theorem leftRowsBox_contains (i : Fin 8) (u : Fin 46) :
   · exact tangentBox_contains _ _
   · exact oddBox_contains _ _
 
-noncomputable def Q : Matrix (Fin 8) (Fin 8) ℝ := KKTLinear.remaining split leftRows
+noncomputable def Q : Matrix (Fin 8) (Fin 8) ℝ := DiskCovering.N23.Lower.Candidate.KKTLinear.remaining split leftRows
 def Qproposal : Matrix (Fin 8) (Fin 8) ℝ := fun i j => (completionInverseProposal i j : ℝ)
 
 def completionDefectBox (i j : Fin 8) : Bounds :=
@@ -499,7 +507,7 @@ private def omittedReflection (j : Fin 8) : Fin 46 × ℚ :=
     Vector (Fin 46 × ℚ) 8).get j
 
 private theorem omittedReflection_eq (j : Fin 8) :
-    omittedReflection j = (Reflection.rowPermutation (omittedRow j), rowSignQ (omittedRow j)) := by
+    omittedReflection j = (DiskCovering.N23.Lower.Candidate.Reflection.rowPermutation (omittedRow j), rowSignQ (omittedRow j)) := by
   fin_cases j <;> decide +kernel
 
 private def leftRowsRead (contact : Fin 46 → Fin 38 → Bounds) (i j : Fin 8) : Bounds :=
@@ -544,7 +552,7 @@ theorem completionDefect_contains (i j : Fin 8) :
   · apply sumBounds_contains
     intro k
     have h := scaleBounds_contains (leftRowsBox_contains k (omittedRow j)) (completionInverseProposal i k)
-    simpa only [Qproposal,Q,KKTLinear.remaining,split_omitted,mul_comm] using h
+    simpa only [Qproposal,Q,DiskCovering.N23.Lower.Candidate.KKTLinear.remaining,split_omitted,mul_comm] using h
 
 theorem completion_isUnit : IsUnit Q := by
   apply isUnit_of_inverse_residual Q Qproposal (η := 1/2) ?_ (by norm_num)
@@ -570,13 +578,13 @@ theorem selected_target (i : Fin 38) : target (selectedRow i) = if i = 0 then 1 
         (show split (Sum.inl i) = split (Sum.inl 0) from hit.trans first.symm)))
     simp [target, hi, away]
 
-theorem solution_eq_multiplier : KKTLinear.solution split S⁻¹ target = multiplier := by
+theorem solution_eq_multiplier : DiskCovering.N23.Lower.Candidate.KKTLinear.solution split S⁻¹ target = multiplier := by
   funext i
-  simp [KKTLinear.solution,split_selected,selected_target,Matrix.mulVec,dotProduct,mul_ite,multiplier]
+  simp [DiskCovering.N23.Lower.Candidate.KKTLinear.solution,split_selected,selected_target,Matrix.mulVec,dotProduct,mul_ite,multiplier]
 
 theorem full_equation : A.mulVec multiplier = target := by
   rw [← solution_eq_multiplier]
-  exact KKTLinear.full_system split A S⁻¹ leftRows Q⁻¹ target
+  exact DiskCovering.N23.Lower.Candidate.KKTLinear.full_system split A S⁻¹ leftRows Q⁻¹ target
     selected_right_inverse leftRows_left_null leftRows_target
     (Matrix.nonsing_inv_mul Q (Q.isUnit_iff_isUnit_det.mp completion_isUnit))
 
@@ -596,4 +604,4 @@ theorem multiplier_sum : (∑ i, multiplier i) = 1 := by
   simpa [A,augmented,Matrix.mulVec,dotProduct,target] using h
 
 end
-end DiskCovering.N23.Candidate.KKTCompletion
+end DiskCovering.N23.Lower.Candidate.KKTCompletion

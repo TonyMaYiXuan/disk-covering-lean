@@ -14,9 +14,10 @@ has no actual nonowner neighbor: its complete physical link carries
 coefficient one, while every selected face belongs to the owner-only
 short-side filling.
 -/
-namespace DiskCovering.N27.Residual.OwnerArcFilling
+namespace DiskCovering.N27.Lower.Residual.OwnerArcFilling
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteTriangleFan
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteTriangleFan DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -47,18 +48,18 @@ theorem pair_indicator_eval (a b u v : Fin C.ownerCycle.count)
       change s(C.ownerCycle.owner a,C.ownerCycle.owner b)=e.val
       rw [he]
       exact (owner_pair_eq_iff C a b u v).mpr h
-  simp only [ActualCompetitor.edgeIndicator,hiff]
+  simp only [Classification.ActualCompetitor.edgeIndicator,hiff]
 
 theorem pathChain_eval (start u v : Fin C.ownerCycle.count) (length : ℕ)
     (e : ActualEdge C.centers)
     (he : e.val=s(C.ownerCycle.owner u,C.ownerCycle.owner v)) :
-    pathChain C start length e=OwnerArcData.pathCoefficient start u v length := by
+    pathChain C start length e=DiskCovering.N27.Lower.Residual.OwnerArcData.pathCoefficient start u v length := by
   induction length with
   | zero => rfl
   | succ length ih =>
       change pathChain C start length e+C.edgeIndicator (stepEdge C start length) e=
-        OwnerArcData.pathCoefficient start u v length+
-          if s(OwnerArcData.point start length,OwnerArcData.point start (length+1))=s(u,v)
+        DiskCovering.N27.Lower.Residual.OwnerArcData.pathCoefficient start u v length+
+          if s(DiskCovering.N27.Lower.Residual.OwnerArcData.point start length,DiskCovering.N27.Lower.Residual.OwnerArcData.point start (length+1))=s(u,v)
             then 1 else 0
       rw [ih]
       congr 1
@@ -69,7 +70,7 @@ theorem closedChain_eval (start : Fin C.ownerCycle.count) (length : ℕ)
     (chord : (actualLinkSkeleton C.centers).Adj (site C start 0) (site C start length))
     (u v : Fin C.ownerCycle.count) (e : ActualEdge C.centers)
     (he : e.val=s(C.ownerCycle.owner u,C.ownerCycle.owner v)) :
-    closedChain C start length chord e=OwnerArcData.coefficient start length u v := by
+    closedChain C start length chord e=DiskCovering.N27.Lower.Residual.OwnerArcData.coefficient start length u v := by
   change pathChain C start length e+C.edgeIndicator
       (C.actualPairEdge (site C start 0) (site C start length) chord) e=_
   rw [pathChain_eval C start u v length e he]
@@ -82,7 +83,7 @@ theorem arc_site_injective (hB : C.ownerCycle.count≤18)
     (hlt : length<C.ownerCycle.count) :
     Function.Injective (fun j : Fin (length+1) => site C start j.val) := by
   intro i j he
-  exact OwnerArcData.point_injective hB hl hlt start
+  exact DiskCovering.N27.Lower.Residual.OwnerArcData.point_injective hB hl hlt start
     (C.ownerCycle.owner_injective he)
 
 theorem step_chain_one (hB : C.ownerCycle.count≤18)
@@ -98,17 +99,17 @@ theorem step_chain_one (hB : C.ownerCycle.count≤18)
   have hring : ringPair u v := by
     left
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     exact Nat.mod_eq_of_lt v.isLt
-  exact (OwnerArcData.coefficient_ring hB hl hlower hlt start u v huv).trans
+  exact (DiskCovering.N27.Lower.Residual.OwnerArcData.coefficient_ring hB hl hlower hlt start u v huv).trans
     (ite_eq_left hring)
 
 theorem stepEdge_boundary (start : Fin C.ownerCycle.count) (j : ℕ) :
     (stepEdge C start j).val.toFinset∈C.ownerBoundaryPairs := by
   apply Finset.mem_image.mpr
   refine ⟨index C start j,Finset.mem_univ _,?_⟩
-  simp only [stepEdge,ActualCompetitor.actualPairEdge,Sym2.toFinset_mk_eq,site,index_succ,
-    RadialBoundaryCycle.BoundaryCycle.boundaryEdge]
+  simp only [stepEdge,Classification.ActualCompetitor.actualPairEdge,Sym2.toFinset_mk_eq,site,index_succ,
+    DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge]
 
 theorem pathChain_zero_nonboundary (start : Fin C.ownerCycle.count) (length : ℕ)
     (e : ActualEdge C.centers) (hn : e.val.toFinset∉C.ownerBoundaryPairs) :
@@ -121,7 +122,7 @@ theorem pathChain_zero_nonboundary (start : Fin C.ownerCycle.count) (length : �
         exact hn (he ▸ stepEdge_boundary C start length)
       change pathChain C start length e+C.edgeIndicator (stepEdge C start length) e=0
       rw [ih]
-      simp only [ActualCompetitor.edgeIndicator,hne,ite_false,add_zero]
+      simp only [Classification.ActualCompetitor.edgeIndicator,hne,ite_false,add_zero]
 
 theorem interior_chain_zero_nonboundary (hB : C.ownerCycle.count≤18)
     (start : Fin C.ownerCycle.count) {length j : ℕ} (hl : length≤4)
@@ -145,7 +146,7 @@ theorem interior_chain_zero_nonboundary (hB : C.ownerCycle.count≤18)
     omega
   have hout : site C start j∉
       (C.actualPairEdge (site C start 0) (site C start length) chord).val := by
-    simp only [ActualCompetitor.actualPairEdge,Sym2.mem_iff,not_or]
+    simp only [Classification.ActualCompetitor.actualPairEdge,Sym2.mem_iff,not_or]
     exact ⟨hne₀,hneL⟩
   change pathChain C start length e+C.edgeIndicator _ e=0
   rw [pathChain_zero_nonboundary C start length e hn,
@@ -171,8 +172,8 @@ theorem interior_face_coeff_one (hB : C.ownerCycle.count≤18)
   have hconstant := F.coeff_constant_at_except_boundary (site C start j)
     (fun a hadj hn => interior_chain_zero_nonboundary C hB start hl hlt hj0 hjl chord
       (C.actualPairEdge (site C start j) a hadj)
-      (by simp [ActualCompetitor.actualPairEdge])
-      (by simpa only [ActualCompetitor.actualPairEdge,Sym2.toFinset_mk_eq] using hn))
+      (by simp [Classification.ActualCompetitor.actualPairEdge])
+      (by simpa only [Classification.ActualCompetitor.actualPairEdge,Sym2.toFinset_mk_eq] using hn))
     f g hjf hjg
   have hg : F.coeff g=1 := by
     rw [F.boundaryFace_coeff (index C start j)]
@@ -184,7 +185,7 @@ theorem interior_face_coeff_one (hB : C.ownerCycle.count≤18)
         (C.ownerCycle.owner (C.ownerCycle.next (index C start j)))
           (C.ownerCycle_step_adjacent (index C start j))=stepEdge C start j := by
       apply Subtype.ext
-      simp only [ActualCompetitor.actualPairEdge,stepEdge,site,index_succ]
+      simp only [Classification.ActualCompetitor.actualPairEdge,stepEdge,site,index_succ]
     rw [hedge]
     exact step_chain_one C hB start hl hlower hlt chord ⟨j,hjl⟩
   exact hconstant.trans hg
@@ -229,7 +230,7 @@ theorem interior_not_support (hB : C.ownerCycle.count≤18)
     C.actualBoundary.support q≠site C start j := by
   intro he
   let v := C.actualBoundary.vertex q
-  have hv : v∉C.owners := TwoLayerBoundaryCount.mem_interiorSites.mp
+  have hv : v∉C.owners := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp
     (C.block_subset_nonowners (Finset.mem_inter.mp (C.actualBoundary.vertex_mem q)).1)
   let f := C.actualBoundary.outsideFace q
   have hoF : C.actualBoundary.support q∈f.val := by rw [C.actualBoundary.outside_vertices]; simp
@@ -242,4 +243,4 @@ theorem interior_not_support (hB : C.ownerCycle.count≤18)
 
 
 end
-end DiskCovering.N27.Residual.OwnerArcFilling
+end DiskCovering.N27.Lower.Residual.OwnerArcFilling

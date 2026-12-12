@@ -14,7 +14,7 @@ nonzero tangent coefficient.  The owner switch is proved where the actual
 Voronoi cells are constructed.
 -/
 
-namespace DiskCovering.N11.RadialCapCore
+namespace DiskCovering.N11.Lower.Classification.RadialCapCore
 
 noncomputable section
 
@@ -211,4 +211,4 @@ theorem strict_secant_tangent_coefficient_ne_zero
   nlinarith
 
 end
-end DiskCovering.N11.RadialCapCore
+end DiskCovering.N11.Lower.Classification.RadialCapCore

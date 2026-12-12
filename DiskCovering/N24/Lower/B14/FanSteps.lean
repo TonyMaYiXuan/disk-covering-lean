@@ -5,10 +5,14 @@ public import DiskCovering.Geometry.CentralPatch.ShortPocketModTwo
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.OwnerFan
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink CentralRootBlock
-open CentralPatchBoundary VoronoiFaceOrientation BoundaryFaceOrientation
-open FiniteBoundaryIntegral TwoLayerBoundaryCount BoundaryPathSpan
+namespace DiskCovering.N24.Lower.B14.OwnerFan
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Radial.BoundaryFaceOrientation
+open DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.Radial.BoundaryPathSpan
 open scoped Classical
 noncomputable section
 
@@ -46,14 +50,14 @@ private theorem ear_on_chord (hb : D.B=14) (i : Fin D.B)
         D.boundary.owner (D.boundary.next (D.boundary.next i))} ∧
       (D.boundary.owner (D.boundary.next (D.boundary.next i)),D.boundary.owner i)∈
         directedEdges (positiveTriangle f) := by
-  obtain ⟨f,_,_,hf,_,_⟩ := ShortPocketModTwo.original_ear_fill D.boundary D.normalizedCover D.rho_half
+  obtain ⟨f,_,_,hf,_,_⟩ := DiskCovering.Geometry.CentralPatch.ShortPocketModTwo.original_ear_fill D.boundary D.normalizedCover D.rho_half
     D.normalizedCover D.prepared.private_points (by change 4≤D.B; omega) i chord
   have dir := boundary_face_directed D.boundary D.normalizedCover D.rho_half i f
     (by rw [hf]; simp) (by rw [hf]; simp)
   have last : D.boundary.owner (D.boundary.next (D.boundary.next i))∈(positiveTriangle f).vertices := by
     rw [positiveTriangle_vertices,hf]; simp
   have ne := D.boundary.neighbor_labels_ne (by change 2≤D.B; omega) (D.boundary.next i)
-  exact ⟨f,hf,(VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover f)
+  exact ⟨f,hf,(DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover f)
     dir last chord.1 ne.symm).2⟩
 
 /-- Reverse advances cannot occur on a physical shell fan. For a span-two
@@ -74,7 +78,7 @@ theorem directed_step (hR : R≤comparisonRadius) (hb : D.B=14) {i j : Fin D.B}
     exact ⟨step,ear,he⟩
   · have reverse := boundary_face_directed D.boundary D.normalizedCover D.rho_half j f hbf (rev.symm ▸ haf)
     rw [rev] at reverse
-    exact False.elim (CentralPatchIncidence.positive_no_reverse D.normalizedCover f arrow reverse)
+    exact False.elim (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f arrow reverse)
   · obtain ⟨ear,he,back⟩ := ear_on_chord D hb j (by rw [rev]; exact adj)
     rw [rev] at back he
     have eq := directed_edge_unique D.normalizedCover f ear _ arrow back
@@ -91,15 +95,15 @@ outside faces of its two incident rim edges, including across the seam. -/
 theorem end_supports (C : CentralGeometry D) (s : Fin C.rim.size) :
     let P := star D C s
     3≤P.length ∧
-    P.vertex ⟨1,by have := P.length_ge_two; omega⟩ = C.rim.support (VoronoiAnnulusLink.previous C.rim s) ∧
+    P.vertex ⟨1,by have := P.length_ge_two; omega⟩ = C.rim.support (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim s) ∧
     P.vertex ⟨P.length-2,by have := P.length_ge_two; omega⟩ = C.rim.support s := by
   let P := star D C s
-  let u := VoronoiAnnulusLink.previous C.rim s
+  let u := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim s
   let w := finRotate C.rim.size s
   have plen := P.length_ge_two
   let z : Fin (P.length-1) := ⟨0,by omega⟩
   let e : Fin (P.length-1) := ⟨P.length-2,by omega⟩
-  have nxt : finRotate C.rim.size u=s := VoronoiAnnulusLink.next_previous C.rim s
+  have nxt : finRotate C.rim.size u=s := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous C.rim s
   have f₀ := P.face_direction z
   change (C.rim.vertex s,P.vertex ⟨0,_⟩)∈_ at f₀
   rw [P.first_eq] at f₀
@@ -121,7 +125,7 @@ theorem end_supports (C : CentralGeometry D) (s : Fin C.rim.size) :
     have e : k₁=⟨P.length-1,by omega⟩ := Fin.ext (by change (1 : ℕ) = P.length - 1; omega)
     have own := C.rim.support_outer u
     rw [←first,e,P.last_eq] at own
-    exact VoronoiAnnulusLink.vertex_internal C.root C.rim _ own
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim _ own
   let k₂ : Fin P.length := ⟨P.length-2,by omega⟩
   have t : (⟨e.val+1,by have := e.isLt; omega⟩:Fin P.length) = ⟨P.length-1,by omega⟩ :=
     Fin.ext (by change (P.length-2)+1=P.length-1; omega)
@@ -135,7 +139,7 @@ theorem end_supports (C : CentralGeometry D) (s : Fin C.rim.size) :
     have val := congrArg Fin.val same
     change P.length - 1 = P.length - 2 at val
     omega
-  have tail := (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _)
+  have tail := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _)
     (P.face_direction e) mlast d₁ d₂).2
   have eq₁ := directed_edge_unique D.normalizedCover _ _ _ tail (C.rim.outside_edge s)
   have m₂ : P.vertex k₂∈(P.face e).val := by rw [P.face_vertices]; simp [e,k₂]
@@ -163,9 +167,9 @@ theorem star_step (hR : R≤comparisonRadius) (hb : D.B=14) (C : CentralGeometry
   have nj : D.boundary.owner j≠D.boundary.owner i := by
     rw [←b,←a]
     exact P.vertex.injective.ne (fun h=>by have e:=congrArg Fin.val h; change l.val+1=l.val at e; omega)
-  exact directed_step D hR hb _ (VoronoiAnnulusLink.vertex_internal C.root C.rim s) (P.face l)
+  exact directed_step D hR hb _ (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim s) (P.face l)
     (by rw [F]; simp)
-    (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) pin mem ns nj).1
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) pin mem ns nj).1
 
 end
-end DiskCovering.N24.B14.OwnerFan
+end DiskCovering.N24.Lower.B14.OwnerFan

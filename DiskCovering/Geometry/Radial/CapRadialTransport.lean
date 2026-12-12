@@ -11,9 +11,12 @@ Radial truncation of a fixed cap acts on test points. The normalized
 centers, their cell labels and the entire original face-witness table
 are shared with the input cover.
 -/
-namespace DiskCovering.CapRadialTransport
+namespace DiskCovering.Geometry.Radial.CapRadialTransport
+open DiskCovering.Geometry.Basic (blend dot dot_scale_right length sqNorm sqNorm_scale unitDisk_iff vadd vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open DiskCovering.Geometry.Circle (CircularCap exists_blend_of_chord unit_pair_chord_level)
 
-open UnitDiskVoronoi RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization
 
 /-- Cut a ray on the chord line of the cap. -/
 noncomputable def chordFactor (a b x : Point) : ℝ :=
@@ -89,4 +92,4 @@ theorem prepare_fixed {n : ℕ} {c : Fin n → Point} {r U₀ : ℝ}
   exact ⟨σ, d, hs, ht, hd, hn, fun f => f.witness_rods hn.covering hn.no_three_collinear
     hn.no_four_cocircular hn.no_boundary_circumcenter⟩
 
-end DiskCovering.CapRadialTransport
+end DiskCovering.Geometry.Radial.CapRadialTransport

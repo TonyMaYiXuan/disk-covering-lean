@@ -5,15 +5,15 @@ public import DiskCovering.N25.Lower.B16.Plane.Actual
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightOne.Plane.Block003
+namespace DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block003
 
 theorem actual_check : ((fun l : List (ℚ × ℚ) => l.all (fun b => decide (b.1<b.2 ∧ b.2-b.1<1/8)))) ([((-4983/100000),(4983/100000)), ((1649/100000),(1537/20000)), ((491/6250),(12153/100000)), ((14857/100000),(18493/100000)), ((10513/50000),(25601/100000)), ((28027/100000),(31929/100000)), ((34259/100000),(19517/50000)), ((41301/100000),(22681/50000)), ((23791/50000),(26209/50000)), ((27319/50000),(58699/100000)), ((30483/50000),(65741/100000)), ((68071/100000),(71973/100000)), ((74399/100000),(39487/50000)), ((81507/100000),(85143/100000)), ((87847/100000),(5759/6250)), ((18463/20000),(98351/100000))]) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource B16 B16.Plane
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource B16.Plane
 open scoped BigOperators
 
-theorem t0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 0=((15/32) + (-15/16)*P.X 0 + (-7/8)*P.Y 0 + (-13/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have h := theta_zero P
   simp only [half] at h
@@ -21,7 +21,7 @@ theorem t0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   norm_num at h
   linarith only [h]
 
-theorem t1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 1=((15/32) + (1/16)*P.X 0 + (-7/8)*P.Y 0 + (-13/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 0
   have hh : half P 0=P.X 0 := by
@@ -31,7 +31,7 @@ theorem t1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t0 P,step]
 
-theorem t2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 2=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (-13/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 1
   have hh : half P 1=P.Y 0 := by
@@ -41,7 +41,7 @@ theorem t2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t1 P,step]
 
-theorem t3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 3=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 2
   have hh : half P 2=P.X 1 := by
@@ -51,7 +51,7 @@ theorem t3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t2 P,step]
 
-theorem t4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 4=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 3
   have hh : half P 3=P.Y 1 := by
@@ -61,7 +61,7 @@ theorem t4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t3 P,step]
 
-theorem t5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 5=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 4
   have hh : half P 4=P.X 2 := by
@@ -71,7 +71,7 @@ theorem t5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t4 P,step]
 
-theorem t6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 6=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 5
   have hh : half P 5=P.Y 2 := by
@@ -81,7 +81,7 @@ theorem t6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t5 P,step]
 
-theorem t7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 7=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 6
   have hh : half P 6=P.X 3 := by
@@ -91,7 +91,7 @@ theorem t7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t6 P,step]
 
-theorem t8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 8=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 7
   have hh : half P 7=P.Y 3 := by
@@ -101,7 +101,7 @@ theorem t8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t7 P,step]
 
-theorem t9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 9=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 8
   have hh : half P 8=P.X 4 := by
@@ -111,7 +111,7 @@ theorem t9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t8 P,step]
 
-theorem t10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 10=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 9
   have hh : half P 9=P.Y 4 := by
@@ -121,7 +121,7 @@ theorem t10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t9 P,step]
 
-theorem t11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 11=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 10
   have hh : half P 10=P.X 5 := by
@@ -131,7 +131,7 @@ theorem t11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t10 P,step]
 
-theorem t12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 12=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 11
   have hh : half P 11=P.Y 5 := by
@@ -141,7 +141,7 @@ theorem t12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t11 P,step]
 
-theorem t13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 13=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (13/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 12
   have hh : half P 12=P.X 6 := by
@@ -151,7 +151,7 @@ theorem t13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t12 P,step]
 
-theorem t14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 14=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (13/16)*P.X 6 + (7/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 13
   have hh : half P 13=P.Y 6 := by
@@ -161,7 +161,7 @@ theorem t14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t13 P,step]
 
-theorem t15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 15=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (13/16)*P.X 6 + (7/8)*P.Y 6 + (15/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 14
   have hh : half P 14=P.X 7 := by
@@ -171,7 +171,7 @@ theorem t15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t14 P,step]
 
-private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (-4983/100000)≤theta P Finset.univ 0 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -292,7 +292,7 @@ private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t0 P
   linarith only [prices,th]
 
-private theorem bound1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 0≤(4983/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -411,7 +411,7 @@ private theorem bound1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t0 P
   linarith only [prices,th]
 
-private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (1649/100000)≤theta P Finset.univ 1 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -523,7 +523,7 @@ private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t1 P
   linarith only [prices,th]
 
-private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 1≤(1537/20000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -643,7 +643,7 @@ private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t1 P
   linarith only [prices,th]
 
-private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (491/6250)≤theta P Finset.univ 2 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -762,7 +762,7 @@ private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t2 P
   linarith only [prices,th]
 
-private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 2≤(12153/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -884,7 +884,7 @@ private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t2 P
   linarith only [prices,th]
 
-private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (14857/100000)≤theta P Finset.univ 3 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1014,7 +1014,7 @@ private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t3 P
   linarith only [prices,th]
 
-private theorem bound7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 3≤(18493/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1132,7 +1132,7 @@ private theorem bound7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t3 P
   linarith only [prices,th]
 
-private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (10513/50000)≤theta P Finset.univ 4 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1258,7 +1258,7 @@ private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t4 P
   linarith only [prices,th]
 
-private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 4≤(25601/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1385,7 +1385,7 @@ private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t4 P
   linarith only [prices,th]
 
-private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (28027/100000)≤theta P Finset.univ 5 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1504,7 +1504,7 @@ private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t5 P
   linarith only [prices,th]
 
-private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 5≤(31929/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1622,7 +1622,7 @@ private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t5 P
   linarith only [prices,th]
 
-private theorem bound12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (34259/100000)≤theta P Finset.univ 6 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1746,7 +1746,7 @@ private theorem bound12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t6 P
   linarith only [prices,th]
 
-private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 6≤(19517/50000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -1876,7 +1876,7 @@ private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t6 P
   linarith only [prices,th]
 
-private theorem bound14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (41301/100000)≤theta P Finset.univ 7 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2002,7 +2002,7 @@ private theorem bound14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t7 P
   linarith only [prices,th]
 
-private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 7≤(22681/50000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2124,7 +2124,7 @@ private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t7 P
   linarith only [prices,th]
 
-private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (23791/50000)≤theta P Finset.univ 8 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2235,7 +2235,7 @@ private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t8 P
   linarith only [prices,th]
 
-private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 8≤(26209/50000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2348,7 +2348,7 @@ private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t8 P
   linarith only [prices,th]
 
-private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (27319/50000)≤theta P Finset.univ 9 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2468,7 +2468,7 @@ private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t9 P
   linarith only [prices,th]
 
-private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 9≤(58699/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2596,7 +2596,7 @@ private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t9 P
   linarith only [prices,th]
 
-private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (30483/50000)≤theta P Finset.univ 10 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2724,7 +2724,7 @@ private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t10 P
   linarith only [prices,th]
 
-private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 10≤(65741/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2850,7 +2850,7 @@ private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t10 P
   linarith only [prices,th]
 
-private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (68071/100000)≤theta P Finset.univ 11 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -2966,7 +2966,7 @@ private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t11 P
   linarith only [prices,th]
 
-private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 11≤(71973/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3088,7 +3088,7 @@ private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t11 P
   linarith only [prices,th]
 
-private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (74399/100000)≤theta P Finset.univ 12 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3213,7 +3213,7 @@ private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t12 P
   linarith only [prices,th]
 
-private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 12≤(39487/50000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3341,7 +3341,7 @@ private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t12 P
   linarith only [prices,th]
 
-private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (81507/100000)≤theta P Finset.univ 13 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3456,7 +3456,7 @@ private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t13 P
   linarith only [prices,th]
 
-private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 13≤(85143/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3588,7 +3588,7 @@ private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t13 P
   linarith only [prices,th]
 
-private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (87847/100000)≤theta P Finset.univ 14 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3708,7 +3708,7 @@ private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t14 P
   linarith only [prices,th]
 
-private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 14≤(5759/6250) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3830,7 +3830,7 @@ private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t14 P
   linarith only [prices,th]
 
-private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : (18463/20000)≤theta P Finset.univ 15 := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -3951,7 +3951,7 @@ private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t15 P
   linarith only [prices,th]
 
-private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) : theta P Finset.univ 15≤(98351/100000) := by
   classical
   have sameArc : P.arc 0=P.arc 7 := P.double_arc_eq 0 domain.2
@@ -4062,7 +4062,7 @@ private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   linarith only [prices,th]
 
 theorem bounds
-    {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+    {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [] (some 0)) :
     (-4983/100000)≤theta P Finset.univ 0 ∧ theta P Finset.univ 0≤(4983/100000) ∧
     (1649/100000)≤theta P Finset.univ 1 ∧ theta P Finset.univ 1≤(1537/20000) ∧
@@ -4082,4 +4082,4 @@ theorem bounds
     (18463/20000)≤theta P Finset.univ 15 ∧ theta P Finset.univ 15≤(98351/100000) :=
   ⟨bound0 P domain, bound1 P domain, bound2 P domain, bound3 P domain, bound4 P domain, bound5 P domain, bound6 P domain, bound7 P domain, bound8 P domain, bound9 P domain, bound10 P domain, bound11 P domain, bound12 P domain, bound13 P domain, bound14 P domain, bound15 P domain, bound16 P domain, bound17 P domain, bound18 P domain, bound19 P domain, bound20 P domain, bound21 P domain, bound22 P domain, bound23 P domain, bound24 P domain, bound25 P domain, bound26 P domain, bound27 P domain, bound28 P domain, bound29 P domain, bound30 P domain, bound31 P domain⟩
 
-end DiskCovering.N25.B15.EightOne.Plane.Block003
+end DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block003

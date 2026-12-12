@@ -2,7 +2,6 @@ module
 
 public import DiskCovering.Energy.Graph.GraphSchurElimination
 import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Certificate.FiniteTable
 public import Mathlib.Tactic
 
 @[expose] public section
@@ -16,7 +15,8 @@ success flag is trusted.  Arrays materialize each matrix before the next pivot.
 Source proposal: no Lean execution in this authoring session.
 -/
 
-namespace DiskCovering.RationalSchurCertificate
+namespace DiskCovering.N22.Lower.Exact.RationalSchurCertificate
+open Energy.Graph (edgeNetwork weightedEnergy)
 
 open scoped BigOperators
 
@@ -66,7 +66,7 @@ def check {n : ℕ} (W : Network n) (pivots : List (Fin n))
   | none => false
   | some output => decide (∀ i j, lower i j ≤ output i j)
 
-private abbrev Matrix (n : ℕ) := FiniteTable.FiniteMatrix ℚ n n
+private abbrev Matrix (n : ℕ) := DiskCovering.Exact.Certificate.FiniteTable.FiniteMatrix ℚ n n
 
 /-- Compute the pivot degree once and scale the pivot column once per row.
 Zero entries of the pivot row or column leave the old entry unchanged. -/
@@ -74,7 +74,7 @@ private def eliminateMatrix {n : ℕ} (W : Matrix n) (p : Fin n) (degree : ℚ) 
     Matrix n :=
   let row := W.rows.get p
   let quotient := Vector.ofFn (fun i => W.get i p / degree)
-  FiniteTable.materialize fun i j =>
+  DiskCovering.Exact.Certificate.FiniteTable.materialize fun i j =>
     if i = p ∨ j = p ∨ i = j then 0
     else if quotient.get i = 0 ∨ row.get j = 0 then W.get i j
     else W.get i j + quotient.get i * row.get j
@@ -83,9 +83,9 @@ private theorem eliminateMatrix_eq {n : ℕ} (W : Matrix n) (p : Fin n) :
     (eliminateMatrix W p (total W.get p)).get =
       eliminate W.get p := by
   unfold eliminateMatrix eliminate
-  rw [FiniteTable.materialize_get, materialize_eq]
+  rw [DiskCovering.Exact.Certificate.FiniteTable.materialize_get, materialize_eq]
   funext i j
-  simp only [FiniteTable.vector_get_ofFn]
+  simp only [DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
   by_cases h : i = p ∨ j = p ∨ i = j
   · simp [h]
   · rw [ite_eq_right h, ite_eq_right h, ← div_mul_eq_mul_div]
@@ -118,17 +118,17 @@ private theorem runMatrix_eq {n : ℕ} (W : Matrix n) (pivots : List (Fin n)) :
 /-- The executable loop carries the evaluated matrix between pivots. -/
 @[no_expose] def checkMaterialized {n : ℕ} (W : Network n) (pivots : List (Fin n))
     (lower : Network n) : Bool :=
-  match runMatrix (FiniteTable.materialize W) pivots with
+  match runMatrix (DiskCovering.Exact.Certificate.FiniteTable.materialize W) pivots with
   | none => false
   | some output => decide (∀ i j, lower i j ≤ output.get i j)
 
 @[csimp] theorem check_eq_materialized : @check = @checkMaterialized := by
   funext n W pivots lower
-  have hr : (runMatrix (FiniteTable.materialize W) pivots).map (·.get) = run (materialize W) pivots := by
-    rw [runMatrix_eq, FiniteTable.materialize_get, materialize_eq]
+  have hr : (runMatrix (DiskCovering.Exact.Certificate.FiniteTable.materialize W) pivots).map (·.get) = run (materialize W) pivots := by
+    rw [runMatrix_eq, DiskCovering.Exact.Certificate.FiniteTable.materialize_get, materialize_eq]
   unfold check checkMaterialized
   rw [← hr]
-  cases runMatrix (FiniteTable.materialize W) pivots <;> rfl
+  cases runMatrix (DiskCovering.Exact.Certificate.FiniteTable.materialize W) pivots <;> rfl
 
 noncomputable def realNetwork {n : ℕ} (W : Network n) : Fin n → Fin n → ℝ :=
   fun i j => (W i j : ℝ)
@@ -145,28 +145,28 @@ theorem ofRods_cast {n e : ℕ} (rods : Fin e → Rod n) :
   split_ifs <;> norm_num [Rat.cast_add]
 
 theorem energy_ofRods {n e : ℕ} (rods : Fin e → Rod n) (z : Fin n → Point) :
-    Energy.networkEnergy (realNetwork (ofRods rods)) z = weightedEnergy
+    Energy.Graph.networkEnergy (realNetwork (ofRods rods)) z = weightedEnergy
       (fun k => ((rods k).source, (rods k).target))
       (fun k => ((rods k).weight : ℝ)) z := by
   rw [ofRods_cast]
-  exact Energy.networkEnergy_edgeNetwork _ _ _
+  exact Energy.Graph.networkEnergy_edgeNetwork _ _ _
 
 theorem eliminate_cast {n : ℕ} (W : Network n) (p : Fin n) :
-    realNetwork (eliminate W p) = Energy.schurEliminate (realNetwork W) p := by
+    realNetwork (eliminate W p) = Energy.Graph.schurEliminate (realNetwork W) p := by
   rw [eliminate, materialize_eq]
   funext i j
   by_cases h : i=p ∨ j=p ∨ i=j <;>
-    simp [realNetwork, Energy.schurEliminate, Energy.networkTotal, total, h]
+    simp [realNetwork, Energy.Graph.schurEliminate, Energy.Graph.networkTotal, total, h]
 
 theorem step_sound {n : ℕ} (W : Network n) (p : Fin n)
     (hg : good W = true) (hp : 0 < total W p) (z : Fin n → Point) :
-    Energy.networkEnergy (realNetwork (eliminate W p)) z ≤
-      Energy.networkEnergy (realNetwork W) z := by
+    Energy.Graph.networkEnergy (realNetwork (eliminate W p)) z ≤
+      Energy.Graph.networkEnergy (realNetwork W) z := by
   have hw : ((∀ i j, W i j = W j i) ∧ (∀ i, W i i = 0)) ∧
       (∀ i j, 0 ≤ W i j) := by
     simpa only [good, Bool.and_eq_true, decide_eq_true_eq] using hg
   rw [eliminate_cast]
-  apply Energy.schurEliminate_energy_le
+  apply Energy.Graph.schurEliminate_energy_le
   · intro i j
     exact congrArg (fun q : ℚ => (q : ℝ)) (hw.1.1 i j)
   · intro i
@@ -181,8 +181,8 @@ theorem step_sound {n : ℕ} (W : Network n) (p : Fin n)
 
 theorem run_sound {n : ℕ} (pivots : List (Fin n)) (W output : Network n)
     (h : run W pivots = some output) (z : Fin n → Point) :
-    Energy.networkEnergy (realNetwork output) z ≤
-      Energy.networkEnergy (realNetwork W) z := by
+    Energy.Graph.networkEnergy (realNetwork output) z ≤
+      Energy.Graph.networkEnergy (realNetwork W) z := by
   induction pivots generalizing W with
   | nil =>
       simp only [run, Option.some.injEq] at h
@@ -199,8 +199,8 @@ theorem run_sound {n : ℕ} (pivots : List (Fin n)) (W output : Network n)
 
 theorem networkEnergy_mono {n : ℕ} (A B : Network n)
     (h : ∀ i j, A i j ≤ B i j) (z : Fin n → Point) :
-    Energy.networkEnergy (realNetwork A) z ≤
-      Energy.networkEnergy (realNetwork B) z := by
+    Energy.Graph.networkEnergy (realNetwork A) z ≤
+      Energy.Graph.networkEnergy (realNetwork B) z := by
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
   apply Finset.sum_le_sum
   intro i _
@@ -214,8 +214,8 @@ The result holds for arbitrary real coordinates, not just the candidate. -/
 theorem check_sound {n : ℕ} (W : Network n) (pivots : List (Fin n))
     (lower : Network n) (hcheck : check W pivots lower = true)
     (z : Fin n → Point) :
-    Energy.networkEnergy (realNetwork lower) z ≤
-      Energy.networkEnergy (realNetwork W) z := by
+    Energy.Graph.networkEnergy (realNetwork lower) z ≤
+      Energy.Graph.networkEnergy (realNetwork W) z := by
   cases hr : run W pivots with
   | none => simp [check, materialize_eq, hr] at hcheck
   | some output =>
@@ -224,4 +224,4 @@ theorem check_sound {n : ℕ} (W : Network n) (pivots : List (Fin n))
       exact (networkEnergy_mono lower output hlo z).trans
         (run_sound pivots W output hr z)
 
-end DiskCovering.RationalSchurCertificate
+end DiskCovering.N22.Lower.Exact.RationalSchurCertificate

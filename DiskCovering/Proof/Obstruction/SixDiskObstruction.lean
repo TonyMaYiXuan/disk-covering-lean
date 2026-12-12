@@ -20,9 +20,10 @@ for arbitrary real centers.  No circle measure, sampled inference about a
 continuous capacity function, or fixed-center assumption is used.
 -/
 
-namespace DiskCovering.SixDiskObstruction
+namespace DiskCovering.Proof.Obstruction.SixDiskObstruction
+open Geometry.Basic (sqDist_eq sqNorm sqNorm_nonneg unitDisk_iff vadd vsmul vsub)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 abbrev Sample := Fin 40
@@ -96,7 +97,7 @@ def turn (i : Sample) : ℚ := (i.val : ℚ)/40
 def cosineCheck (width : ℕ) (upper : ℚ) : Bool :=
   (List.finRange 40).all fun i => (List.finRange 40).all fun j =>
     if near width i j then true
-    else RationalTrig.checkCosTurn |turn i-turn j| (-2) upper
+    else Exact.Interval.RationalTrig.checkCosTurn |turn i-turn j| (-2) upper
 
 theorem ordinary_cosine_check : cosineCheck 6 (91/200) = true := by
   native_decide
@@ -115,9 +116,9 @@ theorem distance_of_not_near (width : ℕ) (upper : ℚ)
   have hall := List.all_eq_true.mp hcheck
   have hi := hall i (List.mem_finRange i)
   have hj := List.all_eq_true.mp hi j (List.mem_finRange j)
-  have hchecked : RationalTrig.checkCosTurn |turn i-turn j| (-2) upper = true := by
+  have hchecked : Exact.Interval.RationalTrig.checkCosTurn |turn i-turn j| (-2) upper = true := by
     simpa only [ite_eq_right hfar] using hj
-  have hbound := (RationalTrig.cosTurnBounds_sound _ _ _ hchecked).2
+  have hbound := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hchecked).2
   have habs : 2*Real.pi*|((turn i : ℝ)-(turn j : ℝ))| =
       |2*Real.pi*((turn i : ℝ)-(turn j : ℝ))| := by
     rw [abs_mul, abs_of_pos (by positivity : 0 < 2*Real.pi)]
@@ -156,7 +157,7 @@ theorem served_card_le_seven (c : Point) {r : ℝ}
   intro i hi j hj
   by_contra hfar
   have hlow := distance_of_not_near 6 (91/200) ordinary_cosine_check hfar
-  have hhi := TwoDiskFiveCycle.same_disk_sqDist_le
+  have hhi := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
     (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2
   have hrsq := radius_square_le hr0 hr
   norm_num at hlow
@@ -211,4 +212,4 @@ theorem seven_le_of_cover {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have hnZ : (7 : ℤ) ≤ n := by omega
   exact_mod_cast hnZ
 
-end DiskCovering.SixDiskObstruction
+end DiskCovering.Proof.Obstruction.SixDiskObstruction

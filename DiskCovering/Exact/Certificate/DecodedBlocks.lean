@@ -7,7 +7,7 @@ public import Mathlib.Data.List.Basic
 /-! Generic bridge for multi-block catalogs that pair heavy checked blocks with a
 lightweight projection decoder (for example source data or original keys), avoiding
 re-running full block arithmetic inside the catalog module. -/
-namespace DiskCovering.IndexedBlocks
+namespace DiskCovering.Exact.Certificate.IndexedBlocks
 
 /-- Package a decoded block together with the fact that full decoding succeeded,
 allowing catalogs to verify lightweight projections separately. -/
@@ -35,4 +35,4 @@ theorem decodedBlocks_map_project {Code α β : Type*}
       rw [b.rows_eq]
       exact hcompat b.code b.valid
 
-end DiskCovering.IndexedBlocks
+end DiskCovering.Exact.Certificate.IndexedBlocks

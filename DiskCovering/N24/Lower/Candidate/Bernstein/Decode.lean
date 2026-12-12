@@ -4,8 +4,9 @@ public import DiskCovering.N24.Lower.Candidate.Bernstein.Checker
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
-open CompactData
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
+open Geometry.Basic (length)
+open Exact.Certificate.CompactStream
 abbrev Decoder (α : Type) := StateT Cursor Option α
 
 def reject {α : Type} : Decoder α := fun _ => none
@@ -59,12 +60,12 @@ def pair : Decoder (Int × Int) := do
   return (c,s)
 
 def sourceFromBlocks (trig scalar : Payload) (hs : List Payload) : Option Source := do
-  let t ← CompactData.parse trig (readMany pair 108)
-  let x ← CompactData.parse scalar (readList readScalar)
-  let parts ← hs.mapM (fun b => CompactData.parse b (readList readMode))
+  let t ← Exact.Certificate.CompactStream.parse trig (readMany pair 108)
+  let x ← Exact.Certificate.CompactStream.parse scalar (readList readScalar)
+  let parts ← hs.mapM (fun b => Exact.Certificate.CompactStream.parse b (readList readMode))
   let h := parts.flatten
   if h.length=5671 ∧ x.length=106 then
     return ⟨t.toArray,h.toArray,x.toArray⟩
   else none
 
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

@@ -19,13 +19,16 @@ the orientation needed to pass winding through a family of actual faces;
 neither a polygon embedding nor an outer-face orientation is an input.
 -/
 
-namespace DiskCovering.BoundaryFaceOrientation
+namespace DiskCovering.Geometry.Radial.BoundaryFaceOrientation
+open DiskCovering.Geometry.Basic (cross dot no_bisector_tangent_to_unit_boundary sqNorm sqNorm_nonneg unitDisk_iff vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
+open DiskCovering.Geometry.Rod (orient)
 
-open UnitDiskVoronoi RadialNormalization VectorAngle
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization Basic.VectorAngle
 open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialCycleNeighbors
 open UnitDiskVoronoi.RadialBoundaryVertices UnitDiskVoronoi.RadialFaceExtension
-open UnitDiskVoronoi.BoundaryFaceIncidence VoronoiFaceOrientation
-open FiniteBoundaryIntegral CentralPatchIncidence
+open UnitDiskVoronoi.BoundaryFaceIncidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open FiniteComplex.FiniteBoundaryIntegral CentralPatch.CentralPatchIncidence
 open scoped Topology BigOperators
 noncomputable section
 
@@ -149,7 +152,7 @@ theorem directed_edge_of_third_left {n : ℕ} {c : Fin n→Point} {r : ℝ}
     (ha : a∈f.val) (hb : b∈f.val) (hk : k∈f.val)
     (hleft : 0<orient (c a) (c b) (c k)) :
     (a,b)∈directedEdges (positiveTriangle f) := by
-  have hor:=(directed_or_swap_iff (VoronoiInteriorLink.siteGraph c)
+  have hor:=(directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph c)
     (positiveTriangle f) (positiveTriangle_valid h f) a b).mpr
     ⟨hab,by simpa only [positiveTriangle_vertices] using ha,
       by simpa only [positiveTriangle_vertices] using hb⟩
@@ -222,7 +225,7 @@ theorem full_boundary_eq_outer {n : ℕ} {c : Fin n→Point} {r : ℝ}
           (by simpa [hai] using ha)
         exact False.elim ((positive_no_reverse h f hef) (by simpa [hai,hbi] using hdir))
       · exact False.elim (hab (hai.trans hbi.symm))
-    · have hor:=(directed_or_swap_iff (VoronoiInteriorLink.siteGraph c)
+    · have hor:=(directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph c)
         (positiveTriangle g) (positiveTriangle_valid h g) a b).mpr
         ⟨hab,by simpa only [positiveTriangle_vertices] using hga,
           by simpa only [positiveTriangle_vertices] using hgb⟩
@@ -243,13 +246,13 @@ theorem full_boundary_eq_outer {n : ℕ} {c : Fin n→Point} {r : ℝ}
 
 theorem outer_turn_one {n : ℕ} {c : Fin n→Point} {r : ℝ}
     (C : BoundaryCycle c) (h : NormalizedCover c r) (hr : r<1/2) :
-    (∑ e∈outerEdges C,SignedAngle.turn (c e.1) (c e.2))=1 := by
+    (∑ e∈outerEdges C,Basic.SignedAngle.turn (c e.1) (c e.2))=1 := by
   classical
   rw [outerEdges,Finset.sum_image]
-  · exact BoundaryCenterWinding.boundary_centers_turn_one C h hr
+  · exact DiskCovering.Geometry.Radial.BoundaryCenterWinding.boundary_centers_turn_one C h hr
   · intro i _ j _ hij
     exact C.owner_injective (congrArg Prod.fst hij)
 
 
 end
-end DiskCovering.BoundaryFaceOrientation
+end DiskCovering.Geometry.Radial.BoundaryFaceOrientation

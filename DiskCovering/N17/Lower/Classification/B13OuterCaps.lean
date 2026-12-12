@@ -15,10 +15,12 @@ This proves the span-two ear assertion without choosing a geometric side
 of a chord or assuming a triangulation of its cap.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteCycleFilling DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 
 noncomputable section
@@ -34,6 +36,7 @@ theorem repeated_capacity_of_length_four {ρ : ℝ} {G : PreparedCover ρ}
 end LocalCycle
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -80,6 +83,8 @@ theorem guard_outside_three (hinj : Function.Injective S.support)
 end SupportedCycle
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -106,6 +111,7 @@ theorem filling_on_boundary_face (coeff : G.Face→ZMod 2)
     ((f.linkTriangle_edge _ _).mpr ⟨G.adjacent_owners_ne i,hi,hj⟩)
 
 namespace EdgeTriangle
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {G} (T : G.EdgeTriangle)
 
@@ -245,4 +251,4 @@ theorem true_ear_middle_not_guard (S : SupportedCycle G)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

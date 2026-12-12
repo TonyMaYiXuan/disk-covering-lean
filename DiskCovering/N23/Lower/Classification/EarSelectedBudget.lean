@@ -4,7 +4,8 @@ public import DiskCovering.N23.Lower.Classification.OriginEarBudget
 
 @[expose] public section
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -13,10 +14,10 @@ variable (D : StrictVoronoiCover) (S : OriginStar D)
 an unused part of an ear are allowed and receive no second deficit charge. -/
 theorem charged_deficit_selected (hz : ShellNeighbors D S)
     (hinj : Function.Injective (chargeOwner D S hz)) :
-    (∑ c : Charge D S,((gapCap : ℝ)-D.arc (chargeOwner D S hz c)))≤
+    (∑ c : Charge D S,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)))≤
       (D.B : ℝ)*(gapCap : ℝ)-1 := by
-  have hs : (∑ c : Charge D S,((gapCap : ℝ)-D.arc (chargeOwner D S hz c)))=
-      ∑ o ∈ Finset.univ.image (chargeOwner D S hz),((gapCap : ℝ)-D.arc o) := by
+  have hs : (∑ c : Charge D S,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)))=
+      ∑ o ∈ Finset.univ.image (chargeOwner D S hz),((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     rw [Finset.sum_image]
     exact fun _ _ _ _ h => hinj h
   rw [hs]
@@ -24,7 +25,7 @@ theorem charged_deficit_selected (hz : ShellNeighbors D S)
     (Finset.subset_univ (Finset.univ.image (chargeOwner D S hz)))
     (fun o _ _ => sub_nonneg.mpr (D.arc_lt_gapCap o).le)
   simpa only [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,
-    nsmul_eq_mul,D.arc_sum] using hh
+    nsmul_eq_mul,(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)] using hh
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

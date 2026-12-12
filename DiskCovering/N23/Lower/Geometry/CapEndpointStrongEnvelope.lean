@@ -11,9 +11,10 @@ or NN. Its second derivative is at most -pi/2, hence at most -3/2.
 Adding 3 a^2/4 therefore gives a concave function on the full closed
 physical interval. A single prescribed point jet bounds either endpoint
 by F(a0)+F'(a0)^2/3; no new arc anchor or phase search is needed. -/
-namespace DiskCovering.N23.Geometry.CapEndpointStrongEnvelope
+namespace DiskCovering.N23.Lower.Geometry.CapEndpointStrongEnvelope
+open Root (U U_lt_third U_pos)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 private theorem second_algebra {T k z : ℝ}
@@ -36,8 +37,8 @@ theorem supplement_second_eq {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
   let T:=radialT U a
   let k:=radialK U a
   let z:=Real.sqrt (T^2-1)
-  have hT : 3<T:=(EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
-  obtain ⟨hk0,hk1,_⟩:=EarCurvature.radial_interior ha
+  have hT : 3<T:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
+  obtain ⟨hk0,hk1,_⟩:=DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha
   have hT0 : T≠0:=by linarith
   have hX : 0<T^2-1:=by nlinarith
   have hz : 0<z:=Real.sqrt_pos.mpr hX
@@ -48,7 +49,7 @@ theorem supplement_second_eq {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     dsimp only [k,radialK]
     field_simp [U_pos.ne']
   have hs : Real.sin (Real.pi*a)^2=U^2*(1-k^2) := by
-    have h:=(EarCurvature.root_bounds ⟨ha.1.le,ha.2.le⟩).2.2
+    have h:=(DiskCovering.N23.Lower.Geometry.EarCurvature.root_bounds ⟨ha.1.le,ha.2.le⟩).2.2
     rw [hq] at h
     nlinarith only [h]
   have hfirst : (radialFirst U a)^2=Real.pi^2*T^2*(1-k^2)/k^2 := by
@@ -56,11 +57,11 @@ theorem supplement_second_eq {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     rw [div_pow,mul_pow,mul_pow,hq,hs]
     field_simp [U_pos.ne',hk0.ne']
   have hsecond : radialSecond U a=Real.pi^2*T*(T+2*k-k^3)/k^3 := by
-    rw [EarCurvature.radialSecond_eq_ratio ha,hfirst]
+    rw [DiskCovering.N23.Lower.Geometry.EarCurvature.radialSecond_eq_ratio ha,hfirst]
     change radialRatio T k*(Real.pi^2*T^2*(1-k^2)/k^2)=_
     unfold radialRatio
     field_simp [hT0,hk0.ne',hk2]
-  simp only [basicSecond, BasicKind.shift, BasicKind.span, Nat.cast_zero, Nat.cast_one]
+  simp only [basicSecond, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span, Nat.cast_zero, Nat.cast_one]
   change (profileSecond 0 1 T*(radialFirst U a)^2+
     profileFirst 0 1 T*radialSecond U a)/2=_
   rw [profileSecond,profileRatio_alternative (by norm_num : (0 : ℝ)<1)
@@ -107,8 +108,8 @@ private theorem curvature_fraction_ge_one {T k : ℝ}
 
 theorem supplement_second_le {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     basicSecond .D U a/2≤-(3/2 : ℝ) := by
-  have hb:=EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
-  have hk:=(EarCurvature.radial_interior ha).1
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
+  have hk:=(DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).1
   have hf:=curvature_fraction_ge_one hb.2.2.1 hk hb.2.2.2.2.1
   have hm:=mul_le_mul_of_nonpos_left hf
     (show -(Real.pi/2)≤0 by linarith [Real.pi_pos])
@@ -177,45 +178,45 @@ theorem peak_of_second_le (f f' f'' : ℝ→ℝ)
 theorem normal_le_peak {eta a₀ a : ℝ}
     (heta : eta∈Set.Icc (0 : ℝ) (3/10))
     (ha₀ : a₀∈Set.Ico 0 (maxArc U)) (ha : a∈physicalDomain U) :
-    CapEndpointEnvelope.value eta a≤CapEndpointEnvelope.value eta a₀+
-      (CapEndpointEnvelope.first eta a₀)^2/3 := by
-  apply peak_of_second_le (CapEndpointEnvelope.value eta)
-    (CapEndpointEnvelope.first eta) (CapEndpointEnvelope.second eta)
-    (CapEndpointEnvelope.continuousOn_value heta.1)
-    (fun _ hx=>CapEndpointEnvelope.hasDerivAt_value heta hx)
-    (fun _ hx=>CapEndpointEnvelope.hasDerivAt_first heta hx) _ ha₀ ha
+    DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.value eta a≤DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.value eta a₀+
+      (DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.first eta a₀)^2/3 := by
+  apply peak_of_second_le (DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.value eta)
+    (DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.first eta) (DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.second eta)
+    (DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.continuousOn_value heta.1)
+    (fun _ hx=>DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.hasDerivAt_value heta hx)
+    (fun _ hx=>DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.hasDerivAt_first heta hx) _ ha₀ ha
   intro x hx
-  have hE:=EarCurvature.envelopeSecond_neg .E hx heta
+  have hE:=DiskCovering.N23.Lower.Geometry.EarCurvature.envelopeSecond_neg .E hx heta
   have hD:=supplement_second_le hx
-  unfold CapEndpointEnvelope.second
+  unfold DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.second
   linarith only [hE,hD]
 
 def repeatedValue (eta a : ℝ) : ℝ:=
-  RepeatedNormalEnvelope.value eta a+a/2+basicCapacity .D U a/2
+  DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value eta a+a/2+basicCapacity .D U a/2
 def repeatedFirst (eta a : ℝ) : ℝ:=
-  RepeatedNormalEnvelope.first eta a+1/2+basicFirst .D U a/2
+  DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.first eta a+1/2+basicFirst .D U a/2
 def repeatedSecond (eta a : ℝ) : ℝ:=
-  RepeatedNormalEnvelope.second eta a+basicSecond .D U a/2
+  DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.second eta a+basicSecond .D U a/2
 
 theorem repeatedValue_eq (eta a : ℝ) :
-    repeatedValue eta a=RepeatedNormalEnvelope.value eta a+a/2+
+    repeatedValue eta a=DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value eta a+a/2+
       Real.arcsin ((radialT U a)⁻¹)/(2*Real.pi) := by
-  rw [repeatedValue,CapEndpointEnvelope.supplement_eq]
+  rw [repeatedValue,DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.supplement_eq]
 
-private theorem D_admissible : ThirdRadius.Admissible .D:=by simp [ThirdRadius.Admissible]
+private theorem D_admissible : Energy.SupportCapacity.ThirdRadius.Admissible .D:=by simp [Energy.SupportCapacity.ThirdRadius.Admissible]
 
 theorem repeated_hasDerivAt {eta a : ℝ}
     (heta : eta∈Set.Icc (0 : ℝ) (3/10)) (ha : a∈Set.Ico 0 (maxArc U)) :
     HasDerivAt (repeatedValue eta) (repeatedFirst eta a) a := by
-  have hE:=RepeatedNormalEnvelope.hasDerivAt_value ha heta
-  have hD:=ThirdRadius.hasDerivAt_capacity D_admissible U_pos U_lt_third ha
+  have hE:=DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.hasDerivAt_value ha heta
+  have hD:=Energy.SupportCapacity.ThirdRadius.hasDerivAt_capacity D_admissible U_pos U_lt_third ha
   exact (hE.add ((hasDerivAt_id a).div_const 2)).add (hD.div_const 2)
 
 theorem repeated_first_hasDerivAt {eta a : ℝ}
     (heta : eta∈Set.Icc (0 : ℝ) (3/10)) (ha : a∈Set.Ico 0 (maxArc U)) :
     HasDerivAt (repeatedFirst eta) (repeatedSecond eta a) a := by
-  have hE:=RepeatedNormalEnvelope.hasDerivAt_first ha heta
-  have hD:=ThirdRadius.hasDerivAt_first D_admissible U_pos U_lt_third ha
+  have hE:=DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.hasDerivAt_first ha heta
+  have hD:=Energy.SupportCapacity.ThirdRadius.hasDerivAt_first D_admissible U_pos U_lt_third ha
   convert (hE.add (hasDerivAt_const a (1/2 : ℝ))).add (hD.div_const 2) using 1 <;>
     first | rfl | (dsimp only [repeatedFirst,repeatedSecond];ring)
 
@@ -224,14 +225,14 @@ theorem repeated_le_peak {eta a₀ a : ℝ}
     (ha₀ : a₀∈Set.Ico 0 (maxArc U)) (ha : a∈physicalDomain U) :
     repeatedValue eta a≤repeatedValue eta a₀+(repeatedFirst eta a₀)^2/3 := by
   have hcont : ContinuousOn (repeatedValue eta) (physicalDomain U):=
-    ((RepeatedNormalEnvelope.continuousOn_value heta.1).add
+    ((DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.continuousOn_value heta.1).add
       (continuous_id.continuousOn.div_const 2)).add
-      ((ThirdRadius.continuousOn_capacity D_admissible U_pos U_lt_third).div_const 2)
+      ((Energy.SupportCapacity.ThirdRadius.continuousOn_capacity D_admissible U_pos U_lt_third).div_const 2)
   apply peak_of_second_le (repeatedValue eta) (repeatedFirst eta) (repeatedSecond eta)
     hcont (fun _ hx=>repeated_hasDerivAt heta hx)
     (fun _ hx=>repeated_first_hasDerivAt heta hx) _ ha₀ ha
   intro x hx
-  have hE:=RepeatedNormalEnvelope.second_neg hx heta
+  have hE:=DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.second_neg hx heta
   have hD:=supplement_second_le hx
   unfold repeatedSecond
   linarith only [hE,hD]
@@ -241,9 +242,9 @@ theorem repeated_maximum {eta a u : ℝ}
     (ha : a∈physicalDomain U) (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
     Ecore (radialT U a/2) (Real.pi*u)-2*eta*u+a/2+
       Real.arcsin ((radialT U a)⁻¹)/(2*Real.pi)≤repeatedValue eta a := by
-  have h:=RepeatedNormalEnvelope.maximum ha heta hu
+  have h:=DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.maximum ha heta hu
   rw [repeatedValue_eq]
   exact add_le_add_left (add_le_add_left h (a/2)) _
 
 end
-end DiskCovering.N23.Geometry.CapEndpointStrongEnvelope
+end DiskCovering.N23.Lower.Geometry.CapEndpointStrongEnvelope

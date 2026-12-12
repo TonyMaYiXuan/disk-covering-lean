@@ -9,16 +9,17 @@ public import DiskCovering.Geometry.Basic.UnitReflection
 act on an arbitrary realization.  They never identify the reflected
 realization with the original one. -/
 
-namespace DiskCovering.N17.Candidate.Reflection
+namespace DiskCovering.N17.Lower.Candidate.Reflection
+open Geometry.Basic (sqNorm)
 
-open OriginalData
+open Root.OriginalData
 
 noncomputable def reflectedPhase (u : Fin 12 → ℝ) (i : Fin 12) : ℝ :=
   u 11-u (anchorReflection i)
 
 noncomputable def reflectedNodes (u : Fin 12 → ℝ) (q : Fin 49 → Point)
     (i : Fin 49) : Point :=
-  UnitReflection.apply (CirclePhaseBall.point (u 11)) (q (fullReflection i))
+  Geometry.Basic.UnitReflection.apply (Geometry.Circle.CirclePhaseBall.point (u 11)) (q (fullReflection i))
 
 theorem phase_zero (u : Fin 12 → ℝ) : reflectedPhase u 0 = 0 := by
   simp [reflectedPhase, anchorReflection]
@@ -39,10 +40,10 @@ theorem phase_monotone (u : Fin 12 → ℝ) (hu : Monotone u) :
   linarith
 
 theorem anchors_transport (u : Fin 12 → ℝ) (q : Fin 49 → Point)
-    (hq : ∀ i, q (anchorNode i) = CirclePhaseBall.point (u i)) (i : Fin 12) :
-    reflectedNodes u q (anchorNode i) = CirclePhaseBall.point (reflectedPhase u i) := by
+    (hq : ∀ i, q (anchorNode i) = Geometry.Circle.CirclePhaseBall.point (u i)) (i : Fin 12) :
+    reflectedNodes u q (anchorNode i) = Geometry.Circle.CirclePhaseBall.point (reflectedPhase u i) := by
   dsimp only [reflectedNodes]
-  rw [reflection_anchors, hq, UnitReflection.phase_formula]
+  rw [reflection_anchors, hq, Geometry.Basic.UnitReflection.phase_formula]
   rfl
 
 theorem rods_transport (u : Fin 12 → ℝ) (q : Fin 49 → Point) (r : ℝ)
@@ -51,7 +52,7 @@ theorem rods_transport (u : Fin 12 → ℝ) (q : Fin 49 → Point) (r : ℝ)
       (reflectedNodes u q (fullEdges e).2) ≤ r^2 := by
   intro e
   dsimp only [reflectedNodes]
-  rw [UnitReflection.sqDist_apply _ _ _ (UnitReflection.point_unit (u 11))]
+  rw [Geometry.Basic.UnitReflection.sqDist_apply _ _ _ (Geometry.Basic.UnitReflection.point_unit (u 11))]
   have h := hq (edgeReflection e)
   rw [reflection_edges] at h
   exact h
@@ -60,10 +61,10 @@ theorem rods_transport (u : Fin 12 → ℝ) (q : Fin 49 → Point) (r : ℝ)
 coverage, followed by the actual plane isometry used for the phases. -/
 theorem covering_transport (c : Fin 17 → Point) (r h : ℝ)
     (hc : covers 17 c r) :
-    covers 17 (fun i => UnitReflection.apply (CirclePhaseBall.point h)
+    covers 17 (fun i => Geometry.Basic.UnitReflection.apply (Geometry.Circle.CirclePhaseBall.point h)
       (c (centerReflection i))) r := by
-  apply (UnitReflection.covers_apply (CirclePhaseBall.point h)
-    (UnitReflection.point_unit h) (fun i => c (centerReflection i)) r).2
+  apply (Geometry.Basic.UnitReflection.covers_apply (Geometry.Circle.CirclePhaseBall.point h)
+    (Geometry.Basic.UnitReflection.point_unit h) (fun i => c (centerReflection i)) r).2
   refine ⟨hc.1, ?_⟩
   intro p hp
   obtain ⟨i, hi⟩ := hc.2 p hp
@@ -75,7 +76,7 @@ theorem norms_transport (u : Fin 12 → ℝ) (q : Fin 49 → Point)
     ∀ i, sqNorm (reflectedNodes u q i) ≤ 1 := by
   intro i
   dsimp only [reflectedNodes]
-  rw [UnitReflection.sqNorm_apply _ _ (UnitReflection.point_unit (u 11))]
+  rw [Geometry.Basic.UnitReflection.sqNorm_apply _ _ (Geometry.Basic.UnitReflection.point_unit (u 11))]
   exact hq _
 
 theorem local_rods_of_full (q : Fin 49 → Point) (r : ℝ)
@@ -122,4 +123,4 @@ theorem universal_bound_transport {X : Type*} (valid : X → Prop)
   rw [hphase x hx, centered_formula (u x) (hzero x hx)] at h
   constructor <;> linarith [h.1, h.2]
 
-end DiskCovering.N17.Candidate.Reflection
+end DiskCovering.N17.Lower.Candidate.Reflection

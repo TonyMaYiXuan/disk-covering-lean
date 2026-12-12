@@ -7,13 +7,14 @@ public import DiskCovering.N16.Lower.Classification.RodPath
 
 /-! Checked finite rod paths are bound to one actual auxiliary table. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -85,4 +86,4 @@ theorem fanEdge_actual_endpoint_length (ρ : ℝ) (z : ℕ → Point) (hr0 : 0 �
   exact hrod.trans (mul_le_mul_of_nonneg_right hcountR hr0)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

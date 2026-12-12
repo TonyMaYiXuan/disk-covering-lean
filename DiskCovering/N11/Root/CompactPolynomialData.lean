@@ -1,12 +1,12 @@
 module
 
-public import DiskCovering.N11.Root.RootQuadraticTraceCore
+public import DiskCovering.N11.Root.QuadraticTraceCore
 public import DiskCovering.Exact.Certificate.CompactData
 
 @[expose] public section
 
-namespace DiskCovering.N11.RootQuadraticTrace11
-open CompactData
+namespace DiskCovering.N11.Root.RootQuadraticTrace11
+open Exact.Certificate.CompactData
 
 def readTerm : Reader Term := fun c => do
   let (x, c) ← readNat c
@@ -18,4 +18,4 @@ def readTerm : Reader Term := fun c => do
 def polynomialFromCompact11 (p : Payload) : Poly :=
   (parse p (readList readTerm)).getD []
 
-end DiskCovering.N11.RootQuadraticTrace11
+end DiskCovering.N11.Root.RootQuadraticTrace11

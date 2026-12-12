@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 indices. The representation keeps the index bound explicit and never
 uses a modular fallback for an out-of-range entry. -/
 
-namespace DiskCovering.FiniteIndexList
+namespace DiskCovering.N17.Lower.Geometry.FiniteIndexList
 
 def indices {n : ℕ} (E : Finset (Fin n)) : List ℕ :=
   (List.range n).filter (fun j => if h : j < n then decide ((⟨j, h⟩ : Fin n) ∈ E) else false)
@@ -90,4 +90,4 @@ theorem ear_active_succ_lt {n : ℕ} {E : Finset (Fin n)} {j : Fin n} (hj : j �
   have hbound := j.isLt
   omega
 
-end DiskCovering.FiniteIndexList
+end DiskCovering.N17.Lower.Geometry.FiniteIndexList

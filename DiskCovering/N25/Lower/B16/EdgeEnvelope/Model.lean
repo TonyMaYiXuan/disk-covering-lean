@@ -10,16 +10,16 @@ A single variable z=p*a+m*(1-x) selects a closed interval. A global radial
 tangent of slope s*p pays s*m*x. Cauchy–Schwarz on the unit semicircle pays
 the remaining chord and square root coefficients together. -/
 
-namespace DiskCovering.N25.B16.EdgeEnvelope
+namespace DiskCovering.N25.Lower.B16.EdgeEnvelope
 
-open Classification SupportCapacity
+open DiskCovering.N25.Lower.Classification DiskCovering.N25.Lower.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity
 
 structure Strip where
   right : ℚ
   multiplier : ℚ
-  tangent : RadialPlane.Certificate
-  sinAngle : Interval.Bounds
-  cosAngle : Interval.Bounds
+  tangent : DiskCovering.N25.Lower.Energy.RadialPlane.Certificate
+  sinAngle : Exact.Interval.Bounds
+  cosAngle : Exact.Interval.Bounds
   cotBound : ℚ
   deriving DecidableEq, Repr
 
@@ -37,9 +37,9 @@ instance (s : Strip) (p m b left : ℚ) : Decidable (s.facts p m b left) := by
   infer_instance
 
 def Strip.check (s : Strip) (p m b left : ℚ) : Bool :=
-  decide (s.facts p m b left) && RadialPlane.check LensEnvelope.U LensEnvelope.A LensEnvelope.B s.tangent &&
-  HighPrecisionTrig.checkSinPi (b+m-s.right) s.sinAngle &&
-  HighPrecisionTrig.checkCosPi (b+m-s.right) s.cosAngle
+  decide (s.facts p m b left) && DiskCovering.N25.Lower.Energy.RadialPlane.check DiskCovering.N25.Lower.B16.LensEnvelope.U DiskCovering.N25.Lower.B16.LensEnvelope.A DiskCovering.N25.Lower.B16.LensEnvelope.B s.tangent &&
+  Exact.Interval.HighPrecisionTrig.checkSinPi (b+m-s.right) s.sinAngle &&
+  Exact.Interval.HighPrecisionTrig.checkCosPi (b+m-s.right) s.cosAngle
 
 def covers (p m b : ℚ) : ℚ → ℚ → List Strip → Bool
   | left,last,[] => decide (left=last)
@@ -53,8 +53,8 @@ structure Plane where
   deriving DecidableEq, Repr
 
 def Plane.check (s : Plane) : Bool :=
-  decide (0≤s.p ∧ 0≤s.m ∧ 0<s.p*LensEnvelope.A+s.m) &&
-    covers s.p s.m s.b 0 (s.p*LensEnvelope.A+s.m) s.strips
+  decide (0≤s.p ∧ 0≤s.m ∧ 0<s.p*DiskCovering.N25.Lower.B16.LensEnvelope.A+s.m) &&
+    covers s.p s.m s.b 0 (s.p*DiskCovering.N25.Lower.B16.LensEnvelope.A+s.m) s.strips
 
 private theorem semicircle {x y q L : ℝ} (h : x^2+y^2=1) (hL : 0≤L) (limit : 1+q^2≤L^2) :
     y+q*x≤L := by
@@ -73,8 +73,8 @@ private theorem strip_sound {p m b lo : ℚ} {s : Strip} (hc : s.check p m b lo=
   have a1 : arg<1/2 := by
     have hh : arg<((1/2:ℚ):ℝ) := Rat.cast_lt.mpr hhalf
     simpa using hh
-  have sinBound := (HighPrecisionTrig.checkSinPi_sound hc.1.2).1
-  have cosBound := (HighPrecisionTrig.checkCosPi_sound hc.2).2
+  have sinBound := (Exact.Interval.HighPrecisionTrig.checkSinPi_sound hc.1.2).1
+  have cosBound := (Exact.Interval.HighPrecisionTrig.checkCosPi_sound hc.2).2
   change (s.sinAngle.lo:ℝ)≤Real.sin (Real.pi*arg) at sinBound
   change Real.cos (Real.pi*arg)≤(s.cosAngle.hi:ℝ) at cosBound
   have sinPos : 0<Real.sin (Real.pi*arg) := lt_of_lt_of_le (by exact_mod_cast hsl) sinBound
@@ -89,8 +89,8 @@ private theorem strip_sound {p m b lo : ℚ} {s : Strip} (hc : s.check p m b lo=
   have yl : y≤1 := lengthRoot_le_one _
   have hT : 3<T := (radial_bounds Residual.Capacity.upper_pos Residual.Capacity.upper_sq arc).2.2.2.2
   have denom : 0<T-1-y := by linarith only [yl,hT]
-  have actual := RadialPlane.profile_lower hc.1.1.2 Residual.Capacity.upper_sq
-    Residual.CentralSevenCapacity.maxArc_le (by norm_num [LensEnvelope.B]) arc
+  have actual := DiskCovering.N25.Lower.Energy.RadialPlane.profile_lower hc.1.1.2 Residual.Capacity.upper_sq
+    Residual.CentralSevenCapacity.maxArc_le (by norm_num [DiskCovering.N25.Lower.B16.LensEnvelope.B]) arc
   rw [hprice] at actual
   push_cast at actual
   change (s.tangent.intercept : ℝ) + (s.multiplier : ℝ) * (p : ℝ) * a + 2 ≤ T at actual
@@ -153,10 +153,10 @@ theorem Plane.sound (s : Plane) (check : s.check=true) {a x : ℝ}
   apply cover_sound arc hx check.2 span
   · push_cast
     exact add_nonneg (mul_nonneg pp arc.1) (mul_nonneg mm (sub_nonneg.mpr hx.2))
-  · have aq : a≤(LensEnvelope.A:ℝ) := arc.2.trans Residual.CentralSevenCapacity.maxArc_le
+  · have aq : a≤(DiskCovering.N25.Lower.B16.LensEnvelope.A:ℝ) := arc.2.trans Residual.CentralSevenCapacity.maxArc_le
     have pa:=mul_le_mul_of_nonneg_left aq pp
     have mx:=mul_le_mul_of_nonneg_left (show 1-x≤1 by linarith [hx.1]) mm
     push_cast
     linarith only [pa,mx]
 
-end DiskCovering.N25.B16.EdgeEnvelope
+end DiskCovering.N25.Lower.B16.EdgeEnvelope

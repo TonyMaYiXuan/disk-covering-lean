@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import re
 
+from check_public_style import _mask_non_trivia_spans, mask_trivia
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DC = ROOT / "DiskCovering"
@@ -15,45 +17,13 @@ CASE_RE = re.compile(r"^N([1-9][0-9]*)$")
 DATA_NAME_RE = re.compile(
     r"(?:Data|Table|Rows|Book|Payload|Blob|Chunks|Matrix|Catalog|Inputs|Grid|Cells|Boxes|Windows|Certificates)$"
 )
-BLOCK_RE = re.compile(r"^(?:Block|Slice|Chunk|Row|Group|Part|Seed|Second|Third|Case|Mount|Batch|Band)\d+[A-Z]?$")
+BLOCK_RE = re.compile(r"^(?:Block|Part|Group|Band|Branch|Shard|Chunk|Slice|Batch|Case|Row|Prefix|Front)\d+$")
 NATIVE_RE = re.compile(r"(?<![\w'.!?])native_decide(?![\w'!?])")
 KERNEL_DECIDE_RE = re.compile(r"(?<![\w'.!?])decide\s*\+\s*kernel(?![\w'!?])")
 SORRY_RE = re.compile(r"(?<![\w'.!?])(?:sorry|admit)(?![\w'!?])")
 
 
-def strip_comments(text: str) -> str:
-    if "/-" in text:
-        out = []
-        i = 0
-        n = len(text)
-        while i < n:
-            j = text.find("/-", i)
-            if j == -1:
-                out.append(text[i:])
-                break
-            out.append(text[i:j])
-            depth = 1
-            k = j + 2
-            while depth and k < n:
-                a = text.find("/-", k)
-                b = text.find("-/", k)
-                if b == -1:
-                    k = n
-                    break
-                if a != -1 and a < b:
-                    depth += 1
-                    k = a + 2
-                else:
-                    depth -= 1
-                    k = b + 2
-            i = k
-        text = "".join(out)
-    if "--" not in text:
-        return text
-    return "\n".join(line.split("--", 1)[0] for line in text.splitlines())
-
-
-def classify_file(path: Path, text: str, code_lines: list[str], nbytes: int) -> str:
+def classify_file(path: Path, code_lines: list[str], nbytes: int) -> str:
     stem = path.stem
     max_line = max((len(l) for l in code_lines), default=0)
     if max_line >= 5000 or (nbytes >= 200_000 and len(code_lines) < 500):
@@ -63,6 +33,25 @@ def classify_file(path: Path, text: str, code_lines: list[str], nbytes: int) -> 
     if DATA_NAME_RE.search(stem) and nbytes >= 16_384:
         return "data_table"
     return "proof_logic"
+
+
+def analyze_file(path: Path) -> dict:
+    raw = path.read_text(encoding="utf-8", errors="ignore")
+    nbytes = path.stat().st_size
+    source = mask_trivia(raw, keep_literals=True)
+    code_lines = [line.rstrip() for line in source.splitlines() if line.strip()]
+    tokens = _mask_non_trivia_spans(mask_trivia(raw))
+    rel_path = path.relative_to(ROOT)
+    return {
+        "bytes": nbytes,
+        "raw_lines": len(raw.splitlines()),
+        "code_lines": len(code_lines),
+        "role": classify_file(path, code_lines, nbytes),
+        "native_decide": len(NATIVE_RE.findall(tokens)),
+        "decide_kernel": len(KERNEL_DECIDE_RE.findall(tokens)),
+        "sorry_or_admit": len(SORRY_RE.findall(tokens)),
+        "has_olean": int((BUILD_LEAN / rel_path.with_suffix(".olean")).is_file()),
+    }
 
 
 def _empty_group() -> dict:
@@ -115,34 +104,22 @@ def collect(max_case: int | None = None):
             else:
                 group = "Shared"
 
-        raw = path.read_text(encoding="utf-8", errors="ignore")
-        nbytes = path.stat().st_size
-        raw_lines = raw.splitlines()
-        cleaned = strip_comments(raw)
-        code_lines = [l for l in cleaned.splitlines() if l.strip()]
-        n_code = len(code_lines)
-
-        role = classify_file(path, cleaned, code_lines, nbytes)
+        stats = analyze_file(path)
+        role = stats["role"]
         r = roles[role]
         r["files"] += 1
-        r["raw_lines"] += len(raw_lines)
-        r["code_lines"] += n_code
-        r["bytes"] += nbytes
-
-        nat = len(NATIVE_RE.findall(cleaned))
-        kdec = len(KERNEL_DECIDE_RE.findall(cleaned))
-        sor = len(SORRY_RE.findall(cleaned))
-        has_olean = (BUILD_LEAN / rel_root.with_suffix(".olean")).is_file()
 
         g = groups[group]
         g["files"] += 1
-        g["oleans"] += int(has_olean)
-        g["bytes"] += nbytes
-        g["raw_lines"] += len(raw_lines)
-        g["code_lines"] += n_code
-        g["native_decide"] += nat
-        g["decide_kernel"] += kdec
-        g["sorry_or_admit"] += sor
+        g["oleans"] += stats["has_olean"]
+        for key in ("bytes", "raw_lines", "code_lines"):
+            r[key] += stats[key]
+            g[key] += stats[key]
+        for key in ("native_decide", "decide_kernel", "sorry_or_admit"):
+            g[key] += stats[key]
+
+        nbytes = stats["bytes"]
+        n_code = stats["code_lines"]
         if role == "proof_logic":
             g["proof_files"] += 1
             g["proof_bytes"] += nbytes

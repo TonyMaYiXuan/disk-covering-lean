@@ -7,9 +7,12 @@ public import DiskCovering.N26.Lower.Classification.ShellCounts
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (cross length length_nonneg vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open VectorAngle UnitDiskVoronoi RadialNormalization VoronoiStarBudget VoronoiStarArea
+open Geometry.Basic.VectorAngle Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea
 open scoped BigOperators Classical
 noncomputable section
 
@@ -60,8 +63,8 @@ private theorem height_nondecreasing {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
   have hc := Real.antitoneOn_cos ⟨hx.trans hxy,hy.trans hpm⟩
     ⟨(by linarith [Real.pi_pos] : (0:ℝ) ≤ Real.pi/3),hpm⟩ hy
   rw [Real.cos_pi_div_three] at hc
-  have hs : 0 ≤ VoronoiStarArea.slope y := by
-    unfold VoronoiStarArea.slope
+  have hs : 0 ≤ Geometry.UnitDiskVoronoi.VoronoiStarArea.slope y := by
+    unfold Geometry.UnitDiskVoronoi.VoronoiStarArea.slope
     nlinarith only [hc, mul_nonneg (sub_nonneg.mpr hc)
       (show 0 ≤ Real.cos y+1/2 by linarith only [hc])]
   have hh := supporting ⟨hx.trans hxy,hy⟩ ⟨hx,(hxy.trans hy).trans hpm⟩
@@ -108,7 +111,7 @@ theorem common_chord_price {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
 /-- Original III/OII support supplies the same chord on each side with its
 physical apex. No replacement or guessed triangulation is required. -/
 theorem original_support_pair_price {n : ℕ} (D : RadialStrictVoronoiCover n workingUpper)
-    (C : D.ActualAngularCycle) (i : Fin C.cycle.length) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (i : Fin C.cycle.length) :
     let s := C.support i
     (4920:ℝ)/10000 ≤ (A-area s.outside/workingUpper^2) +
       corner (D.boundary.owner s.owner) s.outside/2 + (A-area s.inside/workingUpper^2)/2 := by
@@ -170,4 +173,4 @@ theorem original_support_pair_price {n : ℕ} (D : RadialStrictVoronoiCover n wo
   exact common_chord_price D.normalizedCover D.rho_lt.le ext intF he
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

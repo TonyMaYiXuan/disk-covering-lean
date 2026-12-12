@@ -10,12 +10,12 @@ five-site support-injectivity statement. -/
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -72,4 +72,4 @@ theorem fiveCycle_support_injective (s : SmallCycleInput 5) (hB : s.B ≤ 11)
   fin_cases a <;> fin_cases b <;> simp_all [next]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

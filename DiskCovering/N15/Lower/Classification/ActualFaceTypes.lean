@@ -11,14 +11,16 @@ the BB incidence identity use the complete actual skeleton and all actual
 faces.  In particular, an unlisted outer chord cannot escape the count.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi
 
 noncomputable section
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -147,28 +149,28 @@ def BBEdges : Finset (Finset (Fin D.prepared.m)) := by
     (fun e => e ⊆ D.prepared.toPreparedCover.boundaryOwners)
 
 def outerChords : Finset (Finset (Fin D.prepared.m)) :=
-  D.BBEdges \ D.cycle.boundaryEdges
+  D.BBEdges \ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle)
 
 theorem boundaryEdges_subset_BBEdges (hρ : ρ < radiusMajorant) :
-    D.cycle.boundaryEdges ⊆ D.BBEdges := by
+    (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) ⊆ D.BBEdges := by
   intro e he
   apply Finset.mem_filter.mpr
-  refine ⟨D.cycle.boundaryEdges_subset_voronoiEdges D.prepared.normalizedCover
+  refine ⟨(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges_subset_voronoiEdges D.cycle) D.prepared.normalizedCover
     (hρ.trans (radiusMajorant_lt_one_third.trans (by norm_num))) he,?_⟩
   obtain ⟨b,_,rfl⟩ := Finset.mem_image.mp he
   intro v hv
-  simp only [RadialBoundaryCycle.BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at hv
+  simp only [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at hv
   rcases hv with rfl | rfl
   · exact (D.cycle.owner_range _).mpr ⟨b,rfl⟩
   · exact (D.cycle.owner_range _).mpr ⟨D.cycle.next b,rfl⟩
 
 theorem BBEdges_card (hρ : ρ < radiusMajorant) :
     D.BBEdges.card = D.boundaryCount + D.outerChords.card := by
-  have hc := Finset.card_sdiff_add_card_inter D.BBEdges D.cycle.boundaryEdges
+  have hc := Finset.card_sdiff_add_card_inter D.BBEdges (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle)
   rw [Finset.inter_eq_right.mpr (D.boundaryEdges_subset_BBEdges hρ)] at hc
   have hcount : 10 ≤ D.cycle.count := D.ten_le_boundaryCount hρ
-  have hB := D.cycle.boundaryEdges_card (by omega)
-  change D.cycle.boundaryEdges.card = D.boundaryCount at hB
+  have hB := (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges_card D.cycle) (by omega)
+  change (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle).card = D.boundaryCount at hB
   rw [hB] at hc
   change D.outerChords.card + D.boundaryCount = D.BBEdges.card at hc
   omega
@@ -206,7 +208,7 @@ same one/two multiplicity as the original common-cell segment. -/
 theorem edge_face_incidence (hρ : ρ < radiusMajorant)
     (e : Finset (Fin D.prepared.m)) (he : e ∈ voronoiEdges D.prepared.center) :
     (Finset.univ.filter (fun f : D.ActualFace => e ⊆ f.val)).card =
-      if e ∈ D.cycle.boundaryEdges then 1 else 2 := by
+      if e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) then 1 else 2 := by
   classical
   have hc := ((mem_voronoiEdges_iff D.prepared.center e).mp he).1
   obtain ⟨i,j,hij,rfl⟩ := Finset.card_eq_two.mp hc
@@ -214,9 +216,9 @@ theorem edge_face_incidence (hρ : ρ < radiusMajorant)
       ({i,j} : Finset (Fin D.prepared.m)) ⊆ f.val)) =
       Finset.univ.filter (fun f : D.ActualFace => s(i,j) ∈ f.linkTriangle.edges) := by
     ext f
-    simp [VoronoiFace.linkTriangle_edge,hij,Finset.insert_subset_iff]
+    simp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_edge,hij,Finset.insert_subset_iff]
   rw [hf]
-  exact D.cycle.actualLink_pair_incidence D.prepared.normalizedCover
+  exact (DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_pair_incidence D.cycle) D.prepared.normalizedCover
     (hρ.trans (radiusMajorant_lt_one_third.trans (by norm_num))) i j
     ((pair_mem_voronoiEdges_iff D.prepared.center i j).mp he)
 
@@ -248,18 +250,18 @@ theorem BB_incidence_identity (hρ : ρ < radiusMajorant) :
     rw [hswap]
     simp_rw [htriangle]
     simp only [Finset.sum_add_distrib,←Finset.mul_sum,Finset.sum_boole,Nat.cast_id,faceTypes]
-  have hinter : D.BBEdges ∩ D.cycle.boundaryEdges = D.cycle.boundaryEdges :=
+  have hinter : D.BBEdges ∩ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) = (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) :=
     Finset.inter_eq_right.mpr (D.boundaryEdges_subset_BBEdges hρ)
   have hcount : 10 ≤ D.cycle.count := D.ten_le_boundaryCount hρ
-  have hB := D.cycle.boundaryEdges_card (by omega)
-  change D.cycle.boundaryEdges.card = D.boundaryCount at hB
-  have hfilter : D.BBEdges.filter (fun e => e ∈ D.cycle.boundaryEdges) =
-      D.cycle.boundaryEdges := by
+  have hB := (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges_card D.cycle) (by omega)
+  change (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle).card = D.boundaryCount at hB
+  have hfilter : D.BBEdges.filter (fun e => e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle)) =
+      (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) := by
     ext e
     simp only [Finset.mem_filter]
     exact ⟨fun h => h.2,fun h => ⟨D.boundaryEdges_subset_BBEdges hρ h,h⟩⟩
   have hbound : (∑ e ∈ D.BBEdges,
-      if e ∈ D.cycle.boundaryEdges then (1 : ℕ) else 0) = D.boundaryCount := by
+      if e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) then (1 : ℕ) else 0) = D.boundaryCount := by
     simp only [Finset.sum_boole,Nat.cast_id,hfilter,hB]
   have hbyEdge : total + D.boundaryCount = 2 * D.BBEdges.card := by
     change (∑ e ∈ D.BBEdges,
@@ -269,7 +271,7 @@ theorem BB_incidence_identity (hρ : ρ < radiusMajorant) :
     calc
       (∑ e ∈ D.BBEdges,
           ((Finset.univ.filter (fun f : D.ActualFace => e ⊆ f.val)).card +
-            (if e ∈ D.cycle.boundaryEdges then 1 else 0))) = ∑ _e ∈ D.BBEdges, 2 := by
+            (if e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) then 1 else 0))) = ∑ _e ∈ D.BBEdges, 2 := by
           apply Finset.sum_congr rfl
           intro e he
           rw [D.edge_face_incidence hρ e (Finset.mem_filter.mp he).1]
@@ -285,9 +287,9 @@ theorem BBB_card_eq_outerChords (hρ : ρ < radiusMajorant)
     (hIII : D.innerFaces.card + 2 = D.innerCount)
     (hBII : (D.faceTypes 1).card = D.innerCount) :
     (D.faceTypes 3).card = D.outerChords.card := by
-  have hfaces := D.cycle.actual_face_euler D.prepared.normalizedCover
+  have hfaces := (DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actual_face_euler D.cycle) D.prepared.normalizedCover
     (hρ.trans (radiusMajorant_lt_one_third.trans (by norm_num)))
-  have hF := UnitDiskVoronoi.actualLink_face_card D.prepared.center
+  have hF := DiskCovering.Geometry.UnitDiskVoronoi.actualLink_face_card D.prepared.center
   change Fintype.card D.ActualFace = (voronoiFaces D.prepared.center).card at hF
   have htypes := D.faceTypes_partition
   rw [D.faceTypes_zero] at htypes
@@ -322,4 +324,4 @@ theorem actual_BBB_card_eq_outerChords (hρ : ρ < radiusMajorant) :
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

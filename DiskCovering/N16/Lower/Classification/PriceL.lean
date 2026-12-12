@@ -9,12 +9,12 @@ meta import DiskCovering.N16.Lower.Classification.PriceAffine
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -39,9 +39,9 @@ def lCellCheck (c : LCell) : Bool :=
     (2*(37/120 : ℚ))^2 < c.radial^2*c.sinG^2 ∧
     (37/120 : ℚ)^2 < c.radial^2*c.sinD^2 ∧
     c.angleG+c.angleD+(6/5)*c.hi < 5266/10000) &&
-  RationalTrig.checkCosTurn (c.lo/2) (-2) c.cosUpper &&
-  RationalTrig.checkSinTurn (c.angleG/2) c.sinG 2 &&
-  RationalTrig.checkSinTurn (c.angleD/2) c.sinD 2
+  Exact.Interval.RationalTrig.checkCosTurn (c.lo/2) (-2) c.cosUpper &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.angleG/2) c.sinG 2 &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.angleD/2) c.sinD 2
 
 def lAsPrice (c : LCell) : PriceCell := ⟨c.lo,c.hi,c.radial,c.cosUpper,0⟩
 
@@ -181,9 +181,9 @@ theorem lCell_sound (c : LCell) (h : lCellCheck c = true) :
     push_cast at h'
     norm_num at h' ⊢
     exact h'
-  · exact (RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
-  · exact (RationalTrig.sinTurnBounds_sound _ _ _ hsinG).1
-  · exact (RationalTrig.sinTurnBounds_sound _ _ _ hsinD).1
+  · exact (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
+  · exact (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsinG).1
+  · exact (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsinD).1
 
 theorem lCells_structure :
     (lCells 0).lo = 0 ∧ (lCells (Fin.last 70)).hi = 9974/100000 ∧
@@ -197,4 +197,4 @@ theorem lCells_cover (a : ℝ) (ha : 0 ≤ a) (hb : a ≤ 9974/100000) :
     (fun i => le_of_eq (h.2.2 i)) a ha hb
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

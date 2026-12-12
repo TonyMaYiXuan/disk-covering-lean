@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.FullBoundary
-public import DiskCovering.N27.Lower.Classification.BoundaryLabels
+public import DiskCovering.N27.Lower.Classification.Bundle06
 public import DiskCovering.Geometry.FiniteComplex.FiniteIncidenceCycle
 
 @[expose] public section
@@ -19,10 +19,10 @@ In the phase parents `a = 0`, every mixed edge's nonowner endpoint is an
 actual shell vertex. Thus every mixed face has only owner/shell labels;
 there is no extra outer attachment or deep endpoint hidden by relabeling.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
@@ -79,7 +79,7 @@ theorem not_owner_boundary (e : Edge C) :
   obtain ⟨p,_,hp⟩ := Finset.mem_image.mp h
   have hmem : e.val.2∈({C.ownerCycle.owner p,
       C.ownerCycle.owner (C.ownerCycle.next p)} : Finset (Fin C.siteCount)) := by
-    change e.val.2 ∈ C.ownerCycle.boundaryEdge p
+    change e.val.2 ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C.ownerCycle) p
     rw [hp]
     simp
   have hm : e.val.2∈C.owners := by
@@ -144,7 +144,7 @@ theorem one_shared (f g : Face C) (hfg : f≠g)
     exact hfg (Subtype.ext (Subtype.ext hvals))
   exact Subtype.ext (Prod.ext howners hinners)
 
-def system : FiniteTwoIncidence.System (Face C) (Edge C) where
+def system : DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence.System (Face C) (Edge C) where
   incident := incident C
   face_two := face_two C
   edge_two := edge_two C
@@ -153,7 +153,7 @@ def system : FiniteTwoIncidence.System (Face C) (Edge C) where
 /-- A separate connectivity proof can now use the shared complete-cycle
 extraction. No component, closing edge, or original face is discarded. -/
 theorem complete_cycle (hconn : (system C).graph.Connected) :
-    Nonempty (FiniteCyclicList.Enumeration (system C).transpose.graph) :=
+    Nonempty (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.Enumeration (system C).transpose.graph) :=
   (system C).edge_enumeration hconn
 
 /-- With no outside attachments, every actual nonowner is in the original
@@ -170,7 +170,7 @@ theorem nonowner_mem_block (ha : C.outsideBlock.card=0)
 theorem edge_inner_shell (ha : C.outsideBlock.card=0) (e : Edge C) :
     e.val.2∈C.interfaceShell := by
   have hb := nonowner_mem_block C ha e.property.2.1
-  have hs : e.val.2∈CentralBarrier.shellSites C.centers :=
+  have hs : e.val.2∈DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites C.centers :=
     Finset.mem_filter.mpr ⟨mem_interiorSites.mpr e.property.2.1,
       e.val.1,e.property.1,e.property.2.2.symm⟩
   exact Finset.mem_inter.mpr ⟨hb,hs⟩
@@ -188,4 +188,4 @@ theorem face_nonowner_shell (ha : C.outsideBlock.card=0) (f : Face C)
 
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

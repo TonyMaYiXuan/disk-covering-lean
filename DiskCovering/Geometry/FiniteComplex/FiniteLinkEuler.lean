@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 remaining graph edges after a face is deleted.  This applies equally to a
 complex after a vertex is split into link components. -/
 
-namespace DiskCovering.FiniteLinkEuler
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open SimpleGraph
 
@@ -109,4 +109,4 @@ theorem free_triangle_euler_bound (tri : F → Triangle V) (faces : Finset F) :
       have h := hconn.card_vert_le_card_edgeSet_add_one
       simpa [Nat.card_eq_fintype_card] using h
 
-end DiskCovering.FiniteLinkEuler
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler

@@ -11,9 +11,9 @@ concavity domain. The proof uses secants directly; differentiability of the
 capacity function at the checkpoint is unnecessary. This is a semantic
 theorem, not a replacement of concavity by three-point sampling. -/
 
-namespace DiskCovering.ConcaveSecantSupport
+namespace DiskCovering.Energy.Analytic.ConcaveSecantSupport
 
-open DiskCovering.Interval
+open Exact.Interval
 
 theorem three_point {S : Set ℝ} {H : ℝ → ℝ}
     (hconc : ConcaveOn ℝ S H) {a b c : ℝ}
@@ -159,4 +159,4 @@ theorem sound (C : Certificate) (hcheck : check C = true)
       hrightLo hrightHi
     nlinarith
 
-end DiskCovering.ConcaveSecantSupport
+end DiskCovering.Energy.Analytic.ConcaveSecantSupport

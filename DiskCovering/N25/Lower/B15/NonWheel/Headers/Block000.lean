@@ -6,9 +6,9 @@ meta import DiskCovering.N25.Lower.B15.NonWheel.PriceModel
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.OldHeaders.Block000
+namespace DiskCovering.N25.Lower.B15.NonWheel.Headers.OldHeaders.Block000
 
-open PriceModel
+open DiskCovering.N25.Lower.B15.NonWheel.PriceModel
 
 private def row000 : Header oldCount := ⟨9,#[.empty, .empty, .empty, .edge 2 17, .triangle 4 17 18, .triangle 6 18 19, .triangle 9 19 20, .triangle 11 20 21, .empty, .triangle 12 21 22, .edge 0 22]⟩
 private def row001 : Header oldCount := ⟨15,#[.empty, .empty, .empty, .edge 2 17, .triangle 4 17 18, .triangle 6 18 19, .triangle 8 19 20, .empty, .triangle 9 20 21, .triangle 12 21 22, .edge 0 22]⟩
@@ -69,9 +69,9 @@ private def row055 : Header oldCount := ⟨348,#[.empty, .single 16, .empty, .ed
 
 @[no_expose] def rows : List (Header oldCount) := [row000, row001, row002, row003, row004, row005, row006, row007, row008, row009, row010, row011, row012, row013, row014, row015, row016, row017, row018, row019, row020, row021, row022, row023, row024, row025, row026, row027, row028, row029, row030, row031, row032, row033, row034, row035, row036, row037, row038, row039, row040, row041, row042, row043, row044, row045, row046, row047, row048, row049, row050, row051, row052, row053, row054, row055]
 
-theorem actual_check : ((fun xs : List (Header oldCount) => xs.all (Header.checked old))) (rows) = true := by
+theorem actual_check : ((fun xs : List (Header oldCount) => xs.all (PriceModel.Header.checked old))) (rows) = true := by
   native_decide
 
 attribute [irreducible] rows
 
-end DiskCovering.N25.B15.NonWheel.OldHeaders.Block000
+end DiskCovering.N25.Lower.B15.NonWheel.Headers.OldHeaders.Block000

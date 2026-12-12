@@ -18,7 +18,7 @@ the square-root derivative denominator vanishes.  We use continuity there,
 and genuine derivatives only where u < d+1.  No zero extension is used.
 -/
 
-namespace DiskCovering.TriangleCapacity
+namespace DiskCovering.Energy.Analytic.TriangleCapacity
 
 noncomputable section
 
@@ -290,7 +290,7 @@ theorem e_le_tangent {u u₀ d : ℝ}
   have hmem : u ∈ physicalDomain d := (mem_physicalDomain_iff h.2.1).mpr h
   have hderiv : HasDerivAt (fun x : ℝ => e x d) (eFirst u₀ d) u₀ :=
     hasDerivAt_e h₀ hu₀
-  exact ConcaveSupportCertificate.le_tangent
+  exact DiskCovering.Energy.Analytic.ConcaveSupportCertificate.le_tangent
     (f := fun x : ℝ => e x d) (S := physicalDomain d) (a := u₀) (x := u)
     (d := eFirst u₀ d) hconc hmem₀ hmem hderiv
 
@@ -315,4 +315,4 @@ theorem comp_convex {S : Set ℝ} {g : ℝ → ℝ} {d : ℝ}
 
 
 end
-end DiskCovering.TriangleCapacity
+end DiskCovering.Energy.Analytic.TriangleCapacity

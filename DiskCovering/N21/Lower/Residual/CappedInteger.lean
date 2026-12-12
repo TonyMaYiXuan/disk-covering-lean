@@ -17,11 +17,11 @@ arrays, the 91 nonempty pair rows, and each fourteen-entry coefficient row.
 The pair rows and scaled rows are constructed only after the entrywise gate
 fails.  There is no rational arithmetic in either branch of this gate.
 -/
-namespace DiskCovering.N21.Residual.CappedInteger
+namespace DiskCovering.N21.Lower.Residual.CappedInteger
 
 open scoped BigOperators
-open DiskCovering.QuadraticSimplex
-open CappedMatrix (Triple cap remainder triple vertex)
+open Energy.Analytic.QuadraticSimplex
+open DiskCovering.N21.Lower.Residual.CappedMatrix (Triple cap remainder triple vertex)
 
 def initial (f : Fin 14 → ℤ) : Triple :=
   let a := f 0
@@ -69,7 +69,7 @@ theorem minimumCheck_sound (f : Fin 14 → ℤ) (h : minimumCheck f = true)
         15933404 * f (smallest f).k := by
     simpa only [minimumCheck, decide_eq_true_eq] using h
   rcases ht with ⟨hab,_,_,ha,hb,hr,hval⟩
-  have hl := CappedMatrix.linear_bound (cap : ℝ) x (fun i => (f i : ℝ))
+  have hl := DiskCovering.N21.Lower.Residual.CappedMatrix.linear_bound (cap : ℝ) x (fun i => (f i : ℝ))
     hx hc hs (smallest f).a (smallest f).b (smallest f).k hab
     (by exact_mod_cast ha) (by exact_mod_cast hb)
     (fun i hia hib => by exact_mod_cast hr i hia hib)
@@ -91,7 +91,7 @@ def coefficients (M : Fin 14 → Fin 14 → ℤ) (v : Fin 1092) (j : Fin 14) : �
 theorem coefficients_cast (M : Fin 14 → Fin 14 → ℤ) (v : Fin 1092) (j : Fin 14) :
     (coefficients M v j : ℝ) =
       185255638 * ∑ i, (vertex v i : ℝ) * (M i j : ℝ) := by
-  rw [CappedMatrix.vertex_linear]
+  rw [DiskCovering.N21.Lower.Residual.CappedMatrix.vertex_linear]
   norm_num [coefficients, cap, remainder]
   ring
 
@@ -115,33 +115,33 @@ def coefficientCheck (pairs : Array (Array (Array ℤ)))
 
 theorem coefficientCheck_eq (M : Fin 14 → Fin 14 → ℤ) (v : Fin 1092) :
     coefficientCheck (pairData (fun i j => 84661117 * M i j))
-      (IntervalMatrixPositive.matrixData (fun i j => 15933404 * M i j)) v =
+      (Energy.Graph.IntervalMatrixPositive.matrixData (fun i j => 15933404 * M i j)) v =
         minimumCheck (coefficients M v) := by
   have hread : (fun j : Fin 14 =>
       (coefficientValues (pairData (fun i j => 84661117 * M i j))
-        (IntervalMatrixPositive.matrixData (fun i j => 15933404 * M i j)) v).getD
+        (Energy.Graph.IntervalMatrixPositive.matrixData (fun i j => 15933404 * M i j)) v).getD
           j.val 0) = coefficients M v := by
     funext j
-    have hab := (CappedMatrix.vertices_shape.2 v).1
-    simp [coefficientValues, pairData, IntervalMatrixPositive.matrixData,
+    have hab := (DiskCovering.N21.Lower.Residual.CappedMatrix.vertices_shape.2 v).1
+    simp [coefficientValues, pairData, Energy.Graph.IntervalMatrixPositive.matrixData,
       coefficients, hab, mul_add]
   simp only [coefficientCheck, hread]
 
 def checkEntries (A : Fin 14 → Fin 14 → ℤ) : Bool :=
   if ∀ i j, 0 ≤ A i j then true else
-    let first := IntervalMatrixPositive.matrixData (fun i j => 84661117 * A i j)
-    let last := IntervalMatrixPositive.matrixData (fun i j => 15933404 * A i j)
-    let pairs := pairData (IntervalMatrixPositive.matrixRead 0 first)
+    let first := Energy.Graph.IntervalMatrixPositive.matrixData (fun i j => 84661117 * A i j)
+    let last := Energy.Graph.IntervalMatrixPositive.matrixData (fun i j => 15933404 * A i j)
+    let pairs := pairData (Energy.Graph.IntervalMatrixPositive.matrixRead 0 first)
     decide (∀ v : Fin 1092, coefficientCheck pairs last v = true)
 
 def check (M : Fin 14 → Fin 14 → ℤ) : Bool :=
-  checkEntries (IntervalMatrixPositive.matrixRead 0 (IntervalMatrixPositive.matrixData M))
+  checkEntries (Energy.Graph.IntervalMatrixPositive.matrixRead 0 (Energy.Graph.IntervalMatrixPositive.matrixData M))
 
 private theorem read_matrixData (M : Fin 14 → Fin 14 → ℤ) :
-    (IntervalMatrixPositive.matrixRead 0 (IntervalMatrixPositive.matrixData M) :
+    (Energy.Graph.IntervalMatrixPositive.matrixRead 0 (Energy.Graph.IntervalMatrixPositive.matrixData M) :
       Fin 14 → Fin 14 → ℤ) = M := by
   funext i j
-  exact IntervalMatrixPositive.matrixRead_matrixData 0 M i j
+  exact Energy.Graph.IntervalMatrixPositive.matrixRead_matrixData 0 M i j
 
 private theorem if_true_iff (p : Prop) [Decidable p] (b : Bool) :
     (if p then true else b) = true ↔ p ∨ b = true := by
@@ -169,7 +169,7 @@ theorem sound (M : Fin 14 → Fin 14 → ℤ) (h : check M = true)
   rcases (check_iff M).mp h with hentry | hvertex
   · rw [← average_const x hs (0 : ℝ)]
     exact average_mono x hx _ _ (fun i j => by exact_mod_cast hentry i j)
-  · obtain ⟨v,hv⟩ := CappedMatrix.linear_min_at_vertex x
+  · obtain ⟨v,hv⟩ := DiskCovering.N21.Lower.Residual.CappedMatrix.linear_min_at_vertex x
       (fun i => ∑ j, x j * (M i j : ℝ)) hx hc hs
     have hlow := minimumCheck_sound (coefficients M v) (hvertex v) x hx hc hs
     have heq : (∑ j, x j * (coefficients M v j : ℝ)) =
@@ -226,4 +226,4 @@ theorem scaled_sound (M : Fin 14 → Fin 14 → ℤ) (denominator target margin 
   push_cast at hl
   linarith
 
-end DiskCovering.N21.Residual.CappedInteger
+end DiskCovering.N21.Lower.Residual.CappedInteger

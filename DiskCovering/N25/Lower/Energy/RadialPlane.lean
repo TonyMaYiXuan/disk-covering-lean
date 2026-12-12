@@ -15,9 +15,9 @@ rectangle pays for both slope errors on the complete physical arc/turn
 box; this is not a sampled geometric assertion.
 -/
 
-namespace DiskCovering.RadialPlane
+namespace DiskCovering.N25.Lower.Energy.RadialPlane
 
-open _root_.DiskCovering.Interval SupportCapacity
+open Exact.Interval DiskCovering.Energy.SupportCapacity
 
 structure Certificate where
   anchor : ℚ
@@ -47,7 +47,7 @@ def valueBox (u : ℚ) (d : Certificate) : Bounds :=
   subBounds (mulBounds (radiusBox u d) d.cosTurn) d.lensRoot
 def radialFirstBox (u : ℚ) (d : Certificate) : Bounds :=
   mulBounds
-    (mulBounds (mulBounds HighPrecisionTrig.piBounds d.sinAnchor) (radialTBox u d))
+    (mulBounds (mulBounds Exact.Interval.HighPrecisionTrig.piBounds d.sinAnchor) (radialTBox u d))
     (positiveInvBounds d.radialRoot)
 def lensRadialBox (u : ℚ) (d : Certificate) : Bounds :=
   addBounds d.cosTurn
@@ -61,7 +61,7 @@ def lensAngularBox (u : ℚ) (d : Certificate) : Bounds :=
       (mulBounds (mulBounds (nonnegativePowBounds (radiusBox u d) 2) d.sinTurn) d.cosTurn)
       (positiveInvBounds d.lensRoot))
 def turnSlopeBox (u : ℚ) (d : Certificate) : Bounds :=
-  scaleBounds (mulBounds HighPrecisionTrig.piBounds (lensAngularBox u d)) 2
+  scaleBounds (mulBounds Exact.Interval.HighPrecisionTrig.piBounds (lensAngularBox u d)) 2
 def arcError (u A : ℚ) (d : Certificate) : Bounds :=
   mulBounds (subBounds (arcSlopeBox u d) (pointBounds d.arcPrice))
     ⟨-d.anchor,A-d.anchor⟩
@@ -85,16 +85,16 @@ instance (u A B : ℚ) (d : Certificate) : Decidable (Facts u A B d) := by
   infer_instance
 
 def check (u A B : ℚ) (d : Certificate) : Bool :=
-  (((decide (Facts u A B d) && HighPrecisionTrig.checkSinPi d.anchor d.sinAnchor) &&
-    HighPrecisionTrig.checkCosPi d.anchor d.cosAnchor) &&
-    HighPrecisionTrig.checkSinPi (2*d.turnAnchor) d.sinTurn) &&
-    HighPrecisionTrig.checkCosPi (2*d.turnAnchor) d.cosTurn
+  (((decide (Facts u A B d) && Exact.Interval.HighPrecisionTrig.checkSinPi d.anchor d.sinAnchor) &&
+    Exact.Interval.HighPrecisionTrig.checkCosPi d.anchor d.cosAnchor) &&
+    Exact.Interval.HighPrecisionTrig.checkSinPi (2*d.turnAnchor) d.sinTurn) &&
+    Exact.Interval.HighPrecisionTrig.checkCosPi (2*d.turnAnchor) d.cosTurn
 
 theorem check_parts {u A B : ℚ} {d : Certificate} (h : check u A B d=true) :
-    Facts u A B d ∧ HighPrecisionTrig.checkSinPi d.anchor d.sinAnchor=true ∧
-      HighPrecisionTrig.checkCosPi d.anchor d.cosAnchor=true ∧
-      HighPrecisionTrig.checkSinPi (2*d.turnAnchor) d.sinTurn=true ∧
-      HighPrecisionTrig.checkCosPi (2*d.turnAnchor) d.cosTurn=true := by
+    Facts u A B d ∧ Exact.Interval.HighPrecisionTrig.checkSinPi d.anchor d.sinAnchor=true ∧
+      Exact.Interval.HighPrecisionTrig.checkCosPi d.anchor d.cosAnchor=true ∧
+      Exact.Interval.HighPrecisionTrig.checkSinPi (2*d.turnAnchor) d.sinTurn=true ∧
+      Exact.Interval.HighPrecisionTrig.checkCosPi (2*d.turnAnchor) d.cosTurn=true := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨of_decide_eq_true h.1.1.1.1,h.1.1.1.2,h.1.1.2,h.1.2,h.2⟩
@@ -107,22 +107,22 @@ theorem trigs {u A B : ℚ} {d : Certificate} (h : check u A B d=true) :
     Contains d.sinTurn (Real.sin (2*Real.pi*(d.turnAnchor:ℝ))) ∧
     Contains d.cosTurn (Real.cos (2*Real.pi*(d.turnAnchor:ℝ))) := by
   have hh:=check_parts h
-  refine ⟨HighPrecisionTrig.checkSinPi_sound hh.2.1,
-    HighPrecisionTrig.checkCosPi_sound hh.2.2.1,?_,?_⟩
-  · convert HighPrecisionTrig.checkSinPi_sound hh.2.2.2.1 using 2; push_cast; ring
-  · convert HighPrecisionTrig.checkCosPi_sound hh.2.2.2.2 using 2; push_cast; ring
+  refine ⟨Exact.Interval.HighPrecisionTrig.checkSinPi_sound hh.2.1,
+    Exact.Interval.HighPrecisionTrig.checkCosPi_sound hh.2.2.1,?_,?_⟩
+  · convert Exact.Interval.HighPrecisionTrig.checkSinPi_sound hh.2.2.2.1 using 2; push_cast; ring
+  · convert Exact.Interval.HighPrecisionTrig.checkCosPi_sound hh.2.2.2.2 using 2; push_cast; ring
 
 theorem radial_contains {u A B : ℚ} {d : Certificate} (h : check u A B d=true) :
-    Contains d.radialRoot (SupportCapacity.radialRoot u d.anchor) ∧
+    Contains d.radialRoot (DiskCovering.Energy.SupportCapacity.radialRoot u d.anchor) ∧
       Contains (radialTBox u d) (radialT u d.anchor) ∧
       Contains (radiusBox u d) (radialT u d.anchor-1) := by
   obtain ⟨hu,ha0,ha1,hg0,hg1,hs0,hsu,hr,hrest⟩:=(check_parts h).1
   have ht:=trigs h
   have harg:=subBounds_contains (pointBounds_contains (u^2))
     (nonnegativePowBounds_contains hs0 ht.1 2)
-  have hroot : Contains d.radialRoot (SupportCapacity.radialRoot u d.anchor) := by
-    apply Interval.sqrt hr
-    simpa [radialRadicand,SupportCapacity.radialRoot] using harg
+  have hroot : Contains d.radialRoot (DiskCovering.Energy.SupportCapacity.radialRoot u d.anchor) := by
+    apply Exact.Interval.sqrt hr
+    simpa [radialRadicand,DiskCovering.Energy.SupportCapacity.radialRoot] using harg
   have hT : Contains (radialTBox u d) (radialT u d.anchor) := by
     have hh:=scaleBounds_contains (subBounds_contains ht.2.1 hroot) u⁻¹
     simpa [radialTBox,radialT,outerRadius,div_eq_mul_inv] using hh
@@ -132,8 +132,8 @@ theorem radial_contains {u A B : ℚ} {d : Certificate} (h : check u A B d=true)
 theorem lens_contains {u A B : ℚ} {d : Certificate} (h : check u A B d=true) :
     Contains (lensRadicand u d)
       (1-(radialT u d.anchor-1)^2*(Real.sin (2*Real.pi*(d.turnAnchor:ℝ)))^2) ∧
-    Contains d.lensRoot (RadialLens.root (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) ∧
-    Contains (valueBox u d) (RadialLens.obstruction u d.anchor d.turnAnchor) := by
+    Contains d.lensRoot (DiskCovering.N25.Lower.Energy.RadialLens.root (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) ∧
+    Contains (valueBox u d) (DiskCovering.N25.Lower.Energy.RadialLens.obstruction u d.anchor d.turnAnchor) := by
   obtain ⟨hu,ha0,ha1,hg0,hg1,hs0,hsu,hr,hr0,hR,hsG,hV,hv,hv0,hline⟩:=
     (check_parts h).1
   have ht:=trigs h
@@ -145,13 +145,13 @@ theorem lens_contains {u A B : ℚ} {d : Certificate} (h : check u A B d=true) :
         (nonnegativePowBounds_contains (by linarith : 0≤(radiusBox u d).lo) hrad.2.2 2)
         (nonnegativePowBounds_contains hsG ht.2.2.1 2))
   have hroot : Contains d.lensRoot
-      (RadialLens.root (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) :=
-    Interval.sqrt hv harg
+      (DiskCovering.N25.Lower.Energy.RadialLens.root (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) :=
+    Exact.Interval.sqrt hv harg
   exact ⟨harg,hroot,subBounds_contains (mulBounds_contains hrad.2.2 ht.2.2.2) hroot⟩
 
 theorem anchor_mem {u A B : ℚ} {d : Certificate}
     (h : check u A B d=true) (hbound : 17*(u:ℝ)^2≤1) :
-    RadialLens.Anchor u d.anchor d.turnAnchor := by
+    DiskCovering.N25.Lower.Energy.RadialLens.Anchor u d.anchor d.turnAnchor := by
   obtain ⟨hu,ha0,ha1,hg0,hg1,hs0,hsu,hr,hr0,hR,hsG,hV,hv,hv0,hline⟩:=
     (check_parts h).1
   have huR : (0:ℝ)<u := by exact_mod_cast hu
@@ -192,8 +192,8 @@ theorem anchor_mem {u A B : ℚ} {d : Certificate}
     by_contra hn
     have hh:=Real.sin_le_sin_of_le_of_le_pi_div_two
       (Real.neg_pi_div_two_le_arcsin (1/R)) hγ1.le (le_of_not_gt hn)
-    rw [Real.sin_arcsin (by have := (RadialLens.reciprocal_mem hR').1; linarith)
-      (RadialLens.reciprocal_mem hR').2.le] at hh
+    rw [Real.sin_arcsin (by have := (DiskCovering.N25.Lower.Energy.RadialLens.reciprocal_mem hR').1; linarith)
+      (DiskCovering.N25.Lower.Energy.RadialLens.reciprocal_mem hR').2.le] at hh
     linarith
   refine ⟨⟨ha0R,ha⟩,?_⟩
   change |γ|<Real.arcsin (1/R)
@@ -201,8 +201,8 @@ theorem anchor_mem {u A B : ℚ} {d : Certificate}
 
 theorem slope_contains {u A B : ℚ} {d : Certificate}
     (h : check u A B d=true) :
-    Contains (arcSlopeBox u d) (RadialLens.arcSlope u d.anchor d.turnAnchor) ∧
-      Contains (turnSlopeBox u d) (RadialLens.turnSlope u d.anchor d.turnAnchor) := by
+    Contains (arcSlopeBox u d) (DiskCovering.N25.Lower.Energy.RadialLens.arcSlope u d.anchor d.turnAnchor) ∧
+      Contains (turnSlopeBox u d) (DiskCovering.N25.Lower.Energy.RadialLens.turnSlope u d.anchor d.turnAnchor) := by
   obtain ⟨hu,ha0,ha1,hg0,hg1,hs0,hsu,hr,hr0,hR,hsG,hV,hv,hv0,hline⟩:=
     (check_parts h).1
   have ht:=trigs h
@@ -210,19 +210,19 @@ theorem slope_contains {u A B : ℚ} {d : Certificate}
   have hlens:=lens_contains h
   have hiA:=positiveInvBounds_contains hr0 hrad.1
   have hiV:=positiveInvBounds_contains hv0 hlens.2.1
-  have hpi:=HighPrecisionTrig.piBounds_contains
+  have hpi:=Exact.Interval.HighPrecisionTrig.piBounds_contains
   have hTprime : Contains (radialFirstBox u d) (radialFirst u d.anchor) := by
     have hh:=mulBounds_contains
       (mulBounds_contains (mulBounds_contains hpi ht.1) hrad.2.1) hiA
     simpa [radialFirstBox,radialFirst,div_eq_mul_inv,mul_assoc] using hh
   have hRprime : Contains (lensRadialBox u d)
-      (RadialLens.radial (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) := by
+      (DiskCovering.N25.Lower.Energy.RadialLens.radial (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) := by
     have hh:=addBounds_contains ht.2.2.2
       (mulBounds_contains
         (mulBounds_contains hrad.2.2 (nonnegativePowBounds_contains hsG ht.2.2.1 2)) hiV)
-    simpa [lensRadialBox,RadialLens.radial,div_eq_mul_inv] using hh
+    simpa [lensRadialBox,DiskCovering.N25.Lower.Energy.RadialLens.radial,div_eq_mul_inv] using hh
   have hgprime : Contains (lensAngularBox u d)
-      (RadialLens.angular (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) := by
+      (DiskCovering.N25.Lower.Energy.RadialLens.angular (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)) := by
     have hh:=addBounds_contains (negBounds_contains (mulBounds_contains hrad.2.2 ht.2.2.1))
       (mulBounds_contains
         (mulBounds_contains
@@ -230,16 +230,16 @@ theorem slope_contains {u A B : ℚ} {d : Certificate}
             (nonnegativePowBounds_contains (by linarith : 0≤(radiusBox u d).lo) hrad.2.2 2)
             ht.2.2.1) ht.2.2.2) hiV)
     change Contains (lensAngularBox u d) _
-    rw [show RadialLens.angular (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)=
+    rw [show DiskCovering.N25.Lower.Energy.RadialLens.angular (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor)=
         -((radialT u d.anchor-1)*Real.sin (2*Real.pi*d.turnAnchor))+
           (radialT u d.anchor-1)^2*Real.sin (2*Real.pi*d.turnAnchor)*
             Real.cos (2*Real.pi*d.turnAnchor)*
-            (RadialLens.root (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor))⁻¹ by
-      unfold RadialLens.angular; ring]
+            (DiskCovering.N25.Lower.Energy.RadialLens.root (radialT u d.anchor-1) (2*Real.pi*d.turnAnchor))⁻¹ by
+      unfold DiskCovering.N25.Lower.Energy.RadialLens.angular; ring]
     exact hh
   constructor
   · exact mulBounds_contains hRprime hTprime
-  · simpa [turnSlopeBox,RadialLens.turnSlope,mul_assoc,mul_comm,mul_left_comm] using
+  · simpa [turnSlopeBox,DiskCovering.N25.Lower.Energy.RadialLens.turnSlope,mul_assoc,mul_comm,mul_left_comm] using
       scaleBounds_contains (mulBounds_contains hpi hgprime) (2:ℚ)
 
 /-- The exact original rational plane holds on the whole physical domain
@@ -247,13 +247,13 @@ inside the stated arc/turn rectangle, including its singular boundaries. -/
 theorem sound {u A B : ℚ} {d : Certificate}
     (h : check u A B d=true) (hbound : 17*(u:ℝ)^2≤1)
     (hArc : maxArc (u:ℝ)≤(A:ℝ)) {a g : ℝ}
-    (hphysical : RadialLens.Physical u a g) (hg : |g|≤(B:ℝ)) :
+    (hphysical : DiskCovering.N25.Lower.Energy.RadialLens.Physical u a g) (hg : |g|≤(B:ℝ)) :
     (d.intercept:ℝ)+(d.arcPrice:ℝ)*a+(d.turnPrice:ℝ)*g≤
-      RadialLens.obstruction u a g := by
+      DiskCovering.N25.Lower.Energy.RadialLens.obstruction u a g := by
   obtain ⟨hu,ha0,ha1,hg0,hg1,hs0,hsu,hr,hr0,hR,hsG,hV,hv,hv0,hline⟩:=
     (check_parts h).1
   have huR : (0:ℝ)<u := by exact_mod_cast hu
-  have ht:=RadialLens.tangent_le huR hbound (anchor_mem h hbound) hphysical
+  have ht:=DiskCovering.N25.Lower.Energy.RadialLens.tangent_le huR hbound (anchor_mem h hbound) hphysical
   have hv:=(lens_contains h).2.2
   have hs:=slope_contains h
   have had : Contains ⟨-d.anchor,A-d.anchor⟩ (a-(d.anchor:ℝ)) := by
@@ -266,17 +266,17 @@ theorem sound {u A B : ℚ} {d : Certificate}
   have heG:=(mulBounds_contains
     (subBounds_contains hs.2 (pointBounds_contains d.turnPrice)) hgd).1
   change ((arcError u A d).lo:ℝ)≤
-    (RadialLens.arcSlope u d.anchor d.turnAnchor-(d.arcPrice:ℝ))*(a-(d.anchor:ℝ)) at heA
+    (DiskCovering.N25.Lower.Energy.RadialLens.arcSlope u d.anchor d.turnAnchor-(d.arcPrice:ℝ))*(a-(d.anchor:ℝ)) at heA
   change ((turnError u B d).lo:ℝ)≤
-    (RadialLens.turnSlope u d.anchor d.turnAnchor-(d.turnPrice:ℝ))*(g-(d.turnAnchor:ℝ)) at heG
+    (DiskCovering.N25.Lower.Energy.RadialLens.turnSlope u d.anchor d.turnAnchor-(d.turnPrice:ℝ))*(g-(d.turnAnchor:ℝ)) at heG
   have hl : (d.intercept:ℝ)+(d.arcPrice:ℝ)*(d.anchor:ℝ)+
       (d.turnPrice:ℝ)*(d.turnAnchor:ℝ)≤
       ((valueBox u d).lo:ℝ)+((arcError u A d).lo:ℝ)+((turnError u B d).lo:ℝ) := by
     exact_mod_cast hline
   nlinarith [hv.1]
 
-theorem obstruction_zero (u a : ℝ) : RadialLens.obstruction u a 0=radialT u a-2 := by
-  unfold RadialLens.obstruction RadialLens.value RadialLens.root
+theorem obstruction_zero (u a : ℝ) : DiskCovering.N25.Lower.Energy.RadialLens.obstruction u a 0=radialT u a-2 := by
+  unfold DiskCovering.N25.Lower.Energy.RadialLens.obstruction DiskCovering.N25.Lower.Energy.RadialLens.value DiskCovering.N25.Lower.Energy.RadialLens.root
   norm_num
   ring
 
@@ -291,7 +291,7 @@ theorem profile_lower {u A B : ℚ} {d : Certificate}
   have hr : 0≤Real.arcsin (1/(radialT u a-1)) := by
     have hh:=Real.arcsin_le_arcsin (div_nonneg zero_le_one hTpos.le)
     simpa only [Real.arcsin_zero] using hh
-  have hp : RadialLens.Physical u a 0 := ⟨ha,by simpa using hr⟩
+  have hp : DiskCovering.N25.Lower.Energy.RadialLens.Physical u a 0 := ⟨ha,by simpa using hr⟩
   have hg : |(0:ℝ)|≤(B:ℝ) := by norm_num; exact_mod_cast hB
   have hh:=sound h hbound hArc hp hg
   rw [obstruction_zero] at hh
@@ -299,4 +299,4 @@ theorem profile_lower {u A B : ℚ} {d : Certificate}
 
 
 end
-end DiskCovering.RadialPlane
+end DiskCovering.N25.Lower.Energy.RadialPlane

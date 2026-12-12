@@ -8,11 +8,12 @@ public import DiskCovering.N16.Lower.Classification.ActualLinkColors
 /-! Propagate the F₂ filling coefficients through actual Voronoi faces and
 across actual site edges away from the chosen chord. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteCycleFilling
+open Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -173,4 +174,4 @@ theorem CyclicBoundaryOwnerWalk.actualAdjacent_sites_same_side
   exact hv.trans hw
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

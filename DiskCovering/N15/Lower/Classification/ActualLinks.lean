@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N15.Lower.Classification.ActualFilling
-public import DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.BoundaryLinks
+public import DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi
 public import DiskCovering.Geometry.FiniteComplex.FiniteLinkDegree
 public import DiskCovering.Geometry.FiniteComplex.FiniteLinkLists
 
@@ -14,14 +14,16 @@ actual Voronoi incidence; the finite path/cycle extraction changes only the
 indexing of those original neighbors.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteLinkEuler FiniteLinkOrder
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder
 open scoped BigOperators Classical
 
 noncomputable section
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -57,13 +59,13 @@ theorem neighborLink_connected (hρ : ρ < radiusMajorant) (v : Fin D.prepared.m
     (fun f : D.ActualFace => f.linkTriangle) D.Skeleton
     (fun f => f.linkTriangle_valid D.prepared.general_position.no_three) v
     (D.actual_neighbor_exists hρ v)
-  exact D.cycle.actualLink_connected D.prepared.normalizedCover (radius_lt_half hρ) v
+  exact (DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_connected D.cycle) D.prepared.normalizedCover (radius_lt_half hρ) v
 
 /-- Link degree is the actual number of triangles on the original edge. -/
 theorem neighborLink_degree (hρ : ρ < radiusMajorant) (v : Fin D.prepared.m)
     (u : D.Neighbor v) :
     (D.neighborLink v).degree u =
-      if ({v,u.val} : Finset (Fin D.prepared.m)) ∈ D.cycle.boundaryEdges then 1 else 2 := by
+      if ({v,u.val} : Finset (Fin D.prepared.m)) ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) then 1 else 2 := by
   classical
   have hvu : v ≠ u.val := u.property.1
   rw [neighborLink, activeLinkGraph_degree]
@@ -73,27 +75,27 @@ theorem neighborLink_degree (hρ : ρ < radiusMajorant) (v : Fin D.prepared.m)
       (by
         intro f g he
         apply Subtype.ext
-        simpa only [VoronoiFace.linkTriangle_vertices] using he)]
+        simpa only [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_vertices] using he)]
     have heq : (Finset.univ.filter (fun f : D.ActualFace =>
         v ∈ f.linkTriangle.vertices ∧ u.val ∈ f.linkTriangle.vertices)) =
         Finset.univ.filter (fun f : D.ActualFace => s(v,u.val) ∈ f.linkTriangle.edges) := by
       ext f
       simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        VoronoiFace.linkTriangle_vertices, VoronoiFace.linkTriangle_edge]
+        DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_vertices, DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_edge]
       exact ⟨fun hf => ⟨hvu, hf⟩, fun hf => hf.2⟩
     rw [heq]
-    exact D.cycle.actualLink_pair_incidence D.prepared.normalizedCover
+    exact (DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_pair_incidence D.cycle) D.prepared.normalizedCover
       (radius_lt_half hρ) v u.val u.property
   · exact fun f => f.linkTriangle_valid D.prepared.general_position.no_three
 
 /-- An edge incident to an actual inner site is never an outer-cycle edge. -/
 theorem inner_edge_not_boundary {v u : Fin D.prepared.m} (hv : D.IsInner v) :
-    ({v,u} : Finset (Fin D.prepared.m)) ∉ D.cycle.boundaryEdges := by
+    ({v,u} : Finset (Fin D.prepared.m)) ∉ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) := by
   classical
   intro he
   obtain ⟨i,_,hi⟩ := Finset.mem_image.mp he
-  have hmem : v ∈ D.cycle.boundaryEdge i := by rw [hi]; simp
-  simp only [RadialBoundaryCycle.BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at hmem
+  have hmem : v ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge D.cycle) i := by rw [hi]; simp
+  simp only [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with hv0 | hv1
   · apply hv
     exact (D.cycle.owner_range v).mpr ⟨i,hv0.symm⟩
@@ -122,7 +124,7 @@ def boundaryPrev (b : Fin D.boundaryCount) : Fin D.boundaryCount :=
 
 theorem next_boundaryPrev (b : Fin D.boundaryCount) :
     D.cycle.next (D.boundaryPrev b) = b := by
-  rw [D.cycle.next_eq_finRotate]
+  rw [(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)]
   exact (finRotate D.boundaryCount).apply_symm_apply b
 
 theorem boundaryPrev_ne_next (hρ : ρ < radiusMajorant) (b : Fin D.boundaryCount) :
@@ -135,21 +137,21 @@ theorem boundaryPrev_ne_next (hρ : ρ < radiusMajorant) (b : Fin D.boundaryCoun
 def boundaryPrevNeighbor (hρ : ρ < radiusMajorant) (b : Fin D.boundaryCount) :
     D.Neighbor (D.cycle.owner b) :=
   ⟨D.cycle.owner (D.boundaryPrev b), by
-    have he := D.cycle.boundary_step_adjacent D.prepared.normalizedCover
+    have he := (DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundary_step_adjacent D.cycle) D.prepared.normalizedCover
       (radius_lt_half hρ) (D.boundaryPrev b)
     rw [D.next_boundaryPrev b] at he
     exact he.symm⟩
 
 def boundaryNextNeighbor (hρ : ρ < radiusMajorant) (b : Fin D.boundaryCount) :
     D.Neighbor (D.cycle.owner b) :=
-  ⟨D.cycle.owner (D.cycle.next b), D.cycle.boundary_step_adjacent
+  ⟨D.cycle.owner (D.cycle.next b), (DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundary_step_adjacent D.cycle)
     D.prepared.normalizedCover (radius_lt_half hρ) b⟩
 
 /-- At an original owner the only degree-one link vertices are its two
 original boundary neighbors. -/
 theorem boundary_neighbor_outer_iff (hρ : ρ < radiusMajorant)
     (b : Fin D.boundaryCount) (u : D.Neighbor (D.cycle.owner b)) :
-    ({D.cycle.owner b,u.val} : Finset (Fin D.prepared.m)) ∈ D.cycle.boundaryEdges ↔
+    ({D.cycle.owner b,u.val} : Finset (Fin D.prepared.m)) ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) ↔
       u = D.boundaryPrevNeighbor hρ b ∨ u = D.boundaryNextNeighbor hρ b := by
   classical
   have hnext := D.cycle.neighbor_labels_ne
@@ -160,15 +162,15 @@ theorem boundary_neighbor_outer_iff (hρ : ρ < radiusMajorant)
     simpa only [D.next_boundaryPrev b] using he
   have hu : D.cycle.owner b ≠ u.val := u.property.1
   have he : ({D.cycle.owner b,u.val} : Finset (Fin D.prepared.m)) ∈
-      D.cycle.boundaryEdges ↔
+      (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) ↔
       s(D.cycle.owner b,u.val) = s(D.cycle.owner b,D.cycle.owner (D.cycle.next b)) ∨
       s(D.cycle.owner b,u.val) = s(D.cycle.owner (D.boundaryPrev b),D.cycle.owner b) := by
     constructor
     · intro hb
-      exact (D.cycle.actualLink_boundary_edges_at_owner b _).mp
+      exact ((DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_boundary_edges_at_owner D.cycle) b _).mp
         ⟨by simpa only [Sym2.toFinset_mk_eq] using hb,by simp⟩
     · intro hb
-      have hm := (D.cycle.actualLink_boundary_edges_at_owner b _).mpr hb
+      have hm := ((DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_boundary_edges_at_owner D.cycle) b _).mpr hb
       simpa only [Sym2.toFinset_mk_eq] using hm.1
   rw [he]
   constructor
@@ -209,7 +211,7 @@ theorem boundary_neighbor_path (hρ : ρ < radiusMajorant) (b : Fin D.boundaryCo
   · intro x hxp hxn
     rw [D.neighborLink_degree hρ]
     have hb : ({D.cycle.owner b,x.val} : Finset (Fin D.prepared.m)) ∉
-        D.cycle.boundaryEdges := by
+        (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) := by
       intro he
       rcases (D.boundary_neighbor_outer_iff hρ b x).mp he with hp | hn
       · exact hxp hp
@@ -219,4 +221,4 @@ theorem boundary_neighbor_path (hρ : ρ < radiusMajorant) (b : Fin D.boundaryCo
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

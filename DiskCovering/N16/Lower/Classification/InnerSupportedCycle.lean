@@ -8,11 +8,13 @@ public import DiskCovering.N16.Lower.Classification.InnerBoundarySupport
 /-! Extract a real supported simple cycle from the nonzero III-face chain;
 the finite count uses the same actual centers as the boundary owner walk. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -27,7 +29,7 @@ theorem CyclicBoundaryOwnerWalk.exists_actual_inner_cycle
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     (hsmall : 3*r < 1) :
-    ∃ c : FiniteDirectedCycles.SimpleCycle
+    ∃ c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle
         (actualDirectedBoundary (innerVoronoiFaces centers)),
       3 ≤ c.length ∧
       (∑ i : Fin c.length, signedIncrement (centers (c.vertex i))
@@ -36,13 +38,13 @@ theorem CyclicBoundaryOwnerWalk.exists_actual_inner_cycle
       ∀ i, ¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers (c.vertex i) q := by
   classical
   let E := actualDirectedBoundary (innerVoronoiFaces centers)
-  have hbal : FiniteDirectedCycles.Balanced E := by
+  have hbal : Geometry.FiniteComplex.FiniteDirectedCycles.Balanced E := by
     intro v
     exact actualDirectedBoundary_balanced model.centers_injective hnoThree hnoFour
       hnoBoundary (innerVoronoiFaces centers) v
   have hsum : (∑ e ∈ E, (fun u v => boundaryAngleWeight centers (u,v)) e.1 e.2) ≠ 0 :=
     model.inner_boundary_angle_nonzero hnoThree hnoFour hnoBoundary hsmall
-  obtain ⟨c, hweight⟩ := FiniteDirectedCycles.exists_nonzero_weight_cycle E
+  obtain ⟨c, hweight⟩ := Geometry.FiniteComplex.FiniteDirectedCycles.exists_nonzero_weight_cycle E
     (fun u v => boundaryAngleWeight centers (u,v)) hbal hsum
   have hsimple := actualDirectedBoundary_simple hnoThree (innerVoronoiFaces centers)
   have hself : ∀ u, (u,u) ∉ E := by
@@ -94,4 +96,4 @@ theorem CyclicBoundaryOwnerWalk.exists_actual_inner_cycle
   exact ⟨c, hlen, hweight, hcount', hinner⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

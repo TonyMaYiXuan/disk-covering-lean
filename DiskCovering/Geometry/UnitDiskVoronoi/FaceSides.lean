@@ -8,7 +8,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Edges
 The proof is local: it uses the nearest-site inequalities at the two
 vertices and an exact two-dimensional determinant identity. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve cross dot sqDist_pos sqNorm vsub)
 
 private theorem sqDist_difference_change (p q a b : Point) :
     (sqDist q b - sqDist q a) - (sqDist p b - sqDist p a) =
@@ -110,7 +111,7 @@ circumcenter witnesses provide the two exclusive third owners. -/
 theorem VoronoiFace.shared_pair_opposite {m : ℕ}
     {centers : Fin m → Point} (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -152,7 +153,7 @@ two sites. The third labels are genuine members of the respective faces. -/
 theorem VoronoiFace.distinct_shared_pair_opposite {m : ℕ}
     {centers : Fin m → Point} (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -183,4 +184,4 @@ theorem VoronoiFace.distinct_shared_pair_opposite {m : ℕ}
   exact f.shared_pair_opposite hinj hnoThree hnoFour hnoBoundary g hij
     hif hjf hkf hig hjg hlg hlf hkg
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

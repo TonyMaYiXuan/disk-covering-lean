@@ -13,9 +13,10 @@ owner labels the four fan owners are 14,0,2,3; the original tip 1 is
 retained by the cap face. The three OOI faces have the same shallow
 vertex. No root-degree-seven or no-patch hypothesis is used.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi OriginEarStar
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -74,7 +75,7 @@ theorem unselected_full_charge_base_internal (S : OriginStar D)
   · by_contra hn
     have hk : k.castSucc=0 := Fin.ext (by change k.val=0;omega)
     have h := supportOwner_mem_selected_full D S hz hfull
-      (VoronoiAnnulusLink.previous D.centralBoundary i)
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)
     rw [hk,D.fanOwner_first] at hb
     exact hn0 (hb.1 ▸ h)
   · by_contra hn
@@ -183,7 +184,7 @@ theorem unselected_full_charge_same_shallow_cluster (S : OriginStar D)
     (hfull : Fintype.card (Charge D S)=D.centralBoundary.size)
     (hdis : Disjoint (selectedUsedOwners D S hz) P.capOwners) :
     ∃ i : Fin D.centralBoundary.size,D.fanLength i=3 ∧
-      D.supportOwner (VoronoiAnnulusLink.previous D.centralBoundary i)=P.index 14 ∧
+      D.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)=P.index 14 ∧
       D.supportOwner i=P.index 3 ∧
       P.third 13=D.centralBoundary.vertex i ∧
       P.third 0=D.centralBoundary.vertex i ∧
@@ -292,4 +293,4 @@ end
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

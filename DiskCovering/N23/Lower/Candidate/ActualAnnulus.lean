@@ -17,9 +17,10 @@ meta import DiskCovering.N23.Lower.Classification.FanZeros
 physical frame. The central graph is extracted from the original faces,
 not chosen from a certificate. Every accepted literal source face maps
 to one of these original physical witnesses. -/
-namespace DiskCovering.N23.Candidate.ActualAnnulus
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open FiniteDirectedCycles WheelCatalogue
+namespace DiskCovering.N23.Lower.Candidate.ActualAnnulus
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N23.Lower.Candidate.WheelCatalogue
 open scoped BigOperators Classical
 noncomputable section
 
@@ -61,7 +62,7 @@ private theorem card_filter_cast {a b : ℕ} (h : a=b) (f : Fin b → ℕ) (v : 
   subst b
   rfl
 
-theorem fan_admissible : WheelCatalogue.Admissible P.fan := by
+theorem fan_admissible : DiskCovering.N23.Lower.Candidate.WheelCatalogue.Admissible P.fan := by
   refine ⟨P.fan_sum,?_,?_,?_,?_⟩
   · intro i
     have h := D.fanLength_bound P.outside (P.rimIndex i)
@@ -93,7 +94,7 @@ theorem fan_start_next (i : Fin 6) :
     D.fanOwner P.outside (P.rimIndex i.succ) 0 =
       (finRotate D.B)^[P.fan i.castSucc]
         (D.fanOwner P.outside (P.rimIndex i.castSucc) 0) := by
-  rw [D.fanOwner_first,P.rimIndex_succ,VoronoiAnnulusLink.previous,
+  rw [D.fanOwner_first,P.rimIndex_succ,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,
     Equiv.symm_apply_apply,← D.fanOwner_last P.outside (P.rimIndex i.castSucc),
     D.fanOwner_iterate P.outside P.caps]
   simp only [Fin.val_last, fan]
@@ -142,20 +143,20 @@ theorem label_shallow (i : Fin 7) :
 
 theorem label_deep : P.label 22 = D.centralRoot.val := by norm_num [label]
 
-def frame (a : Symmetry) : BoundaryPhase.CyclicMap D.B :=
+def frame (a : Symmetry) : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap D.B :=
   let b := a.boundaryShift P.fan
   ⟨P.outer (if a.reversed then (b.val+14)%15 else b.val),a.reversed⟩
 
 private theorem frame_owner_index (first b j : Fin 15) (rev : Bool) :
-    PhysicalFrame.owner
-        (⟨B15Fans.advance first (if rev then (b.val+14)%15 else b.val),rev⟩ :
-          BoundaryPhase.CyclicMap 15) j =
-      B15Fans.advance first (outerMap b rev j.val) := by
+    Classification.PhysicalFrame.owner
+        (⟨Classification.B15Fans.advance first (if rev then (b.val+14)%15 else b.val),rev⟩ :
+          DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) j =
+      Classification.B15Fans.advance first (outerMap b rev j.val) := by
   have h : ∀ first b j : Fin 15, ∀ rev : Bool,
-      PhysicalFrame.owner
-          (⟨B15Fans.advance first (if rev then (b.val+14)%15 else b.val),rev⟩ :
-            BoundaryPhase.CyclicMap 15) j =
-        B15Fans.advance first (outerMap b rev j.val) := by native_decide
+      Classification.PhysicalFrame.owner
+          (⟨Classification.B15Fans.advance first (if rev then (b.val+14)%15 else b.val),rev⟩ :
+            DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) j =
+        Classification.B15Fans.advance first (outerMap b rev j.val) := by native_decide
   exact h first b j rev
 
 theorem frame_owner (a : Symmetry) (j : Fin 15) :
@@ -167,8 +168,8 @@ theorem frame_owner (a : Symmetry) (j : Fin 15) :
   have h := congrArg Fin.val (frame_owner_index first (a.boundaryShift P.fan) j a.reversed)
   have hcount : D.boundary.count = 15 := P.boundary
   cases hrev : a.reversed <;>
-    simpa only [StrictVoronoiCover.framedOwner,frame,outer,B15Fans.advance,
-      PhysicalFrame.owner,PhysicalFrame.anchor,BoundaryPhase.CyclicMap.index,
+    simpa only [Classification.StrictVoronoiCover.framedOwner,frame,outer,Classification.B15Fans.advance,
+      Classification.PhysicalFrame.owner,Classification.PhysicalFrame.anchor,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,
       Fin.val_cast,Fin.val_mk,finRotate_val,first,P.boundary,hcount,
       hrev,Bool.false_eq_true,ite_false,ite_true] using h
 
@@ -178,13 +179,13 @@ theorem label_source_owner (a : Symmetry) (j : Fin 15) :
   have hsmall : outerMap (a.boundaryShift P.fan) a.reversed j.val < 15 := by
     unfold outerMap
     split_ifs <;> exact Nat.mod_lt _ (by decide)
-  rw [Symmetry.label,dite_eq_left j.isLt,P.label_outer hsmall,P.frame_owner]
+  rw [WheelCatalogue.Symmetry.label,dite_eq_left j.isLt,P.label_outer hsmall,P.frame_owner]
 
 include P in
-theorem central : ActualCentralDisk.Data D := ⟨P.rim,P.deep⟩
-def disk : CentralCatalogue.Disk := P.central.disk
+theorem central : DiskCovering.N23.Lower.Candidate.ActualCentralDisk.Data D := ⟨P.rim,P.deep⟩
+def disk : DiskCovering.N23.Lower.Candidate.CentralCatalogue.Disk := P.central.disk
 
-theorem disk_mem_catalogue : P.disk∈CentralCatalogue.catalogue := P.central.disk_mem_catalogue
+theorem disk_mem_catalogue : P.disk∈DiskCovering.N23.Lower.Candidate.CentralCatalogue.catalogue := P.central.disk_mem_catalogue
 
 theorem label_central (i : Fin 8) : P.label (15+i.val)=P.central.vertex i := by
   by_cases hi : i.val<7
@@ -201,7 +202,7 @@ theorem fan_face_vertices (i : Fin 7) (k : ℕ) (hk : k<P.fan i) :
     (D.fanFace (P.rimIndex i) ⟨k,hk⟩).val=
       (vertices ((Role.fan i k).face P.fan)).image P.label := by
   rw [D.fanFace_vertices P.outside,P.fan_owner_prefix,P.fan_owner_prefix]
-  simp only [Role.face,vertices,Finset.image_insert,Finset.image_singleton,
+  simp only [WheelCatalogue.Role.face,vertices,Finset.image_insert,Finset.image_singleton,
     P.label_shallow,P.label_outer_mod,Fin.val_castSucc,Fin.val_succ,Nat.add_assoc]
 
 theorem rim_face_vertices (i : Fin 7) :
@@ -209,10 +210,10 @@ theorem rim_face_vertices (i : Fin 7) :
       (vertices ((Role.rim i).face P.fan)).image P.label := by
   rw [D.support_face_vertices,P.rimIndex_next,P.support_prefix]
   have hn : (finRotate 7 i).val=(i.val+1)%7 := finRotate_val i
-  simp only [Role.face,vertices,Finset.image_insert,Finset.image_singleton,
+  simp only [WheelCatalogue.Role.face,vertices,Finset.image_insert,Finset.image_singleton,
     P.label_shallow,P.label_outer_mod,← hn]
 
-theorem annulus_face (t : Finset ℕ) (ht : t∈CentralPairs.annulusFaces P.fan) :
+theorem annulus_face (t : Finset ℕ) (ht : t∈DiskCovering.N23.Lower.Candidate.CentralPairs.annulusFaces P.fan) :
     ∃ f : D.Face, f.val=t.image P.label := by
   have ht' := List.mem_toFinset.mp ht
   obtain ⟨i,_,hi⟩ := List.mem_flatMap.mp ht'
@@ -223,7 +224,7 @@ theorem annulus_face (t : Finset ℕ) (ht : t∈CentralPairs.annulusFaces P.fan)
   · rw [List.mem_singleton.mp hi]
     exact ⟨D.centralBoundary.outsideFace (P.rimIndex i),P.rim_face_vertices i⟩
 
-theorem central_face (t : Finset ℕ) (ht : t∈CentralPairs.centralFaces P.disk) :
+theorem central_face (t : Finset ℕ) (ht : t∈DiskCovering.N23.Lower.Candidate.CentralPairs.centralFaces P.disk) :
     ∃ f : D.Face, f.val=t.image P.label := by
   obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp ht
   obtain ⟨f,hf⟩ := P.central.disk_face u hu
@@ -234,13 +235,13 @@ theorem central_face (t : Finset ℕ) (ht : t∈CentralPairs.centralFaces P.disk
   intro v _
   exact (P.label_central v).symm
 
-theorem network_face (t : Finset ℕ) (ht : t∈CentralPairs.networkFaces P.fan P.disk) :
+theorem network_face (t : Finset ℕ) (ht : t∈DiskCovering.N23.Lower.Candidate.CentralPairs.networkFaces P.fan P.disk) :
     ∃ f : D.Face, f.val=t.image P.label := by
   rcases Finset.mem_union.mp ht with ht | ht
   · exact P.annulus_face t ht
   · exact P.central_face t ht
 
-variable {s : Residual.Source} (M : CentralPairs.PhysicalMatching P.fan P.disk s)
+variable {s : DiskCovering.N23.Lower.Residual.Source} (M : DiskCovering.N23.Lower.Candidate.CentralPairs.PhysicalMatching P.fan P.disk s)
 
 def sourceCenter (i : Fin s.centers) : Fin D.m :=
   P.label ((selectSymmetry P.fan).label P.fan i.val)
@@ -286,7 +287,7 @@ theorem source_face_vertices (k : Fin s.faces.length) (v : ℕ)
   rw [P.sourceFace_spec]
   apply Finset.mem_image.mpr
   refine ⟨(selectSymmetry P.fan).label P.fan v,?_,rfl⟩
-  rcases hvertex with he | he | he <;> rw [he] <;> simp [vertices,Symmetry.face]
+  rcases hvertex with he | he | he <;> rw [he] <;> simp [vertices,WheelCatalogue.Symmetry.face]
 
 def sourceBinding : PhysicalSourceBinding D s where
   boundary_eq := M.boundary.trans P.boundary.symm
@@ -303,5 +304,5 @@ def sourceGeometry : Residual.DBM.Geometry s D.rho := (P.sourceBinding M).geomet
 
 end Data
 end
-end DiskCovering.N23.Candidate.ActualAnnulus
+end DiskCovering.N23.Lower.Candidate.ActualAnnulus
 

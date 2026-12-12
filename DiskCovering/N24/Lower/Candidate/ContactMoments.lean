@@ -7,9 +7,11 @@ meta import DiskCovering.N24.Lower.Candidate.ContactPorts
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
+open Geometry.Basic (cross sqNorm vsmul vsub)
+open Geometry.Rod (orient)
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 noncomputable section
 
 private def evalP (u : WeightExpr.XY) : Point := (u.1.eval Root.exactRoot,u.2.eval Root.exactRoot)
@@ -28,7 +30,7 @@ private theorem eval_boundary (a b : Fin 24) :
       (Contact.boundary a b).witness := by
   apply Prod.ext <;> simp [evalP,WeightExpr.boundaryWitness,Contact.witness,Upper.contactAnchor,
     WeightExpr.center,WeightExpr.normP,WeightExpr.detP,WeightExpr.t,WeightExpr.eval,
-    Root.Expr.eval,centers,centersAt,sqNorm,cross,sub_eq_add_neg,div_eq_mul_inv]
+    Root.Expr.eval,DiskCovering.N24.Root.centers,DiskCovering.N24.Root.centersAt,sqNorm,cross,sub_eq_add_neg,div_eq_mul_inv]
   all_goals left; ring
 
 private theorem eval_triangle (a b c : Fin 24) :
@@ -36,7 +38,7 @@ private theorem eval_triangle (a b c : Fin 24) :
       (Contact.triangle a b c).witness := by
   apply Prod.ext <;> simp [evalP,WeightExpr.triangleWitness,Contact.witness,Upper.faceWitness,
     WeightExpr.center,WeightExpr.normP,WeightExpr.detP,WeightExpr.subP,WeightExpr.eval,
-    Root.Expr.eval,centers,centersAt,sqNorm,cross,orient,vsub,sub_eq_add_neg,div_eq_mul_inv]
+    Root.Expr.eval,DiskCovering.N24.Root.centers,DiskCovering.N24.Root.centersAt,sqNorm,cross,orient,vsub,sub_eq_add_neg,div_eq_mul_inv]
   all_goals left; ring
 
 def clampDen (a b : Fin 24) : WeightExpr :=
@@ -132,4 +134,4 @@ theorem triangle_share (a b c : Fin 24) :
   all_goals simp only [eval_det,eval_sub,eval_triangle,div_eq_mul_inv]; rfl
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

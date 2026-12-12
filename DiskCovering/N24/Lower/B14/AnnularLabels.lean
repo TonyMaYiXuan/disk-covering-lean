@@ -5,9 +5,11 @@ public import DiskCovering.N24.Lower.B14.DirectedCover
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.NoAttachment
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount
-open FiniteDirectedCycles
+namespace DiskCovering.N24.Lower.B14.NoAttachment
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
@@ -120,4 +122,4 @@ theorem source_is_original {O S} (L : Labels D C O S) {code : ℕ} (hc : code∈
   exact ⟨a,b,c,f,ab,bc,rfl,hf⟩
 
 end
-end DiskCovering.N24.B14.NoAttachment
+end DiskCovering.N24.Lower.B14.NoAttachment

@@ -9,8 +9,11 @@ meta import DiskCovering.N24.Lower.B16.CoreFamilies
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.InnerFaces
-open UnitDiskVoronoi TwoLayerBoundaryCount Profile B14 B13.OriginalTriangle CoreFamilies
+namespace DiskCovering.N24.Lower.B16.InnerFaces
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N24.Lower.B16.Profile DiskCovering.N24.Lower.B14 B13.OriginalTriangle DiskCovering.N24.Lower.B16.CoreFamilies
 open scoped Classical BigOperators
 noncomputable section
 
@@ -56,21 +59,21 @@ private theorem map_sub {α : Type*} (xs : List α) (q : α→ℝ) (z : α→ℤ
 /-- A central triangle may have several original shell sides. The minimum
 can pair it with any one, and the other outside faces retain their own caps. -/
 theorem local_bound (g : Face) (c : Cut) (centralCharge : ℝ) (outerCharge : Side→ℝ)
-    (full : centralCharge≤(Leaf.actual.triangle (atSite c g.a) (atSite c g.b) (atSite c g.c):ℝ))
-    (rim : ∀ t∈sides g,outerCharge t≤(Leaf.actual.triangle (atSite c t.1) (atSite c t.2.1) 4:ℝ))
-    (paired : ∀ t∈sides g,centralCharge+outerCharge t≤(Leaf.actual.shared (atSite c t.1)
+    (full : centralCharge≤(B14.Leaf.actual.triangle (atSite c g.a) (atSite c g.b) (atSite c g.c):ℝ))
+    (rim : ∀ t∈sides g,outerCharge t≤(B14.Leaf.actual.triangle (atSite c t.1) (atSite c t.2.1) 4:ℝ))
+    (paired : ∀ t∈sides g,centralCharge+outerCharge t≤(B14.Leaf.actual.shared (atSite c t.1)
       (atSite c t.2.1) (atSite c t.2.2):ℝ)) :
-    centralCharge+((sides g).map outerCharge).sum≤(central Leaf.actual c g:ℝ) := by
+    centralCharge+((sides g).map outerCharge).sum≤(central B14.Leaf.actual c g:ℝ) := by
   let L:=sides g
-  let U (t : Side):=Leaf.actual.triangle (atSite c t.1) (atSite c t.2.1) 4
-  let H (t : Side):=Leaf.actual.shared (atSite c t.1) (atSite c t.2.1) (atSite c t.2.2)
+  let U (t : Side):=B14.Leaf.actual.triangle (atSite c t.1) (atSite c t.2.1) 4
+  let H (t : Side):=B14.Leaf.actual.shared (atSite c t.1) (atSite c t.2.1) (atSite c t.2.2)
   let s (t : Side):=outerCharge t-(U t:ℝ)
   have neg (t) (ht : t∈L) : s t≤0:=sub_nonpos.mpr (rim t ht)
   have sum:=map_sub L outerCharge U
   change (L.map s).sum=_ at sum
   let A:=centralCharge+(L.map s).sum
   have priced:=floor_bound (A:=A) (L.map (fun t=>H t-U t))
-    (Leaf.actual.triangle (atSite c g.a) (atSite c g.b) (atSite c g.c)) (by
+    (B14.Leaf.actual.triangle (atSite c g.a) (atSite c g.b) (atSite c g.c)) (by
     dsimp only [A]
     linarith only [full,nonpos_sum L s neg]) (by
     rintro v hv
@@ -79,17 +82,17 @@ theorem local_bound (g : Face) (c : Cut) (centralCharge : ℝ) (outerCharge : Si
     have tail:=sum_le_term L s neg t mem
     dsimp only [A,s,H,U] at tail ⊢
     linarith only [tail,paired t mem])
-  rw [Profile.central, Int.cast_add]
+  rw [DiskCovering.N24.Lower.B16.Profile.central, Int.cast_add]
   dsimp only [A] at priced
   linarith only [priced,sum]
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (site : I→Fin D.m)
     (c : Cut)
 
-def charge (f : D.Face) := OuterLedger.amount D site c f*10^12
+def charge (f : D.Face) := DiskCovering.N24.Lower.B16.OuterLedger.amount D site c f*10^12
 
 private theorem restrict (S : Finset I) (f : D.Face) (sites : ∀ k,site k∈f.val → k∈S) :
-    OuterLedger.fees D site c f=∑ k∈S,(OuterLedger.weight c k:ℝ)*corner f (site k) := by
+    DiskCovering.N24.Lower.B16.OuterLedger.fees D site c f=∑ k∈S,(DiskCovering.N24.Lower.B16.OuterLedger.weight c k:ℝ)*corner f (site k) := by
   symm
   apply Finset.sum_subset (Finset.subset_univ _)
   intro k _ off
@@ -98,68 +101,68 @@ private theorem restrict (S : Finset I) (f : D.Face) (sites : ∀ k,site k∈f.v
 
 private theorem onThree (inj : Function.Injective site) {a b e : I} {f : D.Face}
     (shape : f.val={site a,site b,site e}) (ab : a≠b) (ae : a≠e) (be : b≠e) :
-    OuterLedger.amount D site c f=
-      CapBoundary.normalized D f+(OuterLedger.weight c a:ℝ)*corner f (site a)+
-      (OuterLedger.weight c b:ℝ)*corner f (site b)+(OuterLedger.weight c e:ℝ)*corner f (site e) := by
+    DiskCovering.N24.Lower.B16.OuterLedger.amount D site c f=
+      DiskCovering.N24.Lower.B16.CapBoundary.normalized D f+(DiskCovering.N24.Lower.B16.OuterLedger.weight c a:ℝ)*corner f (site a)+
+      (DiskCovering.N24.Lower.B16.OuterLedger.weight c b:ℝ)*corner f (site b)+(DiskCovering.N24.Lower.B16.OuterLedger.weight c e:ℝ)*corner f (site e) := by
   have cover (k) (m : site k∈f.val) : k∈({a,b,e}:Finset I) := by
     rw [shape] at m
     simpa only [Finset.mem_insert,Finset.mem_singleton,inj.eq_iff] using m
-  rw [OuterLedger.amount,restrict D site c _ _ cover]
+  rw [DiskCovering.N24.Lower.B16.OuterLedger.amount,restrict D site c _ _ cover]
   simp [ab,ae,be,add_assoc]
 
 private theorem onTwo (inj : Function.Injective site) {a b : I} {f : D.Face} {o : Fin D.m}
     (shape : f.val={site a,site b,o}) (ab : a≠b) (owner : ∀ k,site k≠o) :
-    OuterLedger.amount D site c f=
-      CapBoundary.normalized D f+(OuterLedger.weight c a:ℝ)*corner f (site a)+
-      (OuterLedger.weight c b:ℝ)*corner f (site b) := by
+    DiskCovering.N24.Lower.B16.OuterLedger.amount D site c f=
+      DiskCovering.N24.Lower.B16.CapBoundary.normalized D f+(DiskCovering.N24.Lower.B16.OuterLedger.weight c a:ℝ)*corner f (site a)+
+      (DiskCovering.N24.Lower.B16.OuterLedger.weight c b:ℝ)*corner f (site b) := by
   have cover (k) (m : site k∈f.val) : k∈({a,b}:Finset I) := by
     rw [shape] at m
     simpa only [Finset.mem_insert,Finset.mem_singleton,inj.eq_iff,owner k,or_false] using m
-  rw [OuterLedger.amount,restrict D site c _ _ cover]
+  rw [DiskCovering.N24.Lower.B16.OuterLedger.amount,restrict D site c _ _ cover]
   simp [ab,add_assoc]
 
-def p14 (ok : OuterLedger.Valid c) (a : I) : Fin 14 :=
+def p14 (ok : DiskCovering.N24.Lower.B16.OuterLedger.Valid c) (a : I) : Fin 14 :=
   ⟨atSite c a,by have b:=ok.2 a;split at b <;> omega⟩
 
-def p11 (ok : OuterLedger.Valid c) (a : I) (ar : a.val<7) : Fin 11 :=
+def p11 (ok : DiskCovering.N24.Lower.B16.OuterLedger.Valid c) (a : I) (ar : a.val<7) : Fin 11 :=
   ⟨atSite c a,by simpa only [ite_eq_right (Nat.ne_of_lt ar)] using ok.2 a⟩
 
-theorem three (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : OuterLedger.Valid c)
+theorem three (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : DiskCovering.N24.Lower.B16.OuterLedger.Valid c)
     {a b e : I} {f : D.Face} (shape : f.val={site a,site b,site e}) (ab : a≠b) (ae : a≠e) (be : b≠e) :
-    charge D site c f≤(Leaf.actual.triangle (atSite c a) (atSite c b) (atSite c e):ℝ) := by
-  have H:=FacePrices.single (p14 c ok a) (p14 c ok b) (p14 c ok e) D.normalizedCover
+    charge D site c f≤(B14.Leaf.actual.triangle (atSite c a) (atSite c b) (atSite c e):ℝ) := by
+  have H:=B14.FacePrices.single (p14 c ok a) (p14 c ok b) (p14 c ok e) D.normalizedCover
     (B13.Degree.positive_radius D) ((B13.Degree.positive_radius D).trans_le hu) hu
     shape (inj.ne ab) (inj.ne ae) (inj.ne be)
-  rw [charge,onThree D site c inj shape ab ae be,CapBoundary.normalized]
-  change _/_^2+(OuterLedger.weight c a:ℝ)*_+(OuterLedger.weight c b:ℝ)*_+
-    (OuterLedger.weight c e:ℝ)*_≤(Leaf.actual.triangle (atSite c a) (atSite c b) (atSite c e):ℝ)/10^12 at H
+  rw [charge,onThree D site c inj shape ab ae be,DiskCovering.N24.Lower.B16.CapBoundary.normalized]
+  change _/_^2+(DiskCovering.N24.Lower.B16.OuterLedger.weight c a:ℝ)*_+(DiskCovering.N24.Lower.B16.OuterLedger.weight c b:ℝ)*_+
+    (DiskCovering.N24.Lower.B16.OuterLedger.weight c e:ℝ)*_≤(B14.Leaf.actual.triangle (atSite c a) (atSite c b) (atSite c e):ℝ)/10^12 at H
   linarith only [H]
 
-theorem two (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : OuterLedger.Valid c)
+theorem two (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : DiskCovering.N24.Lower.B16.OuterLedger.Valid c)
     {a b : I} {f : D.Face} {o : Fin D.m} (shape : f.val={site a,site b,o}) (ab : a≠b) (owner : ∀ k,site k≠o) :
-    charge D site c f≤(Leaf.actual.triangle (atSite c a) (atSite c b) 4:ℝ) := by
-  have H:=FacePrices.single (p14 c ok a) (p14 c ok b) 4 D.normalizedCover
+    charge D site c f≤(B14.Leaf.actual.triangle (atSite c a) (atSite c b) 4:ℝ) := by
+  have H:=B14.FacePrices.single (p14 c ok a) (p14 c ok b) 4 D.normalizedCover
     (B13.Degree.positive_radius D) ((B13.Degree.positive_radius D).trans_le hu) hu
     shape (inj.ne ab) (owner a) (owner b)
-  have zero : SharedPacket.price (4:Fin 14)=0:=by norm_num [SharedPacket.price]
+  have zero : B14.SharedPacket.price (4:Fin 14)=0:=by norm_num [B14.SharedPacket.price]
   simp only [zero,Rat.cast_zero,zero_mul,add_zero] at H
-  rw [charge,onTwo D site c inj shape ab owner,CapBoundary.normalized]
-  change _/_^2+(OuterLedger.weight c a:ℝ)*_+(OuterLedger.weight c b:ℝ)*_≤
-    (Leaf.actual.triangle (atSite c a) (atSite c b) 4:ℝ)/10^12 at H
+  rw [charge,onTwo D site c inj shape ab owner,DiskCovering.N24.Lower.B16.CapBoundary.normalized]
+  change _/_^2+(DiskCovering.N24.Lower.B16.OuterLedger.weight c a:ℝ)*_+(DiskCovering.N24.Lower.B16.OuterLedger.weight c b:ℝ)*_≤
+    (B14.Leaf.actual.triangle (atSite c a) (atSite c b) 4:ℝ)/10^12 at H
   linarith only [H]
 
-theorem shared (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : OuterLedger.Valid c)
+theorem shared (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : DiskCovering.N24.Lower.B16.OuterLedger.Valid c)
     {a b e : I} {f g : D.Face} {o : Fin D.m} (shape : f.val={site a,site b,site e})
     (across : g.val={site a,site b,o}) (ab : a≠b) (ae : a≠e) (be : b≠e)
     (owner : ∀ k,site k≠o) (ar : a.val<7) (br : b.val<7) :
-    charge D site c f+charge D site c g≤(Leaf.actual.shared (atSite c a) (atSite c b) (atSite c e):ℝ) := by
-  have H:=FacePrices.pair (p11 c ok a ar) (p11 c ok b br) (p14 c ok e) D.normalizedCover
+    charge D site c f+charge D site c g≤(B14.Leaf.actual.shared (atSite c a) (atSite c b) (atSite c e):ℝ) := by
+  have H:=B14.FacePrices.pair (p11 c ok a ar) (p11 c ok b br) (p14 c ok e) D.normalizedCover
     (B13.Degree.positive_radius D) ((B13.Degree.positive_radius D).trans_le hu) hu
     shape across (inj.ne ab) (inj.ne ae) (inj.ne be) (owner a) (owner b)
-  rw [charge,charge,onThree D site c inj shape ab ae be,onTwo D site c inj across ab owner,CapBoundary.normalized,CapBoundary.normalized]
-  change _/_^2+(OuterLedger.weight c a:ℝ)*_+(OuterLedger.weight c b:ℝ)*_+
-    (OuterLedger.weight c e:ℝ)*_+(_/_^2+(OuterLedger.weight c a:ℝ)*_+(OuterLedger.weight c b:ℝ)*_)≤
-    (Leaf.actual.shared (atSite c a) (atSite c b) (atSite c e):ℝ)/10^12 at H
+  rw [charge,charge,onThree D site c inj shape ab ae be,onTwo D site c inj across ab owner,DiskCovering.N24.Lower.B16.CapBoundary.normalized,DiskCovering.N24.Lower.B16.CapBoundary.normalized]
+  change _/_^2+(DiskCovering.N24.Lower.B16.OuterLedger.weight c a:ℝ)*_+(DiskCovering.N24.Lower.B16.OuterLedger.weight c b:ℝ)*_+
+    (DiskCovering.N24.Lower.B16.OuterLedger.weight c e:ℝ)*_+(_/_^2+(DiskCovering.N24.Lower.B16.OuterLedger.weight c a:ℝ)*_+(DiskCovering.N24.Lower.B16.OuterLedger.weight c b:ℝ)*_)≤
+    (B14.Leaf.actual.shared (atSite c a) (atSite c b) (atSite c e):ℝ)/10^12 at H
   linarith only [H]
 
 def rootSide (t : Side) : Fin 7 :=
@@ -185,7 +188,7 @@ structure Rows (C : ActualAnnulus D) (family : Fin 12) where
   actual_core : ∀ g∈(source family).faces,(core g).val={site g.a,site g.b,site g.c}
   actual_rim : ∀ g∈(source family).faces,∀ t∈sides g,(rim t).val={site t.1,site t.2.1,guard t}
   outside : ∀ t k,site k≠guard t
-  core_sum : ∀ q : D.Face→ℝ,((source family).faces.map (fun g=>q (core g))).sum=∑ f∈CentralStarBudget.patch D C,q f
+  core_sum : ∀ q : D.Face→ℝ,((source family).faces.map (fun g=>q (core g))).sum=∑ f∈DiskCovering.N24.Lower.B16.CentralStarBudget.patch D C,q f
   rim_sum : ∀ q : D.Face→ℝ,(((source family).faces.flatMap sides).map (fun t=>q (rim t))).sum=
     ∑ i : Fin C.rim.size,q (C.rim.outsideFace i)
 
@@ -207,11 +210,11 @@ private theorem sum_rows {α : Type*} (xs : List α) (v : α→ℝ) (u : α→�
       add_le_add (hu x List.mem_cons_self) (ih (fun y hy=>hu y (List.mem_cons_of_mem _ hy)))
 
 theorem capacity (C : ActualAnnulus D) (i : Fin 12) (hu : D.rho≤comparisonRadius) (inj : Function.Injective site)
-    (ok : OuterLedger.Valid c) (rows : Rows D site C i) : OuterLedger.inner D C site c≤
-      (((source i).faces.map (central Leaf.actual c)).sum:ℝ)/10^12 := by
+    (ok : DiskCovering.N24.Lower.B16.OuterLedger.Valid c) (rows : Rows D site C i) : DiskCovering.N24.Lower.B16.OuterLedger.inner D C site c≤
+      (((source i).faces.map (central B14.Leaf.actual c)).sum:ℝ)/10^12 := by
   let q:=charge D site c
   have row (g : Face) (m : g∈(source i).faces) :
-      q (rows.core g)+((sides g).map (fun t=>q (rows.rim t))).sum≤(central Leaf.actual c g:ℝ) := by
+      q (rows.core g)+((sides g).map (fun t=>q (rows.rim t))).sum≤(central B14.Leaf.actual c g:ℝ) := by
     obtain ⟨lt1,lt2⟩:=(shape_book i).2.2.1 g m
     have full:=rows.actual_core g m
     apply local_bound g c
@@ -241,4 +244,4 @@ theorem capacity (C : ActualAnnulus D) (i : Fin 12) (hu : D.rho≤comparisonRadi
   exact (le_div_iff₀ (by norm_num : (0:ℝ)<10^12)).mpr total
 
 end
-end DiskCovering.N24.B16.InnerFaces
+end DiskCovering.N24.Lower.B16.InnerFaces

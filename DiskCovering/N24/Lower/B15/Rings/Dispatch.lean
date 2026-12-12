@@ -5,8 +5,11 @@ meta import DiskCovering.N24.Lower.B15.Rings.Targets
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Targets
-open CompactData
+namespace DiskCovering.N24.Lower.B15.Rings.Targets
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (sqNorm)
+open Exact.Certificate.CompactStream
 
 def planOK (fs : List ℕ) : List (Cap 80) → List ℕ → Bool
   | [],[] => true
@@ -67,7 +70,7 @@ theorem residual (j : Fin 2463) (P : Placed D hb (index j).faces)
       have named : pinsOK (signed i) g.faces=true := by
         have v:=Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp shape).1).1
         exact (Bool.and_eq_true_iff.mp v.1).2
-      exact False.elim (signed_refute P i hu shape origin (Windows.placed_axes P i hu named) (by
+      exact False.elim (signed_refute P i hu shape origin (DiskCovering.N24.Lower.B15.Rings.Windows.placed_axes P i hu named) (by
         intro c cm hc
         obtain ⟨f,good⟩:=plan_sound plans c cm
         exact fill_bound P i hu c f good hc))
@@ -77,7 +80,7 @@ theorem residual (j : Fin 2463) (P : Placed D hb (index j).faces)
     | zero =>
       simp only [accepted,h] at ok
       split at ok
-      · exact False.elim ((not_lt_of_ge (Placed.sharp g _ P ok)) below)
+      · exact False.elim ((not_lt_of_ge (DiskCovering.N24.Lower.B15.Rings.Placed.sharp g _ P ok)) below)
       · contradiction
     | succ n =>
       cases n with
@@ -88,4 +91,4 @@ theorem residual (j : Fin 2463) (P : Placed D hb (index j).faces)
         | succ n => simp [accepted,h] at ok
 
 end
-end DiskCovering.N24.B15.Rings.Targets
+end DiskCovering.N24.Lower.B15.Rings.Targets

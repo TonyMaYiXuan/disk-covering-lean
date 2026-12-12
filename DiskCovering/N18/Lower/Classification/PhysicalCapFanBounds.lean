@@ -19,10 +19,11 @@ Reversing a backwards path makes its integer lift increasing, after which
 the proved whole-interval six-rod theorem applies.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -66,30 +67,30 @@ placement is the output of the actual root-cycle theorem; it asserts
 positions of actual owners, not an angle or a fan-size bound. -/
 theorem fan_weight_bound_of_positions
     (start : Fin P.boundary.count) (reverse : Bool) (base : Nat)
-    (fan : Census.Fan) (hlen : fan.length=(A.bbi P).length)
-    (hcaps : ∀ c∈fan, Census.CapDissection (P.boundary.count-11) c)
-    (htotal : Census.fanWeight fan≤P.boundary.count)
+    (fan : DiskCovering.N18.Lower.Classification.Census.Fan) (hlen : fan.length=(A.bbi P).length)
+    (hcaps : ∀ c∈fan, DiskCovering.N18.Lower.Classification.Census.CapDissection (P.boundary.count-11) c)
+    (htotal : DiskCovering.N18.Lower.Classification.Census.fanWeight fan≤P.boundary.count)
     (howner : ∀ j : Fin ((A.bbi P).length+1),
       A.ownerPath P j=P.ownerIndex (ownerPosition P start reverse
-        (base+Census.capPrefix fan j.val))) :
-    Census.fanWeight fan≤P.boundary.count-9 := by
+        (base+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val))) :
+    DiskCovering.N18.Lower.Classification.Census.fanWeight fan≤P.boundary.count-9 := by
   let n := (A.bbi P).length
   let position : Fin (n+1) → ℤ := fun j =>
     ownerPosition P start reverse
-      (base+Census.capPrefix fan (forwardIndex reverse j).val)
+      (base+DiskCovering.N18.Lower.Classification.Census.capPrefix fan (forwardIndex reverse j).val)
   have hB : P.boundary.count≤13 := by
     have hb := L.boundary_branches P
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hb
     omega
-  have hweight (j : Fin fan.length) : Census.capWeight (fan.get j)≤3 := by
+  have hweight (j : Fin fan.length) : DiskCovering.N18.Lower.Classification.Census.capWeight (fan.get j)≤3 := by
     have hc := (hcaps (fan.get j) (List.get_mem fan j)).1
-    unfold Census.capWeight
+    unfold DiskCovering.N18.Lower.Classification.Census.capWeight
     omega
-  have hlast : Census.capPrefix fan n=Census.fanWeight fan := by
+  have hlast : DiskCovering.N18.Lower.Classification.Census.capPrefix fan n=DiskCovering.N18.Lower.Classification.Census.fanWeight fan := by
     have hn : fan.length=n := hlen
     rw [← hn]
-    exact Census.capPrefix_last fan
-  have hspan : position (Fin.last n)=position 0+(Census.fanWeight fan : ℤ) := by
+    exact DiskCovering.N18.Lower.Classification.Census.capPrefix_last fan
+  have hspan : position (Fin.last n)=position 0+(DiskCovering.N18.Lower.Classification.Census.fanWeight fan : ℤ) := by
     cases hr : reverse <;>
       simp [position,forwardIndex,ownerPosition,hr,hlast] <;> ring
   have hstep : ∀ j : Fin n,
@@ -99,18 +100,18 @@ theorem fan_weight_bound_of_positions
     cases hr : reverse with
     | false =>
         let jj : Fin fan.length := ⟨j.val,by have hj := j.isLt; dsimp [n] at hj; omega⟩
-        have hp := Census.capPrefix_step fan jj
-        have hpz : (Census.capPrefix fan (j.val+1) : ℤ)=
-            (Census.capPrefix fan j.val : ℤ)+(Census.capWeight (fan.get jj) : ℤ) := by
+        have hp := DiskCovering.N18.Lower.Classification.Census.capPrefix_step fan jj
+        have hpz : (DiskCovering.N18.Lower.Classification.Census.capPrefix fan (j.val+1) : ℤ)=
+            (DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val : ℤ)+(DiskCovering.N18.Lower.Classification.Census.capWeight (fan.get jj) : ℤ) := by
           exact_mod_cast hp
         have heq : position j.succ-position j.castSucc=
-            (Census.capWeight (fan.get jj) : ℤ) := by
+            (DiskCovering.N18.Lower.Classification.Census.capWeight (fan.get jj) : ℤ) := by
           simp only [position,forwardIndex,ownerPosition,hr,Bool.false_eq_true,
             ite_false,Fin.val_succ,Fin.val_castSucc,Nat.cast_add]
           rw [hpz]
           ring
         rw [heq]
-        exact ⟨by exact_mod_cast Nat.zero_le (Census.capWeight (fan.get jj)),
+        exact ⟨by exact_mod_cast Nat.zero_le (DiskCovering.N18.Lower.Classification.Census.capWeight (fan.get jj)),
           by exact_mod_cast hweight jj⟩
     | true =>
         let jj : Fin fan.length :=
@@ -119,21 +120,21 @@ theorem fan_weight_bound_of_positions
           have hj := j.isLt
           dsimp [jj]
           omega
-        have hp := Census.capPrefix_step fan jj
-        have hpz : (Census.capPrefix fan (jj.val+1) : ℤ)=
-            (Census.capPrefix fan jj.val : ℤ)+(Census.capWeight (fan.get jj) : ℤ) := by
+        have hp := DiskCovering.N18.Lower.Classification.Census.capPrefix_step fan jj
+        have hpz : (DiskCovering.N18.Lower.Classification.Census.capPrefix fan (jj.val+1) : ℤ)=
+            (DiskCovering.N18.Lower.Classification.Census.capPrefix fan jj.val : ℤ)+(DiskCovering.N18.Lower.Classification.Census.capWeight (fan.get jj) : ℤ) := by
           exact_mod_cast hp
         have heq : position j.succ-position j.castSucc=
-            (Census.capWeight (fan.get jj) : ℤ) := by
+            (DiskCovering.N18.Lower.Classification.Census.capWeight (fan.get jj) : ℤ) := by
           simp only [position,forwardIndex,ownerPosition,hr,
             ite_true,Fin.val_succ,Fin.val_castSucc,Nat.cast_add]
           rw [hidx]
-          change (start.val : ℤ)-((base : ℤ)+(Census.capPrefix fan jj.val : ℤ))-
-            ((start.val : ℤ)-((base : ℤ)+(Census.capPrefix fan (jj.val+1) : ℤ)))=_
+          change (start.val : ℤ)-((base : ℤ)+(DiskCovering.N18.Lower.Classification.Census.capPrefix fan jj.val : ℤ))-
+            ((start.val : ℤ)-((base : ℤ)+(DiskCovering.N18.Lower.Classification.Census.capPrefix fan (jj.val+1) : ℤ)))=_
           rw [hpz]
           ring
         rw [heq]
-        exact ⟨by exact_mod_cast Nat.zero_le (Census.capWeight (fan.get jj)),
+        exact ⟨by exact_mod_cast Nat.zero_le (DiskCovering.N18.Lower.Classification.Census.capWeight (fan.get jj)),
           by exact_mod_cast hweight jj⟩
   have hstart : ∀ j, sqDist (boundaryPoint (P.ownerTurn (position j)))
       (P.diagram.center (L.circle.vertex i))≤(3*P.rho)^2 := by
@@ -145,7 +146,7 @@ theorem fan_weight_bound_of_positions
     intro j
     exact A.ownerPath_end_three_rods P (forwardIndex reverse j) (position j)
       (howner (forwardIndex reverse j)).symm
-  exact P.owner_run_weight_bound position (Census.fanWeight fan) hspan htotal
+  exact P.owner_run_weight_bound position (DiskCovering.N18.Lower.Classification.Census.fanWeight fan) hspan htotal
     hstep hstart hend
 
 end ActualMixedFan
@@ -158,17 +159,17 @@ variable {L : RawInnerLabeling P} (A : ActualCapPlacement P L)
 All placement and total-weight inputs below are theorems about A's actual
 BBI owner cycle, rather than extra fields on the geometric cover. -/
 theorem fan_bound (i : Fin L.branch.k) :
-    Census.fanWeight (A.fan P i)≤P.boundary.count-9 := by
+    DiskCovering.N18.Lower.Classification.Census.fanWeight (A.fan P i)≤P.boundary.count-9 := by
   apply (actualMixedFan P L i).fan_weight_bound_of_positions P
     (A.start P) (A.reversed P)
     (Census.CapFanGuardCount.fanPrefix (A.fans P) i.val)
     (A.fan P i) (A.fan_length P i) (A.fan_caps P i)
-  · have h := Census.fan_weight_le_total (A.fan_mem P i)
+  · have h := DiskCovering.N18.Lower.Classification.Census.fan_weight_le_total (A.fan_mem P i)
     rwa [A.total P] at h
   · exact A.owner_position P i
 
 theorem fans_bound :
-    ∀ fan∈A.fans P, Census.fanWeight fan≤L.branch.B-9 := by
+    ∀ fan∈A.fans P, DiskCovering.N18.Lower.Classification.Census.fanWeight fan≤L.branch.B-9 := by
   intro fan hf
   obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hf
   rw [← L.boundary_count]
@@ -176,4 +177,4 @@ theorem fans_bound :
 
 end ActualCapPlacement
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

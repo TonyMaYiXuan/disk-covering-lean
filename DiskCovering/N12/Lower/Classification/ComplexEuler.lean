@@ -11,9 +11,9 @@ Combining this with skeleton Euler gives the exact face count required by
 `ComplexTable.legal`; neither face injectivity nor planarity is assumed
 for the double-counting identity. -/
 
-namespace DiskCovering.N12.Classification.ComplexEuler
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Classification.ComplexEuler
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 open scoped BigOperators Classical
 noncomputable section
 
@@ -21,26 +21,26 @@ variable {B I : ℕ} {F : Type*}
   (s : F → Finset (Fin (B+I))) (hs : ∀ f, (s f).card = 3)
 
 def triangle (f : F) : Triangle (Fin (B+I)) :=
-  ⟨ComplexTable.labels s hs f 0,ComplexTable.labels s hs f 1,
-    ComplexTable.labels s hs f 2⟩
+  ⟨DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f 0,DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f 1,
+    DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f 2⟩
 
 theorem triangle_mem (f : F) (v : Fin (B+I)) :
     v ∈ (triangle s hs f).vertices ↔ v ∈ s f := by
-  rw [ComplexTable.mem_labels s hs f v]
-  simp only [triangle,Triangle.vertices,Finset.mem_insert,Finset.mem_singleton]
+  rw [DiskCovering.N12.Lower.Classification.ComplexTable.mem_labels s hs f v]
+  simp only [triangle,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton]
 
 theorem triangle_valid (f : F) :
-    (triangle s hs f).Valid (FiniteComplexGlue.siteGraph s) := by
-  have h01 : ComplexTable.labels s hs f 0 < ComplexTable.labels s hs f 1 :=
-    (ComplexTable.labels s hs f).strictMono (by decide)
-  have h12 : ComplexTable.labels s hs f 1 < ComplexTable.labels s hs f 2 :=
-    (ComplexTable.labels s hs f).strictMono (by decide)
-  refine ⟨⟨ne_of_lt h01,f,ComplexTable.labels_mem s hs f 0,
-    ComplexTable.labels_mem s hs f 1⟩,
-    ⟨ne_of_lt h12,f,ComplexTable.labels_mem s hs f 1,
-      ComplexTable.labels_mem s hs f 2⟩,
-    ⟨(ne_of_lt (h01.trans h12)).symm,f,ComplexTable.labels_mem s hs f 2,
-      ComplexTable.labels_mem s hs f 0⟩⟩
+    (triangle s hs f).Valid (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s) := by
+  have h01 : DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f 0 < DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f 1 :=
+    (DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f).strictMono (by decide)
+  have h12 : DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f 1 < DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f 2 :=
+    (DiskCovering.N12.Lower.Classification.ComplexTable.labels s hs f).strictMono (by decide)
+  refine ⟨⟨ne_of_lt h01,f,DiskCovering.N12.Lower.Classification.ComplexTable.labels_mem s hs f 0,
+    DiskCovering.N12.Lower.Classification.ComplexTable.labels_mem s hs f 1⟩,
+    ⟨ne_of_lt h12,f,DiskCovering.N12.Lower.Classification.ComplexTable.labels_mem s hs f 1,
+      DiskCovering.N12.Lower.Classification.ComplexTable.labels_mem s hs f 2⟩,
+    ⟨(ne_of_lt (h01.trans h12)).symm,f,DiskCovering.N12.Lower.Classification.ComplexTable.labels_mem s hs f 2,
+      DiskCovering.N12.Lower.Classification.ComplexTable.labels_mem s hs f 0⟩⟩
 
 theorem triangle_edge_iff (f : F) (u v : Fin (B+I)) (hne : u ≠ v) :
     s(u,v) ∈ (triangle s hs f).edges ↔ u ∈ s f ∧ v ∈ s f := by
@@ -53,9 +53,9 @@ theorem triangle_edge_iff (f : F) (u v : Fin (B+I)) (hne : u ≠ v) :
   · rintro ⟨hu,hv⟩
     have hu' := (triangle_mem s hs f u).2 hu
     have hv' := (triangle_mem s hs f v).2 hv
-    simp only [Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hu' hv'
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hu' hv'
     rcases hu' with rfl | rfl | rfl <;> rcases hv' with rfl | rfl | rfl <;>
-      simp_all [Triangle.edges,Sym2.eq_swap]
+      simp_all [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,Sym2.eq_swap]
 
 variable [Fintype F] in
 theorem triangle_edge_count (u v : Fin (B+I)) (hne : u ≠ v) :
@@ -68,7 +68,7 @@ theorem triangle_edges_card (f : F) : (triangle s hs f).edges.card = 3 := by
   have hab := ht.1.ne
   have hbc := ht.2.1.ne
   have hca := ht.2.2.ne
-  simp [Triangle.edges,hab,hbc,hca,Ne.symm hab,Ne.symm hca]
+  simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,hab,hbc,hca,Ne.symm hab,Ne.symm hca]
 
 def boundaryNext (B : ℕ) (hB : 3 ≤ B) (i : Fin B) : Fin B :=
   ⟨if i.val+1 < B then i.val+1 else 0,by split_ifs <;> omega⟩
@@ -146,7 +146,7 @@ variable [Fintype F] (hB : 3 ≤ B)
 include hpair
 
 theorem boundaryEdges_subset :
-    boundaryEdges B I hB ⊆ (FiniteComplexGlue.siteGraph s).edgeFinset := by
+    boundaryEdges B I hB ⊆ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset := by
   intro e he
   obtain ⟨u,v⟩ := e
   have hb := (boundaryEdges_mem_iff hB u v).1 he
@@ -169,23 +169,23 @@ theorem boundaryEdges_subset :
   obtain ⟨f,hf⟩ := Finset.card_pos.mp hp
   have hadj : SiteAdj s u v := ⟨hne,f,(Finset.mem_filter.mp hf).2⟩
   exact SimpleGraph.mem_edgeFinset.mpr
-    ((SimpleGraph.mem_edgeSet (FiniteComplexGlue.siteGraph s)).mpr hadj)
+    ((SimpleGraph.mem_edgeSet (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s)).mpr hadj)
 
 omit hpair in
 theorem triangle_incidence_sum :
-    (∑ e ∈ (FiniteComplexGlue.siteGraph s).edgeFinset,
+    (∑ e ∈ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset,
       (Finset.univ.filter (fun f : F => e ∈ (triangle s hs f).edges)).card) =
         3*Fintype.card F := by
   calc
-    _ = ∑ e ∈ (FiniteComplexGlue.siteGraph s).edgeFinset,
+    _ = ∑ e ∈ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset,
         ∑ f : F, if e ∈ (triangle s hs f).edges then 1 else 0 := by
           simp only [Finset.card_eq_sum_ones,Finset.sum_filter]
-    _ = ∑ f : F, ∑ e ∈ (FiniteComplexGlue.siteGraph s).edgeFinset,
+    _ = ∑ f : F, ∑ e ∈ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset,
         if e ∈ (triangle s hs f).edges then 1 else 0 := by rw [Finset.sum_comm]
     _ = ∑ f : F, (triangle s hs f).edges.card := by
       apply Finset.sum_congr rfl
       intro f hf
-      have heq : (FiniteComplexGlue.siteGraph s).edgeFinset.filter
+      have heq : (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset.filter
           (fun e => e ∈ (triangle s hs f).edges) = (triangle s hs f).edges := by
         ext e
         simp only [Finset.mem_filter]
@@ -200,12 +200,12 @@ theorem triangle_incidence_sum :
     _ = 3*Fintype.card F := by simp [triangle_edges_card,Nat.mul_comm]
 
 theorem edge_incidence_plus_boundary (e : Sym2 (Fin (B+I)))
-    (he : e ∈ (FiniteComplexGlue.siteGraph s).edgeFinset) :
+    (he : e ∈ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset) :
     (Finset.univ.filter (fun f : F => e ∈ (triangle s hs f).edges)).card +
       (if e ∈ boundaryEdges B I hB then 1 else 0) = 2 := by
   obtain ⟨u,v⟩ := e
   have hadj : SiteAdj s u v := by
-    exact (SimpleGraph.mem_edgeSet (FiniteComplexGlue.siteGraph s)).mp
+    exact (SimpleGraph.mem_edgeSet (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s)).mp
       (SimpleGraph.mem_edgeFinset.mp he)
   rw [triangle_edge_count s hs u v hadj.1,hpair u v hadj.1]
   by_cases hb : boundaryPair B u.val v.val
@@ -216,17 +216,17 @@ theorem edge_incidence_plus_boundary (e : Sym2 (Fin (B+I)))
 
 include hs hB
 theorem edge_incidence :
-    3*Fintype.card F+B = 2*(FiniteComplexGlue.siteGraph s).edgeFinset.card := by
+    3*Fintype.card F+B = 2*(DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset.card := by
   have hcount :
-      (∑ e ∈ (FiniteComplexGlue.siteGraph s).edgeFinset,
+      (∑ e ∈ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset,
         ((Finset.univ.filter (fun f : F => e ∈ (triangle s hs f).edges)).card +
           (if e ∈ boundaryEdges B I hB then 1 else 0))) =
-      ∑ _e ∈ (FiniteComplexGlue.siteGraph s).edgeFinset, 2 :=
+      ∑ _e ∈ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset, 2 :=
     Finset.sum_congr rfl (edge_incidence_plus_boundary s hs hB hpair)
-  have hboundary : (∑ e ∈ (FiniteComplexGlue.siteGraph s).edgeFinset,
+  have hboundary : (∑ e ∈ (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset,
       if e ∈ boundaryEdges B I hB then 1 else 0) = B := by
     rw [← Finset.sum_filter]
-    have heq : (FiniteComplexGlue.siteGraph s).edgeFinset.filter
+    have heq : (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset.filter
         (fun e => e ∈ boundaryEdges B I hB) = boundaryEdges B I hB := by
       ext e
       simp only [Finset.mem_filter]
@@ -239,14 +239,14 @@ theorem edge_incidence :
 /-- The exact Euler field consumed by the actual child face-table adapter. -/
 theorem face_euler
     (he : (B+I)+Fintype.card F =
-      Nat.card (FiniteComplexGlue.siteGraph s).edgeSet+1) :
+      Nat.card (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeSet+1) :
     Fintype.card F+B+2 = 2*(B+I) := by
   have hi := edge_incidence s hs hB hpair
-  have hec : Nat.card (FiniteComplexGlue.siteGraph s).edgeSet =
-      (FiniteComplexGlue.siteGraph s).edgeFinset.card := by
+  have hec : Nat.card (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeSet =
+      (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s).edgeFinset.card := by
     simp [Nat.card_eq_fintype_card,SimpleGraph.edgeFinset_card]
   rw [hec] at he
   omega
 
 end
-end DiskCovering.N12.Classification.ComplexEuler
+end DiskCovering.N12.Lower.Classification.ComplexEuler

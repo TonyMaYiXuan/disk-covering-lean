@@ -4,9 +4,9 @@ public import DiskCovering.N24.Lower.B15.Circle.RadialFrame
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Split
+namespace DiskCovering.N24.Lower.B15.Split
 open scoped BigOperators
-open Circle
+open DiskCovering.N24.Lower.B15.Circle
 
 abbrev Cell := Port → Port → ℚ
 
@@ -92,4 +92,4 @@ theorem locate (P : ℕ → Cell → Bool) (T : Tree) (V : Cell) (x : Port → �
     · obtain ⟨Y⟩:=smaller X b a ok.1.1.symm h
       exact ihR _ Y ok.2
 
-end DiskCovering.N24.B15.Split
+end DiskCovering.N24.Lower.B15.Split

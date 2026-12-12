@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.RationalTrig
+namespace DiskCovering.Exact.Interval.RationalTrig
 
 open Finset
 
@@ -524,4 +524,4 @@ theorem cosTurnBounds_sound (u lo hi : ℚ) (h : checkCosTurn u lo hi = true) :
   exact ⟨hloR.trans hslo, hshi.trans hhiR⟩
 
 end
-end DiskCovering.RationalTrig
+end DiskCovering.Exact.Interval.RationalTrig

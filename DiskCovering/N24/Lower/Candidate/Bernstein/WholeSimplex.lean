@@ -5,9 +5,10 @@ public import DiskCovering.N24.Lower.Candidate.CenterBalance
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
+open Geometry.Basic (length)
 open scoped BigOperators
-open QuinticSimplex CosinePolynomial HarmonicFourier
+open DiskCovering.Energy.Simplex.QuinticSimplex DiskCovering.Energy.Analytic.CosinePolynomial DiskCovering.Energy.Harmonic.HarmonicFourier
 noncomputable section
 
 private def avg (x : Anchor → ℝ) (f : Index → ℝ) : ℝ :=
@@ -50,7 +51,7 @@ private theorem map_sub {α : Type*} (L : List α) (f g : α → ℝ) :
 private theorem avg_low (m : HessianMode) (hm : m∈hModes) (base : ℝ)
     (x : Anchor → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i=1) :
     avg x (fun v => lowValue m.value (trigAt source v m.phase)) - (deltaQ m.value:ℝ) ≤
-      -(coeff m:ℝ)*Real.cos (modePhase m (GapChart.lift base (fun i => GapChart.cap-GapChart.deficit*x i))) := by
+      -(coeff m:ℝ)*Real.cos (modePhase m (DiskCovering.N24.Lower.Candidate.GapChart.lift base (fun i => DiskCovering.N24.Lower.Candidate.GapChart.cap-DiskCovering.N24.Lower.Candidate.GapChart.deficit*x i))) := by
   have ok := List.all_eq_true.mp checked_rounded.1 m hm
   have h := (abs_le.mp (averaged_error hm ok x hx hs)).1
   have lo : avg x (fun v => lowValue m.value (trigAt source v m.phase)) =
@@ -67,8 +68,8 @@ private theorem avg_low (m : HessianMode) (hm : m∈hModes) (base : ℝ)
 theorem simplex_second (base : ℝ) (x : Anchor → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i=1)
     (h : Anchor → ℝ) (hz : h 0=0) :
     (∑ i,h i^2)/20000 ≤ second rawFrequencyReal (trueCoefficients criticalWeight exactResponse radius)
-      (GapChart.lift base (fun i => GapChart.cap-GapChart.deficit*x i)) h := by
-  let θ := GapChart.lift base (fun i => GapChart.cap-GapChart.deficit*x i)
+      (DiskCovering.N24.Lower.Candidate.GapChart.lift base (fun i => DiskCovering.N24.Lower.Candidate.GapChart.cap-DiskCovering.N24.Lower.Candidate.GapChart.deficit*x i)) h := by
+  let θ := DiskCovering.N24.Lower.Candidate.GapChart.lift base (fun i => DiskCovering.N24.Lower.Candidate.GapChart.cap-DiskCovering.N24.Lower.Candidate.GapChart.deficit*x i)
   let power := fun m => (modePhase m h)^2
   let norm := ∑ i,h i^2
   have normpos : 0≤norm := Finset.sum_nonneg fun i _ => sq_nonneg _
@@ -117,7 +118,7 @@ private theorem scalar_freq_of_mem {p : HessianMode × ScalarMode} (h : p∈scal
 private theorem avg_high (p : HessianMode × ScalarMode) (hp : p∈scalarRows) (e : Rod)
     (base : ℝ) (x : Anchor → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i=1) :
     let r := p.2.rods.getD e.val ⟨0,0,0⟩
-    (rodCoeff p.1 e:ℝ)*Real.cos (modePhase p.1 (GapChart.lift base (fun i => GapChart.cap-GapChart.deficit*x i))) ≤
+    (rodCoeff p.1 e:ℝ)*Real.cos (modePhase p.1 (DiskCovering.N24.Lower.Candidate.GapChart.lift base (fun i => DiskCovering.N24.Lower.Candidate.GapChart.cap-DiskCovering.N24.Lower.Candidate.GapChart.deficit*x i))) ≤
     avg x (fun v => highValue r (trigAt source v p.1.phase))+(deltaQ r:ℝ) := by
   let r := p.2.rods.getD e.val ⟨0,0,0⟩
   have ok := List.all_eq_true.mp (List.all_eq_true.mp checked_rounded.2 p hp) e (List.mem_finRange e)
@@ -135,9 +136,9 @@ private theorem avg_high (p : HessianMode × ScalarMode) (hp : p∈scalarRows) (
   linarith only [h]
 
 theorem simplex_rod (base : ℝ) (x : Anchor → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i=1) (e : Rod) :
-    let θ := GapChart.lift base (fun i => GapChart.cap-GapChart.deficit*x i)
+    let θ := DiskCovering.N24.Lower.Candidate.GapChart.lift base (fun i => DiskCovering.N24.Lower.Candidate.GapChart.cap-DiskCovering.N24.Lower.Candidate.GapChart.deficit*x i)
     sqDist (harmonic exactResponse θ (edges e).1) (harmonic exactResponse θ (edges e).2) ≤ (9/2)*radius^2 := by
-  let θ := GapChart.lift base (fun i => GapChart.cap-GapChart.deficit*x i)
+  let θ := DiskCovering.N24.Lower.Candidate.GapChart.lift base (fun i => DiskCovering.N24.Lower.Candidate.GapChart.cap-DiskCovering.N24.Lower.Candidate.GapChart.deficit*x i)
   let F := fun (p : HessianMode × ScalarMode) v =>
     highValue (p.2.rods.getD e.val ⟨0,0,0⟩) (trigAt source v p.1.phase)
   let H := fun (m : HessianMode) => (rodCoeff m e:ℝ)*Real.cos (modePhase m θ)
@@ -146,7 +147,7 @@ theorem simplex_rod (base : ℝ) (x : Anchor → ℝ) (hx : ∀ i,0≤x i) (hs :
   have eqF : scalarRows.map Prod.fst=scalarFrequencyRows := by
     have len : scalarFrequencyRows.length=source.scalar.toList.length := by simpa using congrArg List.length scalar_phases
     exact List.map_fst_zip (by omega)
-  have ht : (scalarRows.map (fun p => H p.1)).sum=HarmonicFourier.quadratic (rows proposal e) θ := by
+  have ht : (scalarRows.map (fun p => H p.1)).sum=DiskCovering.Energy.Harmonic.HarmonicFourier.quadratic (rows proposal e) θ := by
     rw [grouped_rod,←eqF,List.map_map]
     rfl
   rw [ht,List.sum_map_add,←avg_list] at h
@@ -165,7 +166,7 @@ theorem simplex_rod (base : ℝ) (x : Anchor → ℝ) (hx : ∀ i,0≤x i) (hs :
   have hr := Upper.radius_mem.1
   have bound : (2707:ℝ)/10000+1/1000000+1/10^11 ≤ (9/2)*(Upper.radiusBox.lo:ℝ) := by
     norm_num [Upper.radiusBox]
-  rw [radius_sq]
+  rw [DiskCovering.N24.Root.radius_sq]
   linarith
 
 theorem whole_simplex : WholeSimplex exactResponse := ⟨simplex_rod,simplex_second⟩
@@ -173,4 +174,4 @@ theorem whole_simplex : WholeSimplex exactResponse := ⟨simplex_rod,simplex_sec
 theorem physical_lower {ρ : ℝ} (z : Physical ρ) : radius≤ρ := lower_of_simplex whole_simplex z
 
 end
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

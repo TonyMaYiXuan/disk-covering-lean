@@ -13,10 +13,10 @@ All finite coefficient premises are explicit; applications must discharge
 them with the coefficients of their actual Fourier function.
 -/
 
-namespace DiskCovering.QuarticCosine
+namespace DiskCovering.N6.Lower.Energy.QuarticCosine
 
 open scoped BigOperators
-open QuarticSimplex
+open DiskCovering.Energy.Simplex.QuarticSimplex
 noncomputable section
 
 variable {I M D : Type*} [Fintype I] [Fintype M] [Fintype D]
@@ -34,14 +34,14 @@ theorem cosine_lower (x z : I → ℝ)
     (a c R : ℝ) (lower : (Fin 4 → I) → ℝ)
     (hz : ∀ i, |z i| ≤ R)
     (hcoeff : ∀ t, lower t ≤ a * cosinePolar z c R t -
-      |a| * TrigonometricQuartic.error c R) :
+      |a| * DiskCovering.Energy.Analytic.TrigonometricQuartic.error c R) :
     average x lower ≤ a * Real.cos (c + ∑ i, x i * z i) := by
   have hm := average_mono x hx lower
-    (fun t => a * cosinePolar z c R t - |a| * TrigonometricQuartic.error c R)
+    (fun t => a * cosinePolar z c R t - |a| * DiskCovering.Energy.Analytic.TrigonometricQuartic.error c R)
     hcoeff
   rw [average_sub, average_smul, average_const x hsum,
     cosine_representation x z hsum] at hm
-  have he := (abs_le.mp (TrigonometricQuartic.weighted_cosine_error
+  have he := (abs_le.mp (DiskCovering.Energy.Analytic.TrigonometricQuartic.weighted_cosine_error
     a c R (∑ i, x i * z i) (phase_abs_le x z hx hsum R hz))).1
   linarith
 
@@ -50,14 +50,14 @@ theorem cosine_upper (x z : I → ℝ)
     (a c R : ℝ) (upper : (Fin 4 → I) → ℝ)
     (hz : ∀ i, |z i| ≤ R)
     (hcoeff : ∀ t, a * cosinePolar z c R t +
-      |a| * TrigonometricQuartic.error c R ≤ upper t) :
+      |a| * DiskCovering.Energy.Analytic.TrigonometricQuartic.error c R ≤ upper t) :
     a * Real.cos (c + ∑ i, x i * z i) ≤ average x upper := by
   have hm := average_mono x hx
-    (fun t => a * cosinePolar z c R t + |a| * TrigonometricQuartic.error c R)
+    (fun t => a * cosinePolar z c R t + |a| * DiskCovering.Energy.Analytic.TrigonometricQuartic.error c R)
     upper hcoeff
   rw [average_add, average_smul, average_const x hsum,
     cosine_representation x z hsum] at hm
-  have he := (abs_le.mp (TrigonometricQuartic.weighted_cosine_error
+  have he := (abs_le.mp (DiskCovering.Energy.Analytic.TrigonometricQuartic.weighted_cosine_error
     a c R (∑ i, x i * z i) (phase_abs_le x z hx hsum R hz))).2
   linarith
 
@@ -71,7 +71,7 @@ theorem quadratic_lower
     (hvertex : ∀ m i, |vertex m i| ≤ R m)
     (hmode : ∀ m t, lower m t ≤
       a m * cosinePolar (vertex m) (center m) (R m) t -
-        |a m| * TrigonometricQuartic.error (center m) (R m))
+        |a m| * DiskCovering.Energy.Analytic.TrigonometricQuartic.error (center m) (R m))
     (hcoeff : ∀ t, γ * (∑ d, h d^2) ≤
       constant + ∑ m, lower m t * (∑ d, freq m d * h d)^2) :
     γ * (∑ d, h d^2) ≤ constant +
@@ -100,7 +100,7 @@ theorem scalar_upper
     (hvertex : ∀ m i, |vertex m i| ≤ R m)
     (hmode : ∀ m t,
       a m * cosinePolar (vertex m) (center m) (R m) t +
-        |a m| * TrigonometricQuartic.error (center m) (R m) ≤ upper m t)
+        |a m| * DiskCovering.Energy.Analytic.TrigonometricQuartic.error (center m) (R m) ≤ upper m t)
     (hcoeff : ∀ t, constant + ∑ m, upper m t ≤ U) :
     constant + ∑ m, a m * Real.cos (center m + ∑ i, x i * vertex m i) ≤ U := by
   have hm (m : M) := cosine_upper x (vertex m) hx hsum
@@ -120,21 +120,21 @@ omit [Fintype I] in
 theorem coefficientMatrix_quadratic
     (freq : M → D → ℚ) (lower : M → (Fin 4 → I) → ℚ)
     (constant : D → D → ℚ) (t : Fin 4 → I) (h : D → ℝ) :
-    GramDomination.quad
+    DiskCovering.Energy.Graph.GramDomination.quad
       (fun i j => (coefficientMatrix freq lower constant t i j : ℝ)) h =
-    GramDomination.quad (fun i j => (constant i j : ℝ)) h +
+    DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (constant i j : ℝ)) h +
       ∑ m, (lower m t : ℝ) * (∑ d, (freq m d : ℝ) * h d)^2 := by
-  have hgram := GramDomination.quad_gram_identity
+  have hgram := DiskCovering.Energy.Graph.GramDomination.quad_gram_identity
     (fun i j => ∑ m, (lower m t : ℝ) * (freq m i : ℝ) * (freq m j : ℝ))
     (fun m d => (freq m d : ℝ)) (fun m => (lower m t : ℝ)) (by intros; rfl) h
-  have hadd : GramDomination.quad
+  have hadd : DiskCovering.Energy.Graph.GramDomination.quad
       (fun i j => (coefficientMatrix freq lower constant t i j : ℝ)) h =
-      GramDomination.quad (fun i j => (constant i j : ℝ)) h +
-      GramDomination.quad
+      DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (constant i j : ℝ)) h +
+      DiskCovering.Energy.Graph.GramDomination.quad
         (fun i j => ∑ m, (lower m t : ℝ) * (freq m i : ℝ) * (freq m j : ℝ)) h := by
     simp only [coefficientMatrix, Rat.cast_add, Rat.cast_sum, Rat.cast_mul,
-      GramDomination.quad, add_mul, Finset.sum_add_distrib]
+      DiskCovering.Energy.Graph.GramDomination.quad, add_mul, Finset.sum_add_distrib]
   rw [hadd, hgram]
 
 end
-end DiskCovering.QuarticCosine
+end DiskCovering.N6.Lower.Energy.QuarticCosine

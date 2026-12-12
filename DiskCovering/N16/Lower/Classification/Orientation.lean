@@ -6,12 +6,13 @@ public import DiskCovering.N16.Lower.Classification.Model
 
 /-! The explicit rotation/reflection used to normalize an actual anchor. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -44,4 +45,4 @@ theorem normalizedOrientation_anchor (θ : ℝ) (reverse : Bool) :
   cases reverse <;> simp [circlePoint]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

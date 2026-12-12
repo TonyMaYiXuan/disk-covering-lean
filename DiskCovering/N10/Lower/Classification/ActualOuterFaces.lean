@@ -18,17 +18,19 @@ The finite ear classifier therefore applies to the complete actual family,
 not to a selected collection of candidate ears.
 -/
 
-namespace DiskCovering.N10.ActualOuterFaces
+namespace DiskCovering.N10.Lower.Classification.ActualOuterFaces
+open Root (radius radius_coarse_bounds)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
-open DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence
-open DiskCovering.RelativeBoundaryAngle
-open DiskCovering.N10.OuterFaceClassification
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
+open DiskCovering.N10.Lower.Classification.OuterFaceClassification
 
 noncomputable section
 
@@ -76,14 +78,14 @@ theorem outerLabel_range {centers : Fin 10 → Point}
 
 theorem cycleIndex_next {centers : Fin 10 → Point}
     (C : BoundaryCycle centers) (hcount : C.count=9) (i : Fin 9) :
-    cycleIndex C hcount (OuterFaceClassification.next i)=C.next (cycleIndex C hcount i) := by
+    cycleIndex C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i)=C.next (cycleIndex C hcount i) := by
   apply Fin.ext
   change (i.val+1)%9=(i.val+1)%C.count
   rw [hcount]
 
 theorem outerLabel_next {centers : Fin 10 → Point}
     (C : BoundaryCycle centers) (hcount : C.count=9) (i : Fin 9) :
-    outerLabel C hcount (OuterFaceClassification.next i)=
+    outerLabel C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i)=
       C.owner (C.next (cycleIndex C hcount i)) := by
   unfold outerLabel
   rw [cycleIndex_next]
@@ -117,7 +119,7 @@ theorem actual_pair_close {centers : Fin 10 → Point}
       boundaryCuts C hcount i.succ-boundaryCuts C hcount i.castSucc≤2*Real.arcsin radius := by
     intro i
     have hg := C.halfArc_le_arcsin h radius_coarse_bounds.2 (cycleIndex C hcount i)
-    dsimp [BoundaryCycle.halfArc] at hg
+    dsimp [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc] at hg
     change 2*Real.pi*C.turns (cycleIndex C hcount i).succ-
       2*Real.pi*C.turns (cycleIndex C hcount i).castSucc≤2*Real.arcsin radius
     nlinarith
@@ -134,10 +136,10 @@ theorem actual_pair_close {centers : Fin 10 → Point}
     rw [unitPoint_two_pi_turn]
     exact cell_distance_le h.covering (C.arc_endpoints (cycleIndex C hcount i)).2
   have hbudget : Real.arcsin (2*radius)+5*Real.arcsin radius<Real.pi := by
-    have hg := ScalarGates.eight_outer_no_triple
-    dsimp [ScalarGates.a,ScalarGates.b] at hg
+    have hg := DiskCovering.N10.Lower.Classification.ScalarGates.eight_outer_no_triple
+    dsimp [DiskCovering.N10.Lower.Classification.ScalarGates.a,DiskCovering.N10.Lower.Classification.ScalarGates.b] at hg
     linarith
-  exact BoundaryNeighborObstruction.common_point_implies_cyclicDistance_le_two
+  exact DiskCovering.N10.Lower.Classification.BoundaryNeighborObstruction.common_point_implies_cyclicDistance_le_two
     (outerCenters C hcount) (boundaryCuts C hcount) h.covering.1 radius_coarse_bounds.2
     hmono hperiod hgap hleft hright hbudget i j hpi hpj
 
@@ -210,17 +212,17 @@ theorem actual_outer_faces_geometry {centers : Fin 10 → Point}
       ⟨other.image (outerLabel C hcount),(mem_outerFaces C hcount other).1 ho⟩
     have hiF : outerLabel C hcount i∈F.val :=
       Finset.mem_image.mpr ⟨i,hface (by simp [boundaryEdge]),rfl⟩
-    have hnF : outerLabel C hcount (OuterFaceClassification.next i)∈F.val :=
-      Finset.mem_image.mpr ⟨OuterFaceClassification.next i,hface (by simp [boundaryEdge]),rfl⟩
+    have hnF : outerLabel C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i)∈F.val :=
+      Finset.mem_image.mpr ⟨DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i,hface (by simp [boundaryEdge]),rfl⟩
     have hiG : outerLabel C hcount i∈G.val :=
       Finset.mem_image.mpr ⟨i,hother (by simp [boundaryEdge]),rfl⟩
-    have hnG : outerLabel C hcount (OuterFaceClassification.next i)∈G.val :=
-      Finset.mem_image.mpr ⟨OuterFaceClassification.next i,hother (by simp [boundaryEdge]),rfl⟩
-    have hlabelsNe : outerLabel C hcount i≠outerLabel C hcount (OuterFaceClassification.next i) :=
-      (outerLabel_injective C hcount).ne (Ne.symm (OuterFaceClassification.next_ne_self i))
+    have hnG : outerLabel C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i)∈G.val :=
+      Finset.mem_image.mpr ⟨DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i,hother (by simp [boundaryEdge]),rfl⟩
+    have hlabelsNe : outerLabel C hcount i≠outerLabel C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i) :=
+      (outerLabel_injective C hcount).ne (Ne.symm (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next_ne_self i))
     have hqi : VoronoiCell centers (outerLabel C hcount i) (C.switch (cycleIndex C hcount i)) :=
       (C.switch_cells (cycleIndex C hcount i)).1
-    have hqnext : VoronoiCell centers (outerLabel C hcount (OuterFaceClassification.next i))
+    have hqnext : VoronoiCell centers (outerLabel C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i))
         (C.switch (cycleIndex C hcount i)) := by
       rw [outerLabel_next]
       exact (C.switch_cells (cycleIndex C hcount i)).2
@@ -245,7 +247,7 @@ theorem actual_outer_faces_classified {centers : Fin 10 → Point}
     (h : NormalizedCover centers radius) :
     outerFaces C hcount=(earMiddles (outerFaces C hcount)).image earTriangle ∧
     (∀ i∈earMiddles (outerFaces C hcount),
-      OuterFaceClassification.next i∉earMiddles (outerFaces C hcount)) ∧
+      DiskCovering.N10.Lower.Classification.OuterFaceClassification.next i∉earMiddles (outerFaces C hcount)) ∧
     (outerFaces C hcount).card≤4 := by
   have G := actual_outer_faces_geometry C hcount h
   exact ⟨faces_eq_image_earMiddles G,earMiddles_no_adjacent G,outer_face_count_le_four G⟩
@@ -276,4 +278,4 @@ theorem empty_outer_faces_no_voronoi_triple {centers : Fin 10 → Point}
   simp [hempty] at hface
 
 end
-end DiskCovering.N10.ActualOuterFaces
+end DiskCovering.N10.Lower.Classification.ActualOuterFaces

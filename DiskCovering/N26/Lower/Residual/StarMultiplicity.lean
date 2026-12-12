@@ -4,7 +4,7 @@ public import DiskCovering.N26.Lower.Residual.StarPriceCells
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
 
 open scoped Classical BigOperators
 noncomputable section
@@ -75,4 +75,4 @@ theorem repeated_count (one : Fintype.card I≤(used owner).card+1) :
   simp [real_sum]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

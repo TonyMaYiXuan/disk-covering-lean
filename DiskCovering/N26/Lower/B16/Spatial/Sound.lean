@@ -4,23 +4,26 @@ public import DiskCovering.N26.Lower.B16.Spatial.Rows
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Spatial
-open B16Ring B16Ring.Metric B16Uniform Classification Classification.Uniform Candidate Candidate.Response
-open UnitDiskVoronoi CompactData TrialCurrent
+namespace DiskCovering.N26.Lower.B16.Spatial.Residual.B16Spatial
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length length_le_of_sq_le length_nonneg sqNorm vsub)
+open Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric Uniform.Residual.B16Uniform DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.N26.Lower.Candidate Candidate.Response
+open DiskCovering.Geometry.UnitDiskVoronoi Exact.Certificate.CompactStream DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent
 open scoped BigOperators
 
 structure System where
   faces : Faces
   rows : Array (Constraint × Nat)
 
-def System.packet (j : System) : B16Uniform.Packet := ⟨j.faces,[]⟩
+def System.packet (j : System) : Uniform.Residual.B16Uniform.Packet := ⟨j.faces,[]⟩
 def System.source (j : System) (i : Fin j.rows.size) : Row 152 := j.rows[i].1.row
 def System.prices (j : System) := (List.finRange j.rows.size).map fun i => (i,j.rows[i].2)
 
 def System.ok (j : System) : Bool :=
   let M := closed j.packet.faces
   (List.finRange j.rows.size).all (fun i => j.rows[i].1.ok j.packet M) &&
-    TrialCurrent.check j.source (fun _ => 1) j.prices
+    DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.check j.source (fun _ => 1) j.prices
 
 structure Job where
   ps : List Anchor
@@ -59,9 +62,9 @@ theorem row_valid (cap : R≤workingUpper) {θ : Anchor → ℝ} (ord : Physical
   let Z := position j T θ
   cases r with
   | rod u d =>
-    obtain ⟨⟨someEnds,corn⟩,unit⟩ : ((B16Uniform.endpoints u).isSome=true ∧ cornerOK j.packet u=true) ∧ d.ok=true := by
+    obtain ⟨⟨someEnds,corn⟩,unit⟩ : ((Uniform.Residual.B16Uniform.endpoints u).isSome=true ∧ cornerOK j.packet u=true) ∧ d.ok=true := by
       simpa only [Constraint.ok,Bool.and_eq_true] using ok
-    cases ep : B16Uniform.endpoints u with
+    cases ep : Uniform.Residual.B16Uniform.endpoints u with
     | none => simp [ep] at someEnds
     | some ends =>
       obtain ⟨a,b⟩ := ends
@@ -71,9 +74,9 @@ theorem row_valid (cap : R≤workingUpper) {θ : Anchor → ℝ} (ord : Physical
         simpa [Z,position,length_vsub_rotatePoint] using dist
       have prod := (dot_le_length_mul d.point (vsub (Z a) (Z b))).trans
         (mul_le_mul (norm_bound d unit) short (length_nonneg _) (Nat.cast_nonneg _))
-      have pay := Int.le_ceil ((d.size:ℚ)*AreaPrice.u)
-      have paid : (d.size:ℝ)*workingUpper≤(⌈(d.size:ℚ)*AreaPrice.u⌉:ℝ) := by
-        have val : (AreaPrice.u:ℝ)=workingUpper := by norm_num [AreaPrice.u,workingUpper]
+      have pay := Int.le_ceil ((d.size:ℚ)*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u)
+      have paid : (d.size:ℝ)*workingUpper≤(⌈(d.size:ℚ)*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u⌉:ℝ) := by
+        have val : (DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u:ℝ)=workingUpper := by norm_num [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper]
         rw [←val]; exact_mod_cast pay
       change dot d.point (vsub (Z a) (Z b))≤_ at prod
       rw [rowValue]
@@ -97,7 +100,7 @@ include T in
 theorem system_excludes (cap : R≤workingUpper) (ok : j.ok=true) : False := by
   obtain ⟨θ,ord,pt⟩ := ordered T cap
   obtain ⟨checked,current⟩ := Bool.and_eq_true_iff.mp ok
-  apply TrialCurrent.sound j.source (fun _ => 1) j.prices current (values (position j T θ))
+  apply DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.sound j.source (fun _ => 1) j.prices current (values (position j T θ))
   · exact fun i => by simpa only [Nat.cast_one] using component_box j T θ i
   · intro i
     exact row_valid j T cap ord pt j.rows[i].1 (List.all_eq_true.mp checked _ (List.mem_finRange _))
@@ -106,4 +109,4 @@ theorem job_excludes (j : Job) (T : RealizationOf D (ringFaces j.ps))
     (cap : R≤workingUpper) (ok : j.ok=true) : False := system_excludes j.system T cap ok
 
 end
-end DiskCovering.N26.Residual.B16Spatial
+end DiskCovering.N26.Lower.B16.Spatial.Residual.B16Spatial

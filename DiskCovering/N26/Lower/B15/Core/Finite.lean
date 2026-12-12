@@ -9,7 +9,7 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Core
+namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core
 
 abbrev Label := Fin 11
 abbrev Edge := Fin 55
@@ -88,7 +88,7 @@ private theorem fits_of_mem {s t : Finset Face} (st : s⊆t) (ht : ∀ e, Good r
   change count (insert f s) e ≤ count t e at hsub
   rw [inc_insert _ _ _ he hs] at hsub
   have hh := capacity_le ht e
-  simp only [counts,FiniteTable.vector_get_ofFn,decide_eq_true_eq]
+  simp only [counts,Exact.Certificate.FiniteTable.vector_get_ofFn,decide_eq_true_eq]
   omega
 
 private theorem missing {α : Type*} [DecidableEq α] {s t : Finset α} (h : s.card<t.card) :
@@ -102,7 +102,7 @@ private theorem extra {s t : Finset Face} (st : s⊆t) (ht : ∀ e, Good r t e) 
     have hle := Finset.card_le_card (inc_mono st e)
     change count s e≤count t e at hle
     have h := ht e
-    cases hr : r e <;> simp [need,counts,FiniteTable.vector_get_ofFn,Good,hr] at h hn <;> omega
+    cases hr : r e <;> simp [need,counts,Exact.Certificate.FiniteTable.vector_get_ofFn,Good,hr] at h hn <;> omega
   obtain ⟨f,hf₁,hf₂⟩ := missing hlt
   obtain ⟨htf,he⟩ := Finset.mem_filter.mp hf₁
   exact ⟨f,htf,fun hs => hf₂ (Finset.mem_filter.mpr ⟨hs,he⟩),he⟩
@@ -143,7 +143,7 @@ private theorem forced_mem {s t : Finset Face} (st : s⊆t)
   obtain ⟨absent,each⟩ := Bool.and_eq_true_iff.mp val
   refine ⟨triangles f (fun e he => ?_),of_decide_eq_true absent⟩
   have here := List.all_eq_true.mp each e he
-  have lower : 0<count s e := by simpa [counts,FiniteTable.vector_get_ofFn] using here
+  have lower : 0<count s e := by simpa [counts,Exact.Certificate.FiniteTable.vector_get_ofFn] using here
   exact lower.trans_le (Finset.card_le_card (inc_mono st e))
 
 /-- Enumerate only additions compatible with already exposed half-edges.
@@ -196,7 +196,7 @@ private theorem addCounts_eq (s : Finset Face) (f : Face) (hf : f ∉ s) :
   let e : Edge := ⟨i, hi⟩
   change (addCounts (counts s) f).get e = (counts (insert f s)).get e
   rw [addCounts, addCounts_get]
-  simp only [counts, FiniteTable.vector_get_ofFn]
+  simp only [counts, Exact.Certificate.FiniteTable.vector_get_ofFn]
   by_cases he : e ∈ edges f
   · simpa only [he, ite_true] using (inc_insert s f e he hf).symm
   · simp only [he, ite_false, count, incident, Finset.filter_insert]
@@ -231,12 +231,12 @@ private theorem choices_absent {r : Edge → Bool} {s : Finset Face} {c : Vector
     exact keep _
 
 private def edgeMask (l : Finset Edge) : Nat :=
-  Exact.FiniteBitset.foldUnion l (fun e => 2^e.val)
+  Exact.Certificate.FiniteBitset.foldUnion l (fun e => 2^e.val)
 
 private theorem edgeMask_bit (l : Finset Edge) (i : Nat) :
     (edgeMask l).testBit i = true ↔ ∃ e ∈ l, e.val = i := by
-  unfold edgeMask Exact.FiniteBitset.foldUnion
-  rw [Exact.FiniteBitset.testBit_fold_lor]
+  unfold edgeMask Exact.Certificate.FiniteBitset.foldUnion
+  rw [Exact.Certificate.FiniteBitset.testBit_fold_lor]
   simp only [Nat.testBit_two_pow, decide_eq_true_eq]
 
 private theorem edgeMask_subset (seen : Nat) (l : Finset Edge) :
@@ -273,7 +273,7 @@ private theorem forcedCached_eq (s : Finset Face) (c : Vector Nat 55) (seen : Na
   refine congrArg (fun p : Face → Bool => (List.finRange 165).find? p) ?_
   funext f
   rw [Bool.eq_iff_iff]
-  simp only [Bool.and_eq_true, faceMasks, FiniteTable.vector_get_ofFn, beq_iff_eq,
+  simp only [Bool.and_eq_true, faceMasks, Exact.Certificate.FiniteTable.vector_get_ofFn, beq_iff_eq,
     edgeMask_subset, List.all_eq_true, List.mem_toFinset, read, decide_eq_true_eq, and_comm]
 
 private theorem edgeMask_disjoint (seen : Nat) (l : Finset Edge) :
@@ -313,7 +313,7 @@ private theorem fitsCached_eq (r : Edge → Bool) (s : Finset Face) (c : Vector 
     (full : Nat) (read : ∀ e : Edge, full.testBit e.val = decide (capAt r e ≤ c.get e))
     (f : Face) : fitsCached full s f = fits r s c f := by
   rw [Bool.eq_iff_iff]
-  simp only [fitsCached, fits, Bool.and_eq_true, faceMasks, FiniteTable.vector_get_ofFn,
+  simp only [fitsCached, fits, Bool.and_eq_true, faceMasks, Exact.Certificate.FiniteTable.vector_get_ofFn,
     beq_iff_eq, edgeMask_disjoint, List.mem_toFinset, read, decide_eq_false_iff_not,
     not_le, List.all_eq_true, decide_eq_true_eq, and_comm]
 
@@ -395,7 +395,7 @@ private theorem enumerateCached_eq (r : Edge → Bool) (valid : Finset Face → 
           if e ∈ edges f then (counts s).get e + 1 else (counts s).get e := by
         rw [← addCounts_eq s f absent, addCounts, addCounts_get]
       have face (e : Edge) : (faceMasks.get f).testBit e.val = decide (e ∈ edges f) := by
-        rw [Bool.eq_iff_iff, decide_eq_true_eq, faceMasks, FiniteTable.vector_get_ofFn, edgeMask_bit]
+        rw [Bool.eq_iff_iff, decide_eq_true_eq, faceMasks, Exact.Certificate.FiniteTable.vector_get_ofFn, edgeMask_bit]
         simp only [List.mem_toFinset]
         exact ⟨fun ⟨i,hi,h⟩ => (Fin.ext h : i = e) ▸ hi, fun h => ⟨e,h,rfl⟩⟩
       apply ih
@@ -474,7 +474,7 @@ private def validAt (k : Nat) (rim : Edge → Bool) (s : Finset Face) (c : Vecto
 
 private theorem validAt_eq (k : Nat) (s : Finset Face) :
     validAt k (boundary k) s (counts s) = valid k s := by
-  simp only [validAt, valid, counts, FiniteTable.vector_get_ofFn, degree]
+  simp only [validAt, valid, counts, Exact.Certificate.FiniteTable.vector_get_ofFn, degree]
   rfl
 
 @[no_expose] def cachedEnumeration (k : Nat) (fuel : Nat) (s : Finset Face) : List (Finset Face) :=
@@ -485,7 +485,7 @@ private theorem validAt_eq (k : Nat) (s : Finset Face) :
 
 theorem cachedEnumeration_eq (k : Nat) (fuel : Nat) (s : Finset Face) :
     cachedEnumeration k fuel s = enumerate (boundary k) (valid k) fuel s := by
-  simp only [cachedEnumeration, FiniteTable.vector_get_ofFn, validAt_eq]
+  simp only [cachedEnumeration, Exact.Certificate.FiniteTable.vector_get_ofFn, validAt_eq]
   apply enumerateCached_eq
   · intro e
     rw [rimMask, readMask]
@@ -500,8 +500,8 @@ structure Shape (k : Nat) (s : Finset Face) : Prop where
   deep : ∀ v : Label,k≤v.val → 4≤degree s v
 
 theorem Shape.valid {k : Nat} {s : Finset Face} (h : Shape k s) : valid k s=true := by
-  unfold _root_.DiskCovering.N26.Residual.B15Core.valid
-  simp only [Bool.and_eq_true,counts,FiniteTable.vector_get_ofFn,List.all_eq_true,
+  unfold B15Core.valid
+  simp only [Bool.and_eq_true,counts,Exact.Certificate.FiniteTable.vector_get_ofFn,List.all_eq_true,
     Bool.or_eq_true,Bool.not_eq_true',decide_eq_true_eq]
   refine ⟨?_,?_,?_⟩
   · intro e _
@@ -519,4 +519,4 @@ def fillings (k : Nat) := enumerate (boundary k) (valid k) (20-k) ∅
 theorem listed {k : Nat} {s : Finset Face} (h : Shape k s) : s∈fillings k :=
   enumerate_complete _ _ (Finset.empty_subset s) h.incidence h.triangles h.valid (by simp [h.size])
 
-end DiskCovering.N26.Residual.B15Core
+end DiskCovering.N26.Lower.B15.Core.Residual.B15Core

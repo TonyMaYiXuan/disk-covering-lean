@@ -20,11 +20,13 @@ the exterior boundary always keeps its positive original order.  Four
 rotation classes are required for the six-site kernel.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteAnnularWord DiskCovering.FiniteTriangleFan
-open MixedWordIndex
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord DiskCovering.N17.Lower.Geometry.FiniteTriangleFan DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
+open DiskCovering.N17.Lower.Classification.MixedWordIndex
 open scoped BigOperators
 
 namespace BareOuterIndices
@@ -57,6 +59,7 @@ noncomputable section
 open scoped Classical
 
 namespace PreparedCover
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -98,7 +101,7 @@ theorem bare_face_has_inner (hB : G.boundary.count=11 ∨ G.boundary.count=13)
     rw [howner i,howner j]
     exact ⟨f.labels.injective.ne hij,f.witness,
       G.face_witness_cell f _ (f.labels_mem i),G.face_witness_cell f _ (f.labels_mem j)⟩
-  exact BareOuterIndices.no_triangle hB (owner 0) (owner 1) (owner 2)
+  exact DiskCovering.N17.Lower.Classification.BareOuterIndices.no_triangle hB (owner 0) (owner 1) (owner 2)
     (hinj.ne (by decide)) (hinj.ne (by decide)) (hinj.ne (by decide))
     (hadj 0 1 (by decide)) (hadj 1 2 (by decide)) (hadj 0 2 (by decide))
 
@@ -139,6 +142,7 @@ theorem outerEdgesAreBoundary_eleven (hB : G.boundary.count=11) : G.OuterEdgesAr
 end PreparedCover
 
 namespace SupportedCycle.NormalizedMixedWord.Reindexed
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G} {R : G.OuterRingData}
   {N : S.NormalizedMixedWord R} (D : N.Reindexed)
@@ -161,14 +165,14 @@ theorem tableSite_inner (j : Fin S.cycle.length) :
 theorem length_eq_complement (_D : N.Reindexed) : S.cycle.length=17-G.boundary.count :=
   S.length_eq_inner
 
-def bareParameter (core : ℕ) : BareRoles.Parameter :=
+def bareParameter (core : ℕ) : DiskCovering.N17.Lower.Classification.BareRoles.Parameter :=
   ⟨G.boundary.count,core,D.word.fanList⟩
 
 theorem bareParameter_complete (hcount : R.count=G.boundary.count)
     (hB : G.boundary.count=11 ∨ G.boundary.count=13) (core : ℕ)
     (hcore : if G.boundary.count=11 then core<4 else core=0) :
-    D.bareParameter core∈BareRoles.weakDomain := by
-  apply BareRoles.weakDomain_complete
+    D.bareParameter core∈DiskCovering.N17.Lower.Classification.BareRoles.weakDomain := by
+  apply DiskCovering.N17.Lower.Classification.BareRoles.weakDomain_complete
   · exact hB
   · exact hcore
   · exact D.word.fanList_length.trans D.length_eq_complement
@@ -177,15 +181,15 @@ theorem bareParameter_complete (hcount : R.count=G.boundary.count)
 /-- The original inner faces realize the canonical kernel rows after
 the same reindexing used for the mixed collar. -/
 def CoreRealized (core : ℕ) : Prop :=
-  ∀ row∈BareRoles.coreFaces (D.bareParameter core),
+  ∀ row∈DiskCovering.N17.Lower.Classification.BareRoles.coreFaces (D.bareParameter core),
     (∀ v∈row,v<17) ∧
     ∃ f : G.Face,∀ v∈row,D.tableSite v∈f.val
 
 theorem strip_rows_realized (hcount : R.count=G.boundary.count) (core : ℕ) :
-    ∀ row∈BareRoles.stripFaces (D.bareParameter core),
+    ∀ row∈DiskCovering.N17.Lower.Classification.BareRoles.stripFaces (D.bareParameter core),
       (∀ v∈row,v<17) ∧ ∃ f : G.Face,∀ v∈row,D.tableSite v∈f.val := by
   intro row hrow
-  simp only [BareRoles.stripFaces,bareParameter,List.mem_flatMap,List.mem_append] at hrow
+  simp only [DiskCovering.N17.Lower.Classification.BareRoles.stripFaces,bareParameter,List.mem_flatMap,List.mem_append] at hrow
   obtain ⟨i,hi,hrow⟩ := hrow
   have hi' : i<S.cycle.length := by
     simpa only [← D.length_eq_complement] using List.mem_range.mp hi
@@ -268,7 +272,7 @@ theorem tableSite_injective (hcount : R.count=G.boundary.count) :
     rw [hcount,D.length_eq_complement]
     have : G.boundary.count < 17 := G.boundary_count_lt_seventeen
     omega
-  apply FinitePartitionRelabel.injective_of_blocks hsize
+  apply DiskCovering.N17.Lower.Geometry.FinitePartitionRelabel.injective_of_blocks hsize
     (fun v : Fin 17 => D.tableSite v.val) o D.innerSite
   · exact R.site_injective.comp D.outerLabel.injective
   · exact D.innerSite_injective
@@ -290,15 +294,15 @@ the complete mixed collar was proved above. -/
 def actualTableOfCore (hcount : R.count=G.boundary.count) (core : ℕ)
     (start : Fin G.boundary.count)
     (houter : ∀ i : Fin G.boundary.count,
-      D.tableSite i.val=G.boundary.owner (FiniteBoundaryShift.owner start i.val))
-    (hcore : D.CoreRealized core) : G.ActualTable (BareRoles.faces (D.bareParameter core)) := by
-  have hrows : ∀ row∈BareRoles.faces (D.bareParameter core),
+      D.tableSite i.val=G.boundary.owner (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner start i.val))
+    (hcore : D.CoreRealized core) : G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces (D.bareParameter core)) := by
+  have hrows : ∀ row∈DiskCovering.N17.Lower.Classification.BareRoles.faces (D.bareParameter core),
       (∀ v∈row,v<17) ∧ ∃ f : G.Face,∀ v∈row,D.tableSite v∈f.val := by
     intro row hr
     rcases List.mem_append.mp hr with hm | hc
     · exact D.strip_rows_realized hcount core row hm
     · exact hcore row hc
-  have hrow (h : Fin (BareRoles.faces (D.bareParameter core)).length) :=
+  have hrow (h : Fin (DiskCovering.N17.Lower.Classification.BareRoles.faces (D.bareParameter core)).length) :=
     hrows _ (List.getElem_mem h.isLt)
   exact {
     site := fun i => D.tableSite i.val
@@ -313,6 +317,7 @@ def actualTableOfCore (hcount : R.count=G.boundary.count) (core : ℕ)
 end SupportedCycle.NormalizedMixedWord.Reindexed
 
 namespace SupportedCycle.NormalizedMixedWord
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G}
   (hB : G.boundary.count=11 ∨ G.boundary.count=13) (hBB : G.OuterEdgesAreBoundary)
@@ -323,7 +328,7 @@ def bareStart : Fin G.boundary.count :=
   D.outerLabel ⟨0,G.boundary.count_pos⟩
 
 theorem bare_outer_binding (i : Fin G.boundary.count) :
-    D.tableSite i.val=G.boundary.owner (FiniteBoundaryShift.owner (bareStart hB hBB N D) i.val) := by
+    D.tableSite i.val=G.boundary.owner (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner (bareStart hB hBB N D) i.val) := by
   rw [D.tableSite_outer i.val i.isLt]
   change G.boundary.owner (D.outerLabel (D.word.outerIndex i.val))=_
   apply congrArg G.boundary.owner
@@ -333,7 +338,7 @@ theorem bare_outer_binding (i : Fin G.boundary.count) :
   exact commuting_val G.boundary.count_pos D.outerLabel D.outerLabel_forward i
 
 def bareActualTable (core : ℕ) (hcore : D.CoreRealized core) :
-    G.ActualTable (BareRoles.faces (D.bareParameter core)) :=
+    G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces (D.bareParameter core)) :=
   D.actualTableOfCore rfl core (bareStart hB hBB N D)
     (bare_outer_binding hB hBB N D) hcore
 
@@ -354,9 +359,9 @@ theorem bare_kernel_alignment :
     refine ⟨core.val,pivot,?_,?_⟩
     · simp [hEleven]
     · intro row hrow
-      have hrow' : row∈BareRoles.coreFaces ⟨11,core.val,[]⟩ := by
-        simpa only [Reindexed.bareParameter,BareRoles.coreFaces,hEleven] using hrow
-      have hb := KernelWordIndices.six_core_bounds core row hrow'
+      have hrow' : row∈DiskCovering.N17.Lower.Classification.BareRoles.coreFaces ⟨11,core.val,[]⟩ := by
+        simpa only [Reindexed.bareParameter,DiskCovering.N17.Lower.Classification.BareRoles.coreFaces,hEleven] using hrow
+      have hb := DiskCovering.N17.Lower.Classification.KernelWordIndices.six_core_bounds core row hrow'
       obtain ⟨f,hf⟩ := hfaces row hrow'
       refine ⟨fun v hv => (hb v hv).2,f,?_⟩
       intro v hv
@@ -378,10 +383,10 @@ theorem bare_kernel_alignment :
     let D := N.atInnerPivot pivot
     refine ⟨0,pivot,by simp [hThirteen],?_⟩
     intro row hrow
-    have hrow' : row∈BareRoles.coreFaces ⟨13,0,[]⟩ := by
-      simpa only [Reindexed.bareParameter,BareRoles.coreFaces,hThirteen] using hrow
-    have hb := KernelWordIndices.four_core_bounds row hrow'
-    obtain ⟨k,hk⟩ := KernelWordIndices.four_rows row hrow'
+    have hrow' : row∈DiskCovering.N17.Lower.Classification.BareRoles.coreFaces ⟨13,0,[]⟩ := by
+      simpa only [Reindexed.bareParameter,DiskCovering.N17.Lower.Classification.BareRoles.coreFaces,hThirteen] using hrow
+    have hb := DiskCovering.N17.Lower.Classification.KernelWordIndices.four_core_bounds row hrow'
+    obtain ⟨k,hk⟩ := DiskCovering.N17.Lower.Classification.KernelWordIndices.four_rows row hrow'
     obtain ⟨f,hf⟩ := hfaces k
     refine ⟨fun v hv => (hb v hv).2,f,?_⟩
     intro v hv
@@ -407,8 +412,8 @@ nonboundary BB edge, proved separately for the two boundary counts. -/
 theorem actual_bare_table (S : SupportedCycle G)
     (hB : G.boundary.count=11 ∨ G.boundary.count=13)
     (hBB : G.OuterEdgesAreBoundary) :
-    ∃ p : BareRoles.Parameter,p.b=G.boundary.count ∧ p∈BareRoles.weakDomain ∧
-      Nonempty (G.ActualTable (BareRoles.faces p)) := by
+    ∃ p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter,p.b=G.boundary.count ∧ p∈DiskCovering.N17.Lower.Classification.BareRoles.weakDomain ∧
+      Nonempty (G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces p)) := by
   let N := S.normalizedMixedWord (G.bareOuterRing hB hBB)
   obtain ⟨core,pivot,hcore,hfaces⟩ :=
     SupportedCycle.NormalizedMixedWord.bare_kernel_alignment hB hBB N
@@ -417,11 +422,11 @@ theorem actual_bare_table (S : SupportedCycle G)
   exact ⟨SupportedCycle.NormalizedMixedWord.bareActualTable hB hBB N D core hfaces⟩
 
 theorem actual_bare_table_eleven (S : SupportedCycle G) (hB : G.boundary.count=11) :
-    ∃ p : BareRoles.Parameter,p.b=G.boundary.count ∧ p∈BareRoles.weakDomain ∧
-      Nonempty (G.ActualTable (BareRoles.faces p)) :=
+    ∃ p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter,p.b=G.boundary.count ∧ p∈DiskCovering.N17.Lower.Classification.BareRoles.weakDomain ∧
+      Nonempty (G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces p)) :=
   G.actual_bare_table S (Or.inl hB) (G.outerEdgesAreBoundary_eleven hB)
 
 end PreparedCover
 
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

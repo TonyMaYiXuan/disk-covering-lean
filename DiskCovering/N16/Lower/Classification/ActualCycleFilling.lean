@@ -9,11 +9,12 @@ public import DiskCovering.N16.Lower.Classification.ActualLinks
 /-! F₂ edge chains on the original Voronoi skeleton.  Edges and faces are
 the actual geometric objects, not freshly numbered stand-ins. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteLinkEuler DiskCovering.FiniteCycleFilling
+open Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -82,7 +83,7 @@ theorem actualFaceBoundary_independent {m : ℕ} {centers : Fin m → Point}
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
     LinearIndependent (ZMod 2) (@actualEdgeFaceBoundary m centers) := by
   classical
-  apply DiskCovering.FiniteBoundaryIndependence.boundaries_linearIndependent
+  apply Geometry.FiniteComplex.FiniteBoundaryIndependence.boundaries_linearIndependent
     (fun f : VoronoiFace centers => fun e : ActualEdge centers =>
       e.val ∈ f.linkTriangle.edges)
   intro faces hne
@@ -174,4 +175,4 @@ theorem CyclicBoundaryOwnerWalk.actualCycle_existsUnique_filling
   omega
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

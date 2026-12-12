@@ -4,9 +4,10 @@ public import DiskCovering.N7.Configuration
 
 @[expose] public section
 
-namespace DiskCovering.N7
+namespace DiskCovering.N7.Upper
+open Geometry.Basic (sqNorm unitDisk_iff vsub)
 
-open DiskCovering.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 private theorem rotate_inverse (t : ℝ) (p : Point) :
     rotatePoint (-t) (rotatePoint t p) = p := by
@@ -27,13 +28,13 @@ private theorem wheel_relation :
     radius * (1 + 2 * Real.cos (2 * Real.pi / 6)) = 1 := by
   rw [show 2 * Real.pi / (6 : ℝ) = Real.pi / 3 by ring,
     Real.cos_pi_div_three]
-  norm_num [radius]
+  norm_num [radius, Root.radius]
 
 theorem actual_cover : covers 7 centers radius := by
-  have hwheel : covers 7 (RegularWheel.centers 6 radius) radius :=
-    RegularWheel.regularWheel_covers (by norm_num) (by norm_num [radius])
-      (by norm_num [radius]) wheel_relation
-  refine ⟨by norm_num [radius], ?_⟩
+  have hwheel : covers 7 (Geometry.Wheel.RegularWheel.centers 6 radius) radius :=
+    Geometry.Wheel.RegularWheel.regularWheel_covers (by norm_num) (by norm_num [radius, Root.radius])
+      (by norm_num [radius, Root.radius]) wheel_relation
+  refine ⟨by norm_num [radius, Root.radius], ?_⟩
   intro p hp
   have hp' : inUnitDisk (rotatePoint (1 / 12) p) := by
     apply (unitDisk_iff _).2
@@ -42,10 +43,10 @@ theorem actual_cover : covers 7 centers radius := by
   obtain ⟨i, hi⟩ := hwheel.2 _ hp'
   refine ⟨i, ?_⟩
   have hd := sqDist_rotate (-(1 / 12)) (rotatePoint (1 / 12) p)
-    (RegularWheel.centers 6 radius i)
+    (Geometry.Wheel.RegularWheel.centers 6 radius i)
   rw [rotate_inverse] at hd
-  change sqDist p (rotatePoint (-(1 / 12)) (RegularWheel.centers 6 radius i)) ≤ radius ^ 2
+  change sqDist p (rotatePoint (-(1 / 12)) (Geometry.Wheel.RegularWheel.centers 6 radius i)) ≤ radius ^ 2
   rw [hd]
   exact hi
 
-end DiskCovering.N7
+end DiskCovering.N7.Upper

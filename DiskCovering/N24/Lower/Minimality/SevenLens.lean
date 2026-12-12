@@ -6,8 +6,9 @@ public import DiskCovering.Energy.Analytic.CircleAnchorArea
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.SevenLens
-open SupportCapacityGeometry SignedAngle WheelTriangleGeometry
+namespace DiskCovering.N24.Lower.Minimality.SevenLens
+open Geometry.Basic (length length_nonneg length_sq length_vsub_triangle vsub)
+open Energy.SupportCapacity.SupportCapacityGeometry Geometry.Basic.SignedAngle Geometry.Wheel.WheelTriangleGeometry
 noncomputable section
 
 /-- Moving a nonnegative squared amount from the smaller length to the larger
@@ -29,7 +30,7 @@ mean controls the maximum possible witness radius for their actual angular gap.
 All lengths use the original physical witness radius `r` as a common scale. -/
 theorem geometric_mean_lens {w p q : Point} {r u : ℝ} (hr : 0<r)
     (hp : sqDist w p≤r^2) (hq : sqDist w q≤r^2)
-    (hδ : SignedAngle.value p q = 2*u) (hc : 0≤Real.cos u)
+    (hδ : Geometry.Basic.SignedAngle.value p q = 2*u) (hc : 0≤Real.cos u)
     (hminp : r ≤ length p) (hminq : r ≤ length q) :
     let z := Real.sqrt ((length p/r)*(length q/r))
     0≤1-(z*Real.sin u)^2 ∧
@@ -51,7 +52,7 @@ theorem geometric_mean_lens {w p q : Point} {r u : ℝ} (hr : 0<r)
   have hminus : l^2-e^2=x*y*Real.cos (2*u) := by
     dsimp [x,y,l,e]; field_simp [hr.ne']
     have h₁ := midpoint_dot p q
-    have h₂ := SignedAngle.gram_value p q
+    have h₂ := Geometry.Basic.SignedAngle.gram_value p q
     rw [hδ] at h₂
     nlinarith only [h₁,h₂]
   have ht := Real.cos_two_mul u
@@ -115,4 +116,4 @@ theorem lower_root {z w c s : ℝ} (hw : 0≤w) (hz : 0≤z) (hc : 0≤c)
     exact ⟨by linarith, by nlinarith only [hwz,mul_nonneg hw (sub_nonneg.mpr hc₁),Real.sqrt_nonneg (1-(w*s)^2)]⟩
 
 end
-end DiskCovering.N24.Minimality.SevenLens
+end DiskCovering.N24.Lower.Minimality.SevenLens

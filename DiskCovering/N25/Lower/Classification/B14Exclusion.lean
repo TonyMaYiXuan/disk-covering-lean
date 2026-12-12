@@ -5,7 +5,7 @@ public import DiskCovering.N25.Lower.B14.Annulus.Catalog
 public import DiskCovering.N25.Lower.Classification.B14FacePrice
 public import DiskCovering.N25.Lower.Classification.B14FullDiagram
 public import DiskCovering.N25.Lower.Classification.B14SatelliteActual
-public import DiskCovering.N25.Lower.B14.OwnerChord.Block000
+public import DiskCovering.N25.Lower.B14.OwnerChord
 public import DiskCovering.N25.Lower.Classification.B14Satellite
 public import DiskCovering.N25.Lower.Classification.B14LowShell
 public import DiskCovering.N25.Lower.Classification.BoundaryArcBounds
@@ -15,10 +15,12 @@ public import DiskCovering.Energy.Analytic.CircleAnchorArea
 
 @[expose] public section
 
-namespace DiskCovering.N25.Classification.B14Exclusion
+namespace DiskCovering.N25.Lower.Classification.B14Exclusion
+open Root (radius_lt_quarter radius_lt_upper)
+open DiskCovering.Geometry.Basic (cross length length_nonneg length_sq sqNorm vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 
 /-- Three points in the same disk satisfy the sharp equilateral area bound.
 The two squares in the identity measure the defect from an equilateral shape. -/
@@ -52,7 +54,7 @@ theorem triple_area_le {r : ℝ} (w a b c : Point)
   change cross a b + cross b c + cross c a ≤ 3*s/2*r^2
   linarith only [hh]
 
-open VoronoiFaceOrientation FiniteBoundaryIntegral FiniteLinkEuler
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 /-- Every edge in this sum is oriented by the actual original triangle. -/
 theorem directed_face_area_upper {ρ : ℝ} (C : Prepared25 ρ) (f : VoronoiFace C.center) :
@@ -67,9 +69,9 @@ theorem directed_face_area_upper {ρ : ℝ} (C : Prepared25 ρ) (f : VoronoiFace
   have member (i : Fin C.m) (hi : i ∈ t.vertices) : i ∈ f.val := by
     simpa only [t,positiveTriangle_vertices] using hi
   have hp := triple_area_le f.witness (C.center t.a) (C.center t.b) (C.center t.c)
-    (f.witness_rod C.cover C.general_position.no_three (member _ (by simp [Triangle.vertices])))
-    (f.witness_rod C.cover C.general_position.no_three (member _ (by simp [Triangle.vertices])))
-    (f.witness_rod C.cover C.general_position.no_three (member _ (by simp [Triangle.vertices])))
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) C.cover C.general_position.no_three (member _ (by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])))
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) C.cover C.general_position.no_three (member _ (by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])))
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) C.cover C.general_position.no_three (member _ (by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])))
   change (∑ e ∈ directedEdges t, cross (C.center e.1) (C.center e.2)) ≤ _
   simpa only [directedEdges,Finset.sum_insert,Finset.mem_insert,Finset.mem_singleton,
     hab,hac,hbc,or_self,not_false_eq_true,Finset.sum_singleton,Prod.fst,Prod.snd,
@@ -95,17 +97,17 @@ theorem patch_area_upper {ρ : ℝ} (C : Prepared25 ρ) (F : Finset (VoronoiFace
 /-- The full original oriented area uses the actual circle-owner order.
 Its available faces change with the number of essential centers. -/
 theorem owner_area_upper {ρ : ℝ} (C : Prepared25 ρ) :
-    CircleAnchorArea.area C.boundary.next (fun i => C.center (C.boundary.owner i)) ≤
+    DiskCovering.Energy.Analytic.CircleAnchorArea.area C.boundary.next (fun i => C.center (C.boundary.owner i)) ≤
       ((voronoiFaces C.center).card : ℝ) * (3 * Real.sqrt 3 / 4 * ρ^2) := by
   classical
   have hr : ρ < 1/2 := C.radius_lt.trans (lt_trans radius_lt_quarter (by norm_num))
   have hu := patch_area_upper C Finset.univ
-  rw [BoundaryFaceOrientation.full_boundary_eq_outer C.boundary C.normalizedCover hr,
-    BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hu
+  rw [DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer C.boundary C.normalizedCover hr,
+    DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hu
   · have hcard : (Finset.univ : Finset (VoronoiFace C.center)).card =
         (voronoiFaces C.center).card := by simp [VoronoiFace]
     rw [hcard] at hu
-    dsimp only [CircleAnchorArea.area]
+    dsimp only [DiskCovering.Energy.Analytic.CircleAnchorArea.area]
     linarith only [hu]
   · intro i _ j _ hij
     exact C.boundary.owner_injective (congrArg Prod.fst hij)
@@ -113,7 +115,7 @@ theorem owner_area_upper {ρ : ℝ} (C : Prepared25 ρ) :
 theorem b14_face_count {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count = 14) :
     (voronoiFaces C.center).card + 16 = 2*C.m := by
   have hr : ρ < 1/2 := C.radius_lt.trans (lt_trans radius_lt_quarter (by norm_num))
-  have h := BoundaryFaceOrientation.face_count C.boundary C.normalizedCover hr
+  have h := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count C.boundary C.normalizedCover hr
   omega
 
 /-- A bound on the ordered switches, keeping the seam of the original circle. -/
@@ -134,12 +136,12 @@ theorem switch_energy_lower {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.coun
     dsimp [g]
     constructor
     · exact mul_nonneg (by positivity) hp.le
-    · norm_num [Candidate.gapCap] at hmul
+    · norm_num [DiskCovering.N25.Lower.Candidate.gapCap] at hmul
       linarith [Real.pi_lt_d20]
   have htotal : ∑ i, g i = 2*Real.pi := by
     dsimp [g]
     rw [← Finset.mul_sum,C.boundary.turn_gap_sum,mul_one]
-  have harc := B14Budget.ring_energy_lower_sharp hB g hg htotal
+  have harc := DiskCovering.N25.Lower.Classification.B14Budget.ring_energy_lower_sharp hB g hg htotal
   change (359/100 : ℝ) < ∑ i, term i at harc
   have hstep (i : Fin C.boundary.count) :
       cross (z i) (z (C.boundary.next i))/2 + sqDist (z i) (z (C.boundary.next i))/5 =
@@ -179,14 +181,14 @@ theorem essential_count {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count = 
   have harc := switch_energy_lower C hB
   change (359/100 : ℝ) < ∑ i, (cross (z i) (z (C.boundary.next i))/2 +
     sqDist (z i) (z (C.boundary.next i))/5) at harc
-  have hbudget := B14Budget.signed_budget_of_count hB C.boundary.next (fun _ => rfl) z o
+  have hbudget := DiskCovering.N25.Lower.Classification.B14Budget.signed_budget_of_count hB C.boundary.next (fun _ => rfl) z o
   have hrods : (∑ i, (sqDist (z i) (o i) + sqDist (z i) (o (C.boundary.next i)))) ≤
       28*ρ^2 := by
     calc
       _ ≤ ∑ _i : Fin C.boundary.count, (2*ρ^2) := by
         apply Finset.sum_le_sum
         intro i _
-        have ht := C.boundary.switch_rods C.cover i
+        have ht := (DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover i
         change sqDist (C.boundary.switch i) (C.center (C.boundary.owner i)) +
           sqDist (C.boundary.switch i) (C.center (C.boundary.owner (C.boundary.next i))) ≤ _
         linarith only [ht.1,ht.2]
@@ -200,49 +202,49 @@ theorem essential_count {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count = 
     simpa only [pow_two] using mul_self_le_mul_self hr0 hr
   have hs : Real.sqrt 3 ≤ 17321/10000 := by
     nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 3 by norm_num)]
-  have harea : CircleAnchorArea.area C.boundary.next o ≤
+  have harea : DiskCovering.Energy.Analytic.CircleAnchorArea.area C.boundary.next o ≤
       32*(3*(17321/10000)/4*(239147/1000000)^2) := by
     calc
       _ ≤ ((voronoiFaces C.center).card : ℝ) * (3*Real.sqrt 3/4*ρ^2) := owner_area_upper C
       _ ≤ (32 : ℝ)*(3*(17321/10000)/4*(239147/1000000)^2) := by
         have hf : ((voronoiFaces C.center).card : ℝ) ≤ 32 := by exact_mod_cast hfaces
         gcongr
-  norm_num [B14Budget.rodPrice,B14Budget.areaPrice,B14Budget.unitPrice] at hbudget
+  norm_num [DiskCovering.N25.Lower.Classification.B14Budget.rodPrice,DiskCovering.N25.Lower.Classification.B14Budget.areaPrice,DiskCovering.N25.Lower.Classification.B14Budget.unitPrice] at hbudget
   linarith only [harc,hbudget,hrods,harea,hr2]
 
 /-- An original owner may not be adjacent through the Voronoi graph to the
 owner two forward. One certified matrix covers all fourteen translations. -/
 theorem no_skipped_owner_edge {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14)
     (i : Fin C.boundary.count) :
-    ¬ (VoronoiInteriorLink.siteGraph C.center).Adj (C.boundary.owner i)
+    ¬ (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center).Adj (C.boundary.owner i)
       (C.boundary.owner (C.boundary.next (C.boundary.next i))) := by
   intro edge
   let q := B14.OwnerChord.Block000.checkedBlock.get 0
-  have hq : B14Budget.chordCheck q = true := B14.OwnerChord.Block000.row_checked 0
+  have hq : DiskCovering.N25.Lower.Classification.B14Budget.chordCheck q = true := B14.OwnerChord.Block000.row_checked 0
   have hr : ρ ≤ 239147/1000000 := C.radius_lt.le.trans
     (radius_lt_upper.le.trans (by norm_num))
-  have hr2 : ρ^2 ≤ (B14Budget.radiusSq : ℝ) := by
+  have hr2 : ρ^2 ≤ (DiskCovering.N25.Lower.Classification.B14Budget.radiusSq : ℝ) := by
     calc
       _ ≤ (239147/1000000 : ℝ)^2 := by
         simpa only [pow_two] using mul_self_le_mul_self C.cover.1 hr
-      _ = _ := by norm_num [B14Budget.radiusSq]
+      _ = _ := by norm_num [DiskCovering.N25.Lower.Classification.B14Budget.radiusSq]
   have hcount := b14_face_count C hB
   have hf : ((voronoiFaces C.center).card : ℝ) ≤ 34 := by
     exact_mod_cast (show (voronoiFaces C.center).card ≤ 34 by have := C.within_budget; omega)
-  have hface : 3*Real.sqrt 3/4*ρ^2 ≤ (B14Budget.faceCap : ℝ) := by
+  have hface : 3*Real.sqrt 3/4*ρ^2 ≤ (DiskCovering.N25.Lower.Classification.B14Budget.faceCap : ℝ) := by
     have hroot : Real.sqrt 3 ≤ 17321/10000 := by
       nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 3 by norm_num)]
     calc
-      _ ≤ (3*(17321/10000)/4 : ℝ)*(B14Budget.radiusSq : ℝ) := by gcongr
-      _ = _ := by norm_num [B14Budget.faceCap]
-  refine B14Budget.chord_excludes_at hB C.boundary.next (fun _ => rfl) q hq
+      _ ≤ (3*(17321/10000)/4 : ℝ)*(DiskCovering.N25.Lower.Classification.B14Budget.radiusSq : ℝ) := by gcongr
+      _ = _ := by norm_num [DiskCovering.N25.Lower.Classification.B14Budget.faceCap]
+  refine DiskCovering.N25.Lower.Classification.B14Budget.chord_excludes_at hB C.boundary.next (fun _ => rfl) q hq
     C.boundary.switch (fun j => C.center (C.boundary.owner j))
     C.boundary.switch_unit ?_ ?_ (switch_energy_lower C hB) i ?_
   · intro j
-    have h := C.boundary.switch_rods C.cover j
+    have h := (DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover j
     exact ⟨h.1.trans hr2,h.2.trans hr2⟩
   · exact (owner_area_upper C).trans (mul_le_mul hf hface (by positivity) (by norm_num))
-  · have he := BoundaryPathSpan.edge_length C.cover edge
+  · have he := DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length C.cover edge
     have hs := mul_self_le_mul_self (length_nonneg _) he
     let p := C.center (C.boundary.owner i)
     let q := C.center (C.boundary.owner (C.boundary.next (C.boundary.next i)))
@@ -253,7 +255,7 @@ theorem no_skipped_owner_edge {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.co
 
 private theorem two_span_cases {n : ℕ} (hn : n=14) (step : Fin n → Fin n)
     (hv : ∀ i, (step i).val=(i.val+1)%n) (i j : Fin n) (hne : i≠j)
-    (hs : BoundaryPathSpan.cyclicSpan i j ≤ 2) :
+    (hs : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j ≤ 2) :
     j=step i ∨ i=step j ∨ j=step (step i) ∨ i=step (step j) := by
   subst n
   have hne' : i.val ≠ j.val := fun e => hne (Fin.ext e)
@@ -262,7 +264,7 @@ private theorem two_span_cases {n : ℕ} (hn : n=14) (step : Fin n → Fin n)
     omega
   have hi := i.isLt
   have hj := j.isLt
-  dsimp only [BoundaryPathSpan.cyclicSpan] at hs
+  dsimp only [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan] at hs
   have hcases : j.val=(i.val+1)%14 ∨ i.val=(j.val+1)%14 ∨
       j.val=(i.val+2)%14 ∨ i.val=(j.val+2)%14 := by omega
   rcases hcases with h|h|h|h
@@ -274,13 +276,13 @@ private theorem two_span_cases {n : ℕ} (hn : n=14) (step : Fin n → Fin n)
 /-- Every original edge between owners is one of the two outer neighbors. -/
 theorem owner_edge_consecutive {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14)
     {i j : Fin C.boundary.count}
-    (edge : (VoronoiInteriorLink.siteGraph C.center).Adj (C.boundary.owner i) (C.boundary.owner j)) :
+    (edge : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center).Adj (C.boundary.owner i) (C.boundary.owner j)) :
     j = C.boundary.next i ∨ i = C.boundary.next j := by
-  let p : (VoronoiInteriorLink.siteGraph C.center).Walk
+  let p : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center).Walk
       (C.boundary.owner i) (C.boundary.owner j) := .cons edge .nil
-  have h := BoundaryArcBounds.short_owner_span C 1 10
-    (by norm_num [AngularCaps.cap,Candidate.gapCap]) (by omega) (by omega) p (by simp [p])
-  have hs : BoundaryPathSpan.cyclicSpan i j ≤ 2 := by omega
+  have h := DiskCovering.N25.Lower.Classification.BoundaryArcBounds.short_owner_span C 1 10
+    (by norm_num [DiskCovering.N25.Lower.Classification.AngularCaps.cap,DiskCovering.N25.Lower.Candidate.gapCap]) (by omega) (by omega) p (by simp [p])
+  have hs : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j ≤ 2 := by omega
   have hne : i≠j := fun eq => edge.ne (congrArg C.boundary.owner eq)
   rcases two_span_cases hB C.boundary.next (fun _ => rfl) i j hne hs with a|a|a|a
   · exact Or.inl a
@@ -292,14 +294,14 @@ theorem owner_edge_consecutive {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.c
 remaining gap. The cyclic seam is the seam of the original coverage. -/
 theorem anchor_area_lower {ρ : ℝ} (C : Prepared25 ρ) :
     (3020959951 / 1000000000 : ℝ) <
-      CircleAnchorArea.area C.boundary.next
+      DiskCovering.Energy.Analytic.CircleAnchorArea.area C.boundary.next
         (fun i => boundaryPoint (C.boundary.turns i.castSucc)) := by
-  let a : ℝ := 2 * Real.pi * (Candidate.gapCap : ℝ)
+  let a : ℝ := 2 * Real.pi * (DiskCovering.N25.Lower.Candidate.gapCap : ℝ)
   let g := fun i : Fin C.boundary.count =>
     2 * Real.pi * (C.boundary.turns i.succ - C.boundary.turns i.castSucc)
-  have ha : 0 ≤ a := by dsimp [a, Candidate.gapCap]; positivity
+  have ha : 0 ≤ a := by dsimp [a, DiskCovering.N25.Lower.Candidate.gapCap]; positivity
   have hh : a ≤ Real.pi := by
-    dsimp [a, Candidate.gapCap]
+    dsimp [a, DiskCovering.N25.Lower.Candidate.gapCap]
     norm_num; linarith [Real.pi_pos]
   have hg (i : Fin C.boundary.count) : 0 ≤ g i ∧ g i ≤ a := by
     constructor
@@ -312,20 +314,20 @@ theorem anchor_area_lower {ρ : ℝ} (C : Prepared25 ρ) :
     dsimp [g]
     rw [← Finset.mul_sum, C.boundary.turn_gap_sum, mul_one]
   have hl : (13 : ℝ) * a ≤ 2 * Real.pi := by
-    dsimp [a, Candidate.gapCap]
+    dsimp [a, DiskCovering.N25.Lower.Candidate.gapCap]
     norm_num; linarith [Real.pi_pos]
   have hu : 2 * Real.pi ≤ (14 : ℝ) * a := by
-    dsimp [a, Candidate.gapCap]
+    dsimp [a, DiskCovering.N25.Lower.Candidate.gapCap]
     norm_num; linarith [Real.pi_pos]
-  have hsum := CircleAnchorArea.sineArea_lower_two_pi_concave g 13
+  have hsum := DiskCovering.Energy.Analytic.CircleAnchorArea.sineArea_lower_two_pi_concave g 13
     ha hh hg hs hl (by simpa using hu)
-  have hcapcheck : RationalTrig.checkSinTurn Candidate.gapCap
+  have hcapcheck : Exact.Interval.RationalTrig.checkSinTurn DiskCovering.N25.Lower.Candidate.gapCap
       (4644144988 / 10^10) (4644144989 / 10^10) = true := by decide +kernel
-  have hremcheck : RationalTrig.checkSinTurn (1 - 13 * Candidate.gapCap)
+  have hremcheck : Exact.Interval.RationalTrig.checkSinTurn (1 - 13 * DiskCovering.N25.Lower.Candidate.gapCap)
       (45314177 / 10^10) (45314178 / 10^10) = true := by decide +kernel
-  have hcap := (RationalTrig.sinTurnBounds_sound _ _ _ hcapcheck).1
-  have hrem := (RationalTrig.sinTurnBounds_sound _ _ _ hremcheck).1
-  have harg : 2 * Real.pi * ((1 - 13 * Candidate.gapCap : ℚ) : ℝ) =
+  have hcap := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hcapcheck).1
+  have hrem := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hremcheck).1
+  have harg : 2 * Real.pi * ((1 - 13 * DiskCovering.N25.Lower.Candidate.gapCap : ℚ) : ℝ) =
       2 * Real.pi - 13 * a := by
     dsimp [a]
     push_cast
@@ -336,7 +338,7 @@ theorem anchor_area_lower {ρ : ℝ} (C : Prepared25 ρ) :
       ((13 : ℝ) * Real.sin a + Real.sin (2 * Real.pi - 13 * a)) / 2 := by
     norm_num at hcap hrem ⊢
     linarith
-  have heq : CircleAnchorArea.area C.boundary.next
+  have heq : DiskCovering.Energy.Analytic.CircleAnchorArea.area C.boundary.next
       (fun i => boundaryPoint (C.boundary.turns i.castSucc)) =
       (1/2) * ∑ i, Real.sin (g i) := by
     apply congrArg ((1/2 : ℝ) * ·)
@@ -358,10 +360,10 @@ theorem anchor_area_lower {ρ : ℝ} (C : Prepared25 ρ) :
 or five-face star. In both cuts the complementary true face budget contradicts
 the same positive fourteen-switch energy. -/
 theorem full_central {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) :
-    C.centralBlock=TwoLayerBoundaryCount.interiorSites C.center := by
-  let P := TwoLayerBoundaryCount.interiorSites C.center\C.centralBlock
+    C.centralBlock=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites C.center := by
+  let P := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites C.center\C.centralBlock
   have hm := essential_count C hB
-  have hs := B14LowShell.at_least_nine C hB
+  have hs := DiskCovering.N25.Lower.Classification.B14LowShell.at_least_nine C hB
   have alt := C.b14_count_alternatives_of_nine hB hs
   dsimp at alt
   apply C.central_eq_interior_of_outside_card_zero
@@ -370,28 +372,28 @@ theorem full_central {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) :
   have hmemb := Finset.card_eq_one.mp hP
   obtain ⟨y,hy⟩ := hmemb
   have hyP : y∈P := by rw [hy]; simp
-  have hc : B14FaceBudget.NoChord C := fun _ _ e => owner_edge_consecutive C hB e
-  obtain ⟨S⟩ := B14Satellite.run_exists C hB hP hyP hc
+  have hc : DiskCovering.N25.Lower.Classification.B14FaceBudget.NoChord C := fun _ _ e => owner_edge_consecutive C hB e
+  obtain ⟨S⟩ := DiskCovering.N25.Lower.Classification.B14Satellite.run_exists C hB hP hyP hc
   have hcount : (voronoiFaces C.center).card=34 := by have := b14_face_count C hB; omega
-  have hr2 := B14SatelliteActual.radius_budget C
-  have hcap : 3*Real.sqrt 3/4*ρ^2≤(B14Budget.faceCap:ℝ) := by
+  have hr2 := DiskCovering.N25.Lower.Classification.B14SatelliteActual.radius_budget C
+  have hcap : 3*Real.sqrt 3/4*ρ^2≤(DiskCovering.N25.Lower.Classification.B14Budget.faceCap:ℝ) := by
     have hroot : Real.sqrt 3≤17321/10000 := by nlinarith [Real.sq_sqrt (show (0:ℝ)≤3 by norm_num)]
     calc
-      _ ≤ (3*(17321/10000)/4:ℝ)*(B14Budget.radiusSq:ℝ) := by gcongr
-      _ = _ := by norm_num [B14Budget.faceCap]
-  apply B14SatelliteActual.exclude (S:=S) hB (Finset.mem_sdiff.mp hyP).1 hc hcount _ (switch_energy_lower C hB)
+      _ ≤ (3*(17321/10000)/4:ℝ)*(DiskCovering.N25.Lower.Classification.B14Budget.radiusSq:ℝ) := by gcongr
+      _ = _ := by norm_num [DiskCovering.N25.Lower.Classification.B14Budget.faceCap]
+  apply DiskCovering.N25.Lower.Classification.B14SatelliteActual.exclude (S:=S) hB (Finset.mem_sdiff.mp hyP).1 hc hcount _ (switch_energy_lower C hB)
   intro f
   have fh := directed_face_area_upper C f
-  dsimp only [B14FaceBudget.faceArea]
+  dsimp only [DiskCovering.N25.Lower.Classification.B14FaceBudget.faceArea]
   linarith only [fh,hcap]
 
 theorem full_counts {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) :
-    (C.centralShell.card=9 ∧ (CentralBarrier.deepSites C.center).card=2) ∨
-    (C.centralShell.card=10 ∧ (CentralBarrier.deepSites C.center).card=1) := by
+    (C.centralShell.card=9 ∧ (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=2) ∨
+    (C.centralShell.card=10 ∧ (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=1) := by
   have hm := essential_count C hB
-  have hs := B14LowShell.at_least_nine C hB
+  have hs := DiskCovering.N25.Lower.Classification.B14LowShell.at_least_nine C hB
   have hc := full_central C hB
-  have hp : (TwoLayerBoundaryCount.interiorSites C.center\C.centralBlock).card=0 := by rw [hc]; simp
+  have hp : (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites C.center\C.centralBlock).card=0 := by rw [hc]; simp
   have h := C.b14_count_alternatives_of_nine hB hs
   dsimp at h
   omega
@@ -399,43 +401,43 @@ theorem full_counts {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) :
 /-- Assign the signed, original-site word and central edge graph to the
 numeric row of its finite source class. -/
 private theorem chart_exists {ρ : ℝ} (C : Prepared25 ρ) {k d : Nat} [NeZero k]
-    (sizes : k=9 ∧ d=2 ∨ k=10 ∧ d=1) (A : B14FullDiagram.Actual C k d) :
-    ∃ (s : B14AnnularForm.Shape) (m : B14Route.Map),s∈B14.Annulus.shapes ∧ B14Route.Fits A.g A.graph m s := by
+    (sizes : k=9 ∧ d=2 ∨ k=10 ∧ d=1) (A : DiskCovering.N25.Lower.Classification.B14FullDiagram.Actual C k d) :
+    ∃ (s : DiskCovering.N25.Lower.Classification.B14AnnularForm.Shape) (m : DiskCovering.N25.Lower.Classification.B14Route.Map),s∈B14.Annulus.shapes ∧ DiskCovering.N25.Lower.Classification.B14Route.Fits A.g A.graph m s := by
   rcases sizes with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   · exact B14.Routes.coverNine A
   · exact B14.Routes.coverTen A
 
 theorem diagram_exists {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) :
-    Nonempty (B14FullDiagram.Actual C 9 2) ∨ Nonempty (B14FullDiagram.Actual C 10 1) := by
+    Nonempty (DiskCovering.N25.Lower.Classification.B14FullDiagram.Actual C 9 2) ∨ Nonempty (DiskCovering.N25.Lower.Classification.B14FullDiagram.Actual C 10 1) := by
   let D := C.centralBoundary
   let : NeZero D.size := ⟨by have := D.size_ge_three; omega⟩
-  have hc : B14FaceBudget.NoChord C := fun _ _ e=>owner_edge_consecutive C hB e
-  obtain ⟨L,hL⟩ := B14AnnularWord.physical C D hB (full_central C hB) hc
+  have hc : DiskCovering.N25.Lower.Classification.B14FaceBudget.NoChord C := fun _ _ e=>owner_edge_consecutive C hB e
+  obtain ⟨L,hL⟩ := DiskCovering.N25.Lower.Classification.B14AnnularWord.physical C D hB (full_central C hB) hc
   rcases full_counts C hB with h | h
-  · exact Or.inl ⟨B14FullDiagram.build C D (k:=9) (d:=2) ⟨h.1,h.2⟩ hB L hL⟩
-  · exact Or.inr ⟨B14FullDiagram.build C D (k:=10) (d:=1) ⟨h.1,h.2⟩ hB L hL⟩
+  · exact Or.inl ⟨DiskCovering.N25.Lower.Classification.B14FullDiagram.build C D (k:=9) (d:=2) ⟨h.1,h.2⟩ hB L hL⟩
+  · exact Or.inr ⟨DiskCovering.N25.Lower.Classification.B14FullDiagram.build C D (k:=10) (d:=1) ⟨h.1,h.2⟩ hB L hL⟩
 
 theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count = 14) : False := by
   have hm := essential_count C hB
   have sourceFor {k d : Nat} [NeZero k] (sizes : k=9 ∧ d=2 ∨ k=10 ∧ d=1)
-      (A : B14FullDiagram.Actual C k d) :
-      ∃ s,s∈B14.Annulus.shapes ∧ Nonempty (B14ShapeTransport.Original C s) := by
+      (A : DiskCovering.N25.Lower.Classification.B14FullDiagram.Actual C k d) :
+      ∃ s,s∈B14.Annulus.shapes ∧ Nonempty (DiskCovering.N25.Lower.Classification.B14ShapeTransport.Original C s) := by
     obtain ⟨s,m,hs,fit⟩ := chart_exists C sizes A
-    exact ⟨s,hs,⟨B14Route.realize A (by omega) m s fit⟩⟩
+    exact ⟨s,hs,⟨DiskCovering.N25.Lower.Classification.B14Route.realize A (by omega) m s fit⟩⟩
   obtain ⟨s,hs,⟨original⟩⟩ := (diagram_exists C hB).elim
     (fun ⟨A⟩ => sourceFor (Or.inl ⟨rfl,rfl⟩) A) (fun ⟨A⟩ => sourceFor (Or.inr ⟨rfl,rfl⟩) A)
   have count : (voronoiFaces C.center).card=34 := by
     have := b14_face_count C hB
     omega
   obtain ⟨r,listed,shape⟩ := B14.Annulus.shape_exists hs
-  let source := B14ShapeTransport.chart original r shape
-  apply B14AnnularActual.impossible source (B14.Annulus.listed_checked listed)
+  let source := DiskCovering.N25.Lower.Classification.B14ShapeTransport.chart original r shape
+  apply DiskCovering.N25.Lower.Classification.B14AnnularActual.impossible source (B14.Annulus.listed_checked listed)
     (by simpa [VoronoiFace] using count) _ (switch_energy_lower C hB)
-    (by simpa only [B14AnnularForm.floorArea, Rat.cast_div, Rat.cast_ofNat] using anchor_area_lower C)
+    (by simpa only [DiskCovering.N25.Lower.Classification.B14AnnularForm.floorArea, Rat.cast_div, Rat.cast_ofNat] using anchor_area_lower C)
   intro f
   have hf := directed_face_area_upper C f
-  have hp := B14AnnularForm.areaCap C
-  dsimp only [B14FaceBudget.faceArea]
+  have hp := DiskCovering.N25.Lower.Classification.B14AnnularForm.areaCap C
+  dsimp only [DiskCovering.N25.Lower.Classification.B14FaceBudget.faceArea]
   linarith only [hf,hp]
 
-end DiskCovering.N25.Classification.B14Exclusion
+end DiskCovering.N25.Lower.Classification.B14Exclusion

@@ -10,12 +10,13 @@ price. Selected owners inside it retain their actual net contribution,
 so a joint endpoint theorem may pay for them and the entire original arc
 group together. No arc or selected normal/NN packet is counted twice.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 def exceptionalOwners (K : Finset (Fin D.B)) : Finset (Fin D.B):=G.usedOwners∩K
 def exceptionalSingles (K : Finset (Fin D.B)) : Finset (Fin D.B):=G.singleOwners∩K
@@ -108,7 +109,7 @@ theorem exceptional_budget (K : Finset (Fin D.B)) :
     1≤G.baseCost-(∑ o∈G.exceptionalOwners K,G.ownerCost o)+
       (∑ o∈G.exceptionalOwners K,G.ownerNet (eta : ℝ) o)-1+
       ((D.B : ℝ)-(G.usedOwners.card : ℝ)+((G.exceptionalOwners K).card : ℝ)-
-        (K.card : ℝ))*(gapCap : ℝ)+(∑ o∈K,D.arc o)+2*(eta : ℝ) := by
+        (K.card : ℝ))*(gapCap : ℝ)+(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+2*(eta : ℝ) := by
   let T:=G.usedOwners\K
   let J:=G.exceptionalOwners K
   have hdis : Disjoint T K := by
@@ -142,15 +143,15 @@ theorem exceptional_budget (K : Finset (Fin D.B)) :
   have hp:=Finset.sum_le_sum (s:=T)
     (fun o ho=>G.owner_net_price o (Finset.mem_sdiff.mp ho).1)
   rw [Finset.sum_sub_distrib] at hp
-  have ha:=NormalOwnerGrouping.disjoint_arc_lower D T K hdis
+  have ha:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D T K hdis
   rw [hcard] at ha
   change 1≤G.baseCost-(∑ o∈J,G.ownerCost o)+(∑ o∈J,G.ownerNet (eta : ℝ) o)-1+
     ((D.B : ℝ)-(G.usedOwners.card : ℝ)+(J.card : ℝ)-(K.card : ℝ))*(gapCap : ℝ)+
-      (∑ o∈K,D.arc o)+2*(eta : ℝ)
+      (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+2*(eta : ℝ)
   linarith only [hn,hcost,hp,ha]
 
 theorem exceptional_zero_budget (K : Finset (Fin D.B)) {β : ℝ}
-    (harc : (∑ o∈K,D.arc o)≤β) :
+    (harc : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤β) :
     1≤((Fintype.card G.SingleOwner : ℝ)-((G.exceptionalSingles K).card : ℝ))*(CE : ℝ)+
       ((Fintype.card G.PairOwner : ℝ)-((G.exceptionalPairs K).card : ℝ))*(CH : ℝ)+
       ((G.exceptionalSingles K).card : ℝ)*(21/200)+
@@ -165,7 +166,7 @@ theorem exceptional_zero_budget (K : Finset (Fin D.B)) {β : ℝ}
 
 theorem exceptional_joint_budget (K : Finset (Fin D.B)) {β : ℝ}
     (hjoint : (∑ o∈G.exceptionalOwners K,G.ownerNet (eta : ℝ) o)+
-      (∑ o∈K,D.arc o)<β) :
+      (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<β) :
     1<G.baseCost-(∑ o∈G.exceptionalOwners K,G.ownerCost o)-1+
       ((D.B : ℝ)-(G.usedOwners.card : ℝ)+((G.exceptionalOwners K).card : ℝ)-
         (K.card : ℝ))*(gapCap : ℝ)+β+2*(eta : ℝ) := by
@@ -173,4 +174,4 @@ theorem exceptional_joint_budget (K : Finset (Fin D.B)) {β : ℝ}
   linarith only [h,hjoint]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data

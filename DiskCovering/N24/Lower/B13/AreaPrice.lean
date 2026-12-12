@@ -6,13 +6,14 @@ public import DiskCovering.Exact.Interval.RationalTrigBounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.AreaPrice
+namespace DiskCovering.N24.Lower.B13.AreaPrice
+open DiskCovering.N24.Lower.Minimality (comparisonQ)
 def price {K : Type*} [Field K] (x : K) : K :=
   (1031/50)*x-335921/50000
 
 abbrev q : ℚ := 1/comparisonQ
-def sinL (x : ℚ) := max 0 (RationalTrig.sinRadianBounds x).1
-def cosL (x : ℚ) := max 0 (RationalTrig.cosRadianBounds x).1
+def sinL (x : ℚ) := max 0 (Exact.Interval.RationalTrig.sinRadianBounds x).1
+def cosL (x : ℚ) := max 0 (Exact.Interval.RationalTrig.cosRadianBounds x).1
 def rad (l : ℚ) := 1-(q*sinL (l/2))^2
 def cap (l : ℚ) := Minimality.SevenAreaGrid.offer (rad l)
 def zL (l h : ℚ) := q*cosL (h/2)-cap l
@@ -28,7 +29,7 @@ private theorem sin_lower {l : ℚ} {x : ℝ} (h0 : 0≤l) (hl : (l:ℝ)≤x) (h
     0≤(sinL l : ℝ) ∧ (sinL l : ℝ)≤Real.sin x := by
   have hl0 : (0:ℝ)≤(l:ℝ) := by exact_mod_cast h0
   have lh : |l|≤7 := by rw [abs_of_nonneg h0]; exact_mod_cast (show (l:ℝ)≤7 by linarith)
-  have hs := (RationalTrig.sinRadian_enclosed l lh).1
+  have hs := (Exact.Interval.RationalTrig.sinRadian_enclosed l lh).1
   have hm := Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos] : -(Real.pi/2)≤(l:ℝ))
     (by linarith [Real.pi_gt_three] : x≤Real.pi/2) hl
   have hn := Real.sin_nonneg_of_nonneg_of_le_pi (hl0.trans hl) (show x≤Real.pi by linarith [Real.pi_gt_three])
@@ -41,7 +42,7 @@ private theorem cos_lower {h : ℚ} {x : ℝ} (hx : 0≤x) (hl : x≤(h:ℝ)) (h
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr hh
   have h0 : 0≤h := by exact_mod_cast hx.trans hl
   have lh : |h|≤7 := by rw [abs_of_nonneg h0]; linarith only [hh]
-  have hs := (RationalTrig.cosRadian_enclosed h lh).1
+  have hs := (Exact.Interval.RationalTrig.cosRadian_enclosed h lh).1
   have hm := Real.cos_le_cos_of_nonneg_of_le_pi hx (by linarith [Real.pi_gt_three] : (h:ℝ)≤Real.pi) hl
   have hn := Real.cos_nonneg_of_mem_Icc (show x∈Set.Icc (-(Real.pi/2)) (Real.pi/2) by
     constructor <;> linarith [Real.pi_gt_three])
@@ -108,4 +109,4 @@ theorem tree_sound {k : ℕ} {l h : ℚ} (ok : tree k l h=true) {x z : ℝ}
       · exact ih left ⟨hx.1,half⟩
       · exact ih right ⟨le_of_not_ge half,hx.2⟩
 
-end DiskCovering.N24.B13.AreaPrice
+end DiskCovering.N24.Lower.B13.AreaPrice

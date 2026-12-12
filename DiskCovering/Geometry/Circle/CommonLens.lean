@@ -16,7 +16,8 @@ responsibility switch and the other is a Voronoi-face witness.  No choice of
 new centres or new witnesses is made in this module.
 -/
 
-namespace DiskCovering.CommonLens
+namespace DiskCovering.Geometry.Circle.CommonLens
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm sqNorm_nonneg vsub)
 
 /-- The nonnegative remainder that is lost in the usual lens diameter bound. -/
 def remainder (o o' q w : Point) : Point :=
@@ -136,4 +137,4 @@ theorem edge_sq_add_excess_sq_with_remainder {ρ : ℝ} {o o' q w v : Point}
   have hws := length_vsub_sq q w
   nlinarith
 
-end DiskCovering.CommonLens
+end DiskCovering.Geometry.Circle.CommonLens

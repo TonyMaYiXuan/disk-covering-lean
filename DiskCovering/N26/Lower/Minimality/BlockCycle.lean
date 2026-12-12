@@ -5,9 +5,12 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCircularSampling
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.BlockCycle
+namespace DiskCovering.N26.Lower.Minimality.BlockCycle
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open FiniteDirectedCycles Relation RootBlock
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Relation Combinatorics.RootBlock
 open scoped Classical
 noncomputable section
 
@@ -81,24 +84,24 @@ theorem absorbed {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ}
     obtain ⟨j,h,hj⟩ := touch s
     exact (((mem_block r).mp h).2 s hr hj.symm).trans r (deleted_connected r sym v inject edge s j i hj hi.symm)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 theorem actual_subset_mid {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤workingUpper)
     (hm : D.m=26) (hb : D.B=14 ∨ D.B=15 ∨ D.B=16 ∨ D.B=17) (A : Frame D.center D.rho D.boundary)
-    (X : (Classification.atCap D hR).ActualAngularCycle) (i : Fin X.cycle.length) :
+    (X : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (DiskCovering.N26.Lower.Classification.atCap D hR))) (i : Fin X.cycle.length) :
     X.cycle.vertex i ∈ originalBlock A.root := by
   let V := InteriorVertex D.center
   let v := fun j : Fin X.cycle.length => (⟨X.cycle.vertex j,mem_interiorSites.mpr (X.vertex_is_interior j)⟩ : V)
   let Q := originalBlock A.root
   let G := Finset.univ.image X.cycle.vertex
   have hi : (interiorSites D.center).card≤12 := by
-    have hh := D.boundary_add_interior
+    have hh := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at hh
     omega
   have hc : G.card=X.cycle.length := by
     simp only [G,Finset.card_image_of_injective _ X.cycle.vertex_injective,Finset.card_univ,Fintype.card_fin]
-  have group := Classification.shell_cases X hm
+  have group := DiskCovering.N26.Lower.Classification.shell_cases X hm
   have ct : 8≤X.cycle.length := by
     rcases hb with h|h|h|h
     · have := (group.1 h).1; omega
@@ -118,7 +121,7 @@ theorem actual_subset_mid {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R�
     let F := X.support j
     have x : X.cycle.vertex j∈F.outside.val := by rw [F.outside_eq]; simp
     have y : X.cycle.vertex (finRotate X.cycle.length j)∈F.outside.val := by rw [F.outside_eq]; simp
-    have ne := (FiniteCyclicList.rotate_ne (by omega : 2≤X.cycle.length) j).symm
+    have ne := (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by omega : 2≤X.cycle.length) j).symm
     exact ⟨X.cycle.vertex_injective.ne ne,F.outside.witness,
       F.outside.witness_mem D.normalizedCover.no_three_collinear _ x,
       F.outside.witness_mem D.normalizedCover.no_three_collinear _ y⟩
@@ -139,7 +142,7 @@ theorem actual_subset_mid {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R�
 
 theorem actual_subset {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤workingUpper)
     (hm : D.m=26) (hb : D.B=14) (A : Frame D.center D.rho D.boundary)
-    (X : (Classification.atCap D hR).ActualAngularCycle) (i : Fin X.cycle.length) :
+    (X : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (DiskCovering.N26.Lower.Classification.atCap D hR))) (i : Fin X.cycle.length) :
     X.cycle.vertex i ∈ originalBlock A.root := actual_subset_mid D hR hm (Or.inl hb) A X i
 
 /-- Exact cardinality alternatives for a nonfull root block. Each vertex
@@ -152,7 +155,7 @@ theorem attachment_counts {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R�
     ((A.rim.size=9 ∧ E.card=1) ∨ (A.rim.size=9 ∧ E.card=2) ∨ (A.rim.size=10 ∧ E.card=1)) := by
   let E := interiorSites D.center \ originalBlock A.root
   have hi : (interiorSites D.center).card=12 := by
-    have t := D.boundary_add_interior
+    have t := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at t
     omega
   have proper := Finset.ssubset_iff_subset_ne.mpr ⟨originalBlock_subset A.root,notfull⟩
@@ -164,12 +167,12 @@ theorem attachment_counts {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R�
     obtain ⟨inI,outQ⟩ := Finset.mem_sdiff.mp hx
     by_contra outS
     exact outQ (A.deep (Finset.mem_sdiff.mpr ⟨inI,outS⟩))
-  obtain ⟨X⟩ := Classification.original_cycle D hR
-  have bounds := (Classification.shell_cases X hm).1 hb
+  obtain ⟨X⟩ := DiskCovering.N26.Lower.Classification.original_cycle D hR
+  have bounds := (DiskCovering.N26.Lower.Classification.shell_cases X hm).1 hb
   have small : Finset.univ.image X.cycle.vertex ⊆ originalBlock A.root ∩ shellSites D.center := by
     intro x hx
     obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hx
-    exact Finset.mem_inter.mpr ⟨actual_subset D hR hm hb A X j,Classification.cycle_shell _ X j⟩
+    exact Finset.mem_inter.mpr ⟨actual_subset D hR hm hb A X j,DiskCovering.N26.Lower.Classification.cycle_shell _ X j⟩
   have le := Finset.card_le_card small
   rw [Finset.card_image_of_injective _ X.cycle.vertex_injective,Finset.card_univ,Fintype.card_fin,
     ←A.rim.size_eq_shell_card] at le
@@ -186,4 +189,4 @@ theorem attachment_counts {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R�
     exact Or.inr (Or.inr ⟨ten,one⟩)
 
 end
-end DiskCovering.N26.Minimality.BlockCycle
+end DiskCovering.N26.Lower.Minimality.BlockCycle

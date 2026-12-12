@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.Classification.Annulus.OuterLink
 original owner-owner chord across that position. All owners involved touch
 the same shell site and hence use one common short coordinate chart. -/
 
-namespace DiskCovering.N25.Classification.Annulus
+namespace DiskCovering.N25.Lower.Classification.Annulus
 
-open CentralPatchBoundary UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 open scoped Classical
 
@@ -35,13 +35,13 @@ theorem coordinate_inj {n : Nat} (a : Fin n) : Function.Injective (coordinate a)
   split_ifs at he <;> omega
 
 private theorem local_step {n : Nat} (hn : 14≤n) (hu : n≤16) (a x y : Fin n)
-    (hx : BoundaryPathSpan.cyclicSpan a x≤n-11) (hy : BoundaryPathSpan.cyclicSpan a y≤n-11)
-    {k : Nat} (hk : k≤2) (h : BoundaryPathSpan.cyclicSpan x y≤k) :
+    (hx : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a x≤n-11) (hy : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a y≤n-11)
+    {k : Nat} (hk : k≤2) (h : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan x y≤k) :
     coordinate a x ≤ coordinate a y + k ∧ coordinate a y ≤ coordinate a x + k := by
   have := a.isLt
   have := x.isLt
   have := y.isLt
-  simp only [BoundaryPathSpan.cyclicSpan] at hx hy h
+  simp only [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan] at hx hy h
   simp only [coordinate]
   split_ifs <;> omega
 
@@ -51,17 +51,17 @@ def OnFan (a : Fin C.boundary.count) : Prop :=
   VoronoiAdjacent C.center (C.boundary.owner a) (D.vertex i)
 
 def Endpoints (a b : Fin C.boundary.count) : Prop :=
-  let p := C.centralSupporter D (VoronoiAnnulusLink.previous D i)
+  let p := C.centralSupporter D (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i)
   let q := C.centralSupporter D i
   (a=p ∧ b=q) ∨ (a=q ∧ b=p)
 
 theorem endpoints_on {a b : Fin C.boundary.count} (ends : Endpoints C D i a b) :
     OnFan C D i a ∧ OnFan C D i b := by
-  have left : OnFan C D i (C.centralSupporter D (VoronoiAnnulusLink.previous D i)) := by
+  have left : OnFan C D i (C.centralSupporter D (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i)) := by
     change VoronoiAdjacent C.center _ _
     rw [C.centralSupporter_owner]
-    simpa only [VoronoiAnnulusLink.next_previous] using
-      C.central_support_right_adj D (VoronoiAnnulusLink.previous D i)
+    simpa only [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous] using
+      C.central_support_right_adj D (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i)
   have right : OnFan C D i (C.centralSupporter D i) := by
     change VoronoiAdjacent C.center _ _
     rw [C.centralSupporter_owner]
@@ -71,10 +71,10 @@ theorem endpoints_on {a b : Fin C.boundary.count} (ends : Endpoints C D i a b) :
   · exact ⟨right,left⟩
 
 theorem common_span {a b : Fin C.boundary.count} (left : OnFan C D i a) (right : OnFan C D i b) :
-    BoundaryPathSpan.cyclicSpan a b ≤ C.boundary.count-11 := by
-  let G := VoronoiInteriorLink.siteGraph C.center
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a b ≤ C.boundary.count-11 := by
+  let G := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center
   let p : G.Walk (C.boundary.owner a) (C.boundary.owner b) := .cons left (.cons right.symm .nil)
-  have h := BoundaryArcBounds.two_step_owner_span C p (by change 2 ≤ 2; decide)
+  have h := DiskCovering.N25.Lower.Classification.BoundaryArcBounds.two_step_owner_span C p (by change 2 ≤ 2; decide)
   omega
 
 theorem intermediate_or_crossing (full : C.centralBlock=interiorSites C.center)
@@ -110,11 +110,11 @@ theorem intermediate_or_crossing (full : C.centralBlock=interiorSites C.center)
     have ux : OnFan C D i u := by
       change VoronoiAdjacent C.center _ _
       rw [hu]
-      exact (VoronoiAnnulusLink.adjacent_original C.normalizedCover x.property).symm
+      exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.adjacent_original C.normalizedCover x.property).symm
     have vy : OnFan C D i v := by
       change VoronoiAdjacent C.center _ _
       rw [hv]
-      exact (VoronoiAnnulusLink.adjacent_original C.normalizedCover y.property).symm
+      exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.adjacent_original C.normalizedCover y.property).symm
     have uv : VoronoiAdjacent C.center (C.boundary.owner u) (C.boundary.owner v) := by rwa [hu,hv]
     have nu : coordinate a u ≠ coordinate a t := fun h => here ((coordinate_inj a h) ▸ ux)
     have nv : coordinate a v ≠ coordinate a t := fun h => here ((coordinate_inj a h) ▸ vy)
@@ -140,7 +140,7 @@ theorem intermediate (full : C.centralBlock=interiorSites C.center)
     (ht : 0<coordinate a t) (hb : coordinate a t<coordinate a b)
     (step : ∀ u v, OnFan C D i u → OnFan C D i v →
       VoronoiAdjacent C.center (C.boundary.owner u) (C.boundary.owner v) →
-      BoundaryPathSpan.cyclicSpan u v≤1) : OnFan C D i t := by
+      DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan u v≤1) : OnFan C D i t := by
   rcases intermediate_or_crossing C D i full ends ht hb with h | ⟨u,v,hu,hv,edge,lo,hi⟩
   · exact h
   · have start := (endpoints_on C D i ends).1
@@ -154,7 +154,7 @@ theorem intermediate_or_ear (full : C.centralBlock=interiorSites C.center)
     (ht : 0<coordinate a t) (hb : coordinate a t<coordinate a b)
     (step : ∀ u v, OnFan C D i u → OnFan C D i v →
       VoronoiAdjacent C.center (C.boundary.owner u) (C.boundary.owner v) →
-      BoundaryPathSpan.cyclicSpan u v≤2) :
+      DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan u v≤2) :
     OnFan C D i t ∨ ∃ u v, OnFan C D i u ∧ OnFan C D i v ∧
       VoronoiAdjacent C.center (C.boundary.owner u) (C.boundary.owner v) ∧
       coordinate a u+1=coordinate a t ∧ coordinate a t+1=coordinate a v := by
@@ -167,7 +167,7 @@ theorem intermediate_or_ear (full : C.centralBlock=interiorSites C.center)
 
 def SingleSteps {r : ℝ} (P : Prepared25 r) : Prop :=
   ∀ u v, VoronoiAdjacent P.center (P.boundary.owner u) (P.boundary.owner v) →
-    BoundaryPathSpan.cyclicSpan u v≤1
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan u v≤1
 
 theorem intermediate_either (full : C.centralBlock=interiorSites C.center)
     (lower : 14≤C.boundary.count) (upper : C.boundary.count≤16)
@@ -183,4 +183,4 @@ theorem intermediate_either (full : C.centralBlock=interiorSites C.center)
     exact intermediate C D i full lower upper opposite h1 h2 (fun u v _ _ => simple u v)
 
 end
-end DiskCovering.N25.Classification.Annulus
+end DiskCovering.N25.Lower.Classification.Annulus

@@ -9,23 +9,23 @@ public import DiskCovering.Geometry.CentralPatch.CentralPatchSupport
 /-! Seven actual central rim edges have seven distinct original outer
 supporters.  Only the proved block-shell outer-neighbour quota is used. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical
 noncomputable section
 
 theorem Prepared25.central_support_left_adj {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (i : Fin D.size) :
     VoronoiAdjacent C.center (D.support i) (D.vertex i) :=
-  CentralPatchBoundary.Data.support_left_adj
+  DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data.support_left_adj
     C.normalizedCover C.centralCutData.interior D i
 
 theorem Prepared25.central_support_right_adj {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (i : Fin D.size) :
     VoronoiAdjacent C.center (D.support i) (D.vertex (finRotate D.size i)) :=
-  CentralPatchBoundary.Data.support_right_adj
+  DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data.support_right_adj
     C.normalizedCover C.centralCutData.interior D i
 
 theorem Prepared25.central_support_injective_of_seven {ρ : ℝ} (C : Prepared25 ρ)
@@ -51,7 +51,7 @@ theorem Prepared25.central_support_injective_of_seven {ρ : ℝ} (C : Prepared25
   have heq (t : Fin D.size) (ht : D.support t = D.support i) :
       N = {D.vertex t, D.vertex (finRotate D.size t)} := by
     apply (Finset.eq_of_subset_of_card_le (hp t ht) ?_).symm
-    rw [Finset.card_pair (Data.consecutive_ne C.normalizedCover D t)]
+    rw [Finset.card_pair (DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data.consecutive_ne C.normalizedCover D t)]
     exact hN
   have hpair : ({D.vertex i, D.vertex (finRotate D.size i)} : Finset (Fin C.m)) =
       {D.vertex j, D.vertex (finRotate D.size j)} :=
@@ -67,12 +67,12 @@ theorem Prepared25.central_support_injective_of_seven {ρ : ℝ} (C : Prepared25
 
 def Prepared25.centralSupporter {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (i : Fin D.size) : Fin C.boundary.count :=
-  C.boundary.ownerIndex ⟨D.support i, D.support_outer i⟩
+  (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex C.boundary) ⟨D.support i, D.support_outer i⟩
 
 @[simp] theorem Prepared25.centralSupporter_owner {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (i : Fin D.size) :
     C.boundary.owner (C.centralSupporter D i) = D.support i :=
-  C.boundary.owner_ownerIndex _
+  (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex C.boundary) _
 
 theorem Prepared25.centralSupporter_injective_of_seven {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (hsize : D.size = 7) :
@@ -84,4 +84,4 @@ theorem Prepared25.centralSupporter_injective_of_seven {ρ : ℝ} (C : Prepared2
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

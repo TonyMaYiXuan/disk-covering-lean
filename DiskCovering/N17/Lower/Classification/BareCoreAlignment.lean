@@ -14,9 +14,9 @@ the reflected zigzag is retained as core 3 instead of reflecting an
 unknown competing point configuration.  The optional normalization below
 is only the existing identity/reversal of the inner cycle's labels. -/
 
-namespace DiskCovering.N17.Classification.BareRoles
+namespace DiskCovering.N17.Lower.Classification.BareRoles
 
-open DiskCovering.FiniteTriangleFan Kernel6Certificate
+open Geometry.FiniteComplex.FiniteTriangleFan DiskCovering.N17.Lower.Classification.Kernel6Certificate
 
 def normalizedOldCore (kind : Fin 3) (shift : Fin 6)
     (reflected normalizedReverse : Bool) : Finset (Finset Nat) :=
@@ -39,4 +39,4 @@ theorem core_rotation_complete :
 theorem reflected_zigzag_identity :
     normalizedOldCore 1 0 true false=rotatedBareCore 3 0 := by native_decide
 
-end DiskCovering.N17.Classification.BareRoles
+end DiskCovering.N17.Lower.Classification.BareRoles

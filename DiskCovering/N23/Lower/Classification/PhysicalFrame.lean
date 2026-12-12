@@ -10,14 +10,15 @@ meta import DiskCovering.N23.Lower.Classification.PhysicalBinding
 /-! A rotation/reflection acts on physical owners, switches, witnesses,
 and the lifted turn table together.  The one-step shift of a reflected
 switch is explicit.  Only finite modular identities are checked below. -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Root (gapCap)
 
-open UnitDiskVoronoi BoundaryPhase
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase
 open scoped Classical
 noncomputable section
 
 namespace CyclicLift.Chart
-variable {b : ℕ} {cap : ℝ} (C : CyclicLift.Chart b cap)
+variable {b : ℕ} {cap : ℝ} (C : DiskCovering.N23.Lower.Classification.CyclicLift.Chart b cap)
 
 def naturalTurn (k : ℕ) : ℝ :=
   if h : k < b + 1 then C.turn ⟨k, h⟩ else 0
@@ -30,7 +31,7 @@ theorem naturalTurn_period : C.naturalTurn b = C.naturalTurn 0 + 1 := by
     show C.naturalTurn 0 = C.turn 0 from C.naturalTurn_fin 0, C.initial, C.final]
   ring
 
-def reindex (m : CyclicMap b) : CyclicLift.Chart b cap where
+def reindex (m : CyclicMap b) : DiskCovering.N23.Lower.Classification.CyclicLift.Chart b cap where
   positive := C.positive
   turn i := m.turn C.naturalTurn i.val
   initial := m.turn_zero _
@@ -90,20 +91,20 @@ end PhysicalFrame
 namespace StrictVoronoiCover
 variable (D : StrictVoronoiCover)
 
-def framedChart (m : CyclicMap D.B) : CyclicLift.Chart D.B (gapCap : ℝ) :=
+def framedChart (m : CyclicMap D.B) : DiskCovering.N23.Lower.Classification.CyclicLift.Chart D.B (gapCap : ℝ) :=
   D.physicalChart.reindex m
 
 def framedPoint (m : CyclicMap D.B) (p : Point) : Point :=
   m.frame D.physicalChart.naturalTurn (D.normalizePoint p)
 
 def framedAnchor (m : CyclicMap D.B) (i : Fin D.B) : Point :=
-  m.frame D.physicalChart.naturalTurn (D.physicalAnchor (PhysicalFrame.anchor m i))
+  m.frame D.physicalChart.naturalTurn (D.physicalAnchor (DiskCovering.N23.Lower.Classification.PhysicalFrame.anchor m i))
 
 def framedOwner (m : CyclicMap D.B) (i : Fin D.B) : Fin D.m :=
-  D.boundary.owner (PhysicalFrame.owner m i)
+  D.boundary.owner (DiskCovering.N23.Lower.Classification.PhysicalFrame.owner m i)
 
 theorem framedOwner_injective (m : CyclicMap D.B) : Function.Injective (D.framedOwner m) :=
-  D.owner_injective.comp (PhysicalFrame.owner_injective D.boundary_le_fifteen m)
+  D.owner_injective.comp (DiskCovering.N23.Lower.Classification.PhysicalFrame.owner_injective D.boundary_le_fifteen m)
 
 theorem framed_sqDist (m : CyclicMap D.B) (p q : Point) :
     sqDist (D.framedPoint m p) (D.framedPoint m q) = sqDist p q := by
@@ -120,10 +121,10 @@ theorem framed_anchor_rods (m : CyclicMap D.B) (i : Fin D.B) :
       D.rho ^ 2 ∧
     sqDist (D.framedAnchor m i)
       (D.framedPoint m (D.center (D.framedOwner m (finRotate D.B i)))) ≤ D.rho ^ 2 := by
-  have h := D.physical_anchor_rods (PhysicalFrame.anchor m i)
+  have h := D.physical_anchor_rods (DiskCovering.N23.Lower.Classification.PhysicalFrame.anchor m i)
   rw [D.boundary.next_eq_finRotate] at h
   simp only [framedAnchor, framedPoint, framedOwner, m.frame_sqDist]
-  rcases PhysicalFrame.owner_edge D.boundary_le_fifteen m i with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  rcases DiskCovering.N23.Lower.Classification.PhysicalFrame.owner_edge D.boundary_le_fifteen m i with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · rw [ha, hb]; exact h
   · rw [ha, hb]; exact h.symm
 
@@ -135,4 +136,4 @@ theorem framed_face_rod (m : CyclicMap D.B) (f : D.Face) {i : Fin D.m}
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

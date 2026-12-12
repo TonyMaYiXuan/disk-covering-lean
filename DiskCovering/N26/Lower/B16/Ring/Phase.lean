@@ -4,9 +4,11 @@ public import DiskCovering.N26.Lower.B16.Ring.Metric
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.Metric
-open B16Uniform Candidate Candidate.Response Classification Classification.Uniform UnitDiskVoronoi
-open Exact.IntegerDifferenceClosure
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Metric
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Uniform.Residual.B16Uniform DiskCovering.N26.Lower.Candidate Candidate.Response DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Exact.Root.IntegerDifferenceClosure
 open scoped BigOperators
 
 def lowerAngle (M : Array (Array ℤ)) (i : Anchor) : ℚ :=
@@ -45,4 +47,4 @@ theorem rotate_pin {θ : Anchor → ℝ} (points : ∀j,q T j=unitAt (θ j)) (i 
   simp only [points,eq,rotatePoint_boundaryPoint,phase]
 
 end
-end DiskCovering.N26.Residual.B16Ring.Metric
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Metric

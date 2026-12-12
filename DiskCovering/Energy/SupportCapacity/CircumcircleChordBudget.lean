@@ -11,14 +11,16 @@ sum at most pi.  The proof uses the actual circumcenter and works for
 obtuse and degenerate triangles too; there is no acute-triangle premise.
 -/
 
-namespace DiskCovering.CircumcircleChordBudget
+namespace DiskCovering.Energy.SupportCapacity.CircumcircleChordBudget
+open Geometry.Radial (length_vsmul_nonneg)
+open Geometry.Basic (dot length length_nonneg length_sq sqNorm vsmul vsub)
 
-open AngleIncrement VectorAngle
+open DiskCovering.Energy.SupportCapacity.AngleIncrement Geometry.Basic.AngleIncrement Geometry.Basic.VectorAngle
 noncomputable section
 
-theorem angle_eq_inner (u v : Point) : VectorAngle.angle u v =
+theorem angle_eq_inner (u v : Point) : Geometry.Basic.VectorAngle.angle u v =
     InnerProductGeometry.angle (pointComplex u) (pointComplex v) := by
-  unfold VectorAngle.angle InnerProductGeometry.angle
+  unfold Geometry.Basic.VectorAngle.angle InnerProductGeometry.angle
   rw [pointComplex_norm, pointComplex_norm, Complex.inner]
   congr 2
   simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im, pointComplex, dot]
@@ -111,4 +113,4 @@ theorem three_chords {p u v w : Point} {R : ℝ} (hR : 0 < R)
 
 
 end
-end DiskCovering.CircumcircleChordBudget
+end DiskCovering.Energy.SupportCapacity.CircumcircleChordBudget

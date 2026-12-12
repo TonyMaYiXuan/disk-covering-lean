@@ -1,8 +1,8 @@
 module
 
-public import DiskCovering.N15.Lower.Census.ParameterDomain
+public import DiskCovering.N15.Lower.Classification.Census.ParameterDomain
 public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.N15.Lower.Census.ParameterDomain
+meta import DiskCovering.N15.Lower.Classification.Census.ParameterDomain
 meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 @[expose] public section
@@ -21,10 +21,10 @@ or five core labels.  They do not assume a generated graph or a candidate
 embedding.  Their geometric inputs are supplied by `ActiveBoundary`.
 -/
 
-namespace DiskCovering.N15.Classification.Annulus
+namespace DiskCovering.N15.Lower.Classification.Annulus
 
 open scoped BigOperators
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 /-- `0` is ordinary, `1` is a deleted ear middle, and `2` is a guard. -/
 abbrev Marking (B : ℕ) := Fin B → Fin 3
@@ -45,15 +45,15 @@ def isEarAfter {B : ℕ} (M : Marking B) (i : ℕ) : Bool :=
   decide (markAt M (i+1) = 1)
 
 def edgeStep {B : ℕ} (M : Marking B) (i : ℕ) : ℕ :=
-  Census.step (isEarAfter M i)
+  DiskCovering.N15.Lower.Classification.Census.step (isEarAfter M i)
 
 def nextActive {B : ℕ} (M : Marking B) (i : ℕ) : ℕ :=
   (i+edgeStep M i)%B
 
-def fan {B : ℕ} (M : Marking B) (j : ℕ) : Census.Fan :=
+def fan {B : ℕ} (M : Marking B) (j : ℕ) : DiskCovering.N15.Lower.Classification.Census.Fan :=
   ((span M j).filter (fun i => decide (markAt M i ≠ 1))).map (isEarAfter M)
 
-def parameters {B : ℕ} (M : Marking B) : Census.Parameters :=
+def parameters {B : ℕ} (M : Marking B) : DiskCovering.N15.Lower.Classification.Census.Parameters :=
   (List.range (cuts M).length).map (fan M)
 
 /-- The core label of the active edge beginning at `i`. -/
@@ -107,19 +107,19 @@ outer positions.  The upper bound on each fan is intentionally absent:
 that bound is supplied later by the real three-rod endpoint geometry. -/
 def PartitionSpec {B : ℕ} (M : Marking B) : Prop :=
   (parameters M).length = 15-B ∧
-  Census.totalWeight (parameters M) = B ∧
+  DiskCovering.N15.Lower.Classification.Census.totalWeight (parameters M) = B ∧
   (∀ j : Fin (15-B),
     fan M j.val ≠ [] ∧
-    Census.fanWeight (fan M j.val) = stop M j.val-start M j.val ∧
+    DiskCovering.N15.Lower.Classification.Census.fanWeight (fan M j.val) = stop M j.val-start M j.val ∧
     start M j.val < stop M j.val ∧ stop M j.val ≤ B ∧
-    (ownerIndices M j.val).card = Census.fanWeight (fan M j.val)+1 ∧
+    (ownerIndices M j.val).card = DiskCovering.N15.Lower.Classification.Census.fanWeight (fan M j.val)+1 ∧
     (∀ b ∈ ownerIndices M j.val,
       b < B ∧ (DirectFanIncidence M j.val b ∨
         (DirectFanIncidence M j.val ((b+B-1)%B) ∧
           DirectFanIncidence M j.val ((b+1)%B))))) ∧
   (B = 10 → ∀ w ∈ parameters M, ∀ e ∈ w, e = false) ∧
-  ((Census.annulusFaces B (15-B) 0 0 (parameters M)).map Face.vertexSet).toFinset =
-    ((annularTable M).map Face.vertexSet).toFinset ∧
+  ((DiskCovering.N15.Lower.Classification.Census.annulusFaces B (15-B) 0 0 (parameters M)).map DiskCovering.N15.Lower.Classification.Face.vertexSet).toFinset =
+    ((annularTable M).map DiskCovering.N15.Lower.Classification.Face.vertexSet).toFinset ∧
   (∀ i : Fin B, markAt M i.val ≠ 1 → block M i.val < 15-B) ∧
   (∀ j : Fin (15-B), markAt M (start M j.val) = 2 ∧
     block M (start M j.val) = j.val) ∧
@@ -145,8 +145,8 @@ theorem partition_spec {B : ℕ} (M : Marking B) (hM : ValidMarking M) :
 
 theorem parameters_valid {B : ℕ} (M : Marking B) (hM : ValidMarking M)
     (hbound : ∀ j : Fin (15-B),
-      Census.fanWeight (fan M j.val) ≤ Census.stepLimit B) :
-    Census.ParametersValid B (parameters M) := by
+      DiskCovering.N15.Lower.Classification.Census.fanWeight (fan M j.val) ≤ DiskCovering.N15.Lower.Classification.Census.stepLimit B) :
+    DiskCovering.N15.Lower.Classification.Census.ParametersValid B (parameters M) := by
   have hs := partition_spec M hM
   refine ⟨hM.1,hs.1,?_,hs.2.1⟩
   intro w hw
@@ -464,12 +464,12 @@ theorem nextActiveIndex_eq {B : ℕ} (M : Marking B) (b : Fin B) :
   · rw [ite_eq_left h]
     apply Fin.ext
     simpa only [nextActiveIndex,nextActive,edgeStep,isEarAfter,markAt_succ,
-      h,decide_true,Census.step,ite_true,
+      h,decide_true,DiskCovering.N15.Lower.Classification.Census.step,ite_true,
       Function.iterate_succ_apply',Function.iterate_zero_apply] using (hval 2).symm
   · rw [ite_eq_right h]
     apply Fin.ext
     simpa only [nextActiveIndex,nextActive,edgeStep,isEarAfter,markAt_succ,
-      h,decide_false,Census.step,Bool.false_eq_true,ite_false,
+      h,decide_false,DiskCovering.N15.Lower.Classification.Census.step,Bool.false_eq_true,ite_false,
       Function.iterate_one] using (hval 1).symm
 
 private theorem shiftCompose_ten : ∀ s t b : Fin 10,
@@ -573,4 +573,4 @@ theorem normalize_at_pivot {B : ℕ} (M : Marking B) (hM : ValidMarking M)
   rw [hzero,hshift]
   exact hj
 
-end DiskCovering.N15.Classification.Annulus
+end DiskCovering.N15.Lower.Classification.Annulus

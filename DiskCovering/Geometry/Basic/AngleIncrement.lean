@@ -11,7 +11,7 @@ public import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 /-! Principal angle increments on actual short-rod geometry. All statements
 are independent of disk count, candidate radius and configuration symmetry. -/
 
-namespace DiskCovering.AngleIncrement
+namespace DiskCovering.Geometry.Basic.AngleIncrement
 
 open scoped BigOperators RealInnerProductSpace
 open InnerProductGeometry
@@ -428,4 +428,4 @@ theorem owner_norm_of_anchor_sum
 
 
 end
-end DiskCovering.AngleIncrement
+end DiskCovering.Geometry.Basic.AngleIncrement

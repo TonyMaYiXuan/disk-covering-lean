@@ -16,9 +16,9 @@ repeated owner is impossible by the collapsed six-owner budget. These
 two actual consumers remove all repetition before the complete-charge
 theorem is used. No cap, fan, full-charge or no-repeat premise is added.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -167,4 +167,4 @@ theorem b15_full_charge_face_counts (hB : D.B=15) :
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

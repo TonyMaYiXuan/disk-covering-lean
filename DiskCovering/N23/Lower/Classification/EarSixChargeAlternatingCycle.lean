@@ -8,9 +8,9 @@ public import DiskCovering.N23.Lower.Classification.EarSixChargeAdjacentCycle
 A designated patch and its actual selected port fix the orientation:
 that port is the incoming port of P0. All four faces and their physical
 mate relations are preserved. No adjacent-patch relation is introduced. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget FiniteCyclicList FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteCyclicList DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -206,7 +206,7 @@ theorem ports_ne (i : Fin 4) : C.incoming i≠C.outgoing i := by
   have he : C.face ((finRotate 4).symm i)=C.face (finRotate 4 i) := by
     rw [←C.incoming_face i,←C.outgoing_face i,h]
   have hi:=C.face.injective he
-  apply FiniteCyclicList.rotate_twice_ne (by decide : 3≤4) i
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne (by decide : 3≤4) i
   rw [←hi,Equiv.apply_symm_apply]
 
 theorem port_cases (i : Fin 4) (j : Fin 2) :
@@ -266,4 +266,4 @@ theorem cap_incoming : C.incoming 0=jC := by
 end SixChargeAlternatingCycle
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

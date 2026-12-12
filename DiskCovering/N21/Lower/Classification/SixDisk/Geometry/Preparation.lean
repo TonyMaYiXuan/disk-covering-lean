@@ -11,12 +11,14 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 per boundary owner. The critical threshold here is above one half, so this uses
 the parameterized arc theorem instead of the smaller-threshold wheel regime. -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
 noncomputable section
 
 /-- The elementary six-disk obstruction used only in the 21-disk lower bound. -/
@@ -62,4 +64,4 @@ theorem strict_cover_has_single_boundary_arcs
 
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

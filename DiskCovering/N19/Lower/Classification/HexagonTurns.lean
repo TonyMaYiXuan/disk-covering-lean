@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N19.Lower.Scalar.RawTriangleCapacity
-public import DiskCovering.N19.Lower.Scalar.B14Finite
+public import DiskCovering.N19.Lower.Energy.Scalar.RawTriangleCapacity
+public import DiskCovering.N19.Lower.Energy.Scalar.B14Finite
 
 @[expose] public section
 
@@ -13,23 +13,24 @@ positive winding.  An ear is separated from the origin by the positive
 dot product with its actual middle vertex.
 -/
 
-namespace DiskCovering.N19.Classification.HexagonTurns
+namespace DiskCovering.N19.Lower.Classification.HexagonTurns
+open DiskCovering.Geometry.Basic (dot dot_comm dot_self length_sq)
 
-open DiskCovering.N19.Model Scalar Scalar.RawTriangleCapacity
+open DiskCovering.N19.Lower.Classification.Model DiskCovering.N19.Lower.Energy.Scalar.RawTriangleCapacity
 open scoped BigOperators
 noncomputable section
 
 theorem signedEdge_le_F {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
     signedEdge raw j ≤ F (raw.arc (raw.supportOwner j)) := by
-  have h := AngleIncrement.signedIncrement_le_angle
-    (RawSupport.cycleNode_pos raw j) (RawSupport.cycleNode_pos raw (raw.next j))
+  have h := DiskCovering.Energy.SupportCapacity.AngleIncrement.signedIncrement_le_angle
+    (DiskCovering.N19.Lower.Energy.Scalar.RawSupport.cycleNode_pos raw j) (DiskCovering.N19.Lower.Energy.Scalar.RawSupport.cycleNode_pos raw (raw.next j))
   have hdiv := div_le_div_of_nonneg_right h (show 0 ≤ 2 * Real.pi by positivity)
-  exact hdiv.trans (RawSupport.edge_F raw j)
+  exact hdiv.trans (DiskCovering.N19.Lower.Energy.Scalar.RawSupport.edge_F raw j)
 
 theorem edge_F_zero (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
     F (raw.arc (raw.supportOwner j)) ≤ F 0 :=
   base.F_antitone ⟨le_rfl, base.A_pos.le⟩
-    (StrictBudget.arc_mem raw _) (StrictBudget.arc_mem raw _).1
+    (DiskCovering.N19.Lower.Energy.Scalar.StrictBudget.arc_mem raw _) (DiskCovering.N19.Lower.Energy.Scalar.StrictBudget.arc_mem raw _).1
 
 theorem signedEdge_lt (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
     signedEdge raw j < 3 / 14 :=
@@ -57,16 +58,16 @@ theorem signedEdge_pos (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ)
   have hcard : s.card = 5 := by
     simp only [s, Finset.card_erase_of_mem (Finset.mem_univ j),
       Finset.card_univ, Fintype.card_fin, hk]
-  have hinj := B14Finite.owner_injective raw (hK.trans hk.symm)
+  have hinj := DiskCovering.N19.Lower.Energy.Scalar.B14Finite.owner_injective raw (hK.trans hk.symm)
   have howners : (s.image raw.supportOwner).card = 5 :=
     (Finset.card_image_of_injective s hinj).trans hcard
-  have harc := StrictBudget.selected_arc_strict raw (s.image raw.supportOwner)
+  have harc := DiskCovering.N19.Lower.Energy.Scalar.StrictBudget.selected_arc_strict raw (s.image raw.supportOwner)
     (by rw [howners, hB]; norm_num)
   rw [Finset.sum_image hinj.injOn, howners, hB] at harc
   have hpay (i : Fin raw.k) : signedEdge raw i ≤
       5 / 12 - 3 * A / 2 - (3 / 2) * raw.arc (raw.supportOwner i) := by
     have h := (signedEdge_le_F raw i).trans
-      (base.F_tangent _ (StrictBudget.arc_mem raw _))
+      (base.F_tangent _ (DiskCovering.N19.Lower.Energy.Scalar.StrictBudget.arc_mem raw _))
     nlinarith
   have hsum := Finset.sum_le_sum (s := s) (fun i _ => hpay i)
   have hformula : (∑ i ∈ s,
@@ -91,18 +92,18 @@ theorem signedEdge_mem (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ)
 
 theorem consecutive_dot_pos (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ)
     (j : Fin raw.k) : 0 < dot (raw.cycleNode j) (raw.cycleNode (raw.next j)) := by
-  have hcap := (RawSupport.edge_F raw j).trans (edge_F_zero base raw j)
-  have hview : SupportCapacityGeometry.viewShare
+  have hcap := (DiskCovering.N19.Lower.Energy.Scalar.RawSupport.edge_F raw j).trans (edge_F_zero base raw j)
+  have hview : DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.viewShare
       (raw.cycleNode j) (raw.cycleNode (raw.next j)) < 3 / 14 := hcap.trans_lt base.F_zero
-  have hangle : VectorAngle.angle (raw.cycleNode j) (raw.cycleNode (raw.next j)) < Real.pi / 2 := by
+  have hangle : DiskCovering.Geometry.Basic.VectorAngle.angle (raw.cycleNode j) (raw.cycleNode (raw.next j)) < Real.pi / 2 := by
     have hh := (div_lt_iff₀ (show 0 < 2 * Real.pi by positivity)).mp hview
     nlinarith [Real.pi_pos]
   have hcos := Real.cos_pos_of_mem_Ioo
-    ⟨by linarith [(VectorAngle.angle_mem_Icc (raw.cycleNode j)
+    ⟨by linarith [(DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc (raw.cycleNode j)
         (raw.cycleNode (raw.next j))).1, Real.pi_pos], hangle⟩
-  rw [VectorAngle.gram]
-  exact mul_pos (mul_pos (RawSupport.cycleNode_pos raw j)
-    (RawSupport.cycleNode_pos raw (raw.next j))) hcos
+  rw [DiskCovering.Geometry.Basic.VectorAngle.gram]
+  exact mul_pos (mul_pos (DiskCovering.N19.Lower.Energy.Scalar.RawSupport.cycleNode_pos raw j)
+    (DiskCovering.N19.Lower.Energy.Scalar.RawSupport.cycleNode_pos raw (raw.next j))) hcos
 
 /-- An open half-plane test for the original ordered face.  The weights
 are the original positive origin-face weights, in their original order. -/
@@ -141,8 +142,8 @@ theorem ear_no_origin (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ)
     exact consecutive_dot_pos base raw j
   · change 0 < dot (raw.cycleNode (raw.next j)) (raw.cycleNode (raw.next j))
     rw [dot_self, ← length_sq]
-    exact sq_pos_of_pos (RawSupport.cycleNode_pos raw (raw.next j))
+    exact sq_pos_of_pos (DiskCovering.N19.Lower.Energy.Scalar.RawSupport.cycleNode_pos raw (raw.next j))
   · exact consecutive_dot_pos base raw (raw.next j)
 
 end
-end DiskCovering.N19.Classification.HexagonTurns
+end DiskCovering.N19.Lower.Classification.HexagonTurns

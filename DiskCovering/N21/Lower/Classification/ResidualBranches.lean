@@ -14,9 +14,10 @@ The annulus record consumed below is the output of the geometric provider;
 the final dispatch constructs it from each arbitrary strict competitor.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open GuardWordReindex
+open DiskCovering.N21.Lower.Classification.GuardWordReindex
 open scoped BigOperators
 noncomputable section
 
@@ -34,7 +35,7 @@ def middleIndex : Fin k := finCongr hk E.start+1
 
 theorem cast_middle : (finCongr hk).symm (E.middleIndex hk)=
     finRotate C.cycle.length E.start := by
-  rw [middleIndex,MixedAnnulusNormalForm.cast_cycle_next hk]
+  rw [middleIndex,DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.MixedAnnulusNormalForm.cast_cycle_next hk]
   simp
 
 /-- A single common reflection may exchange the two ends of the true
@@ -52,7 +53,7 @@ theorem normalized_face_mem (r : Bool) :
     E.cast_middle hk
   have hright : (finCongr hk).symm (o+1)=
       finRotate C.cycle.length (finRotate C.cycle.length E.start) := by
-    rw [MixedAnnulusNormalForm.cast_cycle_next hk,hmiddle]
+    rw [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.MixedAnnulusNormalForm.cast_cycle_next hk,hmiddle]
   intro i hi
   change C.cycle.vertex ((finCongr hk).symm (ringIndex o r i))∈E.face.val
   simp only [Finset.mem_insert,Finset.mem_singleton] at hi
@@ -90,14 +91,14 @@ theorem b12_residual_impossible (hB : D.B=12)
     exact ⟨Nat.succ_le_of_lt (N.word_positive_of_full hk hK i), by omega⟩
   let o : Fin 8 := E.middleIndex hk
   let t : Fin 8→ℕ := word s o false
-  have hp := GuardWordReindex.b12 s (fun i=>by have:=hrange i;omega) hs o false
+  have hp := DiskCovering.N21.Lower.Classification.GuardWordReindex.b12 s (fun i=>by have:=hrange i;omega) hs o false
   have ht : (∑ i,t i)=12 := hp.1
   have htrange (i : Fin 8) : 1≤t i ∧ t i≤2 := hrange (ringIndex o false i)
-  obtain ⟨j,r,hj⟩ := B12Words.complete t htrange ht
-  have hp' := GuardWordReindex.b12 t (fun i=>by have:=htrange i;omega) ht 0 r
-  have he : word t 0 r=B12Words.step j := by
+  obtain ⟨j,r,hj⟩ := DiskCovering.N21.Lower.Classification.B12Words.complete t htrange ht
+  have hp' := DiskCovering.N21.Lower.Classification.GuardWordReindex.b12 t (fun i=>by have:=htrange i;omega) ht 0 r
+  have he : word t 0 r=DiskCovering.N21.Lower.Classification.B12Words.step j := by
     funext i
-    simpa only [word,ringIndex,B12Words.relabel,zero_sub,zero_add] using (hj i).symm
+    simpa only [word,ringIndex,DiskCovering.N21.Lower.Classification.B12Words.relabel,zero_sub,zero_add] using (hj i).symm
   let L₀ := N.supportedLabels hk hB
   let L := ((L₀.reindex o false hp).reindex 0 r hp').castWord he
   apply ResidualSourceFaces.B12.impossible j L E.face ?_ hR
@@ -105,7 +106,7 @@ theorem b12_residual_impossible (hB : D.B=12)
   have hi' : i∈({-1,0,1} : Finset (Fin 8)) := by
     simpa only [show (-1 : Fin 8)=7 by decide] using hi
   have hf := E.normalized_face_mem hk r i hi'
-  simpa only [L,L₀,SupportedLabels.castWord_inner,SupportedLabels.reindex_inner,
+  simpa only [L,L₀,DiskCovering.N21.Lower.Classification.SupportedLabels.castWord_inner,DiskCovering.N21.Lower.Classification.SupportedLabels.reindex_inner,
     MixedAnnulusNormalForm.supportedLabels_inner,ring_twice,o] using hf
 
 /-- B13 eight-cycle: one of the three original separator faces is an
@@ -121,13 +122,13 @@ theorem b13_eight_residual_impossible (hB : D.B=13) (hk : C.cycle.length=8)
     omega
   have hK : 6≤C.K := by
     have hh := C.b13_resource_pairs hR hB
-    dsimp [ResourcePairs.Allowed13] at hh
+    dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed13] at hh
     omega
-  have hp := GuardWordReindex.b13_eight s hrange hs o r
+  have hp := DiskCovering.N21.Lower.Classification.GuardWordReindex.b13_eight s hrange hs o r
   let t := word s o r
   have hvalid : GuardWords.Separator.Valid t := by
     refine ⟨hp.1,?_⟩
-    change 6≤GuardWordGeometry.positiveCount t
+    change 6≤DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount t
     rw [hp.2.1,N.word_count hk]
     exact hK
   obtain ⟨w,hw⟩ := GuardWords.Separator.complete t
@@ -140,9 +141,9 @@ theorem b13_eight_residual_impossible (hB : D.B=13) (hk : C.cycle.length=8)
   apply Finset.mem_image.mpr
   refine ⟨ResidualSourceFaces.Separator.selected g h,?_,?_⟩
   · exact Finset.mem_image.mpr ⟨h,Finset.mem_univ _,rfl⟩
-  · simp only [L,SupportedLabels.castWord_inner,SupportedLabels.reindex_inner,
-      MixedAnnulusNormalForm.supportedLabels_inner,OctagonSeparator.relabel,
-      GuardWordReindex.ringIndex]
+  · simp only [L,DiskCovering.N21.Lower.Classification.SupportedLabels.castWord_inner,DiskCovering.N21.Lower.Classification.SupportedLabels.reindex_inner,
+      MixedAnnulusNormalForm.supportedLabels_inner,DiskCovering.N21.Lower.Classification.OctagonSeparator.relabel,
+      DiskCovering.N21.Lower.Classification.GuardWordReindex.ringIndex]
 
 /-- The middle of a genuine inner ear has positive original outer step.
 Equality of the two guard prefixes would identify its two actual owners,
@@ -154,7 +155,7 @@ theorem b13_ear_middle_positive (hB : D.B=13) (hk : C.cycle.length=7)
   have hrange (i : Fin 7) : N.wordAt hk i<4 := by
     have h:=N.word_bound hk hB i
     omega
-  have hp := GuardWordGeometry.b13_seven (N.wordAt hk) hrange hs
+  have hp := DiskCovering.N21.Lower.Classification.GuardWordGeometry.b13_seven (N.wordAt hk) hrange hs
   by_contra hn
   have hz : N.wordAt hk (E.middleIndex hk)=0 := by omega
   have hm := (hp.2 (E.middleIndex hk)).mpr hz
@@ -181,13 +182,13 @@ theorem b13_ear_residual_impossible (hB : D.B=13) (hk : C.cycle.length=7)
     omega
   have hK : 6≤C.K := by
     have hh := C.b13_resource_pairs hR hB
-    dsimp [ResourcePairs.Allowed13] at hh
+    dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed13] at hh
     omega
-  have hp := GuardWordReindex.b13_seven s hrange hs o false
+  have hp := DiskCovering.N21.Lower.Classification.GuardWordReindex.b13_seven s hrange hs o false
   let t := word s o false
   have hvalid : GuardWords.Ear.Valid t := by
     refine ⟨hp.1,?_,?_⟩
-    · change 6≤GuardWordGeometry.positiveCount t
+    · change 6≤DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount t
       rw [hp.2.1,N.word_count hk]
       exact hK
     · simpa [t,word,ringIndex,o,s] using C.b13_ear_middle_positive hR hB hk N E
@@ -200,7 +201,7 @@ theorem b13_ear_residual_impossible (hB : D.B=13) (hk : C.cycle.length=7)
   have hi' : i∈({-1,0,1} : Finset (Fin 7)) := by
     simpa only [show (-1 : Fin 7)=6 by decide] using hi
   have hf := E.normalized_face_mem hk false i hi'
-  simpa only [L,SupportedLabels.castWord_inner,SupportedLabels.reindex_inner,
+  simpa only [L,DiskCovering.N21.Lower.Classification.SupportedLabels.castWord_inner,DiskCovering.N21.Lower.Classification.SupportedLabels.reindex_inner,
     MixedAnnulusNormalForm.supportedLabels_inner,o] using hf
 
 /-- B14 seven-cycle: the complete five-face actual filling, one common
@@ -218,13 +219,13 @@ theorem b14_seven_residual_impossible (hB : D.B=14) (hk : C.cycle.length=7)
     omega
   have hK : 6≤C.K := by
     have hh := C.b14_resource_pairs hR hB
-    dsimp [ResourcePairs.Allowed14] at hh
+    dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed14] at hh
     omega
-  have hp := GuardWordReindex.b14_seven s hrange hs o r
+  have hp := DiskCovering.N21.Lower.Classification.GuardWordReindex.b14_seven s hrange hs o r
   let t := word s o r
   have hvalid : GuardWords.B14Seven.Valid t := by
     refine ⟨hp.1,?_⟩
-    change 6≤GuardWordGeometry.positiveCount t
+    change 6≤DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount t
     rw [hp.2.1,N.word_count hk]
     exact hK
   obtain ⟨w,hw⟩ := GuardWords.B14Seven.complete t
@@ -235,10 +236,10 @@ theorem b14_seven_residual_impossible (hB : D.B=14) (hk : C.cycle.length=7)
   intro f h
   rw [hF f]
   refine Finset.mem_image.mpr ⟨h,Finset.mem_univ _,?_⟩
-  simp only [L,SupportedLabels.castWord_inner,SupportedLabels.reindex_inner,
-    MixedAnnulusNormalForm.supportedLabels_inner,SevenShapes.relabel,
-    GuardWordReindex.ringIndex]
+  simp only [L,DiskCovering.N21.Lower.Classification.SupportedLabels.castWord_inner,DiskCovering.N21.Lower.Classification.SupportedLabels.reindex_inner,
+    MixedAnnulusNormalForm.supportedLabels_inner,DiskCovering.N21.Lower.Classification.SevenShapes.relabel,
+    DiskCovering.N21.Lower.Classification.GuardWordReindex.ringIndex]
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

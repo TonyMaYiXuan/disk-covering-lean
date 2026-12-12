@@ -1,12 +1,13 @@
 module
 
-public import DiskCovering.Certificate.Matrix.RationalHarmonicCertificate
+public import DiskCovering.Energy.Harmonic.RationalHarmonicCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior
+open Energy.Graph (divergence weightedEnergy weightedEnergy_le_of_harmonic weightedForce)
 
-open DiskCovering.RationalHarmonicCertificate
+open Energy.Harmonic.RationalHarmonicCertificate
 open scoped BigOperators Matrix
 
 /-- Harmonic cancellation uses every original rational coefficient. The
@@ -21,15 +22,15 @@ theorem harmonic_positive_rods {a f e k : ℕ} (cert : Certificate a f e k)
       (fun i => (Real.cos (θ i), Real.sin (θ i))) ≤ t := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hcheck
   rcases hcheck with ⟨hw, hsum, hbalance, hgram⟩
-  have hbalance' : ∀ i j, (DirichletResponse.freeLaplacian cert.edges cert.weights *
-      cert.response + DirichletResponse.boundaryBlock cert.edges cert.weights) i j = 0 :=
+  have hbalance' : ∀ i j, (Energy.Harmonic.DirichletResponse.freeLaplacian cert.edges cert.weights *
+      cert.response + Energy.Harmonic.DirichletResponse.boundaryBlock cert.edges cert.weights) i j = 0 :=
     fun i j => hbalance (i, j)
   have hgram' : ∀ i j,
       gram cert.edges cert.weights (fullResponse cert.response) i j =
         gram cert.pairs cert.coefficients (1 : Matrix (Fin a) (Fin a) ℚ) i j :=
     fun i j => hgram (i, j)
   let T : Matrix (Fin f) (Fin a) ℝ := fun i j => (cert.response i j : ℝ)
-  let hreal : Fin (a + f) → Point := DirichletResponse.realization T θ
+  let hreal : Fin (a + f) → Point := Energy.Harmonic.DirichletResponse.realization T θ
   let anchors : Finset (Fin (a + f)) :=
     Finset.univ.image (Fin.castAdd f)
   have hwR : ∀ x, 0 ≤ (cert.weights x : ℝ) := by
@@ -39,7 +40,7 @@ theorem harmonic_positive_rods {a f e k : ℕ} (cert : Certificate a f e k)
   have hanchors : ∀ v ∈ anchors, hreal v = z v := by
     intro v hv
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hv
-    exact (DirichletResponse.realization_anchor T θ i).trans (hboundary i).symm
+    exact (Energy.Harmonic.DirichletResponse.realization_anchor T θ i).trans (hboundary i).symm
   have hfree : ∀ v ∉ anchors, divergence (fun x => (cert.edges x).1)
       (fun x => (cert.edges x).2)
       (weightedForce cert.edges (fun x => (cert.weights x : ℝ)) hreal) v = (0, 0) := by
@@ -48,7 +49,7 @@ theorem harmonic_positive_rods {a f e k : ℕ} (cert : Certificate a f e k)
     · intro i hi
       exact False.elim (hi (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩))
     · intro i _
-      exact DirichletResponse.response_balance cert.edges
+      exact Energy.Harmonic.DirichletResponse.response_balance cert.edges
         (fun x => (cert.weights x : ℝ)) T
         (balance_cast cert.edges cert.weights cert.response hbalance') θ i
   have hmin := weightedEnergy_le_of_harmonic cert.edges
@@ -67,4 +68,4 @@ theorem harmonic_positive_rods {a f e k : ℕ} (cert : Certificate a f e k)
   rw [energy_eq_boundary cert hgram' θ] at hmin
   exact hmin.trans hbound
 
-end DiskCovering.N25.B15.NineExterior
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior

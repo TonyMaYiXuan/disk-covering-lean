@@ -8,7 +8,7 @@ public import DiskCovering.N21.Lower.Residual.Certificate
 All finite sums are carried out in integers first. The identities below
 recover the original rational network and homogeneous Taylor matrix for
 arbitrary weights, pairs and coefficients; no actual table is expanded. -/
-namespace DiskCovering.N21.Residual.IntegerResponse
+namespace DiskCovering.N21.Lower.Residual.IntegerResponse
 open scoped BigOperators
 
 def natEdgeMatrix {n e : ℕ} (edges : Fin e → Fin n × Fin n)
@@ -20,10 +20,10 @@ def natEdgeMatrix {n e : ℕ} (edges : Fin e → Fin n × Fin n)
 
 theorem edgeMatrix_nat_div {n e : ℕ} (edges : Fin e → Fin n × Fin n)
     (weight : Fin e → ℕ) (denominator : ℚ) :
-    Network.edgeMatrix edges (fun k => (weight k : ℚ) / denominator) =
+    DiskCovering.N21.Lower.Residual.Network.edgeMatrix edges (fun k => (weight k : ℚ) / denominator) =
       fun i j => (natEdgeMatrix edges weight i j : ℚ) / denominator := by
   funext i j
-  simp only [Network.edgeMatrix, natEdgeMatrix, Nat.cast_sum]
+  simp only [DiskCovering.N21.Lower.Residual.Network.edgeMatrix, natEdgeMatrix, Nat.cast_sum]
   rw [Finset.sum_div]
   apply Finset.sum_congr rfl
   intro k _
@@ -40,20 +40,20 @@ be eta-expanded by the compiler and rebuild a supposed cache. -/
 def matrixArray {n e : ℕ} (weights : Fin e → ℕ)
     (coefficients : Fin e → Fin n → Fin n → ℤ) (denominator : ℚ) :
     Array (Array ℚ) :=
-  IntervalMatrixPositive.matrixData
+  Energy.Graph.IntervalMatrixPositive.matrixData
     (fun i j => (matrixNumerator weights coefficients i j : ℚ) / denominator)
 
 def matrix {n e : ℕ} (weights : Fin e → ℕ)
     (coefficients : Fin e → Fin n → Fin n → ℤ) (denominator : ℚ) :
-    Network.Mat n :=
-  IntervalMatrixPositive.matrixRead 0 (matrixArray weights coefficients denominator)
+    DiskCovering.N21.Lower.Residual.Network.Mat n :=
+  Energy.Graph.IntervalMatrixPositive.matrixRead 0 (matrixArray weights coefficients denominator)
 
 theorem matrixArray_read {n e : ℕ} (weights : Fin e → ℕ)
     (coefficients : Fin e → Fin n → Fin n → ℤ) (denominator : ℚ) (i j : Fin n) :
-    IntervalMatrixPositive.matrixRead 0
+    Energy.Graph.IntervalMatrixPositive.matrixRead 0
       (matrixArray weights coefficients denominator) i j =
       (matrixNumerator weights coefficients i j : ℚ) / denominator := by
-  simp only [matrixArray, IntervalMatrixPositive.matrixRead_matrixData]
+  simp only [matrixArray, Energy.Graph.IntervalMatrixPositive.matrixRead_matrixData]
 
 theorem matrix_read {n e : ℕ} (weights : Fin e → ℕ)
     (coefficients : Fin e → Fin n → Fin n → ℤ) (denominator : ℚ) (i j : Fin n) :
@@ -61,20 +61,20 @@ theorem matrix_read {n e : ℕ} (weights : Fin e → ℕ)
       (matrixNumerator weights coefficients i j : ℚ) / denominator := by
   exact matrixArray_read weights coefficients denominator i j
 
-theorem matrix_eq_lowerMatrix {n a e : ℕ} (d : AngleEnergy.Data n a e)
+theorem matrix_eq_lowerMatrix {n a e : ℕ} (d : DiskCovering.N21.Lower.Residual.AngleEnergy.Data n a e)
     (weights : Fin e → ℕ) (coefficients : Fin e → Fin n → Fin n → ℤ)
     (weightDenominator coefficientDenominator : ℚ)
     (hw : ∀ k, d.weights k = (weights k : ℚ) / weightDenominator)
     (hc : ∀ k i j, (d.terms k).lower i j =
       (coefficients k i j : ℚ) / coefficientDenominator) :
     matrix weights coefficients (weightDenominator * coefficientDenominator) =
-      AngleEnergy.lowerMatrix d := by
+      DiskCovering.N21.Lower.Residual.AngleEnergy.lowerMatrix d := by
   funext i j
   simp only [matrix_read, matrixNumerator, Int.cast_sum, Int.cast_mul,
-    Int.cast_natCast, AngleEnergy.lowerMatrix, hw, hc]
+    Int.cast_natCast, DiskCovering.N21.Lower.Residual.AngleEnergy.lowerMatrix, hw, hc]
   rw [Finset.sum_div]
   apply Finset.sum_congr rfl
   intro k _
   simp only [div_mul_div_comm]
 
-end DiskCovering.N21.Residual.IntegerResponse
+end DiskCovering.N21.Lower.Residual.IntegerResponse

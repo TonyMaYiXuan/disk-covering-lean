@@ -2,13 +2,13 @@ module
 
 public import DiskCovering.N22.Lower.Certificates.AngleTransport
 public import DiskCovering.N22.Lower.Certificates.FaceRodTransport
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N22.Certificates.NetworkReader
+namespace DiskCovering.N22.Lower.Certificates.NetworkReader
 
-open DiskCovering.CompactData
+open Exact.Certificate.CompactStream
 
 abbrev Read (α : Type) := StateT Cursor Option α
 
@@ -37,18 +37,18 @@ def vector {α : Type} (n : ℕ) (parseOne : Read α) : Read (Fin n → α) := d
 def pair {α β : Type} (a : Read α) (b : Read β) : Read (α × β) := do
   return (← a, ← b)
 
-def angle (n : ℕ) (q : Read ℚ) : Read (CosineSimplexCertificate.Pair n) := do
-  let bound : Read Interval.Bounds := do return ⟨← q, ← q⟩
+def angle (n : ℕ) (q : Read ℚ) : Read (DiskCovering.N22.Lower.Exact.CosineSimplexCertificate.Pair n) := do
+  let bound : Read DiskCovering.Exact.Interval.Bounds := do return ⟨← q, ← q⟩
   return ⟨← q, ← q, ← q, ← q, ← vector n q, ← bound, ← bound, ← bound⟩
 
-def rod (v : ℕ) (q : Read ℚ) : Read (RationalSchurCertificate.Rod v) := do
+def rod (v : ℕ) (q : Read ℚ) : Read (DiskCovering.N22.Lower.Exact.RationalSchurCertificate.Rod v) := do
   return ⟨← bounded v, ← bounded v, ← q⟩
 
 structure Data (v r t n f c s b : ℕ) where
-  energy : EnergyInterface.Certificate v r t n f n
+  energy : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f n
   face : Fin s → Fin 3 → Fin c
   boundary : Fin b → Fin n × Fin c
-  transport : AngleTransport.Certificate energy
+  transport : DiskCovering.N22.Lower.Certificates.AngleTransport.Certificate energy
 
 /-- The record header binds dimensions and the ordinal within the catalog.
 The dictionary only contains rationals with strictly positive denominators.
@@ -72,7 +72,7 @@ def record (key v r t n f c s b : ℕ) : Read (Data v r t n f c s b) := do
   let cap ← q
   if cap != 63312864959 / 250000000000 then failure
   let target ← q
-  let energy : EnergyInterface.Certificate v r t n f n :=
+  let energy : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f n :=
     ⟨rods, pivots, boundaryRods, angles, matrix, facet, ⟨factor, multiplier, margin⟩, cap, target⟩
   let faces ← vector s (vector 3 (bounded c))
   let edges ← vector b (pair (bounded n) (bounded c))
@@ -82,4 +82,4 @@ def record (key v r t n f c s b : ℕ) : Read (Data v r t n f c s b) := do
   let upper ← vector t (vector f q)
   return ⟨energy, faces, edges, ⟨pins, reflected, lower, upper⟩⟩
 
-end DiskCovering.N22.Certificates.NetworkReader
+end DiskCovering.N22.Lower.Certificates.NetworkReader

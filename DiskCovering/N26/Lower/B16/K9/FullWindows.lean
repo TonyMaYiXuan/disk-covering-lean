@@ -5,9 +5,13 @@ public import DiskCovering.N26.Lower.B16.Ring.Metric
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine
-open Classification Classification.ActualCentral B16Uniform.Census Candidate Candidate.Response
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Candidate Candidate.Response
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Frame D.center D.rho D.boundary)
@@ -93,48 +97,48 @@ def adjacentPinGroups (g : Shell → Finset Anchor) (c : Nat) (a b : Anchor) : B
 /-- Integer full-sector winding bound on the *ordered* arc between two pins. -/
 def arcLimit (g : Shell → Finset Anchor) (c : Nat) (a b : Anchor) : Nat :=
   let k := (Candidate.Response.relative a b).val
-  let d := min B16Ring.Metric.D0 (k*B16Ring.Metric.fee 0)
+  let d := min Ring.Residual.B16Ring.Metric.D0 (k*Ring.Residual.B16Ring.Metric.fee 0)
   if k≤8 then
-    let six := if samePinGroup g a b then min d (B16Ring.Metric.fee 2) else d
-    if adjacentPinGroups g c a b then min six (B16Ring.Metric.fee 3) else six
+    let six := if samePinGroup g a b then min d (Ring.Residual.B16Ring.Metric.fee 2) else d
+    if adjacentPinGroups g c a b then min six (Ring.Residual.B16Ring.Metric.fee 3) else six
   else d
 
 def windowMatrix (g : Shell → Finset Anchor) (c : Nat) :=
-  Exact.IntegerDifferenceClosure.matrixOfFn (B:=16) fun a b =>
-    (arcLimit g c a b : ℤ)-(if b<a then B16Ring.Metric.D0 else 0)
+  DiskCovering.Exact.Root.IntegerDifferenceClosure.matrixOfFn (B:=16) fun a b =>
+    (arcLimit g c a b : ℤ)-(if b<a then Ring.Residual.B16Ring.Metric.D0 else 0)
 
 def windowCost (g : Shell → Finset Anchor) (c : Nat) (a b : Anchor) :=
-  Exact.IntegerDifferenceClosure.matrixGet B16Ring.Metric.D0
-    (Exact.IntegerDifferenceClosure.closeFrom 16 B16Ring.Metric.D0 (windowMatrix g c)) a b
+  DiskCovering.Exact.Root.IntegerDifferenceClosure.matrixGet Ring.Residual.B16Ring.Metric.D0
+    (DiskCovering.Exact.Root.IntegerDifferenceClosure.closeFrom 16 Ring.Residual.B16Ring.Metric.D0 (windowMatrix g c)) a b
 
 theorem actual_window_cost (cap : R≤workingUpper) :
     ∃ θ : Anchor → ℝ, Candidate.Response.PhysicalGaps θ ∧
-      (∀a,actualPin A s9 hb a=Candidate.unitAt (θ a)) ∧
-      ∀ a b, B16Ring.Metric.D0*(θ b/(2*Real.pi)-θ a/(2*Real.pi)) ≤
+      (∀a,actualPin A s9 hb a=DiskCovering.N26.Lower.Candidate.unitAt (θ a)) ∧
+      ∀ a b, Ring.Residual.B16Ring.Metric.D0*(θ b/(2*Real.pi)-θ a/(2*Real.pi)) ≤
         (windowCost (starPins A s9 hb full) (code (actualFaces A s9)) a b:ℝ) := by
   obtain ⟨θ,hθ,pts⟩ := physical_pin A s9 hb cap
   refine ⟨θ,hθ,pts,?_⟩
   let g := starPins A s9 hb full
   let c := code (actualFaces A s9)
-  let X := fun k : Nat => (B16Ring.Metric.D0:ℝ)*(θ ⟨k%16,by omega⟩/(2*Real.pi))
-  have atX (a : Anchor) : X a.val=(B16Ring.Metric.D0:ℝ)*(θ a/(2*Real.pi)) := by
+  let X := fun k : Nat => (Ring.Residual.B16Ring.Metric.D0:ℝ)*(θ ⟨k%16,by omega⟩/(2*Real.pi))
+  have atX (a : Anchor) : X a.val=(Ring.Residual.B16Ring.Metric.D0:ℝ)*(θ a/(2*Real.pi)) := by
     simp [X,Nat.mod_eq_of_lt a.isLt]
   have initial (a b : Anchor) : X b.val-X a.val≤
-      (Exact.IntegerDifferenceClosure.matrixGet B16Ring.Metric.D0 (windowMatrix g c) a b:ℝ) := by
+      (DiskCovering.Exact.Root.IntegerDifferenceClosure.matrixGet Ring.Residual.B16Ring.Metric.D0 (windowMatrix g c) a b:ℝ) := by
     let t := Candidate.Response.turnBetween θ a b
     have arcBound : ((Candidate.Response.arc (Candidate.Response.relative a b)).2:ℝ)≤
-        (min B16Ring.Metric.D0 ((Candidate.Response.relative a b).val*B16Ring.Metric.fee 0):Nat)/
-          (B16Ring.Metric.D0:ℝ) := by
-      have h := (Rat.cast_le (K:=ℝ)).2 (B16Ring.Metric.base (Candidate.Response.relative a b)).1
+        (min Ring.Residual.B16Ring.Metric.D0 ((Candidate.Response.relative a b).val*Ring.Residual.B16Ring.Metric.fee 0):Nat)/
+          (Ring.Residual.B16Ring.Metric.D0:ℝ) := by
+      have h := (Rat.cast_le (K:=ℝ)).2 (Ring.Residual.B16Ring.Metric.base (Candidate.Response.relative a b)).1
       simpa only [Rat.cast_div,Rat.cast_natCast] using h
     have base := (Candidate.Response.physical_cut hθ a b).1.2.trans arcBound
     have rho : D.rho≤workingUpper := D.rho_lt.le.trans cap
-    have den : (B16Ring.Metric.D0:ℝ)>0 := by norm_num [B16Ring.Metric.D0]
+    have den : (Ring.Residual.B16Ring.Metric.D0:ℝ)>0 := by norm_num [Ring.Residual.B16Ring.Metric.D0]
     have raw := (le_div_iff₀ den).mp base
-    have bound : (B16Ring.Metric.D0:ℝ)*t≤(arcLimit g c a b:ℝ) := by
+    have bound : (Ring.Residual.B16Ring.Metric.D0:ℝ)*t≤(arcLimit g c a b:ℝ) := by
       unfold arcLimit
       have six (short : (Candidate.Response.relative a b).val≤8) (same : samePinGroup g a b=true) :
-          (B16Ring.Metric.D0:ℝ)*t ≤ (B16Ring.Metric.fee 2:ℝ) := by
+          (Ring.Residual.B16Ring.Metric.D0:ℝ)*t ≤ (Ring.Residual.B16Ring.Metric.fee 2:ℝ) := by
           have h := List.any_eq_true.mp same
           obtain ⟨i,_,h⟩ := h
           obtain ⟨ha,hb'⟩ := of_decide_eq_true h
@@ -142,20 +146,20 @@ theorem actual_window_cost (cap : R≤workingUpper) :
           have db := starPin_near A s9 hb full i hb'
           rw [length_vsub_swap] at db
           have tri := length_vsub_triangle (actualPin A s9 hb a) (D.center (physicalSite A s9 i)) (actualPin A s9 hb b)
-          have nd : length (vsub (Candidate.unitAt (θ a)) (Candidate.unitAt (θ b)))≤(2*((2 : Fin 4).val:ℝ)+2)*workingUpper := by
+          have nd : length (vsub (DiskCovering.N26.Lower.Candidate.unitAt (θ a)) (DiskCovering.N26.Lower.Candidate.unitAt (θ b)))≤(2*((2 : Fin 4).val:ℝ)+2)*workingUpper := by
             rw [←pts,←pts]; norm_num [workingUpper] at rho ⊢; linarith only [da,db,tri,rho]
-          have angle := B16Ring.Metric.angle_of_chord (2 : Fin 4) a b short hθ nd
-          change t≤(B16Ring.Metric.amount 2:ℝ) at angle
-          simp only [B16Ring.Metric.amount,Rat.cast_div,Rat.cast_natCast] at angle
+          have angle := Ring.Residual.B16Ring.Metric.angle_of_chord (2 : Fin 4) a b short hθ nd
+          change t≤(Ring.Residual.B16Ring.Metric.amount 2:ℝ) at angle
+          simp only [Ring.Residual.B16Ring.Metric.amount,Rat.cast_div,Rat.cast_natCast] at angle
           exact (mul_comm _ _).trans_le ((le_div_iff₀ den).mp angle)
       have eight (short : (Candidate.Response.relative a b).val≤8) (adj : adjacentPinGroups g c a b=true) :
-          (B16Ring.Metric.D0:ℝ)*t ≤ (B16Ring.Metric.fee 3:ℝ) := by
+          (Ring.Residual.B16Ring.Metric.D0:ℝ)*t ≤ (Ring.Residual.B16Ring.Metric.fee 3:ℝ) := by
           obtain ⟨i,_,hit⟩ := List.any_eq_true.mp adj
           obtain ⟨j,_,e⟩ := List.any_eq_true.mp hit
           obtain ⟨loc,hc⟩ := Bool.and_eq_true_iff.mp e
           obtain ⟨neq,ha,hb'⟩ := of_decide_eq_true loc
           obtain ⟨_,z,zi,zj⟩ := adjacent_of_code A s9 neq hc
-          have chord := SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
+          have chord := Energy.SupportCapacity.SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
             (cell_distance_le D.covering zi) (cell_distance_le D.covering zj)
           change length (vsub _ _)≤2*D.rho at chord
           have da := starPin_near A s9 hb full i ha
@@ -163,14 +167,14 @@ theorem actual_window_cost (cap : R≤workingUpper) :
           rw [length_vsub_swap] at db
           have tri := length_vsub_triangle (actualPin A s9 hb a) (D.center (physicalSite A s9 i)) (D.center (physicalSite A s9 j))
           have tri' := length_vsub_triangle (actualPin A s9 hb a) (D.center (physicalSite A s9 j)) (actualPin A s9 hb b)
-          have nd : length (vsub (Candidate.unitAt (θ a)) (Candidate.unitAt (θ b)))≤(2*((3 : Fin 4).val:ℝ)+2)*workingUpper := by
+          have nd : length (vsub (DiskCovering.N26.Lower.Candidate.unitAt (θ a)) (DiskCovering.N26.Lower.Candidate.unitAt (θ b)))≤(2*((3 : Fin 4).val:ℝ)+2)*workingUpper := by
             rw [←pts,←pts]; norm_num [workingUpper] at rho ⊢; linarith only [da,db,tri,tri',chord,rho]
-          have angle := B16Ring.Metric.angle_of_chord (3 : Fin 4) a b short hθ nd
-          change t≤(B16Ring.Metric.amount 3:ℝ) at angle
-          simp only [B16Ring.Metric.amount,Rat.cast_div,Rat.cast_natCast] at angle
+          have angle := Ring.Residual.B16Ring.Metric.angle_of_chord (3 : Fin 4) a b short hθ nd
+          change t≤(Ring.Residual.B16Ring.Metric.amount 3:ℝ) at angle
+          simp only [Ring.Residual.B16Ring.Metric.amount,Rat.cast_div,Rat.cast_natCast] at angle
           exact (mul_comm _ _).trans_le ((le_div_iff₀ den).mp angle)
       by_cases short : (Candidate.Response.relative a b).val≤8
-      · have baseline := (mul_comm (B16Ring.Metric.D0:ℝ) t).trans_le raw
+      · have baseline := (mul_comm (Ring.Residual.B16Ring.Metric.D0:ℝ) t).trans_le raw
         by_cases same : samePinGroup g a b=true
         · by_cases adj : adjacentPinGroups g c a b=true
           · simpa only [short,same,adj,ite_true,Nat.cast_min] using
@@ -182,15 +186,15 @@ theorem actual_window_cost (cap : R≤workingUpper) :
               le_min (by simpa only [Nat.cast_min] using baseline) (eight short adj)
           · simpa only [short,same,adj,Bool.false_eq_true,ite_false,ite_true] using baseline
       · simpa only [short,ite_false] using (mul_comm _ _).trans_le raw
-    rw [atX,atX,windowMatrix,Exact.IntegerDifferenceClosure.matrixOfFn_get]
+    rw [atX,atX,windowMatrix,DiskCovering.Exact.Root.IntegerDifferenceClosure.matrixOfFn_get]
     push_cast
     dsimp only [t,Candidate.Response.turnBetween] at bound
     split_ifs at bound ⊢ <;> linarith only [bound]
   intro a b
-  have h := Exact.IntegerDifferenceClosure.closeFrom_sound B16Ring.Metric.D0 (windowMatrix g c) X initial a b
+  have h := DiskCovering.Exact.Root.IntegerDifferenceClosure.closeFrom_sound Ring.Residual.B16Ring.Metric.D0 (windowMatrix g c) X initial a b
   rw [atX,atX] at h
   unfold windowCost
   convert h using 1; ring
 
 end
-end DiskCovering.N26.Residual.B16Nine
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine

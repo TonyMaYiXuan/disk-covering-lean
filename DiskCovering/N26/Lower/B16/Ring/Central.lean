@@ -6,13 +6,17 @@ public import DiskCovering.N26.Lower.B16.K9.Physical
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
-open Classification Classification.Uniform Classification.ActualCentral Candidate
-open B16Uniform.Census Minimality.FullRim UnitDiskVoronoi CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqDist_pos sqNorm sqNorm_scale vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral DiskCovering.N26.Lower.Candidate
+open Uniform.Residual.B16Uniform.Census Minimality.FullRim DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 
 def centerLabel (i : Label) : Center := ⟨16+i.val,by omega⟩
 def coreFaces (c : Nat) : List (Finset Center) := ((List.finRange 120).filter
-  (fun i => c.testBit i.val)).map fun f => (B16Uniform.Census.triple f).image centerLabel
+  (fun i => c.testBit i.val)).map fun f => (Uniform.Residual.B16Uniform.Census.triple f).image centerLabel
 def centralNet (ps : List Anchor) (c : Nat) := ringFaces ps ++ coreFaces c
 
 noncomputable section
@@ -22,7 +26,7 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho
 /-- The vertices of the central triples use the same labeling as the ring and
 fan consumers. On a full eight-shell block both original deep sites occur. -/
 def centralCode (cut : Fin A.rim.size) :=
-  B16Nine.code (realFaces (A:=A) (label D A hb cut ∘ centerLabel))
+  K9.Residual.B16Nine.code (realFaces (A:=A) (label D A hb cut ∘ centerLabel))
 
 private theorem eight_label_eq (cut : Fin A.rim.size) (s8 : A.rim.size=8)
     (ten : (originalBlock A.root).card=10) :
@@ -50,34 +54,34 @@ theorem eight_faces_complete (cut : Fin A.rim.size) (s8 : A.rim.size=8)
     (ten : (originalBlock A.root).card=10) :
     let l := label D A hb cut ∘ centerLabel
     Function.Injective l ∧ Finset.univ.image l=originalBlock A.root ∧
-      ((Finset.univ : Finset B16Uniform.Census.Face).filter (fun f => (centralCode D A hb cut).testBit f.val=true)).image
-        (fun f => (B16Uniform.Census.triple f).image l)=
-          CentralPatchEuler.faceSets D.center (originalBlock A.root) := by
+      ((Finset.univ : Finset Uniform.Residual.B16Uniform.Census.Face).filter (fun f => (centralCode D A hb cut).testBit f.val=true)).image
+        (fun f => (Uniform.Residual.B16Uniform.Census.triple f).image l)=
+          DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (originalBlock A.root) := by
   let l := label D A hb cut ∘ centerLabel
   have eq : l=(labelsForRim A (cutIndex (D:=D) A cut s8) ten).choose :=
     eight_label_eq D A hb cut s8 ten
   have facts := (labelsForRim A (cutIndex (D:=D) A cut s8) ten).choose_spec
   have inj : Function.Injective l := eq.symm ▸ facts.1
   have onto : Finset.univ.image l=originalBlock A.root := eq.symm ▸ facts.2.1
-  have bits : (Finset.univ : Finset B16Uniform.Census.Face).filter (fun f =>
+  have bits : (Finset.univ : Finset Uniform.Residual.B16Uniform.Census.Face).filter (fun f =>
       (centralCode D A hb cut).testBit f.val=true)=realFaces (A:=A) l := by
     ext f
     constructor
     · intro hf
-      exact (B16Nine.bit_faces (realFaces (A:=A) l) f).mp (Finset.mem_filter.mp hf).2
+      exact (K9.Residual.B16Nine.bit_faces (realFaces (A:=A) l) f).mp (Finset.mem_filter.mp hf).2
     · intro hf
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-        (B16Nine.bit_faces (realFaces (A:=A) l) f).mpr hf⟩
+        (K9.Residual.B16Nine.bit_faces (realFaces (A:=A) l) f).mpr hf⟩
   refine ⟨inj,onto,?_⟩
   rw [bits]
-  exact B16Uniform.Census.allFaces l inj onto
+  exact Uniform.Residual.B16Uniform.Census.allFaces l inj onto
 
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 /-- The shell cycle, primary block, and deep sites of this cover. -/
 def diagramCases : Prop :=
     let Q := originalBlock A.root
-    let I := TwoLayerBoundaryCount.interiorSites D.center
+    let I := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center
     let Z := deepSites D.center
     (A.rim.size=8 ∧ Q.card=9 ∧ Z={A.root.val} ∧ ∃ x : Fin D.m, I\Q={x}) ∨
     (A.rim.size=8 ∧ Q=I ∧ Q.card=10 ∧ Z.card=2) ∨
@@ -87,10 +91,10 @@ include hb in
 /-- Derive all three physical domains before any finite price is selected. -/
 theorem actual_regimes (cap : R≤workingUpper) (hm : D.m=26) : diagramCases D A := by
   let Q := originalBlock A.root
-  let I := TwoLayerBoundaryCount.interiorSites D.center
+  let I := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center
   let Z := deepSites D.center
   have sub : Q⊆I := originalBlock_subset A.root
-  have total : D.B+I.card=D.m := D.boundary_add_interior
+  have total : D.B+I.card=D.m := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   have iten : I.card=10 := by omega
   have qmax : Q.card≤10 := (Finset.card_le_card sub).trans_eq iten
   have qmin : 9≤Q.card := A.nine
@@ -127,22 +131,22 @@ theorem actual_regimes (cap : R≤workingUpper) (hm : D.m=26) : diagramCases D A
 /-- The central test disk is covered by original deep sites. -/
 private theorem deep_test_disk (cap : R≤workingUpper) {x : Point}
     (hx : sqNorm x≤(1-4*workingUpper)^2) :
-    ∃ i∈CentralBarrier.deepSites D.center, sqDist x (D.center i)≤D.rho^2 := by
+    ∃ i∈DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center, sqDist x (D.center i)≤D.rho^2 := by
   let : NeZero D.m := ⟨D.positive.ne'⟩
   have hr := D.rho_lt.trans_le cap
   have hU : 0<workingUpper := by norm_num [workingUpper]
   have ht : 0<(1-4*workingUpper) := by norm_num [workingUpper]
   have lx := length_le_of_sq_le ht.le hx
-  have region := CentralBarrier.central_disk_subset D.covering (L:=1-4*workingUpper)
+  have region := DiskCovering.Geometry.CentralPatch.CentralBarrier.central_disk_subset D.covering (L:=1-4*workingUpper)
     (by linarith) (by linarith) lx
-  obtain ⟨i,hi,cell⟩ := CentralBarrier.mem_interiorRegion.mp region
+  obtain ⟨i,hi,cell⟩ := DiskCovering.Geometry.CentralPatch.CentralBarrier.mem_interiorRegion.mp region
   have rod := cell_distance_le D.covering cell
-  refine ⟨i,Finset.mem_sdiff.mpr ⟨TwoLayerBoundaryCount.mem_interiorSites.mpr hi,?_⟩,rod⟩
+  refine ⟨i,Finset.mem_sdiff.mpr ⟨DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr hi,?_⟩,rod⟩
   intro shell
-  have far := CentralBarrier.shell_far D.covering shell
-  have near := TwoLayerBoundaryCount.length_le_radius_of_sqDist_le D.radius_nonneg rod
+  have far := DiskCovering.Geometry.CentralPatch.CentralBarrier.shell_far D.covering shell
+  have near := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le D.radius_nonneg rod
   have tri := length_vsub_triangle (D.center i) x (0,0)
-  rw [TwoLayerBoundaryCount.length_vsub_zero,TwoLayerBoundaryCount.length_vsub_zero,
+  rw [DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
     length_vsub_swap (D.center i) x] at tri
   linarith
 
@@ -186,7 +190,7 @@ theorem singleton_eccentricity (cap : R≤workingUpper) {i : Fin D.m}
 /-- The antipodal test points of the two adjacent deep disks in the original
 cover give the two signed rows in the uncapped nonuniform eight-shell price. -/
 theorem nearer_deep_rows (cap : R≤workingUpper) (i j : Fin D.m)
-    (deep : CentralBarrier.deepSites D.center={i,j})
+    (deep : DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={i,j})
     (edge : VoronoiAdjacent D.center i j) (near : sqNorm (D.center i)≤sqNorm (D.center j)) :
     let t := 1-4*workingUpper
     let p := D.center i
@@ -208,7 +212,7 @@ theorem nearer_deep_rows (cap : R≤workingUpper) (i j : Fin D.m)
   have ht : 0<t := by norm_num [t,workingUpper]
   have dmax : d≤2*workingUpper := by
     obtain ⟨_,x,hi,hj⟩ := edge
-    have dist := SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
+    have dist := Energy.SupportCapacity.SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
       (cell_distance_le D.covering hi) (cell_distance_le D.covering hj)
     change d≤2*D.rho at dist
     linarith only [dist,D.rho_lt.trans_le cap]
@@ -259,7 +263,7 @@ theorem nearer_deep_rows (cap : R≤workingUpper) (i j : Fin D.m)
 theorem eight_deep_labels (cut : Fin A.rim.size) (s8 : A.rim.size=8)
     (ten : (originalBlock A.root).card=10) :
     let l := label D A hb cut ∘ centerLabel
-    CentralBarrier.deepSites D.center={l 8,l 9} := by
+    DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={l 8,l 9} := by
   let l := label D A hb cut ∘ centerLabel
   let e := cutIndex (D:=D) A cut s8
   have eq : l=(labelsForRim A e ten).choose := eight_label_eq D A hb cut s8 ten
@@ -268,7 +272,7 @@ theorem eight_deep_labels (cut : Fin A.rim.size) (s8 : A.rim.size=8)
   change Finset.univ.image l=originalBlock A.root at onto
   have shell (u : Fin 8) : l (innerIndex u)=A.rim.vertex (e u) := by
     rw [eq]; exact (labelsForRim A e ten).choose_spec.2.2 u
-  have isDeep (v : Label) (off : 8≤v.val) : l v∈CentralBarrier.deepSites D.center := by
+  have isDeep (v : Label) (off : 8≤v.val) : l v∈DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center := by
     have inQ : l v∈originalBlock A.root := onto ▸ Finset.mem_image_of_mem l (Finset.mem_univ v)
     refine Finset.mem_sdiff.mpr ⟨originalBlock_subset A.root inQ,?_⟩
     intro hs
@@ -280,7 +284,7 @@ theorem eight_deep_labels (cut : Fin A.rim.size) (s8 : A.rim.size=8)
     change (e.symm u).val=v.val at idx
     have := (e.symm u).isLt
     omega
-  change CentralBarrier.deepSites D.center={l 8,l 9}
+  change DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={l 8,l 9}
   ext x
   constructor
   · intro hx
@@ -318,12 +322,12 @@ theorem eight_shape_at (cut : Fin A.rim.size) (s8 : A.rim.size=8)
   have shell (i : Fin 8) : l (innerIndex i)=A.rim.vertex (idx i) := by
     rw [eq]; exact (labelsForRim A idx ten).choose_spec.2.2 i
   have step (i : Fin 8) : idx (finRotate 8 i)=finRotate A.rim.size (idx i) := by
-    change FiniteDirectedCycles.rotateAt cut (finCongr s8.symm (finRotate 8 i))=_
-    rw [FiniteCyclicRecurrence.finCongr_rotate,FiniteDirectedCycles.rotateAt_next]
+    change DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.rotateAt cut (finCongr s8.symm (finRotate 8 i))=_
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.rotateAt_next]
     rfl
-  have sides (e : B16Uniform.Census.Edge) :
-      rim e=true ↔ (pair e).image l ∈ CentralPatchEuler.boundaryPairs D.center (originalBlock A.root) := by
-    rw [CentralPatchEuler.boundaryPairs,A.rim.rim_complete,Finset.image_image]
+  have sides (e : Uniform.Residual.B16Uniform.Census.Edge) :
+      rim e=true ↔ (pair e).image l ∈ DiskCovering.Geometry.CentralPatch.CentralPatchEuler.boundaryPairs D.center (originalBlock A.root) := by
+    rw [DiskCovering.Geometry.CentralPatch.CentralPatchEuler.boundaryPairs,A.rim.rim_complete,Finset.image_image]
     simp only [rim,decide_eq_true_eq,rimList,List.mem_ofFn,Finset.mem_image,Finset.mem_univ,true_and]
     constructor
     · rintro ⟨i,hi⟩
@@ -337,12 +341,12 @@ theorem eight_shape_at (cut : Fin A.rim.size) (s8 : A.rim.size=8)
       change ({innerIndex (idx.symm j),innerIndex (finRotate 8 (idx.symm j))}:Finset Label).image l=(pair e).image l
       rw [Finset.image_insert,Finset.image_singleton,shell,shell,step,idx.apply_symm_apply]
       exact hj
-  have deep : CentralBarrier.deepSites D.center={l 8,l 9} := eight_deep_labels D A hb cut s8 ten
+  have deep : DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={l 8,l 9} := eight_deep_labels D A hb cut s8 ten
   refine ⟨?_,fun e => incidence_for l inj onto rim e (sides e),complete_triangle l inj onto,
     degree_of_deep l inj onto full 8 (by rw [deep]; simp),
     degree_of_deep l inj onto full 9 (by rw [deep]; simp)⟩
-  have card := congrArg Finset.card (B16Uniform.Census.allFaces l inj onto)
-  have faces_inj : Function.Injective (fun f => (B16Uniform.Census.triple f).image l) :=
+  have card := congrArg Finset.card (Uniform.Residual.B16Uniform.Census.allFaces l inj onto)
+  have faces_inj : Function.Injective (fun f => (Uniform.Residual.B16Uniform.Census.triple f).image l) :=
     (Finset.image_injective inj).comp finiteShape.2.2.2.1
   rw [Finset.card_image_of_injective _ faces_inj] at card
   have faces := A.faces
@@ -353,8 +357,8 @@ theorem eight_census_orbit (cut : Fin A.rim.size) (s8 : A.rim.size=8)
     (ten : (originalBlock A.root).card=10)
     (full : originalBlock A.root=interiorSites D.center) :
     let l := label D A hb cut ∘ centerLabel
-    ∃ g∈B16Uniform.Census.actions, g.reverse=false ∧
-      B16Uniform.Census.encoded g (realFaces (A:=A) l)∈B16Uniform.coreOptions :=
+    ∃ g∈Uniform.Residual.B16Uniform.Census.actions, g.reverse=false ∧
+      Uniform.Residual.B16Uniform.Census.encoded g (realFaces (A:=A) l)∈Uniform.Residual.B16Uniform.coreOptions :=
   orbit_of_shape (eight_shape_at D A hb cut s8 ten full)
 
 /-- Three same-cover inequalities for one of the two named deep centers. -/
@@ -369,18 +373,18 @@ def deepPriceRows (cut : Fin A.rim.size) : Prop :=
 /-- A face bit incident to both labeled deep sites provides the physical edge
 and the two choices of nearest site used by the named eight-shell prices. -/
 theorem eight_deep_price (cap : R≤workingUpper) (cut : Fin A.rim.size) (s8 : A.rim.size=8)
-    (ten : (originalBlock A.root).card=10) (f : B16Uniform.Census.Face)
+    (ten : (originalBlock A.root).card=10) (f : Uniform.Residual.B16Uniform.Census.Face)
     (bit : (centralCode D A hb cut).testBit f.val=true)
-    (hi : (8 : Label)∈B16Uniform.Census.triple f) (hj : (9 : Label)∈B16Uniform.Census.triple f) :
+    (hi : (8 : Label)∈Uniform.Residual.B16Uniform.Census.triple f) (hj : (9 : Label)∈Uniform.Residual.B16Uniform.Census.triple f) :
     deepPriceRows D A hb cut := by
   let l := label D A hb cut ∘ centerLabel
   have inj : Function.Injective l := (eight_faces_complete D A hb cut s8 ten).1
-  have present := (B16Nine.bit_faces (realFaces (A:=A) l) f).mp bit
+  have present := (K9.Residual.B16Nine.bit_faces (realFaces (A:=A) l) f).mp bit
   have face := (Finset.mem_filter.mp present).2
-  let g : D.Face := ⟨(B16Uniform.Census.triple f).image l,(Finset.mem_filter.mp face).1⟩
-  have edge := VoronoiFourStar.face_edge D.normalizedCover g (inj.ne (by decide : (8 : Label)≠9))
+  let g : D.Face := ⟨(Uniform.Residual.B16Uniform.Census.triple f).image l,(Finset.mem_filter.mp face).1⟩
+  have edge := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover g (inj.ne (by decide : (8 : Label)≠9))
     (Finset.mem_image_of_mem l hi) (Finset.mem_image_of_mem l hj)
-  have deep : CentralBarrier.deepSites D.center={l 8,l 9} := eight_deep_labels D A hb cut s8 ten
+  have deep : DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={l 8,l 9} := eight_deep_labels D A hb cut s8 ten
   rcases le_total (sqNorm (D.center (l 8))) (sqNorm (D.center (l 9))) with near|near
   · exact ⟨l 8,l 9,Or.inl ⟨rfl,rfl⟩,near,nearer_deep_rows D cap _ _ deep edge near⟩
   · rw [Finset.pair_comm] at deep
@@ -396,9 +400,9 @@ theorem labelled_central (small : A.rim.size≤10) (cut : Fin A.rim.size) :
   · exact T.faces s ring
   obtain ⟨f,selected,rfl⟩ := List.mem_map.mp core
   have bit := (List.mem_filter.mp selected).2
-  have ff := (B16Nine.bit_faces _ f).mp bit
+  have ff := (K9.Residual.B16Nine.bit_faces _ f).mp bit
   have src := (Finset.mem_filter.mp ff).2
-  let t : D.Face := ⟨(B16Uniform.Census.triple f).image (label D A hb cut ∘ centerLabel),
+  let t : D.Face := ⟨(Uniform.Residual.B16Uniform.Census.triple f).image (label D A hb cut ∘ centerLabel),
     (Finset.mem_filter.mp src).1⟩
   refine ⟨t,?_⟩
   intro v hv
@@ -411,18 +415,18 @@ theorem central_realized (small : A.rim.size≤10) (cut : Fin A.rim.size) :
   ⟨(labelled_central D A hb small cut).choose⟩
 
 theorem true_core_code (s9 : A.rim.size=9) :
-    centralCode D A hb (Fin.cast s9.symm 0)=B16Nine.code (B16Nine.actualFaces A s9) := by
-  have ls : label D A hb (Fin.cast s9.symm 0) ∘ centerLabel=B16Nine.label A s9 := by
+    centralCode D A hb (Fin.cast s9.symm 0)=K9.Residual.B16Nine.code (K9.Residual.B16Nine.actualFaces A s9) := by
+  have ls : label D A hb (Fin.cast s9.symm 0) ∘ centerLabel=K9.Residual.B16Nine.label A s9 := by
     funext v
     by_cases h : v.val<9
     · have lab := show sector A (Fin.cast s9.symm 0) v.val=
           Fin.cast s9.symm (⟨v.val,h⟩ : Fin 9) by
         apply Fin.ext
-        simp [sector,FiniteDirectedCycles.finRotate_iterate_val,s9,Nat.mod_eq_of_lt h]
+        simp [sector,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val,s9,Nat.mod_eq_of_lt h]
       have inside : 16+v.val<25 := by omega
-      simp [label,centerLabel,B16Nine.label,s9,h,lab,inside]
+      simp [label,centerLabel,K9.Residual.B16Nine.label,s9,h,lab,inside]
     · have outside : ¬16+v.val<25 := by omega
-      simp [label,centerLabel,B16Nine.label,s9,h,outside]
+      simp [label,centerLabel,K9.Residual.B16Nine.label,s9,h,outside]
   unfold centralCode
   rw [ls]
 
@@ -432,4 +436,4 @@ theorem actual_metric (cap : R≤workingUpper) (small : A.rim.size≤10) (cut : 
   exact Metric.actual_consistent T cap
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

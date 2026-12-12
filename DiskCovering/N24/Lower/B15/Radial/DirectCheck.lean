@@ -5,14 +5,15 @@ meta import DiskCovering.N24.Lower.B15.Radial.DirectGrid
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.DirectPrice
-open SevenResponseData SevenHessian
+namespace DiskCovering.N24.Lower.B15.Radial.DirectPrice
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B15.Radial.SevenResponseData DiskCovering.N24.Lower.B15.Radial.SevenHessian
 open scoped BigOperators
 abbrev Six := Fin 6 → Port
 def count (v : Six) (m : Pair) := ((List.ofFn v).filter (inside m)).length
 def sixScale : Int := 6*10^12
 def seedScale : Int := 10000
-def energyScale : Int := (SevenResponseData.scale:Int)*sixScale*seedScale^2
+def energyScale : Int := (DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale:Int)*sixScale*seedScale^2
 def cellScale : Int := unit*10000*125000*4096
 def top (v : Six) (m : Pair) : Int :=
   let t := count v m
@@ -36,7 +37,7 @@ def score (v : Six) : ℚ :=
   let m := ∑ i : Port,minCost (get i)
   let shift := (∑ i : Port,get i*seed i)+18*seedScale^2*(∑ j : Pair,(stiffness j:Int)*slip v j)
   ((m-shift*cellScale: Int):ℚ)/((energyScale*cellScale:Int):ℚ)
-def goal : ℚ := 1-(11357/10000)*(1-8*SevenGapData.cap)
+def goal : ℚ := 1-(11357/10000)*(1-8*DiskCovering.N24.Lower.B15.Radial.SevenGapData.cap)
 def test (v : Six) := decide ((∀ i,0<H v i) ∧ goal+35/100000<score v)
 
 private theorem fold_below {α : Type*} (f : α → Int) (s : List α) (z : Int) {x : α} (hx : x∈s) :
@@ -102,4 +103,4 @@ theorem tests (v : Six) : test v=true := by
   unfold test at ho ⊢
   rwa [hH, hs] at ho
 
-end DiskCovering.N24.B15.Radial.DirectPrice
+end DiskCovering.N24.Lower.B15.Radial.DirectPrice

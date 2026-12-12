@@ -7,7 +7,7 @@ public import Mathlib.Tactic
 
 /-! A finite free-edge induction that keeps a concrete deletion order. -/
 
-namespace DiskCovering.FiniteFaceElimination
+namespace DiskCovering.N12.Lower.Geometry.FiniteFaceElimination
 
 structure Plan {β ε : Type*} [DecidableEq β] (touch : β → ε → Prop)
     (faces : Finset β) where
@@ -69,4 +69,4 @@ theorem exists_plan {β ε : Type*} [DecidableEq β] [DecidableEq ε]
         exact ⟨⟨[], by simp, by simp, by simp, by simp⟩⟩
   exact hgeneral faces (Finset.Subset.rfl)
 
-end DiskCovering.FiniteFaceElimination
+end DiskCovering.N12.Lower.Geometry.FiniteFaceElimination

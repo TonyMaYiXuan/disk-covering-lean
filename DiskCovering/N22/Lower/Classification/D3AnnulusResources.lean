@@ -2,223 +2,7 @@ module
 
 public import DiskCovering.N22.Lower.Classification.D3AnnulusOriginalOrder
 public import DiskCovering.N22.Lower.Classification.D3WheelResources
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.Analytic.GapSimplex
-meta import DiskCovering.Energy.Analytic.TriangleCapacity
-meta import DiskCovering.Energy.Analytic.TriangleCapacityRadial
-meta import DiskCovering.Energy.Analytic.TriangleCapacitySeam
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAngular
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityEnvelope
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityLength
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityOptimizer
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPrice
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.FiniteWheelArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.AngleIncrement
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.SignedAngle
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.ConvexFrontierConnected
-meta import DiskCovering.Geometry.CentralPatch.DiskRayCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensAngle
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensTransport
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.ArcOwnerRadius
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLink
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkDegree
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkLists
-meta import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
-meta import DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
-meta import DiskCovering.Proof.Obstruction.SixDiskObstruction
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Energy.SupportCapacity.BoundaryArcResource
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCentralAngles
-meta import DiskCovering.Geometry.Radial.RadialCentralCycle
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Energy.Analytic.RadialEndpointCapacity
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialOuterOrientation
-meta import DiskCovering.Geometry.Radial.RadialProjectionNonexpansive
-meta import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
-meta import DiskCovering.Geometry.Radial.RadialWheelTransport
-meta import DiskCovering.Geometry.Rod.AngularHolonomy
-meta import DiskCovering.Geometry.Rod.AngularSegment
-meta import DiskCovering.Geometry.Rod.AngularWitness
-meta import DiskCovering.Geometry.Rod.CycleWindingTransport
-meta import DiskCovering.Geometry.Rod.PositiveCycle
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.DirectedBoundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiAngularCycle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiBoundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiCarrier
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiWinding
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OrientedFaces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAngularCancellation
-meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelAngleTransport
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N22.Lower.CapacityEndpoint
-meta import DiskCovering.N22.Lower.CapacityLens
-meta import DiskCovering.N22.Lower.Classification.ActualBoundaryIncidence
-meta import DiskCovering.N22.Lower.Classification.ActualCapacity
-meta import DiskCovering.N22.Lower.Classification.ActualCycleFilling
-meta import DiskCovering.N22.Lower.Classification.ActualEdgeAngles
-meta import DiskCovering.N22.Lower.Classification.ActualRadialResources
-meta import DiskCovering.N22.Lower.Classification.ActualSkeleton
-meta import DiskCovering.N22.Lower.Classification.AllSiteLinks
-meta import DiskCovering.N22.Lower.Classification.AngularArcPartition
-meta import DiskCovering.N22.Lower.Classification.AngularBoundary
-meta import DiskCovering.N22.Lower.Classification.BoundaryBounds
-meta import DiskCovering.N22.Lower.Classification.BoundaryChordCapacity
-meta import DiskCovering.N22.Lower.Classification.BoundaryChordOrder
-meta import DiskCovering.N22.Lower.Classification.D3Annulus
-meta import DiskCovering.N22.Lower.Classification.D3AnnulusConstruction
 meta import DiskCovering.N22.Lower.Classification.D3AnnulusOriginalOrder
-meta import DiskCovering.N22.Lower.Classification.D3CoreCycle
-meta import DiskCovering.N22.Lower.Classification.D3CoreFans
-meta import DiskCovering.N22.Lower.Classification.D3WheelResources
-meta import DiskCovering.N22.Lower.Classification.DirectionalResources
-meta import DiskCovering.N22.Lower.Classification.FaceSides
-meta import DiskCovering.N22.Lower.Classification.FillingGraphs
-meta import DiskCovering.N22.Lower.Classification.FillingInterior
-meta import DiskCovering.N22.Lower.Classification.FullWheelChord
-meta import DiskCovering.N22.Lower.Classification.IIIBoundary
-meta import DiskCovering.N22.Lower.Classification.InnerEar
-meta import DiskCovering.N22.Lower.Classification.MarkedCapacity
-meta import DiskCovering.N22.Lower.Classification.OriginRoles
-meta import DiskCovering.N22.Lower.Classification.OuterEarStructure
-meta import DiskCovering.N22.Lower.Classification.OutsideInteriorEdges
-meta import DiskCovering.N22.Lower.Classification.OwnerFanCapacity
-meta import DiskCovering.N22.Lower.Classification.OwnerSelection
-meta import DiskCovering.N22.Lower.Classification.RealVoronoi
-meta import DiskCovering.N22.Lower.Classification.SelectedSupport
-meta import DiskCovering.N22.Lower.Classification.StarAngles
-meta import DiskCovering.N22.Lower.Classification.SubgraphChains
-meta import DiskCovering.N22.Lower.Classification.SupportMultiplicity
-meta import DiskCovering.N22.Lower.Compact.Certificates.D3WheelChordRectangles
-meta import DiskCovering.N22.Lower.Compact.Certificates.FullWheelChordRectangles
-meta import DiskCovering.N22.Lower.Compact.ChordDecoder
-meta import DiskCovering.N22.Lower.Compact.Data.Block000
-meta import DiskCovering.N22.Lower.Compact.Data.Block001
-meta import DiskCovering.N22.Lower.Compact.Data.Block002
-meta import DiskCovering.N22.Lower.Compact.Data.Block003
-meta import DiskCovering.N22.Lower.Compact.Data.Block004
-meta import DiskCovering.N22.Lower.Compact.Data.Block005
-meta import DiskCovering.N22.Lower.Compact.Residual.ChordRectangleCertificate
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGate
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band0
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band1
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band2
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band3
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band4
-meta import DiskCovering.N22.Lower.Compact.Residual.RectangleData
-meta import DiskCovering.N22.Lower.Compact.Residual.RectangleGate
-meta import DiskCovering.N22.Lower.Compact.Residual.RectanglePrimitives
-meta import DiskCovering.N22.Lower.Compact.Tables
-meta import DiskCovering.N22.Lower.Geometry.ChordAngleCone
-meta import DiskCovering.N22.Lower.Geometry.CircleChordBudget
-meta import DiskCovering.N22.Lower.Geometry.CircleFootprintCaps
-meta import DiskCovering.N22.Lower.Geometry.DirectionalMeasure
-meta import DiskCovering.N22.Lower.OwnerEndpoint
-meta import DiskCovering.N22.Lower.Residual.ActualEndpoints
-meta import DiskCovering.N22.Lower.Residual.ActualInnerEar
-meta import DiskCovering.N22.Lower.Residual.ActualRadialLines
-meta import DiskCovering.N22.Lower.Residual.ActualSameOwner
-meta import DiskCovering.N22.Lower.Residual.ActualScalarExclusion
-meta import DiskCovering.N22.Lower.Residual.B15
-meta import DiskCovering.N22.Lower.Residual.BallEndpoint
-meta import DiskCovering.N22.Lower.Residual.BoundaryEarFilling
-meta import DiskCovering.N22.Lower.Residual.BoundaryTriangleChain
-meta import DiskCovering.N22.Lower.Residual.CountClassification
-meta import DiskCovering.N22.Lower.Residual.D2D4Lines
-meta import DiskCovering.N22.Lower.Residual.D2D4Scalar
-meta import DiskCovering.N22.Lower.Residual.EndpointAllocation
-meta import DiskCovering.N22.Lower.Residual.IncidentOwnerBound
-meta import DiskCovering.N22.Lower.Residual.InnerEarEndpoint
-meta import DiskCovering.N22.Lower.Residual.InnerEarGates.Tail
-meta import DiskCovering.N22.Lower.Residual.MarkedCounts
-meta import DiskCovering.N22.Lower.Residual.MarkedLines
-meta import DiskCovering.N22.Lower.Residual.MarkedPointCertificate
-meta import DiskCovering.N22.Lower.Residual.MarkedRepeated
-meta import DiskCovering.N22.Lower.Residual.RadialBudgets
-meta import DiskCovering.N22.Lower.Residual.RadialFootprint
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D2E
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D2N
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedE
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedGM
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedJ
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4SameE
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4SameN
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4TwoE
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4TwoGM
-meta import DiskCovering.N22.Lower.Residual.RoleConsumers
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarCensusGate
-meta import DiskCovering.N22.Lower.Residual.ScalarLines
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
-meta import DiskCovering.N22.Lower.Residual.ScalarReduction
-meta import DiskCovering.N22.Root.Radius
-meta import DiskCovering.Proof.CaseCover
-meta import DiskCovering.Proof.StrictCompetitor
 
 @[expose] public section
 
@@ -227,13 +11,15 @@ adjacency consequence.  The disjointness argument uses the original
 support identities and the fact that the deleted ear tip is absent from
 the core.  No disjoint-window or resource inequality is assumed. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle.D3Annulus
+open Residual.Classification.StrictVoronoiCover.ActualAngularCycle (fourteen_seven_full_wheel)
 
 variable {D : StrictVoronoiCover} {C : D.ActualAngularCycle} (A : C.D3Annulus)
 
@@ -334,7 +120,7 @@ theorem ear_fan_disjoint (hB : D.B=14) (hk : C.cycle.length=7)
   have hinj := C.owners_injective_of_equal_count hcount
   apply Finset.disjoint_left.mpr
   intro p hpe hpf
-  simp only [StrictVoronoiCover.earOwnerSet,Finset.mem_insert,Finset.mem_singleton] at hpe
+  simp only [DiskCovering.N22.Lower.Classification.StrictVoronoiCover.earOwnerSet,Finset.mem_insert,Finset.mem_singleton] at hpe
   have hsupport (p : Fin D.B) (hpi : p∈A.fanOwners i) (hpU : p∈C.supportOwners) :
       p=C.previousOwner i ∨ p=C.nextOwner i := by
     have h := Finset.mem_inter.mpr ⟨hpi,hpU⟩
@@ -381,7 +167,7 @@ theorem ear_adjacent_two (hB : D.B=14) (hk : C.cycle.length=7)
   have hends := C.fourteen_outerEar_endpoints_supported hB hk o ⟨f,hf⟩
   have hset : D.earOwnerSet o∩C.supportOwners={D.ownerPrevious o,D.boundary.next o} := by
     ext p
-    simp only [Finset.mem_inter,StrictVoronoiCover.earOwnerSet,
+    simp only [Finset.mem_inter,DiskCovering.N22.Lower.Classification.StrictVoronoiCover.earOwnerSet,
       Finset.mem_insert,Finset.mem_singleton]
     constructor
     · rintro ⟨h,hU⟩
@@ -399,7 +185,7 @@ theorem ear_adjacent_two (hB : D.B=14) (hk : C.cycle.length=7)
   have hsused : (D.earOwnerSet o∩C.supportOwners).card=2 := by
     rw [hset]
     exact Finset.card_pair hne
-  exact C.d3_wheel_ear_far_fan_impossible hB hk (C.fourteen_seven_full_wheel hB hk)
+  exact C.d3_wheel_ear_far_fan_impossible hB hk ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.fourteen_seven_full_wheel C) hB hk)
     f i (D.earOwnerSet o) (A.fanOwners i) (D.earOwnerSet_card hB o)
     (by rw [A.fan_owners_card,hi]) hdis (D.ear_face_members hf) (A.actual_fan i)
     hsused (A.fan_support_card hB hk i)
@@ -408,4 +194,4 @@ end StrictVoronoiCover.ActualAngularCycle.D3Annulus
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

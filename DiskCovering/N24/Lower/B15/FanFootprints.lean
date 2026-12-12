@@ -5,8 +5,10 @@ public import DiskCovering.N24.Lower.B14.NoAttachment
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.FanFootprints
-open B14 OwnerFan Footprint NoAttachment GuardRuns FiniteCyclicWindow VoronoiAnnulusLink
+namespace DiskCovering.N24.Lower.B15.FanFootprints
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan B14.Footprint B14.NoAttachment DiskCovering.N24.Lower.B15.GuardRuns DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 
@@ -17,7 +19,7 @@ include H in
 theorem cover (hr : R≤comparisonRadius) (hb : D.B=15) (s : Fin C.rim.size) :
     Covers D (block D C s) (D.center (C.rim.vertex s)) (3*comparisonRadius) := by
   apply block_cover_four_steps D hr _ _ _
-    (OriginalFans.span_le D hr hb C H (OriginalFans.no_attachment D C H) s) (neighbors D C s).1
+    (DiskCovering.N24.Lower.B15.OriginalFans.span_le D hr hb C H (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H) s) (neighbors D C s).1
   rw [span,run_forward]
   exact (neighbors D C s).2
 
@@ -28,13 +30,13 @@ theorem two_sites (hr : R≤comparisonRadius) (hb : D.B=15) (s t : Fin C.rim.siz
   let B:=block D C t
   have left:=center_pays D A _ (cover D C H hr hb s)
   have right:=center_pays D B _ (cover D C H hr hb t)
-  have total:=D.boundary.subset_arc_lower (A∪B) (fun i _=>Footprint.arc_cap D hr i)
-  change 1-((D.B:ℝ)-((A∪B).card:ℝ))*(789/10000)≤ (∑ i ∈ A ∪ B, D.arc i) at total
+  have total:=(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) (A∪B) (fun i _=>B14.Footprint.arc_cap D hr i)
+  change 1-((D.B:ℝ)-((A∪B).card:ℝ))*(789/10000)≤ (∑ i ∈ A ∪ B, (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i) at total
   have boundarySize : (D.B : ℝ) = 15 := by exact_mod_cast hb
   rw [boundarySize] at total
-  have residual : (∑ i∈B \ A,D.arc i)≤∑ i∈B,D.arc i :=
-    Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset (fun i _ _=>(D.arc_pos i).le)
-  have add : (∑ i∈A∪B,D.arc i)=(∑ i∈A,D.arc i)+∑ i∈B\A,D.arc i := by
+  have residual : (∑ i∈B \ A,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)≤∑ i∈B,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i :=
+    Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset (fun i _ _=>((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) i).le)
+  have add : (∑ i∈A∪B,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)=(∑ i∈A,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)+∑ i∈B\A,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i := by
     rw [←Finset.union_sdiff_self_eq_union,Finset.sum_union Finset.disjoint_sdiff]
   by_contra! large
   have cnt : (9:ℝ)≤((A∪B).card:ℝ) := by exact_mod_cast large
@@ -54,7 +56,7 @@ private theorem transfer (hb : D.B=15) (a b : Fin D.B) (m n : ℕ) :
       (interval15 0 m ∪ interval15 (forward a b) n).card := by
   let lab (j : Fin 15) := run D a j.val
   have val (u : Fin D.B) (k : ℕ) : (run D u k).val=(u.val+k)%15 := by
-    rw [run, FiniteDirectedCycles.finRotate_iterate_val]
+    rw [run, DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     exact congrArg (fun n => (u.val + k) % n) hb
   have inj : Function.Injective lab := by
     intro i j eq
@@ -162,7 +164,7 @@ structure Facts : Prop where
  
 include H in
 theorem actual (hr : R≤comparisonRadius) (hb : D.B=15) : Facts D C := by
-  obtain ⟨V⟩:=GuardRuns.cut D C H hr hb
+  obtain ⟨V⟩:=DiskCovering.N24.Lower.B15.GuardRuns.cut D C H hr hb
   have exclusions (i j : Fin 8) (ij : i≠j) (four : span D C (V.site i)=4)
       (pos : 0<span D C (V.site j)) :
       span D C (V.site j)≠4 ∧ (span D C (V.site j)=3 → Adjacent D C (V.site i) (V.site j)) := by
@@ -223,5 +225,5 @@ theorem actual (hr : R≤comparisonRadius) (hb : D.B=15) : Facts D C := by
     exact (exclusions i j (fun eq=>by subst j;omega) a (by omega)).2 b
 
 end
-end DiskCovering.N24.B15.FanFootprints
+end DiskCovering.N24.Lower.B15.FanFootprints
 

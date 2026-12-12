@@ -5,7 +5,7 @@ import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
 
 /-! A lower bound from a rotated polygon on the boundary of the unit disk. -/
 
-namespace DiskCovering.RegularPolygonLower
+namespace DiskCovering.Geometry.Basic.RegularPolygonLower
 
 private def rotate (u p : Point) : Point :=
   (u.1 * p.1 - u.2 * p.2, u.2 * p.1 + u.1 * p.2)
@@ -73,7 +73,7 @@ public theorem not_covers_of_polygon {n : ℕ} [NeZero n] {c : Fin n → Point}
     by_contra hij
     have hj := hassign j
     rw [← heq] at hj
-    have hdiam := TwoDiskFiveCycle.same_disk_sqDist_le (hassign i) hj
+    have hdiam := Wheel.TwoDiskFiveCycle.same_disk_sqDist_le (hassign i) hj
     change sqDist (rotate u (p i)) (rotate u (p j)) ≤ _ at hdiam
     rw [rotate_sqDist hu] at hdiam
     linarith [hsep i j hij]
@@ -82,4 +82,4 @@ public theorem not_covers_of_polygon {n : ℕ} [NeZero n] {c : Fin n → Point}
   rw [hi] at hd
   linarith [hmiss i]
 
-end DiskCovering.RegularPolygonLower
+end DiskCovering.Geometry.Basic.RegularPolygonLower

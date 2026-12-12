@@ -15,10 +15,11 @@ and 13.  The rods, real angle lift, short-branch exclusion, and identity of
 each actual outer edge are proved separately.
 -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
+open Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteRodArc
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteRodArc
 open scoped BigOperators
 
 noncomputable section
@@ -144,7 +145,7 @@ theorem four_rods_forward_short (i j : Fin G.boundary.count)
       (boundaryPoint (G.ownerTurn j.val + if j.val < i.val then 1 else 0))) ≤ 4 * ρ := by
     rw [G.startAnchor_shifted, ← G.startAnchor_eq_ownerTurn]
     exact hrod
-  have h := RodBounds.four_rod_short_arc ρ (G.ownerTurn i.val)
+  have h := DiskCovering.N17.Lower.Classification.RodBounds.four_rod_short_arc ρ (G.ownerTurn i.val)
     (G.ownerTurn j.val + if j.val < i.val then 1 else 0) G.radius_upper.le
     (by have := G.forwardTurn_nonneg i j; dsimp [forwardTurn] at this; linarith)
     (by have := G.forwardTurn_le_one i j; dsimp [forwardTurn] at this; linarith)
@@ -275,4 +276,4 @@ theorem outer_edge_boundary_eleven (hB : G.boundary.count = 11)
     exact ⟨j, Or.inr ⟨rfl, congrArg G.boundary.owner hi⟩⟩
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

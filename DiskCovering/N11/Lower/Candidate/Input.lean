@@ -6,7 +6,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.N11.CandidateInput
+namespace DiskCovering.N11.Lower.Candidate.CandidateInput
 
 /-! Small exact labels shared by the Lean target and the external candidate
 verifier. The quadratic Hessian/affine rod certificate and original dyadic witness remain in
@@ -39,4 +39,4 @@ theorem candidate_identity :
       candidateOrbit = 2547 ∧ noncandidateCount = 54 := by
   decide
 
-end DiskCovering.N11.CandidateInput
+end DiskCovering.N11.Lower.Candidate.CandidateInput

@@ -11,11 +11,13 @@ public import DiskCovering.N16.Lower.Classification.BoundaryArc
 /-! Reindex the actual sixteen centers so the first boundary slots are the
 owners of the matching normalized anchor intervals. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell unitBoundaryCells)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification
+
 
 noncomputable section
 
@@ -25,8 +27,8 @@ theorem CyclicBoundaryOwnerWalk.three_radius_lt_one
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : CyclicBoundaryOwnerWalk m r centers) : 3*r < 1 := by
   have hr := Classification.force_upper_of_below_radius model.radius_below_candidate
-  have hnum : (Classification.Input.forceUpper : ℝ) < 1/3 := by
-    norm_num [Classification.Input.forceUpper]
+  have hnum : (Input.forceUpper : ℝ) < 1/3 := by
+    norm_num [Input.forceUpper]
   nlinarith
 
 theorem CyclicBoundaryOwnerWalk.exists_anchor_site_equiv
@@ -75,7 +77,7 @@ theorem CyclicBoundaryOwnerWalk.reindexed_normalized_data
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
     let c := fun i => normalizedCoverCenters model (e i)
     covers 16 c r ∧ PrivateWitnesses c r ∧ (∀ i, inUnitDisk (c i)) ∧
-      Classification.Model.GeneralPosition c := by
+      Model.GeneralPosition c := by
   let c := fun i => normalizedCoverCenters model (e i)
   have hn := model.normalized_cover_and_private
   have hg := model.normalized_general_position hnoThree hnoFour hnoBoundary
@@ -125,15 +127,15 @@ theorem CyclicBoundaryOwnerWalk.reindexed_boundary
     (hB : model.ownerEntrySequence.length ≤ 16)
     (hfirst : ∀ i : Fin model.ownerEntrySequence.length,
       normalizedCoverCenters model (e ⟨i.val, lt_of_lt_of_le i.isLt hB⟩) = model.anchorOwner i) :
-    ∃ a : Classification.Model.BoundaryAnchors model.ownerEntrySequence.length
+    ∃ a : Model.BoundaryAnchors model.ownerEntrySequence.length
         (fun i => normalizedCoverCenters model (e ⟨i.val, lt_of_lt_of_le i.isLt hB⟩)) r,
       ∀ (i : Fin model.ownerEntrySequence.length) (θ : ℝ),
         a.angle ⟨i.val, by omega⟩ ≤ θ →
         θ ≤ a.angle ⟨i.val+1, by omega⟩ →
         VoronoiCell (fun j => normalizedCoverCenters model (e j))
-          ⟨i.val, lt_of_lt_of_le i.isLt hB⟩ (Classification.Model.circlePoint θ) := by
+          ⟨i.val, lt_of_lt_of_le i.isLt hB⟩ (Model.circlePoint θ) := by
   let orig := model.boundaryAnchors hnoBoundary
-  let a : Classification.Model.BoundaryAnchors model.ownerEntrySequence.length
+  let a : Model.BoundaryAnchors model.ownerEntrySequence.length
       (fun i => normalizedCoverCenters model (e ⟨i.val, lt_of_lt_of_le i.isLt hB⟩)) r := {
     angle := orig.angle
     first := orig.first
@@ -220,9 +222,9 @@ theorem CyclicBoundaryOwnerWalk.reindexed_boundary_owners
   · intro hv
     let i : Fin model.ownerEntrySequence.length := ⟨v.val, hv⟩
     let a := model.boundaryAnchors hnoBoundary
-    let p := Classification.Model.circlePoint (a.angle ⟨i.val, by omega⟩)
+    let p := Model.circlePoint (a.angle ⟨i.val, by omega⟩)
     have hp : sqNorm p = 1 := by
-      simp [p, sqNorm, Classification.Model.circlePoint, Real.cos_sq_add_sin_sq]
+      simp [p, sqNorm, Model.circlePoint, Real.cos_sq_add_sin_sq]
     refine ⟨p, hp, ?_⟩
     have hvslot : (⟨i.val, lt_of_lt_of_le i.isLt hB⟩ : Fin 16) = v := Fin.ext rfl
     rw [←hvslot]
@@ -231,4 +233,4 @@ theorem CyclicBoundaryOwnerWalk.reindexed_boundary_owners
     exact (model.anchor_owner_endpoints hnoBoundary i).1
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

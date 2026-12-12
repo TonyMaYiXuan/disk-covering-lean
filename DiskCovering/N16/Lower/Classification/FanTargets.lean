@@ -9,7 +9,7 @@ set_option maxRecDepth 10000
 /-! Original face rows used by the 39-class fan certificate.  Their binding
     to the original Fin-176 table is a separate Lean proof obligation. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 def fanTargetIds : List ℕ := [40, 43, 46, 48, 55, 60, 64, 66, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 123, 126, 128, 129, 130, 131, 132, 133, 138, 139, 140, 141, 142, 143, 151, 158, 159, 160, 161, 163]
 
@@ -57,205 +57,205 @@ def fanTargetFaces (k : ℕ) : List Face :=
   | _ => []
 
 theorem fanTarget40_binding :
-    fanTargetFaces 40 = Classification.Input.caseFaces ⟨40, by decide⟩ ∧
-    (if 40 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨40, by decide⟩ := by
+    fanTargetFaces 40 = Input.caseFaces ⟨40, by decide⟩ ∧
+    (if 40 < 93 then 11 else 12) = Input.caseBoundary ⟨40, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget43_binding :
-    fanTargetFaces 43 = Classification.Input.caseFaces ⟨43, by decide⟩ ∧
-    (if 43 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨43, by decide⟩ := by
+    fanTargetFaces 43 = Input.caseFaces ⟨43, by decide⟩ ∧
+    (if 43 < 93 then 11 else 12) = Input.caseBoundary ⟨43, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget46_binding :
-    fanTargetFaces 46 = Classification.Input.caseFaces ⟨46, by decide⟩ ∧
-    (if 46 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨46, by decide⟩ := by
+    fanTargetFaces 46 = Input.caseFaces ⟨46, by decide⟩ ∧
+    (if 46 < 93 then 11 else 12) = Input.caseBoundary ⟨46, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget48_binding :
-    fanTargetFaces 48 = Classification.Input.caseFaces ⟨48, by decide⟩ ∧
-    (if 48 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨48, by decide⟩ := by
+    fanTargetFaces 48 = Input.caseFaces ⟨48, by decide⟩ ∧
+    (if 48 < 93 then 11 else 12) = Input.caseBoundary ⟨48, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget55_binding :
-    fanTargetFaces 55 = Classification.Input.caseFaces ⟨55, by decide⟩ ∧
-    (if 55 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨55, by decide⟩ := by
+    fanTargetFaces 55 = Input.caseFaces ⟨55, by decide⟩ ∧
+    (if 55 < 93 then 11 else 12) = Input.caseBoundary ⟨55, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget60_binding :
-    fanTargetFaces 60 = Classification.Input.caseFaces ⟨60, by decide⟩ ∧
-    (if 60 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨60, by decide⟩ := by
+    fanTargetFaces 60 = Input.caseFaces ⟨60, by decide⟩ ∧
+    (if 60 < 93 then 11 else 12) = Input.caseBoundary ⟨60, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget64_binding :
-    fanTargetFaces 64 = Classification.Input.caseFaces ⟨64, by decide⟩ ∧
-    (if 64 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨64, by decide⟩ := by
+    fanTargetFaces 64 = Input.caseFaces ⟨64, by decide⟩ ∧
+    (if 64 < 93 then 11 else 12) = Input.caseBoundary ⟨64, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget66_binding :
-    fanTargetFaces 66 = Classification.Input.caseFaces ⟨66, by decide⟩ ∧
-    (if 66 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨66, by decide⟩ := by
+    fanTargetFaces 66 = Input.caseFaces ⟨66, by decide⟩ ∧
+    (if 66 < 93 then 11 else 12) = Input.caseBoundary ⟨66, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget80_binding :
-    fanTargetFaces 80 = Classification.Input.caseFaces ⟨80, by decide⟩ ∧
-    (if 80 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨80, by decide⟩ := by
+    fanTargetFaces 80 = Input.caseFaces ⟨80, by decide⟩ ∧
+    (if 80 < 93 then 11 else 12) = Input.caseBoundary ⟨80, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget81_binding :
-    fanTargetFaces 81 = Classification.Input.caseFaces ⟨81, by decide⟩ ∧
-    (if 81 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨81, by decide⟩ := by
+    fanTargetFaces 81 = Input.caseFaces ⟨81, by decide⟩ ∧
+    (if 81 < 93 then 11 else 12) = Input.caseBoundary ⟨81, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget82_binding :
-    fanTargetFaces 82 = Classification.Input.caseFaces ⟨82, by decide⟩ ∧
-    (if 82 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨82, by decide⟩ := by
+    fanTargetFaces 82 = Input.caseFaces ⟨82, by decide⟩ ∧
+    (if 82 < 93 then 11 else 12) = Input.caseBoundary ⟨82, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget83_binding :
-    fanTargetFaces 83 = Classification.Input.caseFaces ⟨83, by decide⟩ ∧
-    (if 83 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨83, by decide⟩ := by
+    fanTargetFaces 83 = Input.caseFaces ⟨83, by decide⟩ ∧
+    (if 83 < 93 then 11 else 12) = Input.caseBoundary ⟨83, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget84_binding :
-    fanTargetFaces 84 = Classification.Input.caseFaces ⟨84, by decide⟩ ∧
-    (if 84 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨84, by decide⟩ := by
+    fanTargetFaces 84 = Input.caseFaces ⟨84, by decide⟩ ∧
+    (if 84 < 93 then 11 else 12) = Input.caseBoundary ⟨84, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget85_binding :
-    fanTargetFaces 85 = Classification.Input.caseFaces ⟨85, by decide⟩ ∧
-    (if 85 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨85, by decide⟩ := by
+    fanTargetFaces 85 = Input.caseFaces ⟨85, by decide⟩ ∧
+    (if 85 < 93 then 11 else 12) = Input.caseBoundary ⟨85, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget86_binding :
-    fanTargetFaces 86 = Classification.Input.caseFaces ⟨86, by decide⟩ ∧
-    (if 86 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨86, by decide⟩ := by
+    fanTargetFaces 86 = Input.caseFaces ⟨86, by decide⟩ ∧
+    (if 86 < 93 then 11 else 12) = Input.caseBoundary ⟨86, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget87_binding :
-    fanTargetFaces 87 = Classification.Input.caseFaces ⟨87, by decide⟩ ∧
-    (if 87 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨87, by decide⟩ := by
+    fanTargetFaces 87 = Input.caseFaces ⟨87, by decide⟩ ∧
+    (if 87 < 93 then 11 else 12) = Input.caseBoundary ⟨87, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget88_binding :
-    fanTargetFaces 88 = Classification.Input.caseFaces ⟨88, by decide⟩ ∧
-    (if 88 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨88, by decide⟩ := by
+    fanTargetFaces 88 = Input.caseFaces ⟨88, by decide⟩ ∧
+    (if 88 < 93 then 11 else 12) = Input.caseBoundary ⟨88, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget89_binding :
-    fanTargetFaces 89 = Classification.Input.caseFaces ⟨89, by decide⟩ ∧
-    (if 89 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨89, by decide⟩ := by
+    fanTargetFaces 89 = Input.caseFaces ⟨89, by decide⟩ ∧
+    (if 89 < 93 then 11 else 12) = Input.caseBoundary ⟨89, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget91_binding :
-    fanTargetFaces 91 = Classification.Input.caseFaces ⟨91, by decide⟩ ∧
-    (if 91 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨91, by decide⟩ := by
+    fanTargetFaces 91 = Input.caseFaces ⟨91, by decide⟩ ∧
+    (if 91 < 93 then 11 else 12) = Input.caseBoundary ⟨91, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget123_binding :
-    fanTargetFaces 123 = Classification.Input.caseFaces ⟨123, by decide⟩ ∧
-    (if 123 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨123, by decide⟩ := by
+    fanTargetFaces 123 = Input.caseFaces ⟨123, by decide⟩ ∧
+    (if 123 < 93 then 11 else 12) = Input.caseBoundary ⟨123, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget126_binding :
-    fanTargetFaces 126 = Classification.Input.caseFaces ⟨126, by decide⟩ ∧
-    (if 126 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨126, by decide⟩ := by
+    fanTargetFaces 126 = Input.caseFaces ⟨126, by decide⟩ ∧
+    (if 126 < 93 then 11 else 12) = Input.caseBoundary ⟨126, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget128_binding :
-    fanTargetFaces 128 = Classification.Input.caseFaces ⟨128, by decide⟩ ∧
-    (if 128 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨128, by decide⟩ := by
+    fanTargetFaces 128 = Input.caseFaces ⟨128, by decide⟩ ∧
+    (if 128 < 93 then 11 else 12) = Input.caseBoundary ⟨128, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget129_binding :
-    fanTargetFaces 129 = Classification.Input.caseFaces ⟨129, by decide⟩ ∧
-    (if 129 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨129, by decide⟩ := by
+    fanTargetFaces 129 = Input.caseFaces ⟨129, by decide⟩ ∧
+    (if 129 < 93 then 11 else 12) = Input.caseBoundary ⟨129, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget130_binding :
-    fanTargetFaces 130 = Classification.Input.caseFaces ⟨130, by decide⟩ ∧
-    (if 130 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨130, by decide⟩ := by
+    fanTargetFaces 130 = Input.caseFaces ⟨130, by decide⟩ ∧
+    (if 130 < 93 then 11 else 12) = Input.caseBoundary ⟨130, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget131_binding :
-    fanTargetFaces 131 = Classification.Input.caseFaces ⟨131, by decide⟩ ∧
-    (if 131 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨131, by decide⟩ := by
+    fanTargetFaces 131 = Input.caseFaces ⟨131, by decide⟩ ∧
+    (if 131 < 93 then 11 else 12) = Input.caseBoundary ⟨131, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget132_binding :
-    fanTargetFaces 132 = Classification.Input.caseFaces ⟨132, by decide⟩ ∧
-    (if 132 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨132, by decide⟩ := by
+    fanTargetFaces 132 = Input.caseFaces ⟨132, by decide⟩ ∧
+    (if 132 < 93 then 11 else 12) = Input.caseBoundary ⟨132, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget133_binding :
-    fanTargetFaces 133 = Classification.Input.caseFaces ⟨133, by decide⟩ ∧
-    (if 133 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨133, by decide⟩ := by
+    fanTargetFaces 133 = Input.caseFaces ⟨133, by decide⟩ ∧
+    (if 133 < 93 then 11 else 12) = Input.caseBoundary ⟨133, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget138_binding :
-    fanTargetFaces 138 = Classification.Input.caseFaces ⟨138, by decide⟩ ∧
-    (if 138 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨138, by decide⟩ := by
+    fanTargetFaces 138 = Input.caseFaces ⟨138, by decide⟩ ∧
+    (if 138 < 93 then 11 else 12) = Input.caseBoundary ⟨138, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget139_binding :
-    fanTargetFaces 139 = Classification.Input.caseFaces ⟨139, by decide⟩ ∧
-    (if 139 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨139, by decide⟩ := by
+    fanTargetFaces 139 = Input.caseFaces ⟨139, by decide⟩ ∧
+    (if 139 < 93 then 11 else 12) = Input.caseBoundary ⟨139, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget140_binding :
-    fanTargetFaces 140 = Classification.Input.caseFaces ⟨140, by decide⟩ ∧
-    (if 140 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨140, by decide⟩ := by
+    fanTargetFaces 140 = Input.caseFaces ⟨140, by decide⟩ ∧
+    (if 140 < 93 then 11 else 12) = Input.caseBoundary ⟨140, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget141_binding :
-    fanTargetFaces 141 = Classification.Input.caseFaces ⟨141, by decide⟩ ∧
-    (if 141 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨141, by decide⟩ := by
+    fanTargetFaces 141 = Input.caseFaces ⟨141, by decide⟩ ∧
+    (if 141 < 93 then 11 else 12) = Input.caseBoundary ⟨141, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget142_binding :
-    fanTargetFaces 142 = Classification.Input.caseFaces ⟨142, by decide⟩ ∧
-    (if 142 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨142, by decide⟩ := by
+    fanTargetFaces 142 = Input.caseFaces ⟨142, by decide⟩ ∧
+    (if 142 < 93 then 11 else 12) = Input.caseBoundary ⟨142, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget143_binding :
-    fanTargetFaces 143 = Classification.Input.caseFaces ⟨143, by decide⟩ ∧
-    (if 143 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨143, by decide⟩ := by
+    fanTargetFaces 143 = Input.caseFaces ⟨143, by decide⟩ ∧
+    (if 143 < 93 then 11 else 12) = Input.caseBoundary ⟨143, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget151_binding :
-    fanTargetFaces 151 = Classification.Input.caseFaces ⟨151, by decide⟩ ∧
-    (if 151 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨151, by decide⟩ := by
+    fanTargetFaces 151 = Input.caseFaces ⟨151, by decide⟩ ∧
+    (if 151 < 93 then 11 else 12) = Input.caseBoundary ⟨151, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget158_binding :
-    fanTargetFaces 158 = Classification.Input.caseFaces ⟨158, by decide⟩ ∧
-    (if 158 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨158, by decide⟩ := by
+    fanTargetFaces 158 = Input.caseFaces ⟨158, by decide⟩ ∧
+    (if 158 < 93 then 11 else 12) = Input.caseBoundary ⟨158, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget159_binding :
-    fanTargetFaces 159 = Classification.Input.caseFaces ⟨159, by decide⟩ ∧
-    (if 159 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨159, by decide⟩ := by
+    fanTargetFaces 159 = Input.caseFaces ⟨159, by decide⟩ ∧
+    (if 159 < 93 then 11 else 12) = Input.caseBoundary ⟨159, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget160_binding :
-    fanTargetFaces 160 = Classification.Input.caseFaces ⟨160, by decide⟩ ∧
-    (if 160 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨160, by decide⟩ := by
+    fanTargetFaces 160 = Input.caseFaces ⟨160, by decide⟩ ∧
+    (if 160 < 93 then 11 else 12) = Input.caseBoundary ⟨160, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget161_binding :
-    fanTargetFaces 161 = Classification.Input.caseFaces ⟨161, by decide⟩ ∧
-    (if 161 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨161, by decide⟩ := by
+    fanTargetFaces 161 = Input.caseFaces ⟨161, by decide⟩ ∧
+    (if 161 < 93 then 11 else 12) = Input.caseBoundary ⟨161, by decide⟩ := by
   constructor <;> rfl
 
 theorem fanTarget163_binding :
-    fanTargetFaces 163 = Classification.Input.caseFaces ⟨163, by decide⟩ ∧
-    (if 163 < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨163, by decide⟩ := by
+    fanTargetFaces 163 = Input.caseFaces ⟨163, by decide⟩ ∧
+    (if 163 < 93 then 11 else 12) = Input.caseBoundary ⟨163, by decide⟩ := by
   constructor <;> rfl
 
 /-- Every table entry is definitionally the original Fin-176 case and
     retains its original boundary count. -/
 theorem fanTarget_binding (n : ℕ) (h : n ∈ fanTargetIds) :
-    ∃ hn : n < 176, fanTargetFaces n = Classification.Input.caseFaces ⟨n, hn⟩ ∧
-      (if n < 93 then 11 else 12) = Classification.Input.caseBoundary ⟨n, hn⟩ := by
+    ∃ hn : n < 176, fanTargetFaces n = Input.caseFaces ⟨n, hn⟩ ∧
+      (if n < 93 then 11 else 12) = Input.caseBoundary ⟨n, hn⟩ := by
   simp only [fanTargetIds, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨by decide, fanTarget40_binding⟩
@@ -298,4 +298,4 @@ theorem fanTarget_binding (n : ℕ) (h : n ∈ fanTargetIds) :
   · exact ⟨by decide, fanTarget161_binding⟩
   · exact ⟨by decide, fanTarget163_binding⟩
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

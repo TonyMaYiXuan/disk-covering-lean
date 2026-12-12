@@ -15,10 +15,10 @@ and the final two.  Reflection is applied to a second physical realization
 when proving the five remaining independent centered intervals.
 -/
 
-namespace DiskCovering.N17.Candidate.Stages
+namespace DiskCovering.N17.Lower.Candidate.Stages
 
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 theorem initial_state (X : PhysicalRealization) : Input.state0.Holds (phase X.gap) := by
   have hs := X.gap_sum
@@ -52,7 +52,7 @@ theorem first_step (s : Fin 2)
   let child := Input.state ⟨s.val+1,by omega⟩
   have hfirst : ∀ X : PhysicalRealization, ∀ i : Fin 5,
       Contains (child.centered ⟨i.val,by omega⟩)
-        (Reflection.centered (phase X.gap) ⟨i.val,by omega⟩) := by
+        (DiskCovering.N17.Lower.Candidate.Reflection.centered (phase X.gap) ⟨i.val,by omega⟩) := by
     intro X i
     have hl := hclaims X (hparent X) ⟨2*i.val,by omega⟩
     have hh := hclaims X (hparent X) ⟨2*i.val+1,by omega⟩
@@ -104,16 +104,16 @@ theorem last_step
 This is an explicit semantic obligation, not a field in finite certificate
 data and not an assertion that the physical model has already supplied it. -/
 noncomputable def NecessaryRows (i : Fin 26) (X : PhysicalRealization) : Prop :=
-  (∀ k, ((AllData.input i).problem.leRow k).eval
-    (GramAffineBound.coordinates (fun j => (X.node j).1) (fun j => (X.node j).2) X.gap) ≤
-    ((AllData.input i).problem.leRow k).rhs) ∧
-  (∀ k, ((AllData.input i).problem.eqRow k).eval
-    (GramAffineBound.coordinates (fun j => (X.node j).1) (fun j => (X.node j).2) X.gap) =
-    ((AllData.input i).problem.eqRow k).rhs)
+  (∀ k, ((DiskCovering.N17.Lower.Candidate.AllData.input i).problem.leRow k).eval
+    (Energy.Graph.GramAffineBound.coordinates (fun j => (X.node j).1) (fun j => (X.node j).2) X.gap) ≤
+    ((DiskCovering.N17.Lower.Candidate.AllData.input i).problem.leRow k).rhs) ∧
+  (∀ k, ((DiskCovering.N17.Lower.Candidate.AllData.input i).problem.eqRow k).eval
+    (Energy.Graph.GramAffineBound.coordinates (fun j => (X.node j).1) (fun j => (X.node j).2) X.gap) =
+    ((DiskCovering.N17.Lower.Candidate.AllData.input i).problem.eqRow k).rhs)
 
 theorem claim_of_rows (i : Fin 26) (X : PhysicalRealization) (hrows : NecessaryRows i X) :
     (Input.claim i).Holds (phase X.gap) := by
-  exact AllChecks.target_bound i (fun j => (X.node j).1) (fun j => (X.node j).2)
+  exact DiskCovering.N17.Lower.Candidate.AllChecks.target_bound i (fun j => (X.node j).1) (fun j => (X.node j).2)
     X.gap hrows.1 hrows.2 X.norm
 
 def parentIndex (i : Fin 26) : Fin 4 :=
@@ -122,7 +122,7 @@ def parentIndex (i : Fin 26) : Fin 4 :=
 /-- Bind the stage used by the proof to the parent recorded by the actual
 per-objective source view. No child bound is available within a stage. -/
 theorem actual_parent_binding : ∀ i : Fin 26,
-    (parentIndex i).val = AllData.parentStages.getD i.val 0 := by
+    (parentIndex i).val = DiskCovering.N17.Lower.Candidate.AllData.parentStages.getD i.val 0 := by
   native_decide
 
 theorem first_parent_index (s : Fin 2) (k : Fin 12) :
@@ -139,7 +139,7 @@ theorem final_box_of_rows
     (hrows : ∀ i : Fin 26, ∀ X : PhysicalRealization,
       (Input.state (parentIndex i)).Holds (phase X.gap) → NecessaryRows i X)
     (X : PhysicalRealization) :
-    Localization.PhaseBox (fun i : Fin 11 => phase X.gap i.succ) := by
+    DiskCovering.N17.Lower.Candidate.Localization.PhaseBox (fun i : Fin 11 => phase X.gap i.succ) := by
   have h0 : ∀ X : PhysicalRealization, (Input.state 0).Holds (phase X.gap) := initial_state
   have hstep (s : Fin 2) (Y : PhysicalRealization)
       (hy : (Input.state ⟨s.val,by omega⟩).Holds (phase Y.gap)) (k : Fin 12) :
@@ -163,4 +163,4 @@ theorem final_box_of_rows
   have he := Input.final_phase_binding i
   simpa only [Contains,he.1,he.2] using h
 
-end DiskCovering.N17.Candidate.Stages
+end DiskCovering.N17.Lower.Candidate.Stages

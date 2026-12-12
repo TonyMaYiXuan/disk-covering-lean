@@ -7,8 +7,11 @@ meta import DiskCovering.N26.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.Metric
-open B16Uniform Candidate Candidate.Response Classification.Uniform Exact.FiniteBitset Exact.IntegerDifferenceClosure
+namespace DiskCovering.N26.Lower.B16.CapWords.Residual.B16Ring.Metric
+open Ring.Residual.B16Ring.Metric (D0 Faces ball closed consistent cost cut ends fee groups initial path)
+open Ring.Residual.B16Ring (checked)
+open DiskCovering.Geometry.Basic (length)
+open Uniform.Residual.B16Uniform DiskCovering.N26.Lower.Candidate Candidate.Response Classification.Uniform DiskCovering.Exact.Certificate.FiniteBitset DiskCovering.Exact.Root.IntegerDifferenceClosure
 
 def encode (s : Finset Center) : Nat :=
   foldUnion s (fun i => 2 ^ i.val)
@@ -17,7 +20,7 @@ private theorem members_encode (s : Finset Center) : members 26 (encode s) = s :
   apply Finset.ext
   intro i
   rw [mem_members, encode, mem_foldUnion]
-  simp only [Exact.FiniteBitset.mem, Nat.testBit_two_pow, decide_eq_true_eq]
+  simp only [DiskCovering.Exact.Certificate.FiniteBitset.mem, Nat.testBit_two_pow, decide_eq_true_eq]
   exact ⟨fun ⟨j, hj, eq⟩ => (Fin.ext eq) ▸ hj, fun h => ⟨i, h, rfl⟩⟩
 
 theorem encode_injective : Function.Injective encode := by
@@ -86,7 +89,7 @@ private theorem ballBits_eq (fs : Faces) (i : Anchor) (n : Nat) :
 
 private def initialBits (gs : List Nat) :=
   let endpoints := Vector.ofFn (fun i : Anchor => encode (ends i))
-  let balls := FiniteTable.materialize (fun i (n : Fin 4) => ballBits gs (endpoints.get i) n.val)
+  let balls := DiskCovering.Exact.Certificate.FiniteTable.materialize (fun i (n : Fin 4) => ballBits gs (endpoints.get i) n.val)
   matrixOfFn (B:=16) fun i j =>
     let k := (relative i j).val
     let raw := min D0 (k*fee 0)
@@ -97,7 +100,7 @@ private def initialBits (gs : List Nat) :=
     (cut : Int) - (if j < i then D0 else 0)
 
 private theorem initialBits_eq (fs : Faces) : initialBits ((groups fs).map encode) = initial fs := by
-  simp only [initialBits, initial, FiniteTable.materialize_get, FiniteTable.vector_get_ofFn,
+  simp only [initialBits, initial, DiskCovering.Exact.Certificate.FiniteTable.materialize_get, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,
     meets_eq, ballBits_eq, members_encode, cut, path]
 
 private def diag (m : Array (Array Int)) : Bool :=
@@ -195,15 +198,15 @@ theorem consistentMasks_eq (fs : Faces) :
     (initialBits_eq fs)).trans output)
 
 def consistentMasksFast (gs : List Nat) : Bool :=
-  N26.NativeKernel.metricConsistentGroups (gs.map Nat.toUInt32).toArray
+  DiskCovering.N26.Lower.NativeKernel.metricConsistentGroups (gs.map Nat.toUInt32).toArray
 
 private theorem mask26_testBit (k : Nat) :
-    N26.NativeKernel.mask26.toNat.testBit k = decide (k < 26) := by
-  have hm : N26.NativeKernel.mask26.toNat = 2 ^ 26 - 1 := by decide
+    DiskCovering.N26.Lower.NativeKernel.mask26.toNat.testBit k = decide (k < 26) := by
+  have hm : DiskCovering.N26.Lower.NativeKernel.mask26.toNat = 2 ^ 26 - 1 := by decide
   rw [hm, Nat.testBit_two_pow_sub_one]
 
 private theorem u32_mask26_toNat (g : Nat) :
-    (g.toUInt32 &&& N26.NativeKernel.mask26).toNat = g % 2 ^ 26 := by
+    (g.toUInt32 &&& DiskCovering.N26.Lower.NativeKernel.mask26).toNat = g % 2 ^ 26 := by
   apply Nat.eq_of_testBit_eq
   intro k
   rw [UInt32.toNat_and, Nat.testBit_and, mask26_testBit, Nat.testBit_mod_two_pow,
@@ -250,7 +253,7 @@ private theorem u32_bne_zero_eq_meets (u v : UInt32) (a b : Nat)
     rfl
 
 private theorem endMask_mod_eq (i : Anchor) :
-    (N26.NativeKernel.endMask i.val).toNat = encode (ends i) % 2 ^ 26 := by
+    (DiskCovering.N26.Lower.NativeKernel.endMask i.val).toNat = encode (ends i) % 2 ^ 26 := by
   have hshl : ∀ a : Nat, a < 26 → ((1 : UInt32) <<< a.toUInt32).toNat = 2 ^ a := by
     intro a ha
     have ha32 : a < 32 := by omega
@@ -265,7 +268,7 @@ private theorem endMask_mod_eq (i : Anchor) :
     fin_cases i <;> decide
   apply Nat.eq_of_testBit_eq
   intro k
-  rw [N26.NativeKernel.endMask, UInt32.toNat_or, Nat.testBit_or,
+  rw [DiskCovering.N26.Lower.NativeKernel.endMask, UInt32.toNat_or, Nat.testBit_or,
     hshl i.val (by have := i.isLt; omega),
     hshl ((i.val + 1) % 16) (by have := Nat.mod_lt (i.val + 1) (by decide : 0 < 16); omega),
     Nat.testBit_two_pow, Nat.testBit_two_pow, Nat.testBit_mod_two_pow]
@@ -299,13 +302,13 @@ private theorem endMask_mod_eq (i : Anchor) :
 
 private theorem ballStep_groups_mod (gs : List Nat) (u : UInt32) (a : Nat)
     (hu : u.toNat = a % 2 ^ 26) :
-    (N26.NativeKernel.ballStep ((gs.map Nat.toUInt32).toArray.map (· &&& N26.NativeKernel.mask26)) u).toNat =
+    (DiskCovering.N26.Lower.NativeKernel.ballStep ((gs.map Nat.toUInt32).toArray.map (· &&& DiskCovering.N26.Lower.NativeKernel.mask26)) u).toNat =
       (spread gs a) % 2 ^ 26 := by
-  unfold N26.NativeKernel.ballStep spread
+  unfold DiskCovering.N26.Lower.NativeKernel.ballStep spread
   rw [← Array.foldl_toList, Array.toList_map, List.toList_toArray, List.map_map]
   have hfold : ∀ (xs : List Nat) (accU : UInt32) (accN : Nat),
       accU.toNat = accN % 2 ^ 26 →
-      ((xs.map (fun g => g.toUInt32 &&& N26.NativeKernel.mask26)).foldl
+      ((xs.map (fun g => g.toUInt32 &&& DiskCovering.N26.Lower.NativeKernel.mask26)).foldl
         (fun acc g => if (u &&& g) != 0 then acc ||| g else acc) accU).toNat =
       (xs.foldl (fun out b => if meets a b then out ||| b else out) accN) % 2 ^ 26 := by
     intro xs
@@ -314,23 +317,23 @@ private theorem ballStep_groups_mod (gs : List Nat) (u : UInt32) (a : Nat)
     | cons x rest ih =>
       intro accU accN hacc
       simp only [List.map_cons, List.foldl_cons]
-      have hm : ((u &&& (x.toUInt32 &&& N26.NativeKernel.mask26)) != 0) = meets a x :=
+      have hm : ((u &&& (x.toUInt32 &&& DiskCovering.N26.Lower.NativeKernel.mask26)) != 0) = meets a x :=
         u32_bne_zero_eq_meets u _ a x hu (u32_mask26_toNat x)
       rw [hm]
       cases meets a x
       · exact ih accU accN hacc
-      · exact ih (accU ||| (x.toUInt32 &&& N26.NativeKernel.mask26)) (accN ||| x)
+      · exact ih (accU ||| (x.toUInt32 &&& DiskCovering.N26.Lower.NativeKernel.mask26)) (accN ||| x)
           (u32_mod_or accU _ accN x hacc (u32_mask26_toNat x))
   exact hfold gs u a hu
 
 private theorem ballsForAnchor_groups_mod (gs : List Nat) (i : Anchor) :
-    let gArr := (gs.map Nat.toUInt32).toArray.map (· &&& N26.NativeKernel.mask26)
-    let b := N26.NativeKernel.ballsForAnchor gArr i.val
+    let gArr := (gs.map Nat.toUInt32).toArray.map (· &&& DiskCovering.N26.Lower.NativeKernel.mask26)
+    let b := DiskCovering.N26.Lower.NativeKernel.ballsForAnchor gArr i.val
     b.1.toNat = ballBits gs (encode (ends i)) 0 % 2 ^ 26 ∧
     b.2.1.toNat = ballBits gs (encode (ends i)) 1 % 2 ^ 26 ∧
     b.2.2.1.toNat = ballBits gs (encode (ends i)) 2 % 2 ^ 26 ∧
     b.2.2.2.toNat = ballBits gs (encode (ends i)) 3 % 2 ^ 26 := by
-  have h0 : (N26.NativeKernel.endMask i.val).toNat = ballBits gs (encode (ends i)) 0 % 2 ^ 26 :=
+  have h0 : (DiskCovering.N26.Lower.NativeKernel.endMask i.val).toNat = ballBits gs (encode (ends i)) 0 % 2 ^ 26 :=
     endMask_mod_eq i
   have h1 := ballStep_groups_mod gs _ _ h0
   have h2 := ballStep_groups_mod gs _ _ h1
@@ -338,10 +341,10 @@ private theorem ballsForAnchor_groups_mod (gs : List Nat) (i : Anchor) :
   exact ⟨h0, h1, h2, h3⟩
 
 private theorem cut_fold_bits_eq (raw : Nat) (p0 p1 p2 p3 : Bool) :
-    (let a0 := if p0 then min raw (N26.NativeKernel.metricFee 0) else raw
-     let a1 := if p1 then min a0 (N26.NativeKernel.metricFee 1) else a0
-     let a2 := if p2 then min a1 (N26.NativeKernel.metricFee 2) else a1
-     if p3 then min a2 (N26.NativeKernel.metricFee 3) else a2) =
+    (let a0 := if p0 then min raw (DiskCovering.N26.Lower.NativeKernel.metricFee 0) else raw
+     let a1 := if p1 then min a0 (DiskCovering.N26.Lower.NativeKernel.metricFee 1) else a0
+     let a2 := if p2 then min a1 (DiskCovering.N26.Lower.NativeKernel.metricFee 2) else a1
+     if p3 then min a2 (DiskCovering.N26.Lower.NativeKernel.metricFee 3) else a2) =
     ((List.finRange 4).filter fun n =>
       match n.val with | 0 => p0 | 1 => p1 | 2 => p2 | _ => p3).foldl (fun a n => min a (fee n)) raw := by
   have hr4 : List.finRange 4 = [0, 1, 2, 3] := by decide
@@ -349,14 +352,14 @@ private theorem cut_fold_bits_eq (raw : Nat) (p0 p1 p2 p3 : Bool) :
   cases p0 <;> cases p1 <;> cases p2 <;> cases p3 <;> rfl
 
 private theorem metricInitialGroups_eq (gs : List Nat) :
-    N26.NativeKernel.metricInitialGroups (gs.map Nat.toUInt32).toArray = initialBits gs := by
-  unfold N26.NativeKernel.metricInitialGroups initialBits matrixOfFn
+    DiskCovering.N26.Lower.NativeKernel.metricInitialGroups (gs.map Nat.toUInt32).toArray = initialBits gs := by
+  unfold DiskCovering.N26.Lower.NativeKernel.metricInitialGroups initialBits matrixOfFn
   dsimp only
   apply congrArg (@Array.ofFn _ 16)
   funext i
   have hi : i.val < (Array.ofFn (n := 16) fun a =>
-      N26.NativeKernel.ballsForAnchor
-        ((gs.map Nat.toUInt32).toArray.map (· &&& N26.NativeKernel.mask26)) a.val).size := by
+      DiskCovering.N26.Lower.NativeKernel.ballsForAnchor
+        ((gs.map Nat.toUInt32).toArray.map (· &&& DiskCovering.N26.Lower.NativeKernel.mask26)) a.val).size := by
     simp [i.isLt]
   rw [getElem!_pos _ i.val hi, Array.getElem_ofFn]
   apply congrArg (@Array.ofFn _ 16)
@@ -367,15 +370,15 @@ private theorem metricInitialGroups_eq (gs : List Nat) :
   have hp1 := u32_bne_zero_eq_meets _ _ _ _ hb.2.1 hej
   have hp2 := u32_bne_zero_eq_meets _ _ _ _ hb.2.2.1 hej
   have hp3 := u32_bne_zero_eq_meets _ _ _ _ hb.2.2.2 hej
-  have hcut : N26.NativeKernel.cutFromBalls
-      (N26.NativeKernel.ballsForAnchor
-        ((gs.map Nat.toUInt32).toArray.map (· &&& N26.NativeKernel.mask26)) i.val) i.val j.val =
+  have hcut : DiskCovering.N26.Lower.NativeKernel.cutFromBalls
+      (DiskCovering.N26.Lower.NativeKernel.ballsForAnchor
+        ((gs.map Nat.toUInt32).toArray.map (· &&& DiskCovering.N26.Lower.NativeKernel.mask26)) i.val) i.val j.val =
       (if (relative i j).val ≤ 8 then
         ((List.finRange 4).filter fun n =>
           meets (ballBits gs (encode (ends i)) n.val) (encode (ends j))).foldl
             (fun a n => min a (fee n)) (min D0 ((relative i j).val * fee 0))
        else min D0 ((relative i j).val * fee 0)) := by
-    have hfee0 : fee 0 = N26.NativeKernel.metricFee 0 := rfl
+    have hfee0 : fee 0 = DiskCovering.N26.Lower.NativeKernel.metricFee 0 := rfl
     have hpred : (fun n : Fin 4 => match n.val with
         | 0 => meets (ballBits gs (encode (ends i)) 0) (encode (ends j))
         | 1 => meets (ballBits gs (encode (ends i)) 1) (encode (ends j))
@@ -383,25 +386,25 @@ private theorem metricInitialGroups_eq (gs : List Nat) :
         | _ => meets (ballBits gs (encode (ends i)) 3) (encode (ends j))) =
         (fun n : Fin 4 => meets (ballBits gs (encode (ends i)) n.val) (encode (ends j))) := by
       funext n; fin_cases n <;> rfl
-    unfold N26.NativeKernel.cutFromBalls
-    simp only [relative, N26.NativeKernel.metricD0, D0, hfee0, hp0, hp1, hp2, hp3]
+    unfold DiskCovering.N26.Lower.NativeKernel.cutFromBalls
+    simp only [relative, DiskCovering.N26.Lower.NativeKernel.metricD0, D0, hfee0, hp0, hp1, hp2, hp3]
     by_cases hle : (j.val + 16 - i.val) % 16 ≤ 8
     · simp only [hle, ↓reduceIte]
       rw [cut_fold_bits_eq, hpred]
     · simp only [hle, ↓reduceIte]
-  simp only [FiniteTable.materialize_get, FiniteTable.vector_get_ofFn]
+  simp only [DiskCovering.Exact.Certificate.FiniteTable.materialize_get, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
   rw [hcut]
   by_cases hji : j < i
   · have hji' : j.val < i.val := hji
-    simp only [hji, hji', ↓reduceIte, N26.NativeKernel.metricD0Int, D0]
+    simp only [hji, hji', ↓reduceIte, DiskCovering.N26.Lower.NativeKernel.metricD0Int, D0]
     rfl
   · have hji' : ¬ j.val < i.val := hji
     simp only [hji, hji', ↓reduceIte]
     rfl
 
 private theorem relax16_eq_bits (fallback : Int) (M : Array (Array Int)) (k : Anchor) :
-    N26.NativeKernel.relax16 fallback M k.val = relax fallback M k := by
-  unfold N26.NativeKernel.relax16 relax matrixOfFn matrixGet
+    DiskCovering.N26.Lower.NativeKernel.relax16 fallback M k.val = relax fallback M k := by
+  unfold DiskCovering.N26.Lower.NativeKernel.relax16 relax matrixOfFn matrixGet
   apply congrArg (@Array.ofFn _ 16)
   funext i
   dsimp only
@@ -417,28 +420,28 @@ private theorem finRange16_drop_cons_bits (r : Nat) (hr : r + 1 ≤ 16) :
   congr 1; congr 1; omega
 
 private theorem closeFrom16Aux_eq_bits (fallback : Int) (r : Nat) (hr : r ≤ 16) (M : Array (Array Int)) :
-    N26.NativeKernel.closeFrom16Aux fallback r M =
+    DiskCovering.N26.Lower.NativeKernel.closeFrom16Aux fallback r M =
       ((List.finRange 16).drop (16 - r)).foldl (relax fallback) M := by
   induction r generalizing M with
   | zero =>
     have hnil : (List.finRange 16).drop 16 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.closeFrom16Aux, Nat.sub_zero, hnil, List.foldl_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.closeFrom16Aux, Nat.sub_zero, hnil, List.foldl_nil]
   | succ r ih =>
-    rw [N26.NativeKernel.closeFrom16Aux, finRange16_drop_cons_bits r hr, List.foldl_cons,
+    rw [DiskCovering.N26.Lower.NativeKernel.closeFrom16Aux, finRange16_drop_cons_bits r hr, List.foldl_cons,
       ← relax16_eq_bits fallback M ⟨16 - (r + 1), by omega⟩]
     exact ih (by omega) _
 
 private theorem checkDiag16Aux_eq_bits (M : Array (Array Int)) (r : Nat) (hr : r ≤ 16) :
-    N26.NativeKernel.checkDiag16Aux M r =
+    DiskCovering.N26.Lower.NativeKernel.checkDiag16Aux M r =
       ((List.finRange 16).drop (16 - r)).all fun i => decide (0 ≤ matrixGet D0 M i i) := by
   induction r with
   | zero =>
     have hnil : (List.finRange 16).drop 16 = [] := List.drop_eq_nil_of_le (by simp)
-    simp only [N26.NativeKernel.checkDiag16Aux, Nat.sub_zero, hnil, List.all_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.checkDiag16Aux, Nat.sub_zero, hnil, List.all_nil]
   | succ r ih =>
-    rw [N26.NativeKernel.checkDiag16Aux, finRange16_drop_cons_bits r hr, List.all_cons, ih (by omega)]
+    rw [DiskCovering.N26.Lower.NativeKernel.checkDiag16Aux, finRange16_drop_cons_bits r hr, List.all_cons, ih (by omega)]
     apply congrArg (· && _)
-    simp only [N26.NativeKernel.matGet16, N26.NativeKernel.metricD0Int, matrixGet, D0,
+    simp only [DiskCovering.N26.Lower.NativeKernel.matGet16, DiskCovering.N26.Lower.NativeKernel.metricD0Int, matrixGet, D0,
       Array.getD_eq_getD_getElem?]
     rfl
 
@@ -449,10 +452,10 @@ private theorem consistentMasksFast_eq (gs : List Nat) :
         diag ((List.finRange 16).foldl (relax D0) m) :=
     (congrArg (fun b => !shortNegative m && b) (closeEarly_eq (List.finRange 16) m)).trans
       (retainUnlessFalse _ _ (shortNegative_fails m))
-  unfold consistentMasksFast N26.NativeKernel.metricConsistentGroups
-    N26.NativeKernel.metricCloseFrom16 consistentMasks
+  unfold consistentMasksFast DiskCovering.N26.Lower.NativeKernel.metricConsistentGroups
+    DiskCovering.N26.Lower.NativeKernel.metricCloseFrom16 consistentMasks
   rw [checked, checkDiag16Aux_eq_bits _ 16 (le_refl 16),
-    closeFrom16Aux_eq_bits N26.NativeKernel.metricD0Int 16 (le_refl 16),
+    closeFrom16Aux_eq_bits DiskCovering.N26.Lower.NativeKernel.metricD0Int 16 (le_refl 16),
     metricInitialGroups_eq gs]
   simp only [Nat.sub_self, List.drop_zero, diag]
   rfl
@@ -461,4 +464,4 @@ private theorem consistentMasksFast_eq (gs : List Nat) :
   funext gs
   exact (consistentMasksFast_eq gs).symm
 
-end DiskCovering.N26.Residual.B16Ring.Metric
+end DiskCovering.N26.Lower.B16.CapWords.Residual.B16Ring.Metric

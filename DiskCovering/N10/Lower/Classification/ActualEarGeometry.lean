@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N10.Lower.Classification.ActualCentralGaps
-public import DiskCovering.N10.Lower.Ear.EarDeletionWeights
+public import DiskCovering.N10.Lower.Classification.Ear.EarDeletionWeights
 public import DiskCovering.N10.Lower.Geometry.EarAngleTransport
 
 @[expose] public section
@@ -18,16 +18,19 @@ All EarGeometry fields are derived; no angle, area, gap, fan, or ears-count
 assumption is added to the actual normalized cover and its boundary cycle.
 -/
 
-namespace DiskCovering.N10.ActualEarGeometry
+namespace DiskCovering.N10.Lower.Classification.ActualEarGeometry
+open Root (radius radius_coarse_bounds)
+open DiskCovering.Geometry.Basic (length vadd vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
-open DiskCovering.RadialNormalization DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
-open DiskCovering.UnitDiskVoronoi.RadialWheelTransport
-open DiskCovering.UnitDiskVoronoi.RadialFanAngles
-open DiskCovering.WheelTriangleGeometry DiskCovering.FiniteWheelArea
-open DiskCovering.EarAngleTransport DiskCovering.FiniteEarArea
-open ActualOuterFaces ActualCentralGaps OuterFaceClassification EarDeletion EarDeletionWeights
+open DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport
+open DiskCovering.N10.Lower.Geometry.UnitDiskVoronoi.RadialFanAngles
+open DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.Geometry.Wheel.FiniteWheelArea
+open DiskCovering.N10.Lower.Geometry.EarAngleTransport DiskCovering.N10.Lower.Energy.FiniteEarArea
+open DiskCovering.N10.Lower.Classification.ActualOuterFaces DiskCovering.N10.Lower.Classification.ActualCentralGaps DiskCovering.N10.Lower.Classification.OuterFaceClassification Ear.EarDeletion Ear.EarDeletionWeights
 open scoped BigOperators
 noncomputable section
 
@@ -103,7 +106,7 @@ def arcHalf {centers : Fin 10 → Point} (C : BoundaryCycle centers) (hcount : C
     (l : Fin 9) : ℝ := C.halfArc (cycleIndex C hcount l)
 
 theorem arcStart_next {centers : Fin 10 → Point} (C : BoundaryCycle centers) (hcount : C.count = 9)
-    (l : Fin 9) : arcStart C hcount (OuterFaceClassification.next l) = arcEnd C hcount l := by
+    (l : Fin 9) : arcStart C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next l) = arcEnd C hcount l := by
   unfold arcStart arcEnd
   rw [cycleIndex_next]
   exact (C.switch_eq_next_start (cycleIndex C hcount l)).symm
@@ -146,11 +149,11 @@ def boundaryData {centers : Fin 10 → Point} (C : BoundaryCycle centers) (hcoun
     arcMid := fun i => arcMiddle C hcount (label (ears C hcount) (reverseIndex i))
     halfArc := fun i => arcHalf C hcount (label (ears C hcount) (reverseIndex i))
     gapMid := fun i => if i ∈ clockwiseEars (ears C hcount) (count_pos C hcount h) then
-      arcMiddle C hcount (OuterFaceClassification.next
+      arcMiddle C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next
         (label (ears C hcount) (previousReversal (count_pos C hcount h) i))) else
       arcStart C hcount (label (ears C hcount) (reverseIndex i))
     gapHalfArc := fun i => if i ∈ clockwiseEars (ears C hcount) (count_pos C hcount h) then
-      arcHalf C hcount (OuterFaceClassification.next
+      arcHalf C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next
         (label (ears C hcount) (previousReversal (count_pos C hcount h) i))) else 0
     ears := clockwiseEars (ears C hcount) (count_pos C hcount h) }
 
@@ -180,13 +183,13 @@ theorem boundaryData_geometry {centers : Fin 10 → Point}
   have hgaplabels (i : Fin (count C hcount)) :
       label (ears C hcount) (reverseIndex i) =
         if i ∈ clockwiseEars (ears C hcount) hq then
-          OuterFaceClassification.next (OuterFaceClassification.next
+          DiskCovering.N10.Lower.Classification.OuterFaceClassification.next (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next
             (label (ears C hcount) (previousReversal hq i))) else
-          OuterFaceClassification.next (label (ears C hcount) (previousReversal hq i)) := by
+          DiskCovering.N10.Lower.Classification.OuterFaceClassification.next (label (ears C hcount) (previousReversal hq i)) := by
     rw [clockwise_successor_label C hcount h]
     unfold skipNext
     have hm : i ∈ clockwiseEars (ears C hcount) hq ↔
-        OuterFaceClassification.next (label (ears C hcount) (previousReversal hq i)) ∈ ears C hcount := by
+        DiskCovering.N10.Lower.Classification.OuterFaceClassification.next (label (ears C hcount) (previousReversal hq i)) ∈ ears C hcount := by
       simpa [earIndices] using mem_clockwiseEars (ears C hcount) hq i
     simp only [hm]
   refine {
@@ -254,7 +257,7 @@ theorem boundaryData_geometry {centers : Fin 10 → Point}
     simp only [boundaryData, ite_eq_right hi]
   · change (∑ i, arcHalf C hcount (label (ears C hcount) (reverseIndex i))) +
         (∑ i, if i ∈ clockwiseEars (ears C hcount) hq then
-          arcHalf C hcount (OuterFaceClassification.next
+          arcHalf C hcount (DiskCovering.N10.Lower.Classification.OuterFaceClassification.next
             (label (ears C hcount) (previousReversal hq i))) else 0) = Real.pi
     exact (clockwise_arc_sum hsep hq (arcHalf C hcount)).trans (arcHalf_sum C hcount)
   · intro i
@@ -284,4 +287,4 @@ theorem exists_ear_geometry {centers : Fin 10 → Point}
       (boundaryData_geometry C hcount h central hlabels)
 
 end
-end DiskCovering.N10.ActualEarGeometry
+end DiskCovering.N10.Lower.Classification.ActualEarGeometry

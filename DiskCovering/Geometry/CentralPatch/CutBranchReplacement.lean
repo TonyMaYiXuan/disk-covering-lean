@@ -13,9 +13,11 @@ closed cover by the original cells.  Thus no generic path perturbation,
 new Voronoi diagram, or transfer of adjacency after deleting disks is used.
 -/
 
-namespace DiskCovering.CutBranchReplacement
+namespace DiskCovering.Geometry.CentralPatch.CutBranchReplacement
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount StarBoundaryCover
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.StarBoundaryCover
 open scoped Classical
 noncomputable section
 
@@ -33,10 +35,10 @@ theorem region_replacement {n : ℕ} [NeZero n] {c : Fin n → Point} {r L : ℝ
   by_contra! hfar
   let A := cellUnion c T
   let B := cellUnion c (interiorSites c \ T)
-  let K := DiskBypass.region L r (c s)
+  let K := DiskCovering.Geometry.CentralPatch.DiskBypass.region L r (c s)
   have hA : IsClosed A := (cellUnion_isCompact c T).isClosed
   have hB : IsClosed B := (cellUnion_isCompact c (interiorSites c \ T)).isClosed
-  have hK : IsPreconnected K := (DiskBypass.path_connected hc.1 hs).isConnected.2
+  have hK : IsPreconnected K := (DiskCovering.Geometry.CentralPatch.DiskBypass.path_connected hc.1 hs).isConnected.2
   have hxK : x∈K := by
     refine ⟨?_,hfar⟩
     nlinarith [length_sq x,length_nonneg x]
@@ -98,4 +100,4 @@ theorem branch_replacement {n : ℕ} [NeZero n] {c : Fin n → Point} {r L : ℝ
 
 
 end
-end DiskCovering.CutBranchReplacement
+end DiskCovering.Geometry.CentralPatch.CutBranchReplacement

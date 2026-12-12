@@ -16,10 +16,10 @@ remove that owner's responsibility arc from any network budget.
 Voronoi annulus is proved separately, rather than assumed by the lower goal.
 -/
 
-namespace DiskCovering.N22.Residual.D3Shape
+namespace DiskCovering.N22.Lower.Residual.D3Shape
 
-open Classification UnitDiskVoronoi FiniteDirectedCycles
-open Certificates ActualNetworkTransport ArcCertificateTransport CombinatorialCoverage
+open DiskCovering.N22.Lower.Classification Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N22.Lower.Certificates Certificates.ActualNetworkTransport Certificates.ArcCertificateTransport Certificates.CombinatorialCoverage
 open scoped BigOperators
 
 def next7 : Fin 7 → Fin 7 := finRotate 7
@@ -235,7 +235,7 @@ def actualData {T : CheckedInterface} (site : Fin T.centers → SiteLabel)
     | inner i => simp [hs,endpointGood] at h
     | outer o =>
         simp only [eval]
-        apply BoundaryPinTransport.endpoint_of_residue
+        apply Certificates.BoundaryPinTransport.endpoint_of_residue
         simpa only [hs,endpointGood,Fin.val_cast,E.boundary_count] using h
 
 theorem actualData_layout {T : CheckedInterface} (S : Scheme T)
@@ -251,4 +251,4 @@ theorem actualData_layout {T : CheckedInterface} (S : Scheme T)
 
 end Physical
 end
-end DiskCovering.N22.Residual.D3Shape
+end DiskCovering.N22.Lower.Residual.D3Shape

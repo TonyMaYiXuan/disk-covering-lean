@@ -8,9 +8,9 @@ public import DiskCovering.N23.Lower.Classification.EarSevenBudget
 A designated physical patch is position 0 and its adjacent patch is
 position 1. Rotation and reversal reorder only the original faces.
 No graph catalogue, replacement triangulation or scalar premise is used. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget FiniteCyclicList FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteCyclicList DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -216,7 +216,7 @@ theorem ports_ne (i : Fin 5) : C.incoming i≠C.outgoing i := by
   have he : C.face ((finRotate 5).symm i)=C.face (finRotate 5 i) := by
     rw [←C.incoming_face i,←C.outgoing_face i,h]
   have hi:=C.face.injective he
-  apply FiniteCyclicList.rotate_twice_ne (by decide : 3≤5) i
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne (by decide : 3≤5) i
   rw [←hi,Equiv.apply_symm_apply]
 
 theorem port_cases (i : Fin 5) (j : Fin 2) :
@@ -302,5 +302,5 @@ theorem patch_mate_position (fP : PatchFace D S) (jC jP : Fin 2)
 end CapAdjacentCycle
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 

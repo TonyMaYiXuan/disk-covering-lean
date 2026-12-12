@@ -1,12 +1,12 @@
 module
 
 public import DiskCovering.N18.Lower.Candidate.Tree
-public import DiskCovering.N18.Lower.Forest.DirectData
+public import DiskCovering.N18.Lower.Residual.DirectData
 
 @[expose] public section
 
-namespace DiskCovering.N18.Candidate
-open Forest
+namespace DiskCovering.N18.Lower.Candidate
+open Residual.Forest
 
 /-- The candidate uses the same discrete tree and domain interpreter as the
 noncandidate forest. Its leaf reader keeps force and LOCAL leaves distinct. -/
@@ -24,6 +24,6 @@ def emptyCandidate : CandidateRecord :=
     .empty ⟨fun _ => 0, fun _ => 0⟩ ⟨fun _ => 0, fun _ => 0⟩ 0⟩
 
 theorem emptyCandidate_rejected : emptyCandidate.check = false := by
-  simp [CandidateRecord.check, emptyCandidate, Graph.check]
+  simp [CandidateRecord.check, emptyCandidate, Residual.Forest.Graph.check]
 
-end DiskCovering.N18.Candidate
+end DiskCovering.N18.Lower.Candidate

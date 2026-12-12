@@ -18,31 +18,33 @@ No origin-star root degree, patch count, cap count, complete charge
 premise, or independent phase resource is used.  The original signed
 turns are retained, including possible negative individual turns.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq vsub)
 
-open UnitDiskVoronoi VoronoiAnnulusLink SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 def centralRimTurn (i : Fin D.centralBoundary.size) : ℝ :=
-  SignedAngle.turn (D.center (D.centralBoundary.vertex i))
+  DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (D.centralBoundary.vertex i))
     (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))
 
 theorem centralRimTurn_sum : (∑ i, D.centralRimTurn i)=1 := D.central_turn_one
 
 /-- One original rim edge at its own physical support arc. -/
 theorem centralRimTurn_le_normal (i : Fin D.centralBoundary.size) :
-    D.centralRimTurn i≤pricedEnvelope .E U 0 (D.arc (D.supportOwner i)) := by
+    D.centralRimTurn i≤pricedEnvelope .E U 0 ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)) := by
   have hv : D.centralRimTurn i≤
       viewShare (D.center (D.centralBoundary.vertex i))
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i))) :=
-    (le_abs_self _).trans_eq (SignedAngle.abs_turn _ _)
+    (le_abs_self _).trans_eq (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
   have he := EarStar.rim_E D i
   have hphase : EarStar.phaseOf (D.center (D.centralBoundary.vertex i))
       (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))∈
-        Set.Icc (0 : ℝ) (1/2) := Geometry.NNGeometry.phase_mem U_pos _ _
-  have hmax := Geometry.EarCurvature.pricedEnvelope_maximum .E
+        Set.Icc (0 : ℝ) (1/2) := DiskCovering.N23.Lower.Geometry.NNGeometry.phase_mem U_pos _ _
+  have hmax := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (D.physical_arc (D.supportOwner i))
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10)) hphase
   simp only [zero_mul,sub_zero] at hmax
@@ -53,12 +55,12 @@ theorem centralRimTurn_le_sixth (i : Fin D.centralBoundary.size) :
   have hv : D.centralRimTurn i≤
       viewShare (D.center (D.centralBoundary.vertex i))
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i))) :=
-    (le_abs_self _).trans_eq (SignedAngle.abs_turn _ _)
+    (le_abs_self _).trans_eq (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
   have he := EarStar.rim_E D i
   have hphase : EarStar.phaseOf (D.center (D.centralBoundary.vertex i))
       (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))∈
-        Set.Icc (0 : ℝ) (1/2) := Geometry.NNGeometry.phase_mem U_pos _ _
-  exact hv.trans (he.trans (Geometry.AdjacentCapLensPrice.normal_le_sixth
+        Set.Icc (0 : ℝ) (1/2) := DiskCovering.N23.Lower.Geometry.NNGeometry.phase_mem U_pos _ _
+  exact hv.trans (he.trans (DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice.normal_le_sixth
     (D.physical_arc (D.supportOwner i)) hphase))
 
 private theorem rim_owner_rod (i : Fin D.centralBoundary.size) {v : Fin D.m}
@@ -84,7 +86,7 @@ half-plane is supplied internally by the three real radius-2U rods.
 theorem zero_fan_rim_pair_bound (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=0) :
     D.centralRimTurn (previous D.centralBoundary i)+D.centralRimTurn i≤
-      Geometry.RepeatedNormalEnvelope.value 0 (D.arc (D.supportOwner i)) := by
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)) := by
   have hs := (D.fan_zero_iff_support_repeat hq i).mp hi
   have hnext : finRotate D.centralBoundary.size (previous D.centralBoundary i)=i :=
     (finRotate D.centralBoundary.size).apply_symm_apply i
@@ -97,14 +99,14 @@ theorem zero_fan_rim_pair_bound (hq : D.outsideCentral.card=0)
   have hn := D.rim_owner_rod i
     (v:=D.centralBoundary.vertex (finRotate D.centralBoundary.size i))
     (by rw [D.support_face_vertices];simp)
-  have hpair := Geometry.NNGeometry.two_turn_bound U_pos
+  have hpair := DiskCovering.N23.Lower.Geometry.NNGeometry.two_turn_bound U_pos
     (D.owner_radius_gt_three (D.supportOwner i)) hp hm hn
     (D.owner_radius_lower (D.supportOwner i))
-  have hphase := Geometry.NNGeometry.phase_mem
+  have hphase := DiskCovering.N23.Lower.Geometry.NNGeometry.phase_mem
     (mul_pos (by norm_num : (0 : ℝ) < 2) U_pos)
     (D.center (D.centralBoundary.vertex (previous D.centralBoundary i)))
     (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))
-  have hmax := Geometry.RepeatedNormalEnvelope.maximum
+  have hmax := DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.maximum
     (D.physical_arc (D.supportOwner i))
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10)) hphase
   simp only [mul_zero,zero_mul,sub_zero] at hmax
@@ -128,7 +130,7 @@ theorem zeroFanRimPair_sum_le (hq : D.outsideCentral.card=0)
     (∑ k∈D.zeroFanRimPair i,D.centralRimTurn k)≤6/25 := by
   rw [D.zeroFanRimPair_sum]
   exact (D.zero_fan_rim_pair_bound hq i hi).trans
-    (Geometry.LongPatchRepeatedOwnerPrice.zero_repeated_bound
+    (DiskCovering.N23.Lower.Geometry.LongPatchRepeatedOwnerPrice.zero_repeated_bound
       (D.physical_arc (D.supportOwner i)))
 
 /-- Distinct zero fans are nonadjacent. Thus their actual two-edge
@@ -198,4 +200,4 @@ theorem b15_zero_fan_count_le_one (hB : D.B=15) : D.zeroFans.card≤1 := by
     (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

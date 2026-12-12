@@ -15,9 +15,10 @@ The real radius is preserved.  Angle-domain inclusion is not asserted here;
 the forest checker must additionally verify its actual difference constraints.
 -/
 
-namespace DiskCovering.N20.Classification.LiteralTransport
+namespace DiskCovering.N20.Lower.Classification.LiteralTransport
+open Geometry.Basic (Rotation sqNorm)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 /-- A complete face table with its explicitly labelled boundary owners. -/
 structure Network (m B F : ℕ) where
@@ -224,7 +225,7 @@ namespace Actual
 
 noncomputable section
 
-variable {R : ℝ} (D : DiskCovering.N20.Classification.Data R)
+variable {R : ℝ} (D : DiskCovering.N20.Lower.Classification.Data R)
 
 def faceIndex : Fin D.prepared.toPreparedCover.faces.card → D.Face :=
   D.prepared.toPreparedCover.faces.equivFin.symm
@@ -238,7 +239,7 @@ def network : Network D.prepared.m D.cycle.count D.prepared.toPreparedCover.face
 theorem cycle_next_eq (i : Fin D.cycle.count) :
     finRotate D.cycle.count i = D.cycle.next i := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   rfl
 
 /-- This realization is obtained from all actual Voronoi faces.  It is not
@@ -262,4 +263,4 @@ theorem realization_covers : covers D.prepared.m (realization D).center D.workin
 
 end
 end Actual
-end DiskCovering.N20.Classification.LiteralTransport
+end DiskCovering.N20.Lower.Classification.LiteralTransport

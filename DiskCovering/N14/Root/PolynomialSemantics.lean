@@ -16,30 +16,30 @@ namespace DiskCovering.N14.Root.PolynomialSemantics
     evaluate (c :: cs) x = (c : ℝ) + x * evaluate cs x := rfl
 
 @[simp] theorem evaluate_add (a b : List ℚ) (x : ℝ) :
-    evaluate (DiskCovering.PolynomialListCertificate.add a b) x = evaluate a x + evaluate b x := by
+    evaluate (Exact.Root.PolynomialListCertificate.add a b) x = evaluate a x + evaluate b x := by
   induction a generalizing b with
-  | nil => simp [DiskCovering.PolynomialListCertificate.add]
+  | nil => simp [Exact.Root.PolynomialListCertificate.add]
   | cons c a ih =>
     cases b with
-    | nil => simp [DiskCovering.PolynomialListCertificate.add]
+    | nil => simp [Exact.Root.PolynomialListCertificate.add]
     | cons d b =>
-      simp only [DiskCovering.PolynomialListCertificate.add, evaluate_cons, ih, Rat.cast_add]
+      simp only [Exact.Root.PolynomialListCertificate.add, evaluate_cons, ih, Rat.cast_add]
       ring
 
 @[simp] theorem evaluate_scale (c : ℚ) (a : List ℚ) (x : ℝ) :
-    evaluate (DiskCovering.PolynomialListCertificate.scale c a) x = (c : ℝ) * evaluate a x := by
+    evaluate (Exact.Root.PolynomialListCertificate.scale c a) x = (c : ℝ) * evaluate a x := by
   induction a with
-  | nil => simp [DiskCovering.PolynomialListCertificate.scale]
+  | nil => simp [Exact.Root.PolynomialListCertificate.scale]
   | cons d a ih =>
-    simp only [DiskCovering.PolynomialListCertificate.scale, evaluate_cons, ih, Rat.cast_mul]
+    simp only [Exact.Root.PolynomialListCertificate.scale, evaluate_cons, ih, Rat.cast_mul]
     ring
 
 @[simp] theorem evaluate_mul (a b : List ℚ) (x : ℝ) :
-    evaluate (DiskCovering.PolynomialListCertificate.mul a b) x = evaluate a x * evaluate b x := by
+    evaluate (Exact.Root.PolynomialListCertificate.mul a b) x = evaluate a x * evaluate b x := by
   induction a with
-  | nil => simp [DiskCovering.PolynomialListCertificate.mul]
+  | nil => simp [Exact.Root.PolynomialListCertificate.mul]
   | cons c a ih =>
-    simp only [DiskCovering.PolynomialListCertificate.mul, evaluate_add, evaluate_scale, evaluate_cons, ih, Rat.cast_zero]
+    simp only [Exact.Root.PolynomialListCertificate.mul, evaluate_add, evaluate_scale, evaluate_cons, ih, Rat.cast_zero]
     ring
 
 theorem evaluate_append_zeros (a : List ℚ) (n : ℕ) (x : ℝ) :
@@ -55,7 +55,7 @@ theorem evaluate_append_zeros (a : List ℚ) (n : ℕ) (x : ℝ) :
         norm_num
   | cons c a ih => simp only [List.cons_append, evaluate_cons, ih]
 
-theorem coeffEq_evaluate {a b : List ℚ} (h : DiskCovering.PolynomialListCertificate.coeffEq a b = true) (x : ℝ) :
+theorem coeffEq_evaluate {a b : List ℚ} (h : Exact.Root.PolynomialListCertificate.coeffEq a b = true) (x : ℝ) :
     evaluate a x = evaluate b x := by
   have he : a ++ List.replicate b.length 0 = b ++ List.replicate a.length 0 := by
     exact of_decide_eq_true h
@@ -79,9 +79,9 @@ instance (n : ℕ) : OfNat Expr n := ⟨Expr.const (n : ℚ)⟩
 def Expr.coefficients : Expr → List ℚ
   | .atom p => p
   | .const q => [q]
-  | .add a b => DiskCovering.PolynomialListCertificate.add a.coefficients b.coefficients
-  | .neg a => DiskCovering.PolynomialListCertificate.scale (-1) a.coefficients
-  | .mul a b => DiskCovering.PolynomialListCertificate.mul a.coefficients b.coefficients
+  | .add a b => Exact.Root.PolynomialListCertificate.add a.coefficients b.coefficients
+  | .neg a => Exact.Root.PolynomialListCertificate.scale (-1) a.coefficients
+  | .mul a b => Exact.Root.PolynomialListCertificate.mul a.coefficients b.coefficients
 
 noncomputable def Expr.eval (x : ℝ) : Expr → ℝ
   | .atom p => evaluate p x
@@ -114,7 +114,7 @@ noncomputable def Expr.eval (x : ℝ) : Expr → ℝ
 def checkIdentities (modulus : List ℚ) : List Expr → List (List ℚ) → Bool
   | [], [] => true
   | e :: es, q :: qs =>
-    DiskCovering.PolynomialListCertificate.coeffEq e.coefficients (DiskCovering.PolynomialListCertificate.mul modulus q) && checkIdentities modulus es qs
+    Exact.Root.PolynomialListCertificate.coeffEq e.coefficients (Exact.Root.PolynomialListCertificate.mul modulus q) && checkIdentities modulus es qs
   | _, _ => false
 
 theorem checkIdentities_sound {modulus : List ℚ} {x : ℝ}
@@ -127,7 +127,7 @@ theorem checkIdentities_sound {modulus : List ℚ} {x : ℝ}
     cases quotients with
     | nil => simp [checkIdentities] at checked
     | cons q qs =>
-      have hcheck : DiskCovering.PolynomialListCertificate.coeffEq e.coefficients (DiskCovering.PolynomialListCertificate.mul modulus q) = true ∧
+      have hcheck : Exact.Root.PolynomialListCertificate.coeffEq e.coefficients (Exact.Root.PolynomialListCertificate.mul modulus q) = true ∧
           checkIdentities modulus es qs = true := by
         simpa only [checkIdentities, Bool.and_eq_true] using checked
       have he := coeffEq_evaluate hcheck.1 x

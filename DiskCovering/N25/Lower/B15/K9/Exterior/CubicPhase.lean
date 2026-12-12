@@ -5,11 +5,11 @@ public import DiskCovering.Energy.Analytic.TrigonometricCubic
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior
 
-open _root_.DiskCovering.Interval Energy DoubleFan
+open Exact.Interval DiskCovering.Energy Energy.Graph DiskCovering.N25.Lower.B15.DoubleFan
 
-def radian (q : ℚ) : Bounds := scaleBounds ScalarTrigInterval.piBounds (2*q)
+def radian (q : ℚ) : Bounds := scaleBounds Exact.Interval.ScalarTrigInterval.piBounds (2*q)
 
 def remainderAt (p : PhasePair) (z : ℚ) : Bounds :=
   subBounds (subBounds p.sample.cosine (scaleBounds p.sample.sine (z/3)))
@@ -21,8 +21,8 @@ def integralCheck (p : PhasePair) (w : ℚ) : Bool :=
       p.sample.argument ≤ p.upper ∧
       p.cosLower ≤ (remainderAt p (radian (p.lower-p.sample.argument)).lo).lo ∧
       p.cosLower ≤ (remainderAt p (radian (p.upper-p.sample.argument)).hi).lo ∧
-      p.base ≤ (RoundedSchurAngles.valueBounds p.rate p.sample).lo +
-        RoundedSchurAngles.tangentPayment p.rate p.slope p.lower p.upper p.sample ∧
+      p.base ≤ (Energy.Graph.RoundedSchurAngles.valueBounds p.rate p.sample).lo +
+        Energy.Graph.RoundedSchurAngles.tangentPayment p.rate p.slope p.lower p.upper p.sample ∧
       p.quadratic ≤ p.curvature.lo)
 
 private theorem endpoint {p : PhasePair} (hs : p.sample.check = true) (z : ℚ) :
@@ -44,14 +44,14 @@ private theorem between {a b z c s k : ℝ} (hz : a ≤ z ∧ z ≤ b)
 
 private theorem normalized_tangent (c z k : ℝ) (h : k ≤ Real.cos c-z*Real.sin c/3-z^2/12) :
     2*(1-Real.cos c) + 2*Real.sin c*z + k*z^2 ≤ 2*(1-Real.cos (c+z)) := by
-  have ht := (abs_le.mp (TrigonometricCubic.cosine_error c z)).2
+  have ht := (abs_le.mp (Energy.Analytic.TrigonometricCubic.cosine_error c z)).2
   have he : |z|^4 = z^4 := by
     calc
       |z|^4 = (|z|^2)^2 := by ring
       _ = (z^2)^2 := by rw [sq_abs]
       _ = z^4 := by ring
   rw [he] at ht
-  dsimp only [TrigonometricCubic.cosine] at ht
+  dsimp only [Energy.Analytic.TrigonometricCubic.cosine] at ht
   nlinarith only [ht,mul_le_mul_of_nonneg_right h (sq_nonneg z)]
 
 theorem integral_sound (p : PhasePair) (w : ℚ) (h : integralCheck p w = true)
@@ -65,8 +65,8 @@ theorem integral_sound (p : PhasePair) (w : ℚ) (h : integralCheck p w = true)
   let r := (radian (p.upper-p.sample.argument)).hi
   let z : ℝ := 2*Real.pi*(x-p.sample.argument)
   let c : ℝ := 2*Real.pi*p.sample.argument
-  have hlow := (scaleBounds_contains ScalarTrigInterval.pi_contains (2*(p.lower-p.sample.argument))).1
-  have hhigh := (scaleBounds_contains ScalarTrigInterval.pi_contains (2*(p.upper-p.sample.argument))).2
+  have hlow := (scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (2*(p.lower-p.sample.argument))).1
+  have hhigh := (scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (2*(p.upper-p.sample.argument))).2
   change (l : ℝ) ≤ _ at hlow
   change _ ≤ (r : ℝ) at hhigh
   push_cast at hlow hhigh
@@ -83,27 +83,27 @@ theorem integral_sound (p : PhasePair) (w : ℚ) (h : integralCheck p w = true)
   have ht := mul_le_mul_of_nonneg_left (normalized_tangent c z p.cosLower hh) hkR
   rw [he] at ht
   dsimp only [c,z] at ht
-  have hv := (RoundedSchurAngles.valueBounds_sound p.rate p.sample hs).1
-  have hd := RoundedSchurAngles.slopeBounds_sound p.rate p.sample hs
+  have hv := (Energy.Graph.RoundedSchurAngles.valueBounds_sound p.rate p.sample hs).1
+  have hd := Energy.Graph.RoundedSchurAngles.slopeBounds_sound p.rate p.sample hs
   have hdif : Contains ⟨p.lower-p.sample.argument,p.upper-p.sample.argument⟩
       (x-p.sample.argument) := by
     constructor <;> push_cast <;> linarith [hx.1,hx.2]
   have hpay := (mulBounds_contains (subBounds_contains hd (pointBounds_contains p.slope)) hdif).1
-  change (RoundedSchurAngles.tangentPayment p.rate p.slope p.lower p.upper p.sample : ℝ) ≤
-    (RoundedSchurAngles.derivative p.rate p.sample.argument - (p.slope : ℝ)) *
+  change (Energy.Graph.RoundedSchurAngles.tangentPayment p.rate p.slope p.lower p.upper p.sample : ℝ) ≤
+    (Energy.Graph.RoundedSchurAngles.derivative p.rate p.sample.argument - (p.slope : ℝ)) *
       (x-p.sample.argument) at hpay
-  have hbR : (p.base : ℝ) ≤ (RoundedSchurAngles.valueBounds p.rate p.sample).lo +
-      (RoundedSchurAngles.tangentPayment p.rate p.slope p.lower p.upper p.sample : ℝ) := by
+  have hbR : (p.base : ℝ) ≤ (Energy.Graph.RoundedSchurAngles.valueBounds p.rate p.sample).lo +
+      (Energy.Graph.RoundedSchurAngles.tangentPayment p.rate p.slope p.lower p.upper p.sample : ℝ) := by
     exact_mod_cast hbase
-  have hcoef := (scaleBounds_contains (mulBounds_contains ScalarTrigInterval.pi_contains
-    ScalarTrigInterval.pi_contains) (4*p.rate*p.cosLower)).1
+  have hcoef := (scaleBounds_contains (mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains
+    Exact.Interval.ScalarTrigInterval.pi_contains) (4*p.rate*p.cosLower)).1
   have hqR : (p.quadratic : ℝ) ≤ (p.curvature.lo : ℝ) := by exact_mod_cast hcurve
   have hq := hqR.trans hcoef
   push_cast at hq
   have hquadratic := mul_le_mul_of_nonneg_right hq (sq_nonneg (x-p.sample.argument))
   have hchord := mul_le_mul_of_nonneg_right hwR
     (show 0 ≤ 2*(1-Real.cos (2*Real.pi*x)) by linarith [Real.cos_le_one (2*Real.pi*x)])
-  dsimp only [PhasePair.eval, RoundedSchurAngles.energy, RoundedSchurAngles.derivative] at *
+  dsimp only [DoubleFan.PhasePair.eval, Energy.Graph.RoundedSchurAngles.energy, Energy.Graph.RoundedSchurAngles.derivative] at *
   nlinarith only [hv,hpay,hbR,hquadratic,ht,hchord]
 
 def pairCheck (p : PhasePair) (w : ℚ) : Bool := p.check w || integralCheck p w
@@ -115,4 +115,4 @@ theorem pair_sound (p : PhasePair) (w : ℚ) (hc : pairCheck p w = true)
   · exact p.sound w h hx
   · exact integral_sound p w h hx
 
-end DiskCovering.N25.B15.NineExterior
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior

@@ -17,9 +17,9 @@ All edge sets, incidence counts and the Euler identity are derived here.
 In particular no planar drawing or polygon triangulation is an input.
 -/
 
-namespace DiskCovering.FinitePolygonComplex
+namespace DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex
 
-open FiniteLinkEuler VoronoiFaceOrientation FiniteBoundaryIntegral
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 open scoped Classical BigOperators
 noncomputable section
 
@@ -37,7 +37,7 @@ theorem mem_ring (a b : Fin n) : (a,b) ∈ ring n ↔ b = finRotate n a := by
 theorem next_ne (hn : 2 ≤ n) (i : Fin n) : finRotate n i ≠ i := by
   intro he
   have hv := congrArg Fin.val he
-  rw [FiniteDirectedCycles.finRotate_val] at hv
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hv
   by_cases hi : i.val+1 < n
   · rw [Nat.mod_eq_of_lt hi] at hv
     omega
@@ -51,7 +51,7 @@ theorem next_next_ne (hn : 3 ≤ n) (i : Fin n) :
   have hv := congrArg Fin.val he
   have hiter : (finRotate n (finRotate n i)).val = (i.val+2)%n := by
     simpa only [Function.iterate_succ_apply',Function.iterate_zero_apply] using
-      FiniteDirectedCycles.finRotate_iterate_val 2 i
+      DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val 2 i
   rw [hiter] at hv
   by_cases hi : i.val+2 < n
   · rw [Nat.mod_eq_of_lt hi] at hv
@@ -105,9 +105,9 @@ def graph : SimpleGraph (Fin n) where
 
 theorem valid (f : F) : (C.tri f).Valid C.graph := by
   have hd := C.distinct f
-  exact ⟨⟨hd.1,f,by simp [Triangle.vertices],by simp [Triangle.vertices]⟩,
-    ⟨hd.2.1,f,by simp [Triangle.vertices],by simp [Triangle.vertices]⟩,
-    ⟨hd.2.2,f,by simp [Triangle.vertices],by simp [Triangle.vertices]⟩⟩
+  exact ⟨⟨hd.1,f,by simp [FiniteLinkEuler.Triangle.vertices],by simp [FiniteLinkEuler.Triangle.vertices]⟩,
+    ⟨hd.2.1,f,by simp [FiniteLinkEuler.Triangle.vertices],by simp [FiniteLinkEuler.Triangle.vertices]⟩,
+    ⟨hd.2.2,f,by simp [FiniteLinkEuler.Triangle.vertices],by simp [FiniteLinkEuler.Triangle.vertices]⟩⟩
 
 theorem vertices_card (f : F) : (C.tri f).vertices.card=3 :=
   (C.tri f).card_vertices C.graph (C.valid f)
@@ -260,7 +260,7 @@ theorem face_set_incident_count {e : Finset (Fin n)} (he : e ∈ C.edges) :
   exact C.incident_count he
 
 theorem edge_face_count : 3 * Fintype.card F + n = 2 * C.edges.card := by
-  have hsum := FiniteFaceCount.sum_face_incidences C.edges C.faces
+  have hsum := DiskCovering.Geometry.FiniteComplex.FiniteFaceCount.sum_face_incidences C.edges C.faces
     (fun _ he => C.edge_card he)
     (by rintro _ hf; obtain ⟨f,_,rfl⟩ := Finset.mem_image.mp hf; exact C.vertices_card f)
     (by
@@ -355,7 +355,7 @@ theorem free_edge (S : Finset F) (hS : S.Nonempty) :
 def faceBoundary (f : F) : C.Edge → ZMod 2 := fun e => if C.touch f e then 1 else 0
 
 theorem independent : LinearIndependent (ZMod 2) C.faceBoundary :=
-  FiniteBoundaryIndependence.boundaries_linearIndependent C.touch C.free_edge
+  DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIndependence.boundaries_linearIndependent C.touch C.free_edge
 
 theorem edge_type_card : Fintype.card C.Edge=C.edges.card := Fintype.card_coe _
 
@@ -365,4 +365,4 @@ theorem euler_types : Fintype.card F + Fintype.card (Fin n) = Fintype.card C.Edg
 
 end Data
 end
-end DiskCovering.FinitePolygonComplex
+end DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex

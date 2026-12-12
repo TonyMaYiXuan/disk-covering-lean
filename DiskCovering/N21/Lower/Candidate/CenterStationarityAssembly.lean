@@ -4,7 +4,7 @@ public import DiskCovering.N21.Lower.Candidate.CenterStationarityBlocks
 
 @[expose] public section
 
-namespace DiskCovering.N21.Candidate.CenterStationarityCertificate
+namespace DiskCovering.N21.Lower.Candidate.CenterStationarityCertificate
 
 /-- Assemble independently checked blocks without recomputing them. -/
 theorem check_of_blocks
@@ -21,4 +21,4 @@ theorem check_of_blocks
   · exact h3
   · exact h4
 
-end DiskCovering.N21.Candidate.CenterStationarityCertificate
+end DiskCovering.N21.Lower.Candidate.CenterStationarityCertificate

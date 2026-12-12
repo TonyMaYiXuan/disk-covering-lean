@@ -11,9 +11,10 @@ import Mathlib.Tactic
 /-! Counterclockwise angular lift of the atlas joins, starting at `(1, 0)`.
 The two shoulder arcs are at the maximal single-disk width. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Lower.Candidate
+open Root (halfChord halfChord_in_branch_box radius radius_in_branch_box)
 
-open Construction
+open Root.Construction
 
 noncomputable section
 
@@ -90,11 +91,11 @@ private theorem secondJoin_trig :
 
 /-- The exact polar coordinates of the five boundary joins. -/
 theorem candidateAnchors_polar (i : Fin 5) :
-    PolarChordDistance.polarPoint 1 (candidateAngles i) = candidateAnchors i := by
+    Geometry.Wheel.PolarChordDistance.polarPoint 1 (candidateAngles i) = candidateAnchors i := by
   obtain ⟨hc₂, hs₂⟩ := firstJoin_trig
   obtain ⟨hc₃, hs₃⟩ := secondJoin_trig
   fin_cases i <;>
-    simp [candidateAngles, candidateAnchors, PolarChordDistance.polarPoint, join2, join3,
+    simp [candidateAngles, candidateAnchors, Geometry.Wheel.PolarChordDistance.polarPoint, join2, join3,
       reflect, hc₂, hs₂, hc₃, hs₃, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
 
 theorem candidate_gap_bounds :
@@ -134,18 +135,18 @@ theorem candidate_gap_bounds :
     linarith only [hm]
 
 
-theorem candidate_admissible : EnergyConvexity.Admissible maxGap candidateAngles := by
+theorem candidate_admissible : DiskCovering.N5.Lower.Energy.EnergyConvexity.Admissible maxGap candidateAngles := by
   obtain ⟨hA₀, hA₁, hm₀, hm₁⟩ := candidate_gap_bounds
   have hβ := maxGap_bounds.1
   intro i
-  fin_cases i <;> simp [EnergyConvexity.gap, candidateAngles, Set.mem_Icc] <;>
+  fin_cases i <;> simp [DiskCovering.N5.Lower.Energy.EnergyConvexity.gap, candidateAngles, Set.mem_Icc] <;>
     (first | exact hβ | constructor <;> linarith only [hA₀, hA₁, hm₀, hm₁])
 
-theorem candidate_ear_first : EnergyConvexity.separation candidateAngles 4 = maxGap := by
-  simp [candidateAngles, EnergyConvexity.separation]
+theorem candidate_ear_first : DiskCovering.N5.Lower.Energy.EnergyConvexity.separation candidateAngles 4 = maxGap := by
+  simp [candidateAngles, DiskCovering.N5.Lower.Energy.EnergyConvexity.separation]
 
-theorem candidate_ear_second : EnergyConvexity.separation candidateAngles 9 = maxGap := by
-  simp [candidateAngles, EnergyConvexity.separation]
+theorem candidate_ear_second : DiskCovering.N5.Lower.Energy.EnergyConvexity.separation candidateAngles 9 = maxGap := by
+  simp [candidateAngles, DiskCovering.N5.Lower.Energy.EnergyConvexity.separation]
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Lower.Candidate

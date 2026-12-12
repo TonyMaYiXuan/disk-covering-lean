@@ -14,7 +14,7 @@ geometric exclusions are explicit inputs; no geometric claim is hidden in
 the checker.
 -/
 
-namespace DiskCovering.N22.Residual.CountClassification
+namespace DiskCovering.N22.Lower.Residual.CountClassification
 
 def price (B : ℕ) : ℚ := if B = 13 then 7 / 5 else if B = 14 then 4 / 5 else 3 / 5
 def singleIntercept (B : ℕ) : ℚ :=
@@ -119,4 +119,4 @@ theorem parent_has_twenty_two {B I k K : ℕ} {originOn sameIncidentOwner : Bool
     (h : ParentDomain B I k K originOn sameIncidentOwner) : B + I = 22 := by
   rcases h with h | h | h | h <;> rcases h with ⟨rfl, rfl, _⟩ <;> rfl
 
-end DiskCovering.N22.Residual.CountClassification
+end DiskCovering.N22.Lower.Residual.CountClassification

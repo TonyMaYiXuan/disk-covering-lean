@@ -8,17 +8,17 @@ public import DiskCovering.N25.Lower.B16.Wheel.Paths
 chord gives a disjunction. A bound derived earlier in the circuit can select
 one side. Every Floyd relaxation is then a sum of inequalities on this vector. -/
 
-namespace DiskCovering.N25.B16.Wheel.Paths
+namespace DiskCovering.N25.Lower.B16.Wheel.Paths
 
-open Classification Classification.B16CandidateSource B15.NineExterior
-open Exact.IntegerDifferenceClosure
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
+open Exact.Root.IntegerDifferenceClosure
 
 def Contains (D : M) (x : Fin 16 → ℝ) : Prop := ∀ i j,x j-x i≤(D.get i j:ℝ)
 
-def base : M := FiniteTable.materialize fun a b =>
-  min ((WindowReplay.width a b:Int)*ticks 0-seam a b) (seam b a)
+def base : M := Exact.Certificate.FiniteTable.materialize fun a b =>
+  min ((B15.K9.Exterior.NineExterior.WindowReplay.width a b:Int)*ticks 0-seam a b) (seam b a)
 
-def insertCuts (pairs : K) (D : M) : M := FiniteTable.materialize fun i j =>
+def insertCuts (pairs : K) (D : M) : M := Exact.Certificate.FiniteTable.materialize fun i j =>
   if i.val<j.val then match pairs.get i j with
     | some k => if D.get i j≤scale-ticks k then min (D.get i j) (ticks k) else D.get i j
     | none => D.get i j
@@ -29,7 +29,7 @@ def insertCuts (pairs : K) (D : M) : M := FiniteTable.materialize fun i j =>
 
 def close (D : M) : M :=
   let table := closeFrom 16 scale (matrixOfFn D.get)
-  FiniteTable.materialize (matrixGet scale table)
+  Exact.Certificate.FiniteTable.materialize (matrixGet scale table)
 
 def windows (s : Supports) : M :=
   let pairs := shortest s
@@ -48,22 +48,22 @@ private theorem cast_min (a b : Int) : ((min a b:Int):ℝ)=min (a:ℝ) (b:ℝ) :
 
 theorem base_sound : Contains base (angle C hB) := by
   intro i j
-  rw [base,FiniteTable.materialize_get,cast_min]
+  rw [base,Exact.Certificate.FiniteTable.materialize_get,cast_min]
   apply le_min
-  · have h := WindowReplay.turn_le C (index16 C hB i) (index16 C hB j)
-    have hw : WindowReplay.width (index16 C hB i) (index16 C hB j)=WindowReplay.width i j := by
-      dsimp only [WindowReplay.width]
+  · have h := B15.K9.Exterior.NineExterior.WindowReplay.turn_le C (index16 C hB i) (index16 C hB j)
+    have hw : B15.K9.Exterior.NineExterior.WindowReplay.width (index16 C hB i) (index16 C hB j)=B15.K9.Exterior.NineExterior.WindowReplay.width i j := by
+      dsimp only [B15.K9.Exterior.NineExterior.WindowReplay.width]
       have hi : (index16 C hB i).val = i.val := rfl
       have hj : (index16 C hB j).val = j.val := rfl
       rw [hi, hj, hB]
     rw [hw] at h
-    have scaled := mul_le_mul_of_nonneg_left h (show 0≤(scale:ℝ) by norm_num [scale,WindowReplay.scale])
+    have scaled := mul_le_mul_of_nonneg_left h (show 0≤(scale:ℝ) by norm_num [scale,B15.K9.Exterior.NineExterior.WindowReplay.scale])
     rw [convert_turn]
     push_cast
-    rw [WindowReplay.ticks_eq]
+    rw [B15.K9.Exterior.NineExterior.WindowReplay.ticks_eq]
     nlinarith only [scaled]
-  · have h := WindowReplay.turn_nonneg C (index16 C hB j) (index16 C hB i)
-    have scaled := mul_nonneg (show 0≤(scale:ℝ) by norm_num [scale,WindowReplay.scale]) h
+  · have h := B15.K9.Exterior.NineExterior.WindowReplay.turn_nonneg C (index16 C hB j) (index16 C hB i)
+    have scaled := mul_nonneg (show 0≤(scale:ℝ) by norm_num [scale,B15.K9.Exterior.NineExterior.WindowReplay.scale]) h
     linarith only [convert_turn C hB j i,scaled]
 
 theorem insert_general (pairs : K) (x : Fin 16 → ℝ)
@@ -72,7 +72,7 @@ theorem insert_general (pairs : K) (x : Fin 16 → ℝ)
     (D : M) (h : Contains D x) : Contains (insertCuts pairs D) x := by
   intro i j
   have old := h i j
-  rw [insertCuts,FiniteTable.materialize_get]
+  rw [insertCuts,Exact.Certificate.FiniteTable.materialize_get]
   by_cases ij : i.val<j.val
   · rw [ite_eq_left ij]
     cases eqn : pairs.get i j with
@@ -119,7 +119,7 @@ theorem close_sound (D : M) (x : Fin 16→ℝ) (h : Contains D x) : Contains (cl
     rw [matrixOfFn_get,get,get]
     exact h i j)
   intro i j
-  rw [close,FiniteTable.materialize_get]
+  rw [close,Exact.Certificate.FiniteTable.materialize_get]
   simpa only [get] using step i j
 
 theorem physical_windows (P : CatalogPlacement C hB) (hw : P.row=21) :
@@ -137,4 +137,4 @@ theorem physical_gate (P : CatalogPlacement C hB) (hw : P.row=21) :
       exact_mod_cast (of_decide_eq_true hn : (windows (support C hB)).get i i<0)
     exact (not_lt_of_ge (by simpa only [sub_self] using h i i) neg).elim
 
-end DiskCovering.N25.B16.Wheel.Paths
+end DiskCovering.N25.Lower.B16.Wheel.Paths

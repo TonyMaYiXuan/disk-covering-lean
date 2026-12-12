@@ -6,9 +6,9 @@ meta import DiskCovering.N25.Lower.B15.NonWheel.Final.Model
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.Final.Block026
+namespace DiskCovering.N25.Lower.B15.NonWheel.Final.Block026
 
 theorem actual_check : (check) (26) = true := by
   native_decide
 
-end DiskCovering.N25.B15.NonWheel.Final.Block026
+end DiskCovering.N25.Lower.B15.NonWheel.Final.Block026

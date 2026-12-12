@@ -9,9 +9,10 @@ means a zero omitted-owner gap; two steps means one omitted original
 owner.  The repeated branch's final count theorem explicitly consumes the
 separate repeated-owner large-fan exclusion through its step bound. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -77,4 +78,4 @@ theorem thirteen_repeated_one_zero_gap_of_step_bound
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

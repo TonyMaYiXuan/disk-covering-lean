@@ -6,11 +6,12 @@ public import DiskCovering.N26.Lower.Residual.FanChart
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FullRim
+namespace DiskCovering.N26.Lower.Minimality.FullRim
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
-open CentralRootBlock TwoLayerBoundaryCount FiniteDirectedCycles VoronoiFaceOrientation
-open Residual FanTopology RimSelection
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.N26.Lower.Residual Residual.FanTopology DiskCovering.N26.Lower.Minimality.RimSelection
 open scoped BigOperators Classical
 noncomputable section
 
@@ -100,14 +101,14 @@ theorem from_three (f : VoronoiFace d) (site : ℕ → Fin n) (t : Face)
     (vertices : f.val={site t.a,site t.b,site t.c})
     (dir : (site t.a,site t.b)∈directedEdges (positiveTriangle f) ∨
        (site t.b,site t.c)∈directedEdges (positiveTriangle f)) :
-    (sides false site t).Perm (FiniteLabels.members (directedEdges (positiveTriangle f))) := by
+    (sides false site t).Perm (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (directedEdges (positiveTriangle f))) := by
   obtain ⟨hab,hac,hbc⟩ := triple_ne f vertices
   have h3 : site t.c∈f.val := by rw [vertices]; simp
   apply oriented_of_edge A.diagram.normalized false site t f hab hac hbc h3
   rcases dir with h|h
   · exact h
   · have mem : site t.a∈(positiveTriangle f).vertices := by rw [positiveTriangle_vertices,vertices]; simp
-    exact (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid A.diagram.normalized f)
+    exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid A.diagram.normalized f)
       h mem hab hac).2
 
 /-- Every accepted integer role decodes into the oriented original face on
@@ -115,7 +116,7 @@ that shell edge or at that owner fan slot. -/
 theorem physical_role (full : originalBlock A.root=interiorSites d) (ho : IsEmpty (OwnerFace d))
     (hb : C.count=14) (inner : ℕ) (r : Role) (ok : valid (word A) inner r) :
     (sides false (sourceSite A full hb inner) (triangle (word A) r)).Perm
-        (FiniteLabels.members (directedEdges (positiveTriangle (roleFace A inner r ok)))) := by
+        (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (directedEdges (positiveTriangle (roleFace A inner r ok)))) := by
   have len : (word A).length=A.rim.size := by simp [word]
   have positive : 0<A.rim.size := by have := A.seven; omega
   cases r with
@@ -182,4 +183,4 @@ theorem role_injective (full : originalBlock A.root=interiorSites d) (inner : �
   case inward.inward => exact congrArg _ (hr.2.trans hq.2.symm)
 
 end
-end DiskCovering.N26.Minimality.FullRim
+end DiskCovering.N26.Lower.Minimality.FullRim

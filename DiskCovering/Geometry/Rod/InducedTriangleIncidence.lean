@@ -10,9 +10,10 @@ use the entire induced vertex set: a three-clique gives a real face by
 nonredundancy, and every original incident face supplies its unique third
 label.  No guessed triangle list or cardinality-only relabeling is used. -/
 
-namespace DiskCovering.InducedTriangleIncidence
+namespace DiskCovering.Geometry.Rod.InducedTriangleIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi (PrivateWitnesses)
 
-open UnitDiskVoronoi RadialNormalization CentralPatchIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization CentralPatch.CentralPatchIncidence
 open scoped Classical
 noncomputable section
 
@@ -55,7 +56,7 @@ theorem common_neighbors_card {n k : ℕ} {c : Fin n→Point} {r : ℝ}
         obtain ⟨hne,w,hwa,hwv⟩:=hv'.1
         exact ⟨hne.symm,w,hwv,hwa⟩
       have hf : triple v∈voronoiFaces c :=
-        VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
+        UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
           h hprivate hab hv'.2 hva
       let f : VoronoiFace c:=⟨triple v,hf⟩
       apply Finset.mem_image.mpr
@@ -88,7 +89,7 @@ theorem common_neighbors_card {n k : ℕ} {c : Fin n→Point} {r : ℝ}
           exact f.witness_mem h.no_three_collinear _ hd
       apply Finset.mem_image.mpr
       refine ⟨v,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hav,hbv⟩,?_⟩
-      have hface:=VoronoiFaceOrientation.face_vertices_of_three h f hab.1
+      have hface:=UnitDiskVoronoi.VoronoiFaceOrientation.face_vertices_of_three h f hab.1
         hav.1 hbv.1 hh.2.1 hh.2.2 (by simpa only [hvd] using hd)
       exact hface.symm
   calc
@@ -99,4 +100,4 @@ theorem common_neighbors_card {n k : ℕ} {c : Fin n→Point} {r : ℝ}
 
 
 end
-end DiskCovering.InducedTriangleIncidence
+end DiskCovering.Geometry.Rod.InducedTriangleIncidence

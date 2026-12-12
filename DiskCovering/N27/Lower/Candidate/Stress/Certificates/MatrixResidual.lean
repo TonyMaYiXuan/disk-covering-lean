@@ -1,19 +1,19 @@
 module
 
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
 public import DiskCovering.Exact.Certificate.CheckedArrayBlocks
 
 @[expose] public section
 
-namespace DiskCovering.N27.Upper.StressBlocks.MatrixResidual
+namespace DiskCovering.N27.Lower.Candidate.Stress.Certificates.Upper.StressBlocks.MatrixResidual
 
 open scoped BigOperators Matrix
-open DiskCovering.Interval
+open Exact.Interval
 
 def enclosure {n : ℕ} (Y : Matrix (Fin n) (Fin n) ℚ)
     (a : Matrix (Fin n) (Fin n) Bounds) (i j : Fin n) : Bounds :=
   subBounds (pointBounds (if i = j then 1 else 0))
-    (IntervalMatrixPositive.productBounds (fun i k => pointBounds (Y i k)) a i j)
+    (Energy.Graph.IntervalMatrixPositive.productBounds (fun i k => pointBounds (Y i k)) a i j)
 
 def test {n : ℕ} (Y : Matrix (Fin n) (Fin n) ℚ)
     (a : Matrix (Fin n) (Fin n) Bounds) (eps : ℚ) (i j : Fin n) : Bool :=
@@ -24,7 +24,7 @@ theorem contains {n : ℕ} (Y : Matrix (Fin n) (Fin n) ℚ)
     (ha : ∀ i j, Contains (a i j) (A i j)) (i j : Fin n) :
     Contains (enclosure Y a i j)
       ((1 - (Matrix.of fun i j => (Y i j : ℝ)) * A) i j) := by
-  have h := IntervalMatrixPositive.productBounds_contains
+  have h := Energy.Graph.IntervalMatrixPositive.productBounds_contains
     (fun i k => pointBounds_contains (Y i k)) ha i j
   have one : Contains (pointBounds (if i = j then 1 else 0))
       ((1 : Matrix (Fin n) (Fin n) ℝ) i j) := by
@@ -42,4 +42,4 @@ theorem sound {n : ℕ} (Y : Matrix (Fin n) (Fin n) ℚ)
   have hq : absUpper (enclosure Y a i j) ≤ eps := of_decide_eq_true h
   exact (absUpper_sound (contains Y ha i j)).trans (by exact_mod_cast hq)
 
-end DiskCovering.N27.Upper.StressBlocks.MatrixResidual
+end DiskCovering.N27.Lower.Candidate.Stress.Certificates.Upper.StressBlocks.MatrixResidual

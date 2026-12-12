@@ -1,12 +1,14 @@
 module
 
-public import DiskCovering.N26.Lower.B16.UncappedWords.Blocks.Block000
+public import DiskCovering.N26.Lower.B16.UncappedWords.Blocks
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16UncappedWords
+namespace DiskCovering.N26.Lower.B16.UncappedWords.Residual.B16UncappedWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-def programs : List (Subtype (fun code : CompactData.Payload => programCheck absoluteCodes code=true)) := [
+def programs : List (Subtype (fun code : Exact.Certificate.CompactStream.Payload => programCheck absoluteCodes code=true)) := [
   ⟨Block001.code,Block001.checked⟩,
   ⟨Block002.code,Block002.checked⟩,
   ⟨Block003.code,Block003.checked⟩,
@@ -45,17 +47,17 @@ def closedWords := programs.filterMap (fun p => (readProgram p.val).map Program.
 
 theorem actual_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Classification.ActualCentral.Frame D.center D.rho D.boundary) (hb : D.B=16)
-    (cut : Fin A.rim.size) (s8 : A.rim.size=8) (ten : (CentralRootBlock.originalBlock A.root).card=10)
-    (full : CentralRootBlock.originalBlock A.root=TwoLayerBoundaryCount.interiorSites D.center)
+    (cut : Fin A.rim.size) (s8 : A.rim.size=8) (ten : (DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root).card=10)
+    (full : DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center)
     (uncap : IsEmpty (Classification.ActualCentral.OwnerFace D.center)) (cap : R≤workingUpper) :
-    B16Ring.word D A hb cut∉closedWords := by
+    Ring.Residual.B16Ring.word D A hb cut∉closedWords := by
   intro hit
   obtain ⟨p,_,found⟩ := List.mem_filterMap.mp hit
   cases eq : readProgram p.val with
   | none => simp [eq] at found
   | some g =>
-    have word : g.word=B16Ring.word D A hb cut := by simpa only [eq,Option.map_some,Option.some.injEq] using found
+    have word : g.word=Ring.Residual.B16Ring.word D A hb cut := by simpa only [eq,Option.map_some,Option.some.injEq] using found
     exact sound D A hb cut s8 ten full uncap cap g word absoluteCodes
-      (in_domain (B16Ring.eight_shape_at D A hb cut s8 ten full)) (read_valid absoluteCodes p.val p.property eq)
+      (in_domain (Ring.Residual.B16Ring.eight_shape_at D A hb cut s8 ten full)) (read_valid absoluteCodes p.val p.property eq)
 
-end DiskCovering.N26.Residual.B16UncappedWords
+end DiskCovering.N26.Lower.B16.UncappedWords.Residual.B16UncappedWords

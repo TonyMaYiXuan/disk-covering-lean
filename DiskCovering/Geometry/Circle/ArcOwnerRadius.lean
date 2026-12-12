@@ -11,9 +11,10 @@ Both endpoint rods use the same center.  The midpoint direction is built
 from the actual two endpoint parameters, including arcs crossing a turn.
 -/
 
-namespace DiskCovering.ArcOwnerRadius
+namespace DiskCovering.Geometry.Circle.ArcOwnerRadius
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length sqNorm vadd vsmul vsub)
 
-open WheelTriangleGeometry UnitDiskVoronoi
+open Wheel.WheelTriangleGeometry DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 theorem owner_projection {e c : Point} {r a : ℝ}
@@ -88,4 +89,4 @@ theorem owner_length_of_endpoints {c : Point} {lo hi r : ℝ}
   · simpa only [arcMinus_midpoint] using hlo
 
 end
-end DiskCovering.ArcOwnerRadius
+end DiskCovering.Geometry.Circle.ArcOwnerRadius

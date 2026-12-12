@@ -12,9 +12,9 @@ is not inferred from their finite coefficients. Negative signed core
 increments are permitted throughout.
 -/
 
-namespace DiskCovering.N17.Classification.ActualScalar
+namespace DiskCovering.N17.Lower.Classification.ActualScalar
 
-open DirectCertificate
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 noncomputable section
 
@@ -289,4 +289,4 @@ theorem scalarCheck_algebra (prices : List Price) (p : Parameter) (role : Scalar
   linarith
 
 end
-end DiskCovering.N17.Classification.ActualScalar
+end DiskCovering.N17.Lower.Classification.ActualScalar

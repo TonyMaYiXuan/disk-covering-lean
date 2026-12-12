@@ -8,9 +8,9 @@ public import DiskCovering.N23.Lower.Residual.B14EarCluster
 /-! Complete actual-cover exclusion of the B14 seven-shallow/two-deep
 branch. The old ambiguous DBM rows remain rejected: their residual words
 are instead excluded by one continuous radial seven-owner cluster bound. -/
-namespace DiskCovering.N23.Residual
+namespace DiskCovering.N23.Lower.Residual
 
-open Classification Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Classification DiskCovering.N23.Lower.Residual.Classification.StrictVoronoiCover DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 noncomputable section
 
 theorem b14_double_deep_excludes (D : StrictVoronoiCover) (hB : D.B=14)
@@ -25,4 +25,4 @@ theorem b14_double_deep_excludes (D : StrictVoronoiCover) (hB : D.B=14)
     exact B14EarCluster.Data.excludes P
 
 end
-end DiskCovering.N23.Residual
+end DiskCovering.N23.Lower.Residual

@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.CliqueFaces
-public import DiskCovering.N27.Lower.Classification.QuadrilateralCut
+public import DiskCovering.N27.Lower.Classification.Bundle00
+public import DiskCovering.N27.Lower.Classification.Bundle03
 
 @[expose] public section
 
@@ -13,8 +13,8 @@ injective map into the actual competitor. The checker contains only finite
 sets of natural-number labels. Its soundness invokes the continuous triangle
 and quadrilateral theorems; names of faces or parent domains are not proofs.
 -/
-namespace DiskCovering.N27.Classification
-open UnitDiskVoronoi ActualFaceGeometry QuadrilateralRegion
+namespace DiskCovering.N27.Lower.Classification
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.Circle.QuadrilateralRegion
 noncomputable section
 open scoped Classical
 
@@ -89,7 +89,7 @@ theorem cut_vertices_image (J : Finset (Fin q)) (a b c d : Fin n) :
     C.cutVertices (I.subfamily J) (I.vertex a) (I.vertex b) (I.vertex c) (I.vertex d)=
       (I.innerVertices J a b c d).image I.vertex := by
   ext x
-  simp only [ActualCompetitor.cutVertices,subfamily,innerVertices,
+  simp only [DiskCovering.N27.Lower.Classification.ActualCompetitor.cutVertices,subfamily,innerVertices,
     Finset.mem_sdiff,Finset.mem_biUnion,Finset.mem_image]
   constructor
   · rintro ⟨⟨f,⟨g,hg,rfl⟩,hx⟩,hnot⟩
@@ -177,4 +177,4 @@ theorem reject_closed_faces (J : Finset (Fin q)) (hJ : J.Nonempty)
 
 end FaceRealization
 end
-end DiskCovering.N27.Classification
+end DiskCovering.N27.Lower.Classification

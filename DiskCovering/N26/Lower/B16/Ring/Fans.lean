@@ -4,9 +4,12 @@ public import DiskCovering.N26.Lower.B16.Ring.Central
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
-open Candidate Classification Classification.Uniform Classification.ActualCentral Minimality.FullRim
-open B16Uniform.Census UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral Minimality.FullRim
+open Uniform.Residual.B16Uniform.Census DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
@@ -18,7 +21,7 @@ def fanOwner (i : Fin A.rim.size) (k : Fin (A.advance (sector A cut i.val)+1)) :
 /-- Original OOI faces use the actual consecutive vertices of the open star,
 including steps whose outer owners bound an ear. -/
 def fanFace (i : Fin A.rim.size) (j : Fin (A.advance (sector A cut i.val))) : Finset Center :=
-  Uniform.triple (fanOwner D A hb full cut i j.castSucc).val
+  Classification.Uniform.triple (fanOwner D A hb full cut i j.castSucc).val
     (fanOwner D A hb full cut i j.succ).val (16+i.val)
 
 def fanFaces : List (Finset Center) :=
@@ -41,7 +44,7 @@ theorem fanFace_real (small : A.rim.size≤10) (i : Fin A.rim.size)
     simp only [fanOwner,Equiv.apply_symm_apply]
     exact A.ownerAt_eq full s t
   intro v hv
-  simp only [fanFace,Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
+  simp only [fanFace,Classification.Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
   rcases hv with rfl|rfl|rfl
   · rw [atOwner,shape]; simp
   · rw [atOwner,shape]; simp
@@ -76,4 +79,4 @@ theorem full_face_metric (small : A.rim.size≤10) (cap : R≤workingUpper) :
   exact Metric.actual_consistent T cap
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

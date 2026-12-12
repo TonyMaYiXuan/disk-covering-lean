@@ -7,9 +7,9 @@ meta import DiskCovering.N26.Lower.Candidate.Hessian.Grouped
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open HarmonicFourier
+open Energy.Harmonic.HarmonicFourier
 
 abbrev Raw := RawMode 16
 abbrev Bucket := Fin 7381
@@ -65,12 +65,12 @@ theorem signed_index (m : Raw) :
   · exact Or.inr (funext hn)
 
 def coordNum (e : Rod) (j : Anchor) : Int :=
-  ((Response.proposal.rows.getD e.val []).map fun x => if x.1=j.val then x.2 else 0).sum
+  ((DiskCovering.N26.Lower.Candidate.Response.proposal.rows.getD e.val []).map fun x => if x.1=j.val then x.2 else 0).sum
 
-def denom : Int := 7*Response.proposal.squared*(2^60)^4
+def denom : Int := 7*DiskCovering.N26.Lower.Candidate.Response.proposal.squared*(2^60)^4
 
 def tensorNum (d : Rod → Anchor → Int) (w : Rod → Int) : Raw → Int
-  | .inl (i,j) => 5*Response.proposal.squared*2^60*(∑ e, w e*d e i*d e j)
+  | .inl (i,j) => 5*DiskCovering.N26.Lower.Candidate.Response.proposal.squared*2^60*(∑ e, w e*d e i*d e j)
   | .inr ((i,j),(k,l)) => ∑ e, w e*d e i*d e j*d e k*d e l
 
 def rawTerms (d : Rod → Anchor → Int) (w : Rod → Int) : List (Nat×Int) :=
@@ -81,63 +81,63 @@ def rawTerms (d : Rod → Anchor → Int) (w : Rod → Int) : List (Nat×Int) :=
       ((index (.inr ((i,j),(k,l)))).val,tensorNum d w (.inr ((i,j),(k,l)))))
 
 def coefficientNumerators : Array Int :=
-  let d := FiniteTable.materialize coordNum
-  let w := Vector.ofFn fun e : Rod => Response.proposal.weights.getD e.val 0
-  SparseAccum.sparseFold (Array.replicate 7381 0) (rawTerms d.get w.get)
+  let d := DiskCovering.Exact.Certificate.FiniteTable.materialize coordNum
+  let w := Vector.ofFn fun e : Rod => DiskCovering.N26.Lower.Candidate.Response.proposal.weights.getD e.val 0
+  DiskCovering.Exact.Matrix.SparseAccum.sparseFold (Array.replicate 7381 0) (rawTerms d.get w.get)
 
 def packedCoefficient (j : Bucket) : ℚ :=
   (coefficientNumerators.getD j.val 0 : ℚ)/(denom:ℚ)
 
 theorem numerator_projection (j : Bucket) :
-    coefficientNumerators.getD j.val 0 = SparseAccum.sparseProjection
-      (rawTerms coordNum (fun e : Rod => Response.proposal.weights.getD e.val 0)) j.val := by
+    coefficientNumerators.getD j.val 0 = DiskCovering.Exact.Matrix.SparseAccum.sparseProjection
+      (rawTerms coordNum (fun e : Rod => DiskCovering.N26.Lower.Candidate.Response.proposal.weights.getD e.val 0)) j.val := by
   dsimp only [coefficientNumerators]
-  rw [FiniteTable.materialize_get,FiniteTable.vector_get_ofFn,SparseAccum.sparseFold_read]
+  rw [DiskCovering.Exact.Certificate.FiniteTable.materialize_get,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,DiskCovering.Exact.Matrix.SparseAccum.sparseFold_read]
   · simp [Array.getD_eq_getD_getElem?,j.isLt]
   · simp
 
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open HarmonicFourier
+open Energy.Harmonic.HarmonicFourier
 noncomputable section
 
 private theorem flat_project {I : Type} (l : List I) (f : I → List (Nat×Int)) (j : Nat) :
-    SparseAccum.sparseProjection (l.flatMap f) j =
-      (l.map fun i => SparseAccum.sparseProjection (f i) j).sum := by
+    DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (l.flatMap f) j =
+      (l.map fun i => DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (f i) j).sum := by
   induction l with
-  | nil => simp [SparseAccum.sparseProjection]
+  | nil => simp [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection]
   | cons i t ih =>
     simp only [List.flatMap_cons,List.map_cons,List.sum_cons]
-    simpa only [SparseAccum.sparseProjection,List.map_append,List.sum_append]
-      using congrArg (fun z => SparseAccum.sparseProjection (f i) j+z) ih
+    simpa only [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection,List.map_append,List.sum_append]
+      using congrArg (fun z => DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (f i) j+z) ih
 
 theorem numerator_sum (j : Bucket) : coefficientNumerators.getD j.val 0 =
-    ∑ m : Raw, if index m=j then tensorNum coordNum (fun e => Response.proposal.weights.getD e.val 0) m else 0 := by
+    ∑ m : Raw, if index m=j then tensorNum coordNum (fun e => DiskCovering.N26.Lower.Candidate.Response.proposal.weights.getD e.val 0) m else 0 := by
   rw [numerator_projection,Fintype.sum_sum_type]
   unfold rawTerms
-  have split (a b : List (Nat×Int)) : SparseAccum.sparseProjection (a++b) j.val =
-      SparseAccum.sparseProjection a j.val+SparseAccum.sparseProjection b j.val := by simp [SparseAccum.sparseProjection]
+  have split (a b : List (Nat×Int)) : DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (a++b) j.val =
+      DiskCovering.Exact.Matrix.SparseAccum.sparseProjection a j.val+DiskCovering.Exact.Matrix.SparseAccum.sparseProjection b j.val := by simp [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection]
   rw [split]
   simp_rw [flat_project]
-  simp only [SparseAccum.sparseProjection,Function.comp_apply,List.finRange,List.map_ofFn,List.sum_ofFn,
+  simp only [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection,Function.comp_apply,List.finRange,List.map_ofFn,List.sum_ofFn,
     Fintype.sum_prod_type,Fin.ext_iff]
 
 private theorem original_response : ∀ (e : Rod) (j : Anchor),
-    Response.coord Response.proposal e j=(coordNum e j : ℚ)/(2^60 : ℚ) := by native_decide
+    DiskCovering.N26.Lower.Candidate.Response.coord DiskCovering.N26.Lower.Candidate.Response.proposal e j=(coordNum e j : ℚ)/(2^60 : ℚ) := by native_decide
 
 theorem rawCoeff (m : Raw) :
-    ((tensorNum coordNum (fun e => Response.proposal.weights.getD e.val 0) m:ℤ):ℝ)/(denom:ℝ) =
-    moments (fun e => (Response.weight Response.proposal e:ℝ))
-      (fun e j => (Response.coord Response.proposal e j:ℝ)) (Response.target Response.proposal) m := by
-  have ts : Response.proposal.squared ≠ 0 := by native_decide
-  have t : (Response.proposal.squared:ℝ) ≠ 0 := by exact_mod_cast ts
+    ((tensorNum coordNum (fun e => DiskCovering.N26.Lower.Candidate.Response.proposal.weights.getD e.val 0) m:ℤ):ℝ)/(denom:ℝ) =
+    moments (fun e => (DiskCovering.N26.Lower.Candidate.Response.weight DiskCovering.N26.Lower.Candidate.Response.proposal e:ℝ))
+      (fun e j => (DiskCovering.N26.Lower.Candidate.Response.coord DiskCovering.N26.Lower.Candidate.Response.proposal e j:ℝ)) (DiskCovering.N26.Lower.Candidate.Response.target DiskCovering.N26.Lower.Candidate.Response.proposal) m := by
+  have ts : DiskCovering.N26.Lower.Candidate.Response.proposal.squared ≠ 0 := by native_decide
+  have t : (DiskCovering.N26.Lower.Candidate.Response.proposal.squared:ℝ) ≠ 0 := by exact_mod_cast ts
   rcases m with ⟨i,j⟩|⟨⟨i,j⟩,⟨k,l⟩⟩ <;>
     simp only [tensorNum,denom,moments,Sum.elim_inl,Sum.elim_inr,Pi.smul_apply,smul_eq_mul,
-      HarmonicTensorBounds.quadraticMoment,HarmonicTensorBounds.quarticMoment,HarmonicTensorBounds.weighted,
-      HarmonicTensorBounds.quadratic,HarmonicTensorBounds.quartic,HarmonicTensorBounds.tensor,
-      Response.weight,original_response,Response.target,coordNum,
+      Energy.Harmonic.HarmonicTensorBounds.quadraticMoment,Energy.Harmonic.HarmonicTensorBounds.quarticMoment,Energy.Harmonic.HarmonicTensorBounds.weighted,
+      Energy.Harmonic.HarmonicTensorBounds.quadratic,Energy.Harmonic.HarmonicTensorBounds.quartic,Energy.Harmonic.HarmonicTensorBounds.tensor,
+      DiskCovering.N26.Lower.Candidate.Response.weight,original_response,DiskCovering.N26.Lower.Candidate.Response.target,coordNum,
       Rat.cast_div,Rat.cast_intCast,Rat.cast_pow,Rat.cast_ofNat,Int.cast_sum,Int.cast_mul,Int.cast_pow,Int.cast_ofNat]
   all_goals
     simp only [Finset.mul_sum,Finset.sum_div]
@@ -154,7 +154,7 @@ theorem packed_sum (θ h : Anchor → ℝ) :
   push_cast
   simp only [Finset.sum_div, Finset.sum_mul]
   rw [Finset.sum_comm]
-  unfold CosinePolynomial.second
+  unfold Energy.Analytic.CosinePolynomial.second
   apply Finset.sum_congr rfl
   intro m _
   have htest : directionalFactor (frequency (index m)) θ h=directionalFactor (rawFrequency m) θ h := by
@@ -165,8 +165,8 @@ theorem packed_sum (θ h : Anchor → ℝ) :
   simp only [apply_ite,Rat.cast_intCast,Rat.cast_zero,ite_div,zero_div,ite_mul,zero_mul,
     Finset.sum_ite_eq,Finset.mem_univ,ite_true]
   rw [htest,rawCoeff]
-  dsimp [directionalFactor,integerPhase,CosinePolynomial.phase,rawFrequencyReal]
+  dsimp [directionalFactor,integerPhase,Energy.Analytic.CosinePolynomial.phase,rawFrequencyReal]
   ring
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

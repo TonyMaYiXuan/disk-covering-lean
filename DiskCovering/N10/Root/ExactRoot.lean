@@ -8,17 +8,17 @@ public import DiskCovering.Exact.Root.SmallRingAlgebra
 
 noncomputable section
 
-namespace DiskCovering.N10
+namespace DiskCovering.N10.Root
 
-def radius : ℝ := SmallRingAlgebra.ringRadius 9
+def radius : ℝ := Exact.Root.SmallRingAlgebra.ringRadius 9
 def scalar (r : ℝ) : ℝ := 3 * r ^ 3 - 3 * r + 1
 
 theorem radius_ring_relation :
     radius * (1 + 2 * Real.cos (2 * Real.pi / 9)) = 1 :=
-  SmallRingAlgebra.ringRadius_relation (by norm_num : (6 : ℝ) < 9)
+  Exact.Root.SmallRingAlgebra.ringRadius_relation (by norm_num : (6 : ℝ) < 9)
 
 theorem radius_coarse_bounds : 1 / 3 < radius ∧ radius < 1 / 2 :=
-  SmallRingAlgebra.ringRadius_bounds (by norm_num)
+  Exact.Root.SmallRingAlgebra.ringRadius_bounds (by norm_num)
 
 theorem cosine_equation :
     8 * Real.cos (2 * Real.pi / 9) ^ 3 -
@@ -29,17 +29,17 @@ theorem cosine_equation :
   nlinarith only [hthree]
 
 theorem radius_equation : scalar radius = 0 := by
-  have hd := SmallRingAlgebra.denominator_ne_zero (k := 9) (by norm_num)
+  have hd := Exact.Root.SmallRingAlgebra.denominator_ne_zero (k := 9) (by norm_num)
   have he := cosine_equation
-  dsimp [scalar, radius, SmallRingAlgebra.ringRadius]
+  dsimp [scalar, radius, Exact.Root.SmallRingAlgebra.ringRadius]
   field_simp [hd]
   nlinarith only [he]
 
 theorem scalar_strictAntiOn : StrictAntiOn scalar (Set.Icc (1 / 3) (1 / 2)) := by
   intro x hx y hy hxy
-  have hxx := SmallRingAlgebra.interval_sq_le hx
-  have hyy := SmallRingAlgebra.interval_sq_le hy
-  have hxy' := SmallRingAlgebra.interval_mul_le hx hy
+  have hxx := Exact.Root.SmallRingAlgebra.interval_sq_le hx
+  have hyy := Exact.Root.SmallRingAlgebra.interval_sq_le hy
+  have hxy' := Exact.Root.SmallRingAlgebra.interval_mul_le hx hy
   have hf : 3 * (x ^ 2 + x * y + y ^ 2) - 3 < 0 := by linarith
   have hm := mul_neg_of_pos_of_neg (sub_pos.mpr hxy) hf
   dsimp [scalar]
@@ -71,6 +71,6 @@ theorem radius_isolated : lower < radius ∧ radius < upper := by
     rw [radius_equation] at hh
     linarith
 
-end DiskCovering.N10
+end DiskCovering.N10.Root
 
 end

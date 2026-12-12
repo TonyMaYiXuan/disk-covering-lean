@@ -11,9 +11,10 @@ retain their original phases. A positive-cap seven-wheel has no long cap,
 so it has a short cap and cannot have any repeated supporter at all.
 No cap-location premise or finite pattern catalogue remains in the result.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi B15ShortEars OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -33,7 +34,7 @@ theorem b15_short_cap_seven_wheel_one_repeat_impossible
       (D.fifteen_owner_central_counts hB).1]
   have hrepeat : G.repeatCount=1 := by
     change (selectedRepeatedOwners D S G.shell_neighbors).card=1
-    rw [NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
+    rw [OriginEarStar.NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
   have hp : Fintype.card G.PairOwner=1:=G.pair_type_count.trans hrepeat
   have hs : Fintype.card G.SingleOwner=5 := by
     have h:=G.single_pair_count
@@ -46,8 +47,8 @@ theorem b15_short_cap_seven_wheel_one_repeat_impossible
   have hcredit:=G.seven_mixed_short_cap_credit hB hq ha
   have hbudget:=G.seven_mixed_credit_budget (window a)
   have hbase : G.sevenMixedBudget=(5089944287/5000000000 : ℝ) := by
-    dsimp only [NormalOwnerGrouping.Data.sevenMixedBudget,
-      NormalOwnerGrouping.Data.sevenMixedBaseCost]
+    dsimp only [OriginEarStar.NormalOwnerGrouping.Data.sevenMixedBudget,
+      OriginEarStar.NormalOwnerGrouping.Data.sevenMixedBaseCost]
     rw [hu,hs,hp,hB]
     norm_num [gapCap]
   rw [hbase] at hbudget
@@ -75,4 +76,4 @@ theorem b15_positive_caps_seven_wheel_no_repeat
   exact D.b15_positive_caps_seven_wheel_one_repeat_impossible hB hc hd (by omega)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -6,14 +6,15 @@ public import DiskCovering.N17.Lower.Classification.OuterTriangleFilling
 
 /-! Every actual span-two outer chord in the twelve-owner branch is an
 actual triangular ear.  This includes its original face and full star. -/
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 namespace OuterEarIndices
 
-open PreparedCover
+open DiskCovering.N17.Lower.Classification.PreparedCover
 
 def next12 (i : ℕ) : ℕ := (i + 1) % 12
 
@@ -53,14 +54,15 @@ noncomputable section
 open scoped Classical
 
 namespace PreparedCover
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
 theorem twelve_next_distinct (hB : G.boundary.count = 12) (i : Fin G.boundary.count) :
     i ≠ G.next i ∧ i ≠ G.next (G.next i) ∧ G.next i ≠ G.next (G.next i) := by
   let j : Fin 12 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-  have h := OuterEarIndices.twelve_distinct j
-  simp only [OuterEarIndices.next12, j] at h
+  have h := DiskCovering.N17.Lower.Classification.OuterEarIndices.twelve_distinct j
+  simp only [DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, j] at h
   refine ⟨?_, ?_, ?_⟩
   all_goals
     intro he
@@ -81,9 +83,9 @@ theorem twelve_chord_not_boundary (hB : G.boundary.count = 12) (i : Fin G.bounda
     have hi := G.boundary.owner_injective hk.2
     have hv := congrArg Fin.val (hi.trans (congrArg G.next hk'.symm))
     let j : Fin 12 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-    have hf := (OuterEarIndices.four_distinct j).1
+    have hf := (DiskCovering.N17.Lower.Classification.OuterEarIndices.four_distinct j).1
     simp only [next, Fin.val_mk, hB] at hv
-    exact hf (by simpa only [OuterEarIndices.next12, j] using hv.symm)
+    exact hf (by simpa only [DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, j] using hv.symm)
 
 def IsEar (i : Fin G.boundary.count) : Prop :=
   VoronoiAdjacent G.centers (G.boundary.owner i) (G.boundary.owner (G.next (G.next i)))
@@ -114,17 +116,17 @@ theorem twelve_common_neighbor (hB : G.boundary.count = 12)
   have hki : k'.val ≠ i'.val := by
     intro he
     exact hik.1 (congrArg G.boundary.owner (Fin.ext he.symm))
-  have hkc : k'.val ≠ OuterEarIndices.next12 (OuterEarIndices.next12 i'.val) := by
+  have hkc : k'.val ≠ DiskCovering.N17.Lower.Classification.OuterEarIndices.next12 (DiskCovering.N17.Lower.Classification.OuterEarIndices.next12 i'.val) := by
     intro he
     have he' : k = c := Fin.ext (by simpa only [c, next, Fin.val_mk, hB,
-      OuterEarIndices.next12, i', k'] using he)
+      DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, i', k'] using he)
     exact hck.1 (congrArg G.boundary.owner he'.symm)
-  have hkm := OuterEarIndices.common_neighbor_two i' k' hki hkc
+  have hkm := DiskCovering.N17.Lower.Classification.OuterEarIndices.common_neighbor_two i' k' hki hkc
     (by simpa only [hB, i', k'] using G.outer_edge_twoNear hB i k hik)
-    (by simpa only [hB, c, next, Fin.val_mk, OuterEarIndices.next12, i', k'] using
+    (by simpa only [hB, c, next, Fin.val_mk, DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, i', k'] using
       G.outer_edge_twoNear hB c k hck)
   have hkm' : k = G.next i := Fin.ext
-    (by simpa only [next, Fin.val_mk, hB, OuterEarIndices.next12, i', k'] using hkm)
+    (by simpa only [next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, i', k'] using hkm)
   exact hkm'
 
 /-- The outer third vertex at a span-two chord is forced by the actual
@@ -275,8 +277,8 @@ theorem ears_not_adjacent (hB : G.boundary.count = 12)
   rw [G.face_at_ear_middle hB i hi f hmf, G.earFace_val] at hfar
   simp only [Finset.mem_insert, Finset.mem_singleton] at hfar
   let j : Fin 12 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-  have hdistinct := OuterEarIndices.four_distinct j
-  simp only [OuterEarIndices.next12, j] at hdistinct
+  have hdistinct := DiskCovering.N17.Lower.Classification.OuterEarIndices.four_distinct j
+  simp only [DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, j] at hdistinct
   rcases hfar with h | h | h
   all_goals
     have he := congrArg Fin.val (G.boundary.owner_injective h)
@@ -291,4 +293,4 @@ theorem earMiddles_not_adjacent (hB : G.boundary.count = 12)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

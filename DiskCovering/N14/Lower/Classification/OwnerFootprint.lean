@@ -6,8 +6,10 @@ public import DiskCovering.Geometry.Radial.RadialArcCapacity
 
 @[expose] public section
 
-namespace DiskCovering.N14.Classification.ActualBoundaryData
-open UnitDiskVoronoi
+namespace DiskCovering.N14.Lower.Classification.ActualBoundaryData
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -20,7 +22,7 @@ theorem responsibility_physical_domain (hρ : ρ<radiusMajorant)
   refine ⟨(D.responsibility_pos i).le,?_⟩
   apply (le_div_iff₀ Real.pi_pos).mpr
   change _ ≤ Real.arcsin ρ at hh
-  simpa only [RadialBoundaryCycle.BoundaryCycle.halfArc,responsibility,mul_comm] using
+  simpa only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc,responsibility,mul_comm] using
     hh.trans hmono
 
 /-- The same boundary owner used by the real cycle has the physical radial
@@ -34,7 +36,7 @@ theorem owner_norm_lower (hρ : ρ<radiusMajorant) (i : Fin D.boundaryCount) :
   have ha := D.cycle.arc_endpoints i
   have hlo := (cell_distance_le D.prepared.cover ha.1).trans hrad
   have hhi := (cell_distance_le D.prepared.cover ha.2).trans hrad
-  apply BoundaryFootprint.norm_lower_endpoints _ _ _ radiusMajorant
+  apply DiskCovering.N14.Lower.Geometry.BoundaryFootprint.norm_lower_endpoints _ _ _ radiusMajorant
     (D.cycle.turns_strict i.castSucc_lt_succ).le
     (by
       have hc := D.responsibility_lt_cap hρ i
@@ -44,4 +46,4 @@ theorem owner_norm_lower (hρ : ρ<radiusMajorant) (i : Fin D.boundaryCount) :
     hlo hhi
 
 end
-end DiskCovering.N14.Classification.ActualBoundaryData
+end DiskCovering.N14.Lower.Classification.ActualBoundaryData

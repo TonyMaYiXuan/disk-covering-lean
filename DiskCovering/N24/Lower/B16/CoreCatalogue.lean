@@ -8,8 +8,10 @@ meta import DiskCovering.N24.Lower.B16.CoreData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CoreCatalogue
-open B13.CoreExtension CoreLabels CoreIncidence
+namespace DiskCovering.N24.Lower.B16.CoreCatalogue
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open B13.CoreExtension DiskCovering.N24.Lower.B16.CoreLabels DiskCovering.N24.Lower.B16.CoreIncidence
 open scoped BigOperators
 
 def vertices (f : B13.CoreExtension.Face (Fin 8)) := f.image Prod.fst
@@ -21,8 +23,8 @@ def rank (f : B13.CoreExtension.Face (Fin 8)) : ℕ :=
 def key (P : Family (Fin 8)) := ∑ f∈P,2^(rank f)
 def act (a : Fin 14) (v : Fin 8) : Fin 8 :=
   if v.val<7 then ⟨(a.val%7+(if a.val<7 then v.val else 7-v.val))%7,by omega⟩ else v
-def masks := CoreData.patterns.decode.getD #[]
-def routes := CoreData.routes.decode.getD #[]
+def masks := DiskCovering.N24.Lower.B16.CoreData.patterns.decode.getD #[]
+def routes := DiskCovering.N24.Lower.B16.CoreData.routes.decode.getD #[]
 
 def pattern (i : Fin 12) (a : Fin 14) : Finset (Finset (Fin 8)) :=
   (Finset.univ : Finset (Fin 7)).image (fun j=>
@@ -65,4 +67,4 @@ theorem actual (hu : R≤comparisonRadius) (hb : D.B=16) : Classified D C := by
   obtain ⟨i,a,h⟩:=matched hit
   exact ⟨L,i,a,h⟩
 
-end DiskCovering.N24.B16.CoreCatalogue
+end DiskCovering.N24.Lower.B16.CoreCatalogue

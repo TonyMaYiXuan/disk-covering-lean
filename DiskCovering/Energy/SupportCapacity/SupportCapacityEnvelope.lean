@@ -9,7 +9,7 @@ interval, uniformly for 0 < r ≤ 1/√17 and 0 ≤ η ≤ 1/(M-2). The square-r
 endpoint is part of the theorem through continuity, even at the critical
 price. The resource theorem below spends both arc and chord-angle budgets
 and does not assume an envelope, its maximizer, or its concavity. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 open scoped BigOperators
 noncomputable section
@@ -255,4 +255,4 @@ theorem pricedEnvelope_right (kind : PricedKind) {r η : ℝ}
 
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

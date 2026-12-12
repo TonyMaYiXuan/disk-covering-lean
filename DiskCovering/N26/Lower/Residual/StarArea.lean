@@ -5,9 +5,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFullStar
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiStarBudget
-open VoronoiStarArea VoronoiPositiveStar VectorAngle
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (cross vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiPositiveStar Geometry.Basic.VectorAngle
 open scoped BigOperators Classical
 noncomputable section
 
@@ -29,7 +32,7 @@ theorem original_face_square_tax {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
   have hs : Real.sin v=x := Real.sin_arcsin (by linarith only [show 0 ≤ x from hx.1]) hx.2
   have hc := Real.sin_sq_add_cos_sq v
   rw [hs] at hc
-  have own := Minimality.area_from_original_chord h hρ f
+  have own := DiskCovering.N26.Lower.Minimality.area_from_original_chord h hρ f
   have hb : area f.val / workingUpper^2 ≤ x*(1+Real.cos v) := by
     apply (div_le_iff₀ (sq_pos_of_pos workingUpper_pos)).2
     change _ ≤ workingUpper^2 * (Real.sin v*(1+Real.cos v)) at own
@@ -53,10 +56,10 @@ theorem shoelace_four (p : Fin 4 → Point) :
 
 theorem four_star_original {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
     (h : NormalizedCover c ρ) {z : Fin n} (hz : z∉unitBoundaryCells c)
-    (hdeg : (InteriorVoronoiDegree.neighbors c z).card=4) :
+    (hdeg : (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c z).card=4) :
     4*(∑ f : IncidentFace c z, area f.val) ≤ ∑ f : IncidentFace c z, (oppositeLength f)^2 := by
-  obtain ⟨v,F,cycle⟩ := VoronoiFullStar.exists_cycle h hz hdeg
-  have H := VoronoiFullStar.link_area_of_cycle h hz v F cycle
+  obtain ⟨v,F,cycle⟩ := Geometry.UnitDiskVoronoi.VoronoiFullStar.exists_cycle h hz hdeg
+  have H := Geometry.UnitDiskVoronoi.VoronoiFullStar.link_area_of_cycle h hz v F cycle
   have sides (i : Fin 4) : (oppositeLength (F i))^2 =
       sqDist (c (v i).val) (c (v (finRotate 4 i)).val) := by
     let j := finRotate 4 i
@@ -67,7 +70,7 @@ theorem four_star_original {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
       intro he
       rw [he] at hpos
       simp [cross,mul_comm] at hpos
-    apply Minimality.opposite_sq_of_labels (F i) (v i).property.1.symm (v j).property.1.symm hn
+    apply DiskCovering.N26.Lower.Minimality.opposite_sq_of_labels (F i) (v i).property.1.symm (v j).property.1.symm hn
     rw [(cycle i).2,(step h hz (v i)).complete_faces,(cycle i).1]
   have hsum : (∑ f : IncidentFace c z, (oppositeLength f)^2) =
       ∑ i : Fin 4, sqDist (c (v i).val) (c (v (finRotate 4 i)).val) := by
@@ -95,7 +98,7 @@ theorem pair_support {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
     nlinarith only [mul_self_le_mul_self h.covering.1 hρ]
   have Hf : area f.val ≤ workingUpper^2*height (faceAngle f) :=
     H.trans (mul_le_mul_of_nonneg_right hs htpos)
-  have Hg := Minimality.area_from_original_chord h hρ g
+  have Hg := DiskCovering.N26.Lower.Minimality.area_from_original_chord h hρ g
   rw [shared] at Hg
   have hx0 : 0≤x := Real.arcsin_nonneg.mpr (normalized_chord_mem h workingUpper_pos hρ f).1
   have hx : x ≤ faceAngle f := edge_arcsin_le h workingUpper_pos hρ f
@@ -109,4 +112,4 @@ theorem pair_support {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
   linarith only [S,T,fbound,gbound,mul_le_mul_of_nonneg_left hx positive_price]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

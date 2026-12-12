@@ -11,9 +11,9 @@ on a competitor.  Deriving the complete 27-face wheel and its common-point
 witnesses from an arbitrary cover is a separate geometric classification step.
 -/
 
-namespace DiskCovering.N21.Candidate.Bridge
+namespace DiskCovering.N21.Lower.Candidate.Bridge
 
-open Data
+open DiskCovering.N21.Lower.Candidate.Data
 
 noncomputable def realization (c : Fin 21 → Point) (a : Fin 13 → Point)
     (v : Fin 14 → Point) (k : Fin 47) : Point :=
@@ -92,7 +92,7 @@ theorem boundary_pairs_of_responsibility
     (hnext : ∀ j : Fin 13, sqDist (c (outerOrder j)) (a j) ≤ ρ ^ 2) :
     ∀ j : Fin 13, ∀ s : Fin 2,
       sqDist (c (boundaryPair j s)) (a j) ≤ ρ ^ 2 := by
-  have H := of_decide_eq_true Data.actual_check
+  have H := of_decide_eq_true DiskCovering.N21.Lower.Candidate.Data.actual_check
   intro j s
   have hm := (H.2.2.2.2.2.1 j (boundaryPair j s)).mp ⟨s, rfl⟩
   rcases hm with hm | hm
@@ -101,4 +101,4 @@ theorem boundary_pairs_of_responsibility
   · rw [hm]
     exact hnext j
 
-end DiskCovering.N21.Candidate.Bridge
+end DiskCovering.N21.Lower.Candidate.Bridge

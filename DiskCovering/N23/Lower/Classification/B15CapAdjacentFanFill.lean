@@ -14,9 +14,13 @@ of the tip disk. The actual BoundaryCycle partition supplies the cover.
 Applied to the two fans adjoining a cap-base fan, this improves their
 length-sum bound to five on either side of that base.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (radial_cluster_footprint)
+open Root (gapCap gapCap_pos)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi FiniteCircularCaps
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -34,19 +38,19 @@ theorem assigned_arc_cap_budget (K : Finset (Fin D.B)) (c w : ℝ)
   let remaining := (Finset.univ : Finset (Fin D.B))\K
   let J := Fin 1 ⊕ {o // o∈remaining}
   let center : J→ℝ := Sum.elim (fun _=>c)
-    (fun o=>DiskRayCone.center (D.center (D.boundary.owner o.val)))
+    (fun o=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner o.val)))
   let width : J→ℝ := Sum.elim (fun _=>w) (fun _=>(gapCap : ℝ))
   have hcenter (j : J) : center j∈Set.Icc (0 : ℝ) 1 := by
     cases j with
     | inl j => exact hc
-    | inr j => exact DiskRayCone.center_mem _
+    | inr j => exact DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem _
   have hwidth (j : J) : width j∈Set.Icc (0 : ℝ) 1 := by
     cases j with
     | inl j => exact hw
     | inr j => norm_num [width,gapCap]
   have hcover (t : ℝ) (_ht : t∈Set.Icc (0 : ℝ) 1) :
       ∃ j : J,PeriodicCap (center j) (width j) t := by
-    obtain ⟨z,hlo,hhi⟩ := Geometry.PeriodicCapShortArcFill.shifted_into_period
+    obtain ⟨z,hlo,hhi⟩ := DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill.shifted_into_period
       (D.boundary.turns 0) t
     have hlast : t+(z : ℝ)≤D.boundary.turns (Fin.last D.B) := by
       rw [D.boundary.period]
@@ -57,18 +61,18 @@ theorem assigned_arc_cap_budget (K : Finset (Fin D.B)) (c w : ℝ)
     by_cases ho : o∈K
     · refine ⟨Sum.inl 0,?_⟩
       change PeriodicCap c w t
-      exact (Geometry.PeriodicCapShortArcFill.add_int_iff c w t z).mp
+      exact (DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill.add_int_iff c w t z).mp
         (hK o ho _ hu)
     · refine ⟨Sum.inr ⟨o,Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,ho⟩⟩,?_⟩
       have hcell := D.owns_closed_arc o (t+(z : ℝ)) hu
       have hrod := cell_distance_le D.covering hcell
-      have hcap := UnitCircleCover.disk_footprint_cap D.radius_nonneg
+      have hcap := DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap D.radius_nonneg
         (by linarith [D.rho_quarter] : D.rho<1) hrod
-      have hcap' := DiskRayCone.periodicCap_mono D.arcsin_radius_lt_cap.le hcap
-      change PeriodicCap (DiskRayCone.center (D.center (D.boundary.owner o)))
+      have hcap' := DiskCovering.Geometry.CentralPatch.DiskRayCone.periodicCap_mono D.arcsin_radius_lt_cap.le hcap
+      change PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner o)))
         (gapCap : ℝ) t
-      exact (Geometry.PeriodicCapShortArcFill.add_int_iff _ _ t z).mp hcap'
-  have h := FiniteCircularCaps.one_le_sum_widths center width hcenter hwidth hcover
+      exact (DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill.add_int_iff _ _ t z).mp hcap'
+  have h := DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths center width hcenter hwidth hcover
   have hcard : remaining.card=D.B-K.card := by
     dsimp only [remaining]
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ K),
@@ -85,8 +89,8 @@ theorem radial_cluster_owner_point_cap (w : Point)
     (ho : length (vsub (D.center (D.boundary.owner o)) w)≤3*D.rho)
     {t : ℝ}
     (ht : sqDist (boundaryPoint t) (D.center (D.boundary.owner o))≤D.rho^2) :
-    PeriodicCap (DiskRayCone.center w) (43/100) t := by
-  apply D.radial_cluster_footprint hw
+    PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center w) (43/100) t := by
+  apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.radial_cluster_footprint D) hw
   change sqNorm (vsub (boundaryPoint t) (D.center (D.boundary.owner o))) ≤ D.rho^2 at ht
   have hl := length_le_of_sq_le D.radius_nonneg ht
   have htri := length_vsub_triangle (boundaryPoint t)
@@ -106,7 +110,7 @@ theorem radial_cluster_filled_arc (K : Finset (Fin D.B)) (w : Point)
     (ha : a∈K) (hn : D.boundary.next tip∈K)
     {t : ℝ}
     (ht : t∈Set.Icc (D.boundary.turns tip.castSucc) (D.boundary.turns tip.succ)) :
-    PeriodicCap (DiskRayCone.center w) (43/100) t := by
+    PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center w) (43/100) t := by
   have hleft := cell_distance_le D.covering (D.boundary.switch_cells a).1
   rw [D.boundary.switch_eq_next_start,hnext] at hleft
   have hright := cell_distance_le D.covering (D.boundary.switch_cells tip).2
@@ -116,13 +120,13 @@ theorem radial_cluster_filled_arc (K : Finset (Fin D.B)) (w : Point)
   have hhi := D.radial_cluster_owner_point_cap w hw (D.boundary.next tip)
     (hclose _ hn) hright
   have horder : D.boundary.turns tip.castSucc≤D.boundary.turns tip.succ := by
-    have h := D.arc_pos tip
+    have h := (Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) tip
     change 0<D.boundary.turns tip.succ-D.boundary.turns tip.castSucc at h
     linarith only [h]
   have hshort : D.boundary.turns tip.succ-D.boundary.turns tip.castSucc<1-(43/100 : ℝ) := by
-    change D.arc tip<1-(43/100 : ℝ)
+    change (Energy.Analytic.RadialStrictVoronoiCover.arc D) tip<1-(43/100 : ℝ)
     exact (D.arc_lt_gapCap tip).trans (by norm_num [gapCap])
-  exact Geometry.PeriodicCapShortArcFill.interval (by norm_num) horder hshort hlo hhi ht
+  exact DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill.interval (by norm_num) horder hshort hlo hhi ht
 
 /-- The original assigned-arc cover permits one missing interval to
 be added to a radial cluster. Unlike a full disk-footprint assertion,
@@ -134,8 +138,8 @@ theorem filled_radial_cluster_budget (K : Finset (Fin D.B)) (w : Point)
     (a tip : Fin D.B) (hnext : D.boundary.next a=tip)
     (ha : a∈K) (hn : D.boundary.next tip∈K) :
     1≤(43/100 : ℝ)+((D.B-(insert tip K).card : ℕ) : ℝ)*(gapCap : ℝ) := by
-  apply D.assigned_arc_cap_budget (insert tip K) (DiskRayCone.center w) (43/100)
-    (DiskRayCone.center_mem w) (by norm_num)
+  apply D.assigned_arc_cap_budget (insert tip K) (DiskCovering.Geometry.CentralPatch.DiskRayCone.center w) (43/100)
+    (DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem w) (by norm_num)
   intro o ho t ht
   rcases Finset.mem_insert.mp ho with he | ho
   · subst o
@@ -193,7 +197,7 @@ counts, zero repetition, or the base being in an end slot.
 theorem base_adjacent_fan_sums_le_five (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (k : Fin (D.fanLength i))
     (hbase : P.fanOwner hq i k.castSucc=0) :
-    D.fanLength (VoronoiAnnulusLink.previous D.centralBoundary i)+D.fanLength i≤5 ∧
+    D.fanLength (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)+D.fanLength i≤5 ∧
       D.fanLength i+D.fanLength (finRotate D.centralBoundary.size i)≤5 := by
   have hb := P.base_original_endpoints hq i k hbase
   have h₀ : P.index 0∈D.fanOwners hq i :=
@@ -201,11 +205,11 @@ theorem base_adjacent_fan_sums_le_five (hq : D.outsideCentral.card=0)
   have h₂ : P.index 2∈D.fanOwners hq i :=
     Finset.mem_image.mpr ⟨k.succ,Finset.mem_univ _,hb.2⟩
   have hprev : finRotate D.centralBoundary.size
-      (VoronoiAnnulusLink.previous D.centralBoundary i)=i :=
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)=i :=
     (finRotate D.centralBoundary.size).apply_symm_apply i
   constructor
   · have h := P.adjacent_fan_sum_le_five_of_base_owners hq
-      (VoronoiAnnulusLink.previous D.centralBoundary i)
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)
       (by apply Finset.mem_union_right; simpa only [hprev] using h₀)
       (by apply Finset.mem_union_right; simpa only [hprev] using h₂)
     simpa only [hprev] using h
@@ -219,11 +223,11 @@ two, including the side of the omitted middle rim edge.
 theorem base_three_fan_neighbors_le_two (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (k : Fin (D.fanLength i))
     (hbase : P.fanOwner hq i k.castSucc=0) (hlen : D.fanLength i=3) :
-    D.fanLength (VoronoiAnnulusLink.previous D.centralBoundary i)≤2 ∧
+    D.fanLength (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)≤2 ∧
       D.fanLength (finRotate D.centralBoundary.size i)≤2 := by
   have h := P.base_adjacent_fan_sums_le_five hq i k hbase
   omega
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

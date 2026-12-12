@@ -2,14 +2,15 @@ module
 
 public import DiskCovering.N25.Lower.B16.Plane.Actual
 public import DiskCovering.N25.Lower.Exact.LinearCertificate
-public import DiskCovering.Certificate.Matrix.SparseGramData
+public import DiskCovering.Energy.Graph.SparseGramData
 public import DiskCovering.Exact.Certificate.PackedData
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Program
+namespace DiskCovering.N25.Lower.B16.Plane.Program
+open DiskCovering.Geometry.Basic (length)
 
-open LinearCertificate CompactData
+open DiskCovering.N25.Lower.Exact.LinearCertificate DiskCovering.Exact.Certificate.CompactData
 
 /-- The source index is the row of the original geometric builder, before
 retaining just the positive prices in this complete contraction epoch. -/
@@ -25,14 +26,14 @@ structure Stage where
   deriving Inhabited
 
 def readRow : Reader Row := fun c => do
-  let (f,c) ← readArray Exact.SparseGram.readPhaseEntry c
-  let (b,c) ← Exact.SparseGram.readRational c
+  let (f,c) ← readArray DiskCovering.Energy.Graph.Exact.SparseGram.readPhaseEntry c
+  let (b,c) ← DiskCovering.Energy.Graph.Exact.SparseGram.readRational c
   return (⟨f,b⟩,c)
 
 def readCut : Reader Combination := fun c => do
-  let (goal,c) ← readArray Exact.SparseGram.readPhaseEntry c
-  let (terms,c) ← readArray Exact.SparseGram.readPhaseEntry c
-  let (bound,c) ← Exact.SparseGram.readRational c
+  let (goal,c) ← readArray DiskCovering.Energy.Graph.Exact.SparseGram.readPhaseEntry c
+  let (terms,c) ← readArray DiskCovering.Energy.Graph.Exact.SparseGram.readPhaseEntry c
+  let (bound,c) ← DiskCovering.Energy.Graph.Exact.SparseGram.readRational c
   return (⟨goal,terms,bound⟩,c)
 
 def readStage : Reader Stage := fun c => do
@@ -41,8 +42,8 @@ def readStage : Reader Stage := fun c => do
   let (t,c) ← readNat c
   let (tag,c) ← readNat c
   let (source,c) ← readArray readNat c
-  let (lo,c) ← readArray Exact.SparseGram.readRational c
-  let (hi,c) ← readArray Exact.SparseGram.readRational c
+  let (lo,c) ← readArray DiskCovering.Energy.Graph.Exact.SparseGram.readRational c
+  let (hi,c) ← readArray DiskCovering.Energy.Graph.Exact.SparseGram.readRational c
   let (rows,c) ← readArray readRow c
   let (cuts,c) ← readList readCut c
   if tag>1 then none else return (⟨k,d,t,tag==1,source,⟨lo,hi⟩,rows,cuts⟩,c)
@@ -122,4 +123,4 @@ theorem refute {k d n : Nat} {S : Schedule k d n} (R : Realization S) : False :=
       exact ih j.val (hj.trans_le hv.le) j rfl
   exact closes S.final.checked R.lastPoint (R.lastUse (fun j => all j.val j rfl))
 
-end DiskCovering.N25.B16.Plane.Program
+end DiskCovering.N25.Lower.B16.Plane.Program

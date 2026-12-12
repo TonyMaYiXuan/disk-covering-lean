@@ -16,10 +16,12 @@ branch. The fourteen-position collar is used only to index its real
 noncap fan edges. Every cluster below is mapped back to the original
 fifteen owner labels, including the original cap tip.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (b15_no_radial_cap_cluster b15_no_radial_five_cluster)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi FiniteDirectedCycles
-open OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 
@@ -82,7 +84,7 @@ def rimEquiv : Fin 7 ≃ Fin D.centralBoundary.size :=
     (shift_bijective (Fin.cast F.rim_size F.base))).trans (finCongr F.rim_size.symm)
 
 abbrev rimIndex (i : Fin 7) : Fin D.centralBoundary.size:=F.rimEquiv i
-def fan : Geometry.SevenFanCapSeparation.Fan:=fun i=>D.fanLength (F.rimIndex i)
+def fan : DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.Fan:=fun i=>D.fanLength (F.rimIndex i)
 
 theorem rimIndex_zero : F.rimIndex 0=F.base := by
   change Fin.cast F.rim_size.symm (shift (Fin.cast F.rim_size F.base) 0)=F.base
@@ -155,24 +157,24 @@ theorem fan_adjacent_le_six (i : Fin 7) : F.fan i+F.fan (finRotate 7 i)≤6 := b
 theorem fan_start_next (i : Fin 6) :
     P.fanOwner F.outside (F.rimIndex i.succ) 0=
       (finRotate 14)^[F.fan i.castSucc] (P.fanOwner F.outside (F.rimIndex i.castSucc) 0) := by
-  rw [P.fanOwner_first_previous_last,F.rimIndex_succ,VoronoiAnnulusLink.previous,
+  rw [P.fanOwner_first_previous_last,F.rimIndex_succ,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,
     Equiv.symm_apply_apply,P.fanOwner_iterate]
   rfl
 
 theorem fan_start_prefix (i : Fin 7) :
     P.fanOwner F.outside (F.rimIndex i) 0=
-      (finRotate 14)^[Geometry.SevenFanCapSeparation.prefix F.fan i] 0 := by
+      (finRotate 14)^[DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.prefix F.fan i] 0 := by
   refine Fin.induction ?_ ?_ i
-  · rw [Geometry.SevenFanCapSeparation.prefix_zero,F.rimIndex_zero]
+  · rw [DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.prefix_zero,F.rimIndex_zero]
     exact F.first
   · intro j ih
     rw [F.fan_start_next,ih,←Function.iterate_add_apply,
-      Geometry.SevenFanCapSeparation.prefix_step]
-    rw [Nat.add_comm (F.fan j.castSucc) (Geometry.SevenFanCapSeparation.prefix F.fan j.castSucc)]
+      DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.prefix_step]
+    rw [Nat.add_comm (F.fan j.castSucc) (DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.prefix F.fan j.castSucc)]
 
 theorem fan_owner_prefix (i : Fin 7) (k : Fin (D.fanLength (F.rimIndex i)+1)) :
     P.fanOwner F.outside (F.rimIndex i) k=
-      ⟨(Geometry.SevenFanCapSeparation.prefix F.fan i+k.val)%14,Nat.mod_lt _ (by decide)⟩ := by
+      ⟨(DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.prefix F.fan i+k.val)%14,Nat.mod_lt _ (by decide)⟩ := by
   rw [P.fanOwner_iterate,F.fan_start_prefix,←Function.iterate_add_apply]
   apply Fin.ext
   rw [finRotate_iterate_val]
@@ -180,14 +182,14 @@ theorem fan_owner_prefix (i : Fin 7) (k : Fin (D.fanLength (F.rimIndex i)+1)) :
   congr 1
   exact Nat.add_comm _ _
 
-def liftOwner (_F : P.CapFrame) (j : Fin 14) : Fin D.B:=P.index (PeeledFifteen.gamma j)
+def liftOwner (_F : P.CapFrame) (j : Fin 14) : Fin D.B:=P.index (DiskCovering.N23.Lower.Classification.PeeledFifteen.gamma j)
 
 theorem liftOwner_injective : Function.Injective F.liftOwner :=
-  P.index_injective.comp PeeledFifteen.gamma_injective
+  P.index_injective.comp DiskCovering.N23.Lower.Classification.PeeledFifteen.gamma_injective
 
 theorem fanOwners_image (i : Fin 7) :
     D.fanOwners F.outside (F.rimIndex i)=
-      (Geometry.SevenFanCapSeparation.owners F.fan i).image F.liftOwner := by
+      (DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.owners F.fan i).image F.liftOwner := by
   ext o
   constructor
   · intro ho
@@ -208,18 +210,18 @@ theorem fanOwners_image (i : Fin 7) :
 
 theorem adjacentFanOwners_image (i : Fin 7) :
     D.adjacentFanOwners F.outside (F.rimIndex i)=
-      (Geometry.SevenFanCapSeparation.adjacentOwners F.fan i).image F.liftOwner := by
-  rw [StrictVoronoiCover.adjacentFanOwners,F.rimIndex_next,F.fanOwners_image,F.fanOwners_image]
-  simp only [Geometry.SevenFanCapSeparation.adjacentOwners,Finset.image_union]
+      (DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.adjacentOwners F.fan i).image F.liftOwner := by
+  rw [DiskCovering.N23.Lower.Classification.StrictVoronoiCover.adjacentFanOwners,F.rimIndex_next,F.fanOwners_image,F.fanOwners_image]
+  simp only [DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.adjacentOwners,Finset.image_union]
 
 theorem liftOwner_cap (j : Fin 14) :
-    F.liftOwner j∈P.capOwners ↔ j∈Geometry.SevenFanCapSeparation.capEndpoints := by
-  simp only [liftOwner,capOwners,Geometry.SevenFanCapSeparation.capEndpoints,
+    F.liftOwner j∈P.capOwners ↔ j∈DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.capEndpoints := by
+  simp only [liftOwner,capOwners,DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.capEndpoints,
     Finset.mem_insert,Finset.mem_singleton,P.index_injective.eq_iff]
-  fin_cases j <;> norm_num [PeeledFifteen.gamma]
+  fin_cases j <;> norm_num [DiskCovering.N23.Lower.Classification.PeeledFifteen.gamma]
 
 theorem image_disjoint_cap {T : Finset (Fin 14)}
-    (hT : Disjoint T Geometry.SevenFanCapSeparation.capEndpoints) :
+    (hT : Disjoint T DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.capEndpoints) :
     Disjoint (T.image F.liftOwner) P.capOwners := by
   apply Finset.disjoint_left.mpr
   intro o ho hc
@@ -245,7 +247,7 @@ theorem cap_close (_F : P.CapFrame) (o : Fin D.B) (ho : o∈P.capOwners) :
 actual disjoint groups of original owners and therefore a strict circle
 budget. Neither of the three endpoints of the cap is discarded. -/
 theorem separated_false (q : Fin 7) (hq : F.fan q=4)
-    (hsep : Geometry.SevenFanCapSeparation.Separated F.fan q) : False := by
+    (hsep : DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.Separated F.fan q) : False := by
   have hfour : (D.fanOwners F.outside (F.rimIndex q)).card=5 := by
     rw [D.fanOwners_card]
     change F.fan q+1=5
@@ -264,7 +266,7 @@ theorem separated_false (q : Fin 7) (hq : F.fan q=4)
     have hdis' : Disjoint (D.adjacentFanOwners F.outside (F.rimIndex i)) P.capOwners := by
       rw [F.adjacentFanOwners_image]
       exact F.image_disjoint_cap hdis
-    apply D.b15_no_radial_cap_cluster P.boundary _ _ ?_
+    apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b15_no_radial_cap_cluster D) P.boundary _ _ ?_
       (D.adjacentFanWitness (F.rimIndex i)) (D.witness P.cap)
       (D.adjacentFanWitness_radial (F.rimIndex i))
       (D.adjacentFanOwners_close F.outside (F.rimIndex i)) F.cap_close
@@ -277,7 +279,7 @@ theorem separated_false (q : Fin 7) (hq : F.fan q=4)
         (D.fanOwners F.outside (F.rimIndex q)) := by
       rw [F.adjacentFanOwners_image,F.fanOwners_image]
       exact F.images_disjoint hdis
-    apply D.b15_no_radial_five_cluster P.boundary _ _ ?_
+    apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b15_no_radial_five_cluster D) P.boundary _ _ ?_
       (D.adjacentFanWitness (F.rimIndex i)) (D.center (D.centralBoundary.vertex (F.rimIndex q)))
       (D.adjacentFanWitness_radial (F.rimIndex i))
       (D.adjacentFanOwners_close F.outside (F.rimIndex i))
@@ -289,7 +291,7 @@ theorem two_zero_false (hz : D.zeroFans.card=2) : False := by
   have hz' : ((Finset.univ : Finset (Fin 7)).filter (fun i=>F.fan i=0)).card=2 := by
     rw [F.fan_filter_card]
     exact hz
-  obtain ⟨q,hq,hsep⟩:=Geometry.SevenFanCapSeparation.separated F.fan F.fan_zero F.fan_sum
+  obtain ⟨q,hq,hsep⟩:=DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation.separated F.fan F.fan_zero F.fan_sum
     F.fan_bound hz' F.fan_four_count F.fan_no_adjacent_zero F.fan_adjacent_le_six
   exact F.separated_false q hq hsep
 
@@ -334,4 +336,4 @@ theorem b15_single_cap_seven_wheel_repeated_le_one (hB : D.B=15)
   exact P.two_repeated_impossible D.chosenOriginStar hd hr
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

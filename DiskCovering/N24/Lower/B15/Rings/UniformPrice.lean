@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B15.Rings.OriginalLedger
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.UniformPrice
-open Circle Circle.CoreLabels Circle.CoreCatalogue B14
+namespace DiskCovering.N24.Lower.B15.Rings.UniformPrice
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Circle Circle.CoreLabels Circle.CoreCatalogue DiskCovering.N24.Lower.B14
 
 /-- Composition acts on all nine sites. Both factors fix the deep label. -/
 def compose (a b : Action) : Action :=
@@ -47,29 +49,29 @@ noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) (H : ActualLayer D C)
 
 theorem ray_order (a b : Action) (i : Fin 8) :
-    Wedges.order D C H (compose a b) i=Wedges.order D C H a (site8 b i) :=
+    DiskCovering.N24.Lower.B15.Rings.Wedges.order D C H (compose a b) i=DiskCovering.N24.Lower.B15.Rings.Wedges.order D C H a (site8 b i) :=
   congrArg (Fin.cast H.shells.symm) (port_comp a b i)
 
 theorem profile_comp (a b : Action) :
-    Wedges.profile D C H (compose a b)=number (moved b (Wedges.counts D C H a)) (moved b (Wedges.cuts D C H a)) := by
+    DiskCovering.N24.Lower.B15.Rings.Wedges.profile D C H (compose a b)=number (moved b (DiskCovering.N24.Lower.B15.Rings.Wedges.counts D C H a)) (moved b (DiskCovering.N24.Lower.B15.Rings.Wedges.cuts D C H a)) := by
   apply congrArg₂ number <;> funext j
-  · exact congrArg (OuterSizes.steps D C) (ray_order D C H a b j)
-  · exact congrArg (OuterSizes.earCount D C H) (ray_order D C H a b j)
+  · exact congrArg (DiskCovering.N24.Lower.B15.OuterSizes.steps D C) (ray_order D C H a b j)
+  · exact congrArg (DiskCovering.N24.Lower.B15.OuterSizes.earCount D C H) (ray_order D C H a b j)
 
 /-- Every strict scalar lookup is consumed on its original core, including
 after any automorphism used by the finite profile classifier. -/
 def Unpaid (g : Core) (a : Action) : Prop :=
   ∀ b : Action,pattern g b=pattern g 0 → ∀ c : ℕ,
-    selection g (number (moved b (Wedges.counts D C H a)) (moved b (Wedges.cuts D C H a)))≠
-      some ⟨number (moved b (Wedges.counts D C H a)) (moved b (Wedges.cuts D C H a)),some c⟩
+    selection g (number (moved b (DiskCovering.N24.Lower.B15.Rings.Wedges.counts D C H a)) (moved b (DiskCovering.N24.Lower.B15.Rings.Wedges.cuts D C H a)))≠
+      some ⟨number (moved b (DiskCovering.N24.Lower.B15.Rings.Wedges.counts D C H a)) (moved b (DiskCovering.N24.Lower.B15.Rings.Wedges.cuts D C H a)),some c⟩
 
 theorem unpaid (hr : R≤comparisonRadius) (hb : D.B=15) (hm : D.m=24)
     (L : Labels D C) (g : Core) (a : Action) (hit : (family D C L).image vertices=pattern g a) : Unpaid D C H g a := by
   intro b pres c paid
   rw [←profile_comp D C H a b] at paid
   obtain ⟨valid,neg⟩:=choice_sound _ _ _ paid
-  exact OriginalLedger.excluded D C H L (compose a b) hr hb hm g
+  exact DiskCovering.N24.Lower.B15.Rings.OriginalLedger.excluded D C H L (compose a b) hr hb hm g
     (hit.trans (invariant g a b pres).symm) c valid neg
 
 end
-end DiskCovering.N24.B15.Rings.UniformPrice
+end DiskCovering.N24.Lower.B15.Rings.UniformPrice

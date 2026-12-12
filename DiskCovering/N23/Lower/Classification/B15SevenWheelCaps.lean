@@ -10,9 +10,10 @@ full seven-wheel, using eta = 1/8.  The previously proved positive-cap
 double-repeat and one-repeat exclusions then give the whole three-cap
 seven-wheel exclusion.  Lower root degrees and the one-cap parent remain
 separate mathematical obligations. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi B15ShortEars OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -33,7 +34,7 @@ theorem b15_two_disjoint_short_seven_wheel_zero_repeat_impossible
       (D.fifteen_owner_central_counts hB).1]
   have hrepeat : G.repeatCount=0 := by
     change (selectedRepeatedOwners D S G.shell_neighbors).card=0
-    rw [NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
+    rw [OriginEarStar.NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
   have hu : G.usedOwners.card=7 := by
     have h:=G.used_count
     rw [hn,hrepeat] at h
@@ -42,7 +43,7 @@ theorem b15_two_disjoint_short_seven_wheel_zero_repeat_impossible
   have hcb:=G.seven_short_cap_credit hB hq hrepeat hb
   have hbudget:=G.seven_two_credit_budget hrepeat (window a) (window b) hdis
   have hbase : G.sevenOrdinaryBudget=(660452143/625000000 : ℝ) := by
-    dsimp only [NormalOwnerGrouping.Data.sevenOrdinaryBudget]
+    dsimp only [OriginEarStar.NormalOwnerGrouping.Data.sevenOrdinaryBudget]
     rw [hu,hB]
     norm_num [gapCap]
   rw [hbase] at hbudget
@@ -71,4 +72,4 @@ theorem b15_three_cap_seven_wheel_impossible
   exact D.b15_positive_caps_seven_wheel_short_caps_not_disjoint hB (by omega) hd ha hb hdis
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

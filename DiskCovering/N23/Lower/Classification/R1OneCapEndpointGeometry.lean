@@ -12,9 +12,12 @@ near endpoint is at distance U and the far endpoint at distance 3U
 from that same owner. The normal root face uses that owner's same
 complete footprint, with the original eight-wheel phase price 23/100.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -31,10 +34,10 @@ variable {D} (C : D.B14Ear)
 integer lift is preserved, including when the cap crosses index zero. -/
 theorem cap_one_endpoint_allowance {o : Fin D.B}
     (ho : o=C.index 0 ∨ o=C.index 2) :
-    (∑ j∈C.capIndices,D.arc j)≤Geometry.OneCapEnvelope.allowance (D.ownerFootprint o) := by
+    (∑ j∈C.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance (D.ownerFootprint o) := by
   have hspan : C.capEndpointLift 3-C.capEndpointLift 0∈Set.Icc (0 : ℝ) (1/6) := by
     rw [←C.capEndpoint_sum]
-    exact ⟨Finset.sum_nonneg (fun j _=>(D.arc_pos j).le),C.capIndices_arc_short.le⟩
+    exact ⟨Finset.sum_nonneg (fun j _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) j).le),C.capIndices_arc_short.le⟩
   have hleft : sqDist (boundaryPoint (C.capEndpointLift 0))
       (D.center (C.original 0))≤U^2 := by
     rw [C.capEndpoint_left]
@@ -51,7 +54,7 @@ theorem cap_one_endpoint_allowance {o : Fin D.B}
       (show C.original 0∈C.cap.val by rw [C.cap_vertices];simp)
       (show C.original 2∈C.cap.val by rw [C.cap_vertices];simp)
     exact h.trans (by linarith [D.rho_lt])
-  have hh:=Geometry.OneCapEndpointGeometry.cap_both_endpoints hspan
+  have hh:=DiskCovering.N23.Lower.Classification.Geometry.OneCapEndpointGeometry.cap_both_endpoints hspan
     (D.r1_oneCap_center_le_one _) (D.r1_oneCap_center_le_one _) hleft hright hbase
   rw [C.capEndpoint_sum]
   rcases ho with rfl | rfl
@@ -71,15 +74,15 @@ theorem normal_eight_one_cap_joint_bound (C : D.B14Ear) (f : NormalFace D S)
     (hf : D.supportOwner (normalIndex D S f.val f.property)=C.index 0 ∨
       D.supportOwner (normalIndex D S f.val f.property)=C.index 2) :
     edgeTurn D S f.val-(23/100 : ℝ)*edgePhase D S f.val+
-      (∑ o∈C.capIndices,D.arc o)≤24533/100000 := by
+      (∑ o∈C.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤24533/100000 := by
   have ht:=edgeTurn_le_edgeView D S f.val
   have hc:=normal_full_footprint_capacity D S f
   have ha:=D.ownerFootprint_physical (D.supportOwner (normalIndex D S f.val f.property))
-  have hp:=Geometry.EightWheelOneCapPriceInput.one_cap_bound ha (edgePhase_mem D S f.val)
+  have hp:=DiskCovering.N23.Lower.Geometry.EightWheelOneCapPriceInput.one_cap_bound ha (edgePhase_mem D S f.val)
   have hcap:=C.cap_one_endpoint_allowance hf
   linarith only [ht,hc,hp,hcap]
 
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

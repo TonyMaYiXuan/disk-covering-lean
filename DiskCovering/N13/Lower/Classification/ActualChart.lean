@@ -1,13 +1,15 @@
 module
 
 public import DiskCovering.N13.Lower.Classification.ActualComplex
-public import DiskCovering.N13.Lower.Metric.Physical
+public import DiskCovering.N13.Lower.Energy.Physical
 
 @[expose] public section
 
-namespace DiskCovering.N13.ActualChart
+namespace DiskCovering.N13.Lower.Classification.ActualChart
+open Geometry.Basic (length length_vsub_swap vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Reduction DiskCovering.N13.Metric UnitDiskVoronoi
+open DiskCovering.N13.Lower.Classification.Reduction DiskCovering.N13.Lower.Energy.Metric Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi
 open scoped Classical
 
 def zeroIndex (D : RadialStrictVoronoiCover 13 radius) : Fin D.B := ⟨0,D.boundary.count_pos⟩
@@ -28,11 +30,11 @@ theorem turn_close (D : RadialStrictVoronoiCover 13 radius) : turn D D.B = turn 
   simp [turn]
 
 theorem turn_gap (D : RadialStrictVoronoiCover 13 radius) (i : Nat) (hi : i < D.B) :
-    ∃ k : Fin D.B, turn D (i+1)-turn D i = D.arc k := by
+    ∃ k : Fin D.B, turn D (i+1)-turn D i = (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) k := by
   by_cases hs : i+1 < D.B
   · refine ⟨⟨i+1,hs⟩,?_⟩
     have he : (⟨i,hi⟩ : Fin D.B).succ = (⟨i+1,hs⟩ : Fin D.B).castSucc := Fin.ext rfl
-    simp only [turn,hs,hi,dite_true,RadialStrictVoronoiCover.arc,he]
+    simp only [turn,hs,hi,dite_true,DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc,he]
     ring
   · refine ⟨zeroIndex D,?_⟩
     have he : (⟨i,hi⟩ : Fin D.B).succ = Fin.last D.B := Fin.ext (by dsimp; omega)
@@ -41,7 +43,7 @@ theorem turn_gap (D : RadialStrictVoronoiCover 13 radius) (i : Nat) (hi : i < D.
       have hzero : (⟨0,Nat.zero_lt_succ D.B⟩ : Fin (D.B+1)) = 0 := Fin.ext rfl
       simpa only [hzero] using D.boundary.period
     simp only [turn,hs,hi,dite_false,dite_true,he,hperiod,
-      RadialStrictVoronoiCover.arc,base,hz]
+      DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc,base,hz]
     ring
 
 theorem turn_order (D : RadialStrictVoronoiCover 13 radius) (i j : Nat) (h : i ≤ j) (hj : j ≤ D.B) :
@@ -54,11 +56,11 @@ theorem turn_order (D : RadialStrictVoronoiCover 13 radius) (i j : Nat) (h : i �
     by_cases he : i = j+1
     · rw [he]
     · obtain ⟨k,hk⟩ := turn_gap D j (by omega)
-      exact (ih (by omega) (by omega)).trans (by linarith [D.arc_pos k])
+      exact (ih (by omega) (by omega)).trans (by linarith [(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) k])
 
 theorem turned_switch (D : RadialStrictVoronoiCover 13 radius) (i : Fin D.B) :
     rotatePoint (-base D) (D.boundary.switch i) = boundaryPoint (turn D i.val) := by
-  rw [RadialBoundaryCycle.BoundaryCycle.switch,BoundaryPhase.rotate_to_origin]
+  rw [Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch,Geometry.Radial.BoundaryPhase.rotate_to_origin]
   simp [turn,i.isLt]
 
 def orderedTriple (a b c : Nat) : Triple :=
@@ -83,7 +85,7 @@ def key (e : Fin 13 ≃ Fin 13) (f : WitnessFace 13) : Triple :=
 theorem key_mem (e : Fin 13 ≃ Fin 13) (f : WitnessFace 13) (i : Fin 13) :
     i.val ∈ vertices (key e f) ↔ e i ∈ f.vertices := by
   rw [key,ordered_mem]
-  simp only [WitnessFace.vertices,Finset.mem_insert,Finset.mem_singleton]
+  simp only [Reduction.WitnessFace.vertices,Finset.mem_insert,Finset.mem_singleton]
   have he (v : Fin 13) : i.val = (e.symm v).val ↔ e i = v := by
     constructor
     · intro h
@@ -131,8 +133,8 @@ private theorem witness_length {b : Nat} {rho : ℝ} (M : RodMesh 13 b rho) (hr 
   have hm := (key_mem e f i).mp (hspec.2.symm ▸ hi)
   have hd := M.faceValid f hspec.1
   rw [hw,length_vsub_swap]
-  apply TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr
-  simp only [WitnessFace.vertices,Finset.mem_insert,Finset.mem_singleton] at hm
+  apply Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr
+  simp only [Reduction.WitnessFace.vertices,Finset.mem_insert,Finset.mem_singleton] at hm
   rcases hm with h | h | h
   · simpa only [h] using hd.1
   · simpa only [h] using hd.2.1
@@ -169,11 +171,11 @@ noncomputable def physical (D : RadialStrictVoronoiCover 13 radius)
     have atSite (v : Fin D.B) : site e v.val = M.boundary v := by
       obtain ⟨hv,hh⟩ := he v
       exact (site_val e ⟨v.val,hv⟩).trans hh
-    rw [← turned_switch D k,BoundaryPhase.length_vsub_eq_of_sqDist_eq
-      (BoundaryPhase.sqDist_rotatePoint _ _ _)]
+    rw [← turned_switch D k,Geometry.Radial.BoundaryPhase.length_vsub_eq_of_sqDist_eq
+      (Geometry.Radial.BoundaryPhase.sqDist_rotatePoint _ _ _)]
     have hs := M.switches k
     rw [← ha]
-    apply TwoLayerBoundaryCount.length_le_radius_of_sqDist_le D.radius_nonneg
+    apply Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le D.radius_nonneg
     rcases hj with rfl | rfl
     · exact (atSite k).symm ▸ hs.1
     · have hk : (M.next k).val = (i+1)%D.B := by rw [hn]; rfl
@@ -184,7 +186,7 @@ noncomputable def physical (D : RadialStrictVoronoiCover 13 radius)
     obtain ⟨f,hf,h⟩ := List.mem_map.mp hs
     have hlt := key_in_range e f (h.symm ▸ hj)
     let i : Fin 13 := ⟨j,hlt⟩
-    rw [BoundaryPhase.length_vsub_eq_of_sqDist_eq (BoundaryPhase.sqDist_rotatePoint _ _ _)]
+    rw [Geometry.Radial.BoundaryPhase.length_vsub_eq_of_sqDist_eq (Geometry.Radial.BoundaryPhase.sqDist_rotatePoint _ _ _)]
     change length (vsub (M.center (site e i.val)) _) ≤ D.rho
     rw [site_val]
     exact witness_length M D.radius_nonneg e s hs i hj
@@ -332,4 +334,4 @@ theorem actual_standard_chart {R : ℝ} {c : Fin 13 → Point} (hcover : covers 
   obtain ⟨e,he⟩ := boundary_enumeration M
   exact ⟨D.B,_,physical D M ha hn e he,hr,D.rho_lt,hb,standard D M hist hn e he⟩
 
-end DiskCovering.N13.ActualChart
+end DiskCovering.N13.Lower.Classification.ActualChart

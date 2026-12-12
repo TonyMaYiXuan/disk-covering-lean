@@ -1,21 +1,26 @@
 module
 
-public import DiskCovering.N5.Lower.Candidate.Rods
-public import DiskCovering.N5.Lower.Candidate.Balance
-public import DiskCovering.N5.Lower.Energy.Bridge
-public import DiskCovering.N5.Lower.Energy.NetworkBounds
-public import DiskCovering.N5.Lower.Geometry.RodTransport
+public import DiskCovering.N5.Configuration
+public import DiskCovering.Proof.StrictCompetitor
+import DiskCovering.N5.Lower.Candidate.Rods
+import DiskCovering.N5.Lower.Candidate.Balance
+import DiskCovering.N5.Lower.Energy.Bridge
+import DiskCovering.N5.Lower.Energy.NetworkBounds
+import DiskCovering.N5.Lower.Geometry.RodTransport
 import Mathlib.Tactic
-
-@[expose] public section
 
 /-! Compare an arbitrary strict cover with the exact Neville–Bezdek
 configuration. The admissible angular comparison uses the full pentagon
 domain. The two ear-deficit terms are paid for by the unused chord budgets. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Lower
+open Candidate (candidateAnchors candidateAnchors_polar candidateAngles candidate_admissible candidate_ear_first candidate_ear_second candidate_energy_eq candidate_rod_budget candidate_stationary cos_maxGap maxGap radius_lt_boundary_threshold rodBudget)
+open Energy (candidateStress candidateStress_positive candidateWeights_bounds stressE stress_weight_bounds)
+open DiskCovering.N5.Lower.Geometry (RodConfiguration strict_cover_rods)
+open Root (radius radius_in_branch_box)
+open DiskCovering.Proof (NoStrictCover)
 
-open Construction Network EnergyConvexity RelativeBoundaryAngle
+open Root.Construction Energy.Network Energy.EnergyConvexity DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 
 noncomputable section
 
@@ -82,15 +87,15 @@ private theorem exclude_strict_coverage
   exact (not_lt_of_ge hlower) (competitor_energy_lt hσ hσr T)
 
 /-- Every covering by five disks has radius at least the atlas root. -/
-theorem radius_le_of_feasible {r : ℝ} (hr : feasible 5 r) : radius ≤ r := by
-  by_contra! hsmall
+public theorem no_strict_cover : NoStrictCover 5 radius := by
+  intro c r hc hr
   have ha : (fun i => unitPoint (candidateAngles i)) = candidateAnchors :=
     funext candidateAnchors_polar
   have hopt : energy (pairWeights candidateStress) candidateAngles =
       rodBudget candidateStress radius := by
     rw [← reducedEnergy_eq_energy, ha, candidate_energy_eq]
     exact candidate_rod_budget candidateStress
-  exact exclude_strict_coverage hopt candidate_stationary hsmall hr
+  exact exclude_strict_coverage hopt candidate_stationary hr ⟨c, hc⟩
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Lower

@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.Radial.RadialBoundaryAdjacency
 
 /-! A closed arc of the boundary cycle contains every turn in its full period. -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+namespace DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle (BoundaryCycle)
 
 variable {n : ℕ} {centers : Fin n → Point} (C : BoundaryCycle centers)
 
@@ -46,4 +47,4 @@ theorem exists_owning_closed_arc {u : ℝ}
     rw [he] at hj
     exact (lt_of_not_ge hj).le
 
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+end DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle

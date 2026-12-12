@@ -8,11 +8,12 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteLinkLists
 /-! Map the actual ordered neighbor link through the same anchor-aligned
 site equivalence and bind its consecutive pairs to the canonical face rows. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -21,18 +22,18 @@ construction used by `TwoCoreInput.link_faces`. -/
 theorem linkPairs_map {α : Type*} [Fintype α] [DecidableEq α]
     (B : ℕ) (v : Fin 16) (xs : List α) (f : α → Fin 16) :
     linkPairs B v (xs.map f) =
-      (if B ≤ v.val then FiniteLinkOrder.cyclePairs xs else xs.zip xs.tail).map (Prod.map f f) := by
+      (if B ≤ v.val then Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs else xs.zip xs.tail).map (Prod.map f f) := by
   classical
   have htail : (xs.map f).tail = xs.tail.map f := by cases xs <;> rfl
   have hpath : (xs.map f).zip (xs.map f).tail = (xs.zip xs.tail).map (Prod.map f f) := by
     rw [htail, List.zip_map]
   have hclose : closingPair (xs.map f) =
-      (FiniteLinkOrder.closingPair xs).map (Prod.map f f) := by
-    unfold closingPair FiniteLinkOrder.closingPair
+      (Geometry.FiniteComplex.FiniteLinkOrder.closingPair xs).map (Prod.map f f) := by
+    unfold closingPair Geometry.FiniteComplex.FiniteLinkOrder.closingPair
     simp only [List.head?_map, List.getLast?_map]
     cases xs.head? <;> cases xs.getLast? <;> simp [Prod.map]
   by_cases hv : B ≤ v.val
-  · simp only [linkPairs, FiniteLinkOrder.cyclePairs, hv, ite_true, List.map_append]
+  · simp only [linkPairs, Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs, hv, ite_true, List.map_append]
     rw [hpath, hclose]
   · simp only [linkPairs, hv, ite_false, List.append_nil]
     exact hpath
@@ -51,7 +52,7 @@ theorem CyclicBoundaryOwnerWalk.canonical_link_faces_reindex
     (v : Fin 16) {α : Type*} [Fintype α] [DecidableEq α]
     (xs : List α) (raw : α → Fin 16)
     (hraw : ((voronoiFaces centers).filter (fun s => e v ∈ s)) =
-      ((if model.ownerEntrySequence.length ≤ v.val then FiniteLinkOrder.cyclePairs xs
+      ((if model.ownerEntrySequence.length ≤ v.val then Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs
         else xs.zip xs.tail).map (fun ab => ({e v, raw ab.1, raw ab.2} : Finset (Fin 16)))).toFinset) :
     (((canonicalFaces (fun i => normalizedCoverCenters model (e i))).filter
         (fun f => decide (v.val ∈ faceVertices f))).map faceVertices).toFinset =
@@ -72,4 +73,4 @@ theorem CyclicBoundaryOwnerWalk.canonical_link_faces_reindex
     simpa [Prod.map] using heq
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

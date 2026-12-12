@@ -5,8 +5,11 @@ public import DiskCovering.N24.Lower.B15.Circle.SixGuardRadius
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride
-open Rings Rings.ActualClock Rings.OriginalMesh Circle Circle.CoreCatalogue
+namespace DiskCovering.N24.Lower.B15.Stride
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Rings Rings.ActualClock Rings.OriginalMesh DiskCovering.N24.Lower.B15.Circle Circle.CoreCatalogue
 open scoped BigOperators Classical
 
 def wordPrefix (w : Fin 8 → ℕ) (i : Fin 8) :=
@@ -78,13 +81,13 @@ def cornerAt (t : RingFace) (k : Fin 3) : Fin 24 :=
 
 theorem clipped_rods (hu : D.rho≤comparisonRadius) {z : Fin 24→Fin D.m} {t : RingFace}
     (real : AtFace (D:=D) z t) (k : Fin 3) :
-    sqDist (SixGuardRadius.clip (witness (D:=D) z t))
-      (SixGuardRadius.clip (D.center (z (cornerAt t k))))≤1 := by
-  apply SixGuardRadius.rods D.radius_nonneg hu
+    sqDist (Circle.SixGuardRadius.clip (witness (D:=D) z t))
+      (Circle.SixGuardRadius.clip (D.center (z (cornerAt t k))))≤1 := by
+  apply Circle.SixGuardRadius.rods D.radius_nonneg hu
   rw [witness,dite_eq_left real]
   apply D.witness_rods
   obtain ⟨x,y,z'⟩:=Classical.choose_spec real
   fin_cases k <;> first | exact x | exact y | exact z'
 
 end
-end DiskCovering.N24.B15.Stride
+end DiskCovering.N24.Lower.B15.Stride

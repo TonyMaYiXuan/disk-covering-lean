@@ -5,9 +5,12 @@ public import DiskCovering.N24.Lower.B14.StressPacket
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.PlacedStress
-open Kernels Kernels.SignedBudget Exact.HermitianSchur UnitDiskVoronoi
-open CentralRootBlock CentralBarrier
+namespace DiskCovering.N24.Lower.B14.PlacedStress
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
+open DiskCovering.Geometry.Basic (cross sqNorm)
+open DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget Energy.Schur.Exact.HermitianSchur DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier
 open scoped BigOperators
 noncomputable section
 
@@ -65,7 +68,7 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D)
 theorem refute {k : ℕ} (s : ShellStress k) (ok : s.check=true) (hb : D.B=14)
     (hm : D.m=24) (ha : (outerNonowners C).card=0) (hr : D.rho≤comparisonRadius)
     (rev : Bool) (z : Fin k→Point)
-    (rods : ∀ g∈s.base.rods,B16.PinsOnCover D z g)
+    (rods : ∀ g∈s.base.rods,DiskCovering.N24.Lower.B16.PinsOnCover D z g)
     (units : ∀ e∈s.base.units,∃ i,z e.1=D.boundary.switch i)
     (inner : ∀ e∈s.base.inner,∃ v,z e.1=D.center v ∧ sqNorm (D.center v)≤D.rho^2)
     (axis : ∀ a∈s.base.spans,(a.lower:ℝ)≤projection (fun i=>view rev (z i)) a)
@@ -79,7 +82,7 @@ theorem refute {k : ℕ} (s : ShellStress k) (ok : s.check=true) (hb : D.B=14)
   let Z (i) := view rev (z i)
   have base := physical_budget s.base (u:=comparisonQ) g h t Z (by
     intro a mem
-    obtain ⟨r,b,orig⟩ := B16.pins_have_one_radius D z a (rods a mem)
+    obtain ⟨r,b,orig⟩ := DiskCovering.N24.Lower.B16.pins_have_one_radius D z a (rods a mem)
     exact ⟨r,b.trans U,fun i p hp=>by dsimp only [Z]; rw [view_dist]; exact orig i p hp⟩)
     (fun e m=>by obtain ⟨i,eq⟩:=units e m; dsimp only [Z]; rw [view_norm,eq]; exact D.boundary.switch_unit _)
     (fun e m=>by obtain ⟨i,eq,h⟩:=inner e m; dsimp only [Z]; rw [view_norm,eq]; exact h.trans U) axis
@@ -96,14 +99,14 @@ theorem refute {k : ℕ} (s : ShellStress k) (ok : s.check=true) (hb : D.B=14)
     apply (arc_floor D hr hb).trans_eq
     apply Finset.sum_congr rfl
     intro i _
-    change B16.arcEnergy (2*D.halfArc i) =
+    change DiskCovering.N24.Lower.B16.arcEnergy (2*D.halfArc i) =
       cross (boundaryPoint (D.boundary.turns i.castSucc)) (boundaryPoint (D.boundary.turns i.succ))/2+
       sqDist (boundaryPoint (D.boundary.turns i.castSucc)) (boundaryPoint (D.boundary.turns i.succ))/5
-    rw [B16.consecutive_energy,D.halfArc_eq_pi_mul]
-    dsimp only [RadialStrictVoronoiCover.arc]; ring_nf
+    rw [DiskCovering.N24.Lower.B16.consecutive_energy,(Energy.Analytic.RadialStrictVoronoiCover.halfArc_eq_pi_mul D)]
+    dsimp only [Energy.Analytic.RadialStrictVoronoiCover.arc]; ring_nf
   apply schur_refutes s.terms Z psd (cost:=(s.cost:ℝ)) (limit:=(energyFloor:ℝ)) ?_ floor (by exact_mod_cast b)
-  rw [ShellStress.terms,eval_append]
-  dsimp only [ShellStress.cost]
+  rw [DiskCovering.N24.Lower.B14.ShellStress.terms,eval_append]
+  dsimp only [DiskCovering.N24.Lower.B14.ShellStress.cost]
   push_cast; linarith only [base,shell]
 
 /-- Only the physical forward turn difference remains to bind. The two
@@ -117,7 +120,7 @@ theorem axis_sound {r : Bool} {z : Fin 80→Point} (a : B16.StressPacket.Axis)
   obtain ⟨p,c⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨x,y,b⟩ := of_decide_eq_true p
   rw [projection,l,h,x,y,b]
-  exact DirectedSpan.on_boundary _ c bounds
+  exact DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan.on_boundary _ c bounds
 
 end
-end DiskCovering.N24.B14.PlacedStress
+end DiskCovering.N24.Lower.B14.PlacedStress

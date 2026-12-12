@@ -13,9 +13,10 @@ belong to the same two points; the saturated cap and the triangle body are
 proved directly from the rod, including the tangency seam.
 -/
 
-namespace DiskCovering.RadialEndpointCapacity
+namespace DiskCovering.Energy.Analytic.RadialEndpointCapacity
+open Geometry.Basic (dot dot_comm length length_sq sqDist_eq sqNorm)
 
-open TriangleCapacity
+open DiskCovering.Energy.Analytic.TriangleCapacity
 noncomputable section
 
 def profile (u d : ℝ) : ℝ := if u ^ 2 ≤ d ^ 2 + 1 then cap u else e u d
@@ -74,7 +75,7 @@ theorem profile_le_cap {u d : ℝ} (hu : 1 < u) (hd : 0 < d)
   unfold profile
   split_ifs with h
   · exact le_rfl
-  · exact TriangleCapacity.e_le_cap ⟨hu, hd, by linarith, hphysical⟩
+  · exact DiskCovering.Energy.Analytic.TriangleCapacity.e_le_cap ⟨hu, hd, by linarith, hphysical⟩
 
 theorem profile_mono_radius {u d D : ℝ} (hu : 1 < u) (hd : 0 < d)
     (hphysical : u ≤ d + 1) (hdD : d ≤ D) : profile u d ≤ profile u D := by
@@ -92,10 +93,10 @@ theorem profile_mono_radius {u d D : ℝ} (hu : 1 < u) (hd : 0 < d)
 
 theorem rod_angle_cap {r : ℝ} {w x : Point} (hr : 0 ≤ r)
     (hwr : r < length w) (hrod : sqDist x w ≤ r ^ 2) :
-    VectorAngle.angle w x ≤ Real.arcsin (r / length w) := by
+    Geometry.Basic.VectorAngle.angle w x ≤ Real.arcsin (r / length w) := by
   have hw : 0 < length w := lt_of_le_of_lt hr hwr
-  have hx := AngularWitness.endpoint_length_pos hr hwr hrod
-  have hproj := AngularWitness.rod_projection hr hwr hrod
+  have hx := Geometry.Rod.AngularWitness.endpoint_length_pos hr hwr hrod
+  have hproj := Geometry.Rod.AngularWitness.rod_projection hr hwr hrod
   have hcos : Real.cos (Real.arcsin (r / length w)) ≤ dot w x / (length w * length x) := by
     apply (le_div_iff₀ (mul_pos hw hx)).mpr
     rw [dot_comm w x]
@@ -104,7 +105,7 @@ theorem rod_angle_cap {r : ℝ} {w x : Point} (hr : 0 ≤ r)
     simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin (div_nonneg hr hw.le)
   have haπ : Real.arcsin (r / length w) ≤ Real.pi :=
     (Real.arcsin_le_pi_div_two _).trans (by linarith [Real.pi_pos])
-  unfold VectorAngle.angle
+  unfold Geometry.Basic.VectorAngle.angle
   have hh := Real.arccos_le_arccos hcos
   rwa [Real.arccos_cos ha0 haπ] at hh
 
@@ -114,10 +115,10 @@ theorem endpoint {r u d : ℝ} {w x : Point}
     (hr : 0 < r) (hu : 1 < u) (hd : 0 < d)
     (hw : r * u ≤ length w) (hx : length x ≤ r * d)
     (hrod : sqDist x w ≤ r ^ 2) :
-    VectorAngle.angle w x / Real.pi ≤ profile u d := by
+    Geometry.Basic.VectorAngle.angle w x / Real.pi ≤ profile u d := by
   have hwr : r < length w := by nlinarith
   have hw0 : 0 < length w := hr.trans hwr
-  have hx0 := AngularWitness.endpoint_length_pos hr.le hwr hrod
+  have hx0 := Geometry.Rod.AngularWitness.endpoint_length_pos hr.le hwr hrod
   have hu0 : 0 < u := by linarith
   by_cases hcap : u ^ 2 ≤ d ^ 2 + 1
   · rw [profile, ite_eq_left hcap]
@@ -142,26 +143,26 @@ theorem pair {r u d e : ℝ} {w x y : Point}
     (hr : 0 < r) (hu : 1 < u) (hd : 0 < d) (he : 0 < e)
     (hw : r * u ≤ length w) (hx : length x ≤ r * d) (hy : length y ≤ r * e)
     (hxrod : sqDist x w ≤ r ^ 2) (hyrod : sqDist y w ≤ r ^ 2) :
-    AngleIncrement.signedIncrement x y / (2 * Real.pi) ≤
+    Geometry.Basic.AngleIncrement.signedIncrement x y / (2 * Real.pi) ≤
       (profile u d + profile u e) / 2 := by
   have hwr : r < length w := by nlinarith
   have hw0 : 0 < length w := hr.trans hwr
-  have hx0 := AngularWitness.endpoint_length_pos hr.le hwr hxrod
-  have hy0 := AngularWitness.endpoint_length_pos hr.le hwr hyrod
+  have hx0 := Geometry.Rod.AngularWitness.endpoint_length_pos hr.le hwr hxrod
+  have hy0 := Geometry.Rod.AngularWitness.endpoint_length_pos hr.le hwr hyrod
   have hwsq : r ^ 2 < sqNorm w := by
     rw [← length_sq]
     nlinarith
-  have htel := AngleIncrement.signedIncrement_common_disk hwsq hxrod hyrod
-  change AngleIncrement.signedIncrement x y =
-    AngleIncrement.signedIncrement w y - AngleIncrement.signedIncrement w x at htel
+  have htel := Geometry.Basic.AngleIncrement.signedIncrement_common_disk hwsq hxrod hyrod
+  change Geometry.Basic.AngleIncrement.signedIncrement x y =
+    Geometry.Basic.AngleIncrement.signedIncrement w y - Geometry.Basic.AngleIncrement.signedIncrement w x at htel
   have hxcap := endpoint hr hu hd hw hx hxrod
   have hycap := endpoint hr hu he hw hy hyrod
-  have hxabs := AngleIncrement.abs_signedIncrement hw0 hx0
-  have hyabs := AngleIncrement.abs_signedIncrement hw0 hy0
-  have hangle : AngleIncrement.signedIncrement x y ≤
-      VectorAngle.angle w x + VectorAngle.angle w y := by
-    have hxlow := neg_abs_le (AngleIncrement.signedIncrement w x)
-    have hyhigh := le_abs_self (AngleIncrement.signedIncrement w y)
+  have hxabs := SupportCapacity.AngleIncrement.abs_signedIncrement hw0 hx0
+  have hyabs := SupportCapacity.AngleIncrement.abs_signedIncrement hw0 hy0
+  have hangle : Geometry.Basic.AngleIncrement.signedIncrement x y ≤
+      Geometry.Basic.VectorAngle.angle w x + Geometry.Basic.VectorAngle.angle w y := by
+    have hxlow := neg_abs_le (Geometry.Basic.AngleIncrement.signedIncrement w x)
+    have hyhigh := le_abs_self (Geometry.Basic.AngleIncrement.signedIncrement w y)
     rw [hxabs] at hxlow
     rw [hyabs] at hyhigh
     linarith
@@ -171,4 +172,4 @@ theorem pair {r u d e : ℝ} {w x y : Point}
   nlinarith
 
 end
-end DiskCovering.RadialEndpointCapacity
+end DiskCovering.Energy.Analytic.RadialEndpointCapacity

@@ -10,10 +10,14 @@ public import DiskCovering.N14.Lower.Classification.Fan4Scalar
 owners and their original physical common neighbours. All four endpoint
 rods, both owner-to-inner paths, the rotation and the omitted responsibility
 sum are produced here from the same prepared cover. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi EndpointMidpoint
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_vsub_swap vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.EndpointMidpoint
 noncomputable section
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length length_vsub_swap vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 theorem cyclic_owner_endpoint_rods (hρ : ρ<radiusMajorant)
@@ -63,13 +67,13 @@ theorem no_five_owner_fan (hρ : ρ<radiusMajorant)
     exact D.adjacent_site_distance (hlink 4 (by omega))
   have hlens := common_lens (t 0) (t 1) (t 4) (t 5)
     radiusMajorant ρ oa ob x ha.1 ha.2 hb.1 hb.2 hax hbx
-  have haPhys : CapacityScalar.Physical radiusMajorant (t 1) := by
+  have haPhys : DiskCovering.N14.Lower.Classification.CapacityScalar.Physical radiusMajorant (t 1) := by
     have hg := D.cyclicTurn_gap start ⟨0,by omega⟩
     change t 1-t 0=D.responsibility (D.cyclicIndex start 0) at hg
     rw [ht0,sub_zero] at hg
     rw [hg]
     exact D.responsibility_physical_domain hρ _
-  have hbPhys : CapacityScalar.Physical radiusMajorant (t 5-t 4) := by
+  have hbPhys : DiskCovering.N14.Lower.Classification.CapacityScalar.Physical radiusMajorant (t 5-t 4) := by
     have hg := D.cyclicTurn_gap start ⟨4,by omega⟩
     change t 5-t 4=D.responsibility (D.cyclicIndex start 4) at hg
     rw [hg]
@@ -77,8 +81,8 @@ theorem no_five_owner_fan (hρ : ρ<radiusMajorant)
   have hbound := (D.cyclicTurn_bounds hρ start 5 (by omega)).2.2.2
   have hcount : ((D.boundaryCount-5 : ℕ) : ℝ)=5 := by norm_num [hB]
   rw [hcount] at hbound
-  have hlo : Fan4Scalar.h0≤t 5 := by
-    dsimp [Fan4Scalar.h0,t]
+  have hlo : DiskCovering.N14.Lower.Classification.Fan4Scalar.h0≤t 5 := by
+    dsimp [DiskCovering.N14.Lower.Classification.Fan4Scalar.h0,t]
     linarith
   have hhi : t 5≤47/100 := by
     have hshort := D.fan_block_cap hρ start 5 (by omega) (by omega) inner hlink
@@ -90,13 +94,13 @@ theorem no_five_owner_fan (hρ : ρ<radiusMajorant)
     rw [show t (k+1)-t k=D.responsibility (D.cyclicIndex start k) from
       D.cyclicTurn_gap start ⟨k,hk⟩]
     exact (D.responsibility_lt_cap hρ _).le
-  have hmid := FiniteRodArc.gap_chain_upper t D.boundaryCount
+  have hmid := DiskCovering.Geometry.FiniteComplex.FiniteRodArc.gap_chain_upper t D.boundaryCount
     responsibilityCap hgap 1 4 (by omega) (by omega)
   norm_num at hmid
-  have hp : Fan4Scalar.p0≤(t 1+(t 5-t 4))/2 := by
-    dsimp [Fan4Scalar.p0,Fan4Scalar.h0] at *
+  have hp : DiskCovering.N14.Lower.Classification.Fan4Scalar.p0≤(t 1+(t 5-t 4))/2 := by
+    dsimp [DiskCovering.N14.Lower.Classification.Fan4Scalar.p0,DiskCovering.N14.Lower.Classification.Fan4Scalar.h0] at *
     linarith
-  apply Fan4Scalar.midpoint_lens_impossible 0 (t 1) (t 5-t 4) (t 5)
+  apply DiskCovering.N14.Lower.Classification.Fan4Scalar.midpoint_lens_impossible 0 (t 1) (t 5-t 4) (t 5)
     haPhys hbPhys ⟨hlo,hhi⟩ hp
   have he : t 5-(t 5-t 4)=t 4 := by ring
   simp only [zero_add,he]
@@ -116,4 +120,4 @@ theorem fan_owner_count_le_four (hρ : ρ<radiusMajorant)
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

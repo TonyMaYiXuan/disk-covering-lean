@@ -12,13 +12,13 @@ actual common face witnesses.  The capped simplex follows from positivity
 of the actual responsibility arcs.  Existence of the four inner-face types
 and the admissible guard word is a separate geometric classification task. -/
 
-namespace DiskCovering.N21.Classification.B14K7Transport
+namespace DiskCovering.N21.Lower.Classification.B14K7Transport
 
-open Residual B14K7Data
-open B14Common (U cap slack pairs)
+open DiskCovering.N21.Lower.Residual Residual.B14K7Data Residual.B14RoleChecks.B14K7Data
+open Residual.B14Common (U cap slack pairs)
 open scoped BigOperators
 
-def vertex (v : Fin 47) : OwnerFaceNetwork.Vertex 14 7 12 :=
+def vertex (v : Fin 47) : DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Vertex 14 7 12 :=
   if hv : v.val < 14 then .anchor ⟨v.val, hv⟩
   else if hw : v.val < 35 then .center ⟨v.val - 14, by omega⟩
   else .face ⟨v.val - 35, by omega⟩
@@ -30,7 +30,7 @@ def faceSite (j : Fin 19800) (f : Fin 12) (h : Fin 3) : Fin 21 :=
     else ⟨(f.val + 1) % 7, by omega⟩
   else ⟨(innerVertex (kernel j) (f.val - 7) h.val).val, by omega⟩
 
-def layout (j : Fin 19800) : OwnerFaceNetwork.Data 14 7 12 47 50 where
+def layout (j : Fin 19800) : DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Data 14 7 12 47 50 where
   vertex := vertex
   faceSite := faceSite j
   rods := rods j
@@ -39,7 +39,7 @@ def layout (j : Fin 19800) : OwnerFaceNetwork.Data 14 7 12 47 50 where
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem layout_check_all : ∀ j : Fin 19800,
-    OwnerFaceNetwork.check (layout j) = true := by
+    DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.check (layout j) = true := by
   native_decide
 
-end DiskCovering.N21.Classification.B14K7Transport
+end DiskCovering.N21.Lower.Classification.B14K7Transport

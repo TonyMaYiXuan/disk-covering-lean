@@ -1,13 +1,16 @@
 module
 
-public import DiskCovering.N6.Upper.UpperCircuit.Binding
+public import DiskCovering.N6.Upper.Circuit.Binding
 
 @[expose] public section
 
 /-! The finite geometric facts are discharged on the same actual root box. -/
 
 namespace DiskCovering.N6.Upper
-open MeshCertificate UpperInput UpperCircuit
+open Root (a actualCenters actual_contacts b point1 point5 pointA pointB pointD)
+open Geometry.Rod (orient)
+open Geometry.Basic (cross vsub)
+open Geometry.Rod.MeshCertificate DiskCovering.N6.Upper.UpperInput Circuit.UpperCircuit Circuit.Ranges.UpperCircuit
 noncomputable section
 
 theorem actual_facts : Facts := by

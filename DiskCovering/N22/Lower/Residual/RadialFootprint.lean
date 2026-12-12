@@ -13,9 +13,9 @@ formula is zero past the exterior tangency, without a separately guessed
 tail.  The negative cosine parameters of the small D4 circle are allowed.
 -/
 
-namespace DiskCovering.N22.Residual.RadialFootprint
+namespace DiskCovering.N22.Lower.Residual.RadialFootprint
 
-open BallEndpoint DiskCovering.Interval
+open DiskCovering.N22.Lower.Residual.BallEndpoint Exact.Interval
 
 noncomputable def footprint (q d : ℝ) : ℝ :=
   Real.arccos (cosLaw d 1 q) / Real.pi
@@ -49,7 +49,7 @@ structure Certificate where
 def check (c : Certificate) : Bool :=
   decide (0 < c.circle ∧ 0 < c.lower ∧ c.circle ^ 2 ≤ c.lower ^ 2 + 1 ∧ 0 ≤ c.upper) &&
   (decide (1 + c.circle ≤ c.lower) ||
-    (RationalTrig.checkCosTurn (c.upper / 2) c.cosine.lo c.cosine.hi &&
+    (Exact.Interval.RationalTrig.checkCosTurn (c.upper / 2) c.cosine.lo c.cosine.hi &&
      decide (c.upper ≤ 1 ∧ c.cosine.hi ≤
        (c.lower ^ 2 + c.circle ^ 2 - 1) / (2 * c.lower * c.circle))))
 
@@ -73,7 +73,7 @@ theorem check_sound (c : Certificate) (hc : check c = true)
     have hbound : (c.cosine.hi : ℝ) ≤ cosLaw (c.lower : ℝ) 1 (c.circle : ℝ) := by
       unfold cosLaw
       exact_mod_cast hcoslaw
-    have hcosreal := (ScalarPointCertificate.cos_pi_contains c.upper c.cosine hcos).2.trans hbound
+    have hcosreal := (DiskCovering.N22.Lower.Residual.ScalarPointCertificate.cos_pi_contains c.upper c.cosine hcos).2.trans hbound
     have harc := Real.arccos_le_arccos hcosreal
     rw [Real.arccos_cos (by positivity : 0 ≤ Real.pi * (c.upper : ℝ))
       (by nlinarith [Real.pi_pos] : Real.pi * (c.upper : ℝ) ≤ Real.pi)] at harc
@@ -86,12 +86,12 @@ theorem check_sound (c : Certificate) (hc : check c = true)
 noncomputable def paired (d : ℝ) : ℝ := footprint (9 / 10) d + (11 / 10) * footprint (11 / 10) d
 noncomputable def small (d : ℝ) : ℝ := footprint (1 / 5) d
 
-def radialFloor : ℚ := (ScalarPointCertificate.rationalU)⁻¹ - 3
+def radialFloor : ℚ := (DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalU)⁻¹ - 3
 
 theorem radialFloor_pos : (0 : ℝ) < radialFloor := by
-  norm_num [radialFloor, ScalarPointCertificate.rationalU]
+  norm_num [radialFloor, DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalU]
 
 theorem radialFloor_eq : (radialFloor : ℝ) = U⁻¹ - 3 := by
-  norm_num [radialFloor, ScalarPointCertificate.rationalU, U]
+  norm_num [radialFloor, DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalU, U]
 
-end DiskCovering.N22.Residual.RadialFootprint
+end DiskCovering.N22.Lower.Residual.RadialFootprint

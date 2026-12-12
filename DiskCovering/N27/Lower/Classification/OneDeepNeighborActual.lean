@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.OneDeepNeighborPrices
-public import DiskCovering.N27.Lower.Classification.OneDeepNeighbors
-public import DiskCovering.N27.Lower.Classification.ActualBoundaryCycleTransport
+public import DiskCovering.N27.Lower.Classification.Bundle04
+public import DiskCovering.N27.Lower.Classification.Bundle07
 
 @[expose] public section
 
@@ -12,8 +12,9 @@ responsibility, and receives the checked lower no-star price.  The final
 three degree conclusions are conditional only on the actual support
 assignment being injective, exactly as in the original mathematical
 statement. -/
-namespace DiskCovering.N27.Classification.HalfIncidenceAccounting
-open SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting
+open DiskCovering.N27.Root (upperRadius_pos)
+open DiskCovering.N27.Lower.Classification.SupportAccounting
 open scoped BigOperators
 
 theorem paid_bound_varying {k b : ℕ} (owner : Fin k → Fin b)
@@ -50,11 +51,12 @@ theorem paid_bound_varying {k b : ℕ} (owner : Fin k → Fin b)
   rw [hsplit] at hbudget
   linarith only [hbudget,hs,hout]
 
-end DiskCovering.N27.Classification.HalfIncidenceAccounting
+end DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
-open OneDeepPriceData OneDeepPriceChecker OneDeepMass OneDeepNeighborPrices
-open SupportAccounting HarmonicCircleMass _root_.DiskCovering.Interval
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq)
+open DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepPriceChecker DiskCovering.N27.Lower.Classification.OneDeepMass DiskCovering.N27.Lower.Classification.OneDeepNeighborPrices
+open DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.Geometry.Circle.HarmonicCircleMass DiskCovering.Exact.Interval
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -68,7 +70,7 @@ def neighborLimitAt (i : Fin 2) (j : Fin C.siteCount) : ℝ :=
   if j∈C.deepNeighbors then (neighborLimit i : ℝ) else (nonneighborLimit i : ℝ)
 
 theorem neighbor_band (hdeep : C.blockDeep.card=1) :
-    0≤length C.scaledDeep ∧ length C.scaledDeep≤(OneDeepPriceData.eccentricity : ℝ) := by
+    0≤length C.scaledDeep ∧ length C.scaledDeep≤(DiskCovering.N27.Lower.Classification.OneDeepPriceData.eccentricity : ℝ) := by
   exact ⟨length_nonneg _,by rw [eccentricity_cast]; exact C.scaledDeep_eccentricity hdeep⟩
 
 theorem neighbor_endpoint_price (hdeep : C.blockDeep.card=1) (row : Fin 2)
@@ -79,7 +81,7 @@ theorem neighbor_endpoint_price (hdeep : C.blockDeep.card=1) (row : Fin 2)
       C.neighborVertex (original row) j+C.priceOwner (original row) (C.cycleSupportOwner i)<
         C.neighborLimitAt row j := by
   have ho := C.priceOwnerRadius_mem (C.cycleSupportOwner i)
-  have ht : (OneDeepPriceChecker.shellLower : ℝ)≤length (C.scaledSite j) := by
+  have ht : (DiskCovering.N27.Lower.Classification.OneDeepPriceChecker.shellLower : ℝ)≤length (C.scaledSite j) := by
     rw [shellLower_cast]
     exact C.scaledShell_lower hj
   have hs := C.scaledShell_deep_distance_pos hdeep hj
@@ -106,7 +108,7 @@ theorem neighbor_star_sum (hdeep : C.blockDeep.card=1) (f : Fin C.siteCount → 
 
 theorem neighbor_total_budget (hdeep : C.blockDeep.card=1) (row : Fin 2) :
     Real.pi*((original row).totalMass : ℝ)≤
-      HalfIncidenceAccounting.direction C.cycleSupportOwner (fun _ => 0)
+      DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.direction C.cycleSupportOwner (fun _ => 0)
         C.physicalSupportCharge C.endpointHalfCharge+
       (∑ o : Fin C.owners.card,C.priceOwner (original row) o)+
       (∑ i : Fin C.boundaryCycleOfBlock.length,
@@ -135,7 +137,7 @@ theorem neighbor_total_budget (hdeep : C.blockDeep.card=1) (row : Fin 2) :
   have hstar := mul_le_mul_of_nonneg_left hstarBase hsR
   have hownerEq : (∑ o : Fin C.owners.card,C.priceOwner r o)=
       (r.outer : ℝ)*(∑ o : Fin C.owners.card,
-        beta OneDeepMass.outerRadius (C.priceOwnerRadius o))+
+        beta DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius (C.priceOwnerRadius o))+
       ∑ o : Fin C.owners.card,radialValue r.radial (C.priceOwnerRadius o) := by
     simp only [priceOwner,ownerValue,outerRadius_cast,Finset.sum_add_distrib,Finset.mul_sum]
   have hvertexEq : (∑ i : Fin C.boundaryCycleOfBlock.length,
@@ -148,26 +150,26 @@ theorem neighbor_total_budget (hdeep : C.blockDeep.card=1) (row : Fin 2) :
   change Real.pi*(r.totalMass : ℝ)≤_
   rw [hownerEq,hvertexEq]
   have hmass : (r.totalMass : ℝ)=1+(r.outer : ℝ)+r.star+r.radialMass := by
-    simp only [Row.totalMass,Rat.cast_add,Rat.cast_one]
+    simp only [OneDeepPriceData.Row.totalMass,Rat.cast_add,Rat.cast_one]
   rw [hmass]
-  change Real.pi≤HalfIncidenceAccounting.direction C.cycleSupportOwner (fun _ => 0)
+  change Real.pi≤DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.direction C.cycleSupportOwner (fun _ => 0)
     C.physicalSupportCharge C.endpointHalfCharge at hdir
   change (r.outer : ℝ)*Real.pi≤(r.outer : ℝ)*
-    ∑ o : Fin C.owners.card,beta OneDeepMass.outerRadius (C.priceOwnerRadius o) at hout
+    ∑ o : Fin C.owners.card,beta DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius (C.priceOwnerRadius o) at hout
   nlinarith only [hdir,hout,hradial,hstar]
 
 theorem distinct_support_multiplicity
     (hinj : Function.Injective C.cycleSupportOwner) (i : Fin C.boundaryCycleOfBlock.length) :
-    SupportAccounting.multiplicity C.cycleSupportOwner (C.cycleSupportOwner i)=1 := by
+    DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity C.cycleSupportOwner (C.cycleSupportOwner i)=1 := by
   have he : Finset.univ.filter (fun j => C.cycleSupportOwner j=C.cycleSupportOwner i)={i} := by
     ext j
     simp only [Finset.mem_filter,Finset.mem_univ,true_and,hinj.eq_iff,Finset.mem_singleton]
-  simp only [SupportAccounting.multiplicity,he,Finset.card_singleton]
+  simp only [DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity,he,Finset.card_singleton]
 
 theorem neighbor_edge_price (hdeep : C.blockDeep.card=1)
     (hinj : Function.Injective C.cycleSupportOwner) (row : Fin 2)
     (i : Fin C.boundaryCycleOfBlock.length) :
-    HalfIncidenceAccounting.contribution C.cycleSupportOwner
+    DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.contribution C.cycleSupportOwner
       (finRotate C.boundaryCycleOfBlock.length) (fun _ => 0)
       C.physicalSupportCharge (C.priceOwner (original row)) C.endpointHalfCharge
       (fun j => C.neighborVertex (original row) (C.boundaryCycleOfBlock.vertex j)) i<
@@ -178,7 +180,7 @@ theorem neighbor_edge_price (hdeep : C.blockDeep.card=1)
   have h0 := C.neighbor_endpoint_price hdeep row i _ hshell.1 (C.cycleSupport_three_rods i).1
   have h1 := C.neighbor_endpoint_price hdeep row i _ hshell.2 (C.cycleSupport_three_rods i).2.1
   rw [C.price_endpoint_identity] at h0 h1
-  simp only [HalfIncidenceAccounting.contribution,zero_mul,sub_zero,one_mul,zero_add,
+  simp only [DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.contribution,zero_mul,sub_zero,one_mul,zero_add,
     C.distinct_support_multiplicity hinj,Nat.cast_one,div_one,endpointHalfCharge]
   linarith
 
@@ -204,9 +206,9 @@ theorem neighbor_auxiliary_price (row : Fin 2) :
     _ ≤ ∑ _j∈C.outsideBlock,(auxiliaryLimit row : ℝ) := by
       apply Finset.sum_le_sum
       intro j hj
-      apply OneDeepNeighborPrices.auxiliary_price
+      apply DiskCovering.N27.Lower.Classification.OneDeepNeighborPrices.auxiliary_price
       rw [scaledSite,length_scaled]
-      exact div_pos (C.auxiliary_length_pos hj) upperRadius_pos
+      exact div_pos (C.auxiliary_length_pos hj) DiskCovering.N27.Root.upperRadius_pos
     _ = _ := by simp
 
 /-- The full actual scalar budget, valid for any shell and owner counts
@@ -216,14 +218,14 @@ theorem neighbor_paid_bound (hdeep : C.blockDeep.card=1)
     Real.pi*((original row).totalMass : ℝ)<
       (total row C.owners.card C.interfaceShell.card C.deepNeighbors.card C.outsideBlock.card : ℝ) := by
   have hk : 0<C.boundaryCycleOfBlock.length := C.boundaryCycleOfBlock.length_pos
-  have hpaid := HalfIncidenceAccounting.paid_bound_varying C.cycleSupportOwner
+  have hpaid := DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.paid_bound_varying C.cycleSupportOwner
     (finRotate C.boundaryCycleOfBlock.length) (fun _ => 0) C.physicalSupportCharge
     (C.priceOwner (original row)) C.endpointHalfCharge
     (fun j => C.neighborVertex (original row) (C.boundaryCycleOfBlock.vertex j))
     (fun j => C.neighborLimitAt row (C.boundaryCycleOfBlock.vertex j))
     ((original row).totalMass : ℝ) (C.priceAuxiliary (original row)) (original row).outerLimit hk
     (C.neighbor_total_budget hdeep row) (C.neighbor_edge_price hdeep hinj row)
-    (fun o ho => (OneDeepNeighborPrices.outer_price row (C.priceOwnerRadius_mem o)).le)
+    (fun o ho => (DiskCovering.N27.Lower.Classification.OneDeepNeighborPrices.outer_price row (C.priceOwnerRadius_mem o)).le)
   have hused : (used C.cycleSupportOwner).card=C.interfaceShell.card := by
     rw [used,Finset.card_image_of_injective _ hinj,Finset.card_univ,Fintype.card_fin]
     exact C.interfaceShell_card_eq_cycle_length.symm
@@ -299,4 +301,4 @@ theorem fifteen_ten_neighbor_degree_nine (hB : C.owners.card=15)
 
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

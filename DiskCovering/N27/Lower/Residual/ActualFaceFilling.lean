@@ -18,9 +18,9 @@ to vanish when the actual mixed incidence graph is connected.  Free-edge
 elimination then removes every pure nonowner face as well.  This is the
 support argument needed for short owner chords and their actual ears.
 -/
-namespace DiskCovering.N27.Residual
+namespace DiskCovering.N27.Lower.Residual
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -66,7 +66,7 @@ theorem coeff_eq_of_shared_zero_pair {v a : Fin C.siteCount}
   exact F.coeff_eq_of_shared_zero_edge e f g
     ((f.linkTriangle_edge v a).mpr ⟨hva,hvf,haf⟩)
     ((g.linkTriangle_edge v a).mpr ⟨hva,hvg,hag⟩)
-    (hzero e (by simp [e,ActualCompetitor.actualPairEdge]))
+    (hzero e (by simp [e,Classification.ActualCompetitor.actualPairEdge]))
 
 /-- The full actual link transports any coefficient equality supplied on
 shared physical pairs.  Boundary pairs may be handled by uniqueness of
@@ -90,7 +90,7 @@ theorem coeff_constant_at_of_pair_rule (v : Fin C.siteCount)
       (hab : (triangleLinkGraph (fun q : C.Face => q.linkTriangle) v).Adj a b) :
       value a = value b := by
     obtain ⟨_hab,hav,hbv,q,hvq,haq,hbq⟩ := hab
-    simp only [Face.linkTriangle_vertices] at hvq haq hbq
+    simp only [Classification.ActualFaceGeometry.Face.linkTriangle_vertices] at hvq haq hbq
     exact (hvalue a q hav.symm hvq haq).trans (hvalue b q hbv.symm hvq hbq).symm
   have hconstant {a b : Fin C.siteCount}
       (hreach : (triangleLinkGraph (fun q : C.Face => q.linkTriangle) v).Reachable a b) :
@@ -129,7 +129,7 @@ theorem coeff_constant_at_except_boundary (v : Fin C.siteCount)
   have hadj := C.face_adjacency p hvp hap hva
   by_cases hb : ({v,a} : Finset (Fin C.siteCount))∈C.ownerBoundaryPairs
   · obtain ⟨x,hx,hxv,hxa⟩ := (C.pair_mem_ownerBoundaryPairs_iff hva).mp hb
-    have hpq := BoundaryFaceIncidence.boundary_pair_face_unique C.prepared.normalizedCover
+    have hpq := DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique C.prepared.normalizedCover
       hva hx hxv hxa p q hvp hap hvq haq
     rw [hpq]
   · exact F.coeff_eq_of_shared_zero_edge (C.actualPairEdge v a hadj) p q
@@ -167,27 +167,27 @@ theorem coeff_zero_at_owner {o : Fin C.siteCount} (ho : o ∈ C.owners)
   have hog : o ∈ g.val := hi ▸ hp.2.1
   rw [F.coeff_constant_at o hzero f g hof hog,F.boundaryFace_coeff i]
   apply hzero
-  simp only [ActualCompetitor.actualPairEdge,Sym2.mem_iff]
+  simp only [Classification.ActualCompetitor.actualPairEdge,Sym2.mem_iff]
   exact Or.inl hi.symm
 
 /-- Every transition uses the same original OI edge in the filling
 equation.  A closed actual collar therefore carries one coefficient. -/
 theorem coeff_constant_on_mixed
-    (hconn : (MixedIncidence.system C).graph.Connected)
+    (hconn : (DiskCovering.N27.Lower.Residual.MixedIncidence.system C).graph.Connected)
     (hzero : ∀ (e : ActualEdge C.centers) (v : Fin C.siteCount),
       v ∉ C.owners → v ∈ e.val → F.chain e = 0)
-    (f g : MixedIncidence.Face C) : F.coeff f.val = F.coeff g.val := by
-  have hstep {p q : MixedIncidence.Face C}
-      (hpq : (MixedIncidence.system C).graph.Adj p q) :
+    (f g : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C) : F.coeff f.val = F.coeff g.val := by
+  have hstep {p q : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C}
+      (hpq : (DiskCovering.N27.Lower.Residual.MixedIncidence.system C).graph.Adj p q) :
       F.coeff p.val = F.coeff q.val := by
     obtain ⟨_hpq,e,hep,heq⟩ := hpq
-    have hp := (MixedIncidence.mem_incident C p e).mp hep
-    have hq := (MixedIncidence.mem_incident C q e).mp heq
+    have hp := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C p e).mp hep
+    have hq := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C q e).mp heq
     let d := C.actualPairEdge e.val.1 e.val.2 e.property.2.2
     exact F.coeff_eq_of_shared_zero_edge d p.val q.val
       ((p.val.linkTriangle_edge _ _).mpr ⟨e.property.2.2.1,hp⟩)
       ((q.val.linkTriangle_edge _ _).mpr ⟨e.property.2.2.1,hq⟩)
-      (hzero d e.val.2 e.property.2.1 (by simp [d,ActualCompetitor.actualPairEdge]))
+      (hzero d e.val.2 e.property.2.1 (by simp [d,Classification.ActualCompetitor.actualPairEdge]))
   obtain ⟨p⟩ := hconn.preconnected f g
   induction p with
   | nil => rfl
@@ -219,7 +219,7 @@ the complete original actual face set, not from a proposed triangulation. -/
 theorem coeff_zero_of_nonowner
     (hzero : ∀ (e : ActualEdge C.centers) (v : Fin C.siteCount),
       v ∉ C.owners → v ∈ e.val → F.chain e = 0)
-    (hmixed : ∀ f : MixedIncidence.Face C, F.coeff f.val = 0)
+    (hmixed : ∀ f : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C, F.coeff f.val = 0)
     (f : C.Face) {v : Fin C.siteCount} (hv : v ∉ C.owners) (hvf : v ∈ f.val) :
     F.coeff f = 0 := by
   by_contra hn
@@ -230,7 +230,7 @@ theorem coeff_zero_of_nonowner
       (ha : a ∈ q.val) : a ∉ C.owners := by
     intro hao
     obtain ⟨b,hb,hbi⟩ := (Finset.mem_filter.mp hq).2
-    let mixed : MixedIncidence.Face C := ⟨q,
+    let mixed : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C := ⟨q,
       ⟨a,Finset.mem_inter.mpr ⟨ha,hao⟩⟩,
       ⟨b,Finset.mem_sdiff.mpr ⟨hb,hbi⟩⟩⟩
     exact (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).2 (hmixed mixed)
@@ -263,7 +263,7 @@ theorem coeff_zero_of_nonowner
     · intro hqnot
       exact False.elim (hqnot (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hqe⟩))
   have he := F.edge_equation e
-  rw [hsum,hzero e a haI (by simp [e,ActualCompetitor.actualPairEdge])] at he
+  rw [hsum,hzero e a haI (by simp [e,Classification.ActualCompetitor.actualPairEdge])] at he
   exact (Finset.mem_filter.mp (Finset.mem_filter.mp hqbad).1).2 he
 
 /-- A connected actual collar and one actual support outside the finite
@@ -272,8 +272,8 @@ theorem support_inside (S : Finset (Fin C.siteCount))
     (hS : S ⊆ C.owners)
     (hzero : ∀ (e : ActualEdge C.centers) (v : Fin C.siteCount),
       v ∉ S → v ∈ e.val → F.chain e = 0)
-    (hconn : (MixedIncidence.system C).graph.Connected)
-    (escape : MixedIncidence.Face C) (o : Fin C.siteCount)
+    (hconn : (DiskCovering.N27.Lower.Residual.MixedIncidence.system C).graph.Connected)
+    (escape : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C) (o : Fin C.siteCount)
     (ho : o ∈ C.owners) (hof : o ∈ escape.val.val) (hout : o ∉ S) :
     ∀ f ∈ F.faces, f.val ⊆ S := by
   have hnonowner : ∀ (e : ActualEdge C.centers) (v : Fin C.siteCount),
@@ -282,7 +282,7 @@ theorem support_inside (S : Finset (Fin C.siteCount))
     exact hzero e v (fun hs => hv (hS hs)) he
   have hescape : F.coeff escape.val = 0 :=
     F.coeff_zero_at_owner ho (fun e he => hzero e o hout he) escape.val hof
-  have hmixed (f : MixedIncidence.Face C) : F.coeff f.val = 0 :=
+  have hmixed (f : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C) : F.coeff f.val = 0 :=
     (F.coeff_constant_on_mixed hconn hnonowner f escape).trans hescape
   intro f hf v hvf
   by_contra hvS
@@ -295,4 +295,4 @@ theorem support_inside (S : Finset (Fin C.siteCount))
 
 end ActualFaceFilling
 end
-end DiskCovering.N27.Residual
+end DiskCovering.N27.Lower.Residual

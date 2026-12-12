@@ -2,10 +2,10 @@ module
 
 public import DiskCovering.N27.Lower.Residual.PhysicalNetwork
 meta import DiskCovering.N27.Lower.Residual.PhysicalNetwork
-public import DiskCovering.N27.Lower.Classification.OwnerCycle
-meta import DiskCovering.N27.Lower.Classification.OwnerCycle
-public import DiskCovering.N27.Lower.Exact.PhaseDifference
-meta import DiskCovering.N27.Lower.Exact.PhaseDifference
+public import DiskCovering.N27.Lower.Classification.Bundle00
+meta import DiskCovering.N27.Lower.Classification.Bundle00
+public import DiskCovering.N27.Lower.Exact.Bundle00
+meta import DiskCovering.N27.Lower.Exact.Bundle00
 public import DiskCovering.Exact.Interval.RationalTrigBounds
 meta import DiskCovering.Exact.Interval.RationalTrigBounds
 public import DiskCovering.Geometry.Radial.BoundaryArcCapacity
@@ -36,10 +36,12 @@ paths, and ordering instance. In particular, the `clique_faces` augmentation in 
 needs the actual empty-three-cycle theorem; arbitrary rod realizations do
 not supply that theorem.
 -/
-namespace DiskCovering.N27.Residual.PathDomain
+namespace DiskCovering.N27.Lower.Residual.PathDomain
+open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius)
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq vsub)
 
 open scoped BigOperators
-open RelativeBoundaryAngle PolarChordDistance
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.PolarChordDistance
 
 def scale : ℚ := 1000000000000
 
@@ -59,7 +61,7 @@ def piLo : ℚ := 314159265358979323846 / 100000000000000000000
 theorem actual_scalar_check :
     (∀ j : Fin 8, 0 < pairCap j ∧ pairCap j < 1/2 ∧
       0 < halfPathRadius j ∧ halfPathRadius j < 1 ∧
-      RationalTrig.checkSinRadian (piLo*pairCap j) (halfPathRadius j) 1 = true) ∧
+      DiskCovering.Exact.Interval.RationalTrig.checkSinRadian (piLo*pairCap j) (halfPathRadius j) 1 = true) ∧
     pairCap 1 = gapCap := by native_decide
 
 theorem piLo_pos : (0 : ℝ) < piLo := by norm_num [piLo]
@@ -80,7 +82,7 @@ theorem arcsin_halfPathRadius_le (j : Fin 8) :
     linarith
   have hr0 : (0 : ℝ) < halfPathRadius j := by exact_mod_cast (actual_scalar_check.1 j).2.2.1
   have hr1 : (halfPathRadius j : ℝ) < 1 := by exact_mod_cast (actual_scalar_check.1 j).2.2.2.1
-  have hs := (RationalTrig.sinRadianBounds_sound _ _ _
+  have hs := (DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _
     (actual_scalar_check.1 j).2.2.2.2).1
   have hleft : (piLo : ℝ)*(pairCap j : ℝ) ∈
       Set.Icc (-(Real.pi/2)) (Real.pi/2) := by
@@ -122,7 +124,7 @@ theorem arcsin_ballRadius_le (j : Fin 4) :
 responsibility arc of the same actual owner, without a regular-polygon
 assumption. -/
 theorem actual_responsibility_turn_cap {R : ℝ}
-    (C : Classification.ActualCompetitor R) (i : Fin C.ownerCycle.count) :
+    (C : DiskCovering.N27.Lower.Classification.ActualCompetitor R) (i : Fin C.ownerCycle.count) :
     C.responsibilityAngle i / (2*Real.pi) ≤ (gapCap : ℝ) := by
   have ha := (Real.arcsin_le_arcsin C.below_upper.le).trans
     arcsin_upperRadius_le_gap
@@ -178,7 +180,7 @@ theorem distance_le {d : Data} (p : Path d) (hp : p.check = true)
     (hs : 0 ≤ s) (hrods : placement.Premises d C s) :
     length (vsub (placement.position C p.start)
       (placement.position C p.finish)) ≤ (p.steps : ℝ)*s := by
-  apply FiniteRodArc.fin_rodPath_distance (fun i => placement.position C (p.node i)) s
+  apply DiskCovering.Geometry.FiniteComplex.FiniteRodArc.fin_rodPath_distance (fun i => placement.position C (p.node i)) s
   intro i
   exact length_le_of_sq_le hs (p.squared_step hp placement C s hrods i)
 
@@ -242,7 +244,7 @@ theorem pair_span_le {lo hi : ℝ} (j : Fin 8)
   have hcomp : hi-lo < 2*Real.pi-2*Real.arcsin (2*(a/2)) := by
     rw [show 2*(a/2) = a by ring]
     nlinarith
-  have h := BoundaryArcCapacity.span_le_cap_of_lt_complement
+  have h := DiskCovering.Geometry.Radial.BoundaryArcCapacity.span_le_cap_of_lt_complement
     (show 0 ≤ a/2 by linarith) (show a/2 < 1/2 by linarith)
     hord hcomp hlo hhi
   rw [show 2*(a/2) = a by ring] at h
@@ -253,7 +255,7 @@ def wrap {B : ℕ} (a b : Fin B) : ℚ := if b.val < a.val then 1 else 0
 def forwardSpan {B : ℕ} (turn : Fin B → ℝ) (a b : Fin B) : ℝ :=
   turn b-turn a+(wrap a b : ℝ)
 
-def pairRow {B : ℕ} (a b : Fin B) (j : Fin 8) : PhaseDifference.Difference B :=
+def pairRow {B : ℕ} (a b : Fin B) (j : Fin 8) : DiskCovering.N27.Lower.Exact.PhaseDifference.Difference B :=
   ⟨a, b, pairCap j-wrap a b⟩
 
 private theorem unitPoint_turn_wrap {B : ℕ} (turn : Fin B → ℝ) (a b : Fin B) :
@@ -309,7 +311,7 @@ theorem pairRow_of_actual_path {d : Data} (path : Path d) (hp : path.check = tru
   rw [hlift] at h
   have hturn : forwardSpan turn a b ≤ (pairCap j : ℝ) :=
     le_of_mul_le_mul_left h (mul_pos (by norm_num) Real.pi_pos)
-  dsimp [pairRow, PhaseDifference.Difference.Holds]
+  dsimp [pairRow, DiskCovering.N27.Lower.Exact.PhaseDifference.Difference.Holds]
   push_cast
   dsimp [forwardSpan] at hturn
   linarith
@@ -429,11 +431,11 @@ theorem cap_complement_bound {k : ℕ}
   let t : Fin k → ℝ := fun i => lifted i/(2*Real.pi)
   have hpi : 0 < 2*Real.pi := mul_pos (by norm_num) Real.pi_pos
   have hperiod (i : Fin k) : ∃ z : ℤ, t i-turn i = (z : ℝ) := by
-    apply UnitDiskVoronoi.RadialBoundaryRegularity.boundaryPoint_eq_implies_int_turn
+    apply DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity.boundaryPoint_eq_implies_int_turn
     have hid : 2*Real.pi*t i = lifted i := by
       dsimp [t]
       field_simp [ne_of_gt hpi]
-    simpa only [UnitDiskVoronoi.boundaryPoint, unitPoint, polarPoint, one_mul, hid]
+    simpa only [DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint, unitPoint, polarPoint, one_mul, hid]
       using hpoints i
   choose offset hoff using hperiod
   have hdiff (i : Fin k) : -cap ≤ t (next i)-t i ∧ t (next i)-t i ≤ cap := by
@@ -491,7 +493,7 @@ theorem forwardSpan_reverse {B : ℕ} (turn : Fin B → ℝ) (a b : Fin B) (hab 
     ring
 
 /-- Source row for the arc complementary to the selected large gap. -/
-def ballRow {B : ℕ} (a b : Fin B) (j : Fin 4) : PhaseDifference.Difference B :=
+def ballRow {B : ℕ} (a b : Fin B) (j : Fin 4) : DiskCovering.N27.Lower.Exact.PhaseDifference.Difference B :=
   ⟨b, a, ballCap j-wrap b a⟩
 
 /-- The complete analytic common-ball row. The selected-anchor cycle is
@@ -543,7 +545,7 @@ theorem ballRow_of_actual_paths {d : Data} {n B k : ℕ}
         exact_mod_cast hbranch i hi
       linarith [hgap i])
   rw [← forwardSpan_reverse turn (index selected) (index (next selected)) hdistinct] at hb
-  dsimp [ballRow, PhaseDifference.Difference.Holds]
+  dsimp [ballRow, DiskCovering.N27.Lower.Exact.PhaseDifference.Difference.Holds]
   push_cast
   dsimp [forwardSpan] at hb
   linarith
@@ -556,4 +558,4 @@ theorem ballRow_of_actual_paths {d : Data} {n B k : ℕ}
 
 
 
-end DiskCovering.N27.Residual.PathDomain
+end DiskCovering.N27.Lower.Residual.PathDomain

@@ -33,11 +33,11 @@ strict Banach budget, rather than an inference from rounded coordinates. -/
 theorem exactRoot_strict_box (i : Fin 4) :
     |exactRoot i-midpoint i| < halfWidth := by
   have hw : (0 : ℝ) ≤ halfWidth := by norm_num [halfWidth,widthQ]
-  have hm : midpoint ∈ RootBox := BoxContraction.center_mem_box midpoint hw
+  have hm : midpoint ∈ RootBox := Exact.Root.BoxContraction.center_mem_box midpoint hw
   have hq : (0 : ℝ) ≤ 4*(derivativeCapQ : ℝ) := by
     exact_mod_cast (show (0 : ℚ) ≤ 4*derivativeCapQ by decide +kernel)
   have hn : ‖exactRoot-midpoint‖ ≤ halfWidth :=
-    (BoxContraction.mem_box_iff_norm hw).mp exactRoot_isRoot.1
+    (Exact.Root.BoxContraction.mem_box_iff_norm hw).mp exactRoot_isRoot.1
   have hd := contractionMap_coordinate_bound exactRoot_isRoot.1 hm i
   have hc := Program.correction_bound i
   have he : contractionMap exactRoot i = exactRoot i := by
@@ -77,12 +77,12 @@ theorem coordinate_update_mem_box_eventually (j : Fin 4) :
 
 end DiskCovering.N23.Root
 
-namespace DiskCovering.N23
+namespace DiskCovering.N23.Root
 
 /-- The only public small-disk radius: coordinate zero of the fixed true root. -/
 noncomputable def Internal.radius : ℝ := Root.exactRoot 0
 
-open DiskCovering.N23.Internal (radius)
+open DiskCovering.N23.Root.Internal (radius)
 
 theorem radius_pos : 0 < radius := by
   have h := _root_.abs_le.mp (Root.exactRoot_isRoot.1 0)
@@ -99,4 +99,4 @@ theorem radius_lt_U : radius < U := by
   change Root.exactRoot 0 < U
   linarith [h.2]
 
-end DiskCovering.N23
+end DiskCovering.N23.Root

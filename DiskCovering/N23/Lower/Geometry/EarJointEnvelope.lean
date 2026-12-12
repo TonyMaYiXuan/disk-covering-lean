@@ -9,8 +9,9 @@ radii share one chord-angle variable.  Its global supporting plane follows
 from the already proved J curvature and an exact two-variable AM--GM identity.
 There is no independent maximization of the two ends of the chord. -/
 
-namespace DiskCovering.N23.Geometry.EarJointEnvelope
-open SupportCapacity
+namespace DiskCovering.N23.Lower.Geometry.EarJointEnvelope
+open Root (U)
+open Energy.SupportCapacity
 open scoped BigOperators
 noncomputable section
 
@@ -33,7 +34,7 @@ def firstLeft (η a b : ℝ) : ℝ := hFirst η (meanRadius a b)/2*logFirst a
 def firstRight (η a b : ℝ) : ℝ := hFirst η (meanRadius a b)/2*logFirst b
 
 theorem X_bounds {a : ℝ} (ha : a ∈ physicalDomain U) : 1 < X a ∧ X a < 2 := by
-  have h := EarCurvature.closed_radial ha
+  have h := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
   dsimp [X]
   constructor <;> linarith [h.2.1,h.2.2.1]
 
@@ -104,14 +105,14 @@ theorem phi_mean {η R X₀ Y₀ : ℝ} (hη : η ∈ Set.Icc (0 : ℝ) (3/10))
   linarith only [hid,hp]
 
 theorem logFirst_pos {a : ℝ} (ha : a ∈ Set.Ioo 0 (maxArc U)) : 0 < logFirst a :=
-  div_pos (EarCurvature.radial_interior ha).2.2
+  div_pos (DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).2.2
     (by linarith [(X_bounds ⟨ha.1.le,ha.2.le⟩).1])
 
 theorem logSecond_ratio {a : ℝ} (ha : a ∈ Set.Ioo 0 (maxArc U)) :
     logSecond a=(logFirst a)^2*(X a*radialRatio (radialT U a) (radialK U a)-1) := by
   have hx : X a ≠ 0 := by linarith [(X_bounds ⟨ha.1.le,ha.2.le⟩).1]
   unfold logSecond logFirst
-  rw [EarCurvature.radialSecond_eq_ratio ha]
+  rw [DiskCovering.N23.Lower.Geometry.EarCurvature.radialSecond_eq_ratio ha]
   field_simp [hx]
 
 theorem log_curvature {η a : ℝ} (ha : a ∈ Set.Ioo 0 (maxArc U))
@@ -120,8 +121,8 @@ theorem log_curvature {η a : ℝ} (ha : a ∈ Set.Ioo 0 (maxArc U))
   obtain ⟨hx,hx2⟩ := X_bounds ⟨ha.1.le,ha.2.le⟩
   have hφ := phi_pos hη hx hx2
   have hi := ratio_identity hη hx hx2
-  have hc := EarCurvature.price_comparison .J ha hη
-  simp only [PricedKind.shift,priceFactor,Nat.cast_ofNat,one_pow] at hc
+  have hc := DiskCovering.N23.Lower.Geometry.EarCurvature.price_comparison .J ha hη
+  simp only [Energy.SupportCapacity.PricedKind.shift,priceFactor,Nat.cast_ofNat,one_pow] at hc
   have hcancel : X a+2=radialT U a := by unfold X; ring
   rw [hcancel] at hi
   have hm := mul_lt_mul_of_pos_left hc (show 0 < X a by linarith)
@@ -141,14 +142,14 @@ theorem log_curvature {η a : ℝ} (ha : a ∈ Set.Ioo 0 (maxArc U))
 
 theorem hasDerivAt_X {a : ℝ} (ha : a ∈ Set.Ico 0 (maxArc U)) :
     HasDerivAt X (radialFirst U a) a :=
-  (SupportCapacity.hasDerivAt_radialT EarCurvature.upper_pos.ne'
-    (EarCurvature.radicand_pos ha)).sub_const 2
+  (Energy.SupportCapacity.hasDerivAt_radialT DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)).sub_const 2
 
 theorem hasDerivAt_logFirst {a : ℝ} (ha : a ∈ Set.Ico 0 (maxArc U)) :
     HasDerivAt logFirst (logSecond a) a := by
   have hx : X a ≠ 0 := by linarith [(X_bounds ⟨ha.1,ha.2.le⟩).1]
-  have hd := (SupportCapacity.hasDerivAt_radialFirst EarCurvature.upper_pos.ne'
-    (EarCurvature.radicand_pos ha)).div (hasDerivAt_X ha) hx
+  have hd := (Energy.SupportCapacity.hasDerivAt_radialFirst DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)).div (hasDerivAt_X ha) hx
   convert hd using 1 <;> try rfl
   unfold logSecond logFirst
   field_simp [hx]
@@ -216,7 +217,7 @@ theorem hasDerivAt_joint_comp {a b : ℝ → ℝ} {η s v w : ℝ}
   have hd := (hasDerivAt_envelopeProfile .J (show 3 < meanRadius (a s) (b s)+2 by linarith)
     hη.1 (by simpa using hp)).comp s ((hasDerivAt_mean_comp ha hb haD hbD).add_const 2)
   convert hd using 1 <;> try rfl
-  simp only [first,hFirst,PricedKind.shift,priceFactor,Nat.cast_ofNat,one_pow]
+  simp only [first,hFirst,Energy.SupportCapacity.PricedKind.shift,priceFactor,Nat.cast_ofNat,one_pow]
   ring
 
 theorem hasDerivAt_first_comp {a b : ℝ → ℝ} {η s v w : ℝ}
@@ -387,4 +388,4 @@ theorem joint_symm (η a b : ℝ) : joint η a b=joint η b a := by
   simp only [joint,meanRadius,mul_comm]
 
 end
-end DiskCovering.N23.Geometry.EarJointEnvelope
+end DiskCovering.N23.Lower.Geometry.EarJointEnvelope

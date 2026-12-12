@@ -6,25 +6,29 @@ public import DiskCovering.N24.Lower.Geometry.GuardPocket
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.OriginalFans
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink CentralRootBlock
-open CentralPatchBoundary BoundaryPathSpan VoronoiFaceOrientation BoundaryFaceOrientation
-open Minimality.SupportPrices TwoLayerBoundaryCount B14 B14.OwnerFan FiniteCyclicWindow VoronoiAnnulusLink
+namespace DiskCovering.N24.Lower.B15.OriginalFans
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Radial.BoundaryPathSpan DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Radial.BoundaryFaceOrientation
+open Minimality.SupportPrices Minimality.TangentData.SupportPrices DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
 
-def frame (C : CentralGeometry D) (H : ActualLayer D C) : GuardPocket.Frame D where
+def frame (C : CentralGeometry D) (H : ActualLayer D C) : DiskCovering.N24.Lower.Geometry.GuardPocket.Frame D where
   root := C.root
   rim := C.rim
   unique_deep := by
     obtain ⟨v,e⟩ := Finset.card_eq_one.mp H.one_deep
-    have deep : C.root.val∈CentralBarrier.deepSites D.center := Finset.mem_sdiff.mpr ⟨C.root.property,C.rootDeep⟩
+    have deep : C.root.val∈DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center := Finset.mem_sdiff.mpr ⟨C.root.property,C.rootDeep⟩
     rw [e,Finset.mem_singleton] at deep
     exact deep ▸ e
   all_interior := H.full_patch
-  guardCount := (SupportCircle.used D C.rim).card
+  guardCount := (B14.SupportCircle.used D C.rim).card
   six_le := H.guards
   unused := by
     intro S few
@@ -33,9 +37,9 @@ def frame (C : CentralGeometry D) (H : ActualLayer D C) : GuardPocket.Frame D wh
       intro v hv
       obtain ⟨i,_,rfl⟩:=Finset.mem_image.mp hv
       exact cover i
-    have get (i) : D.boundary.owner (SupportCircle.owner D C.rim i)=C.rim.support i := D.boundary.owner_ownerIndex _
-    have eq : (SupportCircle.used D C.rim).image D.boundary.owner=Finset.univ.image C.rim.support := by
-      unfold SupportCircle.used
+    have get (i) : D.boundary.owner (B14.SupportCircle.owner D C.rim i)=C.rim.support i := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _
+    have eq : (B14.SupportCircle.used D C.rim).image D.boundary.owner=Finset.univ.image C.rim.support := by
+      unfold B14.SupportCircle.used
       rw [Finset.image_image]
       exact Finset.image_congr (fun j _=>get j)
     have le := Finset.card_le_card incl
@@ -46,7 +50,7 @@ theorem edge_span (hR : R≤comparisonRadius) (hb : D.B=15) {i j : Fin D.B}
     (e : VoronoiAdjacent D.center (D.boundary.owner i) (D.boundary.owner j)) :
     cyclicSpan i j≤3 := by
   let w : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) := .cons e .nil
-  have h := BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  have h := DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (M:=10) (ℓ:=1) (θ:=Real.pi/3) (A:=(capQ:ℝ)) (D.rho_lt.le.trans hR) (by norm_num [capQ])
     (fun i => (actual_arc_domain D (D.rho_lt.le.trans hR) i).2.trans coarse_arc_bound)
     (by positivity) (by linarith only [Real.pi_pos])
@@ -61,7 +65,7 @@ theorem two_edge_span (hR : R≤comparisonRadius) (hb : D.B=15) {v : Fin D.m} {i
     (hj : VoronoiAdjacent D.center v (D.boundary.owner j)) : cyclicSpan i j≤4 := by
   let w : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) :=
     .cons ((siteGraph D.center).adj_symm hi) (.cons hj .nil)
-  have h := BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  have h := DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (M:=9) (ℓ:=2) (θ:=17/10) (A:=(capQ:ℝ)) (D.rho_lt.le.trans hR) (by norm_num [capQ])
     (fun i => (actual_arc_domain D (D.rho_lt.le.trans hR) i).2.trans coarse_arc_bound)
     (by norm_num) (by linarith only [Real.pi_gt_three])
@@ -73,16 +77,16 @@ theorem two_edge_span (hR : R≤comparisonRadius) (hb : D.B=15) {v : Fin D.m} {i
   change cyclicSpan i j≤D.B-9-2 at h
   exact h.trans (by omega)
 
-private theorem window_check : FiniteCyclicWindow.check 15 4=true := by decide +kernel
+private theorem window_check : DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.check 15 4=true := by decide +kernel
 
 /-- The entire set of owners adjacent to one original site fits in one
 five-position window. The placement is simultaneous even across the seam. -/
 theorem all_neighbors_window (hR : R≤comparisonRadius) (hb : D.B=15) (v : Fin D.m) :
     ∃ b : Fin D.B, ∀ i, VoronoiAdjacent D.center v (D.boundary.owner i) →
-      FiniteCyclicWindow.forward b i≤4 := by
+      DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward b i≤4 := by
   let S := Finset.univ.filter (fun i : Fin D.B => VoronoiAdjacent D.center v (D.boundary.owner i))
-  have hc : FiniteCyclicWindow.check D.B 4=true := by rw [hb]; exact window_check
-  obtain ⟨b,h⟩ := FiniteCyclicWindow.common_window hc D.boundary.count_pos S (by
+  have hc : DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.check D.B 4=true := by rw [hb]; exact window_check
+  obtain ⟨b,h⟩ := DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.common_window hc D.boundary.count_pos S (by
     intro i hi j hj
     exact two_edge_span D hR hb (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2)
   exact ⟨b,fun i hi => h i (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩)⟩
@@ -91,7 +95,7 @@ theorem all_neighbors_window (hR : R≤comparisonRadius) (hb : D.B=15) (v : Fin 
 the short backwards arc. This uses the filling of the actual owner pocket. -/
 theorem directed (C : CentralGeometry D) (H : ActualLayer D C) (hR : R≤comparisonRadius)
     (hb : D.B=15) {i j : Fin D.B} (f : D.Face) (shell : ∃ v∈f.val,v∉unitBoundaryCells D.center)
-    (arrow : (D.boundary.owner i,D.boundary.owner j)∈GuardPocket.sides D f) :
+    (arrow : (D.boundary.owner i,D.boundary.owner j)∈DiskCovering.N24.Lower.Geometry.GuardPocket.sides D f) :
     1≤forward i j ∧ forward i j≤3 := by
   obtain ⟨_,_,fi,fj,ne,_⟩:=directed_edge_owners D.normalizedCover f arrow
   have adj : VoronoiAdjacent D.center (D.boundary.owner i) (D.boundary.owner j) :=
@@ -109,20 +113,20 @@ theorem directed (C : CentralGeometry D) (H : ActualLayer D C) (hR : R≤compari
   rcases alt with yes|bad
   · exact yes
   exfalso
-  have last : GuardPocket.site D j k=D.boundary.owner i := by
+  have last : DiskCovering.N24.Lower.Geometry.GuardPocket.site D j k=D.boundary.owner i := by
     apply congrArg D.boundary.owner
     apply Fin.ext
-    rw [GuardPocket.step_val]
+    rw [DiskCovering.N24.Lower.Geometry.GuardPocket.step_val]
     simp only [hb]
     dsimp only [k,forward]; simp only [hb]; split_ifs <;> omega
-  have back : (GuardPocket.site D j k,GuardPocket.site D j 0)∈GuardPocket.sides D f := by
+  have back : (DiskCovering.N24.Lower.Geometry.GuardPocket.site D j k,DiskCovering.N24.Lower.Geometry.GuardPocket.site D j 0)∈DiskCovering.N24.Lower.Geometry.GuardPocket.sides D f := by
     rw [last]; exact arrow
   by_cases single : k=1
-  · have en : D.boundary.owner (D.boundary.next j)=D.boundary.owner i := by simpa [single,GuardPocket.site] using last
+  · have en : D.boundary.owner (D.boundary.next j)=D.boundary.owner i := by simpa [single,DiskCovering.N24.Lower.Geometry.GuardPocket.site] using last
     have rev := boundary_face_directed D.boundary D.normalizedCover D.rho_half j f fj (en.symm ▸ fi)
     rw [en] at rev
-    exact CentralPatchIncidence.positive_no_reverse D.normalizedCover f arrow rev
-  · exact GuardPocket.no_backward D (frame D C H) (Or.inl hb) j k (by omega) (by omega) f shell back
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f arrow rev
+  · exact DiskCovering.N24.Lower.Geometry.GuardPocket.no_backward D (frame D C H) (Or.inl hb) j k (by omega) (by omega) f shell back
 
 theorem star_step (hR : R≤comparisonRadius) (hb : D.B=15) (C : CentralGeometry D) (H : ActualLayer D C)
     (s : Fin C.rim.size) (l : Fin ((star D C s).length-1)) {i j : Fin D.B}
@@ -141,8 +145,8 @@ theorem star_step (hR : R≤comparisonRadius) (hb : D.B=15) (C : CentralGeometry
     rw [←b,←a]
     exact P.vertex.injective.ne (fun h=>by have e:=congrArg Fin.val h; change l.val+1=l.val at e; omega)
   exact directed D C H hR hb (P.face l)
-    ⟨_,by rw [F]; simp,VoronoiAnnulusLink.vertex_internal C.root C.rim s⟩
-    (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) pin mem ns nj).1
+    ⟨_,by rw [F]; simp,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim s⟩
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) pin mem ns nj).1
 
 private theorem lift_next (hb : D.B=15) {b i j : Fin D.B} (li : forward b i≤4) (lj : forward b j≤4)
     (step : 1≤forward i j ∧ forward i j≤3) : forward b i<forward b j := by
@@ -255,4 +259,4 @@ theorem no_attachment (C : CentralGeometry D) (H : ActualLayer D C) : (outerNono
   simp [outerNonowners,H.full_patch]
 
 end
-end DiskCovering.N24.B15.OriginalFans
+end DiskCovering.N24.Lower.B15.OriginalFans

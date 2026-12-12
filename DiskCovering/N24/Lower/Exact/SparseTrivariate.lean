@@ -15,7 +15,7 @@ partial derivatives, and interval enclosures all consume that same list.
 Rounded arithmetic is only an enclosure proposal: `Interval.Rounded` checks
 containment before accepting it. No floating-point result is a premise.
 -/
-namespace DiskCovering.SparseTrivariate
+namespace DiskCovering.N24.Lower.Exact.SparseTrivariate
 
 structure Term where
   coeff : ℤ
@@ -90,23 +90,23 @@ theorem hasDerivAt_coordinate (ts : List Term) (x : Fin 3 → ℝ) (a : Fin 3) :
   · simpa [value] using hasDerivAt_v ts (x 0) (x 1) (x 2)
   · simpa [value] using hasDerivAt_r ts (x 0) (x 1) (x 2)
 
-open DiskCovering.Interval
+open DiskCovering.Exact.Interval
 
 def roundedAdd (scale : ℕ) (a b : Bounds) : Bounds :=
-  Rounded.outward scale (addBounds a b)
+  DiskCovering.Exact.Interval.Rounded.outward scale (addBounds a b)
 
 def roundedMul (scale : ℕ) (a b : Bounds) : Bounds :=
-  Rounded.outward scale (mulBounds a b)
+  DiskCovering.Exact.Interval.Rounded.outward scale (mulBounds a b)
 
 theorem roundedAdd_sound (scale : ℕ) {a b : Bounds} {x y : ℝ}
     (hx : Contains a x) (hy : Contains b y) :
     Contains (roundedAdd scale a b) (x + y) :=
-  Rounded.outward_contains scale _ (addBounds_contains hx hy)
+  DiskCovering.Exact.Interval.Rounded.outward_contains scale _ (addBounds_contains hx hy)
 
 theorem roundedMul_sound (scale : ℕ) {a b : Bounds} {x y : ℝ}
     (hx : Contains a x) (hy : Contains b y) :
     Contains (roundedMul scale a b) (x * y) :=
-  Rounded.outward_contains scale _ (mulBounds_contains hx hy)
+  DiskCovering.Exact.Interval.Rounded.outward_contains scale _ (mulBounds_contains hx hy)
 
 def powEnclose (scale : ℕ) (a : Bounds) : ℕ → Bounds
   | 0 => pointBounds 1
@@ -145,4 +145,4 @@ theorem enclose_sound (scale : ℕ) (ts : List Term) {u v r : Bounds} {x y z : �
   | cons t ts ih => exact roundedAdd_sound scale (termEnclose_sound scale t hx hy hz) ih
 
 
-end DiskCovering.SparseTrivariate
+end DiskCovering.N24.Lower.Exact.SparseTrivariate

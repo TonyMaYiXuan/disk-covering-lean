@@ -6,7 +6,7 @@ meta import DiskCovering.N25.Lower.B16.Wheel.UniformEars.Dispatch
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Wheel.UniformEars.Block001
+namespace DiskCovering.N25.Lower.B16.Wheel.UniformEars.Block001
 
 def codes : Array Nat := #[
   464,194,193,180,195,166,177,150,197,136,161,127,179,120,145,104,
@@ -29,4 +29,4 @@ def codes : Array Nat := #[
 theorem actual_check : (check) (codes) = true := by
   native_decide
 
-end DiskCovering.N25.B16.Wheel.UniformEars.Block001
+end DiskCovering.N25.Lower.B16.Wheel.UniformEars.Block001

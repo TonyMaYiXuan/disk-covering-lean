@@ -11,10 +11,11 @@ from actual once-counted owner arcs. No capacity, rod, or independent
 angle-budget premise is supplied by the cap extraction.
 -/
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle
+open Geometry.Basic (length)
 
 open scoped BigOperators
-open Capacity OuterArcResources
+open DiskCovering.N21.Lower.Classification.Capacity DiskCovering.N21.Lower.Classification.OuterArcResources
 noncomputable section
 variable {R : ℝ} {D : StrictVoronoiCover R} (C : D.ActualAngularCycle)
 
@@ -26,11 +27,11 @@ private theorem sum_cast_six {n : ℕ} (h : n=6) (f : Fin n → ℝ) :
 theorem b14_six_owner_count (hR : R≤(upperRadius : ℝ))
     (hB : D.B=14) (hk : C.cycle.length=6) : C.K=6 := by
   have h := C.b14_resource_pairs hR hB
-  unfold ResourcePairs.Allowed14 at h
+  unfold DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed14 at h
   omega
 
 private theorem b14_arc_coarse (hR : R≤(upperRadius : ℝ)) (o : Fin D.B) :
-    D.arc o≤(B14Outer.Data.A : ℝ) := by
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) o≤(B14Outer.Data.A : ℝ) := by
   exact (D.arc_lt_cap hR o).le.trans
     (by norm_num [boundaryArcCap,B14Outer.Data.A])
 
@@ -41,16 +42,16 @@ private theorem b14_group_single (hK : C.K=6) (hk : C.cycle.length=6)
 
 private theorem b14_single_domain (hR : R≤(upperRadius : ℝ))
     (hK : C.K=6) (hk : C.cycle.length=6) (i : Fin 6) :
-    capacityDomain .single (D.arc (C.usedOwnerCast hK i)) := by
+    capacityDomain .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwnerCast hK i)) := by
   have h := C.group_capacity_domain hR (Fin.cast hK.symm i)
   simpa only [C.b14_group_single hK hk,usedOwnerCast] using h
 
 private theorem b14_single_cover (hR : R≤(upperRadius : ℝ))
     (hK : C.K=6) (hk : C.cycle.length=6) :
-    1≤∑ i : Fin 6,capacity .single (D.arc (C.usedOwnerCast hK i)) := by
+    1≤∑ i : Fin 6,capacity .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwnerCast hK i)) := by
   have h := C.actual_ordinary_capacity hR
   simp_rw [C.b14_group_single hK hk] at h
-  have he := sum_cast_six hK (fun i=>capacity .single (D.arc (C.usedOwner i)))
+  have he := sum_cast_six hK (fun i=>capacity .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)))
   simpa only [usedOwnerCast] using he.symm.le.trans' h
 
 /-- Every original short cap of size three or four has exactly the
@@ -58,19 +59,19 @@ resource role checked by the corresponding literal scalar certificate. -/
 theorem b14_forbidden_cap (hR : R≤(upperRadius : ℝ))
     (hB : D.B=14) (hk : C.cycle.length=6)
     (E : Finset (Fin D.B)) (hE : E.card=3 ∨ E.card=4)
-    (hcap : (∑ o∈E,D.arc o)≤(B14Outer.Data.C4 : ℝ))
+    (hcap : (∑ o∈E,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(B14Outer.Data.C4 : ℝ))
     (hselected : (E∩C.supportOwners).card≤2)
     (hbad : E.card=4 ∨ (E∩C.supportOwners).card<2) : False := by
   classical
   have hK := C.b14_six_owner_count hR hB hk
   let f := C.usedOwnerCast hK
-  let a : Fin 6 → ℝ := fun i=>D.arc (f i)
-  let S := OuterArcResources.inside f E
+  let a : Fin 6 → ℝ := fun i=>(Energy.Analytic.RadialStrictVoronoiCover.arc D) (f i)
+  let S := DiskCovering.N21.Lower.Classification.OuterArcResources.inside f E
   let selected := (E∩C.supportOwners).card
   let removed := E.card-2
   have hS : S.card=selected := by
     dsimp only [S]
-    rw [OuterArcResources.inside_card f (C.usedOwnerCast_injective hK),
+    rw [DiskCovering.N21.Lower.Classification.OuterArcResources.inside_card f (C.usedOwnerCast_injective hK),
       C.usedOwnerCast_image hK]
   have hr : removed=1 ∨ removed=2 := by
     dsimp [removed]
@@ -78,12 +79,12 @@ theorem b14_forbidden_cap (hR : R≤(upperRadius : ℝ))
   have hb : removed=2 ∨ selected<2 := by
     dsimp [removed,selected]
     omega
-  obtain ⟨j,hjcount,hjreq⟩ := B14Outer.cap_roles_complete removed selected hr hselected hb
+  obtain ⟨j,hjcount,hjreq⟩ := DiskCovering.N21.Lower.Classification.B14Outer.cap_roles_complete removed selected hr hselected hb
   let q : Fin 6 := ⟨j.val,by omega⟩
   have hcard : S.card=B14Outer.Data.insideCount q := hS.trans hjcount.symm
-  have hout := OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
-    D.arc (B14Outer.Data.A : ℝ) (B14Outer.Data.C4 : ℝ) E
-    (b14_arc_coarse (D := D) hR) D.arc_sum hcap
+  have hout := DiskCovering.N21.Lower.Classification.OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) (B14Outer.Data.A : ℝ) (B14Outer.Data.C4 : ℝ) E
+    (b14_arc_coarse (D := D) hR) (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D) hcap
   have hcount : (8-(removed+2-selected))+E.card=8+selected := by
     dsimp [removed,selected] at *
     omega
@@ -102,7 +103,7 @@ theorem b14_forbidden_cap (hR : R≤(upperRadius : ℝ))
     rw [hcountR]
     have hBR : (D.B : ℝ)=14 := by exact_mod_cast hB
     simpa only [hBR, Nat.cast_ofNat, S, a] using hout
-  exact B14Outer.exclude_role q a S hcard
+  exact DiskCovering.N21.Lower.Classification.B14Outer.exclude_role q a S hcard
     (C.b14_single_domain hR hK hk) hout' (C.b14_single_cover hR hK hk)
 
 /-- A four-step original fan contains five original owner arcs and just
@@ -110,31 +111,31 @@ the two endpoint support owners. Its true six-rod footprint is C6. -/
 theorem b14_four_step_fan_impossible (hR : R≤(upperRadius : ℝ))
     (hB : D.B=14) (hk : C.cycle.length=6)
     (E : Finset (Fin D.B)) (hE : E.card=5)
-    (hcap : (∑ o∈E,D.arc o)≤(B14Outer.Data.C6 : ℝ))
+    (hcap : (∑ o∈E,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(B14Outer.Data.C6 : ℝ))
     (hselected : (E∩C.supportOwners).card=2) : False := by
   classical
   have hK := C.b14_six_owner_count hR hB hk
   let f := C.usedOwnerCast hK
-  let a : Fin 6 → ℝ := fun i=>D.arc (f i)
-  let S := OuterArcResources.inside f E
+  let a : Fin 6 → ℝ := fun i=>(Energy.Analytic.RadialStrictVoronoiCover.arc D) (f i)
+  let S := DiskCovering.N21.Lower.Classification.OuterArcResources.inside f E
   have hS : S.card=2 := by
     dsimp only [S]
-    rw [OuterArcResources.inside_card f (C.usedOwnerCast_injective hK),
+    rw [DiskCovering.N21.Lower.Classification.OuterArcResources.inside_card f (C.usedOwnerCast_injective hK),
       C.usedOwnerCast_image hK,hselected]
-  have hout := OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
-    D.arc (B14Outer.Data.A : ℝ) (B14Outer.Data.C6 : ℝ) E
-    (b14_arc_coarse (D := D) hR) D.arc_sum hcap
+  have hout := DiskCovering.N21.Lower.Classification.OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) (B14Outer.Data.A : ℝ) (B14Outer.Data.C6 : ℝ) E
+    (b14_arc_coarse (D := D) hR) (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D) hcap
   have hout' : (B14Outer.Data.outsideRequired 5 : ℝ)≤
       ∑ i∈Finset.univ \ S,a i := by
-    rw [B14Outer.large_fan_role.2]
+    rw [DiskCovering.N21.Lower.Classification.B14Outer.large_fan_role.2]
     push_cast
     have hBR : (D.B : ℝ)=14 := by exact_mod_cast hB
     have hER : (E.card : ℝ)=5 := by exact_mod_cast hE
-    have hSR : ((OuterArcResources.inside f E).card : ℝ)=2 := by
+    have hSR : ((DiskCovering.N21.Lower.Classification.OuterArcResources.inside f E).card : ℝ)=2 := by
       exact_mod_cast hS
     norm_num only [hBR,hER,hSR,Nat.cast_ofNat] at hout
     exact hout
-  exact B14Outer.exclude_role 5 a S (hS.trans B14Outer.large_fan_role.1.symm)
+  exact DiskCovering.N21.Lower.Classification.B14Outer.exclude_role 5 a S (hS.trans DiskCovering.N21.Lower.Classification.B14Outer.large_fan_role.1.symm)
     (C.b14_single_domain hR hK hk) hout' (C.b14_single_cover hR hK hk)
 
 /-- The actual four-owner cap extracted from a physical BB chord is
@@ -179,5 +180,5 @@ theorem b14_three_cap_endpoints_supported (hR : R≤(upperRadius : ℝ))
   exact ⟨(Finset.mem_inter.mp hfirst).2, (Finset.mem_inter.mp hlast).2⟩
 
 end
-end DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle
 

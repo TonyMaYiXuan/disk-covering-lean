@@ -9,7 +9,7 @@ inside the restriction.  The proof uses dimensions of the actual F₂ chain
 spaces, so it does not need a separate deletion-to-a-tree construction.
 -/
 
-namespace DiskCovering.FiniteCycleFilling
+namespace DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 
 open scoped BigOperators
 
@@ -175,4 +175,4 @@ theorem restricted_euler
   exact hcycle
 
 end
-end DiskCovering.FiniteCycleFilling
+end DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling

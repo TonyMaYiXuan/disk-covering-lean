@@ -15,15 +15,18 @@ coordinates below are inverse *labels* of actual sites.  None is a
 coordinate restriction on the points of the competing cover.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteCyclicList DiskCovering.FiniteTwoIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicList DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence
 open scoped Classical
 
 noncomputable section
 
 namespace PreparedCover
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -188,6 +191,7 @@ theorem OuterRingData.faces_unique (R : G.OuterRingData) (f g : G.MixedFace)
 end PreparedCover
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
   (R : G.OuterRingData)
@@ -332,7 +336,7 @@ theorem outer_projection_unique (i j : Fin S.edgeCycle.length)
     · exact ⟨by simpa only [h₀] using hn.1,by simpa only [h₁] using hn.2.2.1⟩
     · exact ⟨by simpa only [h₀] using hn.2.2.1,by simpa only [h₁] using hn.1⟩
   exact S.walkFace_bijective.1
-    (PreparedCover.OuterRingData.faces_unique G R (S.walkFace i) (S.walkFace j)
+    (DiskCovering.N17.Lower.Classification.PreparedCover.OuterRingData.faces_unique G R (S.walkFace i) (S.walkFace j)
       _ _ hi hm.1 hm.2.2.1 hjmem.1 hjmem.2)
 
 theorem inner_projection_unique (R : G.OuterRingData) (i j : Fin S.edgeCycle.length)
@@ -438,4 +442,4 @@ theorem projection_orientations :
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

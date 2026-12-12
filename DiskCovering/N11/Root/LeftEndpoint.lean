@@ -8,9 +8,9 @@ set_option maxRecDepth 4096
 
 set_option maxHeartbeats 2000000
 
-namespace DiskCovering.N11
+namespace DiskCovering.N11.Root
 
-open IntervalHorner
+open Exact.Interval.IntervalHorner
 
 def leftEndpointBound : Bounds := ⟨1737464492342152172804900522026833459868, 1737464492342152172804900522026833459870⟩
 
@@ -232,4 +232,4 @@ theorem missing_steps_rejected : check denominator lowerNumerator lowerNumerator
 
 
 
-end DiskCovering.N11
+end DiskCovering.N11.Root

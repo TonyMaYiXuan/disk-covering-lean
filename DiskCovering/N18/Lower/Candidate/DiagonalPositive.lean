@@ -9,7 +9,7 @@ of the actual real quadratic form. No eigenvalue or numerical factorization
 is trusted. The numerical certificate supplies only rational interval bounds.
 -/
 
-namespace DiskCovering.N18.Candidate.DiagonalPositive
+namespace DiskCovering.N18.Lower.Candidate.DiagonalPositive
 
 open scoped BigOperators Matrix
 
@@ -141,4 +141,4 @@ theorem upperTriangular_isUnit {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
   exact hd i
 
 end
-end DiskCovering.N18.Candidate.DiagonalPositive
+end DiskCovering.N18.Lower.Candidate.DiagonalPositive

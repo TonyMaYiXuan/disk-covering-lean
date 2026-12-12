@@ -12,7 +12,8 @@ constraint independence, local chart, or competitor symmetry is used.
 The finite matrix certificate that supplies strict augmented positivity
 is a separate obligation, not a field of the discrete input. -/
 
-namespace DiskCovering.AnchorIsolation
+namespace DiskCovering.Energy.Graph.AnchorIsolation
+open Geometry.Basic (dot sqNorm sqNorm_nonneg vsub)
 
 open scoped BigOperators
 
@@ -177,4 +178,4 @@ theorem realization_eq_of_augmented_positive
   exact exclusion w v s mu u gamma nu lam R2 hw hv hs hu hmu hgamma hnu
     hbalance hball hmargin hpos
 
-end DiskCovering.AnchorIsolation
+end DiskCovering.Energy.Graph.AnchorIsolation

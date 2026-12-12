@@ -8,7 +8,8 @@ public import DiskCovering.N15.Upper.FaceData
 /-! Soundness of the finite face classifier.  The proof handles the three
 geometric patterns once, then applies them to the actual mesh. -/
 namespace DiskCovering.N15.Upper
-open MeshCertificate
+open Root (rootRadius rootRadius_sq)
+open Geometry.Rod.MeshCertificate
 
 private theorem sqDist_swap (p q : Point) : sqDist p q = sqDist q p := by
   unfold sqDist
@@ -54,7 +55,7 @@ private theorem one_sound (z : Root.Vector) (hz : Root.RootSpec z) (f : Face)
   have hb := linked_sound z hz f.b (11 + i) hc.1.2
   have hd := linked_sound z hz f.c (11 + i) hc.2
   refine ⟨⟨i, hi'⟩, ?_⟩
-  simpa [Root.center, Face.Contains] using one_disk_triangle ha hb hd hp
+  simpa [Root.center, Geometry.Rod.MeshCertificate.Face.Contains] using one_disk_triangle ha hb hd hp
 
 private theorem two_sound (z : Root.Vector) (hz : Root.RootSpec z) (f : Face)
     (h : twoCheck f = true) {p : Point} (hp : f.Contains (Root.node z) p) :
@@ -124,7 +125,7 @@ theorem face_sound (z : Root.Vector) (hz : Root.RootSpec z) (f : Face)
   · exact three_sound z hz f h hp
 
 theorem finalFaces_covered (z : Root.Vector) (hz : Root.RootSpec z)
-    {p : Point} (h : MeshCertificate.Contains (Root.node z) finalFaces p) :
+    {p : Point} (h : Geometry.Rod.MeshCertificate.Contains (Root.node z) finalFaces p) :
     ∃ i : Fin 15, sqDist p (Root.center z i) ≤ rootRadius z ^ 2 := by
   obtain ⟨f, hf, hp⟩ := h
   exact face_sound z hz f (List.all_eq_true.mp all_faces_checked f hf) hp

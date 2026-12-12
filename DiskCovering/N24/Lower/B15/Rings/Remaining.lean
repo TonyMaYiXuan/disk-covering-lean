@@ -9,16 +9,18 @@ meta import DiskCovering.N24.Lower.B15.Rings.Phase.Exclusion
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open B14 B14.SupportCircle Circle Circle.CoreLabels Circle.CoreCatalogue
-open Layout
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.SupportCircle DiskCovering.N24.Lower.B15.Circle Circle.CoreLabels Circle.CoreCatalogue
+open DiskCovering.N24.Lower.B15.Rings.Layout
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) (H : ActualLayer D C)
 
 def StrideCase (g : Core) (a : Action) : Prop :=
   ∃ (c : Action) (i : ℕ),pattern g c=pattern g 0 ∧
-    Layout.Data.stride[i]?=some (g.val*390625+digits 5 (Stride.widthAt D C H (UniformPrice.compose a c)))
+    LayoutData.Layout.Data.stride[i]?=some (g.val*390625+digits 5 (DiskCovering.N24.Lower.B15.Stride.widthAt D C H (UniformPrice.compose a c)))
 
 def Remaining : Prop :=
   ∃ (L : Labels D C) (g : Core) (a : Action),
@@ -38,7 +40,7 @@ theorem from_cover (hr : R≤comparisonRadius) (hb : D.B=15) (hm : D.m=24)
       (r.core.val∈([16,17,18,19,20,23,25]:List ℕ) ∧ (guardCount r.profile=7 ∨ guardCount r.profile=8)) ∨
       (r.core.val∈([26,31,32,33,35]:List ℕ) ∧ guardCount r.profile=8) ∨
       ∃ (c : Action) (i : ℕ),pattern r.core c=pattern r.core 0 ∧
-        Layout.Data.stride[i]?=some (r.core.val*390625+strideWord c r.profile) from scheduled) with six|basic|radial|stride
+        LayoutData.Layout.Data.stride[i]?=some (r.core.val*390625+strideWord c r.profile) from scheduled) with six|basic|radial|stride
     · rw [profile,count] at six
       have z : g∈remainingTypes 6:=by simpa only [six] using listed
       simp only [remainingTypes,List.not_mem_nil] at z
@@ -55,7 +57,7 @@ theorem from_cover (hr : R≤comparisonRadius) (hb : D.B=15) (hm : D.m=24)
       exact False.elim (none g listed ids)
     · rw [core,profile] at stride
       obtain ⟨t,j,keep,key⟩:=stride
-      rw [Stride.read_steps D C H hr hb hm a' t] at key
+      rw [DiskCovering.N24.Lower.B15.Stride.read_steps D C H hr hb hm a' t] at key
       exact ⟨L,g,a',c',⟨t,j,keep,key⟩⟩
   · exact False.elim (Phase.no_phase (D.rho_lt.le.trans hr) ph)
 
@@ -65,7 +67,7 @@ theorem excluded (hr : R≤comparisonRadius) (hb : D.B=15) (hm : D.m=24)
   obtain ⟨L,g,a,core,t,j,keep,entry⟩:=from_cover D C H hr hb hm below
   have classified : (family D C L).image vertices=pattern g (UniformPrice.compose a t) :=
     core.trans (UniformPrice.invariant g a t keep).symm
-  exact Stride.excluded D C H hr hb L g _ classified entry
+  exact DiskCovering.N24.Lower.B15.Stride.excluded D C H hr hb L g _ classified entry
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

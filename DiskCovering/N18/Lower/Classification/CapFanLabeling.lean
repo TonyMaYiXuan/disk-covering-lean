@@ -19,10 +19,11 @@ geometric extraction obligation; finite census consumers do not manufacture
 them.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -45,8 +46,8 @@ def actualFaceSets (label : Fin 18 ≃ Vertex P) : Finset (Finset Nat) :=
 /-- The unnormalized actual inner disk.  In particular the core table is
 computed from all actual III faces rather than supplied independently. -/
 structure RawInnerLabeling where
-  branch : Census.Branch
-  branch_mem : branch ∈ Census.branches
+  branch : DiskCovering.N18.Lower.Classification.Census.Branch
+  branch_mem : branch ∈ DiskCovering.N18.Lower.Classification.Census.branches
   actual_count : P.diagram.m=18
   boundary_count : P.boundary.count=branch.B
   innerLabel : Fin (branch.k+branch.deep) ≃ InnerVertex P
@@ -55,8 +56,8 @@ structure RawInnerLabeling where
   circle_next : circle.next=finRotate branch.k ∨ circle.next=(finRotate branch.k).symm
   circle_label : ∀ i : Fin branch.k,
     (innerLabel ⟨i.val,by omega⟩).val=circle.vertex i
-  dissection : Census.DiskDissection branch.k branch.deep
-    (Census.finiteFaceTable (actualInnerFaceSets P innerLabel))
+  dissection : DiskCovering.N18.Lower.Classification.Census.DiskDissection branch.k branch.deep
+    (DiskCovering.N18.Lower.Classification.Census.finiteFaceTable (actualInnerFaceSets P innerLabel))
   connected : (innerGraph P).Connected
   boundary_exact : ∀ e : Edge P,
     (Finset.univ.filter (fun f : Face P => III P f ∧ incident P f e.val)).card =
@@ -66,24 +67,24 @@ structure RawInnerLabeling where
 
 namespace RawInnerLabeling
 
-def core (L : RawInnerLabeling P) : Census.Faces :=
-  Census.finiteFaceTable (actualInnerFaceSets P L.innerLabel)
+def core (L : RawInnerLabeling P) : DiskCovering.N18.Lower.Classification.Census.Faces :=
+  DiskCovering.N18.Lower.Classification.Census.finiteFaceTable (actualInnerFaceSets P L.innerLabel)
 
 theorem core_dissection (L : RawInnerLabeling P) :
-    Census.DiskDissection L.branch.k L.branch.deep (L.core P) := L.dissection
+    DiskCovering.N18.Lower.Classification.Census.DiskDissection L.branch.k L.branch.deep (L.core P) := L.dissection
 
 end RawInnerLabeling
 
-def rawModelFaces (B k : Nat) (core : Census.Faces) (fans : Census.Fans) : Census.Faces :=
-  Census.faceCode (core.map (fun f => f.map (fun v => B+v)) ++
-    Census.attachFans B k 0 0 fans)
+def rawModelFaces (B k : Nat) (core : DiskCovering.N18.Lower.Classification.Census.Faces) (fans : DiskCovering.N18.Lower.Classification.Census.Fans) : DiskCovering.N18.Lower.Classification.Census.Faces :=
+  DiskCovering.N18.Lower.Classification.Census.faceCode (core.map (fun f => f.map (fun v => B+v)) ++
+    DiskCovering.N18.Lower.Classification.Census.attachFans B k 0 0 fans)
 
 /-- The annulus output is parameterized by its already selected inner
 labels.  The owner bijection is allowed either of the two actual cyclic
 orientations, so a kernel reflection requires no later fan-word surgery.
 -/
 structure RawCapFanLabeling (L : RawInnerLabeling P) where
-  fans : Census.Fans
+  fans : DiskCovering.N18.Lower.Classification.Census.Fans
   label : Fin 18 ≃ Vertex P
   ownerOrder : Fin L.branch.B ≃ Fin P.boundary.count
   reversed : Bool
@@ -97,22 +98,22 @@ structure RawCapFanLabeling (L : RawInnerLabeling P) where
       else finRotate P.boundary.count (ownerOrder i)
   inner_labels : ∀ i : Fin (L.branch.k+L.branch.deep),
     label ⟨L.branch.B+i.val,by omega⟩ = (L.innerLabel i).val
-  caps : ∀ fan ∈ fans, ∀ c ∈ fan, Census.CapDissection (L.branch.B-11) c
-  fan_bound : ∀ fan ∈ fans, Census.fanWeight fan ≤ L.branch.B-9
-  positive : Census.positiveBranch L.branch=true → ∀ fan ∈ fans, fan≠[]
+  caps : ∀ fan ∈ fans, ∀ c ∈ fan, DiskCovering.N18.Lower.Classification.Census.CapDissection (L.branch.B-11) c
+  fan_bound : ∀ fan ∈ fans, DiskCovering.N18.Lower.Classification.Census.fanWeight fan ≤ L.branch.B-9
+  positive : DiskCovering.N18.Lower.Classification.Census.positiveBranch L.branch=true → ∀ fan ∈ fans, fan≠[]
   length : fans.length=L.branch.k
-  total : Census.totalWeight fans=L.branch.B
-  guards : Census.minimumGuards L.branch ≤ Census.guardCount fans
-  degree : Census.degreeCheck ⟨L.branch,L.core P⟩ fans=true
-  full_faces : Census.finiteFaceTable (actualFaceSets P label) =
+  total : DiskCovering.N18.Lower.Classification.Census.totalWeight fans=L.branch.B
+  guards : DiskCovering.N18.Lower.Classification.Census.minimumGuards L.branch ≤ DiskCovering.N18.Lower.Classification.Census.guardCount fans
+  degree : DiskCovering.N18.Lower.Classification.Census.degreeCheck ⟨L.branch,L.core P⟩ fans=true
+  full_faces : DiskCovering.N18.Lower.Classification.Census.finiteFaceTable (actualFaceSets P label) =
     rawModelFaces L.branch.B L.branch.k (L.core P) fans
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
 
-open ActualDisk
+open DiskCovering.N18.Lower.Classification.ActualDisk
 
 /-- The geometry and finite labels of the same prepared strict cover. -/
 structure ActualClassification {R : ℝ} (P : StrictInput R) where
@@ -120,4 +121,4 @@ structure ActualClassification {R : ℝ} (P : StrictInput R) where
   kernel_mem : (⟨inner.branch, inner.core P⟩ : Census.Kernel) ∈ Census.kernels
   annulus : RawCapFanLabeling P inner
 
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

@@ -16,13 +16,14 @@ The turn at index j is the start of owner j's responsibility interval;
 the original anchor j is its end.
 -/
 
-namespace DiskCovering.N17.Classification.CollarChains
+namespace DiskCovering.N17.Lower.Classification.CollarChains
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open DirectCertificate ActualScalar ActualPrice
-open DiskCovering.UnitDiskVoronoi DiskCovering.AngleIncrement
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
-open DiskCovering.RelativeBoundaryAngle DiskCovering.BoundaryArcCapacity
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.ActualScalar DiskCovering.N17.Lower.Classification.ActualPrice ActualPriceInput.ActualPrice
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.AngleIncrement
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Radial.BoundaryArcCapacity
 open scoped BigOperators
 
 noncomputable section
@@ -107,6 +108,7 @@ theorem canonical_triangle_zero (node : ℕ → Point) (a b c : ℕ) {z : Point}
   linarith [triangle_signedIncrement_zero hz ha hb hc]
 
 namespace Realization
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
 variable {w : Word} {ρ : ℝ} (X : Realization w ρ)
 
@@ -230,7 +232,7 @@ theorem bii_checked (hw : w.windingCheck = true) {i : ℕ} (hi : i < w.inner) :
   have hbase : w.bii i ∈ (List.range w.inner).map w.bii :=
     List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩
   have hm : w.bii i ∈ w.windingTriangles := by
-    simp only [Word.windingTriangles, Word.mixedTriangles, List.mem_append]
+    simp only [DiskCovering.N17.Lower.Classification.CollarChains.Word.windingTriangles, DiskCovering.N17.Lower.Classification.CollarChains.Word.mixedTriangles, List.mem_append]
     tauto
   exact List.all_eq_true.mp hall (w.bii i) hm
 
@@ -250,8 +252,8 @@ theorem bii_rods (hw : w.windingCheck = true) {i : ℕ} (hi : i < w.inner) :
       length (vsub (X.biiPoint i) (X.node (w.outer + v))) ≤ ρ :=
     X.face_rod _ hh.2.2.2.2.1 v (hh.2.2.2.2.2 v hv)
   refine ⟨by omega, ?_, ?_, ?_⟩
-  · simpa [core, Word.coreNode, two_mul, Nat.add_assoc] using hrod (w.outer + i) (by simp)
-  · simpa [core, Word.coreNode, two_mul, Nat.add_assoc] using
+  · simpa [core, DiskCovering.N17.Lower.Classification.CollarChains.Word.coreNode, two_mul, Nat.add_assoc] using hrod (w.outer + i) (by simp)
+  · simpa [core, DiskCovering.N17.Lower.Classification.CollarChains.Word.coreNode, two_mul, Nat.add_assoc] using
       hrod (w.outer + (i + 1) % w.inner) (by simp)
   · exact hrod (w.guard i) (by simp)
 
@@ -278,7 +280,7 @@ theorem core_edge (hw : w.windingCheck = true) {i : ℕ} (hi : i < w.inner) :
 theorem core_path (hw : w.windingCheck = true) (i len : ℕ) :
     value X.edge (w.corePath i len) =
       2 * Real.pi * sumOn (List.range len) (fun h => X.delta ((i + h) % w.inner)) := by
-  unfold Word.corePath value
+  unfold DiskCovering.N17.Lower.Classification.CollarChains.Word.corePath value
   rw [sumOn_map, ← sumOn_mul]
   apply sumOn_congr
   intro h _
@@ -331,7 +333,7 @@ theorem anchor_edge {j : ℕ} (hj : j < w.outer) :
 theorem anchor_cycle : value X.edge w.anchorCycle = 2 * Real.pi := by
   have hp : ((List.range w.outer).map (fun j => (j + 1) % w.outer)).Perm (List.range w.outer) := by
     rcases X.outer_count with h | h | h <;> rw [h] <;> native_decide
-  unfold Word.anchorCycle value
+  unfold DiskCovering.N17.Lower.Classification.CollarChains.Word.anchorCycle value
   rw [sumOn_map]
   have he := sumOn_congr (List.range w.outer) (fun j hj => X.anchor_edge (List.mem_range.mp hj))
   rw [he, sumOn_mul]
@@ -448,7 +450,7 @@ theorem route_target_positive (hw : w.windingCheck = true) {i len : ℕ}
     intro h _
     have hm := mod_add_one (w.guard i + h) w.outer
     simpa only [hm] using X.anchor_edge (Nat.mod_lt (w.guard i + h) X.outer_pos)
-  unfold Word.routeTarget
+  unfold DiskCovering.N17.Lower.Classification.CollarChains.Word.routeTarget
   rw [ite_eq_right (ne_of_gt hd), value_append, value_append, hmiddle]
   simp only [value, sumOn_cons, sumOn_nil, add_zero]
   rw [X.owner_chart hg₀ hfirst (hself _), X.owner_chart hg₀ (hself _) hq₀,
@@ -612,7 +614,7 @@ theorem same_guard_price (hw : w.windingCheck = true) {i len : ℕ}
     simpa [vsub, length, sqNorm] using (by positivity : (0 : ℝ) ≤ 2 * ρ)
   have hchain := X.chain_identity hc
   rw [X.core_path hw] at hchain
-  simp only [Word.routeTarget, hd, ite_true, hg, value, sumOn_cons, sumOn_nil, add_zero] at hchain
+  simp only [DiskCovering.N17.Lower.Classification.CollarChains.Word.routeTarget, hd, ite_true, hg, value, sumOn_cons, sumOn_nil, add_zero] at hchain
   rw [X.owner_chart hj hx hself, X.owner_chart hj hself hy] at hchain
   have he : sumOn (List.range len) (fun h => X.delta ((i + h) % w.inner)) =
       (X.ownerArg (w.guard i) (X.core ((i + len) % w.inner)) -
@@ -717,7 +719,7 @@ theorem common_neighbor_budget (ns : List ℕ) (hn : ns.Nodup) (c : Point)
         simpa [hi, mul_comm] using hv.2
     simpa only [boundaryPoint_div_two_pi] using
       X.open_arcs_disjoint (hindex i (hmem i hiS)) (hindex j (hmem j hjS)) hij hu' hv'
-  have hcap := ActualFanResources.finite_arc_half_lengths_le_nonneg S lo hi
+  have hcap := DiskCovering.N17.Lower.Classification.ActualFanResources.finite_arc_half_lengths_le_nonneg S lo hi
     (by positivity : 0 ≤ 3 * ρ / 2) (by linarith [X.small])
     (fun j hj => mul_le_mul_of_nonneg_left
       (X.ordered j (j + 1) (by omega) (by have h := hindex j (hmem j hj); omega)) hπ.le)
@@ -729,7 +731,7 @@ theorem common_neighbor_budget (ns : List ℕ) (hn : ns.Nodup) (c : Point)
     dsimp [hi, lo, arc]
     ring
   rw [he, show 2 * (3 * ρ / 2) = 3 * ρ by ring] at hcap
-  have hasin := ActualFanResources.three_radius_arcsin_lt X.radius_nonneg X.radius_upper.le
+  have hasin := DiskCovering.N17.Lower.Classification.ActualFanResources.three_radius_arcsin_lt X.radius_nonneg X.radius_upper.le
   rw [sumOn_toFinset ns hn]
   change (∑ j ∈ S, X.arc j) < _
   nlinarith [hcap, hasin, Real.pi_pos]
@@ -744,7 +746,7 @@ theorem mixed_neighbor_close {i j : ℕ} {f : Face} (hf : f ∈ w.mixedFaces)
   rw [length_vsub_swap (X.node (w.outer + (w.outer + i))) (X.facePoint f)] at ht
   have h : length (vsub (X.node (w.outer + (w.outer + i))) (X.node (w.outer + j))) ≤ 2 * ρ := by
     linarith
-  simpa [core, owner, Word.coreNode, Word.ownerNode, two_mul, Nat.add_assoc] using h
+  simpa [core, owner, DiskCovering.N17.Lower.Classification.CollarChains.Word.coreNode, DiskCovering.N17.Lower.Classification.CollarChains.Word.ownerNode, two_mul, Nat.add_assoc] using h
 
 def earLeft (_X : Realization w ρ) (m : ℕ) : ℕ := (m + w.outer - 1) % w.outer
 def earRight (_X : Realization w ρ) (m : ℕ) : ℕ := (m + 1) % w.outer
@@ -828,4 +830,4 @@ theorem ear_arc_bound {m : ℕ} (hm : m < w.outer)
 
 end Realization
 end
-end DiskCovering.N17.Classification.CollarChains
+end DiskCovering.N17.Lower.Classification.CollarChains

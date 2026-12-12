@@ -9,11 +9,11 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticInputArray
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticData
+namespace DiskCovering.N16.Lower.Candidate.QuinticData
 /-! The exact quintic input is supplied once as the materialized integer-word
 array.  These projections preserve the generator layout without reparsing a
 large string for every mode or Bernstein index. -/
-open DiskCovering.N16.Candidate.QuinticInputArray
+open DiskCovering.N16.Lower.Candidate.QuinticInputArray
 
 structure Mode where
   radius : Fin 3
@@ -77,4 +77,4 @@ def scalarModeCount : Nat := 67
 theorem word_count : words.size = 74176 := by native_decide
 
 theorem scalar_record_width : scalarOffset + 165*67 = indexOffset := by rfl
-end DiskCovering.N16.Candidate.QuinticData
+end DiskCovering.N16.Lower.Candidate.QuinticData

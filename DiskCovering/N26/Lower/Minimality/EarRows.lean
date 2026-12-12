@@ -4,17 +4,19 @@ public import DiskCovering.N26.Lower.Minimality.EarDebit
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (cross length length_nonneg length_sq)
 
-open EndpointPrices UnitDiskVoronoi UnitCircleFootprint RadialNormalization
-open UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.N26.Lower.Minimality.EndpointPrices Geometry.UnitDiskVoronoi Energy.SupportCapacity.UnitCircleFootprint Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
 open scoped BigOperators Classical
 noncomputable section
 
 namespace EarRows
 variable {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
 
-def θ (i : Fin C.count) := SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i)))
+def θ (i : Fin C.count) := Geometry.Basic.SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i)))
 def W (i : Fin C.count) := cross (c (C.owner i)) (c (C.owner (C.next i)))/(2*workingUpper^2)
 def r (i : Fin C.count) := length (c (C.owner i))/workingUpper
 
@@ -26,7 +28,7 @@ theorem y_mem (i : Fin C.count) : y C h i∈Set.Icc (0:ℝ) (27/20) :=
 
 include h in
 theorem r_mem (i : Fin C.count) : r C i∈Set.Icc ((q:ℝ)-1) (q:ℝ) := by
-  have hp := TwoLayerBoundaryCount.boundary_center_far h.covering ((C.owner_range _).2 ⟨i,rfl⟩)
+  have hp := Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far h.covering ((C.owner_range _).2 ⟨i,rfl⟩)
   have hh := h.radial_wall (C.owner i)
   have hs := length_sq (c (C.owner i))
   have hu : length (c (C.owner i)) ≤ 1 := by
@@ -52,7 +54,7 @@ theorem r_sq (i : Fin C.count) :
 
 theorem W_eq (i : Fin C.count) : W C i=r C i*r C (C.next i)*Real.sin (θ C i)/2 := by
   dsimp only [W,θ,r]
-  rw [SignedAngle.cross_value]
+  rw [Geometry.Basic.SignedAngle.cross_value]
   field_simp [workingUpper_pos.ne']
 
 include h in
@@ -101,7 +103,7 @@ theorem short_sector {u v x : ℝ} (hu : (q:ℝ)-1 ≤ u) (hv : (q:ℝ)-1 ≤ v)
     (hx : x∈Set.Icc (0:ℝ) (63/100)) : (495/100)*x ≤ u*v*Real.sin x/2 := by
   have m0 : 0 ≤ (q:ℝ)-1 := by norm_num [q]
   have prod := mul_le_mul hu hv m0 (m0.trans hu)
-  have hs := (RationalTrig.sinRadianBounds_sound (63/100) (588/1000) 1
+  have hs := (Exact.Interval.RationalTrig.sinRadianBounds_sound (63/100) (588/1000) 1
     (by decide +kernel)).1
   push_cast at hs
   have tg := trig_price_between (a := (((q:ℝ)-1)^2)/2) (b := 0) (t := 495/100)
@@ -135,7 +137,7 @@ theorem at_most_two_small {m : ℕ} {d : Fin m → Point} (C : BoundaryCycle d)
   change (∑ i ∈ T,θ C i)+(∑ i ∈ S,θ C i)=_ at htot
   change (∑ i ∈ T,W C i)+(∑ i ∈ S,W C i)=_ at hall
   have total : (∑ i,θ C i)=2*Real.pi := sum_actual_angles C h
-  have upper : (∑ i,W C i) ≤ (Fintype.card (VoronoiFace d):ℝ)*VoronoiStarArea.A := sum_face_upper C h
+  have upper : (∑ i,W C i) ≤ (Fintype.card (VoronoiFace d):ℝ)*Geometry.UnitDiskVoronoi.VoronoiStarArea.A := sum_face_upper C h
   rw [←Finset.mul_sum] at hshort
   rw [Finset.sum_add_distrib,Finset.sum_const,nsmul_eq_mul,←Finset.mul_sum] at hord
   have nt : T.card+S.card=C.count := by
@@ -155,4 +157,4 @@ theorem at_most_two_small {m : ℕ} {d : Fin m → Point} (C : BoundaryCycle d)
 
 end EarRows
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

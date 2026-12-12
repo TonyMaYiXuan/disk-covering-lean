@@ -12,7 +12,7 @@ public import Mathlib.Tactic
 empty shell polygon.  The input is its full triangle set, noninterleaving
 edges, and the F₂ boundary equation.  The recursive completeness proof
 does not assume a triangulation or a selected diagonal. -/
-namespace DiskCovering.N27.Classification.OneDeepPolygon
+namespace DiskCovering.N27.Lower.Classification.OneDeepPolygon
 open scoped BigOperators
 
 abbrev Vertex := Fin 13
@@ -385,4 +385,4 @@ theorem mem_triangulationsList (fuel : ℕ) (l h : Vertex)
 
 
 
-end DiskCovering.N27.Classification.OneDeepPolygon
+end DiskCovering.N27.Lower.Classification.OneDeepPolygon

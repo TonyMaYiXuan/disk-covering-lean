@@ -12,7 +12,7 @@ dichotomy and the common-inner short footprint from the real mesh remains
 a distinct geometric obligation.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 open scoped BigOperators
 
@@ -105,4 +105,4 @@ theorem positive_fan_degree_four {kernelDegree activeEdges : ℕ}
     (hcore : 2 ≤ kernelDegree) (hfan : 1 ≤ activeEdges) :
     4 ≤ kernelDegree + activeEdges + 1 := by omega
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

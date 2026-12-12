@@ -10,12 +10,13 @@ public import DiskCovering.N16.Lower.Classification.Geometry
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -81,8 +82,8 @@ theorem twoCore_anchor_span_cap (ρ : ℝ) (s : TwoCoreInput ρ)
   have hlen0 := length_nonneg (vsub q₀ q₁)
   have hsinLen : 2*Real.sin (Real.pi*a) ≤ length (vsub q₀ q₁) := by nlinarith
   have hr : ρ < Real.sin (Real.pi*(9974/100000)) := by
-    have hh := s.radius_lt.trans DiskCovering.N16.Classification.radius_lt_sin_boundary_arc
-    norm_num [DiskCovering.N16.Classification.boundaryArcTurns] at hh ⊢
+    have hh := s.radius_lt.trans Classification.radius_lt_sin_boundary_arc
+    norm_num [Classification.boundaryArcTurns] at hh ⊢
     exact hh
   have hsin : Real.sin (Real.pi*a) < Real.sin (Real.pi*(9974/100000)) := by linarith
   by_contra hn
@@ -116,4 +117,4 @@ theorem twoCore_two_anchor_cone_G (ρ : ℝ) (s : TwoCoreInput ρ)
     s.radius_nonneg (twoCore_radius_le_sharp ρ s) ha0 hcap hθ h₀' h₁' hxb'
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

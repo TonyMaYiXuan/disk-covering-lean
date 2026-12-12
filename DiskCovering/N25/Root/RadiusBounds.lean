@@ -1,8 +1,13 @@
 module
 
-public import DiskCovering.N25.Root.ExactRoot
+public import DiskCovering.N25.Configuration
+import DiskCovering.N25.Root.ExactRoot
 
 namespace DiskCovering.N25
+open Root (radius_mul_scale radius_pos radius_sq sqrt_six_mul_sqrt_three sqrt_six_sq sqrt_three_sq)
+
+/-- The optimal radius for 25 disks is strictly positive. -/
+public theorem radius_pos : 0 < radius := Root.radius_pos
 
 /-- The radius written as the reciprocal of the construction's scale. -/
 public theorem radius_eq : radius = 1 / Real.sqrt (9 + 6 * Real.sqrt 2) := by

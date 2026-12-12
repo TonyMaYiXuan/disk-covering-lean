@@ -5,9 +5,13 @@ public import DiskCovering.N24.Lower.B14.Positive.Catalogue
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.PositiveTerminal
-open UnitDiskVoronoi PlacedStress PositivePacket StressTerminal Exact.HermitianSchur Kernels
-open Kernels.SignedBudget
+namespace DiskCovering.N24.Lower.B14.PositiveTerminal
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.PositivePacket DiskCovering.N24.Lower.B14.StressTerminal Energy.Schur.Exact.HermitianSchur DiskCovering.N24.Lower.Exact.Kernels
+open DiskCovering.N24.Lower.Exact.Kernels.SignedBudget
 open scoped Classical BigOperators
 noncomputable section
 
@@ -78,7 +82,7 @@ private theorem rods (r : Row) (ok : r.rods.all (wire r)=true)
         · exact Or.inr (congrArg D.boundary.owner pair.2)
       · have e : j=ownerId (finRotate 14 i) := Fin.ext (by
           change t.i.val=(finRotate 14 i).val
-          rwa [FiniteDirectedCycles.finRotate_val])
+          rwa [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val])
         rw [e,owner]
         rcases ends with pair|pair
         · exact Or.inr (congrArg D.boundary.owner pair.2)
@@ -96,8 +100,8 @@ private def cycle14 := List.ofFn (fun i : Fin 14=>(anchorPin i,anchorPin (finRot
 
 private theorem raw_cross {n : ℕ} {r : ℝ} (D : RadialStrictVoronoiCover n r) (i : Fin D.B) :
     cross (boundaryPoint (D.boundary.turns i.castSucc)) (D.boundary.switch i)=Real.sin (2*D.halfArc i) := by
-  rw [show D.boundary.switch i=boundaryPoint (D.boundary.turns i.succ) by rfl,D.halfArc_eq_pi_mul]
-  unfold RadialStrictVoronoiCover.arc boundaryPoint cross
+  rw [show D.boundary.switch i=boundaryPoint (D.boundary.turns i.succ) by rfl,(Energy.Analytic.RadialStrictVoronoiCover.halfArc_eq_pi_mul D)]
+  unfold Energy.Analytic.RadialStrictVoronoiCover.arc boundaryPoint cross
   rw [show 2*(Real.pi*(D.boundary.turns i.succ-D.boundary.turns i.castSucc))=
     2*Real.pi*D.boundary.turns i.succ-2*Real.pi*D.boundary.turns i.castSucc by ring,Real.sin_sub]
   ring
@@ -113,11 +117,11 @@ private theorem translates (z : Fin 80→Point) (p : Point) :
 /-- A positive Schur row refutes a genuine full set of original face
 names, for arbitrary cyclic starting labels and also reflected labels.
 The same receiver applies when one interior vertex is the unique leaf. -/
-theorem impossible (r : Row) (ok : PositivePacket.check r=true)
+theorem impossible (r : Row) (ok : DiskCovering.N24.Lower.B14.PositivePacket.check r=true)
     (owner : ∀ i : Fin 14,site (ownerId i)=D.boundary.owner (P.O i))
     (faces : ∀ x∈r.faces,HasOriginalFace D site x) (hr : D.rho≤comparisonRadius) : False := by
   obtain ⟨pos,wireOK⟩ := Bool.and_eq_true_iff.mp ok
-  simp only [PositiveStress.check,Bool.and_eq_true,List.all_eq_true,decide_eq_true_eq] at pos
+  simp only [DiskCovering.N24.Lower.B14.PositiveStress.check,Bool.and_eq_true,List.all_eq_true,decide_eq_true_eq] at pos
   obtain ⟨⟨pr,cost⟩,schur⟩ := pos
   let z := coords P site r
   let v (j : Fin 80) := view P.rev (z j)
@@ -127,12 +131,12 @@ theorem impossible (r : Row) (ok : PositivePacket.check r=true)
     apply mul_le_mul_of_nonneg_left _ (by exact_mod_cast pr t tm)
     change sqDist (view P.rev (z t.w)) (view P.rev (z t.i))≤_
     rw [view_dist]; exact (rods P site r wireOK owner faces t tm).trans hu)
-  have psd := Exact.HermitianSchur.check_sound r.stress.terms schur (fun i=>shifted (v i) (v r.stress.pin))
+  have psd := Energy.Schur.Exact.HermitianSchur.check_sound r.stress.terms schur (fun i=>shifted (v i) (v r.stress.pin))
   have cyc := P.anchor_cycle z (anchor_point P site r)
   have poly : r.stress.polygon=cycle14 := anchorWheel
   have area := cross_cycle cyc
   simp_rw [raw_cross] at area
-  rw [PositiveStress.terms,eval_append,cross_total,poly,translates] at psd
+  rw [DiskCovering.N24.Lower.B14.PositiveStress.terms,eval_append,cross_total,poly,translates] at psd
   have scale := mul_lt_mul_of_pos_right (show (r.stress.cost:ℝ)<(areaRatio:ℝ) by exact_mod_cast cost)
     (by norm_num [comparisonRadius,comparisonQ] : 0<comparisonRadius^2)
   have physical := switch_area_lower D hr
@@ -143,19 +147,19 @@ theorem impossible (r : Row) (ok : PositivePacket.check r=true)
   rw [area] at psd
   linarith only [psd,pay,scale,physical]
 
-theorem at_index (i : Fin Positive.checkedRows.val.size)
+theorem at_index (i : Fin DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size)
     (owner : ∀ j : Fin 14,site (ownerId j)=D.boundary.owner (P.O j))
-    (faces : ∀ x∈(Positive.checkedRows.val.get i).faces,HasOriginalFace D site x)
+    (faces : ∀ x∈(DiskCovering.N24.Lower.B14.Positive.checkedRows.val.get i).faces,HasOriginalFace D site x)
     (hr : D.rho≤comparisonRadius) : False :=
-  impossible P site _ (Positive.checkedRows.property i) owner faces hr
+  impossible P site _ (DiskCovering.N24.Lower.B14.Positive.checkedRows.property i) owner faces hr
 
 def Absent (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) : Prop :=
   ∀ (P : Placement D C) (site : Fin 24 ↪ Fin D.m),
     (∀ j : Fin 14,site (ownerId j)=D.boundary.owner (P.O j)) →
-    ∀ i : Fin Positive.checkedRows.val.size,¬∀ x∈(Positive.checkedRows.val.get i).faces,HasOriginalFace D site x
+    ∀ i : Fin DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size,¬∀ x∈(DiskCovering.N24.Lower.B14.Positive.checkedRows.val.get i).faces,HasOriginalFace D site x
 
 theorem absent (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) (hr : D.rho≤comparisonRadius) :
     Absent D C := fun P site own i faces=>at_index P site i own faces hr
 
 end
-end DiskCovering.N24.B14.PositiveTerminal
+end DiskCovering.N24.Lower.B14.PositiveTerminal

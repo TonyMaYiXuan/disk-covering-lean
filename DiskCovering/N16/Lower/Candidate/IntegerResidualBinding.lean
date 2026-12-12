@@ -9,26 +9,26 @@ meta import DiskCovering.Exact.Matrix.FiniteMatrixCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N16
-namespace Candidate.IntegerResidualBinding
+namespace DiskCovering.N16.Lower.Candidate
+namespace IntegerResidualBinding
 
 open scoped BigOperators
-open Candidate.IntegerCertificate
-open DiskCovering.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerCertificate
+open Exact.Matrix.FiniteMatrixCertificate
 
-private def rtEdges := compiledBody% Candidate.IntegerTopologyInput.edges
-private def rtWeights := compiledBody% Candidate.IntegerInput.weights
-private def rtInverse := compiledBody% Candidate.IntegerInput.inverse
-private def rtResidual := compiledBody% Candidate.IntegerResidualInput.inverseResidual
+private def rtEdges := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.edges
+private def rtWeights := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.weights
+private def rtInverse := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.inverse
+private def rtResidual := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerResidualInput.inverseResidual
 
 private def rtActual : ScaledCertificate where
-  order := Candidate.IntegerTopologyInput.centerOrder
-  faces := Candidate.IntegerTopologyInput.activeFaces
+  order := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.centerOrder
+  faces := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.activeFaces
   edges := rtEdges
   weights := rtWeights
-  target := Candidate.IntegerInput.target
+  target := DiskCovering.N16.Lower.Candidate.IntegerInput.target
   inverse := rtInverse
-  response := Candidate.IntegerInput.response
+  response := DiskCovering.N16.Lower.Candidate.IntegerInput.response
 
 private def freeLaplacianArray : Array (Array Int) :=
   Array.ofFn (n := 26) fun i =>
@@ -86,5 +86,5 @@ theorem residual_binding :
   rw [hsum] at hij
   exact hij
 
-end Candidate.IntegerResidualBinding
-end DiskCovering.N16
+end IntegerResidualBinding
+end DiskCovering.N16.Lower.Candidate

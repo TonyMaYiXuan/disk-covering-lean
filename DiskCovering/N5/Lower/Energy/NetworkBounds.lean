@@ -9,9 +9,9 @@ import Mathlib.Tactic
 
 /-! Exact interval bounds for the reduced weights at the atlas configuration. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Lower.Energy
 
-open Network
+open DiskCovering.N5.Lower.Energy.Network
 
 noncomputable section
 
@@ -102,4 +102,4 @@ theorem candidateWeights_bounds : EnergyConvexity.WeightBounds (pairWeights cand
   · exact e34
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Lower.Energy

@@ -8,7 +8,10 @@ public import DiskCovering.Energy.Harmonic.TargetVarianceAnalysis
 The final strict inequality uses weightedRodLength_pos_of_targetVarianceGap;
 no distinct-anchor or nonzero-rod premise is added. -/
 
-namespace DiskCovering
+namespace DiskCovering.N14.Lower.Candidate
+open Energy.Harmonic (harmonic_variance_lower_bound targetVarianceGap weightedRodLength_pos_of_targetVarianceGap)
+open Energy.Graph (divergence weightedEnergy weightedForce)
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -79,4 +82,4 @@ theorem n14_variance_lower_bound {E V : Type*}
     hanchors hfree hc hgap hp hrods
 
 end
-end DiskCovering
+end DiskCovering.N14.Lower.Candidate

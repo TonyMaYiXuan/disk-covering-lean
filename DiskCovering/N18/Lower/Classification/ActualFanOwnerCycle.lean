@@ -17,10 +17,11 @@ so the later cap substitution can attach every original owner interval to
 its literal fan and its literal BBI root.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -82,7 +83,7 @@ def ownerStep (j : Fin (A.bbi P).length) : BBIWalkStep P where
   target := A.ownerPath P j.succ
   root_eq := by
     symm
-    apply BBIFace.root_unique P
+    apply DiskCovering.N18.Lower.Classification.ActualDisk.BBIFace.root_unique P
     · apply (pair_incident_iff P _ _ _).2
       refine ⟨P.boundary.owner_injective.ne (A.ownerPath_step_ne P j),?_,?_⟩
       all_goals rw [A.bbiFace_vertices P j]; simp
@@ -124,4 +125,4 @@ structure ActualBBIOwnerCycle (L : RawInnerLabeling P) where
       (actualMixedFan P L i).ownerPath P ⟨0,by omega⟩
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

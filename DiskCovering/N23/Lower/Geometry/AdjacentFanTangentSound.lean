@@ -9,14 +9,15 @@ public import DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope
 
 /-! Exact checked values and derivatives extend to the whole physical
 arc domain by Ω concavity and T convexity. No arc sampling is used. -/
-namespace DiskCovering.N23.Geometry.AdjacentFanTangent
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.AdjacentFanTangent
+open Root (U U_lt_third gapCap)
+open Energy.SupportCapacity Exact.Interval
 noncomputable section
 
 theorem radial_contains {d : Certificate} (h : check d=true) :
     Contains (radial d) (radialT U d.base.anchor) ∧
       Contains d.base.root (radialRoot U d.base.anchor) :=
-  TangentCertificate.radial_contains (base_checked h)
+  Energy.SupportCapacity.TangentCertificate.radial_contains (base_checked h)
 
 theorem argument_contains {d : Certificate} (h : check d=true) :
     Contains (argument d) ((radialT U d.base.anchor-1)/8) := by
@@ -27,18 +28,18 @@ theorem argument_contains {d : Certificate} (h : check d=true) :
 theorem root_contains {d : Certificate} (h : check d=true) :
     Contains d.root (Real.sqrt (1-((radialT U d.base.anchor-1)/8)^2)) := by
   obtain ⟨_,_,_,_,harg,_,hr,_,_,_⟩:=check_facts h
-  have ht:=Interval.sqrt hr
+  have ht:=Exact.Interval.sqrt hr
     (subBounds_contains (pointBounds_contains 1)
       (nonnegativePowBounds_contains harg (argument_contains h) 2))
   simpa only [radicand,Rat.cast_one] using ht
 
 theorem value_upper {d : Certificate} (h : check d=true) :
-    AdjacentFanEnvelope.value d.base.anchor≤(d.value : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.AdjacentFanEnvelope.value d.base.anchor≤(d.value : ℝ) := by
   obtain ⟨_,_,h0,h1,_,hcos,_,_,_,_⟩:=check_facts h
   have hc:=h
   unfold check at hc
   simp only [Bool.and_eq_true] at hc
-  have htrig:=TangentCertificate.checkCosPi_sound hc.1.2
+  have htrig:=Energy.SupportCapacity.TangentCertificate.checkCosPi_sound hc.1.2
   have hcosR : (d.cosValue.hi : ℝ)≤((argument d).lo : ℝ) := by exact_mod_cast hcos
   have ha0 : (0 : ℝ)≤d.value := by exact_mod_cast h0
   have ha1 : (d.value : ℝ)≤1 := by exact_mod_cast h1
@@ -48,14 +49,14 @@ theorem value_upper {d : Certificate} (h : check d=true) :
 
 theorem negativeSlope_contains {d : Certificate} (h : check d=true) :
     Contains (negativeSlope d)
-      (-((d.weight : ℝ)*AdjacentFanEnvelope.first d.base.anchor-
+      (-((d.weight : ℝ)*DiskCovering.N23.Lower.Geometry.AdjacentFanEnvelope.first d.base.anchor-
         (d.radialWeight : ℝ)*radialFirst U d.base.anchor)) := by
   obtain ⟨_,_,_,_,_,_,_,hroot,hbase,_⟩:=check_facts h
   have hb:=base_checked h
   have ht:=hb
-  unfold TangentCertificate.check at ht
+  unfold Energy.SupportCapacity.TangentCertificate.check at ht
   simp only [Bool.and_eq_true] at ht
-  have hs:=TangentCertificate.checkSinPi_sound ht.1.1.2
+  have hs:=Energy.SupportCapacity.TangentCertificate.checkSinPi_sound ht.1.1.2
   have htT:=(radial_contains h).1
   have htR:=(radial_contains h).2
   have hv:=root_contains h
@@ -67,7 +68,7 @@ theorem negativeSlope_contains {d : Certificate} (h : check d=true) :
     (positiveInvBounds_contains hbase htR)
   have hg:=addBounds_contains
     (scaleBounds_contains (positiveInvBounds_contains hroot hv) (d.weight/8))
-    (scaleBounds_contains ScalarTrigInterval.pi_contains d.radialWeight)
+    (scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains d.radialWeight)
   have hh:=mulBounds_contains hf hg
   simp only [Rat.cast_div,Rat.cast_ofNat] at hh
   change Contains (negativeSlope d)
@@ -76,20 +77,20 @@ theorem negativeSlope_contains {d : Certificate} (h : check d=true) :
       ((Real.sqrt (1-((radialT U d.base.anchor-1)/8)^2))⁻¹*((d.weight : ℝ)/8)+
         Real.pi*(d.radialWeight : ℝ))) at hh
   convert hh using 1
-  unfold AdjacentFanEnvelope.first radialFirst
+  unfold DiskCovering.N23.Lower.Geometry.AdjacentFanEnvelope.first radialFirst
   field_simp [Real.pi_ne_zero,hr0.ne',hv0.ne']
   ring
 
 theorem affine_bound {d : Certificate} (h : check d=true)
     {a : ℝ} (ha : a∈physicalDomain U) :
-    (d.weight : ℝ)*AdjacentFanEnvelope.value a-
+    (d.weight : ℝ)*DiskCovering.N23.Lower.Geometry.AdjacentFanEnvelope.value a-
       (d.radialWeight : ℝ)*(radialT U a-1)+(d.price : ℝ)*a≤(d.intercept : ℝ) := by
   obtain ⟨hg,hl,_,_,_,_,_,_,_,hgate⟩:=check_facts h
   have hgR : (0 : ℝ)≤d.weight := by exact_mod_cast hg
   have hlR : (0 : ℝ)≤d.radialWeight := by exact_mod_cast hl
-  have hat:=TangentCertificate.anchor_mem_third (base_checked h) U_lt_third
-  have hΩ:=mul_le_mul_of_nonneg_left (AdjacentFanEnvelope.le_tangent hat ha) hgR
-  have hT:=mul_le_mul_of_nonneg_left (AdjacentFanEnvelope.radial_lower_tangent hat ha) hlR
+  have hat:=Energy.SupportCapacity.TangentCertificate.anchor_mem_third (base_checked h) U_lt_third
+  have hΩ:=mul_le_mul_of_nonneg_left (DiskCovering.N23.Lower.Geometry.AdjacentFanEnvelope.le_tangent hat ha) hgR
+  have hT:=mul_le_mul_of_nonneg_left (DiskCovering.N23.Lower.Geometry.AdjacentFanEnvelope.radial_lower_tangent hat ha) hlR
   have hv:=mul_le_mul_of_nonneg_left (value_upper h) hgR
   have ht:=mul_le_mul_of_nonneg_left (radial_contains h).1.1 hlR
   have hs:=subBounds_contains (pointBounds_contains d.price) (negativeSlope_contains h)
@@ -98,16 +99,16 @@ theorem affine_bound {d : Certificate} (h : check d=true)
     · push_cast
       linarith only [ha.1]
     · push_cast
-      linarith only [ha.2,CapEndpointEnvelope.maxArc_le_gapCap]
+      linarith only [ha.2,DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap]
   have hm:=(mulBounds_contains hs hr).2
   have hgateR : (d.weight : ℝ)*(d.value : ℝ)-
       (d.radialWeight : ℝ)*(((radial d).lo : ℝ)-1)+
       (d.price : ℝ)*(d.base.anchor : ℝ)+((error d).hi : ℝ)≤(d.intercept : ℝ) := by
     exact_mod_cast hgate
-  change ((d.price : ℝ)- -((d.weight : ℝ)*AdjacentFanEnvelope.first d.base.anchor-
+  change ((d.price : ℝ)- -((d.weight : ℝ)*DiskCovering.N23.Lower.Geometry.AdjacentFanEnvelope.first d.base.anchor-
       (d.radialWeight : ℝ)*radialFirst U d.base.anchor))*(a-(d.base.anchor : ℝ))≤
       ((error d).hi : ℝ) at hm
   nlinarith only [hΩ,hT,hv,ht,hm,hgateR]
 
 end
-end DiskCovering.N23.Geometry.AdjacentFanTangent
+end DiskCovering.N23.Lower.Geometry.AdjacentFanTangent

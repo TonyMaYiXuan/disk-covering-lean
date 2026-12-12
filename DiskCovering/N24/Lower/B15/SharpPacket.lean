@@ -1,12 +1,12 @@
 module
 
 public import DiskCovering.N24.Lower.B15.SharpMap
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.SharpPacket
-open CompactData Candidate SharpMap
+namespace DiskCovering.N24.Lower.B15.SharpPacket
+open Exact.Certificate.CompactStream DiskCovering.N24.Lower.Candidate Candidate.CenterBalance DiskCovering.N24.Lower.B15.SharpMap
 
 structure Row where
   offset : Fin 15
@@ -31,4 +31,4 @@ def readRow : Reader Row := fun c => do
     let (fs,c) ← readMany (readMany (readFin 24) 3) 20 c
     return (⟨o,s,xs.toArray,fs.toArray⟩,c)
 def decode (p : Payload) := parse p (readList readRow)
-end DiskCovering.N24.B15.SharpPacket
+end DiskCovering.N24.Lower.B15.SharpPacket

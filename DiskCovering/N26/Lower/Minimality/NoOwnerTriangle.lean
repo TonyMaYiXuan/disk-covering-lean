@@ -4,10 +4,14 @@ public import DiskCovering.N26.Lower.Minimality.InnerLedger
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (cross length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization VoronoiStarBudget VoronoiStarArea VoronoiFaceOrientation
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 open scoped BigOperators Classical
 noncomputable section
 
@@ -29,19 +33,19 @@ private theorem rim_inner_angle {n : ℕ} {c : Fin n → Point} (C : BoundaryCyc
       simp only [Finset.mem_insert,Finset.mem_singleton] at hyf
       rcases hyf with hh|hh|hh
       · exact hyz hh
-      · exact TwoLayerBoundaryCount.mem_interiorSites.mp hy (hh.symm ▸ ho i)
-      · exact TwoLayerBoundaryCount.mem_interiorSites.mp hy (hh.symm ▸ ho (C.next i))
+      · exact Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp hy (hh.symm ▸ ho i)
+      · exact Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp hy (hh.symm ▸ ho (C.next i))
     change corner y f = 0
     simp only [corner,dite_eq_right hnot]
   · intro hh
-    exact False.elim (hh (TwoLayerBoundaryCount.mem_interiorSites.mpr hz))
+    exact False.elim (hh (Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr hz))
 
 theorem normalized_shoelace {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     (h : NormalizedCover c workingUpper) :
     (∑ i, cross (c (C.owner i)) (c (C.owner (C.next i)))/(2*workingUpper^2)) =
       ∑ f : VoronoiFace c,area f/workingUpper^2 := by
   have hh := owner_shoelace_eq_faces C h workingUpper_lt_half
-  rw [BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hh
+  rw [Geometry.Radial.BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hh
   · rw [←Finset.sum_div,←Finset.sum_div]
     rw [←Finset.sum_div] at hh
     rw [←hh]
@@ -53,7 +57,7 @@ theorem normalized_shoelace {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c
 boundary counts. This statement includes every ordinary non-rim face, even
 when it has two original owners joined by a chord. -/
 theorem no_owner_triangle_budget {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (h : NormalizedCover D.center workingUpper) (C : D.ActualAngularCycle)
+    (h : NormalizedCover D.center workingUpper) (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
     (hk : 4 ≤ C.cycle.length)
     (hinner : ∀ f : D.Face, ∃ z ∈ f.val, z ∉ D.boundaryOwners) :
     (D.B:ℝ)*(-2176/1000) + (7792/1000+1/2)*(2*Real.pi) +
@@ -64,7 +68,7 @@ theorem no_owner_triangle_budget {n : ℕ} {D : RadialStrictVoronoiCover n worki
   let rim := originalRimFaces B h workingUpper_lt_half
   let rem := Finset.univ \ rim
   let W := fun i : Fin D.B => cross (D.center (B.owner i)) (D.center (B.owner (B.next i)))/(2*workingUpper^2)
-  let θ := fun i : Fin D.B => SignedAngle.value (D.center (B.owner i)) (D.center (B.owner (B.next i)))
+  let θ := fun i : Fin D.B => Geometry.Basic.SignedAngle.value (D.center (B.owner i)) (D.center (B.owner (B.next i)))
   let d := fun f : D.Face => area f/workingUpper^2
   have card : rim.card=D.B := originalRimFaces_card B h workingUpper_lt_half hinner
   have card' : rem.card=Fintype.card D.Face-D.B := by
@@ -100,8 +104,8 @@ theorem owner_triangle_forced {n : ℕ} (D : RadialStrictVoronoiCover n workingU
     (h : NormalizedCover D.center workingUpper) (hm : D.m ≤ 25) (hb : D.B=15 ∨ D.B=16) :
     ∃ f : D.Face, ∀ z ∈ f.val,z ∈ D.boundaryOwners := by
   by_contra! hn
-  obtain ⟨C⟩ := D.actual_angular_cycle_exists_of_third (D.rho_lt.trans (by norm_num [workingUpper]))
-  have hk := Classification.cycle_eight_of_B15_or_B16 C hm hb
+  obtain ⟨C⟩ := (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.actual_angular_cycle_exists_of_third D) (D.rho_lt.trans (by norm_num [workingUpper]))
+  have hk := DiskCovering.N26.Lower.Classification.cycle_eight_of_B15_or_B16 C hm hb
   have hh := no_owner_triangle_budget h C (by omega) hn
   have hF := face_count_eq D.boundary h
   change Fintype.card D.Face + D.B + 2 = 2*D.m at hF
@@ -133,7 +137,7 @@ theorem strict_cover_forces_owner_triangle {n : ℕ} {c : Fin n → Point} {r : 
   have m25 : D.m=25 := by have := D.within_budget; omega
   have high := nine_le_interior_count D.covering D.rho_lt
   have low : 14 ≤ D.B := owner_bound_fixed D.boundary h
-  have sites : D.B + D.interiorSites.card = D.m := D.boundary_add_interior
+  have sites : D.B + D.interiorSites.card = D.m := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change 9 ≤ D.interiorSites.card at high
   have B : D.B=15 ∨ D.B=16 := by
     have hn14 : D.B ≠ 14 := fun hb => exclude_fourteen_at_25 D.boundary h m25.le hb
@@ -141,4 +145,4 @@ theorem strict_cover_forces_owner_triangle {n : ℕ} {c : Fin n → Point} {r : 
   exact ⟨D,h,m25,B,owner_triangle_forced D h m25.le B⟩
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

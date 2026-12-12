@@ -11,9 +11,11 @@ The local arguments use all incident actual faces, not a chosen partial
 triangle list. In particular an outer link on which the prescribed cycle
 vanishes has zero coefficient all the way from its real boundary edge. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (PreparedCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi FiniteLinkEuler FiniteCycleFilling
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators
 noncomputable section
 
@@ -165,7 +167,7 @@ theorem actual_filling_outer_face_zero {R : ℝ} (D : Data R) (hRU : R ≤ radiu
     D.prepared.general_position.no_three D.prepared.general_position.no_four
     D.prepared.general_position.no_boundary_three i
   have hg' : s(v,a₀) ∈ g.linkTriangle.edges := by
-    simpa only [M,Data.boundaryModel,hi,a₀] using hg
+    simpa only [M,DiskCovering.N20.Lower.Classification.Data.boundaryModel,hi,a₀] using hg
   obtain ⟨_,hvg,hag⟩ := (g.linkTriangle_edge v a₀).1 hg'
   apply filling_zero_at_site_of_link D.prepared.toPreparedCover coeff cycle hfill
     v a₀ hva₀ (fun e he => hinner e v he hv)
@@ -175,7 +177,7 @@ theorem actual_filling_outer_face_zero {R : ℝ} (D : Data R) (hRU : R ≤ radiu
   intro h hvh hah
   apply hunique h
   have he := (h.linkTriangle_edge v a₀).2 ⟨hva₀,hvh,hah⟩
-  simpa only [M,Data.boundaryModel,hi,a₀] using he
+  simpa only [M,DiskCovering.N20.Lower.Classification.Data.boundaryModel,hi,a₀] using he
 
 def selectedFilling {m : ℕ} {c : Fin m → Point} (coeff : ActualFace c → ZMod 2) :
     Finset (ActualFace c) := by
@@ -208,4 +210,4 @@ theorem selectedFilling_all_inner {R : ℝ} (D : Data R) (hRU : R ≤ radiusUppe
   exact hn (actual_filling_outer_face_zero D hRU coeff cycle hfill hinner f v hvf hv)
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

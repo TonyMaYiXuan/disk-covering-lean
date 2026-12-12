@@ -1,14 +1,15 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.OneDeepPriceTail
-public import DiskCovering.N27.Lower.Classification.CompleteBoundary
+public import DiskCovering.N27.Lower.Classification.Bundle06
 
 @[expose] public section
 
 /-! The same radial test-circle prices pay an auxiliary physical disk at
 most once.  No outer-circle fee is assigned to a nonowner. -/
-namespace DiskCovering.N27.Classification.OneDeepAuxiliary
-open OneDeepMass OneDeepTail OneDeepPriceData OneDeepPriceChecker
+namespace DiskCovering.N27.Lower.Classification.OneDeepAuxiliary
+open DiskCovering.N27.Root (upperRadius_pos upperRadius)
+open DiskCovering.N27.Lower.Classification.OneDeepMass DiskCovering.N27.Lower.Classification.OneDeepTail DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepPriceChecker
 
 theorem beta_le_arcsin_radius {radius t : ℝ} (hr : 1 < radius) (ht : 0 < t) :
     beta radius t ≤ Real.arcsin (1 / radius) := by
@@ -26,7 +27,7 @@ theorem beta_le_arcsin_radius {radius t : ℝ} (hr : 1 < radius) (ht : 0 < t) :
 def checkRadial : List (ℚ × ℚ) → List ℚ → Bool
   | [], [] => true
   | p :: ps, a :: as => decide (1 < p.1 ∧ 0 ≤ p.2) &&
-      InverseTrigUpper.asinCheck (1 / p.1) a && checkRadial ps as
+      DiskCovering.Exact.Interval.InverseTrigUpper.asinCheck (1 / p.1) a && checkRadial ps as
   | _, _ => false
 
 theorem checkRadial_sound {ps : List (ℚ × ℚ)} {angles : List ℚ}
@@ -41,7 +42,7 @@ theorem checkRadial_sound {ps : List (ℚ × ℚ)} {angles : List ℚ}
       simp only [checkRadial, Bool.and_eq_true, decide_eq_true_eq] at h
       have hp : (1 : ℝ) < p.1 := by exact_mod_cast h.1.1.1
       have hw : (0 : ℝ) ≤ p.2 := by exact_mod_cast h.1.1.2
-      have ha := InverseTrigUpper.asin_sound h.1.2
+      have ha := DiskCovering.Exact.Interval.InverseTrigUpper.asin_sound h.1.2
         (show (1 : ℝ) / p.1 ≤ ((1 / p.1 : ℚ) : ℝ) by push_cast; rfl)
       have hh := mul_le_mul_of_nonneg_left ((beta_le_arcsin_radius hp ht).trans ha) hw
       have htail := ih h.2
@@ -57,4 +58,4 @@ theorem sound {r : Row} {angles : List ℚ} (h : check r angles = true)
   exact (checkRadial_sound hc ht).trans (by exact_mod_cast
     (of_decide_eq_true hb : radialUpper r.radial angles ≤ r.outerLimit))
 
-end DiskCovering.N27.Classification.OneDeepAuxiliary
+end DiskCovering.N27.Lower.Classification.OneDeepAuxiliary

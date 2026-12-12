@@ -8,9 +8,11 @@ meta import DiskCovering.N26.Lower.B16.K9.Winding.Original
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineLinked
-open RelativeBoundaryAngle PolarChordDistance B16Nine B16Nine.OriginalWinding B16Nine.PocketTurns
-open Classification Classification.ActualCentral Candidate UnitDiskVoronoi
+namespace DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.OriginalWinding DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.PocketTurns
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -18,16 +20,16 @@ def wc : ℚ := 7776491138/10^11
 def sc : ℚ := 12432472842/10^11
 
 private theorem sin_tests :
-    RationalTrig50.checkSmallSinPi (2*wc) ⟨2*(234700091/10^9),1⟩=true ∧
-    RationalTrig50.checkSmallSinPi (2*sc) ⟨3*(234700091/10^9),1⟩=true := by native_decide
+    DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi (2*wc) ⟨2*(234700091/10^9),1⟩=true ∧
+    DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi (2*sc) ⟨3*(234700091/10^9),1⟩=true := by native_decide
 
 theorem aperture_bounds :
     Real.arcsin (2*workingUpper)≤2*Real.pi*(wc:ℝ) ∧
     Real.arcsin (3*workingUpper)≤2*Real.pi*(sc:ℝ) := by
   have applyTest (a m : ℚ) (small : 0≤a ∧ a≤1/4)
-      (yes : RationalTrig50.checkSmallSinPi (2*a) ⟨m,1⟩=true) :
+      (yes : DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi (2*a) ⟨m,1⟩=true) :
       Real.arcsin (m:ℝ)≤2*Real.pi*(a:ℝ) := by
-    have H := (RationalTrig50.checkSmallSinPi_sound yes).1
+    have H := (DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi_sound yes).1
     have h := Real.arcsin_le_arcsin H
     push_cast at h
     have lo : 0≤(a:ℝ) := by exact_mod_cast small.1
@@ -104,17 +106,17 @@ theorem transfer_window {p : Point} {s a b u v : ℝ} (pos : 0<length p)
   exact (one_lift pos rep second (by linarith)).symm ▸ pb
 
 theorem signed_difference {p q : Point} {s t : ℝ} (hp : 0<length p) (hq : 0<length q)
-    (ps : represents p s) (qt : represents q t) (small : |s-t|+|SignedAngle.turn p q|<1) :
-    SignedAngle.turn p q=t-s := by
-  have rep : represents q (s+SignedAngle.turn p q) := by
-    unfold represents SignedAngle.turn
-    rw [show 2*Real.pi*(s+SignedAngle.value p q/(2*Real.pi))=
-      2*Real.pi*s+SignedAngle.value p q by field_simp [Real.pi_ne_zero]]
-    exact SignedAngle.second_endpoint_phase hp ps
-  have b : |(s+SignedAngle.turn p q)-t|<1 := by
-    rw [show s+SignedAngle.turn p q-t=(s-t)+SignedAngle.turn p q by ring]
+    (ps : represents p s) (qt : represents q t) (small : |s-t|+|DiskCovering.Geometry.Basic.SignedAngle.turn p q|<1) :
+    DiskCovering.Geometry.Basic.SignedAngle.turn p q=t-s := by
+  have rep : represents q (s+DiskCovering.Geometry.Basic.SignedAngle.turn p q) := by
+    unfold represents DiskCovering.Geometry.Basic.SignedAngle.turn
+    rw [show 2*Real.pi*(s+DiskCovering.Geometry.Basic.SignedAngle.value p q/(2*Real.pi))=
+      2*Real.pi*s+DiskCovering.Geometry.Basic.SignedAngle.value p q by field_simp [Real.pi_ne_zero]]
+    exact DiskCovering.Geometry.Basic.SignedAngle.second_endpoint_phase hp ps
+  have b : |(s+DiskCovering.Geometry.Basic.SignedAngle.turn p q)-t|<1 := by
+    rw [show s+DiskCovering.Geometry.Basic.SignedAngle.turn p q-t=(s-t)+DiskCovering.Geometry.Basic.SignedAngle.turn p q by ring]
     exact (abs_add_le _ _).trans_lt small
   linarith only [one_lift hq rep qt b]
 
 end
-end DiskCovering.N26.Residual.B16NineLinked
+end DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked

@@ -11,7 +11,7 @@ Unlike `decide (∀ x ∈ s, ...)`, which resolves to `Fintype.decidableForallFi
 whenever `[Fintype α]` is in scope and enumerates the entire ambient type `α`,
 `Finset.checkAll` and `Finset.checkAny` fold directly over the elements of `s`.
 -/
-namespace DiskCovering.Exact.FinsetCheck
+namespace DiskCovering.Exact.Certificate.FinsetCheck
 
 def _root_.Finset.checkAll {α : Type*} (s : Finset α) (p : α → Bool) : Bool :=
   s.fold Bool.and true p
@@ -38,4 +38,4 @@ def _root_.Finset.checkAny {α : Type*} (s : Finset α) (p : α → Bool) : Bool
       simp only [Finset.fold_insert ha, Bool.or_eq_true, Finset.mem_insert, exists_eq_or_imp, ih]
 
 
-end DiskCovering.Exact.FinsetCheck
+end DiskCovering.Exact.Certificate.FinsetCheck

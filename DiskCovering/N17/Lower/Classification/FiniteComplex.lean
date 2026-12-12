@@ -11,10 +11,11 @@ links.  The generic finite-link split argument consumes the actual
 one/two-face counts, actual boundary cycle, free edges, and Euler identity.
 -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteLinkEuler
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteLinkEuler
 open scoped BigOperators Classical
 
 noncomputable section
@@ -52,7 +53,7 @@ theorem pair_mem_boundaryEdges (G : PreparedCover ρ) {i j : Fin 17} (hij : i �
 theorem actualLink_edge_has_face
     (G : PreparedCover ρ)
     (_hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (_hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (_hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -66,7 +67,7 @@ theorem actualLink_edge_has_face
 theorem actualLink_pair_incidence
     (G : PreparedCover ρ)
     (_hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (_hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (_hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -149,7 +150,7 @@ owner are connected through faces at that same owner. -/
 theorem actualLink_boundary_faces_reachable
     {ρ : ℝ} (G : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -160,7 +161,7 @@ theorem actualLink_boundary_faces_reachable
       G.boundary.owner i) ∈ f.linkTriangle.edges)
     (hg : s(G.boundary.owner i,
       G.boundary.owner (G.next i)) ∈ g.linkTriangle.edges) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace G.centers => fun e => e ∈ f.linkTriangle.edges)).Reachable f g := by
   classical
   let n := G.boundary.count
@@ -221,7 +222,7 @@ theorem actualLink_boundary_faces_reachable
       have hbound := (G.actualLink_boundary_edges_at_owner i e).mpr (by
         simpa [e₀, e₁, prev, n, owner] using howner)
       exact hboundaryCount e hbound.1
-  have hlocal := DiskCovering.FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
+  have hlocal := Geometry.FiniteComplex.FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
     (by simp [near,e₀]) (by simp [near,e₁]) hf hg
     (fun h => h.local_edge_card (owner i))
     (by
@@ -232,8 +233,8 @@ theorem actualLink_boundary_faces_reachable
       · exact Or.inr (by simpa [hb] using hh))
     hboundary
     (actualLink_unique_face_of_two_edges hnoThree)
-  have hle : DiskCovering.FiniteLinkIncidence.localFaceGraph near inc ≤
-      DiskCovering.FiniteLinkGraph.faceGraph inc := by
+  have hle : Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph near inc ≤
+      Geometry.FiniteComplex.FiniteLinkGraph.faceGraph inc := by
     intro a b hab
     obtain ⟨hne,e,_,ha,hb⟩ := hab
     exact ⟨hne,e,ha,hb⟩
@@ -243,7 +244,7 @@ theorem actualLink_boundary_faces_reachable
 theorem actualLink_boundary_face_unique
     {ρ : ℝ} (G : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -266,7 +267,7 @@ theorem actualLink_boundary_face_unique
 noncomputable def actualLink_boundaryFace
     {ρ : ℝ} (G : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -277,7 +278,7 @@ noncomputable def actualLink_boundaryFace
 theorem actualLink_boundaryFace_incident
     {ρ : ℝ} (G : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -294,18 +295,18 @@ out any remaining face component without a boundary edge. -/
 theorem actualLink_faces_connected
     {ρ : ℝ} (G : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (G.centers i) (G.centers j) (G.centers k)) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace G.centers => fun e => e ∈ f.linkTriangle.edges)).Connected := by
   classical
   let n := G.boundary.count
   let owner := G.boundary.owner
   let face := G.actualLink_boundaryFace hnoThree hnoFour hnoBoundary
-  let H := DiskCovering.FiniteLinkGraph.faceGraph
+  let H := Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
     (fun f : VoronoiFace G.centers => fun e => e ∈ f.linkTriangle.edges)
   let zero : Fin n := ⟨0, G.boundary.count_pos⟩
   have hnext (i : Fin n) : G.next i = finRotate n i := by
@@ -332,10 +333,10 @@ theorem actualLink_faces_connected
   have hreach (i : Fin n) : H.Reachable (face zero) (face i) := by
     have hi : (finRotate n)^[i.val] zero = i := by
       apply Fin.ext
-      rw [DiskCovering.FiniteDirectedCycles.finRotate_iterate_val]
+      rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
       simp [zero, Nat.mod_eq_of_lt i.isLt]
     simpa only [hi] using hseq i.val
-  apply DiskCovering.FiniteLinkGraph.faceGraph_connected_of_free_edges
+  apply Geometry.FiniteComplex.FiniteLinkGraph.faceGraph_connected_of_free_edges
     (fun f : VoronoiFace G.centers => fun e => e ∈ f.linkTriangle.edges) (face zero)
   · exact actualLink_faces_free G.normalized.distinct hnoThree hnoFour hnoBoundary
   · intro e f hcount hfe
@@ -373,7 +374,7 @@ previous theorem supplies their common actual face. -/
 theorem actualLink_vertex_has_face
     {ρ : ℝ} (G : PreparedCover ρ) (hm : 2 ≤ 17)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -399,12 +400,12 @@ split argument gives the link connectivity of every actual site. -/
 theorem actualLink_connected_of_faceGraph
     {ρ : ℝ} (G : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (G.centers i) (G.centers j) (G.centers k))
-    (hfaces : (DiskCovering.FiniteLinkGraph.faceGraph
+    (hfaces : (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace G.centers => fun e => e ∈ f.linkTriangle.edges)).Connected)
     (v : Fin 17) :
     ∀ a b, (actualLinkSkeleton G.centers).Adj v a → (actualLinkSkeleton G.centers).Adj v b →
@@ -429,7 +430,7 @@ theorem actualLink_connected_of_faceGraph
 theorem actualLink_connected
     {ρ : ℝ} (G : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (G.centers i) (G.centers j) (G.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (G.centers i) (G.centers j) (G.centers k) (G.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -449,7 +450,7 @@ theorem neighbor_link_connected (G : PreparedCover ρ) (v a b : Fin 17)
 
 /-- All original even chains have unique original-face fillings. -/
 theorem cycle_filling (G : PreparedCover ρ) (z : ActualEdge G.centers → ZMod 2)
-    (hz : (FiniteCycleFilling.incidence (@actualEdgeSrc 17 G.centers)
+    (hz : (Geometry.FiniteComplex.FiniteCycleFilling.incidence (@actualEdgeSrc 17 G.centers)
       (@actualEdgeDst 17 G.centers)).mulVecLin z = 0) :
     ∃! c : G.Face → ZMod 2, (∑ f, c f • actualEdgeFaceBoundary f) = z :=
   actualCycle_existsUnique_filling G.normalized.distinct G.centers_in_disk
@@ -457,4 +458,4 @@ theorem cycle_filling (G : PreparedCover ρ) (z : ActualEdge G.centers → ZMod 
     G.normalized.no_boundary_circumcenter z hz
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

@@ -10,8 +10,10 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
 namespace DiskCovering.N27.Upper.MetricFacts
+open Geometry.Basic (cross)
+open Geometry.Rod (orient)
 noncomputable section
-open Configuration Chart MeshCertificate
+open DiskCovering.N27.Upper.Configuration Root.Chart Geometry.Rod.MeshCertificate
 
 theorem mesh_valid {z : Root.Vector} (hz : Root.InBox z) :
     ∀ s ∈ steps, s.Valid (vertices z) := by

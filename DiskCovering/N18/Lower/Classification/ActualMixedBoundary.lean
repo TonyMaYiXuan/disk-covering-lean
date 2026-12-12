@@ -11,10 +11,10 @@ inner boundary.  The boundary order used here is the literal forward
 retaining its incoming actual supporting face.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -39,7 +39,7 @@ def complementIncident (f : Face P) (e : Sym2 (Vertex P)) : Prop :=
   ¬III P f ∧ incident P f e
 
 def complementLocalGraph (v : Vertex P) : SimpleGraph (Face P) :=
-  FiniteLinkIncidence.localFaceGraph (fun e : Sym2 (Vertex P) => v∈e)
+  Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph (fun e : Sym2 (Vertex P) => v∈e)
     (complementIncident P)
 
 theorem actual_incidence_partition (e : Sym2 (Vertex P)) :
@@ -56,13 +56,13 @@ variable (L : RawInnerLabeling P)
 
 theorem circle_length_ge_five : 5≤L.branch.k := by
   have h := L.branch_mem
-  simp only [Census.branches,List.mem_cons,List.not_mem_nil,or_false] at h
+  simp only [DiskCovering.N18.Lower.Classification.Census.branches,List.mem_cons,List.not_mem_nil,or_false] at h
   rcases h with h | h | h | h | h <;> rw [h] <;> norm_num
 
 theorem circle_forward_ne (i : Fin L.branch.k) : finRotate L.branch.k i≠i := by
   intro h
   have hv := congrArg Fin.val h
-  rw [FiniteDirectedCycles.finRotate_val] at hv
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hv
   have hi := i.isLt
   have hk := L.circle_length_ge_five P
   by_cases hs : i.val+1<L.branch.k
@@ -197,7 +197,7 @@ theorem circleSupport_unique (i : Fin L.branch.k) (f : Face P)
   have hsm : (L.circleSupport P i).val∈({g} : Finset (Face P)) := by
     rw [← hg]
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      IsMixed.not_III P (L.circleSupport P i).property,L.circleSupport_incident P i⟩
+      DiskCovering.N18.Lower.Classification.ActualDisk.IsMixed.not_III P (L.circleSupport P i).property,L.circleSupport_incident P i⟩
   exact (Finset.mem_singleton.mp hfm).trans (Finset.mem_singleton.mp hsm).symm
 
 theorem BII_iff_circleSupport (f : MixedFace P) :
@@ -212,7 +212,7 @@ theorem BII_iff_circleSupport (f : MixedFace P) :
     have hc := L.complement_count_at_inner P e hui (by simp [e])
     have hpositive : 0<(Finset.univ.filter (fun g : Face P =>
         complementIncident P g e.val)).card := Finset.card_pos.mpr
-      ⟨f.val,Finset.mem_filter.mpr ⟨Finset.mem_univ _,IsMixed.not_III P f.property,hfe⟩⟩
+      ⟨f.val,Finset.mem_filter.mpr ⟨Finset.mem_univ _,DiskCovering.N18.Lower.Classification.ActualDisk.IsMixed.not_III P f.property,hfe⟩⟩
     have hex : ∃ i : Fin L.branch.k,
         e.val=s(L.circle.vertex i,L.circle.vertex (finRotate L.branch.k i)) := by
       by_contra hn
@@ -220,7 +220,7 @@ theorem BII_iff_circleSupport (f : MixedFace P) :
       omega
     obtain ⟨i,hi⟩ := hex
     refine ⟨i,Subtype.ext (L.circleSupport_unique P i f.val
-      (IsMixed.not_III P f.property) ?_)⟩
+      (DiskCovering.N18.Lower.Classification.ActualDisk.IsMixed.not_III P f.property) ?_)⟩
     rwa [← hi]
   · rintro ⟨i,rfl⟩
     exact L.circleSupport_BII P i
@@ -269,4 +269,4 @@ theorem complement_adj_BI (L : RawInnerLabeling P) {v : Vertex P} (hv : v∈P.in
 end RawInnerLabeling
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

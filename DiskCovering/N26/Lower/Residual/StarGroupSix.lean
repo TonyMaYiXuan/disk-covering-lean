@@ -4,14 +4,17 @@ public import DiskCovering.N26.Lower.Residual.StarGroupSources
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.GroupCircle
+namespace DiskCovering.N26.Lower.Residual.Star.GroupCircle
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (length length_nonneg length_sq)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle HarmonicCircleMass Envelope Six ShellTurns RepeatArc
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.RepeatArc
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 theorem select_owner (eight : C.cycle.length=8) (seven : (used (ownerLabel C)).card=7) :
     ∃ o : Fin D.B,multiplicity (ownerLabel C) o=2 ∧ ∀ i,
@@ -73,7 +76,7 @@ private theorem charged {r : Price} {z : Fin D.m} (hz : deepSites D.center={z}) 
   let a := original C hz o i d
   have mass : r.base.star a.toAssociation=r.base.mass (D:=D) z (C.cycle.vertex j) := by
     change (if nearFlag C z j then _ else _) = _
-    simp only [Row.mass,nearFlag,decide_eq_true_eq]
+    simp only [Six.Row.mass,nearFlag,decide_eq_true_eq]
     split_ifs
     · rw [←length_sq (scaledSite D.center z)]
       rfl
@@ -85,7 +88,7 @@ private theorem charged {r : Price} {z : Fin D.m} (hz : deepSites D.center={z}) 
   unfold Price.cost
   rw [mass,area]
   change (if flag C o i then _ else _)=_
-  simp only [Price.factor,Price.anchor,Price.extra,Price.ownerCharge,Row.charge,Price.outside]
+  simp only [Price.factor,Price.anchor,Price.extra,Price.ownerCharge,Six.Row.charge,Price.outside]
   have ow : a.O=ownerRadius (D:=D) (ownerLabel C i) := rfl
   have sw : a.w=witness C i := rfl
   have sx : a.x=site C j := rfl
@@ -116,7 +119,7 @@ theorem table_contradiction (hb : D.B=17) {z : Fin D.m} (hz : deepSites D.center
     (near : neighbors D.center z⊆Finset.univ.image C.cycle.vertex)
     (seven : (used (ownerLabel C)).card=7) (o : Fin D.B) (m2 : multiplicity (ownerLabel C) o=2)
     (m1 : ∀ i,ownerLabel C i≠o → multiplicity (ownerLabel C) (ownerLabel C i)=1)
-    (r : Price) {owners shells : CompactData.Payload} (verified : r.verify owners shells=true)
+    (r : Price) {owners shells : Exact.Certificate.CompactStream.Payload} (verified : r.verify owners shells=true)
     (hx : length (scaledSite D.center z)∈Set.Icc (r.base.lo:ℝ) (r.base.hi:ℝ))
     (gap : r.gap (nearFlag C z) (flag C o)) : False := by
   let n := nearFlag C z
@@ -177,11 +180,11 @@ theorem table_contradiction (hb : D.B=17) {z : Fin D.m} (hz : deepSites D.center
   have wp : (0:ℝ)≤∑ i,(r.base.w i:ℝ) := Finset.sum_nonneg (fun i _ => by exact_mod_cast good.1.2.2.2.2.2.2.1 i)
   have pp : (0:ℝ)≤r.base.p := by exact_mod_cast good.1.2.2.2.2.1
   have mp : (0:ℝ)≤r.base.μ := by exact_mod_cast good.1.2.2.2.2.2.1
-  have tp : 0≤(r.base.total:ℝ)+(r.group:ℝ) := by unfold Row.total; push_cast; linarith only [wp,pp,mp,g0]
-  have g : (r.upper n b:ℝ)<(Row.piLo:ℝ)*((r.base.total:ℝ)+(r.group:ℝ)) := by exact_mod_cast gap
+  have tp : 0≤(r.base.total:ℝ)+(r.group:ℝ) := by unfold Six.Row.total; push_cast; linarith only [wp,pp,mp,g0]
+  have g : (r.upper n b:ℝ)<(Six.Row.piLo:ℝ)*((r.base.total:ℝ)+(r.group:ℝ)) := by exact_mod_cast gap
   have final := g.trans_le (mul_le_mul_of_nonneg_right
-    (show (Row.piLo:ℝ)≤Real.pi by norm_num [Row.piLo]; linarith only [Real.pi_gt_d20]) tp)
-  unfold Price.upper Row.total at final
+    (show (Six.Row.piLo:ℝ)≤Real.pi by norm_num [Six.Row.piLo]; linarith only [Real.pi_gt_d20]) tp)
+  unfold Price.upper Six.Row.total at final
   push_cast at final
   rw [Finset.sum_add_distrib] at final
   nlinarith only [wind,sum,un,owners,base,enough,final]
@@ -214,4 +217,4 @@ theorem six_repeated_impossible (hm : D.m=26) (hb : D.B=17) {z : Fin D.m}
   exact table_contradiction C hb hz shell near seven o m2 m1 (Data.row j) (Data.accept j) hx gap
 
 end
-end DiskCovering.N26.Residual.Star.GroupCircle
+end DiskCovering.N26.Lower.Residual.Star.GroupCircle

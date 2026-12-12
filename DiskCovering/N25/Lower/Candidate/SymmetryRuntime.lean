@@ -8,7 +8,7 @@ public import DiskCovering.Exact.Certificate.FastFin
 /-! Materialized array execution and sorted-tuple orbit coverage for the
 unchanged D8 candidate certificate gates. Every replacement is connected to
 its specification by a full kernel function equality (`@[csimp]`). -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
 
 open scoped BigOperators
 
@@ -17,7 +17,7 @@ open scoped BigOperators
 
 theorem materializeVec_get {α : Type*} {n : ℕ} (f : Fin n → α) :
     (materializeVec f).get = f :=
-  FiniteTable.vector_get_ofFn f
+  Exact.Certificate.FiniteTable.vector_get_ofFn f
 
 private def maxCosCached (c : Certificate) (mc : Vector ℕ 3) (r : ℕ) : ℕ :=
   if h : r < 3 then mc.get ⟨r, h⟩ else maxCos c r
@@ -58,9 +58,10 @@ private theorem maxSinCached_eq (c : Certificate) (r : ℕ) :
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   simp only [maxCosCached_eq, maxSinCached_eq, roundingError]
 
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth
 
-namespace DiskCovering.N25.Candidate.Sixth.Dihedral
+namespace DiskCovering.N25.Lower.Candidate.Sixth.Dihedral
+open Geometry.Basic (length)
 
 open scoped BigOperators
 
@@ -85,7 +86,7 @@ private instance (s : Certificate) (t : Index) : Decidable (coverAt s t) := by
     ∀ j : Fin (3504 * 6), s.representatives[j.val]?.getD 16 < 16) && ·)
   apply Bool.eq_iff_iff.mpr
   simp only [decide_eq_true_eq]
-  exact SimplexBernstein.forall_simplexIndex_six_iff (P := coverAt s)
+  exact Energy.Simplex.SimplexBernstein.forall_simplexIndex_six_iff (P := coverAt s)
 
 private def hitPos (pm nm : ℕ) (a : Anchor) : ℕ :=
   if pm.testBit a.val && !nm.testBit a.val then 1 else 0
@@ -99,12 +100,12 @@ private theorem hitPos_le (pm nm : ℕ) (a : Anchor) : hitPos pm nm a ≤ 1 := b
 private theorem hitNeg_le (pm nm : ℕ) (a : Anchor) : hitNeg pm nm a ≤ 1 := by
   unfold hitNeg; split_ifs <;> omega
 
-private theorem hitPos_eq_sign (c : Sixth.Certificate) (m : Mode) (a : Anchor) :
+private theorem hitPos_eq_sign (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (m : Mode) (a : Anchor) :
     hitPos (positiveMask c m) (negativeMask c m) a = if sign c m a = 1 then 1 else 0 := by
   unfold hitPos sign
   cases (positiveMask c m).testBit a.val <;> cases (negativeMask c m).testBit a.val <;> decide
 
-private theorem hitNeg_eq_sign (c : Sixth.Certificate) (m : Mode) (a : Anchor) :
+private theorem hitNeg_eq_sign (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (m : Mode) (a : Anchor) :
     hitNeg (positiveMask c m) (negativeMask c m) a = if sign c m a = -1 then 1 else 0 := by
   unfold hitNeg sign
   cases (positiveMask c m).testBit a.val <;> cases (negativeMask c m).testBit a.val <;> decide
@@ -132,7 +133,7 @@ private def fastCountPair (posM negM : Vector ℕ 7381)
     have := hitNeg_le pm nm a3; have := hitNeg_le pm nm a4; have := hitNeg_le pm nm a5
     omega⟩
 
-private theorem fastCountPair_eq (c : Sixth.Certificate) (tup : Fin 6 → Anchor) (m : Mode) :
+private theorem fastCountPair_eq (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (tup : Fin 6 → Anchor) (m : Mode) :
     fastCountPair (materializeVec (positiveMask c)) (materializeVec (negativeMask c))
       (tup 0) (tup 1) (tup 2) (tup 3) (tup 4) (tup 5) m =
       countPair c m (tupleIndex tup) := by
@@ -176,13 +177,13 @@ private theorem fastCountPair_eq (c : Sixth.Certificate) (tup : Fin 6 → Anchor
 
 @[noinline] private def accumulatePrecomputed
     (evs : List (Mode × Fin 225 × ℤ)) (qVec : Vector ℤ 7381) : Array ℤ :=
-  FiniteSums.accumulate evs (fun x => x.2.1) (fun x => qVec.get x.1 * x.2.2)
+  DiskCovering.N25.Lower.Candidate.FiniteSums.accumulate evs (fun x => x.2.1) (fun x => qVec.get x.1 * x.2.2)
 
 private theorem accumulatePrecomputed_eq (rows : List Event) (f : FourierCertificate)
     (qVec : Vector ℤ 7381) :
     accumulatePrecomputed (precomputedEvents rows f) qVec =
       accumulatedEntries rows qVec.get f := by
-  unfold accumulatePrecomputed precomputedEvents accumulatedEntries FiniteSums.accumulate eventValue
+  unfold accumulatePrecomputed precomputedEvents accumulatedEntries DiskCovering.N25.Lower.Candidate.FiniteSums.accumulate eventValue
   rw [List.foldl_map]
   simp only [mul_assoc]
 
@@ -190,7 +191,7 @@ private def asMatrix {n : ℕ} (M : Fin n → Fin n → ℚ) : Matrix (Fin n) (F
 
 @[noinline] private def checkOneRepresentative
     (evs : List (Mode × Fin 225 × ℤ))
-    (ker : FiniteTable.FiniteMatrix ℤ 7381 49)
+    (ker : Exact.Certificate.FiniteTable.FiniteMatrix ℤ 7381 49)
     (posM negM : Vector ℕ 7381)
     (s : Certificate) (r : Representative) : Bool :=
   let a0 := representativeTuple s r 0
@@ -202,41 +203,41 @@ private def asMatrix {n : ℕ} (M : Fin n → Fin n → ℚ) : Matrix (Fin n) (F
   let qVec := materializeVec (fun m : Mode =>
     ker.get m (fastCountPair posM negM a0 a1 a2 a3 a4 a5 m))
   let acc := accumulatePrecomputed evs qVec
-  let mat := FiniteTable.materialize (fun i j : Fin 15 =>
+  let mat := Exact.Certificate.FiniteTable.materialize (fun i j : Fin 15 =>
     (acc[(entryIndex i j).val]! : ℚ) / (matrixScale : ℚ) -
       if i = j then delta else 0)
-  RationalLDL.check (asMatrix mat.get)
+  Exact.Matrix.RationalLDL.check (asMatrix mat.get)
 
 private theorem checkOneRepresentative_eq
     (rows : List Event) (kernels : Mode → Fin 49 → ℤ)
-    (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate)
+    (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate)
     (r : Representative) :
     checkOneRepresentative (precomputedEvents rows f)
-      (FiniteTable.materialize kernels)
+      (Exact.Certificate.FiniteTable.materialize kernels)
       (materializeVec (positiveMask c))
       (materializeVec (negativeMask c)) s r =
-    RationalLDL.check (preparedMatrix rows kernels c f
+    Exact.Matrix.RationalLDL.check (preparedMatrix rows kernels c f
       (representativeIndex s r) - delta • (1 : Matrix (Fin 15) (Fin 15) ℚ)) := by
   unfold checkOneRepresentative
   dsimp only
-  apply congrArg RationalLDL.check
-  have hmat := FiniteTable.materialize_get (fun i j : Fin 15 =>
+  apply congrArg Exact.Matrix.RationalLDL.check
+  have hmat := Exact.Certificate.FiniteTable.materialize_get (fun i j : Fin 15 =>
     ((accumulatePrecomputed (precomputedEvents rows f)
       (materializeVec (fun m : Mode =>
-        (FiniteTable.materialize kernels).get m
+        (Exact.Certificate.FiniteTable.materialize kernels).get m
           (fastCountPair (materializeVec (positiveMask c)) (materializeVec (negativeMask c))
             (representativeTuple s r 0) (representativeTuple s r 1)
             (representativeTuple s r 2) (representativeTuple s r 3)
             (representativeTuple s r 4) (representativeTuple s r 5) m))))[(entryIndex i j).val]! : ℚ) /
       (matrixScale : ℚ) - if i = j then delta else 0)
   have hq : (materializeVec (fun m : Mode =>
-      (FiniteTable.materialize kernels).get m
+      (Exact.Certificate.FiniteTable.materialize kernels).get m
         (fastCountPair (materializeVec (positiveMask c)) (materializeVec (negativeMask c))
           (representativeTuple s r 0) (representativeTuple s r 1)
           (representativeTuple s r 2) (representativeTuple s r 3)
           (representativeTuple s r 4) (representativeTuple s r 5) m))).get =
       preparedCoefficients kernels c (representativeIndex s r) := by
-    rw [materializeVec_get, FiniteTable.materialize_get]
+    rw [materializeVec_get, Exact.Certificate.FiniteTable.materialize_get]
     funext m
     rw [fastCountPair_eq c (representativeTuple s r) m]
     simp only [preparedCoefficients, representativeIndex]
@@ -249,11 +250,11 @@ private theorem checkOneRepresentative_eq
   by_cases hij : i = j <;>
     simp [preparedMatrix, Matrix.one_apply, hij]
 
-@[no_expose] def checkRepresentativesFast (c : Sixth.Certificate) (f : FourierCertificate)
+@[no_expose] def checkRepresentativesFast (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate)
     (s : Certificate) : Bool :=
   let rows := sparseEvents f
   let evs := precomputedEvents rows f
-  let ker := FiniteTable.materialize (compiledTables c)
+  let ker := Exact.Certificate.FiniteTable.materialize (compiledTables c)
   let posM := materializeVec (positiveMask c)
   let negM := materializeVec (negativeMask c)
   checkIndices fun r : Representative => checkOneRepresentative evs ker posM negM s r
@@ -266,4 +267,4 @@ private theorem checkOneRepresentative_eq
   apply Bool.eq_iff_iff.mpr
   simp only [checkIndices_eq_true, checkOneRepresentative_eq]
 
-end DiskCovering.N25.Candidate.Sixth.Dihedral
+end DiskCovering.N25.Lower.Candidate.Sixth.Dihedral

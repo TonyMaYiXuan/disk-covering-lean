@@ -6,8 +6,9 @@ public import DiskCovering.N27.Lower.Residual.PathDomain
 
 /-! One indexed representation for paths in any source geometry. The path
 checker still verifies every actual rod, endpoint and orientation. -/
-namespace DiskCovering.N27.Residual.CompactPath
-open PathDomain
+namespace DiskCovering.N27.Lower.Residual.CompactPath
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N27.Lower.Residual.PathDomain
 
 def vertex (d : Data) (v : ℕ) : Vertex :=
   if v < d.geometry.B then .inl (.anchor v)
@@ -22,4 +23,4 @@ def make {d : Data} {length steps : ℕ} (hlen : d.geometry.rods.length = length
   arm := fun i => ⟨(arms i).val, by simpa only [hlen] using (arms i).isLt⟩
   reversed := reversed
 
-end DiskCovering.N27.Residual.CompactPath
+end DiskCovering.N27.Lower.Residual.CompactPath

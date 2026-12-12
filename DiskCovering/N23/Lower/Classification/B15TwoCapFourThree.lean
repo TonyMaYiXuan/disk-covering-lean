@@ -19,10 +19,11 @@ so the already proved fixed N/NN prices yield a strict contradiction.
 The main theorem retains the actual root-degree-seven hypothesis; it
 does not assert that four large fans force that degree.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi B15ShortEars
-open OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -42,7 +43,7 @@ theorem b15_two_cap_seven_wheel_two_repeat_unique_one_impossible
   obtain ⟨a,ha,hinter⟩:=D.b15_two_cap_short_ear_selected_le_one hB hc hq hone
     G.usedOwners hselected
   have hcard : (window a).card=3 := by
-    rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
+    rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
   have harc := D.short_ear_block_short hB ha
   have hcounts:=b15TwoCapNormalGrouping_two_counts D S hB hc hd hr
   have hs : Fintype.card G.SingleOwner=3:=hcounts.1
@@ -50,11 +51,11 @@ theorem b15_two_cap_seven_wheel_two_repeat_unique_one_impossible
   have hu : G.usedOwners.card=5:=hcounts.2.2
   rcases G.cap_budget_cases (window a) hcard hinter harc.le with h | h | h
   all_goals
-    dsimp only [NormalOwnerGrouping.Data.emptyCapBudget,NormalOwnerGrouping.Data.singleCapBudget,
-      NormalOwnerGrouping.Data.pairCapBudget,NormalOwnerGrouping.Data.baseCost] at h
+    dsimp only [OriginEarStar.NormalOwnerGrouping.Data.emptyCapBudget,OriginEarStar.NormalOwnerGrouping.Data.singleCapBudget,
+      OriginEarStar.NormalOwnerGrouping.Data.pairCapBudget,OriginEarStar.NormalOwnerGrouping.Data.baseCost] at h
     simp only [hB,hs,hp,hu] at h
-    norm_num [Geometry.RepeatedNormalPriceInput.CE,Geometry.RepeatedNormalPriceInput.CH,
-      Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
+    norm_num [DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CE,DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CH,
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
 
 /-- Conversely to the general zero-to-repeat injection, each actual NN
 packet has its own middle zero fan. The packet owner fixes that support,
@@ -201,4 +202,4 @@ theorem b15_two_cap_four_three_full_wheel_impossible
     (F:={boundary:=hB,caps:=hc,selected:=T,selected_card:=hT,selected_length:=hthree}) hd)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

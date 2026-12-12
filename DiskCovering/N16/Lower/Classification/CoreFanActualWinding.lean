@@ -7,15 +7,17 @@ public import DiskCovering.N16.Lower.Classification.CoreFanActualState
 /-! The actual reduced III boundary is the input's own core ring, forward
 or backward, and its actual signed angular sum is nonzero. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteTriangleFan
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteTriangleFan
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open Function
 open scoped BigOperators
 
@@ -212,4 +214,4 @@ theorem twoCore_actual_core_ring_winding (ρ : ℝ) (s : TwoCoreInput ρ) :
       triangles4 triangles4_slots triangles4_frame_edge_match (twoCore_actualState4_ring ρ s hn)⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

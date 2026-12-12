@@ -4,9 +4,11 @@ public import DiskCovering.N24.Lower.B13.CoreLabels
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.CoreBounds
-open CoreLabels CoreExtension UnitDiskVoronoi CentralBarrier CentralRootBlock TwoLayerBoundaryCount
-open CentralPatchBoundary VoronoiFaceOrientation InteriorVoronoiDegree VoronoiStarBudget
+namespace DiskCovering.N24.Lower.B13.CoreBounds
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B13.CoreLabels DiskCovering.N24.Lower.B13.CoreExtension DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators
 
 def incident (P : Family (Fin 11)) (v : Fin 11) := P.filter (fun f=>v∈f.image Prod.fst)
@@ -18,7 +20,7 @@ def keep (P : Family (Fin 11)) (left : ℕ) : Bool :=
 open scoped Classical
 noncomputable section
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : Central.Patch D) (L : Labels D C)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B13.Central.Patch D) (L : Labels D C)
 
 def physical (v : Fin 11) := (original D C).filter (fun f=>L.site v∈f.val)
 def whole (v : Fin 11) := Finset.univ.filter (fun f : VoronoiFace D.center=>L.site v∈f.val)
@@ -42,7 +44,7 @@ theorem occurs {f : VoronoiFace D.center} (hf : f∈original D C) (v : Fin 11) :
       refine Finset.mem_image.mpr ⟨code D C L (a,b),Finset.mem_image_of_mem _ h,?_⟩
       change index D C L a=v
       rw [←eq,inverse]
-    simp only [FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at H
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at H
     rcases H with a|b|c
     · exact get a (show (s.a,s.b)∈directedEdges s from by simp [directedEdges])
     · exact get b (show (s.b,s.c)∈directedEdges s from by simp [directedEdges])
@@ -61,7 +63,7 @@ theorem incidence_card (v : Fin 11) : (incident (family D C L) v).card=(physical
       obtain ⟨orig,hit⟩:=Finset.mem_filter.mp hf
       exact Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem _ orig,(occurs D C L orig v).mpr hit⟩
   rw [eq,Finset.card_image_of_injOn]
-  exact (CoreLabels.injOn D C L).mono (Finset.filter_subset _ _)
+  exact (DiskCovering.N24.Lower.B13.CoreLabels.injOn D C L).mono (Finset.filter_subset _ _)
 
 theorem whole_card (v : Fin 11) : (whole D C L v).card=(neighbors D.center (L.site v)).card := by
   have hi:=originalBlock_subset C.root (site_mem D C L v)
@@ -72,11 +74,11 @@ theorem whole_card (v : Fin 11) : (whole D C L v).card=(neighbors D.center (L.si
 private theorem upper (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (v : Fin 11) :
     (physical D C L v).card ≤ (if v.val < 9 then 5 else 6) := by
   have hi:=originalBlock_subset C.root (site_mem D C L v)
-  have maxD := (Degree.range D hu hb hm (L.site v) (mem_interiorSites.mp hi)).2
-  have z := (Central.nine_shells D hu hb hm C).2.2.2
+  have maxD := (DiskCovering.N24.Lower.B13.Degree.range D hu hb hm (L.site v) (mem_interiorSites.mp hi)).2
+  have z := (DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C).2.2.2
   have notSeven : (neighbors D.center (L.site v)).card≠7 := by
     intro seven
-    have mem : L.site v∈Central.sevens D := Finset.mem_filter.mpr ⟨hi,seven⟩
+    have mem : L.site v∈DiskCovering.N24.Lower.B13.Central.sevens D := Finset.mem_filter.mpr ⟨hi,seven⟩
     exact (Finset.notMem_empty _ : L.site v∉(∅ : Finset (Fin D.m))) ((Finset.card_eq_zero.mp z) ▸ mem)
   have card:=whole_card D C L v
   have sub : physical D C L v⊆whole D C L v := by
@@ -109,11 +111,11 @@ private theorem lower (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (j
     · intro h; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp h).2⟩
     · intro h
       have hf:=(Finset.mem_filter.mp h).2
-      have sub:=CentralPatchLink.deep_face_subset D.normalizedCover C.root (site_mem D C L v) dep.2 f hf
+      have sub:=DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover C.root (site_mem D C L v) dep.2 f hf
       exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,sub⟩,hf⟩
   change 5≤(physical D C L v).card
   rw [eq,whole_card]
-  exact (Degree.range D hu hb hm _ (mem_interiorSites.mp dep.1)).1
+  exact (DiskCovering.N24.Lower.B13.Degree.range D hu hb hm _ (mem_interiorSites.mp dep.1)).1
 
 private theorem face_card {f : Face (Fin 11)} (hf : f∈family D C L) : f.card≤3 := by
   obtain ⟨g,hg,rfl⟩:=Finset.mem_image.mp hf
@@ -168,4 +170,4 @@ theorem transfers (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24)
     (by rw [Finset.card_empty,family_card D C L hu hb hm]) pass
 
 end
-end DiskCovering.N24.B13.CoreBounds
+end DiskCovering.N24.Lower.B13.CoreBounds

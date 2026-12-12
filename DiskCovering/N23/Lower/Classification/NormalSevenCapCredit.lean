@@ -11,12 +11,13 @@ every selected packet is an ordinary face.  Each genuine short cap then
 saves 57/2000; only disjoint original owner windows may add their savings.
 The numerical gates live in SevenWheelPriceInput, independently of the
 physical owner bookkeeping in this module. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 theorem seven_no_repeated_owner (hr : G.repeatCount=0) (o : Fin D.B) :
     o∉G.repeatedOwners := by
@@ -25,7 +26,7 @@ theorem seven_no_repeated_owner (hr : G.repeatCount=0) (o : Fin D.B) :
   exact Finset.notMem_empty o
 
 theorem seven_owner_price (hr : G.repeatCount=0) (o : Fin D.B)
-    (ho : o∈G.usedOwners) : G.ownerNet (1/8 : ℝ) o+D.arc o≤831/5000 := by
+    (ho : o∈G.usedOwners) : G.ownerNet (1/8 : ℝ) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) o≤831/5000 := by
   let p : G.SingleOwner:=⟨o,Finset.mem_sdiff.mpr ⟨ho,G.seven_no_repeated_owner hr o⟩⟩
   rw [show G.ownerNet (1/8 : ℝ) o=G.singleNet (1/8 : ℝ) p from G.ownerNet_single _ p]
   have ht:=edgeTurn_le_edgeView D S (G.single p).val
@@ -33,9 +34,9 @@ theorem seven_owner_price (hr : G.repeatCount=0) (o : Fin D.B)
   have ho' : D.supportOwner (normalIndex D S (G.single p).val (G.single p).property)=o :=
     G.single_owner p
   rw [ho'] at hc
-  have hp:=Geometry.SevenWheelPriceInput.ordinary_bound
+  have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelPriceInput.ordinary_bound
     (D.physical_arc o) (edgePhase_mem D S (G.single p).val)
-  change edgeView D S (G.single p).val≤E U (D.arc o)
+  change edgeView D S (G.single p).val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
     (edgePhase D S (G.single p).val) at hc
   unfold singleNet
   linarith only [ht,hc,hp]
@@ -49,9 +50,9 @@ theorem seven_owner_zero_price (hr : G.repeatCount=0) (o : Fin D.B)
   have ho' : D.supportOwner (normalIndex D S (G.single p).val (G.single p).property)=o :=
     G.single_owner p
   rw [ho'] at hc
-  have hp:=Geometry.SevenWheelPriceInput.zero_bound
+  have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelPriceInput.zero_bound
     (D.physical_arc o) (edgePhase_mem D S (G.single p).val)
-  change edgeView D S (G.single p).val≤E U (D.arc o)
+  change edgeView D S (G.single p).val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
     (edgePhase D S (G.single p).val) at hc
   unfold singleNet
   linarith only [ht,hc,hp]
@@ -66,10 +67,10 @@ theorem seven_owner_endpoint_price (hr : G.repeatCount=0) (o : Fin D.B)
   have ho' : D.supportOwner (normalIndex D S (G.single p).val (G.single p).property)=o :=
     G.single_owner p
   rw [ho'] at hc
-  have hp:=Geometry.SevenWheelPriceInput.endpoint_bound
+  have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelPriceInput.endpoint_bound
     (D.ownerFootprint_physical o) (edgePhase_mem D S (G.single p).val)
   dsimp only [ownerEndpointAllowance,ownerFootprint,
-    Geometry.CapEndpointGeometry.endpointAllowance] at hc hp ⊢
+    DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.endpointAllowance] at hc hp ⊢
   unfold singleNet
   linarith only [ht,hc,hp]
 
@@ -77,7 +78,7 @@ def sevenCredit (K : Finset (Fin D.B)) : ℝ :=
   ((G.exceptionalOwners K).card : ℝ)*(831/5000)-
     (∑ o∈G.exceptionalOwners K,G.ownerNet (1/8 : ℝ) o)+
     ((K.card : ℝ)-((G.exceptionalOwners K).card : ℝ))*(gapCap : ℝ)-
-      (∑ o∈K,D.arc o)
+      (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
 
 def sevenOrdinaryBudget : ℝ :=
   (G.usedOwners.card : ℝ)*(831/5000)-1+
@@ -118,12 +119,12 @@ theorem seven_credit_budget (hr : G.repeatCount=0) (K : Finset (Fin D.B)) :
   have hp:=Finset.sum_le_sum (s:=T)
     (fun o ho=>G.seven_owner_price hr o (Finset.mem_sdiff.mp ho).1)
   simp only [Finset.sum_add_distrib,Finset.sum_const,nsmul_eq_mul] at hp
-  have ha:=NormalOwnerGrouping.disjoint_arc_lower D T K hdis
+  have ha:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D T K hdis
   dsimp only [sevenOrdinaryBudget,sevenCredit]
   change 1≤(G.usedOwners.card : ℝ)*(831/5000)-1+
     ((D.B : ℝ)-(G.usedOwners.card : ℝ))*(gapCap : ℝ)+1/4-
       ((J.card : ℝ)*(831/5000)-(∑ o∈J,G.ownerNet (1/8 : ℝ) o)+
-        ((K.card : ℝ)-(J.card : ℝ))*(gapCap : ℝ)-(∑ o∈K,D.arc o))
+        ((K.card : ℝ)-(J.card : ℝ))*(gapCap : ℝ)-(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o))
   have hcard : (T.card : ℝ)=(G.usedOwners.card : ℝ)-(J.card : ℝ) := by linarith only [hcR]
   rw [hcard] at hp ha
   linarith only [hn,hp,ha]
@@ -158,7 +159,7 @@ theorem seven_two_credit_budget (hr : G.repeatCount=0)
 theorem seven_three_owner_small_inter_credit (hr : G.repeatCount=0)
     (K : Finset (Fin D.B)) (hk : K.card=3)
     (hj : (G.exceptionalOwners K).card≤1)
-    (ha : (∑ o∈K,D.arc o)≤1/6) : (57/2000 : ℝ)≤G.sevenCredit K := by
+    (ha : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤1/6) : (57/2000 : ℝ)≤G.sevenCredit K := by
   have hn : (0 : ℝ)≤((G.exceptionalOwners K).card : ℝ):=Nat.cast_nonneg _
   have hn1 : ((G.exceptionalOwners K).card : ℝ)≤1 := by exact_mod_cast hj
   have hz : (∑ o∈G.exceptionalOwners K,G.ownerNet (1/8 : ℝ) o)≤
@@ -186,11 +187,11 @@ theorem seven_short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
     (hr : G.repeatCount=0) {a : Fin D.B} (ha : a∈D.shortEarStarts) :
     (57/2000 : ℝ)≤G.sevenCredit (window a) := by
   have hk : (window a).card=3 := by
-    rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
+    rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
   by_cases hj : (G.exceptionalOwners (window a)).card≤1
   · exact G.seven_three_owner_small_inter_credit hr (window a) hk hj
       (D.short_ear_block_short hB ha).le
-  have hne : a≠advance a 2:=(B15LongCaps.middle_distinct_check
+  have hne : a≠advance a 2:=(DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a).1
   have hjset : G.exceptionalOwners (window a)={a,advance a 2} := by
     apply Finset.eq_of_subset_of_card_le (G.short_cap_exceptional_subset hq ha)
@@ -205,17 +206,17 @@ theorem seven_short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
     exact (Finset.mem_inter.mp h).1
   have hp:=G.seven_owner_endpoint_price hr a hu0
   have hq':=G.seven_owner_endpoint_price hr (advance a 2) hu2
-  have hcap : (∑ o∈window a,D.arc o)≤
+  have hcap : (∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤
       D.ownerEndpointAllowance a+D.ownerEndpointAllowance (advance a 2) := by
-    simpa only [B15Caps.short_window_eq] using
+    simpa only [DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq] using
       D.b15_owner_block_endpoint_allowance hB a 3 (Or.inl rfl)
         (D.short_ear_base_adjacent hB ha)
   have hnet : G.ownerNet (1/8 : ℝ) a+G.ownerNet (1/8 : ℝ) (advance a 2)+
-      (∑ o∈window a,D.arc o)≤2*(4801/25000) := by
+      (∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤2*(4801/25000) := by
     linarith only [hp,hq',hcap]
   have hcredit : G.sevenCredit (window a)=2*(831/5000)-
       G.ownerNet (1/8 : ℝ) a-G.ownerNet (1/8 : ℝ) (advance a 2)+
-        (gapCap : ℝ)-(∑ o∈window a,D.arc o) := by
+        (gapCap : ℝ)-(∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     simp [sevenCredit,hjset,hk,hne]
     ring
   rw [hcredit]
@@ -223,4 +224,4 @@ theorem seven_short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
   linarith only [hnet]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data

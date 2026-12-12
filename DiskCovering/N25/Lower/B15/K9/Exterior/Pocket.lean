@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.RimTurns
 pocket of four or more edges replaces at least ten original halfsteps by
 one witness-to-witness turn on the same cycle. -/
 
-namespace DiskCovering.N25.B15.NineExterior.Pocket
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Pocket
 
-open Classification CentralPatchBoundary UnitDiskVoronoi RimTurns
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.RimTurns
 open scoped BigOperators
 
 def atStep (s : Fin 9) (r : Nat) : Fin 9 := ⟨(s.val+r)%9,by omega⟩
@@ -39,7 +39,7 @@ def long (F : Finset (Finset Nat)) : Bool :=
 
 noncomputable section
 
-variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock) (P : NineCore.Actual.Parameters C)
+variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock) (P : Core.NineCore.Actual.Parameters C)
 
 def «prefix» (s : Fin 9) (k : Nat) : ℝ :=
   ∑ j∈Finset.range k,(x C D P (atStep s j)+y C D P (atStep s j))
@@ -68,7 +68,7 @@ theorem prefix_full (s : Fin 9) : «prefix» C D P s 9=1 := by
     _ = 1 := winding C D P
 
 theorem triangulated (s : Fin 9) (t : Nat) (i j : Nat)
-    (h : folds (NineCore.Actual.actualFaces C D P) s i j t=true) :
+    (h : folds (Core.NineCore.Actual.actualFaces C D P) s i j t=true) :
     «prefix» C D P s j-«prefix» C D P s i=side C D P (atStep s i) (atStep s j) := by
   induction t generalizing i j with
   | zero =>
@@ -88,28 +88,28 @@ theorem triangulated (s : Fin 9) (t : Nat) (i j : Nat)
       linarith only [ih i k left,ih k j second,add]
 
 theorem closing_edge {s : Fin 9} {k : Nat} (low : 2≤k) (high : k≤7)
-    (h : folds (NineCore.Actual.actualFaces C D P) s 0 k 6=true) :
-    VoronoiAdjacent C.center (RimTurns.shell C D P (atStep s 0)) (RimTurns.shell C D P (atStep s k)) := by
+    (h : folds (Core.NineCore.Actual.actualFaces C D P) s 0 k 6=true) :
+    VoronoiAdjacent C.center (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.RimTurns.shell C D P (atStep s 0)) (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.RimTurns.shell C D P (atStep s k)) := by
   have one : ¬k=0+1 := by omega
   change (decide (k=0+1) || (List.range k).any _)=true at h
   simp only [one,decide_false,Bool.false_or] at h
   obtain ⟨m,_,piece⟩ := List.any_eq_true.mp h
   have hf := (of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp piece).1).1).2
-  have neq : NineCore.shellVertex (atStep s 0)≠NineCore.shellVertex (atStep s k) := by
+  have neq : Core.NineCore.shellVertex (atStep s 0)≠Core.NineCore.shellVertex (atStep s k) := by
     intro eqn
     have hv := congrArg Fin.val eqn
     change (s.val+0)%9=(s.val+k)%9 at hv
     omega
-  have e := NineCore.Actual.actual_face_adjacency C D P hf (NineCore.shellVertex (atStep s 0))
-    (NineCore.shellVertex (atStep s k)) (by simp [triangle,NineCore.shellVertex])
-    (by simp [triangle,NineCore.shellVertex]) neq
-  change VoronoiAdjacent C.center (NineCore.Actual.label C D P (NineCore.shellVertex (atStep s 0)))
-    (NineCore.Actual.label C D P (NineCore.shellVertex (atStep s k))) at e
-  rw [NineCore.Actual.label_shell,NineCore.Actual.label_shell] at e
+  have e := Core.NineCore.Actual.actual_face_adjacency C D P hf (Core.NineCore.shellVertex (atStep s 0))
+    (Core.NineCore.shellVertex (atStep s k)) (by simp [triangle,Core.NineCore.shellVertex])
+    (by simp [triangle,Core.NineCore.shellVertex]) neq
+  change VoronoiAdjacent C.center (Core.NineCore.Actual.label C D P (Core.NineCore.shellVertex (atStep s 0)))
+    (Core.NineCore.Actual.label C D P (Core.NineCore.shellVertex (atStep s k))) at e
+  rw [Core.NineCore.Actual.label_shell,Core.NineCore.Actual.label_shell] at e
   exact e
 
-theorem short_pockets : long (NineCore.Actual.actualFaces C D P)=false := by
-  cases h : long (NineCore.Actual.actualFaces C D P)
+theorem short_pockets : long (Core.NineCore.Actual.actualFaces C D P)=false := by
+  cases h : long (Core.NineCore.Actual.actualFaces C D P)
   · rfl
   · obtain ⟨s,_,hh⟩ := List.any_eq_true.mp h
     obtain ⟨k,mem,hk⟩ := List.any_eq_true.mp hh
@@ -117,8 +117,8 @@ theorem short_pockets : long (NineCore.Actual.actualFaces C D P)=false := by
     have low : 4≤k := by omega
     have high : k≤7 := by omega
     have eg := closing_edge C D P (by omega) high hk
-    have e : VoronoiAdjacent C.center (RimTurns.shell C D P (nextShell (atStep s 8)))
-        (RimTurns.shell C D P (atStep s k)) := by
+    have e : VoronoiAdjacent C.center (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.RimTurns.shell C D P (nextShell (atStep s 8)))
+        (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.RimTurns.shell C D P (atStep s k)) := by
       rwa [next_last]
     have cut := chord_upper C D P e
     rw [next_last,←triangulated C D P s 6 0 k hk] at cut
@@ -134,4 +134,4 @@ theorem short_pockets : long (NineCore.Actual.actualFaces C D P)=false := by
         (cap 7).1,(cap 7).2,(cap 8).1]
 
 end
-end DiskCovering.N25.B15.NineExterior.Pocket
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Pocket

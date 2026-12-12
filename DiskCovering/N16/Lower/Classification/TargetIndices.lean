@@ -4,7 +4,7 @@ public import DiskCovering.N16.Lower.Classification.Input
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 /-- Actual global indices, retaining candidate 163.  This is finite input,
 not an assumption that every geometric input has already been classified. -/
@@ -23,17 +23,17 @@ def actual34 : List (Fin 176) :=
 theorem actual34_length : actual34.length = 34 := by decide +kernel
 theorem actual34_nodup : actual34.Nodup := by decide +kernel
 theorem actual34_range : ∀ k ∈ actual34, k.val < 176 := by decide +kernel
-theorem actual34_candidate : Classification.Input.candidateCase ∈ actual34 := by decide +kernel
+theorem actual34_candidate : Input.candidateCase ∈ actual34 := by decide +kernel
 theorem actual34_boundary : ∀ k ∈ actual34,
-    Classification.Input.caseBoundary k = 11 ∨ Classification.Input.caseBoundary k = 12 := by
+    Input.caseBoundary k = 11 ∨ Input.caseBoundary k = 12 := by
   decide +kernel
 
 theorem actual34_B11_count :
-    (actual34.filter (fun k => decide (Classification.Input.caseBoundary k = 11))).length = 19 := by
+    (actual34.filter (fun k => decide (Input.caseBoundary k = 11))).length = 19 := by
   decide +kernel
 
 theorem actual34_B12_count :
-    (actual34.filter (fun k => decide (Classification.Input.caseBoundary k = 12))).length = 15 := by
+    (actual34.filter (fun k => decide (Input.caseBoundary k = 12))).length = 15 := by
   decide +kernel
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

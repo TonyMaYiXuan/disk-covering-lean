@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.ActualLinkDegrees
 
 /-! Propagation of labels through actual incident Voronoi faces. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteLinkEuler
 open scoped Classical
 
 noncomputable section
@@ -78,4 +79,4 @@ theorem CyclicBoundaryOwnerWalk.actualFace_labels_at_vertex
   exact (hchoice a' f hvf haf).trans ((hall a' c').trans (hchoice c' g hvg hcg).symm)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

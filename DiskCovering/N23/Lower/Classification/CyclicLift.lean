@@ -8,9 +8,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 /-! A literal finite turn table is extended to all integer indices.
 This is the bridge needed by guarded DBM windows: wrap offsets are proved
 from integer division, not inferred from the number of crossed vertices. -/
-namespace DiskCovering.N23.Classification.CyclicLift
+namespace DiskCovering.N23.Lower.Classification.CyclicLift
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -160,8 +160,8 @@ theorem finite_sum :
     (∑ i : Fin b, (C.turn i.succ - C.turn i.castSucc)) = 1 := by
   let t : ℕ → ℝ := fun k => if h : k < b + 1 then C.turn ⟨k, h⟩ else 0
   have hgap (i : Fin b) :
-      C.turn i.succ - C.turn i.castSucc = BoundaryPhase.gap b t i := by
-    simp only [BoundaryPhase.gap, t, dite_eq_left (show i.val + 1 < b + 1 by omega),
+      C.turn i.succ - C.turn i.castSucc = Geometry.Radial.BoundaryPhase.gap b t i := by
+    simp only [Geometry.Radial.BoundaryPhase.gap, t, dite_eq_left (show i.val + 1 < b + 1 by omega),
       dite_eq_left (show i.val < b + 1 by omega)]
     rfl
   have hp : t b = t 0 + 1 := by
@@ -171,10 +171,10 @@ theorem finite_sum :
     rw [C.initial, C.final]
     norm_num
   calc
-    _ = ∑ i : Fin b, BoundaryPhase.gap b t i :=
+    _ = ∑ i : Fin b, Geometry.Radial.BoundaryPhase.gap b t i :=
       Finset.sum_congr rfl (fun i _ => hgap i)
-    _ = 1 := BoundaryPhase.sum_gap_of_period hp
+    _ = 1 := Geometry.Radial.BoundaryPhase.sum_gap_of_period hp
 
 end Chart
 end
-end DiskCovering.N23.Classification.CyclicLift
+end DiskCovering.N23.Lower.Classification.CyclicLift

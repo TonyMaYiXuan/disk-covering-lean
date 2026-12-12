@@ -11,10 +11,10 @@ the root and three consecutive rim vertices. All deep labels belong to
 this four-point set. The proved same-set link theorem therefore supplies
 the ear face; no abstract polygon, cyclic catalogue, or charge equality
 is assumed. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
-open VoronoiStarBudget VoronoiFaceOrientation VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped Classical BigOperators
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -76,7 +76,7 @@ theorem isolated_nonneighbor_inside_faces (hd : D.centralDeep.card=1)
     rw [single_deep_sites_eq D S hd]
     simp only [Finset.singleton_subset_iff]
     simp [Q]
-  let w : (VoronoiInteriorLink.siteGraph D.center).Walk p n :=
+  let w : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center).Walk p n :=
     .cons (voronoiDualGraph_symmetric D.center hp) (.cons hn .nil)
   have hwQ : ∀ a∈w.support,a∈Q := by
     intro a ha
@@ -97,13 +97,13 @@ theorem isolated_nonneighbor_inside_faces (hd : D.centralDeep.card=1)
     · rcases List.mem_cons.mp htail with hxS | hlast
       · exact S.ne_rim i hxS.symm
       · exact hxn.1 (List.mem_singleton.mp hlast)
-  obtain ⟨v⟩:=CentralPatchLink.reachable_of_avoiding_path D.normalizedCover Q
+  obtain ⟨v⟩:=DiskCovering.Geometry.CentralPatch.CentralPatchLink.reachable_of_avoiding_path D.normalizedCover Q
     (fun a ha=>D.centralBlock_interior (hQcentral ha)) hdeep
     (by simp [Q]) (by simp [Q]) (by simp [Q])
     (voronoiDualGraph_symmetric D.center hpx) hxn w hwQ hwx
   obtain ⟨t,hpt,v',hv⟩:=SimpleGraph.Walk.exists_eq_cons_of_ne hpn v
-  have htQ: t∈Q:=(CentralPatchLink.link_endpoints D.normalizedCover hpt).2.2
-  have hxt:= (CentralPatchLink.link_endpoints D.normalizedCover hpt).2.1
+  have htQ: t∈Q:=(DiskCovering.Geometry.CentralPatch.CentralPatchLink.link_endpoints D.normalizedCover hpt).2.2
+  have hxt:= (DiskCovering.Geometry.CentralPatch.CentralPatchLink.link_endpoints D.normalizedCover hpt).2.1
   have htn : t=n := by
     simp only [Q,Finset.mem_insert,Finset.mem_singleton] at htQ
     rcases htQ with h | h | h | h
@@ -146,12 +146,12 @@ private theorem root_pair_partner
     have hfg : g.val=f.val:=he.trans hi
     exact g.property.2 (hfg.symm ▸ f.property)
   let p : PatchFace D S:=⟨f,hnon⟩
-  let F:=CentralPatchIncidence.pairFaces D.center D.centralBlock (other f 0) (other f 1)
-  have hfF : f.val∈F:=CentralPatchIncidence.mem_pairFaces.mpr
+  let F:=DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces D.center D.centralBlock (other f 0) (other f 1)
+  have hfF : f.val∈F:=DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
     ⟨(D.mem_centralFaces _).mp (root_face_central D S f),other_mem f 0,other_mem f 1⟩
-  have hgF : g.val∈F:=CentralPatchIncidence.mem_pairFaces.mpr
+  have hgF : g.val∈F:=DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
     ⟨(D.mem_centralFaces _).mp g.property.1,hother 0,hother 1⟩
-  have hpF : (partner D S p).val∈F:=CentralPatchIncidence.mem_pairFaces.mpr
+  have hpF : (partner D S p).val∈F:=DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
     ⟨(D.mem_centralFaces _).mp (partner D S p).property.1,
       partner_left D S p,partner_right D S p⟩
   have hgf : g.val≠f.val:=fun h=>g.property.2 (h.symm ▸ f.property)
@@ -259,4 +259,4 @@ theorem isolated_nonneighbor_short_patch (hz : ShellNeighbors D S)
   exact ⟨P,hshort,hidx⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

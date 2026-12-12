@@ -8,9 +8,9 @@ public import DiskCovering.N12.Lower.Classification.BoundaryComponents
 interior partition is selected by actual reachability; it is the finite
 label subset appearing in the root-deletion recurrence. -/
 
-namespace DiskCovering.N12.Classification.BoundaryRoot
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification.BoundaryRoot
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
@@ -42,7 +42,7 @@ theorem boundary_successor_split_adj (i : ℕ) (hi : i+1<B)
     have hB := D.boundary_ge_three
     rcases Sym2.eq_iff.mp he with ⟨ha,hb⟩ | ⟨ha,hb⟩ <;>
       have ha' := congrArg Fin.val ha <;> have hb' := congrArg Fin.val hb <;>
-      dsimp [a,b,LegalDisk.rootLeft,LegalDisk.rootRight] at ha' hb' <;> omega
+      dsimp [a,b,DiskCovering.N12.Lower.Classification.LegalDisk.rootLeft,DiskCovering.N12.Lower.Classification.LegalDisk.rootRight] at ha' hb' <;> omega
   have hed : r.erasedSkeleton.Adj a b := by
     rw [erasedSkeleton,SimpleGraph.deleteEdges_adj]
     exact ⟨hadj,by simpa using hnot⟩
@@ -159,4 +159,4 @@ theorem side_right_inl_iff (x : Fin (B+I)) :
         exact hi (hij.symm ▸ hj)
 
 end
-end DiskCovering.N12.Classification.BoundaryRoot
+end DiskCovering.N12.Lower.Classification.BoundaryRoot

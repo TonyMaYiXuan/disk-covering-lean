@@ -18,7 +18,7 @@ five scalar consequences used by `small_core_counts` are proved here from
 the finite affine majorants, with no concavity or equal-gap hypothesis.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 open scoped BigOperators
 
@@ -213,4 +213,4 @@ theorem small_core_counts_of_direction_cover {B I k : ℕ}
   apply small_core_counts hB hbudget hk3 hkI (guardOwners_card_le guard)
   exact cycleBudget_of_direction_cover guard (by omega) a ha hsum hcover
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

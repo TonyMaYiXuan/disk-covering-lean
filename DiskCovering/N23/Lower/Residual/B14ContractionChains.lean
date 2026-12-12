@@ -9,17 +9,17 @@ incidence slots are reconstructed from the actual central faces. The
 independence and XY-triangle closure hypotheses of the algebraic kernel
 are proved from the original Voronoi free-edge and three-cycle theorems.
 -/
-namespace DiskCovering.N23.Residual.B14DoubleCore.Data
+namespace DiskCovering.N23.Lower.Residual.B14DoubleCore.Data
 
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open DeepEdgeContraction
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.N23.Lower.Residual.DeepEdgeContraction
 open scoped BigOperators Classical
 noncomputable section
-variable {D : StrictVoronoiCover} (P : B14DoubleCore.Data D)
+variable {D : StrictVoronoiCover} (P : DiskCovering.N23.Lower.Residual.B14DoubleCore.Data D)
 
-abbrev OriginalFace (_P : B14DoubleCore.Data D):=↥D.centralFaces
+abbrev OriginalFace (_P : DiskCovering.N23.Lower.Residual.B14DoubleCore.Data D):=↥D.centralFaces
 
-def slot (f : P.OriginalFace) : DeepEdgeContraction.Triangle:=
+def slot (f : P.OriginalFace) : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Triangle:=
   ⟨P.faceLabels f.val,Finset.mem_powersetCard.mpr
     ⟨Finset.subset_univ _,P.faceLabels_card f.val f.property⟩⟩
 
@@ -28,13 +28,13 @@ theorem slot_image (f : P.OriginalFace) : (P.slot f).val.image P.vertex=f.val.va
 
 theorem slot_injective : Function.Injective P.slot := by
   intro f g h
-  have hv:=congrArg (fun t : DeepEdgeContraction.Triangle=>t.val.image P.vertex) h
+  have hv:=congrArg (fun t : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Triangle=>t.val.image P.vertex) h
   rw [P.slot_image,P.slot_image] at hv
   exact Subtype.ext (Subtype.ext hv)
 
-def slots : Finset DeepEdgeContraction.Triangle:=Finset.univ.image P.slot
+def slots : Finset DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Triangle:=Finset.univ.image P.slot
 
-theorem mem_slots (t : DeepEdgeContraction.Triangle) :
+theorem mem_slots (t : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Triangle) :
     t∈P.slots ↔ ∃ f : P.OriginalFace,P.slot f=t := by
   simp only [slots,Finset.mem_image,Finset.mem_univ,true_and]
 
@@ -47,21 +47,21 @@ theorem subset_slot (e : Finset (Fin 9)) (f : P.OriginalFace) :
   · intro h i hi
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,h (Finset.mem_image_of_mem _ hi)⟩
 
-theorem slots_free (S : Finset DeepEdgeContraction.Triangle) (hS : S⊆P.slots)
+theorem slots_free (S : Finset DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Triangle) (hS : S⊆P.slots)
     (hne : S.Nonempty) :
-    ∃ e : DeepEdgeContraction.Edge,(S.filter (fun t=>e.val⊆t.val)).card=1 := by
+    ∃ e : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Edge,(S.filter (fun t=>e.val⊆t.val)).card=1 := by
   let T : Finset P.OriginalFace:=Finset.univ.filter (fun f=>P.slot f∈S)
   let A : Finset D.Face:=T.image Subtype.val
   have hT : T.Nonempty := by
     obtain ⟨t,ht⟩:=hne
     obtain ⟨f,hf⟩:=(P.mem_slots t).mp (hS ht)
     exact ⟨f,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hf.symm ▸ ht⟩⟩
-  obtain ⟨e,he⟩:=VoronoiCycleFilling.free_edge D.normalizedCover A (hT.image _)
+  obtain ⟨e,he⟩:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.free_edge D.normalizedCover A (hT.image _)
   obtain ⟨f,hf⟩:=Finset.card_pos.mp
-    (show 0<(A.filter (fun f=>VoronoiCycleFilling.touch f e)).card by omega)
+    (show 0<(A.filter (fun f=>DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch f e)).card by omega)
   have hfm:=Finset.mem_filter.mp hf
   obtain ⟨f₀,hf₀,rfl⟩:=Finset.mem_image.mp hfm.1
-  have hep:=(VoronoiCycleFilling.touch_iff f₀.val e).mp hfm.2
+  have hep:=(DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch_iff f₀.val e).mp hfm.2
   have haQ: e.src∈D.centralBlock:=(D.mem_centralFaces f₀.val).mp f₀.property hep.1
   have hbQ: e.dst∈D.centralBlock:=(D.mem_centralFaces f₀.val).mp f₀.property hep.2
   let a:=P.index e.src haQ
@@ -70,17 +70,17 @@ theorem slots_free (S : Finset DeepEdgeContraction.Triangle) (hS : S⊆P.slots)
     intro h
     have hh:=congrArg P.vertex h
     exact e.src_ne_dst (by simpa only [a,b,P.vertex_index] using hh)
-  let d : DeepEdgeContraction.Edge:=⟨{a,b},Finset.mem_powersetCard.mpr
+  let d : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Edge:=⟨{a,b},Finset.mem_powersetCard.mpr
     ⟨Finset.subset_univ _,by simp [hab]⟩⟩
   have hdimage : d.val.image P.vertex=e.val := by
     simp only [d,Finset.image_insert,Finset.image_singleton,a,b,P.vertex_index]
     exact e.val_eq.symm
-  have hd (g : P.OriginalFace) : d.val⊆(P.slot g).val ↔ VoronoiCycleFilling.touch g.val e := by
+  have hd (g : P.OriginalFace) : d.val⊆(P.slot g).val ↔ DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch g.val e := by
     rw [P.subset_slot,hdimage]
     rfl
   have hfilterActual :
       (T.filter (fun g=>d.val⊆(P.slot g).val)).image Subtype.val=
-        A.filter (fun g=>VoronoiCycleFilling.touch g e) := by
+        A.filter (fun g=>DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch g e) := by
     ext g
     simp only [Finset.mem_image,Finset.mem_filter,A,hd]
     aesop
@@ -105,8 +105,8 @@ theorem slots_free (S : Finset DeepEdgeContraction.Triangle) (hS : S⊆P.slots)
   rw [Finset.card_image_of_injective _ P.slot_injective,hca] at hcs
   exact hcs.symm
 
-theorem slots_independent : DeepEdgeContraction.Independent P.slots:=
-  DeepEdgeContraction.independent_of_free P.slots P.slots_free
+theorem slots_independent : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Independent P.slots:=
+  DiskCovering.N23.Lower.Residual.DeepEdgeContraction.independent_of_free P.slots P.slots_free
 
 private theorem hasEdge_adjacent {a b : Fin 9} (hab : a≠b)
     (h : ∃ t∈P.slots,({a,b} : Finset (Fin 9))⊆t.val) :
@@ -119,10 +119,10 @@ private theorem hasEdge_adjacent {a b : Fin 9} (hab : a≠b)
     D.witness_nearest f.val (hsub (by simp)),D.witness_nearest f.val (hsub (by simp))⟩
 
 theorem slots_clique (i : Fin 7)
-    (hx : DeepEdgeContraction.HasEdge P.slots (rootEdge i))
-    (hy : DeepEdgeContraction.HasEdge P.slots (otherEdge i)) : rootTriangle i∈P.slots := by
-  have h7 : (7 : Fin 9)≠DeepEdgeContraction.rim i:=by intro h;have:=congrArg Fin.val h;dsimp [DeepEdgeContraction.rim] at this;omega
-  have h8 : (8 : Fin 9)≠DeepEdgeContraction.rim i:=by intro h;have:=congrArg Fin.val h;dsimp [DeepEdgeContraction.rim] at this;omega
+    (hx : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.HasEdge P.slots (rootEdge i))
+    (hy : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.HasEdge P.slots (otherEdge i)) : rootTriangle i∈P.slots := by
+  have h7 : (7 : Fin 9)≠DiskCovering.N23.Lower.Residual.DeepEdgeContraction.rim i:=by intro h;have:=congrArg Fin.val h;dsimp [DiskCovering.N23.Lower.Residual.DeepEdgeContraction.rim] at this;omega
+  have h8 : (8 : Fin 9)≠DiskCovering.N23.Lower.Residual.DeepEdgeContraction.rim i:=by intro h;have:=congrArg Fin.val h;dsimp [DiskCovering.N23.Lower.Residual.DeepEdgeContraction.rim] at this;omega
   have hxz:=P.hasEdge_adjacent h7 hx
   have hyz:=P.hasEdge_adjacent h8 hy
   rw [P.vertex_x] at hxz
@@ -132,7 +132,7 @@ theorem slots_clique (i : Fin 7)
   have hQ : f.val⊆D.centralBlock := by
     rw [hf]
     intro z hz
-    rcases (show z=P.x ∨ z=P.y ∨ z=P.vertex (DeepEdgeContraction.rim i) by simpa using hz) with rfl | rfl | rfl
+    rcases (show z=P.x ∨ z=P.y ∨ z=P.vertex (DiskCovering.N23.Lower.Residual.DeepEdgeContraction.rim i) by simpa using hz) with rfl | rfl | rfl
     · exact (Finset.mem_sdiff.mp P.x_deep).1
     · exact (Finset.mem_sdiff.mp P.y_deep).1
     · exact P.vertex_mem _
@@ -146,14 +146,14 @@ theorem slots_clique (i : Fin 7)
 
 /-- The chain-independence statement for this actual contracted central
 disk has no remaining free-edge, no-separating-cycle or catalogue premise. -/
-theorem actual_contracted_independent (c : DeepEdgeContraction.Triangle→K)
+theorem actual_contracted_independent (c : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Triangle→K)
     (hsupport : ∀ t,t∉P.slots → c t=0)
     (hs : ∀ t,¬surviving t → c t=0)
     (hc : ∀ e : SmallEdge,smallBoundary c e.val=0) : ∀ t,c t=0 :=
-  DeepEdgeContraction.contracted_independent P.slots P.slots_independent P.slots_clique
+  DiskCovering.N23.Lower.Residual.DeepEdgeContraction.contracted_independent P.slots P.slots_independent P.slots_clique
     c hsupport hs hc
 
-theorem slots_pair_le_two (e : DeepEdgeContraction.Edge) :
+theorem slots_pair_le_two (e : DiskCovering.N23.Lower.Residual.DeepEdgeContraction.Edge) :
     (P.slots.filter (fun t=>e.val⊆t.val)).card≤2 := by
   obtain ⟨a,b,hab,he⟩:=Finset.card_eq_two.mp (Finset.mem_powersetCard.mp e.property).2
   let T : Finset P.OriginalFace:=Finset.univ.filter (fun f=>e.val⊆(P.slot f).val)
@@ -162,17 +162,17 @@ theorem slots_pair_le_two (e : DeepEdgeContraction.Edge) :
     simp only [Finset.mem_image,Finset.mem_filter,Finset.mem_univ,true_and,T,P.mem_slots]
     aesop
   have himageActual : T.image Subtype.val=
-      CentralPatchIncidence.pairFaces D.center D.centralBlock (P.vertex a) (P.vertex b) := by
+      DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces D.center D.centralBlock (P.vertex a) (P.vertex b) := by
     ext f
     constructor
     · intro hf
       obtain ⟨g,hg,rfl⟩:=Finset.mem_image.mp hf
       have hs:=(P.subset_slot e.val g).mp (Finset.mem_filter.mp hg).2
       rw [he,Finset.image_insert,Finset.image_singleton] at hs
-      exact CentralPatchIncidence.mem_pairFaces.mpr
+      exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
         ⟨(D.mem_centralFaces g.val).mp g.property,hs (by simp),hs (by simp)⟩
     · intro hf
-      obtain ⟨hQ,ha,hb⟩:=CentralPatchIncidence.mem_pairFaces.mp hf
+      obtain ⟨hQ,ha,hb⟩:=DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mp hf
       let g : P.OriginalFace:=⟨f,(D.mem_centralFaces f).mpr hQ⟩
       refine Finset.mem_image.mpr ⟨g,Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩,rfl⟩
       apply (P.subset_slot e.val g).mpr
@@ -183,26 +183,26 @@ theorem slots_pair_le_two (e : DeepEdgeContraction.Edge) :
   rw [Finset.card_image_of_injective _ P.slot_injective] at hcS
   rw [Finset.card_image_of_injective _ Subtype.val_injective] at hcA
   rw [←hcS,hcA]
-  exact CentralPatchIncidence.pair_card_le_two D.normalizedCover D.centralBlock
+  exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pair_card_le_two D.normalizedCover D.centralBlock
     (P.vertex_injective.ne hab)
 
 theorem actual_contracted_free (S : Finset P.OriginalFace)
     (hS : ∀ f∈S,f.val∈P.retained) (hne : S.Nonempty) :
     ∃ e : SmallEdge,
-      (S.filter (fun f=>e.val⊆(P.slot f).val.image DeepEdgeContraction.collapse)).card=1 := by
+      (S.filter (fun f=>e.val⊆(P.slot f).val.image DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse)).card=1 := by
   let T:=S.image P.slot
-  have hT : T⊆DeepEdgeContraction.retained P.slots := by
+  have hT : T⊆DiskCovering.N23.Lower.Residual.DeepEdgeContraction.retained P.slots := by
     intro t ht
     obtain ⟨f,hf,rfl⟩:=Finset.mem_image.mp ht
     refine Finset.mem_filter.mpr ⟨(P.mem_slots _).mpr ⟨f,rfl⟩,?_⟩
     change ¬((7 : Fin 9)∈P.faceLabels f.val ∧ 8∈P.faceLabels f.val)
     simpa only [faceLabels,Finset.mem_filter,Finset.mem_univ,true_and,P.vertex_x,P.vertex_y]
       using P.retained_not_both f.val (hS f hf)
-  obtain ⟨e,he⟩:=DeepEdgeContraction.contracted_free P.slots P.slots_independent
+  obtain ⟨e,he⟩:=DiskCovering.N23.Lower.Residual.DeepEdgeContraction.contracted_free P.slots P.slots_independent
     P.slots_pair_le_two P.slots_clique T hT (hne.image _)
   have him :
-      (S.filter (fun f=>e.val⊆(P.slot f).val.image DeepEdgeContraction.collapse)).image P.slot=
-        T.filter (fun t=>e.val⊆t.val.image DeepEdgeContraction.collapse) := by
+      (S.filter (fun f=>e.val⊆(P.slot f).val.image DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse)).image P.slot=
+        T.filter (fun t=>e.val⊆t.val.image DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse) := by
     ext t
     constructor
     · intro ht
@@ -218,4 +218,4 @@ theorem actual_contracted_free (S : Finset P.OriginalFace)
   exact ⟨e,hc⟩
 
 end
-end DiskCovering.N23.Residual.B14DoubleCore.Data
+end DiskCovering.N23.Lower.Residual.B14DoubleCore.Data

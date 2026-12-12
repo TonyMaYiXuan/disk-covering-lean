@@ -10,7 +10,8 @@ must itself be small.  This is the weighted squared-distance identity,
 without any candidate symmetry, dimension count, or sampling hypothesis.
 -/
 
-namespace DiskCovering.BarycenterWitnessRadius
+namespace DiskCovering.N19.Lower.Geometry.BarycenterWitnessRadius
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub weighted_sqDist_identity)
 
 open scoped BigOperators
 noncomputable section
@@ -66,4 +67,4 @@ theorem three_fifths {ι : Type*} (s : Finset ι) (w : ι → ℝ) (a : ι → P
   linarith
 
 end
-end DiskCovering.BarycenterWitnessRadius
+end DiskCovering.N19.Lower.Geometry.BarycenterWitnessRadius

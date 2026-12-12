@@ -15,12 +15,14 @@ the actual owner cycle identifies them without a supplied triangulation.
 All other nonempty shared cells have two different actual faces.
 -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialFaceExtension
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension
 
 noncomputable section
 
@@ -65,7 +67,7 @@ theorem boundary_pair_face_unique {i j : Fin 17} (hij : i ≠ j)
     (hp : G.BoundaryPair i j) (f g : G.Face)
     (hif : i ∈ f.val) (hjf : j ∈ f.val) (hig : i ∈ g.val) (hjg : j ∈ g.val) : f = g := by
   obtain ⟨p, hp, hpi, hpj⟩ := hp
-  exact DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique
+  exact Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique
     G.normalized hij hp hpi hpj f g hif hjf hig hjg
 
 theorem boundary_pair_card_one {i j : Fin 17} (hij : i ≠ j)
@@ -162,4 +164,4 @@ theorem directed_boundary_iff_unit {i j : Fin 17} (hij : i ≠ j) :
       exact Or.inr (keep hij.symm hpr hjf hif he)
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

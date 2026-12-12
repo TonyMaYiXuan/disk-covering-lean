@@ -2,29 +2,6 @@ module
 
 public import DiskCovering.N22.Lower.Residual.D2D4Scalar
 meta import DiskCovering.N22.Lower.Residual.D2D4Scalar
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.N22.Lower.Residual.D2D4Lines
-meta import DiskCovering.N22.Lower.Residual.IncidentOwnerBound
-meta import DiskCovering.N22.Lower.Residual.MarkedLines
-meta import DiskCovering.N22.Lower.Residual.MarkedPointCertificate
-meta import DiskCovering.N22.Lower.Residual.MarkedRepeated
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 
 @[expose] public section
 
@@ -34,12 +11,12 @@ together with the two actual incident-owner indices.  This checker does
 not enumerate positions of edges and does not assume repeated edges are
 consecutive.  The three remaining D4 radial roles are named explicitly. -/
 
-namespace DiskCovering.N22.Residual.ScalarCensusGate
+namespace DiskCovering.N22.Lower.Residual.ScalarCensusGate
 
 open scoped BigOperators
 open CapacityKind
 
-def gmark (p : ℚ) : ℚ := MarkedRepeated.zeroCap+p*(29267/1000000)
+def gmark (p : ℚ) : ℚ := DiskCovering.N22.Lower.Residual.MarkedRepeated.zeroCap+p*(29267/1000000)
 
 def d2price {K : ℕ} (m : Fin K → ℕ) (j : Fin K) : ℚ := if m j=2 then 4 else 3
 def d2kind {K : ℕ} (m : Fin K → ℕ) (j i : Fin K) : CapacityKind :=
@@ -57,7 +34,7 @@ def d2check (K : ℕ) : Bool := decide
   (∀ (m : Fin K → Fin 5) (j : Fin K),
     (∀ i,1≤(m i).val) → (∑ i,(m i).val)=9 → 2≤(m j).val →
     (∑ i,d2intercept (fun i => (m i).val) j i)-
-      d2price (fun i => (m i).val) j*(1-((13-K : ℕ) : ℚ)*ScalarPointCertificate.rationalCap)<1)
+      d2price (fun i => (m i).val) j*(1-((13-K : ℕ) : ℚ)*DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap)<1)
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
@@ -71,15 +48,15 @@ theorem d2line {K : ℕ} (m : Fin K → ℕ) (j i : Fin K) :
     CapacityLine (d2kind m j i) (d2price m j : ℝ) (d2intercept m j i : ℝ) := by
   by_cases hmj : m j=2
   · by_cases hij : i=j
-    · simpa [d2kind,d2price,d2intercept,hmj,hij] using D2D4Lines.d2_p4_M
+    · simpa [d2kind,d2price,d2intercept,hmj,hij] using DiskCovering.N22.Lower.Residual.D2D4Lines.d2_p4_M
     · by_cases hmi : m i=1
-      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using D2D4Lines.d2_p4_F
-      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using D2D4Lines.d2_p4_G
+      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using DiskCovering.N22.Lower.Residual.D2D4Lines.d2_p4_F
+      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using DiskCovering.N22.Lower.Residual.D2D4Lines.d2_p4_G
   · by_cases hij : i=j
-    · simpa [d2kind,d2price,d2intercept,gmark,hmj,hij] using MarkedRepeated.line 3 (by norm_num)
+    · simpa [d2kind,d2price,d2intercept,gmark,hmj,hij] using DiskCovering.N22.Lower.Residual.MarkedRepeated.line 3 (by norm_num)
     · by_cases hmi : m i=1
-      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using D2D4Lines.d2_p3_F
-      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using D2D4Lines.d2_p3_G
+      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using DiskCovering.N22.Lower.Residual.D2D4Lines.d2_p3_F
+      · simpa [d2kind,d2price,d2intercept,hmj,hij,hmi] using DiskCovering.N22.Lower.Residual.D2D4Lines.d2_p3_G
 
 theorem d2budget {K : ℕ} (hK : K=6 ∨ K=7) (m : Fin K → ℕ) (j : Fin K)
     (hpositive : ∀ i,1≤m i) (hsum : (∑ i,m i)=9) (hbound : ∀ i,m i<5)
@@ -94,9 +71,9 @@ theorem d2budget {K : ℕ} (hK : K=6 ∨ K=7) (m : Fin K → ℕ) (j : Fin K)
   unfold d2check at hcheck
   have hq := (of_decide_eq_true hcheck) mf j hpositive hsum hj
   have hr : (∑ i,(d2intercept m j i : ℝ))-(d2price m j : ℝ)*
-      (1-((13-K : ℕ) : ℝ)*(ScalarPointCertificate.rationalCap : ℝ))<1 := by
+      (1-((13-K : ℕ) : ℝ)*(DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap : ℝ))<1 := by
     exact_mod_cast hq
-  simpa [ScalarPointCertificate.rationalCap,arcCap] using hr
+  simpa [DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap,arcCap] using hr
 
 def d4radial {K : ℕ} (m : Fin K → ℕ) (l r : Fin K) : Prop :=
   (K=7 ∧ (l=r ∨ m l=2 ∨ m r=2)) ∨ (K=6 ∧ l≠r ∧ m l=2 ∧ m r=2)
@@ -125,7 +102,7 @@ def d4check (K : ℕ) : Bool := decide
     (∀ i,1≤(m i).val) → (∑ i,(m i).val)=8 →
     (l=r → 2≤(m l).val) → ¬d4radial (fun i => (m i).val) l r →
     (∑ i,d4intercept (fun i => (m i).val) l r i)-
-      d4price l r*(1-((14-K : ℕ) : ℚ)*ScalarPointCertificate.rationalCap)<1)
+      d4price l r*(1-((14-K : ℕ) : ℚ)*DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap)<1)
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
@@ -143,24 +120,24 @@ theorem d4line {K : ℕ} (m : Fin K → ℕ) (l r i : Fin K)
     by_cases hmi : m i=1
     · have hil : i≠l := by intro he; subst i; omega
       have hir : i≠r := by simpa [hlr] using hil
-      simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hil,hir] using D2D4Lines.d4_p1_F
+      simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hil,hir] using DiskCovering.N22.Lower.Residual.D2D4Lines.d4_p1_F
     · by_cases hil : i=l
       · subst i
         subst l
         by_cases hmi2 : m r=2
-        · simpa [d4kind,d4price,d4intercept,d4row,hmi,hmi2] using D2D4Lines.d4_p1_M
+        · simpa [d4kind,d4price,d4intercept,d4row,hmi,hmi2] using DiskCovering.N22.Lower.Residual.D2D4Lines.d4_p1_M
         · simpa [d4kind,d4price,d4intercept,d4row,gmark,hmi,hmi2] using
-            MarkedRepeated.line 1 (by norm_num)
+            DiskCovering.N22.Lower.Residual.MarkedRepeated.line 1 (by norm_num)
       · have hir : i≠r := by simpa [hlr] using hil
-        simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hil,hir] using D2D4Lines.d4_p1_G
+        simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hil,hir] using DiskCovering.N22.Lower.Residual.D2D4Lines.d4_p1_G
   · by_cases hmi : m i=1
     · by_cases hin : i=l ∨ i=r
-      · simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hin] using D2D4Lines.d4_p15_J
-      · simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hin] using D2D4Lines.d4_p15_F
+      · simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hin] using DiskCovering.N22.Lower.Residual.D2D4Lines.d4_p15_J
+      · simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hin] using DiskCovering.N22.Lower.Residual.D2D4Lines.d4_p15_F
     · by_cases hin : i=l ∨ i=r
       · simpa [d4kind,d4price,d4intercept,d4row,gmark,hlr,hmi,hin] using
-          MarkedRepeated.line (3/2) (by norm_num)
-      · simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hin] using D2D4Lines.d4_p15_G
+          DiskCovering.N22.Lower.Residual.MarkedRepeated.line (3/2) (by norm_num)
+      · simpa [d4kind,d4price,d4intercept,d4row,hlr,hmi,hin] using DiskCovering.N22.Lower.Residual.D2D4Lines.d4_p15_G
 
 theorem d4budget {K : ℕ} (hK : K=6 ∨ K=7) (m : Fin K → ℕ) (l r : Fin K)
     (hpositive : ∀ i,1≤m i) (hsum : (∑ i,m i)=8) (hbound : ∀ i,m i<4)
@@ -175,8 +152,8 @@ theorem d4budget {K : ℕ} (hK : K=6 ∨ K=7) (m : Fin K → ℕ) (l r : Fin K)
   unfold d4check at hcheck
   have hq := (of_decide_eq_true hcheck) mf l r hpositive hsum hsame hscalar
   have hr : (∑ i,(d4intercept m l r i : ℝ))-(d4price l r : ℝ)*
-      (1-((14-K : ℕ) : ℝ)*(ScalarPointCertificate.rationalCap : ℝ))<1 := by
+      (1-((14-K : ℕ) : ℝ)*(DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap : ℝ))<1 := by
     exact_mod_cast hq
-  simpa [ScalarPointCertificate.rationalCap,arcCap] using hr
+  simpa [DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap,arcCap] using hr
 
-end DiskCovering.N22.Residual.ScalarCensusGate
+end DiskCovering.N22.Lower.Residual.ScalarCensusGate

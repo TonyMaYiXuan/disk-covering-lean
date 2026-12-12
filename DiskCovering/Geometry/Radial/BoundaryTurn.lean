@@ -6,7 +6,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
 
 /-! Integer-shift invariance of the existing unit-circle turn parameter.
 This small provider is independent of boundary-neighbor graph extraction. -/
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryPoint boundaryPoint_period_one)
 noncomputable section
 
 theorem boundaryPoint_nat_shift (u : ℝ) (n : ℕ) :
@@ -31,4 +32,4 @@ theorem boundaryPoint_int_shift (u : ℝ) (n : ℤ) :
       exact h.symm
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi

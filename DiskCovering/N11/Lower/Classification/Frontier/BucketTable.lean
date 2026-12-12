@@ -10,8 +10,8 @@ This is only a lookup accelerator: `boundCodeCheck` still checks the complete
 transformed face list on every hit. No second census or mask/code table is
 stored, and the builder need not be trusted for the search soundness theorem.
 -/
-namespace DiskCovering.N11.Frontier11
-open DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification.Frontier.Frontier11
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
 
 def faceKey (f : Face) : Nat := f.1 * 121 + f.2.1 * 11 + f.2.2
 
@@ -59,4 +59,4 @@ def censusBuckets (B I : Nat) (rows : Array CensusState11) : Array String := Id.
           buckets := buckets.modify bucket (·.push (mask,code))
   return buckets.map encodeBucket
 
-end DiskCovering.N11.Frontier11
+end DiskCovering.N11.Lower.Classification.Frontier.Frontier11

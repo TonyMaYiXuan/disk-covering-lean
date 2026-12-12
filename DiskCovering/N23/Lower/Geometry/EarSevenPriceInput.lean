@@ -8,8 +8,8 @@ meta import DiskCovering.N23.Lower.Geometry.EarPriceCertificate
 @[expose] public section
 
 /-! Fixed B14 prices. Adjacent two-patch stars are not accepted here. -/
-namespace DiskCovering.N23.Geometry.EarSevenPriceInput
-open EarPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.EarSevenPriceInput
+open DiskCovering.N23.Lower.Geometry.EarPriceCertificate
 
 def eta1 : ℚ := (1 / 10)
 def price1 : ℚ := (6 / 5)
@@ -23,7 +23,7 @@ def price3 : ℚ := (1873 / 1000)
 def normalCost3 : ℚ := (597 / 5000)
 def patchCost3 : ℚ := (133 / 1250)
 
-def normal1 : EarPriceCertificate.Certificate where
+def normal1 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 10)
   anchor := (694018871 / 10000000000)
@@ -42,10 +42,10 @@ def normal1 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(2683471314546733 / 2500000000000000), (107338852581869321 / 100000000000000000)⟩
   chordRoot := ⟨(28289610696951293 / 12500000000000000), (113158442787805179 / 50000000000000000)⟩
 
-theorem normal1_checked : EarPriceCertificate.check normal1 = true := by
+theorem normal1_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check normal1 = true := by
   native_decide
 
-def npE1 : EarPriceCertificate.Certificate where
+def npE1 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 10)
   anchor := (97948751 / 2000000000)
@@ -64,10 +64,10 @@ def npE1 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(107851432913077067 / 100000000000000000), (26962858228269267 / 25000000000000000)⟩
   chordRoot := ⟨(40226792086312609 / 20000000000000000), (10056698021578153 / 5000000000000000)⟩
 
-theorem npE1_checked : EarPriceCertificate.check npE1 = true := by
+theorem npE1_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check npE1 = true := by
   native_decide
 
-def npJ1 : EarPriceCertificate.Certificate where
+def npJ1 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .J
   eta := (1 / 10)
   anchor := (97948751 / 2000000000)
@@ -86,10 +86,10 @@ def npJ1 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(99320840510997661 / 100000000000000000), (49660420255498831 / 50000000000000000)⟩
   chordRoot := ⟨(29886418061728217 / 50000000000000000), (2988641806172823 / 5000000000000000)⟩
 
-theorem npJ1_checked : EarPriceCertificate.check npJ1 = true := by
+theorem npJ1_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check npJ1 = true := by
   native_decide
 
-def normal2 : EarPriceCertificate.Certificate where
+def normal2 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 20)
   anchor := (150244199 / 2000000000)
@@ -108,10 +108,10 @@ def normal2 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(104231331577769279 / 100000000000000000), (325722911180529 / 312500000000000)⟩
   chordRoot := ⟨(14888758398408761 / 6250000000000000), (238220134374540199 / 100000000000000000)⟩
 
-theorem normal2_checked : EarPriceCertificate.check normal2 = true := by
+theorem normal2_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check normal2 = true := by
   native_decide
 
-def nppE2 : EarPriceCertificate.Certificate where
+def nppE2 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 20)
   anchor := (654665267 / 10000000000)
@@ -130,10 +130,10 @@ def nppE2 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(52173097826777091 / 50000000000000000), (104346195653554183 / 100000000000000000)⟩
   chordRoot := ⟨(108850497733265711 / 50000000000000000), (2721262443331643 / 1250000000000000)⟩
 
-theorem nppE2_checked : EarPriceCertificate.check nppE2 = true := by
+theorem nppE2_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check nppE2 = true := by
   native_decide
 
-def nppJ2 : EarPriceCertificate.Certificate where
+def nppJ2 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .J
   eta := (1 / 20)
   anchor := (654665267 / 10000000000)
@@ -152,10 +152,10 @@ def nppJ2 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(399101403071949 / 400000000000000), (99775350767987251 / 100000000000000000)⟩
   chordRoot := ⟨(139506671722901 / 156250000000000), (89284269902656667 / 100000000000000000)⟩
 
-theorem nppJ2_checked : EarPriceCertificate.check nppJ2 = true := by
+theorem nppJ2_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check nppJ2 = true := by
   native_decide
 
-def normal3 : EarPriceCertificate.Certificate where
+def normal3 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (383688967 / 5000000000)
@@ -174,10 +174,10 @@ def normal3 : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(48382506825993077 / 20000000000000000), (7559766691561419 / 3125000000000000)⟩
 
-theorem normal3_checked : EarPriceCertificate.check normal3 = true := by
+theorem normal3_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check normal3 = true := by
   native_decide
 
-def patch3 : EarPriceCertificate.Certificate where
+def patch3 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .J
   eta := 0
   anchor := (600591311 / 10000000000)
@@ -196,25 +196,25 @@ def patch3 : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(78084233264200173 / 100000000000000000), (19521058316050049 / 25000000000000000)⟩
 
-theorem patch3_checked : EarPriceCertificate.check patch3 = true := by
+theorem patch3_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check patch3 = true := by
   native_decide
 
-def np1 : EarOneEndPriceCertificate.Certificate where
+def np1 : DiskCovering.N23.Lower.Geometry.EarOneEndPriceCertificate.Certificate where
   e := npE1
   j := npJ1
   price := (6 / 5)
   intercept := (2366606429 / 6250000000)
 
-theorem np1_checked : EarOneEndPriceCertificate.check np1 = true := by
+theorem np1_checked : DiskCovering.N23.Lower.Geometry.EarOneEndPriceCertificate.check np1 = true := by
   native_decide
 
-def npp2 : EarMixedPriceCertificate.Certificate where
+def npp2 : DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.Certificate where
   e := nppE2
   j := nppJ2
   price := (33 / 20)
   intercept := (69102637157 / 100000000000)
 
-theorem npp2_checked : EarMixedPriceCertificate.check npp2 = true := by
+theorem npp2_checked : DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.check npp2 = true := by
   native_decide
 
-end DiskCovering.N23.Geometry.EarSevenPriceInput
+end DiskCovering.N23.Lower.Geometry.EarSevenPriceInput

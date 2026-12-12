@@ -8,13 +8,14 @@ public import DiskCovering.N23.Lower.Geometry.EarPriceCertificate
 /-! Exact finite acceptance of one common-chord supporting plane. The two
 radial inputs are bound to existing trigonometric checks; four square-root
 gates and a trial-phase tangent bound the actual attained joint maximum. -/
-namespace DiskCovering.N23.Geometry.EarJointPriceCertificate
-open SupportCapacity DiskCovering.Interval EarJointEnvelope
-open SupportCapacity.TangentCertificate
+namespace DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate
+open Root (U)
+open Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.EarJointEnvelope
+open Energy.SupportCapacity.TangentCertificate
 
 structure Certificate where
-  left : EarPriceCertificate.Certificate
-  right : EarPriceCertificate.Certificate
+  left : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  right : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   phase : ℚ
   value : ℚ
   sinPhase : Bounds
@@ -26,8 +27,8 @@ structure Certificate where
   chordRoot : Bounds
   deriving DecidableEq, Repr
 
-def leftX (d : Certificate) : Bounds := subBounds (EarPriceCertificate.radial d.left) (pointBounds 2)
-def rightX (d : Certificate) : Bounds := subBounds (EarPriceCertificate.radial d.right) (pointBounds 2)
+def leftX (d : Certificate) : Bounds := subBounds (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial d.left) (pointBounds 2)
+def rightX (d : Certificate) : Bounds := subBounds (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial d.right) (pointBounds 2)
 def product (d : Certificate) : Bounds := mulBounds (leftX d) (rightX d)
 def profileRadicand (d : Certificate) : Bounds := subBounds (product d) (pointBounds 1)
 def priceRadicand (d : Certificate) : Bounds :=
@@ -42,10 +43,10 @@ def leftDen (d : Certificate) : Bounds :=
 def rightDen (d : Certificate) : Bounds :=
   scaleBounds (mulBounds (mulBounds d.profileRoot d.right.root) (rightX d)) 2
 def negativeLeft (d : Certificate) : Bounds :=
-  mulBounds (mulBounds (mulBounds d.priceRoot d.left.sinAnchor) (EarPriceCertificate.radial d.left))
+  mulBounds (mulBounds (mulBounds d.priceRoot d.left.sinAnchor) (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial d.left))
     (positiveInvBounds (leftDen d))
 def negativeRight (d : Certificate) : Bounds :=
-  mulBounds (mulBounds (mulBounds d.priceRoot d.right.sinAnchor) (EarPriceCertificate.radial d.right))
+  mulBounds (mulBounds (mulBounds d.priceRoot d.right.sinAnchor) (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial d.right))
     (positiveInvBounds (rightDen d))
 def upperValue (d : Certificate) : ℚ := d.value-d.left.eta*d.phase+(phaseError d).hi
 
@@ -62,11 +63,11 @@ def Facts (d : Certificate) : Prop :=
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts; infer_instance
 
 def check (d : Certificate) : Bool :=
-  EarPriceCertificate.check d.left && EarPriceCertificate.check d.right && decide (Facts d) &&
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.left && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.right && decide (Facts d) &&
     checkSinPi d.phase d.sinPhase && checkCosPi d.phase d.cosPhase && checkSinPi d.value d.sinValue
 
 theorem check_facts {d : Certificate} (h : check d = true) :
-    EarPriceCertificate.check d.left = true ∧ EarPriceCertificate.check d.right = true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.left = true ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.right = true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1,h.1.1.1.1.2,of_decide_eq_true h.1.1.1.2⟩
@@ -85,37 +86,37 @@ theorem anchors_mem {d : Certificate} (h : check d = true) :
     (d.left.anchor : ℝ) ∈ Set.Ioo 0 (maxArc U) ∧
     (d.right.anchor : ℝ) ∈ Set.Ioo 0 (maxArc U) := by
   obtain ⟨hl,hr,hη,ha,hb,_⟩ := check_facts h
-  exact ⟨⟨by exact_mod_cast ha,(EarPriceCertificate.anchor_mem hl).2⟩,
-    ⟨by exact_mod_cast hb,(EarPriceCertificate.anchor_mem hr).2⟩⟩
+  exact ⟨⟨by exact_mod_cast ha,(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hl).2⟩,
+    ⟨by exact_mod_cast hb,(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hr).2⟩⟩
 
 theorem X_sound {d : Certificate} (h : check d = true) :
     Contains (leftX d) (X d.left.anchor) ∧ Contains (rightX d) (X d.right.anchor) := by
   have hf := check_facts h
-  exact ⟨subBounds_contains (EarPriceCertificate.radial_sound hf.1).1 (pointBounds_contains 2),
-    subBounds_contains (EarPriceCertificate.radial_sound hf.2.1).1 (pointBounds_contains 2)⟩
+  exact ⟨subBounds_contains (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial_sound hf.1).1 (pointBounds_contains 2),
+    subBounds_contains (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial_sound hf.2.1).1 (pointBounds_contains 2)⟩
 
 theorem mean_sound {d : Certificate} (h : check d = true) :
     Contains d.mean (meanRadius d.left.anchor d.right.anchor) := by
   obtain ⟨_,_,_,_,_,_,_,_,_,hm,_⟩ := check_facts h
-  exact Interval.sqrt hm (mulBounds_contains (X_sound h).1 (X_sound h).2)
+  exact Exact.Interval.sqrt hm (mulBounds_contains (X_sound h).1 (X_sound h).2)
 
 theorem roots_sound {d : Certificate} (h : check d = true) :
-    Contains d.profileRoot (SupportCapacity.profileRoot 2 1 (meanRadius d.left.anchor d.right.anchor+2)) ∧
-    Contains d.priceRoot (SupportCapacity.priceRoot 2 1 d.left.eta (meanRadius d.left.anchor d.right.anchor+2)) ∧
+    Contains d.profileRoot (Energy.SupportCapacity.profileRoot 2 1 (meanRadius d.left.anchor d.right.anchor+2)) ∧
+    Contains d.priceRoot (Energy.SupportCapacity.priceRoot 2 1 d.left.eta (meanRadius d.left.anchor d.right.anchor+2)) ∧
     Contains d.chordRoot (Jroot (meanRadius d.left.anchor d.right.anchor) (Real.pi*d.phase)) := by
   obtain ⟨hl,hr,hη,ha,hb,hu₀,hu₁,hv₀,hv₁,hm,hm₀,hm₁,hp,hq,hs,hc,_⟩ := check_facts h
   have hx := mulBounds_contains (X_sound h).1 (X_sound h).2
   have haa := anchors_mem h
   have hsq := (mean_bounds ⟨haa.1.1.le,haa.1.2.le⟩ ⟨haa.2.1.le,haa.2.2.le⟩).2.2
   rw [←hsq] at hx
-  have hp' := Interval.sqrt hp (subBounds_contains hx (pointBounds_contains 1))
-  have hq' := Interval.sqrt hq (subBounds_contains (pointBounds_contains 1)
+  have hp' := Exact.Interval.sqrt hp (subBounds_contains hx (pointBounds_contains 1))
+  have hq' := Exact.Interval.sqrt hq (subBounds_contains (pointBounds_contains 1)
     (scaleBounds_contains hx (d.left.eta^2)))
-  have hc' := Interval.sqrt hc (subBounds_contains hx
+  have hc' := Exact.Interval.sqrt hc (subBounds_contains hx
     (nonnegativePowBounds_contains hs (trig_sound h).1 2))
   refine ⟨?_,?_,?_⟩
-  · simpa only [SupportCapacity.profileRoot,add_sub_cancel_right,Rat.cast_one,one_pow] using hp'
-  · simpa only [SupportCapacity.priceRoot,add_sub_cancel_right,Rat.cast_one,Rat.cast_pow,mul_comm] using hq'
+  · simpa only [Energy.SupportCapacity.profileRoot,add_sub_cancel_right,Rat.cast_one,one_pow] using hp'
+  · simpa only [Energy.SupportCapacity.priceRoot,add_sub_cancel_right,Rat.cast_one,Rat.cast_pow,mul_comm] using hq'
   · exact hc'
 
 theorem phaseSlope_sound {d : Certificate} (h : check d = true) :
@@ -128,12 +129,12 @@ theorem phaseSlope_sound {d : Certificate} (h : check d = true) :
 private theorem negativeLeft_formula {η a b : ℝ}
     (ha : a ∈ Set.Ioo 0 (maxArc U)) (hb : b ∈ Set.Ioo 0 (maxArc U)) :
     -firstLeft η a b =
-      SupportCapacity.priceRoot 2 1 η (meanRadius a b+2)*Real.sin (Real.pi*a)*radialT U a /
-        (2*SupportCapacity.profileRoot 2 1 (meanRadius a b+2)*radialRoot U a*X a) := by
+      Energy.SupportCapacity.priceRoot 2 1 η (meanRadius a b+2)*Real.sin (Real.pi*a)*radialT U a /
+        (2*Energy.SupportCapacity.profileRoot 2 1 (meanRadius a b+2)*radialRoot U a*X a) := by
   obtain ⟨hR,_,_⟩ := mean_bounds ⟨ha.1.le,ha.2.le⟩ ⟨hb.1.le,hb.2.le⟩
   have hx : X a ≠ 0 := by linarith [(X_bounds ⟨ha.1.le,ha.2.le⟩).1]
-  have hroot : radialRoot U a ≠ 0 := (Real.sqrt_pos.mpr (EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).ne'
-  have hprof : SupportCapacity.profileRoot 2 1 (meanRadius a b+2) ≠ 0 :=
+  have hroot : radialRoot U a ≠ 0 := (Real.sqrt_pos.mpr (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).ne'
+  have hprof : Energy.SupportCapacity.profileRoot 2 1 (meanRadius a b+2) ≠ 0 :=
     (profileRoot_pos (by norm_num) (by linarith : 1 < meanRadius a b+2-2)).ne'
   unfold firstLeft hFirst logFirst pricedFirst profileFirst radialFirst
   simp only [add_sub_cancel_right]
@@ -143,16 +144,16 @@ theorem negativeSlopes_sound {d : Certificate} (h : check d = true) :
     Contains (negativeLeft d) (-firstLeft d.left.eta d.left.anchor d.right.anchor) ∧
     Contains (negativeRight d) (-firstRight d.left.eta d.left.anchor d.right.anchor) := by
   obtain ⟨hl,hr,hη,ha,hb,hu₀,hu₁,hv₀,hv₁,hm,hm₀,hm₁,hp,hq,hs,hc,hc₀,hp₀,hdL,hdR,_⟩ := check_facts h
-  have hradL := EarPriceCertificate.radial_sound hl
-  have hradR := EarPriceCertificate.radial_sound hr
+  have hradL := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial_sound hl
+  have hradR := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial_sound hr
   have hrt := roots_sound h
   have hdenL := scaleBounds_contains (mulBounds_contains (mulBounds_contains hrt.1 hradL.2) (X_sound h).1) 2
   have hdenR := scaleBounds_contains (mulBounds_contains (mulBounds_contains hrt.1 hradR.2) (X_sound h).2) 2
   have hvL := mulBounds_contains
-    (mulBounds_contains (mulBounds_contains hrt.2.1 (EarPriceCertificate.trig_sound hl).1) hradL.1)
+    (mulBounds_contains (mulBounds_contains hrt.2.1 (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.trig_sound hl).1) hradL.1)
     (positiveInvBounds_contains hdL hdenL)
   have hvR := mulBounds_contains
-    (mulBounds_contains (mulBounds_contains hrt.2.1 (EarPriceCertificate.trig_sound hr).1) hradR.1)
+    (mulBounds_contains (mulBounds_contains hrt.2.1 (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.trig_sound hr).1) hradR.1)
     (positiveInvBounds_contains hdR hdenR)
   have haa := anchors_mem h
   constructor
@@ -193,7 +194,7 @@ theorem envelope_upper {d : Certificate} (h : check d = true) :
     joint d.left.eta d.left.anchor d.right.anchor ≤ (upperValue d : ℝ) := by
   obtain ⟨hl,hr,hη,ha,hb,hu₀,hu₁,_⟩ := check_facts h
   have haa := anchors_mem h
-  have hηD := EarPriceCertificate.eta_mem hl
+  have hηD := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem hl
   obtain ⟨hR,hR2,_⟩ := mean_bounds ⟨haa.1.1.le,haa.1.2.le⟩ ⟨haa.2.1.le,haa.2.2.le⟩
   have hT : 3 < meanRadius d.left.anchor d.right.anchor+2 := by linarith
   have hp : (d.left.eta : ℝ)*(meanRadius d.left.anchor d.right.anchor+2-2)≤1 := by
@@ -230,7 +231,7 @@ theorem linear_joint {d : Certificate} (h : check d = true) {a b : ℝ}
       ((negativeRight d).hi : ℝ)*(d.right.anchor : ℝ)-
       ((negativeLeft d).lo : ℝ)*a-((negativeRight d).lo : ℝ)*b := by
   have haa := anchors_mem h
-  have ht := joint_le_tangent (EarPriceCertificate.eta_mem (check_facts h).1) haa.1 haa.2 ha hb
+  have ht := joint_le_tangent (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem (check_facts h).1) haa.1 haa.2 ha hb
   have hv := envelope_upper h
   have hs := negativeSlopes_sound h
   have hL₀ := mul_le_mul_of_nonneg_right hs.1.1 ha.1
@@ -240,4 +241,4 @@ theorem linear_joint {d : Certificate} (h : check d = true) {a b : ℝ}
   nlinarith only [ht,hv,hL₀,hL₁,hR₀,hR₁]
 
 end
-end DiskCovering.N23.Geometry.EarJointPriceCertificate
+end DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate

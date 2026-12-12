@@ -15,11 +15,12 @@ cycle.  Its direction, all cap letters, and their weighted positions are
 derived from that cycle and its literal root faces.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles
-open Census CapFanGuardCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N18.Lower.Classification.Census Census.CapFanGuardCount
 
 noncomputable section
 set_option maxHeartbeats 0
@@ -44,7 +45,7 @@ namespace ActualBBIOwnerCycle
 
 variable {L : RawInnerLabeling P} (C : ActualBBIOwnerCycle P L)
 
-def rooted : Census.RootedCapCycle P.boundary.count where
+def rooted : DiskCovering.N18.Lower.Classification.Census.RootedCapCycle P.boundary.count where
   length := C.count
   positive := C.count_pos
   owner := C.owner
@@ -111,7 +112,7 @@ namespace ActualCapPlacement
 
 variable {L : RawInnerLabeling P} (A : ActualCapPlacement P L)
 
-def rooted : Census.RootedCapCycle P.boundary.count := A.cycle.rooted P
+def rooted : DiskCovering.N18.Lower.Classification.Census.RootedCapCycle P.boundary.count := A.cycle.rooted P
 
 def start : Fin P.boundary.count := (A.rooted P).ownerAt 0
 
@@ -123,15 +124,15 @@ def decoration (_A : ActualCapPlacement P L) (i : Fin L.branch.k)
       ⟨(actualMixedFan P L i).bbiFace P j,(actualMixedFan P L i).bbiFace_BBI P j⟩ :=
   actualDecoratedRootCap P L _
 
-def fan (i : Fin L.branch.k) : Census.Fan :=
+def fan (i : Fin L.branch.k) : DiskCovering.N18.Lower.Classification.Census.Fan :=
   (actualBBIRun P L i).map
-    (fun f => Census.orientCap (A.reversed P) (actualDecoratedRootCap P L f).cap)
+    (fun f => DiskCovering.N18.Lower.Classification.Census.orientCap (A.reversed P) (actualDecoratedRootCap P L f).cap)
 
-def fans : Census.Fans := List.ofFn (A.fan P)
+def fans : DiskCovering.N18.Lower.Classification.Census.Fans := List.ofFn (A.fan P)
 
 theorem fan_ofFn (i : Fin L.branch.k) :
     A.fan P i=List.ofFn (fun j : Fin ((actualMixedFan P L i).bbi P).length =>
-      Census.orientCap (A.reversed P) (A.decoration P i j).cap) := by
+      DiskCovering.N18.Lower.Classification.Census.orientCap (A.reversed P) (A.decoration P i j).cap) := by
   simp only [fan,actualBBIRun,List.map_ofFn,Function.comp_def,decoration]
 
 theorem fan_length (i : Fin L.branch.k) :
@@ -141,7 +142,7 @@ theorem fan_length (i : Fin L.branch.k) :
 theorem fan_get (i : Fin L.branch.k)
     (j : Fin ((actualMixedFan P L i).bbi P).length) :
     (A.fan P i).get ⟨j.val,by rw [A.fan_length P]; exact j.isLt⟩=
-      Census.orientCap (A.reversed P) (A.decoration P i j).cap := by
+      DiskCovering.N18.Lower.Classification.Census.orientCap (A.reversed P) (A.decoration P i j).cap := by
   simp only [List.get_eq_getElem]
   rw [List.getElem_of_eq (A.fan_ofFn P i)]
   simp
@@ -160,10 +161,10 @@ theorem fan_mem (i : Fin L.branch.k) : A.fan P i∈A.fans P := by
   exact List.mem_ofFn.mpr ⟨i,rfl⟩
 
 theorem fan_caps (i : Fin L.branch.k) :
-    ∀ c∈A.fan P i, Census.CapDissection (P.boundary.count-11) c := by
+    ∀ c∈A.fan P i, DiskCovering.N18.Lower.Classification.Census.CapDissection (P.boundary.count-11) c := by
   intro c hc
   obtain ⟨f,_,rfl⟩ := List.mem_map.mp hc
-  apply Census.orient_cap_dissection
+  apply DiskCovering.N18.Lower.Classification.Census.orient_cap_dissection
   · have hb := L.boundary_branches P
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hb
     omega
@@ -171,7 +172,7 @@ theorem fan_caps (i : Fin L.branch.k) :
 
 theorem cap_admissible (i : Fin L.branch.k)
     (j : Fin ((actualMixedFan P L i).bbi P).length) :
-    Census.CapDissection (P.boundary.count-11)
+    DiskCovering.N18.Lower.Classification.Census.CapDissection (P.boundary.count-11)
       ((A.fan P i).get ⟨j.val,by rw [A.fan_length P]; exact j.isLt⟩) :=
   A.fan_caps P i _ (List.get_mem _ _)
 
@@ -188,9 +189,9 @@ theorem global_stepIndex (i : Fin L.branch.k)
 theorem weight_global (i : Fin L.branch.k)
     (j : Fin ((actualMixedFan P L i).bbi P).length) :
     (A.rooted P).weight (A.cycle.globalIndex i j)=
-      Census.capWeight ((A.fan P i).get ⟨j.val,by rw [A.fan_length P]; exact j.isLt⟩) := by
-  rw [A.fan_get P,Census.orientCap_weight]
-  change Census.capWeight (actualDecoratedRootCap P L
+      DiskCovering.N18.Lower.Classification.Census.capWeight ((A.fan P i).get ⟨j.val,by rw [A.fan_length P]; exact j.isLt⟩) := by
+  rw [A.fan_get P,DiskCovering.N18.Lower.Classification.Census.orientCap_weight]
+  change DiskCovering.N18.Lower.Classification.Census.capWeight (actualDecoratedRootCap P L
     (A.cycle.index (A.cycle.globalIndex i j))).cap=_
   rw [A.cycle.index_global]
   rfl
@@ -199,12 +200,12 @@ theorem weight_global (i : Fin L.branch.k)
 theorem prefixWeight_row (i : Fin L.branch.k) (j : Nat)
     (hj : j≤((actualMixedFan P L i).bbi P).length) :
     (A.rooted P).prefixWeight (A.cycle.prefix i.val+j)=
-      (A.rooted P).prefixWeight (A.cycle.prefix i.val)+Census.capPrefix (A.fan P i) j := by
+      (A.rooted P).prefixWeight (A.cycle.prefix i.val)+DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) j := by
   revert hj
   induction j with
   | zero =>
       intro _
-      simp only [Nat.add_zero,Census.capPrefix_zero]
+      simp only [Nat.add_zero,DiskCovering.N18.Lower.Classification.Census.capPrefix_zero]
   | succ j ih =>
       intro hj
       have hjlt : j<((actualMixedFan P L i).bbi P).length := by omega
@@ -214,15 +215,15 @@ theorem prefixWeight_row (i : Fin L.branch.k) (j : Nat)
         rw [A.cycle.globalIndex_val] at h
         exact h
       have hw : (A.rooted P).weight ((A.rooted P).stepIndex (A.cycle.prefix i.val+j))=
-          Census.capWeight ((A.fan P i).get ⟨j,by rw [A.fan_length P]; exact hjlt⟩) := by
+          DiskCovering.N18.Lower.Classification.Census.capWeight ((A.fan P i).get ⟨j,by rw [A.fan_length P]; exact hjlt⟩) := by
         rw [A.global_stepIndex P i jj]
         exact A.weight_global P i jj
       have hs := (A.rooted P).prefixWeight_succ (A.cycle.prefix i.val+j) ht
       rw [hw] at hs
-      have hc := Census.capPrefix_step (A.fan P i)
+      have hc := DiskCovering.N18.Lower.Classification.Census.capPrefix_step (A.fan P i)
         ⟨j,by rw [A.fan_length P]; exact hjlt⟩
-      change Census.capPrefix (A.fan P i) (j+1)=
-        Census.capPrefix (A.fan P i) j+_ at hc
+      change DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) (j+1)=
+        DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) j+_ at hc
       rw [show A.cycle.prefix i.val+(j+1)=(A.cycle.prefix i.val+j)+1 by omega,
         hs,ih (by omega),hc]
       omega
@@ -237,7 +238,7 @@ theorem prefixWeight_prefix (n : Nat) (hn : n≤L.branch.k) :
   | zero =>
       intro _
       rw [A.cycle.prefix_zero]
-      simp only [Census.RootedCapCycle.prefixWeight_zero,Census.fanPrefix_zero]
+      simp only [Census.RootedCapCycle.prefixWeight_zero,DiskCovering.N18.Lower.Classification.Census.fanPrefix_zero]
   | succ n ih =>
       intro hn
       let i : Fin L.branch.k := ⟨n,by omega⟩
@@ -245,41 +246,41 @@ theorem prefixWeight_prefix (n : Nat) (hn : n≤L.branch.k) :
       change A.cycle.prefix (n+1)=A.cycle.prefix n+
         ((actualMixedFan P L i).bbi P).length at hs
       have hrow := A.prefixWeight_row P i ((actualMixedFan P L i).bbi P).length (le_refl _)
-      have hend : Census.capPrefix (A.fan P i) ((actualMixedFan P L i).bbi P).length=
-          Census.fanWeight (A.fan P i) := by
-        simpa only [A.fan_length P] using Census.capPrefix_last (A.fan P i)
+      have hend : DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) ((actualMixedFan P L i).bbi P).length=
+          DiskCovering.N18.Lower.Classification.Census.fanWeight (A.fan P i) := by
+        simpa only [A.fan_length P] using DiskCovering.N18.Lower.Classification.Census.capPrefix_last (A.fan P i)
       rw [hend] at hrow
-      have hfan := Census.fanPrefix_step (A.fans P)
+      have hfan := DiskCovering.N18.Lower.Classification.Census.fanPrefix_step (A.fans P)
         ⟨n,by rw [A.fans_length P]; omega⟩
       rw [A.fans_get P i] at hfan
       change Census.CapFanGuardCount.fanPrefix (A.fans P) (n+1)=
-        Census.CapFanGuardCount.fanPrefix (A.fans P) n+Census.fanWeight (A.fan P i) at hfan
+        Census.CapFanGuardCount.fanPrefix (A.fans P) n+DiskCovering.N18.Lower.Classification.Census.fanWeight (A.fan P i) at hfan
       calc
         (A.rooted P).prefixWeight (A.cycle.prefix (n+1))=
             (A.rooted P).prefixWeight
               (A.cycle.prefix n+((actualMixedFan P L i).bbi P).length) := by rw [hs]
-        _=(A.rooted P).prefixWeight (A.cycle.prefix n)+Census.fanWeight (A.fan P i) := hrow
-        _=Census.CapFanGuardCount.fanPrefix (A.fans P) n+Census.fanWeight (A.fan P i) := by
+        _=(A.rooted P).prefixWeight (A.cycle.prefix n)+DiskCovering.N18.Lower.Classification.Census.fanWeight (A.fan P i) := hrow
+        _=Census.CapFanGuardCount.fanPrefix (A.fans P) n+DiskCovering.N18.Lower.Classification.Census.fanWeight (A.fan P i) := by
           rw [ih (by omega)]
         _=Census.CapFanGuardCount.fanPrefix (A.fans P) (n+1) := hfan.symm
 
 theorem prefixWeight_local (i : Fin L.branch.k) (j : Nat)
     (hj : j≤((actualMixedFan P L i).bbi P).length) :
     (A.rooted P).prefixWeight (A.cycle.prefix i.val+j)=
-      Census.CapFanGuardCount.fanPrefix (A.fans P) i.val+Census.capPrefix (A.fan P i) j := by
+      Census.CapFanGuardCount.fanPrefix (A.fans P) i.val+DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) j := by
   rw [A.prefixWeight_row P i j hj,A.prefixWeight_prefix P i.val (Nat.le_of_lt i.isLt)]
 
-theorem total : Census.totalWeight (A.fans P)=P.boundary.count := by
+theorem total : DiskCovering.N18.Lower.Classification.Census.totalWeight (A.fans P)=P.boundary.count := by
   have h := (A.rooted P).prefixWeight_total (L.boundary_branches P)
   change (A.rooted P).prefixWeight A.cycle.count=P.boundary.count at h
   rw [← A.cycle.prefix_last,A.prefixWeight_prefix P L.branch.k (le_refl _)] at h
-  have hlast := Census.fanPrefix_last (A.fans P)
+  have hlast := DiskCovering.N18.Lower.Classification.Census.fanPrefix_last (A.fans P)
   rw [A.fans_length P] at hlast
   exact hlast.symm.trans h
 
 theorem fan_weight_le_total (i : Fin L.branch.k) :
-    Census.fanWeight (A.fan P i)≤P.boundary.count := by
-  have h := Census.fan_weight_le_total (A.fan_mem P i)
+    DiskCovering.N18.Lower.Classification.Census.fanWeight (A.fan P i)≤P.boundary.count := by
+  have h := DiskCovering.N18.Lower.Classification.Census.fan_weight_le_total (A.fan_mem P i)
   rwa [A.total P] at h
 
 /-- Every local owner, including the endpoint of an empty or terminal
@@ -290,7 +291,7 @@ theorem owner_position (i : Fin L.branch.k)
     (actualMixedFan P L i).ownerPath P j=
       P.ownerIndex (ownerPosition P (A.start P) (A.reversed P)
         (Census.CapFanGuardCount.fanPrefix (A.fans P) i.val+
-          Census.capPrefix (A.fan P i) j.val)) := by
+          DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) j.val)) := by
   have hj : j.val≤((actualMixedFan P L i).bbi P).length := by have := j.isLt; omega
   have ht : A.cycle.prefix i.val+j.val≤(A.rooted P).length :=
     A.cycle.local_position_le_count P i j.val hj
@@ -329,9 +330,9 @@ theorem cap_first (i : Fin L.branch.k)
       P.ownerIndex (ownerPosition P (A.start P) (A.reversed P)
         (if A.reversed P then
           (Census.CapFanGuardCount.fanPrefix (A.fans P) i.val+
-            Census.capPrefix (A.fan P i) j.val)+Census.capWeight (A.decoration P i j).cap
+            DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) j.val)+DiskCovering.N18.Lower.Classification.Census.capWeight (A.decoration P i j).cap
         else Census.CapFanGuardCount.fanPrefix (A.fans P) i.val+
-          Census.capPrefix (A.fan P i) j.val)) := by
+          DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) j.val)) := by
   have hc := (A.rooted P).cap_start (L.boundary_branches P) (A.cycle.globalIndex i j)
   have hfirst : ((A.rooted P).cap (A.cycle.globalIndex i j)).first=
       (A.decoration P i j).first.val := by
@@ -358,14 +359,14 @@ theorem cap_first (i : Fin L.branch.k)
           (actualMixedFan P L i).ownerPath P j.succ := by
         apply Fin.ext
         simpa [hr] using hc
-      have hs := Census.capPrefix_step (A.fan P i)
+      have hs := DiskCovering.N18.Lower.Classification.Census.capPrefix_step (A.fan P i)
         ⟨j.val,by rw [A.fan_length P]; exact j.isLt⟩
-      rw [A.fan_get P,Census.orientCap_weight] at hs
-      change Census.capPrefix (A.fan P i) (j.val+1)=
-        Census.capPrefix (A.fan P i) j.val+Census.capWeight (A.decoration P i j).cap at hs
+      rw [A.fan_get P,DiskCovering.N18.Lower.Classification.Census.orientCap_weight] at hs
+      change DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) (j.val+1)=
+        DiskCovering.N18.Lower.Classification.Census.capPrefix (A.fan P i) j.val+DiskCovering.N18.Lower.Classification.Census.capWeight (A.decoration P i j).cap at hs
       rw [hf,A.owner_position P i j.succ]
       simp [hr,Fin.val_succ,hs,Nat.add_assoc]
 
 end ActualCapPlacement
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

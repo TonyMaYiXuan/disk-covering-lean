@@ -6,15 +6,16 @@ public import DiskCovering.N25.Lower.Classification.B14FaceBudget
 
 @[expose] public section
 
-namespace DiskCovering.N25.Classification.B14SatelliteForm
+namespace DiskCovering.N25.Lower.Classification.B14SatelliteForm
+open DiskCovering.Geometry.Basic (cross sqNorm)
 
-open B14OrientedForm
+open DiskCovering.N25.Lower.Classification.B14OrientedForm
 open scoped BigOperators
 abbrev I := Fin 14
 abbrev V := Fin 29
 abbrev T := Terms 29
-abbrev R2 := B14Budget.radiusSq
-abbrev A := B14Budget.faceCap
+abbrev R2 := DiskCovering.N25.Lower.Classification.B14Budget.radiusSq
+abbrev A := DiskCovering.N25.Lower.Classification.B14Budget.faceCap
 def Z (i : I) : V := ⟨i.val,by omega⟩
 def O (i : I) : V := ⟨14+i.val,by omega⟩
 def X : V := 28
@@ -53,7 +54,7 @@ def label : Rule → Nat
   | .edgePrice => 46
 
 def source (m : I) (q : Array Int) (r : Rule) : Item 29 :=
-  let price := B14Budget.price q (label r)
+  let price := DiskCovering.N25.Lower.Classification.B14Budget.price q (label r)
   match r with
   | .first i => ⟨[(1,.rod (Z i) (O i))],R2,false,price⟩
   | .last i => ⟨[(1,.rod (Z i) (O (i+1)))],R2,false,price⟩
@@ -86,15 +87,15 @@ private theorem sum_fin (f : I → ℝ) : ((List.finRange 14).map f).sum=∑ i,f
   rw [←List.toFinset_finRange,←List.sum_toFinset _ (List.nodup_finRange 14)]
 
 theorem cycle_eval (v : I → V) (z : V → Point) :
-    eval z (cycle v)=CircleAnchorArea.area (fun i : I => i+1) (fun i => z (v i)) := by
+    eval z (cycle v)=DiskCovering.Energy.Analytic.CircleAnchorArea.area (fun i : I => i+1) (fun i => z (v i)) := by
   rw [cycle,edges,List.map_map,eval_map,sum_fin]
-  simp only [Function.comp_apply,Atom.eval,Rat.cast_div,Rat.cast_one,Rat.cast_ofNat,
-    CircleAnchorArea.area,Finset.mul_sum]
+  simp only [Function.comp_apply,B14OrientedForm.Atom.eval,Rat.cast_div,Rat.cast_one,Rat.cast_ofNat,
+    DiskCovering.Energy.Analytic.CircleAnchorArea.area,Finset.mul_sum]
 
 theorem obj_eval (z : V → Point) : eval z obj=
-    ∑ i : I,(DiskCovering.cross (z (Z i)) (z (Z (i+1)))/2+sqDist (z (Z i)) (z (Z (i+1)))/5) := by
+    ∑ i : I,(DiskCovering.Geometry.Basic.cross (z (Z i)) (z (Z (i+1)))/2+sqDist (z (Z i)) (z (Z (i+1)))/5) := by
   rw [obj,eval_append,cycle_eval,eval_map,sum_fin]
-  simp only [Atom.eval,Rat.cast_inv,Rat.cast_ofNat,CircleAnchorArea.area,
+  simp only [B14OrientedForm.Atom.eval,Rat.cast_inv,Rat.cast_ofNat,DiskCovering.Energy.Analytic.CircleAnchorArea.area,
     Finset.mul_sum,Finset.sum_add_distrib,div_eq_mul_inv,one_mul,mul_comm]
  
 theorem prefix_card (m : I) (hm : m=2 ∨ m=3) : (chargedIndices m).card=m.val := by
@@ -107,15 +108,15 @@ theorem prefix_lt (m : I) (hm : m=2 ∨ m=3) {i : I} (hi : i∈chargedIndices m)
     decide +kernel
 
 theorem area_gap (m : I) (hm : m=2 ∨ m=3) (z : V → Point) (y : Point) :
-    eval z (gap m)=(∑ i∈chargedIndices m,B14FaceBudget.triple (z (O i)) (z (O (i+1))) y)+
-      B14FaceBudget.triple (z X) (z (O 0)) y+B14FaceBudget.triple (z (O m)) (z X) y := by
+    eval z (gap m)=(∑ i∈chargedIndices m,DiskCovering.N25.Lower.Classification.B14FaceBudget.triple (z (O i)) (z (O (i+1))) y)+
+      DiskCovering.N25.Lower.Classification.B14FaceBudget.triple (z X) (z (O 0)) y+DiskCovering.N25.Lower.Classification.B14FaceBudget.triple (z (O m)) (z X) y := by
   have h32 : (3 : I) ≠ 2 := by decide
   have h12 : (1 : I) + 1 = 2 := by decide
   have h23 : (2 : I) + 1 = 3 := by decide
   have h0 : (0 : I) ∉ ({1,2} : Finset I) := by decide
   have h1 : (1 : I) ∉ ({2} : Finset I) := by decide
   rcases hm with rfl | rfl <;>
-    norm_num [h32,h12,h23,gap,edges,eval,Atom.eval,chargedIndices,B14FaceBudget.triple,cross,
+    norm_num [h32,h12,h23,gap,edges,eval,B14OrientedForm.Atom.eval,chargedIndices,DiskCovering.N25.Lower.Classification.B14FaceBudget.triple,cross,
       Finset.sum_insert h0,Finset.sum_insert h1] <;> ring
 
 theorem priced_eval (m : I) (z : V → Point) : eval z (priced m)=eval z (left m)-
@@ -132,7 +133,7 @@ theorem priced_eval (m : I) (z : V → Point) : eval z (priced m)=eval z (left m
     · simp [hi]
       ring
   change eval z (left m)+(∑ i : I,_) = _
-  simp only [Atom.eval,h,Finset.sum_neg_distrib,sub_eq_add_neg]
+  simp only [B14OrientedForm.Atom.eval,h,Finset.sum_neg_distrib,sub_eq_add_neg]
 
 structure Data (m : I) (x : V → Point) : Prop where
   startRod : ∀ i : I, sqDist (x (Z i)) (x (O i))≤(R2:ℝ)
@@ -145,16 +146,16 @@ structure Data (m : I) (x : V → Point) : Prop where
   pricedRemaining : eval x (priced m)≤18*(A:ℝ)+(14-(m.val:ℝ))*(5731/5000)*(R2:ℝ)
 
 private theorem data_realized {m : I} {x : V → Point} (D : Data m x)
-    (q : Array Int) (r : Rule) : Item.Realized x (source m q r) := by
+    (q : Array Int) (r : Rule) : B14OrientedForm.Item.Realized x (source m q r) := by
   cases r with
-  | first i => simpa [Item.Realized,source,eval,Atom.eval] using D.startRod i
-  | last i => simpa [Item.Realized,source,eval,Atom.eval] using D.endRod i
-  | norm i => simpa [Item.Realized,source,eval,Atom.eval] using D.units i
-  | xfirst => simpa [Item.Realized,source,eval,Atom.eval] using D.bridgeFirst
-  | xlast => simpa [Item.Realized,source,eval,Atom.eval] using D.bridgeLast
-  | all => simpa [Item.Realized,source] using D.allFaces
-  | unpaid => simpa [Item.Realized,source] using D.remainingFaces
-  | edgePrice => simpa [Item.Realized,source] using D.pricedRemaining
+  | first i => simpa [B14OrientedForm.Item.Realized,source,eval,B14OrientedForm.Atom.eval] using D.startRod i
+  | last i => simpa [B14OrientedForm.Item.Realized,source,eval,B14OrientedForm.Atom.eval] using D.endRod i
+  | norm i => simpa [B14OrientedForm.Item.Realized,source,eval,B14OrientedForm.Atom.eval] using D.units i
+  | xfirst => simpa [B14OrientedForm.Item.Realized,source,eval,B14OrientedForm.Atom.eval] using D.bridgeFirst
+  | xlast => simpa [B14OrientedForm.Item.Realized,source,eval,B14OrientedForm.Atom.eval] using D.bridgeLast
+  | all => simpa [B14OrientedForm.Item.Realized,source] using D.allFaces
+  | unpaid => simpa [B14OrientedForm.Item.Realized,source] using D.remainingFaces
+  | edgePrice => simpa [B14OrientedForm.Item.Realized,source] using D.pricedRemaining
 
 theorem exclude {m : I} {q : Array Int} (h : check m q=true)
     (x : V → Point) (D : Data m x) (anchor : (359/100:ℝ)<eval x obj) : False := by
@@ -167,4 +168,4 @@ theorem exclude {m : I} {q : Array Int} (h : check m q=true)
   linarith only [bound,anchor]
 
 end
-end DiskCovering.N25.Classification.B14SatelliteForm
+end DiskCovering.N25.Lower.Classification.B14SatelliteForm

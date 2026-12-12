@@ -5,11 +5,11 @@ meta import DiskCovering.N11.Lower.Candidate.SixthData
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Candidate.ProofTasks
 
 theorem actualRods11_check :
-    CandidateSixthSchema11.checkRods CandidateSixthData11.actual = true := by
+    DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11.checkRods DiskCovering.N11.Lower.Candidate.CandidateSixthData11.actual = true := by
   native_decide
 
 
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Candidate.ProofTasks

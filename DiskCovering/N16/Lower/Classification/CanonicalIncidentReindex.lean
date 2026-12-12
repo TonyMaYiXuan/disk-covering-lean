@@ -9,11 +9,12 @@ public import DiskCovering.N16.Lower.Classification.AlignedSites
 /-! Transport the actual raw incident-face sets to canonical face rows of
 the same rotated and anchor-aligned 16-center configuration. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -71,4 +72,4 @@ theorem CyclicBoundaryOwnerWalk.canonical_incident_faces_reindex
     exact Finset.mem_image.mpr ⟨s, Finset.mem_filter.mpr ⟨hsface, hsmem⟩, hvertices⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -11,9 +11,10 @@ radial profile and the full lifted span refer to the original point and
 the original pair of anchors.  No fixed-point radius loss is promoted
 to a uniform angular-capacity saving.
 -/
-namespace DiskCovering.N23.Geometry.TwoAnchorRadialProfile
+namespace DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 def radialLower (r δ : ℝ) : ℝ :=
@@ -81,4 +82,4 @@ theorem radius_ge_of_profile {p : Point} {r δ b : ℝ}
   hb.trans (radial_bounds hquad).1
 
 end
-end DiskCovering.N23.Geometry.TwoAnchorRadialProfile
+end DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile

@@ -15,7 +15,7 @@ on individual resources: the complement is charged using only its upper
 bound.  Geometric applications supply those bounds separately.
 -/
 
-namespace DiskCovering.FiniteArcBudget
+namespace DiskCovering.N17.Lower.Geometry.FiniteArcBudget
 
 open scoped BigOperators
 
@@ -68,4 +68,4 @@ theorem two_blocks {α : Type*} [DecidableEq α]
   nlinarith
 
 
-end DiskCovering.FiniteArcBudget
+end DiskCovering.N17.Lower.Geometry.FiniteArcBudget

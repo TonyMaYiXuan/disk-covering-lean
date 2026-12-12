@@ -12,9 +12,10 @@ tip; the two endpoints of its chord are actual supports and force that
 chord to be an entire one-step fan.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -118,4 +119,4 @@ theorem fourteen_seven_actual_annulus (hB : D.B=14) (hk : C.cycle.length=7) :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

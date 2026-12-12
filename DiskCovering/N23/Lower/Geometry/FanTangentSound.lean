@@ -7,9 +7,9 @@ public import DiskCovering.N23.Lower.Geometry.FanFootprint
 
 /-! Complete-domain soundness for one fixed rational tangent. The
 certificate encloses its value, derivative and whole error rectangle. -/
-namespace DiskCovering.N23.Geometry.FanTangent
+namespace DiskCovering.N23.Lower.Geometry.FanTangent
 
-open _root_.DiskCovering.Interval SupportCapacity.TangentCertificate FanFootprint
+open Exact.Interval Energy.SupportCapacity.TangentCertificate DiskCovering.N23.Lower.Geometry.FanFootprint
 noncomputable section
 
 theorem sin_contains {d : Certificate} (h : check d = true) :
@@ -39,7 +39,7 @@ theorem radical_contains {d : Certificate} (h : check d = true) :
   obtain ⟨_,_,_,_,_,hs,hr,_⟩ := facts h
   have hsq := nonnegativePowBounds_contains (by linarith : (0 : ℚ) ≤ d.sinAnchor.lo)
     (sin_contains h) 2
-  apply Interval.sqrt hr
+  apply Exact.Interval.sqrt hr
   simpa only [radicalArgument,sineSquare,Rat.cast_ofNat,Rat.cast_one,mul_comm] using
     subBounds_contains (scaleBounds_contains hsq 49) (pointBounds_contains 1)
 
@@ -97,4 +97,4 @@ theorem affine_bound {d : Certificate} (h : check d = true) {x : ℝ}
   nlinarith only [htan,hv,herr,hbR]
 
 end
-end DiskCovering.N23.Geometry.FanTangent
+end DiskCovering.N23.Lower.Geometry.FanTangent

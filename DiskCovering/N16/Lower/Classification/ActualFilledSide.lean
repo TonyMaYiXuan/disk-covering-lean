@@ -7,7 +7,7 @@ public import DiskCovering.N16.Lower.Classification.ActualCycleFilling
 /-! The F₂ coefficients of the actual filling identify a real face
 subfamily with exactly the same boundary chain on every original edge. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -38,4 +38,4 @@ theorem actualFilledFaces_boundary {m : ℕ} {centers : Fin m → Point}
       simpa only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul] using h
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -14,10 +14,11 @@ vertex then propagates across its entire actual link, contradicting an
 actual III face at that vertex.  No annulus or cap decomposition is assumed.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -83,13 +84,13 @@ theorem consecutive_circleSupport_complement (i : Fin L.branch.k) :
       (L.circleSupport P i).val := by
   let e₀ := s(L.circle.vertex ((finRotate L.branch.k).symm i),L.circle.vertex i)
   let e₁ := s(L.circle.vertex i,L.circle.vertex (finRotate L.branch.k i))
-  apply FiniteLinkIncidence.two_boundary_faces_reachable
+  apply Geometry.FiniteComplex.FiniteLinkIncidence.two_boundary_faces_reachable
     (fun e : Sym2 (Vertex P) => L.circle.vertex i∈e) (complementIncident P)
     e₀ e₁ _ _ (by simp [e₀]) (by simp [e₁])
-  · refine ⟨IsMixed.not_III P (L.circleSupport P _).property,?_⟩
+  · refine ⟨DiskCovering.N18.Lower.Classification.ActualDisk.IsMixed.not_III P (L.circleSupport P _).property,?_⟩
     simpa only [e₀,(finRotate L.branch.k).apply_symm_apply] using
       L.circleSupport_incident P ((finRotate L.branch.k).symm i)
-  · exact ⟨IsMixed.not_III P (L.circleSupport P i).property,L.circleSupport_incident P i⟩
+  · exact ⟨DiskCovering.N18.Lower.Classification.ActualDisk.IsMixed.not_III P (L.circleSupport P i).property,L.circleSupport_incident P i⟩
   · exact complement_local_edge_card P (L.circle.vertex i)
   · intro e he hs
     exact L.complement_incidence_one_or_two P (L.circle_vertex_inner P i) e he hs
@@ -153,7 +154,7 @@ theorem circleSupport_reachable (i j : Fin L.branch.k) :
   let n := L.branch.k-i.val+j.val
   have hn : (finRotate L.branch.k : Fin L.branch.k → Fin L.branch.k)^[n] i=j := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_iterate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     have heq : i.val+n=L.branch.k+j.val := by dsimp [n]; omega
     rw [heq,Nat.add_mod_left,Nat.mod_eq_of_lt j.isLt]
   simpa only [hn] using hseq n
@@ -190,7 +191,7 @@ theorem mixed_reaches_BII (f : MixedFace P) :
         apply hne
         exact ha.symm.trans (congrArg Subtype.val hab)
   obtain ⟨g,hg,_⟩ := htransport q hpath
-  exact IsMixed.not_III P g.property (hg.symm ▸ hqIII)
+  exact DiskCovering.N18.Lower.Classification.ActualDisk.IsMixed.not_III P g.property (hg.symm ▸ hqIII)
 
 theorem mixed_connected : (mixedGraph P).Connected := by
   let i : Fin L.branch.k := ⟨0,by have h := L.circle_length_ge_five P; omega⟩
@@ -209,9 +210,9 @@ theorem mixed_cycle (L : RawInnerLabeling P) :
     ∃ xs : List (MixedFace P), xs.Nodup ∧ 3≤xs.length ∧
       (∀ f : MixedFace P, f∈xs) ∧ ∀ f g : MixedFace P,
         (mixedGraph P).Adj f g ↔
-          s(f,g)∈(FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2)) :=
-  FiniteLinkOrder.exists_ordered_cycle_of_degree_two (mixedGraph P)
+          s(f,g)∈(Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2)) :=
+  Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_cycle_of_degree_two (mixedGraph P)
     (L.mixed_connected P) (mixed_degree_two P)
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

@@ -15,11 +15,13 @@ calculation at every outer switch is unnecessary.  The sign is retained
 until the nonzero-winding conclusion, where either sign suffices.
 -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
+open Geometry.Basic (length sqNorm vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.AngleIncrement
-open DiskCovering.FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi
+open Geometry.Basic.AngleIncrement
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -221,4 +223,4 @@ theorem inner_boundary_angle_nonzero :
   rcases hw with hw | hw <;> rw [heq] at hw <;> rw [hw] <;> nlinarith [Real.pi_pos]
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

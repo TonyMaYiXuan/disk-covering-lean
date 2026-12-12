@@ -7,8 +7,8 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 
 /-! Generated exact coefficient polynomials, independently verified below
 by polynomial identities. All lists are in increasing powers of R. -/
-namespace DiskCovering.N23.Candidate.ChebyshevInput
-open DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Candidate.ChebyshevInput
+open Exact.Interval
 
 noncomputable def eval : List ℚ → ℝ → ℝ
   | [], _ => 0
@@ -67,21 +67,21 @@ def sinPower : Fin 7 → List ℚ := ![[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
 
 theorem cosCheb_eq (j : Fin 13) (R : ℝ) :
-    eval (cosCheb j) R = Chebyshev.cosCoefficient R j := by
-  fin_cases j <;> norm_num [cosCheb, eval, Chebyshev.cosCoefficient] <;> ring
+    eval (cosCheb j) R = DiskCovering.N23.Lower.Candidate.Chebyshev.cosCoefficient R j := by
+  fin_cases j <;> norm_num [cosCheb, eval, DiskCovering.N23.Lower.Candidate.Chebyshev.cosCoefficient] <;> ring
 
 theorem sinCheb_eq (j : Fin 13) (R : ℝ) :
-    eval (sinCheb j) R = Chebyshev.sinCoefficient R j := by
-  fin_cases j <;> norm_num [sinCheb, eval, Chebyshev.sinCoefficient] <;> ring
+    eval (sinCheb j) R = DiskCovering.N23.Lower.Candidate.Chebyshev.sinCoefficient R j := by
+  fin_cases j <;> norm_num [sinCheb, eval, DiskCovering.N23.Lower.Candidate.Chebyshev.sinCoefficient] <;> ring
 
 theorem cosPower_eq (j : Fin 7) (R : ℝ) :
-    eval (cosPower j) R = Chebyshev.cosPower R j := by
-  fin_cases j <;> norm_num [cosPower, eval, Chebyshev.cosPower,
-    Chebyshev.cosCoefficient] <;> ring
+    eval (cosPower j) R = DiskCovering.N23.Lower.Candidate.Chebyshev.cosPower R j := by
+  fin_cases j <;> norm_num [cosPower, eval, DiskCovering.N23.Lower.Candidate.Chebyshev.cosPower,
+    DiskCovering.N23.Lower.Candidate.Chebyshev.cosCoefficient] <;> ring
 
 theorem sinPower_eq (j : Fin 7) (R : ℝ) :
-    eval (sinPower j) R = Chebyshev.sinPower R j := by
-  fin_cases j <;> norm_num [sinPower, eval, Chebyshev.sinPower,
-    Chebyshev.sinCoefficient] <;> ring
+    eval (sinPower j) R = DiskCovering.N23.Lower.Candidate.Chebyshev.sinPower R j := by
+  fin_cases j <;> norm_num [sinPower, eval, DiskCovering.N23.Lower.Candidate.Chebyshev.sinPower,
+    DiskCovering.N23.Lower.Candidate.Chebyshev.sinCoefficient] <;> ring
 
-end DiskCovering.N23.Candidate.ChebyshevInput
+end DiskCovering.N23.Lower.Candidate.ChebyshevInput

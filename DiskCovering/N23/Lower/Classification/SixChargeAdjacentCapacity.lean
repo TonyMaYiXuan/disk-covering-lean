@@ -11,9 +11,10 @@ public import DiskCovering.N23.Lower.Classification.R1OwnerBudget
 faces keep their actual mate ports and one phase each. No scalar term
 later added to an inequality is counted as an original face or charge.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -121,7 +122,7 @@ theorem sum_six (v : Fin 6→ℝ) :
 
 /-- All six original charge arcs occur exactly once. -/
 theorem charge_arc_sum (hz : ShellNeighbors D S) :
-    (∑ c : Charge D S,D.arc (chargeOwner D S hz c))=∑ i : Fin 6,C.arcs hz i := by
+    (∑ c : Charge D S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))=∑ i : Fin 6,C.arcs hz i := by
   have hc:=port_cost_sum D S hz (fun a=>a)
   have hs:=Equiv.sum_comp C.face (fun f : Face D S=>
     if normal D S f then portArc D S hz (f,0) else
@@ -160,9 +161,9 @@ theorem priced_demand_of_patch_bounds (hz : ShellNeighbors D S) {η b0 b1 : ℝ}
     1≤pricedEnvelope .E U η (C.arcs hz 0)+pricedEnvelope .E U η (C.arcs hz 1)+
       b0+b1+η*(∑ i : Fin 4,C.phases i) := by
   have hd:=C.capacity_demand_of_patch_bounds hz h0 h1
-  have hE0:=Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have hE0:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (C.arcs_mem hz 0) hη (C.phases_mem 2)
-  have hE1:=Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have hE1:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (C.arcs_mem hz 1) hη (C.phases_mem 3)
   rw [sum_four]
   nlinarith only [hd,hE0,hE1]
@@ -170,4 +171,4 @@ theorem priced_demand_of_patch_bounds (hz : ShellNeighbors D S) {η b0 b1 : ℝ}
 end SixChargeAdjacentCycle
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

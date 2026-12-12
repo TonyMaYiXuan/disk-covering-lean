@@ -6,14 +6,14 @@ public import DiskCovering.N26.Lower.B15.K10.Core.Projection
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineStars
+namespace DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars
 
-open B16Caps.Fans B16Uniform B16Uniform.Census B16Ring B16Ring.Metric Candidate Classification.Uniform
-open B15TenCore.PinEnvelope TrialCurrent
-open Exact.IntegerDifferenceClosure
+open Caps.Residual.B16Caps.Fans Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric DiskCovering.N26.Lower.Candidate Classification.Uniform
+open B15.K10.Core.Residual.B15TenCore.PinEnvelope DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent
+open DiskCovering.Exact.Root.IntegerDifferenceClosure
 open scoped BigOperators
 
-abbrev Band := B15TenCore.Projection.Band
+abbrev Band := B15.K10.Core.Residual.B15TenCore.Projection.Band
 abbrev EdgeIx := Fin 64
 abbrev X := Fin 296
 def xCoord (v : Vertex) : X := ⟨2*v.val,by omega⟩
@@ -45,14 +45,14 @@ structure System where
 def System.mat (s : System) := closed s.faces
 def System.band (s : System) (i : Anchor) := s.bands[i.val]?.getD default
 def System.edge (s : System) (e : EdgeIx) := s.edges[e.val]?.getD (0,0)
-def System.packet (s : System) : B16Spatial.System := ⟨s.faces,#[]⟩
+def System.packet (s : System) : Spatial.Residual.B16Spatial.System := ⟨s.faces,#[]⟩
 def System.mid (s : System) := ∑ i : Anchor,(s.band i).pin.mid
 def System.edgeFor (s : System) (a b : Center) : EdgeIx :=
   ((List.finRange 64).find? fun e => decide (s.edge e=(a,b) ∨ s.edge e=(b,a))).getD 0
 
 def Form.edgesOK (s : System) : Form → Bool
-  | .rod r k => (B16Spatial.Constraint.rod r (B16Spatial.axes k)).ok s.packet.packet s.mat
-  | .dir e k => decide (e.val<s.edges.size) && (B16Spatial.axes k).ok
+  | .rod r k => (Spatial.Residual.B16Spatial.Constraint.rod r (Spatial.Residual.B16Spatial.axes k)).ok s.packet.packet s.mat
+  | .dir e k => decide (e.val<s.edges.size) && (Spatial.Residual.B16Spatial.axes k).ok
   | .tangent e _ => decide (e.val<s.edges.size)
   | .box e _ => decide (e.val<s.edges.size)
   | .star v => decide (s.faces.toFinset.card=34) && ((List.finRange 26).all fun j =>
@@ -63,7 +63,7 @@ def Form.edgesOK (s : System) : Form → Bool
 
 def Form.row (s : System) : Form → Row 296
   | .rod r k =>
-    let t := (B16Spatial.Constraint.rod r (B16Spatial.axes k)).row
+    let t := (Spatial.Residual.B16Spatial.Constraint.rod r (Spatial.Residual.B16Spatial.axes k)).row
     ⟨t.terms.map (fun z => (liftCoord z.1,z.2)),t.bound⟩
   | .pin k i =>
     let b := s.band i
@@ -82,7 +82,7 @@ def Form.row (s : System) : Form → Row 296
     ⟨(List.finRange 16).map fun i => (zCoord i,if neg then -grid else grid),
      ⌈(grid:ℚ)*(if neg then s.mid-15/2 else 15/2-s.mid)⌉⟩
   | .dir e k =>
-    let a := B16Spatial.axes k
+    let a := Spatial.Residual.B16Spatial.axes k
     let sites := s.edge e
     ⟨terms (siteIx sites.1) a.x a.y ++ terms (siteIx sites.2) (-a.x) (-a.y) ++
         [(dCoord e,-(a.size:ℤ))],0⟩
@@ -98,7 +98,7 @@ def Form.row (s : System) : Form → Row 296
        (fun j => (aCoord (s.edgeFor i j),-grid)),-grid⟩
 
 def Form.edgesOKWith (s : System) (mat : Array (Array Int)) : Form → Bool
-  | .rod r k => (B16Spatial.Constraint.rod r (B16Spatial.axes k)).ok s.packet.packet mat
+  | .rod r k => (Spatial.Residual.B16Spatial.Constraint.rod r (Spatial.Residual.B16Spatial.axes k)).ok s.packet.packet mat
   | f => f.edgesOK s
 
 def Form.rowWith (s : System) (mat : Array (Array Int)) (mid : Rat) : Form → Row 296
@@ -124,7 +124,7 @@ def System.valid (s : System) : Bool :=
       p.check && decide (p.mid-p.width≤lowerAngle s.mat i ∧ upperAngle s.mat i≤p.mid+p.width))) &&
    (s.edges.all (fun e => decide (e.2∈adjacentLabels s.faces e.1)) &&
    (s.rows.toList.all (fun x => x.1.edgesOK s) &&
-    TrialCurrent.check (fun j : Fin s.rows.size => s.rows[j].1.row s) (fun _ => 1) s.weights)))
+    DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.check (fun j : Fin s.rows.size => s.rows[j].1.row s) (fun _ => 1) s.weights)))
 
 /-- Reuse the closure matrix across every angular gate and priced row. -/
 def System.validCached (s : System) : Bool :=
@@ -138,11 +138,11 @@ def System.validCached (s : System) : Bool :=
       p.check && decide (p.mid-p.width≤lowerAngle mat i ∧ upperAngle mat i≤p.mid+p.width))) &&
    (s.edges.all (fun e => decide (e.2∈adjacentLabels s.faces e.1)) &&
    (s.rows.toList.all (fun x => x.1.edgesOKWith s mat) &&
-    TrialCurrent.check prices.get (fun _ => 1) s.weights)))
+    DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.check prices.get (fun _ => 1) s.weights)))
 
 @[csimp] theorem System.valid_eq_cached : System.valid = System.validCached := by
   funext s
-  simp only [System.valid, System.validCached, FiniteTable.vector_get_ofFn,
+  simp only [System.valid, System.validCached, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,
     Form.rowWith_eq, Form.edgesOKWith_eq]
 
-end DiskCovering.N26.Residual.B16NineStars
+end DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars

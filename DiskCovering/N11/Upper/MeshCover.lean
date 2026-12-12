@@ -4,7 +4,10 @@ public import DiskCovering.N11.Upper.Regions
 
 @[expose] public section
 
-namespace DiskCovering.N11
+namespace DiskCovering.N11.Upper
+open Root (anchors anchors_reflection anchors_unit boundaryOrder candidateParameters lower radius_lt_one radius_positive)
+open Geometry.Basic (cross sector_triangle_or_cap vsmul)
+open Geometry.Circle (CircularCap mirror)
 noncomputable section
 
 private theorem anchor_left : anchors 4 = (-1,0) := by
@@ -82,7 +85,7 @@ theorem centers_cover_of_exact_facts (h : ExactUpperFacts) : covers 11 centers r
     have hca := (boundary_contacts h i 1).le
     have hcb := (boundary_contacts h (UpperInput.next i) 0).le
     simp only [boundaryPair,Fin.val_zero,Fin.val_one,ite_true] at hca hcb
-    exact CircularCap.distance_le ha hb
+    exact Geometry.Circle.CircularCap.distance_le ha hb
       (by nlinarith only [radius_positive,radius_lt_one]) hca hcb ht
 
 theorem radius_feasible_of_exact_facts (h : ExactUpperFacts) : feasible 11 radius :=
@@ -97,4 +100,4 @@ theorem optimalRadius_eq_of_exact_interface (h : ExactUpperFacts)
 
 
 end
-end DiskCovering.N11
+end DiskCovering.N11.Upper

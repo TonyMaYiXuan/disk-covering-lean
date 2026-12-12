@@ -10,7 +10,7 @@ the same point function. Consumers use these identities rather than unfold
 the representation of `position`. No injectivity or face nondegeneracy is
 required. Keeping this proof layer separate leaves pure source data and
 their numerical checks independent of role simplification. -/
-namespace DiskCovering.N27.Residual.Placement
+namespace DiskCovering.N27.Lower.Residual.Placement
 
 variable {actualCount : ℕ} (p : Placement actualCount) (C : Fin actualCount → Point)
 
@@ -40,4 +40,4 @@ theorem position_roles (v : Hub ⊕ ℕ) : p.position C v =
 @[simp] theorem position_center (i : ℕ) :
     p.position C (.inr i) = C (p.centerMap i) := rfl
 
-end DiskCovering.N27.Residual.Placement
+end DiskCovering.N27.Lower.Residual.Placement

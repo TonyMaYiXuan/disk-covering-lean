@@ -7,9 +7,9 @@ meta import DiskCovering.N21.Lower.Classification.MarkedLines
 
 /-! Finite gates and support lines for the marked resource budget. -/
 
-namespace DiskCovering.N21.Classification.MarkedResources
+namespace DiskCovering.N21.Lower.Classification.MarkedResources
 
-open Capacity
+open DiskCovering.N21.Lower.Classification.Capacity
 open scoped BigOperators
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
@@ -28,7 +28,7 @@ def intercept : CapacityKind → ℚ
 
 def budget {k K : ℕ} (B : ℕ) (owner : Fin k → Fin K) (q : Fin k) : ℚ :=
   (∑ j, intercept (codeKind owner q j))-
-    (1-((B-K : ℕ) : ℚ)*ScalarPointCertificate.rationalCap)
+    (1-((B-K : ℕ) : ℚ)*Capacity.ScalarPointCertificate.rationalCap)
 
 private def marked {k : ℕ} (q i : Fin k) : Prop := i = q ∨ finRotate k i = q
 
@@ -63,7 +63,7 @@ private theorem budget_bound {k K : ℕ} (B : ℕ) (hk : k = 6 ∨ k = 7)
     (owner : Fin k → Fin K) (ho : Function.Surjective owner) (q : Fin k) :
     budget B owner q ≤ (K : ℚ) * (9 / 100) +
       (k : ℚ) * (223881 / 1000000 - 9 / 100) - 2 * (41924 / 1000000) -
-      (1 - ((B - K : ℕ) : ℚ) * ScalarPointCertificate.rationalCap) := by
+      (1 - ((B - K : ℕ) : ℚ) * Capacity.ScalarPointCertificate.rationalCap) := by
   let fiber (j : Fin K) := Finset.univ.filter fun i => owner i = j
   have hkind (j : Fin K) : codeKind owner q j = fiberKind q (fiber j) := by
     have hunique : (∀ i i', owner i = j → owner i' = j → i = i') ↔
@@ -87,19 +87,19 @@ theorem b13_k6_checked : ∀ owner : Fin 7 → Fin 6, Function.Surjective owner 
     ∀ q, budget 13 owner q < 1 := by
   intro owner ho q
   refine (budget_bound 13 (Or.inr rfl) owner ho q).trans_lt ?_
-  norm_num [ScalarPointCertificate.rationalCap]
+  norm_num [Capacity.ScalarPointCertificate.rationalCap]
 
 theorem b13_k7_checked : ∀ owner : Fin 7 → Fin 7, Function.Surjective owner →
     ∀ q, budget 13 owner q < 1 := by
   intro owner ho q
   refine (budget_bound 13 (Or.inr rfl) owner ho q).trans_lt ?_
-  norm_num [ScalarPointCertificate.rationalCap]
+  norm_num [Capacity.ScalarPointCertificate.rationalCap]
 
 theorem b14_k6_checked : ∀ owner : Fin 6 → Fin 6, Function.Surjective owner →
     ∀ q, budget 14 owner q < 1 := by
   intro owner ho q
   refine (budget_bound 14 (Or.inl rfl) owner ho q).trans_lt ?_
-  norm_num [ScalarPointCertificate.rationalCap]
+  norm_num [Capacity.ScalarPointCertificate.rationalCap]
 
 theorem finite_gate (B k K : ℕ)
     (h : (B=13 ∧ k=7 ∧ (K=6 ∨ K=7)) ∨ (B=14 ∧ k=6 ∧ K=6))
@@ -114,13 +114,13 @@ theorem finite_gate (B k K : ℕ)
 theorem intercept_line (kind : CapacityKind) :
     CapacityLine kind 1 (intercept kind : ℝ) := by
   cases kind
-  · simpa [intercept] using SupportLines.b13F_line
-  · simpa [intercept] using SupportLines.b13G_line
-  · simpa [intercept] using MarkedLines.b13J_line
-  · convert MarkedLines.b13M_line using 1; norm_num [intercept]
+  · simpa [intercept] using Capacity.SupportLines.b13F_line
+  · simpa [intercept] using Capacity.SupportLines.b13G_line
+  · simpa [intercept] using Capacity.MarkedLines.b13J_line
+  · convert Capacity.MarkedLines.b13M_line using 1; norm_num [intercept]
   · intro a ha
-    have hh := SupportLines.b13G_line a
+    have hh := Capacity.SupportLines.b13G_line a
       (show capacityDomain .repeated a from ⟨ha.1, ha.2.1, by simp⟩)
     simpa [intercept, capacity] using hh
 
-end DiskCovering.N21.Classification.MarkedResources
+end DiskCovering.N21.Lower.Classification.MarkedResources

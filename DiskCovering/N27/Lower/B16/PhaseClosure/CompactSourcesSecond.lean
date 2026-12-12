@@ -9,9 +9,9 @@ meta import DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesAliases
 
 @[expose] public section
 
-namespace DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+namespace DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesExclusion
 
-private def secondKeys : Array Nat := DiskCovering.N27.Posterior.B16.Second.certified.val.toArray
+private def secondKeys : Array Nat := Posterior.Second.certified.val.toArray
 private def secondAddressPart00 : Array Nat := #[
   1933, 1933, 1933, 1933, 1933, 1933, 0, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933,
   1933, 1933, 1933, 1933, 1, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933, 1933,
@@ -202,19 +202,19 @@ private def secondAddress : Array Nat :=
     secondAddressPart12, secondAddressPart13].flatten
 
 private theorem second_lookup : ∀ i : Fin 2508,
-    (CompactSourcesAliases.secondAlias i).isSome = true ∨ secondKeys[secondAddress[i.val]?.getD 0]? = some i.val := by native_decide
+    (DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesAliases.secondAlias i).isSome = true ∨ secondKeys[secondAddress[i.val]?.getD 0]? = some i.val := by native_decide
 
 theorem second_excluded (i : Fin 2508) :
-    PairedSourceFamily.Excluded 15 (CompactSources.secondData i) (CompactSources.secondAuxiliary i) := by
-  cases h : CompactSourcesAliases.secondAlias i with
+    Residual.PhaseClosure.PairedSourceFamily.Excluded 15 (Residual.PhaseClosure.CompactSources.secondData i) (Residual.PhaseClosure.CompactSources.secondAuxiliary i) := by
+  cases h : DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesAliases.secondAlias i with
   | some j =>
-      have eqs := CompactSourcesAliases.second_alias_binding i j h
+      have eqs := DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesAliases.second_alias_binding i j h
       rw [eqs.1, eqs.2]
       intro R C hcount frame hframe source paths same
       exact first_excluded j C hcount frame hframe source paths same
   | none =>
       have hit := (second_lookup i).resolve_left (by simp [h])
       intro R C hcount frame hframe source paths same
-      exact DiskCovering.N27.Posterior.B16.Second.certified.property i (by simpa [secondKeys] using (Array.mem_of_getElem? hit)) C hcount frame hframe source paths same
+      exact Posterior.Second.certified.property i (by simpa [secondKeys] using (Array.mem_of_getElem? hit)) C hcount frame hframe source paths same
 
-end DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+end DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesExclusion

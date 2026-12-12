@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.Geometry
 
 /-! Real principal-angle cancellation for actual short-rod triangles. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (dot length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqDist_eq sqNorm sqNorm_nonneg vsub)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 private theorem point_ne_zero_of_short_rod {x b : Point} {r : ℝ}
     (hb : r^2 < sqNorm b) (hx : sqDist x b ≤ r^2) : x ≠ (0,0) := by
@@ -118,4 +119,4 @@ theorem boundary_supported_witness_far {q b p : Point} {r : ℝ}
   have hsq := length_sq p
   nlinarith [sq_nonneg (length p-r)]
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

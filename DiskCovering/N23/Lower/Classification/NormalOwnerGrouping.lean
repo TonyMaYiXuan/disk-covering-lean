@@ -12,9 +12,10 @@ quantities. A geometric constructor supplies the actual collision lemma;
 no matching, independently movable owner or duplicate arc is introduced.
 B14 and B15 constructors discharge that lemma from their original collars.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -259,8 +260,8 @@ theorem pair_right_owner (o : G.PairOwner) : G.normalOwner (G.pair o).right=o.va
   simp
 
 theorem pair_owner (o : G.PairOwner) : (G.pair o).owner=o.val := G.pair_left_owner o
-theorem pair_arc (o : G.PairOwner) : (G.pair o).arc=D.arc o.val :=
-  congrArg D.arc (G.pair_owner o)
+theorem pair_arc (o : G.PairOwner) : (G.pair o).arc=(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val :=
+  congrArg (Energy.Analytic.RadialStrictVoronoiCover.arc D) (G.pair_owner o)
 
 def pairFace (o : G.PairOwner) (k : Fin 2) : NormalFace D S:=
   ![(G.pair o).left,(G.pair o).right] k
@@ -373,7 +374,7 @@ theorem owner_sum (w : Fin D.B→ℝ) :
 /-- Every distinct physical owner arc is paid once. -/
 theorem owner_arc_lower :
     1-((D.B : ℝ)-(G.usedOwners.card : ℝ))*(gapCap : ℝ)≤
-      (∑ o : G.SingleOwner,D.arc o.val)+(∑ o : G.PairOwner,D.arc o.val) := by
+      (∑ o : G.SingleOwner,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val)+(∑ o : G.PairOwner,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val) := by
   rw [G.owner_sum]
   have h:=used_deficit_bound D S G.shell_neighbors
   change (∑ o∈G.usedOwners,ownerDeficit D o)≤(D.B : ℝ)*(gapCap : ℝ)-1 at h
@@ -421,27 +422,27 @@ theorem net_lower {η : ℝ} (hη : 0≤η) :
   have h:=mul_le_mul_of_nonneg_left (edgePhase_budget D S) hη
   linarith only [h]
 
-open Geometry.RepeatedNormalPriceInput
+open DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 
 theorem single_net_price (o : G.SingleOwner) :
-    G.singleNet (eta : ℝ) o≤(CE : ℝ)-D.arc o.val := by
+    G.singleNet (eta : ℝ) o≤(CE : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val := by
   have ht:=edgeTurn_le_edgeView D S (G.single o).val
   have hc:=normal_capacity D S (G.single o)
   have ho : D.supportOwner (normalIndex D S (G.single o).val (G.single o).property)=o.val :=
     G.single_owner o
   rw [ho] at hc
-  have hp:=Geometry.RepeatedNormalPriceInput.normal_bound CapacityBounds.maxArc_le_gapCap
+  have hp:=DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.normal_bound DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap
     (D.physical_arc o.val) (edgePhase_mem D S (G.single o).val)
-  change edgeView D S (G.single o).val≤E U (D.arc o.val)
+  change edgeView D S (G.single o).val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val)
     (edgePhase D S (G.single o).val) at hc
   unfold singleNet
   linarith only [ht,hc,hp]
 
 theorem pair_net_price (o : G.PairOwner) :
-    G.pairNet (eta : ℝ) o≤(CH : ℝ)-D.arc o.val := by
+    G.pairNet (eta : ℝ) o≤(CH : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val := by
   have hg:=(G.pair o).geometric_net_bound
     (show (0 : ℝ)≤(eta : ℝ) by norm_num [eta])
-  have hp:=Geometry.RepeatedNormalPriceInput.repeated_bound CapacityBounds.maxArc_le_gapCap
+  have hp:=DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.repeated_bound DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap
     (G.pair o).physical_arc (G.pair o).delta_mem
   rw [G.pair_arc] at hp
   rw [G.pair_arc] at hg
@@ -451,4 +452,4 @@ theorem pair_net_price (o : G.PairOwner) :
 end Data
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping

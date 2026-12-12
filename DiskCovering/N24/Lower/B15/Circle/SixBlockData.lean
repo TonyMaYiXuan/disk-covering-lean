@@ -5,29 +5,29 @@ meta import DiskCovering.N24.Lower.B15.Circle.SixBlockCell
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixBlockData
-open SupportCapacity Radial.SevenGapData SixBlockCell
+namespace DiskCovering.N24.Lower.B15.Circle.SixBlockData
+open Energy.SupportCapacity Radial.SevenGapData DiskCovering.N24.Lower.B15.Circle.SixBlockCell
 
 private def lattice (n : ℕ) : ℚ := (n:ℚ)/1000000000000
-private def iv (a b : ℕ) : Interval.Bounds := ⟨lattice a,lattice b⟩
+private def iv (a b : ℕ) : Exact.Interval.Bounds := ⟨lattice a,lattice b⟩
 def dec (n : ℕ) : ℚ := (n:ℚ)/10000000000
 
-def lineF : Fin 5 → TangentCertificate.Certificate
+def lineF : Fin 5 → Energy.SupportCapacity.TangentCertificate.Certificate
   | 0 => ⟨.F, lattice 48820000000, lattice 146853949996, lattice 174773768660, lattice 571890000000, iv 152771959499 152771959500, iv 988261467624 988261467625, iv 445162110268 445162110269, iv 191920890926 191920890927, iv 2011514402274 2011514402284⟩
   | 1 => ⟨.F, lattice 43249000000, lattice 149806265462, lattice 170987767755, lattice 489750000000, iv 135453077969 135453077970, iv 990783762315 990783762316, iv 453448117928 453448117929, iv 204512502433 204512502435, iv 1965567037162 1965567037176⟩
   | 2 => ⟨.F, lattice 42729000000, lattice 150059070858, lattice 170679901828, lattice 482590000000, iv 133834325671 133834325672, iv 991003720110 991003720111, iv 454155841858 454155841859, iv 205575468515 205575468516, iv 1961710445499 1961710445510⟩
   | 3 => ⟨.F, lattice 54506000000, lattice 143331996543, lattice 179851086161, lattice 670000000000, iv 170400056606 170400056607, iv 985374964522 985374964523, iv 435227318344 435227318345, iv 176456002141 176456002143, iv 2068621525540 2068621525555⟩
   | 4 => ⟨.F, lattice 34022000000, lattice 153764765869, lattice 166387741727, lattice 371000000000, iv 106679875157 106679875158, iv 994293419588 994293419589, iv 464496756489 464496756490, iv 220889801076 220889801077, iv 1906525306011 1906525306021⟩
 
-def lineG : Fin 5 → TangentCertificate.Certificate
+def lineG : Fin 5 → Energy.SupportCapacity.TangentCertificate.Certificate
   | 0 => ⟨.G, lattice 45909000000, lattice 213014607221, lattice 239269601050, lattice 571890000000, iv 143727871770 143727871771, iv 989617248675 989617248676, iv 620362750797 620362750798, iv 198784302346 198784302348, iv 2528569045627 2528569045643⟩
   | 1 => ⟨.G, lattice 40687000000, lattice 215782327827, lattice 235708849793, lattice 489750000000, iv 127474195508 127474195509, iv 991841887338 991841887339, iv 627158873009 627158873010, iv 209578695154 209578695156, iv 2483872561855 2483872561872⟩
   | 2 => ⟨.G, lattice 40203000000, lattice 216017632796, lattice 235419368286, lattice 482590000000, iv 125965922546 125965922547, iv 992034569134 992034569135, iv 627734483295 627734483296, iv 210488684589 210488684591, iv 2480117151754 2480117151770⟩
   | 3 => ⟨.G, lattice 51327000000, lattice 209657626278, lattice 244046784727, lattice 670000000000, iv 160550661180 160550661181, iv 987027601029 987027601030, iv 612056809517 612056809518, iv 185462624745 185462624747, iv 2584118941133 2584118941150⟩
   | 4 => ⟨.G, lattice 32094000000, lattice 219468913458, lattice 231376920939, lattice 371000000000, iv 100655529166 100655529167, iv 994921335809 994921335810, iv 636137534471 636137534472, iv 223699272308 223699272310, iv 2425814050927 2425814050944⟩
 
-theorem checked : ∀ i,TangentCertificate.check r cap (lineF i)=true ∧
-    TangentCertificate.check r cap (lineG i)=true ∧ (lineF i).kind=.F ∧
+theorem checked : ∀ i,Energy.SupportCapacity.TangentCertificate.check r cap (lineF i)=true ∧
+    Energy.SupportCapacity.TangentCertificate.check r cap (lineG i)=true ∧ (lineF i).kind=.F ∧
     (lineG i).kind=.G ∧ (lineG i).price=(lineF i).price ∧ 0≤(lineF i).price := by native_decide
 
 def cells1 : List Cell := [
@@ -355,4 +355,4 @@ def cells2 : List Cell := [
 attribute [irreducible] cells2
 theorem domain2 : accepts 2 (557/2500) 0 cells2=true := by native_decide
 
-end DiskCovering.N24.B15.Circle.SixBlockData
+end DiskCovering.N24.Lower.B15.Circle.SixBlockData

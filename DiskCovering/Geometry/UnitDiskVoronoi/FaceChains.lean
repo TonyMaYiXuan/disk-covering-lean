@@ -9,9 +9,10 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 @[expose] public section
 
 /-! Actual Voronoi F₂ face columns and their incidence boundary.  No combinatorial disk or winding assumption occurs. -/
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
-open DiskCovering.FiniteLinkEuler DiskCovering.FiniteCycleFilling
+open FiniteComplex.FiniteLinkEuler FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -53,14 +54,14 @@ their identities as actual unordered site pairs. -/
 theorem actualFaceBoundary_independent {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
     LinearIndependent (ZMod 2) (@actualEdgeFaceBoundary m centers) := by
   classical
-  apply DiskCovering.FiniteBoundaryIndependence.boundaries_linearIndependent
+  apply FiniteComplex.FiniteBoundaryIndependence.boundaries_linearIndependent
     (fun f : VoronoiFace centers => fun e : ActualEdge centers =>
       e.val ∈ f.linkTriangle.edges)
   intro faces hne
@@ -77,7 +78,7 @@ theorem actualFaceBoundary_independent {m : ℕ} {centers : Fin m → Point}
 same local count, because every triangle edge is an actual skeleton edge. -/
 theorem actualFace_local_edge_card {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) (v : Fin m) :
     (Finset.univ.filter (fun e : ActualEdge centers =>
       v ∈ e.val ∧ e.val ∈ f.linkTriangle.edges)).card = 0 ∨
@@ -108,7 +109,7 @@ theorem actualFace_local_edge_card {m : ℕ} {centers : Fin m → Point}
 edges, hence its F₂ boundary is a closed edge chain. -/
 theorem actualFaceBoundary_closed {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) :
     (incidence (@actualEdgeSrc m centers) (@actualEdgeDst m centers)).mulVecLin
       (actualEdgeFaceBoundary f) = 0 := by
@@ -126,4 +127,4 @@ theorem actualFaceBoundary_closed {m : ℕ} {centers : Fin m → Point}
 
 end
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

@@ -16,9 +16,10 @@ quantify over the same normalized strict competitor and physical support
 cycle. Completion supplies the covering and the branch exclusions.
 -/
 
-namespace DiskCovering.N21.ProofInterface
+namespace DiskCovering.N21.Lower.Classification.ProofInterface
+open DiskCovering.Proof (StrictCaseCover)
 
-open Classification
+
 noncomputable section
 
 theorem radius_le_upperRadius : radius≤(upperRadius : ℝ) := by
@@ -66,4 +67,4 @@ theorem no_strict_cover_of_branches
   · exact h14 D C hB
 
 end
-end DiskCovering.N21.ProofInterface
+end DiskCovering.N21.Lower.Classification.ProofInterface

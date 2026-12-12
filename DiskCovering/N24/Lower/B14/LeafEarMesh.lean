@@ -4,8 +4,9 @@ public import DiskCovering.N24.Lower.B14.LeafEarPaths
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafLive
-open LeafArc LeafLayouts LeafEarBill PlacedStress UnitDiskVoronoi TwoLayerBoundaryCount OwnerFan VoronoiAnnulusLink
+namespace DiskCovering.N24.Lower.B14.LeafLive
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14.LeafArc DiskCovering.N24.Lower.B14.LeafLayouts DiskCovering.N24.Lower.B14.LeafEarBill DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 noncomputable section
 open scoped Classical
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D}
@@ -25,8 +26,8 @@ theorem cap_face {e : Fin D.B} (ear : Ear D e) (mid : ℕ) (lo : 0<mid) (hi : mi
   let l:=ringLabel (mid-1)
   let m:=ringLabel mid
   let r:=ringLabel ((mid+1)%14)
-  have lm : finRotate 14 l=m := Fin.ext (by rw [FiniteDirectedCycles.finRotate_val];dsimp [l,m,ringLabel];omega)
-  have mr : finRotate 14 m=r := Fin.ext (by rw [FiniteDirectedCycles.finRotate_val];dsimp [m,r,ringLabel];omega)
+  have lm : finRotate 14 l=m := Fin.ext (by rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val];dsimp [l,m,ringLabel];omega)
+  have mr : finRotate 14 m=r := Fin.ext (by rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val];dsimp [m,r,ringLabel];omega)
   have A:=P.owner_next l
   have B:=P.owner_next m
   rw [lm] at A;rw [mr] at B
@@ -53,7 +54,7 @@ theorem strip_faces (hk : C.rim.size=8) (r : Fin 8) (sig mid left leaf : ℕ)
     (bridges : j=r → left+leaf≤widthAt r.val sig j.val ∧
       bridgeFace P a (C.rim.vertex (P.S (j.cast hk.symm))) mid (prefixAt r.val sig j.val+left) ∧
       bridgeFace P a (C.rim.vertex (P.S (j.cast hk.symm))) mid (prefixAt r.val sig j.val+left+leaf)) :
-    ∀ t∈LeafEarBill.strip r.val sig left mid j.val,HasOriginalFace D site t := by
+    ∀ t∈DiskCovering.N24.Lower.B14.LeafEarBill.strip r.val sig left mid j.val,HasOriginalFace D site t := by
   let start:=prefixAt r.val sig j.val
   let len:=widthAt r.val sig j.val
   let v:=P.S (j.cast hk.symm)
@@ -65,7 +66,7 @@ theorem strip_faces (hk : C.rim.size=8) (r : Fin 8) (sig mid left leaf : ℕ)
     exact congrArg D.boundary.owner (congrArg P.O (expand mid _ lo hi b).symm)
   let prev : Fin 8:=⟨(j.val+7)%8,by omega⟩
   have nn : finRotate C.rim.size (prev.cast hk.symm)=j.cast hk.symm := by
-    apply Fin.ext;rw [FiniteDirectedCycles.finRotate_val];change ((j.val+7)%8+1)%C.rim.size=j.val
+    apply Fin.ext;rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val];change ((j.val+7)%8+1)%C.rim.size=j.val
     rw [hk];have:=j.isLt;omega
   have nxt:=P.shell_next (prev.cast hk.symm)
   rw [nn] at nxt
@@ -130,4 +131,4 @@ theorem strip_faces (hk : C.rim.size=8) (r : Fin 8) (sig mid left leaf : ℕ)
       exact False.elim (List.not_mem_nil bs)
 
 end
-end DiskCovering.N24.B14.LeafLive
+end DiskCovering.N24.Lower.B14.LeafLive

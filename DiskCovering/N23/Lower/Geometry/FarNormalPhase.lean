@@ -13,9 +13,11 @@ ordinary sine concavity gives the stronger factor B without a loss.
 The original chord, actual phase and radial lower bound are kept.
 No pointwise numerical saving is substituted for a global envelope.
 -/
-namespace DiskCovering.N23.Geometry.FarNormalPhase
+namespace DiskCovering.N23.Lower.Geometry.FarNormalPhase
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 def endpoint (ε B : ℝ) : ℝ :=
@@ -152,7 +154,7 @@ theorem sineDifference_nonneg {β ε B θ : ℝ}
   have he : sineDifference B ε (Real.pi/3)=endpoint ε B := by
     dsimp only [sineDifference,endpoint]
     rw [show (B-ε)/2*(Real.pi/3)=(B-ε)*Real.pi/6 by ring]
-  have hh := PolarEnvelope.concave_chord_lower (sineDifference_concave hε hB')
+  have hh := Energy.Analytic.PolarEnvelope.concave_chord_lower (sineDifference_concave hε hB')
     (by positivity : (0 : ℝ)<Real.pi/3) hθ
     (show (0 : ℝ)≤sineDifference B ε 0 by simp [sineDifference])
     (show (0 : ℝ)≤sineDifference B ε (Real.pi/3) by
@@ -165,10 +167,10 @@ private theorem sine_half_chord {θ : ℝ} (hθ : θ∈Set.Icc (0 : ℝ) (Real.p
   have hc : ConcaveOn ℝ (Set.Icc (0 : ℝ) (Real.pi/2)) Real.sin := by
     refine ⟨convex_Icc _ _,?_⟩
     intro x hx y hy a b ha hb hab
-    exact FiniteWheelArea.sin_concaveOn.2
+    exact DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2
       ⟨hx.1,by linarith only [hx.2,Real.pi_pos]⟩
       ⟨hy.1,by linarith only [hy.2,Real.pi_pos]⟩ ha hb hab
-  have h := PolarEnvelope.concave_chord_lower hc
+  have h := Energy.Analytic.PolarEnvelope.concave_chord_lower hc
     (by positivity : (0 : ℝ)<Real.pi/2) hθ le_rfl le_rfl
   rw [Real.sin_zero,Real.sin_pi_div_two] at h
   have he : (0 : ℝ)+(1-0)/(Real.pi/2-0)*(θ-0)=2*θ/Real.pi := by
@@ -194,7 +196,7 @@ private theorem large_factor_phase {B θ u : ℝ}
       by nlinarith only [hmul,hpiMul]⟩
   have ht0 : 0≤2/B := by positivity
   have ht1 : 2/B≤1 := (div_le_one hB0).mpr hB
-  have hh := FiniteWheelArea.sin_concaveOn.2
+  have hh := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2
     (show (0 : ℝ)∈Set.Icc (0 : ℝ) Real.pi from ⟨le_rfl,Real.pi_pos.le⟩)
     (show B*θ/2∈Set.Icc (0 : ℝ) Real.pi from
       ⟨hX.1,by linarith only [hX.2,Real.pi_pos]⟩)
@@ -253,17 +255,17 @@ theorem linear_phase_of_sine {β ε B v u : ℝ}
     nlinarith only [hbv,hεv]
 
 private theorem endpoint_projection {p q : Point}
-    (hθ : VectorAngle.angle p q∈Set.Icc (0 : ℝ) Real.pi) :
-    length p*Real.sin (VectorAngle.angle p q)≤edgeLength p q := by
+    (hθ : DiskCovering.Geometry.Basic.VectorAngle.angle p q∈Set.Icc (0 : ℝ) Real.pi) :
+    length p*Real.sin (DiskCovering.Geometry.Basic.VectorAngle.angle p q)≤edgeLength p q := by
   have hs := Real.sin_nonneg_of_nonneg_of_le_pi hθ.1 hθ.2
   have hc := congrArg (fun z : ℝ=>(length p)^2*z)
-    (Real.sin_sq_add_cos_sq (VectorAngle.angle p q))
-  have hd := EarChordDistance.chord_square p q
-  have hid : (edgeLength p q)^2=(length p*Real.sin (VectorAngle.angle p q))^2+
-      (length q-length p*Real.cos (VectorAngle.angle p q))^2 := by
+    (Real.sin_sq_add_cos_sq (DiskCovering.Geometry.Basic.VectorAngle.angle p q))
+  have hd := DiskCovering.N23.Lower.Geometry.EarChordDistance.chord_square p q
+  have hid : (edgeLength p q)^2=(length p*Real.sin (DiskCovering.Geometry.Basic.VectorAngle.angle p q))^2+
+      (length q-length p*Real.cos (DiskCovering.Geometry.Basic.VectorAngle.angle p q))^2 := by
     nlinarith only [hc,hd]
   apply (sq_le_sq₀ (mul_nonneg (length_nonneg p) hs) (show 0 ≤ edgeLength p q from length_nonneg _)).mp
-  nlinarith only [hid,sq_nonneg (length q-length p*Real.cos (VectorAngle.angle p q))]
+  nlinarith only [hid,sq_nonneg (length q-length p*Real.cos (DiskCovering.Geometry.Basic.VectorAngle.angle p q))]
 
 /-- Actual same-point chord transport. The E bound supplies the true
 angle <= pi/3; projection supplies the sine relation to the true phase.
@@ -277,20 +279,20 @@ theorem normal_net_of_radial {p q : Point} {β ε B η a u : ℝ}
     (hphase : Real.sin (Real.pi*u)=edgeLength p q/(2*U)) :
     viewShare p q-η*u≤(1-η*(B-ε))*pricedEnvelope .E U 0 a := by
   have hv0 : 0≤viewShare p q :=
-    div_nonneg (VectorAngle.angle_mem_Icc p q).1 (by positivity)
-  have hv1 : viewShare p q≤1/6 := hE.trans (AdjacentCapLensPrice.normal_le_sixth ha hu)
-  have hs0 : 0≤Real.sin (VectorAngle.angle p q) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (VectorAngle.angle_mem_Icc p q).1
-      (VectorAngle.angle_mem_Icc p q).2
-  have hprojection := endpoint_projection (VectorAngle.angle_mem_Icc p q)
+    div_nonneg (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc p q).1 (by positivity)
+  have hv1 : viewShare p q≤1/6 := hE.trans (DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice.normal_le_sixth ha hu)
+  have hs0 : 0≤Real.sin (DiskCovering.Geometry.Basic.VectorAngle.angle p q) :=
+    Real.sin_nonneg_of_nonneg_of_le_pi (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc p q).1
+      (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc p q).2
+  have hprojection := endpoint_projection (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc p q)
   have hm := mul_le_mul_of_nonneg_right hp hs0
   have hlen : edgeLength p q=2*U*Real.sin (Real.pi*u) := by
     rw [hphase]
     field_simp [U_pos.ne']
-  have hmul : U*(B*Real.sin (VectorAngle.angle p q))≤U*(2*Real.sin (Real.pi*u)) := by
+  have hmul : U*(B*Real.sin (DiskCovering.Geometry.Basic.VectorAngle.angle p q))≤U*(2*Real.sin (Real.pi*u)) := by
     nlinarith only [hm,hprojection,hlen]
   have hs := le_of_mul_le_mul_left hmul U_pos
-  have hangle : 2*Real.pi*viewShare p q=VectorAngle.angle p q := by
+  have hangle : 2*Real.pi*viewShare p q=DiskCovering.Geometry.Basic.VectorAngle.angle p q := by
     unfold viewShare
     field_simp [Real.pi_ne_zero]
   have hsin : B*Real.sin (2*Real.pi*viewShare p q)/2≤Real.sin (Real.pi*u) := by
@@ -298,7 +300,7 @@ theorem normal_net_of_radial {p q : Point} {β ε B η a u : ℝ}
     linarith only [hs]
   have hlin := linear_phase_of_sine hε hlo hβ hbase hB ⟨hv0,hv1⟩ hu hsin
   have hcost := mul_le_mul_of_nonneg_left hlin hη
-  have hzero := EarCurvature.pricedEnvelope_maximum .E ha
+  have hzero := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha
     (by norm_num : (0 : ℝ)∈Set.Icc (0 : ℝ) (3/10)) hu
   change E U a u-0*u≤pricedEnvelope .E U 0 a at hzero
   have hview : viewShare p q≤pricedEnvelope .E U 0 a := by
@@ -307,4 +309,4 @@ theorem normal_net_of_radial {p q : Point} {β ε B η a u : ℝ}
   nlinarith only [hcost,hmview]
 
 end
-end DiskCovering.N23.Geometry.FarNormalPhase
+end DiskCovering.N23.Lower.Geometry.FarNormalPhase

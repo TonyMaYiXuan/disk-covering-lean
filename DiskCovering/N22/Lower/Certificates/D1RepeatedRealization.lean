@@ -9,11 +9,11 @@ public import DiskCovering.N22.Lower.Certificates.BoundaryPinTransport
 same physical repeated owner, its seven distinct original responsibility
 arcs, and their complete six-owner omitted resource. -/
 
-namespace DiskCovering.N22.Certificates.D1RepeatedNetwork
+namespace DiskCovering.N22.Lower.Certificates.D1RepeatedNetwork
 
 open scoped BigOperators
-open ActualNetworkTransport ArcCertificateTransport CombinatorialCoverage
-open Classification UnitDiskVoronoi D1DistinctNetwork
+open DiskCovering.N22.Lower.Certificates.ActualNetworkTransport DiskCovering.N22.Lower.Certificates.ArcCertificateTransport DiskCovering.N22.Lower.Certificates.CombinatorialCoverage
+open DiskCovering.N22.Lower.Classification Geometry.UnitDiskVoronoi DiskCovering.N22.Lower.Certificates.D1DistinctNetwork
 noncomputable section
 
 structure Physical (D : StrictVoronoiCover) where
@@ -51,14 +51,14 @@ theorem faceOf_nodes (s : FaceSource) (hs : ∀ i,s≠.zeroFan i) :
   | zeroFan i => exact False.elim (hs i rfl)
 
 theorem source_not_zero (row : Fin 5) (reverse : Bool)
-    (f : Fin (Catalog.get (.d1Repeated row)).faces) (i : Fin 8) :
+    (f : Fin (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Repeated row)).faces) (i : Fin 8) :
     source row reverse f≠.zeroFan i := by
   unfold source
   split <;> simp
 
 def actualData (row : Fin 5) (reverse : Bool)
     (hear : action8 0 reverse (repeatedEar row)=E.ear) :
-    ActualData D (Catalog.get (.d1Repeated row)) where
+    ActualData D (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Repeated row)) where
   site := fun i => E.eval (site row E.base E.gap reverse i)
   face := fun f => E.faceOf (source row reverse f)
   pin := fun i => Fin.cast (congrArg Nat.succ E.boundary_count.symm)
@@ -68,38 +68,38 @@ def actualData (row : Fin 5) (reverse : Bool)
     rw [E.faceOf_nodes _ (source_not_zero row reverse f)]
     apply Finset.mem_image.mpr
     refine ⟨site row E.base E.gap reverse
-      ((Catalog.get (.d1Repeated row)).face.face f j),?_,rfl⟩
+      ((DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Repeated row)).face.face f j),?_,rfl⟩
     rw [← hear]
     exact (good_of_sum row E.base E.gap reverse E.gap_sum).2.1 f j
   endpoint := by
     intro e
     have hg := (good_of_sum row E.base E.gap reverse E.gap_sum).2.2 e
     cases hs : site row E.base E.gap reverse
-        ((Catalog.get (.d1Repeated row)).face.boundary e).2 with
+        ((DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Repeated row)).face.boundary e).2 with
     | inner i => simp [hs,endpointGood] at hg
     | outer o =>
         simp only [eval]
-        apply BoundaryPinTransport.endpoint_of_residue
+        apply DiskCovering.N22.Lower.Certificates.BoundaryPinTransport.endpoint_of_residue
         simpa only [hs,endpointGood,Fin.val_cast,E.boundary_count] using hg
 
 theorem actualData_layout (row : Fin 5) (reverse : Bool)
     (hear : action8 0 reverse (repeatedEar row)=E.ear) :
-    incidenceCheck (E.actualData row reverse hear) (ArcSelections.get (.d1Repeated row))
+    incidenceCheck (E.actualData row reverse hear) (DiskCovering.N22.Lower.Certificates.ArcSelections.get (.d1Repeated row))
       (castLayout E.boundary_count.symm (layout row E.base E.gap reverse))=true := by
-  change ArcCertificateTransport.layoutCheck
+  change DiskCovering.N22.Lower.Certificates.ArcCertificateTransport.layoutCheck
     (fun i => Fin.cast (congrArg Nat.succ E.boundary_count.symm)
       (pin row E.base E.gap reverse i))
-    (ArcSelections.get (.d1Repeated row))
+    (DiskCovering.N22.Lower.Certificates.ArcSelections.get (.d1Repeated row))
     (castLayout E.boundary_count.symm (layout row E.base E.gap reverse))=true
   rw [layoutCheck_cast]
   exact (good_of_sum row E.base E.gap reverse E.gap_sum).1
 
 theorem excludes (E : Physical D) : False := by
   obtain ⟨row,reverse,hear⟩ := d1_repeated_complete E.ear
-  exact ArcSelections.d1Repeated_excludes row (E.actualData row reverse hear)
+  exact DiskCovering.N22.Lower.Certificates.ArcSelections.d1Repeated_excludes row (E.actualData row reverse hear)
     (castLayout E.boundary_count.symm (layout row E.base E.gap reverse))
     (E.actualData_layout row reverse hear)
 
 end Physical
 end
-end DiskCovering.N22.Certificates.D1RepeatedNetwork
+end DiskCovering.N22.Lower.Certificates.D1RepeatedNetwork

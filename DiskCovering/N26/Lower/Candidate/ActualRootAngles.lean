@@ -7,7 +7,11 @@ public import DiskCovering.Exact.Interval.HighPrecisionTrig
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
+namespace DiskCovering.N26.Lower.Candidate
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Root (reflectX reflectY antipode radius_nonneg)
+open Root (coordinates_spec radius_le_workingUpper radius_pos)
+open Geometry.Basic (sqNorm sqNorm_nonneg vadd vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -16,13 +20,13 @@ set_option maxRecDepth 12000 in
 set_option maxHeartbeats 5000000 in
 theorem workingUpper_le_sin_physicalCap :
     workingUpper ≤ Real.sin (Real.pi*(Response.cap : ℝ)) := by
-  have hc : HighPrecisionTrig.checkSinPi Response.cap
+  have hc : DiskCovering.Exact.Interval.HighPrecisionTrig.checkSinPi Response.cap
       ⟨234700091/1000000000,1⟩ = true := by decide +kernel
-  have bound := (HighPrecisionTrig.checkSinPi_sound hc).1
+  have bound := (DiskCovering.Exact.Interval.HighPrecisionTrig.checkSinPi_sound hc).1
   norm_num [workingUpper] at bound ⊢
   exact bound
 
-def qpoint (i : Fin 4) : Point := DiskCovering.N26.anchors (Upper.base i)
+def qpoint (i : Fin 4) : Point := DiskCovering.N26.Root.anchors (Upper.base i)
 def qangle (i : Fin 4) : ℝ := Real.arcsin (qpoint i).2
 
 private theorem qbounds (i : Fin 4) :
@@ -59,11 +63,40 @@ private theorem seed_pose (i : Fin 4) : qpoint i = unitAt (qangle i) := by
   · exact (Real.sin_arcsin (by linarith [hb.2.1]) hb.2.2).symm
 
 /-- Actual anchor phases in radians, with the cut immediately before anchor zero. -/
-def rootAngles : Anchor → ℝ :=
-  ![qangle 0,qangle 1,qangle 2,qangle 3,
-    Real.pi-qangle 3,Real.pi-qangle 2,Real.pi-qangle 1,Real.pi-qangle 0,
-    qangle 0+Real.pi,qangle 1+Real.pi,qangle 2+Real.pi,qangle 3+Real.pi,
-    2*Real.pi-qangle 3,2*Real.pi-qangle 2,2*Real.pi-qangle 1,2*Real.pi-qangle 0]
+def rootAnglesImpl : Anchor → ℝ := (fun k => match k.val with
+  | 0 => qangle 0
+  | 1 => qangle 1
+  | 2 => qangle 2
+  | 3 => qangle 3
+  | 4 => Real.pi-qangle 3
+  | 5 => Real.pi-qangle 2
+  | 6 => Real.pi-qangle 1
+  | 7 => Real.pi-qangle 0
+  | 8 => qangle 0+Real.pi
+  | 9 => qangle 1+Real.pi
+  | 10 => qangle 2+Real.pi
+  | 11 => qangle 3+Real.pi
+  | 12 => 2*Real.pi-qangle 3
+  | 13 => 2*Real.pi-qangle 2
+  | 14 => 2*Real.pi-qangle 1
+  | _ => 2*Real.pi-qangle 0)
+@[simp] theorem rootAnglesImpl_0 : rootAnglesImpl 0 = qangle 0 := rfl
+@[simp] theorem rootAnglesImpl_1 : rootAnglesImpl 1 = qangle 1 := rfl
+@[simp] theorem rootAnglesImpl_2 : rootAnglesImpl 2 = qangle 2 := rfl
+@[simp] theorem rootAnglesImpl_3 : rootAnglesImpl 3 = qangle 3 := rfl
+@[simp] theorem rootAnglesImpl_4 : rootAnglesImpl 4 = Real.pi-qangle 3 := rfl
+@[simp] theorem rootAnglesImpl_5 : rootAnglesImpl 5 = Real.pi-qangle 2 := rfl
+@[simp] theorem rootAnglesImpl_6 : rootAnglesImpl 6 = Real.pi-qangle 1 := rfl
+@[simp] theorem rootAnglesImpl_7 : rootAnglesImpl 7 = Real.pi-qangle 0 := rfl
+@[simp] theorem rootAnglesImpl_8 : rootAnglesImpl 8 = qangle 0+Real.pi := rfl
+@[simp] theorem rootAnglesImpl_9 : rootAnglesImpl 9 = qangle 1+Real.pi := rfl
+@[simp] theorem rootAnglesImpl_10 : rootAnglesImpl 10 = qangle 2+Real.pi := rfl
+@[simp] theorem rootAnglesImpl_11 : rootAnglesImpl 11 = qangle 3+Real.pi := rfl
+@[simp] theorem rootAnglesImpl_12 : rootAnglesImpl 12 = 2*Real.pi-qangle 3 := rfl
+@[simp] theorem rootAnglesImpl_13 : rootAnglesImpl 13 = 2*Real.pi-qangle 2 := rfl
+@[simp] theorem rootAnglesImpl_14 : rootAnglesImpl 14 = 2*Real.pi-qangle 1 := rfl
+@[simp] theorem rootAnglesImpl_15 : rootAnglesImpl 15 = 2*Real.pi-qangle 0 := rfl
+def rootAngles : Anchor → ℝ := rootAnglesImpl
 
 private theorem y_pose (i : Fin 4) : reflectY (qpoint i) = unitAt (Real.pi-qangle i) := by
   rw [seed_pose i]
@@ -102,10 +135,10 @@ private def successorAngle (i : Anchor) : ℝ :=
   rootAngles (Upper.next i) + if i=15 then 2*Real.pi else 0
 
 private theorem successor_pose (i : Anchor) :
-    DiskCovering.N26.anchors (Upper.next i) = unitAt (successorAngle i) := by
+    DiskCovering.N26.Root.anchors (Upper.next i) = unitAt (successorAngle i) := by
   have h := root_angle_coordinates (Upper.next i)
   rw [rootNodes,positions_anchor] at h
-  change DiskCovering.N26.anchors (Upper.next i) = unitAt (rootAngles (Upper.next i)) at h
+  change DiskCovering.N26.Root.anchors (Upper.next i) = unitAt (rootAngles (Upper.next i)) at h
   rw [h]
   by_cases hh : i=15 <;> simp [successorAngle,hh,unitAt,Real.cos_add_two_pi,Real.sin_add_two_pi]
 
@@ -116,7 +149,7 @@ private theorem forward_gap (i : Anchor) :
   have hc := qordered (by decide : (1:Fin 4)<2)
   have hd := qordered (by decide : (2:Fin 4)<3)
   have he : qangle 3 ≤ Real.pi/2 := Real.arcsin_le_pi_div_two _
-  fin_cases i <;> constructor <;> norm_num [successorAngle,Upper.next,FiniteRadialFan.next,rootAngles] <;>
+  fin_cases i <;> constructor <;> norm_num [successorAngle,Upper.next,Geometry.FiniteComplex.FiniteRadialFan.next,rootAngles] <;>
     linarith [Real.pi_pos]
 
 private theorem chord (a b : ℝ) :
@@ -146,8 +179,8 @@ private theorem gap_bounds (i : Anchor) : 0≤gap i ∧ gap i≤(Response.cap : 
   have hi := common_center (rods i).2 (rods (Upper.next i)).1
   have ha := root_angle_coordinates i
   rw [rootNodes,positions_anchor] at ha
-  change DiskCovering.N26.anchors i = unitAt (rootAngles i) at ha
-  change sqDist (DiskCovering.N26.anchors i) (DiskCovering.N26.anchors (Upper.next i)) ≤ _ at hi
+  change DiskCovering.N26.Root.anchors i = unitAt (rootAngles i) at ha
+  change sqDist (DiskCovering.N26.Root.anchors i) (DiskCovering.N26.Root.anchors (Upper.next i)) ≤ _ at hi
   rw [ha,successor_pose,chord] at hi
   have ht : radius^2=Root.coordinates 2 := Real.sq_sqrt (Real.sqrt_pos.mp radius_pos).le
   have hs : Real.sin ((successorAngle i-rootAngles i)/2) ≤ radius := by
@@ -166,12 +199,12 @@ private theorem gap_bounds (i : Anchor) : 0≤gap i ∧ gap i≤(Response.cap : 
 set_option maxHeartbeats 2000000 in
 theorem root_physical_gaps : Response.PhysicalGaps rootAngles := by
   refine ⟨rootAngles 0,gap,gap_bounds,?_,?_⟩
-  · simp [gap,div_eq_mul_inv,←Finset.sum_mul,successorAngle,Upper.next,FiniteRadialFan.next,
+  · simp [gap,div_eq_mul_inv,←Finset.sum_mul,successorAngle,Upper.next,Geometry.FiniteComplex.FiniteRadialFan.next,
       rootAngles,Fin.sum_univ_succ]
     field_simp [Real.pi_ne_zero]; ring
   · intro j
     fin_cases j <;>
-      norm_num [gap,successorAngle,Upper.next,FiniteRadialFan.next,rootAngles,Fin.sum_univ_succ] <;>
+      norm_num [gap,successorAngle,Upper.next,Geometry.FiniteComplex.FiniteRadialFan.next,rootAngles,Fin.sum_univ_succ] <;>
       field_simp [Real.pi_ne_zero] <;> ring
 
 theorem actual_root_angles : ∃ θ : Anchor → ℝ,
@@ -179,4 +212,4 @@ theorem actual_root_angles : ∃ θ : Anchor → ℝ,
   ⟨rootAngles,root_angle_coordinates,root_physical_gaps⟩
 
 end
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

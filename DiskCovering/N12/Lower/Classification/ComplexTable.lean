@@ -14,9 +14,10 @@ the original complete face system.  This is shared by root recursion and
 the inverse edge gluing.
 -/
 
-namespace DiskCovering.N12.Classification.ComplexTable
+namespace DiskCovering.N12.Lower.Classification.ComplexTable
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.FiniteGraphDeletion
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 open scoped Classical
 
 noncomputable section
@@ -41,7 +42,7 @@ theorem mem_labels (f : F) (v : Fin (B+I)) : v ∈ s f ↔
     fin_cases i <;> simp
   · rintro (rfl | rfl | rfl) <;> exact labels_mem s hcard f _
 
-def row (f : F) : Metric.Face :=
+def row (f : F) : DiskCovering.N12.Lower.Energy.Metric.Face :=
   ⟨(labels s hcard f 0).val,(labels s hcard f 1).val,(labels s hcard f 2).val⟩
 
 theorem row_sorted (f : F) : (row s hcard f).a < (row s hcard f).b ∧
@@ -65,7 +66,7 @@ variable [Fintype F]
 
 def enumeration : Fin (Fintype.card F) ≃ F := (Fintype.equivFin F).symm
 
-def rows : List Metric.Face :=
+def rows : List DiskCovering.N12.Lower.Energy.Metric.Face :=
   List.ofFn (fun k : Fin (Fintype.card F) => row s hcard (enumeration k))
 
 theorem rows_length : (rows s hcard).length = Fintype.card F := by
@@ -117,7 +118,7 @@ theorem rows_set_injective (hinj : Function.Injective s) : Function.Injective
   simpa only [contains_iff] using hm
 
 theorem rows_siteAdj (u v : Fin (B+I)) :
-    siteAdj (B+I) (rows s hcard) u v ↔ FiniteComplexGlue.SiteAdj s u v := by
+    siteAdj (B+I) (rows s hcard) u v ↔ DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.SiteAdj s u v := by
   constructor
   · rintro ⟨hne,k,hu,hv⟩
     exact ⟨hne,slot s hcard k,(contains_iff s hcard k u).1 hu,
@@ -129,7 +130,7 @@ theorem rows_siteAdj (u v : Fin (B+I)) :
     · simpa only [Equiv.apply_symm_apply] using hv
 
 theorem rows_pairCount (u v : Fin (B+I)) :
-    pairFaceCount (rows s hcard) u.val v.val = FiniteComplexGlue.pairCount s u v := by
+    pairFaceCount (rows s hcard) u.val v.val = DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount s u v := by
   let S := Finset.univ.filter (fun k : Fin (rows s hcard).length =>
     containsVertex (rows s hcard) k u.val ∧ containsVertex (rows s hcard) k v.val)
   have him : S.image (slot s hcard) = Finset.univ.filter (fun f => u ∈ s f ∧ v ∈ s f) := by
@@ -153,7 +154,7 @@ theorem rows_pairCount (u v : Fin (B+I)) :
   exact hc.symm
 
 theorem rows_face_adj (hinj : Function.Injective s) {f g : F}
-    (hfg : (FiniteComplexGlue.faceGraph s).Adj f g) :
+    (hfg : (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.faceGraph s).Adj f g) :
     (faceGraph (rows s hcard)).Adj ((slot s hcard).symm f) ((slot s hcard).symm g) := by
   obtain ⟨hne,u,v,huv,huf,hug,hvf,hvg⟩ := hfg
   let j := (slot s hcard).symm f
@@ -186,21 +187,21 @@ theorem rows_face_adj (hinj : Function.Injective s) {f g : F}
   exact ⟨hidx,hc⟩
 
 theorem rows_faces_connected (hinj : Function.Injective s)
-    (hc : (FiniteComplexGlue.faceGraph s).Connected) : (faceGraph (rows s hcard)).Connected :=
-  connected_of_surjective_reachable_map (FiniteComplexGlue.faceGraph s)
+    (hc : (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.faceGraph s).Connected) : (faceGraph (rows s hcard)).Connected :=
+  connected_of_surjective_reachable_map (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.faceGraph s)
     (faceGraph (rows s hcard)) (slot s hcard).symm (slot s hcard).symm.surjective
     (fun _ _ he => (rows_face_adj s hcard hinj he).reachable) hc
 
 theorem rows_link_connected (v : Fin (B+I))
-    (hc : (FiniteComplexGlue.linkGraph s v).Connected) :
+    (hc : (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.linkGraph s v).Connected) :
     (linkGraph (B+I) (rows s hcard) v).Connected := by
-  let f : {u : Fin (B+I) // FiniteComplexGlue.SiteAdj s v u} →
+  let f : {u : Fin (B+I) // DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.SiteAdj s v u} →
       {u : Fin (B+I) // siteAdj (B+I) (rows s hcard) v u} :=
     fun u => ⟨u.val,(rows_siteAdj s hcard v u.val).2 u.property⟩
   have hs : Function.Surjective f := by
     intro u
     exact ⟨⟨u.val,(rows_siteAdj s hcard v u.val).1 u.property⟩,Subtype.ext rfl⟩
-  apply connected_of_surjective_reachable_map (FiniteComplexGlue.linkGraph s v)
+  apply connected_of_surjective_reachable_map (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.linkGraph s v)
     (linkGraph (B+I) (rows s hcard) v) f hs ?_ hc
   intro a b hab
   obtain ⟨hne,k,hv,ha,hb⟩ := hab
@@ -217,11 +218,11 @@ theorem rows_link_connected (v : Fin (B+I))
   exact hh.reachable
 
 theorem legal (hB : 3 ≤ B) (hinj : Function.Injective s)
-    (hall : ∀ v, FiniteComplexGlue.Occurs s v)
-    (hpair : ∀ u v, u ≠ v → FiniteComplexGlue.pairCount s u v =
-      if boundaryPair B u.val v.val then 1 else if FiniteComplexGlue.SiteAdj s u v then 2 else 0)
-    (hfaces : (FiniteComplexGlue.faceGraph s).Connected)
-    (hlinks : ∀ v, (FiniteComplexGlue.linkGraph s v).Connected)
+    (hall : ∀ v, DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.Occurs s v)
+    (hpair : ∀ u v, u ≠ v → DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount s u v =
+      if boundaryPair B u.val v.val then 1 else if DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.SiteAdj s u v then 2 else 0)
+    (hfaces : (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.faceGraph s).Connected)
+    (hlinks : ∀ v, (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.linkGraph s v).Connected)
     (heuler : Fintype.card F+B+2 = 2*(B+I)) : LegalDisk B I (rows s hcard) := {
   boundary_ge_three := hB
   sorted_faces := rows_sorted s hcard
@@ -242,4 +243,4 @@ theorem legal (hB : 3 ≤ B) (hinj : Function.Injective s)
 
 
 end
-end DiskCovering.N12.Classification.ComplexTable
+end DiskCovering.N12.Lower.Classification.ComplexTable

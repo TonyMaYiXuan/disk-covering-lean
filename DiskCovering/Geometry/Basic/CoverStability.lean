@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.Basic.Normalization
 /-! Finite private margins and stability under center movement, for any number
 of disks and any strict radius ceiling. No candidate or case input is imported. -/
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
+open DiskCovering.Geometry.UnitDiskVoronoi (PrivateWitnesses private_centers_injective)
 
 private theorem length_add_le (a b : Point) :
     length (vadd a b) ≤ length a + length b := by
@@ -342,4 +343,4 @@ theorem strict_cover_perturbation_slack
     private_witnesses_stable_under_center_moves hwitnesses hr hδPos.le
       hmove hradSlack hmargin', hinjective, hnewDisk⟩
 
-end DiskCovering
+end DiskCovering.Geometry.Basic

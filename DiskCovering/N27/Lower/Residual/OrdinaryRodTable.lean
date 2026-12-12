@@ -4,7 +4,7 @@ public import DiskCovering.N27.Lower.Residual.PhysicalNetwork
 
 @[expose] public section
 
-namespace DiskCovering.N27.Residual.OrdinaryRodTable
+namespace DiskCovering.N27.Lower.Residual.OrdinaryRodTable
 
 abbrev Table (g : Geometry) := {a : Array (Hub × Nat) // a=g.rods.toArray}
 
@@ -23,6 +23,6 @@ def ends {g : Geometry} (t : Table g) (e : g.Rod) : (Hub ⊕ Nat) × (Hub ⊕ Na
   (.inl a.1,.inr a.2)
 
 theorem ends_eq {g : Geometry} (t : Table g) (e : g.Rod) : ends t e=g.endpoints e := by
-  simp only [ends,arm_eq,Geometry.endpoints]
+  simp only [ends,arm_eq,DiskCovering.N27.Lower.Residual.Geometry.endpoints]
 
-end DiskCovering.N27.Residual.OrdinaryRodTable
+end DiskCovering.N27.Lower.Residual.OrdinaryRodTable

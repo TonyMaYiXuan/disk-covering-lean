@@ -4,7 +4,8 @@ public import DiskCovering.Geometry.Rod.Triangulation
 
 @[expose] public section
 
-namespace DiskCovering.MeshCertificate
+namespace DiskCovering.Geometry.Rod.MeshCertificate
+open DiskCovering.Geometry.Basic (InTriangle)
 noncomputable section
 
 structure Face where
@@ -189,4 +190,4 @@ theorem covers_of_regions {n : ℕ} {centers : Fin n → Point} {radius : ℝ}
 
 
 end
-end DiskCovering.MeshCertificate
+end DiskCovering.Geometry.Rod.MeshCertificate

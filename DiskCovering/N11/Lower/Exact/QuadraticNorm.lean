@@ -4,7 +4,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.QuadraticNorm
+namespace DiskCovering.N11.Lower.Exact.QuadraticNorm
 
 /-- A finite exact certificate for a closure value in a quadratic extension.
 The witnesses are exact real evaluations of the checked symbolic polynomials,
@@ -29,4 +29,4 @@ theorem closure_zero {G : ℝ} (h : ClosureCertificate G) : G = 0 := by
   rw [hz] at hG
   exact (mul_eq_zero.mp hG).resolve_right hD
 
-end DiskCovering.QuadraticNorm
+end DiskCovering.N11.Lower.Exact.QuadraticNorm

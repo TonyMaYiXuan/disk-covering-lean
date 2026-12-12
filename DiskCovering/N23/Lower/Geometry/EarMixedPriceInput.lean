@@ -8,8 +8,8 @@ meta import DiskCovering.N23.Lower.Geometry.EarPriceCertificate
 
 /-! Fixed EARS tangents, with the original physical footprint prices.
 The rational q is the upward-rounded normalized price 0.7 pi. -/
-namespace DiskCovering.N23.Geometry.EarMixedPriceInput
-open EarPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.EarMixedPriceInput
+open DiskCovering.N23.Lower.Geometry.EarPriceCertificate
 
 def eta : ℚ := 23 / 100
 def price : ℚ := 2199114858 / 1000000000
@@ -19,7 +19,7 @@ def wheelEta : ℚ := 265 / 1000
 def wheelPrice : ℚ := 173271 / 100000
 def wheelCost : ℚ := 43 / 1000
 
-def normal : EarPriceCertificate.Certificate where
+def normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (23 / 100)
   anchor := (386949593 / 5000000000)
@@ -38,10 +38,10 @@ def normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(107304127852886987 / 100000000000000000), (107304127852886991 / 100000000000000000)⟩
   chordRoot := ⟨(3155401854741337 / 1250000000000000), (126216074189653493 / 50000000000000000)⟩
 
-theorem normal_checked : EarPriceCertificate.check normal = true := by
+theorem normal_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check normal = true := by
   native_decide
 
-def mixedE : EarPriceCertificate.Certificate where
+def mixedE : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (23 / 100)
   anchor := (187790339 / 2500000000)
@@ -60,10 +60,10 @@ def mixedE : EarPriceCertificate.Certificate where
   priceRoot := ⟨(13536015490570987 / 12500000000000000), (108288123924567899 / 100000000000000000)⟩
   chordRoot := ⟨(244288719472947951 / 100000000000000000), (244288719472947973 / 100000000000000000)⟩
 
-theorem mixedE_checked : EarPriceCertificate.check mixedE = true := by
+theorem mixedE_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check mixedE = true := by
   native_decide
 
-def mixedJ : EarPriceCertificate.Certificate where
+def mixedJ : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .J
   eta := (23 / 100)
   anchor := (187790339 / 2500000000)
@@ -82,10 +82,10 @@ def mixedJ : EarPriceCertificate.Certificate where
   priceRoot := ⟨(93550058460064067 / 100000000000000000), (9355005846006407 / 10000000000000000)⟩
   chordRoot := ⟨(119827198604871367 / 100000000000000000), (23965439720974279 / 20000000000000000)⟩
 
-theorem mixedJ_checked : EarPriceCertificate.check mixedJ = true := by
+theorem mixedJ_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check mixedJ = true := by
   native_decide
 
-def patch : EarPriceCertificate.Certificate where
+def patch : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .J
   eta := (23 / 100)
   anchor := (727925053 / 10000000000)
@@ -104,10 +104,10 @@ def patch : EarPriceCertificate.Certificate where
   priceRoot := ⟨(23516678529948433 / 25000000000000000), (47033357059896867 / 50000000000000000)⟩
   chordRoot := ⟨(55731102561525451 / 50000000000000000), (55731102561525463 / 50000000000000000)⟩
 
-theorem patch_checked : EarPriceCertificate.check patch = true := by
+theorem patch_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check patch = true := by
   native_decide
 
-def wheel : EarPriceCertificate.Certificate where
+def wheel : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (53 / 200)
   anchor := (753709199 / 10000000000)
@@ -126,16 +126,16 @@ def wheel : EarPriceCertificate.Certificate where
   priceRoot := ⟨(10704239459754129 / 10000000000000000), (21408478919508259 / 20000000000000000)⟩
   chordRoot := ⟨(769096071793841 / 312500000000000), (123055371487014571 / 50000000000000000)⟩
 
-theorem wheel_checked : EarPriceCertificate.check wheel = true := by
+theorem wheel_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check wheel = true := by
   native_decide
 
-def mixed : EarMixedPriceCertificate.Certificate where
+def mixed : DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.Certificate where
   e := mixedE
   j := mixedJ
   price := price
   intercept := (1690695728850236041 / 2500000000000000000)
 
-theorem mixed_checked : EarMixedPriceCertificate.check mixed = true := by
+theorem mixed_checked : DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.check mixed = true := by
   native_decide
 
-end DiskCovering.N23.Geometry.EarMixedPriceInput
+end DiskCovering.N23.Lower.Geometry.EarMixedPriceInput

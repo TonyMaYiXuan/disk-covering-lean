@@ -18,9 +18,11 @@ of this real frontier.  This argument does not assume a triangulated disk
 or a connected abstract link.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi FiniteDirectedCycles VoronoiInteriorLink
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators Classical Topology
 noncomputable section
 
@@ -49,14 +51,14 @@ theorem edgeChain_zero_of_owner_endpoint (e : ActualEdge D.center)
 theorem owner_pair_coeff_sum_zero (x j : Fin D.m) (hx : x∈D.boundaryOwners)
     (hxj : x≠j) (hex : ∃ f : D.Face, x∈f.val ∧ j∈f.val) :
     (∑ f∈D.pairFaces x j,C.fillingCoeff f)=0 :=
-  OwnerFreeFilling.owner_pair_coeff_sum_zero D C.fillingCoeff C.edgeChain
+  DiskCovering.N22.Lower.Classification.StrictVoronoiCover.OwnerFreeFilling.owner_pair_coeff_sum_zero D C.fillingCoeff C.edgeChain
     C.fillingCoeff_boundary C.edgeChain_zero_of_owner_endpoint x j hx hxj hex
 
 theorem owner_pair_selected_propagates (x j : Fin D.m) (hx : x∈D.boundaryOwners)
     (hxj : x≠j) (f g : D.Face) (hf : C.fillingCoeff f=1)
     (hxf : x∈f.val) (hjf : j∈f.val) (hxg : x∈g.val) (hjg : j∈g.val) :
     C.fillingCoeff g=1 :=
-  OwnerFreeFilling.owner_pair_selected_propagates D C.fillingCoeff C.edgeChain
+  DiskCovering.N22.Lower.Classification.StrictVoronoiCover.OwnerFreeFilling.owner_pair_selected_propagates D C.fillingCoeff C.edgeChain
     C.fillingCoeff_boundary C.edgeChain_zero_of_owner_endpoint x j hx hxj f g hf hxf hjf hxg hjg
 
 theorem selected_owner_pair_avoids_unit (x j : Fin D.m) (hx : x∈D.boundaryOwners)
@@ -64,21 +66,21 @@ theorem selected_owner_pair_avoids_unit (x j : Fin D.m) (hx : x∈D.boundaryOwne
     (hxf : x∈f.val) (hjf : j∈f.val) :
     ∀ p : Point, sqNorm p=1 → VoronoiCell D.center x p →
       VoronoiCell D.center j p → False :=
-  OwnerFreeFilling.selected_owner_pair_avoids_unit D C.fillingCoeff C.edgeChain
+  DiskCovering.N22.Lower.Classification.StrictVoronoiCover.OwnerFreeFilling.selected_owner_pair_avoids_unit D C.fillingCoeff C.edgeChain
     C.fillingCoeff_boundary C.edgeChain_zero_of_owner_endpoint x j hx hxj f hf hxf hjf
 
 theorem fillingCoeff_one_has_no_owner (f : D.Face) (hf : C.fillingCoeff f=1)
     (x : Fin D.m) (hxf : x∈f.val) : x∉D.boundaryOwners :=
-  OwnerFreeFilling.coefficient_one_has_no_owner D C.fillingCoeff C.edgeChain
+  DiskCovering.N22.Lower.Classification.StrictVoronoiCover.OwnerFreeFilling.coefficient_one_has_no_owner D C.fillingCoeff C.edgeChain
     C.fillingCoeff_boundary C.edgeChain_zero_of_owner_endpoint f hf x hxf
 
-theorem fillingFaces_subset_III : C.fillingFaces ⊆ D.IIIfaces := by
+theorem fillingFaces_subset_III : C.fillingFaces ⊆ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) := by
   intro f hf
-  apply (D.mem_IIIfaces f).mpr
+  apply ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mpr
   intro x hx
   exact C.fillingCoeff_one_has_no_owner f (Finset.mem_filter.mp hf).2 x hx
 
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

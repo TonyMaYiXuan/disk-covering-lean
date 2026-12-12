@@ -10,7 +10,9 @@ public import DiskCovering.Geometry.Basic.TriangleCoverage
 vertex; it never selects a different origin disk for each edge. The remaining
 topological and capacity hypotheses are explicit in the statement. -/
 
-namespace DiskCovering.N18.Classification.Origin
+namespace DiskCovering.N18.Lower.Classification.Origin
+open Root (arcCapA)
+open Geometry.Basic (common_witness_covers dot length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub weighted_sqDist_identity)
 
 open scoped BigOperators
 
@@ -190,4 +192,4 @@ theorem five_cycle_origin_exclusion (arc shadow : Fin 5 → ℝ)
   norm_num [arcCapA] at h
   linarith
 
-end DiskCovering.N18.Classification.Origin
+end DiskCovering.N18.Lower.Classification.Origin

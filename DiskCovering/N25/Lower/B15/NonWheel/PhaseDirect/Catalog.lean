@@ -25,10 +25,11 @@ public import DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Block019
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.PhaseDirect
+namespace DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect
+open DiskCovering.Geometry.Basic (length)
 
 abbrev Row := PhaseDirect.Data
-abbrev accept : Row → Bool := PhaseDirect.Data.check
+abbrev accept : Row → Bool := Data.check
 
 /-- Supply the checked blocks in the original row order. Each member can
 be the `checkedRows` from a packed block, or a checked plain list. A block
@@ -59,7 +60,7 @@ def blocks : List {rows : List Row // rows.all accept = true} := [
   ]
 
 /-- Use the original list for consumers that locate rows by membership or key. -/
-private def checkedRows := IndexedBlocks.flattenCheckedLists accept blocks
+private def checkedRows := DiskCovering.Exact.Certificate.IndexedBlocks.flattenCheckedLists accept blocks
 
 @[no_expose] def actual : List Row := checkedRows.val
 
@@ -71,17 +72,17 @@ theorem checked_of_mem (row : Row) (member : row ∈ actual) :
     accept row = true := List.all_eq_true.mp all_checked row member
 
 /-- Use the same ordered blocks when consumers take an original row index. -/
-def checkedTable : IndexedBlocks.Checked (fun row => accept row = true) :=
-  IndexedBlocks.ofCheckedLists accept blocks
+def checkedTable : DiskCovering.Exact.Certificate.IndexedBlocks.Checked (fun row => accept row = true) :=
+  DiskCovering.Exact.Certificate.IndexedBlocks.ofCheckedLists accept blocks
 
 /-- Use the individual block lengths to recover a fixed source row count. -/
 theorem checkedTable_size :
     checkedTable.val.size = (blocks.map (List.length ∘ Subtype.val)).sum :=
-  IndexedBlocks.ofCheckedLists_size accept blocks
+  DiskCovering.Exact.Certificate.IndexedBlocks.ofCheckedLists_size accept blocks
 
 /-- Relate the indexed table size directly to `actual.length` without unfolding rows. -/
 theorem checkedTable_size_actual : checkedTable.val.size = actual.length :=
-  IndexedBlocks.ofCheckedLists_size_eq accept blocks checkedTable rfl actual rfl
+  DiskCovering.Exact.Certificate.IndexedBlocks.ofCheckedLists_size_eq accept blocks checkedTable rfl actual rfl
 
 theorem actual_check (i : Fin checkedTable.val.size) :
     accept (checkedTable.val.get i) = true := checkedTable.property i
@@ -90,7 +91,7 @@ theorem row_binding (i : Fin checkedTable.val.size) :
     actual[i.val]? = some (checkedTable.val.get i) := by
   have hrows : actual = (blocks.map Subtype.val).flatten := rfl
   rw [hrows, ← List.map_id (blocks.map Subtype.val).flatten]
-  exact IndexedBlocks.ofCheckedLists_getElem?_map accept blocks id i
+  exact DiskCovering.Exact.Certificate.IndexedBlocks.ofCheckedLists_getElem?_map accept blocks id i
 
 def choices (i : Fin 674) : List Ticket :=
   if i.val<377 then
@@ -1235,13 +1236,13 @@ def choices (i : Fin 674) : List Ticket :=
                 else
                   if i.val=673 then Block019.word673 else []
 
-def wideFaces (i : Fin 674) (fs : Faces) (tip : PriceModel.Tip) : Bool :=
+def wideFaces (i : Fin 674) (fs : Faces) (tip : DiskCovering.N25.Lower.B15.NonWheel.PriceModel.Tip) : Bool :=
   (choices i).any (fun q=>decide (q.key=i) && q.light.fires i fs tip)
 
-def wide (i : Fin 674) (t : Core) (tip : PriceModel.Tip) : Bool := wideFaces i t.faces tip
+def wide (i : Fin 674) (t : Core) (tip : DiskCovering.N25.Lower.B15.NonWheel.PriceModel.Tip) : Bool := wideFaces i t.faces tip
 
-theorem allowed {ρ : ℝ} {C : Classification.Prepared25 ρ}
-    {D : CentralPatchBoundary.Data C.center C.centralBlock} {P : NineCore.Actual.Parameters C}
+theorem allowed {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ}
+    {D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock} {P : K9.Core.NineCore.Actual.Parameters C}
     {hB : C.boundary.count=15} (S : Source C D P hB) :
     wide S.key S.core S.book.mark=false := by
   cases hit : wide S.key S.core S.book.mark
@@ -1250,4 +1251,4 @@ theorem allowed {ρ : ℝ} {C : Classification.Prepared25 ρ}
   obtain ⟨id,on⟩ := Bool.and_eq_true_iff.mp used
   exact (rejects S q (of_decide_eq_true id) on).elim
 
-end DiskCovering.N25.B15.NonWheel.PhaseDirect
+end DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect

@@ -21,9 +21,10 @@ used.  The retained lists include empty fans as one-vertex lists, and all
 owner labels are those of the original strict covering.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink FiniteDirectedCycles
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -73,7 +74,7 @@ theorem bbi_same_pair_inner_unique (i j : Fin C.cycle.length)
       (he.symm ▸ ((D.owner_iff _).mpr ⟨b,rfl⟩)))
 
 def fanEdges (i : Fin C.cycle.length) : Finset (Fin D.B×Fin D.B) :=
-  AnnulusPathBoundary.edges (C.actualOuterFan hR hB i).owners
+  DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.edges (C.actualOuterFan hR hB i).owners
 
 @[simp] theorem mem_fanEdges (i : Fin C.cycle.length) (a b : Fin D.B) :
     (a,b)∈C.fanEdges hR hB i ↔
@@ -94,12 +95,12 @@ theorem fan_owner_active (i : Fin C.cycle.length) {o : Fin D.B}
 
 theorem fan_edge_active (i : Fin C.cycle.length) {a b : Fin D.B}
     (hab : (a,b)∈C.fanEdges hR hB i) : a∈D.activeOwners ∧ b∈D.activeOwners := by
-  have hh := AnnulusPathBoundary.endpoints_mem hab
+  have hh := DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.endpoints_mem hab
   exact ⟨C.fan_owner_active hR hB i hh.1,C.fan_owner_active hR hB i hh.2⟩
 
 theorem fan_edge_ne (i : Fin C.cycle.length) {a b : Fin D.B}
     (hab : (a,b)∈C.fanEdges hR hB i) : a≠b :=
-  AnnulusPathBoundary.edge_ne (C.actualOuterFan hR hB i).nodup hab
+  DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.edge_ne (C.actualOuterFan hR hB i).nodup hab
 
 /-- Actual-face uniqueness gives disjointness across all inner fans,
 even when two different fans have the same guard at a zero step. -/
@@ -148,7 +149,7 @@ theorem annulus_no_reverse {a b : Fin D.B} (hab : (a,b)∈C.annulusEdges hR hB) 
   obtain ⟨j,_,hj⟩ := Finset.mem_biUnion.mp hba
   have hij := C.fan_unordered_edge_unique hR hB hi hj (by exact Sym2.eq_swap)
   subst j
-  exact AnnulusPathBoundary.no_reverse (C.actualOuterFan hR hB i).nodup hi hj
+  exact DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.no_reverse (C.actualOuterFan hR hB i).nodup hi hj
 
 /-- The physical closed word is represented as its disjoint consecutive
 fan edges.  Every original guard cancels with the next fan's first guard. -/
@@ -158,7 +159,7 @@ theorem annulus_flux (f : Fin D.B→ℤ) :
   have hfan (i : Fin C.cycle.length) :
       (∑ e∈C.fanEdges hR hB i, (f e.1-f e.2))=
         f (C.support (C.fanPrev i)).owner-f (C.support i).owner := by
-    rw [fanEdges,AnnulusPathBoundary.flux f _ (C.actualOuterFan hR hB i).nodup,
+    rw [fanEdges,DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.flux f _ (C.actualOuterFan hR hB i).nodup,
       (C.actualOuterFan hR hB i).first,(C.actualOuterFan hR hB i).last]
     rfl
   simp_rw [hfan]
@@ -169,7 +170,7 @@ theorem annulus_flux (f : Fin D.B→ℤ) :
   rw [hs,sub_self]
 
 theorem annulus_balanced : Balanced (C.annulusEdges hR hB) :=
-  AnnulusPathBoundary.balanced_of_flux _ (C.annulus_flux hR hB)
+  DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.balanced_of_flux _ (C.annulus_flux hR hB)
 
 theorem annulus_edges_nonempty : (C.annulusEdges hR hB).Nonempty := by
   classical
@@ -185,7 +186,7 @@ theorem annulus_edges_nonempty : (C.annulusEdges hR hB).Nonempty := by
         Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hei⟩
       rw [he] at hm
       simp at hm
-    obtain ⟨o,ho⟩ := AnnulusPathBoundary.singleton_of_edges_empty
+    obtain ⟨o,ho⟩ := DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.singleton_of_edges_empty
       (C.actualOuterFan hR hB i).nonempty hEi
     have hfirst := (C.actualOuterFan hR hB i).first
     have hlast := (C.actualOuterFan hR hB i).last
@@ -193,7 +194,7 @@ theorem annulus_edges_nonempty : (C.annulusEdges hR hB).Nonempty := by
     exact hfirst.symm.trans hlast
   let z : Fin C.cycle.length := ⟨0,C.cycle.length_pos⟩
   have hall : ∀ i : Fin C.cycle.length,(C.support i).owner=(C.support z).owner := by
-    apply MixedAnnulusFinite.rotate_all C.cycle.length_pos
+    apply DiskCovering.N21.Lower.Classification.MixedAnnulusFinite.rotate_all C.cycle.length_pos
       (fun i=>(C.support i).owner=(C.support z).owner) ?_ z rfl
     intro i hi
     have hh := hguards (finRotate C.cycle.length i)
@@ -242,7 +243,7 @@ theorem rankedEdge_injective : Set.InjOn (C.rankedEdge hR hB) (C.annulusEdges hR
     (C.annulusRank_injective hR hB heA.2 hfA.2 (congrArg Prod.snd hef))
 
 theorem ranked_annulus_balanced : Balanced (C.rankedAnnulusEdges hR hB) := by
-  apply AnnulusPathBoundary.balanced_of_flux
+  apply DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.balanced_of_flux
   intro f
   rw [rankedAnnulusEdges,Finset.sum_image (C.rankedEdge_injective hR hB)]
   exact C.annulus_flux hR hB (fun o=>f (C.annulusRank hR hB o))
@@ -297,7 +298,7 @@ and their orientation agrees on the entire original annulus. -/
 theorem annulus_ring_full_direction :
     (∀ k : Fin D.activeCount,(k,finRotate D.activeCount k)∈C.rankedAnnulusEdges hR hB) ∨
       (∀ k : Fin D.activeCount,(finRotate D.activeCount k,k)∈C.rankedAnnulusEdges hR hB) := by
-  apply MixedAnnulusFinite.ring_full_of_balanced_nonempty
+  apply DiskCovering.N21.Lower.Classification.MixedAnnulusFinite.ring_full_of_balanced_nonempty
     (by have := C.active_count_six hR hB;omega)
     (C.rankedAnnulusEdges hR hB) (C.ranked_annulus_balanced hR hB)
     (C.ranked_annulus_no_reverse hR hB) (C.ranked_annulus_support hR hB)
@@ -397,4 +398,4 @@ theorem actual_fans_one_direction : ∃ reversed : Bool,
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

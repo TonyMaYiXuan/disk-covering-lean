@@ -5,7 +5,7 @@ meta import DiskCovering.N16.Lower.Classification.FanFinite
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification.FanCertificateData.Block003
+namespace DiskCovering.N16.Lower.Classification.FanCertificateData.Block003
 
 def rows : List FanRow := [
   ⟨⟨12, 2, [4, 2, 2, 3]⟩, .negative [⟨5, 11, 37566, 2, 37566, [5, 17, 34, 24, 31, 12, 11]⟩, ⟨11, 5, -62434, 2, 37566, [11, 12, 31, 24, 34, 17, 5]⟩]⟩,
@@ -53,10 +53,10 @@ def keys : List FanKey := [
   ⟨11, 0, [1, 3, 3, 2, 2]⟩
 ]
 
-theorem keys_correct : rows.map FanRow.key = keys := by decide +kernel
+theorem keys_correct : rows.map DiskCovering.N16.Lower.Classification.FanRow.key = keys := by decide +kernel
 
 theorem rows_length : rows.length = 20 := by decide +kernel
 
 theorem checked : rows.all fanRowCheck = true := by native_decide
 
-end DiskCovering.N16.Classification.FanCertificateData.Block003
+end DiskCovering.N16.Lower.Classification.FanCertificateData.Block003

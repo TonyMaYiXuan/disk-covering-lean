@@ -9,8 +9,8 @@ public import DiskCovering.Geometry.Basic.CoverStability
 /-! The common-midpoint lens retains both endpoint rods of each owner.
 All angle parameters are real lifts. The identities below include arbitrary
 unequal endpoint arc lengths and need no symmetry assumption. -/
-namespace DiskCovering.EndpointMidpoint
-open UnitDiskVoronoi PolarChordDistance
+namespace DiskCovering.Geometry.Basic.EndpointMidpoint
+open DiskCovering.Geometry.UnitDiskVoronoi Wheel.PolarChordDistance
 noncomputable section
 
 def midpoint (lo hi : ℝ) : Point := blend (1/2) (boundaryPoint lo) (boundaryPoint hi)
@@ -119,4 +119,4 @@ theorem midpoint_distance_sq_of_lifts (a₀ a₁ b₀ b₁ : ℝ) :
       midpoint_distance_sq a₀ (a₁-a₀) (b₁-b₀) (b₁-a₀)
 
 end
-end DiskCovering.EndpointMidpoint
+end DiskCovering.Geometry.Basic.EndpointMidpoint

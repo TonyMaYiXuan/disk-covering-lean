@@ -10,10 +10,11 @@ its actual faces.  The point map is tied to one physical rigid frame.
 Checked finite transports preserve these identities as well as every rod
 and the complete lifted angle domain. -/
 
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
+open Geometry.Basic (Rotation length sqNorm unitDisk_iff vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi BoundaryPhase ModelTransport
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.Radial.BoundaryPhase Geometry.Rod.BoundaryPhase DiskCovering.N14.Lower.Classification.ModelTransport
 
 noncomputable section
 
@@ -29,11 +30,11 @@ theorem cyclicFrame_surjective {b : ℕ} (F : CyclicMap b) (t : ℕ → ℝ) :
   · intro p
     obtain ⟨q, hq⟩ := rotatePoint_surjective (-t F.shift.val) p
     refine ⟨q, ?_⟩
-    simpa only [CyclicMap.frame, hr, Bool.false_eq_true, ite_false] using hq
+    simpa only [Geometry.Rod.BoundaryPhase.CyclicMap.frame, hr, Bool.false_eq_true, ite_false] using hq
   · intro p
-    refine ⟨UnitReflection.apply (boundaryPoint (t F.shift.val)) p, ?_⟩
-    simp only [CyclicMap.frame, hr, ite_true]
-    exact UnitReflection.involutive _ p (boundaryPoint_sqNorm _)
+    refine ⟨Geometry.Basic.UnitReflection.apply (boundaryPoint (t F.shift.val)) p, ?_⟩
+    simp only [Geometry.Rod.BoundaryPhase.CyclicMap.frame, hr, ite_true]
+    exact Geometry.Basic.UnitReflection.involutive _ p (boundaryPoint_sqNorm _)
 
 /-- The same real prepared cover supplies every center and face witness.
 In particular the face equivalence certifies completeness of the table;
@@ -69,6 +70,7 @@ structure FullModelRealization {ρ : ℝ} (D : ActualBoundaryData ρ)
   rods : ∀ e ∈ M.edges, length (vsub (point e.1) (point e.2)) ≤ ρ
 
 namespace FullModelRealization
+open Geometry.Basic (unitDisk_iff)
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} {b f : ℕ} {M : Model b f}
 
@@ -99,19 +101,19 @@ theorem prefix_bounds (R : FullModelRealization D M) (i : Fin b) :
 /-- All sites, every original face witness, every anchor, and the full angle
 domain move together under the checked finite isomorphism. -/
 def transport {T : Model b f} (R : FullModelRealization D M) (P : Transport)
-    (h : ModelTransport.check M T P = true) : FullModelRealization D T := by
-  have hs := ModelTransport.sound M T P h
-  unfold Transport.Checks at hs
+    (h : DiskCovering.N14.Lower.Classification.ModelTransport.check M T P = true) : FullModelRealization D T := by
+  have hs := DiskCovering.N14.Lower.Classification.ModelTransport.sound M T P h
+  unfold ModelTransport.Transport.Checks at hs
   rcases hs with ⟨_, hv, hsite, hanchor, hface, _, _, _, _, _, _, _, _, _, _, _,
     hnodeAnchor, hnodeSite, hnodeFace, _, hfaceMap, houter, _, _⟩
-  let F := ModelTransport.frame h
+  let F := DiskCovering.N14.Lower.Classification.ModelTransport.frame h
   let pe := P.site.equiv 14 hsite
   let fe := P.face.equiv f hface
   let ae := P.anchor.equiv b hanchor
-  have hdomain := ModelTransport.placement_angle_domain h R.turn R.turn_period R.gap_domain
+  have hdomain := DiskCovering.N14.Lower.Classification.ModelTransport.placement_angle_domain h R.turn R.turn_period R.gap_domain
   refine {
     valid := hv
-    point := ModelTransport.placement h R.turn R.point
+    point := DiskCovering.N14.Lower.Classification.ModelTransport.placement h R.turn R.point
     turn := F.turn R.turn
     site := pe.symm.trans R.site
     face := fe.symm.trans R.face
@@ -125,29 +127,29 @@ def transport {T : Model b f} (R : FullModelRealization D M) (P : Transport)
     anchor_node := ?_
     face_incidence := ?_
     outer_exact := ?_
-    anchor_phase := ModelTransport.placement_anchors h R.turn R.point R.anchor_phase
+    anchor_phase := DiskCovering.N14.Lower.Classification.ModelTransport.placement_anchors h R.turn R.point R.anchor_phase
     turn_zero := hdomain.1
     turn_period := ?_
     gap_domain := hdomain.2.2.1
-    rods := ModelTransport.placement_rods h R.turn R.point ρ R.rods }
+    rods := DiskCovering.N14.Lower.Classification.ModelTransport.placement_rods h R.turn R.point ρ R.rods }
   · intro p
     rw [F.frame_norm, R.pose_norm]
   · intro p q
     rw [F.frame_sqDist, R.pose_sqDist]
   · intro i
-    unfold ModelTransport.placement
+    unfold DiskCovering.N14.Lower.Classification.ModelTransport.placement
     rw [hnodeSite i]
     change F.frame R.turn (R.point (b + (pe.symm i).val)) = _
     rw [R.site_node]
     rfl
   · intro i
-    unfold ModelTransport.placement
+    unfold DiskCovering.N14.Lower.Classification.ModelTransport.placement
     rw [hnodeFace i]
     change F.frame R.turn (R.point (b + 14 + (fe.symm i).val)) = _
     rw [R.face_node]
     rfl
   · intro i
-    unfold ModelTransport.placement
+    unfold DiskCovering.N14.Lower.Classification.ModelTransport.placement
     rw [hnodeAnchor i]
     change F.frame R.turn (R.point (ae.symm i).val) = _
     rw [R.anchor_node]
@@ -179,6 +181,7 @@ structure ActualModelIdentification {ρ : ℝ} (D : ActualBoundaryData ρ)
     i.val < b ↔ site i ∈ D.prepared.toPreparedCover.boundaryOwners
 
 namespace ActualModelIdentification
+open Geometry.Basic (length vsub)
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} {b f : ℕ} {M : Model b f}
     (I : ActualModelIdentification D M)
@@ -219,8 +222,8 @@ theorem node_owner (i : Fin b) :
 
 theorem node_rods : ∀ e ∈ M.edges, length (vsub (I.node e.1) (I.node e.2)) ≤ ρ := by
   intro e he
-  apply IndexedRodTable.length_le b 14 M.faces id Prod.mk I.node ρ
-    (fun _ _ => rfl) ?_ ?_ ?_ ((IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mp he)
+  apply Geometry.Rod.IndexedRodTable.length_le b 14 M.faces id Prod.mk I.node ρ
+    (fun _ _ => rfl) ?_ ?_ ?_ ((Geometry.Rod.IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mp he)
   · intro i
     rw [I.node_anchor i, I.node_owner i]
     exact (D.anchorFrame_rods (I.anchorEquiv i)).1
@@ -228,7 +231,7 @@ theorem node_rods : ∀ e ∈ M.edges, length (vsub (I.node e.1) (I.node e.2)) �
     let j : Fin b := ⟨(i.val + 1) % b, Nat.mod_lt _ I.valid.1⟩
     have hnext : I.anchorEquiv j = D.cycle.next (I.anchorEquiv i) := by
       apply Fin.ext
-      simp only [anchorEquiv, Equiv.coe_fn_mk, RadialBoundaryCycle.BoundaryCycle.next]
+      simp only [anchorEquiv, Equiv.coe_fn_mk, Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next]
       dsimp only [j]
       change (i.val + 1) % b = (i.val + 1) % D.boundaryCount
       rw [I.boundary_eq]
@@ -284,4 +287,4 @@ def realization (hρ : ρ < radiusMajorant) : FullModelRealization D M where
 end ActualModelIdentification
 
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

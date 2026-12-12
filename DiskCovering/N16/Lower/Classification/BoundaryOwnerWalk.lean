@@ -7,7 +7,11 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
 
 /-! The actual cyclic walk from sorted circle cuts and short contact arcs. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (radius)
+open Geometry.Circle (CircularCap)
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular cross length length_nonneg length_sq no_bisector_tangent_to_unit_boundary sqNorm unitDisk_iff vsub)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell cell_distance_le irredundant_cell_contains_cap unitBoundaryCells)
 
 open DiskCovering.N16.Root
 set_option maxHeartbeats 0
@@ -604,7 +608,7 @@ theorem CyclicBoundaryOwnerWalk.same_owner_gaps_form_cyclic_interval
         model.gapOwner ⟨j,by omega⟩=i) ∧
       (∀ j (_hlj : l<j) (hjvalid : j+1<model.cuts.length),
         model.gapOwner ⟨j,by omega⟩=i)) :=
-  DiskCovering.UnitDiskVoronoi.same_owner_gaps_form_cyclic_interval
+  Geometry.UnitDiskVoronoi.same_owner_gaps_form_cyclic_interval
     model.cuts model.cuts_sorted model.cut_get_bounds model.gapOwner
     model.gap_owner model.gap_owner_unique (model.cell_on_short_turn_interval)
     k l hk hl hkl i hki hli
@@ -1350,13 +1354,13 @@ theorem CyclicBoundaryOwnerWalk.owner_change_bisector_transverse
 
 noncomputable abbrev boundaryDistanceDifference {n : ℕ} (centers : Fin n → Point)
     (i j : Fin n) (u : ℝ) : ℝ :=
-  DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference (n := n) (centers := centers) (i := i) (j := j) (u := u)
+  Geometry.UnitDiskVoronoi.boundaryDistanceDifference (n := n) (centers := centers) (i := i) (j := j) (u := u)
 
 theorem hasDerivAt_boundaryDistanceDifference {n : ℕ}
     (centers : Fin n → Point) (i j : Fin n) (u : ℝ) :
     HasDerivAt (boundaryDistanceDifference centers i j)
       (-4*Real.pi*cross (vsub (centers j) (centers i)) (boundaryPoint u)) u := by
-  exact DiskCovering.UnitDiskVoronoi.hasDerivAt_boundaryDistanceDifference
+  exact Geometry.UnitDiskVoronoi.hasDerivAt_boundaryDistanceDifference
      (n := n) (centers := centers) (i := i) (j := j) (u := u)
 
 theorem exists_strict_side_of_boundary_tie {n : ℕ}
@@ -1368,7 +1372,7 @@ theorem exists_strict_side_of_boundary_tie {n : ℕ}
     (P : ℝ → Prop) (hP : ∀ᶠ t in nhds u, P t) :
     ∃ v, |v-u| < ε ∧
       boundaryDistanceDifference centers i j v < 0 ∧ P v := by
-  exact DiskCovering.UnitDiskVoronoi.exists_strict_side_of_boundary_tie
+  exact Geometry.UnitDiskVoronoi.exists_strict_side_of_boundary_tie
      (n := n) (centers := centers) (i := i) (j := j) (u := u) (hijIndex := hijIndex)
      (hcenters := hcenters) (hdisks := hdisks) (ε := ε) (hε := hε) (htie := htie) (P := P)
      (hP := hP)
@@ -1380,14 +1384,14 @@ theorem exists_positive_side_of_boundary_tie {n : ℕ}
     (ε : ℝ) (hε : 0 < ε)
     (htie : boundaryDistanceDifference centers i j u = 0) :
     ∃ v, |v-u| < ε ∧ boundaryDistanceDifference centers i j v > 0 := by
-  exact DiskCovering.UnitDiskVoronoi.exists_positive_side_of_boundary_tie
+  exact Geometry.UnitDiskVoronoi.exists_positive_side_of_boundary_tie
      (n := n) (centers := centers) (i := i) (j := j) (u := u) (hij := hij)
      (hcenters := hcenters) (hdisks := hdisks) (ε := ε) (hε := hε) (htie := htie)
 
 private theorem boundaryDistanceDifference_continuousAt {n : ℕ}
     (centers : Fin n → Point) (i j : Fin n) (u : ℝ) :
     ContinuousAt (boundaryDistanceDifference centers i j) u := by
-  fun_prop [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference, sqDist, boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint]
+  fun_prop [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference, sqDist, boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint]
 
 private theorem strict_boundary_competitors_eventually {n : ℕ}
     (centers : Fin n → Point) (i : Fin n) (u : ℝ) (s : Finset (Fin n))
@@ -1416,7 +1420,7 @@ theorem boundary_cell_has_nearby_contact {n : ℕ}
   classical
   have hnonpos (j : Fin n) :
       boundaryDistanceDifference centers i j anchor ≤ 0 := by
-    dsimp [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference]
+    dsimp [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference]
     exact sub_nonpos.mpr (hcell.2 j)
   by_cases htie : ∃ j, j ≠ i ∧
       boundaryDistanceDifference centers i j anchor = 0
@@ -1430,10 +1434,10 @@ theorem boundary_cell_has_nearby_contact {n : ℕ}
         have hq := boundaryPoint_sqNorm anchor
         have hik : sqDist (boundaryPoint anchor) (centers i) =
             sqDist (boundaryPoint anchor) (centers j) := by
-          exact sub_eq_zero.mp (by simpa [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference] using hfj)
+          exact sub_eq_zero.mp (by simpa [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference] using hfj)
         have hik' : sqDist (boundaryPoint anchor) (centers i) =
             sqDist (boundaryPoint anchor) (centers k) := by
-          exact sub_eq_zero.mp (by simpa [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference] using hzero)
+          exact sub_eq_zero.mp (by simpa [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference] using hzero)
         exact (hnoBoundary i j k (Ne.symm hji) (Ne.symm hk'.2)
           (Ne.symm hk'.1) ⟨boundaryPoint anchor,hq,hik,hik'⟩).elim
       · exact hlt
@@ -1772,7 +1776,7 @@ theorem CyclicBoundaryOwnerWalk.every_boundary_tie_is_owner_change
     have hdist : sqDist p (centers (model.gapOwner left)) = sqDist p (centers j) :=
       le_antisymm (hleftCell.2 j) (hother.2 (model.gapOwner left))
     have htieDiff : boundaryDistanceDifference centers (model.gapOwner left) j cut = 0 := by
-      dsimp [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference,p]
+      dsimp [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference,p]
       exact sub_eq_zero.mpr (by simpa [p,cut] using hdist)
     obtain ⟨v,hvnear,hvpositive⟩ := exists_positive_side_of_boundary_tie
       centers (model.gapOwner left) j cut hij model.centers_injective
@@ -1791,7 +1795,7 @@ theorem CyclicBoundaryOwnerWalk.every_boundary_tie_is_owner_change
         change v∈Set.Ioo lo cut
         exact ⟨hloV,hvLeft⟩
       have hle := hcellV.2 j
-      dsimp [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference] at hvpositive
+      dsimp [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference] at hvpositive
       linarith
     · have habs := abs_lt.mp hvnear
       have hvHi : v<hi := by linarith [habs.2,hεright]
@@ -1802,7 +1806,7 @@ theorem CyclicBoundaryOwnerWalk.every_boundary_tie_is_owner_change
           exact ⟨hvRight,hvHi⟩)
         simpa only [hrightOwner] using hnext
       have hle := hcellV.2 j
-      dsimp [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference] at hvpositive
+      dsimp [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference] at hvpositive
       linarith
   rcases hiOwner with hia | hib
   · have hne : model.gapOwner left ≠ b := by
@@ -1903,7 +1907,7 @@ theorem CyclicBoundaryOwnerWalk.wrap_tie_is_owner_change
         sqDist (boundaryPoint 0) (centers j) :=
       le_antisymm (hfirstCell.2 j) (hother.2 (model.gapOwner first))
     have htieDiff : boundaryDistanceDifference centers (model.gapOwner first) j 0 = 0 := by
-      simpa [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference] using sub_eq_zero.mpr hdist
+      simpa [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference] using sub_eq_zero.mpr hdist
     obtain ⟨v,hvnear,hvpositive⟩ := exists_positive_side_of_boundary_tie
       centers (model.gapOwner first) j 0 hij model.centers_injective
       model.centers_in_disk ε hεpos htieDiff
@@ -1943,7 +1947,7 @@ theorem CyclicBoundaryOwnerWalk.wrap_tie_is_owner_change
         simpa [hlastOwner] using h
       have hle := hcellW.2 j
       have hpos' := hvpositive
-      dsimp [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference] at hpos'
+      dsimp [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference] at hpos'
       linarith
     · have hvfirst : v<cut1 := by
         have hbounds := abs_lt.mp hvnear'
@@ -1956,7 +1960,7 @@ theorem CyclicBoundaryOwnerWalk.wrap_tie_is_owner_change
         exact model.gap_owner first (by omega) v (by simpa [first] using hvfirstRange)
       have hle := hcellV.2 j
       have hpos' := hvpositive
-      dsimp [boundaryDistanceDifference, DiskCovering.UnitDiskVoronoi.boundaryDistanceDifference] at hpos'
+      dsimp [boundaryDistanceDifference, Geometry.UnitDiskVoronoi.boundaryDistanceDifference] at hpos'
       linarith
   rcases hiOwner with hia | hib
   · have hne : model.gapOwner first ≠ b := by
@@ -3186,4 +3190,4 @@ theorem CyclicBoundaryOwnerWalk.ownerEntrySequence_wrap_transition
       _=model.gapOwner (model.previousGap first) := hprefix.symm
 
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

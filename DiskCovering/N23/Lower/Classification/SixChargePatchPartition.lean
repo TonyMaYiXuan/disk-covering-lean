@@ -10,9 +10,9 @@ rim edges, and the remaining nonroot face has two. The remaining face
 is exactly the inside face of the unique unselected rim edge. This
 constructs the short/long distinction from the actual geometry.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -276,4 +276,4 @@ theorem patchRegionPartition_exists (hz : ShellNeighbors D S)
     fun k=>gapNonRootFace_ne_partner D S hz e hnot k,hextra',hfaces⟩⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -11,9 +11,9 @@ one original repeat, hence one selected repeat in every original origin
 star. The selected collision produces a true zero fan; the proved unique
 zero-fan theorem identifies its physical index with the GIVEN index.
 No upper bound of seven charges or assumed selected location is used. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiAnnulusLink VoronoiStarBudget
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped Classical BigOperators
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -125,4 +125,4 @@ theorem r1_zero_fan_root_ports (hz : ShellNeighbors D S)
   root_neighbor_rim_ports D S hz i (r1_zero_fan_is_root_neighbor D S hB hs hd hq i hi)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

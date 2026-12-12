@@ -8,7 +8,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRodArc
 /-! Direct transport from a fixed proposal to an arbitrary realization.
 No minimizer, inverse Laplacian, or exact harmonic extension is used. -/
 
-namespace DiskCovering.DirectResidual
+namespace DiskCovering.Energy.Analytic.DirectResidual
+open DiskCovering.Energy.Graph (divergence scalarDivergence weightedEnergy weightedEnergy_expansion weightedEnergy_le weightedEnergy_nonneg weightedForce)
+open Geometry.Basic (dot dot_le_length_mul length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vadd vsmul vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -217,7 +219,7 @@ theorem point_bound_of_path (point : ℕ → Point) (rho : ℝ)
       length (vsub (point e.1) (point e.2)) ≤ rho)
     (hunit : length (point t) ≤ 1) :
     length (point s) ≤ 1 + ((path.length - 1 : ℕ) : ℝ) * rho := by
-  have hp := FiniteRodArc.list_path_distance point rho path s t hfirst hlast hrod
+  have hp := Geometry.FiniteComplex.FiniteRodArc.list_path_distance point rho path s t hfirst hlast hrod
   have ht := length_vsub_triangle (point s) (point t) (0, 0)
   simpa only [vsub, sub_zero] using (show
     length (vsub (point s) (0, 0)) ≤
@@ -264,4 +266,4 @@ theorem excludes {E V : Type*} [Fintype E] [Fintype V] [DecidableEq V]
   linarith
 
 end
-end DiskCovering.DirectResidual
+end DiskCovering.Energy.Analytic.DirectResidual

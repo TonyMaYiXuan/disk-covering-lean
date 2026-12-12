@@ -12,22 +12,25 @@ public import DiskCovering.Energy.Analytic.VarianceCertificate
 bounds. Exact weights, anchors, harmonic balance, and positive test length
 are supplied here; the remaining bounds retain their complete angle domain. -/
 
-namespace DiskCovering.N16.Candidate.AnalyticAssembly
+namespace DiskCovering.N16.Lower.Candidate.AnalyticAssembly
+open Energy.Analytic (weightedRodLength_pos_of_variance_gap)
+open Energy.Harmonic (targetVarianceGap variance_three_twentieths_condition)
+open Geometry.Basic (length_nonneg length_sq)
 
-open DiskCovering.N16.Classification
+
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open Candidate.Extension DiskCovering.N16.Candidate DiskCovering.N16.Root
+open DiskCovering.N16.Lower.Candidate.Extension DiskCovering.N16.Root
 
 theorem harmonicCertificate_of_bounds
     (root : RootFiniteFacts) (balance : RootBalanceFacts)
-    (hrod : ∀ θ, Candidate.OrderedDomain θ → ∀ e : Candidate.Edge,
-      sqDist (realization θ (Candidate.Input.edges e).1)
-        (realization θ (Candidate.Input.edges e).2) ≤ 2 * radius^2)
-    (hgap : ∀ θ, Candidate.OrderedDomain θ →
-      0 ≤ targetVarianceGap Candidate.Input.edges Root.StressModel.weights
+    (hrod : ∀ θ, DiskCovering.N16.Lower.Candidate.OrderedDomain θ → ∀ e : DiskCovering.N16.Lower.Candidate.Edge,
+      sqDist (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).1)
+        (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).2) ≤ 2 * radius^2)
+    (hgap : ∀ θ, DiskCovering.N16.Lower.Candidate.OrderedDomain θ →
+      0 ≤ targetVarianceGap DiskCovering.N16.Lower.Candidate.Input.edges Root.StressModel.weights
         (realization θ) radius (3/20 : ℝ)) : HarmonicCertificate := by
   have hw := root_weights_positive_of_facts root
   have hsum := root_weight_sum_of_multiplier_sum balance.multiplier_sum
@@ -44,13 +47,13 @@ theorem harmonicCertificate_of_bounds
 
 theorem candidateLower_of_bounds
     (root : RootFiniteFacts) (balance : RootBalanceFacts)
-    (hrod : ∀ θ, Candidate.OrderedDomain θ → ∀ e : Candidate.Edge,
-      sqDist (realization θ (Candidate.Input.edges e).1)
-        (realization θ (Candidate.Input.edges e).2) ≤ 2 * radius^2)
-    (hgap : ∀ θ, Candidate.OrderedDomain θ →
-      0 ≤ targetVarianceGap Candidate.Input.edges Root.StressModel.weights
+    (hrod : ∀ θ, DiskCovering.N16.Lower.Candidate.OrderedDomain θ → ∀ e : DiskCovering.N16.Lower.Candidate.Edge,
+      sqDist (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).1)
+        (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).2) ≤ 2 * radius^2)
+    (hgap : ∀ θ, DiskCovering.N16.Lower.Candidate.OrderedDomain θ →
+      0 ≤ targetVarianceGap DiskCovering.N16.Lower.Candidate.Input.edges Root.StressModel.weights
         (realization θ) radius (3/20 : ℝ)) : CandidateLowerGoal :=
   candidate_lower_of_harmonic_certificate
     (harmonicCertificate_of_bounds root balance hrod hgap)
 
-end DiskCovering.N16.Candidate.AnalyticAssembly
+end DiskCovering.N16.Lower.Candidate.AnalyticAssembly

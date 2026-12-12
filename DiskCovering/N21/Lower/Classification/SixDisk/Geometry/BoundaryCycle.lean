@@ -9,15 +9,17 @@ public import DiskCovering.Geometry.Radial.RadialBoundaryCycle
 finite partition and seam construction are adapted to the verified 4/21
 turn cap; no threshold < 1/2 premise or invented owner record is used. -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 open scoped BigOperators
 
 noncomputable section
@@ -38,4 +40,4 @@ theorem normalized_boundary_cycle_exists {centers : Fin 6 → Point}
   exact boundaryCycle_of_partition h P hlen
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

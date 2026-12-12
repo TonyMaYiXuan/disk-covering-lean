@@ -14,8 +14,10 @@ meta import DiskCovering.Exact.Interval.InverseTrigUpper
 /-! Radius and cardinality estimates on the actual normalized N24 competitor.
 The radius-1/2 test circle separates both the boundary owners and a disk
 serving the origin from the disks needed for the angular capacity estimate. -/
-namespace DiskCovering.N24
-open UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.Minimality
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 def comparisonQ : ℚ := 245301651 / 1000000000
@@ -24,16 +26,16 @@ noncomputable def comparisonRadius : ℝ := (comparisonQ : ℝ)
 theorem comparison_lt_quarter : comparisonRadius < 1 / 4 := by
   norm_num [comparisonRadius, comparisonQ]
 
-namespace Minimality
+section
 
 theorem asin_comparison_check :
-    InverseTrigUpper.asinCheck comparisonQ (1/4) = true := by native_decide
+    Exact.Interval.InverseTrigUpper.asinCheck comparisonQ (1/4) = true := by native_decide
 
 theorem thirteen_le_boundary {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hρ : D.rho ≤ comparisonRadius) : 13 ≤ D.B := by
   have ha : Real.arcsin D.rho ≤ 1/4 := by
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
-      InverseTrigUpper.asin_sound asin_comparison_check hρ
+      Exact.Interval.InverseTrigUpper.asin_sound asin_comparison_check hρ
   have he (k : Fin D.B) : D.halfArc k ≤ 1/4 := by
     have h := Real.arcsin_le_arcsin (D.halfArc_sine_le k)
     rw [Real.arcsin_sin (by linarith [D.halfArc_pos k, Real.pi_pos])
@@ -73,7 +75,7 @@ theorem eight_le_interior {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     refine ⟨Finset.mem_univ _, ?_⟩
     intro hboundary
     obtain ⟨p, hp, hdist⟩ := owner_touches D hboundary
-    have h := CircleSampleCount.same_disk_distance hdist hi₀
+    have h := Geometry.Circle.CircleSampleCount.same_disk_distance hdist hi₀
     have e : sqDist p (0,0) = 1 := by simpa [sqDist,sqNorm] using hp
     linarith
   let T := D.interiorSites.erase i₀
@@ -91,7 +93,7 @@ theorem eight_le_interior {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     have hji : j ≠ i₀ := by
       intro h
       rw [h] at hj
-      have ha := CircleSampleCount.same_disk_distance hj hi₀
+      have ha := Geometry.Circle.CircleSampleCount.same_disk_distance hj hi₀
       have he : sqDist x (0,0) = 1/4 := by simpa [sqDist,sqNorm] using hx
       linarith
     have hjo : j ∈ D.interiorSites := by
@@ -99,12 +101,12 @@ theorem eight_le_interior {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
       refine ⟨Finset.mem_univ _, ?_⟩
       intro hb
       obtain ⟨p, hp, hdist⟩ := owner_touches D hb
-      have ha := CircleSampleCount.same_disk_distance hdist hj
+      have ha := Geometry.Circle.CircleSampleCount.same_disk_distance hdist hj
       linarith [separation hp hx]
     refine ⟨⟨j, Finset.mem_erase.mpr ⟨hji,hjo⟩⟩, ?_⟩
     dsimp [c,x,sqDist] at hj ⊢
     nlinarith
-  have hsum := UnitCircleCover.one_le_sum_arcsin c (fun _ => 2*D.rho)
+  have hsum := Geometry.Circle.UnitCircleCover.one_le_sum_arcsin c (fun _ => 2*D.rho)
     (fun _ => by linarith) (fun _ => by linarith) hc
   have hcount : 1 ≤ (T.card : ℝ) * (Real.arcsin (2*D.rho)/Real.pi) := by
     simpa [nsmul_eq_mul] using hsum
@@ -128,8 +130,8 @@ theorem eight_le_interior {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 theorem boundary_plus_eight_le {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hρ : D.rho ≤ comparisonRadius) : D.B+8 ≤ D.m := by
   have he := eight_le_interior D hρ
-  have hc := D.boundary_add_interior
+  have hc := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   omega
 
-end Minimality
-end DiskCovering.N24
+end
+end DiskCovering.N24.Lower.Minimality

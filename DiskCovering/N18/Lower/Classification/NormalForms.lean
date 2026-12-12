@@ -12,7 +12,7 @@ removed-owner count and total advance. It does not contain generator membership.
 `admissible_mem_fullDomain` proves membership. A separate geometric step must
 produce the decomposition and a literal relabeling to the selected core.
 -/
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 structure Cap where
   removed : Nat
@@ -203,4 +203,4 @@ def modelFaces (m : NormalForm) : Faces :=
   faceCode ((m.kernel.faces.map (fun f => f.map (fun v => b.B + v))) ++
     attachFans b.B b.k 0 0 m.fans)
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

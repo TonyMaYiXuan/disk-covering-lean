@@ -5,9 +5,13 @@ public import DiskCovering.N24.Lower.B15.Circle.SixGuardMultiplicity
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.ZeroFans
-open B14 B14.OwnerFan GuardRuns UnitDiskVoronoi InteriorVoronoiDegree TwoLayerBoundaryCount
-open CentralRootBlock VoronoiAnnulusLink VoronoiStarBudget
+namespace DiskCovering.N24.Lower.B15.ZeroFans
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.GuardRuns DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped Classical BigOperators
 noncomputable section
 
@@ -56,13 +60,13 @@ theorem zero_degree (s : Fin C.rim.size) (eq : guard D C (previous C.rim s)=guar
 
 include H in
 theorem fiber_at_most_two (hr : R≤comparisonRadius) (hb : D.B=15)
-    (six : (SupportCircle.used D C.rim).card=6) (v : Fin D.B) (hv : v∈SupportCircle.used D C.rim) :
-    (SupportCircle.hits D C.rim v).card≤2 := by
+    (six : (B14.SupportCircle.used D C.rim).card=6) (v : Fin D.B) (hv : v∈B14.SupportCircle.used D C.rim) :
+    (B14.SupportCircle.hits D C.rim v).card≤2 := by
   have m:=((Circle.SixGuardMultiplicity.actual D C H hb (D.rho_lt.le.trans hr) six).2 v hv)
   split_ifs at m <;> omega
 
 include H in
-theorem separated (hr : R≤comparisonRadius) (hb : D.B=15) (six : (SupportCircle.used D C.rim).card=6)
+theorem separated (hr : R≤comparisonRadius) (hb : D.B=15) (six : (B14.SupportCircle.used D C.rim).card=6)
     (V : Cut D C) (i : Fin 8) (hi : i∈zeros D C V) : finRotate 8 i∉zeros D C V := by
   intro hnext
   let prev:=(finRotate 8).symm i
@@ -71,7 +75,7 @@ theorem separated (hr : R≤comparisonRadius) (hb : D.B=15) (six : (SupportCircl
   have a : value D C V prev=j := (Finset.mem_filter.mp hi).2
   have b : value D C V next=j := by
     simpa only [next,j,Equiv.symm_apply_apply] using ((Finset.mem_filter.mp hnext).2).symm
-  let U:=SupportCircle.hits D C.rim j
+  let U:=B14.SupportCircle.hits D C.rim j
   have mem (t : Fin 8) (e : value D C V t=j) : V.site t∈U :=
     Finset.mem_filter.mpr ⟨Finset.mem_univ _,e⟩
   have subset : ({V.site prev,V.site i,V.site next}:Finset _)⊆U := by
@@ -90,14 +94,14 @@ theorem separated (hr : R≤comparisonRadius) (hb : D.B=15) (six : (SupportCircl
   omega
 
 structure Facts (V : Cut D C) : Prop where
-  runs : GuardRuns.Facts D C V
+  runs : DiskCovering.N24.Lower.B15.GuardRuns.Facts D C V
   central : ∀ s∈zeros D C V,(star D C (V.site s)).length=3 ∧ 2≤(coreFaces D C (V.site s)).card
-  nonadjacent : (SupportCircle.used D C.rim).card=6 →
+  nonadjacent : (B14.SupportCircle.used D C.rim).card=6 →
     ∀ s∈zeros D C V,finRotate 8 s∉zeros D C V
 
 include H in
 theorem actual (hr : R≤comparisonRadius) (hb : D.B=15) : ∃ V : Cut D C,Facts D C V := by
-  obtain ⟨V,runs⟩:=GuardRuns.actual D C H hr hb
+  obtain ⟨V,runs⟩:=DiskCovering.N24.Lower.B15.GuardRuns.actual D C H hr hb
   refine ⟨V,runs,?_,fun six s hs=>separated D C H hr hb six V s hs⟩
   intro s hs
   apply zero_degree
@@ -109,4 +113,4 @@ theorem actual (hr : R≤comparisonRadius) (hb : D.B=15) : ∃ V : Cut D C,Facts
   rwa [rev] at e
 
 end
-end DiskCovering.N24.B15.ZeroFans
+end DiskCovering.N24.Lower.B15.ZeroFans

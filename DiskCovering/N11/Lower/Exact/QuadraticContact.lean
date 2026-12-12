@@ -10,7 +10,7 @@ commutative ring, including dual numbers.  No differentiable path, implicit
 function theorem, or expanded contact polynomial certificate is needed.
 -/
 
-namespace DiskCovering.QuadraticContact
+namespace DiskCovering.N11.Lower.Exact.QuadraticContact
 
 abbrev RPoint (K : Type*) := K × K
 
@@ -95,7 +95,7 @@ theorem last_center_outer_equal
 end Ring
 
 noncomputable section
-open DualNormClosure
+open DiskCovering.N11.Lower.Exact.DualNormClosure
 
 /-- Nonzero scalar part is the exact unit condition needed by each
 reflection denominator.  A nonzero Jet itself would not suffice. -/
@@ -131,4 +131,4 @@ theorem jet_last_center_contacts
     (last_center_outer_equal qx y R g v hq hv).trans hfirst⟩
 
 end
-end DiskCovering.QuadraticContact
+end DiskCovering.N11.Lower.Exact.QuadraticContact

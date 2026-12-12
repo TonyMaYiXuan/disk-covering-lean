@@ -12,6 +12,7 @@ the verified root-box circuits; the short-gap comparison is proved with the
 real sine inequality, not supplied as an external premise. -/
 
 namespace DiskCovering.N16.Root
+open Geometry.Basic (cross dot vsmul)
 
 open DiskCovering.N16.Root
 
@@ -46,7 +47,7 @@ theorem geometryFiniteFacts_actual : GeometryFiniteFacts := by
     apply (div_lt_div_iff₀ (by norm_num) exactRoot.R_positive).2
     nlinarith [hRupper]
   have hVy : (2679 : ℝ) / 1000 < (pointV exactRoot).2 := by
-    have hrange := Root.Circuit.range61 (exactRoot.t, exactRoot.R) exactRoot.inBox
+    have hrange := Ranges.Circuit.range61 (exactRoot.t, exactRoot.R) exactRoot.inBox
     have hlo : (2679 : ℝ) / 1000 < (Root.Circuit.b61.lo : ℚ) := by
       norm_num [Root.Circuit.b61]
     have hvalue : (2679 : ℝ) / 1000 < Root.Circuit.n61 (exactRoot.t, exactRoot.R) :=
@@ -84,11 +85,11 @@ theorem geometryFiniteFacts_actual : GeometryFiniteFacts := by
     mul_pos radius_positive hVx
   have hWyScaled : 0 < radius * (pointW exactRoot).2 :=
     mul_pos radius_positive hWy
-  have hcosCap : Real.cos (Candidate.Input.cap : ℝ) < (41 : ℝ) / 50 := by
-    let x : ℝ := (Candidate.Input.cap : ℝ) / 2
-    have hx : 0 ≤ x := by norm_num [x, Candidate.Input.cap]
+  have hcosCap : Real.cos (Lower.Candidate.Input.cap : ℝ) < (41 : ℝ) / 50 := by
+    let x : ℝ := (Lower.Candidate.Input.cap : ℝ) / 2
+    have hx : 0 ≤ x := by norm_num [x, Lower.Candidate.Input.cap]
     have hpoly : (3 : ℝ) / 10 < x - x ^ 3 / 6 := by
-      norm_num [x, Candidate.Input.cap]
+      norm_num [x, Lower.Candidate.Input.cap]
     have hsin : (3 : ℝ) / 10 < Real.sin x :=
       hpoly.trans_le (Real.sin_ge_sub_cube hx)
     have hsq : (3 : ℝ) / 10 ^ 2 < (Real.sin x) ^ 2 := by
@@ -96,19 +97,19 @@ theorem geometryFiniteFacts_actual : GeometryFiniteFacts := by
           (Real.sin x + (3 : ℝ) / 10) :=
         mul_pos (sub_pos.mpr hsin) (by positivity)
       nlinarith
-    have hdouble : Real.cos (Candidate.Input.cap : ℝ) =
+    have hdouble : Real.cos (Lower.Candidate.Input.cap : ℝ) =
         1 - 2 * (Real.sin x) ^ 2 := by
       calc
-        Real.cos (Candidate.Input.cap : ℝ) =
-            Real.cos (2 * ((Candidate.Input.cap : ℝ) / 2)) := by
+        Real.cos (Lower.Candidate.Input.cap : ℝ) =
+            Real.cos (2 * ((Lower.Candidate.Input.cap : ℝ) / 2)) := by
           congr 1
           ring
         _ = 1 - 2 * (Real.sin x) ^ 2 := by
           simpa [x] using
-            (Real.cos_two_mul_eq_one_sub ((Candidate.Input.cap : ℝ) / 2))
+            (Real.cos_two_mul_eq_one_sub ((Lower.Candidate.Input.cap : ℝ) / 2))
     rw [hdouble]
     nlinarith
-  have hdotV : Real.cos (Candidate.Input.cap : ℝ) <
+  have hdotV : Real.cos (Lower.Candidate.Input.cap : ℝ) <
       radius * (pointV exactRoot).2 := by
     have h1 : (41 : ℝ) / 50 < (4 / 13) * (2679 / 1000) := by norm_num
     have h2 : (4 : ℝ) / 13 * (2679 / 1000) <
@@ -117,7 +118,7 @@ theorem geometryFiniteFacts_actual : GeometryFiniteFacts := by
     have h3 : radius * (2679 / 1000) < radius * (pointV exactRoot).2 :=
       mul_lt_mul_of_pos_left hVy radius_positive
     exact hcosCap.trans (h1.trans (h2.trans h3))
-  have hdotW : Real.cos (Candidate.Input.cap : ℝ) <
+  have hdotW : Real.cos (Lower.Candidate.Input.cap : ℝ) <
       radius * (pointW exactRoot).1 := by
     have h1 : (41 : ℝ) / 50 < (4 / 13) * (27 / 10) := by norm_num
     have h2 : (4 : ℝ) / 13 * (27 / 10) < radius * (27 / 10) :=
@@ -151,7 +152,7 @@ theorem geometryFiniteFacts_actual : GeometryFiniteFacts := by
         _ < (pointV exactRoot).1 * (pointW exactRoot).1 :=
           mul_lt_mul_of_pos_left hwx0 (by positivity)
     linarith
-  have hdotInner : Real.cos (Candidate.Input.cap : ℝ) < radius ^ 2 *
+  have hdotInner : Real.cos (Lower.Candidate.Input.cap : ℝ) < radius ^ 2 *
       ((pointV exactRoot).2 * (pointW exactRoot).2 +
         (pointV exactRoot).1 * (pointW exactRoot).1) := by
     have hnumeric : (41 : ℝ) / 50 < ((4 : ℝ) / 13) ^ 2 *
@@ -165,12 +166,12 @@ theorem geometryFiniteFacts_actual : GeometryFiniteFacts := by
           (pointV exactRoot).1 * (pointW exactRoot).1) :=
       mul_lt_mul_of_pos_left hsumLower (by positivity)
     exact hcosCap.trans (hnumeric.trans (h1.trans h2))
-  have hdotInnerExpanded : Real.cos (Candidate.Input.cap : ℝ) <
+  have hdotInnerExpanded : Real.cos (Lower.Candidate.Input.cap : ℝ) <
       radius * (V exactRoot.t exactRoot.R).2 *
           (radius * (W exactRoot.t exactRoot.R).2) +
         radius * (V exactRoot.t exactRoot.R).1 *
           (radius * (W exactRoot.t exactRoot.R).1) := by
-    have hdotInnerRoot : Real.cos (Candidate.Input.cap : ℝ) <
+    have hdotInnerRoot : Real.cos (Lower.Candidate.Input.cap : ℝ) <
         radius ^ 2 * ((V exactRoot.t exactRoot.R).2 *
           (W exactRoot.t exactRoot.R).2 + (V exactRoot.t exactRoot.R).1 *
           (W exactRoot.t exactRoot.R).1) := by
@@ -183,19 +184,19 @@ theorem geometryFiniteFacts_actual : GeometryFiniteFacts := by
   refine ⟨hregular, ?_, ?_, ?_, ?_⟩
   · simpa [pointV, pointW] using ⟨hVx, hVy0, hWx, hWy⟩
   · intro i
-    fin_cases i <;> simp [Candidate.starAnchor, cross, vsmul] <;>
+    fin_cases i <;> simp [Lower.Candidate.starAnchor, cross, vsmul] <;>
       first | positivity | nlinarith [hcrossVWscaled, hVxScaled, hWyScaled]
   · intro i
-    fin_cases i <;> simp [Candidate.starAnchor, dot, vsmul] <;>
+    fin_cases i <;> simp [Lower.Candidate.starAnchor, dot, vsmul] <;>
       first | exact hdotV | exact hdotW | nlinarith [hdotInnerExpanded]
   · constructor
-    · norm_num [Candidate.Input.cap]
+    · norm_num [Lower.Candidate.Input.cap]
     · have hp : (1 : ℝ) ≤ Real.pi / 2 := by linarith [Real.two_le_pi]
-      have hc : (Candidate.Input.cap : ℝ) < 1 := by norm_num [Candidate.Input.cap]
+      have hc : (Lower.Candidate.Input.cap : ℝ) < 1 := by norm_num [Lower.Candidate.Input.cap]
       exact hc.trans_le hp
 
 theorem ordered_candidate_domain_actual :
-    Candidate.OrderedDomain Candidate.starAngles :=
+    Lower.Candidate.OrderedDomain Lower.Candidate.starAngles :=
   Root.ordered_star_angles geometryFiniteFacts_actual
 
 theorem star_geometry_actual : Root.StarGeometryGoal :=
@@ -206,8 +207,8 @@ theorem root_curve_regular_actual :
   have hd : HasDerivAt (fun x => F exactRoot.t x)
       (Root.Circuit.n772 (exactRoot.t, exactRoot.R)) exactRoot.R := by
     simpa only [Root.Circuit.F_binding] using
-      Root.Circuit.d93_1 (exactRoot.t, exactRoot.R) exactRoot.inBox
-  have hrange := Root.Circuit.range772 (exactRoot.t, exactRoot.R) exactRoot.inBox
+      Derivatives.Circuit.d93_1 (exactRoot.t, exactRoot.R) exactRoot.inBox
+  have hrange := Ranges.Circuit.range772 (exactRoot.t, exactRoot.R) exactRoot.inBox
   have hlo : 0 < (Root.Circuit.b772.lo : ℚ) := by
     norm_num [Root.Circuit.b772]
   have hloR : 0 < (Root.Circuit.b772.lo : ℝ) := by exact_mod_cast hlo
@@ -217,12 +218,12 @@ theorem root_curve_regular_actual :
   exact hvalue
 
 theorem target_enclosure_actual :
-    |radius ^ 2 - (Candidate.Input.proposedRadiusSquared : ℝ)| ≤
-      (Candidate.Input.targetDelta : ℝ) := by
+    |radius ^ 2 - (Lower.Candidate.Input.proposedRadiusSquared : ℝ)| ≤
+      (Lower.Candidate.Input.targetDelta : ℝ) := by
   let lower : ℝ := ((RCenter - boxRadius : ℚ) : ℝ)
   let upper : ℝ := ((RCenter + boxRadius : ℚ) : ℝ)
-  let target : ℝ := Candidate.Input.proposedRadiusSquared
-  let delta : ℝ := Candidate.Input.targetDelta
+  let target : ℝ := Lower.Candidate.Input.proposedRadiusSquared
+  let delta : ℝ := Lower.Candidate.Input.targetDelta
   have hRlower : lower ≤ exactRoot.R := exactRoot.inBox.2.2.1
   have hRupper : exactRoot.R ≤ upper := exactRoot.inBox.2.2.2
   have hR2lower : lower ^ 2 ≤ exactRoot.R ^ 2 := by
@@ -242,17 +243,17 @@ theorem target_enclosure_actual :
       exact add_nonneg hupperPos exactRoot.R_positive.le
     nlinarith [mul_nonneg hnonneg hsum]
   have htargetLo : 0 < target - delta := by
-    norm_num [target, delta, Candidate.Input.proposedRadiusSquared,
-      Candidate.Input.targetDelta]
+    norm_num [target, delta, Lower.Candidate.Input.proposedRadiusSquared,
+      Lower.Candidate.Input.targetDelta]
   have htargetHi : 0 < target + delta := by
-    norm_num [target, delta, Candidate.Input.proposedRadiusSquared,
-      Candidate.Input.targetDelta]
+    norm_num [target, delta, Lower.Candidate.Input.proposedRadiusSquared,
+      Lower.Candidate.Input.targetDelta]
   have hupperAtLower : 1 < (target + delta) * lower ^ 2 := by
-    norm_num [target, delta, lower, Candidate.Input.proposedRadiusSquared,
-      Candidate.Input.targetDelta, RCenter, boxRadius]
+    norm_num [target, delta, lower, Lower.Candidate.Input.proposedRadiusSquared,
+      Lower.Candidate.Input.targetDelta, RCenter, boxRadius]
   have hlowerAtUpper : (target - delta) * upper ^ 2 < 1 := by
-    norm_num [target, delta, upper, Candidate.Input.proposedRadiusSquared,
-      Candidate.Input.targetDelta, RCenter, boxRadius]
+    norm_num [target, delta, upper, Lower.Candidate.Input.proposedRadiusSquared,
+      Lower.Candidate.Input.targetDelta, RCenter, boxRadius]
   have hupperProduct : 1 < (target + delta) * exactRoot.R ^ 2 :=
     hupperAtLower.trans_le
       (mul_le_mul_of_nonneg_left hR2lower htargetHi.le)
@@ -264,7 +265,7 @@ theorem target_enclosure_actual :
   have hlower : target - delta < (1 : ℝ) / exactRoot.R ^ 2 := by
     exact (lt_div_iff₀ hR2pos).2 hlowerProduct
   have hradiusSq : radius ^ 2 = (1 : ℝ) / exactRoot.R ^ 2 := by
-    simp [radius, ExactRoot.radius]
+    simp [radius, DiskCovering.N16.Root.radius, ExactRoot.radius]
   rw [hradiusSq]
   rw [abs_le]
   constructor <;> linarith [hlower, hupper]

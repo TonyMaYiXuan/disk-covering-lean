@@ -1,13 +1,13 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting
+public import DiskCovering.N27.Lower.Classification.Bundle07
 
 @[expose] public section
 
 /-! Exact physical support histograms through multiplicity four.  The
 bound follows from the total excess incidence budget, without arranging
 equal owners consecutively on the shell cycle. -/
-namespace DiskCovering.N27.Classification.SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.SupportAccounting
 open scoped BigOperators
 
 def classCount {k b : ℕ} (owner : Fin k → Fin b) (m : ℕ) : ℕ :=
@@ -134,7 +134,7 @@ theorem classPrice_sum {k b : ℕ} (owner : Fin k → Fin b) (price : Fin 4 → 
     (∑ i : Fin k, price (fourSlot (multiplicity owner (owner i)))) =
       (classCount owner 1 : ℝ) * price 0 + 2 * classCount owner 2 * price 1 +
       3 * classCount owner 3 * price 2 + 4 * classCount owner 4 * price 3 := by
-  rw [← HalfIncidenceAccounting.sum_fibers owner
+  rw [← DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.sum_fibers owner
     (fun i => price (fourSlot (multiplicity owner (owner i))))]
   have hfiber (o : Fin b) (ho : o ∈ used owner) :
       (∑ i ∈ Finset.univ.filter (fun i => owner i = o),
@@ -162,10 +162,10 @@ theorem classPrice_sum {k b : ℕ} (owner : Fin k → Fin b) (price : Fin 4 → 
   simp only [Finset.sum_add_distrib, sum_indicator_real]
   ring
 
-end DiskCovering.N27.Classification.SupportAccounting
+end DiskCovering.N27.Lower.Classification.SupportAccounting
 
-namespace DiskCovering.N27.Classification.HalfIncidenceAccounting
-open SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting
+open DiskCovering.N27.Lower.Classification.SupportAccounting
 open scoped BigOperators
 
 theorem paid_bound_four {k b : ℕ} (owner : Fin k → Fin b)
@@ -211,4 +211,4 @@ theorem paid_bound_four {k b : ℕ} (owner : Fin k → Fin b)
     ring
   linarith
 
-end DiskCovering.N27.Classification.HalfIncidenceAccounting
+end DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting

@@ -7,9 +7,11 @@ meta import DiskCovering.N12.Lower.Candidate.Model
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.Candidate
+namespace DiskCovering.N12.Lower.Candidate
+open Root (KKT Params RootBox anchors kktBounds kkt_geometric rootBox_positive)
+open Geometry.Basic (cross dot vsub)
 open scoped BigOperators
-open DiskCovering.CosinePolynomial
+open Energy.Analytic.CosinePolynomial
 noncomputable section
 
 theorem stressPosition_anchor (x : Params) (i : Fin 9) :
@@ -126,4 +128,4 @@ theorem pair_velocity_work (a b : Point) (s t : ℝ) :
   ring
 
 end
-end DiskCovering.N12.Candidate
+end DiskCovering.N12.Lower.Candidate

@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.BoundaryWinding
 /-! A polygon of actual boundary owners has the same winding as the anchor
 polygon: each intervening short-rod triangle lies in a ball avoiding zero. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length length_nonneg length_sq sqNorm vsub)
 
 open DiskCovering.N16.Root
 
-open Classification.Model Classification
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 private theorem sqDist_symm_owner (p q : Point) : sqDist p q = sqDist q p := by
@@ -101,7 +102,7 @@ theorem CyclicBoundaryOwnerWalk.boundary_owner_winding
     rw [model.anchorPoint_right i]
     simp [CyclicBoundaryOwnerWalk.anchorTurn,
       (model.nextEntryIndex i).isLt, circlePoint, boundaryPoint,
-      DiskCovering.UnitDiskVoronoi.boundaryPoint]
+      Geometry.UnitDiskVoronoi.boundaryPoint]
   have hunit (i : Fin B) : sqNorm (q i) = 1 := by
     simp [q, sqNorm, circlePoint, Real.cos_sq_add_sin_sq]
   have hleft (i : Fin B) : length (vsub (q i) (model.anchorOwner i)) ≤ r := a.left_rod i
@@ -120,4 +121,4 @@ theorem CyclicBoundaryOwnerWalk.boundary_owner_winding
     rfl
   exact hsum.trans hanchor'
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

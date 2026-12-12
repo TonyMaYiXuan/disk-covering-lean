@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.ActualOuterData
+public import DiskCovering.N27.Lower.Classification.Bundle05
 
 @[expose] public section
 
@@ -10,9 +10,9 @@ reduction modulo B is 0=B; two intervals could share two distinct residues
 only if their lengths add to B. Actual lengths are at most B-12, so that
 alternative is impossible for B=16,17. All endpoints and zero widths are
 retained. No unproved disjointness or canonical-frame premise is assumed. -/
-namespace DiskCovering.N27.Classification.SectorInterval
+namespace DiskCovering.N27.Lower.Classification.SectorInterval
 
-open SupportRunOrder
+open DiskCovering.N27.Lower.Classification.SupportRunOrder
 
 def Member (m a b x : ℕ) : Prop := (a ≤ x ∧ x ≤ b) ∨ (x=0 ∧ b=m)
 
@@ -39,34 +39,34 @@ theorem common_unique {m a b c d x y : ℕ}
     rcases hy0 with hy0 | hy0 <;> rcases hy1 with hy1 | hy1 <;> omega
 
 theorem closed_arc_right {m : ℕ} (a b x : Fin m) :
-    ShellArcData.position a x ≤ ShellArcData.position a b ↔
-      ShellArcData.position x b ≤ ShellArcData.position a b := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a x ≤ DiskCovering.N27.Lower.Classification.ShellArcData.position a b ↔
+      DiskCovering.N27.Lower.Classification.ShellArcData.position x b ≤ DiskCovering.N27.Lower.Classification.ShellArcData.position a b := by
   rw [position_relative a x b]
   have hx := position_lt a x
   have hb := position_lt a b
   split_ifs <;> omega
 
 theorem position_left_injective {m : ℕ} (base : Fin m) :
-    Function.Injective (ShellArcData.position base) := by
+    Function.Injective (DiskCovering.N27.Lower.Classification.ShellArcData.position base) := by
   intro a b he
   have h := position_relative base a b
   rw [he,ite_eq_left (le_refl _),Nat.sub_self] at h
   exact (position_zero_iff a b).mp h
 
 theorem position_right_injective {m : ℕ} (base : Fin m) :
-    Function.Injective (fun a => ShellArcData.position a base) := by
+    Function.Injective (fun a => DiskCovering.N27.Lower.Classification.ShellArcData.position a base) := by
   intro a b he
   dsimp only at he
   have h := position_reflected base a b
   rw [he,ite_eq_left (le_refl _),Nat.sub_self] at h
   exact ((position_zero_iff b a).mp h).symm
 
-end DiskCovering.N27.Classification.SectorInterval
+end DiskCovering.N27.Lower.Classification.SectorInterval
 
-namespace DiskCovering.N27.Classification.ActualSectorDisjoint
+namespace DiskCovering.N27.Lower.Classification.ActualSectorDisjoint
 
-open UnitDiskVoronoi CentralBarrier CentralPatchBoundary TwoLayerBoundaryCount
-open SupportRunOrder ActualOuterArc ActualShellOuterLink ActualSectorFilling
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualOuterArc DiskCovering.N27.Lower.Classification.ActualShellOuterLink DiskCovering.N27.Lower.Classification.ActualSectorFilling
 open scoped Classical
 noncomputable section
 
@@ -75,8 +75,8 @@ local instance : NeZero D.size := ⟨by have := D.size_ge_three; omega⟩
 variable (L : ActualSupportLift C D)
 
 def ownerCoordinate (o : Fin C.ownerCycle.count) : ℕ :=
-  if L.reverse then ShellArcData.position o (C.supportCycleIndex D 0)
-    else ShellArcData.position (C.supportCycleIndex D 0) o
+  if L.reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position o (C.supportCycleIndex D 0)
+    else DiskCovering.N27.Lower.Classification.ShellArcData.position (C.supportCycleIndex D 0) o
 
 theorem ownerCoordinate_lt (o : Fin C.ownerCycle.count) :
     ownerCoordinate C D L o < C.ownerCycle.count := by
@@ -87,28 +87,28 @@ theorem ownerCoordinate_injective : Function.Injective (ownerCoordinate C D L) :
   intro a b he
   cases hr : L.reverse <;>
     simp only [ownerCoordinate, hr, Bool.false_eq_true, ite_false, ite_true] at he
-  · exact SectorInterval.position_left_injective (C.supportCycleIndex D 0) he
-  · exact SectorInterval.position_right_injective (C.supportCycleIndex D 0) he
+  · exact DiskCovering.N27.Lower.Classification.SectorInterval.position_left_injective (C.supportCycleIndex D 0) he
+  · exact DiskCovering.N27.Lower.Classification.SectorInterval.position_right_injective (C.supportCycleIndex D 0) he
 
 theorem arc_to_interval (j : Fin D.size) (o : Fin C.ownerCycle.count)
-    (ho : ShellArcData.position (start C D L j) o ≤ width C D L j) :
-    SectorInterval.Member C.ownerCycle.count
+    (ho : DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) o ≤ width C D L j) :
+    DiskCovering.N27.Lower.Classification.SectorInterval.Member C.ownerCycle.count
       (L.value (previous D j).castSucc) (L.value (previous D j).succ)
       (ownerCoordinate C D L o) := by
   let i := previous D j
-  have hwithin : (if L.reverse then ShellArcData.position o (C.supportCycleIndex D i)
-      else ShellArcData.position (C.supportCycleIndex D i) o) ≤ width C D L j := by
+  have hwithin : (if L.reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position o (C.supportCycleIndex D i)
+      else DiskCovering.N27.Lower.Classification.ShellArcData.position (C.supportCycleIndex D i) o) ≤ width C D L j := by
     cases hr : L.reverse
     · simpa only [start,sectorStart,hr,Bool.false_eq_true,ite_false] using ho
-    · have h' : ShellArcData.position (start C D L j) o ≤
-          ShellArcData.position (start C D L j) (finish C D L j) := by
+    · have h' : DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) o ≤
+          DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) (finish C D L j) := by
         rw [←width_eq]
         exact ho
-      have hh := (SectorInterval.closed_arc_right (start C D L j) (finish C D L j) o).mp h'
+      have hh := (DiskCovering.N27.Lower.Classification.SectorInterval.closed_arc_right (start C D L j) (finish C D L j) o).mp h'
       rw [←width_eq] at hh
       simpa only [finish,sectorEnd,hr,ite_true] using hh
-  have hformula : (if L.reverse then ShellArcData.position o (C.supportCycleIndex D i)
-      else ShellArcData.position (C.supportCycleIndex D i) o) =
+  have hformula : (if L.reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position o (C.supportCycleIndex D i)
+      else DiskCovering.N27.Lower.Classification.ShellArcData.position (C.supportCycleIndex D i) o) =
       if orientedCoordinate (C.supportCycleIndex D) L.reverse i ≤ ownerCoordinate C D L o
       then ownerCoordinate C D L o-orientedCoordinate (C.supportCycleIndex D) L.reverse i
       else C.ownerCycle.count+ownerCoordinate C D L o-
@@ -119,27 +119,27 @@ theorem arc_to_interval (j : Fin D.size) (o : Fin C.ownerCycle.count)
     · simpa only [hr,ite_true,orientedCoordinate,ownerCoordinate] using
         position_reflected (C.supportCycleIndex D 0) (C.supportCycleIndex D i) o
   rw [hformula,←L.residue i] at hwithin
-  exact (SectorInterval.modular_member (L.step_monotone i) (L.value_le_period i.succ)
+  exact (DiskCovering.N27.Lower.Classification.SectorInterval.modular_member (L.step_monotone i) (L.value_le_period i.succ)
     (width_lt C D L j) (ownerCoordinate_lt C D L o)).mp hwithin
 
-theorem widths_pair_short (hp : SupportPatternBounds.Parent C.owners.card D.size)
+theorem widths_pair_short (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (j k : Fin D.size) : width C D L j+width C D L k < C.ownerCycle.count := by
   have hB : C.ownerCycle.count=16 ∨ C.ownerCycle.count=17 := by
     rw [C.ownerCycle_count]
     rcases hp with h | h | h | h <;> omega
-  have hj := SupportWordBounds.single_step C D hB L (previous D j)
-  have hk := SupportWordBounds.single_step C D hB L (previous D k)
+  have hj := DiskCovering.N27.Lower.Classification.SupportWordBounds.single_step C D hB L (previous D j)
+  have hk := DiskCovering.N27.Lower.Classification.SupportWordBounds.single_step C D hB L (previous D k)
   change width C D L j ≤ C.ownerCycle.count-12 at hj
   change width C D L k ≤ C.ownerCycle.count-12 at hk
   rcases hB with hB | hB <;> omega
 
 theorem common_owner_index_unique
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (j k : Fin D.size) (hjk : j ≠ k) (u v : Fin C.ownerCycle.count)
-    (hju : ShellArcData.position (start C D L j) u ≤ width C D L j)
-    (hku : ShellArcData.position (start C D L k) u ≤ width C D L k)
-    (hjv : ShellArcData.position (start C D L j) v ≤ width C D L j)
-    (hkv : ShellArcData.position (start C D L k) v ≤ width C D L k) : u=v := by
+    (hju : DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) u ≤ width C D L j)
+    (hku : DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L k) u ≤ width C D L k)
+    (hjv : DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) v ≤ width C D L j)
+    (hkv : DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L k) v ≤ width C D L k) : u=v := by
   let i := previous D j
   let l := previous D k
   have hil : i ≠ l := (finRotate D.size).symm.injective.ne hjk
@@ -152,7 +152,7 @@ theorem common_owner_index_unique
   · have hcross := L.monotone (show i.succ ≤ l.castSucc by
       change i.val+1 ≤ l.val
       omega)
-    exact SectorInterval.common_unique (L.step_monotone i) hcross (L.step_monotone l)
+    exact DiskCovering.N27.Lower.Classification.SectorInterval.common_unique (L.step_monotone i) hcross (L.step_monotone l)
       (L.value_le_period l.succ) (ownerCoordinate_lt C D L u) (ownerCoordinate_lt C D L v)
       (widths_pair_short C D L hp j k) hju' hku' hjv' hkv'
   · have hli : l.val < i.val := by
@@ -161,12 +161,12 @@ theorem common_owner_index_unique
     have hcross := L.monotone (show l.succ ≤ i.castSucc by
       change l.val+1 ≤ i.val
       omega)
-    exact SectorInterval.common_unique (L.step_monotone l) hcross (L.step_monotone i)
+    exact DiskCovering.N27.Lower.Classification.SectorInterval.common_unique (L.step_monotone l) hcross (L.step_monotone i)
       (L.value_le_period i.succ) (ownerCoordinate_lt C D L u) (ownerCoordinate_lt C D L v)
       (widths_pair_short C D L hp k j) hku' hju' hkv' hjv'
 
 theorem owner_arc_common_unique
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (j k : Fin D.size) (hjk : j ≠ k) {a b : Fin C.siteCount}
     (haj : a ∈ ownerArc C D L j) (hak : a ∈ ownerArc C D L k)
     (hbj : b ∈ ownerArc C D L j) (hbk : b ∈ ownerArc C D L k) : a=b := by
@@ -177,7 +177,7 @@ theorem owner_arc_common_unique
     (Finset.mem_filter.mp hv).2 ((mem_ownerArc C D L k v).mp hbk))
 
 theorem owner_arc_inter_card
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (j k : Fin D.size) (hjk : j ≠ k) :
     (ownerArc C D L j ∩ ownerArc C D L k).card ≤ 1 := by
   apply Finset.card_le_one.mpr
@@ -191,4 +191,4 @@ theorem owner_arc_inter_card
 
 
 end
-end DiskCovering.N27.Classification.ActualSectorDisjoint
+end DiskCovering.N27.Lower.Classification.ActualSectorDisjoint

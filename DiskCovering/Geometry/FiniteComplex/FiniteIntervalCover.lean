@@ -10,7 +10,7 @@ overlap and may have zero length.  A leftmost-interval induction proves
 the length inequality.  Three clipped translates then give the exact
 budget for a finite cover of a circle, charging each cap only once.
 No measure or numerical sampling is used. -/
-namespace DiskCovering.FiniteIntervalCover
+namespace DiskCovering.Geometry.FiniteComplex.FiniteIntervalCover
 open scoped BigOperators
 
 /-- A finite family of closed intervals covering the open interval
@@ -214,4 +214,4 @@ theorem pi_le_sum_of_circle_cover {ι : Type*} (s : Finset ι)
     (fun i hi => ⟨(hr i hi).1,by linarith [(hr i hi).2]⟩) hcover
   linarith
 
-end DiskCovering.FiniteIntervalCover
+end DiskCovering.Geometry.FiniteComplex.FiniteIntervalCover

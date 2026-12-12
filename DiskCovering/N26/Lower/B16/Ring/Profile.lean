@@ -4,9 +4,12 @@ public import DiskCovering.N26.Lower.B16.Ring.Domain
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
-open Candidate Classification Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open B16Uniform.Census B15Macro FiniteDirectedCycles Minimality.FullRim
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open Uniform.Residual.B16Uniform.Census B15.Macro.Residual.B15Macro DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim
 open scoped BigOperators
 
 def seen {k b : Nat} (p : Fin k → Fin b) := Finset.univ.image p
@@ -59,7 +62,7 @@ theorem profile_congr {k l b c : Nat} {p : Fin k → Fin b} {q : Fin l → Fin c
 /-- The finite profile of the actual support labels satisfies the geometric
 price and multiplicity constraints at the given boundary count. -/
 theorem support_profile {n : Nat} {D : RadialStrictVoronoiCover n workingUpper}
-    (X : D.ActualAngularCycle) {b : Nat} (hb : D.B=b) :
+    (X : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) {b : Nat} (hb : D.B=b) :
     let p := profile fun i : Fin X.cycle.length => (X.support i).owner
     supported b X.cycle.length p.1 p.2=true := by
   classical
@@ -67,7 +70,7 @@ theorem support_profile {n : Nat} {D : RadialStrictVoronoiCover n workingUpper}
   have same : twice label=repeatedOwners X := by
     unfold twice repeatedOwners
     exact Finset.filter_congr (fun _ _ => Iff.rfl)
-  change supported b X.cycle.length (Minimality.usedOwners X).card (twice label).card=true
+  change supported b X.cycle.length (DiskCovering.N26.Lower.Minimality.usedOwners X).card (twice label).card=true
   rw [same]
   exact actual_supported_at D X hb
 
@@ -85,7 +88,7 @@ include hb cap hm
 
 /-- The positive outer rim of the original patch and the area-selected angular
 cycle have the same sites, edge order and supporting boundary owners. -/
-theorem rim_equiv_labels (X : (atCap D cap).ActualAngularCycle) :
+theorem rim_equiv_labels (X : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) :
     ∃ e : Fin X.cycle.length ≃ Fin A.rim.size, ∀ i,
       A.rim.vertex (e i)=X.cycle.vertex i ∧
       A.rim.vertex (finRotate A.rim.size (e i))=X.cycle.vertex (finRotate X.cycle.length i) ∧
@@ -109,7 +112,7 @@ theorem rim_equiv_labels (X : (atCap D cap).ActualAngularCycle) :
     exact ⟨(finRotate _)^[n.val] base,(each n.val).trans hn⟩
   exact ⟨Equiv.ofBijective f ⟨inj,surj⟩,corr⟩
 
-theorem rim_equiv (X : (atCap D cap).ActualAngularCycle) :
+theorem rim_equiv (X : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) :
     ∃ e : Fin X.cycle.length ≃ Fin A.rim.size, ∀ i,A.supportOwner (e i)=(X.support i).owner := by
   obtain ⟨e,bind⟩ := rim_equiv_labels D A hb cap hm X
   exact ⟨e,fun i => (bind i).2.2⟩
@@ -147,4 +150,4 @@ theorem source_complete (cut : Fin A.rim.size) : word D A hb cut∈sourceWords A
   List.mem_filter.mpr ⟨(actual_word D A hb cap hm cut).1,actual_profile D A hb cap hm cut⟩
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

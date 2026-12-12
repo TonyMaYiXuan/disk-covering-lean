@@ -7,9 +7,11 @@ public import DiskCovering.N23.Lower.Geometry.FanBandBounds
 
 /-! The finite band endpoint gates are transported to every actual radius
 in that band. Continuous geometry imports no generated point payload. -/
-namespace DiskCovering.N23.Geometry.FanBandCertificate
+namespace DiskCovering.N23.Lower.Geometry.FanBandCertificate
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi SupportCapacity DiskCovering.Interval SupportCapacity.TangentCertificate
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Exact.Interval Energy.SupportCapacity.TangentCertificate
 noncomputable section
 
 theorem ratio_gate {d : Certificate} (h : check d = true) :
@@ -85,7 +87,7 @@ theorem span_gate {d : Certificate} (h : check d = true) :
 theorem internal_gate {d : Certificate} (h : check d = true) :
     2*(gapCap : ℝ) ≤ (d.inside : ℝ) ∨
       ((d.inside : ℝ)/2 ∈ physicalDomain U ∧ (gapCap : ℝ) ≤ d.inside ∧
-        (d.upper : ℝ) < FanBandBounds.internalBarrier d.inside) := by
+        (d.upper : ℝ) < DiskCovering.N23.Lower.Geometry.FanBandBounds.internalBarrier d.inside) := by
   rw [check,Bool.and_eq_true_iff] at h
   have hi := (Bool.and_eq_true_iff.mp
     (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h.2).2).2).2
@@ -96,11 +98,11 @@ theorem internal_gate {d : Certificate} (h : check d = true) :
     rw [Bool.and_eq_true_iff] at hlong
     rcases Bool.and_eq_true_iff.mp hlong.2 with ⟨hf,hs⟩
     have hf := of_decide_eq_true hf
-    have ha := EarPriceCertificate.anchor_mem hlong.1
-    have hrad := (EarPriceCertificate.radial_sound hlong.1).1
+    have ha := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hlong.1
+    have hrad := (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial_sound hlong.1).1
     have hsine := checkSinPi_sound hs
     have hp := mulBounds_contains hrad hsine
-    have hr := Interval.sqrt hf.2.2.2.1
+    have hr := Exact.Interval.sqrt hf.2.2.2.1
       (subBounds_contains (pointBounds_contains (1 : ℚ))
         (nonnegativePowBounds_contains hf.2.2.1 hp 2))
     have hanchor : (d.internalPoint.anchor : ℝ) = (d.inside : ℝ)/2 := by
@@ -115,7 +117,7 @@ theorem internal_gate {d : Certificate} (h : check d = true) :
       norm_num only [U, Rat.cast_div, Rat.cast_one, Rat.cast_zero, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_add, Rat.cast_sub, Rat.cast_pow, Rat.cast_divInt, Rat.cast_intCast, Rat.cast_neg] at hcast ⊢
       exact hcast
     refine ⟨⟨ha.1,ha.2.le⟩, by exact_mod_cast hf.2.1, ?_⟩
-    unfold FanBandBounds.internalBarrier
+    unfold DiskCovering.N23.Lower.Geometry.FanBandBounds.internalBarrier
     linarith only [hroot,hgate]
 
 theorem bounds {d : Certificate} (h : check d = true) {S : Point} {δ σ : ℝ}
@@ -123,20 +125,20 @@ theorem bounds {d : Certificate} (h : check d = true) {S : Point} {δ σ : ℝ}
     (hδ : δ ∈ Set.Icc (0 : ℝ) (1/2)) (hS : 0 < length S)
     (hupper : length S/U ≤ (d.upper : ℝ))
     (hσ : σ/2 ∈ physicalDomain U)
-    (hlens : (gapCap : ℝ) ≤ σ → FanBandBounds.internalBarrier σ ≤ length S/U) :
+    (hlens : (gapCap : ℝ) ≤ σ → DiskCovering.N23.Lower.Geometry.FanBandBounds.internalBarrier σ ≤ length S/U) :
     δ ≤ (d.span : ℝ) ∧ σ ≤ (d.inside : ℝ) := by
   have hf := facts h
   have hspan0 : (0 : ℝ) ≤ d.span := by exact_mod_cast hf.2.2.2.2.1
   constructor
   · rcases span_gate h with hr | hg
-    · exact (FanBandBounds.span_lt_of_radius_gate hquad hδ hspan0 hS
+    · exact (DiskCovering.N23.Lower.Geometry.FanBandBounds.span_lt_of_radius_gate hquad hδ hspan0 hS
         (by have ht := (div_le_iff₀ U_pos).mp hupper; nlinarith only [ht]) hr.1 hr.2).le
-    · exact (FanBandBounds.span_lt_of_sine_gate hquad hδ hspan0 hg).le
+    · exact (DiskCovering.N23.Lower.Geometry.FanBandBounds.span_lt_of_sine_gate hquad hδ hspan0 hg).le
   · rcases internal_gate h with hs | hi
-    · have hg := CapEndpointEnvelope.maxArc_le_gapCap
+    · have hg := DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap
       linarith only [hσ.2,hg,hs]
-    · exact (FanBandBounds.internal_lt_of_gate hσ hi.1 hi.2.1 hlens
+    · exact (DiskCovering.N23.Lower.Geometry.FanBandBounds.internal_lt_of_gate hσ hi.1 hi.2.1 hlens
         (hupper.trans_lt hi.2.2)).le
 
 end
-end DiskCovering.N23.Geometry.FanBandCertificate
+end DiskCovering.N23.Lower.Geometry.FanBandCertificate

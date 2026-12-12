@@ -11,10 +11,10 @@ same chord in one of its two directions. Only the finite index identities
 are computed; the real-weight identity and support transport are proved.
 -/
 
-namespace DiskCovering.FiniteShortCycle
+namespace DiskCovering.N15.Lower.Geometry.FiniteShortCycle
 
 open scoped BigOperators
-open FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 variable {V : Type*}
 
@@ -221,4 +221,4 @@ theorem of_chord {n : ℕ} (hn : n = 4 ∨ n = 5)
   · exact four_chord Good hGood w hw v hinj hedge i j hij hnext hprev hchord hsum
   · exact five_chord Good hGood w hw v hinj hedge i j hij hnext hprev hchord hsum
 
-end DiskCovering.FiniteShortCycle
+end DiskCovering.N15.Lower.Geometry.FiniteShortCycle

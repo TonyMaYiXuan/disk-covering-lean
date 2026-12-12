@@ -7,9 +7,13 @@ public import DiskCovering.Geometry.CentralPatch.CentralBlockContainment
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14
-open UnitDiskVoronoi CentralBarrier CentralRootBlock CentralPatchBoundary
-open TwoLayerBoundaryCount CentralPatchBarrier
+namespace DiskCovering.N24.Lower.B14
+open DiskCovering.N24.Lower.Minimality (comparisonRadius comparison_lt_quarter)
+open Geometry.Radial (RadialStrictVoronoiCover radialProjectionAt)
+open Geometry.Basic (sqNorm vsmul)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralPatchBoundary
+open Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralPatchBarrier
 open scoped BigOperators
 noncomputable section
 
@@ -27,7 +31,7 @@ theorem seven_rim {n : ℕ} {r : ℝ} [NeZero n] (c : Fin n → Point) (hc : cov
     obtain ⟨i,hi,h⟩ := projected_circle_cover C hc (L:=L) (by norm_num [L]) (by norm_num [L])
       (by dsimp [L]; linarith) (fun j hj => by linarith [shell_far hc hj]) q hq
     exact ⟨⟨i,hi⟩,h⟩
-  have hsum := UnitCircleCover.one_le_sum_arcsin z (fun _ => s)
+  have hsum := Geometry.Circle.UnitCircleCover.one_le_sum_arcsin z (fun _ => s)
     (fun _ => h₀) (fun _ => by linarith) hcircle
   have htotal : 1 ≤ (C.blockShell.card:ℝ)*(Real.arcsin s/Real.pi) := by
     simpa [nsmul_eq_mul] using hsum
@@ -78,7 +82,7 @@ theorem original_central_domain_ge {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
     exact hj'.2 (Finset.mem_inter.mp hm).2
   have hu : (originalBlock root).card ≤ (interiorSites D.center).card :=
     Finset.card_le_card (originalBlock_subset root)
-  have count := D.boundary_add_interior
+  have count := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B + (interiorSites D.center).card = D.m at count
   have hn := D.within_budget
   have enough : (interiorSites D.center).card < (originalBlock root).card + 4 := by omega
@@ -94,4 +98,4 @@ theorem original_central_domain {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
   original_central_domain_ge D (by omega) hρ
 
 end
-end DiskCovering.N24.B14
+end DiskCovering.N24.Lower.B14

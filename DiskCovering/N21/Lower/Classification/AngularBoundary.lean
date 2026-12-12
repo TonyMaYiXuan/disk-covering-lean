@@ -19,38 +19,39 @@ This file does not identify positive area with positive winding and does
 not invoke an unformalized polygonal Jordan theorem.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi VectorAngle FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Basic.VectorAngle Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
-export AngularHolonomy (signedAngle signedAngle_of_pos signedAngle_of_neg signedAngle_swap)
+export Geometry.Rod.AngularHolonomy (signedAngle signedAngle_of_pos signedAngle_of_neg signedAngle_swap)
 
-export DiskCovering.VoronoiAngularCancellation (signed_triangle_turn positive_edges_sum leftSide leftSide_convex leftSide_relative)
+export Geometry.UnitDiskVoronoi.VoronoiAngularCancellation (signed_triangle_turn positive_edges_sum leftSide leftSide_convex leftSide_relative)
 
 namespace StrictVoronoiCover
 
 abbrev ActualAngularCycle {R : ℝ} (D : StrictVoronoiCover R) :=
-  @RadialStrictVoronoiCover.ActualAngularCycle 21 R D
+  @Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle 21 R D
 
 variable {R : ℝ} (D : StrictVoronoiCover R)
     (hR : R ≤ (upperRadius : ℝ))
 
 include hR in
-theorem exists_generic_anchor : ∃ z, D.GenericAnchor z :=
-  D.exists_generic_anchor_of_third (D.rho_third hR)
+theorem exists_generic_anchor : ∃ z, (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.GenericAnchor D) z :=
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.exists_generic_anchor_of_third D) (D.rho_third hR)
 
 include hR in
-theorem IIIboundary_angular_positive {z : Point} (hz : D.GenericAnchor z) :
-    0 < ∑ e ∈ D.IIIboundary, D.edgeAngle z e.1 e.2 :=
-  D.IIIboundary_angular_positive_of_third (D.rho_third hR) hz
+theorem IIIboundary_angular_positive {z : Point} (hz : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.GenericAnchor D) z) :
+    0 < ∑ e ∈ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D), (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.edgeAngle D) z e.1 e.2 :=
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_angular_positive_of_third D) (D.rho_third hR) hz
 
 include hR in
 theorem actual_angular_cycle_exists : Nonempty D.ActualAngularCycle :=
-  D.actual_angular_cycle_exists_of_third (D.rho_third hR)
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.actual_angular_cycle_exists_of_third D) (D.rho_third hR)
 
 
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

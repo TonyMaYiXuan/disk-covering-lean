@@ -10,10 +10,12 @@ public import DiskCovering.N23.Lower.Geometry.NormalFanPhase
 /-! The radius bands are attached to an original shallow center. Both
 normal endpoints retain their original root face, owner arc and chord
 phase. The internal lens is the original middle OOI fan-face witness. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos upperRadiusQ)
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry TwoLayerBoundaryCount
-open VoronoiAnnulusLink OriginEarStar
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 open scoped BigOperators Classical
 noncomputable section
 
@@ -23,7 +25,7 @@ include S in
 theorem wheel_radius_mem (hz : D.centralDeep.card = 1)
     (hm : D.rootDegree = D.centralShell.card) (i : Fin D.centralBoundary.size) :
     length (D.center (D.centralBoundary.vertex i))/U ∈ Set.Icc (1 : ℝ) 3 := by
-  have hfar := CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
+  have hfar := DiskCovering.Geometry.CentralPatch.CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
   have hroot : D.centralRoot.val ∈ (D.centralBoundary.insideFace i).val := by
     rw [D.wheel_insideFace_vertices hz hm]
     simp
@@ -44,14 +46,14 @@ theorem wheel_radius_mem (hz : D.centralDeep.card = 1)
 
 theorem three_step_arc_decomposition (hq : D.outsideCentral.card = 0)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i = 3) :
-    D.arc (D.supportOwner (previous D.centralBoundary i)) +
-      D.arc (D.supportOwner i) + D.threeStepInternalArc hq i hi = D.threeFanArc hq i := by
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (previous D.centralBoundary i)) +
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) + D.threeStepInternalArc hq i hi = D.threeFanArc hq i := by
   have hsum : D.threeFanArc hq i =
-      ∑ k : Fin 4, D.arc (D.threeStepOwner hq i hi k) := by
+      ∑ k : Fin 4, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.threeStepOwner hq i hi k) := by
     rw [threeFanArc,fanOwners,Finset.sum_image
       (fun _ _ _ _ h => D.fanOwner_injective hq i h)]
     exact (Equiv.sum_comp (finCongr (show 4 = D.fanLength i+1 by omega))
-      (fun k => D.arc (D.fanOwner hq i k))).symm
+      (fun k => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.fanOwner hq i k))).symm
   have hfirst : D.threeStepOwner hq i hi 0 =
       D.supportOwner (previous D.centralBoundary i) := by
     exact D.fanOwner_first hq i
@@ -62,9 +64,9 @@ theorem three_step_arc_decomposition (hq : D.outsideCentral.card = 0)
     rw [he,D.fanOwner_last]
   rw [hsum]
   simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero]
-  change _ = D.arc (D.threeStepOwner hq i hi 0) +
-    (D.arc (D.threeStepOwner hq i hi 1) +
-    (D.arc (D.threeStepOwner hq i hi 2) + D.arc (D.threeStepOwner hq i hi 3)))
+  change _ = (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.threeStepOwner hq i hi 0) +
+    ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.threeStepOwner hq i hi 1) +
+    ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.threeStepOwner hq i hi 2) + (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.threeStepOwner hq i hi 3)))
   rw [hfirst,hlast]
   unfold threeStepInternalArc
   ring
@@ -79,15 +81,15 @@ theorem three_step_internal_physical (hq : D.outsideCentral.card = 0)
   unfold threeStepInternalArc
   constructor <;> linarith only [ha.1,ha.2,hb.1,hb.2]
 
-theorem actual_three_fan_band {d : Geometry.FanBandCertificate.Certificate}
-    (hd : Geometry.FanBandCertificate.check d = true)
+theorem actual_three_fan_band {d : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate}
+    (hd : DiskCovering.N23.Lower.Geometry.FanBandCertificate.check d = true)
     (hB : D.B = 14) (hq : D.outsideCentral.card = 0) (hc : D.capCount = 0)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i = 3)
     (hu : length (D.center (D.centralBoundary.vertex i))/U ≤ (d.upper : ℝ)) :
     D.threeFanArc hq i ≤ (d.span : ℝ) ∧
       D.threeStepInternalArc hq i hi ≤ (d.inside : ℝ) := by
-  have hfar := CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
-  exact Geometry.FanBandCertificate.bounds hd
+  have hfar := DiskCovering.Geometry.CentralPatch.CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
+  exact DiskCovering.N23.Lower.Geometry.FanBandCertificate.bounds hd
     (D.b14_three_fan_shallow_quadratic hB hq hc i hi)
     ⟨D.threeFanArc_nonneg hq i,(D.threeFanArc_lt_half hq i hi).le⟩
     (by linarith [D.rho_quarter]) hu (D.three_step_internal_physical hq i hi)
@@ -107,10 +109,10 @@ theorem original_rim_chord_phase (hz : D.centralDeep.card = 1)
     simp
   have hl := D.face_edge_length (D.centralBoundary.outsideFace i) hi hn
   rw [wheelNormalFace_phase]
-  exact Geometry.NNGeometry.phase_sine U_pos (hl.trans (by linarith only [D.rho_lt]))
+  exact DiskCovering.N23.Lower.Geometry.NNGeometry.phase_sine U_pos (hl.trans (by linarith only [D.rho_lt]))
 
-theorem normal_endpoint_band_ratio {d : Geometry.FanBandCertificate.Certificate}
-    (hd : Geometry.FanBandCertificate.check d = true)
+theorem normal_endpoint_band_ratio {d : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate}
+    (hd : DiskCovering.N23.Lower.Geometry.FanBandCertificate.check d = true)
     (hz : D.centralDeep.card = 1) (hm : D.rootDegree = D.centralShell.card)
     (i : Fin D.centralBoundary.size)
     (hl : (d.lower : ℝ) ≤ length (D.center (D.centralBoundary.vertex i))/U) :
@@ -119,13 +121,13 @@ theorem normal_endpoint_band_ratio {d : Geometry.FanBandCertificate.Certificate}
       edgePhase D S (wheelNormalFace D S hz hm (previous D.centralBoundary i)).val ∧
     (d.ratio : ℝ)*edgeView D S (wheelNormalFace D S hz hm i).val ≤
       edgePhase D S (wheelNormalFace D S hz hm i).val := by
-  have hgate := Geometry.FanBandCertificate.ratio_gate hd
+  have hgate := DiskCovering.N23.Lower.Geometry.FanBandCertificate.ratio_gate hd
   have hrad : U*(d.lower : ℝ) ≤ length (D.center (D.centralBoundary.vertex i)) := by
     have h := (le_div_iff₀ U_pos).mp hl
     simpa only [mul_comm] using h
   have hright := normal_capacity D S (wheelNormalFace D S hz hm i)
   rw [wheelNormalFace_index,wheelNormalFace_view] at hright
-  have right := Geometry.NormalFanPhase.actual_ratio
+  have right := DiskCovering.N23.Lower.Geometry.NormalFanPhase.actual_ratio
     (D.physical_arc (D.supportOwner i))
     (edgePhase_mem D S (wheelNormalFace D S hz hm i).val)
     hright (D.original_rim_chord_phase S hz hm i) hrad hgate.1.le hgate.2.1 hgate.2.2
@@ -139,11 +141,11 @@ theorem normal_endpoint_band_ratio {d : Geometry.FanBandCertificate.Certificate}
       viewShare (D.center (D.centralBoundary.vertex i))
         (D.center (D.centralBoundary.vertex (previous D.centralBoundary i))) := by
     unfold viewShare
-    rw [VectorAngle.angle_symm]
+    rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
   rw [hswap] at hleft
   have hphase := D.original_rim_chord_phase S hz hm (previous D.centralBoundary i)
   rw [hnext,edgeLength,length_vsub_swap] at hphase
-  have left := Geometry.NormalFanPhase.actual_ratio
+  have left := DiskCovering.N23.Lower.Geometry.NormalFanPhase.actual_ratio
     (D.physical_arc (D.supportOwner (previous D.centralBoundary i)))
     (edgePhase_mem D S (wheelNormalFace D S hz hm (previous D.centralBoundary i)).val)
     hleft hphase hrad hgate.1.le hgate.2.1 hgate.2.2
@@ -151,4 +153,4 @@ theorem normal_endpoint_band_ratio {d : Geometry.FanBandCertificate.Certificate}
   exact ⟨left,right⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

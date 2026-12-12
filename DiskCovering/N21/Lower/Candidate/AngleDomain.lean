@@ -9,7 +9,7 @@ meta import DiskCovering.N21.Lower.Candidate.CappedSimplex
 an ordered pair consisting of the zero coordinate and the unique remainder
 coordinate.  All other eleven coordinates are exactly the cap. -/
 
-namespace DiskCovering.N21.Candidate.AngleDomain
+namespace DiskCovering.N21.Lower.Candidate.AngleDomain
 
 open scoped BigOperators
 
@@ -83,7 +83,7 @@ theorem point_in_domain (k : Fin 156) :
 
 private theorem vertex_is_table (s : Finset (Fin 13)) (hs : s.card = 11)
     (j : Fin 13) (hj : j ∉ s) :
-    ∃ k : Fin 156, CappedSimplex.vertex cap 1 11 s j = point k := by
+    ∃ k : Fin 156, DiskCovering.N21.Lower.Candidate.CappedSimplex.vertex cap 1 11 s j = point k := by
   obtain ⟨k, hjk, hmem⟩ := table_complete s hs j hj
   refine ⟨k, ?_⟩
   have hr : (1 : ℝ) - (11 : ℝ) * cap = remainder := by norm_num
@@ -114,7 +114,7 @@ theorem induction (P : (Fin 13 → ℝ) → Prop)
     (hver : ∀ k : Fin 156, P (point k))
     (x : Fin 13 → ℝ) (hx : ∀ i, 0 ≤ x i ∧ x i ≤ cap)
     (hs : ∑ i, x i = 1) : P x := by
-  apply CappedSimplex.induction_explicit cap 1 11 (by norm_num)
+  apply DiskCovering.N21.Lower.Candidate.CappedSimplex.induction_explicit cap 1 11 (by norm_num)
     (by norm_num) (by norm_num) P merge
   · intro s j hsize hjs
     obtain ⟨k, hk⟩ := vertex_is_table s hsize j hjs
@@ -141,4 +141,4 @@ theorem mem_convexHull (x : Fin 13 → ℝ)
   · exact hx
   · exact hs
 
-end DiskCovering.N21.Candidate.AngleDomain
+end DiskCovering.N21.Lower.Candidate.AngleDomain

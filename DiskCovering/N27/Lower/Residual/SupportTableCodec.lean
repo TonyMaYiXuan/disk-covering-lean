@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.SourceGraphMap
-public import DiskCovering.N27.Lower.PhaseClosure.CompactSourcesCodec
+public import DiskCovering.N27.Lower.Residual.PhaseClosure.CompactSourcesCodec
 public import DiskCovering.Exact.Certificate.FiniteTable
 
 @[expose] public section
@@ -13,7 +13,7 @@ This decoder only reconstructs finite data.  Owner images use the same
 stored frame as the source anchors; face images use the same center map and
 exactly `Data.Required` rods, preserving the full/positive distinction.
 -/
-namespace DiskCovering.N27.Residual.SupportTableCodec
+namespace DiskCovering.N27.Lower.Residual.SupportTableCodec
 open PhaseClosure.CompactSourcesCodec
 
 def finiteMap (n : Nat) (hn : 0 < n) : Parser (Fin n → Fin n) := do
@@ -32,9 +32,9 @@ def imageList {N : Nat} (d : Data) (center : Fin N → Fin N) (f : Nat) : List (
     else none
 
 @[noinline] def imagesTable {N K : Nat} (hN : 0 < N) (d : Data)
-    (center : Fin N → Fin N) : FiniteTable.FiniteMatrix (Fin N) K 3 :=
+    (center : Fin N → Fin N) : DiskCovering.Exact.Certificate.FiniteTable.FiniteMatrix (Fin N) K 3 :=
   let values := Array.ofFn (fun f : Fin K => imageList d center f.val)
-  FiniteTable.materialize (fun f j =>
+  DiskCovering.Exact.Certificate.FiniteTable.materialize (fun f j =>
     let row := values[f.val]'(by simp [values])
     row.getD j.val (row.headD ⟨0,hN⟩))
 
@@ -62,4 +62,4 @@ def keyDocument : Parser (Array Nat × Array Nat) := do
     let orbits ← array nat
     pure (prefixCodes differences,orbits)
 
-end DiskCovering.N27.Residual.SupportTableCodec
+end DiskCovering.N27.Lower.Residual.SupportTableCodec

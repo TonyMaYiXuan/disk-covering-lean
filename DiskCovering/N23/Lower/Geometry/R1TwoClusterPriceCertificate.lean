@@ -9,9 +9,10 @@ The anchors are forced by the two resource thresholds at cluster span
 13/25. This supplier requires the resources explicitly; an actual fan
 consumer must establish the partition and both cardinalities.
 -/
-namespace DiskCovering.N23.Geometry.R1TwoClusterPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.R1TwoClusterPriceCertificate
+open Root (U gapCap)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators
 
 def etaQ : ℚ := 23/100
@@ -23,16 +24,16 @@ def outerAnchor : ℚ := outsideResource/4
 def limit : ℚ := 9991/10000
 
 structure Certificate where
-  inner : EarPriceCertificate.Certificate
-  outer : EarPriceCertificate.Certificate
+  inner : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  outer : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   deriving DecidableEq, Repr
 
-def slope (r : EarPriceCertificate.Certificate) : ℚ :=
-  (EarPriceCertificate.negativeSlope r).lo
+def slope (r : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope r).lo
 
-def intercept (r : EarPriceCertificate.Certificate) : ℚ :=
-  r.value-r.eta*r.phase+(EarPriceCertificate.phaseError r).hi+
-    (EarPriceCertificate.negativeSlope r).hi*r.anchor
+def intercept (r : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
+  r.value-r.eta*r.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError r).hi+
+    (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope r).hi*r.anchor
 
 def budget (d : Certificate) : ℚ :=
   4*intercept d.inner+4*intercept d.outer-slope d.inner*totalResource-
@@ -49,22 +50,22 @@ instance (d : Certificate) : Decidable (Facts d) := by
   infer_instance
 
 def check (d : Certificate) : Bool :=
-  EarPriceCertificate.check d.inner && EarPriceCertificate.check d.outer && decide (Facts d)
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.inner && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.outer && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    EarPriceCertificate.check d.inner=true ∧
-    EarPriceCertificate.check d.outer=true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.inner=true ∧
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.outer=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1,h.1.2,of_decide_eq_true h.2⟩
 
 noncomputable section
 
-theorem row_line {r : EarPriceCertificate.Certificate}
-    (h : EarPriceCertificate.check r=true) {a : ℝ} (ha : a∈physicalDomain U) :
+theorem row_line {r : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check r=true) {a : ℝ} (ha : a∈physicalDomain U) :
     pricedEnvelope r.kind U r.eta a≤(intercept r : ℝ)-(slope r : ℝ)*a := by
   simpa only [intercept,slope,Rat.cast_add,Rat.cast_sub,Rat.cast_mul] using
-    EarPriceCertificate.linear_envelope h ha
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope h ha
 
 theorem inner_line {d : Certificate} (h : check d=true)
     {a : ℝ} (ha : a∈physicalDomain U) :
@@ -136,7 +137,7 @@ theorem finset_capacity_bound {d : Certificate} (h : check d=true)
   have hp : ∀i∈I∪O,E U (a i) (u i)-(etaQ : ℝ)*u i≤
       pricedEnvelope .E U (etaQ : ℝ) (a i) := by
     intro i hi
-    exact EarCurvature.pricedEnvelope_maximum .E (ha i hi) hη (hu i hi)
+    exact DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E (ha i hi) hη (hu i hi)
   have hi:=Finset.sum_le_sum (fun i hi=>hp i (Finset.mem_union.mpr (Or.inl hi)))
   have ho:=Finset.sum_le_sum (fun i ho=>hp i (Finset.mem_union.mpr (Or.inr ho)))
   have hi' : (∑i∈I,E U (a i) (u i))-(etaQ : ℝ)*(∑i∈I,u i)≤
@@ -150,4 +151,4 @@ theorem finset_capacity_bound {d : Certificate} (h : check d=true)
   nlinarith only [hi',ho',hphase',hb]
 
 end
-end DiskCovering.N23.Geometry.R1TwoClusterPriceCertificate
+end DiskCovering.N23.Lower.Geometry.R1TwoClusterPriceCertificate

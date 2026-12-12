@@ -1,13 +1,15 @@
 module
 
-public import DiskCovering.N24.Lower.Kernels.RodWindows
+public import DiskCovering.N24.Lower.Exact.Kernels.RodWindows
 public import DiskCovering.N24.Lower.B16.StressPacket
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PathExclusion
-open Kernels.RodWindows CompactData UnitDiskVoronoi Exact.IntegerDifferenceClosure
-open B16.StressPacket (V site)
+namespace DiskCovering.N24.Lower.B16.PathExclusion
+open DiskCovering.N24.Lower.Minimality (comparisonQ)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
+open DiskCovering.N24.Lower.Exact.Kernels.RodWindows Exact.Certificate.CompactStream DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Exact.Root.IntegerDifferenceClosure
+open DiskCovering.N24.Lower.B16.StressPacket (V site)
 abbrev I := Fin 16
 
 structure Path where
@@ -115,4 +117,4 @@ theorem Row.sound (r : Row) (hc : r.check=true) (t : I → ℝ) (z : V → Point
     linarith
 
 end
-end DiskCovering.N24.B16.PathExclusion
+end DiskCovering.N24.Lower.B16.PathExclusion

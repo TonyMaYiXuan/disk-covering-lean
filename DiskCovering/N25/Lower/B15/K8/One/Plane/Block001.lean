@@ -5,15 +5,15 @@ public import DiskCovering.N25.Lower.B16.Plane.Actual
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightOne.Plane.Block001
+namespace DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block001
 
 theorem actual_check : ((fun l : List (ℚ × ℚ) => l.all (fun b => decide (b.1<b.2 ∧ b.2-b.1<1/8)))) ([((-693/100000),(4983/100000)), ((1119/50000),(7553/100000)), ((9197/100000),(11713/100000)), ((15537/100000),(17797/100000)), ((2121/10000),(24269/100000)), ((28161/100000),(1937/6250)), ((34639/100000),(19009/50000)), ((41551/100000),(44387/100000)), ((47949/100000),(1603/3125)), ((54939/100000),(28817/50000)), ((61367/100000),(64527/100000)), ((171/250),(14169/20000)), ((74849/100000),(77739/100000)), ((20467/25000),(41971/50000)), ((8827/10000),(90843/100000)), ((47779/50000),(97951/100000))]) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource B16 B16.Plane
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource B16.Plane
 open scoped BigOperators
 
-theorem t0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 0=((15/32) + (-15/16)*P.X 0 + (-7/8)*P.Y 0 + (-13/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have h := theta_zero P
   simp only [half] at h
@@ -21,7 +21,7 @@ theorem t0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   norm_num at h
   linarith only [h]
 
-theorem t1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 1=((15/32) + (1/16)*P.X 0 + (-7/8)*P.Y 0 + (-13/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 0
   have hh : half P 0=P.X 0 := by
@@ -31,7 +31,7 @@ theorem t1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t0 P,step]
 
-theorem t2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 2=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (-13/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 1
   have hh : half P 1=P.Y 0 := by
@@ -41,7 +41,7 @@ theorem t2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t1 P,step]
 
-theorem t3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 3=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (-3/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 2
   have hh : half P 2=P.X 1 := by
@@ -51,7 +51,7 @@ theorem t3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t2 P,step]
 
-theorem t4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 4=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (-11/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 3
   have hh : half P 3=P.Y 1 := by
@@ -61,7 +61,7 @@ theorem t4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t3 P,step]
 
-theorem t5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 5=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (-5/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 4
   have hh : half P 4=P.X 2 := by
@@ -71,7 +71,7 @@ theorem t5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t4 P,step]
 
-theorem t6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 6=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (-9/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 5
   have hh : half P 5=P.Y 2 := by
@@ -81,7 +81,7 @@ theorem t6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t5 P,step]
 
-theorem t7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 7=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (-1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 6
   have hh : half P 6=P.X 3 := by
@@ -91,7 +91,7 @@ theorem t7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t6 P,step]
 
-theorem t8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 8=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (-7/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 7
   have hh : half P 7=P.Y 3 := by
@@ -101,7 +101,7 @@ theorem t8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t7 P,step]
 
-theorem t9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 9=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (-3/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 8
   have hh : half P 8=P.X 4 := by
@@ -111,7 +111,7 @@ theorem t9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Ei
   rw [hh] at step
   linarith only [t8 P,step]
 
-theorem t10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 10=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (-5/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 9
   have hh : half P 9=P.Y 4 := by
@@ -121,7 +121,7 @@ theorem t10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t9 P,step]
 
-theorem t11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 11=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (-1/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 10
   have hh : half P 10=P.X 5 := by
@@ -131,7 +131,7 @@ theorem t11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t10 P,step]
 
-theorem t12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 12=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (-3/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 11
   have hh : half P 11=P.Y 5 := by
@@ -141,7 +141,7 @@ theorem t12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t11 P,step]
 
-theorem t13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 13=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (13/16)*P.X 6 + (-1/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 12
   have hh : half P 12=P.X 6 := by
@@ -151,7 +151,7 @@ theorem t13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t12 P,step]
 
-theorem t14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 14=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (13/16)*P.X 6 + (7/8)*P.Y 6 + (-1/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 13
   have hh : half P 13=P.Y 6 := by
@@ -161,7 +161,7 @@ theorem t14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t13 P,step]
 
-theorem t15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem t15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) : theta P Finset.univ 15=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3/16)*P.X 1 + (1/4)*P.Y 1 + (5/16)*P.X 2 + (3/8)*P.Y 2 + (7/16)*P.X 3 + (1/2)*P.Y 3 + (9/16)*P.X 4 + (5/8)*P.Y 4 + (11/16)*P.X 5 + (3/4)*P.Y 5 + (13/16)*P.X 6 + (7/8)*P.Y 6 + (15/16)*P.X 7) := by
   have step := theta_succ P Finset.univ 14
   have hh : half P 14=P.X 7 := by
@@ -171,7 +171,7 @@ theorem t15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : E
   rw [hh] at step
   linarith only [t14 P,step]
 
-private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (-693/100000)≤theta P Finset.univ 0 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -244,10 +244,10 @@ private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 false true
   rw [sameArc] at q434
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
@@ -292,7 +292,7 @@ private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t0 P
   linarith only [prices,th]
 
-private theorem bound1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 0≤(4983/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -412,7 +412,7 @@ private theorem bound1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t0 P
   linarith only [prices,th]
 
-private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (1119/50000)≤theta P Finset.univ 1 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -487,7 +487,7 @@ private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -527,7 +527,7 @@ private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t1 P
   linarith only [prices,th]
 
-private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 1≤(7553/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -603,7 +603,7 @@ private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   rw [sameArc] at q275
   push_cast at q275
   have q435 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 false true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 false true
   rw [sameArc] at q435
   push_cast at q435
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
@@ -656,7 +656,7 @@ private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t1 P
   linarith only [prices,th]
 
-private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (9197/100000)≤theta P Finset.univ 2 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -728,10 +728,10 @@ private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q435 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 false true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 false true
   rw [sameArc] at q435
   push_cast at q435
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
@@ -792,7 +792,7 @@ private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t2 P
   linarith only [prices,th]
 
-private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 2≤(11713/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -866,10 +866,10 @@ private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   rw [sameArc] at q261
   push_cast at q261
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 false true
   rw [sameArc] at q434
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
@@ -926,7 +926,7 @@ private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t2 P
   linarith only [prices,th]
 
-private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (15537/100000)≤theta P Finset.univ 3 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1002,7 +1002,7 @@ private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   rw [sameArc] at q275
   push_cast at q275
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1050,7 +1050,7 @@ private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t3 P
   linarith only [prices,th]
 
-private theorem bound7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 3≤(17797/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1124,10 +1124,10 @@ private theorem bound7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     exact P.short_price 22 0 ear0 true false true rfl
   push_cast at q349
   have q427 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true false
   push_cast at q427
   have q441 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false false
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 false false
   rw [sameArc] at q441
   push_cast at q441
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
@@ -1186,7 +1186,7 @@ private theorem bound7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t3 P
   linarith only [prices,th]
 
-private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (2121/10000)≤theta P Finset.univ 4 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1259,7 +1259,7 @@ private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   rw [sameArc] at q275
   push_cast at q275
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1304,7 +1304,7 @@ private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t4 P
   linarith only [prices,th]
 
-private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 4≤(24269/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1377,10 +1377,10 @@ private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 false true
   rw [sameArc] at q434
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
@@ -1427,7 +1427,7 @@ private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   have th := t4 P
   linarith only [prices,th]
 
-private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (28161/100000)≤theta P Finset.univ 5 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1503,7 +1503,7 @@ private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q275
   push_cast at q275
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1563,7 +1563,7 @@ private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t5 P
   linarith only [prices,th]
 
-private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 5≤(1937/6250) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1639,7 +1639,7 @@ private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1683,7 +1683,7 @@ private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t5 P
   linarith only [prices,th]
 
-private theorem bound12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (34639/100000)≤theta P Finset.univ 6 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1819,7 +1819,7 @@ private theorem bound12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t6 P
   linarith only [prices,th]
 
-private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 6≤(19009/50000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -1892,10 +1892,10 @@ private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1935,7 +1935,7 @@ private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t6 P
   linarith only [prices,th]
 
-private theorem bound14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (41551/100000)≤theta P Finset.univ 7 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2055,7 +2055,7 @@ private theorem bound14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t7 P
   linarith only [prices,th]
 
-private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 7≤(44387/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2128,10 +2128,10 @@ private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2191,7 +2191,7 @@ private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t7 P
   linarith only [prices,th]
 
-private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (47949/100000)≤theta P Finset.univ 8 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2267,7 +2267,7 @@ private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q275
   push_cast at q275
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2317,7 +2317,7 @@ private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t8 P
   linarith only [prices,th]
 
-private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 8≤(1603/3125) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2391,10 +2391,10 @@ private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q261
   push_cast at q261
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2444,7 +2444,7 @@ private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t8 P
   linarith only [prices,th]
 
-private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (54939/100000)≤theta P Finset.univ 9 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2517,10 +2517,10 @@ private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q275
   push_cast at q275
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q428 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true false
   push_cast at q428
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2572,7 +2572,7 @@ private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t9 P
   linarith only [prices,th]
 
-private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 9≤(28817/50000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2646,10 +2646,10 @@ private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q261
   push_cast at q261
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2709,7 +2709,7 @@ private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t9 P
   linarith only [prices,th]
 
-private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (61367/100000)≤theta P Finset.univ 10 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2786,7 +2786,7 @@ private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q275
   push_cast at q275
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2844,7 +2844,7 @@ private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t10 P
   linarith only [prices,th]
 
-private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 10≤(64527/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -2917,10 +2917,10 @@ private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q261
   push_cast at q261
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2980,7 +2980,7 @@ private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t10 P
   linarith only [prices,th]
 
-private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (171/250)≤theta P Finset.univ 11 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3051,13 +3051,13 @@ private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q275
   push_cast at q275
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q426 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((4 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((511531/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 2 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 2 0 ear0 true false
   push_cast at q426
   have q428 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true false
   push_cast at q428
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3101,7 +3101,7 @@ private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t11 P
   linarith only [prices,th]
 
-private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 11≤(14169/20000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3171,13 +3171,13 @@ private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3229,7 +3229,7 @@ private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t11 P
   linarith only [prices,th]
 
-private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (74849/100000)≤theta P Finset.univ 12 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3299,13 +3299,13 @@ private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3363,7 +3363,7 @@ private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t12 P
   linarith only [prices,th]
 
-private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 12≤(77739/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3433,13 +3433,13 @@ private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 22 0 ear0 true false true rfl
   push_cast at q349
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3489,7 +3489,7 @@ private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t12 P
   linarith only [prices,th]
 
-private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (20467/25000)≤theta P Finset.univ 13 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3556,16 +3556,16 @@ private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q273
   push_cast at q273
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q426 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((4 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((511531/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 2 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 2 0 ear0 true false
   push_cast at q426
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3609,7 +3609,7 @@ private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t13 P
   linarith only [prices,th]
 
-private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 13≤(41971/50000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3685,7 +3685,7 @@ private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 22 0 ear0 true false true rfl
   push_cast at q349
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3729,7 +3729,7 @@ private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t13 P
   linarith only [prices,th]
 
-private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (8827/10000)≤theta P Finset.univ 14 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3802,10 +3802,10 @@ private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   rw [sameArc] at q273
   push_cast at q273
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3851,7 +3851,7 @@ private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t14 P
   linarith only [prices,th]
 
-private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 14≤(90843/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -3927,7 +3927,7 @@ private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 22 0 ear0 true false true rfl
   push_cast at q349
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3969,7 +3969,7 @@ private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t14 P
   linarith only [prices,th]
 
-private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : (47779/50000)≤theta P Finset.univ 15 := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -4042,10 +4042,10 @@ private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -4095,7 +4095,7 @@ private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   have th := t15 P
   linarith only [prices,th]
 
-private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) : theta P Finset.univ 15≤(97951/100000) := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -4167,10 +4167,10 @@ private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
     exact P.half_price 2 rfl 7 true
   push_cast at q229
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact B16.LensEnvelope.ear_price P 6 0 ear0 false true
   rw [sameArc] at q437
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
@@ -4230,7 +4230,7 @@ private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15
   linarith only [prices,th]
 
 theorem bounds
-    {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+    {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0] (some 0)) :
     (-693/100000)≤theta P Finset.univ 0 ∧ theta P Finset.univ 0≤(4983/100000) ∧
     (1119/50000)≤theta P Finset.univ 1 ∧ theta P Finset.univ 1≤(7553/100000) ∧
@@ -4250,4 +4250,4 @@ theorem bounds
     (47779/50000)≤theta P Finset.univ 15 ∧ theta P Finset.univ 15≤(97951/100000) :=
   ⟨bound0 P domain, bound1 P domain, bound2 P domain, bound3 P domain, bound4 P domain, bound5 P domain, bound6 P domain, bound7 P domain, bound8 P domain, bound9 P domain, bound10 P domain, bound11 P domain, bound12 P domain, bound13 P domain, bound14 P domain, bound15 P domain, bound16 P domain, bound17 P domain, bound18 P domain, bound19 P domain, bound20 P domain, bound21 P domain, bound22 P domain, bound23 P domain, bound24 P domain, bound25 P domain, bound26 P domain, bound27 P domain, bound28 P domain, bound29 P domain, bound30 P domain, bound31 P domain⟩
 
-end DiskCovering.N25.B15.EightOne.Plane.Block001
+end DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block001

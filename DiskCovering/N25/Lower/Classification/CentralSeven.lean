@@ -11,11 +11,11 @@ block. Every support and responsibility arc is taken from the same cover.
 Together with B17Exclusion this yields the actual B16 layer rigidity.
 -/
 
-namespace DiskCovering.N25.Classification.CentralSeven
+namespace DiskCovering.N25.Lower.Classification.CentralSeven
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
-open SupportCapacity SupportCapacityGeometry CapacityGeometry Residual
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.N25.Lower.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N25.Lower.Classification.CapacityGeometry
 open scoped Classical BigOperators
 noncomputable section
 
@@ -23,36 +23,36 @@ theorem central_boundary_ne_seven {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) : D.size ≠ 7 := by
   intro hsize
   let support (i : Fin D.size) : BoundarySite C := ⟨D.support i,D.support_outer i⟩
-  let arc (i : Fin D.size) : ℝ := C.boundary.ownerArc (support i)
+  let arc (i : Fin D.size) : ℝ := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerArc C.boundary) (support i)
   have hinj : Function.Injective support := by
     intro i j h
     exact C.central_support_injective_of_seven D hsize (congrArg Subtype.val h)
-  have hres := C.boundary.support_arc_lower support hinj
-    (A := (CapacityWheel.arcCap : ℝ)) (fun i => by
+  have hres := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.support_arc_lower C.boundary support hinj
+    (A := (Residual.CapacityWheel.arcCap : ℝ))) (fun i => by
       have h := (C.gap_lt_cap i).le
-      simpa only [BoundaryCycle.arcShare,CapacityWheel.arcCap,
-        AngularCaps.candidate_cap_binding] using h)
-  change 1-((C.boundary.count : ℝ)-(D.size : ℝ))*(CapacityWheel.arcCap : ℝ) ≤
+      simpa only [DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare,Residual.CapacityWheel.arcCap,
+        DiskCovering.N25.Lower.Classification.AngularCaps.candidate_cap_binding] using h)
+  change 1-((C.boundary.count : ℝ)-(D.size : ℝ))*(Residual.CapacityWheel.arcCap : ℝ) ≤
     ∑ i, arc i at hres
   have hB : (C.boundary.count : ℝ) ≤ 16 := by
-    have hb := B17Exclusion.boundary_parent C
+    have hb := DiskCovering.N25.Lower.Classification.B17Exclusion.boundary_parent C
     have hn : C.boundary.count ≤ 16 := by omega
     exact_mod_cast hn
-  have hA : (0 : ℝ) ≤ CapacityWheel.arcCap := by
-    have hq : (0 : ℚ) < CapacityWheel.arcCap := (AngularCaps.finite_facts 0).1
+  have hA : (0 : ℝ) ≤ Residual.CapacityWheel.arcCap := by
+    have hq : (0 : ℚ) < Residual.CapacityWheel.arcCap := (DiskCovering.N25.Lower.Classification.AngularCaps.finite_facts 0).1
     exact_mod_cast hq.le
-  have hres9 : 1-9*(CapacityWheel.arcCap : ℝ) ≤ ∑ i, arc i := by
+  have hres9 : 1-9*(Residual.CapacityWheel.arcCap : ℝ) ≤ ∑ i, arc i := by
     have hsizeR : (D.size : ℝ) = 7 := by exact_mod_cast hsize
     have hmul := mul_le_mul_of_nonneg_right
       (show (C.boundary.count : ℝ)-(D.size : ℝ) ≤ 9 by linarith) hA
     linarith
   have hline (i : Fin D.size) :
-      SignedAngle.turn (C.center (D.vertex i))
+      DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (D.vertex i))
           (C.center (D.vertex (finRotate D.size i))) ≤
         (813741/5000000 : ℝ)-(48091/100000)*arc i := by
-    let k := C.boundary.ownerIndex (support i)
+    let k := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex C.boundary) (support i)
     have hs : C.boundary.owner k ∈ (D.outsideFace i).val := by
-      rw [show C.boundary.owner k = D.support i from C.boundary.owner_ownerIndex _]
+      rw [show C.boundary.owner k = D.support i from (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex C.boundary) _]
       rw [D.outside_vertices]
       simp
     have hl : D.vertex i ∈ (D.outsideFace i).val := by
@@ -62,14 +62,14 @@ theorem central_boundary_ne_seven {ρ : ℝ} (C : Prepared25 ρ)
       rw [D.outside_vertices]
       simp
     have hgeom := boundary_face_basic_F C.boundary C.normalizedCover
-      (radius_lt_half C) (cover_upper C) Capacity.upper_pos Capacity.upper_sq
+      (radius_lt_half C) (cover_upper C) Residual.Capacity.upper_pos Residual.Capacity.upper_sq
       k (D.outsideFace i) hs _ _ hl hr
-    have hphysical := C.boundary.ownerArc_physical C.normalizedCover
+    have hphysical := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerArc_physical C.boundary) C.normalizedCover
       (radius_lt_half C) (cover_upper C) (support i)
-    have ht := CentralSevenCapacity.line hphysical
-    have hturn := le_abs_self (SignedAngle.turn (C.center (D.vertex i))
+    have ht := Residual.CentralSevenCapacity.line hphysical
+    have hturn := le_abs_self (DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (D.vertex i))
       (C.center (D.vertex (finRotate D.size i))))
-    rw [SignedAngle.abs_turn] at hturn
+    rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn] at hturn
     exact hturn.trans (hgeom.trans ht)
   have hsum := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin D.size))) => hline i)
   rw [C.central_boundary_turn_one D] at hsum
@@ -77,8 +77,8 @@ theorem central_boundary_ne_seven {ρ : ℝ} (C : Prepared25 ρ)
       (48091/100000)*(∑ i, arc i) := by
     simpa [Finset.sum_sub_distrib,Finset.mul_sum,hsize] using hsum
   have hb : (7 : ℝ)*(813741/5000000)-
-      (48091/100000)*(1-9*(CapacityWheel.arcCap : ℝ)) < 1 := by
-    norm_num [CapacityWheel.arcCap,AngularCaps.cap]
+      (48091/100000)*(1-9*(Residual.CapacityWheel.arcCap : ℝ)) < 1 := by
+    norm_num [Residual.CapacityWheel.arcCap,DiskCovering.N25.Lower.Classification.AngularCaps.cap]
   nlinarith
 
 theorem central_boundary_at_least_eight {ρ : ℝ} (C : Prepared25 ρ) :
@@ -104,7 +104,7 @@ theorem b16_layer_counts {ρ : ℝ} (C : Prepared25 ρ)
   have hsum := boundary_card_add_interior_card C.center
   have hsplit := shell_card_add_deep_card C.center
   have hbcard := C.boundary.count_eq_boundary_card
-  have hi := B17Exclusion.interior_at_least_nine C
+  have hi := DiskCovering.N25.Lower.Classification.B17Exclusion.interior_at_least_nine C
   have hs := shell_at_least_eight C
   have hd := Finset.card_pos.mpr C.deep_nonempty
   have hbudget := C.within_budget
@@ -141,9 +141,9 @@ theorem b16_central_rigidity {ρ : ℝ} (C : Prepared25 ρ)
     change C.centralBlock ∩ shellSites C.center = shellSites C.center
     rw [hblock]
     exact Finset.inter_eq_right.mpr (Finset.filter_subset _ _)
-  refine ⟨hblock,hshell,?_,B17Exclusion.deep_singleton_of_one C hd⟩
+  refine ⟨hblock,hshell,?_,DiskCovering.N25.Lower.Classification.B17Exclusion.deep_singleton_of_one C hd⟩
   rw [C.centralBoundary_size,hshell,hs]
 
 
 end
-end DiskCovering.N25.Classification.CentralSeven
+end DiskCovering.N25.Lower.Classification.CentralSeven

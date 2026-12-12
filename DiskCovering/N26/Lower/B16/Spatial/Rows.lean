@@ -1,13 +1,14 @@
 module
 
 public import DiskCovering.N26.Lower.B16.Ring.Phase
-public import DiskCovering.N26.Lower.Kernels.TrialCurrent
+public import DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Spatial
-open B16Ring.Metric B16Uniform Classification Classification.Uniform Candidate Candidate.Response
-open UnitDiskVoronoi CompactData TrialCurrent
+namespace DiskCovering.N26.Lower.B16.Spatial.Residual.B16Spatial
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le sqNorm)
+open Ring.Residual.B16Ring.Metric Uniform.Residual.B16Uniform DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.N26.Lower.Candidate Candidate.Response
+open DiskCovering.Geometry.UnitDiskVoronoi Exact.Certificate.CompactStream DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent
 open scoped BigOperators
 
 def scale : Nat := 100000
@@ -43,9 +44,9 @@ def PinPlane.ok (p : PinPlane) (M : Array (Array ℤ)) : Bool :=
   let a := p.mid+(p.shift:ℚ)
   let d := p.normal
   decide (p.mid-p.width≤lowerAngle M p.pin ∧ upperAngle M p.pin≤p.mid+p.width ∧ p.width≤1/2) &&
-    RationalTrig.checkCosTurn a ((d.x-2:ℚ)/scale) ((d.x+2:ℚ)/scale) &&
-    RationalTrig.checkSinTurn a ((d.y-2:ℚ)/scale) ((d.y+2:ℚ)/scale) &&
-    RationalTrig.checkCosTurn p.width ((4-p.ceiling:ℚ)/scale) 2
+    DiskCovering.Exact.Interval.RationalTrig.checkCosTurn a ((d.x-2:ℚ)/scale) ((d.x+2:ℚ)/scale) &&
+    DiskCovering.Exact.Interval.RationalTrig.checkSinTurn a ((d.y-2:ℚ)/scale) ((d.y+2:ℚ)/scale) &&
+    DiskCovering.Exact.Interval.RationalTrig.checkCosTurn p.width ((4-p.ceiling:ℚ)/scale) 2
 
 inductive Constraint where
   | rod (paid : Paid) (d : Axis)
@@ -53,15 +54,15 @@ inductive Constraint where
   | lower (p : PinPlane)
   deriving DecidableEq
 
-def Constraint.ok (p : B16Uniform.Packet) (M : Array (Array ℤ)) : Constraint → Bool
-  | .rod r d => (B16Uniform.endpoints r).isSome && cornerOK p r && d.ok
+def Constraint.ok (p : Uniform.Residual.B16Uniform.Packet) (M : Array (Array ℤ)) : Constraint → Bool
+  | .rod r d => (Uniform.Residual.B16Uniform.endpoints r).isSome && cornerOK p r && d.ok
   | .unit _ d => d.ok
   | .lower c => c.ok M
 
 def Constraint.row : Constraint → Row 152
   | .rod r d =>
-      let (a,b) := (B16Uniform.endpoints r).getD (0,0)
-      ⟨terms d a ++ terms (minus d) b,⌈(d.size:ℚ)*AreaPrice.u⌉⟩
+      let (a,b) := (Uniform.Residual.B16Uniform.endpoints r).getD (0,0)
+      ⟨terms d a ++ terms (minus d) b,⌈(d.size:ℚ)*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u⌉⟩
   | .unit i d => ⟨terms d (pinIx i),d.size⟩
   | .lower c => ⟨terms (minus c.normal) (pinIx c.pin),c.ceiling⟩
 
@@ -89,13 +90,13 @@ theorem rowValue (r : Row 152) (x : Fin 152 → ℝ) :
     r.value x=(r.terms.map (fun t => (t.2:ℝ)*x t.1)).sum := by
   obtain ⟨l,b⟩ := r
   induction l with
-  | nil => simp [Row.value,Row.coeff]
+  | nil => simp [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.value,DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.coeff]
   | cons t l ih =>
     have step (i : Fin 152) : ((⟨t::l,b⟩ : Row 152).coeff i:ℝ)=
         (if t.1=i then (t.2:ℝ) else 0)+((⟨l,b⟩ : Row 152).coeff i:ℝ) := by
-      simp only [Row.coeff,List.map_cons,List.sum_cons,Int.cast_add]
+      simp only [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.coeff,List.map_cons,List.sum_cons,Int.cast_add]
       split_ifs <;> simp
-    simp only [Row.value,step,add_mul,Finset.sum_add_distrib,ite_mul,zero_mul,Finset.sum_ite_eq,
+    simp only [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.value,step,add_mul,Finset.sum_add_distrib,ite_mul,zero_mul,Finset.sum_ite_eq,
       Finset.mem_univ,ite_true,List.map_cons,List.sum_cons] at ih ⊢
     exact congrArg ((t.2:ℝ)*x t.1+·) ih
 
@@ -126,9 +127,9 @@ theorem normalized_pin {p : PinPlane} {t : ℝ} (M : Array (Array ℤ))
     (ok : p.ok M=true) (band : (lowerAngle M p.pin:ℝ)≤t ∧ t≤(upperAngle M p.pin:ℝ)) :
     -(dot p.normal.point (boundaryPoint t))≤(p.ceiling:ℝ) := by
   have ok' : ((p.mid-p.width≤lowerAngle M p.pin ∧ upperAngle M p.pin≤p.mid+p.width ∧ p.width≤1/2) ∧
-      RationalTrig.checkCosTurn (p.mid+(p.shift:ℚ)) ((p.normal.x-2:ℚ)/scale) ((p.normal.x+2:ℚ)/scale)=true ∧
-      RationalTrig.checkSinTurn (p.mid+(p.shift:ℚ)) ((p.normal.y-2:ℚ)/scale) ((p.normal.y+2:ℚ)/scale)=true ∧
-      RationalTrig.checkCosTurn p.width ((4-p.ceiling:ℚ)/scale) 2=true) := by
+      DiskCovering.Exact.Interval.RationalTrig.checkCosTurn (p.mid+(p.shift:ℚ)) ((p.normal.x-2:ℚ)/scale) ((p.normal.x+2:ℚ)/scale)=true ∧
+      DiskCovering.Exact.Interval.RationalTrig.checkSinTurn (p.mid+(p.shift:ℚ)) ((p.normal.y-2:ℚ)/scale) ((p.normal.y+2:ℚ)/scale)=true ∧
+      DiskCovering.Exact.Interval.RationalTrig.checkCosTurn p.width ((4-p.ceiling:ℚ)/scale) 2=true) := by
     simpa only [PinPlane.ok,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using ok
   let m := (p.mid:ℝ)
   let h := (p.width:ℝ)
@@ -147,9 +148,9 @@ theorem normalized_pin {p : PinPlane} {t : ℝ} (M : Array (Array ℤ))
   have cosnear := Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg (2*Real.pi*(t-m)))
     (by nlinarith only [mul_le_mul_of_nonneg_left hi Real.pi_pos.le] : 2*Real.pi*h≤Real.pi) smaller
   rw [Real.cos_abs] at cosnear
-  have sn := RationalTrig.sinTurnBounds_sound _ _ _ ok'.2.2.1
-  have cs := RationalTrig.cosTurnBounds_sound _ _ _ ok'.2.1
-  have low := (RationalTrig.cosTurnBounds_sound _ _ _ ok'.2.2.2).1
+  have sn := DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ ok'.2.2.1
+  have cs := DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ ok'.2.1
+  have low := (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ ok'.2.2.2).1
   have arg : 2*Real.pi*(m+(p.shift:ℝ))=2*Real.pi*m+(p.shift:ℝ)*(2*Real.pi) := by ring
   push_cast at sn cs low
   change _≤Real.cos (2*Real.pi*(m+(p.shift:ℝ))) ∧ _≤_ at cs
@@ -173,4 +174,4 @@ theorem normalized_pin {p : PinPlane} {t : ℝ} (M : Array (Array ℤ))
   linarith only [low,cosnear,charge]
 
 end
-end DiskCovering.N26.Residual.B16Spatial
+end DiskCovering.N26.Lower.B16.Spatial.Residual.B16Spatial

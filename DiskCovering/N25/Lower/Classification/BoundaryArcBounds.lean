@@ -7,7 +7,10 @@ public import DiskCovering.N25.Lower.Classification.Preparation
 
 @[expose] public section
 
-namespace DiskCovering.N25.Classification.BoundaryArcBounds
+namespace DiskCovering.N25.Lower.Classification.BoundaryArcBounds
+open Root (radius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqDist_eq)
 
 open scoped BigOperators
 
@@ -16,95 +19,95 @@ def boundaryArcCap : ℚ := 768676 / 10000000
 def arcSineLo : ℚ := 2391464391910844 / 10000000000000000
 def arcSineHi : ℚ := arcSineLo + 1 / 10000000000000000
 
-theorem arc_sine_check : RationalTrig.checkSinTurn
+theorem arc_sine_check : Exact.Interval.RationalTrig.checkSinTurn
     (boundaryArcCap / 2) arcSineLo arcSineHi = true := by
-  exact AngularCaps.sine_check 0
+  exact DiskCovering.N25.Lower.Classification.AngularCaps.sine_check 0
 
 theorem upperRadius_lt_arc_sine :
     (upperRadius : ℝ) < Real.sin (Real.pi * (boundaryArcCap : ℝ)) :=
-  RadialStrictVoronoiCover.radius_lt_sin_of_check arc_sine_check
+  DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check arc_sine_check
     (by norm_num [upperRadius, arcSineLo])
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 25 R)
 
 /-- Arc indices are the owner indices of the supplied actual boundary cycle. -/
 theorem arc_lt_cap (hR : R ≤ (upperRadius : ℝ)) (i : Fin D.B) :
-    D.arc i < (boundaryArcCap : ℝ) :=
-  D.arc_lt_of_radius_lt_sin (by norm_num [boundaryArcCap])
+    (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i < (boundaryArcCap : ℝ) :=
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_lt_of_radius_lt_sin D) (by norm_num [boundaryArcCap])
     ((D.rho_lt.trans_le hR).trans upperRadius_lt_arc_sine) i
 
 theorem arc_le_arcsin_U (hR : R ≤ (upperRadius : ℝ)) (i : Fin D.B) :
-    D.arc i ≤ Real.arcsin (upperRadius : ℝ) / Real.pi :=
-  D.arc_le_arcsin_of_le (D.rho_lt.le.trans hR) i
+    (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i ≤ Real.arcsin (upperRadius : ℝ) / Real.pi :=
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_le_arcsin_of_le D) (D.rho_lt.le.trans hR) i
 
 theorem boundary_count_gt (hR : R ≤ (upperRadius : ℝ)) :
     13 < D.B :=
-  D.boundary_count_gt (by norm_num [boundaryArcCap]) (arc_lt_cap D hR)
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.boundary_count_gt D) (by norm_num [boundaryArcCap]) (arc_lt_cap D hR)
     (by norm_num [boundaryArcCap])
 
 /-- The deficit keeps the original owner order. Use `boundaryArcCap` or a
 larger cap required by the consuming certificate. -/
 noncomputable abbrev cappedDeficit (cap : ℚ) (i : Fin D.B) : ℝ :=
-  D.arcDeficit (cap : ℝ) i
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arcDeficit D) (cap : ℝ) i
 
 private theorem arc_lt_of_cap_le (hR : R ≤ (upperRadius : ℝ))
-    {cap : ℚ} (hcap : boundaryArcCap ≤ cap) (i : Fin D.B) : D.arc i < (cap : ℝ) :=
+    {cap : ℚ} (hcap : boundaryArcCap ≤ cap) (i : Fin D.B) : (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i < (cap : ℝ) :=
   (arc_lt_cap D hR i).trans_le (by exact_mod_cast hcap)
 
 theorem capped_slack_pos (hR : R ≤ (upperRadius : ℝ))
     (cap : ℚ) (hcap : boundaryArcCap ≤ cap) : 0 < (D.B : ℝ) * (cap : ℝ) - 1 :=
-  D.deficit_slack_pos (arc_lt_of_cap_le D hR hcap)
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.deficit_slack_pos D) (arc_lt_of_cap_le D hR hcap)
 
 theorem cappedDeficit_nonneg (hR : R ≤ (upperRadius : ℝ))
     (cap : ℚ) (hcap : boundaryArcCap ≤ cap) (i : Fin D.B) : 0 ≤ cappedDeficit D cap i :=
-  D.arcDeficit_nonneg (capped_slack_pos D hR cap hcap)
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arcDeficit_nonneg D) (capped_slack_pos D hR cap hcap)
     (fun j => (arc_lt_of_cap_le D hR hcap j).le) i
 
 theorem cappedDeficit_le (hR : R ≤ (upperRadius : ℝ))
     (cap : ℚ) (hcap : boundaryArcCap ≤ cap) (i : Fin D.B) :
     cappedDeficit D cap i ≤ (cap : ℝ) / ((D.B : ℝ) * (cap : ℝ) - 1) :=
-  D.arcDeficit_le (capped_slack_pos D hR cap hcap) i
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arcDeficit_le D) (capped_slack_pos D hR cap hcap) i
 
 theorem cappedDeficit_sum (hR : R ≤ (upperRadius : ℝ))
     (cap : ℚ) (hcap : boundaryArcCap ≤ cap) : ∑ i, cappedDeficit D cap i = 1 :=
-  D.arcDeficit_sum (capped_slack_pos D hR cap hcap)
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arcDeficit_sum D) (capped_slack_pos D hR cap hcap)
 
 theorem arc_from_cappedDeficit (hR : R ≤ (upperRadius : ℝ))
     (cap : ℚ) (hcap : boundaryArcCap ≤ cap) (i : Fin D.B) :
-    D.arc i = (cap : ℝ) - ((D.B : ℝ) * (cap : ℝ) - 1) * cappedDeficit D cap i :=
-  D.arc_eq_of_deficit (capped_slack_pos D hR cap hcap) i
+    (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i = (cap : ℝ) - ((D.B : ℝ) * (cap : ℝ) - 1) * cappedDeficit D cap i :=
+  (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_eq_of_deficit D) (capped_slack_pos D hR cap hcap) i
 
 /-- Short walks on this same coverage constrain the cyclic separation of their
 two real owners. The two endpoints of each responsibility interval and the
 closing seam are those of the supplied boundary cycle. -/
 theorem short_owner_span {ρ : ℝ} (C : Prepared25 ρ) (k : Fin 4) (m : ℕ)
-    (budget : AngularCaps.cap k + (m : ℚ) * Candidate.gapCap < 1)
+    (budget : DiskCovering.N25.Lower.Classification.AngularCaps.cap k + (m : ℚ) * DiskCovering.N25.Lower.Candidate.gapCap < 1)
     (hm : m + 2 ≤ C.boundary.count) (hn : C.boundary.count ≤ 2*m)
     {i j : Fin C.boundary.count}
-    (p : (VoronoiInteriorLink.siteGraph C.center).Walk
+    (p : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center).Walk
       (C.boundary.owner i) (C.boundary.owner j)) (hp : p.length ≤ k.val) :
-    BoundaryPathSpan.cyclicSpan i j ≤ C.boundary.count - m - 2 := by
-  let θ : ℝ := 2*Real.pi*(AngularCaps.cap k : ℝ)
-  have hc0 : (0 : ℝ) < (AngularCaps.cap k : ℝ) := by
-    exact_mod_cast (AngularCaps.finite_facts k).1
-  have hch : (AngularCaps.cap k : ℝ) < 1/2 := by
-    have cast : (AngularCaps.cap k : ℝ) < ((1/2 : ℚ) : ℝ) :=
-      (Rat.cast_lt (K := ℝ)).2 (AngularCaps.finite_facts k).2.1
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j ≤ C.boundary.count - m - 2 := by
+  let θ : ℝ := 2*Real.pi*(DiskCovering.N25.Lower.Classification.AngularCaps.cap k : ℝ)
+  have hc0 : (0 : ℝ) < (DiskCovering.N25.Lower.Classification.AngularCaps.cap k : ℝ) := by
+    exact_mod_cast (DiskCovering.N25.Lower.Classification.AngularCaps.finite_facts k).1
+  have hch : (DiskCovering.N25.Lower.Classification.AngularCaps.cap k : ℝ) < 1/2 := by
+    have cast : (DiskCovering.N25.Lower.Classification.AngularCaps.cap k : ℝ) < ((1/2 : ℚ) : ℝ) :=
+      (Rat.cast_lt (K := ℝ)).2 (DiskCovering.N25.Lower.Classification.AngularCaps.finite_facts k).2.1
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using cast
   have hθ : θ ≤ Real.pi := by
     dsimp [θ]
     nlinarith [mul_lt_mul_of_pos_left hch Real.pi_pos]
-  have hbudget : (AngularCaps.cap k : ℝ) + (m : ℝ)*(Candidate.gapCap : ℝ) < 1 := by
+  have hbudget : (DiskCovering.N25.Lower.Classification.AngularCaps.cap k : ℝ) + (m : ℝ)*(DiskCovering.N25.Lower.Candidate.gapCap : ℝ) < 1 := by
     exact_mod_cast budget
-  have hb : θ + (m : ℝ)*(2*Real.pi*(Candidate.gapCap : ℝ)) < 2*Real.pi := by
+  have hb : θ + (m : ℝ)*(2*Real.pi*(DiskCovering.N25.Lower.Candidate.gapCap : ℝ)) < 2*Real.pi := by
     dsimp [θ]
     nlinarith only [mul_lt_mul_of_pos_left hbudget (show 0 < 2*Real.pi by positivity)]
   have hs : ((k.val : ℝ)+1)*radius < Real.sin (θ/2) := by
-    have he : θ/2 = Real.pi*(AngularCaps.cap k : ℝ) := by dsimp [θ]; ring
+    have he : θ/2 = Real.pi*(DiskCovering.N25.Lower.Classification.AngularCaps.cap k : ℝ) := by dsimp [θ]; ring
     rw [he]
-    simpa only [Nat.cast_add, Nat.cast_one] using AngularCaps.radius_lt_sine_cap k
-  exact BoundaryPathSpan.BoundaryCycle.owner_path_span C.boundary C.cover
-    C.radius_lt.le (by norm_num [Candidate.gapCap])
+    simpa only [Nat.cast_add, Nat.cast_one] using DiskCovering.N25.Lower.Classification.AngularCaps.radius_lt_sine_cap k
+  exact DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span C.boundary C.cover
+    C.radius_lt.le (by norm_num [DiskCovering.N25.Lower.Candidate.gapCap])
     (fun t => (C.gap_lt_cap t).le) (show 0 ≤ θ by dsimp [θ]; positivity)
     hθ hs hb hm hn p hp
 
@@ -114,7 +117,7 @@ and decreases their squared distance at their fixed polar angle. -/
 theorem lens_radial_difference {R M q γ : ℝ} (hR : 1 < R) (hRM : R ≤ M)
     (hq : 0 ≤ q) (hc : 0 ≤ Real.cos γ)
     (hd : q^2 + M^2 - 2*q*M*Real.cos γ ≤ 1) :
-    RadialLens.value R γ - R ≤ q - M := by
+    DiskCovering.N25.Lower.Energy.RadialLens.value R γ - R ≤ q - M := by
   have hM : 0 ≤ M := by linarith
   have hcoef : 0 ≤ 1 - Real.cos γ := sub_nonneg.mpr (Real.cos_le_one γ)
   have hsq : (M-q)^2 ≤ 1 := by
@@ -131,13 +134,13 @@ theorem lens_radial_difference {R M q γ : ℝ} (hR : 1 < R) (hRM : R ≤ M)
   have hshift : q'^2 + R^2 - 2*q'*R*Real.cos γ ≤ 1 := by
     dsimp [q'] at hpay ⊢
     nlinarith only [hpay,hd]
-  have hl := RadialLens.lower_of_distance hR (le_refl R) hq' hc hshift
+  have hl := DiskCovering.N25.Lower.Energy.RadialLens.lower_of_distance hR (le_refl R) hq' hc hshift
   dsimp [q'] at hl
   linarith
 
 section RodTangent
 
-open Set RadialLens SupportCapacityGeometry RadialNormalization
+open Set DiskCovering.N25.Lower.Energy.RadialLens DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Radial.RadialNormalization
 
 /-- The interior angular tangent bounds the entire closed physical domain. -/
 theorem fixed_ray_tangent {R γ₀ γ : ℝ} (h₀ : Interior R γ₀) (h : Domain R γ) :
@@ -200,7 +203,7 @@ theorem lens_tangent_difference {R M q γ₀ γ : ℝ} (h₀ : Interior R γ₀)
 /-- Evaluate the supporting line on the original, ordered pair of Euclidean points. -/
 theorem rod_tangent_difference {w p : Point} {L R γ₀ : ℝ} (hL : 0 < L)
     (h₀ : Interior R γ₀) (hfar : L*R ≤ length w) (hrod : sqDist w p ≤ L^2) :
-    value R γ₀ - R + angular R γ₀ * (SignedAngle.value w p-γ₀) ≤
+    value R γ₀ - R + angular R γ₀ * (DiskCovering.Geometry.Basic.SignedAngle.value w p-γ₀) ≤
       length p/L - length w/L := by
   have hR : 1<R := h₀.1
   have hr : R≤length w/L := (le_div_iff₀ hL).mpr (by linarith [hfar])
@@ -208,13 +211,13 @@ theorem rod_tangent_difference {w p : Point} {L R γ₀ : ℝ} (hL : 0 < L)
     (show L<L*R by nlinarith [mul_pos hL (sub_pos.mpr hR)]) hfar hrod
   have he : L/(L*R)=1/R := by field_simp [hL.ne',show R≠0 by linarith]
   rw [he] at hv
-  have hd : Domain R (SignedAngle.value w p) := by
+  have hd : Domain R (DiskCovering.Geometry.Basic.SignedAngle.value w p) := by
     refine ⟨hR,?_⟩
-    rw [SignedAngle.abs_value]
+    rw [DiskCovering.Geometry.Basic.SignedAngle.abs_value]
     exact (div_le_div_iff_of_pos_right (by positivity : 0<2*Real.pi)).mp hv
-  have hgram := SignedAngle.gram_value w p
+  have hgram := DiskCovering.Geometry.Basic.SignedAngle.gram_value w p
   have hid : (length p/L)^2+(length w/L)^2-
-      2*(length p/L)*(length w/L)*Real.cos (SignedAngle.value w p)=sqDist w p/L^2 := by
+      2*(length p/L)*(length w/L)*Real.cos (DiskCovering.Geometry.Basic.SignedAngle.value w p)=sqDist w p/L^2 := by
     field_simp [hL.ne']
     rw [length_sq,length_sq,sqDist_eq,hgram]
     ring
@@ -225,12 +228,12 @@ theorem rod_tangent_difference {w p : Point} {L R γ₀ : ℝ} (hL : 0 < L)
 end RodTangent
 
 theorem two_step_owner_span {ρ : ℝ} (C : Prepared25 ρ) {i j : Fin C.boundary.count}
-    (p : (VoronoiInteriorLink.siteGraph C.center).Walk
+    (p : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center).Walk
       (C.boundary.owner i) (C.boundary.owner j)) (hp : p.length ≤ 2) :
-    BoundaryPathSpan.cyclicSpan i j ≤ C.boundary.count - 9 - 2 := by
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j ≤ C.boundary.count - 9 - 2 := by
   have hl := C.boundary_lower
   have hu := C.boundary_upper
-  exact short_owner_span C 2 9 (by norm_num [AngularCaps.cap, Candidate.gapCap])
+  exact short_owner_span C 2 9 (by norm_num [DiskCovering.N25.Lower.Classification.AngularCaps.cap, DiskCovering.N25.Lower.Candidate.gapCap])
     (by omega) (by omega) p hp
 
-end DiskCovering.N25.Classification.BoundaryArcBounds
+end DiskCovering.N25.Lower.Classification.BoundaryArcBounds

@@ -9,11 +9,13 @@ public import DiskCovering.N16.Lower.Classification.InnerSmallCycle
 
 /-! Bind finite four- and five-site fan checks to the selected real III cycle. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 /-- Once the owner cycle and the selected inner cycle exhaust the actual
@@ -23,7 +25,7 @@ theorem CyclicBoundaryOwnerWalk.inner_cycle_covers_sites
     (model : CyclicBoundaryOwnerWalk m r centers)
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
-    (c : FiniteDirectedCycles.SimpleCycle
+    (c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle
       (actualDirectedBoundary (innerVoronoiFaces centers)))
     (hsize : model.ownerEntrySequence.length + c.length = m)
     (hinner : ∀ i, ¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers (c.vertex i) q) :
@@ -74,7 +76,7 @@ noncomputable def CyclicBoundaryOwnerWalk.innerCycleEquiv
     (model : CyclicBoundaryOwnerWalk m r centers)
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
-    (c : FiniteDirectedCycles.SimpleCycle
+    (c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle
       (actualDirectedBoundary (innerVoronoiFaces centers)))
     (hsize : model.ownerEntrySequence.length + c.length = m)
     (hinner : ∀ i, ¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers (c.vertex i) q) :
@@ -90,17 +92,9 @@ theorem finCycle_eq_cycle_iteration {n : ℕ} (pivot i : Fin n) :
     finCycle pivot i = (finRotate n)^[i.val] pivot := by
   have := pivot.neZero
   apply Fin.ext
-  rw [finCycle_apply, Fin.val_add, FiniteDirectedCycles.finRotate_iterate_val]
+  rw [finCycle_apply, Fin.val_add, Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
   rw [Nat.add_comm]
 
-export UnitDiskVoronoi
-  (actualInnerFaceState actualInnerFaceState_present actualInnerFaceState_unique
-    actualInnerFaceState_of_face actualFaceFrame actualFaceFrame_binding
-    actualFaceFrame_distinct actualFaceFrame_vertices actualFaceFrame_matches_slot
-    actualFaceFrame_edges actualFaceFrame_edge_mem actualInnerFaceState_edge_match
-    inner_face_unique_slot actualInnerSlotFace actualInnerSlotFace_spec
-    actualInnerSlotsEquiv sum_actualInnerSlots actualInner_boundaryCoefficient
-    actualInner_edgeMultiplicity actualInner_edgeMultiplicity_le_two
-    actual_faces_signed_bounds actual_faces_signed_boundary actualInner_ringInput)
+export Geometry.UnitDiskVoronoi (actualInnerFaceState actualInnerFaceState_present actualInnerFaceState_unique actualInnerFaceState_of_face actualFaceFrame actualFaceFrame_binding actualFaceFrame_distinct actualFaceFrame_vertices actualFaceFrame_matches_slot actualFaceFrame_edges actualFaceFrame_edge_mem actualInnerFaceState_edge_match inner_face_unique_slot actualInnerSlotFace actualInnerSlotFace_spec actualInnerSlotsEquiv sum_actualInnerSlots actualInner_boundaryCoefficient actualInner_edgeMultiplicity actualInner_edgeMultiplicity_le_two actual_faces_signed_bounds actual_faces_signed_boundary actualInner_ringInput)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

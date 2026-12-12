@@ -5,8 +5,8 @@ meta import DiskCovering.N24.Lower.B13.AreaPrice
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.AreaPrice
+namespace DiskCovering.N24.Lower.B13.AreaPrice
 
 theorem accepted : tree 18 0 (1/2) = true := by native_decide
 
-end DiskCovering.N24.B13.AreaPrice
+end DiskCovering.N24.Lower.B13.AreaPrice

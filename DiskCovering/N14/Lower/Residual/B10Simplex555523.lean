@@ -4,7 +4,7 @@ public import DiskCovering.N14.Lower.Residual.B10SimplexCertificate
 meta import DiskCovering.N14.Lower.Residual.B10SimplexCertificate
 
 @[expose] public section
-namespace DiskCovering.N14.Residual.B10Simplex.Model555523
+namespace DiskCovering.N14.Lower.Residual.B10Simplex.Model555523
 open scoped BigOperators
 
 -- SOURCE_SHA256: a88384e843c70eccd6610e03c6f1b1428a205f595d18060721390d818df8935e
@@ -16,8 +16,8 @@ theorem actual_check : check actual = true := by native_decide
 
 theorem whole_simplex (x : Fin 10 → ℝ)
     (hx0 : ∀ i, 0 ≤ x i) (hx : ∑ i, x i = 1) :
-    (margin : ℝ) ≤ QuadraticSimplexAverage.evaluate
+    (margin : ℝ) ≤ DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage.evaluate
       (fun i j => (coefficient actual i j : ℝ)) x :=
   sound actual actual_check x hx0 hx
 
-end DiskCovering.N14.Residual.B10Simplex.Model555523
+end DiskCovering.N14.Lower.Residual.B10Simplex.Model555523

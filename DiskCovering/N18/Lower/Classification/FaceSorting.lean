@@ -15,7 +15,7 @@ sorting finite sets.  The order is exactly the explicit Boolean order of
 `faceCode`, so the representation remains the original literal face table.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 def FaceLE (a b : Face) : Prop := lexLE (fun x y => decide (x≤y)) a b=true
 
@@ -187,4 +187,4 @@ theorem finiteFaceTable_eq (fs : Finset (Finset Nat)) :
   exact hp.trans (by simpa only [hm] using (faceCode_perm_sortFaces
     (fs.toList.map (fun f => f.sort (·≤·)))).symm)
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

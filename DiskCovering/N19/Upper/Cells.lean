@@ -8,7 +8,7 @@ public import DiskCovering.N19.Upper.CellBounds
 set_option maxHeartbeats 1000000
 
 -- Generated exact nearest-cell proof. No angular, tiling, or general-position premise.
-namespace DiskCovering.N19
+namespace DiskCovering.N19.Upper
 
 def rawDist (x y : ℝ) (i : Fin 19) : ℝ :=
   3*(x-(rawCenters i).1)^2+(y-(rawCenters i).2)^2
@@ -199,4 +199,4 @@ theorem raw_lattice_cover (x y : ℝ) (hunit : 3*x^2+y^2 ≤ 13) :
     (rawDist x y) Finset.univ_nonempty
   exact ⟨i, nearest_cell_bound x y hunit i (fun j => hi j (Finset.mem_univ j))⟩
 
-end DiskCovering.N19
+end DiskCovering.N19.Upper

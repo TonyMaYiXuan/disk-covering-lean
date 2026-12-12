@@ -11,10 +11,11 @@ fan steps determine the same original owner word used by the nine checked
 partial networks; the actual inner-ear alternative supplies their ear.
 No abstract graph or retained-network existence is assumed. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open Certificates.D1DistinctNetwork
 noncomputable section
 
@@ -85,7 +86,7 @@ theorem d1_distinct_inner_ear_impossible
       {D.boundary.owner (Fin.cast hB.symm (owner (v 7) g i)),a i,a (next8 i)} := by
     rw [(C.support (idx i)).outside_eq,howner]
     ext x
-    simp only [a,hnext,StrictVoronoiCover.ActualAngularCycle.nextOwner,
+    simp only [a,hnext,ActualAngularCycle.nextOwner,
       Finset.mem_insert,Finset.mem_singleton]
     tauto
   obtain ⟨e,f,hf,hface⟩ := hear
@@ -132,4 +133,4 @@ theorem d1_distinct_impossible
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

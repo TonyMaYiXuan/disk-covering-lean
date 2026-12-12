@@ -13,24 +13,25 @@ enters only through the deficit of its unselected physical owners.
 No cap count, cap-patch location, no-patch-pair hypothesis, or new face
 is assumed. The surviving low-degree counts are exactly (5,3,2).
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
 
 private theorem zero_patch_envelope_line {a : ℝ} (ha : a∈physicalDomain U) :
-    pricedEnvelope .J U 0 a/2≤(Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*((gapCap : ℝ)-a) := by
-  have he := Geometry.EarPriceCertificate.envelope_sound
-    Geometry.EarSevenPriceInput.patch3_checked CapacityBounds.maxArc_le_gapCap ha
+    pricedEnvelope .J U 0 a/2≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*((gapCap : ℝ)-a) := by
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patch3_checked DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap ha
   have he' : pricedEnvelope .J U 0 a≤
-      2*((Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
-        (Geometry.EarSevenPriceInput.price3 : ℝ)*((gapCap : ℝ)-a)) := by
+      2*((DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
+        (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*((gapCap : ℝ)-a)) := by
     convert he using 1 <;>
-      norm_num [Geometry.EarSevenPriceInput.patch3,Geometry.EarSevenPriceInput.patchCost3,
-        Geometry.EarSevenPriceInput.price3,gapCap]; ring
+      norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patch3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,
+        DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap]; ring
   linarith only [he']
 
 private theorem normal_equal_of_card_one
@@ -71,19 +72,19 @@ theorem unique_normal_npp_demand (hz : ShellNeighbors D S)
     have hi := congrArg Prod.snd ((mate D S).injective he)
     exact (by decide : (0 : Fin 2)≠1) hi
   have hc (p : PatchFace D S×Fin 2) : c p=
-      (Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
         ((gapCap : ℝ)-portArc D S hz (p.1.val,p.2)) := rfl
   have hnc : coarseCost D S hz (.inl fN)=
-      (Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
         ((gapCap : ℝ)-portArc D S hz (fN.val,0)) := by
     rw [normal_portArc D S hz fN.val fN.property 0]
     rfl
   have hv (p : PatchFace D S×Fin 2) : v p≤c p := by
     have he := zero_patch_envelope_line (pairedArc_mem D S hz (p.1.val,p.2))
-    have hq : (0 : ℝ)≤(Geometry.EarSevenPriceInput.price3 : ℝ) := by
-      norm_num [Geometry.EarSevenPriceInput.price3]
+    have hq : (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ) := by
+      norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3]
     have hm' := mul_le_mul_of_nonneg_left
       (show portArc D S hz (p.1.val,p.2)≤pairedArc D S hz (p.1.val,p.2) from
         le_max_left _ _) hq
@@ -98,7 +99,7 @@ theorem unique_normal_npp_demand (hz : ShellNeighbors D S)
       max_comm]
   have hpack : nv+v (pm 0)+v (pm 1)≤
       coarseCost D S hz (.inl fN)+c (pm 0)+c (pm 1)-1/200 := by
-    have h := Geometry.ZeroPhaseNPPPriceInput.envelope_bound
+    have h := DiskCovering.N23.Lower.Geometry.ZeroPhaseNPPPriceInput.envelope_bound
       (portArc_mem D S hz (fN.val,0))
       (portArc_mem D S hz ((pm 0).1.val,(pm 0).2))
       (portArc_mem D S hz ((pm 1).1.val,(pm 1).2))
@@ -145,28 +146,28 @@ deficit. It is independent of where an omitted cap lies in the star.
 theorem unique_normal_npp_budget_of_deficit (hz : ShellNeighbors D S)
     (hn : Fintype.card (NormalFace D S)=1) {b : ℝ}
     (hb : (∑ c : Charge D S,ownerDeficit D (chargeOwner D S hz c))≤b) :
-    1≤(Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*b-1/200 := by
+    1≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*b-1/200 := by
   have hd := unique_normal_npp_demand D S hz hn
   have hq := mul_le_mul_of_nonneg_left hb
-    (by norm_num [Geometry.EarSevenPriceInput.price3] :
-      (0 : ℝ)≤(Geometry.EarSevenPriceInput.price3 : ℝ))
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3] :
+      (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ))
   simp only [coarseCost,Finset.sum_add_distrib,←Finset.mul_sum] at hd
   have hconst : (∑ c : Charge D S,(match c with
-      | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-      | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ)))=
-      (Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
+      | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+      | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)))=
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
     rw [Fintype.sum_sum_type,Fintype.sum_prod_type]
     simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,hn,
       Nat.cast_one,one_mul]
     ring
   change 1≤(∑ c : Charge D S,match c with
-    | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-    | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
-    (Geometry.EarSevenPriceInput.price3 : ℝ)*
-      (∑ c : Charge D S,((gapCap : ℝ)-D.arc (chargeOwner D S hz c)))-1/200 at hd
+    | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+    | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
+    (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
+      (∑ c : Charge D S,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)))-1/200 at hd
   rw [hconst] at hd
   dsimp only [ownerDeficit] at hq
   linarith only [hd,hq]
@@ -184,8 +185,8 @@ theorem b15_one_normal_three_patch_unselected_short_cap_impossible
   have h := unique_normal_npp_budget_of_deficit D S hz hn
     (b15_unselected_short_cap_deficit D S hB hz hr ha hdis)
   rw [hp] at h
-  norm_num [Geometry.EarSevenPriceInput.normalCost3,Geometry.EarSevenPriceInput.patchCost3,
-    Geometry.EarSevenPriceInput.price3,gapCap] at h
+  norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap] at h
 
 theorem b15_degree_four_unselected_short_cap_zero_repeat_impossible
     (hB : D.B=15) (hz : ShellNeighbors D S) (hd : D.rootDegree=4)
@@ -212,4 +213,4 @@ theorem b15_unselected_short_cap_low_degree_five_residual
   · exact h
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

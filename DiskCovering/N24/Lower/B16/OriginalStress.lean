@@ -1,12 +1,16 @@
 module
 
 public import DiskCovering.N24.Lower.B16.AnchorObjective
-public import DiskCovering.N24.Lower.Kernels.DirectedSpan
+public import DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16
-open UnitDiskVoronoi Kernels Kernels.SignedBudget
+namespace DiskCovering.N24.Lower.B16
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget
 open scoped BigOperators
 noncomputable section
 
@@ -65,14 +69,14 @@ theorem excludes_original {n k : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n 
     (rods : ∀ g ∈ c.rods, PinsOnCover D z g)
     (units : ∀ e ∈ c.units, ∃ i, z e.1 = D.boundary.switch i)
     (origin : ∀ e ∈ c.inner, ∃ i, z e.1 = D.center i ∧ sqDist (0,0) (D.center i) ≤ D.rho^2)
-    (proj : ∀ s ∈ c.spans, ∃ q : DirectedSpan.Certificate, ∃ u v : ℝ,
-      DirectedSpan.check q = true ∧ s.cosCoeff=q.x ∧ s.sinCoeff=q.y ∧ s.lower=q.b ∧
+    (proj : ∀ s ∈ c.spans, ∃ q : DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan.Certificate, ∃ u v : ℝ,
+      DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan.check q = true ∧ s.cosCoeff=q.x ∧ s.sinCoeff=q.y ∧ s.lower=q.b ∧
       z s.left=boundaryPoint u ∧ z s.right=boundaryPoint v ∧
       v-u ∈ Set.Icc (q.lo:ℝ) q.hi)
     (polygon : OriginalPolygon D z c.polygon) : False := by
   have hu : D.rho^2 ≤ (comparisonQ:ℝ)^2 :=
     sq_le_sq' (by dsimp [comparisonRadius] at hρ; linarith [D.radius_nonneg]) hρ
-  apply SignedBudget.sound c hc z
+  apply DiskCovering.N24.Lower.Exact.Kernels.SignedBudget.sound c hc z
   · intro g hg
     obtain ⟨r,hr,he⟩ := pins_have_one_radius D z g (rods g hg)
     exact ⟨r,hr.trans hu,he⟩
@@ -87,8 +91,8 @@ theorem excludes_original {n k : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n 
     convert hi using 1; dsimp [sqNorm,sqDist]; ring
   · intro s hs
     obtain ⟨q,u,v,hq,hx,hy,hb',hl,hr,hgap⟩ := proj s hs
-    simpa [projection,hx,hy,hb',hl,hr] using DirectedSpan.on_boundary q hq hgap
+    simpa [projection,hx,hy,hb',hl,hr] using DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan.on_boundary q hq hgap
   · exact original_floor D z c.polygon polygon hρ hb
 
 end
-end DiskCovering.N24.B16
+end DiskCovering.N24.Lower.B16

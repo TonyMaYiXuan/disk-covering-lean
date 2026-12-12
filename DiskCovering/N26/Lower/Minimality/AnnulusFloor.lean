@@ -4,10 +4,13 @@ public import DiskCovering.N26.Lower.Minimality.AnnulusFaces
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.AnnulusFloor
-open Classification Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open VoronoiFaceOrientation TwoLayerBoundaryCount CentralRootBlock OriginalAreaLedger
-open RadialNormalization EarRows AnnulusPrice AnnulusFaces BoundaryCaps26 VoronoiStarArea
+namespace DiskCovering.N26.Lower.Minimality.AnnulusFloor
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.N26.Lower.Minimality.OriginalAreaLedger
+open DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.N26.Lower.Minimality.EarRows DiskCovering.N26.Lower.Minimality.AnnulusPrice DiskCovering.N26.Lower.Minimality.AnnulusFaces DiskCovering.N26.Lower.Minimality.BoundaryCaps26 DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea
 open scoped Classical BigOperators
 noncomputable section
 
@@ -18,7 +21,7 @@ def base : ℝ := 2*Real.pi*(49/5)-15*(2578/1000)
 theorem selected_size (hm : D.m=26) (hb : D.B=15) :
     (selected D A true true).card+2*(11-(originalBlock A.root).card)=20 := by
   have sub := Finset.card_le_card (originalBlock_subset A.root)
-  have inside := D.boundary_add_interior
+  have inside := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at inside
   have e := core_euler D A
   rw [selected_card]
@@ -27,7 +30,7 @@ theorem selected_size (hm : D.m=26) (hb : D.B=15) :
 
 private theorem no_cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15)
     (none : ∀ f : D.Face, ¬f.val ⊆ unitBoundaryCells D.center) :
-    base≤(∑ f∈selected D A true true,scale D f)+((20-(selected D A true true).card:ℕ):ℝ)*VoronoiStarArea.A := by
+    base≤(∑ f∈selected D A true true,scale D f)+((20-(selected D A true true).card:ℕ):ℝ)*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A := by
   let G := Finset.univ.image (row D)
   have inj : Function.Injective (row D) := fun i j e => local_index D e (none _)
   have ct : G.card=15 := by
@@ -42,7 +45,7 @@ private theorem no_cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15)
   rw [Finset.sum_image inj.injOn] at book
   have pr := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => price_row D hR i)
   rw [Finset.sum_add_distrib,Finset.sum_const,nsmul_eq_mul,Finset.card_univ,Fintype.card_fin,
-    ←Finset.mul_sum,RawRows.angle_total D.boundary D.normalizedCover (D.rho_lt.trans_le hR).le,
+    ←Finset.mul_sum,DiskCovering.N26.Lower.Minimality.RawRows.angle_total D.boundary D.normalizedCover (D.rho_lt.trans_le hR).le,
     Finset.sum_sub_distrib] at pr
   have coeff : (D.B:ℝ)*(ordinaryFloor:ℝ)=15*(ordinaryFloor:ℝ) :=
     congrArg (fun n : Nat => (n:ℝ)*(ordinaryFloor:ℝ)) hb
@@ -53,10 +56,10 @@ private theorem no_cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15)
 private theorem cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15) (e : D.Face)
     (all : e.val ⊆ unitBoundaryCells D.center) :
     base+83/100≤(∑ f∈selected D A true true,scale D f)+
-      ((20-(selected D A true true).card:ℕ):ℝ)*VoronoiStarArea.A := by
+      ((20-(selected D A true true).card:ℕ):ℝ)*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A := by
   let B := D.boundary
   have rho := (D.rho_lt.trans_le hR).le
-  obtain ⟨a,shape⟩ := BoundaryCaps26.shape B D.normalizedCover rho D.within_budget (Or.inr hb) e all
+  obtain ⟨a,shape⟩ := DiskCovering.N26.Lower.Minimality.BoundaryCaps26.shape B D.normalizedCover rho D.within_budget (Or.inr hb) e all
   let b := B.next a
   let P : Finset (Fin D.B) := {a,b}
   let T := Finset.univ \ P
@@ -111,7 +114,7 @@ private theorem cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15) (e : D.F
   change (∑ i∈T,W B i)+(∑ i∈P,W B i)=_ at wedges
   have notMem : a∉({b}:Finset _) := fun h => ab (Finset.mem_singleton.mp h)
   dsimp only [P] at angles wedges
-  rw [Finset.sum_insert notMem,Finset.sum_singleton,RawRows.angle_total B D.normalizedCover rho] at angles
+  rw [Finset.sum_insert notMem,Finset.sum_singleton,DiskCovering.N26.Lower.Minimality.RawRows.angle_total B D.normalizedCover rho] at angles
   rw [Finset.sum_insert notMem,Finset.sum_singleton] at wedges
   change 49/5*(θ B a+θ B b)-(49/5-495/100)*(624/1000)≤W B a+W B b-scale D e at ea
   norm_num only [base,ordinaryFloor,price,Rat.cast_div,Rat.cast_neg,Rat.cast_ofNat,Nat.cast_ofNat] at pr ⊢
@@ -122,10 +125,10 @@ private theorem cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15) (e : D.F
 Each original interior site outside the block costs exactly two triangle
 bounds. An all-owner cap is charged once across its two boundary steps. -/
 theorem lower (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15) :
-    (base-(2*(11-(originalBlock A.root).card):ℕ)*VoronoiStarArea.A)*workingUpper^2 ≤
+    (base-(2*(11-(originalBlock A.root).card):ℕ)*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A)*workingUpper^2 ≤
       rimArea D A+exteriorArea D A := by
   have bound : base≤(∑ f∈selected D A true true,scale D f)+
-      ((20-(selected D A true true).card:ℕ):ℝ)*VoronoiStarArea.A := by
+      ((20-(selected D A true true).card:ℕ):ℝ)*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A := by
     by_cases all : ∃ f : D.Face,f.val ⊆ unitBoundaryCells D.center
     · obtain ⟨f,hf⟩ := all
       linarith only [cap D A hR hm hb f hf]
@@ -137,7 +140,7 @@ theorem lower (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15) :
 
 theorem lower_with_cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15)
     (e : D.Face) (all : e.val⊆unitBoundaryCells D.center) :
-    (base+83/100-(2*(11-(originalBlock A.root).card):ℕ)*VoronoiStarArea.A)*workingUpper^2 ≤
+    (base+83/100-(2*(11-(originalBlock A.root).card):ℕ)*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A)*workingUpper^2 ≤
       rimArea D A+exteriorArea D A := by
   have bound := cap D A hR hm hb e all
   have eq := selected_size D A hm hb
@@ -146,4 +149,4 @@ theorem lower_with_cap (hR : R≤workingUpper) (hm : D.m=26) (hb : D.B=15)
   exact (le_div_iff₀ (sq_pos_of_pos workingUpper_pos)).mp (by linarith only [bound])
 
 end
-end DiskCovering.N26.Minimality.AnnulusFloor
+end DiskCovering.N26.Lower.Minimality.AnnulusFloor

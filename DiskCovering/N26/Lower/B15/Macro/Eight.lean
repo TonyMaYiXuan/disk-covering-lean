@@ -5,10 +5,13 @@ meta import DiskCovering.N26.Lower.B15.Macro.EightCore
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Macro
+namespace DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.ActualCentral UnitDiskVoronoi TwoLayerBoundaryCount CentralRootBlock
-open Minimality.FullRim FiniteDirectedCycles
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open Minimality.FullRim DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -30,7 +33,7 @@ private theorem cuts_complete (w : List Nat) (h : ∀ a∈w,0<a) : w∈cuts w.le
 
 private def initialPatterns :=
   ((groups.take 5).flatMap fun g => names g.data) ++
-  ((Winding.catalogue.take 9).flatMap fun g => Paths.pathNames g.data)
+  ((Winding.Residual.B15Macro.catalogue.take 9).flatMap fun g => Paths.pathNames g.data)
 
 private theorem initial_subset {p : Pattern} (h : p∈initialPatterns) : p∈refuted := by
   rcases List.mem_append.mp h with h|h
@@ -102,4 +105,4 @@ theorem eight_positive_excludes (hm : D.m=26) (hb : D.B=15) (h8 : A.rim.size=8)
     exact actual_ring_excluded D A (by omega) hb full ho _ (initial_subset covered) cap
 
 end
-end DiskCovering.N26.Residual.B15Macro
+end DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro

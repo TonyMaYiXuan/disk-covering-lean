@@ -5,9 +5,10 @@ public import DiskCovering.N12.Lower.Residual.Forest
 
 @[expose] public section
 
-namespace DiskCovering.N12.Residual
+namespace DiskCovering.N12.Lower.Residual
+open Energy.Graph (weightedEnergy)
 open scoped BigOperators
-open DiskCovering.Exact.GapAngleBox
+open Exact.Interval.GapAngleBox
 
 structure Row (n e m : ℕ) where
   weightInput : VectorInput e
@@ -98,7 +99,7 @@ theorem Row.mathematicalCheck_of_check {n e m : ℕ}
 
 theorem networkEnergy_mono {n : ℕ} (A B : Fin n → Fin n → ℝ)
     (h : ∀ i j, A i j ≤ B i j) (z : Fin n → Point) :
-    Energy.networkEnergy A z ≤ Energy.networkEnergy B z := by
+    Energy.Graph.networkEnergy A z ≤ Energy.Graph.networkEnergy B z := by
   apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 1/2)
   apply Finset.sum_le_sum
   intro i _
@@ -133,11 +134,11 @@ theorem Row.sound {n e b m : ℕ} (edges : Fin e → Fin n × Fin n)
     (by intro i j; dsimp only [realNetwork]; exact_mod_cast hc.2.2 i j) z
   have hupper := replay_energy_le_rod_bound edges row.weight row.pivots z s
     hc.2.1 ⟨hc.1.1,hc.1.2.1⟩ hrods
-  have hid : Energy.networkEnergy
+  have hid : Energy.Graph.networkEnergy
       (realNetwork (edgeNetworkQ anchorPairs (fun k => row.coefficient k/2))) z =
       rowEnergy pairs row.coefficient g := by
-    rw [realNetwork_edgeNetworkQ, Energy.networkEnergy_edgeNetwork]
-    unfold DiskCovering.weightedEnergy rowEnergy
+    rw [realNetwork_edgeNetworkQ, Energy.Graph.networkEnergy_edgeNetwork]
+    unfold Energy.Graph.weightedEnergy rowEnergy
     apply Finset.sum_congr rfl
     intro k _
     rw [harcs k]
@@ -153,7 +154,7 @@ theorem forest_rod_lower {n e b m r t : ℕ}
     (edges : Fin e → Fin n × Fin n)
     (anchorPairs : Fin m → Fin n × Fin n) (pairs : Fin m → ℕ × ℕ)
     (rows : Fin r → Row n e m)
-    (table : Fin t → DiskCovering.Exact.CosineBoxCertificate.TrigRow)
+    (table : Fin t → Energy.Analytic.Exact.CosineBoxCertificate.TrigRow)
     (tree : ForestTree b r m t)
     (hrows : ∀ k, (rows k).check edges anchorPairs = true)
     (htable : tableCheck table = true)
@@ -169,4 +170,4 @@ theorem forest_rod_lower {n e b m r t : ℕ}
     htable htree g s hg hsum (fun k =>
       (rows k).sound edges anchorPairs pairs (hrows k) z g s hrods harcs)
 
-end DiskCovering.N12.Residual
+end DiskCovering.N12.Lower.Residual

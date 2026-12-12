@@ -8,9 +8,11 @@ public import DiskCovering.N25.Lower.Classification.BoundarySteps
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le private_point_cell)
+open DiskCovering.Geometry.Radial (sqDist_swap)
 
-open Classification UnitDiskVoronoi CentralPatchBoundary
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 open scoped Classical
 
 /-- All positive endpoints of one source star share the same actual point.
@@ -52,7 +54,7 @@ theorem face (C : Prepared25 ρ) (f : VoronoiFace C.center) : Common C f.val :=
 theorem triangle {a b c : Fin C.m} (hab : VoronoiAdjacent C.center a b)
     (hbc : VoronoiAdjacent C.center b c) (hca : VoronoiAdjacent C.center c a) :
     Common C {a,b,c} :=
-  face C ⟨{a,b,c},VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
+  face C ⟨{a,b,c},DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
     C.normalizedCover C.private_points hab hbc hca⟩
 
 theorem outside (C : Prepared25 ρ) (D : Data C.center C.centralBlock) (i : Fin D.size) :
@@ -81,10 +83,10 @@ theorem single_step (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
   exact triangle hab (C.central_support_left_adj D j) ha.symm
 
 theorem central (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
-    (P : GeneralCentralCoreActual.Parameters C 9 1) {s : Finset Nat}
-    (hs : s ∈ GeneralCentralCoreActual.actualFaces C D P) :
-    Common C (GeneralCentralCoreActual.transport C D P s) :=
-  face C ⟨_,(Finset.mem_filter.mp (GeneralCentralCoreActual.actual_face_transport C D P hs)).1⟩
+    (P : Classification.GeneralCentralCoreActual.Parameters C 9 1) {s : Finset Nat}
+    (hs : s ∈ Classification.GeneralCentralCoreActual.actualFaces C D P) :
+    Common C (Classification.GeneralCentralCoreActual.transport C D P s) :=
+  face C ⟨_,(Finset.mem_filter.mp (Classification.GeneralCentralCoreActual.actual_face_transport C D P hs)).1⟩
 
 /-- Different source centers may have the same physical image. Each positive
 leg retains its own endpoint, and a single common witness serves the whole star. -/
@@ -109,7 +111,7 @@ structure Labeling {ρ : ℝ} (C : Prepared25 ρ) (sites stars : Nat) where
 namespace Labeling
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {sites stars : Nat}
-abbrev Vertex (sites stars : Nat) := OwnerFaceRod.Vertex (Fin 15) (Fin sites) (Fin stars)
+abbrev Vertex (sites stars : Nat) := DiskCovering.Geometry.Rod.OwnerFaceRod.Vertex (Fin 15) (Fin sites) (Fin stars)
 
 noncomputable def point (L : Labeling C sites stars) : Vertex sites stars → Point
   | .anchor i => C.boundary.switch (L.anchorIndex i)
@@ -131,17 +133,17 @@ def owns (L : Labeling C sites stars) (i : Fin 15) (v : Fin sites) : Prop :=
   L.site v = C.boundary.owner (C.boundary.next (L.anchorIndex i))
 
 def incidence (L : Labeling C sites stars) (a b : Vertex sites stars) : Prop :=
-  OwnerFaceRod.Incidence L.owns (fun f v => v ∈ L.legs f) a b
+  DiskCovering.Geometry.Rod.OwnerFaceRod.Incidence L.owns (fun f v => v ∈ L.legs f) a b
 
 theorem rod_sq_le (L : Labeling C sites stars) {a b : Vertex sites stars}
     (h : L.incidence a b) : sqDist (L.point a) (L.point b) ≤ ρ ^ 2 := by
-  apply OwnerFaceRod.bound L.point sqDist sqDist_swap (r := ρ ^ 2) ?_ ?_ h
+  apply DiskCovering.Geometry.Rod.OwnerFaceRod.bound L.point sqDist sqDist_swap (r := ρ ^ 2) ?_ ?_ h
   · intro i v hv
     rcases hv with hv | hv
-    · simpa only [point,hv] using (C.boundary.switch_rods C.cover (L.anchorIndex i)).1
-    · simpa only [point,hv] using (C.boundary.switch_rods C.cover (L.anchorIndex i)).2
+    · simpa only [point,hv] using ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover (L.anchorIndex i)).1
+    · simpa only [point,hv] using ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover (L.anchorIndex i)).2
   · intro f v hv
     exact cell_distance_le C.cover (L.star_cell hv)
 
 end Labeling
-end DiskCovering.N25.B15.NineExterior
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior

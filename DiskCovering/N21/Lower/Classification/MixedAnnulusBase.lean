@@ -17,9 +17,9 @@ owner is proved inactive by the actual cap faces.  Thus root edges join
 consecutive active owners, independently of an assumed annular embedding.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
 
-open UnitDiskVoronoi VoronoiInteriorLink
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators
 noncomputable section
 
@@ -97,8 +97,8 @@ theorem deleted_no_inner (hB : D.B=13 ∨ D.B=14) (k : ℕ)
       simp only [step] at hk
       have hh : D.NoInnerNeighbor (D.capIndex i 1) ∧ D.NoInnerNeighbor (D.capIndex i 2) := by
         rcases hdiag with hh | hh
-        · exact ActualAngularCycle.cap_four_left_diagonal_no_inner hB i f g hh.1 hh.2
-        · exact ActualAngularCycle.cap_four_right_diagonal_no_inner hB i f g hh.1 hh.2
+        · exact DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.cap_four_left_diagonal_no_inner hB i f g hh.1 hh.2
+        · exact DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.cap_four_right_diagonal_no_inner hB i f g hh.1 hh.2
       have hk12 : k=1 ∨ k=2 := by omega
       rcases hk12 with rfl | rfl
       · simpa [capIndex] using hh.1
@@ -180,7 +180,7 @@ theorem active_count_six (hR : R≤(upperRadius : ℝ))
   (C.six_le_support_count hR hB).trans C.active_count_ge_support
 
 theorem small_root_step_gate {n : ℕ} (hn : n=13 ∨ n=14) :
-    ∀ i j : Fin n,i≠j → (OuterCapGeometry.block i j).card+10≤n →
+    ∀ i j : Fin n,i≠j → (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j).card+10≤n →
       j=finRotate n i ∨ j=finRotate n (finRotate n i) ∨
       j=finRotate n (finRotate n (finRotate n i)) := by
   rcases hn with rfl | rfl <;> native_decide
@@ -245,8 +245,8 @@ variable {D} {i j : Fin D.B} (E : D.RootCap i j)
 
 theorem block_points_gate {n : ℕ} (hn : n=13 ∨ n=14) :
     ∀ (i : Fin n) (s : Fin 4),0<s.val →
-      (OuterCapGeometry.block i ((finRotate n)^[s.val] i)).card=s.val+1 ∧
-      ∀ q∈OuterCapGeometry.block i ((finRotate n)^[s.val] i),
+      (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i ((finRotate n)^[s.val] i)).card=s.val+1 ∧
+      ∀ q∈DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i ((finRotate n)^[s.val] i),
         q=i ∨ q=(finRotate n)^[s.val] i ∨
           ∃ k : Fin 4,0<k.val ∧ k.val<s.val ∧ q=(finRotate n)^[k.val] i := by
   rcases hn with rfl | rfl <;> native_decide
@@ -266,7 +266,7 @@ theorem no_active_between (hB : D.B=13 ∨ D.B=14)
   let s : Fin 4 := ⟨E.step,by have := E.step_bounds; omega⟩
   have he : (D.boundary.next : Fin D.B→Fin D.B)=finRotate D.B := funext D.next_eq_rotate
   have hj : j=(finRotate D.B)^[s.val] i := by simpa only [he] using E.last_eq
-  have hq' : q∈OuterCapGeometry.block i ((finRotate D.B)^[s.val] i) := by
+  have hq' : q∈DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i ((finRotate D.B)^[s.val] i) := by
     simpa only [hj,outerBlock] using hq
   rcases (block_points_gate hB i s (show 0 < s.val from E.step_bounds.1)).2 q hq'
     with hq | hq | ⟨k,hk0,hks,hq⟩
@@ -291,11 +291,11 @@ theorem active_block_endpoints (hB : D.B=13 ∨ D.B=14)
     exact (E.no_active_between hB hq hqi hqj hqA).elim
   · rintro (he | he)
     · subst q
-      exact ⟨OuterCapGeometry.left_mem i j,hi⟩
+      exact ⟨DiskCovering.N21.Lower.Classification.OuterCapGeometry.left_mem i j,hi⟩
     · subst q
-      exact ⟨OuterCapGeometry.right_mem i j,hj⟩
+      exact ⟨DiskCovering.N21.Lower.Classification.OuterCapGeometry.right_mem i j,hj⟩
 
 end RootCap
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

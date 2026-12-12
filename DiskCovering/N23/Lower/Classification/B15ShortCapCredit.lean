@@ -12,18 +12,19 @@ support a root face.  Zero or one selected endpoint uses the zero-arc
 prices; two selected endpoints use the coupled physical endpoint theorem.
 The credit is defined on the original three arcs, not on a peeled cover.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+open Root (gapCap)
 
-open UnitDiskVoronoi B15ShortEars Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 /-- This part is algebraic and also works for an arbitrary original
 three-owner set whose complete responsibility arc sum is at most 1/6. -/
 theorem three_owner_small_inter_credit (K : Finset (Fin D.B))
     (hk : K.card=3) (hj : (G.exceptionalOwners K).card≤1)
-    (ha : (∑ o∈K,D.arc o)≤1/6) : (123/5000 : ℝ)≤G.capCredit K := by
+    (ha : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤1/6) : (123/5000 : ℝ)≤G.capCredit K := by
   let n:=(G.exceptionalSingles K).card
   let h:=(G.exceptionalPairs K).card
   have hn : (0 : ℝ)≤(n : ℝ):=Nat.cast_nonneg n
@@ -43,7 +44,7 @@ theorem three_owner_small_inter_credit (K : Finset (Fin D.B))
         (3-(n : ℝ)-(h : ℝ))*(gapCap : ℝ)-1/6≤
       (n : ℝ)*(CE : ℝ)+(h : ℝ)*(CH : ℝ)-
         (∑ o∈G.exceptionalOwners K,G.ownerNet (eta : ℝ) o)+
-        (3-((n : ℝ)+(h : ℝ)))*(gapCap : ℝ)-(∑ o∈K,D.arc o)
+        (3-((n : ℝ)+(h : ℝ)))*(gapCap : ℝ)-(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
     change (∑ o∈G.exceptionalOwners K,G.ownerNet (eta : ℝ) o)≤
       (n : ℝ)*(21/200)+(h : ℝ)*(137/1000) at hz
     linarith only [hz,ha]
@@ -73,11 +74,11 @@ theorem short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
     (hr : G.repeatCount≤1) {a : Fin D.B} (ha : a∈D.shortEarStarts) :
     (123/5000 : ℝ)≤G.capCredit (window a) := by
   have hk : (window a).card=3 := by
-    rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
+    rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
   by_cases hj : (G.exceptionalOwners (window a)).card≤1
   · exact G.three_owner_small_inter_credit (window a) hk hj
       (D.short_ear_block_short hB ha).le
-  have hne : a≠advance a 2:=(B15LongCaps.middle_distinct_check
+  have hne : a≠advance a 2:=(DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a).1
   have hjset : G.exceptionalOwners (window a)={a,advance a 2} := by
     apply Finset.eq_of_subset_of_card_le (G.short_cap_exceptional_subset hq ha)
@@ -106,7 +107,7 @@ theorem short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
       · exact Or.inr ⟨(G.single_owner s).trans hs,(G.pair_owner p).trans hp⟩
     have hgeom:=normal_pair_short_cap_net D S hB ha (G.single s) (G.pair p) howners
     have hnet : G.ownerNet (eta : ℝ) s.val+G.ownerNet (eta : ℝ) p.val+
-        (∑ o∈window a,D.arc o)≤543863/1500000 := by
+        (∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤543863/1500000 := by
       rw [G.ownerNet_single,G.ownerNet_pair]
       unfold singleNet pairNet
       norm_num only [eta,Rat.cast_div,Rat.cast_ofNat]
@@ -122,7 +123,7 @@ theorem short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
     have hcp : G.ownerCost p.val=(CH : ℝ) := ite_eq_left p.property
     have hcredit : G.capCredit (window a)=(CE : ℝ)+(CH : ℝ)-
         G.ownerNet (eta : ℝ) s.val-G.ownerNet (eta : ℝ) p.val+
-          (gapCap : ℝ)-(∑ o∈window a,D.arc o) := by
+          (gapCap : ℝ)-(∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
       simp only [capCredit,hpair,hk,Finset.sum_insert,
         Finset.mem_singleton,not_false_eq_true,G.single_pair_ne s p,
         Finset.sum_singleton,Finset.card_insert_of_notMem,Finset.card_singleton,
@@ -144,7 +145,7 @@ theorem short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
       have hgeom:=two_normal_short_cap_net D S hB ha (G.single s) (G.single t)
         (G.single_owner s) (G.single_owner t)
       have hnet : G.ownerNet (eta : ℝ) a+G.ownerNet (eta : ℝ) (advance a 2)+
-          (∑ o∈window a,D.arc o)<1/3 := by
+          (∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<1/3 := by
         rw [show G.ownerNet (eta : ℝ) a=G.singleNet (eta : ℝ) s from G.ownerNet_single _ s,
           show G.ownerNet (eta : ℝ) (advance a 2)=G.singleNet (eta : ℝ) t from
             G.ownerNet_single _ t]
@@ -153,7 +154,7 @@ theorem short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
         linarith only [hgeom]
       have hcredit : G.capCredit (window a)=2*(CE : ℝ)-
           G.ownerNet (eta : ℝ) a-G.ownerNet (eta : ℝ) (advance a 2)+
-            (gapCap : ℝ)-(∑ o∈window a,D.arc o) := by
+            (gapCap : ℝ)-(∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
         simp [capCredit,hjset,hk,hne,ownerCost,h0,h2]
         ring
       rw [hcredit]
@@ -161,4 +162,4 @@ theorem short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
       linarith only [hnet]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data

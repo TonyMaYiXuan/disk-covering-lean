@@ -4,10 +4,14 @@ public import DiskCovering.N24.Lower.B15.Radial.DirectLower
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial
-open CentralBarrier CentralRootBlock CentralPatchBoundary UnitDiskVoronoi
-open UnitDiskVoronoi.RadialWheelTransport B14.SupportCircle SupportCapacity SupportCapacityGeometry
-open SevenResponseData SevenHessian DirectPrice SignedAngle PolarChordDistance
+namespace DiskCovering.N24.Lower.B15.Radial
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Basic (dot length length_nonneg length_sq sqDist_eq sqNorm vsmul)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover length_vsmul_nonneg radialProjectionAt radialProjectionAt_ray radialProjection_eq_self)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport B14.SupportCircle Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N24.Lower.B15.Radial.SevenResponseData DiskCovering.N24.Lower.B15.Radial.SevenHessian DiskCovering.N24.Lower.B15.Radial.DirectPrice DiskCovering.Geometry.Basic.SignedAngle DiskCovering.Geometry.Wheel.PolarChordDistance
 open scoped BigOperators Classical
 noncomputable section
 
@@ -40,8 +44,8 @@ theorem cap_nonexpanding {a : ℝ} (ha : a∈physicalDomain comparisonRadius) :
   let t := Real.sqrt (1-u^2)
   have u0 : 0<u := by norm_num [u,comparisonRadius,comparisonQ]
   have u3 : u<1/3 := by norm_num [u,comparisonRadius,comparisonQ]
-  obtain ⟨dn,_,d2⟩ := ThirdRadius.root_bounds u0 u3 ha
-  obtain ⟨_,_,cn⟩ := ThirdRadius.trig_bounds u0 u3 ha
+  obtain ⟨dn,_,d2⟩ := Energy.SupportCapacity.ThirdRadius.root_bounds u0 u3 ha
+  obtain ⟨_,_,cn⟩ := Energy.SupportCapacity.ThirdRadius.trig_bounds u0 u3 ha
   have tn : 0<t := Real.sqrt_pos.mpr (by norm_num [u,comparisonRadius,comparisonQ])
   have tt : t^2=1-u^2 := Real.sq_sqrt (by norm_num [u,comparisonRadius,comparisonQ])
   have id : c^2-d^2=t^2 := by dsimp [c,d]; nlinarith [Real.sin_sq_add_cos_sq (Real.pi*a)]
@@ -65,24 +69,24 @@ variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 variable {root : InteriorVertex D.center} (P : Data D.center (originalBlock root))
 
 theorem clipped_radial {i : Fin P.size} (hu : D.rho≤comparisonRadius) :
-    radialT comparisonRadius (D.arc (owner D P i))-1 ≤
+    radialT comparisonRadius ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D P i))-1 ≤
     length (radialProjectionAt radialLimit (witness D P i))/comparisonRadius := by
   let j := owner D P i
-  let a := D.arc j
+  let a := (Energy.Analytic.RadialStrictVoronoiCover.arc D) j
   let f := P.outsideFace i
-  have cv := RadialNormalization.covers_mono_radius D.covering hu
+  have cv := DiskCovering.Geometry.Radial.RadialNormalization.covers_mono_radius D.covering hu
   obtain ⟨pp,pm⟩ := boundary_arc_endpoint_bounds D.boundary cv j
   have mem : D.boundary.owner j∈f.val := by
-    rw [show D.boundary.owner j=P.support i from D.boundary.owner_ownerIndex _]
+    rw [show D.boundary.owner j=P.support i from (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _]
     dsimp [f]; rw [P.outside_vertices]; simp
   have u0 : 0<comparisonRadius := by norm_num [comparisonRadius,comparisonQ]
-  have hw := SupportCapacityWitness.witness_lower (boundaryPoint_sqNorm _) u0 pp pm
+  have hw := DiskCovering.N24.Lower.Geometry.SupportCapacityWitness.witness_lower (boundaryPoint_sqNorm _) u0 pp pm
     (cell_distance_le cv (f.witness_mem D.normalizedCover.no_three_collinear _ mem))
   rw [projected_length]
   apply (le_div_iff₀ u0).mpr
   apply le_min
-  · simpa only [mul_comm _ comparisonRadius, RadialStrictVoronoiCover.arc,
-      RadialBoundaryCycle.BoundaryCycle.arcShare, j, f, witness] using hw
+  · simpa only [mul_comm _ comparisonRadius, Energy.Analytic.RadialStrictVoronoiCover.arc,
+      Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare, j, f, witness] using hw
   · have hc := cap_nonexpanding (arc_domain D hu j)
     have id : (radialT comparisonRadius a-1)*comparisonRadius=outerRadius comparisonRadius a-comparisonRadius := by
       unfold radialT; field_simp [u0.ne']
@@ -100,7 +104,7 @@ theorem seven_excluded (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb : D.B
   let U := comparisonRadius
   let A (i : Port) := Z.anchors D P i
   let r (i : Port) := length (A i)/U
-  let a (i : Port) := D.arc (owner D P (Z.rim i))
+  let a (i : Port) := (Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D P (Z.rim i))
   let x (i : Port) := (201/200-g i)/(2*width)
   have u0 : 0<U := by norm_num [U,comparisonRadius,comparisonQ]
   obtain ⟨bounds,gs⟩ := seven_angular_domain D P h7 hu hb hd Z
@@ -141,12 +145,12 @@ theorem seven_excluded (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb : D.B
       simpa only [used,Finset.card_univ,Fintype.card_fin,h7] using dis
     have inj : Function.Injective (owner D P) := fun _ _ hh =>
       (Finset.card_image_iff.mp eq) (Finset.mem_univ _) (Finset.mem_univ _) hh
-    have h := D.boundary.subset_arc_lower (used D P) (fun j _ => (arc_domain D hu j).2.trans arc_cap)
-    change 1-((D.B:ℝ)-((used D P).card:ℝ))*(SevenGapData.cap:ℝ)≤∑ j∈used D P,D.arc j at h
+    have h := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) (used D P) (fun j _ => (arc_domain D hu j).2.trans arc_cap)
+    change 1-((D.B:ℝ)-((used D P).card:ℝ))*(SevenGapData.cap:ℝ)≤∑ j∈used D P,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j at h
     have hbR : (D.B : ℝ) = 15 := by exact_mod_cast hb
     rw [hbR,dis,used,Finset.sum_image (fun _ _ _ _ t => inj t)] at h
-    have sums : (∑ i : Port, a i) = ∑ j : Fin P.size, D.arc (owner D P j) :=
-      Z.rim.sum_comp (fun j => D.arc (owner D P j))
+    have sums : (∑ i : Port, a i) = ∑ j : Fin P.size, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D P j) :=
+      Z.rim.sum_comp (fun j => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D P j))
     rw [sums]
     norm_num [SevenGapData.cap] at h ⊢
     exact h
@@ -182,4 +186,4 @@ theorem seven_excluded (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb : D.B
   linarith
 
 end
-end DiskCovering.N24.B15.Radial
+end DiskCovering.N24.Lower.B15.Radial

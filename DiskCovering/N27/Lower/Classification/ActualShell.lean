@@ -11,9 +11,12 @@ deep count, and original-label physical support assignment use one and the
 same central object, not a radial replacement or an abstract shell list.
 -/
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.N27.Root (upperRadius)
+open DiskCovering.Geometry.Basic (blend length length_le_of_sq_le sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -45,7 +48,7 @@ theorem blockFilling_constant_at_vertex {o : Fin C.siteCount}
       (hab : (triangleLinkGraph (fun h : C.Face => h.linkTriangle) o).Adj a b) :
       value a = value b := by
     obtain ⟨_hab,hao,hbo,h,hoh,hah,hbh⟩ := hab
-    rw [Face.linkTriangle_vertices] at hoh hah hbh
+    rw [ActualFaceGeometry.Face.linkTriangle_vertices] at hoh hah hbh
     exact (hvalue a h hao.symm hoh hah).trans (hvalue b h hbo.symm hoh hbh).symm
   have hconstant {a b : Fin C.siteCount}
       (hreach : (triangleLinkGraph (fun h : C.Face => h.linkTriangle) o).Reachable a b) :
@@ -95,7 +98,7 @@ theorem interfaceShell_eq_cycle_vertices : C.interfaceShell = C.blockCycleVertic
     have hzero := C.chain_zero_at_vertex_off_cycle hnot
     obtain ⟨f,hf,hvf⟩ := C.block_vertex_has_face v hvB
     obtain ⟨g,hvg,hog⟩ := C.actualLink_edge_has_face v o hvo
-    simp only [Face.linkTriangle_vertices] at hvg hog
+    simp only [ActualFaceGeometry.Face.linkTriangle_vertices] at hvg hog
     have hsame := C.blockFilling_constant_at_vertex hzero f g hvf hvg
     rw [C.blockFillingCoeff_one_on_blockFaces f hf,
       C.blockFilling_zero_of_owner g ho hog] at hsame
@@ -153,4 +156,4 @@ theorem originLabel_not_cycle : C.originLabel ∉ C.blockCycleVertices := by
 
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

@@ -11,9 +11,9 @@ support owner. Every rim edge incident to a root neighbor is selected,
 so the omitted edge joins two actual nonneighbors. There are exactly
 three nonneighbors. No injectivity of all seven support owners is used.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -74,7 +74,7 @@ theorem mem_selectedRimEdges_iff (hz : ShellNeighbors D S)
     · obtain ⟨p,q,_,_,_,_,hp,_⟩ := root_neighbor_rim_ports D S hz
         (finRotate D.centralBoundary.size i) hi
       have hp' : portEdge D S hz p.1 p.2=i := by
-        simpa only [VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using hp
+        simpa only [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using hp
       exact hp' ▸ portEdge_mem_selectedRimEdges D S hz p
 
 theorem rim_edge_unselected_iff (hz : ShellNeighbors D S)
@@ -156,7 +156,7 @@ theorem six_charge_nonneighbor_split (hz : ShellNeighbors D S)
   have hc : Fintype.card (Charge D S)=6 := by rw [charge_card D S,hn,hp]
   obtain ⟨e,he,hem,hen⟩ := six_charge_rim_gap D S hz hs hc
   have hne : e≠finRotate D.centralBoundary.size e :=
-    (FiniteCyclicList.rotate_ne (by have h:=D.centralBoundary.size_ge_three;omega) e).symm
+    (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have h:=D.centralBoundary.size_ge_three;omega) e).symm
   have hsub : ({e,finRotate D.centralBoundary.size e} : Finset (Fin D.centralBoundary.size))⊆
       nonneighborRimIndices D S := by
     intro i hi
@@ -206,4 +206,4 @@ theorem two_normal_two_patch_nonroot_card (hd : D.centralDeep.card=1)
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -5,9 +5,10 @@ public import DiskCovering.Exact.Root.ClosedBox
 
 @[expose] public section
 
-namespace DiskCovering.CyclicRepresentative
+namespace DiskCovering.Geometry.Basic.CyclicRepresentative
+open Exact.Root (DifferenceBounds)
 
-open BoundaryPhase
+open Rod.BoundaryPhase Radial.BoundaryPhase
 
 variable {b : Nat}
 
@@ -31,9 +32,9 @@ the boundary. Interior nodes and witnesses use this same node map in `rod`. -/
 theorem anchor {V W : Type*} (frame : CyclicMap b) (source : Fin b → ℝ)
     (nodeMap : W → V) (point : V → Point) (sourceAnchors : Fin b → V) (targetAnchors : Fin b → W)
     (onAnchors : ∀ i, nodeMap (targetAnchors i) = sourceAnchors (sourceAnchor frame i))
-    (actual : ∀ i, point (sourceAnchors i) = UnitDiskVoronoi.boundaryPoint (source i)) (i : Fin b) :
+    (actual : ∀ i, point (sourceAnchors i) = DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (source i)) (i : Fin b) :
     placement frame source nodeMap point (targetAnchors i) =
-      UnitDiskVoronoi.boundaryPoint (turns frame source i) := by
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (turns frame source i) := by
   rw [placement, onAnchors, actual]
   simpa only [sourceAnchor, Fin.mk.injEq, Nat.mod_eq_of_lt (frame.index_lt i), turns] using
     frame.frame_point
@@ -64,7 +65,7 @@ theorem difference_le_bound (frame : CyclicMap b) (source : Fin b → Fin b → 
   have phase (k : Fin b) : turns frame θ k =
       (if frame.reversed then θ frame.shift - θ (sourceAnchor frame k)
         else θ (sourceAnchor frame k) - θ frame.shift) + (wrap frame k : ℝ) := by
-    unfold turns CyclicMap.turn sourceAnchor wrap
+    unfold turns Rod.BoundaryPhase.CyclicMap.turn sourceAnchor wrap
     simp only [Nat.mod_eq_of_lt frame.shift.isLt, Nat.mod_eq_of_lt (frame.index_lt k)]
     cases frame.reversed <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;>
       split_ifs <;> norm_num
@@ -98,12 +99,12 @@ theorem transport {V W E : Type*} (frame : CyclicMap b)
     (sourceAnchors : Fin b → V) (targetAnchors : Fin b → W) (edges : E → W × W) (ρ : ℝ)
     (source target : Fin b → Fin b → ℚ)
     (onAnchors : ∀ i, nodeMap (targetAnchors i) = sourceAnchors (sourceAnchor frame i))
-    (actual : ∀ i, point (sourceAnchors i) = UnitDiskVoronoi.boundaryPoint (θ i))
+    (actual : ∀ i, point (sourceAnchors i) = DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (θ i))
     (rodBounds : ∀ e, sqDist (point (nodeMap (edges e).1)) (point (nodeMap (edges e).2)) ≤ ρ ^ 2)
     (checked : checkMatrix frame source target = true)
     (holds : DifferenceBounds (fun i j => (source i j : ℝ)) θ) :
     (∀ i, placement frame θ nodeMap point (targetAnchors i) =
-      UnitDiskVoronoi.boundaryPoint (turns frame θ i)) ∧
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (turns frame θ i)) ∧
     (∀ e, sqDist (placement frame θ nodeMap point (edges e).1)
       (placement frame θ nodeMap point (edges e).2) ≤ ρ ^ 2) ∧
     DifferenceBounds (fun i j => (target i j : ℝ)) (turns frame θ) := by
@@ -119,14 +120,14 @@ structure Realization {V E : Type*} (anchorNode : Fin b → V) (edges : E → V 
   point : V → Point
   theta : Fin b → ℝ
   origin : ∀ i, i.val = 0 → theta i = 0
-  anchors : ∀ i, point (anchorNode i) = UnitDiskVoronoi.boundaryPoint (theta i)
+  anchors : ∀ i, point (anchorNode i) = DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (theta i)
   rods : ∀ e, sqDist (point (edges e).1) (point (edges e).2) ≤ ρ ^ 2
 
 theorem Realization.base {V E : Type*} {anchorNode : Fin b → V} {edges : E → V × V} {ρ : ℝ}
     (P : Realization anchorNode edges ρ) (i : Fin b) (zero : i.val = 0) :
     P.point (anchorNode i) = (1, 0) := by
   rw [P.anchors, P.origin i zero]
-  simp [UnitDiskVoronoi.boundaryPoint]
+  simp [DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint]
 
 theorem Realization.rod_length {V E : Type*} {anchorNode : Fin b → V} {edges : E → V × V} {ρ : ℝ}
     (P : Realization anchorNode edges ρ) (nonneg : 0 ≤ ρ) (e : E) :
@@ -141,7 +142,7 @@ noncomputable def ofChecked {V W E : Type*} (frame : CyclicMap b)
     (sourceAnchors : Fin b → V) (targetAnchors : Fin b → W) (edges : E → W × W) (ρ : ℝ)
     (source target : Fin b → Fin b → ℚ)
     (onAnchors : ∀ i, nodeMap (targetAnchors i) = sourceAnchors (sourceAnchor frame i))
-    (actual : ∀ i, point (sourceAnchors i) = UnitDiskVoronoi.boundaryPoint (θ i))
+    (actual : ∀ i, point (sourceAnchors i) = DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (θ i))
     (rodBounds : ∀ e, sqDist (point (nodeMap (edges e).1)) (point (nodeMap (edges e).2)) ≤ ρ ^ 2)
     (checked : checkMatrix frame source target = true)
     (holds : DifferenceBounds (fun i j => (source i j : ℝ)) θ) :
@@ -151,6 +152,6 @@ noncomputable def ofChecked {V W E : Type*} (frame : CyclicMap b)
   refine ⟨⟨placement frame θ nodeMap point, turns frame θ, ?_, facts.1, facts.2.1⟩, facts.2.2⟩
   intro i zero
   unfold turns
-  rw [zero, CyclicMap.turn_zero]
+  rw [zero, Rod.BoundaryPhase.CyclicMap.turn_zero]
 
-end DiskCovering.CyclicRepresentative
+end DiskCovering.Geometry.Basic.CyclicRepresentative

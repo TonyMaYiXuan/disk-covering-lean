@@ -10,7 +10,8 @@ extracted from a real nonlocal BB pair and has one actual BBB face; its
 middle owner is proved unused by the convex Voronoi frontier.  Thus K=6
 permits no cap, and K=7 permits only caps with both endpoints supported. -/
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -83,4 +84,4 @@ theorem b13_K7_cap_endpoints_supported (W : C.CompleteWheel)
 
 end CompleteWheel
 end
-end DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle

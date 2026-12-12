@@ -13,9 +13,10 @@ value, or global maximality assertion is accepted as an input.
 
 -/
 
-namespace DiskCovering.WheelAnchor
+namespace DiskCovering.Geometry.Wheel.WheelAnchor
+open DiskCovering.Geometry.Basic (dot length sqNorm vsub)
 
-open WheelScalarAlgebra WheelAreaCalculus WheelArcCalculus WheelPriceSupport
+open DiskCovering.Geometry.Wheel.WheelScalarAlgebra DiskCovering.Geometry.Wheel.WheelAreaCalculus DiskCovering.Geometry.Wheel.WheelArcCalculus DiskCovering.Geometry.Wheel.WheelPriceSupport
 noncomputable section
 
 theorem triple_relations {r t : ℝ}
@@ -189,7 +190,7 @@ theorem arcContribution_le_regular_support {r t alpha u : ℝ} {center : Point}
         (vsub (Real.cos u, -Real.sin u) center) =
       length (vsub (Real.cos u, Real.sin u) center) *
         length (vsub (Real.cos u, -Real.sin u) center) * Real.cos alpha) :
-    DirectArcArea.arcContribution u center ≤ curvedSector r (6 * t) +
+    DiskCovering.Geometry.Wheel.DirectArcArea.arcContribution u center ≤ curvedSector r (6 * t) +
       priceLambda r * (alpha - 6 * t) + priceMu r * (u - t) := by
   have hr0 : 0 ≤ r := by linarith
   have hmu := (priceMu_neg hrlo hrhalf).le
@@ -208,4 +209,4 @@ theorem arcContribution_le_regular_support {r t alpha u : ℝ} {center : Point}
   linarith
 
 end
-end DiskCovering.WheelAnchor
+end DiskCovering.Geometry.Wheel.WheelAnchor

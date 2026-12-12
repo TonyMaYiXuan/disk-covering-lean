@@ -8,13 +8,14 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreShortSideInner
 /-! A genuine 2/3-step BB face chord has an actual short-side filling
 containing no internal site.  Every object uses the original two-core input. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -80,4 +81,4 @@ theorem twoCoreShortChord_inner_zero3 (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin 
     (twoCoreShortChord_support_subset3 ρ s model i chord) hend hz).2
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

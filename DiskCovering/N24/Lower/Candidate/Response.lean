@@ -5,9 +5,10 @@ public import DiskCovering.N24.Lower.Candidate.AnchoredPaths
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
+open Energy.Graph (scalarDivergence sum_scalarDivergence_mul)
 open scoped BigOperators Matrix
-open DirichletResponse
+open Energy.Harmonic.DirichletResponse
 noncomputable section
 
 def groundMatrix : Matrix (Fin 43) (Fin 43) ℝ :=
@@ -53,14 +54,14 @@ theorem groundMatrix_isUnit : IsUnit groundMatrix := by
   rw [Matrix.mulVec_sub,hxy,sub_self]
 
 def exactResponse : Matrix (Fin 43) Anchor ℝ :=
-  HarmonicResponse.response groundMatrix (boundaryBlock edges criticalWeight)
+  Exact.Matrix.HarmonicResponse.response groundMatrix (boundaryBlock edges criticalWeight)
 
 theorem response_equation :
     freeLaplacian edges criticalWeight * exactResponse + boundaryBlock edges criticalWeight = 0 :=
-  HarmonicResponse.response_equation _ _ groundMatrix_isUnit
+  Exact.Matrix.HarmonicResponse.response_equation _ _ groundMatrix_isUnit
 
 theorem response_sum (i : Fin 43) : ∑ j, exactResponse i j = 1 :=
-  DirichletResponse.response_row_sum edges criticalWeight exactResponse groundMatrix_isUnit response_equation i
+  Energy.Harmonic.DirichletResponse.response_row_sum edges criticalWeight exactResponse groundMatrix_isUnit response_equation i
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

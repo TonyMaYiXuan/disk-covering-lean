@@ -8,10 +8,14 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.ActualDiagram
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification.ActualCentral
+namespace DiskCovering.N26.Lower.Classification.ActualCentral
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_quarter workingUpper noStrictCover_of_le_count)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length restrictCenters sqNorm sqNorm_scale unitDisk_iff vsmul)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell cell_distance_le)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open TwoLayerBoundaryCount CentralPatchBarrier CentralBarrier CentralRootBlock
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralPatchBarrier Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralRootBlock
 open scoped Classical BigOperators
 noncomputable section
 
@@ -70,7 +74,7 @@ theorem nine_block {n : ℕ} [NeZero n] {d : Fin n → Point} {σ : ℝ}
   by_contra! hsmall
   have hratio : σ/L < 4/9 := ratio_lt hu
   exact noStrictCover_of_le_count (by omega : D.block.card ≤ 8)
-    Minimality.noStrictCover_eight_four_ninths _ _ (block_covers D hc hu) hratio
+    DiskCovering.N26.Lower.Minimality.noStrictCover_eight_four_ninths _ _ (block_covers D hc hu) hratio
 
 theorem seven_shell {n : ℕ} [NeZero n] {d : Fin n → Point} {σ : ℝ}
     (D : CutData d) (hc : covers n d σ) (hu : σ < workingUpper) : 7 ≤ D.blockShell.card := by
@@ -89,10 +93,10 @@ structure Frame {n : ℕ} (d : Fin n → Point) (σ : ℝ) (C : BoundaryCycle d)
   rootDeep : root.val ∉ shellSites d
   nine : 9 ≤ (originalBlock root).card
   deep : deepSites d ⊆ originalBlock root
-  rim : CentralPatchBoundary.Data d (originalBlock root)
+  rim : Geometry.CentralPatch.CentralPatchBoundary.Data d (originalBlock root)
   seven : 7 ≤ rim.size
   root_off_rim : rim.size < (originalBlock root).card
-  faces : (CentralPatchEuler.faceSets d (originalBlock root)).card + rim.size + 2 =
+  faces : (Geometry.CentralPatch.CentralPatchEuler.faceSets d (originalBlock root)).card + rim.size + 2 =
     2*(originalBlock root).card
 
 theorem exists_frame {n : ℕ} [NeZero n] {d : Fin n → Point} {σ : ℝ}
@@ -107,7 +111,7 @@ theorem exists_frame {n : ℕ} [NeZero n] {d : Fin n → Point} {σ : ℝ}
   have hcard := boundary_card_add_interior_card d
   rw [← C.count_eq_boundary_card] at hcard
   have hd := all_deep_in_originalBlock hs hp root (by omega)
-  let R := CentralPatchBoundary.of_normalizedCover hs root hiS hd (by omega)
+  let R := Geometry.CentralPatch.CentralPatchBoundary.of_normalizedCover hs root hiS hd (by omega)
   have h7 : 7 ≤ R.size := by
     rw [R.size_eq_shell_card]
     exact seven_shell D hs.covering hu
@@ -120,7 +124,7 @@ theorem exists_frame {n : ℕ} [NeZero n] {d : Fin n → Point} {σ : ℝ}
     have hin : root.val ∈ originalBlock root ∩ shellSites d := heq.symm ▸ origin_mem root
     exact hiS (Finset.mem_inter.mp hin).2
   exact ⟨⟨⟨hs, by linarith, C⟩, rfl, root, hcell, hiS, h9, hd, R, h7, hlo,
-    CentralPatchEuler.face_count hs root hiS hd (by omega) R⟩⟩
+    Geometry.CentralPatch.CentralPatchEuler.face_count hs root hiS hd (by omega) R⟩⟩
 
 theorem frame_of_competitor {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (cap : R ≤ workingUpper) : Nonempty (Frame D.center D.rho D.boundary) := by
@@ -142,9 +146,9 @@ theorem full_at_seventeen {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Frame D.center D.rho D.boundary) (hb : D.B=17) (hm : D.m=26) :
     originalBlock A.root=interiorSites D.center := by
   apply A.full_at_nine
-  have hh := D.boundary_add_interior
+  have hh := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at hh
   omega
 
 end
-end DiskCovering.N26.Classification.ActualCentral
+end DiskCovering.N26.Lower.Classification.ActualCentral

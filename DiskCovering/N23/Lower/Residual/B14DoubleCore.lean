@@ -16,11 +16,11 @@ This file does not yet assert catalogue completeness. In particular a
 seven-face count alone is not used as a substitute for the contracted
 complex's boundary and free-edge arguments.
 -/
-namespace DiskCovering.N23.Residual.B14DoubleCore
+namespace DiskCovering.N23.Lower.Residual.B14DoubleCore
 
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount
-open InteriorVoronoiDegree VoronoiFaceOrientation
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 
@@ -72,7 +72,7 @@ theorem retained_card : P.retained.card=7 := by
 theorem retained_not_both (f : D.Face) (hf : f∈P.retained) : ¬(P.x∈f.val ∧ P.y∈f.val) := by
   rintro ⟨hx,hy⟩
   exact (Finset.mem_sdiff.mp hf).2 (Finset.mem_inter.mpr
-    ⟨(D.mem_starFaces P.x f).mpr hx,(D.mem_starFaces P.y f).mpr hy⟩)
+    ⟨((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) P.x f).mpr hx,((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) P.y f).mpr hy⟩)
 
 def rimIndex (i : Fin 7) : Fin D.centralBoundary.size := Fin.cast P.rim.symm i
 
@@ -265,7 +265,7 @@ private theorem four_clique_contradiction (f g : D.Face) (a b : Fin 7)
   have hxv : P.x≠v:=P.deep_ne_rim P.x_deep b
   have hyu : P.y≠u:=P.deep_ne_rim P.y_deep a
   have hyv : P.y≠v:=P.deep_ne_rim P.y_deep b
-  apply VoronoiNoFourClique.not_four_adjacent D.normalizedCover
+  apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique.not_four_adjacent D.normalizedCover
     D.prepared.private_points P.adjacent
     (actual_adjacent f hxu (by rw [hf];simp) (by rw [hf];simp [u]))
     (actual_adjacent f hxv (by rw [hf];simp) (by rw [hf];simp [v]))
@@ -387,4 +387,4 @@ theorem shallow_union_four : 4≤(D.deepShellNeighbors P.x∪D.deepShellNeighbor
 
 end Data
 end
-end DiskCovering.N23.Residual.B14DoubleCore
+end DiskCovering.N23.Lower.Residual.B14DoubleCore

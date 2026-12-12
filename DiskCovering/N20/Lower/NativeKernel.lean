@@ -11,7 +11,7 @@ All soundness proofs live in the consuming modules (`FiniteCoverageCheck`,
 `IntervalPositive`, and `Actual`).
 -/
 
-namespace DiskCovering.N20.Classification.NativeKernel
+namespace DiskCovering.N20.Lower.NativeKernel
 
 /-! ### Part 1: Origin-lens, angular windows, bitmask irredundancy, and transport matching -/
 
@@ -636,4 +636,4 @@ def checkIntervalPositiveNative (n : Nat) (H : Array (Array Bounds))
                (absUpperB ((rp.getD j #[]).getD i (0, 0)))
     ratLt rowSum ((rp.getD i #[]).getD i (0, 0)).1
 
-end DiskCovering.N20.Classification.NativeKernel
+end DiskCovering.N20.Lower.NativeKernel

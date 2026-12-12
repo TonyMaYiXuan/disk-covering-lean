@@ -19,10 +19,12 @@ points and legitimate boundary cuts from an arbitrary eight-outer cover, and
 (ii) the pointwise h bound from the two-circle geometric maximization.
 -/
 
-namespace DiskCovering.N10.BoundaryResidualTransport
+namespace DiskCovering.N10.Lower.Classification.BoundaryResidualTransport
+open Root (radius radius_coarse_bounds)
+open Geometry.Basic (length length_nonneg)
 
-open ScalarGates TwoDiskArcCalculus PolarChordDistance RelativeBoundaryAngle
-open TwoInnerObstruction BoundaryAngleTransport
+open DiskCovering.N10.Lower.Classification.ScalarGates Geometry.Wheel.TwoDiskArcCalculus Geometry.Wheel.PolarChordDistance Geometry.Wheel.RelativeBoundaryAngle
+open Inner.TwoInnerObstruction DiskCovering.N10.Lower.Classification.BoundaryAngleTransport
 noncomputable section
 
 structure Input where
@@ -46,7 +48,7 @@ private theorem a_nonneg : 0 ≤ a := by
   exact Real.arcsin_nonneg.2 radius_pos.le
 
 theorem local_window_lt_pi : b + 2*a < Real.pi := by
-  have h := ScalarGates.eight_outer_no_triple
+  have h := DiskCovering.N10.Lower.Classification.ScalarGates.eight_outer_no_triple
   linarith [a_nonneg]
 
 theorem b_lt_half_pi : b < Real.pi/2 := by
@@ -90,7 +92,7 @@ theorem previous_cap (S : Input) (z : ℤ) :
       Real.cos (S.boundary (z-1)-angleLift (S.point z) (S.boundary z)) := by
     rw [show angleLift (S.point z) (S.boundary z)-S.boundary (z-1) =
       -(S.boundary (z-1)-angleLift (S.point z) (S.boundary z)) by ring, Real.cos_neg]
-  exact BoundaryDirectionCap.angle_abs_le_arcsin_two_mul hp rfl hcos
+  exact Geometry.Radial.BoundaryDirectionCap.angle_abs_le_arcsin_two_mul hp rfl hcos
     (length_nonneg _) radius_pos.le radius_coarse_bounds.2 (previous_principal_range S z)
     (S.close_previous z)
 
@@ -102,7 +104,7 @@ theorem next_cap (S : Input) (z : ℤ) :
       Real.cos (S.boundary (z+1)-angleLift (S.point z) (S.boundary z)) := by
     rw [show angleLift (S.point z) (S.boundary z)-S.boundary (z+1) =
       -(S.boundary (z+1)-angleLift (S.point z) (S.boundary z)) by ring, Real.cos_neg]
-  exact BoundaryDirectionCap.angle_abs_le_arcsin_two_mul hp rfl hcos
+  exact Geometry.Radial.BoundaryDirectionCap.angle_abs_le_arcsin_two_mul hp rfl hcos
     (length_nonneg _) radius_pos.le radius_coarse_bounds.2 (next_principal_range S z)
     (S.close_next z)
 
@@ -158,4 +160,4 @@ theorem no_two_inner_disks_from_boundary_data (S : Input)
   exact hh (i.val : ℤ)
 
 end
-end DiskCovering.N10.BoundaryResidualTransport
+end DiskCovering.N10.Lower.Classification.BoundaryResidualTransport

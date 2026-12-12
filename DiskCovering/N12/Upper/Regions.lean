@@ -8,10 +8,13 @@ public import DiskCovering.N12.Upper.Facts
 vertex subdivides only the central face and is never used as a disk center. -/
 
 namespace DiskCovering.N12.Upper
-open MeshCertificate
+open Root (KKT Params RootBox anchors boundaryCenter boundary_contacts_left boundary_contacts_right centersAt faceIndices next9 next9_prev9 prev9)
+open Geometry.Rod (orient triangle_of_halfplanes)
+open Geometry.Basic (InTriangle common_witness_covers disk_contains_barycentric switching_triangle_covered)
+open Geometry.Rod.MeshCertificate
 noncomputable section
 
-attribute [local simp] Exact.vecCons_eq_fastVecCons Exact.fastVecCons
+attribute [local simp] Exact.Certificate.vecCons_eq_fastVecCons Exact.Certificate.fastVecCons
 
 private theorem triangle_covered (x : Params) (a : Fin 3 → Fin 12)
     (q p : Point)
@@ -41,7 +44,7 @@ theorem core_triangle_cover (x : Params) (hk : KKT x) (hx : RootBox x)
 private theorem radial_face_cover (x : Params) (hk : KKT x) (i : Fin 9)
     {p : Point} (hp : (radialFace i).Contains (vertices x) p) :
     ∃ j, sqDist p (centersAt x j) ≤ (x 0)^2 := by
-  rw [radialFace,Face.contains_normalize] at hp
+  rw [radialFace,Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (vertices x (12+(prev9 i).val))
     (vertices x (12+i.val)) (vertices x i.val) p at hp
   have hcenter : vertices x i.val = centersAt x (boundaryCenter i) :=
@@ -62,7 +65,7 @@ private theorem radial_face_cover (x : Params) (hk : KKT x) (i : Fin 9)
 private theorem switch_face_cover (x : Params) (hk : KKT x) (i : Fin 9)
     {p : Point} (hp : (switchFace i).Contains (vertices x) p) :
     ∃ j, sqDist p (centersAt x j) ≤ (x 0)^2 := by
-  rw [switchFace,Face.contains_normalize] at hp
+  rw [switchFace,Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (vertices x (12+i.val)) (vertices x (next9 i).val)
     (vertices x i.val) p at hp
   have hleft : vertices x i.val = centersAt x (boundaryCenter i) :=
@@ -92,13 +95,13 @@ private theorem triangle_subtriangle {a b c u v w p : Point}
     (hu : InTriangle a b c u) (hv : InTriangle a b c v)
     (hw : InTriangle a b c w) (hp : InTriangle u v w p) :
     InTriangle a b c p := by
-  have hu' := hu.halfplanes ha
-  have hv' := hv.halfplanes ha
-  have hw' := hw.halfplanes ha
+  have hu' := (Geometry.Rod.InTriangle.halfplanes (hp := hu)) ha
+  have hv' := (Geometry.Rod.InTriangle.halfplanes (hp := hv)) ha
+  have hw' := (Geometry.Rod.InTriangle.halfplanes (hp := hw)) ha
   exact triangle_of_halfplanes ha
-    (hp.orient_nonneg hu'.1 hv'.1 hw'.1)
-    (hp.orient_nonneg hu'.2.1 hv'.2.1 hw'.2.1)
-    (hp.orient_nonneg hu'.2.2 hv'.2.2 hw'.2.2)
+    ((Geometry.Rod.InTriangle.orient_nonneg hp) hu'.1 hv'.1 hw'.1)
+    ((Geometry.Rod.InTriangle.orient_nonneg hp) hu'.2.1 hv'.2.1 hw'.2.1)
+    ((Geometry.Rod.InTriangle.orient_nonneg hp) hu'.2.2 hv'.2.2 hw'.2.2)
 
 private theorem origin_in_central (x : Params) :
     InTriangle (centersAt x 9) (centersAt x 10) (centersAt x 11) (0,0) := by
@@ -121,26 +124,26 @@ private theorem central_piece_cover (x : Params) (hk : KKT x) (hx : RootBox x)
   apply core_triangle_cover x hk hx 12
   change InTriangle (centersAt x 9) (centersAt x 10) (centersAt x 11) p
   fin_cases i
-  · change (Face.mk 21 9 10).normalize.Contains (vertices x) p at hp
-    rw [Face.contains_normalize] at hp
+  · change (Geometry.Rod.MeshCertificate.Face.mk 21 9 10).normalize.Contains (vertices x) p at hp
+    rw [Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
     apply triangle_subtriangle harea ho h9 h10
-    simpa [Face.Contains,vertices] using hp
-  · change (Face.mk 21 10 11).normalize.Contains (vertices x) p at hp
-    rw [Face.contains_normalize] at hp
+    simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp
+  · change (Geometry.Rod.MeshCertificate.Face.mk 21 10 11).normalize.Contains (vertices x) p at hp
+    rw [Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
     apply triangle_subtriangle harea ho h10 h11
-    simpa [Face.Contains,vertices] using hp
-  · change (Face.mk 21 11 9).normalize.Contains (vertices x) p at hp
-    rw [Face.contains_normalize] at hp
+    simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp
+  · change (Geometry.Rod.MeshCertificate.Face.mk 21 11 9).normalize.Contains (vertices x) p at hp
+    rw [Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
     apply triangle_subtriangle harea ho h11 h9
-    simpa [Face.Contains,vertices] using hp
+    simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp
 
 theorem final_regions_cover (x : Params) (hk : KKT x) (hx : RootBox x)
-    {p : Point} (hp : MeshCertificate.Contains (vertices x) final p) :
+    {p : Point} (hp : Geometry.Rod.MeshCertificate.Contains (vertices x) final p) :
     ∃ i, sqDist p (centersAt x i) ≤ (x 0)^2 := by
   obtain ⟨f,hf,hp⟩ := hp
   simp only [final,List.mem_append,coreFaces,List.mem_ofFn] at hf
   rcases hf with ((⟨k,rfl⟩ | ⟨i,rfl⟩) | ⟨i,rfl⟩) | ⟨i,rfl⟩
-  · rw [Face.contains_normalize] at hp
+  · rw [Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
     change InTriangle (vertices x (faceIndices k.castSucc 0).val)
       (vertices x (faceIndices k.castSucc 1).val)
       (vertices x (faceIndices k.castSucc 2).val) p at hp
@@ -154,9 +157,9 @@ theorem fan_triangle_cover (x : Params) (hk : KKT x) (hx : RootBox x)
     (i : Fin 9) {p : Point}
     (hp : InTriangle (0,0) (anchors x i) (anchors x (next9 i)) p) :
     ∃ j, sqDist p (centersAt x j) ≤ (x 0)^2 := by
-  have hi : MeshCertificate.Contains (vertices x) initial p := by
+  have hi : Geometry.Rod.MeshCertificate.Contains (vertices x) initial p := by
     refine ⟨initialFace i,List.mem_ofFn.mpr ⟨i,rfl⟩,?_⟩
-    rw [initialFace,Face.contains_normalize]
+    rw [initialFace,Geometry.Rod.MeshCertificate.Face.contains_normalize]
     change InTriangle (vertices x 21) (vertices x (12+i.val))
       (vertices x (12+(next9 i).val)) p
     simpa only [vertices_origin,vertices_anchor] using hp

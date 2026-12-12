@@ -18,25 +18,25 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior
 
-open Classification
+open DiskCovering.N25.Lower.Classification
 
 def coreRoutes : List {rows : List Family // rows.all Family.check = true} := [
-  ⟨CoreRoutes.Block000.rows, CoreRoutes.Block000.actual_check⟩,
-  ⟨CoreRoutes.Block001.rows, CoreRoutes.Block001.actual_check⟩,
-  ⟨CoreRoutes.Block002.rows, CoreRoutes.Block002.actual_check⟩,
-  ⟨CoreRoutes.Block003.rows, CoreRoutes.Block003.actual_check⟩,
-  ⟨CoreRoutes.Block004.rows, CoreRoutes.Block004.actual_check⟩,
-  ⟨CoreRoutes.Block005.rows, CoreRoutes.Block005.actual_check⟩,
-  ⟨CoreRoutes.Block006.rows, CoreRoutes.Block006.actual_check⟩,
-  ⟨CoreRoutes.Block007.rows, CoreRoutes.Block007.actual_check⟩,
-  ⟨CoreRoutes.Block008.rows, CoreRoutes.Block008.actual_check⟩,
-  ⟨CoreRoutes.Block009.rows, CoreRoutes.Block009.actual_check⟩,
-  ⟨CoreRoutes.Block010.rows, CoreRoutes.Block010.actual_check⟩,
-  ⟨CoreRoutes.Block011.rows, CoreRoutes.Block011.actual_check⟩,
-  ⟨CoreRoutes.Block012.rows, CoreRoutes.Block012.actual_check⟩,
-  ⟨CoreRoutes.Block013.rows, CoreRoutes.Block013.actual_check⟩]
+  ⟨CoreRoutes.NineExterior.Block000.rows, CoreRoutes.NineExterior.Block000.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block001.rows, CoreRoutes.NineExterior.Block001.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block002.rows, CoreRoutes.NineExterior.Block002.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block003.rows, CoreRoutes.NineExterior.Block003.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block004.rows, CoreRoutes.NineExterior.Block004.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block005.rows, CoreRoutes.NineExterior.Block005.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block006.rows, CoreRoutes.NineExterior.Block006.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block007.rows, CoreRoutes.NineExterior.Block007.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block008.rows, CoreRoutes.NineExterior.Block008.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block009.rows, CoreRoutes.NineExterior.Block009.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block010.rows, CoreRoutes.NineExterior.Block010.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block011.rows, CoreRoutes.NineExterior.Block011.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block012.rows, CoreRoutes.NineExterior.Block012.actual_check⟩,
+  ⟨CoreRoutes.NineExterior.Block013.rows, CoreRoutes.NineExterior.Block013.actual_check⟩]
 
 def CoreHit (r : Route) : Prop := ∃ rows ∈ coreRoutes, ∃ f ∈ rows.val, f.route=r
 
@@ -61,4 +61,4 @@ theorem impossible_on_core_word {ρ : ℝ} {C : Prepared25 ρ} {r : Route}
   exact original_impossible ⟨f.route.source,f.route.realize hr T m frame (fun f =>
       K.available _ (List.all_eq_true.mp fits f (List.mem_finRange f)))⟩
 
-end DiskCovering.N25.B15.NineExterior
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior

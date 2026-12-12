@@ -8,7 +8,7 @@ public import DiskCovering.Exact.Matrix.HarmonicResponse
 The estimates are independent of matrix size, precision, and the source of
 the entry bounds; finite certificates supply those bounds at each use. -/
 
-namespace DiskCovering.LinearResidual
+namespace DiskCovering.Exact.Interval.LinearResidual
 
 open scoped BigOperators
 
@@ -63,9 +63,9 @@ theorem det_ne_zero_of_row_residual {ι : Type*} [Fintype ι]
     [DecidableEq ι] (A Y : Matrix ι ι ℝ) {η : ℝ}
     (hrow : ∀ i, ∑ j, |(1 - Y * A) i j| ≤ η)
     (hη0 : 0 ≤ η) (hη : η < 1) : A.det ≠ 0 := by
-  have hres := HarmonicResponse.rowNorm_le (1 - Y * A) hη0 hrow
-  have hunit := HarmonicResponse.isUnit_of_inverse_residual A Y hres hη
+  have hres := Matrix.HarmonicResponse.rowNorm_le (1 - Y * A) hη0 hrow
+  have hunit := Matrix.HarmonicResponse.isUnit_of_inverse_residual A Y hres hη
   exact (A.isUnit_iff_isUnit_det.mp hunit).ne_zero
 
 end
-end DiskCovering.LinearResidual
+end DiskCovering.Exact.Interval.LinearResidual

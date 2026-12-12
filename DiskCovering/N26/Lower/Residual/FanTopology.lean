@@ -4,9 +4,12 @@ public import DiskCovering.N26.Lower.Residual.OriginalEmbedding
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.FanTopology
+namespace DiskCovering.N26.Lower.Residual.FanTopology
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open AreaPrice UnitDiskVoronoi
+open DiskCovering.N26.Lower.Exact.Kernels.AreaPrice DiskCovering.Geometry.UnitDiskVoronoi
 
 /-- Integer addresses distinguish a true face witness from any of its three
 sites, also for an attachment that revisits a previously used site. -/
@@ -55,8 +58,8 @@ def agrees {n : ℕ} (t : Faces) (p : FanPacket n) : Bool :=
     p.source.totalCount=36 ∧ p.source.remainingCount=36-t.length) &&
   p.prices.all (fun e => expected t e.2)
 
-def boundTo (n : ℕ) (t : Faces) (code : CompactData.Payload) : Bool :=
-  match CompactData.parse code (readFan n) with
+def boundTo (n : ℕ) (t : Faces) (code : Exact.Certificate.CompactStream.Payload) : Bool :=
+  match Exact.Certificate.CompactStream.parse code (readFan n) with
   | some p => agrees t p
   | none => false
 
@@ -70,10 +73,10 @@ structure Realization {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (t : Faces) 
   card : used.card=t.length
   pins : ((ring Label.pin).map (orientPair reverse ∘ endpoints node)).Perm (pinEdges D)
   owners : ((ring Label.site).map (orientPair reverse ∘ endpoints node)).Perm
-    (siteEdges D (BoundaryFaceOrientation.outerEdges D.boundary))
+    (siteEdges D (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary))
   triangles : ((t.flatMap Face.edges).map (orientPair reverse ∘ endpoints node)).Perm (faceEdges D used)
   pinNode : ∀ i<14, ∃ k, node (.pin i)=.pin k
-  rods : ∀ i j, allowed t i j=true → OriginalNode.Incidence D (node i) (node j)
+  rods : ∀ i j, allowed t i j=true → DiskCovering.N26.Lower.Residual.OriginalNode.Incidence D (node i) (node j)
 
 namespace Realization
 
@@ -115,7 +118,7 @@ theorem embedding {n : ℕ} (p : FanPacket n) (hp : agrees t p=true) (hb : D.B=1
     | allFaces | remainingFaces => trivial
 
 include T in
-theorem excludes {n : ℕ} {code : CompactData.Payload} (ok : checkFan n code=true)
+theorem excludes {n : ℕ} {code : Exact.Certificate.CompactStream.Payload} (ok : checkFan n code=true)
     (same : boundTo n t code=true) (hm : D.m=26) (hb : D.B=14) (cap : R≤workingUpper) : False := by
   obtain ⟨p,hp,hcheck⟩ := fan_sound ok
   have sig' : agrees t p=true := by simpa [boundTo,hp] using same
@@ -124,4 +127,4 @@ theorem excludes {n : ℕ} {code : CompactData.Payload} (ok : checkFan n code=tr
 
 end Realization
 end
-end DiskCovering.N26.Residual.FanTopology
+end DiskCovering.N26.Lower.Residual.FanTopology

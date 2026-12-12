@@ -5,7 +5,8 @@ meta import DiskCovering.N24.Lower.B15.Circle.Angular
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
+namespace DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.Geometry.Basic (length)
 open scoped BigOperators
 
 def score (m : Model) (v : Index) : Int := ∑ p : Pair,(stiffness m p:Int)*chord p (count v p)
@@ -59,4 +60,4 @@ theorem scoreTests (m : Model) (v : Index) : scoreTest m v=true := by
     exact ((sorted_perm v).filter _).length_eq.symm
   simpa [scoreTest,score,cnt] using t
 
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

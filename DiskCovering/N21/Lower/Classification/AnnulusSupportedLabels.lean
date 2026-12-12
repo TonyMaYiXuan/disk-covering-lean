@@ -9,9 +9,10 @@ public import DiskCovering.N21.Lower.Classification.SupportedLabels
 No geometry is lost by the casts: the same centers, outside faces,
 original boundary owner frame and original integer steps are retained. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open GuardWordReindex
+open DiskCovering.N21.Lower.Classification.GuardWordReindex
 open scoped BigOperators
 noncomputable section
 
@@ -39,7 +40,7 @@ theorem word_bound (i : Fin k) : N.wordAt hk i+10≤B := by
   exact N.step_bound ((finCongr hk).symm i)
 
 omit [NeZero k] in
-theorem word_count : GuardWordGeometry.positiveCount (N.wordAt hk)=C.K := by
+theorem word_count : DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount (N.wordAt hk)=C.K := by
   classical
   have he : (Finset.univ.filter (fun i : Fin k=>0<N.wordAt hk i))=
       (Finset.univ.filter (fun i : Fin C.cycle.length=>0<N.step i)).image
@@ -51,7 +52,7 @@ theorem word_count : GuardWordGeometry.positiveCount (N.wordAt hk)=C.K := by
       exact ⟨(finCongr hk).symm i,hi,by simp⟩
     · rintro ⟨j,hj,rfl⟩
       simpa only [wordAt,Equiv.symm_apply_apply] using hj
-  unfold GuardWordGeometry.positiveCount
+  unfold DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount
   rw [he,Finset.card_image_of_injective _ (finCongr hk).injective]
   exact N.positive_count
 
@@ -78,7 +79,7 @@ theorem cast_cycle_next (i : Fin k) :
 theorem cast_support_owner (i : Fin k) :
     Fin.cast hB (C.support ((finCongr hk).symm i)).owner=
       ownerIndex (Fin.cast hB N.frame) N.reversed
-        (GuardWordGeometry.mark B (NeZero.pos B) (N.wordAt hk) i) := by
+        (DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark B (NeZero.pos B) (N.wordAt hk) i) := by
   rw [N.support_eq,N.cast_annulusOwner hB]
   apply congrArg (ownerIndex (Fin.cast hB N.frame) N.reversed)
   apply Fin.ext
@@ -94,7 +95,7 @@ def supportedLabels : SupportedLabels D hB (N.wordAt hk) where
     have hm := N.cast_support_owner hk hB i
     have he : Fin.cast hB.symm
         (ownerIndex (Fin.cast hB N.frame) N.reversed
-          (GuardWordGeometry.mark B (NeZero.pos B) (N.wordAt hk) i))=
+          (DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark B (NeZero.pos B) (N.wordAt hk) i))=
         (C.support ((finCongr hk).symm i)).owner := by
       rw [←hm]
       simp
@@ -130,4 +131,4 @@ theorem word_positive_of_full (hK : C.K=k) (i : Fin k) :
 
 end StrictVoronoiCover.ActualAngularCycle.MixedAnnulusNormalForm
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

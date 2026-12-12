@@ -17,10 +17,11 @@ No energy lower bound, matrix positivity, symmetry of the competitor, or
 optimality assumption is included in CyclicLift.
 -/
 
-namespace DiskCovering.N22.Candidate.Joint
+namespace DiskCovering.N22.Lower.Candidate.Joint
+open Root (anchors halfAngle)
 open scoped BigOperators
-open Angles
-open DiskCovering.Energy.CosineIntegralRemainder
+open DiskCovering.N22.Lower.Candidate.Joint.Angles
+open DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
 noncomputable section
 
 structure CyclicLift (Q : Fin 14 → Point) where
@@ -221,7 +222,7 @@ theorem CyclicLift.remainder_lower {Q : Fin 14 → Point} (L : CyclicLift Q) (i 
 /-- Exact second-order identity; the constant is the exact 14*b and the
 linear term vanishes by the proved force balance, before using intervals. -/
 theorem CyclicLift.boundary_energy_identity {Q : Fin 14 → Point} (L : CyclicLift Q) :
-    Energy.networkEnergy Schur.boundary Q=14*b+
+    DiskCovering.Energy.Graph.networkEnergy Schur.boundary Q=14*b+
       (1/2:ℝ)*∑ i,∑ j,Schur.boundary i j*L.remainder i j*
         (L.displacement i-L.displacement j)^2 := by
   have hpair (i j : Fin 14) :
@@ -233,11 +234,11 @@ theorem CyclicLift.boundary_energy_identity {Q : Fin 14 → Point} (L : CyclicLi
     rw [L.target_pair_distance,reference_pair_distance]
     change _ = _+_+coefficient (shortPair phase i j) (shortPair L.theta i j)*_ at ⊢
     nlinarith
-  have he : Energy.networkEnergy Schur.boundary Q=
-      Energy.networkEnergy Schur.boundary anchors+
+  have he : DiskCovering.Energy.Graph.networkEnergy Schur.boundary Q=
+      DiskCovering.Energy.Graph.networkEnergy Schur.boundary anchors+
       (∑ i,∑ j,Schur.boundary i j*Real.sin (phase i-phase j)*(L.displacement i-L.displacement j))+
       (1/2:ℝ)*∑ i,∑ j,Schur.boundary i j*L.remainder i j*(L.displacement i-L.displacement j)^2 := by
-    unfold Energy.networkEnergy
+    unfold DiskCovering.Energy.Graph.networkEnergy
     simp_rw [hpair,mul_add,Finset.sum_add_distrib]
     have hfactor :
         (∑ i,∑ j,Schur.boundary i j*(2*Real.sin (phase i-phase j)*
@@ -261,7 +262,7 @@ theorem CyclicLift.boundary_energy_identity {Q : Fin 14 → Point} (L : CyclicLi
   simpa using he
 
 theorem CyclicLift.boundary_energy_lower {Q : Fin 14 → Point} (L : CyclicLift Q) :
-    14*b≤Energy.networkEnergy Schur.boundary Q := by
+    14*b≤DiskCovering.Energy.Graph.networkEnergy Schur.boundary Q := by
   have hquadratic := Gram.quadratic_le_remainder Schur.boundary L.remainder
     Intervals.boundary_contains Schur.boundary_good.2.2 L.remainder_lower
     L.displacement
@@ -301,4 +302,4 @@ theorem radius_le_of_arc_lift {r : ℝ} (hr : 0≤r) (D : DistanceInterface r)
 
 
 end
-end DiskCovering.N22.Candidate.Joint
+end DiskCovering.N22.Lower.Candidate.Joint

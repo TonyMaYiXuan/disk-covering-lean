@@ -15,18 +15,19 @@ Theorems about an individual chain take that chain as an argument; they do
 not take an assumed straight disk or assumed normal form as an argument.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (dot)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi
-open InnerDiskChains
+open Geometry.UnitDiskVoronoi
+open DiskCovering.N18.Lower.Classification.InnerDiskChains
 
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
 
 def rawBoundary (coeff : Face P → ZMod 2) : Sym2 (Vertex P) → ZMod 2 :=
-  InnerDiskChains.boundary (incident P) coeff
+  DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary (incident P) coeff
 
 def liftChain (c : Edge P → ZMod 2) : Sym2 (Vertex P) → ZMod 2 := fun e =>
   if he : e ∈ (graph P).edgeSet then c ⟨e,he⟩ else 0
@@ -45,16 +46,16 @@ theorem incident_edge (f : Face P) (e : Sym2 (Vertex P)) (he : incident P f e) :
   ((triangle P f).valid_iff_edges_subset (graph P)).1 (triangle_valid P f) e he
 
 theorem incident_card_le_two (e : Sym2 (Vertex P)) :
-    (InnerDiskChains.incidentFaces (incident P) e).card ≤ 2 := by
+    (DiskCovering.N18.Lower.Classification.InnerDiskChains.incidentFaces (incident P) e).card ≤ 2 := by
   by_cases he : ∃ f, incident P f e
   · rcases incidence_one_or_two P e he with h | h
     · change (Finset.univ.filter (fun f : Face P => incident P f e)).card ≤ 2
       omega
     · change (Finset.univ.filter (fun f : Face P => incident P f e)).card ≤ 2
       omega
-  · have hz : InnerDiskChains.incidentFaces (incident P) e = ∅ := by
+  · have hz : DiskCovering.N18.Lower.Classification.InnerDiskChains.incidentFaces (incident P) e = ∅ := by
       ext f
-      simp only [InnerDiskChains.incidentFaces,Finset.mem_filter,
+      simp only [DiskCovering.N18.Lower.Classification.InnerDiskChains.incidentFaces,Finset.mem_filter,
         Finset.mem_univ,true_and,Finset.notMem_empty,iff_false]
       exact fun hf => he ⟨f,hf⟩
     rw [hz,Finset.card_empty]
@@ -66,18 +67,18 @@ theorem rawBoundary_eq_lift (coeff : Face P → ZMod 2) (c : Edge P → ZMod 2)
   funext e
   by_cases he : e ∈ (graph P).edgeSet
   · have h := congrFun hfill ⟨e,he⟩
-    simpa only [rawBoundary,InnerDiskChains.boundary,liftChain,dite_eq_left he,
+    simpa only [rawBoundary,DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary,liftChain,dite_eq_left he,
       Finset.sum_apply,Pi.smul_apply,smul_eq_mul,faceBoundary,mul_ite,mul_one,mul_zero]
       using h
   · have hno : ∀ f : Face P, ¬incident P f e :=
       fun f hf => he (incident_edge P f e hf)
-    simp [rawBoundary,InnerDiskChains.boundary,hno,liftChain,he]
+    simp [rawBoundary,DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary,hno,liftChain,he]
 
 theorem boundaryFace_incidentFaces (i : Fin P.boundary.count) :
-    InnerDiskChains.incidentFaces (incident P)
+    DiskCovering.N18.Lower.Classification.InnerDiskChains.incidentFaces (incident P)
         s(P.boundary.owner i,P.boundary.owner (next P i)) = {boundaryFace P i} := by
   ext f
-  simp only [InnerDiskChains.incidentFaces,Finset.mem_filter,Finset.mem_univ,
+  simp only [DiskCovering.N18.Lower.Classification.InnerDiskChains.incidentFaces,Finset.mem_filter,Finset.mem_univ,
     true_and,Finset.mem_singleton]
   constructor
   · exact boundaryFace_unique P i f
@@ -103,7 +104,7 @@ theorem ii_filling_only_III (coeff : Face P → ZMod 2) (c : Edge P → ZMod 2)
   intro v hvf hvouter
   obtain ⟨i,rfl⟩ := (P.boundary.owner_range v).1 hvouter
   apply hf
-  exact InnerDiskChains.coefficients_zero_on_outer_link
+  exact DiskCovering.N18.Lower.Classification.InnerDiskChains.coefficients_zero_on_outer_link
     (fun e : Sym2 (Vertex P) => P.boundary.owner i ∈ e) (incident P) coeff
     (incident_card_le_two P)
     (rawBoundary_zero_on_outer P coeff c hfill hII _
@@ -115,7 +116,7 @@ theorem ii_filling_only_III (coeff : Face P → ZMod 2) (c : Edge P → ZMod 2)
 /-- Existence and uniqueness of the III-only filling.  No face has been
 discarded before the unique actual filling is chosen. -/
 theorem existsUnique_III_filling (c : Edge P → ZMod 2)
-    (hc : (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin c=0)
+    (hc : (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin c=0)
     (hII : IsIIChain P c) :
     ∃! coeff : Face P → ZMod 2,
       (∑ f, coeff f • faceBoundary P f)=c ∧ (∀ f, coeff f≠0 → III P f) := by
@@ -144,7 +145,7 @@ theorem star_coefficient_away (coeff : Face P → ZMod 2) (c : Edge P → ZMod 2
     (s : Finset (Vertex P)) (hs : SupportedOn P c s)
     (v : Vertex P) (hv : v ∉ s) (f g : Face P)
     (hf : v ∈ f.val) (hg : v ∈ g.val) : coeff f=coeff g := by
-  exact InnerDiskChains.coefficients_equal_on_local_path
+  exact DiskCovering.N18.Lower.Classification.InnerDiskChains.coefficients_equal_on_local_path
     (fun e : Sym2 (Vertex P) => v ∈ e) (incident P) coeff
     (incident_card_le_two P) (rawBoundary_zero_away P coeff c hfill s hs v hv)
     (localFaceReach P v f g hf hg)
@@ -219,4 +220,4 @@ theorem filling_in_positive_halfplane (coeff : Face P → ZMod 2)
   linarith
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

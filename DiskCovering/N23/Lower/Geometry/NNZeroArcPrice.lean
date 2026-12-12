@@ -18,11 +18,12 @@ pays its full [0,1/2] error rectangle. There is no optimizer bracket or
 sampling. These prices are used only for an actual owner selected inside
 an independently established outer-cap resource group. -/
 
-namespace DiskCovering.N23.Geometry.NNZeroArcPrice
-open SupportCapacity DiskCovering.Interval NNZeroArcData
-open SupportCapacity.TangentCertificate
+namespace DiskCovering.N23.Lower.Geometry.NNZeroArcPrice
+open Root (U)
+open Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.NNZeroArcData
+open Energy.SupportCapacity.TangentCertificate
 
-abbrev Certificate := NNZeroArcData.Certificate
+abbrev Certificate := DiskCovering.N23.Lower.Geometry.NNZeroArcData.Certificate
 
 def phaseDen (d : Certificate) : Bounds :=
   addBounds (subBounds (pointBounds (d.radius^2))
@@ -67,7 +68,7 @@ theorem trig_sound {d : Certificate} (h : check d=true) :
     checkSinPi_sound h.1.2,checkCosPi_sound h.2⟩
 
 theorem phaseSlope_sound {d : Certificate} (h : check d=true) :
-    Contains (phaseSlope d) (NNEnvelope.angularFirst d.radius d.phase) := by
+    Contains (phaseSlope d) (DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst d.radius d.phase) := by
   obtain ⟨hR,hu0,hu1,hv0,hv1,hsp,hsv,hcv,hquot,hden,hrest⟩:=check_facts h
   have ht:=trig_sound h
   have hp:=mulBounds_contains (pointBounds_contains d.radius) ht.2.1
@@ -75,11 +76,11 @@ theorem phaseSlope_sound {d : Certificate} (h : check d=true) :
     (scaleBounds_contains hp 2)) (pointBounds_contains 1)
   have hh:=mulBounds_contains (subBounds_contains hp (pointBounds_contains 1))
     (positiveInvBounds_contains hden hd)
-  simpa [phaseSlope,NNEnvelope.angularFirst,Eden,phaseDen,
+  simpa [phaseSlope,DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst,Eden,phaseDen,
     div_eq_mul_inv,mul_assoc,mul_left_comm,mul_comm] using hh
 
 theorem value_upper {d : Certificate} (h : check d=true) :
-    NNEnvelope.angular d.radius d.phase≤(d.value : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.NNEnvelope.angular d.radius d.phase≤(d.value : ℝ) := by
   obtain ⟨hR,hu0,hu1,hv0,hv1,hsp,hsv,hcv,hquot,hden,hvalue,hrest⟩:=check_facts h
   have ht:=trig_sound h
   have hvR0 : (0 : ℝ)≤d.value := by exact_mod_cast hv0
@@ -108,13 +109,13 @@ theorem value_upper {d : Certificate} (h : check d=true) :
 
 theorem certificate_sound {d : Certificate} (h : check d=true)
     {u : ℝ} (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
-    NNEnvelope.angular d.radius u-(d.price : ℝ)*u≤(d.bound : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.NNEnvelope.angular d.radius u-(d.price : ℝ)*u≤(d.bound : ℝ) := by
   obtain ⟨hR,hu0,hu1,hv0,hv1,hsp,hsv,hcv,hquot,hden,hvalue,hfinal⟩:=check_facts h
   have hR' : (1 : ℝ)<d.radius := by exact_mod_cast hR
   have hu₀ : (d.phase : ℝ)∈Set.Icc (0 : ℝ) (1/2) :=
     ⟨by exact_mod_cast hu0,by
       simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).2 hu1⟩
-  have ht:=NNEnvelope.angular_le_tangent hR' hu₀ hu
+  have ht:=DiskCovering.N23.Lower.Geometry.NNEnvelope.angular_le_tangent hR' hu₀ hu
   have hs:=subBounds_contains (phaseSlope_sound h) (pointBounds_contains d.price)
   have hr : Contains ⟨-d.phase,1/2-d.phase⟩ (u-(d.phase : ℝ)) := by
     constructor <;> push_cast <;> linarith [hu.1,hu.2]
@@ -122,7 +123,7 @@ theorem certificate_sound {d : Certificate} (h : check d=true)
   have hv:=value_upper h
   have hf : (d.value : ℝ)-(d.price : ℝ)*(d.phase : ℝ)+((phaseError d).hi : ℝ)≤d.bound := by
     exact_mod_cast hfinal
-  change (NNEnvelope.angularFirst d.radius d.phase-(d.price : ℝ))*(u-(d.phase : ℝ))≤((phaseError d).hi : ℝ) at hm
+  change (DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst d.radius d.phase-(d.price : ℝ))*(u-(d.phase : ℝ))≤((phaseError d).hi : ℝ) at hm
   nlinarith only [ht,hm,hv,hf]
 
 theorem angular_antitone_radius {R₀ R u : ℝ} (hR₀ : 1<R₀) (hR : R₀≤R)
@@ -142,10 +143,10 @@ theorem angular_antitone_radius {R₀ R u : ℝ} (hR₀ : 1<R₀) (hR : R₀≤R
 theorem ordinary_zero_arc_bound {a u : ℝ} (ha : a∈physicalDomain U)
     (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
     E U a u-(23/100 : ℝ)*u≤21/200 := by
-  have hT:=(EarCurvature.closed_radial ha).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hm:=angular_antitone_radius (R₀:=2) (R:=radialT U a-1) (by norm_num) (by linarith) hu
   have hp:=certificate_sound ordinary_checked hu
-  norm_num only [ordinary,NNEnvelope.angular,Rat.cast_div,Rat.cast_ofNat] at hp
+  norm_num only [ordinary,DiskCovering.N23.Lower.Geometry.NNEnvelope.angular,Rat.cast_div,Rat.cast_ofNat] at hp
   change Ecore (radialT U a-1) (Real.pi*u)-(23/100 : ℝ)*u≤21/200
   linarith only [hm,hp]
 
@@ -154,11 +155,11 @@ The physical transport of that relation is supplied by NormalPair. -/
 theorem repeated_zero_arc_bound {a u : ℝ} (ha : a∈physicalDomain U)
     (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
     Ecore (radialT U a/2) (Real.pi*u)-2*(23/100 : ℝ)*u≤137/1000 := by
-  have hT:=(EarCurvature.closed_radial ha).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hm:=angular_antitone_radius (R₀:=3/2) (R:=radialT U a/2) (by norm_num) (by linarith) hu
   have hp:=certificate_sound repeated_checked hu
-  norm_num only [repeated,NNEnvelope.angular,Rat.cast_div,Rat.cast_ofNat] at hp
+  norm_num only [repeated,DiskCovering.N23.Lower.Geometry.NNEnvelope.angular,Rat.cast_div,Rat.cast_ofNat] at hp
   linarith only [hm,hp]
 
 end
-end DiskCovering.N23.Geometry.NNZeroArcPrice
+end DiskCovering.N23.Lower.Geometry.NNZeroArcPrice

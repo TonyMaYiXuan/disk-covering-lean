@@ -12,12 +12,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreArcBudget
 /-! The upper fan-length bound only needs two actual faces meeting at the
 same inner site. Both arcs of the original boundary are charged. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.N16.Classification DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -34,7 +35,7 @@ theorem twoCore_forwardTurn_point (ρ : ℝ) (s : TwoCoreInput ρ) (a b : Fin s.
     ring
 
 private theorem sixRod_two_short_sides_impossible (ρ u width : ℝ)
-    (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ (Classification.Input.forceUpper : ℝ))
+    (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ (Input.forceUpper : ℝ))
     (hw : 0 ≤ width ∧ width ≤ 1)
     (hfirst : width ≤ 6*(9974/100000 : ℝ))
     (hsecond : 1-width ≤ 6*(9974/100000 : ℝ))
@@ -107,4 +108,4 @@ theorem twoCore_common_neighbor_not_two_six_gaps (ρ : ℝ) (s : TwoCoreInput ρ
     length_vsub_triangle (s.centers x) (s.centers ib) (boundaryPoint (u+width))]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

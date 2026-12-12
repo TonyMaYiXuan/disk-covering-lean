@@ -14,8 +14,8 @@ meta import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Twelve.Rows
 cardinalities of actual physical support fibers enter this census.  A
 formal singleton is added solely to the inequality, never to a graph or
 to the list of physical disk centers. -/
-namespace DiskCovering.N27.Classification.OneDeepTwelveProfiles
-open ScalarSupportLines ScalarSupportLineData OneDeepPriceData OneDeepFamily
+namespace DiskCovering.N27.Lower.Classification.OneDeepTwelveProfiles
+open DiskCovering.N27.Lower.Classification.ScalarSupportLines DiskCovering.N27.Lower.Classification.ScalarSupportLineData DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepFamily
 
 def scalarCost (l : Line) (B K M : ℕ) : ℚ :=
   ((K : ℚ) - M) * l.single + M * l.multiple + l.outer * ((B : ℚ) - K) * l.cap
@@ -61,11 +61,12 @@ theorem profile_sound {s d t q : ℕ} (hs : s ≤ 12) (hd : d ≤ 12)
   (of_decide_eq_true profile_check) ⟨s, by omega⟩ ⟨d, by omega⟩
     ⟨t, by omega⟩ ⟨q, by omega⟩ hweighted hscalar
 
-end DiskCovering.N27.Classification.OneDeepTwelveProfiles
+end DiskCovering.N27.Lower.Classification.OneDeepTwelveProfiles
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
-open SupportAccounting ScalarSupportLines ScalarSupportLineData OneDeepPriceData
-open OneDeepTwelveProfiles
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.N27.Lower.Classification.ScalarSupportLines DiskCovering.N27.Lower.Classification.ScalarSupportLineData DiskCovering.N27.Lower.Classification.OneDeepPriceData
+open DiskCovering.N27.Lower.Classification.OneDeepTwelveProfiles
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
 
@@ -80,9 +81,9 @@ theorem scalar_lift_admissible (L : ℕ) :
   have hpaid := C.physical_support_line l hc
   have hbasic := (of_decide_eq_true hc : 0 ≤ l.outer ∧
     0 < l.single - l.outer * l.cap ∧
-    ∀ j : Fin 512, (SupportPriceData.angles j).beta ≤ l.cap ∧
-      (SupportPriceData.angles j).single + l.outer * (SupportPriceData.angles j).beta < l.single ∧
-      (SupportPriceData.angles j).multiple + l.outer * (SupportPriceData.angles j).beta < l.multiple)
+    ∀ j : Fin 512, (DiskCovering.N27.Lower.Classification.SupportPriceData.angles j).beta ≤ l.cap ∧
+      (DiskCovering.N27.Lower.Classification.SupportPriceData.angles j).single + l.outer * (DiskCovering.N27.Lower.Classification.SupportPriceData.angles j).beta < l.single ∧
+      (DiskCovering.N27.Lower.Classification.SupportPriceData.angles j).multiple + l.outer * (DiskCovering.N27.Lower.Classification.SupportPriceData.angles j).beta < l.multiple)
   have hp : (0 : ℝ) ≤ l.outer := by exact_mod_cast hbasic.1
   have hsave : (0 : ℝ) < l.single - l.outer * l.cap := by exact_mod_cast hbasic.2.1
   have hpi := mul_lt_mul_of_pos_left piLower_lt (show (0 : ℝ) < 1 + l.outer by linarith)
@@ -131,4 +132,4 @@ theorem fourteen_support_multiplicity_le_four (hB : C.owners.card = 14)
     omega
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

@@ -9,37 +9,38 @@ meta import DiskCovering.N23.Root.Constants
 @[expose] public section
 
 /-! Exact finite point, derivative and budget gates. -/
-namespace DiskCovering.N23.Geometry.SixTwoLongCheck
-open SupportCapacity SixTwoLongData
+namespace DiskCovering.N23.Lower.Geometry.SixTwoLongCheck
+open Root (gapCap upperRadiusQ)
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SixTwoLongData
 
-theorem insideNE_checked : EarPriceCertificate.check insideNE = true := by
+theorem insideNE_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check insideNE = true := by
   native_decide
 
-theorem outsideNE_checked : EarPriceCertificate.check outsideNE = true := by
+theorem outsideNE_checked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check outsideNE = true := by
   native_decide
 
-theorem insidePF_checked : TangentCertificate.check upperRadiusQ gapCap insidePF = true := by
+theorem insidePF_checked : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap insidePF = true := by
   native_decide
 
-theorem insidePC_checked : TangentCertificate.check upperRadiusQ gapCap insidePC = true := by
+theorem insidePC_checked : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap insidePC = true := by
   native_decide
 
-theorem outsidePF_checked : TangentCertificate.check upperRadiusQ gapCap outsidePF = true := by
+theorem outsidePF_checked : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap outsidePF = true := by
   native_decide
 
-theorem outsidePC_checked : TangentCertificate.check upperRadiusQ gapCap outsidePC = true := by
+theorem outsidePC_checked : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap outsidePC = true := by
   native_decide
 
-theorem fanNN_checked : FanTangent.check fanNN = true := by
+theorem fanNN_checked : DiskCovering.N23.Lower.Geometry.FanTangent.check fanNN = true := by
   native_decide
 
-theorem fanPP_checked : FanTangent.check fanPP = true := by
+theorem fanPP_checked : DiskCovering.N23.Lower.Geometry.FanTangent.check fanPP = true := by
   native_decide
 
-theorem normalAnchor_checked : NormalAnchor.check normalAnchor = true := by
+theorem normalAnchor_checked : DiskCovering.N23.Lower.Geometry.NormalAnchor.check normalAnchor = true := by
   native_decide
 
-theorem endpoint_checked : TangentCertificate.checkSinPi (27/250) endpointSin = true := by
+theorem endpoint_checked : Energy.SupportCapacity.TangentCertificate.checkSinPi (27/250) endpointSin = true := by
   native_decide
 
 theorem endpoint_gate : endpointSin.hi < (1/3 : ℚ) := by
@@ -70,4 +71,4 @@ theorem endpoint_extra : 2*((16367 / 200000) : ℚ)^2/(96 / 5)*
     (1/(27 / 500)-1/(8 / 125)) < 1/250 := by
   norm_num
 
-end DiskCovering.N23.Geometry.SixTwoLongCheck
+end DiskCovering.N23.Lower.Geometry.SixTwoLongCheck

@@ -8,9 +8,9 @@ meta import DiskCovering.N23.Lower.Classification.B13CyclicWords
 /-! A cyclic word fixes the physical outer labels once its first owner
 and its direction are fixed.  The port induction is performed on the
 same thirteen-cycle and includes the reflected endpoint convention. -/
-namespace DiskCovering.N23.Classification.B13CyclicWords
+namespace DiskCovering.N23.Lower.Classification.B13CyclicWords
 
-open B13RingPrice
+open DiskCovering.N23.Lower.Geometry.B13RingPrice
 open scoped BigOperators
 
 def next13 (r : Bool) : Equiv.Perm (Fin 13) :=
@@ -88,7 +88,7 @@ theorem special_last :
   rw [P.owner_labels,prefix_special,fan_unique]
   congr 1
   apply Fin.ext
-  exact (FiniteDirectedCycles.finRotate_val p.special).symm
+  exact (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val p.special).symm
 
 end Ports
-end DiskCovering.N23.Classification.B13CyclicWords
+end DiskCovering.N23.Lower.Classification.B13CyclicWords

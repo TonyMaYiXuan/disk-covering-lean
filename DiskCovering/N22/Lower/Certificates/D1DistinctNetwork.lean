@@ -3,120 +3,9 @@ module
 public import DiskCovering.N22.Lower.Certificates.ArcSelections
 public import DiskCovering.N22.Lower.Certificates.CombinatorialCoverage
 public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
-meta import DiskCovering.N22.Lower.Certificates.ActualNetworkTransport
-meta import DiskCovering.N22.Lower.Certificates.AngleCells
-meta import DiskCovering.N22.Lower.Certificates.AngleTransport
-meta import DiskCovering.N22.Lower.Certificates.ArcCatalog
-meta import DiskCovering.N22.Lower.Certificates.ArcCertificateTransport
-meta import DiskCovering.N22.Lower.Certificates.ArcSelections
-meta import DiskCovering.N22.Lower.Certificates.Catalog
-meta import DiskCovering.N22.Lower.Certificates.CombinatorialCoverage
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct0
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct1
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct2
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct3
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct4
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct5
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct6
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct7
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct8
 meta import DiskCovering.N22.Lower.Certificates.DataAccess
-meta import DiskCovering.N22.Lower.Certificates.FaceRodTransport
-meta import DiskCovering.N22.Lower.Certificates.NetworkData.Block001
-meta import DiskCovering.N22.Lower.Certificates.NetworkReader
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.Analytic.GapSimplex
-meta import DiskCovering.Energy.Analytic.QuadraticSimplex
-meta import DiskCovering.Energy.Analytic.TrigonometricQuadratic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Energy.Graph.GramDomination
-meta import DiskCovering.Energy.Graph.GraphEnergy
-meta import DiskCovering.Energy.Graph.GraphSchurElimination
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Circle.ArcOwnerRadius
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Proof.Obstruction.SixDiskObstruction
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated0
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated1
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated2
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated3
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated4
-meta import DiskCovering.N22.Lower.Certificates.D3Defect0
-meta import DiskCovering.N22.Lower.Certificates.D3Defect1
-meta import DiskCovering.N22.Lower.Certificates.D3Defect2
-meta import DiskCovering.N22.Lower.Certificates.D3Defect3
-meta import DiskCovering.N22.Lower.Certificates.D3Defect4
-meta import DiskCovering.N22.Lower.Certificates.D3EarFan
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans1Cell0
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans2Cell0
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans2Cell1
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell0
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell1
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell2
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell3
-meta import DiskCovering.N22.Lower.Certificates.EnergyInterface
-meta import DiskCovering.N22.Lower.Certificates.NetworkData.Block000
-meta import DiskCovering.N22.Lower.Classification.BoundaryBounds
-meta import DiskCovering.N22.Lower.Classification.RealVoronoi
-meta import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
-meta import DiskCovering.N22.Lower.Exact.CosineSimplexCertificate
-meta import DiskCovering.N22.Lower.Exact.PolyhedralGramCertificate
-meta import DiskCovering.N22.Lower.Exact.RationalSchurCertificate
-meta import DiskCovering.N22.Lower.Residual.IncidentOwnerBound
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
-meta import DiskCovering.N22.Root.Radius
+meta import DiskCovering.N22.Lower.Certificates.ArcSelections
+meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 
 @[expose] public section
 
@@ -128,11 +17,12 @@ all thirteen boundary cuts, and both orientations. No point is optimized
 or identified by this relabeling.
 -/
 
-namespace DiskCovering.N22.Certificates.D1DistinctNetwork
+namespace DiskCovering.N22.Lower.Certificates.D1DistinctNetwork
+open Geometry.Basic (length)
 
 open scoped BigOperators
-open ActualNetworkTransport ArcCertificateTransport CombinatorialCoverage
-open Classification UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.N22.Lower.Certificates.ActualNetworkTransport DiskCovering.N22.Lower.Certificates.ArcCertificateTransport DiskCovering.N22.Lower.Certificates.CombinatorialCoverage
+open DiskCovering.N22.Lower.Classification Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles
 
 def next8 : Fin 8 → Fin 8 := finRotate 8
 def previous8 : Fin 8 → Fin 8 := (finRotate 8).symm
@@ -210,14 +100,14 @@ def retained (row : Fin 9) : List (Fin 16) :=
     !decide (i.val%2=1 ∧ (⟨i.val/2,by have h := i.isLt; omega⟩ : Fin 8)∈d1Zeros row)
 
 theorem retained_length (row : Fin 9) :
-    (retained row).length=(Catalog.get (.d1Distinct row)).coordinates ∧
-    (retained row).length=(Catalog.get (.d1Distinct row)).pins := by
+    (retained row).length=(DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).coordinates ∧
+    (retained row).length=(DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).pins := by
   fin_cases row <;> decide +kernel
 
-def segmentAt (row : Fin 9) (i : Fin (Catalog.get (.d1Distinct row)).coordinates) : Fin 16 :=
+def segmentAt (row : Fin 9) (i : Fin (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).coordinates) : Fin 16 :=
   (retained row).get ⟨i.val,by rw [(retained_length row).1]; exact i.isLt⟩
 
-def pinSegmentAt (row : Fin 9) (i : Fin (Catalog.get (.d1Distinct row)).pins) : Fin 16 :=
+def pinSegmentAt (row : Fin 9) (i : Fin (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).pins) : Fin 16 :=
   (retained row).get ⟨i.val,by rw [(retained_length row).2]; exact i.isLt⟩
 
 def segmentVertex (s : Fin 16) : Fin 8 := ⟨s.val/2,by have h := s.isLt; omega⟩
@@ -242,25 +132,25 @@ def segmentPin (base : Fin 13) (gap : Fin 8 → Fin 2)
 
 def pin (row : Fin 9) (base : Fin 13) (gap : Fin 8 → Fin 2)
     (offset : Fin 8) (reverse : Bool)
-    (i : Fin (Catalog.get (.d1Distinct row)).pins) : Fin 14 :=
+    (i : Fin (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).pins) : Fin 14 :=
   segmentPin base gap offset reverse (pinSegmentAt row i)
 
-def zeroPin (row : Fin 9) : Fin (Catalog.get (.d1Distinct row)).pins :=
+def zeroPin (row : Fin 9) : Fin (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).pins :=
   ⟨0,by fin_cases row <;> decide +kernel⟩
 
 def layout (row : Fin 9) (base : Fin 13) (gap : Fin 8 → Fin 2)
     (offset : Fin 8) (reverse : Bool) :
-    Layout 13 (Catalog.get (.d1Distinct row)).coordinates
-      (Catalog.get (.d1Distinct row)).pins :=
-  ArcCertificateTransport.layoutOf (pin row base gap offset reverse)
-    (fun i => segmentBlock base gap offset reverse (segmentAt row i)) (ArcSelections.get (.d1Distinct row)).pinPrefix (zeroPin row) reverse
+    Layout 13 (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).coordinates
+      (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).pins :=
+  DiskCovering.N22.Lower.Certificates.ArcCertificateTransport.layoutOf (pin row base gap offset reverse)
+    (fun i => segmentBlock base gap offset reverse (segmentAt row i)) (DiskCovering.N22.Lower.Certificates.ArcSelections.get (.d1Distinct row)).pinPrefix (zeroPin row) reverse
 
 def site (row : Fin 9) (base : Fin 13) (gap : Fin 8 → Fin 2)
     (offset : Fin 8) (reverse : Bool)
-    (i : Fin (Catalog.get (.d1Distinct row)).centers) : SiteLabel :=
+    (i : Fin (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).centers) : SiteLabel :=
   if hi : i.val<8 then .inner (action8 offset reverse ⟨i.val,hi⟩)
   else .outer (templateOwner base gap offset reverse ⟨i.val-8,by
-    have hc : (Catalog.get (.d1Distinct row)).centers=16 := by fin_cases row <;> rfl
+    have hc : (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).centers=16 := by fin_cases row <;> rfl
     have h := i.isLt
     omega⟩)
 
@@ -268,7 +158,7 @@ def zeroAt (row : Fin 9) (k : ℕ) : Fin 8 :=
   if k=0 then 0 else if k=1 then (if row.val<4 then 1 else 2) else 5
 
 def source (row : Fin 9) (offset : Fin 8) (reverse : Bool)
-    (f : Fin (Catalog.get (.d1Distinct row)).faces) : FaceSource :=
+    (f : Fin (DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)).faces) : FaceSource :=
   if hf : f.val<8 then
     .support (if reverse then previous8 (action8 offset reverse ⟨f.val,hf⟩)
       else action8 offset reverse ⟨f.val,hf⟩)
@@ -284,9 +174,9 @@ instance (p : Fin 14) (s : SiteLabel) : Decidable (endpointGood p s) := by
 
 def good (row : Fin 9) (base : Fin 13) (gap : Fin 8 → Fin 2)
     (offset : Fin 8) (reverse : Bool) : Prop :=
-  let T := Catalog.get (.d1Distinct row)
-  ArcCertificateTransport.layoutCheck (pin row base gap offset reverse)
-    (ArcSelections.get (.d1Distinct row)) (layout row base gap offset reverse)=true ∧
+  let T := DiskCovering.N22.Lower.Certificates.Catalog.get (.d1Distinct row)
+  DiskCovering.N22.Lower.Certificates.ArcCertificateTransport.layoutCheck (pin row base gap offset reverse)
+    (DiskCovering.N22.Lower.Certificates.ArcSelections.get (.d1Distinct row)) (layout row base gap offset reverse)=true ∧
   (∀ f,faceAvailable gap (source row offset reverse f)) ∧
   (∀ f j,site row base gap offset reverse (T.face.face f j)∈
     faceNodes base gap (action8 offset reverse (d1Ear row)) (source row offset reverse f)) ∧
@@ -332,4 +222,4 @@ theorem good_of_selected (row : Fin 9) (base : Fin 13) (gap : Fin 8 → Fin 2)
   unfold check at h
   exact (of_decide_eq_true h) gap hsum base offset reverse hzero
 
-end DiskCovering.N22.Certificates.D1DistinctNetwork
+end DiskCovering.N22.Lower.Certificates.D1DistinctNetwork

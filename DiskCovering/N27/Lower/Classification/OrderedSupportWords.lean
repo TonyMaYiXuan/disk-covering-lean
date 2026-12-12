@@ -15,50 +15,50 @@ The cut is one dihedral map of the whole shell, and one map of the whole
 owner circle.  Forward increments are derived from the shortest-span
 bounds and at least six distinct supporters; they are not inferred by
 silently identifying shortest span with a directed increment. -/
-namespace DiskCovering.N27.Classification.OrderedSupportWords
-open Exact BoundaryDihedral BoundedCompositions SupportAccounting ShortPaths
+namespace DiskCovering.N27.Lower.Classification.OrderedSupportWords
+open DiskCovering.Exact DiskCovering.N27.Lower.Exact DiskCovering.Exact.Certificate DiskCovering.Exact.Interval DiskCovering.N27.Lower.Exact.BoundaryDihedral DiskCovering.Exact.Root.BoundedCompositions DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.N27.Lower.Classification.ShortPaths
 open Residual.MixedSupportOrder
 open scoped BigOperators
 set_option maxHeartbeats 0
 
-def normalized {b k : ℕ} (r : BoundaryDihedral.Data b k) (u : Fin k → Fin b) :
+def normalized {b k : ℕ} (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) (u : Fin k → Fin b) :
     Fin k → Fin b := fun j => ownerInv r (u (edge r j))
 
-theorem normalized_binding {b k : ℕ} (hb : b≤17) (r : BoundaryDihedral.Data b k)
+theorem normalized_binding {b k : ℕ} (hb : b≤17) (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k)
     (u : Fin k → Fin b) : Relabels r (normalized r u) u := by
   intro j
   exact ((ownerEquiv hb r).apply_symm_apply (u (edge r j))).symm
 
 theorem normalized_used {b k : ℕ} (hb : b≤17) (hk : k≤17)
-    (r : BoundaryDihedral.Data b k) (u : Fin k → Fin b) :
+    (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) (u : Fin k → Fin b) :
     (used (normalized r u)).card=(used u).card :=
   reindex_used_card u (edgeEquiv hk r) (ownerEquiv hb r).symm
 
 theorem normalized_repeated {b k : ℕ} (hb : b≤17) (hk : k≤17)
-    (r : BoundaryDihedral.Data b k) (u : Fin k → Fin b) :
+    (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) (u : Fin k → Fin b) :
     (repeated (normalized r u)).card=(repeated u).card :=
   reindex_repeated_card u (edgeEquiv hk r) (ownerEquiv hb r).symm
 
 theorem relabel_normalized {b k : ℕ} (hb : b≤17)
-    (r : BoundaryDihedral.Data b k) {source target : Fin k → Fin b}
+    (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) {source target : Fin k → Fin b}
     (h : Relabels r source target) : normalized r target=source := by
   funext j
   rw [normalized,h]
   exact (ownerEquiv hb r).symm_apply_apply (source j)
 
 theorem relabel_used {b k : ℕ} (hb : b≤17) (hk : k≤17)
-    (r : BoundaryDihedral.Data b k) {source target : Fin k → Fin b}
+    (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) {source target : Fin k → Fin b}
     (h : Relabels r source target) : (used source).card=(used target).card := by
   rw [←relabel_normalized hb r h,normalized_used hb hk]
 
 theorem relabel_repeated {b k : ℕ} (hb : b≤17) (hk : k≤17)
-    (r : BoundaryDihedral.Data b k) {source target : Fin k → Fin b}
+    (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) {source target : Fin k → Fin b}
     (h : Relabels r source target) : (repeated source).card=(repeated target).card := by
   rw [←relabel_normalized hb r h,normalized_repeated hb hk]
 
 private theorem inverse_linear_check : ∀ b : Fin 18, ∀ base x : Fin b.val,
-    (base≤x → (BoundaryDihedral.inverse false base x).val=x.val-base.val) ∧
-    (x≤base → (BoundaryDihedral.inverse true base x).val=base.val-x.val) := by
+    (base≤x → (DiskCovering.N27.Lower.Exact.BoundaryDihedral.inverse false base x).val=x.val-base.val) ∧
+    (x≤base → (DiskCovering.N27.Lower.Exact.BoundaryDihedral.inverse true base x).val=base.val-x.val) := by
   native_decide
 
 theorem normalized_monotone {b k : ℕ} (hb : b≤17) (hk : k≤17) (hk0 : 0<k)
@@ -115,7 +115,7 @@ theorem normalized_antitone {b k : ℕ} (hb : b≤17) (hk : k≤17) (hk0 : 0<k)
 
 theorem ordered_normalized {b k : ℕ} (hb : b≤17) (hk : k≤17) (hk0 : 0<k)
     (u : Fin k → Fin b) (horder : CyclicOrdered u) :
-    ∃ r : BoundaryDihedral.Data b k,
+    ∃ r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k,
       Monotone (normalized r u) ∧
       (normalized r u ⟨0,hk0⟩).val=0 := by
   obtain ⟨start,(hm|ha)|(hm|ha)⟩ := horder
@@ -130,14 +130,14 @@ theorem ordered_normalized {b k : ℕ} (hb : b≤17) (hk : k≤17) (hk0 : 0<k)
 
 private theorem inverse_span_check : ∀ b : Fin 18, ∀ reverse : Bool,
     ∀ base a c : Fin b.val,
-      cyclicSpan (BoundaryDihedral.inverse reverse base a)
-        (BoundaryDihedral.inverse reverse base c)=cyclicSpan a c := by native_decide
+      cyclicSpan (DiskCovering.N27.Lower.Exact.BoundaryDihedral.inverse reverse base a)
+        (DiskCovering.N27.Lower.Exact.BoundaryDihedral.inverse reverse base c)=cyclicSpan a c := by native_decide
 
 private theorem span_symm_check : ∀ b : Fin 18, ∀ a c : Fin b.val,
     cyclicSpan a c=cyclicSpan c a := by native_decide
 
 private theorem edge_step_check : ∀ k : Fin 18, ∀ reverse : Bool, ∀ base j : Fin k.val,
-    let r : BoundaryDihedral.Data 1 k.val := ⟨false,0,reverse,base⟩
+    let r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data 1 k.val := ⟨false,0,reverse,base⟩
     (edge r (finRotate k.val j)=finRotate k.val (edge r j) ∨
       edge r j=finRotate k.val (edge r (finRotate k.val j))) ∧
     (edge r (finRotate k.val (finRotate k.val j))=
@@ -147,7 +147,7 @@ private theorem edge_step_check : ∀ k : Fin 18, ∀ reverse : Bool, ∀ base j
   native_decide
 
 theorem normalized_span {b k : ℕ} (hb : b≤17) (hk : k≤17)
-    (r : BoundaryDihedral.Data b k) (u : Fin k → Fin b) (bound : ℕ)
+    (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) (u : Fin k → Fin b) (bound : ℕ)
     (hu : ∀ j,cyclicSpan (u j) (u (finRotate k j))≤bound) :
     ∀ j,cyclicSpan (normalized r u j) (normalized r u (finRotate k j))≤bound := by
   intro j
@@ -162,7 +162,7 @@ theorem normalized_span {b k : ℕ} (hb : b≤17) (hk : k≤17)
   · rw [hsymm,h];exact hu _
 
 theorem normalized_two_span {b k : ℕ} (hb : b≤17) (hk : k≤17)
-    (r : BoundaryDihedral.Data b k) (u : Fin k → Fin b) (bound : ℕ)
+    (r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k) (u : Fin k → Fin b) (bound : ℕ)
     (hu : ∀ j,cyclicSpan (u j)
       (u (finRotate k (finRotate k j)))≤bound) :
     ∀ j,cyclicSpan (normalized r u j)
@@ -183,25 +183,25 @@ def delta {b k : ℕ} (v : Fin k → Fin b) (j : Fin k) : ℕ :=
 
 theorem next_of_not_last {k : ℕ} (j : Fin k) (hj : j.val+1<k) :
     (finRotate k j).val=j.val+1 := by
-  rw [FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt hj]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt hj]
 
 theorem next_of_last {k : ℕ} (j : Fin k) (hj : ¬j.val+1<k) :
     (finRotate k j).val=0 := by
   have he : j.val+1=k := by have := j.isLt;omega
-  rw [FiniteDirectedCycles.finRotate_val,he,Nat.mod_self]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,he,Nat.mod_self]
 
 theorem delta_prefix {b k : ℕ} (hk0 : 0<k) (v : Fin k → Fin b)
     (hm : Monotone v) (hz : (v ⟨0,hk0⟩).val=0) (m : ℕ) (hmm : m<k) :
-    BoundedCompositions.«prefix» (delta v) m=(v ⟨m,hmm⟩).val := by
+    DiskCovering.Exact.Root.BoundedCompositions.«prefix» (delta v) m=(v ⟨m,hmm⟩).val := by
   induction m with
-  | zero => simpa only [BoundedCompositions.prefix_zero] using hz.symm
+  | zero => simpa only [DiskCovering.Exact.Root.BoundedCompositions.prefix_zero] using hz.symm
   | succ m ih =>
       have hm' : m<k := by omega
       have hn : finRotate k ⟨m,hm'⟩=⟨m+1,hmm⟩ := by
         apply Fin.ext
         exact next_of_not_last _ hmm
       have hle : (v ⟨m,hm'⟩).val≤(v ⟨m+1,hmm⟩).val := hm (Fin.mk_le_mk.mpr (Nat.le_succ m))
-      rw [BoundedCompositions.prefix_succ _ m hm',ih hm']
+      rw [DiskCovering.Exact.Root.BoundedCompositions.prefix_succ _ m hm',ih hm']
       simp only [delta,ite_eq_left hmm,hn]
       omega
 
@@ -210,8 +210,8 @@ theorem delta_sum {b k : ℕ} (hk0 : 0<k) (v : Fin k → Fin b)
   let j : Fin k := ⟨k-1,by omega⟩
   have hlast : ¬(k-1+1<k) := by omega
   have he : k-1+1=k := by omega
-  have hp := BoundedCompositions.prefix_succ (delta v) (k-1) j.isLt
-  rw [he,BoundedCompositions.prefix_length,delta_prefix hk0 v hm hz (k-1) j.isLt] at hp
+  have hp := DiskCovering.Exact.Root.BoundedCompositions.prefix_succ (delta v) (k-1) j.isLt
+  rw [he,DiskCovering.Exact.Root.BoundedCompositions.prefix_length,delta_prefix hk0 v hm hz (k-1) j.isLt] at hp
   have hdlast : delta v ⟨k-1,j.isLt⟩=b-(v ⟨k-1,j.isLt⟩).val := ite_eq_right hlast
   rw [hp,hdlast]
   exact Nat.add_sub_of_le (v ⟨k-1,j.isLt⟩).isLt.le
@@ -259,14 +259,14 @@ theorem delta_bound {b k : ℕ} (hb : b=15 ∨ b=16) (hk0 : 0<k)
     simpa only [delta,ite_eq_right hj] using hg
 
 def support {b k : ℕ} (hb : 0<b) (w : Fin k → ℕ) (j : Fin k) : Fin b :=
-  ⟨BoundedCompositions.«prefix» w j.val%b,Nat.mod_lt _ hb⟩
+  ⟨DiskCovering.Exact.Root.BoundedCompositions.«prefix» w j.val%b,Nat.mod_lt _ hb⟩
 
 theorem support_delta {b k : ℕ} (hb : 0<b) (hk0 : 0<k)
     (v : Fin k → Fin b) (hm : Monotone v) (hz : (v ⟨0,hk0⟩).val=0) :
     support hb (delta v)=v := by
   funext j
   apply Fin.ext
-  change BoundedCompositions.«prefix» (delta v) j.val%b=(v j).val
+  change DiskCovering.Exact.Root.BoundedCompositions.«prefix» (delta v) j.val%b=(v j).val
   rw [delta_prefix hk0 v hm hz j.val j.isLt,Nat.mod_eq_of_lt (v j).isLt]
 
 theorem delta_step {b k : ℕ} (hk0 : 0<k) (v : Fin k → Fin b)
@@ -306,9 +306,9 @@ theorem extract {b k : ℕ} (hb : b=15 ∨ b=16) (hk : k≤17) (hk0 : 0<k)
     (hspan : ∀ j,cyclicSpan (u j) (u (finRotate k j))≤b-12)
     (htwo : ∀ j,cyclicSpan (u j)
       (u (finRotate k (finRotate k j)))≤b-10) :
-    ∃ w∈BoundedCompositions.words (b-12) k b,
+    ∃ w∈DiskCovering.Exact.Root.BoundedCompositions.words (b-12) k b,
       (∀ j,w j+w (finRotate k j)≤b-10) ∧
-      ∃ r : BoundaryDihedral.Data b k,
+      ∃ r : DiskCovering.N27.Lower.Exact.BoundaryDihedral.Data b k,
         Relabels r (support (by omega : 0<b) w) u := by
   have hb17 : b≤17 := by omega
   obtain ⟨r,hm,hz⟩ := ordered_normalized hb17 hk hk0 u horder
@@ -317,9 +317,9 @@ theorem extract {b k : ℕ} (hb : b=15 ∨ b=16) (hk : k≤17) (hk0 : 0<k)
   have hs := normalized_span hb17 hk r u (b-12) hspan
   have ht := normalized_two_span hb17 hk r u (b-10) htwo
   have hd := delta_bound hb hk0 v hm hz husedv hs
-  refine ⟨delta v,(BoundedCompositions.mem_words _ _ _ _).mpr
+  refine ⟨delta v,(DiskCovering.Exact.Root.BoundedCompositions.mem_words _ _ _ _).mpr
     ⟨hd,delta_sum hk0 v hm hz⟩,delta_two_bound hb hk0 v hm hz hd ht, r,?_⟩
   rw [support_delta (by omega) hk0 v hm hz]
   exact normalized_binding hb17 r u
 
-end DiskCovering.N27.Classification.OrderedSupportWords
+end DiskCovering.N27.Lower.Classification.OrderedSupportWords

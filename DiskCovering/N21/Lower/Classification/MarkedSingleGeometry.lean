@@ -13,10 +13,11 @@ face witness and the particular endpoint whose disk contains the origin.
 The cap's center is computed once from the two actual endpoint lifts.
 -/
 
-namespace DiskCovering.N21.Classification.MarkedSingleGeometry
+namespace DiskCovering.N21.Lower.Classification.MarkedSingleGeometry
+open Geometry.Basic (blend dot length length_sq length_vsub_swap length_vsub_triangle sqNorm vsmul)
 
-open VectorAngle UnitDiskVoronoi RelativeBoundaryAngle RelativeLiftAngle
-open DiskRayCone AngularSegment
+open Geometry.Basic.VectorAngle Geometry.UnitDiskVoronoi Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.RelativeLiftAngle
+open Geometry.CentralPatch.DiskRayCone Geometry.Rod.AngularSegment
 noncomputable section
 
 private theorem dist_swap (p q : Point) : sqDist p q=sqDist q p := by
@@ -28,17 +29,17 @@ theorem segment_cap_of_angle {p q : Point} {a u scale t W : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (hscale : 0 < scale)
     (hray : blend t p q = vsmul scale (boundaryPoint u))
     (hangle : angle p q ≤ 2*Real.pi*W) :
-    FiniteCircularCaps.PeriodicCap (segmentCapCenter p q a) W u := by
+    Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (segmentCapCenter p q a) W u := by
   have hpw := lift_open_window hp
   have hqw := lift_open_window hq
   have hdelta : angleLift q a-angleLift p a ∈ Set.Ioo (-Real.pi) Real.pi := by
     constructor <;> linarith [hpw.1, hpw.2, hqw.1, hqw.2]
-  have hvalue := SignedAngle.value_of_polar_lifts
+  have hvalue := Geometry.Basic.SignedAngle.value_of_polar_lifts
     (length_pos_of_projection hp) (length_pos_of_projection hq)
     (angleLift_represents hp) (angleLift_represents hq) hdelta
   have habs : |angleLift p a-angleLift q a|=angle p q := by
     rw [abs_sub_comm]
-    rw [← hvalue, SignedAngle.abs_value]
+    rw [← hvalue, Geometry.Basic.SignedAngle.abs_value]
   have hwindow := lift_blend_midpoint_window hp hq ht.1 ht.2
   rw [habs] at hwindow
   apply periodicCap_of_phase_normalized
@@ -48,10 +49,10 @@ theorem segment_cap_of_angle {p q : Point} {a u scale t W : ℝ}
 theorem witness_length_upper {w p : Point} {r : ℝ}
     (hr : 0 ≤ r) (hp : length p ≤ r) (hwp : sqDist w p ≤ r^2) :
     length w ≤ 2*r := by
-  have hd := TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr hwp
+  have hd := Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr hwp
   have ht := length_vsub_triangle w p (0,0)
-  rw [TwoLayerBoundaryCount.length_vsub_zero,
-    TwoLayerBoundaryCount.length_vsub_zero] at ht
+  rw [Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
+    Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero] at ht
   linarith
 
 /-- The same common witness forces the marked owner's domain T≤3. -/
@@ -59,10 +60,10 @@ theorem owner_three {O w p : Point} {r T : ℝ}
     (hr : 0 < r) (hTO : r*T ≤ length O) (hp : length p ≤ r)
     (hwp : sqDist w p ≤ r^2) (hwO : sqDist w O ≤ r^2) : T ≤ 3 := by
   have hw := witness_length_upper hr.le hp hwp
-  have hd := TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr.le hwO
+  have hd := Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr.le hwO
   have ht := length_vsub_triangle O w (0,0)
-  rw [TwoLayerBoundaryCount.length_vsub_zero,
-    TwoLayerBoundaryCount.length_vsub_zero, length_vsub_swap O w] at ht
+  rw [Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
+    Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero, length_vsub_swap O w] at ht
   have hm : r*T ≤ 3*r := by linarith
   apply (mul_le_mul_iff_of_pos_left hr).mp
   nlinarith
@@ -73,10 +74,10 @@ theorem physical_single_angle {O w p q : Point} {r T : ℝ}
     (hwq : sqDist w q ≤ r^2) (hwO : sqDist w O ≤ r^2) :
     angle p q ≤ Real.arcsin (1/(T-1))+Real.arccos ((T-1)/2) := by
   have hw2 := witness_length_upper hr.le hp hwp
-  have hdO := TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr.le hwO
+  have hdO := Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr.le hwO
   have ht := length_vsub_triangle O w (0,0)
-  rw [TwoLayerBoundaryCount.length_vsub_zero,
-    TwoLayerBoundaryCount.length_vsub_zero, length_vsub_swap O w] at ht
+  rw [Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
+    Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero, length_vsub_swap O w] at ht
   have hlower : r*(T-1) ≤ length w := by nlinarith
   have hTmul := mul_le_mul_of_nonneg_left hT hr.le
   have hT1 : 0 < T-1 := by linarith
@@ -90,7 +91,7 @@ theorem physical_single_angle {O w p q : Point} {r T : ℝ}
     nlinarith [sq_nonneg r]
   have hpw : sqDist p w ≤ r^2 := by rwa [dist_swap]
   have hqw : sqDist q w ≤ r^2 := by rwa [dist_swap]
-  have ha := AngularWitness.origin_witness_angle hr hw hw2 hdeep hp hpw hqw
+  have ha := Geometry.Rod.AngularWitness.origin_witness_angle hr hw hw2 hdeep hp hpw hqw
   have hacos : Real.arccos (length w/(2*r)) ≤ Real.arccos ((T-1)/2) := by
     apply Real.arccos_le_arccos
     apply (le_div_iff₀ (by positivity : 0 < 2*r)).mpr
@@ -110,12 +111,12 @@ theorem physical_single_cap {O w p q : Point} {r T scale t u : ℝ}
     (hwO : sqDist w O ≤ r^2)
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (hs : 0 < scale)
     (hray : blend t p q = vsmul scale (boundaryPoint u)) :
-    FiniteCircularCaps.PeriodicCap (segmentCapCenter p q (phase w))
+    Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (segmentCapCenter p q (phase w))
       ((Real.arcsin (1/(T-1))+Real.arccos ((T-1)/2))/(2*Real.pi)) u := by
-  have hdO := TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr.le hwO
+  have hdO := Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le hr.le hwO
   have htriangle := length_vsub_triangle O w (0,0)
-  rw [TwoLayerBoundaryCount.length_vsub_zero,
-    TwoLayerBoundaryCount.length_vsub_zero, length_vsub_swap O w] at htriangle
+  rw [Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
+    Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero, length_vsub_swap O w] at htriangle
   have hTmul := mul_le_mul_of_nonneg_left hT hr.le
   have hw : r < length w := by nlinarith
   have hpw : sqDist p w ≤ r^2 := by rwa [dist_swap]
@@ -135,4 +136,4 @@ theorem physical_single_cap {O w p q : Point} {r T scale t u : ℝ}
   rwa [he]
 
 end
-end DiskCovering.N21.Classification.MarkedSingleGeometry
+end DiskCovering.N21.Lower.Classification.MarkedSingleGeometry

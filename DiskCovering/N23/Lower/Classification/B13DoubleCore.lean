@@ -9,10 +9,11 @@ public import DiskCovering.N23.Lower.Classification.CentralWheel
 third vertex of an original face, by the proved no-separating-triangle
 theorem.  Exact original-face counts then rule out a deep five and any
 pure-shallow central face.  No ear decomposition is assumed. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (mem_starFaces)
 
-open UnitDiskVoronoi CentralBarrier CentralRootBlock TwoLayerBoundaryCount
-open InteriorVoronoiDegree VoronoiFaceOrientation VoronoiStarBudget
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -33,30 +34,30 @@ abbrev SharedFace (x y : Fin D.m) := {f // f∈D.starFaces x∩D.starFaces y}
 
 def sharedThird {x y : Fin D.m} (f : D.SharedFace x y) : Fin D.m :=
   Classical.choose (D.face_third_exists
-    ((D.mem_starFaces x f.val).mp (Finset.mem_inter.mp f.property).1)
-    ((D.mem_starFaces y f.val).mp (Finset.mem_inter.mp f.property).2))
+    (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f.val).mp (Finset.mem_inter.mp f.property).1)
+    (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f.val).mp (Finset.mem_inter.mp f.property).2))
 
 theorem sharedThird_spec {x y : Fin D.m} (f : D.SharedFace x y) :
     D.sharedThird f∈f.val.val ∧ x≠D.sharedThird f ∧ y≠D.sharedThird f :=
   Classical.choose_spec (D.face_third_exists
-    ((D.mem_starFaces x f.val).mp (Finset.mem_inter.mp f.property).1)
-    ((D.mem_starFaces y f.val).mp (Finset.mem_inter.mp f.property).2))
+    (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f.val).mp (Finset.mem_inter.mp f.property).1)
+    (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f.val).mp (Finset.mem_inter.mp f.property).2))
 
 theorem sharedFace_vertices {x y : Fin D.m} (hxy : x≠y) (f : D.SharedFace x y) :
     f.val.val={x,y,D.sharedThird f} :=
   f.val.eq_three_members hxy (D.sharedThird_spec f).2.1 (D.sharedThird_spec f).2.2
-    ((D.mem_starFaces x f.val).mp (Finset.mem_inter.mp f.property).1)
-    ((D.mem_starFaces y f.val).mp (Finset.mem_inter.mp f.property).2)
+    (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f.val).mp (Finset.mem_inter.mp f.property).1)
+    (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f.val).mp (Finset.mem_inter.mp f.property).2)
     (D.sharedThird_spec f).1
 
 def sharedThirdMap {x y : Fin D.m} (f : D.SharedFace x y) :
     {z // z∈D.commonNeighbors x y} := by
   refine ⟨D.sharedThird f,Finset.mem_inter.mpr ⟨mem_neighbors.mpr ?_,mem_neighbors.mpr ?_⟩⟩
   · exact ⟨(D.sharedThird_spec f).2.1,D.witness f.val,
-      D.witness_nearest f.val ((D.mem_starFaces x f.val).mp (Finset.mem_inter.mp f.property).1),
+      D.witness_nearest f.val (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f.val).mp (Finset.mem_inter.mp f.property).1),
       D.witness_nearest f.val (D.sharedThird_spec f).1⟩
   · exact ⟨(D.sharedThird_spec f).2.2,D.witness f.val,
-      D.witness_nearest f.val ((D.mem_starFaces y f.val).mp (Finset.mem_inter.mp f.property).2),
+      D.witness_nearest f.val (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f.val).mp (Finset.mem_inter.mp f.property).2),
       D.witness_nearest f.val (D.sharedThird_spec f).1⟩
 
 theorem sharedThirdMap_bijective {x y : Fin D.m}
@@ -76,7 +77,7 @@ theorem sharedThirdMap_bijective {x y : Fin D.m}
     have hx : x∈f.val := by rw [hf];simp
     have hy : y∈f.val := by rw [hf];simp
     let g : D.SharedFace x y := ⟨f,Finset.mem_inter.mpr
-      ⟨(D.mem_starFaces x f).mpr hx,(D.mem_starFaces y f).mpr hy⟩⟩
+      ⟨((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f).mpr hx,((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f).mpr hy⟩⟩
     refine ⟨g,Subtype.ext ?_⟩
     have hm := (D.sharedThird_spec g).1
     change D.sharedThird g∈f.val at hm
@@ -107,9 +108,9 @@ theorem deep_star_central {x : Fin D.m} (hx : x∈D.centralDeep) :
     D.starFaces x⊆D.centralFaces := by
   intro f hf
   apply (D.mem_centralFaces f).mpr
-  exact CentralPatchLink.deep_face_subset D.normalizedCover D.centralRoot
+  exact DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover D.centralRoot
     (Finset.mem_sdiff.mp hx).1 (Finset.mem_sdiff.mp hx).2 f
-    ((D.mem_starFaces x f).mp hf)
+    (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f).mp hf)
 
 theorem b13_deep_pair (hB : D.B=13) {x y : Fin D.m}
     (hx : x∈D.centralDeep) (hy : y∈D.centralDeep) (hxy : x≠y) :
@@ -211,7 +212,7 @@ theorem external_star_faces_image (i : Fin D.centralBoundary.size) :
     obtain ⟨k,_,rfl⟩ := Finset.mem_image.mp hf
     apply Finset.mem_sdiff.mpr
     constructor
-    · apply (D.mem_starFaces _ _).mpr
+    · apply ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mpr
       rw [(D.externalStar i).face_vertices]
       simp
     · intro hc
@@ -219,7 +220,7 @@ theorem external_star_faces_image (i : Fin D.centralBoundary.size) :
   · intro hf
     obtain ⟨hs,hc⟩ := Finset.mem_sdiff.mp hf
     obtain ⟨k,hk⟩ := (D.externalStar i).face_complete f
-      (fun h => hc ((D.mem_centralFaces f).mpr h)) ((D.mem_starFaces _ f).mp hs)
+      (fun h => hc ((D.mem_centralFaces f).mpr h)) (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ f).mp hs)
     exact Finset.mem_image.mpr ⟨k,Finset.mem_univ _,hk⟩
 
 theorem shallow_star_face_count (i : Fin D.centralBoundary.size) :
@@ -289,16 +290,16 @@ theorem b13_deep_five_false (hB : D.B=13) {x y : Fin D.m}
   have hstar : D.centralStarFaces s⊆D.centralFaces \ K := by
     intro f hf
     obtain ⟨hfs,hfc⟩ := Finset.mem_inter.mp hf
-    have hsm := (D.mem_starFaces s f).mp hfs
+    have hsm := ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) s f).mp hfs
     refine Finset.mem_sdiff.mpr ⟨hfc,?_⟩
     intro hk
     rcases Finset.mem_union.mp hk with hfx | hfy
     · have hxadj : s∈neighbors D.center x := mem_neighbors.mpr
-        ⟨hsx.symm,D.witness f,D.witness_nearest f ((D.mem_starFaces x f).mp hfx),
+        ⟨hsx.symm,D.witness f,D.witness_nearest f (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f).mp hfx),
           D.witness_nearest f hsm⟩
       exact hsN (Finset.mem_union.mpr (Or.inl (Finset.mem_inter.mpr ⟨hxadj,hs⟩)))
     · have hyadj : s∈neighbors D.center y := mem_neighbors.mpr
-        ⟨hsy.symm,D.witness f,D.witness_nearest f ((D.mem_starFaces y f).mp hfy),
+        ⟨hsy.symm,D.witness f,D.witness_nearest f (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f).mp hfy),
           D.witness_nearest f hsm⟩
       exact hsN (Finset.mem_union.mpr (Or.inr (Finset.mem_inter.mpr ⟨hyadj,hs⟩)))
   have hstar1 : (D.centralStarFaces s).card≤1 := by
@@ -371,10 +372,10 @@ theorem b13_double_insideFace_vertices (hB : D.B=13) {x y : Fin D.m}
   rcases Finset.mem_union.mp hfC with hfx | hfy
   · refine ⟨x,hx,?_⟩
     exact f.eq_three_members hab (D.deep_ne_rim hx i).symm (D.deep_ne_rim hx _).symm
-      ha hb ((D.mem_starFaces x f).mp hfx)
+      ha hb (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f).mp hfx)
   · refine ⟨y,hy,?_⟩
     exact f.eq_three_members hab (D.deep_ne_rim hy i).symm (D.deep_ne_rim hy _).symm
-      ha hb ((D.mem_starFaces y f).mp hfy)
+      ha hb (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f).mp hfy)
 
 theorem b13_double_insideFace_rim_members (hB : D.B=13) {x y : Fin D.m}
     (hx : x∈D.centralDeep) (hy : y∈D.centralDeep)
@@ -412,7 +413,7 @@ theorem b13_double_insideFace_injective (hB : D.B=13) {x y : Fin D.m}
         (D.centralBoundary.vertex (finRotate D.centralBoundary.size j),D.centralBoundary.vertex j) :=
       Prod.ext (congrArg D.centralBoundary.vertex he) (congrArg D.centralBoundary.vertex hn)
     rw [hij,hp] at hf
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover _
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover _
       (D.centralBoundary.inside_edge j) hf).elim
   · exact (finRotate D.centralBoundary.size).injective hn
 
@@ -424,8 +425,8 @@ theorem b13_rim_faces_disjoint_shared (hB : D.B=13) {x y : Fin D.m}
   intro f hf hs
   obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hf
   obtain ⟨z,hz,hf⟩ := D.b13_double_insideFace_vertices hB hx hy hxy i
-  have hfx := (D.mem_starFaces x _).mp (Finset.mem_inter.mp hs).1
-  have hfy := (D.mem_starFaces y _).mp (Finset.mem_inter.mp hs).2
+  have hfx := ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x _).mp (Finset.mem_inter.mp hs).1
+  have hfy := ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y _).mp (Finset.mem_inter.mp hs).2
   rw [hf] at hfx hfy
   simp only [Finset.mem_insert,Finset.mem_singleton] at hfx hfy
   have hxz : x=z := (hfx.resolve_left (D.deep_ne_rim hx i)).resolve_left (D.deep_ne_rim hx _)
@@ -465,7 +466,7 @@ theorem b13_deep_star_rim_partition (hB : D.B=13) {x y : Fin D.m}
   · intro hf
     rcases Finset.mem_union.mp hf with hf | hf
     · obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hf
-      exact (D.mem_starFaces x _).mpr (Finset.mem_filter.mp hi).2
+      exact ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x _).mpr (Finset.mem_filter.mp hi).2
     · exact (Finset.mem_inter.mp hf).1
   · intro hf
     have hc := D.deep_star_central hx hf
@@ -473,7 +474,7 @@ theorem b13_deep_star_rim_partition (hB : D.B=13) {x y : Fin D.m}
     rcases Finset.mem_union.mp hc with hc | hc
     · obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hc
       exact Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr
-        ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,(D.mem_starFaces x _).mp hf⟩,rfl⟩))
+        ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x _).mp hf⟩,rfl⟩))
     · exact Finset.mem_union.mpr (Or.inr hc)
 
 theorem b13_deep_rim_faces_four (hB : D.B=13) {x y : Fin D.m}
@@ -514,16 +515,16 @@ theorem sharedAt_card (_hB : D.B=13) {x y : Fin D.m}
         ⟨(Finset.mem_inter.mp (Finset.mem_inter.mp hg).1).1,
           (Finset.mem_inter.mp (Finset.mem_inter.mp hg).1).2,(Finset.mem_inter.mp hg).2⟩
     apply Subtype.ext
-    rw [f.eq_three_members hxy.1 hxs hys ((D.mem_starFaces x f).mp hfx)
-      ((D.mem_starFaces y f).mp hfy) ((D.mem_starFaces s f).mp hfs),
-      g.eq_three_members hxy.1 hxs hys ((D.mem_starFaces x g).mp hgx)
-      ((D.mem_starFaces y g).mp hgy) ((D.mem_starFaces s g).mp hgs)]
+    rw [f.eq_three_members hxy.1 hxs hys (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f).mp hfx)
+      (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f).mp hfy) (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) s f).mp hfs),
+      g.eq_three_members hxy.1 hxs hys (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x g).mp hgx)
+      (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y g).mp hgy) (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) s g).mp hgs)]
   have hex : (D.sharedAt x y s).Nonempty ↔ s∈D.commonNeighbors x y := by
     constructor
     · rintro ⟨f,hf⟩
-      have hfx := (D.mem_starFaces x f).mp (Finset.mem_inter.mp (Finset.mem_inter.mp hf).1).1
-      have hfy := (D.mem_starFaces y f).mp (Finset.mem_inter.mp (Finset.mem_inter.mp hf).1).2
-      have hfs := (D.mem_starFaces s f).mp (Finset.mem_inter.mp hf).2
+      have hfx := ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x f).mp (Finset.mem_inter.mp (Finset.mem_inter.mp hf).1).1
+      have hfy := ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y f).mp (Finset.mem_inter.mp (Finset.mem_inter.mp hf).1).2
+      have hfs := ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) s f).mp (Finset.mem_inter.mp hf).2
       exact Finset.mem_inter.mpr
         ⟨mem_neighbors.mpr ⟨hxs,D.witness f,D.witness_nearest f hfx,D.witness_nearest f hfs⟩,
           mem_neighbors.mpr ⟨hys,D.witness f,D.witness_nearest f hfy,D.witness_nearest f hfs⟩⟩
@@ -532,7 +533,7 @@ theorem sharedAt_card (_hB : D.B=13) {x y : Fin D.m}
       obtain ⟨f,hf⟩ := D.three_cycle_is_face hxy (mem_neighbors.mp hys')
         (voronoiDualGraph_symmetric D.center (mem_neighbors.mp hxs'))
       refine ⟨f,Finset.mem_inter.mpr ⟨Finset.mem_inter.mpr ⟨?_,?_⟩,?_⟩⟩
-      all_goals apply (D.mem_starFaces _ f).mpr;rw [hf];simp
+      all_goals apply ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ f).mpr;rw [hf];simp
   by_cases hs : s∈D.commonNeighbors x y
   · rw [ite_eq_left hs]
     have hp := Finset.card_pos.mpr (hex.mpr hs)
@@ -557,7 +558,7 @@ theorem b13_shallow_central_star_partition (hB : D.B=13) {x y : Fin D.m}
     rcases Finset.mem_union.mp hc with hc | hc
     · obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hc
       have hm := (D.b13_double_insideFace_rim_members hB hx hy hxy j i).mp
-        ((D.mem_starFaces _ _).mp hs)
+        (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mp hs)
       apply Finset.mem_union.mpr
       left
       rcases hm with he | he
@@ -573,11 +574,11 @@ theorem b13_shallow_central_star_partition (hB : D.B=13) {x y : Fin D.m}
     · rcases (show f=D.centralBoundary.insideFace ((finRotate D.centralBoundary.size).symm i) ∨
           f=D.centralBoundary.insideFace i by simpa using hf) with rfl | rfl
       · exact Finset.mem_inter.mpr
-          ⟨(D.mem_starFaces _ _).mpr ((D.b13_double_insideFace_rim_members hB hx hy hxy _ i).mpr
+          ⟨((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mpr ((D.b13_double_insideFace_rim_members hB hx hy hxy _ i).mpr
             (Or.inr (Equiv.apply_symm_apply _ _).symm)),
             (D.mem_centralFaces _).mpr (D.centralBoundary.inside_subset _)⟩
       · exact Finset.mem_inter.mpr
-          ⟨(D.mem_starFaces _ _).mpr ((D.b13_double_insideFace_rim_members hB hx hy hxy i i).mpr
+          ⟨((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mpr ((D.b13_double_insideFace_rim_members hB hx hy hxy i i).mpr
             (Or.inl rfl)),(D.mem_centralFaces _).mpr (D.centralBoundary.inside_subset i)⟩
     · exact Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hf).2,
         D.deep_star_central hx (Finset.mem_inter.mp (Finset.mem_inter.mp hf).1).1⟩
@@ -591,7 +592,7 @@ theorem b13_shallow_central_star_card (hB : D.B=13) {x y : Fin D.m}
     intro he
     have hn := congrArg (finRotate D.centralBoundary.size) he
     rw [Equiv.apply_symm_apply] at hn
-    exact FiniteCyclicList.rotate_ne (by have h:=D.centralBoundary.size_ge_three;omega) i hn.symm
+    exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have h:=D.centralBoundary.size_ge_three;omega) i hn.symm
   have hne := (D.b13_double_insideFace_injective hB hx hy hxy).ne hprev
   have hdis : Disjoint
       ({D.centralBoundary.insideFace ((finRotate D.centralBoundary.size).symm i),
@@ -637,8 +638,8 @@ theorem b13_rim_has_deep (hB : D.B=13) {x y : Fin D.m}
   have hc := (D.mem_centralFaces _).mpr (D.centralBoundary.inside_subset i)
   rw [← D.b13_double_stars_complete hB hx hy hxy] at hc
   rcases Finset.mem_union.mp hc with h | h
-  · exact Or.inl ((D.mem_starFaces x _).mp h)
-  · exact Or.inr ((D.mem_starFaces y _).mp h)
+  · exact Or.inl (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) x _).mp h)
+  · exact Or.inr (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) y _).mp h)
 
 theorem b13_junction_common (hB : D.B=13) {x y : Fin D.m}
     (hx : x∈D.centralDeep) (hy : y∈D.centralDeep)
@@ -675,4 +676,4 @@ theorem b13_junction_common (hB : D.B=13) {x y : Fin D.m}
     exact Finset.mem_inter.mpr ⟨adj x hx i hi hsi,adj y hy a hya hsa⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

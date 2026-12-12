@@ -11,7 +11,7 @@ meta import DiskCovering.Exact.Interval.RationalTrigBounds
 angle domains.  The root here is the actual degree-37 root, not the midpoint
 of the KKT box. -/
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 
 def squaredThreshold : ℚ := 814971 / 6250000
 def angleCap : ℚ := 73891 / 100000
@@ -22,10 +22,10 @@ private def rationalHorner : List ℤ → ℚ → ℚ
   | a :: cs, x => a + x * rationalHorner cs x
 
 private theorem rationalHorner_cast (cs : List ℤ) (x : ℚ) :
-    (rationalHorner cs x : ℝ) = IntervalHorner.eval cs x := by
+    (rationalHorner cs x : ℝ) = Exact.Interval.IntervalHorner.eval cs x := by
   induction cs with
-  | nil => simp [rationalHorner, IntervalHorner.eval]
-  | cons a cs ih => simp [rationalHorner, IntervalHorner.eval, ih]
+  | nil => simp [rationalHorner, Exact.Interval.IntervalHorner.eval]
+  | cons a cs ih => simp [rationalHorner, Exact.Interval.IntervalHorner.eval, ih]
 
 private theorem radius_upper_sign :
     rationalHorner radiusCoeffs radiusUpperRational < 0 := by
@@ -50,7 +50,7 @@ theorem radius_sq_lt_squaredThreshold : radius ^ 2 < (squaredThreshold : ℝ) :=
 
 private theorem sin_angle_aux_lower :
     (361103 : ℝ) / 1000000 ≤ Real.sin (184727 / 500000) := by
-  have h := (RationalTrig.sinRadianBounds_sound
+  have h := (Exact.Interval.RationalTrig.sinRadianBounds_sound
     (184727/500000) (361103/1000000) (369454/1000000)
     (by native_decide)).1
   norm_num at h ⊢
@@ -85,4 +85,4 @@ theorem four_angleCap_lt_pi : 4 * (angleCap : ℝ) < Real.pi := by
 theorem eight_angleCap_lt_two_pi : 8 * (angleCap : ℝ) < 2 * Real.pi := by
   linarith [four_angleCap_lt_pi]
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

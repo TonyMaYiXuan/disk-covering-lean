@@ -12,9 +12,9 @@ The argument is in radians in this public file.  All identities are on the
 entire lens domain; no numerical sampling or source-role data occur here.
 -/
 
-namespace DiskCovering.RadialLens
+namespace DiskCovering.N25.Lower.Energy.RadialLens
 
-open SupportCapacity
+open DiskCovering.Energy.SupportCapacity
 noncomputable section
 
 def root (R γ : ℝ) : ℝ := Real.sqrt (1-R^2*(Real.sin γ)^2)
@@ -282,4 +282,4 @@ theorem lower_of_distance {R M r γ : ℝ} (hR : 1<R) (hRM : R≤M)
 
 
 end
-end DiskCovering.RadialLens
+end DiskCovering.N25.Lower.Energy.RadialLens

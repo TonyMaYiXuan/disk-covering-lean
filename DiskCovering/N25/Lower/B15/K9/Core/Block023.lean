@@ -5,9 +5,9 @@ meta import DiskCovering.N25.Lower.B15.K9.Core.Data
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineCore.Block023
+namespace DiskCovering.N25.Lower.B15.K9.Core.NineCore.Block023
 
 theorem actual_check : (fun n => checkHub (hub n) (name n)) (23) = true := by
   native_decide
 
-end DiskCovering.N25.B15.NineCore.Block023
+end DiskCovering.N25.Lower.B15.K9.Core.NineCore.Block023

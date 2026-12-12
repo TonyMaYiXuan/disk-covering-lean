@@ -14,7 +14,8 @@ cycle.  The semantic lemmas below transport arbitrary actual point labels;
 they do not replace a geometric existence statement by a membership check.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
+open Geometry.Basic (length)
 
 def innerFaceMap (b : Branch) (fs : Faces) (ker : Kernel) (a : DihedralAction) : List Nat :=
   (List.range fs.length).map fun i =>
@@ -195,4 +196,4 @@ theorem transported_face_set (i : Fin fs.length) :
 
 end InnerRelabel
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

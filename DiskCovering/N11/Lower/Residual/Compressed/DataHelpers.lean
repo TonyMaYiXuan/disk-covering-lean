@@ -6,7 +6,7 @@ public import DiskCovering.N11.Lower.Residual.Compressed.Schema
 
 /-! Small constructors for the concrete integer square factors. These are
 ordinary polynomial terms; no factorization algorithm is part of the proof. -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 open scoped BigOperators
 open MvPolynomial
 
@@ -54,4 +54,4 @@ def wheelSquares (basis : Fin 55 → Fin 10 × Fin 10)
       rotatedLinearFactor (owncap (quotient10 k)) (remainder10 k),
       some (remainder10 k,remainder10 k)⟩)⟩
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

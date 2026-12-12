@@ -1,9 +1,6 @@
 module
 
 public import DiskCovering.Geometry.FiniteComplex.FiniteRingWord
-
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 meta import DiskCovering.Geometry.FiniteComplex.FiniteRingWord
 
 @[expose] public section
@@ -14,9 +11,9 @@ Since each ring edge belongs to exactly one path, the constant total
 coefficient is the sign of every nonempty path.  The lemma uses complete
 path incidence, never a drawing or an assumed annulus orientation. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.RingPaths
+namespace DiskCovering.N20.Lower.Classification.NormalForms.RingPaths
 
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -165,4 +162,4 @@ theorem shortPath_reverse (hB : 12 ≤ B ∧ B ≤ 14)
   ring
 
 end
-end DiskCovering.N20.Classification.NormalForms.RingPaths
+end DiskCovering.N20.Lower.Classification.NormalForms.RingPaths

@@ -6,8 +6,10 @@ public import DiskCovering.Energy.Graph.BoundaryResponse
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhaseNetwork
-open Energy RoundedSchur CompactData
+namespace DiskCovering.N24.Lower.B16.PhaseNetwork
+open Energy.Graph (edgeNetwork weightedEnergy)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur Exact.Certificate.CompactStream
 open scoped BigOperators
 
 abbrev V := Fin 70
@@ -75,7 +77,7 @@ noncomputable def boundaryEnergy (s : Net) (θ : Port → ℝ) : ℝ :=
 /-- Downward integer elimination on the original rods bounds the common-circle
 energy for every possible placement of every free vertex. -/
 theorem sound (s : Net) (ok : check s=true) {t : ℝ} (ht : 0≤t) (θ : Port → ℝ) (z : V → Point)
-    (hp : ∀ i,z (port i)=BoundaryResponse.circlePoint (θ i))
+    (hp : ∀ i,z (port i)=Energy.Graph.BoundaryResponse.circlePoint (θ i))
     (hr : ∀ i : Fin s.rods.size,sqDist (z (points s i).1) (z (points s i).2)≤t) :
     boundaryEnergy s θ≤t := by
   obtain ⟨left,rr⟩ := Bool.and_eq_true_iff.mp ok
@@ -107,7 +109,7 @@ theorem sound (s : Net) (ok : check s=true) {t : ℝ} (ht : 0≤t) (θ : Port �
       unfold weightedEnergy
       apply Finset.sum_congr rfl
       intro q _
-      simp only [endpoints,hp,BoundaryResponse.circle_chord,mul_assoc]
+      simp only [endpoints,hp,Energy.Graph.BoundaryResponse.circle_chord,mul_assoc]
     rw [e] at bound
     have ru : weightedEnergy (points s) (fun i => (weights s i:ℝ)) z≤(scale:ℝ)*t := by
       unfold weightedEnergy
@@ -136,4 +138,4 @@ def readNet : Reader Net := fun c => do
   let (p,c) ← readList readNat c
   return (⟨w,i,e,p⟩,c)
 
-end DiskCovering.N24.B16.PhaseNetwork
+end DiskCovering.N24.Lower.B16.PhaseNetwork

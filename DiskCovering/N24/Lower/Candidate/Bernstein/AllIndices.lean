@@ -8,10 +8,10 @@ meta import DiskCovering.N24.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
 
 private theorem all_rows_native :
-    N24.NativeKernel.bernsteinAllFast source.trig (packHessian source) (packScalar source)
+    DiskCovering.N24.Lower.NativeKernel.bernsteinAllFast source.trig (packHessian source) (packScalar source)
       (prepareCells source) = true := by
   native_decide
 
@@ -25,4 +25,4 @@ theorem coefficient_lower (v : Index) (h : Direction → ℝ) :
 theorem coefficient_rod_upper (v : Index) (e : Rod) : scalar source v e ≤ rodLimit :=
   (check_sound source v (checked v)).2 e
 
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

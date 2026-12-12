@@ -5,17 +5,20 @@ meta import DiskCovering.N26.Lower.Minimality.PhysicalInward
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.InwardCatalog
-open Classification.ActualCentral UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
-open PhysicalFans PhysicalChart PhysicalInward Residual Residual.FanTopology
+namespace DiskCovering.N26.Lower.Minimality.InwardCatalog
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.N26.Lower.Minimality.PhysicalFans DiskCovering.N26.Lower.Minimality.PhysicalChart DiskCovering.N26.Lower.Minimality.PhysicalInward DiskCovering.N26.Lower.Residual Residual.FanTopology
 open scoped Classical
 noncomputable section
 
-private theorem count : 24=(B15Physical.rows B15Physical.Block015.code).length := by native_decide
+private theorem count : 24=(B15.Physical.Residual.B15Physical.rows B15.Physical.Blocks.Residual.B15Physical.Block015.code).length := by native_decide
 
 /-- The four decoded rows sharing the same original inner-edge argument. -/
-def packet (id : Fin 4) : B15Physical.PriceRow :=
-  (B15Physical.rows B15Physical.Block015.code)[3+id.val]'(by rw [←count]; omega)
+def packet (id : Fin 4) : B15.Physical.Residual.B15Physical.PriceRow :=
+  (B15.Physical.Residual.B15Physical.rows B15.Physical.Blocks.Residual.B15Physical.Block015.code)[3+id.val]'(by rw [←count]; omega)
 
 def anchors (id : Fin 4) : List (Fin 9) := if id.val=0 then [7] else [0,2,4,6]
 def outer (id : Fin 4) : Faces := (packet id).faces.take ((packet id).faces.length-(anchors id).length)
@@ -52,16 +55,16 @@ The one or four genuinely distinct inward faces are supplied here. -/
 theorem excludes (hm : D.m=26) (hb : D.B=15) (hR : R≤workingUpper)
     (full : originalBlock A.root=interiorSites D.center) (h9 : A.rim.size=9)
     (id : Fin 4) (o : Fin 9) (s : Fin 15) (rev : Bool)
-    (fit : fits A.rim.size ⟨s,o.val,rev⟩ (PhysicalFans.rows D A hb full) (outer id)=true) : False := by
+    (fit : fits A.rim.size ⟨s,o.val,rev⟩ (DiskCovering.N26.Lower.Minimality.PhysicalFans.rows D A hb full) (outer id)=true) : False := by
   let p : Placement := ⟨s,o.val,rev⟩
-  let T := PhysicalChart.chart D A hb full hR p (outer id) fit
+  let T := DiskCovering.N26.Lower.Minimality.PhysicalChart.chart D A hb full hR p (outer id) fit
   let rot := finCongr h9.symm
   let edge := fun j => rot (start id o rev j)
-  have labels := PhysicalChart.chart_labels D A hb full hR p (outer id) fit
+  have labels := DiskCovering.N26.Lower.Minimality.PhysicalChart.chart_labels D A hb full hR p (outer id) fit
   have next (i : Fin 9) : rot (finRotate 9 i)=finRotate A.rim.size (rot i) :=
-    FiniteCyclicRecurrence.finCongr_rotate h9.symm i
+    DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate h9.symm i
   have eq (i : Fin 9) : T.site (15+i.val)=A.rim.vertex (rot (slot o rev i)) := by
-    change (PhysicalChart.chart D A hb full hR p _ fit).site _=_
+    change (DiskCovering.N26.Lower.Minimality.PhysicalChart.chart D A hb full hR p _ fit).site _=_
     have key : p.rename A.rim.size (15+i.val)=15+(rot (slot o rev i)).val := by
       change p.rename A.rim.size (15+i.val)=15+(slot o rev i).val
       rw [h9]
@@ -86,12 +89,12 @@ theorem excludes (hm : D.m=26) (hb : D.B=15) (hR : R≤workingUpper)
     apply (Finset.disjoint_left.mp dis) (a:=v)
     · simpa only [edgeSites,edge,←next,Finset.mem_insert,Finset.mem_singleton,rot.injective.eq_iff] using zi
     · simpa only [edgeSites,edge,←next,Finset.mem_insert,Finset.mem_singleton,rot.injective.eq_iff] using zj
-  have inc := PhysicalInward.chart D A T 24 (ends id) edge (by decide)
+  have inc := DiskCovering.N26.Lower.Minimality.PhysicalInward.chart D A T 24 (ends id) edge (by decide)
     (fun t ht => ((requested id).2 t ht).1) (fun t ht => ((requested id).2 t ht).2)
     (by intro j; dsimp [ends]; have a := ((anchors id)[j]).isLt; have b := (finRotate 9 ((anchors id)[j])).isLt; omega) addr far
-  have certified := B15Physical.row_pass B15Physical.Block015.checked
-    (List.getElem_mem (l:=B15Physical.rows B15Physical.Block015.code) (n:=3+id.val) (by rw [←count]; omega))
-  exact B15Physical.excludes (packet id) certified ((requested id).1.symm ▸ inc) hm hb hR
+  have certified := B15.Physical.Residual.B15Physical.row_pass B15.Physical.Blocks.Residual.B15Physical.Block015.checked
+    (List.getElem_mem (l:=B15.Physical.Residual.B15Physical.rows B15.Physical.Blocks.Residual.B15Physical.Block015.code) (n:=3+id.val) (by rw [←count]; omega))
+  exact B15.Physical.Residual.B15Physical.excludes (packet id) certified ((requested id).1.symm ▸ inc) hm hb hR
 
 end
-end DiskCovering.N26.Minimality.InwardCatalog
+end DiskCovering.N26.Lower.Minimality.InwardCatalog

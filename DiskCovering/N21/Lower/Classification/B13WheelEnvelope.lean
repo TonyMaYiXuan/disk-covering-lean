@@ -11,10 +11,10 @@ The shared E/J theorem assumes 17 r² ≤ 1, which is false at N21's U.
 This proof uses E alone, 5/2 ≤ T ≤ 4, and the explicit bound on its
 logarithmic curvature.  Thus no invalid smaller-radius theorem is reused. -/
 
-namespace DiskCovering.N21.Classification.B13WheelEnvelope
+namespace DiskCovering.N21.Lower.Classification.B13WheelEnvelope
 
-open SupportCapacity
-open Capacity
+open Energy.SupportCapacity
+open DiskCovering.N21.Lower.Classification.Capacity
 open scoped BigOperators
 noncomputable section
 
@@ -85,12 +85,12 @@ theorem optimizer_stationary {T : ℝ} (hlo : 2<T) (hhi : T<10) :
 
 theorem envelope_factor {T : ℝ} (hlo : 2<T) (hhi : T<10) :
     -Real.sin (theta T)/(Real.pi*Eden (T-1) (theta T))=profileFirst T := by
-  let q := SupportCapacity.profileRoot 1 1 T
+  let q := Energy.SupportCapacity.profileRoot 1 1 T
   let z := priceRoot 1 (81/64) eta T
   have hR : 0<T-1 := by linarith
-  have hq : 0<q := SupportCapacity.profileRoot_pos (by norm_num) (by linarith)
+  have hq : 0<q := Energy.SupportCapacity.profileRoot_pos (by norm_num) (by linarith)
   have hq2 : q^2=(T-1)^2-1 := by
-    simpa [q, SupportCapacity.profileRoot] using
+    simpa [q, Energy.SupportCapacity.profileRoot] using
       Real.sq_sqrt (by nlinarith : 0≤(T-1)^2-1)
   have hz : 0<z := Real.sqrt_pos.mpr (price_radicand hlo hhi)
   have hz2 : z^2=(81/64 : ℝ)-eta^2*(T-1)^2 := Real.sq_sqrt (price_radicand hlo hhi).le
@@ -114,7 +114,7 @@ theorem envelope_factor {T : ℝ} (hlo : 2<T) (hhi : T<10) :
   have hsin : Real.sin (theta T)=q*z/((T-1)*(5/4)) :=
     (eq_div_iff (by positivity : (T-1)*(5/4)≠0)).mpr hprod
   rw [hsin, optimizer_den hlo hhi, ← hq2]
-  unfold profileFirst pricedFirst SupportCapacity.profileFirst
+  unfold profileFirst pricedFirst Energy.SupportCapacity.profileFirst
   change -(q*z/((T-1)*(5/4)))/(Real.pi*((4/5)*q^2)) =
     z*(-1/(Real.pi*(T-1)*q))
   field_simp [hR.ne', hq.ne', Real.pi_ne_zero]
@@ -314,14 +314,14 @@ theorem profile_closed {T : ℝ} (hlo : 2<T) (hhi : T<10) :
 /-! Composition with the actual N21 owner radial function. -/
 def envelope (a : ℝ) : ℝ := profile (ownerDistance a)
 def envelopeFirst (a : ℝ) : ℝ :=
-  profileFirst (ownerDistance a)*RadialCalculus.radialFirst U a
+  profileFirst (ownerDistance a)*Energy.SupportCapacity.RadialCalculus.radialFirst U a
 def envelopeSecond (a : ℝ) : ℝ :=
-  profileSecond (ownerDistance a)*RadialCalculus.radialFirst U a^2+
-    profileFirst (ownerDistance a)*RadialCalculus.radialSecond U a
+  profileSecond (ownerDistance a)*Energy.SupportCapacity.RadialCalculus.radialFirst U a^2+
+    profileFirst (ownerDistance a)*Energy.SupportCapacity.RadialCalculus.radialSecond U a
 
 theorem radial_range {a : ℝ} (ha : a∈Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi)) :
     5/2≤ownerDistance a ∧ ownerDistance a≤4 := by
-  refine ⟨CapacityCalculus.closed_radial_lower (by norm_num [U]) (by norm_num [U]) ha, ?_⟩
+  refine ⟨Energy.SupportCapacity.CapacityCalculus.closed_radial_lower (by norm_num [U]) (by norm_num [U]) ha, ?_⟩
   have hc := Real.cos_le_one (Real.pi*a)
   have hq := Real.sqrt_nonneg (U^2-Real.sin (Real.pi*a)^2)
   unfold ownerDistance
@@ -333,23 +333,23 @@ theorem envelope_deriv {a : ℝ}
     (ha : a∈interior (Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi))) :
     HasDerivAt envelope (envelopeFirst a) a := by
   have hb := radial_range (interior_subset ha)
-  obtain ⟨_,_,hq⟩ := RadialCalculus.interior_bounds (by norm_num [U]) (by norm_num [U]) ha
+  obtain ⟨_,_,hq⟩ := Energy.SupportCapacity.RadialCalculus.interior_bounds (by norm_num [U]) (by norm_num [U]) ha
   exact (hasDerivAt_profile (T := ownerDistance a)
     (by linarith [hb.1]) (by linarith [hb.2])).comp a
-    (RadialCalculus.hasDerivAt_radial (by norm_num [U]) hq)
+    (Energy.SupportCapacity.RadialCalculus.hasDerivAt_radial (by norm_num [U]) hq)
 
 theorem envelope_first_deriv {a : ℝ}
     (ha : a∈interior (Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi))) :
     HasDerivAt envelopeFirst (envelopeSecond a) a := by
   have hb := radial_range (interior_subset ha)
-  obtain ⟨_,_,hq⟩ := RadialCalculus.interior_bounds (by norm_num [U]) (by norm_num [U]) ha
+  obtain ⟨_,_,hq⟩ := Energy.SupportCapacity.RadialCalculus.interior_bounds (by norm_num [U]) (by norm_num [U]) ha
   have hp := (hasDerivAt_profileFirst (T := ownerDistance a)
     (by linarith [hb.1]) (by linarith [hb.2])).comp a
-    (RadialCalculus.hasDerivAt_radial (by norm_num [U]) hq)
-  have h := hp.mul (RadialCalculus.hasDerivAt_radialFirst (by norm_num [U]) hq)
+    (Energy.SupportCapacity.RadialCalculus.hasDerivAt_radial (by norm_num [U]) hq)
+  have h := hp.mul (Energy.SupportCapacity.RadialCalculus.hasDerivAt_radialFirst (by norm_num [U]) hq)
   convert h using 1 <;> try rfl
   simp only [envelopeSecond, Function.comp_apply,
-    show ownerDistance a = RadialCalculus.radial U a from rfl]
+    show ownerDistance a = Energy.SupportCapacity.RadialCalculus.radial U a from rfl]
   ring
 
 theorem envelope_second_nonpositive {a : ℝ}
@@ -358,8 +358,8 @@ theorem envelope_second_nonpositive {a : ℝ}
   have hb := radial_range (interior_subset ha)
   have hf := profileFirst_negative (by linarith [hb.1]) (by linarith [hb.2])
   have ho := profileSecond_bound hb.1 hb.2
-  have hi := RadialCalculus.radialSecond_gt_twice_square (by norm_num [U]) (by norm_num [U]) ha
-  have hm₀ := mul_le_mul_of_nonneg_right ho (sq_nonneg (RadialCalculus.radialFirst U a))
+  have hi := Energy.SupportCapacity.RadialCalculus.radialSecond_gt_twice_square (by norm_num [U]) (by norm_num [U]) ha
+  have hm₀ := mul_le_mul_of_nonneg_right ho (sq_nonneg (Energy.SupportCapacity.RadialCalculus.radialFirst U a))
   have hm₁ := mul_le_mul_of_nonpos_left hi.le hf.le
   unfold envelopeSecond
   nlinarith
@@ -368,9 +368,9 @@ theorem envelope_continuous :
     ContinuousOn envelope (Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi)) := by
   intro a ha
   have hb := radial_range ha
-  change 5/2 ≤ RadialCalculus.radial U a ∧ RadialCalculus.radial U a ≤ 4 at hb
+  change 5/2 ≤ Energy.SupportCapacity.RadialCalculus.radial U a ∧ Energy.SupportCapacity.RadialCalculus.radial U a ≤ 4 at hb
   exact ((hasDerivAt_profile (by linarith [hb.1]) (by linarith [hb.2])).continuousAt.comp
-    (RadialCalculus.continuous_radial U).continuousAt).continuousWithinAt
+    (Energy.SupportCapacity.RadialCalculus.continuous_radial U).continuousAt).continuousWithinAt
 
 theorem envelope_concave :
     ConcaveOn ℝ (Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi)) envelope := by
@@ -383,9 +383,9 @@ theorem envelope_first_nonpositive {a : ℝ}
     (ha : a∈interior (Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi))) :
     envelopeFirst a≤0 := by
   have hb := radial_range (interior_subset ha)
-  have hs := (RadialCalculus.interior_bounds (by norm_num [U]) (by norm_num [U]) ha).1
+  have hs := (Energy.SupportCapacity.RadialCalculus.interior_bounds (by norm_num [U]) (by norm_num [U]) ha).1
   have ht : 0≤ownerDistance a := by linarith [hb.1]
-  have hr : 0≤RadialCalculus.radialFirst U a := by
+  have hr : 0≤Energy.SupportCapacity.RadialCalculus.radialFirst U a := by
     change 0≤Real.pi*Real.sin (Real.pi*a)*ownerDistance a/
       Real.sqrt (U^2-Real.sin (Real.pi*a)^2)
     positivity
@@ -426,7 +426,7 @@ theorem envelope_tangent {a₀ a : ℝ}
 theorem E_le_envelope {a u : ℝ}
     (ha : a∈Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi))
     (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
-    SupportCapacity.E U a u≤envelope a+eta*u := by
+    Energy.SupportCapacity.E U a u≤envelope a+eta*u := by
   have hb := radial_range ha
   have h := angular_le_profile (T := ownerDistance a) (by linarith [hb.1])
     (by linarith [hb.2]) hu
@@ -443,4 +443,4 @@ theorem envelope_closed {a : ℝ}
   exact profile_closed (by linarith [h.1]) (by linarith [h.2])
 
 end
-end DiskCovering.N21.Classification.B13WheelEnvelope
+end DiskCovering.N21.Lower.Classification.B13WheelEnvelope

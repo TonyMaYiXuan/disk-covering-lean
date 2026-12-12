@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B14.CentralTerminalData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.CentralTerminalCover
+namespace DiskCovering.N24.Lower.B14.CentralTerminalCover
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open NoAttachment PlacedStress CentralTerminal
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.CentralTerminal
 
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D}
 
@@ -28,4 +31,4 @@ theorem absent (hb : D.B=14) (hm : D.m=24) (ha : (outerNonowners C).card=0)
   intro i P L hs
   exact excludes_at_index i P L hs hb hm ha hu
 
-end DiskCovering.N24.B14.CentralTerminalCover
+end DiskCovering.N24.Lower.B14.CentralTerminalCover

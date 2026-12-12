@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Classification.ClusterBudget
 so overlapping owners are removed only once.  The two centers are actual
 geometric witnesses supplied by the consumer; no new cover is postulated.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -104,4 +106,4 @@ theorem no_two_rest_three_clusters (S T V : Finset (Fin D.B))
   linarith
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

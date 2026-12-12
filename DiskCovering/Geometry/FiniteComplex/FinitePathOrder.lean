@@ -11,7 +11,7 @@ positions and original vertices.  Cutting a star at a selected neighbour
 can consequently use ordinary comparisons of the same position indices.
 -/
 
-namespace DiskCovering.FinitePathOrder
+namespace DiskCovering.Geometry.FiniteComplex.FinitePathOrder
 
 open scoped Classical
 noncomputable section
@@ -108,7 +108,7 @@ theorem exists_data {V : Type*} [Fintype V] [DecidableEq V]
     (hconn : G.Connected) (ha : G.degree a = 1) (hb : G.degree b = 1)
     (hother : ∀ x, x ≠ a → x ≠ b → G.degree x = 2) : Nonempty (Data G a b) := by
   obtain ⟨xs, hn, hl, hh, ht, hf, he⟩ :=
-    FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees G a b hab hconn ha hb hother
+    DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees G a b hab hconn ha hb hother
   let e := listEquiv xs hn hf
   have hget (i : Fin xs.length) : e i = xs[i] := rfl
   refine ⟨{
@@ -213,4 +213,4 @@ theorem Data.forward {V : Type*} {G : SimpleGraph V} {a b : V}
 
 
 end
-end DiskCovering.FinitePathOrder
+end DiskCovering.Geometry.FiniteComplex.FinitePathOrder

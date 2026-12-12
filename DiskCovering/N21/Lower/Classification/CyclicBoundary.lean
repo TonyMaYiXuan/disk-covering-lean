@@ -10,10 +10,10 @@ public import Mathlib.Algebra.Group.Fin.Basic
 /-! Cyclic transport for actual boundary owners and anchors of a strict cover.
 All source layouts use the same cut, reflection, and responsibility arcs. -/
 
-namespace DiskCovering.N21.Classification.CyclicBoundary
+namespace DiskCovering.N21.Lower.Classification.CyclicBoundary
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 
 variable {b : ℕ} [NeZero b]
 
@@ -45,7 +45,7 @@ private noncomputable def rawGaps (t : Fin (b + 1) → ℝ)
     (o : Fin b) (r : Bool) (i : Fin b) : ℝ :=
   t (ownerIndex o r i).succ - t (ownerIndex o r i).castSucc
 
-private def frame (o : Fin b) (r : Bool) : BoundaryPhase.CyclicMap b :=
+private def frame (o : Fin b) (r : Bool) : Geometry.Rod.BoundaryPhase.CyclicMap b :=
   ⟨anchorIndex o r 0, r⟩
 
 private theorem frame_indices (o : Fin b) (r : Bool) (i : Fin b) :
@@ -54,10 +54,10 @@ private theorem frame_indices (o : Fin b) (r : Bool) (i : Fin b) :
   have ho := o.isLt
   have hi := i.isLt
   cases r
-  · simp [frame, anchorIndex, ownerIndex, BoundaryPhase.CyclicMap.gapIndex,
-      BoundaryPhase.CyclicMap.index, Fin.val_add]
-  · simp only [frame, anchorIndex, ownerIndex, BoundaryPhase.CyclicMap.gapIndex,
-      BoundaryPhase.CyclicMap.index, ite_true, sub_zero, Fin.val_sub]
+  · simp [frame, anchorIndex, ownerIndex, Geometry.Rod.BoundaryPhase.CyclicMap.gapIndex,
+      Geometry.Rod.BoundaryPhase.CyclicMap.index, Fin.val_add]
+  · simp only [frame, anchorIndex, ownerIndex, Geometry.Rod.BoundaryPhase.CyclicMap.gapIndex,
+      Geometry.Rod.BoundaryPhase.CyclicMap.index, ite_true, sub_zero, Fin.val_sub]
     constructor
     · have hnext : (o + 1 : Fin b).val = (o.val + 1) % b := by
         change (o.val + 1 % b) % b = _
@@ -116,7 +116,7 @@ noncomputable def turns (i : Fin (b + 1)) : ℝ :=
   D.boundary.turns (Fin.cast (congrArg (fun n => n+1) hB.symm) i)
 
 noncomputable def gap (o : Fin b) (r : Bool) (i : Fin b) : ℝ :=
-  D.arc (Fin.cast hB.symm (ownerIndex o r i))
+  (Energy.Analytic.RadialStrictVoronoiCover.arc D) (Fin.cast hB.symm (ownerIndex o r i))
 
 noncomputable def actualAnchor (o : Fin b) (r : Bool) (i : Fin b) : Point :=
   D.anchor (Fin.cast hB.symm (anchorIndex o r i))
@@ -141,13 +141,13 @@ private theorem gap_raw (o : Fin b) (r : Bool) : gap D hB o r=rawGaps (turns D h
   rfl
 
 private theorem indexed_arc_sum {n : ℕ} (h : D.B=n) :
-    (∑ i : Fin n, D.arc (Fin.cast h.symm i))=1 := by
+    (∑ i : Fin n, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (Fin.cast h.symm i))=1 := by
   subst n
-  simpa using D.arc_sum
+  simpa using (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)
 
 theorem gap_sum (o : Fin b) (r : Bool) : ∑ i, gap D hB o r i=1 := by
   have he := Equiv.sum_comp (Equiv.ofBijective (ownerIndex o r) (ownerIndex_bijective o r))
-    (fun i => D.arc (Fin.cast hB.symm i))
+    (fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (Fin.cast hB.symm i))
   exact he.trans (indexed_arc_sum D hB)
 
 theorem actualAnchor_distances (o : Fin b) (r : Bool) (i j : Fin b) :
@@ -155,7 +155,7 @@ theorem actualAnchor_distances (o : Fin b) (r : Bool) (i j : Fin b) :
       sqDist (anchor (gap D hB o r) i) (anchor (gap D hB o r) j) := by
   let t := turns D hB
   have hturn (k : Fin b) : frameTurns t o r k.castSucc = prefixSum (gap D hB o r) k := by
-    have h := AnchorTransport.prefix_telescope (frameTurns t o r) k.castSucc
+    have h := DiskCovering.N21.Lower.Classification.AnchorTransport.prefix_telescope (frameTurns t o r) k.castSucc
     have hzero : frameTurns t o r 0 = 0 := (frame o r).turn_zero _
     simp_rw [frameTurns_gap t (turns_close D hB) o r, hzero, sub_zero] at h
     rw [gap_raw]
@@ -218,7 +218,7 @@ omit [NeZero b] in
 private theorem gap_reconstruct (hR : R ≤ (upperRadius : ℝ))
     (cap : ℚ) (hc : boundaryArcCap ≤ cap) (o : Fin b) (r : Bool) (i : Fin b) :
     gap D hB o r i = (cap : ℝ) - ((b : ℝ) * (cap : ℝ) - 1) * deficit D hB cap o r i := by
-  simpa only [gap, deficit, StrictVoronoiCover.indexedDeficit, hB] using
+  simpa only [gap, deficit, DiskCovering.N21.Lower.Classification.StrictVoronoiCover.indexedDeficit, hB] using
     D.arc_from_cappedDeficit hR cap hc (Fin.cast hB.symm (ownerIndex o r i))
 
 /-- The residual reference cancels on the same actual reindexed deficit.
@@ -236,7 +236,7 @@ theorem residual_distances {p : ℕ} (hR : R ≤ (upperRadius : ℝ))
   change sqDist (boundaryPoint (t (anchorIndex o r i).castSucc))
     (boundaryPoint (t (anchorIndex o r j).castSucc)) = _
   rw [frameTurns_distances t o r i j]
-  apply AnchorTransport.distances_of_affine_gaps d (frameTurns t o r) cap
+  apply DiskCovering.N21.Lower.Classification.AnchorTransport.distances_of_affine_gaps d (frameTurns t o r) cap
     ((b : ℚ) * cap - 1) reference (deficit D hB cap o r)
     (deficit_sum D hB hR cap hc o r) _ hb hd i j
   intro k
@@ -245,4 +245,4 @@ theorem residual_distances {p : ℕ} (hR : R ≤ (upperRadius : ℝ))
     gap_reconstruct D hB hR cap hc o r k
 
 end
-end DiskCovering.N21.Classification.CyclicBoundary
+end DiskCovering.N21.Lower.Classification.CyclicBoundary

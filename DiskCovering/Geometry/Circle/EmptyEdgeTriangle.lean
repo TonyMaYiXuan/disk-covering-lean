@@ -17,8 +17,10 @@ strict supplementary-angle bound follows directly from the acute outer
 angle.  The two branches must remain distinct.
 -/
 
-namespace DiskCovering.EmptyEdgeTriangle
-open VectorAngle ThreeNeighborDisks
+namespace DiskCovering.Geometry.Circle.EmptyEdgeTriangle
+open DiskCovering.Geometry.Basic (PerturbationCurve circumcenter cross dot length length_nonneg length_sq sqDist_pos vadd vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (PrivateWitnesses cell_distance_le unitBoundaryCells)
+open Basic.VectorAngle DiskCovering.Geometry.Circle.ThreeNeighborDisks
 noncomputable section
 
 /-- A genuine circle through a,b, of radius at most r, whose open interior
@@ -34,7 +36,7 @@ private theorem dist_symm (a b : Point) : sqDist a b = sqDist b a := by
 /-- Twice the normal component from the chord midpoint, multiplied by the
 chord length.  This polynomial quantity avoids normalized coordinates. -/
 def normalOffset (a b q : Point) : ℝ :=
-  dot (UnitDiskVoronoi.pairNormal a b) (vsub (vsmul 2 q) (vadd a b))
+  dot (DiskCovering.Geometry.UnitDiskVoronoi.pairNormal a b) (vsub (vsmul 2 q) (vadd a b))
 
 /-- Pythagoras on the actual perpendicular bisector, without division. -/
 theorem bisector_radius_identity {a b q : Point}
@@ -44,7 +46,7 @@ theorem bisector_radius_identity {a b q : Point}
   have hid : 4*sqDist a b*sqDist q a =
       (sqDist a b)^2+(normalOffset a b q)^2+
         (sqDist q a-sqDist q b)^2+2*sqDist a b*(sqDist q a-sqDist q b) := by
-    dsimp [normalOffset, UnitDiskVoronoi.pairNormal, dot, sqDist, vsub, vsmul, vadd]
+    dsimp [normalOffset, DiskCovering.Geometry.UnitDiskVoronoi.pairNormal, dot, sqDist, vsub, vsmul, vadd]
     ring
   rw [hzero] at hid
   nlinarith only [hid]
@@ -60,7 +62,7 @@ theorem bisector_power_identity {v a b q : Point}
       2*sqDist a b*dot (vsub a v) (vsub b v)-
         2*cross (vsub a v) (vsub b v)*normalOffset a b q-
         (sqDist q a-sqDist q b)*(sqDist v a-sqDist v b+sqDist a b) := by
-    dsimp [normalOffset, UnitDiskVoronoi.pairNormal, dot, cross,
+    dsimp [normalOffset, DiskCovering.Geometry.UnitDiskVoronoi.pairNormal, dot, cross,
       sqDist, vsub, vsmul, vadd]
     ring
   rw [hzero] at hid
@@ -117,7 +119,7 @@ theorem subcircle_of_nonacute {v a b : Point} {r : ℝ}
     (hedge : EdgeCircleBound a b v r) : CircleBound v a b r := by
   obtain ⟨q, hqab, hqr, hqout⟩ := hedge
   let o : Point := circumcenter v a b
-  have heq := PerturbationCurve.circum_equidistant v a b hcross.ne'
+  have heq := Basic.PerturbationCurve.circum_equidistant v a b hcross.ne'
   refine ⟨o, heq.1, heq.2, ?_⟩
   exact (nonacute_circumradius_le_edge_radius hcross
     (dot_nonpos_of_nonacute hview) heq.1 heq.2 hqab hqout).trans hqr
@@ -125,7 +127,7 @@ theorem subcircle_of_nonacute {v a b : Point} {r : ℝ}
 theorem edgeCircle_diameter {a b v : Point} {r : ℝ}
     (hedge : EdgeCircleBound a b v r) : sqDist a b ≤ 4*r^2 := by
   obtain ⟨q, hqab, hqr, _⟩ := hedge
-  apply TwoDiskFiveCycle.same_disk_sqDist_le (c := q)
+  apply Wheel.TwoDiskFiveCycle.same_disk_sqDist_le (c := q)
   · rw [dist_symm a q]
     exact hqr
   · rw [dist_symm b q, ← hqab]
@@ -182,7 +184,7 @@ theorem common_point_of_empty_edges {v a b c : Point} {r : ℝ}
         let R : ℝ := length (vsub q a)
         have hR0 : 0 ≤ R := length_nonneg _
         have hRsq : R^2 = sqDist q a := length_sq (vsub q a)
-        have heq := PerturbationCurve.circum_equidistant a b c harea.ne'
+        have heq := Basic.PerturbationCurve.circum_equidistant a b c harea.ne'
         have hqa : sqDist a q = R^2 := (dist_symm a q).trans hRsq.symm
         have hqb : sqDist b q = R^2 :=
           (dist_symm b q).trans (heq.1.symm.trans hRsq.symm)
@@ -191,13 +193,13 @@ theorem common_point_of_empty_edges {v a b c : Point} {r : ℝ}
         have hRle : R ≤ r := by
           by_contra hbad
           have hRgt : r < R := lt_of_not_ge hbad
-          have hLA := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqa hqb hqc
+          have hLA := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqa hqb hqc
             (lengths_pos_of_cross_pos harea).1 (lengths_pos_of_cross_pos harea).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg harea.le)
-          have hLB := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqb hqc hqa
+          have hLB := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqb hqc hqa
             (lengths_pos_of_cross_pos hareaB).1 (lengths_pos_of_cross_pos hareaB).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg hareaB.le)
-          have hLC := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqc hqa hqb
+          have hLC := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqc hqa hqb
             (lengths_pos_of_cross_pos hareaC).1 (lengths_pos_of_cross_pos hareaC).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg hareaC.le)
           have hviewAB := empty_edge_view_lt hr hRgt hacuteC hab hLC hAB
@@ -228,7 +230,7 @@ theorem common_point_of_empty_edges {v a b c : Point} {r : ℝ}
 circle at the same centers and at the same covering radius. -/
 theorem edgeCircle_of_voronoi_adjacency {n : ℕ} {centers : Fin n → Point} {r : ℝ}
     (hc : covers n centers r) {a b v : Fin n}
-    (hab : UnitDiskVoronoi.VoronoiAdjacent centers a b) :
+    (hab : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers a b) :
     EdgeCircleBound (centers a) (centers b) (centers v) r := by
   obtain ⟨_, q, hqa, hqb⟩ := hab
   exact ⟨q, le_antisymm (hqa.2 b) (hqb.2 a), cell_distance_le hc hqa, hqa.2 v⟩
@@ -238,9 +240,9 @@ Strict enclosure is stated in physical coordinates, not in an abstract
 graph drawing; obtaining it from a nonfacial cycle is a separate task. -/
 theorem common_point_of_voronoi_triangle {n : ℕ} {centers : Fin n → Point} {r : ℝ}
     (hr : 0 ≤ r) (hc : covers n centers r) {a b c v : Fin n}
-    (hab : UnitDiskVoronoi.VoronoiAdjacent centers a b)
-    (hbc : UnitDiskVoronoi.VoronoiAdjacent centers b c)
-    (hca : UnitDiskVoronoi.VoronoiAdjacent centers c a)
+    (hab : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers a b)
+    (hbc : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers b c)
+    (hca : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers c a)
     (habv : 0 < cross (vsub (centers a) (centers v)) (vsub (centers b) (centers v)))
     (hbcv : 0 < cross (vsub (centers b) (centers v)) (vsub (centers c) (centers v)))
     (hcav : 0 < cross (vsub (centers c) (centers v)) (vsub (centers a) (centers v))) :
@@ -265,7 +267,7 @@ theorem enclosed_cellUnion_frontier_obstruction {n : ℕ}
     (hAB : EdgeCircleBound (centers a) (centers b) (centers v) r)
     (hBC : EdgeCircleBound (centers b) (centers c) (centers v) r)
     (hCA : EdgeCircleBound (centers c) (centers a) (centers v) r) :
-    ¬ (∀ y ∈ frontier (StarBoundaryCover.cellUnion centers inside),
+    ¬ (∀ y ∈ frontier (CentralPatch.StarBoundaryCover.cellUnion centers inside),
       ∃ j ∈ ({a, b, c} : Finset (Fin n)), sqDist y (centers j) ≤ r^2) := by
   classical
   have hva : v ≠ a := by
@@ -282,7 +284,7 @@ theorem enclosed_cellUnion_frontier_obstruction {n : ℕ}
     simp [vsub, cross] at hbcv
   have hvout : v ∉ ({a, b, c} : Finset (Fin n)) := by simp [hva, hvb, hvc]
   obtain ⟨u, hua, hub, huc⟩ := common_point_of_empty_edges hr habv hbcv hcav hAB hBC hCA
-  apply StarBoundaryCover.private_cellUnion_frontier_not_covered hprivate
+  apply CentralPatch.StarBoundaryCover.private_cellUnion_frontier_not_covered hprivate
     inside {a, b, c} v hv hvout u
   intro j hj
   simp only [Finset.mem_insert, Finset.mem_singleton] at hj
@@ -298,13 +300,13 @@ theorem no_enclosed_region_with_triangle_frontier {n : ℕ}
     {centers : Fin n → Point} {r : ℝ}
     (hr : 0 ≤ r) (hc : covers n centers r) (hprivate : PrivateWitnesses centers r)
     (inside : Finset (Fin n)) {a b c v : Fin n} (hv : v ∈ inside)
-    (hab : UnitDiskVoronoi.VoronoiAdjacent centers a b)
-    (hbc : UnitDiskVoronoi.VoronoiAdjacent centers b c)
-    (hca : UnitDiskVoronoi.VoronoiAdjacent centers c a)
+    (hab : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers a b)
+    (hbc : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers b c)
+    (hca : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers c a)
     (habv : 0 < cross (vsub (centers a) (centers v)) (vsub (centers b) (centers v)))
     (hbcv : 0 < cross (vsub (centers b) (centers v)) (vsub (centers c) (centers v)))
     (hcav : 0 < cross (vsub (centers c) (centers v)) (vsub (centers a) (centers v)))
-    (hfrontier : ∀ y ∈ frontier (StarBoundaryCover.cellUnion centers inside),
+    (hfrontier : ∀ y ∈ frontier (CentralPatch.StarBoundaryCover.cellUnion centers inside),
       ∃ j ∈ ({a, b, c} : Finset (Fin n)), sqDist y (centers j) ≤ r^2) : False := by
   exact enclosed_cellUnion_frontier_obstruction hr hprivate inside hv habv hbcv hcav
     (edgeCircle_of_voronoi_adjacency hc hab)
@@ -319,20 +321,20 @@ theorem no_enclosed_region_with_triangle_cut {n : ℕ}
     {centers : Fin n → Point} {r : ℝ}
     (hr : 0 ≤ r) (hc : covers n centers r) (hprivate : PrivateWitnesses centers r)
     (inside : Finset (Fin n)) {a b c v : Fin n} (hv : v ∈ inside)
-    (hab : UnitDiskVoronoi.VoronoiAdjacent centers a b)
-    (hbc : UnitDiskVoronoi.VoronoiAdjacent centers b c)
-    (hca : UnitDiskVoronoi.VoronoiAdjacent centers c a)
+    (hab : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers a b)
+    (hbc : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers b c)
+    (hca : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers c a)
     (habv : 0 < cross (vsub (centers a) (centers v)) (vsub (centers b) (centers v)))
     (hbcv : 0 < cross (vsub (centers b) (centers v)) (vsub (centers c) (centers v)))
     (hcav : 0 < cross (vsub (centers c) (centers v)) (vsub (centers a) (centers v)))
     (hinterior : ∀ i ∈ inside, i ∉ unitBoundaryCells centers)
     (hcut : ∀ i ∈ inside, ∀ j, j ∉ inside →
-      UnitDiskVoronoi.VoronoiAdjacent centers i j → j ∈ ({a, b, c} : Finset (Fin n))) :
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent centers i j → j ∈ ({a, b, c} : Finset (Fin n))) :
     False := by
   apply no_enclosed_region_with_triangle_frontier hr hc hprivate inside hv
     hab hbc hca habv hbcv hcav
-  exact StarBoundaryCover.cellUnion_frontier_cover_of_adjacency_cut hc
+  exact CentralPatch.StarBoundaryCover.cellUnion_frontier_cover_of_adjacency_cut hc
     inside {a, b, c} hinterior hcut
 
 end
-end DiskCovering.EmptyEdgeTriangle
+end DiskCovering.Geometry.Circle.EmptyEdgeTriangle

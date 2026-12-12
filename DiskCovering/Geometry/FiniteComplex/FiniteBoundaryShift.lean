@@ -9,9 +9,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 turn and the closing owner arc.  This is a relabelling of actual points,
 with no rotation or reflection symmetry premise on those points. -/
 
-namespace DiskCovering.FiniteBoundaryShift
+namespace DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 variable {b : ℕ}
 
@@ -105,4 +105,4 @@ theorem anchorTurn_ordered (start : Fin b) (t : ℕ → ℝ)
       · subst i; exact le_rfl
       · exact (ih (by omega) (by omega)).trans (hstep j (by omega))
 
-end DiskCovering.FiniteBoundaryShift
+end DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift

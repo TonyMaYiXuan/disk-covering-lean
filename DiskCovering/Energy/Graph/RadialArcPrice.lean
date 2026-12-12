@@ -10,9 +10,9 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 /-! Concavity of a priced pair of unequal angular caps, in the near-cap
 coordinate. The cutoff and the two cap radii are parameters. -/
 
-namespace DiskCovering.RadialArcPrice
+namespace DiskCovering.Energy.Graph.RadialArcPrice
 
-open Set SupportCapacity
+open Set DiskCovering.Energy.SupportCapacity
 noncomputable section
 
 def capCos (d R : ℝ) : ℝ := (1 + R^2 - d^2)/(2*R)
@@ -178,7 +178,7 @@ private theorem score_concave {u v cut p : ℝ} (b : Branch u v cut) (hp : 0 ≤
   have hhi := near_inverse b (show cut ∈ Icc (1-u) cut from ⟨b.cut_ge,le_rfl⟩)
   have hS : S ⊆ physicalDomain u :=
     fun _ hx => ⟨hlo.1.1.trans hx.1, hx.2.trans hhi.1.2⟩
-  have hprops := ThirdRadius.radial_properties b.near_pos b.near_lt
+  have hprops := SupportCapacity.ThirdRadius.radial_properties b.near_pos b.near_lt
   have hmono : MonotoneOn (outerRadius u) (physicalDomain u) := by
     intro x hx y hy hxy
     rw [normalized_radius b.near_pos (a := x), normalized_radius b.near_pos (a := y)]
@@ -211,7 +211,7 @@ private theorem score_concave {u v cut p : ℝ} (b : Branch u v cut) (hp : 0 ≤
       _ = (c*Real.arccos (capCos v (outerRadius u x))+
         d*Real.arccos (capCos v (outerRadius u y)))/Real.pi := by ring
       _ ≤ _ := div_le_div_of_nonneg_right h Real.pi_pos.le
-  have hf := (ThirdRadius.concaveOn_capacity (kind := .F) (by simp [ThirdRadius.Admissible])
+  have hf := (SupportCapacity.ThirdRadius.concaveOn_capacity (kind := .F) (by simp [SupportCapacity.ThirdRadius.Admissible])
     b.near_pos b.near_lt).subset hS (convex_Icc _ _)
   have hh := (concaveOn_id (convex_Icc (cap u (1-u)) (cap u cut))).add hfar
   refine (hf.add (hh.smul (by positivity : 0 ≤ p/2))).congr fun a _ => ?_
@@ -228,7 +228,7 @@ private theorem score_at_cap {u v cut p R : ℝ} (b : Branch u v cut)
   unfold score capacity basicCapacity profile
   rw [he]
   congr 3
-  simp only [BasicKind.shift, BasicKind.span]
+  simp only [SupportCapacity.BasicKind.shift, SupportCapacity.BasicKind.span]
   field_simp [b.near_pos.ne', (sub_pos.mpr hR0).ne']
   ring
 
@@ -298,4 +298,4 @@ theorem score_le_bracket {u v cut p R l m h : ℝ} (b : Branch u v cut) (hp : 0 
     (mul_le_mul_of_nonneg_left (add_le_add hnear hfar) hp) (by norm_num)))
 
 end
-end DiskCovering.RadialArcPrice
+end DiskCovering.Energy.Graph.RadialArcPrice

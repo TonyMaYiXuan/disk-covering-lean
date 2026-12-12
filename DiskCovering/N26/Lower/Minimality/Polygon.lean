@@ -7,11 +7,14 @@ public import DiskCovering.N26.Lower.Minimality.FaceAngles
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper_pos workingUpper)
+open Geometry.Basic (cross length length_nonneg)
+open DiskCovering.Proof (NoStrictCover)
 
-open EndpointPrices UnitDiskVoronoi RadialNormalization
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
-open VoronoiStarBudget VoronoiStarArea
+open DiskCovering.N26.Lower.Minimality.EndpointPrices Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,13 +23,13 @@ theorem polygon_row {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     (hL : L ≤ 0)
     (endpt : ∀ {y z : ℝ}, y∈Set.Icc (0:ℝ) (27/20) → z∈Set.Icc (0:ℝ) (27/20) →
       (L:ℝ) ≤ phiAt price y+phiAt price z-Real.sin (y+z)/2) :
-    (L:ℝ)+(price:ℝ)*SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i))) ≤
+    (L:ℝ)+(price:ℝ)*Geometry.Basic.SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i))) ≤
       cross (c (C.owner i)) (c (C.owner (C.next i)))/(2*workingUpper^2) := by
   let p := c (C.owner i)
   let w := c (C.owner (C.next i))
   let u := length p/workingUpper
   let v := length w/workingUpper
-  let δ := SignedAngle.value p w
+  let δ := Geometry.Basic.SignedAngle.value p w
   obtain ⟨y,hy,hya,hyc,hys⟩ := owner_footprint_parameter C h i
   obtain ⟨z,hz,hza,hzc,hzs⟩ := owner_footprint_parameter C h (C.next i)
   let s := footprint y+footprint z
@@ -45,7 +48,7 @@ theorem polygon_row {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     (by simpa using hLR) (by dsimp only [s] at he ⊢; linarith only [he,hE])
   change (L:ℝ)+(price:ℝ)*δ ≤ cross p w/(2*workingUpper^2)
   have hw : cross p w/(2*workingUpper^2)=u*v*Real.sin δ/2 := by
-    rw [SignedAngle.cross_value]
+    rw [Geometry.Basic.SignedAngle.cross_value]
     dsimp [u,v,δ]
     field_simp [workingUpper_pos.ne']
   rw [hw]
@@ -56,11 +59,11 @@ theorem face_le_equilateral {n : ℕ} {c : Fin n → Point} {r : ℝ}
     area f ≤ r^2*A := by
   let ff : IncidentFace c (f.labels 0) := ⟨f,f.labels_mem 0⟩
   let x := faceAngle ff
-  have hx := VectorAngle.angle_mem_Icc (ray₀ ff) (ray₁ ff)
+  have hx := Geometry.Basic.VectorAngle.angle_mem_Icc (ray₀ ff) (ray₁ ff)
   have hsupport := supporting (a := Real.pi/3) ⟨by linarith [Real.pi_pos],le_rfl⟩ hx
   change height x ≤ _ at hsupport
-  have hslope : VoronoiStarArea.slope (Real.pi/3)=0 := by
-    rw [VoronoiStarArea.slope,Real.cos_pi_div_three]
+  have hslope : Geometry.UnitDiskVoronoi.VoronoiStarArea.slope (Real.pi/3)=0 := by
+    rw [Geometry.UnitDiskVoronoi.VoronoiStarArea.slope,Real.cos_pi_div_three]
     norm_num
   have hheight : height (Real.pi/3)=A := by
     rw [height, Real.sin_pi_div_three, Real.cos_pi_div_three]
@@ -71,9 +74,9 @@ theorem face_le_equilateral {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 theorem sum_actual_angles {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     (h : NormalizedCover c workingUpper) :
-    (∑ i, SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i)))) = 2*Real.pi := by
-  have hh := BoundaryCenterWinding.boundary_centers_turn_one C h workingUpper_lt_half
-  simp only [SignedAngle.turn,←Finset.sum_div] at hh
+    (∑ i, Geometry.Basic.SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i)))) = 2*Real.pi := by
+  have hh := Geometry.Radial.BoundaryCenterWinding.boundary_centers_turn_one C h workingUpper_lt_half
+  simp only [Geometry.Basic.SignedAngle.turn,←Finset.sum_div] at hh
   have hw := (div_eq_iff (by positivity : (2*Real.pi) ≠ 0)).mp hh
   linarith
 
@@ -82,7 +85,7 @@ theorem sum_face_upper {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     (∑ i, cross (c (C.owner i)) (c (C.owner (C.next i)))/(2*workingUpper^2)) ≤
       (Fintype.card (VoronoiFace c) : ℝ)*A := by
   have hg := owner_shoelace_eq_faces C h workingUpper_lt_half
-  rw [BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hg
+  rw [Geometry.Radial.BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hg
   · have hsum : (∑ f : VoronoiFace c, area f) ≤
         (Fintype.card (VoronoiFace c) : ℝ)*(workingUpper^2*A) := by
       calc
@@ -101,7 +104,7 @@ theorem sum_face_upper {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
 
 private theorem budget_of_row {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     (h : NormalizedCover c workingUpper) (L p : ℝ)
-    (row : ∀ i, L+p*SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i))) ≤
+    (row : ∀ i, L+p*Geometry.Basic.SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i))) ≤
       cross (c (C.owner i)) (c (C.owner (C.next i)))/(2*workingUpper^2)) :
     (C.count:ℝ)*L + p*(2*Real.pi) ≤ (Fintype.card (VoronoiFace c):ℝ)*A := by
   have hh := (Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => row i)).trans (sum_face_upper C h)
@@ -111,7 +114,7 @@ private theorem budget_of_row {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle
 theorem face_count_eq {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     (h : NormalizedCover c workingUpper) :
     Fintype.card (VoronoiFace c)+C.count+2 = 2*n := by
-  have hh := BoundaryFaceOrientation.face_count C h workingUpper_lt_half
+  have hh := Geometry.Radial.BoundaryFaceOrientation.face_count C h workingUpper_lt_half
   simpa only [VoronoiFace,Fintype.card_coe] using hh
 
 theorem area_bounds : 0 ≤ A ∧ A ≤ (129904:ℝ)/100000 := by
@@ -164,7 +167,7 @@ theorem owner_bound_fixed {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c)
     rw [Real.sin_arcsin (by norm_num [workingUpper]) (by norm_num [workingUpper])] at hs
     rw [show Real.pi/13 = Real.pi*(1/13 : ℝ) by ring] at hs
     exact (not_le_of_gt cap_lt_sin_thirteenth) hs
-  apply UnitDiskVoronoi.RadialArcCapacity.boundary_count_gt C h workingUpper_lt_half 13
+  apply Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity.boundary_count_gt C h workingUpper_lt_half 13
   norm_num; linarith
 
 /-- A strict cover by at most 24 sites is impossible at the same fixed comparison cap. -/
@@ -172,11 +175,11 @@ theorem noStrictCover_at_most_twenty_four {n : ℕ} (hn : n ≤ 24) :
     NoStrictCover n workingUpper := by
   intro c r hc hr
   obtain ⟨ρ,moved,_,hρ,cov,normalized,_⟩ :=
-    CapRadialTransport.prepare_fixed hc hr (by norm_num [workingUpper])
+    Geometry.Radial.CapRadialTransport.prepare_fixed hc hr (by norm_num [workingUpper])
   obtain ⟨C⟩ := boundaryCycle_exists normalized workingUpper_lt_half
   have hi := nine_le_interior_count cov hρ
   have hb := owner_bound_fixed C normalized
-  have hsum := TwoLayerBoundaryCount.boundary_card_add_interior_card moved
+  have hsum := Geometry.Rod.TwoLayerBoundaryCount.boundary_card_add_interior_card moved
   have he := C.count_eq_boundary_card
   have hcase : C.count=14 ∨ C.count=15 := by omega
   rcases hcase with h14|h15
@@ -184,4 +187,4 @@ theorem noStrictCover_at_most_twenty_four {n : ℕ} (hn : n ≤ 24) :
   · exact exclude_fifteen_at_24 C normalized hn h15
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

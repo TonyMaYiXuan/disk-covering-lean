@@ -5,33 +5,35 @@ public import DiskCovering.Energy.Analytic.RadialBoundaryArcBounds
 
 @[expose] public section
 
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Root (U U_lt_quarter boundarySineLo boundary_sine_check gapCap gapCap_pos upperRadiusQ)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
 open scoped BigOperators
 
 theorem U_lt_boundary_sine : U < Real.sin (Real.pi * (gapCap : ℝ)) := by
-  exact RadialStrictVoronoiCover.radius_lt_sin_of_check boundary_sine_check
+  exact Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check boundary_sine_check
     (by norm_num [upperRadiusQ, boundarySineLo])
 
 namespace StrictVoronoiCover
 
 variable (D : StrictVoronoiCover)
 
-theorem arc_lt_gapCap (i : Fin D.B) : D.arc i < (gapCap : ℝ) :=
-  D.arc_lt_of_radius_lt_sin gapCap_pos.le
+theorem arc_lt_gapCap (i : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i < (gapCap : ℝ) :=
+  (Energy.Analytic.RadialStrictVoronoiCover.arc_lt_of_radius_lt_sin D) gapCap_pos.le
     (D.rho_lt.trans U_lt_boundary_sine) i
 
 theorem thirteen_le_boundary : 13 ≤ D.B :=
-  D.boundary_count_gt (k := 12) gapCap_pos.le D.arc_lt_gapCap
+  (Energy.Analytic.RadialStrictVoronoiCover.boundary_count_gt D (k := 12)) gapCap_pos.le D.arc_lt_gapCap
     (by norm_num [gapCap])
 
 noncomputable abbrev I : ℕ := D.interiorSites.card
 
 theorem boundary_add_interior : D.B + D.I = D.m :=
-  RadialStrictVoronoiCover.boundary_add_interior D
+  Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D
 
 theorem boundary_add_eight_le : D.B + 8 ≤ D.m := by
-  have h := TwoLayerBoundaryCount.boundary_add_eight_le
+  have h := Geometry.Rod.TwoLayerBoundaryCount.boundary_add_eight_le
     D.covering D.rho_lt U_lt_quarter
   rw [D.boundary_count]
   exact h
@@ -70,4 +72,4 @@ theorem fifteen_owner_counts (hB : D.B = 15) : D.m = 23 ∧ D.I = 8 := by
   omega
 
 end StrictVoronoiCover
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

@@ -1,13 +1,14 @@
 module
 
-public import DiskCovering.N13.Lower.Metric.Physical
+public import DiskCovering.N13.Lower.Energy.Physical
 public import DiskCovering.Geometry.Basic.OrthogonalPhase
 
 @[expose] public section
 
-namespace DiskCovering.N13.OrbitTransport
+namespace DiskCovering.N13.Lower.Classification.OrbitTransport
+open Geometry.Basic (length vsub)
 
-open DiskCovering.N13.Metric DiskCovering.N13.Reduction DiskCovering.UnitDiskVoronoi
+open DiskCovering.N13.Lower.Energy.Metric DiskCovering.N13.Lower.Classification.Reduction Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi
 
 /-- The cut is the old *switch* sent to switch zero. For a reflection, old
 owner cut+1 becomes owner zero. This one-place offset preserves both rods. -/
@@ -61,20 +62,20 @@ noncomputable def Chart.phase {b : Nat} (a : Chart b) (u : Nat → ℝ) (i : Nat
     else 1+u (a.cut.val+i-b)-u a.cut.val
 
 noncomputable def Chart.transform {b : Nat} (a : Chart b) (u : Nat → ℝ) (p : Point) : Point :=
-  if a.reflected then rotatePoint (u a.cut.val) (OrthogonalPhase.reflect p)
+  if a.reflected then rotatePoint (u a.cut.val) (Geometry.Basic.OrthogonalPhase.reflect p)
   else rotatePoint (-u a.cut.val) p
 
 theorem transform_distance {b : Nat} (a : Chart b) (u : Nat → ℝ) (p q : Point) :
     length (vsub (a.transform u p) (a.transform u q)) = length (vsub p q) := by
-  apply BoundaryPhase.length_vsub_eq_of_sqDist_eq
+  apply Geometry.Radial.BoundaryPhase.length_vsub_eq_of_sqDist_eq
   cases h : a.reflected
-  · simp only [Chart.transform,h,Bool.false_eq_true,ite_false,BoundaryPhase.sqDist_rotatePoint]
-  · simp only [Chart.transform,h,ite_true,BoundaryPhase.sqDist_rotatePoint,OrthogonalPhase.reflect_distance]
+  · simp only [Chart.transform,h,Bool.false_eq_true,ite_false,Geometry.Radial.BoundaryPhase.sqDist_rotatePoint]
+  · simp only [Chart.transform,h,ite_true,Geometry.Radial.BoundaryPhase.sqDist_rotatePoint,Geometry.Basic.OrthogonalPhase.reflect_distance]
 
 theorem transform_anchor {b : Nat} (a : Chart b) (u : Nat → ℝ) (i : Nat) :
     a.transform u (boundaryPoint (u (a.switch i))) = boundaryPoint (a.phase u i) := by
-  have rotate (t : ℝ) : OrthogonalPhase.reflect (boundaryPoint t) = boundaryPoint (-t) := by
-    simp [OrthogonalPhase.reflect,boundaryPoint,Real.cos_neg,Real.sin_neg]
+  have rotate (t : ℝ) : Geometry.Basic.OrthogonalPhase.reflect (boundaryPoint t) = boundaryPoint (-t) := by
+    simp [Geometry.Basic.OrthogonalPhase.reflect,boundaryPoint,Real.cos_neg,Real.sin_neg]
   cases hh : a.reflected
   · simp only [Chart.transform,Chart.phase,Chart.switch,hh,Bool.false_eq_true,ite_false,
       rotatePoint_boundaryPoint]
@@ -266,4 +267,4 @@ theorem transport_radius {b : Nat} {old fresh : List Triple} (P : Physical b old
     (hface : ∀ f ∈ fresh, relabeledFace label f ∈ old) :
     (transport P start reverse label hboundary hface).rho = P.rho := rfl
 
-end DiskCovering.N13.OrbitTransport
+end DiskCovering.N13.Lower.Classification.OrbitTransport

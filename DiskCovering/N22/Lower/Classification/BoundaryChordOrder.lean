@@ -2,125 +2,7 @@ module
 
 public import DiskCovering.N22.Lower.Classification.BoundaryChordCapacity
 public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.Analytic.GapSimplex
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.ConvexFrontierConnected
-meta import DiskCovering.Geometry.CentralPatch.DiskRayCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensAngle
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensTransport
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.ArcOwnerRadius
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLink
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkDegree
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkLists
-meta import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
-meta import DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
-meta import DiskCovering.Proof.Obstruction.SixDiskObstruction
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
-meta import DiskCovering.Geometry.Rod.AngularHolonomy
-meta import DiskCovering.Geometry.Rod.AngularSegment
-meta import DiskCovering.Geometry.Rod.CycleWindingTransport
-meta import DiskCovering.Geometry.Rod.PositiveCycle
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.DirectedBoundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiAngularCycle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiBoundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiCarrier
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiWinding
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OrientedFaces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAngularCancellation
-meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N22.Lower.Classification.ActualCapacity
-meta import DiskCovering.N22.Lower.Classification.ActualRadialResources
-meta import DiskCovering.N22.Lower.Classification.AngularArcPartition
-meta import DiskCovering.N22.Lower.Classification.AngularBoundary
-meta import DiskCovering.N22.Lower.Classification.BoundaryBounds
 meta import DiskCovering.N22.Lower.Classification.BoundaryChordCapacity
-meta import DiskCovering.N22.Lower.Classification.FaceSides
-meta import DiskCovering.N22.Lower.Classification.IIIBoundary
-meta import DiskCovering.N22.Lower.Classification.MarkedCapacity
-meta import DiskCovering.N22.Lower.Classification.OriginRoles
-meta import DiskCovering.N22.Lower.Classification.OwnerFanCapacity
-meta import DiskCovering.N22.Lower.Classification.RealVoronoi
-meta import DiskCovering.N22.Lower.Classification.SupportMultiplicity
-meta import DiskCovering.N22.Lower.Compact.Residual.RectanglePrimitives
-meta import DiskCovering.N22.Lower.Geometry.CircleFootprintCaps
-meta import DiskCovering.N22.Lower.Residual.B15
-meta import DiskCovering.N22.Lower.Residual.BallEndpoint
-meta import DiskCovering.N22.Lower.Residual.CountClassification
-meta import DiskCovering.N22.Lower.Residual.IncidentOwnerBound
-meta import DiskCovering.N22.Lower.Residual.MarkedCounts
-meta import DiskCovering.N22.Lower.Residual.MarkedLines
-meta import DiskCovering.N22.Lower.Residual.MarkedPointCertificate
-meta import DiskCovering.N22.Lower.Residual.RadialFootprint
-meta import DiskCovering.N22.Lower.Residual.RoleConsumers
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarLines
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
-meta import DiskCovering.N22.Lower.Residual.ScalarReduction
-meta import DiskCovering.N22.Root.Radius
 meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 
 @[expose] public section
@@ -131,9 +13,10 @@ responsibility arcs.  The finite checks concern only rotations of thirteen
 or fourteen labels.  The chord, common point and arc budget are geometric.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -201,7 +84,7 @@ def ownerWindow (i : Fin D.B) (count : ℕ) : Finset (Fin D.B) :=
   Finset.univ.image (fun k : Fin count => D.ownerAdvance i k.val)
 
 def ownerWindowSum (i : Fin D.B) (count : ℕ) : ℝ :=
-  ∑ k∈Finset.range count,D.arc (D.ownerAdvance i k)
+  ∑ k∈Finset.range count,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.ownerAdvance i k)
 
 def liftedBoundaryTurn (i : Fin D.B) (k : ℕ) : ℝ :=
   D.boundary.turns i.castSucc+D.ownerWindowSum i k
@@ -223,9 +106,9 @@ theorem ownerWindow_card (hb : D.B=13 ∨ D.B=14)
 
 theorem ownerWindow_sum_eq (hb : D.B=13 ∨ D.B=14)
     (i : Fin D.B) {count : ℕ} (hc : count≤D.B) :
-    (∑ o∈D.ownerWindow i count,D.arc o)=D.ownerWindowSum i count := by
+    (∑ o∈D.ownerWindow i count,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=D.ownerWindowSum i count := by
   rw [ownerWindow,Finset.sum_image]
-  · exact Fin.sum_univ_eq_sum_range (fun k => D.arc (D.ownerAdvance i k)) count
+  · exact Fin.sum_univ_eq_sum_range (fun k => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.ownerAdvance i k)) count
   · intro a _ b _ hab
     exact D.ownerAdvance_injective_before hb i hc hab
 
@@ -233,7 +116,7 @@ theorem ownerWindowSum_nonneg (i : Fin D.B) (count : ℕ) :
     0≤D.ownerWindowSum i count := by
   apply Finset.sum_nonneg
   intro k _
-  exact (D.arc_pos _).le
+  exact ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le
 
 theorem ownerWindowSum_upper (i : Fin D.B) (count : ℕ) :
     D.ownerWindowSum i count≤(count:ℝ)*(boundaryArcCap:ℝ) := by
@@ -244,7 +127,7 @@ theorem ownerWindowSum_upper (i : Fin D.B) (count : ℕ) :
 
 theorem ownerWindowSum_lower (hb : D.B=13 ∨ D.B=14)
     (i : Fin D.B) {count : ℕ} (hc : count≤D.B) :
-    1-((D.B-count:ℕ):ℝ)*Residual.arcCap≤D.ownerWindowSum i count := by
+    1-((D.B-count:ℕ):ℝ)*DiskCovering.N22.Lower.Residual.arcCap≤D.ownerWindowSum i count := by
   have h := D.fan_selected_arc_lower (D.ownerWindow i count)
   rw [D.ownerWindow_card hb i hc,D.ownerWindow_sum_eq hb i hc] at h
   exact h
@@ -255,7 +138,7 @@ theorem ownerWindowSum_lower (hb : D.B=13 ∨ D.B=14)
 
 theorem liftedBoundaryTurn_succ (i : Fin D.B) (k : ℕ) :
     D.liftedBoundaryTurn i (k+1)=
-      D.liftedBoundaryTurn i k+D.arc (D.ownerAdvance i k) := by
+      D.liftedBoundaryTurn i k+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.ownerAdvance i k) := by
   simp [liftedBoundaryTurn,ownerWindowSum,Finset.sum_range_succ,add_assoc]
 
 theorem liftedBoundaryTurn_point (i : Fin D.B) (k : ℕ) :
@@ -265,10 +148,10 @@ theorem liftedBoundaryTurn_point (i : Fin D.B) (k : ℕ) :
   | zero => simp
   | succ k ih =>
       rw [D.liftedBoundaryTurn_succ,D.ownerAdvance_succ]
-      have h := boundaryPoint_add_eq ih (D.arc (D.ownerAdvance i k))
+      have h := boundaryPoint_add_eq ih ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.ownerAdvance i k))
       have he : D.boundary.turns (D.ownerAdvance i k).castSucc+
-          D.arc (D.ownerAdvance i k)=D.boundary.turns (D.ownerAdvance i k).succ := by
-        dsimp [RadialStrictVoronoiCover.arc]
+          (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.ownerAdvance i k)=D.boundary.turns (D.ownerAdvance i k).succ := by
+        dsimp [Energy.Analytic.RadialStrictVoronoiCover.arc]
         ring
       rw [he] at h
       exact h.trans (D.boundary.switch_eq_next_start (D.ownerAdvance i k))
@@ -278,10 +161,10 @@ theorem liftedBoundaryTurn_end (i : Fin D.B) (k : ℕ) :
       boundaryPoint (D.boundary.turns (D.ownerAdvance i k).succ) := by
   rw [D.liftedBoundaryTurn_succ]
   have h := boundaryPoint_add_eq (D.liftedBoundaryTurn_point i k)
-    (D.arc (D.ownerAdvance i k))
+    ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.ownerAdvance i k))
   have he : D.boundary.turns (D.ownerAdvance i k).castSucc+
-      D.arc (D.ownerAdvance i k)=D.boundary.turns (D.ownerAdvance i k).succ := by
-    dsimp [RadialStrictVoronoiCover.arc]
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.ownerAdvance i k)=D.boundary.turns (D.ownerAdvance i k).succ := by
+    dsimp [Energy.Analytic.RadialStrictVoronoiCover.arc]
     ring
   rwa [he] at h
 
@@ -314,8 +197,8 @@ theorem thirteen_chord_window_steps (hB : D.B=13) (i : Fin D.B)
   have hrest : D.B-(d+1)≤10 := by omega
   have hrestR : ((D.B-(d+1):ℕ):ℝ)≤10 := by exact_mod_cast hrest
   have hm := mul_le_mul_of_nonneg_right hrestR
-    (show 0≤Residual.arcCap by norm_num [Residual.arcCap])
-  norm_num [Residual.arcCap,chordArcCap] at hu hl hm
+    (show 0≤DiskCovering.N22.Lower.Residual.arcCap by norm_num [DiskCovering.N22.Lower.Residual.arcCap])
+  norm_num [DiskCovering.N22.Lower.Residual.arcCap,chordArcCap] at hu hl hm
   linarith
 
 theorem fourteen_chord_window_steps (hB : D.B=14) (i : Fin D.B)
@@ -328,8 +211,8 @@ theorem fourteen_chord_window_steps (hB : D.B=14) (i : Fin D.B)
   have hrest : D.B-(d+1)≤10 := by omega
   have hrestR : ((D.B-(d+1):ℕ):ℝ)≤10 := by exact_mod_cast hrest
   have hm := mul_le_mul_of_nonneg_right hrestR
-    (show 0≤Residual.arcCap by norm_num [Residual.arcCap])
-  norm_num [Residual.arcCap,chordArcCap] at hu hl hm
+    (show 0≤DiskCovering.N22.Lower.Residual.arcCap by norm_num [DiskCovering.N22.Lower.Residual.arcCap])
+  norm_num [DiskCovering.N22.Lower.Residual.arcCap,chordArcCap] at hu hl hm
   linarith
 
 /-- B=13 has no nonboundary owner-owner chord. -/
@@ -386,4 +269,4 @@ end StrictVoronoiCover
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

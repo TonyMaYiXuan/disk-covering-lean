@@ -17,9 +17,10 @@ four-step case is excluded by its actual five-owner footprint and the
 once-counted scalar resource theorem.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles Fin.NatCast
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles Fin.NatCast
 open scoped BigOperators
 noncomputable section
 
@@ -100,7 +101,7 @@ variable {v : Fin D.m} {r : Bool} {a b : Fin D.B} (F : D.AnnulusRoot v r a b)
 
 theorem step_bounds : 1≤F.step ∧ F.step≤3 := by
   unfold step
-  split_ifs <;> exact RootCap.step_bounds _
+  split_ifs <;> exact DiskCovering.N21.Lower.Classification.StrictVoronoiCover.RootCap.step_bounds _
 
 end AnnulusRoot
 
@@ -123,16 +124,16 @@ theorem b14_root_cap_support (hR : R≤(upperRadius : ℝ))
   have harc := (D.short_outer_block_bound hR f ha hb hshort).1
   cases E with
   | edge he =>
-      refine ⟨by norm_num [RootCap.step],?_⟩
+      refine ⟨by norm_num [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.RootCap.step],?_⟩
       intro h
-      norm_num [RootCap.step] at h
+      norm_num [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.RootCap.step] at h
   | triangle q hq he =>
       let cap : C.ThreeOwnerCap := {
         first:=a,face:=q,
         face_eq:=by simpa [capSite,capIndex] using hq,
         arc_bound:=by simpa [he,capIndex] using harc }
       have hs := C.b14_three_cap_endpoints_supported hR hB hk cap
-      refine ⟨by norm_num [RootCap.step],fun _=>⟨hs.1,?_⟩⟩
+      refine ⟨by norm_num [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.RootCap.step],fun _=>⟨hs.1,?_⟩⟩
       simpa [cap,he,capIndex] using hs.2
   | quadrilateral q t hdiag he =>
       let cap : C.FourOwnerCap := {
@@ -151,7 +152,7 @@ theorem physical_offset_pair (i : Fin C.cycle.length) (a b : ℕ)
     (N.fanOwner i a,N.fanOwner i b)∈C.fanEdges hR hBs i := by
   apply (C.mem_fanEdges hR hBs i _ _).mpr
   rw [N.fan_eq]
-  exact FanPath.pair_map hab (N.fanOwner i)
+  exact DiskCovering.N21.Lower.Classification.FanPath.pair_map hab (N.fanOwner i)
 
 private theorem annulus_root_cap_support (hradius : R ≤ (upperRadius : ℝ))
     (hB : D.B = 14) (hk : C.cycle.length = 6)
@@ -192,7 +193,7 @@ theorem b14_nonunit_root_step_two (hB : D.B=14) (hk : C.cycle.length=6)
     have hl := congrArg List.length hwhole
     rw [N.fan_eq,List.length_map] at hl
     exact hl
-  have habs := FanPath.two_offsets_of_length hlength
+  have habs := DiskCovering.N21.Lower.Classification.FanPath.two_offsets_of_length hlength
     (N.offsets_first i) (N.offsets_last i) hab
   have he := N.root_step i a b hab
   omega
@@ -217,7 +218,7 @@ theorem b14_three_fan_faces (hB : D.B=14) (hk : C.cycle.length=6)
     ∃ f : D.Face,f.val={C.cycle.vertex i,
       D.boundary.owner (N.fanOwner i t.val),
       D.boundary.owner (N.fanOwner i (t.val+1))} := by
-  have hp := FanPath.unit_pairs (N.offsets i) (N.offsets_first i) (N.offsets_last i)
+  have hp := DiskCovering.N21.Lower.Classification.FanPath.unit_pairs (N.offsets i) (N.offsets_first i) (N.offsets_last i)
     (N.b14_long_fan_unit hB hk i (by omega)) (Nat.zero_le t.val) (by omega : t.val<N.step i)
   exact ⟨(N.root i t.val (t.val+1) hp).face,N.actual_root_face i t.val (t.val+1) hp⟩
 
@@ -240,20 +241,20 @@ theorem b14_four_offsets_mem (hB : D.B=14) (hk : C.cycle.length=6)
     | cons a xs =>
         have ha : a=0 := by simpa [he] using hf
         simp [ha]
-  · have hp := FanPath.unit_pairs (N.offsets i) (N.offsets_first i) (N.offsets_last i)
+  · have hp := DiskCovering.N21.Lower.Classification.FanPath.unit_pairs (N.offsets i) (N.offsets_first i) (N.offsets_last i)
       (N.b14_long_fan_unit hB hk i (by omega)) (Nat.zero_le (t.val-1))
       (by have := t.isLt;omega : t.val-1<N.step i)
     have he : t.val-1+1=t.val := by omega
     rw [he] at hp
-    exact (AnnulusPathBoundary.endpoints_mem
-      ((AnnulusPathBoundary.mem_edges _ _ _).mpr hp)).2
+    exact (DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.endpoints_mem
+      ((DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.mem_edges _ _ _).mpr hp)).2
 
 end MixedAnnulusNormalForm
 
 private def fourOwnerBlockProp (n : ℕ) [NeZero n] : Prop :=
     ∀ (a : Fin n) (r : Bool),
-      (if r then OuterCapGeometry.block (a+(if r then -(4 : Fin n) else 4)) a
-        else OuterCapGeometry.block a (a+(if r then -(4 : Fin n) else 4)))=
+      (if r then DiskCovering.N21.Lower.Classification.OuterCapGeometry.block (a+(if r then -(4 : Fin n) else 4)) a
+        else DiskCovering.N21.Lower.Classification.OuterCapGeometry.block a (a+(if r then -(4 : Fin n) else 4)))=
       Finset.univ.image (fun t : Fin 5=>a+
         (if r then -(t.val : Fin n) else (t.val : Fin n)))
 
@@ -314,13 +315,13 @@ theorem b14_actual_step_le_three (hR : R≤(upperRadius : ℝ))
   have haE : a∈E := by
     change a∈D.fanBlock A.reversed a b
     cases A.reversed
-    · exact OuterCapGeometry.left_mem a b
-    · exact OuterCapGeometry.right_mem b a
+    · exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.left_mem a b
+    · exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.right_mem b a
   have hbE : b∈E := by
     change b∈D.fanBlock A.reversed a b
     cases A.reversed
-    · exact OuterCapGeometry.right_mem a b
-    · exact OuterCapGeometry.left_mem b a
+    · exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.right_mem a b
+    · exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.left_mem b a
   have haS : a∈C.supportOwners := (C.mem_supportOwners a).mpr ⟨C.fanPrev i,rfl⟩
   have hbS : b∈C.supportOwners := (C.mem_supportOwners b).mpr ⟨i,rfl⟩
   have heq : E∩C.supportOwners={a,b} := by
@@ -333,9 +334,9 @@ theorem b14_actual_step_le_three (hR : R≤(upperRadius : ℝ))
   have hab : a≠b := by
     intro he
     have hd := A.step_eq_cyclic_distance i
-    change A.step i=if A.reversed then OuterCapGeometry.cyclicStep b a
-      else OuterCapGeometry.cyclicStep a b at hd
-    rw [he,OuterCapGeometry.cyclicStep_zero,ite_self] at hd
+    change A.step i=if A.reversed then DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep b a
+      else DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep a b at hd
+    rw [he,DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep_zero,ite_self] at hd
     omega
   have hselected : (E∩C.supportOwners).card=2 := by rw [heq];simp [hab]
   have hE : E.card=5 := by
@@ -347,4 +348,4 @@ theorem b14_actual_step_le_three (hR : R≤(upperRadius : ℝ))
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

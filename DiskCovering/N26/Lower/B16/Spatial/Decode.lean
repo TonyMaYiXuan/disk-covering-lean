@@ -4,11 +4,13 @@ public import DiskCovering.N26.Lower.B16.Spatial.Axes
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Spatial
-open B16Ring B16Uniform Candidate CompactData Classification Classification.Uniform
+namespace DiskCovering.N26.Lower.B16.Spatial.Residual.B16Spatial
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Ring.Residual.B16Ring Uniform.Residual.B16Uniform DiskCovering.N26.Lower.Candidate Exact.Certificate.CompactStream DiskCovering.N26.Lower.Classification Classification.Uniform
 
 def readAxis : Reader Axis := fun c => do
-  let (k,c) ← index 48 c
+  let (k,c) ← DiskCovering.N26.Lower.Residual.index 48 c
   return (axes k,c)
 
 def readConstraint : Reader (Constraint × Nat) := fun c => do
@@ -16,20 +18,20 @@ def readConstraint : Reader (Constraint × Nat) := fun c => do
   let (w,c) ← readNat c
   match tag with
   | 0 | 1 => do
-    let (i,c) ← index 16 c
+    let (i,c) ← DiskCovering.N26.Lower.Residual.index 16 c
     let (d,c) ← readAxis c
     return ((.rod (.edgePin i (tag==1)) d,w),c)
   | 2 => do
-    let (i,c) ← index 34 c
-    let (v,c) ← index 26 c
+    let (i,c) ← DiskCovering.N26.Lower.Residual.index 34 c
+    let (v,c) ← DiskCovering.N26.Lower.Residual.index 26 c
     let (d,c) ← readAxis c
     return ((.rod (.corner i v) d,w),c)
   | 3 => do
-    let (i,c) ← index 16 c
+    let (i,c) ← DiskCovering.N26.Lower.Residual.index 16 c
     let (d,c) ← readAxis c
     return ((.unit i d,w),c)
   | 4 => do
-    let (i,c) ← index 16 c
+    let (i,c) ← DiskCovering.N26.Lower.Residual.index 16 c
     let (m,c) ← readInt c
     let (h,c) ← readNat c
     let (s,c) ← readInt c
@@ -40,7 +42,7 @@ def readConstraint : Reader (Constraint × Nat) := fun c => do
   | _ => none
 
 def readJob : Reader Job := fun c => do
-  let (ps,c) ← readList (index 16) c
+  let (ps,c) ← readList (DiskCovering.N26.Lower.Residual.index 16) c
   let (rows,c) ← readArray readConstraint c
   return (⟨ps,rows⟩,c)
 
@@ -58,4 +60,4 @@ theorem decoded_sound {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (src : Paylo
     have mem : j∈l := by simpa [jobs,h] using member
     exact job_excludes j T cap (List.all_eq_true.mp all _ mem)
 
-end DiskCovering.N26.Residual.B16Spatial
+end DiskCovering.N26.Lower.B16.Spatial.Residual.B16Spatial

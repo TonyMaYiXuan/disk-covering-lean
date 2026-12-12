@@ -7,9 +7,9 @@ public import DiskCovering.Geometry.Radial.RadialBoundaryAdjacency
 
 /-! Integer lifts of cyclic anchor turns, independent of finite window checks. -/
 
-namespace DiskCovering.N18.Classification.Census.PhysicalAngleBase
+namespace DiskCovering.N18.Lower.Classification.Census.PhysicalAngleBase
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 noncomputable section
 
 
@@ -60,8 +60,8 @@ theorem liftTurn_step {B : Nat} (hB : 0<B) (theta : Fin B → ℝ) (z : Int) :
 
 theorem boundaryPoint_liftTurn {B : Nat} (hB : 0<B) (theta : Fin B → ℝ) (z : Int) :
     boundaryPoint (liftTurn hB theta z)=boundaryPoint (theta (cyclicIndex B hB z)) :=
-  RadialBoundaryAdjacency.boundaryPoint_int_shift _ _
+  Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency.boundaryPoint_int_shift _ _
 
 
 end
-end DiskCovering.N18.Classification.Census.PhysicalAngleBase
+end DiskCovering.N18.Lower.Classification.Census.PhysicalAngleBase

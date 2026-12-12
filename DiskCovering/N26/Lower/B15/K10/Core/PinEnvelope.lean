@@ -6,7 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15TenCore.PinEnvelope
+namespace DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore.PinEnvelope
 
 structure Pin where
   mid : ℚ
@@ -22,9 +22,9 @@ def Pin.tangentError (p : Pin) : ℚ := (7*p.width)^3/6 + 3*eps
 
 def Pin.check (p : Pin) : Bool :=
   decide (0≤p.width ∧ p.width≤1/2) &&
-    (RationalTrig50.checkCosPi (2*p.mid) ⟨p.cx-eps,p.cx+eps⟩ &&
-    (RationalTrig50.checkSinPi (2*p.mid) ⟨p.sy-eps,p.sy+eps⟩ &&
-     RationalTrig50.checkCosPi (2*p.width) ⟨p.floor,1⟩))
+    (Exact.Interval.RationalTrig50.checkCosPi (2*p.mid) ⟨p.cx-eps,p.cx+eps⟩ &&
+    (Exact.Interval.RationalTrig50.checkSinPi (2*p.mid) ⟨p.sy-eps,p.sy+eps⟩ &&
+     Exact.Interval.RationalTrig50.checkCosPi (2*p.width) ⟨p.floor,1⟩))
 
 private theorem rounding_product {a b x e : ℝ} (h : |a-b| ≤ e) (hx : |x|≤1) :
     -e ≤ (a-b)*x ∧ (a-b)*x ≤ e := by
@@ -58,9 +58,9 @@ theorem Pin.rowsWith (p : Pin) (rate : ℚ) (slope : 2*Real.pi≤(rate:ℝ)) (ok
   let a := 2*Real.pi*u
   let z := u-(p.mid:ℝ)
   let d := 2*Real.pi*z
-  have cv := RationalTrig50.checkCosPi_sound hc
-  have sv := RationalTrig50.checkSinPi_sound hs
-  have fv := (RationalTrig50.checkCosPi_sound hf).1
+  have cv := Exact.Interval.RationalTrig50.checkCosPi_sound hc
+  have sv := Exact.Interval.RationalTrig50.checkSinPi_sound hs
+  have fv := (Exact.Interval.RationalTrig50.checkCosPi_sound hf).1
   change ((p.cx-eps:ℚ):ℝ)≤_ ∧ _≤((p.cx+eps:ℚ):ℝ) at cv
   change ((p.sy-eps:ℚ):ℝ)≤_ ∧ _≤((p.sy+eps:ℚ):ℝ) at sv
   change (p.floor:ℝ)≤Real.cos (Real.pi*((2*p.width:ℚ):ℝ)) at fv
@@ -129,4 +129,4 @@ theorem Pin.rows (p : Pin) (ok : p.check=true) {u : ℝ}
       (p.sy:ℝ)*x-(p.cx:ℝ)*y+(tau:ℝ)*z ≤ (p.tangentError:ℝ)) :=
   p.rowsWith 7 (by norm_num; linarith only [Real.pi_lt_d2]) ok hd
 
-end DiskCovering.N26.Residual.B15TenCore.PinEnvelope
+end DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore.PinEnvelope

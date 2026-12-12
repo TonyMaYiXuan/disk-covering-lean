@@ -12,10 +12,12 @@ table.  Finite cancellation transfers the actual circle's positive winding
 to an actual triangle, then its own three vectors supply positive weights.
 -/
 
-namespace DiskCovering.N19.Classification.OriginFace
+namespace DiskCovering.N19.Lower.Classification.OriginFace
+open DiskCovering.Geometry.Rod (orient)
+open DiskCovering.Geometry.Basic (cross length sqNorm_pos)
 
-open DiskCovering.N19.Model UnitDiskVoronoi TwoLayerBoundaryCount
-open VoronoiFaceOrientation FiniteBoundaryIntegral FiniteDirectedCycles
+open DiskCovering.N19.Lower.Classification.Model DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -37,47 +39,47 @@ theorem sites_cross_ne {ρ : ℝ} (raw : RawCircle ρ)
   simpa only [orientation, cross, sub_zero] using raw.origin_off_lines i j hij
 
 theorem inner_turn_positive {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I) :
-    0 < ∑ f ∈ CentralPatchBoundary.faces raw.sites (interiorSites raw.sites),
+    0 < ∑ f ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.faces raw.sites (interiorSites raw.sites),
       ∑ e ∈ directedEdges (positiveTriangle f),
-        SignedAngle.turn (raw.sites e.1) (raw.sites e.2) := by
+        DiskCovering.Geometry.Basic.SignedAngle.turn (raw.sites e.1) (raw.sites e.2) := by
   classical
-  let fs := CentralPatchBoundary.faces raw.sites (interiorSites raw.sites)
+  let fs := DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.faces raw.sites (interiorSites raw.sites)
   let edges := fun f : VoronoiFace raw.sites => directedEdges (positiveTriangle f)
   let weight := fun e : Fin (raw.B + raw.I) × Fin (raw.B + raw.I) =>
-    SignedAngle.turn (raw.sites e.1) (raw.sites e.2)
+    DiskCovering.Geometry.Basic.SignedAngle.turn (raw.sites e.1) (raw.sites e.2)
   have hunique : ∀ f ∈ fs, ∀ g ∈ fs, ∀ e, e ∈ edges f → e ∈ edges g → f = g := by
     intro f _ g _ e hf hg
-    exact directed_edge_unique (RawGeometry.normalized raw) f g e hf hg
+    exact directed_edge_unique (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) f g e hf hg
   have hanti : ∀ e ∈ allEdges fs edges, weight e + weight e.swap = 0 := by
     intro e he
     obtain ⟨f, _hf, hef⟩ := Finset.mem_biUnion.mp he
-    obtain ⟨_, _, _, _, hne, _⟩ := directed_edge_owners (RawGeometry.normalized raw) f hef
-    exact PositiveCycle.turn_antisymm_of_origin_generic raw.origin_off_lines hne
+    obtain ⟨_, _, _, _, hne, _⟩ := directed_edge_owners (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) f hef
+    exact DiskCovering.N19.Lower.Classification.PositiveCycle.turn_antisymm_of_origin_generic raw.origin_off_lines hne
   have hcancel := sum_faces_eq_boundary fs edges weight hunique hanti
-  have hrim : (∑ e ∈ CentralPatchBoundary.rim raw.sites (interiorSites raw.sites),
+  have hrim : (∑ e ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim raw.sites (interiorSites raw.sites),
       weight e) = ∑ j : Fin raw.k,
-        SignedAngle.turn (raw.cycleNode j) (raw.cycleNode (raw.next j)) := by
-    rw [InnerTopology.rim_complete raw hall, SimpleCycle.edges,
-      Finset.sum_image (RawGeometry.cycle raw).edge_map_injective.injOn]
+        DiskCovering.Geometry.Basic.SignedAngle.turn (raw.cycleNode j) (raw.cycleNode (raw.next j)) := by
+    rw [DiskCovering.N19.Lower.Classification.InnerTopology.rim_complete raw hall, DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle.edges,
+      Finset.sum_image (DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw).edge_map_injective.injOn]
     apply Finset.sum_congr rfl
     intro j _
-    change SignedAngle.turn (raw.sites (raw.cycleSiteIndex j))
+    change DiskCovering.Geometry.Basic.SignedAngle.turn (raw.sites (raw.cycleSiteIndex j))
         (raw.sites (raw.cycleSiteIndex (finRotate raw.k j))) =
-      SignedAngle.turn (raw.sites (raw.cycleSiteIndex j))
+      DiskCovering.Geometry.Basic.SignedAngle.turn (raw.sites (raw.cycleSiteIndex j))
         (raw.sites (raw.cycleSiteIndex (raw.next j)))
-    rw [RawGeometry.next_eq_rotate raw j]
+    rw [DiskCovering.N19.Lower.Classification.RawGeometry.next_eq_rotate raw j]
   have hturn (j : Fin raw.k) :
-      SignedAngle.turn (raw.cycleNode j) (raw.cycleNode (raw.next j)) =
-        AngleIncrement.signedIncrement (raw.cycleNode j) (raw.cycleNode (raw.next j)) /
+      DiskCovering.Geometry.Basic.SignedAngle.turn (raw.cycleNode j) (raw.cycleNode (raw.next j)) =
+        DiskCovering.Geometry.Basic.AngleIncrement.signedIncrement (raw.cycleNode j) (raw.cycleNode (raw.next j)) /
           (2 * Real.pi) := by
-    change SignedAngle.turn (raw.sites (raw.cycleSiteIndex j))
+    change DiskCovering.Geometry.Basic.SignedAngle.turn (raw.sites (raw.cycleSiteIndex j))
         (raw.sites (raw.cycleSiteIndex (raw.next j))) =
-      AngleIncrement.signedIncrement (raw.sites (raw.cycleSiteIndex j))
+      DiskCovering.Geometry.Basic.AngleIncrement.signedIncrement (raw.sites (raw.cycleSiteIndex j))
         (raw.sites (raw.cycleSiteIndex (raw.next j))) / (2 * Real.pi)
-    rw [SignedAngle.turn, AngleIncrement.signed_value_eq_increment
+    rw [DiskCovering.Geometry.Basic.SignedAngle.turn, DiskCovering.Energy.SupportCapacity.AngleIncrement.signed_value_eq_increment
       (sites_length_pos raw (raw.cycleSiteIndex j))
       (sites_length_pos raw (raw.cycleSiteIndex (raw.next j)))]
-  have hc : (∑ j : Fin raw.k, SignedAngle.turn (raw.cycleNode j)
+  have hc : (∑ j : Fin raw.k, DiskCovering.Geometry.Basic.SignedAngle.turn (raw.cycleNode j)
       (raw.cycleNode (raw.next j))) = (raw.winding : ℝ) := by
     simp_rw [hturn]
     rw [← Finset.sum_div]
@@ -87,12 +89,12 @@ theorem inner_turn_positive {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.
     have hcycle : (∑ j : Fin raw.k, Complex.arg
         (toComplex (raw.cycleNode (raw.next j)) / toComplex (raw.cycleNode j))) =
         2 * Real.pi * (raw.winding : ℝ) := by
-      simpa only [RawCircle.cycleNode, RawCircle.cycleSiteIndex, RawCircle.next] using raw.cycle_turn
+      simpa only [Model.RawCircle.cycleNode, Model.RawCircle.cycleSiteIndex, Model.RawCircle.next] using raw.cycle_turn
     rw [hcycle]
     field_simp [Real.pi_ne_zero]
   change 0 < ∑ f ∈ fs, ∑ e ∈ edges f, weight e
   rw [hcancel]
-  change 0 < ∑ e ∈ CentralPatchBoundary.rim raw.sites (interiorSites raw.sites), weight e
+  change 0 < ∑ e ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim raw.sites (interiorSites raw.sites), weight e
   rw [hrim, hc]
   exact_mod_cast raw.winding_pos
 
@@ -105,53 +107,53 @@ theorem origin_face {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I) :
           l₃ * (raw.sites f.2.2).2 = 0 := by
   classical
   have hpositive := inner_turn_positive raw hall
-  have hex : ∃ f ∈ CentralPatchBoundary.faces raw.sites (interiorSites raw.sites),
+  have hex : ∃ f ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.faces raw.sites (interiorSites raw.sites),
       0 < ∑ e ∈ directedEdges (positiveTriangle f),
-        SignedAngle.turn (raw.sites e.1) (raw.sites e.2) := by
+        DiskCovering.Geometry.Basic.SignedAngle.turn (raw.sites e.1) (raw.sites e.2) := by
     by_contra! hn
     have hnonpos := Finset.sum_nonpos hn
     linarith
   obtain ⟨f, hf, hft⟩ := hex
   let t := positiveTriangle f
-  have ht := positiveTriangle_valid (RawGeometry.normalized raw) f
+  have ht := positiveTriangle_valid (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) f
   have hab := ht.1.1
   have hbc := ht.2.1.1
   have hca := ht.2.2.1
-  have hturn : 0 < SignedAngle.value (raw.sites t.a) (raw.sites t.b) +
-      SignedAngle.value (raw.sites t.b) (raw.sites t.c) +
-      SignedAngle.value (raw.sites t.c) (raw.sites t.a) := by
-    have hs : 0 < (SignedAngle.value (raw.sites t.a) (raw.sites t.b) +
-        SignedAngle.value (raw.sites t.b) (raw.sites t.c) +
-        SignedAngle.value (raw.sites t.c) (raw.sites t.a)) / (2 * Real.pi) := by
-      simpa [t, directedEdges, SignedAngle.turn, hab, hbc, hca,
+  have hturn : 0 < DiskCovering.Geometry.Basic.SignedAngle.value (raw.sites t.a) (raw.sites t.b) +
+      DiskCovering.Geometry.Basic.SignedAngle.value (raw.sites t.b) (raw.sites t.c) +
+      DiskCovering.Geometry.Basic.SignedAngle.value (raw.sites t.c) (raw.sites t.a) := by
+    have hs : 0 < (DiskCovering.Geometry.Basic.SignedAngle.value (raw.sites t.a) (raw.sites t.b) +
+        DiskCovering.Geometry.Basic.SignedAngle.value (raw.sites t.b) (raw.sites t.c) +
+        DiskCovering.Geometry.Basic.SignedAngle.value (raw.sites t.c) (raw.sites t.a)) / (2 * Real.pi) := by
+      simpa [t, directedEdges, DiskCovering.Geometry.Basic.SignedAngle.turn, hab, hbc, hca,
         Ne.symm hab, Ne.symm hbc, Ne.symm hca, Prod.mk.injEq, add_assoc, ← add_div]
         using hft
     exact (div_pos_iff_of_pos_right (by positivity : 0 < 2 * Real.pi)).mp hs
-  obtain ⟨lam, hlam, hsum, hx, hy⟩ := TriangleOriginWinding.positive_turn_barycentric
+  obtain ⟨lam, hlam, hsum, hx, hy⟩ := DiskCovering.N19.Lower.Geometry.TriangleOriginWinding.positive_turn_barycentric
     (sites_nonzero raw t.a) (sites_nonzero raw t.b) (sites_nonzero raw t.c)
     (sites_cross_ne raw hab) (sites_cross_ne raw hbc) (sites_cross_ne raw hca) hturn
-  have hmem : FaceTable.triple f ∈ innerFaces raw.faces := by
-    rw [RawGeometry.faces_eq raw, FaceTable.innerFaces_image (RawGeometry.interior_iff raw)]
+  have hmem : DiskCovering.N19.Lower.Classification.FaceTable.triple f ∈ innerFaces raw.faces := by
+    rw [DiskCovering.N19.Lower.Classification.RawGeometry.faces_eq raw, DiskCovering.N19.Lower.Classification.FaceTable.innerFaces_image (DiskCovering.N19.Lower.Classification.RawGeometry.interior_iff raw)]
     exact Finset.mem_image.mpr ⟨f, hf, rfl⟩
   have h0 := hlam 0
   have h1 := hlam 1
   have h2 := hlam 2
   simp [Fin.sum_univ_succ] at hsum hx hy
-  refine ⟨FaceTable.triple f, hmem, ?_⟩
+  refine ⟨DiskCovering.N19.Lower.Classification.FaceTable.triple f, hmem, ?_⟩
   by_cases hp : 0 < orient (raw.sites (f.labels 0)) (raw.sites (f.labels 1))
       (raw.sites (f.labels 2))
   · simp only [t, positiveTriangle, ite_eq_left hp] at hx hy
     exact ⟨lam 0, lam 1, lam 2, h0, h1, h2,
       by simpa only [add_assoc] using hsum,
-      by simpa only [FaceTable.triple, add_assoc] using hx,
-      by simpa only [FaceTable.triple, add_assoc] using hy⟩
+      by simpa only [DiskCovering.N19.Lower.Classification.FaceTable.triple, add_assoc] using hx,
+      by simpa only [DiskCovering.N19.Lower.Classification.FaceTable.triple, add_assoc] using hy⟩
   · simp only [t, positiveTriangle, ite_eq_right hp] at hx hy
     refine ⟨lam 0, lam 2, lam 1, h0, h2, h1, ?_, ?_, ?_⟩
     · linarith only [hsum]
-    · dsimp [FaceTable.triple]
+    · dsimp [DiskCovering.N19.Lower.Classification.FaceTable.triple]
       linarith only [hx]
-    · dsimp [FaceTable.triple]
+    · dsimp [DiskCovering.N19.Lower.Classification.FaceTable.triple]
       linarith only [hy]
 
 end
-end DiskCovering.N19.Classification.OriginFace
+end DiskCovering.N19.Lower.Classification.OriginFace

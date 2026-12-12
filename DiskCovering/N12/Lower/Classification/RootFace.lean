@@ -9,13 +9,15 @@ counts.  Its third vertex, and the boundary/interior dichotomy, are not
 additional hypotheses.  Subsequent deletion/gluing theorems must preserve
 these same face and vertex identities. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.N12.Metric
+open DiskCovering.N12.Lower.Energy.Metric
 
 noncomputable section
 
 namespace LegalDisk
+open Geometry.Basic (length)
 
 variable {B I : ℕ} {fs : List Face} (D : LegalDisk B I fs)
 include D
@@ -128,4 +130,4 @@ theorem root_third_dichotomy :
 
 end LegalDisk
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

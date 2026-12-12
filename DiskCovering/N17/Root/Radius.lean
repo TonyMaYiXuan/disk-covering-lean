@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Real.Sqrt
 
 /-! The original 81-variable root and its radius. -/
 
-namespace DiskCovering.N17
+namespace DiskCovering.N17.Root
 
 noncomputable section
 
@@ -33,4 +33,4 @@ theorem exactRoot_spec (h : ∃ z, RootSpec z) : RootSpec exactRoot := by
 abbrev RootIdentityGoal : Prop := ∃! z, RootSpec z
 
 end
-end DiskCovering.N17
+end DiskCovering.N17.Root

@@ -4,23 +4,23 @@ public import DiskCovering.N25.Lower.B16.Angular.Branches
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Roles
+namespace DiskCovering.N25.Lower.B16.Roles
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 
-instance : NeZero B16CoreData.actual.size :=
-  ⟨by rw [B16CoreData.actual_size]; decide⟩
+instance : NeZero Classification.B16CoreData.actual.size :=
+  ⟨by rw [Classification.B16CoreData.actual_size]; decide⟩
 
-abbrev Row := Fin B16CoreData.actual.size
+abbrev Row := Fin Classification.B16CoreData.actual.size
 abbrev Mark := Option (Fin 8)
 
 def decodeMark (d : Fin 9) : Mark := if h : d.val<8 then some ⟨d.val,h⟩ else none
 
-def faces (r : Row) := B16CoreModel.catalogFaces B16CoreData.actual r
+def faces (r : Row) := Classification.B16CoreModel.catalogFaces Classification.B16CoreData.actual r
 
 def triangle (r : Row) (s : Fin 8) (a b c : Nat) : Prop :=
-  {(CatalogPlacement.offset s a).val,(CatalogPlacement.offset s b).val,
-    (CatalogPlacement.offset s c).val}∈faces r
+  {(Classification.B16CandidateSource.CatalogPlacement.offset s a).val,(Classification.B16CandidateSource.CatalogPlacement.offset s b).val,
+    (Classification.B16CandidateSource.CatalogPlacement.offset s c).val}∈faces r
 
 def long (r : Row) (s : Fin 8) : Prop :=
   (triangle r s 0 1 2 ∧ triangle r s 0 2 3) ∨
@@ -32,7 +32,7 @@ def ear (r : Row) (i : Fin 8) : Prop :=
 
 inductive Route where
   | pocket (s : Fin 8)
-  | bypass (d : Fin 8) (f : B16CoreModel.Face)
+  | bypass (d : Fin 8) (f : Classification.B16CoreModel.Face)
   | angular (k : Fin 22)
   | planar
   | wheel
@@ -50,9 +50,9 @@ def PlaneRole (r : Row) (m : Mark) : Prop :=
 
 def Valid (r : Row) (m : Mark) : Route → Prop
   | .pocket s => long r s
-  | .bypass d f => m=some d ∧ B16CoreModel.faceVertices f∈faces r ∧
-      (previousShell d).val∈B16CoreModel.faceVertices f ∧ (nextShell d).val∈B16CoreModel.faceVertices f
-  | .angular k => m=(Angular.spec k).2 ∧ ∀ i∈(Angular.spec k).1, ear r i
+  | .bypass d f => m=some d ∧ Classification.B16CoreModel.faceVertices f∈faces r ∧
+      (previousShell d).val∈Classification.B16CoreModel.faceVertices f ∧ (nextShell d).val∈Classification.B16CoreModel.faceVertices f
+  | .angular k => m=(DiskCovering.N25.Lower.B16.Angular.spec k).2 ∧ ∀ i∈(DiskCovering.N25.Lower.B16.Angular.spec k).1, ear r i
   | .planar => PlaneRole r m
   | .wheel => r=21
 
@@ -60,8 +60,8 @@ instance (r : Row) (m : Mark) (route : Route) : Decidable (Valid r m route) := b
   cases route <;> dsimp only [Valid,long,triangle,ear,PlaneRole] <;> infer_instance
 
 def Good (r : Row) (d : Fin 9) (e : Entry) : Prop :=
-  CatalogPlacement.Stabilizes r e.shift e.reverse ∧
-    e.mark.map (CatalogPlacement.move e.shift e.reverse)=decodeMark d ∧ Valid r e.mark e.route
+  Classification.B16CandidateSource.CatalogPlacement.Stabilizes r e.shift e.reverse ∧
+    e.mark.map (Classification.B16CandidateSource.CatalogPlacement.move e.shift e.reverse)=decodeMark d ∧ Valid r e.mark e.route
 
 instance (r : Row) (d : Fin 9) (e : Entry) : Decidable (Good r d e) := by
   dsimp only [Good]
@@ -69,11 +69,11 @@ instance (r : Row) (d : Fin 9) (e : Entry) : Decidable (Good r d e) := by
 
 /-- The five remaining plane sources and the wheel are the only actual
 frames not contradicted by the local signed-turn prices. -/
-def Remaining {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n}
+def Remaining {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n}
     (P : CatalogPlacement C hB frame) : Prop :=
   (∃ m : Mark,PlaneRole P.row m ∧ P.repeats=m.toList.toFinset) ∨ P.row=21
 
-theorem locate {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n}
+theorem locate {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n}
     (P : CatalogPlacement C hB frame) (lookup : Row → Fin 9 → Entry)
     (checked : ∀ r d, Good r d (lookup r d)) : ∃ Q : CatalogPlacement C hB frame, Remaining Q := by
   classical
@@ -85,8 +85,8 @@ theorem locate {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n
   obtain ⟨d,hm⟩ := input
   let e := lookup P.row d
   obtain ⟨hs,moved,hvalid⟩ := checked P.row d
-  change CatalogPlacement.Stabilizes P.row e.shift e.reverse at hs
-  change e.mark.map (CatalogPlacement.move e.shift e.reverse)=decodeMark d at moved
+  change Classification.B16CandidateSource.CatalogPlacement.Stabilizes P.row e.shift e.reverse at hs
+  change e.mark.map (Classification.B16CandidateSource.CatalogPlacement.move e.shift e.reverse)=decodeMark d at moved
   change Valid P.row e.mark e.route at hvalid
   let Q := P.reframe e.shift e.reverse hs
   have qmark : Q.repeats=e.mark.toList.toFinset :=
@@ -102,11 +102,11 @@ theorem locate {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n
   | angular k =>
     rw [ht] at hvalid
     obtain ⟨hk,ears⟩ := hvalid
-    have hp : Q.Profile (Angular.spec k).1 (Angular.spec k).2 := by
+    have hp : Q.Profile (DiskCovering.N25.Lower.B16.Angular.spec k).1 (DiskCovering.N25.Lower.B16.Angular.spec k).2 := by
       refine ⟨ears,?_⟩
       rw [qmark,hk]
-      cases (Angular.spec k).2 <;> simp
-    exact (Angular.impossible Q ⟨k,hp⟩).elim
+      cases (DiskCovering.N25.Lower.B16.Angular.spec k).2 <;> simp
+    exact (DiskCovering.N25.Lower.B16.Angular.impossible Q ⟨k,hp⟩).elim
   | planar =>
     rw [ht] at hvalid
     exact ⟨Q,Or.inl ⟨_,hvalid,qmark⟩⟩
@@ -114,4 +114,4 @@ theorem locate {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n
     rw [ht] at hvalid
     exact ⟨Q,Or.inr hvalid⟩
 
-end DiskCovering.N25.B16.Roles
+end DiskCovering.N25.Lower.B16.Roles

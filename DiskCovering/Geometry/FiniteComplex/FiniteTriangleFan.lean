@@ -12,7 +12,7 @@ boundary contains a Hamiltonian ring is necessarily a triangulated fan.
 The three states of each triangle record absence and the two orientations;
 edge multiplicity and oriented boundary coefficients are checked exactly. -/
 
-namespace DiskCovering.FiniteTriangleFan
+namespace DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 
 open scoped BigOperators
 open Function
@@ -113,4 +113,4 @@ theorem ringInput4_isFan (state : Fin 4 → Fin 3)
     simpa only [Equiv.symm_apply_apply] using ringInput4_gate (finFunctionFinEquiv state)
   exact hg h
 
-end DiskCovering.FiniteTriangleFan
+end DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan

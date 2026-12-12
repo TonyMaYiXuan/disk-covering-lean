@@ -2,12 +2,14 @@ module
 
 public import DiskCovering.N24.Lower.B14.ShellArea
 public import DiskCovering.Geometry.Radial.BoundaryCenterWinding
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14
-open UnitDiskVoronoi VoronoiStarBudget VoronoiPositiveStar
+namespace DiskCovering.N24.Lower.B14
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiPositiveStar
 open scoped BigOperators
 
 /-- A face term or a joint capacity for the two original triangles sharing
@@ -81,9 +83,9 @@ theorem actual_stars {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   exact fun i _ => congrArg (fun x => p i*x) (angle_sum_eq_two_pi D.normalizedCover (inside i))
 
 theorem physical_owner_turn {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) :
-    (∑ i : Fin D.B, (2*Real.pi)*SignedAngle.turn (D.center (D.boundary.owner i))
+    (∑ i : Fin D.B, (2*Real.pi)*Geometry.Basic.SignedAngle.turn (D.center (D.boundary.owner i))
       (D.center (D.boundary.owner (D.boundary.next i)))) = 2*Real.pi := by
-  rw [← Finset.mul_sum,BoundaryCenterWinding.boundary_centers_turn_one D.boundary D.normalizedCover D.rho_half,mul_one]
+  rw [← Finset.mul_sum,Geometry.Radial.BoundaryCenterWinding.boundary_centers_turn_one D.boundary D.normalizedCover D.rho_half,mul_one]
 
 /-- Soundness of the actual integer ledger. The first geometric inequality
 charges the original interior faces or common-edge pairs; the second charges
@@ -97,7 +99,7 @@ theorem leafCheck_sound {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (faceCapacity : inner*scale ≤ (faceTotal tab q : ℝ))
     (ownerCapacity :
       ((ordinaryTotal tab q + capAdjustment tab q : ℤ) : ℝ) +
-        C*((∑ j : Fin D.B,(2*Real.pi)*SignedAngle.turn (D.center (D.boundary.owner j))
+        C*((∑ j : Fin D.B,(2*Real.pi)*Geometry.Basic.SignedAngle.turn (D.center (D.boundary.owner j))
             (D.center (D.boundary.owner (D.boundary.next j))))*scale) ≤ outer*scale)
     (balance : outer + pricedStars D sites p ≤ inner)
     (priceBounds : ∀ j, -(p j*(2*Real.pi))*scale ≤ (tab.unary (q.index j) : ℝ))
@@ -115,4 +117,4 @@ theorem leafCheck_sound {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   push_cast at ownerCapacity negativeR
   nlinarith only [faceCapacity,ownerCapacity,hbalance,hcharges,circleBound,negativeR]
 
-end DiskCovering.N24.B14
+end DiskCovering.N24.Lower.B14

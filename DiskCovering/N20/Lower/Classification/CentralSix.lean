@@ -5,48 +5,8 @@ public import DiskCovering.Geometry.Circle.CircleSampleCount
 public import DiskCovering.Exact.Interval.RationalTrigBounds
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialNormalization
 meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
+meta import DiskCovering.Geometry.Circle.CircleSampleCount
 
 @[expose] public section
 
@@ -59,9 +19,10 @@ support-circle assumption, area approximation or finite sampling of centers
 is used in this theorem.
 -/
 
-namespace DiskCovering.N20.Classification.CentralSix
+namespace DiskCovering.N20.Lower.Classification.CentralSix
+open Geometry.Basic (dot sqDist_eq sqNorm sqNorm_nonneg unitDisk_iff)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 def sigmaQ : ℚ := 591/1000
@@ -70,9 +31,9 @@ def sampleTurn (k : ℕ) : ℚ := (k : ℚ)/89
 /-- Only the 89 possible angular differences are evaluated, not 89² pairs. -/
 def check : Bool := (List.range 89).all fun k =>
   (if 18 ≤ k ∧ k ≤ 71 then
-    RationalTrig.checkCosTurn (sampleTurn k) (-1) (37/125) else true) &&
+    Exact.Interval.RationalTrig.checkCosTurn (sampleTurn k) (-1) (37/125) else true) &&
   (if 16 ≤ k ∧ k ≤ 73 then
-    RationalTrig.checkCosTurn (sampleTurn k) (-1) (107/250) else true)
+    Exact.Interval.RationalTrig.checkCosTurn (sampleTurn k) (-1) (107/250) else true)
 
 theorem actual_check : check = true := by native_decide
 
@@ -160,18 +121,18 @@ theorem ordinary_cos_bound {k : ℕ} (hlo : 18 ≤ k) (hhi : k ≤ 71) :
   have hk : k ∈ List.range 89 := List.mem_range.mpr (by omega)
   have h := List.all_eq_true.mp actual_check k hk
   have hh := (Bool.and_eq_true_iff.mp h).1
-  have hc : RationalTrig.checkCosTurn (sampleTurn k) (-1) (37/125) = true := by
+  have hc : Exact.Interval.RationalTrig.checkCosTurn (sampleTurn k) (-1) (37/125) = true := by
     simpa only [ite_eq_left (show 18 ≤ k ∧ k ≤ 71 from ⟨hlo,hhi⟩)] using hh
-  simpa [sampleTurn] using (RationalTrig.cosTurnBounds_sound _ _ _ hc).2
+  simpa [sampleTurn] using (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc).2
 
 theorem origin_cos_bound {k : ℕ} (hlo : 16 ≤ k) (hhi : k ≤ 73) :
     Real.cos (2*Real.pi*((k : ℝ)/89)) ≤ 107/250 := by
   have hk : k ∈ List.range 89 := List.mem_range.mpr (by omega)
   have h := List.all_eq_true.mp actual_check k hk
   have hh := (Bool.and_eq_true_iff.mp h).2
-  have hc : RationalTrig.checkCosTurn (sampleTurn k) (-1) (107/250) = true := by
+  have hc : Exact.Interval.RationalTrig.checkCosTurn (sampleTurn k) (-1) (107/250) = true := by
     simpa only [ite_eq_left (show 16 ≤ k ∧ k ≤ 73 from ⟨hlo,hhi⟩)] using hh
-  simpa [sampleTurn] using (RationalTrig.cosTurnBounds_sound _ _ _ hc).2
+  simpa [sampleTurn] using (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc).2
 
 theorem point_distance_of_cos {i j : ℕ} {b : ℝ} (hij : i ≤ j)
     (hcos : Real.cos (2*Real.pi*(((j-i : ℕ) : ℝ)/89)) ≤ b) :
@@ -256,7 +217,7 @@ theorem served_card_le_eighteen (c : Point) {r : ℝ}
       have hfar := ordinary_far_distance hij (by omega) (by omega)
       have hiDist := (Finset.mem_filter.mp hi).2
       have hjDist := (Finset.mem_filter.mp hj).2
-      have hsame := CircleSampleCount.same_disk_distance hiDist hjDist
+      have hsame := Geometry.Circle.CircleSampleCount.same_disk_distance hiDist hjDist
       norm_num [sigma,sigmaQ] at hrsq
       linarith
 
@@ -322,4 +283,4 @@ theorem six_le_of_cover {n : ℕ} {c : Fin n → Point} {r : ℝ}
   omega
 
 end
-end DiskCovering.N20.Classification.CentralSix
+end DiskCovering.N20.Lower.Classification.CentralSix

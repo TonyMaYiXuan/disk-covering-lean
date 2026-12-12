@@ -6,13 +6,13 @@ public import DiskCovering.Geometry.Circle.CircleIntersection
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius)
+open DiskCovering.N23.Root.Internal (radius)
 
 /-! One physical realization for the root, upper cover, and candidate network.
 Indices 0..22 are the original centers; 23..45 are the original active-face
 witnesses; 46..60 are the original counterclockwise switching anchors. -/
 
-namespace DiskCovering.N23
+namespace DiskCovering.N23.Root
 
 noncomputable abbrev centersAt : Root.Vector → Fin 23 → Point := Root.Program.centerAt
 noncomputable abbrev faceWitnessAt : Root.Vector → Fin 23 → Point := Root.Program.faceWitnessAt
@@ -26,7 +26,31 @@ def outerOrder : Fin 15 → Fin 23 :=
   ![18,8,11,15,17,10,21,22,20,14,12,16,13,9,19]
 
 def reflectedCenter : Fin 23 → Fin 23 :=
-  ![1,0,2,4,3,7,6,5,9,8,14,13,17,11,10,16,15,12,19,18,21,20,22]
+  fun i =>
+  match i.val with
+  | 0 => 1
+  | 1 => 0
+  | 2 => 2
+  | 3 => 4
+  | 4 => 3
+  | 5 => 7
+  | 6 => 6
+  | 7 => 5
+  | 8 => 9
+  | 9 => 8
+  | 10 => 14
+  | 11 => 13
+  | 12 => 17
+  | 13 => 11
+  | 14 => 10
+  | 15 => 16
+  | 16 => 15
+  | 17 => 12
+  | 18 => 19
+  | 19 => 18
+  | 20 => 21
+  | 21 => 20
+  | _ => 22
 
 noncomputable def realizationAt (z : Root.Vector) (i : Fin 61) : Point :=
   if h : i.val < 23 then centersAt z ⟨i.val,h⟩
@@ -70,4 +94,4 @@ theorem origin_point (z : Root.Vector) : pointAt z 61 = (0,0) := by
 
 theorem centers_radius_identity : radius = Root.exactRoot 0 := rfl
 
-end DiskCovering.N23
+end DiskCovering.N23.Root

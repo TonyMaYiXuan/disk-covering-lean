@@ -9,8 +9,9 @@ on the complete physical arc interval. Its second derivative has an
 explicit positive remainder following from T^2+2Tk>15. This retains the
 large radial curvature near the physical arc endpoint; no decimal fit,
 radial mesh, derivative gate or joint-capacity concavity is assumed. -/
-namespace DiskCovering.N23.Geometry.RadialIncrementRoot
-open SupportCapacity
+namespace DiskCovering.N23.Lower.Geometry.RadialIncrementRoot
+open Root (U U_pos upperRadiusQ)
+open Energy.SupportCapacity
 noncomputable section
 
 def value (a : ℝ) : ℝ:=Real.sqrt (radialT U a-3)
@@ -57,37 +58,37 @@ theorem ratio_lower {T k : ℝ} (hT : 3≤T)
 
 theorem actual_ratio_lower {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     (1 : ℝ)<2*(radialT U a-3)*radialRatio (radialT U a) (radialK U a) := by
-  obtain ⟨_,_,hT,_,_,hrel⟩:=EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
-  obtain ⟨hk0,hk1,_⟩:=EarCurvature.radial_interior ha
+  obtain ⟨_,_,hT,_,_,hrel⟩:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
+  obtain ⟨hk0,hk1,_⟩:=DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha
   have hmass : 15<(radialT U a)^2+2*radialT U a*radialK U a := by
     rw [←hrel]
-    norm_num [EarCurvatureData.massQ,upperRadiusQ]
+    norm_num [DiskCovering.N23.Lower.Geometry.EarCurvatureData.massQ,upperRadiusQ]
   exact ratio_lower hT.le hk0 hk1 hmass
 
 theorem value_pos {a : ℝ} (ha : a∈physicalDomain U) : 0<value a := by
   unfold value
-  exact Real.sqrt_pos.mpr (by linarith only [(EarCurvature.closed_radial ha).2.2.1])
+  exact Real.sqrt_pos.mpr (by linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1])
 
 theorem value_square {a : ℝ} (ha : a∈physicalDomain U) :
     (value a)^2=radialT U a-3 := by
-  exact Real.sq_sqrt (by linarith only [(EarCurvature.closed_radial ha).2.2.1])
+  exact Real.sq_sqrt (by linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1])
 
 theorem continuous_value : Continuous value := by
   exact ((continuous_radialT U).sub continuous_const).sqrt
 
 theorem hasDerivAt_value {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
     HasDerivAt value (first a) a := by
-  have hT:=(EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
-  have hd:=(SupportCapacity.hasDerivAt_radialT U_pos.ne'
-    (EarCurvature.radicand_pos ha)).sub_const 3
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
+  have hd:=(Energy.SupportCapacity.hasDerivAt_radialT U_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)).sub_const 3
   exact hd.sqrt (by linarith only [hT])
 
 theorem hasDerivAt_first {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
     HasDerivAt first (second a) a := by
   have hv:=value_pos ⟨ha.1,ha.2.le⟩
   have hs:=value_square ⟨ha.1,ha.2.le⟩
-  have hF:=SupportCapacity.hasDerivAt_radialFirst U_pos.ne'
-    (EarCurvature.radicand_pos ha)
+  have hF:=Energy.SupportCapacity.hasDerivAt_radialFirst U_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
   have hd:=hF.div ((hasDerivAt_value ha).const_mul 2)
     (show 2*value a≠0 by positivity)
   convert hd using 1 <;> try rfl
@@ -98,9 +99,9 @@ theorem hasDerivAt_first {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
 
 theorem second_pos {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) : 0<second a := by
   have hratio:=actual_ratio_lower ha
-  have hF:=(EarCurvature.radial_interior ha).2.2
+  have hF:=(DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).2.2
   have hpay:=mul_lt_mul_of_pos_right hratio (sq_pos_of_pos hF)
-  have hR:=EarCurvature.radialSecond_eq_ratio ha
+  have hR:=DiskCovering.N23.Lower.Geometry.EarCurvature.radialSecond_eq_ratio ha
   have hnum : 0<2*(radialT U a-3)*radialSecond U a-(radialFirst U a)^2 := by
     rw [hR]
     nlinarith only [hpay]
@@ -155,4 +156,4 @@ theorem midpoint_lower {a b : ℝ} (ha : a∈physicalDomain U) (hb : b∈physica
   linarith only [h]
 
 end
-end DiskCovering.N23.Geometry.RadialIncrementRoot
+end DiskCovering.N23.Lower.Geometry.RadialIncrementRoot

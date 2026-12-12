@@ -6,7 +6,8 @@ public import DiskCovering.N16.Configuration
 
 /-! Contacts and regularity for the original construction coordinates. -/
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Root
+open Geometry.Basic (sqNorm)
 
 open DiskCovering.N16.Root
 noncomputable section
@@ -96,4 +97,4 @@ theorem import_Q_contacts (root : ExactRoot) (hr : ImportRegular root) :
 
 
 end
-end DiskCovering.N16
+end DiskCovering.N16.Root

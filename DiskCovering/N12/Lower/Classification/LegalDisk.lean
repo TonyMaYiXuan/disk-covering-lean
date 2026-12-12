@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N12.Lower.Metric.Catalog
+public import DiskCovering.N12.Lower.Energy.Catalog
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 
@@ -10,9 +10,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 All connectivity statements retain the complete face set and full links.
 No table membership or numerical count appears in `LegalDisk`. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.N12.Metric
+open DiskCovering.N12.Lower.Energy.Metric
 
 def faceVertices (f : Face) : Finset ℕ := {f.a, f.b, f.c}
 
@@ -95,4 +96,4 @@ structure LegalDisk (B I : ℕ) (fs : List Face) : Prop where
   links_connected : ∀ v : Fin (B+I), (linkGraph (B+I) fs v).Connected
   euler_faces : fs.length + B + 2 = 2*(B+I)
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

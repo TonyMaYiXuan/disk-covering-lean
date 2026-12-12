@@ -15,13 +15,13 @@ public import DiskCovering.N25.Lower.B15.ShellChord.Plane.Angles
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.ShellChord.Plane.Block020
+namespace DiskCovering.N25.Lower.B15.ShellChord.Plane.Block020
 
 theorem actual_check : ((fun q : ℚ => decide (q≤0))) ((-24739305216464812660485613380409543644423/357630931502423181766610125000000000000000)) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
 section
@@ -73,57 +73,57 @@ theorem bound0 : False := by
   have lo68 : -radiusAt P 11 ≤ 0 := by linarith only [(radiusAt_bounds P 11).1]
   have hi70 : radiusAt P 13 ≤ 5 := by linarith only [(radiusAt_bounds P 13).2]
   have lo72 : -radiusAt P 15 ≤ 0 := by linarith only [(radiusAt_bounds P 15).1]
-  have z := (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block000.row0 P domain) (by norm_num : (0 : ℝ) ≤ (664608601/10000000)))
-      (mul_le_mul_of_nonneg_left (Block000.row39 P domain) (by norm_num : (0 : ℝ) ≤ (186056769/5000000))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block000.row85 P domain) (by norm_num : (0 : ℝ) ≤ (188242291/2500000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block001.row87 P domain) (by norm_num : (0 : ℝ) ≤ (12090779/10000000)))
-      (mul_le_mul_of_nonneg_left (Block001.row103 P domain) (by norm_num : (0 : ℝ) ≤ (765059943/10000000))))))
-      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block001.row119 P domain) (by norm_num : (0 : ℝ) ≤ (771614719/10000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block001.row135 P domain) (by norm_num : (0 : ℝ) ≤ (328678659/5000000)))
-      (mul_le_mul_of_nonneg_left (Block001.row137 P domain) (by norm_num : (0 : ℝ) ≤ (114257401/10000000)))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block001.row151 P domain) (by norm_num : (0 : ℝ) ≤ (154258947/2000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block002.row167 P domain) (by norm_num : (0 : ℝ) ≤ (154258947/2000000)))
-      (mul_le_mul_of_nonneg_left (Block002.row183 P domain) (by norm_num : (0 : ℝ) ≤ (782195019/10000000)))))))
-      (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block002.row199 P domain) (by norm_num : (0 : ℝ) ≤ (782195019/10000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block002.row215 P domain) (by norm_num : (0 : ℝ) ≤ (98160771/1250000)))
-      (mul_le_mul_of_nonneg_left (Block003.row229 P domain) (by norm_num : (0 : ℝ) ≤ (413172631/10000000)))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block003.row261 P domain) (by norm_num : (0 : ℝ) ≤ (186056769/5000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block004.row446 P domain) (by norm_num : (0 : ℝ) ≤ (186056769/5000000)))
-      (mul_le_mul_of_nonneg_left (Block010.row464 P domain) (by norm_num : (0 : ℝ) ≤ (31547341/5000000))))))
-      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block010.row584 P domain) (by norm_num : (0 : ℝ) ≤ (31547341/5000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block010.row738 P domain) (by norm_num : (0 : ℝ) ≤ (8824549/2000000)))
-      (mul_le_mul_of_nonneg_left (Block010.row827 P domain) (by norm_num : (0 : ℝ) ≤ (1332487/5000000)))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block010.row828 P domain) (by norm_num : (0 : ℝ) ≤ (16639783/2000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block010.row836 P domain) (by norm_num : (0 : ℝ) ≤ (12481127/10000000)))
-      (mul_le_mul_of_nonneg_left (Block010.row884 P domain) (by norm_num : (0 : ℝ) ≤ (12481127/10000000))))))))
-      (add_le_add (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block010.row939 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block010.row987 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
-      (mul_le_mul_of_nonneg_left (Block010.row1041 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block010.row1089 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block010.row1144 P domain) (by norm_num : (0 : ℝ) ≤ (85679/78125)))
-      (mul_le_mul_of_nonneg_left (Block011.row1192 P domain) (by norm_num : (0 : ℝ) ≤ (85679/78125))))))
-      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block011.row1247 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block011.row1295 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
-      (mul_le_mul_of_nonneg_left (Block011.row1352 P domain) (by norm_num : (0 : ℝ) ≤ (31547341/5000000)))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block011.row1578 P domain) (by norm_num : (0 : ℝ) ≤ (33979481/10000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block019.row1586 P domain) (by norm_num : (0 : ℝ) ≤ (8824549/2000000)))
-      (mul_le_mul_of_nonneg_left (Block012.row1701 P domain) (by norm_num : (0 : ℝ) ≤ (13959877/2500000)))))))
-      (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block019.row1723 P domain) (by norm_num : (0 : ℝ) ≤ (2571977/5000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block019.row1724 P domain) (by norm_num : (0 : ℝ) ≤ (75275843/10000000)))
-      (mul_le_mul_of_nonneg_left (Block012.row1824 P domain) (by norm_num : (0 : ℝ) ≤ (821123/10000000)))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block012.row1825 P domain) (by norm_num : (0 : ℝ) ≤ (2465613/2500000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block019.row1844 P domain) (by norm_num : (0 : ℝ) ≤ (10717787/10000000)))
-      (mul_le_mul_of_nonneg_left (Block013.row1948 P domain) (by norm_num : (0 : ℝ) ≤ (8947999/10000000))))))
-      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block019.row1968 P domain) (by norm_num : (0 : ℝ) ≤ (8954447/10000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block013.row2072 P domain) (by norm_num : (0 : ℝ) ≤ (9982777/10000000)))
-      (mul_le_mul_of_nonneg_left (Block019.row2093 P domain) (by norm_num : (0 : ℝ) ≤ (1004663/1000000)))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block013.row2193 P domain) (by norm_num : (0 : ℝ) ≤ (382639/5000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block013.row2194 P domain) (by norm_num : (0 : ℝ) ≤ (9268107/10000000)))
-      (mul_le_mul_of_nonneg_left (Block019.row2222 P domain) (by norm_num : (0 : ℝ) ≤ (1004663/1000000)))))))))
-      (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Block013.row2316 P domain) (by norm_num : (0 : ℝ) ≤ (6402939/10000000)))
-      (mul_le_mul_of_nonneg_left (Block013.row2317 P domain) (by norm_num : (0 : ℝ) ≤ (5499207/1250000))))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block019.row2349 P domain) (by norm_num : (0 : ℝ) ≤ (36242909/10000000)))
-      (add_le_add (mul_le_mul_of_nonneg_left (Block019.row2350 P domain) (by norm_num : (0 : ℝ) ≤ (23484839/10000000)))
+  have z := (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block000.row0 P domain) (by norm_num : (0 : ℝ) ≤ (664608601/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block000.row39 P domain) (by norm_num : (0 : ℝ) ≤ (186056769/5000000))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block000.row85 P domain) (by norm_num : (0 : ℝ) ≤ (188242291/2500000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block001.row87 P domain) (by norm_num : (0 : ℝ) ≤ (12090779/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block001.row103 P domain) (by norm_num : (0 : ℝ) ≤ (765059943/10000000))))))
+      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block001.row119 P domain) (by norm_num : (0 : ℝ) ≤ (771614719/10000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block001.row135 P domain) (by norm_num : (0 : ℝ) ≤ (328678659/5000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block001.row137 P domain) (by norm_num : (0 : ℝ) ≤ (114257401/10000000)))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block001.row151 P domain) (by norm_num : (0 : ℝ) ≤ (154258947/2000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block002.row167 P domain) (by norm_num : (0 : ℝ) ≤ (154258947/2000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block002.row183 P domain) (by norm_num : (0 : ℝ) ≤ (782195019/10000000)))))))
+      (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block002.row199 P domain) (by norm_num : (0 : ℝ) ≤ (782195019/10000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block002.row215 P domain) (by norm_num : (0 : ℝ) ≤ (98160771/1250000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block003.row229 P domain) (by norm_num : (0 : ℝ) ≤ (413172631/10000000)))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block003.row261 P domain) (by norm_num : (0 : ℝ) ≤ (186056769/5000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block004.row446 P domain) (by norm_num : (0 : ℝ) ≤ (186056769/5000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row464 P domain) (by norm_num : (0 : ℝ) ≤ (31547341/5000000))))))
+      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row584 P domain) (by norm_num : (0 : ℝ) ≤ (31547341/5000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row738 P domain) (by norm_num : (0 : ℝ) ≤ (8824549/2000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row827 P domain) (by norm_num : (0 : ℝ) ≤ (1332487/5000000)))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row828 P domain) (by norm_num : (0 : ℝ) ≤ (16639783/2000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row836 P domain) (by norm_num : (0 : ℝ) ≤ (12481127/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row884 P domain) (by norm_num : (0 : ℝ) ≤ (12481127/10000000))))))))
+      (add_le_add (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row939 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row987 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row1041 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row1089 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block010.row1144 P domain) (by norm_num : (0 : ℝ) ≤ (85679/78125)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block011.row1192 P domain) (by norm_num : (0 : ℝ) ≤ (85679/78125))))))
+      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block011.row1247 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block011.row1295 P domain) (by norm_num : (0 : ℝ) ≤ (2924887/2500000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block011.row1352 P domain) (by norm_num : (0 : ℝ) ≤ (31547341/5000000)))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block011.row1578 P domain) (by norm_num : (0 : ℝ) ≤ (33979481/10000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row1586 P domain) (by norm_num : (0 : ℝ) ≤ (8824549/2000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block012.row1701 P domain) (by norm_num : (0 : ℝ) ≤ (13959877/2500000)))))))
+      (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row1723 P domain) (by norm_num : (0 : ℝ) ≤ (2571977/5000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row1724 P domain) (by norm_num : (0 : ℝ) ≤ (75275843/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block012.row1824 P domain) (by norm_num : (0 : ℝ) ≤ (821123/10000000)))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block012.row1825 P domain) (by norm_num : (0 : ℝ) ≤ (2465613/2500000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row1844 P domain) (by norm_num : (0 : ℝ) ≤ (10717787/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block013.row1948 P domain) (by norm_num : (0 : ℝ) ≤ (8947999/10000000))))))
+      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row1968 P domain) (by norm_num : (0 : ℝ) ≤ (8954447/10000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block013.row2072 P domain) (by norm_num : (0 : ℝ) ≤ (9982777/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row2093 P domain) (by norm_num : (0 : ℝ) ≤ (1004663/1000000)))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block013.row2193 P domain) (by norm_num : (0 : ℝ) ≤ (382639/5000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block013.row2194 P domain) (by norm_num : (0 : ℝ) ≤ (9268107/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row2222 P domain) (by norm_num : (0 : ℝ) ≤ (1004663/1000000)))))))))
+      (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block013.row2316 P domain) (by norm_num : (0 : ℝ) ≤ (6402939/10000000)))
+      (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block013.row2317 P domain) (by norm_num : (0 : ℝ) ≤ (5499207/1250000))))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row2349 P domain) (by norm_num : (0 : ℝ) ≤ (36242909/10000000)))
+      (add_le_add (mul_le_mul_of_nonneg_left (DiskCovering.N25.Lower.B15.ShellChord.Plane.Block019.row2350 P domain) (by norm_num : (0 : ℝ) ≤ (23484839/10000000)))
       (mul_le_mul_of_nonneg_left hi0 (by norm_num : (0 : ℝ) ≤ (347711810053959614518173613699/114441898080775418165315240000000000000))))))
       (add_le_add (add_le_add (mul_le_mul_of_nonneg_left hi1 (by norm_num : (0 : ℝ) ≤ (347711810053959614518173613699/57220949040387709082657620000000000000)))
       (add_le_add (mul_le_mul_of_nonneg_left hi2 (by norm_num : (0 : ℝ) ≤ (1043135430161878843554520841097/114441898080775418165315240000000000000)))
@@ -171,4 +171,4 @@ theorem bound0 : False := by
 
 end
 
-end DiskCovering.N25.B15.ShellChord.Plane.Block020
+end DiskCovering.N25.Lower.B15.ShellChord.Plane.Block020

@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N25.Lower.B15.DoubleFan.TransportChecks.Block000
+public import DiskCovering.N25.Lower.B15.DoubleFan.TransportChecks
 public import DiskCovering.N25.Lower.B15.DoubleFan.Central
 
 @[expose] public section
@@ -8,12 +8,12 @@ public import DiskCovering.N25.Lower.B15.DoubleFan.Central
 /-! Send an arbitrary balanced two-fan source to its single checked response.
 The owner and switch reflection differ by one, as forced by their incidence. -/
 
-namespace DiskCovering.N25.B15.DoubleFan.Balanced
+namespace DiskCovering.N25.Lower.B15.DoubleFan.Balanced
 
-open Classification UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 
 def index {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15)
-    (m : BoundaryPhase.CyclicMap 15) (a : Anchor) : Fin C.boundary.count :=
+    (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (a : Anchor) : Fin C.boundary.count :=
   Fin.cast hB.symm ⟨m.index a.val,m.index_lt _⟩
 
 def HasOwner {ρ : ℝ} (C : Prepared25 ρ) (j : Fin C.boundary.count) (i : Fin C.m) : Prop :=
@@ -22,7 +22,7 @@ def HasOwner {ρ : ℝ} (C : Prepared25 ρ) (j : Fin C.boundary.count) (i : Fin 
 /-- Specifies original faces and adjacent owners only, before reflection or
 deep exchange and before choosing any certificate. -/
 structure Diagram {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15) (s : Shell) (l : Width) where
-  phase : BoundaryPhase.CyclicMap 15
+  phase : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15
   site : Site ↪ Fin C.m
   owns : ∀ a, ∀ i ∈ pair a, HasOwner C (index C hB phase a) (site i)
   originalFaces : ∀ t ∈ faces s l, ∃ f : VoronoiFace C.center, ∀ i ∈ t, site i ∈ f.val
@@ -71,4 +71,4 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
   obtain ⟨m,k,sites,fs,inc⟩ := original_source P
   exact (fromOriginal C hB m k sites fs inc).impossible
 
-end DiskCovering.N25.B15.DoubleFan.Balanced
+end DiskCovering.N25.Lower.B15.DoubleFan.Balanced

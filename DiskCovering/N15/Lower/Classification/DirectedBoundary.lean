@@ -22,14 +22,18 @@ called an area result: nonzero area alone does not imply nonzero winding
 about the prescribed origin.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (PreparedCover cross length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
 namespace ActualBoundaryData
+open Geometry.Basic (PreparedCover cross length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -51,11 +55,11 @@ def innerFaces : Finset D.ActualFace := by
   simp [innerFaces]
 
 def reducedInnerEdges : Finset (Fin D.prepared.m × Fin D.prepared.m) :=
-  UnitDiskVoronoi.actualDirectedBoundary D.innerFaces
+  Geometry.UnitDiskVoronoi.actualDirectedBoundary D.innerFaces
 
 theorem reducedInnerEdges_balanced : Balanced D.reducedInnerEdges := by
   intro v
-  exact UnitDiskVoronoi.actualDirectedBoundary_balanced
+  exact Geometry.UnitDiskVoronoi.actualDirectedBoundary_balanced
     D.prepared.general_position.injective
     D.prepared.general_position.no_three
     D.prepared.general_position.no_four
@@ -64,12 +68,12 @@ theorem reducedInnerEdges_balanced : Balanced D.reducedInnerEdges := by
 theorem reducedInnerEdges_simple :
     (∀ e ∈ D.reducedInnerEdges, e.1 ≠ e.2) ∧
     (∀ e ∈ D.reducedInnerEdges, e.swap ∉ D.reducedInnerEdges) :=
-  UnitDiskVoronoi.actualDirectedBoundary_simple D.prepared.general_position.no_three D.innerFaces
+  Geometry.UnitDiskVoronoi.actualDirectedBoundary_simple D.prepared.general_position.no_three D.innerFaces
 
 theorem reducedInnerEdge_face {e : Fin D.prepared.m × Fin D.prepared.m}
     (he : e ∈ D.reducedInnerEdges) :
     ∃ f : D.ActualFace, D.IsInnerFace f ∧
-      e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f := by
+      e ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f := by
   classical
   have heall := (Finset.mem_filter.mp he).1
   obtain ⟨f,hf,hef⟩ := Finset.mem_biUnion.mp heall
@@ -79,7 +83,7 @@ theorem reducedInnerEdge_inner {e : Fin D.prepared.m × Fin D.prepared.m}
     (he : e ∈ D.reducedInnerEdges) : D.IsInner e.1 ∧ D.IsInner e.2 := by
   obtain ⟨f,hf,hef⟩ := D.reducedInnerEdge_face he
   obtain ⟨_,k,_,_,hi,hj,_,_⟩ :=
-    UnitDiskVoronoi.VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
+    Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
   exact ⟨hf e.1 hi,hf e.2 hj⟩
 
 /-- A real support face, with its owner indexed by the same actual boundary
@@ -88,9 +92,9 @@ cycle. Its three rods are consequences of the prepared covering, not fields.
 structure InnerEdgeSupport (e : Fin D.prepared.m × Fin D.prepared.m) where
   inside : D.ActualFace
   inside_inner : D.IsInnerFace inside
-  inside_edge : e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges inside
+  inside_edge : e ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges inside
   outside : D.ActualFace
-  outside_edge : e.swap ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges outside
+  outside_edge : e.swap ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges outside
   guard : Fin D.boundaryCount
   first_mem : e.1 ∈ outside.val
   second_mem : e.2 ∈ outside.val
@@ -103,7 +107,7 @@ theorem inner_pair_no_boundary {i j : Fin D.prepared.m} (hi : D.IsInner i)
     ¬ (VoronoiCell D.prepared.center i p ∧ VoronoiCell D.prepared.center j p) := by
   intro h
   apply hi
-  simp only [PreparedCover.boundaryOwners,unitBoundaryCells,
+  simp only [Geometry.Basic.PreparedCover.boundaryOwners,unitBoundaryCells,
     Finset.mem_filter,Finset.mem_univ,true_and]
   exact ⟨p,hp,h.1⟩
 
@@ -116,18 +120,18 @@ theorem reducedInnerEdge_support {e : Fin D.prepared.m × Fin D.prepared.m}
   classical
   obtain ⟨f,hf,hef⟩ := D.reducedInnerEdge_face he
   obtain ⟨hne,k,_,_,hif,hjf,_,_⟩ :=
-    UnitDiskVoronoi.VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
-  have hsecond := UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
+    Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
+  have hsecond := Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
     D.prepared.normalizedCover f hif hjf hne
   have hnotboundary : ¬ ∃ p, sqNorm p = 1 ∧
       VoronoiCell D.prepared.center e.1 p ∧ VoronoiCell D.prepared.center e.2 p := by
     rintro ⟨p, hp, hpi, hpj⟩
     exact D.inner_pair_no_boundary (hf e.1 hif) p hp ⟨hpi, hpj⟩
   obtain ⟨g, hgf, hgi, hgj⟩ := hsecond.resolve_left hnotboundary
-  have hreverse : e.swap ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges g := by
-    rcases (UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair g e hne).mpr ⟨hgi,hgj⟩ with
+  have hreverse : e.swap ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges g := by
+    rcases (Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair g e hne).mpr ⟨hgi,hgj⟩ with
       hforward | hreverse
-    · exact False.elim (hgf (UnitDiskVoronoi.positive_actual_edge_unique
+    · exact False.elim (hgf (Geometry.UnitDiskVoronoi.positive_actual_edge_unique
         D.prepared.general_position.injective D.prepared.general_position.no_three
         D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three
         g f e hforward hef))
@@ -135,7 +139,7 @@ theorem reducedInnerEdge_support {e : Fin D.prepared.m × Fin D.prepared.m}
   have hnotInner : ¬ D.IsInnerFace g := by
     intro hg
     have hgmem : g ∈ D.innerFaces := (D.mem_innerFaces g).mpr hg
-    have hrevAll : e.swap ∈ UnitDiskVoronoi.actualDirectedEdges D.innerFaces :=
+    have hrevAll : e.swap ∈ Geometry.UnitDiskVoronoi.actualDirectedEdges D.innerFaces :=
       Finset.mem_biUnion.mpr ⟨g,hgmem,hreverse⟩
     exact (Finset.mem_filter.mp he).2 hrevAll
   have hguard : ∃ b ∈ g.val, b ∈ D.prepared.toPreparedCover.boundaryOwners := by
@@ -164,7 +168,7 @@ theorem InnerEdgeSupport.guard_ne_first
     D.cycle.owner S.guard ≠ e.1 := by
   intro h
   have hboundary := (D.cycle.owner_range (D.cycle.owner S.guard)).mpr ⟨S.guard,rfl⟩
-  obtain ⟨_,_,_,_,hi,_,_,_⟩ := UnitDiskVoronoi.VoronoiFace.positive_edge_side
+  obtain ⟨_,_,_,_,hi,_,_,_⟩ := Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_side
     D.prepared.general_position.no_three S.inside e S.inside_edge
   apply S.inside_inner e.1 hi
   change e.1 ∈ unitBoundaryCells D.prepared.center
@@ -175,7 +179,7 @@ theorem InnerEdgeSupport.guard_ne_second
     D.cycle.owner S.guard ≠ e.2 := by
   intro h
   have hboundary := (D.cycle.owner_range (D.cycle.owner S.guard)).mpr ⟨S.guard,rfl⟩
-  obtain ⟨_,_,_,_,_,hj,_,_⟩ := UnitDiskVoronoi.VoronoiFace.positive_edge_side
+  obtain ⟨_,_,_,_,_,hj,_,_⟩ := Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_side
     D.prepared.general_position.no_three S.inside e S.inside_edge
   apply S.inside_inner e.2 hj
   change e.2 ∈ unitBoundaryCells D.prepared.center
@@ -234,15 +238,15 @@ theorem nonzero_weight_cycle_of_face_sum
     (w : Fin D.prepared.m → Fin D.prepared.m → ℝ)
     (hw : ∀ i j, w j i = -w i j)
     (hsum : (∑ f ∈ D.innerFaces,
-      ∑ e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f,w e.1 e.2) ≠ 0) :
+      ∑ e ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f,w e.1 e.2) ≠ 0) :
     ∃ c : SimpleCycle D.reducedInnerEdges,
       (∑ i : Fin c.length,w (c.vertex i) (c.vertex (finRotate c.length i))) ≠ 0 := by
-  have hcancel := UnitDiskVoronoi.actualDirectedBoundary_sum
+  have hcancel := Geometry.UnitDiskVoronoi.actualDirectedBoundary_sum
     D.prepared.general_position.injective D.prepared.general_position.no_three
     D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three
     D.innerFaces (fun e => w e.1 e.2) (fun e => hw e.1 e.2)
   apply exists_nonzero_weight_cycle D.reducedInnerEdges w D.reducedInnerEdges_balanced
-  change (∑ e ∈ UnitDiskVoronoi.actualDirectedBoundary D.innerFaces, w e.1 e.2) ≠ 0
+  change (∑ e ∈ Geometry.UnitDiskVoronoi.actualDirectedBoundary D.innerFaces, w e.1 e.2) ≠ 0
   rw [hcancel]
   exact hsum
 
@@ -259,9 +263,9 @@ theorem nonzero_area_cycle (hne : D.innerFaces.Nonempty) :
     ring
   · apply ne_of_gt
     have hpos (f : D.ActualFace) :
-        0 < ∑ e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f,
+        0 < ∑ e ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f,
           cross (D.prepared.center e.1) (D.prepared.center e.2) :=
-      UnitDiskVoronoi.VoronoiFace.positive_edges_area D.prepared.general_position.no_three f
+      Geometry.UnitDiskVoronoi.VoronoiFace.positive_edges_area D.prepared.general_position.no_three f
     apply (Finset.sum_pos_iff_of_nonneg (fun f _ => (hpos f).le)).2
     obtain ⟨f,hf⟩ := hne
     exact ⟨f,hf,hpos f⟩
@@ -278,4 +282,4 @@ theorem innerFaces_nonempty_of_origin_face (hρ : ρ < 1/3)
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

@@ -10,9 +10,11 @@ selected finite family. This works at any point, including an original
 site or a degenerate location on an internal edge; only the exterior
 boundary must avoid that point. No polygon Jordan theorem is assumed. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Rod (orient triangle_of_halfplanes)
+open Geometry.Basic (InTriangle PreparedCover blend cross dot exists_point_avoiding_existing_centers_and_collinearities length sqNorm vsub)
 
-open UnitDiskVoronoi AngularStep DirectionCover
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep DiskCovering.N20.Lower.Classification.SupportedCycle.DirectionCover
 noncomputable section
 
 def faceRegion {m : ℕ} {c : Fin m → Point} (f : ActualFace c) : Set Point :=
@@ -30,7 +32,7 @@ theorem faceRegion_closed (f : ActualFace C.center) : IsClosed (faceRegion f) :=
     ext x
     constructor
     · intro h
-      obtain ⟨hab,hbc,hca⟩ := h.halfplanes harea
+      obtain ⟨hab,hbc,hca⟩ := (Geometry.Rod.InTriangle.halfplanes (hp := h)) harea
       exact ⟨⟨hab,hbc⟩,hca⟩
     · rintro ⟨⟨hab,hbc⟩,hca⟩
       exact triangle_of_halfplanes harea hab hbc hca
@@ -161,4 +163,4 @@ theorem exists_face_of_sideAngle_ne_zero (S : Finset (ActualFace C.center)) (bas
   exact hne (by linarith)
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

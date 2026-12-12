@@ -16,9 +16,10 @@ That step is an actual edge, and positive cone coordinates give an actual
 point of the edge on the requested ray.
 -/
 
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Geometry.Basic (blend cross dot length length_sq sqNorm vsmul vsub)
 
-open AngularHolonomy VectorAngle FiniteDirectedCycles FiniteSectorPacking PolarChordDistance
+open Geometry.Rod.AngularHolonomy Geometry.Basic.VectorAngle Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.FiniteComplex.FiniteSectorPacking Geometry.Wheel.PolarChordDistance
 open scoped BigOperators
 noncomputable section
 
@@ -188,9 +189,9 @@ theorem positive_edges_cover_every_direction (u : Point) (hu : sqNorm u=1) :
   apply positive_rays_covered_of_angular_lower C.cycle.length_pos
     (fun i => D.center (C.cycle.vertex i))
   · intro i
-    simpa [vsub] using D.cycle_relative_nonzero C.cycle hz i
+    simpa [vsub] using (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycle_relative_nonzero D) C.cycle hz i
   · intro i hi
-    have h := D.cycle_collinear_angle_zero C.cycle hz i
+    have h := (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycle_collinear_angle_zero D) C.cycle hz i
       (by simpa [vsub] using hi)
     simpa [vsub] using h
   · exact C.origin_angular_lower_explicit_of_third D.rho_third
@@ -205,4 +206,4 @@ theorem covers_every_direction (u : Point) (hu : sqNorm u=1) :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

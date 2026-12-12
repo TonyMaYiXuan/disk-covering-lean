@@ -13,11 +13,13 @@ The two-regularity theorem does not assume that guards are distinct, that
 fan lengths are positive, or that the competitor has a symmetry.
 -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteTwoIncidence
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteTwoIncidence
 open scoped Classical
 
 noncomputable section
@@ -128,7 +130,7 @@ theorem mixed_edge_two (e : G.MixedEdge) :
     have heq : (Finset.univ.filter (fun f : G.Face =>
         s(e.val.1,e.val.2) ∈ f.linkTriangle.edges)) = Q := by
       ext f
-      simp [Q,VoronoiFace.linkTriangle_edge,hne]
+      simp [Q,Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_edge,hne]
     rw [heq] at hc
     exact hc
   let equiv : {f : G.MixedFace // e ∈ G.mixedIncident f} ≃ ↥Q :=
@@ -167,7 +169,7 @@ theorem mixed_one_shared (f g : G.MixedFace) (hfg : f ≠ g)
   · exact (g.val.linkTriangle_edge _ _).mpr
       ⟨G.mixed_edge_ne d,(G.mem_mixedIncident g d).mp hdg⟩
 
-def mixedSystem : FiniteTwoIncidence.System G.MixedFace G.MixedEdge where
+def mixedSystem : Geometry.FiniteComplex.FiniteTwoIncidence.System G.MixedFace G.MixedEdge where
   incident := G.mixedIncident
   face_two := G.mixed_face_two
   edge_two := G.mixed_edge_two
@@ -184,9 +186,9 @@ theorem mixed_complete_cycle (hconn : G.mixedGraph.Connected) :
     ∃ xs : List G.MixedFace, xs.Nodup ∧ xs.length = Fintype.card G.MixedFace ∧
       3 ≤ xs.length ∧ (∀ f, f ∈ xs) ∧
       ∀ f g, G.mixedGraph.Adj f g ↔
-        s(f,g) ∈ (DiskCovering.FiniteLinkOrder.cyclePairs xs).map
+        s(f,g) ∈ (Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map
           (fun fg => s(fg.1,fg.2)) :=
   G.mixedSystem.complete_cycle hconn
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

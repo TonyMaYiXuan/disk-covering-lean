@@ -9,9 +9,10 @@ public import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
 physical root chord supplies the phase on both ports; their two loss
 coefficients are added before taking the one-variable maximum. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPhase
+open Root (U)
 
-open SupportCapacity SharedEarShadow
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 def phaseMaximum (η k : ℝ) : ℝ :=
@@ -67,7 +68,7 @@ theorem exact_phase_maximum {η k w : ℝ}
     dsimp only [x]
     field_simp [Real.pi_ne_zero,hk.ne']
     ring
-  have h := ConcaveSupportCertificate.le_tangent hc hw₀ hw (hfirst w₀)
+  have h := Energy.Analytic.ConcaveSupportCertificate.le_tangent hc hw₀ hw (hfirst w₀)
   rw [hsine,zero_mul,add_zero] at h
   have he : f w₀=phaseMaximum η k := by
     dsimp only [f]
@@ -112,4 +113,4 @@ theorem uniform_exact_phase_price {a b p v η : ℝ}
   linarith only [ha',hb']
 
 end
-end DiskCovering.N23.Geometry.SharedEarPhase
+end DiskCovering.N23.Lower.Geometry.SharedEarPhase

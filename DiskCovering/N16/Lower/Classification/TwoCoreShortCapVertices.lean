@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreShortBoundaryColors
 short-arc owners.  Interior sites and complementary-arc owners are excluded
 by their already derived actual face colors. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -96,4 +97,4 @@ theorem twoCoreShort_filled_face_vertices3 (ρ : ℝ) (s : TwoCoreInput ρ) (i :
     norm_num at hz
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

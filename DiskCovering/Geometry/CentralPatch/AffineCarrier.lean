@@ -23,14 +23,18 @@ It therefore also applies before that extra genericity condition has been
 constructed.  Extracting the full triangular neighborhood and its winding
 is a separate obligation; a point carrier is not called a triangulated disk.
 -/
-namespace DiskCovering
+namespace DiskCovering.Geometry.CentralPatch
+open DiskCovering.Geometry.Basic (PerturbationCurve PreparedCover cross dot dot_le_length_mul exists_point_avoiding_finite_perturbation_curves length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm sqNorm_nonneg unitDisk_iff vadd vsmul vsub weighted_sqDist_identity)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
 open scoped BigOperators Topology
-open UnitDiskVoronoi ActualFaceSupport
+open DiskCovering.Geometry.UnitDiskVoronoi Basic.ActualFaceSupport
 
 noncomputable section
 
 namespace AffineCarrier
+open DiskCovering.Geometry.Basic (PerturbationCurve PreparedCover cross dot dot_le_length_mul exists_point_avoiding_finite_perturbation_curves length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm sqNorm_nonneg unitDisk_iff vadd vsmul vsub weighted_sqDist_identity)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
 def affinePower {m : Nat} (c : Fin m → Point) (q p : Point) (i : Fin m) : ℝ :=
   2 * dot p (vsub (c i) q) - sqNorm (c i)
@@ -270,7 +274,7 @@ theorem carrier_bounds {budget : Nat} {ρ : ℝ} (C : PreparedCover budget ρ)
   have hip : sqDist (C.center i) p ≤ ρ^2 := by
     have he : sqDist (C.center i) p = sqDist p (C.center i) := by unfold sqDist; ring
     simpa [he] using hpi
-  exact ⟨hcells i hi,TwoDiskFiveCycle.same_disk_sqDist_le hqp hip⟩
+  exact ⟨hcells i hi,Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hqp hip⟩
 
 def GenericTarget {m : Nat} (c : Fin m → Point) (q : Point) : Prop :=
   (∀ i,q ≠ c i) ∧
@@ -306,7 +310,7 @@ theorem generic_target_in_box {m : Nat} (c : Fin m → Point)
     have hmem : siteVertical c i ∈ curves :=
       Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)
     apply havoid (siteVertical c i) hmem
-    simp [siteVertical,PerturbationCurve.contains,heq]
+    simp [siteVertical,Basic.PerturbationCurve.contains,heq]
   · intro i j hij hcross
     let ij : {e : Fin m × Fin m // e.1 ≠ e.2} := ⟨(i,j),hij⟩
     have hmem : siteLine c hc ij ∈ curves :=
@@ -425,7 +429,7 @@ theorem generic_target_in_inner_face {budget : Nat} {ρ : ℝ}
   refine ⟨f,hq,?_⟩
   intro i hi hb
   obtain ⟨b,hbunit,hcell⟩ : ∃ b,sqNorm b = 1 ∧ VoronoiCell C.center i b := by
-    simpa only [PreparedCover.boundaryOwners,unitBoundaryCells,
+    simpa only [Basic.PreparedCover.boundaryOwners,unitBoundaryCells,
       Finset.mem_filter,Finset.mem_univ,true_and] using hb
   have hbc := cell_distance_le C.cover hcell
   have hlbc : length (vsub b (C.center i)) ≤ ρ :=
@@ -659,4 +663,4 @@ theorem origin_inner_face {budget : Nat} {ρ : ℝ}
 
 end AffineCarrier
 end
-end DiskCovering
+end DiskCovering.Geometry.CentralPatch

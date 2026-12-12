@@ -5,9 +5,10 @@ meta import DiskCovering.N26.Lower.Minimality.OriginalAreaLedger
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.AnnulusPrice
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open VoronoiStarBudget VoronoiStarArea VectorAngle EndpointPrices EarRows
+namespace DiskCovering.N26.Lower.Minimality.AnnulusPrice
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper_pos workingUpper)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Minimality.EndpointPrices DiskCovering.N26.Lower.Minimality.EarRows
 open scoped Classical BigOperators
 noncomputable section
 
@@ -94,7 +95,7 @@ theorem ordinary {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : BoundaryCycle c
     (different : a≠C.owner i) (different' : a≠C.owner (C.next i))
     (shape : f.val={a,C.owner i,C.owner (C.next i)}) :
     (ordinaryFloor:ℝ)+(price:ℝ)*θ C i ≤ W C i-area f/workingUpper^2 := by
-  have edge := RawRows.edge_price C h hρ i (price:=price) (L:=ordinaryFloor+intercept) (b:=(tangent:ℝ))
+  have edge := DiskCovering.N26.Lower.Minimality.RawRows.edge_price C h hρ i (price:=price) (L:=ordinaryFloor+intercept) (b:=(tangent:ℝ))
     (by norm_num [tangent]) (by norm_num [ordinaryFloor,intercept,tangent]) regular
   let inc : IncidentFace c a := ⟨f,af⟩
   have side := apex h hρ inc
@@ -105,4 +106,4 @@ theorem ordinary {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : BoundaryCycle c
   linarith only [edge,side]
 
 end
-end DiskCovering.N26.Minimality.AnnulusPrice
+end DiskCovering.N26.Lower.Minimality.AnnulusPrice

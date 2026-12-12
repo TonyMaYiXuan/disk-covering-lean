@@ -5,8 +5,11 @@ public import DiskCovering.N24.Lower.B13.Degree
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.OriginalRadialProduct
-open UnitDiskVoronoi UnitCircleFootprint Minimality.B13OwnerArea
+namespace DiskCovering.N24.Lower.B16.OriginalRadialProduct
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length length_sq)
+open Geometry.UnitDiskVoronoi Energy.SupportCapacity.UnitCircleFootprint Minimality.B13OwnerArea
 noncomputable section
 
 def root (r t : ℝ) := Real.cos t-Real.sqrt (r^2-(Real.sin t)^2)
@@ -59,14 +62,14 @@ private theorem ordered_chord {r l k a b : ℝ} (hr : 0<r) (small : r≤16/65)
       L^2*((q+1)*s*Real.cos β)=((q+1)*L)*(s*L)*Real.cos β := by ring
       _ = z^2+1-r^2 := by rw [qone,e,c]
       _ = L^2*(q+s^2) := by rw [←e];nlinarith only [qq]
-  have proj:=RadialMiddle.sector hs hhi vsmall ord upper aa bb (angle ul la) (angle vl kb)
+  have proj:=DiskCovering.N24.Lower.B16.RadialMiddle.sector hs hhi vsmall ord upper aa bb (angle ul la) (angle vl kb)
   rw [qqh] at proj
-  let m:=RadialVariance.middle u v/4
-  have mh : 0≤m := by have:=RadialMiddle.middle_ge vsmall ord upper hhi;dsimp [m];linarith
+  let m:=DiskCovering.N24.Lower.B16.RadialVariance.middle u v/4
+  have mh : 0≤m := by have:=DiskCovering.N24.Lower.B16.RadialMiddle.middle_ge vsmall ord upper hhi;dsimp [m];linarith
   let z:=L*Real.sqrt m
   have zz : z^2=l*k-(9/4)*(l-k)^2 := by
     rw [show z^2=L^2*m by dsimp [z];rw [mul_pow,Real.sq_sqrt mh],←ul,←vl]
-    dsimp [m,RadialVariance.middle];ring
+    dsimp [m,DiskCovering.N24.Lower.B16.RadialVariance.middle];ring
   refine ⟨z,mul_nonneg Lpos.le (Real.sqrt_nonneg _),zz,?_⟩
   change q+m≤(q+1)*Real.sqrt m*Real.cos ((a+b)/2) at proj
   have w:=mul_le_mul_of_nonneg_right proj (sq_nonneg L)
@@ -116,7 +119,7 @@ variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 
 private theorem owner_equation (i : Fin D.B) :
     2*length (p D i)*Real.cos (a D i)=(length (p D i))^2+1-D.rho^2 := by
-  have low:=TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary i)
+  have low:=Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary i)
   change 1-D.rho≤length (p D i) at low
   have pos : 0<length (p D i) := by linarith only [low,D.rho_half]
   have upper : length (p D i)≤1 := (sq_le_sq₀ pos.le zero_le_one).mp (by
@@ -143,7 +146,7 @@ theorem actual (hR : R≤comparisonRadius) (i j : Fin D.B) {γ : ℝ}
     obtain ⟨lo,hi⟩:=angle_bounds D hR k
     exact ⟨lo,by linarith only [hi,Real.pi_gt_three]⟩
   have minrad (k : Fin D.B) : 1-D.rho≤length (p D k) :=
-    TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
+    Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
   have wall (k : Fin D.B) : (length (p D k))^2≤1-D.rho^2 := by
     rw [length_sq];exact (D.radial_wall _).le
   exact smaller_angle hr.le hu (by norm_num [comparisonRadius,comparisonQ]) (ab i) (ab j) ang
@@ -151,4 +154,4 @@ theorem actual (hR : R≤comparisonRadius) (i j : Fin D.B) {γ : ℝ}
       (owner_equation D i) (owner_equation D j))
 
 end
-end DiskCovering.N24.B16.OriginalRadialProduct
+end DiskCovering.N24.Lower.B16.OriginalRadialProduct

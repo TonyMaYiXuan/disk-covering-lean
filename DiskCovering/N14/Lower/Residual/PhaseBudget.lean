@@ -10,7 +10,7 @@ For B11 their multipliers come directly from
 There is no vertex or active-constraint enumeration. Zero slacks are allowed.
 The checker is also usable for the ten B10 simplex coordinates. -/
 
-namespace DiskCovering.N14.Residual.PhaseBudget
+namespace DiskCovering.N14.Lower.Residual.PhaseBudget
 open scoped BigOperators
 
 structure Certificate (n m s : ℕ) where
@@ -85,4 +85,4 @@ theorem sound {n m s : ℕ} (c : Certificate n m s)
   rw [huid,hnormal] at hupp
   constructor <;> linarith
 
-end DiskCovering.N14.Residual.PhaseBudget
+end DiskCovering.N14.Lower.Residual.PhaseBudget

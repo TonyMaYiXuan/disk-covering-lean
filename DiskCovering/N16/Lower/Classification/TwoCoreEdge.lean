@@ -5,11 +5,12 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreFace
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -26,4 +27,4 @@ theorem twoCore_face_edge_sharp_actual (ρ : ℝ) (s : TwoCoreInput ρ)
     (twoCore_face_site_nonzero ρ s i w h hi hw)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

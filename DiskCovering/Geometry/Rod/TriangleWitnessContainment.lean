@@ -14,7 +14,8 @@ coordinates.  It is independent of a planar graph embedding or a Jordan
 curve theorem.  All weights are constructed from the actual points.
 -/
 
-namespace DiskCovering.TriangleWitnessContainment
+namespace DiskCovering.Geometry.Rod.TriangleWitnessContainment
+open DiskCovering.Geometry.Basic (InTriangle blend cross dot sqDist_pos sqNorm_nonneg vsub weighted_sqDist_identity)
 noncomputable section
 
 def gap (v a x : Point) : ℝ := sqDist x a-sqDist x v
@@ -354,7 +355,7 @@ theorem triangle_frontier_edge {a b c p : Point}
   have hpK : InTriangle a b c p := by
     have hc := hp.1
     rwa [(triangle_isCompact a b c).isClosed.closure_eq] at hc
-  have hplanes := hpK.halfplanes harea
+  have hplanes := (DiskCovering.Geometry.Rod.InTriangle.halfplanes (hp := hpK)) harea
   have hzero : orient a b p = 0 ∨ orient b c p = 0 ∨ orient c a p = 0 := by
     by_contra hz
     have h1 : 0 < orient a b p := lt_of_le_of_ne hplanes.1
@@ -424,7 +425,7 @@ theorem witness_triangle_covered {a b c qBC qCA qAB u : Point} {r : ℝ}
     (hABa : sqDist qAB a ≤ r^2) (hABb : sqDist qAB b ≤ r^2)
     {x : Point} (hx : InTriangle qBC qCA qAB x) :
     sqDist x a ≤ r^2 ∨ sqDist x b ≤ r^2 ∨ sqDist x c ≤ r^2 := by
-  have hcover := StarBoundaryCover.disks_cover_compact (triangle_isCompact qBC qCA qAB)
+  have hcover := CentralPatch.StarBoundaryCover.disks_cover_compact (triangle_isCompact qBC qCA qAB)
     (![a,b,c] : Fin 3 → Point) (fun _ => r) u (fun i => by
       fin_cases i <;> assumption)
   have hfrontier : ∀ y ∈ frontier {p : Point | InTriangle qBC qCA qAB p},
@@ -432,9 +433,9 @@ theorem witness_triangle_covered {a b c qBC qCA qAB u : Point} {r : ℝ}
     intro y hy
     rcases triangle_frontier_edge harea hy with ⟨t, ht, ht1, rfl⟩ |
         ⟨t, ht, ht1, rfl⟩ | ⟨t, ht, ht1, rfl⟩
-    · exact ⟨2, StarBoundaryCover.disk_blend ht ht1 hBCc hCAc⟩
-    · exact ⟨0, StarBoundaryCover.disk_blend ht ht1 hCAa hABa⟩
-    · exact ⟨1, StarBoundaryCover.disk_blend ht ht1 hABb hBCb⟩
+    · exact ⟨2, CentralPatch.StarBoundaryCover.disk_blend ht ht1 hBCc hCAc⟩
+    · exact ⟨0, CentralPatch.StarBoundaryCover.disk_blend ht ht1 hCAa hABa⟩
+    · exact ⟨1, CentralPatch.StarBoundaryCover.disk_blend ht ht1 hABb hBCb⟩
   obtain ⟨i, hi⟩ := hcover hfrontier x hx
   fin_cases i
   · exact Or.inl hi
@@ -442,4 +443,4 @@ theorem witness_triangle_covered {a b c qBC qCA qAB u : Point} {r : ℝ}
   · exact Or.inr (Or.inr hi)
 
 end
-end DiskCovering.TriangleWitnessContainment
+end DiskCovering.Geometry.Rod.TriangleWitnessContainment

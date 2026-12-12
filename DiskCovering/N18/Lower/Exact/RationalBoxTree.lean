@@ -9,14 +9,15 @@ public import DiskCovering.Exact.Root.BoxForest
 /-! Rational closed-box trees with a checked difference-bound contraction
 at each node. Leaf checks supply the problem's exclusion theorem. -/
 
-namespace DiskCovering.RationalBoxTree
+namespace DiskCovering.N18.Lower.Exact.RationalBoxTree
+open DiskCovering.Exact.Root (BoxForest ClosedBox DifferenceBounds)
 
 structure QBox (n : ℕ) where
   lo : Fin n → ℚ
   hi : Fin n → ℚ
 
 def QBox.real {n : ℕ} (b : QBox n) : ClosedBox n :=
-  ClosedBox.ofRat b.lo b.hi
+  DiskCovering.Exact.Root.ClosedBox.ofRat b.lo b.hi
 
 def QBox.Contains {n : ℕ} (b : QBox n) (x : Fin n → ℝ) : Prop :=
   b.real.Contains x
@@ -30,7 +31,7 @@ def QBox.right {n : ℕ} (b : QBox n) (i : Fin n) (q : ℚ) : QBox n :=
 theorem QBox.split_covers {n : ℕ} (b : QBox n) (i : Fin n) (q : ℚ)
     {x : Fin n → ℝ} (hx : b.Contains x) :
     (b.left i q).Contains x ∨ (b.right i q).Contains x :=
-  ClosedBox.ofRat_split_covers b.lo b.hi i q hx
+  DiskCovering.Exact.Root.ClosedBox.ofRat_split_covers b.lo b.hi i q hx
 
 abbrev QDBM (n : ℕ) := Fin n → Fin n → ℚ
 
@@ -76,17 +77,17 @@ theorem contractionCheck_sound {n : ℕ} {M : QDBM n} {old new : QBox n}
     {s : ContractionSources n} (hc : contractionCheck M old new s = true)
     {x : Fin n → ℝ} (hm : M.Contains x) (hx : old.Contains x) :
     new.Contains x := by
-  refine ClosedBox.contains_of_differenceRefines (raw := old.real) (M := M.real) ?_ hx hm
+  refine DiskCovering.Exact.Root.ClosedBox.contains_of_differenceRefines (raw := old.real) (M := M.real) ?_ hx hm
   have hh : ∀ j,
       new.lo j ≤ old.lo (s.lowerSource j) - M j (s.lowerSource j) ∧
       old.hi (s.upperSource j) + M (s.upperSource j) j ≤ new.hi j := by
     simpa only [contractionCheck, decide_eq_true_eq] using hc
   intro j
   exact ⟨Or.inr ⟨s.lowerSource j, by
-      dsimp [QBox.real, ClosedBox.ofRat, QDBM.real]
+      dsimp [QBox.real, DiskCovering.Exact.Root.ClosedBox.ofRat, QDBM.real]
       exact_mod_cast (hh j).1⟩,
     Or.inr ⟨s.upperSource j, by
-      dsimp [QBox.real, ClosedBox.ofRat, QDBM.real]
+      dsimp [QBox.real, DiskCovering.Exact.Root.ClosedBox.ofRat, QDBM.real]
       exact_mod_cast (hh j).2⟩⟩
 
 /-- A genuinely finite tree.  Backward pointers and missing children cannot be
@@ -150,12 +151,12 @@ private theorem ClosedTree.checkedForest {n : ℕ} {L : Type*}
       have rightChecked := ihr (fun b l hr => leafSound b l (Or.inr hr)) (b.right i q) hh.2
       obtain ⟨leftForest, hleft⟩ : ∃ forest : BoxForest n L M.Contains (b.real.left i q),
           forest.ForallLeaves (fun _ box => ∀ x, box.Contains x → P x → False) := by
-        have hb : (b.left i q).real = b.real.left i q := ClosedBox.ofRat_left b.lo b.hi i q
+        have hb : (b.left i q).real = b.real.left i q := DiskCovering.Exact.Root.ClosedBox.ofRat_left b.lo b.hi i q
         rw [← hb]
         exact leftChecked
       obtain ⟨rightForest, hright⟩ : ∃ forest : BoxForest n L M.Contains (b.real.right i q),
           forest.ForallLeaves (fun _ box => ∀ x, box.Contains x → P x → False) := by
-        have hb : (b.right i q).real = b.real.right i q := ClosedBox.ofRat_right b.lo b.hi i q
+        have hb : (b.right i q).real = b.real.right i q := DiskCovering.Exact.Root.ClosedBox.ofRat_right b.lo b.hi i q
         rw [← hb]
         exact rightChecked
       exact ⟨.tighten (fun _ hm hx => contractionCheck_sound hh.1.1 hm hx)
@@ -179,4 +180,4 @@ theorem ClosedTree.excludes_of_check {n : ℕ} {L : Type*}
   obtain ⟨forest, leaves⟩ := tree.checkedForest M leafCheck P leafSound incoming hc
   exact forest.excludes leaves x hx hp hm
 
-end DiskCovering.RationalBoxTree
+end DiskCovering.N18.Lower.Exact.RationalBoxTree

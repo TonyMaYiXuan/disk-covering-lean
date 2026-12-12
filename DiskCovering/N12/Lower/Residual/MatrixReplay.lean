@@ -8,7 +8,7 @@ public import DiskCovering.N12.Lower.Residual.Kron
 result of a step is data, rather than a function whose compiler arity can
 move materialization under each subsequent matrix lookup. -/
 
-namespace DiskCovering.N12.Residual.MatrixReplay
+namespace DiskCovering.N12.Lower.Residual.MatrixReplay
 
 abbrev Matrix := Array (Array ℚ)
 
@@ -66,4 +66,4 @@ theorem checked_eq {n : ℕ} (data : Matrix) (ps : List (Fin n)) :
       rw [h.2, read_eliminate]
       rfl
 
-end DiskCovering.N12.Residual.MatrixReplay
+end DiskCovering.N12.Lower.Residual.MatrixReplay

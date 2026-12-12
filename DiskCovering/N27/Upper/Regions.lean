@@ -10,8 +10,9 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
 namespace DiskCovering.N27.Upper
+open Geometry.Basic (InTriangle common_witness_covers disk_contains_barycentric switching_triangle_covered)
 noncomputable section
-open Configuration Chart MeshCertificate
+open DiskCovering.N27.Upper.Configuration Root.Chart Geometry.Rod.MeshCertificate
 
 theorem center_face_cover {z : Root.Vector} (facts : CoverFacts z) (_hz : Root.IsRoot z)
     (k : Fin 37) {p : Point} (hp : (centerFace k).Contains (vertices z) p) :
@@ -34,7 +35,7 @@ theorem center_face_cover {z : Root.Vector} (facts : CoverFacts z) (_hz : Root.I
 theorem switch_face_cover {z : Root.Vector} (hz : Root.IsRoot z)
     (i : Fin 15) {p : Point} (hp : (switchFace i).Contains (vertices z) p) :
     ∃ j : Fin 27, sqDist p (centersAt z j) ≤ (z 4)^2 := by
-  rw [switchFace,Face.contains_normalize] at hp
+  rw [switchFace,Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (vertices z (boundaryIndex i).val)
     (vertices z (27+i.val)) (vertices z (boundaryIndex (next i)).val) p at hp
   simp only [vertices_center,vertices_anchor] at hp
@@ -47,7 +48,7 @@ theorem switch_face_cover {z : Root.Vector} (hz : Root.IsRoot z)
 theorem cap_face_cover {z : Root.Vector} (hz : Root.IsRoot z)
     (i : Fin 15) {p : Point} (hp : (capFace i).Contains (vertices z) p) :
     ∃ j : Fin 27, sqDist p (centersAt z j) ≤ (z 4)^2 := by
-  rw [capFace,Face.contains_normalize] at hp
+  rw [capFace,Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (vertices z (boundaryIndex i).val)
     (vertices z (27+(prev i).val)) (vertices z (27+i.val)) p at hp
   simp only [vertices_center,vertices_anchor] at hp
@@ -64,7 +65,7 @@ theorem cap_face_cover {z : Root.Vector} (hz : Root.IsRoot z)
   · exact (boundary_contacts_left hz i).le
 
 theorem final_regions_cover {z : Root.Vector} (facts : CoverFacts z) (hz : Root.IsRoot z) {p : Point}
-    (hp : MeshCertificate.Contains (vertices z) final p) :
+    (hp : Geometry.Rod.MeshCertificate.Contains (vertices z) final p) :
     ∃ i : Fin 27, sqDist p (centersAt z i) ≤ (z 4)^2 := by
   obtain ⟨f,hf,hp⟩ := hp
   have hm : f ∈ allFaces.toFinset := by rw [← final_faces]; simpa using hf
@@ -78,7 +79,7 @@ theorem final_regions_cover {z : Root.Vector} (facts : CoverFacts z) (hz : Root.
 theorem fan_triangle_mem (z : Root.Vector) (i : Fin 13)
     {p : Point} (hp : InTriangle (anchorsAt z 0) (anchorsAt z (fanA i))
       (anchorsAt z (fanB i)) p) :
-    MeshCertificate.Contains (vertices z) initial p := by
+    Geometry.Rod.MeshCertificate.Contains (vertices z) initial p := by
     refine ⟨initialFace i,initialFace_mem i,?_⟩
     change InTriangle (vertices z 27) (vertices z (28+i.val)) (vertices z (29+i.val)) p
     have hA : 28+i.val = 27+(fanA i).val := by dsimp [fanA]; omega

@@ -7,7 +7,7 @@ public import DiskCovering.N23.Lower.Geometry.NormalHomogeneousPath
 /-! Full homogeneous normal-angle bound, including zero phases and
 saturation of one source angle. Threshold support is first proved for
 ordinary sine tangents and then transported inward along the radial path. -/
-namespace DiskCovering.N23.Geometry.NormalHomogeneous
+namespace DiskCovering.N23.Lower.Geometry.NormalHomogeneous
 
 noncomputable section
 
@@ -172,4 +172,4 @@ theorem homogeneous {q y t v w : ℝ}
   homogeneous_below_threshold hq hy hcontact.le ht hv hw hs
 
 end
-end DiskCovering.N23.Geometry.NormalHomogeneous
+end DiskCovering.N23.Lower.Geometry.NormalHomogeneous

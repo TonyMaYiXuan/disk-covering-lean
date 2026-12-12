@@ -9,7 +9,8 @@ public import DiskCovering.Geometry.Basic.Planar
 The input is injectivity of the actual sites.  In particular, no assumption
 that the origin is disjoint from the Delaunay edges is introduced. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.GenericProbe
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.GenericProbe
+open Geometry.Basic (cross exists_point_avoiding_existing_centers_and_collinearities vsub)
 
 def Generic {m : ℕ} (center : Fin m → Point) (p : Point) : Prop :=
   ∀ i j, i ≠ j → cross (vsub (center j) (center i)) (vsub p (center i)) ≠ 0
@@ -61,4 +62,4 @@ theorem lower_at_origin_of_eventually {m : ℕ} (center : Fin m → Point)
   obtain ⟨ε, hε, h⟩ := hbound
   exact lower_at_origin center hinj f hf K ε hε h
 
-end DiskCovering.N20.Classification.SupportedCycle.GenericProbe
+end DiskCovering.N20.Lower.Classification.SupportedCycle.GenericProbe

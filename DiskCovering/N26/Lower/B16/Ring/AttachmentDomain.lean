@@ -1,16 +1,19 @@
 module
 
 public import DiskCovering.N26.Lower.B16.Ring.Central
-public import DiskCovering.N26.Lower.Sources.FileSixteenAttached.Catalog
+public import DiskCovering.N26.Lower.Residual.Sources.FileSixteenAttached
 meta import DiskCovering.N26.Lower.B16.Ring.Central
-meta import DiskCovering.N26.Lower.Sources.FileSixteenAttached.Catalog
+meta import DiskCovering.N26.Lower.Residual.Sources.FileSixteenAttached
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.AttachmentDomain
-open Sources CentralBarrier
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Residual.Sources DiskCovering.Geometry.CentralPatch.CentralBarrier
 
-def rows : List Tree := (FileSixteenAttached.blocks.map Subtype.val).flatten
+def rows : List Tree := (DiskCovering.N26.Lower.Residual.Sources.FileSixteenAttached.blocks.map Subtype.val).flatten
 
 def bounds (row : Tree) : Option (Nat × Nat) :=
   match fields row with
@@ -80,4 +83,4 @@ theorem actual_slice {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤wo
     apply (lt_div_iff₀ (by norm_num : (0:ℝ)<8192)).mpr
     simpa only [mul_comm] using scaled
 
-end DiskCovering.N26.Residual.B16Ring.AttachmentDomain
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain

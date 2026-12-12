@@ -5,7 +5,9 @@ public import DiskCovering.Geometry.Basic.Irredundant
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
+open DiskCovering.Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell irredundant_cell_contains_cap private_centers_injective)
+open DiskCovering.Geometry.Circle (CircularCap)
 
 /-- Every finite cover can be projected and reduced to a nonempty cover with
 distinct centers in the unit disk and actual private points. -/
@@ -37,4 +39,4 @@ theorem normalize_cover_with_caps {n : ℕ} {c : Fin n → Point} {r : ℝ}
   exact ⟨m, hm, hmn, d, hd, hp, hu,
     fun i a b ha hb hai hbi => irredundant_cell_contains_cap hd hp hu hsmall i a b ha hb hai hbi⟩
 
-end DiskCovering
+end DiskCovering.Geometry.Basic

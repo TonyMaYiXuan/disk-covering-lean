@@ -6,9 +6,11 @@ public import DiskCovering.Geometry.Basic.OrderedBoundaryAnchors
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.OwnerChord
+namespace DiskCovering.N25.Lower.B15.OwnerChord
+open Root (radius_lt_quarter radius_lt_upper)
+open DiskCovering.Geometry.Basic (cross length_nonneg length_sq sqNorm vsub)
 
-open Classification UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -30,7 +32,7 @@ theorem successor (a : Fin C.boundary.count) (j : I) :
   apply Fin.ext
   have h : a.val < 15 := hB ▸ a.isLt
   have := j.isLt
-  simp only [order,Fin.val_cast,RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hB,Fin.val_add]
+  simp only [order,Fin.val_cast,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hB,Fin.val_add]
   omega
 
 theorem reindex (a : Fin C.boundary.count) (f : Fin C.boundary.count → ℝ) :
@@ -49,10 +51,10 @@ theorem reindex (a : Fin C.boundary.count) (f : Fin C.boundary.count → ℝ) :
   exact Equiv.sum_comp (Equiv.ofBijective _ ⟨one,onto⟩) f
 
 include hB in
-theorem area_bound : CircleAnchorArea.area C.boundary.next (fun i => C.center (C.boundary.owner i)) ≤
+theorem area_bound : DiskCovering.Energy.Analytic.CircleAnchorArea.area C.boundary.next (fun i => C.center (C.boundary.owner i)) ≤
     33*(faceCap:ℝ) := by
   have hr : ρ<1/2 := C.radius_lt.trans (radius_lt_quarter.trans (by norm_num))
-  have count := BoundaryFaceOrientation.face_count C.boundary C.normalizedCover hr
+  have count := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count C.boundary C.normalizedCover hr
   have total : 2*C.m≤50 := by have := C.within_budget; omega
   have faces : ((voronoiFaces C.center).card : ℝ)≤33 := by
     exact_mod_cast (show (voronoiFaces C.center).card≤33 by omega)
@@ -60,38 +62,38 @@ theorem area_bound : CircleAnchorArea.area C.boundary.next (fun i => C.center (C
     C.radius_lt.le.trans (radius_lt_upper.le.trans (by norm_num))
   have sq : ρ^2≤(R2:ℝ) := by
     calc ρ^2≤(239147/1000000:ℝ)^2 := by simpa only [pow_two] using mul_self_le_mul_self C.cover.1 rr
-         _ = _ := by norm_num [R2,B14Budget.radiusSq]
+         _ = _ := by norm_num [R2,Classification.B14Budget.radiusSq]
   have hs : Real.sqrt 3≤17321/10000 := by
     nlinarith [Real.sq_sqrt (show (0:ℝ)≤3 by norm_num)]
   have cap : 3*Real.sqrt 3/4*ρ^2≤(faceCap:ℝ) := by
     calc
       _ ≤ (3*(17321/10000)/4 : ℝ)*(R2:ℝ) := by gcongr
-      _ = _ := by norm_num [faceCap,B14Budget.faceCap]
-  exact (B14Exclusion.owner_area_upper C).trans (mul_le_mul faces cap (by positivity) (by norm_num))
+      _ = _ := by norm_num [faceCap,Classification.B14Budget.faceCap]
+  exact (Classification.B14Exclusion.owner_area_upper C).trans (mul_le_mul faces cap (by positivity) (by norm_num))
 
 theorem cannot_three (a : Fin C.boundary.count)
     (edge : VoronoiAdjacent C.center (C.boundary.owner a) (C.boundary.owner (order C hB a 3))) : False := by
   let r := order C hB a
   let z := fun i : I => C.boundary.switch (r i)
   let o := fun i : I => C.center (C.boundary.owner (r i))
-  let g := fun i : I => C.boundary.normalizedGap (r i)
+  let g := fun i : I => (DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap C.boundary) (r i)
   have unit (i : I) : sqNorm (z i)=1 := C.boundary.switch_unit _
   have next (i : I) : r (i+1)=C.boundary.next (r i) := successor C hB a i
-  have gap (i : I) : 0≤g i ∧ g i≤(Candidate.gapCap:ℝ) := by
-    refine ⟨(C.boundary.normalizedGap_pos _).le,?_⟩
-    change C.boundary.normalizedGap _ ≤ _
-    rw [C.boundary.normalizedGap_eq]
+  have gap (i : I) : 0≤g i ∧ g i≤(DiskCovering.N25.Lower.Candidate.gapCap:ℝ) := by
+    refine ⟨((DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap_pos C.boundary) _).le,?_⟩
+    change (DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap C.boundary) _ ≤ _
+    rw [(DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap_eq C.boundary)]
     exact (C.gap_lt_cap _).le
   have total : ∑ j,g j=1 := by
-    change ∑ j,C.boundary.normalizedGap (order C hB a j)=1
+    change ∑ j,(DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap C.boundary) (order C hB a j)=1
     rw [reindex]
-    simp_rw [C.boundary.normalizedGap_eq]
+    simp_rw [(DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap_eq C.boundary)]
     exact (Equiv.sum_comp (Equiv.ofBijective C.boundary.next ⟨C.boundary.next_injective,
       Finite.surjective_of_injective C.boundary.next_injective⟩)
       (fun i => C.boundary.turns i.succ-C.boundary.turns i.castSucc)).trans C.boundary.turn_gap_sum
   have rot (i : I) : z (i+1)=rotatePoint (g i) (z i) := by
-    change C.boundary.switch (r (i+1))=rotatePoint (C.boundary.normalizedGap _) (C.boundary.switch (r i))
-    rw [next,C.boundary.normalizedGap_eq,C.boundary.switch_eq_next_start (r i),rotatePoint_boundaryPoint]
+    change C.boundary.switch (r (i+1))=rotatePoint ((DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap C.boundary) _) (C.boundary.switch (r i))
+    rw [next,(DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedGap_eq C.boundary),C.boundary.switch_eq_next_start (r i),rotatePoint_boundaryPoint]
     change boundaryPoint _ = boundaryPoint _
     congr 1
     ring
@@ -102,15 +104,15 @@ theorem cannot_three (a : Fin C.boundary.count)
     C.radius_lt.le.trans (radius_lt_upper.le.trans (by norm_num))
   have sq : ρ^2≤(R2:ℝ) := by
     calc ρ^2≤(239147/1000000:ℝ)^2 := by simpa only [pow_two] using mul_self_le_mul_self C.cover.1 rr
-         _ = _ := by norm_num [R2,B14Budget.radiusSq]
-  have ac : CircleAnchorArea.area (fun i : I => i+1) o ≤ 33*(faceCap:ℝ) := by
-    dsimp only [CircleAnchorArea.area,o]
+         _ = _ := by norm_num [R2,Classification.B14Budget.radiusSq]
+  have ac : DiskCovering.Energy.Analytic.CircleAnchorArea.area (fun i : I => i+1) o ≤ 33*(faceCap:ℝ) := by
+    dsimp only [DiskCovering.Energy.Analytic.CircleAnchorArea.area,o]
     simp_rw [next]
     rw [reindex C hB a (fun k => cross (C.center (C.boundary.owner k)) (C.center (C.boundary.owner (C.boundary.next k))))]
     exact area_bound C hB
   have chord : sqDist (o 0) (o 3)≤4*(R2:ℝ) := by
     have first : r 0=a := by apply Fin.ext; simp [r,order]
-    have dist := BoundaryPathSpan.edge_length C.cover edge
+    have dist := DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length C.cover edge
     have ds := mul_self_le_mul_self (length_nonneg _) dist
     have ls := length_sq (vsub (C.center (C.boundary.owner a)) (o 3))
     change sqDist (C.center (C.boundary.owner (r 0))) (o 3)≤_
@@ -122,9 +124,9 @@ theorem cannot_three (a : Fin C.boundary.count)
   apply excludes ok (placement z o)
   · constructor
     · intro i
-      simpa only [atZ,atO] using ((C.boundary.switch_rods C.cover (r i)).1.trans sq)
+      simpa only [atZ,atO] using (((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover (r i)).1.trans sq)
     · intro i
-      simpa only [atZ,atO,o,z,next] using ((C.boundary.switch_rods C.cover (r i)).2.trans sq)
+      simpa only [atZ,atO,o,z,next] using (((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover (r i)).2.trans sq)
     · simpa only [atZ] using unit
     · simpa only [atO] using ac
     · simpa only [atO] using chord
@@ -135,15 +137,15 @@ theorem cannot_three (a : Fin C.boundary.count)
 include hB in
 theorem span_two {a b : Fin C.boundary.count}
     (edge : VoronoiAdjacent C.center (C.boundary.owner a) (C.boundary.owner b)) :
-    BoundaryPathSpan.cyclicSpan a b ≤ 2 := by
-  let p : (VoronoiInteriorLink.siteGraph C.center).Walk (C.boundary.owner a) (C.boundary.owner b) :=
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a b ≤ 2 := by
+  let p : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center).Walk (C.boundary.owner a) (C.boundary.owner b) :=
     .cons edge .nil
-  have hs := BoundaryArcBounds.short_owner_span C 1 10
-    (by norm_num [AngularCaps.cap,Candidate.gapCap]) (by omega) (by omega) p (by exact le_rfl)
+  have hs := Classification.BoundaryArcBounds.short_owner_span C 1 10
+    (by norm_num [Classification.AngularCaps.cap,DiskCovering.N25.Lower.Candidate.gapCap]) (by omega) (by omega) p (by exact le_rfl)
   by_contra impossible
   have ha : a.val < 15 := hB ▸ a.isLt
   have hb : b.val < 15 := hB ▸ b.isLt
-  simp only [BoundaryPathSpan.cyclicSpan,hB] at hs impossible
+  simp only [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan,hB] at hs impossible
   have order_cases : b=order C hB a 3 ∨ a=order C hB b 3 := by
     by_cases h : b.val=(a.val+3)%15
     · left; exact Fin.ext h
@@ -155,4 +157,4 @@ theorem span_two {a b : Fin C.boundary.count}
     simpa only [←h] using edge.symm
 
 end
-end DiskCovering.N25.B15.OwnerChord
+end DiskCovering.N25.Lower.B15.OwnerChord

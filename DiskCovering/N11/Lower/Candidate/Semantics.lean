@@ -13,25 +13,26 @@ public import Mathlib.Data.Sym.Card
 
 @[expose] public section
 
-namespace DiskCovering.N11.CandidateSemantics11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSemantics11
+open Energy.Graph (scalarDivergence weightedEnergy)
 open scoped BigOperators Matrix
-open Candidate
+
 noncomputable section
 
-def surplus : ℝ := 9 * (CandidateInput.gapCap : ℝ) - 2 * Real.pi
+def surplus : ℝ := 9 * (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) - 2 * Real.pi
 
 theorem surplus_pos : 0 < surplus := by
   have h := Real.pi_lt_d20
-  norm_num [surplus, CandidateInput.gapCap] at *
+  norm_num [surplus, DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap] at *
   linarith
 
-theorem surplus_lt_cap : surplus < (CandidateInput.gapCap : ℝ) := by
+theorem surplus_lt_cap : surplus < (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) := by
   have h := Real.pi_gt_d20
-  norm_num [surplus, CandidateInput.gapCap] at *
+  norm_num [surplus, DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap] at *
   linarith
 
 def simplexCoordinates (θ : Angle) (i : Anchor) : ℝ :=
-  ((CandidateInput.gapCap : ℝ) - gap θ i) / surplus
+  ((DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) - gap θ i) / surplus
 
 /-- The entire necessary domain maps to the standard nine-coordinate
 simplex. In particular the zero-gap boundary allowed by the target causes
@@ -46,7 +47,7 @@ theorem simplexCoordinates_spec (θ : Angle) (hθ : OrderedDomain θ) :
   exact div_self surplus_pos.ne'
 
 theorem gap_from_simplex (θ : Angle) (i : Anchor) :
-    gap θ i = (CandidateInput.gapCap : ℝ) - surplus * simplexCoordinates θ i := by
+    gap θ i = (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) - surplus * simplexCoordinates θ i := by
   unfold simplexCoordinates
   field_simp [surplus_pos.ne']
   ring
@@ -74,15 +75,15 @@ theorem angle_eq_prefix (θ : Angle) (hzero : θ 0 = 0) (j : Anchor) :
 /-- Reconstruct the actual angles, not just their gaps, from the simplex
 coordinates. This fixes the phase convention used by the Fourier table. -/
 theorem angle_from_simplex (θ : Angle) (hzero : θ 0 = 0) (j : Anchor) :
-    θ j = (j.val : ℝ) * (CandidateInput.gapCap : ℝ) -
+    θ j = (j.val : ℝ) * (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) -
       surplus * ∑ i : Anchor, if i.val < j.val then simplexCoordinates θ i else 0 := by
-  have hc : (∑ i : Anchor, if i.val < j.val then (CandidateInput.gapCap : ℝ) else 0) =
-      (j.val : ℝ) * (CandidateInput.gapCap : ℝ) := by
-    rw [prefix_sum (fun _ => (CandidateInput.gapCap : ℝ)) j]
+  have hc : (∑ i : Anchor, if i.val < j.val then (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) else 0) =
+      (j.val : ℝ) * (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) := by
+    rw [prefix_sum (fun _ => (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ)) j]
     simp
   rw [angle_eq_prefix θ hzero j]
   calc
-    _ = ∑ i : Anchor, ((if i.val < j.val then (CandidateInput.gapCap : ℝ) else 0) -
+    _ = ∑ i : Anchor, ((if i.val < j.val then (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) else 0) -
         surplus * (if i.val < j.val then simplexCoordinates θ i else 0)) := by
       apply Finset.sum_congr rfl
       intro i _
@@ -96,7 +97,7 @@ def tail (a : Anchor → ℝ) (i : Anchor) : ℝ :=
 
 theorem phase_from_simplex (a : Anchor → ℝ) (θ : Angle) (hzero : θ 0 = 0) :
     (∑ j, a j * θ j) =
-      (CandidateInput.gapCap : ℝ) * (∑ j, a j * (j.val : ℝ)) -
+      (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) * (∑ j, a j * (j.val : ℝ)) -
         surplus * ∑ i, simplexCoordinates θ i * tail a i := by
   have hswap : (∑ j : Anchor, a j *
       (∑ i : Anchor, if i.val < j.val then simplexCoordinates θ i else 0)) =
@@ -107,8 +108,8 @@ theorem phase_from_simplex (a : Anchor → ℝ) (θ : Angle) (hzero : θ 0 = 0) 
     intro i _
     simp [tail, Finset.mul_sum, mul_ite, ite_mul, mul_comm]
   simp_rw [angle_from_simplex θ hzero, mul_sub, Finset.sum_sub_distrib]
-  have hcap : (∑ j : Anchor, a j * ((j.val : ℝ) * (CandidateInput.gapCap : ℝ))) =
-      (CandidateInput.gapCap : ℝ) * ∑ j : Anchor, a j * (j.val : ℝ) := by
+  have hcap : (∑ j : Anchor, a j * ((j.val : ℝ) * (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ))) =
+      (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) * ∑ j : Anchor, a j * (j.val : ℝ) := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j _
@@ -124,7 +125,7 @@ theorem phase_from_simplex (a : Anchor → ℝ) (θ : Angle) (hzero : θ 0 = 0) 
 theorem centered_phase_from_simplex (a : Anchor → ℝ) (θ : Angle)
     (hθ : OrderedDomain θ) (center : ℝ) :
     (∑ j, a j * θ j) =
-      ((CandidateInput.gapCap : ℝ) * (∑ j, a j * (j.val : ℝ)) - surplus*center) +
+      ((DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) * (∑ j, a j * (j.val : ℝ)) - surplus*center) +
         ∑ i, simplexCoordinates θ i * (surplus * (center - tail a i)) := by
   rw [phase_from_simplex a θ hθ.1]
   have hsum := (simplexCoordinates_spec θ hθ).2
@@ -157,11 +158,11 @@ theorem orderedDomain_convex : Convex ℝ {θ : Angle | OrderedDomain θ} := by
   · have h1 := mul_le_mul_of_nonneg_left (hθ.2 i).2 ha
     have h2 := mul_le_mul_of_nonneg_left (hψ.2 i).2 hb
     calc
-      _ ≤ a * (CandidateInput.gapCap : ℝ) + b * (CandidateInput.gapCap : ℝ) :=
+      _ ≤ a * (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) + b * (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ) :=
         add_le_add h1 h2
       _ = _ := by rw [← add_mul, hab, one_mul]
 
-abbrev BernsteinIndex := SimplexBernstein.SimplexIndex Anchor 3
+abbrev BernsteinIndex := Energy.Simplex.SimplexBernstein.SimplexIndex Anchor 3
 
 theorem bernstein_index_count : Fintype.card BernsteinIndex = 165 := by
   change Fintype.card (↥((Finset.univ : Finset (Fin 9)).sym 3)) = 165
@@ -242,8 +243,8 @@ theorem incident_row_sum (e : Edge) : ∑ v, |incident e v| ≤ 2 := by
 preserved. It applies to the full Laplacian and hence to both blocks. -/
 theorem laplacian_perturbation (w wbar : Edge → ℝ) {δ : ℝ}
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ) :
-    HarmonicResponse.rowNorm (laplacian w - laplacian wbar) ≤ 90 * δ := by
-  apply HarmonicResponse.rowNorm_le _ (by positivity)
+    Exact.Matrix.HarmonicResponse.rowNorm (laplacian w - laplacian wbar) ≤ 90 * δ := by
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by positivity)
   intro v
   have hid (u : Node) : (laplacian w - laplacian wbar) v u =
       ∑ e, (w e - wbar e) * incident e v * incident e u := by
@@ -268,10 +269,10 @@ theorem laplacian_perturbation (w wbar : Edge → ℝ) {δ : ℝ}
 
 theorem freeLaplacian_perturbation (w wbar : Edge → ℝ) {δ : ℝ}
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ) :
-    HarmonicResponse.rowNorm (freeLaplacian w - freeLaplacian wbar) ≤ 90 * δ := by
-  apply HarmonicResponse.rowNorm_le _ (by positivity)
+    Exact.Matrix.HarmonicResponse.rowNorm (freeLaplacian w - freeLaplacian wbar) ≤ 90 * δ := by
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by positivity)
   intro i
-  have h := (HarmonicResponse.row_sum_le (laplacian w - laplacian wbar) (freeNode i)).trans
+  have h := (Exact.Matrix.HarmonicResponse.row_sum_le (laplacian w - laplacian wbar) (freeNode i)).trans
     (laplacian_perturbation w wbar hδ hw)
   rw [Fin.sum_univ_add (a := 9) (b := 20)] at h
   have hn : 0 ≤ ∑ j : Fin 9, |(laplacian w - laplacian wbar) (freeNode i)
@@ -281,10 +282,10 @@ theorem freeLaplacian_perturbation (w wbar : Edge → ℝ) {δ : ℝ}
 
 theorem boundaryBlock_perturbation (w wbar : Edge → ℝ) {δ : ℝ}
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ) :
-    HarmonicResponse.rowNorm (boundaryBlock w - boundaryBlock wbar) ≤ 90 * δ := by
-  apply HarmonicResponse.rowNorm_le _ (by positivity)
+    Exact.Matrix.HarmonicResponse.rowNorm (boundaryBlock w - boundaryBlock wbar) ≤ 90 * δ := by
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by positivity)
   intro i
-  have h := (HarmonicResponse.row_sum_le (laplacian w - laplacian wbar) (freeNode i)).trans
+  have h := (Exact.Matrix.HarmonicResponse.row_sum_le (laplacian w - laplacian wbar) (freeNode i)).trans
     (laplacian_perturbation w wbar hδ hw)
   rw [Fin.sum_univ_add (a := 9) (b := 20)] at h
   have hn : 0 ≤ ∑ j : Fin 20, |(laplacian w - laplacian wbar) (freeNode i)
@@ -327,80 +328,80 @@ theorem extension_of_finite_response_bounds
     (w wbar : Edge → ℝ) (Y : Matrix (Fin 20) (Fin 20) ℝ)
     (Tbar : Matrix (Fin 20) Anchor ℝ) (δ y resA resT ε : ℝ)
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ)
-    (hy : HarmonicResponse.rowNorm Y ≤ y)
-    (hresA : HarmonicResponse.rowNorm (1 - Y * freeLaplacian wbar) ≤ resA)
-    (hresT : HarmonicResponse.rowNorm
+    (hy : Exact.Matrix.HarmonicResponse.rowNorm Y ≤ y)
+    (hresA : Exact.Matrix.HarmonicResponse.rowNorm (1 - Y * freeLaplacian wbar) ≤ resA)
+    (hresT : Exact.Matrix.HarmonicResponse.rowNorm
       (freeLaplacian wbar * Tbar + boundaryBlock wbar) ≤ resT)
     (hη : resA + y * (90 * δ) < 1)
     (hbudget : y / (1 - (resA + y * (90 * δ))) *
-      (resT + (90 * δ) * HarmonicResponse.rowNorm Tbar + 90 * δ) ≤ ε) :
+      (resT + (90 * δ) * Exact.Matrix.HarmonicResponse.rowNorm Tbar + 90 * δ) ≤ ε) :
     ∃ T : Matrix (Fin 20) Anchor ℝ,
-      HarmonicResponse.rowNorm (T - Tbar) ≤ ε ∧
+      Exact.Matrix.HarmonicResponse.rowNorm (T - Tbar) ≤ ε ∧
       (∀ θ, AnchorAgreement (realization T θ) θ) ∧
       (∀ θ v, v ∉ anchorSet → balancedAt w (realization T θ) v) := by
   have hA := freeLaplacian_perturbation w wbar hδ hw
   have hF := boundaryBlock_perturbation w wbar hδ hw
-  have hres := HarmonicResponse.perturbed_inverse_residual
+  have hres := Exact.Matrix.HarmonicResponse.perturbed_inverse_residual
     (freeLaplacian w) (freeLaplacian wbar) Y hresA hy hA
-  obtain ⟨hunit, herr⟩ := HarmonicResponse.response_error
+  obtain ⟨hunit, herr⟩ := Exact.Matrix.HarmonicResponse.response_error
     (freeLaplacian w) (freeLaplacian wbar) Y
     (boundaryBlock w) (boundaryBlock wbar) Tbar
     hres hη hy hA hF hresT hbudget
-  refine ⟨HarmonicResponse.response (freeLaplacian w) (boundaryBlock w), herr,
+  refine ⟨Exact.Matrix.HarmonicResponse.response (freeLaplacian w) (boundaryBlock w), herr,
     realization_anchors _, ?_⟩
   exact response_balance w _
-    (HarmonicResponse.response_equation (freeLaplacian w) (boundaryBlock w) hunit)
+    (Exact.Matrix.HarmonicResponse.response_equation (freeLaplacian w) (boundaryBlock w) hunit)
 
-theorem actual_graph_binding : edges = CandidateWitness11.graph := by
+theorem actual_graph_binding : edges = DiskCovering.N11.Lower.Candidate.CandidateWitness11.graph := by
   funext e
   fin_cases e <;> rfl
 
 theorem incident_integer_binding (e : Edge) (v : Node) :
-    incident e v = (CandidateResponse11.incidence e v : ℝ) := by
-  simp [incident, CandidateResponse11.incidence, actual_graph_binding]
+    incident e v = (DiskCovering.N11.Lower.Candidate.CandidateResponse11.incidence e v : ℝ) := by
+  simp [incident, DiskCovering.N11.Lower.Candidate.CandidateResponse11.incidence, actual_graph_binding]
 
-theorem laplacian_integer_binding (cert : CandidateResponse11.Certificate) (v u : Node) :
-    laplacian (CandidateResponse11.weights cert) v u =
-      (CandidateResponse11.laplacian cert v u : ℝ) / (CandidateResponse11.q : ℝ) := by
-  simp only [laplacian, CandidateResponse11.weights, CandidateResponse11.laplacian,
+theorem laplacian_integer_binding (cert : DiskCovering.N11.Lower.Candidate.CandidateResponse11.Certificate) (v u : Node) :
+    laplacian (DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights cert) v u =
+      (DiskCovering.N11.Lower.Candidate.CandidateResponse11.laplacian cert v u : ℝ) / (DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℝ) := by
+  simp only [laplacian, DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights, DiskCovering.N11.Lower.Candidate.CandidateResponse11.laplacian,
     incident_integer_binding, Int.cast_sum, Int.cast_mul, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro e _
   ring
 
-theorem free_integer_binding (cert : CandidateResponse11.Certificate) :
-    freeLaplacian (CandidateResponse11.weights cert) =
-      CandidateResponse11.scaled (CandidateResponse11.A cert) CandidateResponse11.q := by
+theorem free_integer_binding (cert : DiskCovering.N11.Lower.Candidate.CandidateResponse11.Certificate) :
+    freeLaplacian (DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights cert) =
+      DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled (DiskCovering.N11.Lower.Candidate.CandidateResponse11.A cert) DiskCovering.N11.Lower.Candidate.CandidateResponse11.q := by
   ext i j
   exact laplacian_integer_binding cert (freeNode i) (freeNode j)
 
-theorem boundary_integer_binding (cert : CandidateResponse11.Certificate) :
-    boundaryBlock (CandidateResponse11.weights cert) =
-      CandidateResponse11.scaled (CandidateResponse11.F cert) CandidateResponse11.q := by
+theorem boundary_integer_binding (cert : DiskCovering.N11.Lower.Candidate.CandidateResponse11.Certificate) :
+    boundaryBlock (DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights cert) =
+      DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled (DiskCovering.N11.Lower.Candidate.CandidateResponse11.F cert) DiskCovering.N11.Lower.Candidate.CandidateResponse11.q := by
   ext i j
-  simpa [boundaryBlock, CandidateResponse11.scaled, CandidateResponse11.F, anchorNode,
-    CandidateResponse11.FFor, CandidateResponse11.laplacian, freeNode, Fin.castAdd, Fin.castLE] using
+  simpa [boundaryBlock, DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled, DiskCovering.N11.Lower.Candidate.CandidateResponse11.F, anchorNode,
+    DiskCovering.N11.Lower.Candidate.CandidateResponse11.FFor, DiskCovering.N11.Lower.Candidate.CandidateResponse11.laplacian, freeNode, Fin.castAdd, Fin.castLE] using
     laplacian_integer_binding cert (freeNode i) (anchorNode j)
 
 /-- Concrete same-input response bridge. The only root-dependent premise is
 the displayed enclosure of the true weights by the fixed dyadic proposal.
 The response, balance and uniform row error are conclusions. -/
 theorem actual_response_from_check (w : Edge → ℝ)
-    (hroot : ∀ e, |w e - CandidateResponse11.weights CandidateResponse11.actual e| ≤ 1 / 10^35)
-    (hcheck : CandidateResponse11.checkResponse11 CandidateResponse11.actual = true) :
+    (hroot : ∀ e, |w e - DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual e| ≤ 1 / 10^35)
+    (hcheck : DiskCovering.N11.Lower.Candidate.CandidateResponse11.checkResponse11 DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual = true) :
     ∃ T : Matrix (Fin 20) Anchor ℝ,
-      HarmonicResponse.rowNorm
-        (T - CandidateResponse11.scaled CandidateResponse11.actual.response CandidateResponse11.q)
+      Exact.Matrix.HarmonicResponse.rowNorm
+        (T - DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.response DiskCovering.N11.Lower.Candidate.CandidateResponse11.q)
         ≤ 1 / 10^20 ∧
       (∀ θ, AnchorAgreement (realization T θ) θ) ∧
       (∀ θ v, v ∉ anchorSet → balancedAt w (realization T θ) v) := by
-  obtain ⟨hY, hA, hT, hprob⟩ := CandidateResponse11.bounds_of_check hcheck
+  obtain ⟨hY, hA, hT, hprob⟩ := DiskCovering.N11.Lower.Candidate.CandidateResponse11.bounds_of_check hcheck
   rw [← free_integer_binding] at hA hT
   rw [← boundary_integer_binding] at hT
   apply extension_of_finite_response_bounds w
-    (CandidateResponse11.weights CandidateResponse11.actual)
-    (CandidateResponse11.scaled CandidateResponse11.actual.inverse CandidateResponse11.q)
-    (CandidateResponse11.scaled CandidateResponse11.actual.response CandidateResponse11.q)
+    (DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual)
+    (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.inverse DiskCovering.N11.Lower.Candidate.CandidateResponse11.q)
+    (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.response DiskCovering.N11.Lower.Candidate.CandidateResponse11.q)
     (1/10^35) (10^6) (1/10^25) (1/10^30) (1/10^20)
     (by norm_num) hroot hY hA hT (by norm_num)
   have hbound := mul_le_mul_of_nonneg_left hprob (by norm_num : (0 : ℝ) ≤ 90 * (1/10^35))
@@ -411,66 +412,66 @@ theorem actual_response_from_check (w : Edge → ℝ)
       mul_le_mul_of_nonneg_left (by linarith) hp
     _ ≤ 1/10^20 := by norm_num
 
-def rationalResponse (cert : CandidateResponse11.Certificate) : Node → Anchor → ℚ :=
+def rationalResponse (cert : DiskCovering.N11.Lower.Candidate.CandidateResponse11.Certificate) : Node → Anchor → ℚ :=
   fun v j => Fin.addCases (m := 9) (n := 20)
     (fun i => if i = j then 1 else 0)
-    (fun i => (cert.response i j : ℚ) / (CandidateResponse11.q : ℚ)) v
+    (fun i => (cert.response i j : ℚ) / (DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ)) v
 
-theorem rationalResponse_cast (cert : CandidateResponse11.Certificate) (v : Node) (j : Anchor) :
+theorem rationalResponse_cast (cert : DiskCovering.N11.Lower.Candidate.CandidateResponse11.Certificate) (v : Node) (j : Anchor) :
     (rationalResponse cert v j : ℝ) =
-      fullResponse (CandidateResponse11.scaled cert.response CandidateResponse11.q) v j := by
+      fullResponse (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled cert.response DiskCovering.N11.Lower.Candidate.CandidateResponse11.q) v j := by
   refine Fin.addCases (m := 9) (n := 20) (fun i => ?_) (fun i => ?_) v
   · simp [rationalResponse, fullResponse, apply_ite]
-  · simp [rationalResponse, fullResponse, CandidateResponse11.scaled]
+  · simp [rationalResponse, fullResponse, DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled]
 
 def proposalWeights (e : Edge) : ℚ :=
-  (CandidateResponse11.actual.weights e : ℚ) / (CandidateResponse11.q : ℚ)
+  (DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights e : ℚ) / (DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ)
 
 def proposalDifference (e : Edge) (i : Anchor) : ℚ :=
-  rationalResponse CandidateResponse11.actual (edges e).1 i -
-    rationalResponse CandidateResponse11.actual (edges e).2 i
+  rationalResponse DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual (edges e).1 i -
+    rationalResponse DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual (edges e).2 i
 
 def proposalSquaredRadius : ℚ :=
-  (CandidateWitness11.target : ℚ) / (CandidateResponse11.q : ℚ)
+  (DiskCovering.N11.Lower.Candidate.CandidateWitness11.target : ℚ) / (DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ)
 
 /-- The complete finite tensor definition of the proposed Fourier map.
 Canonicalization merges opposite modes with a proved cosine identity. This
 definition is a semantic specification, not an efficient runtime generator. -/
-def proposalCoefficients : HarmonicFourier.Frequency 9 →₀ ℚ :=
-  HarmonicFourier.coefficients proposalWeights proposalDifference
-    proposalSquaredRadius CandidateInput.varianceCoefficient
+def proposalCoefficients : Energy.Harmonic.HarmonicFourier.Frequency 9 →₀ ℚ :=
+  Energy.Harmonic.HarmonicFourier.coefficients proposalWeights proposalDifference
+    proposalSquaredRadius DiskCovering.N11.Lower.Candidate.CandidateInput.varianceCoefficient
 
 /-- On the actual shared 45-rod proposal, the exact rational coefficients
 represent the nonconstant quadratic/quartic part of the strengthened
 function. No coefficient-representation premise is left to a caller. -/
 theorem proposal_coefficients_sound (θ : Angle) :
-    HarmonicFourier.evaluateCoefficients proposalCoefficients θ =
+    Energy.Harmonic.HarmonicFourier.evaluateCoefficients proposalCoefficients θ =
       (1 - 2 * varianceCoefficient) * weightedEnergy edges
-        (CandidateResponse11.weights CandidateResponse11.actual)
-        (realization (CandidateResponse11.scaled CandidateResponse11.actual.response CandidateResponse11.q) θ) +
+        (DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual)
+        (realization (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.response DiskCovering.N11.Lower.Candidate.CandidateResponse11.q) θ) +
       varianceCoefficient / (proposalSquaredRadius : ℝ) *
-        (∑ e : Edge, CandidateResponse11.weights CandidateResponse11.actual e *
+        (∑ e : Edge, DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual e *
           (sqDist
-            (realization (CandidateResponse11.scaled CandidateResponse11.actual.response CandidateResponse11.q) θ (edges e).1)
-            (realization (CandidateResponse11.scaled CandidateResponse11.actual.response CandidateResponse11.q) θ (edges e).2))^2) := by
-  let T := CandidateResponse11.scaled CandidateResponse11.actual.response CandidateResponse11.q
+            (realization (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.response DiskCovering.N11.Lower.Candidate.CandidateResponse11.q) θ (edges e).1)
+            (realization (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.response DiskCovering.N11.Lower.Candidate.CandidateResponse11.q) θ (edges e).2))^2) := by
+  let T := DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.response DiskCovering.N11.Lower.Candidate.CandidateResponse11.q
   have hw (e : Edge) : (proposalWeights e : ℝ) =
-      CandidateResponse11.weights CandidateResponse11.actual e := by
-    simp [proposalWeights, CandidateResponse11.weights]
+      DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual e := by
+    simp [proposalWeights, DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights]
   have hD (e : Edge) : (fun i : Anchor => (proposalDifference e i : ℝ)) =
-      HarmonicFourier.difference edges (fullResponse T) e := by
+      Energy.Harmonic.HarmonicFourier.difference edges (fullResponse T) e := by
     funext i
-    simp [proposalDifference, HarmonicFourier.difference, rationalResponse_cast, T]
-  have hpoint : HarmonicFourier.realization (fullResponse T) θ = realization T θ := rfl
+    simp [proposalDifference, Energy.Harmonic.HarmonicFourier.difference, rationalResponse_cast, T]
+  have hpoint : Energy.Harmonic.HarmonicFourier.realization (fullResponse T) θ = realization T θ := rfl
   have hrod (e : Edge) : sqDist (realization T θ (edges e).1) (realization T θ (edges e).2) =
-      HarmonicFourier.quadratic (fun i => (proposalDifference e i : ℝ)) θ := by
+      Energy.Harmonic.HarmonicFourier.quadratic (fun i => (proposalDifference e i : ℝ)) θ := by
     rw [hD e]
-    simpa only [hpoint] using HarmonicFourier.rod_quadratic edges (fullResponse T) θ e
-  have h := HarmonicFourier.coefficients_sound proposalWeights proposalDifference
-    proposalSquaredRadius CandidateInput.varianceCoefficient θ
-  change HarmonicFourier.evaluateCoefficients proposalCoefficients θ = _
+    simpa only [hpoint] using Energy.Harmonic.HarmonicFourier.rod_quadratic edges (fullResponse T) θ e
+  have h := Energy.Harmonic.HarmonicFourier.coefficients_sound proposalWeights proposalDifference
+    proposalSquaredRadius DiskCovering.N11.Lower.Candidate.CandidateInput.varianceCoefficient θ
+  change Energy.Harmonic.HarmonicFourier.evaluateCoefficients proposalCoefficients θ = _
   simpa only [proposalCoefficients, hw, varianceCoefficient, weightedEnergy, hrod,
-    HarmonicFourier.quadratic_sq, T] using h
+    Energy.Harmonic.HarmonicFourier.quadratic_sq, T] using h
 
 end
-end DiskCovering.N11.CandidateSemantics11
+end DiskCovering.N11.Lower.Candidate.CandidateSemantics11

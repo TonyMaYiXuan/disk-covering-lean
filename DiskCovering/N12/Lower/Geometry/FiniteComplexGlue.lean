@@ -14,9 +14,9 @@ The only intersection hypothesis is that a vertex in faces from both
 sides is one of the two specified common endpoints.
 -/
 
-namespace DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 
-open DiskCovering.FiniteGraphDeletion
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 
 open scoped Classical
 
@@ -329,4 +329,4 @@ end Incidence
 
 
 end
-end DiskCovering.FiniteComplexGlue
+end DiskCovering.N12.Lower.Geometry.FiniteComplexGlue

@@ -8,9 +8,9 @@ public import DiskCovering.N11.Lower.Classification.CensusTypes
 and exact recovery are shared by the finite row transport checks and their
 semantic proofs. An absent face has index equal to the list length. -/
 
-namespace DiskCovering.N11.Frontier11
+namespace DiskCovering.N11.Lower.Classification.Frontier11
 
-open DiskCovering.N11.Classification
+
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -94,4 +94,4 @@ theorem indexOfFace_get?_of_mem (f : Face) :
         have hget := ih htail
         simp [indexOfFace, listGet?, hfg, hget]
 
-end DiskCovering.N11.Frontier11
+end DiskCovering.N11.Lower.Classification.Frontier11

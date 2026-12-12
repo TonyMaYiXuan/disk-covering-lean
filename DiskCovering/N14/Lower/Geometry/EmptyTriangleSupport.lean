@@ -10,9 +10,11 @@ force a strictly empty circumcircle.  If one label is an inner owner, the
 full-space nearest point lies inside the target disk and is a genuine
 Voronoi face.  No triangulation-completeness theorem is assumed. -/
 
-namespace DiskCovering.EmptyTriangleSupport
+namespace DiskCovering.N14.Lower.Geometry.EmptyTriangleSupport
+open DiskCovering.Geometry.Basic (PerturbationCurve PreparedCover blend blend_distance_difference circumcenter cross dot sqDist_pos sqNorm unitDisk_iff vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi StrictAffineSupport AffineSupportAlgebra
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N14.Lower.Geometry.StrictAffineSupport DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra
 noncomputable section
 
 private theorem affine_mix (p : Point) (r u v : ℝ) (a b c : Point) :
@@ -53,7 +55,7 @@ theorem strict_triangle_support {V : Type*} [Fintype V] [DecidableEq V]
     Nonempty (StrictSupport c {i, j, k}) := by
   let p := circumcenter (c i) (c j) (c k)
   let r := sqDist p (c i)
-  have hcircle := PerturbationCurve.circum_equidistant (c i) (c j) (c k) harea
+  have hcircle := DiskCovering.Geometry.Basic.PerturbationCurve.circum_equidistant (c i) (c j) (c k) harea
   have hTi : supportValue p r (c i) = sqNorm (c i) := by
     have he := norm_sub_supportValue p (c i) r
     dsimp only [r] at he
@@ -188,7 +190,7 @@ theorem inner_full_cell_inside {budget : ℕ} {ρ : ℝ} (C : PreparedCover budg
       sqDist (blend t p (C.center i)) (C.center j)
     linarith
   apply hi
-  simp only [PreparedCover.boundaryOwners, unitBoundaryCells, Finset.mem_filter,
+  simp only [DiskCovering.Geometry.Basic.PreparedCover.boundaryOwners, unitBoundaryCells, Finset.mem_filter,
     Finset.mem_univ, true_and]
   exact ⟨path t, hunit, hcell⟩
 
@@ -201,9 +203,9 @@ theorem actual_empty_triangle_support {budget : ℕ} {ρ : ℝ}
       0 < u → 0 < v → u + v < 1 →
         C.center l ≠ mix3 u v (C.center i) (C.center j) (C.center k)) :
     Nonempty (StrictSupport C.center {i, j, k}) := by
-  obtain ⟨H0, _⟩ := ActualPairSupport.strict_pair_support C hjk
-  obtain ⟨H1, _⟩ := ActualPairSupport.strict_pair_support C hik
-  obtain ⟨H2, _⟩ := ActualPairSupport.strict_pair_support C hij
+  obtain ⟨H0, _⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.strict_pair_support C hjk
+  obtain ⟨H1, _⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.strict_pair_support C hik
+  obtain ⟨H2, _⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.strict_pair_support C hij
   exact strict_triangle_support C.center hij.1 hik.1 hjk.1
     (C.general_position.no_three i j k hij.1 hjk.1 hik.1) H0 H1 H2 hempty
 
@@ -401,8 +403,8 @@ theorem actual_empty_triangle_of_no_boundary_pair {budget : ℕ} {ρ : ℝ}
         C.center l ≠ mix3 u v (C.center i) (C.center j) (C.center k)) :
     ∃ h : C.Face, h.val = {i, j, k} := by
   obtain ⟨f, g, hfg, hif, hjf, hig, hjg⟩ :=
-    ActualPairSupport.two_faces_of_no_boundary_pair C hij hboundary
+    DiskCovering.N14.Lower.Geometry.ActualPairSupport.two_faces_of_no_boundary_pair C hij hboundary
   exact actual_empty_triangle_of_two_faces C hij hik hjk f g hfg hif hjf hig hjg hempty
 
 end
-end DiskCovering.EmptyTriangleSupport
+end DiskCovering.N14.Lower.Geometry.EmptyTriangleSupport

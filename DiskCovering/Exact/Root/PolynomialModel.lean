@@ -6,7 +6,8 @@ public import Mathlib.Algebra.Polynomial.Eval.Defs
 
 @[expose] public section
 
-namespace DiskCovering.IntervalHorner
+namespace DiskCovering.Exact.Root.IntervalHorner
+open Interval.IntervalHorner (eval)
 
 noncomputable def polynomial : List ℤ → Polynomial ℝ
   | [] => 0
@@ -76,4 +77,4 @@ theorem reciprocal_root (cs : List ℤ) {x : ℝ} (hx : x ≠ 0) (hz : eval cs x
   rw [eval_neg_map, hr, neg_zero]
 
 
-end DiskCovering.IntervalHorner
+end DiskCovering.Exact.Root.IntervalHorner

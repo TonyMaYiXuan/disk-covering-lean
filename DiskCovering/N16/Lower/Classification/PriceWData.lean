@@ -9,12 +9,12 @@ meta import DiskCovering.N16.Lower.Classification.RationalIntervalCover
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -43,9 +43,9 @@ def wCellCheck (c : WCell) : Bool :=
     (2*(37/120 : ℚ))^2 < c.radial^2*c.sinG^2 ∧
     (37/120 : ℚ)^2 < c.radial^2*c.sinD^2 ∧
     c.angleG+c.angleD+3*c.hi < 10628/10000) &&
-  RationalTrig.checkCosTurn c.lo (-2) c.cosUpper &&
-  RationalTrig.checkSinTurn (c.angleG/2) c.sinG 2 &&
-  RationalTrig.checkSinTurn (c.angleD/2) c.sinD 2
+  Exact.Interval.RationalTrig.checkCosTurn c.lo (-2) c.cosUpper &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.angleG/2) c.sinG 2 &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.angleD/2) c.sinD 2
 
 /-- One fixed scale keeps the checked input compact; the shape check below
 rejects missing rows or fields before any price theorem consumes it. -/
@@ -162,4 +162,4 @@ theorem wCells_sample : wCellCheck (wCells 0) = true ∧
   native_decide
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

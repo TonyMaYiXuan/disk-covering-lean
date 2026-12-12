@@ -14,10 +14,11 @@ original 56-entry table. The margin is
 The other repetition patterns use origin-free whole-chain bounds.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_vsub_swap)
 
-open DiskCovering.AngleIncrement
-open ActualPrice
+open DiskCovering.Geometry.Basic.AngleIncrement
+open DiskCovering.N17.Lower.Classification.ActualPrice ActualPriceInput.ActualPrice
 open scoped BigOperators RealInnerProductSpace
 open InnerProductGeometry
 
@@ -75,11 +76,12 @@ theorem actual_owner_arg_bound {j : Fin G.boundary.count} {x : Point}
 end PreparedCover
 
 namespace LocalCycle
+open DiskCovering.Geometry.Basic (length_vsub_swap)
 
 variable {ρ : ℝ} {G : PreparedCover ρ}
 
 theorem actual_F_price {k : ℕ} (L : LocalCycle G k) (i : Fin k)
-    {p : DirectCertificate.Price} (hp : p ∈ DirectCertificate.actualPrices)
+    {p : DiskCovering.N17.Lower.Classification.DirectCertificate.Price} (hp : p ∈ DiskCovering.N17.Lower.Classification.DirectCertificate.actualPrices)
     (hkind : p.kind = .f) :
     |L.increment i| ≤ 2 * Real.pi *
       ((p.upper : ℝ) - (p.price : ℝ) * G.arc (L.support i)) := by
@@ -116,7 +118,7 @@ theorem actual_F_price {k : ℕ} (L : LocalCycle G k) (i : Fin k)
 two-edge chain. No absolute single-edge sum is replaced by this bound. -/
 theorem actual_adjacent_G_price {k : ℕ} (L : LocalCycle G k) (i : Fin k)
     (hsame : L.support i = L.support (finRotate k i))
-    {p : DirectCertificate.Price} (hp : p ∈ DirectCertificate.actualPrices)
+    {p : DiskCovering.N17.Lower.Classification.DirectCertificate.Price} (hp : p ∈ DiskCovering.N17.Lower.Classification.DirectCertificate.actualPrices)
     (hkind : p.kind = .g) :
     |L.increment i + L.increment (finRotate k i)| ≤ 2 * Real.pi *
       ((p.upper : ℝ) - (p.price : ℝ) * G.arc (L.support i)) := by
@@ -163,15 +165,15 @@ theorem actual_adjacent_G_price {k : ℕ} (L : LocalCycle G k) (i : Fin k)
   dsimp [j] at hm
   nlinarith
 
-private theorem F1_original : ActualPrice.evidence2.source ∈ DirectCertificate.actualPrices ∧
-    ActualPrice.evidence2.source.kind = .f ∧ ActualPrice.evidence2.source.price = 1 ∧
-    ActualPrice.evidence2.source.upper = 2908621 / 10000000 := by
-  simp [ActualPrice.evidence2, PriceEvidence.source, DirectCertificate.actualPrices]
+private theorem F1_original : ActualPriceInput.ActualPrice.evidence2.source ∈ DiskCovering.N17.Lower.Classification.DirectCertificate.actualPrices ∧
+    ActualPriceInput.ActualPrice.evidence2.source.kind = .f ∧ ActualPriceInput.ActualPrice.evidence2.source.price = 1 ∧
+    ActualPriceInput.ActualPrice.evidence2.source.upper = 2908621 / 10000000 := by
+  simp [ActualPriceInput.ActualPrice.evidence2, ActualPrice.PriceEvidence.source, DiskCovering.N17.Lower.Classification.DirectCertificate.actualPrices]
 
-private theorem G1_original : ActualPrice.evidence21.source ∈ DirectCertificate.actualPrices ∧
-    ActualPrice.evidence21.source.kind = .g ∧ ActualPrice.evidence21.source.price = 1 ∧
-    ActualPrice.evidence21.source.upper = 35326767 / 100000000 := by
-  simp [ActualPrice.evidence21, PriceEvidence.source, DirectCertificate.actualPrices]
+private theorem G1_original : ActualPriceInput.ActualPrice.evidence21.source ∈ DiskCovering.N17.Lower.Classification.DirectCertificate.actualPrices ∧
+    ActualPriceInput.ActualPrice.evidence21.source.kind = .g ∧ ActualPriceInput.ActualPrice.evidence21.source.price = 1 ∧
+    ActualPriceInput.ActualPrice.evidence21.source.upper = 35326767 / 100000000 := by
+  simp [ActualPriceInput.ActualPrice.evidence21, ActualPrice.PriceEvidence.source, DiskCovering.N17.Lower.Classification.DirectCertificate.actualPrices]
 
 theorem actual_F1 {k : ℕ} (L : LocalCycle G k) (i : Fin k) :
     |L.increment i| ≤ 2 * Real.pi * (2908621 / 10000000 - G.arc (L.support i)) := by
@@ -190,9 +192,9 @@ theorem actual_adjacent_G1 {k : ℕ} (L : LocalCycle G k) (i : Fin k)
   exact h
 
 theorem five_skipped_rotation (L : LocalCycle G 5) (s : Fin 5)
-    (h : L.support (SmallCycleRotations.five s 0) =
-      L.support (SmallCycleRotations.five s 2)) : |L.angleSum| < 2 * Real.pi := by
-  let M := L.reindex (SmallCycleRotations.five s) (SmallCycleRotations.five_commute s)
+    (h : L.support (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five s 0) =
+      L.support (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five s 2)) : |L.angleSum| < 2 * Real.pi := by
+  let M := L.reindex (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five s) (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_commute s)
   have hm := M.five_skipped h
   rwa [L.angleSum_reindex _ _] at hm
 
@@ -202,10 +204,10 @@ theorem five_adjacent_capacity_B12 (L : LocalCycle G 5) (hB : G.boundary.count �
   · exact L.five_skipped h02
   by_cases h03 : L.support 0 = L.support 3
   · apply L.five_skipped_rotation 3
-    simpa [SmallCycleRotations.five_formula] using h03.symm
+    simpa [DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_formula] using h03.symm
   by_cases h04 : L.support 0 = L.support 4
   · apply L.five_skipped_rotation 4
-    simpa [SmallCycleRotations.five_formula] using h04.symm.trans h01
+    simpa [DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_formula] using h04.symm.trans h01
   by_cases h23 : L.support 2 = L.support 3
   · have hfirst : |L.increment 0 + L.increment 1| < 2 * Real.pi / 3 :=
       L.adjacent_chain_lt 0 h01
@@ -228,7 +230,7 @@ theorem five_adjacent_capacity_B12 (L : LocalCycle G 5) (hB : G.boundary.count �
     exact sum_three_abs_lt hfirst (L.increment_abs_lt 2) hsecond
   by_cases h24 : L.support 2 = L.support 4
   · apply L.five_skipped_rotation 2
-    simpa [SmallCycleRotations.five_formula] using h24
+    simpa [DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_formula] using h24
   let f : Fin 4 → Fin G.boundary.count :=
     ![L.support 0, L.support 2, L.support 3, L.support 4]
   have hf : Function.Injective f := by
@@ -266,8 +268,8 @@ theorem five_adjacent_capacity_B12 (L : LocalCycle G 5) (hB : G.boundary.count �
 
 theorem five_repeated_capacity_B12 (L : LocalCycle G 5) (hB : G.boundary.count ≤ 12)
     (h : ¬ Function.Injective L.support) : |L.angleSum| < 2 * Real.pi := by
-  obtain ⟨s, hs⟩ := SmallCycleRotations.five_repeated L.support h
-  let M := L.reindex (SmallCycleRotations.five s) (SmallCycleRotations.five_commute s)
+  obtain ⟨s, hs⟩ := DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_repeated L.support h
+  let M := L.reindex (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five s) (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_commute s)
   have hsum : M.angleSum = L.angleSum := L.angleSum_reindex _ _
   rw [← hsum]
   rcases hs with hs | hs
@@ -283,6 +285,7 @@ theorem repeated_capacity_of_length_five {k : ℕ} (L : LocalCycle G k)
 end LocalCycle
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -301,4 +304,4 @@ theorem support_injective_B12 (hB : G.boundary.count = 12) :
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

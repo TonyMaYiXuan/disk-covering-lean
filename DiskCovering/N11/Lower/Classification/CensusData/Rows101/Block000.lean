@@ -7,7 +7,7 @@ public import DiskCovering.N11.Lower.Classification.CensusTypes
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification.CensusData.Rows101
 
 def censusRows101Block000 : Array CensusState11 := #[
     ⟨10,1,0,[(0,1,2),(0,2,3),(0,3,4),(0,4,5),(0,5,6),(0,6,7),(0,7,8),(0,8,10),(0,9,10),(8,9,10)]⟩,
@@ -524,4 +524,4 @@ def censusRows101Block000 : Array CensusState11 := #[
     ⟨10,1,511,[(0,1,2),(0,2,3),(0,3,8),(0,8,9),(3,4,7),(3,7,8),(4,5,10),(4,7,10),(5,6,7),(5,7,10)]⟩,
 ]
 
-end DiskCovering.N11.Classification
+end DiskCovering.N11.Lower.Classification.CensusData.Rows101

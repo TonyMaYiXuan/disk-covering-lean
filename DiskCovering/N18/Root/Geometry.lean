@@ -6,6 +6,7 @@ public import DiskCovering.Geometry.Basic.Plane
 @[expose] public section
 
 namespace DiskCovering.N18.Root
+open Geometry.Basic (sqNorm)
 noncomputable section
 
 /-- Binding of a generated rod polynomial to the ordinary squared distance. -/

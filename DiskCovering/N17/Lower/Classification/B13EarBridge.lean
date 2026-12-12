@@ -17,15 +17,17 @@ proved continuous two-edge price.  No geometric winding sign is inferred
 from a choice of word labels.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteCyclicList DiskCovering.FiniteAnnularWord
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicList DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord DiskCovering.N17.Lower.Geometry.FiniteAnnularWord
 open scoped Classical
 
 noncomputable section
 
 namespace SupportedCycle.NormalizedMixedWord.Reindexed
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G} {R : G.OuterRingData}
   {N : S.NormalizedMixedWord R} (D : N.Reindexed)
@@ -68,7 +70,7 @@ theorem guardSite_injective_of_support (hinj : Function.Injective S.support) :
 
 theorem fan_positive_of_support (hinj : Function.Injective S.support) (j : Fin S.cycle.length) :
     0<D.word.fan j := by
-  apply D.word.fan_pos_of_guards_injective
+  apply (DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.fan_pos_of_guards_injective D.word)
   intro a b hab
   apply D.guardSite_injective_of_support hinj
   exact congrArg (fun i => R.site (D.outerLabel i)) hab
@@ -77,14 +79,14 @@ theorem fan_positive_of_support (hinj : Function.Injective S.support) (j : Fin S
 guards of a four-site core. -/
 theorem consecutive_guard_face (hI : S.cycle.length=4)
     (hinj : Function.Injective S.support) (a b : Fin S.cycle.length)
-    (hadj : finRotate R.count (D.word.guardIndex a)=D.word.guardIndex b) :
+    (hadj : finRotate R.count ((DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) a)=(DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) b) :
     b=finRotate S.cycle.length a ∧ ∃ f : G.Face,
       f.val={D.guardSite a,D.guardSite b,D.innerSite b} := by
   have hpos := D.fan_positive_of_support hinj
-  obtain ⟨hnext,hfan⟩ := D.word.guards_adjacent_four hI hpos a b hadj
+  obtain ⟨hnext,hfan⟩ := (DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guards_adjacent_four D.word) hI hpos a b hadj
   have hx : D.guardSite a=D.outerSite (D.word.fanPrefix b.val) := by
-    change R.site (D.outerLabel (D.word.guardIndex a))=_
-    rw [D.word.guardIndex_to_next_prefix,←hnext]
+    change R.site (D.outerLabel ((DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) a))=_
+    rw [(DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex_to_next_prefix D.word),←hnext]
     rfl
   have hy : D.guardSite b=D.outerSite (D.word.fanPrefix b.val+1) := by
     change D.outerSite (D.word.fanPrefix (b.val+1))=_
@@ -98,6 +100,7 @@ theorem consecutive_guard_face (hI : S.cycle.length=4)
 end SupportedCycle.NormalizedMixedWord.Reindexed
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -131,18 +134,18 @@ theorem thirteen_ear_adjacent_supports (hB : G.boundary.count=13)
   rw [hb] at hsb
   have hga : D.guardSite a=G.boundary.owner i := by rw [hsa.2.1,hj]
   have hgb : D.guardSite b=G.boundary.owner (G.next (G.next i)) := by rw [hsb.2.1,hk]
-  have hoa : A.outer (D.outerLabel (D.word.guardIndex a))=i :=
+  have hoa : A.outer (D.outerLabel ((DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) a))=i :=
     G.boundary.owner_injective hga
-  have hob : A.outer (D.outerLabel (D.word.guardIndex b))=G.next (G.next i) :=
+  have hob : A.outer (D.outerLabel ((DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) b))=G.next (G.next i) :=
     G.boundary.owner_injective hgb
-  have hadj : finRotate R.count (D.word.guardIndex a)=D.word.guardIndex b := by
+  have hadj : finRotate R.count ((DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) a)=(DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) b := by
     apply D.outerLabel.injective
     apply A.outer_injective
     rw [D.outerLabel_forward]
-    have hsucc := A.successor (show Fin A.count from D.outerLabel (D.word.guardIndex a))
+    have hsucc := A.successor (show Fin A.count from D.outerLabel ((DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) a))
     calc
-      _ = G.activeNext (A.outer (D.outerLabel (D.word.guardIndex a))) := hsucc
-      _ = _ := by rw [hoa,hob]; simp only [PreparedCover.activeNext,hear,ite_true]
+      _ = G.activeNext (A.outer (D.outerLabel ((DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.guardIndex D.word) a))) := hsucc
+      _ = _ := by rw [hoa,hob]; simp only [DiskCovering.N17.Lower.Classification.PreparedCover.activeNext,hear,ite_true]
   obtain ⟨hnext,f,hf⟩ := D.consecutive_guard_face (S.thirteen_length hB)
     (S.support_injective_B13 hB) a b hadj
   have hfj : G.boundary.owner (S.support j)∈f.val := by
@@ -217,4 +220,4 @@ theorem thirteen_outer_edges_boundary (hB : G.boundary.count=13)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

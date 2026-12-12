@@ -4,13 +4,15 @@ public import DiskCovering.N26.Lower.B16.K9.Stars.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineStars
+namespace DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.ActualCentral Classification.Uniform B16Ring B16Caps.Fans
-open B16Uniform B16Uniform.Census CentralRootBlock UnitDiskVoronoi TwoLayerBoundaryCount Candidate
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform Ring.Residual.B16Ring Caps.Residual.B16Caps.Fans
+open Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Candidate
 open scoped Classical
 
-def System.matches (s : System) (fs : Metric.Faces) :=
+def System.matches (s : System) (fs : Ring.Residual.B16Ring.Metric.Faces) :=
   s.faces.all fun f => decide (f∈fs)
 
 def available (core : Nat) (fan : List (List Nat)) : Bool :=
@@ -58,7 +60,7 @@ theorem absent : ∀s∈systems, ¬∀f∈s.faces,
   obtain ⟨V,lab⟩ := realization D A hb full cut cap hm small
   let T : RealizationOf D s.faces :=
     ⟨V.arc,V.forward,V.label,V.outer,fun f h => V.faces f (subset f h)⟩
-  obtain ⟨inj,onto,_⟩ := B16NinePrices.nine_faces_complete D A hb cut nine ten
+  obtain ⟨inj,onto,_⟩ := Prices.Residual.B16NinePrices.nine_faces_complete D A hb cut nine ten
   have l : T.label=label D A hb cut := lab
   apply excludes s T A hm hb full cap _ _ (certified mem)
   · rw [l]; exact inj
@@ -83,4 +85,4 @@ theorem chart : ∀s∈systems, s.fan=fan D hb A full cut →
   exact List.mem_toFinset.mp (sub (List.mem_toFinset.mpr hf))
 
 end
-end DiskCovering.N26.Residual.B16NineStars
+end DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars

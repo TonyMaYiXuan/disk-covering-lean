@@ -14,9 +14,11 @@ angle directly; no derivative or concavity hypothesis for an optimized
 angle function is required.
 -/
 
-namespace DiskCovering.N21.Classification.RadialEndpoint
+namespace DiskCovering.N21.Lower.Classification.RadialEndpoint
+open Geometry.Radial (sqDist_vsmul)
+open Geometry.Basic (cross dot dot_le_length_mul length length_nonneg length_sq sqDist_eq sqNorm sqNorm_nonneg vsmul)
 
-open VectorAngle SupportCapacityGeometry
+open Geometry.Basic.VectorAngle Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 private theorem distance_gram (x w : Point) :
@@ -206,11 +208,11 @@ theorem rod_angle_shadow_scaled {x w : Point} {ρ : ℝ}
     (hρ : 0 < ρ) (hw : ρ < length w) (hrod : sqDist x w ≤ ρ^2) :
     angle x w / Real.pi ≤ Real.arcsin (ρ/length w)/Real.pi := by
   have hw0 := hρ.trans hw
-  have hx0 := RelativeBoundaryAngle.length_pos_of_projection
-    (RelativeLiftAngle.projection_pos_of_disk hρ.le hw hrod)
+  have hx0 := Geometry.Wheel.RelativeBoundaryAngle.length_pos_of_projection
+    (Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hρ.le hw hrod)
   have hscale : 0 < 1/ρ := by positivity
   have hlen : length (vsmul (1/ρ) w)=(1/ρ)*length w :=
-    RelativeLiftAngle.length_smul hscale.le w
+    Geometry.Wheel.RelativeLiftAngle.length_smul hscale.le w
   have hfar : 1 < length (vsmul (1/ρ) w) := by
     rw [hlen]
     have hq : 1 < length w/ρ := (one_lt_div hρ).2 hw
@@ -222,7 +224,7 @@ theorem rod_angle_shadow_scaled {x w : Point} {ρ : ℝ}
         mul_le_mul_of_nonneg_left hrod (sq_nonneg _)
       _ = 1 := by field_simp [hρ.ne']
   have h := rod_angle_shadow hfar hunit
-  rw [RelativeLiftAngle.angle_smul hscale hscale hx0 hw0,hlen] at h
+  rw [Geometry.Wheel.RelativeLiftAngle.angle_smul hscale hscale hx0 hw0,hlen] at h
   have hr : 1/((1/ρ)*length w)=ρ/length w := by field_simp [hρ.ne',hw0.ne']
   rwa [hr] at h
 
@@ -231,17 +233,17 @@ polar width.  This supplies one F cap for each positive support edge. -/
 theorem disk_pair_angle_le_width {u v q : Point} {ρ : ℝ}
     (hρ : 0 < ρ) (hq : ρ < length q)
     (hu : sqDist u q ≤ ρ^2) (hv : sqDist v q ≤ ρ^2) :
-    angle u v/(2*Real.pi) ≤ DiskRayCone.width q ρ := by
-  have hu0 := RelativeBoundaryAngle.length_pos_of_projection
-    (RelativeLiftAngle.projection_pos_of_disk hρ.le hq hu)
-  have hv0 := RelativeBoundaryAngle.length_pos_of_projection
-    (RelativeLiftAngle.projection_pos_of_disk hρ.le hq hv)
+    angle u v/(2*Real.pi) ≤ Geometry.CentralPatch.DiskRayCone.width q ρ := by
+  have hu0 := Geometry.Wheel.RelativeBoundaryAngle.length_pos_of_projection
+    (Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hρ.le hq hu)
+  have hv0 := Geometry.Wheel.RelativeBoundaryAngle.length_pos_of_projection
+    (Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hρ.le hq hv)
   have hq0 := hρ.trans hq
   have htri := angle_triangle hu0 hq0 hv0
   have ha := (div_le_iff₀ Real.pi_pos).1 (rod_angle_shadow_scaled hρ hq hu)
   have hb := (div_le_iff₀ Real.pi_pos).1 (rod_angle_shadow_scaled hρ hq hv)
   rw [angle_symm v q] at hb
-  unfold DiskRayCone.width DiskRayCone.aperture
+  unfold Geometry.CentralPatch.DiskRayCone.width Geometry.CentralPatch.DiskRayCone.aperture
   apply (div_le_iff₀ (show 0 < 2*Real.pi by positivity)).2
   have he : (Real.arcsin (ρ/length q)/Real.pi)*(2*Real.pi) =
       2*((Real.arcsin (ρ/length q)/Real.pi)*Real.pi) := by ring
@@ -318,4 +320,4 @@ theorem common_face_angle_add {u v w q : Point} {ρ : ℝ}
     (outside_common_face_cross_pos hρ hu hv hw hqu hqv hqw huv hvw)
 
 end
-end DiskCovering.N21.Classification.RadialEndpoint
+end DiskCovering.N21.Lower.Classification.RadialEndpoint

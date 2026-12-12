@@ -9,9 +9,9 @@ public import DiskCovering.N25.Lower.B16.Plane.Schedules
 The receipt identifies every such row, bound and derived cut with the
 already checked packed spatial program. -/
 
-namespace DiskCovering.N25.B16.Plane.Contraction.Replay
+namespace DiskCovering.N25.Lower.B16.Plane.Contraction.Replay
 
-open LinearCertificate
+open DiskCovering.N25.Lower.Exact.LinearCertificate
 open scoped BigOperators
 
 noncomputable def value (x : Nat→ℝ) (form : Form) : ℝ :=
@@ -70,16 +70,16 @@ structure View where
   rows : List Row
   cuts : List Row
 
-def View.check (v : View) (s : Program.Stage) : Bool :=
+def View.check (v : View) (s : DiskCovering.N25.Lower.B16.Plane.Program.Stage) : Bool :=
   decide (s.bounds.lower=v.lower ∧ s.bounds.upper=v.upper ∧
-    s.rows.toList=v.rows ∧ s.cuts.map Combination.row=v.cuts) &&
+    s.rows.toList=v.rows ∧ s.cuts.map DiskCovering.N25.Lower.Exact.LinearCertificate.Combination.row=v.cuts) &&
     (v.rows++v.cuts).all (legal v.lower.size)
 
 def View.inside (v : View) (x : Nat→ℝ) : Prop :=
   ∀ i : Fin v.lower.size,(v.lower[i]:ℝ)≤x i.val ∧ x i.val≤(v.upper.getD i.val 0:ℝ)
 
-theorem feasible {s : Program.Stage} (v : View) (h : v.check s=true) (x : Nat→ℝ)
-    (box : v.inside x) (rows : pays x v.rows) : Program.Feasible s (fun i => x i.val) := by
+theorem feasible {s : DiskCovering.N25.Lower.B16.Plane.Program.Stage} (v : View) (h : v.check s=true) (x : Nat→ℝ)
+    (box : v.inside x) (rows : pays x v.rows) : DiskCovering.N25.Lower.B16.Plane.Program.Feasible s (fun i => x i.val) := by
   obtain ⟨facts,valid⟩:=Bool.and_eq_true_iff.mp h
   obtain ⟨lo,hi,hs,hc⟩:=of_decide_eq_true facts
   constructor
@@ -95,14 +95,14 @@ theorem feasible {s : Program.Stage} (v : View) (h : v.check s=true) (x : Nat→
     rw [eval_sparse _ _ _ ok]
     exact pays_mem rows member
 
-theorem result {k d t : Nat} {last : Bool} (s : Program.Checked k d t last)
+theorem result {k d t : Nat} {last : Bool} (s : DiskCovering.N25.Lower.B16.Plane.Program.Checked k d t last)
     (v : View) (h : v.check s.stage=true) (x : Nat→ℝ) (box : v.inside x)
     (rows : pays x v.rows) (q : Row) (mem : q∈v.cuts) : paid x q := by
   obtain ⟨facts,valid⟩:=Bool.and_eq_true_iff.mp h
   obtain ⟨lo,hi,hs,hc⟩:=of_decide_eq_true facts
   rw [←hc] at mem
   obtain ⟨c,member,rfl⟩ := List.mem_map.mp mem
-  have bound := Program.cut_sound s.checked _ (feasible v h x box rows) c member
+  have bound := DiskCovering.N25.Lower.B16.Plane.Program.cut_sound s.checked _ (feasible v h x box rows) c member
   have inside : c.row∈v.cuts := by rw [←hc]; exact List.mem_map.mpr ⟨c,member,rfl⟩
   have ok:=List.all_eq_true.mp valid c.row (List.mem_append_right _ inside)
   rw [←lo] at ok
@@ -110,9 +110,9 @@ theorem result {k d t : Nat} {last : Bool} (s : Program.Checked k d t last)
   rw [eval_sparse _ _ _ ok] at bound
   exact bound
 
-theorem closing {k d t : Nat} (s : Program.Checked k d t true)
+theorem closing {k d t : Nat} (s : DiskCovering.N25.Lower.B16.Plane.Program.Checked k d t true)
     (v : View) (h : v.check s.stage=true) (x : Nat→ℝ) (box : v.inside x)
     (rows : pays x v.rows) : False :=
-  Program.closes s.checked _ (feasible v h x box rows)
+  DiskCovering.N25.Lower.B16.Plane.Program.closes s.checked _ (feasible v h x box rows)
 
-end DiskCovering.N25.B16.Plane.Contraction.Replay
+end DiskCovering.N25.Lower.B16.Plane.Contraction.Replay

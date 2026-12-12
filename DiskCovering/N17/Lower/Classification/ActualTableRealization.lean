@@ -15,20 +15,22 @@ ones supplied by `ActualTable.node`; the single real angle lift is
 Gram certificates are consequences of the original cover.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (sqNorm)
 
-open DiskCovering.UnitDiskVoronoi
-open DirectCertificate
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 noncomputable section
 
 namespace PreparedCover.ActualTable
+open DiskCovering.Geometry.Basic (sqNorm)
 
 variable {ρ : ℝ} {G : PreparedCover ρ}
 
-def toDirect {faces : List DirectCertificate.Face}
+def toDirect {faces : List DiskCovering.N17.Lower.Classification.DirectCertificate.Face}
     (T : G.ActualTable (faces.map faceVertices))
-    (hB : G.boundary.count = 12) : DirectCertificate.LiftedRealization faces ρ where
+    (hB : G.boundary.count = 12) : DiskCovering.N17.Lower.Classification.DirectCertificate.LiftedRealization faces ρ where
   node := T.node
   turn := T.turn
   anchor := by
@@ -37,7 +39,7 @@ def toDirect {faces : List DirectCertificate.Face}
   rod := by
     intro e he
     apply T.rod e
-    have hf : e ∈ (DirectCertificate.rods faces).toFinset := List.mem_toFinset.mpr he
+    have hf : e ∈ (DiskCovering.N17.Lower.Classification.DirectCertificate.rods faces).toFinset := List.mem_toFinset.mpr he
     rw [direct_rods_table] at hf
     have hg := List.mem_toFinset.mp hf
     simpa only [hB] using hg
@@ -49,14 +51,14 @@ def toDirect {faces : List DirectCertificate.Face}
     intro i hi
     exact T.arc_upper i (by omega)
 
-theorem toDirect_norm {faces : List DirectCertificate.Face}
+theorem toDirect_norm {faces : List DiskCovering.N17.Lower.Classification.DirectCertificate.Face}
     (T : G.ActualTable (faces.map faceVertices))
     (hB : G.boundary.count = 12) (i : ℕ) :
     sqNorm ((T.toDirect hB).node i) ≤ 1 := T.node_norm i
 
-def toBare {p : BareRoles.Parameter}
-    (T : G.ActualTable (BareRoles.faces p))
-    (hB : G.boundary.count = p.b) : BareRoles.LiftedRealization p ρ where
+def toBare {p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter}
+    (T : G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces p))
+    (hB : G.boundary.count = p.b) : DiskCovering.N17.Lower.Classification.BareRoles.LiftedRealization p ρ where
   node := T.node
   turn := T.turn
   anchor := by
@@ -65,7 +67,7 @@ def toBare {p : BareRoles.Parameter}
   rod := by
     intro e he
     apply T.rod e
-    simpa only [BareRoles.graph,hB] using he
+    simpa only [DiskCovering.N17.Lower.Classification.BareRoles.graph,hB] using he
   period := by simpa only [hB] using T.period
   ordered := by
     intro i j hij hj
@@ -74,12 +76,12 @@ def toBare {p : BareRoles.Parameter}
     intro i hi
     exact T.arc_upper i (by omega)
 
-theorem toBare_norm {p : BareRoles.Parameter}
-    (T : G.ActualTable (BareRoles.faces p))
+theorem toBare_norm {p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter}
+    (T : G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces p))
     (hB : G.boundary.count = p.b) (i : ℕ) :
     sqNorm ((T.toBare hB).node i) ≤ 1 := T.node_norm i
 
 end PreparedCover.ActualTable
 
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

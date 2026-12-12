@@ -16,7 +16,7 @@ argument or finite angle sampling occurs in these statements.
 Source proposal: not compiled in the authoring session.
 -/
 
-namespace DiskCovering.Energy.CosineIntegralRemainder
+namespace DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
 
 open Set MeasureTheory
 
@@ -178,4 +178,4 @@ theorem half_turn_lower_of_quotient {anchor upper x mu : ℝ}
   rwa [coefficient_eq_quotient hne]
 
 end
-end DiskCovering.Energy.CosineIntegralRemainder
+end DiskCovering.N22.Lower.Energy.CosineIntegralRemainder

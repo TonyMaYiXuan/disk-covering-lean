@@ -5,8 +5,8 @@ meta import DiskCovering.N27.Lower.Classification.ScalarSupportLines
 
 @[expose] public section
 
-namespace DiskCovering.N27.Classification.ScalarSupportLineData
-open ScalarSupportLines
+namespace DiskCovering.N27.Lower.Classification.ScalarSupportLineData
+open DiskCovering.N27.Lower.Classification.ScalarSupportLines
 
 def lines : Fin 13 → Line := ![
   ⟨(0 / 1), (443011677973 / 1000000000000), (321806242507 / 500000000000), (232895268789 / 1000000000000)⟩,
@@ -25,4 +25,4 @@ def lines : Fin 13 → Line := ![
 
 theorem actual_check : ∀ i : Fin 13, (lines i).check = true := by native_decide
 
-end DiskCovering.N27.Classification.ScalarSupportLineData
+end DiskCovering.N27.Lower.Classification.ScalarSupportLineData

@@ -18,7 +18,7 @@ The geometric bound, first/second derivatives and concavity have proof bodies.
 The polygonal/Voronoi decomposition of a whole covering is a separate obligation.
 -/
 
-namespace DiskCovering.DirectArcArea
+namespace DiskCovering.Geometry.Wheel.DirectArcArea
 open scoped BigOperators
 noncomputable section
 
@@ -270,4 +270,4 @@ theorem sum_arcArea_le_of_budget {k : ℕ} (u : Fin k → ℝ) {r a : ℝ}
   linarith
 
 end
-end DiskCovering.DirectArcArea
+end DiskCovering.Geometry.Wheel.DirectArcArea

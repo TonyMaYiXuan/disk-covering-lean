@@ -10,9 +10,9 @@ import Mathlib.Tactic
 /-! The recovered double root satisfies the original, unsquared contact
 equation. Its branch signs are established on the retained atlas enclosure. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Root
 
-open Construction
+open DiskCovering.N5.Root.Construction
 
 private noncomputable def K (r u : ℝ) : ℝ :=
   (1 + q r u^2 - r^2)*d r u + 2*q r u*cc r*(a u^2 - (r^2 - u^2))
@@ -194,4 +194,4 @@ theorem stationary_contact :
   rw [boundary_contact, hA, mul_zero, zero_add] at hs
   exact (mul_eq_zero.mp hs).resolve_left hd.ne'
 
-end DiskCovering.N5
+end DiskCovering.N5.Root

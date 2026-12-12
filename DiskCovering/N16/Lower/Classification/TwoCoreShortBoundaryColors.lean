@@ -7,11 +7,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreShortColors
 /-! Fix actual boundary-owner colors using the same s-owner edges which
 form the short-cap F₂ chain. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators Classical
 
 noncomputable section
@@ -130,7 +130,7 @@ theorem twoCoreBoundaryEdge_injective (ρ : ℝ) (s : TwoCoreInput ρ) :
   have hB : 3 ≤ s.B := by rcases s.counts with h | h <;> omega
   have hnext (j : Fin s.B) : cyclicSuccessor (by omega) j = finRotate s.B j := by
     apply Fin.ext
-    simpa [cyclicSuccessor] using (DiskCovering.FiniteDirectedCycles.finRotate_val j).symm
+    simpa [cyclicSuccessor] using (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val j).symm
   intro j k h
   have hsets := congrArg Sym2.toFinset h
   simp only [twoCoreBoundaryEdge, Sym2.toFinset_mk_eq] at hsets
@@ -370,4 +370,4 @@ theorem twoCore_adjacent_short_chords_impossible (ρ : ℝ) (s : TwoCoreInput ρ
   norm_num at hzero
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

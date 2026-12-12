@@ -7,9 +7,11 @@ public import DiskCovering.N16.Root.Derivatives.Block000
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N16.Root.Circuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+namespace DiskCovering.N16.Root.Derivatives.Circuit
+open DiskCovering.N16.Root.Circuit
+open Ranges.Circuit
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_derivatives n d range b (p : Point) (hp : InRootBox p.1 p.2)
   at p directions [
@@ -52,4 +54,4 @@ arithmetic_dag_derivatives n d range b (p : Point) (hp : InRootBox p.1 p.2)
     (112,1,805), (113,1,806)
   ]
 
-end DiskCovering.N16.Root.Circuit
+end DiskCovering.N16.Root.Derivatives.Circuit

@@ -8,9 +8,10 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 /-! Exact degree accounting on the complete original face family.  The
 central disk, owner-edge faces, and central-rim faces form a bijection,
 so the same partition is usable for both counting and area sums. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -64,7 +65,7 @@ theorem sum_faces {M : Type*} [AddCommMonoid M]
     Fintype.sum_sum_type, add_assoc] using h.symm
 
 def interiorFaceCount (f : D.Face) : ℕ := (f.val ∩ D.interiorSites).card
-def degree (i : Fin D.m) : ℕ := (InteriorVoronoiDegree.neighbors D.center i).card
+def degree (i : Fin D.m) : ℕ := (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center i).card
 
 theorem central_interior_count (f : D.Face) (hf : f ∈ D.centralFaces) :
     D.interiorFaceCount f = 3 := by
@@ -110,7 +111,7 @@ theorem rim_interior_count (i : Fin D.centralBoundary.size) :
     intro hh
     have hh' := D.centralBoundary.vertex.injective hh
     have hv := congrArg Fin.val hh'
-    rw [FiniteDirectedCycles.finRotate_val] at hv
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hv
     have hs := D.centralBoundary.size_ge_three
     have hi := i.isLt
     by_cases hstep : i.val + 1 < D.centralBoundary.size
@@ -125,14 +126,14 @@ theorem rim_interior_count (i : Fin D.centralBoundary.size) :
 theorem incident_count (i : Fin D.m) (hi : i ∈ D.interiorSites) :
     D.degree i = ((Finset.univ : Finset D.Face).filter (fun f => i ∈ f.val)).card := by
   have hi' : i ∉ unitBoundaryCells D.center := mem_interiorSites.mp hi
-  have h := VoronoiStarBudget.incident_card_eq_neighbor_card D.normalizedCover hi'
-  let e : VoronoiStarBudget.IncidentFace D.center i ≃
+  have h := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget.incident_card_eq_neighbor_card D.normalizedCover hi'
+  let e : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget.IncidentFace D.center i ≃
       {f // f ∈ ((Finset.univ : Finset D.Face).filter (fun f => i ∈ f.val))} :=
     { toFun := fun f => ⟨f.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, f.property⟩⟩
       invFun := fun f => ⟨f.val, (Finset.mem_filter.mp f.property).2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  change (InteriorVoronoiDegree.neighbors D.center i).card = _
+  change (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center i).card = _
   rw [← h, Fintype.card_congr e, Fintype.card_coe]
 
 theorem degree_face_double_count :
@@ -241,7 +242,7 @@ theorem starFaces_inter_card {a b : Fin D.m} (ha : a ∈ D.interiorSites)
   rw [he]
   by_cases hadj : VoronoiAdjacent D.center a b
   · rw [ite_eq_left hadj]
-    exact VoronoiInteriorLink.interior_pair_faces_card D.normalizedCover
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.interior_pair_faces_card D.normalizedCover
       (mem_interiorSites.mp ha) hadj
   · rw [ite_eq_right hadj]
     apply Finset.card_eq_zero.mpr
@@ -260,4 +261,4 @@ theorem adjacent_five_star_union_card {a b : Fin D.m} (ha : a ∈ D.interiorSite
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

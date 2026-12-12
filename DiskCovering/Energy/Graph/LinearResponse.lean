@@ -7,7 +7,8 @@ public import DiskCovering.Energy.Graph.GraphEnergy
 /-! A finite, explicitly supplied response matrix acts on arbitrary planar
 anchor coordinates. Its checked column balances imply exact harmonicity.
 No matrix inverse, uniqueness assertion, or symmetry of the anchors is used. -/
-namespace DiskCovering.LinearResponse
+namespace DiskCovering.Energy.Graph.LinearResponse
+open Geometry.Basic (vsmul vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -76,4 +77,4 @@ theorem anchor (T : V → A → ℝ) (q : A → Point) (v : V) (j : A)
   simp [realization, hrow]
 
 end
-end DiskCovering.LinearResponse
+end DiskCovering.Energy.Graph.LinearResponse

@@ -4,8 +4,11 @@ public import DiskCovering.N24.Lower.B15.Circle.Check
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
-open QuinticSimplex UnitDiskVoronoi CoreLabels CoreCatalogue PolarChordDistance
+namespace DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (sqDist_eq)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Energy.Simplex.QuinticSimplex DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B15.Circle.CoreLabels DiskCovering.N24.Lower.B15.Circle.CoreCatalogue DiskCovering.Geometry.Wheel.PolarChordDistance
 open scoped BigOperators Classical
 noncomputable section
 
@@ -81,7 +84,7 @@ private theorem score_lower (m : Model) (v : Index) :
     _ = _ := by rw [eq,Finset.sum_div]; apply Finset.sum_congr rfl; intro p _; ring
 
 theorem model_excluded (m : Model) (z : V → Point) (F : Frame z)
-    (rods : ∀ e, sqDist (z (rod (model m) e).1) (z (rod (model m) e).2)≤Radial.tau^2) : False := by
+    (rods : ∀ e, sqDist (z (rod (model m) e).1) (z (rod (model m) e).2)≤DiskCovering.N24.Lower.B15.Radial.tau^2) : False := by
   let A := fun (p : Pair) (i j k l n : Port) => (chord p (count (tuple i j k l n) p):ℝ)/coeffScale
   have one:=average5_mono F.x F.nonneg (fun _ _ _ _ _ => (bound:ℝ)*massScale)
     (fun i j k l n => ∑ p : Pair,(stiffness m p:ℝ)*A p i j k l n)
@@ -96,13 +99,13 @@ theorem model_excluded (m : Model) (z : V → Point) (F : Frame z)
   simp only [mode_dist z F] at upper
   simp only [mul_assoc] at hle
   have gap := hle.trans upper
-  norm_num [bound,Radial.tau,Radial.wall,comparisonRadius,comparisonQ,massScale] at gap
+  norm_num [bound,DiskCovering.N24.Lower.B15.Radial.tau,DiskCovering.N24.Lower.B15.Radial.wall,comparisonRadius,comparisonQ,massScale] at gap
 
 /-- Every surviving physical B=15 patch has a labelled representative outside the
 23 circle-price graphs. The witness for each of the eight triples and both incidences
 of each original outside witness are kept in the same frame. -/
 theorem actual_remaining {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
-    (C : B14.CentralGeometry D) (H : ActualLayer D C) (hR : R≤comparisonRadius)
+    (C : DiskCovering.N24.Lower.B14.CentralGeometry D) (H : ActualLayer D C) (hR : R≤comparisonRadius)
     (hb : D.B=15) (hm : D.m=24) :
     ∃ (L : Labels D C) (i : Core) (a : Action),
       (family D C L).image vertices=pattern i a ∧ ∀ m : Model,model m≠i := by
@@ -116,4 +119,4 @@ theorem actual_remaining {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
   exact model_excluded m (position D C H L a F) frm boundRods
 
 end
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

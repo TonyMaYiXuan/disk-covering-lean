@@ -2,16 +2,18 @@ module
 
 public import DiskCovering.N27.Lower.Classification.FifteenSupportPrice
 meta import DiskCovering.N27.Lower.Classification.FifteenSupportPrice
-public import DiskCovering.N27.Lower.Classification.SupportPaidBound
-meta import DiskCovering.N27.Lower.Classification.SupportPaidBound
+public import DiskCovering.N27.Lower.Classification.Bundle00
+meta import DiskCovering.N27.Lower.Classification.Bundle00
 
 @[expose] public section
+
+open DiskCovering.N27.Root (upperRadius)
 
 
 /-! The second support line uses the same 512 certified angle cells as
 the first line. Its smaller outer coefficient is needed at eighteen
 owners to eliminate multiple-repeat patterns before the one-deep prices. -/
-namespace DiskCovering.N27.Classification.SupportPriceData
+namespace DiskCovering.N27.Lower.Classification.SupportPriceData
 
 def SecondLineBounds : Prop := ∀ i : Fin 512,
   (angles i).single + (1 / 2) * (angles i).beta < 121 / 250 ∧
@@ -33,10 +35,10 @@ theorem secondLine_valid (i : Fin 512) :
     (angles i).multiple + (1 / 2) * (angles i).beta < 17 / 25 :=
   secondLine_decided i
 
-end DiskCovering.N27.Classification.SupportPriceData
+end DiskCovering.N27.Lower.Classification.SupportPriceData
 
-namespace DiskCovering.N27.Classification.SupportPrices
-open SupportPriceData
+namespace DiskCovering.N27.Lower.Classification.SupportPrices
+open DiskCovering.N27.Lower.Classification.SupportPriceData
 noncomputable section
 
 theorem single_second_price {d : ℝ} (hd : d ∈ Set.Icc (1 - upperRadius) 1) :
@@ -58,15 +60,15 @@ theorem multiple_second_price {d : ℝ} (hd : d ∈ Set.Icc (1 - upperRadius) 1)
   linarith
 
 end
-end DiskCovering.N27.Classification.SupportPrices
+end DiskCovering.N27.Lower.Classification.SupportPrices
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
-open SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.N27.Lower.Classification.SupportAccounting
 open scoped BigOperators
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
 
-theorem actual_second_paid_bound (D : CentralPatchBoundary.Data C.centers C.block) :
+theorem actual_second_paid_bound (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.centers C.block) :
     (3 / 2) * Real.pi <
       (((used (C.edgeOwner D)).card : ℝ) - (repeated (C.edgeOwner D)).card) * (121 / 250) +
         (repeated (C.edgeOwner D)).card * (17 / 25) +
@@ -86,16 +88,16 @@ theorem actual_second_paid_bound (D : CentralPatchBoundary.Data C.centers C.bloc
       (footprint_upper _ (C.ownerRadial_mem o))
   · intro o ho hm
     have hn : ¬ 2 ≤ multiplicity (C.edgeOwner D) o := by omega
-    have hp := SupportPrices.single_second_price (C.ownerRadial_mem o)
+    have hp := DiskCovering.N27.Lower.Classification.SupportPrices.single_second_price (C.ownerRadial_mem o)
     have hb := C.ownerHalfAngle_le_footprint o
     simp only [centralCharge, ite_eq_left ho, ite_eq_right hn]
-    change SupportPrices.singleCapacity (C.ownerRadial o) + (1 / 2) * C.ownerHalfAngle o < 121 / 250
+    change DiskCovering.N27.Lower.Classification.SupportPrices.singleCapacity (C.ownerRadial o) + (1 / 2) * C.ownerHalfAngle o < 121 / 250
     linarith
   · intro o ho hm
-    have hp := SupportPrices.multiple_second_price (C.ownerRadial_mem o)
+    have hp := DiskCovering.N27.Lower.Classification.SupportPrices.multiple_second_price (C.ownerRadial_mem o)
     have hb := C.ownerHalfAngle_le_footprint o
     simp only [centralCharge, ite_eq_left ho, ite_eq_left hm]
-    change SupportPrices.multipleCapacity (C.ownerRadial o) + (1 / 2) * C.ownerHalfAngle o < 17 / 25
+    change DiskCovering.N27.Lower.Classification.SupportPrices.multipleCapacity (C.ownerRadial o) + (1 / 2) * C.ownerHalfAngle o < 17 / 25
     linarith
 
 /-- The second line also applies directly to the full F₂ boundary cycle.
@@ -107,13 +109,13 @@ theorem actual_cycle_second_paid_bound :
         (1 / 2) * ((C.owners.card : ℝ) - (used C.cycleSupportOwner).card) * (233 / 1000) := by
   have hs (o : Fin C.owners.card) :
       C.singleSupportCapacity o + (1 / 2) * C.ownerHalfAngle o < 121 / 250 := by
-    have hp := SupportPrices.single_second_price (C.ownerRadial_mem o)
+    have hp := DiskCovering.N27.Lower.Classification.SupportPrices.single_second_price (C.ownerRadial_mem o)
     have hb := C.ownerHalfAngle_le_footprint o
     dsimp [singleSupportCapacity]
     linarith
   have hm (o : Fin C.owners.card) :
       C.multipleSupportCapacity o + (1 / 2) * C.ownerHalfAngle o < 17 / 25 := by
-    have hp := SupportPrices.multiple_second_price (C.ownerRadial_mem o)
+    have hp := DiskCovering.N27.Lower.Classification.SupportPrices.multiple_second_price (C.ownerRadial_mem o)
     have hb := C.ownerHalfAngle_le_footprint o
     dsimp [multipleSupportCapacity]
     linarith
@@ -131,10 +133,10 @@ theorem actual_cycle_second_paid_bound :
   exact h
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor
 
-namespace DiskCovering.N27.Classification.BoundaryLabels
-open SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.BoundaryLabels
+open DiskCovering.N27.Lower.Classification.SupportAccounting
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R) {b k : ℕ}
 
@@ -147,9 +149,9 @@ theorem second_paid_bound (hB : C.owners.card = b) (hk : C.interfaceShell.card =
   simpa only [support, reindex_used_card, reindex_repeated_card, hB] using h
 
 end
-end DiskCovering.N27.Classification.BoundaryLabels
+end DiskCovering.N27.Lower.Classification.BoundaryLabels
 
-namespace DiskCovering.N27.Classification.SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.SupportAccounting
 
 theorem eight_eighteen_used_ge_seven (owner : Fin 8 → Fin 18)
     (hpaid : (3 / 2) * Real.pi <
@@ -246,4 +248,4 @@ theorem eight_at_most_eighteen_patterns {k b : ℕ} (owner : Fin k → Fin b)
       right
       constructor <;> omega
 
-end DiskCovering.N27.Classification.SupportAccounting
+end DiskCovering.N27.Lower.Classification.SupportAccounting

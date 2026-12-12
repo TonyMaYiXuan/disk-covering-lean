@@ -5,7 +5,9 @@ public import DiskCovering.N24.Lower.B14.M23Close
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality
+namespace DiskCovering.N24.Lower.Minimality
+open DiskCovering.Proof (NoStrictCover)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
 noncomputable section
 
 theorem full_budget {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
@@ -14,7 +16,7 @@ theorem full_budget {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   let E := reindexBudget D 24 (by omega)
   have he : E.m≤23 := by change D.m≤23; omega
   have hb := fewer_forces_fourteen E hR he
-  have := B14.twenty_four_le E hR hb
+  have := DiskCovering.N24.Lower.B14.twenty_four_le E hR hb
   omega
 
 theorem exclude_at_most_twenty_three {n : ℕ} (hn : n≤23) : NoStrictCover n comparisonRadius := by
@@ -32,4 +34,4 @@ theorem radius23_lower : comparisonRadius ≤ optimalRadius 23 :=
     omega)
 
 end
-end DiskCovering.N24.Minimality
+end DiskCovering.N24.Lower.Minimality

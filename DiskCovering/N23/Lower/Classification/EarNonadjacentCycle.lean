@@ -9,9 +9,9 @@ and one specified patch at position zero. The construction rotates the
 existing complete incidence cycle and, if necessary, reverses it. All
 index identities are elementary arithmetic; no graph catalogue or
 new combinatorial certificate is introduced. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget FiniteCyclicList FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteCyclicList DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -227,7 +227,7 @@ theorem ports_ne (i : Fin 5) : C.incoming i≠C.outgoing i := by
   have he : C.face ((finRotate 5).symm i)=C.face (finRotate 5 i) := by
     rw [←C.incoming_face i,←C.outgoing_face i,h]
   have hi:=(C.face.injective he)
-  apply FiniteCyclicList.rotate_twice_ne (by decide : 3≤5) i
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne (by decide : 3≤5) i
   rw [←hi,Equiv.apply_symm_apply]
 
 theorem mate_outgoing (i : Fin 5) :
@@ -262,5 +262,5 @@ theorem port_sum (i : Fin 5) (v : Fin 2→ℝ) :
 end NonadjacentCycle
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 

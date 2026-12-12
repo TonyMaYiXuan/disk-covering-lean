@@ -8,7 +8,7 @@ public import DiskCovering.N21.Root.ExpressionDerivatives
 /-! Each original KKT row is normalized separately.  The role sums retain
 the original reflection multiplicities and the two singleton faces. -/
 
-namespace DiskCovering.N21.Candidate.Stress
+namespace DiskCovering.N21.Lower.Candidate.Stress
 open scoped BigOperators
 open Root
 
@@ -16,13 +16,13 @@ open Root
     (Expr.partialDerivative 20 (centerExpr i).1).eval z = 0 := by
   fin_cases i <;>
     norm_num [centerExpr, Expr.partialDerivative, Expr.eval, Fin.ext_iff,
-      Exact.vecCons_eq_fastVecCons, Exact.fastVecCons]
+      Exact.Certificate.vecCons_eq_fastVecCons, Exact.Certificate.fastVecCons]
 
 @[simp] private theorem center_partial_y (i : Fin 21) (z : Vector) :
     (Expr.partialDerivative 20 (centerExpr i).2).eval z = 0 := by
   fin_cases i <;>
     norm_num [centerExpr, Expr.partialDerivative, Expr.eval, Fin.ext_iff,
-      Exact.vecCons_eq_fastVecCons, Exact.fastVecCons]
+      Exact.Certificate.vecCons_eq_fastVecCons, Exact.Certificate.fastVecCons]
 
 private theorem axis_radius_partial (z : Vector) :
     (Expr.partialDerivative 20 axisConstraint).eval z = -2 * z 20 := by
@@ -91,12 +91,12 @@ theorem constraint_total_normalizes (h : Fin 15) (z : Vector) :
   fin_cases h <;>
     norm_num [constraintTotalExpr, constraintRoles, totalRoleExpr,
       triangleTotalExpr, boundaryTotalExpr,
-      Data.activeFace, Data.boundaryPair, Upper.faceConstraint, Upper.pairConstraint,
+      DiskCovering.N21.Lower.Candidate.Data.activeFace, DiskCovering.N21.Lower.Candidate.Data.boundaryPair, Root.Upper.faceConstraint, Root.Upper.pairConstraint,
       multiplier, constraints, axis_radius_partial, boundary_radius_partial,
       triangle_radius_partial,
       pointSub, Root.dot, Root.cross, radiusExpr, centerExpr,
       Expr.sq, Expr.eval, Fin.ext_iff,
-      Exact.vecCons_eq_fastVecCons, Exact.fastVecCons] <;> ring
+      Exact.Certificate.vecCons_eq_fastVecCons, Exact.Certificate.fastVecCons] <;> ring
 
 theorem constraint_totals_cancel (z : Vector) :
     (∑ h : Fin 15, (constraintTotalExpr h).eval z) +
@@ -107,4 +107,4 @@ theorem constraint_totals_cancel (z : Vector) :
   intro h _
   exact constraint_total_normalizes h z
 
-end DiskCovering.N21.Candidate.Stress
+end DiskCovering.N21.Lower.Candidate.Stress

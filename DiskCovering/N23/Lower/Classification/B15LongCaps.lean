@@ -12,9 +12,9 @@ windows (15×2×15×2 choices). Overlapping distinct caps force either two
 different faces on one original boundary edge or three faces on one
 original edge. Both are impossible in the actual diagram.
 -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
 
-open UnitDiskVoronoi B15ShortEars VoronoiCycleFilling VoronoiFaceCoefficients
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
 
 namespace B15LongCaps
 
@@ -56,7 +56,7 @@ instance {b : ℕ} (S : Fin 4→Finset (Fin b)) : Decidable (TripleConflict S) :
 
 theorem local_overlap_check : ∀ b : Fin 16, b.val=15 →
     ∀ a c : Fin b.val, ∀ t u : Fin 2, (a≠c ∨ t≠u) →
-      2≤(B15ArcBlocks.window a 4∩B15ArcBlocks.window c 4).card →
+      2≤(DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4∩DiskCovering.N23.Lower.Classification.B15ArcBlocks.window c 4).card →
       BoundaryConflict (fourShapes a t c u) ∨ TripleConflict (fourShapes a t c u) := by
   native_decide
 
@@ -99,8 +99,8 @@ structure LongCap (a : Fin D.B) where
   diagonal : Fin 2
   ear : D.Face
   outer : D.Face
-  ear_vertices : ear.val=(B15LongCaps.shape a diagonal 0).image D.boundary.owner
-  outer_vertices : outer.val=(B15LongCaps.shape a diagonal 1).image D.boundary.owner
+  ear_vertices : ear.val=(DiskCovering.N23.Lower.Classification.B15LongCaps.shape a diagonal 0).image D.boundary.owner
+  outer_vertices : outer.val=(DiskCovering.N23.Lower.Classification.B15LongCaps.shape a diagonal 1).image D.boundary.owner
 
 namespace LongCap
 variable {D} {a : Fin D.B} (P : D.LongCap a)
@@ -108,7 +108,7 @@ variable {D} {a : Fin D.B} (P : D.LongCap a)
 def face : Fin 2→D.Face := ![P.ear,P.outer]
 
 theorem face_vertices (j : Fin 2) :
-    (P.face j).val=(B15LongCaps.shape a P.diagonal j).image D.boundary.owner := by
+    (P.face j).val=(DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal j).image D.boundary.owner := by
   fin_cases j
   · exact P.ear_vertices
   · exact P.outer_vertices
@@ -116,20 +116,20 @@ theorem face_vertices (j : Fin 2) :
 theorem face_outer (j : Fin 2) : P.face j∈D.outerFaces :=
   D.face_of_owner_image_outer _ _ (P.face_vertices j)
 
-theorem face_indices (j : Fin 2) : D.outerIndices (P.face j)=B15LongCaps.shape a P.diagonal j :=
+theorem face_indices (j : Fin 2) : D.outerIndices (P.face j)=DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal j :=
   D.face_of_owner_image_indices _ _ (P.face_vertices j)
 
 end LongCap
 
 theorem long_cap_from_face (hB : D.B=15) (a : Fin D.B) (t : Fin 2)
-    (f : D.Face) (hf : f.val=(B15LongCaps.shape a t 1).image D.boundary.owner) :
+    (f : D.Face) (hf : f.val=(DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1).image D.boundary.owner) :
     ∃ P : D.LongCap a, P.outer=f ∧ P.diagonal=t := by
-  have hd := B15LongCaps.middle_distinct_check
+  have hd := DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a
   obtain rfl | rfl : t = 0 ∨ t = 1 := by fin_cases t <;> decide
   · have hfa : f.val={D.boundary.owner a,D.boundary.owner (advance a 2),
         D.boundary.owner (advance a 3)} := by
-      simpa only [B15LongCaps.shape_zero_one,Finset.image_insert,Finset.image_singleton] using hf
+      simpa only [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_one,Finset.image_insert,Finset.image_singleton] using hf
     have h20 : VoronoiAdjacent D.center (D.boundary.owner (advance a 2)) (D.boundary.owner a) :=
       D.face_adjacent_members f (D.owner_injective.ne hd.1.symm)
         (by rw [hfa];simp) (by rw [hfa];simp)
@@ -141,14 +141,14 @@ theorem long_cap_from_face (hB : D.B=15) (a : Fin D.B) (t : Fin 2)
     rw [←he1] at h01
     rw [←he2] at h12
     obtain ⟨g,hg⟩ := D.three_cycle_is_face h01 h12 h20
-    have hg' : g.val=(B15LongCaps.shape a 0 0).image D.boundary.owner := by
-      rw [hg,B15LongCaps.shape_zero_zero,window,Finset.image_insert,Finset.image_insert,
+    have hg' : g.val=(DiskCovering.N23.Lower.Classification.B15LongCaps.shape a 0 0).image D.boundary.owner := by
+      rw [hg,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_zero,window,Finset.image_insert,Finset.image_insert,
         Finset.image_singleton]
       simp only [advance,Function.iterate_succ_apply',Function.iterate_zero_apply]
     exact ⟨⟨0,g,f,hg',hf⟩,rfl,rfl⟩
   · have hfa : f.val={D.boundary.owner a,D.boundary.owner (advance a 1),
         D.boundary.owner (advance a 3)} := by
-      simpa only [B15LongCaps.shape_one_one,Finset.image_insert,Finset.image_singleton] using hf
+      simpa only [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_one,Finset.image_insert,Finset.image_singleton] using hf
     have h31 : VoronoiAdjacent D.center (D.boundary.owner (advance a 3))
         (D.boundary.owner (advance a 1)) :=
       D.face_adjacent_members f (D.owner_injective.ne hd.2.symm)
@@ -162,8 +162,8 @@ theorem long_cap_from_face (hB : D.B=15) (a : Fin D.B) (t : Fin 2)
     rw [←he2] at h12
     rw [←he3] at h23
     obtain ⟨g,hg⟩ := D.three_cycle_is_face h12 h23 h31
-    have hg' : g.val=(B15LongCaps.shape a 1 0).image D.boundary.owner := by
-      rw [hg,B15LongCaps.shape_one_zero,window,Finset.image_insert,Finset.image_insert,
+    have hg' : g.val=(DiskCovering.N23.Lower.Classification.B15LongCaps.shape a 1 0).image D.boundary.owner := by
+      rw [hg,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_zero,window,Finset.image_insert,Finset.image_insert,
         Finset.image_singleton]
       simp only [advance,Function.iterate_succ_apply',Function.iterate_zero_apply]
     exact ⟨⟨1,g,f,hg',hf⟩,rfl,rfl⟩
@@ -173,11 +173,11 @@ theorem b15_long_cap_exists (hB : D.B=15) (a : Fin D.B)
       (D.boundary.owner (advance a 3))) : Nonempty (D.LongCap a) := by
   obtain ⟨f,hf|hf⟩ := D.b15_three_chord_face_shape hB a hadj
   · obtain ⟨P,_,_⟩ := D.long_cap_from_face hB a 1 f (by
-      rw [B15LongCaps.shape_one_one,Finset.image_insert,Finset.image_insert,Finset.image_singleton]
+      rw [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_one,Finset.image_insert,Finset.image_insert,Finset.image_singleton]
       exact hf)
     exact ⟨P⟩
   · obtain ⟨P,_,_⟩ := D.long_cap_from_face hB a 0 f (by
-      rw [B15LongCaps.shape_zero_one,Finset.image_insert,Finset.image_insert,Finset.image_singleton]
+      rw [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_one,Finset.image_insert,Finset.image_insert,Finset.image_singleton]
       exact hf)
     exact ⟨P⟩
 
@@ -215,7 +215,7 @@ theorem three_faces_outer_inter_le_one (f g k : D.Face)
 
 theorem actual_four_faces_no_conflict (F : Fin 4→D.Face) (S : Fin 4→Finset (Fin D.B))
     (hS : ∀ i,D.outerIndices (F i)=S i) :
-    ¬(B15LongCaps.BoundaryConflict S ∨ B15LongCaps.TripleConflict S) := by
+    ¬(DiskCovering.N23.Lower.Classification.B15LongCaps.BoundaryConflict S ∨ DiskCovering.N23.Lower.Classification.B15LongCaps.TripleConflict S) := by
   rintro (⟨p,q,hpq,i,hpi,hpn,hqi,hqn⟩|⟨p,q,r,hpq,hpr,hqr,hI⟩)
   · have hp := D.boundaryFace_unique i (F p)
       ((D.mem_outerIndices _ _).mp (by rw [hS];exact hpi))
@@ -236,12 +236,12 @@ theorem actual_four_faces_no_conflict (F : Fin 4→D.Face) (S : Fin 4→Finset (
 
 theorem long_caps_inter_le_one (hB : D.B=15) {a b : Fin D.B}
     (P : D.LongCap a) (Q : D.LongCap b) (hne : a≠b ∨ P.diagonal≠Q.diagonal) :
-    (B15ArcBlocks.window a 4∩B15ArcBlocks.window b 4).card≤1 := by
+    (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4∩DiskCovering.N23.Lower.Classification.B15ArcBlocks.window b 4).card≤1 := by
   by_contra hn
-  have h := B15LongCaps.local_overlap_check
+  have h := DiskCovering.N23.Lower.Classification.B15LongCaps.local_overlap_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a b P.diagonal Q.diagonal hne (by omega)
   apply D.actual_four_faces_no_conflict ![P.ear,P.outer,Q.ear,Q.outer]
-    (B15LongCaps.fourShapes a P.diagonal b Q.diagonal) ?_ h
+    (DiskCovering.N23.Lower.Classification.B15LongCaps.fourShapes a P.diagonal b Q.diagonal) ?_ h
   intro i
   fin_cases i
   · exact P.face_indices 0
@@ -276,8 +276,8 @@ theorem b15_long_chord_count_le_one (hB : D.B=15) : D.longChordStarts.card≤1 :
   obtain ⟨P⟩ := D.b15_long_cap_exists hB a ha'
   obtain ⟨Q⟩ := D.b15_long_cap_exists hB b hb'
   have hI := D.long_caps_inter_le_one hB P Q (Or.inl hab)
-  have hu : 7≤(B15ArcBlocks.window a 4∪B15ArcBlocks.window b 4).card := by
-    have h := Finset.card_union_add_card_inter (B15ArcBlocks.window a 4) (B15ArcBlocks.window b 4)
+  have hu : 7≤(DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4∪DiskCovering.N23.Lower.Classification.B15ArcBlocks.window b 4).card := by
+    have h := Finset.card_union_add_card_inter (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4) (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window b 4)
     rw [D.ownerArcBlock_card hB a 4 (by omega),D.ownerArcBlock_card hB b 4 (by omega)] at h
     omega
   exact D.b15_no_seven_owner_blocks hB _ _ hu
@@ -286,4 +286,4 @@ theorem b15_long_chord_count_le_one (hB : D.B=15) : D.longChordStarts.card≤1 :
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

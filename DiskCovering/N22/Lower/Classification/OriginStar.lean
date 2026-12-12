@@ -13,9 +13,10 @@ link supplied below is the existing actual link extraction, with each
 neighbor retaining its original site label.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles VoronoiInteriorLink
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators Classical
 noncomputable section
 
@@ -47,8 +48,8 @@ theorem offcycle_pair_coeff_sum_zero (x j : Fin D.m) (hx : x∉C.cycleVertices)
   have hb := congrFun C.fillingCoeff_boundary e
   have hz := C.edgeChain_zero_of_endpoint_off_cycle e x hx (by simp [e])
   rw [hz] at hb
-  simpa [StrictVoronoiCover.pairFaces,Finset.sum_filter,Finset.sum_apply,Pi.smul_apply,
-    smul_eq_mul,actualEdgeFaceBoundary,e,ActualFace.linkTriangle_edge,hxj] using hb
+  simpa [DiskCovering.N22.Lower.Classification.StrictVoronoiCover.pairFaces,Finset.sum_filter,Finset.sum_apply,Pi.smul_apply,
+    smul_eq_mul,actualEdgeFaceBoundary,e,DiskCovering.N22.Lower.Classification.ActualFace.linkTriangle_edge,hxj] using hb
 
 theorem offcycle_pair_selected_propagates (x j : Fin D.m) (hx : x∉C.cycleVertices)
     (hxj : x≠j) (f g : D.Face) (hf : C.fillingCoeff f=1)
@@ -111,9 +112,9 @@ theorem originSite_star_complete (hoff : D.originSite∉C.cycleVertices)
 theorem originSite_neighbor_in_cycle (hoff : D.originSite∉C.cycleVertices)
     (hinterior : D.interiorSites=insert D.originSite C.cycleVertices)
     (j : Neighbor D.center D.originSite) : ∃ i : Fin C.cycle.length,C.cycle.vertex i=j.val := by
-  obtain ⟨f,hxf,hjf⟩ := InteriorVoronoiDegree.neighbor_has_face
+  obtain ⟨f,hxf,hjf⟩ := Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face
     D.normalizedCover D.originSite_not_owner
-    (InteriorVoronoiDegree.mem_neighbors.mpr j.property)
+    (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr j.property)
   have hf := C.originSite_star_complete hoff f hxf
   rcases C.filling_vertices_one_remaining hinterior f hf j.val hjf with hself | ⟨i,hi⟩
   · exact False.elim (j.property.1 hself.symm)
@@ -127,9 +128,9 @@ theorem originSite_ordered_star (hoff : D.originSite∉C.cycleVertices)
     ∃ xs : List (Neighbor D.center D.originSite),xs.Nodup ∧ 3≤xs.length ∧
       (∀ x,x∈xs) ∧
       (∀ x y,(activeLink D.center D.originSite).Adj x y ↔
-        s(x,y)∈(FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2))) ∧
+        s(x,y)∈(Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2))) ∧
       (Finset.univ.filter (fun f : D.Face => D.originSite∈f.val)).image Subtype.val =
-        ((FiniteLinkOrder.cyclePairs xs).map
+        ((Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map
           (fun ab => ({D.originSite,ab.1.val,ab.2.val} : Finset (Fin D.m)))).toFinset ∧
       (∀ x∈xs,∃ i : Fin C.cycle.length,C.cycle.vertex i=x.val) ∧
       (∀ f : D.Face,D.originSite∈f.val → f∈C.fillingFaces) := by
@@ -143,7 +144,7 @@ theorem thirteen_eight_ordered_star (hB : D.B=13) (hk : C.cycle.length=8) :
     ∃ xs : List (Neighbor D.center D.originSite),xs.Nodup ∧ 3≤xs.length ∧
       (∀ x,x∈xs) ∧
       (Finset.univ.filter (fun f : D.Face => D.originSite∈f.val)).image Subtype.val =
-        ((FiniteLinkOrder.cyclePairs xs).map
+        ((Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map
           (fun ab => ({D.originSite,ab.1.val,ab.2.val} : Finset (Fin D.m)))).toFinset ∧
       (∀ x∈xs,∃ i : Fin C.cycle.length,C.cycle.vertex i=x.val) ∧
       (∀ f : D.Face,D.originSite∈f.val → f∈C.fillingFaces) := by
@@ -155,7 +156,7 @@ theorem fourteen_seven_ordered_star (hB : D.B=14) (hk : C.cycle.length=7) :
     ∃ xs : List (Neighbor D.center D.originSite),xs.Nodup ∧ 3≤xs.length ∧
       (∀ x,x∈xs) ∧
       (Finset.univ.filter (fun f : D.Face => D.originSite∈f.val)).image Subtype.val =
-        ((FiniteLinkOrder.cyclePairs xs).map
+        ((Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map
           (fun ab => ({D.originSite,ab.1.val,ab.2.val} : Finset (Fin D.m)))).toFinset ∧
       (∀ x∈xs,∃ i : Fin C.cycle.length,C.cycle.vertex i=x.val) ∧
       (∀ f : D.Face,D.originSite∈f.val → f∈C.fillingFaces) := by
@@ -165,4 +166,4 @@ theorem fourteen_seven_ordered_star (hB : D.B=14) (hk : C.cycle.length=7) :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

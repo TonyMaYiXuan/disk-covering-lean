@@ -13,11 +13,12 @@ is not a premise.  The two bijections retained in the preceding files
 transport the same vertices, actual faces, and their incident rods.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.FiniteLinkEuler
+open Geometry.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.FiniteComplex.FiniteLinkEuler
 
 noncomputable section
 
@@ -57,6 +58,7 @@ private theorem inter_card_two {V : Type*} [DecidableEq V]
   omega
 
 namespace ActualCoverData
+open Geometry.Basic (length)
 
 variable {target arcCap : ℝ} (D : ActualCoverData target arcCap)
 
@@ -93,7 +95,7 @@ theorem siteAdj_iff (ht : target ≤ 4/11) (u v : Fin (D.B+D.I)) :
 
 theorem boundaryPair_iff (u v : Fin (D.B+D.I)) (hne : u ≠ v) :
     boundaryPair D.B u.val v.val ↔
-      ({D.labels u,D.labels v} : Finset (Fin D.N)) ∈ D.cycle.boundaryEdges := by
+      ({D.labels u,D.labels v} : Finset (Fin D.N)) ∈ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) := by
   classical
   constructor
   · rintro ⟨hu,hv,hnext⟩
@@ -107,16 +109,16 @@ theorem boundaryPair_iff (u v : Fin (D.B+D.I)) (hne : u ≠ v) :
     rcases hnext with hnext | hnext
     · have hij : D.cycle.next i = j := Fin.ext hnext
       apply Finset.mem_image.mpr
-      exact ⟨i, Finset.mem_univ _, by simp only [BoundaryCycle.boundaryEdge, hij]; rfl⟩
+      exact ⟨i, Finset.mem_univ _, by simp only [Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge, hij]; rfl⟩
     · have hji : D.cycle.next j = i := Fin.ext hnext
       apply Finset.mem_image.mpr
       refine ⟨j, Finset.mem_univ _, ?_⟩
-      simp only [BoundaryCycle.boundaryEdge, hji, owner, Finset.pair_comm]
+      simp only [Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge, hji, owner, Finset.pair_comm]
   · intro he
     obtain ⟨i, _, hi⟩ := Finset.mem_image.mp he
-    have hu : D.labels u ∈ D.cycle.boundaryEdge i := by rw [hi]; simp
-    have hv : D.labels v ∈ D.cycle.boundaryEdge i := by rw [hi]; simp
-    simp only [BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at hu hv
+    have hu : D.labels u ∈ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge D.cycle) i := by rw [hi]; simp
+    have hv : D.labels v ∈ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge D.cycle) i := by rw [hi]; simp
+    simp only [Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at hu hv
     have preimage (w : Fin (D.B+D.I)) (k : Fin D.B)
         (hw : D.labels w = D.cycle.owner k) : w = D.boundaryLabel k := by
       apply D.labels.injective
@@ -170,8 +172,8 @@ theorem faceRows_pair_incidence (ht : target ≤ 4/11)
   have hB : 2 ≤ D.B := by have h : 9 ≤ D.B := D.boundary_ge_nine; omega
   by_cases hb : boundaryPair D.B u.val v.val
   · have hbound := (D.boundaryPair_iff u v hne).1 hb
-    have hedge := D.cycle.boundaryEdges_subset hB hbound
-    have hinc := D.cycle.face_incidence D.prepared.normalizedCover
+    have hedge := (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges_subset D.cycle) hB hbound
+    have hinc := (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.face_incidence D.cycle) D.prepared.normalizedCover
       (D.diagram ht).radius_lt_half _ hedge
     rw [D.pairFaceCount_eq]
     simpa only [hb, hbound, ite_true, voronoiPairFaces,
@@ -180,8 +182,8 @@ theorem faceRows_pair_incidence (ht : target ≤ 4/11)
     · have hedge := (pair_mem_voronoiEdges_iff D.prepared.center _ _).2
         ((D.siteAdj_iff ht u v).1 ha)
       have hbound : ({D.labels u,D.labels v} : Finset (Fin D.N)) ∉
-          D.cycle.boundaryEdges := fun h => hb ((D.boundaryPair_iff u v hne).2 h)
-      have hinc := D.cycle.face_incidence D.prepared.normalizedCover
+          (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) := fun h => hb ((D.boundaryPair_iff u v hne).2 h)
+      have hinc := (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.face_incidence D.cycle) D.prepared.normalizedCover
         (D.diagram ht).radius_lt_half _ hedge
       rw [D.pairFaceCount_eq]
       simpa only [hb,ha,hbound,ite_false,ite_true,voronoiPairFaces,
@@ -195,7 +197,7 @@ theorem faceRows_pair_incidence (ht : target ≤ 4/11)
 
 /-- The face-table adjacency is the image of genuine shared-edge adjacency. -/
 theorem source_face_adjacency (f g : D.Face)
-    (h : (FiniteLinkGraph.faceGraph (fun f : D.Face => fun e => e ∈ f.linkTriangle.edges)).Adj f g) :
+    (h : (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f : D.Face => fun e => e ∈ f.linkTriangle.edges)).Adj f g) :
     (faceGraph D.faceRows).Adj (D.faceSlot.symm f) (D.faceSlot.symm g) := by
   classical
   obtain ⟨hne,e,hfe,hge⟩ := h
@@ -220,7 +222,7 @@ theorem faceRows_faces_connected (ht : target ≤ 4/11) : (faceGraph D.faceRows)
     D.prepared.general_position.no_three D.prepared.general_position.no_four
     D.prepared.general_position.no_boundary_three
   exact connected_of_surjective_map (faceGraph D.faceRows)
-    (FiniteLinkGraph.faceGraph (fun f : D.Face => fun e => e ∈ f.linkTriangle.edges))
+    (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f : D.Face => fun e => e ∈ f.linkTriangle.edges))
     D.faceSlot.symm D.faceSlot.symm.surjective D.source_face_adjacency hsource
 
 theorem faceRows_links_connected (ht : target ≤ 4/11) (v : Fin (D.B+D.I)) :
@@ -240,7 +242,7 @@ theorem faceRows_links_connected (ht : target ≤ 4/11) (v : Fin (D.B+D.I)) :
     D.prepared.general_position.no_boundary_three a
   have hneighbor : ∃ x, G.Adj a x := by
     have hmem : a = (tri F).a ∨ a = (tri F).b ∨ a = (tri F).c := by
-      simpa only [Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] using hFa
+      simpa only [Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] using hFa
     rcases hmem with h | h | h
     · exact ⟨(tri F).b,h.symm ▸ (hvalid F).1⟩
     · exact ⟨(tri F).c,h.symm ▸ (hvalid F).2.1⟩
@@ -295,4 +297,4 @@ end ActualCoverData
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

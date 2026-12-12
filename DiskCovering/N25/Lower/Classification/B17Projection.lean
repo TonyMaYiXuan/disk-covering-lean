@@ -11,9 +11,13 @@ argument uses the original common Voronoi witness, and does not enumerate
 shell roles or introduce independently chosen edge lengths.
 -/
 
-namespace DiskCovering.N25.Classification.B17Projection
+namespace DiskCovering.N25.Lower.Classification.B17Projection
+open Root (radius_lt_upper)
+open DiskCovering.Geometry.Radial (radialProjection_nonexpansive sqDist_swap sqDist_vsmul)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle radialProjection sqNorm vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
@@ -23,14 +27,14 @@ def clusterArcCap : ℚ := 3/8
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem trig_check :
-    RationalTrig.checkSinTurn (shellArcCap/2) (46/100) (47/100) = true ∧
-    RationalTrig.checkSinTurn (clusterArcCap/2) (92/100) (93/100) = true := by
+    Exact.Interval.RationalTrig.checkSinTurn (shellArcCap/2) (46/100) (47/100) = true ∧
+    Exact.Interval.RationalTrig.checkSinTurn (clusterArcCap/2) (92/100) (93/100) = true := by
   decide +kernel
 
 theorem sine_lower {a lo hi : ℚ}
-    (h : RationalTrig.checkSinTurn (a/2) lo hi = true) :
+    (h : Exact.Interval.RationalTrig.checkSinTurn (a/2) lo hi = true) :
     (lo : ℝ) ≤ Real.sin (Real.pi*(a : ℝ)) := by
-  have hs := (RationalTrig.sinTurnBounds_sound (a/2) lo hi h).1
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound (a/2) lo hi h).1
   have he : 2*Real.pi*((a/2 : ℚ) : ℝ)=Real.pi*(a : ℝ) := by
     push_cast
     ring
@@ -53,14 +57,14 @@ theorem arcsin_div_pi_lt {x : ℝ} {a : ℚ}
 
 theorem ratio_bounds :
     (0 : ℝ) < centralRatio ∧ 2*(centralRatio : ℝ) < 1 := by
-  norm_num [centralRatio,centralRadius,AngularCaps.upper]
+  norm_num [centralRatio,centralRadius,DiskCovering.N25.Lower.Classification.AngularCaps.upper]
 
 theorem projected_arc_cap :
     Real.arcsin (centralRatio : ℝ)/Real.pi < (shellArcCap : ℝ) := by
   apply arcsin_div_pi_lt ratio_bounds.1.le (by linarith [ratio_bounds.2])
     (by norm_num [shellArcCap]) (by norm_num [shellArcCap])
   have hnum : (centralRatio : ℝ) < (46/100 : ℝ) := by
-    norm_num [centralRatio,centralRadius,AngularCaps.upper]
+    norm_num [centralRatio,centralRadius,DiskCovering.N25.Lower.Classification.AngularCaps.upper]
   have hsin : (46/100 : ℝ) ≤ Real.sin (Real.pi*(shellArcCap : ℝ)) := by
     have hh := sine_lower trig_check.1
     norm_num at hh ⊢
@@ -72,7 +76,7 @@ theorem projected_cluster_cap :
   apply arcsin_div_pi_lt (by linarith [ratio_bounds.1]) ratio_bounds.2.le
     (by norm_num [clusterArcCap]) (by norm_num [clusterArcCap])
   have hnum : 2*(centralRatio : ℝ) < (92/100 : ℝ) := by
-    norm_num [centralRatio,centralRadius,AngularCaps.upper]
+    norm_num [centralRatio,centralRadius,DiskCovering.N25.Lower.Classification.AngularCaps.upper]
   have hsin : (92/100 : ℝ) ≤ Real.sin (Real.pi*(clusterArcCap : ℝ)) := by
     have hh := sine_lower trig_check.2
     norm_num at hh ⊢
@@ -88,15 +92,15 @@ theorem projected_close {ρ : ℝ} (C : Prepared25 ρ) {p q : Point}
     (hd : sqDist p q ≤ ρ^2) :
     sqDist (projectedPoint p) (projectedPoint q) ≤ (centralRatio : ℝ)^2 := by
   have hL : (0 : ℝ)<(centralRadius : ℝ) := by exact_mod_cast central_constants.1
-  have hU : ρ<(AngularCaps.upper : ℝ) :=
-    C.radius_lt.trans (by simpa [AngularCaps.upper] using radius_lt_upper)
+  have hU : ρ<(DiskCovering.N25.Lower.Classification.AngularCaps.upper : ℝ) :=
+    C.radius_lt.trans (by simpa [DiskCovering.N25.Lower.Classification.AngularCaps.upper] using radius_lt_upper)
   have hraw := radialProjection_nonexpansive
     (vsmul (1/(centralRadius : ℝ)) p) (vsmul (1/(centralRadius : ℝ)) q)
   rw [sqDist_vsmul] at hraw
-  have hsq : ρ^2 ≤ (AngularCaps.upper : ℝ)^2 := by nlinarith [C.cover.1]
+  have hsq : ρ^2 ≤ (DiskCovering.N25.Lower.Classification.AngularCaps.upper : ℝ)^2 := by nlinarith [C.cover.1]
   have hscaled := mul_le_mul_of_nonneg_left (hd.trans hsq)
     (sq_nonneg (1/(centralRadius : ℝ)))
-  have he : (1/(centralRadius : ℝ))^2*(AngularCaps.upper : ℝ)^2 =
+  have he : (1/(centralRadius : ℝ))^2*(DiskCovering.N25.Lower.Classification.AngularCaps.upper : ℝ)^2 =
       (centralRatio : ℝ)^2 := by
     simp [centralRatio,div_eq_mul_inv]
     ring
@@ -160,7 +164,7 @@ theorem no_shell_face_of_seven_shell {ρ : ℝ} (C : Prepared25 ρ)
       exact ⟨none,by simpa [centers,radii] using hsq⟩
     · refine ⟨some ⟨j,Finset.mem_sdiff.mpr ⟨hj,hjf⟩⟩,?_⟩
       simpa [centers,radii] using hqj
-  have hsum := UnitCircleCover.one_le_sum_arcsin centers radii hr0 hr1 hcover
+  have hsum := DiskCovering.Geometry.Circle.UnitCircleCover.one_le_sum_arcsin centers radii hr0 hr1 hcover
   have hsum' : (∑ i : Option {j // j ∈ remain}, Real.arcsin (radii i)/Real.pi) =
       Real.arcsin (2*(centralRatio : ℝ))/Real.pi+
         4*(Real.arcsin (centralRatio : ℝ)/Real.pi) := by
@@ -177,4 +181,4 @@ theorem no_shell_face {ρ : ℝ} (C : Prepared25 ρ)
 
 
 end
-end DiskCovering.N25.Classification.B17Projection
+end DiskCovering.N25.Lower.Classification.B17Projection

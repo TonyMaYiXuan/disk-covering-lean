@@ -5,6 +5,7 @@ public import DiskCovering.N13.Root.LocalGeometry
 @[expose] public section
 
 namespace DiskCovering.N13.Root.AnchorMatrix
+open Geometry.Basic (sqNorm sqNorm_nonneg)
 
 open scoped BigOperators
 
@@ -26,7 +27,7 @@ theorem displacement_zero (d : Coordinate → ℝ)
     (hrod : ∀ e, sqDist (nodeAt (exactRoot+extension d) (rod e).1)
       (nodeAt (exactRoot+extension d) (rod e).2) ≤ radius^2)
     (hcircle : ∀ i, sqNorm (nodeAt (exactRoot+extension d) (anchor i)) = 1)
-    (hball : (∑ i, AnchorIsolation.anchorVariation anchor sourceNode
+    (hball : (∑ i, Energy.Graph.AnchorIsolation.anchorVariation anchor sourceNode
       (nodeAt (exactRoot+extension d)) i) ≤ 1/64) : d = 0 := by
   by_contra hd
   let v (e : Rod) := curvature (rodIndex e) d
@@ -39,7 +40,7 @@ theorem displacement_zero (d : Coordinate → ℝ)
   have hv (e : Rod) : 0 ≤ v e := by
     dsimp only [v]
     rw [curvature_rod]
-    dsimp [AnchorIsolation.rodVariation, sqDist]
+    dsimp [Energy.Graph.AnchorIsolation.rodVariation, sqDist]
     positivity
   have hs (e : Rod) : 0 ≤ s e := by
     dsimp only [s]
@@ -83,7 +84,7 @@ theorem displacement_zero (d : Coordinate → ℝ)
       apply Fin.ext
       simp [multiplierIndex, circleIndex, ← Nat.add_assoc]
     simpa only [circleWeight, he] using multiplier_lower i
-  apply AnchorIsolation.exclusion rodWeight v s circleWeight u
+  apply Energy.Graph.AnchorIsolation.exclusion rodWeight v s circleWeight u
     148 (49/2500) (19/10000) (1/64) (fun e => (weight_pos e).le)
     hv hs hu hmu (by norm_num) (by norm_num) hstat'
   · simpa only [u, curvature_anchor] using hball
@@ -261,7 +262,7 @@ anchor ball. Arbitrary free-node positions are included. -/
 theorem realization_eq (q : Fin 32 → Point) (hzero : q 0 = (1,0))
     (hrod : ∀ e, sqDist (q (rod e).1) (q (rod e).2) ≤ radius^2)
     (hcircle : ∀ i, sqNorm (q (anchor i)) = 1)
-    (hball : (∑ i, AnchorIsolation.anchorVariation anchor sourceNode q i) ≤ 1/64) :
+    (hball : (∑ i, Energy.Graph.AnchorIsolation.anchorVariation anchor sourceNode q i) ≤ 1/64) :
     q = sourceNode := by
   have he := reconstruct q hzero
   have hd := displacement_zero (displacement q)

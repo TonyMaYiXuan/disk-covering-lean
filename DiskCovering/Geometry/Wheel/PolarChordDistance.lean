@@ -12,7 +12,8 @@ An angle may be any real lift with the correct cosine; no cyclic ordering of
 the points or equality of their radial distances is assumed.
 -/
 
-namespace DiskCovering.PolarChordDistance
+namespace DiskCovering.Geometry.Wheel.PolarChordDistance
+open DiskCovering.Geometry.Basic (dot sqDist_eq sqNorm)
 noncomputable section
 
 def polarPoint (R t : ℝ) : Point := (R * Real.cos t, R * Real.sin t)
@@ -97,4 +98,4 @@ theorem sqDist_gt_of_radial_sum {p q : Point} {R S u v eta angleMin H r : ℝ}
   nlinarith [hsq, hrest]
 
 end
-end DiskCovering.PolarChordDistance
+end DiskCovering.Geometry.Wheel.PolarChordDistance

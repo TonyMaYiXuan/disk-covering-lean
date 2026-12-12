@@ -6,12 +6,15 @@ public import DiskCovering.N26.Lower.B16.Ring.SharedChord
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16UncappedWords
-open Classification Classification.ActualCentral Classification.Uniform Candidate CompactData
-open B16Ring B16Uniform CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.UncappedWords.Residual.B16UncappedWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.N26.Lower.Candidate Exact.Certificate.CompactStream
+open Ring.Residual.B16Ring Uniform.Residual.B16Uniform DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 namespace SearchFast
-open B16Uniform.Census B16Uniform.Census.Search
+open Uniform.Residual.B16Uniform.Census Uniform.Residual.B16Uniform.Census.Search
 
 private theorem fits_absent {r : Edge → Bool} {s : Finset Face} {c : Vector Nat 45}
     {f : Face} (h : fits r s c f = true) : f ∉ s :=
@@ -43,17 +46,17 @@ private theorem choices_fits {r : Edge → Bool} {s : Finset Face} {c : Vector N
 /-- A successful decision on each terminal shape suffices for the same census. -/
 theorem test_of_closed (listed : Finset Face → Bool)
     (h : ∀ s : Finset Face, s.card=10 → closed s=true → listed s=true) :
-    Search.test rim closed listed 10 ∅=true := by
+    Uniform.Residual.B16Uniform.Census.Search.test rim closed listed 10 ∅=true := by
   have go (fuel : Nat) (s : Finset Face) (size : s.card+fuel=10) :
-      Search.test rim closed listed fuel s=true := by
+      Uniform.Residual.B16Uniform.Census.Search.test rim closed listed fuel s=true := by
     induction fuel generalizing s with
     | zero =>
       have hs : s.card=10 := by omega
       cases hc : closed s
-      · simp only [Search.test, hc, Bool.not_false, Bool.true_or]
-      · simpa only [Search.test, hc, Bool.not_true, Bool.false_or] using h s hs hc
+      · simp only [Uniform.Residual.B16Uniform.Census.Search.test, hc, Bool.not_false, Bool.true_or]
+      · simpa only [Uniform.Residual.B16Uniform.Census.Search.test, hc, Bool.not_true, Bool.false_or] using h s hs hc
     | succ fuel ih =>
-      rw [Search.test]
+      rw [Uniform.Residual.B16Uniform.Census.Search.test]
       split
       · rfl
       · apply List.all_eq_true.mpr
@@ -70,7 +73,7 @@ inductive Terminal where
   | path
   | price (index : Nat) (swap : Bool)
   | window (index : Nat) (swap : Bool)
-  | shared (face : B16Uniform.Census.Face) (left right : Fin 8) (anchor : Anchor)
+  | shared (face : Uniform.Residual.B16Uniform.Census.Face) (left right : Fin 8) (anchor : Anchor)
 
 structure Key where
   mask : Nat
@@ -88,13 +91,13 @@ def readKey : Reader Key := fun c => do
   | 0 => return (⟨mask,.path⟩,c)
   | 1 | 2 => do
     let (i,c) ← readNat c
-    let (s,c) ← B16Uniform.index 2 c
+    let (s,c) ← Uniform.Residual.B16Uniform.index 2 c
     return (⟨mask,if tag=1 then .price i (s.val==1) else .window i (s.val==1)⟩,c)
   | 3 => do
-    let (f,c) ← B16Uniform.index 120 c
-    let (i,c) ← B16Uniform.index 8 c
-    let (j,c) ← B16Uniform.index 8 c
-    let (a,c) ← B16Uniform.index 16 c
+    let (f,c) ← Uniform.Residual.B16Uniform.index 120 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 8 c
+    let (j,c) ← Uniform.Residual.B16Uniform.index 8 c
+    let (a,c) ← Uniform.Residual.B16Uniform.index 16 c
     return (⟨mask,.shared f i j a⟩,c)
   | _ => none
 
@@ -108,25 +111,25 @@ def model (w : List Nat) (core : Nat) :=
   centralNet (wordPins w) core ++ ordinaryFaces w
 
 def reordered (swap : Bool) (fs : List (Finset Center)) :=
-  if swap then B16DoubleArea.swapped fs else fs
+  if swap then DoubleArea.Residual.B16DoubleArea.swapped fs else fs
 
-def priceArray := B16DoubleArea.certificates.toArray
-def windowArray := B16DoubleArea.windows.toArray
+def priceArray := DoubleArea.Residual.B16DoubleArea.certificates.toArray
+def windowArray := DoubleArea.Residual.B16DoubleArea.windows.toArray
 
 def Key.check (w : List Nat) (k : Key) : Bool :=
   let ps := wordPins w
   let fs := model w k.mask
   match k.terminal with
-  | .path => !Metric.consistent fs
+  | .path => !Ring.Residual.B16Ring.Metric.consistent fs
   | .price i s => match priceArray[i]? with
     | some p => present p.packet (reordered s fs)
     | none => false
   | .window i s => match windowArray[i]? with
-    | some ws => B16DoubleArea.windowFits ws (reordered s fs)
+    | some ws => DoubleArea.Residual.B16DoubleArea.windowFits ws (reordered s fs)
     | none => false
   | .shared f i j a => k.mask.testBit f.val && decide (i≠j ∧
-    B16Uniform.Census.innerIndex i∈B16Uniform.Census.triple f ∧
-    B16Uniform.Census.innerIndex j∈B16Uniform.Census.triple f ∧
+    Uniform.Residual.B16Uniform.Census.innerIndex i∈Uniform.Residual.B16Uniform.Census.triple f ∧
+    Uniform.Residual.B16Uniform.Census.innerIndex j∈Uniform.Residual.B16Uniform.Census.triple f ∧
     a∈eightGuards ps i ∧ a∈eightGuards ps j ∧ finRotate 8 i≠j ∧ finRotate 8 j≠i)
 
 def includes (mask c : Nat) : Bool := (mask &&& c)==mask
@@ -162,16 +165,16 @@ theorem checkIndicesArray_eq (keys : List Key) (codes ids : List Nat) :
 def Key.checkWith (ps : List Anchor) (ring ordinary : List (Finset Center)) (k : Key) : Bool :=
   let fs := (ring ++ coreFaces k.mask) ++ ordinary
   match k.terminal with
-  | .path => !Metric.consistent fs
+  | .path => !Ring.Residual.B16Ring.Metric.consistent fs
   | .price i s => match priceArray[i]? with
     | some p => present p.packet (reordered s fs)
     | none => false
   | .window i s => match windowArray[i]? with
-    | some ws => B16DoubleArea.windowFits ws (reordered s fs)
+    | some ws => DoubleArea.Residual.B16DoubleArea.windowFits ws (reordered s fs)
     | none => false
   | .shared f i j a => k.mask.testBit f.val && decide (i≠j ∧
-    B16Uniform.Census.innerIndex i∈B16Uniform.Census.triple f ∧
-    B16Uniform.Census.innerIndex j∈B16Uniform.Census.triple f ∧
+    Uniform.Residual.B16Uniform.Census.innerIndex i∈Uniform.Residual.B16Uniform.Census.triple f ∧
+    Uniform.Residual.B16Uniform.Census.innerIndex j∈Uniform.Residual.B16Uniform.Census.triple f ∧
     a∈eightGuards ps i ∧ a∈eightGuards ps j ∧ finRotate 8 i≠j ∧ finRotate 8 j≠i)
 
 def Program.validFast (codes : List Nat) (g : Program) : Bool :=
@@ -220,12 +223,12 @@ theorem subcore {a c : Nat} (hit : includes a c=true) :
 
 theorem avoid_price {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : List (Finset Center)}
     (T : RealizationOf D fs) (cap : R≤workingUpper) {i : Nat} (s : Bool)
-    {p : B16CoreArea.Price} (found : priceArray[i]?=some p) :
+    {p : CoreArea.Residual.B16CoreArea.Price} (found : priceArray[i]?=some p) :
     present p.packet (reordered s fs)≠true := by
-  have mem : p∈B16DoubleArea.certificates := List.mem_of_getElem? (by
+  have mem : p∈DoubleArea.Residual.B16DoubleArea.certificates := List.mem_of_getElem? (by
     simpa only [priceArray,List.getElem?_toArray] using found)
   obtain ⟨b,_,entry⟩ := List.mem_flatMap.mp mem
-  have pair := B16DoubleArea.rejects p (B16CoreArea.valid_price b.code b.checked p entry) T cap
+  have pair := DoubleArea.Residual.B16DoubleArea.rejects p (CoreArea.Residual.B16CoreArea.valid_price b.code b.checked p entry) T cap
   cases s
   · exact pair.1
   · exact pair.2
@@ -233,11 +236,11 @@ theorem avoid_price {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : List (Fi
 theorem avoid_window {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : List (Finset Center)}
     (T : RealizationOf D fs) (cap : R≤workingUpper) {i : Nat} (s : Bool)
     {ws : List (Finset Center)} (found : windowArray[i]?=some ws) :
-    B16DoubleArea.windowFits ws (reordered s fs)≠true := by
-  have mem : ws∈B16DoubleArea.windows := List.mem_of_getElem? (by
+    DoubleArea.Residual.B16DoubleArea.windowFits ws (reordered s fs)≠true := by
+  have mem : ws∈DoubleArea.Residual.B16DoubleArea.windows := List.mem_of_getElem? (by
     simpa only [windowArray,List.getElem?_toArray] using found)
   obtain ⟨b,_,entry⟩ := List.mem_flatMap.mp mem
-  have pair := B16DoubleArea.windowRejects T cap (B16DoubleArea.badWindow b.code b.checked ws entry)
+  have pair := DoubleArea.Residual.B16DoubleArea.windowRejects T cap (DoubleArea.Residual.B16DoubleArea.badWindow b.code b.checked ws entry)
   cases s
   · exact pair.1
   · exact pair.2
@@ -267,8 +270,8 @@ theorem sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center 
   obtain ⟨T⟩ := T
   cases term : k.terminal with
   | path =>
-    have no : Metric.consistent (model g.word k.mask)=false := by simpa [Key.check,term] using pass
-    exact Bool.noConfusion (no.symm.trans (Metric.actual_consistent T cap))
+    have no : Ring.Residual.B16Ring.Metric.consistent (model g.word k.mask)=false := by simpa [Key.check,term] using pass
+    exact Bool.noConfusion (no.symm.trans (Ring.Residual.B16Ring.Metric.actual_consistent T cap))
   | price i s =>
     cases found : priceArray[i]? with
     | none => simp [Key.check,term,found] at pass
@@ -279,7 +282,7 @@ theorem sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center 
     | some ws => exact avoid_window T cap s found (by simpa only [Key.check,term,found] using pass)
   | shared f i j a =>
     have h : (k.mask.testBit f.val && decide (i≠j ∧
-      B16Uniform.Census.innerIndex i∈B16Uniform.Census.triple f ∧ B16Uniform.Census.innerIndex j∈B16Uniform.Census.triple f ∧
+      Uniform.Residual.B16Uniform.Census.innerIndex i∈Uniform.Residual.B16Uniform.Census.triple f ∧ Uniform.Residual.B16Uniform.Census.innerIndex j∈Uniform.Residual.B16Uniform.Census.triple f ∧
       a∈eightGuards (wordPins g.word) i ∧ a∈eightGuards (wordPins g.word) j ∧ finRotate 8 i≠j ∧ finRotate 8 j≠i))=true := by
       simpa only [Key.check,term] using pass
     obtain ⟨one,guards⟩ := Bool.and_eq_true_iff.mp h
@@ -287,4 +290,4 @@ theorem sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center 
     rw [ps] at ai aj
     exact (eight_shared_chords D A hb cut s8 full f (bit_of hit one) i j ne fi fj a ai aj).elim ni nj
 
-end DiskCovering.N26.Residual.B16UncappedWords
+end DiskCovering.N26.Lower.B16.UncappedWords.Residual.B16UncappedWords

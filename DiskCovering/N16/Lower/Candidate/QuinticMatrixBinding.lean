@@ -10,11 +10,11 @@ meta import DiskCovering.N16.Lower.Candidate.MaterializedBlock
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticMatrixBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
 
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.Materialized
-open DiskCovering.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.Materialized
+open Exact.Matrix.FiniteMatrixCertificate
 open scoped BigOperators Matrix
 
 def maskCount (mask : Nat) (row : Fin 5 → Nat) : Nat :=
@@ -69,4 +69,4 @@ theorem matrixEntryAt_zero_eq_matrixEntry (i j : Fin 11) :
 def reconstructedEntry0_check (i j : Fin 11) : Bool :=
   decide (reconstructedMatrix0 i j = actualMatrix0 i j)
 
-end DiskCovering.N16.Candidate.QuinticMatrixBinding
+end DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding

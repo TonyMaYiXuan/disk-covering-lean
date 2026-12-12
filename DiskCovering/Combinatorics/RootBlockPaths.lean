@@ -13,7 +13,7 @@ the induced block is connected and every one of its vertices is a noncut.
 No external block decomposition is used.
 -/
 
-namespace DiskCovering.RootBlock
+namespace DiskCovering.Combinatorics.RootBlock
 
 open Relation SimpleGraph
 open scoped Classical
@@ -170,4 +170,4 @@ theorem inducedGraph_noncut (G : SimpleGraph V) (root : V)
 
 
 end
-end DiskCovering.RootBlock
+end DiskCovering.Combinatorics.RootBlock

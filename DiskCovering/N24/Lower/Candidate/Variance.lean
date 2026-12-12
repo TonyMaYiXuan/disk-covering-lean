@@ -8,12 +8,15 @@ public import DiskCovering.Energy.Graph.Stationarity
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
+open Geometry.Basic (Rotation dot length length_nonneg length_sq vsub)
+open DiskCovering.Energy.Harmonic (harmonic_variance_lower_bound targetVarianceGap_zero_of_contacts weightedRodLength_pos_of_targetVarianceGap)
+open DiskCovering.Energy.Graph (divergence weightedForce)
 open scoped BigOperators Matrix
-open HarmonicFourier CosinePolynomial
+open DiskCovering.Energy.Harmonic.HarmonicFourier DiskCovering.Energy.Analytic.CosinePolynomial
 noncomputable section
 
-def extended (T : Response) := DirichletResponse.fullResponse T
+def extended (T : Response) := DiskCovering.Energy.Harmonic.DirichletResponse.fullResponse T
 
 def harmonic (T : Response) (θ : Anchor → ℝ) : Vertex → Point :=
   realization (extended T) θ
@@ -25,12 +28,12 @@ def reaction (T : Response) (θ : Anchor → ℝ) (v : Vertex) : Point :=
     (weightedForce edges criticalWeight (harmonic T θ)) v
 
 def Balanced (T : Response) : Prop :=
-  DirichletResponse.freeLaplacian edges criticalWeight * T +
-    DirichletResponse.boundaryBlock edges criticalWeight = 0
+  DiskCovering.Energy.Harmonic.DirichletResponse.freeLaplacian edges criticalWeight * T +
+    DiskCovering.Energy.Harmonic.DirichletResponse.boundaryBlock edges criticalWeight = 0
 
 theorem free_reaction {T : Response} (hT : Balanced T) (θ : Anchor → ℝ) (i : Fin 43) :
     reaction T θ (Fin.natAdd 15 i) = (0,0) :=
-  DirichletResponse.response_balance edges criticalWeight T hT θ i
+  DiskCovering.Energy.Harmonic.DirichletResponse.response_balance edges criticalWeight T hT θ i
 
 theorem root_tight_of_alignment {T : Response} {θ : Anchor → ℝ} (q : Rotation)
     (hq : ∀ v, harmonic T θ v = q.apply (criticalNodes v)) (e : Rod) :
@@ -51,8 +54,8 @@ theorem first_zero {T : Response} (hT : Balanced T) {θ : Anchor → ℝ}
     refine Fin.addCases (fun i => ?_) (fun i => ?_) v
     · have hv : velocity (extended T) θ h (Fin.castAdd 43 i) =
           (h i * (-Real.sin (θ i)), h i * Real.cos (θ i)) :=
-        HarmonicFourier.fullResponse_anchor_velocity (fun x y => T x y) θ h i
-      rw [hv, HarmonicFourier.dot_tangent, hb i, mul_zero]
+        DiskCovering.Energy.Harmonic.HarmonicFourier.fullResponse_anchor_velocity (fun x y => T x y) θ h i
+      rw [hv, DiskCovering.Energy.Harmonic.HarmonicFourier.dot_tangent, hb i, mul_zero]
     · rw [free_reaction hT]
       simp [dot]
   have hz := targetVariance_line_zero_deriv edges criticalWeight (extended T) θ h radius (1/10)
@@ -63,7 +66,7 @@ theorem first_zero {T : Response} (hT : Balanced T) {θ : Anchor → ℝ}
       (fun s => evaluate rawFrequencyReal (trueCoefficients criticalWeight T radius) (line θ h s)
         + ((1/10:ℝ)-1)*radius^2) := by
     funext s
-    exact potential_eq _ _ _ _ radius_pos.ne' hsum
+    exact potential_eq _ _ _ _ DiskCovering.N24.Root.radius_pos.ne' hsum
   change HasDerivAt (fun s : ℝ => potential criticalWeight T radius (line θ h s)) 0 0 at hz
   rw [he] at hz
   simpa only [line_zero] using hd.unique hz
@@ -112,7 +115,7 @@ theorem sharpLower {T : Response} (hT : Balanced T) (whole : WholeSimplex T)
   by_contra! smaller
   have hw := fun e => (weight_positive e).le
   have hsum := weight_sum
-  have hu : ρ ≤ 245301651/1000000000 := smaller.le.trans radius_lt_upper.le
+  have hu : ρ ≤ 245301651/1000000000 := smaller.le.trans DiskCovering.N24.Root.radius_lt_upper.le
   let θ := GapChart.lift (z.turn 0) g
   let d := fun i => z.turn i.val - θ i
   have hd : d = (fun i : Anchor => GapChart.lift (z.turn 0) z.gaps i-θ i) := by
@@ -127,7 +130,7 @@ theorem sharpLower {T : Response} (hT : Balanced T) (whole : WholeSimplex T)
         (line θ d t) d := by
     rw [hd]
     exact hseg
-  have hm := CosineQuadraticLower.line_lower rawFrequencyReal (trueCoefficients criticalWeight T radius)
+  have hm := DiskCovering.N24.Lower.Energy.CosineQuadraticLower.line_lower rawFrequencyReal (trueCoefficients criticalWeight T radius)
     θ d ((∑ i, d i^2)/20000) hcurv
   have endpoint : line θ d 1 = (fun i : Anchor => z.turn i.val) := by
     funext i
@@ -136,16 +139,16 @@ theorem sharpLower {T : Response} (hT : Balanced T) (whole : WholeSimplex T)
   have hzero := targetVarianceGap_zero_of_contacts edges criticalWeight (harmonic T θ) radius
     (1/10) hsum htight
   change potential criticalWeight T radius θ = 0 at hzero
-  rw [potential_eq _ _ _ _ radius_pos.ne' hsum] at hzero
+  rw [potential_eq _ _ _ _ DiskCovering.N24.Root.radius_pos.ne' hsum] at hzero
   let realAngles := fun i : Anchor => z.turn i.val
   have hgap : 0 ≤ potential criticalWeight T radius realAngles := by
-    rw [potential_eq _ _ _ _ radius_pos.ne' hsum]
+    rw [potential_eq _ _ _ _ DiskCovering.N24.Root.radius_pos.ne' hsum]
     have hn : 0 ≤ ∑ i, d i^2 := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
     dsimp [realAngles]
     linarith
   have anchorEq (v : Vertex) (hv : v ∈ ground) : harmonic T realAngles v = z.nodes v := by
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hv
-    exact (DirichletResponse.realization_anchor T realAngles i).trans (z.anchor i).symm
+    exact (DiskCovering.Energy.Harmonic.DirichletResponse.realization_anchor T realAngles i).trans (z.anchor i).symm
   have freeEq (v : Vertex) (hv : v ∉ ground) : reaction T realAngles v = (0,0) := by
     revert hv
     refine Fin.addCases (fun i h => ?_) (fun i _ => free_reaction hT realAngles i) v
@@ -158,13 +161,13 @@ theorem sharpLower {T : Response} (hT : Balanced T) (whole : WholeSimplex T)
   have capRod (e : Rod) := whole.rodSquared (z.turn 0) x hx h1 e
   have cond (e : Rod) : (1/10:ℝ)*(length (vsub (harmonic T realAngles (edges e).1)
       (harmonic T realAngles (edges e).2))+radius)^2 ≤ radius^2 := by
-    apply variance_condition (length_nonneg _) radius_pos
+    apply variance_condition (length_nonneg _) DiskCovering.N24.Root.radius_pos
     rw [length_sq,hθ]
     exact capRod e
   have hpos := weightedRodLength_pos_of_targetVarianceGap edges criticalWeight (harmonic T realAngles)
-    radius_pos (by norm_num : (1/10:ℝ)<1) hw hsum hgap
+    DiskCovering.N24.Root.radius_pos (by norm_num : (1/10:ℝ)<1) hw hsum hgap
   exact (not_le.mpr smaller) (harmonic_variance_lower_bound edges criticalWeight
-    (harmonic T realAngles) z.nodes ground radius_pos hw hsum anchorEq freeEq cond hgap hpos z.rods)
+    (harmonic T realAngles) z.nodes ground DiskCovering.N24.Root.radius_pos hw hsum anchorEq freeEq cond hgap hpos z.rods)
 
 theorem sharpLower_of_exactResponse (whole : WholeSimplex exactResponse)
     {ρ : ℝ} (z : Physical ρ) (g : Anchor → ℝ) (q : Rotation)
@@ -174,4 +177,4 @@ theorem sharpLower_of_exactResponse (whole : WholeSimplex exactResponse)
   sharpLower response_equation whole z g q hg hsg hroot hb
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

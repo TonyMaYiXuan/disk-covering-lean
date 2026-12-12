@@ -21,12 +21,14 @@ frame of an arbitrary realization; it is not a symmetry assertion about
 that realization.  The original 25 role graphs are read from RoleInput.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length sqNorm vsub)
 
-open UnitDiskVoronoi BoundaryPhase
+open Geometry.UnitDiskVoronoi Geometry.Rod.BoundaryPhase Geometry.Radial.BoundaryPhase
 open scoped BigOperators
 
 namespace BareTransport
+open Geometry.Basic (length sqNorm vsub)
 
 noncomputable section
 
@@ -38,16 +40,16 @@ theorem physical_transport (source target : Residual.Roles.Graph)
     (ha : ∀ i<source.b,nodeMap i=m.index i)
     (hn : ∀ i<source.n,nodeMap i<target.n)
     (he : ∀ e∈source.edges,
-      DirectCertificate.sortedEdge (nodeMap e.1) (nodeMap e.2)∈target.edges)
+      DiskCovering.N17.Lower.Classification.DirectCertificate.sortedEdge (nodeMap e.1) (nodeMap e.2)∈target.edges)
     (ho : source.originNodes=[])
     (X : Residual.Roles.PhysicalRealization target) :
     Nonempty (Residual.Roles.PhysicalRealization source) := by
   let t := Residual.Roles.prefix X.gap
   let φ := m.turn t
-  let a := BoundaryPhase.gap source.b φ
+  let a := Geometry.Radial.BoundaryPhase.gap source.b φ
   let q : Nat → Point := fun i => m.frame t (X.node (nodeMap i))
   have hprefix (i : Nat) (hi : i≤source.b) : Residual.Roles.prefix a i=φ i-φ 0 :=
-    BoundaryPhase.prefix_gap source.b φ i hi
+    Geometry.Radial.BoundaryPhase.prefix_gap source.b φ i hi
   have hperiod : φ source.b=φ 0+1 := by rw [hb]; exact m.turn_period t
   have hzero : φ 0=0 := m.turn_zero t
   have hstep (i : Fin source.b) :
@@ -70,7 +72,7 @@ theorem physical_transport (source target : Residual.Roles.Graph)
   · intro i
     rw [hstep i]
     exact X.arc_upper _ (m.gapIndex_lt _)
-  · exact BoundaryPhase.sum_gap_of_period hperiod
+  · exact Geometry.Radial.BoundaryPhase.sum_gap_of_period hperiod
   · intro i hi
     change m.frame t (X.node (nodeMap i))=boundaryPoint (Residual.Roles.prefix a i)
     rw [ha i hi,X.anchor _ (m.index_lt i),m.frame_point,hprefix i (by omega),hzero,sub_zero]
@@ -79,7 +81,7 @@ theorem physical_transport (source target : Residual.Roles.Graph)
       (m.frame t (X.node (nodeMap e.2))))≤_
     rw [m.frame_length]
     have hr := X.rod _ (he e he')
-    rwa [DirectCertificate.sorted_rod_length] at hr
+    rwa [DiskCovering.N17.Lower.Classification.DirectCertificate.sorted_rod_length] at hr
   · intro i hi
     change sqNorm (m.frame t (X.node (nodeMap i)))≤1
     rw [m.frame_norm]
@@ -91,6 +93,7 @@ end
 end BareTransport
 
 namespace BareRoles
+open Geometry.Basic (length sqNorm vsub)
 
 noncomputable section
 
@@ -109,7 +112,7 @@ theorem LiftedRealization.physical {p : Parameter} {ρ : ℝ}
     (X : LiftedRealization p ρ) (hρ : ρ≤structuralUpper)
     (hnorm : ∀ i<49,sqNorm (X.node i)≤1) :
     Nonempty (Residual.Roles.PhysicalRealization (graph p)) := by
-  let a := BoundaryPhase.gap p.b X.turn
+  let a := Geometry.Radial.BoundaryPhase.gap p.b X.turn
   let q : Nat → Point := fun i => rotatePoint (-X.turn 0) (X.node i)
   refine ⟨{
     node := q
@@ -130,12 +133,12 @@ theorem LiftedRealization.physical {p : Parameter} {ρ : ℝ}
     have h := X.arc_upper i.val hi
     norm_num [Residual.Roles.A, arcTurnCap] at h ⊢
     exact h
-  · exact BoundaryPhase.sum_gap_of_period X.period
+  · exact Geometry.Radial.BoundaryPhase.sum_gap_of_period X.period
   · intro i hi
     change i < p.b at hi
     change rotatePoint (-X.turn 0) (X.node i) = _
     rw [X.anchor i hi]
-    exact BoundaryPhase.rotate_to_prefix p.b X.turn i hi.le
+    exact Geometry.Radial.BoundaryPhase.rotate_to_prefix p.b X.turn i hi.le
   · intro e he
     have hr := X.rod e he
     change length (vsub (rotatePoint (-X.turn 0) (X.node e.1))
@@ -160,7 +163,7 @@ def physicalCheck (r : Row) : Bool :=
     anchorMap r 0<r.parameter.b ∧ g.originNodes=[] ∧
     (∀ i : Fin g.b,nodeMap r i.val=cyclic r.parameter.b (anchorMap r 0) r.reflected i.val) ∧
     (∀ i : Fin g.n,nodeMap r i.val<49) ∧
-    (∀ e∈g.edges,DirectCertificate.sortedEdge (nodeMap r e.1) (nodeMap r e.2)∈
+    (∀ e∈g.edges,DiskCovering.N17.Lower.Classification.DirectCertificate.sortedEdge (nodeMap r e.1) (nodeMap r e.2)∈
       (graph r.parameter).edges))
 
 theorem actual_physical_checked : actualRows.all physicalCheck=true := by native_decide
@@ -174,16 +177,16 @@ theorem checked_role_excludes (r : Row) (hc : physicalCheck r=true)
       anchorMap r 0<r.parameter.b ∧ g.originNodes=[] ∧
       (∀ i : Fin g.b,nodeMap r i.val=cyclic r.parameter.b (anchorMap r 0) r.reflected i.val) ∧
       (∀ i : Fin g.n,nodeMap r i.val<49) ∧
-      (∀ e∈g.edges,DirectCertificate.sortedEdge (nodeMap r e.1) (nodeMap r e.2)∈
+      (∀ e∈g.edges,DiskCovering.N17.Lower.Classification.DirectCertificate.sortedEdge (nodeMap r e.1) (nodeMap r e.2)∈
         (graph r.parameter).edges) := of_decide_eq_true hc
   obtain ⟨hb,_hcount,hshift,horigin,hanchor,hnodes,hedges⟩ := hh
   let m : CyclicMap r.parameter.b := ⟨⟨anchorMap r 0,hshift⟩,r.reflected⟩
-  obtain ⟨Y⟩ := BareTransport.physical_transport g (graph r.parameter) hb m (nodeMap r)
+  obtain ⟨Y⟩ := DiskCovering.N17.Lower.Classification.BareTransport.physical_transport g (graph r.parameter) hb m (nodeMap r)
     (by
       intro i hi
       have h := hanchor ⟨i,hi⟩
       cases hr : r.reflected <;>
-        simpa [m, CyclicMap.index, cyclic, graph, hr] using h)
+        simpa [m, Geometry.Rod.BoundaryPhase.CyclicMap.index, cyclic, graph, hr] using h)
     (by intro i hi; exact hnodes ⟨i,hi⟩) hedges horigin X
   exact Residual.Roles.Actual.exclusion r.role Y
 
@@ -199,4 +202,4 @@ theorem physical_role_excludes (p : Parameter) (hp : p∈domain)
 
 end
 end BareRoles
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

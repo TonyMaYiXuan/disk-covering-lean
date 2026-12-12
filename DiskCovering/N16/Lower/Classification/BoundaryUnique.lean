@@ -4,7 +4,9 @@ public import DiskCovering.N16.Lower.Classification.BoundaryOwner
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -55,4 +57,4 @@ theorem CyclicBoundaryOwnerWalk.boundary_pair_faces_eq_one
   intro q hqunit hqi hqj
   exact model.boundary_pair_tie_unique hnoBoundary hij hqunit hqi hqj hpunit hpi hpj
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

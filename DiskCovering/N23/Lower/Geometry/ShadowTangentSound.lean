@@ -10,9 +10,10 @@ Concavity is supplied by a proved analytic theorem for the profile in
 question. The finite point and derivative enclosures retain their
 original rational meaning. -/
 
-namespace DiskCovering.N23.Geometry.ShadowTangentSound
+namespace DiskCovering.N23.Lower.Geometry.ShadowTangentSound
+open Root (U U_lt_third U_pos upperRadiusQ)
 
-open SupportCapacity SupportCapacity.TangentCertificate _root_.DiskCovering.Interval
+open Energy.SupportCapacity Energy.SupportCapacity.TangentCertificate Exact.Interval
 noncomputable section
 
 theorem negativeSlope_contains {A : ℚ} {d : Certificate}
@@ -35,7 +36,7 @@ theorem negativeSlope_contains {A : ℚ} {d : Certificate}
     (show (d.kind.span : ℝ) < ((shifted upperRadiusQ d).lo : ℝ) by
       exact_mod_cast hX).trans_le hx.1
   have hvp : 0 < radialRoot U d.anchor :=
-    Real.sqrt_pos.mpr (EarCurvature.radicand_pos ha)
+    Real.sqrt_pos.mpr (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
   have hwp := profileRoot_pos hcR hXR
   simp only [Rat.cast_natCast] at hh
   change Contains (negativeSlope upperRadiusQ d)
@@ -65,8 +66,8 @@ theorem affine_bound {A : ℚ} {d : Certificate}
   have hderiv : HasDerivAt (basicCapacity d.kind U)
       (basicFirst d.kind U d.anchor) d.anchor :=
     (hasDerivAt_profile hcR hXR).comp (d.anchor : ℝ)
-      (hasDerivAt_radialT U_pos.ne' (EarCurvature.radicand_pos hat))
-  have htan := ConcaveSupportCertificate.le_tangent hc
+      (hasDerivAt_radialT U_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos hat))
+  have htan := Energy.Analytic.ConcaveSupportCertificate.le_tangent hc
     ⟨hat.1,hat.2.le⟩ ha hderiv
   have hv := value_upper_checked h
   change basicCapacity d.kind U d.anchor ≤ (d.value : ℝ) at hv
@@ -87,4 +88,4 @@ theorem affine_bound {A : ℚ} {d : Certificate}
   nlinarith only [htan,hv,hm,hPr]
 
 end
-end DiskCovering.N23.Geometry.ShadowTangentSound
+end DiskCovering.N23.Lower.Geometry.ShadowTangentSound

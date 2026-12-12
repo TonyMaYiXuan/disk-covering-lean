@@ -12,13 +12,15 @@ public import DiskCovering.N16.Lower.Classification.BoundaryOwnerRotation
 /-! The actual owners of a short anchor arc occupy one open half-plane;
 closed three/four-owner chains there have zero signed angular sum. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
+open Geometry.Basic (dot dot_le_length_mul length length_nonneg length_sq sqNorm vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -154,9 +156,9 @@ theorem twoCore_short_cap_owners_halfplane (ρ : ℝ) (s : TwoCoreInput ρ)
   have hbranch : u (d+1)-u 0 < 1-21143/100000 := by
     simp only [Nat.sub_zero] at hchain
     nlinarith
-  have hrUpper : ρ ≤ (Classification.Input.forceUpper : ℝ) := by
+  have hrUpper : ρ ≤ (Input.forceUpper : ℝ) := by
     have hh := s.radius_lt.trans exactRoot.radius_lt_force_upper
-    simpa [Classification.Input.forceUpper] using le_of_lt hh
+    simpa [Input.forceUpper] using le_of_lt hh
   have hspan : u (d+1) < 21143/100000 := by
     have hs := fourRod_shortArc ρ (u 0) (u (d+1)) s.radius_nonneg hrUpper
       (by have := hbox (d+1) hend; rw [hu0]; linarith)
@@ -231,7 +233,7 @@ theorem shortHalfplane_small_cycle_winding_zero (k : ℕ) (p : Fin k → Point) 
     (∑ i : Fin k, signedIncrement (p i) (p (next i))) = 0 := by
   let b := pointComplex (boundaryPoint mid)
   have hbnorm : ‖b‖ = 1 := by
-    dsimp [b,boundaryPoint,DiskCovering.UnitDiskVoronoi.boundaryPoint]
+    dsimp [b,boundaryPoint,Geometry.UnitDiskVoronoi.boundaryPoint]
     exact pointComplex_circle_norm _
   have hb : b ≠ 0 := norm_ne_zero_iff.mp (by rw [hbnorm]; norm_num)
   have hstep (i : Fin k) : signedIncrement (p i) (p (next i)) =
@@ -275,7 +277,7 @@ theorem twoCore_short_cap_owner_winding_zero (ρ : ℝ) (s : TwoCoreInput ρ)
     (u (d+1)/2) hk hpos
   have hrot (x : Point) : T x = rotatePoint (-a ib.val) x := by
     apply Prod.ext <;>
-      simp [T,normalizedOrientation,rotatePoint,DiskCovering.UnitDiskVoronoi.rotatePoint,
+      simp [T,normalizedOrientation,rotatePoint,Geometry.UnitDiskVoronoi.rotatePoint,
         mul_neg,Real.cos_neg,Real.sin_neg]; ring
   have hsame : (∑ i : Fin (d+1), signedIncrement (T (p i)) (T (p (next i)))) =
       ∑ i : Fin (d+1), signedIncrement (p i) (p (next i)) := by
@@ -286,4 +288,4 @@ theorem twoCore_short_cap_owner_winding_zero (ρ : ℝ) (s : TwoCoreInput ρ)
   exact hz
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

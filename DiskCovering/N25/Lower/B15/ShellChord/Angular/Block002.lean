@@ -5,18 +5,18 @@ public import DiskCovering.N25.Lower.B15.ShellChord.Prices
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.ShellChord.Angular.Block002
+namespace DiskCovering.N25.Lower.B15.ShellChord.Angular.Block002
 
 theorem actual_check : (fun q : ℚ => decide (q<1)) ((191406499/200000000) : ℚ) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 open scoped BigOperators
 
 /-- The certificate is valid whenever these original ears and this actual support
 mask occur, independently of all other interior or peripheral faces. -/
 theorem impossible {ρ : ℝ} {C : Prepared25 ρ}
-    (P : ShellChord.Frame C) (domain : P.Profile [0] (some 5)) : False := by
+    (P : DiskCovering.N25.Lower.B15.ShellChord.Frame C) (domain : P.Profile [0] (some 5)) : False := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
   have sameArc : P.arc 5=P.arc 4 := P.double_arc_eq 5 domain.2
@@ -72,4 +72,4 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ}
   have ub : (1 : ℝ)≤(191406499/200000000) := by linarith only [total,hw]
   exact (not_lt_of_ge ub) strict
 
-end DiskCovering.N25.B15.ShellChord.Angular.Block002
+end DiskCovering.N25.Lower.B15.ShellChord.Angular.Block002

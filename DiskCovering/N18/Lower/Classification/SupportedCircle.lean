@@ -13,10 +13,13 @@ separate obligation. In particular `covers_directions` is not asserted merely
 because a cycle can be found in an abstract graph.
 -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (arcCapA)
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -52,9 +55,9 @@ theorem incident_card (j : Fin k) : (C.incident j).card = 2 := by
   simp [incident, C.self_ne_previous j]
 
 theorem ordinary (i : Fin k) :
-    P.arc (C.guard i) ∈ Capacity.domain .F ∧
+    P.arc (C.guard i) ∈ DiskCovering.N18.Lower.Classification.Capacity.domain .F ∧
       P.edgeShadow (C.vertex i) (C.vertex (C.next i)) ≤
-        Capacity.value .F (P.arc (C.guard i)) :=
+        DiskCovering.N18.Lower.Classification.Capacity.value .F (P.arc (C.guard i)) :=
   P.ordinary_shadow_and_domain (C.guard i) (C.face i)
     (C.vertex i) (C.vertex (C.next i)) (C.owner_mem i)
     (C.first_mem i) (C.second_mem i)
@@ -63,9 +66,9 @@ theorem ordinary (i : Fin k) :
 edge the actual unoriented angle is reversed, while the face is unchanged. -/
 theorem origin_incident (j i : Fin k) (hi : i ∈ C.incident j)
     (ho : sqNorm (P.diagram.center (C.vertex j)) ≤ P.rho ^ 2) :
-    P.arc (C.guard i) ∈ Capacity.domain .J ∧
+    P.arc (C.guard i) ∈ DiskCovering.N18.Lower.Classification.Capacity.domain .J ∧
       P.edgeShadow (C.vertex i) (C.vertex (C.next i)) ≤
-        Capacity.value .J (P.arc (C.guard i)) := by
+        DiskCovering.N18.Lower.Classification.Capacity.value .J (P.arc (C.guard i)) := by
   have hcases : i = j ∨ i = C.next.symm j := by
     simpa [incident] using hi
   rcases hcases with hself | hprev
@@ -146,7 +149,7 @@ theorem innerSites_count : P.boundary.count + P.innerSites.card = P.diagram.m :=
 
 theorem owner_not_origin (i : Fin P.boundary.count) :
     P.rho ^ 2 < sqNorm (P.diagram.center (P.boundary.owner i)) := by
-  apply Origin.boundary_disk_not_origin P.rho_nonneg P.rho_lt_half
+  apply DiskCovering.N18.Lower.Classification.Origin.boundary_disk_not_origin P.rho_nonneg P.rho_lt_half
     (boundaryPoint_sqNorm (P.boundary.turns i.castSucc))
   exact cell_distance_le P.diagram.cover (P.boundary.arc_endpoints i).1
 
@@ -170,7 +173,7 @@ structure OriginFace where
 
 theorem OriginFace.actual_origin_site (D : P.OriginFace) :
     ∃ i ∈ P.innerSites, sqNorm (P.diagram.center i) ≤ P.rho ^ 2 := by
-  obtain ⟨i, hi, ho⟩ := Origin.vertex_covers_origin D.face.val P.diagram.center
+  obtain ⟨i, hi, ho⟩ := DiskCovering.N18.Lower.Classification.Origin.vertex_covers_origin D.face.val P.diagram.center
     D.weight (P.facePoint D.face) P.rho D.nonnegative D.mass
     D.barycenter_x D.barycenter_y (fun i hi => P.face_rods D.face hi)
   exact ⟨i, D.inner i hi, ho⟩
@@ -249,7 +252,7 @@ theorem unique_actual_origin_site {k : ℕ} (C : SupportedCircle P k)
     intro i hi
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hi
     exact hcircle j
-  obtain ⟨i, hi, hu⟩ := Origin.unique_omitted_origin P.innerSites circle
+  obtain ⟨i, hi, hu⟩ := DiskCovering.N18.Lower.Classification.Origin.unique_omitted_origin P.innerSites circle
     D.face.val P.diagram.center D.weight (P.facePoint D.face) P.rho
     D.inner homitted hcircle' D.nonnegative D.mass D.barycenter_x D.barycenter_y
     (fun i hi => P.face_rods D.face hi)
@@ -265,4 +268,4 @@ theorem unique_actual_origin_site {k : ℕ} (C : SupportedCircle P k)
 
 end StrictInput
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

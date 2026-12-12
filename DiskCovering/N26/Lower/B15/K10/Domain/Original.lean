@@ -4,19 +4,23 @@ public import DiskCovering.N26.Lower.B15.K10.Domain.Data
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15TenDomain
+namespace DiskCovering.N26.Lower.B15.K10.Domain.Residual.B15TenDomain
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Blocks.Residual.B15TenDomain (openWords)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification.ActualCentral UnitDiskVoronoi Minimality B15Macro
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N26.Lower.Minimality Macro.Residual.B15Macro
 
 /-- The actual ten-shell support order admits an explicit cut in a surviving directed word. -/
 theorem original {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=15) (cap : R≤workingUpper) (ten : A.rim.size=10) (b : Fin A.rim.size) :
-    ∃ cut : Fin A.rim.size, NineRings.word D A hb cut∈openWords := by
-  let w := NineRings.word D A hb b
-  have mem := WordDomain.membership D A hb cap hm b
-  have admitted : WordDomain.admitted w=true := (List.mem_filter.mp mem).2
-  have len : w.length=10 := (NineRings.length D A hb b).trans ten
-  have sum : w.sum=15 := NineRings.sum D A hb cap hm b
+    ∃ cut : Fin A.rim.size, Minimality.NineRings.word D A hb cut∈openWords := by
+  let w := Minimality.NineRings.word D A hb b
+  have mem := Minimality.WordDomain.membership D A hb cap hm b
+  have admitted : Minimality.WordDomain.admitted w=true := (List.mem_filter.mp mem).2
+  have len : w.length=10 := (Minimality.NineRings.length D A hb b).trans ten
+  have sum : w.sum=15 := Minimality.NineRings.sum D A hb cap hm b
   have small (a : Nat) (ha : a∈w) : a≤4 := by
     obtain ⟨i,hi,e⟩ := List.mem_iff_getElem.mp ha
     have ok := List.all_eq_true.mp (Bool.and_eq_true_iff.mp admitted).2 ⟨i,hi⟩ (List.mem_finRange _)
@@ -35,27 +39,27 @@ theorem original {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.cent
   obtain ⟨data,ok⟩ := served ⟨d,by omega⟩
   obtain ⟨x,found⟩ := selected ok ingroup
   let j := x/3%10
-  let c := FullRim.sector A b j
-  have rotate : w.rotate j=NineRings.word D A hb c := rotate_supports (D:=D) (A:=A) (steps:=EightSteps.step D A hb) (b:=b) (j:=j)
-  rw [show w.rotate (x/3%10)=NineRings.word D A hb c from rotate] at found
+  let c := Minimality.FullRim.sector A b j
+  have rotate : w.rotate j=Minimality.NineRings.word D A hb c := rotate_supports (D:=D) (A:=A) (steps:=Minimality.EightSteps.step D A hb) (b:=b) (j:=j)
+  rw [show w.rotate (x/3%10)=Minimality.NineRings.word D A hb c from rotate] at found
   unfold target at found
   split at found
   · have inside := List.mem_toArray.mp (Array.mem_of_getElem? found)
     obtain ⟨p,hp,eq⟩ := List.mem_map.mp (show _∈macroTable from inside)
     obtain ⟨listed,flags⟩ := List.mem_filter.mp hp
     obtain ⟨_,kind,indices⟩ := of_decide_eq_true flags
-    have m : (⟨NineRings.word D A hb c,0,[]⟩ : Pattern)∈refuted := by
+    have m : (⟨Minimality.NineRings.word D A hb c,0,[]⟩ : Pattern)∈refuted := by
       cases p with
       | mk word k ix => simp_all
-    exact (NineRings.excludes D A hb (by omega) c m cap).elim
+    exact (Minimality.NineRings.excludes D A hb (by omega) c m cap).elim
   · split at found
     · have inside := List.mem_toArray.mp (Array.mem_of_getElem? found)
       obtain ⟨p,hp,same⟩ := List.mem_map.mp (show _∈priceTable from inside)
       obtain ⟨listed,flags⟩ := List.mem_filter.mp hp
       obtain ⟨size,mode⟩ := of_decide_eq_true flags
-      have within : B15Priced.Within D A p.spec :=
+      have within : Priced.Residual.B15Priced.Within D A p.spec :=
         ⟨Or.inr size,size.trans ten.symm,fun h => by omega,fun h => by omega⟩
-      exact (B15Priced.excludes_actual D A hm hb cap c p listed same within).elim
+      exact (Priced.Residual.B15Priced.excludes_actual D A hm hb cap c p listed same within).elim
     · exact ⟨c,List.mem_toArray.mp (Array.mem_of_getElem? found)⟩
 
-end DiskCovering.N26.Residual.B15TenDomain
+end DiskCovering.N26.Lower.B15.K10.Domain.Residual.B15TenDomain

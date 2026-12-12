@@ -15,9 +15,12 @@ at a second actual face. No abstract triangulation or face-incidence premise
 is inserted.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialFaceExtension
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiFace face_exists_third_label pairNormal pair_tie_normal_projection_injective shared_pair_cell_projection_extrema shared_pair_max_projection_has_boundary_or_third_owner shared_pair_min_projection_has_boundary_or_third_owner triple_voronoi_tie_is_trivalent_interior triple_voronoi_tie_mem_faces)
+open DiskCovering.Geometry.Basic (PerturbationCurve cross dot sqNorm sqNorm_pos unitDisk_iff vadd vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open DiskCovering.RadialNormalization
+open DiskCovering.Geometry.Radial.RadialNormalization
 open scoped Topology
 
 noncomputable section
@@ -155,8 +158,8 @@ theorem triple_pair_has_second_shared_point
   have hcross : dot (vsub (centers k) (centers i)) d≠0 := by
     have hgp := h.no_three_collinear i j k hij hjk hik
     have hid : dot (vsub (centers k) (centers i)) d=
-        PerturbationCurve.orientation (centers i) (centers j) (centers k) := by
-      dsimp [d,pairNormal,dot,vsub,PerturbationCurve.orientation,cross]
+        Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) := by
+      dsimp [d,pairNormal,dot,vsub,Basic.PerturbationCurve.orientation,cross]
       ring
     rwa [hid]
   rcases lt_or_gt_of_ne hcross with hnegative | hpositive
@@ -208,7 +211,7 @@ theorem face_pair_other_endpoint
       refine ⟨g,?_,by rw [hrow]; simp,by rw [hrow]; simp,hpoint⟩
       intro heq
       apply hne
-      exact hpoint.symm.trans (congrArg VoronoiFace.witness heq)
+      exact hpoint.symm.trans (congrArg DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.witness heq)
   by_cases hmin : pmin=f.witness
   · have hmax : pmax≠f.witness := by
       intro heq
@@ -231,4 +234,4 @@ theorem face_pair_boundary_or_second
   · exact Or.inr ⟨g,hgf,hig,hjg⟩
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialFaceExtension
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension

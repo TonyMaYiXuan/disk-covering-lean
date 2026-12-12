@@ -5,14 +5,14 @@ public import DiskCovering.N25.Lower.B15.ShellChord.Plane.Angles
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.ShellChord.Plane.Block024
+namespace DiskCovering.N25.Lower.B15.ShellChord.Plane.Block024
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
 section
@@ -135,10 +135,10 @@ theorem row317 : 1*(P.X 0) + 1*(P.Y 0) + 1*(P.X 1) + 1*(P.Y 1) + 1*(P.X 2) + 1*(
 theorem row386 : 1*(P.X 0) + 1*(P.Y 0) + 1*(P.X 1) + (5/2)*(P.Y 1) + (3/2)*(P.Y 7) + (1/2)*(P.arc 1) + (1/2)*(P.arc 7) ≤ (443269/1000000) := by
   have ear0 := domain.1 0 (by decide)
   have h : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact Physical.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B15.ShellChord.Physical.ear_price P 1 0 ear0 true true
   push_cast at h
   linarith only [h]
 
 end
 
-end DiskCovering.N25.B15.ShellChord.Plane.Block024
+end DiskCovering.N25.Lower.B15.ShellChord.Plane.Block024

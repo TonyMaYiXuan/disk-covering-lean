@@ -5,9 +5,9 @@ meta import DiskCovering.N27.Lower.B16.Posterior.Support
 
 @[expose] public section
 
-namespace DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+namespace DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesExclusion
 
-private def supportKeys : Array Nat := DiskCovering.N27.Posterior.B16.Support.certified.val.toArray
+private def supportKeys : Array Nat := Posterior.Support.certified.val.toArray
 private def supportAddress : Array Nat := #[
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
   21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
@@ -24,9 +24,9 @@ private theorem support_lookup : ∀ i : Fin 194,
     supportKeys[supportAddress[i.val]?.getD 0]? = some i.val := by native_decide
 
 theorem support_excluded (i : Fin 194) :
-    PairedSourceFamily.Excluded 15 (CompactSources.supportData i) (CompactSources.supportAuxiliary i) := by
+    Residual.PhaseClosure.PairedSourceFamily.Excluded 15 (Residual.PhaseClosure.CompactSources.supportData i) (Residual.PhaseClosure.CompactSources.supportAuxiliary i) := by
   have hit := support_lookup i
   intro R C hcount frame hframe source paths same
-  exact DiskCovering.N27.Posterior.B16.Support.certified.property i (by simpa [supportKeys] using (Array.mem_of_getElem? hit)) C hcount frame hframe source paths same
+  exact Posterior.Support.certified.property i (by simpa [supportKeys] using (Array.mem_of_getElem? hit)) C hcount frame hframe source paths same
 
-end DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+end DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesExclusion

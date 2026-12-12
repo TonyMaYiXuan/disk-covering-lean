@@ -14,12 +14,13 @@ removed.  Thus neither a boundary-link ordering nor its connectedness is
 assumed.
 -/
 
-namespace DiskCovering.VoronoiBoundaryLink
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink
+open DiskCovering.Geometry.Basic (length sqNorm)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
-open UnitDiskVoronoi.RadialFaceExtension UnitDiskVoronoi.BoundaryFaceIncidence
-open VoronoiFaceCoefficients FiniteLinkEuler
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Radial.UnitDiskVoronoi.RadialFaceExtension Radial.UnitDiskVoronoi.BoundaryFaceIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients FiniteComplex.FiniteLinkEuler
 open scoped Classical
 noncomputable section
 
@@ -88,10 +89,10 @@ theorem pieces_cover {n : ℕ} {c : Fin n → Point} (v : Fin n) :
   have hpc : VoronoiCell c v p := by
     have hh := hp.1
     rwa [(voronoiCell_isClosed c v).closure_eq] at hh
-  rcases InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j, hj, hpj⟩
+  rcases DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j, hj, hpj⟩
   · exact Set.mem_iUnion.mpr ⟨none, hpc, hu⟩
   · exact Set.mem_iUnion.mpr
-      ⟨some ⟨j, InteriorVoronoiDegree.mem_neighbors.mp hj⟩, hpc, hpj⟩
+      ⟨some ⟨j, DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj⟩, hpc, hpj⟩
 
 theorem adjacent_of_piece_intersection {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) {v : Fin n} {a b : Option (Neighbor c v)}
@@ -175,11 +176,11 @@ theorem link_degree {n : ℕ} {c : Fin n → Point} {r : ℝ}
   rw [link_degree_pair h]
   let S : Finset (VoronoiFace c) := Finset.univ.filter
     (fun f => v ∈ f.val ∧ a.val ∈ f.val)
-  obtain ⟨f, hvf, haf⟩ := BoundaryFaceOrientation.edge_has_face h hr
-    (VoronoiCycleFilling.edgeOfAdjacent a.property)
+  obtain ⟨f, hvf, haf⟩ := Radial.BoundaryFaceOrientation.edge_has_face h hr
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent a.property)
   have hpair : ∃ f : VoronoiFace c, v ∈ f.val ∧ a.val ∈ f.val := by
-    have he := (VoronoiCycleFilling.touch_iff f
-      (VoronoiCycleFilling.edgeOfAdjacent a.property)).mpr ⟨hvf, haf⟩
+    have he := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch_iff f
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent a.property)).mpr ⟨hvf, haf⟩
     have hs : ({v, a.val} : Finset (Fin n)) ⊆ f.val := he
     exact ⟨f, hs (by simp), hs (by simp)⟩
   obtain ⟨f, hvf, haf⟩ := hpair
@@ -203,8 +204,8 @@ theorem link_degree {n : ℕ} {c : Fin n → Point} {r : ℝ}
     obtain hunit | ⟨g, hgf, hvg, hag⟩ := face_pair_boundary_or_second h f hvf haf a.property.1
     · exact False.elim (hb hunit)
     · have hu : S.card ≤ 2 := by
-        simpa [S, CentralPatchIncidence.pairFaces, CentralPatchBoundary.faces] using
-          CentralPatchIncidence.pair_card_le_two h Finset.univ a.property.1
+        simpa [S, CentralPatch.CentralPatchIncidence.pairFaces, CentralPatch.CentralPatchBoundary.faces] using
+          CentralPatch.CentralPatchIncidence.pair_card_le_two h Finset.univ a.property.1
       have hsub : ({f, g} : Finset (VoronoiFace c)) ⊆ S := by
         intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hk
@@ -227,7 +228,7 @@ def prev (C : BoundaryCycle c) (i : Fin C.count) : Fin C.count :=
 theorem next_eq_rotate (C : BoundaryCycle c) (i : Fin C.count) :
     C.next i = finRotate C.count i := by
   apply Fin.ext
-  simp only [BoundaryCycle.next, FiniteDirectedCycles.finRotate_val]
+  simp only [Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, FiniteComplex.FiniteDirectedCycles.finRotate_val]
 
 @[simp] theorem next_prev (C : BoundaryCycle c) (i : Fin C.count) :
     C.next (prev C i) = i := by
@@ -296,7 +297,7 @@ theorem activeLink_connected (C : BoundaryCycle c) (h : NormalizedCover c r)
     rw [link_degree h hr]
     exact ite_eq_left ((boundaryTie_iff C h hr i a).mpr (Or.inl rfl))
   have hab : (activeLink c (C.owner i)).Reachable a b := by
-    apply FiniteLinkGraph.reachable_of_only_two_odd _ a b (by rw [ha]; decide)
+    apply FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd _ a b (by rw [ha]; decide)
     intro j hj
     by_cases hbound : BoundaryTie c (C.owner i) j
     · exact (boundaryTie_iff C h hr i j).mp hbound
@@ -364,7 +365,7 @@ theorem exists_ordered_boundary_link (C : BoundaryCycle c) (h : NormalizedCover 
     · exact hy he
     · exact hx he
   obtain ⟨xs, hnodup, hlength, hhead, hlast, hfull, hedges⟩ :=
-    FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees (activeLink c (C.owner i))
+    FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees (activeLink c (C.owner i))
       (nextNeighbor C h hr i) (prevNeighbor C h hr i) (prev_next_distinct C h hr i).symm
       (activeLink_connected C h hr i) hnext hprev hinner
   refine ⟨xs, hnodup, hlength, hhead, hlast, hfull, hedges, ?_⟩
@@ -379,4 +380,4 @@ theorem exists_ordered_boundary_link (C : BoundaryCycle c) (h : NormalizedCover 
 
 
 end
-end DiskCovering.VoronoiBoundaryLink
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink

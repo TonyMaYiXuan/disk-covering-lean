@@ -5,9 +5,11 @@ meta import DiskCovering.N26.Lower.Minimality.AnnulusFloor
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.AnnulusTwelve
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open VoronoiStarBudget VoronoiStarArea VectorAngle EndpointPrices EarRows AnnulusFaces
+namespace DiskCovering.N26.Lower.Minimality.AnnulusTwelve
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Minimality.EndpointPrices DiskCovering.N26.Lower.Minimality.EarRows DiskCovering.N26.Lower.Minimality.AnnulusFaces
 open scoped Classical BigOperators
 noncomputable section
 
@@ -20,12 +22,12 @@ set_option maxHeartbeats 0 in
 private theorem checks :
     tree (phiCell 12 0 (202/10000) (-8592/10000)) 17 0 (3/2)=true ∧
     tree (sumCell 0 (202/10000) (2*slope) (7023/10000)) 17 0 3=true ∧
-    tree (AnnulusPrice.slopeCell slope offset) 17 0 (22/7)=true := by native_decide
+    tree (DiskCovering.N26.Lower.Minimality.AnnulusPrice.slopeCell slope offset) 17 0 (22/7)=true := by native_decide
 
 theorem price_row {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤workingUpper) (i : Fin D.B) :
     (intercept:ℝ)+12*θ D.boundary i≤W D.boundary i-scale D (row D i) := by
   have rho := (D.rho_lt.trans_le hR).le
-  have cost := RawRows.edge_price D.boundary D.normalizedCover rho i
+  have cost := DiskCovering.N26.Lower.Minimality.RawRows.edge_price D.boundary D.normalizedCover rho i
     (price:=12) (L:=intercept+offset) (b:=(slope:ℝ))
     (by norm_num [slope]) (by norm_num [intercept,offset,slope]) (by
       intro y z hy hz
@@ -37,11 +39,11 @@ theorem price_row {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤workin
         (cast y hy) (cast z hz)
       norm_num [slope,offset,intercept] at geom ⊢
       linarith)
-  obtain ⟨z,zf,af,bf,ab,bz,az,_⟩ := VoronoiFaceOrientation.directed_edge_owners D.normalizedCover (row D i)
+  obtain ⟨z,zf,af,bf,ab,bz,az,_⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover (row D i)
     (edge_in_outerFace D.boundary D.normalizedCover D.rho_half i)
   let inc : IncidentFace D.center z := ⟨row D i,zf⟩
-  have areaB := AnnulusPrice.slope_apex (by norm_num [slope]) (by norm_num [offset]) checks.2.2 D.normalizedCover rho inc
-  rw [opposite_sq_of_labels inc az bz ab (VoronoiFaceOrientation.face_vertices_of_three D.normalizedCover _ az.symm bz.symm ab zf af bf)] at areaB
+  have areaB := DiskCovering.N26.Lower.Minimality.AnnulusPrice.slope_apex (by norm_num [slope]) (by norm_num [offset]) checks.2.2 D.normalizedCover rho inc
+  rw [opposite_sq_of_labels inc az bz ab (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.face_vertices_of_three D.normalizedCover _ az.symm bz.symm ab zf af bf)] at areaB
   change scale D (row D i)≤_ at areaB
   norm_num [intercept,offset,slope] at cost areaB ⊢
   linarith only [cost,areaB]
@@ -140,4 +142,4 @@ theorem ear_back {δ φ amt : ℝ} (dom : δ∈Set.Icc (0:ℝ) (624/1000))
     linarith only [upper,cc,bounded]
 
 end
-end DiskCovering.N26.Minimality.AnnulusTwelve
+end DiskCovering.N26.Lower.Minimality.AnnulusTwelve

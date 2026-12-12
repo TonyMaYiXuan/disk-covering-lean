@@ -9,9 +9,9 @@ four-edge cycle has a BBB face on each nonboundary chord; two triangles
 whose outside edges are the two boundary edges at a site exhaust that
 site's full link.  Both facts retain the original face witnesses. -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteCycleFilling
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -40,15 +40,15 @@ def edgeCD : ActualEdge G.centers := ⟨s(Q.c,Q.d),by simpa only [SimpleGraph.me
 def edgeAD : ActualEdge G.centers := ⟨s(Q.a,Q.d),by simpa only [SimpleGraph.mem_edgeSet, actualLinkSkeleton, voronoiDualGraph] using Q.ad⟩
 
 def chain : ActualEdge G.centers→ZMod 2 :=
-  EdgeTriangle.singletonChain Q.edgeAB+EdgeTriangle.singletonChain Q.edgeBC+
-    EdgeTriangle.singletonChain Q.edgeCD+EdgeTriangle.singletonChain Q.edgeAD
+  DiskCovering.N17.Lower.Classification.PreparedCover.EdgeTriangle.singletonChain Q.edgeAB+DiskCovering.N17.Lower.Classification.PreparedCover.EdgeTriangle.singletonChain Q.edgeBC+
+    DiskCovering.N17.Lower.Classification.PreparedCover.EdgeTriangle.singletonChain Q.edgeCD+DiskCovering.N17.Lower.Classification.PreparedCover.EdgeTriangle.singletonChain Q.edgeAD
 
 theorem chain_closed :
     (incidence (@actualEdgeSrc 17 G.centers) (@actualEdgeDst 17 G.centers)).mulVecLin
       Q.chain=0 := by
   rw [chain,map_add,map_add,map_add]
   funext v
-  simp only [Pi.add_apply,EdgeTriangle.singleton_incidence,Pi.zero_apply,
+  simp only [Pi.add_apply,DiskCovering.N17.Lower.Classification.PreparedCover.EdgeTriangle.singleton_incidence,Pi.zero_apply,
     edgeAB,edgeBC,edgeCD,edgeAD,Sym2.mem_iff]
   have hab := Q.ab.1
   have hbc := Q.bc.1
@@ -83,7 +83,7 @@ theorem chord_distinct : Q.edgeAD≠Q.edgeAB ∧ Q.edgeAD≠Q.edgeBC ∧ Q.edgeA
     · exact Q.ad.1 had
 
 theorem chain_at_chord : Q.chain Q.edgeAD=1 := by
-  simp only [chain,Pi.add_apply,EdgeTriangle.singletonChain,Q.chord_distinct.1,
+  simp only [chain,Pi.add_apply,DiskCovering.N17.Lower.Classification.PreparedCover.EdgeTriangle.singletonChain,Q.chord_distinct.1,
     Q.chord_distinct.2.1,Q.chord_distinct.2.2,ite_false,ite_true,zero_add]
 
 theorem chain_zero_at (v : Fin 17) (ha : v≠Q.a) (hb : v≠Q.b)
@@ -100,7 +100,7 @@ theorem chain_zero_at (v : Fin 17) (ha : v≠Q.a) (hb : v≠Q.b)
   have had : e≠Q.edgeAD := by
     rintro rfl
     exact (show v=Q.a ∨ v=Q.d by simpa only [edgeAD,Sym2.mem_iff] using he).elim ha hd
-  simp only [chain,Pi.add_apply,EdgeTriangle.singletonChain,hab,hbc,hcd,had,ite_false,add_zero]
+  simp only [chain,Pi.add_apply,DiskCovering.N17.Lower.Classification.PreparedCover.EdgeTriangle.singletonChain,hab,hbc,hcd,had,ite_false,add_zero]
 
 theorem chord_has_outer_face (S : SupportedCycle G)
     (ha : ¬G.InnerSite Q.a) (hb : ¬G.InnerSite Q.b)
@@ -210,4 +210,4 @@ theorem two_triangle_boundary_star (a b c d : Fin 17)
   exact Eq.mpr hlabel (Or.inl rfl)
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

@@ -6,14 +6,16 @@ public import DiskCovering.N24.Lower.B14.FacePrices
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.OriginalPrices
-open UnitDiskVoronoi B14 B13.OriginalTriangle
+namespace DiskCovering.N24.Lower.B15.Rings.OriginalPrices
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.B14 B13.OriginalTriangle
 open scoped BigOperators Classical
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (site : Fin 9→Fin D.m) (c : ℕ)
 
 def fees (f : D.Face) := ∑ k : Fin 9,weight c k.val*corner f (site k)
-def norm (f : D.Face) := VoronoiStarArea.area f/comparisonRadius^2
+def norm (f : D.Face) := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/comparisonRadius^2
 def amount (f : D.Face) := norm D f+fees D site c f
 def charge (f : D.Face) := amount D site c f*10^12
 
@@ -58,42 +60,42 @@ private theorem onTwo (inj : Function.Injective site) {a b : Fin 9} {f : D.Face}
 
 theorem three (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : validCode c=true)
     {a b e : Fin 9} {f : D.Face} (shape : f.val={site a,site b,site e}) (ab : a≠b) (ae : a≠e) (be : b≠e) :
-    charge D site c f≤(Leaf.actual.triangle (slot c a) (slot c b) (slot c e):ℝ) := by
-  have H:=FacePrices.single (p14 c ok a) (p14 c ok b) (p14 c ok e) D.normalizedCover
+    charge D site c f≤(B14.Leaf.actual.triangle (slot c a) (slot c b) (slot c e):ℝ) := by
+  have H:=B14.FacePrices.single (p14 c ok a) (p14 c ok b) (p14 c ok e) D.normalizedCover
     (B13.Degree.positive_radius D) ((B13.Degree.positive_radius D).trans_le hu) hu
     shape (inj.ne ab) (inj.ne ae) (inj.ne be)
   rw [charge,onThree D site c inj shape ab ae be,norm]
   change _/_^2+(weight c a:ℝ)*_+(weight c b:ℝ)*_+
-    (weight c e:ℝ)*_≤(Leaf.actual.triangle (slot c a) (slot c b) (slot c e):ℝ)/10^12 at H
+    (weight c e:ℝ)*_≤(B14.Leaf.actual.triangle (slot c a) (slot c b) (slot c e):ℝ)/10^12 at H
   linarith only [H]
 
 theorem two (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : validCode c=true)
     {a b : Fin 9} {f : D.Face} {o : Fin D.m} (shape : f.val={site a,site b,o}) (ab : a≠b) (owner : ∀ k,site k≠o) :
-    charge D site c f≤(Leaf.actual.triangle (slot c a) (slot c b) 4:ℝ) := by
-  have H:=FacePrices.single (p14 c ok a) (p14 c ok b) 4 D.normalizedCover
+    charge D site c f≤(B14.Leaf.actual.triangle (slot c a) (slot c b) 4:ℝ) := by
+  have H:=B14.FacePrices.single (p14 c ok a) (p14 c ok b) 4 D.normalizedCover
     (B13.Degree.positive_radius D) ((B13.Degree.positive_radius D).trans_le hu) hu
     shape (inj.ne ab) (owner a) (owner b)
-  have zero : SharedPacket.price (4:Fin 14)=0:=by norm_num [SharedPacket.price]
+  have zero : B14.SharedPacket.price (4:Fin 14)=0:=by norm_num [B14.SharedPacket.price]
   simp only [zero,Rat.cast_zero,zero_mul,add_zero] at H
   rw [charge,onTwo D site c inj shape ab owner,norm]
   change _/_^2+(weight c a:ℝ)*_+(weight c b:ℝ)*_≤
-    (Leaf.actual.triangle (slot c a) (slot c b) 4:ℝ)/10^12 at H
+    (B14.Leaf.actual.triangle (slot c a) (slot c b) 4:ℝ)/10^12 at H
   linarith only [H]
 
 theorem shared (hu : D.rho≤comparisonRadius) (inj : Function.Injective site) (ok : validCode c=true)
     {a b e : Fin 9} {f g : D.Face} {o : Fin D.m} (shape : f.val={site a,site b,site e})
     (across : g.val={site a,site b,o}) (ab : a≠b) (ae : a≠e) (be : b≠e)
     (owner : ∀ k,site k≠o) (ar : a.val<8) (br : b.val<8) :
-    charge D site c f+charge D site c g≤(Leaf.actual.shared (slot c a) (slot c b) (slot c e):ℝ) := by
-  have H:=FacePrices.pair (p11 c ok a ar) (p11 c ok b br) (p14 c ok e) D.normalizedCover
+    charge D site c f+charge D site c g≤(B14.Leaf.actual.shared (slot c a) (slot c b) (slot c e):ℝ) := by
+  have H:=B14.FacePrices.pair (p11 c ok a ar) (p11 c ok b br) (p14 c ok e) D.normalizedCover
     (B13.Degree.positive_radius D) ((B13.Degree.positive_radius D).trans_le hu) hu
     shape across (inj.ne ab) (inj.ne ae) (inj.ne be) (owner a) (owner b)
   rw [charge,charge,onThree D site c inj shape ab ae be,onTwo D site c inj across ab owner,norm,norm]
   change _/_^2+(weight c a:ℝ)*_+(weight c b:ℝ)*_+
     (weight c e:ℝ)*_+(_/_^2+(weight c a:ℝ)*_+(weight c b:ℝ)*_)≤
-    (Leaf.actual.shared (slot c a) (slot c b) (slot c e):ℝ)/10^12 at H
+    (B14.Leaf.actual.shared (slot c a) (slot c b) (slot c e):ℝ)/10^12 at H
   linarith only [H]
 
 
 end
-end DiskCovering.N24.B15.Rings.OriginalPrices
+end DiskCovering.N24.Lower.B15.Rings.OriginalPrices

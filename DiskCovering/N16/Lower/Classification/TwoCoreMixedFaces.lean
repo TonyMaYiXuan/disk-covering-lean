@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreCoreSupport
 /-! Every actual BII face is one of the selected core-edge support faces,
 with the original row and witness of the supplied two-core input. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 
 noncomputable section
@@ -272,4 +273,4 @@ theorem twoCore_BII_row_is_selected (ρ : ℝ) (s : TwoCoreInput ρ)
   exact ⟨i,s.faces_nodup.get_inj_iff.mp heq,hpair⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -12,9 +12,10 @@ would telescope to zero.  This is proved directly from two-dimensional
 determinants; no Jordan or unproved winding-number assertion is imported.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.DirectionCover
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.DirectionCover
+open Geometry.Basic (PreparedCover blend cross dot length length_sq sqNorm sqNorm_pos vadd vsmul)
 
-open AngularStep
+open DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep
 open scoped BigOperators
 noncomputable section
 
@@ -227,8 +228,8 @@ theorem cone_positive_ray {d p q : Point} (hd : d ≠ (0,0)) (hc : InCone d p q)
 
 theorem actual_cycle_direction_cover {N : ℕ} {ρ : ℝ} (C : PreparedCover N ρ)
     (hρ : ρ < 1/3) :
-    ∃ cycle : FiniteDirectedCycles.SimpleCycle (innerBoundary C.center),
-      3 ≤ cycle.length ∧ cycle.length ≤ (TwoLayerBoundaryCount.interiorSites C.center).card ∧
+    ∃ cycle : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle (innerBoundary C.center),
+      3 ≤ cycle.length ∧ cycle.length ≤ (Geometry.Rod.TwoLayerBoundaryCount.interiorSites C.center).card ∧
       ∀ d : Point, sqNorm d=1 → ∃ i : Fin cycle.length, ∃ t s : ℝ,
         0 ≤ t ∧ t ≤ 1 ∧ 0 < s ∧ d = vsmul s
           (blend t (C.center (cycle.vertex i))
@@ -244,4 +245,4 @@ theorem actual_cycle_direction_cover {N : ℕ} {ρ : ℝ} (C : PreparedCover N �
   exact ⟨i,t,s,ht0,ht1,hs,he⟩
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.DirectionCover
+end DiskCovering.N20.Lower.Classification.SupportedCycle.DirectionCover

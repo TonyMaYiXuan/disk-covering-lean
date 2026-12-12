@@ -4,10 +4,14 @@ public import DiskCovering.N26.Lower.Residual.StarRepeatArc
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.GroupCircle
+namespace DiskCovering.N26.Lower.Residual.Star.GroupCircle
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (dot length length_nonneg length_sq length_vsub_triangle sqDist_eq sqNorm vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle HarmonicCircleMass RelativeBoundaryAngle PolarChordDistance
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.PolarChordDistance
 open scoped Classical BigOperators
 noncomputable section
 
@@ -62,7 +66,7 @@ theorem group_budget {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (cap
   let T := neighbors D.center z \ G
   let source : Option (Fin D.m) → Point := fun j => j.elim O (scaledSite D.center)
   let v := fun j => vsub (source j) X
-  let phase := fun j => DiskRayCone.phase (v j)
+  let phase := fun j => Geometry.CentralPatch.DiskRayCone.phase (v j)
   let cosine := fun j : Option (Fin D.m) => if j.isNone then wideCos (length (v j)) else length (v j)/2
   let aperture := fun j => Real.arccos (cosine j)
   let F := primitive b c X
@@ -74,8 +78,8 @@ theorem group_budget {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (cap
       have ht : i∈T := by simpa [family] using hj
       exact (neighbor_distance D cap (Finset.mem_sdiff.mp ht).1).1
   have hp (j : Option (Fin D.m)) : phase j∈Set.Icc (0:ℝ) (2*Real.pi) :=
-    ⟨(DiskRayCone.phase_mem _).1,(DiskRayCone.phase_mem _).2.le⟩
-  have mass := WeightedCircularCaps.total_le_sum_caps family phase aperture F
+    ⟨(Geometry.CentralPatch.DiskRayCone.phase_mem _).1,(Geometry.CentralPatch.DiskRayCone.phase_mem _).2.le⟩
+  have mass := Geometry.Circle.WeightedCircularCaps.total_le_sum_caps family phase aperture F
     (period:=2*Real.pi) (total:=2*Real.pi) (by positivity)
     (primitive_monotone hc hh hx density) (primitive_period b c X) (fun j _ => hp j)
     (fun j _ => ⟨Real.arccos_nonneg _,by dsimp only [aperture]; linarith only [Real.arccos_le_pi (cosine j)]⟩)
@@ -104,11 +108,11 @@ theorem group_budget {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (cap
       obtain ⟨k,dk⟩ := periodic_arccos ⟨h0.le,h1.le⟩ (hp j)
       refine ⟨j,hj,k,dk.trans_le (Real.antitone_arccos ?_)⟩
       have pos := valid j hj
-      have rep := DiskRayCone.phase_rep (v j) pos
+      have rep := Geometry.CentralPatch.DiskRayCone.phase_rep (v j) pos
       have dotp : dot (unitPoint θ) (v j)=length (v j)*Real.cos (θ-phase j) := by
         conv_lhs => rw [rep]
         rw [show unitPoint θ=polarPoint 1 θ from rfl,dot_polarPoint,one_mul,
-          show DiskRayCone.phase (v j)-θ= -(θ-phase j) by dsimp [phase]; ring,Real.cos_neg]
+          show Geometry.CentralPatch.DiskRayCone.phase (v j)-θ= -(θ-phase j) by dsimp [phase]; ring,Real.cos_neg]
       rw [sqDist_eq,unitPoint_sqNorm,←length_sq,dotp] at hd
       cases j with
       | none =>
@@ -128,13 +132,13 @@ theorem group_budget {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (cap
   rw [show family=insert none (T.image some) from rfl,Finset.sum_insert (by simp),
     Finset.sum_image (by intro i _ j _ e; exact Option.some.inj e)] at total
   have own : half none=wideMass b c (length O) (length (v none)) (sqNorm X) :=
-    (wide_formula distance (DiskRayCone.phase_rep _ ((by norm_num : (0:ℝ)<2).trans distance))).symm
+    (wide_formula distance (Geometry.CentralPatch.DiskRayCone.phase_rep _ ((by norm_num : (0:ℝ)<2).trans distance))).symm
   have other (i : Fin D.m) (hi : i∈T) : half (some i)=capMass b c (length (scaledSite D.center i))
       (length (v (some i))) (sqNorm X) := by
     have ⟨p,capped⟩ := neighbor_distance D cap (Finset.mem_sdiff.mp hi).1
-    exact (capMass_eq_halfMass p (DiskRayCone.phase_rep _ p) capped).symm
+    exact (capMass_eq_halfMass p (Geometry.CentralPatch.DiskRayCone.phase_rep _ p) capped).symm
   rw [own,Finset.sum_congr rfl other] at total
   exact total
 
 end
-end DiskCovering.N26.Residual.Star.GroupCircle
+end DiskCovering.N26.Lower.Residual.Star.GroupCircle

@@ -18,9 +18,10 @@ No ordering, full winding, angle-sum input, or two-dimensional measure is
 required. The only separation input is actual disjointness of positive cones.
 -/
 
-namespace DiskCovering.FiniteSectorPacking
+namespace DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
+open DiskCovering.Geometry.Basic (cross dot length length_sq sqNorm vadd vsmul)
 
-open VectorAngle PolarChordDistance
+open Basic.VectorAngle Wheel.PolarChordDistance
 open scoped BigOperators
 noncomputable section
 
@@ -64,15 +65,15 @@ theorem exists_phase {u : Point} (hu : 0 < length u) :
     unfold sqNorm at hsq
     field_simp [hune]
     nlinarith [hsq]
-  obtain ⟨t, ht, hp⟩ := UnitDiskVoronoi.exists_boundary_turn_param he
+  obtain ⟨t, ht, hp⟩ := DiskCovering.Geometry.UnitDiskVoronoi.exists_boundary_turn_param he
   let a := 2 * Real.pi * t
   have ha0 : 0 ≤ a := mul_nonneg (by positivity) ht.1
   have ha2 : a ≤ 2 * Real.pi := by dsimp [a]; nlinarith [ht.2, Real.pi_pos]
   have hx : Real.cos a = u.1 / length u := by
-    simpa [a, e, UnitDiskVoronoi.boundaryPoint, vsmul, div_eq_mul_inv, mul_comm] using
+    simpa [a, e, DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint, vsmul, div_eq_mul_inv, mul_comm] using
       congrArg Prod.fst hp
   have hy : Real.sin a = u.2 / length u := by
-    simpa [a, e, UnitDiskVoronoi.boundaryPoint, vsmul, div_eq_mul_inv, mul_comm] using
+    simpa [a, e, DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint, vsmul, div_eq_mul_inv, mul_comm] using
       congrArg Prod.snd hp
   have hrep : u = polarPoint (length u) a := by
     apply Prod.ext <;> simp only [polarPoint, hx, hy] <;> field_simp [hune]
@@ -217,7 +218,7 @@ theorem angle_sum_le_two_pi_of_cross_pos {k : ℕ} (hk : 0 < k)
     exact hcones i i' hii' (unit x) hfirst hsecond
   have hfit := circle_intervals_fit hk lo (fun i => angle (u i) (v i)) j
     hwidth hlo hdisjoint
-  have hpack := FiniteIntervalPacking.sum_lengths_le Finset.univ lo
+  have hpack := DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking.sum_lengths_le Finset.univ lo
     (fun i => lo i + angle (u i) (v i))
     (L := lo j) (H := lo j + 2 * Real.pi)
     (by linarith [Real.pi_pos])
@@ -259,4 +260,4 @@ theorem angle_sum_le_two_pi {k : ℕ} (hk : 0 < k) (u v : Fin k → Point)
   simpa only [hangle] using h
 
 end
-end DiskCovering.FiniteSectorPacking
+end DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking

@@ -4,12 +4,15 @@ public import DiskCovering.N26.Lower.B16.K9.Front.Original
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineFront
-open Candidate Classification Classification.ActualCentral CentralRootBlock TwoLayerBoundaryCount CentralBarrier B16Ring
+namespace DiskCovering.N26.Lower.B16.K9.Front.Residual.B16NineFront
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (index)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralBarrier Ring.Residual.B16Ring
 
-def spatialTable := B16CoreSpatial.packets.toArray
-def greedyTable := B16NineGreedy.catalog.toArray
-def linkedTable := B16NineLinked.charts.toArray
+def spatialTable := CoreSpatial.Residual.B16CoreSpatial.packets.toArray
+def greedyTable := Greedy.Residual.B16NineGreedy.catalog.toArray
+def linkedTable := Linked.Residual.B16NineLinked.charts.toArray
 
 /-- The dictionary index is applied before inspecting the selected physical price. -/
 def stoppedAt (w : List Nat) (c kind index : Nat) : Bool :=
@@ -19,8 +22,8 @@ def stoppedAt (w : List Nat) (c kind index : Nat) : Bool :=
   | 2 => spatialTable[index]?.any (fun e => e.fits (wordPins w) c)
   | 3 => greedyTable[index]?.any (fun e => e.word==w && e.supports c)
   | 4 => linkedTable[index]?.any (fun e =>
-    e.active c (B16NineLinked.address w) (B16NineLinked.width w))
-  | 5 => B16NineSigned.accepts w c
+    e.active c (Linked.Residual.B16NineLinked.address w) (Linked.Residual.B16NineLinked.width w))
+  | 5 => Signed.Residual.B16NineSigned.accepts w c
   | _ => false
 
 noncomputable section
@@ -47,20 +50,20 @@ theorem actual_stoppedAt (kind index : Nat) :
     | none => simp [stoppedAt,h] at yes
     | some e =>
       have fit : e.fits (positions D A hb cut) c=true := by simpa [stoppedAt,h,pins_eq,c] using yes
-      exact B16CoreSpatial.actual_absent D A hb (by omega) cut cap e (selected_mem h) fit
+      exact CoreSpatial.Residual.B16CoreSpatial.actual_absent D A hb (by omega) cut cap e (selected_mem h) fit
   | 3 =>
     cases h : greedyTable[index]? with
     | none => simp [stoppedAt,h] at yes
     | some e =>
       have fit : e.word=w ∧ e.supports c=true := by simpa [stoppedAt,h,w,c,Bool.and_eq_true] using yes
-      exact B16Caps.Fans.greedy D A hb full cut cap hm (by omega) (selected_mem h) fit.1 fit.2
+      exact Caps.Residual.B16Caps.Fans.greedy D A hb full cut cap hm (by omega) (selected_mem h) fit.1 fit.2
   | 4 =>
     cases h : linkedTable[index]? with
     | none => simp [stoppedAt,h] at yes
     | some e =>
-      exact B16NineLinked.at_cut A cut s9 hb cap hm ten full e (selected_mem h) (by simpa [stoppedAt,h] using yes)
-  | 5 => exact B16NineSigned.actual_absent D A hm hb cut s9 ten full single cap yes
+      exact Linked.Residual.B16NineLinked.at_cut A cut s9 hb cap hm ten full e (selected_mem h) (by simpa [stoppedAt,h] using yes)
+  | 5 => exact Signed.Residual.B16NineSigned.actual_absent D A hm hb cut s9 ten full single cap yes
   | _+6 => simp [stoppedAt] at yes
 
 end
-end DiskCovering.N26.Residual.B16NineFront
+end DiskCovering.N26.Lower.B16.K9.Front.Residual.B16NineFront

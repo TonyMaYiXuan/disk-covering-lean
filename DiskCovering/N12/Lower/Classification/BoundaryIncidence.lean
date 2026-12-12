@@ -9,9 +9,10 @@ public import DiskCovering.N12.Lower.Geometry.FiniteComplexEmbedding
 root vertex is injective on either component separately, and every component
 face is exactly one surviving original face. -/
 
-namespace DiskCovering.N12.Classification.BoundaryRoot
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification.BoundaryRoot
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
@@ -77,7 +78,7 @@ def sideFaces (side : Bool) : r.SideFace side → Finset (r.SideVertex side) :=
 
 theorem split_vertices_collapse (t : Triangle (Fin (B+I))) :
     (t.split r.vertex r.splitSide).vertices.image (collapseVertex r.vertex) = t.vertices := by
-  simp [Triangle.split,Triangle.vertices,collapse_splitEnd]
+  simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.split,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,collapse_splitEnd]
 
 theorem sideFaces_collapse_image (side : Bool) (f : r.SideFace side) :
     (r.sideFaces side f).image (r.sideCollapse side) = (D.triangle f.val).vertices := by
@@ -135,7 +136,7 @@ def originalPairFaces (side : Bool) (x y : r.SideVertex side) : Finset (Fin fs.l
     containsVertex fs f (r.sideCollapse side y).val)
 
 theorem side_pairCount_eq_erase (side : Bool) (x y : r.SideVertex side) (hxy : x ≠ y) :
-    FiniteComplexGlue.pairCount (r.sideFaces side) x y =
+    DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount (r.sideFaces side) x y =
       ((r.originalPairFaces side x y).erase r.face).card := by
   let p : Finset (r.SideFace side) := Finset.univ.filter
     (fun f => x ∈ r.sideFaces side f ∧ y ∈ r.sideFaces side f)
@@ -162,7 +163,7 @@ theorem side_pairCount_eq_erase (side : Bool) (x y : r.SideVertex side) (hxy : x
   exact hc.symm
 
 theorem side_pairCount_formula (side : Bool) (x y : r.SideVertex side) (hxy : x ≠ y) :
-    FiniteComplexGlue.pairCount (r.sideFaces side) x y =
+    DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount (r.sideFaces side) x y =
       pairFaceCount fs (r.sideCollapse side x).val (r.sideCollapse side y).val -
         if containsVertex fs r.face (r.sideCollapse side x).val ∧
           containsVertex fs r.face (r.sideCollapse side y).val then 1 else 0 := by
@@ -183,8 +184,8 @@ theorem root_spoke_boundary_iff (side : Bool) :
   have hmod : (r.vertex.val+1)%B=r.vertex.val+1 := Nat.mod_eq_of_lt (by omega)
   have hmod₁ : (0+1)%B=1 := Nat.mod_eq_of_lt (by omega)
   have hmodlast : (B-1+1)%B=0 := by rw [show B-1+1=B by omega,Nat.mod_self]
-  cases side <;> simp only [outerVertex,sideBoundaryCount,LegalDisk.rootLeft,
-    LegalDisk.rootRight,boundaryPair,hmod,hmod₁,hmodlast] <;> omega
+  cases side <;> simp only [outerVertex,sideBoundaryCount,DiskCovering.N12.Lower.Classification.LegalDisk.rootLeft,
+    DiskCovering.N12.Lower.Classification.LegalDisk.rootRight,boundaryPair,hmod,hmod₁,hmodlast] <;> omega
 
 theorem remaining_spoke_exists (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount side) :
     ∃ f : Fin fs.length, f ≠ r.face ∧ containsVertex fs f r.vertex.val ∧
@@ -227,11 +228,11 @@ theorem split_spoke_copy_mem (side : Bool) (f : Fin fs.length) (hf : f ≠ r.fac
 /-- Every vertex of a proper (at least three boundary vertices) component
 belongs to an actual surviving face. -/
 theorem side_all_vertices (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount side) :
-    ∀ x, FiniteComplexGlue.Occurs (r.sideFaces side) x := by
+    ∀ x, DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.Occurs (r.sideFaces side) x := by
   intro x
   have lift (f : Fin fs.length) (hf : f ≠ r.face)
       (hx : x.val ∈ ((D.triangle f).split r.vertex r.splitSide).vertices) :
-      FiniteComplexGlue.Occurs (r.sideFaces side) x := by
+      DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.Occurs (r.sideFaces side) x := by
     have hs := (r.split_face_side f hf x.val hx).symm.trans x.property
     let g : r.SideFace side := ⟨f,(r.mem_facePartition side f).2 ⟨hf,hs⟩⟩
     refine ⟨g,?_⟩
@@ -386,7 +387,7 @@ def sideBoundaryPair (side : Bool) (x y : r.SideVertex side) : Prop :=
 
 theorem side_boundary_count_one (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount side)
     (x y : r.SideVertex side) (hxy : x ≠ y) (hb : r.sideBoundaryPair side x y) :
-    FiniteComplexGlue.pairCount (r.sideFaces side) x y=1 := by
+    DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount (r.sideFaces side) x y=1 := by
   have hcxy := (r.sideCollapse side).injective.ne hxy
   rw [r.side_pairCount_formula side x y hxy]
   by_cases hr : containsVertex fs r.face (r.sideCollapse side x).val ∧
@@ -401,9 +402,9 @@ theorem side_boundary_count_one (side : Bool) (hproper : 3 ≤ r.sideBoundaryCou
 
 theorem side_pair_incidence (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount side)
     (x y : r.SideVertex side) (hxy : x ≠ y) :
-    FiniteComplexGlue.pairCount (r.sideFaces side) x y =
+    DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount (r.sideFaces side) x y =
       if r.sideBoundaryPair side x y then 1
-      else if FiniteComplexGlue.SiteAdj (r.sideFaces side) x y then 2 else 0 := by
+      else if DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.SiteAdj (r.sideFaces side) x y then 2 else 0 := by
   by_cases hb : r.sideBoundaryPair side x y
   · rw [ite_eq_left hb]
     exact r.side_boundary_count_one side hproper x y hxy hb
@@ -412,7 +413,7 @@ theorem side_pair_incidence (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount s
       fun h => hb (Or.inl h)
     have hr : ¬ (containsVertex fs r.face (r.sideCollapse side x).val ∧
         containsVertex fs r.face (r.sideCollapse side y).val) := fun h => hb (Or.inr h)
-    by_cases ha : FiniteComplexGlue.SiteAdj (r.sideFaces side) x y
+    by_cases ha : DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.SiteAdj (r.sideFaces side) x y
     · rw [ite_eq_left ha,r.side_pairCount_formula side x y hxy]
       obtain ⟨hne,f,hfx,hfy⟩ := ha
       have hold : siteAdj (B+I) fs (r.sideCollapse side x) (r.sideCollapse side y) :=
@@ -420,7 +421,7 @@ theorem side_pair_incidence (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount s
           (r.sideFaces_contains side f x).1 hfx,(r.sideFaces_contains side f y).1 hfy⟩
       rw [D.pair_incidence _ _ hold.1,ite_eq_right ho,ite_eq_left hold,ite_eq_right hr,Nat.sub_zero]
     · rw [ite_eq_right ha]
-      exact FiniteComplexGlue.pairCount_eq_zero_of_not_adj _ hxy ha
+      exact DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount_eq_zero_of_not_adj _ hxy ha
 
 theorem side_adj_collapse (side : Bool) (x y : r.SideVertex side)
     (hxy : (r.sideGraph side).Adj x y) :
@@ -437,12 +438,12 @@ theorem side_adj_collapse (side : Bool) (x y : r.SideVertex side)
 /-- Proper components have no residual bare edges: every actual skeleton
 edge is witnessed by a surviving original face. -/
 theorem sideGraph_eq_faces (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount side) :
-    r.sideGraph side=FiniteComplexGlue.siteGraph (r.sideFaces side) := by
+    r.sideGraph side=DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph (r.sideFaces side) := by
   ext x y
   constructor
   · intro hxy
     have hold := r.side_adj_collapse side x y hxy
-    have hp : 0<FiniteComplexGlue.pairCount (r.sideFaces side) x y := by
+    have hp : 0<DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.pairCount (r.sideFaces side) x y := by
       by_cases hb : r.sideBoundaryPair side x y
       · rw [r.side_boundary_count_one side hproper x y hxy.ne hb]
         decide
@@ -460,4 +461,4 @@ theorem sideGraph_eq_faces (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount si
       (r.sideTriangle_valid side f) hne hf hg
 
 end
-end DiskCovering.N12.Classification.BoundaryRoot
+end DiskCovering.N12.Lower.Classification.BoundaryRoot

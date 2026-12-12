@@ -7,9 +7,10 @@ meta import DiskCovering.N25.Lower.B15.K8.Annulus.Data
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus.Stars.Block021
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.Stars.EightAnnulus.Block021
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus (Star catalog check)
 
-open NineExterior
+open K9.Exterior.NineExterior
 
 def rows : List (Fin 342 × Array Star) := [
   (336, #[.triangle 0 1 15, .empty, .triangle 0 13 22, .empty, .triangle 1 2 15, .triangle 2 3 16, .triangle 2 15 16, .empty, .empty, .triangle 4 16 17, .triangle 5 6 17, .empty, .triangle 6 17 18, .triangle 7 8 19, .triangle 7 18 19, .empty, .empty, .triangle 9 19 20, .triangle 10 11 20, .empty, .triangle 11 20 21, .triangle 12 13 21, .empty, .triangle 15 16 24, .triangle 15 22 24, .empty, .empty, .empty, .empty, .triangle 19 20 24, .empty, .triangle 20 21 24, .triangle 21 22 24]),
@@ -27,4 +28,4 @@ theorem actual_check : (allRows) (rows) = true := by
 
 attribute [irreducible] rows
 
-end DiskCovering.N25.B15.EightAnnulus.Stars.Block021
+end DiskCovering.N25.Lower.B15.K8.Annulus.Stars.EightAnnulus.Block021

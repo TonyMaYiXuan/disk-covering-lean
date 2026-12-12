@@ -17,9 +17,10 @@ complete projection half-width cost. No continuous lower bound is stored
 in a certificate field. The geometric derivation of the domain and of the
 Schur conductances is a separate obligation.
 -/
-namespace DiskCovering.N27.Residual.PhaseLeaf
+namespace DiskCovering.N27.Lower.Residual.PhaseLeaf
+open Geometry.Basic (dot)
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 abbrev QVec (n : ℕ) := Fin n → ℚ
 abbrev RVec (n : ℕ) := Fin n → ℝ
@@ -64,15 +65,15 @@ def phaseAt {n e : ℕ} (d : CosineData n e) (j : Fin e) : ℚ :=
   dotQ (d.frequency j) d.point
 
 def hessianBound {n e : ℕ} (d : CosineData n e) (j : Fin e) : Bounds :=
-  scaleBounds (mulBounds (nonnegativePowBounds ScalarTrigInterval.piBounds 2)
+  scaleBounds (mulBounds (nonnegativePowBounds Exact.Interval.ScalarTrigInterval.piBounds 2)
     (pointBounds (d.weight j*d.curvature j))) 8
 
 def check {n e : ℕ} (d : CosineData n e) : Bool :=
   decide (∀ j, 0 ≤ d.weight j ∧ d.lo j ≤ d.phaseAt j ∧ d.phaseAt j ≤ d.hi j ∧
     d.hessianWeight j ≤ (d.hessianBound j).lo) &&
-  decide (∀ j, CosineCurvature.check (d.lo j) (d.hi j) (d.curvature j) = true ∧
-    RationalTrig.checkCosTurn (d.phaseAt j) (d.cosine j).lo (d.cosine j).hi = true ∧
-    RationalTrig.checkSinTurn (d.phaseAt j) (d.sine j).lo (d.sine j).hi = true)
+  decide (∀ j, Energy.Analytic.CosineCurvature.check (d.lo j) (d.hi j) (d.curvature j) = true ∧
+    Exact.Interval.RationalTrig.checkCosTurn (d.phaseAt j) (d.cosine j).lo (d.cosine j).hi = true ∧
+    Exact.Interval.RationalTrig.checkSinTurn (d.phaseAt j) (d.sine j).lo (d.sine j).hi = true)
 
 noncomputable def phase {n e : ℕ} (d : CosineData n e) (j : Fin e) (x : RVec n) : ℝ :=
   dotR (d.frequency j) x
@@ -91,22 +92,22 @@ def energyAtBounds {n e : ℕ} (d : CosineData n e) : Bounds :=
   sumBounds fun j => scaleBounds (subBounds (pointBounds 1) (d.cosine j)) (2*d.weight j)
 
 def gradientBounds {n e : ℕ} (d : CosineData n e) (i : Fin n) : Bounds :=
-  sumBounds fun j => scaleBounds (mulBounds ScalarTrigInterval.piBounds (d.sine j))
+  sumBounds fun j => scaleBounds (mulBounds Exact.Interval.ScalarTrigInterval.piBounds (d.sine j))
     (4*d.weight j*d.frequency j i)
 
 private theorem checks {n e : ℕ} (d : CosineData n e) (h : d.check = true) :
     (∀ j, 0 ≤ d.weight j ∧ d.lo j ≤ d.phaseAt j ∧ d.phaseAt j ≤ d.hi j ∧
       d.hessianWeight j ≤ (d.hessianBound j).lo) ∧
-    (∀ j, CosineCurvature.check (d.lo j) (d.hi j) (d.curvature j) = true ∧
-      RationalTrig.checkCosTurn (d.phaseAt j) (d.cosine j).lo (d.cosine j).hi = true ∧
-      RationalTrig.checkSinTurn (d.phaseAt j) (d.sine j).lo (d.sine j).hi = true) := by
+    (∀ j, Energy.Analytic.CosineCurvature.check (d.lo j) (d.hi j) (d.curvature j) = true ∧
+      Exact.Interval.RationalTrig.checkCosTurn (d.phaseAt j) (d.cosine j).lo (d.cosine j).hi = true ∧
+      Exact.Interval.RationalTrig.checkSinTurn (d.phaseAt j) (d.sine j).lo (d.sine j).hi = true) := by
   simpa only [check, Bool.and_eq_true, decide_eq_true_eq] using h
 
 theorem energyAtBounds_sound {n e : ℕ} (d : CosineData n e) (h : d.check = true) :
     Contains d.energyAtBounds (d.energy (fun i => (d.point i : ℝ))) := by
   apply sumBounds_sound
   intro j
-  have hc := RationalTrig.cosTurnBounds_sound (d.phaseAt j)
+  have hc := Exact.Interval.RationalTrig.cosTurnBounds_sound (d.phaseAt j)
     (d.cosine j).lo (d.cosine j).hi ((checks d h).2 j).2.1
   have ht := scaleBounds_contains
     (subBounds_contains (pointBounds_contains 1) hc) (2*d.weight j)
@@ -117,10 +118,10 @@ theorem gradientBounds_sound {n e : ℕ} (d : CosineData n e) (h : d.check = tru
     (i : Fin n) : Contains (d.gradientBounds i) (d.gradient i) := by
   apply sumBounds_sound
   intro j
-  have hs := RationalTrig.sinTurnBounds_sound (d.phaseAt j)
+  have hs := Exact.Interval.RationalTrig.sinTurnBounds_sound (d.phaseAt j)
     (d.sine j).lo (d.sine j).hi ((checks d h).2 j).2.2
   have ht := scaleBounds_contains
-    (mulBounds_contains ScalarTrigInterval.pi_contains hs)
+    (mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains hs)
       (4*d.weight j*d.frequency j i)
   convert ht using 1 ; push_cast ; ring
 
@@ -128,8 +129,8 @@ theorem hessianWeight_le {n e : ℕ} (d : CosineData n e) (h : d.check = true)
     (j : Fin e) : (d.hessianWeight j : ℝ) ≤
       8*Real.pi^2*(d.weight j : ℝ)*(d.curvature j : ℝ) := by
   have hp := nonnegativePowBounds_contains
-    (a := ScalarTrigInterval.piBounds) (by norm_num [ScalarTrigInterval.piBounds])
-    ScalarTrigInterval.pi_contains 2
+    (a := Exact.Interval.ScalarTrigInterval.piBounds) (by norm_num [Exact.Interval.ScalarTrigInterval.piBounds])
+    Exact.Interval.ScalarTrigInterval.pi_contains 2
   have hm := mulBounds_contains hp (pointBounds_contains (d.weight j*d.curvature j))
   have hs := scaleBounds_contains hm 8
   have hlo : (d.hessianWeight j : ℝ) ≤ (d.hessianBound j).lo := by
@@ -148,7 +149,7 @@ theorem hessianWeight_le {n e : ℕ} (d : CosineData n e) (h : d.check = true)
 theorem quadratic_tangent {n e : ℕ} (d : CosineData n e) (h : d.check = true)
     (x : RVec n) (hx : d.Domain x) :
     d.energy (fun i => (d.point i : ℝ)) +
-      AffineBound.dot d.gradient (fun i => x i-(d.point i : ℝ)) +
+      Exact.Interval.AffineBound.dot d.gradient (fun i => x i-(d.point i : ℝ)) +
       (1/2 : ℝ)*∑ j, (d.hessianWeight j : ℝ)*
         (dotR (d.frequency j) (fun i => x i-(d.point i : ℝ)))^2 ≤ d.energy x := by
   let δ : RVec n := fun i => x i-(d.point i : ℝ)
@@ -160,7 +161,7 @@ theorem quadratic_tangent {n e : ℕ} (d : CosineData n e) (h : d.check = true)
       2*(d.weight j : ℝ)*(1-Real.cos (2*Real.pi*d.phase j x)) := by
     have hj := (checks d h).1 j
     have hc := (checks d h).2 j
-    have ht := CosineCurvature.pair_tangent (d.lo j) (d.hi j) (d.curvature j) hc.1
+    have ht := Energy.Analytic.CosineCurvature.pair_tangent (d.lo j) (d.hi j) (d.curvature j) hc.1
       (d.weight j : ℝ) (d.phaseAt j : ℝ) (d.phase j x)
       (by exact_mod_cast hj.1) ⟨by exact_mod_cast hj.2.1, by exact_mod_cast hj.2.2.1⟩
       (hx j)
@@ -179,8 +180,8 @@ theorem quadratic_tangent {n e : ℕ} (d : CosineData n e) (h : d.check = true)
     Finset.sum_le_sum (fun j _ => ht j)
   have hlinear :
       (∑ j, 4*Real.pi*(d.weight j : ℝ)*Real.sin (2*Real.pi*(d.phaseAt j : ℝ))*
-        dotR (d.frequency j) δ) = AffineBound.dot d.gradient δ := by
-    simp only [dotR, Finset.mul_sum, AffineBound.dot, gradient, Finset.sum_mul]
+        dotR (d.frequency j) δ) = Exact.Interval.AffineBound.dot d.gradient δ := by
+    simp only [dotR, Finset.mul_sum, Exact.Interval.AffineBound.dot, gradient, Finset.sum_mul]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _
@@ -200,16 +201,16 @@ theorem quadratic_tangent {n e : ℕ} (d : CosineData n e) (h : d.check = true)
   decide (∀ j, 0 ≤ d.weight j ∧ d.lo j ≤ d.phaseAt j ∧ d.phaseAt j ≤ d.hi j ∧
     d.hessianWeight j ≤ (d.hessianBound j).lo) &&
   decide (∀ j,
-    (Classification.NativeKernel.rle 0 (d.lo j) &&
-     Classification.NativeKernel.rle (d.lo j) (d.hi j) &&
-     Classification.NativeKernel.rle (d.hi j) 1 &&
-     (if Classification.NativeKernel.rle (d.hi j) (Rat.divInt 1 2) then
-        Classification.NativeKernel.checkCosTurn (d.hi j) (d.curvature j) 2
-      else if Classification.NativeKernel.rle (Rat.divInt 1 2) (d.lo j) then
-        Classification.NativeKernel.checkCosTurn (d.lo j) (d.curvature j) 2
-      else Classification.NativeKernel.rle (d.curvature j) (-1))) = true ∧
-    Classification.NativeKernel.checkCosTurn (d.phaseAt j) (d.cosine j).lo (d.cosine j).hi = true ∧
-    Classification.NativeKernel.checkSinTurn (d.phaseAt j) (d.sine j).lo (d.sine j).hi = true)
+    (DiskCovering.N27.Lower.NativeKernel.rle 0 (d.lo j) &&
+     DiskCovering.N27.Lower.NativeKernel.rle (d.lo j) (d.hi j) &&
+     DiskCovering.N27.Lower.NativeKernel.rle (d.hi j) 1 &&
+     (if DiskCovering.N27.Lower.NativeKernel.rle (d.hi j) (Rat.divInt 1 2) then
+        DiskCovering.N27.Lower.NativeKernel.checkCosTurn (d.hi j) (d.curvature j) 2
+      else if DiskCovering.N27.Lower.NativeKernel.rle (Rat.divInt 1 2) (d.lo j) then
+        DiskCovering.N27.Lower.NativeKernel.checkCosTurn (d.lo j) (d.curvature j) 2
+      else DiskCovering.N27.Lower.NativeKernel.rle (d.curvature j) (-1))) = true ∧
+    DiskCovering.N27.Lower.NativeKernel.checkCosTurn (d.phaseAt j) (d.cosine j).lo (d.cosine j).hi = true ∧
+    DiskCovering.N27.Lower.NativeKernel.checkSinTurn (d.phaseAt j) (d.sine j).lo (d.sine j).hi = true)
 
 theorem checkFast_eq {n e : ℕ} (d : CosineData n e) : d.checkFast = d.check := by
   unfold checkFast check
@@ -233,4 +234,4 @@ theorem projection_penalty {lo hi y beta : ℝ}
   nlinarith
 
 
-end DiskCovering.N27.Residual.PhaseLeaf
+end DiskCovering.N27.Lower.Residual.PhaseLeaf

@@ -5,9 +5,10 @@ meta import DiskCovering.N18.Lower.Classification.CapacityPartition
 
 @[expose] public section
 
-namespace DiskCovering.N18.Classification.SupportLedgerLow
+namespace DiskCovering.N18.Lower.Classification.SupportLedgerLow
+open Root (arcCapA)
 
-open Capacity CapacityPartition
+open DiskCovering.N18.Lower.Classification.Capacity DiskCovering.N18.Lower.Classification.CapacityPartition
 
 def samples : List Sample := [
   {
@@ -253,4 +254,4 @@ theorem support : ∀ a ∈ domain .F,
     (sound .F (7 / 10) (129 / 500) 0 arcCapA samples actual_check
       a ha (by simpa using ha.1) ha.2.1)
 
-end DiskCovering.N18.Classification.SupportLedgerLow
+end DiskCovering.N18.Lower.Classification.SupportLedgerLow

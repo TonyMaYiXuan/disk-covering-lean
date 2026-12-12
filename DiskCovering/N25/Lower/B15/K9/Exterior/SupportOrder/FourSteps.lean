@@ -5,9 +5,13 @@ public import DiskCovering.Geometry.Rod.ActualVoronoiRods
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.SupportOrder
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior
+open Root (radius_lt_quarter)
+open DiskCovering.Geometry.Basic (dot dot_comm dot_le_length_mul dot_scale_right length length_nonneg length_sq length_vsub_swap length_vsub_triangle radialProjection sqDist_eq sqNorm sqNorm_scale vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.Radial (sqDist_swap)
 
-open Classification CentralPatchBoundary TwoLayerBoundaryCount UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 variable {ρ : ℝ} (C : Prepared25 ρ)
@@ -15,8 +19,8 @@ variable {ρ : ℝ} (C : Prepared25 ρ)
 private theorem switch_step (i : Fin C.boundary.count) :
     length (vsub (C.boundary.switch i) (C.boundary.switch (C.boundary.next i))) ≤ 2*ρ := by
   let j := C.boundary.next i
-  have h₁ := length_le_radius_of_sqDist_le C.cover.1 (C.boundary.switch_rods C.cover i).2
-  have h₂ := length_le_radius_of_sqDist_le C.cover.1 (C.boundary.switch_rods C.cover j).1
+  have h₁ := length_le_radius_of_sqDist_le C.cover.1 ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover i).2
+  have h₂ := length_le_radius_of_sqDist_le C.cover.1 ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover j).1
   have ht := length_vsub_triangle (C.boundary.switch i) (C.center (C.boundary.owner j)) (C.boundary.switch j)
   rw [length_vsub_swap (C.center (C.boundary.owner j))] at ht
   change length (vsub (C.boundary.switch i) (C.boundary.switch j)) ≤ 2*ρ
@@ -29,7 +33,7 @@ private theorem switch_shell (D : Data C.center C.centralBlock) (i : Fin D.size)
   obtain ⟨_,w,ho,hv⟩ := C.central_support_left_adj D i
   have h₁ : length (vsub a o) ≤ ρ := by
     apply length_le_radius_of_sqDist_le C.cover.1
-    simpa only [a,o,C.centralSupporter_owner] using (C.boundary.switch_rods C.cover (C.centralSupporter D i)).1
+    simpa only [a,o,C.centralSupporter_owner] using ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover (C.centralSupporter D i)).1
   have h₂ := length_le_radius_of_sqDist_le C.cover.1 (cell_distance_le C.cover ho)
   have h₃ := length_le_radius_of_sqDist_le C.cover.1 (cell_distance_le C.cover hv)
   have ht := length_vsub_triangle a o (C.center (D.vertex i))
@@ -110,9 +114,9 @@ theorem outside_four_steps (D : Data C.center C.centralBlock) (base : Fin C.boun
     linarith
   have az : 0≤dot a z := projected_nonnegative C a _ ya
   have hz : length (vsub z x) ≤ (centralRatio : ℝ) := by
-    apply length_le_radius_of_sqDist_le (by norm_num [centralRatio,centralRadius,AngularCaps.upper])
+    apply length_le_radius_of_sqDist_le (by norm_num [centralRatio,centralRadius,Classification.AngularCaps.upper])
     rwa [sqDist_swap]
-  have hratio : (centralRatio : ℝ)<1/2 := by norm_num [centralRatio,centralRadius,AngularCaps.upper]
+  have hratio : (centralRatio : ℝ)<1/2 := by norm_num [centralRatio,centralRadius,Classification.AngularCaps.upper]
   have dotBound := dot_le_length_mul a (vsub z x)
   rw [hala,one_mul] at dotBound
   have decomp : dot a (vsub z x)=dot a z+dot a b := by
@@ -122,4 +126,4 @@ theorem outside_four_steps (D : Data C.center C.centralBlock) (base : Fin C.boun
   linarith
 
 end
-end DiskCovering.N25.B15.NineExterior.SupportOrder
+end DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior

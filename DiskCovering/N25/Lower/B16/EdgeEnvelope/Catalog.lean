@@ -30,9 +30,36 @@ public import DiskCovering.N25.Lower.B16.EdgeEnvelope.Block026
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.EdgeEnvelope
+namespace DiskCovering.N25.Lower.B16.EdgeEnvelope
 
-def entry : Fin 27 → Plane := ![entry000,entry001,entry002,entry003,entry004,entry005,entry006,entry007,entry008,entry009,entry010,entry011,entry012,entry013,entry014,entry015,entry016,entry017,entry018,entry019,entry020,entry021,entry022,entry023,entry024,entry025,entry026]
+def entry : Fin 27 → Plane := (fun k => match k.val with
+  | 0 => entry000
+  | 1 => entry001
+  | 2 => entry002
+  | 3 => entry003
+  | 4 => entry004
+  | 5 => entry005
+  | 6 => entry006
+  | 7 => entry007
+  | 8 => entry008
+  | 9 => entry009
+  | 10 => entry010
+  | 11 => entry011
+  | 12 => entry012
+  | 13 => entry013
+  | 14 => entry014
+  | 15 => entry015
+  | 16 => entry016
+  | 17 => entry017
+  | 18 => entry018
+  | 19 => entry019
+  | 20 => entry020
+  | 21 => entry021
+  | 22 => entry022
+  | 23 => entry023
+  | 24 => entry024
+  | 25 => entry025
+  | _ => entry026)
 
 theorem checked (k : Fin 27) : (entry k).check=true := by
   fin_cases k
@@ -64,4 +91,4 @@ theorem checked (k : Fin 27) : (entry k).check=true := by
   · exact Block025.actual_check
   · exact Block026.actual_check
 
-end DiskCovering.N25.B16.EdgeEnvelope
+end DiskCovering.N25.Lower.B16.EdgeEnvelope

@@ -7,9 +7,13 @@ meta import DiskCovering.N14.Upper.LocalCoverage
 
 @[expose] public section
 namespace DiskCovering.N14.Upper
+open Root (chartVariable)
+open Geometry.Basic (cross sector_triangle_or_cap vsmul vsub)
+open Geometry.Circle (CircularCap)
+open Geometry.Rod (orient)
 open Root.PolynomialSemantics
 open Root.Realization
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 private def tenPoints (A B C D E : ℝ) (i : Fin 10) : Point :=
   match i.val with
@@ -132,10 +136,10 @@ def adjacentExpressions : List Expr := (List.range 10).map fun i => orientationE
   obtain h | h := sector_triangle_or_cap (anchor_sqNorm i) (anchor_sqNorm ⟨_,hj⟩)
     hp (adjacent_cross_positive i) hleft hright
   · left
-    refine ⟨(Face.mk 32 i.val ((i.val+1)%10)).normalize, ?_, ?_⟩
+    refine ⟨(Geometry.Rod.MeshCertificate.Face.mk 32 i.val ((i.val+1)%10)).normalize, ?_, ?_⟩
     · fin_cases i <;> decide +kernel
-    · rw [Face.contains_normalize]
-      simpa only [Face.Contains, origin_point] using h
+    · rw [Geometry.Rod.MeshCertificate.Face.contains_normalize]
+      simpa only [Geometry.Rod.MeshCertificate.Face.Contains, origin_point] using h
   · exact Or.inr ⟨i,h⟩
 
 end DiskCovering.N14.Upper

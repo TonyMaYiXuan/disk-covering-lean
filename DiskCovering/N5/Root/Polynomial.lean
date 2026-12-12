@@ -9,7 +9,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Neville–Bezdek root. The isolating box also identifies the retained atlas
 orientation's half-chord parameter. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Root
 
 noncomputable section
 
@@ -18,12 +18,12 @@ def radiusPolynomialCoefficients : List ℤ :=
 
 /-- The degree-eight polynomial in the small-disk radius. -/
 def radiusPolynomial (r : ℝ) : ℝ :=
-  IntervalHorner.eval radiusPolynomialCoefficients r
+  Exact.Interval.IntervalHorner.eval radiusPolynomialCoefficients r
 
 theorem radiusPolynomial_expand (r : ℝ) :
     radiusPolynomial r = 1296*r^8 + 2112*r^7 - 3480*r^6 + 1360*r^5 + 1665*r^4
       - 1776*r^3 + 22*r^2 - 800*r + 625 := by
-  norm_num [radiusPolynomial, radiusPolynomialCoefficients, IntervalHorner.eval]
+  norm_num [radiusPolynomial, radiusPolynomialCoefficients, Exact.Interval.IntervalHorner.eval]
   ring
 
 theorem root_exists :
@@ -34,7 +34,7 @@ theorem root_exists :
   have hlo : 0 < radiusPolynomial lo := by norm_num [lo, radiusPolynomial_expand]
   have hhi : radiusPolynomial hi < 0 := by norm_num [hi, radiusPolynomial_expand]
   obtain ⟨x, hx, he⟩ := intermediate_value_Icc' (show lo ≤ hi by norm_num [lo, hi])
-    (IntervalHorner.continuous_eval radiusPolynomialCoefficients).continuousOn
+    (Exact.Interval.IntervalHorner.continuous_eval radiusPolynomialCoefficients).continuousOn
     (show 0 ∈ Set.Icc (radiusPolynomial hi) (radiusPolynomial lo) from ⟨hhi.le, hlo.le⟩)
   change radiusPolynomial x = 0 at he
   have hl : lo < x := hx.1.lt_of_ne (by rintro rfl; linarith)
@@ -60,11 +60,11 @@ theorem radius_is_root :
 
 private theorem derivative_neg {x : ℝ} (hx : x ∈ Set.Icc (0.609 : ℝ) 0.610) :
     deriv radiusPolynomial x < 0 := by
-  change deriv (IntervalHorner.eval radiusPolynomialCoefficients) x < 0
-  rw [(IntervalHorner.hasDerivAt_eval radiusPolynomialCoefficients x).deriv]
-  have h := IntervalHorner.check_sound
+  change deriv (Exact.Interval.IntervalHorner.eval radiusPolynomialCoefficients) x < 0
+  rw [(Exact.Interval.IntervalHorner.hasDerivAt_eval radiusPolynomialCoefficients x).deriv]
+  have h := Exact.Interval.IntervalHorner.check_sound
     (D := 1000000000) (L := 609000000) (U := 610000000)
-    (by decide +kernel) (IntervalHorner.derivativeCoeffs radiusPolynomialCoefficients) ⟨-984154970782, -976765181023⟩
+    (by decide +kernel) (Exact.Interval.IntervalHorner.derivativeCoeffs radiusPolynomialCoefficients) ⟨-984154970782, -976765181023⟩
     [⟨-301893394724, -290254812847⟩,
       ⟨-567038352006, -548858477582⟩,
       ⟨7817671014769, 7834658233472⟩,
@@ -85,7 +85,7 @@ theorem eq_radius_of_root {x : ℝ} (hx : x ∈ Set.Icc (0.609 : ℝ) 0.610)
     (hr : radiusPolynomial x = 0) : x = radius := by
   have hm : StrictAntiOn radiusPolynomial (Set.Icc (0.609 : ℝ) 0.610) :=
     strictAntiOn_of_deriv_neg (convex_Icc _ _)
-      (IntervalHorner.continuous_eval radiusPolynomialCoefficients).continuousOn
+      (Exact.Interval.IntervalHorner.continuous_eval radiusPolynomialCoefficients).continuousOn
       (fun _ hx => derivative_neg (interior_subset hx))
   have hb : radius ∈ Set.Icc (0.609 : ℝ) 0.610 := by
     constructor <;> linarith [radius_isolated.1, radius_isolated.2]
@@ -96,7 +96,7 @@ def halfChordCoefficients : List ℤ :=
     3928696580440, 310197820680, 1445060444208, 712378746864]
 
 def halfChordAt (r : ℝ) : ℝ :=
-  IntervalHorner.eval halfChordCoefficients r / 10995822625600
+  Exact.Interval.IntervalHorner.eval halfChordCoefficients r / 10995822625600
 
 /-- The exact rational recovery of the half-chord parameter from the radius. -/
 def halfChord : ℝ := halfChordAt radius
@@ -107,7 +107,7 @@ theorem halfChord_bounds :
   let x := radius
   have hx := radius_isolated
   change _ < x ∧ x < _ at hx
-  have h := IntervalHorner.check_sound
+  have h := Exact.Interval.IntervalHorner.check_sound
     (D := 1000000000000000000000000000000000000000000000000000000000000000000000000000) (L := 609382864080709654677710169598673631509681951580999768347256545546727700000) (U := 609382864080709654677710169598673631509681951580999768347256545546727800000)
     (by decide +kernel) halfChordCoefficients ⟨5340964789387049916756715222691889064461447342567844609968009095845711213887816463452954, 5340964789387049916756715222691889064461447342567844609968009095845712058960938228533436⟩
     [⟨3936423406294441753402234218978049139162991990259189473278697444059758654069827668861878, 3936423406294441753402234218978049139162991990259189473278697444059759394869754520507970⟩,
@@ -124,10 +124,10 @@ theorem halfChord_bounds :
       norm_num at hl hu ⊢
       constructor <;> linarith only [hl, hu])
   unfold halfChord halfChordAt
-  change _ < IntervalHorner.eval halfChordCoefficients x / _ ∧
-    IntervalHorner.eval halfChordCoefficients x / _ < _
+  change _ < Exact.Interval.IntervalHorner.eval halfChordCoefficients x / _ ∧
+    Exact.Interval.IntervalHorner.eval halfChordCoefficients x / _ < _
   norm_num at h
   constructor <;> linarith [h.1, h.2]
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Root

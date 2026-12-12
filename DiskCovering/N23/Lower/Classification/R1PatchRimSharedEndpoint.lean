@@ -17,9 +17,11 @@ actual B14 parent. It accepts no independent angle or endpoint alignment
 premise. A long patch can use this bound regardless of whether the
 colliding charge is normal or belongs to a different short patch.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq vsub)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -36,9 +38,9 @@ nonroot partner proves that reversing the opposite chord is legitimate.
 theorem patch_edgeTurn_signed_port (f : PatchFace D S)
     (j k : Fin 2) (hjk : j≠k) :
     edgeTurn D S f.val=portSign D S (f.val,j)*
-      SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k)) := by
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k)) := by
   obtain ⟨w,hw⟩:=S.outside_halfPlane (partner D S f).val (partner D S f).property.2
-  have hanti:=SignedAngle.turn_antisymm_of_halfPlane
+  have hanti:=DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_halfPlane
     (hw _ (partner_right D S f)) (hw _ (partner_left D S f))
   rcases (show ∀ i : Fin 2, i=0 ∨ i=1 by decide +kernel) j with rfl | rfl <;>
     rcases (show ∀ i : Fin 2, i=0 ∨ i=1 by decide +kernel) k with rfl | rfl
@@ -81,7 +83,7 @@ theorem patch_mate_rim_turn_bound (hz : ShellNeighbors D S)
     (f : PatchFace D S) (j k : Fin 2) (hjk : j≠k) :
     edgeTurn D S f.val+
       rimTurn D (portEdge D S hz (mate D S (f.val,j)).1 (mate D S (f.val,j)).2)≤
-      Geometry.RimPatchTurnGeometry.capacity (portArc D S hz (mate D S (f.val,j)))
+      DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (portArc D S hz (mate D S (f.val,j)))
         (pairedArc D S hz (f.val,k)) := by
   let p : Port D S:=mate D S (f.val,j)
   let i:=portEdge D S hz p.1 p.2
@@ -102,7 +104,7 @@ theorem patch_mate_rim_turn_bound (hz : ShellNeighbors D S)
   have hturn:=patch_edgeTurn_signed_port D S f j k hjk
   have hfar:=paired_radius D S hz (f.val,k)
   change edgeTurn D S f.val+rimTurn D i≤
-    Geometry.RimPatchTurnGeometry.capacity (portArc D S hz p)
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (portArc D S hz p)
       (pairedArc D S hz (f.val,k))
   by_cases hf : forward D S f.val j
   · have hp : ¬forward D S p.1 p.2 :=
@@ -113,12 +115,12 @@ theorem patch_mate_rim_turn_bound (hz : ShellNeighbors D S)
     have hcommon : sqDist E (D.center (other f.val j))≤U^2 := by
       rw [he]
       exact hright
-    have hbound:=Geometry.RimPatchTurnGeometry.physical_turn_bound
+    have hbound:=DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.physical_turn_bound
       (portArc_mem D S hz p) (pairedArc_mem D S hz (f.val,k))
       hE hfar hleft hcommon hchord
     simp only [portSign,ite_eq_left hf,one_mul] at hturn
     rw [hturn]
-    have heq : SignedAngle.turn (D.center (D.centralBoundary.vertex i))
+    have heq : DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (D.centralBoundary.vertex i))
         (D.center (other f.val j))=rimTurn D i := by rw [he];rfl
     rw [heq] at hbound
     rw [add_comm]
@@ -129,12 +131,12 @@ theorem patch_mate_rim_turn_bound (hz : ShellNeighbors D S)
     have hcommon : sqDist E (D.center (other f.val j))≤U^2 := by
       rw [he]
       exact hleft
-    have hbound:=Geometry.RimPatchTurnGeometry.physical_turn_bound
+    have hbound:=DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.physical_turn_bound
       (portArc_mem D S hz p) (pairedArc_mem D S hz (f.val,k))
       hE hfar hright hcommon hchord
     have hdots:=D.mixedCarrier_endpoint_dots ∅ i
-    have hanti:=SignedAngle.turn_antisymm_of_halfPlane hdots.2 hdots.1
-    have heq : SignedAngle.turn
+    have hanti:=DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_halfPlane hdots.2 hdots.1
+    have heq : DiskCovering.Geometry.Basic.SignedAngle.turn
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))
         (D.center (other f.val j))= -rimTurn D i := by
       rw [he]
@@ -142,7 +144,7 @@ theorem patch_mate_rim_turn_bound (hz : ShellNeighbors D S)
     rw [heq] at hbound
     simp only [portSign,ite_eq_right hf,neg_one_mul] at hturn
     have hsum : edgeTurn D S f.val+rimTurn D i=
-        -(-rimTurn D i+SignedAngle.turn
+        -(-rimTurn D i+DiskCovering.Geometry.Basic.SignedAngle.turn
           (D.center (other f.val j)) (D.center (other f.val k))) := by
       rw [hturn]
       ring
@@ -192,17 +194,17 @@ theorem patch_collision_shared_endpoint_capacity (hz : ShellNeighbors D S)
     (hne : (Sum.inr (f,j) : Charge D S)≠d)
     (he : chargeOwner D S hz (.inr (f,j))=chargeOwner D S hz d) :
     edgeTurn D S f.val+rimTurn D (chargeEdge D S hz d)≤
-      Geometry.RimPatchTurnGeometry.capacity
-        (D.arc (chargeOwner D S hz (.inr (f,j)))) (pairedArc D S hz (f.val,k)) := by
+      DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity
+        ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr (f,j)))) (pairedArc D S hz (f.val,k)) := by
   have hi:=patch_collision_chargeEdge_eq_mate D S hz hB hd hq f j d hne he
   have ha : portArc D S hz (mate D S (f.val,j))=
-      D.arc (chargeOwner D S hz (.inr (f,j))) := by
-    change D.arc (D.supportOwner (portEdge D S hz
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr (f,j))) := by
+    change (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D S hz
       (mate D S (f.val,j)).1 (mate D S (f.val,j)).2))=_
     rw [←hi]
-    exact congrArg D.arc he.symm
+    exact congrArg (Energy.Analytic.RadialStrictVoronoiCover.arc D) he.symm
   rw [hi,←ha]
   exact patch_mate_rim_turn_bound D S hz f j k hjk
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

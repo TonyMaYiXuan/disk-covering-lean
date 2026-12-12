@@ -5,11 +5,15 @@ public import DiskCovering.N26.Lower.Minimality.FanTransport
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15RimLast
+namespace DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (FanPacket planePoint)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross length sqNorm vsub)
 
-open Classification UnitDiskVoronoi Minimality B15Physical Exact.HermitianSchur
-open AreaPrice
-open FanTopology (Face Faces)
+open DiskCovering.N26.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N26.Lower.Minimality DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical Energy.Schur.Exact.HermitianSchur
+open DiskCovering.N26.Lower.Exact.Kernels.AreaPrice
+open DiskCovering.N26.Lower.Residual.FanTopology (Face Faces)
 
 abbrev Vertex (nf ns : Nat) := Fin (nf+15+ns)
 
@@ -38,7 +42,7 @@ def turnTerms (nf ns : Nat) (a : TurnPrice) : Terms (nf+15+ns) :=
 
 def turnForm (nf ns : Nat) : List TurnPrice → Terms (nf+15+ns)
   | [] => []
-  | a::as => Schur.scale a.weight (turnTerms nf ns a) ++ turnForm nf ns as
+  | a::as => DiskCovering.N26.Lower.Exact.Kernels.Schur.scale a.weight (turnTerms nf ns a) ++ turnForm nf ns as
 
 def turnCost : List TurnPrice → ℚ
   | [] => 0
@@ -61,27 +65,27 @@ def den : ℚ := 10^8
 def ChartPrice.verified {nf ns : Nat} (p : ChartPrice nf ns) : Bool :=
   (decide (p.faces.length=nf) && agrees p.faces p.fan) &&
   (decide (p.fan.source.cost p.base + turnCost p.turns < den*lower) &&
-    Exact.HermitianSchur.check
+    Energy.Schur.Exact.HermitianSchur.check
       ((p.fan.source.form p.base ++ turnForm nf ns p.turns) ++
-        Schur.scale (-den) (p.fan.source.target coefficient)))
+        DiskCovering.N26.Lower.Exact.Kernels.Schur.scale (-den) (p.fan.source.target coefficient)))
 
 def ChartPrice.verifiedFast {nf ns : Nat} (p : ChartPrice nf ns) : Bool :=
   (decide (p.faces.length=nf) && agrees p.faces p.fan) &&
   (decide (p.fan.source.cost p.base + turnCost p.turns < den*lower) &&
-    Schur.nativeCheck
+    DiskCovering.N26.Lower.Exact.Kernels.Schur.nativeCheck
       ((p.fan.source.form p.base ++ turnForm nf ns p.turns) ++
-        Schur.scale (-den) (p.fan.source.target coefficient)))
+        DiskCovering.N26.Lower.Exact.Kernels.Schur.scale (-den) (p.fan.source.target coefficient)))
 
 @[csimp] theorem ChartPrice.verified_eq_fast : @ChartPrice.verified = @ChartPrice.verifiedFast := by
   funext nf ns p
-  simp only [ChartPrice.verified, ChartPrice.verifiedFast, Schur.nativeCheck_eq]
+  simp only [ChartPrice.verified, ChartPrice.verifiedFast, DiskCovering.N26.Lower.Exact.Kernels.Schur.nativeCheck_eq]
 
 noncomputable section
 
 private theorem turn_value (nf ns : Nat) (z : Vertex nf ns → Point) (a : TurnPrice) :
     eval z (turnTerms nf ns a) =
       rotatedSq a.span (z (pinAt nf ns a.pin)) (z (pinAt nf ns (destination a.pin a.span))) := by
-  simp only [turnTerms,eval,Atom.eval]
+  simp only [turnTerms,eval,Energy.Schur.Exact.HermitianSchur.Atom.eval]
   push_cast
   dsimp [rotatedSq,sqNorm,sqDist,vsub,cross]
   ring
@@ -92,7 +96,7 @@ private theorem turns_upper (nf ns : Nat) (z : Vertex nf ns → Point) (as : Lis
   induction as with
   | nil => simp [turnForm,turnCost,eval]
   | cons a as ih =>
-    simp only [turnForm,turnCost,Schur.eval_append,Schur.eval_scale,turn_value,
+    simp only [turnForm,turnCost,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_scale,turn_value,
       Rat.cast_add,Rat.cast_mul,Rat.cast_natCast]
     exact add_le_add (mul_le_mul_of_nonneg_left (ok a.pin a.span) (Nat.cast_nonneg _)) ih
 
@@ -100,24 +104,24 @@ private theorem charges_upper {n : Nat} (s : Source n) (z : Fin n → Point) (ps
     (ok : ∀ e ∈ ps, eval z (s.row e.2).terms ≤ ((s.row e.2).upper:ℝ)) :
     eval z (s.form ps) ≤ (s.cost ps:ℝ) := by
   induction ps with
-  | nil => simp [Source.form,Source.cost,eval]
+  | nil => simp [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.form,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.cost,eval]
   | cons x xs ih =>
     obtain ⟨w,c⟩ := x
-    rw [Source.form,Source.cost,Schur.eval_append,Schur.eval_scale,
+    rw [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.form,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.cost,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_scale,
       Rat.cast_add,Rat.cast_mul,Rat.cast_natCast]
     exact add_le_add (mul_le_mul_of_nonneg_left (ok (w,c) (.head _)) (Nat.cast_nonneg _))
       (ih (fun e he => ok e (.tail _ he)))
 
 private theorem pin_address (nf ns : Nat) (faces : Faces) (size : faces.length=nf) (i : Fin 15) :
-    B15Physical.address faces (pinAt nf ns i) = .pin i.val := by
+    DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.address faces (pinAt nf ns i) = .pin i.val := by
   have h₁ : ¬nf+i.val<nf := by omega
   have h₂ : nf+i.val<nf+15 := by omega
-  simp [B15Physical.address,pinAt,size,h₁,h₂]
+  simp [DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.address,pinAt,size,h₁,h₂]
 
 /-- A checked annular price concerns every placement of its physical oriented
     face chart, without any argument specifying the central triangulation. -/
 theorem excludes_chart {nf ns : Nat} {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (p : ChartPrice nf ns)
-    (pass : p.verified=true) (T : B15Physical.Chart D p.faces)
+    (pass : p.verified=true) (T : DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.Chart D p.faces)
     (hm : D.m=26) (hb : D.B=15) (cap : R≤workingUpper) : False := by
   obtain ⟨geo,arith⟩ := Bool.and_eq_true_iff.mp pass
   obtain ⟨sz,matchFaces⟩ := Bool.and_eq_true_iff.mp geo
@@ -140,15 +144,15 @@ theorem excludes_chart {nf ns : Nat} {R : ℝ} {D : RadialStrictVoronoiCover 26 
       (coefficient:ℝ)*chordSum z p.fan.source.pins := by
     dsimp only [z]
     rw [E.pin_sum_pair.1,E.pin_sum_pair.2]
-    have bound := B15Physical.priced_lower (D:=D) cap hb (13/25) (by norm_num)
+    have bound := DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.priced_lower (D:=D) cap hb (13/25) (by norm_num)
     convert bound using 1 <;> norm_num [coefficient,lower]
   have cost : p.fan.source.cost p.base+turnCost p.turns<den*lower :=
     of_decide_eq_true fee
   have costR := (Rat.cast_lt (K:=ℝ)).2 cost
   push_cast at costR
-  have pos := Exact.HermitianSchur.check_sound _ schur z
-  rw [Schur.eval_append,Schur.eval_append,Schur.eval_scale,Source.target,
-    Schur.eval_append,Schur.eval_scale,cycle_sound,chord_sound,Rat.cast_neg] at pos
+  have pos := Energy.Schur.Exact.HermitianSchur.check_sound _ schur z
+  rw [DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_scale,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.target,
+    DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_scale,cycle_sound,chord_sound,Rat.cast_neg] at pos
   have scaled := mul_le_mul_of_nonneg_left pinLower (show (0:ℝ) ≤ (den:ℝ) by norm_num [den])
   nlinarith only [scaled,turnBound,baseBound,pos,costR]
 
@@ -158,12 +162,12 @@ theorem excludes_actual {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=15) (hR : R≤workingUpper)
     (nine : A.rim.size=9)
-    (full : CentralRootBlock.originalBlock A.root=TwoLayerBoundaryCount.interiorSites D.center)
+    (full : DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center)
     (b : Fin A.rim.size) (p : RingPrice) (pass : p.verified=true)
-    : ∀ place, PhysicalChart.fits A.rim.size place
-        (FanAddress.outside (FanDomain.fans D A hb full b)) p.faces = true → False := by
+    : ∀ place, Minimality.PhysicalChart.fits A.rim.size place
+        (Minimality.FanAddress.outside (Minimality.FanDomain.fans D A hb full b)) p.faces = true → False := by
   intro place fit
-  exact excludes_chart p pass (FanTransport.chart D A hb b full hR (by omega) place p.faces fit) hm hb hR
+  exact excludes_chart p pass (Minimality.FanTransport.chart D A hb b full hR (by omega) place p.faces fit) hm hb hR
 
 end
-end DiskCovering.N26.Residual.B15RimLast
+end DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast

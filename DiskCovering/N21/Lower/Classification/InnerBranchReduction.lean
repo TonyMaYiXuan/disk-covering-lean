@@ -13,7 +13,8 @@ B14's genuine six-cycle ear is impossible, so its complete wheel is
 constructed.  Neither conclusion retains a finite-graph validity premise.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -28,16 +29,16 @@ include hR
 theorem b12_no_complete_wheel (hB : D.B=12) (W : C.CompleteWheel) : False := by
   obtain ⟨hk,hK,_,_⟩ := b12_exact_resources (C := C) (hR := hR) hB
   let e : Fin C.cycle.length≃Fin 8 := finCongr hk
-  let a : Fin 8→ℝ := fun i=>D.arc (C.support (e.symm i)).owner
+  let a : Fin 8→ℝ := fun i=>(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support (e.symm i)).owner
   let u : Fin 8→ℝ := fun i=>W.phase (e.symm i)
-  apply B12WheelScalar.exclude_resources a u
+  apply DiskCovering.N21.Lower.Classification.B12WheelScalar.exclude_resources a u
   · intro i
     exact D.actual_arc_capacity_domain hR (C.support (e.symm i)).owner
   · intro i
     exact W.phase_mem hR (e.symm i)
   · have hsum : (∑ i : Fin 8,a i)=
-        ∑ i : Fin C.cycle.length,D.arc (C.support i).owner :=
-      Equiv.sum_comp e.symm (fun i=>D.arc (C.support i).owner)
+        ∑ i : Fin C.cycle.length,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner :=
+      Equiv.sum_comp e.symm (fun i=>(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)
     rw [hsum]
     have hb := C.selected_edge_arc_lower hR (by omega : C.K=C.cycle.length)
       (Finset.univ : Finset (Fin C.cycle.length))
@@ -50,11 +51,11 @@ theorem b12_no_complete_wheel (hB : D.B=12) (W : C.CompleteWheel) : False := by
       Equiv.sum_comp e.symm W.phase
     rw [hsum]
     exact W.phase_sum hR
-  · have hsum : (∑ i : Fin 8,SupportCapacity.E Capacity.U (a i) (u i))=
+  · have hsum : (∑ i : Fin 8,Energy.SupportCapacity.E DiskCovering.N21.Lower.Classification.Capacity.U (a i) (u i))=
         ∑ i : Fin C.cycle.length,
-          SupportCapacity.E Capacity.U (D.arc (C.support i).owner) (W.phase i) :=
+          Energy.SupportCapacity.E DiskCovering.N21.Lower.Classification.Capacity.U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) (W.phase i) :=
       Equiv.sum_comp e.symm (fun i=>
-        SupportCapacity.E Capacity.U (D.arc (C.support i).owner) (W.phase i))
+        Energy.SupportCapacity.E DiskCovering.N21.Lower.Classification.Capacity.U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) (W.phase i))
     rw [hsum]
     exact W.actual_E_capacity hR
 
@@ -74,4 +75,4 @@ theorem b14_six_complete_wheel (hB : D.B=14) (hk : C.cycle.length=6) :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

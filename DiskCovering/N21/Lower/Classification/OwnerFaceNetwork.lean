@@ -10,12 +10,12 @@ public import DiskCovering.N21.Lower.Classification.AnchorTransport
 and anchors. The incidence check is consumed by CyclicOwnerFaceNetwork,
 which gives the corresponding distance bounds in the actual cover. -/
 
-namespace DiskCovering.N21.Classification.OwnerFaceNetwork
+namespace DiskCovering.N21.Lower.Classification.OwnerFaceNetwork
 
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
-abbrev Vertex (a c f : ℕ) := OwnerFaceRod.Vertex (Fin a) (Fin (c + a)) (Fin f)
+abbrev Vertex (a c f : ℕ) := Geometry.Rod.OwnerFaceRod.Vertex (Fin a) (Fin (c + a)) (Fin f)
 
 /-- Center indices below `c` are actual inner labels.  The following `a`
 indices are the actual boundary owners in their responsibility-arc order. -/
@@ -30,14 +30,14 @@ def anchorOwner {a c : ℕ} (p : Fin a) (s : Fin (c + a)) : Prop :=
 
 def rodIncidence {a c f v e : ℕ} (d : Data a c f v e) :
     Vertex a c f → Vertex a c f → Prop :=
-  OwnerFaceRod.Incidence anchorOwner (fun q s => ∃ h, d.faceSite q h = s)
+  Geometry.Rod.OwnerFaceRod.Incidence anchorOwner (fun q s => ∃ h, d.faceSite q h = s)
 
 instance {a c f v e : ℕ} (d : Data a c f v e)
     (u w : Vertex a c f) : Decidable (rodIncidence d u w) := by
-  cases u <;> cases w <;> dsimp [rodIncidence, OwnerFaceRod.Incidence, anchorOwner] <;> infer_instance
+  cases u <;> cases w <;> dsimp [rodIncidence, Geometry.Rod.OwnerFaceRod.Incidence, anchorOwner] <;> infer_instance
 
 def check {a c f v e : ℕ} (d : Data a c f v e) : Bool :=
   decide ((∀ i, d.vertex (d.anchor i) = .anchor i) ∧
     ∀ k, rodIncidence d (d.vertex (d.rods k).1) (d.vertex (d.rods k).2))
 
-end DiskCovering.N21.Classification.OwnerFaceNetwork
+end DiskCovering.N21.Lower.Classification.OwnerFaceNetwork

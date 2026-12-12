@@ -11,8 +11,8 @@ original ordered library entry, including its full/positive rod scope.
 The certificate's continuous conclusion keeps its own physical placement
 and its own domain; neither can be replaced by a source number.
 -/
-namespace DiskCovering.N27.Residual.SourceBatch
-open PhaseLeaf
+namespace DiskCovering.N27.Lower.Residual.SourceBatch
+open DiskCovering.N27.Lower.Residual.PhaseLeaf
 
 structure Packed where
   dimension : ℕ
@@ -22,7 +22,7 @@ structure Packed where
   projections : ℕ
   rank : ℕ
   rows : ℕ
-  certificate : SourcePhysical.Certificate dimension free rods pairs projections rank rows
+  certificate : DiskCovering.N27.Lower.Residual.SourcePhysical.Certificate dimension free rods pairs projections rank rows
 
 /-- Each certificate is bound to an original key. A key may identify both
 a source and one of its differently weighted closed pieces. -/
@@ -83,4 +83,4 @@ theorem excludes {size actualCount : ℕ}
     (hs : s^2 ≤ (target : ℝ)) : False :=
   indexedExcludes original (fun j => start + j.val) target entries h i C p s x hp hangle hdomain hs
 
-end DiskCovering.N27.Residual.SourceBatch
+end DiskCovering.N27.Lower.Residual.SourceBatch

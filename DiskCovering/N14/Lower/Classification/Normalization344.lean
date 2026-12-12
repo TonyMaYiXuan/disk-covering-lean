@@ -8,8 +8,8 @@ public import DiskCovering.N14.Lower.Classification.ThreeCycleWord
 of length three is first; the same cyclic permutation relabels all inner
 labels and their guard edges. The resulting guard positions are 0,3,7 on
 the original eleven-owner circle, without deleting or padding any owner. -/
-namespace DiskCovering.N14.Classification.Normalization344
-open ThreeCycleWord
+namespace DiskCovering.N14.Lower.Classification.Normalization344
+open DiskCovering.N14.Lower.Classification.ThreeCycleWord
 
 private theorem index_cases : ∀ j : Fin 3, j=0 ∨ j=1 ∨ j=2 := by
   decide +kernel
@@ -22,8 +22,8 @@ def rotateEquiv (j : Fin 3) : Fin 3≃Fin 3 where
   left_inv k := by apply Fin.ext; rcases index_cases j with rfl | rfl | rfl <;> rcases index_cases k with rfl | rfl | rfl <;> decide
   right_inv k := by apply Fin.ext; rcases index_cases j with rfl | rfl | rfl <;> rcases index_cases k with rfl | rfl | rfl <;> decide
 
-theorem rotate_next (j k : Fin 3) : rotate j (ThreeCycleWord.next k)=
-    ThreeCycleWord.next (rotate j k) := by
+theorem rotate_next (j k : Fin 3) : rotate j (DiskCovering.N14.Lower.Classification.ThreeCycleWord.next k)=
+    DiskCovering.N14.Lower.Classification.ThreeCycleWord.next (rotate j k) := by
   rcases index_cases j with rfl | rfl | rfl <;> rcases index_cases k with rfl | rfl | rfl <;> decide
 
 def start (k : Fin 3) : ℕ := if k.val=0 then 0 else if k.val=1 then 3 else 7
@@ -39,7 +39,7 @@ theorem block_bounds (i : ℕ) (hi : i<11) : start (block i) ≤ i ∧ i<stop (b
     · have h : 7 ≤ i ∧ i<11 := by omega
       simpa [block,h3,h7,start,stop] using h
 
-variable {α : Type*} (T : ThreeCycleWord.Data α 11)
+variable {α : Type*} (T : DiskCovering.N14.Lower.Classification.ThreeCycleWord.Data α 11)
 
 def Pattern (j : Fin 3) : Prop :=
   ∀ k : Fin 3,T.count (rotate j k)=if k.val=0 then 3 else 4
@@ -137,4 +137,4 @@ theorem normal_form (hmax : ∀k : Fin 3,T.count k ≤ 4) :
   obtain ⟨j,hj⟩ := short_exists T hmax
   exact ⟨j,hj,reindexed_word T j hj,guard_after T j hj⟩
 
-end DiskCovering.N14.Classification.Normalization344
+end DiskCovering.N14.Lower.Classification.Normalization344

@@ -15,9 +15,9 @@ is asin(2r)+5*asin(r)<pi. The conclusion supplies the cyclic-distance field
 of the complete outer-face classifier, rather than assuming that field.
 -/
 
-namespace DiskCovering.N10.BoundaryNeighborObstruction
+namespace DiskCovering.N10.Lower.Classification.BoundaryNeighborObstruction
 
-open RelativeBoundaryAngle BoundaryArcCapacity OuterFaceClassification
+open Geometry.Wheel.RelativeBoundaryAngle Geometry.Radial.BoundaryArcCapacity DiskCovering.N10.Lower.Classification.OuterFaceClassification
 noncomputable section
 
 /-- Consecutive finite gap bounds imply every contiguous span bound. -/
@@ -85,8 +85,8 @@ private theorem no_common_ordered {r : ℝ} (centers : Fin 9 → Point)
       have hm := mul_le_mul_of_nonneg_right
         (show 8-(j.val : ℝ)+(i.val : ℝ) ≤ 5 by linarith) (by positivity : 0 ≤ 2*a)
       nlinarith [hi0, hjs9, hperiod, hm]
-    have hlo := TwoDiskFiveCycle.same_disk_sqDist_le hpi (hleft i)
-    have hhi := TwoDiskFiveCycle.same_disk_sqDist_le hpj (hright j)
+    have hlo := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpi (hleft i)
+    have hhi := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpj (hright j)
     have hcap := span_le_cap_of_lt_complement hr0 hrhalf hord
       (by change Q j.succ-Q i.castSucc < 2*Real.pi-2*b; linarith) hlo hhi
     change Q j.succ-Q i.castSucc ≤ 2*b at hcap
@@ -112,10 +112,10 @@ private theorem no_common_ordered {r : ℝ} (centers : Fin 9 → Point)
       have hm := mul_le_mul_of_nonneg_right
         (show (j.val : ℝ)-(i.val : ℝ)-1 ≤ 5 by linarith) (by positivity : 0 ≤ 2*a)
       nlinarith [hmiddle, hm]
-    have hlo := TwoDiskFiveCycle.same_disk_sqDist_le hpj (hleft j)
+    have hlo := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpj (hleft j)
     have hhi : sqDist p (unitPoint (Q i.succ+2*Real.pi)) ≤ 4*r^2 := by
       rw [unitPoint_add_two_pi]
-      exact TwoDiskFiveCycle.same_disk_sqDist_le hpi (hright i)
+      exact Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpi (hright i)
     have hcap := span_le_cap_of_lt_complement hr0 hrhalf hord
       (by change Q i.succ+2*Real.pi-Q j.castSucc < 2*Real.pi-2*b; linarith) hlo hhi
     change Q i.succ+2*Real.pi-Q j.castSucc ≤ 2*b at hcap
@@ -148,4 +148,4 @@ theorem common_point_implies_cyclicDistance_le_two {r : ℝ}
       hbudget j i hreverse hpj hpi
 
 end
-end DiskCovering.N10.BoundaryNeighborObstruction
+end DiskCovering.N10.Lower.Classification.BoundaryNeighborObstruction

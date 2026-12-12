@@ -9,9 +9,13 @@ public import DiskCovering.N23.Lower.Geometry.InternalOwnerLens
 /-! An original consecutive owner pair supplies the two-circle lens.
 Its first/last responsibility anchors, original common switch and one
 actual OOI face witness are all kept in the original coordinates. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi SupportCapacity B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 
@@ -22,36 +26,36 @@ theorem b14_owner_lift_index (hB : D.B = 14) (o : Fin D.B) (k : ℕ) :
   apply Fin.ext
   have h := D.ownerArcChart.index_val ((o.val+k : ℕ) : ℤ)
   change _ = ((finRotate D.B)^[k] o).val
-  rw [FiniteDirectedCycles.finRotate_iterate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
   simp only [hB] at h ⊢
   omega
 
 theorem b14_actual_owner_lift_gap (hB : D.B = 14) (o : Fin D.B) (k : ℕ) :
     D.actualOwnerLift ((o.val+(k+1) : ℕ) : ℤ) -
-      D.actualOwnerLift ((o.val+k : ℕ) : ℤ) = D.arc (advance o k) := by
+      D.actualOwnerLift ((o.val+k : ℕ) : ℤ) = (Energy.Analytic.RadialStrictVoronoiCover.arc D) (advance o k) := by
   have hi : ((o.val+(k+1) : ℕ) : ℤ) = ((o.val+k : ℕ) : ℤ)+1 := by push_cast; ring
   dsimp only [actualOwnerLift]
   rw [hi]
   have h := D.ownerArcChart.gap_eq ((o.val+k : ℕ) : ℤ)
   rw [D.b14_owner_lift_index hB] at h
-  dsimp only [ownerArcChart,RadialStrictVoronoiCover.arc] at h ⊢
+  dsimp only [ownerArcChart,Energy.Analytic.RadialStrictVoronoiCover.arc] at h ⊢
   linarith only [h]
 
 theorem original_owner_pair_lens (hB : D.B = 14) (o : Fin D.B)
     (f : D.Face) (s : Fin D.m)
     (h₀ : D.boundary.owner o ∈ f.val)
     (h₁ : D.boundary.owner (finRotate D.B o) ∈ f.val) (hs : s ∈ f.val)
-    (hlarge : (gapCap : ℝ) ≤ D.arc o+D.arc (finRotate D.B o)) :
-    0 ≤ 1-(radialT U ((D.arc o+D.arc (finRotate D.B o))/2)*
-      Real.sin (Real.pi*(D.arc o+D.arc (finRotate D.B o)-(gapCap : ℝ))))^2 ∧
-    1/U-1-2*Real.sqrt (1-(radialT U ((D.arc o+D.arc (finRotate D.B o))/2)*
-      Real.sin (Real.pi*(D.arc o+D.arc (finRotate D.B o)-(gapCap : ℝ))))^2) ≤
+    (hlarge : (gapCap : ℝ) ≤ (Energy.Analytic.RadialStrictVoronoiCover.arc D) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (finRotate D.B o)) :
+    0 ≤ 1-(radialT U (((Energy.Analytic.RadialStrictVoronoiCover.arc D) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (finRotate D.B o))/2)*
+      Real.sin (Real.pi*((Energy.Analytic.RadialStrictVoronoiCover.arc D) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (finRotate D.B o)-(gapCap : ℝ))))^2 ∧
+    1/U-1-2*Real.sqrt (1-(radialT U (((Energy.Analytic.RadialStrictVoronoiCover.arc D) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (finRotate D.B o))/2)*
+      Real.sin (Real.pi*((Energy.Analytic.RadialStrictVoronoiCover.arc D) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (finRotate D.B o)-(gapCap : ℝ))))^2) ≤
       length (D.center s)/U := by
   let lo := D.actualOwnerLift (o.val : ℤ)
   let hi := D.actualOwnerLift ((o.val+2 : ℕ) : ℤ)
   have hgap₀ := D.b14_actual_owner_lift_gap hB o 0
   have hgap₁ := D.b14_actual_owner_lift_gap hB o 1
-  have hspan : hi-lo = D.arc o+D.arc (finRotate D.B o) := by
+  have hspan : hi-lo = (Energy.Analytic.RadialStrictVoronoiCover.arc D) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (finRotate D.B o) := by
     simp only [advance,Function.iterate_zero_apply,Function.iterate_one,
       Nat.add_zero,Nat.reduceAdd] at hgap₀ hgap₁
     dsimp only [lo,hi]
@@ -80,7 +84,7 @@ theorem original_owner_pair_lens (hB : D.B = 14) (o : Fin D.B)
       (D.center (D.boundary.owner (finRotate D.B o))) ≤ U^2 := by
     have h := (cell_distance_le D.covering (D.boundary.switch_cells o).2).trans hrU
     simpa only [D.boundary.next_eq_finRotate] using h
-  exact Geometry.InternalOwnerLens.shallow_radius_lower
+  exact DiskCovering.N23.Lower.Geometry.InternalOwnerLens.shallow_radius_lower
     (D.physical_arc o) (D.physical_arc (finRotate D.B o)) hspan hlarge hleft hright
     (D.owner_radius_lower o) (D.owner_radius_lower (finRotate D.B o))
     (D.boundary.switch_unit o) hQ₀ hQ₁
@@ -103,7 +107,7 @@ theorem threeStepOwner_next (hq : D.outsideCentral.card = 0) (hc : D.capCount = 
 
 def threeStepInternalArc (hq : D.outsideCentral.card = 0)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i = 3) : ℝ :=
-  D.arc (D.threeStepOwner hq i hi 1)+D.arc (D.threeStepOwner hq i hi 2)
+  (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.threeStepOwner hq i hi 1)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.threeStepOwner hq i hi 2)
 
 theorem three_step_internal_lens (hB : D.B = 14)
     (hq : D.outsideCentral.card = 0) (hc : D.capCount = 0)
@@ -130,4 +134,4 @@ theorem three_step_internal_lens (hB : D.B = 14)
   exact h
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

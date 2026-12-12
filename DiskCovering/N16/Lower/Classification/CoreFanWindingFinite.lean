@@ -8,10 +8,10 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 /-! Only the orientations of the two/three present core fan triangles
 need checking. Edge coefficients must have one consistent ring direction. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
-open DiskCovering.FiniteTriangleFan
-open DiskCovering.FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteTriangleFan
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open Function
 
 def coreFanState4 (a b : Fin 3) : Fin 4 → Fin 3 := ![a,0,b,0]
@@ -76,4 +76,4 @@ theorem coreFanState5_eq (state : Fin 10 → Fin 3)
   funext j
   fin_cases j <;> simp [coreFanState5,h1,h2,h4,h6,h7,h8,h9]
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

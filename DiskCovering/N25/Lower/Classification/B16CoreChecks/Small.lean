@@ -5,8 +5,8 @@ public import DiskCovering.N25.Lower.Classification.B16CoreData
 @[expose] public section
 
 /-! Small actual gates and parametric shard assembly. -/
-namespace DiskCovering.N25.Classification.B16CoreChecks
-open B16CoreModel B16CoreData
+namespace DiskCovering.N25.Lower.Classification.B16CoreChecks
+open DiskCovering.N25.Lower.Classification.B16CoreModel DiskCovering.N25.Lower.Classification.B16CoreData
 
 theorem actual_shape : checkShape actual = true := by decide +kernel
 
@@ -25,4 +25,4 @@ theorem assemble (cert : Certificate) (hs : checkShape cert = true)
     (checkDegree cert 4 && true))))) = true
   rw [h0,h1,h2,h3,h4]
   rfl
-end DiskCovering.N25.Classification.B16CoreChecks
+end DiskCovering.N25.Lower.Classification.B16CoreChecks

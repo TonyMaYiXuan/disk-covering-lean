@@ -5,10 +5,11 @@ meta import DiskCovering.N21.Lower.Classification.SixDisk.Data
 
 @[expose] public section
 
-namespace DiskCovering.N21.SixDisk
+namespace DiskCovering.N21.Lower.Classification.SixDisk
+open Energy.Graph (weightedEnergy)
 
 open scoped BigOperators
-open DiskCovering.Exact.CosineBoxCertificate
+open Energy.Analytic.Exact.CosineBoxCertificate
 
 /-- The trigonometric pool and the closed-domain tree have separate actual
 checks.  This assembled predicate keeps the original semantic boundary. -/
@@ -20,7 +21,7 @@ theorem angleCheck_eq (response : Fin 15 → ℚ) (table : List TrigRow) (tree :
     angleCheck response table tree =
       (tableCheck table && tree.check table (Data.terms response)
         0 Data.budget Data.target Data.initial) := by
-  rw [angleCheck,Tree.checkCached_eq]
+  rw [angleCheck,Energy.Analytic.Exact.CosineBoxCertificate.Tree.checkCached_eq]
 
 noncomputable def angle (d : Fin 5 → ℝ) (i : Fin 6) : ℝ :=
   (i.val : ℝ) * (Data.cap : ℝ) - ∑ h : Fin 5, if h.val < i.val then d h else 0
@@ -31,9 +32,9 @@ noncomputable def point (d : Fin 5 → ℝ) (i : Fin 6) : Point :=
 theorem prefix_difference (d : Fin 5 → ℝ) (i j : Fin 6) (hij : i.val ≤ j.val) :
     (∑ h : Fin 5, if h.val < j.val then d h else 0) -
       (∑ h : Fin 5, if h.val < i.val then d h else 0) =
-      Exact.GapAngleBox.segmentSumR d i.val j.val := by
+      Exact.Interval.GapAngleBox.segmentSumR d i.val j.val := by
   rw [← Finset.sum_sub_distrib]
-  unfold Exact.GapAngleBox.segmentSumR
+  unfold Exact.Interval.GapAngleBox.segmentSumR
   apply Finset.sum_congr rfl
   intro h _
   change ((if h.val < j.val then d h else 0) - (if h.val < i.val then d h else 0)) =
@@ -53,7 +54,7 @@ theorem phase_identity (response : Fin 15 → ℚ) (d : Fin 5 → ℝ) (k : Fin 
     angle d (Data.pairs k).2 - angle d (Data.pairs k).1 =
       (Data.terms response k).phase d := by
   have hp := prefix_difference d (Data.pairs k).1 (Data.pairs k).2 (pairs_order k)
-  unfold angle Term.phase Data.terms
+  unfold angle Energy.Analytic.Exact.CosineBoxCertificate.Term.phase Data.terms
   push_cast
   rw [Nat.cast_sub (pairs_order k)]
   linarith [hp]
@@ -113,9 +114,9 @@ theorem network_not_realizable {n r : ℕ} (network : Residual.Network.Certifica
     False := by
   have hupper := Residual.Network.sound network hnetwork z (ρ ^ 2) hrods
   have hlow := angle_lower response table tree hc d hd hs
-  have heq : Energy.networkEnergy (Residual.Network.castMat network.lower) z =
+  have heq : Energy.Graph.networkEnergy (Residual.Network.castMat network.lower) z =
       weightedEnergy Data.pairs (fun k => (response k : ℝ)) (point d) := by
-    rw [hlower,Residual.Network.edgeMatrix_cast,Energy.networkEnergy_edgeNetwork]
+    rw [hlower,Residual.Network.edgeMatrix_cast,Energy.Graph.networkEnergy_edgeNetwork]
     unfold weightedEnergy
     apply Finset.sum_congr rfl
     intro k _
@@ -127,4 +128,4 @@ theorem network_not_realizable {n r : ℕ} (network : Residual.Network.Certifica
       _ = (25 : ℝ) / 81 := by norm_num
   exact (not_lt_of_ge hsquare) (hlow.trans_le hupper)
 
-end DiskCovering.N21.SixDisk
+end DiskCovering.N21.Lower.Classification.SixDisk

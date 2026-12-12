@@ -6,9 +6,12 @@ public import DiskCovering.Energy.Analytic.RadialEndpointCapacity
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Envelope
+namespace DiskCovering.N26.Lower.Residual.Star.Envelope
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length)
+open Geometry.Radial (sqDist_swap)
 
-open _root_.DiskCovering.Interval Radical RelativeBoundaryAngle RadialEndpointCapacity TriangleCapacity VectorAngle
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical Geometry.Wheel.RelativeBoundaryAngle Energy.Analytic.RadialEndpointCapacity Energy.Analytic.TriangleCapacity Geometry.Basic.VectorAngle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -146,4 +149,4 @@ theorem endpointUp_sound {o t : Bounds} (ho : 2<o.lo) (ht : 1<t.lo)
         (by simpa only [Rat.cast_sub,Rat.cast_one] using radiusCap_sound (show (1:ℚ)<o.lo-1 by linarith))
 
 end
-end DiskCovering.N26.Residual.Star.Envelope
+end DiskCovering.N26.Lower.Residual.Star.Envelope

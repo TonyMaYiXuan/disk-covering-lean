@@ -7,7 +7,8 @@ public import DiskCovering.N16.Root.RectangleContraction
 @[expose] public section
 
 namespace DiskCovering.N16.Root
-open Root.Circuit
+open Exact.Root (exists_unique_zero_of_contraction preconditioned)
+open DiskCovering.N16.Root.Circuit Derivatives.Circuit Ranges.Circuit
 open scoped NNReal
 
 noncomputable def rootCenter : Point := (tCenter,RCenter)
@@ -116,7 +117,7 @@ theorem stationary_pair_exists_unique :
 
 end DiskCovering.N16.Root
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Root
 open Root
 
 noncomputable def exactRoot : ExactRoot :=
@@ -124,7 +125,7 @@ noncomputable def exactRoot : ExactRoot :=
   let h := (Classical.choose_spec stationary_pair_exists_unique).1
   ⟨p.1,p.2,h.1,h.2⟩
 
-namespace Root
+section
 
 theorem exactRoot_unique (root : ExactRoot) : root.t = exactRoot.t ∧ root.R = exactRoot.R := by
   have he := (Classical.choose_spec stationary_pair_exists_unique).2 (root.t,root.R)
@@ -132,5 +133,5 @@ theorem exactRoot_unique (root : ExactRoot) : root.t = exactRoot.t ∧ root.R = 
   exact ⟨congrArg Prod.fst he,congrArg Prod.snd he⟩
 
 
-end Root
-end DiskCovering.N16
+end
+end DiskCovering.N16.Root

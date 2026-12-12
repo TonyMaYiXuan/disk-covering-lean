@@ -17,7 +17,7 @@ may subsequently be mapped to repeated physical labels; this is the reason
 the statement also applies to a cut annulus.
 -/
 
-namespace DiskCovering.PolygonTriangulation
+namespace DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation
 
 structure Triangle where
   first : Nat
@@ -614,4 +614,4 @@ theorem mem_enumerate_iff {fuel a b : Nat} (hfuel : b-a ≤ fuel)
     (F : Finset Triangle) : F ∈ enumerate fuel a b ↔ Triangulates a b F :=
   ⟨enumerate_sound fuel a b, fun h => enumerate_complete fuel a b h hfuel⟩
 
-end DiskCovering.PolygonTriangulation
+end DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation

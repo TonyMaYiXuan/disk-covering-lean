@@ -17,7 +17,7 @@ This general theorem is used with 13 coordinates and cap 8467/100000, and can
 also be used for any dimension and any cap.  It makes no geometric assumptions.
 -/
 
-namespace DiskCovering.N21.Candidate.CappedSimplex
+namespace DiskCovering.N21.Lower.Candidate.CappedSimplex
 
 open scoped BigOperators
 
@@ -369,4 +369,4 @@ theorem induction_explicit (c total : ℝ) (m : ℕ) (hc : 0 < c)
   · exact hx
   · exact hs
 
-end DiskCovering.N21.Candidate.CappedSimplex
+end DiskCovering.N21.Lower.Candidate.CappedSimplex

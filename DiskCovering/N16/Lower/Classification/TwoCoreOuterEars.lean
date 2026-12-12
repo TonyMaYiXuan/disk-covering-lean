@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreBBChordEar
 an ear and an ear base has exactly one BBB face.  These results do not assume
 any bound on the number of ears. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -291,4 +292,4 @@ theorem twoCore_non_ear_boundary_actual_BBI (ρ : ℝ) (s : TwoCoreInput ρ)
   exact hclear j hj' hedge
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

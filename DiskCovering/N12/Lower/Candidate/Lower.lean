@@ -10,8 +10,10 @@ public import DiskCovering.N12.Root.SameRoot
 This combines the actual KKT equations, actual interval/Gram data and the
 proved Schur semantics.  It has no certificate-validity or convexity premise. -/
 
-namespace DiskCovering.N12.Candidate
-open DiskCovering.CosinePolynomial
+namespace DiskCovering.N12.Lower.Candidate
+open Root (KKT Params RootBox kktRoot kktRoot_equations kktRoot_in_box kktRoot_radius radius)
+open Energy.Graph (weightedEnergy weightedEnergy_le)
+open Energy.Analytic.CosinePolynomial
 
 theorem candidate_lower (x : Params) (hk : KKT x) (hx : RootBox x)
     (g : Fin 9 → ℝ) (hg : Admissible g) :
@@ -65,4 +67,4 @@ theorem radius_sq_le_candidate_rods (g : Fin 9 → ℝ) (hg : Admissible g)
   simpa only [kktRoot_radius] using
     candidate_rod_lower kktRoot kktRoot_equations kktRoot_in_box g hg p s harcs hrods
 
-end DiskCovering.N12.Candidate
+end DiskCovering.N12.Lower.Candidate

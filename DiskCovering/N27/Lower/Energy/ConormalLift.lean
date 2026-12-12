@@ -10,7 +10,7 @@ the kernel of the structural equations lifts its constrained stationarity
 to ambient stationarity.  The two nonsingularity hypotheses are ordinary
 mathematical hypotheses to be discharged by actual rational residual
 certificates; no small numerical residual is treated as a zero equation. -/
-namespace DiskCovering.ConormalLift
+namespace DiskCovering.N27.Lower.Energy.ConormalLift
 noncomputable section
 open scoped BigOperators Matrix
 
@@ -97,4 +97,4 @@ theorem stationarity_lift
   exact sub_add_cancel _ _
 
 end
-end DiskCovering.ConormalLift
+end DiskCovering.N27.Lower.Energy.ConormalLift

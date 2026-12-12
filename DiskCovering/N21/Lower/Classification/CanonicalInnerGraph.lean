@@ -14,10 +14,11 @@ optional final label is the actual extra origin-covering center.  Real
 three-cliques and original III faces are proved to be the same objects.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiFaceOrientation
-open CentralPatchLink CentralPatchBoundary CentralPatchIncidence
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open Geometry.CentralPatch.CentralPatchLink Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralPatchIncidence
 open scoped BigOperators
 noncomputable section
 
@@ -39,12 +40,12 @@ variable {C} (S : C.InnerSkeleton)
 def size : ℕ := C.cycle.length+if S.hasExtra then 1 else 0
 
 theorem active_of_lt {t : ℕ} (ht : t<S.size) :
-    SmallCorePaths.active C.cycle.length S.hasExtra t=true := by
-  cases he : S.hasExtra <;> simp [size,he,SmallCorePaths.active] at ht ⊢ <;> omega
+    DiskCovering.N21.Lower.Classification.SmallCorePaths.active C.cycle.length S.hasExtra t=true := by
+  cases he : S.hasExtra <;> simp [size,he,DiskCovering.N21.Lower.Classification.SmallCorePaths.active] at ht ⊢ <;> omega
 
 theorem lt_of_active {t : ℕ}
-    (ht : SmallCorePaths.active C.cycle.length S.hasExtra t=true) : t<S.size := by
-  cases he : S.hasExtra <;> simp [size,he,SmallCorePaths.active] at ht ⊢ <;> omega
+    (ht : DiskCovering.N21.Lower.Classification.SmallCorePaths.active C.cycle.length S.hasExtra t=true) : t<S.size := by
+  cases he : S.hasExtra <;> simp [size,he,DiskCovering.N21.Lower.Classification.SmallCorePaths.active] at ht ⊢ <;> omega
 
 def labeling : C.InnerLabeling S.size where
   label := ⟨fun i=>S.label i.val,by
@@ -103,13 +104,13 @@ theorem graph_diagonal (i : Fin n) : L.graph i i=false := by
   intro h
   exact h.1 rfl
 
-def code (f : ↥D.IIIfaces) : Finset (Fin n) :=
+def code (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) : Finset (Fin n) :=
   Finset.univ.filter (fun i=>L.label i∈f.val.val)
 
-@[simp] theorem mem_code (f : ↥D.IIIfaces) (i : Fin n) :
+@[simp] theorem mem_code (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) (i : Fin n) :
     i∈L.code f ↔ L.label i∈f.val.val := by simp [code]
 
-theorem code_image (f : ↥D.IIIfaces) : (L.code f).image L.label=f.val.val := by
+theorem code_image (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) : (L.code f).image L.label=f.val.val := by
   ext v
   constructor
   · intro hv
@@ -120,7 +121,7 @@ theorem code_image (f : ↥D.IIIfaces) : (L.code f).image L.label=f.val.val := b
     obtain ⟨i,rfl⟩ := L.label_surjective hvI
     exact Finset.mem_image.mpr ⟨i,(L.mem_code f i).mpr hv,rfl⟩
 
-theorem code_card (f : ↥D.IIIfaces) : (L.code f).card=3 := by
+theorem code_card (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) : (L.code f).card=3 := by
   have hc := congrArg Finset.card (L.code_image f)
   rw [Finset.card_image_of_injective _ L.label.injective] at hc
   exact hc.trans f.val.card
@@ -134,7 +135,7 @@ theorem code_injective : Function.Injective L.code := by
 def faceFamily : Finset (Finset (Fin n)) :=
   Finset.univ.image L.code
 
-theorem faceFamily_card : L.faceFamily.card=D.IIIfaces.card := by
+theorem faceFamily_card : L.faceFamily.card=(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).card := by
   rw [faceFamily,Finset.card_image_of_injective _ L.code_injective]
   simp
 
@@ -174,9 +175,9 @@ theorem mem_faceFamily (T : Finset (Fin n)) :
       (hpair _ (ht 1) _ (ht 2) (t.injective.ne (by decide)))
     have hca := (L.graph_iff (t 2) (t 0)).mp
       (hpair _ (ht 2) _ (ht 0) (t.injective.ne (by decide)))
-    obtain ⟨f,hf⟩ := VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
+    obtain ⟨f,hf⟩ := Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
       D.normalizedCover D.prepared.private_points hab hbc hca
-    have hfI : f∈D.IIIfaces := by
+    have hfI : f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) := by
       apply (D.mem_IIIfaces_iff_subset f).mpr
       rw [hf]
       simp only [Finset.insert_subset_iff,Finset.singleton_subset_iff]
@@ -186,13 +187,13 @@ theorem mem_faceFamily (T : Finset (Fin n)) :
     rw [L.mem_code,hf,hT]
     simp only [Finset.mem_insert,Finset.mem_singleton,L.label.injective.eq_iff]
 
-theorem faceFamily_eq_triangles : L.faceFamily=SmallInnerGraph.triangles L.graph := by
+theorem faceFamily_eq_triangles : L.faceFamily=DiskCovering.N21.Lower.Classification.SmallInnerGraph.triangles L.graph := by
   ext T
   rw [L.mem_faceFamily]
-  simp [SmallInnerGraph.triangles,Finset.mem_powersetCard]
+  simp [DiskCovering.N21.Lower.Classification.SmallInnerGraph.triangles,Finset.mem_powersetCard]
 
 theorem face_of_mem {T : Finset (Fin n)} (hT : T∈L.faceFamily) :
-    ∃ f : D.Face, f∈D.IIIfaces ∧ f.val=T.image L.label := by
+    ∃ f : D.Face, f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) ∧ f.val=T.image L.label := by
   obtain ⟨f,_,hf⟩ := Finset.mem_image.mp hT
   exact ⟨f.val,f.property,by rw [← hf]; exact (L.code_image f).symm⟩
 
@@ -233,7 +234,7 @@ theorem graph_cycle (i : Fin C.cycle.length) :
     L.graph (L.ring i) (L.ring (finRotate C.cycle.length i))=true := by
   apply (L.graph_iff _ _).mpr
   rw [L.ring_eq,L.ring_eq]
-  exact D.IIIboundary_actual_edge _ (C.cycle.edge_mem i)
+  exact (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem i)
 
 /-- The boundary condition in finite classification retains the actual
 orientation of the selected physical cycle, including its seam. -/
@@ -249,14 +250,14 @@ theorem boundary_dir_iff (i j : Fin n) :
     have hj : j=L.ring (finRotate C.cycle.length q) := L.label.injective (by
       rw [L.ring_eq]
       exact (congrArg Prod.snd hq).symm)
-    rw [hi,hj,L.ring_val,L.ring_val,FiniteDirectedCycles.finRotate_val]
+    rw [hi,hj,L.ring_val,L.ring_val,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     exact ⟨q.isLt,rfl⟩
   · rintro ⟨hi,hj⟩
     let q : Fin C.cycle.length := ⟨i.val,hi⟩
     have hqi : L.ring q=i := Fin.ext (L.ring_val q)
     have hqj : L.ring (finRotate C.cycle.length q)=j := by
       apply Fin.ext
-      rw [L.ring_val,FiniteDirectedCycles.finRotate_val]
+      rw [L.ring_val,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       exact hj.symm
     apply Finset.mem_image.mpr
     refine ⟨q,Finset.mem_univ _,?_⟩
@@ -269,7 +270,7 @@ theorem common_neighbor_count (hR : R≤(upperRadius : ℝ))
       if (i.val<C.cycle.length ∧ j.val=(i.val+1)%C.cycle.length) ∨
         (j.val<C.cycle.length ∧ i.val=(j.val+1)%C.cycle.length) then 1 else 2 := by
   have hadj := (L.graph_iff i j).mp hij
-  have heq := InducedTriangleIncidence.common_neighbors_card
+  have heq := Geometry.Rod.InducedTriangleIncidence.common_neighbors_card
     D.normalizedCover D.prepared.private_points D.interiorSites L.label L.image hadj
   simp_rw [← L.graph_iff] at heq
   rw [heq]
@@ -282,10 +283,10 @@ theorem common_neighbor_count (hR : R≤(upperRadius : ℝ))
   simp only [L.boundary_dir_iff]
 
 theorem graph_link_connected (hR : R≤(upperRadius : ℝ))
-    (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) : SmallInnerGraph.LinkConnected L.graph := by
+    (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) : DiskCovering.N21.Lower.Classification.SmallInnerGraph.LinkConnected L.graph := by
   intro v T hTN hTne hTproper
   obtain ⟨a,ha⟩ := hTne
-  have hbExists : ∃ b∈SmallInnerGraph.neighbors L.graph v, b∉T := by
+  have hbExists : ∃ b∈DiskCovering.N21.Lower.Classification.SmallInnerGraph.neighbors L.graph v, b∉T := by
     by_contra! hn
     apply hTproper
     exact Finset.Subset.antisymm hTN hn
@@ -304,7 +305,7 @@ theorem graph_link_connected (hR : R≤(upperRadius : ℝ))
     obtain ⟨j,hjy⟩ := L.label_surjective (hfI hyf)
     by_cases hj : j∈T
     · exact Finset.mem_image.mpr ⟨j,hj,hjy⟩
-    have hjN : j∈SmallInnerGraph.neighbors L.graph v := by
+    have hjN : j∈DiskCovering.N21.Lower.Classification.SmallInnerGraph.neighbors L.graph v := by
       apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_univ _,(L.graph_iff v j).mpr ?_⟩
       rw [hjy]
@@ -325,14 +326,14 @@ theorem graph_link_connected (hR : R≤(upperRadius : ℝ))
   exact hbT (L.label.injective hjb ▸ hj)
 
 /-- The orientation of each actual face transported by the same label map. -/
-def positiveCode (f : ↥D.IIIfaces) : Finset (Fin n×Fin n) :=
+def positiveCode (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) : Finset (Fin n×Fin n) :=
   Finset.univ.filter fun e=>(L.label e.1,L.label e.2)∈f.val.positiveEdges
 
-@[simp] theorem mem_positiveCode (f : ↥D.IIIfaces) (i j : Fin n) :
+@[simp] theorem mem_positiveCode (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) (i j : Fin n) :
     (i,j)∈L.positiveCode f ↔ (L.label i,L.label j)∈f.val.positiveEdges := by
   simp [positiveCode]
 
-theorem positiveCode_triangle (f : ↥D.IIIfaces) :
+theorem positiveCode_triangle (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) :
     ∃ a b c : Fin n, a≠b ∧ b≠c ∧ a≠c ∧
       L.code f={a,b,c} ∧ L.positiveCode f={(a,b),(b,c),(c,a)} := by
   have hfI := (D.mem_IIIfaces_iff_subset f.val).mp f.property
@@ -346,7 +347,7 @@ theorem positiveCode_triangle (f : ↥D.IIIfaces) :
   refine ⟨a,b,c,hab,hbc,hac,?_,?_⟩
   · have hv : f.val.val={L.label a,L.label b,L.label c} := by
       rw [ha,hb,hc]
-      exact ActualFace.eq_three_members f.val hp.1 hp.2.2.1 hp.2.1
+      exact DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members f.val hp.1 hp.2.2.1 hp.2.1
         hp.2.2.2.1 hp.2.2.2.2.1 hp.2.2.2.2.2
     ext i
     rw [L.mem_code,hv]
@@ -354,7 +355,7 @@ theorem positiveCode_triangle (f : ↥D.IIIfaces) :
   · ext e
     rcases e with ⟨i,j⟩
     rw [L.mem_positiveCode]
-    simp only [VoronoiFace.positiveEdges,← ha,← hb,← hc,
+    simp only [Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges,← ha,← hb,← hc,
       Finset.mem_insert,Finset.mem_singleton,Prod.mk.injEq,L.label.injective.eq_iff]
 
 /-- Integral boundary cancellation on the full original III face family.
@@ -362,10 +363,10 @@ This is the orientability premise of the finite graph checker, before its
 two choices per sorted triangle are encoded as a subset. -/
 theorem positiveCode_boundary (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) (i j : Fin n) :
-    (∑ f : ↥D.IIIfaces,
+    (∑ f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D),
       ((if (i,j)∈L.positiveCode f then (1 : ℤ) else 0)-
        (if (j,i)∈L.positiveCode f then (1 : ℤ) else 0))) =
-        SmallInnerGraph.boundaryTarget C.cycle.length i j := by
+        DiskCovering.N21.Lower.Classification.SmallInnerGraph.boundaryTarget C.cycle.length i j := by
   let w : Fin D.m×Fin D.m→ℤ := fun e=>
     (if e=(L.label i,L.label j) then 1 else 0)-
       (if e=(L.label j,L.label i) then 1 else 0)
@@ -374,61 +375,61 @@ theorem positiveCode_boundary (hR : R≤(upperRadius : ℝ))
     dsimp [w]
     simp only [Prod.mk.injEq,and_comm]
     ring
-  have h := FiniteFaceCochains.directed_boundary_sum_group
-    D.prepared.general_position D.IIIfaces w hw
+  have h := Geometry.FiniteComplex.FiniteFaceCochains.directed_boundary_sum_group
+    D.prepared.general_position (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) w hw
   have hface (f : D.Face) :
       (∑ e∈f.positiveEdges,w e)=
         (if (L.label i,L.label j)∈f.positiveEdges then (1 : ℤ) else 0)-
         (if (L.label j,L.label i)∈f.positiveEdges then (1 : ℤ) else 0) := by
     simp [w,Finset.sum_sub_distrib]
   simp_rw [hface] at h
-  have hleft : (∑ e∈actualDirectedBoundary D.IIIfaces,w e)=
-      SmallInnerGraph.boundaryTarget C.cycle.length i j := by
-    change (∑ e∈D.IIIboundary,w e)=_
+  have hleft : (∑ e∈actualDirectedBoundary (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D),w e)=
+      DiskCovering.N21.Lower.Classification.SmallInnerGraph.boundaryTarget C.cycle.length i j := by
+    change (∑ e∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D),w e)=_
     conv_lhs => rw [C.inner_patch_complete hR hB]
     simp only [w,Finset.sum_sub_distrib]
     simp only [Finset.sum_ite_eq']
-    simp only [L.boundary_dir_iff, SmallInnerGraph.boundaryTarget,
-      SmallInnerGraph.boundaryDir]
+    simp only [L.boundary_dir_iff, DiskCovering.N21.Lower.Classification.SmallInnerGraph.boundaryTarget,
+      DiskCovering.N21.Lower.Classification.SmallInnerGraph.boundaryDir]
   rw [hleft] at h
-  rw [← Finset.sum_attach D.IIIfaces] at h
+  rw [← Finset.sum_attach (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)] at h
   simpa only [Finset.attach_eq_univ, L.mem_positiveCode] using h.symm
 
 theorem graph_oriented (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) (hn : n≤9) :
-    SmallInnerGraph.Oriented C.cycle.length L.graph := by
+    DiskCovering.N21.Lower.Classification.SmallInnerGraph.Oriented C.cycle.length L.graph := by
   classical
-  have choose_sign (f : ↥D.IIIfaces) : ∃ sign : Bool, ∀ i j : Fin n,
+  have choose_sign (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) : ∃ sign : Bool, ∀ i j : Fin n,
       ((if (i,j)∈L.positiveCode f then (1 : ℤ) else 0)-
         (if (j,i)∈L.positiveCode f then (1 : ℤ) else 0)) =
-          if sign then SmallInnerGraph.coeff (L.code f) i j
-            else -SmallInnerGraph.coeff (L.code f) i j := by
+          if sign then DiskCovering.N21.Lower.Classification.SmallInnerGraph.coeff (L.code f) i j
+            else -DiskCovering.N21.Lower.Classification.SmallInnerGraph.coeff (L.code f) i j := by
     obtain ⟨a,b,c,hab,hbc,hac,hcode,hpositive⟩ := L.positiveCode_triangle f
-    obtain ⟨sign,hsgn⟩ := SmallInnerGraph.triangle_cycle_coeff hn a b c hab hbc hac.symm
+    obtain ⟨sign,hsgn⟩ := DiskCovering.N21.Lower.Classification.SmallInnerGraph.triangle_cycle_coeff hn a b c hab hbc hac.symm
     exact ⟨sign,by intro i j; simpa only [hcode,hpositive] using hsgn i j⟩
-  let sign : ↥D.IIIfaces→Bool := fun f=>Classical.choose (choose_sign f)
-  have hsign (f : ↥D.IIIfaces) := Classical.choose_spec (choose_sign f)
+  let sign : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)→Bool := fun f=>Classical.choose (choose_sign f)
+  have hsign (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) := Classical.choose_spec (choose_sign f)
   let S : Finset (Finset (Fin n)) :=
-    (Finset.univ.filter (fun f : ↥D.IIIfaces=>sign f=true)).image L.code
-  have hS : S⊆SmallInnerGraph.triangles L.graph := by
+    (Finset.univ.filter (fun f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)=>sign f=true)).image L.code
+  have hS : S⊆DiskCovering.N21.Lower.Classification.SmallInnerGraph.triangles L.graph := by
     intro T hT
     obtain ⟨f,_,rfl⟩ := Finset.mem_image.mp hT
     rw [← L.faceFamily_eq_triangles]
     exact Finset.mem_image.mpr ⟨f,Finset.mem_univ _,rfl⟩
-  have hmem (f : ↥D.IIIfaces) : L.code f∈S ↔ sign f=true := by
+  have hmem (f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) : L.code f∈S ↔ sign f=true := by
     simp [S,L.code_injective.eq_iff]
   refine ⟨S,Finset.mem_powerset.mpr hS,?_⟩
   intro i j
   calc
-    (∑ T∈SmallInnerGraph.triangles L.graph,
-        if T∈S then SmallInnerGraph.coeff T i j else -SmallInnerGraph.coeff T i j) =
-      ∑ f : ↥D.IIIfaces,
-        if sign f then SmallInnerGraph.coeff (L.code f) i j
-          else -SmallInnerGraph.coeff (L.code f) i j := by
+    (∑ T∈DiskCovering.N21.Lower.Classification.SmallInnerGraph.triangles L.graph,
+        if T∈S then DiskCovering.N21.Lower.Classification.SmallInnerGraph.coeff T i j else -DiskCovering.N21.Lower.Classification.SmallInnerGraph.coeff T i j) =
+      ∑ f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D),
+        if sign f then DiskCovering.N21.Lower.Classification.SmallInnerGraph.coeff (L.code f) i j
+          else -DiskCovering.N21.Lower.Classification.SmallInnerGraph.coeff (L.code f) i j := by
         rw [← L.faceFamily_eq_triangles,faceFamily,
           Finset.sum_image L.code_injective.injOn]
         simp only [hmem]
-    _ = ∑ f : ↥D.IIIfaces,
+    _ = ∑ f : ↥(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D),
         ((if (i,j)∈L.positiveCode f then (1 : ℤ) else 0)-
           (if (j,i)∈L.positiveCode f then (1 : ℤ) else 0)) := by
         apply Finset.sum_congr rfl
@@ -439,14 +440,14 @@ theorem graph_oriented (hR : R≤(upperRadius : ℝ))
 theorem graph_valid (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) (hn : n≤9) (extra : Bool)
     (hextra : extra=true → ∀ v : Fin n, v.val=C.cycle.length →
-      2≤(SmallInnerGraph.neighbors L.graph v).card) :
-    SmallInnerGraph.Valid C.cycle.length extra L.graph where
+      2≤(DiskCovering.N21.Lower.Classification.SmallInnerGraph.neighbors L.graph v).card) :
+    DiskCovering.N21.Lower.Classification.SmallInnerGraph.Valid C.cycle.length extra L.graph where
   symm:=L.graph_symm
   loop:=L.graph_diagonal
   boundary:=by
     intro i j hij
     apply (L.graph_iff i j).mpr
-    exact D.IIIboundary_actual_edge _
+    exact (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _
       (C.cycle.edges_subset ((L.boundary_dir_iff i j).mpr hij))
   degree:=by
     intro i j hij
@@ -464,11 +465,11 @@ variable {C} (S : C.InnerSkeleton)
 theorem size_eq_interior : S.size=D.I := by
   have hh := congrArg Finset.card S.labeling.image
   rw [Finset.card_image_of_injective _ S.labeling.label.injective] at hh
-  simpa [StrictVoronoiCover.I] using hh
+  simpa [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.I] using hh
 
 theorem extra_degree (he : S.hasExtra=true) (v : Fin S.size)
     (hv : v.val=C.cycle.length) :
-    2≤(SmallInnerGraph.neighbors S.labeling.graph v).card := by
+    2≤(DiskCovering.N21.Lower.Classification.SmallInnerGraph.neighbors S.labeling.graph v).card := by
   have hphys : S.labeling.label v=S.extra := by
     change S.label v.val=S.extra
     rw [hv,S.label_extra]
@@ -481,15 +482,15 @@ theorem extra_degree (he : S.hasExtra=true) (v : Fin S.size)
     rw [hphys,S.labeling.ring_eq]
     exact S.adjacent_right he
   have hne := S.labeling.ring.injective.ne S.distinct
-  have hh : 1<(SmallInnerGraph.neighbors S.labeling.graph v).card :=
-    Finset.one_lt_card.mpr ⟨S.labeling.ring S.left,by simp [SmallInnerGraph.neighbors,hleft],
-      S.labeling.ring S.right,by simp [SmallInnerGraph.neighbors,hright],hne⟩
+  have hh : 1<(DiskCovering.N21.Lower.Classification.SmallInnerGraph.neighbors S.labeling.graph v).card :=
+    Finset.one_lt_card.mpr ⟨S.labeling.ring S.left,by simp [DiskCovering.N21.Lower.Classification.SmallInnerGraph.neighbors,hleft],
+      S.labeling.ring S.right,by simp [DiskCovering.N21.Lower.Classification.SmallInnerGraph.neighbors,hright],hne⟩
   omega
 
 theorem actual_graph_valid (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14)
     (hsize : C.cycle.length=6 ∨ C.cycle.length=7 ∨ C.cycle.length=8) :
-    SmallInnerGraph.Valid C.cycle.length S.hasExtra S.labeling.graph := by
+    DiskCovering.N21.Lower.Classification.SmallInnerGraph.Valid C.cycle.length S.hasExtra S.labeling.graph := by
   have hn : S.size≤9 := by
     dsimp [size]
     cases S.hasExtra <;> simp <;> omega
@@ -498,4 +499,4 @@ theorem actual_graph_valid (hR : R≤(upperRadius : ℝ))
 end InnerSkeleton
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

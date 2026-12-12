@@ -15,9 +15,10 @@ an angular sum in `2*pi*ℤ`: normalized complex directions telescope in the
 finite product.  This is independent of polygonal Jordan theory.
 -/
 
-namespace DiskCovering.AngularHolonomy
+namespace DiskCovering.Geometry.Rod.AngularHolonomy
+open DiskCovering.Geometry.Basic (blend cross dot length length_sq sqDist_pos sqNorm vadd vsmul vsub)
 
-open VectorAngle
+open Basic.VectorAngle
 open scoped BigOperators Topology
 noncomputable section
 
@@ -77,7 +78,7 @@ theorem angle_zero_of_segment_avoids {a b z : Point}
   have hLv := length_pos_of_ne_origin hv0
   have hL := mul_pos hLu hLv
   have hgram : (dot u v)^2 = (length u * length v)^2 := by
-    have h := WheelTriangleGeometry.cross_sq_add_dot_sq u v
+    have h := Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq u v
     change cross u v = 0 at hcross
     rw [hcross] at h
     norm_num only [zero_pow, zero_add] at h
@@ -298,4 +299,4 @@ theorem continuousAt_signedAngle {X : Type*} [TopologicalSpace X]
     exact signedAngle_of_pos hy
 
 end
-end DiskCovering.AngularHolonomy
+end DiskCovering.Geometry.Rod.AngularHolonomy

@@ -1,12 +1,12 @@
 module
 
-public import DiskCovering.N24.Lower.B16.PhaseCells.Block000
+public import DiskCovering.N24.Lower.B16.PhaseCells
 public import DiskCovering.N24.Lower.B16.PhaseGrid
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhaseGrids
-def rows : List PhaseAffine.Cell := PhaseCells.Block000.rows ++
+namespace DiskCovering.N24.Lower.B16.PhaseGrids
+def rows : List DiskCovering.N24.Lower.B16.PhaseAffine.Cell := PhaseCells.Block000.rows ++
     PhaseCells.Block001.rows ++
     PhaseCells.Block002.rows ++
     PhaseCells.Block003.rows ++
@@ -47,7 +47,7 @@ def rows : List PhaseAffine.Cell := PhaseCells.Block000.rows ++
     PhaseCells.Block038.rows ++
     PhaseCells.Block039.rows ++
     []
-theorem all_accepted : rows.all PhaseAffine.check=true := by
+theorem all_accepted : rows.all DiskCovering.N24.Lower.B16.PhaseAffine.check=true := by
   simp only [rows,List.all_append,List.all_nil,PhaseCells.Block000.accepted,
     PhaseCells.Block001.accepted,
     PhaseCells.Block002.accepted,
@@ -88,4 +88,4 @@ theorem all_accepted : rows.all PhaseAffine.check=true := by
     PhaseCells.Block037.accepted,
     PhaseCells.Block038.accepted,
     PhaseCells.Block039.accepted,Bool.true_and]
-end DiskCovering.N24.B16.PhaseGrids
+end DiskCovering.N24.Lower.B16.PhaseGrids

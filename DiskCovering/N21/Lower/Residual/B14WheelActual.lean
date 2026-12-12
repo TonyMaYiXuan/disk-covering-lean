@@ -9,10 +9,12 @@ meta import DiskCovering.N21.Lower.Residual.B14CodecChecks
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B14WheelActual
+namespace DiskCovering.N21.Lower.Residual.B14WheelActual
+open Energy.Graph (weightedEnergy)
+open Geometry.Basic (length)
 
 open scoped BigOperators
-open B14WheelData
+open DiskCovering.N21.Lower.Residual.B14WheelData
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -49,16 +51,16 @@ theorem raw_rods_in_range : ∀ (j : Fin 12)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem easy_network_check : ∀ j : Fin 9,
-    Network.check (networkCertificate (easyActual j)) = true := by native_decide
+    DiskCovering.N21.Lower.Residual.Network.check (networkCertificate (easyActual j)) = true := by native_decide
 
 theorem easy_response_nonneg : ∀ (j : Fin 9) k, 0 ≤ (easy j).response k := by
   intro j k
-  unfold Source.response
+  unfold B14WheelData.Source.response
   positivity
 
 def easyQuadraticCheck (j : Fin 9) : Bool :=
   let nums := (easy j).responseNumerators
-  B14Common.integerCheck (fun k => nums.getD k.val 0)
+  DiskCovering.N21.Lower.Residual.B14Common.integerCheck (fun k => nums.getD k.val 0)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -66,8 +68,8 @@ theorem easy_quadratic_check : ∀ j : Fin 9,
     easyQuadraticCheck j = true := by native_decide
 
 def easyCheck (j : Fin 9) : Bool :=
-  Network.check (networkCertificate (easyActual j)) &&
-    AngleEnergy.checkTaylor (B14Common.angles (easy j).response) &&
+  DiskCovering.N21.Lower.Residual.Network.check (networkCertificate (easyActual j)) &&
+    DiskCovering.N21.Lower.Residual.AngleEnergy.checkTaylor (DiskCovering.N21.Lower.Residual.B14Common.angles (easy j).response) &&
       easyQuadraticCheck j
 
 /-- The nine sources reuse the one complete B14 Taylor-shape proof. -/
@@ -75,12 +77,12 @@ theorem actual_easy_check (j : Fin 9) :
     easyCheck j = true := by
   apply Bool.and_eq_true_iff.mpr
   refine ⟨Bool.and_eq_true_iff.mpr ⟨easy_network_check j,?_⟩,easy_quadratic_check j⟩
-  exact B14Common.taylor_check _ (easy_response_nonneg j)
+  exact DiskCovering.N21.Lower.Residual.B14Common.taylor_check _ (easy_response_nonneg j)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem actual_strong_check : ∀ j : Fin 3,
-    WholeArcEnergy.certificateCheck deficitCap
+    DiskCovering.N21.Lower.Residual.WholeArcEnergy.certificateCheck deficitCap
       (makeCertificate (strong j) (strongAngles j)) (witnessOf (strong j)) = true := by
   native_decide
 
@@ -127,97 +129,97 @@ theorem facet_nonneg (x : Fin 14 → ℝ)
     split_ifs <;> norm_num
 
 private theorem easy_sound (s : Source)
-    (hnetwork : Network.check (networkCertificate
-      (makeCertificate s (B14Common.angles s.response))) = true)
-    (hquadratic : B14Common.integerCheck (fun k => s.responseNumerators.getD k.val 0) = true) (x : Fin 14 → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (CappedMatrix.cap : ℝ))
+    (hnetwork : DiskCovering.N21.Lower.Residual.Network.check (networkCertificate
+      (makeCertificate s (DiskCovering.N21.Lower.Residual.B14Common.angles s.response))) = true)
+    (hquadratic : DiskCovering.N21.Lower.Residual.B14Common.integerCheck (fun k => s.responseNumerators.getD k.val 0) = true) (x : Fin 14 → ℝ)
+    (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (DiskCovering.N21.Lower.Residual.CappedMatrix.cap : ℝ))
     (hs : ∑ i, x i = 1) (z : Fin s.nodes → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
-      sqDist (z (s.anchor (B14Common.pairs k).1))
-        (z (s.anchor (B14Common.pairs k).2)) =
-      sqDist (AngleEnergy.point (B14Common.angles s.response) x (B14Common.pairs k).1)
-        (AngleEnergy.point (B14Common.angles s.response) x (B14Common.pairs k).2))
+      sqDist (z (s.anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1))
+        (z (s.anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2)) =
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles s.response) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles s.response) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2))
     (hrods : ∀ k, sqDist (z (s.rods k).1) (z (s.rods k).2) ≤ ρ ^ 2) :
     False := by
-  have hupper := Network.sound (networkCertificate (makeCertificate s (B14Common.angles s.response))) hnetwork
+  have hupper := DiskCovering.N21.Lower.Residual.Network.sound (networkCertificate (makeCertificate s (DiskCovering.N21.Lower.Residual.B14Common.angles s.response))) hnetwork
     z (ρ ^ 2) hrods
-  have hlower := B14Common.integerCheck_sound
+  have hlower := DiskCovering.N21.Lower.Residual.B14Common.integerCheck_sound
     (fun k => s.responseNumerators.getD k.val 0) hquadratic x hx hc hs
-  have heq : Energy.networkEnergy (Network.castMat (networkCertificate (makeCertificate s (B14Common.angles s.response))).lower) z =
-      weightedEnergy B14Common.pairs (fun k => (s.response k : ℝ))
-        (AngleEnergy.point (B14Common.angles s.response) x) := by
-    change Energy.networkEnergy
-      (Network.castMat (Network.edgeMatrix (anchorPairs (makeCertificate s (B14Common.angles s.response)))
+  have heq : Energy.Graph.networkEnergy (DiskCovering.N21.Lower.Residual.Network.castMat (networkCertificate (makeCertificate s (DiskCovering.N21.Lower.Residual.B14Common.angles s.response))).lower) z =
+      weightedEnergy DiskCovering.N21.Lower.Residual.B14Common.pairs (fun k => (s.response k : ℝ))
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles s.response) x) := by
+    change Energy.Graph.networkEnergy
+      (DiskCovering.N21.Lower.Residual.Network.castMat (DiskCovering.N21.Lower.Residual.Network.edgeMatrix (anchorPairs (makeCertificate s (DiskCovering.N21.Lower.Residual.B14Common.angles s.response)))
         s.response)) z = _
-    rw [Network.edgeMatrix_cast, Energy.networkEnergy_edgeNetwork]
+    rw [DiskCovering.N21.Lower.Residual.Network.edgeMatrix_cast, Energy.Graph.networkEnergy_edgeNetwork]
     unfold weightedEnergy
     apply Finset.sum_congr rfl
     intro k _
-    rw [show (anchorPairs (makeCertificate s (B14Common.angles s.response)) k).1 =
-      s.anchor (B14Common.pairs k).1 from rfl,
-      show (anchorPairs (makeCertificate s (B14Common.angles s.response)) k).2 =
-        s.anchor (B14Common.pairs k).2 from rfl, hanchor k]
+    rw [show (anchorPairs (makeCertificate s (DiskCovering.N21.Lower.Residual.B14Common.angles s.response)) k).1 =
+      s.anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1 from rfl,
+      show (anchorPairs (makeCertificate s (DiskCovering.N21.Lower.Residual.B14Common.angles s.response)) k).2 =
+        s.anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2 from rfl, hanchor k]
   rw [heq] at hupper
   have he := hlower.trans_le hupper
-  have hsquare : ρ ^ 2 ≤ ((B14Common.U ^ 2 : ℚ) : ℝ) := by
+  have hsquare : ρ ^ 2 ≤ ((DiskCovering.N21.Lower.Residual.B14Common.U ^ 2 : ℚ) : ℝ) := by
     push_cast
     exact pow_le_pow_left₀ hρ hsmall 2
   exact (not_lt_of_ge hsquare) he
 
 theorem easy_not_realizable (j : Fin 9) (x : Fin 14 → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (CappedMatrix.cap : ℝ))
+    (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (DiskCovering.N21.Lower.Residual.CappedMatrix.cap : ℝ))
     (hs : ∑ i, x i = 1) (z : Fin (easy j).nodes → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
-      sqDist (z ((easy j).anchor (B14Common.pairs k).1))
-        (z ((easy j).anchor (B14Common.pairs k).2)) =
-      sqDist (AngleEnergy.point (B14Common.angles (easy j).response) x (B14Common.pairs k).1)
-        (AngleEnergy.point (B14Common.angles (easy j).response) x (B14Common.pairs k).2))
+      sqDist (z ((easy j).anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1))
+        (z ((easy j).anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2)) =
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles (easy j).response) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles (easy j).response) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2))
     (hrods : ∀ k, sqDist (z ((easy j).rods k).1) (z ((easy j).rods k).2) ≤ ρ ^ 2) :
     False :=
   easy_sound (easy j) (easy_network_check j) (easy_quadratic_check j)
     x hx hc hs z ρ hρ hsmall hanchor hrods
 
-private theorem strong_sound (s : Source) (angles : AngleEnergy.Data 14 14 91)
-    (hcheck : WholeArcEnergy.certificateCheck deficitCap
+private theorem strong_sound (s : Source) (angles : DiskCovering.N21.Lower.Residual.AngleEnergy.Data 14 14 91)
+    (hcheck : DiskCovering.N21.Lower.Residual.WholeArcEnergy.certificateCheck deficitCap
       (makeCertificate s angles) (witnessOf s) = true)
-    (htarget : angles.target = B14Common.U ^ 2)
+    (htarget : angles.target = DiskCovering.N21.Lower.Residual.B14Common.U ^ 2)
     (x : Fin 14 → ℝ) (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (deficitCap : ℝ))
     (hs : ∑ i, x i = 1)
     (z : Fin s.nodes → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
       sqDist (z (s.anchor (angles.pairs k).1)) (z (s.anchor (angles.pairs k).2)) =
-        sqDist (AngleEnergy.point angles x (angles.pairs k).1)
-          (AngleEnergy.point angles x (angles.pairs k).2))
+        sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point angles x (angles.pairs k).1)
+          (DiskCovering.N21.Lower.Residual.AngleEnergy.point angles x (angles.pairs k).2))
     (hrods : ∀ k, sqDist (z (s.rods k).1) (z (s.rods k).2) ≤ ρ ^ 2) :
     False := by
   have hl (k : Fin s.facetProducts.size) : 0 ≤ ∑ i, x i * ((witnessOf s).left k i : ℝ) :=
     facet_nonneg x hx hc hs (s.facetProducts.getD k.val (0, 0, 0)).1
   have hr (k : Fin s.facetProducts.size) : 0 ≤ ∑ i, x i * ((witnessOf s).right k i : ℝ) :=
     facet_nonneg x hx hc hs (s.facetProducts.getD k.val (0, 0, 0)).2.1
-  have he := WholeArcEnergy.certificate_sound deficitCap (makeCertificate s angles) (witnessOf s)
+  have he := DiskCovering.N21.Lower.Residual.WholeArcEnergy.certificate_sound deficitCap (makeCertificate s angles) (witnessOf s)
     hcheck x hx hc hs hl hr z (ρ ^ 2) hanchor hrods
   change (angles.target : ℝ) < ρ ^ 2 at he
   rw [htarget, Rat.cast_pow] at he
   exact (not_lt_of_ge (pow_le_pow_left₀ hρ hsmall 2)) he
 
 private theorem strong_target (j : Fin 3) :
-    (strongAngles j).target = B14Common.U ^ 2 := rfl
+    (strongAngles j).target = DiskCovering.N21.Lower.Residual.B14Common.U ^ 2 := rfl
 
 theorem strong_not_realizable (j : Fin 3) (x : Fin 14 → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (deficitCap : ℝ))
     (hs : ∑ i, x i = 1) (z : Fin (strong j).nodes → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
       sqDist (z ((strong j).anchor ((strongAngles j).pairs k).1))
         (z ((strong j).anchor ((strongAngles j).pairs k).2)) =
-      sqDist (AngleEnergy.point (strongAngles j) x ((strongAngles j).pairs k).1)
-        (AngleEnergy.point (strongAngles j) x ((strongAngles j).pairs k).2))
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (strongAngles j) x ((strongAngles j).pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (strongAngles j) x ((strongAngles j).pairs k).2))
     (hrods : ∀ k, sqDist (z ((strong j).rods k).1) (z ((strong j).rods k).2) ≤ ρ ^ 2) :
     False :=
   strong_sound (strong j) (strongAngles j) (actual_strong_check j) (strong_target j)
     x hx hc hs z ρ hρ hsmall hanchor hrods
 
-end DiskCovering.N21.Residual.B14WheelActual
+end DiskCovering.N21.Lower.Residual.B14WheelActual

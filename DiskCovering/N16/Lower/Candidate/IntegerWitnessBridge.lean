@@ -4,12 +4,12 @@ public import DiskCovering.N16.Lower.Candidate.IntegerInverseWitnessBridge
 
 @[expose] public section
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Lower.Candidate
 
-open DiskCovering.N16.Classification
-namespace Candidate.IntegerWitnessBridge
 
-open Candidate.IntegerBridge
+namespace IntegerWitnessBridge
+
+open DiskCovering.N16.Lower.Candidate.IntegerBridge
 
 /-! Final aggregation layer for the scaled checker.
 
@@ -22,15 +22,15 @@ candidate interface; it still does not establish `HarmonicCertificate`.
 
 set_option maxHeartbeats 0 in
 theorem rationalWitnessFacts_actual :
-    Candidate.Certificate.witnessFacts Candidate.Certificate.actual := by
-  have hw := Candidate.IntegerCertificate.check_sound Candidate.IntegerCertificate.actual_check
+    DiskCovering.N16.Lower.Candidate.Certificate.witnessFacts DiskCovering.N16.Lower.Candidate.Certificate.actual := by
+  have hw := DiskCovering.N16.Lower.Candidate.IntegerCertificate.check_sound DiskCovering.N16.Lower.Candidate.IntegerCertificate.actual_check
   rcases hw with ⟨htop, ⟨hweight, htarget, hinverse, hresponse, hrod⟩⟩
-  have htopRat : Candidate.Certificate.topologyFacts
-      (toRational Candidate.IntegerCertificate.actual) := by
+  have htopRat : DiskCovering.N16.Lower.Candidate.Certificate.topologyFacts
+      (toRational DiskCovering.N16.Lower.Candidate.IntegerCertificate.actual) := by
     rw [toRational_actual]
     decide +kernel
-  have hr : Candidate.Certificate.witnessFacts
-      (toRational Candidate.IntegerCertificate.actual) := by
+  have hr : DiskCovering.N16.Lower.Candidate.Certificate.witnessFacts
+      (toRational DiskCovering.N16.Lower.Candidate.IntegerCertificate.actual) := by
     refine ⟨rfl, htopRat, weightFacts_of_scaled hweight,
       targetFacts_of_scaled htarget,
       inverseFacts_of_scaled_actual hinverse,
@@ -38,5 +38,5 @@ theorem rationalWitnessFacts_actual :
       rodFacts_of_scaled_actual hrod⟩
   simpa only [toRational_actual] using hr
 
-end Candidate.IntegerWitnessBridge
-end DiskCovering.N16
+end IntegerWitnessBridge
+end DiskCovering.N16.Lower.Candidate

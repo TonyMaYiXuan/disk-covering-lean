@@ -13,9 +13,11 @@ degree-two assertion is obtained from the prepared cover, before selecting
 any cap/fan model or finite catalogue entry.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms.MixedFaces
+namespace DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi SupportedCycle FiniteLinkEuler FiniteLinkIncidence
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteLinkIncidence
 open scoped Classical
 noncomputable section
 
@@ -58,7 +60,7 @@ theorem bi_edges_two {m : ℕ} {centers : Fin m → Point} (f : ActualFace cente
     by_cases h1 : Outer centers (f.labels 1) <;>
       by_cases h2 : Outer centers (f.labels 2)
   all_goals simp [h0,h1,h2] at hm
-  all_goals simp [biEdges,ActualFace.linkTriangle,Triangle.edges,
+  all_goals simp [biEdges,SupportedCycle.ActualFace.linkTriangle,Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,
     Finset.filter_insert,Finset.filter_singleton,bi_pair,h0,h1,h2,
     h01,h12,h02,h01.symm,h02.symm]
 
@@ -99,7 +101,7 @@ theorem bi_actual_incidence_two {m : ℕ} {r : ℝ} {centers : Fin m → Point}
   classical
   obtain ⟨b,i,rfl,hb,hi⟩ := he
   have hpair := (f.linkTriangle_edge b i).1 hf
-  have hadj : (UnitDiskVoronoi.actualLinkSkeleton centers).Adj b i :=
+  have hadj : (Geometry.UnitDiskVoronoi.actualLinkSkeleton centers).Adj b i :=
     ⟨hpair.1,f.witness,
       f.witness_mem model.normalized.no_three_collinear b hpair.2.1,
       f.witness_mem model.normalized.no_three_collinear i hpair.2.2⟩
@@ -158,7 +160,7 @@ theorem actual_degree_two {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (fun g : Face centers => fun e => e ∈ g.val.linkTriangle.edges) f e₁ e₂ hlocal
     (by
       intro g hgf hg₁ hg₂
-      exact UnitDiskVoronoi.actualLink_unique_face_of_two_edges model.normalized.no_three_collinear
+      exact Geometry.UnitDiskVoronoi.actualLink_unique_face_of_two_edges model.normalized.no_three_collinear
         g.val f.val e₁ e₂ (fun h => hgf (Subtype.ext h)) hne hg₁ he₁.2 hg₂ he₂.2)
   have hcount₁ := bi_mixed_incidence_two model e₁ he₁.1 f he₁.2
   have hcount₂ := bi_mixed_incidence_two model e₂ he₂.1 f he₂.2
@@ -175,10 +177,10 @@ theorem actual_ordered_cycle {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     ∃ xs : List (Face centers), xs.Nodup ∧ 3 ≤ xs.length ∧
       (∀ f, f ∈ xs) ∧
       ∀ f g, (graph centers).Adj f g ↔
-        s(f,g) ∈ (FiniteLinkOrder.cyclePairs xs).map (fun fg => s(fg.1,fg.2)) := by
+        s(f,g) ∈ (Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map (fun fg => s(fg.1,fg.2)) := by
   classical
-  exact FiniteLinkOrder.exists_ordered_cycle_of_degree_two (graph centers)
+  exact Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_cycle_of_degree_two (graph centers)
     hconnected (actual_degree_two model)
 
 end
-end DiskCovering.N20.Classification.NormalForms.MixedFaces
+end DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces

@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.FaceSides
 
 /-! Bind sorted actual-face rows back to the underlying Voronoi face set. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -188,7 +189,7 @@ theorem canonicalFaces_edgeCount {centers : Fin 16 → Point}
         (hrow f hfm.1 b).mpr hfm.2.2.2⟩
     · intro hs
       have hs' : s ∈ voronoiFaces centers ∧ a ∈ s ∧ b ∈ s := by
-        simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hs
+        simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hs
       have hsimage : s ∈ (canonicalFaces centers).toFinset.image rowSites := by
         rw [canonicalFaces_to_voronoi hnoThree]
         exact hs'.1
@@ -213,4 +214,4 @@ theorem canonicalFaces_edgeCount {centers : Fin 16 → Point}
   rw [←List.toFinset_card_of_nodup ((canonicalFaces_nodup centers).filter _), ←hcard]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

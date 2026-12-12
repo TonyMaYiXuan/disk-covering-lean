@@ -7,14 +7,14 @@ public import DiskCovering.N16.Lower.Candidate.QuinticTableEnvelope
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticTableError
+namespace DiskCovering.N16.Lower.Candidate.QuinticTableError
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticTableSemantics
-open DiskCovering.N16.Candidate.QuinticTableEnvelope
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticTableEnvelope
 
 theorem table_semantic_bounds (r : Fin 3) (p q : Fin 6)
     (hvalid : p.val + q.val ≤ 5) :
@@ -157,4 +157,4 @@ theorem table_sine_error (r : Fin 3) (p q : Fin 6) (R : ℝ)
       exact_mod_cast hc0
     linarith
 
-end DiskCovering.N16.Candidate.QuinticTableError
+end DiskCovering.N16.Lower.Candidate.QuinticTableError

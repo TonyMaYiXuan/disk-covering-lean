@@ -4,7 +4,7 @@ public import DiskCovering.N25.Lower.B16.Roles.Model
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Roles
+namespace DiskCovering.N25.Lower.B16.Roles
 
 /-- Each original role stores one change of frame and one geometric route.
 The finite gate only tests this selected map and its original face incidences. -/
@@ -36,4 +36,4 @@ def entries : List (List Entry) := [
 def lookup (r : Row) (d : Fin 9) : Entry :=
   (entries[r.val]?.getD [])[d.val]?.getD default
 
-end DiskCovering.N25.B16.Roles
+end DiskCovering.N25.Lower.B16.Roles

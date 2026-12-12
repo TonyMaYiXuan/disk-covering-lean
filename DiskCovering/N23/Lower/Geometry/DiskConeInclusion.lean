@@ -9,14 +9,15 @@ public import DiskCovering.Energy.SupportCapacity.SupportCircleCapacity
 at `p`, the larger at `w`. The distance between these two centres is retained
 in the proof; adding two independent angular caps would lose this relation. -/
 
-namespace DiskCovering.N23.Geometry.DiskConeInclusion
+namespace DiskCovering.N23.Lower.Geometry.DiskConeInclusion
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_sq sqDist_eq vsub)
 
-open VectorAngle SupportCapacityGeometry
+open DiskCovering.Geometry.Basic.VectorAngle Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 theorem angle_triangle (p q t : Point) :
     angle p q ≤ angle p t + angle t q := by
-  simp only [CircumcircleChordBudget.angle_eq_inner]
+  simp only [Energy.SupportCapacity.CircumcircleChordBudget.angle_eq_inner]
   exact InnerProductGeometry.angle_le_angle_add_angle _ _ _
 
 /-- If the closed radius-`r` disk about `p` is contained in the
@@ -48,7 +49,7 @@ theorem angle_add_aperture_le_of_le {w p : Point} {r t : ℝ}
   have hsinθ : Real.sin θ = t/s :=
     Real.sin_arcsin (by linarith only [hx0]) hx1.le
   have hgram : sqDist w p = L^2+s^2-2*L*s*Real.cos α := by
-    rw [sqDist_eq,←length_sq w,←length_sq p,VectorAngle.gram]
+    rw [sqDist_eq,←length_sq w,←length_sq p,DiskCovering.Geometry.Basic.VectorAngle.gram]
     dsimp only [L,s,α]
     ring
   have hprojection : r < s*Real.cos α := by
@@ -109,4 +110,4 @@ theorem angle_add_aperture_le {w p : Point} {r : ℝ}
   simpa only [two_mul] using h
 
 end
-end DiskCovering.N23.Geometry.DiskConeInclusion
+end DiskCovering.N23.Lower.Geometry.DiskConeInclusion

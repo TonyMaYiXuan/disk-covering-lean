@@ -13,11 +13,13 @@ Voronoi face family.  This is a necessary structural reduction; it does not
 yet classify those faces or rule out a strict cover.
 -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
 noncomputable section
 
@@ -58,4 +60,4 @@ theorem strict_cover_has_six_cycle_and_real_faces
       hi hj hnotij hnotji
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

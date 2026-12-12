@@ -13,9 +13,11 @@ assume a Jordan theorem, simplicity, convexity, a prescribed winding number,
 or an angle-sum identity for the polygon.
 -/
 
-namespace DiskCovering.N15.Classification.SignedAngle
+namespace DiskCovering.N15.Lower.Classification.SignedAngle
+open Geometry.Radial (length_vsmul_nonneg)
+open Geometry.Basic (blend cross dot length length_sq sqNorm vadd vsmul)
 
-open VectorAngle FiniteSectorPacking PolarChordDistance FiniteDirectedCycles
+open Geometry.Basic.VectorAngle Geometry.FiniteComplex.FiniteSectorPacking Geometry.Wheel.PolarChordDistance Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -105,16 +107,16 @@ theorem phase_unique {R a b : ℝ} (hR : 0 < R)
   have hsin : Real.sin a = Real.sin b := by
     have h := congrArg Prod.snd he
     exact mul_left_cancel₀ (ne_of_gt hR) h
-  have hunit : UnitDiskVoronoi.boundaryPoint (a/(2*Real.pi)) =
-      UnitDiskVoronoi.boundaryPoint (b/(2*Real.pi)) := by
+  have hunit : Geometry.UnitDiskVoronoi.boundaryPoint (a/(2*Real.pi)) =
+      Geometry.UnitDiskVoronoi.boundaryPoint (b/(2*Real.pi)) := by
     have h1 : 2*Real.pi*(a/(2*Real.pi)) = a := by field_simp [hpi0]
     have h2 : 2*Real.pi*(b/(2*Real.pi)) = b := by field_simp [hpi0]
-    simp only [UnitDiskVoronoi.boundaryPoint,h1,h2,hcos,hsin]
+    simp only [Geometry.UnitDiskVoronoi.boundaryPoint,h1,h2,hcos,hsin]
   have ha' : a/(2*Real.pi) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨div_nonneg ha.1 hpi.le,(div_le_one hpi).mpr ha.2.le⟩
   have hb' : b/(2*Real.pi) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨div_nonneg hb.1 hpi.le,(div_le_one hpi).mpr hb.2.le⟩
-  rcases UnitDiskVoronoi.boundaryPoint_eq_turn_period ha' hb' hunit with
+  rcases Geometry.UnitDiskVoronoi.boundaryPoint_eq_turn_period ha' hb' hunit with
     h | ⟨h0,h1⟩ | ⟨h1,h0⟩
   · have hh := congrArg (fun x : ℝ => x*(2*Real.pi)) h
     simpa only [div_mul_cancel₀ _ hpi0] using hh
@@ -299,4 +301,4 @@ theorem nonzero_cycle_meets_every_ray {n : ℕ} (v : Fin n → Point)
   exact hsum (cycle_weight_zero_of_missing_ray v havoid hmiss)
 
 end
-end DiskCovering.N15.Classification.SignedAngle
+end DiskCovering.N15.Lower.Classification.SignedAngle

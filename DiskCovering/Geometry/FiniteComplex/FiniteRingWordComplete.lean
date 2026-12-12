@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRingWord
 /-! A surjective closed word in a ring cannot omit a ring edge if its
 nonstationary unoriented edges are never repeated.  This supplies the
 coverage premise of the common ring-word orientation theorem. -/
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 open Function
 open scoped Classical
@@ -222,4 +222,4 @@ theorem cyclic_word_ring_orientation_surjective {m n : ℕ} (hn : 3≤n)
     (cyclic_word_ring_cover hn word hsurj hstep hunique)
 
 end
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles

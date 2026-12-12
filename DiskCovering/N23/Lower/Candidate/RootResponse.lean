@@ -10,27 +10,27 @@ meta import DiskCovering.N23.Lower.Candidate.Response
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! The true Dirichlet response of the positive same-root stress.
 The frozen 46-by-15 rows and 46-by-46 matrix are used only as comparison
 and preconditioning data.  The actual response solves the actual weighted
 Laplacian, and its row error is proved from an exact rational residual.
 -/
-namespace DiskCovering.N23.Candidate.RootResponse
+namespace DiskCovering.N23.Lower.Candidate.RootResponse
 open scoped BigOperators Matrix
-open DiskCovering.Interval HarmonicResponse HarmonicTensorBounds DirichletResponse
-open Network ContactBounds KKTCompletion
+open Exact.Interval Exact.Matrix.HarmonicResponse Energy.Harmonic.HarmonicTensorBounds Energy.Harmonic.DirichletResponse
+open DiskCovering.N23.Lower.Candidate.Network DiskCovering.N23.Lower.Candidate.ContactBounds DiskCovering.N23.Lower.Candidate.KKTCompletion
 noncomputable section
 
-def weight := RootStress.exactWeight
-def approximateWeight (e : Rod) : ℚ := Input.weight e
+def weight := DiskCovering.N23.Lower.Candidate.RootStress.exactWeight
+def approximateWeight (e : Rod) : ℚ := DiskCovering.N23.Lower.Candidate.Input.weight e
 def approximateResponse : Matrix Free Anchor ℚ := fun i j =>
-  (Modal.cell ModalInput.approximateResponseNumerators i.val j.val : ℚ)/Input.denominator
+  (DiskCovering.N23.Lower.Candidate.Modal.cell DiskCovering.N23.Lower.Candidate.ModalInput.approximateResponseNumerators i.val j.val : ℚ)/DiskCovering.N23.Lower.Candidate.Input.denominator
 def inverseProposal : Matrix Free Free ℚ := fun i j =>
-  (Modal.cell ModalInput.inversePreconditionerNumerators i.val j.val : ℚ)/Input.denominator
+  (DiskCovering.N23.Lower.Candidate.Modal.cell DiskCovering.N23.Lower.Candidate.ModalInput.inversePreconditionerNumerators i.val j.val : ℚ)/DiskCovering.N23.Lower.Candidate.Input.denominator
 def squaredRadiusProposal : ℚ :=
-  (ModalInput.approximateSquaredRadiusNumerator : ℚ)/Input.denominator
+  (DiskCovering.N23.Lower.Candidate.ModalInput.approximateSquaredRadiusNumerator : ℚ)/DiskCovering.N23.Lower.Candidate.Input.denominator
 
 def radiusBox : Bounds :=
   ⟨Root.midpointQ 0-Root.widthQ,Root.midpointQ 0+Root.widthQ⟩
@@ -49,22 +49,22 @@ theorem squaredRadiusBox_contains : Contains squaredRadiusBox (radius^2) := by
   exact mulBounds_contains radiusBox_contains radiusBox_contains
 
 def multiplierBox (i : Fin 38) : Bounds :=
-  ⟨KKTInput.multiplierProposal i-KKTInput.inverseEntryError,
-    KKTInput.multiplierProposal i+KKTInput.inverseEntryError⟩
+  ⟨DiskCovering.N23.Lower.Candidate.KKTInput.multiplierProposal i-DiskCovering.N23.Lower.Candidate.KKTInput.inverseEntryError,
+    DiskCovering.N23.Lower.Candidate.KKTInput.multiplierProposal i+DiskCovering.N23.Lower.Candidate.KKTInput.inverseEntryError⟩
 
 theorem multiplierBox_contains (i : Fin 38) : Contains (multiplierBox i) (multiplier i) := by
   have h := abs_le.mp (multiplier_error i)
   constructor <;> simp only [multiplierBox,Rat.cast_sub,Rat.cast_add] <;> linarith
 
 def weightBox (e : Rod) : Bounds :=
-  match RootStress.decode e with
-  | Sum.inl (f,j) => mulBounds (multiplierBox (RootStress.faceIndex f)) (facePriceBox f j)
-  | Sum.inr (b,j) => mulBounds (multiplierBox (RootStress.outerIndex b)) (outerPriceBox b j)
+  match DiskCovering.N23.Lower.Candidate.RootStress.decode e with
+  | Sum.inl (f,j) => mulBounds (multiplierBox (DiskCovering.N23.Lower.Candidate.RootStress.faceIndex f)) (facePriceBox f j)
+  | Sum.inr (b,j) => mulBounds (multiplierBox (DiskCovering.N23.Lower.Candidate.RootStress.outerIndex b)) (outerPriceBox b j)
 
 theorem weightBox_contains (e : Rod) : Contains (weightBox e) (weight e) := by
-  change Contains (weightBox e) (RootStress.starWeight multiplier (RootStress.decode e))
+  change Contains (weightBox e) (DiskCovering.N23.Lower.Candidate.RootStress.starWeight multiplier (DiskCovering.N23.Lower.Candidate.RootStress.decode e))
   unfold weightBox
-  rcases RootStress.decode e with ⟨f,j⟩ | ⟨b,j⟩
+  rcases DiskCovering.N23.Lower.Candidate.RootStress.decode e with ⟨f,j⟩ | ⟨b,j⟩
   · exact mulBounds_contains (multiplierBox_contains _)
       (facePrice_contains Root.exactRoot Root.exactRoot_isRoot.1 f j)
   · exact mulBounds_contains (multiplierBox_contains _)
@@ -82,7 +82,7 @@ def L : Matrix Free Free ℝ := freeLaplacian edges weight
 def F : Matrix Free Anchor ℝ := boundaryBlock edges weight
 def Y : Matrix Free Free ℝ := (inverseProposal).map ((↑) : ℚ → ℝ)
 def Hbar : Matrix Free Anchor ℝ := (approximateResponse).map ((↑) : ℚ → ℝ)
-def response : Matrix Free Anchor ℝ := HarmonicResponse.response L F
+def response : Matrix Free Anchor ℝ := Exact.Matrix.HarmonicResponse.response L F
 
 def dataCheck : Bool :=
   decide (∀ e : Rod, absUpper (subBounds (weightBox e) (pointBounds (approximateWeight e))) ≤ weightError) &&
@@ -176,15 +176,15 @@ theorem unit_and_error : IsUnit L ∧ rowNorm (response-Hbar) ≤ (error : ℝ) 
     linarith
 
 theorem response_equation : L*response+F = 0 :=
-  HarmonicResponse.response_equation L F unit_and_error.1
+  Exact.Matrix.HarmonicResponse.response_equation L F unit_and_error.1
 theorem response_error : rowNorm (response-Hbar) ≤ (error : ℝ) := unit_and_error.2
 theorem response_row_sum (i : Free) : (∑ j, response i j) = 1 :=
-  DirichletResponse.response_row_sum edges weight response unit_and_error.1 response_equation i
+  Energy.Harmonic.DirichletResponse.response_row_sum edges weight response unit_and_error.1 response_equation i
 
-def full := DirichletResponse.fullResponse response
-def approximateFull := DirichletResponse.fullResponse Hbar
-def difference := HarmonicFourier.difference edges full
-def approximateDifference := HarmonicFourier.difference edges approximateFull
+def full := Energy.Harmonic.DirichletResponse.fullResponse response
+def approximateFull := Energy.Harmonic.DirichletResponse.fullResponse Hbar
+def difference := Energy.Harmonic.HarmonicFourier.difference edges full
+def approximateDifference := Energy.Harmonic.HarmonicFourier.difference edges approximateFull
 
 theorem full_row_error (v : Fin (15+46)) : mass (full v-approximateFull v) ≤ (error : ℝ) := by
   refine Fin.addCases ?_ ?_ v
@@ -211,7 +211,7 @@ theorem difference_error (e : Rod) : mass (difference e-approximateDifference e)
       (full (edges e).1-approximateFull (edges e).1)-
         (full (edges e).2-approximateFull (edges e).2) := by
     funext i
-    simp only [difference,approximateDifference,HarmonicFourier.difference,Pi.sub_apply]
+    simp only [difference,approximateDifference,Energy.Harmonic.HarmonicFourier.difference,Pi.sub_apply]
     ring
   rw [hid]
   exact (mass_sub_le _ _).trans (by linarith [full_row_error (edges e).1,full_row_error (edges e).2])
@@ -248,4 +248,4 @@ theorem radius_square_error : |radius^2-(squaredRadiusProposal : ℝ)| ≤ (erro
       exact_mod_cast data_sound.2.2.2.2.2.2.2)
 
 end
-end DiskCovering.N23.Candidate.RootResponse
+end DiskCovering.N23.Lower.Candidate.RootResponse

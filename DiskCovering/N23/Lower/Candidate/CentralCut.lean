@@ -14,10 +14,10 @@ The remaining six original faces form an eight-gon with boundary
 computed boundary are transported, so the shared Catalan completeness
 theorem applies to the original face family.
 -/
-namespace DiskCovering.N23.Candidate.CentralCut
+namespace DiskCovering.N23.Lower.Candidate.CentralCut
 
-open FiniteLinkEuler VoronoiFaceOrientation FiniteBoundaryIntegral
-open FinitePolygonRelabel CentralCatalogue
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N23.Lower.Geometry.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
+open DiskCovering.N23.Lower.Geometry.FinitePolygonRelabel DiskCovering.N23.Lower.Candidate.CentralCatalogue
 
 def rimEdges : Finset (Vertex × Vertex) :=
   Finset.univ.image (fun i : Fin 7 => (rim i,rim (finRotate 7 i)))
@@ -96,7 +96,7 @@ private theorem finite_root_no_reverse : ∀ (i : Fin 7) (e : Fin 8 × Fin 8),
 
 private theorem finite_cut_ring : ∀ i : Fin 7,
     ((rimEdges \ rootEdges i) ∪ ((rootEdges i \ rimEdges).image Prod.swap)).image
-        (edgeMap (cutEquiv i).symm false) = FinitePolygonComplex.ring 8 := by native_decide
+        (edgeMap (cutEquiv i).symm false) = DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.ring 8 := by native_decide
 
 open scoped Classical
 noncomputable section
@@ -154,7 +154,7 @@ theorem remaining_boundary :
     rw [C.deleted_edges i f₀ hf he] at hef ⊢
     exact finite_root_no_reverse i e hef
 
-def polygon : FinitePolygonComplex.Data 8 (C.Remaining f₀) where
+def polygon : DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data 8 (C.Remaining f₀) where
   size_ge_three := by decide
   tri := C.cutTri i f₀
   distinct := by
@@ -219,12 +219,12 @@ def polygon : FinitePolygonComplex.Data 8 (C.Remaining f₀) where
       Finset.card_univ,C.face_count]
 
 theorem close_sortedFaces :
-    close i (C.polygon i f₀ hf he).sortedFaces = C.faces := by
+    close i (DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.sortedFaces (C.polygon i f₀ hf he)) = C.faces := by
   have hmap (f : C.Remaining f₀) :
-      polygonFace i ((C.polygon i f₀ hf he).sortedFace f)=(C.tri f.val).vertices := by
-    have hs := (C.polygon i f₀ hf he).sortedFace_map
+      polygonFace i ((DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.sortedFace (C.polygon i f₀ hf he)) f)=(C.tri f.val).vertices := by
+    have hs := (DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.sortedFace_map (C.polygon i f₀ hf he))
       (fun n => cutLabel i ⟨n%8,Nat.mod_lt _ (by decide)⟩) f
-    change polygonFace i ((C.polygon i f₀ hf he).sortedFace f) = _ at hs
+    change polygonFace i ((DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.sortedFace (C.polygon i f₀ hf he)) f) = _ at hs
     rw [hs]
     have hcut : ((C.polygon i f₀ hf he).tri f).vertices =
         (C.tri f.val).vertices.image (cutEquiv i).symm := by
@@ -237,7 +237,7 @@ theorem close_sortedFaces :
       simp only [hmod]
       exact (cutEquiv i).apply_symm_apply x
     rw [Function.comp_def, hinv, Finset.image_id]
-  unfold close FinitePolygonComplex.Data.sortedFaces
+  unfold close DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.sortedFaces
   rw [Finset.image_image]
   simp only [Function.comp_def,hmap]
   ext t
@@ -253,11 +253,11 @@ theorem close_sortedFaces :
     · exact Or.inr ⟨⟨f,Finset.mem_erase.mpr ⟨hh,Finset.mem_univ _⟩⟩,h⟩
 
 include i f₀ hf he in
-theorem mem_catalogue (hd : 4≤CentralCatalogue.degree C.faces root) : C.faces∈catalogue :=
-  mem_of_root_cut C.faces i (C.polygon i f₀ hf he).sortedFaces
-    (C.polygon i f₀ hf he).triangulates (C.close_sortedFaces i f₀ hf he) hd
+theorem mem_catalogue (hd : 4≤DiskCovering.N23.Lower.Candidate.CentralCatalogue.degree C.faces root) : C.faces∈catalogue :=
+  mem_of_root_cut C.faces i (DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.sortedFaces (C.polygon i f₀ hf he))
+    (DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.triangulates (C.polygon i f₀ hf he)) (C.close_sortedFaces i f₀ hf he) hd
 
 end Data
 
 end
-end DiskCovering.N23.Candidate.CentralCut
+end DiskCovering.N23.Lower.Candidate.CentralCut

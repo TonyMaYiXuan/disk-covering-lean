@@ -5,23 +5,26 @@ meta import DiskCovering.N24.Lower.B15.Circle.SixGuardRadius
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.GuardAngles
-open UnitDiskVoronoi CentralPatchBoundary CentralRootBlock CentralBarrier
-open TwoLayerBoundaryCount SupportCapacityGeometry SignedAngle
+namespace DiskCovering.N24.Lower.B15.Circle.GuardAngles
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Basic.SignedAngle
 open scoped BigOperators
 noncomputable section
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
 
 def point (j : Fin C.rim.size) := D.center (C.rim.support j)
 def step (j : Fin C.rim.size) := turn (point D C j) (point D C (finRotate _ j))
 def cap : ℚ := 2260001/10000000
 
 private theorem lens (i : Fin C.rim.size) :
-    sqDist (Radial.shell D C.rim i) (point D C i)≤(2*D.rho)^2 ∧
-    sqDist (Radial.shell D C.rim (finRotate _ i)) (point D C i)≤(2*D.rho)^2 := by
-  obtain ⟨p,q,o⟩ := Radial.outside_rods D C.rim i
-  have pair {x : Point} (h : sqDist (Radial.witness D C.rim i) x≤D.rho^2) :
+    sqDist (DiskCovering.N24.Lower.B15.Radial.shell D C.rim i) (point D C i)≤(2*D.rho)^2 ∧
+    sqDist (DiskCovering.N24.Lower.B15.Radial.shell D C.rim (finRotate _ i)) (point D C i)≤(2*D.rho)^2 := by
+  obtain ⟨p,q,o⟩ := DiskCovering.N24.Lower.B15.Radial.outside_rods D C.rim i
+  have pair {x : Point} (h : sqDist (DiskCovering.N24.Lower.B15.Radial.witness D C.rim i) x≤D.rho^2) :
       sqDist x (point D C i)≤(2*D.rho)^2 := by
     have t := edgeLength_le_of_common_disk D.radius_nonneg h o
     have b := pow_le_pow_left₀ (length_nonneg _) t 2
@@ -38,18 +41,18 @@ theorem reverse (hu : D.rho≤comparisonRadius) (i : Fin C.rim.size) :
     (far _) (far _) (lens D C (finRotate _ i)).1 (lens D C i).2
 
 theorem winding (hu : D.rho≤comparisonRadius) : ∑ i,step D C i=1 := by
-  let S := Radial.shell D C.rim
+  let S := DiskCovering.N24.Lower.B15.Radial.shell D C.rim
   let O := point D C
   let N := finRotate C.rim.size
   have far (i) : 1-D.rho≤length (O i) := boundary_center_far D.covering (C.rim.support_outer i)
   have sh (i) : D.rho<length (S i) := by
-    have h := (Radial.lengths D C.rim i).2
+    have h := (DiskCovering.N24.Lower.B15.Radial.lengths D C.rim i).2
     dsimp only [S]
     linarith [comparison_lt_quarter]
   have ofar (i) : 2*D.rho<length (O i) := by linarith [far i,comparison_lt_quarter]
   have a (i) : turn (S i) (O i)+turn (O i) (S (N i))=turn (S i) (S (N i)) := by
-    obtain ⟨l,r,g⟩ := Radial.outside_rods D C.rim i
-    apply turn_add_of_halfPlane (w:=Radial.witness D C.rim i)
+    obtain ⟨l,r,g⟩ := DiskCovering.N24.Lower.B15.Radial.outside_rods D C.rim i
+    apply turn_add_of_halfPlane (w:=DiskCovering.N24.Lower.B15.Radial.witness D C.rim i)
     · exact dot_pos_of_common_disk D.radius_nonneg (sh i) l
     · exact dot_pos_of_common_disk D.radius_nonneg (by linarith [ofar i,D.radius_nonneg]) g
     · exact dot_pos_of_common_disk D.radius_nonneg (sh (N i)) r
@@ -69,7 +72,7 @@ theorem winding (hu : D.rho≤comparisonRadius) : ∑ i,step D C i=1 := by
     _ = ∑ i,turn (S i) (S (N i)) := by
       rw [add_comm,←Finset.sum_add_distrib]
       exact Finset.sum_congr rfl (fun i _=>a i)
-    _ = 1 := Radial.rim_sum D C.rim hu C.allDeep
+    _ = 1 := DiskCovering.N24.Lower.B15.Radial.rim_sum D C.rim hu C.allDeep
 
 theorem bounded (hu : D.rho≤comparisonRadius) (i : Fin C.rim.size) :
     |step D C i|≤(cap:ℝ) := by
@@ -94,17 +97,17 @@ theorem bounded (hu : D.rho≤comparisonRadius) (i : Fin C.rim.size) :
     have eq : q*(1-comparisonRadius)=2*comparisonRadius := by
       dsimp only [q]; field_simp [pos0.ne']
     linarith
-  have cert : RationalTrig.checkSinTurn (2260001/20000000) (490603302/754698349) 1=true := by native_decide
+  have cert : Exact.Interval.RationalTrig.checkSinTurn (2260001/20000000) (490603302/754698349) 1=true := by native_decide
   have hs : q≤Real.sin (Real.pi*(cap:ℝ)) := by
-    convert (RationalTrig.sinTurnBounds_sound _ _ _ cert).1 using 1 <;>
+    convert (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ cert).1 using 1 <;>
       norm_num [q,comparisonRadius,comparisonQ,cap]; ring
   have as := Real.arcsin_le_arcsin hs
   rw [Real.arcsin_sin (by norm_num [cap]; linarith [Real.pi_pos])
     (by norm_num [cap]; linarith [Real.pi_pos])] at as
   rw [step,abs_turn]
   apply (div_le_iff₀ (by positivity : 0<2*Real.pi)).mpr
-  change VectorAngle.angle (p i) (p n)≤_
+  change DiskCovering.Geometry.Basic.VectorAngle.angle (p i) (p n)≤_
   linarith [Real.arcsin_le_arcsin (arg i),Real.arcsin_le_arcsin (arg n)]
 
 end
-end DiskCovering.N24.B15.Circle.GuardAngles
+end DiskCovering.N24.Lower.B15.Circle.GuardAngles

@@ -10,8 +10,9 @@ meta import DiskCovering.Energy.SupportCapacity.SupportCapacityThirdTangent
 
 /-! Two exact full-domain tangent certificates. Generated from the fixed
 N23 analytic tangent locations; no mesh or topology enumeration. -/
-namespace DiskCovering.N23.Classification.CapacityInput
-open SupportCapacity SupportCapacity.TangentCertificate
+namespace DiskCovering.N23.Lower.Classification.CapacityInput
+open Root (gapCap upperRadiusQ)
+open Energy.SupportCapacity Energy.SupportCapacity.TangentCertificate
 
 def price : ℚ := 1570796327 / 10^9
 def singleCost : ℚ := 121 / 1000
@@ -47,4 +48,4 @@ def repeated : Certificate where
 theorem repeated_checked : check upperRadiusQ gapCap repeated = true := by
   native_decide
 
-end DiskCovering.N23.Classification.CapacityInput
+end DiskCovering.N23.Lower.Classification.CapacityInput

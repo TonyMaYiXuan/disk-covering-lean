@@ -10,8 +10,9 @@ public import DiskCovering.Geometry.Basic.EndpointMidpoint
 parameters remain real and range over their full physical closed intervals.
 The EndpointMidpoint.midpoint penalty is proved by squared inequalities, including zero
 radical endpoints; neither derivatives nor an assumed symmetry are used. -/
-namespace DiskCovering.N14.Classification.Fan4Scalar
-open CapacityScalar EndpointMidpoint Fan4Fixed
+namespace DiskCovering.N14.Lower.Classification.Fan4Scalar
+open Geometry.Basic (length length_nonneg length_sq vsub)
+open DiskCovering.N14.Lower.Classification.CapacityScalar Geometry.Basic.EndpointMidpoint DiskCovering.N14.Lower.Classification.Fan4Fixed
 noncomputable section
 
 def h0 : ℝ := 1-5*responsibilityCap
@@ -404,13 +405,13 @@ theorem impossible {a b h D : ℝ}
 theorem midpoint_lens_impossible (θ a b h : ℝ)
     (ha : Physical radiusMajorant a) (hb : Physical radiusMajorant b)
     (hh : h0≤h ∧ h≤47/100) (hp : p0≤(a+b)/2)
-    (hlens : length (vsub (EndpointMidpoint.midpoint θ (θ+a)) (EndpointMidpoint.midpoint (θ+h-b) (θ+h)))≤
+    (hlens : length (vsub (Geometry.Basic.EndpointMidpoint.midpoint θ (θ+a)) (Geometry.Basic.EndpointMidpoint.midpoint (θ+h-b) (θ+h)))≤
       4*radiusMajorant+slack radiusMajorant a+slack radiusMajorant b) : False := by
   apply impossible ha hb hh hp (length_nonneg
-    (vsub (EndpointMidpoint.midpoint θ (θ+a)) (EndpointMidpoint.midpoint (θ+h-b) (θ+h))))
+    (vsub (Geometry.Basic.EndpointMidpoint.midpoint θ (θ+a)) (Geometry.Basic.EndpointMidpoint.midpoint (θ+h-b) (θ+h))))
   · rw [length_sq]
     exact midpoint_distance_sq θ a b h
   · exact hlens
 
 end
-end DiskCovering.N14.Classification.Fan4Scalar
+end DiskCovering.N14.Lower.Classification.Fan4Scalar

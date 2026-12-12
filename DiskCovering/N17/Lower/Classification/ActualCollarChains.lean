@@ -14,9 +14,10 @@ negative canonical edges. The logical checker is valid for every real
 edge function; its geometric specialization is in ActualCollarLifted.
 -/
 
-namespace DiskCovering.N17.Classification.CollarChains
+namespace DiskCovering.N17.Lower.Classification.CollarChains
+open Geometry.Basic (length)
 
-open DirectCertificate ActualScalar
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.ActualScalar
 
 abbrev Edge := ℕ × ℕ
 
@@ -247,4 +248,4 @@ theorem b12_route_checked {p : Parameter} (hp : p ∈ domain) {i len : ℕ}
   simp only [he, Bool.and_eq_true, decide_eq_true_eq] at hlen'
   exact ⟨hlen'.1, hlen'.2.2.2.2.1, hlen'.2.2.2.2.2⟩
 
-end DiskCovering.N17.Classification.CollarChains
+end DiskCovering.N17.Lower.Classification.CollarChains

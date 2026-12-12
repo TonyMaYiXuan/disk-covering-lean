@@ -7,7 +7,9 @@ public import DiskCovering.N16.Lower.Classification.FaceSides
 /-! Nondegeneracy of actual common Voronoi cells, including an edge first
 encountered at a three-owner vertex. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve cross dot sqNorm unitDisk_iff vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -78,8 +80,8 @@ theorem triple_tie_has_nearby_two_owner_point {m : ℕ}
   let h := dot (vsub (centers k) (centers i)) n
   have hne : h ≠ 0 := by
     have heq : h = SitePerturbationCurve.orientation (centers i) (centers j) (centers k) := by
-      dsimp [h, n, dot, vsub, pairNormal, DiskCovering.UnitDiskVoronoi.pairNormal, SitePerturbationCurve.orientation,
-        PerturbationCurve.orientation, cross]
+      dsimp [h, n, dot, vsub, pairNormal, Geometry.UnitDiskVoronoi.pairNormal, SitePerturbationCurve.orientation,
+        Geometry.Basic.PerturbationCurve.orientation, cross]
       ring
     rw [heq]
     exact hnoThree i j k hij hjk hik
@@ -109,13 +111,13 @@ theorem triple_tie_has_nearby_two_owner_point {m : ℕ}
   have hqij : sqDist q (centers i) = sqDist q (centers j) := by
     have hid : sqDist q (centers i) - sqDist q (centers j) =
         sqDist p (centers i) - sqDist p (centers j) := by
-      dsimp [q, path, h, n, vadd, vsmul, vsub, pairNormal, DiskCovering.UnitDiskVoronoi.pairNormal, dot, sqDist]
+      dsimp [q, path, h, n, vadd, vsmul, vsub, pairNormal, Geometry.UnitDiskVoronoi.pairNormal, dot, sqDist]
       ring
     linarith
   have hqik : sqDist q (centers i) < sqDist q (centers k) := by
     have hid : sqDist q (centers k) - sqDist q (centers i) =
         sqDist p (centers k) - sqDist p (centers i) + 2*t*h^2 := by
-      dsimp [q, path, h, n, vadd, vsmul, vsub, pairNormal, DiskCovering.UnitDiskVoronoi.pairNormal, dot, sqDist]
+      dsimp [q, path, h, n, vadd, vsmul, vsub, pairNormal, Geometry.UnitDiskVoronoi.pairNormal, dot, sqDist]
       ring
     have hpositive : 0 < 2*t*h^2 := mul_pos (by linarith) (sq_pos_of_ne_zero hne)
     linarith
@@ -207,4 +209,4 @@ theorem actual_pair_cell_nontrivial {m : ℕ}
         shared_pair_two_owner_interior_point_extends centers hinj hij hpInside hip hjp howners
       exact ⟨p, q, hqp.symm, hip, hjp, hqi, hqj⟩
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

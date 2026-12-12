@@ -9,9 +9,9 @@ meta import DiskCovering.Exact.Interval.IntervalArithmetic
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open _root_.DiskCovering.Interval HarmonicFourier
+open DiskCovering.Exact.Interval Energy.Harmonic.HarmonicFourier
 
 abbrev Active := Fin 7380
 def bucket (j : Active) : Bucket := j.castSucc
@@ -34,7 +34,7 @@ def centerRat (j : Active) : ℚ :=
 
 def trigBox (s : Bool) (u : ℚ) : Bounds :=
   let q := Int.fract u
-  let pair := if s then RationalTrig.sinTurnBounds q else RationalTrig.cosTurnBounds q
+  let pair := if s then DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds q else DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds q
   ⟨pair.1,pair.2⟩
 
 def coeffBox (s : Bool) (j : Active) : Bounds :=
@@ -79,7 +79,7 @@ def cachedCenter (i : Fin 65) (k : Fin 9) : ℚ :=
   (37705402307/500000000000 : ℚ)*((i.val:ℚ)-32) -
     (16*(37705402307/500000000000 : ℚ)-1)*((k.val:ℚ)-4)/2
 
-def cCache (s : Bool) := FiniteTable.materialize (fun i k => trigBox s (cachedCenter i k))
+def cCache (s : Bool) := DiskCovering.Exact.Certificate.FiniteTable.materialize (fun i k => trigBox s (cachedCenter i k))
 def tailsCache (s : Bool) := Vector.ofFn fun i : Fin 2 => tailBound s (i.val+1)
 
 def ci (j : Active) : Fin 65 := ⟨(score j+32).toNat%65,Nat.mod_lt _ (by decide)⟩
@@ -108,8 +108,8 @@ private theorem tail_nonneg_checked : ∀ b : Bool, ∀ r : Fin 2,
 private theorem mode_tail_checks : ∀ j, tailsOK j=true := by native_decide
 private theorem mode_amplitude_checks (j : Active) : amplitudeCheck j=true := by
   have hh := List.all_eq_true.mp amplitude_accepted j (by simp)
-  simpa only [amplitudeCheck,coeffBox,cCache,FiniteTable.materialize_get,tailsCache,
-    FiniteTable.vector_get_ofFn,(center_index j).1,(center_index j).2,Bool.false_eq_true,ite_false,ite_true] using hh
+  simpa only [amplitudeCheck,coeffBox,cCache,DiskCovering.Exact.Certificate.FiniteTable.materialize_get,tailsCache,
+    DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,(center_index j).1,(center_index j).2,Bool.false_eq_true,ite_false,ite_true] using hh
 private theorem universal_table_checks : ∀ s : Bool, ∀ r : Fin 2, ∀ v : Fin 4 → Fin 3,
     polarCheck s (r.val+1) v=true := by native_decide
 
@@ -128,8 +128,8 @@ private theorem trig_box_sound (s : Bool) (u : ℚ) :
     ring
   rw [eq]
   cases s
-  · simpa [trigBox,trig,q,Contains,Real.cos_add_int_mul_two_pi] using RationalTrig.cosTurn_enclosed q hq
-  · simpa [trigBox,trig,q,Contains,Real.sin_add_int_mul_two_pi] using RationalTrig.sinTurn_enclosed q hq
+  · simpa [trigBox,trig,q,Contains,Real.cos_add_int_mul_two_pi] using DiskCovering.Exact.Interval.RationalTrig.cosTurn_enclosed q hq
+  · simpa [trigBox,trig,q,Contains,Real.sin_add_int_mul_two_pi] using DiskCovering.Exact.Interval.RationalTrig.sinTurn_enclosed q hq
 
 theorem phase_eq (j : Active) (x : Anchor → ℝ) (hs : ∑ i, x i=1) :
     integerPhase (alpha j) (cappedAngles gapCap surplus x) =
@@ -147,7 +147,7 @@ theorem phase_eq (j : Active) (x : Anchor → ℝ) (hs : ∑ i, x i=1) :
     linarith
   have hp := phase_reduction (fun k => (alpha j k:ℝ)) x (fun i => (value (symbol j i):ℝ))
     gapCap surplus ((middle2 j:ℝ)/2) (record j).width hs hreal
-  change CosinePolynomial.phase _ _=_
+  change Energy.Analytic.CosinePolynomial.phase _ _=_
   rw [hp]
   unfold centerRat score surplus gapCap
   push_cast
@@ -193,11 +193,11 @@ theorem mode_round (j : Active) :
     (mul_le_mul_of_nonneg_right (absUpper_sound hs) (pos true))
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open QuarticSimplex
+open Energy.Simplex.QuarticSimplex
 
 theorem width_ok (j : Active) : (record j).width=1 ∨ (record j).width=2 := by
   have ht := mode_tail_checks j
@@ -235,7 +235,7 @@ def directionSymbol (j : Active) (i : Anchor) : ℝ := value (symbol j i)
 theorem polar_value (b : Bool) (j : Active) (t : Fin 4 → Anchor) :
     (polarRat b (record j).width (symbol j ∘ t):ℝ)=
       polar (directionSymbol j) (fun k => (monoCoeff b (record j).width k:ℝ)) t := by
-  unfold polarRat polar QuarticSimplex.monomial directionSymbol
+  unfold polarRat polar Energy.Simplex.QuarticSimplex.monomial directionSymbol
   push_cast
   rfl
 
@@ -277,7 +277,7 @@ def coarse (j : Active) (t : Fin 4 → Anchor) : ℝ :=
     bounds its true signed Fourier cosine at every simplex point. -/
 theorem one_mode (j : Active) (x : Anchor → ℝ) (hx : ∀ i, 0≤x i) (hs : ∑ i, x i=1) :
     average x (coarse j) - (cost j:ℝ)/10^18 ≤
-      -(amp j:ℝ)*Real.cos (HarmonicFourier.integerPhase (alpha j) (cappedAngles gapCap surplus x)) := by
+      -(amp j:ℝ)*Real.cos (Energy.Harmonic.HarmonicFourier.integerPhase (alpha j) (cappedAngles gapCap surplus x)) := by
   let m := record j
   let C := (amp j:ℝ)
   let μ := 2*Real.pi*(centerRat j:ℝ)
@@ -325,4 +325,4 @@ theorem one_mode (j : Active) (x : Anchor → ℝ) (hx : ∀ i, 0≤x i) (hs : �
   linarith
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

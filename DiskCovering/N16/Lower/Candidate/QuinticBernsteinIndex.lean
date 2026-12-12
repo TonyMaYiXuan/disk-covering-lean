@@ -10,11 +10,11 @@ meta import DiskCovering.Exact.Matrix.FiniteMatrixCertificate
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticBernsteinIndex
+namespace DiskCovering.N16.Lower.Candidate.QuinticBernsteinIndex
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
 
 abbrev AnchorIndex := Fin 12
 abbrev BlockIndex := Fin 4368
@@ -86,4 +86,4 @@ theorem actual_index_binding (b : BlockIndex) :
   apply Fin.ext
   simp [blockIndex, h]
 
-end DiskCovering.N16.Candidate.QuinticBernsteinIndex
+end DiskCovering.N16.Lower.Candidate.QuinticBernsteinIndex

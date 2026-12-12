@@ -4,16 +4,12 @@ public import DiskCovering.N22.Lower.Candidate.JointGram
 public import DiskCovering.Exact.Interval.RationalTrigBounds
 public import DiskCovering.Exact.Interval.IntervalArithmetic
 meta import DiskCovering.N22.Lower.Candidate.JointGram
-meta import DiskCovering.Energy.Graph.GramDomination
 meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.Interval
 meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
 
 @[expose] public section
 
-namespace DiskCovering.N22.Candidate.Joint.FourierAudit
+namespace DiskCovering.N22.Lower.Candidate.Joint.FourierAudit
 
 open scoped BigOperators
 
@@ -38,7 +34,7 @@ The resulting remainder is verified as a sum of nonnegative edge energies. -/
 def shift : ℚ := gap + 1/100000
 
 def block (k : Fin 7) (a b : Fin 2) : ℚ :=
-  Gram.laplacian (sector 0 a) (sector k b)
+  DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian (sector 0 a) (sector k b)
 
 def symbol (m : Nat) (a b : Fin 2) (v : Fin 7 → ℚ) : ℚ :=
   ∑ k, block k a b * v (sample m k.val)
@@ -60,9 +56,9 @@ def determinant (v : Mode) : ℚ := v.a*v.d-v.r^2-v.t^2
 def p : ℚ := ∑ k, block k 0 0
 
 def structuralCheck : Bool := decide
-  ((∀ i j : Fin 14, Gram.laplacian i j = Gram.laplacian j i) ∧
-   (∀ i : Fin 14, (∑ j, Gram.laplacian i j) = 0) ∧
-   (∀ i j : Fin 14, Gram.laplacian (i+2) (j+2) = Gram.laplacian i j) ∧
+  ((∀ i j : Fin 14, DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian i j = DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian j i) ∧
+   (∀ i : Fin 14, (∑ j, DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian i j) = 0) ∧
+   (∀ i j : Fin 14, DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian (i+2) (j+2) = DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian i j) ∧
    (∀ a b : Fin 2, (∑ k, block k a b) = if a = b then p else -p) ∧
    shift < 2*p ∧
    (∀ i, 0 < (modes.get i).a ∧ 0 < (modes.get i).d ∧ 0 < determinant (modes.get i)))
@@ -70,14 +66,14 @@ def structuralCheck : Bool := decide
 theorem structural_checked : structuralCheck = true := by native_decide
 
 theorem laplacian_periodic (i j : Fin 14) :
-    Gram.laplacian (i+2) (j+2) = Gram.laplacian i j := by
+    DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian (i+2) (j+2) = DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian i j := by
   have checked := structural_checked
   unfold structuralCheck at checked
   exact (of_decide_eq_true checked).2.2.1 i j
 
 def trigCheck : Bool := decide (∀ k : Fin 7,
-  RationalTrig.checkCosTurn ((k.val : ℚ)/7) (c k-1/10^11) (c k+1/10^11) = true ∧
-  RationalTrig.checkSinTurn ((k.val : ℚ)/7) (s k-1/10^11) (s k+1/10^11) = true)
+  Exact.Interval.RationalTrig.checkCosTurn ((k.val : ℚ)/7) (c k-1/10^11) (c k+1/10^11) = true ∧
+  Exact.Interval.RationalTrig.checkSinTurn ((k.val : ℚ)/7) (s k-1/10^11) (s k+1/10^11) = true)
 
 theorem trig_checked : trigCheck = true := by native_decide
 
@@ -89,8 +85,8 @@ theorem samples_enclose (k : Fin 7) :
   have checked := trig_checked
   unfold trigCheck at checked
   have h := (of_decide_eq_true checked) k
-  have hc := RationalTrig.cosTurnBounds_sound _ _ _ h.1
-  have hs := RationalTrig.sinTurnBounds_sound _ _ _ h.2
+  have hc := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ h.1
+  have hs := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.2
   exact ⟨hc.1, hc.2, hs⟩
 
 /-- Real form of the Hermitian two-by-two square completion. -/
@@ -118,7 +114,7 @@ theorem shifted_mode_nonneg (i : Fin 3) (x y z w : ℝ) :
     unfold determinant at hd
     exact_mod_cast hd
 
-open DiskCovering.Interval
+open Exact.Interval
 
 def charBounds (k : Fin 7) (cosine : Bool) : Bounds :=
   let v := if cosine then c k else s k
@@ -221,7 +217,7 @@ def weights : Vector ℚ 13 := Vector.ofFn modeWeight
 
 def projection (i j : Fin 14) : ℚ := gap*((if i=j then 1 else 0)-1/14)
 
-def target (i j : Fin 14) : ℚ := Gram.laplacian i j - projection i j
+def target (i j : Fin 14) : ℚ := DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian i j - projection i j
 
 def remainder (i j : Fin 14) : ℚ :=
   target i j - ∑ k : Fin 13, weights.get k * (rows.get k).get i * (rows.get k).get j
@@ -249,29 +245,29 @@ def weight (k : Fin 209) : ℚ :=
     let (a,b) := edgeIndices k
     if a<b then -(corrections.get a).get b else 0
 
-def certificate : GramDomination.Certificate 14 209 := ⟨factor,weight⟩
+def certificate : DiskCovering.Energy.Graph.GramDomination.Certificate 14 209 := ⟨factor,weight⟩
 
 /-- Verifies the identity in the original 14 coordinates, including every
 entry of the rounding remainder; independent of the grounded triangular factor. -/
-theorem certificate_checked : GramDomination.check target certificate = true := by native_decide
+theorem certificate_checked : DiskCovering.Energy.Graph.GramDomination.check target certificate = true := by native_decide
 
 set_option maxHeartbeats 0 in
 private theorem projection_value (u : Fin 14 → ℝ) :
-    GramDomination.quad (fun i j => (projection i j : ℝ)) u =
+    DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (projection i j : ℝ)) u =
       (1/2000 : ℝ)*((∑ i, u i^2)-(∑ i, u i)^2/14) := by
-  norm_num [GramDomination.quad, projection, gap, Fin.sum_univ_succ]
+  norm_num [DiskCovering.Energy.Graph.GramDomination.quad, projection, gap, Fin.sum_univ_succ]
   ring
 
 theorem spectral_lower (u : Fin 14 → ℝ) :
-    (1/2000 : ℝ)*((∑ i, u i^2)-(∑ i, u i)^2/14) ≤ Gram.quadratic u := by
-  have h := GramDomination.check_sound target certificate certificate_checked u
-  change 0 ≤ GramDomination.quad (fun i j => ((Gram.laplacian i j - projection i j : ℚ) : ℝ)) u at h
-  simp only [Rat.cast_sub, GramDomination.quad_sub, projection_value] at h
-  rw [Gram.quadratic_laplacian]
+    (1/2000 : ℝ)*((∑ i, u i^2)-(∑ i, u i)^2/14) ≤ DiskCovering.N22.Lower.Candidate.Joint.Gram.quadratic u := by
+  have h := DiskCovering.Energy.Graph.GramDomination.check_sound target certificate certificate_checked u
+  change 0 ≤ DiskCovering.Energy.Graph.GramDomination.quad (fun i j => ((DiskCovering.N22.Lower.Candidate.Joint.Gram.laplacian i j - projection i j : ℚ) : ℝ)) u at h
+  simp only [Rat.cast_sub, DiskCovering.Energy.Graph.GramDomination.quad_sub, projection_value] at h
+  rw [DiskCovering.N22.Lower.Candidate.Joint.Gram.quadratic_laplacian]
   linarith
 
 theorem grounded_lower (u : Fin 14 → ℝ) (hu : u 0=0) :
-    (1/28000 : ℝ)*(∑ i : Fin 13, u i.succ^2) ≤ Gram.quadratic u := by
+    (1/28000 : ℝ)*(∑ i : Fin 13, u i.succ^2) ≤ DiskCovering.N22.Lower.Candidate.Joint.Gram.quadratic u := by
   have h := spectral_lower u
   rw [Fin.sum_univ_succ (fun i => u i ^ 2), Fin.sum_univ_succ u, hu] at h
   have cs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin 13))
@@ -279,4 +275,4 @@ theorem grounded_lower (u : Fin 14 → ℝ) (hu : u 0=0) :
   norm_num at cs
   nlinarith only [h,cs]
 
-end DiskCovering.N22.Candidate.Joint.FourierAudit
+end DiskCovering.N22.Lower.Candidate.Joint.FourierAudit

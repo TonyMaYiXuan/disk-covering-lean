@@ -10,9 +10,9 @@ public import Mathlib.Tactic
 Only sqrt(3) needs an interval check; the six values and integer periodicity
 are identities. The integer reduction works for negative frequencies too. -/
 
-namespace DiskCovering.SixthTurnTrig
+namespace DiskCovering.N6.Lower.Exact.SixthTurnTrig
 
-open DiskCovering.Interval
+open DiskCovering.Exact.Interval
 
 def sqrt3Box : Bounds :=
   ⟨173205080756887729352744634150587236 / 10^35,
@@ -22,7 +22,7 @@ theorem sqrt3_check : CheckSqrt (pointBounds 3) sqrt3Box := by
   decide +kernel
 
 theorem sqrt3_contains : Contains sqrt3Box (Real.sqrt 3) :=
-  Interval.sqrt sqrt3_check (pointBounds_contains 3)
+  DiskCovering.Exact.Interval.sqrt sqrt3_check (pointBounds_contains 3)
 
 def residue (n : ℤ) : Fin 6 := ⟨(n % 6).toNat, by omega⟩
 
@@ -108,4 +108,4 @@ theorem sin_contains (n : ℤ) : Contains (sinBox n) (Real.sin ((n : ℝ)*Real.p
   rw [sin_mod_six, ← residue_cast, sin_sixth]
   exact sinBase_contains _
 
-end DiskCovering.SixthTurnTrig
+end DiskCovering.N6.Lower.Exact.SixthTurnTrig

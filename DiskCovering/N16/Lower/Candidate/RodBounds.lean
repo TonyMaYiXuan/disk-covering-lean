@@ -20,34 +20,34 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticScalarFourierSemantics
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.RodBounds
+namespace DiskCovering.N16.Lower.Candidate.RodBounds
 
-open DiskCovering.N16.Root DiskCovering.N16.Classification
+open DiskCovering.N16.Root
 
 noncomputable section
 
 open scoped BigOperators
-open DiskCovering.QuinticSimplex
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate
-open DiskCovering.N16.Candidate.Extension
-open DiskCovering.N16.Candidate.Input
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticScalarFrequency
-open DiskCovering.N16.Candidate.QuinticScalarFourierSemantics
-open DiskCovering.N16.Candidate.QuinticScalarBinding
-open DiskCovering.N16.Candidate.QuinticSemantics
-open DiskCovering.N16.Candidate.QuinticTableSemantics
-open DiskCovering.N16.Candidate.QuinticTableError
-open DiskCovering.N16.Candidate.QuinticTableEnvelope
-open DiskCovering.N16.Candidate.QuinticScalarMaskFacts
-open DiskCovering.N16.Candidate.QuinticScalarPolar
-open DiskCovering.N16.Candidate.QuinticScalarResponseBridge
-open DiskCovering.N16.Candidate.QuinticScalarBoundExtraction
-open DiskCovering.N16.Candidate.QuinticScalarCoefficientBinding
-open DiskCovering.N16.Candidate.QuinticScalarFastBinding
-open DiskCovering.N16.Candidate.QuinticBernsteinBinding
-open DiskCovering.RationalTrig
+open Energy.Simplex.QuinticSimplex
+open Exact.Matrix.FiniteMatrixCertificate
+
+open DiskCovering.N16.Lower.Candidate.Extension
+open DiskCovering.N16.Lower.Candidate.Input
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency
+open DiskCovering.N16.Lower.Candidate.QuinticScalarFourierSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticScalarBinding
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticTableError
+open DiskCovering.N16.Lower.Candidate.QuinticTableEnvelope
+open DiskCovering.N16.Lower.Candidate.QuinticScalarMaskFacts
+open DiskCovering.N16.Lower.Candidate.QuinticScalarPolar
+open DiskCovering.N16.Lower.Candidate.QuinticScalarResponseBridge
+open DiskCovering.N16.Lower.Candidate.QuinticScalarBoundExtraction
+open DiskCovering.N16.Lower.Candidate.QuinticScalarCoefficientBinding
+open DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding
+open Exact.Interval.RationalTrig
 
 abbrev ScalarIndex := Fin 67
 abbrev AnchorIndex := Fin 12
@@ -57,10 +57,10 @@ def scalarParitySign (m : ScalarIndex) : ℚ :=
   if (scalarTailMin m + scalarTailMax m) % 2 = 0 then 1 else -1
 
 def scalarVertex (m : ScalarIndex) (i : AnchorIndex) : ℝ :=
-  Candidate.simplexSurplus * ((scalarTailCenter m : ℝ) - (scalarTail m i : ℝ))
+  DiskCovering.N16.Lower.Candidate.simplexSurplus * ((scalarTailCenter m : ℝ) - (scalarTail m i : ℝ))
 
 def scalarVertexRadius (m : ScalarIndex) : ℝ :=
-  Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2
+  DiskCovering.N16.Lower.Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2
 
 def scalarAmplitude (e : Fin 54) (m : ScalarIndex) : ℝ :=
   (scalarModeCoefficient e (scalarPair m) : ℝ) * (scalarParitySign m : ℝ)
@@ -73,8 +73,8 @@ def scalarRoundingDeltaRat (e : Fin 54) (m : ScalarIndex) : ℚ :=
     2 * |scalarModeCoefficient e (scalarPair m)| *
       (tableRoundSlack + (1/10^15 : ℚ))
 
-theorem scalar_simplexSurplus_pos : 0 < Candidate.simplexSurplus := by
-  dsimp [Candidate.simplexSurplus, Candidate.Input.cap]
+theorem scalar_simplexSurplus_pos : 0 < DiskCovering.N16.Lower.Candidate.simplexSurplus := by
+  dsimp [DiskCovering.N16.Lower.Candidate.simplexSurplus, DiskCovering.N16.Lower.Candidate.Input.cap]
   have hpi := Real.pi_lt_d20
   nlinarith
 
@@ -108,8 +108,8 @@ theorem scalar_remainder_bound (m : ScalarIndex) (e : Fin 54) :
       (surplusUpper : ℝ) * ((scalarModes m).radius.val : ℝ) / 2 := by
     unfold scalarVertexRadius
     calc
-      Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2 =
-          Candidate.simplexSurplus *
+      DiskCovering.N16.Lower.Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2 =
+          DiskCovering.N16.Lower.Candidate.simplexSurplus *
             (((scalarModes m).radius.val : ℝ) / 2) := by ring
       _ ≤ (surplusUpper : ℝ) * (((scalarModes m).radius.val : ℝ) / 2) :=
         mul_le_mul_of_nonneg_right hsurplus (div_nonneg hrad (by norm_num))
@@ -149,29 +149,29 @@ theorem scalar_vertex_sign (m : ScalarIndex) (i : AnchorIndex) :
     exact_mod_cast hmeta
   unfold scalarVertex scalarVertexRadius
   calc
-    Candidate.simplexSurplus * ((scalarTailCenter m : ℝ) - (scalarTail m i : ℝ)) =
-        Candidate.simplexSurplus *
+    DiskCovering.N16.Lower.Candidate.simplexSurplus * ((scalarTailCenter m : ℝ) - (scalarTail m i : ℝ)) =
+        DiskCovering.N16.Lower.Candidate.simplexSurplus *
           (2 * ((scalarTailCenter m : ℝ) - (scalarTail m i : ℝ)) / 2) := by ring
-    _ = Candidate.simplexSurplus *
+    _ = DiskCovering.N16.Lower.Candidate.simplexSurplus *
           ((scalarSign m i : ℝ) * ((scalarModes m).radius.val : ℝ) / 2) := by
             rw [hmetaR]
     _ = (scalarSign m i : ℝ) *
-          (Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2) := by ring
+          (DiskCovering.N16.Lower.Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2) := by ring
 
-theorem scalar_phase_affine (m : ScalarIndex) (θ : Candidate.Angle)
-    (hθ : Candidate.OrderedDomain θ) :
+theorem scalar_phase_affine (m : ScalarIndex) (θ : DiskCovering.N16.Lower.Candidate.Angle)
+    (hθ : DiskCovering.N16.Lower.Candidate.OrderedDomain θ) :
     scalarPhase m θ =
-      (Candidate.Input.cap : ℝ) *
+      (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) *
           ∑ i : AnchorIndex, (scalarFrequency m i : ℝ) * (i.val : ℝ) -
-        Candidate.simplexSurplus * (scalarTailCenter m : ℝ) +
-        ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * scalarVertex m i := by
+        DiskCovering.N16.Lower.Candidate.simplexSurplus * (scalarTailCenter m : ℝ) +
+        ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * scalarVertex m i := by
   have hzero := hθ.1
   have hsum := (scalar_frequency_metadata m).1
-  have hrecon := fun i => Candidate.QuinticPhaseSemantics.angle_reconstruction θ hzero i
+  have hrecon := fun i => DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics.angle_reconstruction θ hzero i
   have hswap :
       (∑ j : AnchorIndex, (scalarFrequency m j : ℝ) *
-        (∑ i : AnchorIndex, if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) =
-      ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * (scalarTail m i : ℝ) := by
+        (∑ i : AnchorIndex, if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) =
+      ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * (scalarTail m i : ℝ) := by
     simp only [Finset.mul_sum]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
@@ -179,61 +179,61 @@ theorem scalar_phase_affine (m : ScalarIndex) (θ : Candidate.Angle)
     simp [scalarTail, Finset.mul_sum, mul_ite, ite_mul, mul_comm]
   have hscaled :
       (∑ j : AnchorIndex, (scalarFrequency m j : ℝ) *
-        (Candidate.simplexSurplus *
-          ∑ i : AnchorIndex, if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) =
-      Candidate.simplexSurplus *
+        (DiskCovering.N16.Lower.Candidate.simplexSurplus *
+          ∑ i : AnchorIndex, if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) =
+      DiskCovering.N16.Lower.Candidate.simplexSurplus *
         (∑ j : AnchorIndex, (scalarFrequency m j : ℝ) *
           (∑ i : AnchorIndex,
-            if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) := by
+            if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) := by
     calc
-      _ = ∑ j : AnchorIndex, Candidate.simplexSurplus *
+      _ = ∑ j : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexSurplus *
           ((scalarFrequency m j : ℝ) *
             (∑ i : AnchorIndex,
-              if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) := by
+              if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) := by
         apply Finset.sum_congr rfl
         intro j _
         ring
       _ = _ := by rw [Finset.mul_sum]
   have hfirst :
       (∑ i : AnchorIndex, (scalarFrequency m i : ℝ) *
-        ((i.val : ℝ) * (Candidate.Input.cap : ℝ))) =
-      (Candidate.Input.cap : ℝ) *
+        ((i.val : ℝ) * (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ))) =
+      (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) *
         ∑ i : AnchorIndex, (scalarFrequency m i : ℝ) * (i.val : ℝ) := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
     ring
-  have hsimplex := (Candidate.outer_to_simplex scalar_simplexSurplus_pos
-    (Candidate.ordered_in_outer hθ)).2
+  have hsimplex := (DiskCovering.N16.Lower.Candidate.outer_to_simplex scalar_simplexSurplus_pos
+    (DiskCovering.N16.Lower.Candidate.ordered_in_outer hθ)).2
   calc
     scalarPhase m θ = ∑ i : AnchorIndex, (scalarFrequency m i : ℝ) * θ i := rfl
     _ = ∑ i : AnchorIndex, (scalarFrequency m i : ℝ) *
-        ((i.val : ℝ) * (Candidate.Input.cap : ℝ) -
-          Candidate.simplexSurplus *
+        ((i.val : ℝ) * (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) -
+          DiskCovering.N16.Lower.Candidate.simplexSurplus *
             ∑ j : AnchorIndex,
-              if j.val < i.val then Candidate.simplexCoordinate θ j else 0) := by
+              if j.val < i.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ j else 0) := by
       apply Finset.sum_congr rfl
       intro i _
       rw [hrecon i]
-    _ = (Candidate.Input.cap : ℝ) *
+    _ = (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) *
           ∑ i : AnchorIndex, (scalarFrequency m i : ℝ) * (i.val : ℝ) -
-        Candidate.simplexSurplus *
-          ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * (scalarTail m i : ℝ) := by
+        DiskCovering.N16.Lower.Candidate.simplexSurplus *
+          ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * (scalarTail m i : ℝ) := by
       simp_rw [mul_sub]
       rw [Finset.sum_sub_distrib, hfirst, hscaled, hswap]
     _ = _ := by
       simp_rw [scalarVertex, mul_sub]
       have hcenter :
-          (∑ i : AnchorIndex, Candidate.simplexCoordinate θ i *
-            (Candidate.simplexSurplus * (scalarTailCenter m : ℝ))) =
-          Candidate.simplexSurplus * (scalarTailCenter m : ℝ) := by
+          (∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i *
+            (DiskCovering.N16.Lower.Candidate.simplexSurplus * (scalarTailCenter m : ℝ))) =
+          DiskCovering.N16.Lower.Candidate.simplexSurplus * (scalarTailCenter m : ℝ) := by
         rw [← Finset.sum_mul, hsimplex]
         ring
       have htail :
-          (∑ i : AnchorIndex, Candidate.simplexCoordinate θ i *
-            (Candidate.simplexSurplus * (scalarTail m i : ℝ))) =
-          Candidate.simplexSurplus *
-            ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i *
+          (∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i *
+            (DiskCovering.N16.Lower.Candidate.simplexSurplus * (scalarTail m i : ℝ))) =
+          DiskCovering.N16.Lower.Candidate.simplexSurplus *
+            ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i *
               (scalarTail m i : ℝ) := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
@@ -255,18 +255,18 @@ def scalarPhaseRangeCheck : Bool :=
 theorem scalarPhaseRangeCheck_true : scalarPhaseRangeCheck = true := by
   native_decide
 
-theorem scalar_phase_trig (m : ScalarIndex) (θ : Candidate.Angle)
-    (hθ : Candidate.OrderedDomain θ) :
+theorem scalar_phase_trig (m : ScalarIndex) (θ : DiskCovering.N16.Lower.Candidate.Angle)
+    (hθ : DiskCovering.N16.Lower.Candidate.OrderedDomain θ) :
     Real.cos (scalarPhase m θ) = (scalarParitySign m : ℝ) *
         Real.cos (scalarTablePhase m +
-          ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * scalarVertex m i) ∧
+          ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * scalarVertex m i) ∧
     Real.sin (scalarPhase m θ) = (scalarParitySign m : ℝ) *
         Real.sin (scalarTablePhase m +
-          ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * scalarVertex m i) := by
+          ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * scalarVertex m i) := by
   let n : ℤ := scalarTailMin m + scalarTailMax m
   have hdecomp : scalarPhase m θ =
       (scalarTablePhase m : ℝ) +
-        ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * scalarVertex m i +
+        ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * scalarVertex m i +
           (n : ℝ) * Real.pi := by
     have ha := scalar_phase_affine m θ hθ
     have hfreq :
@@ -275,11 +275,11 @@ theorem scalar_phase_trig (m : ScalarIndex) (θ : Candidate.Angle)
       apply Finset.sum_congr rfl
       intro i _
       ring
-    have hc : (Candidate.Input.cap : ℝ) *
+    have hc : (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) *
           ∑ i : AnchorIndex, (scalarFrequency m i : ℝ) * (i.val : ℝ) -
-        Candidate.simplexSurplus * (scalarTailCenter m : ℝ) =
+        DiskCovering.N16.Lower.Candidate.simplexSurplus * (scalarTailCenter m : ℝ) =
           (scalarTablePhase m : ℝ) + (n : ℝ) * Real.pi := by
-      dsimp [n, scalarTablePhase, scalarTailCenter, Candidate.simplexSurplus]
+      dsimp [n, scalarTablePhase, scalarTailCenter, DiskCovering.N16.Lower.Candidate.simplexSurplus]
       push_cast
       rw [hfreq]
       ring
@@ -297,7 +297,7 @@ theorem scalar_phase_trig (m : ScalarIndex) (θ : Candidate.Angle)
     have hcast := congrArg (fun z : ℚ => (z : ℝ)) hncheck
     simpa [n] using hcast
   let y : ℝ := (scalarTablePhase m : ℝ) +
-    ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * scalarVertex m i
+    ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * scalarVertex m i
   have hx : scalarPhase m θ = y + (n : ℝ) * Real.pi := by
     simpa [y] using hdecomp
   rw [hx]
@@ -344,19 +344,19 @@ theorem scalar_polar5_table (m : ScalarIndex) (row : TupleIndex → AnchorIndex)
         (a * Real.cos c / 24) (-a * Real.sin c / 120)
         (row 0) (row 1) (row 2) (row 3) (row 4) =
       a * Real.cos c * tablePolynomial (scalarModes m).radius
-          (scalarP (Candidate.QuinticBernsteinBinding.blockOf
-            (Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
-          (scalarQ (Candidate.QuinticBernsteinBinding.blockOf
-            (Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
+          (scalarP (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+            (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
+          (scalarQ (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+            (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
           0 (scalarVertexRadius m) -
         a * Real.sin c * tablePolynomial (scalarModes m).radius
-          (scalarP (Candidate.QuinticBernsteinBinding.blockOf
-            (Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
-          (scalarQ (Candidate.QuinticBernsteinBinding.blockOf
-            (Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
+          (scalarP (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+            (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
+          (scalarQ (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+            (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m))
           1 (scalarVertexRadius m) := by
-  let b := Candidate.QuinticBernsteinBinding.blockOf
-    (Candidate.QuinticBernsteinBinding.rowSymIndex row)
+  let b := DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+    (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)
   let s : TupleIndex → Int := fun t => scalarSign m (row t)
   have hvertex : (fun t : TupleIndex => scalarVertex m (row t)) =
       (fun t => (s t : ℝ) * scalarVertexRadius m) := by
@@ -401,8 +401,8 @@ theorem scalar_vertex_radius_lower (m : ScalarIndex) :
   calc
     (surplusLower : ℝ) * ((scalarModes m).radius.val : ℝ) / 2 =
         (surplusLower : ℝ) * (((scalarModes m).radius.val : ℝ) / 2) := by ring
-    _ ≤ Candidate.simplexSurplus * (((scalarModes m).radius.val : ℝ) / 2) := hmul
-    _ = Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2 := by ring
+    _ ≤ DiskCovering.N16.Lower.Candidate.simplexSurplus * (((scalarModes m).radius.val : ℝ) / 2) := hmul
+    _ = DiskCovering.N16.Lower.Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2 := by ring
 
 theorem scalar_vertex_radius_upper (m : ScalarIndex) :
     scalarVertexRadius m ≤ (radiusUpper (scalarModes m).radius : ℝ) := by
@@ -418,8 +418,8 @@ theorem scalar_vertex_radius_upper (m : ScalarIndex) :
   rw [hright]
   unfold scalarVertexRadius
   calc
-    Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2 =
-        Candidate.simplexSurplus * (((scalarModes m).radius.val : ℝ) / 2) := by ring
+    DiskCovering.N16.Lower.Candidate.simplexSurplus * ((scalarModes m).radius.val : ℝ) / 2 =
+        DiskCovering.N16.Lower.Candidate.simplexSurplus * (((scalarModes m).radius.val : ℝ) / 2) := by ring
     _ ≤ (surplusUpper : ℝ) * (((scalarModes m).radius.val : ℝ) / 2) := hmul
     _ = (surplusUpper : ℝ) * ((scalarModes m).radius.val : ℝ) / 2 := by ring
 
@@ -588,8 +588,8 @@ private theorem scalar_phase_coefficient_error (m : ScalarIndex) (e : Fin 54) :
 theorem scalar_rounded_error (e : Fin 54) (m : ScalarIndex)
     (i j k l q : AnchorIndex) :
     |(scalarRounded
-        (Candidate.QuinticBernsteinBinding.blockOf
-          (Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
+        (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+          (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
         m 0 1 2 3 4 e : ℝ) -
       polar5 (scalarVertex m)
         (scalarAmplitude e m * Real.cos (scalarTablePhase m))
@@ -600,8 +600,8 @@ theorem scalar_rounded_error (e : Fin 54) (m : ScalarIndex)
         (-scalarAmplitude e m * Real.sin (scalarTablePhase m) / 120)
         i j k l q| ≤ (scalarRoundingDeltaRat e m : ℝ) := by
   let row : TupleIndex → AnchorIndex := ![i,j,k,l,q]
-  let b := Candidate.QuinticBernsteinBinding.blockOf
-    (Candidate.QuinticBernsteinBinding.rowSymIndex row)
+  let b := DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+    (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)
   let p : Fin 6 := plusCount (fun t => scalarSign m (row t))
   let qn : Fin 6 := minusCount (fun t => scalarSign m (row t))
   let U : ℝ := ((scalarModes m).u e : ℝ) / (scalarModeScale : ℝ)
@@ -616,13 +616,13 @@ theorem scalar_rounded_error (e : Fin 54) (m : ScalarIndex)
   let E : ℝ := (scalarCoefficientErrorRat e m : ℝ)
   let T : ℝ := ((tableRoundSlack + (1/10^15 : ℚ) : ℚ) : ℝ)
   have hp : scalarP b (scalarModes m) = p := by
-    change scalarP (Candidate.QuinticBernsteinBinding.blockOf
-      (Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m) =
+    change scalarP (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+      (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m) =
         plusCount (fun t => scalarSign m (row t))
     exact (scalar_row_plusCount m row).symm
   have hq : scalarQ b (scalarModes m) = qn := by
-    change scalarQ (Candidate.QuinticBernsteinBinding.blockOf
-      (Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m) =
+    change scalarQ (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+      (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex row)) (scalarModes m) =
         minusCount (fun t => scalarSign m (row t))
     exact (scalar_row_minusCount m row).symm
   have hvalid : p.val + qn.val ≤ 5 :=
@@ -726,17 +726,17 @@ theorem scalar_rounded_error (e : Fin 54) (m : ScalarIndex)
   rw [hdelta]
   simpa [row, b] using hfinal
 
-theorem scalar_simplex_coordinates (θ : Candidate.Angle)
-    (hθ : Candidate.OrderedDomain θ) :
-    Candidate.InSimplex (Candidate.simplexCoordinate θ) :=
-  Candidate.outer_to_simplex scalar_simplexSurplus_pos (Candidate.ordered_in_outer hθ)
+theorem scalar_simplex_coordinates (θ : DiskCovering.N16.Lower.Candidate.Angle)
+    (hθ : DiskCovering.N16.Lower.Candidate.OrderedDomain θ) :
+    DiskCovering.N16.Lower.Candidate.InSimplex (DiskCovering.N16.Lower.Candidate.simplexCoordinate θ) :=
+  DiskCovering.N16.Lower.Candidate.outer_to_simplex scalar_simplexSurplus_pos (DiskCovering.N16.Lower.Candidate.ordered_in_outer hθ)
 
 def scalarRodBudgetCheck : Bool :=
   allFin (fun e : Fin 54 => decide
     ((scalarBounds e : ℚ) / coefficientScale +
       (∑ m : ScalarIndex, scalarRoundingDeltaRat e m) +
-      10*(1/10^20 : ℚ) + 2*Candidate.Input.targetDelta ≤
-        2*Candidate.Input.proposedRadiusSquared))
+      10*(1/10^20 : ℚ) + 2*DiskCovering.N16.Lower.Candidate.Input.targetDelta ≤
+        2*DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared))
 
 theorem scalarRodBudgetCheck_true : scalarRodBudgetCheck = true := by
   native_decide
@@ -744,19 +744,19 @@ theorem scalarRodBudgetCheck_true : scalarRodBudgetCheck = true := by
 theorem scalar_rod_budget (e : Fin 54) :
     (scalarBounds e : ℚ) / coefficientScale +
       (∑ m : ScalarIndex, scalarRoundingDeltaRat e m) +
-      10*(1/10^20 : ℚ) + 2*Candidate.Input.targetDelta ≤
-        2*Candidate.Input.proposedRadiusSquared := by
+      10*(1/10^20 : ℚ) + 2*DiskCovering.N16.Lower.Candidate.Input.targetDelta ≤
+        2*DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared := by
   have hcheck : allFin (fun e : Fin 54 =>
       (scalarBounds e : ℚ) / coefficientScale +
         (∑ m : ScalarIndex, scalarRoundingDeltaRat e m) +
-        10*(1/10^20 : ℚ) + 2*Candidate.Input.targetDelta ≤
-          2*Candidate.Input.proposedRadiusSquared) = true := by
+        10*(1/10^20 : ℚ) + 2*DiskCovering.N16.Lower.Candidate.Input.targetDelta ≤
+          2*DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared) = true := by
     simpa [scalarRodBudgetCheck, decide_eq_true_eq] using scalarRodBudgetCheck_true
   exact (allFin_eq_true_iff (P := fun e : Fin 54 =>
       (scalarBounds e : ℚ) / coefficientScale +
         (∑ m : ScalarIndex, scalarRoundingDeltaRat e m) +
-        10*(1/10^20 : ℚ) + 2*Candidate.Input.targetDelta ≤
-          2*Candidate.Input.proposedRadiusSquared)).mp hcheck e
+        10*(1/10^20 : ℚ) + 2*DiskCovering.N16.Lower.Candidate.Input.targetDelta ≤
+          2*DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared)).mp hcheck e
 
 private theorem scalar_actual_table_bound (b : Fin 4368) (e : Fin 54) :
     scalarUpperAt b e ≤ scalarBounds e := by
@@ -788,9 +788,9 @@ private theorem scalar_tuple_coefficient_bound (b : Fin 4368) (e : Fin 54)
   rw [havgR]
   exact_mod_cast hboundDiv
 
-theorem rodBoundGoal : Candidate.FullAngleInterface.RodBoundGoal := by
+theorem rodBoundGoal : DiskCovering.N16.Lower.Candidate.FullAngleInterface.RodBoundGoal := by
   intro root θ hθ e
-  let x : AnchorIndex → ℝ := Candidate.simplexCoordinate θ
+  let x : AnchorIndex → ℝ := DiskCovering.N16.Lower.Candidate.simplexCoordinate θ
   let U : ℝ := ((scalarBounds e : ℚ) / coefficientScale : ℝ)
   have hx : ∀ i : AnchorIndex, 0 ≤ x i := (scalar_simplex_coordinates θ hθ).1
   have hsumx : ∑ i : AnchorIndex, x i = 1 := (scalar_simplex_coordinates θ hθ).2
@@ -807,8 +807,8 @@ theorem rodBoundGoal : Candidate.FullAngleInterface.RodBoundGoal := by
     nlinarith [mul_le_mul_of_nonneg_right hs hR]
   have hround : ∀ m : ScalarIndex, ∀ i j k l q : AnchorIndex,
       |(scalarRounded
-          (Candidate.QuinticBernsteinBinding.blockOf
-            (Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
+          (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+            (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
           m 0 1 2 3 4 e : ℝ) -
         polar5 (scalarVertex m)
           (scalarAmplitude e m * Real.cos (scalarTablePhase m))
@@ -828,12 +828,12 @@ theorem rodBoundGoal : Candidate.FullAngleInterface.RodBoundGoal := by
   have hcoeff : ∀ i j k l q : AnchorIndex,
       (∑ m : ScalarIndex,
         (((scalarRounded
-            (Candidate.QuinticBernsteinBinding.blockOf
-              (Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
+            (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+              (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
             m 0 1 2 3 4 e : ℚ) : ℝ) + (scalarRemainder m e : ℝ))) ≤ U := by
     intro i j k l q
-    let b := Candidate.QuinticBernsteinBinding.blockOf
-      (Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q])
+    let b := DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+      (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q])
     simpa [b, U] using scalar_tuple_coefficient_bound b e 0 1 2 3 4
   have hEnvelope :
       (∑ m : ScalarIndex, scalarAmplitude e m * Real.cos
@@ -848,8 +848,8 @@ theorem rodBoundGoal : Candidate.FullAngleInterface.RodBoundGoal := by
       scalarVertex
       (fun m i j k l q =>
         scalarRounded
-          (Candidate.QuinticBernsteinBinding.blockOf
-            (Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
+          (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.blockOf
+            (DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding.rowSymIndex ![i,j,k,l,q]))
           m 0 1 2 3 4 e)
       (fun m => scalarRemainder m e) U x hx hsumx hvertex hround hremainder hcoeff
   have hFourier :
@@ -871,35 +871,35 @@ theorem rodBoundGoal : Candidate.FullAngleInterface.RodBoundGoal := by
     exact hEnvelope
   have herror := actual_rod_fourier_error root θ e
   have herrorUpper :
-      sqDist (realization θ (Candidate.Input.edges e).1)
-          (realization θ (Candidate.Input.edges e).2) -
+      sqDist (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).1)
+          (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).2) -
         (∑ m : ScalarIndex, proposalRodTerm e m θ) ≤ 10*(1/10^20 : ℝ) :=
     (abs_le.mp herror).2
   have hbudgetQ := scalar_rod_budget e
   have hbudget :
       U + (∑ m : ScalarIndex, (scalarRoundingDeltaRat e m : ℝ)) +
-        10*(1/10^20 : ℝ) + 2*(Candidate.Input.targetDelta : ℝ) ≤
-          2*(Candidate.Input.proposedRadiusSquared : ℝ) := by
+        10*(1/10^20 : ℝ) + 2*(DiskCovering.N16.Lower.Candidate.Input.targetDelta : ℝ) ≤
+          2*(DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ) := by
     have hbudgetCast :
         (((scalarBounds e : ℚ) / coefficientScale +
           (∑ m : ScalarIndex, scalarRoundingDeltaRat e m) +
-          10*(1/10^20 : ℚ) + 2*Candidate.Input.targetDelta : ℚ) : ℝ) ≤
-          ((2*Candidate.Input.proposedRadiusSquared : ℚ) : ℝ) := by
+          10*(1/10^20 : ℚ) + 2*DiskCovering.N16.Lower.Candidate.Input.targetDelta : ℚ) : ℝ) ≤
+          ((2*DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℚ) : ℝ) := by
       exact_mod_cast hbudgetQ
     push_cast at hbudgetCast
     simpa [U] using hbudgetCast
   have htarget := (abs_le.mp root.target_enclosure).1
   have htargetLower :
-      (Candidate.Input.proposedRadiusSquared : ℝ) -
-          (Candidate.Input.targetDelta : ℝ) ≤ radius^2 := by
+      (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ) -
+          (DiskCovering.N16.Lower.Candidate.Input.targetDelta : ℝ) ≤ radius^2 := by
     linarith
   have htargetLower2 :
-      2*(Candidate.Input.proposedRadiusSquared : ℝ) -
-          2*(Candidate.Input.targetDelta : ℝ) ≤ 2*radius^2 := by
+      2*(DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ) -
+          2*(DiskCovering.N16.Lower.Candidate.Input.targetDelta : ℝ) ≤ 2*radius^2 := by
     linarith
   have hactual :
-      sqDist (realization θ (Candidate.Input.edges e).1)
-          (realization θ (Candidate.Input.edges e).2) ≤
+      sqDist (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).1)
+          (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).2) ≤
         U + (∑ m : ScalarIndex, (scalarRoundingDeltaRat e m : ℝ)) +
           10*(1/10^20 : ℝ) := by
     linarith
@@ -910,4 +910,4 @@ theorem rodBoundGoal : Candidate.FullAngleInterface.RodBoundGoal := by
   exact hactual.trans hbudgetFinal
 
 end
-end DiskCovering.N16.Candidate.RodBounds
+end DiskCovering.N16.Lower.Candidate.RodBounds

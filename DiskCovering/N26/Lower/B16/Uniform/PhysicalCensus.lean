@@ -14,9 +14,11 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census
-open Classification Classification.ActualCentral UnitDiskVoronoi CentralRootBlock CentralBarrier
-open CentralPatchEuler TwoLayerBoundaryCount InteriorVoronoiDegree
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.Geometry.CentralPatch.CentralPatchEuler DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical BigOperators
 noncomputable section
 
@@ -65,7 +67,7 @@ theorem allFaces :
     exact (Finset.mem_filter.mp hf).2
   · intro hx
     obtain ⟨s,hs⟩ := preimage l hl x (Finset.mem_filter.mp hx).2
-    have ch := CentralPatchEuler.face_card_three hx
+    have ch := DiskCovering.Geometry.CentralPatch.CentralPatchEuler.face_card_three hx
     rw [←hs,Finset.card_image_of_injective _ il] at ch
     obtain ⟨f,hf⟩ := finiteShape.2.2.2.2.2 s ch
     exact Finset.mem_image.mpr ⟨f,Finset.mem_filter.mpr ⟨by simp,by simpa [hf,hs] using hx⟩,by rw [hf,hs]⟩
@@ -87,7 +89,7 @@ include il ho in
 private theorem boundary_id (e : Edge) :
     rim e=true ↔ (pair e).image l ∈ boundaryPairs D.center (originalBlock A.root) := by
   have step (i : Fin 8) : Fin.cast s8.symm (finRotate 8 i) = finRotate A.rim.size (Fin.cast s8.symm i) :=
-    FiniteCyclicRecurrence.finCongr_rotate s8.symm i
+    DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate s8.symm i
   have labPair (i : Fin 8) :
       ({innerIndex i,innerIndex (finRotate 8 i)}:Finset Label).image l =
       {A.rim.vertex (Fin.cast s8.symm i),A.rim.vertex (finRotate A.rim.size (Fin.cast s8.symm i))} := by
@@ -118,7 +120,7 @@ theorem incidence_for (r : Edge → Bool) (e : Edge)
     Search.Good r (realFaces (A:=A) l) e := by
   let p := (pair e).image l
   have key := card_actual l il hl e
-  by_cases he : p∈CentralPatchEuler.edges D.center (originalBlock A.root)
+  by_cases he : p∈DiskCovering.Geometry.CentralPatch.CentralPatchEuler.edges D.center (originalBlock A.root)
   · have cert := original_edge_incidence D.normalizedCover A.root A.rootDeep A.deep
       (by have := A.nine; omega) p he
     cases h : r e with
@@ -163,10 +165,10 @@ theorem adjacent {i j : Label} (ne : i≠j) (e : Edge) (ep : pair e={i,j}) :
     obtain ⟨hc,hs⟩ := Finset.mem_filter.mp hf
     let g : VoronoiFace D.center := ⟨f,(Finset.mem_filter.mp hc).1⟩
     rw [ep] at hs
-    exact VoronoiFourStar.face_edge D.normalizedCover g (il.ne ne)
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover g (il.ne ne)
       (hs (by simp)) (hs (by simp))
   · intro ha
-    obtain ⟨f,hi,hj,sub⟩ := CentralPatchLink.original_edge_has_face D.normalizedCover A.root
+    obtain ⟨f,hi,hj,sub⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face D.normalizedCover A.root
       A.rootDeep A.deep (by have := A.nine; omega) (labeled_mem l hl i) (labeled_mem l hl j) ha
     exact ⟨f.val,Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨f.property,sub⟩,by
       rw [ep]; simp [Finset.insert_subset_iff,Finset.singleton_subset_iff,hi,hj]⟩⟩
@@ -185,7 +187,7 @@ theorem complete_triangle (f : Face)
   have ab := adj a b hab (by simp [eq]) (by simp [eq])
   have bc := adj b c hbc (by simp [eq]) (by simp [eq])
   have ca := adj c a hac.symm (by simp [eq]) (by simp [eq])
-  have face := VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
+  have face := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
     D.normalizedCover D.prepared.private_points ab bc ca
   apply Finset.mem_filter.mpr
   refine ⟨by simp,Finset.mem_filter.mpr ⟨by simpa [eq] using face,?_⟩⟩
@@ -204,7 +206,7 @@ theorem degree_of_deep (full : originalBlock A.root=interiorSites D.center)
   have choose_edge (a : Fin D.m) (ha : a∈neighbors D.center (l v)) :
       ∃ e∈used, (pair e).image l={l v,a} := by
     have adj := mem_neighbors.mp ha
-    have ai := Star.deep_neighbor_interior deep adj
+    have ai := DiskCovering.N26.Lower.Residual.Star.deep_neighbor_interior deep adj
     have haQ : a∈Finset.univ.image l := by rw [hl,full]; exact mem_interiorSites.mpr ai
     obtain ⟨u,_,hu⟩ := Finset.mem_image.mp haQ
     have nv : v≠u := fun h => adj.1 ((congrArg l h).trans hu)
@@ -250,7 +252,7 @@ theorem actual_shape (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D
       Shape (realFaces (A:=A) l) := by
   obtain ⟨l,il,hl,ho⟩ := labelsForRim A (finCongr s8.symm) ten
   have full : originalBlock A.root=interiorSites D.center := by
-    have budget := D.boundary_add_interior
+    have budget := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at budget
     exact Finset.eq_of_subset_of_card_le (originalBlock_subset A.root) (by omega)
   refine ⟨l,il,hl,ho,?_,incidence s8 l il hl ho,complete_triangle l il hl,
@@ -274,4 +276,4 @@ theorem actual_orbit (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D
   exact ⟨l,g,il,hl,ho,forward,hg,fun i => by simpa [realFaces] using moved_faces g (realFaces (A:=A) l) i⟩
 
 end
-end DiskCovering.N26.Residual.B16Uniform.Census
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census

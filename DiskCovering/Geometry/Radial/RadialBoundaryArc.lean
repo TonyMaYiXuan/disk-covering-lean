@@ -15,9 +15,13 @@ The final actual-cover theorem derives no-return from radial normalization;
 it does not assume a boundary arc partition or a wheel classification.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryCellParamSet boundaryCellParamSet_isClosed boundaryPoint boundaryPoint_chord_sq boundaryPoint_period_one boundaryPoint_short_arc_cap boundaryPoint_sqNorm exists_boundary_turn_param)
+open DiskCovering.Geometry.Basic (sqNorm sqNorm_nonneg vadd vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
+open DiskCovering.Geometry.Circle (CircularCap)
 
-open DiskCovering.RadialNormalization
+open DiskCovering.Geometry.Radial.RadialNormalization
 open scoped Topology
 
 noncomputable section
@@ -482,4 +486,4 @@ theorem single_boundary_arc_of_lt_half
     Real.sin_pi_div_six] using hr
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc

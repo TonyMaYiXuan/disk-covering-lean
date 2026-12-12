@@ -22,9 +22,10 @@ statement only.  `WeakBareCertificate.check` still validates every original
 parameter, every actual rod path and the complete rational contradiction.
 -/
 
-namespace DiskCovering.N17.Classification.WeakBareCertificate.Packed
+namespace DiskCovering.N17.Lower.Classification.WeakBareCertificate.Packed
+open Geometry.Basic (length)
 
-open CompactData Residual.Roles
+open Exact.Certificate.CompactData Residual.Roles
 
 def readPath : Reader (List Nat) := fun c => do
   let (path, c) ← readList readNat c
@@ -43,7 +44,7 @@ def readAtom (paths : Array (List Nat)) : Reader Atom := fun c => do
     return (.rodArc ⟨source, target, decide (path.length - 1 ≤ 4), path⟩, c)
   | _ => none
 
-def readRoute (paths : Array (List Nat)) (p : BareRoles.Parameter) : Reader Route :=
+def readRoute (paths : Array (List Nat)) (p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter) : Reader Route :=
     fun c => do
   let (tag, c) ← readNat c
   match tag with
@@ -67,15 +68,15 @@ def readRoute (paths : Array (List Nat)) (p : BareRoles.Parameter) : Reader Rout
 def readRows : Reader (List Row) := fun c => do
   let (paths, c) ← readArray readPath c
   let (count, c) ← readNat c
-  if count ≠ BareRoles.weakDomain.length then none else do
-    let (rev, c) ← BareRoles.weakDomain.foldlM
+  if count ≠ DiskCovering.N17.Lower.Classification.BareRoles.weakDomain.length then none else do
+    let (rev, c) ← DiskCovering.N17.Lower.Classification.BareRoles.weakDomain.foldlM
       (fun (state : List Row × Cursor) p => do
         let (route, c) ← readRoute paths p state.2
         return (⟨p, route⟩ :: state.1, c)) ([], c)
     return (rev.reverse, c)
 
 def decode (payload : Payload) : Option (List Row) :=
-  CompactData.parse payload readRows
+  Exact.Certificate.CompactData.parse payload readRows
 
 /-- A failed parse has no rows and cannot pass the complete-domain gate. -/
 theorem empty_rejected : check [] = false := by native_decide
@@ -102,4 +103,4 @@ theorem invalid_reflection_rejected :
     readRoute #[] ⟨11, 0, [0, 0, 0, 0, 0, 11]⟩ ⟨#[2, 0, 0, 2], 0⟩ = none := by
   rfl
 
-end DiskCovering.N17.Classification.WeakBareCertificate.Packed
+end DiskCovering.N17.Lower.Classification.WeakBareCertificate.Packed

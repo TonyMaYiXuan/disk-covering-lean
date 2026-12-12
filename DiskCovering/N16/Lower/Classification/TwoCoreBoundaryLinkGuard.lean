@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreOuterEars
 
 /-! Local boundary-link identities used by ear and positive-fan arguments. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 
 noncomputable section
@@ -192,7 +193,7 @@ theorem twoCore_boundary_link_middle_inner (ρ : ℝ) (s : TwoCoreInput ρ)
     omega
   · have he : k = xs.length-1 := (s.link_nodup v).getElem_inj_iff.mp h1
     omega
-  · have hpos := DiskCovering.FinitePathInner.adjacent_to_endpoint_position xs
+  · have hpos := Geometry.FiniteComplex.FinitePathInner.adjacent_to_endpoint_position xs
       (s.link_nodup v) hlen k hk (by
         rcases hpair with h | h | h | h
         · exact Or.inr (Or.inl h)
@@ -202,4 +203,4 @@ theorem twoCore_boundary_link_middle_inner (ρ : ℝ) (s : TwoCoreInput ρ)
     omega
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

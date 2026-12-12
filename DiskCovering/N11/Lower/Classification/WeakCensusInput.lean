@@ -9,12 +9,14 @@ public import DiskCovering.Proof.CaseCover
 
 /-! The weak face-table record shared by geometric extraction and the finite census. -/
 
-namespace DiskCovering.N11.WeakCensus11
+namespace DiskCovering.N11.Lower.Classification.WeakCensus11
+open DiskCovering.Proof (StrictCaseCover)
+open Geometry.Basic (length)
 
 noncomputable section
 
-abbrev Face := Classification.Face
-abbrev Edge := Classification.Edge
+abbrev Face := DiskCovering.N11.Lower.Classification.Face
+abbrev Edge := DiskCovering.N11.Lower.Classification.Edge
 
 def faceVertices (f : Face) : List ℕ := [f.1, f.2.1, f.2.2]
 
@@ -71,7 +73,7 @@ theorem zero_mem_keepSlots : (0 : Fin 54) ∈ keepSlots := by decide +kernel
 `OrderedDomain`, its nonnegative gaps, exact anchor positions and every rod
 bound.  No shape checker is silently added to these explicitly listed fields. -/
 structure WeakCensusRodInput11 (ρ : ℝ) where
-  data : ResidualGeometry.CaseData
+  data : Residual.ResidualGeometry.CaseData
   families : (data.boundaryCount = 9 ∧ data.interiorCount = 2) ∨
     (data.boundaryCount = 10 ∧ data.interiorCount = 1)
   faces_canonical : data.faces = canonicalFaces data.faces
@@ -89,9 +91,9 @@ structure WeakCensusRodInput11 (ρ : ℝ) where
   upward_exit : Escape faceEdgeSet (boundaryEdges data.boundaryCount)
     data.faces.toFinset height
   radius_slack : ρ < radius
-  angles : ResidualGeometry.Angle
+  angles : Residual.ResidualGeometry.Angle
   nodePoint : ℕ → Point
-  realization : ResidualGeometry.Realization data angles nodePoint ρ
+  realization : Residual.ResidualGeometry.Realization data angles nodePoint ρ
 
 /-- G1: any strict covering counterexample supplies the shared weak record,
 using its strict slack for a possibly perturbed realization. -/
@@ -104,18 +106,18 @@ def GeometryGoal : Prop :=
 Orbit numbers, hashes and a subset of the faces do not satisfy this exit. -/
 def CensusGoal : Prop :=
   ∀ {ρ : ℝ} (_input : WeakCensusRodInput11 ρ),
-    (∃ (θ : ResidualGeometry.Angle) (z : ℕ → Point),
-      ResidualGeometry.Realization ResidualGeometry.candidateCase θ z ρ) ∨
+    (∃ (θ : Residual.ResidualGeometry.Angle) (z : ℕ → Point),
+      Residual.ResidualGeometry.Realization Residual.ResidualGeometry.candidateCase θ z ρ) ∨
     ∃ k : Fin 54, k ∈ keepSlots ∧
-      ∃ (θ : ResidualGeometry.Angle) (z : ℕ → Point),
-        ResidualGeometry.Realization (ResidualGeometry.actualCases k) θ z ρ
+      ∃ (θ : Residual.ResidualGeometry.Angle) (z : ℕ → Point),
+        Residual.ResidualGeometry.Realization (Residual.ResidualGeometry.actualCases k) θ z ρ
 
 def CensusRealization (ρ : ℝ) (branch : Option (Fin 54))
-    (model : ResidualGeometry.Angle × (ℕ → Point)) : Prop :=
+    (model : Residual.ResidualGeometry.Angle × (ℕ → Point)) : Prop :=
   match branch with
-  | none => ResidualGeometry.Realization ResidualGeometry.candidateCase model.1 model.2 ρ
+  | none => Residual.ResidualGeometry.Realization Residual.ResidualGeometry.candidateCase model.1 model.2 ρ
   | some k => k ∈ keepSlots ∧
-      ResidualGeometry.Realization (ResidualGeometry.actualCases k) model.1 model.2 ρ
+      Residual.ResidualGeometry.Realization (Residual.ResidualGeometry.actualCases k) model.1 model.2 ρ
 
 theorem case_cover_of_geometry_and_census (geometry : GeometryGoal) (census : CensusGoal) :
     StrictCaseCover 11 radius CensusRealization := by
@@ -126,4 +128,4 @@ theorem case_cover_of_geometry_and_census (geometry : GeometryGoal) (census : Ce
   · exact ⟨ρ, some k, (θ, z), hrρ, input.radius_slack, hk, hreal⟩
 
 end
-end DiskCovering.N11.WeakCensus11
+end DiskCovering.N11.Lower.Classification.WeakCensus11

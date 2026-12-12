@@ -9,13 +9,14 @@ public import DiskCovering.N14.Lower.Classification.OuterRing
 /-! The actual B11 inner face and its three guarded BII faces. Each inner
 pair has exactly these two real incident faces. Thus there is at most one
 BII face at any boundary owner, before any ears are removed. -/
-namespace DiskCovering.N14.Classification.B11Faces
-open UnitDiskVoronoi SmallCore
+namespace DiskCovering.N14.Lower.Classification.B11Faces
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore
 noncomputable section
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 variable (K : TriangleCore D)
 
-def next (i : Fin 3) : Fin 3 := SmallCore.next (by decide) i
+def next (i : Fin 3) : Fin 3 := DiskCovering.N14.Lower.Classification.SmallCore.next (by decide) i
 
 theorem next_ne (i : Fin 3) : next i≠i := by fin_cases i <;> decide
 
@@ -23,23 +24,23 @@ theorem labels_all_inner (hB : D.boundaryCount=11)
     {x : Fin D.prepared.m} (hx : x∉D.prepared.toPreparedCover.boundaryOwners) :
     ∃ j : Fin 3, K.label j=x := by
   classical
-  let I := TwoLayerBoundaryCount.interiorSites D.prepared.center
+  let I := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.prepared.center
   let S := Finset.univ.image K.label
   have hsub : S⊆I := by
     intro i hi
     obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hi
-    exact TwoLayerBoundaryCount.mem_interiorSites.mpr (K.inner j)
+    exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (K.inner j)
   have hS : S.card=3 := by
     rw [Finset.card_image_of_injective _ K.injective]
     simp
-  have hsplit := TwoLayerBoundaryCount.boundary_card_add_interior_card D.prepared.center
+  have hsplit := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_card_add_interior_card D.prepared.center
   have hbound := D.boundaryCount_eq_actual_owners
   change D.boundaryCount=(unitBoundaryCells D.prepared.center).card at hbound
   change (unitBoundaryCells D.prepared.center).card+I.card=D.prepared.m at hsplit
   have hbudget := D.prepared.within_budget
   have hI : I.card≤S.card := by omega
   have heq : S=I := Finset.eq_of_subset_of_card_le hsub hI
-  have hxS : x∈S := by rw [heq]; exact TwoLayerBoundaryCount.mem_interiorSites.mpr hx
+  have hxS : x∈S := by rw [heq]; exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr hx
   obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hxS
   exact ⟨j,hj⟩
 
@@ -81,8 +82,8 @@ def guardFace (i : Fin 3) : D.prepared.toPreparedCover.Face := (K.edge i).face
 
 theorem guards_injective (hρ : ρ<radiusMajorant) :
     Function.Injective (fun i => (K.edge i).guard) :=
-  CycleGuards.triangle_guards_injective hρ K.label K.edge K.edge_left K.edge_right
-    (TriangleCore.radial D K)
+  DiskCovering.N14.Lower.Classification.CycleGuards.triangle_guards_injective hρ K.label K.edge K.edge_left K.edge_right
+    (SmallCore.TriangleCore.radial D K)
 
 theorem guardFace_val (i : Fin 3) :
     (guardFace K i).val={K.label i,K.label (next i),D.cycle.owner (K.edge i).guard} := by
@@ -141,7 +142,7 @@ theorem inner_pair_faces (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
   have hfg : innerFace hρ hB≠guardFace K i := by
     intro he
     exact guardFace_not_inner K i (he ▸ innerFace_inner hρ hB)
-  apply BoundaryPairFaces.all_faces_of_two D.prepared.toPreparedCover
+  apply DiskCovering.N14.Lower.Geometry.BoundaryPairFaces.all_faces_of_two D.prepared.toPreparedCover
     (K.injective.ne (next_ne i).symm) (innerFace hρ hB) (guardFace K i) hfg
   · exact (innerFace_full hρ hB _).mp (K.inner i)
   · exact (innerFace_full hρ hB _).mp (K.inner (next i))
@@ -201,4 +202,4 @@ theorem guard_unique_at_owner (hρ : ρ<radiusMajorant)
     ((guardFace_outer_members K k i).1 hk)
 
 end
-end DiskCovering.N14.Classification.B11Faces
+end DiskCovering.N14.Lower.Classification.B11Faces

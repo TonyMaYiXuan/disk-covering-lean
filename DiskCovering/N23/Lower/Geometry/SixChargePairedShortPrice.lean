@@ -13,18 +13,19 @@ The two unmatched E charges contribute at most two gap caps. The six
 original arcs supply 1-9*gapCap in a fifteen-owner zero-repeat cover.
 No cap, fan-length, or patch-adjacency premise enters this price.
 -/
-namespace DiskCovering.N23.Geometry.SixChargePairedShortPrice
+namespace DiskCovering.N23.Lower.Geometry.SixChargePairedShortPrice
+open Root (U gapCap)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators
 
-abbrev Certificate := FiveChargeCapPriceCertificate.Pair
+abbrev Certificate := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.Pair
 
-def normalSlope (d : Certificate) : ℚ := FiveChargeCapPriceCertificate.slope d.normal
-def halfSlope (d : Certificate) : ℚ := FiveChargeCapPriceCertificate.slope d.patch/2
+def normalSlope (d : Certificate) : ℚ := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.slope d.normal
+def halfSlope (d : Certificate) : ℚ := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.slope d.patch/2
 def pairSlope (d : Certificate) : ℚ := (normalSlope d+halfSlope d)/2
-def normalIntercept (d : Certificate) : ℚ := FiveChargeCapPriceCertificate.intercept d.normal
-def patchIntercept (d : Certificate) : ℚ := FiveChargeCapPriceCertificate.intercept d.patch
+def normalIntercept (d : Certificate) : ℚ := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.intercept d.normal
+def patchIntercept (d : Certificate) : ℚ := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.intercept d.patch
 def budget (d : Certificate) : ℚ :=
   4*normalIntercept d+patchIntercept d+
     (11*pairSlope d-2*normalSlope d)*gapCap-pairSlope d
@@ -38,41 +39,41 @@ instance (d : Certificate) : Decidable (Facts d) := by
   infer_instance
 
 def check (d : Certificate) : Bool :=
-  FiveChargeCapPriceCertificate.pairCheck d (6/125) && decide (Facts d)
+  DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairCheck d (6/125) && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    FiveChargeCapPriceCertificate.pairCheck d (6/125)=true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairCheck d (6/125)=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1,of_decide_eq_true h.2⟩
 
-def actual : Certificate := FiveChargeCapPriceInput.certificate.at48
+def actual : Certificate := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.certificate.at48
 
 /-- The two old point checks are inherited. Only the new rational
 accounting is evaluated again; no new native gate is introduced. -/
 theorem facts_checked : Facts actual := by decide +kernel
 
 theorem checked : check actual=true := by
-  have hp := (FiveChargeCapPriceCertificate.check_parts
-    FiveChargeCapPriceInput.checked).1
-  change FiveChargeCapPriceCertificate.pairCheck actual (6/125)=true at hp
+  have hp := (DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.check_parts
+    DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.checked).1
+  change DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairCheck actual (6/125)=true at hp
   simp only [check,hp,Bool.true_and,decide_eq_true_eq]
   exact facts_checked
 
 theorem rejects_wrong_kind :
     check {actual with normal:={actual.normal with kind:=.J}}=false := by
-  have hp : FiveChargeCapPriceCertificate.pairCheck
+  have hp : DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairCheck
       {actual with normal:={actual.normal with kind:=.J}} (6/125)=false := by
-    simp [FiveChargeCapPriceCertificate.pairCheck,
-      FiveChargeCapPriceCertificate.PairFacts]
+    simp [DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairCheck,
+      DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.PairFacts]
   simp only [check,hp,Bool.false_and]
 
 theorem rejects_wrong_phase_price :
     check {actual with patch:={actual.patch with eta:=1/100}}=false := by
-  have hp : FiveChargeCapPriceCertificate.pairCheck
+  have hp : DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairCheck
       {actual with patch:={actual.patch with eta:=1/100}} (6/125)=false := by
-    norm_num [FiveChargeCapPriceCertificate.pairCheck,
-      FiveChargeCapPriceCertificate.PairFacts]
+    norm_num [DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairCheck,
+      DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.PairFacts]
   simp only [check,hp,Bool.false_and]
 
 noncomputable section
@@ -80,7 +81,7 @@ noncomputable section
 theorem normal_line {d : Certificate} (h : check d=true) {a : ℝ}
     (ha : a∈physicalDomain U) :
     pricedEnvelope .E U 0 a≤(normalIntercept d : ℝ)-(normalSlope d : ℝ)*a :=
-  FiveChargeCapPriceCertificate.normal_line (check_parts h).1 ha
+  DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.normal_line (check_parts h).1 ha
 
 /-- The max belongs to the actual paired port. This inequality does
 not replace it by an independently chosen arc or phase. -/
@@ -90,16 +91,16 @@ theorem pair_line {d : Certificate} (h : check d=true) {a b : ℝ}
       (normalIntercept d : ℝ)+(patchIntercept d : ℝ)/2-
         (pairSlope d : ℝ)*(a+b) := by
   have he := normal_line h ha
-  have hj := FiveChargeCapPriceCertificate.patch_line (check_parts h).1
-    (EarMixedPriceCertificate.max_physical ha hb)
+  have hj := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.patch_line (check_parts h).1
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical ha hb)
   have hf := (check_parts h).2
   have hp : (0 : ℝ)≤(normalSlope d : ℝ) := by exact_mod_cast hf.1
   have hph : (normalSlope d : ℝ)≤(halfSlope d : ℝ) := by exact_mod_cast hf.2.1
-  have hm := FiveChargeCapPriceCertificate.weighted_max_lower
+  have hm := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.weighted_max_lower
     (x:=a) (y:=b) hp hph
   change pricedEnvelope .J U 0 (max a b)≤
     (patchIntercept d : ℝ)-
-      (FiveChargeCapPriceCertificate.slope d.patch : ℝ)*max a b at hj
+      (DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.slope d.patch : ℝ)*max a b at hj
   norm_num only [pairSlope,halfSlope,Rat.cast_add,Rat.cast_div,Rat.cast_ofNat] at hm ⊢
   nlinarith only [he,hj,hm]
 
@@ -177,4 +178,4 @@ theorem envelope_strict
   (envelope_bound hcard m hm a b ha hb hresource).trans_lt (by norm_num [limit])
 
 end
-end DiskCovering.N23.Geometry.SixChargePairedShortPrice
+end DiskCovering.N23.Lower.Geometry.SixChargePairedShortPrice

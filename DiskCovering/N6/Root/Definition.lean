@@ -4,8 +4,9 @@ public import DiskCovering.N6.Root.Binding
 
 @[expose] public section
 
-namespace DiskCovering.N6
-open RootCircuit
+namespace DiskCovering.N6.Root
+open Exact.Root (exists_unique_zero_of_contraction preconditioned)
+open DiskCovering.N6.Root.RootCircuit Derivatives.RootCircuit Ranges.RootCircuit
 open scoped NNReal
 
 noncomputable def rootPreconditioner : Point3 →ₗ[ℝ] Point3 where
@@ -140,4 +141,4 @@ theorem exactRoot_zero : rootSystem exactRoot = 0 :=
 
 noncomputable def radius : ℝ := exactRoot.2
 
-end DiskCovering.N6
+end DiskCovering.N6.Root

@@ -8,11 +8,13 @@ public import DiskCovering.N16.Lower.Classification.AngleTriangle
 /-! A formal antisymmetric angle weight for cancellation before assigning
 principal angles to the retained, geometrically supported edges. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length length_nonneg length_sq sqNorm vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 open DiskCovering.N16.Root
 
-open Classification.Model Classification
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -194,4 +196,4 @@ theorem innerVoronoiFaces_boundary_angle_sum {m : ℕ}
     hnoBoundary hsmall hi hq hcell
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

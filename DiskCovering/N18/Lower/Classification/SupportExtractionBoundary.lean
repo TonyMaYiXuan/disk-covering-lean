@@ -12,10 +12,11 @@ of **all** III faces.  A dual F₂ cochain ensures that its unique actual III
 filling contains an origin face.  Guards and all rods stay attached to the
 same original complementary BII faces. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles InnerDiskChains
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -23,24 +24,24 @@ variable {R : ℝ} (P : StrictInput R)
 
 def innerFaces : Finset (Face P) := Finset.univ.filter (III P)
 def innerBoundary : Finset (Vertex P × Vertex P) :=
-  UnitDiskVoronoi.actualDirectedBoundary (innerFaces P)
+  Geometry.UnitDiskVoronoi.actualDirectedBoundary (innerFaces P)
 
 theorem innerBoundary_balanced : Balanced (innerBoundary P) :=
-  UnitDiskVoronoi.actualDirectedBoundary_balanced P.diagram.general_position.injective
+  Geometry.UnitDiskVoronoi.actualDirectedBoundary_balanced P.diagram.general_position.injective
     P.diagram.general_position.no_three P.diagram.general_position.no_four
     P.diagram.general_position.no_boundary_three (innerFaces P)
 
 theorem innerBoundary_ne (e : Vertex P × Vertex P) (he : e ∈ innerBoundary P) : e.1 ≠ e.2 :=
-  (UnitDiskVoronoi.actualDirectedBoundary_simple P.diagram.general_position.no_three
+  (Geometry.UnitDiskVoronoi.actualDirectedBoundary_simple P.diagram.general_position.no_three
     (innerFaces P)).1 e he
 
 theorem innerBoundary_no_reverse (e : Vertex P × Vertex P) (he : e ∈ innerBoundary P) :
     e.swap ∉ innerBoundary P :=
-  (UnitDiskVoronoi.actualDirectedBoundary_simple P.diagram.general_position.no_three
+  (Geometry.UnitDiskVoronoi.actualDirectedBoundary_simple P.diagram.general_position.no_three
     (innerFaces P)).2 e he
 
 theorem innerBoundary_face (e : Vertex P × Vertex P) (he : e ∈ innerBoundary P) :
-    ∃ f : Face P, III P f ∧ e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f := by
+    ∃ f : Face P, III P f ∧ e ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f := by
   obtain ⟨f, hf, hef⟩ := Finset.mem_biUnion.mp (Finset.mem_filter.mp he).1
   exact ⟨f, (Finset.mem_filter.mp hf).2, hef⟩
 
@@ -49,14 +50,14 @@ theorem innerBoundary_endpoints (e : Vertex P × Vertex P) (he : e ∈ innerBoun
       e.2 ∉ P.diagram.toPreparedCover.boundaryOwners := by
   obtain ⟨f, hf, he⟩ := innerBoundary_face P e he
   obtain ⟨_, _, _, _, hfirst, hsecond, _⟩ :=
-    UnitDiskVoronoi.VoronoiFace.positive_edge_side P.diagram.general_position.no_three f e he
+    Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_side P.diagram.general_position.no_three f e he
   exact ⟨fun h => Finset.disjoint_left.mp hf hfirst h,
     fun h => Finset.disjoint_left.mp hf hsecond h⟩
 
 theorem innerBoundary_adj (e : Vertex P × Vertex P) (he : e ∈ innerBoundary P) :
     (graph P).Adj e.1 e.2 := by
   obtain ⟨f, _, hef⟩ := innerBoundary_face P e he
-  have hp := (UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair f e (innerBoundary_ne P e he)).1
+  have hp := (Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair f e (innerBoundary_ne P e he)).1
     (Or.inl hef)
   exact (triangle P f).adj_of_mem_vertices (graph P) (triangle_valid P f)
     (innerBoundary_ne P e he) (by simpa only [vertices_eq] using hp.1)
@@ -75,16 +76,16 @@ theorem innerBoundary_supported (e : Vertex P × Vertex P) (he : e ∈ innerBoun
     Nonempty (EdgeSupport P e.1 e.2) := by
   obtain ⟨f, hf, hef⟩ := innerBoundary_face P e he
   have hne := innerBoundary_ne P e he
-  have hm := (UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair f e hne).1 (Or.inl hef)
+  have hm := (Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair f e hne).1 (Or.inl hef)
   have hnotbound := inner_pair_not_boundary P (innerBoundary_endpoints P e he).1 hne
   obtain ⟨g, hgf, hgi, hgj⟩ : ∃ g : Face P, g ≠ f ∧ e.1 ∈ g.val ∧ e.2 ∈ g.val := by
-    rcases UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
+    rcases Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
       P.diagram.normalizedCover f hm.1 hm.2 hne with hunit | hg
     · exact (hnotbound ((boundary_pair_iff P e.1 e.2 hne).2 hunit)).elim
     · exact hg
-  have hgrev : e.swap ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges g := by
-    rcases (UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair g e hne).2 ⟨hgi, hgj⟩ with hg | hg
-    · exact (hgf (UnitDiskVoronoi.positive_actual_edge_unique
+  have hgrev : e.swap ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges g := by
+    rcases (Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair g e hne).2 ⟨hgi, hgj⟩ with hg | hg
+    · exact (hgf (Geometry.UnitDiskVoronoi.positive_actual_edge_unique
         P.diagram.general_position.injective P.diagram.general_position.no_three
         P.diagram.general_position.no_four P.diagram.general_position.no_boundary_three
         g f e hg hef)).elim
@@ -111,7 +112,7 @@ def InnerCycle.chain (C : InnerCycle P) : Edge P → ZMod 2 :=
   ∑ i, edgeUnit (C.edge P i)
 
 theorem InnerCycle.chain_closed (C : InnerCycle P) :
-    (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (C.chain P) = 0 := by
+    (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (C.chain P) = 0 := by
   rw [InnerCycle.chain, map_sum]
   simp_rw [incidence_edgeUnit (src P) (dst P) (fun e => (edge_adj P e).ne)]
   have hpair (i : Fin C.length) :
@@ -172,7 +173,7 @@ theorem InnerCycle.weighted_chain (C : InnerCycle P) (w : Sym2 (Vertex P) → ZM
 theorem face_cochain_exists (D : P.OriginFace) :
     ∃ w : Sym2 (Vertex P) → ZMod 2, ∀ f : Face P,
       (∑ e, if incident P f e then w e else 0) = if f = D.face then 1 else 0 :=
-  FiniteFaceCochains.prescribed_face_values (incident P) (free_edge P)
+  Geometry.FiniteComplex.FiniteFaceCochains.prescribed_face_values (incident P) (free_edge P)
     (fun f => if f = D.face then 1 else 0)
 
 theorem origin_III (D : P.OriginFace) : III P D.face := by
@@ -185,15 +186,15 @@ theorem weighted_boundary_total (D : P.OriginFace) (w : Sym2 (Vertex P) → ZMod
     (hw : ∀ f : Face P, (∑ e, if incident P f e then w e else 0) =
       if f = D.face then 1 else 0) :
     (∑ e ∈ innerBoundary P, w s(e.1,e.2)) = 1 := by
-  change (∑ e ∈ UnitDiskVoronoi.actualDirectedBoundary (innerFaces P), w s(e.1,e.2)) = 1
-  rw [FiniteFaceCochains.directed_boundary_sum_group P.diagram.general_position
+  change (∑ e ∈ Geometry.UnitDiskVoronoi.actualDirectedBoundary (innerFaces P), w s(e.1,e.2)) = 1
+  rw [Geometry.FiniteComplex.FiniteFaceCochains.directed_boundary_sum_group P.diagram.general_position
     (innerFaces P) (fun e => w s(e.1,e.2)) (by
       intro e
       simp only [Prod.fst_swap, Prod.snd_swap, Sym2.eq_swap, ZMod.neg_eq_self_mod_two])]
   have hface (f : Face P) :
-      (∑ e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f, w s(e.1,e.2)) =
+      (∑ e ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f, w s(e.1,e.2)) =
         if f = D.face then 1 else 0 := by
-    rw [FiniteFaceCochains.positive_edges_sum]
+    rw [Geometry.FiniteComplex.FiniteFaceCochains.positive_edges_sum]
     have heq : (∑ e ∈ (triangle P f).edges, w e) =
         ∑ e, if incident P f e then w e else 0 := by
       rw [← Finset.sum_filter]
@@ -208,7 +209,7 @@ theorem cochain_evaluates_origin (D : P.OriginFace) (w : Sym2 (Vertex P) → ZMo
     (hw : ∀ f : Face P, (∑ e, if incident P f e then w e else 0) =
       if f = D.face then 1 else 0) (coeff : Face P → ZMod 2) :
     (∑ e, w e * rawBoundary P coeff e) = coeff D.face := by
-  simp only [rawBoundary, InnerDiskChains.boundary, Finset.mul_sum]
+  simp only [rawBoundary, DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary, Finset.mul_sum]
   rw [Finset.sum_comm]
   calc
     _ = ∑ f, coeff f * (∑ e, if incident P f e then w e else 0) := by
@@ -236,7 +237,7 @@ theorem supportedExtraction_exists : Nonempty (SupportedExtraction P) := by
   have hweight : (∑ e ∈ innerBoundary P, w s(e.1,e.2)) ≠ 0 := by
     rw [weighted_boundary_total P D w hw]
     norm_num
-  obtain ⟨C, hC⟩ := FiniteFaceCochains.nonzero_weight_cycle (innerBoundary P)
+  obtain ⟨C, hC⟩ := Geometry.FiniteComplex.FiniteFaceCochains.nonzero_weight_cycle (innerBoundary P)
     (fun u v => w s(u,v)) (innerBoundary_balanced P) hweight
   change InnerCycle P at C
   obtain ⟨coeff, hfill, _⟩ := existsUnique_cycle_filling P (C.chain P) (C.chain_closed P)
@@ -248,4 +249,4 @@ theorem supportedExtraction_exists : Nonempty (SupportedExtraction P) := by
   exact ⟨⟨C, coeff, hfill, hIII, D, horigin⟩⟩
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

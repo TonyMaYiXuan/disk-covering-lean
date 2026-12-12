@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.Exact.Interval.AffineBound
-public import DiskCovering.Certificate.Matrix.HarmonicReplay
+public import DiskCovering.Energy.Harmonic.HarmonicReplay
 public import DiskCovering.Exact.Certificate.FiniteTable
 
 @[expose] public section
@@ -17,36 +17,36 @@ the minor is singular or the proposed prices are useful. A strict energy
 certificate still has to prove that the resulting lower bound exceeds its
 target. In particular no LP optimality or exact gradient recovery is used.
 -/
-namespace DiskCovering.Exact.AffineReplay
+namespace DiskCovering.N24.Lower.Exact.AffineReplay
 open scoped BigOperators
-open AffineBound
+open DiskCovering.Exact.Interval.AffineBound
 
 inductive PriceCode (n m : ℕ) where
   | explicit (prices : Fin m → ℚ)
   | minor (size : ℕ) (row : Fin size → Fin m) (coordinate : Fin size → Fin n)
 
-def midpoint (g : Interval.Bounds) : ℚ := (g.lo+g.hi)/2
+def midpoint (g : DiskCovering.Exact.Interval.Bounds) : ℚ := (g.lo+g.hi)/2
 
-def prices {n m : ℕ} (S : System n m) (g : Fin n → Interval.Bounds) :
+def prices {n m : ℕ} (S : System n m) (g : Fin n → DiskCovering.Exact.Interval.Bounds) :
     PriceCode n m → Fin m → ℚ
   | .explicit p => p
   | .minor size row coordinate =>
-    let initial : HarmonicReplay.Table := Array.ofFn (n := size) fun i =>
+    let initial : Energy.Harmonic.Exact.HarmonicReplay.Table := Array.ofFn (n := size) fun i =>
       Array.ofFn (n := size+1) fun j =>
         if h : j.val < size then S.A (row ⟨j.val,h⟩) (coordinate i)
         else midpoint (g (coordinate i))
-    let result := HarmonicReplay.eliminateWithRowChoice size (size+1) initial
-    fun j => ∑ i : Fin size, if row i = j then HarmonicReplay.cell result i.val size else 0
+    let result := Energy.Harmonic.Exact.HarmonicReplay.eliminateWithRowChoice size (size+1) initial
+    fun j => ∑ i : Fin size, if row i = j then Energy.Harmonic.Exact.HarmonicReplay.cell result i.val size else 0
 
 def fourMin (a b c d : ℚ) : ℚ := min (min a b) (min c d)
 
-def payment {n m : ℕ} (S : System n m) (g : Fin n → Interval.Bounds)
+def payment {n m : ℕ} (S : System n m) (g : Fin n → DiskCovering.Exact.Interval.Bounds)
     (price : Fin m → ℚ) (i : Fin n) : ℚ :=
   let p := ∑ j, price j*S.A j i
   fourMin (((g i).lo-p)*(S.box i).lo) (((g i).lo-p)*(S.box i).hi)
     (((g i).hi-p)*(S.box i).lo) (((g i).hi-p)*(S.box i).hi)
 
-def propose {n m : ℕ} (S : System n m) (g : Fin n → Interval.Bounds)
+def propose {n m : ℕ} (S : System n m) (g : Fin n → DiskCovering.Exact.Interval.Bounds)
     (code : PriceCode n m) : Certificate n m :=
   let proposed := prices S g code
   let price := fun j => max 0 (proposed j)
@@ -54,7 +54,7 @@ def propose {n m : ℕ} (S : System n m) (g : Fin n → Interval.Bounds)
     payment := payment S g price }
 
 /-- Sharing the proposed price vector does not change the certificate. -/
-theorem propose_eq_unshared {n m : ℕ} (S : System n m) (g : Fin n → Interval.Bounds)
+theorem propose_eq_unshared {n m : ℕ} (S : System n m) (g : Fin n → DiskCovering.Exact.Interval.Bounds)
     (code : PriceCode n m) : propose S g code =
       (let price := fun j => max 0 (prices S g code j)
        { price := price, payment := payment S g price }) := by
@@ -70,37 +70,37 @@ theorem fourMin_bounds (a b c d : ℚ) :
 
 /-- All finite price nonnegativity and residual inequalities are proved
 for the reconstruction itself; no external successful check is assumed. -/
-theorem propose_check {n m : ℕ} (S : System n m) (g : Fin n → Interval.Bounds)
-    (code : PriceCode n m) : AffineBound.check S g (propose S g code) = true := by
-  simp only [AffineBound.check, decide_eq_true_eq]
+theorem propose_check {n m : ℕ} (S : System n m) (g : Fin n → DiskCovering.Exact.Interval.Bounds)
+    (code : PriceCode n m) : DiskCovering.Exact.Interval.AffineBound.check S g (propose S g code) = true := by
+  simp only [DiskCovering.Exact.Interval.AffineBound.check, decide_eq_true_eq]
   constructor
   · intro j
     exact le_max_left 0 _
   · intro i
     exact fourMin_bounds _ _ _ _
 
-theorem propose_sound {n m : ℕ} (S : System n m) (g : Fin n → Interval.Bounds)
+theorem propose_sound {n m : ℕ} (S : System n m) (g : Fin n → DiskCovering.Exact.Interval.Bounds)
     (code : PriceCode n m) (actualGradient x : Fin n → ℝ)
-    (hg : ∀ i, Interval.Contains (g i) (actualGradient i)) (hx : S.Holds x) :
-    (AffineBound.value S (propose S g code) : ℝ) ≤ AffineBound.dot actualGradient x :=
-  AffineBound.check_sound S g (propose S g code) (propose_check S g code)
+    (hg : ∀ i, DiskCovering.Exact.Interval.Contains (g i) (actualGradient i)) (hx : S.Holds x) :
+    (DiskCovering.Exact.Interval.AffineBound.value S (propose S g code) : ℝ) ≤ DiskCovering.Exact.Interval.AffineBound.dot actualGradient x :=
+  DiskCovering.Exact.Interval.AffineBound.check_sound S g (propose S g code) (propose_check S g code)
     actualGradient x hg hx
 
 theorem empty_of_positive {n m : ℕ} (S : System n m) (code : PriceCode n m)
-    (h : 0 < AffineBound.value S (propose S (fun _ => Interval.pointBounds 0) code)) :
+    (h : 0 < DiskCovering.Exact.Interval.AffineBound.value S (propose S (fun _ => DiskCovering.Exact.Interval.pointBounds 0) code)) :
     ¬ ∃ x, S.Holds x :=
-  AffineBound.empty_of_check S (propose S (fun _ => Interval.pointBounds 0) code)
-    (propose_check S (fun _ => Interval.pointBounds 0) code) h
+  DiskCovering.Exact.Interval.AffineBound.empty_of_check S (propose S (fun _ => DiskCovering.Exact.Interval.pointBounds 0) code)
+    (propose_check S (fun _ => DiskCovering.Exact.Interval.pointBounds 0) code) h
 
 
 @[noinline] def cachedVector {α : Type} {n : ℕ} (v : Fin n → α) : Vector α n :=
   Vector.ofFn v
 
 theorem cachedVector_get {α : Type} {n : ℕ} (v : Fin n → α) :
-    (cachedVector v).get = v := FiniteTable.vector_get_ofFn v
+    (cachedVector v).get = v := DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn v
 
 @[noinline] def cachedSystem {n m : ℕ} (S : System n m) : System n m :=
-  let A := FiniteTable.materialize S.A
+  let A := DiskCovering.Exact.Certificate.FiniteTable.materialize S.A
   let rhs := cachedVector S.rhs
   let box := cachedVector S.box
   { A := A.get, rhs := rhs.get, box := box.get }
@@ -109,28 +109,28 @@ theorem cachedSystem_eq {n m : ℕ} (S : System n m) :
     cachedSystem S = S := by
   cases S with
   | mk A rhs box =>
-    simp only [cachedSystem, FiniteTable.materialize_get, cachedVector_get]
+    simp only [cachedSystem, DiskCovering.Exact.Certificate.FiniteTable.materialize_get, cachedVector_get]
 
 @[noinline] def minorPrices {n m size : ℕ} (S : System n m)
-    (g : Fin n → Interval.Bounds) (row : Fin size → Fin m) (coordinate : Fin size → Fin n) :
+    (g : Fin n → DiskCovering.Exact.Interval.Bounds) (row : Fin size → Fin m) (coordinate : Fin size → Fin n) :
     Vector ℚ m :=
-  let initial : HarmonicReplay.Table := Array.ofFn (n := size) fun i =>
+  let initial : Energy.Harmonic.Exact.HarmonicReplay.Table := Array.ofFn (n := size) fun i =>
     Array.ofFn (n := size+1) fun j =>
       if h : j.val < size then S.A (row ⟨j.val, h⟩) (coordinate i)
       else midpoint (g (coordinate i))
-  let result := HarmonicReplay.eliminateWithRowChoice size (size+1) initial
-  let col := Vector.ofFn (fun i : Fin size => HarmonicReplay.cell result i.val size)
+  let result := Energy.Harmonic.Exact.HarmonicReplay.eliminateWithRowChoice size (size+1) initial
+  let col := Vector.ofFn (fun i : Fin size => Energy.Harmonic.Exact.HarmonicReplay.cell result i.val size)
   let rowV := Vector.ofFn row
   Vector.ofFn (fun j : Fin m => ∑ i : Fin size, if rowV.get i = j then col.get i else 0)
 
 private theorem minorPrices_get {n m size : ℕ} (S : System n m)
-    (g : Fin n → Interval.Bounds) (row : Fin size → Fin m) (coordinate : Fin size → Fin n) :
+    (g : Fin n → DiskCovering.Exact.Interval.Bounds) (row : Fin size → Fin m) (coordinate : Fin size → Fin n) :
     (minorPrices S g row coordinate).get = prices S g (.minor size row coordinate) := by
-  simp only [minorPrices, FiniteTable.vector_get_ofFn]
+  simp only [minorPrices, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
   rfl
 
 @[noinline] def proposeCached {n m : ℕ} (S : System n m)
-    (g : Fin n → Interval.Bounds) (code : PriceCode n m) : Certificate n m :=
+    (g : Fin n → DiskCovering.Exact.Interval.Bounds) (code : PriceCode n m) : Certificate n m :=
   let S' := cachedSystem S
   let g' := cachedVector g
   let proposed := match code with
@@ -141,7 +141,7 @@ private theorem minorPrices_get {n m size : ℕ} (S : System n m)
   { price := price.get, payment := payment.get }
 
 theorem proposeCached_eq {n m : ℕ} (S : System n m)
-    (g : Fin n → Interval.Bounds) (code : PriceCode n m) :
+    (g : Fin n → DiskCovering.Exact.Interval.Bounds) (code : PriceCode n m) :
     proposeCached S g code = propose S g code := by
   cases code with
   | explicit p =>
@@ -153,4 +153,4 @@ theorem proposeCached_eq {n m : ℕ} (S : System n m)
   funext n m S g code
   exact (proposeCached_eq S g code).symm
 
-end DiskCovering.Exact.AffineReplay
+end DiskCovering.N24.Lower.Exact.AffineReplay

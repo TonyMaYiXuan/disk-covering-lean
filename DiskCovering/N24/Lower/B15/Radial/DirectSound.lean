@@ -4,15 +4,15 @@ public import DiskCovering.N24.Lower.B15.Radial.DirectElevation
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.DirectPrice
-open SevenResponseData SevenHessian
+namespace DiskCovering.N24.Lower.B15.Radial.DirectPrice
+open DiskCovering.N24.Lower.B15.Radial.SevenResponseData DiskCovering.N24.Lower.B15.Radial.SevenHessian
 open scoped BigOperators
 noncomputable section
 
-def weight (m : Pair) : ℝ := (stiffness m:ℝ)/(SevenResponseData.scale:ℝ)
+def weight (m : Pair) : ℝ := (stiffness m:ℝ)/(DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale:ℝ)
 def z0 (i : Port) : ℝ := (seed i:ℝ)/(seedScale:ℝ)
 def slope (v : Six) (i : Port) : ℝ :=
-  (H v i:ℝ)/((SevenResponseData.scale:ℝ)*(sixScale:ℝ)*(seedScale:ℝ))
+  (H v i:ℝ)/((DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale:ℝ)*(sixScale:ℝ)*(seedScale:ℝ))
 def cosine (v : Six) (m : Pair) : ℝ := (clip v m:ℝ)/(sixScale:ℝ)
 def excess (v : Six) (m : Pair) : ℝ := (slip v m:ℝ)/(sixScale:ℝ)
 def roundedEnergy (v : Six) (r : Port → ℝ) : ℝ :=
@@ -21,7 +21,7 @@ def roundedEnergy (v : Six) (r : Port → ℝ) : ℝ :=
 def minPay (v : Six) (i : Port) : ℝ := (minCost (H v i):ℝ)/((energyScale:ℝ)*(cellScale:ℝ))
 
 theorem weight_nonneg (m : Pair) : 0≤weight m :=
-  div_nonneg (Nat.cast_nonneg _) (by norm_num [SevenResponseData.scale])
+  div_nonneg (Nat.cast_nonneg _) (by norm_num [DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale])
 
 theorem gather {U V : Type*} [Fintype U] [Fintype V] [DecidableEq V]
     (edge : U → V × V) (a b : U → ℝ) (y : V → ℝ) :
@@ -45,7 +45,7 @@ theorem slope_work (v : Six) (y : Port → ℝ) :
     apply Finset.sum_congr rfl; intro m _
     unfold localH f g weight z0 cosine
     push_cast
-    split_ifs <;> norm_num [sixScale, seedScale, SevenResponseData.scale] <;> ring
+    split_ifs <;> norm_num [sixScale, seedScale, DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale] <;> ring
   simp_rw [id]
   rw [gather]
   apply Finset.sum_congr rfl; intro m _; dsimp [f,g]; ring
@@ -93,17 +93,17 @@ theorem score_real (v : Six) : (score v:ℝ) =
   have ss : (∑ i,slope v i*z0 i)=(∑ i : Port,(H v i:ℝ)*(seed i:ℝ))/(energyScale:ℝ) := by
     rw [Finset.sum_div]
     apply Finset.sum_congr rfl; intro i _
-    norm_num [slope,z0,energyScale,seedScale,sixScale,SevenResponseData.scale]
+    norm_num [slope,z0,energyScale,seedScale,sixScale,DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale]
     ring
   have se : (∑ m : Pair,weight m*excess v m)=
-      (∑ m : Pair,(stiffness m:ℝ)*(slip v m:ℝ))/((SevenResponseData.scale:ℝ)*(sixScale:ℝ)) := by
+      (∑ m : Pair,(stiffness m:ℝ)*(slip v m:ℝ))/((DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale:ℝ)*(sixScale:ℝ)) := by
     rw [Finset.sum_div]
     apply Finset.sum_congr rfl; intro m _
-    norm_num [weight,excess,SevenResponseData.scale,sixScale]; ring
+    norm_num [weight,excess,DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale,sixScale]; ring
   rw [sm,ss,se]
   simp only [score,get]
   push_cast
-  norm_num [energyScale,cellScale,sixScale,seedScale,unit,SevenResponseData.scale]
+  norm_num [energyScale,cellScale,sixScale,seedScale,unit,DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale]
   ring
 
 theorem minPay_le (v : Six) (i : Port) {r a : ℝ} (k : Bin)
@@ -111,10 +111,10 @@ theorem minPay_le (v : Six) (i : Port) {r a : ℝ} (k : Bin)
   have hnon : (0:ℝ)≤(H v i:ℝ) := by exact_mod_cast ((of_decide_eq_true (tests v)).1 i).le
   have lb : (minCost (H v i):ℝ)≤(binCost (H v i) k:ℝ) := by exact_mod_cast minCost_le (H v i) k
   have mul := mul_le_mul_of_nonneg_left hr hnon
-  have es : 0<(energyScale:ℝ)*(cellScale:ℝ) := by norm_num [energyScale,cellScale,sixScale,seedScale,unit,SevenResponseData.scale]
+  have es : 0<(energyScale:ℝ)*(cellScale:ℝ) := by norm_num [energyScale,cellScale,sixScale,seedScale,unit,DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale]
   apply (div_le_iff₀ es).mpr
   apply lb.trans
-  dsimp [binCost,energyScale,cellScale,sixScale,seedScale,unit,slope,fanPrice,SevenResponseData.scale,tmin,high,SevenGapData.cap] at mul ha ⊢
+  dsimp [binCost,energyScale,cellScale,sixScale,seedScale,unit,slope,fanPrice,DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale,tmin,high,DiskCovering.N24.Lower.B15.Radial.SevenGapData.cap] at mul ha ⊢
   push_cast at mul ha ⊢
   norm_num at mul ha ⊢
   linarith
@@ -136,4 +136,4 @@ theorem level_six (v : Six) (r a : Port → ℝ) (hr : ∀ i,0≤r i ∧ r i≤3
   linarith [affine_energy v r hr]
 
 end
-end DiskCovering.N24.B15.Radial.DirectPrice
+end DiskCovering.N24.Lower.B15.Radial.DirectPrice

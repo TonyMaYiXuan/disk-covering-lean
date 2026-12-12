@@ -7,7 +7,8 @@ public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-namespace DiskCovering.QuarticSimplex
+namespace DiskCovering.Energy.Analytic.QuarticSimplex
+open Simplex.QuarticSimplex (monomial polar)
 
 open scoped BigOperators
 
@@ -62,4 +63,4 @@ theorem polar_scaled_integer {I : Type*} (a : ℝ) (z : I → ℤ)
   simp_rw [Finset.sum_congr rfl hf, ← Finset.mul_sum]
   ring
 
-end DiskCovering.QuarticSimplex
+end DiskCovering.Energy.Analytic.QuarticSimplex

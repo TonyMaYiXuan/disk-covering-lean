@@ -21,9 +21,10 @@ No face, center, owner, or boundary label is identified by this transport.
 common face witness can follow that same index.
 -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
-open DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N12.Lower.Energy.Metric
+open DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 
 /-- A total finite map.  The fallback is ruled out by `relabelActionValid`;
 it merely avoids adding a positivity assumption to the finite checker. -/
@@ -58,15 +59,16 @@ noncomputable section
 open scoped Classical
 
 namespace LegalDisk
+open DiskCovering.Geometry.Basic (length)
 variable {B I : ℕ} {fs : List Face} (h : LegalDisk B I fs)
 
 /-- The abstract finite-complex enumerator and the literal sorted-label
 renaming have exactly the same face, for the same source index. -/
 theorem permuted_row_eq_rename (e : Equiv.Perm (Fin (B+I))) (k : Fin fs.length) :
-    ComplexTable.row (h.permutedSystem e) (h.permutedCard e) k =
+    DiskCovering.N12.Lower.Classification.ComplexTable.row (h.permutedSystem e) (h.permutedCard e) k =
       renameFace e (fs.get k) := by
   have hf := h.sorted_faces (fs.get k) (List.get_mem fs k)
-  have hl := ComplexTable.row_sorted (h.permutedSystem e) (h.permutedCard e) k
+  have hl := DiskCovering.N12.Lower.Classification.ComplexTable.row_sorted (h.permutedSystem e) (h.permutedCard e) k
   have hr := renameFace_sorted e (fs.get k) hf
   apply sorted_face_eq_of_vertices ⟨hl.1,hl.2.1⟩ ⟨hr.1,hr.2.1⟩
   ext v
@@ -76,16 +78,16 @@ theorem permuted_row_eq_rename (e : Equiv.Perm (Fin (B+I))) (k : Fin fs.length) 
       simpa only [permutedSystem,Equiv.toEmbedding_apply,Equiv.apply_symm_apply]
         using mapped_mem_apply e.toEmbedding h.faceSystem k (e.symm x)
     calc
-      v ∈ faceVertices (ComplexTable.row (h.permutedSystem e) (h.permutedCard e) k)
+      v ∈ faceVertices (DiskCovering.N12.Lower.Classification.ComplexTable.row (h.permutedSystem e) (h.permutedCard e) k)
           ↔ x ∈ h.permutedSystem e k :=
-        ComplexTable.row_contains (h.permutedSystem e) (h.permutedCard e) k x
+        DiskCovering.N12.Lower.Classification.ComplexTable.row_contains (h.permutedSystem e) (h.permutedCard e) k x
       _ ↔ (e.symm x).val ∈ faceVertices (fs.get k) :=
         hm.trans (h.faceSystem_mem k (e.symm x))
       _ ↔ v ∈ faceVertices (renameFace e (fs.get k)) :=
         (renameFace_members e (fs.get k)
           ⟨hf.1.trans (hf.2.1.trans hf.2.2),hf.2.1.trans hf.2.2,hf.2.2⟩ x).symm
   · have hleft : v ∉ faceVertices
-        (ComplexTable.row (h.permutedSystem e) (h.permutedCard e) k) := by
+        (DiskCovering.N12.Lower.Classification.ComplexTable.row (h.permutedSystem e) (h.permutedCard e) k) := by
       simp only [faceVertices,Finset.mem_insert,Finset.mem_singleton]
       omega
     have hright : v ∉ faceVertices (renameFace e (fs.get k)) := by
@@ -103,23 +105,23 @@ theorem permutedFaces_perm_rename (e : Equiv.Perm (Fin (B+I))) :
     simpa only [renameFace_inverse e f (h.sorted_faces f hf),
       renameFace_inverse e g (h.sorted_faces g hg)] using hi)
   apply (List.perm_ext_iff_of_nodup
-    (ComplexTable.rows_nodup (h.permutedSystem e) (h.permutedCard e)
+    (DiskCovering.N12.Lower.Classification.ComplexTable.rows_nodup (h.permutedSystem e) (h.permutedCard e)
       (mapped_injective e.toEmbedding h.faceSystem h.faceSystem_injective)) hn).mpr
   intro f
   constructor
   · intro hf
     obtain ⟨k,rfl⟩ := List.mem_iff_get.mp hf
     refine List.mem_map.mpr ⟨fs.get (h.permutedSlot e k),List.get_mem _ _,?_⟩
-    rw [ComplexTable.rows_get]
+    rw [DiskCovering.N12.Lower.Classification.ComplexTable.rows_get]
     exact (h.permuted_row_eq_rename e (h.permutedSlot e k)).symm
   · intro hf
     obtain ⟨g,hg,rfl⟩ := List.mem_map.mp hf
     obtain ⟨k,rfl⟩ := List.mem_iff_get.mp hg
     apply List.mem_iff_get.mpr
     refine ⟨(h.permutedSlot e).symm k,?_⟩
-    exact (ComplexTable.rows_get (h.permutedSystem e) (h.permutedCard e)
+    exact (DiskCovering.N12.Lower.Classification.ComplexTable.rows_get (h.permutedSystem e) (h.permutedCard e)
       ((h.permutedSlot e).symm k)).trans (by
-        change ComplexTable.row (h.permutedSystem e) (h.permutedCard e)
+        change DiskCovering.N12.Lower.Classification.ComplexTable.row (h.permutedSystem e) (h.permutedCard e)
           (h.permutedSlot e ((h.permutedSlot e).symm k)) = _
         rw [Equiv.apply_symm_apply]
         exact h.permuted_row_eq_rename e k)
@@ -171,4 +173,4 @@ theorem orbitActionCheck_sound {B I z : ℕ}
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

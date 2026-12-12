@@ -11,10 +11,11 @@ one-outside-site B15 branches.  The original central graph enters the
 already checked 22-core domain.  No full-interior or 25-site premise is
 used, and no old 39-core cap classification is imported. -/
 
-namespace DiskCovering.N25.Classification.EightOneCoreActual
+namespace DiskCovering.N25.Lower.Classification.EightOneCoreActual
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
-open CentralPatchBoundary B16CoreModel
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N25.Lower.Classification.B16CoreModel
 open scoped Classical
 noncomputable section
 
@@ -29,45 +30,45 @@ theorem parameters {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15)
   ⟨hB,hs,hd,(C.b15_parameter_bounds hB).2.2.2.2.1⟩
 
 theorem coreParameters {ρ : ℝ} (C : Prepared25 ρ) (P : Parameters C) :
-    GeneralCentralCoreActual.Parameters C 8 1 := ⟨P.shell,P.deep⟩
+    DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.Parameters C 8 1 := ⟨P.shell,P.deep⟩
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
     (P : Parameters C)
 
 include P in
 theorem boundary_size : D.size=8 :=
-  GeneralCentralCoreActual.boundary_size C D (coreParameters C P)
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.boundary_size C D (coreParameters C P)
 
 abbrev shellLabel (v : Shell) : Fin C.m :=
-  GeneralCentralCoreActual.shellLabel C D (coreParameters C P) v
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.shellLabel C D (coreParameters C P) v
 abbrev label : Vertex ↪ Fin C.m :=
-  GeneralCentralCoreActual.label C D (coreParameters C P)
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.label C D (coreParameters C P)
 abbrev graph (a b : Vertex) : Prop :=
-  GeneralCentralCoreActual.graph C D (coreParameters C P) a b
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.graph C D (coreParameters C P) a b
 abbrev transport (f : Finset Nat) : Finset (Fin C.m) :=
-  GeneralCentralCoreActual.transport C D (coreParameters C P) f
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.transport C D (coreParameters C P) f
 abbrev actualFaces : Finset (Finset Nat) :=
-  GeneralCentralCoreActual.actualFaces C D (coreParameters C P)
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.actualFaces C D (coreParameters C P)
 
 theorem shellLabel_mem (v : Shell) : shellLabel C D P v∈C.centralShell :=
-  GeneralCentralCoreActual.shellLabel_mem C D (coreParameters C P) v
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.shellLabel_mem C D (coreParameters C P) v
 theorem shellLabel_injective : Function.Injective (shellLabel C D P) :=
-  GeneralCentralCoreActual.shellLabel_injective C D (coreParameters C P)
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.shellLabel_injective C D (coreParameters C P)
 theorem shellLabel_image : Finset.univ.image (shellLabel C D P)=C.centralShell :=
-  GeneralCentralCoreActual.shellLabel_image C D (coreParameters C P)
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.shellLabel_image C D (coreParameters C P)
 theorem shellLabel_cast (i : Fin D.size) :
     shellLabel C D P (Fin.cast (boundary_size C D P) i)=D.vertex i :=
-  GeneralCentralCoreActual.shellLabel_cast C D (coreParameters C P) i
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.shellLabel_cast C D (coreParameters C P) i
 theorem shellLabel_rotate (v : Shell) :
     shellLabel C D P (finRotate 8 v)=
       D.vertex (finRotate D.size (Fin.cast (boundary_size C D P).symm v)) :=
-  GeneralCentralCoreActual.shellLabel_rotate C D (coreParameters C P) v
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.shellLabel_rotate C D (coreParameters C P) v
 theorem label_shell (v : Shell) : label C D P (shellVertex v)=shellLabel C D P v :=
-  GeneralCentralCoreActual.label_shell C D (coreParameters C P) v
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.label_shell C D (coreParameters C P) v
 theorem label_mem (v : Vertex) : label C D P v∈C.centralBlock :=
-  GeneralCentralCoreActual.label_mem C D (coreParameters C P) v
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.label_mem C D (coreParameters C P) v
 theorem label_image : Finset.univ.image (label C D P)=C.centralBlock :=
-  GeneralCentralCoreActual.label_image C D (coreParameters C P)
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.label_image C D (coreParameters C P)
 
 include P in
 theorem deep_singleton : deepSites C.center={C.originSite.val} := by
@@ -77,19 +78,19 @@ theorem deep_singleton : deepSites C.center={C.originSite.val} := by
   simpa only [←hm] using hz
 
 theorem label_hub : label C D P 8=C.originSite.val := by
-  have h := GeneralCentralCoreActual.deepLabel_mem C (coreParameters C P) 0
+  have h := DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.deepLabel_mem C (coreParameters C P) 0
   rw [deep_singleton C P,Finset.mem_singleton] at h
-  exact (GeneralCentralCoreActual.label_deep C D (coreParameters C P) 0).trans h
+  exact (DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.label_deep C D (coreParameters C P) 0).trans h
 
 theorem graph_symm (a b : Vertex) (h : graph C D P a b) : graph C D P b a :=
-  GeneralCentralCoreActual.graph_symm C D (coreParameters C P) a b h
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.graph_symm C D (coreParameters C P) a b h
 theorem graph_loop (a : Vertex) : ¬graph C D P a a :=
-  GeneralCentralCoreActual.graph_loop C D (coreParameters C P) a
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.graph_loop C D (coreParameters C P) a
 theorem consecutive_graph (v : Shell) :
     graph C D P (shellVertex v) (shellVertex (finRotate 8 v)) :=
-  GeneralCentralCoreActual.consecutive_graph C D (coreParameters C P) v
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.consecutive_graph C D (coreParameters C P) v
 theorem graph_rim (a b : Vertex) (h : rimEdge a b) : graph C D P a b :=
-  GeneralCentralCoreActual.graph_rim C D (coreParameters C P) a b h
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.graph_rim C D (coreParameters C P) a b h
 
 private theorem nonhub_filter_card (f : Vertex→Bool) (hf : f 8=false) :
     (Finset.univ.filter (fun v : Vertex => f v=true)).card=
@@ -112,7 +113,7 @@ private theorem nonhub_filter_card (f : Vertex→Bool) (hf : f 8=false) :
   exact Fin.ext (by simpa [shellVertex] using congrArg Fin.val h)
 
 theorem graph_hub_degree : 4≤(pullHub (graph C D P)).card := by
-  have h := GeneralCentralCoreActual.graph_deep_degree C D (coreParameters C P) 0
+  have h := DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.graph_deep_degree C D (coreParameters C P) 0
   change 4≤(Finset.univ.filter (fun v : Vertex => graph C D P 8 v)).card at h
   have hf := nonhub_filter_card (fun v => decide (graph C D P 8 v))
     (by simp [graph_loop C D P])
@@ -136,7 +137,7 @@ theorem actual_adjacency (a b : Vertex) :
 theorem actual_shell_degree : ShellDegree (chords C D P) := by
   apply pull_shell_degree _ (graph_symm C D P) (graph_loop C D P) (graph_rim C D P)
   intro v
-  have h := GeneralCentralCoreActual.graph_shell_degree C D (coreParameters C P) v
+  have h := DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.graph_shell_degree C D (coreParameters C P) v
   change (Finset.univ.filter (fun w : Shell =>
     graph C D P (shellVertex v) (shellVertex w))).card+4≤8 at h
   omega
@@ -144,10 +145,10 @@ theorem actual_shell_degree : ShellDegree (chords C D P) := by
 theorem actual_graph_incidences : GraphIncidences (chords C D P) (neighbors C D P) := by
   apply pull_graph_incidences _ (graph_symm C D P) (graph_loop C D P) (graph_rim C D P)
   intro a b hab
-  exact GeneralCentralCoreActual.graph_face_incidence C D (coreParameters C P) a b hab
+  exact DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.graph_face_incidence C D (coreParameters C P) a b hab
 
 theorem chord_neighbor_count : (chords C D P).card+(neighbors C D P).card=8 := by
-  have h := GeneralCentralCoreActual.encoded_edges_count C D (coreParameters C P)
+  have h := DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.encoded_edges_count C D (coreParameters C P)
     (edges (chords C D P) (neighbors C D P))
     (fun e he => edges_bounds (chords_subset C D P) (neighbors_subset C D P) he)
     (actual_adjacency C D P)
@@ -156,32 +157,32 @@ theorem chord_neighbor_count : (chords C D P).card+(neighbors C D P).card=8 := b
 
 theorem actualFaces_eq_cliques :
     actualFaces C D P=cliqueFaces (chords C D P) (neighbors C D P) :=
-  GeneralCentralCoreActual.encoded_faces_transport C D (coreParameters C P)
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.encoded_faces_transport C D (coreParameters C P)
     (edges (chords C D P) (neighbors C D P)) trianglePool
     (fun _ ht => triangle_bounds ht) (fun _ hf hc => triangle_complete hf hc)
     (actual_adjacency C D P)
 
 theorem actual_face_subset {f : Finset Nat} (hf : f∈actualFaces C D P) :
     f⊆Finset.range 9 :=
-  GeneralCentralCoreActual.actual_face_subset C D (coreParameters C P) hf
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.actual_face_subset C D (coreParameters C P) hf
 
 theorem actual_face_transport {f : Finset Nat} (hf : f∈actualFaces C D P) :
-    transport C D P f∈CentralPatchEuler.faceSets C.center C.centralBlock :=
-  GeneralCentralCoreActual.actual_face_transport C D (coreParameters C P) hf
+    transport C D P f∈DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets C.center C.centralBlock :=
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.actual_face_transport C D (coreParameters C P) hf
 
 theorem actual_face_adjacency {f : Finset Nat} (hf : f∈actualFaces C D P)
     (a b : Vertex) (ha : a.val∈f) (hb : b.val∈f) (hne : a≠b) : graph C D P a b :=
-  GeneralCentralCoreActual.actual_face_adjacency C D (coreParameters C P) hf a b ha hb hne
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.actual_face_adjacency C D (coreParameters C P) hf a b ha hb hne
 
 theorem actual_faces_transport : (actualFaces C D P).image (transport C D P)=
-    CentralPatchEuler.faceSets C.center C.centralBlock :=
-  GeneralCentralCoreActual.actual_faces_transport C D (coreParameters C P)
+    DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets C.center C.centralBlock :=
+  DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual.actual_faces_transport C D (coreParameters C P)
 
 /-- Complete necessary classification into the same repaired 22-core
 population, valid for both actual B15 one-deep count alternatives. -/
-theorem actual_core : CatalogHit B16CoreData.actual (actualFaces C D P) := by
+theorem actual_core : CatalogHit DiskCovering.N25.Lower.Classification.B16CoreData.actual (actualFaces C D P) := by
   rw [actualFaces_eq_cliques]
-  exact B16CoreChecks.complete (chords_subset C D P) (neighbors_subset C D P)
+  exact DiskCovering.N25.Lower.Classification.B16CoreChecks.complete (chords_subset C D P) (neighbors_subset C D P)
     (chord_neighbor_count C D P) (neighbors_card_lower C D P)
     (actual_shell_degree C D P) (actual_graph_incidences C D P)
 
@@ -194,4 +195,4 @@ theorem internal_face_subset
 
 
 end
-end DiskCovering.N25.Classification.EightOneCoreActual
+end DiskCovering.N25.Lower.Classification.EightOneCoreActual

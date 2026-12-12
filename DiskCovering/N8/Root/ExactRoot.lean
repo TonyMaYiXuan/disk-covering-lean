@@ -8,17 +8,17 @@ public import DiskCovering.Exact.Root.SmallRingAlgebra
 
 noncomputable section
 
-namespace DiskCovering.N8
+namespace DiskCovering.N8.Root
 
-def radius : ℝ := SmallRingAlgebra.ringRadius 7
+def radius : ℝ := Exact.Root.SmallRingAlgebra.ringRadius 7
 def scalar (r : ℝ) : ℝ := r ^ 3 - r ^ 2 - 2 * r + 1
 
 theorem radius_ring_relation :
     radius * (1 + 2 * Real.cos (2 * Real.pi / 7)) = 1 :=
-  SmallRingAlgebra.ringRadius_relation (by norm_num : (6 : ℝ) < 7)
+  Exact.Root.SmallRingAlgebra.ringRadius_relation (by norm_num : (6 : ℝ) < 7)
 
 theorem radius_coarse_bounds : 1 / 3 < radius ∧ radius < 1 / 2 :=
-  SmallRingAlgebra.ringRadius_bounds (by norm_num)
+  Exact.Root.SmallRingAlgebra.ringRadius_bounds (by norm_num)
 
 theorem cosine_equation :
     8 * Real.cos (2 * Real.pi / 7) ^ 3 +
@@ -41,23 +41,23 @@ theorem cosine_equation :
       (8 * Real.cos θ ^ 3 + 4 * Real.cos θ ^ 2 - 4 * Real.cos θ - 1) = 0 := by
     nlinarith only [hperiod, hfour, hthree]
   have hne : Real.cos θ - 1 ≠ 0 := by
-    have h := (SmallRingAlgebra.cosine_bounds (k := 7) (by norm_num)).2
+    have h := (Exact.Root.SmallRingAlgebra.cosine_bounds (k := 7) (by norm_num)).2
     dsimp [θ]
     linarith
   exact (mul_eq_zero.mp hfactor).resolve_left hne
 
 theorem radius_equation : scalar radius = 0 := by
-  have hd := SmallRingAlgebra.denominator_ne_zero (k := 7) (by norm_num)
+  have hd := Exact.Root.SmallRingAlgebra.denominator_ne_zero (k := 7) (by norm_num)
   have he := cosine_equation
-  dsimp [scalar, radius, SmallRingAlgebra.ringRadius]
+  dsimp [scalar, radius, Exact.Root.SmallRingAlgebra.ringRadius]
   field_simp [hd]
   nlinarith only [he]
 
 theorem scalar_strictAntiOn : StrictAntiOn scalar (Set.Icc (1 / 3) (1 / 2)) := by
   intro x hx y hy hxy
-  have hxx := SmallRingAlgebra.interval_sq_le hx
-  have hyy := SmallRingAlgebra.interval_sq_le hy
-  have hxy' := SmallRingAlgebra.interval_mul_le hx hy
+  have hxx := Exact.Root.SmallRingAlgebra.interval_sq_le hx
+  have hyy := Exact.Root.SmallRingAlgebra.interval_sq_le hy
+  have hxy' := Exact.Root.SmallRingAlgebra.interval_mul_le hx hy
   have hf : x ^ 2 + x * y + y ^ 2 - x - y - 2 < 0 := by
     linarith [hx.1, hy.1]
   have hm := mul_neg_of_pos_of_neg (sub_pos.mpr hxy) hf
@@ -90,6 +90,6 @@ theorem radius_isolated : lower < radius ∧ radius < upper := by
     rw [radius_equation] at hh
     linarith
 
-end DiskCovering.N8
+end DiskCovering.N8.Root
 
 end

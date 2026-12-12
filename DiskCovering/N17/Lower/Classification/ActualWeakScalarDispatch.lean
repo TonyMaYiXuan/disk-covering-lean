@@ -17,27 +17,28 @@ only 16,128 negative rod routes made redundant by the uniform geometric
 bound are omitted from this live gate. The archival full table remains.
 -/
 
-namespace DiskCovering.N17.Classification.WeakScalar
+namespace DiskCovering.N17.Lower.Classification.WeakScalar
+open DiskCovering.Geometry.Basic (sqNorm)
 
-theorem lifted_excludes (p : BareRoles.Parameter) (hp : p ∈ BareRoles.reducedDomain)
-    {ρ : ℝ} (S : BareRoles.LiftedRealization p ρ)
+theorem lifted_excludes (p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter) (hp : p ∈ DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain)
+    {ρ : ℝ} (S : DiskCovering.N17.Lower.Classification.BareRoles.LiftedRealization p ρ)
     (hρ0 : 0 ≤ ρ) (hρ : ρ < structuralUpper)
     (hnorm : ∀ i < 49, sqNorm (S.node i) ≤ 1) : False := by
   obtain ⟨P⟩ := S.physical hρ.le hnorm
-  obtain ⟨row, hr, hparam, hcheck⟩ := WeakBareReduced.actual_dispatch p hp
+  obtain ⟨row, hr, hparam, hcheck⟩ := DiskCovering.N17.Lower.Classification.WeakBareReduced.actual_dispatch p hp
   rcases row with ⟨q, route⟩
   change q = p at hparam
   subst q
   cases route with
   | negative c => exact c.excludes p hcheck P
   | role =>
-      change decide (p ∈ BareRoles.domain) = true at hcheck
-      have hm : p ∈ BareRoles.domain := of_decide_eq_true hcheck
-      exact BareRoles.physical_role_excludes p hm P
+      change decide (p ∈ DiskCovering.N17.Lower.Classification.BareRoles.domain) = true at hcheck
+      have hm : p ∈ DiskCovering.N17.Lower.Classification.BareRoles.domain := of_decide_eq_true hcheck
+      exact DiskCovering.N17.Lower.Classification.BareRoles.physical_role_excludes p hm P
   | scalar seed shift reflected =>
       obtain ⟨c, hcMem, hc⟩ := actual_scalar_case hr rfl
-      have hb := CollarChains.scalar_bare_binding hr rfl
-      let X := CollarChains.ofBare p hb S hρ0 hρ
+      have hb := DiskCovering.N17.Lower.Classification.CollarChains.scalar_bare_binding hr rfl
+      let X := DiskCovering.N17.Lower.Classification.CollarChains.ofBare p hb S hρ0 hρ
       exact Certificate.excludes X c hc
 
-end DiskCovering.N17.Classification.WeakScalar
+end DiskCovering.N17.Lower.Classification.WeakScalar

@@ -8,23 +8,23 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticTableSemantics
+namespace DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.Input
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.QuinticSimplex
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.Input
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open Energy.Simplex.QuinticSimplex
 
 abbrev RadiusIndex := Fin 3
 abbrev CountIndex := Fin 6
 
 def piLower : ℚ := 314159265358979323846 / 10^20
 def piUpper : ℚ := 314159265358979323847 / 10^20
-def surplusLower : ℚ := 12 * (Candidate.Input.cap : ℚ) - 2*piUpper
-def surplusUpper : ℚ := 12 * (Candidate.Input.cap : ℚ) - 2*piLower
+def surplusLower : ℚ := 12 * (DiskCovering.N16.Lower.Candidate.Input.cap : ℚ) - 2*piUpper
+def surplusUpper : ℚ := 12 * (DiskCovering.N16.Lower.Candidate.Input.cap : ℚ) - 2*piLower
 
 def radiusLower (r : RadiusIndex) : ℚ := surplusLower * r.val / 2
 def radiusUpper (r : RadiusIndex) : ℚ := surplusUpper * r.val / 2
@@ -89,7 +89,7 @@ theorem tableSemanticCheck_true : tableSemanticCheck = true := by
   native_decide
 
 theorem surplus_lower_nonneg : 0 ≤ surplusLower := by
-  norm_num [surplusLower, Candidate.Input.cap, piUpper]
+  norm_num [surplusLower, DiskCovering.N16.Lower.Candidate.Input.cap, piUpper]
 
 theorem tableTermInterval_sound (r : RadiusIndex) (p q : CountIndex)
     (k : Nat) (R : ℝ)
@@ -103,14 +103,14 @@ theorem tableTermInterval_sound (r : RadiusIndex) (p q : CountIndex)
     have hq : 0 ≤ radiusLower r := by
       dsimp [radiusLower]
       exact div_nonneg
-        (mul_nonneg (by norm_num [surplusLower, Candidate.Input.cap, piUpper])
+        (mul_nonneg (by norm_num [surplusLower, DiskCovering.N16.Lower.Candidate.Input.cap, piUpper])
           (by positivity)) (by norm_num)
     exact_mod_cast hq
   have hru : 0 ≤ (radiusUpper r : ℝ) := by
     have hq : 0 ≤ radiusUpper r := by
       dsimp [radiusUpper]
       exact div_nonneg
-        (mul_nonneg (by norm_num [surplusUpper, Candidate.Input.cap, piLower])
+        (mul_nonneg (by norm_num [surplusUpper, DiskCovering.N16.Lower.Candidate.Input.cap, piLower])
           (by positivity)) (by norm_num)
     exact_mod_cast hq
   have hR : 0 ≤ R := hrl.trans hlo
@@ -172,12 +172,12 @@ theorem pi_bounds : (piLower : ℝ) < Real.pi ∧ Real.pi < (piUpper : ℝ) := b
     linarith [Real.pi_gt_d20, Real.pi_lt_d20]
 
 theorem surplus_bounds :
-    (surplusLower : ℝ) ≤ Candidate.simplexSurplus ∧
-      Candidate.simplexSurplus ≤ (surplusUpper : ℝ) := by
+    (surplusLower : ℝ) ≤ DiskCovering.N16.Lower.Candidate.simplexSurplus ∧
+      DiskCovering.N16.Lower.Candidate.simplexSurplus ≤ (surplusUpper : ℝ) := by
   have hp := pi_bounds
   norm_num [piLower, piUpper] at hp
-  norm_num [surplusLower, surplusUpper, Candidate.simplexSurplus,
-    Candidate.Input.cap, piLower, piUpper] at ⊢
+  norm_num [surplusLower, surplusUpper, DiskCovering.N16.Lower.Candidate.simplexSurplus,
+    DiskCovering.N16.Lower.Candidate.Input.cap, piLower, piUpper] at ⊢
   constructor <;> linarith
 
-end DiskCovering.N16.Candidate.QuinticTableSemantics
+end DiskCovering.N16.Lower.Candidate.QuinticTableSemantics

@@ -10,17 +10,15 @@ public import DiskCovering.N22.Lower.Classification.ActualFreeEdge
 The Euler count is the proved count of these same restricted cells.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
 
-open FiniteLinkEuler UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteLinkEuler Geometry.UnitDiskVoronoi
 noncomputable section
 
-export UnitDiskVoronoi (actualLinkSkeleton sym2SiteSet_injective actualLink_faces_free
-  actualLink_unique_face_of_two_edges actualLink_skeleton_edge_card actualLink_face_card)
+export Geometry.UnitDiskVoronoi (actualLinkSkeleton sym2SiteSet_injective actualLink_faces_free actualLink_unique_face_of_two_edges actualLink_skeleton_edge_card actualLink_face_card)
 
 namespace ActualFace
-export UnitDiskVoronoi.VoronoiFace (linkTriangle linkTriangle_vertices linkTriangle_valid
-  linkTriangle_edge local_edge_card)
+export Geometry.UnitDiskVoronoi.VoronoiFace (linkTriangle linkTriangle_vertices linkTriangle_valid linkTriangle_edge local_edge_card)
 end ActualFace
 
 namespace StrictVoronoiCover
@@ -39,4 +37,4 @@ theorem actualLink_euler :
 
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

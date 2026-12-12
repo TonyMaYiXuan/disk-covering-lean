@@ -9,7 +9,7 @@ public import Mathlib.Data.Finset.Powerset
 at most three sets at any point.  Faces and edges are actual nonempty
 three- and two-fold intersections, rather than assumed combinatorial data. -/
 
-namespace DiskCovering.FiniteConvexValuation
+namespace DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
 
 open scoped BigOperators
 noncomputable section
@@ -225,4 +225,4 @@ theorem finite_compact_convex_cover_euler3 {α : Type*} [Fintype α] [DecidableE
   linarith
 
 end
-end DiskCovering.FiniteConvexValuation
+end DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation

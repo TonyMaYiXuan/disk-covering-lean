@@ -10,9 +10,9 @@ public import DiskCovering.N14.Lower.Geometry.RadonFour
 complete real face set.  The second face across an inner edge is obtained
 from its actual compact shared Voronoi segment. -/
 
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 namespace ActualBoundaryData
@@ -32,7 +32,7 @@ theorem mem_innerFaces (f : D.prepared.toPreparedCover.Face) :
   simp only [innerFaces, Finset.mem_filter, Finset.mem_univ, true_and]
 
 theorem innerFaces_nonempty (hρ : ρ < radiusMajorant) : D.innerFaces.Nonempty := by
-  obtain ⟨f, hf⟩ := AffineCarrier.inner_face_exists D.prepared.toPreparedCover
+  obtain ⟨f, hf⟩ := DiskCovering.Geometry.CentralPatch.AffineCarrier.inner_face_exists D.prepared.toPreparedCover
     (hρ.trans radiusMajorant_lt_one_third)
   exact ⟨f, (D.mem_innerFaces f).2 hf⟩
 
@@ -52,7 +52,7 @@ theorem boundary_edge_guard
       sqDist (D.prepared.toPreparedCover.faceWitness g)
         (D.prepared.center (D.cycle.owner guard)) ≤ ρ ^ 2 := by
   classical
-  obtain ⟨g, hgf, hig, hjg⟩ := ActualPairSupport.other_face_of_inner
+  obtain ⟨g, hgf, hig, hjg⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.other_face_of_inner
     D.prepared.toPreparedCover f hij hif hjf (hf i hif)
   obtain ⟨k, hkg, hki, hkj⟩ := face_exists_third_label g i j
   have hg : g.val = {i, j, k} :=
@@ -78,4 +78,4 @@ theorem boundary_edge_guard
 end ActualBoundaryData
 
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

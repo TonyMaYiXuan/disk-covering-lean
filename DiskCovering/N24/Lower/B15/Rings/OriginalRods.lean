@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B15.Rings.Terminal
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open Kernels Kernels.SignedBudget UnitDiskVoronoi Candidate SharpMap
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.Candidate Candidate.CenterBalance DiskCovering.N24.Lower.B15.SharpMap
 
 def pointId (v : Fin 80) := label24 v.val
 def first (f : ℕ) := label24 (f/576)
@@ -14,25 +16,25 @@ def last (f : ℕ) := label24 (f%24)
 def isCorner (f : ℕ) (v : Fin 80) :=
   decide (v.val<24 ∧ (pointId v=first f ∨ pointId v=middle f ∨ pointId v=last f))
 
-def compatible (r : Packet.Row) (w : Fin 80) (f : ℕ) :=
+def compatible (r : DiskCovering.N24.Lower.B15.Packet.Row) (w : Fin 80) (f : ℕ) :=
   decide (faceCode (first f) (middle f) (last f)=f) &&
   r.base.rods.all (fun g=>g.witness != w || g.prices.all (fun x=>isCorner f x.1))
 
-def chooseFace (r : Packet.Row) (fs : List ℕ) (w : Fin 80) :=
+def chooseFace (r : DiskCovering.N24.Lower.B15.Packet.Row) (fs : List ℕ) (w : Fin 80) :=
   fs.find? (compatible r w)
 
-def rodOK (r : Packet.Row) (fs : List ℕ) (g : Group 80) : Bool :=
+def rodOK (r : DiskCovering.N24.Lower.B15.Packet.Row) (fs : List ℕ) (g : Group 80) : Bool :=
   if g.witness.val<39 then decide (24≤g.witness.val) &&
     g.prices.all (fun x=>decide (x.1.val=g.witness.val-24 ∨ x.1.val=(g.witness.val-24+1)%15))
   else (chooseFace r fs g.witness).isSome
 
-def pinsOK (r : Packet.Row) (fs : List ℕ) := r.base.rods.all (rodOK r fs)
-def unitOK (r : Packet.Row) := r.base.units.all (fun p=>decide (24≤p.1.val ∧ p.1.val<39))
-def originOK (r : Packet.Row) := r.base.inner.all (fun p=>decide (p.1.val=23))
+def pinsOK (r : DiskCovering.N24.Lower.B15.Packet.Row) (fs : List ℕ) := r.base.rods.all (rodOK r fs)
+def unitOK (r : DiskCovering.N24.Lower.B15.Packet.Row) := r.base.units.all (fun p=>decide (24≤p.1.val ∧ p.1.val<39))
+def originOK (r : DiskCovering.N24.Lower.B15.Packet.Row) := r.base.inner.all (fun p=>decide (p.1.val=23))
 
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {hb : D.B=15} {fs : List ℕ}
-variable (P : Placed D hb fs) (r : Packet.Row)
+variable (P : Placed D hb fs) (r : DiskCovering.N24.Lower.B15.Packet.Row)
 
 def seam (i : Fin 15) := port D hb (if P.reversed then P.cut.val+15-(i.val+1) else P.cut.val+i.val)
 
@@ -65,10 +67,10 @@ theorem seam_owners (i : Fin 15) :
   | true =>
     right
     constructor <;> rw [P.owner] <;> simp only [seam,e,ite_true,next_port] <;>
-      apply congrArg D.boundary.owner <;> apply Fin.ext <;> dsimp only [SharpMap.port] <;>
+      apply congrArg D.boundary.owner <;> apply Fin.ext <;> dsimp only [DiskCovering.N24.Lower.B15.SharpMap.port] <;>
       (try rw [step]) <;> omega
 
-theorem pins (ok : pinsOK r fs=true) : ∀ g∈r.base.rods,B16.PinsOnCover D (coords P r) g := by
+theorem pins (ok : pinsOK r fs=true) : ∀ g∈r.base.rods,DiskCovering.N24.Lower.B16.PinsOnCover D (coords P r) g := by
   intro g gm
   have h := List.all_eq_true.mp ok g gm
   by_cases boundary : g.witness.val<39
@@ -127,4 +129,4 @@ theorem origin (ok : originOK r=true) (deep : sqNorm (D.center (P.site 23))≤D.
   simp [coords,pointId,label24,eq]
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

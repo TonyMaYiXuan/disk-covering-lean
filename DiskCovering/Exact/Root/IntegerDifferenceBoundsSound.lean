@@ -6,7 +6,7 @@ public import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
-namespace DiskCovering.IntegerDifferenceBounds
+namespace DiskCovering.Exact.Root.IntegerDifferenceBounds
 
 /-- Each integer entry is an upper bound on the same real difference. -/
 def Matrix.Contains {n : Nat} (M : Matrix n) (x : Fin n → ℝ) : Prop :=
@@ -53,4 +53,4 @@ theorem close_preserves {n : Nat} (es : List (Edge n))
       rw [hstep]
       exact hlast
 
-end DiskCovering.IntegerDifferenceBounds
+end DiskCovering.Exact.Root.IntegerDifferenceBounds

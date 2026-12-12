@@ -9,9 +9,10 @@ Codes use a positional base larger than every sorted face code.  They are
 finite serialization values only; counting them does not by itself assert
 that every legal disk has been enumerated. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.N12.Metric
+open DiskCovering.N12.Lower.Energy.Metric
 
 def faceCode (N : ℕ) (f : Face) : ℕ := (f.a*N+f.b)*N+f.c
 
@@ -109,4 +110,4 @@ theorem orbitTableCheck_sound {B I expected : ℕ} {es : List CatalogEntry}
       decide_eq_true_eq] using h
   exact ⟨hc.2, (orbitTotal_eq_length B I es).trans hc.1⟩
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

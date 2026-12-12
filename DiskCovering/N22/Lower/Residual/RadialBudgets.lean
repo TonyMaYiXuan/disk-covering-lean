@@ -9,67 +9,15 @@ public import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedJ
 public import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedGM
 public import DiskCovering.N22.Lower.Residual.RadialGates.D4TwoE
 public import DiskCovering.N22.Lower.Residual.RadialGates.D4TwoGM
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.DiskRayCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensAngle
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensTransport
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
-meta import DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
-meta import DiskCovering.Geometry.Rod.AngularSegment
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N22.Lower.Compact.Data.Block000
-meta import DiskCovering.N22.Lower.Compact.Data.Block001
-meta import DiskCovering.N22.Lower.Compact.Residual.RectangleData
-meta import DiskCovering.N22.Lower.Compact.Residual.RectangleGate
-meta import DiskCovering.N22.Lower.Compact.Residual.RectanglePrimitives
-meta import DiskCovering.N22.Lower.Compact.Tables
-meta import DiskCovering.N22.Lower.Residual.BallEndpoint
-meta import DiskCovering.N22.Lower.Residual.RadialFootprint
 meta import DiskCovering.N22.Lower.Residual.RadialGates.D2E
 meta import DiskCovering.N22.Lower.Residual.RadialGates.D2N
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedE
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedGM
-meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedJ
 meta import DiskCovering.N22.Lower.Residual.RadialGates.D4SameE
 meta import DiskCovering.N22.Lower.Residual.RadialGates.D4SameN
+meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedE
+meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedJ
+meta import DiskCovering.N22.Lower.Residual.RadialGates.D4MixedGM
 meta import DiskCovering.N22.Lower.Residual.RadialGates.D4TwoE
 meta import DiskCovering.N22.Lower.Residual.RadialGates.D4TwoGM
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 
 @[expose] public section
 
@@ -85,17 +33,17 @@ The four final budget lemmas retain the actual cycle angle and allocation
 identities as explicit hypotheses; these are supplied by the Voronoi layer.
 -/
 
-namespace DiskCovering.N22.Residual.RadialBudgets
+namespace DiskCovering.N22.Lower.Residual.RadialBudgets
 
 open scoped BigOperators
-open RectangleGate MarkedCalculus
+open Compact.RectangleGate DiskCovering.N22.Lower.Residual.MarkedCalculus
 noncomputable section
 
 structure Block (kind : Kind) (arc : ℝ) where
   count : ℕ
   count_pos : 0 < count
   radius : Fin count → ℝ
-  radius_lower : ∀ j, (RadialFootprint.radialFloor : ℝ) ≤ radius j
+  radius_lower : ∀ j, (DiskCovering.N22.Lower.Residual.RadialFootprint.radialFloor : ℝ) ≤ radius j
   endpoint : ∀ j, Geometry kind arc (radius j)
 
 def Block.value {k a} (b : Block k a) (τ : ℚ) : ℝ :=
@@ -193,22 +141,22 @@ theorem d4TwoGM_block {a : ℝ} (ha : a ∈ physical U) (b : Block .markedMixed 
 def originPaired : ℚ := 3585889/5000000
 def originSmall : ℚ := 550607/1000000
 
-theorem origin_paired_upper {d : ℝ} (hd : (RadialFootprint.radialFloor : ℝ) ≤ d) :
-    RadialFootprint.paired d ≤ (originPaired : ℝ) := by
-  have hc : resourceCheck true RadialFootprint.radialFloor
-      (RectangleData.pairedResourceCap ⟨0,by decide⟩) = true := by native_decide
-  have h := resourceCheck_sound true RadialFootprint.radialFloor
-    (RectangleData.pairedResourceCap ⟨0,by decide⟩) hc hd
-  have he : resourceUpper true (RectangleData.pairedResourceCap ⟨0,by decide⟩) = originPaired := by native_decide
+theorem origin_paired_upper {d : ℝ} (hd : (DiskCovering.N22.Lower.Residual.RadialFootprint.radialFloor : ℝ) ≤ d) :
+    DiskCovering.N22.Lower.Residual.RadialFootprint.paired d ≤ (originPaired : ℝ) := by
+  have hc : resourceCheck true DiskCovering.N22.Lower.Residual.RadialFootprint.radialFloor
+      (Compact.RectangleData.pairedResourceCap ⟨0,by decide⟩) = true := by native_decide
+  have h := resourceCheck_sound true DiskCovering.N22.Lower.Residual.RadialFootprint.radialFloor
+    (Compact.RectangleData.pairedResourceCap ⟨0,by decide⟩) hc hd
+  have he : resourceUpper true (Compact.RectangleData.pairedResourceCap ⟨0,by decide⟩) = originPaired := by native_decide
   simpa only [resource,ite_true,he] using h
 
-theorem origin_small_upper {d : ℝ} (hd : (RadialFootprint.radialFloor : ℝ) ≤ d) :
-    RadialFootprint.small d ≤ (originSmall : ℝ) := by
-  have hc : resourceCheck false RadialFootprint.radialFloor
-      (RectangleData.smallResourceCap ⟨0,by decide⟩) = true := by native_decide
-  have h := resourceCheck_sound false RadialFootprint.radialFloor
-    (RectangleData.smallResourceCap ⟨0,by decide⟩) hc hd
-  have he : resourceUpper false (RectangleData.smallResourceCap ⟨0,by decide⟩) = originSmall := by native_decide
+theorem origin_small_upper {d : ℝ} (hd : (DiskCovering.N22.Lower.Residual.RadialFootprint.radialFloor : ℝ) ≤ d) :
+    DiskCovering.N22.Lower.Residual.RadialFootprint.small d ≤ (originSmall : ℝ) := by
+  have hc : resourceCheck false DiskCovering.N22.Lower.Residual.RadialFootprint.radialFloor
+      (Compact.RectangleData.smallResourceCap ⟨0,by decide⟩) = true := by native_decide
+  have h := resourceCheck_sound false DiskCovering.N22.Lower.Residual.RadialFootprint.radialFloor
+    (Compact.RectangleData.smallResourceCap ⟨0,by decide⟩) hc hd
+  have he : resourceUpper false (Compact.RectangleData.smallResourceCap ⟨0,by decide⟩) = originSmall := by native_decide
   simpa only [resource,Bool.false_eq_true,ite_false,he] using h
 
 /-- Removing the one actual origin vertex from the actual circle resource. -/
@@ -289,4 +237,4 @@ theorem d4_two_excluded_at (a : ArcPartition 14 6) (j l : Fin 6)
     first | exact (hne rfl).elim | norm_num [twoIntercept,Fin.sum_univ_succ,arcCap,originSmall]
 
 end
-end DiskCovering.N22.Residual.RadialBudgets
+end DiskCovering.N22.Lower.Residual.RadialBudgets

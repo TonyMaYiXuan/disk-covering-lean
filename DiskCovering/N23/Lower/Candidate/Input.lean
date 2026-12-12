@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 Input SHA256: 1934118f71e502d7cfbecab3a8c8186d6c1b27611c459c08d4d4d50bdfcec772
 Every centre, face witness and anchor retains its original source index.
 No harmonic response or inverse matrix is stored in this module. -/
-namespace DiskCovering.N23.Candidate.Input
+namespace DiskCovering.N23.Lower.Candidate.Input
 open scoped BigOperators
 
 def denominator : ℚ := 1152921504606846976
@@ -40,4 +40,4 @@ theorem penalty_bounds : ∀ e : Fin 99,
 theorem pairs_complete : ∀ i j : Fin 15, i < j →
     ∃ p : Fin 105, anchorPairs[p.val]! = (i,j) := by decide +kernel
 
-end DiskCovering.N23.Candidate.Input
+end DiskCovering.N23.Lower.Candidate.Input

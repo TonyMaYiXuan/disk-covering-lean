@@ -10,22 +10,22 @@ fixed price 1/8 used for the B13 outer cap. This avoids introducing an
 unchecked radius-dependent optimizer price.
 -/
 
-namespace DiskCovering.N21.Classification.B12WheelScalar
+namespace DiskCovering.N21.Lower.Classification.B12WheelScalar
 
 open scoped BigOperators
-open Capacity
-open B13WheelEnvelope
+open DiskCovering.N21.Lower.Classification.Capacity
+open DiskCovering.N21.Lower.Classification.B13WheelEnvelope
 
 theorem envelope_eq_closed {a : ℝ}
     (ha : a ∈ Set.Icc 0 (Real.arcsin U/Real.pi)) :
-    envelope a = B13EnvelopePoint.closedValue a := by
-  have hp : B13WheelEnvelope.phase (ownerDistance a) =
-      B13EnvelopePoint.phase a := by
-    norm_num [B13WheelEnvelope.phase,SupportCapacity.phaseCos,
-      B13WheelEnvelope.eta,B13EnvelopePoint.phase,B13EnvelopePoint.R,B13EnvelopePoint.eta]
+    envelope a = DiskCovering.N21.Lower.Classification.B13EnvelopePoint.closedValue a := by
+  have hp : DiskCovering.N21.Lower.Classification.B13WheelEnvelope.phase (ownerDistance a) =
+      DiskCovering.N21.Lower.Classification.B13EnvelopePoint.phase a := by
+    norm_num [DiskCovering.N21.Lower.Classification.B13WheelEnvelope.phase,Energy.SupportCapacity.phaseCos,
+      DiskCovering.N21.Lower.Classification.B13WheelEnvelope.eta,DiskCovering.N21.Lower.Classification.B13EnvelopePoint.phase,DiskCovering.N21.Lower.Classification.B13EnvelopePoint.R,DiskCovering.N21.Lower.Classification.B13EnvelopePoint.eta]
   rw [envelope_closed ha,hp]
-  norm_num [B13EnvelopePoint.closedValue,B13EnvelopePoint.cosine,
-    B13EnvelopePoint.discriminant,B13EnvelopePoint.R,B13EnvelopePoint.eta]
+  norm_num [DiskCovering.N21.Lower.Classification.B13EnvelopePoint.closedValue,DiskCovering.N21.Lower.Classification.B13EnvelopePoint.cosine,
+    DiskCovering.N21.Lower.Classification.B13EnvelopePoint.discriminant,DiskCovering.N21.Lower.Classification.B13EnvelopePoint.R,DiskCovering.N21.Lower.Classification.B13EnvelopePoint.eta]
 
 theorem envelope_sum_bound {n : ℕ} (a : Fin n → ℝ) (a₀ : ℝ)
     (h₀ : a₀ ∈ interior (Set.Icc 0 (Real.arcsin U/Real.pi)))
@@ -49,7 +49,7 @@ theorem exclude_resources (a u : Fin 8 → ℝ)
     (hu : ∀ i, u i ∈ Set.Icc 0 (1/2))
     (harc : 1-4*(B13EnvelopePoint.Data.A : ℝ) ≤ ∑ i, a i)
     (hchord : (∑ i, u i) ≤ 2)
-    (hcover : 1 ≤ ∑ i, SupportCapacity.E U (a i) (u i)) : False := by
+    (hcover : 1 ≤ ∑ i, Energy.SupportCapacity.E U (a i) (u i)) : False := by
   have hmean : (8 : ℝ)*(B13EnvelopePoint.Data.b12 : ℝ) ≤ ∑ i, a i := by
     have he : (8 : ℝ)*(B13EnvelopePoint.Data.b12 : ℝ) =
         1-4*(B13EnvelopePoint.Data.A : ℝ) := by
@@ -64,16 +64,16 @@ theorem exclude_resources (a u : Fin 8 → ℝ)
   have heta : (0 : ℝ) ≤ eta := by norm_num [eta]
   have hchord' := mul_le_mul_of_nonneg_left hchord heta
   have hanchor : envelope (B13EnvelopePoint.Data.b12 : ℝ) ≤
-      (B13EnvelopePoint.upper B13EnvelopePoint.Data.atB12 : ℝ) := by
+      (DiskCovering.N21.Lower.Classification.B13EnvelopePoint.upper B13EnvelopePoint.Data.atB12 : ℝ) := by
     rw [envelope_eq_closed (interior_subset B13EnvelopePoint.Data.b12_interior)]
     exact B13EnvelopePoint.Data.b12_upper
-  have hb : (8 : ℝ)*(B13EnvelopePoint.upper B13EnvelopePoint.Data.atB12 : ℝ)+
+  have hb : (8 : ℝ)*(DiskCovering.N21.Lower.Classification.B13EnvelopePoint.upper B13EnvelopePoint.Data.atB12 : ℝ)+
       2*eta < 1 := by
-    have h : (8 : ℝ)*(B13EnvelopePoint.upper B13EnvelopePoint.Data.atB12 : ℝ)+
-        2*(B13EnvelopePoint.eta : ℝ) < 1 := by
+    have h : (8 : ℝ)*(DiskCovering.N21.Lower.Classification.B13EnvelopePoint.upper B13EnvelopePoint.Data.atB12 : ℝ)+
+        2*(DiskCovering.N21.Lower.Classification.B13EnvelopePoint.eta : ℝ) < 1 := by
       exact_mod_cast B13EnvelopePoint.Data.b12_budget
-    simpa [eta,B13EnvelopePoint.eta] using h
+    simpa [eta,DiskCovering.N21.Lower.Classification.B13EnvelopePoint.eta] using h
   nlinarith
 
-end DiskCovering.N21.Classification.B12WheelScalar
+end DiskCovering.N21.Lower.Classification.B12WheelScalar
 

@@ -6,9 +6,11 @@ public import DiskCovering.N24.Lower.B16.CapRows
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.OriginalWord
-open UnitDiskVoronoi B14 B14.OwnerFan FiniteCyclicWindow Minimality.B13OwnerArea
-open VoronoiAnnulusLink Circle.GuardAngles
+namespace DiskCovering.N24.Lower.B15.OriginalWord
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow Minimality.B13OwnerArea
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink Circle.GuardAngles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -25,7 +27,7 @@ private theorem arc_prefix (i : Fin D.B) (k : ℕ) :
   apply Finset.sum_congr rfl
   intro j _
   apply congrArg (gap D)
-  exact Fin.ext (GuardPocket.step_val D i j).symm
+  exact Fin.ext (DiskCovering.N24.Lower.Geometry.GuardPocket.step_val D i j).symm
 
 private theorem full : prefixAngle D D.B=2*Real.pi := by
   have same (i : Fin D.B) : atIndex D i.val=i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
@@ -41,11 +43,11 @@ private theorem plus_cycle (n : ℕ) : prefixAngle D (D.B+n)=2*Real.pi+prefixAng
   exact Fin.ext (Nat.add_mod_left _ _)
 
 private theorem local_turn (hR : R≤comparisonRadius) (i j : Fin D.B) (short : forward i j≤4) :
-    SignedAngle.value (p D i) (p D j) +prefixAngle D i.val =
+    DiskCovering.Geometry.Basic.SignedAngle.value (p D i) (p D j) +prefixAngle D i.val =
       prefixAngle D j.val+(if j.val < i.val then 2*Real.pi else 0) := by
   have end_at : D.boundary.next^[forward i j] i=j := by
     apply Fin.ext
-    rw [GuardPocket.step_val]
+    rw [DiskCovering.N24.Lower.Geometry.GuardPocket.step_val]
     have ib:=i.isLt
     have jb:=j.isLt
     unfold forward
@@ -54,7 +56,7 @@ private theorem local_turn (hR : R≤comparisonRadius) (i j : Fin D.B) (short : 
     · rw [show i.val+(D.B-i.val+j.val)=D.B+j.val by omega,Nat.add_mod_left,Nat.mod_eq_of_lt jb]
   have angle:=B16.CapRows.short_arc_angle D hR i short
   rw [end_at] at angle
-  change SignedAngle.value (p D i) (p D j)=_ at angle
+  change DiskCovering.Geometry.Basic.SignedAngle.value (p D i) (p D j)=_ at angle
   have pref:=arc_prefix D i (forward i j)
   rw [←angle] at pref
   by_cases order : j.val < i.val
@@ -83,13 +85,13 @@ theorem one_carry (hR : R≤comparisonRadius) (hb : D.B=15) : (∑ s,carry D C s
   let next:=finRotate C.rim.size
   let f := fun s => prefixAngle D (guard D C s).val
   have short (s) : forward (guard D C s) (guard D C (next s))≤4 := by
-    have z:=OriginalFans.span_le D hR hb C H (OriginalFans.no_attachment D C H) (next s)
+    have z:=DiskCovering.N24.Lower.B15.OriginalFans.span_le D hR hb C H (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H) (next s)
     simpa only [span,previous,next,Equiv.symm_apply_apply] using z
   have ang (s) : step D C s*(2*Real.pi)+f s = f (next s)+(carry D C s:ℝ)*(2*Real.pi) := by
     have a:=local_turn D hR (guard D C s) (guard D C (next s)) (short s)
     have e (s) : p D (guard D C s)=point D C s := congrArg D.center (guard_label D C s)
     rw [e,e] at a
-    dsimp only [step,SignedAngle.turn]
+    dsimp only [step,DiskCovering.Geometry.Basic.SignedAngle.turn]
     rw [div_mul_cancel₀ _ (by positivity : 2*Real.pi≠0)]
     change _ + prefixAngle D (guard D C s).val =
       prefixAngle D (guard D C (next s)).val + ((carry D C s : ℕ):ℝ)*(2*Real.pi)
@@ -126,11 +128,11 @@ theorem step_nonneg (hR : R≤comparisonRadius) (hb : D.B=15) (s : Fin C.rim.siz
   let N:=finRotate C.rim.size
   let a:=guard D C s
   let b:=guard D C (N s)
-  have z:=OriginalFans.span_le D hR hb C H (OriginalFans.no_attachment D C H) (N s)
+  have z:=DiskCovering.N24.Lower.B15.OriginalFans.span_le D hR hb C H (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H) (N s)
   have span : forward a b≤4 := by simpa only [B14.OwnerFan.span,previous,N,Equiv.symm_apply_apply,a,b] using z
   have endpoint : D.boundary.next^[forward a b] a=b := by
     apply Fin.ext
-    rw [GuardPocket.step_val]
+    rw [DiskCovering.N24.Lower.Geometry.GuardPocket.step_val]
     have av:=a.isLt
     have bv:=b.isLt
     unfold forward
@@ -143,22 +145,22 @@ theorem step_nonneg (hR : R≤comparisonRadius) (hb : D.B=15) (s : Fin C.rim.siz
     (fun k _=>B16.OriginalFacePrice.positive_gap D (D.rho_lt.le.trans hR) (D.boundary.next^[k] a))
   change 0≤B16.CapRows.arcAngle D a (forward a b) at lo
   rw [←angle] at lo
-  change 0≤SignedAngle.value (p D a) (p D b) at lo
+  change 0≤DiskCovering.Geometry.Basic.SignedAngle.value (p D a) (p D b) at lo
   have e (j) : p D (guard D C j)=point D C j := congrArg D.center (guard_label D C j)
   dsimp only [a,b] at lo
   rw [e,e] at lo
   exact div_nonneg lo (by positivity)
 
 structure Reading : Prop where
-  fans : ∀ s,OriginalFans.OrderedFan D C s (ownerAt D C s (OriginalFans.no_attachment D C H))
+  fans : ∀ s,DiskCovering.N24.Lower.B15.OriginalFans.OrderedFan D C s (ownerAt D C s (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H))
   bounds : ∀ s,span D C s≤4
   total : (∑ s,span D C s)=15
   cut : (∑ s,carry D C s)=1
 
 theorem read (hR : R≤comparisonRadius) (hb : D.B=15) : Reading D C H :=
-  ⟨fun s=>OriginalFans.increasing_fan D hR hb C H s (OriginalFans.no_attachment D C H),
-   OriginalFans.span_le D hR hb C H (OriginalFans.no_attachment D C H),
+  ⟨fun s=>DiskCovering.N24.Lower.B15.OriginalFans.increasing_fan D hR hb C H s (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H),
+   DiskCovering.N24.Lower.B15.OriginalFans.span_le D hR hb C H (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H),
    span_sum D C H hR hb,one_carry D C H hR hb⟩
 
 end
-end DiskCovering.N24.B15.OriginalWord
+end DiskCovering.N24.Lower.B15.OriginalWord

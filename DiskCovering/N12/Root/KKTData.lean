@@ -13,7 +13,7 @@ coordinate, with no reciprocal reinterpretation. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 
 def kktCenter (i : Fin 14) : ℚ :=
   match i.val with
@@ -34,10 +34,10 @@ def kktCenter (i : Fin 14) : ℚ :=
 
 def kktBoxRadius : ℚ := (1/100000000000000000000000000000000000000000000000000000000000000000000000000000000 : ℚ)
 
-def kktBounds (i : Fin 14) : Interval.Bounds :=
+def kktBounds (i : Fin 14) : Exact.Interval.Bounds :=
   ⟨kktCenter i-kktBoxRadius, kktCenter i+kktBoxRadius⟩
 
-def RootBox (x : Params) : Prop := ∀ i, Interval.Contains (kktBounds i) (x i)
+def RootBox (x : Params) : Prop := ∀ i, Exact.Interval.Contains (kktBounds i) (x i)
 
 theorem kktBounds_positive : ∀ i : Fin 14, 0 < (kktBounds i).lo := by
   native_decide
@@ -58,7 +58,7 @@ theorem rootBox_radius_bounds {x : Params} (hx : RootBox x) :
 theorem kktCenter_in_box : RootBox (fun i => (kktCenter i : ℝ)) := by
   intro i
   have he : (0 : ℝ) ≤ kktBoxRadius := by norm_num [kktBoxRadius]
-  simp only [Interval.Contains, kktBounds, Rat.cast_sub, Rat.cast_add]
+  simp only [Exact.Interval.Contains, kktBounds, Rat.cast_sub, Rat.cast_add]
   constructor <;> linarith
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

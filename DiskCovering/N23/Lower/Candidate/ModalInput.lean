@@ -1,25 +1,25 @@
 module
 
 public import DiskCovering.N23.Lower.Candidate.Input
-public import DiskCovering.N23.Lower.Candidate.ModalInputModes0
-public import DiskCovering.N23.Lower.Candidate.ModalInputModes1
-public import DiskCovering.N23.Lower.Candidate.ModalInputModes2
-public import DiskCovering.N23.Lower.Candidate.ModalInputModes3
-public import DiskCovering.N23.Lower.Candidate.ModalInputModes4
-public import DiskCovering.N23.Lower.Candidate.ModalInputTags0
-public import DiskCovering.N23.Lower.Candidate.ModalInputTags1
-public import DiskCovering.N23.Lower.Candidate.ModalInputTags2
-public import DiskCovering.N23.Lower.Candidate.ModalInputTags3
+public import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part00
+public import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part01
+public import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part02
+public import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part03
+public import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part04
+public import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part00
+public import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part01
+public import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part02
+public import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part03
 meta import DiskCovering.N23.Lower.Candidate.Input
-meta import DiskCovering.N23.Lower.Candidate.ModalInputModes0
-meta import DiskCovering.N23.Lower.Candidate.ModalInputModes1
-meta import DiskCovering.N23.Lower.Candidate.ModalInputModes2
-meta import DiskCovering.N23.Lower.Candidate.ModalInputModes3
-meta import DiskCovering.N23.Lower.Candidate.ModalInputModes4
-meta import DiskCovering.N23.Lower.Candidate.ModalInputTags0
-meta import DiskCovering.N23.Lower.Candidate.ModalInputTags1
-meta import DiskCovering.N23.Lower.Candidate.ModalInputTags2
-meta import DiskCovering.N23.Lower.Candidate.ModalInputTags3
+meta import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part00
+meta import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part01
+meta import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part02
+meta import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part03
+meta import DiskCovering.N23.Lower.Candidate.ModalInputModes.Part04
+meta import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part00
+meta import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part01
+meta import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part02
+meta import DiskCovering.N23.Lower.Candidate.ModalInputTags.Part03
 
 @[expose] public section
 
@@ -28,7 +28,9 @@ Frozen proposal SHA256: 1934118f71e502d7cfbecab3a8c8186d6c1b27611c459c08d4d4d50b
 Modal input SHA256: e2a371e829749bab47f61e05805e285589a5601bb63b09981c1d40c32d6af581
 These small matrices are approximation and preconditioner INPUTS, not the
 true harmonic response. True harmonicity is checked in Response.lean. -/
-namespace DiskCovering.N23.Candidate.ModalInput
+namespace DiskCovering.N23.Lower.Candidate.ModalInput
+open DiskCovering.N23.Lower.Candidate.ModalInputTags.ModalInput
+open DiskCovering.N23.Lower.Candidate.ModalInputModes.ModalInput
 
 def approximateResponseNumerators : Array (Array ℤ) := #[
   #[27138143660279916, 57727140904869424, 26413206367674848, 38471298719967568, 30823575355909312, 34638140168276012, 59176828477643264, 72337963268757376, 149832925866693600, 173402778635868256, 220459061672768416, 123776292482820512, 96122044193916432, 37108185953832544, 5493918877569496],
@@ -289,4 +291,4 @@ theorem shape_checked : shapeCheck = true := by native_decide
 attribute [irreducible] approximateResponseNumerators inversePreconditionerNumerators
   polynomialRows trigRows modeRows rawModeTags
 
-end DiskCovering.N23.Candidate.ModalInput
+end DiskCovering.N23.Lower.Candidate.ModalInput

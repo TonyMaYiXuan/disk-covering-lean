@@ -2,10 +2,10 @@ module
 
 public import DiskCovering.N27.Lower.Classification.SupportWordEncoding
 meta import DiskCovering.N27.Lower.Classification.SupportWordEncoding
-public import DiskCovering.N27.Lower.Classification.SupportWordData
-meta import DiskCovering.N27.Lower.Classification.SupportWordData
-public import DiskCovering.N27.Lower.PhaseClosure.OwnerFrames
-meta import DiskCovering.N27.Lower.PhaseClosure.OwnerFrames
+public import DiskCovering.N27.Lower.Classification.Bundle00
+meta import DiskCovering.N27.Lower.Classification.Bundle00
+public import DiskCovering.N27.Lower.Residual.PhaseClosure.OwnerFrames
+meta import DiskCovering.N27.Lower.Residual.PhaseClosure.OwnerFrames
 public import DiskCovering.Exact.Certificate.FastFin
 meta import DiskCovering.Exact.Certificate.FastFin
 
@@ -20,10 +20,10 @@ A valid word is accepted once its canonical dihedral code appears in the
 original table; base-radix injectivity and modular prefix-sum arithmetic
 then recover both the exact reframed word and the full global owner/shell
 frame binding. No external Python result is assumed by any theorem. -/
-namespace DiskCovering.N27.Classification.SupportWordCensus
+namespace DiskCovering.N27.Lower.Classification.SupportWordCensus
 
-open SupportWordEncoding SupportRunOrder SupportAccounting
-open UnitDiskVoronoi CentralPatchBoundary CentralBarrier
+open DiskCovering.N27.Lower.Classification.SupportWordEncoding DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.SupportAccounting
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralBarrier
 open scoped BigOperators
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -38,11 +38,11 @@ def code {k : ℕ} (radix : ℕ) (w : Fin k → ℕ) : ℕ :=
 def decode (radix k encoded : ℕ) (i : Fin k) : ℕ :=
   encoded / radix ^ (k - 1 - i.val) % radix
 
-def sourceWord (b k : ℕ) (index : Fin (SupportWordData.table b k).size) : Fin k → ℕ :=
-  decode (b - 11) k ((SupportWordData.table b k)[index.val])
+def sourceWord (b k : ℕ) (index : Fin (DiskCovering.N27.Lower.Classification.SupportWordData.table b k).size) : Fin k → ℕ :=
+  decode (b - 11) k ((DiskCovering.N27.Lower.Classification.SupportWordData.table b k)[index.val])
 
 def sourceSupport (b k : ℕ) (hb : 0 < b)
-    (index : Fin (SupportWordData.table b k).size) : Fin k → Fin b :=
+    (index : Fin (DiskCovering.N27.Lower.Classification.SupportWordData.table b k).size) : Fin k → Fin b :=
   support b hb (sourceWord b k index)
 
 /-- Binary search in the sorted original code table. Soundness checks
@@ -404,7 +404,7 @@ private theorem dihedralMin_mem {radix : ℕ} (hk : k ≤ 12) (hrad : 0 < radix)
   exact minRotAux_mem hk hrad w hdig k 0 true _ hm1
 
 structure Frame (b k : ℕ) where
-  index : Fin (SupportWordData.table b k).size
+  index : Fin (DiskCovering.N27.Lower.Classification.SupportWordData.table b k).size
   shift : Fin k
   reverse : Bool
 
@@ -535,7 +535,7 @@ private theorem binds_of_reframedWord {b : ℕ} (hb : 0 < b) (hk : k ≤ 12)
 /-- B17 keeps the full ORIGINAL superset: the newly proved two-step bound
 is not used to silently shrink either original B17 table. -/
 def Valid (b : ℕ) (hb : 0 < b) (w : Fin k → ℕ) : Prop :=
-  SupportPatternBounds.Allowed b k (used (support b hb w)).card
+  DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed b k (used (support b hb w)).card
     (repeated (support b hb w)).card ∧
     (b = 16 → ∀ i, w i + w (finRotate k i) ≤ b - 10)
 
@@ -568,7 +568,7 @@ def dfsCheck (b k cap radix powTop : ℕ) (table : Array ℕ) :
   | 1, total, _, _, _, usedCnt, repCnt, first, prev, enc =>
       if total ≤ cap then
         if b = 16 ∧ (6 < prev + total ∨ 6 < total + first) then true
-        else if decide (SupportPatternBounds.Allowed b k usedCnt repCnt) then
+        else if decide (DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed b k usedCnt repCnt) then
           (findCode table (dihedralMin radix k powTop (enc * radix + total))).isSome
         else true
       else true
@@ -596,7 +596,7 @@ def check (b k : ℕ) [NeZero k] (_hb : 0 < b) : Bool :=
   let cap := b - 12
   let radix := b - 11
   let powTop := radix ^ (k - 1)
-  dfsCheck b k cap radix powTop (SupportWordData.table b k) k b 0 1 0 1 0 0 0 0
+  dfsCheck b k cap radix powTop (DiskCovering.N27.Lower.Classification.SupportWordData.table b k) k b 0 1 0 1 0 0 0 0
 
 private def prefixCode {m : ℕ} (radix : ℕ) (w : Fin m → ℕ) : ℕ → ℕ
   | 0 => 0
@@ -745,9 +745,9 @@ private theorem dfsCheck_sound {b : ℕ} (hb : 0 < b) (hk : k ≤ 12) (hk2 : 2 �
       (0 < k - rem → first = w ⟨0, by omega⟩) →
       (0 < k - rem → prev = w ⟨k - rem - 1, by omega⟩) →
       enc = prefixCode (b - 11) w (k - rem) →
-      dfsCheck b k (b - 12) (b - 11) ((b - 11) ^ (k - 1)) (SupportWordData.table b k)
+      dfsCheck b k (b - 12) (b - 11) ((b - 11) ^ (k - 1)) (DiskCovering.N27.Lower.Classification.SupportWordData.table b k)
         rem total curPos usedMask repMask usedCnt repCnt first prev enc = true →
-      (findCode (SupportWordData.table b k)
+      (findCode (DiskCovering.N27.Lower.Classification.SupportWordData.table b k)
         (dihedralMin (b - 11) k ((b - 11) ^ (k - 1)) (code (b - 11) w))).isSome = true := by
   intro rem
   induction rem with
@@ -799,7 +799,7 @@ private theorem dfsCheck_sound {b : ℕ} (hb : 0 < b) (hk : k ≤ 12) (hk2 : 2 �
       have hrep_set : (Finset.univ.filter fun o : Fin b => repMask.testBit o.val = true) =
           repeated (support b hb w) := by
         ext o
-        unfold repeated used SupportAccounting.multiplicity
+        unfold repeated used DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, hrep o, hocc_all o,
           Finset.mem_image]
         constructor
@@ -811,7 +811,7 @@ private theorem dfsCheck_sound {b : ℕ} (hb : 0 < b) (hk : k ≤ 12) (hk2 : 2 �
         · exact And.right
       have huc_eq : usedCnt = (used (support b hb w)).card := by rw [huc, hused_set]
       have hrc_eq : repCnt = (repeated (support b hb w)).card := by rw [hrc, hrep_set]
-      have hallow : SupportPatternBounds.Allowed b k usedCnt repCnt := by
+      have hallow : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed b k usedCnt repCnt := by
         rw [huc_eq, hrc_eq]; exact hvalid.1
       have henc_full : enc * (b - 11) + total = code (b - 11) w := by
         have hk_eq := congrArg (prefixCode (b - 11) w) (show k = (k - 1) + 1 by omega)
@@ -924,7 +924,7 @@ theorem check_sound_matches {b : ℕ} (hb : 0 < b) (hb12 : 12 ≤ b) (hk : k ≤
     (hcheck : check b k hb = true) (w : Fin k → ℕ)
     (hsum : (∑ i, w i) = b) (hcap : ∀ i, w i ≤ b - 12) (hvalid : Valid b hb w) :
     ∃ f : Frame b k, f.Matches hb w := by
-  have hfound : (findCode (SupportWordData.table b k)
+  have hfound : (findCode (DiskCovering.N27.Lower.Classification.SupportWordData.table b k)
       (dihedralMin (b - 11) k ((b - 11) ^ (k - 1)) (code (b - 11) w))).isSome = true := by
     apply dfsCheck_sound hb hk hk2 w hsum hcap hvalid k (by omega) le_rfl b 0 1 0 1 0 0 0 0
     · simp
@@ -995,7 +995,7 @@ theorem b16k10_checked : check 16 10 (by decide) = true := by native_decide
 theorem b17k8_checked : check 17 8 (by decide) = true := by native_decide
 theorem b17k9_checked : check 17 9 (by decide) = true := by native_decide
 
-theorem checked {b : ℕ} (hb : 0 < b) (hp : SupportPatternBounds.Parent b k) :
+theorem checked {b : ℕ} (hb : 0 < b) (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent b k) :
     check b k hb = true := by
   rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact b16k9_checked
@@ -1003,7 +1003,7 @@ theorem checked {b : ℕ} (hb : 0 < b) (hp : SupportPatternBounds.Parent b k) :
   · exact b17k8_checked
   · exact b17k9_checked
 
-theorem complete_matches {b : ℕ} (hb : 0 < b) (hp : SupportPatternBounds.Parent b k)
+theorem complete_matches {b : ℕ} (hb : 0 < b) (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent b k)
     (w : Fin k → ℕ) (hsum : (∑ i, w i) = b) (hcap : ∀ i, w i ≤ b - 12)
     (hvalid : Valid b hb w) : ∃ f : Frame b k, f.Matches hb w := by
   have hb12 : 12 ≤ b := by rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
@@ -1011,7 +1011,7 @@ theorem complete_matches {b : ℕ} (hb : 0 < b) (hp : SupportPatternBounds.Paren
   have hk2 : 2 ≤ k := by rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
   exact check_sound_matches hb hb12 hk12 hk2 (checked hb hp) w hsum hcap hvalid
 
-theorem complete {b : ℕ} (hb : 0 < b) (hp : SupportPatternBounds.Parent b k)
+theorem complete {b : ℕ} (hb : 0 < b) (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent b k)
     (w : Fin k → ℕ) (hsum : (∑ i, w i) = b) (hcap : ∀ i, w i ≤ b - 12)
     (hvalid : Valid b hb w) : ∃ f : Frame b k, f.Binds hb w := by
   obtain ⟨f, hmatch⟩ := complete_matches hb hp w hsum hcap hvalid
@@ -1022,14 +1022,14 @@ end StreamingCensus
 /-- Bind the arithmetic owner representation to the SINGLE common angle
 frame used by source consumption, including reflected switch endpoints. -/
 def ownerBindingCheck (b : ℕ) [NeZero b] : Bool := decide
-  (∀ (base i : Fin b) (reverse : Bool), ownerMap base reverse i = PhaseClosure.OwnerFrames.owner base reverse i)
+  (∀ (base i : Fin b) (reverse : Bool), ownerMap base reverse i = Residual.PhaseClosure.OwnerFrames.owner base reverse i)
 
 theorem owner_binding_sixteen : ownerBindingCheck 16 = true := by decide +kernel
 theorem owner_binding_seventeen : ownerBindingCheck 17 = true := by decide +kernel
 
 theorem ownerMap_eq_owner {b : ℕ} [NeZero b] (hb : b = 16 ∨ b = 17)
     (base : Fin b) (reverse : Bool) (i : Fin b) :
-    ownerMap base reverse i = PhaseClosure.OwnerFrames.owner base reverse i := by
+    ownerMap base reverse i = Residual.PhaseClosure.OwnerFrames.owner base reverse i := by
   have h : ownerBindingCheck b = true := by
     rcases hb with rfl | rfl
     · exact owner_binding_sixteen
@@ -1045,23 +1045,23 @@ local instance : NeZero C.ownerCycle.count := ⟨Nat.ne_of_gt C.ownerCycle.count
 Both canonical frame formulas and the raw increment-word match are kept,
 so an actual outer fan using this L need not choose another lift. -/
 theorem actual_original_word_of_lift
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
-    (L : SupportRunOrder.ActualSupportLift C D) :
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
+    (L : DiskCovering.N27.Lower.Classification.SupportRunOrder.ActualSupportLift C D) :
     ∃ f : Frame C.ownerCycle.count D.size,
       f.Matches C.ownerCycle.count_pos L.increment ∧
-      (let base := PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0)
+      (let base := Residual.PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0)
           L.reverse (wordSupport L f.shift)
-       let reverse := PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse
-       (PhaseClosure.OwnerFrames.frame base reverse).check = true ∧
-       (∀ i, PhaseClosure.OwnerFrames.owner base reverse
+       let reverse := Residual.PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse
+       (Residual.PhaseClosure.OwnerFrames.frame base reverse).check = true ∧
+       (∀ i, Residual.PhaseClosure.OwnerFrames.owner base reverse
          (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i) =
            C.supportCycleIndex D (shellEdge f.shift f.reverse i)) ∧
        (∀ i, (D.outsideFace (shellEdge f.shift f.reverse i)).val =
          {D.vertex (shellVertex f.shift f.reverse i),
            D.vertex (shellVertex f.shift f.reverse (finRotate D.size i)),
-           C.ownerCycle.owner (PhaseClosure.OwnerFrames.owner base reverse
+           C.ownerCycle.owner (Residual.PhaseClosure.OwnerFrames.owner base reverse
              (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i))})) := by
-  have hp' : SupportPatternBounds.Parent C.ownerCycle.count D.size := by
+  have hp' : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.ownerCycle.count D.size := by
     simpa only [C.ownerCycle_count] using hp
   have hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17 := by
     rcases hp' with h | h | h | h <;> omega
@@ -1069,33 +1069,33 @@ theorem actual_original_word_of_lift
   have hcounts := wordSupport_counts hm L
   have hvalid : Valid C.ownerCycle.count C.ownerCycle.count_pos L.increment := by
     constructor
-    · change SupportPatternBounds.Allowed C.ownerCycle.count D.size
+    · change DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed C.ownerCycle.count D.size
         (used (wordSupport L)).card (repeated (wordSupport L)).card
       rw [hcounts.1, hcounts.2]
-      have hpat := SupportPatternBounds.actual_cycle_counts C D hp
+      have hpat := DiskCovering.N27.Lower.Classification.SupportPatternBounds.actual_cycle_counts C D hp
       rwa [← C.ownerCycle_count] at hpat
     · intro _ i
-      exact SupportWordBounds.adjacent_steps C D hB L i
+      exact DiskCovering.N27.Lower.Classification.SupportWordBounds.adjacent_steps C D hB L i
   obtain ⟨f, hmatch⟩ := complete_matches C.ownerCycle.count_pos hp' L.increment L.increment_sum
-    (SupportWordBounds.single_step C D hB L) hvalid
+    (DiskCovering.N27.Lower.Classification.SupportWordBounds.single_step C D hB L) hvalid
   have hf := hmatch.1
   change ∀ i, ownerMap (wordSupport L f.shift) f.reverse
       (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i) =
         wordSupport L (shellEdge f.shift f.reverse i) at hf
-  let base := PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0)
+  let base := Residual.PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0)
     L.reverse (wordSupport L f.shift)
-  let reverse := PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse
-  have hbind (i : Fin D.size) : PhaseClosure.OwnerFrames.owner base reverse
+  let reverse := Residual.PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse
+  have hbind (i : Fin D.size) : Residual.PhaseClosure.OwnerFrames.owner base reverse
       (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i) =
         C.supportCycleIndex D (shellEdge f.shift f.reverse i) := by
-    change PhaseClosure.OwnerFrames.owner
-      (PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0) L.reverse (wordSupport L f.shift))
-      (PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse) _ = _
-    rw [PhaseClosure.OwnerFrames.owner_composition hB]
+    change Residual.PhaseClosure.OwnerFrames.owner
+      (Residual.PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0) L.reverse (wordSupport L f.shift))
+      (Residual.PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse) _ = _
+    rw [Residual.PhaseClosure.OwnerFrames.owner_composition hB]
     rw [← ownerMap_eq_owner hB (wordSupport L f.shift) f.reverse, hf]
     rw [← ownerMap_eq_owner hB (C.supportCycleIndex D 0) L.reverse]
     exact prefix_recovers_support hm L (shellEdge f.shift f.reverse i)
-  refine ⟨f, hmatch, PhaseClosure.OwnerFrames.frame_checked hB base reverse, hbind, ?_⟩
+  refine ⟨f, hmatch, Residual.PhaseClosure.OwnerFrames.frame_checked hB base reverse, hbind, ?_⟩
   intro i
   have hbind' (j : Fin D.size) :
       ownerEquiv hm base reverse
@@ -1116,29 +1116,29 @@ theorem actual_original_word_of_lift
 /-- Every arbitrary actual cover in the four parents reaches an ORIGINAL
 word index. The same base/reversal works for every owner, every OII face,
 and the original closed angle frame. No canonical-frame premise remains. -/
-theorem actual_original_word (hp : SupportPatternBounds.Parent C.owners.card D.size)
+theorem actual_original_word (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block) :
     ∃ f : Frame C.ownerCycle.count D.size,
       ∃ base : Fin C.ownerCycle.count, ∃ reverse : Bool,
-        (PhaseClosure.OwnerFrames.frame base reverse).check = true ∧
-        (∀ i, PhaseClosure.OwnerFrames.owner base reverse
+        (Residual.PhaseClosure.OwnerFrames.frame base reverse).check = true ∧
+        (∀ i, Residual.PhaseClosure.OwnerFrames.owner base reverse
           (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i) =
             C.supportCycleIndex D (shellEdge f.shift f.reverse i)) ∧
         (∀ i, (D.outsideFace (shellEdge f.shift f.reverse i)).val =
           {D.vertex (shellVertex f.shift f.reverse i),
             D.vertex (shellVertex f.shift f.reverse (finRotate D.size i)),
-            C.ownerCycle.owner (PhaseClosure.OwnerFrames.owner base reverse
+            C.ownerCycle.owner (Residual.PhaseClosure.OwnerFrames.owner base reverse
               (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i))}) := by
-  have hp' : SupportPatternBounds.Parent C.ownerCycle.count D.size := by
+  have hp' : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.ownerCycle.count D.size := by
     simpa only [C.ownerCycle_count] using hp
   have hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17 := by
     rcases hp' with h | h | h | h <;> omega
   have hm : C.ownerCycle.count ≤ 18 := by omega
-  obtain ⟨L, hsum, hcap, hpair, hpattern⟩ := SupportWordBounds.actual_word_constraints C D hp hdeep
+  obtain ⟨L, hsum, hcap, hpair, hpattern⟩ := DiskCovering.N27.Lower.Classification.SupportWordBounds.actual_word_constraints C D hp hdeep
   have hcounts := wordSupport_counts hm L
   have hvalid : Valid C.ownerCycle.count C.ownerCycle.count_pos L.increment := by
     constructor
-    · change SupportPatternBounds.Allowed C.ownerCycle.count D.size
+    · change DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed C.ownerCycle.count D.size
         (used (wordSupport L)).card (repeated (wordSupport L)).card
       rw [hcounts.1, hcounts.2]
       rwa [← C.ownerCycle_count] at hpattern
@@ -1148,19 +1148,19 @@ theorem actual_original_word (hp : SupportPatternBounds.Parent C.owners.card D.s
   change ∀ i, ownerMap (wordSupport L f.shift) f.reverse
       (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i) =
         wordSupport L (shellEdge f.shift f.reverse i) at hf
-  let base := PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0) L.reverse (wordSupport L f.shift)
-  let reverse := PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse
-  have hbind (i : Fin D.size) : PhaseClosure.OwnerFrames.owner base reverse
+  let base := Residual.PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0) L.reverse (wordSupport L f.shift)
+  let reverse := Residual.PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse
+  have hbind (i : Fin D.size) : Residual.PhaseClosure.OwnerFrames.owner base reverse
       (sourceSupport C.ownerCycle.count D.size C.ownerCycle.count_pos f.index i) =
         C.supportCycleIndex D (shellEdge f.shift f.reverse i) := by
-    change PhaseClosure.OwnerFrames.owner
-      (PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0) L.reverse (wordSupport L f.shift))
-      (PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse) _ = _
-    rw [PhaseClosure.OwnerFrames.owner_composition hB]
+    change Residual.PhaseClosure.OwnerFrames.owner
+      (Residual.PhaseClosure.OwnerFrames.composeShift (C.supportCycleIndex D 0) L.reverse (wordSupport L f.shift))
+      (Residual.PhaseClosure.OwnerFrames.composeReverse L.reverse f.reverse) _ = _
+    rw [Residual.PhaseClosure.OwnerFrames.owner_composition hB]
     rw [← ownerMap_eq_owner hB (wordSupport L f.shift) f.reverse, hf]
     rw [← ownerMap_eq_owner hB (C.supportCycleIndex D 0) L.reverse]
     exact prefix_recovers_support hm L (shellEdge f.shift f.reverse i)
-  refine ⟨f, base, reverse, PhaseClosure.OwnerFrames.frame_checked hB base reverse, hbind, ?_⟩
+  refine ⟨f, base, reverse, Residual.PhaseClosure.OwnerFrames.frame_checked hB base reverse, hbind, ?_⟩
   intro i
   have hbind' (j : Fin D.size) :
       ownerEquiv hm base reverse
@@ -1190,4 +1190,4 @@ theorem actual_original_word (hp : SupportPatternBounds.Parent C.owners.card D.s
 
 
 end
-end DiskCovering.N27.Classification.SupportWordCensus
+end DiskCovering.N27.Lower.Classification.SupportWordCensus

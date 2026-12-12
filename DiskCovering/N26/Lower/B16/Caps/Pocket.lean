@@ -6,11 +6,14 @@ public import DiskCovering.Geometry.CentralPatch.ShortPocketModTwo
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Caps
+namespace DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps
+open DiskCovering.N26.Lower.Residual (edge)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open VoronoiFaceOrientation VoronoiCycleFilling VoronoiWalkChains VoronoiFaceCoefficients
-open VoronoiStarArea FiniteBoundaryIntegral VoronoiInteriorLink B16Ring
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped Classical BigOperators
 noncomputable section
 
@@ -47,20 +50,20 @@ private theorem dart_in_support {a : D.Face → ZMod 2} {u v : Fin D.m}
 
 private theorem outer_dart {a : D.Face → ZMod 2} (k : Fin D.B)
     (one : edgeCoefficient a (edgeOfAdjacent
-      (D.boundary.boundary_step_adjacent D.normalizedCover D.rho_half k))≠0) :
+      ((DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundary_step_adjacent D.boundary) D.normalizedCover D.rho_half k))≠0) :
     (D.boundary.owner k,D.boundary.owner (D.boundary.next k))∈boundaryEdges (supp D a) (darts D) := by
   let b := D.boundary
   let x := b.owner k
   let y := b.owner (b.next k)
-  let e := edgeOfAdjacent (b.boundary_step_adjacent D.normalizedCover D.rho_half k)
-  obtain ⟨f,forward⟩ := BoundaryFaceOrientation.outer_edge_face b D.normalizedCover D.rho_half k
+  let e := edgeOfAdjacent ((DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundary_step_adjacent b) D.normalizedCover D.rho_half k)
+  obtain ⟨f,forward⟩ := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_edge_face b D.normalizedCover D.rho_half k
   obtain ⟨_,_,xf,yf,xy,_,_,_⟩ := directed_edge_owners D.normalizedCover f forward
   have target : Finset.univ.filter (fun g : D.Face => touch g e)={f} := by
     ext g
     constructor
     · intro hg
       have nodes : ({x,y}:Finset _)⊆g.val := (Finset.mem_filter.mp hg).2
-      exact Finset.mem_singleton.mpr (BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover xy
+      exact Finset.mem_singleton.mpr (DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover xy
         (b.switch_unit k) (b.switch_cells k).1 (b.switch_cells k).2 g f
         (nodes (show x∈({x,y}:Finset _) by simp))
         (nodes (show y∈({x,y}:Finset _) by simp)) xf yf)
@@ -72,7 +75,7 @@ private theorem outer_dart {a : D.Face → ZMod 2} (k : Fin D.B)
     change edgeCoefficient a e≠0 at one
     simpa only [edgeCoefficient_eq_filter,target,Finset.sum_singleton] using one
   have full : (x,y)∈boundaryEdges (Finset.univ:Finset D.Face) (darts D) := by
-    rw [BoundaryFaceOrientation.full_boundary_eq_outer b D.normalizedCover D.rho_half]
+    rw [DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer b D.normalizedCover D.rho_half]
     exact Finset.mem_image.mpr ⟨k,Finset.mem_univ _,rfl⟩
   refine Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr
     ⟨f,Finset.mem_filter.mpr ⟨Finset.mem_univ _,fpaid⟩,forward⟩,?_⟩
@@ -129,7 +132,7 @@ theorem pocket (hb : D.B=16) (i : Fin D.B)
   let C := D.boundary.owner (k (k i))
   let E := D.boundary.owner (k (k (k i)))
   obtain ⟨p0,p1,p2,p3,p4,p5⟩ := four_distinct hb i
-  simp only [nxt,←D.boundary.next_eq_finRotate] at p0 p1 p2 p3 p4 p5
+  simp only [nxt,←(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] at p0 p1 p2 p3 p4 p5
   have ne (u v : Fin D.B) (h : u≠v) : D.boundary.owner u≠D.boundary.owner v := D.boundary.owner_injective.ne h
   have ab : A≠B := ne _ _ p0
   have ac : A≠C := ne _ _ p1
@@ -138,13 +141,13 @@ theorem pocket (hb : D.B=16) (i : Fin D.B)
   have be : B≠E := ne _ _ p4
   have ce : C≠E := ne _ _ p5
   let side (j : Fin D.B) : VoronoiAdjacent D.center (D.boundary.owner j) (D.boundary.owner (k j)) :=
-    D.boundary.boundary_step_adjacent D.normalizedCover D.rho_half j
+    (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundary_step_adjacent D.boundary) D.normalizedCover D.rho_half j
   let q₀ := edgeOfAdjacent (side i)
   let q₁ := edgeOfAdjacent (side (k i))
   let q₂ := edgeOfAdjacent (side (k (k i)))
   let q₃ := edgeOfAdjacent adj
   let cycle := atom q₀+atom q₁+atom q₂+atom q₃
-  have closed : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin cycle=0 := by
+  have closed : (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin cycle=0 := by
     simp only [cycle,q₀,q₁,q₂,q₃,map_add]
     rw [incidence_atom (side i),incidence_atom (side (k i)),incidence_atom (side (k (k i))),incidence_atom adj]
     change (endpoint A+endpoint B)+(endpoint B+endpoint C)+(endpoint C+endpoint E)+(endpoint A+endpoint E)=0
@@ -228,4 +231,4 @@ theorem pocket (hb : D.B=16) (i : Fin D.B)
   linarith only [stokes]
 
 end
-end DiskCovering.N26.Residual.B16Caps
+end DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps

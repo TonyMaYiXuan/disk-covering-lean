@@ -1,10 +1,6 @@
 module
 
 public import DiskCovering.N20.Root.System
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Exact.Certificate.FastFin
-meta import DiskCovering.N20.Root.Input
 meta import DiskCovering.N20.Root.System
 
 @[expose] public section
@@ -17,7 +13,7 @@ namespace DiskCovering.N20.Upper.FaceData
 
 abbrev CenterFace := Fin 3 → Fin 20
 
-def allFaces : Fin 25 → CenterFace := ![
+def allFacesData : Array CenterFace := #[
   ![0, 1, 16],
   ![0, 12, 15],
   ![0, 15, 16],
@@ -44,7 +40,9 @@ def allFaces : Fin 25 → CenterFace := ![
   ![13, 17, 18],
   ![13, 18, 19]]
 
-def activeFaces : Fin 19 → CenterFace := ![
+def allFaces : Fin 25 → CenterFace := fun i => allFacesData.getD i.val (fun _ => 0)
+
+def activeFacesData : Array CenterFace := #[
   ![0, 15, 16],
   ![1, 2, 16],
   ![3, 16, 17],
@@ -64,6 +62,8 @@ def activeFaces : Fin 19 → CenterFace := ![
   ![13, 16, 17],
   ![13, 17, 18],
   ![13, 18, 19]]
+
+def activeFaces : Fin 19 → CenterFace := fun i => activeFacesData.getD i.val (fun _ => 0)
 
 def slackFaces : Fin 6 → CenterFace := ![
   ![0, 1, 16],

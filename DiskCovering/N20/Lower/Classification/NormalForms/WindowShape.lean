@@ -7,9 +7,9 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.Windows
 /-! Successful window propagation retains a square B by B matrix.  This
 separate shape theorem supplies the exact shape gate used by originAccept. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.Windows
+namespace DiskCovering.N20.Lower.Classification.NormalForms.Windows
 
-open Forest OriginLens
+open Residual.Forest DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
 
 theorem base_shape (B : ℕ) {M : RawMatrix} (h : base B = some M) : MatrixShape B M := by
   unfold base at h
@@ -27,7 +27,7 @@ theorem add_shape (B : ℕ) (M : RawMatrix) (p : ℤ) (span : ℕ) (c : ℤ)
   split_ifs at h
   unfold closedEdge at h
   rw [hshape.1] at h
-  exact OriginLens.closedEdge_shape B M _ _ _ hshape h
+  exact DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.closedEdge_shape B M _ _ _ hshape h
 
 theorem capStep_shape (B : ℕ) (s : State) (c : Cap)
     (hshape : MatrixShape B s.matrix) {out : State}
@@ -118,4 +118,4 @@ theorem run_shape (B : ℕ) (fans : FanRow) {M : RawMatrix}
     exact finishRows_shape B ⟨initial,0,0,0⟩ fans (base_shape B hbase)
       (by simpa [run,hbase] using h)
 
-end DiskCovering.N20.Classification.NormalForms.Windows
+end DiskCovering.N20.Lower.Classification.NormalForms.Windows

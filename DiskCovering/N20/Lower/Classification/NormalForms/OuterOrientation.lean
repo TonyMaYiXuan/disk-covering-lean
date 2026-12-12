@@ -12,14 +12,14 @@ Original face incidence gives pairwise disjoint paths, hence their signs
 are all equal. A literal reversal of the actual face order then gives a
 forward word; centers, faces and cap diagonals are unchanged. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.OuterOrientation
+namespace DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation
 
-open UnitDiskVoronoi SupportedCycle ActualCaps CappedWord
-open FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps DiskCovering.N20.Lower.Classification.NormalForms.CappedWord
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
-variable {R : ℝ} {D : Classification.Data R}
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R}
 
 theorem iterate_arcIndex (p : Fin D.cycle.count) (t : ℕ) :
     (finRotate D.cycle.count)^[t] p=arcIndex p t := by
@@ -29,7 +29,7 @@ theorem iterate_arcIndex (p : Fin D.cycle.count) (t : ℕ) :
 
 theorem record_path_mem (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
     (f : BBIFace D) (i : Fin D.cycle.count) :
-    i ∈ RingPaths.shortPath (shortRoot E hRU f).start (shortRoot E hRU f).span ↔
+    i ∈ DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath (shortRoot E hRU f).start (shortRoot E hRU f).span ↔
       i.val ∈ (record E hRU f).steps := by
   rw [mem_record_steps]
   constructor
@@ -40,23 +40,23 @@ theorem record_path_mem (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
     exact Finset.mem_image.mpr ⟨t.val,Finset.mem_range.mpr t.isLt,
       (iterate_arcIndex _ t.val).trans ht⟩
 
-def Forward (W : MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper) : Prop :=
+def Forward (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper) : Prop :=
   ∀ i : Fin W.count,∀ hi : OuterStep W i,
     (shortRoot E hRU (W.bbiAt i hi)).start=W.outerIndex (W.next.symm i) ∧
       (shortRoot E hRU (W.bbiAt i hi)).finish=W.outerIndex i
 
-def Backward (W : MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper) : Prop :=
+def Backward (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper) : Prop :=
   ∀ i : Fin W.count,∀ hi : OuterStep W i,
     (shortRoot E hRU (W.bbiAt i hi)).start=W.outerIndex i ∧
       (shortRoot E hRU (W.bbiAt i hi)).finish=W.outerIndex (W.next.symm i)
 
 namespace Word
 
-variable (W : MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
+variable (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
 
 def paths (i : Fin W.count) : Finset (Fin D.cycle.count) :=
   if hi : OuterStep W i then
-    RingPaths.shortPath (shortRoot E hRU (W.bbiAt i hi)).start
+    DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath (shortRoot E hRU (W.bbiAt i hi)).start
       (shortRoot E hRU (W.bbiAt i hi)).span else ∅
 
 def sign (i : Fin W.count) : ℤ :=
@@ -66,7 +66,7 @@ def sign (i : Fin W.count) : ℤ :=
 
 theorem path_nonempty (i : Fin W.count) (hi : OuterStep W i) : (paths W E hRU i).Nonempty := by
   rw [paths,dite_eq_left hi]
-  exact RingPaths.shortPath_nonempty _ (shortRoot E hRU (W.bbiAt i hi)).span_pos
+  exact DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath_nonempty _ (shortRoot E hRU (W.bbiAt i hi)).span_pos
 
 theorem path_nonempty_iff (i : Fin W.count) :
     (paths W E hRU i).Nonempty ↔ OuterStep W i := by
@@ -103,8 +103,8 @@ theorem endpoints_ne (i : Fin W.count) (hi : OuterStep W i) :
   rw [←W.outerIndex_owner (W.next.symm i),←W.outerIndex_owner i,he]
 
 theorem boundary (i : Fin W.count) (v : Fin D.cycle.count) :
-    sign W E hRU i*(RingPaths.indicator (paths W E hRU i) v-
-      RingPaths.indicator (paths W E hRU i) ((finRotate D.cycle.count).symm v))=
+    sign W E hRU i*(DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.indicator (paths W E hRU i) v-
+      DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.indicator (paths W E hRU i) ((finRotate D.cycle.count).symm v))=
       (if W.outerIndex (W.next.symm i)=v then (1 : ℤ) else 0)-
         (if W.outerIndex i=v then 1 else 0) := by
   by_cases hi : OuterStep W i
@@ -112,25 +112,25 @@ theorem boundary (i : Fin W.count) (v : Fin D.cycle.count) :
     have he : (finRotate D.cycle.count)^[s.span] s.start=s.finish :=
       (iterate_arcIndex s.start s.span).trans s.arc_finish
     rcases W.bbiAt_endpoints hRU E i hi with hf | hb
-    · have hp := RingPaths.shortPath_forward ⟨D.owners_lower,D.owners_upper⟩
+    · have hp := DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath_forward ⟨D.owners_lower,D.owners_upper⟩
         s.start s.finish v s.span s.span_le_three he
       change s.start=W.outerIndex (W.next.symm i) ∧ s.finish=W.outerIndex i at hf
       simp only [paths,sign,dite_eq_left hi]
       change (if s.start=W.outerIndex (W.next.symm i) then (1:ℤ) else -1) *
-        (RingPaths.indicator (RingPaths.shortPath s.start s.span) v-
-          RingPaths.indicator (RingPaths.shortPath s.start s.span) ((finRotate D.cycle.count).symm v))=_
+        (DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.indicator (DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath s.start s.span) v-
+          DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.indicator (DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath s.start s.span) ((finRotate D.cycle.count).symm v))=_
       rw [ite_eq_left hf.1,←hf.1,←hf.2]
       exact hp
     · have hn : s.start≠W.outerIndex (W.next.symm i) := by
         rw [hb.1]
         exact (endpoints_ne W i hi).symm
-      have hp := RingPaths.shortPath_reverse ⟨D.owners_lower,D.owners_upper⟩
+      have hp := DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath_reverse ⟨D.owners_lower,D.owners_upper⟩
         s.start s.finish v s.span s.span_le_three he
       change s.start=W.outerIndex i ∧ s.finish=W.outerIndex (W.next.symm i) at hb
       simp only [paths,sign,dite_eq_left hi]
       change (if s.start=W.outerIndex (W.next.symm i) then (1:ℤ) else -1) *
-        (RingPaths.indicator (RingPaths.shortPath s.start s.span) v-
-          RingPaths.indicator (RingPaths.shortPath s.start s.span) ((finRotate D.cycle.count).symm v))=_
+        (DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.indicator (DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath s.start s.span) v-
+          DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.indicator (DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.shortPath s.start s.span) ((finRotate D.cycle.count).symm v))=_
       rw [ite_eq_right hn,←hb.1,←hb.2]
       exact hp
   · have he : W.outerIndex (W.next.symm i)=W.outerIndex i := by
@@ -155,13 +155,13 @@ theorem sign_cases (i : Fin W.count) (hi : (paths W E hRU i).Nonempty) :
 theorem signs :
     (∀ i,(paths W E hRU i).Nonempty → sign W E hRU i=1) ∨
       (∀ i,(paths W E hRU i).Nonempty → sign W E hRU i= -1) :=
-  RingPaths.common_direction W.outerIndex (paths W E hRU) (sign W E hRU)
+  DiskCovering.N20.Lower.Classification.NormalForms.RingPaths.common_direction W.outerIndex (paths W E hRU) (sign W E hRU)
     (boundary W E hRU) (paths_disjoint W E hRU) (sign_cases W E hRU)
     (nonempty_path W E hRU)
 
 end Word
 
-theorem coherent (W : MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
+theorem coherent (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     Forward W E hRU ∨ Backward W E hRU := by
   rcases Word.signs W E hRU with hpos | hneg
   · left
@@ -183,22 +183,22 @@ theorem coherent (W : MixedWord.Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ 
       norm_num at hs
     exact (W.bbiAt_endpoints hRU E i hi).resolve_left (fun hf => hp hf.1)
 
-theorem reversed_forward (W : MixedWord.Order (D:=D)) (E : GuardedCycle D)
+theorem reversed_forward (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D)
     (hRU : R ≤ radiusUpper) (hback : Backward W E hRU) : Forward W.reversed E hRU := by
   intro i hi
-  let k : Fin W.count := W.next (ForwardWord.reversal W.count i)
+  let k : Fin W.count := W.next (DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.reversal W.count i)
   have hk : OuterStep W k := by
     intro he
     apply hi
     change W.reversed.outer (W.next.symm i)=W.reversed.outer i
     rw [W.reversed_outer (W.next.symm i),W.reversal_previous i,W.reversed_outer i]
-    have hh : W.outer (ForwardWord.reversal W.count i)=
-        W.outer (W.next (ForwardWord.reversal W.count i)) := by
+    have hh : W.outer (DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.reversal W.count i)=
+        W.outer (W.next (DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.reversal W.count i)) := by
       simpa only [k,Equiv.symm_apply_apply] using he
     exact hh.symm
   have hf : W.reversed.bbiAt i hi=W.bbiAt k hk := by
     apply Subtype.ext
-    exact congrArg (fun f : MixedFaces.Face D.prepared.center => f.val) (W.reversed_face i)
+    exact congrArg (fun f : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.Face D.prepared.center => f.val) (W.reversed_face i)
   have hb := hback k hk
   rw [hf]
   rw [W.reversed_outerIndex_previous i,W.reversed_outerIndex i]
@@ -208,11 +208,11 @@ theorem reversed_forward (W : MixedWord.Order (D:=D)) (E : GuardedCycle D)
 follows the positive original outer-owner order. Reversal only permutes
 the same original faces and their same shared BI edges. -/
 theorem exists_forward (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
-    ∃ W : MixedWord.Order (D:=D),Forward W E hRU := by
-  obtain ⟨W⟩ := MixedWord.order_exists E hRU
+    ∃ W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D),Forward W E hRU := by
+  obtain ⟨W⟩ := DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.order_exists E hRU
   rcases coherent W E hRU with hf | hb
   · exact ⟨W,hf⟩
   · exact ⟨W.reversed,reversed_forward W E hRU hb⟩
 
 end
-end DiskCovering.N20.Classification.NormalForms.OuterOrientation
+end DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation

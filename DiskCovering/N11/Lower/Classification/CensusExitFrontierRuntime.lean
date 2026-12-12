@@ -7,7 +7,8 @@ meta import DiskCovering.N11.Lower.Classification.Frontier.FiniteChecks
 
 @[expose] public section
 
-namespace DiskCovering.N11.Frontier11
+namespace DiskCovering.N11.Lower.Classification.Frontier11
+open Frontier.Frontier11 (MaskState advance bitIndices candidates chooseAux edgeFaceMasks faceEdgeMasks faceVertexMasks oneBit popCount searchFuel)
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -275,4 +276,4 @@ theorem searchFuelFast_eq (accept : Nat → Bool) (fuel : Nat) (s : MaskState) :
             bitIndicesFast_eq,
             advanceFast_eq, ih]
 
-end DiskCovering.N11.Frontier11
+end DiskCovering.N11.Lower.Classification.Frontier11

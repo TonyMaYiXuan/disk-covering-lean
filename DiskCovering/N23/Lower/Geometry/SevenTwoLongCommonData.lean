@@ -6,10 +6,10 @@ public import DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data
 @[expose] public section
 
 /-! Generated from the twelve prescribed seven-root radial bands. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongCommonData
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongCommonData
+open Energy.SupportCapacity Exact.Interval
 
-def normal : EarPriceCertificate.Certificate where
+def normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (9 / 50)
   anchor := (9571234847 / 125000000000)
@@ -28,15 +28,15 @@ def normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(108454322905792217 / 100000000000000000), (5422716145289611 / 5000000000000000)⟩
   chordRoot := ⟨(61902986963918411 / 25000000000000000), (123805973927836833 / 50000000000000000)⟩
 
-def port : PortSecantCertificate.Certificate := SevenTwoLongPort00Data.value
+def port : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Certificate := DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data.value
 
 def limitN : ℚ := (34100032119 / 50000000000)
 def limitM : ℚ := (169849226189 / 250000000000)
 def limitT : ℚ := (27076334953 / 40000000000)
 
-def limit : SevenTwoLongCertificate.Kind → ℚ
+def limit : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Kind → ℚ
   | .N => limitN
   | .M => limitM
   | .T => limitT
 
-end DiskCovering.N23.Geometry.SevenTwoLongCommonData
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongCommonData

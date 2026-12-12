@@ -11,14 +11,15 @@ phases are proved along every active-edge step before bounding the whole fan.
 Thus the finite maximum fan weight is a consequence of real geometry, not
 an assumption used to select the short branch that is supposed to prove it. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.WindowGeometry
+namespace DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
 
-open UnitDiskVoronoi Forest AngularGeometry RelativeBoundaryAngle BoundaryDirectionCap
-open CoreEnumeration
+open Geometry.UnitDiskVoronoi Residual.Forest DiskCovering.N20.Lower.Classification.AngularGeometry Geometry.Wheel.RelativeBoundaryAngle Geometry.Radial.BoundaryDirectionCap
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 theorem unitPoint_turn (t : ℝ) :
-    RelativeBoundaryAngle.unitPoint (2*Real.pi*t) = boundaryPoint t := by
-  simp [RelativeBoundaryAngle.unitPoint,PolarChordDistance.polarPoint,boundaryPoint]
+    Geometry.Wheel.RelativeBoundaryAngle.unitPoint (2*Real.pi*t) = boundaryPoint t := by
+  simp [Geometry.Wheel.RelativeBoundaryAngle.unitPoint,Geometry.Wheel.PolarChordDistance.polarPoint,boundaryPoint]
 
 theorem asin_three_bound {r : ℝ} (hr : 0 ≤ r) (hrU : r ≤ radiusUpper) :
     Real.arcsin (3*r) ≤ Real.pi*cap 2 := by
@@ -34,7 +35,7 @@ theorem asin_three_bound {r : ℝ} (hr : 0 ≤ r) (hrU : r ≤ radiusUpper) :
 
 theorem close_three_sq {c : Point} {a r : ℝ} (hr : 0 ≤ r)
     (hd : length (vsub (boundaryPoint a) c) ≤ 3*r) :
-    sqDist c (RelativeBoundaryAngle.unitPoint (2*Real.pi*a)) ≤ 4*(3*r/2)^2 := by
+    sqDist c (Geometry.Wheel.RelativeBoundaryAngle.unitPoint (2*Real.pi*a)) ≤ 4*(3*r/2)^2 := by
   have hl := length_sq (vsub (boundaryPoint a) c)
   have hn := length_nonneg (vsub (boundaryPoint a) c)
   have hp := mul_nonneg (show 0 ≤ 3*r-length (vsub (boundaryPoint a) c) by linarith)
@@ -71,7 +72,7 @@ theorem three_phase_same {c : Point} {a b r : ℝ}
   have hcb := close_three_sq hr hb
   have hs : 3*r/2 < 1/2 := by nlinarith [radiusUpper_lt_third]
   have hproj := projection_pos_of_close (r := 3*r/2) (by positivity) hs hca
-  have hp : c = PolarChordDistance.polarPoint (length c) phi := angleLift_represents hproj
+  have hp : c = Geometry.Wheel.PolarChordDistance.polarPoint (length c) phi := angleLift_represents hproj
   have hlen : 0 < length c := length_pos_of_projection hproj
   have hphase := abs_le.mp (three_phase_bound hr hrU ha)
   have hconstant : cap 2+6*arcUpper < 1 := by
@@ -283,17 +284,17 @@ theorem model_fan_weight_bounds {n k : ℕ} {p : Parameter} {u : Fin n → ℝ} 
 physical common footprint.  The remaining inputs are literal topological
 data: complete cap triangulations, cyclic order, guards, and actual degrees. -/
 theorem presentation_of_geometric_model {branch : Fin 5} {p : Parameter} {n : ℕ}
-    (hB : (CoreData.actual branch).boundary = n+1)
+    (hB : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary = n+1)
     {u : Fin n → ℝ} {r : ℝ}
-    (x : Realized n (CoreData.actual branch).circle p u r)
+    (x : Realized n (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p u r)
     (hu : OrderedAngles u) (hr : 0 ≤ r) (hrU : r ≤ radiusUpper)
-    (hcore : p.core ∈ (CoreData.actual branch).representatives)
-    (hcount : p.fans.length = (CoreData.actual branch).circle)
-    (hfull : rowWeight p.fans = (CoreData.actual branch).boundary)
+    (hcore : p.core ∈ (DiskCovering.N20.Lower.Classification.CoreData.actual branch).representatives)
+    (hcount : p.fans.length = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle)
+    (hfull : rowWeight p.fans = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary)
     (hcaps : ∀ fan ∈ p.fans,
-      FanPresented ((CoreData.actual branch).boundary-12) fan ∧
-      ((CoreData.actual branch).deep = true → fan ≠ []))
-    (hguards : (CoreData.actual branch).minimumGuards ≤ guards p.fans)
+      FanPresented ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-12) fan ∧
+      ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true → fan ≠ []))
+    (hguards : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).minimumGuards ≤ guards p.fans)
     (hdegree : degreeOK p.core p.fans) : Presentation branch p := by
   have hb := branch_boundaries branch
   have hn : 11 ≤ n ∧ n ≤ 13 := by omega
@@ -307,9 +308,9 @@ theorem windows_of_cap_model {n k : ℕ} {p : Parameter} {u : Fin n → ℝ} {r 
     (x : Realized n k p u r) (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
     (hr : 0 ≤ r) (hrU : r ≤ radiusUpper) (hfull : rowWeight p.fans = n+1)
     (hcaps : ∀ fan ∈ p.fans, FanPresented ((n+1)-12) fan) :
-    ∃ M, Windows.run (n+1) p.fans = some M ∧
-      OriginLens.Realizes (n+1) M (phase u) ∧ M.size = n+1 := by
+    ∃ M, DiskCovering.N20.Lower.Classification.NormalForms.Windows.run (n+1) p.fans = some M ∧
+      DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.Realizes (n+1) M (phase u) ∧ M.size = n+1 := by
   have hweight := model_fan_weight_bounds x hn hu hr hrU hcaps
   exact run_sound x hn hu hr hrU hfull (fun fan hf => ⟨hcaps fan hf,hweight fan hf⟩)
 
-end DiskCovering.N20.Classification.NormalForms.WindowGeometry
+end DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry

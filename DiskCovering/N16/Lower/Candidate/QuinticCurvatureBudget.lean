@@ -7,14 +7,14 @@ public import DiskCovering.N16.Lower.Candidate.QuinticModeRounding
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticCurvatureBudget
+namespace DiskCovering.N16.Lower.Candidate.QuinticCurvatureBudget
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Candidate.QuinticAnalysisInterface
-open DiskCovering.N16.Candidate.QuinticModeRounding
-open DiskCovering.N16.Candidate.QuinticSemantics
-open DiskCovering.N16.Candidate.QuinticTableSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticAnalysisInterface
+open DiskCovering.N16.Lower.Candidate.QuinticModeRounding
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
 
 theorem modeRoundingDelta_nonneg (m : Fin 2278) :
     0 ≤ modeRoundingDelta m := by
@@ -27,7 +27,7 @@ theorem modeRoundingDelta_nonneg (m : Fin 2278) :
       · apply add_nonneg
         · exact add_nonneg (abs_nonneg _) (abs_nonneg _)
         · exact mul_nonneg (abs_nonneg _)
-            (by norm_num [DiskCovering.RationalTrig.radianError])
+            (by norm_num [Exact.Interval.RationalTrig.radianError])
     · have hscale : (0 : ℚ) ≤ (2 : ℚ) * |materializedFastCoefficient m| :=
         mul_nonneg (by norm_num) (abs_nonneg _)
       have htable : (0 : ℚ) ≤ tableRoundSlack + (1/10^15 : ℚ) := by
@@ -54,4 +54,4 @@ theorem curvature_budget_goal :
   norm_num [Rat.cast_add, Rat.cast_div, Rat.cast_pow] at hreal ⊢
   exact hreal
 
-end DiskCovering.N16.Candidate.QuinticCurvatureBudget
+end DiskCovering.N16.Lower.Candidate.QuinticCurvatureBudget

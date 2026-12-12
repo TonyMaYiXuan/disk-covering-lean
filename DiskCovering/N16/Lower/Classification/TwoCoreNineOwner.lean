@@ -5,12 +5,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreOwnerBlock
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -118,4 +119,4 @@ theorem twoCore_nine_owner_faces_false (ρ : ℝ) (s : TwoCoreInput ρ)
   exact le_rfl
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

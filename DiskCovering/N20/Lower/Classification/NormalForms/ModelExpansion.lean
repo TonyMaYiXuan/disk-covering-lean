@@ -7,9 +7,9 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.Model
 /-! Literal indexed membership in the complete cap/fan model. Prefixes
 are sums of original cap spans; the statements retain every cap triangle. -/
 
-namespace DiskCovering.N20.Classification.NormalForms
+namespace DiskCovering.N20.Lower.Classification.NormalForms
 
-open CoreEnumeration
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 def rowStart (fans : FanRow) (i : ℕ) : ℕ := rowWeight (fans.take i)
 def capStart (fan : Fan) (j : ℕ) : ℕ := weight (fan.take j)
@@ -125,4 +125,4 @@ theorem model_mem (B k : ℕ) (p : Parameter) (f : Face) :
             ((p.fans.get i).get j) := by
   simp only [model,Finset.mem_union,annulusRun_mem,zero_add,add_zero]
 
-end DiskCovering.N20.Classification.NormalForms
+end DiskCovering.N20.Lower.Classification.NormalForms

@@ -19,8 +19,9 @@ the acute case it is the explicit circumcenter.  The latter proof combines
 the actual circle sine laws with the proved three-ray angle sum.
 -/
 
-namespace DiskCovering.ThreeNeighborDisks
-open VectorAngle
+namespace DiskCovering.Geometry.Circle.ThreeNeighborDisks
+open DiskCovering.Geometry.Basic (PerturbationCurve blend circumcenter cross dot length length_le_of_sq_le length_nonneg length_sq sqNorm vsmul vsub)
+open Basic.VectorAngle
 noncomputable section
 
 /-- An actual circle witness for the three supplied physical points. -/
@@ -97,7 +98,7 @@ theorem circleBound_chord {v a b : Point} {r : ℝ}
     (dist_symm b q).trans (hqB.symm.trans hRsq.symm)
   have hlens := lengths_pos_of_cross_pos hcross
   have hangle := angle_mem_Icc (vsub a v) (vsub b v)
-  have hlaw := CircleTriangleSine.chord_eq_two_radius_sine hR0 hv ha hb
+  have hlaw := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hv ha hb
     hlens.1 hlens.2 hangle (cross_eq_of_nonneg hcross.le)
   have hs := Real.sin_nonneg_of_nonneg_of_le_pi hangle.1 hangle.2
   have hm := mul_le_mul_of_nonneg_right hR hs
@@ -106,7 +107,7 @@ theorem circleBound_chord {v a b : Point} {r : ℝ}
 theorem circleBound_diameter {v a b : Point} {r : ℝ}
     (hc : CircleBound v a b r) : sqDist a b ≤ 4*r^2 := by
   obtain ⟨q, hqA, hqB, hqR⟩ := hc
-  apply TwoDiskFiveCycle.same_disk_sqDist_le (c := q)
+  apply Wheel.TwoDiskFiveCycle.same_disk_sqDist_le (c := q)
   · rw [dist_symm a q, ← hqA]
     exact hqR
   · rw [dist_symm b q, ← hqB]
@@ -217,7 +218,7 @@ theorem common_point_of_three_subcircles {v a b c : Point} {r : ℝ}
         let R : ℝ := length (vsub q a)
         have hR0 : 0 ≤ R := length_nonneg _
         have hRsq : R^2 = sqDist q a := length_sq (vsub q a)
-        have heq := PerturbationCurve.circum_equidistant a b c (ne_of_gt harea)
+        have heq := Basic.PerturbationCurve.circum_equidistant a b c (ne_of_gt harea)
         have hqa : sqDist a q = R^2 := (dist_symm a q).trans hRsq.symm
         have hqb : sqDist b q = R^2 :=
           (dist_symm b q).trans (heq.1.symm.trans hRsq.symm)
@@ -226,13 +227,13 @@ theorem common_point_of_three_subcircles {v a b c : Point} {r : ℝ}
         have hRle : R ≤ r := by
           by_contra hbad
           have hRgt : r < R := lt_of_not_ge hbad
-          have hLA := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqa hqb hqc
+          have hLA := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqa hqb hqc
             (lengths_pos_of_cross_pos harea).1 (lengths_pos_of_cross_pos harea).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg harea.le)
-          have hLB := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqb hqc hqa
+          have hLB := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqb hqc hqa
             (lengths_pos_of_cross_pos hareaB).1 (lengths_pos_of_cross_pos hareaB).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg hareaB.le)
-          have hLC := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqc hqa hqb
+          have hLC := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqc hqa hqb
             (lengths_pos_of_cross_pos hareaC).1 (lengths_pos_of_cross_pos hareaC).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg hareaC.le)
           have hthetaAB := angle_pos_lt_pi_of_cross_pos hab
@@ -362,4 +363,4 @@ theorem common_point_of_empty_subcircles {v a b c : Point} {r : ℝ}
     exact ⟨u, hua, hub, huc⟩
 
 end
-end DiskCovering.ThreeNeighborDisks
+end DiskCovering.Geometry.Circle.ThreeNeighborDisks

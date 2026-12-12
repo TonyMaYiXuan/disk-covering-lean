@@ -6,8 +6,10 @@ public import DiskCovering.N24.Lower.B14.M23Face
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.SharedEdge
-open Set B13.OriginalTriangle UnitDiskVoronoi RadialNormalization VoronoiStarBudget VectorAngle
+namespace DiskCovering.N24.Lower.B14.SharedEdge
+open DiskCovering.Geometry.Basic (cross length length_nonneg length_sq length_vsub_swap sqDist_pos)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open Set B13.OriginalTriangle DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.Basic.VectorAngle
 noncomputable section
 
 /-- t is the fraction of the total endpoint angle at the first endpoint.
@@ -77,12 +79,12 @@ theorem trig_repr {t x : ℝ} :
 theorem equal_corner {v t s p q u w x K : ℝ} (hx : x∈Ioo (0:ℝ) Real.pi)
     (hv : v=Real.sin x) (ht : t∈Icc (0:ℝ) 1) (hs : s∈Icc (0:ℝ) 1)
     (cap : ∀ A B C : ℝ, 0≤A → 0≤B → 0≤C → A+B+C=Real.pi →
-       Kernels.TrianglePrice.area A B C+p*A+q*B+((u+w)/2)*C≤K) :
+       DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area A B C+p*A+q*B+((u+w)/2)*C≤K) :
     single v t p q u x+single v s p q w x ≤ 2*K := by
   have ds : Real.sin x≠0 := (Real.sin_pos_of_pos_of_lt_pi hx.1 hx.2).ne'
   have raw (T : ℝ) :
-      v^2*fixedHeight |2*T-1| x=Kernels.TrianglePrice.area (T*x) ((1-T)*x) (Real.pi-x) := by
-    rw [hv,fixedHeight,trig_repr,Kernels.TrianglePrice.area,Real.sin_pi_sub]
+      v^2*fixedHeight |2*T-1| x=DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area (T*x) ((1-T)*x) (Real.pi-x) := by
+    rw [hv,fixedHeight,trig_repr,DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area,Real.sin_pi_sub]
     field_simp [ds]
   have price (T : ℝ) (hT : T∈Icc (0:ℝ) 1) := cap (T*x) ((1-T)*x) (Real.pi-x)
     (mul_nonneg hT.1 hx.1.le) (mul_nonneg (sub_nonneg.mpr hT.2) hx.1.le)
@@ -106,7 +108,7 @@ private theorem others {n : ℕ} {d : Fin n→Point} {a b c : Fin n}
 
 private theorem opposite {n : ℕ} {d : Fin n→Point} {a b c : Fin n}
     (f : IncidentFace d a) (hf : f.val.val={a,b,c}) :
-    oppositeLength f=length (vsub (d b) (d c)) := by
+    oppositeLength f=length (DiskCovering.Geometry.Basic.vsub (d b) (d c)) := by
   rcases others f hf with ⟨h,k⟩|⟨h,k⟩
   · rw [oppositeLength,h,k]
   · rw [oppositeLength,h,k,length_vsub_swap]
@@ -123,8 +125,8 @@ private theorem same_radius {n : ℕ} {d : Fin n→Point} {ρ : ℝ} (h : Normal
 
 theorem original_area {n : ℕ} {d : Fin n→Point} {ρ : ℝ} (h : NormalizedCover d ρ)
     (f : VoronoiFace d) {a b c : Fin n} (hf : f.val={a,b,c}) (hc : c∈f.val) :
-    VoronoiStarArea.area f ≤ (faceRadius (⟨f,hc⟩:IncidentFace d c))^2*
-      Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c) := by
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f ≤ (faceRadius (⟨f,hc⟩:IncidentFace d c))^2*
+      DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c) := by
   have ha : a∈f.val := by rw [hf]; simp
   have hb : b∈f.val := by rw [hf]; simp
   let S : IncidentFace d c := ⟨f,hc⟩
@@ -132,21 +134,21 @@ theorem original_area {n : ℕ} {d : Fin n→Point} {ρ : ℝ} (h : NormalizedCo
   have E1 : f.val={a,c,b} := by rw [hf]; ext j; simp; tauto
   have E2 : f.val={b,c,a} := by rw [hf]; ext j; simp; tauto
   have law (j k l : Fin n) (hj : j∈f.val) (H : f.val={j,k,l}) :
-      length (vsub (d k) (d l))=2*faceRadius S*Real.sin (corner f j) := by
+      length (DiskCovering.Geometry.Basic.vsub (d k) (d l))=2*faceRadius S*Real.sin (corner f j) := by
     let F : IncidentFace d j := ⟨f,hj⟩
     rw [←opposite F H,opposite_sine h F,corner,dite_eq_left hj,same_radius h f hj hc]
-  have B := VoronoiStarArea.area_at_site h S
+  have B := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area_at_site h S
   have hx : |cross (ray₀ S) (ray₁ S)|=length (ray₀ S)*length (ray₁ S)*Real.sin (faceAngle S) := by
     by_cases z : 0≤cross (ray₀ S) (ray₁ S)
     · rw [abs_of_nonneg z]; exact cross_eq_of_nonneg z
     · rw [abs_of_neg (lt_of_not_ge z),cross_eq_of_nonpos (le_of_not_ge z),neg_neg]; rfl
-  have l : length (ray₀ S)*length (ray₁ S)=length (vsub (d c) (d a))*length (vsub (d c) (d b)) := by
+  have l : length (ray₀ S)*length (ray₁ S)=length (DiskCovering.Geometry.Basic.vsub (d c) (d a))*length (DiskCovering.Geometry.Basic.vsub (d c) (d b)) := by
     rcases others S E0 with ⟨h,k⟩|⟨h,k⟩ <;>
       simp only [ray₀,ray₁,h,k,length_vsub_swap (d a) (d c),length_vsub_swap (d b) (d c)]
     ring
   rw [hx,l,law a c b ha E1,law b c a hb E2] at B
-  dsimp only [Kernels.TrianglePrice.area]
-  change VoronoiStarArea.area f≤_*((2*Real.sin (corner f a))*Real.sin (corner f b)*Real.sin (corner f c))
+  dsimp only [DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area]
+  change DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f≤_*((2*Real.sin (corner f a))*Real.sin (corner f b)*Real.sin (corner f c))
   have eq : faceAngle S=corner f c := by simp [corner, hc, S]
   rw [eq] at B
   nlinarith only [B]
@@ -156,14 +158,14 @@ physical side. Two faces with the same a,b have exactly the same v. -/
 theorem actual_single {n : ℕ} {d : Fin n→Point} {r U : ℝ} (h : NormalizedCover d r)
     (hu : 0<U) (hr : r≤U) (f : VoronoiFace d) {a b c : Fin n}
     (hf : f.val={a,b,c}) (hab : a≠b) (hac : a≠c) (hbc : b≠c) :
-    let v := length (vsub (d a) (d b))/(2*U)
+    let v := length (DiskCovering.Geometry.Basic.vsub (d a) (d b))/(2*U)
     let α := Real.arcsin v
     0<α ∧ α≤Real.pi/2 ∧ Real.sin α=v ∧ ∃ t x : ℝ,
       t∈Icc (0:ℝ) 1 ∧ x∈Icc α (Real.pi-α) ∧
-      ∀ p q u : ℝ, VoronoiStarArea.area f/U^2+p*corner f a+q*corner f b+u*corner f c≤
+      ∀ p q u : ℝ, DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/U^2+p*corner f a+q*corner f b+u*corner f c≤
         single v t p q u x := by
   dsimp only
-  let v := length (vsub (d a) (d b))/(2*U)
+  let v := length (DiskCovering.Geometry.Basic.vsub (d a) (d b))/(2*U)
   let g := corner f c
   let x := Real.pi-g
   let t := corner f a / x
@@ -208,11 +210,11 @@ theorem actual_single {n : ℕ} {d : Fin n→Point} {r U : ℝ} (h : NormalizedC
   have HP := original_area h f hf hc
   have sn : Real.sin x≠0 := (Real.sin_pos_of_pos_of_lt_pi hx.1 hx.2).ne'
   have vv : v=faceRadius S*Real.sin x/U := by
-    change length (vsub (d a) (d b))/(2*U)=_
+    change length (DiskCovering.Geometry.Basic.vsub (d a) (d b))/(2*U)=_
     rw [law,sinx]; ring
-  have G : ((faceRadius S)^2*Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c))/U^2 =
+  have G : ((faceRadius S)^2*DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c))/U^2 =
       v^2*fixedHeight |2*t-1| x := by
-    rw [vv,fixedHeight,trig_repr,tx,ux,Kernels.TrianglePrice.area]
+    rw [vv,fixedHeight,trig_repr,tx,ux,DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area]
     change _*(_*Real.sin _*Real.sin _*Real.sin g)/U^2=_
     rw [←sinx]; field_simp [sn,hu.ne']
   have H := div_le_div_of_nonneg_right HP (sq_nonneg U)
@@ -222,4 +224,4 @@ theorem actual_single {n : ℕ} {d : Fin n→Point} {r U : ℝ} (h : NormalizedC
   linarith only [H]
 
 end
-end DiskCovering.N24.B14.SharedEdge
+end DiskCovering.N24.Lower.B14.SharedEdge

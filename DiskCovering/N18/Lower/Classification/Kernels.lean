@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.DataKernels
-meta import DiskCovering.N18.Lower.Classification.DataKernels
 public import Mathlib.Data.List.Basic
+meta import DiskCovering.N18.Lower.Classification.DataKernels
 
 @[expose] public section
 
@@ -15,7 +15,7 @@ constructors carry the actual triangles. The generator is proved complete for
 these decompositions. The separate geometric obligation is to obtain such a
 decomposition from the actual straight-line triangulated inner disk.
 -/
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 /-- Lexicographic comparison using an explicit comparison on entries. -/
 def lexLE {α : Type} (le : α → α → Bool) : List α → List α → Bool
@@ -289,4 +289,4 @@ theorem dissection_to_kernel {b : Branch} (hb : b ∈ branches)
   obtain ⟨a, ha, hface⟩ := List.any_eq_true.mp hp.2
   exact ⟨ker, hker, hbranch, a, ha, of_decide_eq_true hface⟩
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

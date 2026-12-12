@@ -9,7 +9,7 @@ public import Mathlib.Data.Finset.Prod
 /-! Finite source model for a nine-shell, one-deep original central patch.
 Its labels, face incidence and eighteen-edge count are transported in Actual. -/
 
-namespace DiskCovering.N25.B15.NineCore
+namespace DiskCovering.N25.Lower.B15.K9.Core.NineCore
 open scoped BigOperators
 
 abbrev Face := Nat × Nat × Nat
@@ -298,4 +298,4 @@ theorem pull_graph_incidences (A : Vertex→Vertex→Prop)
 
 end
 
-end DiskCovering.N25.B15.NineCore
+end DiskCovering.N25.Lower.B15.K9.Core.NineCore

@@ -11,22 +11,24 @@ has placed the SAME shared endpoint beyond radius 1/3.  Its two numerical
 shared-arc arguments are then fixed to a previously checked physical arc;
 they are auxiliary radial lower bounds, not new responsibility owners.
 Only the remaining five original charge arcs consume the original resource. -/
-namespace DiskCovering.N23.Geometry.AdjacentCapLensPrice
+namespace DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice
+open Root (U gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry EarJointEnvelope
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 open scoped BigOperators
 noncomputable section
 
-def anchor : ℝ := (EarAdjacentPriceInput.side.anchor : ℝ)
-def eta : ℝ := (EarAdjacentPriceInput.certificate.normal.eta : ℝ)
+def anchor : ℝ := (DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.side.anchor : ℝ)
+def eta : ℝ := (DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.certificate.normal.eta : ℝ)
 
 theorem anchor_mem : anchor∈physicalDomain U := by
-  have h:=EarPriceCertificate.anchor_mem EarAdjacentPriceInput.side_checked
+  have h:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.side_checked
   exact ⟨h.1,h.2.le⟩
 
 theorem eta_mem : eta∈Set.Icc (0 : ℝ) (3/10) :=
-  EarPriceCertificate.eta_mem
-    (EarAdjacentPriceCertificate.check_facts EarAdjacentPriceInput.certificate_checked).1
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem
+    (DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.check_facts DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.certificate_checked).1
 
 /-- Coordinate order is c2,c3,c4,x0,x1,y0,y1 for the actual cycle
 P0,P1,N2,N3,N4.  The two P-P slots are replaced only inside this bound. -/
@@ -45,7 +47,7 @@ theorem virtualArcs_mem {a : Fin 7→ℝ} (ha : ∀i,a i∈physicalDomain U) :
   fin_cases i <;> first | exact ha _ | exact anchor_mem
 
 theorem sharedCapacity_eq (a : Fin 7→ℝ) :
-    sharedCapacity a=EarAdjacentPriceCertificate.capacity eta (virtualArcs a) := by
+    sharedCapacity a=DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.capacity eta (virtualArcs a) := by
   change _ = pricedEnvelope .E U eta (a 1)+pricedEnvelope .E U eta (a 2)+
     pricedEnvelope .E U eta (a 0)+
     joint eta (max (a 0) (a 6)) (max anchor anchor)+
@@ -61,8 +63,8 @@ theorem viewShare_le_anchorChord {p q : Point} {a u : ℝ}
     (hq : (1/3 : ℝ)<length q)
     (hsin : Real.sin (Real.pi*u)=edgeLength p q/(2*U)) :
     viewShare p q≤commonChord a anchor u := by
-  apply EarJointGeometry.viewShare_le_commonChord ha anchor_mem hp _ hsin
-  exact (CapShallowRadiusInput.old_side_radius_lt_third.trans hq).le
+  apply DiskCovering.N23.Lower.Geometry.EarJointGeometry.viewShare_le_commonChord ha anchor_mem hp _ hsin
+  exact (DiskCovering.N23.Lower.Geometry.CapShallowRadiusInput.old_side_radius_lt_third.trans hq).le
 
 theorem anchorChord_le_envelope {a u : ℝ}
     (ha : a∈physicalDomain U) (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
@@ -80,7 +82,7 @@ theorem small_budget_strict (hA : maxArc U≤(gapCap : ℝ))
     (hδcut : δ≤13/50) (hphase : phaseTotal≤2) :
     sharedCapacity a+eta*phaseTotal<1 := by
   have hconstant : 1-7*(gapCap : ℝ)≤1-5*(gapCap : ℝ)-13/50+2*anchor := by
-    norm_num [gapCap,anchor,EarAdjacentPriceInput.side]
+    norm_num [gapCap,anchor,DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.side]
   have hsum : (∑i : Fin 7,virtualArcs a i)=a 0+a 1+a 2+a 5+a 6+2*anchor := by
     simp only [virtualArcs,Fin.sum_univ_succ,Fin.sum_univ_zero,Matrix.cons_val_zero,
       Matrix.cons_val_succ,Fin.isValue]
@@ -89,8 +91,8 @@ theorem small_budget_strict (hA : maxArc U≤(gapCap : ℝ))
     rw [hsum]
     linarith only [hresource,hδcut,hconstant]
   rw [sharedCapacity_eq]
-  exact EarAdjacentPriceCertificate.budget_strict
-    EarAdjacentPriceInput.certificate_checked hA (virtualArcs_mem ha) hslots hphase
+  exact DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.budget_strict
+    DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.certificate_checked hA (virtualArcs_mem ha) hslots hphase
 
 /-- The larger-span branch needs only this elementary E bound.  Its
 strictness comes from each patch angle, so no strict inverse-sine API is
@@ -98,7 +100,7 @@ needed here.  No old 17 r^2 curvature condition is used. -/
 theorem normal_le_sixth {a u : ℝ}
     (ha : a∈physicalDomain U) (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
     E U a u≤1/6 := by
-  have hT : 3<radialT U a:=(EarCurvature.closed_radial ha).2.2.1
+  have hT : 3<radialT U a:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hs0 : 0≤Real.sin (Real.pi*u) := Real.sin_nonneg_of_nonneg_of_le_pi
     (by nlinarith [Real.pi_pos,hu.1]) (by nlinarith [Real.pi_pos,hu.2])
   have hl : 2*Real.sin (Real.pi*u)∈Set.Icc (0 : ℝ) 2 :=
@@ -119,4 +121,4 @@ theorem normal_le_sixth {a u : ℝ}
   exact hprof.trans hfinal
 
 end
-end DiskCovering.N23.Geometry.AdjacentCapLensPrice
+end DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice

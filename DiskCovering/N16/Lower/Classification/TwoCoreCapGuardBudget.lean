@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreInnerTotalTurn
 /-! Shared bookkeeping for an actual cap and injectively supported core
 edges. It applies equally to three-owner ears and other short caps. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -119,4 +119,4 @@ theorem winding_block_strict_price {n : ℕ}
   nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

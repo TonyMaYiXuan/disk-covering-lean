@@ -15,9 +15,10 @@ The cap patch's two arcs occur in the five-arc window, leaving a lower
 resource bound for the other five original charges. Its two capacities
 still use the actual max-paired arcs. No old coarse budget is subtracted
 and no independent phase or replacement geometry is introduced. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U gapCap)
 
-open UnitDiskVoronoi VoronoiStarBudget OriginEarStar SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -122,7 +123,7 @@ theorem paired_other_out (hz : ShellNeighbors D S) :
 /-- Equality of the complete original charge sum. Both cap-patch ports
 occur once; the other five charges are precisely the resource vector. -/
 theorem charge_arc_sum (hz : ShellNeighbors D S) :
-    (∑ c : Charge D S,D.arc (chargeOwner D S hz c))=
+    (∑ c : Charge D S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))=
       (∑ i : Fin 5,C.arcs hz i)+C.capLeftArc hz+C.capRightArc hz := by
   have hc:=port_cost_sum D S hz (fun a=>a)
   have hs:=Equiv.sum_comp C.face (fun f : Face D S=>
@@ -139,8 +140,8 @@ theorem charge_arc_sum (hz : ShellNeighbors D S) :
 
 theorem cap_arc_sum (hz : ShellNeighbors D S) (j k : Fin 2) (hjk : j≠k) :
     C.capLeftArc hz+C.capRightArc hz=
-      D.arc (chargeOwner D S hz (.inr (fC,j)))+
-      D.arc (chargeOwner D S hz (.inr (fC,k))) := by
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr (fC,j)))+
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr (fC,k))) := by
   have h:=C.port_sum 0 (fun t=>portArc D S hz (C.face 0,t))
   calc
     _=portArc D S hz (C.face 0,0)+portArc D S hz (C.face 0,1) := by
@@ -154,7 +155,7 @@ theorem cap_arc_sum (hz : ShellNeighbors D S) (j k : Fin 2) (hjk : j≠k) :
 patch were supplied with that face's same original phase by
 envelope_capacity; their actual paired max is preserved here. -/
 theorem capacity_demand (hz : ShellNeighbors D S) :
-    1≤Geometry.FiveChargeCapPriceInput.pairedCapacity
+    1≤DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.pairedCapacity
       (C.arcs hz) (C.capLeftArc hz) (C.capRightArc hz) := by
   have hd:=envelope_demand D S hz
     (by norm_num : (0 : ℝ)∈Set.Icc (0 : ℝ) (3/10))
@@ -167,8 +168,8 @@ theorem capacity_demand (hz : ShellNeighbors D S) :
     C.port_sum 2 (fun j=>pricedEnvelope .J U 0
       (pairedArc D S hz (C.face 2,j))/2),
     C.paired_cap_in,C.paired_cap_out,C.paired_other_in,C.paired_other_out] at hd
-  simp only [Geometry.FiveChargeCapPriceInput.pairedCapacity,
-    Geometry.FiveChargeCapPriceCertificate.pairedCapacity,
+  simp only [DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.pairedCapacity,
+    DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairedCapacity,
     C.arcs_zero,C.arcs_one,C.arcs_two,C.arcs_three,C.arcs_four] at hd ⊢
   linarith only [hd]
 
@@ -227,7 +228,7 @@ theorem unselected_cap_nonadjacent_patch_ear_impossible (S : OriginStar D)
   obtain ⟨C⟩:=nonadjacentCycle_exists D S hn hp hnop fC
   have hsum:=P.nonadjacent_cap_five_charge_resource S hz hn hp hr hdis fC C j k hjk hl hright
   have hd:=C.capacity_demand hz
-  have hb:=Geometry.FiveChargeCapPriceInput.paired_envelope_bound
+  have hb:=DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.paired_envelope_bound
     (C.arcs_mem hz) (C.capLeftArc_mem hz) (C.capRightArc_mem hz) hsum
   linarith only [hd,hb]
 
@@ -266,5 +267,5 @@ theorem unselected_cap_nonneighbor_patches_adjacent (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 

@@ -8,9 +8,9 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.MixedWord
 permutation of the original inner labels, so the accompanying core and
 face labels can be transported by that same permutation. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.ForwardWord
+namespace DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord
 
-open UnitDiskVoronoi SupportedCycle FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 def reversal (n : ℕ) : Fin n ≃ Fin n where
@@ -55,11 +55,11 @@ structure Data (m n : ℕ) where
   cover : ∀ q : Fin n,∃ i,
     s(word i,word (finRotate m i))=s(q,finRotate n q)
 
-variable {R : ℝ} {D : Classification.Data R}
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R}
 
 /-- The only inner relabeling introduced here is the displayed identity
 or reversal. There is no independent choice of a core representative. -/
-theorem actual_exists (W : MixedWord.Order (D:=D)) (E : GuardedCycle D)
+theorem actual_exists (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D)
     (hRU : R ≤ radiusUpper) :
     ∃ reflected : Bool,∃ V : Data W.count E.k,∀ i,
       V.word i=if reflected then reversal E.k (W.innerIndex E hRU i)
@@ -221,4 +221,4 @@ theorem previous_ordered (i : Fin m) :
 
 end Data
 end
-end DiskCovering.N20.Classification.NormalForms.ForwardWord
+end DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord

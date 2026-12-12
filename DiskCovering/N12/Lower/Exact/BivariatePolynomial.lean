@@ -6,9 +6,9 @@ public import DiskCovering.Exact.Root.BoundedPolynomialCircuit
 
 /-! Exact bivariate coefficient lists and their evaluation in any
 commutative ring. Zero padding does not affect the denoted polynomial. -/
-namespace DiskCovering.BivariatePolynomial
+namespace DiskCovering.N12.Lower.Exact.BivariatePolynomial
 
-open DiskCovering.BoundedPolynomialCircuit
+open DiskCovering.Exact.Root.BoundedPolynomialCircuit
 
 abbrev RPoly := List ℤ
 abbrev BPoly := List RPoly
@@ -33,9 +33,9 @@ def dataListMonomial {α : Type*} (zero : α) : ℕ → α → List α
   | 0, a => [a]
   | n + 1, a => zero :: dataListMonomial zero n a
 
-def rPolyAdd : RPoly → RPoly → RPoly := Coefficients.add
-def rPolyMul : RPoly → RPoly → RPoly := Coefficients.mul
-def rPolyNeg (p : RPoly) : RPoly := Coefficients.scale (-1) p
+def rPolyAdd : RPoly → RPoly → RPoly := DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.add
+def rPolyMul : RPoly → RPoly → RPoly := DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.mul
+def rPolyNeg (p : RPoly) : RPoly := DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.scale (-1) p
 
 def bPolyAdd : BPoly → BPoly → BPoly := dataListAdd rPolyAdd
 def bPolyMul : BPoly → BPoly → BPoly := dataListMul rPolyAdd rPolyMul []
@@ -197,14 +197,14 @@ def evalRPoly {K : Type*} [CommRing K] (p : RPoly) (r : K) : K :=
   dataListEval (fun z : ℤ => (z : K)) p r
 
 theorem evalRPoly_eq_coefficients {K : Type*} [CommRing K]
-    (p : RPoly) (r : K) : evalRPoly p r = Coefficients.evaluate p r := by
+    (p : RPoly) (r : K) : evalRPoly p r = DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate p r := by
   induction p with
   | nil => rfl
   | cons a p ih =>
       change (a : K) + r * dataListEval (fun z : ℤ => (z : K)) p r =
-        (a : K) + r * Coefficients.evaluate p r
+        (a : K) + r * DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate p r
       have ih' : dataListEval (fun z : ℤ => (z : K)) p r =
-          Coefficients.evaluate p r := by
+          DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate p r := by
         simpa only [evalRPoly] using ih
       rw [ih']
 
@@ -238,30 +238,30 @@ theorem bPolyEq_sound {K : Type*} [CommRing K] {p q : BPoly}
 theorem evalRPoly_add {K : Type*} [CommRing K] (p q : RPoly) (r : K) :
     evalRPoly (rPolyAdd p q) r = evalRPoly p r + evalRPoly q r := by
   calc
-    evalRPoly (rPolyAdd p q) r = Coefficients.evaluate (rPolyAdd p q) r :=
+    evalRPoly (rPolyAdd p q) r = DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate (rPolyAdd p q) r :=
       evalRPoly_eq_coefficients _ _
-    _ = Coefficients.evaluate p r + Coefficients.evaluate q r := by
-      simpa [rPolyAdd] using Coefficients.evaluate_add p q r
+    _ = DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate p r + DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate q r := by
+      simpa [rPolyAdd] using DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_add p q r
     _ = evalRPoly p r + evalRPoly q r := by
       rw [← evalRPoly_eq_coefficients p r, ← evalRPoly_eq_coefficients q r]
 
 theorem evalRPoly_mul {K : Type*} [CommRing K] (p q : RPoly) (r : K) :
     evalRPoly (rPolyMul p q) r = evalRPoly p r * evalRPoly q r := by
   calc
-    evalRPoly (rPolyMul p q) r = Coefficients.evaluate (rPolyMul p q) r :=
+    evalRPoly (rPolyMul p q) r = DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate (rPolyMul p q) r :=
       evalRPoly_eq_coefficients _ _
-    _ = Coefficients.evaluate p r * Coefficients.evaluate q r := by
-      simpa [rPolyMul] using Coefficients.evaluate_mul p q r
+    _ = DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate p r * DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate q r := by
+      simpa [rPolyMul] using DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_mul p q r
     _ = evalRPoly p r * evalRPoly q r := by
       rw [← evalRPoly_eq_coefficients p r, ← evalRPoly_eq_coefficients q r]
 
 theorem evalRPoly_neg {K : Type*} [CommRing K] (p : RPoly) (r : K) :
     evalRPoly (rPolyNeg p) r = -evalRPoly p r := by
   calc
-    evalRPoly (rPolyNeg p) r = Coefficients.evaluate (rPolyNeg p) r :=
+    evalRPoly (rPolyNeg p) r = DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate (rPolyNeg p) r :=
       evalRPoly_eq_coefficients _ _
-    _ = -Coefficients.evaluate p r := by
-      simpa [rPolyNeg] using Coefficients.evaluate_scale (-1) p r
+    _ = -DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate p r := by
+      simpa [rPolyNeg] using DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_scale (-1) p r
     _ = -evalRPoly p r := by rw [← evalRPoly_eq_coefficients p r]
 
 theorem evalBPoly_add {K : Type*} [CommRing K] (p q : BPoly) (b r : K) :
@@ -297,4 +297,4 @@ theorem evalBPoly_pow {K : Type*} [CommRing K] (p : BPoly) (n : ℕ) (b r : K) :
   | zero => simp [bPolyPow, evalBPoly, evalRPoly, dataListEval]
   | succ n ih => simp [bPolyPow, evalBPoly_mul, ih, pow_succ']
 
-end DiskCovering.BivariatePolynomial
+end DiskCovering.N12.Lower.Exact.BivariatePolynomial

@@ -4,9 +4,9 @@ public import DiskCovering.Exact.Root.PolynomialContraction
 
 @[expose] public section
 
-namespace DiskCovering.RationalContractionBounds
+namespace DiskCovering.Exact.Root.RationalContractionBounds
 
-open scoped BigOperators Matrix
+open scoped BigOperators _root_.Matrix
 
 variable {n : ℕ}
 
@@ -23,8 +23,8 @@ theorem residual_cast (A B : Matrix (Fin n) (Fin n) ℝ)
 theorem row_norm_le (A : Matrix (Fin n) (Fin n) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℚ) (hcast : ∀ i j, A i j = (Q i j : ℝ))
     (cap : ℚ) (nonneg : 0 ≤ cap) (checked : ∀ i, ∑ j, |Q i j| ≤ cap) :
-    HarmonicResponse.rowNorm A ≤ (cap : ℝ) := by
-  apply HarmonicResponse.rowNorm_le _ (by exact_mod_cast nonneg)
+    Matrix.HarmonicResponse.rowNorm A ≤ (cap : ℝ) := by
+  apply Matrix.HarmonicResponse.rowNorm_le _ (by exact_mod_cast nonneg)
   intro i
   simp only [hcast]
   simpa only [Rat.cast_sum, Rat.cast_abs] using (Rat.cast_le.mpr (checked i) :
@@ -38,4 +38,4 @@ theorem vector_norm_le (x : Fin n → ℝ) (q : Fin n → ℚ)
   rw [hcast, Real.norm_eq_abs, ← Rat.cast_abs]
   exact Rat.cast_le.mpr (checked i)
 
-end DiskCovering.RationalContractionBounds
+end DiskCovering.Exact.Root.RationalContractionBounds

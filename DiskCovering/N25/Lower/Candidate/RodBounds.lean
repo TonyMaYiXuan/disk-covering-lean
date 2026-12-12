@@ -15,10 +15,11 @@ meta import DiskCovering.Exact.Interval.RationalTrigBounds
 same ordered cyclic gaps. There is no local box, copied free vertex, or
 unproved numerical maximum in this argument. -/
 
-namespace DiskCovering.N25.Candidate
+namespace DiskCovering.N25.Lower.Candidate
+open Root (radius)
 
 open scoped BigOperators
-open _root_.DiskCovering.Interval QuadraticPair
+open Exact.Interval Upper.QuadraticPair
 
 def endpointRow (k : Anchor) : ℚ × ℚ × ℚ × ℚ := rodEndpointWords[k.val]?.getD (0,0,0,0)
 
@@ -27,8 +28,8 @@ def checkRodEndpoints : Bool :=
   decide (∀ k : Anchor, 0 ≤ lowerTurn k.val ∧ lowerTurn k.val ≤ upperTurn k.val ∧
     upperTurn k.val ≤ 1) &&
   (List.finRange 16).all (fun k =>
-    RationalTrig.checkCosTurn (lowerTurn k.val) (endpointRow k).1 (endpointRow k).2.1 &&
-    RationalTrig.checkCosTurn (upperTurn k.val) (endpointRow k).2.2.1 (endpointRow k).2.2.2)
+    Exact.Interval.RationalTrig.checkCosTurn (lowerTurn k.val) (endpointRow k).1 (endpointRow k).2.1 &&
+    Exact.Interval.RationalTrig.checkCosTurn (upperTurn k.val) (endpointRow k).2.2.1 (endpointRow k).2.2.2)
 
 theorem actual_rodEndpoints_check : checkRodEndpoints = true := by native_decide
 
@@ -41,16 +42,16 @@ def cosineBounds (k : Anchor) : Bounds :=
     hi := max (endpointRow k).2.1 (endpointRow k).2.2.2 }
 
 def rodTermBounds (c : ResponseCertificate) (e : Edge) (i j : Anchor) : Bounds :=
-  FiniteChecks.mulHull
-    (QuadraticPair.bounds sqrtTwoBounds
-      (QuadraticPair.mul 2 (differenceQ c e i) (differenceQ c e j)))
+  Exact.Certificate.FiniteChecks.mulHull
+    (Upper.QuadraticPair.bounds sqrtTwoBounds
+      (Upper.QuadraticPair.mul 2 (differenceQ c e i) (differenceQ c e j)))
     (cosineBounds (separationIndex i j))
 
 def rodUpper (c : ResponseCertificate) (e : Edge) : ℚ :=
   ∑ i : Anchor, ∑ j : Anchor, (rodTermBounds c e i j).hi
 
 def checkRodBounds (c : ResponseCertificate) : Bool :=
-  decide (∀ e : Edge, rodUpper c e ≤ (9/2)*(QuadraticPair.bounds sqrtTwoBounds targetQ).lo)
+  decide (∀ e : Edge, rodUpper c e ≤ (9/2)*(Upper.QuadraticPair.bounds sqrtTwoBounds targetQ).lo)
 
 theorem actual_rodBounds_check : checkRodBounds actualResponse = true := by native_decide
 
@@ -108,8 +109,8 @@ private theorem endpoint_facts (k : Anchor) :
   have hk := (List.all_eq_true.mp h.2) k (by simp)
   have hc := (Bool.and_eq_true_iff).mp hk
   exact ⟨(hd k).1,(hd k).2.1,(hd k).2.2,
-    RationalTrig.cosTurnBounds_sound _ _ _ hc.1,
-    RationalTrig.cosTurnBounds_sound _ _ _ hc.2⟩
+    Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc.1,
+    Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc.2⟩
 
 private theorem cosineBounds_contains_ordered {θ : Angle} (hθ : OrderedDomain θ)
     (i j : Anchor) (hij : i.val ≤ j.val) :
@@ -158,10 +159,10 @@ theorem cosineBounds_contains {θ : Angle} (hθ : OrderedDomain θ) (i j : Ancho
   · exact cosineBounds_contains_ordered hθ j i (by omega)
 
 private theorem rod_bounds_of_check (c : ResponseCertificate) (hc : checkRodBounds c = true) :
-    ∀ e : Edge, rodUpper c e ≤ (9/2 : ℚ) * (QuadraticPair.bounds sqrtTwoBounds targetQ).lo := by
+    ∀ e : Edge, rodUpper c e ≤ (9/2 : ℚ) * (Upper.QuadraticPair.bounds sqrtTwoBounds targetQ).lo := by
   unfold checkRodBounds at hc
   exact of_decide_eq_true
-    (p := ∀ e : Edge, rodUpper c e ≤ (9/2 : ℚ) * (QuadraticPair.bounds sqrtTwoBounds targetQ).lo) hc
+    (p := ∀ e : Edge, rodUpper c e ≤ (9/2 : ℚ) * (Upper.QuadraticPair.bounds sqrtTwoBounds targetQ).lo) hc
 
 set_option maxHeartbeats 800000 in
 theorem harmonic_rod_upper (c : ResponseCertificate) (hc : checkRodBounds c = true)
@@ -172,24 +173,24 @@ theorem harmonic_rod_upper (c : ResponseCertificate) (hc : checkRodBounds c = tr
       (response c (edges e).1 i-response c (edges e).2 i) *
         (response c (edges e).1 j-response c (edges e).2 j) *
         Real.cos (θ i-θ j) ≤ ((rodTermBounds c e i j).hi : ℝ) := by
-    have hprod := FiniteChecks.mulHull_sound
-      (QuadraticPair.real_bounds (QuadraticPair.mul 2 (differenceQ c e i) (differenceQ c e j)))
+    have hprod := Exact.Certificate.FiniteChecks.mulHull_sound
+      (Upper.QuadraticPair.real_bounds (Upper.QuadraticPair.mul 2 (differenceQ c e i) (differenceQ c e j)))
       (cosineBounds_contains hθ i j)
     simpa [rodTermBounds, differenceQ, response] using hprod.2
   have hsum := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset Anchor)) =>
     Finset.sum_le_sum (fun j (_ : j ∈ (Finset.univ : Finset Anchor)) => hterm i j))
   have hupper : (rodUpper c e : ℝ) ≤
-      (9/2 : ℝ)*(QuadraticPair.bounds sqrtTwoBounds targetQ).lo := by
+      (9/2 : ℝ)*(Upper.QuadraticPair.bounds sqrtTwoBounds targetQ).lo := by
     simpa [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat] using
       (Rat.cast_le (K := ℝ)).mpr (rod_bounds_of_check c hc e)
-  have ht := (QuadraticPair.real_bounds targetQ).1
+  have ht := (Upper.QuadraticPair.real_bounds targetQ).1
   rw [targetQ_real] at ht
-  change sqDist (HarmonicFourier.realization (response c) θ (edges e).1)
-    (HarmonicFourier.realization (response c) θ (edges e).2) ≤ _
-  rw [HarmonicFourier.rod_quadratic]
-  have hsum' : HarmonicFourier.quadratic
-      (HarmonicFourier.difference edges (response c) e) θ ≤ (rodUpper c e : ℝ) := by
-    simpa [HarmonicFourier.quadratic, HarmonicFourier.difference,
+  change sqDist (Energy.Harmonic.HarmonicFourier.realization (response c) θ (edges e).1)
+    (Energy.Harmonic.HarmonicFourier.realization (response c) θ (edges e).2) ≤ _
+  rw [Energy.Harmonic.HarmonicFourier.rod_quadratic]
+  have hsum' : Energy.Harmonic.HarmonicFourier.quadratic
+      (Energy.Harmonic.HarmonicFourier.difference edges (response c) e) θ ≤ (rodUpper c e : ℝ) := by
+    simpa [Energy.Harmonic.HarmonicFourier.quadratic, Energy.Harmonic.HarmonicFourier.difference,
       rodUpper, Rat.cast_sum] using hsum
   exact hsum'.trans (hupper.trans (mul_le_mul_of_nonneg_left ht (by norm_num)))
 
@@ -199,4 +200,4 @@ theorem actual_harmonic_rod_bound (θ : Angle) (hθ : OrderedDomain θ) (e : Edg
   harmonic_rod_upper actualResponse actual_rodBounds_check θ hθ e
 
 end
-end DiskCovering.N25.Candidate
+end DiskCovering.N25.Lower.Candidate

@@ -5,8 +5,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.RadialMiddle
-open RadialVariance
+namespace DiskCovering.N24.Lower.B16.RadialMiddle
+open DiskCovering.N24.Lower.B16.RadialVariance
 noncomputable section
 
 private theorem sine_square {q u a : ℝ} (hcos : (q+1)*u*Real.cos a=q+u^2) :
@@ -74,4 +74,4 @@ theorem sector {h u v a b : ℝ} (hh : 0<h) (small : h≤2/7)
   exact sq
 
 end
-end DiskCovering.N24.B16.RadialMiddle
+end DiskCovering.N24.Lower.B16.RadialMiddle

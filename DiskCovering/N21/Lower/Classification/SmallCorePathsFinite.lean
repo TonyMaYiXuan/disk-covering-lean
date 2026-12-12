@@ -9,7 +9,7 @@ meta import DiskCovering.Combinatorics.RootBlockPaths
 
 /-! Actual finite route checker and its complete bounded gate. -/
 
-namespace DiskCovering.N21.Classification.SmallCorePaths
+namespace DiskCovering.N21.Lower.Classification.SmallCorePaths
 
 def active (k : ℕ) (extra : Bool) (u : ℕ) : Bool :=
   decide (u<k ∨ (extra=true ∧ u=k))
@@ -74,4 +74,4 @@ theorem check_sound (hcheck : check = true) (k : Fin 9) (extra : Bool) (a b s x 
 
 theorem actual_check : check=true := by native_decide
 
-end DiskCovering.N21.Classification.SmallCorePaths
+end DiskCovering.N21.Lower.Classification.SmallCorePaths

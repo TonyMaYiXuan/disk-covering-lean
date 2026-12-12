@@ -5,8 +5,9 @@ public import DiskCovering.N24.Lower.B15.Circle.RadialSound
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Split
-open Circle
+namespace DiskCovering.N24.Lower.B15.Split
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B15.Circle
 open Radial.DirectPrice (expect expect_split expect_zero expect_add expect_scale expect_five)
 open scoped BigOperators
 
@@ -70,7 +71,7 @@ private theorem root_kernel (p : Pair) (f : ℕ → ℚ) (L : List Port) (n : �
 
 theorem mean_cosine {x : Port → ℝ} {V : Cell} (X : Representation x V) (p : Pair) :
     expect X.y (fun v => (cosine V p v:ℝ)) =
-      expect x (fun v : Index => (RadiusPrice.co v p:ℝ)) := by
+      expect x (fun v : Index => (Circle.RadiusPrice.co v p:ℝ)) := by
   have law (b : Bool) : (∑ i,X.y i*(chance V p i b:ℝ))=∑ i,x i*(chance root p i b:ℝ) := by
     simp_rw [root_chance,chance,Rat.cast_sum,Finset.mul_sum]
     rw [Finset.sum_comm]
@@ -79,8 +80,8 @@ theorem mean_cosine {x : Port → ℝ} {V : Cell} (X : Representation x V) (p : 
     · simp only [hk,ite_true]
       simpa [eval] using (X.rebuild k).symm
     · simp [hk]
-  have row (v : Index) : cosine root p v=RadiusPrice.co v p := by
-    simp only [cosine,root_kernel,Nat.zero_add,RadiusPrice.co,baseCos,count]
+  have row (v : Index) : cosine root p v=Circle.RadiusPrice.co v p := by
+    simp only [cosine,root_kernel,Nat.zero_add,Circle.RadiusPrice.co,baseCos,count]
   simp_rw [←row]
   unfold cosine
   rw [average_kernel,average_kernel]
@@ -88,23 +89,23 @@ theorem mean_cosine {x : Port → ℝ} {V : Cell} (X : Representation x V) (p : 
 
 theorem cosine_upper {x : Port → ℝ} {V : Cell} (X : Representation x V)
     (hn : ∀ i,0≤x i) (hs : ∑ i,x i=1) (p : Pair) :
-    mode x p ≤ QuinticSimplex.average5 X.y (fun a b c d e => (cosine V p (tuple a b c d e):ℝ)) := by
+    mode x p ≤ Energy.Simplex.QuinticSimplex.average5 X.y (fun a b c d e => (cosine V p (tuple a b c d e):ℝ)) := by
   have pull:=mean_cosine X p
   rw [expect_five,expect_five] at pull
-  change QuinticSimplex.average5 X.y (fun a b c d e=>(cosine V p (tuple a b c d e):ℝ))=
-    QuinticSimplex.average5 x (fun a b c d e=>(RadiusPrice.co (tuple a b c d e) p:ℝ)) at pull
+  change Energy.Simplex.QuinticSimplex.average5 X.y (fun a b c d e=>(cosine V p (tuple a b c d e):ℝ))=
+    Energy.Simplex.QuinticSimplex.average5 x (fun a b c d e=>(Circle.RadiusPrice.co (tuple a b c d e) p:ℝ)) at pull
   rw [pull]
   have gap:=chord_lower x hn hs p
   let f:=fun a b c d e : Port=>(chord p (count (tuple a b c d e) p):ℝ)/coeffScale
-  change QuinticSimplex.average5 x f≤2*(1-mode x p) at gap
-  have eq (a b c d e : Port) : (RadiusPrice.co (tuple a b c d e) p:ℝ)=
+  change Energy.Simplex.QuinticSimplex.average5 x f≤2*(1-mode x p) at gap
+  have eq (a b c d e : Port) : (Circle.RadiusPrice.co (tuple a b c d e) p:ℝ)=
       1+(-1/2)*f a b c d e := by
-    unfold RadiusPrice.co f
+    unfold Circle.RadiusPrice.co f
     push_cast
     norm_num [coeffScale]; ring
   simp_rw [eq]
-  rw [QuinticSimplex.average5_add,QuinticSimplex.average5_const _ hs,QuinticSimplex.average5_smul]
+  rw [Energy.Simplex.QuinticSimplex.average5_add,Energy.Simplex.QuinticSimplex.average5_const _ hs,Energy.Simplex.QuinticSimplex.average5_smul]
   linarith
 
 end
-end DiskCovering.N24.B15.Split
+end DiskCovering.N24.Lower.B15.Split

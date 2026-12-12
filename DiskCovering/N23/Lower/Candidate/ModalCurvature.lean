@@ -8,9 +8,9 @@ public import DiskCovering.N23.Lower.Candidate.PolarCounts
 simplex.  This module binds the integer rounding budgets to the genuine
 trigonometric second derivative.  No local angle box replaces the domain.
 -/
-namespace DiskCovering.N23.Candidate.ModalCurvature
+namespace DiskCovering.N23.Lower.Candidate.ModalCurvature
 open scoped BigOperators
-open Modal ModalScalar ModalMatrices DiskCovering.Interval CosinePolynomial
+open DiskCovering.N23.Lower.Candidate.Modal DiskCovering.N23.Lower.Candidate.ModalScalar DiskCovering.N23.Lower.Candidate.ModalMatrices Exact.Interval Energy.Analytic.CosinePolynomial
 noncomputable section
 
 structure ScalarChecks (c : Cert) : Prop where
@@ -40,7 +40,7 @@ theorem class_toNat (c : Cert) (hc : ScalarChecks c) (m : Mode) :
 def center (c : Cert) (m : Mode) : ℝ := 2*Real.pi*(centerTurn c m : ℝ)
 def coefficient (c : Cert) (m : Mode) : ℝ := (sourceCoefficient c m : ℝ)
 def frequencyR (c : Cert) (m : Mode) (i : Direction) : ℝ := (frequency c m i : ℝ)
-def theta (x : Angle → ℝ) (i : Direction) : ℝ := AngleSimplex.angle x i.succ
+def theta (x : Angle → ℝ) (i : Direction) : ℝ := DiskCovering.N23.Lower.Candidate.AngleSimplex.angle x i.succ
 
 theorem center_angle (c : Cert) (hc : ScalarChecks c) (m : Mode) :
     Real.pi*(trigAngle c (modeTrig c m) : ℝ) = center c m := by
@@ -59,16 +59,16 @@ theorem center_trigonometry (c : Cert) (hc : ScalarChecks c) (m : Mode) :
   simpa only [center_angle c hc m] using h
 
 theorem phase_eq (c : Cert) (hc : ScalarChecks c) (m : Mode)
-    (x : Angle → ℝ) (hx : AngleSimplex.Simplex x) :
+    (x : Angle → ℝ) (hx : DiskCovering.N23.Lower.Candidate.AngleSimplex.Simplex x) :
     phase (frequencyR c m) (theta x) = center c m+
       range (modeClass c m)*(∑ i, x i*(code c m i : ℝ)) := by
-  have hp := AngleSimplex.centered_phase (fullFrequency c m) (midpoint c m)
+  have hp := DiskCovering.N23.Lower.Candidate.AngleSimplex.centered_phase (fullFrequency c m) (midpoint c m)
     (rangeCode c m) (code c m) ((of_decide_eq_true hc.phase).1 m) x hx.2
   have hr : (rangeCode c m : ℝ) = (classNumber (modeClass c m) : ℝ) := by
     exact_mod_cast (class_number c hc m).symm
-  have hl : phase (fun i => (fullFrequency c m i : ℝ)) (AngleSimplex.angle x) =
+  have hl : phase (fun i => (fullFrequency c m i : ℝ)) (DiskCovering.N23.Lower.Candidate.AngleSimplex.angle x) =
       phase (frequencyR c m) (theta x) := by
-    simp [phase,fullFrequency,Fin.sum_univ_succ,frequencyR,theta,AngleSimplex.angle_zero]
+    simp [phase,fullFrequency,Fin.sum_univ_succ,frequencyR,theta,DiskCovering.N23.Lower.Candidate.AngleSimplex.angle_zero]
   rw [hl] at hp
   rw [hp]
   simp only [center,centerTurn,range,hr,Finset.mul_sum]
@@ -124,14 +124,14 @@ private theorem rounding_facts (c : Cert) (hc : ScalarChecks c) (m : Mode) :
   exact (of_decide_eq_true h) m
 
 theorem remainder_bound (c : Cert) (hc : ScalarChecks c) (m : Mode) :
-    |coefficient c m| *Chebyshev.error (center c m) (range (modeClass c m)) ≤
+    |coefficient c m| *DiskCovering.N23.Lower.Candidate.Chebyshev.error (center c m) (range (modeClass c m)) ≤
       (remainder c m : ℝ)/10^24 := by
   have ht := center_trigonometry c hc m
   have hcos := absUpper_sound ht.2
   have hsin := absUpper_sound ht.1
-  have hec : 0 ≤ Chebyshev.cosError (range (modeClass c m)) :=
+  have hec : 0 ≤ DiskCovering.N23.Lower.Candidate.Chebyshev.cosError (range (modeClass c m)) :=
     Finset.sum_nonneg fun j _ => abs_nonneg _
-  have hes : 0 ≤ Chebyshev.sinError (range (modeClass c m)) :=
+  have hes : 0 ≤ DiskCovering.N23.Lower.Candidate.Chebyshev.sinError (range (modeClass c m)) :=
     Finset.sum_nonneg fun j _ => abs_nonneg _
   have hcu : (0 : ℝ) ≤ (absUpper (cosineBounds c (modeTrig c m)) : ℝ) := by
     exact_mod_cast absUpper_nonneg _
@@ -144,11 +144,11 @@ theorem remainder_bound (c : Cert) (hc : ScalarChecks c) (m : Mode) :
     gcongr
     · exact range_nonneg _
     · exact (range_contains _).2
-  have hh : Chebyshev.error (center c m) (range (modeClass c m)) ≤
+  have hh : DiskCovering.N23.Lower.Candidate.Chebyshev.error (center c m) (range (modeClass c m)) ≤
       ((absUpper (cosineBounds c (modeTrig c m))*cosTailUpper (modeClass c m)+
         absUpper (sineBounds c (modeTrig c m))*sinTailUpper (modeClass c m)+
         (rangeBounds (modeClass c m)).hi^13/6227020800 : ℚ) : ℝ) := by
-    unfold Chebyshev.error
+    unfold DiskCovering.N23.Lower.Candidate.Chebyshev.error
     push_cast
     linarith
   have hr : (remainderUpper c m : ℝ) ≤ (remainder c m : ℝ)/10^24 := by
@@ -180,18 +180,18 @@ theorem rounded_sine (c : Cert) (hc : ScalarChecks c) (m : Mode) :
 /-- One coefficient pays exactly the original two product-rounding
 budgets and the original Taylor/Chebyshev tail. -/
 theorem scalar_lower (c : Cert) (hc : ScalarChecks c) (m : Mode) (t : Fin 6 → Angle) :
-    (scalar c m (SimplexBernstein.tupleSimplexIndex t) : ℝ)/10^24-
+    (scalar c m (Energy.Simplex.SimplexBernstein.tupleSimplexIndex t) : ℝ)/10^24-
       (roundingError c m : ℝ) ≤
-    -coefficient c m*Chebyshev.polar (fun i => (code c m i : ℝ))
+    -coefficient c m*DiskCovering.N23.Lower.Candidate.Chebyshev.polar (fun i => (code c m i : ℝ))
       (center c m) (range (modeClass c m)) t-
-      |coefficient c m| *Chebyshev.error (center c m) (range (modeClass c m)) := by
-  let p := PolarCounts.pos (code c m) t
-  let n := PolarCounts.neg (code c m) t
-  have hpn : p+n ≤ 6 := PolarCounts.counts_bound (code c m) (mode_format c hc m).2.2.1 t
+      |coefficient c m| *DiskCovering.N23.Lower.Candidate.Chebyshev.error (center c m) (range (modeClass c m)) := by
+  let p := DiskCovering.N23.Lower.Candidate.PolarCounts.pos (code c m) t
+  let n := DiskCovering.N23.Lower.Candidate.PolarCounts.neg (code c m) t
+  have hpn : p+n ≤ 6 := DiskCovering.N23.Lower.Candidate.PolarCounts.counts_bound (code c m) (mode_format c hc m).2.2.1 t
   let pp : Fin 7 := ⟨p,by omega⟩
   let nn : Fin 7 := ⟨n,by omega⟩
-  let cp := ∑ k, Chebyshev.cosPower (range (modeClass c m)) k*(elementary p n k : ℝ)
-  let sp := ∑ k, Chebyshev.sinPower (range (modeClass c m)) k*(elementary p n k : ℝ)
+  let cp := ∑ k, DiskCovering.N23.Lower.Candidate.Chebyshev.cosPower (range (modeClass c m)) k*(elementary p n k : ℝ)
+  let sp := ∑ k, DiskCovering.N23.Lower.Candidate.Chebyshev.sinPower (range (modeClass c m)) k*(elementary p n k : ℝ)
   let ci := polynomialCos c (rangeCode c m).toNat p n
   let si := polynomialSin c (rangeCode c m).toNat p n
   have htable := table_sound c hc.table (modeClass c m) pp nn hpn
@@ -211,10 +211,10 @@ theorem scalar_lower (c : Cert) (hc : ScalarChecks c) (m : Mode) (t : Fin 6 → 
   have hmaxs : |(si : ℝ)| ≤ (magnitude c (rangeCode c m).toNat polynomialSin : ℝ) := by
     exact_mod_cast magnitude_bound c (rangeCode c m).toNat polynomialSin pp nn hpn
   have hrem := remainder_bound c hc m
-  rw [PolarCounts.chebyshev_polar_eq (code c m) (mode_format c hc m).2.2.1]
-  have hscalar : (scalar c m (SimplexBernstein.tupleSimplexIndex t) : ℝ) =
+  rw [DiskCovering.N23.Lower.Candidate.PolarCounts.chebyshev_polar_eq (code c m) (mode_format c hc m).2.2.1]
+  have hscalar : (scalar c m (Energy.Simplex.SimplexBernstein.tupleSimplexIndex t) : ℝ) =
       (u c m : ℝ)*(ci : ℝ)+(v c m : ℝ)*(si : ℝ)-(remainder c m : ℝ) := by
-    simp [scalar,positiveCount,negativeCount,p,n,ci,si,PolarCounts.pos,PolarCounts.neg]
+    simp [scalar,positiveCount,negativeCount,p,n,ci,si,DiskCovering.N23.Lower.Candidate.PolarCounts.pos,DiskCovering.N23.Lower.Candidate.PolarCounts.neg]
   rw [hscalar]
   change _ ≤ -coefficient c m*(Real.cos (center c m)*cp-Real.sin (center c m)*sp)-_
   have hlowc := (abs_le.mp hcprod).1
@@ -242,27 +242,27 @@ theorem summed_rounding (c : Cert) (h : Direction → ℝ) :
       simp [roundingBudget,frequencyR,Finset.sum_mul,mul_assoc]
 
 theorem polar_coefficient_lower (c : Cert) (hc : ScalarChecks c)
-    (hmat : ModalMatrices.check c = true) (t : Fin 6 → Angle) (h : Direction → ℝ) :
+    (hmat : DiskCovering.N23.Lower.Candidate.ModalMatrices.check c = true) (t : Fin 6 → Angle) (h : Direction → ℝ) :
     (1/10000-(roundingBudget c : ℝ))*(∑ i, h i^2) ≤
-      ∑ m : Mode, (-coefficient c m*Chebyshev.polar (fun i => (code c m i : ℝ))
+      ∑ m : Mode, (-coefficient c m*DiskCovering.N23.Lower.Candidate.Chebyshev.polar (fun i => (code c m i : ℝ))
         (center c m) (range (modeClass c m)) t-
-        |coefficient c m| *Chebyshev.error (center c m) (range (modeClass c m)))*
+        |coefficient c m| *DiskCovering.N23.Lower.Candidate.Chebyshev.error (center c m) (range (modeClass c m)))*
           (phase (frequencyR c m) h)^2 := by
   have hfinite := modal_lower c hmat t h
   have hround := summed_rounding c h
   have hs := Finset.sum_le_sum fun m (_ : m ∈ (Finset.univ : Finset Mode)) =>
     mul_le_mul_of_nonneg_right (scalar_lower c hc m t) (sq_nonneg (phase (frequencyR c m) h))
-  change _ ≤ ∑ m : Mode, (scalar c m (SimplexBernstein.tupleSimplexIndex t) : ℝ)/10^24 *
+  change _ ≤ ∑ m : Mode, (scalar c m (Energy.Simplex.SimplexBernstein.tupleSimplexIndex t) : ℝ)/10^24 *
     phase (frequencyR c m) h ^ 2 at hfinite
   simp only [sub_mul,Finset.sum_sub_distrib] at hs ⊢
   linarith only [hfinite,hround,hs]
 
 theorem full_simplex_curvature (c : Cert) (hc : ScalarChecks c)
-    (hmat : ModalMatrices.check c = true) (x : Angle → ℝ) (hx : AngleSimplex.Simplex x)
+    (hmat : DiskCovering.N23.Lower.Candidate.ModalMatrices.check c = true) (x : Angle → ℝ) (hx : DiskCovering.N23.Lower.Candidate.AngleSimplex.Simplex x)
     (h : Direction → ℝ) :
     (1/10000-(roundingBudget c : ℝ))*(∑ i, h i^2) ≤
       second (frequencyR c) (coefficient c) (theta x) h := by
-  have hh := Chebyshev.second_lower x hx.1 hx.2 (coefficient c) (center c)
+  have hh := DiskCovering.N23.Lower.Candidate.Chebyshev.second_lower x hx.1 hx.2 (coefficient c) (center c)
     (fun m => range (modeClass c m)) (fun m i => (code c m i : ℝ))
     (frequencyR c) h (1/10000-(roundingBudget c : ℝ))
     (fun m => range_nonneg _) (code_abs c hc)
@@ -270,4 +270,4 @@ theorem full_simplex_curvature (c : Cert) (hc : ScalarChecks c)
   simpa only [← phase_eq c hc _ x hx,second] using hh
 
 end
-end DiskCovering.N23.Candidate.ModalCurvature
+end DiskCovering.N23.Lower.Candidate.ModalCurvature

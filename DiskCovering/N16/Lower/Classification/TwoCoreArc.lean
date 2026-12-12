@@ -7,12 +7,12 @@ public import DiskCovering.N16.Lower.Classification.SmallCyclePrice
 
 /-! Responsibility-arc budget for an actual two-core input. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -25,7 +25,7 @@ theorem twoCoreArc_bounds (ρ : ℝ) (s : TwoCoreInput ρ) (j : Fin s.B) :
   constructor
   · exact div_nonneg (le_of_lt (s.boundary.gap_pos j)) (by positivity)
   · have h := s.boundary.gap_cap j
-    norm_num [DiskCovering.N16.Classification.Input.gapCapTurns] at h
+    norm_num [Input.gapCapTurns] at h
     change (s.boundary.angle ⟨j.val+1, by omega⟩ -
       s.boundary.angle ⟨j.val, by omega⟩) / (2*Real.pi) ≤ _
     rw [div_le_iff₀ (show 0 < 2*Real.pi by positivity)]
@@ -74,4 +74,4 @@ theorem twoCore_nine_arc_budget (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12)
   linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

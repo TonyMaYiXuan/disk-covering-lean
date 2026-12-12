@@ -2,70 +2,8 @@ module
 
 public import DiskCovering.N20.Lower.Classification.RepeatGap
 public import DiskCovering.N20.Lower.Classification.ActualEntrance
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N20.Lower.Classification.ActualEntrance
-meta import DiskCovering.N20.Lower.Classification.CentralSix
 meta import DiskCovering.N20.Lower.Classification.RepeatGap
+meta import DiskCovering.N20.Lower.Classification.ActualEntrance
 
 @[expose] public section
 
@@ -77,15 +15,15 @@ Concavity and the geometric direction-cover inequality are separate inputs
 to the later responsibility ledger.
 -/
 
-namespace DiskCovering.N20.Classification.CapacityPoints
+namespace DiskCovering.N20.Lower.Classification.CapacityPoints
 
-open RationalTrig
+open Exact.Interval.RationalTrig
 
 noncomputable def F (U a : ℝ) : ℝ :=
-  Real.arcsin (1/(RepeatGap.radialT U a-1))/Real.pi
+  Real.arcsin (1/(DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1))/Real.pi
 
 noncomputable def G (U a : ℝ) : ℝ :=
-  Real.arcsin (2/RepeatGap.radialT U a)/Real.pi
+  Real.arcsin (2/DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a)/Real.pi
 
 structure PointCertificate where
   argument : ℚ
@@ -137,7 +75,7 @@ theorem radial_lower {U a v : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
     (hs : Real.sin (Real.pi*a) < U)
     (hv0 : 1-U < v) (hv2 : v^2 < 1-U^2)
     (hc : Real.cos (Real.pi*a) < (v^2+1-U^2)/(2*v)) :
-    v < U*RepeatGap.radialT U a := by
+    v < U*DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a := by
   have hv : 0 < v := by linarith
   have hsin0 : 0 ≤ Real.sin (Real.pi*a) :=
     Real.sin_nonneg_of_nonneg_of_le_pi
@@ -156,8 +94,8 @@ theorem radial_lower {U a v : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
   have hqgap : q < Real.cos (Real.pi*a)-v := by
     apply (sq_lt_sq₀ hq0 (sub_pos.mpr hvcos).le).mp
     exact hgap2
-  have he : U*RepeatGap.radialT U a = Real.cos (Real.pi*a)-q := by
-    dsimp [RepeatGap.radialT,q]
+  have he : U*DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a = Real.cos (Real.pi*a)-q := by
+    dsimp [DiskCovering.N20.Lower.Classification.RepeatGap.radialT,q]
     field_simp [hU0.ne']
   rw [he]
   linarith
@@ -166,12 +104,12 @@ theorem F_lt_of_sin {U a bound : ℝ}
     (hU0 : 0 < U) (hU : U < 1/3)
     (ha0 : 0 ≤ a) (ha : a ≤ Real.arcsin U/Real.pi)
     (hb0 : 0 < bound) (hb1 : bound < 1/2)
-    (hbound : 1/(RepeatGap.radialT U a-1) < Real.sin (Real.pi*bound)) :
+    (hbound : 1/(DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1) < Real.sin (Real.pi*bound)) :
     F U a < bound := by
-  have hT := RepeatGap.radialT_gt_two hU0 hU ha0 ha
-  have hd : 0 < RepeatGap.radialT U a-1 := by linarith
-  have harg0 : 0 ≤ 1/(RepeatGap.radialT U a-1) := by positivity
-  have harg1 : 1/(RepeatGap.radialT U a-1) ≤ 1 := by
+  have hT := DiskCovering.N20.Lower.Classification.RepeatGap.radialT_gt_two hU0 hU ha0 ha
+  have hd : 0 < DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1 := by linarith
+  have harg0 : 0 ≤ 1/(DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1) := by positivity
+  have harg1 : 1/(DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1) ≤ 1 := by
     apply (div_le_iff₀ hd).2
     linarith
   have htheta : Real.pi*bound ∈ Set.Icc (-(Real.pi/2)) (Real.pi/2) := by
@@ -180,8 +118,8 @@ theorem F_lt_of_sin {U a bound : ℝ}
   exact (div_lt_iff₀ Real.pi_pos).2 (by simpa only [mul_comm] using h)
 
 theorem radialT_zero (U : ℝ) (hU : 0 < U) :
-    RepeatGap.radialT U 0 = (1-U)/U := by
-  simp [RepeatGap.radialT, Real.sqrt_sq_eq_abs, abs_of_pos hU]
+    DiskCovering.N20.Lower.Classification.RepeatGap.radialT U 0 = (1-U)/U := by
+  simp [DiskCovering.N20.Lower.Classification.RepeatGap.radialT, Real.sqrt_sq_eq_abs, abs_of_pos hU]
 
 theorem point_sound {U : ℚ} {c : PointCertificate}
     (hc : checkPoint U c = true) :
@@ -216,7 +154,7 @@ theorem point_sound {U : ℚ} {c : PointCertificate}
     have hlow : (U : ℝ)/(1-2*(U : ℝ)) <
         ((sinTurnBounds (c.upper/2)).1 : ℝ) := by exact_mod_cast hbranch
     have hUone : (1 : ℝ)-2*(U : ℝ) ≠ 0 := by linarith
-    have he : 1/(RepeatGap.radialT (U : ℝ) (c.argument : ℝ)-1) =
+    have he : 1/(DiskCovering.N20.Lower.Classification.RepeatGap.radialT (U : ℝ) (c.argument : ℝ)-1) =
         (U : ℝ)/(1-2*(U : ℝ)) := by
       rw [ha, Rat.cast_zero, radialT_zero _ hU0R]
       field_simp [hU0R.ne',hUone]
@@ -235,11 +173,11 @@ theorem point_sound {U : ℚ} {c : PointCertificate}
       exact (cos_pi_enclosed c.argument ha0 (by linarith)).2.trans_lt htop
     have hrad := radial_lower hU0R hUR ha0R ha1R hsR hv0R hv2R hcosR
     have hden : 0 < (c.radial : ℝ)-(U : ℝ) := by linarith
-    have hT := RepeatGap.radialT_gt_two hU0R hUR ha0R hphysical
-    have hdenT : 0 < RepeatGap.radialT (U : ℝ) (c.argument : ℝ)-1 := by linarith
+    have hT := DiskCovering.N20.Lower.Classification.RepeatGap.radialT_gt_two hU0R hUR ha0R hphysical
+    have hdenT : 0 < DiskCovering.N20.Lower.Classification.RepeatGap.radialT (U : ℝ) (c.argument : ℝ)-1 := by linarith
     have hquotR : (U : ℝ)/((c.radial : ℝ)-(U : ℝ)) <
         ((sinTurnBounds (c.upper/2)).1 : ℝ) := by exact_mod_cast hquot
-    have hsmall : 1/(RepeatGap.radialT (U : ℝ) (c.argument : ℝ)-1) <
+    have hsmall : 1/(DiskCovering.N20.Lower.Classification.RepeatGap.radialT (U : ℝ) (c.argument : ℝ)-1) <
         (U : ℝ)/((c.radial : ℝ)-(U : ℝ)) := by
       apply (div_lt_div_iff₀ hdenT hden).2
       nlinarith only [hrad]
@@ -272,7 +210,7 @@ theorem zeroG_sound {U bound : ℚ} (hc : checkZeroG U bound = true) :
   have ht : Real.pi*(bound : ℝ) ∈ Set.Icc (-(Real.pi/2)) (Real.pi/2) := by
     constructor <;> nlinarith [Real.pi_pos]
   have ha := (Real.arcsin_lt_iff_lt_sin harg ht).2 hs
-  have he : 2/RepeatGap.radialT (U : ℝ) 0 = 2*(U : ℝ)/(1-(U : ℝ)) := by
+  have he : 2/DiskCovering.N20.Lower.Classification.RepeatGap.radialT (U : ℝ) 0 = 2*(U : ℝ)/(1-(U : ℝ)) := by
     rw [radialT_zero _ hU0R]
     field_simp [hU0R.ne',hden.ne']
   unfold G
@@ -316,4 +254,4 @@ theorem actual_sound (c : PointCertificate) (hc : c ∈ actual) :
 theorem actual_zeroG : G radiusUpper 0 < (gZeroUpper : ℝ) :=
   zeroG_sound (Bool.and_eq_true_iff.mp actual_check).2
 
-end DiskCovering.N20.Classification.CapacityPoints
+end DiskCovering.N20.Lower.Classification.CapacityPoints

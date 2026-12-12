@@ -8,10 +8,14 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length length_nonneg length_sq length_vsub_triangle sqDist_eq sqDist_pos sqNorm unitDisk_iff vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
+open Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
 
-open UnitDiskVoronoi VoronoiNeighborCircle InteriorVoronoiDegree RelativeBoundaryAngle
-open PolarChordDistance HarmonicCircleMass TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiNeighborCircle Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Wheel.RelativeBoundaryAngle
+open Geometry.Wheel.PolarChordDistance Geometry.Circle.HarmonicCircleMass Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -113,15 +117,15 @@ theorem neighbor_mass {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   let S := scaledSite D.center
   let X := S z
   let v := fun i => vsub (S i) X
-  let p := fun i => DiskRayCone.phase (v i)
+  let p := fun i => Geometry.CentralPatch.DiskRayCone.phase (v i)
   let a := fun i => Real.arccos (length (v i)/2)
   have hp (i : Fin D.m) : p i∈Set.Icc (0:ℝ) (2*Real.pi) :=
-    ⟨(DiskRayCone.phase_mem _).1,(DiskRayCone.phase_mem _).2.le⟩
+    ⟨(Geometry.CentralPatch.DiskRayCone.phase_mem _).1,(Geometry.CentralPatch.DiskRayCone.phase_mem _).2.le⟩
   have hs (i : Fin D.m) (hi : i∈neighbors D.center z) : 0<length (v i) ∧ length (v i)≤2 :=
     neighbor_distance D cap hi
   have rep (i : Fin D.m) (hi : i∈neighbors D.center z) :
-      v i=polarPoint (length (v i)) (p i) := DiskRayCone.phase_rep _ (hs i hi).1
-  have cov := WeightedCircularCaps.total_le_sum_caps (neighbors D.center z) p a
+      v i=polarPoint (length (v i)) (p i) := Geometry.CentralPatch.DiskRayCone.phase_rep _ (hs i hi).1
+  have cov := Geometry.Circle.WeightedCircularCaps.total_le_sum_caps (neighbors D.center z) p a
     (primitive b u X) (period:=2*Real.pi) (total:=2*Real.pi)
     (by positivity) (primitive_monotone hu hh hx positive) (primitive_period b u X)
     (fun i _ => hp i) (fun i _ => ⟨Real.arccos_nonneg _,by
@@ -153,4 +157,4 @@ theorem neighbor_mass {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   linarith only [cov]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

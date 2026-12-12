@@ -1,9 +1,13 @@
 module
 
-public import DiskCovering.N11.Root.ExactRoot
+public import DiskCovering.N11.Root.Isolation
 import Mathlib.Tactic.NormNum
 
 namespace DiskCovering.N11
+open Root (denominator lower lowerNumerator radius radius_in_interval radius_positive upper upperNumerator)
+
+/-- Positivity of the optimal covering radius. -/
+public theorem radius_pos : 0 < radius := radius_positive
 
 /-- Closed bounds for the optimal radius with the exact atlas endpoints. -/
 public theorem radius_bounds :

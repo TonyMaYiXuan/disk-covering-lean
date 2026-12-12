@@ -20,7 +20,7 @@ or differentiated. The estimates below even hold without T < 1.
 
 -/
 
-namespace DiskCovering.AnchoredTaylor
+namespace DiskCovering.Energy.Analytic.AnchoredTaylor
 
 open Set
 open scoped BigOperators
@@ -83,11 +83,11 @@ estimate. Only the supplied absolute displacement bound is used. -/
 theorem cosine_remainder_bounds {T t : ℝ} (hT : |t| ≤ T) :
     (1 - T ^ 2 / 12) * t ^ 2 ≤ 2 * (1 - Real.cos t) ∧
       2 * (1 - Real.cos t) ≤ t ^ 2 := by
-  have h4 := TrigonometricCubic.cosine_error 0 t
-  have h2 := TrigonometricQuadratic.affine_error 0 t
-  simp only [zero_add, TrigonometricCubic.cosine, Real.cos_zero,
+  have h4 := DiskCovering.Energy.Analytic.TrigonometricCubic.cosine_error 0 t
+  have h2 := DiskCovering.Energy.Analytic.TrigonometricQuadratic.affine_error 0 t
+  simp only [zero_add, DiskCovering.Energy.Analytic.TrigonometricCubic.cosine, Real.cos_zero,
     Real.sin_zero, one_mul, zero_mul, sub_zero] at h4
-  simp only [zero_add, TrigonometricQuadratic.affine, Real.cos_zero,
+  simp only [zero_add, DiskCovering.Energy.Analytic.TrigonometricQuadratic.affine, Real.cos_zero,
     Real.sin_zero, zero_mul, sub_zero] at h2
   have hAbs4 : |t| ^ 4 = t ^ 4 := by
     calc
@@ -221,4 +221,4 @@ theorem energy_lower_of_pair_support {E : Type*} [Fintype E]
   linarith
 
 end
-end DiskCovering.AnchoredTaylor
+end DiskCovering.Energy.Analytic.AnchoredTaylor

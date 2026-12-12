@@ -7,7 +7,7 @@ public import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
-namespace DiskCovering.IntervalHorner
+namespace DiskCovering.Exact.Interval.IntervalHorner
 
 /-- Integer coefficients in ascending order. -/
 def eval : List ℤ → ℝ → ℝ
@@ -150,4 +150,4 @@ theorem check_sound {D L U : ℤ} (hD : 0 < D)
         simpa only [check, Bool.and_eq_true, decide_eq_true_eq] using h
       exact step_sound hD hc.1 hx (ih t rest hc.2)
 
-end DiskCovering.IntervalHorner
+end DiskCovering.Exact.Interval.IntervalHorner

@@ -16,9 +16,10 @@ This proof treats the degenerate d=3 endpoint directly; it uses no sampled
 maximization, derivative oracle, or unproved lens-envelope premise.
 -/
 
-namespace DiskCovering.MarkedLensCone
+namespace DiskCovering.Geometry.CentralPatch.MarkedLensCone
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length length_le_of_sq_le sqNorm vsub)
 
-open PolarChordDistance RelativeBoundaryAngle DiskRayCone UnitDiskVoronoi
+open Wheel.PolarChordDistance Wheel.RelativeBoundaryAngle DiskCovering.Geometry.CentralPatch.DiskRayCone DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 def coneCos (a b : ℝ) : ℝ := (Real.sqrt 3*a-b)/4
@@ -176,7 +177,7 @@ theorem lens_direction_wedge {d a b : ℝ} {w p : Point}
     have he : sqDist (d,0) w=sqDist w (d,0) := by dsimp [sqDist]; ring
     rwa [he]
   have hpO : sqDist p (d,0) ≤ 4 := by
-    simpa using TwoDiskFiveCycle.same_disk_sqDist_le
+    simpa using Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
       (r := (1 : ℝ)) (by simpa using hpw) (by simpa using hwO')
   have hpx : 0 < p.1 := by
     dsimp [sqDist] at hpO
@@ -191,4 +192,4 @@ theorem lens_direction_wedge {d a b : ℝ} {w p : Point}
     nlinarith
 
 end
-end DiskCovering.MarkedLensCone
+end DiskCovering.Geometry.CentralPatch.MarkedLensCone

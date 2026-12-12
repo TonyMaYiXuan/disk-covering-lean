@@ -9,9 +9,11 @@ public import DiskCovering.N23.Lower.Classification.RimBridgeEnergy
 root-side and ear-side witnesses have the same two physical endpoints.
 These inequalities supplement the complete original rim budget; they do
 not replace a shallow third vertex on a rim edge by the deep site. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (shared_edge_energy)
+open DiskCovering.Geometry.Basic (dot length sqNorm vsub)
 
-open UnitDiskVoronoi VoronoiStarBudget
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -23,18 +25,18 @@ theorem r1_origin_eq_centralRoot (hz : D.centralDeep.card=1) : S.site=D.centralR
 
 theorem r1_rootDegree_eq_star (hz : D.centralDeep.card=1) :
     D.rootDegree=Fintype.card (Face D S) := by
-  change (InteriorVoronoiDegree.neighbors D.center D.centralRoot.val).card=
+  change (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center D.centralRoot.val).card=
     Fintype.card (Face D S)
   rw [←r1_origin_eq_centralRoot D S hz]
   exact (incident_card_eq_neighbor_card D.normalizedCover
-    (TwoLayerBoundaryCount.mem_interiorSites.mp S.interior)).symm
+    (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp S.interior)).symm
 
 def earChordEnergy (f : PatchFace D S) : ℝ :=
   sqDist (D.center (other f.val 0)) (D.center (other f.val 1))+
     (max (length (vsub (D.center S.site) (D.center (earVertex D S f)))-2*D.rho) 0)^2
 
 theorem ear_chord_energy (f : PatchFace D S) : earChordEnergy D S f≤4*D.rho^2 :=
-  D.shared_edge_energy f.val.val (partner D S f).val
+  (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.shared_edge_energy D) f.val.val (partner D S f).val
     (other_mem f.val 0) (other_mem f.val 1) f.val.property
     (partner_left D S f) (partner_right D S f) (earVertex_spec D S f).1
 
@@ -53,7 +55,7 @@ theorem ear_chord_direction_price (f : PatchFace D S) {e : Point} {p : ℝ}
       2*p*dot e (vsub (D.center S.site) (D.center (earVertex D S f)))-
       4*p*D.rho-p^2≤4*D.rho^2 := by
   have h := ear_chord_energy D S f
-  have hbp := SharedEdgeBridge.bridge_direction_price
+  have hbp := DiskCovering.N23.Lower.Geometry.SharedEdgeBridge.bridge_direction_price
     (s:=D.center S.site) (t:=D.center (earVertex D S f)) (r:=D.rho) he hp
   dsimp only [earChordEnergy] at h
   linarith only [h,hbp]
@@ -87,4 +89,4 @@ theorem r1_no_patch_is_eight_wheel (_hs : D.centralShell.card=8)
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

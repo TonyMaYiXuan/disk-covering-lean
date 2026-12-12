@@ -1,13 +1,13 @@
 module
 
 public import DiskCovering.N15.Lower.Classification.StrictCover
-public import DiskCovering.N15.Lower.Census.AngleTransport
-public import DiskCovering.N15.Lower.Census.ParameterDomain
+public import DiskCovering.N15.Lower.Classification.Census.AngleTransport
+public import DiskCovering.N15.Lower.Classification.Census.ParameterDomain
 public import DiskCovering.N15.Lower.Geometry.RadialBoundarySwitches
 public import DiskCovering.Geometry.Basic.Rotation
 meta import DiskCovering.N15.Lower.Classification.StrictCover
-meta import DiskCovering.N15.Lower.Census.AngleTransport
-meta import DiskCovering.N15.Lower.Census.ParameterDomain
+meta import DiskCovering.N15.Lower.Classification.Census.AngleTransport
+meta import DiskCovering.N15.Lower.Classification.Census.ParameterDomain
 meta import DiskCovering.N15.Lower.Geometry.RadialBoundarySwitches
 meta import DiskCovering.Geometry.Basic.Rotation
 
@@ -19,9 +19,10 @@ anchors are actual switches: anchor i is after owner i, and reflection
 therefore uses the predecessor source switch.  One common rotation and
 reflection transports all centers, anchors, and actual face witnesses.
 -/
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Geometry.Basic (Rotation length unitDisk_iff)
 open scoped BigOperators
-open Census UnitDiskVoronoi
+open DiskCovering.N15.Lower.Classification.Census DiskCovering.Geometry.UnitDiskVoronoi
 
 /-- The fallback is outside the valid fifteen-center model domain. -/
 def extendLabels {m : ℕ} (labels : Fin 15 ≃ Fin m) (i : ℕ) : Fin m :=
@@ -101,6 +102,7 @@ theorem angleData_spec (B : ℕ) (hB : B = 10 ∨ B = 11)
 noncomputable section
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (unitDisk_iff)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 /-- Unwrapped right endpoints of the actual owner arcs. -/
@@ -111,7 +113,7 @@ def switchTurns (i : ℕ) : ℝ :=
 
 theorem switchTurns_point (i : Fin D.boundaryCount) :
     boundaryPoint (D.switchTurns i.val) = D.cycle.switch i := by
-  simp only [switchTurns, dite_eq_left i.isLt, RadialBoundaryCycle.BoundaryCycle.switch]
+  simp only [switchTurns, dite_eq_left i.isLt, DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch]
   rfl
 
 /-- Each actual switch belongs to both consecutive actual owners, and the
@@ -161,9 +163,10 @@ theorem switchTurns_gap (i : Fin D.boundaryCount) :
 end ActualBoundaryData
 
 namespace CombinatorialNormalForm
+open DiskCovering.Geometry.Basic (Rotation length)
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} (N : CombinatorialNormalForm D)
 
-def model : Model := Census.model N.B N.parameters
+def model : Model := DiskCovering.N15.Lower.Classification.Census.model N.B N.parameters
 
 theorem model_valid : N.model.Valid := generated_model_valid N.B N.parameters N.parameters_valid
 
@@ -225,7 +228,7 @@ def turns : ℕ → ℝ := reindexedTurns N.B N.transport D.switchTurns
 theorem points_sqDist (i j : ℕ) :
     sqDist (N.points i) (N.points j) = sqDist (N.sourcePoint i) (N.sourcePoint j) := by
   unfold points
-  rw [Rotation.sqDist_apply, reflectPoint_sqDist]
+  rw [DiskCovering.Geometry.Basic.Rotation.sqDist_apply, reflectPoint_sqDist]
 
 theorem turns_zero : N.turns 0 = 0 :=
   reindexed_zero N.B N.transport D.switchTurns (N.back_lt 0 N.B_pos)
@@ -328,8 +331,8 @@ theorem source_boundary_rods (i : ℕ) (hi : i < N.B) :
   have hrods := D.switch_rods k
   cases href : N.reflected with
   | false =>
-    have hs : Census.dihedral N.B N.shift.val N.reflected i = N.transport.backward i ∧
-        Census.dihedral N.B N.shift.val N.reflected ((i + 1) % N.B) =
+    have hs : DiskCovering.N15.Lower.Classification.Census.dihedral N.B N.shift.val N.reflected i = N.transport.backward i ∧
+        DiskCovering.N15.Lower.Classification.Census.dihedral N.B N.shift.val N.reflected ((i + 1) % N.B) =
           (N.transport.backward i + 1) % N.B := by
       simpa only [href, Bool.false_eq_true, ite_false, a, transport] using hspec
     have hidx₁ : Fin.cast N.boundary_count (dihedralIndex N.B N.shift N.reflected a) = k := by
@@ -338,7 +341,7 @@ theorem source_boundary_rods (i : ℕ) (hi : i < N.B) :
     have hidx₂ : Fin.cast N.boundary_count (dihedralIndex N.B N.shift N.reflected b) =
         D.cycle.next k := by
       apply Fin.ext
-      change Census.dihedral N.B N.shift.val N.reflected ((i + 1) % N.B) =
+      change DiskCovering.N15.Lower.Classification.Census.dihedral N.B N.shift.val N.reflected ((i + 1) % N.B) =
         (N.transport.backward i + 1) % D.boundaryCount
       rw [← N.boundary_count]
       exact hs.2
@@ -346,14 +349,14 @@ theorem source_boundary_rods (i : ℕ) (hi : i < N.B) :
     rw [hidx₂] at hout₂
     simpa only [a, b, hout₁, hout₂] using hrods
   | true =>
-    have hs : Census.dihedral N.B N.shift.val N.reflected i =
+    have hs : DiskCovering.N15.Lower.Classification.Census.dihedral N.B N.shift.val N.reflected i =
           (N.transport.backward i + 1) % N.B ∧
-        Census.dihedral N.B N.shift.val N.reflected ((i + 1) % N.B) = N.transport.backward i := by
+        DiskCovering.N15.Lower.Classification.Census.dihedral N.B N.shift.val N.reflected ((i + 1) % N.B) = N.transport.backward i := by
       simpa only [href, ite_true, a, transport] using hspec
     have hidx₁ : Fin.cast N.boundary_count (dihedralIndex N.B N.shift N.reflected a) =
         D.cycle.next k := by
       apply Fin.ext
-      change Census.dihedral N.B N.shift.val N.reflected i =
+      change DiskCovering.N15.Lower.Classification.Census.dihedral N.B N.shift.val N.reflected i =
         (N.transport.backward i + 1) % D.boundaryCount
       rw [← N.boundary_count]
       exact hs.1
@@ -373,7 +376,7 @@ theorem source_face_rods (j : Fin N.model.faces.length) (v : ℕ)
   have hf := List.get_mem N.model.faces j
   have hvlt : v < 15 := (N.model_valid.2.2.2 _ hf).2 v hv
   have hset : v ∈ (N.model.faces.get j).vertexSet := by
-    simpa [Face.vertexSet, Face.vertices] using hv
+    simpa [DiskCovering.N15.Lower.Classification.Face.vertexSet, DiskCovering.N15.Lower.Classification.Face.vertices] using hv
   have hactual : extendLabels N.labels v ∈ (N.faceSource j).val := by
     rw [N.faceSource_val]
     exact Finset.mem_image.mpr ⟨v, hset, rfl⟩
@@ -383,7 +386,7 @@ theorem source_face_rods (j : Fin N.model.faces.length) (v : ℕ)
 /-- The append/zipIdx interpretation of every literal model rod. -/
 theorem source_rods : RodBounds N.model N.sourcePoint ρ := by
   intro e he
-  simp only [Model.rods, List.mem_append] at he
+  simp only [DiskCovering.N15.Lower.Classification.Model.rods, List.mem_append] at he
   rcases he with (h | h) | h
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp h
     exact (N.source_boundary_rods i (List.mem_range.mp hi)).1
@@ -398,7 +401,7 @@ theorem source_rods : RodBounds N.model N.sourcePoint ρ := by
     have hget : N.model.faces.get jj = f ∧ jj.val = j := by
       simpa [jj] using hidx
     have hv' : v ∈ (N.model.faces.get jj).vertices := by rw [hget.1]; exact hv
-    simpa only [hget.2, model, Census.model] using N.source_face_rods jj v hv'
+    simpa only [hget.2, model, DiskCovering.N15.Lower.Classification.Census.model] using N.source_face_rods jj v hv'
 
 theorem points_rods : RodBounds N.model N.points ρ := by
   intro e he
@@ -427,4 +430,4 @@ theorem realization_face_witnesses (hρ : ρ < radiusMajorant)
 
 end CombinatorialNormalForm
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

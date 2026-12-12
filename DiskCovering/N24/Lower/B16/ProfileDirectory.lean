@@ -4,8 +4,9 @@ public import DiskCovering.N24.Lower.B16.RoutedFans
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.ProfileDirectory
-open Profile RoutedFans
+namespace DiskCovering.N24.Lower.B16.ProfileDirectory
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B16.Profile DiskCovering.N24.Lower.B16.RoutedFans
 
 /-- All bounded compositions in actual fan order. -/
 def comps : ℕ → ℕ → ℕ → List (List ℕ)
@@ -43,12 +44,12 @@ theorem keys_complete {e : ℕ} (t y : List ℕ) (lt : t.length=7) (ly : y.lengt
   rw [ly,sy] at hy
   exact List.mem_flatMap.mpr ⟨t,ht,List.mem_map.mpr ⟨y,List.mem_filter.mpr ⟨hy,bounded⟩,rfl⟩⟩
 
-def outcome (f : Family) (r : Row) : Prop := Profile.check f r=true ∧
+def outcome (f : Family) (r : Row) : Prop := DiskCovering.N24.Lower.B16.Profile.check f r=true ∧
   (r.priceID=0 → ∀ k,k<width f r → ∃ a t,terminal a.kind a.row=some t ∧ Fits f r k a t)
 
 def familyFacts (f : Family) (rs : List Row) : Prop := ∀ r∈rs,outcome f r
 
-theorem localFacts {f rs} (ok : rs.all (Profile.check f)=true)
+theorem localFacts {f rs} (ok : rs.all (DiskCovering.N24.Lower.B16.Profile.check f)=true)
     (h : ∀ p∈rs,p.priceID=0 → ∀ k,k<width f p → ∃ a t,terminal a.kind a.row=some t ∧ Fits f p k a t) :
     familyFacts f rs := fun r hr=>⟨List.all_eq_true.mp ok r hr,h r hr⟩
 
@@ -66,4 +67,4 @@ theorem locate {f rows} (facts : familyFacts f rows)
   obtain ⟨r,hr,eq⟩:=List.mem_map.mp member
   refine ⟨r,congrArg Prod.fst eq,congrArg Prod.snd eq,facts r hr⟩
 
-end DiskCovering.N24.B16.ProfileDirectory
+end DiskCovering.N24.Lower.B16.ProfileDirectory

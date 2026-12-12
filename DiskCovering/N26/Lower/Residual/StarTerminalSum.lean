@@ -4,14 +4,17 @@ public import DiskCovering.N26.Lower.Residual.StarTerminalData
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Terminal
+namespace DiskCovering.N26.Lower.Residual.Star.Terminal
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (blend length length_nonneg length_sq)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle HarmonicCircleMass Envelope Six ShellTurns RepeatArc GroupCircle
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.RepeatArc DiskCovering.N26.Lower.Residual.Star.GroupCircle
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def position {z : Fin D.m} (hz : deepSites D.center={z}) (o : Fin D.B) (mid : Fin C.cycle.length)
     (hn : nearFlag C z mid=true) (j : Fin C.cycle.length) (d : Bool) : Position :=
@@ -38,7 +41,7 @@ theorem charged (r : Tariff) {z : Fin D.m} (hz : deepSites D.center={z}) (o : Fi
   let s := position C hz o mid hn j d
   have mass : r.base.star s.toAssociation=r.base.mass (D:=D) z (C.cycle.vertex k) := by
     change (if nearFlag C z k then _ else _)=_
-    simp only [Row.mass,nearFlag,decide_eq_true_eq]
+    simp only [Six.Row.mass,nearFlag,decide_eq_true_eq]
     split_ifs
     · rw [←length_sq (scaledSite D.center z)]
       rfl
@@ -59,7 +62,7 @@ theorem charged (r : Tariff) {z : Fin D.m} (hz : deepSites D.center={z}) (o : Fi
   rw [rep,guard,cm,op,rad,sw,sx]
   change _=r.factor C o j*angle (witness C j) (site C k)+(r.mix:ℝ)*angleCharge C o mid j d+
     r.extra C z o k+owns C o mid j d*r.ownerCost C z o j
-  simp only [Price.factor,Price.extra,Row.charge,Price.outside,owns,angleCharge,Tariff.ownerCost,term]
+  simp only [GroupCircle.Price.factor,GroupCircle.Price.extra,Six.Row.charge,GroupCircle.Price.outside,owns,angleCharge,Tariff.ownerCost,term]
   by_cases label : ownerLabel C j=o
   · have tag : flag C o j=true := decide_eq_true label
     have marked : guarded (flag C o) (shellSlot C j d)=true := by
@@ -95,7 +98,7 @@ private theorem two (f : Fin C.cycle.length → ℝ) {p i : Fin C.cycle.length} 
   simp_rw [split]
   simp only [Finset.sum_add_distrib,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
 
-theorem exclude (A : ActualCentral.Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=17)
+theorem exclude (A : Classification.ActualCentral.Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=17)
     {z : Fin D.m} (hz : deepSites D.center={z})
     (shell : Finset.univ.image C.cycle.vertex=shellSites D.center)
     (degree : (neighbors D.center z).card=7) (seven : (used (ownerLabel C)).card=7) : False := by
@@ -197,7 +200,7 @@ theorem exclude (A : ActualCentral.Frame D.center D.rho D.boundary) (hm : D.m=26
     change _≤(1-(r.mix:ℝ))*(∑ j,endpointTotal C j) at ep
     have step (j : Fin C.cycle.length) : r.factor C o j*endpointTotal C j=
         (r.mix:ℝ)*(if j=p ∨ j=i then 0 else endpointTotal C j)+(1-(r.mix:ℝ))*endpointTotal C j := by
-      dsimp [Price.factor]
+      dsimp [GroupCircle.Price.factor]
       by_cases h : O j=o
       · simp [show ownerLabel C j=o from h,(tags j).mp h]
       · simp [show ownerLabel C j≠o from h,mt (tags j).mpr h]; ring
@@ -246,21 +249,21 @@ theorem exclude (A : ActualCentral.Frame D.center D.rho D.boundary) (hm : D.m=26
       _ = _ := by simp [Finset.card_sdiff_of_subset (Finset.subset_univ (used O)),O,seven,hb]
   have owners := Finset.sum_sdiff (f:=pc) (Finset.subset_univ (used O))
   have extra : (∑ j,r.extra C z o j)=(∑ j,r.base.charge C z j)+(r.group:ℝ)*∑ j,r.outside C z o j := by
-    simp [Price.extra,Finset.sum_add_distrib,Finset.mul_sum]
+    simp [GroupCircle.Price.extra,Finset.sum_add_distrib,Finset.mul_sum]
   rw [extra] at sum
   have enough := mul_le_mul_of_nonneg_left group ν
   change _≤(∑ u,pc u)+_ at base
   have wp : (0:ℝ)≤∑ i,(r.base.w i:ℝ) := Finset.sum_nonneg (fun i _ => by exact_mod_cast good.1.2.2.2.2.2.2.1 i)
   have pp : (0:ℝ)≤r.base.p := by exact_mod_cast good.1.2.2.2.2.1
   have mp : (0:ℝ)≤r.base.μ := by exact_mod_cast good.1.2.2.2.2.2.1
-  have tp : 0≤(r.base.total:ℝ)+(r.group:ℝ) := by unfold Row.total; push_cast; linarith only [wp,pp,mp,ν]
-  have g : (r.ceiling a b i:ℝ)<(Row.piLo:ℝ)*((r.base.total:ℝ)+(r.group:ℝ)) := by exact_mod_cast gap
+  have tp : 0≤(r.base.total:ℝ)+(r.group:ℝ) := by unfold Six.Row.total; push_cast; linarith only [wp,pp,mp,ν]
+  have g : (r.ceiling a b i:ℝ)<(Six.Row.piLo:ℝ)*((r.base.total:ℝ)+(r.group:ℝ)) := by exact_mod_cast gap
   have fin := g.trans_le (mul_le_mul_of_nonneg_right
-    (show (Row.piLo:ℝ)≤Real.pi by norm_num [Row.piLo]; linarith only [Real.pi_gt_d20]) tp)
-  unfold Tariff.ceiling Row.total at fin
+    (show (Six.Row.piLo:ℝ)≤Real.pi by norm_num [Six.Row.piLo]; linarith only [Real.pi_gt_d20]) tp)
+  unfold Tariff.ceiling Six.Row.total at fin
   push_cast at fin
   rw [Finset.sum_add_distrib] at fin
   nlinarith only [blend,sum,un,owners,base,enough,fin]
 
 end
-end DiskCovering.N26.Residual.Star.Terminal
+end DiskCovering.N26.Lower.Residual.Star.Terminal

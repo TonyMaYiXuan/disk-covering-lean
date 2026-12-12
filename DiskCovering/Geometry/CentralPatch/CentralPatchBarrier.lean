@@ -13,10 +13,13 @@ Constructing these graph cuts for the canonical central block is a separate
 finite graph theorem; this file does not assert that construction implicitly.
 -/
 
-namespace DiskCovering.CentralPatchBarrier
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchBarrier
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le restrictCenters sqNorm sqNorm_scale vadd vsmul vsub)
+open DiskCovering.Geometry.Radial (radialProjectionAt radialProjectionAt_nonexpansive radialProjectionAt_ray)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount StarBoundaryCover
-open CutBranchReplacement
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.StarBoundaryCover
+open DiskCovering.Geometry.CentralPatch.CutBranchReplacement
 open scoped Classical
 noncomputable section
 
@@ -144,10 +147,10 @@ theorem projected_circle_cover {n : ℕ} [NeZero n] {c : Fin n → Point}
     rw [sqNorm_scale,hu,mul_one] at hn
     norm_num [sqNorm] at hn
     nlinarith [sq_pos_of_pos hL0]
-  obtain ⟨t,ht,hfront⟩ := StarBoundaryCover.ray_frontier
+  obtain ⟨t,ht,hfront⟩ := DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray_frontier
     (region_compact D r hL0.le) (0,0) (vsmul L u) hxR hne
-  have he : StarBoundaryCover.ray (0,0) (vsmul L u) t=vsmul (t*L) u := by
-    ext <;> dsimp [StarBoundaryCover.ray,vsub,vadd,vsmul] <;> ring
+  have he : DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray (0,0) (vsmul L u) t=vsmul (t*L) u := by
+    ext <;> dsimp [DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray,vsub,vadd,vsmul] <;> ring
   rw [he] at hfront
   obtain ⟨i,hi,hd⟩ := frontier_covered D hc hL0.le hfront
   have htL : L≤t*L := by nlinarith
@@ -169,7 +172,7 @@ theorem seven_block_shell {n : ℕ} [NeZero n] {c : Fin n → Point}
     (hsmall : 4*(r/L)^2<431/500) : 7≤D.blockShell.card := by
   let centers : Fin D.blockShell.card → Point := fun j =>
     vsmul (1/L) (radialProjectionAt L (restrictCenters c D.blockShell j))
-  apply CircleSampleCount.seven_le_of_circle_cover centers hsmall
+  apply Circle.CircleSampleCount.seven_le_of_circle_cover centers hsmall
   intro u hu
   obtain ⟨i,hi,hui⟩ := projected_circle_cover D hc hL0 hL1 hmargin hshell u hu
   let j : Fin D.blockShell.card := D.blockShell.equivFin ⟨i,hi⟩
@@ -178,4 +181,4 @@ theorem seven_block_shell {n : ℕ} [NeZero n] {c : Fin n → Point}
 
 
 end
-end DiskCovering.CentralPatchBarrier
+end DiskCovering.Geometry.CentralPatch.CentralPatchBarrier

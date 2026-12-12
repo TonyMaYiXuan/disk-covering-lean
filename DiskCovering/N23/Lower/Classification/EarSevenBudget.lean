@@ -10,10 +10,12 @@ public import DiskCovering.N23.Lower.Geometry.EarNoPatchPairPrice
 zero, one and three patch faces and exclude two nonadjacent patch faces.
 The remaining output names two adjacent actual patch faces at a degree
 five origin star; it is not declared an impossible branch. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiStarBudget SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 
@@ -57,7 +59,7 @@ theorem patchEnds_card_le_one (hp : Fintype.card (PatchFace D S) ≤ 1) (f : Fac
   exact mate_face_injective D S f (congrArg Subtype.val he)
 
 theorem normal_patch_four : 4 ≤ Fintype.card (NormalFace D S)+Fintype.card (PatchFace D S) := by
-  have hd := InteriorVoronoiDegree.interior_degree_at_least_four D.normalizedCover
+  have hd := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_degree_at_least_four D.normalizedCover
     D.prepared.private_points S.site (mem_interiorSites.mp S.interior)
   have hc := incident_card_eq_neighbor_card D.normalizedCover (mem_interiorSites.mp S.interior)
   have hs := Fintype.card_congr (faceSplit D S)
@@ -78,14 +80,14 @@ theorem envelope_capacity (hz : ShellNeighbors D S) {η : ℝ}
     edgeView D S f ≤ envelopeValue D S hz η f+η*edgePhase D S f := by
   by_cases hn : normal D S f
   · have h := normal_capacity D S ⟨f,hn⟩
-    have he := Geometry.EarCurvature.pricedEnvelope_maximum .E
+    have he := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
       (D.physical_arc (D.supportOwner (normalIndex D S f hn))) hη (edgePhase_mem D S f)
     simp only [envelopeValue,ite_eq_left hn,normal_portArc D S hz f hn 0]
     linarith only [h,he]
   · have h := paired_patch_capacity D S hz f
-    have h₀ := Geometry.EarCurvature.pricedEnvelope_maximum .J
+    have h₀ := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .J
       (pairedArc_mem D S hz (f,0)) hη (edgePhase_mem D S f)
-    have h₁ := Geometry.EarCurvature.pricedEnvelope_maximum .J
+    have h₁ := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .J
       (pairedArc_mem D S hz (f,1)) hη (edgePhase_mem D S f)
     simp only [envelopeValue,ite_eq_right hn,Fin.sum_univ_two]
     linarith only [h,h₀,h₁]
@@ -103,7 +105,7 @@ theorem envelope_demand (hz : ShellNeighbors D S) {η : ℝ}
 theorem port_cost_sum (hz : ShellNeighbors D S) (line : ℝ → ℝ) :
     (∑ f : Face D S, if normal D S f then line (portArc D S hz (f,0)) else
       ∑ j : Fin 2, line (portArc D S hz (f,j))) =
-      ∑ c : Charge D S, line (D.arc (chargeOwner D S hz c)) := by
+      ∑ c : Charge D S, line ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)) := by
   rw [sum_faces,Fintype.sum_sum_type,Fintype.sum_prod_type]
   congr 1
   · apply Finset.sum_congr rfl
@@ -138,13 +140,13 @@ theorem no_pair_actual_budget (hz : ShellNeighbors D S)
         ((patchEnds D S f).card : ℝ)*δ := by
     simpa only [patchEnds,Finset.sum_filter,Finset.sum_div,nv,line,value,pairedArc,
       normal_portArc_shared D S hz f hf] using hpoint f hf
-  have hb := Geometry.EarNoPatchPairPrice.budget (mate D S) (mate_involutive D S)
+  have hb := DiskCovering.N23.Lower.Geometry.EarNoPatchPairPrice.budget (mate D S) (mate_involutive D S)
     (normal D S) value nv (fun f => line (portArc D S hz (f,0)))
     (fun p => line (portArc D S hz p)) δ hsym hnop hgroup
   change (∑ f : Face D S,envelopeValue D S hz η f) ≤ _ at hb
   rw [port_cost_sum D S hz line] at hb
   have hp := mul_le_mul_of_nonneg_left (charged_deficit D S hz hinj) hq
-  have hc : (∑ a : Charge D S,line (D.arc (chargeOwner D S hz a))) ≤
+  have hc : (∑ a : Charge D S,line ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz a))) ≤
       (Fintype.card (Charge D S) : ℝ)*c+q*((D.B : ℝ)*(gapCap : ℝ)-1) := by
     dsimp only [line]
     simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,← Finset.mul_sum]
@@ -167,53 +169,53 @@ theorem b14_support_injective (hB : D.B=14) (hs : D.centralShell.card=7) :
 
 theorem zero_or_one_patch_budget (hz : ShellNeighbors D S) (hinj : Function.Injective D.supportOwner)
     (hp : Fintype.card (PatchFace D S) ≤ 1) :
-    1 ≤ (Fintype.card (Charge D S) : ℝ)*(Geometry.EarSevenPriceInput.cost1 : ℝ)+
-      (Geometry.EarSevenPriceInput.price1 : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1)+
-      2*(Geometry.EarSevenPriceInput.eta1 : ℝ)-
-      2*(Fintype.card (PatchFace D S) : ℝ)*Geometry.EarSevenPrice.delta1 := by
+    1 ≤ (Fintype.card (Charge D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost1 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1 : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1)+
+      2*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1 : ℝ)-
+      2*(Fintype.card (PatchFace D S) : ℝ)*DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta1 := by
   apply no_pair_actual_budget D S hz hinj
-    (by norm_num [Geometry.EarSevenPriceInput.eta1])
-    (by norm_num [Geometry.EarSevenPriceInput.price1]) (noPatchPairs_of_card_le_one D S hp)
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1])
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1]) (noPatchPairs_of_card_le_one D S hp)
   intro f hf
-  have h := Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hz (f,0))
+  have h := DiskCovering.N23.Lower.Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hz (f,0))
     (fun j => portArc D S hz (mate D S (f,j))) (fun j => portArc_mem D S hz _)
     (patchEnds D S f) (patchEnds_card_le_one D S hp f)
-  simpa only [Geometry.EarSevenPrice.E1,Geometry.EarSevenPrice.J1,
-    Geometry.EarSevenPrice.line1,Finset.sum_div] using h
+  simpa only [DiskCovering.N23.Lower.Geometry.EarSevenPrice.E1,DiskCovering.N23.Lower.Geometry.EarSevenPrice.J1,
+    DiskCovering.N23.Lower.Geometry.EarSevenPrice.line1,Finset.sum_div] using h
 
 theorem two_nonadjacent_patch_budget (hz : ShellNeighbors D S) (hinj : Function.Injective D.supportOwner)
     (hnop : noPatchPairs D S) :
-    1 ≤ (Fintype.card (Charge D S) : ℝ)*(Geometry.EarSevenPriceInput.cost2 : ℝ)+
-      (Geometry.EarSevenPriceInput.price2 : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1)+
-      2*(Geometry.EarSevenPriceInput.eta2 : ℝ)-
-      2*(Fintype.card (PatchFace D S) : ℝ)*Geometry.EarSevenPrice.delta2 := by
+    1 ≤ (Fintype.card (Charge D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost2 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price2 : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1)+
+      2*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta2 : ℝ)-
+      2*(Fintype.card (PatchFace D S) : ℝ)*DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta2 := by
   apply no_pair_actual_budget D S hz hinj
-    (by norm_num [Geometry.EarSevenPriceInput.eta2])
-    (by norm_num [Geometry.EarSevenPriceInput.price2]) hnop
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta2])
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price2]) hnop
   intro f hf
-  have h := Geometry.EarSevenPrice.normal_ends2 (portArc_mem D S hz (f,0))
+  have h := DiskCovering.N23.Lower.Geometry.EarSevenPrice.normal_ends2 (portArc_mem D S hz (f,0))
     (fun j => portArc D S hz (mate D S (f,j))) (fun j => portArc_mem D S hz _)
     (patchEnds D S f)
-  simpa only [Geometry.EarSevenPrice.E2,Geometry.EarSevenPrice.J2,
-    Geometry.EarSevenPrice.line2,Finset.sum_div] using h
+  simpa only [DiskCovering.N23.Lower.Geometry.EarSevenPrice.E2,DiskCovering.N23.Lower.Geometry.EarSevenPrice.J2,
+    DiskCovering.N23.Lower.Geometry.EarSevenPrice.line2,Finset.sum_div] using h
 
 def coarseCost (hz : ShellNeighbors D S) (c : Charge D S) : ℝ :=
   (match c with
-    | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-    | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*((gapCap : ℝ)-D.arc (chargeOwner D S hz c))
+    | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+    | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))
 
 theorem coarse_priced_demand (hz : ShellNeighbors D S) :
     1 ≤ ∑ c : Charge D S,coarseCost D S hz c := by
   have hn (f : NormalFace D S) : edgeView D S f.val ≤ coarseCost D S hz (.inl f) :=
     (normal_capacity D S f).trans
-      (Geometry.EarSevenPrice.normal3_bound (D.physical_arc _) (edgePhase_mem D S f.val))
+      (DiskCovering.N23.Lower.Geometry.EarSevenPrice.normal3_bound (D.physical_arc _) (edgePhase_mem D S f.val))
   have hp (f : PatchFace D S) : edgeView D S f.val ≤
       ∑ j : Fin 2,coarseCost D S hz (.inr (f,j)) := by
     have h := patch_capacity D S hz f
-    have h₀ := Geometry.EarSevenPrice.patch3_bound
+    have h₀ := DiskCovering.N23.Lower.Geometry.EarSevenPrice.patch3_bound
       (D.physical_arc (D.supportOwner (portEdge D S hz f.val 0))) (edgePhase_mem D S f.val)
-    have h₁ := Geometry.EarSevenPrice.patch3_bound
+    have h₁ := DiskCovering.N23.Lower.Geometry.EarSevenPrice.patch3_bound
       (D.physical_arc (D.supportOwner (portEdge D S hz f.val 1))) (edgePhase_mem D S f.val)
     simp only [Fin.sum_univ_two,coarseCost,chargeOwner,chargeEdge]
     linarith only [h,h₀,h₁]
@@ -225,18 +227,18 @@ theorem coarse_priced_demand (hz : ShellNeighbors D S) :
   linarith only [hd,hN,hP]
 
 theorem coarse_actual_budget (hz : ShellNeighbors D S) (hinj : Function.Injective D.supportOwner) :
-    1 ≤ (Fintype.card (NormalFace D S) : ℝ)*(Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1) := by
+    1 ≤ (Fintype.card (NormalFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1) := by
   have h := coarse_priced_demand D S hz
   have hp := mul_le_mul_of_nonneg_left (charged_deficit D S hz hinj)
-    (by norm_num [Geometry.EarSevenPriceInput.price3] : (0 : ℝ) ≤ (Geometry.EarSevenPriceInput.price3 : ℝ))
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3] : (0 : ℝ) ≤ (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ))
   simp only [coarseCost,Finset.sum_add_distrib,← Finset.mul_sum] at h
   have hconst : (∑ c : Charge D S,match c with
-      | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-      | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ)) =
-      (Fintype.card (NormalFace D S) : ℝ)*(Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
+      | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+      | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)) =
+      (Fintype.card (NormalFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
     rw [Fintype.sum_sum_type,Fintype.sum_prod_type]
     simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
     ring
@@ -251,8 +253,8 @@ theorem six_charge_false (hB : D.B=14) (hz : ShellNeighbors D S)
     exact_mod_cast (show Fintype.card (NormalFace D S)+2*Fintype.card (PatchFace D S) ≤ 6 by omega)
   have hp : (0 : ℝ) ≤ (Fintype.card (PatchFace D S) : ℝ) := by positivity
   rw [hB] at h
-  norm_num only [Geometry.EarSevenPriceInput.normalCost3,Geometry.EarSevenPriceInput.patchCost3,
-    Geometry.EarSevenPriceInput.price3,gapCap] at h
+  norm_num only [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap] at h
   linarith only [h,hc',hp]
 
 /-- The only seven-shell origin star without a deep neighbor that this
@@ -279,22 +281,22 @@ theorem b14_seven_shell_no_deep_neighbor_residual (hB : D.B=14)
     · have h := zero_or_one_patch_budget D S hz hinj (by omega)
       rw [h7,h0,hB] at h
       norm_num only [Nat.cast_ofNat,zero_mul,sub_zero] at h
-      linarith only [h,Geometry.EarSevenPrice.no_patch_budget]
+      linarith only [h,DiskCovering.N23.Lower.Geometry.EarSevenPrice.no_patch_budget]
     · have h := zero_or_one_patch_budget D S hz hinj (by omega)
       rw [h7,h1,hB] at h
       norm_num only [Nat.cast_ofNat,mul_one] at h
-      linarith only [h,Geometry.EarSevenPrice.one_patch_budget]
+      linarith only [h,DiskCovering.N23.Lower.Geometry.EarSevenPrice.one_patch_budget]
     · have hn : Fintype.card (NormalFace D S)=1 := by omega
       have h := coarse_actual_budget D S hz hinj
       rw [hn,h3,hB] at h
       norm_num only [Nat.cast_ofNat,one_mul] at h
-      linarith only [h,Geometry.EarSevenPrice.three_patch_budget]
+      linarith only [h,DiskCovering.N23.Lower.Geometry.EarSevenPrice.three_patch_budget]
   refine ⟨by omega,hp2,?_⟩
   by_contra hnot
   have h := two_nonadjacent_patch_budget D S hz hinj (noPatchPairs_of_not_adjacent D S hnot)
   rw [h7,hp2,hB] at h
   norm_num only [Nat.cast_ofNat] at h
-  linarith only [h,Geometry.EarSevenPrice.two_patch_budget]
+  linarith only [h,DiskCovering.N23.Lower.Geometry.EarSevenPrice.two_patch_budget]
 
 theorem b14_seven_origin_residual (hB : D.B=14) (hs : D.centralShell.card=7) :
     (∃ y ∈ D.centralDeep,VoronoiAdjacent D.center S.site y) ∨
@@ -313,4 +315,4 @@ theorem b14_seven_origin_residual (hB : D.B=14) (hs : D.centralShell.card=7) :
     exact ⟨hz,b14_seven_shell_no_deep_neighbor_residual D S hB hs hz⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

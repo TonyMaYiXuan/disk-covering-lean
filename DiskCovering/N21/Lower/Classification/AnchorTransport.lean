@@ -11,10 +11,10 @@ rotation for every anchor.  The offset used in a Taylor reference cancels
 using the sum-one identity.  These statements do not assume an anchor
 embedding or assign a different rotation to each rod. -/
 
-namespace DiskCovering.N21.Classification.AnchorTransport
+namespace DiskCovering.N21.Lower.Classification.AnchorTransport
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 /-- Telescoping before a specified actual cut, including the terminal cut. -/
 theorem prefix_telescope {n : ℕ} (t : Fin (n + 1) → ℝ)
@@ -22,16 +22,16 @@ theorem prefix_telescope {n : ℕ} (t : Fin (n + 1) → ℝ)
     (∑ h : Fin n, if h.val < i.val then t h.succ - t h.castSucc else 0) =
       t i - t 0 := by
   let turn (j : ℕ) : ℝ := t ⟨min j n, by omega⟩
-  have hg (h : Fin n) : BoundaryPhase.gap n turn h =
+  have hg (h : Fin n) : Geometry.Radial.BoundaryPhase.gap n turn h =
       t h.succ - t h.castSucc := by
-    simp [BoundaryPhase.gap, turn, Fin.succ, Fin.castSucc, Fin.castAdd, Fin.castLE]
+    simp [Geometry.Radial.BoundaryPhase.gap, turn, Fin.succ, Fin.castSucc, Fin.castAdd, Fin.castLE]
   have hi : turn i.val = t i := by
     dsimp [turn]
     congr 1
     apply Fin.ext
     simp [Nat.min_eq_left (show i.val ≤ n by omega)]
   have hz : turn 0 = t 0 := by simp [turn]
-  simpa only [hg, hi, hz] using BoundaryPhase.prefix_gap n turn i.val (by omega)
+  simpa only [hg, hi, hz] using Geometry.Radial.BoundaryPhase.prefix_gap n turn i.val (by omega)
 
 /-- The number of terms before the cut is its actual integer index. -/
 theorem prefix_constant {n : ℕ} (c : ℝ) (i : Fin (n + 1)) :
@@ -108,8 +108,8 @@ theorem distances_of_common_turn {n p : ℕ}
     unfold Residual.AngleEnergy.point Residual.AngleEnergy.angle boundaryPoint
     rw [hphase k]
   rw [hp i, hp j]
-  simpa only [BoundaryPhase.rotate_to_origin] using
-    (BoundaryPhase.sqDist_rotatePoint (-(t 0))
+  simpa only [Geometry.Radial.BoundaryPhase.rotate_to_origin] using
+    (Geometry.Radial.BoundaryPhase.sqDist_rotatePoint (-(t 0))
       (boundaryPoint (t i.castSucc)) (boundaryPoint (t j.castSucc))).symm
 
 /-- This form directly consumes the base/displacement formulas of both the
@@ -138,9 +138,10 @@ theorem distances_of_affine_gaps {n p : ℕ}
   simpa only [hbase k, hdisplacement k, Rat.cast_sub, Rat.cast_mul,
     Rat.cast_natCast, hflag] using ht
 
-end DiskCovering.N21.Classification.AnchorTransport
+end DiskCovering.N21.Lower.Classification.AnchorTransport
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover
+open Geometry.Radial (RadialStrictVoronoiCover)
 
 open scoped BigOperators
 
@@ -149,35 +150,35 @@ variable {R : ℝ} (D : StrictVoronoiCover R)
 
 /-- Coordinates may use any larger certified cap, including the B12 cap. -/
 noncomputable abbrev cappedDeficit (cap : ℚ) (i : Fin D.B) : ℝ :=
-  D.arcDeficit (cap : ℝ) i
+  (Energy.Analytic.RadialStrictVoronoiCover.arcDeficit D) (cap : ℝ) i
 
 private theorem arc_lt_of_cap_le (hR : R ≤ (upperRadius : ℝ))
-    {cap : ℚ} (hcap : boundaryArcCap ≤ cap) (i : Fin D.B) : D.arc i < (cap : ℝ) :=
+    {cap : ℚ} (hcap : boundaryArcCap ≤ cap) (i : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i < (cap : ℝ) :=
   (D.arc_lt_cap hR i).trans_le (by exact_mod_cast hcap)
 
 theorem capped_slack_pos (hR : R ≤ (upperRadius : ℝ)) (cap : ℚ) (hcap : boundaryArcCap ≤ cap) :
     0 < (D.B : ℝ) * (cap : ℝ) - 1 :=
-  D.deficit_slack_pos (D.arc_lt_of_cap_le hR hcap)
+  (Energy.Analytic.RadialStrictVoronoiCover.deficit_slack_pos D) (D.arc_lt_of_cap_le hR hcap)
 
 theorem cappedDeficit_nonneg (hR : R ≤ (upperRadius : ℝ)) (cap : ℚ) (hcap : boundaryArcCap ≤ cap)
     (i : Fin D.B) : 0 ≤ D.cappedDeficit cap i :=
-  D.arcDeficit_nonneg (D.capped_slack_pos hR cap hcap)
+  (Energy.Analytic.RadialStrictVoronoiCover.arcDeficit_nonneg D) (D.capped_slack_pos hR cap hcap)
     (fun k => (D.arc_lt_of_cap_le hR hcap k).le) i
 
 theorem cappedDeficit_sum (hR : R ≤ (upperRadius : ℝ)) (cap : ℚ) (hcap : boundaryArcCap ≤ cap) :
     ∑ i, D.cappedDeficit cap i = 1 :=
-  D.arcDeficit_sum (D.capped_slack_pos hR cap hcap)
+  (Energy.Analytic.RadialStrictVoronoiCover.arcDeficit_sum D) (D.capped_slack_pos hR cap hcap)
 
 theorem cappedDeficit_le (hR : R ≤ (upperRadius : ℝ)) (cap : ℚ) (hcap : boundaryArcCap ≤ cap)
     (i : Fin D.B) :
     D.cappedDeficit cap i ≤ (cap : ℝ) / ((D.B : ℝ) * (cap : ℝ) - 1) :=
-  D.arcDeficit_le (D.capped_slack_pos hR cap hcap) i
+  (Energy.Analytic.RadialStrictVoronoiCover.arcDeficit_le D) (D.capped_slack_pos hR cap hcap) i
 
 theorem arc_from_cappedDeficit (hR : R ≤ (upperRadius : ℝ)) (cap : ℚ) (hcap : boundaryArcCap ≤ cap)
     (i : Fin D.B) :
-    D.arc i = (cap : ℝ) -
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) i = (cap : ℝ) -
       ((D.B : ℝ) * (cap : ℝ) - 1) * D.cappedDeficit cap i :=
-  D.arc_eq_of_deficit (D.capped_slack_pos hR cap hcap) i
+  (Energy.Analytic.RadialStrictVoronoiCover.arc_eq_of_deficit D) (D.capped_slack_pos hR cap hcap) i
 
 theorem actual_anchor_distances (hR : R ≤ (upperRadius : ℝ)) {p : ℕ}
     (d : Residual.AngleEnergy.Data D.B D.B p)
@@ -186,15 +187,15 @@ theorem actual_anchor_distances (hR : R ≤ (upperRadius : ℝ)) {p : ℕ}
     (hdisplacement : ∀ i h, d.displacement i h =
       offset i - ((D.B : ℚ) * cap - 1) *
         (if h.val < i.val then 1 else 0)) (i j : Fin D.B) :
-    sqDist (UnitDiskVoronoi.boundaryPoint (D.boundary.turns i.castSucc))
-      (UnitDiskVoronoi.boundaryPoint (D.boundary.turns j.castSucc)) =
+    sqDist (Geometry.UnitDiskVoronoi.boundaryPoint (D.boundary.turns i.castSucc))
+      (Geometry.UnitDiskVoronoi.boundaryPoint (D.boundary.turns j.castSucc)) =
     sqDist (Residual.AngleEnergy.point d (D.cappedDeficit cap) i)
       (Residual.AngleEnergy.point d (D.cappedDeficit cap) j) := by
-  apply AnchorTransport.distances_of_affine_gaps d D.boundary.turns cap
+  apply DiskCovering.N21.Lower.Classification.AnchorTransport.distances_of_affine_gaps d D.boundary.turns cap
     ((D.B : ℚ) * cap - 1) offset (D.cappedDeficit cap)
     (D.cappedDeficit_sum hR cap hcap) _ hbase hdisplacement i j
   intro k
-  simpa only [RadialStrictVoronoiCover.arc, Rat.cast_sub, Rat.cast_mul, Rat.cast_natCast, Rat.cast_one]
+  simpa only [Energy.Analytic.RadialStrictVoronoiCover.arc, Rat.cast_sub, Rat.cast_mul, Rat.cast_natCast, Rat.cast_one]
     using D.arc_from_cappedDeficit hR cap hcap k
 
 /-- Only a proved equality of cardinalities changes the finite coordinate
@@ -227,9 +228,9 @@ theorem indexed_anchor_distances (hR : R ≤ (upperRadius : ℝ)) {n p : ℕ} (h
     (hdisplacement : ∀ i h, d.displacement i h =
       offset i - ((n : ℚ) * cap - 1) *
         (if h.val < i.val then 1 else 0)) (i j : Fin n) :
-    sqDist (UnitDiskVoronoi.boundaryPoint
+    sqDist (Geometry.UnitDiskVoronoi.boundaryPoint
       (D.boundary.turns (Fin.cast hB.symm i).castSucc))
-      (UnitDiskVoronoi.boundaryPoint
+      (Geometry.UnitDiskVoronoi.boundaryPoint
         (D.boundary.turns (Fin.cast hB.symm j).castSucc)) =
     sqDist (Residual.AngleEnergy.point d (D.indexedDeficit hB cap) i)
       (Residual.AngleEnergy.point d (D.indexedDeficit hB cap) j) := by
@@ -240,4 +241,4 @@ theorem indexed_anchor_distances (hR : R ≤ (upperRadius : ℝ)) {n p : ℕ} (h
   simpa only [Fin.cast_refl, id_eq, hdef] using
     D.actual_anchor_distances hR d cap hcap offset hbase hdisplacement i j
 
-end DiskCovering.N21.Classification.StrictVoronoiCover
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover

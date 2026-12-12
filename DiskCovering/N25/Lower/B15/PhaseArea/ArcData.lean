@@ -4,9 +4,9 @@ public import DiskCovering.N25.Lower.B15.PhaseArea.Circle
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.PhaseArea
+namespace DiskCovering.N25.Lower.B15.PhaseArea
 
-def arcs : Fin 7→RationalArcSupport.Certificate := ![
+def arcs : Fin 7→DiskCovering.Geometry.Circle.RationalArcSupport.Certificate := ![
   ⟨(192169/5000000),(192169/5000000),(121372939/125000000),(298933049/1250000000),(9709835117/10000000000),(1/10000000000)⟩,
   ⟨(386141/5000000),(76507/1000000),(8845634573/10000000000),(1166049661/2500000000),(1773335837/2000000000),(1/10000000000)⟩,
   ⟨(770479/5000000),(76507/1000000),(5667731381/10000000000),(8238739041/10000000000),(1773335837/2000000000),(1/10000000000)⟩,
@@ -17,4 +17,4 @@ def arcs : Fin 7→RationalArcSupport.Certificate := ![
 
 def checkArcs : Bool := (List.finRange 7).all (fun k=>ArcValid k (arcs k))
 
-end DiskCovering.N25.B15.PhaseArea
+end DiskCovering.N25.Lower.B15.PhaseArea

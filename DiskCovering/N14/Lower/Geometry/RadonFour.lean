@@ -10,31 +10,32 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.FaceSides
 The only six fixed index identities are polynomial identities. No point-cloud
 sampling or combinatorial census replaces the universal geometry. -/
 
-namespace DiskCovering.RadonFour
+namespace DiskCovering.N14.Lower.Geometry.RadonFour
+open DiskCovering.Geometry.Basic (PerturbationCurve PreparedCover cross vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 def coefficient (p : Fin 4 → Point) : Fin 4 → ℝ :=
-  ![AffineSupportAlgebra.r0 (p 0) (p 1) (p 2) (p 3),
-    AffineSupportAlgebra.r1 (p 0) (p 1) (p 2) (p 3),
-    AffineSupportAlgebra.r2 (p 0) (p 1) (p 2) (p 3),
-    AffineSupportAlgebra.r3 (p 0) (p 1) (p 2) (p 3)]
+  ![DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r0 (p 0) (p 1) (p 2) (p 3),
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r1 (p 0) (p 1) (p 2) (p 3),
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r2 (p 0) (p 1) (p 2) (p 3),
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r3 (p 0) (p 1) (p 2) (p 3)]
 
 theorem sum_coefficient (p : Fin 4 → Point) : (∑ i, coefficient p i) = 0 := by
   simpa [coefficient, Fin.sum_univ_succ, add_assoc] using
-    AffineSupportAlgebra.radon_sum (p 0) (p 1) (p 2) (p 3)
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_sum (p 0) (p 1) (p 2) (p 3)
 
 theorem sum_coefficient_first (p : Fin 4 → Point) :
     (∑ i, coefficient p i * (p i).1) = 0 := by
   simpa [coefficient, Fin.sum_univ_succ, add_assoc] using
-    AffineSupportAlgebra.radon_x (p 0) (p 1) (p 2) (p 3)
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_x (p 0) (p 1) (p 2) (p 3)
 
 theorem sum_coefficient_second (p : Fin 4 → Point) :
     (∑ i, coefficient p i * (p i).2) = 0 := by
   simpa [coefficient, Fin.sum_univ_succ, add_assoc] using
-    AffineSupportAlgebra.radon_y (p 0) (p 1) (p 2) (p 3)
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_y (p 0) (p 1) (p 2) (p 3)
 
 /-- The active omitted indices cannot fill all four positions: every pair
 has the same nonzero sign, whereas all four Radon coefficients sum to zero. -/
@@ -104,16 +105,16 @@ theorem actual_coefficient_ne_zero {budget : ℕ} {ρ : ℝ}
     ∀ i, coefficient (C.center ∘ site) i ≠ 0 := by
   intro i
   fin_cases i
-  · simpa [coefficient, AffineSupportAlgebra.r0, AffineSupportAlgebra.orient2, PerturbationCurve.orientation, cross, vsub]
+  · simpa [coefficient, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r0, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2, DiskCovering.Geometry.Basic.PerturbationCurve.orientation, cross, vsub]
       using C.general_position.no_three (site 1) (site 2) (site 3)
         (hinj.ne (by decide)) (hinj.ne (by decide)) (hinj.ne (by decide))
-  · simpa [coefficient, AffineSupportAlgebra.r1, AffineSupportAlgebra.orient2, PerturbationCurve.orientation, cross, vsub]
+  · simpa [coefficient, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r1, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2, DiskCovering.Geometry.Basic.PerturbationCurve.orientation, cross, vsub]
       using neg_ne_zero.mpr (C.general_position.no_three (site 0) (site 2) (site 3)
         (hinj.ne (by decide)) (hinj.ne (by decide)) (hinj.ne (by decide)))
-  · simpa [coefficient, AffineSupportAlgebra.r2, AffineSupportAlgebra.orient2, PerturbationCurve.orientation, cross, vsub]
+  · simpa [coefficient, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r2, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2, DiskCovering.Geometry.Basic.PerturbationCurve.orientation, cross, vsub]
       using C.general_position.no_three (site 0) (site 1) (site 3)
         (hinj.ne (by decide)) (hinj.ne (by decide)) (hinj.ne (by decide))
-  · simpa [coefficient, AffineSupportAlgebra.r3, AffineSupportAlgebra.orient2, PerturbationCurve.orientation, cross, vsub]
+  · simpa [coefficient, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r3, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2, DiskCovering.Geometry.Basic.PerturbationCurve.orientation, cross, vsub]
       using neg_ne_zero.mpr (C.general_position.no_three (site 0) (site 1) (site 2)
         (hinj.ne (by decide)) (hinj.ne (by decide)) (hinj.ne (by decide)))
 
@@ -127,19 +128,19 @@ private theorem actual_product_01 {budget : ℕ} {ρ : ℝ}
   let g := faceAt C site 1 hj
   have hmem (o k : Fin 4) : site k ∈ labels site o ↔ k ≠ o :=
     mem_labels site hinj o k
-  have hside := VoronoiFace.shared_pair_opposite C.general_position.injective
+  have hside := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.shared_pair_opposite C.general_position.injective
     C.general_position.no_three C.general_position.no_four
     C.general_position.no_boundary_three f g (hinj.ne (by decide : (2 : Fin 4) ≠ 3))
     ((hmem 0 2).2 (by decide)) ((hmem 0 3).2 (by decide))
     ((hmem 0 1).2 (by decide)) ((hmem 1 2).2 (by decide))
     ((hmem 1 3).2 (by decide)) ((hmem 1 0).2 (by decide))
     (fun h => ((hmem 0 0).1 h) rfl) (fun h => ((hmem 1 1).1 h) rfl)
-  have hid := AffineSupportAlgebra.radon_edge_01 (C.center (site 0)) (C.center (site 1))
+  have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_edge_01 (C.center (site 0)) (C.center (site 1))
     (C.center (site 2)) (C.center (site 3))
-  change AffineSupportAlgebra.orient2 (C.center (site 2)) (C.center (site 3)) (C.center (site 1)) *
-    AffineSupportAlgebra.orient2 (C.center (site 2)) (C.center (site 3)) (C.center (site 0)) < 0 at hside
-  change 0 < AffineSupportAlgebra.r0 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.r1 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
+  change DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 2)) (C.center (site 3)) (C.center (site 1)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 2)) (C.center (site 3)) (C.center (site 0)) < 0 at hside
+  change 0 < DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r0 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r1 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
   nlinarith
 
 private theorem actual_product_02 {budget : ℕ} {ρ : ℝ}
@@ -152,19 +153,19 @@ private theorem actual_product_02 {budget : ℕ} {ρ : ℝ}
   let g := faceAt C site 2 hj
   have hmem (o k : Fin 4) : site k ∈ labels site o ↔ k ≠ o :=
     mem_labels site hinj o k
-  have hside := VoronoiFace.shared_pair_opposite C.general_position.injective
+  have hside := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.shared_pair_opposite C.general_position.injective
     C.general_position.no_three C.general_position.no_four
     C.general_position.no_boundary_three f g (hinj.ne (by decide : (1 : Fin 4) ≠ 3))
     ((hmem 0 1).2 (by decide)) ((hmem 0 3).2 (by decide))
     ((hmem 0 2).2 (by decide)) ((hmem 2 1).2 (by decide))
     ((hmem 2 3).2 (by decide)) ((hmem 2 0).2 (by decide))
     (fun h => ((hmem 0 0).1 h) rfl) (fun h => ((hmem 2 2).1 h) rfl)
-  have hid := AffineSupportAlgebra.radon_edge_02 (C.center (site 0)) (C.center (site 1))
+  have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_edge_02 (C.center (site 0)) (C.center (site 1))
     (C.center (site 2)) (C.center (site 3))
-  change AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 3)) (C.center (site 2)) *
-    AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 3)) (C.center (site 0)) < 0 at hside
-  change 0 < AffineSupportAlgebra.r0 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.r2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
+  change DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 3)) (C.center (site 2)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 3)) (C.center (site 0)) < 0 at hside
+  change 0 < DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r0 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
   nlinarith
 
 private theorem actual_product_03 {budget : ℕ} {ρ : ℝ}
@@ -177,19 +178,19 @@ private theorem actual_product_03 {budget : ℕ} {ρ : ℝ}
   let g := faceAt C site 3 hj
   have hmem (o k : Fin 4) : site k ∈ labels site o ↔ k ≠ o :=
     mem_labels site hinj o k
-  have hside := VoronoiFace.shared_pair_opposite C.general_position.injective
+  have hside := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.shared_pair_opposite C.general_position.injective
     C.general_position.no_three C.general_position.no_four
     C.general_position.no_boundary_three f g (hinj.ne (by decide : (1 : Fin 4) ≠ 2))
     ((hmem 0 1).2 (by decide)) ((hmem 0 2).2 (by decide))
     ((hmem 0 3).2 (by decide)) ((hmem 3 1).2 (by decide))
     ((hmem 3 2).2 (by decide)) ((hmem 3 0).2 (by decide))
     (fun h => ((hmem 0 0).1 h) rfl) (fun h => ((hmem 3 3).1 h) rfl)
-  have hid := AffineSupportAlgebra.radon_edge_03 (C.center (site 0)) (C.center (site 1))
+  have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_edge_03 (C.center (site 0)) (C.center (site 1))
     (C.center (site 2)) (C.center (site 3))
-  change AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 2)) (C.center (site 0)) < 0 at hside
-  change 0 < AffineSupportAlgebra.r0 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.r3 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
+  change DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 1)) (C.center (site 2)) (C.center (site 0)) < 0 at hside
+  change 0 < DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r0 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r3 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
   nlinarith
 
 private theorem actual_product_12 {budget : ℕ} {ρ : ℝ}
@@ -202,19 +203,19 @@ private theorem actual_product_12 {budget : ℕ} {ρ : ℝ}
   let g := faceAt C site 2 hj
   have hmem (o k : Fin 4) : site k ∈ labels site o ↔ k ≠ o :=
     mem_labels site hinj o k
-  have hside := VoronoiFace.shared_pair_opposite C.general_position.injective
+  have hside := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.shared_pair_opposite C.general_position.injective
     C.general_position.no_three C.general_position.no_four
     C.general_position.no_boundary_three f g (hinj.ne (by decide : (0 : Fin 4) ≠ 3))
     ((hmem 1 0).2 (by decide)) ((hmem 1 3).2 (by decide))
     ((hmem 1 2).2 (by decide)) ((hmem 2 0).2 (by decide))
     ((hmem 2 3).2 (by decide)) ((hmem 2 1).2 (by decide))
     (fun h => ((hmem 1 1).1 h) rfl) (fun h => ((hmem 2 2).1 h) rfl)
-  have hid := AffineSupportAlgebra.radon_edge_12 (C.center (site 0)) (C.center (site 1))
+  have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_edge_12 (C.center (site 0)) (C.center (site 1))
     (C.center (site 2)) (C.center (site 3))
-  change AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 3)) (C.center (site 2)) *
-    AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 3)) (C.center (site 1)) < 0 at hside
-  change 0 < AffineSupportAlgebra.r1 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.r2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
+  change DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 3)) (C.center (site 2)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 3)) (C.center (site 1)) < 0 at hside
+  change 0 < DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r1 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
   nlinarith
 
 private theorem actual_product_13 {budget : ℕ} {ρ : ℝ}
@@ -227,19 +228,19 @@ private theorem actual_product_13 {budget : ℕ} {ρ : ℝ}
   let g := faceAt C site 3 hj
   have hmem (o k : Fin 4) : site k ∈ labels site o ↔ k ≠ o :=
     mem_labels site hinj o k
-  have hside := VoronoiFace.shared_pair_opposite C.general_position.injective
+  have hside := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.shared_pair_opposite C.general_position.injective
     C.general_position.no_three C.general_position.no_four
     C.general_position.no_boundary_three f g (hinj.ne (by decide : (0 : Fin 4) ≠ 2))
     ((hmem 1 0).2 (by decide)) ((hmem 1 2).2 (by decide))
     ((hmem 1 3).2 (by decide)) ((hmem 3 0).2 (by decide))
     ((hmem 3 2).2 (by decide)) ((hmem 3 1).2 (by decide))
     (fun h => ((hmem 1 1).1 h) rfl) (fun h => ((hmem 3 3).1 h) rfl)
-  have hid := AffineSupportAlgebra.radon_edge_13 (C.center (site 0)) (C.center (site 1))
+  have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_edge_13 (C.center (site 0)) (C.center (site 1))
     (C.center (site 2)) (C.center (site 3))
-  change AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 2)) (C.center (site 1)) < 0 at hside
-  change 0 < AffineSupportAlgebra.r1 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.r3 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
+  change DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 2)) (C.center (site 1)) < 0 at hside
+  change 0 < DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r1 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r3 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
   nlinarith
 
 private theorem actual_product_23 {budget : ℕ} {ρ : ℝ}
@@ -252,19 +253,19 @@ private theorem actual_product_23 {budget : ℕ} {ρ : ℝ}
   let g := faceAt C site 3 hj
   have hmem (o k : Fin 4) : site k ∈ labels site o ↔ k ≠ o :=
     mem_labels site hinj o k
-  have hside := VoronoiFace.shared_pair_opposite C.general_position.injective
+  have hside := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.shared_pair_opposite C.general_position.injective
     C.general_position.no_three C.general_position.no_four
     C.general_position.no_boundary_three f g (hinj.ne (by decide : (0 : Fin 4) ≠ 1))
     ((hmem 2 0).2 (by decide)) ((hmem 2 1).2 (by decide))
     ((hmem 2 3).2 (by decide)) ((hmem 3 0).2 (by decide))
     ((hmem 3 1).2 (by decide)) ((hmem 3 2).2 (by decide))
     (fun h => ((hmem 2 2).1 h) rfl) (fun h => ((hmem 3 3).1 h) rfl)
-  have hid := AffineSupportAlgebra.radon_edge_23 (C.center (site 0)) (C.center (site 1))
+  have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.radon_edge_23 (C.center (site 0)) (C.center (site 1))
     (C.center (site 2)) (C.center (site 3))
-  change AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 1)) (C.center (site 3)) *
-    AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) < 0 at hside
-  change 0 < AffineSupportAlgebra.r2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
-    AffineSupportAlgebra.r3 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
+  change DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 1)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) < 0 at hside
+  change 0 < DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r2 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3)) *
+    DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.r3 (C.center (site 0)) (C.center (site 1)) (C.center (site 2)) (C.center (site 3))
   nlinarith
 
 /-- Actual overlapping triples necessarily have omitted Radon coefficients
@@ -310,4 +311,4 @@ theorem actual_omissions_card_le_three {budget : ℕ} {ρ : ℝ}
     (actualOmissions C site) (actual_omissions_same_sign C site hinj)
 
 end
-end DiskCovering.RadonFour
+end DiskCovering.N14.Lower.Geometry.RadonFour

@@ -8,9 +8,10 @@ public import DiskCovering.N12.Lower.Classification.BoundaryRoot
 The component graphs, face families, and all edge IDs are retained, so the
 Euler identities below are consequences of the original legal disk. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -46,6 +47,7 @@ private theorem reachable_induce_color {V : Type*} (G : SimpleGraph V) (color : 
     exact (ih ha).trans (show (G.induce {x | color x=s}).Adj ⟨a,ha⟩ ⟨b,hy⟩ from hadj).reachable
 
 namespace BoundaryRoot
+open DiskCovering.Geometry.Basic (length)
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
 
 abbrev SideVertex (side : Bool) := {x : Fin (B+I) ⊕ Unit // r.componentSide x=side}
@@ -58,8 +60,8 @@ def sideTriangle (side : Bool) (f : r.SideFace side) : Triangle (r.SideVertex si
   let t := (D.triangle f.val).split r.vertex r.splitSide
   let hf := (r.mem_facePartition side f.val).1 f.property
   ⟨⟨t.a,hf.2⟩,
-    ⟨t.b,(r.split_face_side f.val hf.1 t.b (by simp [t,Triangle.vertices])).trans hf.2⟩,
-    ⟨t.c,(r.split_face_side f.val hf.1 t.c (by simp [t,Triangle.vertices])).trans hf.2⟩⟩
+    ⟨t.b,(r.split_face_side f.val hf.1 t.b (by simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])).trans hf.2⟩,
+    ⟨t.c,(r.split_face_side f.val hf.1 t.c (by simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])).trans hf.2⟩⟩
 
 theorem sideTriangle_valid (side : Bool) (f : r.SideFace side) :
     (r.sideTriangle side f).Valid (r.sideGraph side) :=
@@ -68,12 +70,12 @@ theorem sideTriangle_valid (side : Bool) (f : r.SideFace side) :
 theorem sideTriangle_edges_image (side : Bool) (f : r.SideFace side) :
     (r.sideTriangle side f).edges.image (Sym2.map Subtype.val) =
       ((D.triangle f.val).split r.vertex r.splitSide).edges := by
-  simp [sideTriangle,Triangle.edges]
+  simp [sideTriangle,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges]
 
 theorem sideTriangle_vertices_image (side : Bool) (f : r.SideFace side) :
     (r.sideTriangle side f).vertices.image Subtype.val =
       ((D.triangle f.val).split r.vertex r.splitSide).vertices := by
-  simp [sideTriangle,Triangle.vertices]
+  simp [sideTriangle,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
 
 theorem sideGraph_connected (side : Bool) : (r.sideGraph side).Connected := by
   let a : r.SideVertex side := match side with
@@ -245,4 +247,4 @@ theorem side_euler (side : Bool) :
 
 end BoundaryRoot
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

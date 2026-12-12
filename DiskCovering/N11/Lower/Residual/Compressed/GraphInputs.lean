@@ -6,14 +6,14 @@ public import DiskCovering.N11.Lower.Residual.Compressed.Data
 
 /-! Graph-only runtime views. The projection theorems retain the original
 actual input; the evaluator need not construct unrelated polynomial tables. -/
-namespace DiskCovering.N11.ResidualCompressedGraphInputs11
-open ResidualCompressed11 ResidualCompressedData11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressedGraphInputs11
+open DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11 DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressedData11 GraphData.ResidualCompressedData11 PolynomialData.ResidualCompressedData11
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-def ordinary9 (k : Fin 21) : GraphCertificate 9 := ![graph9_0,graph9_1,graph9_2,graph9_3,graph9_4,graph9_5,graph9_6,graph9_7,graph9_8,graph9_9,graph9_10,graph9_11,graph9_12,graph9_13,graph9_14,graph9_15,graph9_16,graph9_17,graph9_18,graph9_19,graph9_20] k
+def ordinary9 (k : Fin 21) : GraphCertificate 9 := ((fun i => match i.val with | 0 => graph9_0 | 1 => graph9_1 | 2 => graph9_2 | 3 => graph9_3 | 4 => graph9_4 | 5 => graph9_5 | 6 => graph9_6 | 7 => graph9_7 | 8 => graph9_8 | 9 => graph9_9 | 10 => graph9_10 | 11 => graph9_11 | 12 => graph9_12 | 13 => graph9_13 | 14 => graph9_14 | 15 => graph9_15 | 16 => graph9_16 | 17 => graph9_17 | 18 => graph9_18 | 19 => graph9_19 | _ => graph9_20) k)
 
-def ordinary10 (k : Fin 17) : GraphCertificate 10 := ![graph10_0,graph10_1,graph10_2,graph10_3,graph10_4,graph10_5,graph10_6,graph10_7,graph10_8,graph10_9,graph10_10,graph10_11,graph10_12,graph10_13,graph10_14,graph10_15,graph10_16] k
+def ordinary10 (k : Fin 17) : GraphCertificate 10 := ((fun i => match i.val with | 0 => graph10_0 | 1 => graph10_1 | 2 => graph10_2 | 3 => graph10_3 | 4 => graph10_4 | 5 => graph10_5 | 6 => graph10_6 | 7 => graph10_7 | 8 => graph10_8 | 9 => graph10_9 | 10 => graph10_10 | 11 => graph10_11 | 12 => graph10_12 | 13 => graph10_13 | 14 => graph10_14 | 15 => graph10_15 | _ => graph10_16) k)
 
 theorem ordinary9_binding (k : Fin 21) :
     ordinary9 k = (actual.ordinary9 k).graph := by
@@ -31,12 +31,12 @@ def checkArithmeticFor (g9 : Fin 21 → GraphCertificate 9)
 def checkBindingsFor (g9 : Fin 21 → GraphCertificate 9)
     (g10 : Fin 17 → GraphCertificate 10) (wheel : GraphCertificate 10) : Bool :=
   decide (∀ k : Fin 33, checkBinding
-    (ResidualGeometry.actualCases ⟨k.val+4, by omega⟩)
+    (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases ⟨k.val+4, by omega⟩)
     (g9 (ordinary9Ref k)) = true) &&
   decide (∀ k : Fin 17, checkBinding
-    (ResidualGeometry.actualCases ⟨k.val+37, by omega⟩)
+    (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases ⟨k.val+37, by omega⟩)
     (g10 k) = true) &&
-  checkBinding (ResidualGeometry.actualCases 0) wheel
+  checkBinding (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases 0) wheel
 
 /-- All 39 graph/Gram checks, separately observable from source-slot binding. -/
 def checkArithmetic : Bool :=
@@ -71,4 +71,4 @@ theorem check_binding :
   exact check_binding_for actual ordinary9 ordinary10 wheelGraph
     (funext ordinary9_binding) (funext ordinary10_binding) rfl
 
-end DiskCovering.N11.ResidualCompressedGraphInputs11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressedGraphInputs11

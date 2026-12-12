@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N27.Lower.Residual.CompetitorGeometry
 public import DiskCovering.N27.Lower.Residual.Transport
-public import DiskCovering.N27.Lower.Classification.CliqueFaces
+public import DiskCovering.N27.Lower.Classification.Bundle00
 
 @[expose] public section
 
@@ -20,9 +20,10 @@ use a common nearest-cell point on the SAME pair of physical labels: a
 midpoint need not itself lie in both nearest cells, so it cannot be substituted
 into the actual three-cycle argument.
 -/
-namespace DiskCovering.N27.Residual.SourceIncidence
+namespace DiskCovering.N27.Lower.Residual.SourceIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open Classification UnitDiskVoronoi CompetitorGeometry
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N27.Lower.Residual.CompetitorGeometry
 noncomputable section
 variable {R : ℝ} {n : ℕ} (C : ActualCompetitor R)
 
@@ -103,7 +104,7 @@ theorem witness_cells (I : GeneralIncidence C hcount d) (f : ℕ) (j : Fin 3) :
     VoronoiCell C.centers (I.image f j) (I.witness f) :=
   Classical.choose_spec (image_common_cell C (I.image f) (I.clique f)) j
 
-def toIncidence (I : GeneralIncidence C hcount d) : CompetitorGeometry.Incidence C hcount d where
+def toIncidence (I : GeneralIncidence C hcount d) : DiskCovering.N27.Lower.Residual.CompetitorGeometry.Incidence C hcount d where
   center := I.center
   witness := I.witness
   arm_binding := by
@@ -127,8 +128,8 @@ interpreted by actual adjacency and its triangles by genuine clique incidence.
 These are the discrete inputs needed by the finite physical-map checker. -/
 structure TargetRealization {T : ℕ} (hcount : C.ownerCycle.count = n+1)
     (target : Target (n+1) T C.siteCount) : Prop where
-  owner : ∀ i, target.owner i 0=CompetitorGeometry.owner C hcount i ∧
-    target.owner i 1=CompetitorGeometry.owner C hcount (SourcePathDomain.Cyclic.next i)
+  owner : ∀ i, target.owner i 0=DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner C hcount i ∧
+    target.owner i 1=DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner C hcount (SourcePathDomain.Cyclic.next i)
   edge : ∀ a b, target.edge a b=true → VoronoiAdjacent C.centers a b
   face : ∀ f a b, Related C (target.face f a) (target.face f b)
 
@@ -217,7 +218,7 @@ def fromPhysicalMap {T : ℕ} {hcount : C.ownerCycle.count = n+1}
   arm_binding := by
     have h : ∀ e : d.Rod, d.Required e →
         mapping.armCheck target (d.geometry.rods.get e)=true := by
-      simpa only [PhysicalMap.check,decide_eq_true_eq] using checked
+      simpa only [DiskCovering.N27.Lower.Residual.PhysicalMap.check,decide_eq_true_eq] using checked
     intro e he
     have hb := h e he
     rcases hr : d.geometry.rods.get e with ⟨hub,v⟩
@@ -225,7 +226,7 @@ def fromPhysicalMap {T : ℕ} {hcount : C.ownerCycle.count = n+1}
     | anchor i =>
         have ho : mapping.center v=target.owner (mapping.anchor i) 0 ∨
             mapping.center v=target.owner (mapping.anchor i) 1 := by
-          simpa only [hr,PhysicalMap.armCheck,decide_eq_true_eq] using hb
+          simpa only [hr,DiskCovering.N27.Lower.Residual.PhysicalMap.armCheck,decide_eq_true_eq] using hb
         have hi : i<n+1 := by
           have hmem : d.geometry.rods.get e ∈ d.geometry.rods := List.get_mem _ _
           rw [hr] at hmem
@@ -253,21 +254,21 @@ def fromPhysicalMap {T : ℕ} {hcount : C.ownerCycle.count = n+1}
         cases hf : mapping.face f with
         | point a =>
             have hv : mapping.center v=a := by
-              simpa only [hr,PhysicalMap.armCheck,hf,decide_eq_true_eq] using hb
+              simpa only [hr,DiskCovering.N27.Lower.Residual.PhysicalMap.armCheck,hf,decide_eq_true_eq] using hb
             exact ⟨0,by simpa only [mappedImage,hf] using hv⟩
         | midpoint a b =>
             have hv : mapping.center v=a ∨ mapping.center v=b := by
-              exact ((by simpa only [hr,PhysicalMap.armCheck,hf,Bool.and_eq_true,
+              exact ((by simpa only [hr,DiskCovering.N27.Lower.Residual.PhysicalMap.armCheck,hf,Bool.and_eq_true,
                 decide_eq_true_eq] using hb) : target.edge a b=true ∧
                   (mapping.center v=a ∨ mapping.center v=b)).2
             rcases hv with hv | hv
             · exact ⟨0,by simpa [mappedImage,hf] using hv⟩
             · exact ⟨1,by simpa [mappedImage,hf] using hv⟩
         | triangle t =>
-            simpa only [hr,PhysicalMap.armCheck,hf,decide_eq_true_eq,mappedImage] using hb
+            simpa only [hr,DiskCovering.N27.Lower.Residual.PhysicalMap.armCheck,hf,decide_eq_true_eq,mappedImage] using hb
 
 
 
 
 end
-end DiskCovering.N27.Residual.SourceIncidence
+end DiskCovering.N27.Lower.Residual.SourceIncidence

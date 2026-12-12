@@ -6,8 +6,11 @@ public import DiskCovering.N24.Lower.B14.LeafOriginalCore
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafChart
-open NoAttachment OwnerFan PlacedStress AnnularPacket LeafCoreFrame InteriorVoronoiDegree
+namespace DiskCovering.N24.Lower.B14.LeafChart
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.AnnularPacket DiskCovering.N24.Lower.B14.LeafCoreFrame DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 noncomputable section
 open scoped Classical
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D)
@@ -18,8 +21,8 @@ two actual bridge triangles. -/
 def RootFaces (a : Fin D.m) (s : Fin C.rim.size) : Prop :=
   let leaf := (neighbors D.center a).card-2
   let rr := (star D C s).length-5
-  let start := guard D C (VoronoiAnnulusLink.previous C.rim s)
-  let own (n : ℕ) := D.boundary.owner (Footprint.run D start n)
+  let start := guard D C (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim s)
+  let own (n : ℕ) := D.boundary.owner (DiskCovering.N24.Lower.B14.Footprint.run D start n)
   ∃ left≤rr,
     (∀ p<span D C s,∃ f : D.Face,f.val={
       if left≤p ∧ p<left+leaf then a else C.rim.vertex s,own p,own (p+1)}) ∧
@@ -30,10 +33,10 @@ def RootFaces (a : Fin D.m) (s : Fin C.rim.size) : Prop :=
 to its original SOO face or to the unique genuinely skipped ear. -/
 def RegularFaces (s : Fin C.rim.size) : Prop :=
   ∀ t : Fin C.rim.size,t≠s → ∀ p : ℕ,p<span D C t →
-    (Ear D (NoAttachment.vertex D C t p) → p+2≤span D C t ∧ NoAttachment.ActualStep D C t p (p+2)) ∧
-    (¬Ear D (NoAttachment.vertex D C t p) →
-      (∀ v : Fin D.B,D.boundary.next v=NoAttachment.vertex D C t p → ¬Ear D v) →
-      NoAttachment.ActualStep D C t p (p+1))
+    (Ear D (DiskCovering.N24.Lower.B14.NoAttachment.vertex D C t p) → p+2≤span D C t ∧ DiskCovering.N24.Lower.B14.NoAttachment.ActualStep D C t p (p+2)) ∧
+    (¬Ear D (DiskCovering.N24.Lower.B14.NoAttachment.vertex D C t p) →
+      (∀ v : Fin D.B,D.boundary.next v=DiskCovering.N24.Lower.B14.NoAttachment.vertex D C t p → ¬Ear D v) →
+      DiskCovering.N24.Lower.B14.NoAttachment.ActualStep D C t p (p+1))
 
 /-- Use the actual rim phase/reflection of the chosen core. Owner zero
 is placed on the true oriented start guard. -/
@@ -48,11 +51,11 @@ theorem shell_of (hb : D.B=14) (hk : C.rim.size=8) (F : Frame) (i : Fin 8) :
   apply Fin.ext
   cases d : F.reflected
   · change ((cyclic _ F.reflected) _).val=(F.shell i).val
-    simp only [cyclic,Frame.shell,d,Bool.false_eq_true,ite_false]
+    simp only [cyclic,LeafCoreFrame.Frame.shell,d,Bool.false_eq_true,ite_false]
     change (F.base.val+i.val)%C.rim.size=(F.base.val+i.val)%8
     rw [hk]
   · change ((cyclic _ F.reflected) _).val=(F.shell i).val
-    simp only [cyclic,Frame.shell,d,ite_true,Equiv.coe_fn_mk,Fin.val_sub,Fin.val_cast,hk]
+    simp only [cyclic,LeafCoreFrame.Frame.shell,d,ite_true,Equiv.coe_fn_mk,Fin.val_sub,Fin.val_cast,hk]
     omega
 
 def word (hb : D.B=14) (hk : C.rim.size=8) (F : Frame) : List ℕ :=
@@ -79,43 +82,43 @@ theorem read (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8) (F : 
     simp only [W,word,List.getElem_ofFn]
   apply chart_from_numbers hb hR (F.base.cast hk.symm) F.reflected rfl _ rfl
   intro i
-  have ib : i.val<(ticket D C hb hk F).word.length := by simp [Ticket.word,ticket]
+  have ib : i.val<(ticket D C hb hk F).word.length := by simp [AnnularPacket.Ticket.word,ticket]
   rw [width,List.getD_eq_getElem?_getD,getElem?_pos (ticket D C hb hk F).word i.val ib,Option.getD_some]
-  simp only [Ticket.word,List.getElem_ofFn]
+  simp only [AnnularPacket.Ticket.word,List.getElem_ofFn]
   change (Nat.ofDigits 4 W / 4^i.val)%4=span D C ((placementOf D C hb hk F).S i)
   exact digits i
 
 theorem word_width {T : Ticket} {P : Placement D C} (chart : Chart T P) (hk : C.rim.size=8)
-    {rt sig : ℕ} (widths : ∀ i : Fin 8,LeafLayouts.widthAt rt sig i.val=span D C (P.S (i.cast hk.symm)))
-    (i : Fin 8) : width T i.val=LeafLayouts.widthAt rt sig i.val :=
+    {rt sig : ℕ} (widths : ∀ i : Fin 8,DiskCovering.N24.Lower.B14.LeafLayouts.widthAt rt sig i.val=span D C (P.S (i.cast hk.symm)))
+    (i : Fin 8) : width T i.val=DiskCovering.N24.Lower.B14.LeafLayouts.widthAt rt sig i.val :=
   (chart.width_eq (i.cast hk.symm)).trans (widths i).symm
 
 theorem word_positions {T : Ticket} {P : Placement D C} (chart : Chart T P) (hk : C.rim.size=8)
-    {rt sig : ℕ} (widths : ∀ i : Fin 8,LeafLayouts.widthAt rt sig i.val=span D C (P.S (i.cast hk.symm)))
-    (i : Fin 8) (p : ℕ) (small : p≤LeafLayouts.widthAt rt sig i.val) :
-    P.O (LeafLayouts.ringLabel (LeafLayouts.prefixAt rt sig i.val+p))=
-      NoAttachment.vertex D C (P.S (i.cast hk.symm)) (NoAttachment.orient P.rev (LeafLayouts.widthAt rt sig i.val) p) := by
+    {rt sig : ℕ} (widths : ∀ i : Fin 8,DiskCovering.N24.Lower.B14.LeafLayouts.widthAt rt sig i.val=span D C (P.S (i.cast hk.symm)))
+    (i : Fin 8) (p : ℕ) (small : p≤DiskCovering.N24.Lower.B14.LeafLayouts.widthAt rt sig i.val) :
+    P.O (DiskCovering.N24.Lower.B14.LeafLayouts.ringLabel (DiskCovering.N24.Lower.B14.LeafLayouts.prefixAt rt sig i.val+p))=
+      DiskCovering.N24.Lower.B14.NoAttachment.vertex D C (P.S (i.cast hk.symm)) (DiskCovering.N24.Lower.B14.NoAttachment.orient P.rev (DiskCovering.N24.Lower.B14.LeafLayouts.widthAt rt sig i.val) p) := by
   have ws := word_width D C chart hk widths
-  have prefixValue (k : ℕ) (bound : k≤8) : startAt T k=LeafLayouts.prefixAt rt sig k := by
+  have prefixValue (k : ℕ) (bound : k≤8) : startAt T k=DiskCovering.N24.Lower.B14.LeafLayouts.prefixAt rt sig k := by
     induction k with
-    | zero => simp [startAt,LeafLayouts.prefixAt]
+    | zero => simp [startAt,DiskCovering.N24.Lower.B14.LeafLayouts.prefixAt]
     | succ k ih =>
-      have size : T.word.length=8 := by simp [Ticket.word,chart.size_eq,hk]
-      have e := NoAttachment.prefix_cons T.word k (by omega)
+      have size : T.word.length=8 := by simp [AnnularPacket.Ticket.word,chart.size_eq,hk]
+      have e := DiskCovering.N24.Lower.B14.NoAttachment.prefix_cons T.word k (by omega)
       have v := ws ⟨k,by omega⟩
-      change T.word.getD k 0=LeafLayouts.widthAt rt sig k at v
+      change T.word.getD k 0=DiskCovering.N24.Lower.B14.LeafLayouts.widthAt rt sig k at v
       change (T.word.take (k+1)).sum=_
       rw [e,v]
       change startAt T k+_=_
       rw [ih (by omega)]
-      simp [LeafLayouts.prefixAt,List.range_succ]
+      simp [DiskCovering.N24.Lower.B14.LeafLayouts.prefixAt,List.range_succ]
   have eq := chart.vertex_eq (i.cast hk.symm) p (by simpa only [Fin.val_cast,ws i] using small)
-  change P.O (ownerIndex (startAt T i.val+p))=NoAttachment.vertex D C _ (NoAttachment.orient P.rev (width T i.val) p) at eq
+  change P.O (ownerIndex (startAt T i.val+p))=DiskCovering.N24.Lower.B14.NoAttachment.vertex D C _ (DiskCovering.N24.Lower.B14.NoAttachment.orient P.rev (width T i.val) p) at eq
   rw [prefixValue i.val i.isLt.le,ws i] at eq
   exact eq
 
-theorem group_root (F : Frame) : LeafRoutes.root (F.group false)<8 := by
-  have low (i : Fin 20) : LeafRoutes.root ⟨2*i.val,by have := i.isLt; omega⟩ < 8 := by
+theorem group_root (F : Frame) : DiskCovering.N24.Lower.B14.LeafRoutes.root (F.group false)<8 := by
+  have low (i : Fin 20) : DiskCovering.N24.Lower.B14.LeafRoutes.root ⟨2*i.val,by have := i.isLt; omega⟩ < 8 := by
     fin_cases i <;> decide +kernel
   exact low F.model
 
@@ -123,41 +126,41 @@ theorem group_root (F : Frame) : LeafRoutes.root (F.group false)<8 := by
 widths. Positions one through seven skip exactly the chosen root. -/
 theorem original_digits (r : Fin 8) (v : Fin 7→ℕ) (rr leaf : ℕ)
     (bound : ∀ i,v i<4) (rb : rr<4) (lb : leaf<4) :
-    let sig := LeafDomain.signature (LeafDomain.fanCode r.val (List.ofFn v) rr leaf) 0
-    LeafLayouts.fan sig 9=leaf ∧ LeafLayouts.fan sig r.val=rr ∧
-    ∀ j : Fin 7,LeafLayouts.fan sig (r.succAbove j).val=v j := by
-  let d := LeafDomain.digits r.val (List.ofFn v) rr leaf
+    let sig := DiskCovering.N24.Lower.B14.LeafDomain.signature (DiskCovering.N24.Lower.B14.LeafDomain.fanCode r.val (List.ofFn v) rr leaf) 0
+    DiskCovering.N24.Lower.B14.LeafLayouts.fan sig 9=leaf ∧ DiskCovering.N24.Lower.B14.LeafLayouts.fan sig r.val=rr ∧
+    ∀ j : Fin 7,DiskCovering.N24.Lower.B14.LeafLayouts.fan sig (r.succAbove j).val=v j := by
+  let d := DiskCovering.N24.Lower.B14.LeafDomain.digits r.val (List.ofFn v) rr leaf
   have every : ∀ i : Fin 10,d i.val<4 := by
     intro i
     have lim := r.isLt
     by_cases eq : i.val=r.val
-    · simpa [d,LeafDomain.digits,eq] using rb
+    · simpa [d,DiskCovering.N24.Lower.B14.LeafDomain.digits,eq] using rb
     by_cases n : i.val=9
     · have ne : 9 ≠ r.val := by omega
-      simpa only [d,n,LeafDomain.digits,ite_eq_right ne,ite_true] using lb
+      simpa only [d,n,DiskCovering.N24.Lower.B14.LeafDomain.digits,ite_eq_right ne,ite_true] using lb
     by_cases inside : i.val<8
     · let j : Fin 8 := ⟨i.val,inside⟩
       have ne : j≠r := fun h=>eq (congrArg Fin.val h)
       obtain ⟨k,h⟩ := (Fin.exists_succAbove_eq_iff.mpr ne)
-      have t := LeafDomain.omitted_digit r v rr leaf k
+      have t := DiskCovering.N24.Lower.B14.LeafDomain.omitted_digit r v rr leaf k
       rw [h] at t
       change d j.val = v k at t
       rw [show i.val = j.val from rfl,t]
       exact bound k
-    · simp [d,LeafDomain.digits,eq,n,inside]
-  let sig := LeafDomain.signature (LeafDomain.fanCode r.val (List.ofFn v) rr leaf) 0
-  have val (i : Fin 10) : LeafLayouts.fan sig i.val=d i.val := by
-    have s := LeafDomain.fan_digit r.val (List.ofFn v) rr leaf every i
-    have key : sig / 16 = LeafDomain.fanCode r.val (List.ofFn v) rr leaf := by
-      dsimp only [sig,LeafDomain.signature]
+    · simp [d,DiskCovering.N24.Lower.B14.LeafDomain.digits,eq,n,inside]
+  let sig := DiskCovering.N24.Lower.B14.LeafDomain.signature (DiskCovering.N24.Lower.B14.LeafDomain.fanCode r.val (List.ofFn v) rr leaf) 0
+  have val (i : Fin 10) : DiskCovering.N24.Lower.B14.LeafLayouts.fan sig i.val=d i.val := by
+    have s := DiskCovering.N24.Lower.B14.LeafDomain.fan_digit r.val (List.ofFn v) rr leaf every i
+    have key : sig / 16 = DiskCovering.N24.Lower.B14.LeafDomain.fanCode r.val (List.ofFn v) rr leaf := by
+      dsimp only [sig,DiskCovering.N24.Lower.B14.LeafDomain.signature]
       omega
-    rw [LeafLayouts.fan,key]
+    rw [DiskCovering.N24.Lower.B14.LeafLayouts.fan,key]
     exact s
   have r9 : 9≠r.val := by have := r.isLt; omega
-  refine ⟨(val 9).trans (by simp [d,LeafDomain.digits,r9]),
-    (val ⟨r.val,by have:=r.isLt;omega⟩).trans (by simp [d,LeafDomain.digits]),?_⟩
+  refine ⟨(val 9).trans (by simp [d,DiskCovering.N24.Lower.B14.LeafDomain.digits,r9]),
+    (val ⟨r.val,by have:=r.isLt;omega⟩).trans (by simp [d,DiskCovering.N24.Lower.B14.LeafDomain.digits]),?_⟩
   intro j
-  exact (val ⟨(r.succAbove j).val,by have:=(r.succAbove j).isLt;omega⟩).trans (LeafDomain.omitted_digit r v rr leaf j)
+  exact (val ⟨(r.succAbove j).val,by have:=(r.succAbove j).isLt;omega⟩).trans (DiskCovering.N24.Lower.B14.LeafDomain.omitted_digit r v rr leaf j)
 
 end
-end DiskCovering.N24.B14.LeafChart
+end DiskCovering.N24.Lower.B14.LeafChart

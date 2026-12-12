@@ -7,15 +7,15 @@ public import DiskCovering.N11.Lower.Classification.VoronoiHeightCore
 /-! Algebraic support and escape lemmas used by GeometryExit11.  No local
 cone classification, Euler identity, or existence of a cell diagram is
 assumed here. -/
-namespace DiskCovering.N11.FrontierSupport11
-open N11.RadialCapCore
+namespace DiskCovering.N11.Lower.Classification.Frontier.FrontierSupport11
+open DiskCovering.N11.Lower.Classification.RadialCapCore
 noncomputable section
 
-def H (t : ℝ) (p : N11.RadialCapCore.Point) : ℝ := p.1 + t * p.2
-def transverse (t : ℝ) (p : N11.RadialCapCore.Point) : ℝ := p.2 - t * p.1
+def H (t : ℝ) (p : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) : ℝ := p.1 + t * p.2
+def transverse (t : ℝ) (p : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) : ℝ := p.2 - t * p.1
 
 /-- Expose the slope form used by both support identities. -/
-theorem exists_generic_slope {m : ℕ} (direction : Fin m → N11.RadialCapCore.Point)
+theorem exists_generic_slope {m : ℕ} (direction : Fin m → DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
     (hnonzero : ∀ j, sqNorm (direction j) ≠ 0) :
     ∃ t : ℝ, ∀ j, H t (direction j) ≠ 0 := by
   classical
@@ -35,20 +35,20 @@ theorem exists_generic_slope {m : ℕ} (direction : Fin m → N11.RadialCapCore.
     rw [hteq]
     exact Finset.mem_image.mpr ⟨j, Finset.mem_univ j, rfl⟩
 
-theorem comparison_support (a b p x : N11.RadialCapCore.Point)
+theorem comparison_support (a b p x : DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
     (hp : sqDist p b = sqDist p a) (hx : sqDist x b ≤ sqDist x a) :
     dot (subPoint a b) (subPoint x p) ≤ 0 := by
   dsimp [sqDist, dot, subPoint] at *
   nlinarith
 
-theorem middle_support_identity (t : ℝ) (a b c v : N11.RadialCapCore.Point) :
+theorem middle_support_identity (t : ℝ) (a b c v : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) :
     cross (subPoint a b) (subPoint c b) * H t v =
       (transverse t c - transverse t b) * dot (subPoint a b) v +
       (transverse t b - transverse t a) * dot (subPoint c b) v := by
   dsimp [cross, subPoint, H, transverse, dot]
   ring
 
-theorem middle_support (t : ℝ) (a b c p x : N11.RadialCapCore.Point)
+theorem middle_support (t : ℝ) (a b c p x : DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
     (hab : transverse t a < transverse t b)
     (hbc : transverse t b < transverse t c)
     (hpa : sqDist p b = sqDist p a) (hpc : sqDist p b = sqDist p c)
@@ -63,23 +63,23 @@ theorem middle_support (t : ℝ) (a b c p x : N11.RadialCapCore.Point)
   rw [hh] at hid
   linarith
 
-theorem disk_tangent_support (p x : N11.RadialCapCore.Point)
+theorem disk_tangent_support (p x : DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
     (hp : sqNorm p = 1) (hx : sqNorm x ≤ 1) : dot p (subPoint x p) ≤ 0 := by
   have hdist := sqDist_nonneg p x
   dsimp [sqNorm, sqDist, dot, subPoint] at *
   nlinarith
 
-def switchS (t : ℝ) (n : N11.RadialCapCore.Point) : ℝ := n.2 - t * n.1
-def switchK (t : ℝ) (p : N11.RadialCapCore.Point) : ℝ := t * p.1 - p.2
+def switchS (t : ℝ) (n : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) : ℝ := n.2 - t * n.1
+def switchK (t : ℝ) (p : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) : ℝ := t * p.1 - p.2
 
-theorem switch_identity (t : ℝ) (p n v : N11.RadialCapCore.Point) :
+theorem switch_identity (t : ℝ) (p n v : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) :
     (switchS t n * cross p n) * H t v =
       (switchS t n)^2 * dot p v +
       (switchS t n * switchK t p) * dot n v := by
   dsimp [switchS, switchK, cross, H, dot]
   ring
 
-theorem switch_support (t : ℝ) (p n x : N11.RadialCapCore.Point)
+theorem switch_support (t : ℝ) (p n x : DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
     (hp : sqNorm p = 1) (hx : sqNorm x ≤ 1)
     (hside : (switchS t n * switchK t p) * dot n (subPoint x p) ≤ 0) :
     (switchS t n * cross p n) * (H t x - H t p) ≤ 0 := by
@@ -90,7 +90,7 @@ theorem switch_support (t : ℝ) (p n x : N11.RadialCapCore.Point)
   rw [hh] at hid
   linarith
 
-theorem switch_multiplier_ne_zero (t : ℝ) (p n : N11.RadialCapCore.Point)
+theorem switch_multiplier_ne_zero (t : ℝ) (p n : DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
     (hs : switchS t n ≠ 0) (hd : cross p n ≠ 0) :
     switchS t n * cross p n ≠ 0 := mul_ne_zero hs hd
 
@@ -111,18 +111,18 @@ theorem signed_support_alternative {X : Type*} (C : Set X) (f : X → ℝ)
     have hprod := mul_pos hpos hlt
     linarith [hs x hx]
 
-def outward (a b : N11.RadialCapCore.Point) : N11.RadialCapCore.Point :=
+def outward (a b : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) : DiskCovering.N11.Lower.Classification.RadialCapCore.Point :=
   (b.2 - a.2, a.1 - b.1)
 
-theorem outward_telescopes (t : ℝ) (a b c : N11.RadialCapCore.Point) :
+theorem outward_telescopes (t : ℝ) (a b c : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) :
     H t (outward a b) + H t (outward b c) + H t (outward c a) = 0 := by
   dsimp [H, outward]; ring
 
-theorem outward_third (a b c : N11.RadialCapCore.Point) :
+theorem outward_third (a b c : DiskCovering.N11.Lower.Classification.RadialCapCore.Point) :
     dot (outward a b) (subPoint c a) = -cross (subPoint b a) (subPoint c a) := by
   dsimp [dot, outward, subPoint, cross]; ring
 
-theorem some_outward_increases (t : ℝ) (a b c : N11.RadialCapCore.Point)
+theorem some_outward_increases (t : ℝ) (a b c : DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
     (hne : H t (outward a b) ≠ 0) :
     0 < H t (outward a b) ∨ 0 < H t (outward b c) ∨ 0 < H t (outward c a) := by
   have hsum := outward_telescopes t a b c
@@ -142,4 +142,4 @@ theorem event_budget {E C P : Type*} [Fintype E] [Fintype C]
   simpa [Fintype.card_prod, Nat.mul_comm] using Fintype.card_le_of_injective slot hi
 
 end
-end DiskCovering.N11.FrontierSupport11
+end DiskCovering.N11.Lower.Classification.Frontier.FrontierSupport11

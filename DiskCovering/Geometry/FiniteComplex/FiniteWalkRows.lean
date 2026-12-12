@@ -6,7 +6,7 @@ public import Mathlib.Tactic
 
 /-! Concatenating finite edge words while retaining endpoints, including
 empty words.  The words may carry arbitrary original physical witnesses. -/
-namespace DiskCovering.FiniteWalkRows
+namespace DiskCovering.Geometry.FiniteComplex.FiniteWalkRows
 
 variable {α β : Type*}
 
@@ -71,4 +71,4 @@ theorem appendRows_walk (row : Nat → List α) (cursor : Nat → β)
   | zero => exact .nil _
   | succ n ih => exact ih.append (hrow n)
 
-end DiskCovering.FiniteWalkRows
+end DiskCovering.Geometry.FiniteComplex.FiniteWalkRows

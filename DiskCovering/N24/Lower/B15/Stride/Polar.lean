@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.Polar
+namespace DiskCovering.N24.Lower.B15.Stride.Polar
 open scoped BigOperators
 open Set
 noncomputable section
@@ -129,4 +129,4 @@ theorem mean_upper (x v : Fin m→ℝ) (positive : ∀ i,0≤x i) (sum : ∑ i,x
     _ = radius := by rw [←Finset.sum_mul,sum,one_mul]
 
 end
-end DiskCovering.N24.B15.Stride.Polar
+end DiskCovering.N24.Lower.B15.Stride.Polar

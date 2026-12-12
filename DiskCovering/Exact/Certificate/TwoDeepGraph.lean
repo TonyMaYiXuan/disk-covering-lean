@@ -13,7 +13,7 @@ The second interior neighbor set is determined by the first, the shell
 graph, and the exact triangle incidences. This is a proved compression
 of the same finite domain; no planar-region or contiguous-run grammar
 is assumed. -/
-namespace DiskCovering.Exact.TwoDeepGraph
+namespace DiskCovering.Exact.Certificate.TwoDeepGraph
 open scoped BigOperators
 set_option maxRecDepth 100000
 
@@ -227,4 +227,4 @@ theorem mask_encode14 {k : ℕ} (hk : k≤14) (x : Fin k → Bool) :
   exact (Nat.testBit_eq_decide_div_mod_eq.symm).trans (maskValue_testBit x j)
 
 
-end DiskCovering.Exact.TwoDeepGraph
+end DiskCovering.Exact.Certificate.TwoDeepGraph

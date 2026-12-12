@@ -14,14 +14,16 @@ opposite link edge. These are consequences of `LegalDisk`, not assumptions
 about the output of deletion. The later passage from the split complex to
 two independently relabelled legal disks is a separate global obligation. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.FiniteLinkOrder
-open DiskCovering.FinitePathInner
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder
+open DiskCovering.Geometry.FiniteComplex.FinitePathInner
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
 namespace LegalDisk
+open DiskCovering.Geometry.Basic (length)
 variable {B I : ℕ} {fs : List Face} (D : LegalDisk B I fs)
 include D
 
@@ -182,6 +184,7 @@ structure BoundaryRoot {B I : ℕ} {fs : List Face} (D : LegalDisk B I fs) where
   face_eq : fs.get face = ⟨0,vertex.val,B-1⟩
 
 namespace BoundaryRoot
+open DiskCovering.Geometry.Basic (length)
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
 
 theorem vertex_lt : r.vertex.val < B := by have h := r.boundary; have hB := D.boundary_ge_three; omega
@@ -189,14 +192,14 @@ theorem vertex_ne_left : r.vertex ≠ D.rootLeft := by
   intro h
   have he := congrArg Fin.val h
   have hb := r.boundary
-  dsimp [LegalDisk.rootLeft] at he
+  dsimp [DiskCovering.N12.Lower.Classification.LegalDisk.rootLeft] at he
   omega
 theorem vertex_ne_right : r.vertex ≠ D.rootRight := by
   intro h
   have he := congrArg Fin.val h
   have hb := r.boundary
   have hB := D.boundary_ge_three
-  dsimp [LegalDisk.rootRight] at he
+  dsimp [DiskCovering.N12.Lower.Classification.LegalDisk.rootRight] at he
   omega
 
 theorem root_contains_vertex : containsVertex fs r.face r.vertex.val := by
@@ -207,12 +210,12 @@ theorem root_contains_vertex : containsVertex fs r.face r.vertex.val := by
 theorem root_contains_left : containsVertex fs r.face D.rootLeft.val := by
   unfold containsVertex
   rw [r.face_eq]
-  simp [faceVertices,LegalDisk.rootLeft]
+  simp [faceVertices,DiskCovering.N12.Lower.Classification.LegalDisk.rootLeft]
 
 theorem root_contains_right : containsVertex fs r.face D.rootRight.val := by
   unfold containsVertex
   rw [r.face_eq]
-  simp [faceVertices,LegalDisk.rootRight]
+  simp [faceVertices,DiskCovering.N12.Lower.Classification.LegalDisk.rootRight]
 
 def leftAtVertex : {a : Fin (B+I) // siteAdj (B+I) fs r.vertex a} :=
   ⟨D.rootLeft,r.vertex_ne_left,r.face,
@@ -369,6 +372,7 @@ private theorem delete_edge_reaches_either (G : SimpleGraph V) (hc : G.Connected
 end OrderedCut
 
 namespace BoundaryRoot
+open DiskCovering.Geometry.Basic (length)
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
 
 /-- The boundary case creates two different, exhaustive local components.
@@ -460,13 +464,13 @@ theorem remaining_split_compatible
   have ht := D.triangle_valid f
   have ha : containsVertex fs f (D.triangle f).a.val := by
     rw [← D.triangle_mem]
-    simp [FiniteLinkEuler.Triangle.vertices]
+    simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   have hb : containsVertex fs f (D.triangle f).b.val := by
     rw [← D.triangle_mem]
-    simp [FiniteLinkEuler.Triangle.vertices]
+    simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   have hc : containsVertex fs f (D.triangle f).c.val := by
     rw [← D.triangle_mem]
-    simp [FiniteLinkEuler.Triangle.vertices]
+    simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   refine ⟨?_,?_,?_⟩
   · intro hv
     apply r.remaining_face_side_equal side hs f hf
@@ -587,8 +591,8 @@ This is a global separation result, not an assumption drawn from a planar
 picture or a local link cut. -/
 theorem compatible_split_disconnected (side : Fin (B+I) → Bool)
     (hc : ∀ f ∈ r.remainingFaces, (D.triangle f).SplitCompatible r.vertex side) :
-    ¬ (FiniteLinkEuler.splitGraph r.erasedSkeleton r.vertex side).Connected := by
-  apply FiniteLinkEuler.no_connected_two_way_split D.triangle r.remainingFaces
+    ¬ (DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.splitGraph r.erasedSkeleton r.vertex side).Connected := by
+  apply DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.no_connected_two_way_split D.triangle r.remainingFaces
     r.erasedSkeleton r.vertex side
   · intro f hf
     exact r.remaining_triangle_valid f ((r.mem_remainingFaces f).1 hf)
@@ -626,7 +630,7 @@ theorem splitSide_right : r.splitSide D.rootRight = true := by
   exact (r.extendSide_neighbor r.localSide r.rightAtVertex).trans r.localSide_right
 
 def splitSkeleton : SimpleGraph (Fin (B+I) ⊕ Unit) :=
-  FiniteLinkEuler.splitGraph r.erasedSkeleton r.vertex r.splitSide
+  DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.splitGraph r.erasedSkeleton r.vertex r.splitSide
 
 theorem split_compatible (f : Fin fs.length) (hf : f ≠ r.face) :
     (D.triangle f).SplitCompatible r.vertex r.splitSide :=
@@ -645,7 +649,7 @@ theorem split_disconnected : ¬ r.splitSkeleton.Connected := by
 end BoundaryRoot
 
 section SplitConnectivity
-open FiniteLinkEuler
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 variable {V : Type*} [DecidableEq V]
 
 private theorem split_adj (G : SimpleGraph V) (v : V) (side : V → Bool)
@@ -690,7 +694,8 @@ private theorem split_reaches_copy (G : SimpleGraph V) (hG : G.Connected)
 end SplitConnectivity
 
 namespace BoundaryRoot
-open FiniteLinkEuler
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
 
 theorem split_left_root_edge :
@@ -816,4 +821,4 @@ def interiorPartition : Finset (Fin I) := Finset.univ.filter
 end BoundaryRoot
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

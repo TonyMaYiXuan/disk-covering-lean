@@ -9,9 +9,11 @@ cell frontier contains every physical neighbor of that owner.  This is the
 local step needed to peel a four-owner cap without assuming a boundary-link
 path or hiding a possible inner attachment in its two removed owners. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiCycleFilling VoronoiFaceCoefficients
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiCycleFilling Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
 open scoped BigOperators
 noncomputable section
 
@@ -46,7 +48,7 @@ theorem boundary_pair_unique (i : Fin D.B) (f g : D.Face)
     (hjf : D.boundary.owner (D.boundary.next i)∈f.val)
     (hig : D.boundary.owner i∈g.val)
     (hjg : D.boundary.owner (D.boundary.next i)∈g.val) : f=g :=
-  BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
+  Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
     (D.owner_adjacent_next i).1 (D.boundary.switch_unit i)
     (D.boundary.switch_cells i).1 (D.boundary.switch_cells i).2 f g hif hjf hig hjg
 
@@ -115,9 +117,9 @@ theorem boundary_neighbors_of_closed_faces (i : Fin D.B)
   have hcover : frontier {q : Point | VoronoiCell D.center b q}⊆A∪B := by
     intro p hp
     have hpb := hfrontCell hp
-    rcases InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
+    rcases Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
     · exact Or.inl (Or.inl ⟨hpb,hu⟩)
-    · have hjb : j≠b := (InteriorVoronoiDegree.mem_neighbors.mp hj).1.symm
+    · have hjb : j≠b := (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj).1.symm
       by_cases hjS : j∈S
       · exact Or.inl (Or.inr (Set.mem_iUnion.mpr ⟨j,by simp [hjS,Piece,hpb,hpj]⟩))
       · exact Or.inr (Set.mem_iUnion.mpr ⟨j,by simp [hjb,hjS,Piece,hpb,hpj]⟩)
@@ -248,4 +250,4 @@ theorem owner_unused_of_no_inner {o : Fin D.B} (ho : D.NoInnerNeighbor o) :
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

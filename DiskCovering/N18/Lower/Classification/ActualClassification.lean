@@ -18,9 +18,9 @@ literal face transport, angular domain, or local candidate bound is an
 input to the public producer. All such witnesses come from this same P.
 -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
 
-open ActualDisk
+open DiskCovering.N18.Lower.Classification.ActualDisk
 noncomputable section
 
 /-- Actual geometric extraction, before any forest is used. -/
@@ -32,4 +32,4 @@ theorem actual_classification {R : ℝ} (P : StrictInput R) :
   exact ⟨⟨K,hK,A⟩⟩
 
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

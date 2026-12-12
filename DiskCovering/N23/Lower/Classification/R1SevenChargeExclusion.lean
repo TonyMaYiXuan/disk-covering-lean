@@ -15,9 +15,9 @@ Consequently every original B14 single-deep star has all eight charges,
 and every original patch is short. The C8 parent is still a remaining
 mathematical problem; this file does not assert its exclusion.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -28,7 +28,7 @@ variable {D S} {hz : ShellNeighbors D S} (P : SevenChargeSharedEndpoint D S hz)
 include P in
 theorem impossible (hB : D.B=14) (hs : D.centralShell.card=8)
     (hq : D.outsideCentral.card=0) (hc : Fintype.card (Charge D S)=7) : False := by
-  have h:=Geometry.SevenChargeSharedEndpointPriceInput.finite_strict
+  have h:=DiskCovering.N23.Lower.Geometry.SevenChargeSharedEndpointPriceInput.finite_strict
     P.remaining P.farMate P.farMate_mem_remaining (P.remaining_card hc) P.arc
     (P.arc_mem P.nearCharge) (P.arc_mem P.farCharge)
     (fun c _=>P.arc_mem c) (P.six_arc_resource hB hs hq hc)
@@ -83,4 +83,4 @@ theorem r1_complete_charge_parent
     r1_full_charge_degree_patch_identity D S hd hc⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

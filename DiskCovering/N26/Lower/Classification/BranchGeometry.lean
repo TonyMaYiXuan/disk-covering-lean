@@ -5,9 +5,11 @@ public import DiskCovering.Geometry.Radial.BoundaryFaceCount
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 noncomputable section
 
 /-- These counts concern distinct original faces and physical interior labels.
@@ -18,9 +20,9 @@ theorem exact_budgets {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hm : D.m = 
     (D.B = 15 → D.interiorSites.card = 11 ∧ (voronoiFaces D.center).card = 35) ∧
     (D.B = 16 → D.interiorSites.card = 10 ∧ (voronoiFaces D.center).card = 34) ∧
     (D.B = 17 → D.interiorSites.card = 9 ∧ (voronoiFaces D.center).card = 33) := by
-  have sites := D.boundary_add_interior
+  have sites := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   have faces : (voronoiFaces D.center).card + D.B + 2 = 2*D.m :=
-    BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+    Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   omega
 
 /-- A checked upper price on the B14 pin functional contradicts the
@@ -31,4 +33,4 @@ theorem fourteen_price_excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
   (not_lt_of_ge (fourteen_pin_lower D hR hb)) (price.trans_lt gap)
 
 end
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

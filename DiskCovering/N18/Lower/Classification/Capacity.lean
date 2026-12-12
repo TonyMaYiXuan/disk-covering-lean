@@ -11,9 +11,10 @@ public import DiskCovering.Energy.Analytic.ConcaveSecantSupport
 The independent global concavity and physical-shadow inequalities are not
 assumed by the evaluator and are not consequences of its finite checks. -/
 
-namespace DiskCovering.N18.Classification.Capacity
+namespace DiskCovering.N18.Lower.Classification.Capacity
+open Root (arcCapA thresholdU)
 
-open DiskCovering.Interval
+open Exact.Interval
 
 inductive Kind where
   | F
@@ -39,8 +40,8 @@ def domain (kind : Kind) : Set ℝ := {a |
 
 def CheckAsinPi (a b : Bounds) : Prop :=
   -1 ≤ a.lo ∧ a.hi ≤ 1 ∧ 0 ≤ b.lo ∧ b.lo ≤ b.hi ∧ b.hi ≤ 1 / 2 ∧
-  (RationalTrig.sinTurnBounds (b.lo / 2)).2 ≤ a.lo ∧
-  a.hi ≤ (RationalTrig.sinTurnBounds (b.hi / 2)).1
+  (Exact.Interval.RationalTrig.sinTurnBounds (b.lo / 2)).2 ≤ a.lo ∧
+  a.hi ≤ (Exact.Interval.RationalTrig.sinTurnBounds (b.hi / 2)).1
 
 instance (a b : Bounds) : Decidable (CheckAsinPi a b) := by
   unfold CheckAsinPi
@@ -51,8 +52,8 @@ theorem asinPi_sound {a b : Bounds} (h : CheckAsinPi a b)
   obtain ⟨ha0, ha1, hb0, hbord, hb1, hsl, hsh⟩ := h
   have hloDom : 0 ≤ b.lo / 2 ∧ b.lo / 2 ≤ 1 := by constructor <;> linarith
   have hhiDom : 0 ≤ b.hi / 2 ∧ b.hi / 2 ≤ 1 := by constructor <;> linarith
-  have hlo := (RationalTrig.sinTurn_enclosed (b.lo / 2) hloDom).2
-  have hhi := (RationalTrig.sinTurn_enclosed (b.hi / 2) hhiDom).1
+  have hlo := (Exact.Interval.RationalTrig.sinTurn_enclosed (b.lo / 2) hloDom).2
+  have hhi := (Exact.Interval.RationalTrig.sinTurn_enclosed (b.hi / 2) hhiDom).1
   have hloEq : 2 * Real.pi * ((b.lo / 2 : ℚ) : ℝ) = Real.pi * (b.lo : ℝ) := by
     push_cast
     ring
@@ -68,9 +69,9 @@ theorem asinPi_sound {a b : Bounds} (h : CheckAsinPi a b)
   have hb1R : (b.hi : ℝ) ≤ 1 / 2 := by
     have hcast := (Rat.cast_le (K := ℝ)).2 hb1
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hcast
-  have hslR : ((RationalTrig.sinTurnBounds (b.lo / 2)).2 : ℝ) ≤ (a.lo : ℝ) := by
+  have hslR : ((Exact.Interval.RationalTrig.sinTurnBounds (b.lo / 2)).2 : ℝ) ≤ (a.lo : ℝ) := by
     exact_mod_cast hsl
-  have hshR : (a.hi : ℝ) ≤ ((RationalTrig.sinTurnBounds (b.hi / 2)).1 : ℝ) := by
+  have hshR : (a.hi : ℝ) ≤ ((Exact.Interval.RationalTrig.sinTurnBounds (b.hi / 2)).1 : ℝ) := by
     exact_mod_cast hsh
   have hxDom : x ∈ Set.Icc (-1) 1 := ⟨ha0R.trans hx.1, hx.2.trans ha1R⟩
   have haLo : Real.pi * (b.lo : ℝ) ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := by
@@ -115,8 +116,8 @@ def Sample.result (s : Sample) : Bounds :=
       (subBounds (addBounds s.asinInverse (pointBounds (1 / 2))) s.asinHalf) (1 / 2)
 
 def Sample.Valid (s : Sample) : Prop :=
-  RationalTrig.checkSinTurn (s.arc / 2) s.sine.lo s.sine.hi = true ∧
-  RationalTrig.checkCosTurn (s.arc / 2) s.cosine.lo s.cosine.hi = true ∧
+  Exact.Interval.RationalTrig.checkSinTurn (s.arc / 2) s.sine.lo s.sine.hi = true ∧
+  Exact.Interval.RationalTrig.checkCosTurn (s.arc / 2) s.cosine.lo s.cosine.hi = true ∧
   CheckSqrt s.rootArgument s.root ∧
   CheckInv s.offset s.inverse ∧
   CheckAsinPi s.inverse s.asinInverse ∧
@@ -134,8 +135,8 @@ theorem Sample.sound (s : Sample) (h : s.check = true) :
     Contains s.result (value s.kind (s.arc : ℝ)) := by
   have hv : s.Valid := of_decide_eq_true h
   obtain ⟨hs, hc, hr, hinv, hasin, hhalf, _hrest⟩ := hv
-  have hsin := RationalTrig.sinTurnBounds_sound (s.arc / 2) s.sine.lo s.sine.hi hs
-  have hcos := RationalTrig.cosTurnBounds_sound (s.arc / 2) s.cosine.lo s.cosine.hi hc
+  have hsin := Exact.Interval.RationalTrig.sinTurnBounds_sound (s.arc / 2) s.sine.lo s.sine.hi hs
+  have hcos := Exact.Interval.RationalTrig.cosTurnBounds_sound (s.arc / 2) s.cosine.lo s.cosine.hi hc
   have heq : 2 * Real.pi * ((s.arc / 2 : ℚ) : ℝ) = Real.pi * (s.arc : ℝ) := by
     push_cast
     ring
@@ -148,14 +149,14 @@ theorem Sample.sound (s : Sample) (h : s.check = true) :
   have harg : Contains s.rootArgument
       ((thresholdU : ℝ) ^ 2 - Real.sin (Real.pi * (s.arc : ℝ)) ^ 2) :=
     subBounds_contains hU2 hsq
-  have hsqrt := Interval.sqrt hr harg
+  have hsqrt := Exact.Interval.sqrt hr harg
   have hscaled : Contains s.scaled (scaledRadius (s.arc : ℝ)) := by
     simpa only [Sample.scaled, scaledRadius, div_eq_mul_inv, Rat.cast_inv] using
       scaleBounds_contains (subBounds_contains hcos hsqrt) thresholdU⁻¹
   have hoff : Contains s.offset (scaledRadius (s.arc : ℝ) - 1) := by
     simpa only [Sample.offset, Rat.cast_one] using
       subBounds_contains hscaled (pointBounds_contains 1)
-  have hxinv := Interval.inv hinv hoff
+  have hxinv := Exact.Interval.inv hinv hoff
   have hf := asinPi_sound hasin hxinv
   cases hk : s.kind with
   | F => simpa [Sample.result, hk, value] using hf
@@ -175,8 +176,8 @@ theorem Sample.in_domain (s : Sample) (h : s.check = true) :
     (s.arc : ℝ) ∈ domain s.kind := by
   have hv : s.Valid := of_decide_eq_true h
   obtain ⟨hs, hc, hr, _hinv, _hasin, _hhalf, ha0, haA, hsinU, hT2, hT3⟩ := hv
-  have hsin := RationalTrig.sinTurnBounds_sound (s.arc / 2) s.sine.lo s.sine.hi hs
-  have hcos := RationalTrig.cosTurnBounds_sound (s.arc / 2) s.cosine.lo s.cosine.hi hc
+  have hsin := Exact.Interval.RationalTrig.sinTurnBounds_sound (s.arc / 2) s.sine.lo s.sine.hi hs
+  have hcos := Exact.Interval.RationalTrig.cosTurnBounds_sound (s.arc / 2) s.cosine.lo s.cosine.hi hc
   have heq : 2 * Real.pi * ((s.arc / 2 : ℚ) : ℝ) = Real.pi * (s.arc : ℝ) := by
     push_cast
     ring
@@ -187,7 +188,7 @@ theorem Sample.in_domain (s : Sample) (h : s.check = true) :
     convert pointBounds_contains (thresholdU ^ 2) using 1
     norm_num
   have hscaled : Contains s.scaled (scaledRadius (s.arc : ℝ)) := by
-    have hsqrt := Interval.sqrt hr (subBounds_contains hU2 hsq)
+    have hsqrt := Exact.Interval.sqrt hr (subBounds_contains hU2 hsq)
     simpa only [Sample.scaled, scaledRadius, div_eq_mul_inv, Rat.cast_inv] using
       scaleBounds_contains (subBounds_contains hcos hsqrt) thresholdU⁻¹
   refine ⟨by exact_mod_cast ha0, by exact_mod_cast haA, ?_, ?_, ?_⟩
@@ -208,7 +209,7 @@ structure Line where
   error : ℚ
   deriving Repr
 
-def Line.certificate (L : Line) : ConcaveSecantSupport.Certificate where
+def Line.certificate (L : Line) : Energy.Analytic.ConcaveSecantSupport.Certificate where
   domainUpper := arcCapA
   point := L.point
   step := L.step
@@ -223,7 +224,7 @@ def Line.Valid (L : Line) : Prop :=
   L.before.check = true ∧ L.center.check = true ∧ L.after.check = true ∧
   L.before.kind = L.kind ∧ L.center.kind = L.kind ∧ L.after.kind = L.kind ∧
   L.before.arc = L.point - L.step ∧ L.center.arc = L.point ∧
-  L.after.arc = L.point + L.step ∧ ConcaveSecantSupport.check L.certificate = true
+  L.after.arc = L.point + L.step ∧ Energy.Analytic.ConcaveSecantSupport.check L.certificate = true
 
 instance (L : Line) : Decidable L.Valid := by
   unfold Line.Valid
@@ -250,10 +251,10 @@ theorem Line.sound (L : Line) (h : L.check = true)
   rw [hak, haa] at va ma
   push_cast at vb va mb ma
   intro a haDomain
-  exact ConcaveSecantSupport.sound L.certificate hcheck hconc mb ma vb vc va
+  exact Energy.Analytic.ConcaveSecantSupport.sound L.certificate hcheck hconc mb ma vb vc va
     haDomain haDomain.1 haDomain.2.1
 
 def ConcavityGoal : Prop :=
   ∀ kind, ConcaveOn ℝ (domain kind) (value kind)
 
-end DiskCovering.N18.Classification.Capacity
+end DiskCovering.N18.Lower.Classification.Capacity

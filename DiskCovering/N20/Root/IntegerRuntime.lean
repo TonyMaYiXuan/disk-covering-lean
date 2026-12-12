@@ -38,7 +38,7 @@ def Prepared.components (p : Prepared) (i : Fin 198) : ℤ × ℤ × ℤ :=
   let y := p.inverse.getD i.val #[]
   let x := fun j : Fin 198 => p.center.getD j.val 0
   let jac := (List.finRange 198).foldl (fun a k =>
-    SparseAccum.sparseFold a (derivativeTerms (p.rows.getD k.val zeroPolynomial) x qx (y.getD k.val 0)))
+    Exact.Matrix.SparseAccum.sparseFold a (derivativeTerms (p.rows.getD k.val zeroPolynomial) x qx (y.getD k.val 0)))
     (Array.replicate 198 0)
   let u := (List.finRange 198).foldl (fun acc j =>
     acc + |(if i = j then qy * qx else 0) - jac.getD j.val 0|) 0

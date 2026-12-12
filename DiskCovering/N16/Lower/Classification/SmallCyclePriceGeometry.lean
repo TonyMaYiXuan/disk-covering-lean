@@ -8,13 +8,14 @@ public import DiskCovering.N16.Lower.Classification.SmallCyclePrice
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length_vsub_swap)
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators RealInnerProductSpace
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -141,4 +142,4 @@ theorem smallCycle_edge_arc_price (k : ℕ) (s : SmallCycleInput k) (i : Fin k) 
   nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

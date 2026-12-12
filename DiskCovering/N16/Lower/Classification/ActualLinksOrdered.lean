@@ -8,11 +8,12 @@ public import DiskCovering.N16.Lower.Classification.ActualLinkDegrees
 
 /-! Ordered actual links, with the original face identities retained. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteLinkEuler DiskCovering.FiniteLinkOrder
+open Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteLinkOrder
 open scoped Classical
 
 noncomputable section
@@ -112,4 +113,4 @@ theorem CyclicBoundaryOwnerWalk.actualLink_ordered_interior
   exact hfaces
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

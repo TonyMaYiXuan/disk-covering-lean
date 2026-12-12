@@ -11,26 +11,28 @@ The finite face table used by G1 is extracted from the actual clipped
 Voronoi diagram.  Rows are the increasing labels of genuine triple-owner
 points; no supplied census table or topology checker is used here.
 -/
-namespace DiskCovering.N11.GeometryFaces11
+namespace DiskCovering.N11.Lower.Classification.GeometryFaces11
+open Geometry.Basic (length sqNorm vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.WeakCensus11
-open DiskCovering.N11.Classification11
+open Root
+open DiskCovering.N11.Lower.Classification.WeakCensus11
+open DiskCovering.N11.Lower.Classification.Classification11
 
 noncomputable section
 
 abbrev GeometricFace11 (centers : Fin 11 → Point) :=
-  DiskCovering.UnitDiskVoronoi.VoronoiFace centers
+  Geometry.UnitDiskVoronoi.VoronoiFace centers
 
 noncomputable def faceEnumeration11 (centers : Fin 11 → Point) :
-    Fin (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card ≃
+    Fin (Geometry.UnitDiskVoronoi.voronoiFaces centers).card ≃
       GeometricFace11 centers :=
-  (Finset.equivFinOfCardEq (s := DiskCovering.UnitDiskVoronoi.voronoiFaces centers)
+  (Finset.equivFinOfCardEq (s := Geometry.UnitDiskVoronoi.voronoiFaces centers)
     rfl).symm
 
 def faceRow11 {centers : Fin 11 → Point} (f : GeometricFace11 centers) :
-    WeakCensus11.Face :=
+    DiskCovering.N11.Lower.Classification.WeakCensus11.Face :=
   ((f.labels 0).val, (f.labels 1).val, (f.labels 2).val)
 
 theorem faceRow11_valid {centers : Fin 11 → Point}
@@ -41,16 +43,16 @@ theorem faceRow11_valid {centers : Fin 11 → Point}
   exact ⟨f.labels.lt_iff_lt.mpr (by decide),
     f.labels.lt_iff_lt.mpr (by decide), (f.labels 2).isLt⟩
 
-private def faceLexLE (f g : WeakCensus11.Face) : Prop :=
+private def faceLexLE (f g : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) : Prop :=
   f.1 < g.1 ∨
     (f.1 = g.1 ∧ (f.2.1 < g.2.1 ∨
       (f.2.1 = g.2.1 ∧ f.2.2 ≤ g.2.2)))
 
-private instance (f g : WeakCensus11.Face) : Decidable (faceLexLE f g) := by
+private instance (f g : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) : Decidable (faceLexLE f g) := by
   unfold faceLexLE
   infer_instance
 
-private theorem faceLE_eq_decide_lex (f g : WeakCensus11.Face) :
+private theorem faceLE_eq_decide_lex (f g : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) :
     faceLE f g = decide (faceLexLE f g) := by
   apply Bool.eq_iff_iff.mpr
   simp only [faceLE, compareFace, Nat.compare_eq_ite_lt,
@@ -65,23 +67,23 @@ private theorem orderedFace_eq_self_of_strict
   simp [orderedFace, List.mergeSort_eq_self (· ≤ ·) hpair]
 
 private theorem orderedFace_eq_self_of_valid
-    (f : WeakCensus11.Face)
+    (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (h : f.1 < f.2.1 ∧ f.2.1 < f.2.2) :
     orderedFace f.1 f.2.1 f.2.2 = f := by
   rcases f with ⟨a, b, c⟩
   exact orderedFace_eq_self_of_strict h.1 h.2
 
-private theorem faceLexLE_trans {f g h : WeakCensus11.Face}
+private theorem faceLexLE_trans {f g h : DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
     (hfg : faceLexLE f g) (hgh : faceLexLE g h) : faceLexLE f h := by
   unfold faceLexLE at *
   omega
 
-private theorem faceLexLE_total (f g : WeakCensus11.Face) :
+private theorem faceLexLE_total (f g : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) :
     faceLexLE f g ∨ faceLexLE g f := by
   unfold faceLexLE
   omega
 
-private theorem faceLE_trans (f g h : WeakCensus11.Face)
+private theorem faceLE_trans (f g h : DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (hfg : faceLE f g = true) (hgh : faceLE g h = true) :
     faceLE f h = true := by
   have hfg' : faceLexLE f g := by
@@ -95,7 +97,7 @@ private theorem faceLE_trans (f g h : WeakCensus11.Face)
   rw [faceLE_eq_decide_lex, decide_eq_true_eq]
   exact faceLexLE_trans hfg' hgh'
 
-private theorem faceLE_total (f g : WeakCensus11.Face) :
+private theorem faceLE_total (f g : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) :
     (faceLE f g || faceLE g f) = true := by
   rcases faceLexLE_total f g with hfg | hgf
   · have hfg' : faceLE f g = true := by
@@ -111,26 +113,26 @@ theorem faceRow11_injective {centers : Fin 11 → Point} :
     Function.Injective (faceRow11 (centers := centers)) := by
   intro f g hfg
   have h0 : f.labels 0 = g.labels 0 := Fin.ext
-    (congrArg (fun t : WeakCensus11.Face => t.1) hfg)
+    (congrArg (fun t : DiskCovering.N11.Lower.Classification.WeakCensus11.Face => t.1) hfg)
   have h1 : f.labels 1 = g.labels 1 := Fin.ext
-    (congrArg (fun t : WeakCensus11.Face => t.2.1) hfg)
+    (congrArg (fun t : DiskCovering.N11.Lower.Classification.WeakCensus11.Face => t.2.1) hfg)
   have h2 : f.labels 2 = g.labels 2 := Fin.ext
-    (congrArg (fun t : WeakCensus11.Face => t.2.2) hfg)
+    (congrArg (fun t : DiskCovering.N11.Lower.Classification.WeakCensus11.Face => t.2.2) hfg)
   apply Subtype.ext
   ext i
   rw [f.mem_iff_labels, g.mem_iff_labels, h0, h1, h2]
 
 def faceRowAt11 (centers : Fin 11 → Point)
-    (k : Fin (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card) :
-      WeakCensus11.Face :=
+    (k : Fin (Geometry.UnitDiskVoronoi.voronoiFaces centers).card) :
+      DiskCovering.N11.Lower.Classification.WeakCensus11.Face :=
   faceRow11 (faceEnumeration11 centers k)
 
-def faceRows11 (centers : Fin 11 → Point) : List WeakCensus11.Face :=
+def faceRows11 (centers : Fin 11 → Point) : List DiskCovering.N11.Lower.Classification.WeakCensus11.Face :=
   List.ofFn (faceRowAt11 centers)
 
 @[simp] theorem faceRows11_length (centers : Fin 11 → Point) :
     (faceRows11 centers).length =
-      (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card := by
+      (Geometry.UnitDiskVoronoi.voronoiFaces centers).card := by
   simp [faceRows11]
 
 theorem faceRows11_nodup (centers : Fin 11 → Point) :
@@ -161,7 +163,7 @@ private theorem faceRows11_map_ordered (centers : Fin 11 → Point) :
     _ = faceRows11 centers := by simp
 
 /-- Canonical row order used by the public weak-record contract. -/
-def canonicalFaceRows11 (centers : Fin 11 → Point) : List WeakCensus11.Face :=
+def canonicalFaceRows11 (centers : Fin 11 → Point) : List DiskCovering.N11.Lower.Classification.WeakCensus11.Face :=
   canonicalFaces (faceRows11 centers)
 
 theorem canonicalFaceRows11_eq_sort (centers : Fin 11 → Point) :
@@ -206,7 +208,7 @@ theorem canonicalFaceRows11_valid (centers : Fin 11 → Point) :
 
 @[simp] theorem canonicalFaceRows11_length (centers : Fin 11 → Point) :
     (canonicalFaceRows11 centers).length =
-      (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card := by
+      (Geometry.UnitDiskVoronoi.voronoiFaces centers).card := by
   rw [canonicalFaceRows11_eq_sort]
   simp
 
@@ -215,7 +217,7 @@ theorem canonicalFaceRow_has_geometricFace11
     (k : Fin (canonicalFaceRows11 centers).length) :
     ∃ f : GeometricFace11 centers,
       faceRow11 f = (canonicalFaceRows11 centers).get k := by
-  let row : WeakCensus11.Face := (canonicalFaceRows11 centers).get k
+  let row : DiskCovering.N11.Lower.Classification.WeakCensus11.Face := (canonicalFaceRows11 centers).get k
   have hk : row ∈ canonicalFaceRows11 centers := by
     dsimp [row]
     exact List.get_mem _ _
@@ -274,7 +276,7 @@ theorem canonicalFaceRow_mem_iff
   simp [faceRow11, faceVertices, Fin.ext_iff]
 
 theorem mem_canonicalFaceRows11_iff
-    (centers : Fin 11 → Point) (row : WeakCensus11.Face) :
+    (centers : Fin 11 → Point) (row : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) :
     row ∈ canonicalFaceRows11 centers ↔
       ∃ f : GeometricFace11 centers, faceRow11 f = row := by
   constructor
@@ -297,7 +299,7 @@ theorem mem_canonicalFaceRows11_iff
 triple rows.  The boundary and interior counts are supplied by the boundary
 cycle construction; orbit metadata is irrelevant to G1. -/
 def geometricCaseData11 (centers : Fin 11 → Point) (B I : ℕ) :
-    ResidualGeometry.CaseData :=
+    Residual.ResidualGeometry.CaseData :=
   ⟨B, I, 0, canonicalFaceRows11 centers⟩
 
 @[simp] theorem geometricCaseData11_boundaryCount
@@ -330,12 +332,12 @@ theorem geometricCaseData11_faces_valid
   canonicalFaceRows11_valid centers
 
 noncomputable def faceWitnessAt11 (centers : Fin 11 → Point)
-    (k : Fin (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card) : Point :=
+    (k : Fin (Geometry.UnitDiskVoronoi.voronoiFaces centers).card) : Point :=
   (faceEnumeration11 centers k).witness
 
 theorem faceRowAt11_vertices
     (centers : Fin 11 → Point)
-    (k : Fin (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card) :
+    (k : Fin (Geometry.UnitDiskVoronoi.voronoiFaces centers).card) :
     faceVertices (faceRowAt11 centers k) =
       [(faceEnumeration11 centers k).labels 0,
        (faceEnumeration11 centers k).labels 1,
@@ -345,7 +347,7 @@ theorem faceRowAt11_vertices
 theorem faceWitnessAt11_cells
     {centers : Fin 11 → Point}
     (hgp : GeneralPosition11 centers)
-    (k : Fin (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card) :
+    (k : Fin (Geometry.UnitDiskVoronoi.voronoiFaces centers).card) :
     ∀ i ∈ (faceEnumeration11 centers k).val,
       VoronoiCell centers i (faceWitnessAt11 centers k) := by
   intro i hi
@@ -355,7 +357,7 @@ theorem faceWitnessAt11_rods
     {centers : Fin 11 → Point} {ρ : ℝ}
     (hcover : covers 11 centers ρ)
     (hgp : GeneralPosition11 centers)
-    (k : Fin (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card) :
+    (k : Fin (Geometry.UnitDiskVoronoi.voronoiFaces centers).card) :
     sqNorm (faceWitnessAt11 centers k) < 1 ∧
       ∀ i ∈ (faceEnumeration11 centers k).val,
         length (vsub (faceWitnessAt11 centers k) (centers i)) ≤ ρ := by
@@ -364,7 +366,7 @@ theorem faceWitnessAt11_rods
 
 theorem faceRowAt11_mem_iff
     (centers : Fin 11 → Point)
-    (k : Fin (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card)
+    (k : Fin (Geometry.UnitDiskVoronoi.voronoiFaces centers).card)
     (i : Fin 11) :
     i.val ∈ faceVertices (faceRowAt11 centers k) ↔
       i ∈ (faceEnumeration11 centers k).val := by
@@ -372,4 +374,4 @@ theorem faceRowAt11_mem_iff
   simp [faceRowAt11, faceRow11, faceVertices, Fin.ext_iff]
 
 end
-end DiskCovering.N11.GeometryFaces11
+end DiskCovering.N11.Lower.Classification.GeometryFaces11

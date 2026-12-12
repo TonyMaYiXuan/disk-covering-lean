@@ -1,11 +1,14 @@
 module
 
-public import DiskCovering.N26.Lower.B16.Uniform.Blocks.Block000
-meta import DiskCovering.N26.Lower.B16.Uniform.Blocks.Block000
+public import DiskCovering.N26.Lower.B16.Uniform.Blocks
+meta import DiskCovering.N26.Lower.B16.Uniform.Blocks
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
 def certified : List Group := [
   ⟨19343108261743679697879168,115792089237316195423570985008687907853269984665640564039457584007913129639935,.path Block000.code Block000.checked⟩,
@@ -320,4 +323,4 @@ theorem uniform_excluded {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {core mas
   obtain ⟨g,_,he⟩ := List.mem_flatMap.mp listed
   exact g.excludes T cap he
 
-end DiskCovering.N26.Residual.B16Uniform
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform

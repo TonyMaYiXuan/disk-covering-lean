@@ -8,9 +8,10 @@ import Mathlib.Tactic
 /-! Positive equilibrium weights for the five boundary joins, three centers
 meeting the inner contact, and two diameter chords. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Lower.Energy
+open Root (halfChord halfChord_bounds radius radius_isolated stationary_contact)
 
-open Construction
+open Root.Construction
 
 noncomputable section
 
@@ -221,4 +222,4 @@ theorem stress_balance :
     field_simp [hs0.ne']
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Lower.Energy

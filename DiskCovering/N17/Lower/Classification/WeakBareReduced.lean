@@ -12,19 +12,20 @@ The soundness proof reuses the original row semantics; the only new gate
 is exact equality of parameter lists with `reducedDomain`. This module
 has no import of the old 18,032-row evaluated payload. -/
 
-namespace DiskCovering.N17.Classification.WeakBareReduced
+namespace DiskCovering.N17.Lower.Classification.WeakBareReduced
+open Geometry.Basic (length)
 
-open WeakBareCertificate CompactData
+open DiskCovering.N17.Lower.Classification.WeakBareCertificate Exact.Certificate.CompactData
 
 /-- Rejects missing, duplicate, permuted or substituted parameter rows. -/
 def check (rows : List Row) : Bool :=
-  decide (rows.map Row.parameter=BareRoles.reducedDomain) &&
+  decide (rows.map Row.parameter=DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain) &&
     rows.all (fun row => checkRoute row.parameter row.route)
 
 theorem check_sound (rows : List Row) (h : check rows=true)
-    (p : BareRoles.Parameter) (hp : p∈BareRoles.reducedDomain) :
+    (p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter) (hp : p∈DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain) :
     ∃ row∈rows,row.parameter=p ∧ checkRoute p row.route=true := by
-  have hh : rows.map Row.parameter=BareRoles.reducedDomain ∧
+  have hh : rows.map Row.parameter=DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain ∧
       rows.all (fun row => checkRoute row.parameter row.route)=true := by
     simpa only [check,Bool.and_eq_true,decide_eq_true_eq] using h
   have hm : p∈rows.map Row.parameter := by rw [hh.1]; exact hp
@@ -33,25 +34,25 @@ theorem check_sound (rows : List Row) (h : check rows=true)
   simpa only [hp'] using List.all_eq_true.mp hh.2 row hr
 
 def readRows : Reader (List Row) := fun c => do
-  let (paths,c) ← readArray Packed.readPath c
+  let (paths,c) ← readArray WeakBareCertificate.Packed.readPath c
   let (count,c) ← readNat c
-  if count ≠ BareRoles.reducedDomain.length then none else do
-    let (rev,c) ← BareRoles.reducedDomain.foldlM
+  if count ≠ DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain.length then none else do
+    let (rev,c) ← DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain.foldlM
       (fun (state : List Row × Cursor) p => do
-        let (route,c) ← Packed.readRoute paths p state.2
+        let (route,c) ← WeakBareCertificate.Packed.readRoute paths p state.2
         return (⟨p,route⟩::state.1,c)) ([],c)
     return (rev.reverse,c)
 
 def decode (payload : Payload) : Option (List Row) :=
-  CompactData.parse payload readRows
+  Exact.Certificate.CompactData.parse payload readRows
 
 theorem empty_rejected : check []=false := by native_decide
 
 /-- A route parser or data selector never supplies geometric hypotheses.
 The caller must prove actual membership before using the dispatch. -/
 theorem dispatch_excludes_negative (rows : List Row) (h : check rows=true)
-    (p : BareRoles.Parameter) (hp : p∈BareRoles.reducedDomain)
-    (X : Residual.Roles.PhysicalRealization (BareRoles.graph p)) :
+    (p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter) (hp : p∈DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain)
+    (X : Residual.Roles.PhysicalRealization (DiskCovering.N17.Lower.Classification.BareRoles.graph p)) :
     ∃ row∈rows,row.parameter=p ∧
       (row.route=.role ∨ ∃ seed shift reflected,row.route=.scalar seed shift reflected) ∧
       checkRoute p row.route=true := by
@@ -64,4 +65,4 @@ theorem dispatch_excludes_negative (rows : List Row) (h : check rows=true)
   | role => exact Or.inl rfl
   | scalar seed shift reflected => exact Or.inr ⟨seed,shift,reflected,rfl⟩
 
-end DiskCovering.N17.Classification.WeakBareReduced
+end DiskCovering.N17.Lower.Classification.WeakBareReduced

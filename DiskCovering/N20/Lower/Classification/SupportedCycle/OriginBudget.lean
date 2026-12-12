@@ -12,10 +12,11 @@ actual prepared covering has all twenty sites and one of the five required
 (boundary, inner, cycle, distinct-guard) count patterns.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (blend length length_le_of_sq_le sqNorm)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount CapacityPoints RepeatGap
-open CapacityGeometry SupportLines VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.CapacityPoints DiskCovering.N20.Lower.Classification.RepeatGap
+open DiskCovering.N20.Lower.Classification.CapacityGeometry DiskCovering.N20.Lower.Classification.SupportLines Geometry.Basic.VectorAngle
 open scoped BigOperators
 noncomputable section
 
@@ -32,10 +33,11 @@ theorem J_nonneg {a : ℝ} (ha0 : 0 ≤ a)
 theorem J_lt_three_tenths {a : ℝ} (ha0 : 0 ≤ a)
     (ha : a ≤ Real.arcsin radiusUpper/Real.pi) (hT : radialT radiusUpper a ≤ 3) :
     J radiusUpper a < 3/10 := by
-  have h := SupportLineActual.J_three_halves a ha0 ha hT
+  have h := DiskCovering.N20.Lower.Classification.SupportLineActual.J_three_halves a ha0 ha hT
   linarith
 
 namespace GuardedCycle
+open Geometry.Basic (blend length length_le_of_sq_le sqNorm)
 
 variable {R : ℝ} {D : Data R} (E : GuardedCycle D)
 
@@ -107,7 +109,7 @@ theorem origin_budget (hRU : R ≤ radiusUpper) (v : Fin E.k)
     else F radiusUpper (responsibility D (E.guard i))
   have hdata (i : Fin E.k) (hi : i=E.next.symm v ∨ i=v) :=
     E.origin_edge_data hRU i (E.incident_near v hnear i hi)
-  apply ShadowBudget.budget E.shadow w
+  apply DiskCovering.N20.Lower.Classification.SupportedCycle.ShadowBudget.budget E.shadow w
   · intro i
     dsimp [w]
     split_ifs
@@ -139,7 +141,7 @@ theorem origin_excluded_of_affine (hRU : R ≤ radiusUpper)
   by_contra! hnear
   have hdata (i : Fin E.k) (hi : i=E.next.symm v ∨ i=v) :=
     E.origin_edge_data hRU i (E.incident_near v hnear i hi)
-  apply AffineBudget.excludes_origin_budget
+  apply DiskCovering.N20.Lower.Classification.AffineBudget.excludes_origin_budget
     (fun i => responsibility D (E.guard i)) (F radiusUpper) (J radiusUpper)
     (E.next.symm v) v (E.predecessor_ne v) hp
   · intro i _ _
@@ -157,22 +159,22 @@ theorem origin_excluded_short12 (hRU : R ≤ radiusUpper)
     (hB : D.cycle.count=12) (hk : E.k=7) (v : Fin E.k) :
     radiusUpper < length (E.point v) := by
   have hshape := E.shape hRU
-  have hK : E.usedOwners.card=E.k := by unfold CapacityLedger.Shape at hshape; omega
+  have hK : E.usedOwners.card=E.k := by unfold DiskCovering.N20.Lower.Classification.CapacityLedger.Shape at hshape; omega
   apply E.origin_excluded_of_affine hRU hK (price := 4)
     (bF := 4817/10000) (bJ := 1903/5000) (by norm_num)
-    (fun a ha0 ha => (SupportLineActual.F_four a ha0 ha).le)
-    (fun a ha0 ha hT => (SupportLineActual.J_four a ha0 ha hT).le) _ v
+    (fun a ha0 ha => (DiskCovering.N20.Lower.Classification.SupportLineActual.F_four a ha0 ha).le)
+    (fun a ha0 ha hT => (DiskCovering.N20.Lower.Classification.SupportLineActual.J_four a ha0 ha hT).le) _ v
   norm_num [hB,hk,arcUpper,arcUpperQ]
 
 theorem origin_excluded_short13 (hRU : R ≤ radiusUpper)
     (hB : D.cycle.count=13) (hk : E.k=6) (v : Fin E.k) :
     radiusUpper < length (E.point v) := by
   have hshape := E.shape hRU
-  have hK : E.usedOwners.card=E.k := by unfold CapacityLedger.Shape at hshape; omega
+  have hK : E.usedOwners.card=E.k := by unfold DiskCovering.N20.Lower.Classification.CapacityLedger.Shape at hshape; omega
   apply E.origin_excluded_of_affine hRU hK (price := 3/2)
     (bF := 1361/5000) (bJ := 2333/10000) (by norm_num)
-    (fun a ha0 ha => (SupportLineActual.F_three_halves a ha0 ha).le)
-    (fun a ha0 ha hT => (SupportLineActual.J_three_halves a ha0 ha hT).le) _ v
+    (fun a ha0 ha => (DiskCovering.N20.Lower.Classification.SupportLineActual.F_three_halves a ha0 ha).le)
+    (fun a ha0 ha hT => (DiskCovering.N20.Lower.Classification.SupportLineActual.J_three_halves a ha0 ha hT).le) _ v
   norm_num [hB,hk,arcUpper,arcUpperQ]
 
 theorem actual_origin_inner (_E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
@@ -232,7 +234,7 @@ theorem count_twenty (hRU : R ≤ radiusUpper) :
           5≤E.usedOwners.card)) := by
   have hcount := boundary_card_add_interior_card D.prepared.center
   rw [← D.cycle.count_eq_boundary_card] at hcount
-  exact CapacityLedger.count_twenty D.prepared.within_budget hcount E.k_upper (E.shape hRU)
+  exact DiskCovering.N20.Lower.Classification.CapacityLedger.count_twenty D.prepared.within_budget hcount E.k_upper (E.shape hRU)
     (fun hB hk => E.extra_inner_of_origin_excluded hRU
       (fun v => E.origin_excluded_short12 hRU hB hk v))
     (fun hB hk => E.extra_inner_of_origin_excluded hRU
@@ -240,4 +242,4 @@ theorem count_twenty (hRU : R ≤ radiusUpper) :
 
 end GuardedCycle
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

@@ -14,9 +14,10 @@ the original 82-coordinate local isolation.  Parameter extraction from an
 arbitrary cover is kept separate from this finite-domain theorem.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (sqNorm)
 
-open DirectCertificate DispatchTransport
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.DispatchTransport
 
 theorem realized_parameter_excluded (p : Parameter) (hp : p ∈ domain)
     {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ < radius)
@@ -43,4 +44,4 @@ theorem realized_parameter_excluded (p : Parameter) (hp : p ∈ domain)
   | candidate embedding =>
       exact checked_candidate_excludes actualTransports p embedding hextra hρ0 hρ X hnorm
 
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

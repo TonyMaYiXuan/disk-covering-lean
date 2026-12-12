@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.NoChordOuter
-public import DiskCovering.N27.Lower.Classification.ActualBoundaryDiagram
+public import DiskCovering.N27.Lower.Classification.Bundle07
 
 @[expose] public section
 
@@ -13,9 +13,9 @@ and edge permutations remain separate all the way through the finite
 color gate.  Both actual face existence and exact OI adjacency are
 exported, so central degree tests may consume the same full annulus.
 -/
-namespace DiskCovering.N27.Residual.NoChordDiagram
+namespace DiskCovering.N27.Lower.Residual.NoChordDiagram
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles MixedIncidence
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N27.Lower.Residual.MixedIncidence
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -29,28 +29,28 @@ def ownerVertex : Fin b ≃ Fin C.ownerCycle.count :=
   D.relabel.owner.trans (finCongr D.count.symm)
 
 def ownerEdge (i : Fin b) : Fin C.ownerCycle.count :=
-  BoundaryLabels.ownerIndex C D.owner_count (D.relabel.frame.anchor i)
+  Classification.BoundaryLabels.ownerIndex C D.owner_count (D.relabel.frame.anchor i)
 
 theorem owner_pair (i : Fin b) :
     s(ownerVertex D i,ownerVertex D (finRotate b i))=
       s(ownerEdge D i,finRotate C.ownerCycle.count (ownerEdge D i)) := by
-  have hn := BoundaryLabels.ownerIndex_rotate C D.owner_count (D.relabel.frame.anchor i)
+  have hn := Classification.BoundaryLabels.ownerIndex_rotate C D.owner_count (D.relabel.frame.anchor i)
   rw [C.ownerNext_eq_rotate] at hn
-  change s(BoundaryLabels.ownerIndex C D.owner_count (D.relabel.owner i),
-      BoundaryLabels.ownerIndex C D.owner_count (D.relabel.owner (finRotate b i)))=
-    s(BoundaryLabels.ownerIndex C D.owner_count (D.relabel.frame.anchor i),
+  change s(Classification.BoundaryLabels.ownerIndex C D.owner_count (D.relabel.owner i),
+      Classification.BoundaryLabels.ownerIndex C D.owner_count (D.relabel.owner (finRotate b i)))=
+    s(Classification.BoundaryLabels.ownerIndex C D.owner_count (D.relabel.frame.anchor i),
       finRotate C.ownerCycle.count
-        (BoundaryLabels.ownerIndex C D.owner_count (D.relabel.frame.anchor i)))
+        (Classification.BoundaryLabels.ownerIndex C D.owner_count (D.relabel.frame.anchor i)))
   rcases D.relabel.owner_edge i with ⟨h₀,h₁⟩|⟨h₀,h₁⟩
   · rw [h₀,h₁,hn]
   · rw [h₀,h₁,hn,Sym2.eq_swap]
 
 def ownerRing : RingRelabel b C.ownerCycle.count :=
-  RingRelabel.ofEdge (by have := owner_size D; omega) (ownerVertex D) (ownerEdge D) (owner_pair D)
+  DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles.RingRelabel.ofEdge (by have := owner_size D; omega) (ownerVertex D) (ownerEdge D) (owner_pair D)
 
 def shellRing : RingRelabel k C.actualBoundary.size where
-  vertex := D.relabel.shell.trans (BoundaryLabels.shellEquiv C D.shell_count)
-  edge := D.relabel.edge.trans (BoundaryLabels.shellEquiv C D.shell_count)
+  vertex := D.relabel.shell.trans (Classification.BoundaryLabels.shellEquiv C D.shell_count)
+  edge := D.relabel.edge.trans (Classification.BoundaryLabels.shellEquiv C D.shell_count)
   pair := by
     intro j
     rcases D.relabel.shell_edge j with ⟨h₀,h₁⟩|⟨h₀,h₁⟩
@@ -59,12 +59,12 @@ def shellRing : RingRelabel k C.actualBoundary.size where
       constructor
       · simp only [Equiv.trans_apply,h₀]
       · simpa only [Equiv.trans_apply,h₁] using
-          BoundaryLabels.shellEquiv_rotate C D.shell_count (D.relabel.edge j)
+          Classification.BoundaryLabels.shellEquiv_rotate C D.shell_count (D.relabel.edge j)
     · apply Sym2.eq_iff.mpr
       right
       constructor
       · simpa only [Equiv.trans_apply,h₀] using
-          BoundaryLabels.shellEquiv_rotate C D.shell_count (D.relabel.edge j)
+          Classification.BoundaryLabels.shellEquiv_rotate C D.shell_count (D.relabel.edge j)
       · simp only [Equiv.trans_apply,h₁]
 
 theorem owner_binding (i : Fin b) :
@@ -74,7 +74,7 @@ theorem owner_binding (i : Fin b) :
 
 theorem shell_binding (j : Fin k) :
     D.shell j=C.actualBoundary.vertex ((shellRing D).vertex j) := by
-  rw [ActualBoundaryDiagram.shell,BoundaryLabels.center_shell]
+  rw [Classification.ActualBoundaryDiagram.shell,Classification.BoundaryLabels.center_shell]
   rfl
 
 theorem support_binding (j : Fin k) :
@@ -82,11 +82,11 @@ theorem support_binding (j : Fin k) :
       (ownerRing D).vertex (u j) := by
   apply C.ownerCycle.owner_injective
   rw [C.supportCycleIndex_label]
-  have h := BoundaryLabels.support_label C D.owner_count D.shell_count (D.relabel.edge j)
+  have h := Classification.BoundaryLabels.support_label C D.owner_count D.shell_count (D.relabel.edge j)
   rw [D.support_binding] at h
   exact h.symm
 
-theorem supporters_card : (OwnerArcFilling.supporters C).card=(Finset.univ.image u).card := by
+theorem supporters_card : (DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card=(Finset.univ.image u).card := by
   have h₀ : Finset.univ.image C.actualBoundary.support=
       (Finset.univ.image (C.supportCycleIndex C.actualBoundary)).image C.ownerCycle.owner := by
     rw [Finset.image_image]
@@ -123,7 +123,7 @@ include ha hb hused hno
 theorem outer_face (color : Fin b → Fin k) (hc : collarBoundaryCheck u color=true)
     (i : Fin b) : ∃ f : C.Face,
     f.val={D.owner i,D.owner (finRotate b i),D.shell (color i)} := by
-  have hcount : 6≤(OwnerArcFilling.supporters C).card := by rw [supporters_card D]; exact hused
+  have hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card := by rw [supporters_card D]; exact hused
   have hB : C.ownerCycle.count≤17 := by rw [D.count]; exact hb
   obtain ⟨f,hf⟩ := checked_no_chord_outer_face C ha hB hcount hno (physicalColor D color)
     (physicalColor_check D color hc) ((ownerRing D).edge i)
@@ -139,7 +139,7 @@ one computed from the original OII supports and the checked OOI colors. -/
 theorem owner_shell_adj_iff (color : Fin b → Fin k)
     (hc : collarBoundaryCheck u color=true) (a : Fin b) (j : Fin k) :
     VoronoiAdjacent C.centers (D.owner a) (D.shell j) ↔ collarRelated u color a j := by
-  have hcount : 6≤(OwnerArcFilling.supporters C).card := by rw [supporters_card D]; exact hused
+  have hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card := by rw [supporters_card D]; exact hused
   have hB : C.ownerCycle.count≤17 := by rw [D.count]; exact hb
   rw [owner_binding,shell_binding,no_chord_owner_shell_adj_iff C ha hB hcount hno
     (physicalColor D color) (physicalColor_check D color hc)]
@@ -149,4 +149,4 @@ theorem owner_shell_adj_iff (color : Fin b → Fin k)
 
 
 end
-end DiskCovering.N27.Residual.NoChordDiagram
+end DiskCovering.N27.Lower.Residual.NoChordDiagram

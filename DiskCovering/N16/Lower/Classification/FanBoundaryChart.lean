@@ -9,11 +9,11 @@ public import DiskCovering.N16.Lower.Classification.FanAngleLift
 lift by whole turns. Its (k)-th gap is the responsibility arc of owner (k)
 in the rotated ordering. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -133,4 +133,4 @@ theorem fanChart_span_cos (ρ : ℝ) (s : TwoCoreInput ρ) (rotation : Fin s.B) 
     Real.cos_sub_nat_mul_two_pi, Real.cos_add_nat_mul_two_pi]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

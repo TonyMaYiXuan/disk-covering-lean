@@ -4,19 +4,19 @@ public import DiskCovering.N22.Lower.Residual.InnerEarGates.Tail
 
 @[expose] public section
 
-namespace DiskCovering.N22.Residual.InnerEarGates.Tail
+namespace DiskCovering.N22.Lower.Residual.InnerEarGates.Tail
 
-open RectanglePrimitives RectangleGate MarkedCalculus
+open Compact.RectanglePrimitives Compact.RectangleGate DiskCovering.N22.Lower.Residual.MarkedCalculus
 
 theorem free_bound {a d : ℝ} (ha : a∈physical U) (g : Geometry .ordinary a d) :
     g.angle+(7/10 : ℝ)*a≤(intercept : ℝ) := by
-  let c := Band0.certificate
-  have hc : InnerEarGate.check c=true := Band0.checked
-  obtain ⟨i,hilo,hihi⟩ := InnerEarGate.arc_cell c hc ha
-  have hT := InnerEarGate.row_radius c hc ha i hilo
-  have hr := InnerEarGate.row_of_check c hc i
-  simp only [InnerEarGate.rowCheck,Bool.and_eq_true,decide_eq_true_eq] at hr
-  have he := InnerEarGate.ball_bound g _ _ _ hr.1.1.2 hT (fun hm => by
+  let c := Compact.InnerEarGates.Band0.certificate
+  have hc : Compact.InnerEarGate.check c=true := Compact.InnerEarGates.Band0.checked
+  obtain ⟨i,hilo,hihi⟩ := Compact.InnerEarGate.arc_cell c hc ha
+  have hT := Compact.InnerEarGate.row_radius c hc ha i hilo
+  have hr := Compact.InnerEarGate.row_of_check c hc i
+  simp only [Compact.InnerEarGate.rowCheck,Bool.and_eq_true,decide_eq_true_eq] at hr
+  have he := Compact.InnerEarGate.ball_bound g _ _ _ hr.1.1.2 hT (fun hm => by
     have hf := hr.1.2.1
     simp [hm] at hf)
   have h := checked
@@ -34,4 +34,4 @@ theorem free_bound {a d : ℝ} (ha : a∈physical U) (g : Geometry .ordinary a d
 theorem cap_checked : ballCheck (8/5) 1 0 cap=true :=
   (Bool.and_eq_true_iff.mp checked).1
 
-end DiskCovering.N22.Residual.InnerEarGates.Tail
+end DiskCovering.N22.Lower.Residual.InnerEarGates.Tail

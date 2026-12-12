@@ -5,12 +5,14 @@ public import DiskCovering.Geometry.Radial.RadialFaceExtension
 
 @[expose] public section
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Lower.Geometry
+open DiskCovering.Geometry.Basic (dot length sqNorm unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open RadialNormalization UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryPartition UnitDiskVoronoi.RadialBoundaryCycle
-open UnitDiskVoronoi.RadialBoundaryVertices UnitDiskVoronoi.RadialBoundaryRegularity
-open UnitDiskVoronoi.RadialFaceExtension
+open DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension
 open scoped BigOperators
 
 noncomputable section
@@ -340,4 +342,4 @@ theorem five_cycle_has_middle_face {c : Fin 5 → Point} {R : ℝ}
     tauto
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Lower.Geometry

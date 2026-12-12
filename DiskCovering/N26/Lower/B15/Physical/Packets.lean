@@ -4,9 +4,13 @@ public import DiskCovering.N26.Lower.B15.Physical.Chart
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Physical
-open AreaPrice CompactData
-open FanTopology (Face Faces)
+namespace DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (FanPacket)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Exact.Kernels.AreaPrice Exact.Certificate.CompactStream
+open DiskCovering.N26.Lower.Residual.FanTopology (Face Faces)
 open scoped BigOperators
 
 /-- Addresses 0 through 34 can be used for original face witnesses.
@@ -53,7 +57,7 @@ def PriceRow.verified (p : PriceRow) : Bool :=
   match p.fan with
   | none => false
   | some packet => (decide (p.coeff=0 ∨ 52/100≤p.coeff) && agrees p.faces packet) &&
-      AreaPrice.check packet.source 100000000 p.coeff (floorAt p.coeff) packet.prices
+      DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.check packet.source 100000000 p.coeff (floorAt p.coeff) packet.prices
 
 def readFace : Reader Face := fun c => do
   let (a,c) ← readNat c
@@ -91,7 +95,7 @@ theorem excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (p : PriceRow) (v
     obtain ⟨hc,ok⟩ := Bool.and_eq_true_iff.mp (by simpa only [PriceRow.verified,h] using v)
     obtain ⟨dom,bind⟩ := Bool.and_eq_true_iff.mp hc
     obtain ⟨E⟩ := T.realization.embedding q bind hb
-    apply AreaPrice.sound q.source 100000000 p.coeff (floorAt p.coeff) q.prices ok E.areaMap.z
+    apply DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.sound q.source 100000000 p.coeff (floorAt p.coeff) q.prices ok E.areaMap.z
       (fun e he => E.areaMap.row_valid hm cap e.2 (E.charged e he))
     rw [E.pin_sum_pair.1,E.pin_sum_pair.2]
     rcases of_decide_eq_true dom with hz|hpos
@@ -102,4 +106,4 @@ theorem excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (p : PriceRow) (v
       simpa [floorAt,hn] using priced_lower (D:=D) cap hb (p.coeff:ℝ) hreal
 
 end
-end DiskCovering.N26.Residual.B15Physical
+end DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical

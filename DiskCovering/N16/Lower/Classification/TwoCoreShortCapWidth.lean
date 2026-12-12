@@ -8,13 +8,14 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreOwnerBlock
 /-! The four arcs of a real three-step chord are measured on the original
 boundary order, including when that order crosses its zero anchor. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -101,4 +102,4 @@ theorem twoCoreShortCap_forward (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin s.B) :
   exact twoCoreOwnerBlock_forward ρ s i 4 (by omega) (by omega)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

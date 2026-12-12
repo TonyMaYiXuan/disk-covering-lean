@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 along arbitrary affine lines. This supplies the calculus connection that a
 matrix convex-combination lemma alone does not provide. -/
 
-namespace DiskCovering.CosinePolynomial
+namespace DiskCovering.Energy.Analytic.CosinePolynomial
 open scoped BigOperators
 open Set
 noncomputable section
@@ -111,4 +111,4 @@ theorem line_minimum (a : M → I → ℝ) (c : M → ℝ) (θ h : I → ℝ)
   simpa [slope_def_field, f] using hs
 
 end
-end DiskCovering.CosinePolynomial
+end DiskCovering.Energy.Analytic.CosinePolynomial

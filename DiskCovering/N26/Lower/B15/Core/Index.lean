@@ -2,19 +2,19 @@ module
 
 public import DiskCovering.N26.Lower.B15.Core.Original
 public import DiskCovering.Exact.Certificate.FiniteBitset
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 meta import DiskCovering.N26.Lower.B15.Core.Original
 meta import DiskCovering.Exact.Certificate.FiniteBitset
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Core
-open CompactData
+namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core
+open Exact.Certificate.CompactStream
 
-def faceCode (s : Finset Face) := Exact.FiniteBitset.foldUnion s (fun f => 2^f.val)
+def faceCode (s : Finset Face) := DiskCovering.Exact.Certificate.FiniteBitset.foldUnion s (fun f => 2^f.val)
 
 theorem code_contains (s : Finset Face) (f : Face) : (faceCode s).testBit f.val=true ↔ f∈s := by
-  rw [faceCode,Exact.FiniteBitset.foldUnion,Exact.FiniteBitset.testBit_fold_lor]
+  rw [faceCode,DiskCovering.Exact.Certificate.FiniteBitset.foldUnion,DiskCovering.Exact.Certificate.FiniteBitset.testBit_fold_lor]
   have bits : ∀ i j : Face,(2^i.val:Nat).testBit j.val=true ↔ i=j := by native_decide
   simp only [bits]
   simp
@@ -63,4 +63,4 @@ theorem has_seed {k : Nat} {s : Finset Face} (size : k=9 ∨ k=10) (h : Shape k 
   obtain ⟨i,rfl⟩ := (rootEdges.1 f).mp (Finset.mem_filter.mp hf).2
   exact ⟨i,(Finset.mem_filter.mp hf).1⟩
 
-end DiskCovering.N26.Residual.B15Core
+end DiskCovering.N26.Lower.B15.Core.Residual.B15Core

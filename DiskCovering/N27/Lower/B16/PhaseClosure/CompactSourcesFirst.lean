@@ -5,9 +5,9 @@ meta import DiskCovering.N27.Lower.B16.Posterior.First
 
 @[expose] public section
 
-namespace DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+namespace DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesExclusion
 
-private def firstKeys : Array Nat := DiskCovering.N27.Posterior.B16.First.certified.val.toArray
+private def firstKeys : Array Nat := Posterior.First.certified.val.toArray
 private def firstAddress : Array Nat := #[
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
   23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
@@ -51,9 +51,9 @@ private theorem first_lookup : ∀ i : Fin 847,
     firstKeys[firstAddress[i.val]?.getD 0]? = some i.val := by native_decide
 
 theorem first_excluded (i : Fin 847) :
-    PairedSourceFamily.Excluded 15 (CompactSources.firstData i) (CompactSources.firstAuxiliary i) := by
+    Residual.PhaseClosure.PairedSourceFamily.Excluded 15 (Residual.PhaseClosure.CompactSources.firstData i) (Residual.PhaseClosure.CompactSources.firstAuxiliary i) := by
   have hit := first_lookup i
   intro R C hcount frame hframe source paths same
-  exact DiskCovering.N27.Posterior.B16.First.certified.property i (by simpa [firstKeys] using (Array.mem_of_getElem? hit)) C hcount frame hframe source paths same
+  exact Posterior.First.certified.property i (by simpa [firstKeys] using (Array.mem_of_getElem? hit)) C hcount frame hframe source paths same
 
-end DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+end DiskCovering.N27.Lower.B16.PhaseClosure.CompactSourcesExclusion

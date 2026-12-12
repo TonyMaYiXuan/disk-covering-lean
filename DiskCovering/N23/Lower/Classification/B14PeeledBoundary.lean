@@ -10,9 +10,9 @@ All fourteen original circle anchors are retained elsewhere. This module
 only describes the original noncap faces and the original owners in the
 order 0,2,3,...,13 relative to the actual ear; it does not remove a disk
 from the cover or create a new geometric triangulation. -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
 
-open UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 
@@ -61,20 +61,20 @@ structure B14Ear where
   boundary : D.B=14
   start : Fin 14
   cap : D.Face
-  vertices : cap.val={D.boundary.owner (Fin.cast boundary.symm (PeeledFourteen.advance start 0)),
-    D.boundary.owner (Fin.cast boundary.symm (PeeledFourteen.advance start 1)),
-    D.boundary.owner (Fin.cast boundary.symm (PeeledFourteen.advance start 2))}
+  vertices : cap.val={D.boundary.owner (Fin.cast boundary.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance start 0)),
+    D.boundary.owner (Fin.cast boundary.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance start 1)),
+    D.boundary.owner (Fin.cast boundary.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance start 2))}
 
 namespace B14Ear
 variable {D} (P : D.B14Ear)
 
-def index (j : Fin 14) : Fin D.B := Fin.cast P.boundary.symm (PeeledFourteen.advance P.start j)
+def index (j : Fin 14) : Fin D.B := Fin.cast P.boundary.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance P.start j)
 def original (j : Fin 14) : Fin D.m := D.boundary.owner (P.index j)
-def owner (j : Fin 13) : Fin D.m := P.original (PeeledFourteen.gamma j)
+def owner (j : Fin 13) : Fin D.m := P.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma j)
 
 theorem index_injective : Function.Injective P.index := by
   intro i j h
-  apply PeeledFourteen.advance_injective P.start
+  apply DiskCovering.N23.Lower.Classification.PeeledFourteen.advance_injective P.start
   apply Fin.ext
   exact congrArg (fun x : Fin D.B => x.val) h
 
@@ -82,13 +82,13 @@ theorem original_injective : Function.Injective P.original :=
   D.owner_injective.comp P.index_injective
 
 theorem owner_injective : Function.Injective P.owner :=
-  P.original_injective.comp PeeledFourteen.gamma_injective
+  P.original_injective.comp DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma_injective
 
 theorem index_next (j : Fin 14) : P.index (finRotate 14 j)=finRotate D.B (P.index j) := by
   unfold index
-  rw [PeeledFourteen.advance_next]
+  rw [DiskCovering.N23.Lower.Classification.PeeledFourteen.advance_next]
   apply Fin.ext
-  simp only [Fin.val_cast,FiniteDirectedCycles.finRotate_val,P.boundary]
+  simp only [Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,P.boundary]
 
 theorem cap_vertices : P.cap.val={P.original 0,P.original 1,P.original 2} := P.vertices
 
@@ -119,10 +119,10 @@ theorem cap_base_direction : (P.original 2,P.original 0)∈
     rw [D.boundary.next_eq_finRotate]
     exact P.index_next 0
   have hd : (P.original 0,P.original 1)∈directedEdges (positiveTriangle P.cap) := by
-    have h := BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover
+    have h := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover
       D.rho_half (P.index 0) P.cap h₀ (by rw [← hnext];exact h₁)
     simpa only [← hnext,original] using h
-  exact (VoronoiOrientedStarPath.following_edges
+  exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
     (positiveTriangle_valid D.normalizedCover P.cap) hd h₂
     (P.original_injective.ne (by decide)) (P.original_injective.ne (by decide))).2
 
@@ -139,7 +139,7 @@ theorem base_second_exists :
   have h₀ : P.original 0∈P.cap.val := by rw [P.cap_vertices];simp
   have h₂ : P.original 2∈P.cap.val := by rw [P.cap_vertices];simp
   have hne : P.original 0≠P.original 2 := P.original_injective.ne (by decide)
-  rcases RadialFaceExtension.face_pair_boundary_or_second D.normalizedCover P.cap h₀ h₂ hne with hunit | hsecond
+  rcases DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second D.normalizedCover P.cap h₀ h₂ hne with hunit | hsecond
   · obtain ⟨p,hp,hp₀,hp₂⟩ := hunit
     have hidx : P.index 0≠P.index 2 := P.index_injective.ne (by decide)
     rcases D.boundary.shared_unit_indices_adjacent D.normalizedCover D.rho_half
@@ -180,22 +180,22 @@ theorem baseFace_unique (f : D.Face) (hf : f≠P.cap)
     (P.noncap_base_direction f hf ha hb) P.baseFace_direction
 
 def face (i : Fin 13) : D.Face :=
-  if i=0 then P.baseFace else D.boundaryFace (P.index (PeeledFourteen.gamma i))
+  if i=0 then P.baseFace else D.boundaryFace (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma i))
 
 theorem face_contains (i : Fin 13) :
     P.owner i∈(P.face i).val ∧ P.owner (finRotate 13 i)∈(P.face i).val := by
   by_cases hi : i=0
   · subst i
-    change P.original (PeeledFourteen.gamma 0) ∈ (P.face 0).val ∧
-      P.original (PeeledFourteen.gamma (finRotate 13 0)) ∈ (P.face 0).val
-    rw [show PeeledFourteen.gamma 0 = 0 from by decide,
-      show PeeledFourteen.gamma (finRotate 13 0) = 2 from by decide,
+    change P.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 0) ∈ (P.face 0).val ∧
+      P.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 0)) ∈ (P.face 0).val
+    rw [show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 0 = 0 from by decide,
+      show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 0) = 2 from by decide,
       show P.face 0 = P.baseFace from ite_eq_left rfl]
     exact P.baseFace_spec.2
-  · have hnext : P.index (PeeledFourteen.gamma (finRotate 13 i))=
-        D.boundary.next (P.index (PeeledFourteen.gamma i)) := by
-      rw [PeeledFourteen.gamma_next,ite_eq_right hi,P.index_next,D.boundary.next_eq_finRotate]
-    have h := D.boundaryFace_contains (P.index (PeeledFourteen.gamma i))
+  · have hnext : P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 i))=
+        D.boundary.next (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma i)) := by
+      rw [DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma_next,ite_eq_right hi,P.index_next,D.boundary.next_eq_finRotate]
+    have h := D.boundaryFace_contains (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma i))
     simpa only [face,ite_eq_right hi,owner,original,hnext] using h
 
 theorem face_ne_cap (i : Fin 13) : P.face i≠P.cap := by
@@ -205,35 +205,35 @@ theorem face_ne_cap (i : Fin 13) : P.face i≠P.cap := by
   · intro he
     have h := P.face_contains i
     rw [he,P.cap_vertices] at h
-    have hh : PeeledFourteen.gamma i∈({0,1,2} : Finset (Fin 14)) ∧
-        PeeledFourteen.gamma (finRotate 13 i)∈({0,1,2} : Finset (Fin 14)) := by
+    have hh : DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma i∈({0,1,2} : Finset (Fin 14)) ∧
+        DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 i)∈({0,1,2} : Finset (Fin 14)) := by
       simpa only [owner,Finset.mem_insert,Finset.mem_singleton,P.original_injective.eq_iff] using h
-    exact PeeledFourteen.nonbase_not_both_cap i hi hh
+    exact DiskCovering.N23.Lower.Classification.PeeledFourteen.nonbase_not_both_cap i hi hh
 
 theorem face_direction (i : Fin 13) :
     (P.owner i,P.owner (finRotate 13 i))∈directedEdges (positiveTriangle (P.face i)) := by
   by_cases hi : i=0
   · subst i
-    change (P.original (PeeledFourteen.gamma 0),
-      P.original (PeeledFourteen.gamma (finRotate 13 0))) ∈ directedEdges (positiveTriangle (P.face 0))
-    rw [show PeeledFourteen.gamma 0 = 0 from by decide,
-      show PeeledFourteen.gamma (finRotate 13 0) = 2 from by decide,
+    change (P.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 0),
+      P.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 0))) ∈ directedEdges (positiveTriangle (P.face 0))
+    rw [show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 0 = 0 from by decide,
+      show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 0) = 2 from by decide,
       show P.face 0 = P.baseFace from ite_eq_left rfl]
     exact P.baseFace_direction
-  · have hnext : P.index (PeeledFourteen.gamma (finRotate 13 i))=
-        D.boundary.next (P.index (PeeledFourteen.gamma i)) := by
-      rw [PeeledFourteen.gamma_next,ite_eq_right hi,P.index_next,D.boundary.next_eq_finRotate]
+  · have hnext : P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 i))=
+        D.boundary.next (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma i)) := by
+      rw [DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma_next,ite_eq_right hi,P.index_next,D.boundary.next_eq_finRotate]
     simpa only [face,ite_eq_right hi,owner,original,hnext] using
-      D.boundaryFace_direction (P.index (PeeledFourteen.gamma i))
+      D.boundaryFace_direction (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma i))
 
 theorem face_unique (i : Fin 13) (f : D.Face) (hf : f≠P.cap)
     (ha : P.owner i∈f.val) (hb : P.owner (finRotate 13 i)∈f.val) : f=P.face i := by
   by_cases hi : i=0
   · subst i
     exact P.baseFace_unique f hf ha hb
-  · have hnext : P.index (PeeledFourteen.gamma (finRotate 13 i))=
-        D.boundary.next (P.index (PeeledFourteen.gamma i)) := by
-      rw [PeeledFourteen.gamma_next,ite_eq_right hi,P.index_next,D.boundary.next_eq_finRotate]
+  · have hnext : P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (finRotate 13 i))=
+        D.boundary.next (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma i)) := by
+      rw [DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma_next,ite_eq_right hi,P.index_next,D.boundary.next_eq_finRotate]
     rw [face,ite_eq_right hi]
     apply D.boundaryFace_unique _ f ha
     simpa only [owner,original,hnext] using hb
@@ -260,7 +260,7 @@ theorem face_vertices (i : Fin 13) :
     (P.face_contains i).1 (P.face_contains i).2 (P.third_spec i).1
 
 theorem third_inner (i : Fin 13) : P.third i∈D.interiorSites := by
-  apply TwoLayerBoundaryCount.mem_interiorSites.mpr
+  apply DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr
   intro ht
   apply P.face_not_outer i
   apply (D.mem_outerFaces (P.face i)).mpr
@@ -278,23 +278,23 @@ theorem b14_ear_exists (hB : D.B=14) (hc : 0<D.capCount) : Nonempty D.B14Ear := 
   obtain ⟨f,hf⟩ := Finset.card_pos.mp hc
   obtain ⟨i,hi⟩ := D.b14_outer_face_consecutive hB f hf
   let s : Fin 14 := Fin.cast hB i
-  have h₀ : Fin.cast hB.symm (PeeledFourteen.advance s 0)=i := by
+  have h₀ : Fin.cast hB.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance s 0)=i := by
     apply Fin.ext
-    simp only [PeeledFourteen.advance,s,Fin.val_cast,Fin.val_zero,add_zero]
+    simp only [DiskCovering.N23.Lower.Classification.PeeledFourteen.advance,s,Fin.val_cast,Fin.val_zero,add_zero]
     exact Nat.mod_eq_of_lt (by simpa only [hB] using i.isLt)
   have hnext (j : Fin 14) :
-      Fin.cast hB.symm (PeeledFourteen.advance s (finRotate 14 j))=
-        finRotate D.B (Fin.cast hB.symm (PeeledFourteen.advance s j)) := by
-    rw [PeeledFourteen.advance_next]
+      Fin.cast hB.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance s (finRotate 14 j))=
+        finRotate D.B (Fin.cast hB.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance s j)) := by
+    rw [DiskCovering.N23.Lower.Classification.PeeledFourteen.advance_next]
     apply Fin.ext
-    simp only [Fin.val_cast,FiniteDirectedCycles.finRotate_val,hB]
-  have h₁ : Fin.cast hB.symm (PeeledFourteen.advance s 1)=finRotate D.B i := by
+    simp only [Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hB]
+  have h₁ : Fin.cast hB.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance s 1)=finRotate D.B i := by
     rw [show (1 : Fin 14) = finRotate 14 0 from by decide, hnext 0, h₀]
-  have h₂ : Fin.cast hB.symm (PeeledFourteen.advance s 2)=
+  have h₂ : Fin.cast hB.symm (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance s 2)=
       finRotate D.B (finRotate D.B i) := by
     rw [show (2 : Fin 14) = finRotate 14 1 from by decide, hnext 1, h₁]
   exact ⟨{boundary:=hB,start:=s,cap:=f,vertices:=by rw [h₀,h₁,h₂];exact hi}⟩
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

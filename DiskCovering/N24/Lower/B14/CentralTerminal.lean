@@ -5,9 +5,12 @@ meta import DiskCovering.N24.Lower.B14.PositiveTerminal
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.CentralTerminal
+namespace DiskCovering.N24.Lower.B14.CentralTerminal
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open CompactData NoAttachment PlacedStress
+open Exact.Certificate.CompactStream DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.PlacedStress
 
 structure Entry where
   word : List ℕ
@@ -25,18 +28,18 @@ def readEntry : Reader Entry := fun cursor => do
     if h : i<1439 then return (⟨w,f,.inr ⟨i,h⟩⟩,c) else none
   else none
 
-theorem positive_count : Positive.checkedRows.val.size = 1076 := by native_decide
+theorem positive_count : DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size = 1076 := by native_decide
 
-def positiveIndex (n : Fin 1076) : Fin Positive.checkedRows.val.size := n.cast positive_count.symm
+def positiveIndex (n : Fin 1076) : Fin DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size := n.cast positive_count.symm
 
 def Entry.check (t : Entry) : Bool :=
   match t.provider with
   | .inl n =>
-    let r := Positive.checkedRows.val.get (positiveIndex n)
+    let r := DiskCovering.N24.Lower.B14.Positive.checkedRows.val.get (positiveIndex n)
     decide (r.word=t.word ∧ r.faces=t.faces)
   | .inr n =>
-    let r := StressTerminal.row n
-    decide (r.word=t.word) && StressTerminal.valid r t.word.length t.faces
+    let r := DiskCovering.N24.Lower.B14.StressTerminal.row n
+    decide (r.word=t.word) && DiskCovering.N24.Lower.B14.StressTerminal.valid r t.word.length t.faces
 
 /-- The owner and deep-site numbering, the face witnesses and every price are
 taken on the same placement. Both possible radius bounds use its actual arcs. -/
@@ -48,11 +51,11 @@ theorem Entry.excludes (t : Entry) (ok : t.check=true)
   cases h : t.provider with
   | inl n =>
     simp only [Entry.check,h,decide_eq_true_eq] at ok
-    apply PositiveTerminal.at_index P L.site (positiveIndex n) L.owner_eq _ hu
+    apply DiskCovering.N24.Lower.B14.PositiveTerminal.at_index P L.site (positiveIndex n) L.owner_eq _ hu
     intro x hx
     exact source_is_original D C L (original x (ok.2 ▸ hx))
   | inr n =>
     simp only [Entry.check,h,Bool.and_eq_true] at ok
-    exact StressTerminal.sound D C n hs hb hm ha hu P L t.faces original ok.2
+    exact DiskCovering.N24.Lower.B14.StressTerminal.sound D C n hs hb hm ha hu P L t.faces original ok.2
 
-end DiskCovering.N24.B14.CentralTerminal
+end DiskCovering.N24.Lower.B14.CentralTerminal

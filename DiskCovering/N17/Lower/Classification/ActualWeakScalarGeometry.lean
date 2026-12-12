@@ -9,10 +9,10 @@ public import DiskCovering.N17.Lower.Classification.ActualScalarGeometry
 This is the continuous soundness layer for both the ten weak bare words
 and the expanded B12 fan/ear domain. -/
 
-namespace DiskCovering.N17.Classification.WeakScalar
+namespace DiskCovering.N17.Lower.Classification.WeakScalar
 
-open DirectCertificate ActualScalar CollarChains ActualPrice
-open DiskCovering.AngleIncrement
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.ActualScalar DiskCovering.N17.Lower.Classification.CollarChains DiskCovering.N17.Lower.Classification.ActualPrice ActualPriceInput.ActualPrice
+open DiskCovering.Geometry.Basic.AngleIncrement
 
 noncomputable section
 
@@ -202,4 +202,4 @@ theorem Certificate.excludes (c : Certificate) (hc : c.check w = true) : False :
         simpa only [hu, Option.getD_some] using h
 
 end
-end DiskCovering.N17.Classification.WeakScalar
+end DiskCovering.N17.Lower.Classification.WeakScalar

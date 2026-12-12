@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B15.Circle.Physical
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
-open UnitDiskVoronoi CentralPatchBoundary CentralRootBlock SignedAngle PolarChordDistance
-open CoreLabels CoreCatalogue
+namespace DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.N24.Lower.Minimality (comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Basic (length vsmul)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Basic.SignedAngle DiskCovering.Geometry.Wheel.PolarChordDistance
+open DiskCovering.N24.Lower.B15.Circle.CoreLabels DiskCovering.N24.Lower.B15.Circle.CoreCatalogue
 open scoped BigOperators Classical
 noncomputable section
 
@@ -18,7 +21,7 @@ using its real principal signed edge angles. -/
 theorem lift_anchors (S : Fin 8 → Point) (hp : ∀ i,0<length (S i))
     (g : Fin 8 → ℝ) (hg : ∀ i,g i=value (S i) (S (finRotate 8 i))) :
     ∃ a, ∀ i,S i=polarPoint (length (S i)) (phases a g i) := by
-  obtain ⟨φ,_,hφ⟩ := DiskRadialShadow.polar_turn (hp 0)
+  obtain ⟨φ,_,hφ⟩ := DiskCovering.Geometry.Radial.DiskRadialShadow.polar_turn (hp 0)
   let a := 2*Real.pi*φ
   have h0 : S 0=polarPoint (length (S 0)) (phases a g 0) := by
     simpa only [a,phases,polarPoint,boundaryPoint,vsmul,Matrix.cons_val_zero] using hφ
@@ -82,12 +85,12 @@ structure Frame (z : V → Point) where
   polar : ∀ j,z (anchor j)=polarPoint 1 (phases base
     (fun k => (if forwards then 1 else -1)*(2*Real.pi*(4/25-(7/25)*x k))) j)
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
 variable (H : ActualLayer D C) (L : Labels D C) (a : Action)
 
 theorem angular_frame (hu : D.rho≤comparisonRadius) (F : Port → VoronoiFace D.center) :
     Nonempty (Frame (position D C H L a F)) := by
-  let W := fun i : Fin C.rim.size => Radial.witness D C.rim i
+  let W := fun i : Fin C.rim.size => DiskCovering.N24.Lower.B15.Radial.witness D C.rim i
   let edge := fun i => Fin.cast H.shells.symm (edgePort a i)
   let e : Port ≃ Fin C.rim.size :=
     (Equiv.ofBijective (gapPort a) (Finite.injective_iff_bijective.mp (perm_gap a))).trans (finCongr H.shells.symm)
@@ -96,16 +99,16 @@ theorem angular_frame (hu : D.rho≤comparisonRadius) (F : Port → VoronoiFace 
   let dir := decide (a.val<8)
   let g := fun i => (if dir then (1:ℝ) else -1)*(2*Real.pi*(4/25-(7/25)*x i))
   have pos (i : Fin C.rim.size) : D.rho<length (W i) := by
-    have := (Radial.lengths D C.rim i).1
+    have := (DiskCovering.N24.Lower.B15.Radial.lengths D C.rim i).1
     have := comparison_lt_quarter
-    change D.rho<length (Radial.witness D C.rim i)
+    change D.rho<length (DiskCovering.N24.Lower.B15.Radial.witness D C.rim i)
     linarith
   have rev (j : Fin C.rim.size) :
-      turn (W (finRotate C.rim.size j)) (W j) = -Radial.gap D C.rim j := by
-    apply turn_antisymm_of_common_witness (w:=Radial.shell D C.rim (finRotate C.rim.size j))
+      turn (W (finRotate C.rim.size j)) (W j) = -DiskCovering.N24.Lower.B15.Radial.gap D C.rim j := by
+    apply turn_antisymm_of_common_witness (w:=DiskCovering.N24.Lower.B15.Radial.shell D C.rim (finRotate C.rim.size j))
       D.radius_nonneg (pos _) (pos _)
-    · rw [sqDist_swap]; exact (Radial.outside_rods D C.rim _).1
-    · rw [sqDist_swap]; exact (Radial.outside_rods D C.rim j).2.1
+    · rw [sqDist_swap]; exact (DiskCovering.N24.Lower.B15.Radial.outside_rods D C.rim _).1
+    · rw [sqDist_swap]; exact (DiskCovering.N24.Lower.B15.Radial.outside_rods D C.rim j).2.1
   have step (j : Port) : g j=value (W (edge j)) (W (edge (finRotate 8 j))) := by
     have h:=edge_steps a j
     have raw : 2*Real.pi*turn (W (edge j)) (W (edge (finRotate 8 j))) =
@@ -119,7 +122,7 @@ theorem angular_frame (hu : D.rho≤comparisonRadius) (F : Port → VoronoiFace 
         dsimp [edge]; rw [h,transport_step D C H.shells]
       have same : e j=edge j := by simp [e,edge,gapPort,fwd]
       rw [ce]
-      change g j=2*Real.pi*Radial.gap D C.rim (edge j)
+      change g j=2*Real.pi*DiskCovering.N24.Lower.B15.Radial.gap D C.rim (edge j)
       simp [g,dir,fwd,x,he,same]
     · simp only [ite_eq_right fwd] at h
       have ce : edge j=finRotate C.rim.size (edge (finRotate 8 j)) := by
@@ -132,7 +135,7 @@ theorem angular_frame (hu : D.rho≤comparisonRadius) (F : Port → VoronoiFace 
   refine ⟨⟨x,(fun i=>hn _),(Equiv.sum_comp e coords).trans hs,b,dir,?_⟩⟩
   intro j
   rw [position_anchor]
-  exact Radial.project_witness D C.rim hu _ _ (hh j)
+  exact DiskCovering.N24.Lower.B15.Radial.project_witness D C.rim hu _ _ (hh j)
 
 end
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

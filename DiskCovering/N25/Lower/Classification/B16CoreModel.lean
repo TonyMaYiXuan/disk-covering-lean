@@ -18,7 +18,7 @@ or the earlier 39-core cap generator. D8 acts only by relabeling; geometric
 symmetry is never assumed.
 -/
 
-namespace DiskCovering.N25.Classification.B16CoreModel
+namespace DiskCovering.N25.Lower.Classification.B16CoreModel
 
 open scoped BigOperators
 
@@ -490,4 +490,4 @@ theorem pull_graph_incidences (A : Vertex→Vertex→Prop)
 end
 
 
-end DiskCovering.N25.Classification.B16CoreModel
+end DiskCovering.N25.Lower.Classification.B16CoreModel

@@ -8,21 +8,23 @@ public import DiskCovering.Geometry.Radial.BoundaryPathSpan
 
 /-! Original shared-ear ports and original root-neighbor radial bounds.
 This light interface has no terminal scalar or matrix certificate data. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_lt_quarter U_pos)
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
-open Geometry.SharedEarPort Geometry.SharedEarShadow
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.SharedEarPort DiskCovering.N23.Lower.Geometry.SharedEarShadow
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
 
 theorem original_spoke_bounds (hz : ShellNeighbors D S) (e : Spoke D S) :
     U < length (D.center e.val) ∧ length (D.center e.val) ≤ 3*U := by
-  have hfar := CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (hz _ e.property)).2
-  have hrod := BoundaryPathSpan.edge_length D.covering e.property
+  have hfar := DiskCovering.Geometry.CentralPatch.CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (hz _ e.property)).2
+  have hrod := DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length D.covering e.property
   have hnear := S.near
   have ht := length_vsub_triangle (D.center e.val) (D.center S.site) (0,0)
-  rw [TwoLayerBoundaryCount.length_vsub_zero,TwoLayerBoundaryCount.length_vsub_zero] at ht
+  rw [DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero] at ht
   change length (D.center S.site) ≤ D.rho at hnear
   rw [length_vsub_swap] at hrod
   exact ⟨by linarith only [hfar,D.rho_lt,U_lt_quarter],
@@ -59,9 +61,9 @@ theorem original_ear_view (hz : ShellNeighbors D S) (f : PatchFace D S) :
     rw [hphase]
     field_simp [U_pos.ne']
     exact le_rfl
-  exact Geometry.SharedEarPort.ear_view_bound (edgePhase_mem D S f.val)
+  exact DiskCovering.N23.Lower.Geometry.SharedEarPort.ear_view_bound (edgePhase_mem D S f.val)
     (original_spoke_bounds D S hz (endpoint D S f.val 0)).1
     (original_spoke_bounds D S hz (endpoint D S f.val 1)).1 hchord
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

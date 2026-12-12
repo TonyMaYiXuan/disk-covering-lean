@@ -8,8 +8,10 @@ meta import DiskCovering.Exact.Certificate.FiniteChecks
 @[expose] public section
 
 namespace DiskCovering.N17.Upper.Checker
+open Geometry.Basic (cross sqNorm vsub)
+open Geometry.Rod (orient)
 
-open DiskCovering.Interval DiskCovering.FiniteChecks MeshCertificate
+open Exact.Interval Exact.Certificate.FiniteChecks Geometry.Rod.MeshCertificate
 set_option maxRecDepth 8192
 set_option maxHeartbeats 4000000
 
@@ -19,10 +21,10 @@ abbrev EP := E × E
 def atom (i : Fin 157) : E := .input i
 
 def bounds (i : Fin 157) : Bounds :=
-  ⟨OriginalData.center i-OriginalData.boxRadius,
-    OriginalData.center i+OriginalData.boxRadius⟩
+  ⟨Root.OriginalData.center i-Root.OriginalData.boxRadius,
+    Root.OriginalData.center i+Root.OriginalData.boxRadius⟩
 
-theorem inputs_contained (x : Fin 157 → ℝ) (hx : OriginalData.Box x) (i : Fin 157) :
+theorem inputs_contained (x : Fin 157 → ℝ) (hx : Root.OriginalData.Box x) (i : Fin 157) :
     Contains (bounds i) (x i) := by
   have h := abs_le.mp (hx i)
   constructor <;> dsimp [bounds] <;> push_cast <;> linarith [h.1,h.2]
@@ -47,9 +49,9 @@ noncomputable def evalPoint (x : Fin 157 → ℝ) (p : EP) : Point :=
     (atom i).eval x = x i := rfl
 
 @[simp] theorem eval_node (x : Fin 157 → ℝ) (i : Fin 42) :
-    evalPoint x (nodeExpr i) = OriginalData.node x i := by
+    evalPoint x (nodeExpr i) = Root.OriginalData.node x i := by
   by_cases h : i.val = 0 <;>
-    simp [nodeExpr, OriginalData.node, h, evalPoint, atom]
+    simp [nodeExpr, Root.OriginalData.node, h, evalPoint, atom]
 
 @[simp] theorem eval_vertex (x : Fin 157 → ℝ) (i : ℕ) :
     evalPoint x (vertexExpr i) = vertex x i := by
@@ -155,7 +157,7 @@ def check : Bool := formulas.all (fun f => f.check bounds)
 /-- Exact evaluation is performed by Lean, with no imported report bit. -/
 theorem actual_check : check = true := by native_decide
 
-theorem holds_of_check (x : Fin 157 → ℝ) (hx : OriginalData.Box x)
+theorem holds_of_check (x : Fin 157 → ℝ) (hx : Root.OriginalData.Box x)
     (hc : check = true) {f : Formula 157} (hf : f ∈ formulas) : f.Holds x :=
   f.check_sound bounds x (inputs_contained x hx) ((List.all_eq_true.mp hc) f hf)
 
@@ -175,16 +177,16 @@ theorem slackFormula_mem (f : Fin 20) (j : Fin 3) (hf : Input.witnessNode f = no
   apply List.mem_ofFn.mpr
   exact ⟨f,by rw [hf]⟩
 
-theorem facts (x : Fin 157 → ℝ) (hx : OriginalData.Box x)
+theorem facts (x : Fin 157 → ℝ) (hx : Root.OriginalData.Box x)
     (hr : ℝ) (hr0 : 0 ≤ hr) (hrt : hr^2 = x 82)
-    (hrods : ∀ e, sqDist (OriginalData.node x (OriginalData.edges e).1)
-      (OriginalData.node x (OriginalData.edges e).2) = x 82)
-    (hunit : ∀ i, sqNorm (OriginalData.anchors x i) = 1) : Facts x hr := by
+    (hrods : ∀ e, sqDist (Root.OriginalData.node x (Root.OriginalData.edges e).1)
+      (Root.OriginalData.node x (Root.OriginalData.edges e).2) = x 82)
+    (hunit : ∀ i, sqNorm (Root.OriginalData.anchors x i) = 1) : Facts x hr := by
   have H {f : Formula 157} (hf : f ∈ formulas) : f.Holds x :=
     holds_of_check x hx actual_check hf
   refine ⟨hr0, ?_, ?_, hunit, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have hh := H (f := radiusFormula) (by simp [formulas])
-    simpa [radiusFormula,Formula.Holds,Relation.Holds,hrt,sub_pos] using hh
+    simpa [radiusFormula,Exact.Certificate.FiniteChecks.Formula.Holds,Exact.Certificate.FiniteChecks.Relation.Holds,hrt,sub_pos] using hh
   · intro e
     rw [hrt]
     exact hrods e
@@ -194,34 +196,34 @@ theorem facts (x : Fin 157 → ℝ) (hx : OriginalData.Box x)
       apply H
       simp only [formulas,List.mem_append,List.mem_flatMap]
       aesop
-    cases s <;> simpa [stepFormulas,triangle,Formula.Holds,Relation.Holds,Step.Valid] using hall
+    cases s <;> simpa [stepFormulas,triangle,Exact.Certificate.FiniteChecks.Formula.Holds,Exact.Certificate.FiniteChecks.Relation.Holds,Geometry.Rod.MeshCertificate.Step.Valid] using hall
   · intro i
     have hh := H (f := fanFormula i) (by
       have hm : fanFormula i ∈ List.ofFn fanFormula := List.mem_ofFn.mpr ⟨i,rfl⟩
       simp only [formulas,List.mem_append]
       aesop)
-    simpa [fanFormula,Formula.Holds,Relation.Holds] using hh
+    simpa [fanFormula,Exact.Certificate.FiniteChecks.Formula.Holds,Exact.Certificate.FiniteChecks.Relation.Holds] using hh
   · have hh : ∀ f ∈ surroundFormulas, f.Holds x := by
       intro f hf
       apply H
       simp only [formulas,List.mem_append]
       aesop
-    have h0 : vertex x 0 = OriginalData.anchors x 0 := vertex_anchor x 0
-    have h4 : vertex x 4 = OriginalData.anchors x 4 := vertex_anchor x 4
-    have h8 : vertex x 8 = OriginalData.anchors x 8 := vertex_anchor x 8
-    simpa [surroundFormulas,Formula.Holds,Relation.Holds,h0,h4,h8] using hh
+    have h0 : vertex x 0 = Root.OriginalData.anchors x 0 := vertex_anchor x 0
+    have h4 : vertex x 4 = Root.OriginalData.anchors x 4 := vertex_anchor x 4
+    have h8 : vertex x 8 = Root.OriginalData.anchors x 8 := vertex_anchor x 8
+    simpa [surroundFormulas,Exact.Certificate.FiniteChecks.Formula.Holds,Exact.Certificate.FiniteChecks.Relation.Holds,h0,h4,h8] using hh
   · intro f
     have hh := H (f := sourceFormula f) (by
       have hm : sourceFormula f ∈ List.ofFn sourceFormula := List.mem_ofFn.mpr ⟨f,rfl⟩
       simp only [formulas,List.mem_append]
       aesop)
-    simpa [sourceFormula,triangle,Formula.Holds,Relation.Holds] using hh
+    simpa [sourceFormula,triangle,Exact.Certificate.FiniteChecks.Formula.Holds,Exact.Certificate.FiniteChecks.Relation.Holds] using hh
   · intro k j l
     have hh := H (f := parentFormula k j l) (by
       have hm := parentFormula_mem k j l
       simp only [formulas,List.mem_append]
       aesop)
-    simpa [parentFormula,triangle,Formula.Holds,Relation.Holds] using hh
+    simpa [parentFormula,triangle,Exact.Certificate.FiniteChecks.Formula.Holds,Exact.Certificate.FiniteChecks.Relation.Holds] using hh
   · intro f j
     cases hn : Input.witnessNode f with
     | some w =>
@@ -230,27 +232,28 @@ theorem facts (x : Fin 157 → ℝ) (hx : OriginalData.Box x)
         obtain ⟨e, he⟩ := hb
         have hh := hrods e
         rw [he] at hh
-        simpa [witness,hn,OriginalData.centers,Input.centerNode,hrt] using hh.le
+        simpa [witness,hn,Root.OriginalData.centers,Input.centerNode,hrt] using hh.le
     | none =>
         have hh := H (f := slackFormula f j) (by
           have hm := slackFormula_mem f j hn
           simp only [formulas,List.mem_append]
           aesop)
-        simpa [slackFormula,Formula.Holds,Relation.Holds,sub_nonneg,hrt] using hh
+        simpa [slackFormula,Exact.Certificate.FiniteChecks.Formula.Holds,Exact.Certificate.FiniteChecks.Relation.Holds,sub_nonneg,hrt] using hh
 
 end DiskCovering.N17.Upper.Checker
 
 namespace DiskCovering.N17.Upper
+open Geometry.Basic (sqNorm)
 
 /-- Full closed-disk coverage for the actual original source system.
 Only root-box membership, the actual 63 rod equalities and the 12 unit
 anchor equalities remain to be supplied by the same-root recovery. -/
-theorem source_cover (x : Fin 157 → ℝ) (hx : OriginalData.Box x)
+theorem source_cover (x : Fin 157 → ℝ) (hx : Root.OriginalData.Box x)
     (r : ℝ) (hr : 0 ≤ r) (hrt : r^2 = x 82)
-    (hrods : ∀ e, sqDist (OriginalData.node x (OriginalData.edges e).1)
-      (OriginalData.node x (OriginalData.edges e).2) = x 82)
-    (hunit : ∀ i, sqNorm (OriginalData.anchors x i) = 1) :
-    covers 17 (OriginalData.centers x) r :=
+    (hrods : ∀ e, sqDist (Root.OriginalData.node x (Root.OriginalData.edges e).1)
+      (Root.OriginalData.node x (Root.OriginalData.edges e).2) = x 82)
+    (hunit : ∀ i, sqNorm (Root.OriginalData.anchors x i) = 1) :
+    covers 17 (Root.OriginalData.centers x) r :=
   source_cover_of_facts (Checker.facts x hx r hr hrt hrods hunit)
 
 end DiskCovering.N17.Upper

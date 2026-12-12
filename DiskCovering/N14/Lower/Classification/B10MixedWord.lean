@@ -8,8 +8,8 @@ public import DiskCovering.N14.Lower.Classification.B10Faces
 guard, one BII face. The second actual face across each BI pair forces the
 unique mixed path. This proves the required circle word without assuming
 that an abstract link is connected or that a proposed mesh is complete. -/
-namespace DiskCovering.N14.Classification.B10MixedWord
-open UnitDiskVoronoi SmallCore B10Faces
+namespace DiskCovering.N14.Lower.Classification.B10MixedWord
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore DiskCovering.N14.Lower.Classification.B10Faces
 noncomputable section
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
@@ -43,9 +43,9 @@ theorem guard_inner_options (j : Fin 4) {x : Fin D.prepared.m}
   have hxi : x≠D.cycle.owner i := by
     intro he
     exact hx (he.symm ▸ D.cycle.owner_boundary _)
-  obtain ⟨f,hfg,hxf',hif⟩ := ActualPairSupport.other_face_of_inner
+  obtain ⟨f,hfg,hxf',hif⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.other_face_of_inner
     D.prepared.toPreparedCover (guardFace K j) hxi hxf (K.edge j).guard_mem hx
-  rcases B10Faces.complete K hρ hB f with ⟨k,hk⟩ | ⟨k,hk⟩ | ⟨k,hk⟩
+  rcases DiskCovering.N14.Lower.Classification.B10Faces.complete K hρ hB f with ⟨k,hk⟩ | ⟨k,hk⟩ | ⟨k,hk⟩
   · have hindex := outerFace_at_owner hρ hB (hk ▸ hif)
     have hw := inner_member_outerFace hρ k hx (hk ▸ hxf')
     rcases hindex with hki|hki
@@ -62,15 +62,15 @@ Both orientations are retained at this stage; no symmetry is imposed on
 the actual cover. -/
 theorem guard_transition (j : Fin 4) :
     (word hρ (D.previous (K.edge j).guard)=K.label j ∧
-      word hρ (K.edge j).guard=K.label (B10Faces.next j)) ∨
-    (word hρ (D.previous (K.edge j).guard)=K.label (B10Faces.next j) ∧
+      word hρ (K.edge j).guard=K.label (DiskCovering.N14.Lower.Classification.B10Faces.next j)) ∨
+    (word hρ (D.previous (K.edge j).guard)=K.label (DiskCovering.N14.Lower.Classification.B10Faces.next j) ∧
       word hρ (K.edge j).guard=K.label j) := by
   have hx : K.label j∈(guardFace K j).val := by rw [guardFace_val]; simp
-  have hy : K.label (B10Faces.next j)∈(guardFace K j).val := by rw [guardFace_val]; simp
+  have hy : K.label (DiskCovering.N14.Lower.Classification.B10Faces.next j)∈(guardFace K j).val := by rw [guardFace_val]; simp
   have hxo := guard_inner_options K hρ hB j (K.inner j) hx
   have hyo := guard_inner_options K hρ hB j (K.inner _) hy
-  have hne : K.label j≠K.label (B10Faces.next j) :=
-    K.injective.ne (B10Faces.next_ne j).symm
+  have hne : K.label j≠K.label (DiskCovering.N14.Lower.Classification.B10Faces.next j) :=
+    K.injective.ne (DiskCovering.N14.Lower.Classification.B10Faces.next_ne j).symm
   rcases hxo with hx|hx <;> rcases hyo with hy|hy
   · exact (hne (hx.trans hy.symm)).elim
   · exact Or.inl ⟨hx.symm,hy.symm⟩
@@ -82,9 +82,9 @@ theorem guard_changes (j : Fin 4) :
     word hρ (D.previous (K.edge j).guard)≠word hρ (K.edge j).guard := by
   rcases guard_transition K hρ hB j with h|h
   · rw [h.1,h.2]
-    exact K.injective.ne (B10Faces.next_ne j).symm
+    exact K.injective.ne (DiskCovering.N14.Lower.Classification.B10Faces.next_ne j).symm
   · rw [h.1,h.2]
-    exact K.injective.ne (B10Faces.next_ne j)
+    exact K.injective.ne (DiskCovering.N14.Lower.Classification.B10Faces.next_ne j)
 
 include hB in
 theorem change_has_guard (i : Fin D.boundaryCount)
@@ -92,10 +92,10 @@ theorem change_has_guard (i : Fin D.boundaryCount)
     ∃j : Fin 4,(K.edge j).guard=i := by
   have hxinner := D.outerInner_inner hρ hB i
   have hxi := (D.outerInner_spec hρ i).2.1
-  obtain ⟨f,hfi,hxf,hif⟩ := ActualPairSupport.other_face_of_inner
+  obtain ⟨f,hfi,hxf,hif⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.other_face_of_inner
     D.prepared.toPreparedCover (D.outerFace hρ i) hxi
     (D.outerInner_spec hρ i).1 (D.outerFace_contains hρ i).1 hxinner
-  rcases B10Faces.complete K hρ hB f with ⟨k,hk⟩ | ⟨k,hk⟩ | ⟨k,hk⟩
+  rcases DiskCovering.N14.Lower.Classification.B10Faces.complete K hρ hB f with ⟨k,hk⟩ | ⟨k,hk⟩ | ⟨k,hk⟩
   · rcases outerFace_at_owner hρ hB (hk ▸ hif) with hki|hki
     · exact (hfi (by rw [hk,hki])).elim
     · have hw := inner_member_outerFace hρ k hxinner (hk ▸ hxf)
@@ -125,10 +125,10 @@ theorem all_inner_neighbors (i : Fin D.boundaryCount) {x : Fin D.prepared.m}
     (hx : x∉D.prepared.toPreparedCover.boundaryOwners)
     (hedge : VoronoiAdjacent D.prepared.center x (D.cycle.owner i)) :
     x=word hρ (D.previous i) ∨ x=word hρ i := by
-  obtain ⟨f,_,_,hxf,hif,_,_⟩ := ActualPairSupport.two_faces_of_no_boundary_pair
+  obtain ⟨f,_,_,hxf,hif,_,_⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.two_faces_of_no_boundary_pair
     D.prepared.toPreparedCover hedge
-    (ActualPairSupport.no_boundary_pair_of_inner D.prepared.toPreparedCover hx)
-  rcases B10Faces.complete K hρ hB f with ⟨k,hk⟩ | ⟨k,hk⟩ | ⟨k,hk⟩
+    (DiskCovering.N14.Lower.Geometry.ActualPairSupport.no_boundary_pair_of_inner D.prepared.toPreparedCover hx)
+  rcases DiskCovering.N14.Lower.Classification.B10Faces.complete K hρ hB f with ⟨k,hk⟩ | ⟨k,hk⟩ | ⟨k,hk⟩
   · have hw := inner_member_outerFace hρ k hx (hk ▸ hxf)
     rcases outerFace_at_owner hρ hB (hk ▸ hif) with hki|hki
     · exact Or.inr (by simpa only [hki] using hw)
@@ -139,4 +139,4 @@ theorem all_inner_neighbors (i : Fin D.boundaryCount) {x : Fin D.prepared.m}
   · exact (innerFace_inner K k _ (hk ▸ hif) (D.cycle.owner_boundary i)).elim
 
 end
-end DiskCovering.N14.Classification.B10MixedWord
+end DiskCovering.N14.Lower.Classification.B10MixedWord

@@ -8,8 +8,9 @@ public import DiskCovering.N14.Lower.Classification.ModelRealization
 rotation or reflection. For a positive owner cycle the model anchor i is
 the right endpoint of owner i; for a reversed cycle it is the left endpoint.
 All sites, all faces and the original cover are retained. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi BoundaryPhase ModelTransport
+namespace DiskCovering.N14.Lower.Classification
+open Geometry.Basic (Rotation length length_le_of_sq_le vsub)
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.Radial.BoundaryPhase Geometry.Rod.BoundaryPhase DiskCovering.N14.Lower.Classification.ModelTransport
 noncomputable section
 
 structure OrientedModelIdentification {ρ : ℝ} (D : ActualBoundaryData ρ)
@@ -32,6 +33,7 @@ structure OrientedModelIdentification {ρ : ℝ} (D : ActualBoundaryData ρ)
     i.val<b ↔ site i∈D.prepared.toPreparedCover.boundaryOwners
 
 namespace OrientedModelIdentification
+open Geometry.Basic (Rotation length length_le_of_sq_le vsub)
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} {b f : ℕ} {M : Model b f}
     (I : OrientedModelIdentification D M)
 
@@ -64,8 +66,8 @@ theorem anchorMap_injective : Function.Injective I.anchorMap := by
   have hj := j.isLt
   apply Fin.ext
   rcases I.size with hn|hn <;> cases hr : I.reversed <;>
-    simp only [anchorMap,frameMap,CyclicMap.index,hr,Bool.false_eq_true,
-      ite_false,ite_true,RadialBoundaryCycle.BoundaryCycle.next] at hv <;>
+    simp only [anchorMap,frameMap,Geometry.Rod.BoundaryPhase.CyclicMap.index,hr,Bool.false_eq_true,
+      ite_false,ite_true,Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at hv <;>
     simp only [I.boundary_eq,hn] at hv hs hi hj <;> omega
 
 def anchorEquiv : Fin b ≃ Fin D.boundaryCount := by
@@ -86,8 +88,8 @@ theorem index_step (i : Fin b) :
   have hs := I.start.isLt
   have hi := i.isLt
   constructor <;> intro hr <;> constructor <;> apply Fin.ext <;>
-    simp only [anchorMap,frameMap,ownerIndex,next,CyclicMap.index,hr,
-      Bool.false_eq_true,ite_false,ite_true,RadialBoundaryCycle.BoundaryCycle.next]
+    simp only [anchorMap,frameMap,ownerIndex,next,Geometry.Rod.BoundaryPhase.CyclicMap.index,hr,
+      Bool.false_eq_true,ite_false,ite_true,Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next]
   all_goals
     rcases I.size with hn|hn <;>
       simp only [I.boundary_eq,hn] at hs hi ⊢ <;> omega
@@ -101,16 +103,16 @@ theorem pose_surjective : Function.Surjective I.pose := by
       Real.cos_sq_add_sin_sq _⟩
     intro p
     refine ⟨Q.inverse.apply p,?_⟩
-    simp only [pose,CyclicMap.frame,
+    simp only [pose,Geometry.Rod.BoundaryPhase.CyclicMap.frame,
       show I.frameMap.reversed=false from hr,Bool.false_eq_true,ite_false]
     change rotatePoint angle (Q.inverse.apply p)=p
     exact Q.apply_inverse p
   · intro p
     let q := boundaryPoint (D.liftedTurn I.frameMap.shift.val)
-    refine ⟨UnitReflection.apply q p,?_⟩
-    simp only [pose,CyclicMap.frame,show I.frameMap.reversed=true from hr,ite_true]
-    change UnitReflection.apply q (UnitReflection.apply q p)=p
-    exact UnitReflection.involutive q p (boundaryPoint_sqNorm _)
+    refine ⟨Geometry.Basic.UnitReflection.apply q p,?_⟩
+    simp only [pose,Geometry.Rod.BoundaryPhase.CyclicMap.frame,show I.frameMap.reversed=true from hr,ite_true]
+    change Geometry.Basic.UnitReflection.apply q (Geometry.Basic.UnitReflection.apply q p)=p
+    exact Geometry.Basic.UnitReflection.involutive q p (boundaryPoint_sqNorm _)
 
 theorem pose_sqDist (p q : Point) : sqDist (I.pose p) (I.pose q)=sqDist p q :=
   I.frameMap.frame_sqDist D.liftedTurn p q
@@ -157,11 +159,11 @@ theorem unframed_anchor_rods (i : Fin b) :
   dsimp only
   cases hr : I.reversed
   · obtain ⟨ha,hn⟩ := (I.index_step i).1 hr
-    have h := D.cycle.switch_rods D.prepared.cover (I.ownerIndex i)
+    have h := (Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods D.cycle) D.prepared.cover (I.ownerIndex i)
     rw [D.cycle.switch_eq_next_start,hn] at h
     simpa only [ha] using h
   · obtain ⟨ha,hn⟩ := (I.index_step i).2 hr
-    have h := D.cycle.switch_rods D.prepared.cover (I.ownerIndex (I.next i))
+    have h := (Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods D.cycle) D.prepared.cover (I.ownerIndex (I.next i))
     rw [D.cycle.switch_eq_next_start,hn] at h
     simpa only [ha] using And.intro h.2 h.1
 
@@ -178,8 +180,8 @@ theorem node_anchor_rods (i : Fin b) :
 
 theorem node_rods : ∀ e∈M.edges,length (vsub (I.node e.1) (I.node e.2))≤ρ := by
   intro e he
-  apply IndexedRodTable.length_le b 14 M.faces id Prod.mk I.node ρ
-    (fun _ _ => rfl) ?_ ?_ ?_ ((IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mp he)
+  apply Geometry.Rod.IndexedRodTable.length_le b 14 M.faces id Prod.mk I.node ρ
+    (fun _ _ => rfl) ?_ ?_ ?_ ((Geometry.Rod.IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mp he)
   · intro i
     exact (I.node_anchor_rods i).1
   · intro i
@@ -234,4 +236,4 @@ def realization (hρ : ρ<radiusMajorant) : FullModelRealization D M where
 
 end OrientedModelIdentification
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

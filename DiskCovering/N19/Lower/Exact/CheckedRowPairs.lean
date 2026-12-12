@@ -4,7 +4,7 @@ public import Mathlib.Data.List.Basic
 
 @[expose] public section
 
-namespace DiskCovering.IndexedBlocks
+namespace DiskCovering.N19.Lower.Exact.IndexedBlocks
 
 /-- Check two lists in their original order, rejecting either length mismatch. -/
 def checkPairs {α β : Type*} (accept : α → β → Bool) : List α → List β → Bool
@@ -75,4 +75,4 @@ theorem flatten_splitRows {α : Type*} (rows : List α) (widths : List Nat) :
   | cons width rest ih =>
     simp only [splitRows, List.flatten_cons, ih, List.take_append_drop]
 
-end DiskCovering.IndexedBlocks
+end DiskCovering.N19.Lower.Exact.IndexedBlocks

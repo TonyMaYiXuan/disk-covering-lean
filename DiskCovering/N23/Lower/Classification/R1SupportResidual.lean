@@ -14,9 +14,10 @@ every root degree. The zero-repeat branch has all eight actual charges;
 the one-repeat branch has one selected repeated owner and six to eight
 actual charges. No residual branch is installed as a theorem of False.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -274,8 +275,8 @@ theorem r1_charge_count_ge_six
       2*Fintype.card (PatchFace D S)≤5 by omega)
   have hp : (0 : ℝ)≤(Fintype.card (PatchFace D S) : ℝ):=by positivity
   rw [hB] at h
-  norm_num [-Fintype.card_subtype_compl,Geometry.EarSevenPriceInput.normalCost3,
-    Geometry.EarSevenPriceInput.patchCost3,Geometry.EarSevenPriceInput.price3,gapCap] at h hd
+  norm_num [-Fintype.card_subtype_compl,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap] at h hd
   nlinarith only [h,hd,hc,hp]
 
 /-- Current honest actual R1 parent reduction. The complete distinct
@@ -319,4 +320,4 @@ theorem r1_support_residual
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

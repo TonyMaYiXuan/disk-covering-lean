@@ -4,7 +4,8 @@ public import DiskCovering.Geometry.Basic.Plane
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Circle
+open DiskCovering.Geometry.Basic (dot sqNorm vsmul vsub)
 
 def mirror (p : Point) : Point := (p.1, -p.2)
 
@@ -81,4 +82,4 @@ theorem sqDist_scale (a : ℝ) (p q : Point) :
   ring
 
 
-end DiskCovering
+end DiskCovering.Geometry.Circle

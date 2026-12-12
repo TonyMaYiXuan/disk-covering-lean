@@ -8,7 +8,7 @@ meta import DiskCovering.N25.Lower.Candidate.SymmetryInput
 /-! Actual acceptance of the D8-compatible scalar, identity, coverage, and
 3,504 representative matrix gates. Input assembly and conditional fact
 extraction are checked separately in `SymmetryInput`. -/
-namespace DiskCovering.N25.Candidate.Sixth.Dihedral
+namespace DiskCovering.N25.Lower.Candidate.Sixth.Dihedral
 
 theorem actual_gate : actualGate = true := by native_decide
 
@@ -42,4 +42,4 @@ theorem actual_budget_check : checkBudget symmetricActual actualFourier = true :
 theorem actual_matrix_lower : MatrixLower symmetricActual actualFourier :=
   matrix_lower_of_gate actual_gate
 
-end DiskCovering.N25.Candidate.Sixth.Dihedral
+end DiskCovering.N25.Lower.Candidate.Sixth.Dihedral

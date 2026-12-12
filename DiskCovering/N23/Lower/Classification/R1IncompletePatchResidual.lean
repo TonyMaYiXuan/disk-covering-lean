@@ -12,9 +12,10 @@ For six charges, every original P is long: a short one would consume
 the existing paired-short price with the exact one-repeat resource.
 No short-patch existence or all-normal collision premise is invented.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -62,7 +63,7 @@ theorem r1_two_normal_two_patch_short_impossible
   have hcard : Fintype.card (ShortPairECharge D S)=4 := by
     simp only [ShortPairECharge,Fintype.card_sum,Fintype.card_fin,hn]
   have hsum:=b14_short_pair_arc_resource D S hB hs hq hz hn hp f g hfg
-  have hbudget:=Geometry.SixChargePairedShortPrice.envelope_strict
+  have hbudget:=DiskCovering.N23.Lower.Geometry.SixChargePairedShortPrice.envelope_strict
     hcard (shortPairMateIndex D S f) (shortPairMateIndex_injective D S hp f g hfg)
     (shortPairArc D S hz g) (fun j=>portArc D S hz (f.val,j))
     (shortPairArc_mem D S hz g) (fun j=>portArc_mem D S hz (f.val,j)) hsum
@@ -162,4 +163,4 @@ theorem r1_incomplete_patch_structure
         (single_deep_shell_neighbors D S hz) hz hs h7 hp⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

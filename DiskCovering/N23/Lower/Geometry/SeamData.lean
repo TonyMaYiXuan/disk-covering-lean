@@ -5,7 +5,7 @@ meta import DiskCovering.N23.Lower.Geometry.SeamCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N23.SeamCertificate
+namespace DiskCovering.N23.Lower.Geometry.SeamCertificate
 
 def mlCert : Cert 2 1 where
   point := ![
@@ -93,4 +93,4 @@ def uniqueFive2Cert : Cert 13 13 where
 
 theorem uniqueFive2_checked : uniqueFive2Cert.check=true := by native_decide
 
-end DiskCovering.N23.SeamCertificate
+end DiskCovering.N23.Lower.Geometry.SeamCertificate

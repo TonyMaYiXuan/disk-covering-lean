@@ -4,7 +4,8 @@ public import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
 
 abbrev StrictVoronoiCover (R : ℝ) := RadialStrictVoronoiCover 21 R
 
@@ -16,4 +17,4 @@ theorem reduce_strict_cover {c : Fin 21 → Point} {r R : ℝ}
 noncomputable section
 
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

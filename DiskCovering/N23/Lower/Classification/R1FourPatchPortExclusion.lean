@@ -12,9 +12,10 @@ three: twice the original root-star turn plus the full original rim.
 The mate permutation and the within-face flip preserve the same eight
 physical arc sum. No N/P word, ear fan sum or cap arrangement is chosen.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -97,7 +98,7 @@ theorem capacity_demand (hz : ShellNeighbors D S)
     (hn : Fintype.card (NormalFace D S)=0)
     (hshort : ∀ f : PatchFace D S,ShortPatch D S hz f) :
     3≤∑ p : PatchFace D S×Fin 2,
-      Geometry.RimPatchTurnGeometry.capacity (portArc D S hz (mate D S (p.1.val,p.2)))
+      DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (portArc D S hz (mate D S (p.1.val,p.2)))
         (pairedArc D S hz (p.1.val,flip p.2)) := by
   have h:=Finset.sum_le_sum (s:=(Finset.univ : Finset (PatchFace D S×Fin 2)))
     (fun p _=>patch_mate_rim_turn_bound D S hz p.1 p.2 (flip p.2) (flip_ne p.2))
@@ -123,7 +124,7 @@ theorem raw_arc_resource (hz : ShellNeighbors D S)
   rw [hB] at h
   simp only [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,hc,
     nsmul_eq_mul,Nat.cast_ofNat] at h
-  rw [charge_sum D S hn (fun c=>D.arc (chargeOwner D S hz c))] at h
+  rw [charge_sum D S hn (fun c=>(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))] at h
   change 8*(gapCap : ℝ)-(∑ p : PatchFace D S×Fin 2,portArc D S hz (p.1.val,p.2))≤
     14*(gapCap : ℝ)-1 at h
   linarith only [h]
@@ -167,7 +168,7 @@ theorem r1_four_patch_zero_repeat_impossible
     rw [Fintype.card_prod,Fintype.card_fin,hp]
   have hinj:=D.b14_support_injective_of_repeat_zero hB hq hr
   have hresource:=AllPatchPorts.paired_resources D S hz hB hn hc hinj
-  have hbound:=Geometry.EightPatchPortPriceInput.sum_strict hports
+  have hbound:=DiskCovering.N23.Lower.Geometry.EightPatchPortPriceInput.sum_strict hports
     (fun p : PatchFace D S×Fin 2=>portArc D S hz (mate D S (p.1.val,p.2)))
     (fun p : PatchFace D S×Fin 2=>pairedArc D S hz (p.1.val,AllPatchPorts.flip p.2))
     (fun p=>portArc_mem D S hz _) (fun p=>pairedArc_mem D S hz _)
@@ -198,4 +199,4 @@ theorem r1_zero_repeat_root_degree_ge_five
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

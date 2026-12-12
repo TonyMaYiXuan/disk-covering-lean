@@ -5,8 +5,11 @@ meta import DiskCovering.N24.Lower.B15.Circle.SixPriceSound
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixPrice
-open SixGuardEnergy SixGuardRods SignedAngle PolarChordDistance
+namespace DiskCovering.N24.Lower.B15.Circle.SixPrice
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length sqDist_eq vsmul)
+open DiskCovering.N24.Lower.B15.Circle.SixGuardEnergy DiskCovering.N24.Lower.B15.Circle.SixGuardRods DiskCovering.Geometry.Basic.SignedAngle DiskCovering.Geometry.Wheel.PolarChordDistance
 open scoped BigOperators
 noncomputable section
 def phases6 (a : ℝ) (g : Fin 6 → ℝ) : Fin 6 → ℝ :=
@@ -17,10 +20,10 @@ using its real principal signed edge angles. -/
 theorem lift6 (S : Fin 6 → Point) (hp : ∀ i,0<length (S i))
     (g : Fin 6 → ℝ) (hg : ∀ i,g i=value (S i) (S (finRotate 6 i))) :
     ∃ a, ∀ i,S i=polarPoint (length (S i)) (phases6 a g i) := by
-  obtain ⟨φ,_,hφ⟩ := DiskRadialShadow.polar_turn (hp 0)
+  obtain ⟨φ,_,hφ⟩ := DiskCovering.Geometry.Radial.DiskRadialShadow.polar_turn (hp 0)
   let a := 2*Real.pi*φ
   have h0 : S 0=polarPoint (length (S 0)) (phases6 a g 0) := by
-    simpa only [a,phases6,polarPoint,UnitDiskVoronoi.boundaryPoint,vsmul,Matrix.cons_val_zero] using hφ
+    simpa only [a,phases6,polarPoint,DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint,vsmul,Matrix.cons_val_zero] using hφ
   have h1 : S 1=polarPoint (length (S 1)) (phases6 a g 1) := by
     have hv := second_endpoint_phase (q:=S (finRotate 6 0)) (hp 0) h0
     rw [← hg] at hv
@@ -45,7 +48,7 @@ theorem lift6 (S : Fin 6 → Point) (hp : ∀ i,0<length (S i))
 
 private theorem phase_difference (base : ℝ) (x : Fin 6 → ℝ) (hs : ∑ i, x i = 1)
     (p : PairId) :
-    let g := fun k => 2 * Real.pi * ((GuardAngles.cap : ℝ) - (6 * (GuardAngles.cap : ℝ) - 1) * x k)
+    let g := fun k => 2 * Real.pi * ((DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap : ℝ) - (6 * (DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap : ℝ) - 1) * x k)
     phases6 base g (ends p).2 - phases6 base g (ends p).1 = center p + ∑ k, x k * signShift p k := by
   dsimp only
   have sum : x 0 + (x 1 + (x 2 + (x 3 + (x 4 + x 5)))) = 1 := by
@@ -54,39 +57,39 @@ private theorem phase_difference (base : ℝ) (x : Fin 6 → ℝ) (hs : ∑ i, x
   change (x 0 + (x 1 + (x 2 + (x 3 + (x 4 + x 5))))) * Real.pi = 1 * Real.pi at budget
   fin_cases p <;>
     norm_num [phases6, ends, center, centerTurn, distance, inside, signShift,
-      Radial.SevenHessian.sgn, width, GuardAngles.cap, Fin.sum_univ_succ] <;> nlinarith only [budget]
+      Radial.SevenHessian.sgn, width, DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap, Fin.sum_univ_succ] <;> nlinarith only [budget]
 
 private theorem reversed_phases (base : ℝ) (g : Fin 6 → ℝ) (j : Fin 6) :
     phases6 base (fun k => -g k) j = 2 * base - phases6 base g j := by
   fin_cases j <;> norm_num [phases6] <;> ring
 
-variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : B14.CentralGeometry D}
-variable {H : ActualLayer D C} {L : CoreLabels.Labels D C} {i : Core} {a : Action}
+variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : DiskCovering.N24.Lower.B14.CentralGeometry D}
+variable {H : ActualLayer D C} {L : DiskCovering.N24.Lower.B15.Circle.CoreLabels.Labels D C} {i : Core} {a : Action}
 
 theorem excluded (X : Priced D C H L i a) (hu : D.rho≤comparisonRadius) (m : Trial)
     (σ : Fin 6 ≃ Fin 6) (hm : tag (mark m)=i) (hg : σ ∘ guard (mark m)=X.physical.guard) : False := by
   let pt := fun j => D.center (D.boundary.owner (X.physical.owners (σ j)))
-  let r := fun j => SixGuardRadius.normRadius (pt j)
-  let arcs := fun j => D.arc (X.physical.owners (σ j))
-  let dist := fun p : PairId => sqDist (SixGuardRadius.clip (pt (ends p).1)) (SixGuardRadius.clip (pt (ends p).2))
+  let r := fun j => DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.normRadius (pt j)
+  let arcs := fun j => (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (X.physical.owners (σ j))
+  let dist := fun p : PairId => sqDist (DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip (pt (ends p).1)) (DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip (pt (ends p).2))
   have pos (j) : 0<length (pt j) := by
-    have f := TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary (X.physical.owners (σ j)))
+    have f := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary (X.physical.owners (σ j)))
     dsimp [pt]; linarith [comparison_lt_quarter]
-  obtain ⟨x,hpos,hs,_nonnegative,steps⟩ := SixGuardFrame.coords X hu (mark m) σ hg
+  obtain ⟨x,hpos,hs,_nonnegative,steps⟩ := DiskCovering.N24.Lower.B15.Circle.SixGuardFrame.coords X hu (mark m) σ hg
   let g := fun k => (if a.val<8 then (1:ℝ) else -1)*(2*Real.pi*
-      ((GuardAngles.cap:ℝ)-(6*(GuardAngles.cap:ℝ)-1)*x k))
+      ((DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap:ℝ)-(6*(DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap:ℝ)-1)*x k))
   have adv (k) : g k=value (pt k) (pt (finRotate 6 k)) := by
     have h := steps k
-    change SixGuardFrame.orientation a (turn (pt k) (pt (finRotate 6 k))) = _ at h
+    change DiskCovering.N24.Lower.B15.Circle.SixGuardFrame.orientation a (turn (pt k) (pt (finRotate 6 k))) = _ at h
     dsimp only [g]
-    unfold SixGuardFrame.orientation turn at h
+    unfold DiskCovering.N24.Lower.B15.Circle.SixGuardFrame.orientation turn at h
     by_cases f : a.val<8 <;> simp [f] at h ⊢ <;> field_simp [Real.pi_ne_zero] at h <;> linarith
   obtain ⟨base,original⟩ := lift6 pt pos g adv
-  have q (j) : SixGuardRadius.clip (pt j)=polarPoint (r j) (phases6 base g j) :=
-    SixGuardRadius.polar _ (original j)
+  have q (j) : DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip (pt j)=polarPoint (r j) (phases6 base g j) :=
+    DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.polar _ (original j)
   have metric (p : PairId) : dist p=(r (ends p).1-r (ends p).2)^2+
       r (ends p).1*r (ends p).2*(2*(1-mode x p)) := by
-    let forward := fun k => 2 * Real.pi * ((GuardAngles.cap : ℝ) - (6 * (GuardAngles.cap : ℝ) - 1) * x k)
+    let forward := fun k => 2 * Real.pi * ((DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap : ℝ) - (6 * (DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap : ℝ) - 1) * x k)
     have fd : phases6 base forward (ends p).2 - phases6 base forward (ends p).1 =
         center p + ∑ k, x k * signShift p k := phase_difference base x hs p
     have cosine : Real.cos (phases6 base g (ends p).2 - phases6 base g (ends p).1) = mode x p := by
@@ -98,12 +101,12 @@ theorem excluded (X : Priced D C H L i a) (hu : D.rho≤comparisonRadius) (m : T
         rw [show 2 * base - phases6 base forward (ends p).2 - (2 * base - phases6 base forward (ends p).1) =
           -(phases6 base forward (ends p).2 - phases6 base forward (ends p).1) by ring,
           Real.cos_neg, fd, mode]
-    change sqDist (SixGuardRadius.clip (pt (ends p).1)) (SixGuardRadius.clip (pt (ends p).2)) = _
+    change sqDist (DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip (pt (ends p).1)) (DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip (pt (ends p).2)) = _
     rw [q (ends p).1, q (ends p).2, sqDist_eq, sqNorm_polarPoint, sqNorm_polarPoint, dot_polarPoint, cosine]
     ring
-  have bins (j) := SixGuardRadius.actual D hu (X.physical.owners (σ j))
+  have bins (j) := DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.actual D hu (X.physical.owners (σ j))
   have floor : ∀ k : Radial.DirectPrice.Bin, (2:ℚ)≤Radial.DirectPrice.tmin k := by native_decide
-  have top : SixGuardRadius.cut/comparisonRadius≤4 := by
+  have top : DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.cut/comparisonRadius≤4 := by
     apply (div_le_iff₀ (by norm_num [comparisonRadius,comparisonQ])).mpr
     apply Real.sqrt_le_iff.mpr
     constructor <;> norm_num [comparisonRadius,comparisonQ]
@@ -117,7 +120,7 @@ theorem excluded (X : Priced D C H L i a) (hu : D.rho≤comparisonRadius) (m : T
       obtain ⟨k,_,ar,low,_⟩ := bins j
       exact ⟨k,low,ar⟩
     · dsimp only [arcs]
-      rw [σ.sum_comp (fun t=>D.arc (X.physical.owners t))]
+      rw [σ.sum_comp (fun t=>(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (X.physical.owners t))]
       convert X.physical.responsibility using 1
       norm_num
   have lower := mean_lower m domain
@@ -140,4 +143,4 @@ theorem unmatched (X : Priced D C H L i a) (hu : D.rho≤comparisonRadius) : Unm
   fun m σ hm hg => excluded X hu m σ hm hg
 
 end
-end DiskCovering.N24.B15.Circle.SixPrice
+end DiskCovering.N24.Lower.B15.Circle.SixPrice

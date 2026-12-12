@@ -4,6 +4,7 @@
 from decimal import Decimal
 from fractions import Fraction
 import json
+from math import ceil, floor
 from pathlib import Path
 import re
 import sys
@@ -140,6 +141,40 @@ def validate_config(row, config):
         parse_decimal(axis["angle_degrees"])
 
 
+def point_box(point):
+    return tuple(
+        tuple(Fraction(point[axis]["interval"][end]) for end in ("lower", "upper"))
+        for axis in ("x", "y")
+    )
+
+
+def squared_distance_bounds(first, second):
+    lower = upper = 0
+    for (a_lo, a_hi), (b_lo, b_hi) in zip(first, second):
+        lo, hi = a_lo - b_hi, a_hi - b_lo
+        upper += max(lo**2, hi**2)
+        if not lo <= 0 <= hi:
+            lower += min(lo**2, hi**2)
+    return lower, upper
+
+
+def validate_boundary_anchors(config, radius_squared):
+    n = config["n"]
+    centers = [point_box(center) for center in config["centers"]]
+    origin = ((0, 0), (0, 0))
+    r_lo, r_hi = radius_squared
+    for i, anchor in enumerate(config["boundary_anchors"]):
+        box = point_box(anchor)
+        lo, hi = squared_distance_bounds(box, origin)
+        require(lo <= 1 <= hi, f"N{n}: boundary anchor {i} cannot lie on the unit circle")
+        for center in anchor["center_indices"]:
+            require(type(center) is int and 0 <= center < len(centers),
+                    f"N{n}: boundary anchor {i} has invalid center index {center!r}")
+            lo, hi = squared_distance_bounds(box, centers[center])
+            require(lo <= r_hi and r_lo <= hi,
+                    f"N{n}: boundary anchor {i} cannot lie on disk {center}'s boundary")
+
+
 def check_facade(facade, row, bounds, status):
     source_text = source(facade).read_text(encoding="utf-8")
     code = mask_trivia(source_text)
@@ -168,11 +203,16 @@ def check():
     require(bool(registered) and list(registered) == sorted(set(registered)),
             "Results must register a strictly increasing nonempty list of cases")
     rows = json.loads((DATA / "radii.json").read_text(encoding="utf-8"))["cases"]
-    expected_ns = list(range(1, len(rows) + 1))
-    require(bool(rows) and [row["n"] for row in rows] == expected_ns,
-            "radii.json must list a contiguous N1..Nk sequence in order")
-    config_files = sorted(p.name for p in (DATA / "configurations").glob("n*.json"))
-    require(config_files == [f"n{n:02}.json" for n in expected_ns],
+    ns = [row["n"] for row in rows]
+    require(
+        bool(rows)
+        and all(isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in ns)
+        and ns == sorted(set(ns)),
+        "radii.json must list a strictly increasing nonempty sequence of positive case numbers",
+    )
+    require(set(registered).issubset(ns), "Results registers a case missing from radii.json")
+    config_files = {p.name for p in (DATA / "configurations").glob("n*.json")}
+    require(config_files == {f"n{n:02}.json" for n in ns},
             "data/configurations/nXX.json files must match radii.json 1-to-1")
     analytic = frozenset(row["n"] for row in rows if row["analytic_expression"] is not None)
     analytic_reg = sum(1 for n in registered if n in analytic)
@@ -191,7 +231,8 @@ def check():
         validate_config(row, config)
 
         bounds = tuple(row["radius_interval"][key] for key in ("lower", "upper"))
-        lo, hi = (Fraction(value) * SCALE for value in bounds)
+        radius_lo, radius_hi = map(Fraction, bounds)
+        lo, hi = radius_lo * SCALE, radius_hi * SCALE
         require("certified_root_box" not in row, f"N{n}: legacy certified_root_box must be omitted")
         if lo == hi:
             require(lo.denominator == 1 and row["radius_decimal"] == fixed(int(lo)) and
@@ -204,6 +245,13 @@ def check():
                     f"N{n}: published radius_interval must be a 20-place 1-ULP enclosure")
             require(row["radius_decimal"] in bounds and row["radius_decimal_certified_places"] == PLACES,
                     f"N{n}: published rounded decimal must match one 20-place endpoint")
+
+        r_lo, r_hi = radius_lo**2, radius_hi**2
+        density = Fraction(row["covering_density"]) * SCALE
+        # Round the bounds outwards to the published precision.
+        require(floor(n * r_lo * SCALE) <= density <= ceil(n * r_hi * SCALE),
+                f"N{n}: covering density is inconsistent with n * r^2")
+        validate_boundary_anchors(config, (r_lo, r_hi))
 
         formula = row["analytic_expression"]
         require(formula in FORMULAS, f"N{n}: unknown analytic_expression {formula!r}")

@@ -7,9 +7,9 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityTangentCertific
 /-! Rational enclosures at the supplied normal tangent. The second
 angle is rounded downward once and its sub-threshold property is checked
 exactly. There is no root search or fitted mathematical premise. -/
-namespace DiskCovering.N23.Geometry.NormalAnchor
+namespace DiskCovering.N23.Lower.Geometry.NormalAnchor
 
-open DiskCovering.Interval SupportCapacity.TangentCertificate
+open Exact.Interval Energy.SupportCapacity.TangentCertificate
 
 structure Certificate where
   q : ℚ
@@ -50,4 +50,4 @@ theorem facts {d : Certificate} (h : check d = true) : Facts d := by
   simp only [Bool.and_eq_true] at h
   exact of_decide_eq_true h.1.1.1.1.1
 
-end DiskCovering.N23.Geometry.NormalAnchor
+end DiskCovering.N23.Lower.Geometry.NormalAnchor

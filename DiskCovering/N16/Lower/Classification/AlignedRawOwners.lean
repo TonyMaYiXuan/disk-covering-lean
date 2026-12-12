@@ -7,7 +7,9 @@ public import DiskCovering.N16.Lower.Classification.AlignedSites
 /-! Boundary ownership of an original site agrees with its aligned slot,
 without changing the circle or the actual Voronoi configuration. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -55,4 +57,4 @@ theorem CyclicBoundaryOwnerWalk.raw_boundary_owner_iff_aligned
     exact hc
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -5,8 +5,10 @@ public import DiskCovering.N26.Lower.B16.K9.Linked.Recut
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineDomain
-open Classification Classification.ActualCentral B16Ring B16Bare CompactData
+namespace DiskCovering.N26.Lower.B16.K9.Domain.Residual.B16NineDomain
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Ring.Residual.B16Ring Bare.Residual.B16Bare Exact.Certificate.CompactStream
 open Minimality.FullRim
 
 /-- A chart uses a forward cut of the original rim. The two entries of each
@@ -67,4 +69,4 @@ theorem select_word {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.c
   obtain ⟨j,e,member,eq⟩ := covers a b _ src
   exact ⟨sector A cut j,e,member,(word_rotate D A hb cut j).symm.trans eq⟩
 
-end DiskCovering.N26.Residual.B16NineDomain
+end DiskCovering.N26.Lower.B16.K9.Domain.Residual.B16NineDomain

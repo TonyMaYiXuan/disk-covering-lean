@@ -9,10 +9,11 @@ public import DiskCovering.N18.Lower.Classification.CapFanRowAlgebra
 /-! Physical identities for a cap and for the two mixed face types under
 one rotation/reflection of the complete original owner ring. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -22,16 +23,16 @@ def ownerAt (start : Fin P.boundary.count) (reverse : Bool) (p : Nat) : Vertex P
   P.boundary.owner (P.ownerIndex (ownerPosition P start reverse p))
 
 def orientedCapFaceSets (start : Fin P.boundary.count) (reverse : Bool)
-    (p : Nat) (c : Census.Cap) : Finset (Finset (Vertex P)) :=
-  (Census.tableSets c.faces).image (fun f => f.image (fun j => ownerAt P start reverse (p+j)))
+    (p : Nat) (c : DiskCovering.N18.Lower.Classification.Census.Cap) : Finset (Finset (Vertex P)) :=
+  (DiskCovering.N18.Lower.Classification.Census.tableSets c.faces).image (fun f => f.image (fun j => ownerAt P start reverse (p+j)))
 
 theorem DecoratedRootCap.oriented_literal_faces {f : BBIFace P}
     (L : RawInnerLabeling P) (C : DecoratedRootCap P f)
     (start : Fin P.boundary.count) (reverse : Bool) (p : Nat)
     (hfirst : C.first=P.ownerIndex (ownerPosition P start reverse
-      (if reverse then p+Census.capWeight C.cap else p))) :
+      (if reverse then p+DiskCovering.N18.Lower.Classification.Census.capWeight C.cap else p))) :
     (Finset.univ.filter (fun g : Face P => C.coeff g≠0)).image Subtype.val=
-      orientedCapFaceSets P start reverse p (Census.orientCap reverse C.cap) := by
+      orientedCapFaceSets P start reverse p (DiskCovering.N18.Lower.Classification.Census.orientCap reverse C.cap) := by
   rw [C.literal_faces]
   have he : P.boundary.count-11≤2 := by
     have hB := L.boundary_branches P
@@ -39,7 +40,7 @@ theorem DecoratedRootCap.oriented_literal_faces {f : BBIFace P}
     omega
   cases reverse
   · change capActualFaces P (C.first.val : ℤ) C.cap=
-      (Census.tableSets C.cap.faces).image _
+      (DiskCovering.N18.Lower.Classification.Census.tableSets C.cap.faces).image _
     apply Finset.image_congr
     intro fs hfs
     apply Finset.image_congr
@@ -50,16 +51,16 @@ theorem DecoratedRootCap.oriented_literal_faces {f : BBIFace P}
     simpa only [ownerAt,ownerPosition_add,Bool.false_eq_true,ite_false] using
       congrArg P.boundary.owner hj'
   · symm
-    apply Census.reverse_cap_actual_faces he C.admissible
+    apply DiskCovering.N18.Lower.Classification.Census.reverse_cap_actual_faces he C.admissible
       (fun j => P.boundary.owner (P.ownerIndex ((C.first.val : ℤ)+(j : ℤ))))
       (fun j => ownerAt P start true (p+j))
     intro j hj
     have hi : P.ownerIndex (C.first.val : ℤ)=
-        P.ownerIndex (ownerPosition P start true (p+Census.capWeight C.cap)) := by
+        P.ownerIndex (ownerPosition P start true (p+DiskCovering.N18.Lower.Classification.Census.capWeight C.cap)) := by
       simpa using hfirst
     have hj' := ownerIndex_add_of_eq P hi (j : ℤ)
-    have hindex : ownerPosition P start true (p+(Census.capWeight C.cap-j))=
-        ownerPosition P start true (p+Census.capWeight C.cap)+(j : ℤ) := by
+    have hindex : ownerPosition P start true (p+(DiskCovering.N18.Lower.Classification.Census.capWeight C.cap-j))=
+        ownerPosition P start true (p+DiskCovering.N18.Lower.Classification.Census.capWeight C.cap)+(j : ℤ) := by
       simp only [ownerPosition,ite_true,Nat.cast_add,Nat.cast_sub hj]
       ring
     simpa only [ownerAt,hindex] using (congrArg P.boundary.owner hj').symm
@@ -73,7 +74,7 @@ theorem incoming_support_vertices (i : Fin L.branch.k) :
       {P.boundary.owner ((actualMixedFan P L i).ownerPath P ⟨0,by omega⟩),
         L.circle.vertex ((finRotate L.branch.k).symm i),L.circle.vertex i} := by
   rw [L.circleSupport_vertices P]
-  simp only [Equiv.apply_symm_apply,ActualMixedFan.ownerPath_first]
+  simp only [Equiv.apply_symm_apply,DiskCovering.N18.Lower.Classification.ActualDisk.ActualMixedFan.ownerPath_first]
   ext v
   simp [or_assoc,or_comm,or_left_comm]
 
@@ -102,11 +103,11 @@ theorem ownerAt_code (start : Fin P.boundary.count) (reverse : Bool) (p : Nat) :
   rw [ho,L.siteLabel_owner_code]
 
 theorem orientedCapFaceSets_code (start : Fin P.boundary.count) (reverse : Bool)
-    (p : Nat) (c : Census.Cap) :
+    (p : Nat) (c : DiskCovering.N18.Lower.Classification.Census.Cap) :
     (orientedCapFaceSets P start reverse p c).image
         (fun f => f.image (fun v =>
           ((L.siteLabel (L.capOwnerOrder P start reverse)).symm v).val))=
-      (Census.tableSets c.faces).image (fun f => f.image (fun j => (p+j)%L.branch.B)) := by
+      (DiskCovering.N18.Lower.Classification.Census.tableSets c.faces).image (fun f => f.image (fun j => (p+j)%L.branch.B)) := by
   rw [orientedCapFaceSets,Finset.image_image]
   apply Finset.image_congr
   intro f hf
@@ -141,27 +142,27 @@ theorem previous_circle_val (i : Fin L.branch.k) :
 and all complete cap fillings.  The hypotheses are just the owner-prefix
 identities established by the real closed root walk. -/
 theorem physical_fan_code (i : Fin L.branch.k)
-    (start : Fin P.boundary.count) (reverse : Bool) (p : Nat) (fan : Census.Fan)
+    (start : Fin P.boundary.count) (reverse : Bool) (p : Nat) (fan : DiskCovering.N18.Lower.Classification.Census.Fan)
     (hfan : fan=List.ofFn (fun j : Fin ((actualMixedFan P L i).bbi P).length =>
-      Census.orientCap reverse (actualDecoratedRootCap P L
+      DiskCovering.N18.Lower.Classification.Census.orientCap reverse (actualDecoratedRootCap P L
         ⟨(actualMixedFan P L i).bbiFace P j,
           (actualMixedFan P L i).bbiFace_BBI P j⟩).cap))
     (howners : ∀ j : Fin (((actualMixedFan P L i).bbi P).length+1),
       (actualMixedFan P L i).ownerPath P j=
-        P.ownerIndex (ownerPosition P start reverse (p+Census.capPrefix fan j.val)))
+        P.ownerIndex (ownerPosition P start reverse (p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val)))
     (hfirst : ∀ j : Fin ((actualMixedFan P L i).bbi P).length,
       (actualDecoratedRootCap P L
         ⟨(actualMixedFan P L i).bbiFace P j,
           (actualMixedFan P L i).bbiFace_BBI P j⟩).first=
       P.ownerIndex (ownerPosition P start reverse
-        (if reverse then p+Census.capPrefix fan j.val+
-          Census.capWeight (actualDecoratedRootCap P L
+        (if reverse then p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val+
+          DiskCovering.N18.Lower.Classification.Census.capWeight (actualDecoratedRootCap P L
             ⟨(actualMixedFan P L i).bbiFace P j,
               (actualMixedFan P L i).bbiFace_BBI P j⟩).cap
-        else p+Census.capPrefix fan j.val))) :
+        else p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val))) :
     (physicalFanFaces P L i).image (fun f => f.image (fun v =>
       ((L.siteLabel (L.capOwnerOrder P start reverse)).symm v).val))=
-      Census.tableSets (Census.fanAttachment L.branch.B L.branch.k i.val p fan) := by
+      DiskCovering.N18.Lower.Classification.Census.tableSets (DiskCovering.N18.Lower.Classification.Census.fanAttachment L.branch.B L.branch.k i.val p fan) := by
   let A := actualMixedFan P L i
   let code : Vertex P→Nat := fun v =>
     ((L.siteLabel (L.capOwnerOrder P start reverse)).symm v).val
@@ -174,13 +175,13 @@ theorem physical_fan_code (i : Fin L.branch.k)
     have h := congrArg List.length hfan
     simpa only [List.length_ofFn,A] using h
   have hget (j : Fin (A.bbi P).length) :
-      fan.get ⟨j.val,by omega⟩=Census.orientCap reverse (cap j).cap := by
+      fan.get ⟨j.val,by omega⟩=DiskCovering.N18.Lower.Classification.Census.orientCap reverse (cap j).cap := by
     simp only [List.get_eq_getElem]
     rw [List.getElem_of_eq hfan]
     simp [cap,root,A]
   have howner (j : Fin ((A.bbi P).length+1)) :
       code (P.boundary.owner (A.ownerPath P j))=
-        (p+Census.capPrefix fan j.val)%L.branch.B := by
+        (p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val)%L.branch.B := by
     rw [howners]
     exact L.ownerAt_code P start reverse _
   have hBII :
@@ -190,42 +191,42 @@ theorem physical_fan_code (i : Fin L.branch.k)
     have hz := howner (⟨0,by omega⟩ : Fin ((A.bbi P).length+1))
     have hz' : code (P.boundary.owner ((actualMixedFan P L i).ownerPath P ⟨0,by omega⟩)) =
         p%L.branch.B := by
-      simpa only [A,Fin.val_zero,Census.capPrefix_zero,Nat.add_zero] using hz
+      simpa only [A,Fin.val_zero,DiskCovering.N18.Lower.Classification.Census.capPrefix_zero,Nat.add_zero] using hz
     simp only [Finset.image_insert,Finset.image_singleton,hz',hcircle,L.previous_circle_val P]
   have hcap (j : Fin (A.bbi P).length) :
       (insert (root j).val.val.val (physicalCapFaces P L (root j))).image
         (fun f => f.image code)=
-      Census.tableSets (Census.capAttachment L.branch.B
-        (p+Census.capPrefix fan j.val) (L.branch.B+i.val)
-        (Census.orientCap reverse (cap j).cap)) := by
-    rw [Finset.image_insert,Census.tableSets_capAttachment]
+      DiskCovering.N18.Lower.Classification.Census.tableSets (DiskCovering.N18.Lower.Classification.Census.capAttachment L.branch.B
+        (p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val) (L.branch.B+i.val)
+        (DiskCovering.N18.Lower.Classification.Census.orientCap reverse (cap j).cap)) := by
+    rw [Finset.image_insert,DiskCovering.N18.Lower.Classification.Census.tableSets_capAttachment]
     have hBBI : (root j).val.val.val.image code=
-        {(p+Census.capPrefix fan j.val)%L.branch.B,
-          (p+Census.capPrefix fan j.val+Census.capWeight (cap j).cap)%L.branch.B,
+        {(p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val)%L.branch.B,
+          (p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val+DiskCovering.N18.Lower.Classification.Census.capWeight (cap j).cap)%L.branch.B,
           L.branch.B+i.val} := by
       rw [A.bbiFace_vertices P]
       simp only [Finset.image_insert,Finset.image_singleton,howner,
         hcircle,Fin.val_castSucc,Fin.val_succ]
-      have hs := Census.capPrefix_step fan (⟨j.val,by omega⟩ : Fin fan.length)
-      rw [hget,Census.orientCap_weight] at hs
+      have hs := DiskCovering.N18.Lower.Classification.Census.capPrefix_step fan (⟨j.val,by omega⟩ : Fin fan.length)
+      rw [hget,DiskCovering.N18.Lower.Classification.Census.orientCap_weight] at hs
       rw [hs]
       ext v
       simp [Nat.add_assoc,or_comm,or_left_comm]
-    rw [hBBI,Census.orientCap_weight]
+    rw [hBBI,DiskCovering.N18.Lower.Classification.Census.orientCap_weight]
     have hphysical := (cap j).oriented_literal_faces P L start reverse
-      (p+Census.capPrefix fan j.val) (by simpa only [Nat.add_assoc] using hfirst j)
+      (p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val) (by simpa only [Nat.add_assoc] using hfirst j)
     change insert _ ((physicalCapFaces P L (root j)).image _) = _
     have hpc : physicalCapFaces P L (root j)=
-        orientedCapFaceSets P start reverse (p+Census.capPrefix fan j.val)
-          (Census.orientCap reverse (cap j).cap) := hphysical
+        orientedCapFaceSets P start reverse (p+DiskCovering.N18.Lower.Classification.Census.capPrefix fan j.val)
+          (DiskCovering.N18.Lower.Classification.Census.orientCap reverse (cap j).cap) := hphysical
     rw [hpc,L.orientedCapFaceSets_code P]
     simp only [Finset.singleton_union]
-  have hhead : Census.tableSets
+  have hhead : DiskCovering.N18.Lower.Classification.Census.tableSets
       [[p%L.branch.B,L.branch.B+((i.val+L.branch.k-1)%L.branch.k),L.branch.B+i.val]]=
       {{p%L.branch.B,L.branch.B+((i.val+L.branch.k-1)%L.branch.k),L.branch.B+i.val}} := by
-    simp [Census.tableSets]
+    simp [DiskCovering.N18.Lower.Classification.Census.tableSets]
   rw [physicalFanFaces,Finset.image_union,Finset.image_singleton,hBII,
-    Census.fanAttachment,Census.tableSets_append,Census.tableSets_attachFan]
+    DiskCovering.N18.Lower.Classification.Census.fanAttachment,DiskCovering.N18.Lower.Classification.Census.tableSets_append,DiskCovering.N18.Lower.Classification.Census.tableSets_attachFan]
   rw [hhead]
   congr 1
   ext fs
@@ -243,4 +244,4 @@ theorem physical_fan_code (i : Fin L.branch.k)
 
 end RawInnerLabeling
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

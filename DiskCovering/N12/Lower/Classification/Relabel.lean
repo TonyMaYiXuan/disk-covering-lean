@@ -14,11 +14,13 @@ the other `I` slots for precisely the actual interior sites.  All faces,
 their one shared witness, and their rods are transported by this map.
 -/
 
-namespace DiskCovering.N12.Classification.ActualCoverData
+namespace DiskCovering.N12.Lower.Classification.ActualCoverData
+open Geometry.Basic (Rotation)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
 
 noncomputable section
 
@@ -93,7 +95,7 @@ theorem switchAnchor_rods (i : Fin D.B) :
   rw [D.switchAnchor_eq, D.labeledCenter_boundary, D.labeledCenter_boundary]
   change sqDist (D.alignment.apply _) (D.alignment.apply _) ≤ D.ρ^2 ∧
     sqDist (D.alignment.apply _) (D.alignment.apply _) ≤ D.ρ^2
-  simp only [Rotation.sqDist_apply]
+  simp only [Geometry.Basic.Rotation.sqDist_apply]
   exact ⟨cell_distance_le D.prepared.cover hp.1,
     cell_distance_le D.prepared.cover hp.2⟩
 
@@ -150,4 +152,4 @@ theorem faceTable_witnesses (s : Finset (Fin (D.B+D.I)))
 
 
 end
-end DiskCovering.N12.Classification.ActualCoverData
+end DiskCovering.N12.Lower.Classification.ActualCoverData

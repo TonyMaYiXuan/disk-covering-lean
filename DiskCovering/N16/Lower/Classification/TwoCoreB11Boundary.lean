@@ -6,13 +6,15 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreEarElimination
 
 /-! Consequences of the five-core ear exclusion for actual boundary faces. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -243,4 +245,4 @@ theorem twoCore_B11_link_middle_inner (ρ : ℝ) (s : TwoCoreInput ρ)
     omega
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

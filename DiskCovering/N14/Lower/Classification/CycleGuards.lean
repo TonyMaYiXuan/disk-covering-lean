@@ -4,9 +4,10 @@ public import DiskCovering.N14.Lower.Classification.RadialCapacity
 
 @[expose] public section
 
-namespace DiskCovering.N14.Classification.CycleGuards
+namespace DiskCovering.N14.Lower.Classification.CycleGuards
+open DiskCovering.Geometry.Basic (blend)
 open scoped BigOperators
-open RadialCapacity SmallCarrierRadial
+open DiskCovering.N14.Lower.Classification.RadialCapacity DiskCovering.Geometry.Radial.SmallCarrierRadial
 noncomputable section
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 
@@ -19,10 +20,10 @@ theorem owner_endpoints (hρ : ρ<radiusMajorant) (E : GuardedEdge D) :
   constructor
   · apply owner_segment hρ E
     refine ⟨1,⟨by norm_num,by norm_num⟩,?_⟩
-    simp [blend,GuardedEdge.edgePoint]
+    simp [blend,DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint]
   · apply owner_segment hρ E
     refine ⟨0,⟨by norm_num,by norm_num⟩,?_⟩
-    simp [blend,GuardedEdge.edgePoint]
+    simp [blend,DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint]
 
 theorem triangle_guards_injective (hρ : ρ<radiusMajorant)
     (v : Fin 3 → Fin D.prepared.m) (E : Fin 3 → GuardedEdge D)
@@ -33,7 +34,7 @@ theorem triangle_guards_injective (hρ : ρ<radiusMajorant)
   by_contra hij
   have hfinite : ∀ i j : Fin 3, i≠j → ∀ k : Fin 3,
       k=i ∨ k=next3 i ∨ k=j ∨ k=next3 j := by decide +kernel
-  have ho : (E j).owner=(E i).owner := by simp only [GuardedEdge.owner,hg]
+  have ho : (E j).owner=(E i).owner := by simp only [DiskCovering.N14.Lower.Classification.GuardedEdge.owner,hg]
   have hi := owner_endpoints hρ (E i)
   have hj := owner_endpoints hρ (E j)
   rw [ho] at hj
@@ -43,12 +44,12 @@ theorem triangle_guards_injective (hρ : ρ<radiusMajorant)
     · simpa only [hright] using hi.2
     · simpa only [hleft] using hj.1
     · simpa only [hright] using hj.2
-  apply DiskRadialShadow.one_disk_impossible _ (E i).owner (2*radiusMajorant)
+  apply DiskCovering.Geometry.Radial.DiskRadialShadow.one_disk_impossible _ (E i).owner (2*radiusMajorant)
     (mul_nonneg (by norm_num) radiusMajorant_pos.le) (owner_outside hρ (E i).guard) hcover
   intro edge hedge
   obtain ⟨k,rfl⟩ := List.mem_ofFn.mp hedge
-  exact ⟨by simpa only [GuardedEdge.edgePoint,hleft] using hv k,
-    by simpa only [GuardedEdge.edgePoint,hright] using hv (next3 k)⟩
+  exact ⟨by simpa only [DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint,hleft] using hv k,
+    by simpa only [DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint,hright] using hv (next3 k)⟩
 
 theorem quadrilateral_opposite_guards_ne (hρ : ρ<radiusMajorant)
     (v : Fin 4 → Fin D.prepared.m) (E : Fin 4 → GuardedEdge D)
@@ -58,7 +59,7 @@ theorem quadrilateral_opposite_guards_ne (hρ : ρ<radiusMajorant)
   intro hg
   have hfinite : ∀ i k : Fin 4,
       k=i ∨ k=shift4 i 1 ∨ k=shift4 i 2 ∨ k=shift4 (shift4 i 2) 1 := by decide +kernel
-  have ho : (E (shift4 i 2)).owner=(E i).owner := by simp only [GuardedEdge.owner,hg]
+  have ho : (E (shift4 i 2)).owner=(E i).owner := by simp only [DiskCovering.N14.Lower.Classification.GuardedEdge.owner,hg]
   have hi := owner_endpoints hρ (E i)
   have hj := owner_endpoints hρ (E (shift4 i 2))
   rw [ho] at hj
@@ -68,12 +69,12 @@ theorem quadrilateral_opposite_guards_ne (hρ : ρ<radiusMajorant)
     · simpa only [hright] using hi.2
     · simpa only [hleft] using hj.1
     · simpa only [hright] using hj.2
-  apply DiskRadialShadow.one_disk_impossible _ (E i).owner (2*radiusMajorant)
+  apply DiskCovering.Geometry.Radial.DiskRadialShadow.one_disk_impossible _ (E i).owner (2*radiusMajorant)
     (mul_nonneg (by norm_num) radiusMajorant_pos.le) (owner_outside hρ (E i).guard) hcover
   intro edge hedge
   obtain ⟨k,rfl⟩ := List.mem_ofFn.mp hedge
-  exact ⟨by simpa only [GuardedEdge.edgePoint,hleft] using hv k,
-    by simpa only [GuardedEdge.edgePoint,hright] using hv (shift4 k 1)⟩
+  exact ⟨by simpa only [DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint,hleft] using hv k,
+    by simpa only [DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint,hright] using hv (shift4 k 1)⟩
 
 theorem adjacent_repeat_of_not_injective {ι : Type*} (g : Fin 4 → ι)
     (hopposite : ∀ i, g i≠g (shift4 i 2)) (hinj : ¬ Function.Injective g) :
@@ -130,4 +131,4 @@ theorem three_responsibility_lower (hρ : ρ<radiusMajorant)
   simpa [a,b,c,Fin.sum_univ_succ,add_assoc] using hfinal
 
 end
-end DiskCovering.N14.Classification.CycleGuards
+end DiskCovering.N14.Lower.Classification.CycleGuards

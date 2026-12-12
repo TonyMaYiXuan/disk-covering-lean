@@ -5,8 +5,8 @@ meta import DiskCovering.N21.Lower.Residual.B13WheelChecks
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B13WheelActual
+namespace DiskCovering.N21.Lower.Residual.B13WheelActual.Shape
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem shapeBlock6_checked : shapeBlock 6 = true := by native_decide
-end DiskCovering.N21.Residual.B13WheelActual
+end DiskCovering.N21.Lower.Residual.B13WheelActual.Shape

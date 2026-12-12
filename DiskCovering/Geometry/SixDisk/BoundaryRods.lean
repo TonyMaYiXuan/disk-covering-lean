@@ -10,7 +10,7 @@ All rods refer to one set of physical centers and one common threshold.
 The angles are lifted through a full turn; no reflection symmetry is assumed.
 -/
 
-namespace DiskCovering.SixDisk
+namespace DiskCovering.Geometry.SixDisk
 
 noncomputable section
 
@@ -56,4 +56,4 @@ structure EarsRods (R σ : ℝ) extends BoundaryRods R σ where
     sqDist q024 (center 2) ≤ σ^2 ∧ sqDist q024 (center 4) ≤ σ^2
 
 end
-end DiskCovering.SixDisk
+end DiskCovering.Geometry.SixDisk

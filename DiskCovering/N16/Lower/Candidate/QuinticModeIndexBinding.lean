@@ -8,13 +8,13 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticModeApproxIndexed
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticModeIndexBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticModeIndexBinding
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticCoefficientFast
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
 
 abbrev ModeIndex := Fin 2278
 
@@ -34,4 +34,4 @@ theorem mode_index_of_mode (m : ModeIndex) :
     modeIndexOf (modes m).frequency = m.val)).mp (by
       simpa [modeIndexBindingCheck] using modeIndexBindingCheck_true) m
 
-end DiskCovering.N16.Candidate.QuinticModeIndexBinding
+end DiskCovering.N16.Lower.Candidate.QuinticModeIndexBinding

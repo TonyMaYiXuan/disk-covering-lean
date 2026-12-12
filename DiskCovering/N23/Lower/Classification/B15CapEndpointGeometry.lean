@@ -15,9 +15,11 @@ pay for the whole block together.  Only the existing endpoint profile
 is used; no new price, root, cap search or independent realization is
 introduced here.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi B15ShortEars SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -26,7 +28,7 @@ variable (D : StrictVoronoiCover)
 sum.  This equality is valid even when the block crosses index zero. -/
 theorem actualOwnerLift_block_sum (hB : D.B=15) (a : Fin D.B)
     (n : ℕ) (hn : n≤4) :
-    (∑ j∈B15ArcBlocks.window a n,D.arc j)=
+    (∑ j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a n,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)=
       D.actualOwnerLift ((a.val+n : ℕ) : ℤ)-D.actualOwnerLift (a.val : ℤ) := by
   have h:=D.ownerArcBlock_sum hB a n hn
   dsimp only [actualOwnerLift]
@@ -54,15 +56,15 @@ theorem b15_owner_block_endpoint_allowance (hB : D.B=15)
     (a : Fin D.B) (n : ℕ) (hn : n=3 ∨ n=4)
     (hadj : VoronoiAdjacent D.center (D.boundary.owner a)
       (D.boundary.owner (advance a (n-1)))) :
-    (∑ j∈B15ArcBlocks.window a n,D.arc j)≤
+    (∑ j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a n,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤
       D.ownerEndpointAllowance a+D.ownerEndpointAllowance (advance a (n-1)) := by
   let lo:=D.actualOwnerLift (a.val : ℤ)
   let hi:=D.actualOwnerLift ((a.val+n : ℕ) : ℤ)
-  have hsum : (∑ j∈B15ArcBlocks.window a n,D.arc j)=hi-lo:=
+  have hsum : (∑ j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a n,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)=hi-lo:=
     D.actualOwnerLift_block_sum hB a n (by omega)
   have hspan : hi-lo∈Set.Icc (0 : ℝ) (1/6) := by
     rw [←hsum]
-    exact ⟨Finset.sum_nonneg (fun j _=>(D.arc_pos j).le),
+    exact ⟨Finset.sum_nonneg (fun j _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) j).le),
       (D.b15_owner_block_short hB a n hn hadj).le⟩
   have hleft : sqDist (boundaryPoint lo) (D.center (D.boundary.owner a))≤U^2 := by
     rw [show boundaryPoint lo=boundaryPoint (D.boundary.turns a.castSucc) from
@@ -76,17 +78,17 @@ theorem b15_owner_block_endpoint_allowance (hB : D.B=15)
     nlinarith [D.rho_lt,D.radius_nonneg,U_pos]
   have hbase : edgeLength (D.center (D.boundary.owner a))
       (D.center (D.boundary.owner (advance a (n-1))))≤2*U := by
-    have h:=BoundaryPathSpan.edge_length D.covering hadj
+    have h:=DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length D.covering hadj
     exact h.trans (by linarith [D.rho_lt])
   rw [hsum]
-  exact Geometry.CapEndpointGeometry.cap_endpoint_bound hspan hleft hright hbase
+  exact DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.cap_endpoint_bound hspan hleft hright hbase
 
 namespace LongCap
 variable {D} {a : Fin D.B} (P : D.LongCap a)
 
 include P in
 theorem endpoint_allowance (hB : D.B=15) :
-    (∑ j∈B15ArcBlocks.window a 4,D.arc j)≤
+    (∑ j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤
       D.ownerEndpointAllowance a+D.ownerEndpointAllowance (advance a 3) := by
   apply D.b15_owner_block_endpoint_allowance hB a 4 (Or.inr rfl)
   exact (D.mem_longChordStarts a).mp (D.long_shape_chord hB P.outer (P.face_indices 1))
@@ -105,7 +107,7 @@ theorem two_normal_owner_block_net (hB : D.B=15)
     (hg : D.supportOwner (normalIndex D S g.val g.property)=advance a (n-1)) :
     edgeTurn D S f.val+edgeTurn D S g.val-
       (23/100 : ℝ)*(edgePhase D S f.val+edgePhase D S g.val)+
-      (∑ j∈B15ArcBlocks.window a n,D.arc j)<1/3 := by
+      (∑ j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a n,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)<1/3 := by
   have hp:=normal_endpoint_bound D S f
   have hq:=normal_endpoint_bound D S g
   rw [hf] at hp
@@ -121,7 +123,7 @@ theorem two_normal_long_cap_net (hB : D.B=15) {a : Fin D.B} (P : D.LongCap a)
     (hg : D.supportOwner (normalIndex D S g.val g.property)=advance a 3) :
     edgeTurn D S f.val+edgeTurn D S g.val-
       (23/100 : ℝ)*(edgePhase D S f.val+edgePhase D S g.val)+
-      (∑ j∈B15ArcBlocks.window a 4,D.arc j)<1/3 := by
+      (∑ j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)<1/3 := by
   have hp:=normal_endpoint_bound D S f
   have hq:=normal_endpoint_bound D S g
   rw [hf] at hp
@@ -132,4 +134,4 @@ theorem two_normal_long_cap_net (hB : D.B=15) {a : Fin D.B} (P : D.LongCap a)
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

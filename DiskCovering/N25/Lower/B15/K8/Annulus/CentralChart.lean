@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.B15.DoubleFan.Central
 /-! The shorter deep fan owns two, three, or four successive rim edges.
 Shifting or reversing the shell determines its first edge and which original
 deep label realizes that fan. -/
-namespace DiskCovering.N25.B15.EightAnnulus.CentralChart
-open Classification UnitDiskVoronoi BoundaryPhase Layout Enumeration
-open DoubleFan
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.CentralChart
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration
+open DiskCovering.N25.Lower.B15.DoubleFan
 open DoubleFan.Balanced (Shell Anchor Site)
 
 def sh (m : CyclicMap 8) (i : Shell) := rim m i+1
@@ -27,7 +27,7 @@ def cap (m : CyclicMap 8) (k : Shell) (l : Fin 5) : Shell :=
 
 def flag (l : Fin 5) (v : Bool) := if l.val≤2 then v else !v
 
-def colorAt (p : Layout.Pattern) (v : Bool) (i : Shell) : Bool :=
+def colorAt (p : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Pattern) (v : Bool) (i : Shell) : Bool :=
   if p.side i then !v else v
 
 private theorem side_index (m : CyclicMap 8) (k i : Shell) (l : Fin 5) :
@@ -36,39 +36,39 @@ private theorem side_index (m : CyclicMap 8) (k i : Shell) (l : Fin 5) :
       else decide ((shorter l).val+2≤(i-cap m k l).val) := by
   have := m.shift.isLt; have := i.isLt; have := k.isLt; have := l.isLt
   cases hm : m.reversed <;> by_cases hl : l.val≤2 <;>
-    simp [e,sh,rim,CyclicMap.index,cap,sourceStart,shorter,hl,hm,Fin.val_add,Fin.val_sub,
+    simp [e,sh,rim,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,cap,sourceStart,shorter,hl,hm,Fin.val_add,Fin.val_sub,
       ← decide_not]
     <;> omega
 
 theorem hits_ends (m : CyclicMap 8) (i : Shell) :
     (sh m i=e m i ∧ sh m (i+1)=e m i+1) ∨
     (sh m i=e m i+1 ∧ sh m (i+1)=e m i) := by
-  have hn := OuterChart.rim_next m i
+  have hn := DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.OuterChart.rim_next m i
   cases h : m.reversed
   · left
     simp [sh,e,h,hn,add_assoc]
   · right
     simp [sh,e,h,hn]
 
-private theorem near (m : CyclicMap 8) (i : Shell) : Central.near (sh m i) (sh m (i+1)) := by
-  have step : ∀j : Shell, Central.near j (j+1) ∧ Central.near (j+1) j := by decide +kernel
+private theorem near (m : CyclicMap 8) (i : Shell) : DoubleFan.Central.near (sh m i) (sh m (i+1)) := by
+  have step : ∀j : Shell, DoubleFan.Central.near j (j+1) ∧ DoubleFan.Central.near (j+1) j := by decide +kernel
   rcases hits_ends m i with ⟨a,b⟩|⟨a,b⟩ <;> rw [a,b]
   · exact (step _).1
   · exact (step _).2
 
-def deepLabel (v t : Bool) : Central.V := if (if t then !v else v) then 8 else 9
+def deepLabel (v t : Bool) : DoubleFan.Central.V := if (if t then !v else v) then 8 else 9
 
-structure Arrangement (G : Central.Patch) (m : CyclicMap 8) where
+structure Arrangement (G : DoubleFan.Central.Patch) (m : CyclicMap 8) where
   base : Shell
   width : Fin 5
   first : Bool
   small : width.val≤2
   core : ∀ i, let b := decide (width.val+2≤(i-base).val)
-    G.graph (Central.shell (sh m i)) (deepLabel first b) ∧
-    G.graph (Central.shell (sh m (i+1))) (deepLabel first b)
+    G.graph (DoubleFan.Central.shell (sh m i)) (deepLabel first b) ∧
+    G.graph (DoubleFan.Central.shell (sh m (i+1))) (deepLabel first b)
 
 noncomputable section
-theorem shorter_fan (G : Central.Patch) (m : CyclicMap 8) : Nonempty (Arrangement G m) := by
+theorem shorter_fan (G : DoubleFan.Central.Patch) (m : CyclicMap 8) : Nonempty (Arrangement G m) := by
   obtain ⟨k,l,run⟩ := G.two_runs
   let width := shorter l
   let first := flag l (G.color k)
@@ -107,13 +107,13 @@ theorem shorter_fan (G : Central.Patch) (m : CyclicMap 8) : Nonempty (Arrangemen
   · exact pay
   · exact pay.symm
 
-theorem rim_touch (G : Central.Patch) (m : CyclicMap 8) (i : Shell) :
-    G.graph (Central.shell (sh m i)) (Central.shell (sh m (i+1))) :=
+theorem rim_touch (G : DoubleFan.Central.Patch) (m : CyclicMap 8) (i : Shell) :
+    G.graph (DoubleFan.Central.shell (sh m i)) (DoubleFan.Central.shell (sh m (i+1))) :=
   (G.shellEdges _ _).mpr (near m i)
 
-theorem two_deep (G : Central.Patch) (v a b : Bool) (ne : a≠b) :
+theorem two_deep (G : DoubleFan.Central.Patch) (v a b : Bool) (ne : a≠b) :
     G.graph (deepLabel v a) (deepLabel v b) := by
   cases v <;> cases a <;> cases b <;> first | contradiction | exact G.joint | exact G.symm _ _ G.joint
 
 end
-end DiskCovering.N25.B15.EightAnnulus.CentralChart
+end DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.CentralChart

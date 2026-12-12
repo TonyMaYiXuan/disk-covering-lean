@@ -8,13 +8,14 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreChordSpan
 /-! The shorter direction of an actual BB chord, retaining the original
 two-core owner order and the incident face row. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -146,4 +147,4 @@ theorem twoCore_no_three_step_chord_B11 (ρ : ℝ) (s : TwoCoreInput ρ)
   omega
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

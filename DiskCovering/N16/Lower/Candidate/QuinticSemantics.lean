@@ -9,16 +9,16 @@ public import DiskCovering.N16.Lower.Candidate.QuinticScalarCoefficientBinding
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticSemantics
+namespace DiskCovering.N16.Lower.Candidate.QuinticSemantics
 
 open scoped BigOperators Matrix
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.QuinticSimplex
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixBinding
-open DiskCovering.N16.Candidate.QuinticCoefficientBinding
-open DiskCovering.N16.Candidate.QuinticScalarBinding
-open DiskCovering.N16.Candidate.QuinticScalarCoefficientBinding
+open Exact.Matrix.FiniteMatrixCertificate
+open Energy.Simplex.QuinticSimplex
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientBinding
+open DiskCovering.N16.Lower.Candidate.QuinticScalarBinding
+open DiskCovering.N16.Lower.Candidate.QuinticScalarCoefficientBinding
 
 abbrev BIndex := Fin 5
 abbrev ModeIndex := Fin 2278
@@ -33,12 +33,12 @@ def modeFrequency (m : ModeIndex) (d : FreeIndex) : ℚ :=
 
 def tableP (b : Fin 4368) (m : Mode) : Fin 6 :=
   Fin.ofNat 6
-    (DiskCovering.N16.Candidate.QuinticMatrixBinding.maskCount
+    (DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding.maskCount
       m.positive (indexAt b))
 
 def tableQ (b : Fin 4368) (m : Mode) : Fin 6 :=
   Fin.ofNat 6
-    (DiskCovering.N16.Candidate.QuinticMatrixBinding.maskCount
+    (DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding.maskCount
       m.negative (indexAt b))
 
 def modeRounded (b : Fin 4368) (m : ModeIndex)
@@ -118,12 +118,12 @@ theorem coefficientMatrixAt_entry (b : Fin 4368)
 
 def scalarP (b : Fin 4368) (m : ScalarMode) : Fin 6 :=
   Fin.ofNat 6
-    (DiskCovering.N16.Candidate.QuinticScalarBinding.maskCount
+    (DiskCovering.N16.Lower.Candidate.QuinticScalarBinding.maskCount
       m.positive (indexAt b))
 
 def scalarQ (b : Fin 4368) (m : ScalarMode) : Fin 6 :=
   Fin.ofNat 6
-    (DiskCovering.N16.Candidate.QuinticScalarBinding.maskCount
+    (DiskCovering.N16.Lower.Candidate.QuinticScalarBinding.maskCount
       m.negative (indexAt b))
 
 def scalarRounded (b : Fin 4368) (m : ScalarIndex)
@@ -163,4 +163,4 @@ theorem scalar_average_entry (b : Fin 4368) (i j k l q : BIndex)
       rw [← hsum]
       simp [scalarUpperAt]
 
-end DiskCovering.N16.Candidate.QuinticSemantics
+end DiskCovering.N16.Lower.Candidate.QuinticSemantics

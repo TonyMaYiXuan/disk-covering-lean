@@ -5,7 +5,7 @@ meta import DiskCovering.N21.Lower.Classification.ScalarPointCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification.B13Outer.Data
+namespace DiskCovering.N21.Lower.Classification.B13Outer.Data
 open Capacity.ScalarPointCertificate
 open scoped BigOperators
 set_option maxRecDepth 1000000
@@ -94,4 +94,4 @@ theorem all_role_budgets : ∀ (S : Finset (Fin 6)) (r : Fin 6), S.card ≤ 2 �
     (∑ i, roleIntercept S r i) - p*(1-7*A) -
       q*(1-C4-((4+S.card : ℕ) : ℚ)*A) < 1 := by native_decide
 theorem h0_budget : 7*h0.intercept-h0.price*(1-C4-3*A) < 1 := by native_decide
-end DiskCovering.N21.Classification.B13Outer.Data
+end DiskCovering.N21.Lower.Classification.B13Outer.Data

@@ -7,7 +7,7 @@ meta import DiskCovering.N18.Lower.Classification.CapFanRootCaps
 
 /-! Every original BBI face supplies its own actual rooted BBB cap. -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 def ShortIndexPath (B : Nat) (i j : Fin B) : Prop :=
   ∃ first : Fin B, ∃ d : Fin 8, 1≤d.val ∧ 2*d.val≤B ∧
@@ -29,12 +29,12 @@ theorem shortIndexPath {B : Nat} (hB : B∈([11,12,13] : List Nat))
   · exact shortIndexPath_12 i j hij
   · exact shortIndexPath_13 i j hij
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -54,7 +54,7 @@ theorem RawInnerLabeling.boundary_branches (L : RawInnerLabeling P) :
     P.boundary.count∈([11,12,13] : List Nat) := by
   have hb := L.branch_mem
   have hbc := L.boundary_count
-  simp only [Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
+  simp only [DiskCovering.N18.Lower.Classification.Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
   rcases hb with hb | hb | hb | hb | hb <;> rw [hb] at hbc <;>
     simp only at hbc <;> simp [hbc]
 
@@ -63,7 +63,7 @@ theorem BBI_short_root_path (L : RawInnerLabeling P) (f : BBIFace P) :
       1≤d ∧ 2*d≤P.boundary.count ∧
       f.root P=s(P.boundary.owner (P.ownerIndex (first.val : ℤ)),
         P.boundary.owner (P.ownerIndex ((first.val : ℤ)+(d : ℤ)))) := by
-  obtain ⟨first,d,hd,hshort,hpair⟩ := Census.shortIndexPath (L.boundary_branches P)
+  obtain ⟨first,d,hd,hshort,hpair⟩ := DiskCovering.N18.Lower.Classification.Census.shortIndexPath (L.boundary_branches P)
     (f.owner0 P) (f.owner1 P) (f.owner_pair P).1
   refine ⟨first,d.val,hd,hshort,?_⟩
   rw [ownerIndex_add_nat P,ownerIndex_nat_first P]
@@ -146,7 +146,7 @@ theorem rootFilling_exists (L : RawInnerLabeling P) (f : BBIFace P) :
     · intro g hg
       exact False.elim (hg rfl)
     · intro e he
-      exact False.elim (he (by simp [rawBoundary,InnerDiskChains.boundary]))
+      exact False.elim (he (by simp [rawBoundary,DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary]))
     · intro hn
       exact False.elim (hn hboundary)
   · obtain ⟨first,d,hd,hshort,hroot⟩ := BBI_short_root_path P L f
@@ -173,4 +173,4 @@ theorem all_BBB_in_actual_root_caps (L : RawInnerLabeling P) :
   exact root_caps_cover_all_BBB P (actualRootFilling P L) D
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

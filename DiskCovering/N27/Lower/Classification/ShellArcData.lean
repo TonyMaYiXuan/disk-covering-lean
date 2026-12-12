@@ -12,7 +12,7 @@ one chord. These checks assert only arithmetic on at most twelve labels.
 The complete quantified checks use audited native evaluation; the path,
 endpoint and F₂ boundary predicates are unchanged.
 The actual shell-size bound is supplied separately by the real budget. -/
-namespace DiskCovering.N27.Classification.ShellArcData
+namespace DiskCovering.N27.Lower.Classification.ShellArcData
 open scoped BigOperators
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -164,4 +164,4 @@ theorem position_relative {n : ℕ} (hn : n ≤ 12) (start : Fin n)
 
 
 
-end DiskCovering.N27.Classification.ShellArcData
+end DiskCovering.N27.Lower.Classification.ShellArcData

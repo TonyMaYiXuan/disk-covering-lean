@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 /-! Radius-independent algebra for the five support-circle capacities.
 The radial comparison is proved by a positive polynomial identity on the
 entire parameter region, without numerical samples or graph data. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 inductive BasicKind where
   | F | C | G | D | H
@@ -134,4 +134,4 @@ theorem basic_ratio_lt_radial (kind : BasicKind) {T k : ℝ}
   linarith
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

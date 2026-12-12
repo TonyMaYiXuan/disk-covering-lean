@@ -1,71 +1,7 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.CapacityPoints
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N20.Lower.Classification.ActualEntrance
 meta import DiskCovering.N20.Lower.Classification.CapacityPoints
-meta import DiskCovering.N20.Lower.Classification.CentralSix
-meta import DiskCovering.N20.Lower.Classification.RepeatGap
 
 @[expose] public section
 
@@ -76,9 +12,9 @@ are written as explicit inequalities in F and G.  No graph classification
 or origin exclusion is assumed in a pure certificate field.
 -/
 
-namespace DiskCovering.N20.Classification.CapacityLedger
+namespace DiskCovering.N20.Lower.Classification.CapacityLedger
 
-open CapacityPoints
+open DiskCovering.N20.Lower.Classification.CapacityPoints
 
 def average (B K : ℕ) : ℚ :=
   max 0 ((1-((B-K : ℕ) : ℚ)*arcUpperQ)/(K : ℚ))
@@ -196,4 +132,4 @@ theorem count_twenty {m B I k K : ℕ}
     · omega
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hB,by omega,hk,hK⟩)))
 
-end DiskCovering.N20.Classification.CapacityLedger
+end DiskCovering.N20.Lower.Classification.CapacityLedger

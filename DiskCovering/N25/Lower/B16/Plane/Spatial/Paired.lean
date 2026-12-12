@@ -7,9 +7,9 @@ public import DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block010
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Spatial
+namespace DiskCovering.N25.Lower.B16.Plane.Spatial
 
-open Classification Classification.B16CandidateSource Contraction Entrance
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Contraction DiskCovering.N25.Lower.B16.Plane.Entrance
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     {P : CatalogPlacement C hB}
@@ -34,9 +34,9 @@ theorem paired (H : Chart P .paired) : False := by
     · exact H.inside 13
     · exact H.inside 14
     · exact H.inside 15
-  have w1 := Proof.Block007.advance H w0
-  have w2 := Proof.Block008.advance H w1
-  have w3 := Proof.Block009.advance H w2
-  exact Proof.Block010.close H w3
+  have w1 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block007.advance H w0
+  have w2 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block008.advance H w1
+  have w3 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block009.advance H w2
+  exact DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block010.close H w3
 
-end DiskCovering.N25.B16.Plane.Spatial
+end DiskCovering.N25.Lower.B16.Plane.Spatial

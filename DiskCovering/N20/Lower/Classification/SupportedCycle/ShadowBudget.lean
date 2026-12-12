@@ -14,9 +14,10 @@ give N ≤ N ∑ w + card(ι), and an Archimedean choice of N removes the error.
 Thus the repeated-owner shadow may be disconnected and still counts once.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.ShadowBudget
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.ShadowBudget
+open Geometry.Basic (length length_nonneg length_sq sqNorm)
 
-open UnitDiskVoronoi VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Basic.VectorAngle
 open scoped BigOperators
 noncomputable section
 
@@ -120,7 +121,7 @@ theorem served_card_le {A : Set Point} {N : ℕ} {w : ℝ}
     (hdiam : ∀ p ∈ A, ∀ q ∈ A, angle p q ≤ 2*Real.pi*w) :
     (served A N).card ≤ slots N w := by
   classical
-  apply CentralSix.cyclic_clique_card_le (slots_pos N w) (slots_third hN hw0 hw)
+  apply DiskCovering.N20.Lower.Classification.CentralSix.cyclic_clique_card_le (slots_pos N w) (slots_third hN hw0 hw)
   · intro i hi
     exact Finset.mem_range.mp (Finset.mem_filter.mp hi).1
   · intro i hi j hj hij
@@ -175,4 +176,4 @@ theorem budget {ι : Type*} [Fintype ι] (A : ι → Set Point) (w : ι → ℝ)
   nlinarith
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.ShadowBudget
+end DiskCovering.N20.Lower.Classification.SupportedCycle.ShadowBudget

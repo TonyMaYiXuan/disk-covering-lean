@@ -16,7 +16,7 @@ numerical optimization or native acceptance gate.
 Coefficient 17 was proposed during the derivation and is explicitly
 rejected below by one exact negative point. It is not an accepted bound.
 -/
-namespace DiskCovering.N23.Geometry.RimPatchRadialPolynomial
+namespace DiskCovering.N23.Lower.Geometry.RimPatchRadialPolynomial
 
 noncomputable section
 
@@ -229,4 +229,4 @@ theorem normalized_half_sine_enhanced_of_bounds {t s a b : ℝ}
   linarith only [h,ha,hb]
 
 end
-end DiskCovering.N23.Geometry.RimPatchRadialPolynomial
+end DiskCovering.N23.Lower.Geometry.RimPatchRadialPolynomial

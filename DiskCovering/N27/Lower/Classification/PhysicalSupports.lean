@@ -1,9 +1,9 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.BlockBoundary
-meta import DiskCovering.N27.Lower.Classification.BlockBoundary
-public import DiskCovering.N27.Lower.Classification.PhysicalBoundary
-meta import DiskCovering.N27.Lower.Classification.PhysicalBoundary
+public import DiskCovering.N27.Lower.Classification.Bundle03
+meta import DiskCovering.N27.Lower.Classification.Bundle03
+public import DiskCovering.N27.Lower.Classification.Bundle01
+meta import DiskCovering.N27.Lower.Classification.Bundle01
 public import DiskCovering.Exact.Interval.RationalTrigBounds
 meta import DiskCovering.Exact.Interval.RationalTrigBounds
 
@@ -20,10 +20,12 @@ owner label.  Repeated supports are counted by equality of that physical
 label, including nonconsecutive occurrences.
 -/
 
-namespace DiskCovering.N27.Classification
+namespace DiskCovering.N27.Lower.Classification
+open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius_lt_one upperRadius)
+open DiskCovering.Geometry.Basic (length)
 namespace ActualCompetitor
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi
 open scoped BigOperators
 
 noncomputable section
@@ -38,11 +40,11 @@ theorem ownerHalfAngle_cap (j : Fin C.owners.card) :
   C.ownerCycle.halfArc_le_arcsin C.prepared.normalizedCover C.radius_lt_half _
 
 theorem scalar_owner_sine_gate :
-    RationalTrig.checkSinRadian (233 / 1000) upperRadiusQ (231 / 1000) = true := by
+    DiskCovering.Exact.Interval.RationalTrig.checkSinRadian (233 / 1000) upperRadiusQ (231 / 1000) = true := by
   native_decide
 
 theorem arcsin_upper_le_scalar_owner_cap : Real.arcsin upperRadius ≤ 233 / 1000 := by
-  have hs := (RationalTrig.sinRadianBounds_sound _ _ _ scalar_owner_sine_gate).1
+  have hs := (DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ scalar_owner_sine_gate).1
   have hdom : (233 / 1000 : ℝ) ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := by
     constructor <;> linarith [Real.pi_gt_three]
   apply (Real.arcsin_le_iff_le_sin
@@ -93,31 +95,31 @@ theorem cycleSupport_three_rods (i : Fin C.boundaryCycleOfBlock.length) :
   exact C.faceWitness_rods _ h.2.2.1
 
 theorem cycleSupport_physical_count :
-    (SupportAccounting.used C.cycleSupportOwner).card +
-      (SupportAccounting.repeated C.cycleSupportOwner).card ≤ C.boundaryCycleOfBlock.length :=
-  SupportAccounting.used_add_repeated_le C.cycleSupportOwner
+    (DiskCovering.N27.Lower.Classification.SupportAccounting.used C.cycleSupportOwner).card +
+      (DiskCovering.N27.Lower.Classification.SupportAccounting.repeated C.cycleSupportOwner).card ≤ C.boundaryCycleOfBlock.length :=
+  DiskCovering.N27.Lower.Classification.SupportAccounting.used_add_repeated_le C.cycleSupportOwner
 
 theorem cycleSupport_owner_budget :
-    (SupportAccounting.used C.cycleSupportOwner).card ≤ C.owners.card :=
-  SupportAccounting.used_le_owners C.cycleSupportOwner
+    (DiskCovering.N27.Lower.Classification.SupportAccounting.used C.cycleSupportOwner).card ≤ C.owners.card :=
+  DiskCovering.N27.Lower.Classification.SupportAccounting.used_le_owners C.cycleSupportOwner
 
 /-- Downstream scalar prices are consumed against the ACTUAL half-angle
 of each physical owner.  The only remaining geometry is the direction
 coverage bound for `charge` and the two displayed pointwise price bounds. -/
 theorem interfaceShell_ge_nine_of_direction_prices (hB : C.owners.card ≤ 15)
     (charge : Fin C.owners.card → ℝ)
-    (hcover : Real.pi ≤ ∑ o ∈ SupportAccounting.used C.cycleSupportOwner, charge o)
-    (hsingle : ∀ o ∈ SupportAccounting.used C.cycleSupportOwner,
-      SupportAccounting.multiplicity C.cycleSupportOwner o = 1 →
+    (hcover : Real.pi ≤ ∑ o ∈ DiskCovering.N27.Lower.Classification.SupportAccounting.used C.cycleSupportOwner, charge o)
+    (hsingle : ∀ o ∈ DiskCovering.N27.Lower.Classification.SupportAccounting.used C.cycleSupportOwner,
+      DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity C.cycleSupportOwner o = 1 →
       charge o + (4 / 5) * C.ownerHalfAngle o < 107 / 200)
-    (hmultiple : ∀ o ∈ SupportAccounting.used C.cycleSupportOwner,
-      2 ≤ SupportAccounting.multiplicity C.cycleSupportOwner o →
+    (hmultiple : ∀ o ∈ DiskCovering.N27.Lower.Classification.SupportAccounting.used C.cycleSupportOwner,
+      2 ≤ DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity C.cycleSupportOwner o →
       charge o + (4 / 5) * C.ownerHalfAngle o < 73 / 100) :
     9 ≤ C.interfaceShell.card := by
-  have hpaid := SupportAccounting.paid_bound_of_pointwise C.cycleSupportOwner
+  have hpaid := DiskCovering.N27.Lower.Classification.SupportAccounting.paid_bound_of_pointwise C.cycleSupportOwner
     charge C.ownerHalfAngle hcover C.ownerHalfAngle_sum.ge C.ownerHalfAngle_scalar_cap
     hsingle hmultiple
-  have hcycle := SupportAccounting.nine_edges_of_paid_bound C.cycleSupportOwner hB hpaid
+  have hcycle := DiskCovering.N27.Lower.Classification.SupportAccounting.nine_edges_of_paid_bound C.cycleSupportOwner hB hpaid
   exact hcycle.trans C.boundaryCycleOfBlock_length.2
 
 end
@@ -126,4 +128,4 @@ end ActualCompetitor
 
 
 
-end DiskCovering.N27.Classification
+end DiskCovering.N27.Lower.Classification

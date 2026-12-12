@@ -18,9 +18,12 @@ both that point and its center gives a genuine cover of the central circle.
 No connectedness, polygonal model, or prescribed internal graph is assumed.
 -/
 
-namespace DiskCovering.CentralBarrier
+namespace DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.Geometry.Radial (length_vsmul_nonneg radialProjectionAt radialProjectionAt_nonexpansive radialProjectionAt_ray)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle restrictCenters sqNorm sqNorm_scale unitDisk_iff vsmul)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le closest_cell_exists unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 
@@ -167,7 +170,7 @@ theorem ray_frontier {n : ℕ} [NeZero n] {c : Fin n → Point} {r L : ℝ}
     let V : Set ℝ := (fun s : ℝ => vsmul s u) ⁻¹' interior (interiorRegion c)
     have hopen : IsOpen V := isOpen_interior.preimage hcont
     obtain ⟨s, hts, hs1, hsV⟩ :=
-      CircleArcConvexity.exists_right_mem_open hopen hint ht1
+      Circle.CircleArcConvexity.exists_right_mem_open hopen hint ht1
     have hsinside : vsmul s u ∈ interior (interiorRegion c) := hsV
     have hsregion : vsmul s u ∈ interiorRegion c :=
       (interior_subset : interior (interiorRegion c) ⊆ interiorRegion c) hsinside
@@ -211,7 +214,7 @@ theorem projected_shell_circle_cover {n : ℕ} [NeZero n]
 theorem seven_shell {n : ℕ} [NeZero n] {c : Fin n → Point} {r L : ℝ}
     (hc : covers n c r) (hL0 : 0 < L) (hL1 : L ≤ 1) (hmargin : L+2*r < 1)
     (hsmall : 4*(r/L)^2 < 431/500) : 7 ≤ (shellSites c).card :=
-  CircleSampleCount.seven_le_of_circle_cover (projectedShellCenters c L) hsmall
+  Circle.CircleSampleCount.seven_le_of_circle_cover (projectedShellCenters c L) hsmall
     (projected_shell_circle_cover hc hL0 hL1 hmargin)
 
 theorem deep_contains_origin {n : ℕ} [NeZero n] {c : Fin n → Point} {r L : ℝ}
@@ -238,4 +241,4 @@ theorem shell_card_add_deep_card {n : ℕ} (c : Fin n → Point) :
 
 
 end
-end DiskCovering.CentralBarrier
+end DiskCovering.Geometry.CentralPatch.CentralBarrier

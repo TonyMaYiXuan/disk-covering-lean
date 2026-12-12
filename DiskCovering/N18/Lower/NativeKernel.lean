@@ -10,7 +10,7 @@ Pure `Init`-only computational kernels for `N18`, compiled as native code
 3. Transported DBM comparison (`CensusDomain`).
 -/
 
-namespace DiskCovering.N18.NativeKernel
+namespace DiskCovering.N18.Lower.NativeKernel
 
 /-! ## Part 1: Compact Base-36 + Back-Reference Decoder -/
 
@@ -249,4 +249,4 @@ def transportedMatrixCheckNative (B shift : Nat) (reflected : Bool)
     (M : Array (Array Int)) (target : Array (Array Rat)) : Bool :=
   transportedMatrixCheckI B shift reflected M target B
 
-end DiskCovering.N18.NativeKernel
+end DiskCovering.N18.Lower.NativeKernel

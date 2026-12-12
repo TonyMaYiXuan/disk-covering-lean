@@ -9,10 +9,11 @@ public import DiskCovering.N23.Lower.Geometry.StarPriceData
 its continuous domain. The aggregation lemmas count each listed face once;
 extracting the appropriate actual face unions remains a separate topology
 obligation and is not included as a conclusion of this file. -/
-namespace DiskCovering.N23.B13StarLoss
+namespace DiskCovering.N23.Lower.Geometry.B13StarLoss
+open DiskCovering.Geometry.Basic (cross vsub)
 
 open scoped BigOperators
-open VectorAngle WheelTriangleGeometry TrianglePrice B13FanPrice
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.N23.Lower.Geometry.TrianglePrice DiskCovering.N23.Lower.Geometry.B13FanPrice
 noncomputable section
 
 def equilateral : ℝ := 3*Real.sqrt 3/4
@@ -24,27 +25,27 @@ def basePair : ℝ := 2918765/10^6
 def extraPair : ℝ := 4036462347/10^9
 
 theorem half_positive (theta : ℝ) (h : theta∈Set.Icc (0 : ℝ) Real.pi) :
-    StarPrice.F theta+(1/2)*theta≤halfPlus := by
-  have hh := StarPrice.halfPlusCert.sound StarPrice.halfPlus_checked theta h
-  norm_num [StarPrice.halfPlusCert,halfPlus] at hh ⊢
+    DiskCovering.N23.Lower.Geometry.StarPrice.F theta+(1/2)*theta≤halfPlus := by
+  have hh := DiskCovering.N23.Lower.Geometry.StarPrice.halfPlusCert.sound DiskCovering.N23.Lower.Geometry.StarPrice.halfPlus_checked theta h
+  norm_num [DiskCovering.N23.Lower.Geometry.StarPrice.halfPlusCert,halfPlus] at hh ⊢
   exact hh
 
 theorem half_negative (theta : ℝ) (h : theta∈Set.Icc (0 : ℝ) Real.pi) :
-    StarPrice.F theta+(-1/2)*theta≤halfMinus := by
-  have hh := StarPrice.halfMinusCert.sound StarPrice.halfMinus_checked theta h
-  norm_num [StarPrice.halfMinusCert,halfMinus] at hh ⊢
+    DiskCovering.N23.Lower.Geometry.StarPrice.F theta+(-1/2)*theta≤halfMinus := by
+  have hh := DiskCovering.N23.Lower.Geometry.StarPrice.halfMinusCert.sound DiskCovering.N23.Lower.Geometry.StarPrice.halfMinus_checked theta h
+  norm_num [DiskCovering.N23.Lower.Geometry.StarPrice.halfMinusCert,halfMinus] at hh ⊢
   exact hh
 
 theorem eta_positive (theta : ℝ) (h : theta∈Set.Icc (0 : ℝ) Real.pi) :
-    StarPrice.F theta+eta*theta≤etaPlus := by
-  have hh := StarPrice.etaPlusCert.sound StarPrice.etaPlus_checked theta h
-  norm_num [StarPrice.etaPlusCert,etaPlus,eta] at hh ⊢
+    DiskCovering.N23.Lower.Geometry.StarPrice.F theta+eta*theta≤etaPlus := by
+  have hh := DiskCovering.N23.Lower.Geometry.StarPrice.etaPlusCert.sound DiskCovering.N23.Lower.Geometry.StarPrice.etaPlus_checked theta h
+  norm_num [DiskCovering.N23.Lower.Geometry.StarPrice.etaPlusCert,etaPlus,eta] at hh ⊢
   exact hh
 
 theorem eta_negative (theta : ℝ) (h : theta∈Set.Icc (0 : ℝ) Real.pi) :
-    StarPrice.F theta+(-eta)*theta≤etaMinus := by
-  have hh := StarPrice.etaMinusCert.sound StarPrice.etaMinus_checked theta h
-  norm_num [StarPrice.etaMinusCert,etaMinus,eta] at hh ⊢
+    DiskCovering.N23.Lower.Geometry.StarPrice.F theta+(-eta)*theta≤etaMinus := by
+  have hh := DiskCovering.N23.Lower.Geometry.StarPrice.etaMinusCert.sound DiskCovering.N23.Lower.Geometry.StarPrice.etaMinus_checked theta h
+  norm_num [DiskCovering.N23.Lower.Geometry.StarPrice.etaMinusCert,etaMinus,eta] at hh ⊢
   exact hh
 
 /-- Generic good-face budget, again on the entire triangle domain. -/
@@ -70,7 +71,7 @@ theorem actual_equilateral {a b c o : Point} {R r : ℝ}
     (hR : 0≤R) (hr : 0≤r) (hRr : R≤r)
     (ha : sqDist a o=R^2) (hb : sqDist b o=R^2) (hc : sqDist c o=R^2)
     (hne : cross (vsub b a) (vsub c a)≠0) : triangleArea a b c≤r^2*equilateral := by
-  have hh := TrianglePrice.actual_price (p:=0) (q:=0) hR hr hRr ha hb hc hne
+  have hh := DiskCovering.N23.Lower.Geometry.TrianglePrice.actual_price (p:=0) (q:=0) hR hr hRr ha hb hc hne
     (fun A B C hd => by simpa only [zero_mul,add_zero] using normalized_equilateral A B C hd)
   simpa only [zero_mul,add_zero,mul_zero] using hh
 
@@ -110,20 +111,20 @@ theorem shared_face_price {a b c o : Point} {R r price Cminus : ℝ}
     (ha : sqDist a o=R^2) (hb : sqDist b o=R^2) (hc : sqDist c o=R^2)
     (hne : cross (vsub b a) (vsub c a)≠0)
     (negative : ∀ theta∈Set.Icc (0 : ℝ) Real.pi,
-      StarPrice.F theta+(-price)*theta≤Cminus) :
+      DiskCovering.N23.Lower.Geometry.StarPrice.F theta+(-price)*theta≤Cminus) :
     triangleArea a b c+r^2*price*(angle (vsub b a) (vsub c a)+
       angle (vsub c b) (vsub a b))≤r^2*(Cminus+price*Real.pi) := by
   have hprice : ∀ A B C : ℝ,angleDomain A B C →
       normalizedArea A B C+price*A+price*B≤Cminus+price*Real.pi := by
     intro A B C hd
     have hd' : angleDomain C A B := ⟨hd.2.2.1,hd.1,hd.2.1,by linarith [hd.2.2.2]⟩
-    have hf := StarPrice.normalizedArea_le_F hd'
+    have hf := DiskCovering.N23.Lower.Geometry.StarPrice.normalizedArea_le_F hd'
     have hn := negative C hd.2.2.1
     have he : normalizedArea C A B=normalizedArea A B C := by unfold normalizedArea;ring
     rw [he] at hf
     have hs := congrArg (fun t : ℝ => price*t) hd.2.2.2
     nlinarith
-  have hh := TrianglePrice.actual_price hR hr hRr ha hb hc hne hprice
+  have hh := DiskCovering.N23.Lower.Geometry.TrianglePrice.actual_price hR hr hRr ha hb hc hne hprice
   nlinarith
 
 /-- The actual star sum theorem provides the left input for either degree. -/
@@ -194,4 +195,4 @@ theorem preserved_adjacent_area_loss {r pairArea pairAngle halfChord exterior : 
   nlinarith
 
 end
-end DiskCovering.N23.B13StarLoss
+end DiskCovering.N23.Lower.Geometry.B13StarLoss

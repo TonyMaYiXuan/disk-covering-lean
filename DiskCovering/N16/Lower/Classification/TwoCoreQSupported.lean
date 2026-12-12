@@ -8,11 +8,12 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreQEar
 
 /-! Q for a core edge whose guard is either endpoint of one actual BB face. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -50,4 +51,4 @@ theorem TwoCoreSupportedCycle.actual_Q_price_from_endpoint {ρ : ℝ} {s : TwoCo
     simpa only [c.point_eq,u,v] using hp
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

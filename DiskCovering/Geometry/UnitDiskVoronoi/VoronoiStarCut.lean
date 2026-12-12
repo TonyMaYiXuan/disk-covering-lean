@@ -12,10 +12,11 @@ edge it is exactly the actual positive orientation of that edge; hence the
 two endpoint stars of a cut choose compatible copies automatically.
 -/
 
-namespace DiskCovering.VoronoiStarCut
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation
-open VoronoiOrientedStarPath
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
 open scoped Classical
 noncomputable section
 
@@ -147,7 +148,7 @@ theorem after_iff_direction {r : ℝ} (h : NormalizedCover c r)
     · intro hkBefore
       omega
     · intro hforward
-      exact False.elim (CentralPatchIncidence.positive_no_reverse h _ hforward hreverse)
+      exact False.elim (CentralPatch.CentralPatchIncidence.positive_no_reverse h _ hforward hreverse)
 
 theorem before_face_exists (cut : Fin P.length) (hk : 0 < cut.val) :
     ∃ f : VoronoiFace c, allowed f ∧ v ∈ f.val ∧ P.vertex cut ∈ f.val ∧ ¬ after P cut f := by
@@ -207,4 +208,4 @@ theorem terminal_side (cut : Fin P.length) (hk : cut.val+1 < P.length)
     omega
 
 end
-end DiskCovering.VoronoiStarCut
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut

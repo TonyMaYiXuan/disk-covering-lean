@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.Radial.BoundaryPhase
 
 @[expose] public section
 
-namespace DiskCovering.N14.Residual.B11Coordinates
+namespace DiskCovering.N14.Lower.Residual.B11Coordinates
 open scoped BigOperators
 
 def cap : ℚ := 2691/25000
@@ -31,7 +31,7 @@ def slackRow {c : ℕ} (mask : Fin c → Finset (Fin 11)) (bound : Fin c → ℚ
 noncomputable section
 
 def alpha (g : Fin 11 → ℝ) (i : Fin 11) : ℝ :=
-  GapSimplex.coordinate (cap : ℝ) (deficit : ℝ) g i
+  DiskCovering.Energy.Analytic.GapSimplex.coordinate (cap : ℝ) (deficit : ℝ) g i
 
 def homogenize (a : Fin 11 → ℝ) : Fin 11 → ℝ :=
   Fin.cons 1 (fun i : Fin 10 => a i.castSucc)
@@ -42,24 +42,24 @@ theorem alpha_domain (g : Fin 11 → ℝ)
     (∀ i, 0 ≤ alpha g i) ∧ (∀ i, alpha g i ≤ (coordinateCap : ℝ)) ∧
       ∑ i, alpha g i=1 := by
   refine ⟨?_,?_,?_⟩
-  · exact GapSimplex.coordinate_nonneg _ _ g (by norm_num [deficit]) hgcap
+  · exact DiskCovering.Energy.Analytic.GapSimplex.coordinate_nonneg _ _ g (by norm_num [deficit]) hgcap
   · intro i
-    have h := GapSimplex.coordinate_cap (cap : ℝ) (deficit : ℝ) g
+    have h := DiskCovering.Energy.Analytic.GapSimplex.coordinate_cap (cap : ℝ) (deficit : ℝ) g
       (by norm_num [deficit]) hg0 i
     norm_num [alpha,cap,deficit,coordinateCap] at h ⊢
     exact h
-  · exact GapSimplex.coordinate_sum (cap : ℝ) 1 (deficit : ℝ) g
+  · exact DiskCovering.Energy.Analytic.GapSimplex.coordinate_sum (cap : ℝ) 1 (deficit : ℝ) g
       (by norm_num [deficit]) (by norm_num [cap,deficit]) hsum
 
 theorem reconstruct (g : Fin 11 → ℝ) (i : Fin 11) :
     g i=(cap : ℝ)-(deficit : ℝ)*alpha g i :=
-  GapSimplex.gap_reconstruct _ _ g (by norm_num [deficit]) i
+  DiskCovering.Energy.Analytic.GapSimplex.gap_reconstruct _ _ g (by norm_num [deficit]) i
 
 theorem constant_linear (a : Fin 11 → ℝ) :
-    PhaseBudget.linear constantRow (homogenize a)=1 := by
+    DiskCovering.N14.Lower.Residual.PhaseBudget.linear constantRow (homogenize a)=1 := by
   have hhead : constantRow 0=1 := by decide +kernel
   have htail (i : Fin 10) : constantRow i.succ=0 := by simp [constantRow]
-  rw [PhaseBudget.linear,Fin.sum_univ_succ]
+  rw [DiskCovering.N14.Lower.Residual.PhaseBudget.linear,Fin.sum_univ_succ]
   simp only [hhead,htail,Rat.cast_one,Rat.cast_zero,zero_mul,
     Finset.sum_const_zero,add_zero,one_mul]
   rfl
@@ -67,8 +67,8 @@ theorem constant_linear (a : Fin 11 → ℝ) :
 /-- The eliminated last coordinate is recovered using the exact sum-one
 equation. This finite identity is independent of any strict inequalities. -/
 theorem alpha_linear (a : Fin 11 → ℝ) (hsum : ∑ i, a i=1) (i : Fin 11) :
-    PhaseBudget.linear (alphaRow i) (homogenize a)=a i := by
-  rw [PhaseBudget.linear,Fin.sum_univ_succ]
+    DiskCovering.N14.Lower.Residual.PhaseBudget.linear (alphaRow i) (homogenize a)=a i := by
+  rw [DiskCovering.N14.Lower.Residual.PhaseBudget.linear,Fin.sum_univ_succ]
   by_cases hi : i.val=10
   · have he : i=(10 : Fin 11) := Fin.ext hi
     have hhead : alphaRow i 0=1 := by simp [alphaRow,hi]
@@ -95,29 +95,29 @@ theorem alpha_linear (a : Fin 11 → ℝ) (hsum : ∑ i, a i=1) (i : Fin 11) :
     exact congrArg a he
 
 theorem linear_sub (a b : Fin 11 → ℚ) (x : Fin 11 → ℝ) :
-    PhaseBudget.linear (fun i => a i-b i) x =
-      PhaseBudget.linear a x-PhaseBudget.linear b x := by
-  simp [PhaseBudget.linear,Rat.cast_sub,sub_mul,Finset.sum_sub_distrib]
+    DiskCovering.N14.Lower.Residual.PhaseBudget.linear (fun i => a i-b i) x =
+      DiskCovering.N14.Lower.Residual.PhaseBudget.linear a x-DiskCovering.N14.Lower.Residual.PhaseBudget.linear b x := by
+  simp [DiskCovering.N14.Lower.Residual.PhaseBudget.linear,Rat.cast_sub,sub_mul,Finset.sum_sub_distrib]
 
 theorem linear_scale (q : ℚ) (a : Fin 11 → ℚ) (x : Fin 11 → ℝ) :
-    PhaseBudget.linear (fun i => q*a i) x = (q : ℝ)*PhaseBudget.linear a x := by
-  simp only [PhaseBudget.linear,Rat.cast_mul,Finset.mul_sum]
+    DiskCovering.N14.Lower.Residual.PhaseBudget.linear (fun i => q*a i) x = (q : ℝ)*DiskCovering.N14.Lower.Residual.PhaseBudget.linear a x := by
+  simp only [DiskCovering.N14.Lower.Residual.PhaseBudget.linear,Rat.cast_mul,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
   ring
 
 theorem linear_finite_sum (S : Finset (Fin 11)) (a : Fin 11 → Fin 11 → ℚ)
     (x : Fin 11 → ℝ) :
-    PhaseBudget.linear (fun j => ∑ i ∈ S, a i j) x =
-      ∑ i ∈ S, PhaseBudget.linear (a i) x := by
-  simp only [PhaseBudget.linear,Rat.cast_sum,Finset.sum_mul]
+    DiskCovering.N14.Lower.Residual.PhaseBudget.linear (fun j => ∑ i ∈ S, a i j) x =
+      ∑ i ∈ S, DiskCovering.N14.Lower.Residual.PhaseBudget.linear (a i) x := by
+  simp only [DiskCovering.N14.Lower.Residual.PhaseBudget.linear,Rat.cast_sum,Finset.sum_mul]
   rw [Finset.sum_comm]
 
 theorem slacks_nonneg {c : ℕ} (mask : Fin c → Finset (Fin 11)) (bound : Fin c → ℚ)
     (a : Fin 11 → ℝ) (ha0 : ∀ i, 0 ≤ a i)
     (hcap : ∀ i, a i ≤ (coordinateCap : ℝ)) (hsum : ∑ i, a i=1)
     (hcut : ∀ k, (bound k : ℝ) ≤ ∑ i ∈ mask k, a i) :
-    ∀ l, 0 ≤ PhaseBudget.linear (slackRow mask bound l) (homogenize a) := by
+    ∀ l, 0 ≤ DiskCovering.N14.Lower.Residual.PhaseBudget.linear (slackRow mask bound l) (homogenize a) := by
   intro l
   unfold slackRow
   split_ifs with h0 h1 h2
@@ -168,12 +168,12 @@ theorem prefix_reconstruct (g : Fin 11 → ℝ) (j : Fin 10) :
   rw [hc]
   ring
 
-theorem affine_angle {m s : ℕ} (c : AffineTaylor.Certificate 11 10 m s)
+theorem affine_angle {m s : ℕ} (c : DiskCovering.N14.Lower.Residual.AffineTaylor.Certificate 11 10 m s)
     (hzero : ∀ j, c.base j+c.direction 0 j=((j.val+1 : ℕ) : ℚ)*cap)
     (htail : ∀ i j : Fin 10, c.direction i.succ j=
       if i.val ≤ j.val then -deficit else 0)
     (a : Fin 11 → ℝ) (j : Fin 10) :
-    AffineTaylor.angle c (homogenize a) j =
+    DiskCovering.N14.Lower.Residual.AffineTaylor.angle c (homogenize a) j =
       2*Real.pi*(((j.val+1 : ℕ) : ℝ)*(cap : ℝ)-
         (deficit : ℝ)*(∑ i : Fin 10, if i.val ≤ j.val then a i.castSucc else 0)) := by
   have hz : (c.base j : ℝ)+(c.direction 0 j : ℝ) =
@@ -189,7 +189,7 @@ theorem affine_angle {m s : ℕ} (c : AffineTaylor.Certificate 11 10 m s)
     intro i _
     rw [ht]
     split_ifs <;> ring
-  dsimp only [AffineTaylor.angle]
+  dsimp only [DiskCovering.N14.Lower.Residual.AffineTaylor.angle]
   rw [Fin.sum_univ_succ]
   simp only [homogenize,Fin.cons_zero,Fin.cons_succ,mul_one]
   rw [hs]
@@ -197,4 +197,4 @@ theorem affine_angle {m s : ℕ} (c : AffineTaylor.Certificate 11 10 m s)
   linarith
 
 end
-end DiskCovering.N14.Residual.B11Coordinates
+end DiskCovering.N14.Lower.Residual.B11Coordinates

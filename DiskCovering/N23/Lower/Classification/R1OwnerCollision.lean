@@ -10,9 +10,10 @@ occurrence. It cannot touch both ends of a P chord: the resulting actual
 outer triangle would be a third face at an edge already having two central
 faces. This rules out collisions across an entire patch chord before any
 continuous capacity relaxation. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount VoronoiStarBudget
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped Classical BigOperators
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -28,20 +29,20 @@ theorem patch_no_outer_common_neighbor (f : PatchFace D S) {o : Fin D.m}
   have hab := face_adjacent D f.val.val (other_distinct f.val)
     (other_mem f.val 0) (other_mem f.val 1)
   obtain ⟨g,hg⟩ := D.three_cycle_is_face hab hb (voronoiDualGraph_symmetric D.center ha)
-  let P := CentralPatchIncidence.pairFaces D.center D.centralBlock (other f.val 0) (other f.val 1)
-  let G := CentralPatchIncidence.pairFaces D.center Finset.univ (other f.val 0) (other f.val 1)
+  let P := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces D.center D.centralBlock (other f.val 0) (other f.val 1)
+  let G := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces D.center Finset.univ (other f.val 0) (other f.val 1)
   have hsub : P⊆G := by
     intro k hk
-    have h := CentralPatchIncidence.mem_pairFaces.mp hk
-    exact CentralPatchIncidence.mem_pairFaces.mpr ⟨Finset.subset_univ _,h.2⟩
+    have h := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mp hk
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr ⟨Finset.subset_univ _,h.2⟩
   have hcP : P.card=2 := patch_opposite_pair_card D S f
-  have hcG : G.card≤2 := CentralPatchIncidence.pair_card_le_two D.normalizedCover
+  have hcG : G.card≤2 := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pair_card_le_two D.normalizedCover
     Finset.univ (other_distinct f.val)
   have he : P=G := Finset.eq_of_subset_of_card_le hsub (by omega)
-  have hgm : g∈G := CentralPatchIncidence.mem_pairFaces.mpr
+  have hgm : g∈G := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
     ⟨Finset.subset_univ _,by rw [hg];simp,by rw [hg];simp⟩
   have hgP : g∈P := by rw [he];exact hgm
-  have hoQ := (CentralPatchIncidence.mem_pairFaces.mp hgP).1
+  have hoQ := (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mp hgP).1
     (show o∈g.val by rw [hg];simp)
   exact (mem_interiorSites.mp (D.centralBlock_interior hoQ)) ho
 
@@ -130,7 +131,7 @@ theorem support_equal_after_positive_fans (hq : D.outsideCentral.card=0)
     have hki : ki.castSucc=0 := Fin.ext rfl
     have hkj : kj.castSucc=0 := Fin.ext rfl
     rw [hki,hkj,D.fanOwner_first,D.fanOwner_first]
-    simpa only [ni,nj,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
+    simpa only [ni,nj,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
   have h := congrArg Sigma.fst (D.fanPosition_injective hq hc he')
   exact (finRotate D.centralBoundary.size).injective h
 
@@ -140,7 +141,7 @@ theorem repeated_support_next_of_zero (hq : D.outsideCentral.card=0)
     (hzero : D.fanLength (finRotate D.centralBoundary.size i)=0) :
     j=finRotate D.centralBoundary.size i := by
   let k := finRotate D.centralBoundary.size i
-  have hp : VoronoiAnnulusLink.previous D.centralBoundary k=i :=
+  have hp : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary k=i :=
     (finRotate D.centralBoundary.size).symm_apply_apply i
   have ho := (D.fan_zero_iff_support_repeat hq k).mp hzero
   rw [hp] at ho
@@ -184,4 +185,4 @@ theorem selected_collision_zero (hz : ShellNeighbors D S)
     (fun h => hne (chargeEdge_injective D S hz h)) he
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -8,9 +8,10 @@ public import DiskCovering.N25.Lower.Classification.B14OrientedForm
 witness is eliminated before the rational matrix is built. Original-face
 orientation is separately certified on the physical side. -/
 
-namespace DiskCovering.N25.Classification.B14AnnularForm
+namespace DiskCovering.N25.Lower.Classification.B14AnnularForm
+open Geometry.Basic (cross length)
 
-open B14OrientedForm
+open DiskCovering.N25.Lower.Classification.B14OrientedForm
 
 abbrev V := Fin 39
 abbrev I := Fin 14
@@ -109,4 +110,4 @@ structure PublicBlock where
   checked : rows.all check = true
   aligned : rows.map footprint=shapes
 
-end DiskCovering.N25.Classification.B14AnnularForm
+end DiskCovering.N25.Lower.Classification.B14AnnularForm

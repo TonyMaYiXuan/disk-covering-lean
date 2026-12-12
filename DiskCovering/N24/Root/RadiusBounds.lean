@@ -1,10 +1,13 @@
 module
 
 public import DiskCovering.N24.Configuration
-import all DiskCovering.N24.Configuration
-import all DiskCovering.N24.Root.RationalData
+import DiskCovering.N24.Root.Isolation
+import DiskCovering.N24.Root.RationalData
 
 namespace DiskCovering.N24
+
+/-- The optimal radius for 24 disks is strictly positive. -/
+public theorem radius_pos : 0 < radius := Root.radius_pos
 
 /-- Closed decimal bounds from the squared-radius coordinate of the certified box. -/
 public theorem radius_bounds : 0.24530165016852390995 ≤ radius ∧
@@ -19,11 +22,11 @@ public theorem radius_bounds : 0.24530165016852390995 ≤ radius ∧
     simpa only [Rat.cast_pow, Rat.cast_ofScientific, Rat.cast_add] using (Rat.cast_le (K := ℝ)).2 high
   have box := Root.coordinate_bounds 23
   constructor
-  · apply (sq_le_sq₀ (by norm_num) radius_pos.le).mp
-    rw [radius_sq]
+  · apply (sq_le_sq₀ (by norm_num) Root.radius_pos.le).mp
+    rw [Root.radius_sq]
     exact lowR.trans box.1
-  · apply (sq_le_sq₀ radius_pos.le (by norm_num)).mp
-    rw [radius_sq]
+  · apply (sq_le_sq₀ Root.radius_pos.le (by norm_num)).mp
+    rw [Root.radius_sq]
     exact box.2.trans highR
 
 end DiskCovering.N24

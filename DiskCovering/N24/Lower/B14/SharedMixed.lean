@@ -5,8 +5,8 @@ public import DiskCovering.Exact.Interval.RationalTrig50
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.SharedEdge
-open Set DiskCovering.Interval
+namespace DiskCovering.N24.Lower.B14.SharedEdge
+open Set DiskCovering.Exact.Interval
 noncomputable section
 
 /-- The upper quadratic through the extreme cosine values on a physical
@@ -113,7 +113,7 @@ theorem mixed_bound {a t s p q u v m : ℝ} (ha : a∈Ioc (0:ℝ) (Real.pi/2))
       change sn*Real.cos c+w*c/2≤_ at C
       dsimp only [w,d,sn] at *
       linarith only [B,C,opp,hm]
-    · have l := FiniteWheelArea.sin_le_tangent
+    · have l := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
         (show Real.pi/6∈Icc (0:ℝ) Real.pi by constructor <;> linarith [Real.pi_pos])
         ⟨ha.1.le,alu⟩
       rw [Real.cos_pi_div_six,Real.sin_pi_div_six] at l
@@ -123,4 +123,4 @@ theorem mixed_bound {a t s p q u v m : ℝ} (ha : a∈Ioc (0:ℝ) (Real.pi/2))
       nlinarith only [p,l,c1,weighted,opp]
 
 end
-end DiskCovering.N24.B14.SharedEdge
+end DiskCovering.N24.Lower.B14.SharedEdge

@@ -4,7 +4,9 @@ public import DiskCovering.Energy.Harmonic.HarmonicFlow
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Harmonic
+open DiskCovering.Energy.Graph (weightedEnergy)
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
 open scoped BigOperators
 
 /-- At exact equal contacts, the strengthened function is exactly zero. -/
@@ -58,4 +60,4 @@ theorem weightedRodLength_pos_of_targetVarianceGap
   have hnegative := mul_neg_of_neg_of_pos (sub_neg.mpr hc) (sq_pos_of_pos hr)
   exact (not_lt_of_ge hgap) hnegative
 
-end DiskCovering
+end DiskCovering.Energy.Harmonic

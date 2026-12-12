@@ -7,9 +7,9 @@ meta import DiskCovering.N26.Lower.Candidate.Hessian.Domain
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Response
+namespace DiskCovering.N26.Lower.Candidate.Response
 open scoped BigOperators
-open _root_.DiskCovering.Interval
+open DiskCovering.Exact.Interval
 noncomputable section
 
 def cyclicSegment (a j : Anchor) : Finset Anchor :=
@@ -24,15 +24,15 @@ def PhysicalGaps (θ : Anchor → ℝ) : Prop :=
   ∃ β : ℝ, ∃ d : Anchor → ℝ, (∀ i, 0≤d i ∧ d i≤(cap:ℝ)) ∧ (∑ i, d i)=1 ∧
     ∀ j, θ j=β+2*Real.pi*(∑ i, if i<j then d i else 0)
 
-theorem physical_lift {θ : Anchor → ℝ} (h : PhysicalGaps θ) : Hessian.Lifted θ := by
+theorem physical_lift {θ : Anchor → ℝ} (h : PhysicalGaps θ) : DiskCovering.N26.Lower.Candidate.Hessian.Lifted θ := by
   obtain ⟨β,d,hb,hs,hp⟩ := h
-  exact Hessian.lifted_of_gaps θ d β (fun i => by simpa [Hessian.gapCap,cap] using (hb i).2) hs hp
+  exact DiskCovering.N26.Lower.Candidate.Hessian.lifted_of_gaps θ d β (fun i => by simpa [DiskCovering.N26.Lower.Candidate.Hessian.gapCap,cap] using (hb i).2) hs hp
 
 def turnBetween (θ : Anchor → ℝ) (a j : Anchor) : ℝ :=
   θ j/(2*Real.pi)-θ a/(2*Real.pi)+(if j<a then 1 else 0)
 
 theorem physical_cut {θ : Anchor → ℝ} (h : PhysicalGaps θ) (a j : Anchor) :
-    Interval.Contains (arc (relative a j)) (turnBetween θ a j) ∧
+    DiskCovering.Exact.Interval.Contains (arc (relative a j)) (turnBetween θ a j) ∧
     Real.cos (θ j-θ a)=Real.cos (2*Real.pi*turnBetween θ a j) ∧
     Real.sin (θ j-θ a)=Real.sin (2*Real.pi*turnBetween θ a j) := by
   obtain ⟨β,d,hd,hsum,hθ⟩ := h
@@ -97,4 +97,4 @@ theorem physical_arcs {θ : Anchor → ℝ} (h : PhysicalGaps θ) : ArcDifferenc
   fun a j => ⟨_,physical_cut h a j⟩
 
 end
-end DiskCovering.N26.Candidate.Response
+end DiskCovering.N26.Lower.Candidate.Response

@@ -8,16 +8,16 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticMatrixSemanticBinding
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticMatrixTransport
+namespace DiskCovering.N16.Lower.Candidate.QuinticMatrixTransport
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators Matrix
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
-open DiskCovering.N16.Candidate.QuinticMatrixSemanticBinding
-open DiskCovering.N16.Candidate.QuinticIndexedFourier
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixSemanticBinding
+open DiskCovering.N16.Lower.Candidate.QuinticIndexedFourier
 
 abbrev BlockIndex := Fin 4368
 abbrev ModeIndex := Fin 2278
@@ -384,4 +384,4 @@ theorem fastBlock_entry_spec (b : BlockIndex) (i j : Fin 11) :
   rw [hsum] at h
   by_cases hij : i = j <;> simp [hij] at h ⊢ <;> linarith
 
-end DiskCovering.N16.Candidate.QuinticMatrixTransport
+end DiskCovering.N16.Lower.Candidate.QuinticMatrixTransport

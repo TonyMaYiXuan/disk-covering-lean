@@ -13,9 +13,10 @@ bound reuses `CircleAnchorArea.area_le_of_quad` on a signed response after
 subtracting the priced cycle conductances.  No cover, topology census, or
 matrix-positivity assertion is encoded as a premise of a data structure. -/
 
-namespace DiskCovering.N23.ConvexWindingArea
+namespace DiskCovering.N23.Lower.Geometry.ConvexWindingArea
+open DiskCovering.Geometry.Basic (sqNorm)
 
-open CircleAnchorArea Energy GramDomination ConvexWindingMatrix
+open Energy.Analytic.CircleAnchorArea DiskCovering.Energy Energy.Graph Energy.Graph.GramDomination DiskCovering.N23.Lower.Geometry.ConvexWindingMatrix
 open scoped BigOperators
 
 noncomputable section
@@ -301,7 +302,7 @@ theorem windingArea_le_of_quad_debit (next : Fin b → Fin b) (scale c debit : �
     (hsym : ∀ i j, W i j = W j i) (hunit : ∀ i, sqNorm (q i) = 1)
     (hdebit : scale * c / 4 ≤ debit)
     (hquad : ∀ x, 0 ≤ quad (fun i j =>
-      (ConvexWindingMatrix.responseMatrix next scale debit W price i j : ℝ)) x) :
+      (DiskCovering.N23.Lower.Geometry.ConvexWindingMatrix.responseMatrix next scale debit W price i j : ℝ)) x) :
     (scale : ℝ) * windingArea next (c : ℝ) q ≤
       networkEnergy (fun i j => (W i j : ℝ)) q + ∑ i, (price i : ℝ) := by
   have harea := area_le_of_quad next scale (debitedResponse next debit W) price q
@@ -323,10 +324,10 @@ theorem windingArea_le_of_quad (next : Fin b → Fin b) (scale c : ℚ)
     (W : Fin b → Fin b → ℚ) (price : Fin b → ℚ) (q : Fin b → Point)
     (hsym : ∀ i j, W i j = W j i) (hunit : ∀ i, sqNorm (q i) = 1)
     (hquad : ∀ x, 0 ≤ quad (fun i j =>
-      (ConvexWindingMatrix.responseMatrix next scale (scale * c / 4) W price i j : ℝ)) x) :
+      (DiskCovering.N23.Lower.Geometry.ConvexWindingMatrix.responseMatrix next scale (scale * c / 4) W price i j : ℝ)) x) :
     (scale : ℝ) * windingArea next (c : ℝ) q ≤
       networkEnergy (fun i j => (W i j : ℝ)) q + ∑ i, (price i : ℝ) :=
   windingArea_le_of_quad_debit next scale c (scale * c / 4) W price q hsym hunit le_rfl hquad
 
 end
-end DiskCovering.N23.ConvexWindingArea
+end DiskCovering.N23.Lower.Geometry.ConvexWindingArea

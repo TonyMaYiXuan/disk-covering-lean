@@ -2,22 +2,23 @@ module
 
 public import DiskCovering.N24.Lower.B15.ForwardFrame
 public import DiskCovering.N24.Lower.B15.SharpOriginalData
-public import DiskCovering.N24.Lower.B15.SharpData.Maps
+public import DiskCovering.N24.Lower.B15.SharpData
 public import DiskCovering.Exact.Certificate.FinsetCheck
 meta import DiskCovering.N24.Lower.B15.ForwardFrame
 meta import DiskCovering.N24.Lower.B15.SharpOriginalData
-meta import DiskCovering.N24.Lower.B15.SharpData.Maps
+meta import DiskCovering.N24.Lower.B15.SharpData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.SharpOriginal
-open Candidate SharpMap
+namespace DiskCovering.N24.Lower.B15.SharpOriginal
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.Candidate Candidate.CenterBalance DiskCovering.N24.Lower.B15.SharpMap
 
-def row (i : Fin 10) : SharpPacket.Row :=
+def row (i : Fin 10) : DiskCovering.N24.Lower.B15.SharpPacket.Row :=
   SharpData.Block000.rows[i.val]'(by rw [SharpData.Block000.count]; exact i.isLt)
 
 /-- Undo the normalization of the physical boundary labels used in the 90-rod map. -/
-def originalSite (r : SharpPacket.Row) (j : Fin 24) : Fin 24 :=
+def originalSite (r : DiskCovering.N24.Lower.B15.SharpPacket.Row) (j : Fin 24) : Fin 24 :=
   if j.val < 15 then ⟨(r.offset.val+15-j.val)%15,by omega⟩ else j
 
 def faceCheck (i : Fin 10) (f : Fin 20) : Bool :=
@@ -106,4 +107,4 @@ theorem absent (hr : D.rho < radius) (i : Fin 10) : ¬ Nonempty (Placement D hb 
   exact (not_lt_of_ge (radius_le_of_table D hb i P)) hr
 
 end
-end DiskCovering.N24.B15.SharpOriginal
+end DiskCovering.N24.Lower.B15.SharpOriginal

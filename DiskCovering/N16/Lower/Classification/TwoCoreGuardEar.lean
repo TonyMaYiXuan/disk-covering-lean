@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreGuardLink
 /-! Actual ear endpoints that are guards have adjacent supported core
 edges. The joining BBI face is retained as the original input row. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -75,4 +76,4 @@ theorem TwoCoreSupportedCycle.ear_guards_adjacent {ρ : ℝ} {s : TwoCoreInput �
   · exact False.elim (hij (hnext_inj (hsite (ha.symm.trans hb))))
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

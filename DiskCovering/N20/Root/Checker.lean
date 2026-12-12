@@ -15,10 +15,10 @@ open Quadratic
 theorem inverse_injective {n : ℕ} (Y J : Matrix (Fin n) (Fin n) ℝ)
     (hrow : ∀ i, (∑ j, |(1-Y*J) i j|) ≤ (1/2 : ℝ)) :
     Function.Injective Y.mulVec := by
-  have hn : HarmonicResponse.rowNorm (1-Y*J) ≤ (1/2 : ℝ) :=
-    HarmonicResponse.rowNorm_le _ (by norm_num) hrow
+  have hn : Exact.Matrix.HarmonicResponse.rowNorm (1-Y*J) ≤ (1/2 : ℝ) :=
+    Exact.Matrix.HarmonicResponse.rowNorm_le _ (by norm_num) hrow
   have hp : IsUnit (Y*J) :=
-    HarmonicResponse.isUnit_of_inverse_residual (Y*J) 1 (by simpa using hn) (by norm_num)
+    Exact.Matrix.HarmonicResponse.isUnit_of_inverse_residual (Y*J) 1 (by simpa using hn) (by norm_num)
   have hdet : (Y*J).det ≠ 0 := ((Y*J).isUnit_iff_isUnit_det.mp hp).ne_zero
   have hYdet : Y.det ≠ 0 := by
     intro h
@@ -30,9 +30,9 @@ theorem inverse_injective {n : ℕ} (Y J : Matrix (Fin n) (Fin n) ℝ)
 /-- Soundness contains the entire real existence claim.  No numerical root or
 existence theorem occurs among the certificate fields. -/
 theorem check_sound {n : ℕ} (c : Certificate n) (hc : check c = true) :
-    ∃ x : Fin n → ℝ, x ∈ BoxContraction.box (center c) (c.radius : ℝ) ∧
+    ∃ x : Fin n → ℝ, x ∈ Exact.Root.BoxContraction.box (center c) (c.radius : ℝ) ∧
       evaluate c.polynomials x = 0 ∧
-      ∀ y ∈ BoxContraction.box (center c) (c.radius : ℝ),
+      ∀ y ∈ Exact.Root.BoxContraction.box (center c) (c.radius : ℝ),
         evaluate c.polynomials y = 0 → y = x := by
   have hcheck : 0 < c.radius ∧ ∀ i,
       |(diagnostics c).correction i| ≤ c.radius / 2 ∧
@@ -62,7 +62,7 @@ theorem check_sound {n : ℕ} (c : Certificate n) (hc : check c = true) :
       exact Finset.sum_nonneg (fun j _ =>
         mul_nonneg (abs_nonneg _) ((c.polynomials j).curvature_nonneg))
     linarith [hbudget i]
-  exact BoxContraction.exists_zero_and_unique (evaluate c.polynomials) (preconditioner c)
+  exact Exact.Root.BoxContraction.exists_zero_and_unique (evaluate c.polynomials) (preconditioner c)
     (center c) c.radius (c.radius/2) (1/2)
     hρ.le (by positivity) (by norm_num) (by norm_num) (by linarith)
     (inverse_injective _ _ hrow) hcenter

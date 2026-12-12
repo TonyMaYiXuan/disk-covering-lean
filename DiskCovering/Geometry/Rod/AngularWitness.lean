@@ -10,9 +10,10 @@ public import DiskCovering.Geometry.Basic.CoverStability
 The asymmetric bound retains one endpoint whose disk contains the origin.
 All angles are the actual coordinate-vector angles of VectorAngle. -/
 
-namespace DiskCovering.AngularWitness
+namespace DiskCovering.Geometry.Rod.AngularWitness
+open DiskCovering.Geometry.Basic (cross dot dot_comm length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm sqNorm_scale vsmul vsub)
 
-open VectorAngle WheelTriangleGeometry
+open Basic.VectorAngle Wheel.WheelTriangleGeometry
 noncomputable section
 
 def unitize (p : Point) : Point := vsmul (length p)⁻¹ p
@@ -200,4 +201,4 @@ theorem origin_witness_angle {x y w : Point} {r : ℝ}
     hbeta0 (Real.arcsin_le_pi_div_two _) halpha (rod_projection hr.le hwr hy)
 
 end
-end DiskCovering.AngularWitness
+end DiskCovering.Geometry.Rod.AngularWitness

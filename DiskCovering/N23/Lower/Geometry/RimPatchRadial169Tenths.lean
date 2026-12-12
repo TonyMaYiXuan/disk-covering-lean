@@ -15,9 +15,9 @@ completion at s=2/3 leaves a strictly positive rational constant.
 There is no subdivision, parameter search, optimizer or numerical gate.
 The upper radial bound is explicit; no all-quadrant claim is made.
 -/
-namespace DiskCovering.N23.Geometry.RimPatchRadial169Tenths
+namespace DiskCovering.N23.Lower.Geometry.RimPatchRadial169Tenths
 
-open RimPatchRadialPolynomial
+open DiskCovering.N23.Lower.Geometry.RimPatchRadialPolynomial
 noncomputable section
 
 def coefficient (s : ℝ) : ℝ :=
@@ -160,4 +160,4 @@ theorem normalized_half_sine_lower_of_bounds {t s a b : ℝ}
   linarith only [h,ha,hb]
 
 end
-end DiskCovering.N23.Geometry.RimPatchRadial169Tenths
+end DiskCovering.N23.Lower.Geometry.RimPatchRadial169Tenths

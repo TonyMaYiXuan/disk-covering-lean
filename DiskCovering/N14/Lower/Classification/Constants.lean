@@ -10,7 +10,8 @@ meta import DiskCovering.N14.Root.Definition
 Only the two fixed sine bounds are computed; their real meaning uses the
 shared rational Taylor checker and its kernel soundness theorem. -/
 
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
+open Root (radius)
 
 def radiusMajorantRat : ℚ := 331732034276234123 / 10 ^ 18
 def responsibilityCapRat : ℚ := 2691 / 25000
@@ -40,9 +41,9 @@ theorem coreRadius_pos : 0 < coreRadius := by
   linarith [radiusMajorant_lt_one_third]
 
 def structuralTrigCheck : Bool :=
-  RationalTrig.checkSinTurn (responsibilityCapRat / 2)
+  Exact.Interval.RationalTrig.checkSinTurn (responsibilityCapRat / 2)
     (331752834725 / 10 ^ 12) (331752834726 / 10 ^ 12) &&
-  RationalTrig.checkSinTurn (fourRodCapRat / 2)
+  Exact.Interval.RationalTrig.checkSinTurn (fourRodCapRat / 2)
     (663477120080 / 10 ^ 12) (663477120081 / 10 ^ 12)
 
 theorem structuralTrigCheck_true : structuralTrigCheck = true := by
@@ -51,7 +52,7 @@ theorem structuralTrigCheck_true : structuralTrigCheck = true := by
 theorem radiusMajorant_lt_sin_responsibilityCap :
     radiusMajorant < Real.sin (Real.pi * responsibilityCap) := by
   have h := (Bool.and_eq_true_iff.mp structuralTrigCheck_true).1
-  have hs := (RationalTrig.sinTurnBounds_sound _ _ _ h).1
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h).1
   have he : 2 * Real.pi * ((responsibilityCapRat / 2 : ℚ) : ℝ) =
       Real.pi * responsibilityCap := by
     norm_num [responsibilityCap, responsibilityCapRat]
@@ -62,7 +63,7 @@ theorem radiusMajorant_lt_sin_responsibilityCap :
 theorem two_radiusMajorant_lt_sin_fourRodCap :
     2 * radiusMajorant < Real.sin (Real.pi * fourRodCap) := by
   have h := (Bool.and_eq_true_iff.mp structuralTrigCheck_true).2
-  have hs := (RationalTrig.sinTurnBounds_sound _ _ _ h).1
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h).1
   have he : 2 * Real.pi * ((fourRodCapRat / 2 : ℚ) : ℝ) =
       Real.pi * fourRodCap := by
     norm_num [fourRodCap, fourRodCapRat]
@@ -71,7 +72,7 @@ theorem two_radiusMajorant_lt_sin_fourRodCap :
   exact lt_of_lt_of_le (by norm_num [radiusMajorant, radiusMajorantRat]) hs
 
 def threeRodFootprintTrigCheck : Bool :=
-  RationalTrig.checkSinTurn (threeRodFootprintCapRat / 2)
+  Exact.Interval.RationalTrig.checkSinTurn (threeRodFootprintCapRat / 2)
     (995200110888 / 10 ^ 12) (995200110891 / 10 ^ 12)
 
 theorem threeRodFootprintTrigCheck_true : threeRodFootprintTrigCheck=true := by
@@ -79,7 +80,7 @@ theorem threeRodFootprintTrigCheck_true : threeRodFootprintTrigCheck=true := by
 
 theorem three_radiusMajorant_lt_sin_threeRodFootprintCap :
     3*radiusMajorant<Real.sin (Real.pi*threeRodFootprintCap) := by
-  have hs := (RationalTrig.sinTurnBounds_sound _ _ _
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _
     threeRodFootprintTrigCheck_true).1
   have he : 2*Real.pi*((threeRodFootprintCapRat/2 : ℚ) : ℝ)=
       Real.pi*threeRodFootprintCap := by
@@ -102,4 +103,4 @@ theorem radius_lt_majorant (root : Root.RootGoal) : radius < radiusMajorant := b
   change Root.exactRoot < radiusMajorant
   exact hr.trans (by norm_num [Root.Input.radiusHi, radiusMajorant, radiusMajorantRat])
 
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

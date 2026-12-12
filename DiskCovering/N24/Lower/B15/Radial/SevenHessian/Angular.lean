@@ -12,8 +12,9 @@ meta import DiskCovering.Exact.Interval.HighPrecisionTrig
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.SevenHessian
-open DiskCovering.Interval QuinticSimplex SevenResponseData
+namespace DiskCovering.N24.Lower.B15.Radial.SevenHessian
+open DiskCovering.Geometry.Basic (length)
+open Exact.Interval Energy.Simplex.QuinticSimplex DiskCovering.N24.Lower.B15.Radial.SevenResponseData
 open scoped BigOperators
 noncomputable section
 
@@ -32,10 +33,10 @@ theorem pick_eq (m : Pair) (f : Bool) (v : Index) :
   cases f <;> simp [angleInt,pick,trig,cnt,Nat.add_assoc]
 
 def width : ℝ := (7*(201/200)-2*Real.pi)/2
-def widthBox : Bounds := scaleBounds (subBounds (pointBounds (7*(201/200))) (scaleBounds HighPrecisionTrig.piBounds 2)) (1/2)
+def widthBox : Bounds := scaleBounds (subBounds (pointBounds (7*(201/200))) (scaleBounds Exact.Interval.HighPrecisionTrig.piBounds 2)) (1/2)
 theorem width_mem : Contains widthBox width := by
   have h := scaleBounds_contains (subBounds_contains (pointBounds_contains (7*(201/200)))
-    (scaleBounds_contains HighPrecisionTrig.piBounds_contains 2)) (1/2)
+    (scaleBounds_contains Exact.Interval.HighPrecisionTrig.piBounds_contains 2)) (1/2)
   convert h using 1 <;> push_cast [widthBox,width] <;> ring
 
 theorem width_nonneg : 0≤width := by
@@ -44,16 +45,16 @@ theorem width_nonneg : 0≤width := by
 def centerQ (m : Pair) : ℚ := (201/200)*(((pair m).2.val:ℚ)-(pair m).1.val-7/2)
 def center (m : Pair) (f : Bool) : ℝ := (centerQ m:ℝ)+(if f then Real.pi/2 else Real.pi)
 def shift (m : Pair) (i : Port) : ℝ := (sgn (inside m i):ℝ)*width
-def cosQ (r : ℚ) : Bounds := ⟨(RationalTrig.cosRadianBounds r).1,(RationalTrig.cosRadianBounds r).2⟩
-def sinQ (r : ℚ) : Bounds := ⟨(RationalTrig.sinRadianBounds r).1,(RationalTrig.sinRadianBounds r).2⟩
+def cosQ (r : ℚ) : Bounds := ⟨(Exact.Interval.RationalTrig.cosRadianBounds r).1,(Exact.Interval.RationalTrig.cosRadianBounds r).2⟩
+def sinQ (r : ℚ) : Bounds := ⟨(Exact.Interval.RationalTrig.sinRadianBounds r).1,(Exact.Interval.RationalTrig.sinRadianBounds r).2⟩
 def centerCos (m : Pair) (f : Bool) := scaleBounds (if f then sinQ (centerQ m) else cosQ (centerQ m)) (-1)
 def negCenterSin (m : Pair) (f : Bool) :=
   if f then scaleBounds (cosQ (centerQ m)) (-1) else sinQ (centerQ m)
 private theorem center_mem (m : Pair) (f : Bool) :
     Contains (centerCos m f) (Real.cos (center m f)) ∧ Contains (negCenterSin m f) (-Real.sin (center m f)) := by
   have bounded : ∀ m : Pair, |centerQ m|≤7 := by native_decide
-  have cc : Contains (cosQ (centerQ m)) (Real.cos (centerQ m)) := RationalTrig.cosRadian_enclosed _ (bounded m)
-  have ss : Contains (sinQ (centerQ m)) (Real.sin (centerQ m)) := RationalTrig.sinRadian_enclosed _ (bounded m)
+  have cc : Contains (cosQ (centerQ m)) (Real.cos (centerQ m)) := Exact.Interval.RationalTrig.cosRadian_enclosed _ (bounded m)
+  have ss : Contains (sinQ (centerQ m)) (Real.sin (centerQ m)) := Exact.Interval.RationalTrig.sinRadian_enclosed _ (bounded m)
   cases f
   · simpa [centerCos,negCenterSin,center] using And.intro (scaleBounds_contains cc (-1)) ss
   · simpa [centerCos,negCenterSin,center,Real.cos_add,Real.sin_add] using And.intro
@@ -158,4 +159,4 @@ theorem mode_error (x : Port → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i=1) (m
   nlinarith only [he,r]
 
 end
-end DiskCovering.N24.B15.Radial.SevenHessian
+end DiskCovering.N24.Lower.B15.Radial.SevenHessian

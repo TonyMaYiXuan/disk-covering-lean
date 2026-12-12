@@ -9,14 +9,15 @@ public import DiskCovering.N25.Lower.B16.Plane.Contraction.Diameter
 physical window or a product on one ray. Intersections can improve either
 endpoint only when the underlying column is identical. -/
 
-namespace DiskCovering.N25.B16.Plane.Spatial.Frame
+namespace DiskCovering.N25.Lower.B16.Plane.Spatial.Frame
+open Root (radius)
 
-open _root_.DiskCovering.Interval Classification Classification.B16CandidateSource Contraction Entrance
-open UnitDiskVoronoi
+open DiskCovering.Exact.Interval DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Contraction DiskCovering.N25.Lower.B16.Plane.Entrance
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 
 def primitiveRadius (g : Family) : Ray → Bounds
-  | .inner i => ⟨1/AngularCaps.upper-(if i.val%2=0 then 3 else 2),radiusUpper g i⟩
-  | .outer => ⟨1/AngularCaps.upper-1,1/AngularCaps.upper⟩
+  | .inner i => ⟨1/Classification.AngularCaps.upper-(if i.val%2=0 then 3 else 2),radiusUpper g i⟩
+  | .outer => ⟨1/Classification.AngularCaps.upper-1,1/Classification.AngularCaps.upper⟩
 
 inductive Origin where
   | scalar (v : ℚ)
@@ -77,26 +78,26 @@ theorem radial (v : Ray) : Contains (primitiveRadius g v) (v.rad (P:=P)) := by
   | inner i =>
     refine ⟨?_,radius_upper H i⟩
     by_cases even : i.val%2=0
-    · simpa [primitiveRadius,Ray.rad,even,U,Residual.Capacity.upper] using Short.radius_min P i.val
-    · simpa [primitiveRadius,Ray.rad,even,U,Residual.Capacity.upper] using Short.radius_min P i.val
+    · simpa [primitiveRadius,Contraction.Ray.rad,even,U,Residual.Capacity.upper] using DiskCovering.N25.Lower.B16.Plane.Short.radius_min P i.val
+    · simpa [primitiveRadius,Contraction.Ray.rad,even,U,Residual.Capacity.upper] using DiskCovering.N25.Lower.B16.Plane.Short.radius_min P i.val
   | outer =>
-    have t:=Owner.radial_window (P:=P)
+    have t:=Contraction.Owner.radial_window (P:=P)
     constructor
-    · simpa [primitiveRadius,Ray.rad,U,Residual.Capacity.upper] using t.1
-    · simpa [primitiveRadius,Ray.rad,U,Residual.Capacity.upper] using t.2.2
+    · simpa [primitiveRadius,Contraction.Ray.rad,U,Residual.Capacity.upper] using t.1
+    · simpa [primitiveRadius,Contraction.Ray.rad,U,Residual.Capacity.upper] using t.2.2
 
-theorem exterior_turn (paired : g≠.distinct) (i : Fin 16) (a : Owner.active i) :
-    |Owner.zeta H-(theta P g.gauge i.val+(Owner.wrap i:ℝ))|≤
+theorem exterior_turn (paired : g≠.distinct) (i : Fin 16) (a : Contraction.Owner.active i) :
+    |Contraction.Owner.zeta H-(theta P g.gauge i.val+(Contraction.Owner.wrap i:ℝ))|≤
       (if i.val%2=0 then 108193/1000000 else 50889/1000000 : ℝ) := by
-  apply (Owner.calibrated H paired i a).trans
+  apply (Contraction.Owner.calibrated H paired i a).trans
   by_cases even : i.val%2=0
-  · simp only [Owner.cap,even,ite_true]
-    have b : SupportCapacity.G U (P.arc 0)≤((108193/500000:ℚ):ℝ)-((0:ℚ):ℝ)*P.arc 0 :=
+  · simp only [Contraction.Owner.cap,even,ite_true]
+    have b : DiskCovering.Energy.SupportCapacity.G U (P.arc 0)≤((108193/500000:ℚ):ℝ)-((0:ℚ):ℝ)*P.arc 0 :=
       P.cap_price 32 0 .G rfl
     norm_num at b ⊢
     linarith only [b]
-  · simp only [Owner.cap,even,ite_false]
-    have b : SupportCapacity.D U (P.arc 0)≤((50889/500000:ℚ):ℝ)-((0:ℚ):ℝ)*P.arc 0 :=
+  · simp only [Contraction.Owner.cap,even,ite_false]
+    have b : DiskCovering.Energy.SupportCapacity.D U (P.arc 0)≤((50889/500000:ℚ):ℝ)-((0:ℚ):ℝ)*P.arc 0 :=
       P.cap_price 24 0 .D rfl
     norm_num at b ⊢
     linarith only [b]
@@ -109,18 +110,18 @@ theorem Origin.sound (prior : Array Limit) (other : Limit) (ready : Ready H prio
   | half i =>
     have b:=P.half_box (shellSlot i.val)
     by_cases even : i.val%2=0
-    · simpa [Origin.limit,Limit.contains,Column.val,Plane.half,even,neg_div,one_div] using And.intro b.1 b.2.1
-    · simpa [Origin.limit,Limit.contains,Column.val,Plane.half,even,neg_div,one_div] using b.2.2
-  | arc i => simpa [Origin.limit,Limit.contains,Column.val] using P.arc_box i
+    · simpa [Origin.limit,Contraction.Limit.contains,Contraction.Column.val,DiskCovering.N25.Lower.B16.Plane.half,even,neg_div,one_div] using And.intro b.1 b.2.1
+    · simpa [Origin.limit,Contraction.Limit.contains,Contraction.Column.val,DiskCovering.N25.Lower.B16.Plane.half,even,neg_div,one_div] using b.2.2
+  | arc i => simpa [Origin.limit,Contraction.Limit.contains,Contraction.Column.val] using P.arc_box i
   | edge a b f =>
     obtain ⟨ha,hb⟩:=of_decide_eq_true ok
-    simpa [Origin.limit,Limit.contains,Column.val] using chord_box H f a b ha hb
-  | angle a b => simpa [Origin.limit,Limit.contains,Column.val] using Faces.angle_box P a b
+    simpa [Origin.limit,Contraction.Limit.contains,Contraction.Column.val] using chord_box H f a b ha hb
+  | angle a b => simpa [Origin.limit,Contraction.Limit.contains,Contraction.Column.val] using DiskCovering.N25.Lower.B16.Plane.Faces.angle_box P a b
   | coord k first =>
     have h:=coord_box H k
     cases first
-    · simpa [Origin.limit,Limit.contains,Column.val] using abs_le.mp h.2
-    · simpa [Origin.limit,Limit.contains,Column.val] using abs_le.mp h.1
+    · simpa [Origin.limit,Contraction.Limit.contains,Contraction.Column.val] using abs_le.mp h.2
+    · simpa [Origin.limit,Contraction.Limit.contains,Contraction.Column.val] using abs_le.mp h.1
   | radius v => exact radial H v
   | previous i =>
     by_cases hi : i<prior.size
@@ -164,4 +165,4 @@ theorem sound (prior : Array Limit) (other : Limit) (cols : Array Column) (lower
   rw [eqn, ← fastGetD_eq_array_getD (.scalar 0) cols i.val] at paid
   exact ⟨(Rat.cast_le.mpr lo).trans paid.1,paid.2.trans (Rat.cast_le.mpr hi)⟩
 
-end DiskCovering.N25.B16.Plane.Spatial.Frame
+end DiskCovering.N25.Lower.B16.Plane.Spatial.Frame

@@ -13,9 +13,9 @@ outer owner frame together, including the reflected support-edge shift.
 The actual mixed annulus constructs this record in ResidualBranches.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
 
-open GuardWordReindex
+open DiskCovering.N21.Lower.Classification.GuardWordReindex
 open scoped BigOperators
 noncomputable section
 
@@ -82,12 +82,12 @@ theorem ring_edge_second (o : Fin k) (r : Bool) (i : Fin k) :
 The equality of every prefix is supplied by the pure, exhaustive word
 identity; each face remains literally the original physical face. -/
 def reindex (o : Fin k) (r : Bool)
-    (hp : GuardWordReindex.Properties (NeZero.pos B) s o r) :
+    (hp : DiskCovering.N21.Lower.Classification.GuardWordReindex.Properties (NeZero.pos B) s o r) :
     SupportedLabels D hB (word s o r) where
   inner := fun i=>L.inner (ringIndex o r i)
   support := fun i=>L.support (edgeIndex o r i)
   frame := ownerIndex L.frame L.reversed
-    (GuardWordGeometry.mark B (NeZero.pos B) s (edgeIndex o r 0))
+    (DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark B (NeZero.pos B) s (edgeIndex o r 0))
   reversed := Bool.xor L.reversed r
   owner_mem := by
     intro i
@@ -109,13 +109,13 @@ def reindex (o : Fin k) (r : Bool)
     · simpa using L.first_mem (edgeIndex o true i)
 
 @[simp] theorem reindex_inner (o : Fin k) (r : Bool)
-    (hp : GuardWordReindex.Properties (NeZero.pos B) s o r) (i : Fin k) :
+    (hp : DiskCovering.N21.Lower.Classification.GuardWordReindex.Properties (NeZero.pos B) s o r) (i : Fin k) :
     (L.reindex o r hp).inner i=L.inner (ringIndex o r i) := rfl
 
 @[simp] theorem reindex_support (o : Fin k) (r : Bool)
-    (hp : GuardWordReindex.Properties (NeZero.pos B) s o r) (i : Fin k) :
+    (hp : DiskCovering.N21.Lower.Classification.GuardWordReindex.Properties (NeZero.pos B) s o r) (i : Fin k) :
     (L.reindex o r hp).support i=L.support (edgeIndex o r i) := rfl
 
 end SupportedLabels
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

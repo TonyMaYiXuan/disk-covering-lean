@@ -13,9 +13,11 @@ neither assumes that the two endpoint lower bounds are attained.
 This strengthens a geometric capacity.  It is not an exclusion of a
 whole N23 residual domain, and no new price certificate is asserted.
 -/
-namespace DiskCovering.N23.Geometry.EarChordDistance
+namespace DiskCovering.N23.Lower.Geometry.EarChordDistance
+open Root (U)
+open DiskCovering.Geometry.Basic (dot length length_nonneg length_sq length_vsub_swap sqDist_eq vsub)
 
-open SupportCapacity SupportCapacityGeometry EarJointEnvelope
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 noncomputable section
 
 /-- Monotonicity of the chord quadratic on the actual radial quadrant.
@@ -38,9 +40,9 @@ theorem endpoint_quadratic_mono {a b s t c : ℝ}
 
 theorem chord_square (p q : Point) :
     (edgeLength p q)^2=(length p)^2+(length q)^2-
-      2*length p*length q*Real.cos (VectorAngle.angle p q) := by
+      2*length p*length q*Real.cos (DiskCovering.Geometry.Basic.VectorAngle.angle p q) := by
   have h := sqDist_eq p q
-  rw [←length_sq p,←length_sq q,VectorAngle.gram p q] at h
+  rw [←length_sq p,←length_sq q,DiskCovering.Geometry.Basic.VectorAngle.gram p q] at h
   have hlen : (edgeLength p q)^2=sqDist p q := length_sq _
   nlinarith only [h,hlen]
 
@@ -58,7 +60,7 @@ theorem viewShare_lt_quarter_of_chord_lt_endpoint {p q : Point}
   have hlen : (edgeLength p q)^2=sqDist p q := length_sq _
   have hdot : 0<dot p q := by
     nlinarith only [hdist,hlen,hsq,sq_nonneg (length p)]
-  have hangle : VectorAngle.angle p q<Real.pi/2 :=
+  have hangle : DiskCovering.Geometry.Basic.VectorAngle.angle p q<Real.pi/2 :=
     Real.arccos_lt_pi_div_two.mpr (div_pos hdot (mul_pos hp hq))
   unfold viewShare
   apply (div_lt_iff₀ (by positivity : 0<2*Real.pi)).mpr
@@ -76,19 +78,19 @@ theorem angle_le_arccos_of_radial_chord {p q : Point} {a b c : ℝ}
     (ha : 0<a) (hb : 0<b) (hp : a≤length p) (hq : b≤length q)
     (hc : c≤1) (hga : 0≤a-c*b) (hgb : 0≤b-c*a)
     (hd : (edgeLength p q)^2≤a^2+b^2-2*c*a*b) :
-    VectorAngle.angle p q≤Real.arccos c := by
+    DiskCovering.Geometry.Basic.VectorAngle.angle p q≤Real.arccos c := by
   have hp0 : 0<length p := ha.trans_le hp
   have hq0 : 0<length q := hb.trans_le hq
   have hquad := endpoint_quadratic_mono hp hq hc hga hgb
   have hactual := chord_square p q
-  have hcos : c≤Real.cos (VectorAngle.angle p q) := by
+  have hcos : c≤Real.cos (DiskCovering.Geometry.Basic.VectorAngle.angle p q) := by
     have hmul : (2*length p*length q)*c≤
-        (2*length p*length q)*Real.cos (VectorAngle.angle p q) := by
+        (2*length p*length q)*Real.cos (DiskCovering.Geometry.Basic.VectorAngle.angle p q) := by
       nlinarith only [hquad,hd,hactual]
     exact le_of_mul_le_mul_left hmul (by positivity)
   have hangle := Real.arccos_le_arccos hcos
-  rw [Real.arccos_cos (VectorAngle.angle_mem_Icc p q).1
-    (VectorAngle.angle_mem_Icc p q).2] at hangle
+  rw [Real.arccos_cos (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc p q).1
+    (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc p q).2] at hangle
   exact hangle
 
 /-- If the chord is no longer than a lower bound for one endpoint's
@@ -97,9 +99,9 @@ distance from that endpoint to the other endpoint's ray. -/
 theorem angle_le_arcsin_far_endpoint {p q : Point} {a : ℝ}
     (ha : 0<a) (hp : a≤length p) (hq : 0<length q)
     (hd : edgeLength p q≤a) :
-    VectorAngle.angle p q≤Real.arcsin (edgeLength p q/a) := by
-  let θ := VectorAngle.angle p q
-  have hθ := VectorAngle.angle_mem_Icc p q
+    DiskCovering.Geometry.Basic.VectorAngle.angle p q≤Real.arcsin (edgeLength p q/a) := by
+  let θ := DiskCovering.Geometry.Basic.VectorAngle.angle p q
+  have hθ := DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc p q
   have hp0 : 0<length p := ha.trans_le hp
   have hd0 : 0≤edgeLength p q := length_nonneg _
   have hsq := mul_nonneg (sub_nonneg.mpr (hd.trans hp))
@@ -179,7 +181,7 @@ private theorem edgeLength_swap (p q : Point) : edgeLength p q=edgeLength q p :=
 theorem angle_le_radialChordAngle {p q : Point} {a b d : ℝ}
     (ha : 0<a) (hb : 0<b) (hp : a≤length p) (hq : b≤length q)
     (hd : edgeLength p q≤d) :
-    VectorAngle.angle p q≤radialChordAngle a b d := by
+    DiskCovering.Geometry.Basic.VectorAngle.angle p q≤radialChordAngle a b d := by
   have hd0 : 0≤d := (length_nonneg _).trans hd
   by_cases hlong : |a^2-b^2|≤d^2
   · rw [radialChordAngle,ite_eq_left hlong]
@@ -202,7 +204,7 @@ theorem angle_le_radialChordAngle {p q : Point} {a b d : ℝ}
         rw [edgeLength_swap q p]
         exact hd.trans hdb
       have h := angle_le_arcsin_far_endpoint hb hq (ha.trans_le hp) hqp
-      rw [VectorAngle.angle_symm q p,edgeLength_swap q p] at h
+      rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm q p,edgeLength_swap q p] at h
       rw [max_eq_right hab]
       exact h.trans (Real.arcsin_le_arcsin (div_le_div_of_nonneg_right hd hb.le))
     · have hprod := mul_nonneg (sub_nonneg.mpr hba) (add_nonneg ha.le hb.le)
@@ -267,7 +269,7 @@ theorem viewShare_le_fullChord {p q : Point} {a b u : ℝ}
     viewShare p q≤fullChord a b u := by
   have hx : 0<X a := by linarith [(X_bounds ha).1]
   have hy : 0<X b := by linarith [(X_bounds hb).1]
-  have hr : 0<U := EarCurvature.upper_pos
+  have hr : 0<U := DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos
   have hd : edgeLength p q=U*(2*Real.sin (Real.pi*u)) := by
     rw [hu]
     field_simp [hr.ne']
@@ -282,8 +284,8 @@ theorem viewShare_le_min_common_full {p q : Point} {a b u : ℝ}
     (hp : U*X a≤length p) (hq : U*X b≤length q)
     (hu : Real.sin (Real.pi*u)=edgeLength p q/(2*U)) :
     viewShare p q≤min (commonChord a b u) (fullChord a b u) :=
-  le_min (EarJointGeometry.viewShare_le_commonChord ha hb hp hq hu)
+  le_min (DiskCovering.N23.Lower.Geometry.EarJointGeometry.viewShare_le_commonChord ha hb hp hq hu)
     (viewShare_le_fullChord ha hb hp hq hu)
 
 end
-end DiskCovering.N23.Geometry.EarChordDistance
+end DiskCovering.N23.Lower.Geometry.EarChordDistance

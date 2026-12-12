@@ -15,7 +15,7 @@ are in the Bernstein basis in k; all displayed coefficients are positive.
 
 No sample, selected radius, or floating-point search occurs in this proof.
 -/
-namespace DiskCovering.SupportCapacity.ThirdRadius
+namespace DiskCovering.Energy.SupportCapacity.ThirdRadius
 
 noncomputable section
 
@@ -109,7 +109,7 @@ theorem parameters {kind : BasicKind} (hkind : Admissible kind) :
       (kind.shift:ℝ)+(kind.span:ℝ) ≤ 2 ∧
       (kind.shift:ℝ)-(kind.span:ℝ) ≤ 0 := by
   rcases hkind with rfl | rfl | rfl <;>
-    norm_num [BasicKind.shift, BasicKind.span]
+    norm_num [DiskCovering.Energy.SupportCapacity.BasicKind.shift, DiskCovering.Energy.SupportCapacity.BasicKind.span]
 
 theorem basic_ratio_lt_radial {kind : BasicKind} (hkind : Admissible kind)
     {T k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hT : (8-2*k)/3 ≤ T) :
@@ -119,4 +119,4 @@ theorem basic_ratio_lt_radial {kind : BasicKind} (hkind : Admissible kind)
     (comparison_lt_radial hk0 hk1 hT)
 
 end
-end DiskCovering.SupportCapacity.ThirdRadius
+end DiskCovering.Energy.SupportCapacity.ThirdRadius

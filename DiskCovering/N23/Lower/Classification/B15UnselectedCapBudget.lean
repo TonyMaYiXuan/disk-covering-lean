@@ -13,9 +13,10 @@ With no repeated selected owner, a disjoint three-owner cap removes its
 entire deficit from the resource budget. Existing scalar prices then
 exclude at most six charges, and also seven charges with one patch.
 No new scalar certificate, finite catalogue or native gate is used. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -31,14 +32,14 @@ a cap disjoint from the selected owners can be removed as a whole. -/
 theorem used_deficit_disjoint_bound (hz : ShellNeighbors D S)
     (K : Finset (Fin D.B)) (hdis : Disjoint (selectedUsedOwners D S hz) K) :
     (∑ o∈selectedUsedOwners D S hz,ownerDeficit D o)≤
-      ((D.B : ℝ)-(K.card : ℝ))*(gapCap : ℝ)-1+(∑ o∈K,D.arc o) := by
+      ((D.B : ℝ)-(K.card : ℝ))*(gapCap : ℝ)-1+(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
   have h := Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.subset_univ (selectedUsedOwners D S hz∪K))
     (fun o _ _ => ownerDeficit_nonneg D o)
   have htotal : (∑ o : Fin D.B,ownerDeficit D o)=(D.B : ℝ)*(gapCap : ℝ)-1 := by
     simp only [ownerDeficit,Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,
-      Fintype.card_fin,nsmul_eq_mul,D.arc_sum]
-  have hk : (∑ o∈K,ownerDeficit D o)=(K.card : ℝ)*(gapCap : ℝ)-(∑ o∈K,D.arc o) := by
+      Fintype.card_fin,nsmul_eq_mul,(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
+  have hk : (∑ o∈K,ownerDeficit D o)=(K.card : ℝ)*(gapCap : ℝ)-(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     simp only [ownerDeficit,Finset.sum_sub_distrib,Finset.sum_const,nsmul_eq_mul]
   rw [Finset.sum_union hdis,htotal,hk] at h
   linarith only [h]
@@ -49,7 +50,7 @@ theorem selected_deficit_disjoint_zero_repeat (hz : ShellNeighbors D S)
     (hr : (selectedRepeatedOwners D S hz).card=0)
     (K : Finset (Fin D.B)) (hdis : Disjoint (selectedUsedOwners D S hz) K) :
     (∑ c : Charge D S,ownerDeficit D (chargeOwner D S hz c))≤
-      ((D.B : ℝ)-(K.card : ℝ))*(gapCap : ℝ)-1+(∑ o∈K,D.arc o) := by
+      ((D.B : ℝ)-(K.card : ℝ))*(gapCap : ℝ)-1+(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
   rw [selected_deficit_exact,selectedRepeatDeficit_eq_zero D S hz hr,add_zero]
   exact used_deficit_disjoint_bound D S hz K hdis
 
@@ -60,7 +61,7 @@ theorem b15_unselected_short_cap_deficit (hB : D.B=15) (hz : ShellNeighbors D S)
     (∑ c : Charge D S,ownerDeficit D (chargeOwner D S hz c))≤
       12*(gapCap : ℝ)-5/6 := by
   have hk : (window a).card=3 := by
-    rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
+    rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
   have h := selected_deficit_disjoint_zero_repeat D S hz hr (window a) hdis
   have hs := D.short_ear_block_short hB ha
   have hB' : (D.B : ℝ)=15 := by exact_mod_cast hB
@@ -72,27 +73,27 @@ theorem b15_unselected_short_cap_deficit (hB : D.B=15) (hz : ShellNeighbors D S)
 sum of actual charge deficits, including a cap saving. -/
 theorem coarse_budget_of_deficit (hz : ShellNeighbors D S) {b : ℝ}
     (hb : (∑ c : Charge D S,ownerDeficit D (chargeOwner D S hz c))≤b) :
-    1≤(Fintype.card (NormalFace D S) : ℝ)*(Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*b := by
+    1≤(Fintype.card (NormalFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*b := by
   have h := coarse_priced_demand D S hz
   have hp := mul_le_mul_of_nonneg_left hb
-    (by norm_num [Geometry.EarSevenPriceInput.price3] :
-      (0 : ℝ)≤(Geometry.EarSevenPriceInput.price3 : ℝ))
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3] :
+      (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ))
   simp only [coarseCost,Finset.sum_add_distrib,←Finset.mul_sum] at h
   have hconst : (∑ c : Charge D S,match c with
-      | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-      | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ))=
-      (Fintype.card (NormalFace D S) : ℝ)*(Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
+      | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+      | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ))=
+      (Fintype.card (NormalFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
     rw [Fintype.sum_sum_type,Fintype.sum_prod_type]
     simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
     ring
   change 1≤(∑ c : Charge D S,match c with
-      | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-      | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*
-        ∑ i : Charge D S,((gapCap : ℝ)-D.arc (chargeOwner D S hz i)) at h
+      | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+      | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
+        ∑ i : Charge D S,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz i)) at h
   rw [hconst] at h
   dsimp only [ownerDeficit] at hp
   linarith only [h,hp]
@@ -109,8 +110,8 @@ theorem b15_five_charge_zero_repeat_impossible (hB : D.B=15)
     exact_mod_cast (show Fintype.card (NormalFace D S)+
       2*Fintype.card (PatchFace D S)≤5 by rw [←charge_card D S];exact hc)
   have hp : (0 : ℝ)≤(Fintype.card (PatchFace D S) : ℝ) := Nat.cast_nonneg _
-  norm_num only [Geometry.EarSevenPriceInput.normalCost3,Geometry.EarSevenPriceInput.patchCost3,
-    Geometry.EarSevenPriceInput.price3,gapCap,Rat.cast_div,Rat.cast_ofNat,Rat.cast_one] at h
+  norm_num only [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap,Rat.cast_div,Rat.cast_ofNat,Rat.cast_one] at h
   nlinarith only [h,hc',hp]
 
 theorem b15_unselected_short_cap_six_charge_impossible (hB : D.B=15)
@@ -125,8 +126,8 @@ theorem b15_unselected_short_cap_six_charge_impossible (hB : D.B=15)
     exact_mod_cast (show Fintype.card (NormalFace D S)+
       2*Fintype.card (PatchFace D S)≤6 by rw [←charge_card D S];exact hc)
   have hp : (0 : ℝ)≤(Fintype.card (PatchFace D S) : ℝ) := Nat.cast_nonneg _
-  norm_num only [Geometry.EarSevenPriceInput.normalCost3,Geometry.EarSevenPriceInput.patchCost3,
-    Geometry.EarSevenPriceInput.price3,gapCap,Rat.cast_div,Rat.cast_ofNat,Rat.cast_one] at h
+  norm_num only [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap,Rat.cast_div,Rat.cast_ofNat,Rat.cast_one] at h
   nlinarith only [h,hc',hp]
 
 /-- Paired patch ports retain their true mates and are first summed by
@@ -157,13 +158,13 @@ theorem no_pair_budget_of_deficit (hz : ShellNeighbors D S) {η c q δ b : ℝ}
         ((patchEnds D S f).card : ℝ)*δ := by
     simpa only [patchEnds,Finset.sum_filter,Finset.sum_div,nv,line,value,pairedArc,
       normal_portArc_shared D S hz f hf] using hpoint f hf
-  have hs := Geometry.EarNoPatchPairPrice.budget (mate D S) (mate_involutive D S)
+  have hs := DiskCovering.N23.Lower.Geometry.EarNoPatchPairPrice.budget (mate D S) (mate_involutive D S)
     (normal D S) value nv (fun f => line (portArc D S hz (f,0)))
     (fun p => line (portArc D S hz p)) δ hsym hnop hgroup
   change (∑ f : Face D S,envelopeValue D S hz η f)≤_ at hs
   rw [port_cost_sum D S hz line] at hs
   have hp := mul_le_mul_of_nonneg_left hb hq
-  have hc : (∑ x : Charge D S,line (D.arc (chargeOwner D S hz x)))≤
+  have hc : (∑ x : Charge D S,line ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz x)))≤
       (Fintype.card (Charge D S) : ℝ)*c+q*b := by
     dsimp only [line]
     simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,←Finset.mul_sum]
@@ -175,18 +176,18 @@ theorem no_pair_budget_of_deficit (hz : ShellNeighbors D S) {η c q δ b : ℝ}
 theorem zero_or_one_patch_budget_of_deficit (hz : ShellNeighbors D S)
     (hp : Fintype.card (PatchFace D S)≤1) {b : ℝ}
     (hb : (∑ c : Charge D S,ownerDeficit D (chargeOwner D S hz c))≤b) :
-    1≤(Fintype.card (Charge D S) : ℝ)*(Geometry.EarSevenPriceInput.cost1 : ℝ)+
-      (Geometry.EarSevenPriceInput.price1 : ℝ)*b+2*(Geometry.EarSevenPriceInput.eta1 : ℝ)-
-      2*(Fintype.card (PatchFace D S) : ℝ)*Geometry.EarSevenPrice.delta1 := by
+    1≤(Fintype.card (Charge D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost1 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1 : ℝ)*b+2*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1 : ℝ)-
+      2*(Fintype.card (PatchFace D S) : ℝ)*DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta1 := by
   apply no_pair_budget_of_deficit D S hz
-    (by norm_num [Geometry.EarSevenPriceInput.eta1])
-    (by norm_num [Geometry.EarSevenPriceInput.price1]) (noPatchPairs_of_card_le_one D S hp) ?_ hb
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1])
+    (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1]) (noPatchPairs_of_card_le_one D S hp) ?_ hb
   intro f hf
-  have h := Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hz (f,0))
+  have h := DiskCovering.N23.Lower.Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hz (f,0))
     (fun j => portArc D S hz (mate D S (f,j))) (fun j => portArc_mem D S hz _)
     (patchEnds D S f) (patchEnds_card_le_one D S hp f)
-  simpa only [Geometry.EarSevenPrice.E1,Geometry.EarSevenPrice.J1,
-    Geometry.EarSevenPrice.line1,Finset.sum_div] using h
+  simpa only [DiskCovering.N23.Lower.Geometry.EarSevenPrice.E1,DiskCovering.N23.Lower.Geometry.EarSevenPrice.J1,
+    DiskCovering.N23.Lower.Geometry.EarSevenPrice.line1,Finset.sum_div] using h
 
 /-- The narrow but strict bound is 3124038037/3125000000. Both actual
 ports of the one patch have been included before applying the cap saving. -/
@@ -201,9 +202,9 @@ theorem b15_unselected_short_cap_one_patch_seven_charge_impossible
     (b15_unselected_short_cap_deficit D S hB hz hr ha hdis)
   have hc' : (Fintype.card (Charge D S) : ℝ)≤7 := by exact_mod_cast hc
   rw [hp] at h
-  norm_num only [Geometry.EarSevenPriceInput.cost1,Geometry.EarSevenPriceInput.price1,
-    Geometry.EarSevenPriceInput.eta1,Geometry.EarSevenPriceInput.npCost1,
-    Geometry.EarSevenPrice.delta1,gapCap,Rat.cast_div,Rat.cast_ofNat,Rat.cast_one] at h
+  norm_num only [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost1,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.npCost1,
+    DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta1,gapCap,Rat.cast_div,Rat.cast_ofNat,Rat.cast_one] at h
   nlinarith only [h,hc']
 
 /-- In B=15 a degree-six star has at most one patch. Thus every such
@@ -252,4 +253,4 @@ theorem b15_unselected_short_cap_low_degree_residual
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

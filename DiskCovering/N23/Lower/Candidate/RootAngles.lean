@@ -13,16 +13,20 @@ meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! A genuine ordered lift of the same fifteen boundary anchors.  The seven
 upper anchors have positive y and strictly decreasing x.  Reflection gives
 the lower half, including both closing gaps.  One common rotation puts the
 first anchor at angle zero; it acts on all sixty-one physical points. -/
 
-namespace DiskCovering.N23.Candidate.RootAngles
+namespace DiskCovering.N23.Lower.Candidate.RootAngles
+open Root (U boundary candidateAngleCap radius_lt_U radius_pos realization upperRadiusQ)
+open Geometry.Basic (Rotation cross dot sqDist_eq sqNorm)
+open Energy.Graph (divergence scalarDivergence weightedForce)
+open Geometry.Circle (mirror)
 open scoped BigOperators
-open Network GeometryBounds PolarChordDistance
+open DiskCovering.N23.Lower.Candidate.Network DiskCovering.N23.Lower.Candidate.GeometryBounds Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 def upperIndex (i : Fin 7) : Fin 15 := ⟨i.val,by omega⟩
@@ -174,11 +178,11 @@ theorem raw_next_represents (i : Anchor) :
     rw [he]
     simpa [Upper.nextIndex,he,rawAngle,polarPoint,Real.cos_add,Real.sin_add] using raw_represents 0
 
-theorem cap_cos_checked : RationalTrig.checkCosTurn candidateAngleCap 0 (7/8) = true := by
+theorem cap_cos_checked : Exact.Interval.RationalTrig.checkCosTurn candidateAngleCap 0 (7/8) = true := by
   native_decide
 
 theorem cap_margin : 2*radius^2+Real.cos (2*Real.pi*(candidateAngleCap : ℝ)) < 1 := by
-  have hc := (RationalTrig.cosTurnBounds_sound _ _ _ cap_cos_checked).2
+  have hc := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ cap_cos_checked).2
   have hm : 2*U^2+(7/8 : ℝ) < 1 := by norm_num [U,upperRadiusQ]
   have hs : radius^2 < U^2 := by
     nlinarith [radius_pos,radius_lt_U]
@@ -188,7 +192,7 @@ theorem cap_margin : 2*radius^2+Real.cos (2*Real.pi*(candidateAngleCap : ℝ)) <
 
 theorem radianGap_le_cap (i : Anchor) :
     radianGap i ≤ 2*Real.pi*(candidateAngleCap : ℝ) := by
-  have hd := TwoDiskFiveCycle.same_disk_sqDist_le
+  have hd := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
     (Upper.boundary_next_owner_contact i).le
     (Upper.boundary_owner_contact (Upper.nextIndex i)).le
   have he : sqDist (boundary i) (boundary (Upper.nextIndex i)) =
@@ -216,17 +220,17 @@ theorem gap_sum : (∑ i : Anchor, gap i) = 1 := by
   unfold gap
   rw [← Finset.sum_div,radianGap_sum,div_self (by positivity : 2*Real.pi ≠ 0)]
 
-def rootSimplex : Anchor → ℝ := AngleSimplex.ofGaps gap
+def rootSimplex : Anchor → ℝ := DiskCovering.N23.Lower.Candidate.AngleSimplex.ofGaps gap
 
-theorem rootSimplex_mem : AngleSimplex.Simplex rootSimplex :=
-  AngleSimplex.ofGaps_mem gap gap_le_cap gap_sum
+theorem rootSimplex_mem : DiskCovering.N23.Lower.Candidate.AngleSimplex.Simplex rootSimplex :=
+  DiskCovering.N23.Lower.Candidate.AngleSimplex.ofGaps_mem gap gap_le_cap gap_sum
 
 theorem theta_prefix (j : Anchor) :
     theta j = 2*Real.pi*(∑ i : Anchor, if i<j then gap i else 0) := by
   have hp : (∑ i : Anchor, if i<j then radianGap i else 0) = theta j := by
-    simpa only [Fin.lt_def,BoundaryPhase.gap,radianGap,theta,
+    simpa only [Fin.lt_def,Geometry.Radial.BoundaryPhase.gap,radianGap,theta,
       show rawAngle 0 = upperAngle 0 from rfl] using
-      BoundaryPhase.prefix_gap 15 rawAngle j.val j.isLt.le
+      Geometry.Radial.BoundaryPhase.prefix_gap 15 rawAngle j.val j.isLt.le
   rw [Finset.mul_sum]
   calc
     _ = ∑ i : Anchor, if i<j then radianGap i else 0 := hp.symm
@@ -238,10 +242,10 @@ theorem theta_prefix (j : Anchor) :
         field_simp [Real.pi_ne_zero]
       · simp
 
-theorem root_angle (i : Anchor) : AngleSimplex.angle rootSimplex i = theta i := by
-  rw [rootSimplex,AngleSimplex.ofGaps_angle,theta_prefix]
+theorem root_angle (i : Anchor) : DiskCovering.N23.Lower.Candidate.AngleSimplex.angle rootSimplex i = theta i := by
+  rw [rootSimplex,DiskCovering.N23.Lower.Candidate.AngleSimplex.ofGaps_angle,theta_prefix]
 
-def rootRotation : Rotation := Rotation.align (boundary 0)
+def rootRotation : Rotation := Geometry.Basic.Rotation.align (boundary 0)
   (by rw [Upper.boundary_unit]; norm_num)
 
 def rootPoint (v : Vertex) : Point := rootRotation.apply (realization v)
@@ -259,24 +263,24 @@ theorem normalized_represents (i : Anchor) :
   change Real.cos (upperAngle 0) = (boundary 0).1 at hc0
   change Real.sin (upperAngle 0) = (boundary 0).2 at hs0
   simp only [polarPoint,one_mul] at hci hsi
-  ext <;> simp only [rootRotation,Rotation.apply,Rotation.align,Upper.boundary_unit,
+  ext <;> simp only [rootRotation,Geometry.Basic.Rotation.apply,Geometry.Basic.Rotation.align,Upper.boundary_unit,
     Real.sqrt_one,div_one,theta,Real.cos_sub,Real.sin_sub,hc0,hs0,hci,hsi] <;> ring
 
 theorem root_anchor (i : Anchor) :
     rootPoint (rawAnchor i) =
-      (Real.cos (AngleSimplex.angle rootSimplex i),Real.sin (AngleSimplex.angle rootSimplex i)) := by
-  rw [rootPoint,RootStress.point_anchor,root_angle]
+      (Real.cos (DiskCovering.N23.Lower.Candidate.AngleSimplex.angle rootSimplex i),Real.sin (DiskCovering.N23.Lower.Candidate.AngleSimplex.angle rootSimplex i)) := by
+  rw [rootPoint,DiskCovering.N23.Lower.Candidate.RootStress.point_anchor,root_angle]
   exact normalized_represents i
 
 theorem root_reindexed_anchor (i : Anchor) :
     rootReindexed (Fin.castAdd 46 i) =
-      (Real.cos (AngleSimplex.angle rootSimplex i),Real.sin (AngleSimplex.angle rootSimplex i)) := by
+      (Real.cos (DiskCovering.N23.Lower.Candidate.AngleSimplex.angle rootSimplex i),Real.sin (DiskCovering.N23.Lower.Candidate.AngleSimplex.angle rootSimplex i)) := by
   rw [rootReindexed,original_anchor]
   exact root_anchor i
 
 theorem root_contact (e : Rod) :
     sqDist (rootPoint (rawEdge e).1) (rootPoint (rawEdge e).2) = radius^2 := by
-  simpa only [rootPoint,Rotation.sqDist_apply] using RootStress.root_contact e
+  simpa only [rootPoint,Geometry.Basic.Rotation.sqDist_apply] using DiskCovering.N23.Lower.Candidate.RootStress.root_contact e
 
 theorem root_reindexed_contact (e : Rod) :
     sqDist (rootReindexed (edges e).1) (rootReindexed (edges e).2) = radius^2 := by
@@ -284,33 +288,33 @@ theorem root_reindexed_contact (e : Rod) :
 
 theorem root_free_balance (v : Vertex) (hv : v.val < 46) :
     divergence (fun e : Rod => (rawEdge e).1) (fun e => (rawEdge e).2)
-      (weightedForce rawEdge RootStress.exactWeight rootPoint) v = (0,0) := by
+      (weightedForce rawEdge DiskCovering.N23.Lower.Candidate.RootStress.exactWeight rootPoint) v = (0,0) := by
   change divergence (fun e : Rod => (rawEdge e).1) (fun e => (rawEdge e).2)
-    (weightedForce rawEdge RootStress.exactWeight
+    (weightedForce rawEdge DiskCovering.N23.Lower.Candidate.RootStress.exactWeight
       (fun u => rootRotation.apply (realization u))) v = (0,0)
-  rw [Stationarity.weightedDivergence_rotation,RootStress.exact_free_balance v hv]
-  simp [Rotation.apply]
+  rw [Energy.Graph.Stationarity.weightedDivergence_rotation,DiskCovering.N23.Lower.Candidate.RootStress.exact_free_balance v hv]
+  simp [Geometry.Basic.Rotation.apply]
 
 theorem root_boundary_tangent (i : Anchor) :
     dot (divergence (fun e : Rod => (rawEdge e).1) (fun e => (rawEdge e).2)
-      (weightedForce rawEdge RootStress.exactWeight rootPoint) (rawAnchor i))
-      (Stationarity.tangent (rootPoint (rawAnchor i))) = 0 := by
-  have he (p f : Point) : dot f (Stationarity.tangent p) = cross p f := by
-    dsimp [dot,cross,Stationarity.tangent]; ring
+      (weightedForce rawEdge DiskCovering.N23.Lower.Candidate.RootStress.exactWeight rootPoint) (rawAnchor i))
+      (Energy.Graph.Stationarity.tangent (rootPoint (rawAnchor i))) = 0 := by
+  have he (p f : Point) : dot f (Energy.Graph.Stationarity.tangent p) = cross p f := by
+    dsimp [dot,cross,Energy.Graph.Stationarity.tangent]; ring
   simp only [he,rootPoint]
   change cross (rootRotation.apply (realization (rawAnchor i)))
     (divergence (fun e : Rod => (rawEdge e).1) (fun e => (rawEdge e).2)
-      (weightedForce rawEdge RootStress.exactWeight
+      (weightedForce rawEdge DiskCovering.N23.Lower.Candidate.RootStress.exactWeight
         (fun u => rootRotation.apply (realization u))) (rawAnchor i)) = 0
-  rw [Stationarity.weightedDivergence_rotation,RootStress.point_anchor,
-    Stationarity.rotation_cross,← he]
-  exact RootStress.exact_boundary_tangent i
+  rw [Energy.Graph.Stationarity.weightedDivergence_rotation,DiskCovering.N23.Lower.Candidate.RootStress.point_anchor,
+    Energy.Graph.Stationarity.rotation_cross,← he]
+  exact DiskCovering.N23.Lower.Candidate.RootStress.exact_boundary_tangent i
 
 theorem reindexed_divergence (v : Fin (15+46)) :
     divergence (fun e : Rod => (edges e).1) (fun e => (edges e).2)
-      (weightedForce edges RootStress.exactWeight rootReindexed) v =
+      (weightedForce edges DiskCovering.N23.Lower.Candidate.RootStress.exactWeight rootReindexed) v =
     divergence (fun e : Rod => (rawEdge e).1) (fun e => (rawEdge e).2)
-      (weightedForce rawEdge RootStress.exactWeight rootPoint) (toOriginal v) := by
+      (weightedForce rawEdge DiskCovering.N23.Lower.Candidate.RootStress.exactWeight rootPoint) (toOriginal v) := by
   have he (u : Vertex) : fromOriginal u = v ↔ u = toOriginal v := by
     constructor
     · intro h
@@ -322,7 +326,7 @@ theorem reindexed_divergence (v : Fin (15+46)) :
 
 theorem root_reindexed_free_balance (v : Free) :
     divergence (fun e : Rod => (edges e).1) (fun e => (edges e).2)
-      (weightedForce edges RootStress.exactWeight rootReindexed) (Fin.natAdd 15 v) =
+      (weightedForce edges DiskCovering.N23.Lower.Candidate.RootStress.exactWeight rootReindexed) (Fin.natAdd 15 v) =
         (0,0) := by
   rw [reindexed_divergence]
   apply root_free_balance
@@ -336,8 +340,8 @@ theorem root_reindexed_free_balance (v : Free) :
 
 theorem root_reindexed_boundary_tangent (i : Anchor) :
     dot (divergence (fun e : Rod => (edges e).1) (fun e => (edges e).2)
-      (weightedForce edges RootStress.exactWeight rootReindexed) (Fin.castAdd 46 i))
-      (Stationarity.tangent (rootReindexed (Fin.castAdd 46 i))) = 0 := by
+      (weightedForce edges DiskCovering.N23.Lower.Candidate.RootStress.exactWeight rootReindexed) (Fin.castAdd 46 i))
+      (Energy.Graph.Stationarity.tangent (rootReindexed (Fin.castAdd 46 i))) = 0 := by
   simpa only [reindexed_divergence,rootReindexed,original_anchor] using
     root_boundary_tangent i
 
@@ -351,11 +355,11 @@ def rootGapped : GappedRealization radius where
   gap_sum := gap_sum
   anchor := by
     intro i
-    simpa only [rootSimplex,AngleSimplex.ofGaps_angle] using root_anchor i
+    simpa only [rootSimplex,DiskCovering.N23.Lower.Candidate.AngleSimplex.ofGaps_angle] using root_anchor i
   rods := by
     intro e
     change Real.sqrt (sqDist (rootPoint (rawEdge e).1) (rootPoint (rawEdge e).2)) ≤ radius
     rw [root_contact,Real.sqrt_sq_eq_abs,abs_of_pos radius_pos]
 
 end
-end DiskCovering.N23.Candidate.RootAngles
+end DiskCovering.N23.Lower.Candidate.RootAngles

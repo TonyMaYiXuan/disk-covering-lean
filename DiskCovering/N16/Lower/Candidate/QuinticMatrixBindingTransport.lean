@@ -9,18 +9,18 @@ public import DiskCovering.N16.Lower.Candidate.QuinticAnalysisInterface
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticMatrixBindingTransport
+namespace DiskCovering.N16.Lower.Candidate.QuinticMatrixBindingTransport
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators Matrix
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
-open DiskCovering.N16.Candidate.QuinticMatrixBinding
-open DiskCovering.N16.Candidate.QuinticSemantics
-open DiskCovering.N16.Candidate.QuinticCoefficientBinding
-open DiskCovering.N16.Candidate.QuinticMatrixTransport
-open DiskCovering.N16.Candidate.QuinticAnalysisInterface
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientBinding
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixTransport
+open DiskCovering.N16.Lower.Candidate.QuinticAnalysisInterface
 
 abbrev BlockIndex := Fin 4368
 abbrev ModeIndex := Fin 2278
@@ -61,7 +61,7 @@ theorem matrixBindingGoal_proved : MatrixBindingGoal := by
         (if i = j then (10000000000000 : Int) else 0) =
       (fastBlock b.val)[i.val*11+j.val]! := by
     simpa [matrixEntryAt] using (fastBlock_matrixEntry b i j).symm
-  have hmatrix := QuinticMatrixEntries.matrixAt_fastBlock b i j
+  have hmatrix := DiskCovering.N16.Lower.Candidate.QuinticMatrixEntries.matrixAt_fastBlock b i j
   have hnumR :
       ((∑ m : ModeIndex,
         tableCoefficientAt (indexAt b) (modes m) *
@@ -76,4 +76,4 @@ theorem matrixBindingGoal_proved : MatrixBindingGoal := by
   rw [hmatrix]
   ring
 
-end DiskCovering.N16.Candidate.QuinticMatrixBindingTransport
+end DiskCovering.N16.Lower.Candidate.QuinticMatrixBindingTransport

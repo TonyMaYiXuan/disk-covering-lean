@@ -9,9 +9,9 @@ meta import DiskCovering.N21.Lower.Classification.MixedAnnulusBase
 order.  Every real BBI root joins consecutive vertices of this ring; its
 short original block contains no third active owner. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -117,10 +117,10 @@ theorem activeRank_order (i : Fin D.activeCount) :
 theorem active_block_consecutive {i j : Fin D.activeCount} (hij : i≠j)
     (hblock : D.outerBlock (D.activeOrder i) (D.activeOrder j)∩D.activeOwners=
       {D.activeOrder i,D.activeOrder j}) : j=finRotate D.activeCount i := by
-  apply OuterCapGeometry.consecutive_of_no_middle i j hij
+  apply DiskCovering.N21.Lower.Classification.OuterCapGeometry.consecutive_of_no_middle i j hij
   intro k hk
   have hm : D.activeOrder k∈D.outerBlock (D.activeOrder i) (D.activeOrder j) :=
-    (OuterCapGeometry.block_mem_orderEmbedding D.activeOrder i j k).mpr hk
+    (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block_mem_orderEmbedding D.activeOrder i j k).mpr hk
   have hmem : D.activeOrder k∈({D.activeOrder i,D.activeOrder j} : Finset (Fin D.B)) := by
     rw [←hblock]
     exact Finset.mem_inter.mpr ⟨hm,D.activeOrder_mem k⟩
@@ -176,7 +176,7 @@ theorem b12_outer_pair_local (hR : R≤(upperRadius : ℝ)) (hB : D.B=12)
     (hi : D.boundary.owner i∈f.val) (hj : D.boundary.owner j∈f.val) :
     D.boundary.next i=j ∨ D.boundary.next j=i := by
   have hgate : ∀ (n : ℕ),n=12 → ∀ i j : Fin n,i≠j →
-      (OuterCapGeometry.block i j).card≤2 → j=finRotate n i := by
+      (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j).card≤2 → j=finRotate n i := by
     intro n hn
     subst n
     native_decide
@@ -205,7 +205,7 @@ theorem bbi_active_ring_edge_all (hR : R≤(upperRadius : ℝ))
   · have hblock : ∀ a : Fin D.B,
         D.outerBlock a (D.boundary.next a)={a,D.boundary.next a} := by
       have hgate : ∀ n : ℕ,n=12 → ∀ a : Fin n,
-          OuterCapGeometry.block a (finRotate n a)={a,finRotate n a} := by
+          DiskCovering.N21.Lower.Classification.OuterCapGeometry.block a (finRotate n a)={a,finRotate n a} := by
         intro n hn
         subst n
         native_decide
@@ -232,4 +232,4 @@ end ActualAngularCycle
 
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

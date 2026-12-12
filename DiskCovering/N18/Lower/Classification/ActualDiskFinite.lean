@@ -18,37 +18,39 @@ shared `UnitDiskVoronoi` provider retains the original `UnitDiskVoronoi`
 objects and proves its finite assertions from their actual witnesses.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (PreparedCover sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteLinkEuler
-open UnitDiskVoronoi.RadialBoundaryVertices
-open UnitDiskVoronoi.BoundaryFaceIncidence
-open UnitDiskVoronoi.RadialFaceExtension
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence
+open Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension
 
 noncomputable section
 set_option maxHeartbeats 0
 
 variable {R : ℝ} (P : StrictInput R)
 
-def graph : SimpleGraph (Vertex P) := UnitDiskVoronoi.actualLinkSkeleton P.diagram.center
+def graph : SimpleGraph (Vertex P) := Geometry.UnitDiskVoronoi.actualLinkSkeleton P.diagram.center
 
 /-- Sorting is used for the unoriented simplicial incidence table. -/
 abbrev triangle (f : Face P) : Triangle (Vertex P) :=
-  UnitDiskVoronoi.VoronoiFace.linkTriangle f
+  Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle f
 
 abbrev incident (f : Face P) (e : Sym2 (Vertex P)) : Prop :=
   e ∈ (triangle P f).edges
 
 theorem vertices_eq (f : Face P) : (triangle P f).vertices = f.val :=
-  UnitDiskVoronoi.VoronoiFace.linkTriangle_vertices f
+  Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_vertices f
 
 theorem triangle_valid (f : Face P) : (triangle P f).Valid (graph P) :=
-  UnitDiskVoronoi.VoronoiFace.linkTriangle_valid P.diagram.general_position.no_three f
+  Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_valid P.diagram.general_position.no_three f
 
 theorem pair_incident_iff (f : Face P) (i j : Vertex P) :
     incident P f s(i,j) ↔ i ≠ j ∧ i ∈ f.val ∧ j ∈ f.val :=
-  UnitDiskVoronoi.VoronoiFace.linkTriangle_edge f i j
+  Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_edge f i j
 
 theorem triangle_injective : Function.Injective (fun f : Face P => (triangle P f).vertices) := by
   intro f g h
@@ -57,20 +59,20 @@ theorem triangle_injective : Function.Injective (fun f : Face P => (triangle P f
 
 theorem free_edge (s : Finset (Face P)) (hs : s.Nonempty) :
     ∃ e, (s.filter (fun f => incident P f e)).card = 1 :=
-  UnitDiskVoronoi.actualLink_faces_free P.diagram.general_position.injective
+  Geometry.UnitDiskVoronoi.actualLink_faces_free P.diagram.general_position.injective
     P.diagram.general_position.no_three P.diagram.general_position.no_four
     P.diagram.general_position.no_boundary_three s hs
 
 theorem unique_face_of_two_edges (f g : Face P) (e d : Sym2 (Vertex P))
     (hfg : f ≠ g) (hed : e ≠ d) (hfe : incident P f e) (hge : incident P g e)
     (hfd : incident P f d) (hgd : incident P g d) : False :=
-  UnitDiskVoronoi.actualLink_unique_face_of_two_edges P.diagram.general_position.no_three
+  Geometry.UnitDiskVoronoi.actualLink_unique_face_of_two_edges P.diagram.general_position.no_three
     f g e d hfg hed hfe hge hfd hgd
 
 theorem local_edge_card (f : Face P) (v : Vertex P) :
     (Finset.univ.filter (fun e : Sym2 (Vertex P) => v ∈ e ∧ incident P f e)).card = 0 ∨
       (Finset.univ.filter (fun e : Sym2 (Vertex P) => v ∈ e ∧ incident P f e)).card = 2 :=
-  UnitDiskVoronoi.VoronoiFace.local_edge_card f v
+  Geometry.UnitDiskVoronoi.VoronoiFace.local_edge_card f v
 
 theorem graph_connected : (graph P).Connected := by
   have : NeZero P.diagram.m := ⟨Nat.ne_of_gt P.diagram.positive⟩
@@ -85,9 +87,9 @@ theorem euler_count : Fintype.card (Vertex P) + Fintype.card (Face P) =
     Nat.card (graph P).edgeSet + 1 := by
   have h := P.actual_euler
   rw [show Nat.card (graph P).edgeSet = (voronoiEdges P.diagram.center).card from
-    UnitDiskVoronoi.actualLink_skeleton_edge_card P.diagram.center]
+    Geometry.UnitDiskVoronoi.actualLink_skeleton_edge_card P.diagram.center]
   have hfaces : Fintype.card (Face P) = P.diagram.toPreparedCover.faces.card := by
-    simpa only [PreparedCover.faces] using actualLink_face_card P.diagram.center
+    simpa only [Geometry.Basic.PreparedCover.faces] using actualLink_face_card P.diagram.center
   rw [hfaces]
   simp only [Vertex, Fintype.card_fin]
   omega
@@ -96,7 +98,7 @@ def next : Equiv.Perm (Fin P.boundary.count) := finRotate P.boundary.count
 
 theorem next_eq (i : Fin P.boundary.count) : next P i = P.boundary.next i := by
   apply Fin.ext
-  exact FiniteDirectedCycles.finRotate_val i
+  exact Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i
 
 def boundaryEdges : Finset (Sym2 (Vertex P)) :=
   Finset.univ.image (fun i : Fin P.boundary.count =>
@@ -159,7 +161,7 @@ theorem boundary_pair_face_unique {i j : Vertex P} (hij : i ≠ j)
   refine ⟨f, (pair_incident_iff P f i j).2 ⟨hij, hfi, hfj⟩, ?_⟩
   intro g hg
   have hgm := (pair_incident_iff P g i j).1 hg
-  exact UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique
+  exact Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique
     P.diagram.normalizedCover hij hq hi hj g f hgm.2.1 hgm.2.2 hfi hfj
 
 theorem edge_incidence {i j : Vertex P} (hij : (graph P).Adj i j) :
@@ -171,7 +173,7 @@ theorem edge_incidence {i j : Vertex P} (hij : (graph P).Adj i j) :
     simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using
       boundary_pair_face_unique P hij.1 hb
   · rw [ite_eq_right hb]
-    rw [UnitDiskVoronoi.actualLink_pair_faces_card P.diagram.center i j hij.1]
+    rw [Geometry.UnitDiskVoronoi.actualLink_pair_faces_card P.diagram.center i j hij.1]
     have hnot (q : Point) (hq : sqNorm q = 1)
         (hi : VoronoiCell P.diagram.center i q) (hj : VoronoiCell P.diagram.center j q) : False :=
       hb ((boundary_pair_iff P i j hij.1).2 ⟨q, hq, hi, hj⟩)
@@ -280,16 +282,16 @@ theorem boundary_edges_at_owner (i : Fin P.boundary.count) (e : Sym2 (Vertex P))
       · simp
     · exact ⟨Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩, by simp⟩
 
-def faceGraph : SimpleGraph (Face P) := FiniteLinkGraph.faceGraph (incident P)
+def faceGraph : SimpleGraph (Face P) := Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (incident P)
 def localFaceGraph (v : Vertex P) : SimpleGraph (Face P) :=
-  FiniteLinkIncidence.localFaceGraph (fun e : Sym2 (Vertex P) => v ∈ e) (incident P)
+  Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph (fun e : Sym2 (Vertex P) => v ∈ e) (incident P)
 
 theorem consecutive_boundary_faces_reachable (i : Fin P.boundary.count) :
     (localFaceGraph P (P.boundary.owner i)).Reachable
       (boundaryFace P ((next P).symm i)) (boundaryFace P i) := by
   let e₀ := s(P.boundary.owner ((next P).symm i), P.boundary.owner i)
   let e₁ := s(P.boundary.owner i, P.boundary.owner (next P i))
-  apply FiniteLinkIncidence.two_boundary_faces_reachable
+  apply Geometry.FiniteComplex.FiniteLinkIncidence.two_boundary_faces_reachable
     (fun e : Sym2 (Vertex P) => P.boundary.owner i ∈ e) (incident P)
     e₀ e₁ _ _ (by simp [e₀]) (by simp [e₁])
   · simpa [e₀] using boundaryFace_incident P ((next P).symm i)
@@ -336,10 +338,10 @@ theorem faceGraph_connected : (faceGraph P).Connected := by
       apply Fin.ext
       change ((finRotate P.boundary.count : Fin P.boundary.count → Fin P.boundary.count)^[i.val]
         zero).val = i.val
-      rw [FiniteDirectedCycles.finRotate_iterate_val]
+      rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
       simp [zero, Nat.mod_eq_of_lt i.isLt]
     simpa only [hi] using hseq i.val
-  apply FiniteLinkGraph.faceGraph_connected_of_free_edges (incident P) (boundaryFace P zero)
+  apply Geometry.FiniteComplex.FiniteLinkGraph.faceGraph_connected_of_free_edges (incident P) (boundaryFace P zero)
   · exact free_edge P
   · intro e f hc hf
     have hb := (incidence_one_iff_boundary P e ⟨f, hf⟩).1 hc
@@ -381,21 +383,21 @@ abbrev faceBoundary (f : Face P) (e : Edge P) : ZMod 2 :=
   if incident P f e.val then 1 else 0
 
 theorem edge_endpoints (e : Edge P) : s(src P e, dst P e) = e.val :=
-  UnitDiskVoronoi.actualEdge_endpoints e
+  Geometry.UnitDiskVoronoi.actualEdge_endpoints e
 
 theorem edge_adj (e : Edge P) : (graph P).Adj (src P e) (dst P e) :=
-  UnitDiskVoronoi.actualEdge_adj e
+  Geometry.UnitDiskVoronoi.actualEdge_adj e
 
 theorem faceBoundary_independent : LinearIndependent (ZMod 2) (faceBoundary P) :=
-  UnitDiskVoronoi.actualFaceBoundary_independent P.diagram.general_position.injective
+  Geometry.UnitDiskVoronoi.actualFaceBoundary_independent P.diagram.general_position.injective
     P.diagram.general_position.no_three P.diagram.general_position.no_four
     P.diagram.general_position.no_boundary_three
 
 theorem faceBoundary_closed (f : Face P) :
-    (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (faceBoundary P f) = 0 :=
-  UnitDiskVoronoi.actualFaceBoundary_closed P.diagram.general_position.no_three f
+    (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (faceBoundary P f) = 0 :=
+  Geometry.UnitDiskVoronoi.actualFaceBoundary_closed P.diagram.general_position.no_three f
 
-theorem labelConnected : FiniteCycleFilling.LabelConnected (src P) (dst P) := by
+theorem labelConnected : Geometry.FiniteComplex.FiniteCycleFilling.LabelConnected (src P) (dst P) := by
   intro label hedge u v
   have hstep (a b : Vertex P) (hab : (graph P).Adj a b) : label a = label b := by
     let e : Edge P := ⟨s(a,b), by simpa only [SimpleGraph.mem_edgeSet] using hab⟩
@@ -410,10 +412,10 @@ theorem labelConnected : FiniteCycleFilling.LabelConnected (src P) (dst P) := by
   | tail _ hab ih => exact ih.trans (hstep _ _ hab)
 
 theorem existsUnique_cycle_filling (c : Edge P → ZMod 2)
-    (hc : (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin c = 0) :
+    (hc : (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin c = 0) :
     ∃! x : Face P → ZMod 2, (∑ f, x f • faceBoundary P f) = c := by
   have : Nonempty (Vertex P) := ⟨⟨0, P.diagram.positive⟩⟩
-  apply FiniteCycleFilling.existsUnique_cycle_filling (src P) (dst P)
+  apply Geometry.FiniteComplex.FiniteCycleFilling.existsUnique_cycle_filling (src P) (dst P)
     (fun e => (edge_adj P e).ne) (labelConnected P) (faceBoundary P)
     (faceBoundary_independent P) (faceBoundary_closed P) ?_ c hc
   have hedges : Fintype.card (Edge P) = Nat.card (graph P).edgeSet :=
@@ -422,4 +424,4 @@ theorem existsUnique_cycle_filling (c : Edge P → ZMod 2)
   omega
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

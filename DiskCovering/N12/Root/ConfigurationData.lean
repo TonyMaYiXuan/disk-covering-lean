@@ -10,7 +10,7 @@ No numerical coordinates or root-existence assumptions enter these definitions.
 Regenerate with the offline certificate generator.
 -/
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 noncomputable section
 
 def next9 : Fin 9 → Fin 9 := ![1,2,3,4,5,6,7,8,0]
@@ -97,4 +97,4 @@ theorem globalToD3_bijective : Function.Bijective globalToD3 := by
   decide +kernel
 
 end
-end DiskCovering.N12
+end DiskCovering.N12.Root

@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B15.Radial.SevenGap
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.SevenRadiusCell
-open SupportCapacity TangentCertificate SevenGapData
-open VectorAngle AngularWitness
+namespace DiskCovering.N24.Lower.B15.Radial.SevenRadiusCell
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqDist_eq vsub)
+open Energy.SupportCapacity Energy.SupportCapacity.TangentCertificate DiskCovering.N24.Lower.B15.Radial.SevenGapData
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Rod.AngularWitness
 noncomputable section
 
 structure Cell where
@@ -94,7 +97,7 @@ theorem angle_sound {i : Fin 20} {d : Cell} {x y w : Point} {a : ℝ}
     (hw : comparisonRadius*(radialT comparisonRadius a-1)≤length w)
     (hx : sqDist x w≤comparisonRadius^2) (hy : sqDist y w≤comparisonRadius^2)
     (short : length x≤3*comparisonRadius/2) :
-    SupportCapacityGeometry.viewShare x y+(3/4)*a ≤ 7/40 := by
+    Energy.SupportCapacity.SupportCapacityGeometry.viewShare x y+(3/4)*a ≤ 7/40 := by
   let u := comparisonRadius
   have u0 : 0<u := by norm_num [u,comparisonRadius,comparisonQ]
   let L := length w/u
@@ -159,7 +162,7 @@ theorem angle_sound {i : Fin 20} {d : Cell} {x y w : Point} {a : ℝ}
     simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin (div_nonneg u0.le (u0.trans wr).le)
   have angle := cap_pair (endpoint_length_pos u0.le wr hx) (endpoint_length_pos u0.le wr hy) (u0.trans wr)
     wa.1 wa.2 ar0 (Real.arcsin_le_pi_div_two _) bound (rod_projection u0.le wr hy)
-  have share : SupportCapacityGeometry.viewShare x y≤(d.A:ℝ)+d.B := by
+  have share : Energy.SupportCapacity.SupportCapacityGeometry.viewShare x y≤(d.A:ℝ)+d.B := by
     apply (div_le_iff₀ (by positivity : 0<2*Real.pi)).mpr
     dsimp only [A,B] at angle β
     linarith only [angle,β,add_mul (d.A:ℝ) (d.B:ℝ) (2*Real.pi),
@@ -170,4 +173,4 @@ theorem angle_sound {i : Fin 20} {d : Cell} {x y w : Point} {a : ℝ}
   linarith [ha.2]
 
 end
-end DiskCovering.N24.B15.Radial.SevenRadiusCell
+end DiskCovering.N24.Lower.B15.Radial.SevenRadiusCell

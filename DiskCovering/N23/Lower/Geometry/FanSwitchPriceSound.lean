@@ -10,16 +10,17 @@ public import DiskCovering.N23.Lower.Geometry.NormalFanPhase
 The two normal endpoints share the fan's one span and internal mass.
 No endpoint arc or chord phase is separately replaced by a maximizing
 geometry; the rational input only bounds their continuous envelopes. -/
-namespace DiskCovering.N23.Geometry.FanSwitchPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate
+open Root (U gapCap)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
-theorem point_value_upper {d : EarPriceCertificate.Certificate}
-    (h : EarPriceCertificate.check d = true) :
+theorem point_value_upper {d : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d = true) :
     pricedEnvelope d.kind U d.eta d.anchor ≤ (pointValue d : ℝ) := by
   simpa only [pointValue,Rat.cast_add,Rat.cast_sub,Rat.cast_mul] using
-    EarPriceCertificate.envelope_upper h
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_upper h
 
 theorem NonAdjacent.excludes {n h : ℚ} {d : NonAdjacent}
     (hc : d.check n h = true)
@@ -35,28 +36,28 @@ theorem NonAdjacent.excludes {n h : ℚ} {d : NonAdjacent}
   rw [NonAdjacent.check,Bool.and_eq_true_iff] at hc
   rcases Bool.and_eq_true_iff.mp hc.2 with ⟨hpoint,hfacts⟩
   have hf := of_decide_eq_true hfacts
-  have he := EarPriceCertificate.eta_mem hpoint
-  have hq0 := (FanBandCertificate.ratio_gate hc.1).1
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem hpoint
+  have hq0 := (DiskCovering.N23.Lower.Geometry.FanBandCertificate.ratio_gate hc.1).1
   have hθ : (d.theta : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by exact_mod_cast hf.2.1.le, by exact_mod_cast hf.2.2.1⟩
   have hbalance : (d.theta : ℝ)*(d.normal.eta : ℝ)*(d.radius.ratio : ℝ)+1-d.theta =
       (eta : ℝ)*(d.radius.ratio : ℝ) := by exact_mod_cast hf.2.2.2.1
-  have hva' := NormalFanPhase.interpolated_net ha hp he hθ hq0 hbalance hva hrva
-  have hvb' := NormalFanPhase.interpolated_net hb hq he hθ hq0 hbalance hvb hrvb
-  have hx := EarPriceCertificate.anchor_mem hpoint
-  have ht₀ := EarCurvature.pricedEnvelope_le_tangent .E he hx ha
-  have ht₁ := EarCurvature.pricedEnvelope_le_tangent .E he hx hb
+  have hva' := DiskCovering.N23.Lower.Geometry.NormalFanPhase.interpolated_net ha hp he hθ hq0 hbalance hva hrva
+  have hvb' := DiskCovering.N23.Lower.Geometry.NormalFanPhase.interpolated_net hb hq he hθ hq0 hbalance hvb hrvb
+  have hx := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hpoint
+  have ht₀ := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_le_tangent .E he hx ha
+  have ht₁ := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_le_tangent .E he hx hb
   have hv := point_value_upper hpoint
-  have hs := EarPriceCertificate.negativeSlope_sound hpoint
+  have hs := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope_sound hpoint
   rw [hf.1] at hv hs
   have hneg : envelopeFirst .E U d.normal.eta d.normal.anchor ≤ 0 := by
-    have hlo : (0 : ℝ) ≤ (EarPriceCertificate.negativeSlope d.normal).lo := by
+    have hlo : (0 : ℝ) ≤ (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.normal).lo := by
       exact_mod_cast hf.2.2.2.2.2.1
     linarith only [hs.1,hlo]
   have hnonneg : 0 ≤ (price : ℝ)+(d.theta : ℝ)*
       envelopeFirst .E U d.normal.eta d.normal.anchor := by
     have hh := mul_le_mul_of_nonneg_left hs.2 hθ.1
-    have hp : (d.theta : ℝ)*((EarPriceCertificate.negativeSlope d.normal).hi : ℝ) ≤
+    have hp : (d.theta : ℝ)*((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.normal).hi : ℝ) ≤
         (price : ℝ) := by exact_mod_cast hf.2.2.2.2.2.2.1
     nlinarith only [hh,hp]
   have hres : δ-(d.radius.inside : ℝ) ≤ a+b := by linarith only [hresource,hσ]
@@ -85,14 +86,14 @@ theorem Flanking.bound {d : Flanking} (hc : d.check = true)
   rw [Flanking.check,Bool.and_eq_true_iff] at hc
   rcases Bool.and_eq_true_iff.mp hc.2 with ⟨hpoint,hfacts⟩
   have hf := of_decide_eq_true hfacts
-  have he := EarPriceCertificate.eta_mem hpoint
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem hpoint
   have hθ : (d.theta : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by exact_mod_cast hf.2.1.le, by exact_mod_cast hf.2.2.1⟩
   have hbalance : (d.theta : ℝ)*(d.normal.eta : ℝ)*(d.radius.ratio : ℝ)+1-d.theta =
       (eta : ℝ)*(d.radius.ratio : ℝ) := by exact_mod_cast hf.2.2.2.1
-  have hnet := NormalFanPhase.interpolated_net ha hp he hθ
-    (FanBandCertificate.ratio_gate hc.1).1 hbalance hview hratio
-  have he' := EarPriceCertificate.envelope_sound hpoint CapEndpointEnvelope.maxArc_le_gapCap ha
+  have hnet := DiskCovering.N23.Lower.Geometry.NormalFanPhase.interpolated_net ha hp he hθ
+    (DiskCovering.N23.Lower.Geometry.FanBandCertificate.ratio_gate hc.1).1 hbalance hview hratio
+  have he' := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound hpoint DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
   rw [hf.1] at he'
   have hθe := mul_le_mul_of_nonneg_left he' hθ.1
   have hw : (0 : ℝ) ≤ d.weight := by exact_mod_cast hf.2.2.2.2.1
@@ -110,4 +111,4 @@ theorem Flanking.bound {d : Flanking} (hc : d.check = true)
   nlinarith only [hnet,hθe,hδ',hσ',hres,hweighta,hbudget]
 
 end
-end DiskCovering.N23.Geometry.FanSwitchPriceCertificate
+end DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate

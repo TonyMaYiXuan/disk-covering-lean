@@ -5,13 +5,16 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRingWordComplete
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.AnnularLedger
-open CoreLabels CoreBounds CoreExtension UnitDiskVoronoi CentralBarrier CentralRootBlock TwoLayerBoundaryCount
-open CentralPatchBoundary VoronoiFaceOrientation InteriorVoronoiDegree VoronoiStarBudget B14.M23Ledger
+namespace DiskCovering.N24.Lower.B13.AnnularLedger
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N24.Lower.B13.CoreLabels DiskCovering.N24.Lower.B13.CoreBounds DiskCovering.N24.Lower.B13.CoreExtension DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget B14.M23Ledger
 open scoped Classical BigOperators
 noncomputable section
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : Central.Patch D) (L : Labels D C)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B13.Central.Patch D) (L : Labels D C)
 
 def exterior := Finset.univ.image (outer D)
 def insideRim := Finset.univ.image C.rim.outsideFace
@@ -37,14 +40,14 @@ theorem partition (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     (exterior D∪insideRim D C)∪original D C=Finset.univ := by
   apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
   have n:=family_card D C L hu hb hm
-  rw [family,Finset.card_image_of_injOn (CoreLabels.injOn D C L)] at n
-  have eu:=BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  rw [family,Finset.card_image_of_injOn (DiskCovering.N24.Lower.B13.CoreLabels.injOn D C L)] at n
+  have eu:=DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   change (voronoiFaces D.center).card+D.B+2=2*D.m at eu
   have all : Fintype.card (VoronoiFace D.center)=33 := by rw [Fintype.card_coe]; omega
-  have nine:=(Central.nine_shells D hu hb hm C).1
+  have nine:=(DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C).1
   rw [Finset.card_union_of_disjoint (separate D C),exterior,insideRim,Finset.card_union_of_disjoint
     (disjoint_images D C.rim (originalBlock_subset _)),Finset.card_univ,all,n]
-  simp only [Finset.card_image_of_injective _ (Central.outer_injective D hu hb),
+  simp only [Finset.card_image_of_injective _ (DiskCovering.N24.Lower.B13.Central.outer_injective D hu hb),
     Finset.card_image_of_injective _ (rim_inj D C.rim (originalBlock_subset _)),
     Finset.card_univ,Fintype.card_fin,hb,nine]
   decide
@@ -55,7 +58,7 @@ theorem outer_shape (j : Fin D.B) : (outer D j).val =
   exact shape D (ends D j).1 (ends D j).2 (third_mem D j) a c b
 
 theorem third_shell (hu : R≤comparisonRadius) (hb : D.B=13) (j : Fin D.B) : third D j∈shellSites D.center := by
-  obtain ⟨v,hv,hn⟩:=OuterEdges.face_has_nonowner D hu hb (outer D j)
+  obtain ⟨v,hv,hn⟩:=DiskCovering.N24.Lower.B13.OuterEdges.face_has_nonowner D hu hb (outer D j)
   rw [outer_shape D j] at hv
   have eq : v=third D j := by
     simp only [Finset.mem_insert,Finset.mem_singleton] at hv
@@ -67,9 +70,9 @@ theorem third_shell (hu : R≤comparisonRadius) (hb : D.B=13) (j : Fin D.B) : th
 
 theorem has_index (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (j : Fin D.B) :
     ∃ i : Fin 9,third D j=L.site (Fin.castAdd 2 i) := by
-  have nine:=(Central.nine_shells D hu hb hm C).1
+  have nine:=(DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C).1
   have hs:=third_shell D hu hb j
-  have hi : third D j∈originalBlock C.root := by rw [Central.all_interior D hu hb hm C]; exact (Finset.mem_filter.mp hs).1
+  have hi : third D j∈originalBlock C.root := by rw [DiskCovering.N24.Lower.B13.Central.all_interior D hu hb hm C]; exact (Finset.mem_filter.mp hs).1
   have h := Finset.mem_inter.mpr ⟨hi,hs⟩
   rw [←C.rim.vertex_image] at h
   obtain ⟨k,_,hk⟩:=Finset.mem_image.mp h
@@ -103,7 +106,7 @@ theorem fan_le_two (hu : R≤comparisonRadius) (hb : D.B=13) (i : Fin 9) :
     (fans D C L i).card≤2 := by
   let v:=L.site (Fin.castAdd 2 i)
   let X:=neighbors D.center v∩unitBoundaryCells D.center
-  have bound:=(OuterEdges.owner_neighbors D hu hb v)
+  have bound:=(DiskCovering.N24.Lower.B13.OuterEdges.owner_neighbors D hu hb v)
   let embed : Fin 13 → Fin D.m:=fun a=>D.boundary.owner (Fin.cast hb.symm a)
   have inj : Function.Injective embed := fun a b eq=>Fin.ext (congrArg (fun x : Fin D.B => x.val) (D.owner_injective eq))
   have hit {j : Fin D.B} (hj : j∈fans D C L i) :
@@ -117,7 +120,7 @@ theorem fan_le_two (hu : R≤comparisonRadius) (hb : D.B=13) (i : Fin 9) :
     have e : Fin.cast hb.symm (finRotate 13 (Fin.cast hb j))=D.boundary.next j := by
       apply Fin.ext
       change (finRotate 13 (Fin.cast hb j)).val = (j.val+1)%D.B
-      rw [FiniteDirectedCycles.finRotate_val]
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       exact (congrArg (fun n => (j.val+1)%n) hb).symm
     change D.boundary.owner (Fin.cast hb.symm (Fin.cast hb j)) ∈ X ∧
       D.boundary.owner (Fin.cast hb.symm (finRotate 13 (Fin.cast hb j))) ∈ X
@@ -171,7 +174,7 @@ theorem partition_sum {M : Type*} [AddCommMonoid M] (hu : R≤comparisonRadius) 
         ∑ f∈original D C,cost f := by
   rw [←partition D C L hu hb hm,Finset.sum_union (separate D C),exterior,insideRim,
     Finset.sum_union (disjoint_images D C.rim (originalBlock_subset _))]
-  rw [Finset.sum_image (Central.outer_injective D hu hb).injOn,
+  rw [Finset.sum_image (DiskCovering.N24.Lower.B13.Central.outer_injective D hu hb).injOn,
     Finset.sum_image (rim_inj D C.rim (originalBlock_subset _)).injOn]
 
 theorem full_degree (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (i : Fin 9) :
@@ -179,7 +182,7 @@ theorem full_degree (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (i :
       (incident (family D C L) (Fin.castAdd 2 i)).card+(fans D C L i).card+2 := by
   let v:=Fin.castAdd 2 i
   have hi : L.site v ∈ interiorSites D.center := originalBlock_subset C.root (site_mem D C L v)
-  have nine:=(Central.nine_shells D hu hb hm C).1
+  have nine:=(DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C).1
   let k:=Fin.cast nine.symm i
   let prev:=(finRotate C.rim.size).symm k
   have site : L.site v=C.rim.vertex k := shell_cast D C L nine i
@@ -224,7 +227,7 @@ theorem deep_degree (_hu : R≤comparisonRadius) (_hb : D.B=13) (_hm : D.m=24) (
     simp only [whole,physical,Finset.mem_filter,Finset.mem_univ,true_and]
     constructor
     · intro h
-      have w:=CentralPatchLink.deep_face_subset D.normalizedCover C.root (site_mem D C L v) dep.2 f h
+      have w:=DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover C.root (site_mem D C L v) dep.2 f h
       exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,w⟩,h⟩
     · exact And.right
   rw [←whole_card D C L,incidence_card,all]
@@ -263,7 +266,7 @@ private theorem zero_guard (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=2
 theorem positive_fans (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     8≤(Finset.univ.filter (fun i : Fin 9=>0<(fans D C L i).card)).card := by
   let S:=C.rim
-  have data:=Central.nine_shells D hu hb hm C
+  have data:=DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C
   let nine:=data.1
   let owner:=B14.SupportCircle.owner D S
   let K:=Finset.univ.filter (fun j : Fin S.size=>0<(fans D C L (Fin.cast nine j)).card)
@@ -278,12 +281,12 @@ theorem positive_fans (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
       have eq:=zero_guard D C L hu hb hm j nine (by omega)
       have same : owner j=owner ((finRotate S.size).symm j) := by
         dsimp only [owner,B14.SupportCircle.owner]
-        exact congrArg D.boundary.ownerIndex (Subtype.ext eq)
+        exact congrArg (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex D.boundary) (Subtype.ext eq)
       exact same.symm.trans h
     have constant : ∀ j,owner j=a := by
       by_contra! other
       obtain ⟨j,hj⟩:=other
-      have all := FiniteDirectedCycles.rotate_predicate_complete (fun k=>owner k≠a)
+      have all := DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.rotate_predicate_complete (fun k=>owner k≠a)
         (fun k hk step=>hk (by simpa only [Equiv.symm_apply_apply] using every (finRotate S.size k) step)) j hj
       exact all first hit
     have le : (B14.SupportCircle.used D S).card≤1 := Finset.card_le_one.mpr (by
@@ -310,4 +313,4 @@ theorem positive_fans (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
   exact data.2.1.trans bound
 
 end
-end DiskCovering.N24.B13.AnnularLedger
+end DiskCovering.N24.Lower.B13.AnnularLedger

@@ -10,12 +10,12 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticCoefficientBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticCoefficientBinding
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixBinding
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
 
 /-! Per-mode binding for the optimized integer evaluator.  This is the
     first semantic bridge below the materialized matrix: it proves symbolically
@@ -101,4 +101,4 @@ theorem coefficientBindingCheck_true : coefficientBindingCheck = true :=
         tableCoefficientAt (indexAt p.1) (modes p.2))).mpr
     (fun p => coefficient_binding p.1 p.2)
 
-end DiskCovering.N16.Candidate.QuinticCoefficientBinding
+end DiskCovering.N16.Lower.Candidate.QuinticCoefficientBinding

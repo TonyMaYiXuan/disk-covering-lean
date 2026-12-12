@@ -8,7 +8,7 @@ public import DiskCovering.N23.Lower.Geometry.TrianglePrice
 bounds. References are exact rational turns; they need not be stationary.
 The fixed original reference points are rounded only to choose these exact
 inputs. Every sine, cosine, residual slope, and price is checked afterward. -/
-namespace DiskCovering.N23.TrianglePrice
+namespace DiskCovering.N23.Lower.Geometry.TrianglePrice
 
 open scoped BigOperators
 
@@ -39,8 +39,8 @@ def Cert.acuteUpper (D : Cert) : ℚ :=
 def Cert.check (D : Cert) : Bool :=
   decide (0≤D.p ∧ D.p≤D.q ∧ D.q-D.p/2≤3/5 ∧
     ∀ i, 0<D.turn i ∧ D.turn i<1/4) &&
-  decide (∀ i, RationalTrig.checkSinTurn (2*D.turn i) (D.sinLo i) (D.sinHi i)=true ∧
-    RationalTrig.checkCosTurn (2*D.turn i) (D.cosLo i) (D.cosHi i)=true) &&
+  decide (∀ i, Exact.Interval.RationalTrig.checkSinTurn (2*D.turn i) (D.sinLo i) (D.sinHi i)=true ∧
+    Exact.Interval.RationalTrig.checkCosTurn (2*D.turn i) (D.cosLo i) (D.cosHi i)=true) &&
   decide (D.acuteUpper≤D.ceiling ∧ D.q*piUpper+3/14≤D.ceiling ∧
     1+piUpper*(D.q/2+D.p/4)+25*D.p^2/112≤D.ceiling)
 
@@ -87,8 +87,8 @@ theorem Cert.sound (D : Cert) (checked : D.check=true) :
       normalizedArea a b c+(D.p : ℝ)*a+(D.q : ℝ)*b≤(D.ceiling : ℝ) := by
   have h : (0≤D.p ∧ D.p≤D.q ∧ D.q-D.p/2≤3/5 ∧
       ∀ i, 0<D.turn i ∧ D.turn i<1/4) ∧
-      (∀ i, RationalTrig.checkSinTurn (2*D.turn i) (D.sinLo i) (D.sinHi i)=true ∧
-        RationalTrig.checkCosTurn (2*D.turn i) (D.cosLo i) (D.cosHi i)=true) ∧
+      (∀ i, Exact.Interval.RationalTrig.checkSinTurn (2*D.turn i) (D.sinLo i) (D.sinHi i)=true ∧
+        Exact.Interval.RationalTrig.checkCosTurn (2*D.turn i) (D.cosLo i) (D.cosHi i)=true) ∧
       (D.acuteUpper≤D.ceiling ∧ D.q*piUpper+3/14≤D.ceiling ∧
         1+piUpper*(D.q/2+D.p/4)+25*D.p^2/112≤D.ceiling) := by
     simpa only [Cert.check,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using checked
@@ -113,13 +113,13 @@ theorem Cert.sound (D : Cert) (checked : D.check=true) :
     ring
   have hsin (i : Fin 3) : (D.sinLo i : ℝ)≤Real.sin (2*angle i) ∧
       Real.sin (2*angle i)≤(D.sinHi i : ℝ) := by
-    have hh := RationalTrig.sinTurnBounds_sound (2*D.turn i) (D.sinLo i) (D.sinHi i) (h.2.1 i).1
+    have hh := Exact.Interval.RationalTrig.sinTurnBounds_sound (2*D.turn i) (D.sinLo i) (D.sinHi i) (h.2.1 i).1
     have he : 2*Real.pi*((2*D.turn i : ℚ) : ℝ)=2*angle i := by
       dsimp [angle]; push_cast; ring
     rwa [he] at hh
   have hcos (i : Fin 3) : (D.cosLo i : ℝ)≤Real.cos (2*angle i) ∧
       Real.cos (2*angle i)≤(D.cosHi i : ℝ) := by
-    have hh := RationalTrig.cosTurnBounds_sound (2*D.turn i) (D.cosLo i) (D.cosHi i) (h.2.1 i).2
+    have hh := Exact.Interval.RationalTrig.cosTurnBounds_sound (2*D.turn i) (D.cosLo i) (D.cosHi i) (h.2.1 i).2
     have he : 2*Real.pi*((2*D.turn i : ℚ) : ℝ)=2*angle i := by
       dsimp [angle]; push_cast; ring
     rwa [he] at hh
@@ -173,4 +173,4 @@ theorem Cert.sound (D : Cert) (checked : D.check=true) :
     (hacute.trans hbudget) hsmall hlarge
 
 end
-end DiskCovering.N23.TrianglePrice
+end DiskCovering.N23.Lower.Geometry.TrianglePrice

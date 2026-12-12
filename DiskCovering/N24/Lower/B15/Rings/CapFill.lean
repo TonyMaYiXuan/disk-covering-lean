@@ -4,9 +4,13 @@ public import DiskCovering.N24.Lower.B15.Rings.SignedTerminal
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open VoronoiStarArea VoronoiFaceOrientation FiniteBoundaryIntegral UnitDiskVoronoi
-open Kernels.SignedBudget B14.PlacedStress
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross length)
+open DiskCovering.Geometry.Rod (orient)
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi
+open DiskCovering.N24.Lower.Exact.Kernels.SignedBudget B14.PlacedStress
 open scoped BigOperators
 
 abbrev Edge80 := Fin 80 × Fin 80
@@ -19,14 +23,14 @@ structure Fill where
   pairs : List Edge80
   deriving Inhabited
 
-def readTriple : CompactData.Reader RingFace := fun c=>do
-  let (a,c) ← SharpPacket.readFin 24 c
-  let (b,c) ← SharpPacket.readFin 24 c
-  let (d,c) ← SharpPacket.readFin 24 c
+def readTriple : Exact.Certificate.CompactStream.Reader RingFace := fun c=>do
+  let (a,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 24 c
+  let (b,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 24 c
+  let (d,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 24 c
   return ((a,b,d),c)
-def readFill : CompactData.Reader Fill := fun c=>do
-  let (fs,c) ← CompactData.readList readTriple c
-  let (ps,c) ← CompactData.readList Packet.readEdge c
+def readFill : Exact.Certificate.CompactStream.Reader Fill := fun c=>do
+  let (fs,c) ← Exact.Certificate.CompactStream.readList readTriple c
+  let (ps,c) ← Exact.Certificate.CompactStream.readList DiskCovering.N24.Lower.B15.Packet.readEdge c
   return (⟨fs,ps⟩,c)
 
 def Fill.check (f : Fill) (graph : List ℕ) (c : Cap 80) :=
@@ -81,7 +85,7 @@ theorem original_corner_bound {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover 
     linarith [directed_area_positive D.normalizedCover f]
   have member {j} (h : j∈f.val) : j=t.a ∨ j=t.b ∨ j=t.c := by
     rw [←positiveTriangle_vertices f] at h
-    simpa [t,FiniteLinkEuler.Triangle.vertices] using h
+    simpa [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices] using h
   rw [orient]
   rcases member ha with rfl|rfl|rfl <;> rcases member hb with rfl|rfl|rfl <;>
     rcases member hc with rfl|rfl|rfl <;> cases rev <;>
@@ -93,7 +97,7 @@ variable {g : Graph} (P : Placed D hb g.faces) (i : Fin 970)
 
 theorem fill_bound (hu : D.rho≤comparisonRadius) (c : Cap 80) (f : Fill)
     (ok : f.check g.faces c=true) (priced : 0≤c.price) :
-    Exact.HermitianSchur.eval (placedCoords P i) (B14.rimAtoms c.price c.edges)≤(c.cost:ℝ) := by
+    DiskCovering.Energy.Schur.Exact.HermitianSchur.eval (placedCoords P i) (DiskCovering.N24.Lower.B14.rimAtoms c.price c.edges)≤(c.cost:ℝ) := by
   obtain ⟨members,closure⟩:=Bool.and_eq_true_iff.mp ok
   obtain ⟨count,perm⟩:=of_decide_eq_true closure
   let z:=placedCoords P i
@@ -106,8 +110,8 @@ theorem fill_bound (hu : D.rho≤comparisonRadius) (c : Cap 80) (f : Fill)
       simp [z,placedCoords,coords,v80,pointId,label24,j.isLt,Nat.mod_eq_of_lt]
     simp only [center]
     apply le_trans x
-    have small:=B14.original_face_area_le D.normalizedCover a
-    have h:=mul_le_mul_of_nonneg_right B14.coarse_A (sq_nonneg D.rho)
+    have small:=DiskCovering.N24.Lower.B14.original_face_area_le D.normalizedCover a
+    have h:=mul_le_mul_of_nonneg_right DiskCovering.N24.Lower.B14.coarse_A (sq_nonneg D.rho)
     have U : D.rho^2≤(comparisonQ:ℝ)^2:=pow_le_pow_left₀ D.radius_nonneg hu 2
     have q:=mul_le_mul_of_nonneg_left U (by norm_num : (0:ℝ)≤1299038106/1000000000)
     change _≤2*((1299038106/1000000000)*(comparisonQ:ℝ)^2)
@@ -121,9 +125,9 @@ theorem fill_bound (hu : D.rho≤comparisonRadius) (c : Cap 80) (f : Fill)
   have area : ((c.edges.map (valEdge z)).sum)/2≤c.faceCount*cap := by
     have hc:=mul_le_mul_of_nonneg_right count' (by dsimp [cap];positivity : 0≤cap)
     linarith
-  rw [B14.rimAtoms_eval]
+  rw [DiskCovering.N24.Lower.B14.rimAtoms_eval]
   have h:=mul_le_mul_of_nonneg_left area (show (0:ℝ)≤c.price by exact_mod_cast priced)
-  unfold Cap.cost
+  unfold DiskCovering.N24.Lower.B15.Cap.cost
   push_cast
   dsimp only [z, cap] at h
   unfold valEdge at h
@@ -131,4 +135,4 @@ theorem fill_bound (hu : D.rho≤comparisonRadius) (c : Cap 80) (f : Fill)
   ring
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

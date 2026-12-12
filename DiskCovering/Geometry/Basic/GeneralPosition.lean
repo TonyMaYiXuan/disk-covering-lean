@@ -11,7 +11,7 @@ This elementary avoidance lemma is intended for the later, separate proof
 that a slack-radius perturbation can avoid the concrete Voronoi degeneracy
 conditions. -/
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
 
 /-- The circumcenter formula uses only the three supplied points. -/
 noncomputable def circumcenter (a b c : Point) : Point :=
@@ -1116,4 +1116,4 @@ theorem exists_finite_general_position_perturbation :
                     exact htailNoBoundary i j k hij' hjk' hik' (by
                       simpa [refined] using hboundary)
 
-end DiskCovering
+end DiskCovering.Geometry.Basic

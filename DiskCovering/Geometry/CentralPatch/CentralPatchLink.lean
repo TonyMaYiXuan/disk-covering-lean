@@ -12,10 +12,10 @@ whereas a genuine avoiding block path closes it to a walk of integral one.
 The actual same-block face filling rules this out.
 -/
 
-namespace DiskCovering.CentralPatchLink
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchLink
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiCycleFilling
-open VoronoiWalkChains CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization UnitDiskVoronoi.VoronoiInteriorLink UnitDiskVoronoi.VoronoiCycleFilling
+open UnitDiskVoronoi.VoronoiWalkChains DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -177,7 +177,7 @@ theorem original_link_reachable {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (ha : a ∈ originalBlock root) (hb : b ∈ originalBlock root)
     (hva : VoronoiAdjacent c v a) (hvb : VoronoiAdjacent c v b) :
     (link c (originalBlock root) v).Reachable a b := by
-  obtain ⟨p, hpQ, hpv⟩ := CentralBlockGraph.exists_avoiding_original_walk
+  obtain ⟨p, hpQ, hpv⟩ := DiskCovering.Geometry.CentralPatch.CentralBlockGraph.exists_avoiding_original_walk
     h root hroot hv ha hb hva.1.symm hvb.1.symm
   exact reachable_of_avoiding_path h (originalBlock root) (originalBlock_subset root)
     hdeep hv ha hb hva hvb p hpQ hpv
@@ -194,8 +194,8 @@ theorem restrictedLink_connected {n : ℕ} {c : Fin n → Point} {r : ℝ}
   obtain ⟨p⟩ := original_link_reachable h root hroot hdeep hv
     a.property.2 b.property.2 a.property.1 b.property.1
   have hsupport := link_walk_support h p a.property
-  exact RootBlock.exists_walk_of_rtc _
-    (RootBlock.walk_lift_rtc (link c (originalBlock root) v)
+  exact Combinatorics.RootBlock.exists_walk_of_rtc _
+    (Combinatorics.RootBlock.walk_lift_rtc (link c (originalBlock root) v)
       {j | VoronoiAdjacent c v j ∧ j ∈ originalBlock root} p hsupport)
 
 theorem another_original_neighbor {n : ℕ} {c : Fin n → Point} {r : ℝ}
@@ -216,7 +216,7 @@ theorem another_original_neighbor {n : ℕ} {c : Fin n → Point} {r : ℝ}
     rw [hpair] at hc
     omega
   obtain ⟨w, hw, hwv, hwa⟩ := hthird
-  obtain ⟨p, hpQ, hpa⟩ := CentralBlockGraph.exists_avoiding_original_walk
+  obtain ⟨p, hpQ, hpa⟩ := DiskCovering.Geometry.CentralPatch.CentralBlockGraph.exists_avoiding_original_walk
     h root hroot ha hv hw hva.1 hwa
   obtain ⟨b, hvb, q, hp⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hwv.symm p
   rw [hp] at hpQ hpa
@@ -244,4 +244,4 @@ theorem original_edge_has_face {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralPatchLink
+end DiskCovering.Geometry.CentralPatch.CentralPatchLink

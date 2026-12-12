@@ -10,10 +10,11 @@ public import DiskCovering.Geometry.Basic.Planar
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Root
+open Geometry.Basic (cross)
 
 open DiskCovering.N16.Root
-namespace Root.Balance
+namespace Balance
 
 open scoped BigOperators
 open Filter
@@ -234,12 +235,12 @@ theorem root_auxiliary_coordinate_ranges_of_box (p : Point)
       (Q p.1 p.2).1 < (18:ℝ)/10 ∧
       (16:ℝ)/10 < (Q p.1 p.2).2 ∧
       (Q p.1 p.2).2 < (17:ℝ)/10 := by
-  have hwx := Root.Circuit.range49 p hp
-  have hwy := Root.Circuit.range53 p hp
-  have hvx := Root.Circuit.range57 p hp
-  have hvy := Root.Circuit.range61 p hp
-  have hqx := Root.Circuit.range83 p hp
-  have hqy := Root.Circuit.range87 p hp
+  have hwx := Ranges.Circuit.range49 p hp
+  have hwy := Ranges.Circuit.range53 p hp
+  have hvx := Ranges.Circuit.range57 p hp
+  have hvy := Ranges.Circuit.range61 p hp
+  have hqx := Ranges.Circuit.range83 p hp
+  have hqy := Ranges.Circuit.range87 p hp
   have h49lo : (27:ℝ)/10 < (Root.Circuit.b49.lo : ℚ) := by
     norm_num [Root.Circuit.b49]
   have h49hi : (Root.Circuit.b49.hi : ℚ) < (14:ℝ)/5 := by
@@ -509,7 +510,7 @@ theorem chart_regular_of_box (p : Point) (hp : InRootBox p.1 p.2) :
     root_box_shape_ranges p hp
   have hdet : (0:ℝ) < (Root.Circuit.b78.lo : ℚ) := by
     norm_num [Root.Circuit.b78]
-  have h78 := Root.Circuit.range78 p hp
+  have h78 := Ranges.Circuit.range78 p hp
   have hdelta_pos : 0 < DiskCovering.N16.Root.delta p.1 p.2 := by
     rw [← circuit_n78 p]
     exact hdet.trans_le h78.1
@@ -571,5 +572,5 @@ theorem exactRoot_interior :
     simpa only [Rat.cast_add] using hh
 
 end
-end Root.Balance
-end DiskCovering.N16
+end Balance
+end DiskCovering.N16.Root

@@ -8,19 +8,20 @@ public import DiskCovering.N25.Lower.Exact.IntegerLinearCertificate
 /-! The proposal for a labelled bounded composition is one shell isometry
 and one of the 955 already checked entries. No numerical stress is repeated
 while rotating a word. -/
-namespace DiskCovering.N25.B15.EightAnnulus.Enumeration
-open BoundaryPhase LinearCertificate.IntegerPartition Routing
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.N25.Lower.Exact.LinearCertificate.IntegerPartition DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Routing
 open DoubleFan.Balanced (Shell)
 open scoped BigOperators
 
 def makeFrame (k : Nat) : CyclicMap 8 := ⟨⟨(k/2)%8,by omega⟩,k%2==1⟩
-def raw (v : List Nat) : Layout.Word := fun i=>v.getD i.val 0
-def excess (w : Layout.Word) : Bool := decide (1<(Finset.univ.filter (fun i=>w i=0)).card)
+def raw (v : List Nat) : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word := fun i=>v.getD i.val 0
+def excess (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) : Bool := decide (1<(Finset.univ.filter (fun i=>w i=0)).card)
 
-def ward (w : Layout.Word) (key : Nat) : Bool :=
+def ward (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) (key : Nat) : Bool :=
   excess w || (List.finRange 8).all (fun i=>
     decide (action (makeFrame (key%16)) w i=
-      digits (Dispatch.spelling ⟨(key/16)%955,by omega⟩).val.key i))
+      digits (Dispatch.EightAnnulus.spelling ⟨(key/16)%955,by omega⟩).val.key i))
 
 def compareRows : List (List Nat) → List Nat → Bool
   | [],[] => true
@@ -30,8 +31,8 @@ def compareRows : List (List Nat) → List Nat → Bool
 def candidates (a b : Nat) : List (List Nat) :=
   ((compositions 6 (15-a-b)).map (fun t=>a::b::t)).filter (fun v=>v.all (fun x=>decide (x≤4)))
 
-def Conclusion (w : Layout.Word) : Prop := ∃ (m : CyclicMap 8) (k : Fin 955),
-  action m w=digits (Dispatch.spelling k).val.key
+def Conclusion (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) : Prop := ∃ (m : CyclicMap 8) (k : Fin 955),
+  action m w=digits (Dispatch.EightAnnulus.spelling k).val.key
 
 def Covers (a b : Nat) := ∀v∈candidates a b, excess (raw v)=false → Conclusion (raw v)
 
@@ -55,10 +56,10 @@ theorem sound (a b : Nat) (ks : List Nat) (ok : compareRows (candidates a b) ks=
   exact ⟨makeFrame (k%16),⟨(k/16)%955,by omega⟩,funext
     (fun i=>of_decide_eq_true (List.all_eq_true.mp matched i (List.mem_finRange _)))⟩
 
-def tail (w : Layout.Word) := [w 2,w 3,w 4,w 5,w 6,w 7]
-def values (w : Layout.Word) := w 0::w 1::tail w
+def tail (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) := [w 2,w 3,w 4,w 5,w 6,w 7]
+def values (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) := w 0::w 1::tail w
 
-theorem obtains (all : ∀a b : Fin 5,Covers a.val b.val) (w : Layout.Word)
+theorem obtains (all : ∀a b : Fin 5,Covers a.val b.val) (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word)
     (total : ∑i,w i=15) (bound : ∀i,w i≤4) (zeros : (Finset.univ.filter (fun i=>w i=0)).card≤1) :
     Conclusion w := by
   have hraw : raw (values w)=w := by funext i; fin_cases i <;> rfl
@@ -79,4 +80,4 @@ theorem obtains (all : ∀a b : Fin 5,Covers a.val b.val) (w : Layout.Word)
   rw [hraw] at endp
   exact endp (by simp [excess,zeros])
 
-end DiskCovering.N25.B15.EightAnnulus.Enumeration
+end DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration

@@ -5,8 +5,8 @@ public import Init.Data.Array.BinSearch
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open CompactData B14
+namespace DiskCovering.N24.Lower.B15.Rings
+open Exact.Certificate.CompactStream DiskCovering.N24.Lower.B14
 
 structure Prepared where
   code : ℕ
@@ -16,9 +16,9 @@ structure Prepared where
   extra : Array ℤ
 
 def prepare (core : Fin 39) (code : ℕ) : Prepared :=
-  let ordinary (j : ℕ) := Leaf.actual.intercept (rateId code) (slot code j)
-  let extra (j : ℕ) := Leaf.actual.cut (rateId code) (slot code j)-ordinary j
-  ⟨code,validCode code,facePrice core code+Leaf.actual.circle (rateId code)+starPrice code,
+  let ordinary (j : ℕ) := B14.Leaf.actual.intercept (rateId code) (slot code j)
+  let extra (j : ℕ) := B14.Leaf.actual.cut (rateId code) (slot code j)-ordinary j
+  ⟨code,validCode code,facePrice core code+B14.Leaf.actual.circle (rateId code)+starPrice code,
     ((List.range 8).map ordinary).toArray,((List.range 8).map extra).toArray⟩
 
 def Prepared.test (p : Prepared) (q : ℕ) := p.allowed && decide (p.fixed <
@@ -58,6 +58,41 @@ def batchRead : Reader Batch := fun c=>do
       (key,a.2.push (key*2048+d%2048))) (0,#[])
     return (⟨⟨g,h⟩,cs,rs⟩,c)
   else none
+
+
+def readBatchMeta : Reader (Fin 39 × Array ℕ × ℕ) := fun c => do
+  let (g, c) ← readNat c
+  let (cs, c) ← readArray readNat c
+  let (nds, c) ← readNat c
+  if h : g < 39 then
+    return ((⟨g, h⟩, cs, nds), c)
+  else none
+
+def pushSlice (kd ci : Array Int) (off stop prev : ℕ) (rs : Array ℕ) : Option (Array ℕ) :=
+  if h : off < stop then
+    let kdInt := kd[off]!
+    let ciInt := ci[off]!
+    if kdInt < 0 || ciInt < 0 then none
+    else
+      let key := prev + kdInt.toNat
+      pushSlice kd ci (off + 1) stop key (rs.push (key * 2048 + ciInt.toNat))
+  else some rs
+termination_by stop - off
+
+def sliceBatch (kd ci : Array Int) : List (Fin 39 × Array ℕ × ℕ) → Nat → List Batch → Option (List Batch)
+  | [], _, acc => some acc.reverse
+  | (g, cs, nds) :: rest, off, acc => do
+      if off + nds > kd.size || off + nds > ci.size then none
+      let rs ← pushSlice kd ci off (off + nds) 0 (Array.emptyWithCapacity nds)
+      sliceBatch kd ci rest (off + nds) (⟨g, cs, rs⟩ :: acc)
+
+def batchesFrom (metaP kdP ciP : Exact.Certificate.CompactStream.Payload) : Option (List Batch) := do
+  let metaList ← parse metaP (readList readBatchMeta)
+  let kd ← kdP.decode
+  let ci ← ciP.decode
+  let total : ℕ := metaList.foldl (fun s e => s + e.2.2) 0
+  if kd.size != total || ci.size != total then none
+  sliceBatch kd ci metaList 0 []
 
 def Batch.check (b : Batch) :=
   let ps:=b.codes.map (prepare b.group)
@@ -123,4 +158,4 @@ theorem Batch.selection_sound (b : Batch) (ok : b.check=true) (p c : ℕ)
           rw [←eq]
           exact b.sound ok _ c (Array.getElem_mem k.isLt) nonzero bind
 
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

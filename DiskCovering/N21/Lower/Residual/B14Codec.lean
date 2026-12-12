@@ -1,15 +1,15 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 public import Mathlib.Data.Rat.Defs
 
 @[expose] public section
 
 /-! Strict finite readers for the B14 payloads. Counts are checked before
-allocation, indices before conversion, and CompactData.parse rejects any
+allocation, indices before conversion, and Exact.Certificate.CompactStream.parse rejects any
 unconsumed suffix. Rationals always have a strictly positive denominator. -/
-namespace DiskCovering.N21.Residual.B14Codec
-open CompactData
+namespace DiskCovering.N21.Lower.Residual.B14Codec
+open Exact.Certificate.CompactStream
 
 def readBelow (bound : ℕ) : Reader ℕ := fun c => do
   let (n,c) ← readNat c
@@ -73,4 +73,4 @@ def readMembers : Reader (Array ℕ) := fun c => do
     if increasing xs && xs.all (fun j => decide (j % 4950 = (xs.getD 0 0) % 4950))
       then return (xs,c) else none
 
-end DiskCovering.N21.Residual.B14Codec
+end DiskCovering.N21.Lower.Residual.B14Codec

@@ -14,10 +14,12 @@ still shared by the current and next MODEL owners. Integer lifts keep the
 complete responsibility arcs across the seam.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Root (arcCapA)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi Census Census.PhysicalAngleBase
-open FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.Census Census.PhysicalAngleBase
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -178,4 +180,4 @@ theorem anchor_gaps (i : Fin L.branch.B) :
 
 end RawCapFanLabeling
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

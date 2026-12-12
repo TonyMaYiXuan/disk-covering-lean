@@ -19,11 +19,12 @@ the true short-arc containment force the whole given arc into that frame's
 principal half-turn, without assuming a compatible angle representative.
 -/
 
-namespace DiskCovering.TwoDiskCommonPoint
+namespace DiskCovering.N10.Lower.Geometry.TwoDiskCommonPoint
+open DiskCovering.Geometry.Basic (cross dot dot_le_length_mul length length_nonneg length_sq sqDist_eq sqNorm)
 
-open RelativeBoundaryAngle WheelTriangleGeometry PolarChordDistance
-open UnitArcView CircleArcConvexity TwoCircleCompactMaximum TwoCircleExtremalGeometry
-open TwoDiskArcCalculus
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.Geometry.Wheel.PolarChordDistance
+open DiskCovering.Geometry.Wheel.UnitArcView DiskCovering.Geometry.Circle.CircleArcConvexity DiskCovering.N10.Lower.Geometry.TwoCircleCompactMaximum DiskCovering.N10.Lower.Geometry.TwoCircleExtremalGeometry
+open DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
 noncomputable section
 
 theorem frame_polar_self (R phi : ℝ) :
@@ -55,7 +56,7 @@ theorem height_le_length_of_two_arcs {p cL cR : Point} {r a j b : ℝ}
   let phi := angleLift p j
   let R := length p
   let e := unitPoint phi
-  have hclose := TwoDiskFiveCycle.same_disk_sqDist_le hpL.le hJL
+  have hclose := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpL.le hJL
   have hproj := projection_pos_of_close hr0.le hrhalf hclose
   have hR0 : 0 < R := length_pos_of_projection hproj
   have hR1 : R < 1 := by
@@ -73,7 +74,7 @@ theorem height_le_length_of_two_arcs {p cL cR : Point} {r a j b : ℝ}
     have hangleA : a ≤ phi-Real.pi/2 := by linarith
     have hangleJ : phi-Real.pi/2 ≤ j := by linarith [hphiHigh]
     have hcircle := unit_arc_mem_disk hrsmall hangleA hangleJ hleftShort hA hJL
-    have hdist := TwoDiskFiveCycle.same_disk_sqDist_le hpL.le hcircle
+    have hdist := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpL.le hcircle
     have hpositive := projection_pos_of_close hr0.le hrhalf hdist
     have hzero : dot (unitPoint (phi-Real.pi/2)) p = 0 := by
       rw [hp]
@@ -88,7 +89,7 @@ theorem height_le_length_of_two_arcs {p cL cR : Point} {r a j b : ℝ}
     have hangleJ : j ≤ phi+Real.pi/2 := by linarith [hphiLow]
     have hangleB : phi+Real.pi/2 ≤ b := by linarith
     have hcircle := unit_arc_mem_disk hrsmall hangleJ hangleB hrightShort hJR hB
-    have hdist := TwoDiskFiveCycle.same_disk_sqDist_le hpR.le hcircle
+    have hdist := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpR.le hcircle
     have hpositive := projection_pos_of_close hr0.le hrhalf hdist
     have hzero : dot (unitPoint (phi+Real.pi/2)) p = 0 := by
       rw [hp]
@@ -144,7 +145,7 @@ theorem height_zero_le_length {p c : Point} {r a : ℝ}
     (hr0 : 0 ≤ r) (hp : sqDist p c ≤ r^2)
     (hA : sqDist (unitPoint a) c ≤ r^2) : height r 0 ≤ length p := by
   rw [height_zero hr0]
-  have hd := TwoDiskFiveCycle.same_disk_sqDist_le hp hA
+  have hd := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hp hA
   have hdot := dot_le_length_mul p (unitPoint a)
   rw [unitPoint_length,mul_one] at hdot
   rw [sqDist_eq,unitPoint_sqNorm,← length_sq p] at hd
@@ -196,4 +197,4 @@ theorem height_le_length_of_closed_two_arcs {p cL cR : Point} {r a j b : ℝ}
     exact height_le_length_of_one_arc hr0 hrhalf hpunit hablt hrightShort hpR hJR hB
 
 end
-end DiskCovering.TwoDiskCommonPoint
+end DiskCovering.N10.Lower.Geometry.TwoDiskCommonPoint

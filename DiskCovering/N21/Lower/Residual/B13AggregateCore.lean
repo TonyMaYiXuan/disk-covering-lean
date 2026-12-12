@@ -12,9 +12,9 @@ checked on the 78 unit vectors once.  Its interpretation commutes with
 every additive homomorphism, so this check identifies the whole linear
 map, for arbitrary actual conductances, including zeros and merged pins.
 No matrix for an individual original key is stored in the circuit. -/
-namespace DiskCovering.N21.Residual.B13Aggregate
+namespace DiskCovering.N21.Lower.Residual.B13Aggregate
 open scoped BigOperators
-open B13SeparatorData
+open DiskCovering.N21.Lower.Residual.B13SeparatorData
 
 def coefficient (k : Fin 78) (i j : Fin 13) : ℤ :=
   (coefficientTable.getD (distance k - 1) #[]).getD (flag k i + flag k j) 0
@@ -214,12 +214,12 @@ def pushResponse {e : ℕ} (edges : Fin e → Fin 13 × Fin 13)
 theorem pushResponse_read {e : ℕ} (edges : Fin e → Fin 13 × Fin 13)
     (weights : Fin e → ℕ) (p : Fin 78) :
     (pushResponse edges weights).getD p.val 0 =
-      IntegerResponse.natEdgeMatrix edges weights (pairs p).1 (pairs p).2 := by
+      DiskCovering.N21.Lower.Residual.IntegerResponse.natEdgeMatrix edges weights (pairs p).1 (pairs p).2 := by
   rw [pushResponse, scatterList_read _ _ _ _ (by simp)]
   simp only [Array.getD_eq_getD_getElem?, Array.getElem?_replicate,
     p.isLt, ite_true, Option.getD_some, zero_add]
   rw [← Fin.sum_univ_def]
-  unfold IntegerResponse.natEdgeMatrix
+  unfold DiskCovering.N21.Lower.Residual.IntegerResponse.natEdgeMatrix
   apply Finset.sum_congr rfl
   intro k _
   exact chordIndex_weight (edges k).1 (edges k).2 p (weights k)
@@ -235,7 +235,7 @@ def anchorResponse {a e : ℕ} (sourceAnchorIndex : Fin a → Fin 13) (edges : F
 theorem anchorResponse_read {a e : ℕ} (sourceAnchorIndex : Fin a → Fin 13)
     (edges : Fin e → Fin a × Fin a) (weights : Fin e → ℕ) (p : Fin 78) :
     (anchorResponse sourceAnchorIndex edges weights).getD p.val 0 =
-      IntegerResponse.natEdgeMatrix (fun k => (sourceAnchorIndex (edges k).1, sourceAnchorIndex (edges k).2))
+      DiskCovering.N21.Lower.Residual.IntegerResponse.natEdgeMatrix (fun k => (sourceAnchorIndex (edges k).1, sourceAnchorIndex (edges k).2))
         weights (pairs p).1 (pairs p).2 := by
   have hanchors : (fun i : Fin a => (Array.ofFn sourceAnchorIndex).getD i.val 0) = sourceAnchorIndex := by
     funext i
@@ -252,4 +252,4 @@ theorem anchorResponse_read {a e : ℕ} (sourceAnchorIndex : Fin a → Fin 13)
     (fun k : Fin e => (Array.ofFn weights).getD k.val 0)).getD p.val 0 = _
   rw [hanchors, hweights, pushResponse_read]
 
-end DiskCovering.N21.Residual.B13Aggregate
+end DiskCovering.N21.Lower.Residual.B13Aggregate

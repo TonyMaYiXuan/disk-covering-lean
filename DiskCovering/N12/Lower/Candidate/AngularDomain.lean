@@ -16,9 +16,9 @@ are separate obligations.  Theorems below keep those hypotheses explicit;
 in particular a proposition asserting convexity is not certificate data.
 -/
 
-namespace DiskCovering.N12.Candidate
+namespace DiskCovering.N12.Lower.Candidate
 open scoped BigOperators
-open DiskCovering.CosinePolynomial
+open Energy.Analytic.CosinePolynomial
 
 noncomputable section
 
@@ -103,15 +103,15 @@ theorem second_nonneg_of_coefficient_lower
 all real directions.  Frequencies are part of the matrix being checked. -/
 theorem checked_quadratic_nonneg {rank : ℕ}
     (freq : Fin m → Fin n → ℚ) (lower : Fin m → ℚ)
-    (cert : DiskCovering.GramDomination.Certificate n rank)
-    (hcheck : DiskCovering.GramDomination.check
+    (cert : Energy.Graph.GramDomination.Certificate n rank)
+    (hcheck : Energy.Graph.GramDomination.check
       (fun i j => ∑ e, lower e*freq e i*freq e j) cert = true)
     (v : Fin n → ℝ) :
     0 ≤ ∑ e, (lower e : ℝ) *
       (phase (fun i => (freq e i : ℝ)) v)^2 := by
-  have h := DiskCovering.GramDomination.check_sound
+  have h := Energy.Graph.GramDomination.check_sound
     (fun i j => ∑ e, lower e*freq e i*freq e j) cert hcheck v
-  have hid := DiskCovering.GramDomination.quad_gram_identity
+  have hid := Energy.Graph.GramDomination.quad_gram_identity
     (fun i j => ((∑ e, lower e*freq e i*freq e j : ℚ) : ℝ))
     (fun e i => (freq e i : ℝ)) (fun e => (lower e : ℝ))
     (by intro i j; simp only [Rat.cast_sum, Rat.cast_mul]) v
@@ -155,4 +155,4 @@ theorem radius_sq_le_network
   exact (full_domain_minimum freq weight g₀ g hg₀ hg hcurvature hstationary).trans hnetwork
 
 end
-end DiskCovering.N12.Candidate
+end DiskCovering.N12.Lower.Candidate

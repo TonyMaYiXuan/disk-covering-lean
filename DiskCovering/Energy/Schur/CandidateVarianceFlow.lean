@@ -12,7 +12,10 @@ difference rows describe the two components of the test rods in the
 anchor frame. The length rows describe squared lengths in an actual
 simplex chart. Their continuous identities are explicit at the consumer.
 -/
-namespace DiskCovering.CandidateVarianceFlow
+namespace DiskCovering.Energy.Schur.CandidateVarianceFlow
+open DiskCovering.Energy.Harmonic (harmonic_variance_lower_bound targetVarianceGap weightedRodLength)
+open DiskCovering.Energy.Graph (divergence scalarDivergence weightedEnergy weightedForce)
+open Geometry.Basic (length vsmul vsub)
 
 open scoped BigOperators
 
@@ -106,13 +109,13 @@ def VarianceCertificate.entry {B m : ℕ} (c : VarianceCertificate B m)
 def VarianceCertificate.check {B m : ℕ} (c : VarianceCertificate B m) (w : Fin m → ℚ) :
     Bool :=
   decide (0 < c.radius ∧ 0 < c.scale) &&
-  Exact.HermitianSchur.checkSymmetricInt c.lower &&
+  DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt c.lower &&
   Finset.univ.checkAll fun i =>
     Finset.univ.checkAll fun j =>
       decide ((c.lower i j : ℚ) ≤ (c.scale : ℚ) * c.entry w i j)
 
 theorem matrix_nonneg_of_lower {B : ℕ} {lower : Fin B → Fin B → ℤ}
-    (h : Exact.HermitianSchur.checkSymmetricInt lower = true)
+    (h : DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt lower = true)
     {M : Fin B → Fin B → ℝ} {scale : ℝ} (hs : 0 < scale)
     (he : ∀ i j, (lower i j : ℝ) ≤ scale * M i j)
     (x : Fin B → ℝ) (hx : ∀ i, 0 ≤ x i) :
@@ -121,7 +124,7 @@ theorem matrix_nonneg_of_lower {B : ℕ} {lower : Fin B → Fin B → ℤ}
     Finset.sum_le_sum (s := (Finset.univ : Finset (Fin B))) (fun j _ =>
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (he i j) (hx i)) (hx j)))
   simp_rw [mul_assoc, ← Finset.mul_sum] at hcomp
-  have hp := Exact.HermitianSchur.checkSymmetricInt_sound lower h x
+  have hp := DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt_sound lower h x
   simp only [mul_assoc] at hp
   have hn := nonneg_of_mul_nonneg_right (hp.trans hcomp) hs
   simpa only [mul_assoc] using hn
@@ -248,7 +251,7 @@ provided by the actual root and chart identities of the consumer. -/
 theorem lower_bound_at_radius {n B m : ℕ} {flow : Flow n B m}
     (hflow : flow.check = true) (D : SparseRows m B) {r strength ρ scale : ℝ}
     (hr : 0 < r) {matrix : Fin B → Fin B → ℤ}
-    (hform : Exact.HermitianSchur.checkSymmetricInt matrix = true) (hscale : 0 < scale)
+    (hform : DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt matrix = true) (hscale : 0 < scale)
     (hentry : ∀ i j, (matrix i j : ℝ) ≤ scale * entryAt D flow.weight r strength i j)
     (chart : Fin B → ℝ) (hchart : ∀ i, 0 ≤ chart i) (hsum : ∑ i, chart i = 1)
     (a z : Fin n → Point) (x : Fin B → Point)
@@ -277,4 +280,4 @@ example : sampleFlow.check = true := by decide +kernel
 
 example : sampleVariance.check sampleFlow.weight = true := by decide +kernel
 
-end DiskCovering.CandidateVarianceFlow
+end DiskCovering.Energy.Schur.CandidateVarianceFlow

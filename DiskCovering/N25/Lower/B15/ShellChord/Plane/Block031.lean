@@ -5,14 +5,15 @@ public import DiskCovering.N25.Lower.B15.ShellChord.Plane.Angles
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.ShellChord.Plane.Block031
+namespace DiskCovering.N25.Lower.B15.ShellChord.Plane.Block031
+open DiskCovering.Geometry.Basic (dot sqNorm vsub)
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
 section
@@ -76,60 +77,60 @@ theorem row1320 : (-30438071/50000000)*((point P domain 0).1) + (39667667/500000
 
 omit domain in
 theorem row1348 (_domain : P.Profile [0] none) : 14*(P.X 0) + 16*(P.arc 0) + -1*(radiusAt P 0) ≤ (-18837/500000) := by
-  have z := shell_plane P 0 false _ (Radial.row_checked ⟨5,by decide⟩) (by decide)
+  have z := shell_plane P 0 false _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨5,by decide⟩) (by decide)
   change (((18837/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 0+((14 : ℚ) : ℝ)*P.X 0≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 omit domain in
 theorem row1352 (_domain : P.Profile [0] none) : 3*(P.X 0) + 24*(P.arc 0) + -1*(radiusAt P 0) ≤ (45681/1000000) := by
-  have z := shell_plane P 0 false _ (Radial.row_checked ⟨9,by decide⟩) (by decide)
+  have z := shell_plane P 0 false _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨9,by decide⟩) (by decide)
   change (((-45681/1000000) : ℚ) : ℝ)+((24 : ℚ) : ℝ)*P.arc 0+((3 : ℚ) : ℝ)*P.X 0≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 omit domain in
 theorem row1353 (_domain : P.Profile [0] none) : 7*(P.X 0) + 24*(P.arc 0) + -1*(radiusAt P 0) ≤ (76147/500000) := by
-  have z := shell_plane P 0 false _ (Radial.row_checked ⟨10,by decide⟩) (by decide)
+  have z := shell_plane P 0 false _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨10,by decide⟩) (by decide)
   change (((-76147/500000) : ℚ) : ℝ)+((24 : ℚ) : ℝ)*P.arc 0+((7 : ℚ) : ℝ)*P.X 0≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 omit domain in
 theorem row1354 (_domain : P.Profile [0] none) : 14*(P.X 0) + 24*(P.arc 0) + -1*(radiusAt P 0) ≤ (28419/62500) := by
-  have z := shell_plane P 0 false _ (Radial.row_checked ⟨11,by decide⟩) (by decide)
+  have z := shell_plane P 0 false _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨11,by decide⟩) (by decide)
   change (((-28419/62500) : ℚ) : ℝ)+((24 : ℚ) : ℝ)*P.arc 0+((14 : ℚ) : ℝ)*P.X 0≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 omit domain in
 theorem row1358 (_domain : P.Profile [0] none) : 3*(P.X 0) + 35*(P.arc 0) + -1*(radiusAt P 0) ≤ (830607/1000000) := by
-  have z := shell_plane P 0 false _ (Radial.row_checked ⟨15,by decide⟩) (by decide)
+  have z := shell_plane P 0 false _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨15,by decide⟩) (by decide)
   change (((-830607/1000000) : ℚ) : ℝ)+((35 : ℚ) : ℝ)*P.arc 0+((3 : ℚ) : ℝ)*P.X 0≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 omit domain in
 theorem row1359 (_domain : P.Profile [0] none) : 7*(P.X 0) + 35*(P.arc 0) + -1*(radiusAt P 0) ≤ (116077/125000) := by
-  have z := shell_plane P 0 false _ (Radial.row_checked ⟨16,by decide⟩) (by decide)
+  have z := shell_plane P 0 false _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨16,by decide⟩) (by decide)
   change (((-116077/125000) : ℚ) : ℝ)+((35 : ℚ) : ℝ)*P.arc 0+((7 : ℚ) : ℝ)*P.X 0≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 omit domain in
 theorem row1360 (_domain : P.Profile [0] none) : 14*(P.X 0) + 35*(P.arc 0) + -1*(radiusAt P 0) ≤ (1209429/1000000) := by
-  have z := shell_plane P 0 false _ (Radial.row_checked ⟨17,by decide⟩) (by decide)
+  have z := shell_plane P 0 false _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨17,by decide⟩) (by decide)
   change (((-1209429/1000000) : ℚ) : ℝ)+((35 : ℚ) : ℝ)*P.arc 0+((14 : ℚ) : ℝ)*P.X 0≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 omit domain in
 theorem row1379 (_domain : P.Profile [0] none) : 24*(P.Y 7) + 9*(P.arc 7) + -1*(radiusAt P 0) ≤ (260857/1000000) := by
-  have z := shell_plane P 0 true _ (Radial.row_checked ⟨3,by decide⟩) (by decide)
+  have z := shell_plane P 0 true _ (DiskCovering.N25.Lower.B15.ShellChord.Plane.Radial.row_checked ⟨3,by decide⟩) (by decide)
   change (((-260857/1000000) : ℚ) : ℝ)+((9 : ℚ) : ℝ)*P.arc 7+((24 : ℚ) : ℝ)*P.Y 7≤radiusAt P 0 at z
   push_cast at z
   linarith only [z]
 
 end
 
-end DiskCovering.N25.B15.ShellChord.Plane.Block031
+end DiskCovering.N25.Lower.B15.ShellChord.Plane.Block031

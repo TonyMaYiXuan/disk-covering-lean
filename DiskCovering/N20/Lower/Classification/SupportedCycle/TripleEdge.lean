@@ -9,16 +9,18 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Edges
 /-! Nondegeneracy of actual common Voronoi cells, including an edge first
 encountered at a three-owner vertex. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 /-- A three-owner vertex has a nearby strictly interior point on the same
 pair bisector with exactly the two selected owners. -/
 theorem triple_tie_has_nearby_two_owner_point {m : ℕ}
     (centers : Fin m → Point)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -28,7 +30,7 @@ theorem triple_tie_has_nearby_two_owner_point {m : ℕ}
     (hkp : VoronoiCell centers k p) :
     ∃ q, q ≠ p ∧ sqNorm q < 1 ∧ VoronoiCell centers i q ∧ VoronoiCell centers j q ∧
       ∀ l, VoronoiCell centers l q → l = i ∨ l = j :=
-  @UnitDiskVoronoi.triple_tie_has_nearby_two_owner_point m centers hnoThree hnoFour hnoBoundary
+  @Geometry.UnitDiskVoronoi.triple_tie_has_nearby_two_owner_point m centers hnoThree hnoFour hnoBoundary
     i j k hij hjk hik p hip hjp hkp
 
 /-- Every actual adjacent pair has a nontrivial common Voronoi segment.
@@ -38,7 +40,7 @@ theorem actual_pair_cell_nontrivial {m : ℕ}
     (centers : Fin m → Point) (hinj : Function.Injective centers)
     (hcenters : ∀ i, inUnitDisk (centers i))
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -47,7 +49,7 @@ theorem actual_pair_cell_nontrivial {m : ℕ}
     (hne : ∃ p, VoronoiCell centers i p ∧ VoronoiCell centers j p) :
     ∃ p q, p ≠ q ∧ VoronoiCell centers i p ∧ VoronoiCell centers j p ∧
       VoronoiCell centers i q ∧ VoronoiCell centers j q :=
-  @UnitDiskVoronoi.actual_pair_cell_nontrivial m centers hinj hcenters hnoThree hnoFour
+  @Geometry.UnitDiskVoronoi.actual_pair_cell_nontrivial m centers hinj hcenters hnoThree hnoFour
     hnoBoundary i j hij hne
 
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

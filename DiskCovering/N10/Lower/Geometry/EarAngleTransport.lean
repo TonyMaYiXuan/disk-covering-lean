@@ -12,10 +12,12 @@ Gram, central-radius or central-angle-sum field; those are consequences of
 the same genuine central Voronoi fan and normalized covering.
 -/
 
-namespace DiskCovering.EarAngleTransport
+namespace DiskCovering.N10.Lower.Geometry.EarAngleTransport
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialFanAngles
-open RadialNormalization FiniteWheelArea FiniteEarArea WheelTriangleGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N10.Lower.Geometry.UnitDiskVoronoi.RadialFanAngles
+open DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.Wheel.FiniteWheelArea DiskCovering.N10.Lower.Energy.FiniteEarArea DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 open scoped BigOperators
 noncomputable section
 
@@ -93,4 +95,4 @@ theorem toEarGeometry {n q e : ℕ} {centers : Fin n → Point} {central : Fin n
     exact le_antisymm (hc.1.2 _) (hc.2.2.2 _)
 
 end
-end DiskCovering.EarAngleTransport
+end DiskCovering.N10.Lower.Geometry.EarAngleTransport

@@ -12,12 +12,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreBoundaryBinding
 /-! The budget uses the supported core's original owner, face and witness
 indices. Casting the boundary size changes no actual owner index. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -124,4 +125,4 @@ theorem TwoCoreSupportedCycle.actual_F_twelve_sevenths {ρ : ℝ} {s : TwoCoreIn
     (twoCore_price_twelve_sevenths ρ s) i
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

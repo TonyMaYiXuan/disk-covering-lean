@@ -5,10 +5,13 @@ meta import DiskCovering.N26.Lower.Minimality.PhysicalFans
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.PhysicalChart
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
-open CentralRootBlock TwoLayerBoundaryCount LocalStars OwnerCuts PhysicalFans
-open Residual Residual.FanTopology
+namespace DiskCovering.N26.Lower.Minimality.PhysicalChart
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Minimality.LocalStars DiskCovering.N26.Lower.Minimality.OwnerCuts DiskCovering.N26.Lower.Minimality.PhysicalFans
+open DiskCovering.N26.Lower.Residual Residual.FanTopology
 open scoped Classical
 noncomputable section
 
@@ -47,13 +50,13 @@ def Placement.row (p : Placement) (k : ℕ) (t : Face) : Face :=
 actual dihedral placement. Each paid face is then an original face. -/
 def fits (k : ℕ) (p : Placement) (available query : Faces) : Bool :=
   let placed := query.map (p.row k)
-  FoldChart.checked (15+k) placed && placed.all (covered available)
+  DiskCovering.N26.Lower.Minimality.FoldChart.checked (15+k) placed && placed.all (covered available)
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary) (hb : D.B=15)
   (full : originalBlock A.root=interiorSites D.center)
 
 def physical (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : fits A.rim.size p (rows D A hb full) q=true) :
-    { t : B15Physical.Chart D q // t.reverse=p.reverse ∧ t.site=place D A hb ∘ p.rename A.rim.size } := by
+    { t : B15.Physical.Residual.B15Physical.Chart D q // t.reverse=p.reverse ∧ t.site=place D A hb ∘ p.rename A.rim.size } := by
   let k := A.rim.size
   let orig := place D A hb
   let site := orig ∘ p.rename k
@@ -61,7 +64,7 @@ def physical (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : fits A.ri
   let u := q.map (p.row k)
   obtain ⟨checks,seen⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨nds,bounds⟩ := Bool.and_eq_true_iff.mp checks
-  have distinct : (u.map FoldChart.ids).Nodup := of_decide_eq_true nds
+  have distinct : (u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids).Nodup := of_decide_eq_true nds
   have ij (j : Fin q.length) : p.row k q[j]∈u := List.mem_map.mpr ⟨q[j],List.getElem_mem j.isLt,rfl⟩
   have actual (j : Fin q.length) : trueRow D orig (p.row k q[j]) :=
     covered_sound D A hb full hR (List.all_eq_true.mp seen _ (ij j))
@@ -69,27 +72,27 @@ def physical (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : fits A.ri
   have shp (j : Fin q.length) :
       (F j).val={orig (p.row k q[j]).a,orig (p.row k q[j]).b,orig (p.row k q[j]).c} ∧
         (orig (p.row k q[j]).a,orig (p.row k q[j]).b)∈
-          VoronoiFaceOrientation.directedEdges (VoronoiFaceOrientation.positiveTriangle (F j)) :=
+          DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directedEdges (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.positiveTriangle (F j)) :=
     (actual j).choose_spec
-  have shape (j : Fin q.length) : (FoldChart.ids (p.row k q[j])).image orig=(F j).val := by
-    rw [(shp j).1]; simp [FoldChart.ids]
+  have shape (j : Fin q.length) : (DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j])).image orig=(F j).val := by
+    rw [(shp j).1]; simp [DiskCovering.N26.Lower.Minimality.FoldChart.ids]
   have injF : Function.Injective F := by
-    have bound (j : Fin q.length) {v : ℕ} (mem : v∈FoldChart.ids (p.row k q[j])) : v<15+k := by
+    have bound (j : Fin q.length) {v : ℕ} (mem : v∈DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j])) : v<15+k := by
       obtain ⟨a,b,c⟩ := of_decide_eq_true (List.all_eq_true.mp bounds _ (ij j))
-      simp only [FoldChart.ids,Finset.mem_insert,Finset.mem_singleton] at mem
+      simp only [DiskCovering.N26.Lower.Minimality.FoldChart.ids,Finset.mem_insert,Finset.mem_singleton] at mem
       rcases mem with rfl|rfl|rfl <;> assumption
     have contain (i j : Fin q.length) (e : F i=F j) :
-        FoldChart.ids (p.row k q[i])⊆FoldChart.ids (p.row k q[j]) := by
+        DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[i])⊆DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j]) := by
       intro v hv
-      have m : orig v∈(FoldChart.ids (p.row k q[j])).image orig :=
+      have m : orig v∈(DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j])).image orig :=
         (shape j).symm ▸ e ▸ (shape i ▸ Finset.mem_image_of_mem orig hv)
       obtain ⟨w,hw,hv'⟩ := Finset.mem_image.mp m
       exact place_injective D A hb (bound j hw) (bound i hv) hv' ▸ hw
     intro i j e
     have eq := Finset.Subset.antisymm (contain i j e) (contain j i e.symm)
-    have hi : i.val<(u.map FoldChart.ids).length := by simp [u]
-    have hj : j.val<(u.map FoldChart.ids).length := by simp [u]
-    have same : (u.map FoldChart.ids)[i.val]'hi=(u.map FoldChart.ids)[j.val]'hj := by simpa [u] using eq
+    have hi : i.val<(u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids).length := by simp [u]
+    have hj : j.val<(u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids).length := by simp [u]
+    have same : (u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids)[i.val]'hi=(u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids)[j.val]'hj := by simpa [u] using eq
     exact Fin.ext (distinct.getElem_inj_iff.mp same)
   refine ⟨⟨p.reverse,arc,?_,site,?_,F,injF,?_⟩,rfl,rfl⟩
   · cases rev : p.reverse with
@@ -99,14 +102,14 @@ def physical (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : fits A.ri
         D.boundary.next (finCongr hb.symm (shift p.ownerOrigin p.reverse i))
       have step : shift p.ownerOrigin false (finRotate 15 i)=finRotate 15 (shift p.ownerOrigin false i) :=
         (circular p.ownerOrigin false) i
-      rw [rev,step,OwnerCuts.next D hb]
+      rw [rev,step,DiskCovering.N26.Lower.Minimality.OwnerCuts.next D hb]
     | true =>
       intro i
       change D.boundary.next (finCongr hb.symm (shift p.ownerOrigin p.reverse (finRotate 15 i)))=
         finCongr hb.symm (shift p.ownerOrigin p.reverse i)
       have step : finRotate 15 (shift p.ownerOrigin true (finRotate 15 i))=shift p.ownerOrigin true i :=
         (circular p.ownerOrigin true) i
-      rw [rev,←OwnerCuts.next D hb,step]
+      rw [rev,←DiskCovering.N26.Lower.Minimality.OwnerCuts.next D hb,step]
   · intro i
     change place D A hb (p.rename k i.val)=_
     have h : residue i.val=i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
@@ -119,18 +122,18 @@ def physical (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : fits A.ri
     | false =>
       simp only [Placement.row,rev,Bool.false_eq_true,ite_false] at sh edge
       change (F j).val={site q[j].a,site q[j].b,site q[j].c} at sh
-      have diff := FullRim.triple_ne (F j) sh
+      have diff := DiskCovering.N26.Lower.Minimality.FullRim.triple_ne (F j) sh
       exact oriented_of_edge D.normalizedCover false site q[j] (F j) diff.1 diff.2.1 diff.2.2
         (by rw [sh]; simp) edge
     | true =>
       simp only [Placement.row,rev,ite_true] at sh edge
       change (F j).val={site q[j].b,site q[j].a,site q[j].c} at sh
-      have diff := FullRim.triple_ne (F j) sh
+      have diff := DiskCovering.N26.Lower.Minimality.FullRim.triple_ne (F j) sh
       exact oriented_of_edge D.normalizedCover true site q[j] (F j) diff.1.symm diff.2.2 diff.2.1
         (by rw [sh]; simp) edge
 
 def chart (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : fits A.rim.size p (rows D A hb full) q=true) :
-    B15Physical.Chart D q := (physical D A hb full hR p q ok).val
+    B15.Physical.Residual.B15Physical.Chart D q := (physical D A hb full hR p q ok).val
 
 theorem chart_labels (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : fits A.rim.size p (rows D A hb full) q=true) :
     (chart D A hb full hR p q ok).reverse=p.reverse ∧
@@ -138,8 +141,8 @@ theorem chart_labels (hR : R≤workingUpper) (p : Placement) (q : Faces) (ok : f
   (physical D A hb full hR p q ok).prop
 
 theorem excludes (hR : R≤workingUpper) (hm : D.m=26) (p : Placement) (q : Faces)
-    (listed : q∈B15Physical.physicalFaces) (ok : fits A.rim.size p (rows D A hb full) q=true) : False :=
-  B15Physical.physical_excludes listed (chart D A hb full hR p q ok) hm hb hR
+    (listed : q∈B15.Physical.Residual.B15Physical.physicalFaces) (ok : fits A.rim.size p (rows D A hb full) q=true) : False :=
+  B15.Physical.Residual.B15Physical.physical_excludes listed (chart D A hb full hR p q ok) hm hb hR
 
 end
-end DiskCovering.N26.Minimality.PhysicalChart
+end DiskCovering.N26.Lower.Minimality.PhysicalChart

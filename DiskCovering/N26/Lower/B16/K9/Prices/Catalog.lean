@@ -5,17 +5,19 @@ public import DiskCovering.N26.Lower.B16.K9.Prices.Blocks.Block001
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NinePrices
-open Classification Classification.Uniform Classification.ActualCentral B16Ring Candidate
-open CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.K9.Prices.Residual.B16NinePrices
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral Ring.Residual.B16Ring DiskCovering.N26.Lower.Candidate
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 structure Block where
-  code : CompactData.Payload
+  code : Exact.Certificate.CompactStream.Payload
   accept : checked code=true
 
 def blocks : List Block := [
-  ⟨Block000.code,Block000.accepted⟩,
-  ⟨Block001.code,Block001.accepted⟩]
+  ⟨Blocks.Residual.B16NinePrices.Block000.code,Blocks.Residual.B16NinePrices.Block000.accepted⟩,
+  ⟨Blocks.Residual.B16NinePrices.Block001.code,Blocks.Residual.B16NinePrices.Block001.accepted⟩]
 
 def catalog := blocks.flatMap (fun b => entries b.code)
 
@@ -37,4 +39,4 @@ theorem without_caps {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.
     ∀e∈catalog, 0∈e.caps → e.word=word D A hb cut → e.central≠centralCode D A hb cut :=
   fun e h m w c => uncapped D A hb full none cut small cap e (accepted h) m w c
 
-end DiskCovering.N26.Residual.B16NinePrices
+end DiskCovering.N26.Lower.B16.K9.Prices.Residual.B16NinePrices

@@ -14,10 +14,11 @@ case is a sum of two signed products. All scalar quantities below are tied to
 the actual point p and actual unit-circle endpoints, not supplied angles.
 -/
 
-namespace DiskCovering.UnitArcView
+namespace DiskCovering.Geometry.Wheel.UnitArcView
+open DiskCovering.Geometry.Basic (cross dot dot_comm dot_le_length_mul length length_nonneg length_sq sqNorm vsub)
 
-open PolarChordDistance RelativeBoundaryAngle WheelTriangleGeometry
-open VectorAngle TwoDiskViewCalculus TwoDiskArcCalculus
+open DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry
+open Basic.VectorAngle DiskCovering.Geometry.Wheel.TwoDiskViewCalculus DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
 noncomputable section
 
 def arcView (p : Point) (Q theta : ℝ) : ℝ :=
@@ -248,4 +249,4 @@ theorem height_le_length_of_view {p : Point} {Q theta r : ℝ}
   linarith
 
 end
-end DiskCovering.UnitArcView
+end DiskCovering.Geometry.Wheel.UnitArcView

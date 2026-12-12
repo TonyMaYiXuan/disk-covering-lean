@@ -2,8 +2,8 @@ module
 
 public import DiskCovering.N27.Lower.Classification.SecondSupportPrice
 meta import DiskCovering.N27.Lower.Classification.SecondSupportPrice
-public import DiskCovering.N27.Lower.Classification.BoundarySupportOrder
-meta import DiskCovering.N27.Lower.Classification.BoundarySupportOrder
+public import DiskCovering.N27.Lower.Classification.Bundle02
+meta import DiskCovering.N27.Lower.Classification.Bundle02
 
 @[expose] public section
 
@@ -12,9 +12,9 @@ meta import DiskCovering.N27.Lower.Classification.BoundarySupportOrder
 physical owners and M counts owners used at least twice. Both prices charge
 the same owners. The finite gate is over 11×11 count pairs, not over a
 selected set of support words. -/
-namespace DiskCovering.N27.Classification.SupportPatternBounds
+namespace DiskCovering.N27.Lower.Classification.SupportPatternBounds
 
-open SupportAccounting CentralPatchBoundary
+open DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 open scoped BigOperators
 
 def Parent (b k : ℕ) : Prop :=
@@ -75,15 +75,15 @@ noncomputable section
 theorem used_eq_size_of_no_repeat {k b : ℕ} (s : Fin k → Fin b)
     (h : (repeated s).card = 0) : (used s).card = k := by
   classical
-  have hlocal (o : Fin b) (ho : o ∈ used s) : SupportAccounting.multiplicity s o = 1 := by
+  have hlocal (o : Fin b) (ho : o ∈ used s) : DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o = 1 := by
     have hp := multiplicity_pos s ho
-    have hn : ¬2 ≤ SupportAccounting.multiplicity s o := by
+    have hn : ¬2 ≤ DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o := by
       intro hm
       have hmem : o ∈ repeated s := Finset.mem_filter.mpr ⟨ho,hm⟩
       have hpos := Finset.card_pos.mpr ⟨o,hmem⟩
       omega
     omega
-  have he : (∑ o ∈ used s, SupportAccounting.multiplicity s o) = (used s).card := by
+  have he : (∑ o ∈ used s, DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o) = (used s).card := by
     calc
       _ = ∑ _o ∈ used s, 1 := Finset.sum_congr rfl hlocal
       _ = _ := by simp
@@ -97,8 +97,8 @@ theorem counts_equiv {k b c : ℕ} (s : Fin k → Fin b) (e : Fin b ≃ Fin c) :
   have hu : used (fun i => e (s i)) = (used s).image e := by
     simp only [used,Finset.image_image]
     rfl
-  have hm (o : Fin b) : SupportAccounting.multiplicity (fun i => e (s i)) (e o) = SupportAccounting.multiplicity s o := by
-    unfold SupportAccounting.multiplicity
+  have hm (o : Fin b) : DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity (fun i => e (s i)) (e o) = DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o := by
+    unfold DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity
     congr 1
     ext i
     simp only [Finset.mem_filter,Finset.mem_univ,true_and,e.injective.eq_iff]
@@ -117,42 +117,42 @@ theorem counts_equiv {k b c : ℕ} (s : Fin k → Fin b) (e : Fin b ≃ Fin c) :
   exact ⟨rfl,rfl⟩
 
 def exactMultiplicity {k b : ℕ} (s : Fin k → Fin b) (a : ℕ) : Finset (Fin b) :=
-  (used s).filter (fun o => SupportAccounting.multiplicity s o = a)
+  (used s).filter (fun o => DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o = a)
 
 /-- At most one unit of excess above the first two occurrences remains.
 This gives the complete histogram, including a possible unique triple. -/
 theorem histogram_of_excess {k b : ℕ} (s : Fin k → Fin b)
     (hsmall : k ≤ (used s).card+(repeated s).card+1) :
-    (∀ o ∈ used s, SupportAccounting.multiplicity s o ≤ 3) ∧
+    (∀ o ∈ used s, DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o ≤ 3) ∧
     (exactMultiplicity s 1).card = (used s).card-(repeated s).card ∧
     (exactMultiplicity s 2).card = (repeated s).card-
       (k-(used s).card-(repeated s).card) ∧
     (exactMultiplicity s 3).card = k-(used s).card-(repeated s).card := by
   classical
-  have hrep : (∑ o ∈ used s, if 2 ≤ SupportAccounting.multiplicity s o then 1 else 0) =
+  have hrep : (∑ o ∈ used s, if 2 ≤ DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o then 1 else 0) =
       (repeated s).card := by
     rw [← Finset.sum_filter]
     simp [repeated]
   have hsum : k = (used s).card+(repeated s).card+
-      ∑ o ∈ used s, (SupportAccounting.multiplicity s o-2) := by
+      ∑ o ∈ used s, (DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o-2) := by
     calc
-      k = ∑ o ∈ used s, SupportAccounting.multiplicity s o := (multiplicity_sum s).symm
-      _ = ∑ o ∈ used s, (1+(if 2 ≤ SupportAccounting.multiplicity s o then 1 else 0)+
-          (SupportAccounting.multiplicity s o-2)) := by
+      k = ∑ o ∈ used s, DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o := (multiplicity_sum s).symm
+      _ = ∑ o ∈ used s, (1+(if 2 ≤ DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o then 1 else 0)+
+          (DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o-2)) := by
         apply Finset.sum_congr rfl
         intro o ho
         have hp := multiplicity_pos s ho
         split_ifs <;> omega
       _ = _ := by simp only [Finset.sum_add_distrib,hrep]; simp
-  have hex : (∑ o ∈ used s, (SupportAccounting.multiplicity s o-2)) ≤ 1 := by omega
-  have hthree (o : Fin b) (ho : o ∈ used s) : SupportAccounting.multiplicity s o ≤ 3 := by
+  have hex : (∑ o ∈ used s, (DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o-2)) ≤ 1 := by omega
+  have hthree (o : Fin b) (ho : o ∈ used s) : DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o ≤ 3 := by
     have hle := Finset.single_le_sum (fun x (_hx : x ∈ used s) =>
-      Nat.zero_le (SupportAccounting.multiplicity s x-2)) ho
+      Nat.zero_le (DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s x-2)) ho
     omega
-  have hsum3 : (∑ o ∈ used s, (SupportAccounting.multiplicity s o-2)) =
+  have hsum3 : (∑ o ∈ used s, (DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o-2)) =
       (exactMultiplicity s 3).card := by
     calc
-      _ = ∑ o ∈ used s, if SupportAccounting.multiplicity s o = 3 then 1 else 0 := by
+      _ = ∑ o ∈ used s, if DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o = 3 then 1 else 0 := by
         apply Finset.sum_congr rfl
         intro o ho
         have hp := multiplicity_pos s ho
@@ -161,8 +161,8 @@ theorem histogram_of_excess {k b : ℕ} (s : Fin k → Fin b)
       _ = _ := by rw [← Finset.sum_filter]; simp [exactMultiplicity]
   have hsum1 : (exactMultiplicity s 1).card+(repeated s).card = (used s).card := by
     have hl : (∑ o ∈ used s,
-        ((if SupportAccounting.multiplicity s o = 1 then 1 else 0)+
-          (if 2 ≤ SupportAccounting.multiplicity s o then 1 else 0))) = (used s).card := by
+        ((if DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o = 1 then 1 else 0)+
+          (if 2 ≤ DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o then 1 else 0))) = (used s).card := by
       calc
         _ = ∑ _o ∈ used s, 1 := by
           apply Finset.sum_congr rfl
@@ -175,9 +175,9 @@ theorem histogram_of_excess {k b : ℕ} (s : Fin k → Fin b)
   have hsum2 : (exactMultiplicity s 2).card+(exactMultiplicity s 3).card =
       (repeated s).card := by
     have hl : (∑ o ∈ used s,
-        ((if SupportAccounting.multiplicity s o = 2 then 1 else 0)+
-          (if SupportAccounting.multiplicity s o = 3 then 1 else 0))) =
-        ∑ o ∈ used s, if 2 ≤ SupportAccounting.multiplicity s o then 1 else 0 := by
+        ((if DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o = 2 then 1 else 0)+
+          (if DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o = 3 then 1 else 0))) =
+        ∑ o ∈ used s, if 2 ≤ DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity s o then 1 else 0 := by
       apply Finset.sum_congr rfl
       intro o ho
       have hp := multiplicity_pos s ho
@@ -222,7 +222,7 @@ theorem actual_cycle_counts (hp : Parent C.owners.card D.size) :
   exact actual_counts C D hp
 
 theorem actual_cycle_histogram (hp : Parent C.owners.card D.size) :
-    (∀ o ∈ used (C.supportCycleIndex D), SupportAccounting.multiplicity (C.supportCycleIndex D) o ≤ 3) ∧
+    (∀ o ∈ used (C.supportCycleIndex D), DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity (C.supportCycleIndex D) o ≤ 3) ∧
     (exactMultiplicity (C.supportCycleIndex D) 1).card =
       (used (C.supportCycleIndex D)).card-(repeated (C.supportCycleIndex D)).card ∧
     (exactMultiplicity (C.supportCycleIndex D) 2).card =
@@ -236,4 +236,4 @@ theorem actual_cycle_histogram (hp : Parent C.owners.card D.size) :
 
 
 end
-end DiskCovering.N27.Classification.SupportPatternBounds
+end DiskCovering.N27.Lower.Classification.SupportPatternBounds

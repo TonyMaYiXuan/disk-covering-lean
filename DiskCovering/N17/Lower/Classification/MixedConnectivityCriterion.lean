@@ -13,11 +13,12 @@ this component to every mixed face at that site.  The actual Hamiltonian
 inner ring joins these local components.  Neither an outer-ear deletion nor
 an assumed annular topology is used. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteLinkIncidence
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkIncidence
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 
 noncomputable section
@@ -67,6 +68,7 @@ private theorem sym2_at_vertex {V : Type*} (v : V) (e : Sym2 V) (he : v ∈ e) :
   · exact ⟨x,Sym2.eq_swap⟩
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -80,7 +82,7 @@ theorem mixed_pair_card_one {u v : Fin 17} (hu : G.InnerSite u)
   apply Finset.card_eq_one.mpr
   refine ⟨f,?_⟩
   ext g
-  simp only [PreparedCover.mixedEdgeFaces,Finset.mem_filter,Finset.mem_univ,
+  simp only [DiskCovering.N17.Lower.Classification.PreparedCover.mixedEdgeFaces,Finset.mem_filter,Finset.mem_univ,
     true_and,Finset.mem_singleton]
   constructor
   · intro hg
@@ -120,7 +122,7 @@ private theorem support_index_at_vertex (i j : Fin S.cycle.length) (a : Fin 17)
 
 /-- The only BII faces through an inner ring site are its two selected
 support faces; the statement identifies the original faces themselves. -/
-theorem mixed_inner_pair_at_vertex_of_check (hcheck : Kernel6Certificate.check = true) (i : Fin S.cycle.length) (a : Fin 17)
+theorem mixed_inner_pair_at_vertex_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) (i : Fin S.cycle.length) (a : Fin 17)
     (ha : G.InnerSite a) (hne : S.cycle.vertex i ≠ a)
     (f : G.MixedFace) (hif : S.cycle.vertex i ∈ f.val.val) (haf : a ∈ f.val.val) :
     f.val = S.supportFace ((finRotate S.cycle.length).symm i) ∨
@@ -138,7 +140,7 @@ private theorem cycle_edge_ne (i : Fin S.cycle.length) :
 
 /-- Exactly the incoming and outgoing core edges have one local mixed
 face at this inner site.  All other used local columns have two faces. -/
-theorem mixed_boundary_edges_at_inner_of_check (hcheck : Kernel6Certificate.check = true) (i : Fin S.cycle.length)
+theorem mixed_boundary_edges_at_inner_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) (i : Fin S.cycle.length)
     (e : Sym2 (Fin 17)) (he : S.cycle.vertex i ∈ e) :
     ((G.mixedEdgeFaces e).card = 1 ↔
       e = s(S.cycle.vertex ((finRotate S.cycle.length).symm i),S.cycle.vertex i) ∨
@@ -177,7 +179,7 @@ theorem mixed_boundary_edges_at_inner_of_check (hcheck : Kernel6Certificate.chec
         ⟨S.cycle_edge_ne i,S.first_mem i,S.second_mem i⟩⟩
 
 /-- The endpoint path keeps the same inner vertex on every shared edge. -/
-theorem support_ends_local_reachable_of_check (hcheck : Kernel6Certificate.check = true)
+theorem support_ends_local_reachable_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true)
     (i : Fin S.cycle.length) :
     (localFaceGraph (fun e : Sym2 (Fin 17) => S.cycle.vertex i ∈ e) G.mixedFaceEdge).Reachable
       (S.supportMixed ((finRotate S.cycle.length).symm i)) (S.supportMixed i) := by
@@ -201,7 +203,7 @@ theorem support_ends_local_reachable_of_check (hcheck : Kernel6Certificate.check
     (S.supportMixed j) (S.supportMixed i)
     (by simp [near,e₀]) (by simp [near,e₁]) h₀ h₁
     (fun f => by
-      simpa only [near,inc,PreparedCover.mixedFaceEdge] using f.val.local_edge_card v)
+      simpa only [near,inc,DiskCovering.N17.Lower.Classification.PreparedCover.mixedFaceEdge] using f.val.local_edge_card v)
     (by
       intro e he hfound
       obtain ⟨a,rfl⟩ := sym2_at_vertex v e he
@@ -209,8 +211,8 @@ theorem support_ends_local_reachable_of_check (hcheck : Kernel6Certificate.check
       have hn := ((G.mixedFaceEdge_pair f v a).mp hf).1
       have hc := S.mixed_pair_count_at_inner (S.vertex_inner i) hn ⟨f,hf⟩
       by_cases ha : G.InnerSite a
-      · exact Or.inl (by simpa only [PreparedCover.mixedEdgeFaces,ha,ite_true] using hc)
-      · exact Or.inr (by simpa only [PreparedCover.mixedEdgeFaces,ha,ite_false] using hc))
+      · exact Or.inl (by simpa only [DiskCovering.N17.Lower.Classification.PreparedCover.mixedEdgeFaces,ha,ite_true] using hc)
+      · exact Or.inr (by simpa only [DiskCovering.N17.Lower.Classification.PreparedCover.mixedEdgeFaces,ha,ite_false] using hc))
     (by
       intro e he
       exact S.mixed_boundary_edges_at_inner_of_check hcheck i e he)
@@ -245,7 +247,7 @@ theorem local_face_graph_le_mixed (i : Fin S.cycle.length) :
   exact ⟨hne,d,(G.mem_mixedIncident f d).mpr ⟨hfm.2.2,hfm.2.1⟩,
     (G.mem_mixedIncident g d).mpr ⟨hgm.2.2,hgm.2.1⟩⟩
 
-theorem support_ends_reachable_of_check (hcheck : Kernel6Certificate.check = true) (i : Fin S.cycle.length) :
+theorem support_ends_reachable_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) (i : Fin S.cycle.length) :
     G.mixedGraph.Reachable (S.supportMixed ((finRotate S.cycle.length).symm i))
       (S.supportMixed i) :=
   (S.support_ends_local_reachable_of_check hcheck i).mono (S.local_face_graph_le_mixed i)
@@ -254,7 +256,7 @@ theorem support_ends_reachable_of_check (hcheck : Kernel6Certificate.check = tru
 component of that site's outgoing support face.  The final propagation
 uses the full actual neighbor link, so an extra local component is not
 silently discarded. -/
-theorem mixed_at_inner_reachable_of_check (hcheck : Kernel6Certificate.check = true) (i : Fin S.cycle.length) (f : G.MixedFace)
+theorem mixed_at_inner_reachable_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) (i : Fin S.cycle.length) (f : G.MixedFace)
     (hif : S.cycle.vertex i ∈ f.val.val) :
     G.mixedGraph.Reachable (S.supportMixed i) f := by
   let v := S.cycle.vertex i
@@ -311,7 +313,7 @@ theorem mixed_at_inner_reachable_of_check (hcheck : Kernel6Certificate.check = t
 include S in
 /-- The complete original mixed-face graph is connected.  All faces,
 including zero-length fan transitions, are retained by this theorem. -/
-theorem mixedGraph_connected_of_check (hcheck : Kernel6Certificate.check = true) : G.mixedGraph.Connected := by
+theorem mixedGraph_connected_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) : G.mixedGraph.Connected := by
   let zero : Fin S.cycle.length := ⟨0,S.cycle.length_pos⟩
   have hstep (i : Fin S.cycle.length) :
       G.mixedGraph.Reachable (S.supportMixed i)
@@ -343,23 +345,24 @@ theorem mixedGraph_connected_of_check (hcheck : Kernel6Certificate.check = true)
 end SupportedCycle
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
-theorem mixedGraph_connected_of_check (hcheck : Kernel6Certificate.check = true) : G.mixedGraph.Connected := by
+theorem mixedGraph_connected_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) : G.mixedGraph.Connected := by
   obtain ⟨S⟩ := G.supported_cycle_exists
   exact S.mixedGraph_connected_of_check hcheck
 
 /-- A cyclic listing, assuming the six-site finite check, of every original mixed face, with
 exactly its original BI adjacencies and with no missing component. -/
-theorem mixed_cycle_exists_of_check (hcheck : Kernel6Certificate.check = true) :
+theorem mixed_cycle_exists_of_check (hcheck : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) :
     ∃ xs : List G.MixedFace, xs.Nodup ∧ xs.length = Fintype.card G.MixedFace ∧
       3 ≤ xs.length ∧ (∀ f, f ∈ xs) ∧
       ∀ f g, G.mixedGraph.Adj f g ↔
-        s(f,g) ∈ (DiskCovering.FiniteLinkOrder.cyclePairs xs).map
+        s(f,g) ∈ (DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map
           (fun fg => s(fg.1,fg.2)) :=
   G.mixed_complete_cycle (G.mixedGraph_connected_of_check hcheck)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

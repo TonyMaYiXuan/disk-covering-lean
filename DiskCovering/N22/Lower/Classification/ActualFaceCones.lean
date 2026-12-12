@@ -14,9 +14,10 @@ then identify the faces.  Thus no abstract embedding or angle-budget
 assumption is needed.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (dot vadd vsmul vsub)
 
-open UnitDiskVoronoi VectorAngle FiniteSectorPacking
+open Geometry.UnitDiskVoronoi Geometry.Basic.VectorAngle Geometry.FiniteComplex.FiniteSectorPacking
 open scoped BigOperators
 noncomputable section
 
@@ -136,4 +137,4 @@ theorem actual_face_angles_sum_le_two_pi {q : ℕ} (hq : 0<q)
 
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

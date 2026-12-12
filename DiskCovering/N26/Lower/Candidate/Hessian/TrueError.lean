@@ -10,11 +10,11 @@ meta import DiskCovering.N26.Lower.Candidate.ResponseClose
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open HarmonicTensorBounds
-open HarmonicFourier (rawFrequencyReal)
-open Response
+open Energy.Harmonic.HarmonicTensorBounds
+open Energy.Harmonic.HarmonicFourier (rawFrequencyReal)
+open DiskCovering.N26.Lower.Candidate.Response
 noncomputable section
 
 def Q (e : Rod) (j : Anchor) : ℝ := coord proposal e j
@@ -33,8 +33,8 @@ def tensorBudget (n : Nat) : ℚ :=
 private theorem tensor_checks : tensorBudget 2 ≤ 1/10^8 ∧ tensorBudget 4 ≤ 1/10^8 ∧
     (∑ e, weight proposal e*(rowMass e)^4) ≤ 32 ∧
     1/20 ≤ target proposal ∧
-    target proposal-1/2^59 ≤ StationaryLift.sb2.lo ∧
-    StationaryLift.sb2.hi ≤ target proposal+1/2^59 := by native_decide
+    target proposal-1/2^59 ≤ DiskCovering.N26.Lower.Candidate.StationaryLift.sb2.lo ∧
+    DiskCovering.N26.Lower.Candidate.StationaryLift.sb2.hi ≤ target proposal+1/2^59 := by native_decide
 
 noncomputable section
 
@@ -69,8 +69,8 @@ private theorem moment_close :
 private theorem multiplier_close :
     |(1/7:ℝ)/sourceRadiusSq| ≤ 3 ∧ |(1/7:ℝ)/sourceRadiusSq-(1/7:ℝ)/sbar| ≤ 1/10^15 := by
   have hs : (1/20:ℝ) ≤ sourceRadiusSq :=
-    (show (1/20:ℝ) ≤ (StationaryLift.sb2.lo:ℝ) by
-      norm_num [StationaryLift.sb2,Root.Tape.bound]).trans StationaryLift.se2.1
+    (show (1/20:ℝ) ≤ (DiskCovering.N26.Lower.Candidate.StationaryLift.sb2.lo:ℝ) by
+      norm_num [DiskCovering.N26.Lower.Candidate.StationaryLift.sb2,Root.Tape.bound]).trans DiskCovering.N26.Lower.Candidate.StationaryLift.se2.1
   have ht : (1/20:ℝ) ≤ sbar := by
     have h := (Rat.cast_le (K := ℝ)).mpr tensor_checks.2.2.2.1
     push_cast at h
@@ -81,10 +81,10 @@ private theorem multiplier_close :
     have a := (Rat.cast_le (K := ℝ)).mpr tensor_checks.2.2.2.2.1
     have b := (Rat.cast_le (K := ℝ)).mpr tensor_checks.2.2.2.2.2
     push_cast at a b
-    change sbar-1/2^59 ≤ (StationaryLift.sb2.lo:ℝ) at a
-    change (StationaryLift.sb2.hi:ℝ) ≤ sbar+1/2^59 at b
-    have c := StationaryLift.se2
-    change (StationaryLift.sb2.lo:ℝ)≤sourceRadiusSq ∧ sourceRadiusSq≤(StationaryLift.sb2.hi:ℝ) at c
+    change sbar-1/2^59 ≤ (DiskCovering.N26.Lower.Candidate.StationaryLift.sb2.lo:ℝ) at a
+    change (DiskCovering.N26.Lower.Candidate.StationaryLift.sb2.hi:ℝ) ≤ sbar+1/2^59 at b
+    have c := DiskCovering.N26.Lower.Candidate.StationaryLift.se2
+    change (DiskCovering.N26.Lower.Candidate.StationaryLift.sb2.lo:ℝ)≤sourceRadiusSq ∧ sourceRadiusSq≤(DiskCovering.N26.Lower.Candidate.StationaryLift.sb2.hi:ℝ) at c
     exact _root_.abs_le.mpr ⟨by linarith [c.2],by linarith [c.1]⟩
   constructor
   · rw [abs_of_pos (div_pos (by norm_num) hs0),div_le_iff₀ hs0]
@@ -105,7 +105,7 @@ private theorem fourth_mass : mass (quarticMoment W Q) ≤ 32 := by
 /-- The actual harmonic response and 88-root stress are within the absolute
     directional error budget on the entire angular torus. -/
 theorem true_second_error (θ h : Anchor → ℝ) :
-    |CosinePolynomial.second rawFrequencyReal (moments rootWeights D sourceRadiusSq) θ h -
+    |Energy.Analytic.CosinePolynomial.second rawFrequencyReal (moments rootWeights D sourceRadiusSq) θ h -
       groupedSecond proposalCoeffs θ h| ≤ (1/10^6 : ℝ)*(∑ j, h j^2) := by
   rw [proposal_second_eq]
   have he := secondError rootWeights W D Q sourceRadiusSq sbar θ h
@@ -132,4 +132,4 @@ theorem true_second_error (θ h : Anchor → ℝ) :
   linarith [moment_close.1]
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

@@ -10,8 +10,8 @@ public import DiskCovering.N14.Lower.Classification.TableIdentification
 /-! The actual three-guard word is recut at its unique length-three fan.
 The original eleven owners are all retained, and the same inner/guard
 cyclic relabelling is used for every face and every subsequent rod. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi SmallCore Normalization344
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore DiskCovering.N14.Lower.Classification.Normalization344
 noncomputable section
 
 private theorem index_cases : ∀ j : Fin 3, j=0 ∨ j=1 ∨ j=2 := by decide +kernel
@@ -37,88 +37,88 @@ def normalize_eleven {ρ : ℝ} (D : ActualBoundaryData ρ)
 namespace NormalizedB11
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} (N : NormalizedB11 D)
 
-def data := B11Fans.data N.core N.small N.boundary_eq
-def reversed := B11Fans.reversed N.core N.small N.boundary_eq
+def data := DiskCovering.N14.Lower.Classification.B11Fans.data N.core N.small N.boundary_eq
+def reversed := DiskCovering.N14.Lower.Classification.B11Fans.reversed N.core N.small N.boundary_eq
 def frame : ElevenOwnerFrame D :=
-  ⟨N.boundary_eq,B11Fans.ownerIndex N.core N.reversed (N.data.start N.cut),N.reversed⟩
+  ⟨N.boundary_eq,DiskCovering.N14.Lower.Classification.B11Fans.ownerIndex N.core N.reversed (N.data.start N.cut),N.reversed⟩
 
-def inner (j : Fin 3) : Fin D.prepared.m := N.core.label (Normalization344.rotate N.cut j)
+def inner (j : Fin 3) : Fin D.prepared.m := N.core.label (DiskCovering.N14.Lower.Classification.Normalization344.rotate N.cut j)
 
 theorem inner_injective : Function.Injective N.inner :=
-  N.core.injective.comp (Normalization344.rotateEquiv N.cut).injective
+  N.core.injective.comp (DiskCovering.N14.Lower.Classification.Normalization344.rotateEquiv N.cut).injective
 
 theorem inner_inside (j : Fin 3) : N.inner j∉D.prepared.toPreparedCover.boundaryOwners :=
   N.core.inner _
 
 theorem frame_reindex (i : Fin 11) :
-    N.frame.index i=B11Fans.ownerIndex N.core N.reversed ((N.data.start N.cut+i.val)%11) := by
+    N.frame.index i=DiskCovering.N14.Lower.Classification.B11Fans.ownerIndex N.core N.reversed ((N.data.start N.cut+i.val)%11) := by
   apply Fin.ext
   have hi := i.isLt
-  have hc := Normalization344.cut_lt N.data N.cut
-  have hs := (B11Fans.start N.core).isLt
+  have hc := DiskCovering.N14.Lower.Classification.Normalization344.cut_lt N.data N.cut
+  have hs := (DiskCovering.N14.Lower.Classification.B11Fans.start N.core).isLt
   simp only [N.boundary_eq] at hs
   cases hr : N.reversed <;>
-    simp only [frame,ElevenOwnerFrame.index,B11Fans.ownerIndex,hr,N.boundary_eq,
+    simp only [frame,DiskCovering.N14.Lower.Classification.ElevenOwnerFrame.index,DiskCovering.N14.Lower.Classification.B11Fans.ownerIndex,hr,N.boundary_eq,
       Bool.false_eq_true,ite_false,ite_true] <;> omega
 
 theorem edge_reindex (i : Fin 11) :
-    N.frame.edgeIndex i=B11Fans.edgeIndex N.core N.reversed ((N.data.start N.cut+i.val)%11) := by
+    N.frame.edgeIndex i=DiskCovering.N14.Lower.Classification.B11Fans.edgeIndex N.core N.reversed ((N.data.start N.cut+i.val)%11) := by
   apply Fin.ext
   have hi := i.isLt
-  have hc := Normalization344.cut_lt N.data N.cut
-  have hs := (B11Fans.start N.core).isLt
+  have hc := DiskCovering.N14.Lower.Classification.Normalization344.cut_lt N.data N.cut
+  have hs := (DiskCovering.N14.Lower.Classification.B11Fans.start N.core).isLt
   simp only [N.boundary_eq] at hs
   cases hr : N.reversed <;>
-    simp only [frame,ElevenOwnerFrame.edgeIndex,ElevenOwnerFrame.index,EarPatterns.next,
-      B11Fans.edgeIndex,B11Fans.ownerIndex,hr,N.boundary_eq,
+    simp only [frame,DiskCovering.N14.Lower.Classification.ElevenOwnerFrame.edgeIndex,DiskCovering.N14.Lower.Classification.ElevenOwnerFrame.index,DiskCovering.N14.Lower.Classification.EarPatterns.next,
+      DiskCovering.N14.Lower.Classification.B11Fans.edgeIndex,DiskCovering.N14.Lower.Classification.B11Fans.ownerIndex,hr,N.boundary_eq,
       Bool.false_eq_true,ite_false,ite_true] <;> omega
 
 theorem word (i : Fin 11) :
-    D.ringInner N.small N.boundary_eq (N.frame.edgeIndex i)=N.inner (Normalization344.block i.val) := by
-  have h := Normalization344.reindexed_word N.data N.cut N.pattern i.val i.isLt
-  change B11MixedWord.word N.small N.boundary_eq
-      (B11Fans.edgeIndex N.core N.reversed ((N.data.start N.cut+i.val)%11))=
-        N.inner (Normalization344.block i.val) at h
+    D.ringInner N.small N.boundary_eq (N.frame.edgeIndex i)=N.inner (DiskCovering.N14.Lower.Classification.Normalization344.block i.val) := by
+  have h := DiskCovering.N14.Lower.Classification.Normalization344.reindexed_word N.data N.cut N.pattern i.val i.isLt
+  change DiskCovering.N14.Lower.Classification.B11MixedWord.word N.small N.boundary_eq
+      (DiskCovering.N14.Lower.Classification.B11Fans.edgeIndex N.core N.reversed ((N.data.start N.cut+i.val)%11))=
+        N.inner (DiskCovering.N14.Lower.Classification.Normalization344.block i.val) at h
   rw [← N.edge_reindex i] at h
   exact h
 
 theorem word_on_block (j : Fin 3) (i : Fin 11)
-    (hi : EarSchema.guard j ≤ i.val ∧ i.val < EarSchema.guard j+EarSchema.count j) :
+    (hi : DiskCovering.N14.Lower.Classification.EarSchema.guard j ≤ i.val ∧ i.val < DiskCovering.N14.Lower.Classification.EarSchema.guard j+DiskCovering.N14.Lower.Classification.EarSchema.count j) :
     D.ringInner N.small N.boundary_eq (N.frame.edgeIndex i)=N.inner j := by
-  have he : Normalization344.block i.val=j := by
+  have he : DiskCovering.N14.Lower.Classification.Normalization344.block i.val=j := by
     rcases index_cases j with rfl | rfl | rfl <;>
-      norm_num [EarSchema.guard,EarSchema.count,Fin.ext_iff] at hi
-    all_goals simp only [Normalization344.block]; split_ifs <;> omega
+      norm_num [DiskCovering.N14.Lower.Classification.EarSchema.guard,DiskCovering.N14.Lower.Classification.EarSchema.count,Fin.ext_iff] at hi
+    all_goals simp only [DiskCovering.N14.Lower.Classification.Normalization344.block]; split_ifs <;> omega
   rw [N.word,he]
 
 def guardPermutation : Fin 3≃Fin 3 :=
-  (Normalization344.rotateEquiv 2).trans (Normalization344.rotateEquiv N.cut)
+  (DiskCovering.N14.Lower.Classification.Normalization344.rotateEquiv 2).trans (DiskCovering.N14.Lower.Classification.Normalization344.rotateEquiv N.cut)
 
 theorem guardPermutation_apply (j : Fin 3) :
-    N.guardPermutation j=Normalization344.rotate N.cut ⟨(j.val+2)%3,by omega⟩ := by
+    N.guardPermutation j=DiskCovering.N14.Lower.Classification.Normalization344.rotate N.cut ⟨(j.val+2)%3,by omega⟩ := by
   apply Fin.ext
-  simp [guardPermutation,Normalization344.rotateEquiv,Normalization344.rotate,Nat.add_comm]
+  simp [guardPermutation,DiskCovering.N14.Lower.Classification.Normalization344.rotateEquiv,DiskCovering.N14.Lower.Classification.Normalization344.rotate,Nat.add_comm]
 
 def guardBinding : N.frame.GuardBinding N.core where
   permutation := N.guardPermutation
   at_guard k := by
-    have hp := Normalization344.guard_before N.data N.cut N.pattern k
+    have hp := DiskCovering.N14.Lower.Classification.Normalization344.guard_before N.data N.cut N.pattern k
     rw [start_eq_guard] at hp
     rw [← N.guardPermutation_apply k] at hp
-    have hc := Normalization344.cut_lt N.data N.cut
+    have hc := DiskCovering.N14.Lower.Classification.Normalization344.cut_lt N.data N.cut
     have hi := N.data.lt (N.guardPermutation k)
-    have hg := (ElevenOwnerFrame.guardIndex k).isLt
+    have hg := (DiskCovering.N14.Lower.Classification.ElevenOwnerFrame.guardIndex k).isLt
     have he : N.data.position (N.guardPermutation k)=
-        (N.data.start N.cut+(ElevenOwnerFrame.guardIndex k).val)%11 := by
+        (N.data.start N.cut+(DiskCovering.N14.Lower.Classification.ElevenOwnerFrame.guardIndex k).val)%11 := by
       change (N.data.position (N.guardPermutation k)+11-N.data.start N.cut)%11=
-        EarSchema.guard k at hp
-      change EarSchema.guard k < 11 at hg
-      change _=(N.data.start N.cut+EarSchema.guard k)%11
+        DiskCovering.N14.Lower.Classification.EarSchema.guard k at hp
+      change DiskCovering.N14.Lower.Classification.EarSchema.guard k < 11 at hg
+      change _=(N.data.start N.cut+DiskCovering.N14.Lower.Classification.EarSchema.guard k)%11
       omega
     rw [N.frame_reindex,← he]
-    exact (B11Fans.index_position N.core N.boundary_eq N.reversed (N.guardPermutation k)).symm
+    exact (DiskCovering.N14.Lower.Classification.B11Fans.index_position N.core N.boundary_eq N.reversed (N.guardPermutation k)).symm
 
-theorem ear_key : ∃key∈ModelInput.earKeys,∀v : Fin 11,v∈N.frame.ears ↔ v.val∈key :=
+theorem ear_key : ∃key∈DiskCovering.N14.Lower.Classification.ModelInput.earKeys,∀v : Fin 11,v∈N.frame.ears ↔ v.val∈key :=
   N.guardBinding.semantic_key N.small
 
 def siteMap (k : ℕ) : Fin D.prepared.m :=
@@ -182,16 +182,16 @@ theorem site_outer_exact (i : Fin 14) :
     exact N.inner_inside _
 
 theorem siteAt_outer (i : Fin 11) :
-    TableIdentification.siteAt N.site i.val=D.cycle.owner (N.frame.index i) := by
+    DiskCovering.N14.Lower.Classification.TableIdentification.siteAt N.site i.val=D.cycle.owner (N.frame.index i) := by
   have hi : i.val < 14 := by have := i.isLt; omega
-  simp only [TableIdentification.siteAt,dite_eq_left hi]
+  simp only [DiskCovering.N14.Lower.Classification.TableIdentification.siteAt,dite_eq_left hi]
   exact N.site_outer i
 
-theorem siteAt_inner (j : Fin 3) : TableIdentification.siteAt N.site (11+j.val)=N.inner j := by
+theorem siteAt_inner (j : Fin 3) : DiskCovering.N14.Lower.Classification.TableIdentification.siteAt N.site (11+j.val)=N.inner j := by
   have hi : 11+j.val < 14 := by have := j.isLt; omega
-  simp only [TableIdentification.siteAt,dite_eq_left hi]
+  simp only [DiskCovering.N14.Lower.Classification.TableIdentification.siteAt,dite_eq_left hi]
   exact N.siteMap_inner j
 
 end NormalizedB11
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

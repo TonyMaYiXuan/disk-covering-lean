@@ -10,9 +10,11 @@ by its actual boundary occurrences, satisfies the polygon-triangulation
 specification.  Noncrossing and both incidence conditions are proved from
 the complex; no triangulation or recursive peeling order is supplied. -/
 
-namespace DiskCovering.FinitePolygonComplex.Data
+namespace DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data
+open DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data (edges graph incident_count mem_edges pair_mem_rim rim rim_subset vertices_card)
+open DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex (Data mem_ring)
 
-open FiniteLinkEuler VoronoiFaceOrientation
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
@@ -20,103 +22,103 @@ variable {n : ℕ} {F : Type*} [Fintype F] [DecidableEq F] (C : Data n F)
 
 def faceLabels (f : F) : Fin 3 ↪o Fin n := (C.tri f).vertices.orderEmbOfFin (C.vertices_card f)
 
-theorem faceLabels_mem (f : F) (i : Fin 3) : C.faceLabels f i∈(C.tri f).vertices :=
+theorem faceLabels_mem (f : F) (i : Fin 3) : (faceLabels C) f i∈(C.tri f).vertices :=
   (C.tri f).vertices.orderEmbOfFin_mem (C.vertices_card f) i
 
 theorem mem_iff_faceLabels (f : F) (a : Fin n) :
     a∈(C.tri f).vertices ↔
-      a=C.faceLabels f 0 ∨ a=C.faceLabels f 1 ∨ a=C.faceLabels f 2 := by
+      a=(faceLabels C) f 0 ∨ a=(faceLabels C) f 1 ∨ a=(faceLabels C) f 2 := by
   constructor
   · intro ha
-    have hm : a∈Finset.univ.image (C.faceLabels f) := by
+    have hm : a∈Finset.univ.image ((faceLabels C) f) := by
       unfold faceLabels
       rw [Finset.image_orderEmbOfFin_univ]
       exact ha
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hm
     fin_cases i <;> simp
-  · rintro (rfl | rfl | rfl) <;> exact C.faceLabels_mem f _
+  · rintro (rfl | rfl | rfl) <;> exact (faceLabels_mem C) f _
 
-def sortedFace (f : F) : PolygonTriangulation.Triangle :=
-  ⟨(C.faceLabels f 0).val,(C.faceLabels f 1).val,(C.faceLabels f 2).val⟩
+def sortedFace (f : F) : DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Triangle :=
+  ⟨((faceLabels C) f 0).val,((faceLabels C) f 1).val,((faceLabels C) f 2).val⟩
 
-def sortedFaces : Finset PolygonTriangulation.Triangle := Finset.univ.image C.sortedFace
+def sortedFaces : Finset DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Triangle := Finset.univ.image (sortedFace C)
 
 theorem sortedFace_map {α : Type*} [DecidableEq α] (q : Nat→α) (f : F) :
-    ({q (C.sortedFace f).first,q (C.sortedFace f).middle,q (C.sortedFace f).last} : Finset α)=
+    ({q ((sortedFace C) f).first,q ((sortedFace C) f).middle,q ((sortedFace C) f).last} : Finset α)=
       (C.tri f).vertices.image (fun i => q i.val) := by
   ext z
   simp only [sortedFace,Finset.mem_insert,Finset.mem_singleton,Finset.mem_image]
   constructor
   · rintro (rfl | rfl | rfl)
-    · exact ⟨C.faceLabels f 0,C.faceLabels_mem f 0,rfl⟩
-    · exact ⟨C.faceLabels f 1,C.faceLabels_mem f 1,rfl⟩
-    · exact ⟨C.faceLabels f 2,C.faceLabels_mem f 2,rfl⟩
+    · exact ⟨(faceLabels C) f 0,(faceLabels_mem C) f 0,rfl⟩
+    · exact ⟨(faceLabels C) f 1,(faceLabels_mem C) f 1,rfl⟩
+    · exact ⟨(faceLabels C) f 2,(faceLabels_mem C) f 2,rfl⟩
   · rintro ⟨i,hi,rfl⟩
-    rcases (C.mem_iff_faceLabels f i).mp hi with rfl | rfl | rfl <;> simp
+    rcases ((mem_iff_faceLabels C) f i).mp hi with rfl | rfl | rfl <;> simp
 
-theorem sortedFace_ordered (f : F) : (C.sortedFace f).Ordered 0 (n-1) := by
-  have h01 := (C.faceLabels f).strictMono (by decide : (0 : Fin 3)<1)
-  have h12 := (C.faceLabels f).strictMono (by decide : (1 : Fin 3)<2)
-  have hlast := (C.faceLabels f 2).isLt
-  change 0≤(C.faceLabels f 0).val ∧ (C.faceLabels f 0).val<(C.faceLabels f 1).val ∧
-    (C.faceLabels f 1).val<(C.faceLabels f 2).val ∧ (C.faceLabels f 2).val≤n-1
+theorem sortedFace_ordered (f : F) : ((sortedFace C) f).Ordered 0 (n-1) := by
+  have h01 := ((faceLabels C) f).strictMono (by decide : (0 : Fin 3)<1)
+  have h12 := ((faceLabels C) f).strictMono (by decide : (1 : Fin 3)<2)
+  have hlast := ((faceLabels C) f 2).isLt
+  change 0≤((faceLabels C) f 0).val ∧ ((faceLabels C) f 0).val<((faceLabels C) f 1).val ∧
+    ((faceLabels C) f 1).val<((faceLabels C) f 2).val ∧ ((faceLabels C) f 2).val≤n-1
   exact ⟨Nat.zero_le _,h01,h12,by omega⟩
 
-theorem sortedFace_injective : Function.Injective C.sortedFace := by
+theorem sortedFace_injective : Function.Injective (sortedFace C) := by
   intro f g he
   apply C.face_injective
-  have h₀ := congrArg PolygonTriangulation.Triangle.first he
-  have h₁ := congrArg PolygonTriangulation.Triangle.middle he
-  have h₂ := congrArg PolygonTriangulation.Triangle.last he
-  have h₀' : C.faceLabels f 0=C.faceLabels g 0 := Fin.ext h₀
-  have h₁' : C.faceLabels f 1=C.faceLabels g 1 := Fin.ext h₁
-  have h₂' : C.faceLabels f 2=C.faceLabels g 2 := Fin.ext h₂
+  have h₀ := congrArg DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Triangle.first he
+  have h₁ := congrArg DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Triangle.middle he
+  have h₂ := congrArg DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Triangle.last he
+  have h₀' : (faceLabels C) f 0=(faceLabels C) g 0 := Fin.ext h₀
+  have h₁' : (faceLabels C) f 1=(faceLabels C) g 1 := Fin.ext h₁
+  have h₂' : (faceLabels C) f 2=(faceLabels C) g 2 := Fin.ext h₂
   ext a
-  rw [C.mem_iff_faceLabels,C.mem_iff_faceLabels,h₀',h₁',h₂']
+  rw [(mem_iff_faceLabels C),(mem_iff_faceLabels C),h₀',h₁',h₂']
 
 theorem incident_sortedFace (f : F) (a b : Fin n) (hab : a.val<b.val) :
-    PolygonTriangulation.incident (C.sortedFace f) a.val b.val ↔
+    DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.incident ((sortedFace C) f) a.val b.val ↔
       a∈(C.tri f).vertices ∧ b∈(C.tri f).vertices := by
-  have h01 : (C.faceLabels f 0).val<(C.faceLabels f 1).val :=
-    (C.faceLabels f).strictMono (by decide : (0 : Fin 3)<1)
-  have h12 : (C.faceLabels f 1).val<(C.faceLabels f 2).val :=
-    (C.faceLabels f).strictMono (by decide : (1 : Fin 3)<2)
-  rw [PolygonTriangulation.incident_iff,C.mem_iff_faceLabels,C.mem_iff_faceLabels]
+  have h01 : ((faceLabels C) f 0).val<((faceLabels C) f 1).val :=
+    ((faceLabels C) f).strictMono (by decide : (0 : Fin 3)<1)
+  have h12 : ((faceLabels C) f 1).val<((faceLabels C) f 2).val :=
+    ((faceLabels C) f).strictMono (by decide : (1 : Fin 3)<2)
+  rw [DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.incident_iff,(mem_iff_faceLabels C),(mem_iff_faceLabels C)]
   simp only [sortedFace,← Fin.val_inj]
   omega
 
 theorem incident_sortedFaces_count (a b : Fin n) (hab : a.val<b.val) :
-    PolygonTriangulation.edgeCount C.sortedFaces a.val b.val =
+    DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.edgeCount (sortedFaces C) a.val b.val =
       ((Finset.univ : Finset F).filter (fun f => ({a,b} : Finset (Fin n))⊆(C.tri f).vertices)).card := by
   have hs : ((Finset.univ : Finset F).filter
-      (fun f => ({a,b} : Finset (Fin n))⊆(C.tri f).vertices)).image C.sortedFace =
-      C.sortedFaces.filter (fun t => PolygonTriangulation.incident t a.val b.val) := by
+      (fun f => ({a,b} : Finset (Fin n))⊆(C.tri f).vertices)).image (sortedFace C) =
+      (sortedFaces C).filter (fun t => DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.incident t a.val b.val) := by
     ext t
     simp only [sortedFaces,Finset.mem_image,Finset.mem_filter,Finset.mem_univ,true_and]
     constructor
     · rintro ⟨f,hf,rfl⟩
-      exact ⟨⟨f,rfl⟩,(C.incident_sortedFace f a b hab).mpr
+      exact ⟨⟨f,rfl⟩,((incident_sortedFace C) f a b hab).mpr
         (by simpa [Finset.insert_subset_iff,Finset.singleton_subset_iff] using hf)⟩
     · rintro ⟨⟨f,rfl⟩,hf⟩
       exact ⟨f,by simpa [Finset.insert_subset_iff,Finset.singleton_subset_iff] using
-        (C.incident_sortedFace f a b hab).mp hf,rfl⟩
-  unfold PolygonTriangulation.edgeCount
-  rw [← hs,Finset.card_image_of_injective _ C.sortedFace_injective]
+        ((incident_sortedFace C) f a b hab).mp hf,rfl⟩
+  unfold DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.edgeCount
+  rw [← hs,Finset.card_image_of_injective _ (sortedFace_injective C)]
 
 theorem rim_iff_boundary (a b : Fin n) (hab : a.val<b.val) :
     ({a,b} : Finset (Fin n))∈C.rim ↔
-      PolygonTriangulation.BoundaryEdge 0 (n-1) a.val b.val := by
+      DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.BoundaryEdge 0 (n-1) a.val b.val := by
   have hne : a≠b := fun he => by have := congrArg Fin.val he; omega
   rw [C.pair_mem_rim hne,mem_ring,mem_ring]
-  unfold PolygonTriangulation.BoundaryEdge
+  unfold DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.BoundaryEdge
   constructor
   · rintro (he | he)
     · left
       have hv := congrArg Fin.val he
-      rw [FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)] at hv
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)] at hv
       omega
     · have hv := congrArg Fin.val he
-      rw [FiniteDirectedCycles.finRotate_val] at hv
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hv
       by_cases hb : b.val+1<n
       · rw [Nat.mod_eq_of_lt hb] at hv
         omega
@@ -127,18 +129,18 @@ theorem rim_iff_boundary (a b : Fin n) (hab : a.val<b.val) :
   · rintro (he | ⟨ha,hb⟩)
     · left
       apply Fin.ext
-      rw [FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)]
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)]
       omega
     · right
       apply Fin.ext
-      rw [FiniteDirectedCycles.finRotate_val,show b.val+1=n by omega,Nat.mod_self]
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,show b.val+1=n by omega,Nat.mod_self]
       exact ha
 
 theorem sorted_noncrossing (f g : F)
-    (e d : ℕ×ℕ) (he : e∈(C.sortedFace f).edges) (hd : d∈(C.sortedFace g).edges) :
-    ¬ PolygonTriangulation.Cross e d := by
-  have heb := PolygonTriangulation.incident_bounds (C.sortedFace_ordered f) he
-  have hdb := PolygonTriangulation.incident_bounds (C.sortedFace_ordered g) hd
+    (e d : ℕ×ℕ) (he : e∈((sortedFace C) f).edges) (hd : d∈((sortedFace C) g).edges) :
+    ¬ DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Cross e d := by
+  have heb := DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.incident_bounds ((sortedFace_ordered C) f) he
+  have hdb := DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.incident_bounds ((sortedFace_ordered C) g) hd
   have hn := C.size_ge_three
   let a : Fin n := ⟨e.1,by omega⟩
   let b : Fin n := ⟨e.2,by omega⟩
@@ -146,42 +148,42 @@ theorem sorted_noncrossing (f g : F)
   let y : Fin n := ⟨d.2,by omega⟩
   have hab : C.graph.Adj a b :=
     ⟨fun hh => by have := congrArg Fin.val hh; dsimp [a,b] at this; omega,
-      f,(C.incident_sortedFace f a b heb.2.1).mp he⟩
+      f,((incident_sortedFace C) f a b heb.2.1).mp he⟩
   have hxy : C.graph.Adj x y :=
     ⟨fun hh => by have := congrArg Fin.val hh; dsimp [x,y] at this; omega,
-      g,(C.incident_sortedFace g x y hdb.2.1).mp hd⟩
+      g,((incident_sortedFace C) g x y hdb.2.1).mp hd⟩
   rintro (h | h)
-  · exact C.no_alternating_edges a x b y h.1 h.2.1 h.2.2 hab hxy
-  · exact C.no_alternating_edges x a y b h.1 h.2.1 h.2.2 hxy hab
+  · exact (no_alternating_edges C) a x b y h.1 h.2.1 h.2.2 hab hxy
+  · exact (no_alternating_edges C) x a y b h.1 h.2.1 h.2.2 hxy hab
 
 /-- Complete polygon triangulation, with the original face indexing and
 the computed boundary order retained in the output. -/
-theorem triangulates : PolygonTriangulation.Triangulates 0 (n-1) C.sortedFaces := by
+theorem triangulates : DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Triangulates 0 (n-1) (sortedFaces C) := by
   refine ⟨?_,?_,?_,?_⟩
   · rintro t ht
     obtain ⟨f,_,rfl⟩ := Finset.mem_image.mp ht
-    exact C.sortedFace_ordered f
+    exact (sortedFace_ordered C) f
   · rintro t ht u hu e he d hd
     obtain ⟨f,_,rfl⟩ := Finset.mem_image.mp ht
     obtain ⟨g,_,rfl⟩ := Finset.mem_image.mp hu
-    exact C.sorted_noncrossing f g e d he hd
+    exact (sorted_noncrossing C) f g e d he hd
   · intro hwide u v hu huv hv hbound
     have hn := C.size_ge_three
     let a : Fin n := ⟨u,by omega⟩
     let b : Fin n := ⟨v,by omega⟩
-    have hr : ({a,b} : Finset (Fin n))∈C.rim := (C.rim_iff_boundary a b huv).mpr hbound
+    have hr : ({a,b} : Finset (Fin n))∈C.rim := ((rim_iff_boundary C) a b huv).mpr hbound
     have he := C.rim_subset hr
-    change PolygonTriangulation.edgeCount C.sortedFaces a.val b.val=1
-    rw [C.incident_sortedFaces_count a b huv,C.incident_count he,ite_eq_left hr]
+    change DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.edgeCount (sortedFaces C) a.val b.val=1
+    rw [(incident_sortedFaces_count C) a b huv,C.incident_count he,ite_eq_left hr]
   · intro hwide u v hu huv hv hbound
     have hn := C.size_ge_three
     let a : Fin n := ⟨u,by omega⟩
     let b : Fin n := ⟨v,by omega⟩
     have hr : ({a,b} : Finset (Fin n))∉C.rim :=
-      fun hh => hbound ((C.rim_iff_boundary a b huv).mp hh)
-    change PolygonTriangulation.edgeCount C.sortedFaces a.val b.val=0 ∨
-      PolygonTriangulation.edgeCount C.sortedFaces a.val b.val=2
-    rw [C.incident_sortedFaces_count a b huv]
+      fun hh => hbound (((rim_iff_boundary C) a b huv).mp hh)
+    change DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.edgeCount (sortedFaces C) a.val b.val=0 ∨
+      DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.edgeCount (sortedFaces C) a.val b.val=2
+    rw [(incident_sortedFaces_count C) a b huv]
     by_cases he : ({a,b} : Finset (Fin n))∈C.edges
     · right
       rw [C.incident_count he,ite_eq_right hr]
@@ -195,9 +197,9 @@ theorem triangulates : PolygonTriangulation.Triangulates 0 (n-1) C.sortedFaces :
             have := congrArg Fin.val hh; dsimp [a,b] at this; omega),
           f,(Finset.mem_filter.mp hf).2⟩
 
-theorem mem_enumerate : C.sortedFaces ∈ PolygonTriangulation.enumerate n 0 (n-1) :=
-  PolygonTriangulation.enumerate_complete n 0 (n-1) C.triangulates (by omega)
+theorem mem_enumerate : (sortedFaces C) ∈ DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.enumerate n 0 (n-1) :=
+  DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.enumerate_complete n 0 (n-1) (triangulates C) (by omega)
 
 
 end
-end DiskCovering.FinitePolygonComplex.Data
+end DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data

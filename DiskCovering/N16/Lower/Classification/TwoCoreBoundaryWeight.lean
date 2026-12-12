@@ -10,13 +10,15 @@ public import DiskCovering.N16.Lower.Classification.ActualLinks
 /-! An edge of an actual face at an actual boundary owner has its true
 principal-angle weight, including a nonconsecutive boundary chord. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -86,4 +88,4 @@ theorem twoCore_face_pair_actual_adj (ρ : ℝ) (s : TwoCoreInput ρ)
   simpa only [SimpleGraph.mem_edgeSet] using he'
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

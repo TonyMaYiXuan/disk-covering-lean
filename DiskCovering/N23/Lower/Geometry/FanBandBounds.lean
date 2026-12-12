@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile
 /-! Fixed radial bands imply full-span and internal-span bounds for the
 same three-step fan. Only the band endpoint comparisons are finite gates;
 their monotonic transport is proved on the complete physical interval. -/
-namespace DiskCovering.N23.Geometry.FanBandBounds
+namespace DiskCovering.N23.Lower.Geometry.FanBandBounds
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 def internalBarrier (σ : ℝ) : ℝ :=
@@ -51,15 +53,15 @@ theorem span_lt_of_sine_gate {S : Point} {δ d : ℝ}
   have hs := Real.sin_le_sin_of_le_of_le_pi_div_two
     (by nlinarith only [Real.pi_pos,hd]) (by nlinarith only [Real.pi_pos,hδ.2])
     (mul_le_mul_of_nonneg_left hle Real.pi_pos.le)
-  have hc := TwoAnchorRadialProfile.sin_span_le (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) U_pos.le) hδ hquad
+  have hc := DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile.sin_span_le (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) U_pos.le) hδ hquad
   linarith only [hgate,hs,hc]
 
 theorem internal_monotone {j σ : ℝ}
     (hj : j/2 ∈ physicalDomain U) (hσ : σ/2 ∈ physicalDomain U)
     (hl : (gapCap : ℝ) ≤ j) (hle : j ≤ σ) :
     internalBarrier j ≤ internalBarrier σ := by
-  have hg := CapEndpointEnvelope.maxArc_le_gapCap
-  have hT := RadialLogConvex.radial_monotone hj hσ (by linarith only [hle])
+  have hg := DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap
+  have hT := DiskCovering.N23.Lower.Geometry.RadialLogConvex.radial_monotone hj hσ (by linarith only [hle])
   have hs0 : 0 ≤ Real.sin (Real.pi*(j-(gapCap : ℝ))) := by
     apply Real.sin_nonneg_of_nonneg_of_le_pi
     · exact mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hl)
@@ -77,9 +79,9 @@ theorem internal_monotone {j σ : ℝ}
     · have hnum : (gapCap : ℝ) ≤ 1/2 := by norm_num [gapCap]
       nlinarith only [hσ.2,hg,hnum,Real.pi_pos]
     · nlinarith only [Real.pi_pos,hle]
-  have hprod := mul_le_mul hT hsin hs0 (RadialLogConvex.radius_pos hσ).le
-  have hjprod := mul_nonneg (RadialLogConvex.radius_pos hj).le hs0
-  have hσprod := mul_nonneg (RadialLogConvex.radius_pos hσ).le hs1
+  have hprod := mul_le_mul hT hsin hs0 (DiskCovering.N23.Lower.Geometry.RadialLogConvex.radius_pos hσ).le
+  have hjprod := mul_nonneg (DiskCovering.N23.Lower.Geometry.RadialLogConvex.radius_pos hj).le hs0
+  have hσprod := mul_nonneg (DiskCovering.N23.Lower.Geometry.RadialLogConvex.radius_pos hσ).le hs1
   have hsq := (sq_le_sq₀ hjprod hσprod).mpr hprod
   have hroot := Real.sqrt_le_sqrt (sub_le_sub_left hsq 1)
   unfold internalBarrier
@@ -97,4 +99,4 @@ theorem internal_lt_of_gate {σ j s : ℝ}
   linarith only [hm,hl,hgate]
 
 end
-end DiskCovering.N23.Geometry.FanBandBounds
+end DiskCovering.N23.Lower.Geometry.FanBandBounds

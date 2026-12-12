@@ -5,7 +5,8 @@ public import DiskCovering.Geometry.Circle.CircleIntersection
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
+open DiskCovering.Geometry.Circle (CircularCap unit_pair_chord_level)
 noncomputable section
 
 def InTriangle (a b c p : Point) : Prop :=
@@ -126,4 +127,4 @@ theorem sector_triangle_or_cap {a b p : Point}
 
 
 end
-end DiskCovering
+end DiskCovering.Geometry.Basic

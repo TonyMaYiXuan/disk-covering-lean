@@ -4,16 +4,20 @@ public import DiskCovering.N26.Lower.B16.K9.Radial.SharedCells
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineRadial
+namespace DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.Geometry.Basic (length length_sq)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree
-open B16Ring.AttachmentCosts (circleCost ownerCost associationCost weight piLower)
-open _root_.DiskCovering.N26.Residual.Star _root_.DiskCovering.N26.Residual.Star.RepeatArc ShellTurns VectorAngle AngleIncrement
-open _root_.DiskCovering.Interval (Contains)
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open Ring.Residual.B16Ring.AttachmentCosts (circleCost ownerCost associationCost weight piLower)
+open DiskCovering.N26.Lower.Residual.Star DiskCovering.N26.Lower.Residual.Star.RepeatArc DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.Geometry.Basic.VectorAngle Energy.SupportCapacity.AngleIncrement DiskCovering.Geometry.Basic.AngleIncrement
+open DiskCovering.Exact.Interval (Contains)
 open scoped BigOperators Classical
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 private theorem pair_remove {ι : Type*} [Fintype ι] [DecidableEq ι] {p i : ι} (ne : p≠i) (F : ι → ℝ) :
     (∑ j∈Finset.univ \ {p,i},F j)+F p+F i=∑ j,F j := by
@@ -35,7 +39,7 @@ private theorem ordinary_bound (g : Shared) (ok : SharedBounds g) {z : Fin D.m}
     1000000*angle (witness C i) (site C j)+charge C g.base z j+
       ownerCost g.base.price (ownerRadius (D:=D) (ownerLabel C i)) ≤ g.base.limit (nearFlag C z j) := by
   have h := ok.ordinary (originalAssociation C single i d) hx
-  dsimp only [associationCost,originalAssociation,charge,Star.Six.Row.mass,Row.starRow,deepDist,
+  dsimp only [associationCost,originalAssociation,charge,DiskCovering.N26.Lower.Residual.Star.Six.Row.mass,Row.starRow,deepDist,
     shellRadius,nearFlag] at h ⊢
   rw [length_sq] at h
   simpa only [Bool.false_eq_true,ite_false,decide_eq_true_eq,add_assoc] using h
@@ -53,14 +57,14 @@ private theorem common_bound (g : Shared) (ok : SharedBounds g) {z : Fin D.m}
     rwa [right] at ho
   have h := ok.common a hx (twoSteps C i/2) cert
   dsimp only [a,Shared.special,sharedCost,originalAssociation,shellSlot,Bool.false_eq_true,ite_false,
-    charge,Star.Six.Row.mass,Row.starRow,deepDist,shellRadius,nearFlag] at h ⊢
+    charge,DiskCovering.N26.Lower.Residual.Star.Six.Row.mass,Row.starRow,deepDist,shellRadius,nearFlag] at h ⊢
   simp only [length_sq,right] at h
   simpa only [Bool.false_eq_true,ite_false,decide_eq_true_eq,add_assoc] using h
 
 private theorem endpoint_paid (g : Shared) (ok : SharedBounds g) {z : Fin D.m} (j : Fin C.cycle.length)
     (off : nearFlag C z j=false) : charge C g.base z j≤(g.outerEnd:ℝ) := by
   have no : C.cycle.vertex j∉neighbors D.center z := of_decide_eq_false off
-  simpa only [charge,Star.Six.Row.mass,ite_eq_right no,mul_zero,add_zero] using
+  simpa only [charge,DiskCovering.N26.Lower.Residual.Star.Six.Row.mass,ite_eq_right no,mul_zero,add_zero] using
     ok.outer _ (original_shell_range C j)
 
 private theorem paid_once {ι ω : Type*} [Fintype ι] [Fintype ω] [DecidableEq ι] [DecidableEq ω]
@@ -111,7 +115,7 @@ theorem shared_excludes (g : Shared) (ok : SharedBounds g) (nine : C.cycle.lengt
     intro eq
     have fixed : finRotate C.cycle.length mid=mid := by simpa only [←eq] using back
     have shifted := congrArg Fin.val fixed
-    rw [FiniteDirectedCycles.finRotate_val] at shifted
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at shifted
     by_cases e : mid.val+1=C.cycle.length
     · rw [e,Nat.mod_self] at shifted; omega
     · rw [Nat.mod_eq_of_lt (by omega)] at shifted; omega
@@ -133,7 +137,7 @@ theorem shared_excludes (g : Shared) (ok : SharedBounds g) (nine : C.cycle.lengt
   change (∑j∈E,(F j+F (rot j)))+F p+2*F mid+F (rot mid)=2*∑j,F j at siteEq
   change (∑j∈E,(H j+H (rot j)))+H p+2*H mid+H (rot mid)=2*∑j,H j at roleEq
   simp only [Finset.sum_add_distrib,←Finset.mul_sum] at sums siteEq roleEq
-  have wind := mul_le_mul_of_nonneg_right (ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
+  have wind := mul_le_mul_of_nonneg_right (DiskCovering.N26.Lower.Residual.ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
   rw [one_mul,Finset.sum_mul] at wind
   simp_rw [←physical_delta C] at wind
   change 2*Real.pi≤∑j,delta j at wind
@@ -180,4 +184,4 @@ theorem shared_excludes (g : Shared) (ok : SharedBounds g) (nine : C.cycle.lengt
     nlinarith only [eL,eR,main,sums,siteEq,roleEq,angleEq,ownEq,wind,lower,limited,outside,partition,high,c1]
 
 end
-end DiskCovering.N26.Residual.B16NineRadial
+end DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial

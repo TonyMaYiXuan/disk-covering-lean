@@ -4,7 +4,7 @@ public import DiskCovering.Exact.Certificate.IndexedBlocks
 
 @[expose] public section
 
-namespace DiskCovering.IndexedBlocks
+namespace DiskCovering.Exact.Certificate.IndexedBlocks
 
 /-- Check a decoded block's shape and its original row predicate together. -/
 def checkArrayBlock {α : Type*} (accept : α → Bool) (size : Nat)
@@ -64,4 +64,4 @@ theorem concatArrays_checked {α : Type*} (accept : α → Bool)
       simp only [Array.all_append, h, block.property, Bool.and_self]
   exact fold_checked #[] (by simp)
 
-end DiskCovering.IndexedBlocks
+end DiskCovering.Exact.Certificate.IndexedBlocks

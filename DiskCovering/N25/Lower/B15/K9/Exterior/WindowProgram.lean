@@ -7,9 +7,9 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.WindowReplay
 /-! Compile finite physical fan endpoints and true shell edges into original
 six- and eight-rod switch inequalities. The labels share one outer seam. -/
 
-namespace DiskCovering.N25.B15.NineExterior.WindowProgram
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowProgram
 
-open Classification CentralPatchBoundary SwitchPaths WindowReplay SupportOrder
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay SupportOrder.NineExterior
 open scoped BigOperators
 
 structure Layout where
@@ -18,7 +18,7 @@ structure Layout where
   linked : Fin 9 → Fin 9 → Bool
 
 def Layout.sees (L : Layout) (i : Fin 9) (z : Fin 15) : Bool := decide
-  ((z.val+1)%15=(L.first i).val ∨ Arc.position (L.first i) z≤L.steps i)
+  ((z.val+1)%15=(L.first i).val ∨ SupportOrder.NineExterior.Arc.position (L.first i) z≤L.steps i)
 
 def Layout.admits (L : Layout) (r : Row) : Bool := match r.kind with
   | .rise => decide (width r.a r.b=1)
@@ -26,9 +26,9 @@ def Layout.admits (L : Layout) (r : Row) : Bool := match r.kind with
   | .same i => r.budget && (L.sees i r.a && L.sees i r.b)
   | .linked i j => r.budget && (L.linked i j && (L.sees i r.a && L.sees j r.b))
 
-def kinds : List WindowReplay.Kind :=
-  [.rise,.monotone] ++ (List.finRange 9).map WindowReplay.Kind.same ++
-    (List.finRange 9).flatMap (fun i => (List.finRange 9).map (WindowReplay.Kind.linked i))
+def kinds : List DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay.Kind :=
+  [.rise,.monotone] ++ (List.finRange 9).map DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay.Kind.same ++
+    (List.finRange 9).flatMap (fun i => (List.finRange 9).map (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay.Kind.linked i))
 
 def program (L : Layout) : List Row :=
   (List.finRange 15).flatMap fun a => (List.finRange 15).flatMap fun b =>
@@ -42,35 +42,35 @@ theorem admitted (L : Layout) (r : Row) (inProgram : r∈program L) : L.admits r
 noncomputable section
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
-    (P : NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
+    (P : Core.NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
 
 structure AttachedAt (v : Fin 9 → Fin D.size) (s : ∀i : Fin D.size,Sector C D i) (L : Layout) : Prop where
   first : ∀i, (L.first i).val=(s (v i)).start.val
   width : ∀i, L.steps i=(s (v i)).steps
   link : ∀ i j, L.linked i j=true →
-    UnitDiskVoronoi.VoronoiAdjacent C.center (D.vertex (v i)) (D.vertex (v j))
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent C.center (D.vertex (v i)) (D.vertex (v j))
 
 abbrev Attached (s : ∀i : Fin D.size,Sector C D i) (L : Layout) : Prop :=
-  AttachedAt C D (PhysicalWord.edge C D P) s L
+  AttachedAt C D (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P) s L
 
 theorem sees_at {v : Fin 9 → Fin D.size} {s : ∀i : Fin D.size,Sector C D i} {L : Layout}
     (actual : AttachedAt C D v s L) (i : Fin 9) (z : Fin 15) (h : L.sees i z=true) :
-    Sector.sees C D (s (v i)) (original C hB z) := by
+    SwitchPaths.Sector.sees C D (s (v i)) (original C hB z) := by
   let t := s (v i)
   rcases (of_decide_eq_true h : (z.val+1)%15=(L.first i).val ∨
-      Arc.position (L.first i) z≤L.steps i) with front|inside
+      SupportOrder.NineExterior.Arc.position (L.first i) z≤L.steps i) with front|inside
   · left
     apply Fin.ext
     change ((original C hB z).val+1)%C.boundary.count=t.start.val
     simpa only [original,Fin.val_cast,hB,actual.first] using front
   · right
-    have le : Arc.position t.start (original C hB z)≤t.steps := by
-      simpa only [Arc.position,t,actual.first,actual.width,original,Fin.val_cast,hB] using inside
-    exact ⟨_,le,(Arc.point_position t.start _).symm⟩
+    have le : SupportOrder.NineExterior.Arc.position t.start (original C hB z)≤t.steps := by
+      simpa only [SupportOrder.NineExterior.Arc.position,t,actual.first,actual.width,original,Fin.val_cast,hB] using inside
+    exact ⟨_,le,(SupportOrder.NineExterior.Arc.point_position t.start _).symm⟩
 
 theorem sees_original {s : ∀i : Fin D.size,Sector C D i} {L : Layout}
     (actual : Attached C D P s L) (i : Fin 9) (z : Fin 15) (h : L.sees i z=true) :
-    Sector.sees C D (s (PhysicalWord.edge C D P i)) (original C hB z) :=
+    SwitchPaths.Sector.sees C D (s (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P i)) (original C hB z) :=
   sees_at C D hB actual i z h
 
 theorem physical_rule {s : ∀i : Fin D.size,Sector C D i} {L : Layout}
@@ -96,16 +96,16 @@ theorem physical_rule {s : ∀i : Fin D.size,Sector C D i} {L : Layout}
 include hB in
 theorem excludes (two : TwoSteps C) {s : ∀i : Fin D.size,Sector C D i} {L : Layout}
     (actual : Attached C D P s L) (bad : fails (program L)=true) : False :=
-  WindowReplay.impossible C D P hB two s (program L) bad
+  DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay.impossible C D P hB two s (program L) bad
     (fun r hr => physical_rule C D P hB actual r (admitted L r hr))
 
 def originalLayout (s : ∀i : Fin D.size,Sector C D i) : Layout where
-  first i := Fin.cast hB (s (PhysicalWord.edge C D P i)).start
-  steps i := (s (PhysicalWord.edge C D P i)).steps
+  first i := Fin.cast hB (s (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P i)).start
+  steps i := (s (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P i)).steps
   linked i j := by
     classical
-    exact decide (UnitDiskVoronoi.VoronoiAdjacent C.center (D.vertex (PhysicalWord.edge C D P i))
-      (D.vertex (PhysicalWord.edge C D P j)))
+    exact decide (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent C.center (D.vertex (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P i))
+      (D.vertex (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P j)))
 
 theorem original_attached (s : ∀i : Fin D.size,Sector C D i) :
     Attached C D P s (originalLayout C D P hB s) := by
@@ -122,13 +122,13 @@ theorem survives (two : TwoSteps C) (s : ∀i : Fin D.size,Sector C D i) :
 original short-chord row. The central and exterior labels are shared. -/
 theorem original_state (two : TwoSteps C) :
     ∃ rev, ∃ s : ∀ i : Fin D.size,Sector C D i,
-      (∑ j, PhysicalWord.word (PhysicalWord.supporter C D P hB) rev j)=15 ∧
-      (∀j, PhysicalWord.word (PhysicalWord.supporter C D P hB) rev j≤4) ∧
-      Nonempty (CoreLabels (PhysicalWord.original C D P hB rev)) ∧
+      (∑ j, DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) rev j)=15 ∧
+      (∀j, DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) rev j≤4) ∧
+      Nonempty (CoreLabels (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.original C D P hB rev)) ∧
       fails (program (originalLayout C D P hB s))=false := by
-  obtain ⟨rev,total,short,faces⟩ := PhysicalWord.ordered_word C D P hB
+  obtain ⟨rev,total,short,faces⟩ := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.ordered_word C D P hB
   let s := fun i => Classical.choice (sector_exists C D hB i)
   exact ⟨rev,s,total,short,faces,survives C D P hB two s⟩
 
 end
-end DiskCovering.N25.B15.NineExterior.WindowProgram
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowProgram

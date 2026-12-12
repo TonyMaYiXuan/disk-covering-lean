@@ -9,11 +9,12 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-! The actual boundary anchors turn once around the origin. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 private def finiteAngleGap {n : ℕ} (angle : Fin (n+1) → ℝ) (i : Fin n) : ℝ :=
@@ -79,8 +80,8 @@ theorem CyclicBoundaryOwnerWalk.boundary_anchor_winding
   let B := model.ownerEntrySequence.length
   let angle : Fin (B+1) → ℝ := fun i => 2*Real.pi*model.anchorTurn i
   have hB : 0 < B := by dsimp [B]; have := model.ownerEntrySequence_length_ge_eleven; omega
-  have hcap : (Classification.Input.gapCapTurns : ℝ) < 1/2 := by
-    norm_num [Classification.Input.gapCapTurns]
+  have hcap : (Input.gapCapTurns : ℝ) < 1/2 := by
+    norm_num [Input.gapCapTurns]
   have hstep (i : Fin B) :
       signedIncrement (circlePoint (angle ⟨i.val, by omega⟩))
         (circlePoint (angle ⟨i.val+1, by omega⟩)) =
@@ -139,4 +140,4 @@ theorem CyclicBoundaryOwnerWalk.boundary_anchor_winding
       rw [hlast, hfirst]
       ring
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

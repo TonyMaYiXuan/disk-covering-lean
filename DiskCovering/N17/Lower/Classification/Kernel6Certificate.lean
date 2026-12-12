@@ -12,16 +12,17 @@ Hamiltonian edge, and at most two faces at every pair.  No geometric
 orientation enumeration or disk-symmetry restriction is present.
 -/
 
-namespace DiskCovering.N17.Classification.Kernel6Certificate
+namespace DiskCovering.N17.Lower.Classification.Kernel6Certificate
 
-open DiskCovering.FiniteTriangleFan
+open Geometry.FiniteComplex.FiniteTriangleFan
 
 abbrev State := Fin 20 → Fin 2
 
-def slots : Fin 20 → Triangle 6 := ![
-  (0,1,2),(0,1,3),(0,1,4),(0,1,5),(0,2,3),(0,2,4),(0,2,5),
-  (0,3,4),(0,3,5),(0,4,5),(1,2,3),(1,2,4),(1,2,5),(1,3,4),
-  (1,3,5),(1,4,5),(2,3,4),(2,3,5),(2,4,5),(3,4,5)]
+def slots (j : Fin 20) : Triangle 6 := match j.val with
+  | 0 => (0,1,2) | 1 => (0,1,3) | 2 => (0,1,4) | 3 => (0,1,5) | 4 => (0,2,3)
+  | 5 => (0,2,4) | 6 => (0,2,5) | 7 => (0,3,4) | 8 => (0,3,5) | 9 => (0,4,5)
+  | 10 => (1,2,3) | 11 => (1,2,4) | 12 => (1,2,5) | 13 => (1,3,4) | 14 => (1,3,5)
+  | 15 => (1,4,5) | 16 => (2,3,4) | 17 => (2,3,5) | 18 => (2,4,5) | _ => (3,4,5)
 
 def faceCount (state : State) : ℕ := (Finset.univ.filter (fun j => state j ≠ 0)).card
 
@@ -85,6 +86,7 @@ def boundaryFast (s : State) : Bool :=
   decide (edgeCount4 s 9 15 18 19 = 1) &&
   decide (edgeCount4 s 3 6 8 9 = 1)
 
+set_option maxHeartbeats 1000000 in
 theorem boundaryFast_of_admissible (s : State) (h : Admissible s) :
     boundaryFast s = true := by
   have h0 := h.2.1 0
@@ -166,4 +168,4 @@ theorem dihedral_injective : ∀ (shift : Fin 6) (reflected : Bool),
 theorem template_card : ∀ (kind : Fin 3) (k : Fin 4),
     (vertices (template kind k)).card = 3 := by native_decide
 
-end DiskCovering.N17.Classification.Kernel6Certificate
+end DiskCovering.N17.Lower.Classification.Kernel6Certificate

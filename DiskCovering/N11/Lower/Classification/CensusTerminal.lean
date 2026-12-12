@@ -5,11 +5,11 @@ meta import DiskCovering.N11.Lower.Classification.CensusTransportGeometry
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
-open DiskCovering.N11.Classification
-open DiskCovering.N11.Frontier11
-open DiskCovering.N11.ResidualGeometry
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+open DiskCovering.N11.Lower.Classification.Frontier11 Frontier.Frontier11
+open Residual.ResidualGeometry
 
 noncomputable section
 
@@ -17,7 +17,7 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
 def selectedSupport11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     (s : MaskState) : Prop :=
   ∀ i ∈ bitIndices s.selected faceUniverse.size,
     ∃ f ∈ input.data.faces.toFinset, i = faceIndex f
@@ -28,16 +28,16 @@ theorem faceUniverse_get?_injective11 :
   native_decide
 
 theorem selectedSupport11_initial {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     selectedSupport11 input (initialState input.data.boundaryCount) := by
   intro i hi
   change i ∈ bitIndices 0 faceUniverse.size at hi
   simp [bitIndices] at hi
 
 theorem selectedSupport11_advance {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     {s : MaskState} (hs : selectedSupport11 input s)
-    (f : WeakCensus11.Face) (hf : f ∈ input.data.faces.toFinset) :
+    (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) (hf : f ∈ input.data.faces.toFinset) :
     selectedSupport11 input (advance s (faceIndex f)) := by
   intro i hi
   change i ∈ bitIndices
@@ -49,7 +49,7 @@ theorem selectedSupport11_advance {ρ : ℝ}
     exact ⟨f, hf, h.1⟩
 
 theorem selected_bits_eq_faceMask11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
     (hsupport : selectedSupport11 input s)
     (hfull : selectedTargetFaces input s = input.data.faces.toFinset) :
     bitIndices s.selected faceUniverse.size =
@@ -108,7 +108,7 @@ theorem selected_bits_eq_faceMask11 {ρ : ℝ}
     ((List.pairwise_lt_range).filter _) ((List.pairwise_lt_range).filter _) hp
 
 theorem selected_decode_eq_input11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
     (hsupport : selectedSupport11 input s)
     (hfull : selectedTargetFaces input s = input.data.faces.toFinset) :
     decodeFaces s.selected = input.data.faces := by
@@ -171,7 +171,7 @@ theorem checkFarkasForState_true_unpack11
   exact ⟨h.2.1, h.2.2.1⟩
 
 theorem compatible_progress_with_face11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     {fuel : ℕ} {s : MaskState}
     (hc : Compatible11 input (fuel + 1) s)
     (hfrontierNe : s.frontier ≠ 0) :
@@ -185,7 +185,7 @@ theorem compatible_progress_with_face11 {ρ : ℝ}
   exact ⟨f, hfQ, hfS, j, hj, hjf, by simpa [hjf] using hnext⟩
 
 theorem searchFuel_support11 {ρ : ℝ} {Goal : Prop}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     (accept : ℕ → Bool) (fuel : ℕ)
     (terminal_sound : ∀ fuel s, Compatible11 input fuel s →
       selectedSupport11 input s →
@@ -249,23 +249,23 @@ theorem searchFuel_support11 {ρ : ℝ} {Goal : Prop}
     ⟨initial_compatible11 input, selectedSupport11_initial input⟩ hcheck
 
 theorem actual92_keepSlots11 (k : Fin 54)
-    (hB : (ResidualGeometry.actualCases k).boundaryCount = 9)
-    (hI : (ResidualGeometry.actualCases k).interiorCount = 2) :
-    k ∈ WeakCensus11.keepSlots := by
-  fin_cases k <;> simp [ResidualGeometry.actualCases,
-    WeakCensus11.keepSlots] at *
+    (hB : (Residual.ResidualGeometry.actualCases k).boundaryCount = 9)
+    (hI : (Residual.ResidualGeometry.actualCases k).interiorCount = 2) :
+    k ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.keepSlots := by
+  fin_cases k <;> simp [Residual.ResidualGeometry.actualCases,
+    DiskCovering.N11.Lower.Classification.WeakCensus11.keepSlots] at *
 
 theorem actual101_keepSlots11 (k : Fin 54)
-    (hB : (ResidualGeometry.actualCases k).boundaryCount = 10)
-    (hI : (ResidualGeometry.actualCases k).interiorCount = 1) :
-    k ∈ WeakCensus11.keepSlots := by
-  fin_cases k <;> simp [ResidualGeometry.actualCases,
-    WeakCensus11.keepSlots] at *
+    (hB : (Residual.ResidualGeometry.actualCases k).boundaryCount = 10)
+    (hI : (Residual.ResidualGeometry.actualCases k).interiorCount = 1) :
+    k ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.keepSlots := by
+  fin_cases k <;> simp [Residual.ResidualGeometry.actualCases,
+    DiskCovering.N11.Lower.Classification.WeakCensus11.keepSlots] at *
 
 theorem survivor92_unpack11 (row : CensusState11)
     (h : survivorMem row (actualSurvivors92 ++ [actualCandidateState]) = true) :
-    (∃ k : Fin 54, k ∈ WeakCensus11.keepSlots ∧
-      faceStateEqual row (residualState (ResidualGeometry.actualCases k)) = true) ∨
+    (∃ k : Fin 54, k ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.keepSlots ∧
+      faceStateEqual row (residualState (Residual.ResidualGeometry.actualCases k)) = true) ∨
     faceStateEqual row actualCandidateState = true := by
   obtain ⟨t, ht, hst⟩ := survivorMem_true_unpack11 row
     (actualSurvivors92 ++ [actualCandidateState]) h
@@ -285,8 +285,8 @@ theorem survivor92_unpack11 (row : CensusState11)
 
 theorem survivor101_unpack11 (row : CensusState11)
     (h : survivorMem row actualSurvivors101 = true) :
-    ∃ k : Fin 54, k ∈ WeakCensus11.keepSlots ∧
-      faceStateEqual row (residualState (ResidualGeometry.actualCases k)) = true := by
+    ∃ k : Fin 54, k ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.keepSlots ∧
+      faceStateEqual row (residualState (Residual.ResidualGeometry.actualCases k)) = true := by
   obtain ⟨t, ht, hst⟩ := survivorMem_true_unpack11 row actualSurvivors101 h
   rcases List.mem_map.mp ht with ⟨c, hc, htc⟩
   rcases List.mem_filter.mp hc with ⟨hcList, hpred⟩
@@ -300,4 +300,4 @@ theorem survivor101_unpack11 (row : CensusState11)
     hst'⟩
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

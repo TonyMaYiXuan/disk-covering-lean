@@ -13,9 +13,10 @@ origin-covering vertex; it does not presume seven distinct guards.
 -/
 
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle
+open Geometry.Basic (length)
 
-open Capacity MarkedResources
+open DiskCovering.N21.Lower.Classification.Capacity DiskCovering.N21.Lower.Classification.MarkedResources
 open scoped BigOperators
 noncomputable section
 variable {R : ℝ} {D : StrictVoronoiCover R} (C : D.ActualAngularCycle)
@@ -80,12 +81,12 @@ theorem no_origin_vertex_of_resource_pattern
   by_contra! hq
   have hreal := C.actual_marked_capacity hR q hq
   have hlines (j : Fin C.K) :
-      capacity (C.markedKind q j) (D.arc (C.usedOwner j))+
-        (1 : ℝ)*D.arc (C.usedOwner j) ≤ (intercept (C.markedKind q j) : ℝ) :=
+      capacity (C.markedKind q j) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j))+
+        (1 : ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j) ≤ (intercept (C.markedKind q j) : ℝ) :=
     intercept_line _ _ (C.marked_kind_domain hR q hq j)
   have hsum := priced_sum_le
-    (fun j => D.arc (C.usedOwner j))
-    (fun j => capacity (C.markedKind q j) (D.arc (C.usedOwner j)))
+    (fun j => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j))
+    (fun j => capacity (C.markedKind q j) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)))
     (fun j => (intercept (C.markedKind q j) : ℝ)) 1
     (1-((D.B-C.K : ℕ) : ℝ)*arcCap) (by norm_num)
     (C.actualArcPartition hR).used_sum_lower hlines
@@ -94,8 +95,8 @@ theorem no_origin_vertex_of_resource_pattern
   have hgateR : (budget D.B C.ownerCode q : ℝ)<1 := by exact_mod_cast hgate
   simp only [budget, Rat.cast_sub, Rat.cast_sum, Rat.cast_one, Rat.cast_mul,
     Rat.cast_natCast, C.codeKind_eq_markedKind] at hgateR
-  have hcap : (ScalarPointCertificate.rationalCap : ℝ)=arcCap := by
-    norm_num [ScalarPointCertificate.rationalCap, arcCap]
+  have hcap : (Capacity.ScalarPointCertificate.rationalCap : ℝ)=arcCap := by
+    norm_num [Capacity.ScalarPointCertificate.rationalCap, arcCap]
   rw [hcap] at hgateR
   linarith
 
@@ -103,14 +104,14 @@ include hR in
 theorem b13_seven_no_origin (hB : D.B=13) (hk : C.cycle.length=7)
     (q : Fin C.cycle.length) : D.rho < length (D.center (C.cycle.vertex q)) := by
   have hr := C.b13_resource_pairs hR hB
-  have hK : C.K=6 ∨ C.K=7 := by dsimp [ResourcePairs.Allowed13] at hr; omega
+  have hK : C.K=6 ∨ C.K=7 := by dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed13] at hr; omega
   exact C.no_origin_vertex_of_resource_pattern hR (Or.inl ⟨hB,hk,hK⟩) q
 
 include hR in
 theorem b14_six_no_origin (hB : D.B=14) (hk : C.cycle.length=6)
     (q : Fin C.cycle.length) : D.rho < length (D.center (C.cycle.vertex q)) := by
   have hr := C.b14_resource_pairs hR hB
-  have hK : C.K=6 := by dsimp [ResourcePairs.Allowed14] at hr; omega
+  have hK : C.K=6 := by dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed14] at hr; omega
   exact C.no_origin_vertex_of_resource_pattern hR (Or.inr ⟨hB,hk,hK⟩) q
 
 include hR in
@@ -174,4 +175,4 @@ theorem b14_exact_counts (hB : D.B=14) : D.I=7 ∧ D.m=21 := by
   · omega
 
 end
-end DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle

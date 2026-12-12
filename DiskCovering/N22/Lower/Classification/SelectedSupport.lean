@@ -14,7 +14,8 @@ the number of selected edges.  Applying this to positive edges proves the
 strictly positive polar orientation required in D1 and D3.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (blend cross length sqNorm vsmul)
 
 open scoped BigOperators
 noncomputable section
@@ -85,38 +86,38 @@ def selectedOmittedOwner (S : Finset (Fin C.cycle.length))
   ((Finset.equivFinOfCardEq (C.selectedOmitted_card S)).symm j).val
 
 theorem selected_arc_sum (S : Finset (Fin C.cycle.length)) :
-    (∑ j : Fin (C.selectedK S), D.arc (C.selectedOwner S j)) +
-      (∑ j : Fin (D.B-C.selectedK S), D.arc (C.selectedOmittedOwner S j))=1 := by
+    (∑ j : Fin (C.selectedK S), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.selectedOwner S j)) +
+      (∑ j : Fin (D.B-C.selectedK S), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.selectedOmittedOwner S j))=1 := by
   have ho := selected_sum_enumeration (C.selectedOmittedOwners S)
-    (Finset.equivFinOfCardEq (C.selectedOmitted_card S)) D.arc
-  have hu' : (∑ j : Fin (C.selectedK S), D.arc (C.selectedOwner S j)) =
-      ∑ o ∈ C.selectedOwners S, D.arc o := by
+    (Finset.equivFinOfCardEq (C.selectedOmitted_card S)) (Energy.Analytic.RadialStrictVoronoiCover.arc D)
+  have hu' : (∑ j : Fin (C.selectedK S), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.selectedOwner S j)) =
+      ∑ o ∈ C.selectedOwners S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
     exact selected_sum_enumeration (n := C.selectedK S)
-      (C.selectedOwners S) (C.selectedOwners S).equivFin D.arc
-  have ho' : (∑ j : Fin (D.B-C.selectedK S), D.arc (C.selectedOmittedOwner S j)) =
-      ∑ o ∈ C.selectedOmittedOwners S, D.arc o := by
+      (C.selectedOwners S) (C.selectedOwners S).equivFin (Energy.Analytic.RadialStrictVoronoiCover.arc D)
+  have ho' : (∑ j : Fin (D.B-C.selectedK S), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.selectedOmittedOwner S j)) =
+      ∑ o ∈ C.selectedOmittedOwners S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
     simpa only [selectedOmittedOwner] using ho
   rw [hu',ho']
-  have hs : (∑ o∈C.selectedOmittedOwners S, D.arc o)=
-      (∑ o, D.arc o)-∑ o∈C.selectedOwners S, D.arc o :=
+  have hs : (∑ o∈C.selectedOmittedOwners S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=
+      (∑ o, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-∑ o∈C.selectedOwners S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o :=
     Finset.sum_sdiff_eq_sub (Finset.subset_univ _)
-  rw [hs,D.arc_sum]
+  rw [hs,(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
   ring
 
 def selectedArcPartition (S : Finset (Fin C.cycle.length)) :
-    Residual.ArcPartition D.B (C.selectedK S) where
+    DiskCovering.N22.Lower.Residual.ArcPartition D.B (C.selectedK S) where
   used_le := C.selectedK_le_boundary S
-  usedArc := fun j => D.arc (C.selectedOwner S j)
-  omittedArc := fun j => D.arc (C.selectedOmittedOwner S j)
-  used_nonneg := fun j => (D.arc_pos _).le
+  usedArc := fun j => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.selectedOwner S j)
+  omittedArc := fun j => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.selectedOmittedOwner S j)
+  used_nonneg := fun j => ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le
   used_le_cap := fun j => by
     have h := (D.arc_lt_cap (C.selectedOwner S j)).le
-    norm_num [Residual.arcCap,boundaryArcCap] at h ⊢
+    norm_num [DiskCovering.N22.Lower.Residual.arcCap,boundaryArcCap] at h ⊢
     exact h
-  omitted_nonneg := fun j => (D.arc_pos _).le
+  omitted_nonneg := fun j => ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le
   omitted_le_cap := fun j => by
     have h := (D.arc_lt_cap (C.selectedOmittedOwner S j)).le
-    norm_num [Residual.arcCap,boundaryArcCap] at h ⊢
+    norm_num [DiskCovering.N22.Lower.Residual.arcCap,boundaryArcCap] at h ⊢
     exact h
   sum_one := C.selected_arc_sum S
 
@@ -237,4 +238,4 @@ theorem all_positive_of_fourteen_seven (hB : D.B=14) (hk : C.cycle.length=7)
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

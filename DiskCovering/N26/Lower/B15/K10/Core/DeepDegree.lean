@@ -6,9 +6,11 @@ public import DiskCovering.N26.Lower.Residual.MaxDegree
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15TenCore
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree
-open Minimality B15Core Classification.ActualCentral
+namespace DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open DiskCovering.N26.Lower.Minimality DiskCovering.N26.Lower.B15.Core.Residual.B15Core Classification.ActualCentral
 open scoped Classical
 
 def degreeOK (ear : Bool) (n : Nat) : Bool :=
@@ -22,9 +24,9 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho
 set_option maxRecDepth 4096 in
 include full in
 theorem internal_edge (hm : D.m=26) (v u : Label) :
-    u∈internal (SignedFan.realMask D A hb) v ↔
-    VoronoiAdjacent D.center (B15Core.label D A hb v) (B15Core.label D A hb u) := by
-  let l := B15Core.label D A hb
+    u∈internal (Minimality.SignedFan.realMask D A hb) v ↔
+    VoronoiAdjacent D.center (DiskCovering.N26.Lower.B15.Core.Residual.B15Core.label D A hb v) (DiskCovering.N26.Lower.B15.Core.Residual.B15Core.label D A hb u) := by
+  let l := DiskCovering.N26.Lower.B15.Core.Residual.B15Core.label D A hb
   let q := original_card D A hb hm full
   have il := injective_labels D A hb q
   have hl := all_labels D A hb q
@@ -38,7 +40,7 @@ theorem internal_edge (hm : D.m=26) (v u : Label) :
     have source := (Finset.mem_filter.mp ((Finset.mem_filter.mp mem).2)).1
     let t : D.Face := ⟨(triple f).image l,source⟩
     obtain ⟨hv,hu⟩ := of_decide_eq_true pair
-    exact VoronoiFourStar.face_edge D.normalizedCover t (il.ne (of_decide_eq_true ne))
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover t (il.ne (of_decide_eq_true ne))
       (Finset.mem_image_of_mem l hv) (Finset.mem_image_of_mem l hu)
   · intro adj
     have ne : v≠u := fun e => adj.1 (congrArg l e)
@@ -53,10 +55,10 @@ theorem internal_edge (hm : D.m=26) (v u : Label) :
         ⟨(code_contains (original D A hb) f).mpr listed,decide_eq_true ⟨both (by simp),both (by simp)⟩⟩⟩⟩⟩
 
 theorem actual_degree (hm : D.m=26) (ten : A.rim.size=10) (cap : R≤workingUpper) :
-    degreeOK (B15TenDomain.hasEar (SignedFan.realFan D A hb full)) (SignedFan.realMask D A hb)=true := by
+    degreeOK (Domain.Residual.B15TenDomain.hasEar (Minimality.SignedFan.realFan D A hb full)) (Minimality.SignedFan.realMask D A hb)=true := by
   let v : Label := 10
-  let l := B15Core.label D A hb
-  let n := SignedFan.realMask D A hb
+  let l := DiskCovering.N26.Lower.B15.Core.Residual.B15Core.label D A hb
+  let n := Minimality.SignedFan.realMask D A hb
   have q := original_card D A hb hm full
   have deep := at_deep D A hb q v (by simp [ten,v])
   have eq : (internal n v).image l = neighbors D.center (l v) := by
@@ -69,7 +71,7 @@ theorem actual_degree (hm : D.m=26) (ten : A.rim.size=10) (cap : R≤workingUppe
       have adj := mem_neighbors.mp hx
       have inside : x∈Finset.univ.image l := by
         rw [all_labels D A hb q,full]
-        exact mem_interiorSites.mpr (Star.deep_neighbor_interior deep adj)
+        exact mem_interiorSites.mpr (DiskCovering.N26.Lower.Residual.Star.deep_neighbor_interior deep adj)
       obtain ⟨u,_,rfl⟩ := Finset.mem_image.mp inside
       exact Finset.mem_image_of_mem l ((internal_edge D A hb full hm v u).mpr adj)
   have card : (internal n v).card=(neighbors D.center (l v)).card := by
@@ -77,11 +79,11 @@ theorem actual_degree (hm : D.m=26) (ten : A.rim.size=10) (cap : R≤workingUppe
   apply decide_eq_true
   change (internal n v).card≠10 ∧ (_ → (internal n v).card≠4 ∧ (internal n v).card≠9)
   rw [card]
-  refine ⟨fun h => Star.max_degree_excludes D cap hm deep (Or.inl ⟨hb,h⟩),?_⟩
+  refine ⟨fun h => DiskCovering.N26.Lower.Residual.Star.max_degree_excludes D cap hm deep (Or.inl ⟨hb,h⟩),?_⟩
   intro ear
-  obtain ⟨f,owner⟩ := B15TenDomain.real_ear D A hb full (SignedFan.base D A) cap ear
+  obtain ⟨f,owner⟩ := Domain.Residual.B15TenDomain.real_ear D A hb full (Minimality.SignedFan.base D A) cap ear
   exact ⟨fun h => capped_star_excludes D A cap hm hb full f owner deep (Or.inl h),
     fun h => capped_star_excludes D A cap hm hb full f owner deep (Or.inr h)⟩
 
 end
-end DiskCovering.N26.Residual.B15TenCore
+end DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore

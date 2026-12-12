@@ -13,10 +13,12 @@ sum. The remaining five distinct physical owners cannot pay for a full
 turn, even after all nine omitted owner arcs are charged to their cap.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Radial (sqDist_swap)
+open Geometry.Basic (cross length)
 
 open scoped BigOperators
-open AngularHolonomy VectorAngle Capacity
+open Geometry.Rod.AngularHolonomy Geometry.Basic.VectorAngle DiskCovering.N21.Lower.Classification.Capacity
 noncomputable section
 
 namespace StrictVoronoiCover
@@ -44,9 +46,9 @@ theorem support_witness_far (i : Fin C.cycle.length) :
 
 include hR in
 theorem support_width_le_single (i : Fin C.cycle.length) :
-    DiskRayCone.width (D.witness (C.support i).outside) D.rho ≤
-      capacity .single (D.arc (C.support i).owner) := by
-  let T := ownerDistance (D.arc (C.support i).owner)
+    Geometry.CentralPatch.DiskRayCone.width (D.witness (C.support i).outside) D.rho ≤
+      capacity .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) := by
+  let T := ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)
   have hT : 5/2 ≤ T := D.actual_ownerDistance_lower hR (C.support i).owner
   have hU : 0 < U := by norm_num [U]
   have hρ : D.rho ≤ U := by
@@ -59,22 +61,22 @@ theorem support_width_le_single (i : Fin C.cycle.length) :
     change U*T ≤ _ at hlower
     nlinarith
   have hl0 : 0 < U*(T-1) := mul_pos hU hT1
-  have hm := DiskRayCone.aperture_mono_radius (hl0.trans_le hl) hρ
-  have hd := DiskRayCone.aperture_antitone_distance hU.le hl0 hl
+  have hm := Geometry.CentralPatch.DiskRayCone.aperture_mono_radius (hl0.trans_le hl) hρ
+  have hd := Geometry.CentralPatch.DiskRayCone.aperture_antitone_distance hU.le hl0 hl
   have hratio : U/(U*(T-1))=1/(T-1) := by field_simp [hU.ne',hT1.ne']
   calc
-    _ ≤ DiskRayCone.aperture U (length (D.witness (C.support i).outside)) := hm
-    _ ≤ DiskRayCone.aperture U (U*(T-1)) := hd
-    _ = _ := by simp only [DiskRayCone.aperture,hratio,capacity,T]
+    _ ≤ Geometry.CentralPatch.DiskRayCone.aperture U (length (D.witness (C.support i).outside)) := hm
+    _ ≤ Geometry.CentralPatch.DiskRayCone.aperture U (U*(T-1)) := hd
+    _ = _ := by simp only [Geometry.CentralPatch.DiskRayCone.aperture,hratio,capacity,T]
 
 include hR in
 theorem edge_view_le_single (i : Fin C.cycle.length) :
     angle (D.center (C.cycle.vertex i))
       (D.center (C.cycle.vertex (finRotate C.cycle.length i)))/(2*Real.pi) ≤
-      capacity .single (D.arc (C.support i).owner) := by
+      capacity .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) := by
   obtain ⟨hl,hr,_⟩ := C.actual_support_three_rods i
   rw [sqDist_swap] at hl hr
-  exact (RadialEndpoint.disk_pair_angle_le_width D.radius_strictly_positive
+  exact (DiskCovering.N21.Lower.Classification.RadialEndpoint.disk_pair_angle_le_width D.radius_strictly_positive
     (C.support_witness_far hR i) hl hr).trans (C.support_width_le_single hR i)
 
 /-- Equal numbers of edges and used owners force an actual injective owner
@@ -101,7 +103,7 @@ def edgeShare (i : Fin C.cycle.length) : ℝ :=
 
 include hR in
 theorem edge_share_le_single (i : Fin C.cycle.length) :
-    C.edgeShare i ≤ capacity .single (D.arc (C.support i).owner) := by
+    C.edgeShare i ≤ capacity .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) := by
   have h := (signedAngle_bounds (D.center (C.cycle.vertex i))
     (D.center (C.cycle.vertex (finRotate C.cycle.length i)))).2
   exact (div_le_div_of_nonneg_right h (by positivity)).trans
@@ -118,26 +120,26 @@ include hR in
 theorem selected_edge_arc_lower (hfull : C.K=C.cycle.length)
     (S : Finset (Fin C.cycle.length)) :
     1-((D.B-S.card : ℕ) : ℝ)*(boundaryArcCap : ℝ) ≤
-      ∑ i ∈ S, D.arc (C.support i).owner := by
+      ∑ i ∈ S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner := by
   classical
   let T : Finset (Fin D.B) := S.image (fun i => (C.support i).owner)
   have hinj := C.support_injective_of_full hfull
   have hcard : T.card=S.card := Finset.card_image_of_injective S hinj
-  have hsum : (∑ o ∈ T, D.arc o) = ∑ i ∈ S, D.arc (C.support i).owner := by
+  have hsum : (∑ o ∈ T, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o) = ∑ i ∈ S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner := by
     exact Finset.sum_image (fun i _ j _ h => hinj h)
   have hcompcard : ((Finset.univ : Finset (Fin D.B)) \ T).card=D.B-S.card := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ T),hcard]
     simp
-  have hcomp : (∑ o ∈ (Finset.univ : Finset (Fin D.B)) \ T, D.arc o) ≤
+  have hcomp : (∑ o ∈ (Finset.univ : Finset (Fin D.B)) \ T, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o) ≤
       ((D.B-S.card : ℕ) : ℝ)*(boundaryArcCap : ℝ) := by
     calc
       _ ≤ ∑ _o ∈ (Finset.univ : Finset (Fin D.B)) \ T, (boundaryArcCap : ℝ) :=
         Finset.sum_le_sum (fun o _ => (D.arc_lt_cap hR o).le)
       _ = _ := by simp [hcompcard]
-  have hsplit : (∑ o ∈ (Finset.univ : Finset (Fin D.B)) \ T, D.arc o) =
-      (∑ o, D.arc o)-(∑ o ∈ T, D.arc o) :=
+  have hsplit : (∑ o ∈ (Finset.univ : Finset (Fin D.B)) \ T, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o) =
+      (∑ o, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-(∑ o ∈ T, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o) :=
     Finset.sum_sdiff_eq_sub (Finset.subset_univ T)
-  rw [D.arc_sum,hsum] at hsplit
+  rw [(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D),hsum] at hsplit
   linarith
 
 include hR in
@@ -170,9 +172,9 @@ theorem b14_strictly_star_shaped (hB : D.B=14)
   rw [hcard,hB] at harc
   norm_num only [Nat.reduceSub,Nat.cast_ofNat] at harc
   have hline (i : Fin C.cycle.length) :
-      C.edgeShare i+(63/100 : ℝ)*D.arc (C.support i).owner ≤ 253183/1250000 := by
+      C.edgeShare i+(63/100 : ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner ≤ 253183/1250000 := by
     have hdom := D.actual_arc_capacity_domain hR (C.support i).owner
-    have hcap := Capacity.SupportLines.b14F_line (D.arc (C.support i).owner)
+    have hcap := Capacity.SupportLines.b14F_line ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)
       ⟨hdom.1,hdom.2,by simp⟩
     linarith [C.edge_share_le_single hR i]
   have hpriced := Finset.sum_le_sum (fun i (_ : i ∈ S) => hline i)
@@ -188,4 +190,4 @@ theorem b14_strictly_star_shaped (hB : D.B=14)
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

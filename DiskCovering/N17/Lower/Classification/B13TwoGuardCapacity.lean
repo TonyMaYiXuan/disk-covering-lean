@@ -5,14 +5,16 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 
 @[expose] public section
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.AngleIncrement DiskCovering.FiniteDirectedCycles DiskCovering.FiniteCyclicList
+open DiskCovering.Geometry.Basic.AngleIncrement DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 open scoped BigOperators Classical
 
 noncomputable section
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -46,7 +48,7 @@ theorem two_guard_ear_impossible (hB : G.boundary.count=13)
     have htk : t≠k := (Finset.mem_erase.mp ht).1
     have htj : t≠j := (Finset.mem_erase.mp (Finset.mem_erase.mp ht).2).1
     have hmid := G.true_ear_middle_not_guard S i ear hface t
-    simp only [PreparedCover.earOwners,Finset.mem_insert,Finset.mem_singleton] at htEar
+    simp only [DiskCovering.N17.Lower.Classification.PreparedCover.earOwners,Finset.mem_insert,Finset.mem_singleton] at htEar
     rcases hends with ⟨hj,hk⟩ | ⟨hj,hk⟩
     all_goals
       rcases htEar with htEar | htEar | htEar
@@ -100,4 +102,4 @@ theorem two_guard_ear_impossible (hB : G.boundary.count=13)
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

@@ -14,9 +14,10 @@ equality rules out splitting any site into two link components.  All graph
 vertices, edges and triangles retain their actual Voronoi identities.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles FiniteLinkEuler VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped Classical BigOperators
 noncomputable section
 
@@ -25,7 +26,7 @@ namespace StrictVoronoiCover
 variable (D : StrictVoronoiCover)
 
 def faceAdjacency : SimpleGraph D.Face :=
-  FiniteLinkGraph.faceGraph (fun f e => e∈f.linkTriangle.edges)
+  DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e∈f.linkTriangle.edges)
 
 theorem boundary_faces_reachable (i : Fin D.B) (f g : D.Face)
     (hf : s(D.boundary.owner ((finRotate D.B).symm i),D.boundary.owner i)∈f.linkTriangle.edges)
@@ -69,7 +70,7 @@ theorem boundary_faces_reachable (i : Fin D.B) (f g : D.Face)
       have hbound := (D.ownerBoundaryEdges_at_owner i e).mpr (by
         simpa only [e₀,e₁,a,or_comm] using heq)
       exact hboundaryCount e hbound.1
-  have hlocal := FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
+  have hlocal := DiskCovering.Geometry.FiniteComplex.FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
     (by simp [near,e₀,a]) (by simp [near,e₁,a]) hf hg
     (fun h => h.local_edge_card a)
     (by
@@ -79,7 +80,7 @@ theorem boundary_faces_reachable (i : Fin D.B) (f g : D.Face)
       · exact Or.inl (by simpa only [ite_eq_left hb] using hh)
       · exact Or.inr (by simpa only [ite_eq_right hb] using hh))
     hboundary (actualLink_unique_face_of_two_edges D.prepared.general_position.no_three)
-  have hle : FiniteLinkIncidence.localFaceGraph near inc≤D.faceAdjacency := by
+  have hle : DiskCovering.Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph near inc≤D.faceAdjacency := by
     intro x y hxy
     obtain ⟨hne,e,_,hx,hy⟩ := hxy
     exact ⟨hne,e,hx,hy⟩
@@ -108,7 +109,7 @@ theorem actual_faces_connected : D.faceAdjacency.Connected := by
       rw [finRotate_iterate_val]
       simp [zero,Nat.mod_eq_of_lt i.isLt]
     simpa only [hi] using hseq i.val
-  apply FiniteLinkGraph.faceGraph_connected_of_free_edges
+  apply DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph_connected_of_free_edges
     (fun f : D.Face => fun e => e∈f.linkTriangle.edges) (D.boundaryFace zero)
   · exact actualLink_faces_free D.distinct D.prepared.general_position.no_three
       D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three
@@ -149,7 +150,7 @@ theorem actual_vertex_has_face (x : Fin D.m) : ∃ f : D.Face,x∈f.val := by
 theorem actual_neighbor_link_connected (v : Fin D.m) :
     ∀ a b,voronoiDualGraph D.center v a → voronoiDualGraph D.center v b →
       (triangleLinkGraph (fun f : D.Face => f.linkTriangle) v).Reachable a b := by
-  apply FiniteLinkEuler.actual_neighbor_link_connected
+  apply DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.actual_neighbor_link_connected
     (fun f : D.Face => f.linkTriangle) (actualLinkSkeleton D.center) v
   · exact fun f => f.linkTriangle_valid D.prepared.general_position.no_three
   · intro x
@@ -193,7 +194,7 @@ theorem all_site_activeLink_degree (v : Fin D.m) (a : Neighbor D.center v) :
       have heq : Finset.univ.filter (fun f : D.Face => s(v,a.val)∈f.linkTriangle.edges)=
           D.pairFaces v a.val := by
         ext f
-        simp [pairFaces,ActualFace.linkTriangle_edge,a.property.1]
+        simp [pairFaces,DiskCovering.N22.Lower.Classification.ActualFace.linkTriangle_edge,a.property.1]
       rwa [heq] at hh
 
 def previousOwnerNeighbor (i : Fin D.B) : Neighbor D.center (D.boundary.owner i) := by
@@ -259,7 +260,7 @@ theorem exists_ordered_boundary_link (i : Fin D.B) :
         if a=D.previousOwnerNeighbor i ∨ a=D.nextOwnerNeighbor i then 1 else 2 := by
     simp only [D.all_site_activeLink_degree,D.owner_link_boundary_neighbor_iff]
   obtain ⟨xs,hn,hl,hfirst,hlast,hall,hedges⟩ :=
-    FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
+    DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
       (activeLink D.center (D.boundary.owner i))
       (D.previousOwnerNeighbor i) (D.nextOwnerNeighbor i) (D.owner_link_endpoints_ne i)
       (D.all_site_activeLink_connected _)
@@ -277,4 +278,4 @@ end StrictVoronoiCover
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

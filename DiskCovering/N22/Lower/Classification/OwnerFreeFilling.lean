@@ -12,9 +12,12 @@ incident to a boundary owner.  This generalization is needed for auxiliary
 closed chains obtained by adjoining a real interior chord to a C path.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (PreparedCover sqNorm unitDisk_iff vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi FiniteDirectedCycles VoronoiInteriorLink
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators Classical Topology
 noncomputable section
 
@@ -54,18 +57,18 @@ theorem cell_frontier_of_unit {i : Fin D.m} {p : Point}
   have hp0 : p≠(0,0) := by
     intro he
     simp [he,sqNorm] at hp
-  obtain ⟨t,ht,hfront⟩ := StarBoundaryCover.ray_frontier
-    (StarBoundaryCover.voronoiCell_isCompact D.center i) (0,0) p hcell hp0
-  have hmem : VoronoiCell D.center i (StarBoundaryCover.ray (0,0) p t) := by
+  obtain ⟨t,ht,hfront⟩ := Geometry.CentralPatch.StarBoundaryCover.ray_frontier
+    (Geometry.CentralPatch.StarBoundaryCover.voronoiCell_isCompact D.center i) (0,0) p hcell hp0
+  have hmem : VoronoiCell D.center i (Geometry.CentralPatch.StarBoundaryCover.ray (0,0) p t) := by
     have hh := hfront.1
     rwa [(voronoiCell_isClosed D.center i).closure_eq] at hh
   have hunit := (unitDisk_iff _).mp hmem.1
-  have hid : sqNorm (StarBoundaryCover.ray (0,0) p t)=t^2*sqNorm p := by
-    dsimp [StarBoundaryCover.ray,vadd,vsub,vsmul,sqNorm]
+  have hid : sqNorm (Geometry.CentralPatch.StarBoundaryCover.ray (0,0) p t)=t^2*sqNorm p := by
+    dsimp [Geometry.CentralPatch.StarBoundaryCover.ray,vadd,vsub,vsmul,sqNorm]
     ring
   rw [hid,hp,mul_one] at hunit
   have ht1 : t=1 := by nlinarith
-  simpa only [ht1,StarBoundaryCover.ray_one] using hfront
+  simpa only [ht1,Geometry.CentralPatch.StarBoundaryCover.ray_one] using hfront
 
 end StrictVoronoiCover
 
@@ -101,7 +104,7 @@ theorem owner_pair_coeff_sum_zero (x j : Fin D.m) (hx : x∈D.boundaryOwners)
   have hz := hownerZero e x hx (by simp [e])
   rw [hz] at hb
   simpa [pairFaces,Finset.sum_filter,Finset.sum_apply,Pi.smul_apply,
-    smul_eq_mul,actualEdgeFaceBoundary,e,ActualFace.linkTriangle_edge,hxj] using hb
+    smul_eq_mul,actualEdgeFaceBoundary,e,DiskCovering.N22.Lower.Classification.ActualFace.linkTriangle_edge,hxj] using hb
 
 theorem owner_pair_selected_propagates (x j : Fin D.m) (hx : x∈D.boundaryOwners)
     (hxj : x≠j) (f g : D.Face) (hf : coeff f=1)
@@ -135,7 +138,7 @@ theorem selected_owner_pair_avoids_unit (x j : Fin D.m) (hx : x∈D.boundaryOwne
   intro p hp hxp hjp
   have hunique (g : D.Face) (hg : g∈D.pairFaces x j) : g=f := by
     have hg' := (D.mem_pairFaces g x j).mp hg
-    exact BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
+    exact Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
       hxj hp hxp hjp g f hg'.1 hg'.2 hxf hjf
   have hEq : D.pairFaces x j={f} := by
     ext g
@@ -181,9 +184,9 @@ theorem coefficient_one_has_no_owner (f : D.Face) (hf : coeff f=1)
     have hpx : VoronoiCell D.center x p := by
       have hh := hp.1
       rwa [(voronoiCell_isClosed D.center x).closure_eq] at hh
-    rcases InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hunit | ⟨j,hj,hpj⟩
+    rcases Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hunit | ⟨j,hj,hpj⟩
     · exact Or.inr (Or.inl ⟨hpx,hunit⟩)
-    · let j' : N := ⟨j,InteriorVoronoiDegree.mem_neighbors.mp hj⟩
+    · let j' : N := ⟨j,Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj⟩
       by_cases hs : Selected j'
       · left
         apply Set.mem_iUnion.mpr
@@ -203,7 +206,7 @@ theorem coefficient_one_has_no_owner (f : D.Face) (hf : coeff f=1)
     exact ⟨j',by simp [hs,Edge,j',D.witness_nearest f hxf,D.witness_nearest f hjf]⟩
   have hBne : (frontier {p : Point | VoronoiCell D.center x p}∩B).Nonempty := by
     have hcontact : ∃ p : Point,sqNorm p=1 ∧ VoronoiCell D.center x p := by
-      simpa [RadialStrictVoronoiCover.boundaryOwners,PreparedCover.boundaryOwners,unitBoundaryCells] using hx
+      simpa [Geometry.Radial.RadialStrictVoronoiCover.boundaryOwners,Geometry.Basic.PreparedCover.boundaryOwners,unitBoundaryCells] using hx
     obtain ⟨p,hunit,hpx⟩ := hcontact
     exact ⟨p,D.cell_frontier_of_unit hunit hpx,Or.inl ⟨hpx,hunit⟩⟩
   obtain ⟨p,_,hpA,hpB⟩ :=
@@ -239,15 +242,15 @@ theorem coefficient_one_has_no_owner (f : D.Face) (hf : coeff f=1)
 
 
 /-- Every nonzero coefficient belongs to an actual all-interior face. -/
-theorem coefficient_zero_of_not_III (f : D.Face) (hf : f∉D.IIIfaces) : coeff f=0 := by
+theorem coefficient_zero_of_not_III (f : D.Face) (hf : f∉(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) : coeff f=0 := by
   rcases coefficient_zero_or_one D coeff f with h | h
   · exact h
   · apply False.elim
     apply hf
-    apply (D.mem_IIIfaces f).mpr
+    apply ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mpr
     intro x hx
     exact coefficient_one_has_no_owner D coeff chain hboundary hownerZero f h x hx
 
 end StrictVoronoiCover.OwnerFreeFilling
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

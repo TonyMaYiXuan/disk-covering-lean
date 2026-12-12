@@ -14,9 +14,10 @@ the ordinary responsibility budget rules out the complementary long branch.
 No successful window check or difference-domain inequality is an input.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms.WindowGeometry
+namespace DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
+open Geometry.Basic (length length_le_of_sq_le vsub)
 
-open UnitDiskVoronoi Forest AngularGeometry CoreEnumeration
+open Geometry.UnitDiskVoronoi Residual.Forest DiskCovering.N20.Lower.Classification.AngularGeometry DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 noncomputable def phase {n : ℕ} (u : Fin n → ℝ) (i : ℕ) : ℝ :=
   if h : i < n+1 then fullAngle u ⟨i,h⟩ else 0
@@ -173,59 +174,59 @@ theorem window_short {n : ℕ} (u : Fin n → ℝ)
     linarith
 
 theorem window_edge {n : ℕ} (u : Fin n → ℝ) (p : ℤ) (span : ℕ) (c : ℤ)
-    (h : lift u (p+(span : ℤ))-lift u (p-1) ≤ (c : ℝ)/(Windows.D : ℝ)) :
-    (OriginLens.D : ℝ)*
+    (h : lift u (p+(span : ℤ))-lift u (p-1) ≤ (c : ℝ)/(DiskCovering.N20.Lower.Classification.NormalForms.Windows.D : ℝ)) :
+    (DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D : ℝ)*
         (phase u (((p+(span : ℤ))%(n+1 : ℕ)).toNat)-
          phase u (((p-1)%(n+1 : ℕ)).toNat)) ≤
-      (c-((p+(span : ℤ))/(n+1 : ℕ)-(p-1)/(n+1 : ℕ))*Windows.D : ℤ) := by
+      (c-((p+(span : ℤ))/(n+1 : ℕ)-(p-1)/(n+1 : ℕ))*DiskCovering.N20.Lower.Classification.NormalForms.Windows.D : ℤ) := by
   dsimp [lift] at h
-  have hD : (0 : ℝ) < (Windows.D : ℝ) := by norm_num [Windows.D]
+  have hD : (0 : ℝ) < (DiskCovering.N20.Lower.Classification.NormalForms.Windows.D : ℝ) := by norm_num [DiskCovering.N20.Lower.Classification.NormalForms.Windows.D]
   have hh := (le_div_iff₀ hD).mp h
-  norm_num [OriginLens.D,Windows.D] at hh ⊢
+  norm_num [DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D,DiskCovering.N20.Lower.Classification.NormalForms.Windows.D] at hh ⊢
   nlinarith
 
 /-- Add exactly the signed edge used by the pure common-window filter. -/
 theorem add_sound {n : ℕ} (u : Fin n → ℝ) (hn : 11 ≤ n ∧ n ≤ 13)
     (M : RawMatrix) (hsize : M.size = n+1)
-    (hM : OriginLens.Realizes (n+1) M (phase u)) (p : ℤ) (span : ℕ) (c : ℤ)
+    (hM : DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.Realizes (n+1) M (phase u)) (p : ℤ) (span : ℕ) (c : ℤ)
     (hspan : span < n+1) (hc : 0 ≤ c)
-    (h : lift u (p+(span : ℤ))-lift u (p-1) ≤ (c : ℝ)/(Windows.D : ℝ)) :
-    ∃ out, Windows.add (n+1) M p span c = some out ∧
-      OriginLens.Realizes (n+1) out (phase u) ∧ out.size = n+1 := by
+    (h : lift u (p+(span : ℤ))-lift u (p-1) ≤ (c : ℝ)/(DiskCovering.N20.Lower.Classification.NormalForms.Windows.D : ℝ)) :
+    ∃ out, DiskCovering.N20.Lower.Classification.NormalForms.Windows.add (n+1) M p span c = some out ∧
+      DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.Realizes (n+1) out (phase u) ∧ out.size = n+1 := by
   let i := ((p-1)%(n+1 : ℕ)).toNat
   let j := ((p+(span : ℤ))%(n+1 : ℕ)).toNat
-  let w := c-((p+(span : ℤ))/(n+1 : ℕ)-(p-1)/(n+1 : ℕ))*Windows.D
+  let w := c-((p+(span : ℤ))/(n+1 : ℕ)-(p-1)/(n+1 : ℕ))*DiskCovering.N20.Lower.Classification.NormalForms.Windows.D
   have hi : i < n+1 := residue_lt hn _
   have hj : j < n+1 := residue_lt hn _
-  have he : (OriginLens.D : ℝ)*(phase u j-phase u i) ≤ (w : ℝ) :=
+  have he : (DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D : ℝ)*(phase u j-phase u i) ≤ (w : ℝ) :=
     window_edge u p span c h
-  obtain ⟨out,hout,hvalid⟩ := OriginLens.closedEdge_sound (n+1) M i j w
+  obtain ⟨out,hout,hvalid⟩ := DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.closedEdge_sound (n+1) M i j w
     (phase u) hM hi hj he
   have hshape : out.size = n+1 := by
-    unfold OriginLens.closedEdge at hout
+    unfold DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.closedEdge at hout
     split_ifs at hout with hold hnegative
     · cases hout
       exact hsize
     · cases hout
       simp
   refine ⟨out,?_,hvalid,hshape⟩
-  simpa [Windows.add,Windows.closedEdge,hsize,show 0 < n+1 by omega,hspan,hc,i,j,w]
+  simpa [DiskCovering.N20.Lower.Classification.NormalForms.Windows.add,DiskCovering.N20.Lower.Classification.NormalForms.Windows.closedEdge,hsize,show 0 < n+1 by omega,hspan,hc,i,j,w]
     using hout
 
 theorem base_sound {n : ℕ} (u : Fin n → ℝ) (hn : 11 ≤ n ∧ n ≤ 13)
     (hu : OrderedAngles u) :
-    ∃ M, Windows.base (n+1) = some M ∧
-      OriginLens.Realizes (n+1) M (phase u) ∧ M.size = n+1 := by
-  have hbudget : ¬ ((n+1 : ℕ) : ℤ)*Windows.A < Windows.D := by
+    ∃ M, DiskCovering.N20.Lower.Classification.NormalForms.Windows.base (n+1) = some M ∧
+      DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.Realizes (n+1) M (phase u) ∧ M.size = n+1 := by
+  have hbudget : ¬ ((n+1 : ℕ) : ℤ)*DiskCovering.N20.Lower.Classification.NormalForms.Windows.A < DiskCovering.N20.Lower.Classification.NormalForms.Windows.D := by
     rcases hn with ⟨hl,hh⟩
-    interval_cases n <;> norm_num [Windows.A,Windows.D]
+    interval_cases n <;> norm_num [DiskCovering.N20.Lower.Classification.NormalForms.Windows.A,DiskCovering.N20.Lower.Classification.NormalForms.Windows.D]
   let M := Array.ofFn (fun i : Fin (n+1) => Array.ofFn (fun j : Fin (n+1) =>
     if i.val = j.val then 0 else
-      min ((((j.val+(n+1)-i.val)%(n+1) : ℕ) : ℤ)*Windows.A) Windows.D -
-        (if j.val < i.val then Windows.D else 0)))
-  refine ⟨M,by unfold Windows.base; rw [ite_eq_right hbudget],?_,by simp [M]⟩
+      min ((((j.val+(n+1)-i.val)%(n+1) : ℕ) : ℤ)*DiskCovering.N20.Lower.Classification.NormalForms.Windows.A) DiskCovering.N20.Lower.Classification.NormalForms.Windows.D -
+        (if j.val < i.val then DiskCovering.N20.Lower.Classification.NormalForms.Windows.D else 0)))
+  refine ⟨M,by unfold DiskCovering.N20.Lower.Classification.NormalForms.Windows.base; rw [ite_eq_right hbudget],?_,by simp [M]⟩
   intro i hi j hj
-  rw [OriginLens.matrixGet_ofFn (n+1) _ i j hi hj]
+  rw [DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.matrixGet_ofFn (n+1) _ i j hi hj]
   by_cases heq : i = j
   · subst j
     simp
@@ -235,10 +236,10 @@ theorem base_sound {n : ℕ} (u : Fin n → ℝ) (hn : 11 ≤ n ∧ n ≤ 13)
     have hpi : phase u i = fullAngle u ⟨i,hi⟩ := phase_fin u ⟨i,hi⟩
     have hpj : phase u j = fullAngle u ⟨j,hj⟩ := phase_fin u ⟨j,hj⟩
     rw [hpi,hpj]
-    have hA : (Windows.A : ℝ) = (OriginLens.D : ℝ)*arcUpper := by
-      norm_num [Windows.A,OriginLens.D,arcUpper,arcUpperQ]
-    have hD : (Windows.D : ℝ) = (OriginLens.D : ℝ) := rfl
-    have hD0 : (0 : ℝ) ≤ OriginLens.D := by norm_num [OriginLens.D]
+    have hA : (DiskCovering.N20.Lower.Classification.NormalForms.Windows.A : ℝ) = (DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D : ℝ)*arcUpper := by
+      norm_num [DiskCovering.N20.Lower.Classification.NormalForms.Windows.A,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D,arcUpper,arcUpperQ]
+    have hD : (DiskCovering.N20.Lower.Classification.NormalForms.Windows.D : ℝ) = (DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D : ℝ) := rfl
+    have hD0 : (0 : ℝ) ≤ DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D := by norm_num [DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D]
     by_cases hji : j < i
     · rw [ite_eq_left hji]
       have hmod : (j+(n+1)-i)%(n+1) = (n+1)-(i-j) := by
@@ -256,7 +257,7 @@ theorem base_sound {n : ℕ} (u : Fin n → ℝ) (hn : 11 ≤ n ∧ n ≤ 13)
         change 1 - (fullAngle u ⟨i,hi⟩ - fullAngle u ⟨j,hj⟩) ≤
           ((n+1-(i-j) : ℕ) : ℝ)*arcUpper at hb
         nlinarith only [mul_le_mul_of_nonneg_left hb hD0]
-      · norm_num [Windows.D,OriginLens.D]
+      · norm_num [DiskCovering.N20.Lower.Classification.NormalForms.Windows.D,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D]
         linarith
     · rw [ite_eq_right hji,sub_zero]
       have hij : i ≤ j := by omega
@@ -270,7 +271,7 @@ theorem base_sound {n : ℕ} (u : Fin n → ℝ) (hn : 11 ≤ n ∧ n ≤ 13)
         change fullAngle u ⟨j,hj⟩ - fullAngle u ⟨i,hi⟩ ≤
           ((j-i : ℕ) : ℝ)*arcUpper at hf
         nlinarith only [mul_le_mul_of_nonneg_left hf hD0]
-      · norm_num [Windows.D,OriginLens.D]
+      · norm_num [DiskCovering.N20.Lower.Classification.NormalForms.Windows.D,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D]
         linarith
 
 theorem nat_residue {n : ℕ} (hn : 11 ≤ n ∧ n ≤ 13) (a : ℕ) :
@@ -367,4 +368,4 @@ theorem six_rods {n k : ℕ} {p : Parameter} {u : Fin n → ℝ} {r : ℝ}
     (boundaryPoint (lift u b))] at h3
   linarith
 
-end DiskCovering.N20.Classification.NormalForms.WindowGeometry
+end DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry

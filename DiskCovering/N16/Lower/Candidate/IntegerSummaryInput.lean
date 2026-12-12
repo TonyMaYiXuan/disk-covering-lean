@@ -4,8 +4,8 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 
 @[expose] public section
 
-namespace DiskCovering.N16
-namespace Candidate.IntegerSummaryInput
+namespace DiskCovering.N16.Lower.Candidate
+namespace IntegerSummaryInput
 
 /-! Compact exact inverse-residual summaries for the executable checker.
 
@@ -15,7 +15,8 @@ binding or for the original residual input.
 -/
 
 def inverseRowL1 : Fin 26 → Nat :=
-  ![553653591845240223100744881133170756,
+  fun i => (#v[
+    553653591845240223100744881133170756,
     553653591845240223100744881133170756,
     760497445686910470174670697073842238,
     650003903574592063172370581024469014,
@@ -40,7 +41,7 @@ def inverseRowL1 : Fin 26 → Nat :=
     487614509588794479948425354523160438,
     633625238028872775858833829495435650,
     559282802929886393619485824503479192,
-    559282802929886393619485824503479192]
+    559282802929886393619485824503479192] : Vector Nat 26)[i]
 
-end Candidate.IntegerSummaryInput
-end DiskCovering.N16
+end IntegerSummaryInput
+end DiskCovering.N16.Lower.Candidate

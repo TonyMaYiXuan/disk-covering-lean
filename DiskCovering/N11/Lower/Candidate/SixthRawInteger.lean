@@ -18,10 +18,10 @@ This module contains the exact common-denominator semantic adapter and the
 executable one-pass raw/rod summaries used by the actual binding gate.
 -/
 
-namespace DiskCovering.N11.CandidateSixthRawInteger11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSixthRawInteger11
 
 open scoped BigOperators
-open Candidate CandidateSemantics11 CandidateSixthSchema11
+open DiskCovering.N11.Lower.Candidate.CandidateSemantics11 DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11
 
 set_option maxRecDepth 32768
 
@@ -101,11 +101,11 @@ def rawModeRowCountFromMap (rawMap : Vector Mode 6642) (m : Mode) : Nat :=
 all 6,642 raw terms. Keep the table as a compact indexed vector; the theorem
 below is its exact semantic bridge back to `integerDifference`. -/
 @[noinline] def integerDifferenceTable11 : Vector (Vector ℤ 9) 45 :=
-  CandidateRawDifferenceRuntime11.table
+  DiskCovering.N11.Lower.Candidate.CandidateRawDifferenceRuntime11.table
 
 theorem integerDifferenceTable11_get (e : Edge) (i : Anchor) :
     (integerDifferenceTable11.get e).get i = integerDifference e i := by
-  exact CandidateRawDifferenceRuntime11.table_get e i
+  exact DiskCovering.N11.Lower.Candidate.CandidateRawDifferenceRuntime11.table_get e i
 
 -- The evaluator uses the prebuilt table; proofs rewrite through the projection
 -- theorem instead of expanding its 45×9 entries at each use.
@@ -123,7 +123,7 @@ def rawNumeratorEdgeTerm (weights : Edge → ℤ) (r : Raw) (e : Edge) : ℤ :=
 def rawNumeratorFast (weights : Edge → ℤ) (edgeRows : List Edge)
     (r : Raw) : ℤ :=
   match r with
-  | Sum.inl _ => 4*CandidateWitness11.target*CandidateResponse11.q *
+  | Sum.inl _ => 4*DiskCovering.N11.Lower.Candidate.CandidateWitness11.target*DiskCovering.N11.Lower.Candidate.CandidateResponse11.q *
       edgeRows.foldl (fun total e => total + rawNumeratorEdgeTerm weights r e) 0
   | Sum.inr _ =>
       edgeRows.foldl (fun total e => total + rawNumeratorEdgeTerm weights r e) 0
@@ -152,7 +152,7 @@ private theorem edgeRows11_fold_eq_sum (f : Edge → ℤ) :
         rw [← List.sum_toFinset f (List.nodup_finRange 45)]
 
 private theorem rawNumeratorFast_actual (r : Raw) :
-    rawNumeratorFast CandidateResponse11.actual.weights edgeRows11 r =
+    rawNumeratorFast DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11 r =
       rawNumerator r := by
   cases r with
   | inl p =>
@@ -176,7 +176,7 @@ sum, so this evaluator is an optimization of the same exact proposition.
 def rawModeNumeratorSumFromMap (rawMap : Vector Mode 6642) (m : Mode) : ℤ :=
   rawRows11.foldl (fun total r => total +
     if rawMap.get (rawIndex r) = m then
-      rawNumeratorFast CandidateResponse11.actual.weights edgeRows11 r
+      rawNumeratorFast DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11 r
     else 0) 0
 
 /-- Sum just the raw numerators selected by the actual raw-map entry. -/
@@ -191,7 +191,7 @@ theorem rawModeNumeratorSum_spec (cert : Certificate) (m : Mode) :
     rawModeNumeratorSum cert m =
         (rawRows11.map fun r =>
           if rawMode cert r = m then
-            rawNumeratorFast CandidateResponse11.actual.weights edgeRows11 r
+            rawNumeratorFast DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11 r
           else 0).sum := by
         unfold rawModeNumeratorSum rawModeNumeratorSumFromMap
         rw [listFoldlAdd_eq_sum]
@@ -199,7 +199,7 @@ theorem rawModeNumeratorSum_spec (cert : Certificate) (m : Mode) :
         rfl
     _ = ∑ r : Raw,
         if rawMode cert r = m then
-          rawNumeratorFast CandidateResponse11.actual.weights edgeRows11 r
+          rawNumeratorFast DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11 r
         else 0 := by
         rw [← rawRows11_toFinset, ← List.sum_toFinset _ rawRows11_nodup]
     _ = ∑ r : Raw, if rawMode cert r = m then rawNumerator r else 0 := by
@@ -218,7 +218,7 @@ def addRawTotal (rawMap : Vector Mode 6642) (weights : Edge → ℤ)
 mode. -/
 def rawTotalSummary (cert : Certificate) : Array ℤ := Id.run do
   let rawMap := cert.rawMap
-  let weights := CandidateResponse11.actual.weights
+  let weights := DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights
   let edgeRows := edgeRows11
   let mut totals : Array ℤ := Array.replicate 703 0
   for r in rawRows11 do
@@ -279,7 +279,7 @@ private theorem rawFold_apply_spec (rawMap : Vector Mode 6642)
 
 private theorem rawTotalSummary_eq_fold (cert : Certificate) :
     rawTotalSummary cert =
-      rawRows11.foldl (addRawTotal cert.rawMap CandidateResponse11.actual.weights edgeRows11)
+      rawRows11.foldl (addRawTotal cert.rawMap DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11)
         (Array.replicate 703 (0 : ℤ)) := by
   simp [rawTotalSummary]
 
@@ -290,14 +290,14 @@ theorem rawTotalSummary_spec (cert : Certificate) (m : Mode) :
   calc
     (rawTotalSummary cert)[m.val]! =
         (rawRows11.map fun r => if rawMode cert r = m then
-          rawNumeratorFast CandidateResponse11.actual.weights edgeRows11 r else 0).sum := by
+          rawNumeratorFast DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11 r else 0).sum := by
         rw [rawTotalSummary_eq_fold]
-        rw [rawFold_apply_spec cert.rawMap CandidateResponse11.actual.weights edgeRows11 rawRows11
+        rw [rawFold_apply_spec cert.rawMap DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11 rawRows11
           (Array.replicate 703 (0 : ℤ)) m (by simp)]
         simp [m.isLt, rawMapLookup_eq_rawMode]
         rfl
     _ = ∑ r : Raw, if rawMode cert r = m then
-        rawNumeratorFast CandidateResponse11.actual.weights edgeRows11 r else 0 := by
+        rawNumeratorFast DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights edgeRows11 r else 0 := by
         rw [← rawRows11_toFinset, ← List.sum_toFinset _ rawRows11_nodup]
     _ = ∑ r : Raw, if rawMode cert r = m then rawNumerator r else 0 := by
         apply Finset.sum_congr rfl
@@ -311,12 +311,12 @@ private theorem rodPairMapLookup_eq_rodPairMode (cert : Certificate)
     cert.rodPairMap.get (pairIndex p) = rodPairMode cert p := rfl
 
 def rodPairNumeratorRuntime (e : Edge) (p : Anchor × Anchor) : ℤ :=
-  CandidateRawDifferenceRuntime11.difference e p.1 *
-    CandidateRawDifferenceRuntime11.difference e p.2
+  DiskCovering.N11.Lower.Candidate.CandidateRawDifferenceRuntime11.difference e p.1 *
+    DiskCovering.N11.Lower.Candidate.CandidateRawDifferenceRuntime11.difference e p.2
 
 private theorem rodPairNumeratorRuntime_binding (e : Edge) (p : Anchor × Anchor) :
     rodPairNumeratorRuntime e p = rodPairNumerator e p := by
-  simp only [rodPairNumeratorRuntime, CandidateRawDifferenceRuntime11.difference_binding,
+  simp only [rodPairNumeratorRuntime, DiskCovering.N11.Lower.Candidate.CandidateRawDifferenceRuntime11.difference_binding,
     rodPairNumerator]
 
 def addRodTotal (rodPairMap : Vector RodMode 81)
@@ -476,13 +476,13 @@ def checkRawBindingSummary (cert : Certificate) : Bool :=
   let rodTotals := rodTotalSummary cert
   decide (∀ r : Raw,
     frequency cert (rawMode cert r) =
-      HarmonicFourier.canonical (HarmonicFourier.rawFrequency r)) &&
+      Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.rawFrequency r)) &&
   decide (∀ m : Mode,
     cert.coefficient.get m * (rawDenominator : ℚ) =
       ((totals[m.val]!) : ℚ)) &&
   decide (∀ p : Anchor × Anchor,
     frequency cert (cert.rodMode.get (rodPairMode cert p)) =
-      HarmonicFourier.canonical (HarmonicFourier.pairFrequency p.1 p.2)) &&
+      Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.pairFrequency p.1 p.2)) &&
   decide (∀ m : RodMode, ∀ e : Edge,
     (cert.rodCoefficient.get m).get e * (rodDenominator : ℚ) =
       (((rodTotals[m.val]!)[e.val]!) : ℚ))
@@ -495,14 +495,14 @@ theorem checkRawBindingSummary_eq_checkRawBindingInt (cert : Certificate) :
 
 noncomputable section
 
-theorem q_ne_zero : (CandidateResponse11.q : ℚ) ≠ 0 := by
-  exact_mod_cast ne_of_gt CandidateResponse11.q_pos
+theorem q_ne_zero : (DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ) ≠ 0 := by
+  exact_mod_cast ne_of_gt DiskCovering.N11.Lower.Candidate.CandidateResponse11.q_pos
 
-theorem q_integer_ne_zero : CandidateResponse11.q ≠ 0 := by
-  exact ne_of_gt CandidateResponse11.q_pos
+theorem q_integer_ne_zero : DiskCovering.N11.Lower.Candidate.CandidateResponse11.q ≠ 0 := by
+  exact ne_of_gt DiskCovering.N11.Lower.Candidate.CandidateResponse11.q_pos
 
-theorem target_ne_zero : (CandidateWitness11.target : ℚ) ≠ 0 := by
-  norm_num [CandidateWitness11.target]
+theorem target_ne_zero : (DiskCovering.N11.Lower.Candidate.CandidateWitness11.target : ℚ) ≠ 0 := by
+  norm_num [DiskCovering.N11.Lower.Candidate.CandidateWitness11.target]
 
 theorem rawDenominator_ne_zero : (rawDenominator : ℚ) ≠ 0 := by
   simp only [rawDenominator, Int.cast_mul, Int.cast_pow, Int.cast_ofNat]
@@ -513,8 +513,8 @@ theorem rodDenominator_ne_zero : (rodDenominator : ℚ) ≠ 0 := by
   exact pow_ne_zero _ q_ne_zero
 
 theorem integerResponse_binding (v : Node) (j : Anchor) :
-    (integerResponse v j : ℚ)/(CandidateResponse11.q : ℚ) =
-      rationalResponse CandidateResponse11.actual v j := by
+    (integerResponse v j : ℚ)/(DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ) =
+      rationalResponse DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual v j := by
   refine Fin.addCases (m := 9) (n := 20) (fun i => ?_) (fun i => ?_) v
   · by_cases hij : i = j
     · simp [integerResponse, rationalResponse, hij, q_integer_ne_zero]
@@ -522,7 +522,7 @@ theorem integerResponse_binding (v : Node) (j : Anchor) :
   · simp [integerResponse, rationalResponse]
 
 theorem integerDifference_binding (e : Edge) (i : Anchor) :
-    (integerDifference e i : ℚ)/(CandidateResponse11.q : ℚ) =
+    (integerDifference e i : ℚ)/(DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ) =
       proposalDifference e i := by
   unfold integerDifference proposalDifference
   rw [Int.cast_sub, sub_div, integerResponse_binding, integerResponse_binding]
@@ -549,26 +549,26 @@ theorem rawCoefficient_scaled (r : Raw) :
       simp_rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro e _
-      have hq : (CandidateResponse11.q : ℚ) ≠ 0 := q_ne_zero
-      have ht : (CandidateWitness11.target : ℚ) ≠ 0 := target_ne_zero
+      have hq : (DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ) ≠ 0 := q_ne_zero
+      have ht : (DiskCovering.N11.Lower.Candidate.CandidateWitness11.target : ℚ) ≠ 0 := target_ne_zero
       field_simp [hq, ht]
 
 theorem rodPairCoefficient_scaled (e : Edge) (p : Anchor × Anchor) :
     (rodDenominator : ℚ)*rodPairCoefficient e p = (rodPairNumerator e p : ℚ) := by
   simp only [rodPairCoefficient, rodPairNumerator, rodDenominator,
     ← integerDifference_binding, Int.cast_mul, Int.cast_pow]
-  have hq : (CandidateResponse11.q : ℚ) ≠ 0 := q_ne_zero
+  have hq : (DiskCovering.N11.Lower.Candidate.CandidateResponse11.q : ℚ) ≠ 0 := q_ne_zero
   field_simp [hq]
 
 theorem checkRawBindingInt_sound (cert : Certificate)
     (hc : checkRawBindingInt cert = true) : checkRawBinding cert = true := by
   have hf :
       (∀ r : Raw, frequency cert (rawMode cert r) =
-        HarmonicFourier.canonical (HarmonicFourier.rawFrequency r)) ∧
+        Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.rawFrequency r)) ∧
       (∀ m : Mode, cert.coefficient.get m*(rawDenominator : ℚ) =
         ((∑ r : Raw, if rawMode cert r = m then rawNumerator r else 0 : ℤ) : ℚ)) ∧
       (∀ p : Anchor × Anchor, frequency cert (cert.rodMode.get (rodPairMode cert p)) =
-        HarmonicFourier.canonical (HarmonicFourier.pairFrequency p.1 p.2)) ∧
+        Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.pairFrequency p.1 p.2)) ∧
       (∀ m : RodMode, ∀ e : Edge,
         (cert.rodCoefficient.get m).get e*(rodDenominator : ℚ) =
           ((∑ p : Anchor × Anchor,
@@ -614,4 +614,4 @@ theorem checkRawBindingInt_sound (cert : Certificate)
 
 
 end
-end DiskCovering.N11.CandidateSixthRawInteger11
+end DiskCovering.N11.Lower.Candidate.CandidateSixthRawInteger11

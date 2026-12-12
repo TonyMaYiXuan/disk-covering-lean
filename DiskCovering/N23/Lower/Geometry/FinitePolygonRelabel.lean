@@ -10,9 +10,9 @@ cycle reverses every triangle orientation at the same time.  The computed
 boundary, free edges and Euler count are transported, so the resulting
 polygon triangulation is obtained from the same original face type. -/
 
-namespace DiskCovering.FinitePolygonRelabel
+namespace DiskCovering.N23.Lower.Geometry.FinitePolygonRelabel
 
-open FiniteLinkEuler VoronoiFaceOrientation FiniteBoundaryIntegral FinitePolygonComplex
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N23.Lower.Geometry.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex
 
 variable {n : Nat}
 
@@ -37,7 +37,7 @@ theorem edgeMap_swap (p : Fin n≃Fin n) (reverse : Bool) (e : Fin n×Fin n) :
 
 theorem mappedTri_vertices (p : Fin n≃Fin n) (reverse : Bool) (t : Triangle (Fin n)) :
     (mappedTri p reverse t).vertices=t.vertices.image p := by
-  cases reverse <;> ext a <;> simp only [mappedTri,Triangle.vertices,Finset.image_insert,
+  cases reverse <;> ext a <;> simp only [mappedTri,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.image_insert,
     Finset.image_singleton,Finset.mem_insert,Finset.mem_singleton] <;> tauto
 
 theorem mappedTri_directed (p : Fin n≃Fin n) (reverse : Bool) (t : Triangle (Fin n)) :
@@ -154,8 +154,8 @@ noncomputable section
 
 variable {F : Type*} [Fintype F] [DecidableEq F]
 
-def reindex (C : FinitePolygonComplex.Data n F) (p : Fin n≃Fin n) (reverse : Bool)
-    (hring : (ring n).image (edgeMap p reverse)=ring n) : FinitePolygonComplex.Data n F where
+def reindex (C : DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data n F) (p : Fin n≃Fin n) (reverse : Bool)
+    (hring : (ring n).image (edgeMap p reverse)=ring n) : DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data n F where
   size_ge_three := C.size_ge_three
   tri f := mappedTri p reverse (C.tri f)
   distinct := by
@@ -197,16 +197,16 @@ def reindex (C : FinitePolygonComplex.Data n F) (p : Fin n≃Fin n) (reverse : B
     rw [boundary_image,C.boundary,hring]
   face_count := C.face_count
 
-theorem reindex_vertices (C : FinitePolygonComplex.Data n F) (p : Fin n≃Fin n)
+theorem reindex_vertices (C : DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data n F) (p : Fin n≃Fin n)
     (reverse : Bool) (hring : (ring n).image (edgeMap p reverse)=ring n) (f : F) :
     ((reindex C p reverse hring).tri f).vertices=(C.tri f).vertices.image p :=
   mappedTri_vertices p reverse (C.tri f)
 
-theorem reindex_triangulates (C : FinitePolygonComplex.Data n F) (p : Fin n≃Fin n)
+theorem reindex_triangulates (C : DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data n F) (p : Fin n≃Fin n)
     (reverse : Bool) (hring : (ring n).image (edgeMap p reverse)=ring n) :
-    PolygonTriangulation.Triangulates 0 (n-1) (reindex C p reverse hring).sortedFaces :=
-  (reindex C p reverse hring).triangulates
+    DiskCovering.N23.Lower.Combinatorics.PolygonTriangulation.Triangulates 0 (n-1) (DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.sortedFaces (reindex C p reverse hring)) :=
+  (DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data.triangulates (reindex C p reverse hring))
 
 
 end
-end DiskCovering.FinitePolygonRelabel
+end DiskCovering.N23.Lower.Geometry.FinitePolygonRelabel

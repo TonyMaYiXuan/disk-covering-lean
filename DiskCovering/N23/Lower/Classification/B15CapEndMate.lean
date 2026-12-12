@@ -11,9 +11,9 @@ mate pair. Their paired radius therefore uses max of the two original
 arcs. This module does not price independent surrogate patch ends and
 does not identify two different patch phases.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi VoronoiStarBudget OriginEarStar
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -57,10 +57,10 @@ private theorem portEdge_at_rim_endpoint (hz : ShellNeighbors D S)
     (p : Port D S) (i : Fin D.centralBoundary.size)
     (he : other p.1 p.2=D.centralBoundary.vertex i) :
     portEdge D S hz p.1 p.2=
-      if forward D S p.1 p.2 then i else VoronoiAnnulusLink.previous D.centralBoundary i := by
+      if forward D S p.1 p.2 then i else DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i := by
   have hi : endpointIndex D S hz p.1 p.2=i :=
     D.centralBoundary.vertex.injective ((endpointIndex_eq D S hz p.1 p.2).trans he)
-  simp only [portEdge,hi,VoronoiAnnulusLink.previous]
+  simp only [portEdge,hi,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous]
 
 /-- At any original rim vertex joined to the root, the two adjacent
 rim edges have actual opposite spoke ports. This construction does not
@@ -72,7 +72,7 @@ theorem root_neighbor_rim_ports (hz : ShellNeighbors D S)
       other p.1 p.2=D.centralBoundary.vertex i ∧
       other q.1 q.2=D.centralBoundary.vertex i ∧
       p.1≠q.1 ∧ mate D S p=q ∧
-      portEdge D S hz p.1 p.2=VoronoiAnnulusLink.previous D.centralBoundary i ∧
+      portEdge D S hz p.1 p.2=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i ∧
       portEdge D S hz q.1 q.2=i := by
   let e : Spoke D S := ⟨D.centralBoundary.vertex i,hnear⟩
   have hcard : (Finset.univ.filter (fun f : Face D S=>e∈spokeIncidence D S f)).card=2 :=
@@ -121,10 +121,10 @@ theorem unselected_full_charge_root_neighbor_mates (S : OriginStar D)
       p.1≠q.1 ∧ mate D S p=q ∧
       D.supportOwner (portEdge D S hz p.1 p.2)=P.index 14 ∧
       D.supportOwner (portEdge D S hz q.1 q.2)=P.index 3 ∧
-      portArc D S hz p=D.arc (P.index 14) ∧
-      portArc D S hz q=D.arc (P.index 3) ∧
-      pairedArc D S hz p=max (D.arc (P.index 14)) (D.arc (P.index 3)) ∧
-      pairedArc D S hz q=max (D.arc (P.index 14)) (D.arc (P.index 3)) := by
+      portArc D S hz p=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14) ∧
+      portArc D S hz q=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) ∧
+      pairedArc D S hz p=max ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3)) ∧
+      pairedArc D S hz q=max ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3)) := by
   obtain ⟨i,hlen,hleft,hright,h13,h0,h1,henergy⟩ :=
     P.unselected_full_charge_same_shallow_cluster S hz hfull hdis
   have hn : VoronoiAdjacent D.center S.site (D.centralBoundary.vertex i) := by
@@ -136,10 +136,10 @@ theorem unselected_full_charge_root_neighbor_mates (S : OriginStar D)
   have hr : D.supportOwner (portEdge D S hz q.1 q.2)=P.index 3 := by
     rw [hqe]
     exact hright
-  have hal : portArc D S hz p=D.arc (P.index 14) := by
+  have hal : portArc D S hz p=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14) := by
     unfold portArc
     rw [hl]
-  have har : portArc D S hz q=D.arc (P.index 3) := by
+  have har : portArc D S hz q=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) := by
     unfold portArc
     rw [hr]
   have hpair := pairedArc_eq_max_of_same_endpoint D S hz hne (hp.trans hq.symm)
@@ -148,4 +148,4 @@ theorem unselected_full_charge_root_neighbor_mates (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

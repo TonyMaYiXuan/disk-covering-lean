@@ -6,10 +6,13 @@ public import DiskCovering.N26.Lower.Geometry.RadialBoundarySwitches
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 noncomputable section
-open Candidate
+open DiskCovering.N26.Lower.Candidate
 
 /-- The physical transport is a single map of the original sites. All three
     rods in a contact row use the witness of the same actual Voronoi face. -/
@@ -55,4 +58,4 @@ theorem rod_le (e : Rod) :
 
 end CandidateMap
 end
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

@@ -4,6 +4,7 @@ public import DiskCovering.N3.Configuration
 import DiskCovering.Geometry.Basic.Planar
 
 namespace DiskCovering.N3
+open Geometry.Basic (unitDisk_iff)
 
 open Root
 
@@ -43,7 +44,7 @@ private theorem upper_sector_covered {x y : ℝ} (hunit : x ^ 2 + y ^ 2 ≤ 1)
 
 /-- The stated centers cover the unit disk at the optimal radius. -/
 public theorem covers_optimal : covers 3 centers radius := by
-  refine ⟨by unfold radius; positivity, ?_⟩
+  refine ⟨by unfold radius Root.radius; positivity, ?_⟩
   rintro ⟨x, y⟩ hp
   have hunit : x ^ 2 + y ^ 2 ≤ 1 := (unitDisk_iff (x, y)).1 hp
   by_cases hright : |y| ≤ Real.sqrt 3 * x

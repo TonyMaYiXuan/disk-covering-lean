@@ -13,12 +13,13 @@ strictly outside the covering radius; this is supplied by each consumer.
 No containment assumption on all deep sites is built into the common layer.
 All faces, edge orientations and witnesses belong to the same normalized cover.
 -/
-namespace DiskCovering.VoronoiPatchWinding
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiFaceOrientation CentralPatchBoundary CentralBarrier
-open UnitDiskVoronoi.RadialBoundaryCycle
-open TwoLayerBoundaryCount FiniteLinkEuler
-open FiniteBoundaryIntegral BoundaryFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation CentralPatch.CentralPatchBoundary CentralPatch.CentralBarrier
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Rod.TwoLayerBoundaryCount FiniteComplex.FiniteLinkEuler
+open FiniteComplex.FiniteBoundaryIntegral Radial.BoundaryFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 
@@ -27,21 +28,21 @@ variable {n : ℕ} {c : Fin n → Point} {r : ℝ}
 def exteriorFaces (c : Fin n → Point) (Q : Finset (Fin n)) :
     Finset (VoronoiFace c) := Finset.univ.filter (fun f => ¬f.val ⊆ Q)
 
-theorem face_turn_zero (h : RadialNormalization.NormalizedCover c r)
+theorem face_turn_zero (h : Radial.RadialNormalization.NormalizedCover c r)
     (f : VoronoiFace c) (hout : ∀ i ∈ f.val, r < length (c i)) :
-    (∑ e ∈ directedEdges (positiveTriangle f), SignedAngle.turn (c e.1) (c e.2)) = 0 := by
+    (∑ e ∈ directedEdges (positiveTriangle f), Basic.SignedAngle.turn (c e.1) (c e.2)) = 0 := by
   let t := positiveTriangle f
   have ht := positiveTriangle_valid h f
   have ha : t.a ∈ f.val := by
     rw [← positiveTriangle_vertices f]
-    simp [t, Triangle.vertices]
+    simp [t, FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   have hb : t.b ∈ f.val := by
     rw [← positiveTriangle_vertices f]
-    simp [t, Triangle.vertices]
+    simp [t, FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   have hc : t.c ∈ f.val := by
     rw [← positiveTriangle_vertices f]
-    simp [t, Triangle.vertices]
-  have hzero := SignedAngle.triangle_turn_zero_of_common_witness
+    simp [t, FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+  have hzero := Basic.SignedAngle.triangle_turn_zero_of_common_witness
     (w := f.witness) h.covering.1 (hout _ ha) (hout _ hb) (hout _ hc)
     (cell_distance_le h.covering (f.witness_mem h.no_three_collinear _ ha))
     (cell_distance_le h.covering (f.witness_mem h.no_three_collinear _ hb))
@@ -49,27 +50,27 @@ theorem face_turn_zero (h : RadialNormalization.NormalizedCover c r)
   have hAB : (t.a,t.b) ≠ (t.b,t.c) := fun he => ht.1.1 (congrArg Prod.fst he)
   have hAC : (t.a,t.b) ≠ (t.c,t.a) := fun he => ht.2.2.1 (congrArg Prod.fst he).symm
   have hBC : (t.b,t.c) ≠ (t.c,t.a) := fun he => ht.2.1.1 (congrArg Prod.fst he)
-  change (∑ e ∈ directedEdges t, SignedAngle.turn (c e.1) (c e.2)) = 0
+  change (∑ e ∈ directedEdges t, Basic.SignedAngle.turn (c e.1) (c e.2)) = 0
   simpa only [directedEdges, Finset.sum_insert, Finset.mem_insert,
     Finset.mem_singleton, hAB, hAC, hBC, or_self, not_false_eq_true,
     Finset.sum_singleton, Prod.fst, Prod.snd, add_assoc] using hzero
 
-theorem edge_turn_antisymm (h : RadialNormalization.NormalizedCover c r)
+theorem edge_turn_antisymm (h : Radial.RadialNormalization.NormalizedCover c r)
     (F : Finset (VoronoiFace c)) (hout : ∀ f ∈ F, ∀ i ∈ f.val, r < length (c i))
     (e : Fin n × Fin n) (he : e ∈ allEdges F (fun f => directedEdges (positiveTriangle f))) :
-    SignedAngle.turn (c e.1) (c e.2) + SignedAngle.turn (c e.2) (c e.1) = 0 := by
+    Basic.SignedAngle.turn (c e.1) (c e.2) + Basic.SignedAngle.turn (c e.2) (c e.1) = 0 := by
   obtain ⟨f,hf,hef⟩ := Finset.mem_biUnion.mp he
   obtain ⟨d,hd,ha,hb,_,_,_,_⟩ := directed_edge_owners h f hef
-  have hh := SignedAngle.turn_antisymm_of_common_witness (w := f.witness) h.covering.1
+  have hh := Basic.SignedAngle.turn_antisymm_of_common_witness (w := f.witness) h.covering.1
     (hout f hf _ ha) (hout f hf _ hb)
     (cell_distance_le h.covering (f.witness_mem h.no_three_collinear _ ha))
     (cell_distance_le h.covering (f.witness_mem h.no_three_collinear _ hb))
   linarith
 
-theorem boundary_turn_zero (h : RadialNormalization.NormalizedCover c r)
+theorem boundary_turn_zero (h : Radial.RadialNormalization.NormalizedCover c r)
     (F : Finset (VoronoiFace c)) (hout : ∀ f ∈ F, ∀ i ∈ f.val, r < length (c i)) :
     (∑ e ∈ boundaryEdges F (fun f => directedEdges (positiveTriangle f)),
-      SignedAngle.turn (c e.1) (c e.2)) = 0 := by
+      Basic.SignedAngle.turn (c e.1) (c e.2)) = 0 := by
   apply boundary_sum_zero
   · intro f hf g hg e hef heg
     exact directed_edge_unique h f g e hef heg
@@ -82,7 +83,7 @@ theorem face_partition (Q : Finset (Fin n)) :
   simp [faces, exteriorFaces]
   exact Classical.em _
 
-theorem edges_disjoint (h : RadialNormalization.NormalizedCover c r) (Q : Finset (Fin n)) :
+theorem edges_disjoint (h : Radial.RadialNormalization.NormalizedCover c r) (Q : Finset (Fin n)) :
     Disjoint (allEdges (faces c Q) (fun f => directedEdges (positiveTriangle f)))
       (allEdges (exteriorFaces c Q) (fun f => directedEdges (positiveTriangle f))) := by
   apply Finset.disjoint_left.mpr
@@ -102,7 +103,7 @@ theorem rim_reverse_exterior {Q : Finset (Fin n)} (hQI : Q ⊆ interiorSites c)
   exact ⟨D.outsideFace i,
     Finset.mem_filter.mpr ⟨Finset.mem_univ _, D.outside_not_subset hQI i⟩, D.outside_edge i⟩
 
-theorem exterior_boundary_partition (h : RadialNormalization.NormalizedCover c r)
+theorem exterior_boundary_partition (h : Radial.RadialNormalization.NormalizedCover c r)
     (hr : r < 1/2) (C : BoundaryCycle c)
     {Q : Finset (Fin n)} (hQI : Q ⊆ interiorSites c) (D : Data c Q) :
     boundaryEdges (exteriorFaces c Q) (fun f => directedEdges (positiveTriangle f)) =
@@ -114,13 +115,13 @@ theorem exterior_boundary_partition (h : RadialNormalization.NormalizedCover c r
   rw [face_partition Q, full_boundary_eq_outer C h hr] at hp
   exact hp
 
-theorem central_boundary_turn_one (h : RadialNormalization.NormalizedCover c r)
+theorem central_boundary_turn_one (h : Radial.RadialNormalization.NormalizedCover c r)
     (hr : r < 1/2) (C : BoundaryCycle c)
     {Q : Finset (Fin n)} (hQI : Q ⊆ interiorSites c) (D : Data c Q)
     (hout : ∀ f ∈ exteriorFaces c Q, ∀ i ∈ f.val, r < length (c i)) :
-    (∑ i : Fin D.size, SignedAngle.turn (c (D.vertex i))
+    (∑ i : Fin D.size, Basic.SignedAngle.turn (c (D.vertex i))
       (c (D.vertex (finRotate D.size i)))) = 1 := by
-  let v : Fin n × Fin n → ℝ := fun e => SignedAngle.turn (c e.1) (c e.2)
+  let v : Fin n × Fin n → ℝ := fun e => Basic.SignedAngle.turn (c e.1) (c e.2)
   have hreverse : (∑ e ∈ (rim c Q).image Prod.swap, v e) = -(∑ e ∈ rim c Q, v e) := by
     calc
       _ = ∑ e ∈ rim c Q, v e.swap := by
@@ -146,4 +147,4 @@ theorem central_boundary_turn_one (h : RadialNormalization.NormalizedCover c r)
   · exact fun _ _ _ _ hij => D.vertex.injective (congrArg Prod.fst hij)
 
 end
-end DiskCovering.VoronoiPatchWinding
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding

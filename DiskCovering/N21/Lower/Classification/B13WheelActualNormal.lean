@@ -21,7 +21,8 @@ then produce the exact ordinary or ear face triples consumed by the
 396/3/sharp dispatch.  No local fan alternative is a caller premise.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -87,7 +88,7 @@ theorem eight_shapes (xs : List ℕ) (hinc : xs.Pairwise (· < ·))
             omega
 
 def ownerAtOffset (frame base : Fin 13) (rev : Bool) (a : ℕ) : Fin 13 :=
-  GuardWordReindex.ownerIndex frame rev (base+Fin.ofNat 13 a)
+  DiskCovering.N21.Lower.Classification.GuardWordReindex.ownerIndex frame rev (base+Fin.ofNat 13 a)
 
 def check : Bool := decide (∀ (frame base : Fin 13) (rev : Bool),
   (∀ (a b : Fin 4),a.val+2≤b.val→
@@ -118,9 +119,9 @@ def b13Base (i : Fin C.cycle.length) : Fin 13 :=
 
 theorem b13_fanOwner_cast (i : Fin C.cycle.length) (a : ℕ) :
     Fin.cast hB (N.fanOwner i a)=
-      B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed a := by
+      DiskCovering.N21.Lower.Classification.B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed a := by
   rw [fanOwner,owner,N.cast_annulusOwner hB]
-  unfold B13OffsetLists.ownerAtOffset
+  unfold DiskCovering.N21.Lower.Classification.B13OffsetLists.ownerAtOffset
   congr 1
   apply Fin.ext
   change (N.mark (C.fanPrev i)+a)%13=
@@ -130,14 +131,14 @@ theorem b13_fanOwner_cast (i : Fin C.cycle.length) (a : ℕ) :
 theorem b13_cast_next (o : Fin D.B) :
     Fin.cast hB (D.boundary.next o)=finRotate 13 (Fin.cast hB o) := by
   apply Fin.ext
-  simp only [D.next_eq_rotate,Fin.val_cast,FiniteDirectedCycles.finRotate_val,hB]
+  simp only [D.next_eq_rotate,Fin.val_cast,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hB]
 
 include hB in
 theorem b13_skipped_pair_nonlocal (i : Fin C.cycle.length)
     (a b : Fin 4) (hab : a.val+2≤b.val) :
     D.boundary.next (N.fanOwner i a.val)≠N.fanOwner i b.val ∧
       D.boundary.next (N.fanOwner i b.val)≠N.fanOwner i a.val := by
-  have hh := ((of_decide_eq_true B13OffsetLists.actual_check)
+  have hh := ((of_decide_eq_true DiskCovering.N21.Lower.Classification.B13OffsetLists.actual_check)
     (Fin.cast hB N.frame) (N.b13Base i) N.reversed).1 a b hab
   constructor
   · intro he
@@ -176,7 +177,7 @@ inside a three-step fan, and a three-step root cannot cross a B13 cap. -/
 theorem b13_offsets_alternative (W : C.CompleteWheel)
     (hk : C.cycle.length=7) (i : Fin C.cycle.length) :
     N.offsets i=List.range (N.step i+1) ∨ N.offsets i=[0,2] := by
-  have hshape := B13OffsetLists.eight_shapes (N.offsets i)
+  have hshape := DiskCovering.N21.Lower.Classification.B13OffsetLists.eight_shapes (N.offsets i)
     (N.offsets_increasing i) (N.offsets_first i) (N.offsets_last i) (N.b13_step_le hB i)
   have short (xs : List ℕ) (s : ℕ) (hx : N.offsets i=xs)
       (hl : xs.getLast?=some s) (hr : xs=List.range (s+1)) :
@@ -207,7 +208,7 @@ theorem b13_offsets_alternative (W : C.CompleteWheel)
     obtain ⟨E,hE⟩ := C.b13_cap_of_pair_with_endpoints hR hB f
       (C.fan_edge_ne hR hBs i hpair) hn.1 hn.2
       (by rw [hf];simp) (by rw [hf];simp)
-    have H := ((of_decide_eq_true B13OffsetLists.actual_check)
+    have H := ((of_decide_eq_true DiskCovering.N21.Lower.Classification.B13OffsetLists.actual_check)
       (Fin.cast hB N.frame) (N.b13Base i) N.reversed).2.1
     rcases hE with ⟨h0,h3⟩ | ⟨h3,h0⟩
     · have hh : D.boundary.next (D.boundary.next (N.fanOwner i 0))=N.fanOwner i 3 := by
@@ -247,12 +248,12 @@ theorem b13_two_step_faces (i : Fin C.cycle.length) (hoff : N.offsets i=[0,2]) :
     (C.fan_edge_ne hR hBs i hpair) hn.1 hn.2
     (by rw [hf];simp) (by rw [hf];simp)
   have hcast :
-      ((Fin.cast hB E.first=B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 0 ∧
+      ((Fin.cast hB E.first=DiskCovering.N21.Lower.Classification.B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 0 ∧
         finRotate 13 (finRotate 13 (Fin.cast hB E.first))=
-          B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 2) ∨
-      (Fin.cast hB E.first=B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 2 ∧
+          DiskCovering.N21.Lower.Classification.B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 2) ∨
+      (Fin.cast hB E.first=DiskCovering.N21.Lower.Classification.B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 2 ∧
         finRotate 13 (finRotate 13 (Fin.cast hB E.first))=
-          B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 0)) := by
+          DiskCovering.N21.Lower.Classification.B13OffsetLists.ownerAtOffset (Fin.cast hB N.frame) (N.b13Base i) N.reversed 0)) := by
     rcases hE with ⟨h0,h2⟩ | ⟨h2,h0⟩
     · exact Or.inl ⟨by simpa only [h0] using N.b13_fanOwner_cast hB i 0,
         by simpa only [b13_cast_next hB,N.b13_fanOwner_cast hB]
@@ -260,7 +261,7 @@ theorem b13_two_step_faces (i : Fin C.cycle.length) (hoff : N.offsets i=[0,2]) :
     · exact Or.inr ⟨by simpa only [h2] using N.b13_fanOwner_cast hB i 2,
         by simpa only [b13_cast_next hB,N.b13_fanOwner_cast hB]
           using congrArg (Fin.cast hB) h0⟩
-  have H := ((of_decide_eq_true B13OffsetLists.actual_check)
+  have H := ((of_decide_eq_true DiskCovering.N21.Lower.Classification.B13OffsetLists.actual_check)
     (Fin.cast hB N.frame) (N.b13Base i) N.reversed).2.2 (Fin.cast hB E.first) hcast
   have hlabels :
       ({Fin.cast hB E.first,Fin.cast hB (D.boundary.next E.first),
@@ -277,17 +278,17 @@ theorem b13_two_step_faces (i : Fin C.cycle.length) (hoff : N.offsets i=[0,2]) :
   rw [E.face_eq]
   simpa using hphysical
 
-def b13Word (hk : C.cycle.length=7) : B13WheelClassification.Word := fun i=>
+def b13Word (hk : C.cycle.length=7) : DiskCovering.N21.Lower.Classification.B13WheelClassification.Word := fun i=>
   ⟨N.wordAt hk i,by have hh := N.word_bound hk hB i;omega⟩
 
 def b13Ring (_N : C.MixedAnnulusNormalForm hR hBs) (hk : C.cycle.length=7) (i : Fin 7) : Fin D.m :=
   C.cycle.vertex ((finCongr hk).symm i)
 
 theorem b13_admissible (hk : C.cycle.length=7) :
-    B13WheelClassification.Admissible (N.b13Word hB hk) := by
+    DiskCovering.N21.Lower.Classification.B13WheelClassification.Admissible (N.b13Word hB hk) := by
   constructor
   · exact N.word_sum hk hB
-  · have hc : B13WheelClassification.positiveCount (N.b13Word hB hk)=C.K :=
+  · have hc : DiskCovering.N21.Lower.Classification.B13WheelClassification.positiveCount (N.b13Word hB hk)=C.K :=
       N.word_count hk
     rw [hc]
     exact C.six_le_support_count hR hBs
@@ -300,7 +301,7 @@ theorem b13_cycle_prev (hk : C.cycle.length=7) (i : Fin 7) :
 
 theorem b13_base_is_mark (hk : C.cycle.length=7) (i : Fin 7) :
     N.b13Base ((finCongr hk).symm i)=
-      B13WheelFaces.mark (B13WheelRotation.values (N.b13Word hB hk)) (i-1) := by
+      DiskCovering.N21.Lower.Classification.B13WheelFaces.mark (DiskCovering.N21.Lower.Classification.B13WheelRotation.values (N.b13Word hB hk)) (i-1) := by
   apply Fin.ext
   change N.mark (C.fanPrev ((finCongr hk).symm i))%13=_
   rw [b13_cycle_prev hk i,N.prefix_cast hk (i-1)]
@@ -310,27 +311,27 @@ theorem b13_base_is_mark (hk : C.cycle.length=7) (i : Fin 7) :
 owner named by the residual's one whole-wheel frame. -/
 theorem b13_fan_site (hk : C.cycle.length=7) (i : Fin 7) (a : ℕ) :
     D.boundary.owner (N.fanOwner ((finCongr hk).symm i) a)=
-      CyclicBoundary.owner D hB (Fin.cast hB N.frame) N.reversed
-        (B13WheelFaces.mark (B13WheelRotation.values (N.b13Word hB hk)) (i-1)+Fin.ofNat 13 a) := by
+      DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB (Fin.cast hB N.frame) N.reversed
+        (DiskCovering.N21.Lower.Classification.B13WheelFaces.mark (DiskCovering.N21.Lower.Classification.B13WheelRotation.values (N.b13Word hB hk)) (i-1)+Fin.ofNat 13 a) := by
   have hh := N.b13_fanOwner_cast hB ((finCongr hk).symm i) a
   rw [N.b13_base_is_mark hB hk i] at hh
-  unfold CyclicBoundary.owner
+  unfold DiskCovering.N21.Lower.Classification.CyclicBoundary.owner
   apply congrArg D.boundary.owner
   apply Fin.ext
-  simpa only [Fin.val_cast,B13OffsetLists.ownerAtOffset,GuardWordReindex.ownerIndex,
-    CyclicBoundary.ownerIndex] using congrArg Fin.val hh
+  simpa only [Fin.val_cast,DiskCovering.N21.Lower.Classification.B13OffsetLists.ownerAtOffset,DiskCovering.N21.Lower.Classification.GuardWordReindex.ownerIndex,
+    DiskCovering.N21.Lower.Classification.CyclicBoundary.ownerIndex] using congrArg Fin.val hh
 
 theorem b13_guard_site (hk : C.cycle.length=7) (i : Fin 7) :
     D.boundary.owner (C.support ((finCongr hk).symm i)).owner=
-      CyclicBoundary.owner D hB (Fin.cast hB N.frame) N.reversed
-        (B13WheelFaces.mark (B13WheelRotation.values (N.b13Word hB hk)) i) := by
+      DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB (Fin.cast hB N.frame) N.reversed
+        (DiskCovering.N21.Lower.Classification.B13WheelFaces.mark (DiskCovering.N21.Lower.Classification.B13WheelRotation.values (N.b13Word hB hk)) i) := by
   have hh := N.cast_support_owner hk hB i
-  unfold CyclicBoundary.owner
+  unfold DiskCovering.N21.Lower.Classification.CyclicBoundary.owner
   apply congrArg D.boundary.owner
   apply Fin.ext
-  simpa only [Fin.val_cast,GuardWordGeometry.mark,B13WheelFaces.mark,
-    Residual.PhysicalGraphs.mark,B13WheelRotation.values,b13Word,
-    GuardWordReindex.ownerIndex,CyclicBoundary.ownerIndex] using congrArg Fin.val hh
+  simpa only [Fin.val_cast,DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark,DiskCovering.N21.Lower.Classification.B13WheelFaces.mark,
+    Residual.PhysicalGraphs.mark,DiskCovering.N21.Lower.Classification.B13WheelRotation.values,b13Word,
+    DiskCovering.N21.Lower.Classification.GuardWordReindex.ownerIndex,DiskCovering.N21.Lower.Classification.CyclicBoundary.ownerIndex] using congrArg Fin.val hh
 
 theorem b13_actual_stars (W : C.CompleteWheel) (hk : C.cycle.length=7) :
     ∀ i : Fin 7,∃ f : D.Face,f.val=
@@ -344,8 +345,8 @@ theorem b13_actual_stars (W : C.CompleteWheel) (hk : C.cycle.length=7) :
 
 theorem b13_actual_supports (hk : C.cycle.length=7) :
     ∀ i : Fin 7,∃ f : D.Face,f.val=
-      {CyclicBoundary.owner D hB (Fin.cast hB N.frame) N.reversed
-        (B13WheelFaces.mark (B13WheelRotation.values (N.b13Word hB hk)) i),
+      {DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB (Fin.cast hB N.frame) N.reversed
+        (DiskCovering.N21.Lower.Classification.B13WheelFaces.mark (DiskCovering.N21.Lower.Classification.B13WheelRotation.values (N.b13Word hB hk)) i),
         N.b13Ring hk i,N.b13Ring hk (i+1)} := by
   intro i
   refine ⟨(C.support ((finCongr hk).symm i)).outside,?_⟩
@@ -358,7 +359,7 @@ theorem b13_actual_supports (hk : C.cycle.length=7) :
 theorem b13_ordinary_faces (hk : C.cycle.length=7) (i : Fin 7)
     (hoff : N.offsets ((finCongr hk).symm i)=
       List.range (N.step ((finCongr hk).symm i)+1)) :
-    B13WheelFinish.OrdinaryFan D hB (Fin.cast hB N.frame) N.reversed
+    DiskCovering.N21.Lower.Classification.B13WheelFinish.OrdinaryFan D hB (Fin.cast hB N.frame) N.reversed
       (N.b13Word hB hk) (N.b13Ring hk) i := by
   intro t ht
   let j := (finCongr hk).symm i
@@ -366,7 +367,7 @@ theorem b13_ordinary_faces (hk : C.cycle.length=7) (i : Fin 7)
   have hp : (t.val,t.val+1)∈(N.offsets j).zip (N.offsets j).tail := by
     have hoff' : N.offsets j=List.range (N.step j+1) := hoff
     rw [hoff']
-    have hh := FinitePathInner.consecutive_pair_at_index
+    have hh := Geometry.FiniteComplex.FinitePathInner.consecutive_pair_at_index
       (List.range (N.step j+1)) t.val (by simp;omega)
     simpa using hh
   have hcast : Fin.ofNat 13 t.val=⟨t.val,by omega⟩ := by
@@ -382,12 +383,12 @@ theorem b13_ordinary_faces (hk : C.cycle.length=7) (i : Fin 7)
 theorem b13_ear_faces (hk : C.cycle.length=7) (i : Fin 7)
     (hoff : N.offsets ((finCongr hk).symm i)=[0,2]) :
     ((N.b13Word hB hk) i).val=2 ∧
-      B13WheelFinish.EarFan D hB (Fin.cast hB N.frame) N.reversed
+      DiskCovering.N21.Lower.Classification.B13WheelFinish.EarFan D hB (Fin.cast hB N.frame) N.reversed
         (N.b13Word hB hk) (N.b13Ring hk) i := by
   have hs := N.b13_two_step ((finCongr hk).symm i) hoff
   have hf := N.b13_two_step_faces hB ((finCongr hk).symm i) hoff
   refine ⟨hs,?_⟩
-  simpa only [B13WheelFinish.EarFan,b13Ring,N.b13_fan_site hB hk i,
+  simpa only [DiskCovering.N21.Lower.Classification.B13WheelFinish.EarFan,b13Ring,N.b13_fan_site hB hk i,
     (show Fin.ofNat 13 0=(0 : Fin 13) from rfl),
     (show Fin.ofNat 13 1=(1 : Fin 13) from rfl),
     (show Fin.ofNat 13 2=(2 : Fin 13) from rfl),add_zero] using hf
@@ -399,7 +400,7 @@ and the actual normal form.  No fan, cap-role or certificate premise
 remains in this lower-bound theorem. -/
 theorem b13_wheel_radius_le (W : C.CompleteWheel) (hk : C.cycle.length=7) :
     radius≤D.rho := by
-  apply B13WheelFinish.lower_bound D hB (Fin.cast hB N.frame) N.reversed hR
+  apply DiskCovering.N21.Lower.Classification.B13WheelFinish.lower_bound D hB (Fin.cast hB N.frame) N.reversed hR
     (N.b13Word hB hk) (N.b13_admissible hB hk) (N.b13Ring hk) W.deep
     (N.b13_actual_stars W hk) (N.b13_actual_supports hB hk)
   intro i
@@ -426,4 +427,4 @@ theorem b13_radius_le (hR : R≤(upperRadius : ℝ)) (hB : D.B=13)
 end StrictVoronoiCover.ActualAngularCycle.CompleteWheel
 
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

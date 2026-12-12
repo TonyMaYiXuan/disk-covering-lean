@@ -14,27 +14,29 @@ the HE cosine branch is not used when its second radial gradient has
 the wrong sign. No global supporting price or strict residual exclusion
 is asserted by this module.
 -/
-namespace DiskCovering.N23.Geometry.MixedCarrierCapacity
+namespace DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open SupportCapacity SupportCapacityGeometry
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 def radialFloor (k a : ℝ) : ℝ := radialT U a-(2-k)
 
 def stepCapacity (k l a b : ℝ) : ℝ :=
-  EarChordDistance.radialChordAngle (radialFloor k a) (radialFloor l b) (k+l)/
+  DiskCovering.N23.Lower.Geometry.EarChordDistance.radialChordAngle (radialFloor k a) (radialFloor l b) (k+l)/
     (2*Real.pi)
 
 theorem radialFloor_pos {k a : ℝ} (hk : 1≤k) (ha : a∈physicalDomain U) :
     0<radialFloor k a := by
-  have ht := (EarCurvature.closed_radial ha).2.2.1
+  have ht := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   unfold radialFloor
   linarith only [hk,ht]
 
 theorem stepCapacity_symm (k l a b : ℝ) :
     stepCapacity k l a b=stepCapacity l k b a := by
   unfold stepCapacity
-  rw [EarChordDistance.radialChordAngle_symm,add_comm k l]
+  rw [DiskCovering.N23.Lower.Geometry.EarChordDistance.radialChordAngle_symm,add_comm k l]
 
 /-- The two radii, the two points and their one actual chord are
 all preserved. The shared-point construction of that chord is supplied
@@ -49,13 +51,13 @@ theorem viewShare_le_stepCapacity {p q : Point} {k l a b : ℝ}
     viewShare p q≤stepCapacity k l a b := by
   have hka := radialFloor_pos hk ha
   have hlb := radialFloor_pos hl hb
-  have h := EarChordDistance.angle_le_radialChordAngle
+  have h := DiskCovering.N23.Lower.Geometry.EarChordDistance.angle_le_radialChordAngle
     (mul_pos U_pos hka) (mul_pos U_pos hlb) hp hq hd
-  rw [EarChordDistance.radialChordAngle_scale U_pos hka hlb] at h
+  rw [DiskCovering.N23.Lower.Geometry.EarChordDistance.radialChordAngle_scale U_pos hka hlb] at h
   exact div_le_div_of_nonneg_right h (by positivity : 0≤2*Real.pi)
 
 def HE (a b : ℝ) : ℝ :=
-  EarChordDistance.radialChordAngle (radialT U a) (radialT U b-1) 3/(2*Real.pi)
+  DiskCovering.N23.Lower.Geometry.EarChordDistance.radialChordAngle (radialT U a) (radialT U b-1) 3/(2*Real.pi)
 
 theorem stepCapacity_two_one (a b : ℝ) : stepCapacity 2 1 a b=HE a b := by
   norm_num only [stepCapacity,radialFloor,HE,sub_self,sub_zero]
@@ -69,8 +71,8 @@ the E radial floor. This alone does not justify the cosine branch.
 theorem HE_radial_order {a b : ℝ}
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
     0<radialT U b-1 ∧ radialT U b-1<radialT U a := by
-  have hA := (EarCurvature.closed_radial ha).2.2.1
-  have hB := EarCurvature.closed_radial hb
+  have hA := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
+  have hB := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb
   constructor <;> linarith only [hA,hB.2.1,hB.2.2.1]
 
 theorem HE_cosine_branch {a b : ℝ}
@@ -86,9 +88,9 @@ theorem HE_cosine_branch {a b : ℝ}
     rw [abs_of_nonneg hsign]
     norm_num only
     exact hgate
-  unfold HE EarChordDistance.radialChordAngle
+  unfold HE DiskCovering.N23.Lower.Geometry.EarChordDistance.radialChordAngle
   rw [ite_eq_left hg]
-  norm_num only [EarChordDistance.chordCosine]
+  norm_num only [DiskCovering.N23.Lower.Geometry.EarChordDistance.chordCosine]
 
 /-- When the E endpoint floor is too small for radial monotonicity,
 the correct bound comes from the farther H endpoint and an acute ray
@@ -104,8 +106,8 @@ theorem HE_ray_branch {a b : ℝ}
     have hh := (le_abs_self ((radialT U a)^2-(radialT U b-1)^2)).trans h
     norm_num only at hh
     linarith only [hgate,hh]
-  unfold HE EarChordDistance.radialChordAngle
+  unfold HE DiskCovering.N23.Lower.Geometry.EarChordDistance.radialChordAngle
   rw [ite_eq_right hg,max_eq_left hBA.le]
 
 end
-end DiskCovering.N23.Geometry.MixedCarrierCapacity
+end DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity

@@ -10,7 +10,11 @@ public import Mathlib.Data.Int.Interval
 /-! A finite angular mesh turns the strict boundary-cell diameter estimate
 into a lower bound on the number of cells meeting the unit circle. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (radius)
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular exists_finite_general_position_perturbation length sqNorm strict_cover_perturbation_slack unitDisk_iff vsub)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell closest_cell_exists irredundant_cell_contains_cap unitBoundaryCells unitBoundaryCells_card_lt)
+open Geometry.Circle (CircularCap)
 
 open DiskCovering.N16.Root
 
@@ -1126,7 +1130,7 @@ theorem no_four_way_voronoi_tie_of_no_cocircular
     (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l)
     (hi : VoronoiCell centers i p) (hj : VoronoiCell centers j p)
     (hk : VoronoiCell centers k p) (hl : VoronoiCell centers l p) : False := by
-  exact DiskCovering.UnitDiskVoronoi.no_four_way_voronoi_tie_of_no_cocircular
+  exact Geometry.UnitDiskVoronoi.no_four_way_voronoi_tie_of_no_cocircular
      (m := m) (centers := centers) (hnoFour := hnoFour) (p := p) (i := i) (j := j) (k := k)
      (l := l) (hij := hij) (hik := hik) (hil := hil) (hjk := hjk) (hjl := hjl) (hkl := hkl)
      (hi := hi) (hj := hj) (hk := hk) (hl := hl)
@@ -1142,7 +1146,7 @@ theorem no_three_way_boundary_voronoi_tie_of_no_boundary_circumcenter
     (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     (hi : VoronoiCell centers i p) (hj : VoronoiCell centers j p)
     (hk : VoronoiCell centers k p) : False := by
-  exact DiskCovering.UnitDiskVoronoi.no_three_way_boundary_voronoi_tie_of_no_boundary_circumcenter
+  exact Geometry.UnitDiskVoronoi.no_three_way_boundary_voronoi_tie_of_no_boundary_circumcenter
      (m := m) (centers := centers) (hnoBoundary := hnoBoundary) (p := p) (hp := hp) (i := i)
      (j := j) (k := k) (hij := hij) (hjk := hjk) (hik := hik) (hi := hi) (hj := hj) (hk := hk)
 
@@ -1164,7 +1168,7 @@ theorem triple_voronoi_tie_is_trivalent_interior
     sqNorm p < 1 ∧
     SitePerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0 ∧
     ∀ l, VoronoiCell centers l p → l = i ∨ l = j ∨ l = k := by
-  exact DiskCovering.UnitDiskVoronoi.triple_voronoi_tie_is_trivalent_interior
+  exact Geometry.UnitDiskVoronoi.triple_voronoi_tie_is_trivalent_interior
      (m := m) (centers := centers) (hnoThree := hnoThree) (hnoFour := hnoFour)
      (hnoBoundary := hnoBoundary) (p := p) (i := i) (j := j) (k := k) (hij := hij) (hjk := hjk)
      (hik := hik) (hi := hi) (hj := hj) (hk := hk)

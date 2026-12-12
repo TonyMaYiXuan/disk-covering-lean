@@ -5,9 +5,9 @@ public import DiskCovering.Geometry.Circle.HarmonicCapEnvelope
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Envelope
+namespace DiskCovering.N26.Lower.Residual.Star.Envelope
 
-open _root_.DiskCovering.Interval HarmonicCircleMass HarmonicCapEnvelope Radical
+open Exact.Interval Geometry.Circle.HarmonicCircleMass Geometry.Circle.HarmonicCapEnvelope DiskCovering.N26.Lower.Residual.Star.Radical
 noncomputable section
 
 abbrev E : ℚ := 74/100
@@ -122,4 +122,4 @@ theorem starCheck_sound {t : Bounds} {limit : ℚ} (ck : starCheck t limit=true)
   · exact (upperAt_sound ht hu lpos true).trans (by exact_mod_cast b1)
 
 end
-end DiskCovering.N26.Residual.Star.Envelope
+end DiskCovering.N26.Lower.Residual.Star.Envelope

@@ -5,9 +5,12 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.ChordSupport
+namespace DiskCovering.N24.Lower.B16.ChordSupport
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open OriginalFacePrice
+open DiskCovering.N24.Lower.B16.OriginalFacePrice
 noncomputable section
 
 /-- Slope of the acute charge with respect to the squared chord, at a
@@ -294,7 +297,7 @@ interval enclosure. Both endpoint payments use the same angular factor. -/
 theorem acute_cost {P v z δ γ h u w p V : ℝ} (dom : Domain P v z δ γ)
     (hp : h∈Set.Icc (-1:ℝ) 1) (hu : u∈Set.Ioo 0 (Real.pi/2))
     (hw : w∈Set.Icc (0:ℝ) 1) (square : 4*w^2=z)
-    (radial : p≤(OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
+    (radial : p≤(DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
     (spread : v≤V) (nonnegative : 0≤factor (slope h u) δ) :
     lowerAcute p V (slope h u) (offset h u) δ ≤ P*Real.sin δ/2-acute w h := by
   let b:=slope h u
@@ -326,7 +329,7 @@ theorem acute_cost {P v z δ γ h u w p V : ℝ} (dom : Domain P v z δ γ)
 spread on the same angle box. The estimate remains valid for boxes meeting
 the diameter or the zero-spread boundary. -/
 theorem spread_clip {P v z δ γ p q : ℝ} (dom : Domain P v z δ γ)
-    (radial : p≤(OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
+    (radial : p≤(DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
     (p0 : 0≤p) (q0 : 0≤q) (gap : q≤2*(1-Real.cos δ)) :
     p*q≤4 ∧ v≤(4-p*q)/(1+9/4*q) := by
   have Pbase : p+9/4*v≤P := by linarith only [radial,dom.product_bound]
@@ -343,7 +346,7 @@ The squared chord is nonnegative throughout. The scalar certificate uses
 the original radial floor, the clipped spread, and the ordinary diameter. -/
 theorem cell_cost {P v z δ γ w h u p ql qh s a b V line : ℝ} (dom : Domain P v z δ γ)
     (price : h∈Set.Icc (-1:ℝ) 1) (angle : u∈Set.Ioo 0 (Real.pi/2)) (hw : w∈Set.Icc (0:ℝ) 1)
-    (square : 4*w^2=z) (radial : p≤(OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
+    (square : 4*w^2=z) (radial : p≤(DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
     (angleRange : δ∈Set.Icc (0:ℝ) (2/3)) (priceBound : b≤11/16) (pp : 0≤p) (ql0 : 0≤ql) (qlb : ql≤2*(1-Real.cos δ)) (qhb : 2*(1-Real.cos δ)≤qh)
     (s0 : 0≤s) (ls : s≤Real.sin δ) (hb : slope h u≤b) (ha : offset h u≤a)
     (vmax : min (4/5) ((4-p*ql)/(1+9/4*ql))≤V)
@@ -406,13 +409,13 @@ the acute price. For nonpositive weights the acute price alone suffices. -/
 theorem original_cost {n : ℕ} {R : ℝ} {D : RadialStrictVoronoiCover n R}
     {i j : Fin D.B} {f : D.Face} {s : Fin D.m} {δ γ h u p V : ℝ}
     (X : Reading D i j f s δ γ) (hp : h∈Set.Icc (-1:ℝ) 1) (hu : u∈Set.Ioo 0 (Real.pi/2))
-    (radial : p≤(OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
+    (radial : p≤(DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
     (spread : spread D i j≤V) (ws : 0≤factor (slope h u) δ) (sd : 0≤Real.sin δ) :
     let sharp:=lowerAcute p V (slope h u) (offset h u) δ
     let blunt:=p*Real.sin δ/2-max (h*Real.pi) (1+h*Real.pi/2)
     (if h≤0 then sharp else min sharp blunt) ≤
       (cross (Minimality.B13OwnerArea.p D i) (Minimality.B13OwnerArea.p D j)/2-
-        VoronoiStarArea.area f)/comparisonRadius^2-h*B13.OriginalTriangle.corner f s := by
+        DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f)/comparisonRadius^2-h*B13.OriginalTriangle.corner f s := by
   have chord := halfChord_range X
   have A:=acute_cost X.feasible hp hu chord
     (show 4*(halfChord D i j)^2=distance D i j by linarith only [X.halfChord_sq])
@@ -431,4 +434,4 @@ theorem original_cost {n : ℕ} {R : ℝ} {D : RadialStrictVoronoiCover n R}
     · rw [max_eq_right le];exact (min_le_right _ _).trans B
 
 end
-end DiskCovering.N24.B16.ChordSupport
+end DiskCovering.N24.Lower.B16.ChordSupport

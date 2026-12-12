@@ -16,11 +16,13 @@ The cardinality is allowed to decrease.  No padding, symmetry, proposed face
 table, supported inner cycle, or Hamiltonian conclusion is assumed here.
 -/
 
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
+open Geometry.Basic (PreparedRadialCover length prepare_strict_radial_cover sqNorm)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 open scoped BigOperators
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
 noncomputable section
 
@@ -31,6 +33,8 @@ structure ActualBoundaryData (ρ : ℝ) where
   cycle : BoundaryCycle prepared.center
 
 namespace ActualBoundaryData
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -161,14 +165,14 @@ theorem three_le_innerCount (hρ : ρ < radiusMajorant) :
     3 ≤ D.innerCount := by
   classical
   let C := D.prepared.toPreparedCover
-  obtain ⟨f, hf⟩ := AffineCarrier.inner_face_exists C
+  obtain ⟨f, hf⟩ := Geometry.CentralPatch.AffineCarrier.inner_face_exists C
     (hρ.trans radiusMajorant_lt_one_third)
-  have hsub : f.val ⊆ TwoLayerBoundaryCount.interiorSites C.center := by
+  have hsub : f.val ⊆ Geometry.Rod.TwoLayerBoundaryCount.interiorSites C.center := by
     intro i hi
-    exact TwoLayerBoundaryCount.mem_interiorSites.mpr (hf i hi)
+    exact Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (hf i hi)
   have hcard := Finset.card_le_card hsub
   rw [f.card] at hcard
-  have htotal := TwoLayerBoundaryCount.boundary_card_add_interior_card C.center
+  have htotal := Geometry.Rod.TwoLayerBoundaryCount.boundary_card_add_interior_card C.center
   have hB := D.boundaryCount_eq_actual_owners
   have hBI := D.boundary_add_inner
   change D.boundaryCount = (unitBoundaryCells C.center).card at hB
@@ -199,7 +203,7 @@ theorem closed_core_carrier (hρ : ρ < radiusMajorant) (q : Point)
     ∃ f : D.prepared.toPreparedCover.Face,
       q ∈ convexHull ℝ (↑(f.val.image D.prepared.center) : Set Point) ∧
       ∀ i ∈ f.val, i ∉ D.prepared.toPreparedCover.boundaryOwners :=
-  AffineCarrier.closed_core_carrier D.prepared.toPreparedCover hρ
+  Geometry.CentralPatch.AffineCarrier.closed_core_carrier D.prepared.toPreparedCover hρ
     radiusMajorant_lt_one_third q hq
 
 def anchor (i : Fin D.boundaryCount) : Point := D.cycle.switch i
@@ -210,7 +214,7 @@ theorem anchor_unit (i : Fin D.boundaryCount) : sqNorm (D.anchor i) = 1 := by
 theorem anchor_rods (i : Fin D.boundaryCount) :
     sqDist (D.anchor i) (D.prepared.center (D.cycle.owner i)) ≤ ρ ^ 2 ∧
     sqDist (D.anchor i) (D.prepared.center (D.cycle.owner (D.cycle.next i))) ≤ ρ ^ 2 :=
-  D.cycle.switch_rods D.prepared.cover i
+  (Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods D.cycle) D.prepared.cover i
 
 end ActualBoundaryData
 
@@ -236,4 +240,4 @@ theorem strict_cover_has_actual_boundary_data
     D.responsibility_lt_cap hρU, D.responsibility_sum⟩
 
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

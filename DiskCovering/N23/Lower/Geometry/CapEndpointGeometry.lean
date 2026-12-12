@@ -10,13 +10,15 @@ owners.  The footprint, radial root, and OO base angle use the same actual
 center.  The two unit endpoints are joined in one genuine open half-plane,
 so their lifted arc telescopes before an unoriented angle bound is used.
 No independent cap width or independent radial variable is introduced. -/
-namespace DiskCovering.N23.Geometry.CapEndpointGeometry
+namespace DiskCovering.N23.Lower.Geometry.CapEndpointGeometry
+open Root (U U_lt_half U_pos)
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq sqDist_eq sqNorm vsub)
 
-open UnitDiskVoronoi VectorAngle SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.VectorAngle Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators
 noncomputable section
 
-def footprint (p : Point) : ℝ:=UnitCircleFootprint.share U p
+def footprint (p : Point) : ℝ:=Energy.SupportCapacity.UnitCircleFootprint.share U p
 
 /-- A single real unit-circle witness supplies both nonzero center and
 the radial interval required by the full-footprint theorems. -/
@@ -37,18 +39,18 @@ theorem near_unit {p q : Point} (hq : sqNorm q=1)
 theorem footprint_physical {p q : Point} (hq : sqNorm q=1)
     (hcover : sqDist q p≤U^2) : footprint p∈physicalDomain U := by
   obtain ⟨hp,hne⟩:=near_unit hq hcover
-  exact UnitCircleFootprint.physical U_pos.le (by linarith [U_lt_half]) hp hne
+  exact Energy.SupportCapacity.UnitCircleFootprint.physical U_pos.le (by linarith [U_lt_half]) hp hne
 
 theorem footprint_radial {p q : Point} (hq : sqNorm q=1)
     (hcover : sqDist q p≤U^2) : U*radialT U (footprint p)≤length p := by
   obtain ⟨hp,hne⟩:=near_unit hq hcover
-  exact UnitCircleFootprint.radial_lower U_pos (by linarith [U_lt_half]) hp hne
+  exact Energy.SupportCapacity.UnitCircleFootprint.radial_lower U_pos (by linarith [U_lt_half]) hp hne
 
 theorem footprint_covered_turn {p q : Point} (hq : sqNorm q=1)
     (hcover : sqDist q p≤U^2) :
-    |SignedAngle.turn p q|≤footprint p/2 := by
+    |DiskCovering.Geometry.Basic.SignedAngle.turn p q|≤footprint p/2 := by
   obtain ⟨hp,hne⟩:=near_unit hq hcover
-  exact UnitCircleFootprint.covered_turn U_pos.le (by linarith [U_lt_half])
+  exact Energy.SupportCapacity.UnitCircleFootprint.covered_turn U_pos.le (by linarith [U_lt_half])
     hp hne hq hcover
 
 private theorem axis_near_owner {w p o : Point}
@@ -117,18 +119,18 @@ theorem span_le_endpoint_views {lo hi : ℝ} {p q : Point}
   have hqw : 0<dot w q:=axis_near_owner hyw hw hq
   have hxp : 0<dot w x:=lt_of_lt_of_le (by norm_num) hxw
   have hyq : 0<dot w y:=lt_of_lt_of_le (by norm_num) hyw
-  have h₁:=SignedAngle.turn_add_of_halfPlane hxp hpw hqw
-  have h₂:=SignedAngle.turn_add_of_halfPlane hxp hqw hyq
-  have hrev:=SignedAngle.turn_antisymm_of_halfPlane hpw hxp
-  have ht : SignedAngle.turn x y=hi-lo := by
-    apply BoundaryCenterWinding.turn_boundaryPoint
+  have h₁:=DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane hxp hpw hqw
+  have h₂:=DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane hxp hqw hyq
+  have hrev:=DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_halfPlane hpw hxp
+  have ht : DiskCovering.Geometry.Basic.SignedAngle.turn x y=hi-lo := by
+    apply DiskCovering.Geometry.Radial.BoundaryCenterWinding.turn_boundaryPoint
     exact ⟨by linarith [hspan.1],by linarith [hspan.2]⟩
   have hleft:=footprint_covered_turn hx hp
   have hright:=footprint_covered_turn hy hq
-  have hmiddle : SignedAngle.turn p q≤viewShare p q := by
-    exact (le_abs_self _).trans_eq (SignedAngle.abs_turn _ _)
-  have hl:=neg_abs_le (SignedAngle.turn p x)
-  have hr:=le_abs_self (SignedAngle.turn q y)
+  have hmiddle : DiskCovering.Geometry.Basic.SignedAngle.turn p q≤viewShare p q := by
+    exact (le_abs_self _).trans_eq (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
+  have hl:=neg_abs_le (DiskCovering.Geometry.Basic.SignedAngle.turn p x)
+  have hr:=le_abs_self (DiskCovering.Geometry.Basic.SignedAngle.turn q y)
   linarith only [h₁,h₂,hrev,ht,hleft,hright,hmiddle,hl,hr]
 
 def endpointAllowance (p : Point) : ℝ:=
@@ -145,8 +147,8 @@ theorem base_view_le {p q x y : Point}
       Real.arcsin ((radialT U (footprint q))⁻¹))/(2*Real.pi) := by
   have hap:=footprint_physical hx hp
   have haq:=footprint_physical hy hq
-  have hTp : 3<radialT U (footprint p):=(EarCurvature.closed_radial hap).2.2.1
-  have hTq : 3<radialT U (footprint q):=(EarCurvature.closed_radial haq).2.2.1
+  have hTp : 3<radialT U (footprint p):=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hap).2.2.1
+  have hTq : 3<radialT U (footprint q):=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial haq).2.2.1
   have hbp : 0<U*radialT U (footprint p):=mul_pos U_pos (by linarith)
   have hbq : 0<U*radialT U (footprint q):=mul_pos U_pos (by linarith)
   have hradp:=footprint_radial hx hp
@@ -181,4 +183,4 @@ theorem cap_endpoint_bound {lo hi : ℝ} {p q : Point}
   linarith only [hs,hb]
 
 end
-end DiskCovering.N23.Geometry.CapEndpointGeometry
+end DiskCovering.N23.Lower.Geometry.CapEndpointGeometry

@@ -4,7 +4,10 @@ public import DiskCovering.N26.Lower.Candidate.RootNetwork
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
+namespace DiskCovering.N26.Lower.Candidate
+open DiskCovering.N26.Root (centersAt anchorsAt anchors)
+open Geometry.Basic (cross dot sqNorm vsmul vsub)
+open Energy.Graph (force_work_identity weightedForce)
 open scoped BigOperators
 noncomputable section
 
@@ -161,17 +164,17 @@ theorem equilibrium_of_center_variations (x : Root.Variables) (faceWeights : Fin
       ((virtual_work x faceWeights V hu hp ht hvel).trans (hK _ hg))
   have radial (j : Anchor) : cross (rootNodes x (anchorNode j)) (F (anchorNode j)) = 0 := by
     let q := anchorsAt x j
-    have h := test (anchorNode j) (Stationarity.tangent q) (by
+    have h := test (anchorNode j) (Energy.Graph.Stationarity.tangent q) (by
       intro k he
       have hk : k = j := Fin.ext (congrArg (fun v : Node => v.val) he)
       subst k
-      dsimp [q, Stationarity.tangent, dot]
+      dsimp [q, Energy.Graph.Stationarity.tangent, dot]
       ring) (by
       intro he
       exact (hc0 (he.symm ▸ hin j)).elim)
     change cross (positions _ _ _ (anchorNode j)) _ = _
     rw [positions_anchor]
-    dsimp [Stationarity.tangent, dot, q] at h
+    dsimp [Energy.Graph.Stationarity.tangent, dot, q] at h
     dsimp [cross]
     linarith
   have other (v : Node) (hv : v ∉ anchors) (ho : v ≠ centerNode 0) : F v = (0,0) := by
@@ -198,4 +201,4 @@ theorem equilibrium_of_center_variations (x : Root.Variables) (faceWeights : Fin
   · exact other v hv h
 
 end
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

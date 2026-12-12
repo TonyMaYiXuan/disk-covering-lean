@@ -15,7 +15,7 @@ facts, then every primitive, before the original closing certificate is
 consumed.  Thus a later fact can never justify an earlier primitive.
 -/
 
-namespace DiskCovering.LinearCertificate
+namespace DiskCovering.N25.Lower.Exact.LinearCertificate
 
 def stageRows (p : Program) (stage : Nat) : Array Row :=
   Array.ofFn (fun i : Fin (p.primitive.size+stage) =>
@@ -115,4 +115,4 @@ theorem staged_program_excludes (p : Program) (firstUse : Array Nat)
 
 
 end
-end DiskCovering.LinearCertificate
+end DiskCovering.N25.Lower.Exact.LinearCertificate

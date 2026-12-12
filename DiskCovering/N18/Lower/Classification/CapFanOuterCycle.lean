@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.PhysicalCapsFinite
-meta import DiskCovering.N18.Lower.Classification.PhysicalCapsFinite
 public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
+meta import DiskCovering.N18.Lower.Classification.PhysicalCapsFinite
 meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 
 @[expose] public section
@@ -19,9 +19,9 @@ and closure then force exactly one turn.  Neither orientation nor a total
 weight equation is part of the input structure.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
-open FiniteDirectedCycles Function
+open Geometry.FiniteComplex.FiniteDirectedCycles Function
 open scoped BigOperators
 
 def capStart (B : Nat) (p : PositionedCap) : Nat := p.first % B
@@ -477,4 +477,4 @@ theorem owner_prefix_int (hB : B ∈ ([11,12,13] : List Nat))
     omega
 
 end RootedCapCycle
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

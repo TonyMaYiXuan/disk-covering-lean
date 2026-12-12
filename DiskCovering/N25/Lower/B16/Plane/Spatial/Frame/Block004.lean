@@ -6,10 +6,11 @@ meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Spatial.Frame.Block004
+namespace DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block004
+open Root (radius)
 
-open Classification Classification.B16CandidateSource
-open Entrance Contraction LinearCertificate
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.B16.Plane.Entrance DiskCovering.N25.Lower.B16.Plane.Contraction DiskCovering.N25.Lower.Exact.LinearCertificate
 open scoped BigOperators
 
 def cols : Array Column := #[
@@ -438,223 +439,223 @@ def origins : Array Origin := #[
   (Origin.scalar ((4304331/5000000))), (Origin.scalar (-5)), (Origin.scalar (-5)), (Origin.scalar ((100000000000000/23914631173811))), (Origin.scalar ((86086620000000/23914631173811))), (Origin.scalar ((4304331/5000000))),
   (Origin.scalar (-5)), (Origin.scalar (-5)), (Origin.scalar ((100000000000000/23914631173811))), (Origin.scalar ((86086620000000/23914631173811)))]
 
-theorem actual_check : (Frame.check .distinct before other cols lower upper) (origins) = true := by
+theorem actual_check : (DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.check .distinct before other cols lower upper) (origins) = true := by
   native_decide
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16} {P : CatalogPlacement C hB} (H : Chart P .distinct)
 
 include H in
-theorem t0 : theta P (Family.gauge .distinct) 0=((27/56) + (-6/7)*P.X 0 + (-6/7)*P.Y 0 + (-6/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t0 H
+theorem t0 : theta P (Entrance.Family.gauge .distinct) 0=((27/56) + (-6/7)*P.X 0 + (-6/7)*P.Y 0 + (-6/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t0 H
 include H in
-theorem t1 : theta P (Family.gauge .distinct) 1=((27/56) + (1/7)*P.X 0 + (-6/7)*P.Y 0 + (-6/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t1 H
+theorem t1 : theta P (Entrance.Family.gauge .distinct) 1=((27/56) + (1/7)*P.X 0 + (-6/7)*P.Y 0 + (-6/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t1 H
 include H in
-theorem t2 : theta P (Family.gauge .distinct) 2=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (-6/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t2 H
+theorem t2 : theta P (Entrance.Family.gauge .distinct) 2=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (-6/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t2 H
 include H in
-theorem t3 : theta P (Family.gauge .distinct) 3=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t3 H
+theorem t3 : theta P (Entrance.Family.gauge .distinct) 3=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (-6/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t3 H
 include H in
-theorem t4 : theta P (Family.gauge .distinct) 4=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t4 H
+theorem t4 : theta P (Entrance.Family.gauge .distinct) 4=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (-5/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t4 H
 include H in
-theorem t5 : theta P (Family.gauge .distinct) 5=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t5 H
+theorem t5 : theta P (Entrance.Family.gauge .distinct) 5=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (-5/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t5 H
 include H in
-theorem t6 : theta P (Family.gauge .distinct) 6=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t6 H
+theorem t6 : theta P (Entrance.Family.gauge .distinct) 6=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (-4/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t6 H
 include H in
-theorem t7 : theta P (Family.gauge .distinct) 7=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t7 H
+theorem t7 : theta P (Entrance.Family.gauge .distinct) 7=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (-4/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t7 H
 include H in
-theorem t8 : theta P (Family.gauge .distinct) 8=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t8 H
+theorem t8 : theta P (Entrance.Family.gauge .distinct) 8=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (-3/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t8 H
 include H in
-theorem t9 : theta P (Family.gauge .distinct) 9=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t9 H
+theorem t9 : theta P (Entrance.Family.gauge .distinct) 9=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (-3/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t9 H
 include H in
-theorem t10 : theta P (Family.gauge .distinct) 10=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t10 H
+theorem t10 : theta P (Entrance.Family.gauge .distinct) 10=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (-2/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t10 H
 include H in
-theorem t11 : theta P (Family.gauge .distinct) 11=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t11 H
+theorem t11 : theta P (Entrance.Family.gauge .distinct) 11=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (-2/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t11 H
 include H in
-theorem t12 : theta P (Family.gauge .distinct) 12=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t12 H
+theorem t12 : theta P (Entrance.Family.gauge .distinct) 12=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (-1/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t12 H
 include H in
-theorem t13 : theta P (Family.gauge .distinct) 13=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (6/7)*P.X 6 + (-1/7)*P.Y 6) := Block002.t13 H
+theorem t13 : theta P (Entrance.Family.gauge .distinct) 13=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (6/7)*P.X 6 + (-1/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t13 H
 include H in
-theorem t14 : theta P (Family.gauge .distinct) 14=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (6/7)*P.X 6 + (6/7)*P.Y 6) := Block002.t14 H
+theorem t14 : theta P (Entrance.Family.gauge .distinct) 14=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (6/7)*P.X 6 + (6/7)*P.Y 6) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t14 H
 include H in
-theorem t15 : theta P (Family.gauge .distinct) 15=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (6/7)*P.X 6 + (6/7)*P.Y 6 + 1*P.X 7) := Block002.t15 H
+theorem t15 : theta P (Entrance.Family.gauge .distinct) 15=((27/56) + (1/7)*P.X 0 + (1/7)*P.Y 0 + (1/7)*P.X 1 + (1/7)*P.Y 1 + (2/7)*P.X 2 + (2/7)*P.Y 2 + (3/7)*P.X 3 + (3/7)*P.Y 3 + (4/7)*P.X 4 + (4/7)*P.Y 4 + (5/7)*P.X 5 + (5/7)*P.Y 5 + (6/7)*P.X 6 + (6/7)*P.Y 6 + 1*P.X 7) := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block002.t15 H
 theorem phase0 (prior : Ready H before) :
-    (Ray.phase H (.inner 0))∈Set.Icc (((137/20000) : ℚ) : ℝ) (((3849/100000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 0))∈Set.Icc (((137/20000) : ℚ) : ℝ) (((3849/100000) : ℚ) : ℝ) :=
   prior ⟨0,by decide⟩
 theorem phase1 (prior : Ready H before) :
-    (Ray.phase H (.inner 1))∈Set.Icc (((3289/100000) : ℚ) : ℝ) (((1699/20000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 1))∈Set.Icc (((3289/100000) : ℚ) : ℝ) (((1699/20000) : ℚ) : ℝ) :=
   prior ⟨1,by decide⟩
 theorem phase2 (prior : Ready H before) :
-    (Ray.phase H (.inner 2))∈Set.Icc (((77/800) : ℚ) : ℝ) (((961/6250) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 2))∈Set.Icc (((77/800) : ℚ) : ℝ) (((961/6250) : ℚ) : ℝ) :=
   prior ⟨2,by decide⟩
 theorem phase3 (prior : Ready H before) :
-    (Ray.phase H (.inner 3))∈Set.Icc (((3301/20000) : ℚ) : ℝ) (((21711/100000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 3))∈Set.Icc (((3301/20000) : ℚ) : ℝ) (((21711/100000) : ℚ) : ℝ) :=
   prior ⟨3,by decide⟩
 theorem phase4 (prior : Ready H before) :
-    (Ray.phase H (.inner 4))∈Set.Icc (((661/3125) : ℚ) : ℝ) (((6079/25000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 4))∈Set.Icc (((661/3125) : ℚ) : ℝ) (((6079/25000) : ℚ) : ℝ) :=
   prior ⟨4,by decide⟩
 theorem phase5 (prior : Ready H before) :
-    (Ray.phase H (.inner 5))∈Set.Icc (((27797/100000) : ℚ) : ℝ) (((2997/10000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 5))∈Set.Icc (((27797/100000) : ℚ) : ℝ) (((2997/10000) : ℚ) : ℝ) :=
   prior ⟨5,by decide⟩
 theorem phase6 (prior : Ready H before) :
-    (Ray.phase H (.inner 6))∈Set.Icc (((6923/20000) : ℚ) : ℝ) (((18637/50000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 6))∈Set.Icc (((6923/20000) : ℚ) : ℝ) (((18637/50000) : ℚ) : ℝ) :=
   prior ⟨6,by decide⟩
 theorem phase7 (prior : Ready H before) :
-    (Ray.phase H (.inner 7))∈Set.Icc (((41529/100000) : ℚ) : ℝ) (((1091/2500) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 7))∈Set.Icc (((41529/100000) : ℚ) : ℝ) (((1091/2500) : ℚ) : ℝ) :=
   prior ⟨7,by decide⟩
 theorem phase8 (prior : Ready H before) :
-    (Ray.phase H (.inner 8))∈Set.Icc (((47823/100000) : ℚ) : ℝ) (((5047/10000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 8))∈Set.Icc (((47823/100000) : ℚ) : ℝ) (((5047/10000) : ℚ) : ℝ) :=
   prior ⟨8,by decide⟩
 theorem phase9 (prior : Ready H before) :
-    (Ray.phase H (.inner 9))∈Set.Icc (((547/1000) : ℚ) : ℝ) (((28401/50000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 9))∈Set.Icc (((547/1000) : ℚ) : ℝ) (((28401/50000) : ℚ) : ℝ) :=
   prior ⟨9,by decide⟩
 theorem phase10 (prior : Ready H before) :
-    (Ray.phase H (.inner 10))∈Set.Icc (((61231/100000) : ℚ) : ℝ) (((63769/100000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 10))∈Set.Icc (((61231/100000) : ℚ) : ℝ) (((63769/100000) : ℚ) : ℝ) :=
   prior ⟨10,by decide⟩
 theorem phase11 (prior : Ready H before) :
-    (Ray.phase H (.inner 11))∈Set.Icc (((34099/50000) : ℚ) : ℝ) (((703/1000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 11))∈Set.Icc (((34099/50000) : ℚ) : ℝ) (((703/1000) : ℚ) : ℝ) :=
   prior ⟨11,by decide⟩
 theorem phase12 (prior : Ready H before) :
-    (Ray.phase H (.inner 12))∈Set.Icc (((7453/10000) : ℚ) : ℝ) (((77177/100000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 12))∈Set.Icc (((7453/10000) : ℚ) : ℝ) (((77177/100000) : ℚ) : ℝ) :=
   prior ⟨12,by decide⟩
 theorem phase13 (prior : Ready H before) :
-    (Ray.phase H (.inner 13))∈Set.Icc (((1017/1250) : ℚ) : ℝ) (((83471/100000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 13))∈Set.Icc (((1017/1250) : ℚ) : ℝ) (((83471/100000) : ℚ) : ℝ) :=
   prior ⟨13,by decide⟩
 theorem phase14 (prior : Ready H before) :
-    (Ray.phase H (.inner 14))∈Set.Icc (((43863/50000) : ℚ) : ℝ) (((18077/20000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 14))∈Set.Icc (((43863/50000) : ℚ) : ℝ) (((18077/20000) : ℚ) : ℝ) :=
   prior ⟨14,by decide⟩
 theorem phase15 (prior : Ready H before) :
-    (Ray.phase H (.inner 15))∈Set.Icc (((9503/10000) : ℚ) : ℝ) (((97203/100000) : ℚ) : ℝ) :=
+    (Contraction.Ray.phase H (.inner 15))∈Set.Icc (((9503/10000) : ℚ) : ℝ) (((97203/100000) : ℚ) : ℝ) :=
   prior ⟨15,by decide⟩
 theorem other_actual (_prior : Ready H before) : other.contains H := by
   exact ⟨le_rfl,le_rfl⟩
 theorem rad0 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 0))∈Set.Icc (((144213/100000) : ℚ) : ℝ) (((227/125) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 0))∈Set.Icc (((144213/100000) : ℚ) : ℝ) (((227/125) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 0)) (Origin.previous 16)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 0)) (Origin.previous 16)).limit .distinct before other).col = Column.radius (.inner 0) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 0)) (Origin.previous 16)).limit .distinct before other).lo = ((144213/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 0)) (Origin.previous 16)).limit .distinct before other).hi = ((227/125)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad1 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 1))∈Set.Icc (((230953/100000) : ℚ) : ℝ) (((281383/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 1))∈Set.Icc (((230953/100000) : ℚ) : ℝ) (((281383/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 1)) (Origin.previous 17)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 1)) (Origin.previous 17)).limit .distinct before other).col = Column.radius (.inner 1) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 1)) (Origin.previous 17)).limit .distinct before other).lo = ((230953/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 1)) (Origin.previous 17)).limit .distinct before other).hi = ((281383/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad2 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 2))∈Set.Icc (((35047/20000) : ℚ) : ℝ) (((296979/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 2))∈Set.Icc (((35047/20000) : ℚ) : ℝ) (((296979/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 2)) (Origin.previous 18)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 2)) (Origin.previous 18)).limit .distinct before other).col = Column.radius (.inner 2) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 2)) (Origin.previous 18)).limit .distinct before other).lo = ((35047/20000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 2)) (Origin.previous 18)).limit .distinct before other).hi = ((296979/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad3 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 3))∈Set.Icc (((230953/100000) : ℚ) : ℝ) (((281383/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 3))∈Set.Icc (((230953/100000) : ℚ) : ℝ) (((281383/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 3)) (Origin.previous 19)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 3)) (Origin.previous 19)).limit .distinct before other).col = Column.radius (.inner 3) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 3)) (Origin.previous 19)).limit .distinct before other).lo = ((230953/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 3)) (Origin.previous 19)).limit .distinct before other).hi = ((281383/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad4 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 4))∈Set.Icc (((144213/100000) : ℚ) : ℝ) (((227/125) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 4))∈Set.Icc (((144213/100000) : ℚ) : ℝ) (((227/125) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 4)) (Origin.previous 20)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 4)) (Origin.previous 20)).limit .distinct before other).col = Column.radius (.inner 4) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 4)) (Origin.previous 20)).limit .distinct before other).lo = ((144213/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 4)) (Origin.previous 20)).limit .distinct before other).hi = ((227/125)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad5 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 5))∈Set.Icc (((219607/100000) : ℚ) : ℝ) (((48263/20000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 5))∈Set.Icc (((219607/100000) : ℚ) : ℝ) (((48263/20000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 5)) (Origin.previous 21)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 5)) (Origin.previous 21)).limit .distinct before other).col = Column.radius (.inner 5) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 5)) (Origin.previous 21)).limit .distinct before other).lo = ((219607/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 5)) (Origin.previous 21)).limit .distinct before other).hi = ((48263/20000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad6 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 6))∈Set.Icc (((167901/100000) : ℚ) : ℝ) (((207339/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 6))∈Set.Icc (((167901/100000) : ℚ) : ℝ) (((207339/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 6)) (Origin.previous 22)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 6)) (Origin.previous 22)).limit .distinct before other).col = Column.radius (.inner 6) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 6)) (Origin.previous 22)).limit .distinct before other).lo = ((167901/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 6)) (Origin.previous 22)).limit .distinct before other).hi = ((207339/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad7 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 7))∈Set.Icc (((222359/100000) : ℚ) : ℝ) (((5117/2000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 7))∈Set.Icc (((222359/100000) : ℚ) : ℝ) (((5117/2000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 7)) (Origin.previous 23)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 7)) (Origin.previous 23)).limit .distinct before other).col = Column.radius (.inner 7) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 7)) (Origin.previous 23)).limit .distinct before other).lo = ((222359/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 7)) (Origin.previous 23)).limit .distinct before other).hi = ((5117/2000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad8 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 8))∈Set.Icc (((20539/12500) : ℚ) : ℝ) (((203017/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 8))∈Set.Icc (((20539/12500) : ℚ) : ℝ) (((203017/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 8)) (Origin.previous 24)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 8)) (Origin.previous 24)).limit .distinct before other).col = Column.radius (.inner 8) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 8)) (Origin.previous 24)).limit .distinct before other).lo = ((20539/12500)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 8)) (Origin.previous 24)).limit .distinct before other).hi = ((203017/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad9 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 9))∈Set.Icc (((110937/50000) : ℚ) : ℝ) (((63497/25000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 9))∈Set.Icc (((110937/50000) : ℚ) : ℝ) (((63497/25000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 9)) (Origin.previous 25)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 9)) (Origin.previous 25)).limit .distinct before other).col = Column.radius (.inner 9) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 9)) (Origin.previous 25)).limit .distinct before other).lo = ((110937/50000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 9)) (Origin.previous 25)).limit .distinct before other).hi = ((63497/25000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad10 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 10))∈Set.Icc (((84869/50000) : ℚ) : ℝ) (((205839/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 10))∈Set.Icc (((84869/50000) : ℚ) : ℝ) (((205839/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 10)) (Origin.previous 26)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 10)) (Origin.previous 26)).limit .distinct before other).col = Column.radius (.inner 10) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 10)) (Origin.previous 26)).limit .distinct before other).lo = ((84869/50000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 10)) (Origin.previous 26)).limit .distinct before other).hi = ((205839/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad11 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 11))∈Set.Icc (((110937/50000) : ℚ) : ℝ) (((253987/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 11))∈Set.Icc (((110937/50000) : ℚ) : ℝ) (((253987/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 11)) (Origin.previous 27)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 11)) (Origin.previous 27)).limit .distinct before other).col = Column.radius (.inner 11) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 11)) (Origin.previous 27)).limit .distinct before other).lo = ((110937/50000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 11)) (Origin.previous 27)).limit .distinct before other).hi = ((253987/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad12 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 12))∈Set.Icc (((20539/12500) : ℚ) : ℝ) (((203017/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 12))∈Set.Icc (((20539/12500) : ℚ) : ℝ) (((203017/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 12)) (Origin.previous 28)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 12)) (Origin.previous 28)).limit .distinct before other).col = Column.radius (.inner 12) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 12)) (Origin.previous 28)).limit .distinct before other).lo = ((20539/12500)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 12)) (Origin.previous 28)).limit .distinct before other).hi = ((203017/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad13 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 13))∈Set.Icc (((222359/100000) : ℚ) : ℝ) (((255849/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 13))∈Set.Icc (((222359/100000) : ℚ) : ℝ) (((255849/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 13)) (Origin.previous 29)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 13)) (Origin.previous 29)).limit .distinct before other).col = Column.radius (.inner 13) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 13)) (Origin.previous 29)).limit .distinct before other).lo = ((222359/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 13)) (Origin.previous 29)).limit .distinct before other).hi = ((255849/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad14 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 14))∈Set.Icc (((167901/100000) : ℚ) : ℝ) (((207339/100000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 14))∈Set.Icc (((167901/100000) : ℚ) : ℝ) (((207339/100000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 14)) (Origin.previous 30)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 14)) (Origin.previous 30)).limit .distinct before other).col = Column.radius (.inner 14) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 14)) (Origin.previous 30)).limit .distinct before other).lo = ((167901/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 14)) (Origin.previous 30)).limit .distinct before other).hi = ((207339/100000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem rad15 (prior : Ready H before) :
-    (Ray.rad (P:=P) (.inner 15))∈Set.Icc (((219607/100000) : ℚ) : ℝ) (((120657/50000) : ℚ) : ℝ) := by
-  have h := Origin.sound H before other prior (other_actual H prior)
+    (Contraction.Ray.rad (P:=P) (.inner 15))∈Set.Icc (((219607/100000) : ℚ) : ℝ) (((120657/50000) : ℚ) : ℝ) := by
+  have h := DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Origin.sound H before other prior (other_actual H prior)
     (Origin.meet (Origin.radius (.inner 15)) (Origin.previous 31)) (by decide +kernel)
   have hcol : ((Origin.meet (Origin.radius (.inner 15)) (Origin.previous 31)).limit .distinct before other).col = Column.radius (.inner 15) := by decide +kernel
   have hlo : ((Origin.meet (Origin.radius (.inner 15)) (Origin.previous 31)).limit .distinct before other).lo = ((219607/100000)) := by decide +kernel
   have hhi : ((Origin.meet (Origin.radius (.inner 15)) (Origin.previous 31)).limit .distinct before other).hi = ((120657/50000)) := by decide +kernel
-  simpa only [Limit.contains, hcol, hlo, hhi, Column.val] using h
+  simpa only [Contraction.Limit.contains, hcol, hlo, hhi, Contraction.Column.val] using h
 theorem box (prior : Ready H before) (i : Fin lower.size) :
     (lower[i]:ℝ)≤coordinates H cols i.val ∧ coordinates H cols i.val≤(upper.getD i.val 0:ℝ) :=
-  Frame.sound H before other cols lower upper origins actual_check prior (other_actual H prior) i
+  DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.sound H before other cols lower upper origins actual_check prior (other_actual H prior) i
 
-end DiskCovering.N25.B16.Plane.Spatial.Frame.Block004
+end DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block004

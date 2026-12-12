@@ -18,15 +18,17 @@ uses all B outer edges; no distinctness of all fan neighbours is assumed.
 - B13 positivity follows from actual guard injectivity, before dispatch.
 - All centers and faces are those of one and the same arbitrary cover. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteCyclicList
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 open scoped BigOperators Classical
 
 noncomputable section
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length vsub)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -62,6 +64,7 @@ theorem common_neighbor_seven_outside
 end PreparedCover
 
 namespace SupportedCycle.NormalizedMixedWord.Reindexed
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G}
     (hB : G.boundary.count=11 ∨ G.boundary.count=13)
@@ -81,9 +84,9 @@ theorem fan_prefix_neighbors (j : Fin S.cycle.length) (k : ℕ)
   have hi (t : Fin k) : t.val<G.boundary.count := lt_of_lt_of_le t.isLt hkB
   have hturn (t : Fin k) :
       D.word.outerIndex (D.word.fanPrefix j.val+t.val) =
-        MixedWordIndex.turn G.boundary.count (D.word.fanPrefix j.val) ⟨t.val,hi t⟩ := by
+        DiskCovering.N17.Lower.Classification.MixedWordIndex.turn G.boundary.count (D.word.fanPrefix j.val) ⟨t.val,hi t⟩ := by
     apply Fin.ext
-    rw [MixedWordIndex.turn_apply,finRotate_iterate_val]
+    rw [DiskCovering.N17.Lower.Classification.MixedWordIndex.turn_apply,finRotate_iterate_val]
     change (D.word.fanPrefix j.val+t.val)%G.boundary.count =
       (t.val+D.word.fanPrefix j.val)%G.boundary.count
     congr 1
@@ -92,7 +95,7 @@ theorem fan_prefix_neighbors (j : Fin S.cycle.length) (k : ℕ)
     intro a b hab
     have hh := D.outerLabel.injective hab
     rw [hturn a,hturn b] at hh
-    have ht := (MixedWordIndex.turn G.boundary.count (D.word.fanPrefix j.val)).injective hh
+    have ht := (DiskCovering.N17.Lower.Classification.MixedWordIndex.turn G.boundary.count (D.word.fanPrefix j.val)).injective hh
     exact Fin.ext (congrArg (fun x : Fin G.boundary.count => x.val) ht)
   let ns := Finset.univ.image f
   refine ⟨ns,?_,?_⟩
@@ -140,8 +143,8 @@ theorem fan_le_boundary_sub_eight (j : Fin S.cycle.length) :
 
 theorem bareParameter_reduced (core : ℕ)
     (hcore : if G.boundary.count=11 then core<4 else core=0) :
-    D.bareParameter core∈BareRoles.reducedDomain := by
-  apply BareRoles.reducedDomain_complete (D.bareParameter_complete rfl hB core hcore) hB
+    D.bareParameter core∈DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain := by
+  apply DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain_complete (D.bareParameter_complete rfl hB core hcore) hB
   · intro hb k hk
     obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hk
     have hj' : j<S.cycle.length := List.mem_range.mp hj
@@ -171,8 +174,8 @@ entry used by the main 62-certificate dispatch. -/
 theorem actual_bare_reduced_table (S : SupportedCycle G)
     (hB : G.boundary.count=11 ∨ G.boundary.count=13)
     (hBB : G.OuterEdgesAreBoundary) :
-    ∃ p : BareRoles.Parameter,p.b=G.boundary.count ∧ p∈BareRoles.reducedDomain ∧
-      Nonempty (G.ActualTable (BareRoles.faces p)) := by
+    ∃ p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter,p.b=G.boundary.count ∧ p∈DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain ∧
+      Nonempty (G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces p)) := by
   let N := S.normalizedMixedWord (G.bareOuterRing hB hBB)
   obtain ⟨core,pivot,hcore,hfaces⟩ :=
     SupportedCycle.NormalizedMixedWord.bare_kernel_alignment hB hBB N
@@ -182,4 +185,4 @@ theorem actual_bare_reduced_table (S : SupportedCycle G)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

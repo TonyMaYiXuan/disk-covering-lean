@@ -11,7 +11,7 @@ are computed from the whole chosen family; no claimed boundary list is
 assumed to be complete.
 -/
 
-namespace DiskCovering.FiniteBoundaryIntegral
+namespace DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 
 open scoped BigOperators
 
@@ -65,4 +65,4 @@ theorem boundary_sum_zero {α β : Type*} [DecidableEq α] [DecidableEq β]
   rw [←sum_faces_eq_boundary F E v hunique hantisymm]
   exact Finset.sum_eq_zero hfaces
 
-end DiskCovering.FiniteBoundaryIntegral
+end DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral

@@ -9,8 +9,8 @@ meta import DiskCovering.N27.Lower.Classification.ShellArcData
 /-! The induced circle on a subset of the complete shell.  This is a
 finite relation on physical shell indices; it does not choose a proposed
 geometric neighbor order. -/
-namespace DiskCovering.N27.Classification.OneDeepCentralData
-open ShellArcData
+namespace DiskCovering.N27.Lower.Classification.OneDeepCentralData
+open DiskCovering.N27.Lower.Classification.ShellArcData
 
 def openArc {n : ℕ} (S : Finset (Fin n)) (a b : Fin n) : Finset (Fin n) :=
   S.filter (between a (position a b))
@@ -90,4 +90,4 @@ theorem gap_empty {n : ℕ} {S : Finset (Fin n)} {ab : Fin n × Fin n}
     (hab : ab∈gaps S) : openArc S ab.1 ab.2=∅ :=
   (Finset.mem_filter.mp hab).2.2.2.2
 
-end DiskCovering.N27.Classification.OneDeepCentralData
+end DiskCovering.N27.Lower.Classification.OneDeepCentralData

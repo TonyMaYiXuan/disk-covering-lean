@@ -9,7 +9,9 @@ meta import DiskCovering.Exact.Certificate.FinsetCheck
 
 @[expose] public section
 
-namespace DiskCovering.N24
+namespace DiskCovering.N24.Root
+open Geometry.Rod (orient)
+open Geometry.Basic (cross dot sqNorm vsub)
 
 private noncomputable def place (z : Root.Vector) (a : Root.EPoint) : Point :=
   (a.1.eval z, a.2.eval z)
@@ -88,7 +90,32 @@ private theorem pair_comm (a b : Point) (t : ℝ) :
   dsimp [Upper.pairResidual, sqNorm, dot, cross]
   ring
 
-private def reflected : Fin 24 → Fin 24 := ![0, 3, 2, 1, 5, 4, 8, 7, 6, 10, 9, 12, 11, 14, 13, 18, 17, 16, 15, 19, 23, 22, 21, 20]
+private def reflected : Fin 24 → Fin 24 := (
+  _root_.Matrix.vecCons (0) <|
+  _root_.Matrix.vecCons (3) <|
+  _root_.Matrix.vecCons (2) <|
+  _root_.Matrix.vecCons (1) <|
+  _root_.Matrix.vecCons (5) <|
+  _root_.Matrix.vecCons (4) <|
+  _root_.Matrix.vecCons (8) <|
+  _root_.Matrix.vecCons (7) <|
+  _root_.Matrix.vecCons (6) <|
+  _root_.Matrix.vecCons (10) <|
+  _root_.Matrix.vecCons (9) <|
+  _root_.Matrix.vecCons (12) <|
+  _root_.Matrix.vecCons (11) <|
+  _root_.Matrix.vecCons (14) <|
+  _root_.Matrix.vecCons (13) <|
+  _root_.Matrix.vecCons (18) <|
+  _root_.Matrix.vecCons (17) <|
+  _root_.Matrix.vecCons (16) <|
+  _root_.Matrix.vecCons (15) <|
+  _root_.Matrix.vecCons (19) <|
+  _root_.Matrix.vecCons (23) <|
+  _root_.Matrix.vecCons (22) <|
+  _root_.Matrix.vecCons (21) <|
+  _root_.Matrix.vecCons (20) <|
+  _root_.Matrix.vecEmpty)
 
 private theorem centers_reflected (i : Fin 24) : centers (reflected i) = flipY (centers i) := by
   fin_cases i
@@ -232,4 +259,4 @@ theorem contact_7_9_19 : Upper.triResidual (centers 7) (centers 9) (centers 19) 
 theorem contact_7_10_19 : Upper.triResidual (centers 7) (centers 10) (centers 19) (Root.exactRoot 23) = 0 :=
   (tri_reflected 7 9 19 _).trans contact_7_9_19
 
-end DiskCovering.N24
+end DiskCovering.N24.Root

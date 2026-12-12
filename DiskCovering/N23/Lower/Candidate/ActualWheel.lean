@@ -15,7 +15,7 @@ meta import DiskCovering.N23.Lower.Classification.B15Fans
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! Physical binding of the B=15, seven-spoke, min-fan-two wheel.
 
@@ -25,10 +25,13 @@ common boundary frame starts at its second successor, outer label 0.
 The 23 selected faces are seven wheel faces, seven rim faces, and nine
 specified fan faces. They are actual faces of the original Voronoi cover.
 -/
-namespace DiskCovering.N23.Candidate.ActualWheel
+namespace DiskCovering.N23.Lower.Candidate.ActualWheel
+open Root (boundary candidateAngleCap gapCap realization)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq vsub)
 open scoped BigOperators Classical
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi Network
-open Function FiniteDirectedCycles
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Candidate.Network
+open Function DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 noncomputable section
 
 def pattern (i : Fin 7) : ℕ := if i = 0 then 3 else 2
@@ -174,7 +177,7 @@ def firstOwner : Fin D.B := D.fanOwner P.outside (P.rimIndex 0) 0
 theorem fan_start_next (i : Fin 6) :
     D.fanOwner P.outside (P.rimIndex i.succ) 0 =
       (finRotate D.B)^[pattern i.castSucc] (D.fanOwner P.outside (P.rimIndex i.castSucc) 0) := by
-  rw [D.fanOwner_first,P.rimIndex_succ,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply,
+  rw [D.fanOwner_first,P.rimIndex_succ,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply,
     ← D.fanOwner_last P.outside (P.rimIndex i.castSucc),P.fanOwner_iterate]
   simp only [Fin.val_last,P.fan_pattern]
 
@@ -189,13 +192,13 @@ theorem fan_owner_prefix (i : Fin 7) (k : Fin (D.fanLength (P.rimIndex i)+1)) :
     D.fanOwner P.outside (P.rimIndex i) k = (finRotate D.B)^[«prefix» i+k.val] P.firstOwner := by
   rw [P.fanOwner_iterate,P.fan_start_prefix,← Function.iterate_add_apply,Nat.add_comm]
 
-def frame : BoundaryPhase.CyclicMap D.B := ⟨(finRotate D.B)^[2] P.firstOwner,false⟩
-def outerIndex (j : Fin 15) : Fin D.B := PhysicalFrame.owner P.frame (Fin.cast P.boundary.symm j)
+def frame : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap D.B := ⟨(finRotate D.B)^[2] P.firstOwner,false⟩
+def outerIndex (j : Fin 15) : Fin D.B := Classification.PhysicalFrame.owner P.frame (Fin.cast P.boundary.symm j)
 
 theorem outerIndex_val (j : Fin 15) :
     (P.outerIndex j).val = (((P.firstOwner.val+2)%D.B)+j.val)%D.B := by
-  simp only [outerIndex,PhysicalFrame.owner,frame,Bool.false_eq_true,ite_false,
-    PhysicalFrame.anchor,BoundaryPhase.CyclicMap.index,Fin.val_mk,Fin.val_cast]
+  simp only [outerIndex,Classification.PhysicalFrame.owner,frame,Bool.false_eq_true,ite_false,
+    Classification.PhysicalFrame.anchor,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,Fin.val_mk,Fin.val_cast]
   rw [finRotate_iterate_val]
 
 theorem fan_owner_outer (i : Fin 7) (k : Fin (D.fanLength (P.rimIndex i)+1)) :
@@ -227,9 +230,31 @@ inductive Slot
   deriving DecidableEq, Repr
 
 def centerSlot : Fin 23 → Slot :=
-  ![.shallow 5,.shallow 2,.shallow 0,.shallow 6,.shallow 1,.shallow 4,.deep,.shallow 3,
-    .outer 1,.outer 13,.outer 5,.outer 2,.outer 10,.outer 12,.outer 9,.outer 3,
-    .outer 11,.outer 4,.outer 0,.outer 14,.outer 8,.outer 6,.outer 7]
+  fun i =>
+  match i.val with
+  | 0 => .shallow 5
+  | 1 => .shallow 2
+  | 2 => .shallow 0
+  | 3 => .shallow 6
+  | 4 => .shallow 1
+  | 5 => .shallow 4
+  | 6 => .deep
+  | 7 => .shallow 3
+  | 8 => .outer 1
+  | 9 => .outer 13
+  | 10 => .outer 5
+  | 11 => .outer 2
+  | 12 => .outer 10
+  | 13 => .outer 12
+  | 14 => .outer 9
+  | 15 => .outer 3
+  | 16 => .outer 11
+  | 17 => .outer 4
+  | 18 => .outer 0
+  | 19 => .outer 14
+  | 20 => .outer 8
+  | 21 => .outer 6
+  | _ => .outer 7
 
 inductive FaceKind
   | wheel : Fin 7 → FaceKind
@@ -237,9 +262,31 @@ inductive FaceKind
   | fan : (i : Fin 7) → Fin (pattern i) → FaceKind
 
 def faceKind : Fin 23 → FaceKind :=
-  ![.wheel 1,.wheel 0,.rim 0,.fan 0 ⟨1, by decide +kernel⟩,.fan 5 ⟨0, by decide +kernel⟩,.wheel 4,.fan 4 ⟨0, by decide +kernel⟩,.fan 4 ⟨1, by decide +kernel⟩,
-    .rim 4,.fan 2 ⟨1, by decide +kernel⟩,.fan 1 ⟨1, by decide +kernel⟩,.rim 1,.rim 6,.rim 5,.wheel 5,.wheel 6,
-    .fan 6 ⟨0, by decide +kernel⟩,.fan 3 ⟨0, by decide +kernel⟩,.rim 2,.fan 3 ⟨1, by decide +kernel⟩,.rim 3,.wheel 2,.wheel 3]
+  fun i =>
+  match i.val with
+  | 0 => .wheel 1
+  | 1 => .wheel 0
+  | 2 => .rim 0
+  | 3 => .fan 0 ⟨1, by decide +kernel⟩
+  | 4 => .fan 5 ⟨0, by decide +kernel⟩
+  | 5 => .wheel 4
+  | 6 => .fan 4 ⟨0, by decide +kernel⟩
+  | 7 => .fan 4 ⟨1, by decide +kernel⟩
+  | 8 => .rim 4
+  | 9 => .fan 2 ⟨1, by decide +kernel⟩
+  | 10 => .fan 1 ⟨1, by decide +kernel⟩
+  | 11 => .rim 1
+  | 12 => .rim 6
+  | 13 => .rim 5
+  | 14 => .wheel 5
+  | 15 => .wheel 6
+  | 16 => .fan 6 ⟨0, by decide +kernel⟩
+  | 17 => .fan 3 ⟨0, by decide +kernel⟩
+  | 18 => .rim 2
+  | 19 => .fan 3 ⟨1, by decide +kernel⟩
+  | 20 => .rim 3
+  | 21 => .wheel 2
+  | _ => .wheel 3
 
 def kindSlots : FaceKind → Finset Slot
   | .wheel i => {.deep,.shallow i,.shallow (finRotate 7 i)}
@@ -247,15 +294,15 @@ def kindSlots : FaceKind → Finset Slot
   | .fan i k => {.shallow i,.outer (outerAt i k.val),.outer (outerAt i (k.val+1))}
 
 theorem source_faces (f : Fin 23) :
-    kindSlots (faceKind f) = {centerSlot (ContactMechanics.faceOwner f 0),
-      centerSlot (ContactMechanics.faceOwner f 1),centerSlot (ContactMechanics.faceOwner f 2)} := by
+    kindSlots (faceKind f) = {centerSlot (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f 0),
+      centerSlot (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f 1),centerSlot (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f 2)} := by
   have h : ∀ f : Fin 23, kindSlots (faceKind f) =
-      {centerSlot (ContactMechanics.faceOwner f 0),centerSlot (ContactMechanics.faceOwner f 1),
-        centerSlot (ContactMechanics.faceOwner f 2)} := by native_decide
+      {centerSlot (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f 0),centerSlot (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f 1),
+        centerSlot (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f 2)} := by native_decide
   exact h f
 
-theorem source_boundary (b : Fin 15) : centerSlot (Input.boundaryCenters[b.val]!) = Slot.outer b := by
-  have h : ∀ b : Fin 15, centerSlot (Input.boundaryCenters[b.val]!) = Slot.outer b := by native_decide
+theorem source_boundary (b : Fin 15) : centerSlot (DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[b.val]!) = Slot.outer b := by
+  have h : ∀ b : Fin 15, centerSlot (DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[b.val]!) = Slot.outer b := by native_decide
   exact h b
 
 namespace Shape
@@ -285,16 +332,16 @@ theorem kindFace_vertices (k : FaceKind) : (P.kindFace k).val = (kindSlots k).im
     simp [kindSlots,site]
 
 theorem face_members (f : Fin 23) (j : Fin 3) :
-    P.centerSite (ContactMechanics.faceOwner f j) ∈ (P.face f).val := by
+    P.centerSite (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f j) ∈ (P.face f).val := by
   rw [face,P.kindFace_vertices,source_faces]
   apply Finset.mem_image.mpr
-  refine ⟨centerSlot (ContactMechanics.faceOwner f j),?_,rfl⟩
+  refine ⟨centerSlot (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f j),?_,rfl⟩
   fin_cases j <;> simp
 
-def chart : CyclicLift.Chart 15 (gapCap : ℝ) := (D.framedChart P.frame).cast P.boundary
+def chart : Classification.CyclicLift.Chart 15 (gapCap : ℝ) := (D.framedChart P.frame).cast P.boundary
 
 theorem chart_point (i : Anchor) : P.chart.point i = D.framedAnchor P.frame (Fin.cast P.boundary.symm i) := by
-  rw [chart,CyclicLift.Chart.cast_point,D.framedAnchor_eq]
+  rw [chart,Classification.CyclicLift.Chart.cast_point,D.framedAnchor_eq]
 
 def point (v : Vertex) : Point :=
   if h : v.val < 23 then D.framedPoint P.frame (D.center (P.centerSite ⟨v.val,h⟩))
@@ -313,45 +360,45 @@ theorem point_anchor (b : Anchor) : P.point (rawAnchor b) = P.chart.point b := b
   simp [point,rawAnchor,h0,h1]
 
 theorem center_boundary (b : Anchor) :
-    P.centerSite (Input.boundaryCenters[b.val]!) = D.framedOwner P.frame (Fin.cast P.boundary.symm b) := by
+    P.centerSite (DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[b.val]!) = D.framedOwner P.frame (Fin.cast P.boundary.symm b) := by
   rw [centerSite,source_boundary]
   rfl
 
 theorem face_rod (f : Fin 23) (j : Fin 3) :
-    sqDist (P.point (rawCenter (ContactMechanics.faceOwner f j))) (P.point (rawFace f)) ≤ D.rho^2 := by
+    sqDist (P.point (rawCenter (DiskCovering.N23.Lower.Candidate.ContactMechanics.faceOwner f j))) (P.point (rawFace f)) ≤ D.rho^2 := by
   rw [P.point_center,P.point_face,sqDist_swap]
   exact D.framed_face_rod P.frame (P.face f) (P.face_members f j)
 
 theorem anchor_rod (b : Anchor) (j : Fin 2) :
-    sqDist (P.point (rawCenter (ContactMechanics.boundaryOwner b j))) (P.point (rawAnchor b)) ≤ D.rho^2 := by
+    sqDist (P.point (rawCenter (DiskCovering.N23.Lower.Candidate.ContactMechanics.boundaryOwner b j))) (P.point (rawAnchor b)) ≤ D.rho^2 := by
   have h := D.framed_anchor_rods P.frame (Fin.cast P.boundary.symm b)
   have hn : Fin.cast P.boundary.symm (finRotate 15 b) = finRotate D.B (Fin.cast P.boundary.symm b) := by
     apply Fin.ext
     simp only [Fin.val_cast,finRotate_val,P.boundary]
   rcases (show ∀ j : Fin 2, j=0 ∨ j=1 by decide +kernel) j with rfl | rfl
   · rw [P.point_center,P.point_anchor,P.chart_point,sqDist_swap]
-    rw [show ContactMechanics.boundaryOwner b 0=Input.boundaryCenters[b.val]! from rfl,
+    rw [show DiskCovering.N23.Lower.Candidate.ContactMechanics.boundaryOwner b 0=DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[b.val]! from rfl,
       P.center_boundary]
     exact h.1
   · rw [P.point_center,P.point_anchor,P.chart_point,sqDist_swap]
     have hsite := P.center_boundary (finRotate 15 b)
     rw [hn] at hsite
-    have ho : ContactMechanics.boundaryOwner b 1 =
-        Input.boundaryCenters[(finRotate 15 b).val]! := by
-      change Input.boundaryCenters[(b.val+1)%15]! = Input.boundaryCenters[(finRotate 15 b).val]!
+    have ho : DiskCovering.N23.Lower.Candidate.ContactMechanics.boundaryOwner b 1 =
+        DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[(finRotate 15 b).val]! := by
+      change DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[(b.val+1)%15]! = DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[(finRotate 15 b).val]!
       rw [finRotate_val b]
     rw [ho,hsite]
     exact h.2
 
 theorem rod_bound (e : Rod) : length (vsub (P.point (rawEdge e).1) (P.point (rawEdge e).2)) ≤ D.rho := by
   have hs : sqDist (P.point (rawEdge e).1) (P.point (rawEdge e).2) ≤ D.rho^2 := by
-    obtain ⟨s,rfl⟩ := RootStress.rodEquiv.surjective e
+    obtain ⟨s,rfl⟩ := DiskCovering.N23.Lower.Candidate.RootStress.rodEquiv.surjective e
     rcases s with ⟨f,j⟩ | ⟨b,j⟩
-    · rw [show RootStress.rodEquiv (Sum.inl (f,j)) = RootStress.encode (Sum.inl (f,j)) from rfl,
-        RootStress.rawEdge_face]
+    · rw [show DiskCovering.N23.Lower.Candidate.RootStress.rodEquiv (Sum.inl (f,j)) = DiskCovering.N23.Lower.Candidate.RootStress.encode (Sum.inl (f,j)) from rfl,
+        DiskCovering.N23.Lower.Candidate.RootStress.rawEdge_face]
       exact P.face_rod f j
-    · rw [show RootStress.rodEquiv (Sum.inr (b,j)) = RootStress.encode (Sum.inr (b,j)) from rfl,
-        RootStress.rawEdge_outer]
+    · rw [show DiskCovering.N23.Lower.Candidate.RootStress.rodEquiv (Sum.inr (b,j)) = DiskCovering.N23.Lower.Candidate.RootStress.encode (Sum.inr (b,j)) from rfl,
+        DiskCovering.N23.Lower.Candidate.RootStress.rawEdge_outer]
       exact P.anchor_rod b j
   have hl := length_sq (vsub (P.point (rawEdge e).1) (P.point (rawEdge e).2))
   change _ = sqDist _ _ at hl
@@ -364,13 +411,13 @@ theorem gap_le (i : Anchor) : P.gap i ≤ (candidateAngleCap : ℝ) := by
   exact (P.chart.adjacent i).2.trans (by norm_num [gapCap,candidateAngleCap])
 
 theorem gap_sum : (∑ i, P.gap i) = 1 := by
-  have h := AngleSimplex.lifted_gaps_sum P.chart.naturalTurn P.chart.naturalTurn_period
+  have h := DiskCovering.N23.Lower.Candidate.AngleSimplex.lifted_gaps_sum P.chart.naturalTurn P.chart.naturalTurn_period
   simpa only [gap,← P.chart.naturalTurn_fin,Fin.val_succ,Fin.val_castSucc] using h
 
 theorem anchor_gap (i : Anchor) : P.point (rawAnchor i) =
     (Real.cos (2*Real.pi*(∑ j : Anchor, if j < i then P.gap j else 0)),
      Real.sin (2*Real.pi*(∑ j : Anchor, if j < i then P.gap j else 0))) := by
-  have hp := AngleSimplex.lifted_prefix P.chart.naturalTurn i
+  have hp := DiskCovering.N23.Lower.Candidate.AngleSimplex.lifted_prefix P.chart.naturalTurn i
   have h0 : P.chart.naturalTurn 0 = 0 :=
     (P.chart.naturalTurn_fin 0).trans P.chart.initial
   have hi : P.chart.naturalTurn i.val = P.chart.turn i.castSucc := P.chart.naturalTurn_fin i.castSucc
@@ -382,7 +429,7 @@ theorem anchor_gap (i : Anchor) : P.point (rawAnchor i) =
 
 /-- The original candidate network, physically labeled on the actual
 cover, with a single common circle frame and its original witnesses. -/
-def realization : Network.GappedRealization D.rho where
+def realization : DiskCovering.N23.Lower.Candidate.Network.GappedRealization D.rho where
   point := P.point
   gap := P.gap
   gap_nonneg := P.gap_nonneg
@@ -392,7 +439,7 @@ def realization : Network.GappedRealization D.rho where
   rods := P.rod_bound
 
 include P in
-theorem radius_le : radius ≤ D.rho := Candidate.radius_le_of_realization P.realization
+theorem radius_le : radius ≤ D.rho := DiskCovering.N23.Lower.Candidate.radius_le_of_realization P.realization
 
 end Shape
 
@@ -403,4 +450,4 @@ theorem radius_le_of_m7 (D : StrictVoronoiCover)
   (Shape.mk hB hS hz hq hc hm hf).radius_le
 
 end
-end DiskCovering.N23.Candidate.ActualWheel
+end DiskCovering.N23.Lower.Candidate.ActualWheel

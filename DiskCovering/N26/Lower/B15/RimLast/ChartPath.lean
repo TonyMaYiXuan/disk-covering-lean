@@ -6,11 +6,15 @@ public import DiskCovering.N26.Lower.Minimality.FanTransport
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15RimLast.ChartPath
+namespace DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ChartPath
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.N26.Lower.Residual (OriginalNode index planePoint)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open UnitDiskVoronoi Classification B15Physical B15Macro.Angles
-open FanTopology (Face Faces Label)
-open CompactData
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical Macro.Residual.B15Macro.Angles
+open DiskCovering.N26.Lower.Residual.FanTopology (Face Faces Label)
+open Exact.Certificate.CompactStream
 
 structure Segment where
   first : Fin 15
@@ -37,7 +41,7 @@ def Segment.checked (k : Nat) (fs : Faces) (s : Segment) : Bool :=
     walk k fs s.last.val s.first.val s.nextNodes
 
 def Segment.fee (s : Segment) : ℚ :=
-  B15Macro.Paths.limit s.nextNodes.length - (if s.last<s.first then 1 else 0)
+  Macro.Residual.B15Macro.Paths.limit s.nextNodes.length - (if s.last<s.first then 1 else 0)
 
 def chain (first : Fin 15) : Fin 15 → List Segment → Bool
   | a,[] => decide (a=first)
@@ -50,14 +54,14 @@ def Route.checked (r : Route) : Bool :=
     (chain r.first r.first r.segments && decide ((r.segments.map Segment.fee).sum<0))
 
 def readSegment : Reader Segment := fun c => do
-  let (a,c) ← B15Macro.index 15 c
-  let (b,c) ← B15Macro.index 15 c
+  let (a,c) ← Macro.Residual.B15Macro.index 15 c
+  let (b,c) ← Macro.Residual.B15Macro.index 15 c
   let (ns,c) ← readList readNat c
   return (⟨a,b,ns⟩,c)
 
 def readRoute : Reader Route := fun c => do
   let (w,c) ← readList (readList readNat) c
-  let (a,c) ← B15Macro.index 15 c
+  let (a,c) ← Macro.Residual.B15Macro.index 15 c
   let (ss,c) ← readList readSegment c
   return (⟨w,a,ss⟩,c)
 
@@ -95,7 +99,7 @@ private theorem telescope (x : Fin 15 → ℝ) (first a : Fin 15) (ss : List Seg
     linarith only [head,rest]
 
 noncomputable section
-variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces} (T : B15Physical.Chart D fs)
+variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces} (T : DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.Chart D fs)
 
 def point (k v : Nat) : Point :=
   planePoint T.reverse ((T.node (label k v)).point D)
@@ -112,7 +116,7 @@ theorem edge (k a b : Nat) (hR : R≤workingUpper)
     (ok : allowed fs (label k a) (label k b)=true) :
     length (vsub (point T k a) (point T k b))≤workingUpper := by
   have inc := T.realization.rods _ _ ok
-  have raw := OriginalNode.incidence_sq D inc
+  have raw := DiskCovering.N26.Lower.Residual.OriginalNode.incidence_sq D inc
   have iso (p q : Point) : sqDist (planePoint T.reverse p) (planePoint T.reverse q) = sqDist p q := by
     cases T.reverse with
     | false => rfl
@@ -144,7 +148,7 @@ theorem walk_length (k last : Nat) (hR : R≤workingUpper)
 
 theorem Segment.upper (s : Segment) (hR : R≤workingUpper) (k : Nat)
     (ok : s.checked k fs=true) (θ : Fin 15 → ℝ) (geom : PhysicalGaps θ)
-    (switches : ∀ i,chartPin T i=Candidate.unitAt (θ i)) :
+    (switches : ∀ i,chartPin T i=DiskCovering.N26.Lower.Candidate.unitAt (θ i)) :
     θ s.last/(2*Real.pi)-θ s.first/(2*Real.pi)≤(s.fee:ℝ) := by
   obtain ⟨kl,path⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨kind,span⟩ := of_decide_eq_true kl
@@ -154,10 +158,10 @@ theorem Segment.upper (s : Segment) (hR : R≤workingUpper) (k : Nat)
     split_ifs <;> norm_num
   unfold Segment.fee
   rw [Rat.cast_sub,cast]
-  exact B15Macro.Paths.physical_step geom s.first s.last s.nextNodes.length kind span dist
+  exact Macro.Residual.B15Macro.Paths.physical_step geom s.first s.last s.nextNodes.length kind span dist
 
 theorem excludes_chart (r : Route) (ok : r.checked=true)
-    (T : B15Physical.Chart D r.faces) (hR : R≤workingUpper) : False := by
+    (T : DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.Chart D r.faces) (hR : R≤workingUpper) : False := by
   obtain ⟨valid,tree⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨join,bad⟩ := Bool.and_eq_true_iff.mp tree
   obtain ⟨θ,geom,switches⟩ := chart_angles T hR
@@ -169,4 +173,4 @@ theorem excludes_chart (r : Route) (ok : r.checked=true)
   linarith only [result,neg]
 
 end
-end DiskCovering.N26.Residual.B15RimLast.ChartPath
+end DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ChartPath

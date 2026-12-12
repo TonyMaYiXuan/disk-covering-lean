@@ -9,7 +9,7 @@ meta import DiskCovering.N23.Lower.Residual.DeepEdgeContraction
 The local two-to-one edge map has only the two old edges Xu and Yu over
 a merged-root edge. If both occur, the original XYu face occupies one
 slot on each side, so at most two surviving faces remain. -/
-namespace DiskCovering.N23.Residual.DeepEdgeContraction
+namespace DiskCovering.N23.Lower.Residual.DeepEdgeContraction
 
 open scoped BigOperators Classical
 noncomputable section
@@ -158,4 +158,4 @@ theorem contracted_free (F : Finset Triangle) (hF : Independent F)
   simp only [c,ite_eq_left ht,one_ne_zero] at hz
 
 end
-end DiskCovering.N23.Residual.DeepEdgeContraction
+end DiskCovering.N23.Lower.Residual.DeepEdgeContraction

@@ -12,15 +12,16 @@ public import DiskCovering.Geometry.Rod.Triangulation
 signed cross terms, and squared norms at the same numbered points. The shared
 Hermitian Schur check has an exact rational LDL fallback here. -/
 
-namespace DiskCovering.N25.Classification.B14OrientedForm
+namespace DiskCovering.N25.Lower.Classification.B14OrientedForm
+open Geometry.Basic (cross sqNorm)
 
-open Energy.JointQuadraticForm
+open Energy.Graph.JointQuadraticForm
 open scoped BigOperators
 
-export Exact.HermitianSchur (Atom Terms eval)
+export Energy.Schur.Exact.HermitianSchur (Atom Terms eval)
 
 namespace Atom
-export Exact.HermitianSchur.Atom (norm rod cross eval)
+export Energy.Schur.Exact.HermitianSchur.Atom (norm rod cross eval)
 end Atom
 
 abbrev Form (n : Nat) := QMatrix (n+n)
@@ -46,16 +47,16 @@ def form : Terms n → Form n
   | [] => fun _ _ => 0
   | (q,k)::rest => fun i j => q*Atom.form k i j+form rest i j
 
-def gram (A : Form n) : GramDomination.Certificate (n+n) (n+n) :=
-  let s := RationalLDL.final A
+def gram (A : Form n) : Energy.Graph.GramDomination.Certificate (n+n) (n+n) :=
+  let s := Exact.Matrix.RationalLDL.final A
   ⟨fun k i => s.lower i k,s.pivots⟩
 
 def exactCheck (ts : Terms n) : Bool :=
-  let M := FiniteTable.materialize (form ts)
-  GramDomination.check M.get (gram M.get)
+  let M := Exact.Certificate.FiniteTable.materialize (form ts)
+  Energy.Graph.GramDomination.check M.get (gram M.get)
 
 def check (ts : Terms n) : Bool :=
-  Exact.HermitianSchur.check ts || exactCheck ts
+  Energy.Schur.Exact.HermitianSchur.check ts || exactCheck ts
 
 def scale (p : ℚ) : Terms n → Terms n
   | [] => []
@@ -86,8 +87,8 @@ private def pack (z : Fin n → Point) : Fin (n+n) → ℝ :=
   Fin.addCases (fun i => (z i).1) (fun i => (z i).2)
 
 private theorem basis_dot (k : Fin (n+n)) (u : Fin (n+n) → ℝ) :
-    Energy.JointQuadraticForm.dot (basis k) u=u k := by
-  unfold Energy.JointQuadraticForm.dot basis
+    Energy.Graph.JointQuadraticForm.dot (basis k) u=u k := by
+  unfold Energy.Graph.JointQuadraticForm.dot basis
   rw [Finset.sum_eq_single k]
   · simp
   · intro j _ hj
@@ -95,8 +96,8 @@ private theorem basis_dot (k : Fin (n+n)) (u : Fin (n+n) → ℝ) :
   · simp
 
 private theorem diff_dot (k h : Fin (n+n)) (u : Fin (n+n) → ℝ) :
-    Energy.JointQuadraticForm.dot (diff k h) u=u k-u h := by
-  simp only [Energy.JointQuadraticForm.dot,diff,Rat.cast_sub,sub_mul,Finset.sum_sub_distrib]
+    Energy.Graph.JointQuadraticForm.dot (diff k h) u=u k-u h := by
+  simp only [Energy.Graph.JointQuadraticForm.dot,diff,Rat.cast_sub,sub_mul,Finset.sum_sub_distrib]
   exact congrArg₂ (·-·) (basis_dot k u) (basis_dot h u)
 
 private theorem Atom.form_eval (k : Atom n) (z : Fin n → Point) :
@@ -115,7 +116,7 @@ private theorem Atom.form_eval (k : Atom n) (z : Fin n → Point) :
   | cross a b =>
     unfold Atom.form
     rw [eval_sub, eval_symOuter, eval_symOuter]
-    simp only [basis_dot, left, right, Atom.eval, DiskCovering.cross]
+    simp only [basis_dot, left, right, Atom.eval, Geometry.Basic.cross]
 
 private theorem form_eval (ts : Terms n) (z : Fin n → Point) :
     qEval (form ts) (pack z)=eval z ts := by
@@ -130,10 +131,10 @@ private theorem form_eval (ts : Terms n) (z : Fin n → Point) :
 theorem check_sound (ts : Terms n) (h : check ts=true) (z : Fin n → Point) :
     0≤eval z ts := by
   rcases Bool.or_eq_true_iff.mp h with hfast | hexact
-  · exact Exact.HermitianSchur.check_sound ts hfast z
-  · change GramDomination.check _ _=true at hexact
-    simp only [FiniteTable.materialize_get] at hexact
-    exact (form_eval ts z) ▸ GramDomination.check_sound (form ts) (gram (form ts)) hexact (pack z)
+  · exact Energy.Schur.Exact.HermitianSchur.check_sound ts hfast z
+  · change Energy.Graph.GramDomination.check _ _=true at hexact
+    simp only [Exact.Certificate.FiniteTable.materialize_get] at hexact
+    exact (form_eval ts z) ▸ Energy.Graph.GramDomination.check_sound (form ts) (gram (form ts)) hexact (pack z)
 
 theorem eval_append (z : Fin n → Point) (u v : Terms n) :
     eval z (u++v)=eval z u+eval z v := by
@@ -187,4 +188,4 @@ theorem budget_sound (obj : Terms n) (items : List (Item n)) (floor : ℚ)
   linarith only [paid_bound z items hc.1 actual,hp,cR]
 
 end
-end DiskCovering.N25.Classification.B14OrientedForm
+end DiskCovering.N25.Lower.Classification.B14OrientedForm

@@ -10,8 +10,8 @@ the two incidence patterns NNPPP and NPNPP; no geometric realization
 or triangulation is enumerated. All five original faces, all ten
 original ports and their physical mates are retained.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
-open UnitDiskVoronoi VoronoiStarBudget FiniteCyclicList
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -63,7 +63,7 @@ private theorem reverse_next (i : Fin 5) :
 
 end FiveRootTwoNormalCycle
 
-open FiveRootTwoNormalCycle
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.FiveRootTwoNormalCycle
 
 /-- The two normal faces and the cyclic ordering are produced from
 the actual star. The final Boolean records only adjacency of those two
@@ -215,4 +215,4 @@ theorem phase_sum : (∑ i : Fin 5,C.phase i)≤2 := by
 
 end FiveRootTwoNormalCycle
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

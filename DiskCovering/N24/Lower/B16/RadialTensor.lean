@@ -5,8 +5,8 @@ public import Mathlib.Data.Nat.Choose.Sum
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.RadialTensor
-open SparseTrivariate
+namespace DiskCovering.N24.Lower.B16.RadialTensor
+open DiskCovering.N24.Lower.Exact.SparseTrivariate
 open scoped BigOperators
 
 /-- Coefficients for expanding x^i in the unweighted basis x^j(1-x)^(d-j). -/
@@ -72,7 +72,7 @@ private theorem term_mass (p : Term) {a b c : ℕ} (ha : p.i≤a) (hb : p.j≤b)
   simp_rw [row,inn,mid]
   rw [←Finset.sum_mul,←Finset.sum_mul,←Finset.mul_sum,
     show (∑ i∈Finset.range (a+1),F a u p.i i)=u^p.i from one_axis _ _ ha u]
-  dsimp [q,Term.eval]
+  dsimp [q,DiskCovering.N24.Lower.Exact.SparseTrivariate.Term.eval]
   ring
 
 private theorem mass_eq (ps : List Term) (a b c : ℕ)
@@ -106,4 +106,4 @@ theorem sound (ps : List Term) (a b c : ℕ) (ok : check ps a b c=true) {u v w :
     mul_nonneg (pow_nonneg hx.1 _) (pow_nonneg (sub_nonneg.mpr hx.2) _)
   exact mul_nonneg (mul_nonneg (mul_nonneg pos (basis_nn _ _ hu)) (basis_nn _ _ hv)) (basis_nn _ _ hw)
 end
-end DiskCovering.N24.B16.RadialTensor
+end DiskCovering.N24.Lower.B16.RadialTensor

@@ -8,8 +8,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-! Continuous semantics of the one-variable positive-density cap bounds.
 The coefficients may depend on another retained parameter.  Monotonicity
 is checked on a whole interval of those coefficients, not just one sample. -/
-namespace DiskCovering.HarmonicCapEnvelope
-open HarmonicCircleMass
+namespace DiskCovering.Geometry.Circle.HarmonicCapEnvelope
+open DiskCovering.Geometry.Circle.HarmonicCircleMass
 open scoped BigOperators
 noncomputable section
 
@@ -166,4 +166,4 @@ theorem fixed_y_formula (b c t x : ℝ) {s : ℝ} (hs : s ≠ 0) :
   ring
 
 end
-end DiskCovering.HarmonicCapEnvelope
+end DiskCovering.Geometry.Circle.HarmonicCapEnvelope

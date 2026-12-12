@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.FiveCycleSupportExit
 
 /-! The actual four/five-point core has pairwise distinct BII owners. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -40,4 +40,4 @@ theorem twoCore_has_injective_supported_cycle
   exact ⟨c, c.support_injective⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

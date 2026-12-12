@@ -12,9 +12,10 @@ retained ports once. Each consumer assembles that response, its own rods or
 oriented terms, and an anchor diagonal shift. The original form is recovered
 by replacing each response with the input form on the same placement.
 -/
-namespace DiskCovering.SharedSchurKernel
+namespace DiskCovering.Energy.Schur.SharedSchurKernel
+open Geometry.Basic (cross sqNorm sqNorm_nonneg)
 
-open Exact.HermitianSchur
+open DiskCovering.Energy.Schur.Exact.HermitianSchur
 
 def mapAtom {n m : ℕ} (f : Fin n → Fin m) : Atom n → Atom m
   | .norm i => .norm (f i)
@@ -44,7 +45,7 @@ def diagonal {n : ℕ} (entries : List (ℚ × Fin n)) : Terms n :=
   | nil => rfl
   | cons a as ih =>
     rcases a with ⟨w, k⟩
-    cases k <;> simp [eval, relabel, mapAtom, Atom.eval, ← ih]
+    cases k <;> simp [eval, relabel, mapAtom, DiskCovering.Energy.Schur.Exact.HermitianSchur.Atom.eval, ← ih]
 
 @[simp] theorem eval_scale {n : ℕ} (q : ℚ) (z : Fin n → Point) (terms : Terms n) :
     eval z (scale q terms) = (q : ℝ) * eval z terms := by
@@ -68,7 +69,7 @@ def Block.privateDiagonal {p k : ℕ} (b : Block p k) : Terms (p+k) :=
 
 def Block.check {p k : ℕ} (b : Block p k) : Bool :=
   decide (0 < b.privateMargin) &&
-    Exact.HermitianSchur.check (b.input ++
+    DiskCovering.Energy.Schur.Exact.HermitianSchur.check (b.input ++
       scale (-1) (relabel (Fin.castAdd k) b.response ++ b.privateDiagonal))
 
 theorem diagonal_nonneg {n : ℕ} (entries : List (ℚ × Fin n))
@@ -85,7 +86,7 @@ theorem diagonal_nonneg {n : ℕ} (entries : List (ℚ × Fin n))
 theorem Block.sound {p k : ℕ} {b : Block p k} (h : b.check = true)
     (z : Fin (p+k) → Point) :
     eval (z ∘ Fin.castAdd k) b.response + eval z b.privateDiagonal ≤ eval z b.input := by
-  have hn := Exact.HermitianSchur.check_sound _ (Bool.and_eq_true_iff.mp h).2 z
+  have hn := DiskCovering.Energy.Schur.Exact.HermitianSchur.check_sound _ (Bool.and_eq_true_iff.mp h).2 z
   simp only [eval_append, eval_scale, eval_relabel, Rat.cast_neg, Rat.cast_one] at hn
   linarith only [hn]
 
@@ -155,7 +156,7 @@ theorem diagonal_unit {n : ℕ} (entries : List (ℚ × Fin n)) (z : Fin n → P
     rcases a with ⟨w, i⟩
     have hi := h (w,i) (by simp)
     have hs := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    simp only [diagonal, List.map_cons, eval, Atom.eval, hi, mul_one, List.sum_cons, Rat.cast_add]
+    simp only [diagonal, List.map_cons, eval, DiskCovering.Energy.Schur.Exact.HermitianSchur.Atom.eval, hi, mul_one, List.sum_cons, Rat.cast_add]
     exact congrArg (fun x : ℝ => (w : ℝ) + x) hs
 
 structure Update (n : ℕ) where
@@ -165,7 +166,7 @@ structure Update (n : ℕ) where
 
 def Update.check {n : ℕ} (u : Update n) (lower : Terms n) : Bool :=
   decide (u.budget < (u.unitShift.map Prod.fst).sum) &&
-    Exact.HermitianSchur.check (lower ++ u.localTerms ++ scale (-1) (diagonal u.unitShift))
+    DiskCovering.Energy.Schur.Exact.HermitianSchur.check (lower ++ u.localTerms ++ scale (-1) (diagonal u.unitShift))
 
 theorem Update.sound {n : ℕ} {u : Update n} {lower original : Terms n}
     (h : u.check lower = true) (z : Fin n → Point)
@@ -175,7 +176,7 @@ theorem Update.sound {n : ℕ} {u : Update n} {lower original : Terms n}
   obtain ⟨hb, hs⟩ := Bool.and_eq_true_iff.mp h
   have ht : u.budget < (u.unitShift.map Prod.fst).sum := of_decide_eq_true hb
   have hbR : (u.budget : ℝ) < ((u.unitShift.map Prod.fst).sum : ℚ) := by exact_mod_cast ht
-  have hn := Exact.HermitianSchur.check_sound _ hs z
+  have hn := DiskCovering.Energy.Schur.Exact.HermitianSchur.check_sound _ hs z
   simp only [eval_append, eval_scale, Rat.cast_neg, Rat.cast_one,
     diagonal_unit _ _ hunit] at hn
   rw [eval_append]
@@ -262,15 +263,15 @@ theorem dihedral_iff {n : ℕ} (e : Fin n ≃ Fin n) (reverse : Bool)
     rw [eval_transport]
     exact h _ (fun i hi => (hnorm _ _).trans (hz i hi))
 
-def checkPayload {n : ℕ} (reader : CompactData.Reader (LocatedBlock n))
-    (payload : CompactData.Payload) : Bool :=
-  match CompactData.parse payload reader with
+def checkPayload {n : ℕ} (reader : DiskCovering.Exact.Certificate.CompactData.Reader (LocatedBlock n))
+    (payload : DiskCovering.Exact.Certificate.CompactData.Payload) : Bool :=
+  match DiskCovering.Exact.Certificate.CompactData.parse payload reader with
   | none => false
   | some block => block.check
 
-theorem payload_sound {n : ℕ} {reader : CompactData.Reader (LocatedBlock n)}
-    {payload : CompactData.Payload} {block : LocatedBlock n}
-    (hparse : CompactData.parse payload reader = some block)
+theorem payload_sound {n : ℕ} {reader : DiskCovering.Exact.Certificate.CompactData.Reader (LocatedBlock n)}
+    {payload : DiskCovering.Exact.Certificate.CompactData.Payload} {block : LocatedBlock n}
+    (hparse : DiskCovering.Exact.Certificate.CompactData.parse payload reader = some block)
     (h : checkPayload reader payload = true) (z : Fin n → Point) :
     eval z block.lower ≤ eval z block.original :=
   block.sound (by simpa [checkPayload, hparse] using h) z
@@ -284,4 +285,4 @@ private def exampleUpdate : Update 1 := ⟨[(2, .norm 0)], [(2, 0)], 1⟩
 
 example : exampleUpdate.check exampleBlock.response = true := by decide +kernel
 
-end DiskCovering.SharedSchurKernel
+end DiskCovering.Energy.Schur.SharedSchurKernel

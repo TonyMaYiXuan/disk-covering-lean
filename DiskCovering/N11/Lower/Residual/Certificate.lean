@@ -11,10 +11,11 @@ public import DiskCovering.Exact.Interval.RationalTrigBounds
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N11.ResidualCert
+namespace DiskCovering.N11.Lower.Residual.ResidualCert
+open Geometry.Basic (length)
 
 /-! The finite input format for the 53 ordinary residual certificates.  The
-actual constants below are copied from the checked-in `resexact_*.json` files
+actual constants below are encoded as self-contained exact rational tables
 and the matching old angular forest.  Diagnostic counters and recorded
 margins are deliberately omitted: acceptance must be recomputed from the
 finite rows and trees. -/
@@ -27,13 +28,13 @@ neighbors and resolves ties by the vertex id, matching the worker's
 
 abbrev Network11Q := Fin 31 → Fin 31 → ℚ
 
-def edgeAt11 (c : OrdinaryCertificate11) (e : Fin (ResidualGeometry.completeEdges
+def edgeAt11 (c : OrdinaryCertificate11) (e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
     ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length) : ℕ × ℕ :=
-  (ResidualGeometry.completeEdges
+  (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
     ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).get e
 
 def initialNetwork11Q (c : OrdinaryCertificate11) (s : Stress11) : Network11Q :=
-  fun i j => ∑ e : Fin (ResidualGeometry.completeEdges
+  fun i j => ∑ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length,
     let edge := edgeAt11 c e
     let weight := ((s.weightNumerators[e.val]?.getD 0 : ℕ) : ℚ) /
@@ -70,7 +71,7 @@ def minimumDegreePivot11Q (W : Network11Q) (free : List (Fin 31)) :
 def freeVertices11Q (c : OrdinaryCertificate11) : List (Fin 31) :=
   (List.finRange 31).filter fun p =>
     c.boundaryCount ≤ p.val ∧ p.val <
-      ResidualGeometry.nodeCount
+      DiskCovering.N11.Lower.Residual.ResidualGeometry.nodeCount
         ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩
 
 def replayMinimumDegree11Q (W : Network11Q) (free : List (Fin 31)) :
@@ -259,7 +260,7 @@ def caseTreesCheck (c : OrdinaryCertificate11) : Bool :=
 
 def stressShapeCheck (c : OrdinaryCertificate11) : Bool :=
   c.stresses.all (fun stress =>
-    decide (stress.weightNumerators.size = (ResidualGeometry.completeEdges
+    decide (stress.weightNumerators.size = (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
         ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length ∧
       stress.downwardNumerators.size = c.pairs.size ∧
       stress.weightNumerators.sum = 2^100 ∧
@@ -271,8 +272,8 @@ def ordinaryIdentityCheck (c : OrdinaryCertificate11) : Bool :=
   if h : c.entryIndex < 53 then
     let k : Fin 54 := ⟨c.entryIndex + 1, by omega⟩
     decide (c.weightBits = 100 ∧ c.conductanceBits = 70 ∧ c.mixBits = 52 ∧
-      (c.boundaryCount, c.interiorCount, c.orbit) = ResidualInput.residualTypes k ∧
-      c.faces.toList = (ResidualGeometry.actualCases k).faces ∧
+      (c.boundaryCount, c.interiorCount, c.orbit) = DiskCovering.N11.Lower.Residual.ResidualInput.residualTypes k ∧
+      c.faces.toList = (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases k).faces ∧
       c.pairs.toList = pairTable c.boundaryCount)
   else false
 
@@ -296,9 +297,9 @@ def piUpperQ : Q := 314159265358979323847 / 10^20
 def sumLowerQ : Q := 2 * piLowerQ
 def sumUpperQ : Q := 2 * piUpperQ
 def targetQ : Q := 1443877286317993 / 10^16
-def trigErrorQ : Q := DiskCovering.RationalTrig.radianError
+def trigErrorQ : Q := Exact.Interval.RationalTrig.radianError
 
-abbrev GapBox (n : ℕ) := DiskCovering.Exact.GapAngleBox n
+abbrev GapBox (n : ℕ) := Exact.Interval.GapAngleBox n
 
 def rootGapBox (n : ℕ) : GapBox n :=
   ⟨fun _ => 0, fun _ => gapCapQ⟩
@@ -349,22 +350,22 @@ def curvatureQ (lo hi : Q) : Q :=
   if lo ≤ piUpperQ ∧ piLowerQ ≤ hi then -1
   else if sumLowerQ < hi then -1
   else if hi < piLowerQ then
-    DiskCovering.RationalTrig.cosTaylor hi - trigErrorQ
+    Exact.Interval.RationalTrig.cosTaylor hi - trigErrorQ
   else
-    DiskCovering.RationalTrig.cosTaylor lo - trigErrorQ
+    Exact.Interval.RationalTrig.cosTaylor lo - trigErrorQ
 
 def lineForInterval (lo hi : Q) : LineQ :=
   let a := (lo + hi) / 2
   let h := (hi - lo) / 2
-  let s := DiskCovering.RationalTrig.sinTaylor a
+  let s := Exact.Interval.RationalTrig.sinTaylor a
   { slope := s
-    intercept := 1 - (DiskCovering.RationalTrig.cosTaylor a + trigErrorQ) - s*a -
+    intercept := 1 - (Exact.Interval.RationalTrig.cosTaylor a + trigErrorQ) - s*a -
       trigErrorQ*h + min (curvatureQ lo hi) 0 * h^2 / 2 }
 
 def pairInterval (c : OrdinaryCertificate11) (b : GapBox c.boundaryCount)
     (pairIndex : ℕ) : Q × Q :=
   let p := c.pairs[pairIndex]?.getD (0, 0)
-  DiskCovering.Exact.GapAngleBox.pairSegmentBounds b sumLowerQ sumUpperQ p.1 p.2
+  Exact.Interval.GapAngleBox.pairSegmentBounds b sumLowerQ sumUpperQ p.1 p.2
 
 def pairLine (c : OrdinaryCertificate11) (b : GapBox c.boundaryCount)
     (pairIndex : ℕ) : LineQ :=
@@ -373,7 +374,7 @@ def pairLine (c : OrdinaryCertificate11) (b : GapBox c.boundaryCount)
 
 def pairIntervalsCheck (c : OrdinaryCertificate11) (b : GapBox c.boundaryCount) : Bool :=
   c.pairs.all (fun p =>
-    let intv := DiskCovering.Exact.GapAngleBox.pairSegmentBounds
+    let intv := Exact.Interval.GapAngleBox.pairSegmentBounds
       b sumLowerQ sumUpperQ p.1 p.2
     decide (0 ≤ intv.1 ∧ intv.1 ≤ intv.2 ∧ intv.2 ≤ 7 ∧ intv.2 ≤ sumUpperQ))
 
@@ -439,7 +440,7 @@ def tightenExactFast? {n : ℕ} (sumLo sumHi : ℚ) :
     Nat → GapBox n → Option (GapBox n)
   | 0, b => some b
   | fuel + 1, b =>
-      match DiskCovering.Exact.GapAngleBox.tightenOnce? b sumLo sumHi with
+      match Exact.Interval.GapAngleBox.tightenOnce? b sumLo sumHi with
       | none => none
       | some b' =>
           if b' = b then some b else tightenExactFast? sumLo sumHi fuel b'
@@ -494,5 +495,5 @@ def checkResidual11 (cert : ResidualCertificate11) : Bool :=
 def bindsActualInput11 (cert : ResidualCertificate11) : Bool :=
   decide (cert = actualResidualCertificate11)
 
-end DiskCovering.N11.ResidualCert
+end DiskCovering.N11.Lower.Residual.ResidualCert
 

@@ -9,106 +9,107 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
 namespace DiskCovering.N27.Root.Circuit
+open CircuitDerivatives.Circuit (drv146_0 drv146_1 drv146_2 drv146_3 drv146_4 drv77_0 drv77_1 drv77_2 drv77_3 drv77_4 drv95_0 drv95_1 drv95_2 drv95_3 drv95_4)
 noncomputable section
 
 /-- Node aliases of the inherited, already checked constraint bindings. -/
-theorem node_level0_binding (z : Vector) : n77 z = Chart.f1 z :=
+theorem node_level0_binding (z : Vector) : n77 z = DiskCovering.N27.Root.Chart.f1 z :=
   level0_binding z
 
-theorem node_level1_binding (z : Vector) : n95 z = Chart.f2 z :=
+theorem node_level1_binding (z : Vector) : n95 z = DiskCovering.N27.Root.Chart.f2 z :=
   level1_binding z
 
-theorem node_level2_binding (z : Vector) : n146 z = Chart.f3 z :=
+theorem node_level2_binding (z : Vector) : n146 z = DiskCovering.N27.Root.Chart.f3 z :=
   level2_binding z
 
 theorem partial00_binding (z : Vector) (hz : InBox z) :
-    n244 z = Chart.partialDerivative z 0 0 := by
+    n244 z = DiskCovering.N27.Root.Chart.partialDerivative z 0 0 := by
   have hd := drv77_0 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level0_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level0_binding] using hd.deriv.symm
 
 theorem partial01_binding (z : Vector) (hz : InBox z) :
-    n489 z = Chart.partialDerivative z 0 1 := by
+    n489 z = DiskCovering.N27.Root.Chart.partialDerivative z 0 1 := by
   have hd := drv77_1 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level0_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level0_binding] using hd.deriv.symm
 
 theorem partial02_binding (z : Vector) (hz : InBox z) :
-    n618 z = Chart.partialDerivative z 0 2 := by
+    n618 z = DiskCovering.N27.Root.Chart.partialDerivative z 0 2 := by
   have hd := drv77_2 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level0_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level0_binding] using hd.deriv.symm
 
 theorem partial03_binding (z : Vector) (hz : InBox z) :
-    n716 z = Chart.partialDerivative z 0 3 := by
+    n716 z = DiskCovering.N27.Root.Chart.partialDerivative z 0 3 := by
   have hd := drv77_3 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level0_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level0_binding] using hd.deriv.symm
 
 theorem partial04_binding (z : Vector) (hz : InBox z) :
-    n716 z = Chart.partialDerivative z 0 4 := by
+    n716 z = DiskCovering.N27.Root.Chart.partialDerivative z 0 4 := by
   have hd := drv77_4 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level0_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level0_binding] using hd.deriv.symm
 
 theorem partial10_binding (z : Vector) (hz : InBox z) :
-    n304 z = Chart.partialDerivative z 1 0 := by
+    n304 z = DiskCovering.N27.Root.Chart.partialDerivative z 1 0 := by
   have hd := drv95_0 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level1_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level1_binding] using hd.deriv.symm
 
 theorem partial11_binding (z : Vector) (hz : InBox z) :
-    n511 z = Chart.partialDerivative z 1 1 := by
+    n511 z = DiskCovering.N27.Root.Chart.partialDerivative z 1 1 := by
   have hd := drv95_1 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level1_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level1_binding] using hd.deriv.symm
 
 theorem partial12_binding (z : Vector) (hz : InBox z) :
-    n647 z = Chart.partialDerivative z 1 2 := by
+    n647 z = DiskCovering.N27.Root.Chart.partialDerivative z 1 2 := by
   have hd := drv95_2 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level1_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level1_binding] using hd.deriv.symm
 
 theorem partial13_binding (z : Vector) (hz : InBox z) :
-    n753 z = Chart.partialDerivative z 1 3 := by
+    n753 z = DiskCovering.N27.Root.Chart.partialDerivative z 1 3 := by
   have hd := drv95_3 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level1_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level1_binding] using hd.deriv.symm
 
 theorem partial14_binding (z : Vector) (hz : InBox z) :
-    n839 z = Chart.partialDerivative z 1 4 := by
+    n839 z = DiskCovering.N27.Root.Chart.partialDerivative z 1 4 := by
   have hd := drv95_4 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level1_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level1_binding] using hd.deriv.symm
 
 theorem partial20_binding (z : Vector) (hz : InBox z) :
-    n418 z = Chart.partialDerivative z 2 0 := by
+    n418 z = DiskCovering.N27.Root.Chart.partialDerivative z 2 0 := by
   have hd := drv146_0 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level2_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level2_binding] using hd.deriv.symm
 
 theorem partial21_binding (z : Vector) (hz : InBox z) :
-    n572 z = Chart.partialDerivative z 2 1 := by
+    n572 z = DiskCovering.N27.Root.Chart.partialDerivative z 2 1 := by
   have hd := drv146_1 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level2_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level2_binding] using hd.deriv.symm
 
 theorem partial22_binding (z : Vector) (hz : InBox z) :
-    n708 z = Chart.partialDerivative z 2 2 := by
+    n708 z = DiskCovering.N27.Root.Chart.partialDerivative z 2 2 := by
   have hd := drv146_2 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level2_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level2_binding] using hd.deriv.symm
 
 theorem partial23_binding (z : Vector) (hz : InBox z) :
-    n826 z = Chart.partialDerivative z 2 3 := by
+    n826 z = DiskCovering.N27.Root.Chart.partialDerivative z 2 3 := by
   have hd := drv146_3 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level2_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level2_binding] using hd.deriv.symm
 
 theorem partial24_binding (z : Vector) (hz : InBox z) :
-    n900 z = Chart.partialDerivative z 2 4 := by
+    n900 z = DiskCovering.N27.Root.Chart.partialDerivative z 2 4 := by
   have hd := drv146_4 z hz
-  simpa [Chart.partialDerivative, Chart.chartIndex, Chart.levels, node_level2_binding] using hd.deriv.symm
+  simpa [DiskCovering.N27.Root.Chart.partialDerivative, DiskCovering.N27.Root.Chart.chartIndex, DiskCovering.N27.Root.Chart.levels, node_level2_binding] using hd.deriv.symm
 
 private theorem multiplierIndex0_binding :
-    Chart.multiplierIndex 0 = (5 : Fin 8) := rfl
+    DiskCovering.N27.Root.Chart.multiplierIndex 0 = (5 : Fin 8) := rfl
 
 private theorem multiplierIndex1_binding :
-    Chart.multiplierIndex 1 = (6 : Fin 8) := rfl
+    DiskCovering.N27.Root.Chart.multiplierIndex 1 = (6 : Fin 8) := rfl
 
 private theorem multiplierIndex2_binding :
-    Chart.multiplierIndex 2 = (7 : Fin 8) := rfl
+    DiskCovering.N27.Root.Chart.multiplierIndex 2 = (7 : Fin 8) := rfl
 
 theorem stationary0_binding (z : Vector) (hz : InBox z) :
-    F3 z = Chart.stationary z 0 := by
+    F3 z = DiskCovering.N27.Root.Chart.stationary z 0 := by
   simp only [F3, n421, n420, n419, n306, n305, n246, n245, n196, n147, n7, n6, n5, partial00_binding z hz, partial10_binding z hz, partial20_binding z hz,
-    Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
+    DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
     multiplierIndex0_binding, 
     Rat.cast_zero, 
     sub_eq_add_neg]
@@ -117,9 +118,9 @@ theorem stationary0_binding (z : Vector) (hz : InBox z) :
     ring
 
 theorem stationary1_binding (z : Vector) (hz : InBox z) :
-    F4 z = Chart.stationary z 1 := by
+    F4 z = DiskCovering.N27.Root.Chart.stationary z 1 := by
   simp only [F4, n575, n574, n573, n513, n512, n491, n490, n196, n147, n7, n6, n5, partial01_binding z hz, partial11_binding z hz, partial21_binding z hz,
-    Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
+    DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
     multiplierIndex0_binding, 
     Rat.cast_zero, 
     sub_eq_add_neg]
@@ -128,9 +129,9 @@ theorem stationary1_binding (z : Vector) (hz : InBox z) :
     ring
 
 theorem stationary2_binding (z : Vector) (hz : InBox z) :
-    F5 z = Chart.stationary z 2 := by
+    F5 z = DiskCovering.N27.Root.Chart.stationary z 2 := by
   simp only [F5, n711, n710, n709, n649, n648, n620, n619, n196, n147, n7, n6, n5, partial02_binding z hz, partial12_binding z hz, partial22_binding z hz,
-    Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
+    DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
     multiplierIndex0_binding, 
     Rat.cast_zero, 
     sub_eq_add_neg]
@@ -139,9 +140,9 @@ theorem stationary2_binding (z : Vector) (hz : InBox z) :
     ring
 
 theorem stationary3_binding (z : Vector) (hz : InBox z) :
-    F6 z = Chart.stationary z 3 := by
+    F6 z = DiskCovering.N27.Root.Chart.stationary z 3 := by
   simp only [F6, n829, n828, n827, n755, n754, n718, n717, n196, n147, n7, n6, n5, partial03_binding z hz, partial13_binding z hz, partial23_binding z hz,
-    Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
+    DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
     multiplierIndex0_binding, 
     Rat.cast_zero, 
     sub_eq_add_neg]
@@ -150,9 +151,9 @@ theorem stationary3_binding (z : Vector) (hz : InBox z) :
     ring
 
 theorem stationary4_binding (z : Vector) (hz : InBox z) :
-    F7 z = Chart.stationary z 4 := by
+    F7 z = DiskCovering.N27.Root.Chart.stationary z 4 := by
   simp only [F7, n903, n902, n901, n841, n840, n718, n717, n147, n31, n10, n7, n6, n5, partial04_binding z hz, partial14_binding z hz, partial24_binding z hz,
-    Chart.stationary, Fin.sum_univ_succ, 
+    DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, 
     multiplierIndex0_binding, 
     Rat.cast_one, Rat.cast_zero, 
     sub_eq_add_neg]
@@ -162,7 +163,7 @@ theorem stationary4_binding (z : Vector) (hz : InBox z) :
 
 def system (z : Vector) : Vector := ![F0 z, F1 z, F2 z, F3 z, F4 z, F5 z, F6 z, F7 z]
 
-theorem system_binding (z : Vector) (hz : InBox z) : system z = Chart.system z := by
+theorem system_binding (z : Vector) (hz : InBox z) : system z = DiskCovering.N27.Root.Chart.system z := by
   ext i
   fin_cases i
   · exact level0_binding z

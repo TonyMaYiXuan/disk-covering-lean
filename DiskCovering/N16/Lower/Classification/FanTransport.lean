@@ -9,14 +9,15 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreTransport
 
 /-! Compose a checked fan-model rod map with actual two-core witnesses. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.N16.Classification
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+
 
 noncomputable section
 
@@ -29,7 +30,7 @@ theorem twoCore_case_of_fan_map (ρ : ℝ) (s : TwoCoreInput ρ)
     (fanSourceNode : ℕ → ℕ) (T : Point → Point) (u : Fin 16 → ℝ)
     (hangular : CaseAngularDomain ⟨m.caseIndex, hi⟩ u)
     (hisometry : ∀ p q, length (vsub (T p) (T q)) = length (vsub p q))
-    (hanchor : ∀ i : Fin 16, i.val < Classification.Input.caseBoundary ⟨m.caseIndex, hi⟩ →
+    (hanchor : ∀ i : Fin 16, i.val < Input.caseBoundary ⟨m.caseIndex, hi⟩ →
       T (twoCoreNode ρ s (fanSourceNode (fanInverseNode key m i.val))) =
         (Real.cos (2*Real.pi*u i), Real.sin (2*Real.pi*u i)))
     (hsource : ∀ e ∈ auxiliary key.boundary (fanFaces key),
@@ -47,4 +48,4 @@ theorem twoCore_case_of_fan_map (ρ : ℝ) (s : TwoCoreInput ρ)
     · exact Or.inl h₂
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

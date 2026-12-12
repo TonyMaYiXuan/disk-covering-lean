@@ -14,9 +14,10 @@ All membership, separation and connectivity assertions below are derived
 from the original Voronoi complex and its actual filling coefficients.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles FiniteCycleFilling
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -75,7 +76,7 @@ theorem cycleEdges_subset_fillingEdges : C.cycleEdges⊆C.fillingEdges := by
   obtain ⟨f,hf,hleft,hright⟩ := C.filling_cycle_edge_has_face i
   apply (C.mem_fillingEdges _).mpr
   refine ⟨f,hf,(f.linkTriangle_edge _ _).mpr ?_⟩
-  exact ⟨D.IIIboundary_simple.1 _ (C.cycle.edge_mem i),hleft,hright⟩
+  exact ⟨(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 _ (C.cycle.edge_mem i),hleft,hright⟩
 
 theorem cycleEdges_subset_complementEdges : C.cycleEdges⊆C.complementEdges := by
   intro e he
@@ -146,7 +147,7 @@ theorem filling_propagates_across_noncycle_edge (e : ActualEdge D.center)
   have hsum : (∑ h∈D.pairFaces x y,C.fillingCoeff h)=0 := by
     simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,actualEdgeFaceBoundary,
       mul_ite,mul_one,mul_zero] at hchain
-    simp only [StrictVoronoiCover.pairFaces,Finset.sum_filter]
+    simp only [DiskCovering.N22.Lower.Classification.StrictVoronoiCover.pairFaces,Finset.sum_filter]
     calc
       _ = ∑ f : D.Face, if e.val ∈ f.linkTriangle.edges then C.fillingCoeff f else 0 := by
         apply Finset.sum_congr rfl
@@ -191,9 +192,9 @@ theorem origin_incident_edge_in_filling (hoff : D.originSite∉C.cycleVertices)
     actualEdge_adj e
   have hmake (j : Fin D.m) (hj : VoronoiAdjacent D.center D.originSite j)
       (heq : e.val=s(D.originSite,j)) : e∈C.fillingEdges := by
-    obtain ⟨f,hxf,hjf⟩ := InteriorVoronoiDegree.neighbor_has_face
+    obtain ⟨f,hxf,hjf⟩ := Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face
       D.normalizedCover D.originSite_not_owner
-      (InteriorVoronoiDegree.mem_neighbors.mpr hj)
+      (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hj)
     exact (C.mem_fillingEdges e).mpr ⟨f,C.originSite_star_complete hoff f hxf,
       by rw [heq]; exact (f.linkTriangle_edge _ _).mpr ⟨hj.1,hxf,hjf⟩⟩
   rcases (actualEdge_mem e D.originSite).mpr hx with h | h
@@ -273,9 +274,9 @@ theorem filling_labels_constant (hoff : D.originSite∉C.cycleVertices)
 theorem filling_graph_connected (hoff : D.originSite∉C.cycleVertices)
     (hinterior : D.interiorSites=insert D.originSite C.cycleVertices) :
     LabelConnected
-      (SubgraphChains.source actualEdgeSrc C.fillingVertices C.fillingEdges
+      (DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeSrc C.fillingVertices C.fillingEdges
         (fun e he => (C.filling_edge_endpoints hinterior e he).1))
-      (SubgraphChains.source actualEdgeDst C.fillingVertices C.fillingEdges
+      (DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeDst C.fillingVertices C.fillingEdges
         (fun e he => (C.filling_edge_endpoints hinterior e he).2)) := by
   intro l hl u v
   let L : Fin D.m → ZMod 2 := fun x =>
@@ -283,7 +284,7 @@ theorem filling_graph_connected (hoff : D.originSite∉C.cycleVertices)
   have hL (e : ActualEdge D.center) (he : e∈C.fillingEdges) :
       L (actualEdgeSrc e)=L (actualEdgeDst e) := by
     have h := hl ⟨e,he⟩
-    simpa only [L,SubgraphChains.source,
+    simpa only [L,DiskCovering.N22.Lower.Classification.SubgraphChains.source,
       dite_eq_left (C.filling_edge_endpoints hinterior e he).1,
       dite_eq_left (C.filling_edge_endpoints hinterior e he).2] using h
   have hu := C.filling_labels_constant hoff hinterior L hL u.val u.property
@@ -293,9 +294,9 @@ theorem filling_graph_connected (hoff : D.originSite∉C.cycleVertices)
 theorem complement_graph_connected (hoff : D.originSite∉C.cycleVertices)
     (hinterior : D.interiorSites=insert D.originSite C.cycleVertices) :
     LabelConnected
-      (SubgraphChains.source actualEdgeSrc C.complementVertices C.complementEdges
+      (DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeSrc C.complementVertices C.complementEdges
         (fun e he => (C.complement_edge_endpoints hoff e he).1))
-      (SubgraphChains.source actualEdgeDst C.complementVertices C.complementEdges
+      (DiskCovering.N22.Lower.Classification.SubgraphChains.source actualEdgeDst C.complementVertices C.complementEdges
         (fun e he => (C.complement_edge_endpoints hoff e he).2)) := by
   intro l hl u v
   let root : Fin D.m := C.cycle.vertex ⟨0,C.cycle.length_pos⟩
@@ -309,7 +310,7 @@ theorem complement_graph_connected (hoff : D.originSite∉C.cycleVertices)
   have hL (e : ActualEdge D.center) (he : e∈C.complementEdges) :
       L (actualEdgeSrc e)=L (actualEdgeDst e) := by
     have h := hl ⟨e,he⟩
-    simpa only [L,SubgraphChains.source,
+    simpa only [L,DiskCovering.N22.Lower.Classification.SubgraphChains.source,
       dite_eq_left (C.complement_edge_endpoints hoff e he).1,
       dite_eq_left (C.complement_edge_endpoints hoff e he).2] using h
   have hcycle (i : Fin C.cycle.length) :
@@ -345,4 +346,4 @@ theorem complementVertices_card : C.complementVertices.card+1=D.m := by
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

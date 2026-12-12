@@ -12,9 +12,9 @@ cover.  Successor uniqueness proves that it is exactly the requested
 cyclic permutation, retaining the precise ear-prefix owner formula.
 -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
 
-open DiskCovering.FiniteDirectedCycles DiskCovering.FiniteCyclicRecurrence
+open Geometry.FiniteComplex.FiniteDirectedCycles Geometry.FiniteComplex.FiniteCyclicRecurrence
 
 noncomputable section
 
@@ -43,7 +43,7 @@ theorem rebase_outer (hp : ∀ i,p (finRotate R.count i) = finRotate R.count (p 
   let b : Fin R.count → Fin G.boundary.count := fun j => R.outer (p j)
   have ha (j : Fin R.count) : a (finRotate R.count j) = G.activeNext (a j) := by
     dsimp only [a]
-    rw [FiniteCyclicRecurrence.finCongr_rotate,Q.successor]
+    rw [Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate,Q.successor]
   have hb (j : Fin R.count) : b (finRotate R.count j) = G.activeNext (b j) := by
     dsimp only [b]
     rw [hp,R.successor]
@@ -52,7 +52,7 @@ theorem rebase_outer (hp : ∀ i,p (finRotate R.count i) = finRotate R.count (p 
     rw [show finCongr (R.rebase_count hB p).symm (⟨0,R.count_pos⟩ : Fin R.count) =
       (⟨0,Q.count_pos⟩ : Fin Q.count) from Fin.ext rfl,Q.first]
     exact R.rebase_start hB p
-  exact congrFun (FiniteCyclicRecurrence.unique R.count_pos G.activeNext a b ha hb hz) i
+  exact congrFun (Geometry.FiniteComplex.FiniteCyclicRecurrence.unique R.count_pos G.activeNext a b ha hb hz) i
 
 theorem rebase_ear (hp : ∀ i,p (finRotate R.count i) = finRotate R.count (p i)) (i : Fin R.count) :
     finCongr (R.rebase_count hB p).symm i ∈ (R.rebase hB p).earEdges ↔
@@ -70,4 +70,4 @@ theorem rebase_owner_formula (hp : ∀ i,p (finRotate R.count i) = finRotate R.c
 
 end ActiveOuterRing
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

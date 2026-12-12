@@ -4,7 +4,7 @@ public import DiskCovering.Geometry.Basic.Planar
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
 
 noncomputable def radialProjection (c : Point) : Point :=
   if 1 < length c then vsmul (1/length c) c else c
@@ -68,4 +68,4 @@ theorem covers_radialProjection {n : ℕ} {c : Fin n → Point} {r : ℝ}
   obtain ⟨i, hi⟩ := h.2 p hp
   exact ⟨i, (radialProjection_distance_le (c i) p hp).trans hi⟩
 
-end DiskCovering
+end DiskCovering.Geometry.Basic

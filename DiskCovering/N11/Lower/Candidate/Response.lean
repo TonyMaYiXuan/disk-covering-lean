@@ -9,7 +9,7 @@ public import DiskCovering.Exact.Matrix.HarmonicResponse
 This checker does not check the Bernstein table and is not checkCandidate11.
 All arithmetic acceptance conditions are integer inequalities. -/
 
-namespace DiskCovering.N11.CandidateResponse11
+namespace DiskCovering.N11.Lower.Candidate.CandidateResponse11
 open scoped BigOperators Matrix
 noncomputable section
 
@@ -18,16 +18,16 @@ structure Certificate where
   inverse : Matrix (Fin 20) (Fin 20) ℤ
   response : Matrix (Fin 20) (Fin 9) ℤ
 
-def actual : Certificate := ⟨CandidateWitness11.weights,
-  CandidateWitness11.inverse, CandidateWitness11.response⟩
+def actual : Certificate := ⟨DiskCovering.N11.Lower.Candidate.CandidateWitness11.weights,
+  DiskCovering.N11.Lower.Candidate.CandidateWitness11.inverse, DiskCovering.N11.Lower.Candidate.CandidateWitness11.response⟩
 
-def q : ℤ := CandidateWitness11.scale
+def q : ℤ := DiskCovering.N11.Lower.Candidate.CandidateWitness11.scale
 
-theorem q_pos : 0 < q := by norm_num [q, CandidateWitness11.scale]
+theorem q_pos : 0 < q := by norm_num [q, DiskCovering.N11.Lower.Candidate.CandidateWitness11.scale]
 
 def incidence (e : Fin 45) (v : Fin 29) : ℤ :=
-  (if (CandidateWitness11.graph e).1 = v then 1 else 0) -
-  (if (CandidateWitness11.graph e).2 = v then 1 else 0)
+  (if (DiskCovering.N11.Lower.Candidate.CandidateWitness11.graph e).1 = v then 1 else 0) -
+  (if (DiskCovering.N11.Lower.Candidate.CandidateWitness11.graph e).2 = v then 1 else 0)
 
 def laplacian (cert : Certificate) (v u : Fin 29) : ℤ :=
   ∑ e, cert.weights e * incidence e v * incidence e u
@@ -153,8 +153,8 @@ def weights (cert : Certificate) (e : Fin 45) : ℝ := (cert.weights e : ℝ) / 
 theorem scaled_rowNorm {m n : Type*} [Fintype m] [Fintype n]
     (M : Matrix m n ℤ) (s : ℤ) (hs : 0 < s) (b : ℝ) (hb : 0 ≤ b)
     (h : ∀ i, (rowSum M i : ℝ) ≤ b * s) :
-    HarmonicResponse.rowNorm (scaled M s) ≤ b := by
-  apply HarmonicResponse.rowNorm_le _ hb
+    Exact.Matrix.HarmonicResponse.rowNorm (scaled M s) ≤ b := by
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ hb
   intro i
   have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
   simp only [scaled, abs_div, abs_of_pos hsR, ← Finset.sum_div]
@@ -193,11 +193,11 @@ theorem response_residual_identity (cert : Certificate) :
 /-- Soundness of the finite response checker, with all matrices tied to the
 same integer graph and proposal. -/
 theorem bounds_of_check {cert : Certificate} (h : checkResponse11 cert = true) :
-    HarmonicResponse.rowNorm (scaled cert.inverse q) ≤ 10^6 ∧
-    HarmonicResponse.rowNorm (1 - scaled cert.inverse q * scaled (A cert) q) ≤ 1 / 10^25 ∧
-    HarmonicResponse.rowNorm (scaled (A cert) q * scaled cert.response q + scaled (F cert) q)
+    Exact.Matrix.HarmonicResponse.rowNorm (scaled cert.inverse q) ≤ 10^6 ∧
+    Exact.Matrix.HarmonicResponse.rowNorm (1 - scaled cert.inverse q * scaled (A cert) q) ≤ 1 / 10^25 ∧
+    Exact.Matrix.HarmonicResponse.rowNorm (scaled (A cert) q * scaled cert.response q + scaled (F cert) q)
       ≤ 1 / 10^30 ∧
-    HarmonicResponse.rowNorm (scaled cert.response q) ≤ 1 := by
+    Exact.Matrix.HarmonicResponse.rowNorm (scaled cert.response q) ≤ 1 := by
   obtain ⟨hY, hR, hS, hsum, hnonneg⟩ := finiteFacts_of_check h
   refine ⟨scaled_rowNorm _ q q_pos (10^6) (by norm_num) (fun i => by
       exact_mod_cast hY i), ?_, ?_, ?_⟩
@@ -222,4 +222,4 @@ theorem bounds_of_check {cert : Certificate} (h : checkResponse11 cert = true) :
     simp [hi]
 
 end
-end DiskCovering.N11.CandidateResponse11
+end DiskCovering.N11.Lower.Candidate.CandidateResponse11

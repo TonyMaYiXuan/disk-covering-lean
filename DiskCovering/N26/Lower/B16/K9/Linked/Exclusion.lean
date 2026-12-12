@@ -4,9 +4,11 @@ public import DiskCovering.N26.Lower.B16.K9.Linked.Physical
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineLinked
-open B16Nine B16Nine.WindingLinear B16Nine.OriginalWinding Classification Classification.ActualCentral
-open UnitDiskVoronoi CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.OriginalWinding DiskCovering.N26.Lower.Classification Classification.ActualCentral
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped BigOperators Classical
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Frame D.center D.rho D.boundary)
@@ -17,8 +19,8 @@ private theorem coord_box {w : List Nat} {full} (geo : Window A s9 hb w full) (i
     (v:ℝ)*placement A s9 hb w i≤(error i v:ℝ) := by
   by_cases half : i.val<18
   · let j : V := ⟨i.val,by omega⟩
-    have h := WindingLinear.coordinate_bound A s9 cap j v
-    simpa [placement,half,j,error,WindingLinear.correction] using h
+    have h := DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.coordinate_bound A s9 cap j v
+    simpa [placement,half,j,error,DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.correction] using h
   by_cases anchor : i.val<34
   · have range := (actual_arcs A s9 hb cap).1 (at16 (i.val-18))
     rw [placement,dite_eq_right half,ite_eq_left anchor,error,ite_eq_right half,ite_eq_left anchor]
@@ -35,17 +37,17 @@ private theorem coord_box {w : List Nat} {full} (geo : Window A s9 hb w full) (i
       _ ≤ |(v:ℝ)| * (1/8) := mul_le_mul_of_nonneg_left (start_small A s9 hb cap geo) (abs_nonneg _)
       _ = _ := by ring
 
-def Entry.active (e : Entry) (m : Nat) (pos : Shell → Candidate.Anchor) (width : Shell → Nat) : Bool :=
-  checkWord e.word pos width && B16NineWinding.members e.role pos && e.rows.all (fun q => q.1.found m)
+def Entry.active (e : Entry) (m : Nat) (pos : Shell → DiskCovering.N26.Lower.Candidate.Anchor) (width : Shell → Nat) : Bool :=
+  checkWord e.word pos width && Winding.Residual.B16NineWinding.members e.role pos && e.rows.all (fun q => q.1.found m)
 
 private theorem active_owners {r : Role}
-    (ok : B16NineWinding.members r (position A s9 hb)=true) : (r.atCover A s9).fits A s9 := by
+    (ok : Winding.Residual.B16NineWinding.members r (position A s9 hb)=true) : (r.atCover A s9).fits A s9 := by
   have real (i : Shell) : pinMap A s9 hb (position A s9 hb (finRotate 9 i))=owner A s9 i := by
     rw [position,Equiv.apply_symm_apply]
     change A.supportOwner ((finRotate A.rim.size).symm (Fin.cast s9.symm (finRotate 9 i)))=
       A.supportOwner (Fin.cast s9.symm i)
     have turn : Fin.cast s9.symm (finRotate 9 i)=finRotate A.rim.size (Fin.cast s9.symm i) :=
-      FiniteCyclicRecurrence.finCongr_rotate s9.symm i
+      DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate s9.symm i
     rw [turn,Equiv.symm_apply_apply]
   obtain ⟨same,distinct⟩ := Bool.and_eq_true_iff.mp ok
   refine ⟨rfl,fun i => ?_,fun i hi j hj eq => ?_⟩
@@ -71,9 +73,9 @@ private theorem sum_upper (w : List Nat) (r : Role) (qs : List (Constraint × Na
 
 include cap in
 theorem excluded (hm : D.m=26)
-    (full : originalBlock A.root=TwoLayerBoundaryCount.interiorSites D.center) (e : Entry)
+    (full : originalBlock A.root=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center) (e : Entry)
     (accept : e.checked=true) :
-    e.active (code (actualFaces A s9)) (position A s9 hb) (fun i => B16Ring.Winding.step D A hb (Fin.cast s9.symm i))≠true := by
+    e.active (code (actualFaces A s9)) (position A s9 hb) (fun i => Ring.Residual.B16Ring.Winding.step D A hb (Fin.cast s9.symm i))≠true := by
   intro h
   obtain ⟨entryOK,angular⟩ := Bool.and_eq_true_iff.mp accept
   obtain ⟨first,rows⟩ := Bool.and_eq_true_iff.mp h
@@ -94,4 +96,4 @@ theorem excluded (hm : D.m=26)
   linarith
 
 end
-end DiskCovering.N26.Residual.B16NineLinked
+end DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked

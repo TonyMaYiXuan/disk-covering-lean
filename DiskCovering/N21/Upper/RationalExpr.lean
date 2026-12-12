@@ -9,6 +9,9 @@ public import DiskCovering.Geometry.Rod.Triangulation
 when its already checked enclosure has a strict nonzero sign. -/
 
 namespace DiskCovering.N21.Upper
+open Root.Upper (anchor boundaryNumerator boundaryPoint boundaryPointOf contactPair)
+open Geometry.Rod (orient)
+open Geometry.Basic (cross dot sqNorm vsub)
 
 inductive RExpr where
   | poly : Root.Expr 36 → RExpr
@@ -42,25 +45,25 @@ noncomputable def eval : RExpr → ℝ
   change ((k : ℚ) : ℝ) = (k : ℝ)
   simp only [Rat.cast_natCast]
 
-def enclose : RExpr → Option Interval.Bounds
+def enclose : RExpr → Option Exact.Interval.Bounds
   | .poly p => some p.enclose
   | .add p q => do
       let a ← p.enclose
       let b ← q.enclose
-      return Interval.addBounds a b
+      return Exact.Interval.addBounds a b
   | .neg p => do
       let a ← p.enclose
-      return Interval.negBounds a
+      return Exact.Interval.negBounds a
   | .mul p q => do
       let a ← p.enclose
       let b ← q.enclose
-      return Interval.mulBounds a b
+      return Exact.Interval.mulBounds a b
   | .inv p => do
       let a ← p.enclose
       if 0 < a.lo ∨ a.hi < 0 then return ⟨a.hi⁻¹, a.lo⁻¹⟩ else none
 
-theorem enclose_sound (p : RExpr) {a : Interval.Bounds} (h : p.enclose = some a) :
-    Interval.Contains a p.eval := by
+theorem enclose_sound (p : RExpr) {a : Exact.Interval.Bounds} (h : p.enclose = some a) :
+    Exact.Interval.Contains a p.eval := by
   induction p generalizing a with
   | poly p =>
       simp only [enclose, Option.some.injEq] at h
@@ -76,7 +79,7 @@ theorem enclose_sound (p : RExpr) {a : Interval.Bounds} (h : p.enclose = some a)
           simp only [enclose, ha, hb, Option.bind_eq_bind, Option.bind_some,
             Option.pure_def, Option.some.injEq] at h
           subst a
-          exact Interval.addBounds_contains (hp ha) (hq hb)
+          exact Exact.Interval.addBounds_contains (hp ha) (hq hb)
   | neg p hp =>
       cases ha : p.enclose with
       | none => simp [enclose, ha] at h
@@ -84,7 +87,7 @@ theorem enclose_sound (p : RExpr) {a : Interval.Bounds} (h : p.enclose = some a)
           simp only [enclose, ha, Option.bind_eq_bind, Option.bind_some,
             Option.pure_def, Option.some.injEq] at h
           subst a
-          exact Interval.negBounds_contains (hp ha)
+          exact Exact.Interval.negBounds_contains (hp ha)
   | mul p q hp hq =>
       cases ha : p.enclose with
       | none => simp [enclose, ha] at h
@@ -95,7 +98,7 @@ theorem enclose_sound (p : RExpr) {a : Interval.Bounds} (h : p.enclose = some a)
           simp only [enclose, ha, hb, Option.bind_eq_bind, Option.bind_some,
             Option.pure_def, Option.some.injEq] at h
           subst a
-          exact Interval.mulBounds_contains (hp ha) (hq hb)
+          exact Exact.Interval.mulBounds_contains (hp ha) (hq hb)
   | inv p hp =>
       cases ha : p.enclose with
       | none => simp [enclose, ha] at h
@@ -104,7 +107,7 @@ theorem enclose_sound (p : RExpr) {a : Interval.Bounds} (h : p.enclose = some a)
           · simp only [enclose, ha, Option.bind_eq_bind, Option.bind_some,
               Option.pure_def, ite_eq_left hs, Option.some.injEq] at h
             subst a
-            exact Interval.inv ⟨hs, le_rfl, le_rfl⟩ (hp ha)
+            exact Exact.Interval.inv ⟨hs, le_rfl, le_rfl⟩ (hp ha)
           · simp [enclose, ha, hs] at h
 
 def positive (p : RExpr) : Bool :=
@@ -146,11 +149,11 @@ theorem anchorExpr_value (j : Fin 13) : pointValue (anchorExpr j) = anchor j := 
     apply Prod.ext <;>
       dsimp [pointValue, RExpr.eval, Root.Expr.eval, Root.dot, Root.cross,
         Root.Expr.sq, Root.radiusExpr, boundaryPoint, boundaryPointOf, boundaryNumerator,
-        centers, Root.centersAt, sqNorm, DiskCovering.cross, radius, Root.radius] <;> norm_num <;> ring
+        centers, Root.centers, Root.centersAt, sqNorm, Geometry.Basic.cross, radius, Root.radius] <;> norm_num <;> ring
 
 theorem rorient_value (a b c : RPoint) :
     (rorient a b c).eval = orient (pointValue a) (pointValue b) (pointValue c) := by
   simp [rorient, rcross, rsub, RExpr.eval, pointValue, orient,
-    DiskCovering.cross, vsub, sub_eq_add_neg]
+    Geometry.Basic.cross, vsub, sub_eq_add_neg]
 
 end DiskCovering.N21.Upper

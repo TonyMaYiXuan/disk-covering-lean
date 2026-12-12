@@ -8,9 +8,9 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 /-! A one-variable second-derivative lower bound for a finite cosine sum.
 The lower bound may be negative; no PSD assumption is placed on a correction
 matrix, and the statement covers both endpoints of the closed segment. -/
-namespace DiskCovering.CosineQuadraticLower
+namespace DiskCovering.N24.Lower.Energy.CosineQuadraticLower
 open scoped BigOperators
-open CosinePolynomial Set
+open DiskCovering.Energy.Analytic.CosinePolynomial Set
 noncomputable section
 
 theorem line_lower {I M : Type*} [Fintype I] [Fintype M]
@@ -64,4 +64,4 @@ theorem constant_mode_lower {I M : Type*} [Fintype I] [Fintype M]
   exact mul_le_mul_of_nonneg_right (hmode t ht k) (sq_nonneg _)
 
 end
-end DiskCovering.CosineQuadraticLower
+end DiskCovering.N24.Lower.Energy.CosineQuadraticLower

@@ -9,7 +9,7 @@ Addition uses the ordinary product additive group. Multiplication is explicit,
 so this file does not install a competing ring structure on `ℚ × ℚ`.
 All finite arithmetic remains computable; only `value` contains a real root. -/
 
-namespace DiskCovering.QuadraticPair
+namespace DiskCovering.N25.Upper.QuadraticPair
 
 open scoped BigOperators
 
@@ -52,22 +52,22 @@ theorem value_mul {s : ℝ} {d : ℚ} (hs : s ^ 2 = (d : ℝ)) (x y : Data) :
   rw [← hs]
   ring
 
-def bounds (root : Interval.Bounds) (x : Data) : Interval.Bounds :=
-  FiniteChecks.addHull ⟨x.1, x.1⟩
-    (FiniteChecks.mulHull ⟨x.2, x.2⟩ root)
+def bounds (root : Exact.Interval.Bounds) (x : Data) : Exact.Interval.Bounds :=
+  Exact.Certificate.FiniteChecks.addHull ⟨x.1, x.1⟩
+    (Exact.Certificate.FiniteChecks.mulHull ⟨x.2, x.2⟩ root)
 
-theorem bounds_sound {s : ℝ} {root : Interval.Bounds}
-    (hs : Interval.Contains root s) (x : Data) :
-    Interval.Contains (bounds root x) (value s x) := by
-  exact FiniteChecks.addHull_sound (Interval.constant x.1)
-    (FiniteChecks.mulHull_sound (Interval.constant x.2) hs)
+theorem bounds_sound {s : ℝ} {root : Exact.Interval.Bounds}
+    (hs : Exact.Interval.Contains root s) (x : Data) :
+    Exact.Interval.Contains (bounds root x) (value s x) := by
+  exact Exact.Certificate.FiniteChecks.addHull_sound (Exact.Interval.constant x.1)
+    (Exact.Certificate.FiniteChecks.mulHull_sound (Exact.Interval.constant x.2) hs)
 
 /-- A generous rational enclosure convenient for algebraic identity gates.
 Consumers needing tighter signs use `bounds_sound` with their own enclosure. -/
-def sqrtTwoBounds : Interval.Bounds := ⟨1414213562373095 / 10^15,
+def sqrtTwoBounds : Exact.Interval.Bounds := ⟨1414213562373095 / 10^15,
   1414213562373096 / 10^15⟩
 
-theorem sqrtTwo_mem : Interval.Contains sqrtTwoBounds (Real.sqrt 2) := by
+theorem sqrtTwo_mem : Exact.Interval.Contains sqrtTwoBounds (Real.sqrt 2) := by
   have hs : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hn : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg _
   constructor <;> dsimp [sqrtTwoBounds] <;> norm_num <;> nlinarith
@@ -87,7 +87,7 @@ noncomputable def real (x : Data) : ℝ := value (Real.sqrt 2) x
     real (∑ i ∈ is, f i) = ∑ i ∈ is, real (f i) := by
   exact value_sum _ _ _
 
-theorem real_bounds (x : Data) : Interval.Contains (bounds sqrtTwoBounds x) (real x) :=
+theorem real_bounds (x : Data) : Exact.Interval.Contains (bounds sqrtTwoBounds x) (real x) :=
   bounds_sound sqrtTwo_mem x
 
-end DiskCovering.QuadraticPair
+end DiskCovering.N25.Upper.QuadraticPair

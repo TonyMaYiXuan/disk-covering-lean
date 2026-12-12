@@ -4,10 +4,12 @@ public import DiskCovering.N26.Lower.B16.K9.Radial.Cells
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineRadial
+namespace DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial
+open DiskCovering.N26.Lower.Exact (workingUpper_pos)
+open DiskCovering.N26.Lower.Residual (price)
 
-open B16Ring.AttachmentDomain B16Ring.AttachmentCosts _root_.DiskCovering.Interval VectorAngle HarmonicCircleMass
-open _root_.DiskCovering.N26.Residual.Star.Envelope (Association Table smallTree smallTree_sound Q endpointUp endpointUp_sound readTable)
+open Ring.Residual.B16Ring.AttachmentDomain Ring.Residual.B16Ring.AttachmentCosts DiskCovering.Exact.Interval DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Circle.HarmonicCircleMass
+open DiskCovering.N26.Lower.Residual.Star.Envelope (Association Table smallTree smallTree_sound Q endpointUp endpointUp_sound readTable)
 open scoped Classical BigOperators
 noncomputable section
 
@@ -33,7 +35,7 @@ def Four.cell (g : Four) (t : Bounds) (v l h : ℚ) : Bool :=
 
 def Four.checkT (g : Four) (t : Bounds) (v : ℚ) : Bool :=
   let r := g.row
-  (decide (2+r.hi<t.lo) || Star.Six.starCheck r.price.linear r.price.quadratic r.lo r.hi t v) &&
+  (decide (2+r.hi<t.lo) || DiskCovering.N26.Lower.Residual.Star.Six.starCheck r.price.linear r.price.quadratic r.lo r.hi t v) &&
     smallTree (g.cell t v) 21 (326/100) (427/100)
 
 theorem Four.checkT_sound (g : Four) (pos : g.row.starRow.positive) (meas : measuresOK g.row.price.circles=true)
@@ -73,7 +75,7 @@ theorem Four.checkT_sound (g : Four) (pos : g.row.starRow.positive) (meas : meas
     have star : capMass (g.row.price.linear:ℝ) (g.row.price.quadratic:ℝ) a.T a.S (a.X^2)≤(v:ℝ) := by
       rcases Bool.or_eq_true_iff.mp sc with out|pass
       · exact False.elim (cant hn (of_decide_eq_true out))
-      · exact Star.Six.starCheck_sound pos.2.2.2.1.le pos.1 pass a ht hx hn
+      · exact DiskCovering.N26.Lower.Residual.Star.Six.starCheck_sound pos.2.2.2.1.le pos.1 pass a ht hx hn
     have c := near.resolve_left (fun bad => cant hn bad)
     have fee : (m:ℝ)*(base+(g.row.price.star:ℝ)*(v:ℝ))+(ownUp g.row.price ⟨l,h⟩:ℝ) ≤
         (m:ℝ)*(g.row.near:ℝ)+(g.fee m:ℝ) := by dsimp [base]; exact_mod_cast c
@@ -104,9 +106,9 @@ def profiles : List (Nat × Nat) := [(9,0),(8,1),(7,2),(7,1),(6,3)]
 def Four.debit (g : Four) (k v : Nat) : ℚ :=
   (16-(k:ℚ))*g.row.unused + (v:ℚ)*g.second + (9-(k:ℚ)-v)*(g.third-g.second)
 
-def Four.ok (g : Four) (code : CompactData.Payload) : Bool :=
+def Four.ok (g : Four) (code : Exact.Certificate.CompactStream.Payload) : Bool :=
   let r := g.row
-  match CompactData.parse code (readTable 22) with
+  match Exact.Certificate.CompactStream.parse code (readTable 22) with
   | none => false
   | some t =>
     decide (r.starRow.positive ∧ r.far≤r.near) &&
@@ -124,8 +126,8 @@ structure FourBounds (g : Four) : Prop extends CircleInputs g.row where
   cellBound : ∀ a : Association, a.X∈Set.Icc (g.row.lo:ℝ) (g.row.hi:ℝ) →
     ∀ m : Nat, m∈[1,2,3] → (m:ℝ)*g.localCost a+ownerCost g.row.price a.O ≤ (m:ℝ)*g.row.limit a.near+(g.fee m:ℝ)
 
-theorem Four.accepted {g : Four} {c : CompactData.Payload} (ok : g.ok c=true) : FourBounds g := by
-  cases tree : CompactData.parse c (readTable 22) with
+theorem Four.accepted {g : Four} {c : Exact.Certificate.CompactStream.Payload} (ok : g.ok c=true) : FourBounds g := by
+  cases tree : Exact.Certificate.CompactStream.parse c (readTable 22) with
   | none => simp [Four.ok,tree] at ok
   | some t =>
     simp only [Four.ok,tree,Bool.and_eq_true,decide_eq_true_eq] at ok
@@ -144,4 +146,4 @@ theorem Four.accepted {g : Four} {c : CompactData.Payload} (ok : g.ok c=true) : 
         (by simpa only [Contains,Set.mem_Icc,Rat.cast_div,Rat.cast_ofNat] using a.t_range) hx m hm
 
 end
-end DiskCovering.N26.Residual.B16NineRadial
+end DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial

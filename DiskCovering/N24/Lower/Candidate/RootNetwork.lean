@@ -7,8 +7,10 @@ public import DiskCovering.N24.Upper.CoordinateBounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
-open DiskCovering.Interval
+namespace DiskCovering.N24.Lower.Candidate
+open Geometry.Rod (orient)
+open Geometry.Basic (cross sqNorm vsub)
+open Exact.Interval
 open scoped BigOperators
 noncomputable section
 
@@ -83,4 +85,4 @@ def criticalWeight (e : Rod) : ℝ :=
   orbitMass address.1 / (address.2 : ℝ) * share (contacts rod.source) rod.slot
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

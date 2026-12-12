@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B15.SharpMap
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.SharpMap
-open Candidate UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.SharpMap
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
+open DiskCovering.N24.Lower.Candidate Candidate.CenterBalance DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb : D.B=15)
@@ -23,10 +25,10 @@ theorem lift_period (k : ℕ) : liftCut D hb (k+15)=liftCut D hb k+1 := by
   have hq : (k+15)/15=k/15+1 := by omega
   simp [liftCut,he,hq,add_assoc]
 
-theorem lift_step (k : ℕ) : liftCut D hb (k+1)-liftCut D hb k=D.arc (port D hb k) := by
+theorem lift_step (k : ℕ) : liftCut D hb (k+1)-liftCut D hb k=(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (port D hb k) := by
   let i := port D hb k
   have he : i.val=k%15 := rfl
-  unfold liftCut RadialStrictVoronoiCover.arc
+  unfold liftCut DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc
   by_cases seam : k%15=14
   · have a : (port D hb k).succ=Fin.last D.B := Fin.ext (by change k%15+1=D.B; omega)
     have b : (port D hb (k+1)).castSucc=0 := Fin.ext (by change (k+1)%15=0; omega)
@@ -85,10 +87,10 @@ def reverseFrame (start : Anchor) (site : Fin 24 → Fin D.m)
   · intro i
     have st := lift_step D hb (k (i.val+1))
     rw [kgap] at st
-    have ha := D.arc_le_arcsin_of_le (upper:=D.rho) le_rfl (port D hb (k (i.val+1)))
-    have hp := D.arc_pos (port D hb (k (i.val+1)))
+    have ha := (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_le_arcsin_of_le D (upper:=D.rho)) le_rfl (port D hb (k (i.val+1)))
+    have hp := (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) (port D hb (k (i.val+1)))
     have hu := (le_div_iff₀ Real.pi_pos).mp ha
-    have eq : angle (i.val+1)-angle i.val=2*Real.pi*D.arc (port D hb (k (i.val+1))) := by
+    have eq : angle (i.val+1)-angle i.val=2*Real.pi*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (port D hb (k (i.val+1))) := by
       dsimp [angle]; rw [←st];ring
     rw [eq]
     exact ⟨by positivity,by nlinarith only [hu]⟩
@@ -98,4 +100,4 @@ def reverseFrame (start : Anchor) (site : Fin 24 → Fin D.m)
     simp [he,pin,boundaryPoint]
 
 end
-end DiskCovering.N24.B15.SharpMap
+end DiskCovering.N24.Lower.B15.SharpMap

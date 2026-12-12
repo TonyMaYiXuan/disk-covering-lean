@@ -7,9 +7,11 @@ meta import DiskCovering.N24.Lower.B14.FacePrices
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.OuterCapacity
-open B14 B14.OwnerFan B14.M23Ledger UnitDiskVoronoi TwoLayerBoundaryCount CentralRootBlock
-open B13.OriginalTriangle VoronoiStarArea OuterPartition OuterPrices
+namespace DiskCovering.N24.Lower.B15.OuterCapacity
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan B14.M23Ledger DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open B13.OriginalTriangle DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.N24.Lower.B15.OuterPartition DiskCovering.N24.Lower.B15.OuterPrices
 open scoped BigOperators Classical
 noncomputable section
 
@@ -24,7 +26,7 @@ private theorem allAngles {f : D.Face} (hf : f.val⊆interiorSites D.center) :
   have ab : a≠b := f.labels.injective.ne (by decide)
   have ac : a≠c := f.labels.injective.ne (by decide)
   have bc : b≠c := f.labels.injective.ne (by decide)
-  have F:=M23Ledger.shape D (f.labels_mem 0) (f.labels_mem 1) (f.labels_mem 2) ab ac bc
+  have F:=B14.M23Ledger.shape D (f.labels_mem 0) (f.labels_mem 1) (f.labels_mem 2) ab ac bc
   rw [local_angle D F ab ac bc,ite_eq_left (hf (f.labels_mem 0)),ite_eq_left (hf (f.labels_mem 1)),ite_eq_left (hf (f.labels_mem 2))]
   simpa only [add_assoc] using sum_angles D.normalizedCover F ab ac bc
 
@@ -34,7 +36,7 @@ private theorem mixedAngles (p : positions D C) :
   let u:=(ends D C H p).1
   let v:=(ends D C H p).2
   obtain ⟨F,E⟩:=labels D C H p
-  have side:=VoronoiFaceOrientation.directed_edge_owners D.normalizedCover (face D C p) E
+  have side:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover (face D C p) E
   have internal:=originalBlock_subset C.root (Finset.mem_inter.mp (C.rim.vertex_mem p.1)).1
   have out (i : Fin D.B) : D.boundary.owner i∉interiorSites D.center :=
     fun h=>mem_interiorSites.mp h (D.boundary.owner_boundary i)
@@ -56,15 +58,15 @@ include H in
 theorem coreCard : (Circle.CoreLabels.original D C).card=8 := by
   have h:=H.faces
   rw [H.shells] at h
-  change (CentralPatchBoundary.faces D.center (originalBlock C.root)).card=8
-  rw [B14.central_face_card]
+  change (DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.faces D.center (originalBlock C.root)).card=8
+  rw [DiskCovering.N24.Lower.B14.central_face_card]
   omega
 
 include H in
 theorem angle_balance (hb : D.B=15) (hm : D.m=24) :
     (∑ i,innerAngle D (C.rim.outsideFace i))+
       (∑ p : positions D C,corner (face D C p) (C.rim.vertex p.1))=10*Real.pi := by
-  have sites := D.boundary_add_interior
+  have sites := (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at sites
   have nine : (interiorSites D.center).card=9 := by omega
   have mass : (∑ f : D.Face,innerAngle D f)=9*(2*Real.pi) := by
@@ -83,7 +85,7 @@ theorem angle_balance (hb : D.B=15) (hm : D.m=24) :
   push_cast at sum
   linarith
 
-private theorem tablePrice : Leaf.actual.triangle 9 9 4=2680971036399 := by native_decide
+private theorem tablePrice : B14.Leaf.actual.triangle 9 9 4=2680971036399 := by native_decide
 
 private theorem rim (hu : D.rho≤comparisonRadius) (i : Fin C.rim.size) :
     area (C.rim.outsideFace i)/comparisonRadius^2+(5/8)*innerAngle D (C.rim.outsideFace i)≤2680971036399/10^12 := by
@@ -96,16 +98,16 @@ private theorem rim (hu : D.rho≤comparisonRadius) (i : Fin C.rim.size) :
   have dist (j : Fin C.rim.size) : C.rim.vertex j≠u := fun eq=>out (eq ▸ inside j)
   have st : s≠t:=C.rim.consecutive_ne D.normalizedCover i
   have pos:=B13.Degree.positive_radius D
-  have bound:=FacePrices.single 9 9 4 D.normalizedCover pos (pos.trans_le hu) hu
+  have bound:=B14.FacePrices.single 9 9 4 D.normalizedCover pos (pos.trans_le hu) hu
     (C.rim.outside_vertices i) st (dist i) (dist _)
   have angles:=local_angle D (C.rim.outside_vertices i) st (dist i) (dist _)
   simp only [ite_eq_left (inside _)] at angles
   change innerAngle D f = corner f s + (corner f t +
     if u ∈ interiorSites D.center then corner f u else 0) at angles
   rw [ite_eq_right out, add_zero] at angles
-  change _ ≤ (Leaf.actual.triangle 9 9 4 : ℝ) / 10^12 at bound
+  change _ ≤ (B14.Leaf.actual.triangle 9 9 4 : ℝ) / 10^12 at bound
   rw [tablePrice] at bound
-  norm_num [SharedPacket.price] at bound
+  norm_num [B14.SharedPacket.price] at bound
   change area f / comparisonRadius^2 + (5/8) * innerAngle D f ≤ _
   rw [angles]
   simp only [f, s, t, finRotate_apply] at *
@@ -119,7 +121,7 @@ theorem total (hr : R≤comparisonRadius) (hb : D.B=15) (hm : D.m=24) :
   have hu:=D.rho_lt.le.trans hr
   have core (f : D.Face) : area f/U^2≤1299039/1000000 := by
     have bound:=gross D hu f
-    simpa only [realArea, M23Edge.scale, one_div, inv_pow, div_eq_mul_inv, U, one_mul] using bound
+    simpa only [realArea, B14.M23Edge.scale, one_div, inv_pow, div_eq_mul_inv, U, one_mul] using bound
   have ci:=Finset.sum_le_sum (s:=I) (fun f _=>core f)
   rw [Finset.sum_const,show I.card=8 from coreCard D C H,nsmul_eq_mul] at ci
   have ri:=Finset.sum_le_sum (s:=Finset.univ) (fun i _=>rim D C hu i)
@@ -142,4 +144,4 @@ theorem total (hr : R≤comparisonRadius) (hb : D.B=15) (hm : D.m=24) :
   linarith only [ci,ri,B]
 
 end
-end DiskCovering.N24.B15.OuterCapacity
+end DiskCovering.N24.Lower.B15.OuterCapacity

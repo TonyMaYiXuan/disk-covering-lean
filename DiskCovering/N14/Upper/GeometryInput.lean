@@ -6,8 +6,10 @@ public import DiskCovering.N14.Root.Realization
 @[expose] public section
 
 namespace DiskCovering.N14.Upper
+open Root (chartVariable)
+open Geometry.Basic (vsmul)
 open Root.PolynomialSemantics
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 def orientationExpr (a b c : ℕ) : Expr :=
   let p := Root.Program.point a
@@ -55,7 +57,7 @@ def witnessMargins : List Expr := [4,11].flatMap fun i =>
   (centerFace i).map (fun j => 1-witnessSquaredDistance i j)
 
 noncomputable def witnessPoint (i : ℕ) : Point :=
-  vsmul radius (Real.sqrt chartVariable*(witness i).1.eval chartVariable,
+  vsmul DiskCovering.N14.Root.radius (Real.sqrt chartVariable*(witness i).1.eval chartVariable,
     (witness i).2.eval chartVariable)
 
 end DiskCovering.N14.Upper

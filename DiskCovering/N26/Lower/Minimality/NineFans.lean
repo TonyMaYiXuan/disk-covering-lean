@@ -5,10 +5,13 @@ meta import DiskCovering.N26.Lower.Minimality.NineLeaf
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.NineFans
-open Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open CentralRootBlock TwoLayerBoundaryCount LocalStars VoronoiFaceOrientation OwnerCuts
-open EightOrder
+namespace DiskCovering.N26.Lower.Minimality.NineFans
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Minimality.LocalStars DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N26.Lower.Minimality.OwnerCuts
+open DiskCovering.N26.Lower.Minimality.EightOrder
 open scoped Classical BigOperators
 noncomputable section
 
@@ -41,7 +44,7 @@ theorem row (i : Fin A.rim.size) (j : Fin (A.advance i)) :
   have shape : f.val={A.rim.vertex i,P.vertex l,P.vertex r} := P.face_vertices k
   refine ⟨shape,?_⟩
   have valid := positiveTriangle_valid D.normalizedCover f
-  apply (VoronoiOrientedStarPath.following_edges valid (P.face_direction k) ?_ (P.vertex_ne r) ?_).1
+  apply (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges valid (P.face_direction k) ?_ (P.vertex_ne r) ?_).1
   · rw [positiveTriangle_vertices,shape]; simp
   · apply P.vertex.injective.ne
     intro e
@@ -57,7 +60,7 @@ theorem near (i : Fin A.rim.size) (j : Fin (A.advance i+1)) :
     have := j.isLt
     have := A.star_three i
     change j.val+1<(A.star i).length-1
-    unfold Frame.advance at *
+    unfold Classification.ActualCentral.Frame.advance at *
     omega
   let k : Fin (P.length-1) := ⟨q.val,bound⟩
   rw [site_eq]
@@ -92,27 +95,27 @@ theorem micro (hR : R≤workingUpper) (i : Fin A.rim.size) (j : Fin (A.advance i
   let a := A.ownerAt full i j.castSucc
   let b := A.ownerAt full i j.succ
   have turn : b=D.boundary.next a ∨ b=D.boundary.next (D.boundary.next a) :=
-    NineLeaf.micro_forward D hb hR (site_interior D A i) (physical_face D A hb full i j)
-  simp only [D.boundary.next_eq_finRotate] at turn
+    DiskCovering.N26.Lower.Minimality.NineLeaf.micro_forward D hb hR (site_interior D A i) (physical_face D A hb full i j)
+  simp only [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] at turn
   change distance (finCongr hb a) (finCongr hb b)=1 ∨ distance (finCongr hb a) (finCongr hb b)=2
   apply offsets
   rcases turn with e|e
-  · exact Or.inl ((congrArg (finCongr hb) e).trans (FiniteCyclicRecurrence.finCongr_rotate hb a))
+  · exact Or.inl ((congrArg (finCongr hb) e).trans (DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate hb a))
   · right
-    rw [e,FiniteCyclicRecurrence.finCongr_rotate hb,FiniteCyclicRecurrence.finCongr_rotate hb]
+    rw [e,DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate hb,DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate hb]
 
 private theorem add_small : ∀ a b c : Fin 15,
     distance a b≤4 → (distance b c=1 ∨ distance b c=2) →
-    BoundaryPathSpan.cyclicSpan a c≤4 →
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a c≤4 →
     distance a c=distance a b+distance b c ∧ distance a c≤4 := by native_decide
 
 private theorem cast_span {k l : ℕ} (h : k=l) (a b : Fin k) :
-    BoundaryPathSpan.cyclicSpan (finCongr h a) (finCongr h b)=BoundaryPathSpan.cyclicSpan a b := by subst l; rfl
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (finCongr h a) (finCongr h b)=DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a b := by subst l; rfl
 
 /-- True physical OOI advances add to the original adjacent-support
 macro width. The sum stays in [0,4], even for the original ear. -/
 theorem total (hR : R≤workingUpper) (i : Fin A.rim.size) :
-    (∑ j,width D A hb full i j)=EightSteps.step D A hb i ∧ EightSteps.step D A hb i≤4 := by
+    (∑ j,width D A hb full i j)=DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb i ∧ DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb i≤4 := by
   let a := ownerAt D A hb full i
   let w := fun n : ℕ => if hn : n<A.advance i then width D A hb full i ⟨n,hn⟩ else 0
   have grow (k : ℕ) (hk : k≤A.advance i) :
@@ -128,7 +131,7 @@ theorem total (hR : R≤workingUpper) (i : Fin A.rim.size) :
       let j : Fin (A.advance i) := ⟨k,by omega⟩
       have h0 := ih (by omega)
       have geo := span_two_fifteen D hR hb (near D A hb full i 0).symm (near D A hb full i j.succ)
-      have span : BoundaryPathSpan.cyclicSpan (a 0) (a j.succ)≤4 := by
+      have span : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (a 0) (a j.succ)≤4 := by
         rw [show a 0=finCongr hb (A.ownerAt full i 0) from rfl,show a j.succ=finCongr hb (A.ownerAt full i j.succ) from rfl,cast_span]
         exact geo
       have h := add_small (a 0) (a j.castSucc) (a j.succ) h0.2 (micro D A hb full hR i j) span
@@ -138,7 +141,7 @@ theorem total (hR : R≤workingUpper) (i : Fin A.rim.size) :
       rw [wk]
       exact h.1
   have endpt := grow (A.advance i) le_rfl
-  have first : a 0=mark D hb A (VoronoiAnnulusLink.previous A.rim i) := congrArg (finCongr hb) (A.ownerAt_first full i)
+  have first : a 0=mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i) := congrArg (finCongr hb) (A.ownerAt_first full i)
   have last : a ⟨A.advance i,by omega⟩=mark D hb A i := congrArg (finCongr hb) (A.ownerAt_last full i)
   have sum := Fin.sum_univ_eq_sum_range w (A.advance i)
   have eq : (∑ j,width D A hb full i j)=(∑ k∈Finset.range (A.advance i),w k) := by
@@ -163,13 +166,13 @@ theorem ear (_hR : R≤workingUpper) (i : Fin A.rim.size) (j : Fin (A.advance i)
   have exact2 {k : ℕ} (hk : k=15) (u v : Fin k) (d : distance (finCongr hk u) (finCongr hk v)=2) :
       v=finRotate k (finRotate k u) := by subst k; revert u v; native_decide
   have slide := exact2 hb a b two
-  rw [←D.boundary.next_eq_finRotate,←D.boundary.next_eq_finRotate] at slide
+  rw [←(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),←(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] at slide
   have edge := (tr.adjacent D).symm
   rw [slide] at edge
-  obtain ⟨f,_,_,shape,_⟩ := OriginalOwnerEar.exists_faces D.boundary D.normalizedCover D.rho_half
+  obtain ⟨f,_,_,shape,_⟩ := DiskCovering.Geometry.UnitDiskVoronoi.OriginalOwnerEar.exists_faces D.boundary D.normalizedCover D.rho_half
     D.normalizedCover D.prepared.private_points (by change 4≤D.B; omega) a edge
-  exact ⟨f,shape,BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half a f
+  exact ⟨f,shape,DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half a f
     (by rw [shape]; simp) (by rw [shape]; simp)⟩
 
 end
-end DiskCovering.N26.Minimality.NineFans
+end DiskCovering.N26.Lower.Minimality.NineFans

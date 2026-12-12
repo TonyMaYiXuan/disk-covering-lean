@@ -6,9 +6,9 @@ meta import DiskCovering.N25.Lower.B16.LensEnvelope.Data
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.LensEnvelope.Block002
+namespace DiskCovering.N25.Lower.B16.LensEnvelope.Block002
 
-theorem actual_check : (Source.check) (entry 2) = true := by
+theorem actual_check : (DiskCovering.N25.Lower.B16.LensEnvelope.Source.check) (entry 2) = true := by
   native_decide
 
-end DiskCovering.N25.B16.LensEnvelope.Block002
+end DiskCovering.N25.Lower.B16.LensEnvelope.Block002

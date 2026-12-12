@@ -5,15 +5,15 @@ meta import DiskCovering.N24.Lower.Candidate.Bernstein.Polar
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
 open scoped BigOperators
-open DiskCovering.Interval QuinticSimplex
+open Exact.Interval DiskCovering.Energy.Simplex.QuinticSimplex
 
 def uScale : ℚ := 10^10
 def tScale : ℚ := 10^8
 
 def trigBox (x : ℚ) (cosine : Bool) : Bounds :=
-  let b := if cosine then RationalTrig.cosRadianBounds x else RationalTrig.sinRadianBounds x
+  let b := if cosine then Exact.Interval.RationalTrig.cosRadianBounds x else Exact.Interval.RationalTrig.sinRadianBounds x
   ⟨b.1,b.2⟩
 
 def centerBox (m : HessianMode) (a : ℚ) (cosine : Bool) : Bounds :=
@@ -56,9 +56,9 @@ private theorem center_contains (m : HessianMode) (hm : m∈hModes) (a : ℚ) :
     Contains (centerBox m a false) (-(a:ℝ)*Real.sin (angleCenter m)) := by
   have hx := (correct_of_mem hm).2.1
   have hc : Contains (trigBox (rationalAngle m) true) (Real.cos (rationalAngle m : ℝ)) :=
-    RationalTrig.cosRadian_enclosed _ hx
+    Exact.Interval.RationalTrig.cosRadian_enclosed _ hx
   have hs : Contains (trigBox (rationalAngle m) false) (Real.sin (rationalAngle m : ℝ)) :=
-    RationalTrig.sinRadian_enclosed _ hx
+    Exact.Interval.RationalTrig.sinRadian_enclosed _ hx
   have c := scaleBounds_contains hc (a*((-1:ℚ)^twiceMean m))
   have s := scaleBounds_contains hs (-a*((-1:ℚ)^twiceMean m))
   refine ⟨?_, ?_⟩
@@ -86,7 +86,7 @@ theorem remainder_sound {m : HessianMode} (_hm : m∈hModes) {a : ℚ} {r : Roun
     (h : roundedCheck m a r=true) :
     |(a:ℝ)| * (halfWidth m.phase)^6/720 ≤ (r.error:ℝ)/10^10 := by
   have hi := (width_sound m.phase).2
-  have h0 : 0≤halfWidth m.phase := by unfold halfWidth; positivity [GapChart.deficit_pos]
+  have h0 : 0≤halfWidth m.phase := by unfold halfWidth; positivity [DiskCovering.N24.Lower.Candidate.GapChart.deficit_pos]
   unfold roundedCheck at h
   have upper := (Rat.cast_le (K := ℝ)).mpr (of_decide_eq_true h).2.2
   have scale : (uScale : ℝ) = 10^10 := by norm_num [uScale]
@@ -142,4 +142,4 @@ theorem averaged_error {m : HessianMode} (hm : m∈hModes) {a : ℚ} {r : Rounde
     (polar_error hm ok)).trans (add_le_add_left (remainder_sound hm ok) _)
 
 end
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

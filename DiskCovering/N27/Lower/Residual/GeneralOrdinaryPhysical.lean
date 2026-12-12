@@ -3,8 +3,8 @@ module
 public import DiskCovering.N27.Lower.Residual.OrdinaryRodTable
 public import DiskCovering.N27.Lower.Residual.OrdinaryHomogeneous
 public import DiskCovering.N27.Lower.Residual.PhysicalPositions
-public import DiskCovering.N27.Lower.Exact.AffineReplay
-public import DiskCovering.Certificate.Matrix.RationalHarmonicCertificate
+public import DiskCovering.N27.Lower.Exact.Bundle00
+public import DiskCovering.Energy.Harmonic.RationalHarmonicCertificate
 public import DiskCovering.Exact.Interval.ScalarTrigInterval
 
 @[expose] public section
@@ -12,17 +12,18 @@ public import DiskCovering.Exact.Interval.ScalarTrigInterval
 /-! One common physical center map for arbitrary finite owner counts. Only the
 positive original rods are premises. The deficit domain includes every
 closed cyclic gap between zero and `cap`, with its exact total angle 2π. -/
-namespace DiskCovering.N27.Residual.GeneralOrdinaryPhysical
+namespace DiskCovering.N27.Lower.Residual.GeneralOrdinaryPhysical
+open DiskCovering.Energy.Graph (weightedEnergy)
 open scoped BigOperators
-open OrdinaryEnergy DiskCovering.Interval
+open DiskCovering.N27.Lower.Residual.OrdinaryEnergy DiskCovering.Exact.Interval
 variable {B : ℕ}
 
 def cap : ℚ := 465791/1000000
 
 def massBounds (B : ℕ) : Bounds :=
-  subBounds (pointBounds ((B : ℚ)*cap)) (scaleBounds ScalarTrigInterval.piBounds 2)
+  subBounds (pointBounds ((B : ℚ)*cap)) (scaleBounds DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds 2)
 
-def system (B : ℕ) : AffineBound.System B 2 where
+def system (B : ℕ) : DiskCovering.Exact.Interval.AffineBound.System B 2 where
   A := fun i _ => if i=0 then 1 else -1
   rhs := ![(massBounds B).lo, -(massBounds B).hi]
   box := fun _ => ⟨0,cap⟩
@@ -35,7 +36,7 @@ def frequency (p : Fin B × Fin B) (j : Fin B) : ℚ :=
 def constant (p : Fin B × Fin B) : ℚ := ((p.2.val : ℚ)-(p.1.val : ℚ))*cap
 
 noncomputable def angles (x : RVec B) (i : Fin B) : ℝ :=
-  (i.val : ℝ)*(cap : ℝ)-OrdinaryEnergy.dot («prefix» i) x
+  (i.val : ℝ)*(cap : ℝ)-DiskCovering.N27.Lower.Residual.OrdinaryEnergy.dot («prefix» i) x
 
 /-- The actual boundary need not start at angle zero, and its orientation
 may be reversed. This frame does not alter the physical center map. -/
@@ -49,30 +50,30 @@ theorem deficits_holds {x : RVec B} (hx : Deficits x) : (system B).Holds x := by
   have hm : Contains (massBounds B) (∑ i, x i) := by
     rw [hx.2]
     have hh := subBounds_contains (pointBounds_contains ((B : ℚ)*cap))
-      (scaleBounds_contains ScalarTrigInterval.pi_contains 2)
+      (scaleBounds_contains DiskCovering.Exact.Interval.ScalarTrigInterval.pi_contains 2)
     convert hh using 1 <;> simp [massBounds, mul_comm]
   constructor
   · intro i
     simpa only [system, Contains, Rat.cast_zero] using hx.1 i
   · intro i
     fin_cases i
-    · simpa [system, AffineBound.dot] using hm.1
+    · simpa [system, DiskCovering.Exact.Interval.AffineBound.dot] using hm.1
     · have hh := neg_le_neg hm.2
-      simpa [system, AffineBound.dot, Finset.sum_neg_distrib] using hh
+      simpa [system, DiskCovering.Exact.Interval.AffineBound.dot, Finset.sum_neg_distrib] using hh
 
 theorem phase_identity (p : Fin B × Fin B) (x : RVec B) :
-    (constant p : ℝ)+OrdinaryEnergy.dot (frequency p) x=angles x p.2-angles x p.1 := by
-  simp only [constant, frequency, «prefix», angles, OrdinaryEnergy.dot, Rat.cast_mul, Rat.cast_sub,
+    (constant p : ℝ)+DiskCovering.N27.Lower.Residual.OrdinaryEnergy.dot (frequency p) x=angles x p.2-angles x p.1 := by
+  simp only [constant, frequency, «prefix», angles, DiskCovering.N27.Lower.Residual.OrdinaryEnergy.dot, Rat.cast_mul, Rat.cast_sub,
     Rat.cast_natCast, sub_mul, Finset.sum_sub_distrib]
   ring
 
 /-- A compact finite LP proposal; its full residual is always rechecked. -/
-def price (g : Fin B → Bounds) (tau : ℚ) : AffineBound.Certificate B 2 :=
-  Exact.AffineReplay.propose (system B) g (.explicit ![max tau 0,max (-tau) 0])
+def price (g : Fin B → Bounds) (tau : ℚ) : DiskCovering.Exact.Interval.AffineBound.Certificate B 2 :=
+  DiskCovering.N27.Lower.Exact.AffineReplay.propose (system B) g (.explicit ![max tau 0,max (-tau) 0])
 
 structure Certificate (B free rods pairs : ℕ) where
   data : Data
-  harmonic : RationalHarmonicCertificate.Certificate B free rods pairs
+  harmonic : DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.Certificate B free rods pairs
   rawRod : Fin rods → data.Rod
   vertex : Fin (B+free) → Hub ⊕ ℕ
   model : Model B pairs 2
@@ -81,7 +82,7 @@ structure Certificate (B free rods pairs : ℕ) where
 namespace Certificate
 
 def check {f e k : ℕ} (c : Certificate B f e k) (target : ℚ) : Bool :=
-  c.data.check && RationalHarmonicCertificate.check c.harmonic &&
+  c.data.check && DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.check c.harmonic &&
   c.evidence.check c.model target && decide (
     c.data.geometry.B=B ∧ c.data.positiveScope=true ∧
     c.model.system.A=(system B).A ∧ c.model.system.rhs=(system B).rhs ∧ c.model.system.box=(system B).box ∧
@@ -95,12 +96,12 @@ def check {f e k : ℕ} (c : Certificate B f e k) (target : ℚ) : Bool :=
 
 /-- One actual arm table for all harmonic edges at the original physical addresses. -/
 def binding {f e k : ℕ} (c : Certificate B f e k) : Bool :=
-  let table := OrdinaryRodTable.materialize c.data.geometry
+  let table := DiskCovering.N27.Lower.Residual.OrdinaryRodTable.materialize c.data.geometry
   decide (
     c.data.geometry.B=B ∧ c.data.positiveScope=true ∧
     c.model.system.A=(system B).A ∧ c.model.system.rhs=(system B).rhs ∧ c.model.system.box=(system B).box ∧
     (∀ e, (c.vertex (c.harmonic.edges e).1,c.vertex (c.harmonic.edges e).2)=
-      OrdinaryRodTable.ends table (c.rawRod e) ∧ c.data.Required (c.rawRod e) ∧
+      DiskCovering.N27.Lower.Residual.OrdinaryRodTable.ends table (c.rawRod e) ∧ c.data.Required (c.rawRod e) ∧
       c.harmonic.weights e=(c.data.weightNat (c.rawRod e) : ℚ)/(c.data.denominator : ℚ)) ∧
     (∀ i, c.vertex (Fin.castAdd f i)=.inl (.anchor i.val)) ∧
     (∀ e, c.model.weight e=c.harmonic.coefficients e ∧
@@ -108,12 +109,12 @@ def binding {f e k : ℕ} (c : Certificate B f e k) : Bool :=
       c.model.constant e=constant (c.harmonic.pairs e)))
 
 def checkPacked {f e k : ℕ} (c : Certificate B f e k) (target : ℚ) : Bool :=
-  c.data.check && RationalHarmonicCertificate.check c.harmonic &&
+  c.data.check && DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.check c.harmonic &&
   c.evidence.check c.model target && c.binding
 
 theorem checkPacked_eq {f e k : ℕ} (c : Certificate B f e k) (target : ℚ) :
     c.checkPacked target=c.check target := by
-  simp only [checkPacked,binding,OrdinaryRodTable.ends_eq,check]
+  simp only [checkPacked,binding,DiskCovering.N27.Lower.Residual.OrdinaryRodTable.ends_eq,check]
 
 @[csimp] theorem check_eq_packed : @check = @checkPacked := by
   funext B f e k c target
@@ -143,7 +144,7 @@ theorem sound_framed {f e k actualCount : ℕ} (c : Certificate B f e k) (target
       (Real.cos (framedAngle origin reverse (angles x i)),
        Real.sin (framedAngle origin reverse (angles x i))))
     (hx : Deficits x) (hs : s^2 ≤ (target : ℝ)) : False := by
-  have hh : c.data.check=true ∧ RationalHarmonicCertificate.check c.harmonic=true ∧
+  have hh : c.data.check=true ∧ DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.check c.harmonic=true ∧
       c.evidence.check c.model target=true ∧ (
       c.data.geometry.B=B ∧ c.data.positiveScope=true ∧
       c.model.system.A=(system B).A ∧ c.model.system.rhs=(system B).rhs ∧ c.model.system.box=(system B).box ∧
@@ -168,17 +169,17 @@ theorem sound_framed {f e k actualCount : ℕ} (c : Certificate B f e k) (target
   have hb (i : Fin B) : z (Fin.castAdd f i)=
       (Real.cos (framedAngle origin reverse (angles x i)),
        Real.sin (framedAngle origin reverse (angles x i))) := by
-    simpa only [z,hboundary i,Placement.position_roles] using hanchors i
-  have hu := RationalHarmonicCertificate.sound c.harmonic hH
+    simpa only [z,hboundary i,DiskCovering.N27.Lower.Residual.Placement.position_roles] using hanchors i
+  have hu := DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.sound c.harmonic hH
     (fun i => framedAngle origin reverse (angles x i)) z (s^2) hb hz
   have heq : weightedEnergy c.harmonic.pairs (fun e => (c.harmonic.coefficients e : ℝ))
       (fun i => (Real.cos (framedAngle origin reverse (angles x i)),
                  Real.sin (framedAngle origin reverse (angles x i))))=c.model.energy x := by
-    unfold weightedEnergy Model.energy
+    unfold weightedEnergy OrdinaryEnergy.Model.energy
     apply Finset.sum_congr rfl
     intro e _
     rw [circle_chord_framed,← phase_identity]
-    simp only [Model.phase,(hmodel e).1,(hmodel e).2.1,(hmodel e).2.2]
+    simp only [OrdinaryEnergy.Model.phase,(hmodel e).1,(hmodel e).2.1,(hmodel e).2.2]
     ring
   rw [heq] at hu
   have hsys : c.model.system.Holds x := by
@@ -209,4 +210,4 @@ structure Entry (B : ℕ) where
 
 def Entry.check (entry : Entry B) (target : ℚ) : Bool := entry.certificate.check target
 
-end DiskCovering.N27.Residual.GeneralOrdinaryPhysical
+end DiskCovering.N27.Lower.Residual.GeneralOrdinaryPhysical

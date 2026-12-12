@@ -6,9 +6,9 @@ meta import DiskCovering.N25.Lower.B15.NonWheel.ActiveCores.Data
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.ActiveCores.Block001
+namespace DiskCovering.N25.Lower.B15.NonWheel.ActiveCores.Block001
 
 theorem actual_check : (sectionCheck) (1) = true := by
   native_decide
 
-end DiskCovering.N25.B15.NonWheel.ActiveCores.Block001
+end DiskCovering.N25.Lower.B15.NonWheel.ActiveCores.Block001

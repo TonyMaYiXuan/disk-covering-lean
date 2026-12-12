@@ -5,8 +5,8 @@ meta import DiskCovering.N26.Lower.B16.K9.Domain.WordTable
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineDomain
-open B16Nine Candidate B16NineLinked B16Nine.WindingLinear B16NineWinding
+namespace DiskCovering.N26.Lower.B16.K9.Domain.Residual.B16NineDomain
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.Candidate Linked.Residual.B16NineLinked Linked.Blocks.Residual.B16NineLinked DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear Winding.Residual.B16NineWinding Winding.Blocks.Residual.B16NineWinding
 open scoped BigOperators
 
 abbrev Signature := Nat × Nat
@@ -16,7 +16,7 @@ def leftOf (t : Fin 81) : Shell := ⟨t.val/9,by omega⟩
 def rightOf (t : Fin 81) : Shell := ⟨t.val%9,by omega⟩
 
 def signature (p : Shell → Anchor) : Signature :=
-  (Exact.FiniteBitset.foldUnion (Finset.univ.filter fun t : Fin 81 => p (leftOf t)=p (rightOf t))
+  (DiskCovering.Exact.Certificate.FiniteBitset.foldUnion (Finset.univ.filter fun t : Fin 81 => p (leftOf t)=p (rightOf t))
     (fun t => 2^t.val),(Finset.univ.image p).card)
 
 def equal (s : Signature) (i j : Shell) : Bool := s.1.testBit (slot i j).val
@@ -25,7 +25,7 @@ theorem sig_eq (p : Shell → Anchor) (i j : Shell) :
     equal (signature p) i j=decide (p i=p j) := by
   have bits : ∀u v : Fin 81,(2^u.val:Nat).testBit v.val=true ↔ u=v := by native_decide
   apply Bool.eq_iff_iff.mpr
-  simp only [equal,signature,Exact.FiniteBitset.foldUnion,Exact.FiniteBitset.testBit_fold_lor,bits]
+  simp only [equal,signature,DiskCovering.Exact.Certificate.FiniteBitset.foldUnion,DiskCovering.Exact.Certificate.FiniteBitset.testBit_fold_lor,bits]
   have left : leftOf (slot i j)=i := Fin.ext (by
     change (9*i.val+j.val)/9=i.val
     have := j.isLt
@@ -142,7 +142,7 @@ theorem RoleBook.contains {t : RoleBook} (ok : t.paid=true) {w : List Nat} {m : 
           exact False.elim (excluded p (List.mem_of_getElem? (by simpa only [List.getElem?_toArray] using found))
             (sig_match _ _ _ hit))
 
-open CompactData
+open Exact.Certificate.CompactStream
 def readRoles : Reader RoleBook := fun s => do
   let (rel,s) ← readNat s
   let (distinct,s) ← readNat s
@@ -151,4 +151,4 @@ def readRoles : Reader RoleBook := fun s => do
 
 def roleTables (p : Payload) := (parse p (readList readRoles)).getD []
 
-end DiskCovering.N26.Residual.B16NineDomain
+end DiskCovering.N26.Lower.B16.K9.Domain.Residual.B16NineDomain

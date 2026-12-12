@@ -10,8 +10,8 @@ public import DiskCovering.Exact.Interval.RationalTrigBounds
 without division at zero. Near zero it uses the existing one-sided Taylor
 bound. Elsewhere a checked tangent and the global cosine affine error cover
 the complete interval. A binary tree covers both sides of every closed cut. -/
-namespace DiskCovering.N27.Residual.ScalarRemainder
-open DiskCovering.Interval
+namespace DiskCovering.N27.Lower.Residual.ScalarRemainder
+open Exact.Interval
 
 def elementary (c s : Bounds) (lo hi : ℚ) : ℚ :=
   c.lo-max c.hi 0*(max |lo| |hi|)^2/12+
@@ -21,13 +21,13 @@ theorem elementary_sound (c s : Bounds) (lo hi m a : ℚ)
     (hc : Contains c (Real.cos (a : ℝ))) (hs : Contains s (Real.sin (a : ℝ)))
     (hlo : lo ≤ 0) (hhi : 0 ≤ hi) (hm : m ≤ elementary c s lo hi)
     (t : ℝ) (ht : (lo : ℝ) ≤ t ∧ t ≤ (hi : ℝ)) :
-    (m : ℝ)*t^2 ≤ AnchoredTaylor.remainder (a : ℝ) t := by
+    (m : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder (a : ℝ) t := by
   have hT : |t| ≤ (max |lo| |hi| : ℚ) := absUpper_sound (a := ⟨lo,hi⟩) ht
   push_cast at hT
   have hlR : (lo : ℝ) ≤ 0 := by exact_mod_cast hlo
   have hhR : (0 : ℝ) ≤ hi := by exact_mod_cast hhi
   by_cases hsign : 0 ≤ Real.sin (a : ℝ)
-  · have hp := AnchoredTaylor.pair_lower_nonneg_sine hc.1 hc.2 hsign hs.2 hT ht.1 ht.2 hlR hhR
+  · have hp := Energy.Analytic.AnchoredTaylor.pair_lower_nonneg_sine hc.1 hc.2 hsign hs.2 hT ht.1 ht.2 hlR hhR
     have hq : m ≤ c.lo-max c.hi 0*(max |lo| |hi|)^2/12-s.hi*hi/3 := by
       have hh := min_le_left (-s.hi*hi/3) (-s.lo*lo/3)
       unfold elementary at hm
@@ -35,7 +35,7 @@ theorem elementary_sound (c s : Bounds) (lo hi m a : ℚ)
     have hr : (m : ℝ) ≤ (c.lo : ℝ)-max (c.hi : ℝ) 0*(max |(lo : ℝ)| |(hi : ℝ)|)^2/12-
         (s.hi : ℝ)*(hi : ℝ)/3 := by exact_mod_cast hq
     exact (mul_le_mul_of_nonneg_right hr (sq_nonneg t)).trans hp
-  · have hp := AnchoredTaylor.pair_lower_nonpos_sine hc.1 hc.2 (lt_of_not_ge hsign).le hs.1 hT ht.1 ht.2 hlR hhR
+  · have hp := Energy.Analytic.AnchoredTaylor.pair_lower_nonpos_sine hc.1 hc.2 (lt_of_not_ge hsign).le hs.1 hT ht.1 ht.2 hlR hhR
     have hq : m ≤ c.lo-max c.hi 0*(max |lo| |hi|)^2/12-s.lo*lo/3 := by
       have hh := min_le_right (-s.hi*hi/3) (-s.lo*lo/3)
       unfold elementary at hm
@@ -53,32 +53,32 @@ def derivativeBounds (s sq : Bounds) (m q : ℚ) : Bounds :=
 
 def radius (lo hi q : ℚ) : ℚ := max |lo-q| |hi-q|
 
-noncomputable def value (a m t : ℝ) : ℝ := AnchoredTaylor.remainder a t-m*t^2
+noncomputable def value (a m t : ℝ) : ℝ := Energy.Analytic.AnchoredTaylor.remainder a t-m*t^2
 noncomputable def derivative (a m t : ℝ) : ℝ := 2*Real.sin (a+t)-2*Real.sin a-2*m*t
 
 private theorem tangent_lower (a m q t : ℝ) :
     value a m q+derivative a m q*(t-q)-(1+m)*(t-q)^2 ≤ value a m t := by
-  have he := (_root_.abs_le.mp (TrigonometricQuadratic.affine_error (a+q) (t-q))).2
+  have he := (_root_.abs_le.mp (Energy.Analytic.TrigonometricQuadratic.affine_error (a+q) (t-q))).2
   have ha : a+q+(t-q)=a+t := by ring
   rw [ha, sq_abs] at he
-  dsimp [TrigonometricQuadratic.affine] at he
-  dsimp [value, derivative, AnchoredTaylor.remainder]
+  dsimp [Energy.Analytic.TrigonometricQuadratic.affine] at he
+  dsimp [value, derivative, Energy.Analytic.AnchoredTaylor.remainder]
   nlinarith
 
 theorem tangent_sound (c s cq sq : Bounds) (a m lo hi q : ℚ)
     (hc : Contains c (Real.cos (a : ℝ))) (hs : Contains s (Real.sin (a : ℝ)))
-    (hcq : RationalTrig.checkCosRadian (a+q) cq.lo cq.hi = true)
-    (hsq : RationalTrig.checkSinRadian (a+q) sq.lo sq.hi = true)
+    (hcq : Exact.Interval.RationalTrig.checkCosRadian (a+q) cq.lo cq.hi = true)
+    (hsq : Exact.Interval.RationalTrig.checkSinRadian (a+q) sq.lo sq.hi = true)
     (hfinite : radius lo hi q*absUpper (derivativeBounds s sq m q)+
       max (1+m) 0*(radius lo hi q)^2 ≤ (valueBounds c s cq m q).lo)
     (t : ℝ) (ht : (lo : ℝ) ≤ t ∧ t ≤ (hi : ℝ)) :
-    (m : ℝ)*t^2 ≤ AnchoredTaylor.remainder (a : ℝ) t := by
+    (m : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder (a : ℝ) t := by
   have hcos : Contains cq (Real.cos ((a : ℝ)+(q : ℝ))) := by
     simpa only [Contains, Rat.cast_add] using
-      RationalTrig.cosRadianBounds_sound (a+q) cq.lo cq.hi hcq
+      Exact.Interval.RationalTrig.cosRadianBounds_sound (a+q) cq.lo cq.hi hcq
   have hsin : Contains sq (Real.sin ((a : ℝ)+(q : ℝ))) := by
     simpa only [Contains, Rat.cast_add] using
-      RationalTrig.sinRadianBounds_sound (a+q) sq.lo sq.hi hsq
+      Exact.Interval.RationalTrig.sinRadianBounds_sound (a+q) sq.lo sq.hi hsq
   have hval : Contains (valueBounds c s cq m q) (value (a : ℝ) (m : ℝ) (q : ℝ)) := by
     have hh := subBounds_contains
       (subBounds_contains (scaleBounds_contains (subBounds_contains hc hcos) 2)
@@ -87,7 +87,7 @@ theorem tangent_sound (c s cq sq : Bounds) (a m lo hi q : ℚ)
         (Real.cos (a : ℝ) - Real.cos ((a : ℝ) + (q : ℝ))) * ((2 : ℚ) : ℝ) -
           Real.sin (a : ℝ) * ((2*q : ℚ) : ℝ) - ((m*q^2 : ℚ) : ℝ) =
           value (a : ℝ) (m : ℝ) (q : ℝ) := by
-      unfold value AnchoredTaylor.remainder
+      unfold value Energy.Analytic.AnchoredTaylor.remainder
       push_cast
       ring
     rw [hvalue] at hh
@@ -124,7 +124,7 @@ theorem tangent_sound (c s cq sq : Bounds) (a m lo hi q : ℚ)
   have htangent := tangent_lower (a : ℝ) (m : ℝ) (q : ℝ) t
   have hprodlo := (_root_.abs_le.mp hprod).1
   have hvalueLo := hval.1
-  change (m : ℝ)*t^2 ≤ AnchoredTaylor.remainder (a : ℝ) t
+  change (m : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder (a : ℝ) t
   dsimp [value] at htangent hvalueLo
   linarith only [hfiniteR, hprodlo, hvalueLo, hcoef, htangent]
 
@@ -135,8 +135,8 @@ inductive Tree where
 
 def Tree.check (a m : ℚ) (c s : Bounds) (lo hi : ℚ) : Tree → Bool
   | .elementary => decide (m ≤ ScalarRemainder.elementary c s (min lo 0) (max hi 0))
-  | .tangent q cq sq => RationalTrig.checkCosRadian (a+q) cq.lo cq.hi &&
-      RationalTrig.checkSinRadian (a+q) sq.lo sq.hi &&
+  | .tangent q cq sq => Exact.Interval.RationalTrig.checkCosRadian (a+q) cq.lo cq.hi &&
+      Exact.Interval.RationalTrig.checkSinRadian (a+q) sq.lo sq.hi &&
       decide (radius lo hi q*absUpper (derivativeBounds s sq m q)+
         max (1+m) 0*(radius lo hi q)^2 ≤ (valueBounds c s cq m q).lo)
   | .split cut left right => decide (lo ≤ cut ∧ cut ≤ hi) &&
@@ -146,7 +146,7 @@ theorem Tree.sound (tree : Tree) (a m : ℚ) (c s : Bounds)
     (hc : Contains c (Real.cos (a : ℝ))) (hs : Contains s (Real.sin (a : ℝ))) :
     ∀ lo hi, tree.check a m c s lo hi = true → ∀ t : ℝ,
       (lo : ℝ) ≤ t ∧ t ≤ (hi : ℝ) →
-      (m : ℝ)*t^2 ≤ AnchoredTaylor.remainder (a : ℝ) t := by
+      (m : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder (a : ℝ) t := by
   induction tree with
   | elementary =>
       intro lo hi h t ht
@@ -158,8 +158,8 @@ theorem Tree.sound (tree : Tree) (a m : ℚ) (c s : Bounds)
         ht.2.trans (show (hi : ℝ) ≤ ((max hi 0 : ℚ) : ℝ) by exact_mod_cast le_max_left hi 0)⟩
   | tangent q cq sq =>
       intro lo hi h t ht
-      have hh : RationalTrig.checkCosRadian (a+q) cq.lo cq.hi = true ∧
-          RationalTrig.checkSinRadian (a+q) sq.lo sq.hi = true ∧
+      have hh : Exact.Interval.RationalTrig.checkCosRadian (a+q) cq.lo cq.hi = true ∧
+          Exact.Interval.RationalTrig.checkSinRadian (a+q) sq.lo sq.hi = true ∧
           radius lo hi q*absUpper (derivativeBounds s sq m q)+max (1+m) 0*(radius lo hi q)^2 ≤ (valueBounds c s cq m q).lo := by
         simpa only [Tree.check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
       exact tangent_sound c s cq sq a m lo hi q hc hs hh.1 hh.2.1 hh.2.2 t ht
@@ -175,4 +175,4 @@ structure Certificate where
   coefficient : ℚ
   tree : Tree
 
-end DiskCovering.N27.Residual.ScalarRemainder
+end DiskCovering.N27.Lower.Residual.ScalarRemainder

@@ -5,8 +5,10 @@ public import DiskCovering.N24.Lower.B14.ActualLayers
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount B14
+namespace DiskCovering.N24.Lower.Minimality
+open DiskCovering.Proof (NoStrictCover)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N24.Lower.B14
 noncomputable section
 
 /-- Increase the cardinality budget while keeping every irredundant site and
@@ -51,4 +53,4 @@ theorem exclude_at_most_twenty_two {n : ℕ} (hn : n≤22) : NoStrictCover n com
   omega
 
 end
-end DiskCovering.N24.Minimality
+end DiskCovering.N24.Lower.Minimality

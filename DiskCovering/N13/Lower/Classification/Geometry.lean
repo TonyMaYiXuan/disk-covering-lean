@@ -8,10 +8,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.ActualLinks
 
 @[expose] public section
 
-namespace DiskCovering.N13.Reduction
+namespace DiskCovering.N13.Lower.Classification.Reduction
+open Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
+open Geometry.Basic (length length_nonneg length_sq length_vsub_triangle vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 
 abbrev limitQ : ℚ := 346645456927389644 / 10^18
 abbrev gapCapQ : ℚ := 1127 / 10000
@@ -19,19 +21,19 @@ abbrev chordCapQ : ℚ := 2440 / 10000
 
 set_option maxRecDepth 4096 in
 theorem owner_sine : (limitQ : ℝ) < Real.sin (Real.pi * (gapCapQ : ℝ)) :=
-  RadialStrictVoronoiCover.radius_lt_sin_of_check
+  Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check
     (upper := limitQ) (cap := gapCapQ) (lo := 34665 / 100000) (hi := 1)
     (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4096 in
 theorem chord_sine : ((2 * limitQ : ℚ) : ℝ) < (Real.sin (Real.pi * (chordCapQ : ℝ)) : ℝ) :=
-  RadialStrictVoronoiCover.radius_lt_sin_of_check
+  Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check
     (upper := 2 * limitQ) (cap := chordCapQ) (lo := 6933 / 10000) (hi := 1)
     (by decide +kernel) (by decide +kernel)
 
 theorem actual_arc_cap {R : ℝ} (D : RadialStrictVoronoiCover 13 R) (hR : R ≤ (limitQ : ℝ))
-    (i : Fin D.B) : D.arc i < (gapCapQ : ℝ) :=
-  D.arc_lt_of_radius_lt_sin (by norm_num [gapCapQ])
+    (i : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i < (gapCapQ : ℝ) :=
+  (Energy.Analytic.RadialStrictVoronoiCover.arc_lt_of_radius_lt_sin D) (by norm_num [gapCapQ])
     (D.rho_lt.trans ((lt_of_le_of_lt hR owner_sine))) i
 
 /-- Every strict competitor supplies a genuine irredundant diagram in one of the four families. -/
@@ -39,11 +41,11 @@ theorem families_of_cover {c : Fin 13 → Point} {r R : ℝ} (hc : covers 13 c r
     (hr : r < R) (hR : R ≤ (limitQ : ℝ)) :
     ∃ D : RadialStrictVoronoiCover 13 R, r < D.rho ∧
       (D.B = 9 ∨ D.B = 10 ∨ D.B = 11 ∨ D.B = 12) ∧
-      (∀ i : Fin D.B, D.arc i < (gapCapQ : ℝ)) := by
+      (∀ i : Fin D.B, (Energy.Analytic.RadialStrictVoronoiCover.arc D) i < (gapCapQ : ℝ)) := by
   have hhalf : R < 1 / 2 := hR.trans_lt (by norm_num [limitQ])
   obtain ⟨D, hD⟩ := reduce_strict_radial_voronoi_cover hc hr hhalf
   have hcap := actual_arc_cap D hR
-  have hlo := D.boundary_count_gt (k := 8) (by norm_num [gapCapQ]) hcap
+  have hlo := (Energy.Analytic.RadialStrictVoronoiCover.boundary_count_gt D (k := 8)) (by norm_num [gapCapQ]) hcap
     (by norm_num [gapCapQ])
   have hhi := D.boundary_count_lt_budget
   exact ⟨D, hD, by omega, hcap⟩
@@ -63,12 +65,12 @@ theorem radius_le_limit : radius ≤ (limitQ : ℝ) :=
 theorem actual_families {c : Fin 13 → Point} {r : ℝ} (hc : covers 13 c r) (hr : r < radius) :
     ∃ D : RadialStrictVoronoiCover 13 radius, r < D.rho ∧
       (D.B = 9 ∨ D.B = 10 ∨ D.B = 11 ∨ D.B = 12) ∧
-      (∀ i : Fin D.B, D.arc i < (gapCapQ : ℝ)) :=
+      (∀ i : Fin D.B, (Energy.Analytic.RadialStrictVoronoiCover.arc D) i < (gapCapQ : ℝ)) :=
   families_of_cover hc hr radius_le_limit
 
 theorem actual_face_count {R : ℝ} (D : RadialStrictVoronoiCover 13 R) :
     D.faces.card + D.B + 2 = 2 * D.m :=
-  BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
 
 /-- Four rods through a common center face yield the short-chord dichotomy in turns. -/
 theorem four_rod_cap {u v ρ : ℝ} {a w b : Point}
@@ -115,4 +117,4 @@ theorem direct_exclusion {u : ℝ} (h : u ≤ (chordCapQ : ℝ) ∨ 1-(chordCapQ
   · linarith
   · linarith
 
-end DiskCovering.N13.Reduction
+end DiskCovering.N13.Lower.Classification.Reduction

@@ -5,7 +5,7 @@ meta import DiskCovering.N23.Lower.Geometry.TrianglePriceCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N23.TrianglePrice
+namespace DiskCovering.N23.Lower.Geometry.TrianglePrice
 
 def nonuniformCert : Cert where
   p := (551567 / 1250000)
@@ -33,4 +33,4 @@ def preservedCert : Cert where
 
 theorem preserved_checked : preservedCert.check=true := by native_decide
 
-end DiskCovering.N23.TrianglePrice
+end DiskCovering.N23.Lower.Geometry.TrianglePrice

@@ -13,14 +13,16 @@ theorem supplies its other triangle, and the two actual triangles close
 one endpoint's full link.  The resulting true ear has at most one guard,
 contradicting the already established F/Q budget. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.AngleIncrement
-open PreparedCover
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.AngleIncrement
+open DiskCovering.N17.Lower.Classification.PreparedCover
 
 namespace B13SpanIndices
 
-open B13EarIndices
+open DiskCovering.N17.Lower.Classification.B13EarIndices
 
 theorem four_distinct : ∀ i : Fin 13,
     i.val≠next i.val ∧ i.val≠next (next i.val) ∧ i.val≠next (next (next i.val)) ∧
@@ -46,6 +48,8 @@ noncomputable section
 open scoped Classical
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -53,8 +57,8 @@ theorem thirteen_four_distinct (hB : G.boundary.count=13) (i : Fin G.boundary.co
     i≠G.next i ∧ i≠G.next (G.next i) ∧ i≠G.next (G.next (G.next i)) ∧
     G.next i≠G.next (G.next i) ∧ G.next i≠G.next (G.next (G.next i)) ∧
     G.next (G.next i)≠G.next (G.next (G.next i)) := by
-  have hn := B13SpanIndices.four_distinct ⟨i.val,by simpa only [hB] using i.isLt⟩
-  simp only [B13EarIndices.next] at hn
+  have hn := DiskCovering.N17.Lower.Classification.B13SpanIndices.four_distinct ⟨i.val,by simpa only [hB] using i.isLt⟩
+  simp only [DiskCovering.N17.Lower.Classification.B13EarIndices.next] at hn
   refine ⟨?_,?_,?_,?_,?_,?_⟩
   all_goals
     intro h
@@ -79,9 +83,9 @@ theorem thirteen_chord3_not_boundary (hB : G.boundary.count=13) (i : Fin G.bound
   intro hp
   have h := G.boundary_pair_oneNear i (G.next (G.next (G.next i)))
     (G.thirteen_four_distinct hB i).2.2.1 hp
-  have hn := B13SpanIndices.three_not_boundary ⟨i.val,by simpa only [hB] using i.isLt⟩
+  have hn := DiskCovering.N17.Lower.Classification.B13SpanIndices.three_not_boundary ⟨i.val,by simpa only [hB] using i.isLt⟩
   apply hn
-  simpa only [PreparedCover.next,Fin.val_mk,hB,B13EarIndices.next] using h
+  simpa only [PreparedCover.next,Fin.val_mk,hB,DiskCovering.N17.Lower.Classification.B13EarIndices.next] using h
 
 theorem outer_face_at_three_chord (hB : G.boundary.count=13)
     (i : Fin G.boundary.count) (f : G.Face)
@@ -120,25 +124,25 @@ theorem outer_face_at_three_chord (hB : G.boundary.count=13)
   have hki : k'.val≠i'.val := by
     intro he
     exact hik.1 (congrArg G.boundary.owner (Fin.ext he.symm))
-  have hkd : k'.val≠B13EarIndices.next (B13EarIndices.next (B13EarIndices.next i'.val)) := by
+  have hkd : k'.val≠DiskCovering.N17.Lower.Classification.B13EarIndices.next (DiskCovering.N17.Lower.Classification.B13EarIndices.next (DiskCovering.N17.Lower.Classification.B13EarIndices.next i'.val)) := by
     intro he
     have he' : k=d := Fin.ext (by simpa only [d,PreparedCover.next,Fin.val_mk,hB,
-      B13EarIndices.next,i',k'] using he)
+      DiskCovering.N17.Lower.Classification.B13EarIndices.next,i',k'] using he)
     exact hdk.1 (congrArg G.boundary.owner he'.symm)
-  have hmiddle := B13SpanIndices.three_common_neighbor i' k' hki hkd
+  have hmiddle := DiskCovering.N17.Lower.Classification.B13SpanIndices.three_common_neighbor i' k' hki hkd
     (by simpa only [hB,i',k'] using G.outer_edge_threeNear hB i k hik)
-    (by simpa only [hB,d,PreparedCover.next,Fin.val_mk,B13EarIndices.next,i',k'] using
+    (by simpa only [hB,d,PreparedCover.next,Fin.val_mk,DiskCovering.N17.Lower.Classification.B13EarIndices.next,i',k'] using
       G.outer_edge_threeNear hB d k hdk)
   have heq : f.val={G.boundary.owner i,G.boundary.owner d,v} := by
     simpa only [f.linkTriangle_vertices] using hs.2.2.2
   rcases hmiddle with hm | hm
   · have hkm : k=G.next i := Fin.ext (by
-      simpa only [PreparedCover.next,Fin.val_mk,hB,B13EarIndices.next,i',k'] using hm)
+      simpa only [PreparedCover.next,Fin.val_mk,hB,DiskCovering.N17.Lower.Classification.B13EarIndices.next,i',k'] using hm)
     left
     rw [heq,←hk,hkm]
     exact congrArg (insert (G.boundary.owner i)) (Finset.pair_comm _ _)
   · have hkm : k=G.next (G.next i) := Fin.ext (by
-      simpa only [PreparedCover.next,Fin.val_mk,hB,B13EarIndices.next,i',k'] using hm)
+      simpa only [PreparedCover.next,Fin.val_mk,hB,DiskCovering.N17.Lower.Classification.B13EarIndices.next,i',k'] using hm)
     right
     rw [heq,←hk,hkm]
     exact congrArg (insert (G.boundary.owner i)) (Finset.pair_comm _ _)
@@ -259,4 +263,4 @@ theorem thirteen_outer_edge_twoNear (hB : G.boundary.count=13)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

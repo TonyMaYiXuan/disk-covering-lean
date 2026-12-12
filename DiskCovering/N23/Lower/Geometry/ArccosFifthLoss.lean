@@ -7,13 +7,13 @@ public import DiskCovering.N23.Lower.Geometry.ArcsinFifthLower
 /-! A reusable complementary half-angle estimate. Any proved lower
 bound on its sine square may be supplied, without a numerical angle
 grid or a hypothesis about a local stationary point. -/
-namespace DiskCovering.N23.Geometry.ArccosFifthLoss
+namespace DiskCovering.N23.Lower.Geometry.ArccosFifthLoss
 
 noncomputable section
 
 theorem angle_bound {c x : ℝ} (hc : c∈Set.Icc (-1 : ℝ) 1)
     (hx0 : 0≤x) (hx2 : x^2≤(1+c)/2) :
-    Real.arccos c/(2*Real.pi)≤1/2-ArcsinFifthLower.poly x/Real.pi := by
+    Real.arccos c/(2*Real.pi)≤1/2-DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly x/Real.pi := by
   let δ:=(Real.pi-Real.arccos c)/2
   have hδ0 : 0≤δ:=by dsimp only [δ];linarith only [Real.arccos_le_pi c]
   have hδhi : δ≤Real.pi/2:=by dsimp only [δ];linarith only [Real.arccos_nonneg c]
@@ -30,8 +30,8 @@ theorem angle_bound {c x : ℝ} (hc : c∈Set.Icc (-1 : ℝ) 1)
   have hx1 : x≤1:=hxs.trans (Real.sin_le_one _)
   have hangle:=Real.arcsin_le_arcsin hxs
   rw [Real.arcsin_sin (by linarith only [hδ0,Real.pi_pos]) hδhi] at hangle
-  have hpoly : ArcsinFifthLower.poly x≤δ:=
-    (ArcsinFifthLower.poly_le_arcsin ⟨hx0,hx1⟩).trans hangle
+  have hpoly : DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly x≤δ:=
+    (DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly_le_arcsin ⟨hx0,hx1⟩).trans hangle
   have hdiv:=div_le_div_of_nonneg_right hpoly Real.pi_pos.le
   have hid : Real.arccos c/(2*Real.pi)=1/2-δ/Real.pi := by
     dsimp only [δ]
@@ -41,4 +41,4 @@ theorem angle_bound {c x : ℝ} (hc : c∈Set.Icc (-1 : ℝ) 1)
   linarith only [hdiv]
 
 end
-end DiskCovering.N23.Geometry.ArccosFifthLoss
+end DiskCovering.N23.Lower.Geometry.ArccosFifthLoss

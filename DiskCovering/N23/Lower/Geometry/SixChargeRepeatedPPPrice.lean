@@ -11,26 +11,27 @@ Each whole patch keeps its joint chord envelope and its opposite
 max-paired raw arcs. A single supporting plane at two fixed radial
 anchors suffices; no angular or configuration subdivision is used.
 -/
-namespace DiskCovering.N23.Geometry.SixChargeRepeatedPPPrice
+namespace DiskCovering.N23.Lower.Geometry.SixChargeRepeatedPPPrice
+open Root (U gapCap)
 
-open SupportCapacity EarJointEnvelope
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 
-abbrev Certificate:=EarJointPriceCertificate.Certificate
+abbrev Certificate:=DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.Certificate
 
 def normalSlope (d : Certificate) : ℚ :=
-  (EarPriceCertificate.negativeSlope d.left).lo
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.left).lo
 def leftSlope (d : Certificate) : ℚ :=
-  (EarJointPriceCertificate.negativeLeft d).lo
+  (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d).lo
 def rightSlope (d : Certificate) : ℚ :=
-  (EarJointPriceCertificate.negativeRight d).lo
+  (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d).lo
 def normalValue (d : Certificate) : ℚ :=
-  d.left.value-d.left.eta*d.left.phase+(EarPriceCertificate.phaseError d.left).hi
+  d.left.value-d.left.eta*d.left.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError d.left).hi
 
 def constantTerm (d : Certificate) : ℚ :=
-  2*normalValue d+2*EarJointPriceCertificate.upperValue d+
-    2*((EarPriceCertificate.negativeSlope d.left).hi+
-      (EarJointPriceCertificate.negativeLeft d).hi)*d.left.anchor+
-    2*(EarJointPriceCertificate.negativeRight d).hi*d.right.anchor
+  2*normalValue d+2*DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.upperValue d+
+    2*((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.left).hi+
+      (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d).hi)*d.left.anchor+
+    2*(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d).hi*d.right.anchor
 
 def limit : ℚ := 499/500
 
@@ -44,10 +45,10 @@ def Facts (d : Certificate) : Prop :=
 
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts;infer_instance
 
-def check (d : Certificate) : Bool := EarJointPriceCertificate.check d && decide (Facts d)
+def check (d : Certificate) : Bool := DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    EarJointPriceCertificate.check d=true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1,of_decide_eq_true h.2⟩
@@ -75,13 +76,13 @@ theorem supporting_plane {d : Certificate} (h : check d=true)
       ((normalSlope d : ℝ)+(leftSlope d : ℝ)/3)*(x+y)-
       ((2/3 : ℝ)*(leftSlope d : ℝ))*(u+v)-2*(rightSlope d : ℝ)*z := by
   obtain ⟨hc,hkind,hη,hL,_⟩:=check_parts h
-  have hleft:=(EarJointPriceCertificate.check_facts hc).1
-  have hnx:=EarPriceCertificate.linear_envelope hleft hx
-  have hny:=EarPriceCertificate.linear_envelope hleft hy
-  have hp:=EarJointPriceCertificate.linear_joint hc
-    (EarMixedPriceCertificate.max_physical hx hu) hz
-  have hq:=EarJointPriceCertificate.linear_joint hc
-    (EarMixedPriceCertificate.max_physical hy hv) hz
+  have hleft:=(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hc).1
+  have hnx:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hleft hx
+  have hny:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hleft hy
+  have hp:=DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.linear_joint hc
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hx hu) hz
+  have hq:=DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.linear_joint hc
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hy hv) hz
   have hLR : (0 : ℝ)≤(leftSlope d : ℝ):=by exact_mod_cast hL
   have hmx:=mul_le_mul_of_nonneg_left (max_third x u) hLR
   have hmy:=mul_le_mul_of_nonneg_left (max_third y v) hLR
@@ -136,4 +137,4 @@ theorem strict {d : Certificate} (h : check d=true)
   (sound h hx hy hu hv hz hresource).trans_lt (by norm_num [limit])
 
 end
-end DiskCovering.N23.Geometry.SixChargeRepeatedPPPrice
+end DiskCovering.N23.Lower.Geometry.SixChargeRepeatedPPPrice

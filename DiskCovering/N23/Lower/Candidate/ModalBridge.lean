@@ -1,19 +1,20 @@
 module
 
-public import DiskCovering.N23.Lower.NativeBridge
+public import DiskCovering.N23.Lower.Exact.NativeBridge
 public import DiskCovering.N23.Lower.Candidate.Modal
 public import DiskCovering.Energy.Simplex.SimplexBernstein
 public import DiskCovering.Exact.Matrix.RationalLDL
 
 @[expose] public section
 
-namespace DiskCovering.N23.Candidate.ModalBridge
+namespace DiskCovering.N23.Lower.Candidate.ModalBridge
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators Matrix
 open DiskCovering.N23.Lower.NativeKernel
-open DiskCovering.N23.Lower.NativeBridge
-open DiskCovering.N23.Candidate.Modal
-open DiskCovering.SimplexBernstein
+open DiskCovering.N23.Lower.Exact.NativeBridge
+open DiskCovering.N23.Lower.Candidate.Modal
+open Energy.Simplex.SimplexBernstein
 
 abbrev Index := SimplexIndex Angle 6
 
@@ -40,22 +41,22 @@ private theorem getD_setIfInBounds {α : Type} (a : Array α) (k j : ℕ) (v d :
 
 private theorem ldl_run_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : ℚ) (hc : c ≠ 0)
     (k : ℕ) :
-    (RationalLDL.run (c • A) k).lower = (RationalLDL.run A k).lower ∧
-    (RationalLDL.run (c • A) k).pivots = fun i => c * (RationalLDL.run A k).pivots i := by
+    (Exact.Matrix.RationalLDL.run (c • A) k).lower = (Exact.Matrix.RationalLDL.run A k).lower ∧
+    (Exact.Matrix.RationalLDL.run (c • A) k).pivots = fun i => c * (Exact.Matrix.RationalLDL.run A k).pivots i := by
   induction k with
   | zero =>
     constructor
     · rfl
-    · funext i; simp [RationalLDL.run, RationalLDL.initial]
+    · funext i; simp [Exact.Matrix.RationalLDL.run, Exact.Matrix.RationalLDL.initial]
   | succ k ih =>
     rcases ih with ⟨hL, hP⟩
-    unfold RationalLDL.run
+    unfold Exact.Matrix.RationalLDL.run
     by_cases hk : k < n
     · simp only [hk, ↓reduceDIte]
-      have hpiv : (RationalLDL.step (c • A) (RationalLDL.run (c • A) k) ⟨k, hk⟩).pivots =
-          fun i => c * (RationalLDL.step A (RationalLDL.run A k) ⟨k, hk⟩).pivots i := by
+      have hpiv : (Exact.Matrix.RationalLDL.step (c • A) (Exact.Matrix.RationalLDL.run (c • A) k) ⟨k, hk⟩).pivots =
+          fun i => c * (Exact.Matrix.RationalLDL.step A (Exact.Matrix.RationalLDL.run A k) ⟨k, hk⟩).pivots i := by
         funext i
-        simp only [RationalLDL.step, Function.update, hL, hP]
+        simp only [Exact.Matrix.RationalLDL.step, Function.update, hL, hP]
         split_ifs with hik
         · subst hik
           simp only [Matrix.smul_apply, smul_eq_mul]
@@ -65,20 +66,20 @@ private theorem ldl_run_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : �
           intro j _
           split_ifs <;> ring
         · rfl
-      have hlow : (RationalLDL.step (c • A) (RationalLDL.run (c • A) k) ⟨k, hk⟩).lower =
-          (RationalLDL.step A (RationalLDL.run A k) ⟨k, hk⟩).lower := by
+      have hlow : (Exact.Matrix.RationalLDL.step (c • A) (Exact.Matrix.RationalLDL.run (c • A) k) ⟨k, hk⟩).lower =
+          (Exact.Matrix.RationalLDL.step A (Exact.Matrix.RationalLDL.run A k) ⟨k, hk⟩).lower := by
         ext i j
-        simp only [RationalLDL.step, hL, hP]
+        simp only [Exact.Matrix.RationalLDL.step, hL, hP]
         split_ifs with hjk hik hki
         · rfl
         · simp only [Matrix.smul_apply, smul_eq_mul]
           have hnum : c * A i ⟨k, hk⟩ - ∑ m : Fin n,
-              (if m.val < k then (RationalLDL.run A k).lower i m *
-                (RationalLDL.run A k).lower ⟨k, hk⟩ m * (c * (RationalLDL.run A k).pivots m)
+              (if m.val < k then (Exact.Matrix.RationalLDL.run A k).lower i m *
+                (Exact.Matrix.RationalLDL.run A k).lower ⟨k, hk⟩ m * (c * (Exact.Matrix.RationalLDL.run A k).pivots m)
               else 0) =
               c * (A i ⟨k, hk⟩ - ∑ m : Fin n,
-                (if m.val < k then (RationalLDL.run A k).lower i m *
-                  (RationalLDL.run A k).lower ⟨k, hk⟩ m * (RationalLDL.run A k).pivots m
+                (if m.val < k then (Exact.Matrix.RationalLDL.run A k).lower i m *
+                  (Exact.Matrix.RationalLDL.run A k).lower ⟨k, hk⟩ m * (Exact.Matrix.RationalLDL.run A k).pivots m
                 else 0)) := by
             rw [mul_sub, Finset.mul_sum]
             congr 1
@@ -86,12 +87,12 @@ private theorem ldl_run_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : �
             intro m _
             split_ifs <;> ring
           have hden : c * A ⟨k, hk⟩ ⟨k, hk⟩ - ∑ m : Fin n,
-              (if m.val < k then (RationalLDL.run A k).lower ⟨k, hk⟩ m *
-                (RationalLDL.run A k).lower ⟨k, hk⟩ m * (c * (RationalLDL.run A k).pivots m)
+              (if m.val < k then (Exact.Matrix.RationalLDL.run A k).lower ⟨k, hk⟩ m *
+                (Exact.Matrix.RationalLDL.run A k).lower ⟨k, hk⟩ m * (c * (Exact.Matrix.RationalLDL.run A k).pivots m)
               else 0) =
               c * (A ⟨k, hk⟩ ⟨k, hk⟩ - ∑ m : Fin n,
-                (if m.val < k then (RationalLDL.run A k).lower ⟨k, hk⟩ m *
-                  (RationalLDL.run A k).lower ⟨k, hk⟩ m * (RationalLDL.run A k).pivots m
+                (if m.val < k then (Exact.Matrix.RationalLDL.run A k).lower ⟨k, hk⟩ m *
+                  (Exact.Matrix.RationalLDL.run A k).lower ⟨k, hk⟩ m * (Exact.Matrix.RationalLDL.run A k).pivots m
                 else 0)) := by
             rw [mul_sub, Finset.mul_sum]
             congr 1
@@ -106,18 +107,18 @@ private theorem ldl_run_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : �
       exact ⟨hL, hP⟩
 
 private theorem ldl_check_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : ℚ) (hc : 0 < c) :
-    RationalLDL.check (c • A) = RationalLDL.check A := by
+    Exact.Matrix.RationalLDL.check (c • A) = Exact.Matrix.RationalLDL.check A := by
   have hcne : c ≠ 0 := ne_of_gt hc
   obtain ⟨hL, hP⟩ := ldl_run_scale A c hcne n
   rw [Bool.eq_iff_iff]
-  unfold RationalLDL.check RationalLDL.final
-  simp only [Bool.and_eq_true, FiniteMatrixCertificate.unitLowerCheck_eq_true_iff,
-    FiniteMatrixCertificate.matrixEqb_eq_true_iff, FiniteMatrixCertificate.allFin_eq_true_iff,
+  unfold Exact.Matrix.RationalLDL.check Exact.Matrix.RationalLDL.final
+  simp only [Bool.and_eq_true, Exact.Matrix.FiniteMatrixCertificate.unitLowerCheck_eq_true_iff,
+    Exact.Matrix.FiniteMatrixCertificate.matrixEqb_eq_true_iff, Exact.Matrix.FiniteMatrixCertificate.allFin_eq_true_iff,
     hL, hP]
-  have hdiag : (RationalLDL.run A n).lower * Matrix.diagonal (fun i => c * (RationalLDL.run A n).pivots i) *
-      (RationalLDL.run A n).lower.transpose =
-      c • ((RationalLDL.run A n).lower * Matrix.diagonal (RationalLDL.run A n).pivots *
-        (RationalLDL.run A n).lower.transpose) := by
+  have hdiag : (Exact.Matrix.RationalLDL.run A n).lower * Matrix.diagonal (fun i => c * (Exact.Matrix.RationalLDL.run A n).pivots i) *
+      (Exact.Matrix.RationalLDL.run A n).lower.transpose =
+      c • ((Exact.Matrix.RationalLDL.run A n).lower * Matrix.diagonal (Exact.Matrix.RationalLDL.run A n).pivots *
+        (Exact.Matrix.RationalLDL.run A n).lower.transpose) := by
     ext i j
     simp only [Matrix.smul_apply, smul_eq_mul]
     rw [Matrix.mul_apply, Matrix.mul_apply, Finset.mul_sum]
@@ -126,10 +127,10 @@ private theorem ldl_check_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : 
     simp only [Matrix.mul_diagonal, Matrix.transpose_apply]
     ring
   rw [hdiag]
-  have hmat : (c • A = c • ((RationalLDL.run A n).lower * Matrix.diagonal (RationalLDL.run A n).pivots *
-      (RationalLDL.run A n).lower.transpose)) ↔
-      (A = (RationalLDL.run A n).lower * Matrix.diagonal (RationalLDL.run A n).pivots *
-        (RationalLDL.run A n).lower.transpose) := by
+  have hmat : (c • A = c • ((Exact.Matrix.RationalLDL.run A n).lower * Matrix.diagonal (Exact.Matrix.RationalLDL.run A n).pivots *
+      (Exact.Matrix.RationalLDL.run A n).lower.transpose)) ↔
+      (A = (Exact.Matrix.RationalLDL.run A n).lower * Matrix.diagonal (Exact.Matrix.RationalLDL.run A n).pivots *
+        (Exact.Matrix.RationalLDL.run A n).lower.transpose) := by
     constructor
     · intro h
       ext i j
@@ -137,8 +138,8 @@ private theorem ldl_check_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : 
       simp only [Matrix.smul_apply, smul_eq_mul] at hij
       exact mul_left_cancel₀ hcne hij
     · intro h; exact congrArg (c • ·) h
-  have hpos : (∀ i : Fin n, 0 < c * (RationalLDL.run A n).pivots i) ↔
-      (∀ i : Fin n, 0 < (RationalLDL.run A n).pivots i) := by
+  have hpos : (∀ i : Fin n, 0 < c * (Exact.Matrix.RationalLDL.run A n).pivots i) ↔
+      (∀ i : Fin n, 0 < (Exact.Matrix.RationalLDL.run A n).pivots i) := by
     constructor
     · intro h i
       exact pos_of_mul_pos_right (h i) (le_of_lt hc)
@@ -147,13 +148,13 @@ private theorem ldl_check_scale {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (c : 
   rw [hmat, hpos]
 
 private theorem ldl_run_succ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (m : ℕ) :
-    RationalLDL.run A (m + 1) =
-      if hm : m < n then RationalLDL.step A (RationalLDL.run A m) ⟨m, hm⟩
-      else RationalLDL.run A m := rfl
+    Exact.Matrix.RationalLDL.run A (m + 1) =
+      if hm : m < n then Exact.Matrix.RationalLDL.step A (Exact.Matrix.RationalLDL.run A m) ⟨m, hm⟩
+      else Exact.Matrix.RationalLDL.run A m := rfl
 
 private theorem ldl_run_stable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k m : ℕ) (hkm : k ≤ m) :
-    (∀ i j : Fin n, j.val < k → (RationalLDL.run A m).lower i j = (RationalLDL.run A k).lower i j) ∧
-    (∀ j : Fin n, j.val < k → (RationalLDL.run A m).pivots j = (RationalLDL.run A k).pivots j) := by
+    (∀ i j : Fin n, j.val < k → (Exact.Matrix.RationalLDL.run A m).lower i j = (Exact.Matrix.RationalLDL.run A k).lower i j) ∧
+    (∀ j : Fin n, j.val < k → (Exact.Matrix.RationalLDL.run A m).pivots j = (Exact.Matrix.RationalLDL.run A k).pivots j) := by
   induction m with
   | zero =>
     have hk0 : k = 0 := by omega
@@ -170,31 +171,31 @@ private theorem ldl_run_stable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k m :
         constructor
         · intro i j hj
           have hjm : j ≠ ⟨m, hm⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
-          simp only [RationalLDL.step, hjm, ↓reduceIte]
+          simp only [Exact.Matrix.RationalLDL.step, hjm, ↓reduceIte]
           exact hL i j hj
         · intro j hj
           have hjm : j ≠ ⟨m, hm⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
-          simp only [RationalLDL.step, Function.update, hjm, ↓reduceDIte]
+          simp only [Exact.Matrix.RationalLDL.step, Function.update, hjm, ↓reduceDIte]
           exact hP j hj
       · simp only [hm, ↓reduceDIte]
         exact ⟨hL, hP⟩
 
 private theorem ldl_run_unitLower {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k : ℕ) :
-    FiniteMatrixCertificate.UnitLower (RationalLDL.run A k).lower := by
+    Exact.Matrix.FiniteMatrixCertificate.UnitLower (Exact.Matrix.RationalLDL.run A k).lower := by
   induction k with
   | zero =>
-    refine ⟨fun i => by simp [RationalLDL.run, RationalLDL.initial],
-      fun i j hij => by simp [RationalLDL.run, RationalLDL.initial, ne_of_lt hij]⟩
+    refine ⟨fun i => by simp [Exact.Matrix.RationalLDL.run, Exact.Matrix.RationalLDL.initial],
+      fun i j hij => by simp [Exact.Matrix.RationalLDL.run, Exact.Matrix.RationalLDL.initial, ne_of_lt hij]⟩
   | succ k ih =>
     rw [ldl_run_succ]
     by_cases hk : k < n
     · simp only [hk, ↓reduceDIte]
       refine ⟨fun i => ?_, fun i j hij => ?_⟩
-      · simp only [RationalLDL.step]
+      · simp only [Exact.Matrix.RationalLDL.step]
         split_ifs with h1
         · rfl
         · exact ih.1 i
-      · simp only [RationalLDL.step]
+      · simp only [Exact.Matrix.RationalLDL.step]
         split_ifs with h1 h2 h3
         · subst h1; subst h2; exact absurd hij (lt_irrefl _)
         · subst h1; exact absurd (lt_trans hij h3) (lt_irrefl _)
@@ -205,18 +206,18 @@ private theorem ldl_run_unitLower {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k 
 
 private theorem ldl_symm_factor_of_pivots_ne_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)
     (hsym : ∀ i j, A i j = A j i)
-    (hpiv : ∀ k : Fin n, (RationalLDL.final A).pivots k ≠ 0) :
-    A = (RationalLDL.final A).lower * Matrix.diagonal (RationalLDL.final A).pivots *
-      (RationalLDL.final A).lower.transpose := by
-  unfold RationalLDL.final at hpiv ⊢
+    (hpiv : ∀ k : Fin n, (Exact.Matrix.RationalLDL.final A).pivots k ≠ 0) :
+    A = (Exact.Matrix.RationalLDL.final A).lower * Matrix.diagonal (Exact.Matrix.RationalLDL.final A).pivots *
+      (Exact.Matrix.RationalLDL.final A).lower.transpose := by
+  unfold Exact.Matrix.RationalLDL.final at hpiv ⊢
   have hunit := ldl_run_unitLower A n
   ext i j
   rw [Matrix.mul_apply]
   simp only [Matrix.mul_diagonal, Matrix.transpose_apply]
   -- Prove for j ≤ i first, then use symmetry
   suffices hle : ∀ r c : Fin n, c.val ≤ r.val →
-      A r c = ∑ m : Fin n, (RationalLDL.run A n).lower r m *
-        (RationalLDL.run A n).pivots m * (RationalLDL.run A n).lower c m by
+      A r c = ∑ m : Fin n, (Exact.Matrix.RationalLDL.run A n).lower r m *
+        (Exact.Matrix.RationalLDL.run A n).pivots m * (Exact.Matrix.RationalLDL.run A n).lower c m by
     by_cases hji : j.val ≤ i.val
     · exact hle i j hji
     · rw [hsym i j, hle j i (by omega)]
@@ -224,19 +225,19 @@ private theorem ldl_symm_factor_of_pivots_ne_zero {n : ℕ} (A : Matrix (Fin n) 
       intro m _
       ring
   intro r c hcr
-  have hlt_split : (∑ m : Fin n, (RationalLDL.run A n).lower r m *
-      (RationalLDL.run A n).pivots m * (RationalLDL.run A n).lower c m) =
+  have hlt_split : (∑ m : Fin n, (Exact.Matrix.RationalLDL.run A n).lower r m *
+      (Exact.Matrix.RationalLDL.run A n).pivots m * (Exact.Matrix.RationalLDL.run A n).lower c m) =
       (∑ m : Fin n, if m.val < c.val then
-        (RationalLDL.run A n).lower r m * (RationalLDL.run A n).lower c m *
-          (RationalLDL.run A n).pivots m else 0) +
-      (RationalLDL.run A n).lower r c * (RationalLDL.run A n).pivots c := by
+        (Exact.Matrix.RationalLDL.run A n).lower r m * (Exact.Matrix.RationalLDL.run A n).lower c m *
+          (Exact.Matrix.RationalLDL.run A n).pivots m else 0) +
+      (Exact.Matrix.RationalLDL.run A n).lower r c * (Exact.Matrix.RationalLDL.run A n).pivots c := by
     have hterm : ∀ m : Fin n,
-        (RationalLDL.run A n).lower r m * (RationalLDL.run A n).pivots m *
-          (RationalLDL.run A n).lower c m =
+        (Exact.Matrix.RationalLDL.run A n).lower r m * (Exact.Matrix.RationalLDL.run A n).pivots m *
+          (Exact.Matrix.RationalLDL.run A n).lower c m =
         (if m.val < c.val then
-          (RationalLDL.run A n).lower r m * (RationalLDL.run A n).lower c m *
-            (RationalLDL.run A n).pivots m else 0) +
-        (if m = c then (RationalLDL.run A n).lower r c * (RationalLDL.run A n).pivots c else 0) := by
+          (Exact.Matrix.RationalLDL.run A n).lower r m * (Exact.Matrix.RationalLDL.run A n).lower c m *
+            (Exact.Matrix.RationalLDL.run A n).pivots m else 0) +
+        (if m = c then (Exact.Matrix.RationalLDL.run A n).lower r c * (Exact.Matrix.RationalLDL.run A n).pivots c else 0) := by
       intro m
       by_cases hmc : m = c
       · subst hmc
@@ -251,44 +252,44 @@ private theorem ldl_symm_factor_of_pivots_ne_zero {n : ℕ} (A : Matrix (Fin n) 
   have hstab := ldl_run_stable A c.val n (le_of_lt c.isLt)
   have hstab1 := ldl_run_stable A (c.val + 1) n c.isLt
   have hsum_eq : (∑ m : Fin n, if m.val < c.val then
-      (RationalLDL.run A n).lower r m * (RationalLDL.run A n).lower c m *
-        (RationalLDL.run A n).pivots m else 0) =
+      (Exact.Matrix.RationalLDL.run A n).lower r m * (Exact.Matrix.RationalLDL.run A n).lower c m *
+        (Exact.Matrix.RationalLDL.run A n).pivots m else 0) =
       ∑ m : Fin n, if m.val < c.val then
-        (RationalLDL.run A c.val).lower r m * (RationalLDL.run A c.val).lower c m *
-          (RationalLDL.run A c.val).pivots m else 0 := by
+        (Exact.Matrix.RationalLDL.run A c.val).lower r m * (Exact.Matrix.RationalLDL.run A c.val).lower c m *
+          (Exact.Matrix.RationalLDL.run A c.val).pivots m else 0 := by
     apply Finset.sum_congr rfl
     intro m _
     split_ifs with hmc
     · rw [hstab.1 r m hmc, hstab.1 c m hmc, hstab.2 m hmc]
     · rfl
   have hfc : (⟨c.val, c.isLt⟩ : Fin n) = c := Fin.eta c c.isLt
-  have hp_c : (RationalLDL.run A n).pivots c =
+  have hp_c : (Exact.Matrix.RationalLDL.run A n).pivots c =
       A c c - ∑ m : Fin n, if m.val < c.val then
-        (RationalLDL.run A c.val).lower c m * (RationalLDL.run A c.val).lower c m *
-          (RationalLDL.run A c.val).pivots m else 0 := by
+        (Exact.Matrix.RationalLDL.run A c.val).lower c m * (Exact.Matrix.RationalLDL.run A c.val).lower c m *
+          (Exact.Matrix.RationalLDL.run A c.val).pivots m else 0 := by
     rw [hstab1.2 c (Nat.lt_succ_self _), ldl_run_succ]
-    simp only [c.isLt, ↓reduceDIte, RationalLDL.step, hfc, Function.update_self]
+    simp only [c.isLt, ↓reduceDIte, Exact.Matrix.RationalLDL.step, hfc, Function.update_self]
   rw [hsum_eq]
   by_cases hrc : r = c
   · subst hrc
     rw [hunit.1 r, one_mul, hp_c]
     ring
   · have hgt : c < r := lt_of_le_of_ne hcr (Ne.symm hrc)
-    have hL_rc : (RationalLDL.run A n).lower r c =
+    have hL_rc : (Exact.Matrix.RationalLDL.run A n).lower r c =
         (A r c - ∑ m : Fin n, if m.val < c.val then
-          (RationalLDL.run A c.val).lower r m * (RationalLDL.run A c.val).lower c m *
-            (RationalLDL.run A c.val).pivots m else 0) / (RationalLDL.run A n).pivots c := by
+          (Exact.Matrix.RationalLDL.run A c.val).lower r m * (Exact.Matrix.RationalLDL.run A c.val).lower c m *
+            (Exact.Matrix.RationalLDL.run A c.val).pivots m else 0) / (Exact.Matrix.RationalLDL.run A n).pivots c := by
       rw [hstab1.1 r c (Nat.lt_succ_self _), hp_c, ldl_run_succ]
-      simp only [c.isLt, ↓reduceDIte, RationalLDL.step, hfc, hrc, hgt, ↓reduceIte]
+      simp only [c.isLt, ↓reduceDIte, Exact.Matrix.RationalLDL.step, hfc, hrc, hgt, ↓reduceIte]
     rw [hL_rc, div_mul_cancel₀ _ (hpiv c)]
     ring
 
 private theorem ldl_check_iff_pivots_pos {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)
     (hsym : ∀ i j, A i j = A j i) :
-    RationalLDL.check A = true ↔ ∀ k : Fin n, 0 < (RationalLDL.final A).pivots k := by
-  unfold RationalLDL.check
-  simp only [Bool.and_eq_true, FiniteMatrixCertificate.unitLowerCheck_eq_true_iff,
-    FiniteMatrixCertificate.matrixEqb_eq_true_iff, FiniteMatrixCertificate.allFin_eq_true_iff]
+    Exact.Matrix.RationalLDL.check A = true ↔ ∀ k : Fin n, 0 < (Exact.Matrix.RationalLDL.final A).pivots k := by
+  unfold Exact.Matrix.RationalLDL.check
+  simp only [Bool.and_eq_true, Exact.Matrix.FiniteMatrixCertificate.unitLowerCheck_eq_true_iff,
+    Exact.Matrix.FiniteMatrixCertificate.matrixEqb_eq_true_iff, Exact.Matrix.FiniteMatrixCertificate.allFin_eq_true_iff]
   constructor
   · intro h; exact h.2
   · intro hp
@@ -297,20 +298,20 @@ private theorem ldl_check_iff_pivots_pos {n : ℕ} (A : Matrix (Fin n) (Fin n) �
 
 private def schurQ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k : ℕ) (i j : Fin n) : ℚ :=
   A i j - ∑ m : Fin n, if m.val < k then
-    (RationalLDL.run A k).lower i m * (RationalLDL.run A k).lower j m *
-      (RationalLDL.run A k).pivots m else 0
+    (Exact.Matrix.RationalLDL.run A k).lower i m * (Exact.Matrix.RationalLDL.run A k).lower j m *
+      (Exact.Matrix.RationalLDL.run A k).pivots m else 0
 
 private theorem schurQ_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (i j : Fin n) :
     schurQ A 0 i j = A i j := by
   simp [schurQ]
 
 private theorem schurQ_diag_eq_pivot {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k : Fin n) :
-    schurQ A k.val k k = (RationalLDL.final A).pivots k := by
-  unfold RationalLDL.final
+    schurQ A k.val k k = (Exact.Matrix.RationalLDL.final A).pivots k := by
+  unfold Exact.Matrix.RationalLDL.final
   have hstab := ldl_run_stable A (k.val + 1) n k.isLt
   have hfk : (⟨k.val, k.isLt⟩ : Fin n) = k := Fin.eta k k.isLt
   rw [hstab.2 k (Nat.lt_succ_self _), ldl_run_succ]
-  simp only [k.isLt, ↓reduceDIte, RationalLDL.step, hfk, Function.update_self]
+  simp only [k.isLt, ↓reduceDIte, Exact.Matrix.RationalLDL.step, hfk, Function.update_self]
   rfl
 
 private theorem schurQ_succ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k : Fin n)
@@ -322,14 +323,14 @@ private theorem schurQ_succ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k : Fin 
   have hfk : (⟨k.val, k.isLt⟩ : Fin n) = k := Fin.eta k k.isLt
   have hsplit : ∀ m : Fin n,
       (if m.val < k.val + 1 then
-        (RationalLDL.run A (k.val + 1)).lower i m * (RationalLDL.run A (k.val + 1)).lower j m *
-          (RationalLDL.run A (k.val + 1)).pivots m else 0) =
+        (Exact.Matrix.RationalLDL.run A (k.val + 1)).lower i m * (Exact.Matrix.RationalLDL.run A (k.val + 1)).lower j m *
+          (Exact.Matrix.RationalLDL.run A (k.val + 1)).pivots m else 0) =
       (if m.val < k.val then
-        (RationalLDL.run A k.val).lower i m * (RationalLDL.run A k.val).lower j m *
-          (RationalLDL.run A k.val).pivots m else 0) +
+        (Exact.Matrix.RationalLDL.run A k.val).lower i m * (Exact.Matrix.RationalLDL.run A k.val).lower j m *
+          (Exact.Matrix.RationalLDL.run A k.val).pivots m else 0) +
       (if m = k then
-        (RationalLDL.run A (k.val + 1)).lower i k * (RationalLDL.run A (k.val + 1)).lower j k *
-          (RationalLDL.run A (k.val + 1)).pivots k else 0) := by
+        (Exact.Matrix.RationalLDL.run A (k.val + 1)).lower i k * (Exact.Matrix.RationalLDL.run A (k.val + 1)).lower j k *
+          (Exact.Matrix.RationalLDL.run A (k.val + 1)).pivots k else 0) := by
     intro m
     by_cases hmk : m = k
     · subst hmk
@@ -346,30 +347,30 @@ private theorem schurQ_succ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (k : Fin 
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   have hki : i ≠ k := fun h => by subst h; exact Nat.lt_irrefl _ hi
   have hkj : j ≠ k := fun h => by subst h; exact Nat.lt_irrefl _ hj
-  have hp : (RationalLDL.run A (k.val + 1)).pivots k =
+  have hp : (Exact.Matrix.RationalLDL.run A (k.val + 1)).pivots k =
       A k k - ∑ m : Fin n, if m.val < k.val then
-        (RationalLDL.run A k.val).lower k m * (RationalLDL.run A k.val).lower k m *
-          (RationalLDL.run A k.val).pivots m else 0 := by
+        (Exact.Matrix.RationalLDL.run A k.val).lower k m * (Exact.Matrix.RationalLDL.run A k.val).lower k m *
+          (Exact.Matrix.RationalLDL.run A k.val).pivots m else 0 := by
     rw [ldl_run_succ]
-    simp only [k.isLt, ↓reduceDIte, RationalLDL.step, hfk, Function.update_self]
-  have hLi : (RationalLDL.run A (k.val + 1)).lower i k =
+    simp only [k.isLt, ↓reduceDIte, Exact.Matrix.RationalLDL.step, hfk, Function.update_self]
+  have hLi : (Exact.Matrix.RationalLDL.run A (k.val + 1)).lower i k =
       (A i k - ∑ m : Fin n, if m.val < k.val then
-        (RationalLDL.run A k.val).lower i m * (RationalLDL.run A k.val).lower k m *
-          (RationalLDL.run A k.val).pivots m else 0) / (RationalLDL.run A (k.val + 1)).pivots k := by
+        (Exact.Matrix.RationalLDL.run A k.val).lower i m * (Exact.Matrix.RationalLDL.run A k.val).lower k m *
+          (Exact.Matrix.RationalLDL.run A k.val).pivots m else 0) / (Exact.Matrix.RationalLDL.run A (k.val + 1)).pivots k := by
     rw [hp, ldl_run_succ]
     have hgt : k < i := hi
-    simp only [k.isLt, ↓reduceDIte, RationalLDL.step, hfk, hki, hgt, ↓reduceIte]
-  have hLj : (RationalLDL.run A (k.val + 1)).lower j k =
+    simp only [k.isLt, ↓reduceDIte, Exact.Matrix.RationalLDL.step, hfk, hki, hgt, ↓reduceIte]
+  have hLj : (Exact.Matrix.RationalLDL.run A (k.val + 1)).lower j k =
       (A j k - ∑ m : Fin n, if m.val < k.val then
-        (RationalLDL.run A k.val).lower j m * (RationalLDL.run A k.val).lower k m *
-          (RationalLDL.run A k.val).pivots m else 0) / (RationalLDL.run A (k.val + 1)).pivots k := by
+        (Exact.Matrix.RationalLDL.run A k.val).lower j m * (Exact.Matrix.RationalLDL.run A k.val).lower k m *
+          (Exact.Matrix.RationalLDL.run A k.val).pivots m else 0) / (Exact.Matrix.RationalLDL.run A (k.val + 1)).pivots k := by
     rw [hp, ldl_run_succ]
     have hgt : k < j := hj
-    simp only [k.isLt, ↓reduceDIte, RationalLDL.step, hfk, hkj, hgt, ↓reduceIte]
+    simp only [k.isLt, ↓reduceDIte, Exact.Matrix.RationalLDL.step, hfk, hkj, hgt, ↓reduceIte]
   rw [hLi, hLj, hp]
   by_cases h0 : (A k k - ∑ m : Fin n, if m.val < k.val then
-      (RationalLDL.run A k.val).lower k m * (RationalLDL.run A k.val).lower k m *
-        (RationalLDL.run A k.val).pivots m else 0) = 0
+      (Exact.Matrix.RationalLDL.run A k.val).lower k m * (Exact.Matrix.RationalLDL.run A k.val).lower k m *
+        (Exact.Matrix.RationalLDL.run A k.val).pivots m else 0) = 0
   · rw [h0]; simp
   · field_simp [h0]
     ring
@@ -470,18 +471,18 @@ private theorem bareissLoop_sound {n k : ℕ} {M : Matrix (Fin n) (Fin n) ℚ}
     (hsym : ∀ i j, M i j = M j i)
     {prevPiv : Int} (hprev : 0 < prevPiv)
     {A : Array (Array Int)} (hs : lowerArraySized n A)
-    (hpivs : ∀ m : Fin n, m.val < k → 0 < (RationalLDL.final M).pivots m)
+    (hpivs : ∀ m : Fin n, m.val < k → 0 < (Exact.Matrix.RationalLDL.final M).pivots m)
     (hinv : ∀ i j : Fin n, k ≤ j.val → j.val ≤ i.val →
       ((A.getD i.val #[]).getD j.val 0 : ℚ) = (prevPiv : ℚ) * schurQ M k i j)
     {b : Bool} (hres : bareissLoop n k prevPiv A = some b) :
-    b = RationalLDL.check M := by
+    b = Exact.Matrix.RationalLDL.check M := by
   unfold bareissLoop at hres
   split at hres
   · rename_i hkn
     dsimp only at hres
     let fk : Fin n := ⟨k, hkn⟩
     have hfk_val : fk.val = k := rfl
-    have hdiag : ((A.getD k #[]).getD k 0 : ℚ) = (prevPiv : ℚ) * (RationalLDL.final M).pivots fk := by
+    have hdiag : ((A.getD k #[]).getD k 0 : ℚ) = (prevPiv : ℚ) * (Exact.Matrix.RationalLDL.final M).pivots fk := by
       rw [← schurQ_diag_eq_pivot M fk, hfk_val]
       exact hinv fk fk le_rfl le_rfl
     have hprevQ : (0 : ℚ) < (prevPiv : ℚ) := Int.cast_pos.mpr hprev
@@ -493,13 +494,13 @@ private theorem bareissLoop_sound {n k : ℕ} {M : Matrix (Fin n) (Fin n) ℚ}
       rw [Bool.eq_false_iff]
       intro hchk
       have hpos := (ldl_check_iff_pivots_pos M hsym).mp hchk fk
-      have hmul : (0 : ℚ) < (prevPiv : ℚ) * (RationalLDL.final M).pivots fk := mul_pos hprevQ hpos
+      have hmul : (0 : ℚ) < (prevPiv : ℚ) * (Exact.Matrix.RationalLDL.final M).pivots fk := mul_pos hprevQ hpos
       rw [← hdiag] at hmul
       have hpiv_pos : (0 : Int) < (A.getD k #[]).getD k 0 := Int.cast_pos.mp hmul
       omega
     · rename_i hpiv_not_le
       have hpiv_pos : 0 < (A.getD k #[]).getD k 0 := by omega
-      have hfk_pos : 0 < (RationalLDL.final M).pivots fk := by
+      have hfk_pos : 0 < (Exact.Matrix.RationalLDL.final M).pivots fk := by
         have hmul : (0 : ℚ) < ((A.getD k #[]).getD k 0 : ℚ) := Int.cast_pos.mpr hpiv_pos
         rw [hdiag] at hmul
         exact pos_of_mul_pos_right hmul (le_of_lt hprevQ)
@@ -510,7 +511,7 @@ private theorem bareissLoop_sound {n k : ℕ} {M : Matrix (Fin n) (Fin n) ℚ}
       | some A' =>
         rw [hupd] at hres
         obtain ⟨hs', _, hspec⟩ := bareissUpdateRows_spec hs hupd
-        have hpivs' : ∀ m : Fin n, m.val < k + 1 → 0 < (RationalLDL.final M).pivots m := by
+        have hpivs' : ∀ m : Fin n, m.val < k + 1 → 0 < (Exact.Matrix.RationalLDL.final M).pivots m := by
           intro m hm
           by_cases hmk : m.val < k
           · exact hpivs m hmk
@@ -564,7 +565,7 @@ termination_by n - k
 
 private theorem modalCheckLowerInt_eq (M : Array (Array Int)) (hs : lowerArraySized 14 M) :
     modalCheckLowerInt M =
-      RationalLDL.check (n := 14) (fun i j =>
+      Exact.Matrix.RationalLDL.check (n := 14) (fun i j =>
         ((if j.val ≤ i.val then (M.getD i.val #[]).getD j.val 0
           else (M.getD j.val #[]).getD i.val 0 : Int) : ℚ) / 10^24) := by
   let Mint : Matrix (Fin 14) (Fin 14) ℚ := fun i j =>
@@ -605,7 +606,7 @@ private theorem modalCheckLowerInt_eq (M : Array (Array Int)) (hs : lowerArraySi
       simp only [Qm, lowerIntMatToQ, getD_ofFn]
       exact Q.norm_valid _ _
     rw [ldlCheck_eq Qm hvalid]
-    apply congrArg (RationalLDL.check (n := 14))
+    apply congrArg (Exact.Matrix.RationalLDL.check (n := 14))
     ext i j
     simp only [qTableView, Qm, lowerIntMatToQ, getD_ofFn]
     rw [Q.norm_toRat _ (10^24) (by decide)]
@@ -1729,8 +1730,8 @@ private theorem modalScalar_eq_spec (c : Cert) (a0 a1 a2 a3 a4 a5 : Angle) (m : 
         (negCount c m (tupleSimplexIndex ![a0, a1, a2, a3, a4, a5])) -
       remainder c m := by
   dsimp only
-  have hcode (a : Angle) : (c.modes.getD m.val #[]).getD (4 + a.val) 0 = Modal.code c m a := by
-    simp [Modal.code, cell, Array.getD_eq_getD_getElem?]
+  have hcode (a : Angle) : (c.modes.getD m.val #[]).getD (4 + a.val) 0 = DiskCovering.N23.Lower.Candidate.Modal.code c m a := by
+    simp [DiskCovering.N23.Lower.Candidate.Modal.code, cell, Array.getD_eq_getD_getElem?]
   have hu : (c.modes.getD m.val #[]).getD 0 0 = u c m := by simp [u, cell, Array.getD_eq_getD_getElem?]
   have hv : (c.modes.getD m.val #[]).getD 1 0 = v c m := by simp [v, cell, Array.getD_eq_getD_getElem?]
   have hrem : (c.modes.getD m.val #[]).getD 2 0 = remainder c m := by
@@ -1773,7 +1774,7 @@ private theorem modalCheckLowerInt_tuple_eq (c : Cert) (a0 a1 a2 a3 a4 a5 : Angl
         (negCount c m (tupleSimplexIndex ![a0, a1, a2, a3, a4, a5])) -
       remainder c m) :
     modalCheckLowerInt (modalLowerIntMat scalars (buildLowerBuckets c.modes)) =
-      RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 a5) := by
+      Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 a5) := by
   have hs : lowerArraySized 14 (modalLowerIntMat scalars (buildLowerBuckets c.modes)) := by
     refine ⟨by simp [modalLowerIntMat], fun i hi => ?_⟩
     have h := getD_ofFn (n := 14) (fun r : Fin 14 =>
@@ -1923,7 +1924,7 @@ private theorem modalFastLoop5_iff_aux (c : Cert)
     (hneg : neg5 = (modalCounts5 c.modes a0.val a1.val a2.val a3.val a4.val).2)
     (a5 : ℕ) :
     modalFastLoop5 c.modes pCos pSin buckets pos5 neg5 a5 = true ↔
-      ∀ b5 : Angle, a5 ≤ b5.val → RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 b5) = true := by
+      ∀ b5 : Angle, a5 ≤ b5.val → Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 b5) = true := by
   unfold modalFastLoop5
   split
   · rename_i hlt
@@ -1931,7 +1932,7 @@ private theorem modalFastLoop5_iff_aux (c : Cert)
     dsimp only
     have hcur : modalCheckLowerInt (modalLowerIntMat
         (modalScalarsFrom5 c.modes pCos pSin pos5 neg5 a5) buckets) =
-        RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 fb5) := by
+        Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 fb5) := by
       rw [hpCos, hpSin, hbuckets, hpos, hneg]
       apply modalCheckLowerInt_tuple_eq
       intro m
@@ -1940,7 +1941,7 @@ private theorem modalFastLoop5_iff_aux (c : Cert)
         modalCounts5_neg_getD _ _ _ _ _ _ m.val m.isLt]
       exact modalScalar_eq_spec c a0 a1 a2 a3 a4 fb5 m
     rw [hcur]
-    cases hcheck : RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 fb5)
+    cases hcheck : Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 a4 fb5)
     · simp only [Bool.false_eq_true, ↓reduceIte, false_iff]
       intro hall
       have h := hall fb5 le_rfl
@@ -2139,7 +2140,7 @@ private theorem modalFastLoop4_step_iff (c : Cert)
     (a0 a1 a2 a3 : Angle) (a4 : ℕ) (hlt : a4 < 15) :
     modalFastLoop4 c.modes pCos pSin buckets a0.val a1.val a2.val a3.val a4 = true ↔
       (∀ b5 : Angle, a4 ≤ b5.val →
-        RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 ⟨a4, hlt⟩ b5) = true) ∧
+        Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 ⟨a4, hlt⟩ b5) = true) ∧
       modalFastLoop4 c.modes pCos pSin buckets a0.val a1.val a2.val a3.val (a4 + 1) = true := by
   rw [modalFastLoop4_unfold_hlt _ _ _ _ _ _ _ _ _ hlt, bool_ite_false_eq_true]
   have h5 := modalFastLoop5_iff_aux c pCos pSin buckets hpCos hpSin hbuckets
@@ -2161,7 +2162,7 @@ private theorem modalFastLoop4_iff_aux (c : Cert)
     (a0 a1 a2 a3 : Angle) (a4 : ℕ) :
     modalFastLoop4 c.modes pCos pSin buckets a0.val a1.val a2.val a3.val a4 = true ↔
       ∀ b4 b5 : Angle, a4 ≤ b4.val → b4 ≤ b5 →
-        RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 b4 b5) = true := by
+        Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 a3 b4 b5) = true := by
   by_cases hlt : a4 < 15
   · let fb4 : Angle := ⟨a4, hlt⟩
     rw [modalFastLoop4_step_iff c pCos pSin buckets hpCos hpSin hbuckets a0 a1 a2 a3 a4 hlt,
@@ -2186,7 +2187,7 @@ private theorem modalFastLoop3_iff_aux (c : Cert)
     (a0 a1 a2 : Angle) (a3 : ℕ) :
     modalFastLoop3 c.modes pCos pSin buckets a0.val a1.val a2.val a3 = true ↔
       ∀ b3 b4 b5 : Angle, a3 ≤ b3.val → b3 ≤ b4 → b4 ≤ b5 →
-        RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 b3 b4 b5) = true := by
+        Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 a2 b3 b4 b5) = true := by
   unfold modalFastLoop3
   split
   · rename_i hlt
@@ -2219,7 +2220,7 @@ private theorem modalFastLoop2_iff_aux (c : Cert)
     (a0 a1 : Angle) (a2 : ℕ) :
     modalFastLoop2 c.modes pCos pSin buckets a0.val a1.val a2 = true ↔
       ∀ b2 b3 b4 b5 : Angle, a2 ≤ b2.val → b2 ≤ b3 → b3 ≤ b4 → b4 ≤ b5 →
-        RationalLDL.check (n := 14) (reducedMat c a0 a1 b2 b3 b4 b5) = true := by
+        Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 b2 b3 b4 b5) = true := by
   unfold modalFastLoop2
   split
   · rename_i hlt
@@ -2250,13 +2251,13 @@ private theorem modalFastLoop2_iff (c : Cert) (a0 a1 : Angle) (a2 : ℕ) :
     let buckets := buildLowerBuckets c.modes
     modalFastLoop2 c.modes pCos pSin buckets a0.val a1.val a2 = true ↔
       ∀ b2 b3 b4 b5 : Angle, a2 ≤ b2.val → b2 ≤ b3 → b3 ≤ b4 → b4 ≤ b5 →
-        RationalLDL.check (n := 14) (reducedMat c a0 a1 b2 b3 b4 b5) = true :=
+        Exact.Matrix.RationalLDL.check (n := 14) (reducedMat c a0 a1 b2 b3 b4 b5) = true :=
   modalFastLoop2_iff_aux c _ _ _ rfl rfl rfl a0 a1 a2
 
 theorem modalPrefixCheckI64_iff (c : Cert) (a0 a1 : Angle) :
     modalPrefixCheckI64 c.modes c.polynomials a0.val a1.val = true ↔
       ∀ b2 b3 b4 b5 : Angle, a1 ≤ b2 → b2 ≤ b3 → b3 ≤ b4 → b4 ≤ b5 →
-        RationalLDL.check (n := 14) ((fun i j =>
+        Exact.Matrix.RationalLDL.check (n := 14) ((fun i j =>
           ((∑ m : Mode,
             (u c m * polynomialCos c (rangeCode c m).toNat
               (posCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5]))
@@ -2274,4 +2275,4 @@ theorem modalPrefixCheckI64_iff (c : Cert) (a0 a1 : Angle) :
     exact modalFastLoop2_iff c a0 a1 a1.val
   · exact modalFastLoop2_iff c a0 a1 a1.val
 
-end DiskCovering.N23.Candidate.ModalBridge
+end DiskCovering.N23.Lower.Candidate.ModalBridge

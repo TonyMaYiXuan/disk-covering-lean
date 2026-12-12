@@ -6,8 +6,9 @@ meta import DiskCovering.N24.Lower.B15.Stride.RadiusData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.RadialCost
-open RadiusData Circle SixGuardRadius Radial.DirectPrice SupportCapacity SupportCapacityGeometry UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.Stride.RadialCost
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.N24.Lower.B15.Stride.RadialCost.RadiusData DiskCovering.N24.Lower.B15.Circle Circle.SixGuardRadius Radial.DirectPrice DiskCovering.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi
 open scoped BigOperators
 
 abbrev Bin := Fin nbin
@@ -16,8 +17,8 @@ def rawY (k : Bin) : Int := if k.val+1<nbin then ((k.val+1)*20:ℕ) else 78888
 def floorR (k : Bin) : ℚ := rawR k/10^7
 def shareHi (k : Bin) : ℚ := rawY k/10^6
 def shareLo (k : Bin) : ℚ := (k.val:ℚ)*20/10^6
-def sr (k : Bin) := if k.val=0 then 0 else (RationalTrig.sinTurnBounds (shareLo k/2)).1
-def cr (k : Bin) := if k.val=0 then 1 else (RationalTrig.cosTurnBounds (shareLo k/2)).1
+def sr (k : Bin) := if k.val=0 then 0 else (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds (shareLo k/2)).1
+def cr (k : Bin) := if k.val=0 then 1 else (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds (shareLo k/2)).1
 
 def fit (k : Bin) := let b:=cr k-comparisonQ*floorR k
   decide (0≤shareLo k/2 ∧ shareLo k/2≤1 ∧ 0≤sr k ∧ 0≤b ∧ comparisonQ^2-(sr k)^2≤b^2 ∧
@@ -53,14 +54,14 @@ private theorem eligible {a : ℝ} (dom : a∈physicalDomain comparisonRadius) :
       push_cast
       change a * (10 ^ 6 / 20) < (j : ℝ) + 1 at u
       linarith only [u]
-    · have hi := dom.2.trans Radial.arc_cap
+    · have hi := dom.2.trans DiskCovering.N24.Lower.B15.Radial.arc_cap
       have eq : shareHi k=Radial.SevenGapData.cap := by norm_num [shareHi,rawY,last,Radial.SevenGapData.cap]
       rw [eq];exact hi
 
 noncomputable section
-theorem clippedTop (p : Point) : SixGuardRadius.normRadius p≤(RadiusData.top:ℝ) := by
+theorem clippedTop (p : Point) : Circle.SixGuardRadius.normRadius p≤(RadiusData.top:ℝ) := by
   have u : 0<comparisonRadius := by norm_num [comparisonRadius,comparisonQ]
-  have bound : SixGuardRadius.cut≤comparisonRadius*(RadiusData.top:ℝ) := by
+  have bound : Circle.SixGuardRadius.cut≤comparisonRadius*(RadiusData.top:ℝ) := by
     apply Real.sqrt_le_iff.mpr
     constructor <;> norm_num [comparisonRadius,comparisonQ,RadiusData.top]
   apply (div_le_iff₀ u).mpr
@@ -81,8 +82,8 @@ theorem of_share {a r : ℝ} (dom : a∈physicalDomain comparisonRadius)
   have sinBound : (sr k:ℝ)≤Real.sin (Real.pi*l) ∧ (cr k:ℝ)≤Real.cos (Real.pi*l) := by
     by_cases zero : k.val=0
     · simp [sr,cr,zero,l,shareLo]
-    · have S:=(RationalTrig.sinTurn_enclosed (shareLo k/2) ⟨l0,l1⟩).1
-      have T:=(RationalTrig.cosTurn_enclosed (shareLo k/2) ⟨l0,l1⟩).1
+    · have S:=(DiskCovering.Exact.Interval.RationalTrig.sinTurn_enclosed (shareLo k/2) ⟨l0,l1⟩).1
+      have T:=(DiskCovering.Exact.Interval.RationalTrig.cosTurn_enclosed (shareLo k/2) ⟨l0,l1⟩).1
       simp only [sr,cr,zero,ite_false];push_cast at S T
       simpa only [l,show 2*Real.pi*((shareLo k:ℝ)/2)=Real.pi*(shareLo k:ℝ) by ring] using And.intro S T
   have sn : 0≤(sr k:ℝ) := by exact_mod_cast s0
@@ -99,7 +100,7 @@ theorem of_share {a r : ℝ} (dom : a∈physicalDomain comparisonRadius)
     Real.sqrt_le_iff.mpr ⟨b0,by linarith only [rr,sq]⟩
   have floorAt : (floorR k:ℝ)≤radialT u l := by
     apply (le_div_iff₀ up).mpr;unfold outerRadius;linarith only [sinBound.2,rad,mul_comm u (floorR k:ℝ)]
-  have monotone:=(ThirdRadius.radial_properties up third).2.monotoneOn belongs dom lo
+  have monotone:=(DiskCovering.Energy.SupportCapacity.ThirdRadius.radial_properties up third).2.monotoneOn belongs dom lo
   exact ⟨k,floorAt.trans (monotone.trans low),hi⟩
 end
-end DiskCovering.N24.B15.Stride.RadialCost
+end DiskCovering.N24.Lower.B15.Stride.RadialCost

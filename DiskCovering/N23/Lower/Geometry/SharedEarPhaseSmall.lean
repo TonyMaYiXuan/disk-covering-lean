@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N23.Lower.R1.CappedMixed.SmallCheck
+public import DiskCovering.N23.Lower.Residual.R1.CappedMixed.SmallCheck
 public import DiskCovering.N23.Lower.Geometry.SharedEarPhaseExact
 public import DiskCovering.N23.Lower.Geometry.RadialLogConvex
 
@@ -10,10 +10,11 @@ public import DiskCovering.N23.Lower.Geometry.RadialLogConvex
 most .06. The fixed trigonometric gates are independent of this monotone
 continuous comparison. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPhase
+open Root (U U_lt_third upperRadiusQ)
 
-open SupportCapacity SupportCapacity.TangentCertificate SharedEarShadow
-open R1.CappedMixed.SmallData R1.CappedMixed.SmallCheck
+open Energy.SupportCapacity Energy.SupportCapacity.TangentCertificate DiskCovering.N23.Lower.Geometry.SharedEarShadow
+open Residual.R1.CappedMixed.SmallData Residual.R1.CappedMixed.SmallCheck
 noncomputable section
 
 theorem small_arc_physical : (3/50 : ℝ) ∈ physicalDomain U := by
@@ -60,15 +61,15 @@ theorem small_difference : (9/50 : ℝ) ≤ profileDifference (10/3) := by
 
 theorem loss_small {a : ℝ} (ha : a ∈ physicalDomain U) (hsmall : a ≤ 3/50) :
     (9/200 : ℝ) ≤ loss a := by
-  have hrad := RadialLogConvex.radial_monotone ha small_arc_physical hsmall
-  have hT := (EarCurvature.closed_radial ha).2.2.1
+  have hrad := DiskCovering.N23.Lower.Geometry.RadialLogConvex.radial_monotone ha small_arc_physical hsmall
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hd := profileDifference_strictAnti hT
     (by norm_num : (10/3 : ℝ) ∈ Set.Ioi 3) (hrad.trans_lt small_radial_upper)
   have h := small_difference.trans hd.le
-  norm_num only [loss, wide, normal, basicCapacity, BasicKind.shift, BasicKind.span,
+  norm_num only [loss, wide, normal, basicCapacity, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span,
     Rat.cast_one, Rat.cast_ofNat]
   change (9/50 : ℝ) ≤ profile 1 2 (radialT U a)-profile 1 1 (radialT U a) at h
   linarith only [h]
 
 end
-end DiskCovering.N23.Geometry.SharedEarPhase
+end DiskCovering.N23.Lower.Geometry.SharedEarPhase

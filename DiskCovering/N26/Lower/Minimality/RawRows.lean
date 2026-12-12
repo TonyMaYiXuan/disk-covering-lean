@@ -4,10 +4,12 @@ public import DiskCovering.N26.Lower.Minimality.EarRows
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.RawRows
+namespace DiskCovering.N26.Lower.Minimality.RawRows
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper_pos workingUpper)
+open Geometry.Basic (length_nonneg length_sq sqDist_eq)
 
-open EndpointPrices EarRows UnitDiskVoronoi RadialNormalization
-open UnitDiskVoronoi.RadialBoundaryCycle SupportCapacityGeometry VoronoiStarArea
+open DiskCovering.N26.Lower.Minimality.EndpointPrices DiskCovering.N26.Lower.Minimality.EarRows Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.SupportCapacityGeometry Geometry.UnitDiskVoronoi.VoronoiStarArea
 open scoped Classical BigOperators
 noncomputable section
 
@@ -58,7 +60,7 @@ theorem edge_price (i : Fin C.count) {price L : ℚ} {b : ℝ}
   have d2 : -(1:ℝ)≤u-v := by change -(1:ℝ)≤r C i-r C j; linarith only [lu.1,lv.2]
   have ds : (u-v)^2 ≤ 1 := by nlinarith only [mul_nonneg (sub_nonneg.mpr d1) (sub_nonneg.mpr d2)]
   have hch : sqDist p w/workingUpper^2 = u^2+v^2-2*u*v*Real.cos δ := by
-    rw [sqDist_eq,←length_sq p,←length_sq w,SignedAngle.gram_value]
+    rw [sqDist_eq,←length_sq p,←length_sq w,Geometry.Basic.SignedAngle.gram_value]
     dsimp [p,w,u,v,r,δ,θ,j]
     field_simp [workingUpper_pos.ne']
   have fin := endpt hy hz
@@ -74,15 +76,15 @@ theorem edge_price (i : Fin C.count) {price L : ℚ} {b : ℝ}
   simpa only [mul_div_assoc,δ,p,w,j] using H
 
 theorem angle_total : (∑ i,θ C i)=2*Real.pi := by
-  have hh := BoundaryCenterWinding.boundary_centers_turn_one C h (hρ.trans_lt workingUpper_lt_half)
-  simp only [SignedAngle.turn,←Finset.sum_div] at hh
+  have hh := Geometry.Radial.BoundaryCenterWinding.boundary_centers_turn_one C h (hρ.trans_lt workingUpper_lt_half)
+  simp only [Geometry.Basic.SignedAngle.turn,←Finset.sum_div] at hh
   have hw := (div_eq_iff (by positivity : (2*Real.pi)≠0)).mp hh
-  change (∑ i,SignedAngle.value _ _)=_
+  change (∑ i,Geometry.Basic.SignedAngle.value _ _)=_
   linarith
 
 theorem shoelace : (∑ i,W C i)=∑ f : VoronoiFace c,area f/workingUpper^2 := by
   have hh := owner_shoelace_eq_faces C h (hρ.trans_lt workingUpper_lt_half)
-  rw [BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hh
+  rw [Geometry.Radial.BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hh
   · dsimp only [W]
     rw [←Finset.sum_div,←Finset.sum_div]
     rw [←Finset.sum_div] at hh
@@ -102,7 +104,7 @@ theorem total_cost : (∑ i,W C i)≤(Fintype.card (VoronoiFace c):ℝ)*A := by
   simpa only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul] using hh
 
 theorem count_faces : Fintype.card (VoronoiFace c)+C.count+2=2*n := by
-  have hh := BoundaryFaceOrientation.face_count C h (hρ.trans_lt workingUpper_lt_half)
+  have hh := Geometry.Radial.BoundaryFaceOrientation.face_count C h (hρ.trans_lt workingUpper_lt_half)
   simpa only [VoronoiFace,Fintype.card_coe] using hh
 
 theorem short_area (i : Fin C.count) (hi : θ C i≤63/100) : (495/100)*θ C i≤W C i := by
@@ -110,4 +112,4 @@ theorem short_area (i : Fin C.count) (hi : θ C i≤63/100) : (495/100)*θ C i�
   exact short_sector (radii C h hρ i).1 (radii C h hρ (C.next i)).1 ⟨nonnegative_angle C h hρ i,hi⟩
 
 end
-end DiskCovering.N26.Minimality.RawRows
+end DiskCovering.N26.Lower.Minimality.RawRows

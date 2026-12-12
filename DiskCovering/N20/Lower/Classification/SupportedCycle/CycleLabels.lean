@@ -12,10 +12,11 @@ does not reflect an annulus or change any face: it supplies the literal site
 bijection used to express the actual mixed word as a cap/fan model.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount CoreEnumeration NormalForms
-open FiniteCoreBridge
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.CoreEnumeration DiskCovering.N20.Lower.Classification.NormalForms
+open DiskCovering.N20.Lower.Classification.FiniteCoreBridge
 noncomputable section
 
 namespace CycleLabels
@@ -65,11 +66,11 @@ theorem cutEquiv_val {B : ℕ} (start i : Fin B) :
 theorem cutEquiv_next {B : ℕ} (start i : Fin B) :
     cutEquiv start (finRotate B i)=finRotate B (cutEquiv start i) := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val (cutEquiv start i)]
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val (cutEquiv start i)]
   change (if (finRotate B i).val<start.val
     then (finRotate B i).val+B-start.val else (finRotate B i).val-start.val)=
     ((if i.val<start.val then i.val+B-start.val else i.val-start.val)+1)%B
-  simp only [FiniteDirectedCycles.finRotate_val i]
+  simp only [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i]
   have hi := i.isLt
   have hs := start.isLt
   by_cases hnext : i.val+1<B
@@ -177,35 +178,36 @@ theorem blockValue_inner (B k : ℕ) (start : Fin B) (reflected : Bool)
 end CycleLabels
 
 namespace GuardedCycle
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-variable {R : ℝ} {D : Classification.Data R} (E : GuardedCycle D)
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R} (E : GuardedCycle D)
 
 /-- The same original physical sites, with the selected outer cut and the
 inner orientation chosen by the actual mixed word. -/
 def cycleLabels (hRU : R≤radiusUpper) (outerStart : Fin D.cycle.count)
     (reflected : Bool) : Fin D.prepared.m ≃ Fin 20 :=
   (E.ownerFirstLabels hRU).trans
-    (CycleLabels.blockEquiv D.cycle.count E.k E.total_budget outerStart reflected)
+    (DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.blockEquiv D.cycle.count E.k E.total_budget outerStart reflected)
 
 def cycleOwners (_E : GuardedCycle D) (outerStart : Fin D.cycle.count) :
-    Fin D.cycle.count ≃ Fin D.cycle.count := CycleLabels.cutEquiv outerStart
+    Fin D.cycle.count ≃ Fin D.cycle.count := DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.cutEquiv outerStart
 
 theorem cycleOwners_val (outerStart i : Fin D.cycle.count) :
     (E.cycleOwners outerStart i).val=(i.val+D.cycle.count-outerStart.val)%D.cycle.count :=
-  CycleLabels.cutEquiv_val outerStart i
+  DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.cutEquiv_val outerStart i
 
 theorem cycleOwners_next (outerStart i : Fin D.cycle.count) :
     E.cycleOwners outerStart (finRotate D.cycle.count i)=
       finRotate D.cycle.count (E.cycleOwners outerStart i) :=
-  CycleLabels.cutEquiv_next outerStart i
+  DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.cutEquiv_next outerStart i
 
 theorem cycleLabels_owner (hRU : R≤radiusUpper) (outerStart : Fin D.cycle.count)
     (reflected : Bool) (i : Fin D.cycle.count) :
     (E.cycleLabels hRU outerStart reflected (D.cycle.owner i)).val=
       (E.cycleOwners outerStart i).val := by
-  change CycleLabels.blockValue D.cycle.count E.k outerStart reflected
+  change DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.blockValue D.cycle.count E.k outerStart reflected
     (E.ownerFirstLabels hRU (D.cycle.owner i))=_
-  simp only [CycleLabels.blockValue,E.ownerFirstLabels_owner,dite_eq_left i.isLt]
+  simp only [DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.blockValue,E.ownerFirstLabels_owner,dite_eq_left i.isLt]
   rfl
 
 theorem cycleLabels_owner_mod (hRU : R≤radiusUpper) (outerStart i : Fin D.cycle.count)
@@ -217,11 +219,11 @@ theorem cycleLabels_owner_mod (hRU : R≤radiusUpper) (outerStart i : Fin D.cycl
 theorem cycleLabels_inner (hRU : R≤radiusUpper) (outerStart : Fin D.cycle.count)
     (reflected : Bool) (v : Fin D.prepared.m) (hv : v ∈ interiorSites D.prepared.center) :
     (E.cycleLabels hRU outerStart reflected v).val=
-      D.cycle.count+CycleLabels.innerMap E.k reflected (E.coreLabel v) := by
-  change CycleLabels.blockValue D.cycle.count E.k outerStart reflected
+      D.cycle.count+DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.innerMap E.k reflected (E.coreLabel v) := by
+  change DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.blockValue D.cycle.count E.k outerStart reflected
     (E.ownerFirstLabels hRU v)=_
   have hh := E.ownerFirstLabels_inner hRU v hv
-  rw [CycleLabels.blockValue_inner _ _ _ _ _ (by omega),hh,Nat.add_sub_cancel_left]
+  rw [DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.blockValue_inner _ _ _ _ _ (by omega),hh,Nat.add_sub_cancel_left]
 
 theorem cycleLabels_boundary_iff (hRU : R≤radiusUpper) (outerStart : Fin D.cycle.count)
     (reflected : Bool) (v : Fin D.prepared.m) :
@@ -242,25 +244,25 @@ theorem cycleLabels_cycle (hRU : R≤radiusUpper) (outerStart : Fin D.cycle.coun
     (E.cycleLabels hRU outerStart reflected (E.vertex j)).val=
       D.cycle.count+(if reflected then E.k-1-j.val else j.val) := by
   rw [E.cycleLabels_inner hRU outerStart reflected _ (E.vertex_inner j),E.coreLabel_cycle]
-  simp only [CycleLabels.innerMap,CycleLabels.reverse_vertexMap,ite_eq_left j.isLt]
+  simp only [DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.innerMap,DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.reverse_vertexMap,ite_eq_left j.isLt]
 
 theorem cycleLabels_deep (hRU : R≤radiusUpper) (outerStart : Fin D.cycle.count)
     (reflected : Bool) (v : Fin D.prepared.m) (hv : v ∈ interiorSites D.prepared.center)
     (hoff : ∀ j : Fin E.k,E.vertex j≠v) :
     (E.cycleLabels hRU outerStart reflected v).val=D.cycle.count+E.k := by
   rw [E.cycleLabels_inner hRU outerStart reflected v hv,E.coreLabel_off_inner v hv hoff]
-  simp [CycleLabels.innerMap,vertexMap]
+  simp [DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.innerMap,vertexMap]
 
-def cycleCore (reflected : Bool) : CoreEnumeration.Complex :=
+def cycleCore (reflected : Bool) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex :=
   if reflected then mapComplex E.k (E.k-1) true (faceSet E.coreState)
   else faceSet E.coreState
 
 theorem cycleCore_mem (hRU : R≤radiusUpper) (reflected : Bool) :
-    E.cycleCore reflected ∈ cores (CoreData.actual (E.catalogueIndex hRU)).circle
-      (CoreData.actual (E.catalogueIndex hRU)).deep := by
+    E.cycleCore reflected ∈ cores (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle
+      (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).deep := by
   cases reflected
   · simpa only [cycleCore,Bool.false_eq_true,ite_false] using E.core_member hRU
-  · have hs : E.k-1<(CoreData.actual (E.catalogueIndex hRU)).circle := by
+  · have hs : E.k-1<(DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle := by
       rw [←E.catalogue_circle hRU]
       have hk := E.k_lower
       omega
@@ -269,12 +271,12 @@ theorem cycleCore_mem (hRU : R≤radiusUpper) (reflected : Bool) :
 
 theorem cycleCore_faces (reflected : Bool) :
     E.cycleCore reflected=E.filling.image
-      (fun f => f.val.image (fun v => CycleLabels.innerMap E.k reflected (E.coreLabel v))) := by
+      (fun f => f.val.image (fun v => DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.innerMap E.k reflected (E.coreLabel v))) := by
   cases reflected
-  · simp only [cycleCore,Bool.false_eq_true,ite_false,CycleLabels.innerMap,coreState,
-      OrientedState.state_faces]
-  · simp only [cycleCore,eq_self,ite_true,CycleLabels.innerMap,coreState,
-      OrientedState.state_faces,mapComplex,Finset.image_image,Function.comp_def]
+  · simp only [cycleCore,Bool.false_eq_true,ite_false,DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.innerMap,coreState,
+      DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces]
+  · simp only [cycleCore,eq_self,ite_true,DiskCovering.N20.Lower.Classification.SupportedCycle.CycleLabels.innerMap,coreState,
+      DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces,mapComplex,Finset.image_image,Function.comp_def]
 
 /-- Every actual III face, with its complete site set, has exactly the
 transported core face set.  No extra, missing or invented face is admitted. -/
@@ -294,4 +296,4 @@ theorem cycleLabels_inner_faces (hRU : R≤radiusUpper) (outerStart : Fin D.cycl
 
 end GuardedCycle
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

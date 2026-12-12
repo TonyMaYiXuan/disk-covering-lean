@@ -4,11 +4,11 @@ public import DiskCovering.N26.Lower.B16.Ring.AttachmentCostCells
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.AttachmentCosts
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentCosts
+open DiskCovering.N26.Lower.Exact (workingUpper)
 
-open AttachmentDomain _root_.DiskCovering.N26.Residual.Star _root_.DiskCovering.Interval
-open _root_.DiskCovering.N26.Residual.Star.Envelope (Association Table testUp testUp_sound radiusCap radiusCap_sound smallTree
-  smallTree_sound Q readTable)
+open DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain DiskCovering.N26.Lower.Residual.Star DiskCovering.Exact.Interval
+open DiskCovering.N26.Lower.Residual.Star.Envelope (Association Table testUp testUp_sound radiusCap radiusCap_sound smallTree smallTree_sound Q readTable)
 noncomputable section
 
 def deepUp (r : ℚ) (t : Bounds) : ℚ := if t.hi≤r-1 then 0 else testUp r t
@@ -79,7 +79,7 @@ private theorem weight_real (cs : List (Nat × Nat)) :
 
 structure Packet where
   charges : Charges
-  code : CompactData.Payload
+  code : Exact.Certificate.CompactStream.Payload
 
 def edge : ℚ := 5-Q
 
@@ -87,8 +87,8 @@ def piLower : ℚ := 314159265358979323846/10^20
 
 def upper (s : Charges) : Nat := max (8*s.single+8*s.unused) (6*s.single+2*s.double+9*s.unused)
 
-def rowCheck (row : Sources.Tree) (packet : Packet) : Bool :=
-  match bounds row,prices row,CompactData.parse packet.code (readTable 22) with
+def rowCheck (row : DiskCovering.N26.Lower.Residual.Sources.Tree) (packet : Packet) : Bool :=
+  match bounds row,prices row,Exact.Certificate.CompactStream.parse packet.code (readTable 22) with
   | some (lo,hi),some p,some f =>
     let xl := edge*lo/8192
     let xh := edge*hi/8192
@@ -101,11 +101,11 @@ def rowCheck (row : Sources.Tree) (packet : Packet) : Bool :=
       evalTree p s xl xh f (126/100) (427/100)
   | _,_,_ => false
 
-theorem row_sound {row : Sources.Tree} {packet : Packet} {p : Prices} {x : ℝ}
+theorem row_sound {row : DiskCovering.N26.Lower.Residual.Sources.Tree} {packet : Packet} {p : Prices} {x : ℝ}
     (ok : rowCheck row packet=true) (read : prices row=some p) (loc : located row x) :
     Nonempty (LocalBounds p x) := by
   obtain ⟨a,b,bnd,low,high⟩ := loc
-  cases decoded : CompactData.parse packet.code (readTable 22) with
+  cases decoded : Exact.Certificate.CompactStream.parse packet.code (readTable 22) with
   | none => simp [rowCheck,bnd,read,decoded] at ok
   | some f =>
     let xl : ℚ := edge*a/8192
@@ -145,13 +145,13 @@ theorem row_sound {row : Sources.Tree} {packet : Packet} {p : Prices} {x : ℝ}
       rw [←charge,←ts]
       linarith only [up,fixed]
 
-def paired : List Sources.Tree → List Packet → Bool
+def paired : List DiskCovering.N26.Lower.Residual.Sources.Tree → List Packet → Bool
   | [],[] => true
   | r::rs,c::cs => rowCheck r c && paired rs cs
   | _,_ => false
 
-theorem paired_sound {rs : List Sources.Tree} {cs : List Packet} (h : paired rs cs=true)
-    {row : Sources.Tree} (mem : row∈rs) {p : Prices} {x : ℝ} (read : prices row=some p)
+theorem paired_sound {rs : List DiskCovering.N26.Lower.Residual.Sources.Tree} {cs : List Packet} (h : paired rs cs=true)
+    {row : DiskCovering.N26.Lower.Residual.Sources.Tree} (mem : row∈rs) {p : Prices} {x : ℝ} (read : prices row=some p)
     (loc : located row x) : Nonempty (LocalBounds p x) := by
   induction rs generalizing cs with
   | nil => simp at mem
@@ -165,4 +165,4 @@ theorem paired_sound {rs : List Sources.Tree} {cs : List Packet} (h : paired rs 
       · exact ih rest tail
 
 end
-end DiskCovering.N26.Residual.B16Ring.AttachmentCosts
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentCosts

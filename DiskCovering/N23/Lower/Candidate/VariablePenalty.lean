@@ -10,7 +10,10 @@ public import DiskCovering.Energy.Harmonic.HarmonicFourierDifferential
 same edge, weight, test point and actual point. In particular this does not
 replace the 99 numbers by a common coefficient, which is insufficient for
 this candidate. -/
-namespace DiskCovering.N23.Candidate.VariablePenalty
+namespace DiskCovering.N23.Lower.Candidate.VariablePenalty
+open Energy.Harmonic (harmonic_flow_upper targetVarianceGap targetVarianceGap_deriv_of_contacts target_variance_term weightedRodLength weightedRodLength_nonneg)
+open Energy.Graph (divergence weightedEnergy weightedForce)
+open Geometry.Basic (dot length length_nonneg length_sq sqNorm vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -187,4 +190,4 @@ theorem deriv_of_contacts_zero [Fintype V] [DecidableEq V]
   simp [hwork]
 
 end
-end DiskCovering.N23.Candidate.VariablePenalty
+end DiskCovering.N23.Lower.Candidate.VariablePenalty

@@ -5,7 +5,8 @@ public import DiskCovering.N15.Lower.Classification.ActualReduction
 
 @[expose] public section
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Proof (NoStrictCover)
 
 /-- The remaining exclusion concerns the actual winding core produced by
 the strict-cover reduction, with the same centers and radius. -/
@@ -16,4 +17,4 @@ theorem no_strict_cover_of_winding_core_exclusion (exclude : WindingCoreExclusio
     NoStrictCover 15 radius :=
   actual_case_cover.no_strict_cover fun ρ _ D below actual => exclude ρ D below actual
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

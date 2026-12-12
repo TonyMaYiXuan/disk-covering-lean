@@ -14,13 +14,13 @@ Bernstein minorant. No real-valued lower-bound premise is a data field.
 
 The existing ElementaryPhaseBatch definitions and all older generated
 certificates are unchanged. -/
-namespace DiskCovering.N27.Residual.SeventhPhaseBatch
+namespace DiskCovering.N27.Lower.Residual.SeventhPhaseBatch
 
 open scoped BigOperators
-open DiskCovering.Interval Exact MomentPhaseBatch
+open DiskCovering.Exact.Interval DiskCovering.Exact DiskCovering.N27.Lower.Exact DiskCovering.Exact.Certificate DiskCovering.N27.Lower.Residual.MomentPhaseBatch
 
 structure Pair (B : ℕ) where
-  base : ElementaryPhaseBatch.Pair B
+  base : DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch.Pair B
   minorant7 : ℚ
   deriving DecidableEq, Repr
 
@@ -40,7 +40,7 @@ def polynomial {B : ℕ} (p : Pair B) (cap : ℚ) : Polynomial B :=
 
 def Valid {B : ℕ} (p : Pair B) (cap : ℚ) : Prop :=
   p.base.Valid cap ∧
-    BernsteinSeven.check p.base.cosine p.base.sine p.base.shift p.minorant7=true
+    DiskCovering.N27.Lower.Residual.BernsteinSeven.check p.base.cosine p.base.sine p.base.shift p.minorant7=true
 
 instance {B : ℕ} (p : Pair B) (cap : ℚ) : Decidable (p.Valid cap) := by
   unfold Valid
@@ -52,15 +52,15 @@ noncomputable def energy {B : ℕ} (p : Pair B) (g : Fin B → ℝ) : ℝ := p.b
 Both inputs cover the entire original closed displacement interval. -/
 theorem remainder_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
     {t : ℝ} (ht : Contains p.base.shift t) :
-    (p.minorant : ℝ)*t^2 ≤ AnchoredTaylor.remainder p.base.reference t := by
+    (p.minorant : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder p.base.reference t := by
   by_cases h : p.minorant7 ≤ p.base.minorant
   · rw [minorant,max_eq_left h]
     exact p.base.remainder_lower cap hp.1 ht
   · have h' : p.base.minorant ≤ p.minorant7 := le_of_not_ge h
     rw [minorant,max_eq_right h']
-    exact BernsteinSeven.check_sound p.base.cosine p.base.sine p.base.shift p.minorant7 hp.2
-      (RationalTrig.cosRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.1)
-      (RationalTrig.sinRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.2) ht
+    exact DiskCovering.N27.Lower.Residual.BernsteinSeven.check_sound p.base.cosine p.base.sine p.base.shift p.minorant7 hp.2
+      (DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.1)
+      (DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.2) ht
 
 theorem polynomial_eval {B : ℕ} (p : Pair B) (cap : ℚ) (x : Fin B → ℝ) :
     (p.polynomial cap).eval x = (p.constantLower cap : ℝ)+
@@ -88,7 +88,7 @@ theorem polynomial_eval {B : ℕ} (p : Pair B) (cap : ℚ) (x : Fin B → ℝ) :
 /-- The complete polynomial support, including constant and linear
 reference errors, on the one actual deficit vector. -/
 theorem polynomial_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
-    (g : Fin B → ℝ) (hg : DeficitPhaseBatch.Domain cap g) :
+    (g : Fin B → ℝ) (hg : DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.Domain cap g) :
     (p.polynomial cap).eval (fun i => (cap : ℝ)-g i) ≤ p.energy g := by
   let x : Fin B → ℝ := fun i => (cap : ℝ)-g i
   have hu : 0 ≤ p.base.segmentDeficit x := by
@@ -97,8 +97,8 @@ theorem polynomial_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
     by_cases hi : p.base.inSegment i
     · simpa only [ite_eq_left hi] using sub_nonneg.mpr (hg.1 i).2
     · simp only [ite_eq_right hi,le_refl]
-  have hc := RationalTrig.cosRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.1
-  have hs := RationalTrig.sinRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.2
+  have hc := DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.1
+  have hs := DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ hp.1.2.2.2.2.2.2.2
   have he0 : (p.base.energyBounds.lo : ℝ) ≤
       2*(p.base.weight : ℝ)*(1-Real.cos (p.base.reference : ℝ)) := by
     have h := (scaleBounds_contains
@@ -116,10 +116,10 @@ theorem polynomial_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
     (p.remainder_lower cap hp (p.base.displacement_bounds cap hp.1 g hg))
     (by exact_mod_cast hp.1.2.1 : (0 : ℝ) ≤ p.base.weight)
   have harg : (p.base.reference : ℝ)+p.base.displacement g =
-      GapAngleBox.segmentSumR g p.base.left.val p.base.right.val := by
+      DiskCovering.Exact.Interval.GapAngleBox.segmentSumR g p.base.left.val p.base.right.val := by
     unfold ElementaryPhaseBatch.Pair.displacement
     ring
-  rw [AnchoredTaylor.remainder,harg,p.base.displacement_deficit cap g] at hm
+  rw [Energy.Analytic.AnchoredTaylor.remainder,harg,p.base.displacement_deficit cap g] at hm
   rw [p.polynomial_eval]
   dsimp only [x] at hu hLu
   simp only [constantLower,linearLower,quadratic,energy,ElementaryPhaseBatch.Pair.energy,
@@ -137,7 +137,7 @@ structure Certificate (B pairs : ℕ) where
 namespace Certificate
 
 def pairPolynomial {B e : ℕ} (c : Certificate B e) : Polynomial B :=
-  Polynomial.weightedSum (fun _ => 1) (fun i => (c.pair i).polynomial c.cap)
+  MomentPhaseBatch.Polynomial.weightedSum (fun _ => 1) (fun i => (c.pair i).polynomial c.cap)
 def gapPenalty {B e : ℕ} (c : Certificate B e) : Polynomial B :=
   ⟨∑ i, c.gapLowerPrice i*c.cap,fun i => c.gapUpperPrice i-c.gapLowerPrice i,fun _ _ => 0⟩
 def polynomial {B e : ℕ} (c : Certificate B e) : Polynomial B :=
@@ -149,7 +149,7 @@ noncomputable def energy {B e : ℕ} (c : Certificate B e) (g : Fin B → ℝ) :
   ∑ i, (c.pair i).energy g
 
 theorem check_sound {B e : ℕ} (c : Certificate B e) (hc : c.check=true)
-    (g : Fin B → ℝ) (hg : DeficitPhaseBatch.Domain c.cap g) :
+    (g : Fin B → ℝ) (hg : DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.Domain c.cap g) :
     c.polynomial.eval (fun i => (c.cap : ℝ)-g i) ≤ c.energy g := by
   have hv : (∀ i, (c.pair i).Valid c.cap) ∧
       (∀ i, 0 ≤ c.gapLowerPrice i ∧ 0 ≤ c.gapUpperPrice i) := of_decide_eq_true hc
@@ -177,12 +177,12 @@ theorem check_sound {B e : ℕ} (c : Certificate B e) (hc : c.check=true)
 
 @[no_expose, noinline] def checkFast {B e : ℕ} (c : Certificate B e) : Bool :=
   decide ((∀ i, (c.pair i).base.validCheckFast c.cap = true ∧
-      BernsteinSeven.check (c.pair i).base.cosine (c.pair i).base.sine
+      DiskCovering.N27.Lower.Residual.BernsteinSeven.check (c.pair i).base.cosine (c.pair i).base.sine
         (c.pair i).base.shift (c.pair i).minorant7 = true) ∧
     (∀ i, 0 ≤ c.gapLowerPrice i ∧ 0 ≤ c.gapUpperPrice i))
 
 theorem checkFast_eq {B e : ℕ} (c : Certificate B e) : c.checkFast = c.check := by
-  unfold checkFast check Pair.Valid
+  unfold checkFast check DiskCovering.N27.Lower.Residual.SeventhPhaseBatch.Pair.Valid
   simp only [ElementaryPhaseBatch.Pair.validCheckFast_eq, decide_eq_true_eq]
 
 @[csimp] theorem check_csimp : @check = @checkFast := by
@@ -191,4 +191,4 @@ theorem checkFast_eq {B e : ℕ} (c : Certificate B e) : c.checkFast = c.check :
 
 end Certificate
 
-end DiskCovering.N27.Residual.SeventhPhaseBatch
+end DiskCovering.N27.Lower.Residual.SeventhPhaseBatch

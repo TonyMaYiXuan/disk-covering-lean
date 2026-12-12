@@ -6,12 +6,15 @@ public import DiskCovering.N26.Lower.Residual.StarUncapped
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper)
+open Geometry.Basic (cross dot)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open N26.Classification N26.Classification.ActualCentral N26.Minimality N26.Minimality.EarRows
-open FiniteBoundaryIntegral FiniteLinkEuler VoronoiFaceOrientation VoronoiStarArea
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Minimality Minimality.EarRows
+open Geometry.FiniteComplex.FiniteBoundaryIntegral Geometry.FiniteComplex.FiniteLinkEuler Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.UnitDiskVoronoi.VoronoiStarArea
+open Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -22,7 +25,7 @@ def ownerSide (c : Fin n → Point) (e : Fin n×Fin n) : Prop :=
 
 def sidePotential (c : Fin n → Point) (e : Fin n×Fin n) : ℝ :=
   if ownerSide c e then cross (c e.1) (c e.2)/(2*workingUpper^2)-
-    (circlePrice:ℝ)*SignedAngle.value (c e.1) (c e.2) else 0
+    (circlePrice:ℝ)*Geometry.Basic.SignedAngle.value (c e.1) (c e.2) else 0
 
 def sidePayment (f : VoronoiFace c) (e : Fin n×Fin n) : ℝ :=
   if ownerSide c e then (taxT:ℝ)/2+
@@ -36,7 +39,7 @@ private theorem common_half (h : NormalizedCover c ρ) (hr : ρ<1/2)
     (f : VoronoiFace c) {i : Fin n} (hf : i∈f.val) (ho : i∈unitBoundaryCells c) :
     0<dot f.witness (c i) := by
   have lower := boundary_center_far h.covering ho
-  exact SignedAngle.dot_pos_of_common_disk h.covering.1 (by linarith)
+  exact Geometry.Basic.SignedAngle.dot_pos_of_common_disk h.covering.1 (by linarith)
     (cell_distance_le h.covering (f.witness_mem h.no_three_collinear _ hf))
 
 theorem sidePotential_swap (h : NormalizedCover c ρ) (hr : ρ<1/2) (f : VoronoiFace c)
@@ -45,7 +48,7 @@ theorem sidePotential_swap (h : NormalizedCover c ρ) (hr : ρ<1/2) (f : Voronoi
   rcases e with ⟨a,b⟩
   obtain ⟨_,_,ha,hb,_,_,_,_⟩ := directed_edge_owners h f he
   by_cases ho : ownerSide c (a,b)
-  · have anti := SignedAngle.value_antisymm_of_halfPlane
+  · have anti := Geometry.Basic.SignedAngle.value_antisymm_of_halfPlane
       (common_half h hr f ha ho.1) (common_half h hr f hb ho.2)
     have ho' : ownerSide c (b,a) := (ownerSide_swap (a,b)).2 ho
     simp only [sidePotential,Prod.swap,ite_eq_left ho,ite_eq_left ho',anti]
@@ -61,13 +64,13 @@ private theorem any_face_price (C : BoundaryCycle c) (h : NormalizedCover c ρ)
   obtain ⟨i,hi⟩ := (C.owner_range _).1 ho.1
   obtain ⟨j,hj⟩ := (C.owner_range _).1 ho.2
   obtain ⟨z,hz,ha,hb,hab,hbz,haz,_⟩ := directed_edge_owners h f he
-  let k : VoronoiStarBudget.IncidentFace c z := ⟨f,hz⟩
+  let k : Geometry.UnitDiskVoronoi.VoronoiStarBudget.IncidentFace c z := ⟨f,hz⟩
   have same := opposite_sq_of_labels k haz hbz hab
     (face_vertices_of_three h f haz.symm hbz.symm hab hz ha hb)
   have H := internal_owner_face_of_le C h hρ hB i j k (by simpa only [hi,hj] using same)
   rw [hi,hj] at H
   simp only [sidePotential,ite_eq_left ho]
-  change (circlePrice:ℝ)*SignedAngle.value (c a) (c b)-2*(taxT:ℝ) ≤
+  change (circlePrice:ℝ)*Geometry.Basic.SignedAngle.value (c a) (c b)-2*(taxT:ℝ) ≤
     cross (c a) (c b)/(2*workingUpper^2)-area f/workingUpper^2 at H
   linarith only [H]
 
@@ -80,8 +83,8 @@ theorem interior_payment_of_le (C : BoundaryCycle c) (h : NormalizedCover c ρ)
     have H := sidePotential_swap h (hρ.trans_lt workingUpper_lt_half) f he
     have K := any_face_price C h hρ hB f he ho
     have L := any_face_price C h hρ hB g hg ho'
-    have X := RawRows.face_cost h hρ f
-    have Y := RawRows.face_cost h hρ g
+    have X := Minimality.RawRows.face_cost h hρ f
+    have Y := Minimality.RawRows.face_cost h hρ g
     have Z := area_bounds.2
     by_cases hf : f.val⊆unitBoundaryCells c <;> by_cases hh : g.val⊆unitBoundaryCells c <;>
       simp [sidePayment,ho,ho',hf,hh] <;>
@@ -100,7 +103,7 @@ theorem outer_payment (C : BoundaryCycle c) (h : NormalizedCover c ρ)
     (hb : e∈boundaryEdges Finset.univ (fun g : VoronoiFace c => directedEdges (positiveTriangle g))) :
     (taxT:ℝ)/2≤sidePayment f e := by
   let hh := hρ.trans_lt workingUpper_lt_half
-  rw [BoundaryFaceOrientation.full_boundary_eq_outer C h hh] at hb
+  rw [Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer C h hh] at hb
   obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hb
   have eq := directed_edge_unique h f (outerFace C h hh i) _ he (edge_in_outerFace C h hh i)
   subst f
@@ -108,7 +111,7 @@ theorem outer_payment (C : BoundaryCycle c) (h : NormalizedCover c ρ)
   have ho : ownerSide c (C.owner i,C.owner (C.next i)) := ⟨owns _,owns _⟩
   have H := boundary_face_support C h hρ hh i
   simp only [sidePayment,ite_eq_left ho,sidePotential]
-  split_ifs <;> dsimp only [EarRows.θ,EarRows.W] at H <;> linarith
+  split_ifs <;> dsimp only [Minimality.EarRows.θ,Minimality.EarRows.W] at H <;> linarith
 
 theorem two_owners_outside_pool (A : Frame c ρ C) {f : VoronoiFace c} {a b : Fin n}
     (ha : a∈f.val) (hb : b∈f.val) (hab : a≠b)
@@ -167,7 +170,7 @@ theorem face_balance (A : Frame c ρ C) (hr : ρ<1/2) (hfull : originalBlock A.r
   by_cases oa : t.a∈unitBoundaryCells c <;>
     by_cases ob : t.b∈unitBoundaryCells c <;> by_cases od : t.c∈unitBoundaryCells c
   · have outside := two_owners_outside_pool A a b ab oa ob
-    have phase := SignedAngle.triangle_zero_of_halfPlane
+    have phase := Geometry.Basic.SignedAngle.triangle_zero_of_halfPlane
       (common_half h hr f a oa) (common_half h hr f b ob) (common_half h hr f d od)
     have xsum : cross (c t.a) (c t.b)/(2*workingUpper^2)+
         cross (c t.b) (c t.c)/(2*workingUpper^2)+cross (c t.c) (c t.a)/(2*workingUpper^2)=
@@ -189,4 +192,4 @@ theorem face_balance (A : Frame c ρ C) (hr : ρ<1/2) (hfull : originalBlock A.r
   all_goals ring
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

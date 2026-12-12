@@ -2,21 +2,48 @@ module
 
 public import DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding
 meta import DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding
-public import DiskCovering.N16.Lower.Candidate.QuinticScalarBinding
-meta import DiskCovering.N16.Lower.Candidate.QuinticScalarBinding
+public import DiskCovering.N16.Lower.Candidate.QuinticData
+public import DiskCovering.Exact.Matrix.FiniteMatrixCertificate
 
 @[expose] public section
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticScalarCoefficientBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarBinding
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
-open DiskCovering.N16.Candidate.QuinticScalarBinding
-open DiskCovering.N16.Candidate.QuinticScalarFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open Exact.Matrix.FiniteMatrixCertificate
+open scoped BigOperators
+
+def maskCount (mask : Nat) (row : Fin 5 → Nat) : Nat :=
+  (List.finRange 5).foldl (fun total k =>
+    total + if (mask / 2^(row k)) % 2 = 1 then 1 else 0) 0
+
+def scalarCoefficientAt (row : Fin 5 → Nat) (m : ScalarMode) (e : Fin 54) : Int :=
+  let p := Fin.ofNat 6 (maskCount m.positive row)
+  let q := Fin.ofNat 6 (maskCount m.negative row)
+  m.u e * cosTable m.radius p q +
+    m.v e * sinTable m.radius p q + m.remainder e * tableScale
+
+def scalarUpperAt (b : Fin 4368) (e : Fin 54) : Int :=
+  ∑ m : Fin 67, scalarCoefficientAt (indexAt b) (scalarModes m) e
+
+def scalarBoundCheckAt (b : Fin 4368) (e : Fin 54) : Bool :=
+  decide (scalarUpperAt b e ≤ scalarBounds e)
+
+def allScalarBoundsCheck : Bool :=
+  allFin (fun p : Fin 4368 × Fin 54 => scalarBoundCheckAt p.1 p.2)
+
+end DiskCovering.N16.Lower.Candidate.QuinticScalarBinding
+
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarCoefficientBinding
+
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticScalarBinding
+open DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding
 open scoped BigOperators
 
 /-! The optimized scalar loop is proved symbolically equal to the original
@@ -62,10 +89,10 @@ private theorem fastMaskCount_unfold (mask b : Nat) :
   omega
 
 private theorem fastMaskCount_eq_maskCount (mask : Nat) (b : Fin 4368) :
-    fastMaskCount mask b.val = QuinticScalarBinding.maskCount mask (indexAt b) := by
+    fastMaskCount mask b.val = DiskCovering.N16.Lower.Candidate.QuinticScalarBinding.maskCount mask (indexAt b) := by
   rw [fastMaskCount_unfold]
   have hfr : List.finRange 5 = [0, 1, 2, 3, 4] := by decide
-  rw [QuinticScalarBinding.maskCount, hfr]
+  rw [DiskCovering.N16.Lower.Candidate.QuinticScalarBinding.maskCount, hfr]
   simp only [List.foldl_cons, List.foldl_nil, Nat.zero_add]
   rfl
 
@@ -148,4 +175,4 @@ theorem scalarFormulaBindingCheck_true : scalarFormulaBindingCheck = true :=
       scalarUpperFast p.1.val p.2.val = scalarUpperAt p.1 p.2)).mpr
     (fun p => scalar_formula_binding p.1 p.2)
 
-end DiskCovering.N16.Candidate.QuinticScalarCoefficientBinding
+end DiskCovering.N16.Lower.Candidate.QuinticScalarCoefficientBinding

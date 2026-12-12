@@ -10,14 +10,14 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreShortEars
 /-! A genuine three-step BB chord for twelve boundary owners violates the
 F/Q turn budget on the same four supported core edges. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -127,4 +127,4 @@ theorem twoCore_no_three_step_chord_B12 (ρ : ℝ) (s : TwoCoreInput ρ)
     houtside c.four_winding_lower hprice
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

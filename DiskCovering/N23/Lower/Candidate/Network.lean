@@ -9,7 +9,9 @@ public import DiskCovering.Energy.Graph.GraphEnergy
 /-! Original 61-node incidence, with an explicit reversible change to the
 anchor-first indexing used by the shared harmonic checker. The change of
 index acts on a single common physical point map. -/
-namespace DiskCovering.N23.Candidate.Network
+namespace DiskCovering.N23.Lower.Candidate.Network
+open Root (candidateAngleCap)
+open Geometry.Basic (length vsub)
 open scoped BigOperators
 
 abbrev Vertex := Fin 61
@@ -18,7 +20,7 @@ abbrev Free := Fin 46
 abbrev Rod := Fin 99
 abbrev Pair := Fin 105
 
-def rawEdge (e : Rod) : Vertex × Vertex := Input.rawEdges[e.val]!
+def rawEdge (e : Rod) : Vertex × Vertex := DiskCovering.N23.Lower.Candidate.Input.rawEdges[e.val]!
 def rawAnchor (i : Anchor) : Vertex := ⟨46+i.val, by omega⟩
 def rawCenter (i : Fin 23) : Vertex := ⟨i.val, by omega⟩
 def rawFace (i : Fin 23) : Vertex := ⟨23+i.val, by omega⟩
@@ -60,9 +62,9 @@ def sourceEquiv : Fin (15+46) ≃ Vertex :=
 def edges (e : Rod) : Fin (15+46) × Fin (15+46) :=
   (fromOriginal (rawEdge e).1, fromOriginal (rawEdge e).2)
 
-def pairs (i : Pair) : Anchor × Anchor := Input.anchorPairs[i.val]!
-def weight (e : Rod) : ℚ := Input.weight e
-def penalty (e : Rod) : ℚ := Input.penalty e
+def pairs (i : Pair) : Anchor × Anchor := DiskCovering.N23.Lower.Candidate.Input.anchorPairs[i.val]!
+def weight (e : Rod) : ℚ := DiskCovering.N23.Lower.Candidate.Input.weight e
+def penalty (e : Rod) : ℚ := DiskCovering.N23.Lower.Candidate.Input.penalty e
 
 def anchors : Finset (Fin (15+46)) := Finset.univ.image (Fin.castAdd 46)
 
@@ -75,17 +77,17 @@ theorem original_edge (e : Rod) :
     (toOriginal (edges e).1, toOriginal (edges e).2) = rawEdge e := by
   simp only [edges, to_from]
 
-theorem weight_positive (e : Rod) : 0 < weight e := Input.weights_positive e
+theorem weight_positive (e : Rod) : 0 < weight e := DiskCovering.N23.Lower.Candidate.Input.weights_positive e
 
-theorem weights_sum : (∑ e : Rod, weight e) = 1 := Input.weights_sum
+theorem weights_sum : (∑ e : Rod, weight e) = 1 := DiskCovering.N23.Lower.Candidate.Input.weights_sum
 
 theorem penalty_nonneg (e : Rod) : (0 : ℚ) ≤ penalty e := by
-  have h := (Input.penalty_bounds e).1
+  have h := (DiskCovering.N23.Lower.Candidate.Input.penalty_bounds e).1
   change 1264/10000 ≤ penalty e at h
   linarith
 
 theorem penalty_lt_one (e : Rod) : penalty e < (1 : ℚ) := by
-  have h := (Input.penalty_bounds e).2
+  have h := (DiskCovering.N23.Lower.Candidate.Input.penalty_bounds e).2
   change penalty e ≤ 2181/10000 at h
   linarith
 
@@ -106,22 +108,22 @@ structure GappedRealization (ρ : ℝ) where
 namespace GappedRealization
 variable {ρ : ℝ} (R : GappedRealization ρ)
 
-noncomputable def simplex : Anchor → ℝ := AngleSimplex.ofGaps R.gap
+noncomputable def simplex : Anchor → ℝ := DiskCovering.N23.Lower.Candidate.AngleSimplex.ofGaps R.gap
 noncomputable def reindexed : Fin (15+46) → Point := fun v => R.point (toOriginal v)
 
-theorem simplex_mem : AngleSimplex.Simplex R.simplex :=
-  AngleSimplex.ofGaps_mem R.gap R.gap_le R.gap_sum
+theorem simplex_mem : DiskCovering.N23.Lower.Candidate.AngleSimplex.Simplex R.simplex :=
+  DiskCovering.N23.Lower.Candidate.AngleSimplex.ofGaps_mem R.gap R.gap_le R.gap_sum
 
 theorem reindexed_anchor (i : Anchor) :
     R.reindexed (Fin.castAdd 46 i) =
-      (Real.cos (AngleSimplex.angle R.simplex i),
-       Real.sin (AngleSimplex.angle R.simplex i)) := by
+      (Real.cos (DiskCovering.N23.Lower.Candidate.AngleSimplex.angle R.simplex i),
+       Real.sin (DiskCovering.N23.Lower.Candidate.AngleSimplex.angle R.simplex i)) := by
   rw [reindexed, original_anchor, R.anchor]
-  simp only [simplex, AngleSimplex.ofGaps_angle]
+  simp only [simplex, DiskCovering.N23.Lower.Candidate.AngleSimplex.ofGaps_angle]
 
 theorem reindexed_rods (e : Rod) :
     length (vsub (R.reindexed (edges e).1) (R.reindexed (edges e).2)) ≤ ρ := by
   simpa only [reindexed, edges, to_from] using R.rods e
 
 end GappedRealization
-end DiskCovering.N23.Candidate.Network
+end DiskCovering.N23.Lower.Candidate.Network

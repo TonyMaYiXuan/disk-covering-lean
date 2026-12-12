@@ -12,7 +12,8 @@ public import DiskCovering.N21.Lower.Classification.SixCircleCapacity
 arbitrary strict competitor.  The finite trigonometric gate and every count
 refer to these same arcs. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Radial (RadialStrictVoronoiCover)
 
 open scoped BigOperators
 
@@ -20,7 +21,7 @@ def boundaryArcCap : ℚ := 84661117/1000000000
 def arcSineLo : ℚ := 262846001592384017/10^18
 def arcSineHi : ℚ := 131423000796192009/(5*10^17)
 
-theorem arc_sine_check : RationalTrig.checkSinTurn
+theorem arc_sine_check : Exact.Interval.RationalTrig.checkSinTurn
     (boundaryArcCap/2) arcSineLo arcSineHi = true := by
   decide +kernel
 
@@ -32,7 +33,7 @@ theorem upperRadius_lt_half : (upperRadius : ℝ) < 1 / 2 := by
 
 theorem upperRadius_lt_arc_sine :
     (upperRadius : ℝ) < Real.sin (Real.pi * (boundaryArcCap : ℝ)) :=
-  RadialStrictVoronoiCover.radius_lt_sin_of_check arc_sine_check
+  Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check arc_sine_check
     (by norm_num [upperRadius, arcSineLo])
 
 namespace StrictVoronoiCover
@@ -41,25 +42,25 @@ variable {R : ℝ} (D : StrictVoronoiCover R)
     (hR : R ≤ (upperRadius : ℝ))
 
 include hR in
-theorem arc_lt_cap (k : Fin D.B) : D.arc k < (boundaryArcCap : ℝ) :=
-  D.arc_lt_of_radius_lt_sin (by norm_num [boundaryArcCap])
+theorem arc_lt_cap (k : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) k < (boundaryArcCap : ℝ) :=
+  (Energy.Analytic.RadialStrictVoronoiCover.arc_lt_of_radius_lt_sin D) (by norm_num [boundaryArcCap])
     ((D.rho_lt.trans_le hR).trans upperRadius_lt_arc_sine) k
 
 include hR in
 /-- The physical arcs also obey the sharper analytic domain endpoint. -/
 theorem arc_le_arcsin_U (k : Fin D.B) :
-    D.arc k ≤ Real.arcsin ((upperRadius : ℝ)) / Real.pi :=
-  D.arc_le_arcsin_of_le (D.rho_lt.le.trans hR) k
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) k ≤ Real.arcsin ((upperRadius : ℝ)) / Real.pi :=
+  (Energy.Analytic.RadialStrictVoronoiCover.arc_le_arcsin_of_le D) (D.rho_lt.le.trans hR) k
 
 include hR in
 theorem twelve_le_boundary : 12 ≤ D.B :=
-  D.boundary_count_gt (k := 11) (by norm_num [boundaryArcCap]) (D.arc_lt_cap hR)
+  (Energy.Analytic.RadialStrictVoronoiCover.boundary_count_gt D (k := 11)) (by norm_num [boundaryArcCap]) (D.arc_lt_cap hR)
     (by norm_num [boundaryArcCap])
 
 noncomputable abbrev I : ℕ := D.interiorSites.card
 
 theorem boundary_add_interior : D.B + D.I = D.m :=
-  RadialStrictVoronoiCover.boundary_add_interior D
+  Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D
 
 /-- A fixed closed central disk is covered by the actual interior labels.
 The restriction and rescaling are the proved shared construction, so this is
@@ -75,13 +76,13 @@ theorem centralRadius_le_one : (centralRadius : ℝ) ≤ (1 : ℝ) := by
 include hR in
 theorem actual_central_cover :
     covers D.I
-      (TwoLayerBoundaryCount.centralCenters D.center (centralRadius : ℝ))
+      (Geometry.Rod.TwoLayerBoundaryCount.centralCenters D.center (centralRadius : ℝ))
       (D.rho / (centralRadius : ℝ)) := by
   have hsmall : D.rho < (upperRadius : ℝ) := D.rho_lt.trans_le hR
   have hmargin : (centralRadius : ℝ) + 2 * D.rho < 1 := by
     norm_num [centralRadius, Rat.cast_sub, Rat.cast_mul, Rat.cast_one] at ⊢
     linarith
-  exact TwoLayerBoundaryCount.central_cover D.covering
+  exact Geometry.Rod.TwoLayerBoundaryCount.central_cover D.covering
     centralRadius_pos centralRadius_le_one hmargin
 
 include hR in
@@ -97,7 +98,7 @@ include hR in
 /-- The independently proved 41-point obstruction excludes five or fewer
 actual interior disks at the central scaled radius. -/
 theorem six_le_interior : 6 ≤ D.I :=
-  SixCircleCapacity.six_le_of_cover (D.actual_central_cover hR)
+  DiskCovering.N21.Lower.Classification.SixCircleCapacity.six_le_of_cover (D.actual_central_cover hR)
     (D.central_scaled_radius_lt_five_ninths hR).le
 
 include hR in
@@ -129,7 +130,7 @@ six-disk 5/9 obstruction; the weaker shared 13/25 theorem does not suffice. -/
 theorem high_boundary_actual_six_cover (hB : 15 ≤ D.B) :
     D.I ≤ 6 ∧
       covers D.I
-        (TwoLayerBoundaryCount.centralCenters D.center (centralRadius : ℝ))
+        (Geometry.Rod.TwoLayerBoundaryCount.centralCenters D.center (centralRadius : ℝ))
         (D.rho / (centralRadius : ℝ)) ∧
       D.rho / (centralRadius : ℝ) < 5 / 9 := by
   have hsum := D.boundary_add_interior
@@ -145,4 +146,4 @@ theorem not_boundary_le_eleven (hB : D.B ≤ 11) : False := by
   omega
 
 end StrictVoronoiCover
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

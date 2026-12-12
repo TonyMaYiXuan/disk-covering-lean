@@ -5,15 +5,18 @@ meta import DiskCovering.N26.Lower.B16.Ring.Fans
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
-open Candidate Classification Classification.Uniform Classification.ActualCentral Minimality.FullRim
-open B16Uniform.Census UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount B15Macro
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral Minimality.FullRim
+open Uniform.Residual.B16Uniform.Census DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount B15.Macro.Residual.B15Macro
 open scoped Classical
 
 def ordinaryFaces (w : List Nat) : List (Finset Center) := (List.range w.length).flatMap fun i =>
   (List.range (w.getD i 0)).map fun j =>
     let start := advanceBefore w i+j
-    Uniform.triple (start%16) ((start+1)%16) (16+i)
+    Classification.Uniform.triple (start%16) ((start+1)%16) (16+i)
 
 private theorem distance_iter : ∀(a t : Fin 16),Cuts.distance a ((finRotate 16)^[t.val] a)=t.val :=
   by native_decide
@@ -39,14 +42,14 @@ private theorem fan_size (i : Fin A.rim.size) : A.advance i<16 := by
 include full uncap
 
 theorem uncapped_step (i : Fin A.rim.size) : Winding.step D A hb i=A.advance i := by
-  let v := A.supportOwner (VoronoiAnnulusLink.previous A.rim i)
+  let v := A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)
   let t : Fin 16 := ⟨A.advance i,fan_size D A hb full i⟩
   have move (n : Nat) : finCongr hb (D.boundary.next^[n] v)=(finRotate 16)^[n] (finCongr hb v) := by
     induction n with
     | zero => rfl
     | succ n ih =>
       rw [Function.iterate_succ_apply',Function.iterate_succ_apply',←ih]
-      rw [D.boundary.next_eq_finRotate,FiniteCyclicRecurrence.finCongr_rotate]
+      rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate]
   unfold Winding.step Order.mark
   rw [A.support_advance full uncap i,move (A.advance i)]
   exact distance_iter (finCongr hb v) t
@@ -67,7 +70,7 @@ theorem ordinary_real (cut : Fin A.rim.size) :
   refine ⟨ii,List.mem_finRange _,List.mem_map.mpr ⟨jj,List.mem_finRange _,?_⟩⟩
   let p := advanceBefore w i
   let b := firstOwner (D:=D) A cut
-  have source : A.supportOwner (VoronoiAnnulusLink.previous A.rim s)=D.boundary.next^[p] b :=
+  have source : A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim s)=D.boundary.next^[p] b :=
     support_address D A (Winding.step D A hb) (transport D A hb) cut i il.le
   have address (t : Fin (A.advance s+1)) :
       fanOwner D A hb full cut ii t=cyclicPin (p+t.val) := by
@@ -87,4 +90,4 @@ theorem uncapped_metric (small : A.rim.size≤10) (cut : Fin A.rim.size) (cap : 
   exact Metric.actual_consistent T cap
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

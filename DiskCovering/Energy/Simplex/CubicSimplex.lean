@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 polarization. Ordered triples are used only in the proof; symmetric triples
 identify the 165 distinct coefficients when there are nine coordinates. -/
 
-namespace DiskCovering.CubicSimplex
+namespace DiskCovering.Energy.Simplex.CubicSimplex
 open scoped BigOperators
 noncomputable section
 variable {I : Type*} [Fintype I]
@@ -82,10 +82,10 @@ coefficients using `average_mono`. -/
 theorem cosine_representation (x z : I → ℝ) (hx : ∑ i, x i = 1) (a c : ℝ) :
     average x (polar z (a*Real.cos c) (-a*Real.sin c)
       (-a*Real.cos c/2) (a*Real.sin c/6)) =
-      a * TrigonometricCubic.cosine c (∑ i, x i*z i) := by
+      a * Analytic.TrigonometricCubic.cosine c (∑ i, x i*z i) := by
   rw [polar_representation x z hx]
-  unfold TrigonometricCubic.cosine
+  unfold Analytic.TrigonometricCubic.cosine
   ring
 
 end
-end DiskCovering.CubicSimplex
+end DiskCovering.Energy.Simplex.CubicSimplex

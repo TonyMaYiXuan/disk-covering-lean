@@ -6,11 +6,11 @@ public import DiskCovering.N16.Lower.Classification.FanPathAngle
 
 /-! Checked boundary-gap edges consume the same actual cyclic lift. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
+open Root
 
 noncomputable section
 
@@ -66,4 +66,4 @@ theorem fanBoundaryEdge_actual_angle_bound (B : ℕ) (faces : List Face) (e : Fa
       nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

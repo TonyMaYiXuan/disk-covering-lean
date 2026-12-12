@@ -7,11 +7,16 @@ public import DiskCovering.N12.Upper.GeometryRanges.Block007
 
 set_option maxHeartbeats 1000000
 
-namespace DiskCovering.N12.Upper.GeometryBounds
-open DiskCovering.Interval
+namespace DiskCovering.N12.Upper.GeometrySigns.GeometryBounds
+open GeometryRanges.GeometryBounds (range299 range330 range333 range336 range347 range413 range425 range432 range442 range453 range458 range460 range461 range463)
+open Root (Params RootBox activeWitnesses anchors centersAt)
+open DiskCovering.N12.Upper.GeometryBounds (b299 b330 b333 b336 b347 b413 b425 b432 b442 b453 b458 b460 b461 b463 f0 f1 f105 f107 f116 f146 f19 f2 f219 f228 f242 f243 f247 f248 f252 f253 f255 f256 f258 f259 f271 f272 f280 f281 f282 f283 f284 f288 f289 f290 f291 f292 f293 f294 f295 f296 f297 f298 f299 f3 f308 f309 f318 f319 f328 f329 f330 f331 f332 f333 f334 f335 f336 f344 f345 f346 f347 f35 f352 f354 f363 f366 f367 f368 f369 f370 f371 f372 f373 f374 f375 f376 f387 f389 f390 f391 f397 f398 f399 f4 f400 f401 f402 f403 f404 f405 f406 f407 f408 f409 f410 f411 f412 f413 f414 f415 f416 f417 f418 f419 f420 f421 f422 f423 f424 f425 f426 f427 f428 f429 f430 f431 f432 f433 f434 f435 f436 f437 f438 f439 f440 f441 f442 f443 f444 f445 f446 f447 f448 f449 f450 f451 f452 f453 f454 f455 f456 f457 f458 f459 f460 f461 f462 f463 f5 f6 f71 f88)
+open Geometry.Rod (orient)
+open Geometry.Basic (cross vsub)
+open Exact.Interval
 noncomputable section
 
-attribute [local simp] Exact.vecCons_eq_fastVecCons Exact.fastVecCons
+attribute [local simp] Exact.Certificate.vecCons_eq_fastVecCons Exact.Certificate.fastVecCons
 
 theorem core_3 (x : Params) (hx : RootBox x) :
     0 < orient (centersAt x 1) (centersAt x 2) (centersAt x 11) := by
@@ -263,4 +268,4 @@ theorem slack_12_11 (x : Params) (hx : RootBox x) :
     norm_num [vertices, centersAt, anchors, coreWitnesses, activeWitnesses, orient, cross, vsub, sqDist]; ring
   simpa only [he] using h
 end
-end DiskCovering.N12.Upper.GeometryBounds
+end DiskCovering.N12.Upper.GeometrySigns.GeometryBounds

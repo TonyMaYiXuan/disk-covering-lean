@@ -17,12 +17,13 @@ weak B11/B13 enumeration. The radial and angle conclusions are supplied
 by ActualCollarGeometry, not by these finite gates.
 -/
 
-namespace DiskCovering.N17.Classification.CollarChains
+namespace DiskCovering.N17.Lower.Classification.CollarChains
+open DiskCovering.Geometry.Basic (length vsub)
 
-open DirectCertificate
-open DiskCovering.UnitDiskVoronoi
+open DiskCovering.N17.Lower.Classification.DirectCertificate
+open DiskCovering.Geometry.UnitDiskVoronoi
 
-def directBinding (p : DirectCertificate.Parameter) : Bool :=
+def directBinding (p : DiskCovering.N17.Lower.Classification.DirectCertificate.Parameter) : Bool :=
   let faces := fullFaces p
   let edges := rods faces
   (ofParameter p).mixedFaces.all (fun f =>
@@ -30,7 +31,7 @@ def directBinding (p : DirectCertificate.Parameter) : Bool :=
     faces.contains f && (faceVertices f).all (fun v =>
       edges.contains (sortedEdge (29 + row) (12 + v))))
 
-def directBindings : Bool := DirectCertificate.domain.all directBinding
+def directBindings : Bool := DiskCovering.N17.Lower.Classification.DirectCertificate.domain.all directBinding
 
 set_option maxHeartbeats 0 in
 theorem directBindings_true : directBindings = true := by native_decide
@@ -38,16 +39,16 @@ theorem directBindings_true : directBindings = true := by native_decide
 def bareFace (f : List ℕ) : Face :=
   sortedFace (f[0]?.getD 0) (f[1]?.getD 0) (f[2]?.getD 0)
 
-def bareFaces (p : BareRoles.Parameter) : List Face := (BareRoles.faces p).map bareFace
+def bareFaces (p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter) : List Face := (DiskCovering.N17.Lower.Classification.BareRoles.faces p).map bareFace
 
-def bareBinding (p : BareRoles.Parameter) : Bool :=
+def bareBinding (p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter) : Bool :=
   decide (p.b = 11 ∨ p.b = 13) &&
-  (WeakScalar.ofBare p).mixedFaces.all (fun f => (bareFaces p).contains f &&
+  (DiskCovering.N17.Lower.Classification.WeakScalar.ofBare p).mixedFaces.all (fun f => (bareFaces p).contains f &&
     (faceVertices f).all (fun v =>
-      (BareRoles.rods p.b (BareRoles.faces p)).contains
+      (DiskCovering.N17.Lower.Classification.BareRoles.rods p.b (DiskCovering.N17.Lower.Classification.BareRoles.faces p)).contains
         (sortedEdge (p.b + 17 + (bareFaces p).idxOf f) (p.b + v))))
 
-def bareBindings : Bool := WeakBareReduced.actualRows.all (fun row =>
+def bareBindings : Bool := DiskCovering.N17.Lower.Classification.WeakBareReduced.actualRows.all (fun row =>
   match row.route with
   | .scalar _ _ _ => bareBinding row.parameter
   | _ => true)
@@ -55,8 +56,8 @@ def bareBindings : Bool := WeakBareReduced.actualRows.all (fun row =>
 set_option maxHeartbeats 0 in
 theorem bareBindings_true : bareBindings = true := by native_decide
 
-theorem scalar_bare_binding {row : WeakBareCertificate.Row}
-    (hr : row ∈ WeakBareReduced.actualRows) {seed shift : ℕ} {reflected : Bool}
+theorem scalar_bare_binding {row : DiskCovering.N17.Lower.Classification.WeakBareCertificate.Row}
+    (hr : row ∈ DiskCovering.N17.Lower.Classification.WeakBareReduced.actualRows) {seed shift : ℕ} {reflected : Bool}
     (hs : row.route = .scalar seed shift reflected) : bareBinding row.parameter = true := by
   have h := List.all_eq_true.mp bareBindings_true row hr
   change (match row.route with
@@ -155,31 +156,31 @@ def ofOriginalRods (w : Word) (faces : List Face) (edges : List Edge)
     have h := rods _ mem
     rwa [sorted_rod_length] at h
 
-def ofDirectChecked (p : DirectCertificate.Parameter) (hb : directBinding p = true)
-    {ρ : ℝ} (S : DirectCertificate.LiftedRealization (fullFaces p) ρ)
+def ofDirectChecked (p : DiskCovering.N17.Lower.Classification.DirectCertificate.Parameter) (hb : directBinding p = true)
+    {ρ : ℝ} (S : DiskCovering.N17.Lower.Classification.DirectCertificate.LiftedRealization (fullFaces p) ρ)
     (hρ0 : 0 ≤ ρ) (hρ : ρ < structuralUpper) : Realization (ofParameter p) ρ :=
   ofOriginalRods (ofParameter p) (fullFaces p) (rods (fullFaces p)) S.node S.turn
     (Or.inr (Or.inl rfl)) rfl hρ0 hρ S.anchor S.period S.ordered S.arc_upper S.rod
     (fun i => ⟨
-      (IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mpr (Or.inl ⟨i, Or.inl rfl⟩),
-      (IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mpr (Or.inl ⟨i, Or.inr rfl⟩)⟩)
+      (DiskCovering.Geometry.Rod.IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mpr (Or.inl ⟨i, Or.inl rfl⟩),
+      (DiskCovering.Geometry.Rod.IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mpr (Or.inl ⟨i, Or.inr rfl⟩)⟩)
     hb
 
-def ofDirect (p : DirectCertificate.Parameter) (hp : p ∈ DirectCertificate.domain)
-    {ρ : ℝ} (S : DirectCertificate.LiftedRealization (fullFaces p) ρ)
+def ofDirect (p : DiskCovering.N17.Lower.Classification.DirectCertificate.Parameter) (hp : p ∈ DiskCovering.N17.Lower.Classification.DirectCertificate.domain)
+    {ρ : ℝ} (S : DiskCovering.N17.Lower.Classification.DirectCertificate.LiftedRealization (fullFaces p) ρ)
     (hρ0 : 0 ≤ ρ) (hρ : ρ < structuralUpper) : Realization (ofParameter p) ρ :=
   ofDirectChecked p (List.all_eq_true.mp directBindings_true p hp) S hρ0 hρ
 
-def ofBare (p : BareRoles.Parameter) (hb : bareBinding p = true) {ρ : ℝ}
-    (S : BareRoles.LiftedRealization p ρ) (hρ0 : 0 ≤ ρ) (hρ : ρ < structuralUpper) :
-    Realization (WeakScalar.ofBare p) ρ := by
+def ofBare (p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter) (hb : bareBinding p = true) {ρ : ℝ}
+    (S : DiskCovering.N17.Lower.Classification.BareRoles.LiftedRealization p ρ) (hρ0 : 0 ≤ ρ) (hρ : ρ < structuralUpper) :
+    Realization (DiskCovering.N17.Lower.Classification.WeakScalar.ofBare p) ρ := by
   obtain ⟨count, mixed⟩ := Bool.and_eq_true_iff.mp hb
   have h : p.b = 11 ∨ p.b = 13 := of_decide_eq_true count
-  exact ofOriginalRods (WeakScalar.ofBare p) (bareFaces p) (BareRoles.graph p).edges S.node S.turn
+  exact ofOriginalRods (DiskCovering.N17.Lower.Classification.WeakScalar.ofBare p) (bareFaces p) (DiskCovering.N17.Lower.Classification.BareRoles.graph p).edges S.node S.turn
     (h.elim Or.inl (fun h13 => Or.inr (Or.inr h13))) rfl hρ0 hρ
     S.anchor S.period S.ordered S.arc_upper S.rod
-    (fun i => ⟨BareRoles.mem_rods.mpr (Or.inl ⟨i, Or.inl rfl⟩),
-      BareRoles.mem_rods.mpr (Or.inl ⟨i, Or.inr rfl⟩)⟩) mixed
+    (fun i => ⟨DiskCovering.N17.Lower.Classification.BareRoles.mem_rods.mpr (Or.inl ⟨i, Or.inl rfl⟩),
+      DiskCovering.N17.Lower.Classification.BareRoles.mem_rods.mpr (Or.inl ⟨i, Or.inr rfl⟩)⟩) mixed
 
 end
-end DiskCovering.N17.Classification.CollarChains
+end DiskCovering.N17.Lower.Classification.CollarChains

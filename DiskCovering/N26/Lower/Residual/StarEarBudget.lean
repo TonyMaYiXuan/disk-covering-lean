@@ -4,14 +4,17 @@ public import DiskCovering.N26.Lower.Residual.StarEarData
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.EarArc
+namespace DiskCovering.N26.Lower.Residual.Star.EarArc
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (blend length length_nonneg length_sq)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle HarmonicCircleMass Envelope Six ShellTurns RepeatArc
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.RepeatArc
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def Price.factor (r : Price) (m : Bool) : ℝ := if m then 1-(r.mix:ℝ) else 1
 def fraction (m near : Bool) : ℝ := if m then (if near then 3/2 else 1/2) else 1
@@ -34,7 +37,7 @@ theorem Price.slot_bound (r : Price) {z : Fin D.m} (hz : deepSites D.center={z})
     (r.cap m (nearFlag C z k):ℝ)
   have mass : r.star a=r.mass (D:=D) z (C.cycle.vertex k) := by
     change (if nearFlag C z k then _ else _)=_
-    simp only [Row.mass,nearFlag,decide_eq_true_eq]
+    simp only [Six.Row.mass,nearFlag,decide_eq_true_eq]
     split_ifs
     · rw [←length_sq (scaledSite D.center z)]
       rfl
@@ -48,7 +51,7 @@ theorem Price.slot_bound (r : Price) {z : Fin D.m} (hz : deepSites D.center={z})
       angle (witness C j) (site C k)+r.phi (shellRadius C k)+(r.μ:ℝ)*r.mass (D:=D) z (C.cycle.vertex k)+
         r.owner (ownerRadius (D:=D) (ownerLabel C j)))≤(r.cap m (nearFlag C z k):ℝ) at localBound
   cases m <;> cases nt : nearFlag C z k <;>
-    simp only [Price.factor,reserve,fraction,Row.charge,nt,Bool.false_eq_true,ite_false,ite_true,
+    simp only [Price.factor,reserve,fraction,Six.Row.charge,nt,Bool.false_eq_true,ite_false,ite_true,
       Bool.true_and,Bool.false_and,mul_zero,add_zero,one_mul] at localBound ⊢ <;> linarith only [localBound]
 
 private theorem indicators {n : ℕ} {p i : Fin n} (di : p≠i) (u v : ℝ) :
@@ -169,11 +172,11 @@ theorem excludes {z : Fin D.m} (hz : deepSites D.center={z})
   have rpos : (0:ℝ)≤∑ j,(r.w j:ℝ) := Finset.sum_nonneg (fun j _ => by exact_mod_cast good.1.2.2.2.2.2.2.1 j)
   have pp : (0:ℝ)≤r.p := by exact_mod_cast good.1.2.2.2.2.1
   have mp : (0:ℝ)≤r.μ := by exact_mod_cast good.1.2.2.2.2.2.1
-  have pos : 0≤(r.total:ℝ) := by unfold Row.total; push_cast; linarith only [rpos,pp,mp]
-  have raw : 6*(r.near:ℝ)+(r.shoulder:ℝ)+(r.far:ℝ)+9*(r.unused:ℝ)<(Row.piLo:ℝ)*(r.total:ℝ) := by exact_mod_cast gap
+  have pos : 0≤(r.total:ℝ) := by unfold Six.Row.total; push_cast; linarith only [rpos,pp,mp]
+  have raw : 6*(r.near:ℝ)+(r.shoulder:ℝ)+(r.far:ℝ)+9*(r.unused:ℝ)<(Six.Row.piLo:ℝ)*(r.total:ℝ) := by exact_mod_cast gap
   have final := raw.trans_le (mul_le_mul_of_nonneg_right
-    (show (Row.piLo:ℝ)≤Real.pi by norm_num [Row.piLo]; linarith only [Real.pi_gt_d20]) pos)
-  unfold Row.total at final
+    (show (Six.Row.piLo:ℝ)≤Real.pi by norm_num [Six.Row.piLo]; linarith only [Real.pi_gt_d20]) pos)
+  unfold Six.Row.total at final
   push_cast at final
   let budget := 6*(r.near:ℝ)+(r.shoulder:ℝ)+(r.far:ℝ)
   have paid : Real.pi+(∑ j,r.charge C z j)+(∑ o∈used O,pc o)≤budget := by
@@ -192,4 +195,4 @@ theorem excludes {z : Fin D.m} (hz : deepSites D.center={z})
   exact lt_irrefl _ (final.trans_le (lower.trans bounded))
 
 end
-end DiskCovering.N26.Residual.Star.EarArc
+end DiskCovering.N26.Lower.Residual.Star.EarArc

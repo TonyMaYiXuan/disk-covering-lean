@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.CapFanOrientation
-meta import DiskCovering.N18.Lower.Classification.CapFanOrientation
 public import DiskCovering.N18.Lower.Classification.PhysicalSiteLabeling
+meta import DiskCovering.N18.Lower.Classification.CapFanOrientation
 meta import DiskCovering.N18.Lower.Classification.PhysicalSiteLabeling
 
 @[expose] public section
@@ -11,9 +11,9 @@ meta import DiskCovering.N18.Lower.Classification.PhysicalSiteLabeling
 original owners.  These small finite checks only establish identities of
 the explicit cyclic map; they do not select a cap or a face. -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 def outerOrder (B : Nat) (start : Fin B) (reverse : Bool) (i : Fin B) : Fin B :=
   ⟨if reverse then (start.val+B-i.val)%B else (start.val+i.val)%B,by
@@ -48,12 +48,12 @@ noncomputable def outerOrderEquiv {B : Nat} (hB : B∈([11,12,13] : List Nat))
     (start : Fin B) (reverse : Bool) : Equiv.Perm (Fin B) :=
   Equiv.ofBijective _ (outerOrder_data hB start reverse).1
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -82,7 +82,7 @@ theorem ownerPosition_add (start : Fin P.boundary.count) (reverse : Bool) (p j :
 
 theorem ownerOrder_position (_hB : P.boundary.count∈([11,12,13] : List Nat))
     (start : Fin P.boundary.count) (reverse : Bool) (n : Nat) :
-    Census.outerOrder P.boundary.count start reverse
+    DiskCovering.N18.Lower.Classification.Census.outerOrder P.boundary.count start reverse
       ⟨n%P.boundary.count,Nat.mod_lt _ P.boundary.count_pos⟩=
       P.ownerIndex (ownerPosition P start reverse n) := by
   apply Fin.ext
@@ -115,14 +115,14 @@ variable (L : RawInnerLabeling P)
 def capOwnerOrder (start : Fin P.boundary.count) (reverse : Bool) :
     Fin L.branch.B ≃ Fin P.boundary.count :=
   (Equiv.cast (congrArg Fin L.boundary_count.symm)).trans
-    (Census.outerOrderEquiv (L.boundary_branches P) start reverse)
+    (DiskCovering.N18.Lower.Classification.Census.outerOrderEquiv (L.boundary_branches P) start reverse)
 
 theorem capOwnerOrder_next (start : Fin P.boundary.count) (reverse : Bool)
     (i : Fin L.branch.B) :
     L.capOwnerOrder P start reverse (finRotate L.branch.B i)=
       if reverse then (finRotate P.boundary.count).symm (L.capOwnerOrder P start reverse i)
       else finRotate P.boundary.count (L.capOwnerOrder P start reverse i) := by
-  have hn := (Census.outerOrder_data (L.boundary_branches P) start reverse).2
+  have hn := (DiskCovering.N18.Lower.Classification.Census.outerOrder_data (L.boundary_branches P) start reverse).2
     ((Equiv.cast (congrArg Fin L.boundary_count.symm)) i)
   have hcomm : (Equiv.cast (congrArg Fin L.boundary_count.symm)) (finRotate L.branch.B i)=
       finRotate P.boundary.count ((Equiv.cast (congrArg Fin L.boundary_count.symm)) i) := by
@@ -131,7 +131,7 @@ theorem capOwnerOrder_next (start : Fin P.boundary.count) (reverse : Bool)
     have hy := equiv_cast_fin_val L.boundary_count.symm i
     simpa only [hx,hy,finRotate_val] using
       congrArg (fun B => (i.val+1)%B) L.boundary_count.symm
-  simpa only [capOwnerOrder,Equiv.trans_apply,hcomm,Census.outerOrderEquiv,
+  simpa only [capOwnerOrder,Equiv.trans_apply,hcomm,DiskCovering.N18.Lower.Classification.Census.outerOrderEquiv,
     Equiv.ofBijective_apply] using hn
 
 theorem capOwnerOrder_position (start : Fin P.boundary.count) (reverse : Bool) (n : Nat) :
@@ -143,9 +143,9 @@ theorem capOwnerOrder_position (start : Fin P.boundary.count) (reverse : Bool) (
         Fin L.branch.B)=⟨n%P.boundary.count,Nat.mod_lt _ P.boundary.count_pos⟩ := by
     apply Fin.ext
     simp only [equiv_cast_fin_val,L.boundary_count]
-  simpa only [capOwnerOrder,Equiv.trans_apply,hcast,Census.outerOrderEquiv,
+  simpa only [capOwnerOrder,Equiv.trans_apply,hcast,DiskCovering.N18.Lower.Classification.Census.outerOrderEquiv,
     Equiv.ofBijective_apply] using ownerOrder_position P (L.boundary_branches P) start reverse n
 
 end RawInnerLabeling
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

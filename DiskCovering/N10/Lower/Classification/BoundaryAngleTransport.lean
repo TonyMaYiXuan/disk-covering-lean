@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N10.Lower.Inner.TwoInnerObstruction
+public import DiskCovering.N10.Lower.Classification.Inner.TwoInnerObstruction
 
 @[expose] public section
 
@@ -16,10 +16,11 @@ extracted from the real disk configuration. This is a named transport boundary,
 not an assumption that the final five distances are already separated.
 -/
 
-namespace DiskCovering.N10.BoundaryAngleTransport
+namespace DiskCovering.N10.Lower.Classification.BoundaryAngleTransport
+open Root (radius)
 
 open scoped BigOperators
-open ScalarGates TwoDiskArcCalculus PolarChordDistance TwoInnerObstruction
+open DiskCovering.N10.Lower.Classification.ScalarGates Geometry.Wheel.TwoDiskArcCalculus Geometry.Wheel.PolarChordDistance Inner.TwoInnerObstruction
 noncomputable section
 
 structure LocalLift (D : Data) where
@@ -175,4 +176,4 @@ theorem no_two_inner_disks_from_local_lift (D : Data) (L : LocalLift D)
   no_two_inner_disks D (geometry_of_local_lift D L hradial hpolar hh)
 
 end
-end DiskCovering.N10.BoundaryAngleTransport
+end DiskCovering.N10.Lower.Classification.BoundaryAngleTransport

@@ -2,13 +2,13 @@ module
 
 public import DiskCovering.N13.Root.Existence
 public import DiskCovering.N13.Root.AnchorData
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
 
 @[expose] public section
 
 namespace DiskCovering.N13.Root.AnchorMatrix
 
-open DiskCovering.Interval IntervalMatrixPositive
+open Exact.Interval Energy.Graph.IntervalMatrixPositive
 
 abbrev Constraint := Fin 56
 abbrev Coordinate := Fin 62

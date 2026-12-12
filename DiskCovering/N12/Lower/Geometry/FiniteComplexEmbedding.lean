@@ -7,9 +7,9 @@ public import DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 /-! Injective vertex relabeling of literal finite face systems.  Faces
 retain their indices; only their actual vertex sets are mapped. -/
 
-namespace DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 
-open DiskCovering.FiniteGraphDeletion
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 open scoped Classical
 
 noncomputable section
@@ -162,4 +162,4 @@ theorem mapped_pair_incidence (e : V ↪ W) (s : F → Finset V)
 
 end Finite
 end
-end DiskCovering.FiniteComplexGlue
+end DiskCovering.N12.Lower.Geometry.FiniteComplexGlue

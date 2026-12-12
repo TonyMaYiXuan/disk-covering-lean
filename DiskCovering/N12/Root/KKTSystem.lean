@@ -15,7 +15,7 @@ equations, not a claim that their common zero exists. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 
 abbrev Params := Fin 14 → ℝ
 
@@ -68,4 +68,4 @@ theorem kkt_coordinate_relation {x : Params} (h : KKT x) :
   norm_num [kktResidual] at h1 h3
   linarith only [h1,h3]
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

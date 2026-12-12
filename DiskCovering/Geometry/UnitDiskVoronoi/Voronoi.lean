@@ -4,7 +4,9 @@ public import DiskCovering.Geometry.Circle.CircularCap
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Circle (CircularCap exists_blend_of_chord unit_pair_disk_normal_sq_pos)
+open DiskCovering.Geometry.Basic (blend blend_distance_difference blend_inUnitDisk blend_linear dot dot_comm dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq sqDist_eq sqDist_pos sqNorm unitDisk_iff vadd)
 
 def VoronoiCell {n : ℕ} (centers : Fin n → Point) (i : Fin n) (p : Point) : Prop :=
   inUnitDisk p ∧ ∀ j, sqDist p (centers i) ≤ sqDist p (centers j)
@@ -239,8 +241,8 @@ theorem irredundant_cell_contains_cap {n : ℕ} [NeZero n] {c : Fin n → Point}
     have hpj := private_point_cell hp hpr hothers
     have hpcap : CircularCap a b p :=
       ⟨hp, by have := all_side p hpj; dsimp [side] at this; linarith⟩
-    have hd := CircularCap.distance_le ha hb hsmall hca hcb hpcap
+    have hd := Circle.CircularCap.distance_le ha hb hsmall hca hcb hpcap
     have ho := hothers i (Ne.symm hji)
     linarith
 
-end DiskCovering
+end DiskCovering.Geometry.UnitDiskVoronoi

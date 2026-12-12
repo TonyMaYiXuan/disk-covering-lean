@@ -12,10 +12,10 @@ circle cover and the multiplicity identity are both proved here, so no
 capacity-budget premise is supplied by the caller.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle
 
-open UnitDiskVoronoi TwoLayerBoundaryCount CapacityPoints RepeatGap
-open CapacityGeometry VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.CapacityPoints DiskCovering.N20.Lower.Classification.RepeatGap
+open DiskCovering.N20.Lower.Classification.CapacityGeometry Geometry.Basic.VectorAngle
 open scoped BigOperators
 noncomputable section
 
@@ -59,7 +59,7 @@ theorem ownerWidth_diameter (hRU : R ≤ radiusUpper) (b : Fin D.cycle.count)
 theorem merged_budget (hRU : R ≤ radiusUpper) :
     1 ≤ ∑ b ∈ E.usedOwners, E.ownerWidth b := by
   classical
-  have h := ShadowBudget.budget
+  have h := DiskCovering.N20.Lower.Classification.SupportedCycle.ShadowBudget.budget
     (fun b : E.usedOwners => E.ownerShadow b.val)
     (fun b : E.usedOwners => E.ownerWidth b.val)
     (fun b => E.ownerWidth_nonneg hRU b.val)
@@ -127,8 +127,8 @@ theorem uniform_G_budget (hRU : R ≤ radiusUpper) :
 /-- The five numerical alternatives now follow from the actual covering,
 actual BII witnesses, actual boundary responsibilities, and actual shadows. -/
 theorem shape (hRU : R ≤ radiusUpper) :
-    CapacityLedger.Shape D.cycle.count E.k E.usedOwners.card :=
-  SupportLineActual.necessary_shape (responsibility D) E.usedOwners
+    DiskCovering.N20.Lower.Classification.CapacityLedger.Shape D.cycle.count E.k E.usedOwners.card :=
+  DiskCovering.N20.Lower.Classification.SupportLineActual.necessary_shape (responsibility D) E.usedOwners
     D.owners_lower D.owners_upper E.k_lower E.total_budget
     E.used_positive E.used_le_k
     (fun b => (responsibility_pos D b).le) (responsibility_physical D hRU)
@@ -148,8 +148,8 @@ theorem responsibility_sum_of_all_distinct (hRU : R ≤ radiusUpper)
     1-((D.cycle.count-E.k : ℕ) : ℝ)*arcUpper ≤
       ∑ i, responsibility D (E.guard i) := by
   classical
-  have h := AffineBudget.selected_responsibility (responsibility D) E.usedOwners
-    (fun b => SupportLineActual.physical_le_arcUpper (responsibility_physical D hRU b))
+  have h := DiskCovering.N20.Lower.Classification.AffineBudget.selected_responsibility (responsibility D) E.usedOwners
+    (fun b => DiskCovering.N20.Lower.Classification.SupportLineActual.physical_le_arcUpper (responsibility_physical D hRU b))
     (responsibility_sum D)
   rw [hK] at h
   have hsum : (∑ b ∈ E.usedOwners, responsibility D b)=
@@ -159,4 +159,4 @@ theorem responsibility_sum_of_all_distinct (hRU : R ≤ radiusUpper)
   rwa [hsum] at h
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle

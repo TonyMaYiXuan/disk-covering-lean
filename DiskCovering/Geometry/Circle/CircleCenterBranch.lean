@@ -15,9 +15,10 @@ inside the old circle stays inside. There is no endpoint differentiability
 assumption and no implicit-function or stationary-angle oracle.
 -/
 
-namespace DiskCovering.CircleCenterBranch
+namespace DiskCovering.Geometry.Circle.CircleCenterBranch
+open DiskCovering.Geometry.Basic (cross dot dot_comm length length_sq sqNorm vadd vsmul vsub)
 
-open RelativeBoundaryAngle WheelTriangleGeometry CircleTriangleSine
+open Wheel.RelativeBoundaryAngle Wheel.WheelTriangleGeometry DiskCovering.Geometry.Circle.CircleTriangleSine
 noncomputable section
 
 def midpoint (p A : Point) : Point := vsmul (1/2 : ℝ) (vadd p A)
@@ -142,18 +143,18 @@ theorem center_at_original {p A c : Point} {r : ℝ}
 theorem continuous_unit_branch {p : Point} (hp : sqNorm p < 1) (r sign : ℝ) :
     Continuous (fun a : ℝ => center p r sign (unitPoint a)) := by
   have hD : Continuous (fun a : ℝ => length (vsub (unitPoint a) p)) := by
-    fun_prop [length,vsub,sqNorm,unitPoint,PolarChordDistance.polarPoint]
+    fun_prop [length,vsub,sqNorm,unitPoint,Wheel.PolarChordDistance.polarPoint]
   have hDne : ∀ a : ℝ, length (vsub (unitPoint a) p) ≠ 0 := by
     intro a
     exact ne_of_gt (length_to_unit_pos hp (unitPoint_sqNorm a))
   have hroot : Continuous (fun a : ℝ => Real.sqrt (r^2-sqDist (unitPoint a) p/4)) := by
-    fun_prop [sqDist,unitPoint,PolarChordDistance.polarPoint]
+    fun_prop [sqDist,unitPoint,Wheel.PolarChordDistance.polarPoint]
   have hquot : Continuous (fun a : ℝ =>
       sign * Real.sqrt (r^2-sqDist (unitPoint a) p/4) /
         length (vsub (unitPoint a) p)) :=
     (continuous_const.mul hroot).div₀ hD hDne
   unfold center
-  fun_prop [midpoint,vadd,vsmul,quarterTurn,vsub,unitPoint,PolarChordDistance.polarPoint]
+  fun_prop [midpoint,vadd,vsmul,quarterTurn,vsub,unitPoint,Wheel.PolarChordDistance.polarPoint]
 
 /-- The original common strict interior point persists while the endpoint
 moves a little to either side. This is the exact local replacement for a
@@ -183,7 +184,7 @@ theorem two_sided_extension {p c W : Point} {r a lower upper : ℝ}
     have hfirst : Continuous (fun x : ℝ => sqDist W (C x)) := by
       fun_prop [sqDist]
     have hsecond : Continuous (fun x : ℝ => sqDist (unitPoint x) p) := by
-      fun_prop [sqDist, unitPoint, PolarChordDistance.polarPoint]
+      fun_prop [sqDist, unitPoint, Wheel.PolarChordDistance.polarPoint]
     exact (isOpen_lt hfirst continuous_const).inter (isOpen_lt hsecond continuous_const)
   have haS : a ∈ S := by change sqDist W (C a) < _ ∧ _; rw [hCa]; exact ⟨hW,hcap⟩
   obtain ⟨delta,hdelta,hball⟩ := Metric.mem_nhds_iff.mp (hopen.mem_nhds haS)
@@ -226,4 +227,4 @@ theorem two_sided_extension {p c W : Point} {r a lower upper : ℝ}
       (hdists _ hright).1,(hdists _ hright).2,hright.1⟩⟩
 
 end
-end DiskCovering.CircleCenterBranch
+end DiskCovering.Geometry.Circle.CircleCenterBranch

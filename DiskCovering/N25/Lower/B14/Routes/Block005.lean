@@ -6,14 +6,14 @@ meta import DiskCovering.N25.Lower.B14.Routes.Data
 
 @[expose] public section
 
-namespace DiskCovering.N25.B14.Routes.Block005
+namespace DiskCovering.N25.Lower.B14.Routes.Block005
 
 open Classification.B14WordCover
 
-theorem actual_check : (Exact.BoundedCompositions.checkAllWords 3 7 14) (checkTail (n:=7) (d:=2) rfl ticketsNine 0 0) = true := by
+theorem actual_check : (Exact.Root.BoundedCompositions.checkAllWords 3 7 14) (checkTail (n:=7) (d:=2) rfl ticketsNine 0 0) = true := by
   native_decide
 
 theorem covers : TailCovered (n:=7) (d:=2) rfl ticketsNine 0 0 :=
   tailCovered_of_check rfl ticketsNine 0 0 actual_check
 
-end DiskCovering.N25.B14.Routes.Block005
+end DiskCovering.N25.Lower.B14.Routes.Block005

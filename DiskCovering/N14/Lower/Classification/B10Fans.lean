@@ -9,8 +9,8 @@ public import DiskCovering.N14.Lower.Classification.Fan4Exclusion
 /-! Extract the complete four-fan word from the real B10 mixed ring.
 The orientation is selected from one actual transition; the same choice
 is retained for the eventual physical frame and all node transports. -/
-namespace DiskCovering.N14.Classification.B10Fans
-open UnitDiskVoronoi SmallCore B10Faces
+namespace DiskCovering.N14.Lower.Classification.B10Fans
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore DiskCovering.N14.Lower.Classification.B10Faces
 noncomputable section
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
@@ -27,7 +27,7 @@ def edgeIndex (reversed : Bool) (i : ℕ) : Fin D.boundaryCount :=
   if reversed then ownerIndex K reversed (i+1) else ownerIndex K reversed i
 
 def actualWord (reversed : Bool) (i : ℕ) : Fin D.prepared.m :=
-  B10MixedWord.word hρ (edgeIndex K reversed i)
+  DiskCovering.N14.Lower.Classification.B10MixedWord.word hρ (edgeIndex K reversed i)
 
 def position (reversed : Bool) (j : Fin 4) : ℕ :=
   if reversed then D.forwardDistance (K.edge j).guard (start K)
@@ -57,7 +57,7 @@ theorem ownerIndex_succ (reversed : Bool) (i : ℕ) (hi : i < 10) :
     have hs := (start K).isLt
     simp only [hB] at hs
     simp only [ownerIndex,Bool.false_eq_true,ite_false,
-      UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,hB]
+      DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,hB]
     omega
   · simp only [ite_true]
     apply D.cycle.next_injective
@@ -66,7 +66,7 @@ theorem ownerIndex_succ (reversed : Bool) (i : ℕ) (hi : i < 10) :
     have hs := (start K).isLt
     simp only [hB] at hs
     simp only [ownerIndex,ite_true,
-      UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,hB]
+      DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,hB]
     omega
 
 include hB in
@@ -77,7 +77,7 @@ theorem index_position (reversed : Bool) (j : Fin 4) :
   have hj := (K.edge j).guard.isLt
   simp only [hB] at hs hj
   cases reversed <;>
-    simp only [ownerIndex,position,ActualBoundaryData.forwardDistance,
+    simp only [ownerIndex,position,DiskCovering.N14.Lower.Classification.ActualBoundaryData.forwardDistance,
       Bool.false_eq_true,ite_false,ite_true,hB] <;> omega
 
 include hB in
@@ -89,7 +89,7 @@ theorem position_of_index (reversed : Bool) (i : ℕ) (hi : i < 10)
   have hev := congrArg Fin.val he
   simp only [hB] at hs hj
   cases reversed <;>
-    simp only [ownerIndex,position,ActualBoundaryData.forwardDistance,
+    simp only [ownerIndex,position,DiskCovering.N14.Lower.Classification.ActualBoundaryData.forwardDistance,
       Bool.false_eq_true,ite_false,ite_true,hB] at hev ⊢ <;> omega
 
 include hρ hB in
@@ -101,7 +101,7 @@ theorem position_distinct (reversed : Bool) : Function.Injective (position K rev
 
 theorem position_cut (reversed : Bool) : position K reversed 3=0 := by
   cases reversed <;>
-    simp [position,start,ActualBoundaryData.forwardDistance]
+    simp [position,start,DiskCovering.N14.Lower.Classification.ActualBoundaryData.forwardDistance]
 
 include hB in
 theorem position_lt (reversed : Bool) (j : Fin 4) : position K reversed j < 10 := by
@@ -113,11 +113,11 @@ include hB in
 theorem words_at_step (reversed : Bool) (i : ℕ) (hi : 0 < i) (hiB : i < 10) :
     (actualWord K hρ reversed (i-1),actualWord K hρ reversed i)=
       if reversed then
-        (B10MixedWord.word hρ (ownerIndex K reversed i),
-          B10MixedWord.word hρ (D.previous (ownerIndex K reversed i)))
+        (DiskCovering.N14.Lower.Classification.B10MixedWord.word hρ (ownerIndex K reversed i),
+          DiskCovering.N14.Lower.Classification.B10MixedWord.word hρ (D.previous (ownerIndex K reversed i)))
       else
-        (B10MixedWord.word hρ (D.previous (ownerIndex K reversed i)),
-          B10MixedWord.word hρ (ownerIndex K reversed i)) := by
+        (DiskCovering.N14.Lower.Classification.B10MixedWord.word hρ (D.previous (ownerIndex K reversed i)),
+          DiskCovering.N14.Lower.Classification.B10MixedWord.word hρ (ownerIndex K reversed i)) := by
   cases reversed
   · simp only [actualWord,edgeIndex,Bool.false_eq_true,ite_false]
     have hn := ownerIndex_succ K hB false (i-1) (by omega)
@@ -128,14 +128,14 @@ theorem words_at_step (reversed : Bool) (i : ℕ) (hi : 0 < i) (hiB : i < 10) :
     rw [ownerIndex_succ K hB true i hiB]
     rfl
 
-def reversed : Bool := decide (B10MixedWord.word hρ (start K) ≠ K.label 0)
+def reversed : Bool := decide (DiskCovering.N14.Lower.Classification.B10MixedWord.word hρ (start K) ≠ K.label 0)
 
 include hB in
 theorem initial : actualWord K hρ (reversed K hρ) 0=K.label 0 := by
-  have ht := B10MixedWord.guard_transition K hρ hB 3
-  have hn : B10Faces.next 3=0 := by rfl
+  have ht := DiskCovering.N14.Lower.Classification.B10MixedWord.guard_transition K hρ hB 3
+  have hn : DiskCovering.N14.Lower.Classification.B10Faces.next 3=0 := by rfl
   rw [hn] at ht
-  by_cases h : B10MixedWord.word hρ (start K)=K.label 0
+  by_cases h : DiskCovering.N14.Lower.Classification.B10MixedWord.word hρ (start K)=K.label 0
   · have hr : reversed K hρ=false := by simp [reversed,h]
     rw [hr]
     simpa only [actualWord,edgeIndex,Bool.false_eq_true,ite_false,ownerIndex_zero] using h
@@ -147,7 +147,7 @@ theorem initial : actualWord K hρ (reversed K hρ) 0=K.label 0 := by
     · exact (h ht.2).elim
     · exact ht.1
 
-def data : FourCycleWord.Data (Fin D.prepared.m) 10 where
+def data : DiskCovering.N14.Lower.Classification.FourCycleWord.Data (Fin D.prepared.m) 10 where
   label := K.label
   injective := K.injective
   word := actualWord K hρ (reversed K hρ)
@@ -158,7 +158,7 @@ def data : FourCycleWord.Data (Fin D.prepared.m) 10 where
   initial := initial K hρ hB
   constant i hi hiB hnone := by
     let rev := reversed K hρ
-    have hc := B10MixedWord.constant_at_non_guard K hρ hB (ownerIndex K rev i) (by
+    have hc := DiskCovering.N14.Lower.Classification.B10MixedWord.constant_at_non_guard K hρ hB (ownerIndex K rev i) (by
       intro j hj
       exact hnone j (position_of_index K hB rev i hiB j hj))
     have hw := words_at_step K hρ hB rev i hi hiB
@@ -178,14 +178,14 @@ def data : FourCycleWord.Data (Fin D.prepared.m) 10 where
       by_contra hn
       have he : position K rev j=position K rev 3 := by omega
       exact hj (hd he)
-    have ht := B10MixedWord.guard_transition K hρ hB j
+    have ht := DiskCovering.N14.Lower.Classification.B10MixedWord.guard_transition K hρ hB j
     have hw := words_at_step K hρ hB rev (position K rev j) hp (position_lt K hB rev j)
     rw [index_position K hB] at hw
-    have hn : B10Faces.next j=FourCycleWord.next j := by rfl
+    have hn : DiskCovering.N14.Lower.Classification.B10Faces.next j=DiskCovering.N14.Lower.Classification.FourCycleWord.next j := by rfl
     rw [hn] at ht
     change (actualWord K hρ rev (position K rev j-1)=K.label j ∧
-      actualWord K hρ rev (position K rev j)=K.label (FourCycleWord.next j)) ∨
-      (actualWord K hρ rev (position K rev j-1)=K.label (FourCycleWord.next j) ∧
+      actualWord K hρ rev (position K rev j)=K.label (DiskCovering.N14.Lower.Classification.FourCycleWord.next j)) ∨
+      (actualWord K hρ rev (position K rev j-1)=K.label (DiskCovering.N14.Lower.Classification.FourCycleWord.next j) ∧
       actualWord K hρ rev (position K rev j)=K.label j)
     cases hr : rev <;> simp only [hr,Bool.false_eq_true,ite_false,ite_true] at hw ⊢
     · have hfirst := congrArg Prod.fst hw
@@ -255,7 +255,7 @@ theorem count_le_three (j : Fin 4) : (data K hρ hB).count j ≤ 3 := by
       simp only [hB] at hs
       dsimp only [FourCycleWord.Data.count] at hk
       cases hr : rev <;>
-        simp only [ownerIndex,ActualBoundaryData.cyclicIndex,first,i,hr,hB,
+        simp only [ownerIndex,DiskCovering.N14.Lower.Classification.ActualBoundaryData.cyclicIndex,first,i,hr,hB,
           Bool.false_eq_true,ite_false,ite_true] <;> omega
     rw [← he]
     exact fan_owner_neighbor K hρ hB j i hi)
@@ -269,4 +269,4 @@ theorem lengths_domain :
     (data K hρ hB).count_sum⟩
 
 end
-end DiskCovering.N14.Classification.B10Fans
+end DiskCovering.N14.Lower.Classification.B10Fans

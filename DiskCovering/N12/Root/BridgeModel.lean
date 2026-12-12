@@ -13,9 +13,9 @@ same two-parameter open-chart argument algebraically at the actual point. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.RootBridge
+namespace DiskCovering.N12.Root.RootBridge
 
-open BivariatePolynomial
+open Lower.Exact.BivariatePolynomial
 noncomputable section
 
 def chartX (a R : ℝ) : ℝ := (R+a+1)/2
@@ -285,4 +285,4 @@ theorem F_and_Fa_of_singular {a b q R : ℝ}
   exact (mul_eq_zero.mp hfinal).resolve_left hH1
 
 end
-end DiskCovering.N12.RootBridge
+end DiskCovering.N12.Root.RootBridge

@@ -8,7 +8,7 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityEnvelope
 length and J is convex in length. These facts are distinct from concavity
 of the angle-price envelopes; no concavity of a length-price envelope in
 the responsibility arc is asserted. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 noncomputable section
 
@@ -321,4 +321,4 @@ theorem lengthJ_le_chord {T ℓ : ℝ} (hT : 3 < T) (hℓ : ℓ ∈ Set.Icc (0 :
 
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

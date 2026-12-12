@@ -11,15 +11,17 @@ public import Mathlib.Topology.Connected.Clopen
 /-! The shared unit-disk dual graph specialized to the N16 boundary-owner
 walk. Numeric walk bounds remain in this case. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular blend dot length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 open DiskCovering.N16.Root
 
 noncomputable abbrev VoronoiAdjacent {m : ℕ} (centers : Fin m → Point) (i j : Fin m) : Prop :=
-  DiskCovering.UnitDiskVoronoi.VoronoiAdjacent (m := m) (centers := centers) (i := i) (j := j)
+  Geometry.UnitDiskVoronoi.VoronoiAdjacent (m := m) (centers := centers) (i := i) (j := j)
 
 noncomputable abbrev voronoiDualGraph {m : ℕ} (centers : Fin m → Point) (i j : Fin m) : Prop :=
-  DiskCovering.UnitDiskVoronoi.voronoiDualGraph (m := m) (centers := centers) (i := i) (j := j)
+  Geometry.UnitDiskVoronoi.voronoiDualGraph (m := m) (centers := centers) (i := i) (j := j)
 
 def cyclicSuccessor {B : ℕ} (hB : 0 < B) (i : Fin B) : Fin B :=
   ⟨(i.val+1)%B, Nat.mod_lt _ hB⟩
@@ -27,11 +29,11 @@ def cyclicSuccessor {B : ℕ} (hB : 0 < B) (i : Fin B) : Fin B :=
 theorem voronoiDualGraph_symmetric {m : ℕ} (centers : Fin m → Point) :
     ∀ {i j}, voronoiDualGraph centers i j → voronoiDualGraph centers j i := by
   intro i j
-  exact DiskCovering.UnitDiskVoronoi.voronoiDualGraph_symmetric centers
+  exact Geometry.UnitDiskVoronoi.voronoiDualGraph_symmetric centers
 
 theorem voronoiDualGraph_irrefl {m : ℕ} (centers : Fin m → Point) :
     ∀ i, ¬voronoiDualGraph centers i i :=
-  DiskCovering.UnitDiskVoronoi.voronoiDualGraph_irrefl centers
+  Geometry.UnitDiskVoronoi.voronoiDualGraph_irrefl centers
 
 /-- Each pair of sites in an extracted trivalent face is an edge of the
 actual Voronoi adjacency relation, witnessed by that face's common point. -/
@@ -41,7 +43,7 @@ theorem VoronoiFace.edge_is_voronoi_adjacent
       SitePerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) (a b : Fin 3) (hab : a ≠ b) :
     voronoiDualGraph centers (f.labels a) (f.labels b) := by
-  exact DiskCovering.UnitDiskVoronoi.VoronoiFace.edge_is_voronoi_adjacent
+  exact Geometry.UnitDiskVoronoi.VoronoiFace.edge_is_voronoi_adjacent
      (m := m) (centers := centers) (hnoThree := hnoThree) (f := f) (a := a) (b := b)
      (hab := hab)
 
@@ -377,7 +379,7 @@ theorem CyclicBoundaryOwnerWalk.exists_finite_simple_boundary_dual_cycle
 
 theorem voronoiCell_isClosed {m : ℕ} (centers : Fin m → Point) (i : Fin m) :
     IsClosed {p : Point | VoronoiCell centers i p} := by
-  exact DiskCovering.UnitDiskVoronoi.voronoiCell_isClosed
+  exact Geometry.UnitDiskVoronoi.voronoiCell_isClosed
      (m := m) (centers := centers) (i := i)
 
 /-- The actual Voronoi adjacency graph is connected on every nonempty
@@ -386,7 +388,7 @@ connected unit disk and the finite closed cover by its Voronoi cells. -/
 theorem voronoiDualGraph_reachable {m : ℕ} [NeZero m] (centers : Fin m → Point)
     (hcenters : ∀ i, inUnitDisk (centers i)) :
     ∀ i j, Relation.ReflTransGen (VoronoiAdjacent centers) i j := by
-  exact DiskCovering.UnitDiskVoronoi.voronoiDualGraph_reachable
+  exact Geometry.UnitDiskVoronoi.voronoiDualGraph_reachable
      (m := m) (centers := centers) (hcenters := hcenters)
 
 /-- No two actual disjoint-endpoint edges of the Voronoi dual cross properly
@@ -400,7 +402,7 @@ theorem voronoiDualGraph_crossing_free {m : ℕ} (centers : Fin m → Point)
     (hklEdge : voronoiDualGraph centers k l)
     {a b : ℝ} (ha : 0 < a) (ha1 : a < 1) (hb : 0 < b) (hb1 : b < 1)
     (hcross : blend a (centers i) (centers j) = blend b (centers k) (centers l)) : False := by
-  exact DiskCovering.UnitDiskVoronoi.voronoiDualGraph_crossing_free
+  exact Geometry.UnitDiskVoronoi.voronoiDualGraph_crossing_free
      (m := m) (centers := centers) (hnoFour := hnoFour) (i := i) (j := j) (k := k) (l := l)
      (hij := hij) (hik := hik) (hil := hil) (hjk := hjk) (hjl := hjl) (hkl := hkl)
      (hijEdge := hijEdge) (hklEdge := hklEdge) (a := a) (b := b) (ha := ha) (ha1 := ha1)
@@ -415,7 +417,7 @@ theorem third_center_not_on_site_line {m : ℕ}
     {i j k : Fin m} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     {a : ℝ}
     (hpoint : blend a (centers i) (centers j) = centers k) : False := by
-  exact DiskCovering.UnitDiskVoronoi.third_center_not_on_site_line
+  exact Geometry.UnitDiskVoronoi.third_center_not_on_site_line
      (m := m) (centers := centers) (hnoThree := hnoThree) (i := i) (j := j) (k := k)
      (hij := hij) (hjk := hjk) (hik := hik) (a := a) (hpoint := hpoint)
 
@@ -435,7 +437,7 @@ theorem voronoiDualGraph_segment_intersection_shares_endpoint {m : ℕ}
     (hcross : blend a (centers i) (centers j) =
       blend b (centers k) (centers l)) :
     i = k ∨ i = l ∨ j = k ∨ j = l := by
-  exact DiskCovering.UnitDiskVoronoi.voronoiDualGraph_segment_intersection_shares_endpoint
+  exact Geometry.UnitDiskVoronoi.voronoiDualGraph_segment_intersection_shares_endpoint
      (m := m) (centers := centers) (hinj := hinj) (hnoThree := hnoThree) (hnoFour := hnoFour)
      (i := i) (j := j) (k := k) (l := l) (hij := hij) (hkl := hkl) (a := a) (b := b)
      (ha0 := ha0) (ha1 := ha1) (hb0 := hb0) (hb1 := hb1) (hcross := hcross)
@@ -450,7 +452,7 @@ theorem incident_site_lines_intersect_only_at_common_site {m : ℕ}
     {a b : ℝ} (ha : a ≠ 1) (hb : b ≠ 1)
     (hcross : blend a (centers i) (centers j) =
       blend b (centers i) (centers k)) : False := by
-  exact DiskCovering.UnitDiskVoronoi.incident_site_lines_intersect_only_at_common_site
+  exact Geometry.UnitDiskVoronoi.incident_site_lines_intersect_only_at_common_site
      (m := m) (centers := centers) (hnoThree := hnoThree) (i := i) (j := j) (k := k)
      (hij := hij) (hjk := hjk) (hik := hik) (a := a) (b := b) (ha := ha) (hb := hb)
      (hcross := hcross)
@@ -465,7 +467,7 @@ theorem adjacent_site_segments_intersect_at_shared_site {m : ℕ}
     {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     (hcross : blend a (centers i) (centers j) =
       blend b (centers j) (centers k)) : a = 0 ∧ b = 1 := by
-  exact DiskCovering.UnitDiskVoronoi.adjacent_site_segments_intersect_at_shared_site
+  exact Geometry.UnitDiskVoronoi.adjacent_site_segments_intersect_at_shared_site
      (m := m) (centers := centers) (hinj := hinj) (hnoThree := hnoThree) (i := i) (j := j)
      (k := k) (hij := hij) (hjk := hjk) (hik := hik) (a := a) (b := b) (ha0 := ha0) (ha1 := ha1)
      (hcross := hcross)
@@ -495,10 +497,10 @@ theorem CyclicBoundaryOwnerWalk.nonadjacent_boundary_cycle_segments_disjoint
   let sj := model.boundaryCycleSiteIndex j
   let nj := model.boundaryCycleSiteIndex (model.nextEntryIndex j)
   have hiEdge : voronoiDualGraph centers si ni := by
-    simpa [voronoiDualGraph, DiskCovering.UnitDiskVoronoi.voronoiDualGraph,
+    simpa [voronoiDualGraph, Geometry.UnitDiskVoronoi.voronoiDualGraph,
       VoronoiAdjacent, si, ni] using model.boundaryCycleIndex_step_edge i
   have hjEdge : voronoiDualGraph centers sj nj := by
-    simpa [voronoiDualGraph, DiskCovering.UnitDiskVoronoi.voronoiDualGraph,
+    simpa [voronoiDualGraph, Geometry.UnitDiskVoronoi.voronoiDualGraph,
       VoronoiAdjacent, sj, nj] using model.boundaryCycleIndex_step_edge j
   have hik : si ≠ sj := by
     intro h
@@ -535,9 +537,9 @@ theorem voronoiDualGraph_edge_extrema_types {m : ℕ}
       VoronoiCell centers i pmax ∧ VoronoiCell centers j pmax ∧
       (sqNorm pmax = 1 ∨ ∃ f : VoronoiFace centers,
         i ∈ f.val ∧ j ∈ f.val ∧ f.witness = pmax) := by
-  exact DiskCovering.UnitDiskVoronoi.voronoiDualGraph_edge_extrema_types
+  exact Geometry.UnitDiskVoronoi.voronoiDualGraph_edge_extrema_types
      (m := m) (centers := centers) (hcenters := hcenters) (hnoThree := hnoThree) (i := i)
      (j := j) (hedge := hedge)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification
 

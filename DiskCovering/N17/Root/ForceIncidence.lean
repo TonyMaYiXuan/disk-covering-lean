@@ -112,11 +112,11 @@ theorem source_nodup : ∀ v : Fin 42, (sourceList v).Nodup := by native_decide
 theorem target_nodup : ∀ v : Fin 42, (targetList v).Nodup := by native_decide
 
 theorem source_filter : ∀ v : Fin 42,
-    Finset.univ.filter (fun e : Fin 63 => (OriginalData.edges e).1 = v) =
+    Finset.univ.filter (fun e : Fin 63 => (DiskCovering.N17.Root.OriginalData.edges e).1 = v) =
       sourceEdges v := by native_decide
 
 theorem target_filter : ∀ v : Fin 42,
-    Finset.univ.filter (fun e : Fin 63 => (OriginalData.edges e).2 = v) =
+    Finset.univ.filter (fun e : Fin 63 => (DiskCovering.N17.Root.OriginalData.edges e).2 = v) =
       targetEdges v := by native_decide
 
 theorem source_sum {α : Type*} [AddCommMonoid α] (v : Fin 42) (f : Fin 63 → α) :

@@ -5,81 +5,83 @@ meta import DiskCovering.N26.Lower.B16.K9.Domain.Capped
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineDomain
+namespace DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks.Residual.B16NineDomain
+open DiskCovering.N26.Lower.B16.K9.Domain.Residual.B16NineDomain (CoreBlock finishBatch finishPass finish_batch_spec)
+open CoreBlocks.Residual.B16NineDomain (coreTape048 coreTape049 coreTape050 coreTape051 coreTape052 coreTape053 coreTape054 coreTape055 coreTape056 coreTape057 coreTape058 coreTape059 coreTape060 coreTape061 coreTape062 coreTape063 coreTape064 coreTape065 coreTape066 coreTape067 coreTape068 coreTape069 coreTape070 coreTape071 passCore048 passCore049 passCore050 passCore051 passCore052 passCore053 passCore054 passCore055 passCore056 passCore057 passCore058 passCore059 passCore060 passCore061 passCore062 passCore063 passCore064 passCore065 passCore066 passCore067 passCore068 passCore069 passCore070 passCore071)
 
-def finalTape048 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape048 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape048
 
-def finalTape049 : CompactData.Payload := ⟨91, "1c 0 @1,r 7 1w 0 1w 4 1w 1 1w 5 1w 2 1w 6 1w 3 @o,a 1x 0 1x 4 1x 1 1x 5 1x 2 1x 6 1x 3 7 1y 0 1y 4 1y 1 1y 5 1y 2 1y 6 1y @13,9"⟩
+def finalTape049 : Exact.Certificate.CompactStream.Payload := ⟨91, r"00C1&0s#P92L_cN79:OmU.CjGKRh1*F$WRdio^Xr#AYIRb,,!+ii_ako+[0h;(tcQ85qNiJY]1yGvhNE0Al"⟩
 attribute [irreducible] finalTape049
 
-def finalTape050 : CompactData.Payload := ⟨119, "1c 0 @1,x 5 1z 2 1z 0 1z 3 1z 4 1z 1 0 0 0 e 20 1 20 8 20 0 20 7 20 6 20 2 20 9 20 a 20 4 20 d 20 3 20 c 20 b 20 5 0 g 21 2 21 a 21 1 21 9 21 8 21 3 21 7 21 b 21 c 21 5 21 f 21 4 21 e 21 d 21 0 21 6 @2g,7"⟩
+def finalTape050 : Exact.Certificate.CompactStream.Payload := ⟨119, r"00C1&0s#Pb1@cBIV:DC-Pz3,MFFZd0.Ea1$yN):OUU/wZ.T]8B9E4d3hB6$-keeY~vJl8smP5G::5#i2m2yyglAcPe.f6$.c1xKqsglbjlrmprCALefUcNF%0["⟩
 attribute [irreducible] finalTape050
 
-def finalTape051 : CompactData.Payload := ⟨85, "1c 0 0 0 i 22 1 22 9 22 3 22 c 22 2 22 b 22 a 22 4 22 8 22 d 22 e 22 6 22 h 22 5 22 g 22 f 22 0 22 7 0 @1,17"⟩
+def finalTape051 : Exact.Certificate.CompactStream.Payload := ⟨85, r"00C1&0s#P31@cBILp5awKm[C6R(wAIrTIx1Dc(^S%2$,jGL:a6wo)vlF@h~ml*&ZqpJgC&=8(eQ0Hb0A00"⟩
 attribute [irreducible] finalTape051
 
-def finalTape052 : CompactData.Payload := ⟨63, "1c 0 0 7 23 4 23 1 23 3 23 5 23 6 23 0 23 2 0 @1,18"⟩
+def finalTape052 : Exact.Certificate.CompactStream.Payload := ⟨63, r"00C1&0s#O&2L_cNB@mP;KmY&$,v%E5TYR/srM8yt$-(M=0049"⟩
 attribute [irreducible] finalTape052
 
-def finalTape053 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape053 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape053
 
-def finalTape054 : CompactData.Payload := ⟨171, "1c 0 @1,m 1 24 0 i 25 2 25 b 25 1 25 a 25 0 25 9 25 8 25 3 25 c 25 6 25 h 25 d 25 5 25 g 25 4 25 f 25 e 25 7 0 k 26 3 26 d 26 2 26 c 26 1 26 b 26 a 26 4 26 9 26 e 26 7 26 j 26 f 26 6 26 i 26 5 26 h 26 g 26 0 26 8 @2l,9 m 27 1 27 2 27 b 27 c 27 4 27 f 27 3 27 e 27 d 27 5 27 a 27 g 27 8 27 l 27 h 27 7 27 k 27 6 27 j 27 i 27 0 27 9 @1i,9 0 0"⟩
+def finalTape054 : Exact.Certificate.CompactStream.Payload := ⟨171, r"00C1&0RRE31q1?EHB^/&2mlx_=P7bj?BdIpH9l%gX1AKVHfZxzZ.:oWtY)&!*4e1JH3v0JX1:isqdzlUHqLLH%(Ii]Id*e,XCa)cna-D5@Hu4:NzP+Ak#m&JaPyFJ-I-o2&u/^uv)5-*@IerYb)Mfn:Swmk?c;kBdaimbp5_Tk/dqrn/cMPRTK-VD0BPW"⟩
 attribute [irreducible] finalTape054
 
-def finalTape055 : CompactData.Payload := ⟨459, "1c 0 @1,7 i 28 2 28 b 28 1 28 a 28 0 28 9 28 8 28 3 28 c 28 6 28 h 28 d 28 5 28 g 28 4 28 f 28 e 28 7 i 29 2 29 b 29 1 29 a 29 0 29 9 29 8 29 3 29 c 29 6 29 h 29 d 29 5 29 g 29 4 29 f 29 e 29 7 0 g 2a 2 2a a 2a 1 2a 9 2a 8 2a 3 2a 7 2a b 2a c 2a 5 2a f 2a 4 2a e 2a d 2a 0 2a 6 0 0 0 l 2b 0 2b 1 2b 9 2b a 2b 3 2b d 2b 2 2b c 2b b 2b 4 2b e 2b g 2b 7 2b k 2b 6 2b j 2b f 2b 5 2b i 2b h 2b 8 g 2c 1 2c 9 2c 0 2c 8 2c 7 2c 2 2c a 2c 5 2c f 2c b 2c 4 2c e 2c 3 2c d 2c c 2c 6 g 2d 0 2d 1 2d 7 2d 8 2d 2 2d a 2d 9 2d 3 2d b 2d c 2d 5 2d f 2d 4 2d e 2d d 2d 6 r 2e 1 2e 2 2e d 2e e 2e 5 2e i 2e 4 2e h 2e 3 2e g 2e f 2e 6 2e c 2e j 2e l 2e a 2e q 2e 9 2e p 2e k 2e 8 2e o 2e 7 2e n 2e m 2e 0 2e b 0 0 e 2f 1 2f 2 2f 7 2f 8 2f 9 2f 3 2f 6 2f a 2f b 2f 4 2f d 2f c 2f 0 2f 5 0 0 9 2g 0 2g 5 2g 4 2g 1 2g 6 2g 2 2g 8 2g 7 2g 3 h 2h 1 2h 2 2h 8 2h 9 2h 3 2h b 2h a 2h 4 2h c 2h d 2h 6 2h g 2h 5 2h f 2h e 2h 0 2h 7 i 2i 1 2i 2 2i 9 2i a 2i 3 2i c 2i b 2i 4 2i 8 2i d 2i e 2i 6 2i h 2i 5 2i g 2i f 2i 0 2i 7 @bb,8 @8,8 f 2j 1 2j 9 2j 0 2j 8 2j 7 2j 2 2j 6 2j a 2j 4 2j e 2j b 2j 3 2j d 2j c 2j 5 @16,4"⟩
+def finalTape055 : Exact.Certificate.CompactStream.Payload := ⟨459, r"00C1&0RRKb1q1?EL_dpC2mlyD=P7bsK@=Z$?cK)ZK7yJH1T+%R&^?WJ&@(DqdJA+K+6i.J[/I87XrrQ&O%;hpDQKTXqRxsM?jhe#x,Dp-x+pyrb4BeGNIU(_q?6QOG;LO?@eq?3Old8oN$n,NX*r~q*GT$JR_gOh*Xf?4O,(ekblTHrTTP8LZfT]]Z*.UlZFJOnH;,4wG=hE:9vW!9mZJScL?ThnsE(uEwHE3rmr,p-jOsb4sK%pOPpX6KSGue9)kjqgom90]Sk+rqtJ.q^)pJ!Yn^*a!vO3H4:p85_:m:D,:mv1%wUBzu#.N]#uUR*&r:v&3%hpR,Ls:@xd#uCOXRN!][)eOrb?7jJuJ:IXI@YbnQ(dmR:2/oEuEx7sUi):/w@y7TFW5[4gmxP2u/imNuh~WO$]Q%[Y@qbKF3OuLTG;Y^P.t(Q%iAk.c2BbAOZJj~w3gC48%*sfOSHDrrnZpUwAX3Pw6^#&+IwjS7yr9Qy.zx;w6=pn;V+_PU9=)IOSY!lwYJ:b+iPu^5r6jB01ZA"⟩
 attribute [irreducible] finalTape055
 
-def finalTape056 : CompactData.Payload := ⟨121, "1c 9 2k 0 2k 5 2k 4 2k 1 2k 6 2k 2 2k 8 2k 7 2k 3 f 2l 1 2l 9 2l 8 2l 7 2l 2 2l a 2l 5 2l e 2l 4 2l d 2l 3 2l c 2l b 2l 0 2l 6 c 2m 0 2m 7 2m 6 2m 1 2m 5 2m 8 2m 3 2m b 2m 2 2m a 2m 9 2m 4 0 @1,18"⟩
+def finalTape056 : Exact.Certificate.CompactStream.Payload := ⟨121, r"00C1&0s#Pd2L/QKax[TJZ~y/S#JE2I;kl)[oyGfz5Zq63d%eeZscx?[y6)-5yQ*%dqq?qm:wB$k;yb7U,eaB9&hxv+mEK:xdA-N_H.R95$9XN~00O[F"⟩
 attribute [irreducible] finalTape056
 
-def finalTape057 : CompactData.Payload := ⟨61, "1c 0 @1,x 3 2n 0 2n 2 2n 1 @d,7 2o 0 2o 2 2o @d,7"⟩
+def finalTape057 : Exact.Certificate.CompactStream.Payload := ⟨61, r"00C1&0s#O$2L_fR0zyLvFarPpL1zyD=xNdIF:ij01aMe=Kr,N;01"⟩
 attribute [irreducible] finalTape057
 
-def finalTape058 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape058 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape058
 
-def finalTape059 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape059 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape059
 
-def finalTape060 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape060 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape060
 
-def finalTape061 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape061 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape061
 
-def finalTape062 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape062 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape062
 
-def finalTape063 : CompactData.Payload := ⟨59, "1c 0 @1,11 5 2p 2 2p 0 2p 3 2p 4 2p 1 @m,9"⟩
+def finalTape063 : Exact.Certificate.CompactStream.Payload := ⟨59, r"00C1&0s#O!2L_cNBr[(;FarPpNox,PTM0,23G5/mL2rbI02s"⟩
 attribute [irreducible] finalTape063
 
-def finalTape064 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape064 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape064
 
-def finalTape065 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape065 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape065
 
-def finalTape066 : CompactData.Payload := ⟨129, "1c 0 @1,s 2 2q 0 2q 1 0 v 2r f 2r h 2r 0 2r 1 2r g 2r i 2r j 2r 4 2r m 2r 3 2r l 2r 2 2r k 2r 5 2r e 2r n 2r 9 2r r 2r 7 2r p 2r c 2r u 2r 6 2r o 2r b 2r t 2r a 2r s 2r 8 2r q 2r d 7 2s 3 2s 0 2s 4 2s 1 2s 6 2s 5 2s 2 @2n,b @8,4"⟩
+def finalTape066 : Exact.Certificate.CompactStream.Payload := ⟨129, r"00C1&0RRDk1q1?EL]tX[2LKl]cs~GO9wmD^jrw/u#*N1F7aIIycN$k3YmFZoR?xY#)VS5,HympC8csFtjo%x0#:0)9.7dY8ajfHFxYTjGTxdAlBfgw%e1pjE&yjva@2gH[1XB&"⟩
 attribute [irreducible] finalTape066
 
-def finalTape067 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape067 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape067
 
-def finalTape068 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape068 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape068
 
-def finalTape069 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape069 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape069
 
-def finalTape070 : CompactData.Payload := ⟨49, "1c 0 @1,1b"⟩
+def finalTape070 : Exact.Certificate.CompactStream.Payload := ⟨49, r"00C1&1@l5z1@lNO001He5C8xG0@np500"⟩
 attribute [irreducible] finalTape070
 
-def finalTape071 : CompactData.Payload := ⟨83, "1c 0 @1,v h 2t 5 2t c 2t 4 2t b 2t 0 2t 6 2t d 2t 7 2t e 2t 9 2t g 2t 2 2t 8 2t f 2t 1 2t 3 2t a @1a,b @8,4"⟩
+def finalTape071 : Exact.Certificate.CompactStream.Payload := ⟨83, r"00C1&0s#P11@cBIQblD4Pz3,M9/tyQRPv&KDjrrjc_vQ,&nsN4Qsr_%t:r,ZE8M7Z%J,Fj27#67"⟩
 attribute [irreducible] finalTape071
 
-private def tapes : List (CoreBlock × CompactData.Payload) := [
+private def tapes : List (CoreBlock × Exact.Certificate.CompactStream.Payload) := [
   (⟨coreTape048,passCore048⟩,finalTape048),
   (⟨coreTape049,passCore049⟩,finalTape049),
   (⟨coreTape050,passCore050⟩,finalTape050),
@@ -108,7 +110,7 @@ private def tapes : List (CoreBlock × CompactData.Payload) := [
 
 private theorem allPassed : finishBatch tapes = true := by native_decide
 
-private theorem finalReceipt {b : CoreBlock} {t : CompactData.Payload} (h : (b,t) ∈ tapes) :
+private theorem finalReceipt {b : CoreBlock} {t : Exact.Certificate.CompactStream.Payload} (h : (b,t) ∈ tapes) :
     finishPass b t = true :=
   List.all_eq_true.mp ((finish_batch_spec tapes) ▸ allPassed) (b,t) h
 
@@ -184,4 +186,4 @@ theorem paidFinal070 : finishPass ⟨coreTape070,passCore070⟩ finalTape070=tru
 theorem paidFinal071 : finishPass ⟨coreTape071,passCore071⟩ finalTape071=true :=
   finalReceipt (List.getElem_mem (l:=tapes) (n:=23) (by decide +kernel))
 
-end DiskCovering.N26.Residual.B16NineDomain
+end DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks.Residual.B16NineDomain

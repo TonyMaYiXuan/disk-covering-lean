@@ -11,6 +11,7 @@ public import Mathlib.Tactic
 They do not assume numerical root enclosures or a particular contact graph. -/
 
 namespace DiskCovering.N23.Upper
+open Geometry.Basic (dot sqNorm vadd vsmul vsub)
 
 noncomputable def stereo (t : ℝ) : Point :=
   ((1-t*t)/(1+t*t), 2*t/(1+t*t))

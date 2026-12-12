@@ -10,9 +10,11 @@ public import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualCoreSta
 is converted to vanishing BI boundary.  The only possible nonzero boundary
 at an inner label is then the actual supported core ring. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.MixedFaces
+namespace DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces
+open Geometry.Basic (PreparedCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount SupportedCycle FiniteLinkEuler FiniteCycleFilling
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.SupportedCycle Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -53,7 +55,7 @@ theorem pair_boundary {N : ℕ} {r : ℝ} (C : PreparedCover N r)
     have he : edge.val=s(a,b) := (actualEdge_endpoints edge).symm
     change (Finset.univ.filter (fun f : ActualFace C.center => edge.val ∈ f.linkTriangle.edges)).card ≤ 2
     rw [he]
-    refine (UnitDiskVoronoi.actualLink_pair_faces_card C.center a b (actualEdge_ne edge)).le.trans ?_
+    refine (Geometry.UnitDiskVoronoi.actualLink_pair_faces_card C.center a b (actualEdge_ne edge)).le.trans ?_
     exact voronoiPairFaces_card_le_two C.center C.general_position.injective
       C.general_position.no_three C.general_position.no_four C.general_position.no_boundary_three
       (actualEdge_ne edge)
@@ -104,7 +106,7 @@ theorem boundary_bi_zero {R : ℝ} (D : Data R) (hRU : R ≤ radiusUpper)
   rw [pair_boundary D.prepared.toPreparedCover _ edge f g hfg hf hg]
   simp only [coefficient,dite_eq_left hfm,dite_eq_left hgm]
   rw [hl]
-  exact InnerEdgeClosure.add_self_two _
+  exact DiskCovering.N20.Lower.Classification.NormalForms.InnerEdgeClosure.add_self_two _
 
 variable {R : ℝ} {D : Data R} (E : GuardedCycle D)
 
@@ -150,7 +152,7 @@ theorem actual_ii_in_filling (hRU : R ≤ radiusUpper)
     (ha : actualEdgeSrc edge ∉ unitBoundaryCells D.prepared.center)
     (hb : actualEdgeDst edge ∉ unitBoundaryCells D.prepared.center) :
     ∃ f ∈ E.filling,edge.val ∈ f.linkTriangle.edges :=
-  InnerEdgeClosure.actual_inner_edge_in_complete_filling D hRU E.filling
+  DiskCovering.N20.Lower.Classification.NormalForms.InnerEdgeClosure.actual_inner_edge_in_complete_filling D hRU E.filling
     (fun _ hf => E.filling_all_inner hRU hf) hcomplete edge ha hb
     (E.filling_graph_connected hRU _ _ ((mem_interiorSites).mpr ha) ((mem_interiorSites).mpr hb))
 
@@ -200,4 +202,4 @@ theorem boundary_inner_off_ring_zero (hRU : R ≤ radiusUpper)
   · simp [actualEdgeFaceBoundary,hg]
 
 end
-end DiskCovering.N20.Classification.NormalForms.MixedFaces
+end DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces

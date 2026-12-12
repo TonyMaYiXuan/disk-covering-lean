@@ -10,8 +10,10 @@ public import DiskCovering.N14.Lower.Classification.EarIsolation
 /-! The three B11 ear capacity exclusions use only actual original faces,
 owner labels and responsibility arcs.  EarData is a thin identity record;
 all rod, footprint and numerical budget facts are produced below. -/
-namespace DiskCovering.N14.Classification.EarCapacity
-open UnitDiskVoronoi SmallCarrierRadial RadialCapacity BoundaryPhase
+namespace DiskCovering.N14.Lower.Classification.EarCapacity
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Radial.SmallCarrierRadial DiskCovering.N14.Lower.Classification.RadialCapacity DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.Geometry.Rod.BoundaryPhase
 open scoped BigOperators
 noncomputable section
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
@@ -38,7 +40,7 @@ theorem cyclic_injective (hB : D.boundaryCount=11) (start : Fin D.boundaryCount)
   have hi := i.isLt
   have hj := j.isLt
   have hs := start.isLt
-  simp only [ActualBoundaryData.cyclicIndex] at h
+  simp only [DiskCovering.N14.Lower.Classification.ActualBoundaryData.cyclicIndex] at h
   simp only [hB] at h hs
   apply Fin.ext
   omega
@@ -56,8 +58,8 @@ theorem mass_image {n : ℕ} (f : Fin n → Fin D.boundaryCount) (hf : Function.
 theorem block_mass (hB : D.boundaryCount=11) (start : Fin D.boundaryCount)
     (n : ℕ) (hn : n≤11) : mass D (block D start n)=D.cyclicTurn start n := by
   rw [block,mass_image _ (cyclic_injective hB start n hn)]
-  have ht := BoundaryPhase.prefix_gap n (D.cyclicTurn start) n le_rfl
-  simp only [Fin.isLt,ite_true,BoundaryPhase.gap,D.cyclicTurn_zero,sub_zero] at ht
+  have ht := DiskCovering.Geometry.Radial.BoundaryPhase.prefix_gap n (D.cyclicTurn start) n le_rfl
+  simp only [Fin.isLt,ite_true,DiskCovering.Geometry.Radial.BoundaryPhase.gap,D.cyclicTurn_zero,sub_zero] at ht
   have he (i : Fin n) : D.responsibility (D.cyclicIndex start i.val)=
       D.cyclicTurn start (i.val+1)-D.cyclicTurn start i.val :=
     (D.cyclicTurn_gap start ⟨i.val,by have := i.isLt; omega⟩).symm
@@ -105,7 +107,7 @@ theorem EarData.anchor_rods (E : EarData D) :
     have hr := E.rods j
     have hb := cell_distance_le D.prepared.cover
       (D.cycle.arc_endpoints (D.cyclicIndex E.start i)).1
-    have h := TwoDiskFiveCycle.same_disk_sqDist_le hr hb
+    have h := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hr hb
     apply length_le_of_sq_le (by linarith)
     change sqDist E.witness _ ≤ (2*ρ)^2
     nlinarith only [h]
@@ -115,7 +117,7 @@ theorem EarData.anchor_rods (E : EarData D) :
     have hb := cell_distance_le D.prepared.cover
       (D.cycle.switch_cells (D.cyclicIndex E.start 2)).1
     rw [D.cycle.switch_eq_next_start,← D.cyclicIndex_next E.start 2] at hb
-    have h := TwoDiskFiveCycle.same_disk_sqDist_le hr hb
+    have h := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hr hb
     apply length_le_of_sq_le (by linarith)
     change sqDist E.witness _ ≤ (2*ρ)^2
     nlinarith only [h]
@@ -128,32 +130,32 @@ theorem EarData.arc_bounds (E : EarData D) (hρ : ρ<radiusMajorant)
     (by linarith [D.prepared.cover.1]) (by linarith [radiusMajorant_lt_one_third]) E.anchor_rods
   exact ⟨hb.1,hf,hf.trans_lt (arcsin_two_rods_lt D.prepared.cover.1 hρ)⟩
 
-def guardSet (K : SmallCore.TriangleCore D) : Finset (Fin D.boundaryCount) :=
+def guardSet (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) : Finset (Fin D.boundaryCount) :=
   Finset.univ.image (fun i : Fin 3 => (K.edge i).guard)
 
-theorem guards_injective (K : SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
+theorem guards_injective (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
     Function.Injective (fun i => (K.edge i).guard) :=
-  CycleGuards.triangle_guards_injective hρ K.label K.edge K.edge_left K.edge_right K.radial
+  DiskCovering.N14.Lower.Classification.CycleGuards.triangle_guards_injective hρ K.label K.edge K.edge_left K.edge_right K.radial
 
-theorem guard_card (K : SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
+theorem guard_card (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
     (guardSet K).card=3 := by
   rw [guardSet,Finset.card_image_of_injective Finset.univ (guards_injective K hρ)]
   simp
 
-theorem guard_mass (K : SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
+theorem guard_mass (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
     mass D (guardSet K)=∑ i : Fin 3, D.responsibility (K.edge i).guard :=
   mass_image _ (guards_injective K hρ)
 
-theorem triangle_F_budget (K : SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
-    1 ≤ ∑ i : Fin 3, CapacityScalar.F radiusMajorant (D.responsibility (K.edge i).guard) :=
+theorem triangle_F_budget (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
+    1 ≤ ∑ i : Fin 3, DiskCovering.N14.Lower.Classification.CapacityScalar.F radiusMajorant (D.responsibility (K.edge i).guard) :=
   (edge_budget hρ K.edge K.radial).trans
     (Finset.sum_le_sum (fun i _ => edge_capacity_le_F hρ (K.edge i)))
 
-theorem triangle_F_affine (K : SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
-    (∑ i : Fin 3, CapacityScalar.F radiusMajorant (D.responsibility (K.edge i).guard)) <
+theorem triangle_F_affine (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant) :
+    (∑ i : Fin 3, DiskCovering.N14.Lower.Classification.CapacityScalar.F radiusMajorant (D.responsibility (K.edge i).guard)) <
       81/50-3*(∑ i : Fin 3, D.responsibility (K.edge i).guard) := by
-  have h (i : Fin 3) := CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge i).guard)
-  have hs : (∑ i : Fin 3, CapacityScalar.F radiusMajorant (D.responsibility (K.edge i).guard)) <
+  have h (i : Fin 3) := DiskCovering.N14.Lower.Classification.CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge i).guard)
+  have hs : (∑ i : Fin 3, DiskCovering.N14.Lower.Classification.CapacityScalar.F radiusMajorant (D.responsibility (K.edge i).guard)) <
       ∑ i : Fin 3, (27/50-3*D.responsibility (K.edge i).guard) := by
     apply Finset.sum_lt_sum
     · intro i _; exact (h i).le
@@ -167,7 +169,7 @@ theorem triangle_F_affine (K : SmallCore.TriangleCore D) (hρ : ρ<radiusMajoran
 
 /-- Every actual ear contains a core guard.  Its three-owner footprint
 and the five omitted ordinary owner arcs are both derived internally. -/
-theorem zero_guard_impossible (K : SmallCore.TriangleCore D) (E : EarData D)
+theorem zero_guard_impossible (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (E : EarData D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
     (havoid : ∀ i : Fin 3, (K.edge i).guard ∉ E.owners) : False := by
   have hdis : Disjoint E.owners (guardSet K) := by
@@ -188,7 +190,7 @@ theorem zero_guard_impossible (K : SmallCore.TriangleCore D) (E : EarData D)
   norm_num [fourRodCap,fourRodCapRat,responsibilityCap,responsibilityCapRat] at hear hb
   linarith
 
-theorem ear_has_guard (K : SmallCore.TriangleCore D) (E : EarData D)
+theorem ear_has_guard (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (E : EarData D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) :
     ∃ i : Fin 3, (K.edge i).guard ∈ E.owners := by
   by_contra hn
@@ -198,7 +200,7 @@ theorem ear_has_guard (K : SmallCore.TriangleCore D) (E : EarData D)
 theorem cyclic_add (start : Fin D.boundaryCount) (i j : ℕ) :
     D.cyclicIndex (D.cyclicIndex start i) j=D.cyclicIndex start (i+j) := by
   apply Fin.ext
-  simp only [ActualBoundaryData.cyclicIndex]
+  simp only [DiskCovering.N14.Lower.Classification.ActualBoundaryData.cyclicIndex]
   calc
     ((start.val+i)%D.boundaryCount+j)%D.boundaryCount =
         ((start.val+i)%D.boundaryCount+j%D.boundaryCount)%D.boundaryCount := by
@@ -227,8 +229,8 @@ theorem EarData.isEar (E : EarData D) (hB : D.boundaryCount=11) :
   apply D.face_pair E.face
   · apply D.cycle.owner_injective.ne
     exact fun h => (show (0 : Fin 3)≠2 by decide) (cyclic_injective hB E.start 3 (by omega) h)
-  · rw [E.face_val]; simp [ActualBoundaryData.earLabel]
-  · rw [E.face_val]; simp [ActualBoundaryData.earLabel]
+  · rw [E.face_val]; simp [DiskCovering.N14.Lower.Classification.ActualBoundaryData.earLabel]
+  · rw [E.face_val]; simp [DiskCovering.N14.Lower.Classification.ActualBoundaryData.earLabel]
 
 def EarData.ofEar (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
     (mid : Fin D.boundaryCount) (hm : D.IsEar mid) : EarData D where
@@ -236,7 +238,7 @@ def EarData.ofEar (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
   face := D.earFace hρ hB mid hm
   face_val := by
     rw [D.earFace_val]
-    norm_num [ActualBoundaryData.earLabel,D.cyclicIndex_zero,
+    norm_num [DiskCovering.N14.Lower.Classification.ActualBoundaryData.earLabel,D.cyclicIndex_zero,
       D.cyclicIndex_next,D.next_previous]
 
 theorem EarData.mem_owners (E : EarData D) (j : Fin D.boundaryCount) :
@@ -263,7 +265,7 @@ theorem EarData.ofEar_owners (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
   simp only [EarData.ofEar,D.cyclicIndex_next,D.cyclicIndex_zero,D.next_previous,
     Finset.mem_insert,Finset.mem_singleton]
 
-theorem EarData.guard_endpoint (E : EarData D) (K : SmallCore.TriangleCore D)
+theorem EarData.guard_endpoint (E : EarData D) (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) (i : Fin 3)
     (hi : (K.edge i).guard∈E.owners) :
     (K.edge i).guard=E.start ∨ (K.edge i).guard=D.cyclicIndex E.start 2 := by
@@ -303,7 +305,7 @@ to this same owner and this same pair of outer anchors. -/
 theorem EarData.endpoint_norm (E : EarData D) (hρ : ρ<radiusMajorant)
     (hB : D.boundaryCount=11) (j : Fin D.boundaryCount)
     (hj : j=E.start ∨ j=D.cyclicIndex E.start 2)
-    (hmin : (EarInput.hmin : ℝ)≤E.arc) :
+    (hmin : (DiskCovering.N14.Lower.Classification.EarInput.hmin : ℝ)≤E.arc) :
     3/4<length (D.prepared.center (D.cycle.owner j)) := by
   let g := D.prepared.center (D.cycle.owner j)
   let frame := (D.cyclicMap E.start).frame D.liftedTurn
@@ -314,7 +316,7 @@ theorem EarData.endpoint_norm (E : EarData D) (hρ : ρ<radiusMajorant)
     have h := hb.2.2
     norm_num [fourRodCap,fourRodCapRat] at h
     linarith
-  have hs : Fan5Scalar.S E.arc≤2*radiusMajorant := by
+  have hs : DiskCovering.N14.Lower.Classification.Fan5Scalar.S E.arc≤2*radiusMajorant := by
     have harg : Real.pi*E.arc≤Real.arcsin (2*ρ) := by
       have h := (le_div_iff₀ Real.pi_pos).mp hb.2.1
       nlinarith only [h]
@@ -345,10 +347,10 @@ theorem EarData.endpoint_norm (E : EarData D) (hρ : ρ<radiusMajorant)
       have hf : sqDist (frame g) (boundaryPoint E.arc)≤9*radiusMajorant^2 := by
         rw [show E.arc=D.cyclicTurn E.start 3 by rfl,hframe]
         have hg : g=D.prepared.center (D.earLabel E.start 0) := by
-          norm_num [g,hj,ActualBoundaryData.earLabel,D.cyclicIndex_zero]
+          norm_num [g,hj,DiskCovering.N14.Lower.Classification.ActualBoundaryData.earLabel,D.cyclicIndex_zero]
         rw [hg]
         nlinarith only [hfar,hU2]
-      apply EarScalar.near_far_phase_reversed (β := E.arc/2) ⟨hmin,hhalf⟩ hs
+      apply DiskCovering.N14.Lower.Classification.EarScalar.near_far_phase_reversed (β := E.arc/2) ⟨hmin,hhalf⟩ hs
       · simpa only [sub_self] using hn
       · simpa only [show E.arc/2+E.arc/2=E.arc by ring] using hf
     · have hnear := cell_distance_le D.prepared.cover
@@ -366,10 +368,10 @@ theorem EarData.endpoint_norm (E : EarData D) (hρ : ρ<radiusMajorant)
       have hf : sqDist (frame g) (boundaryPoint 0)≤9*radiusMajorant^2 := by
         rw [← D.cyclicTurn_zero E.start,hframe]
         have hg : g=D.prepared.center (D.earLabel E.start 2) := by
-          norm_num [g,hj,ActualBoundaryData.earLabel]
+          norm_num [g,hj,DiskCovering.N14.Lower.Classification.ActualBoundaryData.earLabel]
         rw [hg]
         nlinarith only [hfar,hU2]
-      apply EarScalar.near_far_phase (β := E.arc/2) ⟨hmin,hhalf⟩ hs
+      apply DiskCovering.N14.Lower.Classification.EarScalar.near_far_phase (β := E.arc/2) ⟨hmin,hhalf⟩ hs
       · simpa only [show E.arc/2+E.arc/2=E.arc by ring] using hn
       · simpa only [sub_self] using hf
   rw [hlen] at hresult
@@ -386,9 +388,9 @@ theorem far_edge_capacity (E : GuardedEdge D) (hρ : ρ<radiusMajorant)
     apply (div_le_div_iff₀ hw hden).2
     exact mul_le_mul_of_nonneg_left hlow radiusMajorant_pos.le
   exact (div_le_div_of_nonneg_right (Real.arcsin_le_arcsin hr) Real.pi_pos.le).trans_lt
-    (CapacityScalar.far_guard_capacity hfar)
+    (DiskCovering.N14.Lower.Classification.CapacityScalar.far_guard_capacity hfar)
 
-theorem triangle_capacity_order (K : SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant)
+theorem triangle_capacity_order (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (hρ : ρ<radiusMajorant)
     (order : Fin 3≃Fin 3) :
     1≤(Piece.edge (K.edge (order 0))).capacity+
       (Piece.edge (K.edge (order 1))).capacity+(Piece.edge (K.edge (order 2))).capacity := by
@@ -400,7 +402,7 @@ theorem triangle_capacity_order (K : SmallCore.TriangleCore D) (hρ : ρ<radiusM
 /-- The complete disjoint-ear exclusion.  Only original guard identities
 are supplied; both hmin lens domains and the third guard's responsibility
 lower bound are generated from the full eleven-owner circle. -/
-theorem disjoint_ears_impossible (K : SmallCore.TriangleCore D)
+theorem disjoint_ears_impossible (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D)
     (E F : EarData D) (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
     (hdis : Disjoint E.owners F.owners) (order : Fin 3≃Fin 3)
     (hE : (K.edge (order 0)).guard=E.start ∨
@@ -418,12 +420,12 @@ theorem disjoint_ears_impossible (K : SmallCore.TriangleCore D)
   rw [mass_union hdis,hmassE,hmassF] at hsum
   have he := (E.arc_bounds hρ hB).2.2
   have hf := (F.arc_bounds hρ hB).2.2
-  have hemin : (EarInput.hmin : ℝ)≤E.arc := by
-    norm_num [EarInput.hmin,responsibilityCapRat,fourRodCapRat] at ⊢
+  have hemin : (DiskCovering.N14.Lower.Classification.EarInput.hmin : ℝ)≤E.arc := by
+    norm_num [DiskCovering.N14.Lower.Classification.EarInput.hmin,responsibilityCapRat,fourRodCapRat] at ⊢
     norm_num [responsibilityCap,responsibilityCapRat,fourRodCap,fourRodCapRat] at hsum hf
     linarith
-  have hfmin : (EarInput.hmin : ℝ)≤F.arc := by
-    norm_num [EarInput.hmin,responsibilityCapRat,fourRodCapRat] at ⊢
+  have hfmin : (DiskCovering.N14.Lower.Classification.EarInput.hmin : ℝ)≤F.arc := by
+    norm_num [DiskCovering.N14.Lower.Classification.EarInput.hmin,responsibilityCapRat,fourRodCapRat] at ⊢
     norm_num [responsibilityCap,responsibilityCapRat,fourRodCap,fourRodCapRat] at hsum he
     linarith
   have hcap0 := far_edge_capacity (K.edge (order 0)) hρ (E.endpoint_norm hρ hB _ hE hemin)
@@ -436,7 +438,7 @@ theorem disjoint_ears_impossible (K : SmallCore.TriangleCore D)
   rw [mass_union hdis3,mass_union hdis,hmassE,hmassF] at hthirdbudget
   simp only [mass,Finset.sum_singleton] at hthirdbudget
   have hcap2 := (edge_capacity_le_F hρ (K.edge (order 2))).trans_lt
-    (CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge (order 2)).guard))
+    (DiskCovering.N14.Lower.Classification.CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge (order 2)).guard))
   have hbudget := triangle_capacity_order K hρ order
   norm_num [responsibilityCap,responsibilityCapRat,fourRodCap,fourRodCapRat] at he hf hthirdbudget
   linarith
@@ -468,13 +470,13 @@ theorem shared_owner_three_rods (E F : EarData D)
   · exact E.owner_three_rods 2 i hsmall
   · have hf := F.owner_three_rods 0 (i-2) (by omega)
     have howner : D.earLabel F.start 0=D.earLabel E.start 2 := by
-      norm_num [ActualBoundaryData.earLabel,D.cyclicIndex_zero,hstart]
+      norm_num [DiskCovering.N14.Lower.Classification.ActualBoundaryData.earLabel,D.cyclicIndex_zero,hstart]
     rw [howner,hstart,cyclic_add,show 2+(i-2)=i by omega] at hf
     exact hf
 
 theorem shared_owner_span (E F : EarData D) (hρ : ρ<radiusMajorant)
     (hB : D.boundaryCount=11) (hstart : F.start=D.cyclicIndex E.start 2) :
-    D.cyclicTurn E.start 5<(EarInput.commonCap : ℝ) := by
+    D.cyclicTurn E.start 5<(DiskCovering.N14.Lower.Classification.EarInput.commonCap : ℝ) := by
   let g := D.prepared.center (D.earLabel E.start 2)
   let frame := (D.cyclicMap E.start).frame D.liftedTurn
   have hclose := shared_owner_three_rods E F hstart
@@ -497,13 +499,13 @@ theorem shared_owner_span (E F : EarData D) (hρ : ρ<radiusMajorant)
     rw [← D.cyclic_anchor E.start i,(D.cyclicMap E.start).frame_sqDist]
     have h := square_rod (hclose i hi)
     nlinarith only [h,hu]
-  apply EarScalar.boundary_center_span ⟨hturn.1,hhalf⟩ hnorm
+  apply DiskCovering.N14.Lower.Classification.EarScalar.boundary_center_span ⟨hturn.1,hhalf⟩ hnorm
   · simpa only [D.cyclicTurn_zero] using hrod 0 (by omega)
   · exact hrod 5 le_rfl
 
 /-- Two ears may not share a core guard. The five-owner union is counted
 once, and the other two guards keep their distinct original arcs. -/
-theorem shared_guard_ears_impossible (K : SmallCore.TriangleCore D)
+theorem shared_guard_ears_impossible (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D)
     (E F : EarData D) (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
     (hstart : F.start=D.cyclicIndex E.start 2) (order : Fin 3≃Fin 3)
     (_hguard : (K.edge (order 0)).guard=D.cyclicIndex E.start 2)
@@ -532,18 +534,18 @@ theorem shared_guard_ears_impossible (K : SmallCore.TriangleCore D)
   rw [hmT] at hresp
   have hspan := shared_owner_span E F hρ hB hstart
   have hcap0 := (edge_capacity_le_F hρ (K.edge (order 0))).trans_lt
-    (CapacityScalar.F_lt_nine_twentieths (D.responsibility_physical_domain hρ (K.edge (order 0)).guard))
+    (DiskCovering.N14.Lower.Classification.CapacityScalar.F_lt_nine_twentieths (D.responsibility_physical_domain hρ (K.edge (order 0)).guard))
   have hcap1 := (edge_capacity_le_F hρ (K.edge (order 1))).trans_lt
-    (CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge (order 1)).guard))
+    (DiskCovering.N14.Lower.Classification.CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge (order 1)).guard))
   have hcap2 := (edge_capacity_le_F hρ (K.edge (order 2))).trans_lt
-    (CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge (order 2)).guard))
+    (DiskCovering.N14.Lower.Classification.CapacityScalar.F_affine (D.responsibility_physical_domain hρ (K.edge (order 2)).guard))
   have hbudget := triangle_capacity_order K hρ order
-  norm_num [EarInput.commonCap,responsibilityCap,responsibilityCapRat] at hspan hresp
+  norm_num [DiskCovering.N14.Lower.Classification.EarInput.commonCap,responsibilityCap,responsibilityCapRat] at hspan hresp
   linarith
 
 /-- This purely discrete spacing property is supplied by the actual
 three-block 344 normalization. It contains no geometry or scalar bound. -/
-def SeparatedGuards (K : SmallCore.TriangleCore D) : Prop :=
+def SeparatedGuards (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) : Prop :=
   ∀ start : Fin D.boundaryCount, ∀ i j : Fin 3,
     (K.edge i).guard∈block D start 3 → (K.edge j).guard∈block D start 3 → i=j
 
@@ -564,7 +566,7 @@ theorem order_of_two (i j : Fin 3) (hne : i≠j) :
   · change e ((Equiv.swap 1 (e.symm j)) 1)=j
     simp
 
-theorem ears_overlap (K : SmallCore.TriangleCore D) (E F : EarData D)
+theorem ears_overlap (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (E F : EarData D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) (hsep : SeparatedGuards K) :
     (E.owners∩F.owners).Nonempty := by
   by_contra hn
@@ -591,7 +593,7 @@ theorem ears_overlap (K : SmallCore.TriangleCore D) (E F : EarData D)
     (by simpa only [ho0] using E.guard_endpoint K hρ hB i hi)
     (by simpa only [ho1] using F.guard_endpoint K hρ hB j hj) hthird
 
-theorem ears_no_shared_guard (K : SmallCore.TriangleCore D) (E F : EarData D)
+theorem ears_no_shared_guard (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D) (E F : EarData D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) (hsep : SeparatedGuards K)
     (hstart : E.start≠F.start) (i : Fin 3) :
     ¬((K.edge i).guard∈E.owners ∧ (K.edge i).guard∈F.owners) := by
@@ -623,20 +625,20 @@ theorem ears_no_shared_guard (K : SmallCore.TriangleCore D) (E F : EarData D)
   · have hs := E.start.isLt
     have ht := F.start.isLt
     have hv := congrArg Fin.val (he.symm.trans hf)
-    simp only [ActualBoundaryData.cyclicIndex] at hv
+    simp only [DiskCovering.N14.Lower.Classification.ActualBoundaryData.cyclicIndex] at hv
     simp only [hB] at hs ht hv
     exact hstart (Fin.ext (by omega))
 
 /-- Interfaces directly on the actual original ear tips, for transport
 to the nine semantic ear keys. Their faces are constructed by EarIsolation. -/
-theorem actual_ear_has_guard (K : SmallCore.TriangleCore D)
+theorem actual_ear_has_guard (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
     (mid : Fin D.boundaryCount) (hm : D.IsEar mid) :
     ∃ i : Fin 3, (K.edge i).guard∈({D.previous mid,mid,D.cycle.next mid} : Finset _) := by
   have h := ear_has_guard K (EarData.ofEar hρ hB mid hm) hρ hB
   simpa only [EarData.ofEar_owners] using h
 
-theorem actual_ears_overlap (K : SmallCore.TriangleCore D)
+theorem actual_ears_overlap (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) (hsep : SeparatedGuards K)
     (v w : Fin D.boundaryCount) (hv : D.IsEar v) (hw : D.IsEar w) :
     (({D.previous v,v,D.cycle.next v} : Finset _)∩
@@ -644,7 +646,7 @@ theorem actual_ears_overlap (K : SmallCore.TriangleCore D)
   have h := ears_overlap K (EarData.ofEar hρ hB v hv) (EarData.ofEar hρ hB w hw) hρ hB hsep
   simpa only [EarData.ofEar_owners] using h
 
-theorem actual_ears_no_shared_guard (K : SmallCore.TriangleCore D)
+theorem actual_ears_no_shared_guard (K : DiskCovering.N14.Lower.Classification.SmallCore.TriangleCore D)
     (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) (hsep : SeparatedGuards K)
     (v w : Fin D.boundaryCount) (hv : D.IsEar v) (hw : D.IsEar w) (hvw : v≠w)
     (i : Fin 3) :
@@ -661,4 +663,4 @@ theorem actual_ears_no_shared_guard (K : SmallCore.TriangleCore D)
   simpa only [EarData.ofEar_owners] using h
 
 end
-end DiskCovering.N14.Classification.EarCapacity
+end DiskCovering.N14.Lower.Classification.EarCapacity

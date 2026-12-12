@@ -18,9 +18,10 @@ positive neighbour cycle. It is not inferred from the opposite inequality
 `VoronoiStarBudget.angle_budget`.
 -/
 
-namespace DiskCovering.VoronoiSpokeBudget
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiSpokeBudget
+open DiskCovering.Geometry.Basic (cross)
 
-open UnitDiskVoronoi RadialNormalization VoronoiStarBudget
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 
@@ -30,8 +31,8 @@ theorem incident_neighbor_sum {n : ℕ} {c : Fin n→Point} {r : ℝ}
     (h : NormalizedCover c r) {z : Fin n} (hz : z∉unitBoundaryCells c)
     (weight : Fin n→ℝ) :
     (∑ f : IncidentFace c z,(weight (other f 0)+weight (other f 1)))=
-      2*∑ j : VoronoiInteriorLink.Neighbor c z,weight j.val := by
-  let N:=VoronoiInteriorLink.Neighbor c z
+      2*∑ j : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c z,weight j.val := by
+  let N:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c z
   have row (f : IncidentFace c z) :
       (∑ j : N,if j.val∈f.val.val then weight j.val else 0)=
         weight (other f 0)+weight (other f 1) := by
@@ -74,7 +75,7 @@ theorem incident_neighbor_sum {n : ℕ} {c : Fin n→Point} {r : ℝ}
         exact ⟨⟨f,hfz⟩,hfj,rfl⟩
     have hcard : T.card=S.card := by
       rw [←himage,Finset.card_image_of_injective _ Subtype.val_injective]
-    exact hcard.trans (VoronoiInteriorLink.interior_pair_faces_card h hz j.property)
+    exact hcard.trans (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.interior_pair_faces_card h hz j.property)
   calc
     _ = ∑ f : IncidentFace c z,∑ j : N,
         if j.val∈f.val.val then weight j.val else 0 := by simp_rw [row]
@@ -92,12 +93,12 @@ theorem spoke_budget_of_angle_lower {n : ℕ} {c : Fin n→Point} {r U : ℝ}
     (h : NormalizedCover c r) (hU : 0<U) (hrU : r≤U)
     {z : Fin n} (hz : z∉unitBoundaryCells c)
     (hlower : 2*Real.pi≤∑ f : IncidentFace c z,faceAngle f) :
-    (∑ j : VoronoiInteriorLink.Neighbor c z,
-      TriangleChordAngles.phase U (c z) (c j.val))≤
+    (∑ j : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c z,
+      Basic.TriangleChordAngles.phase U (c z) (c j.val))≤
       ((Fintype.card (IncidentFace c z):ℝ)-2)/2 := by
   have hsum:=Finset.sum_le_sum (fun f (_ : f∈(Finset.univ : Finset (IncidentFace c z))) =>
-    TriangleChordAngles.actual_spoke_pair_le h hU hrU f)
-  rw [incident_neighbor_sum h hz (fun j => TriangleChordAngles.phase U (c z) (c j))] at hsum
+    Basic.TriangleChordAngles.actual_spoke_pair_le h hU hrU f)
+  rw [incident_neighbor_sum h hz (fun j => Basic.TriangleChordAngles.phase U (c z) (c j))] at hsum
   have hrhs : (∑ f : IncidentFace c z,(1-faceAngle f/Real.pi))=
       (Fintype.card (IncidentFace c z):ℝ)-(∑ f : IncidentFace c z,faceAngle f)/Real.pi := by
     simp [Finset.sum_sub_distrib,←Finset.sum_div]
@@ -113,14 +114,14 @@ theorem spoke_budget_of_positive_cycle {n k : ℕ} {c : Fin n→Point} {r U : �
     {z : Fin n} (hz : z∉unitBoundaryCells c) (hk : 0<k)
     (u : ℕ→Point) (hclose : u k=u 0)
     (hcross : ∀ i,i<k→0<cross (u i) (u (i+1)))
-    (hfaces : PositiveCycle.total u k=∑ f : IncidentFace c z,faceAngle f) :
-    (∑ j : VoronoiInteriorLink.Neighbor c z,
-      TriangleChordAngles.phase U (c z) (c j.val))≤
+    (hfaces : Rod.PositiveCycle.total u k=∑ f : IncidentFace c z,faceAngle f) :
+    (∑ j : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c z,
+      Basic.TriangleChordAngles.phase U (c z) (c j.val))≤
       ((Fintype.card (IncidentFace c z):ℝ)-2)/2 := by
   apply spoke_budget_of_angle_lower h hU hrU hz
   rw [←hfaces]
-  exact PositiveCycle.angle_sum_ge_two_pi hk u hclose hcross
+  exact Rod.PositiveCycle.angle_sum_ge_two_pi hk u hclose hcross
 
 
 end
-end DiskCovering.VoronoiSpokeBudget
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiSpokeBudget

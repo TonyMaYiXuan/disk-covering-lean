@@ -5,8 +5,10 @@ meta import DiskCovering.N24.Lower.B14.LeafLayoutData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafLayouts
-open UnitDiskVoronoi Footprint PlacedStress
+namespace DiskCovering.N24.Lower.B14.LeafLayouts
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.B14.Footprint DiskCovering.N24.Lower.B14.PlacedStress
 open scoped Classical
 noncomputable section
 
@@ -46,7 +48,7 @@ private theorem actual_adjacent (whole : ∀ t∈fs,HasOriginalFace D site t) {a
 
 private theorem step_slot (s : ℕ) : finRotate 14 (ringLabel s)=ringLabel (s+1) := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   change (s % 14 + 1) % 14 = (s+1) % 14
   exact Nat.mod_add_mod _ _ _
 
@@ -67,7 +69,7 @@ private theorem along_span (hR : R≤comparisonRadius) (v : Fin D.m) (s d : ℕ)
       | succ u ih =>
         change (finRotate D.B)^[u+1] _=_
         rw [Function.iterate_succ_apply']
-        rw [←D.boundary.next_eq_finRotate]
+        rw [←(DiskCovering.N24.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)]
         change D.boundary.next (run D (P.O (ringLabel s)) u)=_
         rw [ih,next,Nat.add_assoc]
     refine of_subset D ?_ (block_cover D hR v (P.O (ringLabel s)) d hd a (by rw [go]; exact b))
@@ -81,7 +83,7 @@ private theorem along_span (hR : R≤comparisonRadius) (v : Fin D.m) (s d : ℕ)
       | succ u ih =>
         change (finRotate D.B)^[u+1] _=_
         rw [Function.iterate_succ_apply]
-        rw [←D.boundary.next_eq_finRotate,←Nat.add_assoc,prev]
+        rw [←(DiskCovering.N24.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),←Nat.add_assoc,prev]
         exact ih
     refine of_subset D ?_ (block_cover D hR v (P.O (ringLabel (s+d))) d hd b (by rw [go]; exact a))
     apply Finset.singleton_subset_iff.mpr
@@ -183,10 +185,10 @@ the exact realized face list and a single simultaneous ring relabeling. -/
 theorem terminal_of_layout (hR : R≤comparisonRadius) (hb : D.B=14)
     (owners : ∀ i : Fin 14,site (ownerId i)=D.boundary.owner (P.O i))
     (l : Layout) (bound : l∈routes)
-    (whole : ∀ t∈core l.group++outer (LeafRoutes.root l.group) l.sig l.left,HasOriginalFace D site t) :
+    (whole : ∀ t∈core l.group++outer (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left,HasOriginalFace D site t) :
     ∃ (i : Fin 573) (rev : Bool) (offset shell : ℕ),offset<14 ∧ shell<8 ∧
       refFaces[i.val]?=some
-        (((core l.group++outer (LeafRoutes.root l.group) l.sig l.left).map (move rev offset shell)).mergeSort (·≤·)) := by
+        (((core l.group++outer (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left).map (move rev offset shell)).mergeSort (·≤·)) := by
   obtain ⟨_,ok⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp valid l bound)
   cases er : l.result with
   | twoCenters a i b j =>
@@ -241,13 +243,13 @@ private def inverseFrame (rev : Bool) (o : Fin 14) (hb : D.B=14) : Placement D C
   cases er : rev
   · have kEq : k=finRotate 14 j := by
       apply Fin.ext
-      simp only [j,k,invSlot,er,Bool.false_eq_true,ite_false,ringLabel,FiniteDirectedCycles.finRotate_val]
+      simp only [j,k,invSlot,er,Bool.false_eq_true,ite_false,ringLabel,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       omega
     rw [kEq]
     cases hr : P.rev <;> simpa [dir,er,hr] using a
   · have jEq : j=finRotate 14 k := by
       apply Fin.ext
-      simp only [j,k,invSlot,er,ite_true,ringLabel,FiniteDirectedCycles.finRotate_val]
+      simp only [j,k,invSlot,er,ite_true,ringLabel,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       omega
     rw [jEq]
     cases hr : P.rev <;> simpa [dir,er,hr] using b
@@ -314,12 +316,12 @@ theorem coded {x y z : ℕ} (hx : x<24) (hy : y<24) (hz : z<24)
     using physical_code site ab ac bc F
 
 private theorem strip_checks : routes.all (fun l=>
-    (outer (LeafRoutes.root l.group) l.sig l.left).mergeSort (·≤·)==
-    (strips (LeafRoutes.root l.group) l.sig l.left).mergeSort (·≤·))=true := by native_decide
+    (outer (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left).mergeSort (·≤·)==
+    (strips (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left).mergeSort (·≤·))=true := by native_decide
 
 theorem via_strips (l : Layout) (found : l∈routes) {v : ℕ}
-    (m : v∈outer (LeafRoutes.root l.group) l.sig l.left) :
-    ∃ j<8,v∈strip (LeafRoutes.root l.group) l.sig l.left j := by
+    (m : v∈outer (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left) :
+    ∃ j<8,v∈strip (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left j := by
   have eq := beq_iff_eq.mp (List.all_eq_true.mp strip_checks l found)
   have mem := (List.mem_mergeSort (le := fun a b : ℕ => decide (a≤b))).mpr m
   rw [eq] at mem
@@ -354,7 +356,7 @@ their actual vertices under the transported embedding. -/
 theorem refute_layout (hR : R≤comparisonRadius) (hb : D.B=14)
     (owners : ∀ i : Fin 14,site (ownerId i)=D.boundary.owner (P.O i))
     (l : Layout) (bound : l∈routes)
-    (whole : ∀ t∈core l.group++outer (LeafRoutes.root l.group) l.sig l.left,HasOriginalFace D site t) :
+    (whole : ∀ t∈core l.group++outer (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left,HasOriginalFace D site t) :
     False := by
   obtain ⟨i,rev,o,s,ob,sb,rows⟩ := terminal_of_layout P site hR hb owners l bound whole
   let oo : Fin 14 := ⟨o,ob⟩
@@ -362,10 +364,10 @@ theorem refute_layout (hR : R≤comparisonRadius) (hb : D.B=14)
   let σ := permuted rev oo ss
   let site' := σ.symm.toEmbedding.trans site
   let Q := inverseFrame P rev oo hb
-  have stored : 573≤Positive.checkedRows.val.size := by native_decide
-  have ib : i.val<Positive.checkedRows.val.size := i.isLt.trans_le stored
+  have stored : 573≤DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size := by native_decide
+  have ib : i.val<DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size := i.isLt.trans_le stored
   rw [refFaces_get i ib] at rows
-  refine PositiveTerminal.at_index Q site' ⟨i.val,ib⟩ ?_ ?_ (D.rho_lt.le.trans hR)
+  refine DiskCovering.N24.Lower.B14.PositiveTerminal.at_index Q site' ⟨i.val,ib⟩ ?_ ?_ (D.rho_lt.le.trans hR)
   · intro j
     have mapped : σ (ownerId (invSlot rev oo j))=ownerId j := by
       have jj := j.isLt
@@ -382,13 +384,13 @@ theorem refute_layout (hR : R≤comparisonRadius) (hb : D.B=14)
 
 /-- Recover the checked decoration for the exact canonical group,
 profile signature, and left root-fan count. -/
-theorem find_layout {g : Fin 40} {sig left : ℕ} (missing : sig∈LeafRoutes.missed g)
-    (size : sig<16777216) (small : left<2) (split : left≤fan sig (LeafRoutes.root g)) :
+theorem find_layout {g : Fin 40} {sig left : ℕ} (missing : sig∈DiskCovering.N24.Lower.B14.LeafRoutes.missed g)
+    (size : sig<16777216) (small : left<2) (split : left≤fan sig (DiskCovering.N24.Lower.B14.LeafRoutes.root g)) :
     ∃ l∈routes,l.group=g ∧ l.sig=sig ∧ l.left=left := by
   have k : key g sig left∈(List.finRange 40).flatMap layoutKeys := by
     refine List.mem_flatMap.mpr ⟨g,List.mem_finRange _,List.mem_flatMap.mpr
       ⟨sig,missing,List.mem_map.mpr ⟨left,List.mem_range.mpr (by omega),rfl⟩⟩⟩
-  have ord : key g sig left∈LeafDomain.sorted ((List.finRange 40).flatMap layoutKeys) :=
+  have ord : key g sig left∈DiskCovering.N24.Lower.B14.LeafDomain.sorted ((List.finRange 40).flatMap layoutKeys) :=
     List.mem_mergeSort.mpr k
   rw [complete] at ord
   obtain ⟨l,mem,e⟩ := List.mem_map.mp (List.mem_mergeSort.mp ord)
@@ -398,4 +400,4 @@ theorem find_layout {g : Fin 40} {sig left : ℕ} (missing : sig∈LeafRoutes.mi
   exact ⟨l,mem,Fin.ext (by omega),by omega,by omega⟩
 
 end
-end DiskCovering.N24.B14.LeafLayouts
+end DiskCovering.N24.Lower.B14.LeafLayouts

@@ -5,8 +5,9 @@ public import DiskCovering.Exact.Interval.ShiftedTrigBounds
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Priced
-open Candidate Exact.HermitianSchur
+namespace DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced
+open DiskCovering.Geometry.Basic (cross sqNorm vsub)
+open DiskCovering.N26.Lower.Candidate Energy.Schur.Exact.HermitianSchur
 open scoped BigOperators
 
 /-- A price on the squared distance of two switches after a rounded rational rotation. -/
@@ -24,9 +25,9 @@ def Rotation.halfWidth (p : Rotation) : ℚ := (p.right-p.left)/2
 def Rotation.upper (p : Rotation) : ℚ := 2-2*p.cosineFloor+9*epsilon
 def Rotation.valid (p : Rotation) : Bool :=
   decide (0≤p.halfWidth ∧ p.halfWidth≤1/2) &&
-    ShiftedTrig.checkCosTurn p.mid p.shift (p.x-epsilon) (p.x+epsilon) &&
-    ShiftedTrig.checkSinTurn p.mid p.shift (p.y-epsilon) (p.y+epsilon) &&
-    RationalTrig.checkCosTurn p.halfWidth p.cosineFloor 2
+    DiskCovering.Exact.Interval.ShiftedTrig.checkCosTurn p.mid p.shift (p.x-epsilon) (p.x+epsilon) &&
+    DiskCovering.Exact.Interval.ShiftedTrig.checkSinTurn p.mid p.shift (p.y-epsilon) (p.y+epsilon) &&
+    DiskCovering.Exact.Interval.RationalTrig.checkCosTurn p.halfWidth p.cosineFloor 2
 
 def Rotation.terms {n : ℕ} (p : Rotation) (i j : Fin n) : Terms n :=
   [(p.x^2+p.y^2-p.x,.norm i),(1-p.x,.norm j),(p.x,.rod i j),(-2*p.y,.cross i j)]
@@ -38,17 +39,17 @@ private theorem rounded (p : Rotation) (ok : p.valid=true) {d : ℝ}
     1+(p.x:ℝ)^2+(p.y:ℝ)^2-2*((p.x:ℝ)*Real.cos (2*Real.pi*d)+(p.y:ℝ)*Real.sin (2*Real.pi*d)) ≤
       (p.upper:ℝ) := by
   have checks : (0≤p.halfWidth ∧ p.halfWidth≤1/2) ∧
-      ShiftedTrig.checkCosTurn p.mid p.shift (p.x-epsilon) (p.x+epsilon)=true ∧
-      ShiftedTrig.checkSinTurn p.mid p.shift (p.y-epsilon) (p.y+epsilon)=true ∧
-      RationalTrig.checkCosTurn p.halfWidth p.cosineFloor 2=true := by
-    simpa only [Rotation.valid,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using ok
+      DiskCovering.Exact.Interval.ShiftedTrig.checkCosTurn p.mid p.shift (p.x-epsilon) (p.x+epsilon)=true ∧
+      DiskCovering.Exact.Interval.ShiftedTrig.checkSinTurn p.mid p.shift (p.y-epsilon) (p.y+epsilon)=true ∧
+      DiskCovering.Exact.Interval.RationalTrig.checkCosTurn p.halfWidth p.cosineFloor 2=true := by
+    simpa only [DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced.Rotation.valid,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using ok
   let m := 2*Real.pi*(p.mid:ℝ)
   let t := 2*Real.pi*d
   let h := 2*Real.pi*(p.halfWidth:ℝ)
   let e : ℝ := epsilon
-  have cx := ShiftedTrig.cos_sound _ _ _ _ checks.2.1
-  have cy := ShiftedTrig.sin_sound _ _ _ _ checks.2.2.1
-  have ch := (RationalTrig.cosTurnBounds_sound _ _ _ checks.2.2.2).1
+  have cx := DiskCovering.Exact.Interval.ShiftedTrig.cos_sound _ _ _ _ checks.2.1
+  have cy := DiskCovering.Exact.Interval.ShiftedTrig.sin_sound _ _ _ _ checks.2.2.1
+  have ch := (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ checks.2.2.2).1
   have errx : |(p.x:ℝ)-Real.cos m|≤e := by
     apply abs_le.mpr; dsimp [m,e]; push_cast at cx; exact ⟨by linarith [cx.2],by linarith [cx.1]⟩
   have erry : |(p.y:ℝ)-Real.sin m|≤e := by
@@ -60,7 +61,7 @@ private theorem rounded (p : Rotation) (ok : p.valid=true) {d : ℝ}
     dsimp [h]; nlinarith only [mul_le_mul_of_nonneg_left hh Real.pi_pos.le]
   have phase : |t-m|≤h := by
     apply abs_le.mpr
-    dsimp [t,m,h,Rotation.mid,Rotation.halfWidth]
+    dsimp [t,m,h,DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced.Rotation.mid,DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced.Rotation.halfWidth]
     push_cast
     constructor <;> nlinarith only [mul_le_mul_of_nonneg_left hd.1 Real.pi_pos.le,
       mul_le_mul_of_nonneg_left hd.2 Real.pi_pos.le]
@@ -83,7 +84,7 @@ private theorem rounded (p : Rotation) (ok : p.valid=true) {d : ℝ}
   have ey := errors erry syv
   rw [Real.cos_sub] at hfloor
   change 1+_+_-2*((p.x:ℝ)*Real.cos t+(p.y:ℝ)*Real.sin t)≤_
-  unfold Rotation.upper
+  unfold DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced.Rotation.upper
   push_cast
   change _≤2-2*(p.cosineFloor:ℝ)+9*e
   nlinarith only [ex,ey,he,hfloor,Real.sin_sq_add_cos_sq m]
@@ -96,7 +97,7 @@ theorem Rotation.sound {n : ℕ} (p : Rotation) (z : Fin n → Point) (i j : Fin
   have h := rounded p good domain
   have arg : 2*Real.pi*((b-a)/(2*Real.pi))=b-a := by field_simp
   rw [arg] at h
-  simp only [Rotation.terms,eval,Atom.eval,hi,hj,unitAt_norm]
+  simp only [DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced.Rotation.terms,eval,Energy.Schur.Exact.HermitianSchur.Atom.eval,hi,hj,unitAt_norm]
   push_cast
   rw [Real.cos_sub,Real.sin_sub] at h
   dsimp [unitAt,cross,sqDist,vsub,sqNorm]
@@ -105,4 +106,4 @@ theorem Rotation.sound {n : ℕ} (p : Rotation) (z : Fin n → Point) (i j : Fin
     congrArg (fun x : ℝ => (p.x:ℝ)*x) (Real.sin_sq_add_cos_sq b)]
 
 end
-end DiskCovering.N26.Residual.B15Priced
+end DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced

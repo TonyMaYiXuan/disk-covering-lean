@@ -6,7 +6,9 @@ public import DiskCovering.Energy.Harmonic.HarmonicFourierDifferential
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
+namespace DiskCovering.N26.Lower.Candidate
+open Geometry.Basic (cross dot sqNorm vsmul vsub)
+open Energy.Graph (divergence force_work_identity weightedForce)
 open scoped BigOperators
 
 def nodeForce (w : Rod → ℝ) (z : Node → Point) (v : Node) : Point :=
@@ -75,19 +77,19 @@ theorem boundary_share_normal (q a b : Point)
 theorem total_torque_zero (w : Rod → ℝ) (z : Node → Point) :
     ∑ v, cross (z v) (nodeForce w z v) = 0 := by
   calc
-    _ = ∑ v, dot (nodeForce w z v) (Stationarity.tangent (z v)) := by
+    _ = ∑ v, dot (nodeForce w z v) (Energy.Graph.Stationarity.tangent (z v)) := by
       apply Finset.sum_congr rfl
       intro v _
-      dsimp [cross, dot, Stationarity.tangent]
+      dsimp [cross, dot, Energy.Graph.Stationarity.tangent]
       ring
     _ = ∑ e, dot (weightedForce edge w z e)
-        (vsub (Stationarity.tangent (z (edge e).1)) (Stationarity.tangent (z (edge e).2))) :=
+        (vsub (Energy.Graph.Stationarity.tangent (z (edge e).1)) (Energy.Graph.Stationarity.tangent (z (edge e).2))) :=
       force_work_identity (fun e => (edge e).1) (fun e => (edge e).2)
-        (weightedForce edge w z) (fun v => Stationarity.tangent (z v))
+        (weightedForce edge w z) (fun v => Energy.Graph.Stationarity.tangent (z v))
     _ = 0 := by
       apply Finset.sum_eq_zero
       intro e _
-      dsimp [weightedForce, dot, vsmul, vsub, Stationarity.tangent]
+      dsimp [weightedForce, dot, vsmul, vsub, Energy.Graph.Stationarity.tangent]
       ring
 
 /-- With zero torque already known at every other node, the KKT gauge needs
@@ -103,4 +105,4 @@ theorem recover_omitted (w : Rod → ℝ) (z : Node → Point)
   rw [hf, mul_zero, sub_zero] at h
   exact Prod.ext hf ((mul_eq_zero.mp h).resolve_left hx)
 
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

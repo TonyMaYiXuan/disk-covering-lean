@@ -8,7 +8,7 @@ public import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open scoped BigOperators
 
@@ -71,4 +71,4 @@ theorem outer_ear_arc_remainder (arc : Fin 12 → ℝ) (used : List (Fin 12))
         Finset.sum_le_sum (fun i _ => hcap i)
       _ = _ := by simp [hcard]
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

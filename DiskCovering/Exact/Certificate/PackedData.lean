@@ -16,7 +16,7 @@ The existing `CompactData.Payload` container and plain representation remain
 supported, so representation changes do not alter downstream input identity.
 -/
 
-namespace DiskCovering.PackedData
+namespace DiskCovering.Exact.Certificate.PackedData
 
 private def base64Digit (c : Char) : Option Nat :=
   if 'A'≤c ∧ c≤'Z' then some (c.toNat-'A'.toNat)
@@ -181,14 +181,14 @@ private def decodePacked (count : Nat) (chars : List Char) : Option (Array Int) 
 
 /-- Pure decoding only.  Packed and plain payloads have exactly the same
 declared signed-integer word count, and both require complete consumption. -/
-@[no_expose] def decode (p : CompactData.Payload) : Option (Array Int) :=
+@[no_expose] def decode (p : DiskCovering.Exact.Certificate.CompactData.Payload) : Option (Array Int) :=
   match p.encoded.toList with
   | '!'::chars=>decodePacked p.size chars
   | _=>p.decode
 
-def parse {α : Type} (p : CompactData.Payload) (read : CompactData.Reader α) : Option α := do
+def parse {α : Type} (p : DiskCovering.Exact.Certificate.CompactData.Payload) (read : DiskCovering.Exact.Certificate.CompactData.Reader α) : Option α := do
   let values←decode p
   let (value,c)←read ⟨values,0⟩
   if c.offset=values.size then some value else none
 
-end DiskCovering.PackedData
+end DiskCovering.Exact.Certificate.PackedData

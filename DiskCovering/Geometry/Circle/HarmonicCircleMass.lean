@@ -13,8 +13,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 The primitive supplies both its exact full-circle mass and exact cap mass.
 The finite-cover theorem therefore follows from actual covered points,
 without assigning independent eccentricities to different circles. -/
-namespace DiskCovering.HarmonicCircleMass
-open RelativeBoundaryAngle PolarChordDistance
+namespace DiskCovering.Geometry.Circle.HarmonicCircleMass
+open DiskCovering.Geometry.Basic (cross dot length length_sq sqNorm vsub)
+open Wheel.RelativeBoundaryAngle Wheel.PolarChordDistance
 open scoped BigOperators
 noncomputable section
 
@@ -87,7 +88,7 @@ theorem quadratic_minimum {b c h x : ℝ} (hc : 0 < c) (hh : 0 ≤ h)
 
 theorem projection_mem {X : Point} {h θ : ℝ} (hh : 0 ≤ h)
     (hX : sqNorm X ≤ h ^ 2) : dot X (unitPoint θ) ∈ Set.Icc (-h) h := by
-  have hgram := WheelTriangleGeometry.cross_sq_add_dot_sq X (unitPoint θ)
+  have hgram := Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq X (unitPoint θ)
   rw [unitPoint_sqNorm, mul_one] at hgram
   constructor <;> nlinarith [sq_nonneg (cross X (unitPoint θ))]
 
@@ -175,4 +176,4 @@ theorem capMass_eq_halfMass {b c : ℝ} {X S : Point} {φ : ℝ}
   ring
 
 end
-end DiskCovering.HarmonicCircleMass
+end DiskCovering.Geometry.Circle.HarmonicCircleMass

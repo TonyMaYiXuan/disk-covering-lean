@@ -1,11 +1,13 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.OneDeepTail
-public import DiskCovering.N27.Lower.Classification.ParentReduction
+public import DiskCovering.N27.Lower.Classification.Bundle04
+public import DiskCovering.N27.Lower.Classification.Bundle06
 public import DiskCovering.Geometry.Rod.AngularSegment
-public import DiskCovering.N27.Lower.Geometry.MixedCircularCaps
+public import DiskCovering.N27.Lower.Geometry.Bundle00
 
 @[expose] public section
+
+open DiskCovering.N27.Root (upperRadius_pos upperRadius_lt_quarter upperRadius)
 
 /-! Actual half-incidence direction prices.
 
@@ -14,27 +16,28 @@ endpoint angles give one segment cap.  All edges with the same original
 owner are simultaneously intersected with that owner's common cap.  This
 proves the mixed bound even for repeated nonadjacent supports or negative
 local angular traversal. -/
-namespace DiskCovering.N27.Classification.OneDeepEndpoints
-open RelativeBoundaryAngle PolarChordDistance
+namespace DiskCovering.N27.Lower.Classification.OneDeepEndpoints
+open DiskCovering.Geometry.Basic (dot length length_nonneg length_sq sqDist_eq sqNorm sqNorm_nonneg)
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 theorem lift_angle_eq {w p : Point} {φ : ℝ}
     (hw : 0 < length w) (hwrep : w = polarPoint (length w) φ)
     (hp : 0 < dot (unitPoint φ) p) :
-    |angleLift p φ - φ| = VectorAngle.angle w p := by
+    |angleLift p φ - φ| = DiskCovering.Geometry.Basic.VectorAngle.angle w p := by
   have hplen := length_pos_of_projection hp
   have hpRep := angleLift_represents hp
   have hdot : dot w p = length w * length p * Real.cos (angleLift p φ - φ) := by
     conv_lhs => rw [hwrep, hpRep, dot_polarPoint]
-  have hgram := VectorAngle.gram w p
-  have hcos : Real.cos (VectorAngle.angle w p) = Real.cos (angleLift p φ - φ) :=
+  have hgram := DiskCovering.Geometry.Basic.VectorAngle.gram w p
+  have hcos : Real.cos (DiskCovering.Geometry.Basic.VectorAngle.angle w p) = Real.cos (angleLift p φ - φ) :=
     mul_left_cancel₀ (ne_of_gt (mul_pos hw hplen)) (hgram.symm.trans hdot)
   have hwindow := angleLift_mem p φ
   have habs : |angleLift p φ - φ| ≤ Real.pi := by
     exact (abs_le.mpr hwindow).trans (by linarith [Real.pi_pos])
   have ha := congrArg Real.arccos hcos
-  rw [Real.arccos_cos (VectorAngle.angle_mem_Icc w p).1
-    (VectorAngle.angle_mem_Icc w p).2, ← Real.cos_abs,
+  rw [Real.arccos_cos (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc w p).1
+    (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc w p).2, ← Real.cos_abs,
     Real.arccos_cos (abs_nonneg _) habs] at ha
   exact ha.symm
 
@@ -57,16 +60,17 @@ theorem projection_pos_of_witness {w p : Point} {φ : ℝ}
   exact hpair.2
 
 end
-end DiskCovering.N27.Classification.OneDeepEndpoints
+end DiskCovering.N27.Lower.Classification.OneDeepEndpoints
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
-open RelativeBoundaryAngle PolarChordDistance SupportAccounting OneDeepTail OneDeepEndpoints
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.Geometry.Basic (blend length vsmul)
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.N27.Lower.Classification.OneDeepTail DiskCovering.N27.Lower.Classification.OneDeepEndpoints
 open scoped BigOperators
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
 
 def supportWitnessPhase (i : Fin C.boundaryCycleOfBlock.length) : ℝ :=
-  DiskRayCone.phase (C.cycleSupportWitness i)
+  DiskCovering.Geometry.CentralPatch.DiskRayCone.phase (C.cycleSupportWitness i)
 
 theorem supportWitness_far (i : Fin C.boundaryCycleOfBlock.length) :
     upperRadius < length (C.cycleSupportWitness i) := by
@@ -77,15 +81,15 @@ theorem supportWitness_far (i : Fin C.boundaryCycleOfBlock.length) :
 theorem supportWitnessPhase_rep (i : Fin C.boundaryCycleOfBlock.length) :
     C.cycleSupportWitness i = polarPoint (length (C.cycleSupportWitness i))
       (C.supportWitnessPhase i) :=
-  DiskRayCone.phase_rep _ (upperRadius_pos.trans (C.supportWitness_far i))
+  DiskCovering.Geometry.CentralPatch.DiskRayCone.phase_rep _ (upperRadius_pos.trans (C.supportWitness_far i))
 
 def supportFirstAngle (i : Fin C.boundaryCycleOfBlock.length) : ℝ :=
-  VectorAngle.angle (C.cycleSupportWitness i) (C.centers (C.boundaryCycleOfBlock.vertex i))
+  DiskCovering.Geometry.Basic.VectorAngle.angle (C.cycleSupportWitness i) (C.centers (C.boundaryCycleOfBlock.vertex i))
 def supportSecondAngle (i : Fin C.boundaryCycleOfBlock.length) : ℝ :=
-  VectorAngle.angle (C.cycleSupportWitness i)
+  DiskCovering.Geometry.Basic.VectorAngle.angle (C.cycleSupportWitness i)
     (C.centers (C.boundaryCycleOfBlock.vertex (finRotate C.boundaryCycleOfBlock.length i)))
 def supportSegmentTurnCenter (i : Fin C.boundaryCycleOfBlock.length) : ℝ :=
-  AngularSegment.segmentCapCenter
+  DiskCovering.Geometry.Rod.AngularSegment.segmentCapCenter
     (C.centers (C.boundaryCycleOfBlock.vertex i))
     (C.centers (C.boundaryCycleOfBlock.vertex (finRotate C.boundaryCycleOfBlock.length i)))
     (C.supportWitnessPhase i)
@@ -96,9 +100,9 @@ def supportOwnerTurnWidth (o : Fin C.owners.card) : ℝ := C.physicalSupportChar
 
 theorem supportSegmentTurnWidth_mem (i : Fin C.boundaryCycleOfBlock.length) :
     C.supportSegmentTurnWidth i ∈ Set.Icc (0 : ℝ) 1 := by
-  have hp := VectorAngle.angle_mem_Icc (C.cycleSupportWitness i)
+  have hp := DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc (C.cycleSupportWitness i)
     (C.centers (C.boundaryCycleOfBlock.vertex i))
-  have hq := VectorAngle.angle_mem_Icc (C.cycleSupportWitness i)
+  have hq := DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc (C.cycleSupportWitness i)
     (C.centers (C.boundaryCycleOfBlock.vertex (finRotate C.boundaryCycleOfBlock.length i)))
   dsimp only [supportSegmentTurnWidth, supportFirstAngle, supportSecondAngle]
   constructor
@@ -120,9 +124,9 @@ theorem supportSegment_both_caps (i : Fin C.boundaryCycleOfBlock.length)
     {t s u : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (hs : 0 < s)
     (hray : blend t (C.centers (C.boundaryCycleOfBlock.vertex i))
       (C.centers (C.boundaryCycleOfBlock.vertex (finRotate C.boundaryCycleOfBlock.length i))) =
-        vsmul s (UnitDiskVoronoi.boundaryPoint u)) :
-    FiniteCircularCaps.PeriodicCap (C.supportSegmentTurnCenter i) (C.supportSegmentTurnWidth i) u ∧
-      FiniteCircularCaps.PeriodicCap (C.supportOwnerTurnCenter (C.cycleSupportOwner i))
+        vsmul s (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)) :
+    DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (C.supportSegmentTurnCenter i) (C.supportSegmentTurnWidth i) u ∧
+      DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (C.supportOwnerTurnCenter (C.cycleSupportOwner i))
         (C.supportOwnerTurnWidth (C.cycleSupportOwner i)) u := by
   have hrad : C.coveringRadius ^ 2 ≤ upperRadius ^ 2 := by
     nlinarith [C.radius_nonneg, C.below_upper, upperRadius_pos]
@@ -131,7 +135,7 @@ theorem supportSegment_both_caps (i : Fin C.boundaryCycleOfBlock.length)
   have hq := projection_pos_of_witness (C.supportWitness_far i) (C.supportWitnessPhase_rep i)
     ((C.cycleSupport_three_rods i).2.1.trans hrad)
   constructor
-  · apply AngularSegment.segment_cap hp hq ht.1 ht.2 hs hray
+  · apply DiskCovering.Geometry.Rod.AngularSegment.segment_cap hp hq ht.1 ht.2 hs hray
     · exact (lift_angle_eq (upperRadius_pos.trans (C.supportWitness_far i))
         (C.supportWitnessPhase_rep i) hp).le
     · exact (lift_angle_eq (upperRadius_pos.trans (C.supportWitness_far i))
@@ -145,8 +149,8 @@ theorem supportSegment_both_caps (i : Fin C.boundaryCycleOfBlock.length)
         (C.centers (C.boundaryCycleOfBlock.vertex
           (finRotate C.boundaryCycleOfBlock.length i))) =
           vsmul s (unitPoint (2 * Real.pi * u)) := by
-      simpa [UnitDiskVoronoi.boundaryPoint, unitPoint, polarPoint] using hray
-    obtain ⟨z, hz⟩ := SupportPrices.integer_cap_of_ray
+      simpa [DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint, unitPoint, polarPoint] using hray
+    obtain ⟨z, hz⟩ := DiskCovering.N27.Lower.Classification.SupportPrices.integer_cap_of_ray
       (C.physicalCapCenter_pos (C.cycleSupportOwner i))
       (C.physicalCapPhase_represents (C.cycleSupportOwner i)) hs hpoint
       (C.supportSegment_physical_cap i ht.1 ht.2)
@@ -177,18 +181,18 @@ theorem mixed_endpoint_budget (mix : Fin C.owners.card → ℝ)
     Real.pi ≤ ∑ o ∈ used C.cycleSupportOwner,
       ((1 - mix o) * ∑ i ∈ Finset.univ.filter (fun i => C.cycleSupportOwner i = o),
         C.endpointHalfCharge i + mix o * C.physicalSupportCharge o) := by
-  have h := MixedCircularCaps.mixed_budget Finset.univ C.cycleSupportOwner
+  have h := DiskCovering.N27.Lower.Geometry.MixedCircularCaps.mixed_budget Finset.univ C.cycleSupportOwner
     C.supportSegmentTurnCenter C.supportSegmentTurnWidth C.supportOwnerTurnCenter
     C.supportOwnerTurnWidth mix
-    (fun i _ => AngularSegment.segmentCapCenter_mem _ _ _)
+    (fun i _ => DiskCovering.Geometry.Rod.AngularSegment.segmentCapCenter_mem _ _ _)
     (fun i _ => C.supportSegmentTurnWidth_mem i)
     (fun o _ => C.supportOwnerTurnCenter_mem o)
     (fun o _ => C.supportOwnerTurnWidth_mem o) hmix
     (by
       intro u hu
       obtain ⟨i, t, ht0, ht1, s, hs, hray⟩ :=
-        C.fullShell_ray_hit (UnitDiskVoronoi.boundaryPoint u)
-          (UnitDiskVoronoi.boundaryPoint_sqNorm u)
+        C.fullShell_ray_hit (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)
+          (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm u)
       exact ⟨i, Finset.mem_univ i, C.supportSegment_both_caps i ⟨ht0, ht1⟩ hs hray⟩)
   have hscaled := mul_le_mul_of_nonneg_left h Real.pi_pos.le
   rw [mul_one, Finset.mul_sum] at hscaled
@@ -225,4 +229,4 @@ theorem mixed_endpoint_budget (mix : Fin C.owners.card → ℝ)
         _ = _ := by rw [he]
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

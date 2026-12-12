@@ -11,9 +11,9 @@ factors are checked against the scaled input matrix; they are not assumed to
 be a factorization merely because they are present in the certificate.
 -/
 
-namespace DiskCovering.FiniteMatrixCertificate
+namespace DiskCovering.Exact.Matrix.FiniteMatrixCertificate
 
-open Matrix
+open _root_.Matrix
 
 /-- Finite exact data for a symmetric integer matrix divided by a positive
 natural scale.  `lower` and `lowerInverse` are full rational matrices so the
@@ -107,4 +107,4 @@ theorem check_sound {n : ℕ} (cert : Certificate n) (hcheck : check cert = true
   rw [hcast] at hpos
   exact hpos
 
-end DiskCovering.FiniteMatrixCertificate
+end DiskCovering.Exact.Matrix.FiniteMatrixCertificate

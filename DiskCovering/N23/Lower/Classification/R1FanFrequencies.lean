@@ -11,7 +11,7 @@ the actual three-cluster exclusion; the one-cap proof consumes the actual
 full-wheel positivity theorem.  Neither proof enumerates cyclic words or
 asserts that a listed frequency triple is geometrically realizable.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
 open scoped BigOperators Classical
 noncomputable section
@@ -104,4 +104,4 @@ theorem r1_one_cap_eight_wheel_fan_frequencies (C : D.B14Ear)
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -20,9 +20,10 @@ nonneighbor-ear exclusion eliminates every no-patch-pair single-cap
 case with three normal faces, two patch faces and zero repeated selected
 owners. No port is replaced, no phase is split, and no five-arc resource
 is counted twice. Adjacent patch faces remain outside this theorem. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi VoronoiStarBudget OriginEarStar SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -89,8 +90,8 @@ theorem unselected_cap_seven_charge_resource (S : OriginStar D)
     (hr : (selectedRepeatedOwners D S hz).card=0)
     (hdis : Disjoint (selectedUsedOwners D S hz) P.capOwners) :
     1-5*(gapCap : ℝ)≤
-      (∑ c : Charge D S,D.arc (chargeOwner D S hz c))+
-        (∑ o∈P.capOwners,D.arc o) := by
+      (∑ c : Charge D S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))+
+        (∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
   have hcard : Fintype.card (Charge D S)=7 := by rw [charge_card,hn,hp]
   have hdef:=selected_deficit_disjoint_zero_repeat D S hz hr P.capOwners hdis
   simp only [P.boundary,P.capOwners_card] at hdef
@@ -112,7 +113,7 @@ theorem unselected_cap_nonadjacent_np_impossible (S : OriginStar D)
     (fN : NormalFace D S) (fP : PatchFace D S) (jN jP : Fin 2)
     (hm : mate D S (fN.val,jN)=(fP.val,jP))
     (hends : portArc D S hz (fN.val,jN)+portArc D S hz (fP.val,jP)=
-      D.arc (P.index 14)+D.arc (P.index 3)) : False := by
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3)) : False := by
   obtain ⟨C⟩:=nonadjacentCycle_exists D S hn hp hnop fP
   have hcard : Fintype.card (Charge D S)=7 := by rw [charge_card,hn,hp]
   have hsize : D.centralBoundary.size=7 :=
@@ -127,10 +128,10 @@ theorem unselected_cap_nonadjacent_np_impossible (S : OriginStar D)
       rw [C.arcs_two,←hf]
       exact (normal_portArc_shared D S hz fN.val fN.property jN).symm
     have hP : C.capRightArc hz=portArc D S hz (fP.val,jP) := by
-      rw [NonadjacentCycle.capRightArc,C.cap_face,←hj]
-    have hcap : C.arcs hz 2+C.capRightArc hz+(∑ o∈P.capOwners,D.arc o)≤27/100 := by
+      rw [OriginEarStar.NonadjacentCycle.capRightArc,C.cap_face,←hj]
+    have hcap : C.arcs hz 2+C.capRightArc hz+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤27/100 := by
       linarith only [hN,hP,hends,hfive]
-    have hb:=Geometry.OuterNormalCapPriceInput.paired_outer_normal_bound
+    have hb:=DiskCovering.N23.Lower.Geometry.OuterNormalCapPriceInput.paired_outer_normal_bound
       (C.arcs_mem hz) (C.capLeftArc_mem hz) (C.capRightArc_mem hz)
       hresource hcap P.capOwners_arc.le
     linarith only [hd,hb]
@@ -138,10 +139,10 @@ theorem unselected_cap_nonadjacent_np_impossible (S : OriginStar D)
       rw [C.arcs_zero,←hf]
       exact (normal_portArc_shared D S hz fN.val fN.property jN).symm
     have hP : C.capLeftArc hz=portArc D S hz (fP.val,jP) := by
-      rw [NonadjacentCycle.capLeftArc,C.cap_face,←hj]
-    have hcap : C.arcs hz 0+C.capLeftArc hz+(∑ o∈P.capOwners,D.arc o)≤27/100 := by
+      rw [OriginEarStar.NonadjacentCycle.capLeftArc,C.cap_face,←hj]
+    have hcap : C.arcs hz 0+C.capLeftArc hz+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤27/100 := by
       linarith only [hN,hP,hends,hfive]
-    have hb:=Geometry.MiddleNormalCapPriceInput.paired_middle_normal_bound
+    have hb:=DiskCovering.N23.Lower.Geometry.MiddleNormalCapPriceInput.paired_middle_normal_bound
       (C.arcs_mem hz) (C.capLeftArc_mem hz) (C.capRightArc_mem hz)
       hresource hcap P.capOwners_arc.le
     linarith only [hd,hb]
@@ -180,7 +181,7 @@ theorem unselected_cap_no_patch_pairs_impossible (S : OriginStar D)
     · apply P.unselected_cap_nonadjacent_np_impossible
         S hz hn hp hr hdis hnop ⟨p.1,hpn⟩ ⟨q.1,hqn⟩ p.2 q.2 hm
       change portArc D S hz p+portArc D S hz q=
-        D.arc (P.index 14)+D.arc (P.index 3)
+        (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3)
       rw [hal,har]
   · have hqn : normal D S q.1 := by
       simpa only [hm] using hnop p hpn
@@ -190,7 +191,7 @@ theorem unselected_cap_no_patch_pairs_impossible (S : OriginStar D)
     apply P.unselected_cap_nonadjacent_np_impossible
       S hz hn hp hr hdis hnop ⟨q.1,hqn⟩ ⟨p.1,hpn⟩ q.2 p.2 hback
     change portArc D S hz q+portArc D S hz p=
-      D.arc (P.index 14)+D.arc (P.index 3)
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3)
     rw [hal,har]
     ring
 
@@ -221,7 +222,7 @@ theorem unselected_cap_low_degree_adjacent_residual (S : OriginStar D)
     apply (D.mem_shortEarStarts _).2
     exact ⟨P.cap,P.cap_outer,P.capOwners_indices.symm.trans P.capOwners_window⟩
   have hwindow : Disjoint (selectedUsedOwners D S hz)
-      (B15ShortEars.window (P.index 0)) := by
+      (DiskCovering.N23.Lower.Classification.B15ShortEars.window (P.index 0)) := by
     rwa [←P.capOwners_window]
   obtain ⟨hm,hn,hp⟩:=b15_unselected_short_cap_low_degree_five_residual
     D S P.boundary hz hd hr ha hwindow
@@ -229,5 +230,5 @@ theorem unselected_cap_low_degree_adjacent_residual (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 

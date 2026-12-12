@@ -9,15 +9,17 @@ meta import DiskCovering.N24.Lower.B16.Profiles.Families
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CoreFamilies
-open CoreCatalogue
+namespace DiskCovering.N24.Lower.B16.CoreFamilies
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B16.CoreCatalogue
 
-def source : Fin 12 → Profile.Family :=
+def source : Fin 12 → DiskCovering.N24.Lower.B16.Profile.Family :=
   ![Profiles.Family00.source,Profiles.Family01.source,Profiles.Family02.source,Profiles.Family03.source,
     Profiles.Family04.source,Profiles.Family05.source,Profiles.Family06.source,Profiles.Family07.source,
     Profiles.Family08.source,Profiles.Family09.source,Profiles.Family10.source,Profiles.Family11.source]
-def onSites (f : Profile.Face) : Finset (Fin 8) := {f.a,f.b,f.c}
-def faces (f : Profile.Family) := (f.faces.map onSites).toFinset
+def onSites (f : DiskCovering.N24.Lower.B16.Profile.Face) : Finset (Fin 8) := {f.a,f.b,f.c}
+def faces (f : DiskCovering.N24.Lower.B16.Profile.Family) := (f.faces.map onSites).toFinset
 def degree (i : Fin 12) := ((pattern i 0).filter (fun f=>7∈f)).card
 
 theorem roster : ∀ i,degree i=4 ∨ degree i=5 ∨ degree i=6 ∨ degree i=7 := by native_decide
@@ -40,12 +42,12 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : ActualAnnulus D)
 /-- The representatives used by the face search and by the price tables
 are identified by equality of every labelled triangle. -/
 theorem actual (hu : R≤comparisonRadius) (hb : D.B=16) :
-    ∃ (L : CoreLabels.Labels D C) (i : Fin 12) (a : Fin 14),
-      (CoreLabels.family D C L).image vertices=pattern i a ∧
+    ∃ (L : DiskCovering.N24.Lower.B16.CoreLabels.Labels D C) (i : Fin 12) (a : Fin 14),
+      (DiskCovering.N24.Lower.B16.CoreLabels.family D C L).image vertices=pattern i a ∧
       ((degree i=4) ∨ (∀ e : Fin 3,(degree i=5 → e.val≤1) →
           ∃ j : Fin 12,(source j).ears=e.val ∧
-            (CoreLabels.family D C L).image vertices=(faces (source j)).image (fun f=>f.image (act a)))) := by
-  obtain ⟨L,i,a,eq⟩:=CoreCatalogue.actual D C hu hb
+            (DiskCovering.N24.Lower.B16.CoreLabels.family D C L).image vertices=(faces (source j)).image (fun f=>f.image (act a)))) := by
+  obtain ⟨L,i,a,eq⟩:=DiskCovering.N24.Lower.B16.CoreCatalogue.actual D C hu hb
   refine ⟨L,i,a,eq,?_⟩
   rcases roster i with h|h
   · exact Or.inl h
@@ -55,4 +57,4 @@ theorem actual (hu : R≤comparisonRadius) (hb : D.B=16) :
     obtain ⟨j,_,size,matchFaces⟩:=covered i e d allowed
     exact ⟨j,size,by rw [eq,matchFaces,←transport]⟩
 
-end DiskCovering.N24.B16.CoreFamilies
+end DiskCovering.N24.Lower.B16.CoreFamilies

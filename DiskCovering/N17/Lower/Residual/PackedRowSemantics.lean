@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.Certificate.Matrix.SparseGramData
+public import DiskCovering.Energy.Graph.SparseGramData
 public import DiskCovering.N17.Lower.Residual.CosineSources
 
 @[expose] public section
@@ -11,10 +11,10 @@ matrix stores one half on each side.  Index bounds are explicit hypotheses;
 the extension by zero below does not make malformed source indices valid.
 -/
 
-namespace DiskCovering.N17.Residual
+namespace DiskCovering.N17.Lower.Residual
 
 open scoped BigOperators
-open DiskCovering.GramAffineBound DiskCovering.Exact.SparseGram
+open Energy.Graph.GramAffineBound Energy.Graph.Exact.SparseGram
 
 @[simp] theorem cast_rat_ite (p : Prop) [Decidable p] (a b : ℚ) :
     ((if p then a else b : ℚ) : ℝ) = if p then (a : ℝ) else (b : ℝ) := by
@@ -119,8 +119,8 @@ theorem PackedRow.eval_expansion {n b : ℕ} (r : PackedRow)
       (r.gram.toList.map fun t => (t.2.2 : ℝ) *
         (extend x t.1*extend x t.2.1 + extend y t.1*extend y t.2.1)).sum +
       (r.phase.toList.map fun t => (t.2 : ℝ) * extend phase t.1).sum := by
-  unfold Row.eval linear
-  simp only [PackedRow.toRow, coordinates, Fintype.sum_sum_type,
+  unfold Energy.Graph.GramAffineBound.Row.eval linear
+  simp only [Energy.Graph.Exact.SparseGram.PackedRow.toRow, coordinates, Fintype.sum_sum_type,
     Sum.elim_inl, Sum.elim_inr]
   change (∑ ij : Fin n × Fin n,
       (((r.gram.toList.map fun t => packedAtom t.1 t.2.1 ij.1.val ij.2.val t.2.2).sum : ℚ) : ℝ) *
@@ -165,4 +165,4 @@ theorem cosine_rows_of_envelope {n b : ℕ} (u : CosineUse)
   push_cast
   constructor <;> linarith [h.1, h.2]
 
-end DiskCovering.N17.Residual
+end DiskCovering.N17.Lower.Residual

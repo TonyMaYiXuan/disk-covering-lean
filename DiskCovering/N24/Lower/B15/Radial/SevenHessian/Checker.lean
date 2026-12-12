@@ -8,8 +8,9 @@ public import Mathlib.Data.List.GetD
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.SevenHessian
-open SevenResponseData
+namespace DiskCovering.N24.Lower.B15.Radial.SevenHessian
+open Geometry.Basic (length)
+open DiskCovering.N24.Lower.B15.Radial.SevenResponseData
 open scoped BigOperators
 
 abbrev Axis := Fin 13
@@ -17,7 +18,7 @@ abbrev Index := Fin 5 → Port
 abbrev Corner := Fin 128
 def radScale : Int := 10^8
 def trigScale : Int := 10^12
-def common : Int := 100*(SevenResponseData.scale:Int)*radScale^2
+def common : Int := 100*(DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale:Int)*radScale^2
 def bound (c : Corner) (i : Port) : Int := sourceWords.getD ((if c.val.testBit i.val then 7 else 0)+i.val) 0
 def kr (m : Pair) : Int := -(stiffness m:Int)
 def deg (u : Axis) : Int := ∑ m : Pair, if (pair m).1.val=u.val ∨ (pair m).2.val=u.val then (stiffness m:Int) else 0
@@ -27,7 +28,7 @@ def tUnit (u : Axis) (i : Port) : Int := if i.val≠0 ∧ u.val=6+i.val then 1 e
 def base (c : Corner) (u v : Axis) : Int :=
   if u≠v then 0 else if h : u.val<7 then
     2*deg u*(100*radScale^2+330*bound c ⟨_,h⟩*radScale)
-  else (SevenResponseData.scale:Int)*radScale^2
+  else (DiskCovering.N24.Lower.B15.Radial.SevenResponseData.scale:Int)*radScale^2
 
 /-- Pair contributions to the 13-variable radial/angular Hessian,
 multiplied by the common positive integer denominator. -/
@@ -81,7 +82,7 @@ def matrix (c : Corner) (β : Index) := coefficientAt (prepare c) (angular β)
 /-- Evaluate each entry before the symmetry test and the Schur elimination read it. -/
 def checkDense {n : ℕ} (a : Fin n → Fin n → Int) : Bool :=
   let cells : Vector (Vector Int n) n := Vector.ofFn (fun i => Vector.ofFn (a i))
-  DiskCovering.Exact.HermitianSchur.checkSymmetricInt (fun (i j : Fin n) =>
+  Energy.Schur.Exact.HermitianSchur.checkSymmetricInt (fun (i j : Fin n) =>
     (cells[i.val]'i.isLt)[j.val]'j.isLt)
 
 private theorem checkDense_sound {n : ℕ} (a : Fin n → Fin n → Int)
@@ -89,7 +90,7 @@ private theorem checkDense_sound {n : ℕ} (a : Fin n → Fin n → Int)
     0 ≤ ∑ i, ∑ j, (a i j : ℝ) * x i * x j := by
   unfold checkDense at accepted
   simp only [Vector.getElem_ofFn] at accepted
-  exact DiskCovering.Exact.HermitianSchur.checkSymmetricInt_sound a accepted x
+  exact Energy.Schur.Exact.HermitianSchur.checkSymmetricInt_sound a accepted x
 
 def checkCached (A : Array (Array Entry)) (β : Index) : Bool :=
   let t := angular β
@@ -102,4 +103,4 @@ theorem check_sound (c : Corner) (β : Index) (ok : check c β = true) (x : Axis
   unfold check checkCached at ok
   exact checkDense_sound (matrix c β) ok x
 
-end DiskCovering.N24.B15.Radial.SevenHessian
+end DiskCovering.N24.Lower.B15.Radial.SevenHessian

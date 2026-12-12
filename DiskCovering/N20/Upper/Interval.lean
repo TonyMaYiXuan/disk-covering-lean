@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N20.Root.RadiusBounds
+public import DiskCovering.N20.Root.ActualBounds
 public import DiskCovering.Exact.Interval.IntervalArithmetic
 public import DiskCovering.Geometry.Rod.MeshCertificate
 
@@ -12,8 +12,10 @@ orientation tests are checked on X80, not just on its midpoint.
 -/
 
 namespace DiskCovering.N20.Upper.IntervalMesh
+open Geometry.Rod (orient)
+open Geometry.Basic (cross vsub)
 
-open DiskCovering.Interval MeshCertificate
+open Exact.Interval Geometry.Rod.MeshCertificate
 
 abbrev PointBox := Bounds × Bounds
 
@@ -102,7 +104,7 @@ def coordinateBox (i : Root.Index) : Bounds :=
 
 theorem coordinateBox_contains (i : Root.Index) :
     Contains (coordinateBox i) (Root.actualRoot i) := by
-  simpa only [coordinateBox, Interval.Contains, Rat.cast_sub, Rat.cast_add] using Root.actualRoot_bounds i
+  simpa only [coordinateBox, Exact.Interval.Contains, Rat.cast_sub, Rat.cast_add] using Root.actualRoot_bounds i
 
 def nodeBox (v : Root.Vertex) : PointBox :=
   if hv : v.val = 0 then pointBox 1 0 else

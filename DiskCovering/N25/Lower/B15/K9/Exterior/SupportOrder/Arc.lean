@@ -5,7 +5,7 @@ public import Mathlib.Data.ZMod.Basic
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.SupportOrder.Arc
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc
 
 def point {n : Nat} (a : Fin n) (j : Nat) : Fin n :=
   ⟨(a.val+j)%n,Nat.mod_lt _ (by have := a.isLt; omega)⟩
@@ -20,7 +20,7 @@ def endpoint {n : Nat} (a b : Fin n) : Fin n :=
 theorem point_succ {n : Nat} (a : Fin n) (j : Nat) :
     point a (j+1) = finRotate n (point a j) := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   exact (by simp [point,Nat.mod_add_mod,Nat.add_assoc])
 
 theorem point_position {n : Nat} (a b : Fin n) : point a (position a b) = b := by
@@ -72,7 +72,7 @@ theorem path_boundary_coefficient {n : Nat} (hn : 3≤n) (a v : Fin n) (l : Nat)
       rw [point_succ]
       constructor
       · intro h
-        have he := FiniteCyclicList.pair_index_injective hn (Sym2.eq_iff.mpr h)
+        have he := Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective hn (Sym2.eq_iff.mpr h)
         rw [←he]
         exact position_point a ⟨l,hlt⟩
       · intro h
@@ -87,4 +87,4 @@ theorem path_boundary_coefficient {n : Nat} (hn : 3≤n) (a v : Fin n) (l : Nat)
       · rw [ite_eq_left h,ite_eq_left (by omega)]
       · rw [ite_eq_right h,ite_eq_right (by omega)]
 
-end DiskCovering.N25.B15.NineExterior.SupportOrder.Arc
+end DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc

@@ -8,7 +8,7 @@ module
 3. B15 radial tangent / simplex-split rational checker (`B15.Split.Checks`, `SixPriceSound`).
 -/
 
-namespace DiskCovering.N24.NativeKernel
+namespace DiskCovering.N24.Lower.NativeKernel
 
 /-! ## Part 1: Bernstein Row Checker & Exact Integer Hermitian Schur -/
 
@@ -1027,4 +1027,4 @@ def sixPriceCheckAll (loTable hiTable : Array Rat) (pairEnds : Array (Nat × Nat
           massScale coeffScale2 needVal m && go r
   go 37
 
-end DiskCovering.N24.NativeKernel
+end DiskCovering.N24.Lower.NativeKernel

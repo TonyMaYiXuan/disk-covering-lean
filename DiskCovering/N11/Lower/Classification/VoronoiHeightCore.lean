@@ -13,7 +13,7 @@ generic-direction condition, directly from the cell inequalities.  Maxima
 follow by negating the direction; no cell-count or Euler hypothesis appears.
 -/
 
-namespace DiskCovering.N11.RadialCapCore
+namespace DiskCovering.N11.Lower.Classification.RadialCapCore
 
 open scoped Topology
 noncomputable section
@@ -236,4 +236,4 @@ theorem cell_maximizer_unique {n : ℕ}
     hnegGeneric hA hB hAmin' hBmin'
 
 end
-end DiskCovering.N11.RadialCapCore
+end DiskCovering.N11.Lower.Classification.RadialCapCore

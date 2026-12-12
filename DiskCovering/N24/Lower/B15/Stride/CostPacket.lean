@@ -6,8 +6,9 @@ public import DiskCovering.Exact.Certificate.IndexedBlocks
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.RadialCost
-open CompactData
+namespace DiskCovering.N24.Lower.B15.Stride.RadialCost
+open DiskCovering.Geometry.Basic (length)
+open Exact.Certificate.CompactStream
 
 structure Template where
   degree : ℕ
@@ -57,4 +58,4 @@ theorem sorted_perm_eq {u v : List ℕ} (h : u.Perm v) : sorted u=sorted v := by
 def templateTest (test : Template → List ℕ → Bool) (t : Template) :=
   (tuples t.degree t.knots.size 0).all (test t)
 
-end DiskCovering.N24.B15.Stride.RadialCost
+end DiskCovering.N24.Lower.B15.Stride.RadialCost

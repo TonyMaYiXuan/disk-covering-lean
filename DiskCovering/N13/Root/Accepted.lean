@@ -4,9 +4,8 @@ public import DiskCovering.N13.Root.Checker
 meta import DiskCovering.N13.Root.Checker
 meta import DiskCovering.N13.Root.Input
 meta import DiskCovering.N13.Root.Polynomial
-meta import DiskCovering.N13.Root.InverseBlock000
-meta import DiskCovering.N13.Root.InverseBlock001
-meta import DiskCovering.N13.Root.InverseBlock002
+meta import DiskCovering.N13.Root.Inverse.Block000
+meta import DiskCovering.N13.Root.Inverse.Block001
 meta import DiskCovering.Exact.Certificate.CompactData
 meta import DiskCovering.Exact.Certificate.FinsetCheck
 

@@ -8,12 +8,14 @@ public import DiskCovering.N16.Lower.Classification.SmallCycle
 /-! A four/five-point small-cycle input made from the same actual two-core
 centers, BII face rows, and face witnesses. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length sqNorm vadd vsmul)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteTriangleFan
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteTriangleFan
 open scoped BigOperators
 
 noncomputable section
@@ -101,7 +103,7 @@ theorem twoCore_supported_cycle (ρ : ℝ) (s : TwoCoreInput ρ)
   have hsite : Function.Injective site := twoCoreInnerSite_injective ρ s n hn
   have hnext (i : Fin n) : next i = finRotate n i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     rfl
   have hnextne (i : Fin n) : i ≠ next i := by
     rcases hn45 with rfl | rfl <;> fin_cases i <;> decide +kernel
@@ -272,4 +274,4 @@ theorem twoCore_supported_cycle (ρ : ℝ) (s : TwoCoreInput ρ)
     exact hface i
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

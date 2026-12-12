@@ -6,7 +6,6 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.Windows
 public import DiskCovering.N20.Lower.Classification.NormalForms.Matching
 public import DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
 public import DiskCovering.N20.Lower.Classification.NormalForms.WindowNetwork
-meta import DiskCovering.N20.Lower.NativeKernel
 
 @[expose] public section
 
@@ -21,8 +20,9 @@ window, irredundancy and common-origin filter obligations.  The pure finite
 gate is not presented as a proof that arbitrary real covers satisfy them.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms
-open CoreEnumeration Forest LiteralTransport
+namespace DiskCovering.N20.Lower.Classification.NormalForms
+open Geometry.Basic (length)
+open DiskCovering.N20.Lower.Classification.CoreEnumeration Residual.Forest DiskCovering.N20.Lower.Classification.LiteralTransport
 
 def windowCheckRows (B : ℕ) (options : List Fan) :
     ℕ → ℕ → Windows.State → FanRow → (FanRow → RawMatrix → Bool) → Bool
@@ -81,60 +81,60 @@ theorem windowCheckRows_sound (B : ℕ) (options : List Fan)
 /-- The full actual core may retain its original circle labelling.  All
 remaining fields have exactly the original cap/fan presentation meaning. -/
 structure LabelledPresentation (branch : Fin 5) (p : Parameter) : Prop where
-  core : p.core ∈ cores (CoreData.actual branch).circle (CoreData.actual branch).deep
-  count : p.fans.length = (CoreData.actual branch).circle
-  fullCycle : rowWeight p.fans = (CoreData.actual branch).boundary
+  core : p.core ∈ cores (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep
+  count : p.fans.length = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle
+  fullCycle : rowWeight p.fans = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
   fans : ∀ fan ∈ p.fans,
-    FanPresented ((CoreData.actual branch).boundary-12) fan ∧
-    weight fan ≤ (CoreData.actual branch).boundary-9 ∧
-    ((CoreData.actual branch).deep = true → fan ≠ [])
-  guards : (CoreData.actual branch).minimumGuards ≤ guards p.fans
+    FanPresented ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-12) fan ∧
+    weight fan ≤ (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-9 ∧
+    ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true → fan ≠ [])
+  guards : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).minimumGuards ≤ guards p.fans
   degree : degreeOK p.core p.fans
 
 theorem Presentation.labelled {branch : Fin 5} {p : Parameter}
     (hp : Presentation branch p) : LabelledPresentation branch p := by
-  have hc := CoreData.actual_check branch
-  unfold CoreEnumeration.check at hc
+  have hc := DiskCovering.N20.Lower.Classification.CoreData.actual_check branch
+  unfold DiskCovering.N20.Lower.Classification.CoreEnumeration.check at hc
   have hleft := (Bool.and_eq_true_iff.mp hc).1
-  have hshape : 0 < (CoreData.actual branch).circle ∧
-      (CoreData.actual branch).boundary+(CoreData.actual branch).circle+
-        (if (CoreData.actual branch).deep then 1 else 0)=20 :=
+  have hshape : 0 < (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle ∧
+      (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary+(DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle+
+        (if (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep then 1 else 0)=20 :=
     of_decide_eq_true (Bool.and_eq_true_iff.mp hleft).1
-  exact ⟨cores_complete hshape.1 (CoreData.representative_presentation branch hp.core),
+  exact ⟨cores_complete hshape.1 (DiskCovering.N20.Lower.Classification.CoreData.representative_presentation branch hp.core),
     hp.count,hp.fullCycle,hp.fans,hp.guards,hp.degree⟩
 
-@[noinline] def neighborTable (F : CoreEnumeration.Complex) : Vector (Finset ℕ) 20 :=
+@[noinline] def neighborTable (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Vector (Finset ℕ) 20 :=
   Vector.ofFn fun i => coreNeighbors F i.val
 
-def neighborAt (F : CoreEnumeration.Complex) (table : Vector (Finset ℕ) 20) (v : ℕ) : Finset ℕ :=
+def neighborAt (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (table : Vector (Finset ℕ) 20) (v : ℕ) : Finset ℕ :=
   if hv : v < 20 then table.get ⟨v,hv⟩ else coreNeighbors F v
 
-theorem neighborAt_table (F : CoreEnumeration.Complex) (v : ℕ) :
+theorem neighborAt_table (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (v : ℕ) :
     neighborAt F (neighborTable F) v = coreNeighbors F v := by
   by_cases hv : v < 20
   · simpa only [neighborAt, dite_eq_left hv, neighborTable] using
-      (congrFun (FiniteTable.vector_get_ofFn (fun i : Fin 20 => coreNeighbors F i.val)) ⟨v,hv⟩)
+      (congrFun (Exact.Certificate.FiniteTable.vector_get_ofFn (fun i : Fin 20 => coreNeighbors F i.val)) ⟨v,hv⟩)
   · simp only [neighborAt, dite_eq_right hv]
 
-def irredundantWith (B : ℕ) (F : CoreEnumeration.Complex)
+def irredundantWith (B : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (table : Vector (Finset ℕ) 20) : Bool :=
   (List.range 20).all (fun v => if B ≤ v then decide (4 ≤ (neighborAt F table v).card) else true) &&
   (List.range 20).all (fun a => (neighborAt F table a).checkAll (fun b =>
     if a < b then (neighborAt F table a ∩ neighborAt F table b).checkAll (fun c =>
       if b < c then decide (triangle a b c ∈ F) else true) else true))
 
-def irredundantCheck (B : ℕ) (F : CoreEnumeration.Complex) : Bool :=
+def irredundantCheck (B : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Bool :=
   irredundantWith B F (neighborTable F)
 
 /-- The geometric irredundant-triangle theorem must supply this property of
 the *actual full face complex*.  It is not true for arbitrary free-witness
 networks, and is not inferred from a force-checking result. -/
-structure Irredundant (B : ℕ) (F : CoreEnumeration.Complex) : Prop where
+structure Irredundant (B : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Prop where
   degree : ∀ v, v < 20 → B ≤ v → 4 ≤ (coreNeighbors F v).card
   clique : ∀ a, a < 20 → ∀ b ∈ coreNeighbors F a, a < b →
     ∀ c ∈ coreNeighbors F a ∩ coreNeighbors F b, b < c → triangle a b c ∈ F
 
-theorem irredundantCheck_of (B : ℕ) (F : CoreEnumeration.Complex) (h : Irredundant B F) :
+theorem irredundantCheck_of (B : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (h : Irredundant B F) :
     irredundantCheck B F = true := by
   simp only [irredundantCheck, irredundantWith, neighborAt_table]
   apply Bool.and_eq_true_iff.mpr
@@ -160,17 +160,17 @@ theorem irredundantCheck_of (B : ℕ) (F : CoreEnumeration.Complex) (h : Irredun
     · simp [hab]
 
 /-- Evaluate each finite family once before visiting its admissible fan rows. -/
-@[noinline] def labelledFamilies : Vector (Finset CoreEnumeration.Complex) 5 :=
-  Vector.ofFn fun branch => cores (CoreData.actual branch).circle (CoreData.actual branch).deep
+@[noinline] def labelledFamilies : Vector (Finset DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) 5 :=
+  Vector.ofFn fun branch => cores (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep
 
 theorem labelledFamilies_get (branch : Fin 5) :
-    labelledFamilies.get branch = cores (CoreData.actual branch).circle (CoreData.actual branch).deep := by
+    labelledFamilies.get branch = cores (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep := by
   unfold labelledFamilies
-  exact congrFun (FiniteTable.vector_get_ofFn _) branch
+  exact congrFun (Exact.Certificate.FiniteTable.vector_get_ofFn _) branch
 
 /-- Guard counts and origin feasibility depend only on the fan row and its closed matrix. -/
 def checkFanRow (branch : Fin 5) (fans : FanRow) (M : RawMatrix) : Bool :=
-  let c := CoreData.actual branch
+  let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
   if c.minimumGuards ≤ guards fans then
     if c.deep || OriginLens.originAccept c.boundary (Windows.fanNeighbors c.boundary fans) M then
       (labelledFamilies.get branch).checkAll fun core =>
@@ -185,23 +185,23 @@ def checkFanRow (branch : Fin 5) (fans : FanRow) (M : RawMatrix) : Bool :=
     else true
   else true
 
-private def coreDegrees (core : CoreEnumeration.Complex) : Vector Nat 20 :=
+private def coreDegrees (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Vector Nat 20 :=
   Vector.ofFn fun i => (coreNeighbors core i.val).card
 
-private def degreeAt (core : CoreEnumeration.Complex) (degrees : Vector Nat 20) (i : Nat) : Nat :=
+private def degreeAt (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (degrees : Vector Nat 20) (i : Nat) : Nat :=
   if h : i < 20 then degrees.get ⟨i,h⟩ else (coreNeighbors core i).card
 
-private theorem degreeAt_coreDegrees (core : CoreEnumeration.Complex) (i : Nat) :
+private theorem degreeAt_coreDegrees (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (i : Nat) :
     degreeAt core (coreDegrees core) i = (coreNeighbors core i).card := by
   by_cases h : i < 20
-  · simp only [degreeAt, coreDegrees, dite_eq_left h, FiniteTable.vector_get_ofFn]
+  · simp only [degreeAt, coreDegrees, dite_eq_left h, Exact.Certificate.FiniteTable.vector_get_ofFn]
   · simp only [degreeAt, dite_eq_right h]
 
-private def degreeCheck (core : CoreEnumeration.Complex) (degrees : Vector Nat 20)
+private def degreeCheck (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (degrees : Vector Nat 20)
     (fans : FanRow) : Bool :=
   decide (∀ i : Fin fans.length, 4 ≤ degreeAt core degrees i.val + (fans.get i).length + 1)
 
-private theorem degreeCheck_coreDegrees (core : CoreEnumeration.Complex) (fans : FanRow) :
+private theorem degreeCheck_coreDegrees (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (fans : FanRow) :
     degreeCheck core (coreDegrees core) fans = decide (degreeOK core fans) := by
   unfold degreeCheck
   simp only [degreeAt_coreDegrees]
@@ -210,70 +210,70 @@ private theorem degreeCheck_coreDegrees (core : CoreEnumeration.Complex) (fans :
 private def mergeTables (left right : Vector (Finset ℕ) 20) : Vector (Finset ℕ) 20 :=
   Vector.ofFn fun i => left.get i ∪ right.get i
 
-private theorem mergeTables_eq (F G : CoreEnumeration.Complex) :
+private theorem mergeTables_eq (F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) :
     mergeTables (neighborTable F) (neighborTable G) = neighborTable (F ∪ G) := by
   apply Vector.ext
   intro i hi
   change (mergeTables (neighborTable F) (neighborTable G)).get ⟨i,hi⟩ =
     (neighborTable (F ∪ G)).get ⟨i,hi⟩
-  simp only [mergeTables, neighborTable, FiniteTable.vector_get_ofFn,
+  simp only [mergeTables, neighborTable, Exact.Certificate.FiniteTable.vector_get_ofFn,
     coreNeighbors, Finset.filter_union, Finset.union_biUnion, Finset.erase_union_distrib]
 
-private theorem origin_closedEdge_eq : OriginLens.closedEdge = NativeKernel.closedEdge := rfl
+private theorem origin_closedEdge_eq : OriginLens.closedEdge = DiskCovering.N20.Lower.NativeKernel.closedEdge := rfl
 
 private theorem origin_addEdges_eq (B : ℕ) (M : RawMatrix) (es : List (ℕ × ℕ × ℤ)) :
-    OriginLens.addEdges B M es = NativeKernel.addEdges B M es := by
+    OriginLens.addEdges B M es = DiskCovering.N20.Lower.NativeKernel.addEdges B M es := by
   induction es generalizing M with
   | nil => rfl
   | cons e rest ih =>
       rcases e with ⟨i, j, w⟩
-      simp only [OriginLens.addEdges, NativeKernel.addEdges, Option.bind_eq_bind, origin_closedEdge_eq]
-      cases NativeKernel.closedEdge B M i j w with
+      simp only [OriginLens.addEdges, DiskCovering.N20.Lower.NativeKernel.addEdges, Option.bind_eq_bind, origin_closedEdge_eq]
+      cases DiskCovering.N20.Lower.NativeKernel.closedEdge B M i j w with
       | none => rfl
       | some next => exact ih next
 
 private theorem origin_tighteningPairs_eq (xs : List ℕ) :
-    OriginLens.tighteningPairs xs = NativeKernel.tighteningPairs xs := by
+    OriginLens.tighteningPairs xs = DiskCovering.N20.Lower.NativeKernel.tighteningPairs xs := by
   induction xs with
   | nil => rfl
-  | cons x rest ih => simp only [OriginLens.tighteningPairs, NativeKernel.tighteningPairs, ih]
+  | cons x rest ih => simp only [OriginLens.tighteningPairs, DiskCovering.N20.Lower.NativeKernel.tighteningPairs, ih]
 
 private theorem origin_tighteningEdges_eq (M : RawMatrix) (caps : ℕ → ℤ) (ps : List (ℕ × ℕ)) :
-    OriginLens.tighteningEdges M caps ps = NativeKernel.tighteningEdges M caps ps := by
+    OriginLens.tighteningEdges M caps ps = DiskCovering.N20.Lower.NativeKernel.tighteningEdges M caps ps := by
   induction ps with
   | nil => rfl
   | cons p rest ih =>
-      simp only [OriginLens.tighteningEdges, NativeKernel.tighteningEdges, Option.bind_eq_bind]
-      have hp : OriginLens.pairEdges M caps p = NativeKernel.pairEdges M caps p := rfl
+      simp only [OriginLens.tighteningEdges, DiskCovering.N20.Lower.NativeKernel.tighteningEdges, Option.bind_eq_bind]
+      have hp : OriginLens.pairEdges M caps p = DiskCovering.N20.Lower.NativeKernel.pairEdges M caps p := rfl
       rw [hp]
-      cases NativeKernel.pairEdges M caps p with
+      cases DiskCovering.N20.Lower.NativeKernel.pairEdges M caps p with
       | none => rfl
       | some first =>
           simp only [Option.bind_some, ih]
 
 private theorem origin_tightenRound_eq (B : ℕ) (ns anchors : List ℕ) (M : RawMatrix) :
-    OriginLens.tightenRound B ns anchors M = NativeKernel.tightenRound B ns anchors M := by
-  unfold OriginLens.tightenRound NativeKernel.tightenRound
-  have hec : OriginLens.endpointCap = NativeKernel.endpointCap := rfl
-  have hal : OriginLens.arcLower = NativeKernel.arcLower := rfl
-  have hecs : OriginLens.endpointCaps = NativeKernel.endpointCaps := rfl
+    OriginLens.tightenRound B ns anchors M = DiskCovering.N20.Lower.NativeKernel.tightenRound B ns anchors M := by
+  unfold OriginLens.tightenRound DiskCovering.N20.Lower.NativeKernel.tightenRound
+  have hec : OriginLens.endpointCap = DiskCovering.N20.Lower.NativeKernel.endpointCap := rfl
+  have hal : OriginLens.arcLower = DiskCovering.N20.Lower.NativeKernel.arcLower := rfl
+  have hecs : OriginLens.endpointCaps = DiskCovering.N20.Lower.NativeKernel.endpointCaps := rfl
   simp only [hec, hal, hecs, origin_tighteningPairs_eq, Option.bind_eq_bind]
   split_ifs with h
   · rfl
   · rw [origin_tighteningEdges_eq]
-    cases NativeKernel.tighteningEdges M (NativeKernel.endpointCaps B ns M)
-        (NativeKernel.tighteningPairs anchors) with
+    cases DiskCovering.N20.Lower.NativeKernel.tighteningEdges M (DiskCovering.N20.Lower.NativeKernel.endpointCaps B ns M)
+        (DiskCovering.N20.Lower.NativeKernel.tighteningPairs anchors) with
     | none => rfl
     | some edges => exact origin_addEdges_eq B M edges
 
 private theorem origin_tightenRounds_eq (B : ℕ) (ns anchors : List ℕ) (k : ℕ) (M : RawMatrix) :
-    OriginLens.tightenRounds B ns anchors k M = NativeKernel.tightenRounds B ns anchors k M := by
+    OriginLens.tightenRounds B ns anchors k M = DiskCovering.N20.Lower.NativeKernel.tightenRounds B ns anchors k M := by
   induction k generalizing M with
   | zero => rfl
   | succ k ih =>
-      simp only [OriginLens.tightenRounds, NativeKernel.tightenRounds, Option.bind_eq_bind,
+      simp only [OriginLens.tightenRounds, DiskCovering.N20.Lower.NativeKernel.tightenRounds, Option.bind_eq_bind,
         origin_tightenRound_eq]
-      cases NativeKernel.tightenRound B ns anchors M with
+      cases DiskCovering.N20.Lower.NativeKernel.tightenRound B ns anchors M with
       | none => rfl
       | some next =>
           simp only [Option.bind_some]
@@ -282,20 +282,20 @@ private theorem origin_tightenRounds_eq (B : ℕ) (ns anchors : List ℕ) (k : �
           · exact ih next
 
 private theorem originAccept_eq_native (B : ℕ) (neighbors : Array (List ℕ)) (base : RawMatrix) :
-    OriginLens.originAccept B neighbors base = NativeKernel.originAccept B neighbors base := by
-  have hchoice : ∀ ns, OriginLens.originChoice B ns base = NativeKernel.originChoice B ns base := by
+    OriginLens.originAccept B neighbors base = DiskCovering.N20.Lower.NativeKernel.originAccept B neighbors base := by
+  have hchoice : ∀ ns, OriginLens.originChoice B ns base = DiskCovering.N20.Lower.NativeKernel.originChoice B ns base := by
     intro ns
-    unfold OriginLens.originChoice NativeKernel.originChoice
-    have hnl : OriginLens.neighborList B ns = NativeKernel.neighborList B ns := rfl
-    have hlg : OriginLens.longestGap B = NativeKernel.longestGap B := rfl
-    have hal : OriginLens.anchorList B = NativeKernel.anchorList B := rfl
-    have hpr : OriginLens.previous B = NativeKernel.previous B := rfl
-    have hD : OriginLens.D = NativeKernel.D := rfl
-    have hA : OriginLens.A = NativeKernel.A := rfl
-    have hAO : OriginLens.AO = NativeKernel.AO := rfl
-    have hpa : ∀ M xs, OriginLens.pairsAllowed B M xs = NativeKernel.pairsAllowed B M xs := by
+    unfold OriginLens.originChoice DiskCovering.N20.Lower.NativeKernel.originChoice
+    have hnl : OriginLens.neighborList B ns = DiskCovering.N20.Lower.NativeKernel.neighborList B ns := rfl
+    have hlg : OriginLens.longestGap B = DiskCovering.N20.Lower.NativeKernel.longestGap B := rfl
+    have hal : OriginLens.anchorList B = DiskCovering.N20.Lower.NativeKernel.anchorList B := rfl
+    have hpr : OriginLens.previous B = DiskCovering.N20.Lower.NativeKernel.previous B := rfl
+    have hD : OriginLens.D = DiskCovering.N20.Lower.NativeKernel.D := rfl
+    have hA : OriginLens.A = DiskCovering.N20.Lower.NativeKernel.A := rfl
+    have hAO : OriginLens.AO = DiskCovering.N20.Lower.NativeKernel.AO := rfl
+    have hpa : ∀ M xs, OriginLens.pairsAllowed B M xs = DiskCovering.N20.Lower.NativeKernel.pairsAllowed B M xs := by
       intro M xs
-      unfold OriginLens.pairsAllowed NativeKernel.pairsAllowed
+      unfold OriginLens.pairsAllowed DiskCovering.N20.Lower.NativeKernel.pairsAllowed
       rw [origin_tighteningPairs_eq]
       rfl
     simp only [hnl, hlg, hal, hpr, hD, hA, hAO]
@@ -304,18 +304,18 @@ private theorem originAccept_eq_native (B : ℕ) (neighbors : Array (List ℕ)) 
     · rfl
     · rfl
     · rw [origin_addEdges_eq]
-      cases NativeKernel.addEdges B base _ with
+      cases DiskCovering.N20.Lower.NativeKernel.addEdges B base _ with
       | none => rfl
       | some M =>
           dsimp only
           rw [origin_tightenRounds_eq]
-          cases NativeKernel.tightenRounds B _ _ 12 M with
+          cases DiskCovering.N20.Lower.NativeKernel.tightenRounds B _ _ 12 M with
           | none => rfl
           | some final => dsimp only; exact hpa final _
-  unfold OriginLens.originAccept NativeKernel.originAccept
+  unfold OriginLens.originAccept DiskCovering.N20.Lower.NativeKernel.originAccept
   simp only [hchoice]
 
-private def toWinState (s : Windows.State) : NativeKernel.WinState :=
+private def toWinState (s : Windows.State) : DiskCovering.N20.Lower.NativeKernel.WinState :=
   ⟨s.matrix, s.position, s.previous, s.first⟩
 
 private theorem closedEdge_size {B i j : ℕ} {M M' : RawMatrix} {w : ℤ}
@@ -339,8 +339,8 @@ private theorem windowsBase_size {B : ℕ} {M : RawMatrix} (h : Windows.base B =
 
 private theorem windowsAdd_eq {B : ℕ} {M : RawMatrix} (hM : M.size = B)
     (fo : ℤ) (sp : ℕ) (cap : ℤ) :
-    Windows.add B M fo sp cap = NativeKernel.windowsAdd B M fo sp cap := by
-  unfold Windows.add NativeKernel.windowsAdd Windows.closedEdge
+    Windows.add B M fo sp cap = DiskCovering.N20.Lower.NativeKernel.windowsAdd B M fo sp cap := by
+  unfold Windows.add DiskCovering.N20.Lower.NativeKernel.windowsAdd Windows.closedEdge
   rw [hM]
   rfl
 
@@ -354,28 +354,28 @@ private theorem windowsAdd_size {B : ℕ} {M M' : RawMatrix} (hM : M.size = B)
 
 private theorem windowsCapStep_eq {B : ℕ} {s : Windows.State} (hM : s.matrix.size = B) (c : Cap) :
     (Windows.capStep B s c).map toWinState =
-      NativeKernel.windowsCapStep B (toWinState s) c.removed := by
-  have hC4 : Windows.C4 = NativeKernel.C4 := rfl
-  have hC6 : Windows.C6 = NativeKernel.C6 := rfl
-  unfold Windows.capStep NativeKernel.windowsCapStep toWinState
+      DiskCovering.N20.Lower.NativeKernel.windowsCapStep B (toWinState s) c.removed := by
+  have hC4 : Windows.C4 = DiskCovering.N20.Lower.NativeKernel.C4 := rfl
+  have hC6 : Windows.C6 = DiskCovering.N20.Lower.NativeKernel.C6 := rfl
+  unfold Windows.capStep DiskCovering.N20.Lower.NativeKernel.windowsCapStep toWinState
   simp only [Option.bind_eq_bind, hC4, hC6]
   by_cases hr : 0 < c.removed
   · simp only [hr, ↓reduceIte, windowsAdd_eq hM]
-    cases h1 : NativeKernel.windowsAdd B s.matrix s.position (c.removed + 1) NativeKernel.C4 with
+    cases h1 : DiskCovering.N20.Lower.NativeKernel.windowsAdd B s.matrix s.position (c.removed + 1) DiskCovering.N20.Lower.NativeKernel.C4 with
     | none => simp
     | some M1 =>
         have hM1 : M1.size = B := windowsAdd_size hM (by rw [windowsAdd_eq hM]; exact h1)
         simp only [Option.bind_some]
         by_cases hp : 0 < s.previous
         · simp only [hp, ↓reduceIte, windowsAdd_eq hM1]
-          cases NativeKernel.windowsAdd B M1 ((s.position : ℤ) - (s.previous : ℤ))
-              (s.previous + (c.removed + 1)) NativeKernel.C6 <;> rfl
+          cases DiskCovering.N20.Lower.NativeKernel.windowsAdd B M1 ((s.position : ℤ) - (s.previous : ℤ))
+              (s.previous + (c.removed + 1)) DiskCovering.N20.Lower.NativeKernel.C6 <;> rfl
         · simp [hp]
   · simp only [hr, ↓reduceIte, Option.bind_some]
     by_cases hp : 0 < s.previous
     · simp only [hp, ↓reduceIte, windowsAdd_eq hM]
-      cases NativeKernel.windowsAdd B s.matrix ((s.position : ℤ) - (s.previous : ℤ))
-          (s.previous + (c.removed + 1)) NativeKernel.C6 <;> rfl
+      cases DiskCovering.N20.Lower.NativeKernel.windowsAdd B s.matrix ((s.position : ℤ) - (s.previous : ℤ))
+          (s.previous + (c.removed + 1)) DiskCovering.N20.Lower.NativeKernel.C6 <;> rfl
     · simp [hp]
 
 private theorem windowsCapStep_size {B : ℕ} {s s' : Windows.State} (hM : s.matrix.size = B)
@@ -407,12 +407,12 @@ private theorem windowsCapStep_size {B : ℕ} {s s' : Windows.State} (hM : s.mat
 private theorem windowsProcessCaps_eq (B : ℕ) (fan : Fan) :
     ∀ (s : Windows.State), s.matrix.size = B →
       (Windows.processCaps B s fan).map toWinState =
-        NativeKernel.windowsProcessCaps B (toWinState s) (fan.map Cap.removed) := by
+        DiskCovering.N20.Lower.NativeKernel.windowsProcessCaps B (toWinState s) (fan.map Cap.removed) := by
   induction fan with
   | nil => intro s _; rfl
   | cons c rest ih =>
       intro s hM
-      simp only [Windows.processCaps, NativeKernel.windowsProcessCaps, List.map_cons,
+      simp only [Windows.processCaps, DiskCovering.N20.Lower.NativeKernel.windowsProcessCaps, List.map_cons,
         Option.bind_eq_bind]
       have hstep := windowsCapStep_eq hM c
       cases hc : Windows.capStep B s c with
@@ -438,18 +438,18 @@ private theorem windowsProcessCaps_size (B : ℕ) (fan : Fan) :
 
 private theorem windowsChild_eq {B : ℕ} {s : Windows.State} (hM : s.matrix.size = B) (fan : Fan) :
     (Windows.child B s fan).map toWinState =
-      NativeKernel.windowsChild B (toWinState s) (weight fan) (fan.map Cap.removed) := by
-  have hC6 : Windows.C6 = NativeKernel.C6 := rfl
-  unfold Windows.child NativeKernel.windowsChild
+      DiskCovering.N20.Lower.NativeKernel.windowsChild B (toWinState s) (weight fan) (fan.map Cap.removed) := by
+  have hC6 : Windows.C6 = DiskCovering.N20.Lower.NativeKernel.C6 := rfl
+  unfold Windows.child DiskCovering.N20.Lower.NativeKernel.windowsChild
   simp only [Option.bind_eq_bind, hC6]
-  cases h1 : Windows.add B s.matrix s.position (weight fan) NativeKernel.C6 with
+  cases h1 : Windows.add B s.matrix s.position (weight fan) DiskCovering.N20.Lower.NativeKernel.C6 with
   | none =>
-      have h1' : NativeKernel.windowsAdd B s.matrix s.position (weight fan) NativeKernel.C6 = none := by
+      have h1' : DiskCovering.N20.Lower.NativeKernel.windowsAdd B s.matrix s.position (weight fan) DiskCovering.N20.Lower.NativeKernel.C6 = none := by
         simpa [windowsAdd_eq hM] using h1
       simp [toWinState, h1']
   | some M1 =>
       have hM1 : M1.size = B := windowsAdd_size hM h1
-      have h1' : NativeKernel.windowsAdd B s.matrix s.position (weight fan) NativeKernel.C6 = some M1 := by
+      have h1' : DiskCovering.N20.Lower.NativeKernel.windowsAdd B s.matrix s.position (weight fan) DiskCovering.N20.Lower.NativeKernel.C6 = some M1 := by
         simpa [windowsAdd_eq hM] using h1
       simp only [toWinState, h1', Option.bind_some]
       exact windowsProcessCaps_eq B fan ⟨M1, s.position, s.previous, s.first⟩ hM1
@@ -466,17 +466,17 @@ private theorem windowsChild_size {B : ℕ} {s s' : Windows.State} (hM : s.matri
         (windowsAdd_size hM h1) h
 
 private theorem windowsClose_eq {B : ℕ} {s : Windows.State} (hM : s.matrix.size = B) :
-    Windows.close B s = NativeKernel.windowsClose B (toWinState s) := by
-  unfold Windows.close NativeKernel.windowsClose toWinState
+    Windows.close B s = DiskCovering.N20.Lower.NativeKernel.windowsClose B (toWinState s) := by
+  unfold Windows.close DiskCovering.N20.Lower.NativeKernel.windowsClose toWinState
   split_ifs
   · exact windowsAdd_eq hM _ _ _
   · rfl
 
 private theorem allRangeAux_eq_true (p : ℕ → Bool) :
-    ∀ n, NativeKernel.allRangeAux p n = true ↔ ∀ i < n, p i = true
-  | 0 => by simp [NativeKernel.allRangeAux]
+    ∀ n, DiskCovering.N20.Lower.NativeKernel.allRangeAux p n = true ↔ ∀ i < n, p i = true
+  | 0 => by simp [DiskCovering.N20.Lower.NativeKernel.allRangeAux]
   | n + 1 => by
-      simp only [NativeKernel.allRangeAux, Bool.and_eq_true, allRangeAux_eq_true p n]
+      simp only [DiskCovering.N20.Lower.NativeKernel.allRangeAux, Bool.and_eq_true, allRangeAux_eq_true p n]
       constructor
       · intro ⟨h1, h2⟩ i hi
         by_cases h : i = n
@@ -489,7 +489,7 @@ private theorem windowCheckRowsNative_eq (B : ℕ) (options : List Fan)
     (accept : FanRow → RawMatrix → Bool) :
     ∀ (slots remaining : ℕ) (state : Windows.State), state.matrix.size = B →
       ∀ (chosenIdx : List ℕ),
-        NativeKernel.windowCheckRowsNative B (options.toArray.map weight)
+        DiskCovering.N20.Lower.NativeKernel.windowCheckRowsNative B (options.toArray.map weight)
           (options.toArray.map fun f => f.map Cap.removed)
           (fun idxs M => accept (idxs.map fun i => options.toArray.getD i []) M)
           slots remaining (toWinState state) chosenIdx =
@@ -499,24 +499,24 @@ private theorem windowCheckRowsNative_eq (B : ℕ) (options : List Fan)
   induction slots with
   | zero =>
       intro remaining state hM chosenIdx
-      unfold NativeKernel.windowCheckRowsNative windowCheckRows
+      unfold DiskCovering.N20.Lower.NativeKernel.windowCheckRowsNative windowCheckRows
       rw [← windowsClose_eq hM, List.map_reverse]
       cases Windows.close B state <;> rfl
   | succ slots ih =>
       intro remaining state hM chosenIdx
-      unfold NativeKernel.windowCheckRowsNative windowCheckRows NativeKernel.allRange
+      unfold DiskCovering.N20.Lower.NativeKernel.windowCheckRowsNative windowCheckRows DiskCovering.N20.Lower.NativeKernel.allRange
       dsimp only
       apply Bool.eq_iff_iff.mpr
       rw [allRangeAux_eq_true, List.all_eq_true]
       simp only [Array.size_map, List.size_toArray]
       have hstep : ∀ (idx : ℕ) (hidx : idx < options.length),
           (if (options.toArray.map weight).getD idx 0 ≤ remaining then
-            match NativeKernel.windowsChild B (toWinState state)
+            match DiskCovering.N20.Lower.NativeKernel.windowsChild B (toWinState state)
                 ((options.toArray.map weight).getD idx 0)
                 ((options.toArray.map fun f => f.map Cap.removed).getD idx []) with
             | none => true
             | some next =>
-                NativeKernel.windowCheckRowsNative B (options.toArray.map weight)
+                DiskCovering.N20.Lower.NativeKernel.windowCheckRowsNative B (options.toArray.map weight)
                   (options.toArray.map fun f => f.map Cap.removed)
                   (fun idxs M => accept (idxs.map fun i => options.toArray.getD i []) M)
                   slots (remaining - (options.toArray.map weight).getD idx 0) next (idx :: chosenIdx)
@@ -566,7 +566,7 @@ private def complexAdjMask (table : Vector (Finset ℕ) 20) : Array ℕ :=
   Array.ofFn (n := 20) fun v =>
     (List.range 20).foldl (fun acc u => if u ∈ table.get v then acc ||| (1 <<< u) else acc) 0
 
-private def complexOk20 (F : CoreEnumeration.Complex) (rows : Array (ℕ × ℕ × ℕ)) : Bool :=
+private def complexOk20 (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (rows : Array (ℕ × ℕ × ℕ)) : Bool :=
   decide (rowsComplex rows = F ∧
     ∀ j : Fin rows.size, rows[j].1 < rows[j].2.1 ∧ rows[j].2.1 < rows[j].2.2 ∧ rows[j].2.2 < 20)
 
@@ -588,7 +588,7 @@ private theorem foldl_setBits_testBit (S : Finset ℕ) (xs : List ℕ) (init k :
         · subst hkx; simp [hx]
         · simp [hkx]
 
-private theorem complexAdjMask_testBit (F : CoreEnumeration.Complex) (v : Fin 20) (u : ℕ) :
+private theorem complexAdjMask_testBit (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (v : Fin 20) (u : ℕ) :
     ((complexAdjMask (neighborTable F)).getD v.val 0).testBit u =
       decide (u < 20 ∧ u ∈ coreNeighbors F v.val) := by
   have hv : v.val < 20 := v.isLt
@@ -598,10 +598,10 @@ private theorem complexAdjMask_testBit (F : CoreEnumeration.Complex) (v : Fin 20
   rw [hget, foldl_setBits_testBit]
   have hnt : (neighborTable F).get v = coreNeighbors F v.val := by
     simpa [neighborTable] using
-      (congrFun (FiniteTable.vector_get_ofFn (fun i : Fin 20 => coreNeighbors F i.val)) v)
+      (congrFun (Exact.Certificate.FiniteTable.vector_get_ofFn (fun i : Fin 20 => coreNeighbors F i.val)) v)
   simp [hnt]
 
-private theorem neighbors_lt20_of_ok {F : CoreEnumeration.Complex} {rows : Array (ℕ × ℕ × ℕ)}
+private theorem neighbors_lt20_of_ok {F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex} {rows : Array (ℕ × ℕ × ℕ)}
     (hok : complexOk20 F rows = true) (v u : ℕ) (hu : u ∈ coreNeighbors F v) : u < 20 := by
   have ⟨hrc, hlt⟩ := of_decide_eq_true hok
   rw [coreNeighbors, Finset.mem_erase, Finset.mem_biUnion] at hu
@@ -615,10 +615,10 @@ private theorem neighbors_lt20_of_ok {F : CoreEnumeration.Complex} {rows : Array
   rcases huf' with rfl | rfl | rfl <;> omega
 
 private theorem popcount20Aux_eq (mask : ℕ) : ∀ r ≤ 20, ∀ acc,
-    NativeKernel.popcount20Aux mask r acc =
+    DiskCovering.N20.Lower.NativeKernel.popcount20Aux mask r acc =
       acc + ((Finset.range 20).filter (fun b => 20 - r ≤ b ∧ mask.testBit b = true)).card
   | 0, _, acc => by
-      simp only [NativeKernel.popcount20Aux]
+      simp only [DiskCovering.N20.Lower.NativeKernel.popcount20Aux]
       have hemp : (Finset.range 20).filter (fun b => 20 ≤ b ∧ mask.testBit b = true) = ∅ := by
         apply Finset.filter_eq_empty_iff.mpr
         intro b hb
@@ -626,7 +626,7 @@ private theorem popcount20Aux_eq (mask : ℕ) : ∀ r ≤ 20, ∀ acc,
         omega
       simp [hemp]
   | r + 1, hr, acc => by
-      simp only [NativeKernel.popcount20Aux, popcount20Aux_eq mask r (by omega)]
+      simp only [DiskCovering.N20.Lower.NativeKernel.popcount20Aux, popcount20Aux_eq mask r (by omega)]
       have hpart :
           (Finset.range 20).filter (fun b => 20 - (r + 1) ≤ b ∧ mask.testBit b = true) =
             (if mask.testBit (20 - (r + 1)) then {20 - (r + 1)} else ∅) ∪
@@ -662,15 +662,15 @@ private theorem popcount20Aux_eq (mask : ℕ) : ∀ r ≤ 20, ∀ acc,
       · simp only [hbit, Bool.false_eq_true, ↓reduceIte, Finset.empty_union]
 
 private theorem tripleKey_lt {a b c : ℕ} (ha : a < 20) (hb : b < 20) (hc : c < 20) :
-    NativeKernel.tripleKey a b c < 8000 := by
-  unfold NativeKernel.tripleKey
+    DiskCovering.N20.Lower.NativeKernel.tripleKey a b c < 8000 := by
+  unfold DiskCovering.N20.Lower.NativeKernel.tripleKey
   dsimp only
   rw [Nat.min_def, Nat.min_def, Nat.max_def, Nat.max_def]
   split_ifs <;> omega
 
 private theorem tripleKey_eq {a b c : ℕ} (hab : a < b) (hbc : b < c) :
-    NativeKernel.tripleKey a b c = 400 * a + 20 * b + c := by
-  unfold NativeKernel.tripleKey
+    DiskCovering.N20.Lower.NativeKernel.tripleKey a b c = 400 * a + 20 * b + c := by
+  unfold DiskCovering.N20.Lower.NativeKernel.tripleKey
   dsimp only
   rw [Nat.min_eq_left (Nat.le_of_lt hbc), Nat.min_eq_left (Nat.le_of_lt hab),
     Nat.max_eq_right (Nat.le_of_lt hbc), Nat.max_eq_right (Nat.le_of_lt (Nat.lt_trans hab hbc))]
@@ -679,11 +679,11 @@ private theorem tripleKey_eq {a b c : ℕ} (hab : a < b) (hbc : b < c) :
 private theorem markFaces_aux (faces : List (ℕ × ℕ × ℕ)) (init : Array Bool) (hsz : init.size = 8000) :
     let res := faces.foldl (fun arr t =>
       let (a, b, c) := t
-      if a < 20 && b < 20 && c < 20 then arr.set! (NativeKernel.tripleKey a b c) true else arr) init
+      if a < 20 && b < 20 && c < 20 then arr.set! (DiskCovering.N20.Lower.NativeKernel.tripleKey a b c) true else arr) init
     res.size = 8000 ∧ ∀ k < 8000,
       res.getD k false = true ↔
         init.getD k false = true ∨
-        ∃ t ∈ faces, t.1 < 20 ∧ t.2.1 < 20 ∧ t.2.2 < 20 ∧ NativeKernel.tripleKey t.1 t.2.1 t.2.2 = k := by
+        ∃ t ∈ faces, t.1 < 20 ∧ t.2.1 < 20 ∧ t.2.2 < 20 ∧ DiskCovering.N20.Lower.NativeKernel.tripleKey t.1 t.2.1 t.2.2 = k := by
   induction faces generalizing init with
   | nil => simp [hsz]
   | cons t rest ih =>
@@ -693,24 +693,24 @@ private theorem markFaces_aux (faces : List (ℕ × ℕ × ℕ)) (init : Array B
       · have hcond : (decide (a < 20) && decide (b < 20) && decide (c < 20)) = true := by
           simp [habc]
         simp only [hcond, ↓reduceIte]
-        have hklt : NativeKernel.tripleKey a b c < 8000 :=
+        have hklt : DiskCovering.N20.Lower.NativeKernel.tripleKey a b c < 8000 :=
           tripleKey_lt habc.1 habc.2.1 habc.2.2
-        have hsetSz : (init.set! (NativeKernel.tripleKey a b c) true).size = 8000 := by
+        have hsetSz : (init.set! (DiskCovering.N20.Lower.NativeKernel.tripleKey a b c) true).size = 8000 := by
           simp [Array.set!, hsz]
-        have ⟨h1, h2⟩ := ih (init.set! (NativeKernel.tripleKey a b c) true) hsetSz
+        have ⟨h1, h2⟩ := ih (init.set! (DiskCovering.N20.Lower.NativeKernel.tripleKey a b c) true) hsetSz
         refine ⟨h1, fun k hk => ?_⟩
         rw [h2 k hk]
-        have hgetSet : (init.set! (NativeKernel.tripleKey a b c) true).getD k false =
-            if NativeKernel.tripleKey a b c = k then true else init.getD k false := by
+        have hgetSet : (init.set! (DiskCovering.N20.Lower.NativeKernel.tripleKey a b c) true).getD k false =
+            if DiskCovering.N20.Lower.NativeKernel.tripleKey a b c = k then true else init.getD k false := by
           have hk' : k < init.size := by omega
-          have htk' : NativeKernel.tripleKey a b c < init.size := by omega
+          have htk' : DiskCovering.N20.Lower.NativeKernel.tripleKey a b c < init.size := by omega
           simp only [Array.set!, Array.setIfInBounds, htk', ↓reduceDIte, Array.getD, Array.size_set, hk']
-          by_cases hkeq : NativeKernel.tripleKey a b c = k
+          by_cases hkeq : DiskCovering.N20.Lower.NativeKernel.tripleKey a b c = k
           · subst hkeq; simp
           · simp only [hkeq, ↓reduceIte]
             exact Array.getElem_set_ne htk' hk' hkeq
         rw [hgetSet]
-        by_cases hkeq : NativeKernel.tripleKey a b c = k
+        by_cases hkeq : DiskCovering.N20.Lower.NativeKernel.tripleKey a b c = k
         · simp only [hkeq, ↓reduceIte, true_or, true_iff]
           exact Or.inr ⟨(a, b, c), List.mem_cons_self, habc.1, habc.2.1, habc.2.2, hkeq⟩
         · simp only [hkeq, ↓reduceIte, List.mem_cons]
@@ -741,18 +741,18 @@ private theorem markFaces_aux (faces : List (ℕ × ℕ × ℕ)) (init : Array B
           · exact Or.inr ⟨t', ht', hrest⟩
 
 private theorem markFaces_spec (faces : Array (ℕ × ℕ × ℕ)) (init : Array Bool) (hsz : init.size = 8000) :
-    let res := NativeKernel.markFaces init faces
+    let res := DiskCovering.N20.Lower.NativeKernel.markFaces init faces
     res.size = 8000 ∧ ∀ k < 8000,
       res.getD k false = true ↔
         init.getD k false = true ∨
-        ∃ t ∈ faces.toList, t.1 < 20 ∧ t.2.1 < 20 ∧ t.2.2 < 20 ∧ NativeKernel.tripleKey t.1 t.2.1 t.2.2 = k := by
-  simpa [NativeKernel.markFaces, Array.foldl_toList] using markFaces_aux faces.toList init hsz
+        ∃ t ∈ faces.toList, t.1 < 20 ∧ t.2.1 < 20 ∧ t.2.2 < 20 ∧ DiskCovering.N20.Lower.NativeKernel.tripleKey t.1 t.2.1 t.2.2 = k := by
+  simpa [DiskCovering.N20.Lower.NativeKernel.markFaces, Array.foldl_toList] using markFaces_aux faces.toList init hsz
 
-private theorem mem_complex_iff_tripleKey {F : CoreEnumeration.Complex} {rows : Array (ℕ × ℕ × ℕ)}
+private theorem mem_complex_iff_tripleKey {F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex} {rows : Array (ℕ × ℕ × ℕ)}
     (hok : complexOk20 F rows = true) {a b c : ℕ} (hab : a < b) (hbc : b < c) (hc : c < 20) :
     triangle a b c ∈ F ↔
       ∃ t ∈ rows.toList, t.1 < 20 ∧ t.2.1 < 20 ∧ t.2.2 < 20 ∧
-        NativeKernel.tripleKey t.1 t.2.1 t.2.2 = 400 * a + 20 * b + c := by
+        DiskCovering.N20.Lower.NativeKernel.tripleKey t.1 t.2.1 t.2.2 = 400 * a + 20 * b + c := by
   have ⟨hrc, hlt⟩ := of_decide_eq_true hok
   rw [← hrc]
   constructor
@@ -786,12 +786,12 @@ private theorem mem_complex_iff_tripleKey {F : CoreEnumeration.Complex} {rows : 
     simp [heq1, heq2, heq3]
 
 private theorem checkDegAux_eq (B : ℕ) (coreAdj annAdj : Array ℕ) :
-    ∀ r ≤ 20, NativeKernel.checkDegAux B coreAdj annAdj r = true ↔
+    ∀ r ≤ 20, DiskCovering.N20.Lower.NativeKernel.checkDegAux B coreAdj annAdj r = true ↔
       ∀ v, 20 - r ≤ v → v < 20 → B ≤ v →
-        4 ≤ NativeKernel.popcount20 ((coreAdj.getD v 0) ||| (annAdj.getD v 0))
-  | 0, _ => by simp [NativeKernel.checkDegAux]; omega
+        4 ≤ DiskCovering.N20.Lower.NativeKernel.popcount20 ((coreAdj.getD v 0) ||| (annAdj.getD v 0))
+  | 0, _ => by simp [DiskCovering.N20.Lower.NativeKernel.checkDegAux]; omega
   | r + 1, hr => by
-      simp only [NativeKernel.checkDegAux, Bool.and_eq_true, checkDegAux_eq B coreAdj annAdj r (by omega)]
+      simp only [DiskCovering.N20.Lower.NativeKernel.checkDegAux, Bool.and_eq_true, checkDegAux_eq B coreAdj annAdj r (by omega)]
       constructor
       · intro ⟨h1, h2⟩ v hv1 hv2 hBv
         by_cases hveq : v = 20 - (r + 1)
@@ -806,12 +806,12 @@ private theorem checkDegAux_eq (B : ℕ) (coreAdj annAdj : Array ℕ) :
         · rfl
 
 private theorem checkCliqueC_eq (present : Array Bool) (a b mab : ℕ) :
-    ∀ r ≤ 20, NativeKernel.checkCliqueC present a b mab r = true ↔
+    ∀ r ≤ 20, DiskCovering.N20.Lower.NativeKernel.checkCliqueC present a b mab r = true ↔
       ∀ c, 20 - r ≤ c → c < 20 → b < c → mab.testBit c = true →
         present.getD (400 * a + 20 * b + c) false = true
-  | 0, _ => by simp [NativeKernel.checkCliqueC]; omega
+  | 0, _ => by simp [DiskCovering.N20.Lower.NativeKernel.checkCliqueC]; omega
   | r + 1, hr => by
-      simp only [NativeKernel.checkCliqueC, Bool.and_eq_true, checkCliqueC_eq present a b mab r (by omega)]
+      simp only [DiskCovering.N20.Lower.NativeKernel.checkCliqueC, Bool.and_eq_true, checkCliqueC_eq present a b mab r (by omega)]
       constructor
       · intro ⟨h1, h2⟩ c hc1 hc2 hbc hbit
         by_cases hceq : c = 20 - (r + 1)
@@ -827,18 +827,18 @@ private theorem checkCliqueC_eq (present : Array Bool) (a b mab : ℕ) :
         · rfl
 
 private theorem checkCliqueB_eq (adj : Array ℕ) (present : Array Bool) (a ma : ℕ) :
-    ∀ r ≤ 20, NativeKernel.checkCliqueB adj present a ma r = true ↔
+    ∀ r ≤ 20, DiskCovering.N20.Lower.NativeKernel.checkCliqueB adj present a ma r = true ↔
       ∀ b, 20 - r ≤ b → b < 20 → a < b → ma.testBit b = true →
         ∀ c, b < c → c < 20 → (ma &&& adj.getD b 0).testBit c = true →
           present.getD (400 * a + 20 * b + c) false = true
-  | 0, _ => by simp [NativeKernel.checkCliqueB]; omega
+  | 0, _ => by simp [DiskCovering.N20.Lower.NativeKernel.checkCliqueB]; omega
   | r + 1, hr => by
-      simp only [NativeKernel.checkCliqueB, Bool.and_eq_true, checkCliqueB_eq adj present a ma r (by omega)]
+      simp only [DiskCovering.N20.Lower.NativeKernel.checkCliqueB, Bool.and_eq_true, checkCliqueB_eq adj present a ma r (by omega)]
       constructor
       · intro ⟨h1, h2⟩ b hb1 hb2 hab hbit c hbc hc hbitc
         by_cases hbeq : b = 20 - (r + 1)
         · subst hbeq
-          have h1' : NativeKernel.checkCliqueC present a (20 - (r + 1))
+          have h1' : DiskCovering.N20.Lower.NativeKernel.checkCliqueC present a (20 - (r + 1))
               (ma &&& adj.getD (20 - (r + 1)) 0) (20 - (20 - (r + 1) + 1)) = true := by
             split_ifs at h1 with hcond
             · exact h1
@@ -855,14 +855,14 @@ private theorem checkCliqueB_eq (adj : Array ℕ) (present : Array Bool) (a ma :
         · rfl
 
 private theorem checkCliqueA_eq (adj : Array ℕ) (present : Array Bool) :
-    ∀ r ≤ 20, NativeKernel.checkCliqueA adj present r = true ↔
+    ∀ r ≤ 20, DiskCovering.N20.Lower.NativeKernel.checkCliqueA adj present r = true ↔
       ∀ a, 20 - r ≤ a → a < 20 →
         ∀ b, a < b → b < 20 → (adj.getD a 0).testBit b = true →
           ∀ c, b < c → c < 20 → ((adj.getD a 0) &&& (adj.getD b 0)).testBit c = true →
             present.getD (400 * a + 20 * b + c) false = true
-  | 0, _ => by simp [NativeKernel.checkCliqueA]; omega
+  | 0, _ => by simp [DiskCovering.N20.Lower.NativeKernel.checkCliqueA]; omega
   | r + 1, hr => by
-      simp only [NativeKernel.checkCliqueA, Bool.and_eq_true, checkCliqueA_eq adj present r (by omega)]
+      simp only [DiskCovering.N20.Lower.NativeKernel.checkCliqueA, Bool.and_eq_true, checkCliqueA_eq adj present r (by omega)]
       constructor
       · intro ⟨h1, h2⟩ a ha1 ha2 b hab hb hbitb c hbc hc hbitc
         by_cases haeq : a = 20 - (r + 1)
@@ -876,10 +876,10 @@ private theorem checkCliqueA_eq (adj : Array ℕ) (present : Array Bool) :
         intro b _ hb hab hbitb c hbc hc hbitc
         exact h (20 - (r + 1)) (by omega) (by omega) b hab hb hbitb c hbc hc hbitc
 
-private theorem irredundantBitmask_eq (B : ℕ) (C A : CoreEnumeration.Complex)
+private theorem irredundantBitmask_eq (B : ℕ) (C A : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (coreRows annRows : Array (ℕ × ℕ × ℕ))
     (hcok : complexOk20 C coreRows = true) (haok : complexOk20 A annRows = true) :
-    NativeKernel.irredundantBitmask B
+    DiskCovering.N20.Lower.NativeKernel.irredundantBitmask B
       (complexAdjMask (neighborTable C)) (complexAdjMask (neighborTable A)) coreRows annRows =
       irredundantCheck B (C ∪ A) := by
   let cAdj := complexAdjMask (neighborTable C)
@@ -901,10 +901,10 @@ private theorem irredundantBitmask_eq (B : ℕ) (C A : CoreEnumeration.Complex)
       · exact Or.inl ⟨neighbors_lt20_of_ok hcok v.val u h, h⟩
       · exact Or.inr ⟨neighbors_lt20_of_ok haok v.val u h, h⟩
   have hcard : ∀ (v : Fin 20),
-      NativeKernel.popcount20 ((cAdj.getD v.val 0) ||| (aAdj.getD v.val 0)) =
+      DiskCovering.N20.Lower.NativeKernel.popcount20 ((cAdj.getD v.val 0) ||| (aAdj.getD v.val 0)) =
         (coreNeighbors (C ∪ A) v.val).card := by
     intro v
-    unfold NativeKernel.popcount20
+    unfold DiskCovering.N20.Lower.NativeKernel.popcount20
     rw [popcount20Aux_eq _ 20 (Nat.le_refl _) 0, Nat.zero_add]
     congr 1
     ext u
@@ -921,19 +921,19 @@ private theorem irredundantBitmask_eq (B : ℕ) (C A : CoreEnumeration.Complex)
       · refine ⟨neighbors_lt20_of_ok haok v.val u h, ?_⟩
         rw [hunion, Finset.mem_union]; exact Or.inr h
   have hpresent : ∀ a b c, a < b → b < c → c < 20 →
-      ((NativeKernel.markFaces (NativeKernel.markFaces (Array.replicate 8000 false) coreRows) annRows).getD
+      ((DiskCovering.N20.Lower.NativeKernel.markFaces (DiskCovering.N20.Lower.NativeKernel.markFaces (Array.replicate 8000 false) coreRows) annRows).getD
         (400 * a + 20 * b + c) false = true ↔ triangle a b c ∈ C ∪ A) := by
     intro a b c hab hbc hc
     have hk : 400 * a + 20 * b + c < 8000 := by omega
     have h1 := markFaces_spec coreRows (Array.replicate 8000 false) (by simp)
-    have h2 := markFaces_spec annRows (NativeKernel.markFaces (Array.replicate 8000 false) coreRows) h1.1
+    have h2 := markFaces_spec annRows (DiskCovering.N20.Lower.NativeKernel.markFaces (Array.replicate 8000 false) coreRows) h1.1
     rw [h2.2 _ hk, h1.2 _ hk]
     have hrep : (Array.replicate 8000 false).getD (400 * a + 20 * b + c) false = false := by
       simp [Array.getD, hk]
     rw [hrep, Bool.false_eq_true, false_or, Finset.mem_union,
       mem_complex_iff_tripleKey hcok hab hbc hc, mem_complex_iff_tripleKey haok hab hbc hc]
   apply Bool.eq_iff_iff.mpr
-  unfold NativeKernel.irredundantBitmask irredundantCheck irredundantWith
+  unfold DiskCovering.N20.Lower.NativeKernel.irredundantBitmask irredundantCheck irredundantWith
   simp only [neighborAt_table, Bool.and_eq_true, List.all_eq_true, List.mem_range]
   have hiff_if : ∀ (p q : Bool), (if !p then false else q) = true ↔ p = true ∧ q = true := by
     intro p q; cases p <;> simp
@@ -1003,22 +1003,22 @@ private theorem irredundantBitmask_eq (B : ℕ) (C A : CoreEnumeration.Complex)
       exact (hpresent a b c hab hbc hc).mpr hb'
 
 private structure PreparedCore where
-  original : CoreEnumeration.Complex
+  original : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex
   degrees : Vector Nat 20
-  shifted : CoreEnumeration.Complex
+  shifted : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex
   neighbors : Vector (Finset ℕ) 20
   adj : Array ℕ
   rows : Array (ℕ × ℕ × ℕ)
   ok20 : Bool
   deriving DecidableEq
 
-private def prepareCore (B : ℕ) (core : CoreEnumeration.Complex) : PreparedCore :=
+private def prepareCore (B : ℕ) (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : PreparedCore :=
   let shifted := shiftCore B core
   let nbrs := neighborTable shifted
   let rows := faceRows shifted
   ⟨core, coreDegrees core, shifted, nbrs, complexAdjMask nbrs, rows, complexOk20 shifted rows⟩
 
-@[noinline] private def checkPrepared (B : ℕ) (annulus : CoreEnumeration.Complex)
+@[noinline] private def checkPrepared (B : ℕ) (annulus : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (annulusNeighbors : Vector (Finset ℕ) 20) (annAdj : Array ℕ)
     (annRows : Array (ℕ × ℕ × ℕ)) (annOk : Bool)
     (family : Finset PreparedCore)
@@ -1027,7 +1027,7 @@ private def prepareCore (B : ℕ) (core : CoreEnumeration.Complex) : PreparedCor
     if degreeCheck core.original core.degrees fans then
       let irred :=
         if core.ok20 && annOk then
-          NativeKernel.irredundantBitmask B core.adj annAdj core.rows annRows
+          DiskCovering.N20.Lower.NativeKernel.irredundantBitmask B core.adj annAdj core.rows annRows
         else
           irredundantWith B (core.shifted ∪ annulus) (mergeTables core.neighbors annulusNeighbors)
       if irred then
@@ -1037,8 +1037,8 @@ private def prepareCore (B : ℕ) (core : CoreEnumeration.Complex) : PreparedCor
       else true
     else true
 
-private theorem checkPrepared_eq (B : ℕ) (annulus : CoreEnumeration.Complex)
-    (family : Finset CoreEnumeration.Complex) (matchRow : ℕ → RawRecord → Bool) (fans : FanRow) :
+private theorem checkPrepared_eq (B : ℕ) (annulus : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
+    (family : Finset DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (matchRow : ℕ → RawRecord → Bool) (fans : FanRow) :
     let annNbrs := neighborTable annulus
     let annRows := faceRows annulus
     checkPrepared B annulus annNbrs (complexAdjMask annNbrs) annRows (complexOk20 annulus annRows)
@@ -1056,7 +1056,7 @@ private theorem checkPrepared_eq (B : ℕ) (annulus : CoreEnumeration.Complex)
   simp only [checkPrepared, Finset.checkAll_eq_true, Finset.forall_mem_image]
   have hirr_eq : ∀ core,
       (if ((prepareCore B core).ok20 && complexOk20 annulus (faceRows annulus)) = true then
-        NativeKernel.irredundantBitmask B (prepareCore B core).adj (complexAdjMask (neighborTable annulus))
+        DiskCovering.N20.Lower.NativeKernel.irredundantBitmask B (prepareCore B core).adj (complexAdjMask (neighborTable annulus))
           (prepareCore B core).rows (faceRows annulus)
       else irredundantWith B (shiftCore B core ∪ annulus)
           (mergeTables (prepareCore B core).neighbors (neighborTable annulus))) =
@@ -1088,7 +1088,7 @@ private theorem checkPrepared_eq (B : ℕ) (annulus : CoreEnumeration.Complex)
 private def checkFanRowPrepared (c : Catalogue) (family : Finset PreparedCore)
     (matchRow : ℕ → RawRecord → Bool) (fans : FanRow) (M : RawMatrix) : Bool :=
   if c.minimumGuards ≤ guards fans then
-    if c.deep || NativeKernel.originAccept c.boundary (Windows.fanNeighbors c.boundary fans) M then
+    if c.deep || DiskCovering.N20.Lower.NativeKernel.originAccept c.boundary (Windows.fanNeighbors c.boundary fans) M then
       let annulus := (annulusRun c.boundary c.circle 0 0 fans).1
       let annNbrs := neighborTable annulus
       let annRows := faceRows annulus
@@ -1098,9 +1098,9 @@ private def checkFanRowPrepared (c : Catalogue) (family : Finset PreparedCore)
   else true
 
 private theorem checkFanRowPrepared_eq (branch : Fin 5) :
-    let c := CoreData.actual branch
+    let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
     checkFanRowPrepared c ((cores c.circle c.deep).image (prepareCore c.boundary))
-      (Matching.checkWithFast NetworkIndex.entries Matching.targetBounds Matching.targetFaces Matching.targets) =
+      (Matching.checkWithFast DiskCovering.N20.Lower.Classification.NetworkIndex.entries Matching.targetBounds Matching.targetFaces Matching.targets) =
       checkFanRow branch := by
   funext fans M
   unfold checkFanRowPrepared checkFanRow
@@ -1112,7 +1112,7 @@ private def runBranchFrom (entries : Array Nat) (catalogue : Array RawRecord)
     (branch : Fin 5) : Option RawMatrix → Bool
   | none => true
   | some initial =>
-    let c := CoreData.actual branch
+    let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
     let family := (cores c.circle c.deep).image (prepareCore c.boundary)
     let opts := branchFans branch
     let optArr := opts.toArray
@@ -1123,7 +1123,7 @@ private def runBranchFrom (entries : Array Nat) (catalogue : Array RawRecord)
     let matchRow := Matching.checkWithFast entries tBounds tFaces catalogue
     let accept := checkFanRowPrepared c family matchRow
     if initial.size = c.boundary then
-      NativeKernel.windowCheckRowsNative c.boundary optWeights optRemoved
+      DiskCovering.N20.Lower.NativeKernel.windowCheckRowsNative c.boundary optWeights optRemoved
         (fun idxs M => accept (idxs.map fun i => optArr.getD i []) M)
         c.circle c.boundary ⟨initial, 0, 0, 0⟩ []
     else
@@ -1131,33 +1131,33 @@ private def runBranchFrom (entries : Array Nat) (catalogue : Array RawRecord)
 
 @[no_expose, noinline] def runBranch (entries : Array Nat) (catalogue : Array RawRecord)
     (branch : Fin 5) : Bool :=
-  runBranchFrom entries catalogue branch (Windows.base (CoreData.actual branch).boundary)
+  runBranchFrom entries catalogue branch (Windows.base (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary)
 
 def branchCheckFrom (branch : Fin 5) : Option RawMatrix → Bool
   | none => true
   | some initial =>
-    let c := CoreData.actual branch
+    let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
     windowCheckRows c.boundary (branchFans branch) c.circle c.boundary
       ⟨initial,0,0,0⟩ [] (checkFanRow branch)
 
 def branchCheck (branch : Fin 5) : Bool :=
-  branchCheckFrom branch (Windows.base (CoreData.actual branch).boundary)
+  branchCheckFrom branch (Windows.base (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary)
 
 private theorem runBranchFrom_eq (branch : Fin 5) (base : Option RawMatrix) :
-    runBranchFrom NetworkIndex.entries Matching.targets branch base = branchCheckFrom branch base := by
+    runBranchFrom DiskCovering.N20.Lower.Classification.NetworkIndex.entries Matching.targets branch base = branchCheckFrom branch base := by
   cases base with
   | none => rfl
   | some initial =>
     unfold runBranchFrom branchCheckFrom
     dsimp only
-    by_cases hsz : initial.size = (CoreData.actual branch).boundary
+    by_cases hsz : initial.size = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
     · simp only [hsz, ↓reduceIte]
-      have hwin := windowCheckRowsNative_eq (CoreData.actual branch).boundary (branchFans branch)
-        (checkFanRowPrepared (CoreData.actual branch)
-          ((cores (CoreData.actual branch).circle (CoreData.actual branch).deep).image
-            (prepareCore (CoreData.actual branch).boundary))
-          (Matching.checkWithFast NetworkIndex.entries Matching.targetBounds Matching.targetFaces Matching.targets))
-        (CoreData.actual branch).circle (CoreData.actual branch).boundary ⟨initial, 0, 0, 0⟩ hsz []
+      have hwin := windowCheckRowsNative_eq (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (branchFans branch)
+        (checkFanRowPrepared (DiskCovering.N20.Lower.Classification.CoreData.actual branch)
+          ((cores (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep).image
+            (prepareCore (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary))
+          (Matching.checkWithFast DiskCovering.N20.Lower.Classification.NetworkIndex.entries Matching.targetBounds Matching.targetFaces Matching.targets))
+        (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary ⟨initial, 0, 0, 0⟩ hsz []
       have htb : Matching.targets.map RawRecord.boundary = Matching.targetBounds := rfl
       have htf : Matching.targets.map RawRecord.faces = Matching.targetFaces := rfl
       rw [checkFanRowPrepared_eq] at hwin
@@ -1169,7 +1169,7 @@ private theorem runBranchFrom_eq (branch : Fin 5) (base : Option RawMatrix) :
       rw [htb, htf, checkFanRowPrepared_eq]
 
 theorem runBranch_eq (branch : Fin 5) :
-    runBranch NetworkIndex.entries Matching.targets branch = branchCheck branch :=
+    runBranch DiskCovering.N20.Lower.Classification.NetworkIndex.entries Matching.targets branch = branchCheck branch :=
   runBranchFrom_eq branch _
 
-end DiskCovering.N20.Classification.NormalForms
+end DiskCovering.N20.Lower.Classification.NormalForms

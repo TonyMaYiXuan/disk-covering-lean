@@ -11,7 +11,7 @@ there is no enumeration of all subsets. An arbitrary set is placed in a
 single common window by taking the minimum of a signed lift around one of
 its labels. This distinguishes a simultaneous window from pairwise bounds.
 -/
-namespace DiskCovering.FiniteCyclicWindow
+namespace DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow
 
 def forward {B : ℕ} (a b : Fin B) : ℕ :=
   if a.val≤b.val then b.val-a.val else B-a.val+b.val
@@ -51,4 +51,4 @@ theorem common_window {B w : ℕ} (hc : check B w=true) (hB : 0<B)
     intro b hb
     exact (hs ⟨b,hb⟩).elim
 
-end DiskCovering.FiniteCyclicWindow
+end DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow

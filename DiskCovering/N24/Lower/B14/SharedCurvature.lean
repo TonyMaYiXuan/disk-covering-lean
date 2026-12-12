@@ -1,11 +1,11 @@
 module
 
-public import DiskCovering.N24.Lower.Kernels.TrianglePrice
+public import DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.SharedEdge
+namespace DiskCovering.N24.Lower.B14.SharedEdge
 open Set
 noncomputable section
 
@@ -145,4 +145,4 @@ theorem fixedHeight_convex {k : ℝ} (hk : k∈Icc (0:ℝ) 1) :
   simpa [gap,z,fixedHeight,sub_nonneg] using H
 
 end
-end DiskCovering.N24.B14.SharedEdge
+end DiskCovering.N24.Lower.B14.SharedEdge

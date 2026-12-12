@@ -4,10 +4,12 @@ public import DiskCovering.Geometry.Radial.BoundaryFaceOrientation
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open Geometry.Basic (Rotation cross sqNorm vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi RadialNormalization
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 open scoped BigOperators
 noncomputable section
 
@@ -60,23 +62,23 @@ theorem owner_cross_positive {n : ℕ} {c : Fin n → Point} {r : ℝ}
   let q := C.switch i
   have hq : sqNorm q = 1 := C.switch_unit i
   have hqpos : 0 < sqNorm q := by rw [hq]; norm_num
-  let T := Rotation.align q hqpos
+  let T := Geometry.Basic.Rotation.align q hqpos
   have haxis : T.apply q = (1,0) := by
-    simpa only [T,hq,Real.sqrt_one] using Rotation.align_axis q hqpos
+    simpa only [T,hq,Real.sqrt_one] using Geometry.Basic.Rotation.align_axis q hqpos
   have hcell := C.switch_cells i
   have heq : sqDist q a = sqDist q b :=
     le_antisymm (hcell.1.2 _) (hcell.2.2 _)
   have hneg : cross (vsub b a) q < 0 :=
-    BoundaryFaceOrientation.switch_cross_negative C h hr i
+    Geometry.Radial.BoundaryFaceOrientation.switch_cross_negative C h hr i
   have hsub : T.apply (vsub b a) = vsub (T.apply b) (T.apply a) := by
-    apply Prod.ext <;> dsimp [Rotation.apply,vsub] <;> ring
-  rw [← SignedAngle.rotation_cross T (vsub b a) q,hsub,haxis] at hneg
+    apply Prod.ext <;> dsimp [Geometry.Basic.Rotation.apply,vsub] <;> ring
+  rw [← Geometry.Basic.SignedAngle.rotation_cross T (vsub b a) q,hsub,haxis] at hneg
   have hy : (T.apply a).2 < (T.apply b).2 := by
     change ((T.apply b).1 - (T.apply a).1)*0 -
       ((T.apply b).2 - (T.apply a).2)*1 < 0 at hneg
     linarith
   change 0 < cross a b
-  rw [← SignedAngle.rotation_cross T a b]
+  rw [← Geometry.Basic.SignedAngle.rotation_cross T a b]
   apply positive_cross_on_axis (r := r)
   · rw [T.sqNorm_apply]; exact h.radial_wall _
   · rw [T.sqNorm_apply]; exact h.radial_wall _
@@ -89,14 +91,14 @@ theorem owner_cross_positive {n : ℕ} {c : Fin n → Point} {r : ℝ}
 /-- Both the pointwise sign and one complete turn refer to the same actual edge list. -/
 theorem positive_owner_turns {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (C : BoundaryCycle c) (h : NormalizedCover c r) (hr : r < 1/2) :
-    (∀ i, 0 < SignedAngle.turn (c (C.owner i)) (c (C.owner (C.next i)))) ∧
-    (∑ i, SignedAngle.turn (c (C.owner i)) (c (C.owner (C.next i)))) = 1 := by
-  refine ⟨?_, BoundaryCenterWinding.boundary_centers_turn_one C h hr⟩
+    (∀ i, 0 < Geometry.Basic.SignedAngle.turn (c (C.owner i)) (c (C.owner (C.next i)))) ∧
+    (∑ i, Geometry.Basic.SignedAngle.turn (c (C.owner i)) (c (C.owner (C.next i)))) = 1 := by
+  refine ⟨?_, Geometry.Radial.BoundaryCenterWinding.boundary_centers_turn_one C h hr⟩
   intro i
   have hx := owner_cross_positive C h hr i
-  unfold SignedAngle.turn SignedAngle.value
+  unfold Geometry.Basic.SignedAngle.turn Geometry.Basic.SignedAngle.value
   rw [ite_eq_left hx.le]
-  exact div_pos (VectorAngle.angle_pos_lt_pi_of_cross_pos hx).1 (by positivity)
+  exact div_pos (Geometry.Basic.VectorAngle.angle_pos_lt_pi_of_cross_pos hx).1 (by positivity)
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

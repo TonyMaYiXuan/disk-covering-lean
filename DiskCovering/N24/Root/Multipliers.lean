@@ -40,7 +40,7 @@ theorem orbitWeight_sum : ∑ k : Fin 18, orbitWeight k = 1 := by
 
 private def signTest (k : Fin 18) : Prop :=
   seed (multiplierIndex k) + boxRadius < 0 ∧
-  (gradientExpr k 23).eval seed + PolynomialExpr.Expr.slope (gradientExpr k 23)*boxRadius < 0
+  (gradientExpr k 23).eval seed + Exact.Root.PolynomialExpr.Expr.slope (gradientExpr k 23)*boxRadius < 0
 
 private instance (k : Fin 18) : Decidable (signTest k) := by unfold signTest; infer_instance
 
@@ -65,9 +65,9 @@ theorem radius_gradient_negative (k : Fin 18) : (gradientExpr k 23).eval exactRo
     obtain ⟨hcl,hcu⟩ := abs_le.mp (hc i)
     dsimp [c] at hcl hcu
     exact abs_le.mpr ⟨by linarith [he.1],by linarith [he.2]⟩
-  have e := (PolynomialExpr.Expr.eval_lipschitz g exactRoot c hz (fun i => (hc i).trans (by norm_num))).trans
-    (mul_le_mul_of_nonneg_left bound (PolynomialExpr.Expr.slope_nonneg g))
-  have slope : ((g.eval seed : ℚ) : ℝ) + (PolynomialExpr.Expr.slope g : ℝ) * (boxRadius : ℝ) < 0 := by
+  have e := (Exact.Root.PolynomialExpr.Expr.eval_lipschitz g exactRoot c hz (fun i => (hc i).trans (by norm_num))).trans
+    (mul_le_mul_of_nonneg_left bound (Exact.Root.PolynomialExpr.Expr.slope_nonneg g))
+  have slope : ((g.eval seed : ℚ) : ℝ) + (Exact.Root.PolynomialExpr.Expr.slope g : ℝ) * (boxRadius : ℝ) < 0 := by
     exact_mod_cast (signChecked k).2
   have hi := (abs_le.mp e).2
   dsimp only [c] at hi

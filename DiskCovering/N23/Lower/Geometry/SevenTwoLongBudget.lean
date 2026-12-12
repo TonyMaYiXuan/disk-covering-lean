@@ -7,9 +7,10 @@ public import DiskCovering.N23.Lower.Geometry.SevenTwoLongPrice
 /-! Pure finite summation of the two genuine fan clusters and the four
 outside charges. Both resource inequalities use their original owner
 arcs. The type count N/N, N/M or N/T chooses one of three exact prices. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongBudget
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongBudget
+open Root (gapCap)
 
-open SupportCapacity SevenTwoLongCertificate SevenTwoLongCommonData
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate DiskCovering.N23.Lower.Geometry.SevenTwoLongCommonData
 open scoped BigOperators
 noncomputable section
 
@@ -109,9 +110,9 @@ theorem excludes (s t : Finset ι) (hst : Disjoint s t)
   have hf := mul_le_mul_of_nonneg_left hfan (show (0 : ℝ)≤outerPrice by norm_num [outerPrice])
   rw [sum_partition s t hst v] at hdemand
   rw [sum_partition s t hst a] at ha
-  have hb := SevenTwoLongPrice.budget k
+  have hb := DiskCovering.N23.Lower.Geometry.SevenTwoLongPrice.budget k
   nlinarith only [ho,hsprice,htprice,hdemand,ha,hf,hb]
 
 end FinitePartition
 end
-end DiskCovering.N23.Geometry.SevenTwoLongBudget
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongBudget

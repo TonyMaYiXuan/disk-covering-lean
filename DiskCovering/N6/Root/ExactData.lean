@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 /-! The exact three-variable root box and stationary system for the retained six-disk construction.
 Existence, uniqueness, and equality to an actual covering are separate obligations. -/
 
-namespace DiskCovering.N6
+namespace DiskCovering.N6.Root
 
 noncomputable section
 
@@ -32,4 +32,4 @@ def rootSystem (p : Point3) : Point3 :=
     deriv (fun u => contactResidual p.1.1 u p.2) p.1.2)
 
 end
-end DiskCovering.N6
+end DiskCovering.N6.Root

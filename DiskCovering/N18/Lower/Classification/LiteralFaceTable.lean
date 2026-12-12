@@ -11,7 +11,7 @@ three distinct entries in each row and uniqueness of the whole face list.
 Consequently normalization neither deletes an entry nor merges two faces.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 theorem faceCode_sets_perm (fs : Faces) :
     ((faceCode fs).map List.toFinset).Perm (fs.map List.toFinset) := by
@@ -67,4 +67,4 @@ theorem finiteFaceTable_faceCode (fs : Faces)
     finiteFaceTable (tableSets (faceCode fs))=faceCode fs :=
   literal_face_table_roundtrip fs hrow hfaces
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

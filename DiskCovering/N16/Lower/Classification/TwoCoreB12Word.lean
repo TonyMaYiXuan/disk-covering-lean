@@ -11,12 +11,14 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRingWord
 /-! The B12 outer word uses original BBI rows after skipping the sole ear
 tip. The active edge across the ear uses the actual base-side BBI row. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -354,4 +356,4 @@ theorem twoCore_B12_ordered_word (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12
     exact htrans _ k h₀ h₁
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

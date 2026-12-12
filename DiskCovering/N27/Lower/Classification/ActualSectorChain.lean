@@ -9,11 +9,11 @@ meta import DiskCovering.N27.Lower.Classification.ActualSectorFaceData
 /-! Evaluation of the explicit original owner walk plus its two original
 OI spokes. The local labels give exactly the complete closed polygon
 boundary, so the selected original face table passes the F₂ finite gate. -/
-namespace DiskCovering.N27.Classification.ActualSectorChain
+namespace DiskCovering.N27.Lower.Classification.ActualSectorChain
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiCycleFilling VoronoiWalkChains
-open CentralBarrier CentralPatchBoundary AnnularCutFilling SupportRunOrder
-open ActualSectorFilling ActualSectorFaceData
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N27.Lower.Classification.AnnularCutFilling DiskCovering.N27.Lower.Classification.SupportRunOrder
+open DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.ActualSectorFaceData
 open scoped Classical BigOperators
 set_option maxHeartbeats 0
 
@@ -98,7 +98,7 @@ theorem owner_walk_chain (s : Fin C.ownerCycle.count) (d : ℕ) (e : Edge C.cent
 
 variable (D : Data C.centers C.block) (L : ActualSupportLift C D) (j : Fin D.size)
 
-theorem chain_local_coefficient (e : OuterFanGrammar.Edge (N C D L j))
+theorem chain_local_coefficient (e : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Edge (N C D L j))
     (hadj : VoronoiAdjacent C.centers (label C D L j e.1) (label C D L j e.2)) :
     chain C D L j (edgeOfAdjacent hadj) =
       coefficient (width C D L j) e.1.val e.2.val := by
@@ -106,11 +106,11 @@ theorem chain_local_coefficient (e : OuterFanGrammar.Edge (N C D L j))
   let z : Fin (N C D L j) := (0 : Fin 1).castAdd (d+1)
   let first : Fin (N C D L j) := Fin.natAdd 1 (⟨0,by omega⟩ : Fin (d+1))
   let last : Fin (N C D L j) := Fin.natAdd 1 (⟨d,by omega⟩ : Fin (d+1))
-  have hz : label C D L j z = D.vertex j := ActualSectorLabels.site_shell C D L j 0
+  have hz : label C D L j z = D.vertex j := DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_shell C D L j 0
   have hfirst_val : label C D L j first = ownerPoint C (start C D L j) 0 :=
-    ActualSectorLabels.site_owner C D L j ⟨0,by omega⟩
+    DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_owner C D L j ⟨0,by omega⟩
   have hlast_val : label C D L j last = ownerPoint C (start C D L j) (width C D L j) :=
-    ActualSectorLabels.site_owner C D L j ⟨width C D L j,by omega⟩
+    DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_owner C D L j ⟨width C D L j,by omega⟩
   have hfirst : VoronoiAdjacent C.centers (label C D L j z) (label C D L j first) := by
     rw [hz,hfirst_val]
     exact left_adjacent C D L j
@@ -118,9 +118,9 @@ theorem chain_local_coefficient (e : OuterFanGrammar.Edge (N C D L j))
     rw [hz,hlast_val]
     exact right_adjacent C D L j
   have hfirstEval := atom_on_labels C (label C D L j)
-    (ActualSectorLabels.site_injective C D L j) z first e.1 e.2 hfirst hadj
+    (DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_injective C D L j) z first e.1 e.2 hfirst hadj
   have hlastEval := atom_on_labels C (label C D L j)
-    (ActualSectorLabels.site_injective C D L j) z last e.1 e.2 hlast hadj
+    (DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_injective C D L j) z last e.1 e.2 hlast hadj
   have hwalk : walkChain (walk C D L j) (edgeOfAdjacent hadj) =
       ∑ t ∈ Finset.range d, if Pair (t+1) (t+2) e.1.val e.2.val then (1 : ZMod 2) else 0 := by
     rw [walk,owner_walk_chain]
@@ -130,10 +130,10 @@ theorem chain_local_coefficient (e : OuterFanGrammar.Edge (N C D L j))
     let a : Fin (N C D L j) := Fin.natAdd 1 (⟨t,by omega⟩ : Fin (d+1))
     let b : Fin (N C D L j) := Fin.natAdd 1 (⟨t+1,by omega⟩ : Fin (d+1))
     have hab : VoronoiAdjacent C.centers (label C D L j a) (label C D L j b) := by
-      simpa only [a,b,ActualSectorLabels.site_owner] using owner_step C (start C D L j) t
-    have hh := atom_on_labels C (label C D L j) (ActualSectorLabels.site_injective C D L j)
+      simpa only [a,b,DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_owner] using owner_step C (start C D L j) t
+    have hh := atom_on_labels C (label C D L j) (DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_injective C D L j)
       a b e.1 e.2 hab hadj
-    simpa only [a,b,ActualSectorLabels.site_owner,Fin.val_natAdd,
+    simpa only [a,b,DiskCovering.N27.Lower.Classification.ActualSectorLabels.site_owner,Fin.val_natAdd,
       show 1+t=t+1 by omega,show 1+(t+1)=t+2 by omega] using hh
   have hzval : z.val = 0 := by simp [z]
   have hF : atom (edgeOfAdjacent (left_adjacent C D L j)) (edgeOfAdjacent hadj) =
@@ -157,21 +157,21 @@ theorem chain_local_coefficient (e : OuterFanGrammar.Edge (N C D L j))
   rfl
 
 theorem chain_boundary_value
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
-    (hw : 0 < width C D L j) (e : OuterFanGrammar.Edge (N C D L j)) (he : e.1 < e.2)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
+    (hw : 0 < width C D L j) (e : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Edge (N C D L j)) (he : e.1 < e.2)
     (hadj : VoronoiAdjacent C.centers (label C D L j e.1) (label C D L j e.2)) :
     chain C D L j (edgeOfAdjacent hadj) =
-      if e ∈ OuterFanGrammar.boundary (N C D L j) then 1 else 0 := by
-  have hb := ActualSectorLabels.count_bounds C D L j hp hw
+      if e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.boundary (N C D L j) then 1 else 0 := by
+  have hb := DiskCovering.N27.Lower.Classification.ActualSectorLabels.count_bounds C D L j hp hw
   have hd : width C D L j ≤ 5 := by
     have hb' := hb.2
     change 1+(width C D L j+1) ≤ 7 at hb'
     omega
   rw [chain_local_coefficient C D L j e hadj,
     coefficient_eq_boundary (width C D L j) hw hd e.1 e.2 he]
-  have hside : e ∈ OuterFanGrammar.boundary (N C D L j) ↔
+  have hside : e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.boundary (N C D L j) ↔
       e.1.val+1=e.2.val ∨ (e.1.val=0 ∧ e.2.val=width C D L j+1) := by
-    simp only [OuterFanGrammar.boundary,Finset.mem_filter,Finset.mem_univ,true_and,he]
+    simp only [DiskCovering.N27.Lower.Classification.OuterFanGrammar.boundary,Finset.mem_filter,Finset.mem_univ,true_and,he]
     have hN : N C D L j = 1 + (width C D L j + 1) := rfl
     omega
   simp only [hside]
@@ -182,28 +182,28 @@ theorem mod_two_of_cast (k : ℕ) (hk : k ≤ 2) (b : Bool)
   interval_cases k <;> cases b <;> revert he <;> decide
 
 theorem selected_fills
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
-    (hw : 0 < width C D L j) : OuterFanGrammar.fills (selected C D L j) = true := by
+    (hw : 0 < width C D L j) : DiskCovering.N27.Lower.Classification.OuterFanGrammar.fills (selected C D L j) = true := by
   refine (Finset.checkAll_eq_true _ _).mpr (fun e he => decide_eq_true ?_)
   have horder : e.1 < e.2 := (Finset.mem_filter.mp he).2
   by_cases hG : e ∈ graph C D L j
   · have hadj := graph_edge_real C D L j e hG
     have hc := (selected_boundary_coefficient C D L j hp ha hdeep e horder hadj).trans
       (chain_boundary_value C D L j hp hw e horder hadj)
-    have hle : OuterFanGrammar.count (selected C D L j) e ≤ 2 := by
-      have hs : (selected C D L j).filter (fun t => e ∈ OuterFanGrammar.triangleEdges t) ⊆
-          (triangles C D L j).filter (fun t => e ∈ OuterFanGrammar.triangleEdges t) := by
+    have hle : DiskCovering.N27.Lower.Classification.OuterFanGrammar.count (selected C D L j) e ≤ 2 := by
+      have hs : (selected C D L j).filter (fun t => e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges t) ⊆
+          (triangles C D L j).filter (fun t => e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges t) := by
         intro t ht
         exact Finset.mem_filter.mpr ⟨selected_subset C D L j (Finset.mem_filter.mp ht).1,
           (Finset.mem_filter.mp ht).2⟩
       exact (Finset.card_le_card hs).trans (triangle_pair_bound C D L j e he)
-    have hh := mod_two_of_cast (OuterFanGrammar.count (selected C D L j) e) hle
-      (decide (e ∈ OuterFanGrammar.boundary (N C D L j))) (by simpa using hc)
+    have hh := mod_two_of_cast (DiskCovering.N27.Lower.Classification.OuterFanGrammar.count (selected C D L j) e) hle
+      (decide (e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.boundary (N C D L j))) (by simpa using hc)
     simpa using hh
-  · have hn : e ∉ OuterFanGrammar.boundary (N C D L j) :=
-      fun hh => hG (ActualSectorLabels.boundary_subset_actualGraph C D L j hh)
-    have hz : OuterFanGrammar.count (selected C D L j) e = 0 := by
+  · have hn : e ∉ DiskCovering.N27.Lower.Classification.OuterFanGrammar.boundary (N C D L j) :=
+      fun hh => hG (DiskCovering.N27.Lower.Classification.ActualSectorLabels.boundary_subset_actualGraph C D L j hh)
+    have hz : DiskCovering.N27.Lower.Classification.OuterFanGrammar.count (selected C D L j) e = 0 := by
       apply Finset.card_eq_zero.mpr
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro t ht
@@ -216,4 +216,4 @@ theorem selected_fills
 
 
 end
-end DiskCovering.N27.Classification.ActualSectorChain
+end DiskCovering.N27.Lower.Classification.ActualSectorChain

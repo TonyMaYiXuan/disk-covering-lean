@@ -4,8 +4,9 @@ public import DiskCovering.N24.Lower.B14.PlacedStress
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.PlacedStress
-open UnitDiskVoronoi FiniteDirectedCycles
+namespace DiskCovering.N24.Lower.B14.PlacedStress
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
@@ -129,4 +130,4 @@ theorem Placement.rim_cycle (z : Fin 80→Point)
     simp only [Matches,ite_true,Equiv.trans_apply,pin,t,and_self]
 
 end
-end DiskCovering.N24.B14.PlacedStress
+end DiskCovering.N24.Lower.B14.PlacedStress

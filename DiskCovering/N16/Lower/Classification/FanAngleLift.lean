@@ -6,12 +6,12 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreAngle
 
 /-! Lift actual cyclic anchor gaps to the path bound used by fan certificates. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -81,4 +81,4 @@ theorem fan_lift_cyclic_gap (u : ℕ → ℝ) (B : ℕ) (A : ℝ)
     linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -14,15 +14,17 @@ The ear count, guard content of ears, and ordinary unit fans are not
 assumed here; `ExpandedDomain` deals with all of them uniformly.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteCyclicList
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 open scoped BigOperators Classical
 
 noncomputable section
 
 namespace SupportedCycle.NormalizedMixedWord.Reindexed
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G} {R : G.OuterRingData}
   {N : S.NormalizedMixedWord R} (D : N.Reindexed)
@@ -82,7 +84,7 @@ theorem guardSite_injective_B12 (hB : G.boundary.count=12) :
 
 theorem fan_positive_B12 (hB : G.boundary.count=12) (j : Fin S.cycle.length) :
     0 < D.word.fan j := by
-  apply D.word.fan_pos_of_guards_injective
+  apply (DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.OrderedWord.fan_pos_of_guards_injective D.word)
   intro a b hab
   apply D.guardSite_injective_B12 hB
   exact congrArg (fun i => R.site (D.outerLabel i)) hab
@@ -90,10 +92,11 @@ theorem fan_positive_B12 (hB : G.boundary.count=12) (j : Fin S.cycle.length) :
 end SupportedCycle.NormalizedMixedWord.Reindexed
 
 namespace PreparedCover.ActiveOuterRing
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G}
   (R : G.ActiveOuterRing) (hB : G.boundary.count=12)
-  {N : S.NormalizedMixedWord (PreparedCover.ActiveOuterRing.toRingData G R hB)} (D : N.Reindexed)
+  {N : S.NormalizedMixedWord (ActiveOuterRing.toRingData G R hB)} (D : N.Reindexed)
 
 /-- A five-step fan would have six different actual boundary neighbours.
 All six belong to the same short footprint, so this is incompatible
@@ -106,9 +109,9 @@ theorem fan_le_four (j : Fin S.cycle.length) : D.word.fan j ≤ 4 := by
   have hi (t : Fin 6) : t.val<R.count := lt_of_lt_of_le t.isLt R.count_ge_six
   have hturn (t : Fin 6) :
       D.word.outerIndex (D.word.fanPrefix j.val+t.val) =
-        MixedWordIndex.turn R.count (D.word.fanPrefix j.val) ⟨t.val,hi t⟩ := by
+        DiskCovering.N17.Lower.Classification.MixedWordIndex.turn R.count (D.word.fanPrefix j.val) ⟨t.val,hi t⟩ := by
     apply Fin.ext
-    rw [MixedWordIndex.turn_apply,finRotate_iterate_val]
+    rw [DiskCovering.N17.Lower.Classification.MixedWordIndex.turn_apply,finRotate_iterate_val]
     change (D.word.fanPrefix j.val+t.val)%R.count=(t.val+D.word.fanPrefix j.val)%R.count
     congr 1
     omega
@@ -116,7 +119,7 @@ theorem fan_le_four (j : Fin S.cycle.length) : D.word.fan j ≤ 4 := by
     intro a b hab
     have hh := D.outerLabel.injective (R.outer_injective hab)
     rw [hturn a,hturn b] at hh
-    have ht := (MixedWordIndex.turn R.count (D.word.fanPrefix j.val)).injective hh
+    have ht := (DiskCovering.N17.Lower.Classification.MixedWordIndex.turn R.count (D.word.fanPrefix j.val)).injective hh
     exact Fin.ext (congrArg (fun x : Fin R.count => x.val) ht)
   let ns : Finset (Fin G.boundary.count) := Finset.univ.image f
   have hcard : ns.card=6 := by
@@ -154,4 +157,4 @@ theorem fan_le_four (j : Fin S.cycle.length) : D.word.fan j ≤ 4 := by
 end PreparedCover.ActiveOuterRing
 
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

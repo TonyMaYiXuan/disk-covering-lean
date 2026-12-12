@@ -7,10 +7,10 @@ meta import DiskCovering.N21.Lower.Classification.GuardWords
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B14K7Actual
+namespace DiskCovering.N21.Lower.Residual.B14K7Actual
 
 open scoped BigOperators
-open B14K7Data
+open DiskCovering.N21.Lower.Residual.B14K7Data B14RoleChecks.B14K7Data
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -62,19 +62,19 @@ theorem kernels_words_complete (g : Fin 4) (w : Fin 4950) :
     omega
 
 theorem not_realizable (j : Fin 19800) (x : Fin 14 → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hcap : ∀ i, x i ≤ (CappedMatrix.cap : ℝ))
+    (hx : ∀ i, 0 ≤ x i) (hcap : ∀ i, x i ≤ (DiskCovering.N21.Lower.Residual.CappedMatrix.cap : ℝ))
     (hs : ∑ i, x i = 1) (z : Fin 47 → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
-      sqDist (z (anchor (B14Common.pairs k).1))
-        (z (anchor (B14Common.pairs k).2)) =
-      sqDist (AngleEnergy.point (angles j) x (B14Common.pairs k).1)
-        (AngleEnergy.point (angles j) x (B14Common.pairs k).2))
+      sqDist (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1))
+        (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2)) =
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2))
     (hrods : ∀ k, sqDist (z (rods j k).1) (z (rods j k).2) ≤ ρ ^ 2) :
     False := by
-  cases hj : B14SharedResponse.uses j with
-  | true => exact B14SharedResponse.not_realizable j hj x hx hs z ρ hρ hsmall hanchor hrods
+  cases hj : DiskCovering.N21.Lower.Residual.B14SharedResponse.uses j with
+  | true => exact DiskCovering.N21.Lower.Residual.B14SharedResponse.not_realizable j hj x hx hs z ρ hρ hsmall hanchor hrods
   | false =>
-    exact B14SharedResponse.not_realizable_capped j x hx hcap hs z ρ hρ hsmall hanchor hrods
+    exact DiskCovering.N21.Lower.Residual.B14SharedResponse.not_realizable_capped j x hx hcap hs z ρ hρ hsmall hanchor hrods
 
-end DiskCovering.N21.Residual.B14K7Actual
+end DiskCovering.N21.Lower.Residual.B14K7Actual

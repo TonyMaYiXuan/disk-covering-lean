@@ -11,9 +11,9 @@ boundary path through all other vertices.  A hypothetical link separation
 would give a star cochain vanishing on every face but not on a closed walk.
 -/
 
-namespace DiskCovering.FinitePolygonComplex.Data
+namespace DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data
 
-open FiniteLinkEuler FiniteDirectedCycles RootBlock
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles Combinatorics.RootBlock
 open scoped Classical BigOperators
 noncomputable section
 
@@ -95,22 +95,22 @@ theorem starWeight_face_sum (v : Fin n) (χ : Fin n→ZMod 2) (hχv : χ v=0)
   let t := C.tri f
   have hd := C.distinct f
   by_cases hva : v=t.a
-  · have he := hsame (by simp [← hva,Triangle.vertices,t])
-      t.b (by simp [Triangle.vertices,t]) t.c (by simp [Triangle.vertices,t])
+  · have he := hsame (by simp [← hva,FiniteLinkEuler.Triangle.vertices,t])
+      t.b (by simp [FiniteLinkEuler.Triangle.vertices,t]) t.c (by simp [FiniteLinkEuler.Triangle.vertices,t])
       (by simpa [hva,t] using hd.1.symm) (by simpa [hva,t] using hd.2.2)
     have hz : χ t.a=0 := by simpa [hva] using hχv
     simp [Fin.sum_univ_succ,faceEdge,C.starWeight_edge,hva,t,
       hd.1,hd.2.2.symm,hz,he]
   by_cases hvb : v=t.b
-  · have he := hsame (by simp [← hvb,Triangle.vertices,t])
-      t.a (by simp [Triangle.vertices,t]) t.c (by simp [Triangle.vertices,t])
+  · have he := hsame (by simp [← hvb,FiniteLinkEuler.Triangle.vertices,t])
+      t.a (by simp [FiniteLinkEuler.Triangle.vertices,t]) t.c (by simp [FiniteLinkEuler.Triangle.vertices,t])
       (by simpa [hvb,t] using hd.1) (by simpa [hvb,t] using hd.2.1.symm)
     have hz : χ t.b=0 := by simpa [hvb] using hχv
     simp [Fin.sum_univ_succ,faceEdge,C.starWeight_edge,hvb,t,
       hd.2.1,hd.1.symm,hz,he]
   by_cases hvc : v=t.c
-  · have he := hsame (by simp [← hvc,Triangle.vertices,t])
-      t.a (by simp [Triangle.vertices,t]) t.b (by simp [Triangle.vertices,t])
+  · have he := hsame (by simp [← hvc,FiniteLinkEuler.Triangle.vertices,t])
+      t.a (by simp [FiniteLinkEuler.Triangle.vertices,t]) t.b (by simp [FiniteLinkEuler.Triangle.vertices,t])
       (by simpa [hvc,t] using hd.2.2.symm) (by simpa [hvc,t] using hd.2.1)
     have hz : χ t.c=0 := by simpa [hvc] using hχv
     simp [Fin.sum_univ_succ,faceEdge,C.starWeight_edge,hvc,t,
@@ -151,4 +151,4 @@ theorem link_connected (v a b : Fin n) (hva : C.graph.Adj v a)
   norm_num at hzero
 
 end
-end DiskCovering.FinitePolygonComplex.Data
+end DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data

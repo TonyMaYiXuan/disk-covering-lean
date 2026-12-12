@@ -14,9 +14,10 @@ A face with two C edges is proved to use three consecutive original C
 labels; arbitrary triangles among the C labels are not called ears.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -39,7 +40,7 @@ theorem next_next_ne_self (i : Fin C.cycle.length) :
   intro h
   have he := C.cycle.edge_mem (finRotate C.cycle.length i)
   rw [h] at he
-  exact D.IIIboundary_simple.2 _ (C.cycle.edge_mem i) he
+  exact (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).2 _ (C.cycle.edge_mem i) he
 
 theorem previous_ne_next (i : Fin C.cycle.length) :
     C.previous i≠finRotate C.cycle.length i := by
@@ -291,4 +292,4 @@ theorem fourteen_seven_inner_ear_or_full_wheel (hB : D.B=14) (hk : C.cycle.lengt
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

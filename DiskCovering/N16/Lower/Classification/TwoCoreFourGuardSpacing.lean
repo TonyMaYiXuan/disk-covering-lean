@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreNodes
 
 /-! Adjacent core edges cannot have adjacent original boundary guards in B12. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -88,4 +88,4 @@ theorem TwoCoreSupportedCycle.four_guards_not_adjacent {ρ : ℝ}
   norm_num at htotal
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

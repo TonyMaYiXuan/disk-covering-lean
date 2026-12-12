@@ -6,16 +6,17 @@ meta import DiskCovering.N23.Lower.Geometry.SharedShadowCapData
 @[expose] public section
 
 /-! Finite rational gates, separate from all new continuous proofs. -/
-namespace DiskCovering.N23.Geometry.SharedShadowCapCheck
-open SupportCapacity DiskCovering.Interval SharedShadowCapData OneCapPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.SharedShadowCapCheck
+open Root (gapCap upperRadiusQ)
+open Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.SharedShadowCapData DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate
 
-theorem normal_checked : TangentCertificate.check upperRadiusQ gapCap normal = true := by
+theorem normal_checked : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap normal = true := by
   native_decide
 
-theorem portNormal_checked : TangentCertificate.check upperRadiusQ gapCap portNormal = true := by
+theorem portNormal_checked : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap portNormal = true := by
   native_decide
 
-theorem portWide_checked : TangentCertificate.check upperRadiusQ gapCap portWide = true := by
+theorem portWide_checked : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap portWide = true := by
   native_decide
 
 theorem normalCap_checked : capCheck normalCap = true := by
@@ -53,4 +54,4 @@ theorem budgets :
     5*(2063/10000 : ℚ)+73/400+187/625-1+6*gapCap < 1 := by
   norm_num [gapCap]
 
-end DiskCovering.N23.Geometry.SharedShadowCapCheck
+end DiskCovering.N23.Lower.Geometry.SharedShadowCapCheck

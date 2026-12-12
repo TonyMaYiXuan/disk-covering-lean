@@ -16,6 +16,7 @@ from existence of a fixed point.
 -/
 
 namespace DiskCovering.N18.Root
+open Exact.Root (exists_unique_zero_of_contraction preconditioned)
 open scoped BigOperators Matrix NNReal
 noncomputable section
 
@@ -78,9 +79,9 @@ invertible. This prevents a fixed point of the preconditioned map from
 being mistaken for a zero when a singular preconditioner is supplied. -/
 theorem A_injective {r : ℚ} (hc : boxCheck r = true) : Function.Injective A := by
   obtain ⟨_,hq0,hq1,_,_⟩ := boxCheck_sound hc
-  have hres : HarmonicResponse.rowNorm E ≤ (lipschitzBound : ℝ) :=
-    HarmonicResponse.rowNorm_le _ (by exact_mod_cast hq0) (residual_row_le hc)
-  have hp : IsUnit (inverseMatrix*J) := HarmonicResponse.isUnit_of_inverse_residual
+  have hres : Exact.Matrix.HarmonicResponse.rowNorm E ≤ (lipschitzBound : ℝ) :=
+    Exact.Matrix.HarmonicResponse.rowNorm_le _ (by exact_mod_cast hq0) (residual_row_le hc)
+  have hp : IsUnit (inverseMatrix*J) := Exact.Matrix.HarmonicResponse.isUnit_of_inverse_residual
     (inverseMatrix*J) 1 (by simpa only [E,Matrix.one_mul] using hres) (by exact_mod_cast hq1)
   have hdet : (inverseMatrix*J).det ≠ 0 := ((inverseMatrix*J).isUnit_iff_isUnit_det.mp hp).ne_zero
   have hy : inverseMatrix.det ≠ 0 := by

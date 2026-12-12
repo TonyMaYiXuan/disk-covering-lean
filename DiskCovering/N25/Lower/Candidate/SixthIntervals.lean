@@ -8,13 +8,14 @@ public import DiskCovering.N25.Lower.Candidate.SixthPhase
 The trigonometric inputs, algebraic Fourier coefficients, Taylor radius,
 polynomial table, and discarded seventh-order remainder are all linked to
 the actual continuous functions. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
+open Root (radius radius_nonneg)
 
 open scoped BigOperators
-open _root_.DiskCovering.Interval FiniteChecks
+open Exact.Interval Exact.Certificate.FiniteChecks
 noncomputable section
 
-theorem checkExprSubset_sound (e : FiniteChecks.Expr 1) (a b : Bounds)
+theorem checkExprSubset_sound (e : Exact.Certificate.FiniteChecks.Expr 1) (a b : Bounds)
     (he : checkExprSubset e a b = true) (x : ℝ) (hx : Contains a x) :
     Contains b (e.eval (fun _ => x)) := by
   unfold checkExprSubset at he
@@ -22,12 +23,12 @@ theorem checkExprSubset_sound (e : FiniteChecks.Expr 1) (a b : Bounds)
   | none => simp [hb] at he
   | some q =>
     have hsub : CheckSubset q b := of_decide_eq_true (by simpa [hb] using he)
-    exact Interval.subset hsub (e.enclosure_sound (fun _ => a) (fun _ => x)
+    exact Exact.Interval.subset hsub (e.enclosure_sound (fun _ => a) (fun _ => x)
       (fun _ => hx) hb)
 
 theorem radiusBounds_contains (c : Certificate) (m : Mode) :
     Contains (radiusBounds (radiusClass c m)) (radius c m) := by
-  have hp := ScalarTrigInterval.pi_contains
+  have hp := Exact.Interval.ScalarTrigInterval.pi_contains
   have hs : 0 ≤ (surplus : ℝ) := surplus_pos.le
   have hr : 0 ≤ (radiusClass c m : ℝ) := Nat.cast_nonneg _
   constructor
@@ -71,11 +72,11 @@ theorem trig_contains (c : Certificate) (f : FourierCertificate)
     (of_decide_eq_true htrig)
       ⟨trigIndex c m,(phase_metadata c f hphase m).2.1⟩
   obtain ⟨hs,hc⟩ := (Bool.and_eq_true_iff).mp hrow
-  have hsR := RationalTrig.sinTurnBounds_sound
+  have hsR := Exact.Interval.RationalTrig.sinTurnBounds_sound
     (trigRow c (trigIndex c m)).1
     (((trigRow c (trigIndex c m)).2.1-2 : ℚ)/trigScale)
     (((trigRow c (trigIndex c m)).2.1+2 : ℚ)/trigScale) hs
-  have hcR := RationalTrig.cosTurnBounds_sound
+  have hcR := Exact.Interval.RationalTrig.cosTurnBounds_sound
     (trigRow c (trigIndex c m)).1
     (((trigRow c (trigIndex c m)).2.2-2 : ℚ)/trigScale)
     (((trigRow c (trigIndex c m)).2.2+2 : ℚ)/trigScale) hc
@@ -84,7 +85,7 @@ theorem trig_contains (c : Certificate) (f : FourierCertificate)
 
 theorem coefficientBounds_contains (f : FourierCertificate) (m : Mode) :
     Contains (coefficientBounds f m) (coefficient f m) :=
-  QuadraticPair.real_bounds (coefficientQ f m)
+  Upper.QuadraticPair.real_bounds (coefficientQ f m)
 
 theorem rounded_errors (c : Certificate) (f : FourierCertificate)
     (hphase : checkPhase c f = true) (htrig : checkTrig c = true)
@@ -98,9 +99,9 @@ theorem rounded_errors (c : Certificate) (f : FourierCertificate)
   have h := hrounded m
   obtain ⟨hs,hc⟩ := trig_contains c f hphase htrig m
   have hC := coefficientBounds_contains f m
-  have hcos := Interval.subset h.1
-    (FiniteChecks.negHull_sound (FiniteChecks.mulHull_sound hC hc))
-  have hsin := Interval.subset h.2.1 (FiniteChecks.mulHull_sound hC hs)
+  have hcos := Exact.Interval.subset h.1
+    (Exact.Certificate.FiniteChecks.negHull_sound (Exact.Certificate.FiniteChecks.mulHull_sound hC hc))
+  have hsin := Exact.Interval.subset h.2.1 (Exact.Certificate.FiniteChecks.mulHull_sound hC hs)
   constructor
   · have hbound := centered_error (roundedCos c m) coefficientScale _ hcos
     simpa only [neg_mul] using hbound
@@ -112,7 +113,7 @@ theorem boundAbs_sound (b : Bounds) (x : ℝ) (hx : Contains b x) :
     exact_mod_cast (le_max_left |b.lo| |b.hi|)
   have hright : |(b.hi : ℝ)| ≤ (boundAbs b : ℝ) := by
     exact_mod_cast (le_max_right |b.lo| |b.hi|)
-  exact Interval.abs_le hx (by linarith [neg_abs_le (b.lo : ℝ)])
+  exact Exact.Interval.abs_le hx (by linarith [neg_abs_le (b.lo : ℝ)])
     (by linarith [le_abs_self (b.hi : ℝ)])
 
 theorem remainder_bound (c : Certificate) (f : FourierCertificate)
@@ -160,4 +161,4 @@ theorem rounding_budget (c : Certificate) (f : FourierCertificate)
   exact_mod_cast (of_decide_eq_true ((Bool.and_eq_true_iff).mp hbudget).1)
 
 end
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

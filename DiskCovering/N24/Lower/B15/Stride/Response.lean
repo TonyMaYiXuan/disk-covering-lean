@@ -13,8 +13,10 @@ meta import DiskCovering.N24.Lower.B15.SchurReplay
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride
-open Energy RoundedSchur Circle Circle.CoreCatalogue Rings Rings.OriginalMesh
+namespace DiskCovering.N24.Lower.B15.Stride
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Energy DiskCovering.Energy.Graph DiskCovering.Energy.Graph.RoundedSchur DiskCovering.N24.Lower.B15.Circle Circle.CoreCatalogue DiskCovering.N24.Lower.B15.Rings Rings.OriginalMesh
 open scoped BigOperators
 
 abbrev Model := Fin 887
@@ -59,45 +61,45 @@ def ck (e : Edge) : Fin 3 := ⟨e.val%3,by omega⟩
 def rods (n : Model) (e : Edge) : Node × Node := (node (retained n+9+e.val/3), node (sourceNode n (e.val/3) (ck e)))
 
 def order (n : Model) := ((List.range (25+extra n)).map (retained n+·)).reverse
-def input (n : Model) := Circle.net (rods n) (weight n)
-def output (n : Model) := Circle.net (ends n) (stiffness n)
+def input (n : Model) := DiskCovering.N24.Lower.B15.Circle.net (rods n) (weight n)
+def output (n : Model) := DiskCovering.N24.Lower.B15.Circle.net (ends n) (stiffness n)
 def schurOK (n : Model) :=
   match runIndices (order n) (input n) with
   | none=>false
   | some W=>decide (∀ i j : Node,W i j=output n i j)
 
-@[noinline] private def responseOK (n : Model) (A B : SchurReplay.Rows 41) : Bool :=
-  decide (WellFormed (SchurReplay.view A)) &&
-    match SchurReplay.run (order n) A with
+@[noinline] private def responseOK (n : Model) (A B : DiskCovering.N24.Lower.B15.SchurReplay.Rows 41) : Bool :=
+  decide (WellFormed (DiskCovering.N24.Lower.B15.SchurReplay.view A)) &&
+    match DiskCovering.N24.Lower.B15.SchurReplay.run (order n) A with
     | none => false
-    | some W => decide (∀ i j : Node, SchurReplay.view W i j = SchurReplay.view B i j)
+    | some W => decide (∀ i j : Node, DiskCovering.N24.Lower.B15.SchurReplay.view W i j = DiskCovering.N24.Lower.B15.SchurReplay.view B i j)
 
-private theorem responseOK_eq (n : Model) (A B : SchurReplay.Rows 41)
-    (ha : SchurReplay.view A = input n) (hb : SchurReplay.view B = output n) :
+private theorem responseOK_eq (n : Model) (A B : DiskCovering.N24.Lower.B15.SchurReplay.Rows 41)
+    (ha : DiskCovering.N24.Lower.B15.SchurReplay.view A = input n) (hb : DiskCovering.N24.Lower.B15.SchurReplay.view B = output n) :
     responseOK n A B = (decide (WellFormed (input n)) && schurOK n) := by
   unfold responseOK schurOK
-  rw [← ha, ← SchurReplay.run_view, ← hb]
-  cases SchurReplay.run (order n) A <;> rfl
+  rw [← ha, ← DiskCovering.N24.Lower.B15.SchurReplay.run_view, ← hb]
+  cases DiskCovering.N24.Lower.B15.SchurReplay.run (order n) A <;> rfl
 
 private def responseCheck (n : Model) : Bool :=
   let w := Vector.ofFn (weight n)
-  let A := SchurReplay.network (rods n) (fun e : Edge => w[e.val])
-  let B := SchurReplay.network (ends n) (stiffness n)
-  responseOK n A B && decide ((∑ e : Edge, w[e.val]) ≤ Circle.massScale)
+  let A := DiskCovering.N24.Lower.B15.SchurReplay.network (rods n) (fun e : Edge => w[e.val])
+  let B := DiskCovering.N24.Lower.B15.SchurReplay.network (ends n) (stiffness n)
+  responseOK n A B && decide ((∑ e : Edge, w[e.val]) ≤ DiskCovering.N24.Lower.B15.Circle.massScale)
 
 set_option maxRecDepth 16000 in
 private theorem responseChecks : ∀ n : Model, responseCheck n = true := by native_decide
 
 private theorem checked (n : Model) : WellFormed (input n) ∧ schurOK n = true ∧
-    (∑ e,weight n e)≤Circle.massScale := by
+    (∑ e,weight n e)≤DiskCovering.N24.Lower.B15.Circle.massScale := by
   have ok := responseChecks n
   simp only [responseCheck, Vector.getElem_ofFn] at ok
-  have ha : SchurReplay.view (SchurReplay.network (rods n) (weight n)) = input n := by
+  have ha : DiskCovering.N24.Lower.B15.SchurReplay.view (DiskCovering.N24.Lower.B15.SchurReplay.network (rods n) (weight n)) = input n := by
     funext i j
-    exact SchurReplay.view_network _ _ i j
-  have hb : SchurReplay.view (SchurReplay.network (ends n) (stiffness n)) = output n := by
+    exact DiskCovering.N24.Lower.B15.SchurReplay.view_network _ _ i j
+  have hb : DiskCovering.N24.Lower.B15.SchurReplay.view (DiskCovering.N24.Lower.B15.SchurReplay.network (ends n) (stiffness n)) = output n := by
     funext i j
-    exact SchurReplay.view_network _ _ i j
+    exact DiskCovering.N24.Lower.B15.SchurReplay.view_network _ _ i j
   rw [responseOK_eq n _ _ ha hb] at ok
   obtain ⟨test, budget⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨wf, result⟩ := Bool.and_eq_true_iff.mp test
@@ -134,7 +136,7 @@ noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {hb : D.B=15} {W : Fin 8→List ℕ}
 
 def position (n : Model) (w : Fin 8→ℕ) (z : Fin 24→Fin D.m) (v : Node) :=
-  SixGuardRadius.clip (if v.val<retained n+9 then D.center (z (label n w v))
+  Circle.SixGuardRadius.clip (if v.val<retained n+9 then D.center (z (label n w v))
       else witness (D:=D) z (groupFace n w (v.val-(retained n+9))))
 
 theorem energy (c : Cell) (P : Placed D hb (codes (modelCore (cellModel c)) W))
@@ -142,7 +144,7 @@ theorem energy (c : Cell) (P : Placed D hb (codes (modelCore (cellModel c)) W))
     (positive : ∀ i k,k∈W i → 0<k) :
     let n:=cellModel c
     let z:=position (D:=D) n (word c) P.site
-    (∑ p,(stiffness n p:ℝ)*sqDist (z (ends n p).1) (z (ends n p).2))≤(Circle.massScale:ℝ) := by
+    (∑ p,(stiffness n p:ℝ)*sqDist (z (ends n p).1) (z (ends n p).2))≤(DiskCovering.N24.Lower.B15.Circle.massScale:ℝ) := by
   let n:=cellModel c
   let w:=word c
   let z:=position (D:=D) n w P.site
@@ -156,7 +158,7 @@ theorem energy (c : Cell) (P : Placed D hb (codes (modelCore (cellModel c)) W))
     have entries : ∀ i j : Node, U i j = output n i j := of_decide_eq_true ok
     have same : U = output n := funext (fun i => funext (entries i))
     have out:=(runIndices_sound _ _ _ wf h).2 z
-    rw [same,input,output,Circle.cast_net,Circle.cast_net,networkEnergy_edgeNetwork,networkEnergy_edgeNetwork] at out
+    rw [same,input,output,DiskCovering.N24.Lower.B15.Circle.cast_net,DiskCovering.N24.Lower.B15.Circle.cast_net,networkEnergy_edgeNetwork,networkEnergy_edgeNetwork] at out
     apply out.trans
     have prices (e : Edge) : (weight n e:ℝ)*sqDist (z (rods n e).1) (z (rods n e).2)≤(weight n e:ℝ) := by
       by_cases zero:weight n e=0
@@ -186,10 +188,10 @@ theorem energy (c : Cell) (P : Placed D hb (codes (modelCore (cellModel c)) W))
         exact Nat.not_lt.mpr (Nat.le_add_right _ _)
       have addr : (rods n e).1.val - (retained n + 9) = g :=
         (congrArg (fun k : ℕ => k - (retained n + 9)) left).trans (Nat.add_sub_cancel_left _ _)
-      have atWitness : z (rods n e).1 = SixGuardRadius.clip (witness (D := D) P.site f) := by
+      have atWitness : z (rods n e).1 = Circle.SixGuardRadius.clip (witness (D := D) P.site f) := by
         unfold z position
         rw [ite_eq_right lower, addr]
-      have atCorner : z (rods n e).2 = SixGuardRadius.clip (D.center (P.site (label n w (rods n e).2))) := by
+      have atCorner : z (rods n e).2 = Circle.SixGuardRadius.clip (D.center (P.site (label n w (rods n e).2))) := by
         unfold z position
         rw [ite_eq_left right]
       rw [atWitness, atCorner]
@@ -197,4 +199,4 @@ theorem energy (c : Cell) (P : Placed D hb (codes (modelCore (cellModel c)) W))
     exact (Finset.sum_le_sum (fun e _=>prices e)).trans (by exact_mod_cast budget)
 
 end
-end DiskCovering.N24.B15.Stride
+end DiskCovering.N24.Lower.B15.Stride

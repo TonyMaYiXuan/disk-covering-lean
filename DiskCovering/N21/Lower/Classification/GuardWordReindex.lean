@@ -12,7 +12,7 @@ Every owner prefix is transported by that same frame; no individual
 rod is assigned a separate rotation.
 -/
 
-namespace DiskCovering.N21.Classification.GuardWordReindex
+namespace DiskCovering.N21.Lower.Classification.GuardWordReindex
 
 open scoped BigOperators
 
@@ -40,11 +40,11 @@ theorem ringIndex_bijective {k : ℕ} [NeZero k] (o : Fin k) (r : Bool) :
 def Properties {k B : ℕ} [NeZero k] [NeZero B] (hB : 0<B)
     (s : Fin k → ℕ) (o : Fin k) (r : Bool) : Prop :=
   (∑ i,word s o r i)=B ∧
-  GuardWordGeometry.positiveCount (word s o r)=GuardWordGeometry.positiveCount s ∧
+  DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount (word s o r)=DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount s ∧
   ∀ i : Fin k,
-    GuardWordGeometry.mark B hB s (edgeIndex o r i)=
-      ownerIndex (GuardWordGeometry.mark B hB s (edgeIndex o r 0)) r
-        (GuardWordGeometry.mark B hB (word s o r) i)
+    DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark B hB s (edgeIndex o r i)=
+      ownerIndex (DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark B hB s (edgeIndex o r 0)) r
+        (DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark B hB (word s o r) i)
 
 instance {k B : ℕ} [NeZero k] [NeZero B] (hB : 0<B)
     (s : Fin k → ℕ) (o : Fin k) (r : Bool) :
@@ -109,5 +109,5 @@ theorem b14_seven (s : Fin 7 → ℕ) (hrange : ∀ i,s i<5)
     Properties (by decide : 0<14) s o r :=
   check_sound (by decide) b14_seven_check s hrange hsum o r
 
-end DiskCovering.N21.Classification.GuardWordReindex
+end DiskCovering.N21.Lower.Classification.GuardWordReindex
 

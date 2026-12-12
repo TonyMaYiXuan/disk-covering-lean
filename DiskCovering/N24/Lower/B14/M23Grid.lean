@@ -2,12 +2,13 @@ module
 
 public import DiskCovering.N24.Lower.B14.M23Tree
 public import DiskCovering.Exact.Interval.RationalTrigBounds
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.M23Edge
-open CompactData DiskCovering.Interval
+namespace DiskCovering.N24.Lower.B14.M23Edge
+open DiskCovering.Geometry.Basic (cross)
+open Exact.Certificate.CompactStream Exact.Interval
 
 structure Endpoint where
   clo : Int
@@ -25,8 +26,8 @@ def million (i : Int) : ℚ := i/1000000
 def turn (j : Nat) : ℚ := j/2048
 def endCheck (e : Array Endpoint) (j : Nat) : Bool :=
   let p := e.getD j default
-  RationalTrig.checkCosTurn (turn j) (million p.clo) (million p.chi) &&
-    RationalTrig.checkSinTurn (turn j) (million p.slo) (million p.shi)
+  Exact.Interval.RationalTrig.checkCosTurn (turn j) (million p.clo) (million p.chi) &&
+    Exact.Interval.RationalTrig.checkSinTurn (turn j) (million p.slo) (million p.shi)
 def band (i : Nat) : Bounds := ⟨(i:ℚ)/512,((i:ℚ)+1)/512⟩
 def sinUp (e : Array Endpoint) (j : Nat) : ℚ :=
   if j≤512 ∧ 512≤j+1 then 1 else
@@ -77,7 +78,7 @@ private theorem ends_sound {e : Array Endpoint} (he : (List.range 1025).all (end
     Real.cos (ang j)≤(cosUp e j:ℝ) ∧ Real.sin (ang j)≤(million (e.getD j default).shi:ℝ) := by
   have h := List.all_eq_true.mp he j (List.mem_range.mpr hj)
   obtain ⟨c,s⟩ := Bool.and_eq_true_iff.mp h
-  exact ⟨(RationalTrig.cosTurnBounds_sound _ _ _ c).2,(RationalTrig.sinTurnBounds_sound _ _ _ s).2⟩
+  exact ⟨(Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ c).2,(Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ s).2⟩
 
 private theorem trig_upper {e : Array Endpoint} (he : (List.range 1025).all (endCheck e)=true)
     {θ : ℝ} (ht : 0≤θ) (hp : θ≤Real.pi) {j : Nat} (hj : j<1024)
@@ -152,11 +153,11 @@ opposite angle and area can belong to any true incident triangle. -/
 theorem grid_sound {e : Array Endpoint} {caps : Array Int}
     (he : (List.range 1025).all (endCheck e)=true)
     (hb : ∀ i<512,bandOK e caps i=true) {a b : Point} (F : Frame (q0:ℝ) a b) :
-    (shortIntercept:ℝ)≤cross a b/2-(shortCost:ℝ)*SignedAngle.value a b ∧
-    (longIntercept:ℝ)≤cross a b/2-(longCost:ℝ)*SignedAngle.value a b ∧
+    (shortIntercept:ℝ)≤cross a b/2-(shortCost:ℝ)*DiskCovering.Geometry.Basic.SignedAngle.value a b ∧
+    (longIntercept:ℝ)≤cross a b/2-(longCost:ℝ)*DiskCovering.Geometry.Basic.SignedAngle.value a b ∧
     ∀ A θ : ℝ, 0<θ → θ<Real.pi → 0≤A → F.v≤Real.sin θ → A≤Real.sin θ*(1+Real.cos θ) →
       A*(1-Real.cos θ)≤F.v^2*Real.sin θ →
-      (directIntercept:ℝ)≤cross a b/2-(directCost:ℝ)*SignedAngle.value a b-A-(3/5)*θ := by
+      (directIntercept:ℝ)≤cross a b/2-(directCost:ℝ)*DiskCovering.Geometry.Basic.SignedAngle.value a b-A-(3/5)*θ := by
   have v1 : F.v<1 := by
     by_contra! m
     have s := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤1) m 2
@@ -181,4 +182,4 @@ theorem grid_sound {e : Array Endpoint} {caps : Array Int}
   linarith only [pr.direct,f]
 
 end
-end DiskCovering.N24.B14.M23Edge
+end DiskCovering.N24.Lower.B14.M23Edge

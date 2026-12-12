@@ -18,7 +18,8 @@ import DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners.Block013
 import DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners.Block014
 import DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners.Block015
 
-namespace DiskCovering.N24.B15.Radial.SevenHessian
+namespace DiskCovering.N24.Lower.B15.Radial.SevenHessian
+open DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners (cornerBlock000 cornerBlock001 cornerBlock002 cornerBlock003 cornerBlock004 cornerBlock005 cornerBlock006 cornerBlock007 cornerBlock008 cornerBlock009 cornerBlock010 cornerBlock011 cornerBlock012 cornerBlock013 cornerBlock014 cornerBlock015)
 
 private theorem checked_block (block : Fin 16) : cornerBlockCheck block = true := by
   fin_cases block
@@ -47,4 +48,4 @@ public theorem all_sound (c : Corner) (v : Index) (x : Axis → ℝ) :
     0 ≤ ∑ i, ∑ j, (matrix c v i j : ℝ) * x i * x j :=
   check_sound c v (all_checked c v) x
 
-end DiskCovering.N24.B15.Radial.SevenHessian
+end DiskCovering.N24.Lower.B15.Radial.SevenHessian

@@ -10,8 +10,10 @@ public import DiskCovering.N14.Lower.Classification.SmallCore
 of the original TriangleCore edges.  Pair rods, avoiding-disk radial
 coverage, norm bounds, and the opposite responsibility budget are proved
 here from those actual objects and the full original owner circle. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi SmallCarrierRadial RadialCapacity BoundaryPhase FiniteRodArc
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (InTriangle length length_sq sqNorm vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Radial.SmallCarrierRadial DiskCovering.N14.Lower.Classification.RadialCapacity DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.FiniteComplex.FiniteRodArc
 open scoped BigOperators
 noncomputable section
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
@@ -19,7 +21,7 @@ variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 theorem GuardedEdge.radial_segment (E : GuardedEdge D) {p : Point}
     (hp : OnSegment E.edgePoint.1 E.edgePoint.2 p) : sqDist p E.witness ≤ ρ^2 := by
   obtain ⟨s,hs,rfl⟩ := hp
-  apply DiskRadialShadow.blend_in_disk hs.1 hs.2
+  apply DiskCovering.Geometry.Radial.DiskRadialShadow.blend_in_disk hs.1 hs.2
   · convert E.rods.1 using 1; dsimp [GuardedEdge.edgePoint,sqDist]; ring
   · convert E.rods.2.1 using 1; dsimp [GuardedEdge.edgePoint,sqDist]; ring
 
@@ -36,7 +38,7 @@ theorem SmallCore.TriangleCore.witness_pair (K : SmallCore.TriangleCore D)
       simpa only [K.edge_left] using (K.edge a).rods.1
     · rw [h]
       simpa only [K.edge_right] using (K.edge a).rods.2.1
-  exact TwoDiskFiveCycle.same_disk_sqDist_le (hrod i hki) (hrod j hkj)
+  exact DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le (hrod i hki) (hrod j hkj)
 
 theorem SmallCore.TriangleCore.witness_radial (K : SmallCore.TriangleCore D)
     (order : Fin 3 ≃ Fin 3) :
@@ -79,12 +81,12 @@ theorem ActualBoundaryData.opposite_guard_budget (hρ : ρ<radiusMajorant)
 theorem GuardedEdge.first_anchor (E : GuardedEdge D) :
     sqDist E.witness (boundaryPoint (D.cycle.turns E.guard.castSucc)) ≤ 4*ρ^2 := by
   have h := cell_distance_le D.prepared.cover (D.cycle.arc_endpoints E.guard).1
-  exact TwoDiskFiveCycle.same_disk_sqDist_le E.rods.2.2 h
+  exact DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le E.rods.2.2 h
 
 theorem GuardedEdge.last_anchor (E : GuardedEdge D) :
     sqDist E.witness (D.cycle.switch E.guard) ≤ 4*ρ^2 := by
   have h := cell_distance_le D.prepared.cover (D.cycle.switch_cells E.guard).1
-  exact TwoDiskFiveCycle.same_disk_sqDist_le E.rods.2.2 h
+  exact DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le E.rods.2.2 h
 
 /-- No B11 triangle core has two guards at the ends of a six-owner fan.
 The third guard is located in the five-owner complement.  The only rod
@@ -206,4 +208,4 @@ theorem SmallCore.TriangleCore.six_adjacent_owner_fan_impossible
       (D.fan_anchor_three_rods start 6 (by norm_num) (K.label inner) hlink)
 
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

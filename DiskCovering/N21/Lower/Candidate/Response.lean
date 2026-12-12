@@ -4,8 +4,8 @@ public import DiskCovering.N21.Lower.Candidate.Stress
 meta import DiskCovering.N21.Lower.Candidate.Stress
 public import DiskCovering.Energy.Graph.GraphSchurElimination
 meta import DiskCovering.Energy.Graph.GraphSchurElimination
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
-meta import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
+meta import DiskCovering.Energy.Graph.IntervalMatrixPositive
 
 @[expose] public section
 
@@ -14,10 +14,11 @@ rounding is outward at every step, and the exact real network is linked to
 that same interval replay by induction.  The order is all 20 supported centres
 followed by all 14 interior witnesses; the 13 cyclic anchors remain. -/
 
-namespace DiskCovering.N21.Candidate.Response
+namespace DiskCovering.N21.Lower.Candidate.Response
+open Energy.Graph (edgeNetwork weightedEnergy)
 
 open scoped BigOperators
-open DiskCovering.Interval IntervalMatrixPositive Energy
+open Exact.Interval Energy.Graph.IntervalMatrixPositive DiskCovering.Energy Energy.Graph
 
 abbrev IMat (n : ℕ) := Fin n → Fin n → Bounds
 abbrev RMat (n : ℕ) := Fin n → Fin n → ℝ
@@ -37,13 +38,13 @@ theorem outward_check (b : Bounds) : CheckSubset b (outward b) := by
   · exact (le_div_iff₀ hg).mpr (Int.le_ceil (b.hi * grid))
 
 theorem outward_contains {b : Bounds} {x : ℝ} (h : Contains b x) :
-    Contains (outward b) x := Interval.subset (outward_check b) h
+    Contains (outward b) x := Exact.Interval.subset (outward_check b) h
 
 def inverseBounds (b : Bounds) : Bounds := ⟨b.hi⁻¹, b.lo⁻¹⟩
 
 theorem inverseBounds_contains {b : Bounds} {x : ℝ}
     (hp : 0 < b.lo) (hx : Contains b x) : Contains (inverseBounds b) x⁻¹ :=
-  Interval.inv ⟨Or.inl hp, le_rfl, le_rfl⟩ hx
+  Exact.Interval.inv ⟨Or.inl hp, le_rfl, le_rfl⟩ hx
 
 def totalBounds {n : ℕ} (W : IMat n) (p : Fin n) : Bounds :=
   sumBounds (fun j => W p j)
@@ -178,24 +179,24 @@ theorem replay_energy_le {n : ℕ} (ps : List (Fin n))
       (schurEliminate_energy_le W p z hW.1 hW.2.1 hW.2.2 hp)
 
 def weightData : Array Bounds :=
-  Array.ofFn (fun k : Fin 68 => outward (Stress.weightExpr k).enclose)
+  Array.ofFn (fun k : Fin 68 => outward (DiskCovering.N21.Lower.Candidate.Stress.weightExpr k).enclose)
 
 def weightBounds (k : Fin 68) : Bounds := weightData.getD k.val ⟨0, 0⟩
 
 theorem weightBounds_eq (k : Fin 68) :
-    weightBounds k = outward (Stress.weightExpr k).enclose := by
+    weightBounds k = outward (DiskCovering.N21.Lower.Candidate.Stress.weightExpr k).enclose := by
   simp [weightBounds, weightData]
 
-theorem weightBounds_contains (k : Fin 68) : Contains (weightBounds k) (Stress.weight k) := by
+theorem weightBounds_contains (k : Fin 68) : Contains (weightBounds k) (DiskCovering.N21.Lower.Candidate.Stress.weight k) := by
   rw [weightBounds_eq]
-  exact outward_contains (Root.Expr.enclose_sound (Stress.weightExpr k))
+  exact outward_contains (Root.Expr.enclose_sound (DiskCovering.N21.Lower.Candidate.Stress.weightExpr k))
 
 def initialEntry (i j : Fin 47) : Bounds :=
   sumBounds (fun k : Fin 68 =>
-    if (Data.rod k).1 ≠ (Data.rod k).2 then
+    if (DiskCovering.N21.Lower.Candidate.Data.rod k).1 ≠ (DiskCovering.N21.Lower.Candidate.Data.rod k).2 then
       addBounds
-        (if (Data.rod k).1 = i ∧ (Data.rod k).2 = j then weightBounds k else pointBounds 0)
-        (if (Data.rod k).1 = j ∧ (Data.rod k).2 = i then weightBounds k else pointBounds 0)
+        (if (DiskCovering.N21.Lower.Candidate.Data.rod k).1 = i ∧ (DiskCovering.N21.Lower.Candidate.Data.rod k).2 = j then weightBounds k else pointBounds 0)
+        (if (DiskCovering.N21.Lower.Candidate.Data.rod k).1 = j ∧ (DiskCovering.N21.Lower.Candidate.Data.rod k).2 = i then weightBounds k else pointBounds 0)
     else pointBounds 0)
 
 def initialData : Array (Array Bounds) := matrixData initialEntry
@@ -204,7 +205,7 @@ def initial : IMat 47 := matrixRead ⟨0, 0⟩ initialData
 
 theorem initial_eq : initial = initialEntry := read_matrixData initialEntry
 
-noncomputable def realInitial : RMat 47 := edgeNetwork Data.rod Stress.weight
+noncomputable def realInitial : RMat 47 := edgeNetwork DiskCovering.N21.Lower.Candidate.Data.rod DiskCovering.N21.Lower.Candidate.Stress.weight
 
 theorem initial_contains (i j : Fin 47) : Contains (initial i j) (realInitial i j) := by
   rw [initial_eq]
@@ -229,17 +230,17 @@ theorem realInitial_good : Good realInitial := by
     unfold realInitial edgeNetwork
     apply Finset.sum_eq_zero
     intro k _
-    by_cases he : (Data.rod k).1 = (Data.rod k).2
+    by_cases he : (DiskCovering.N21.Lower.Candidate.Data.rod k).1 = (DiskCovering.N21.Lower.Candidate.Data.rod k).2
     · simp [he]
-    · have hnot : ¬ ((Data.rod k).1 = i ∧ (Data.rod k).2 = i) := by aesop
+    · have hnot : ¬ ((DiskCovering.N21.Lower.Candidate.Data.rod k).1 = i ∧ (DiskCovering.N21.Lower.Candidate.Data.rod k).2 = i) := by aesop
       simp [he, hnot]
   · intro i j
     unfold realInitial edgeNetwork
     apply Finset.sum_nonneg
     intro k _
     split_ifs <;> (try simp only [add_zero, zero_add]) <;>
-      first | exact le_rfl | exact (Stress.weight_positive k).le |
-        exact add_nonneg (Stress.weight_positive k).le (Stress.weight_positive k).le
+      first | exact le_rfl | exact (DiskCovering.N21.Lower.Candidate.Stress.weight_positive k).le |
+        exact add_nonneg (DiskCovering.N21.Lower.Candidate.Stress.weight_positive k).le (DiskCovering.N21.Lower.Candidate.Stress.weight_positive k).le
 
 def order : List (Fin 47) := (List.finRange 34).map (fun i => ⟨13 + i.val, by omega⟩)
 
@@ -254,7 +255,7 @@ noncomputable def realResult : RMat 47 := realReplay order realInitial
 /-- Both 34 positive pivots and all 78 surviving positive conductances are
 computed from the original same-root polynomial weights. -/
 def check : Bool := pivotsCheckArray order initialData && decide (
-  ∀ i j : Fin 13, i ≠ j → 0 < (result (Data.anchorNode i) (Data.anchorNode j)).lo)
+  ∀ i j : Fin 13, i ≠ j → 0 < (result (DiskCovering.N21.Lower.Candidate.Data.anchorNode i) (DiskCovering.N21.Lower.Candidate.Data.anchorNode j)).lo)
 
 theorem actual_check : check = true := by native_decide
 
@@ -267,25 +268,25 @@ theorem result_contains (i j : Fin 47) : Contains (result i j) (realResult i j) 
   exact replay_contains order initial_contains actual_pivotsCheck i j
 
 noncomputable def conductance (i j : Fin 13) : ℝ :=
-  realResult (Data.anchorNode i) (Data.anchorNode j)
+  realResult (DiskCovering.N21.Lower.Candidate.Data.anchorNode i) (DiskCovering.N21.Lower.Candidate.Data.anchorNode j)
 
 theorem conductance_positive {i j : Fin 13} (hij : i ≠ j) :
     0 < conductance i j := by
   have h : ∀ i j : Fin 13, i ≠ j →
-      0 < (result (Data.anchorNode i) (Data.anchorNode j)).lo :=
+      0 < (result (DiskCovering.N21.Lower.Candidate.Data.anchorNode i) (DiskCovering.N21.Lower.Candidate.Data.anchorNode j)).lo :=
     of_decide_eq_true (Bool.and_eq_true_iff.mp actual_check).2
   exact (by exact_mod_cast h i j hij :
-    (0 : ℝ) < ((result (Data.anchorNode i) (Data.anchorNode j)).lo : ℝ)).trans_le
-      (result_contains (Data.anchorNode i) (Data.anchorNode j)).1
+    (0 : ℝ) < ((result (DiskCovering.N21.Lower.Candidate.Data.anchorNode i) (DiskCovering.N21.Lower.Candidate.Data.anchorNode j)).lo : ℝ)).trans_le
+      (result_contains (DiskCovering.N21.Lower.Candidate.Data.anchorNode i) (DiskCovering.N21.Lower.Candidate.Data.anchorNode j)).1
 
 theorem eliminated_energy_le (z : Fin 47 → Point) :
-    networkEnergy realResult z ≤ weightedEnergy Data.rod Stress.weight z := by
+    networkEnergy realResult z ≤ weightedEnergy DiskCovering.N21.Lower.Candidate.Data.rod DiskCovering.N21.Lower.Candidate.Stress.weight z := by
   have h := replay_energy_le order realInitial_good initial_contains actual_pivotsCheck z
   simpa only [realResult, realInitial, networkEnergy_edgeNetwork] using h
 
 theorem competitor_response_le (z : Fin 47 → Point) (ρ : ℝ)
-    (hrod : ∀ k : Fin 68, sqDist (z (Data.rod k).1) (z (Data.rod k).2) ≤ ρ ^ 2) :
+    (hrod : ∀ k : Fin 68, sqDist (z (DiskCovering.N21.Lower.Candidate.Data.rod k).1) (z (DiskCovering.N21.Lower.Candidate.Data.rod k).2) ≤ ρ ^ 2) :
     networkEnergy realResult z ≤ ρ ^ 2 :=
-  (eliminated_energy_le z).trans (Stress.competitor_energy_le z ρ hrod)
+  (eliminated_energy_le z).trans (DiskCovering.N21.Lower.Candidate.Stress.competitor_energy_le z ρ hrod)
 
-end DiskCovering.N21.Candidate.Response
+end DiskCovering.N21.Lower.Candidate.Response

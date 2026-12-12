@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N27.Lower.Residual.SourcePathDomain
 public import DiskCovering.Geometry.Rod.ActualVoronoiRods
-public import DiskCovering.N27.Lower.Classification.OwnerCount
+public import DiskCovering.N27.Lower.Classification.Bundle00
 
 @[expose] public section
 
@@ -17,8 +17,11 @@ Source incidence below refers to actual Voronoi faces and actual boundary
 owners. It does not require a supplied continuous energy or angle-domain
 certificate.
 -/
-namespace DiskCovering.N27.Residual.CompetitorGeometry
-open Classification UnitDiskVoronoi SourcePathDomain PathDomain RelativeBoundaryAngle
+namespace DiskCovering.N27.Lower.Residual.CompetitorGeometry
+open DiskCovering.N27.Root (upperRadius)
+open DiskCovering.Geometry.Basic (sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N27.Lower.Residual.SourcePathDomain DiskCovering.N27.Lower.Residual.PathDomain DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 open scoped BigOperators
 noncomputable section
 
@@ -50,17 +53,17 @@ theorem gauge_zero (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1) 
     gauge C hcount 0 = 0 := by simp [gauge, phaseTurn]
 
 theorem turns_coordinates (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1) :
-    SourcePhysical.turns (coordinates C hcount) = gauge C hcount := by
+    DiskCovering.N27.Lower.Residual.SourcePhysical.turns (coordinates C hcount) = gauge C hcount := by
   funext i
   refine Fin.cases ?_ (fun j => ?_) i
-  · simpa [SourcePhysical.turns] using (gauge_zero C hcount).symm
+  · simpa [DiskCovering.N27.Lower.Residual.SourcePhysical.turns] using (gauge_zero C hcount).symm
   · rfl
 
 theorem cycleIndex_next (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1)
     (i : Fin (n+1)) :
-    C.ownerCycle.next (cycleIndex C hcount i) = cycleIndex C hcount (Cyclic.next i) := by
+    C.ownerCycle.next (cycleIndex C hcount i) = cycleIndex C hcount (SourcePathDomain.Cyclic.next i) := by
   apply Fin.ext
-  simp [RadialBoundaryCycle.BoundaryCycle.next, cycleIndex, Cyclic.next, hcount]
+  simp [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, cycleIndex, SourcePathDomain.Cyclic.next, hcount]
 
 theorem anchor_eq_turn (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1)
     (i : Fin (n+1)) : anchor C hcount i = boundaryPoint (turnsAt C hcount i.succ) := by
@@ -95,31 +98,31 @@ theorem responsibility_eq_turns (C : ActualCompetitor R)
       Fin.cast (congrArg (fun k => k+1) hcount).symm i.succ := by apply Fin.ext; rfl
   have hc : (cycleIndex C hcount i).castSucc =
       Fin.cast (congrArg (fun k => k+1) hcount).symm i.castSucc := by apply Fin.ext; rfl
-  simp only [ActualCompetitor.responsibilityAngle,
-    RadialBoundaryCycle.BoundaryCycle.halfArc, hs, hc, turnsAt]
+  simp only [Classification.ActualCompetitor.responsibilityAngle,
+    DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc, hs, hc, turnsAt]
   ring
 
 /-- The last gap is owner zero's actual responsibility interval across
 its one-period seam; all other gaps are literal consecutive turn differences. -/
 theorem gauge_span (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1)
     (i : Fin (n+1)) :
-    forwardSpan (gauge C hcount) i (Cyclic.next i) =
-      turnsAt C hcount (Cyclic.next i).succ-turnsAt C hcount (Cyclic.next i).castSucc := by
+    forwardSpan (gauge C hcount) i (SourcePathDomain.Cyclic.next i) =
+      turnsAt C hcount (SourcePathDomain.Cyclic.next i).succ-turnsAt C hcount (SourcePathDomain.Cyclic.next i).castSucc := by
   have hB : 1 < n+1 := by
     have h := C.owners_range.1
     rw [← C.ownerCycle_count, hcount] at h
     omega
   by_cases hi : i.val+1 < n+1
-  · have hn : (Cyclic.next i).val = i.val+1 := by
-      simp [Cyclic.next, Nat.mod_eq_of_lt hi]
-    have hw : ¬ (Cyclic.next i).val < i.val := by omega
-    have he : (Cyclic.next i).castSucc = i.succ := by apply Fin.ext; exact hn
+  · have hn : (SourcePathDomain.Cyclic.next i).val = i.val+1 := by
+      simp [SourcePathDomain.Cyclic.next, Nat.mod_eq_of_lt hi]
+    have hw : ¬ (SourcePathDomain.Cyclic.next i).val < i.val := by omega
+    have he : (SourcePathDomain.Cyclic.next i).castSucc = i.succ := by apply Fin.ext; exact hn
     simp only [forwardSpan, gauge, wrap, hw, ite_false, Rat.cast_zero, add_zero, he]
     ring
   · have hiLast : i.val+1 = n+1 := by omega
-    have hn : Cyclic.next i = (0 : Fin (n+1)) := by
+    have hn : SourcePathDomain.Cyclic.next i = (0 : Fin (n+1)) := by
       apply Fin.ext
-      simp [Cyclic.next, hiLast]
+      simp [SourcePathDomain.Cyclic.next, hiLast]
     have hl : i.succ = Fin.last (n+1) := by apply Fin.ext; exact hiLast
     have hv : 0 < i.val := by omega
     rw [hn]
@@ -131,34 +134,34 @@ theorem gauge_span (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1)
     ring
 
 theorem gauge_cyclic_domain (C : ActualCompetitor R)
-    (hcount : C.ownerCycle.count = n+1) : Cyclic.Domain (gauge C hcount) := by
+    (hcount : C.ownerCycle.count = n+1) : SourcePathDomain.Cyclic.Domain (gauge C hcount) := by
   intro i
   rw [gauge_span]
   constructor
   · exact (sub_pos.mpr (turnsAt_strict C hcount (show
-      (Cyclic.next i).castSucc < (Cyclic.next i).succ by
-        change (Cyclic.next i).val < (Cyclic.next i).val+1; omega))).le
-  · have h := actual_responsibility_turn_cap C (cycleIndex C hcount (Cyclic.next i))
+      (SourcePathDomain.Cyclic.next i).castSucc < (SourcePathDomain.Cyclic.next i).succ by
+        change (SourcePathDomain.Cyclic.next i).val < (SourcePathDomain.Cyclic.next i).val+1; omega))).le
+  · have h := actual_responsibility_turn_cap C (cycleIndex C hcount (SourcePathDomain.Cyclic.next i))
     rw [responsibility_eq_turns] at h
-    have he : 2*Real.pi*(turnsAt C hcount (Cyclic.next i).succ-
-        turnsAt C hcount (Cyclic.next i).castSucc)/(2*Real.pi) =
-        turnsAt C hcount (Cyclic.next i).succ-turnsAt C hcount (Cyclic.next i).castSucc := by
+    have he : 2*Real.pi*(turnsAt C hcount (SourcePathDomain.Cyclic.next i).succ-
+        turnsAt C hcount (SourcePathDomain.Cyclic.next i).castSucc)/(2*Real.pi) =
+        turnsAt C hcount (SourcePathDomain.Cyclic.next i).succ-turnsAt C hcount (SourcePathDomain.Cyclic.next i).castSucc := by
       field_simp [Real.pi_ne_zero]
     rwa [he] at h
 
 theorem coordinates_cyclic_domain (C : ActualCompetitor R)
     (hcount : C.ownerCycle.count = n+1) :
-    Cyclic.Domain (SourcePhysical.turns (coordinates C hcount)) := by
+    SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns (coordinates C hcount)) := by
   rw [turns_coordinates]
   exact gauge_cyclic_domain C hcount
 
 theorem anchor_rods (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1)
     (i : Fin (n+1)) :
     sqDist (anchor C hcount i) (C.centers (owner C hcount i)) ≤ C.coveringRadius^2 ∧
-    sqDist (anchor C hcount i) (C.centers (owner C hcount (Cyclic.next i))) ≤
+    sqDist (anchor C hcount i) (C.centers (owner C hcount (SourcePathDomain.Cyclic.next i))) ≤
       C.coveringRadius^2 := by
   simpa only [cycleIndex_next, anchor, owner] using
-    C.ownerCycle.switch_rods C.covers_actual (cycleIndex C hcount i)
+    (DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.ownerCycle) C.covers_actual (cycleIndex C hcount i)
 
 /-- One map per actual physical point, applied uniformly to the entire source. -/
 def rotatePlacement {k : ℕ} (turn : ℝ) (p : Placement k) : Placement k where
@@ -170,7 +173,7 @@ def rotateCenters {k : ℕ} (turn : ℝ) (C : Fin k → Point) : Fin k → Point
   fun i => rotatePoint turn (C i)
 
 theorem rotated_position {k : ℕ} (turn : ℝ) (p : Placement k) (C : Fin k → Point)
-    (v : PathDomain.Vertex) :
+    (v : DiskCovering.N27.Lower.Residual.PathDomain.Vertex) :
     (rotatePlacement turn p).position (rotateCenters turn C) v =
       rotatePoint turn (p.position C v) := by
   rcases v with (i | f) | i <;> rfl
@@ -191,10 +194,10 @@ theorem rotated_anchor (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n
     (p : Placement C.siteCount)
     (ha : ∀ i : Fin (n+1), p.anchors i.val = anchor C hcount i) (i : Fin (n+1)) :
     (rotatePlacement (-phaseTurn C hcount) p).anchors i.val =
-      unitPoint (2*Real.pi*SourcePhysical.turns (coordinates C hcount) i) := by
+      unitPoint (2*Real.pi*DiskCovering.N27.Lower.Residual.SourcePhysical.turns (coordinates C hcount) i) := by
   change rotatePoint (-phaseTurn C hcount) (p.anchors i.val) = _
   rw [ha, anchor_eq_turn, rotatePoint_boundaryPoint, turns_coordinates]
-  simp [gauge, phaseTurn, unitPoint, PolarChordDistance.polarPoint,
+  simp [gauge, phaseTurn, unitPoint, DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,
     boundaryPoint, sub_eq_add_neg]
 
 /-- One actual common-cell witness per source hub. This permits two-site
@@ -209,7 +212,7 @@ structure Incidence (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1)
   arm_binding : ∀ e : d.Rod, d.Required e →
     match d.geometry.rods.get e with
     | (.anchor i, v) => ∃ j : Fin (n+1), i = j.val ∧
-        (center v = owner C hcount j ∨ center v = owner C hcount (Cyclic.next j))
+        (center v = owner C hcount j ∨ center v = owner C hcount (SourcePathDomain.Cyclic.next j))
     | (.face f, v) => VoronoiCell C.centers (center v) (witness f)
 
 namespace Incidence
@@ -221,7 +224,7 @@ def ofFaces (center : ℕ → Fin C.siteCount) (face : ℕ → C.Face)
     (binding : ∀ e : d.Rod, d.Required e →
       match d.geometry.rods.get e with
       | (.anchor i, v) => ∃ j : Fin (n+1), i = j.val ∧
-          (center v = owner C hcount j ∨ center v = owner C hcount (Cyclic.next j))
+          (center v = owner C hcount j ∨ center v = owner C hcount (SourcePathDomain.Cyclic.next j))
       | (.face f, v) => center v ∈ (face f).val) : Incidence C hcount d where
   center := center
   witness := fun f => C.faceWitness (face f)
@@ -249,14 +252,14 @@ theorem premises (I : Incidence C hcount d) :
     I.placement.Premises d C.centers C.coveringRadius := by
   apply I.placement.premises_of_incidence d C.centers C.coveringRadius
     (fun i v => ∃ j : Fin (n+1), i = j.val ∧
-      (I.center v = owner C hcount j ∨ I.center v = owner C hcount (Cyclic.next j)))
+      (I.center v = owner C hcount j ∨ I.center v = owner C hcount (SourcePathDomain.Cyclic.next j)))
     (fun f v => VoronoiCell C.centers (I.center v) (I.witness f))
   · intro i v binding
     rcases binding with ⟨j, rfl, hj⟩
     have hh := anchor_rods C hcount j
     rcases hj with hj | hj
-    · simpa only [placement, Placement.point, dite_eq_left j.isLt, hj] using hh.1
-    · simpa only [placement, Placement.point, dite_eq_left j.isLt, hj] using hh.2
+    · simpa only [placement, DiskCovering.N27.Lower.Residual.Placement.point, dite_eq_left j.isLt, hj] using hh.1
+    · simpa only [placement, DiskCovering.N27.Lower.Residual.Placement.point, dite_eq_left j.isLt, hj] using hh.2
   · intro f v binding
     exact cell_distance_le C.covers_actual binding
   · exact I.arm_binding
@@ -269,8 +272,8 @@ or LP-domain premise. -/
 theorem excluded_of_cyclic_source (d : Data)
     (hexclude : ∀ {k : ℕ} (centers : Fin k → Point) (p : Placement k) (s : ℝ),
       0 ≤ s → s ≤ upperRadius → p.Premises d centers s →
-      ∀ x : PhaseLeaf.RVec n, Cyclic.Domain (SourcePhysical.turns x) →
-      (∀ i : Fin (n+1), p.anchors i.val = unitPoint (2*Real.pi*SourcePhysical.turns x i)) → False)
+      ∀ x : DiskCovering.N27.Lower.Residual.PhaseLeaf.RVec n, SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x) →
+      (∀ i : Fin (n+1), p.anchors i.val = unitPoint (2*Real.pi*DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i)) → False)
     (C : ActualCompetitor R) (hcount : C.ownerCycle.count = n+1)
     (I : Incidence C hcount d) : False := by
   let phase := -phaseTurn C hcount
@@ -283,4 +286,4 @@ theorem excluded_of_cyclic_source (d : Data)
 
 
 end
-end DiskCovering.N27.Residual.CompetitorGeometry
+end DiskCovering.N27.Lower.Residual.CompetitorGeometry

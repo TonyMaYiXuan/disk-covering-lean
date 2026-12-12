@@ -8,8 +8,9 @@ public import DiskCovering.N14.Lower.Classification.FanArc
 /-! A small pure checker binds common-point footprints to paths of actual
 model rods.  Endpoint labels, path length and every rod are checked.
 Soundness consumes the same FullModelRealization point map and angle lift. -/
-namespace DiskCovering.N14.Classification.RodFootprint
-open ModelTransport BoundaryPhase FiniteRodArc UnitDiskVoronoi
+namespace DiskCovering.N14.Lower.Classification.RodFootprint
+open DiskCovering.Geometry.Basic (length length_vsub_swap vsub)
+open DiskCovering.N14.Lower.Classification.ModelTransport DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.FiniteComplex.FiniteRodArc DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi
 noncomputable section
 
 structure Input (b n k : ℕ) where
@@ -89,4 +90,4 @@ theorem three_rods {ρ : ℝ} {D : ActualBoundaryData ρ} {b f n : ℕ}
   exact hs.trans_lt (arcsin_three_rods_lt D.prepared.cover.1 hρ)
 
 end
-end DiskCovering.N14.Classification.RodFootprint
+end DiskCovering.N14.Lower.Classification.RodFootprint

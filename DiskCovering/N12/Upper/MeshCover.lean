@@ -9,6 +9,9 @@ The proof constructs each covered region and never treats an external PASS,
 a degree-one PL map, or the conclusion itself as an assumption. -/
 
 namespace DiskCovering.N12.Upper
+open Root (KKT Params RootBox anchors anchors_unit boundaryCenter boundary_contacts_left boundary_contacts_right centersAt next9 rootBox_positive rootBox_radius_bounds)
+open Geometry.Basic (cross sector_triangle_or_cap)
+open Geometry.Circle (CircularCap)
 noncomputable section
 
 private theorem anchor_cross_sum (x : Params) (p : Point) :
@@ -121,7 +124,7 @@ theorem upper_cover_of_kkt_box (x : Params) (hk : KKT x) (hx : RootBox x) :
   rcases sector_triangle_or_cap ha hb hp (fan_positive x hx i) hi hj with ht | hc
   · exact fan_triangle_cover x hk hx i ht
   · refine ⟨boundaryCenter (next9 i),?_⟩
-    exact CircularCap.distance_le ha hb hsmall
+    exact Geometry.Circle.CircularCap.distance_le ha hb hsmall
       (boundary_contacts_right x hk i).le
       (boundary_contacts_left x hk (next9 i)).le hc
 

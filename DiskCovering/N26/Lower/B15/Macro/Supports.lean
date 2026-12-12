@@ -5,10 +5,13 @@ public import DiskCovering.N26.Lower.Minimality.EightSupport
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Macro
+namespace DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open FiniteDirectedCycles Minimality.FullRim CentralRootBlock TwoLayerBoundaryCount
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,20 +23,20 @@ def supportWord (steps : Fin A.rim.size → Nat) (b : Fin A.rim.size) :=
 
 def SupportSteps (steps : Fin A.rim.size → Nat) : Prop :=
   ∀ i, A.supportOwner i = D.boundary.next^[steps i]
-    (A.supportOwner (VoronoiAnnulusLink.previous A.rim i))
+    (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i))
 
 theorem support_address (steps : Fin A.rim.size → Nat) (h : SupportSteps D A steps)
     (b : Fin A.rim.size) (i : Nat) (hi : i≤A.rim.size) :
-    A.supportOwner (VoronoiAnnulusLink.previous A.rim (sector A b i)) =
+    A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (sector A b i)) =
       D.boundary.next^[advanceBefore (supportWord A steps b) i]
-        (A.supportOwner (VoronoiAnnulusLink.previous A.rim b)) := by
+        (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim b)) := by
   induction i with
   | zero => simp [advanceBefore,sector]
   | succ i ih =>
     have lt : i<A.rim.size := by omega
     have nxt : sector A b (i+1)=finRotate A.rim.size (sector A b i) :=
       Function.iterate_succ_apply' _ _ _
-    have prv : VoronoiAnnulusLink.previous A.rim (sector A b (i+1))=sector A b i := by
+    have prv : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (sector A b (i+1))=sector A b i := by
       rw [nxt]; exact (finRotate _).symm_apply_apply _
     rw [prv,h (sector A b i),ih lt.le,advanceBefore]
     simp only [supportWord,List.getElem?_ofFn,lt,↓reduceDIte,Option.getD_some]
@@ -42,7 +45,7 @@ theorem support_address (steps : Fin A.rim.size → Nat) (h : SupportSteps D A s
 theorem supports_chart (h8 : A.rim.size=8) (hb : D.B=15) (steps : Fin A.rim.size → Nat)
     (h : SupportSteps D A steps) (b : Fin A.rim.size) : EightChart D A h8 b (supportWord A steps b) := by
   intro z
-  let first := A.supportOwner (VoronoiAnnulusLink.previous A.rim b)
+  let first := A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim b)
   obtain ⟨T,hT⟩ := labelled_ring_at D A (by omega) hb (supportWord A steps b)
     (by simp [supportWord]) b first z (fun i hi => support_address D A steps h b i hi.le)
   refine ⟨T,fun i => ?_,?_⟩
@@ -72,11 +75,11 @@ theorem eight_from_original_supports (hm : D.m=26) (hb : D.B=15) (h8 : A.rim.siz
   have positive (i : Fin A.rim.size) : 0<steps i := by
     by_contra! hz
     have zero : steps i=0 := by omega
-    have same : i=VoronoiAnnulusLink.previous A.rim i := inj (by simpa [zero] using h i)
+    have same : i=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i := inj (by simpa [zero] using h i)
     have eq : finRotate A.rim.size i=i := by
-      calc finRotate A.rim.size i = finRotate A.rim.size (VoronoiAnnulusLink.previous A.rim i) := congrArg _ same
+      calc finRotate A.rim.size i = finRotate A.rim.size (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i) := congrArg _ same
            _ = i := (finRotate _).apply_symm_apply _
-    exact FiniteCyclicList.rotate_ne (by omega) i eq
+    exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by omega) i eq
   let b : Fin A.rim.size := ⟨0,by omega⟩
   let w := supportWord A steps b
   have sz : w.length=8 := by simp [w,supportWord,h8]
@@ -107,4 +110,4 @@ theorem eight_full_uncapped (hm : D.m=26) (hb : D.B=15) (h8 : A.rim.size=8)
   · simpa only [word,List.sum_ofFn,hb] using word_total A full ho
 
 end
-end DiskCovering.N26.Residual.B15Macro
+end DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro

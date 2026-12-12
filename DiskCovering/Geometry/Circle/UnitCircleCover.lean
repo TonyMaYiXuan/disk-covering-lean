@@ -12,15 +12,17 @@ radii. A disk need not avoid the origin: its intersection with the unit
 circle still fits in a cap of width `arcsin r / π` when `0 ≤ r < 1`.
 -/
 
-namespace DiskCovering.UnitCircleCover
+namespace DiskCovering.Geometry.Circle.UnitCircleCover
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (length sqNorm vsmul)
 
-open UnitDiskVoronoi RelativeBoundaryAngle DiskRayCone
+open DiskCovering.Geometry.UnitDiskVoronoi Wheel.RelativeBoundaryAngle CentralPatch.DiskRayCone
 open scoped BigOperators
 noncomputable section
 
 theorem periodicCap_symm {a w t : ℝ}
-    (h : FiniteCircularCaps.PeriodicCap a w t) :
-    FiniteCircularCaps.PeriodicCap t w a := by
+    (h : FiniteComplex.FiniteCircularCaps.PeriodicCap a w t) :
+    FiniteComplex.FiniteCircularCaps.PeriodicCap t w a := by
   obtain ⟨k,hk⟩ := h
   refine ⟨-k,?_⟩
   push_cast
@@ -33,11 +35,11 @@ theorem periodicCap_symm {a w t : ℝ}
 theorem disk_footprint_cap {c : Point} {r t : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1)
     (hd : sqDist (boundaryPoint t) c ≤ r^2) :
-    FiniteCircularCaps.PeriodicCap (DiskRayCone.center c)
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (CentralPatch.DiskRayCone.center c)
       (Real.arcsin r/Real.pi) t := by
   have hclose : sqDist c (unitPoint (2*Real.pi*t)) ≤ 4*(r/2)^2 := by
     have hu : unitPoint (2*Real.pi*t)=boundaryPoint t := by
-      rw [CircleArcConvexity.unitPoint_eq_boundaryPoint]
+      rw [DiskCovering.Geometry.Circle.CircleArcConvexity.unitPoint_eq_boundaryPoint]
       congr 1
       field_simp [Real.pi_ne_zero]
     rw [hu,sqDist_swap]
@@ -46,15 +48,15 @@ theorem disk_footprint_cap {c : Point} {r t : ℝ}
   have hrhalf1 : r/2 < 1/2 := by linarith
   have hprojection := projection_pos_of_close hrhalf0 hrhalf1 hclose
   have hcpos := length_pos_of_projection hprojection
-  have hphase := DiskRayCone.phase_rep c hcpos
-  have harg : 2*Real.pi*DiskRayCone.center c=DiskRayCone.phase c := by
-    dsimp [DiskRayCone.center]
+  have hphase := CentralPatch.DiskRayCone.phase_rep c hcpos
+  have harg : 2*Real.pi*CentralPatch.DiskRayCone.center c=CentralPatch.DiskRayCone.phase c := by
+    dsimp [CentralPatch.DiskRayCone.center]
     field_simp [Real.pi_ne_zero]
-  have hray : c=vsmul (length c) (boundaryPoint (DiskRayCone.center c)) := by
+  have hray : c=vsmul (length c) (boundaryPoint (CentralPatch.DiskRayCone.center c)) := by
     calc
-      c=PolarChordDistance.polarPoint (length c) (DiskRayCone.phase c) := hphase
+      c=Wheel.PolarChordDistance.polarPoint (length c) (CentralPatch.DiskRayCone.phase c) := hphase
       _ = _ := by
-        apply Prod.ext <;> dsimp [PolarChordDistance.polarPoint,boundaryPoint,vsmul] <;>
+        apply Prod.ext <;> dsimp [Wheel.PolarChordDistance.polarPoint,boundaryPoint,vsmul] <;>
           rw [harg]
   have hwindow : |angleLift c (2*Real.pi*t)-2*Real.pi*t| ≤
       Real.pi*(Real.arcsin r/Real.pi) := by
@@ -64,7 +66,7 @@ theorem disk_footprint_cap {c : Point} {r t : ℝ}
     rw [he]
     have hr : 2*(r/2)=r := by ring
     simpa only [hr] using hh
-  have hcap := DiskRayCone.periodicCap_of_phase (angleLift_represents hprojection)
+  have hcap := CentralPatch.DiskRayCone.periodicCap_of_phase (angleLift_represents hprojection)
     hray hcpos hwindow
   have ht : (2*Real.pi*t)/(2*Real.pi)=t := by field_simp [Real.pi_ne_zero]
   rw [ht] at hcap
@@ -76,8 +78,8 @@ theorem one_le_sum_arcsin {ι : Type*} [Fintype ι]
     (hr0 : ∀ i, 0 ≤ r i) (hr1 : ∀ i, r i < 1)
     (hcover : ∀ q, sqNorm q=1 → ∃ i, sqDist q (c i) ≤ (r i)^2) :
     1 ≤ ∑ i, Real.arcsin (r i)/Real.pi := by
-  apply FiniteCircularCaps.one_le_sum_widths (fun i => DiskRayCone.center (c i))
-    (fun i => Real.arcsin (r i)/Real.pi) (fun i => DiskRayCone.center_mem (c i))
+  apply FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun i => CentralPatch.DiskRayCone.center (c i))
+    (fun i => Real.arcsin (r i)/Real.pi) (fun i => CentralPatch.DiskRayCone.center_mem (c i))
   · intro i
     have ha0 : 0 ≤ Real.arcsin (r i) := by
       simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin (hr0 i)
@@ -92,4 +94,4 @@ theorem one_le_sum_arcsin {ι : Type*} [Fintype ι]
 
 
 end
-end DiskCovering.UnitCircleCover
+end DiskCovering.Geometry.Circle.UnitCircleCover

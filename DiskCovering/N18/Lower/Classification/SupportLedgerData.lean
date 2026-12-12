@@ -9,9 +9,9 @@ meta import DiskCovering.N18.Lower.Classification.GuardCapacity
 The final monotone tail covers every T≥10. No sampled value is
 used as a replacement for an interval or for the tail. -/
 
-namespace DiskCovering.N18.Classification.SupportLedgerData
+namespace DiskCovering.N18.Lower.Classification.SupportLedgerData
 
-open GuardCapacity Capacity
+open DiskCovering.N18.Lower.Classification.GuardCapacity DiskCovering.N18.Lower.Classification.Capacity
 
 def gapIntervals : List GapInterval := [
   ⟨2, (20201065353 / 10000000000), ⟨(272935386577 / 625000000000), (43669661852323 / 100000000000000)⟩, ⟨0, (1 / 2)⟩⟩,
@@ -118,7 +118,7 @@ def gapIntervals : List GapInterval := [
   ⟨(891295449 / 125000000), 10, ⟨(708818912049 / 20000000000000), (443011820031 / 12500000000000)⟩, ⟨(1131214426369 / 12500000000000), (1809943082191 / 20000000000000)⟩⟩
 ]
 
-def tailBounds : Interval.Bounds := ⟨(200294427653 / 3125000000000), (6409421684899 / 100000000000000)⟩
+def tailBounds : Exact.Interval.Bounds := ⟨(200294427653 / 3125000000000), (6409421684899 / 100000000000000)⟩
 
 set_option maxRecDepth 10000 in
 theorem gap_check : gapChainCheck 2 10 gapIntervals = true := by native_decide
@@ -165,4 +165,4 @@ theorem F_global_upper : ∀ a ∈ domain .F, value .F a < (12151/50000 : ℝ) :
     simpa only [Rat.cast_div, Rat.cast_ofNat] using h
   exact hm.trans_lt (hv.2.trans_lt hu)
 
-end DiskCovering.N18.Classification.SupportLedgerData
+end DiskCovering.N18.Lower.Classification.SupportLedgerData

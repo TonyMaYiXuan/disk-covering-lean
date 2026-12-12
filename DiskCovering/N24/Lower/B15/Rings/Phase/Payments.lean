@@ -5,8 +5,8 @@ public import DiskCovering.N24.Lower.B15.Rings.Phase.Range
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhasePayments
-open PhaseNetwork PhaseAffine PhaseCurvature PhaseTaylor PhaseDomain
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor DiskCovering.N24.Lower.B15.Rings.Phase.PhaseDomain
 open scoped BigOperators
 noncomputable section
 
@@ -44,15 +44,15 @@ theorem paid (ps : List Plane) (a y : Axis → ℝ)
 
 /-- A support for a physical common-phase vector, including both indefinite
 directions and all fifteen coordinate errors. -/
-theorem lower (n : Net) (m : Modes) (ok : PhaseCurvature.check n m=true)
+theorem lower (n : Net) (m : Modes) (ok : DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature.check n m=true)
     (a y : Axis → ℝ) (ha : InRange a) (hy : InRange y) (ps : List Plane)
     (same : ps.map Plane.term=penalties m) (hb : ∀ p∈ps,0≤p.term.weight)
     (hp : ∀ p∈ps,T p.term y∈Set.Icc (p.lo:ℝ) p.hi) :
-    E n a+PhaseTaylor.linear n a y-(ps.map (fun p=>charge p a y)).sum/2≤E n y := by
-  have l := PhaseTaylor.lower n m ok a y ha hy
+    E n a+DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor.linear n a y-(ps.map (fun p=>charge p a y)).sum/2≤E n y := by
+  have l := DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor.lower n m ok a y ha hy
   have r := paid ps a y hb hp
   rw [same] at r
   linarith
 
 end
-end DiskCovering.N24.B15.Rings.Phase.PhasePayments
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments

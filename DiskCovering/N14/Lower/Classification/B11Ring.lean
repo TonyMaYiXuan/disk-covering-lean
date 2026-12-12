@@ -8,11 +8,15 @@ public import DiskCovering.N14.Lower.Classification.EarIsolation
 the other actual face of the ear chord. Its single inner center is recorded
 at both original edge positions bordering the ear, retaining all eleven
 responsibility arcs without asserting a BI edge at the ear tip. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle SmallCore
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.N14.Lower.Classification.SmallCore
 noncomputable section
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 theorem ear_chord_no_boundary (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
@@ -37,7 +41,7 @@ theorem bridgeFace_exists (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
       f≠D.earFace hρ hB i hi ∧ D.cycle.owner (D.previous i)∈f.val ∧
         D.cycle.owner (D.cycle.next i)∈f.val := by
   obtain ⟨f,g,hfg,hfl,hfr,hgl,hgr⟩ :=
-    ActualPairSupport.two_faces_of_no_boundary_pair D.prepared.toPreparedCover hi
+    DiskCovering.N14.Lower.Geometry.ActualPairSupport.two_faces_of_no_boundary_pair D.prepared.toPreparedCover hi
       (D.ear_chord_no_boundary hρ hB i hi)
   by_cases hf : f=D.earFace hρ hB i hi
   · exact ⟨g,fun hg => hfg (hf.trans hg.symm),hgl,hgr⟩
@@ -89,7 +93,7 @@ private theorem third_outer_across_ear (hρ : ρ<radiusMajorant)
   have hi := i.isLt
   have hk := k.isLt
   have hprev := (D.previous i).isLt
-  dsimp only [forwardDistance,BoundaryCycle.next] at h1 h2 hp
+  dsimp only [forwardDistance,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at h1 h2 hp
   change ((D.previous i).val+1)%D.boundaryCount=i.val at hp
   simp only [show D.cycle.count=D.boundaryCount from rfl,hB] at h1 h2 hp hi hk hprev
   apply Fin.ext
@@ -124,7 +128,7 @@ theorem bridgeFace_unique (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
   have hright : D.cycle.owner (D.cycle.next i)∈(D.earFace hρ hB i hi).val := by
     rw [D.earFace_val]; simp
   have hspec := D.bridgeFace_spec hρ hB i hi
-  exact (BoundaryPairFaces.all_faces_of_two D.prepared.toPreparedCover hi.1
+  exact (DiskCovering.N14.Lower.Geometry.BoundaryPairFaces.all_faces_of_two D.prepared.toPreparedCover hi.1
     (D.earFace hρ hB i hi) (D.bridgeFace hρ hB i hi) hspec.1.symm
     hleft hright hspec.2.1 hspec.2.2 f hl hr).resolve_left hf
 
@@ -140,7 +144,7 @@ private theorem third_outer_on_original_edge (hρ : ρ<radiusMajorant)
   have hi := i.isLt
   have hk := k.isLt
   have hprev := (D.previous i).isLt
-  dsimp only [forwardDistance,BoundaryCycle.next] at h1 h2 hp
+  dsimp only [forwardDistance,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at h1 h2 hp
   change ((D.previous i).val+1)%D.boundaryCount=i.val at hp
   simp only [show D.cycle.count=D.boundaryCount from rfl,hB] at h1 h2 hp hi hk hprev
   have ha : k.val=(D.previous i).val ∨ k.val=(((i.val+1)%11)+1)%11 := by omega
@@ -148,7 +152,7 @@ private theorem third_outer_on_original_edge (hρ : ρ<radiusMajorant)
   · exact Or.inl (Fin.ext h)
   · apply Or.inr
     apply Fin.ext
-    simpa only [BoundaryCycle.next,hB] using h
+    simpa only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,hB] using h
 
 theorem outerInner_inner_without_ears (hρ : ρ<radiusMajorant)
     (hB : D.boundaryCount=11) (i : Fin D.boundaryCount)
@@ -324,12 +328,12 @@ theorem mixed_face_options (K : TriangleCore D)
     (i : Fin D.boundaryCount) (f : D.prepared.toPreparedCover.Face)
     {x : Fin D.prepared.m} (hx : x∉D.prepared.toPreparedCover.boundaryOwners)
     (hxf : x∈f.val) (hif : D.cycle.owner i∈f.val) :
-    (∃ j : Fin 3, f=B11Faces.guardFace K j) ∨
+    (∃ j : Fin 3, f=DiskCovering.N14.Lower.Classification.B11Faces.guardFace K j) ∨
       f=D.ringFace hρ hB (D.previous i) ∨ f=D.ringFace hρ hB i := by
-  rcases B11Faces.owner_inner_face_cases K hρ hB i f hx hxf hif with h | ⟨j,hji,hval⟩
+  rcases DiskCovering.N14.Lower.Classification.B11Faces.owner_inner_face_cases K hρ hB i f hx hxf hif with h | ⟨j,hji,hval⟩
   · exact Or.inl h
   · exact Or.inr (D.bbi_face_options K hρ hB i j hji f hx hxf hif (by rw [hval]; simp))
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

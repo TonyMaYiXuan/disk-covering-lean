@@ -1,18 +1,50 @@
 module
 
+public import DiskCovering.N11.Lower.Classification.CensusTransport
 public import DiskCovering.N11.Lower.Classification.CensusSemantics
-public import DiskCovering.N11.Lower.Classification.CensusTransportLemmas
 public import DiskCovering.N11.Lower.Residual.Semantics
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+-- Folded from CensusTransportLemmas.lean
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
+
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+
+theorem rowTransportCheck11_of_get
+    (rows : Array CensusState11)
+    (hall : rowsTransportCheck11 rows = true)
+    (i : ℕ) (row : CensusState11)
+    (hrow : rows[i]? = some row) :
+    rowTransportCheck11 row = true := by
+  have hmemArr : row ∈ rows := Array.mem_of_getElem? hrow
+  have hmemList : row ∈ rows.toList := Array.mem_toList_iff.mpr hmemArr
+  exact (List.all_eq_true.mp hall) row hmemList
+
+theorem row92TransportCheck11_of_get
+    (i : ℕ) (row : CensusState11)
+    (hrow : actualCensus11.rows92[i]? = some row) :
+    rowTransportCheck11 row = true := by
+  exact rowTransportCheck11_of_get actualCensus11.rows92
+    rows92_transportCheck11 i row hrow
+
+theorem row101TransportCheck11_of_get
+    (i : ℕ) (row : CensusState11)
+    (hrow : actualCensus11.rows101[i]? = some row) :
+    rowTransportCheck11 row = true := by
+  exact rowTransportCheck11_of_get actualCensus11.rows101
+    rows101_transportCheck11 i row hrow
+
+end DiskCovering.N11.Lower.Classification.ProofTasks
+
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
+open Geometry.Basic (length sqNorm vsub)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.Classification
-open DiskCovering.N11.Frontier11
-open DiskCovering.N11.ResidualGeometry
+open Root
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+open DiskCovering.N11.Lower.Classification.Frontier11 Frontier.Frontier11
+open Residual.ResidualGeometry
 
 noncomputable section
 
@@ -150,7 +182,7 @@ lemma transportAngle11_ordered {c : CaseData} (θ : Angle)
         | have hg := hθ.2 ⟨8, by norm_num⟩ (by norm_num); simp [gap, angleAt] at hg; constructor <;> linarith [hg.1, hg.2]
         | have hg := hθ.2 ⟨9, by norm_num⟩ (by norm_num); simp [gap] at hg; constructor <;> linarith [hg.1, hg.2]
 
-def transportedNode11 {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
+def transportedNode11 {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     (row : CensusState11) (shift : ℕ) (reflect swap : Bool) : ℕ → Point :=
   fun v => iso11 input.angles row.boundaryCount shift reflect
     (input.nodePoint (nodeMap11 row shift reflect swap v))
@@ -193,7 +225,7 @@ theorem edgeTransportCheck11_sound (s : CensusState11) (shift : ℕ)
   exact of_decide_eq_true (hall e he)
 
 theorem realization_transport11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     (row : CensusState11) (shift : ℕ) (reflect swap : Bool)
     (hB : input.data.boundaryCount = row.boundaryCount)
     (hI : input.data.interiorCount = row.interiorCount)
@@ -201,8 +233,8 @@ theorem realization_transport11 {ρ : ℝ}
     (hshape : row.boundaryCount = 9 ∨ row.boundaryCount = 10)
     (hshift : shift < row.boundaryCount)
     (hcheck : edgeTransportCheck11 row shift reflect swap = true) :
-    ∃ (θ : ResidualGeometry.Angle) (z : ℕ → Point),
-      ResidualGeometry.Realization (rowCaseData11 row) θ z ρ := by
+    ∃ (θ : Residual.ResidualGeometry.Angle) (z : ℕ → Point),
+      Residual.ResidualGeometry.Realization (rowCaseData11 row) θ z ρ := by
   have hshape' : input.data.boundaryCount = 9 ∨
       input.data.boundaryCount = 10 := by
     simpa [hB] using hshape
@@ -212,7 +244,7 @@ theorem realization_transport11 {ρ : ℝ}
     hshift' reflect input.realization.2.1
   have hrows : completeEdges (transformedCaseData11 row shift reflect swap) =
       completeEdges input.data := by
-    simp [ResidualGeometry.completeEdges, transformedCaseData11,
+    simp [Residual.ResidualGeometry.completeEdges, transformedCaseData11,
       hB, hI, hfaces]
   let θ' := transportAngle11 input.angles row.boundaryCount shift reflect
   let z' := transportedNode11 input row shift reflect swap
@@ -262,15 +294,15 @@ theorem realization_transport11 {ρ : ℝ}
     simpa [z', transportedNode11, edgeMap11, iso11_length] using hbound
   refine ⟨hρ, ?_, hanchor, hrod⟩
   dsimp [θ', rowCaseData11] at ⊢
-  unfold ResidualGeometry.OrderedDomain at hordered ⊢
+  unfold Residual.ResidualGeometry.OrderedDomain at hordered ⊢
   constructor
   · simpa [hB] using hordered.1
   · intro i hi
     have hi' : i.val < input.data.boundaryCount := by
       simpa [hB] using hi
     have hh := hordered.2 i hi'
-    simpa [ResidualGeometry.gap, hB] using hh
+    simpa [Residual.ResidualGeometry.gap, hB] using hh
 
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

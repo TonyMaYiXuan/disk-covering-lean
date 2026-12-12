@@ -5,9 +5,11 @@ public import DiskCovering.Exact.Certificate.FinsetCheck
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification.Uniform
+namespace DiskCovering.N26.Lower.Classification.Uniform
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open Candidate
+open DiskCovering.N26.Lower.Candidate
 
 /-- The two deep labels range over all 26 centers; the candidate map may
 identify sites when the three original contact rods share one actual face. -/
@@ -124,4 +126,4 @@ theorem sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (e : Entry)
     · rw [h,T.outer,T.forward]; exact (D.boundary.switch_cells _).2
 
 end
-end DiskCovering.N26.Classification.Uniform
+end DiskCovering.N26.Lower.Classification.Uniform

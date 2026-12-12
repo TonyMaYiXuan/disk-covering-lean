@@ -4,13 +4,13 @@ public import DiskCovering.N11.Lower.Classification.CensusExitBridge
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.Classification
-open DiskCovering.N11.Frontier11
-open DiskCovering.N11.ResidualGeometry
+open Root
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+open DiskCovering.N11.Lower.Classification.Frontier11 Frontier.Frontier11
+open Residual.ResidualGeometry
 
 noncomputable section
 
@@ -18,7 +18,7 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
 theorem terminalDecode11 {ρ : ℝ} {B I : ℕ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     (fuel : ℕ) (s : MaskState)
     (hc : Compatible11 input fuel s)
     (hfamily : input.data.boundaryCount = B ∧ input.data.interiorCount = I)
@@ -84,4 +84,4 @@ theorem terminalDecode11 {ρ : ℝ} {B I : ℕ}
     hshape, hshift', htransport⟩
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

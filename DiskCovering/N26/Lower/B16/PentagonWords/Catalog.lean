@@ -1,11 +1,13 @@
 module
 
-public import DiskCovering.N26.Lower.B16.PentagonWords.Blocks.Block000
+public import DiskCovering.N26.Lower.B16.PentagonWords.Blocks
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16PentagonWords
-open Classification Classification.ActualCentral TwoLayerBoundaryCount CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
 
 def checked : List (Subtype (fun s : Slice => s.check=true)) := [
   ⟨Block000.plan,Block000.checked⟩,
@@ -31,10 +33,10 @@ def hardPairs := checked.flatMap (fun s => s.val.hard.map (fun c => (s.val.word,
 theorem tabled {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hb : D.B=16) (cut : Fin A.rim.size) (s8 : A.rim.size=8) (ten : (originalBlock A.root).card=10)
     (full : originalBlock A.root=interiorSites D.center) (uncap : IsEmpty (OwnerFace D.center))
-    (cap : R≤workingUpper) (onTable : B16Ring.word D A hb cut∈words) :
-    (B16Ring.word D A hb cut,B16Ring.centralCode D A hb cut)∈hardPairs := by
+    (cap : R≤workingUpper) (onTable : Ring.Residual.B16Ring.word D A hb cut∈words) :
+    (Ring.Residual.B16Ring.word D A hb cut,Ring.Residual.B16Ring.centralCode D A hb cut)∈hardPairs := by
   obtain ⟨s,mem,name⟩ := List.mem_map.mp onTable
   have inHard := Slice.sound D A hb cut s8 ten full uncap cap s.val s.property name
   exact List.mem_flatMap.mpr ⟨s,mem,List.mem_map.mpr ⟨_,inHard,Prod.ext name rfl⟩⟩
 
-end DiskCovering.N26.Residual.B16PentagonWords
+end DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords

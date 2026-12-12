@@ -7,7 +7,8 @@ public import DiskCovering.Exact.Interval.IntervalHorner
 /-! Compute fixed-denominator Horner traces, then check every step using the
 existing interval checker. The generator is untrusted; soundness uses only the
 checker theorem, so rounding or a malformed trace cannot prove a false bound. -/
-namespace DiskCovering.IntervalHorner
+namespace DiskCovering.N12.Lower.Exact.IntervalHorner
+open DiskCovering.Exact.Interval.IntervalHorner (Bounds check check_sound eval)
 
 def roundedStep (D L U a : ℤ) (b : Bounds) : Bounds :=
   let p := L * b.lower
@@ -33,4 +34,4 @@ theorem computedCheck_sound {D L U : ℤ} (hD : 0 < D) (cs : List ℤ)
       (D : ℝ)*eval cs x ≤ ((computedTrace D L U cs).1.upper : ℝ) := by
   exact check_sound hD cs _ _ h hx
 
-end DiskCovering.IntervalHorner
+end DiskCovering.N12.Lower.Exact.IntervalHorner

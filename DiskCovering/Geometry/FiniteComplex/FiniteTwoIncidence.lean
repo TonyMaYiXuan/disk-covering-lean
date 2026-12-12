@@ -18,11 +18,11 @@ Connectedness is deliberately separate: two-regularity alone does not
 say that an annular collar has only one component.
 -/
 
-namespace DiskCovering.FiniteTwoIncidence
+namespace DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence
 
 open SimpleGraph
-open DiskCovering.FiniteLinkOrder
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 
 noncomputable section
@@ -138,4 +138,4 @@ theorem complete_cycle (hconn : S.graph.Connected) :
 
 end System
 end
-end DiskCovering.FiniteTwoIncidence
+end DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence

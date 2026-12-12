@@ -9,11 +9,11 @@ These certificates contain no maximizer or concavity assumptions. They
 bound the displayed real expression at their own exact rational reference.
 -/
 
-namespace DiskCovering.N21.Classification.B13EnvelopePoint
+namespace DiskCovering.N21.Lower.Classification.B13EnvelopePoint
 
-open DiskCovering.Interval
-open Capacity Capacity.ScalarPointCertificate
-open DiskCovering.SupportCapacity.ScalarPointCertificate (reciprocal reciprocal_contains)
+open Exact.Interval
+open DiskCovering.N21.Lower.Classification.Capacity Capacity.ScalarPointCertificate
+open Energy.SupportCapacity.ScalarPointCertificate (reciprocal reciprocal_contains)
 
 def eta : ℚ := 1/8
 noncomputable def R (a : ℝ) : ℝ := ownerDistance a-1
@@ -56,10 +56,10 @@ def cosineBounds (c : Certificate) : Bounds :=
 def upper (c : Certificate) : ℚ := c.eUpper-eta*c.uLower
 
 def check (c : Certificate) : Bool :=
-  RationalTrig.checkSinTurn (c.reference/2) c.sinRef.lo c.sinRef.hi &&
-  RationalTrig.checkCosTurn (c.reference/2) c.cosRef.lo c.cosRef.hi &&
-  RationalTrig.checkCosTurn (c.eUpper/2) c.cosUpperE.lo c.cosUpperE.hi &&
-  RationalTrig.checkCosTurn (c.uLower/2) c.cosLowerU.lo c.cosLowerU.hi &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.reference/2) c.sinRef.lo c.sinRef.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn (c.reference/2) c.cosRef.lo c.cosRef.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn (c.eUpper/2) c.cosUpperE.lo c.cosUpperE.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn (c.uLower/2) c.cosLowerU.lo c.cosLowerU.hi &&
   decide (0 ≤ c.reference ∧ c.reference < 1/2 ∧ c.sinRef.hi < rationalU ∧
     CheckSqrt (radialRadicand c) c.rootRadial ∧
     1 < (rBounds c).lo ∧ 0 < (phaseDenominator c).lo ∧
@@ -96,7 +96,7 @@ theorem sound (c : Certificate) (hc : check c = true) : Facts c := by
       exact pointBounds_contains (rationalU^2)
     simpa only [radialRadicand,pow_two] using
       subBounds_contains hU (mulBounds_contains hsin hsin)
-  have hrootR := Interval.sqrt hroot hrad
+  have hrootR := Exact.Interval.sqrt hroot hrad
   have ht : Contains (radialBounds c) (ownerDistance (c.reference : ℝ)) := by
     have h := scaleBounds_contains (subBounds_contains hcos hrootR) rationalU⁻¹
     simpa [radialBounds,ownerDistance,rationalU,U,div_eq_mul_inv] using h
@@ -122,7 +122,7 @@ theorem sound (c : Certificate) (hc : check c = true) : Facts c := by
       (subBounds_contains (mulBounds_contains hr hr)
         (scaleBounds_contains (mulBounds_contains hr hphase) 2)) (pointBounds_contains 1)
     simpa [discriminantBounds,discriminant,pow_two,mul_assoc,mul_comm,mul_left_comm] using h
-  have hd := Interval.sqrt hdist hdisc
+  have hd := Exact.Interval.sqrt hdist hdisc
   have hratio : Contains (cosineBounds c) (cosine (c.reference : ℝ)) := by
     have h := mulBounds_contains (subBounds_contains hr hphase)
       (reciprocal_contains hdist0 hd)
@@ -178,5 +178,5 @@ theorem point_physical (c : Certificate) (hc : check c = true) :
       (reference_interior (lt_of_le_of_ne href0 (Ne.symm hz)) href1 hsU
         (sin_pi_contains c.reference c.sinRef hs).2)
 
-end DiskCovering.N21.Classification.B13EnvelopePoint
+end DiskCovering.N21.Lower.Classification.B13EnvelopePoint
 

@@ -18,21 +18,21 @@ no equality or harmonic condition on the real owner is assumed.
 Q uses the original convexly weighted near/far-anchor hypothesis and a
 checked concavity bracket on its own domain.
 -/
-namespace DiskCovering.N17.Classification.ActualPrice
+namespace DiskCovering.N17.Lower.Classification.ActualPrice
 
-open DirectCertificate
-open DiskCovering.SupportCapacity
+open DiskCovering.N17.Lower.Classification.DirectCertificate
+open DiskCovering.Energy.SupportCapacity
 
 namespace Concavity
 
-abbrev Tangent := DiskCovering.SupportCapacity.TangentCertificate.Certificate
+abbrev Tangent := DiskCovering.Energy.SupportCapacity.TangentCertificate.Certificate
 
 def basicKind : PriceKind → BasicKind
   | .g => .G
   | .f | .q => .F
 
-theorem basicKind_admissible (k : PriceKind) : ThirdRadius.Admissible (basicKind k) := by
-  cases k <;> simp [basicKind,ThirdRadius.Admissible]
+theorem basicKind_admissible (k : PriceKind) : DiskCovering.Energy.SupportCapacity.ThirdRadius.Admissible (basicKind k) := by
+  cases k <;> simp [basicKind,DiskCovering.Energy.SupportCapacity.ThirdRadius.Admissible]
 
 noncomputable section
 
@@ -84,8 +84,8 @@ theorem radialValue_le_capacity {kind : PriceKind} (hkind : kind ≠ .q)
     | f => exact howner
     | g => exact howner
     | q => exact (hkind rfl).elim
-  have hroot := ThirdRadius.owner_above_radial radius_pos radius_lt_third ha hquad
-  have hT := (ThirdRadius.radial_bounds radius_pos radius_lt_third ha).2.2.2.2
+  have hroot := DiskCovering.Energy.SupportCapacity.ThirdRadius.owner_above_radial radius_pos radius_lt_third ha hquad
+  have hT := (DiskCovering.Energy.SupportCapacity.ThirdRadius.radial_bounds radius_pos radius_lt_third ha).2.2.2.2
   have hU0 : (U:ℝ) ≠ 0 := radius_pos.ne'
   have hrootEq : outerRadius (U:ℝ) a = (U:ℝ)*radialT (U:ℝ) a := by
     unfold radialT
@@ -109,7 +109,7 @@ theorem radialValue_le_capacity {kind : PriceKind} (hkind : kind ≠ .q)
       field_simp [hU0,hdenF]
     rw [heq] at hrat
     have h := div_le_div_of_nonneg_right (Real.arcsin_le_arcsin hrat) Real.pi_pos.le
-    simpa [radialValue,basicKind,basicCapacity,profile,BasicKind.shift,BasicKind.span] using h
+    simpa [radialValue,basicKind,basicCapacity,profile,DiskCovering.Energy.SupportCapacity.BasicKind.shift,DiskCovering.Energy.SupportCapacity.BasicKind.span] using h
   | g =>
     have hrat := div_le_div_of_nonneg_left (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) radius_pos.le) hbase0 hroot
     have heq : 2*(U:ℝ)/outerRadius (U:ℝ) a = 2/radialT (U:ℝ) a := by
@@ -117,7 +117,7 @@ theorem radialValue_le_capacity {kind : PriceKind} (hkind : kind ≠ .q)
       field_simp [hU0,hdenG]
     rw [heq] at hrat
     have h := div_le_div_of_nonneg_right (Real.arcsin_le_arcsin hrat) Real.pi_pos.le
-    simpa [radialValue,basicKind,basicCapacity,profile,BasicKind.shift,BasicKind.span] using h
+    simpa [radialValue,basicKind,basicCapacity,profile,DiskCovering.Energy.SupportCapacity.BasicKind.shift,DiskCovering.Energy.SupportCapacity.BasicKind.span] using h
   | q => exact (hkind rfl).elim
 
 /-- Full continuous soundness for one original F/G price.  All data
@@ -125,7 +125,7 @@ identity fields are supplied by the finite actual-input checker below. -/
 theorem price_bound (p : Price) (d : Tangent) (hkind : p.kind ≠ .q)
     (hk : d.kind = basicKind p.kind) (hp : d.price = p.price)
     (hu : d.intercept = p.upper)
-    (hc : TangentCertificate.check U (193/2000) d = true)
+    (hc : DiskCovering.Energy.SupportCapacity.TangentCertificate.check U (193/2000) d = true)
     {a t : ℝ} (ha : 0 ≤ a ∧ a ≤ (domainEnd p.kind:ℝ))
     (ht : RadialConditions p.kind a t) :
     radialValue p.kind t+(p.price:ℝ)*a ≤ (p.upper:ℝ) := by
@@ -134,7 +134,7 @@ theorem price_bound (p : Price) (d : Tangent) (hkind : p.kind ≠ .q)
   have hcap : maxArc (U:ℝ) ≤ ((193/2000:ℚ):ℝ) := by
     norm_num
     exact physical_max_le_cap
-  have hcapacity := TangentCertificate.sound_third hc radius_lt_third
+  have hcapacity := DiskCovering.Energy.SupportCapacity.TangentCertificate.sound_third hc radius_lt_third
     (by rw [hk]; exact basicKind_admissible _) hcap hphys
   rw [hk,hp,hu] at hcapacity
   linarith
@@ -144,7 +144,7 @@ end Concavity
 
 /-- Checked brackets for Q and checked tangents for F/G. -/
 inductive PriceEvidence where
-  | bracket (p : Price) (d : RadialArcPrice.Certificate)
+  | bracket (p : Price) (d : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate)
   | tangent (p : Price) (d : Concavity.Tangent)
   deriving DecidableEq, Repr
 
@@ -154,11 +154,11 @@ def PriceEvidence.source : PriceEvidence → Price
 
 def PriceEvidence.check : PriceEvidence → Bool
   | .bracket p d =>
-    decide (p.kind = .q) && RadialArcPrice.check d U (3*U) (17/20) (domainEnd .q) p.price p.upper
+    decide (p.kind = .q) && DiskCovering.N17.Lower.Energy.RadialArcPrice.check d U (3*U) (17/20) (domainEnd .q) p.price p.upper
   | .tangent p d =>
     decide (p.kind ≠ .q ∧ d.kind = Concavity.basicKind p.kind ∧
       d.price = p.price ∧ d.intercept = p.upper ∧ p.reference = some d.anchor) &&
-      TangentCertificate.check U (193/2000) d
+      DiskCovering.Energy.SupportCapacity.TangentCertificate.check U (193/2000) d
 
 theorem PriceEvidence.sound (d : PriceEvidence) (hc : d.check = true)
     {a t : ℝ} (ha : 0 ≤ a ∧ a ≤ (domainEnd d.source.kind:ℝ))
@@ -170,13 +170,13 @@ theorem PriceEvidence.sound (d : PriceEvidence) (hc : d.check = true)
     have hkind : p.kind = .q := of_decide_eq_true hk
     simp only [PriceEvidence.source] at ha ht ⊢
     rw [hkind] at ha ht ⊢
-    have hw : RadialArcPrice.Weighted (U:ℝ) ((3*U:ℚ):ℝ) a t := by
+    have hw : DiskCovering.N17.Lower.Energy.RadialArcPrice.Weighted (U:ℝ) ((3*U:ℚ):ℝ) a t := by
       intro w hw₀ hw₁
       have h := ht w hw₀ hw₁
       simp only [weightedNormSq] at h
       push_cast
       linear_combination h
-    exact RadialArcPrice.sound hd ha.2 hw
+    exact DiskCovering.N17.Lower.Energy.RadialArcPrice.sound hd ha.2 hw
   | tangent p d =>
     obtain ⟨hb,hd⟩ := Bool.and_eq_true_iff.mp hc
     have hb' : p.kind ≠ .q ∧ d.kind = Concavity.basicKind p.kind ∧
@@ -184,4 +184,4 @@ theorem PriceEvidence.sound (d : PriceEvidence) (hc : d.check = true)
       of_decide_eq_true hb
     exact Concavity.price_bound p d hb'.1 hb'.2.1 hb'.2.2.1 hb'.2.2.2.1 hd ha ht
 
-end DiskCovering.N17.Classification.ActualPrice
+end DiskCovering.N17.Lower.Classification.ActualPrice

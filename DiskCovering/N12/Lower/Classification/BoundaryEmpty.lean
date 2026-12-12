@@ -8,9 +8,9 @@ public import DiskCovering.N12.Lower.Classification.BoundaryLabels
 two extreme root-face cases no face or interior label survives on that
 side; this is proved from the original connected links and incidence one. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.FiniteGraphDeletion DiskCovering.FiniteLinkEuler
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -89,7 +89,7 @@ theorem endpoint_ne_vertex (side : Bool) : r.endpoint side ≠ r.vertex :=
 theorem endpoint_lt (side : Bool) : (r.endpoint side).val < B := by
   have hB := D.boundary_ge_three
   cases side <;> dsimp [endpoint,endpointAtVertex,leftAtVertex,rightAtVertex,
-    LegalDisk.rootLeft,LegalDisk.rootRight] <;> omega
+    DiskCovering.N12.Lower.Classification.LegalDisk.rootLeft,DiskCovering.N12.Lower.Classification.LegalDisk.rootRight] <;> omega
 
 theorem endpoint_contains (side : Bool) : containsVertex fs r.face (r.endpoint side).val := by
   cases side
@@ -334,4 +334,4 @@ theorem right_empty_card (hk : r.vertex.val=B-2) : I-r.interiorPartition.card=0 
 
 end BoundaryRoot
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

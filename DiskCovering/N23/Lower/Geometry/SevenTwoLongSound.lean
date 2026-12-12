@@ -11,9 +11,10 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPort
 /-! Soundness of the twelve fixed seven-root fan prices. The original
 two endpoint arcs, one fan span, one internal arc sum and original root
 phases are retained in the common local resource identity. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongCertificate
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate
+open Root (U)
 
-open UnitDiskVoronoi SupportCapacity DiskCovering.Interval SharedEarShadow
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.SharedEarShadow
 open scoped BigOperators
 noncomputable section
 
@@ -28,12 +29,12 @@ theorem angle_bound {d : Certificate} (h : check d = true) {s : ℝ}
       simpa only [Rat.cast_div,Rat.cast_one,Rat.cast_ofNat] using congrArg (fun x : ℚ => (x : ℝ)) he
     rw [he']
     exact (div_le_iff₀ Real.pi_pos).mpr (by linarith only [Real.arcsin_le_pi_div_two (1/s)])
-  · have hlo : (1 : ℝ) ≤ d.radius.lower := by exact_mod_cast (FanBandCertificate.facts hr).1
+  · have hlo : (1 : ℝ) ≤ d.radius.lower := by exact_mod_cast (DiskCovering.N23.Lower.Geometry.FanBandCertificate.facts hr).1
     have hlt : 1/((d.radius.lower : ℚ) : ℝ) < (d.angleSine.lo : ℝ) := by
       simpa only [Rat.cast_div,Rat.cast_one] using (Rat.cast_lt (K:=ℝ)).mpr hg
     have hinv := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1)
       (show (0 : ℝ) < d.radius.lower by linarith only [hlo]) hl
-    have hsin := TangentCertificate.checkSinPi_sound ha
+    have hsin := Energy.SupportCapacity.TangentCertificate.checkSinPi_sound ha
     have hh := Real.arcsin_le_arcsin ((hinv.trans hlt.le).trans hsin.1)
     have ha0 : (0 : ℝ) ≤ d.angle := by exact_mod_cast ha₀
     have ha1 : (d.angle : ℝ) ≤ 1/2 := by
@@ -54,9 +55,9 @@ theorem normal_bound {d : Certificate} (h : check d = true) (hk : d.kind ≠ .T)
     ⟨by exact_mod_cast hθ₀.le,by exact_mod_cast hθ₁⟩
   have hbalance : (d.theta : ℝ)*(d.normal.eta : ℝ)*(d.radius.ratio : ℝ)+1-d.theta =
       (eta : ℝ)*(d.radius.ratio : ℝ) := by exact_mod_cast hN.2.1
-  have hnet := NormalFanPhase.interpolated_net ha hp (EarPriceCertificate.eta_mem hn)
-    hθ (FanBandCertificate.ratio_gate hr).1 hbalance hview hratio
-  have he := EarPriceCertificate.envelope_sound hn CapEndpointEnvelope.maxArc_le_gapCap ha
+  have hnet := DiskCovering.N23.Lower.Geometry.NormalFanPhase.interpolated_net ha hp (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem hn)
+    hθ (DiskCovering.N23.Lower.Geometry.FanBandCertificate.ratio_gate hr).1 hbalance hview hratio
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound hn DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
   rw [hN.1] at he
   have hw := mul_le_mul_of_nonneg_left he hθ.1
   have hprice : (d.theta : ℝ)*(d.normal.price : ℝ) =
@@ -66,38 +67,38 @@ theorem normal_bound {d : Certificate} (h : check d = true) (hk : d.kind ≠ .T)
 
 theorem port_bound {d : Certificate} (h : check d = true) (hk : d.kind ≠ .N)
     {a p v : ℝ} (ha : a ∈ physicalDomain U) (hp : p ∈ Set.Icc (0 : ℝ) (1/2))
-    (hview : v ≤ SharedEarPhase.phasePort a p)
+    (hview : v ≤ DiskCovering.N23.Lower.Geometry.SharedEarPhase.phasePort a p)
     (hendpoint : d.kind = .M → v ≤ normal a/2+Real.sin (Real.pi*p)*(d.angle : ℝ)/4)
-    (htip : d.kind = .T → v ≤ SharedEarPhase.phasePort a p+((d.angle : ℝ)-normal a)/4) :
+    (htip : d.kind = .T → v ≤ DiskCovering.N23.Lower.Geometry.SharedEarPhase.phasePort a p+((d.angle : ℝ)-normal a)/4) :
     v-(eta : ℝ)*p/2+((arcPrice : ℝ)+(d.localPrice : ℝ))*a ≤ (d.port.bound : ℝ) := by
   rcases components h with ⟨hr,hn,hP,hA,hf⟩
   rcases hf with ⟨hk₀,hkI,hθ₀,hθ₁,ha₀,ha₁,hangle,hN,hport,hbudget⟩
   unfold PortShape at hport
   rw [ite_eq_right hk] at hport
   rcases hport with ⟨hη,hprice,hshape⟩
-  have hb := PortSecantCertificate.bound hP ha hp
+  have hb := DiskCovering.N23.Lower.Geometry.PortSecantCertificate.bound hP ha hp
   rw [hη,hprice] at hb
-  have hv : v ≤ PortSecantCertificate.shadow d.port a (Real.sin (Real.pi*p)) := by
+  have hv : v ≤ DiskCovering.N23.Lower.Geometry.PortSecantCertificate.shadow d.port a (Real.sin (Real.pi*p)) := by
     cases hrad : d.radialPort
     · simp only [hrad,Bool.false_eq_true,ite_false] at hshape
       rcases hshape with ⟨hc,hn,hconst,hs⟩
-      norm_num only [PortSecantCertificate.shadow,hc,hn,hconst,hs,
+      norm_num only [DiskCovering.N23.Lower.Geometry.PortSecantCertificate.shadow,hc,hn,hconst,hs,
         Rat.cast_one,Rat.cast_zero,one_mul,zero_mul,add_zero,
-        VariableShadow.value,SharedEarPhase.phasePort,normal,profile,basicCapacity,BasicKind.shift,BasicKind.span] at hview ⊢
+        DiskCovering.N23.Lower.Geometry.VariableShadow.value,DiskCovering.N23.Lower.Geometry.SharedEarPhase.phasePort,normal,profile,basicCapacity,Energy.SupportCapacity.BasicKind.shift,Energy.SupportCapacity.BasicKind.span] at hview ⊢
       exact hview
     · simp only [hrad] at hshape
       by_cases hM : d.kind = .M
       · rw [ite_eq_left hM] at hshape
         rcases hshape with ⟨hc,hn,hconst,hs⟩
         have hh := hendpoint hM
-        unfold PortSecantCertificate.shadow
+        unfold DiskCovering.N23.Lower.Geometry.PortSecantCertificate.shadow
         rw [hc,hn,hconst,hs]
         push_cast
-        change v ≤ (0*VariableShadow.value (1+Real.sin (Real.pi*p)) a+
-          2*VariableShadow.value 1 a)/4+0+((d.angle : ℝ)/4)*Real.sin (Real.pi*p)
+        change v ≤ (0*DiskCovering.N23.Lower.Geometry.VariableShadow.value (1+Real.sin (Real.pi*p)) a+
+          2*DiskCovering.N23.Lower.Geometry.VariableShadow.value 1 a)/4+0+((d.angle : ℝ)/4)*Real.sin (Real.pi*p)
         change v ≤ normal a/2+Real.sin (Real.pi*p)*(d.angle : ℝ)/4 at hh
-        norm_num only [normal,VariableShadow.value,profile,basicCapacity,BasicKind.shift,
-          BasicKind.span,Rat.cast_one] at hh ⊢
+        norm_num only [normal,DiskCovering.N23.Lower.Geometry.VariableShadow.value,profile,basicCapacity,Energy.SupportCapacity.BasicKind.shift,
+          Energy.SupportCapacity.BasicKind.span,Rat.cast_one] at hh ⊢
         nlinarith only [hh]
       · rw [ite_eq_right hM] at hshape
         have hT : d.kind = .T := by
@@ -107,12 +108,12 @@ theorem port_bound {d : Certificate} (h : check d = true) (hk : d.kind ≠ .N)
           · rfl
         rcases hshape with ⟨hc,hn,hconst,hs⟩
         have hh := htip hT
-        unfold PortSecantCertificate.shadow
+        unfold DiskCovering.N23.Lower.Geometry.PortSecantCertificate.shadow
         rw [hc,hn,hconst,hs]
         push_cast
         simp only [one_mul,zero_mul,add_zero]
-        unfold SharedEarPhase.phasePort at hh
-        change v ≤ (VariableShadow.value (1+Real.sin (Real.pi*p)) a+normal a)/4+
+        unfold DiskCovering.N23.Lower.Geometry.SharedEarPhase.phasePort at hh
+        change v ≤ (DiskCovering.N23.Lower.Geometry.VariableShadow.value (1+Real.sin (Real.pi*p)) a+normal a)/4+
           ((d.angle : ℝ)-normal a)/4 at hh
         nlinarith only [hh]
   push_cast at hb
@@ -159,4 +160,4 @@ theorem cluster_bound {ι : Type*} [DecidableEq ι] {d : Certificate}
   nlinarith only [hsum,hδ',hσ',hres,hcost]
 
 end
-end DiskCovering.N23.Geometry.SevenTwoLongCertificate
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate

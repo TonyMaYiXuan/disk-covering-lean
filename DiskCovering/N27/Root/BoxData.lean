@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.Exact.Interval.Interval
-public import DiskCovering.N27.Lower.Constants
+public import DiskCovering.N27.Root.Constants
 public import Mathlib.Data.Fin.VecNotation
 
 @[expose] public section
@@ -26,10 +26,10 @@ def boxRadiusQ : ℚ := (1 / 100000000000000000000000000000000000000000000000000
 
 noncomputable def center : Vector := fun i => (centerQ i : ℝ)
 
-def inputBounds (i : Fin 8) : Interval.Bounds :=
+def inputBounds (i : Fin 8) : Exact.Interval.Bounds :=
   ⟨centerQ i - boxRadiusQ, centerQ i + boxRadiusQ⟩
 
-def InBox (z : Vector) : Prop := ∀ i, Interval.Contains (inputBounds i) (z i)
+def InBox (z : Vector) : Prop := ∀ i, Exact.Interval.Contains (inputBounds i) (z i)
 
 theorem boxRadiusQ_pos : 0 < boxRadiusQ := by
   norm_num [boxRadiusQ]
@@ -38,7 +38,7 @@ theorem center_mem : InBox center := by
   intro i
   have hε : (0 : ℝ) ≤ (boxRadiusQ : ℝ) := by
     exact_mod_cast le_of_lt boxRadiusQ_pos
-  simp only [Interval.Contains, inputBounds, center, Rat.cast_sub, Rat.cast_add]
+  simp only [Exact.Interval.Contains, inputBounds, center, Rat.cast_sub, Rat.cast_add]
   constructor <;> linarith
 
 /-- Convenient coarse bounds derived from the actual dyadic box. -/

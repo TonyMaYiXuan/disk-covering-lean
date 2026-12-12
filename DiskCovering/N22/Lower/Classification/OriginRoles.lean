@@ -12,9 +12,11 @@ and the marked restrictions on its two physical support owners are derived
 from the same normalized covering.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length length_le_of_sq_le sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le closest_cell_exists)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -40,7 +42,7 @@ theorem originSite_length : length (D.center D.originSite) ≤ D.rho :=
 
 theorem originSite_not_owner : D.originSite ∉ D.boundaryOwners := by
   intro h
-  have hfar := TwoLayerBoundaryCount.boundary_center_far D.covering h
+  have hfar := Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering h
   linarith [D.originSite_length, D.rho_half]
 
 theorem originSite_interior : D.originSite ∈ D.interiorSites :=
@@ -128,7 +130,7 @@ def previousOwner (i : Fin C.cycle.length) : Fin D.B := (C.support (C.previous i
 def nextOwner (i : Fin C.cycle.length) : Fin D.B := (C.support i).owner
 
 theorem nextOwner_marked (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.originSite) :
-    Residual.ownerDistance (D.arc (C.nextOwner i)) ≤ 3 := by
+    DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.nextOwner i)) ≤ 3 := by
   let S := C.support i
   apply D.ownerDistance_le_three_of_origin_face S.owner S.outside D.originSite
   · rw [S.outside_eq]
@@ -138,7 +140,7 @@ theorem nextOwner_marked (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.origi
   · exact D.originSite_sq
 
 theorem previousOwner_marked (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.originSite) :
-    Residual.ownerDistance (D.arc (C.previousOwner i)) ≤ 3 := by
+    DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.previousOwner i)) ≤ 3 := by
   let S := C.support (C.previous i)
   apply D.ownerDistance_le_three_of_origin_face S.owner S.outside D.originSite
   · rw [S.outside_eq]
@@ -149,8 +151,8 @@ theorem previousOwner_marked (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.o
 
 theorem incident_owner_domains (i : Fin C.cycle.length)
     (hi : C.cycle.vertex i=D.originSite) :
-    Residual.capacityDomain .markedSingle (D.arc (C.previousOwner i)) ∧
-      Residual.capacityDomain .markedSingle (D.arc (C.nextOwner i)) := by
+    DiskCovering.N22.Lower.Residual.capacityDomain .markedSingle ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.previousOwner i)) ∧
+      DiskCovering.N22.Lower.Residual.capacityDomain .markedSingle ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.nextOwner i)) := by
   constructor
   · exact ⟨(D.physical_capacity_domain _).1, (D.physical_capacity_domain _).2,
       fun _ => C.previousOwner_marked i hi⟩
@@ -159,7 +161,7 @@ theorem incident_owner_domains (i : Fin C.cycle.length)
 
 theorem same_owner_double_domain (i : Fin C.cycle.length)
     (hi : C.cycle.vertex i=D.originSite) :
-    Residual.capacityDomain .markedDouble (D.arc (C.nextOwner i)) :=
+    DiskCovering.N22.Lower.Residual.capacityDomain .markedDouble ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.nextOwner i)) :=
   ⟨(D.physical_capacity_domain _).1, (D.physical_capacity_domain _).2,
     fun _ => C.nextOwner_marked i hi⟩
 
@@ -177,8 +179,8 @@ theorem same_incident_physical_owner_iff (i : Fin C.cycle.length) :
 
 theorem origin_cycle_roles :
     (∃ i : Fin C.cycle.length, C.cycle.vertex i=D.originSite ∧
-      Residual.ownerDistance (D.arc (C.previousOwner i)) ≤ 3 ∧
-      Residual.ownerDistance (D.arc (C.nextOwner i)) ≤ 3 ∧
+      DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.previousOwner i)) ≤ 3 ∧
+      DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.nextOwner i)) ≤ 3 ∧
       (C.previousOwner i=C.nextOwner i ∨ C.previousOwner i≠C.nextOwner i)) ∨
     (D.originSite ∉ C.cycleVertices ∧ C.cycle.length < D.I) := by
   classical
@@ -190,4 +192,4 @@ theorem origin_cycle_roles :
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

@@ -7,9 +7,11 @@ public import DiskCovering.N23.Lower.Classification.SharedShadowResource
 
 /-! Phase demand and arc resources on the same actual seven charges.
 No assignment of a cap endpoint to a charge is hidden by this interface. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -18,7 +20,7 @@ def phaseShadowValue (hz : ShellNeighbors D S) (η : ℝ) (a : Fin D.B → ℝ)
     (c : Charge D S) : ℝ :=
   match c with
   | .inl _ => pricedEnvelope .E U η (a (chargeOwner D S hz c))
-  | .inr _ => Geometry.SharedEarShadow.port (a (chargeOwner D S hz c))
+  | .inr _ => DiskCovering.N23.Lower.Geometry.SharedEarShadow.port (a (chargeOwner D S hz c))
 
 def phaseCorrection (η : ℝ) : ℝ :=
   (2-(Fintype.card (PatchFace D S) : ℝ)/2)*η+
@@ -64,4 +66,4 @@ theorem phase_resource_budget (hz : ShellNeighbors D S)
   nlinarith only [hd,hs,hr]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

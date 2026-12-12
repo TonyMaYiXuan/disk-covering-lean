@@ -13,10 +13,11 @@ The barycentric coordinates here refer to the three real center labels of
 the actual face; no supplied mesh or independently chosen rods occur.
 -/
 
-namespace DiskCovering.ActualFaceSupport
+namespace DiskCovering.Geometry.Basic.ActualFaceSupport
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
 open scoped BigOperators
-open DiskCovering.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -194,9 +195,9 @@ theorem origin_face_has_no_boundary_owner {budget : ℕ} {ρ : ℝ}
     rw [he]
     exact hrod
   have hcenter : sqDist (0, 0) (C.center i) ≤ 4 * ρ ^ 2 :=
-    TwoDiskFiveCycle.same_disk_sqDist_le hbase hrod'
+    Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hbase hrod'
   obtain ⟨q, hq, hcell⟩ : ∃ q, sqNorm q = 1 ∧ VoronoiCell C.center i q := by
-    simpa only [PreparedCover.boundaryOwners, unitBoundaryCells,
+    simpa only [DiskCovering.Geometry.Basic.PreparedCover.boundaryOwners, unitBoundaryCells,
       Finset.mem_filter, Finset.mem_univ, true_and] using hboundary
   have hqrod := cell_distance_le C.cover hcell
   have hρ0 := C.cover.1
@@ -218,4 +219,4 @@ theorem origin_face_has_no_boundary_owner {budget : ℕ} {ρ : ℝ}
   linarith
 
 end
-end DiskCovering.ActualFaceSupport
+end DiskCovering.Geometry.Basic.ActualFaceSupport

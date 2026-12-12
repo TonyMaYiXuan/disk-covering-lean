@@ -8,7 +8,8 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityTangentCertific
 /-! A price-free strict wheel criterion and exact certificates for its
 equalizing price. The finite check concerns one genuine stationary point;
 the full-domain resource theorem is supplied by SupportCapacityEnvelope. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.N25.Lower.Energy.SupportCapacity
+open DiskCovering.Energy.SupportCapacity (E Eden angularCapacity angularFirst chordCapacity chordCapacity_resource_bound criticalPrice maxArc nonneg_le_of_sq_le outerRadius physicalDomain radialM radialM_facts radialRoot radialT radial_bounds radius_lt_one)
 
 open scoped BigOperators
 
@@ -75,7 +76,7 @@ end
 
 namespace WheelCertificate
 
-open DiskCovering.Interval
+open Exact.Interval
 
 structure Certificate where
   size : ℕ
@@ -119,9 +120,9 @@ instance (r : ℚ) (d : Certificate) : Decidable (Facts r d) := by
   infer_instance
 
 def check (r : ℚ) (d : Certificate) : Bool :=
-  ((decide (Facts r d) && TangentCertificate.checkSinPi d.anchor d.sinAnchor) &&
-    TangentCertificate.checkCosPi d.anchor d.cosAnchor) &&
-      TangentCertificate.checkCosPi (chord d) d.cosChord
+  ((decide (Facts r d) && DiskCovering.Energy.SupportCapacity.TangentCertificate.checkSinPi d.anchor d.sinAnchor) &&
+    DiskCovering.Energy.SupportCapacity.TangentCertificate.checkCosPi d.anchor d.cosAnchor) &&
+      DiskCovering.Energy.SupportCapacity.TangentCertificate.checkCosPi (chord d) d.cosChord
 
 theorem check_facts {r : ℚ} {d : Certificate} (h : check r d=true) : Facts r d := by
   unfold check at h
@@ -137,7 +138,7 @@ theorem anchor_mem {r : ℚ} {d : Certificate} (h : check r d=true)
   have hc := h
   unfold check at hc
   simp only [Bool.and_eq_true] at hc
-  have hs := TangentCertificate.checkSinPi_sound hc.1.1.2
+  have hs := DiskCovering.Energy.SupportCapacity.TangentCertificate.checkSinPi_sound hc.1.1.2
   have haR1 : (d.anchor : ℝ) ≤ 1/2 := by
     have haR : (d.anchor : ℝ) ≤ ((1/2 : ℚ) : ℝ) := by exact_mod_cast ha1
     norm_num at haR ⊢
@@ -151,12 +152,12 @@ theorem radial_contains {r : ℚ} {d : Certificate} (h : check r d=true) :
   have hc := h
   unfold check at hc
   simp only [Bool.and_eq_true] at hc
-  have hs := TangentCertificate.checkSinPi_sound hc.1.1.2
-  have hcos := TangentCertificate.checkCosPi_sound hc.1.2
+  have hs := DiskCovering.Energy.SupportCapacity.TangentCertificate.checkSinPi_sound hc.1.1.2
+  have hcos := DiskCovering.Energy.SupportCapacity.TangentCertificate.checkCosPi_sound hc.1.2
   have harg := subBounds_contains (pointBounds_contains (r^2))
     (nonnegativePowBounds_contains hs0 hs 2)
   have hv : Contains d.root (radialRoot r d.anchor) := by
-    apply Interval.sqrt hroot
+    apply Exact.Interval.sqrt hroot
     simpa [radicand,radialRoot] using harg
   have ht := scaleBounds_contains (subBounds_contains hcos hv) r⁻¹
   simpa [radial,radialT,outerRadius,div_eq_mul_inv] using ht
@@ -170,7 +171,7 @@ theorem chord_contains {r : ℚ} {d : Certificate} (h : check r d=true) :
   have hc := h
   unfold check at hc
   simp only [Bool.and_eq_true] at hc
-  simpa [chord] using TangentCertificate.checkCosPi_sound hc.2
+  simpa [chord] using DiskCovering.Energy.SupportCapacity.TangentCertificate.checkCosPi_sound hc.2
 
 theorem price_contains {r : ℚ} {d : Certificate} (h : check r d=true) :
     Contains (price r d) (angularFirst .E (radialT r d.anchor) (2/(d.size : ℝ))) := by
@@ -267,4 +268,4 @@ theorem sound {r : ℚ} {d : Certificate} (h : check r d=true)
 
 end
 end WheelCertificate
-end DiskCovering.SupportCapacity
+end DiskCovering.N25.Lower.Energy.SupportCapacity

@@ -13,7 +13,8 @@ and the same family of unit points.  The inequality is a sum-of-squares
 identity, not an eigenvalue or numerical semidefiniteness test.
 -/
 
-namespace DiskCovering.Energy.BoundaryGram
+namespace DiskCovering.Energy.Graph.BoundaryGram
+open Geometry.Basic (sqNorm sqNorm_nonneg)
 
 open scoped BigOperators
 
@@ -122,4 +123,4 @@ theorem corrected_response_lower {K : Type*} [Fintype K]
 
 end
 
-end DiskCovering.Energy.BoundaryGram
+end DiskCovering.Energy.Graph.BoundaryGram

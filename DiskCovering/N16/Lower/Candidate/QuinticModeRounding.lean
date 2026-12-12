@@ -14,30 +14,30 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticModeApproxIndexed
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticModeRounding
+namespace DiskCovering.N16.Lower.Candidate.QuinticModeRounding
 
 open DiskCovering.N16.Root
 
 noncomputable section
 
 open scoped BigOperators
-open DiskCovering.N16.Candidate.QuinticAnalysisInterface
-open DiskCovering.N16.Candidate.QuinticBernsteinBinding
-open DiskCovering.N16.Candidate.QuinticCoefficientFast
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticFourierCompleteBinding
-open DiskCovering.N16.Candidate.QuinticFourierBinding
-open DiskCovering.N16.Candidate.QuinticModeApproxIndexed
-open DiskCovering.N16.Candidate.QuinticModePolar
-open DiskCovering.N16.Candidate.QuinticPhaseSemantics
-open DiskCovering.N16.Candidate.QuinticPolarPrelude
-open DiskCovering.N16.Candidate.QuinticRemainder
-open DiskCovering.N16.Candidate.QuinticSemantics
-open DiskCovering.N16.Candidate.QuinticTableError
-open DiskCovering.N16.Candidate.QuinticTableSemantics
-open DiskCovering.N16.Candidate.QuinticTableEnvelope
-open DiskCovering.QuinticSimplex
-open DiskCovering.RationalTrig
+open DiskCovering.N16.Lower.Candidate.QuinticAnalysisInterface
+open DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticFourierCompleteBinding
+open DiskCovering.N16.Lower.Candidate.QuinticFourierBinding
+open DiskCovering.N16.Lower.Candidate.QuinticModeApproxIndexed
+open DiskCovering.N16.Lower.Candidate.QuinticModePolar
+open DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticPolarPrelude
+open DiskCovering.N16.Lower.Candidate.QuinticRemainder
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticTableError
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticTableEnvelope
+open Energy.Simplex.QuinticSimplex
+open Exact.Interval.RationalTrig
 
 abbrev ModeIndex := Fin 2278
 
@@ -46,8 +46,8 @@ def materializedCoefficientNumerators : Array Int :=
 
 def materializedFastCoefficient (m : ModeIndex) : ℚ :=
   (materializedCoefficientNumerators[m.val]! : ℚ) /
-    (20 * (Candidate.IntegerInput.target : ℚ) *
-      (Candidate.IntegerCertificate.scaleNat : ℚ)^4)
+    (20 * (DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) *
+      (DiskCovering.N16.Lower.Candidate.IntegerCertificate.scaleNat : ℚ)^4)
 
 theorem materializedFastCoefficient_eq (m : ModeIndex) :
     materializedFastCoefficient m = fastCoefficient m := by
@@ -67,7 +67,7 @@ def modeSinTaylorResidual (m : ModeIndex) : ℚ := |modeSinTaylorValue m|
 
 def modeCoefficientErrorRat (m : ModeIndex) : ℚ :=
   modeCosTaylorResidual m + modeSinTaylorResidual m +
-    |materializedFastCoefficient m| * DiskCovering.RationalTrig.radianError
+    |materializedFastCoefficient m| * Exact.Interval.RationalTrig.radianError
 
 def modeCoefficientErrorReal (m : ModeIndex) : ℝ :=
   (modeCoefficientErrorRat m : ℝ)
@@ -120,8 +120,8 @@ theorem mode_vertex_radius_lower (m : ModeIndex) :
   calc
     (surplusLower : ℝ) * ((modes m).radius.val : ℝ) / 2 =
         (surplusLower : ℝ) * (((modes m).radius.val : ℝ) / 2) := by ring
-    _ ≤ Candidate.simplexSurplus * (((modes m).radius.val : ℝ) / 2) := hmul
-    _ = Candidate.simplexSurplus * ((modes m).radius.val : ℝ) / 2 := by ring
+    _ ≤ DiskCovering.N16.Lower.Candidate.simplexSurplus * (((modes m).radius.val : ℝ) / 2) := hmul
+    _ = DiskCovering.N16.Lower.Candidate.simplexSurplus * ((modes m).radius.val : ℝ) / 2 := by ring
 
 theorem plus_minus_le_five (s : Fin 5 → Int)
     (hs : ∀ i, s i = -1 ∨ s i = 0 ∨ s i = 1) :
@@ -174,7 +174,7 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
   have hs := sinRadian_enclosed (modePhase m)
     (by exact_mod_cast mode_phase_range m)
   have hcerr : |Real.cos (modePhase m) - (cosTaylor (modePhase m) : ℝ)| ≤
-      (DiskCovering.RationalTrig.radianError : ℝ) := by
+      (Exact.Interval.RationalTrig.radianError : ℝ) := by
     rw [abs_le]
     constructor
     · have h := hc.1
@@ -186,7 +186,7 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
       push_cast at h
       linarith
   have hserr : |Real.sin (modePhase m) - (sinTaylor (modePhase m) : ℝ)| ≤
-      (DiskCovering.RationalTrig.radianError : ℝ) := by
+      (Exact.Interval.RationalTrig.radianError : ℝ) := by
     rw [abs_le]
     constructor
     · have h := hs.1
@@ -206,7 +206,7 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
   have hcosErr :
       |(materializedFastCoefficient m : ℝ) * (modeParitySign m : ℝ) *
           (Real.cos (modePhase m) - (cosTaylor (modePhase m) : ℝ))| ≤
-        |(materializedFastCoefficient m : ℝ)| * (DiskCovering.RationalTrig.radianError : ℝ) := by
+        |(materializedFastCoefficient m : ℝ)| * (Exact.Interval.RationalTrig.radianError : ℝ) := by
     rw [abs_mul, abs_mul, hsign]
     calc
       |(materializedFastCoefficient m : ℝ)| * 1 *
@@ -214,12 +214,12 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
         |(materializedFastCoefficient m : ℝ)| *
           |Real.cos (modePhase m) - (cosTaylor (modePhase m) : ℝ)| := by ring
       _ ≤ |(materializedFastCoefficient m : ℝ)| *
-          (DiskCovering.RationalTrig.radianError : ℝ) :=
+          (Exact.Interval.RationalTrig.radianError : ℝ) :=
         mul_le_mul_of_nonneg_left hcerr (abs_nonneg _)
   have hsinErr :
       |(materializedFastCoefficient m : ℝ) * (modeParitySign m : ℝ) *
           (Real.sin (modePhase m) - (sinTaylor (modePhase m) : ℝ))| ≤
-        |(materializedFastCoefficient m : ℝ)| * (DiskCovering.RationalTrig.radianError : ℝ) := by
+        |(materializedFastCoefficient m : ℝ)| * (Exact.Interval.RationalTrig.radianError : ℝ) := by
     rw [abs_mul, abs_mul, hsign]
     calc
       |(materializedFastCoefficient m : ℝ)| * 1 *
@@ -227,7 +227,7 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
         |(materializedFastCoefficient m : ℝ)| *
           |Real.sin (modePhase m) - (sinTaylor (modePhase m) : ℝ)| := by ring
       _ ≤ |(materializedFastCoefficient m : ℝ)| *
-          (DiskCovering.RationalTrig.radianError : ℝ) :=
+          (Exact.Interval.RationalTrig.radianError : ℝ) :=
         mul_le_mul_of_nonneg_left hserr (abs_nonneg _)
   have hcosId :
       ((modes m).u : ℝ) / (modeCoefficientScale : ℝ) +
@@ -277,7 +277,7 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
               exact abs_add_le _ _
       _ ≤ (modeCosTaylorResidual m : ℝ) +
           |(materializedFastCoefficient m : ℝ)| *
-            (DiskCovering.RationalTrig.radianError : ℝ) :=
+            (Exact.Interval.RationalTrig.radianError : ℝ) :=
         add_le_add hcosResidual hcosErr
       _ ≤ modeCoefficientErrorReal m := by
         dsimp [modeCoefficientErrorReal, modeCoefficientErrorRat]
@@ -285,8 +285,8 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
         have hnonneg : 0 ≤ (modeSinTaylorResidual m : ℝ) := by
           exact_mod_cast (abs_nonneg (modeSinTaylorValue m))
         have htail : 0 ≤ |(materializedFastCoefficient m : ℝ)| *
-            (DiskCovering.RationalTrig.radianError : ℝ) :=
-          mul_nonneg (abs_nonneg _) (by norm_num [DiskCovering.RationalTrig.radianError])
+            (Exact.Interval.RationalTrig.radianError : ℝ) :=
+          mul_nonneg (abs_nonneg _) (by norm_num [Exact.Interval.RationalTrig.radianError])
         have habs : ((|materializedFastCoefficient m| : ℚ) : ℝ) =
             |(materializedFastCoefficient m : ℝ)| := by norm_num
         rw [← habs]
@@ -305,7 +305,7 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
                     (Real.sin (modePhase m) - (sinTaylor (modePhase m) : ℝ)))))
       _ ≤ (modeSinTaylorResidual m : ℝ) +
           |(materializedFastCoefficient m : ℝ)| *
-            (DiskCovering.RationalTrig.radianError : ℝ) :=
+            (Exact.Interval.RationalTrig.radianError : ℝ) :=
         add_le_add hsinResidual hsinErr
       _ ≤ modeCoefficientErrorReal m := by
         dsimp [modeCoefficientErrorReal, modeCoefficientErrorRat]
@@ -313,8 +313,8 @@ private theorem mode_cos_sin_residual_bounds (m : ModeIndex) :
         have hnonneg : 0 ≤ (modeCosTaylorResidual m : ℝ) := by
           exact_mod_cast (abs_nonneg (modeCosTaylorValue m))
         have htail : 0 ≤ |(materializedFastCoefficient m : ℝ)| *
-            (DiskCovering.RationalTrig.radianError : ℝ) :=
-          mul_nonneg (abs_nonneg _) (by norm_num [DiskCovering.RationalTrig.radianError])
+            (Exact.Interval.RationalTrig.radianError : ℝ) :=
+          mul_nonneg (abs_nonneg _) (by norm_num [Exact.Interval.RationalTrig.radianError])
         have habs : ((|materializedFastCoefficient m| : ℚ) : ℝ) =
             |(materializedFastCoefficient m : ℝ)| := by norm_num
         rw [← habs]
@@ -327,23 +327,23 @@ theorem mode_vertex_radius_upper (m : ModeIndex) :
   have hrad : 0 ≤ modeRadius m := by
     rw [mode_radius_eq_data]
     positivity
-  have hsR : Candidate.simplexSurplus ≤ (surplusUpper : ℝ) := hs
+  have hsR : DiskCovering.N16.Lower.Candidate.simplexSurplus ≤ (surplusUpper : ℝ) := hs
   have hrR : 0 ≤ ((modes m).radius.val : ℝ) := Nat.cast_nonneg _
-  change Candidate.simplexSurplus * modeRadius m / 2 ≤
+  change DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2 ≤
     (surplusUpper : ℝ) * ((modes m).radius.val : ℝ) / 2
   rw [mode_radius_eq_data]
   have hhalf : 0 ≤ ((modes m).radius.val : ℝ) / 2 :=
     div_nonneg hrR (by norm_num)
   have hmul := mul_le_mul_of_nonneg_right hsR hhalf
   calc
-    Candidate.simplexSurplus * ((modes m).radius.val : ℝ) / 2 =
-        Candidate.simplexSurplus * (((modes m).radius.val : ℝ) / 2) := by ring
+    DiskCovering.N16.Lower.Candidate.simplexSurplus * ((modes m).radius.val : ℝ) / 2 =
+        DiskCovering.N16.Lower.Candidate.simplexSurplus * (((modes m).radius.val : ℝ) / 2) := by ring
     _ ≤ (surplusUpper : ℝ) * (((modes m).radius.val : ℝ) / 2) := hmul
     _ = (surplusUpper : ℝ) * ((modes m).radius.val : ℝ) / 2 := by ring
 
 theorem remainder_goal : RemainderGoal := by
   intro m
-  have hs0 : 0 ≤ Candidate.simplexSurplus := by
+  have hs0 : 0 ≤ DiskCovering.N16.Lower.Candidate.simplexSurplus := by
     have hq : (0 : ℝ) ≤ (surplusLower : ℝ) := by
       exact_mod_cast surplus_lower_nonneg
     linarith [surplus_bounds.1]
@@ -458,7 +458,7 @@ theorem mode_rounding_goal : ModeRoundingGoal modeRoundingDelta := by
     have hrat : 0 ≤ modeCoefficientErrorRat m := by
       dsimp [modeCoefficientErrorRat]
       exact add_nonneg (add_nonneg (abs_nonneg _) (abs_nonneg _))
-        (mul_nonneg (abs_nonneg _) (by norm_num [DiskCovering.RationalTrig.radianError]))
+        (mul_nonneg (abs_nonneg _) (by norm_num [Exact.Interval.RationalTrig.radianError]))
     exact_mod_cast hrat
   have hA0 : 0 ≤ A := abs_nonneg _
   have hrounded : (roundedMode m i j k l q : ℝ) = U * CT + V * ST := by
@@ -489,10 +489,10 @@ theorem mode_rounding_goal : ModeRoundingGoal modeRoundingDelta := by
         (-modeAmplitude m * Real.sin (modePhase m) / 120) i j k l q =
       modeAmplitude m * Real.cos (modePhase m) *
           tablePolynomial (modes m).radius (tableP b (modes m))
-            (tableQ b (modes m)) 0 (Candidate.simplexSurplus * modeRadius m / 2) -
+            (tableQ b (modes m)) 0 (DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2) -
         modeAmplitude m * Real.sin (modePhase m) *
           tablePolynomial (modes m).radius (tableP b (modes m))
-            (tableQ b (modes m)) 1 (Candidate.simplexSurplus * modeRadius m / 2)
+            (tableQ b (modes m)) 1 (DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2)
       at hpolar0
     rw [hp, hq] at hpolar0
     simpa [PC, PS, vertexRadius] using hpolar0
@@ -542,4 +542,4 @@ theorem curvatureBudgetCheck_true : curvatureBudgetCheck = true := by
   native_decide
 
 end
-end DiskCovering.N16.Candidate.QuinticModeRounding
+end DiskCovering.N16.Lower.Candidate.QuinticModeRounding

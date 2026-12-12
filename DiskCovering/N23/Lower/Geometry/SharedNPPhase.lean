@@ -13,10 +13,12 @@ public import DiskCovering.Geometry.Radial.RadialCapCore
 give the seven-root N/P packet. A near shared point uses their original
 midpoint lens; a far shared point strengthens the chord-splitting radius.
 The same true root chord phase supplies both split aperture losses. -/
-namespace DiskCovering.N23.Geometry.SharedNPPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedNPPhase
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry VectorAngle
-open SharedEarShadow
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Basic.VectorAngle
+open DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 def eta : ℝ := 123/1000
@@ -24,17 +26,17 @@ def loss : ℝ := 63/1000
 def lensSpan : ℝ := 16403123749/12500000000
 def shift (close : Bool) : ℝ := if close then 0 else 1/10
 def near (close : Bool) (z : ℝ) : ℝ :=
-  if close then VariableShadow.value lensSpan z else basicCapacity .G U z
+  if close then DiskCovering.N23.Lower.Geometry.VariableShadow.value lensSpan z else basicCapacity .G U z
 def packet (close : Bool) (z b : ℝ) : ℝ :=
   pricedEnvelope .E U (2*eta) z/2+near close z/2+
-    SharedEarJoint.value (3/2-shift close/2) z b/2+normal b/4
+    DiskCovering.N23.Lower.Geometry.SharedEarJoint.value (3/2-shift close/2) z b/2+normal b/4
 
 theorem loss_lower {σ l : ℝ} (hσ : 1<σ) (hl : 2<l) (hsum : σ+l<97/20) :
     loss ≤ (2*Real.arcsin (3/(σ+l))-Real.arcsin (1/l))/(4*Real.pi) := by
-  have hs := SupportCapacity.TangentCertificate.checkSinPi_sound SharedNPPhaseCheck.loss_sine_checked
+  have hs := Energy.SupportCapacity.TangentCertificate.checkSinPi_sound DiskCovering.N23.Lower.Geometry.SharedNPPhaseCheck.loss_sine_checked
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hs
-  have hgate : (SharedNPPhaseData.lossSine.hi : ℝ)<60/97 := by
-    have hcast := (Rat.cast_lt (K:=ℝ)).mpr SharedNPPhaseCheck.loss_sine_gate
+  have hgate : (DiskCovering.N23.Lower.Geometry.SharedNPPhaseData.lossSine.hi : ℝ)<60/97 := by
+    have hcast := (Rat.cast_lt (K:=ℝ)).mpr DiskCovering.N23.Lower.Geometry.SharedNPPhaseCheck.loss_sine_gate
     norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_zero, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_add, Rat.cast_sub, Rat.cast_pow] at hcast ⊢
     exact hcast
   have hsum0 : 0<σ+l := by linarith only [hσ,hl]
@@ -117,7 +119,7 @@ theorem chord_split_closed {A B : Point} {p q : ℝ}
     (hAB : edgeLength A B≤p+q) :
     angle A B≤Real.arcsin (p/length A)+Real.arcsin (q/length B) := by
   by_cases hpos : 0<p+q
-  · exact SharedEarCone.chord_split_angle hp hq hpos hA hB hAB
+  · exact DiskCovering.N23.Lower.Geometry.SharedEarCone.chord_split_angle hp hq hpos hA hB hAB
   have hp0 : p=0 := by linarith only [hp,hq,hpos]
   have hq0 : q=0 := by linarith only [hp,hq,hpos]
   have hlen : edgeLength A B=0 := by
@@ -129,7 +131,7 @@ theorem chord_split_closed {A B : Point} {p q : ℝ}
     change edgeLength A B ^ 2 = 0
     rw [hlen]
     norm_num
-  have he := (RadialCapCore.sqDist_eq_zero_iff A B).mp hsq
+  have he := (DiskCovering.Geometry.Radial.RadialCapCore.sqDist_eq_zero_iff A B).mp hsq
   have hB0 : 0<length B := by simpa only [hq0] using hB
   have hdot : dot B B=length B*length B := by
     have hh := length_sq B
@@ -159,8 +161,8 @@ theorem aperture_loss {σ l u : ℝ} (hσ : 1<σ) (_hσ₂ : σ<2) (hl : 2<l)
     ⟨(div_pos (by norm_num) hd0).le,(div_le_one hd0).mpr hd.le⟩
   have hν : 1/l∈Set.Icc (0 : ℝ) 1 :=
     ⟨(div_pos (by norm_num) hl0).le,(div_le_one hl0).mpr (by linarith only [hl])⟩
-  have h₀ := SharedEarPhase.arcsin_mix (show (0 : ℝ)∈Set.Icc 0 1 by norm_num) hχ hu
-  have h₁ := SharedEarPhase.arcsin_mix hν hχ hu
+  have h₀ := DiskCovering.N23.Lower.Geometry.SharedEarPhase.arcsin_mix (show (0 : ℝ)∈Set.Icc 0 1 by norm_num) hχ hu
+  have h₁ := DiskCovering.N23.Lower.Geometry.SharedEarPhase.arcsin_mix hν hχ hu
   simp only [mul_zero,zero_add,Real.arcsin_zero] at h₀
   have he₀ : u*p/σ=u*(3/(σ+l)) := by
     dsimp only [p]
@@ -181,8 +183,8 @@ theorem two_paths {O Y S H B W : Point} {r p q dS dB v w : ℝ}
     (hWH : sqDist W H≤r^2) (hWB : sqDist W B≤r^2)
     (hSB : edgeLength S B≤p+q) (hYS : viewShare Y S≤v)
     (hYH : angle Y H≤2*Real.pi*w)
-    (hear : SignedAngle.turn S H+SignedAngle.turn H B=SignedAngle.turn S B) :
-    |SignedAngle.turn Y S+SignedAngle.turn S B| ≤
+    (hear : DiskCovering.Geometry.Basic.SignedAngle.turn S H+DiskCovering.Geometry.Basic.SignedAngle.turn H B=DiskCovering.Geometry.Basic.SignedAngle.turn S B) :
+    |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤
       v/2+w/2+(Real.arcsin (p/dS)+Real.arcsin ((r+q)/dB)+Real.arcsin (r/dB))/(4*Real.pi) := by
   have hpi : 0<2*Real.pi := by positivity
   have hS0 : 0<dS := by linarith only [hp,hdS]
@@ -190,27 +192,27 @@ theorem two_paths {O Y S H B W : Point} {r p q dS dB v w : ℝ}
   have hBq : q<length B := by linarith only [hBnear,hW,hdB]
   have hchord := chord_split_closed hp hq (hdS.trans_le hS) hBq hSB
   have hratioS := Real.arcsin_le_arcsin (div_le_div_of_nonneg_left hp hS0 hS)
-  have hfirst := abs_add_le (SignedAngle.turn Y S) (SignedAngle.turn S B)
-  rw [SignedAngle.abs_turn,SignedAngle.abs_turn] at hfirst
-  have hfirst' : |SignedAngle.turn Y S+SignedAngle.turn S B|≤v+angle S B/(2*Real.pi) :=
+  have hfirst := abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn Y S) (DiskCovering.Geometry.Basic.SignedAngle.turn S B)
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn] at hfirst
+  have hfirst' : |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B|≤v+angle S B/(2*Real.pi) :=
     hfirst.trans (add_le_add_left hYS _)
   have hfirst'' := (le_div_iff₀ hpi).mp (show
-    |SignedAngle.turn Y S+SignedAngle.turn S B|≤(2*Real.pi*v+angle S B)/(2*Real.pi) by
+    |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B|≤(2*Real.pi*v+angle S B)/(2*Real.pi) by
       convert hfirst' using 1; field_simp [Real.pi_ne_zero])
-  have hturn := SharedEarCone.merge_turns (show 0≤2*r by positivity) hO hOY hOS hOH
-  have hmerged : SignedAngle.turn Y S+SignedAngle.turn S B=
-      SignedAngle.turn Y H+SignedAngle.turn H B := by rw [←hear,←add_assoc,hturn]
-  have hsecond := abs_add_le (SignedAngle.turn Y H) (SignedAngle.turn H B)
-  rw [←hmerged,SignedAngle.abs_turn,SignedAngle.abs_turn,←add_div] at hsecond
+  have hturn := DiskCovering.N23.Lower.Geometry.SharedEarCone.merge_turns (show 0≤2*r by positivity) hO hOY hOS hOH
+  have hmerged : DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B=
+      DiskCovering.Geometry.Basic.SignedAngle.turn Y H+DiskCovering.Geometry.Basic.SignedAngle.turn H B := by rw [←hear,←add_assoc,hturn]
+  have hsecond := abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn Y H) (DiskCovering.Geometry.Basic.SignedAngle.turn H B)
+  rw [←hmerged,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,←add_div] at hsecond
   have hsecond' := (le_div_iff₀ hpi).mp hsecond
   have hHW : angle H W≤Real.arcsin (r/dB) := by
     rw [angle_symm H W]
     exact (div_le_div_iff_of_pos_right hpi).mp
       (disk_center_view_bound hr.le (by linarith only [hdB,hq]) hW hWH)
-  have hcone := SharedEarCone.angle_add_aperture_le hr hq (hdB.trans_le hW) hWB
+  have hcone := DiskCovering.N23.Lower.Geometry.SharedEarCone.angle_add_aperture_le hr hq (hdB.trans_le hW) hWB
   have hratioB := Real.arcsin_le_arcsin (div_le_div_of_nonneg_left (by positivity : 0≤r+q)
     (show 0<dB by linarith only [hr,hq,hdB]) hW)
-  have hpath := DiskConeInclusion.angle_triangle H B W
+  have hpath := DiskCovering.N23.Lower.Geometry.DiskConeInclusion.angle_triangle H B W
   apply (mul_le_mul_iff_of_pos_right (show 0<4*Real.pi by positivity)).mp
   have he : (v/2+w/2+(Real.arcsin (p/dS)+Real.arcsin ((r+q)/dB)+
       Real.arcsin (r/dB))/(4*Real.pi))*(4*Real.pi)=
@@ -234,19 +236,19 @@ theorem packet_bound {O Y S H B W₀ W₁ Wb : Point} {z b p q : ℝ}
     (hWbH : sqDist Wb H≤U^2) (hWbB : sqDist Wb B≤U^2)
     (hSB : edgeLength S B≤2*U*Real.sin (Real.pi*q))
     (hnormal : viewShare Y S≤E U z p)
-    (hear : SignedAngle.turn S H+SignedAngle.turn H B=SignedAngle.turn S B) :
-    |SignedAngle.turn Y S+SignedAngle.turn S B|-eta*p-eta*q ≤
-      packet close z b-eta/2+SharedEarPhase.phaseMaximum eta loss := by
+    (hear : DiskCovering.Geometry.Basic.SignedAngle.turn S H+DiskCovering.Geometry.Basic.SignedAngle.turn H B=DiskCovering.Geometry.Basic.SignedAngle.turn S B) :
+    |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B|-eta*p-eta*q ≤
+      packet close z b-eta/2+DiskCovering.N23.Lower.Geometry.SharedEarPhase.phaseMaximum eta loss := by
   let t := radialT U z
   let l := radialT U b-1
   let σ := t-2+shift close
   let u := Real.sin (Real.pi*q)
   let dS := 3*σ/(σ+l)
   let dB := 2-dS
-  have ht : 3<t := (EarCurvature.closed_radial hz).2.2.1
-  have htup : t<31/8 := (EarCurvature.closed_radial hz).2.1
-  have hl : 2<l := by dsimp only [l]; linarith only [(EarCurvature.closed_radial hb).2.2.1]
-  have hlup : l<23/8 := by dsimp only [l]; linarith only [(EarCurvature.closed_radial hb).2.1]
+  have ht : 3<t := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hz).2.2.1
+  have htup : t<31/8 := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hz).2.1
+  have hl : 2<l := by dsimp only [l]; linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.2.1]
+  have hlup : l<23/8 := by dsimp only [l]; linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.1]
   have hshift : 0≤shift close ∧ shift close≤1/10 := by cases close <;> norm_num [shift]
   have hσ : 1<σ := by dsimp only [σ]; linarith only [ht,hshift.1]
   have hσ₂ : σ<2 := by dsimp only [σ]; linarith only [htup,hshift.2]
@@ -301,12 +303,12 @@ theorem packet_bound {O Y S H B W₀ W₁ Wb : Point} {z b p q : ℝ}
       have he' : Real.arcsin (2/t)/Real.pi*(2*Real.pi)=
           2*Real.pi*(Real.arcsin (2/t)/Real.pi) := by ring
       rw [he'] at hh
-      norm_num [near,hc,basicCapacity,profile,BasicKind.shift,BasicKind.span,t] at hh ⊢
+      norm_num [near,hc,basicCapacity,profile,Energy.SupportCapacity.BasicKind.shift,Energy.SupportCapacity.BasicKind.span,t] at hh ⊢
       exact hh
     · simp only [hc,ite_true] at hS
       have hh := near_lens_angle ht hO hS hW₀O hW₀S hW₀Y hW₁O hW₁S hW₁H
-      change angle Y H≤2*Real.pi*VariableShadow.value lensSpan z
-      unfold VariableShadow.value profile
+      change angle Y H≤2*Real.pi*DiskCovering.N23.Lower.Geometry.VariableShadow.value lensSpan z
+      unfold DiskCovering.N23.Lower.Geometry.VariableShadow.value profile
       have he : 2*Real.pi*(Real.arcsin (lensSpan/(radialT U z-1))/Real.pi)=
           2*Real.arcsin (lensSpan/(radialT U z-1)) := by field_simp [Real.pi_ne_zero]
       rwa [he]
@@ -329,11 +331,11 @@ theorem packet_bound {O Y S H B W₀ W₁ Wb : Point} {z b p q : ℝ}
   change Real.arcsin (u*dS/σ)+Real.arcsin ((1+u*dB)/l)≤_ at hap
   have hscale := div_le_div_of_nonneg_right hap (show 0≤4*Real.pi by positivity)
   have hloss := mul_le_mul_of_nonneg_left (loss_lower hσ hl hsum) (sub_nonneg.mpr hu.2)
-  have hn := EarCurvature.pricedEnvelope_maximum .E hz
+  have hn := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E hz
     (show 2*eta∈Set.Icc (0 : ℝ) (3/10) by norm_num [eta]) hp
   let w := 1/2-q
   have hw : w∈Set.Icc (0 : ℝ) (1/2) := by dsimp only [w]; constructor <;> linarith only [hq.1,hq.2]
-  have hphase := SharedEarPhase.exact_phase_maximum
+  have hphase := DiskCovering.N23.Lower.Geometry.SharedEarPhase.exact_phase_maximum
     (show 0<loss by norm_num [loss]) (show 0≤eta by norm_num [eta])
     (show eta≤Real.pi*loss by have hp : (3 : ℝ)<Real.pi := Real.pi_gt_three; norm_num [eta,loss] at *; linarith) hw
   have hcos : Real.cos (Real.pi*w)=u := by
@@ -342,18 +344,18 @@ theorem packet_bound {O Y S H B W₀ W₁ Wb : Point} {z b p q : ℝ}
       Real.cos_sub,Real.cos_pi_div_two,Real.sin_pi_div_two]
     ring
   rw [hcos] at hphase
-  have hjoint : SharedEarJoint.value (3/2-shift close/2) z b=
+  have hjoint : DiskCovering.N23.Lower.Geometry.SharedEarJoint.value (3/2-shift close/2) z b=
       Real.arcsin (3/(σ+l))/Real.pi := by
-    have he : (3/2 : ℝ)/(SharedEarJoint.mean (3/2-shift close/2) z b-0)=3/(σ+l) := by
-      have hm : SharedEarJoint.mean (3/2-shift close/2) z b-0=(σ+l)/2 := by
-        dsimp only [SharedEarJoint.mean,SharedEarJoint.radial,σ,l,t]
+    have he : (3/2 : ℝ)/(DiskCovering.N23.Lower.Geometry.SharedEarJoint.mean (3/2-shift close/2) z b-0)=3/(σ+l) := by
+      have hm : DiskCovering.N23.Lower.Geometry.SharedEarJoint.mean (3/2-shift close/2) z b-0=(σ+l)/2 := by
+        dsimp only [DiskCovering.N23.Lower.Geometry.SharedEarJoint.mean,DiskCovering.N23.Lower.Geometry.SharedEarJoint.radial,σ,l,t]
         ring
       rw [hm]
       field_simp [hsum0.ne']
-    unfold SharedEarJoint.value profile
+    unfold DiskCovering.N23.Lower.Geometry.SharedEarJoint.value profile
     rw [he]
   have hnarrow : normal b=Real.arcsin (1/l)/Real.pi := by
-    simp [normal, basicCapacity, profile, BasicKind.shift, BasicKind.span, l]
+    simp [normal, basicCapacity, profile, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span, l]
   unfold packet
   rw [hjoint,hnarrow]
   dsimp only [w] at hphase
@@ -368,4 +370,4 @@ theorem packet_bound {O Y S H B W₀ W₁ Wb : Point} {z b p q : ℝ}
   nlinarith only [hgeom,hscale,hloss,hn,hphase]
 
 end
-end DiskCovering.N23.Geometry.SharedNPPhase
+end DiskCovering.N23.Lower.Geometry.SharedNPPhase

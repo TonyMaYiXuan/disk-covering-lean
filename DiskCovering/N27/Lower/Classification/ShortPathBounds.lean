@@ -1,9 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.OwnerCycle
-meta import DiskCovering.N27.Lower.Classification.OwnerCycle
-public import DiskCovering.N27.Lower.Classification.OwnerCount
-meta import DiskCovering.N27.Lower.Classification.OwnerCount
+public import DiskCovering.N27.Lower.Classification.Bundle00
+meta import DiskCovering.N27.Lower.Classification.Bundle00
 public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 public import DiskCovering.Exact.Interval.RationalTrigBounds
@@ -13,6 +11,8 @@ meta import DiskCovering.Geometry.Wheel.PolarChordDistance
 
 @[expose] public section
 
+open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius_lt_one upperRadius)
+
 
 /-!
 Actual short center paths and the two possible circle-angle directions.
@@ -20,7 +20,7 @@ The only finite gates are three small rational sine estimates. All distance
 and responsibility-angle statements concern the original prepared cover.
 -/
 
-namespace DiskCovering.N27.Classification.ShortPaths
+namespace DiskCovering.N27.Lower.Classification.ShortPaths
 
 open scoped BigOperators
 noncomputable section
@@ -33,18 +33,18 @@ def sineLowerQ (j : Fin 3) : ℚ := ![463/1000,694/1000,93/100] j
 def angleFloor (j : Fin 3) : ℝ := (angleFloorQ j : ℝ)
 
 theorem sine_gate (j : Fin 3) :
-    RationalTrig.checkSinRadian (angleFloorQ j/2) (sineLowerQ j) 1 = true := by
+    Exact.Interval.RationalTrig.checkSinRadian (angleFloorQ j/2) (sineLowerQ j) 1 = true := by
   revert j; native_decide
 
 
 /-- The exact 55-rod B14 certificates use this tighter actual-arc cap. -/
 theorem tight_owner_sine_gate :
-    RationalTrig.checkSinRadian (465791 / 2000000) upperRadiusQ (231 / 1000) = true := by
+    Exact.Interval.RationalTrig.checkSinRadian (465791 / 2000000) upperRadiusQ (231 / 1000) = true := by
   native_decide
 
 theorem arcsin_upper_le_tight_owner_cap :
     Real.arcsin upperRadius ≤ 465791 / 2000000 := by
-  have hs := (RationalTrig.sinRadianBounds_sound _ _ _ tight_owner_sine_gate).1
+  have hs := (Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ tight_owner_sine_gate).1
   have hdom : (465791 / 2000000 : ℝ) ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := by
     constructor <;> linarith [Real.pi_gt_three]
   apply (Real.arcsin_le_iff_le_sin
@@ -60,7 +60,7 @@ theorem scalar_gates (j : Fin 3) :
     0 ≤ angleFloor j ∧ angleFloor j ≤ Real.pi ∧
       ((pathLength j : ℝ)+1)*upperRadius < Real.sin (angleFloor j/2) ∧
       angleFloor j+(maxSide j : ℝ)*gapCap < 2*Real.pi := by
-  have hs := (RationalTrig.sinRadianBounds_sound _ _ _ (sine_gate j)).1
+  have hs := (Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ (sine_gate j)).1
   have hpi := Real.pi_gt_d20
   norm_num at hpi
   refine ⟨?_,?_,?_,?_⟩
@@ -137,11 +137,13 @@ theorem balanced_endpoints {n M : ℕ} (hM : M+2 ≤ n) (hn : n ≤ 2*M)
   · refine ⟨0,0,?_,?_,?_⟩ <;> norm_num [endpoint] <;> omega
 
 end
-end DiskCovering.N27.Classification.ShortPaths
+end DiskCovering.N27.Lower.Classification.ShortPaths
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open Geometry.Basic (length length_vsub_swap length_vsub_triangle sqNorm vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open UnitDiskVoronoi VoronoiInteriorLink ShortPaths TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.N27.Lower.Classification.ShortPaths Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
@@ -150,19 +152,19 @@ def ownerPhase (i : Fin (C.ownerCycle.count+1)) : ℝ :=
   2*Real.pi*C.ownerCycle.turns i
 
 def ownerEndpoint (i : Fin C.ownerCycle.count) (side : Fin 2) : Point :=
-  boundaryPoint (C.ownerCycle.turns (ShortPaths.endpoint i side))
+  boundaryPoint (C.ownerCycle.turns (DiskCovering.N27.Lower.Classification.ShortPaths.endpoint i side))
 
 theorem ownerPhase_step (i : Fin C.ownerCycle.count) :
-    C.ownerPhase i.succ-C.ownerPhase i.castSucc ≤ ShortPaths.gapCap := by
+    C.ownerPhase i.succ-C.ownerPhase i.castSucc ≤ DiskCovering.N27.Lower.Classification.ShortPaths.gapCap := by
   have ha := (Real.arcsin_le_arcsin C.below_upper.le).trans
     arcsin_upper_le_owner_cap
   calc
     _ = C.responsibilityAngle i := by
-      dsimp [ownerPhase,responsibilityAngle,RadialBoundaryCycle.BoundaryCycle.halfArc]
+      dsimp [ownerPhase,responsibilityAngle,Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc]
       ring
     _ ≤ 2*Real.arcsin C.coveringRadius := C.responsibilityAngle_le i
     _ ≤ 2*(233/1000 : ℝ) := mul_le_mul_of_nonneg_left ha (by norm_num)
-    _ = ShortPaths.gapCap := by norm_num [ShortPaths.gapCap]
+    _ = DiskCovering.N27.Lower.Classification.ShortPaths.gapCap := by norm_num [DiskCovering.N27.Lower.Classification.ShortPaths.gapCap]
 
 
 theorem ownerPhase_step_tight (i : Fin C.ownerCycle.count) :
@@ -171,7 +173,7 @@ theorem ownerPhase_step_tight (i : Fin C.ownerCycle.count) :
     arcsin_upper_le_tight_owner_cap
   calc
     _ = C.responsibilityAngle i := by
-      dsimp [ownerPhase,responsibilityAngle,RadialBoundaryCycle.BoundaryCycle.halfArc]
+      dsimp [ownerPhase,responsibilityAngle,Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc]
       ring
     _ ≤ 2*Real.arcsin C.coveringRadius := C.responsibilityAngle_le i
     _ ≤ 2*(465791/2000000 : ℝ) := mul_le_mul_of_nonneg_left ha (by norm_num)
@@ -190,13 +192,13 @@ theorem ownerPhase_period :
 
 theorem ownerPhase_difference_bound (a b : Fin (C.ownerCycle.count+1))
     (hab : a.val ≤ b.val) : C.ownerPhase b-C.ownerPhase a ≤
-      ((b.val-a.val : ℕ) : ℝ)*ShortPaths.gapCap :=
+      ((b.val-a.val : ℕ) : ℝ)*DiskCovering.N27.Lower.Classification.ShortPaths.gapCap :=
   sequence_difference_bound C.ownerPhase _ C.ownerPhase_step a b hab
 
 theorem ownerPhase_complement_bound (a b : Fin (C.ownerCycle.count+1))
     (hab : a.val ≤ b.val) :
     2*Real.pi-(C.ownerPhase b-C.ownerPhase a) ≤
-      ((C.ownerCycle.count-(b.val-a.val) : ℕ) : ℝ)*ShortPaths.gapCap := by
+      ((C.ownerCycle.count-(b.val-a.val) : ℕ) : ℝ)*DiskCovering.N27.Lower.Classification.ShortPaths.gapCap := by
   have hleft := C.ownerPhase_difference_bound 0 a (by simp)
   have hright := C.ownerPhase_difference_bound b (Fin.last C.ownerCycle.count) (by
     simp only [Fin.val_last]
@@ -206,8 +208,8 @@ theorem ownerPhase_complement_bound (a b : Fin (C.ownerCycle.count+1))
   calc
     _ = (C.ownerPhase (Fin.last C.ownerCycle.count)-C.ownerPhase b)+
         (C.ownerPhase a-C.ownerPhase 0) := by linarith [C.ownerPhase_period]
-    _ ≤ ((C.ownerCycle.count-b.val : ℕ) : ℝ)*ShortPaths.gapCap+
-        (a.val : ℝ)*ShortPaths.gapCap := add_le_add hright hleft
+    _ ≤ ((C.ownerCycle.count-b.val : ℕ) : ℝ)*DiskCovering.N27.Lower.Classification.ShortPaths.gapCap+
+        (a.val : ℝ)*DiskCovering.N27.Lower.Classification.ShortPaths.gapCap := add_le_add hright hleft
     _ = _ := by rw [← add_mul,← Nat.cast_add,hnat]
 
 theorem actual_edge_length {i j : Fin C.siteCount}
@@ -241,14 +243,14 @@ theorem ownerEndpoint_length (i : Fin C.ownerCycle.count) (side : Fin 2) :
   · apply length_le_radius_of_sqDist_le C.radius_nonneg
     apply cell_distance_le C.covers_actual
     change VoronoiCell C.centers (C.ownerCycle.owner i)
-      (boundaryPoint (C.ownerCycle.turns (ShortPaths.endpoint i ⟨0, by omega⟩)))
-    rw [show ShortPaths.endpoint i ⟨0, by omega⟩ = i.castSucc from Fin.ext (by simp [ShortPaths.endpoint])]
+      (boundaryPoint (C.ownerCycle.turns (DiskCovering.N27.Lower.Classification.ShortPaths.endpoint i ⟨0, by omega⟩)))
+    rw [show DiskCovering.N27.Lower.Classification.ShortPaths.endpoint i ⟨0, by omega⟩ = i.castSucc from Fin.ext (by simp [DiskCovering.N27.Lower.Classification.ShortPaths.endpoint])]
     exact hends.1
   · apply length_le_radius_of_sqDist_le C.radius_nonneg
     apply cell_distance_le C.covers_actual
     change VoronoiCell C.centers (C.ownerCycle.owner i)
-      (boundaryPoint (C.ownerCycle.turns (ShortPaths.endpoint i ⟨1, by omega⟩)))
-    rw [show ShortPaths.endpoint i ⟨1, by omega⟩ = i.succ from Fin.ext (by simp [ShortPaths.endpoint])]
+      (boundaryPoint (C.ownerCycle.turns (DiskCovering.N27.Lower.Classification.ShortPaths.endpoint i ⟨1, by omega⟩)))
+    rw [show DiskCovering.N27.Lower.Classification.ShortPaths.endpoint i ⟨1, by omega⟩ = i.succ from Fin.ext (by simp [DiskCovering.N27.Lower.Classification.ShortPaths.endpoint])]
     exact hends.2
 
 /-- The two chosen real endpoint anchors are linked through the SAME actual
@@ -281,4 +283,4 @@ theorem ownerEndpoint_path_bound {i j : Fin C.ownerCycle.count} {ℓ : ℕ}
     _ ≤ _ := mul_le_mul_of_nonneg_left C.below_upper.le (by positivity)
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

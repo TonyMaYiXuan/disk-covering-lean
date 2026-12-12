@@ -19,7 +19,7 @@ The continuous geometric maximization that attaches this envelope to two
 actual circle intersections is a separate, explicitly open transport lemma.
 -/
 
-namespace DiskCovering.TwoDiskArcCalculus
+namespace DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
 noncomputable section
 
 def height (r t : ℝ) : ℝ :=
@@ -285,4 +285,4 @@ theorem height_sum_lower {r x y z : ℝ}
   linarith
 
 end
-end DiskCovering.TwoDiskArcCalculus
+end DiskCovering.Geometry.Wheel.TwoDiskArcCalculus

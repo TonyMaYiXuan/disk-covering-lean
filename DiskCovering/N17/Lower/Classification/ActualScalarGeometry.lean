@@ -17,9 +17,10 @@ theorem: in particular `route_chain`, `fan_arc`, and `ear_arc` cannot be
 obtained from `scalarCheck`.
 -/
 
-namespace DiskCovering.N17.Classification.ActualScalar
+namespace DiskCovering.N17.Lower.Classification.ActualScalar
+open DiskCovering.Geometry.Basic (length)
 
-open DirectCertificate ActualPrice DiskCovering.AngleIncrement
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.ActualPrice ActualPriceInput.ActualPrice DiskCovering.Geometry.Basic.AngleIncrement
 
 noncomputable section
 
@@ -244,6 +245,7 @@ theorem earBlock_lt {m j : ℕ} (hm : m < 12) (hj : j ∈ earBlock m) : j < 12 :
   · exact Nat.mod_lt _ (by norm_num)
 
 namespace CollarGeometry
+open DiskCovering.Geometry.Basic (length)
 
 variable {p : Parameter} {ρ : ℝ} (G : CollarGeometry p ρ)
 
@@ -321,7 +323,7 @@ theorem primitive_bound (r : Primitive) (upper : ℚ)
       have hg := guard_lt_of_mem G.parameter_mem hi
       obtain ⟨price, hprice, hkind, hslope, hupper⟩ :=
         priceLookup_spec actualPrices .f k upper hu
-      have hb := ActualPrice.f_primitive hprice hkind (G.witness i) (G.owner (guard p i))
+      have hb := DiskCovering.N17.Lower.Classification.ActualPrice.f_primitive hprice hkind (G.witness i) (G.owner (guard p i))
         G.radius_nonneg G.radius_upper (G.arc_bounds hg) (G.arc_gap (guard p i))
         (G.anchor_left _ hg) (G.anchor_right _ hg)
         (G.first_rod i hi) (G.second_rod i hi) (G.guard_rod i hi)
@@ -433,4 +435,4 @@ theorem scalarCheck_excludes (role : ScalarCertificate) (edgeShift ownerShift : 
 end CollarGeometry
 
 end
-end DiskCovering.N17.Classification.ActualScalar
+end DiskCovering.N17.Lower.Classification.ActualScalar

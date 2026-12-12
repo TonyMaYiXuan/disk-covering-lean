@@ -5,9 +5,166 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.N21.Candidate.HessianData
+namespace DiskCovering.N21.Lower.Candidate.HessianData
 
-def pairs : Fin 78 → Fin 13 × Fin 13 := ![(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (0, 8), (0, 9), (0, 10), (0, 11), (0, 12), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8), (2, 9), (2, 10), (2, 11), (2, 12), (3, 4), (3, 5), (3, 6), (3, 7), (3, 8), (3, 9), (3, 10), (3, 11), (3, 12), (4, 5), (4, 6), (4, 7), (4, 8), (4, 9), (4, 10), (4, 11), (4, 12), (5, 6), (5, 7), (5, 8), (5, 9), (5, 10), (5, 11), (5, 12), (6, 7), (6, 8), (6, 9), (6, 10), (6, 11), (6, 12), (7, 8), (7, 9), (7, 10), (7, 11), (7, 12), (8, 9), (8, 10), (8, 11), (8, 12), (9, 10), (9, 11), (9, 12), (10, 11), (10, 12), (11, 12)]
+def pairsImpl : Fin 78 → Fin 13 × Fin 13 := (fun k => match k.val with
+  | 0 => (0, 1)
+  | 1 => (0, 2)
+  | 2 => (0, 3)
+  | 3 => (0, 4)
+  | 4 => (0, 5)
+  | 5 => (0, 6)
+  | 6 => (0, 7)
+  | 7 => (0, 8)
+  | 8 => (0, 9)
+  | 9 => (0, 10)
+  | 10 => (0, 11)
+  | 11 => (0, 12)
+  | 12 => (1, 2)
+  | 13 => (1, 3)
+  | 14 => (1, 4)
+  | 15 => (1, 5)
+  | 16 => (1, 6)
+  | 17 => (1, 7)
+  | 18 => (1, 8)
+  | 19 => (1, 9)
+  | 20 => (1, 10)
+  | 21 => (1, 11)
+  | 22 => (1, 12)
+  | 23 => (2, 3)
+  | 24 => (2, 4)
+  | 25 => (2, 5)
+  | 26 => (2, 6)
+  | 27 => (2, 7)
+  | 28 => (2, 8)
+  | 29 => (2, 9)
+  | 30 => (2, 10)
+  | 31 => (2, 11)
+  | 32 => (2, 12)
+  | 33 => (3, 4)
+  | 34 => (3, 5)
+  | 35 => (3, 6)
+  | 36 => (3, 7)
+  | 37 => (3, 8)
+  | 38 => (3, 9)
+  | 39 => (3, 10)
+  | 40 => (3, 11)
+  | 41 => (3, 12)
+  | 42 => (4, 5)
+  | 43 => (4, 6)
+  | 44 => (4, 7)
+  | 45 => (4, 8)
+  | 46 => (4, 9)
+  | 47 => (4, 10)
+  | 48 => (4, 11)
+  | 49 => (4, 12)
+  | 50 => (5, 6)
+  | 51 => (5, 7)
+  | 52 => (5, 8)
+  | 53 => (5, 9)
+  | 54 => (5, 10)
+  | 55 => (5, 11)
+  | 56 => (5, 12)
+  | 57 => (6, 7)
+  | 58 => (6, 8)
+  | 59 => (6, 9)
+  | 60 => (6, 10)
+  | 61 => (6, 11)
+  | 62 => (6, 12)
+  | 63 => (7, 8)
+  | 64 => (7, 9)
+  | 65 => (7, 10)
+  | 66 => (7, 11)
+  | 67 => (7, 12)
+  | 68 => (8, 9)
+  | 69 => (8, 10)
+  | 70 => (8, 11)
+  | 71 => (8, 12)
+  | 72 => (9, 10)
+  | 73 => (9, 11)
+  | 74 => (9, 12)
+  | 75 => (10, 11)
+  | 76 => (10, 12)
+  | _ => (11, 12))
+@[simp] theorem pairsImpl_0 : pairsImpl 0 = (0, 1) := rfl
+@[simp] theorem pairsImpl_1 : pairsImpl 1 = (0, 2) := rfl
+@[simp] theorem pairsImpl_2 : pairsImpl 2 = (0, 3) := rfl
+@[simp] theorem pairsImpl_3 : pairsImpl 3 = (0, 4) := rfl
+@[simp] theorem pairsImpl_4 : pairsImpl 4 = (0, 5) := rfl
+@[simp] theorem pairsImpl_5 : pairsImpl 5 = (0, 6) := rfl
+@[simp] theorem pairsImpl_6 : pairsImpl 6 = (0, 7) := rfl
+@[simp] theorem pairsImpl_7 : pairsImpl 7 = (0, 8) := rfl
+@[simp] theorem pairsImpl_8 : pairsImpl 8 = (0, 9) := rfl
+@[simp] theorem pairsImpl_9 : pairsImpl 9 = (0, 10) := rfl
+@[simp] theorem pairsImpl_10 : pairsImpl 10 = (0, 11) := rfl
+@[simp] theorem pairsImpl_11 : pairsImpl 11 = (0, 12) := rfl
+@[simp] theorem pairsImpl_12 : pairsImpl 12 = (1, 2) := rfl
+@[simp] theorem pairsImpl_13 : pairsImpl 13 = (1, 3) := rfl
+@[simp] theorem pairsImpl_14 : pairsImpl 14 = (1, 4) := rfl
+@[simp] theorem pairsImpl_15 : pairsImpl 15 = (1, 5) := rfl
+@[simp] theorem pairsImpl_16 : pairsImpl 16 = (1, 6) := rfl
+@[simp] theorem pairsImpl_17 : pairsImpl 17 = (1, 7) := rfl
+@[simp] theorem pairsImpl_18 : pairsImpl 18 = (1, 8) := rfl
+@[simp] theorem pairsImpl_19 : pairsImpl 19 = (1, 9) := rfl
+@[simp] theorem pairsImpl_20 : pairsImpl 20 = (1, 10) := rfl
+@[simp] theorem pairsImpl_21 : pairsImpl 21 = (1, 11) := rfl
+@[simp] theorem pairsImpl_22 : pairsImpl 22 = (1, 12) := rfl
+@[simp] theorem pairsImpl_23 : pairsImpl 23 = (2, 3) := rfl
+@[simp] theorem pairsImpl_24 : pairsImpl 24 = (2, 4) := rfl
+@[simp] theorem pairsImpl_25 : pairsImpl 25 = (2, 5) := rfl
+@[simp] theorem pairsImpl_26 : pairsImpl 26 = (2, 6) := rfl
+@[simp] theorem pairsImpl_27 : pairsImpl 27 = (2, 7) := rfl
+@[simp] theorem pairsImpl_28 : pairsImpl 28 = (2, 8) := rfl
+@[simp] theorem pairsImpl_29 : pairsImpl 29 = (2, 9) := rfl
+@[simp] theorem pairsImpl_30 : pairsImpl 30 = (2, 10) := rfl
+@[simp] theorem pairsImpl_31 : pairsImpl 31 = (2, 11) := rfl
+@[simp] theorem pairsImpl_32 : pairsImpl 32 = (2, 12) := rfl
+@[simp] theorem pairsImpl_33 : pairsImpl 33 = (3, 4) := rfl
+@[simp] theorem pairsImpl_34 : pairsImpl 34 = (3, 5) := rfl
+@[simp] theorem pairsImpl_35 : pairsImpl 35 = (3, 6) := rfl
+@[simp] theorem pairsImpl_36 : pairsImpl 36 = (3, 7) := rfl
+@[simp] theorem pairsImpl_37 : pairsImpl 37 = (3, 8) := rfl
+@[simp] theorem pairsImpl_38 : pairsImpl 38 = (3, 9) := rfl
+@[simp] theorem pairsImpl_39 : pairsImpl 39 = (3, 10) := rfl
+@[simp] theorem pairsImpl_40 : pairsImpl 40 = (3, 11) := rfl
+@[simp] theorem pairsImpl_41 : pairsImpl 41 = (3, 12) := rfl
+@[simp] theorem pairsImpl_42 : pairsImpl 42 = (4, 5) := rfl
+@[simp] theorem pairsImpl_43 : pairsImpl 43 = (4, 6) := rfl
+@[simp] theorem pairsImpl_44 : pairsImpl 44 = (4, 7) := rfl
+@[simp] theorem pairsImpl_45 : pairsImpl 45 = (4, 8) := rfl
+@[simp] theorem pairsImpl_46 : pairsImpl 46 = (4, 9) := rfl
+@[simp] theorem pairsImpl_47 : pairsImpl 47 = (4, 10) := rfl
+@[simp] theorem pairsImpl_48 : pairsImpl 48 = (4, 11) := rfl
+@[simp] theorem pairsImpl_49 : pairsImpl 49 = (4, 12) := rfl
+@[simp] theorem pairsImpl_50 : pairsImpl 50 = (5, 6) := rfl
+@[simp] theorem pairsImpl_51 : pairsImpl 51 = (5, 7) := rfl
+@[simp] theorem pairsImpl_52 : pairsImpl 52 = (5, 8) := rfl
+@[simp] theorem pairsImpl_53 : pairsImpl 53 = (5, 9) := rfl
+@[simp] theorem pairsImpl_54 : pairsImpl 54 = (5, 10) := rfl
+@[simp] theorem pairsImpl_55 : pairsImpl 55 = (5, 11) := rfl
+@[simp] theorem pairsImpl_56 : pairsImpl 56 = (5, 12) := rfl
+@[simp] theorem pairsImpl_57 : pairsImpl 57 = (6, 7) := rfl
+@[simp] theorem pairsImpl_58 : pairsImpl 58 = (6, 8) := rfl
+@[simp] theorem pairsImpl_59 : pairsImpl 59 = (6, 9) := rfl
+@[simp] theorem pairsImpl_60 : pairsImpl 60 = (6, 10) := rfl
+@[simp] theorem pairsImpl_61 : pairsImpl 61 = (6, 11) := rfl
+@[simp] theorem pairsImpl_62 : pairsImpl 62 = (6, 12) := rfl
+@[simp] theorem pairsImpl_63 : pairsImpl 63 = (7, 8) := rfl
+@[simp] theorem pairsImpl_64 : pairsImpl 64 = (7, 9) := rfl
+@[simp] theorem pairsImpl_65 : pairsImpl 65 = (7, 10) := rfl
+@[simp] theorem pairsImpl_66 : pairsImpl 66 = (7, 11) := rfl
+@[simp] theorem pairsImpl_67 : pairsImpl 67 = (7, 12) := rfl
+@[simp] theorem pairsImpl_68 : pairsImpl 68 = (8, 9) := rfl
+@[simp] theorem pairsImpl_69 : pairsImpl 69 = (8, 10) := rfl
+@[simp] theorem pairsImpl_70 : pairsImpl 70 = (8, 11) := rfl
+@[simp] theorem pairsImpl_71 : pairsImpl 71 = (8, 12) := rfl
+@[simp] theorem pairsImpl_72 : pairsImpl 72 = (9, 10) := rfl
+@[simp] theorem pairsImpl_73 : pairsImpl 73 = (9, 11) := rfl
+@[simp] theorem pairsImpl_74 : pairsImpl 74 = (9, 12) := rfl
+@[simp] theorem pairsImpl_75 : pairsImpl 75 = (10, 11) := rfl
+@[simp] theorem pairsImpl_76 : pairsImpl 76 = (10, 12) := rfl
+@[simp] theorem pairsImpl_77 : pairsImpl 77 = (11, 12) := rfl
+def pairs : Fin 78 → Fin 13 × Fin 13 := pairsImpl
 
 def congruencePart0 : Array (Array ℤ) := #[
   #[1000000000000, 434775744771, 245987291956, 197995355812, 163634581324, 138811236638, 118877256174, 96007330888, 56179584537, 45633605282, 11123866527, -12800586034, 0, 1000000000000, 538030998373, 432729691253, 373470049982, 331368715073, 304162899250, 274587222876, 205553709190, 212794376682, 169850195971, 152241154541, 0, 0, 1000000000000, 690828914648, 608572665743, 564600213619, 557005517479, 554782494689, 491905368893, 573480375951, 593381532111, 658156095012, 0, 0, 0, 1000000000000, 843101413047, 800544731222, 828744461707, 878000900770, 853145825950, 1050069173387, 1195234526167, 1406791204719, 0, 0, 0, 0, 1000000000000, 920795962153, 979587183476, 1088904591368, 1135961254540, 1453596892906, 1766332500631, 2160367790856, 0, 0, 0, 0, 0, 1000000000000, 1020403926166, 1186870398904, 1332706428847, 1772566192361, 2293429172029, 2905333643271, 0, 0, 0, 0, 0, 0, 1000000000000, 1143618413826, 1366994819034, 1882704765385, 2575299834286, 3360205296642, 0, 0, 0, 0, 0, 0, 0, 1000000000000, 1237507811666, 1768253557133, 2570286059931, 3459644360020, 0, 0, 0, 0, 0, 0, 0, 0, 1000000000000, 1452128438601, 2242943715234, 3119297830961, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000000000000, 1602833933531, 2344647679966, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000000000000, 1571251456444, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000000000000],
@@ -198,4 +355,4 @@ def transform (v : Fin 156) (i j : Fin 12) : ℚ :=
   (((congruenceNumerators.getD v.val #[]).getD (12 * i.val + j.val) 0 : ℤ) : ℚ) /
     1000000000000
 
-end DiskCovering.N21.Candidate.HessianData
+end DiskCovering.N21.Lower.Candidate.HessianData

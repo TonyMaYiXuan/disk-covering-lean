@@ -5,10 +5,10 @@ public import DiskCovering.Exact.Matrix.FiniteQuadraticForm
 
 @[expose] public section
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
 
 open scoped BigOperators Matrix
-open FiniteQuadraticForm
+open Exact.Matrix.FiniteQuadraticForm
 
 def offAbs {n : Nat} (b : Fin n → Fin n → IntInterval) (i j : Fin n) : Int :=
   if i = j then 0 else (b i j).absUpper
@@ -182,4 +182,4 @@ theorem coercive_of_congruence {n : Nat}
   have hpos := dominance_sound b (congruence RR H) hC hbound x hx
   rwa [quad_congruence,hrecover] at hpos
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

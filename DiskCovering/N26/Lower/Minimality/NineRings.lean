@@ -4,34 +4,36 @@ public import DiskCovering.N26.Lower.Minimality.MarkedArcs
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.NineRings
-open Classification.ActualCentral UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
-open CentralBarrier InteriorVoronoiDegree AttachmentGraph FullRim EightOrder Residual.B15Macro
+namespace DiskCovering.N26.Lower.Minimality.NineRings
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.N26.Lower.Minimality.AttachmentGraph DiskCovering.N26.Lower.Minimality.FullRim DiskCovering.N26.Lower.Minimality.EightOrder B15.Macro.Residual.B15Macro
 open scoped Classical BigOperators
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
   (hb : D.B=15)
 
-def word (b : Fin A.rim.size) := supportWord A (EightSteps.step D A hb) b
+def word (b : Fin A.rim.size) := supportWord A (DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb) b
 
 theorem length (b : Fin A.rim.size) : (word D A hb b).length=A.rim.size := by
   simp [word,supportWord]
 
 theorem sum (hR : R≤workingUpper) (hm : D.m=26) (b : Fin A.rim.size) : (word D A hb b).sum=15 := by
-  change (List.ofFn (fun i : Fin A.rim.size => EightSteps.step D A hb (sector A b i.val))).sum=15
+  change (List.ofFn (fun i : Fin A.rim.size => DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb (sector A b i.val))).sum=15
   rw [List.sum_ofFn]
-  exact ((Equiv.ofBijective (FiniteDirectedCycles.rotateAt b) (FiniteDirectedCycles.rotateAt_bijective b)).sum_comp _).trans
-    (MarkedArcs.wind_all D A hb hR hm)
+  exact ((Equiv.ofBijective (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.rotateAt b) (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.rotateAt_bijective b)).sum_comp _).trans
+    (DiskCovering.N26.Lower.Minimality.MarkedArcs.wind_all D A hb hR hm)
 
 /-- An original labelled realization of the entire nine-shell macro ring,
 allowing same-owner steps, an outside leaf and a two-step original ear. -/
 theorem realization (hsize : A.rim.size≤10) (b : Fin A.rim.size) (z : Fin D.m) :
     ∃ T : Realization D ⟨word D A hb b,0,[]⟩,
-      T.label=labels D A hb (A.supportOwner (VoronoiAnnulusLink.previous A.rim b)) b z := by
+      T.label=labels D A hb (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim b)) b z := by
   apply labelled_ring_at D A hsize hb _ (length D A hb b) b _ z
   intro n hn
-  exact Residual.B15Macro.support_address D A (EightSteps.step D A hb) (EightSteps.owner_transport D A hb) b n hn.le
+  exact B15.Macro.Residual.B15Macro.support_address D A (DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb) (DiskCovering.N26.Lower.Minimality.EightSteps.owner_transport D A hb) b n hn.le
 
 theorem excludes (hsize : A.rim.size≤10) (b : Fin A.rim.size)
     (hit : (⟨word D A hb b,0,[]⟩ : Pattern)∈refuted) (hR : R≤workingUpper) : False := by
@@ -47,7 +49,7 @@ theorem block_cases (hm : D.m=26) (h9 : A.rim.size=9) :
     ∃ x : Fin D.m, extra A.root={x} ∧ (originalBlock A.root).card=10 ∧
       x∈shellSites D.center ∧ (deepSites D.center).card=1 ∧
       (neighbors D.center x ∩ originalBlock A.root).card≤1 := by
-  have total := D.boundary_add_interior
+  have total := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   have I : (interiorSites D.center).card=11 := by
     change D.B+(interiorSites D.center).card=D.m at total
     omega
@@ -95,4 +97,4 @@ theorem block_cases (hm : D.m=26) (h9 : A.rim.size=9) :
     exact ⟨x,ex,Q,xs,by omega,one_block_neighbor A.root xx⟩
 
 end
-end DiskCovering.N26.Minimality.NineRings
+end DiskCovering.N26.Lower.Minimality.NineRings

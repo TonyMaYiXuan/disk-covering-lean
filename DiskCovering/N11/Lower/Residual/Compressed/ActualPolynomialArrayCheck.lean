@@ -4,7 +4,8 @@ public import DiskCovering.N11.Lower.Residual.Compressed.ActualPolynomialFlatChe
 
 @[expose] public section
 
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
+open Geometry.Basic (cross)
 
 open scoped BigOperators
 open MvPolynomial
@@ -383,16 +384,16 @@ theorem checkPolynomial_true_of_arrayAggregateCheck {B degree : ℕ}
   have hsemantic := flatToMv_flatPolynomialRemainder
     (coordinateCap B) threshold g t p
   have hcoeffOriginal : ∀ d, 0 ≤ (lowerPolynomial g t -
-        CappedPolynomial.nonnegativePart (coordinateCap B)
+        DiskCovering.N11.Lower.Energy.CappedPolynomial.nonnegativePart (coordinateCap B)
           (fun k => semanticPolynomialTerm (p.terms k)) -
-        C threshold * CappedPolynomial.variableSum B ^ degree).coeff d := by
+        C threshold * DiskCovering.N11.Lower.Energy.CappedPolynomial.variableSum B ^ degree).coeff d := by
     intro d
     rw [← hsemantic]
     exact hcoeffMv d
   have hcheckCoeffs :=
     checkCoefficients_true_of_all_coeff_nonneg _ hcoeffOriginal
-  unfold checkPolynomial CappedPolynomial.check
+  unfold checkPolynomial DiskCovering.N11.Lower.Energy.CappedPolynomial.check
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨hparts.1, hcheckCoeffs⟩
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

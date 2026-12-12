@@ -11,24 +11,24 @@ matrix plus an entrywise nonnegative remainder with a strict diagonal
 floor. This covers the old principal-block construction, including the
 entrywise-positive special case. It does not assert the missing angular
 minorant/homogenization theorem. -/
-namespace DiskCovering.N27.Residual.CopositivePhaseBatch
+namespace DiskCovering.N27.Lower.Residual.CopositivePhaseBatch
 open scoped BigOperators
 
 structure Certificate (n rank : ℕ) where
   matrix : Fin n → Fin n → ℚ
   positive : Fin n → Fin n → ℚ
-  gram : GramDomination.Certificate n rank
+  gram : Energy.Graph.GramDomination.Certificate n rank
   epsilon : ℚ
 
 namespace Certificate
 
 def check {n r : ℕ} (c : Certificate n r) : Bool :=
-  GramDomination.check c.positive c.gram &&
+  Energy.Graph.GramDomination.check c.positive c.gram &&
     decide (0 < c.epsilon ∧ ∀ i j,
       (if i=j then c.epsilon else 0) ≤ c.matrix i j-c.positive i j)
 
 theorem check_iff {n r : ℕ} (c : Certificate n r) :
-    c.check = true ↔ GramDomination.check c.positive c.gram = true ∧
+    c.check = true ↔ Energy.Graph.GramDomination.check c.positive c.gram = true ∧
       0 < c.epsilon ∧ ∀ i j,
         (if i=j then c.epsilon else 0) ≤ c.matrix i j-c.positive i j := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq]
@@ -36,9 +36,9 @@ theorem check_iff {n r : ℕ} (c : Certificate n r) :
 theorem quadratic_lower {n r : ℕ} (c : Certificate n r) (hc : c.check = true)
     (y : Fin n → ℝ) (hy : ∀ i, 0 ≤ y i) :
     (c.epsilon : ℝ)*(∑ i, y i^2) ≤
-      GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
+      Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
   have hv := c.check_iff.mp hc
-  have hp := GramDomination.check_sound c.positive c.gram hv.1 y
+  have hp := Energy.Graph.GramDomination.check_sound c.positive c.gram hv.1 y
   have hsum : (∑ i, ∑ j, (if i=j then (c.epsilon : ℝ) else 0)*y i*y j) ≤
       ∑ i, ∑ j, ((c.matrix i j : ℝ)-(c.positive i j : ℝ))*y i*y j := by
     apply Finset.sum_le_sum
@@ -58,13 +58,13 @@ theorem quadratic_lower {n r : ℕ} (c : Certificate n r) (hc : c.check = true)
     simp only [Finset.mul_sum, pow_two, mul_assoc]
   rw [hdiag] at hsum
   change (c.epsilon : ℝ)*(∑ i, y i^2) ≤
-    GramDomination.quad (fun i j => (c.matrix i j : ℝ)-(c.positive i j : ℝ)) y at hsum
-  rw [GramDomination.quad_sub] at hsum
+    Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)-(c.positive i j : ℝ)) y at hsum
+  rw [Energy.Graph.GramDomination.quad_sub] at hsum
   linarith
 
 theorem check_sound {n r : ℕ} (c : Certificate n r) (hc : c.check = true)
     (y : Fin n → ℝ) (hy : ∀ i, 0 ≤ y i) (hmass : ∑ i, y i = 1) :
-    0 < GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
+    0 < Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
   have heps : (0 : ℝ) < c.epsilon := by
     exact Rat.cast_pos.mpr (c.check_iff.mp hc).2.1
   have hex : ∃ i, y i ≠ 0 := by
@@ -88,16 +88,16 @@ theorem excludes_of_same_placement_minorant {n r actualCount : ℕ}
     (placement : Placement actualCount) (radius target D : ℝ)
     (hp : placement.Premises data C radius) (hbound : radius^2 ≤ target)
     (y : Fin n → ℝ) (hy : ∀ i, 0 ≤ y i) (hmass : ∑ i, y i = 1) (hD : 0 < D)
-    (minorant : target+D^2*GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
+    (minorant : target+D^2*Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
       placement.energy data C) : False := by
-  have hupper := Placement.energy_le_sq (Data.check_sound hd) hp
+  have hupper := DiskCovering.N27.Lower.Residual.Placement.energy_le_sq (DiskCovering.N27.Lower.Residual.Data.check_sound hd) hp
   have hstrict := mul_pos (sq_pos_of_pos hD) (c.check_sound hc y hy hmass)
   linarith
 
 /-! ## Soundness bridge to `NativeKernel.gramCheckCore` -/
 
-private theorem rle_eq (a b : ℚ) : Classification.NativeKernel.rle a b = decide (a ≤ b) := by
-  unfold Classification.NativeKernel.rle
+private theorem rle_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rle a b = decide (a ≤ b) := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rle
   by_cases h : b < a
   · have h1 : ¬(a ≤ b) := not_le.mpr h
     have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
@@ -129,9 +129,9 @@ private theorem flatMat_get {m n : ℕ} (M : Fin m → Fin n → ℚ) (i : Fin m
   congr 1 <;> apply Fin.ext <;> assumption
 
 private theorem gramCheckPivots_iff {r : ℕ} (pivot : Fin r → ℚ) (k : Nat) :
-    Classification.NativeKernel.gramCheckPivots (Array.ofFn pivot) r k = true ↔
+    DiskCovering.N27.Lower.NativeKernel.gramCheckPivots (Array.ofFn pivot) r k = true ↔
       ∀ j : Fin r, k ≤ j.val → 0 ≤ pivot j := by
-  unfold Classification.NativeKernel.gramCheckPivots
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckPivots
   split
   · rename_i hk
     have hp : (Array.ofFn pivot)[k]! = pivot ⟨k, hk⟩ := by
@@ -160,9 +160,9 @@ termination_by r - k
 
 private theorem gramDot_eq {n r : ℕ} (factor : Fin r → Fin n → ℚ) (pivot : Fin r → ℚ)
     (i j : Fin n) (k : Nat) (acc : ℚ) :
-    Classification.NativeKernel.gramDot n r (flatMat factor) (Array.ofFn pivot) i.val j.val k acc =
+    DiskCovering.N27.Lower.NativeKernel.gramDot n r (flatMat factor) (Array.ofFn pivot) i.val j.val k acc =
       acc + ∑ t : Fin r, if k ≤ t.val then pivot t * factor t i * factor t j else 0 := by
-  unfold Classification.NativeKernel.gramDot
+  unfold DiskCovering.N27.Lower.NativeKernel.gramDot
   split
   · rename_i hk
     let kf : Fin r := ⟨k, hk⟩
@@ -210,12 +210,12 @@ private theorem gramDot_eq {n r : ℕ} (factor : Fin r → Fin n → ℚ) (pivot
 termination_by r - k
 
 private theorem gramCheckRow_iff {n r : ℕ} (A : Fin n → Fin n → ℚ)
-    (cert : GramDomination.Certificate n r) (i : Fin n) (j : Nat) :
-    Classification.NativeKernel.gramCheckRow n r (flatMat A) (flatMat cert.factor)
+    (cert : Energy.Graph.GramDomination.Certificate n r) (i : Fin n) (j : Nat) :
+    DiskCovering.N27.Lower.NativeKernel.gramCheckRow n r (flatMat A) (flatMat cert.factor)
       (Array.ofFn cert.pivot) i.val j = true ↔
     ∀ k : Fin n, j ≤ k.val →
       A i k = ∑ t, cert.pivot t * cert.factor t i * cert.factor t k := by
-  unfold Classification.NativeKernel.gramCheckRow
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckRow
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
@@ -244,12 +244,12 @@ private theorem gramCheckRow_iff {n r : ℕ} (A : Fin n → Fin n → ℚ)
 termination_by n - j
 
 private theorem gramCheckLoop_iff {n r : ℕ} (A : Fin n → Fin n → ℚ)
-    (cert : GramDomination.Certificate n r) (i : Nat) :
-    Classification.NativeKernel.gramCheckLoop n r (flatMat A) (flatMat cert.factor)
+    (cert : Energy.Graph.GramDomination.Certificate n r) (i : Nat) :
+    DiskCovering.N27.Lower.NativeKernel.gramCheckLoop n r (flatMat A) (flatMat cert.factor)
       (Array.ofFn cert.pivot) i = true ↔
     ∀ a : Fin n, i ≤ a.val → ∀ b : Fin n,
       A a b = ∑ t, cert.pivot t * cert.factor t a * cert.factor t b := by
-  unfold Classification.NativeKernel.gramCheckLoop
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckLoop
   split
   · rename_i hi
     let af : Fin n := ⟨i, hi⟩
@@ -276,7 +276,7 @@ termination_by n - i
 
 @[no_expose, noinline] def checkFast {n r : ℕ} (c : Certificate n r) : Bool :=
   let posMat := flatMat c.positive
-  Classification.NativeKernel.gramCheckCore n r posMat (flatMat c.gram.factor)
+  DiskCovering.N27.Lower.NativeKernel.gramCheckCore n r posMat (flatMat c.gram.factor)
       (Array.ofFn c.gram.pivot) &&
     decide (0 < c.epsilon ∧ ∀ i j,
       (if i = j then c.epsilon else 0) ≤ c.matrix i j - c.positive i j)
@@ -286,7 +286,7 @@ theorem checkFast_eq {n r : ℕ} (c : Certificate n r) : c.checkFast = c.check :
   dsimp only
   congr 1
   rw [Bool.eq_iff_iff]
-  unfold Classification.NativeKernel.gramCheckCore GramDomination.check
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckCore Energy.Graph.GramDomination.check
   rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq,
     gramCheckPivots_iff, gramCheckLoop_iff]
   constructor
@@ -301,4 +301,4 @@ theorem checkFast_eq {n r : ℕ} (c : Certificate n r) : c.checkFast = c.check :
 
 end Certificate
 
-end DiskCovering.N27.Residual.CopositivePhaseBatch
+end DiskCovering.N27.Lower.Residual.CopositivePhaseBatch

@@ -15,9 +15,9 @@ owner-injectivity premise, no scalar budget and no list of cyclic words.
 In particular, eight rim vertices and seven charges have exactly one
 genuine long patch, rather than merely at most one.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -42,7 +42,7 @@ theorem all_short_selected_successor (hz : ShellNeighbors D S)
       have hh:=normalIndex_normal D S q.1 hnormal
       rw [←normal_portEdge D S hz q.1 hnormal q.2,hq] at hh
       exact hh
-    obtain ⟨_,_,_,hb,_,_⟩:=VoronoiFaceOrientation.directed_edge_owners
+    obtain ⟨_,_,_,hb,_,_⟩:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners
       D.normalizedCover (D.centralBoundary.insideFace i)
       (D.centralBoundary.inside_edge i)
     exact hn ⟨S.ne_rim _,(D.centralBoundary.insideFace i).witness,
@@ -162,4 +162,4 @@ theorem eight_rim_seven_charge_one_patch_long (hz : ShellNeighbors D S)
   exact (hg'.trans hf'.symm) ▸ hg
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

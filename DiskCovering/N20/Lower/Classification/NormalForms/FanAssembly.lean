@@ -9,34 +9,36 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.ActualCapChains
 mixed-face order, its explicit inner reversal, its unique cut, and every
 original BBB cap face are kept in the construction. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.FanAssembly
+namespace DiskCovering.N20.Lower.Classification.NormalForms.FanAssembly
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi SupportedCycle MixedWord CappedWord ActualCaps
-open FiniteDirectedCycles CoreEnumeration
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.NormalForms.MixedWord DiskCovering.N20.Lower.Classification.NormalForms.CappedWord DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps
+open Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N20.Lower.Classification.CoreEnumeration
 open scoped BigOperators
 noncomputable section
 
-variable {R : ℝ} {D : Classification.Data R}
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R}
 
-structure Normalization (W : MixedWord.Order (D:=D)) (E : GuardedCycle D)
+structure Normalization (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D)
     (hRU : R ≤ radiusUpper) where
   reflected : Bool
-  data : ForwardWord.Data W.count E.k
+  data : DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.Data W.count E.k
   word_eq : ∀ i,data.word i=if reflected then
-    ForwardWord.reversal E.k (W.innerIndex E hRU i) else W.innerIndex E hRU i
+    DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.reversal E.k (W.innerIndex E hRU i) else W.innerIndex E hRU i
 
-theorem normalization_exists (W : MixedWord.Order (D:=D)) (E : GuardedCycle D)
+theorem normalization_exists (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (E : GuardedCycle D)
     (hRU : R ≤ radiusUpper) : Nonempty (Normalization W E hRU) := by
-  obtain ⟨reflected,data,h⟩ := ForwardWord.actual_exists W E hRU
+  obtain ⟨reflected,data,h⟩ := DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.actual_exists W E hRU
   exact ⟨⟨reflected,data,h⟩⟩
 
 namespace Normalization
+open Geometry.Basic (length)
 
-variable {W : MixedWord.Order (D:=D)} {E : GuardedCycle D} {hRU : R ≤ radiusUpper}
+variable {W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)} {E : GuardedCycle D} {hRU : R ≤ radiusUpper}
   (N : Normalization W E hRU)
 
 def innerLabels : Fin E.k ≃ Fin E.k :=
-  if N.reflected then ForwardWord.reversal E.k else Equiv.refl _
+  if N.reflected then DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.reversal E.k else Equiv.refl _
 
 theorem word_label (i : Fin W.count) : N.data.word i=N.innerLabels (W.innerIndex E hRU i) := by
   rw [N.word_eq]
@@ -54,23 +56,23 @@ theorem word_eq_iff (i j : Fin W.count) :
     apply E.cycle.vertex_injective
     exact (W.innerIndex_vertex E hRU i).trans (he.trans (W.innerIndex_vertex E hRU j).symm)
 
-def capCount (j : Fin E.k) : ℕ := WordRuns.runLength N.data.ordered j-1
+def capCount (j : Fin E.k) : ℕ := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.runLength N.data.ordered j-1
 
 def capPosition (j : Fin E.k) (t : Fin (N.capCount j)) : Fin W.count :=
-  N.data.index (WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+  N.data.index (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective j t)
 
 def guardPosition (j : Fin E.k) : Fin W.count :=
-  N.data.index (WordRuns.first N.data.ordered N.data.ordered_monotone
+  N.data.index (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective j)
 
 theorem capPosition_outerStep (j : Fin E.k) (t : Fin (N.capCount j)) :
     OuterStep W (N.capPosition j t) := by
   apply (CappedWord.Order.outerStep_iff_inner_stays W hRU _).2
   apply (N.word_eq_iff _ _).1
-  let i := WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+  let i := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective j t
-  have hh := WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone
+  have hh := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective j t
   change N.data.word (W.next.symm (N.data.index i))=N.data.word (N.data.index i)
   rw [←N.data.previous_ordered]
@@ -80,9 +82,9 @@ theorem guardPosition_not_outerStep (j : Fin E.k) : ¬ OuterStep W (N.guardPosit
   intro ho
   have hi := (CappedWord.Order.outerStep_iff_inner_stays W hRU _).1 ho
   have he := (N.word_eq_iff _ _).2 hi
-  let p := WordRuns.first N.data.ordered N.data.ordered_monotone N.data.ordered_surjective j
-  have hp : N.data.ordered p=j := WordRuns.word_first _ _ _ _
-  have hchange := (WordRuns.predecessor_changes_iff_first N.data.ordered
+  let p := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone N.data.ordered_surjective j
+  have hp : N.data.ordered p=j := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.word_first _ _ _ _
+  have hchange := (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.predecessor_changes_iff_first N.data.ordered
     N.data.ordered_monotone N.data.ordered_surjective
     (by have := E.k_lower; omega) p).2 (by rw [hp])
   apply hchange
@@ -98,19 +100,19 @@ def capPositionEquiv : (Σ j : Fin E.k,Fin (N.capCount j)) ≃
     have hpos := N.data.index_injective (congrArg Subtype.val he)
     have hj : j=l := by
       have hh := congrArg N.data.ordered hpos
-      rw [(WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone
+      rw [(DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone
         N.data.ordered_surjective j t).1,
-        (WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone
+        (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone
         N.data.ordered_surjective l u).1] at hh
       exact hh
     subst l
-    have ht := WordRuns.capIndex_injective N.data.ordered N.data.ordered_monotone
+    have ht := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex_injective N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j hpos
     exact congrArg (Sigma.mk j) ht
   · intro i
     let p := N.data.indexEquiv.symm i.val
     have hindex : N.data.index p=i.val := N.data.indexEquiv.apply_symm_apply i.val
-    rcases WordRuns.position_cases N.data.ordered N.data.ordered_monotone
+    rcases DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.position_cases N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective p with hp | ⟨t,ht⟩
     · have he : N.guardPosition (N.data.ordered p)=i.val := by
         unfold guardPosition
@@ -118,7 +120,7 @@ def capPositionEquiv : (Σ j : Fin E.k,Fin (N.capCount j)) ≃
       exact False.elim ((N.guardPosition_not_outerStep (N.data.ordered p)) (he.symm ▸ i.property))
     · refine ⟨⟨N.data.ordered p,t⟩,?_⟩
       apply Subtype.ext
-      change N.data.index (WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+      change N.data.index (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
         N.data.ordered_surjective (N.data.ordered p) t)=i.val
       rw [ht,hindex]
 
@@ -224,11 +226,11 @@ theorem cap_mem_actualFaces (j : Fin E.k) (t : Fin (N.capCount j))
   Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨j,Finset.mem_univ _,
     Finset.mem_biUnion.mpr ⟨t,Finset.mem_univ _,Finset.mem_insert_of_mem hf⟩⟩)
 
-theorem mixed_mem_actualFaces (f : MixedFaces.Face D.prepared.center) : f.val ∈ N.actualFaces := by
+theorem mixed_mem_actualFaces (f : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.Face D.prepared.center) : f.val ∈ N.actualFaces := by
   obtain ⟨i,hi⟩ := W.face.surjective f
   let p := N.data.indexEquiv.symm i
   have hp : N.data.index p=i := N.data.indexEquiv.apply_symm_apply i
-  rcases WordRuns.position_cases N.data.ordered N.data.ordered_monotone
+  rcases DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.position_cases N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective p with hg | ⟨t,ht⟩
   · have he : N.guardFace (N.data.ordered p)=f.val := by
       unfold guardFace guardPosition
@@ -266,7 +268,7 @@ theorem all_actual_faces : (Finset.univ : Finset (ActualFace D.prepared.center))
 
 /-- Every original BII guard is exactly the first face of one run. -/
 theorem original_guard_is_run_guard (q : Fin E.k) : ∃ j : Fin E.k,N.guardFace j=E.face q := by
-  obtain ⟨i,hi⟩ := W.face.surjective (MixedFaces.guardFace E q)
+  obtain ⟨i,hi⟩ := W.face.surjective (DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.guardFace E q)
   have hface : (W.face i).val=E.face q := congrArg Subtype.val hi
   have hm := W.endpoint_members i
   have hp := MixedWord.Order.guard_outer_member E q (W.outer (W.next.symm i))
@@ -276,7 +278,7 @@ theorem original_guard_is_run_guard (q : Fin E.k) : ∃ j : Fin E.k,N.guardFace 
   have hnot : ¬ OuterStep W i := fun hn => hn (hp.trans hc.symm)
   let p := N.data.indexEquiv.symm i
   have hindex : N.data.index p=i := N.data.indexEquiv.apply_symm_apply i
-  rcases WordRuns.position_cases N.data.ordered N.data.ordered_monotone
+  rcases DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.position_cases N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective p with hg | ⟨t,ht⟩
   · refine ⟨N.data.ordered p,?_⟩
     unfold guardFace guardPosition
@@ -288,4 +290,4 @@ theorem original_guard_is_run_guard (q : Fin E.k) : ∃ j : Fin E.k,N.guardFace 
 
 end Normalization
 end
-end DiskCovering.N20.Classification.NormalForms.FanAssembly
+end DiskCovering.N20.Lower.Classification.NormalForms.FanAssembly

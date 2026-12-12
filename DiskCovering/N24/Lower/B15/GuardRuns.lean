@@ -5,8 +5,10 @@ public import Mathlib.Order.Fin.Basic
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.GuardRuns
-open B14 B14.OwnerFan OriginalWord FiniteDirectedCycles
+namespace DiskCovering.N24.Lower.B15.GuardRuns
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.OriginalWord DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -58,7 +60,7 @@ def value (V : Cut D C) (j : Fin 8) := guard D C (V.site j)
 def first (V : Cut D C) := Finset.univ.filter (fun j : Fin 8 =>
     j=0 ∨ value D C V ((finRotate 8).symm j)≠value D C V j)
 
-theorem first_card (V : Cut D C) : (first D C V).card=(SupportCircle.used D C.rim).card := by
+theorem first_card (V : Cut D C) : (first D C V).card=(B14.SupportCircle.used D C.rim).card := by
   let w := value D C V
   let F := first D C V
   have en (j : Fin 8) (nz : j≠0) : ((finRotate 8).symm j).val+1=j.val := by
@@ -100,7 +102,7 @@ theorem first_card (V : Cut D C) : (first D C V).card=(SupportCircle.used D C.ri
     have le : p.val≤((finRotate 8).symm p).val := Finset.min'_le A _ loc
     have wrong := en p nz
     omega
-  have image : F.image w=SupportCircle.used D C.rim := by
+  have image : F.image w=B14.SupportCircle.used D C.rim := by
     ext y
     constructor
     · intro hy
@@ -123,7 +125,7 @@ theorem lasts_different (V : Cut D C) : value D C V 7≠value D C V 0 := by
   intro e
   have equal (j : Fin 8) : value D C V j=value D C V 0 :=
     interval D C V (by exact Nat.zero_le _) (by change j.val≤7;have:=j.isLt;omega) e.symm
-  have sub : SupportCircle.used D C.rim⊆{value D C V 0} := by
+  have sub : B14.SupportCircle.used D C.rim⊆{value D C V 0} := by
     intro y hy
     obtain ⟨s,_,rfl⟩:=Finset.mem_image.mp hy
     obtain ⟨j,rfl⟩:=V.site.surjective s
@@ -137,7 +139,7 @@ def zeros (V : Cut D C) := Finset.univ.filter (fun j=>
     value D C V ((finRotate 8).symm j)=value D C V j)
 
 include H in
-theorem zero_count (V : Cut D C) : (zeros D C V).card+(SupportCircle.used D C.rim).card=8 := by
+theorem zero_count (V : Cut D C) : (zeros D C V).card+(B14.SupportCircle.used D C.rim).card=8 := by
   rw [←first_card D C V]
   have eq : first D C V = Finset.univ.filter (fun j=>
       value D C V ((finRotate 8).symm j)≠value D C V j) := by
@@ -153,7 +155,7 @@ theorem zero_count (V : Cut D C) : (zeros D C V).card+(SupportCircle.used D C.ri
   apply (Finset.card_filter_add_card_filter_not (s:=Finset.univ) _).trans
   simp
 
-def Facts (V : Cut D C) : Prop := (zeros D C V).card+(SupportCircle.used D C.rim).card=8 ∧
+def Facts (V : Cut D C) : Prop := (zeros D C V).card+(B14.SupportCircle.used D C.rim).card=8 ∧
     ∀ i j k : Fin 8,i≤j → j≤k → value D C V i=value D C V k → value D C V j=value D C V i
 
 include H in
@@ -162,4 +164,4 @@ theorem actual (hr : R≤comparisonRadius) (hb : D.B=15) : ∃ V : Cut D C,Facts
   exact ⟨V,zero_count D C H V,fun _ _ _ ij jk e=>interval D C V ij jk e⟩
 
 end
-end DiskCovering.N24.B15.GuardRuns
+end DiskCovering.N24.Lower.B15.GuardRuns

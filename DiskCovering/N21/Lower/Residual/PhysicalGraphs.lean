@@ -11,7 +11,7 @@ constructors use Nat labels until the final range-checked actual tables.
 Every `%` below is the stated cyclic successor on a boundary or inner ring;
 none is used to coerce an arbitrary input into a bounded vertex index. -/
 
-namespace DiskCovering.N21.Residual.PhysicalGraphs
+namespace DiskCovering.N21.Lower.Residual.PhysicalGraphs
 
 open scoped BigOperators
 
@@ -67,4 +67,4 @@ def wheelRod (steps : Fin 7 → ℕ) (ear : Option ℕ) (k : ℕ) : ℕ × ℕ :
     let h := (k - 26) % 3
     (13 + wheelFace steps ear f h, 34 + f)
 
-end DiskCovering.N21.Residual.PhysicalGraphs
+end DiskCovering.N21.Lower.Residual.PhysicalGraphs

@@ -73,7 +73,7 @@ private theorem prepare_jacRow (i : Fin 198) :
     (let y := prepare.inverse.getD i.val #[]
      let x := fun j : Fin 198 => prepare.center.getD j.val 0
      (List.finRange 198).foldl (fun a k =>
-       SparseAccum.sparseFold a
+       Exact.Matrix.SparseAccum.sparseFold a
          (derivativeTerms (prepare.rows.getD k.val zeroPolynomial) x qx (y.getD k.val 0)))
        (Array.replicate 198 0)) = jacRow i := by
   simp only [jacRow, derivativeFolds, List.foldl_map,

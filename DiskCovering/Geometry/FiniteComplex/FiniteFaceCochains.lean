@@ -13,10 +13,11 @@ prescribed face values.  Balanced directed edges then contain a simple
 cycle on which that cochain is nonzero.  The argument works in F₂, so no
 analytic winding number or generic position of the origin is required. -/
 
-namespace DiskCovering.FiniteFaceCochains
+namespace DiskCovering.Geometry.FiniteComplex.FiniteFaceCochains
+open DiskCovering.Geometry.Basic (SiteGeneralPosition length)
 
 open scoped BigOperators Classical
-open FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 theorem prescribed_face_values {F E K : Type*} [Fintype F] [DecidableEq F]
@@ -88,7 +89,7 @@ theorem nonzero_weight_cycle {V W : Type*} [Fintype V] [DecidableEq V] [AddCommG
         w (c.vertex i) (c.vertex (finRotate c.length i))) ≠ 0
     · exact ⟨c, hc⟩
     · have hz : (∑ e ∈ c.edges, w e.1 e.2) = 0 := by
-        rw [SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
+        rw [FiniteDirectedCycles.SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
         exact not_ne_iff.mp hc
       have hs : (∑ e ∈ E \ c.edges, w e.1 e.2) ≠ 0 := by
         rw [Finset.sum_sdiff_eq_sub c.edges_subset, hz, sub_zero]
@@ -104,18 +105,18 @@ The absence of fixed points comes from the actual distinct site labels,
 so this proof is also valid in characteristic two. -/
 theorem directed_boundary_sum_group {m : ℕ} {c : Fin m → Point} {W : Type*}
     [AddCommGroup W] (h : SiteGeneralPosition c)
-    (faces : Finset (UnitDiskVoronoi.VoronoiFace c)) (w : Fin m × Fin m → W)
+    (faces : Finset (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace c)) (w : Fin m × Fin m → W)
     (hw : ∀ e, w e.swap = -w e) :
-    (∑ e ∈ UnitDiskVoronoi.actualDirectedBoundary faces, w e) =
+    (∑ e ∈ DiskCovering.Geometry.UnitDiskVoronoi.actualDirectedBoundary faces, w e) =
       ∑ f ∈ faces, ∑ e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f, w e := by
-  let all := UnitDiskVoronoi.actualDirectedEdges faces
+  let all := DiskCovering.Geometry.UnitDiskVoronoi.actualDirectedEdges faces
   let paired := all.filter (fun e => e.swap ∈ all)
-  have hdisj : (↑faces : Set (UnitDiskVoronoi.VoronoiFace c)).PairwiseDisjoint
+  have hdisj : (↑faces : Set (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace c)).PairwiseDisjoint
       UnitDiskVoronoi.VoronoiFace.positiveEdges := by
     intro f hf g hg hfg
     apply Finset.disjoint_left.mpr
     intro e hef heg
-    exact hfg (UnitDiskVoronoi.positive_actual_edge_unique h.injective h.no_three h.no_four
+    exact hfg (DiskCovering.Geometry.UnitDiskVoronoi.positive_actual_edge_unique h.injective h.no_three h.no_four
       h.no_boundary_three f g e hef heg)
   have hall : (∑ e ∈ all, w e) =
       ∑ f ∈ faces, ∑ e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f, w e := by
@@ -136,15 +137,15 @@ theorem directed_boundary_sum_group {m : ℕ} {c : Fin m → Point} {W : Type*}
     · intro e he
       have hp := Finset.mem_filter.mp he
       exact Finset.mem_filter.mpr ⟨hp.2, by simpa using hp.1⟩
-  have hpart : (∑ e ∈ UnitDiskVoronoi.actualDirectedBoundary faces, w e) +
+  have hpart : (∑ e ∈ DiskCovering.Geometry.UnitDiskVoronoi.actualDirectedBoundary faces, w e) +
       (∑ e ∈ paired, w e) = ∑ e ∈ all, w e := by
-    simpa [paired, UnitDiskVoronoi.actualDirectedBoundary, all] using
+    simpa [paired, DiskCovering.Geometry.UnitDiskVoronoi.actualDirectedBoundary, all] using
       Finset.sum_filter_add_sum_filter_not all (fun e => e.swap ∉ all) w
   rw [hpaired, add_zero, hall] at hpart
   exact hpart
 
 theorem positive_edges_sum {m : ℕ} {c : Fin m → Point} {W : Type*} [AddCommMonoid W]
-    (f : UnitDiskVoronoi.VoronoiFace c) (w : Sym2 (Fin m) → W) :
+    (f : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace c) (w : Sym2 (Fin m) → W) :
     (∑ e ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f, w s(e.1,e.2)) =
       ∑ e ∈ (UnitDiskVoronoi.VoronoiFace.linkTriangle f).edges, w e := by
   have h01 : f.labels 0 ≠ f.labels 1 := f.labels.injective.ne (by decide)
@@ -165,4 +166,4 @@ theorem positive_edges_sum {m : ℕ} {c : Fin m → Point} {W : Type*} [AddCommM
     ac_rfl
 
 end
-end DiskCovering.FiniteFaceCochains
+end DiskCovering.Geometry.FiniteComplex.FiniteFaceCochains

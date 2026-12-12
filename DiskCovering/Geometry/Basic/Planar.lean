@@ -4,7 +4,7 @@ public import DiskCovering.Geometry.Basic.Plane
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
 
 def vadd (p q : Point) : Point := (p.1+q.1, p.2+q.2)
 def blend (a : ℝ) (p q : Point) : Point :=
@@ -108,4 +108,4 @@ theorem orthogonal_decomposition (n v x : Point) (h : dot n v = 0)
   · field_simp [ne_of_gt hn, ne_of_gt hv]
     nlinarith [hy]
 
-end DiskCovering
+end DiskCovering.Geometry.Basic

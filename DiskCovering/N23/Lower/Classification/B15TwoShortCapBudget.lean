@@ -10,10 +10,11 @@ public import DiskCovering.N23.Lower.Classification.B15PositiveCapsNN
 repeated physical supporter.  The local cap credits are added only after
 proving their original owner windows disjoint.  Three short caps always
 have such a pair by the actual three-ear chain. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi B15ShortEars OriginEarStar OriginEarStar.NormalOwnerGrouping
-open Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -34,7 +35,7 @@ theorem b15_two_disjoint_short_seven_wheel_one_repeat_impossible
       (D.fifteen_owner_central_counts hB).1]
   have hrepeat : G.repeatCount=1 := by
     change (selectedRepeatedOwners D S G.shell_neighbors).card=1
-    rw [NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
+    rw [OriginEarStar.NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
   have hp : Fintype.card G.PairOwner=1:=G.pair_type_count.trans hrepeat
   have hs : Fintype.card G.SingleOwner=5 := by
     have h:=G.single_pair_count
@@ -48,7 +49,7 @@ theorem b15_two_disjoint_short_seven_wheel_one_repeat_impossible
   have hcb:=G.short_cap_credit hB hq hrepeat.le hb
   have hbudget:=G.two_cap_credit_budget (window a) (window b) hdis
   have hbase : G.ordinaryBudget=(392457710099/375000000000 : ℝ) := by
-    dsimp only [NormalOwnerGrouping.Data.ordinaryBudget,NormalOwnerGrouping.Data.baseCost]
+    dsimp only [OriginEarStar.NormalOwnerGrouping.Data.ordinaryBudget,OriginEarStar.NormalOwnerGrouping.Data.baseCost]
     simp only [hB,hu,hs,hp]
     norm_num [CE,CH,eta,gapCap]
   rw [hbase] at hbudget
@@ -70,4 +71,4 @@ theorem b15_three_cap_no_long_seven_wheel_no_repeat
   exact D.b15_three_cap_no_long_seven_wheel_one_repeat_impossible hB hc hl hd (by omega)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

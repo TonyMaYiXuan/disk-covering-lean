@@ -8,13 +8,15 @@ public import Mathlib.Data.Finset.Card
 
 /-! N16 names for the shared unit-disk Voronoi edge and incidence proofs. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular blend dot sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
 /-- A direction normal to the perpendicular bisector of `a` and `b`. -/
 noncomputable abbrev pairNormal (a b : Point) : Point :=
-  DiskCovering.UnitDiskVoronoi.pairNormal (a := a) (b := b)
+  Geometry.UnitDiskVoronoi.pairNormal (a := a) (b := b)
 
 /-- Properly crossing empty-circle pairs would force their four sites onto
 one circle. Thus under the no-four-cocircular condition, actual Voronoi
@@ -32,7 +34,7 @@ theorem no_crossing_pair_voronoi_adjacencies
     (hkq : VoronoiCell centers k q) (hlq : VoronoiCell centers l q)
     (hcross : blend a (centers i) (centers j) =
       blend b (centers k) (centers l)) : False := by
-  exact DiskCovering.UnitDiskVoronoi.no_crossing_pair_voronoi_adjacencies
+  exact Geometry.UnitDiskVoronoi.no_crossing_pair_voronoi_adjacencies
      (m := m) (centers := centers) (hnoFour := hnoFour) (i := i) (j := j) (k := k) (l := l)
      (hij := hij) (hik := hik) (hil := hil) (hjk := hjk) (hjl := hjl) (hkl := hkl) (p := p)
      (q := q) (a := a) (b := b) (ha := ha) (ha1 := ha1) (hb := hb) (hb1 := hb1) (hip := hip)
@@ -50,7 +52,7 @@ theorem boundary_pair_tie_has_interior_shared_point {m : ℕ}
     (howners : ∀ k, VoronoiCell centers k p → k=i ∨ k=j) :
     ∃ q, sqNorm q<1 ∧ VoronoiCell centers i q ∧ VoronoiCell centers j q ∧
       ∀ k, VoronoiCell centers k q → k=i ∨ k=j := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_pair_tie_has_interior_shared_point
+  exact Geometry.UnitDiskVoronoi.boundary_pair_tie_has_interior_shared_point
      (m := m) (centers := centers) (hinj := hinj) (hcenters := hcenters) (i := i) (j := j)
      (hij := hij) (p := p) (hpunit := hpunit) (hip := hip) (hjp := hjp) (howners := howners)
 
@@ -66,7 +68,7 @@ theorem shared_pair_cell_projection_extrema
           dot (pairNormal (centers i) (centers j)) q ∧
         dot (pairNormal (centers i) (centers j)) q ≤
           dot (pairNormal (centers i) (centers j)) pmax := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_cell_projection_extrema
+  exact Geometry.UnitDiskVoronoi.shared_pair_cell_projection_extrema
      (m := m) (centers := centers) (i := i) (j := j) (hne := hne)
 
 /-- A two-owner point strictly inside the covering disk can be moved a small
@@ -83,7 +85,7 @@ theorem shared_pair_two_owner_interior_point_extends_with_projection
       dot (pairNormal (centers i) (centers j)) p <
         dot (pairNormal (centers i) (centers j)) q ∧
       VoronoiCell centers i q ∧ VoronoiCell centers j q := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_two_owner_interior_point_extends_with_projection
+  exact Geometry.UnitDiskVoronoi.shared_pair_two_owner_interior_point_extends_with_projection
      (m := m) (centers := centers) (hcenters := hcenters) (i := i) (j := j) (hij := hij)
      (p := p) (hpInterior := hpInterior) (hip := hip) (hjp := hjp) (howners := howners)
 
@@ -95,7 +97,7 @@ theorem shared_pair_two_owner_interior_point_extends
     (hip : VoronoiCell centers i p) (hjp : VoronoiCell centers j p)
     (howners : ∀ k, VoronoiCell centers k p → k = i ∨ k = j) :
     ∃ q, q ≠ p ∧ VoronoiCell centers i q ∧ VoronoiCell centers j q := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_two_owner_interior_point_extends
+  exact Geometry.UnitDiskVoronoi.shared_pair_two_owner_interior_point_extends
      (m := m) (centers := centers) (hcenters := hcenters) (i := i) (j := j) (hij := hij)
      (p := p) (hpInterior := hpInterior) (hip := hip) (hjp := hjp) (howners := howners)
 
@@ -110,7 +112,7 @@ theorem pair_tie_normal_projection_injective
     (hprojection : dot (pairNormal (centers i) (centers j)) p =
       dot (pairNormal (centers i) (centers j)) q) :
     p = q := by
-  exact DiskCovering.UnitDiskVoronoi.pair_tie_normal_projection_injective
+  exact Geometry.UnitDiskVoronoi.pair_tie_normal_projection_injective
      (m := m) (centers := centers) (i := i) (j := j) (hij := hij) (hcenters := hcenters)
      (p := p) (q := q) (hip := hip) (hjp := hjp) (hiq := hiq) (hjq := hjq)
      (hprojection := hprojection)
@@ -128,7 +130,7 @@ theorem pair_tie_is_blend_of_normal_projection
       a * dot (pairNormal (centers i) (centers j)) p +
         (1-a) * dot (pairNormal (centers i) (centers j)) q) :
     r = blend a p q := by
-  exact DiskCovering.UnitDiskVoronoi.pair_tie_is_blend_of_normal_projection
+  exact Geometry.UnitDiskVoronoi.pair_tie_is_blend_of_normal_projection
      (m := m) (centers := centers) (i := i) (j := j) (p := p) (q := q) (r := r) (hij := hij)
      (hcenters := hcenters) (hip := hip) (hjp := hjp) (hiq := hiq) (hjq := hjq) (hir := hir)
      (hjr := hjr) (a := a) (ha := ha) (ha1 := ha1) (hprojection := hprojection)
@@ -136,7 +138,7 @@ theorem pair_tie_is_blend_of_normal_projection
 theorem strict_between_real_convex {lo mid hi : ℝ}
     (hlo : lo < mid) (hhi : mid < hi) :
     ∃ a : ℝ, 0 < a ∧ a < 1 ∧ mid = a*lo+(1-a)*hi := by
-  exact DiskCovering.UnitDiskVoronoi.strict_between_real_convex
+  exact Geometry.UnitDiskVoronoi.strict_between_real_convex
      (lo := lo) (mid := mid) (hi := hi) (hlo := hlo) (hhi := hhi)
 
 /-- Every strictly interior two-owner point lies in the relative interior of
@@ -158,7 +160,7 @@ theorem shared_pair_two_owner_interior_point_is_segment_interior
       VoronoiCell centers i qMinus ∧ VoronoiCell centers j qMinus ∧
       VoronoiCell centers i qPlus ∧ VoronoiCell centers j qPlus ∧
       0 < a ∧ a < 1 ∧ p = blend a qMinus qPlus := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_two_owner_interior_point_is_segment_interior
+  exact Geometry.UnitDiskVoronoi.shared_pair_two_owner_interior_point_is_segment_interior
      (m := m) (centers := centers) (hcenters := hcenters) (i := i) (j := j) (hij := hij)
      (p := p) (hpInterior := hpInterior) (hip := hip) (hjp := hjp) (howners := howners)
 
@@ -182,7 +184,7 @@ theorem boundary_pair_tie_lies_on_nontrivial_shared_edge {m : ℕ}
         VoronoiCell centers i qMinus ∧ VoronoiCell centers j qMinus ∧
         VoronoiCell centers i qPlus ∧ VoronoiCell centers j qPlus ∧
         0<a ∧ a<1 ∧ q=blend a qMinus qPlus := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_pair_tie_lies_on_nontrivial_shared_edge
+  exact Geometry.UnitDiskVoronoi.boundary_pair_tie_lies_on_nontrivial_shared_edge
      (m := m) (centers := centers) (hinj := hinj) (hcenters := hcenters) (i := i) (j := j)
      (hij := hij) (p := p) (hpunit := hpunit) (hip := hip) (hjp := hjp) (howners := howners)
 
@@ -198,7 +200,7 @@ theorem shared_pair_min_projection_has_boundary_or_third_owner
       dot (pairNormal (centers i) (centers j)) p ≤
         dot (pairNormal (centers i) (centers j)) q) :
     sqNorm p = 1 ∨ ∃ k, k ≠ i ∧ k ≠ j ∧ VoronoiCell centers k p := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_min_projection_has_boundary_or_third_owner
+  exact Geometry.UnitDiskVoronoi.shared_pair_min_projection_has_boundary_or_third_owner
      (m := m) (centers := centers) (hcenters := hcenters) (i := i) (j := j) (hij := hij)
      (p := p) (hip := hip) (hjp := hjp) (hmin := hmin)
 
@@ -212,7 +214,7 @@ theorem shared_pair_max_projection_has_boundary_or_third_owner
       dot (pairNormal (centers i) (centers j)) q ≤
         dot (pairNormal (centers i) (centers j)) p) :
     sqNorm p = 1 ∨ ∃ k, k ≠ i ∧ k ≠ j ∧ VoronoiCell centers k p := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_max_projection_has_boundary_or_third_owner
+  exact Geometry.UnitDiskVoronoi.shared_pair_max_projection_has_boundary_or_third_owner
      (m := m) (centers := centers) (hcenters := hcenters) (i := i) (j := j) (hij := hij)
      (p := p) (hip := hip) (hjp := hjp) (hmax := hmax)
 
@@ -229,7 +231,7 @@ theorem shared_pair_cell_extrema_are_boundary_or_triple
       (sqNorm pmin = 1 ∨ ∃ k, k ≠ i ∧ k ≠ j ∧ VoronoiCell centers k pmin) ∧
       VoronoiCell centers i pmax ∧ VoronoiCell centers j pmax ∧
       (sqNorm pmax = 1 ∨ ∃ k, k ≠ i ∧ k ≠ j ∧ VoronoiCell centers k pmax) := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_cell_extrema_are_boundary_or_triple
+  exact Geometry.UnitDiskVoronoi.shared_pair_cell_extrema_are_boundary_or_triple
      (m := m) (centers := centers) (hcenters := hcenters) (i := i) (j := j) (hij := hij)
      (hne := hne)
 
@@ -249,7 +251,7 @@ theorem shared_pair_cell_extrema_are_boundary_or_face
       VoronoiCell centers i pmax ∧ VoronoiCell centers j pmax ∧
       (sqNorm pmax = 1 ∨ ∃ f : VoronoiFace centers,
         i ∈ f.val ∧ j ∈ f.val ∧ f.witness = pmax) := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_cell_extrema_are_boundary_or_face
+  exact Geometry.UnitDiskVoronoi.shared_pair_cell_extrema_are_boundary_or_face
      (m := m) (centers := centers) (hcenters := hcenters) (hnoThree := hnoThree) (i := i)
      (j := j) (hij := hij) (hne := hne)
 
@@ -266,7 +268,7 @@ theorem shared_pair_cell_is_segment
       VoronoiCell centers i pmax ∧ VoronoiCell centers j pmax ∧
       ∀ q, (VoronoiCell centers i q ∧ VoronoiCell centers j q) ↔
         ∃ a, 0 ≤ a ∧ a ≤ 1 ∧ q = blend a pmin pmax := by
-  exact DiskCovering.UnitDiskVoronoi.shared_pair_cell_is_segment
+  exact Geometry.UnitDiskVoronoi.shared_pair_cell_is_segment
      (m := m) (centers := centers) (hcenters := hcenters) (i := i) (j := j) (hij := hij)
      (hne := hne)
 
@@ -285,7 +287,7 @@ theorem boundary_pair_tie_is_shared_segment_endpoint
       VoronoiCell centers i pmin ∧ VoronoiCell centers j pmin ∧
       VoronoiCell centers i pmax ∧ VoronoiCell centers j pmax ∧
       (p=pmin ∨ p=pmax) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_pair_tie_is_shared_segment_endpoint
+  exact Geometry.UnitDiskVoronoi.boundary_pair_tie_is_shared_segment_endpoint
      (m := m) (centers := centers) (hinj := hinj) (hcenters := hcenters) (i := i) (j := j)
      (hij := hij) (p := p) (hpunit := hpunit) (hip := hip) (hjp := hjp) (howners := howners)
 
@@ -293,7 +295,7 @@ theorem face_exists_third_label
     {m : ℕ} {centers : Fin m → Point} (f : VoronoiFace centers)
     (i j : Fin m) :
     ∃ k, k ∈ f.val ∧ k ≠ i ∧ k ≠ j := by
-  exact DiskCovering.UnitDiskVoronoi.face_exists_third_label
+  exact Geometry.UnitDiskVoronoi.face_exists_third_label
      (m := m) (centers := centers) (f := f) (i := i) (j := j)
 
 /-- The strict interior of a nontrivial shared Voronoi edge has exactly its
@@ -310,7 +312,7 @@ theorem pair_shared_edge_strict_interior_has_exactly_two_owners
     VoronoiCell centers i (blend a p q) ∧
       VoronoiCell centers j (blend a p q) ∧
       ∀ k, VoronoiCell centers k (blend a p q) → k = i ∨ k = j := by
-  exact DiskCovering.UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
+  exact Geometry.UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
      (m := m) (centers := centers) (hnoThree := hnoThree) (i := i) (j := j) (hij := hij)
      (p := p) (q := q) (hpq := hpq) (hip := hip) (hjp := hjp) (hiq := hiq) (hjq := hjq) (a := a)
      (ha := ha) (ha1 := ha1)
@@ -335,7 +337,7 @@ theorem no_three_pair_voronoi_faces
     (hig : i ∈ g.val) (hjg : j ∈ g.val)
     (hih : i ∈ h.val) (hjh : j ∈ h.val)
     (hfg : f ≠ g) (hfh : f ≠ h) (hgh : g ≠ h) : False := by
-  exact DiskCovering.UnitDiskVoronoi.no_three_pair_voronoi_faces
+  exact Geometry.UnitDiskVoronoi.no_three_pair_voronoi_faces
      (m := m) (centers := centers) (hcenters := hcenters) (hnoThree := hnoThree)
      (hnoFour := hnoFour) (hnoBoundary := hnoBoundary) (i := i) (j := j) (hij := hij) (f := f)
      (g := g) (h := h) (hif := hif) (hjf := hjf) (hig := hig) (hjg := hjg) (hih := hih)
@@ -345,7 +347,7 @@ theorem no_three_pair_voronoi_faces
 unordered pair of center labels. -/
 noncomputable abbrev voronoiPairFaces {m : ℕ} (centers : Fin m → Point)
     (i j : Fin m) : Finset (Finset (Fin m)) :=
-  DiskCovering.UnitDiskVoronoi.voronoiPairFaces (m := m) (centers := centers) (i := i) (j := j)
+  Geometry.UnitDiskVoronoi.voronoiPairFaces (m := m) (centers := centers) (i := i) (j := j)
 
 /-- Every Voronoi edge has at most two distinct incident triangular faces.
 This is the finite incidence bound needed for the later planar dual count. -/
@@ -360,9 +362,9 @@ theorem voronoiPairFaces_card_le_two
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     {i j : Fin m} (hij : i ≠ j) :
     (voronoiPairFaces centers i j).card ≤ 2 := by
-  exact DiskCovering.UnitDiskVoronoi.voronoiPairFaces_card_le_two
+  exact Geometry.UnitDiskVoronoi.voronoiPairFaces_card_le_two
      (m := m) (centers := centers) (hcenters := hcenters) (hnoThree := hnoThree)
      (hnoFour := hnoFour) (hnoBoundary := hnoBoundary) (i := i) (j := j) (hij := hij)
 
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

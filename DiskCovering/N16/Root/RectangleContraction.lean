@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.N16.Root
 
 def Rectangle (lo hi : Point) : Set Point :=
   {p | lo.1 ≤ p.1 ∧ p.1 ≤ hi.1 ∧ lo.2 ≤ p.2 ∧ p.2 ≤ hi.2}
@@ -79,4 +79,4 @@ theorem rectangle_mem_of_norm_le {center p : Point} {eps : ℝ}
   obtain ⟨hy1,hy2⟩ := abs_le.mp hy
   exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
-end DiskCovering
+end DiskCovering.N16.Root

@@ -1,10 +1,13 @@
 module
 
 public import DiskCovering.N23.Configuration
-import all DiskCovering.N23.Configuration
+import DiskCovering.N23.Root.Isolation
 import DiskCovering.N23.Root.Definition
 
 namespace DiskCovering.N23
+
+/-- The optimal radius for 23 disks is strictly positive. -/
+public theorem radius_pos : 0 < radius := Root.radius_pos
 
 /-- Closed bounds for the optimal radius with the exact atlas endpoints. -/
 public theorem radius_bounds :

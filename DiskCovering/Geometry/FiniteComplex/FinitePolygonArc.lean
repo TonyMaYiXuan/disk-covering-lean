@@ -8,9 +8,9 @@ public import DiskCovering.Geometry.FiniteComplex.FinitePolygonLinks
 with the forward boundary interval has a closed chain.  The coefficients
 on boundary edges are computed from the original occurrence indices. -/
 
-namespace DiskCovering.FinitePolygonComplex.Data
+namespace DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data
 
-open FiniteDirectedCycles FiniteCycleFilling
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 open scoped Classical BigOperators
 noncomputable section
 
@@ -137,4 +137,4 @@ theorem intervalCycle_boundary_value {a b : Fin n} (hab : C.graph.Adj a b)
   rw [show a.val+(b.val-a.val)=b.val by omega]
 
 end
-end DiskCovering.FinitePolygonComplex.Data
+end DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data

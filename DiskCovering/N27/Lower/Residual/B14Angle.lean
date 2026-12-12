@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.Energy.Analytic.AnchoredTaylor
-public import DiskCovering.N27.Lower.Constants
+public import DiskCovering.N27.Root.Constants
 public import DiskCovering.Exact.Interval.GapAngleBox
 public import DiskCovering.Exact.Interval.IntervalArithmetic
 public import DiskCovering.Exact.Interval.RationalTrigBounds
@@ -17,10 +17,11 @@ linear term is paid on the common deficit simplex.  Negative quadratic
 terms are paid on their full displacement intervals.  The certificate has
 no real-valued fields and contains no geometric or lower-bound assumptions.
 -/
-namespace DiskCovering.N27.Residual.B14Angle
+namespace DiskCovering.N27.Lower.Residual.B14Angle
+open DiskCovering.N27.Root (upperRadiusQ upperRadius)
 
 open scoped BigOperators
-open DiskCovering.Interval Exact
+open Exact.Interval DiskCovering.Exact
 
 def cap : ℚ := 465791 / 1000000
 def piLo : ℚ := 314159265358979323846 / 10^20
@@ -40,7 +41,7 @@ noncomputable def Domain (g : Fin 14 → ℝ) : Prop :=
   (∀ i, 0 ≤ g i ∧ g i ≤ (cap : ℝ)) ∧ ∑ i, g i = 2 * Real.pi
 
 noncomputable def angles (g : Fin 14 → ℝ) (i : Fin 14) : ℝ :=
-  GapAngleBox.segmentSumR g 0 i.val
+  Exact.Interval.GapAngleBox.segmentSumR g 0 i.val
 
 structure Pair where
   left : Fin 14
@@ -57,7 +58,7 @@ namespace Pair
 def width (p : Pair) : ℚ := max (-p.shift.lo) p.shift.hi
 
 def segmentBounds (p : Pair) : ℚ × ℚ :=
-  GapAngleBox.pairSegmentBounds box (2*piLo) (2*piHi) p.left.val p.right.val
+  Exact.Interval.GapAngleBox.pairSegmentBounds box (2*piLo) (2*piHi) p.left.val p.right.val
 
 def coefficient (p : Pair) : ℚ :=
   p.cosine.lo - max p.cosine.hi 0 * p.width^2 / 12 -
@@ -66,7 +67,7 @@ def coefficient (p : Pair) : ℚ :=
 def penalty (p : Pair) : ℚ := min (p.weight * p.coefficient) 0 * p.width^2
 
 def constant (p : Pair) : ℚ :=
-  GapAngleBox.segmentSumQ (fun _ : Fin 14 => cap) p.left.val p.right.val - p.reference
+  Exact.Interval.GapAngleBox.segmentSumQ (fun _ : Fin 14 => cap) p.left.val p.right.val - p.reference
 
 def inSegment (p : Pair) (i : Fin 14) : Prop :=
   p.left.val ≤ i.val ∧ i.val < p.right.val
@@ -79,8 +80,8 @@ def Valid (p : Pair) : Prop :=
   p.left < p.right ∧ 0 ≤ p.weight ∧ p.shift.lo ≤ 0 ∧ 0 ≤ p.shift.hi ∧
   p.shift.lo ≤ p.segmentBounds.1 - p.reference ∧
   p.segmentBounds.2 - p.reference ≤ p.shift.hi ∧
-  RationalTrig.checkCosRadian p.reference p.cosine.lo p.cosine.hi = true ∧
-  RationalTrig.checkSinRadian p.reference p.sine.lo p.sine.hi = true
+  Exact.Interval.RationalTrig.checkCosRadian p.reference p.cosine.lo p.cosine.hi = true ∧
+  Exact.Interval.RationalTrig.checkSinRadian p.reference p.sine.lo p.sine.hi = true
 
 instance (p : Pair) : Decidable p.Valid := by
   unfold Valid
@@ -123,7 +124,7 @@ def check (d : Certificate) : Bool :=
 noncomputable section
 
 def displacement (p : Pair) (g : Fin 14 → ℝ) : ℝ :=
-  GapAngleBox.segmentSumR g p.left.val p.right.val - (p.reference : ℝ)
+  Exact.Interval.GapAngleBox.segmentSumR g p.left.val p.right.val - (p.reference : ℝ)
 
 def deficit (g : Fin 14 → ℝ) (i : Fin 14) : ℝ := (cap : ℝ) - g i
 
@@ -134,7 +135,7 @@ def deficitCoefficient (d : Certificate) (i : Fin 14) : ℝ :=
 
 def energy (d : Certificate) (g : Fin 14 → ℝ) : ℝ :=
   ∑ e, 2*(d.pairs e).weight *
-    (1-Real.cos (GapAngleBox.segmentSumR g (d.pairs e).left.val (d.pairs e).right.val))
+    (1-Real.cos (Exact.Interval.GapAngleBox.segmentSumR g (d.pairs e).left.val (d.pairs e).right.val))
 
 theorem sumBounds_sound {n : ℕ} (b : Fin n → Bounds) (x : Fin n → ℝ)
     (h : ∀ i, Contains (b i) (x i)) : Contains (sumBounds b) (∑ i, x i) := by
@@ -143,8 +144,8 @@ theorem sumBounds_sound {n : ℕ} (b : Fin n → Bounds) (x : Fin n → ℝ)
   · simpa only [sumBounds, Rat.cast_sum] using Finset.sum_le_sum (fun i _ => (h i).2)
 
 theorem angles_sub {g : Fin 14 → ℝ} {i j : Fin 14} (hij : i < j) :
-    angles g j - angles g i = GapAngleBox.segmentSumR g i.val j.val := by
-  unfold angles GapAngleBox.segmentSumR
+    angles g j - angles g i = Exact.Interval.GapAngleBox.segmentSumR g i.val j.val := by
+  unfold angles Exact.Interval.GapAngleBox.segmentSumR
   rw [← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro k _
@@ -164,7 +165,7 @@ theorem angles_sub {g : Fin 14 → ℝ} {i j : Fin 14} (hij : i < j) :
 theorem displacement_bounds (p : Pair) (hp : p.Valid) (g : Fin 14 → ℝ)
     (hg : Domain g) : Contains p.shift (displacement p g) := by
   have hb : box.Contains g := by
-    simpa [GapAngleBox.contains_iff, box] using hg.1
+    simpa [Exact.Interval.GapAngleBox.contains_iff, box] using hg.1
   have hlo : ((2*piLo : ℚ) : ℝ) ≤ ∑ i, g i := by
     rw [hg.2]
     push_cast
@@ -173,7 +174,7 @@ theorem displacement_bounds (p : Pair) (hp : p.Valid) (g : Fin 14 → ℝ)
     rw [hg.2]
     push_cast
     linarith [pi_bounds.2]
-  have hs := GapAngleBox.segment_bounds_of_box_sum box (2*piLo) (2*piHi)
+  have hs := Exact.Interval.GapAngleBox.segment_bounds_of_box_sum box (2*piLo) (2*piHi)
     g p.left.val p.right.val hb hlo hhi
   have hl : (p.shift.lo : ℝ) ≤ (p.segmentBounds.1 : ℝ) - p.reference := by
     exact_mod_cast hp.2.2.2.2.1
@@ -188,7 +189,7 @@ theorem displacement_abs_le (p : Pair) {t : ℝ} (ht : Contains p.shift t) :
     dsimp [Pair.width]
     linarith [le_max_left (-p.shift.lo) p.shift.hi]
   have hu : p.shift.hi ≤ p.width := le_max_right _ _
-  exact Interval.abs_le ht (by exact_mod_cast hl) (by exact_mod_cast hu)
+  exact Exact.Interval.abs_le ht (by exact_mod_cast hl) (by exact_mod_cast hu)
 
 /-- The symmetric sine remainder loses only a scalar payment.  It does not
 assume a sign for the actual sine or discard a nonzero linear term. -/
@@ -197,7 +198,7 @@ theorem symmetric_sine_support {a t T S : ℝ}
     -(S*T/3)*t^2 ≤ Real.sin a * (2*(Real.sin t-t)) := by
   have hT0 : 0 ≤ T := (abs_nonneg t).trans hT
   have hS0 : 0 ≤ S := (abs_nonneg _).trans hS
-  have he := AnchoredTaylor.sine_linear_error t
+  have he := Energy.Analytic.AnchoredTaylor.sine_linear_error t
   have htp : |t|^3 ≤ T*t^2 := by
     calc
       |t|^3 = |t| * t^2 := by rw [pow_succ, sq_abs]; ring
@@ -212,15 +213,15 @@ theorem symmetric_sine_support {a t T S : ℝ}
 
 theorem pair_penalty (p : Pair) (hp : p.Valid) {t : ℝ}
     (ht : Contains p.shift t) :
-    (p.penalty : ℝ) ≤ (p.weight : ℝ) * AnchoredTaylor.remainder p.reference t := by
-  have hc := RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
-  have hs := RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
+    (p.penalty : ℝ) ≤ (p.weight : ℝ) * Energy.Analytic.AnchoredTaylor.remainder p.reference t := by
+  have hc := Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
+  have hs := Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
   have hT := displacement_abs_le p ht
   have hS := absUpper_sound hs
-  have hcos := AnchoredTaylor.cosine_scaled_lower hc.1 hc.2 hT
+  have hcos := Energy.Analytic.AnchoredTaylor.cosine_scaled_lower hc.1 hc.2 hT
   have hsin := symmetric_sine_support hT hS
-  have hminor : (p.coefficient : ℝ)*t^2 ≤ AnchoredTaylor.remainder p.reference t := by
-    rw [AnchoredTaylor.remainder_identity]
+  have hminor : (p.coefficient : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder p.reference t := by
+    rw [Energy.Analytic.AnchoredTaylor.remainder_identity]
     have hmax : ((max p.cosine.hi 0 : ℚ) : ℝ) = max (p.cosine.hi : ℝ) 0 := by
       by_cases hc0 : p.cosine.hi ≤ 0
       · rw [max_eq_right hc0, max_eq_right (by exact_mod_cast hc0)]
@@ -251,14 +252,14 @@ theorem pair_penalty (p : Pair) (hp : p.Valid) {t : ℝ}
 
 theorem linear_enclosed (p : Pair) (hp : p.Valid) :
     Contains p.linearBounds (linear p) := by
-  have hs := RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
+  have hs := Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
   have h := scaleBounds_contains hs (2*p.weight)
   simpa only [Pair.linearBounds, linear, Rat.cast_mul, Rat.cast_ofNat,
     mul_assoc, mul_left_comm, mul_comm] using h
 
 theorem reference_energy_enclosed (p : Pair) (hp : p.Valid) :
     Contains p.energyBounds (2*(p.weight : ℝ)*(1-Real.cos (p.reference : ℝ))) := by
-  have hc := RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
+  have hc := Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
   have h := scaleBounds_contains (subBounds_contains (pointBounds_contains 1) hc) (2*p.weight)
   simpa only [Pair.energyBounds, Rat.cast_sub, Rat.cast_mul, Rat.cast_one,
     Rat.cast_ofNat, mul_assoc, mul_left_comm, mul_comm] using h
@@ -266,7 +267,7 @@ theorem reference_energy_enclosed (p : Pair) (hp : p.Valid) :
 theorem displacement_deficit (p : Pair) (g : Fin 14 → ℝ) :
     displacement p g = (p.constant : ℝ) -
       ∑ i : Fin 14, if p.inSegment i then deficit g i else 0 := by
-  unfold displacement Pair.constant GapAngleBox.segmentSumQ GapAngleBox.segmentSumR
+  unfold displacement Pair.constant Exact.Interval.GapAngleBox.segmentSumQ Exact.Interval.GapAngleBox.segmentSumR
   push_cast
   simp only [apply_ite, Rat.cast_zero]
   have hid : (∑ i : Fin 14, if p.inSegment i then (cap : ℝ) else 0) -
@@ -339,14 +340,14 @@ theorem continuous_lower (d : Certificate)
       2*(d.pairs e).weight*(1-Real.cos (d.pairs e).reference) +
         linear (d.pairs e)*displacement (d.pairs e) g + (d.pairs e).penalty ≤
         2*(d.pairs e).weight*
-          (1-Real.cos (GapAngleBox.segmentSumR g (d.pairs e).left.val (d.pairs e).right.val)) := by
+          (1-Real.cos (Exact.Interval.GapAngleBox.segmentSumR g (d.pairs e).left.val (d.pairs e).right.val)) := by
     have h := pair_penalty (d.pairs e) (hvalid e)
       (displacement_bounds (d.pairs e) (hvalid e) g hg)
     have ha : ((d.pairs e).reference : ℝ)+displacement (d.pairs e) g =
-        GapAngleBox.segmentSumR g (d.pairs e).left.val (d.pairs e).right.val := by
+        Exact.Interval.GapAngleBox.segmentSumR g (d.pairs e).left.val (d.pairs e).right.val := by
       unfold displacement
       ring
-    unfold AnchoredTaylor.remainder at h
+    unfold Energy.Analytic.AnchoredTaylor.remainder at h
     rw [ha] at h
     dsimp [linear]
     nlinarith
@@ -369,4 +370,4 @@ theorem check_sound (d : Certificate) (h : check d = true)
   exact hl.trans_le (continuous_lower d hh.1 hh.2.1 g hg)
 
 end
-end DiskCovering.N27.Residual.B14Angle
+end DiskCovering.N27.Lower.Residual.B14Angle

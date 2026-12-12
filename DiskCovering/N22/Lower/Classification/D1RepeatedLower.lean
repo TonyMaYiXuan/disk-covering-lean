@@ -11,10 +11,11 @@ rotated to index zero.  Every retained face is the original actual face;
 the seven retained owners and six omitted owners are obtained from the
 proved original boundary fan order. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open Certificates.D1DistinctNetwork Certificates.D1RepeatedNetwork
 noncomputable section
 
@@ -169,4 +170,4 @@ end StrictVoronoiCover.ActualAngularCycle
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

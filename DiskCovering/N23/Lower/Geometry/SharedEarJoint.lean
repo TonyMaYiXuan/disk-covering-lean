@@ -10,9 +10,10 @@ patch/patch bounds.  A shift at most 3/2 is allowed, so the same proof
 also handles the stronger denominator obtained from the 7/4 separation.
 The supporting plane keeps the two original arcs as separate variables. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarJoint
+namespace DiskCovering.N23.Lower.Geometry.SharedEarJoint
+open Root (U U_pos)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 def inverseRatio (x : ℝ) : ℝ := x*(x^2-(3/2)^2)/(2*x^2-(3/2)^2)
@@ -34,7 +35,7 @@ def firstRight (shift a b : ℝ) : ℝ :=
 
 theorem radial_gt {shift a : ℝ} (hshift : shift ≤ 3/2)
     (ha : a ∈ physicalDomain U) : 3/2 < radial shift a := by
-  have h := (EarCurvature.closed_radial ha).2.2.1
+  have h := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   dsimp only [radial]
   linarith only [h,hshift]
 
@@ -107,7 +108,7 @@ theorem shifted_ratio_lt {shift a : ℝ} (hshift : shift ≤ 3/2)
     profileRatio 0 (3/2) (radial shift a) <
       radialRatio (radialT U a) (radialK U a) := by
   let T := radialT U a
-  have hT : 3 < T := (EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
+  have hT : 3 < T := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
   have h₀ : 1/(T-shift) ≤ 1/(T-3/2) := by
     apply one_div_le_one_div_of_le (by linarith only [hT])
     linarith only [hshift]
@@ -117,7 +118,7 @@ theorem shifted_ratio_lt {shift a : ℝ} (hshift : shift ≤ 3/2)
   have h₂ : 1/(2*(T-shift+3/2)) ≤ 1/(2*(T-3/2)) := by
     apply one_div_le_one_div_of_le (by linarith only [hT])
     linarith only [hshift]
-  have hp := RadialRatioPoleLower.actual_three_halves_normalization ha
+  have hp := DiskCovering.N23.Lower.Geometry.RadialRatioPoleLower.actual_three_halves_normalization ha
   have he : 1/(T-3/2)+1/(2*(T-3/2)) = 3/(2*(T-3/2)) := by
     field_simp [show T-3/2 ≠ 0 by linarith only [hT]]
     ring
@@ -136,10 +137,10 @@ theorem radial_curvature {shift a : ℝ} (hshift : shift ≤ 3/2)
   have hr : 1 < inverseRatio (radial shift a)*
       radialRatio (radialT U a) (radialK U a) := by
     linarith only [hc,hid]
-  have hfirst := (EarCurvature.radial_interior ha).2.2
+  have hfirst := (DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).2.2
   have hsq := sq_pos_of_pos hfirst
   have hm := mul_lt_mul_of_pos_right hr hsq
-  have he := EarCurvature.radialSecond_eq_ratio ha
+  have he := DiskCovering.N23.Lower.Geometry.EarCurvature.radialSecond_eq_ratio ha
   have hlarge : (radialFirst U a)^2 <
       inverseRatio (radial shift a)*radialSecond U a := by
     rw [he]
@@ -156,9 +157,9 @@ theorem hasDerivAt_mean_comp {a b : ℝ → ℝ} {shift s v w : ℝ}
     HasDerivAt (fun t => mean shift (a t) (b t))
       ((radialFirst U (a s)*v+radialFirst U (b s)*w)/2) s := by
   have hleft := ((hasDerivAt_radialT U_pos.ne'
-    (EarCurvature.radicand_pos haD)).comp s ha).sub_const shift
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos haD)).comp s ha).sub_const shift
   have hright := ((hasDerivAt_radialT U_pos.ne'
-    (EarCurvature.radicand_pos hbD)).comp s hb).sub_const shift
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos hbD)).comp s hb).sub_const shift
   exact (hleft.add hright).div_const 2
 
 theorem hasDerivAt_value_comp {a b : ℝ → ℝ} {shift s v w : ℝ}
@@ -184,9 +185,9 @@ theorem hasDerivAt_first_comp {a b : ℝ → ℝ} {shift s v w : ℝ}
     (by rwa [sub_zero])).comp s
       (hasDerivAt_mean_comp ha hb haD hbD)
   have hleft := ((hasDerivAt_radialFirst U_pos.ne'
-    (EarCurvature.radicand_pos haD)).comp s ha).mul_const v
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos haD)).comp s ha).mul_const v
   have hright := ((hasDerivAt_radialFirst U_pos.ne'
-    (EarCurvature.radicand_pos hbD)).comp s hb).mul_const w
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos hbD)).comp s hb).mul_const w
   have h := (hp.mul (hleft.add hright)).div_const 2
   convert h using 1 <;> first | rfl | (simp only [second,profileSecond,Function.comp_apply,Pi.add_apply]; ring)
 
@@ -265,30 +266,30 @@ theorem le_tangent {shift a₀ b₀ a b : ℝ}
     value shift a b ≤ value shift a₀ b₀+
       firstLeft shift a₀ b₀*(a-a₀)+firstRight shift a₀ b₀*(b-b₀) := by
   let f := fun t : ℝ => value shift
-    (EarJointEnvelope.segment a₀ a t) (EarJointEnvelope.segment b₀ b t)
+    (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment a₀ a t) (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment b₀ b t)
   let f₁ := fun t : ℝ => first shift
-    (EarJointEnvelope.segment a₀ a t) (EarJointEnvelope.segment b₀ b t) (a-a₀) (b-b₀)
+    (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment a₀ a t) (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment b₀ b t) (a-a₀) (b-b₀)
   let f₂ := fun t : ℝ => second shift
-    (EarJointEnvelope.segment a₀ a t) (EarJointEnvelope.segment b₀ b t) (a-a₀) (b-b₀)
+    (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment a₀ a t) (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment b₀ b t) (a-a₀) (b-b₀)
   have hD (t : ℝ) (ht : t ∈ Set.Ico (0 : ℝ) 1) :=
-    And.intro (EarJointEnvelope.segment_interior ha₀ ha ht)
-      (EarJointEnvelope.segment_interior hb₀ hb ht)
+    And.intro (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment_interior ha₀ ha ht)
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment_interior hb₀ hb ht)
   have hcont : ContinuousOn f (Set.Icc (0 : ℝ) 1) := by
     intro t ht
     exact (continuous_comp hshift
-      (EarJointEnvelope.hasDerivAt_segment a₀ a t).continuousAt
-      (EarJointEnvelope.hasDerivAt_segment b₀ b t).continuousAt
-      (EarJointEnvelope.segment_closed ⟨ha₀.1.le,ha₀.2.le⟩ ha ht)
-      (EarJointEnvelope.segment_closed ⟨hb₀.1.le,hb₀.2.le⟩ hb ht)).continuousWithinAt
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.hasDerivAt_segment a₀ a t).continuousAt
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.hasDerivAt_segment b₀ b t).continuousAt
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment_closed ⟨ha₀.1.le,ha₀.2.le⟩ ha ht)
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment_closed ⟨hb₀.1.le,hb₀.2.le⟩ hb ht)).continuousWithinAt
   have hd (t : ℝ) (ht : t ∈ Set.Ico (0 : ℝ) 1) : HasDerivAt f (f₁ t) t := by
     exact hasDerivAt_value_comp
-      (EarJointEnvelope.hasDerivAt_segment a₀ a t)
-      (EarJointEnvelope.hasDerivAt_segment b₀ b t) hshift
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.hasDerivAt_segment a₀ a t)
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.hasDerivAt_segment b₀ b t) hshift
       ⟨(hD t ht).1.1.le,(hD t ht).1.2⟩ ⟨(hD t ht).2.1.le,(hD t ht).2.2⟩
   have hd₂ (t : ℝ) (ht : t ∈ Set.Ioo (0 : ℝ) 1) : HasDerivAt f₁ (f₂ t) t := by
     exact hasDerivAt_first_comp
-      (EarJointEnvelope.hasDerivAt_segment a₀ a t)
-      (EarJointEnvelope.hasDerivAt_segment b₀ b t) hshift
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.hasDerivAt_segment a₀ a t)
+      (DiskCovering.N23.Lower.Geometry.EarJointEnvelope.hasDerivAt_segment b₀ b t) hshift
       ⟨(hD t ⟨ht.1.le,ht.2⟩).1.1.le,(hD t ⟨ht.1.le,ht.2⟩).1.2⟩
       ⟨(hD t ⟨ht.1.le,ht.2⟩).2.1.le,(hD t ⟨ht.1.le,ht.2⟩).2.2⟩
   have hc : ConcaveOn ℝ (Set.Icc (0 : ℝ) 1) f := by
@@ -305,13 +306,13 @@ theorem le_tangent {shift a₀ b₀ a b : ℝ}
     (show (1 : ℝ) ∈ Set.Icc 0 1 by norm_num)
     (by norm_num : (0 : ℝ) < 1) (hd 0 (by norm_num))
   have hf₀ : f 0 = value shift a₀ b₀ := by
-    simp only [f,EarJointEnvelope.segment,zero_mul,add_zero]
+    simp only [f,DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment,zero_mul,add_zero]
   have hf₁ : f 1 = value shift a b := by
-    dsimp only [f,EarJointEnvelope.segment]
+    dsimp only [f,DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment]
     congr 1 <;> ring
   have hfirst : f₁ 0 = firstLeft shift a₀ b₀*(a-a₀)+
       firstRight shift a₀ b₀*(b-b₀) := by
-    dsimp only [f₁,EarJointEnvelope.segment]
+    dsimp only [f₁,DiskCovering.N23.Lower.Geometry.EarJointEnvelope.segment]
     simp only [zero_mul,add_zero]
     unfold first firstLeft firstRight
     ring
@@ -320,4 +321,4 @@ theorem le_tangent {shift a₀ b₀ a b : ℝ}
   linarith only [hslope]
 
 end
-end DiskCovering.N23.Geometry.SharedEarJoint
+end DiskCovering.N23.Lower.Geometry.SharedEarJoint

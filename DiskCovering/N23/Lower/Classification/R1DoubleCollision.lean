@@ -14,9 +14,10 @@ adjacent NN paths. No pairing is supplied as a hypothesis. Every sum is
 transported through the same original-face bijection; each of the six
 different owner arcs is charged exactly once.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 
@@ -260,8 +261,8 @@ theorem pair_right_owner (o : G.PairOwner) : G.normalOwner (G.pair o).right=o.va
   simp
 
 theorem pair_owner (o : G.PairOwner) : (G.pair o).owner=o.val := G.pair_left_owner o
-theorem pair_arc (o : G.PairOwner) : (G.pair o).arc=D.arc o.val :=
-  congrArg D.arc (G.pair_owner o)
+theorem pair_arc (o : G.PairOwner) : (G.pair o).arc=(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val :=
+  congrArg (Energy.Analytic.RadialStrictVoronoiCover.arc D) (G.pair_owner o)
 
 def pairFace (o : G.PairOwner) (k : Fin 2) : NormalFace D S:=
   ![(G.pair o).left,(G.pair o).right] k
@@ -375,7 +376,7 @@ theorem owner_sum (w : Fin D.B→ℝ) :
 owner disks remain in the responsibility partition. -/
 theorem owner_arc_lower (hB : D.B=14) :
     1-8*(gapCap : ℝ)≤
-      (∑ o : G.SingleOwner,D.arc o.val)+(∑ o : G.PairOwner,D.arc o.val) := by
+      (∑ o : G.SingleOwner,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val)+(∑ o : G.PairOwner,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val) := by
   rw [G.owner_sum]
   have h:=used_deficit_bound D S G.shell_neighbors
   change (∑ o∈G.usedOwners,ownerDeficit D o)≤(D.B : ℝ)*(gapCap : ℝ)-1 at h
@@ -426,27 +427,27 @@ theorem net_lower {η : ℝ} (hη : 0≤η) :
   have h:=mul_le_mul_of_nonneg_left (edgePhase_budget D S) hη
   linarith only [h]
 
-open Geometry.RepeatedNormalPriceInput
+open DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 
 theorem single_net_price (o : G.SingleOwner) :
-    G.singleNet (eta : ℝ) o≤(CE : ℝ)-D.arc o.val := by
+    G.singleNet (eta : ℝ) o≤(CE : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val := by
   have ht:=edgeTurn_le_edgeView D S (G.single o).val
   have hc:=normal_capacity D S (G.single o)
   have ho : D.supportOwner (normalIndex D S (G.single o).val (G.single o).property)=o.val :=
     G.single_owner o
   rw [ho] at hc
-  have hp:=Geometry.RepeatedNormalPriceInput.normal_bound CapacityBounds.maxArc_le_gapCap
+  have hp:=DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.normal_bound DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap
     (D.physical_arc o.val) (edgePhase_mem D S (G.single o).val)
-  change edgeView D S (G.single o).val≤E U (D.arc o.val)
+  change edgeView D S (G.single o).val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val)
     (edgePhase D S (G.single o).val) at hc
   unfold singleNet
   linarith only [ht,hc,hp]
 
 theorem pair_net_price (o : G.PairOwner) :
-    G.pairNet (eta : ℝ) o≤(CH : ℝ)-D.arc o.val := by
+    G.pairNet (eta : ℝ) o≤(CH : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val := by
   have hg:=(G.pair o).geometric_net_bound
     (show (0 : ℝ)≤(eta : ℝ) by norm_num [eta])
-  have hp:=Geometry.RepeatedNormalPriceInput.repeated_bound CapacityBounds.maxArc_le_gapCap
+  have hp:=DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.repeated_bound DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap
     (G.pair o).physical_arc (G.pair o).delta_mem
   rw [G.pair_arc] at hp
   rw [G.pair_arc] at hg
@@ -467,7 +468,7 @@ theorem impossible (hB : D.B=14) : False := by
     G.single_type_card,G.pair_type_card] at hs hp
   norm_num only [Nat.cast_ofNat] at hs hp
   have hbudget : 4*(CE : ℝ)+2*(CH : ℝ)-(1-8*(gapCap : ℝ))+2*(eta : ℝ)<1 := by
-    exact_mod_cast Geometry.RepeatedNormalPriceInput.budget_checked.2
+    exact_mod_cast DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.budget_checked.2
   linarith only [hlow,hs,hp,ha,hbudget]
 
 end Data
@@ -514,4 +515,4 @@ theorem r1_eight_wheel_repeated_le_one (hB : D.B=14)
   exact r1_eight_wheel_double_collision_impossible D S hB hs hz hq hd (by omega)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

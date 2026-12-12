@@ -13,9 +13,11 @@ of the common physical disk's footprint.  Induction in one real lift gives
 the entire fan width, including every skipped responsibility arc.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub)
+open Geometry.Radial (sqDist_swap)
 
-open UnitDiskVoronoi PolarChordDistance RelativeBoundaryAngle
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.Wheel.PolarChordDistance Geometry.Wheel.RelativeBoundaryAngle
 open scoped BigOperators
 noncomputable section
 
@@ -38,7 +40,7 @@ theorem six_rod_aperture (hR : R≤(upperRadius : ℝ)) :
       norm_num [B14Outer.Data.C6]; nlinarith [Real.pi_pos])
     (Real.arcsin_mem_Icc (3*D.rho)).2 hbad
   rw [Real.sin_arcsin (by linarith) hr1.le] at hsin
-  have hstrict := B14Outer.sin_six_gt
+  have hstrict := DiskCovering.N21.Lower.Classification.B14Outer.sin_six_gt
   linarith
 
 /-- One true common face and one true endpoint rod give a distance at most
@@ -48,19 +50,19 @@ theorem fan_anchor_near (f : D.Face) {v : Fin D.m} {o : Fin D.B}
     {p : Point} (hp : sqDist p (D.center (D.boundary.owner o))≤D.rho^2) :
     sqDist (D.center v) p≤9*D.rho^2 := by
   have hwv : sqDist (D.center v) (D.witness f)≤D.rho^2 := by
-    rw [PhysicalVertex.sqDist_swap]
+    rw [DiskCovering.N21.Lower.Classification.PhysicalVertex.sqDist_swap]
     exact D.witness_rods f hv
   have hwo : sqDist (D.center (D.boundary.owner o)) (D.witness f)≤D.rho^2 := by
-    rw [PhysicalVertex.sqDist_swap]
+    rw [DiskCovering.N21.Lower.Classification.PhysicalVertex.sqDist_swap]
     exact D.witness_rods f ho
-  have hvo := TwoDiskFiveCycle.same_disk_sqDist_le hwv hwo
+  have hvo := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hwv hwo
   change sqNorm (vsub (D.center v) (D.center (D.boundary.owner o))) ≤ 4*D.rho^2 at hvo
   have hlo : length (vsub (D.center v) (D.center (D.boundary.owner o)))≤2*D.rho :=
     length_le_of_sq_le (by have := D.radius_nonneg; positivity) (by nlinarith)
   have hlp : length (vsub (D.center (D.boundary.owner o)) p)≤D.rho :=
     length_le_of_sq_le D.radius_nonneg (by
       change sqDist (D.center (D.boundary.owner o)) p ≤ D.rho^2
-      rwa [PhysicalVertex.sqDist_swap])
+      rwa [DiskCovering.N21.Lower.Classification.PhysicalVertex.sqDist_swap])
   have htriangle := length_vsub_triangle (D.center v) (D.center (D.boundary.owner o)) p
   have hlen : length (vsub (D.center v) p)≤3*D.rho := by linarith
   have hsquare := pow_le_pow_left₀ (length_nonneg (vsub (D.center v) p)) hlen 2
@@ -104,7 +106,7 @@ theorem six_rod_chain_span (hR : R≤(upperRadius : ℝ)) {n : ℕ}
         have hh := mul_lt_mul_of_pos_left hspan (show 0<2*Real.pi by positivity)
         have hc : (b/Real.pi)*Real.pi=b := div_mul_cancel₀ _ Real.pi_ne_zero
         nlinarith
-      have hh := BoundaryArcCapacity.span_le_cap_of_lt_complement hr0 hrhalf
+      have hh := Geometry.Radial.BoundaryArcCapacity.span_le_cap_of_lt_complement hr0 hrhalf
         (mul_le_mul_of_nonneg_left (hmono (Fin.zero_le _)) (by positivity : 0≤2*Real.pi))
         (by simpa only [hab] using hspanAngle) (hd 0) (hd j.succ)
       rw [hab] at hh
@@ -136,7 +138,7 @@ theorem actual_fan_chain_span (hR : R≤(upperRadius : ℝ)) {n : ℕ}
 A footprint of width C6 leaves at least nine original owners outside. -/
 theorem six_rod_owner_count (hR : R≤(upperRadius : ℝ))
     (S : Finset (Fin D.B))
-    (hfoot : (∑ o∈S,D.arc o)<(B14Outer.Data.C6 : ℝ)) : S.card+9≤D.B := by
+    (hfoot : (∑ o∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<(B14Outer.Data.C6 : ℝ)) : S.card+9≤D.B := by
   classical
   let T : Finset (Fin D.B) := Finset.univ\S
   have hTcard : T.card=D.B-S.card := by
@@ -147,31 +149,31 @@ theorem six_rod_owner_count (hR : R≤(upperRadius : ℝ))
   by_contra hn
   have hT : T.card≤8 := by omega
   have hA : 0≤(boundaryArcCap : ℝ) := by norm_num [boundaryArcCap]
-  have hTsum : (∑ o∈T,D.arc o)≤8*(boundaryArcCap : ℝ) := by
+  have hTsum : (∑ o∈T,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤8*(boundaryArcCap : ℝ) := by
     calc
       _ ≤ ∑ _o∈T,(boundaryArcCap : ℝ) :=
         Finset.sum_le_sum (fun o _=>(D.arc_lt_cap hR o).le)
       _ = (T.card : ℝ)*(boundaryArcCap : ℝ) := by simp
       _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hT) hA
-  have hsum : (∑ o∈T,D.arc o)=1-∑ o∈S,D.arc o := by
+  have hsum : (∑ o∈T,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=1-∑ o∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
     dsimp [T]
-    rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ _),D.arc_sum]
+    rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ _),(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
   have h8 : (B14Outer.Data.C6 : ℝ)+8*(boundaryArcCap : ℝ)<1 := by
     norm_num [B14Outer.Data.C6,boundaryArcCap]
   linarith
 
 theorem b13_fan_step_le_three (hR : R≤(upperRadius : ℝ)) (hB : D.B=13)
     (S : Finset (Fin D.B)) (s : ℕ) (hcard : S.card=s+1)
-    (hfoot : (∑ o∈S,D.arc o)<(B14Outer.Data.C6 : ℝ)) : s≤3 := by
+    (hfoot : (∑ o∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<(B14Outer.Data.C6 : ℝ)) : s≤3 := by
   have h := D.six_rod_owner_count hR S hfoot
   omega
 
 theorem b14_fan_step_le_four (hR : R≤(upperRadius : ℝ)) (hB : D.B=14)
     (S : Finset (Fin D.B)) (s : ℕ) (hcard : S.card=s+1)
-    (hfoot : (∑ o∈S,D.arc o)<(B14Outer.Data.C6 : ℝ)) : s≤4 := by
+    (hfoot : (∑ o∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<(B14Outer.Data.C6 : ℝ)) : s≤4 := by
   have h := D.six_rod_owner_count hR S hfoot
   omega
 
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

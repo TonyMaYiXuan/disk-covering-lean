@@ -1,13 +1,11 @@
 module
 
 public import DiskCovering.N27.Root.Existence
-public import DiskCovering.N27.Root.Target
-import all DiskCovering.N27.Root.Target
 public import DiskCovering.Basic
 
 @[expose] public section
 
-namespace DiskCovering.N27
+namespace DiskCovering.N27.Root
 
 def RootGoal : Prop := ∃! z : Fin 8 → ℝ, Root.IsRoot z
 
@@ -30,7 +28,4 @@ theorem radius_pos : 0 < radius := radiusAt_pos Root.exactRoot_isRoot
 
 theorem radius_lt_upperRadius : radius < upperRadius := radiusAt_lt_upperRadius Root.exactRoot_isRoot
 
-
-
-
-end DiskCovering.N27
+end DiskCovering.N27.Root

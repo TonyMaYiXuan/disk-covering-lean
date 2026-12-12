@@ -10,20 +10,20 @@ public import DiskCovering.N27.Lower.Classification.SupportPatternBounds
 constraints. All steps come from one cyclic lift, with one reflection flag.
 The long alternative of a short undirected owner span is excluded by the
 actual closed complementary five-gap arc, not silently discarded. -/
-namespace DiskCovering.N27.Classification.SupportWordBounds
+namespace DiskCovering.N27.Lower.Classification.SupportWordBounds
 
-open UnitDiskVoronoi CentralBarrier CentralPatchBoundary
-open SupportRunOrder SupportAccounting Residual.SourcePathDomain
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.SupportAccounting Residual.SourcePathDomain
 open scoped BigOperators
 noncomputable section
 
 theorem span_eq_position {B : ℕ} (a b : Fin B) :
-    ShortPaths.cyclicSpan a b =
-      min (ShellArcData.position a b) (B-ShellArcData.position a b) := by
+    DiskCovering.N27.Lower.Classification.ShortPaths.cyclicSpan a b =
+      min (DiskCovering.N27.Lower.Classification.ShellArcData.position a b) (B-DiskCovering.N27.Lower.Classification.ShellArcData.position a b) := by
   have ha := a.isLt
   have hb := b.isLt
-  rw [SupportOwnerArc.position_eq]
-  dsimp only [ShortPaths.cyclicSpan]
+  rw [DiskCovering.N27.Lower.Classification.SupportOwnerArc.position_eq]
+  dsimp only [DiskCovering.N27.Lower.Classification.ShortPaths.cyclicSpan]
   split_ifs <;> omega
 
 variable {R : ℝ} (C : ActualCompetitor R) (D : Data C.centers C.block)
@@ -43,26 +43,26 @@ theorem single_step (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17)
   have hspan : min (L.increment i) (C.ownerCycle.count-L.increment i) ≤
       C.ownerCycle.count-12 := by
     cases hr : L.reverse
-    · have he : ShellArcData.position (C.supportCycleIndex D i)
+    · have he : DiskCovering.N27.Lower.Classification.ShellArcData.position (C.supportCycleIndex D i)
           (C.supportCycleIndex D (finRotate D.size i)) = L.increment i := by
         simpa [hr] using hp
       simpa only [span_eq_position,he] using hs
-    · have he : ShellArcData.position (C.supportCycleIndex D (finRotate D.size i))
+    · have he : DiskCovering.N27.Lower.Classification.ShellArcData.position (C.supportCycleIndex D (finRotate D.size i))
           (C.supportCycleIndex D i) = L.increment i := by
         simpa [hr] using hp
-      rw [ShortPaths.cyclicSpan_comm] at hs
+      rw [DiskCovering.N27.Lower.Classification.ShortPaths.cyclicSpan_comm] at hs
       simpa only [span_eq_position,he] using hs
   by_contra hbad
   have hcomplement : C.ownerCycle.count-L.increment i ≤ 5 := by
     rcases hB with hB|hB <;> omega
   cases hr : L.reverse
-  · apply SupportOwnerArc.not_in_five_gap_arc C D
+  · apply DiskCovering.N27.Lower.Classification.SupportOwnerArc.not_in_five_gap_arc C D
       (C.supportCycleIndex D (finRotate D.size i))
     intro j
     have hj := L.complement_arc_bound i j
     simp only [hr,Bool.false_eq_true,ite_false] at hj
     exact hj.trans hcomplement
-  · apply SupportOwnerArc.not_in_five_gap_arc C D (C.supportCycleIndex D i)
+  · apply DiskCovering.N27.Lower.Classification.SupportOwnerArc.not_in_five_gap_arc C D (C.supportCycleIndex D i)
     intro j
     have hj := L.complement_arc_bound i j
     simp only [hr,ite_true] at hj
@@ -70,10 +70,10 @@ theorem single_step (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17)
 
 theorem steps_eq_increment (L : ActualSupportLift C D) (i : Fin D.size) :
     (if L.reverse then
-      Cyclic.steps (C.supportCycleIndex D (finRotate D.size i)) (C.supportCycleIndex D i)
-    else Cyclic.steps (C.supportCycleIndex D i) (C.supportCycleIndex D (finRotate D.size i))) =
+      Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D (finRotate D.size i)) (C.supportCycleIndex D i)
+    else Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D i) (C.supportCycleIndex D (finRotate D.size i))) =
       L.increment i := by
-  simpa only [SupportWindowGap.steps_eq_position] using
+  simpa only [DiskCovering.N27.Lower.Classification.SupportWindowGap.steps_eq_position] using
     L.increment_position (actual_support_nonconstant C D) i
 
 /-- The common OII witness for the middle edge supplies all six actual
@@ -91,10 +91,10 @@ theorem adjacent_steps (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17
   have howners (t : Fin 3) : owners t =
       C.supportCycleIndex D (C.supportWindowEdge D j (pick t)) := by
     cases hr : L.reverse <;> fin_cases t <;>
-      simp [owners,pick,j,ActualCompetitor.supportWindowEdge,hr]
+      simp [owners,pick,j,DiskCovering.N27.Lower.Classification.ActualCompetitor.supportWindowEdge,hr]
   obtain ⟨phi,lifted,hcap⟩ := C.supportWindow_common_cap D j
   have hcommon : ∃ phi : ℝ, ∃ lifted : (Fin 3 × Fin 2) → ℝ, ∀ v,
-      RelativeBoundaryAngle.unitPoint (lifted v) = C.ownerEndpoint (owners v.1) v.2 ∧
+      DiskCovering.Geometry.Wheel.RelativeBoundaryAngle.unitPoint (lifted v) = C.ownerEndpoint (owners v.1) v.2 ∧
         phi-6/5 ≤ lifted v ∧ lifted v ≤ phi+6/5 := by
     refine ⟨phi,(fun v => lifted (pick v.1,v.2)),?_⟩
     intro v
@@ -104,76 +104,76 @@ theorem adjacent_steps (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17
   have hj := steps_eq_increment C D L j
   have hbi := single_step C D hB L i
   have hbj := single_step C D hB L j
-  have hleft : Cyclic.steps (owners 0) (owners 1) ≤ C.ownerCycle.count-12 := by
+  have hleft : Residual.SourcePathDomain.Cyclic.steps (owners 0) (owners 1) ≤ C.ownerCycle.count-12 := by
     cases hr : L.reverse
-    · have he : Cyclic.steps (C.supportCycleIndex D i)
+    · have he : Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D i)
           (C.supportCycleIndex D j) = L.increment i := by
         simpa only [hr,Bool.false_eq_true,ite_false] using hi
       simp only [owners,hr,Bool.false_eq_true,ite_false]
-      change Cyclic.steps (C.supportCycleIndex D i) (C.supportCycleIndex D j) ≤ _
+      change Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D i) (C.supportCycleIndex D j) ≤ _
       rw [he]
       exact hbi
-    · have he : Cyclic.steps (C.supportCycleIndex D (finRotate D.size j))
+    · have he : Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D (finRotate D.size j))
           (C.supportCycleIndex D j) = L.increment j := by
         simpa only [hr,ite_eq_left (rfl : (true : Bool)=true),ite_true] using hj
       simp only [owners,hr,ite_true]
-      change Cyclic.steps (C.supportCycleIndex D (finRotate D.size j))
+      change Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D (finRotate D.size j))
         (C.supportCycleIndex D j) ≤ _
       rw [he]
       exact hbj
-  have hright : Cyclic.steps (owners 1) (owners 2) ≤ C.ownerCycle.count-12 := by
+  have hright : Residual.SourcePathDomain.Cyclic.steps (owners 1) (owners 2) ≤ C.ownerCycle.count-12 := by
     cases hr : L.reverse
-    · have he : Cyclic.steps (C.supportCycleIndex D j)
+    · have he : Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D j)
           (C.supportCycleIndex D (finRotate D.size j)) = L.increment j := by
         simpa only [hr,Bool.false_eq_true,ite_false] using hj
       simp only [owners,hr,Bool.false_eq_true,ite_false]
-      change Cyclic.steps (C.supportCycleIndex D j)
+      change Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D j)
         (C.supportCycleIndex D (finRotate D.size j)) ≤ _
       rw [he]
       exact hbj
-    · have he : Cyclic.steps (C.supportCycleIndex D j)
+    · have he : Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D j)
           (C.supportCycleIndex D i) = L.increment i := by
         simpa only [hr,ite_eq_left (rfl : (true : Bool)=true),ite_true] using hi
       simp only [owners,hr,ite_true]
-      change Cyclic.steps (C.supportCycleIndex D j) (C.supportCycleIndex D i) ≤ _
+      change Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D j) (C.supportCycleIndex D i) ≤ _
       rw [he]
       exact hbi
-  have hb := SupportWindowGap.pair_step_bound C hB owners hcommon hleft hright
+  have hb := DiskCovering.N27.Lower.Classification.SupportWindowGap.pair_step_bound C hB owners hcommon hleft hright
   cases hr : L.reverse
   · simp only [owners,hr,Bool.false_eq_true,ite_false] at hb
-    change Cyclic.steps (C.supportCycleIndex D i) (C.supportCycleIndex D j)+
-      Cyclic.steps (C.supportCycleIndex D j)
+    change Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D i) (C.supportCycleIndex D j)+
+      Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D j)
         (C.supportCycleIndex D (finRotate D.size j)) ≤ _ at hb
     simp only [hr,Bool.false_eq_true,ite_false] at hi hj
     rw [hi,hj] at hb
     exact hb
   · simp only [owners,hr,ite_true] at hb
-    change Cyclic.steps (C.supportCycleIndex D (finRotate D.size j))
+    change Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D (finRotate D.size j))
         (C.supportCycleIndex D j)+
-      Cyclic.steps (C.supportCycleIndex D j) (C.supportCycleIndex D i) ≤ _ at hb
+      Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D j) (C.supportCycleIndex D i) ≤ _ at hb
     simp only [hr,ite_true] at hi hj
     rw [hj,hi] at hb
     simpa only [Nat.add_comm] using hb
 
 /-- These are consequences of the cover, not extra fields on an actual
 competitor or a strengthened replacement of one of the four parent goals. -/
-theorem actual_word_constraints (hp : SupportPatternBounds.Parent C.owners.card D.size)
+theorem actual_word_constraints (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block) :
     ∃ L : ActualSupportLift C D,
       (∑ i : Fin D.size, L.increment i) = C.ownerCycle.count ∧
       (∀ i, L.increment i ≤ C.ownerCycle.count-12) ∧
       (∀ i, L.increment i+L.increment (finRotate D.size i) ≤ C.ownerCycle.count-10) ∧
-      SupportPatternBounds.Allowed C.owners.card D.size
+      DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed C.owners.card D.size
         (used (C.supportCycleIndex D)).card (repeated (C.supportCycleIndex D)).card := by
   have hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17 := by
     rw [C.ownerCycle_count]
     rcases hp with h|h|h|h <;> omega
   obtain ⟨L⟩ := actual_support_lift C D hdeep
   exact ⟨L,L.increment_sum,single_step C D hB L,adjacent_steps C D hB L,
-    SupportPatternBounds.actual_cycle_counts C D hp⟩
+    DiskCovering.N27.Lower.Classification.SupportPatternBounds.actual_cycle_counts C D hp⟩
 
 
 
 
 end
-end DiskCovering.N27.Classification.SupportWordBounds
+end DiskCovering.N27.Lower.Classification.SupportWordBounds

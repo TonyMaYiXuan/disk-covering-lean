@@ -6,9 +6,10 @@ public import DiskCovering.N26.Lower.B16.Spatial.Sound
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16TrialWindows
-open Candidate Classification Classification.Uniform B16Ring B16Ring.Metric B16Uniform
-open B16Spatial B15TenCore.PinEnvelope TrialCurrent CompactData
+namespace DiskCovering.N26.Lower.B16.TrialWindows.Residual.B16TrialWindows
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.Uniform Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric Uniform.Residual.B16Uniform
+open Spatial.Residual.B16Spatial B15.K10.Core.Residual.B15TenCore.PinEnvelope DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent Exact.Certificate.CompactStream
 open scoped BigOperators
 
 abbrev I := Anchor
@@ -30,7 +31,7 @@ def Band.pin (b : Band) : Pin := ⟨(b.mid:ℚ)/Q,(b.width:ℚ)/Q,(b.cx:ℚ)/gri
 
 inductive Link where
   | pin (i : I) (right : Bool)
-  | corner (j : B16Uniform.Slot) (c : Center)
+  | corner (j : Uniform.Residual.B16Uniform.Slot) (c : Center)
   | fan (c : Center) (i : I)
   | edge (c d : Center)
   | two (c d : Center)
@@ -82,8 +83,8 @@ def Form.terms (bs : I → Band) : Form → List (X×Int)
   | .total neg => (List.finRange 16).map fun i => (zIndex i,if neg then -grid else grid)
 
 def Form.upper (bs : I → Band) : Form → ℚ
-  | .rod r d => (d.size:ℚ)*r.length*AreaPrice.u
-  | .deep d => d.size*(5*AreaPrice.u-1)
+  | .rod r d => (d.size:ℚ)*r.length*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u
+  | .deep d => d.size*(5*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u-1)
   | .band kind i =>
     let p := (bs i).pin
     (grid:ℚ)*(match kind.val with
@@ -100,7 +101,7 @@ def Form.valid : Form → Bool
 
 def Form.fits (p : Packet) (fs : Faces) (M : Array (Array Int)) : Form → Bool
   | .rod r _ => r.ok p fs
-  | .pair i j t => decide (Exact.IntegerDifferenceClosure.matrixGet (B:=16) D0 M i j≤t)
+  | .pair i j t => decide (DiskCovering.Exact.Root.IntegerDifferenceClosure.matrixGet (B:=16) D0 M i j≤t)
   | _ => true
 
 structure System where
@@ -114,7 +115,7 @@ def System.weights (s : System) := (List.finRange s.rows.size).map fun i => (i,s
 def System.check (s : System) : Bool :=
   (List.finRange 16).all (fun i => (s.band i).pin.check) &&
     (s.rows.toList.all (fun a => a.1.valid) &&
-      TrialCurrent.check (fun i : Fin s.rows.size => s.rows[i].1.row s.band) (fun _ => 1) s.weights)
+      DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.check (fun i : Fin s.rows.size => s.rows[i].1.row s.band) (fun _ => 1) s.weights)
 
 def System.fits (s : System) (w : List Nat) (fs : Faces) : Bool :=
   let M := closed fs
@@ -141,20 +142,20 @@ def readAxis : Reader Axis := fun c => do
 def readLink (tag : Nat) : Reader Link := fun c => do
   match tag with
   | 0 =>
-    let (i,c) ← B16Uniform.index 16 c
-    let (b,c) ← B16Uniform.index 2 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 16 c
+    let (b,c) ← Uniform.Residual.B16Uniform.index 2 c
     return (.pin i (b.val==1),c)
   | 1 =>
-    let (i,c) ← B16Uniform.index 34 c
-    let (v,c) ← B16Uniform.index 26 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 34 c
+    let (v,c) ← Uniform.Residual.B16Uniform.index 26 c
     return (.corner i v,c)
   | 2 =>
-    let (v,c) ← B16Uniform.index 26 c
-    let (i,c) ← B16Uniform.index 16 c
+    let (v,c) ← Uniform.Residual.B16Uniform.index 26 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 16 c
     return (.fan v i,c)
   | 3 =>
-    let (v,c) ← B16Uniform.index 26 c
-    let (w,c) ← B16Uniform.index 26 c
+    let (v,c) ← Uniform.Residual.B16Uniform.index 26 c
+    let (w,c) ← Uniform.Residual.B16Uniform.index 26 c
     return (.edge v w,c)
   | _ => none
 
@@ -166,18 +167,18 @@ def readForm : Reader (Form×Nat) := fun c => do
     let (d,c) ← readAxis c
     return ((.rod l d,p),c)
   else if h : k<10 then
-    let (i,c) ← B16Uniform.index 16 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 16 c
     return ((.band ⟨k-4,by omega⟩ i,p),c)
   else if k=10 then
-    let (i,c) ← B16Uniform.index 16 c
-    let (j,c) ← B16Uniform.index 16 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 16 c
+    let (j,c) ← Uniform.Residual.B16Uniform.index 16 c
     let (t,c) ← readInt c
     return ((.pair i j t,p),c)
   else if k=11 ∨ k=12 then
     return ((.total (k==12),p),c)
   else if k=13 then
-    let (v,c) ← B16Uniform.index 26 c
-    let (w,c) ← B16Uniform.index 26 c
+    let (v,c) ← Uniform.Residual.B16Uniform.index 26 c
+    let (w,c) ← Uniform.Residual.B16Uniform.index 26 c
     let (d,c) ← readAxis c
     return ((.rod (.two v w) d,p),c)
   else if k=14 then
@@ -201,4 +202,4 @@ theorem fromChecked {p : Payload} (h : checked p=true) {s : System} (hs : s∈sy
     have a : ss.all System.check=true := by simpa [checked,ep] using h
     exact List.all_eq_true.mp a _ (by simpa only [systems,ep,Option.getD_some] using hs)
 
-end DiskCovering.N26.Residual.B16TrialWindows
+end DiskCovering.N26.Lower.B16.TrialWindows.Residual.B16TrialWindows

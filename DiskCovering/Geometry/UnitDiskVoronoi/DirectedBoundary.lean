@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.OrientedFaces
 /-! The reduced boundary of a finite family of actual positive-oriented
 faces: opposite internal occurrences cancel before angles are evaluated. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
 open scoped BigOperators
 
@@ -51,7 +52,7 @@ private theorem VoronoiFace.positive_edges_flow {m : ℕ}
 /-- The reduced directed boundary has no loop and never keeps both directions. -/
 theorem actualDirectedBoundary_simple {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (faces : Finset (VoronoiFace centers)) :
     (∀ e ∈ actualDirectedBoundary faces, e.1 ≠ e.2) ∧
       (∀ e ∈ actualDirectedBoundary faces, e.swap ∉ actualDirectedBoundary faces) := by
@@ -69,7 +70,7 @@ theorem actualDirectedBoundary_simple {m : ℕ} {centers : Fin m → Point}
 theorem actualDirectedBoundary_balanced {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -130,7 +131,7 @@ have canceled. No geometric interpretation of the canceled edges is needed. -/
 theorem actualDirectedBoundary_sum {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -175,4 +176,4 @@ theorem actualDirectedBoundary_sum {m : ℕ} {centers : Fin m → Point}
   linarith
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

@@ -9,9 +9,9 @@ evaluated by an exact Sample certificate; proven antitonicity bounds every
 interior value. The last interval may extend past the physical endpoint, but
 soundness is only asserted at points of the original physical domain. -/
 
-namespace DiskCovering.N18.Classification.CapacityPartition
+namespace DiskCovering.N18.Lower.Classification.CapacityPartition
 
-open Capacity DiskCovering.Interval
+open DiskCovering.N18.Lower.Classification.Capacity Exact.Interval
 
 def check (kind : Kind) (price intercept left right : ℚ) : List Sample → Bool
   | [] => false
@@ -75,4 +75,4 @@ theorem sound (kind : Kind) (price intercept left right : ℚ) (samples : List S
           · exact interval_sound s hk hs hpR halo hleft ha (by exact_mod_cast hstep.2.2)
           · exact ih next.arc htail.2 a ha hright har
 
-end DiskCovering.N18.Classification.CapacityPartition
+end DiskCovering.N18.Lower.Classification.CapacityPartition

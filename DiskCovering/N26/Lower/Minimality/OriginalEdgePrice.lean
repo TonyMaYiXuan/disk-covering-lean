@@ -5,10 +5,13 @@ public import DiskCovering.N26.Lower.Minimality.OrdinaryEdge
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper)
+open Geometry.Basic (cross length_sq sqNorm vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization VoronoiStarBudget VoronoiStarArea VoronoiFaceOrientation
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 noncomputable section
 
 theorem opposite_sq_of_labels {n : ℕ} {c : Fin n → Point}
@@ -36,7 +39,7 @@ theorem original_edge_debit {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c
     let w := c (C.owner (C.next i))
     let f := outerFace C h workingUpper_lt_half i
     ∃ z, z ∉ unitBoundaryCells c ∧ z ∈ f.val ∧
-      (-2176:ℝ)/1000+(7792/1000)*SignedAngle.value p w ≤
+      (-2176:ℝ)/1000+(7792/1000)*Geometry.Basic.SignedAngle.value p w ≤
         cross p w/(2*workingUpper^2)-area f/workingUpper^2-corner z f/2 := by
   let f := outerFace C h workingUpper_lt_half i
   have ht := edge_in_outerFace C h workingUpper_lt_half i
@@ -55,7 +58,7 @@ theorem original_edge_debit {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c
   dsimp only at hh
   let W := cross (c (C.owner i)) (c (C.owner (C.next i)))/(2*workingUpper^2)
   let Z := sqDist (c (C.owner i)) (c (C.owner (C.next i)))/workingUpper^2
-  let δ := SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i)))
+  let δ := Geometry.Basic.SignedAngle.value (c (C.owner i)) (c (C.owner (C.next i)))
   have hmax : max (constantPrice+basePrice*Z) (Real.pi/2) ≤ W-(7792/1000)*δ+2176/1000 := by
     apply max_le <;> dsimp [constantPrice,basePrice,W,Z,δ] <;> linarith [hh.1,hh.2]
   change ∃ j, j ∉ unitBoundaryCells c ∧ j ∈ f.val ∧ _ ≤ W-_ - _
@@ -66,4 +69,4 @@ theorem original_edge_debit {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c
   linarith only [harea.trans hmax]
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

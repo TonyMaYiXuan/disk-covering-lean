@@ -5,9 +5,9 @@ meta import DiskCovering.N27.Lower.B17.Posterior.Prefix
 
 @[expose] public section
 
-namespace DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+namespace DiskCovering.N27.Lower.B17.PhaseClosure.CompactSourcesExclusion
 
-private def prefixKeys : Array Nat := DiskCovering.N27.Posterior.B17.Prefix.certified.val.toArray
+private def prefixKeys : Array Nat := Posterior.Prefix.certified.val.toArray
 private def prefixAddress : Array Nat := #[
   382, 383, 384, 385, 0, 386, 387, 388, 389, 390, 391, 1, 392, 393, 394, 2, 395, 396, 397, 398, 399, 400, 401,
   402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425,
@@ -64,8 +64,8 @@ private theorem prefix_lookup : ∀ i : Fin 1155,
     prefixKeys[prefixAddress[i.val]?.getD 0]? = some i.val := by native_decide
 
 theorem prefix_excluded (i : Fin 1155) :
-    PairedSourceFamily.Excluded 16 (CompactSources.prefixData i) (CompactSources.prefixAuxiliary i) :=
-  DiskCovering.N27.Posterior.B17.Prefix.certified.property i
+    Residual.PhaseClosure.PairedSourceFamily.Excluded 16 (Residual.PhaseClosure.CompactSources.prefixData i) (Residual.PhaseClosure.CompactSources.prefixAuxiliary i) :=
+  Posterior.Prefix.certified.property i
     (by simpa [prefixKeys] using (Array.mem_of_getElem? (prefix_lookup i)))
 
-end DiskCovering.N27.PhaseClosure.CompactSourcesExclusion
+end DiskCovering.N27.Lower.B17.PhaseClosure.CompactSourcesExclusion

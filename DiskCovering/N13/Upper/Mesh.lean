@@ -6,7 +6,7 @@ public import DiskCovering.Geometry.Rod.MeshCertificate
 
 namespace DiskCovering.N13.Upper
 
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 def fan : List Face := [
   ⟨0, 1, 2⟩,

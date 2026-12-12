@@ -8,13 +8,13 @@ public import DiskCovering.N16.Lower.Classification.SmallCyclePrice
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped RealInnerProductSpace
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -67,4 +67,4 @@ theorem owner_norm_of_weighted_anchors
   nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -9,17 +9,18 @@ boundary labels.  Every omitted label is a genuine boundary cell, whose
 unit-circle zero seed forces all omitted incident faces to have coefficient
 zero.  This supplies the link argument for a real supporting boundary owner. -/
 
-namespace DiskCovering.N19.Classification.ExtendedPatch
+namespace DiskCovering.N19.Lower.Classification.ExtendedPatch
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount VoronoiInteriorLink
-open VoronoiCycleFilling VoronoiFaceCoefficients VoronoiWalkChains CentralPatchLink
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open Geometry.UnitDiskVoronoi.VoronoiCycleFilling Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients Geometry.UnitDiskVoronoi.VoronoiWalkChains Geometry.CentralPatch.CentralPatchLink
 open scoped Classical BigOperators
 noncomputable section
 
 theorem exists_filling {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
     (h : NormalizedCover c ρ) (Q : Finset (Fin n)) (hIQ : interiorSites c ⊆ Q)
     (cycle : Edge c → ZMod 2)
-    (hcycle : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin cycle = 0)
+    (hcycle : (Geometry.FiniteComplex.FiniteCycleFilling.incidence Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin cycle = 0)
     (hsupport : ∀ e : Edge c, ¬ e.val ⊆ Q → cycle e = 0) :
     ∃ a : VoronoiFace c → ZMod 2,
       (∑ f, a f • faceBoundary f) = cycle ∧
@@ -115,4 +116,4 @@ theorem link_reachable_of_avoiding_path {n : ℕ} {c : Fin n → Point} {ρ : �
   norm_num at hzero
 
 end
-end DiskCovering.N19.Classification.ExtendedPatch
+end DiskCovering.N19.Lower.Classification.ExtendedPatch

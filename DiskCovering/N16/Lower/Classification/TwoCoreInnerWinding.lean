@@ -8,13 +8,16 @@ public import DiskCovering.N16.Lower.Classification.CanonicalFaceBinding
 
 /-! Recover the nonzero actual III-face boundary from the same two-core input. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular sqNorm)
+open Geometry.Circle (CircularCap)
+open Geometry.UnitDiskVoronoi (VoronoiCell irredundant_cell_contains_cap unitBoundaryCells)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -260,4 +263,4 @@ theorem twoCore_inner_sites_fan (ρ : ℝ) (s : TwoCoreInput ρ) (n : ℕ) (hn :
     simpa [twoCoreInnerSite] using h
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

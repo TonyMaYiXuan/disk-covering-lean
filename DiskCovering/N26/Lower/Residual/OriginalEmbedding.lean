@@ -1,14 +1,18 @@
 module
 
-public import DiskCovering.N26.Lower.FiniteLabels
+public import DiskCovering.N26.Lower.Combinatorics.FiniteLabels
 public import DiskCovering.N26.Lower.Geometry.RadialBoundarySwitches
 public import DiskCovering.N26.Lower.Residual.FanDecode
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual
+namespace DiskCovering.N26.Lower.Residual
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (cross sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi Classification VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N26.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
@@ -47,10 +51,10 @@ def pinEdges : List (OriginalNode D × OriginalNode D) :=
   List.ofFn fun i : Fin D.B => (.pin i,.pin (D.boundary.next i))
 
 def siteEdges (edges : Finset (Fin D.m × Fin D.m)) : List (OriginalNode D × OriginalNode D) :=
-  (FiniteLabels.members edges).map (endpoints (OriginalNode.ownerSite (D := D)))
+  (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members edges).map (endpoints (OriginalNode.ownerSite (D := D)))
 
 def faceEdges (F : Finset D.Face) : List (OriginalNode D × OriginalNode D) :=
-  (FiniteLabels.members F).flatMap fun f => siteEdges D (directedEdges (positiveTriangle f))
+  (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members F).flatMap fun f => siteEdges D (directedEdges (positiveTriangle f))
 
 private def value (p : Point → Point → ℝ) (e : OriginalNode D × OriginalNode D) : ℝ :=
   p (e.1.point D) (e.2.point D)
@@ -62,20 +66,20 @@ private theorem sum_sites (edges : Finset (Fin D.m × Fin D.m)) :
     ((siteEdges D edges).map (value D wedge)).sum =
     ∑ e ∈ edges, cross (D.center e.1) (D.center e.2)/2 := by
   simp only [siteEdges,List.map_map]
-  change ((FiniteLabels.members edges).map (fun e => cross (D.center e.1) (D.center e.2)/2)).sum = _
-  rw [← List.sum_toFinset _ (FiniteLabels.nodup_members edges), FiniteLabels.members_toFinset]
+  change ((DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members edges).map (fun e => cross (D.center e.1) (D.center e.2)/2)).sum = _
+  rw [← List.sum_toFinset _ (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.nodup_members edges), DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members_toFinset]
 
 private theorem sum_faces (F : Finset D.Face) :
-    ((faceEdges D F).map (value D wedge)).sum = ∑ f ∈ F, VoronoiStarArea.area f := by
+    ((faceEdges D F).map (value D wedge)).sum = ∑ f ∈ F, DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f := by
   have fold (fs : List D.Face) :
       ((fs.flatMap fun f => siteEdges D (directedEdges (positiveTriangle f))).map (value D wedge)).sum =
-      (fs.map VoronoiStarArea.area).sum := by
+      (fs.map DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area).sum := by
     induction fs with
     | nil => rfl
     | cons f fs ih =>
       simp only [List.flatMap_cons,List.map_append,List.sum_append,List.map_cons,List.sum_cons,
-        sum_sites,ih,VoronoiStarArea.area,Finset.sum_div]
-  rw [faceEdges,fold,← List.sum_toFinset _ (FiniteLabels.nodup_members F),FiniteLabels.members_toFinset]
+        sum_sites,ih,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area,Finset.sum_div]
+  rw [faceEdges,fold,← List.sum_toFinset _ (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.nodup_members F),DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members_toFinset]
 
 private theorem switch_sum (p : Point → Point → ℝ) :
     ((pinEdges D).map (value D p)).sum =
@@ -83,7 +87,7 @@ private theorem switch_sum (p : Point → Point → ℝ) :
   simp only [pinEdges,List.map_ofFn,List.sum_ofFn,Function.comp_apply,value,OriginalNode.point]
   simp_rw [D.boundary.switch_eq_next_start]
   change (∑ i, (fun j => p (startPin D j) (startPin D (D.boundary.next j))) (D.boundary.next i)) = _
-  simp_rw [D.boundary.next_eq_finRotate]
+  simp_rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)]
   exact Equiv.sum_comp (finRotate D.B) (fun j => p (startPin D j) (startPin D (finRotate D.B j)))
 
 def orientPair {α : Type*} (rev : Bool) (e : α × α) : α × α :=
@@ -127,7 +131,7 @@ structure Embedding {n : ℕ} (packet : FanPacket n) where
   faces : Finset D.Face
   pins : ((packet.source.pins).map (orientPair reverse ∘ endpoints node)).Perm (pinEdges D)
   owners : ((packet.source.owners).map (orientPair reverse ∘ endpoints node)).Perm
-    (siteEdges D (BoundaryFaceOrientation.outerEdges D.boundary))
+    (siteEdges D (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary))
   selected : ((packet.source.selected).map (orientPair reverse ∘ endpoints node)).Perm (faceEdges D faces)
   total : packet.source.totalCount = 50-D.B
   remaining : packet.source.remainingCount = 50-D.B-faces.card
@@ -169,8 +173,8 @@ theorem charged (e) (he : e ∈ packet.prices) : Serves E.areaMap.z D.rho e.2 :=
     change sqDist (planePoint E.reverse ((E.node i).point D)) (planePoint E.reverse ((E.node j).point D)) ≤ _
     rw [plane_sqDist]
     rcases hh with h | h
-    · exact OriginalNode.incidence_sq D h
-    · have hs := OriginalNode.incidence_sq D h
+    · exact DiskCovering.N26.Lower.Residual.OriginalNode.incidence_sq D h
+    · have hs := DiskCovering.N26.Lower.Residual.OriginalNode.incidence_sq D h
       change sqDist ((E.node i).point D) ((E.node j).point D) ≤ _
       convert hs using 1
       dsimp [sqDist,sqNorm,vsub]
@@ -184,30 +188,30 @@ theorem charged (e) (he : e ∈ packet.prices) : Serves E.areaMap.z D.rho e.2 :=
   | allFaces | remainingFaces => trivial
 
 theorem pin_sum_pair :
-    AreaPrice.area E.areaMap.z packet.source.pins =
+    DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.area E.areaMap.z packet.source.pins =
       (∑ i, cross (startPin D i) (startPin D (D.boundary.next i))/2) ∧
-    AreaPrice.chordSum E.areaMap.z packet.source.pins =
+    DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.chordSum E.areaMap.z packet.source.pins =
       (∑ i, sqDist (startPin D i) (startPin D (D.boundary.next i))/4) :=
   ⟨(E.sum_perm E.pins wedge wedge_respects).trans (switch_sum D wedge),
     (E.sum_perm E.pins quarterChord chord_respects).trans (switch_sum D quarterChord)⟩
 
 theorem pin_objective :
-    AreaPrice.area E.areaMap.z packet.source.pins + AreaPrice.chordSum E.areaMap.z packet.source.pins =
+    DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.area E.areaMap.z packet.source.pins + DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.chordSum E.areaMap.z packet.source.pins =
       pinObjective D := by
   have ha := (E.sum_perm E.pins wedge wedge_respects).trans (switch_sum D wedge)
   have hq := (E.sum_perm E.pins quarterChord chord_respects).trans (switch_sum D quarterChord)
-  change _ + _ = CircleAnchorArea.area D.boundary.next (startPin D) + _
-  rw [show AreaPrice.area E.areaMap.z packet.source.pins = _ from ha,
-      show AreaPrice.chordSum E.areaMap.z packet.source.pins = _ from hq]
-  unfold wedge quarterChord CircleAnchorArea.area
+  change _ + _ = Energy.Analytic.CircleAnchorArea.area D.boundary.next (startPin D) + _
+  rw [show DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.area E.areaMap.z packet.source.pins = _ from ha,
+      show DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.chordSum E.areaMap.z packet.source.pins = _ from hq]
+  unfold wedge quarterChord Energy.Analytic.CircleAnchorArea.area
   rw [← Finset.sum_div,← Finset.sum_div]
   ring
 
 include E in
 theorem excludes (hm : D.m = 26) (cap : R ≤ workingUpper) (hb : D.B = 14)
-    (verified : AreaPrice.check packet.source 100000000 1 (37304/10000) packet.prices = true) : False :=
+    (verified : DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.check packet.source 100000000 1 (37304/10000) packet.prices = true) : False :=
   fourteen_window_excludes E.areaMap hm cap hb packet.prices _ verified E.charged E.pin_objective
 
 end Embedding
 end
-end DiskCovering.N26.Residual
+end DiskCovering.N26.Lower.Residual

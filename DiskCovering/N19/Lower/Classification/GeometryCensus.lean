@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N19.Lower.Scalar.StrictBudget
+public import DiskCovering.N19.Lower.Energy.Scalar.StrictBudget
 
 @[expose] public section
 
@@ -16,16 +16,16 @@ vertices are consequences, not hypotheses of this classification.
 This module does not claim the remaining topological fields of `FilledCircle`.
 -/
 
-namespace DiskCovering.N19.Classification.GeometryCensus
+namespace DiskCovering.N19.Lower.Classification.GeometryCensus
 
-open DiskCovering.N19.Model
+open DiskCovering.N19.Lower.Classification.Model
 open scoped BigOperators
 noncomputable section
 
 theorem supportCount_le {ρ : ℝ} (raw : RawCircle ρ) :
     raw.supportCount ≤ raw.k := by
   classical
-  simpa only [RawCircle.supportCount, Finset.card_univ, Fintype.card_fin] using
+  simpa only [Model.RawCircle.supportCount, Finset.card_univ, Fintype.card_fin] using
     (Finset.card_image_le (f := raw.supportOwner)
       (s := (Finset.univ : Finset (Fin raw.k))))
 
@@ -35,7 +35,7 @@ theorem sum_multiplicity {ρ : ℝ} (raw : RawCircle ρ) :
   have h := Finset.sum_card_fiberwise_eq_card_filter
     (Finset.univ : Finset (Fin raw.k))
     (Finset.univ : Finset (Fin raw.B)) raw.supportOwner
-  simpa [RawCircle.supportMultiplicity] using h
+  simpa [Model.RawCircle.supportMultiplicity] using h
 
 theorem sum_multiplicity_used {ρ : ℝ} (raw : RawCircle ρ) :
     (∑ i ∈ Finset.univ.image raw.supportOwner, raw.supportMultiplicity i) =
@@ -44,7 +44,7 @@ theorem sum_multiplicity_used {ρ : ℝ} (raw : RawCircle ρ) :
   have h := Finset.card_eq_sum_card_image raw.supportOwner
     (Finset.univ : Finset (Fin raw.k))
   simpa only [Finset.card_univ, Fintype.card_fin,
-    RawCircle.supportMultiplicity] using h.symm
+    Model.RawCircle.supportMultiplicity] using h.symm
 
 /-- The origin of the rough integer bound is the actual circular capacity
 sum, not a presupposed number of used owners. -/
@@ -60,7 +60,7 @@ theorem capacity_cardinality (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ)
     apply Finset.card_pos.mpr
     exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hji⟩⟩
   have hzero (i : Fin raw.B) (hi : i ∉ s) : raw.supportMultiplicity i = 0 := by
-    unfold RawCircle.supportMultiplicity
+    unfold Model.RawCircle.supportMultiplicity
     rw [Finset.card_eq_zero]
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro j hj
@@ -75,7 +75,7 @@ theorem capacity_cardinality (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ)
     simp [cap, hzero i hnot]
   have hterm (i : Fin raw.B) (hi : i ∈ s) :
       cap i ≤ ((raw.supportMultiplicity i : ℝ) + 2) / 14 := by
-    have ha := Scalar.StrictBudget.arc_mem raw i
+    have ha := DiskCovering.N19.Lower.Energy.Scalar.StrictBudget.arc_mem raw i
     have hf : F (raw.arc i) < 3 / 14 :=
       (base.F_antitone ⟨le_rfl, base.A_pos.le⟩ ha ha.1).trans_lt base.F_zero
     have hm0 : raw.supportMultiplicity i ≠ 0 := ne_of_gt (hpos i hi)
@@ -146,4 +146,4 @@ theorem numerical_census (base : ScalarBase) {ρ : ℝ} (raw : RawCircle ρ) :
       rcases h with ⟨hB, hI, hk, hK⟩ <;> omega
 
 end
-end DiskCovering.N19.Classification.GeometryCensus
+end DiskCovering.N19.Lower.Classification.GeometryCensus

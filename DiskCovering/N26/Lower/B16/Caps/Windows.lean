@@ -5,10 +5,13 @@ public import DiskCovering.N26.Lower.B16.K9.FullWindows
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Caps.Fans
+namespace DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps.Fans
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.ActualCentral Candidate UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
-open B16Nine B16Ring B15Macro Minimality.LocalStars
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open K9.Residual.B16Nine Ring.Residual.B16Ring B15.Macro.Residual.B15Macro Minimality.LocalStars
 
 private theorem bracket {q : Nat → Nat} (zero : q 0=0) (n : Nat)
     (inc : ∀j<n,q (j+1)=q j+1 ∨ q (j+1)=q j+2) (r : Nat) (hr : r≤q n) :
@@ -31,7 +34,7 @@ include cap hm in
 and following active owners of this actual shell sector. -/
 theorem all_pins (i : Shell) :
     starPins A s9 hb full i=ordinaryPins (position A s9 hb i)
-      (Winding.step D A hb (Fin.cast s9.symm i)) := by
+      (Ring.Residual.B16Ring.Winding.step D A hb (Fin.cast s9.symm i)) := by
   let v := Fin.cast s9.symm i
   let ds := hops D hb A full v
   let n := A.advance v
@@ -39,7 +42,7 @@ theorem all_pins (i : Shell) :
   let a := position A s9 hb i
   let rot := finRotate 16
   have len : ds.length=n := by simp [ds,hops,n]
-  have endq : q n=Winding.step D A hb v := by
+  have endq : q n=Ring.Residual.B16Ring.Winding.step D A hb v := by
     rw [show q n=ds.sum by rw [←len]; exact pref_sum ds]
     exact sum_eq D hb cap hm A full v
   have inc (j : Nat) (h : j<n) : q (j+1)=q j+1 ∨ q (j+1)=q j+2 := by
@@ -66,11 +69,11 @@ theorem all_pins (i : Shell) :
       (pinMap A s9 hb).symm (A.ownerAt full v ⟨j,by omega⟩)=rot^[q j] a := by
     apply (pinMap A s9 hb).injective
     have f : Function.Semiconj (pinMap A s9 hb) rot D.boundary.next := pinMap_forward A s9 hb
-    have g : Function.Semiconj (finCongr hb.symm) rot D.boundary.next := Cuts.next D hb
+    have g : Function.Semiconj (finCongr hb.symm) rot D.boundary.next := Ring.Residual.B16Ring.Cuts.next D hb
     rw [Equiv.apply_symm_apply,f.iterate_right (q j) a]
     have h := congrArg (finCongr hb.symm) (advance_address D hb A full v j hj)
     rw [g.iterate_right (q j) _] at h
-    simpa [a,position,v,Order.mark,rot,q,ds] using h
+    simpa [a,position,v,Ring.Residual.B16Ring.Order.mark,rot,q,ds] using h
   have center (j : Nat) (hj : j≤n) : rot^[q j] a∈starOwners A s9 hb full i :=
     Finset.mem_image.mpr ⟨(⟨j,Nat.lt_succ_of_le hj⟩ : Fin (n+1)),Finset.mem_univ _,id j hj⟩
   have cover (r : Nat) (hr : r≤q n) : rot^[r] a∈starPins A s9 hb full i := by
@@ -107,10 +110,10 @@ theorem all_pins (i : Shell) :
 include cap hm full in
 theorem whole_window :
     fullWindow (fun i => ordinaryPins (position A s9 hb i)
-      (Winding.step D A hb (Fin.cast s9.symm i))) (code (actualFaces A s9)) := by
+      (Ring.Residual.B16Ring.Winding.step D A hb (Fin.cast s9.symm i))) (code (actualFaces A s9)) := by
   have pinEq := funext (all_pins D A hb s9 cap hm full)
   rw [←pinEq]
   exact actual_full_window A s9 hb full cap
 
 end
-end DiskCovering.N26.Residual.B16Caps.Fans
+end DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps.Fans

@@ -1,4 +1,4 @@
-% Optimal Coverings of the Unit Disk — Lean 4.36 Verified Report & Atlas
+% Optimal Coverings of the Unit Disk — Lean 4.36.0 Verified Report & Atlas
 % Compiled via docs/build_pdf.py (LuaLaTeX).
 % All figures, tables, statistics, and plates are generated live from
 % ../data/radii.json, ../data/configurations/nXX.json, and repo_stats.json.
@@ -26,7 +26,7 @@
 \usepackage[hidelinks,pdfusetitle]{hyperref}
 
 \hypersetup{
-  pdftitle={Optimal Coverings of the Unit Disk — Lean 4.36},
+  pdftitle={Optimal Coverings of the Unit Disk — Lean 4.36.0},
   pdfsubject={Optimal coverings of the unit disk formalized in Lean 4.36.0}
 }
 
@@ -82,7 +82,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\sffamily\fontsize{7.5}{9.5}\selectfont\color{Muted}disk-covering-lean\enspace$\cdot$\enspace Lean 4.36.0}
+\fancyfoot[L]{\sffamily\fontsize{7.5}{9.5}\selectfont\color{Muted}disk-covering-lean v\directlua{DC.report_version()}\enspace$\cdot$\enspace Lean 4.36.0}
 \fancyfoot[R]{\sffamily\fontsize{7.5}{9.5}\selectfont\color{Muted}\thepage}
 
 \newcommand\g{\hspace{0.27em}}
@@ -97,10 +97,10 @@
 }
 
 \newcommand{\KeyLine}[2]{%
-  \begin{tikzpicture}[baseline=-0.4ex]\draw[#1] (0,0)--(3.8mm,0);\end{tikzpicture}\,#2%
+  \begin{tikzpicture}[baseline=-0.58ex]\draw[#1] (0,0)--(3.8mm,0);\end{tikzpicture}\hspace{0.38em}#2%
 }
 \newcommand{\KeyMark}[2]{%
-  \begin{tikzpicture}[baseline=-0.4ex]\node[#1] at (0,0) {};\end{tikzpicture}\,#2%
+  \begin{tikzpicture}[baseline=-0.58ex]\node[#1] at (0,0) {};\end{tikzpicture}\hspace{0.38em}#2%
 }
 
 % Quiet code listing (book-calm whisper tint, subtle left hairline; Unicode Lean symbols via \leanmono)
@@ -156,7 +156,7 @@
 {\fontsize{11.0}{14.0}\selectfont\itshape\color{Muted}
 Optimal radii $r_n$ and explicit covers for $n = \directlua{DC.verified_range()}$ formalized in Lean\,4\par}
 \vspace{1.8mm}
-{\sffamily\fontsize{8.0}{10.0}\selectfont\color{Muted}Yixuan Ma\enspace$\cdot$\enspace Lean 4.36.0\enspace$\cdot$\enspace Mathlib v4.36.0\enspace$\cdot$\enspace Apache-2.0\par}
+{\sffamily\fontsize{8.0}{10.0}\selectfont\color{Muted}Yixuan Ma\enspace$\cdot$\enspace v\directlua{DC.report_version()} (\directlua{DC.report_date()})\enspace$\cdot$\enspace Lean 4.36.0\enspace$\cdot$\enspace Mathlib v4.36.0\enspace$\cdot$\enspace Apache-2.0\par}
 
 \vspace{3.8mm}
 {\color{Hairline}\hrule height 0.45pt}\vspace{3.2mm}
@@ -176,7 +176,7 @@ Optimal radii $r_n$ and explicit covers for $n = \directlua{DC.verified_range()}
 \vspace{5.5mm}
 \SectionHead{1}{Problem and contract}
 
-For an integer $n \ge 1$, seek the least radius $r \ge 0$ for which there exist $n$ centers $c_0,\dots,c_{n-1} \in \mathbb{R}^2$ such that the closed disks $D(c_i, r)$ cover the closed unit disk:
+For an integer $n \ge 1$, seek the least radius $r \ge 0$ for which there exist $n$ centers $c_0,\dots,c_{n-1} \in \mathbb{R}^2$ such that the closed disks $D(c_i, r)$ cover the closed unit disk $D(0,1)$:
 \[\forall\, p \in \mathbb{R}^2,\quad \|p\|^2 \le 1 \implies \exists\, i \in \{0,\dots,n-1\},\quad \|p - c_i\|^2 \le r^2.\]
 In \texttt{DiskCovering/Basic.lean}, this optimization problem is formalized directly over $\mathbb{R}^2$:
 
@@ -216,9 +216,8 @@ combining an explicit cover with a lower bound, and exposes a uniform contract i
 \vspace{4.0mm}
 {\fontsize{8.8}{12.4}\selectfont\raggedright
 \textbf{Scope.}\;
-Centers in \texttt{covers} are unconstrained in $\mathbb{R}^2$.
-Each \texttt{optimalRadius\_<n>\_bounds} exports a certified 20-decimal enclosure
-(width $\le 10^{-20}$, exact for rational radii) matching \texttt{data/radii.json}.
+Each \texttt{optimalRadius\_<n>\_bounds} certifies a 20-decimal enclosure
+(width $\le 10^{-20}$).
 \textbf{Configuration uniqueness up to isometry is not claimed} (slack disks admit
 continuous families, and distinct optimal layouts may exist).\par}
 
@@ -227,21 +226,15 @@ continuous families, and distinct optimal layouts may exist).\par}
 \pdfbookmark[0]{Proof architecture}{sec:arch}
 \SectionHead{2}{Proof architecture}
 
-Each case \texttt{DiskCovering/N<n>} is self-contained over the shared layers and follows a uniform five-part layout
-(\texttt{Root}, \texttt{Configuration}, \texttt{Upper}, \texttt{Lower}, and \texttt{Completion}).
+Each case uses the shared layers and has the five entry points shown below.
+A cover at $r_n$ gives the upper bound. The lower bound rules out smaller covers directly or by branch classification and exclusion.
 
 \vspace{4.2mm}
-% Auto-fit single-line formula helper for architecture cards (never wraps onto 2 lines).
-\newsavebox{\ArchMathBox}
+% Keep each card's formula at the same size and on a single line.
 \newcommand{\ArchFormula}[1]{%
-  \sbox{\ArchMathBox}{{\fontsize{7.6}{9.0}\selectfont\color{Ink}\vphantom{$\bigcup_{i=0}^{n-1}$}#1}}%
-  \ifdim\wd\ArchMathBox>\linewidth
-    \resizebox{\linewidth}{!}{\usebox{\ArchMathBox}}%
-  \else
-    \usebox{\ArchMathBox}%
-  \fi
+  {\fontsize{7.6}{9.0}\selectfont\color{Ink}%
+    \mbox{\vphantom{$\bigcup_{i=0}^{n-1}$}#1}}%
 }
-% Uniform tight-grid architecture card: single-line formula, 2-line parallel body, 0 Overfull, 0 dead space.
 \newcommand{\ArchCard}[6][Teal]{%
   \vbox to 2.36cm{%
     \hbox to \linewidth{{\sffamily\bfseries\fontsize{6.3}{7.2}\selectfont\color{#1}#2}\hfill{\sffamily\fontsize{6.3}{7.2}\selectfont\color{Muted}#3}}%
@@ -271,88 +264,90 @@ Each case \texttt{DiskCovering/N<n>} is self-contained over the shared layers an
   }
 ]
 
-% ---- Row 1: Exact Object -> Upper Bound -> Final Theorem
+% Exact object, upper bound, and final theorem
 \node[pnode] (radius) at (2.62, 0.00) {%
-  \ArchCard{EXACT OBJECT}{Root $\cdot$ Configuration}{Exact Radius \& Centers}{%
-    $\exists!\,x_n \in B_n : F_n(x_n)=0,\; r_n = \pi_r(x_n)$%
-  }{Defines exact $r_n$ (closed form or isolated root), centers, and 20-decimal bounds.}%
+  \ArchCard{EXACT OBJECT}{\texttt{Root/} $\cdot$ \texttt{Configuration}}{Exact Radius \& Centers}{%
+    $\exists!\,x_n \in B_n : F_n(x_n)=0$%
+  }{Defines $r_n$ and the centers in closed form or from an isolated root.}%
 };
 
 \node[pnode] (upper) at (8.77, 0.00) {%
-  \ArchCard{UPPER BOUND}{Upper/Cover}{Unit-Disk Coverage}{%
+  \ArchCard{UPPER BOUND}{\texttt{Upper/Cover}}{Unit-Disk Coverage}{%
     $D(0,1) \subseteq \bigcup_{i=0}^{n-1} D(c_i, r_n)$%
-  }{Proves unit-disk coverage at exact $r_n$ via triangles, boundary arcs, and intervals.}%
+  }{Proves coverage at $r_n$ using triangles, boundary arcs, or interval bounds.}%
 };
 
 \node[goalnode] (optimality) at (14.92, 0.00) {%
-  \ArchCard{FINAL THEOREM}{Completion}{Global Optimality}{%
+  \ArchCard{FINAL THEOREM}{\texttt{Completion}}{Global Optimality}{%
     $\operatorname{optimalRadius}(n) = r_n$%
-  }{Assembles the unconditional theorem and re-exports it with bounds in Results.lean.}%
+  }{Combines the two bounds. \texttt{Results.lean} exports the equality and radius bounds.}%
 };
 
-% ---- Row 2: Geometric Reduction -> Complete Classification -> No Smaller Cover
+% Geometric reduction, classification, and global lower bound
 \node[pnode] (geometry) at (2.62, -3.65) {%
-  \ArchCard{REAL GEOMETRY}{Geometry $\cdot$ Lower}{Geometric Reduction}{%
-    $\operatorname{covers}(n,c,r),\; r<r_n \Rightarrow \exists\,\rho\in(r,r_n),\,m\in\operatorname{Model}(\rho)$%
-  }{Extracts a strict margin $\rho < r_n$, Voronoi cells, boundary arcs, and faces.}%
+  \ArchCard{REAL GEOMETRY}{\texttt{Geometry/} $\cdot$ \texttt{Lower/}}{Geometric Reduction}{%
+    $\exists\,\rho\in(r,r_n),\ \exists\,m\in M_\rho$%
+  }{Extracts a model $m$ from a hypothetical cover of radius $r<r_n$.}%
 };
 
 \node[pnode] (classification) at (8.77, -3.65) {%
-  \ArchCard{CLASSIFICATION}{Proof $\cdot$ Lower}{Complete Classification}{%
-    $\forall\,\rho<r_n,\; m\in\operatorname{Model}(\rho) \Rightarrow \exists\,k,\;\operatorname{Realizes}(\rho,k,m)$%
-  }{Partitions every competing model into finitely many classes (StrictCaseCover).}%
+  \ArchCard{CLASSIFICATION}{\texttt{Proof/} $\cdot$ \texttt{Lower/}}{Complete Classification}{%
+    $m\in M_\rho \Rightarrow \exists\,k:\operatorname{Realizes}(\rho,k,m)$%
+  }{Places the same model in one of finitely many branches at $\rho<r_n$.}%
 };
 
 \node[pnode] (lower) at (14.92, -3.65) {%
-  \ArchCard{GLOBAL LOWER}{Lower/Bound}{No Smaller Cover}{%
-    $\forall\,c,\;\forall\,\rho < r_n,\;\neg\operatorname{covers}(n,c,\rho)$%
-  }{Proves NoStrictCover independently of the upper cover and feeds completion.}%
+  \ArchCard{LOWER BOUND}{\texttt{Lower/Bound}}{No Cover Below $r_n$}{%
+    $\forall\,c,\;\forall\,r < r_n,\;\neg\operatorname{covers}(n,c,r)$%
+  }{Rules out every smaller cover and supplies the lower bound to \texttt{Completion}.}%
 };
 
-% ---- Row 3: Uniform Case Layout | Certificate & Soundness | Global Branch Exclusion
+% Case layout, certificate soundness, and branch refutation
 \node[layoutnode] (layout) at (2.62, -7.30) {%
   \vbox to 2.36cm{%
-    \hbox to \linewidth{{\sffamily\bfseries\fontsize{6.3}{7.2}\selectfont\color{Muted}UNIFORM CASE LAYOUT}\hfill{\sffamily\fontsize{6.3}{7.2}\selectfont\color{Muted}N<n>/}}%
+    \hbox to \linewidth{{\sffamily\bfseries\fontsize{6.3}{7.2}\selectfont\color{Muted}UNIFORM CASE LAYOUT}\hfill{\sffamily\fontsize{6.3}{7.2}\selectfont\color{Muted}\texttt{N<n>/}}}%
     \vspace{2.4pt}{\color{Hairline!75}\hrule height 0.35pt}\vspace{4.5pt}%
     {\sffamily\fontsize{6.8}{9.4}\selectfont
      \renewcommand\arraystretch{1.08}%
-     \begin{tabular}{@{}p{2.22cm}@{\hspace{0.18cm}}l@{}}
-     \textbf{\color{Ink}Root/RadiusBounds} & \textcolor{Muted}{exact root \& bounds} \\
-     \textbf{\color{Ink}Configuration} & \textcolor{Muted}{same-root centers} \\
-     \textbf{\color{Ink}Upper/Cover} & \textcolor{Muted}{unit-disk coverage} \\
-     \textbf{\color{Ink}Lower/Bound} & \textcolor{Muted}{lower (+ NativeKernel)} \\
-     \textbf{\color{Ink}Completion} & \textcolor{Muted}{optimality theorem} \\
+     \begin{tabular}{@{}l@{\hspace{0.10cm}}l@{}}
+     \texttt{\bfseries\color{Ink}Root/RadiusBounds} & \textcolor{Muted}{radius enclosure} \\
+     \texttt{\bfseries\color{Ink}Configuration} & \textcolor{Muted}{exact centers} \\
+     \texttt{\bfseries\color{Ink}Upper/Cover} & \textcolor{Muted}{unit-disk coverage} \\
+     \texttt{\bfseries\color{Ink}Lower/Bound} & \textcolor{Muted}{lower bound (opt.\ kernel)} \\
+     \texttt{\bfseries\color{Ink}Completion} & \textcolor{Muted}{optimality theorem} \\
      \end{tabular}}%
     \vfill
   }%
 };
 
 \node[pnode] (certificate) at (8.77, -7.30) {%
-  \ArchCard[Anchor]{VERIFICATION}{Exact $\cdot$ Certificate}{Certificate \& Soundness}{%
-    $\operatorname{check}(\text{data})=\text{true} \land \operatorname{sound} \Rightarrow \operatorname{Goal}$%
-  }{Runs pure Bool checkers via decide +kernel or native\_decide across Root, Upper, and Lower.}%
+  \ArchCard[Anchor]{VERIFICATION}{\texttt{Exact/} $\cdot$ \texttt{Lower/NativeKernel}}{Certificate \& Soundness}{%
+    $\operatorname{check}(C)=\mathrm{true}\land H \Rightarrow P$%
+  }{Checks via \texttt{decide +kernel} or \texttt{native\_decide}. Soundness gives $P$ for inputs satisfying $H$.}%
 };
 
 \node[pnode] (exclusion) at (14.92, -7.30) {%
-  \ArchCard{REFUTATION}{Lower/}{Global Branch Exclusion}{%
-    $\rho < r_n \land \operatorname{Realizes}(\rho,k,m) \land D_i \Rightarrow \bot$%
-  }{Refutes every class domain via energy bounds, Gram/SOS matrices, and interval trees.}%
+  \ArchCard{REFUTATION}{\texttt{Energy/} $\cdot$ \texttt{Lower/}}{Branch Exclusion}{%
+    $\rho < r_n \land \operatorname{Realizes}(\rho,k,m) \Rightarrow \bot$%
+  }{Rules out the model using energy bounds, Gram/SOS, or interval trees on cells $\Omega_i$.}%
 };
 
-% ---- Primary proof flow (solid Ink — ZERO crossings)
+% Classification supplies the branch and its model to refutation.
 \draw[mainarr] (radius.east) -- (upper.west);
+\draw[mainarr] (radius.south) -- (geometry.north);
 \draw[mainarr] (upper.east) -- (optimality.west);
 \draw[mainarr] (geometry.east) -- (classification.west);
-\draw[mainarr] ($(classification.east)+(0,0.34)$) -- ($(lower.west)+(0,0.34)$);
-\draw[mainarr] ($(classification.east)+(0,-0.34)$) -- (11.84,-3.99) -- (11.84,-5.48) -- (14.22,-5.48) -- ($(exclusion.north)+(-0.70,0)$);
-\draw[mainarr] ($(exclusion.north)+(0.55,0)$) -- ($(lower.south)+(0.55,0)$);
+\draw[mainarr] (classification.south east) -- (exclusion.north west);
+\draw[mainarr] (exclusion.north) -- (lower.south);
 \draw[mainarr] (lower.north) -- (optimality.south);
 
-% ---- Same-root parameter & direct geometric path (dashed Axis — ZERO crossings)
-\draw[condarr] (radius.south) -- (geometry.north);
-\draw[condarr] ($(geometry.north)+(1.35,0)$) -- (3.97,-1.83) -- (13.57,-1.83) -- ($(lower.north)+(-1.35,0)$);
+% Direct lower bounds use the target radius without the full classification route.
+\coordinate (directfrom) at ($(radius.south)+(1.35,0)$);
+\coordinate (directto) at ($(lower.north)+(-1.35,0)$);
+\coordinate (directlevel) at (0,-1.83);
+\draw[condarr] (directfrom) -- (directfrom |- directlevel) -- (directto |- directlevel) -- (directto);
 
-% ---- Checked certificate feed (dotted Muted — ZERO crossings)
+% Checked certificate feed
 \draw[supparr] (certificate.north) -- (classification.south);
 \draw[supparr] (certificate.east) -- (exclusion.west);
 
@@ -360,11 +355,11 @@ Each case \texttt{DiskCovering/N<n>} is self-contained over the shared layers an
 \par\vspace{2.4mm}
 {\sffamily\fontsize{7.4}{9}\selectfont\color{Muted}%
  \tikz[baseline=-0.5ex]\draw[mainarr] (0,0)--(0.55,0);\;primary proof flow\hspace{1.8em}%
- \tikz[baseline=-0.5ex]\draw[condarr] (0,0)--(0.55,0);\;same-root $r_n$ feed / direct geometric path ($n = 1\text{--}4, 7\text{--}10$)\hspace{1.8em}%
+ \tikz[baseline=-0.5ex]\draw[condarr] (0,0)--(0.55,0);\;direct geometric proof\hspace{1.8em}%
  \tikz[baseline=-0.5ex]\draw[supparr] (0,0)--(0.55,0);\;checked certificate feed\par}
 \vspace{1.2mm}
 {\sffamily\fontsize{7.1}{9.2}\selectfont\color{Muted}%
- Notation: $B_n$ rational isolating box, $F_n$ equilibrium system, $\pi_r$ radius coordinate, $m$ extracted geometric model, $k$ finite topological class, $D_i$ parameter-cell cover.\par}
+ Notation:\; $B_n$ rational isolating box; $F_n$ defining equation or system; $m\in M_\rho$ model at $\rho$; $k$ branch label; $\Omega_i$ covering cells.\par}
 \end{center}
 
 \vspace{4.2mm}
@@ -386,11 +381,11 @@ Each case \texttt{DiskCovering/N<n>} is self-contained over the shared layers an
 \vspace{4.0mm}
 {\fontsize{8.8}{12.4}\selectfont\raggedright
 \textbf{Same-root invariant.}\;
-Whenever $r_n$ is defined as a coordinate of the unique root $x_n \in B_n$ of $F_n(x) = 0$, the centers, upper cover,
-lower bound, and \texttt{optimalRadius n = radius} all refer to that same exact real number, never a numerical approximation.\par
+When $r_n$ comes from an isolated root $x_n$, the cover uses the corresponding exact centers.
+The upper and lower bounds use that same $r_n$ to prove $\operatorname{optimalRadius}(n)=r_n$.\par
 \vspace{1.8mm}
-\textbf{Direct geometric cases.}\;
-For $n = 1\text{--}4$ and $7\text{--}10$, the lower bound closes directly by elementary geometry without \texttt{native\_decide} or external certificate data ($n = 8\text{--}10$ use small kernel-checked rational checks via \texttt{decide +kernel}).\par
+\textbf{Geometric lower bounds.}\;
+For $n = \directlua{DC.direct_range()}$, geometry gives the lower bounds, with \texttt{decide +kernel} where needed. The $n = 10$ proof also classifies the outer faces of a smaller cover.\par
 \vspace{1.8mm}
 \textbf{Case isolation.}\;
 Cases never import one another: each \texttt{DiskCovering/N<n>} depends only on the shared layers (enforced by \texttt{scripts/audit\_axioms.py}), allowing any case to be built and audited independently.\par}
@@ -398,54 +393,54 @@ Cases never import one another: each \texttt{DiskCovering/N<n>} depends only on 
 % ================================================================ PAGE 3: VERIFIED RESULTS TABLE
 \newpage
 \pdfbookmark[0]{Verified results}{sec:results}
-\SectionHead{3}{Verified results ($n = \directlua{DC.verified_range()}$)}
+\SectionHead{3}{Verified results}
 
-{\fontsize{8.15}{9.9}\selectfont
+{\fontsize{8.2}{10.0}\selectfont
 \renewcommand\arraystretch{1.15}
-\setlength{\tabcolsep}{2.8pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular*}{\linewidth}{@{}r@{\extracolsep{\fill}}llrr@{\hspace{1.2em}}rrrr@{}}
 \toprule
 {\sffamily\scriptsize\color{Muted}$n$} &
-{\sffamily\scriptsize\color{Muted}Radius $r_n$ (20 certified decimals)} &
+{\sffamily\scriptsize\color{Muted}Approx.\ radius $r_n$} &
 {\sffamily\scriptsize\color{Muted}Closed form} &
 {\sffamily\scriptsize\color{Muted}$n r_n^2$} &
 {\sffamily\scriptsize\color{Muted}Sym.} &
 {\sffamily\scriptsize\color{Muted}Files} &
 {\sffamily\scriptsize\color{Muted}Proof LOC} &
 {\sffamily\scriptsize\color{Muted}Source} &
-{\sffamily\scriptsize\color{Muted}Build (s)} \\
+{\sffamily\scriptsize\color{Muted}CPU (s)} \\
 \midrule
 \directlua{DC.summary_table()}
 \bottomrule
 \end{tabular*}}
 
-\vspace{4.0mm}
-{\fontsize{8.5}{11.8}\selectfont\raggedright
-\textbf{Columns.}\; Radii are rounded to 20 certified decimals matching \texttt{data/radii.json} (exact 1-ULP Lean enclosures appear on each plate).
-\textbf{Sym.} gives the symmetry group ($D_k$ dihedral, $C_k$ cyclic, $C_1$ trivial, $C_s$ single reflection, $O(2)$ full orthogonal).
-\textbf{Proof LOC} counts non-blank, non-comment code lines excluding generated certificate data;
-\textbf{Source} is total case source size. \directlua{DC.build_footnote()}\par}
+\vspace{4.2mm}
+{\fontsize{8.4}{11.6}\selectfont\raggedright
+\textbf{Radii \& symmetry.}\; Radii are rounded to the nearest \(10^{-20}\) (each case plate gives a Lean-certified radius interval). Symmetry groups: \directlua{DC.sym_legend()}.\par
+\vspace{1.0mm}
+\textbf{Closed forms.}\; Dashes ({\color{Muted}--}) mark cases defined via isolated polynomial/KKT roots rather than closed-form expressions.\par
+\vspace{1.0mm}
+\textbf{Scale \& timing.}\; \textit{Proof LOC} counts nonblank, noncomment lines outside files classified as data or shards.\directlua{DC.build_footnote()}\par
+\directlua{DC.closed_form_notes()}}
 
 % ================================================================ PAGE 4: CONFIGURATION GALLERY (DEDICATED FULL PAGE)
 \newpage
 \pdfbookmark[0]{Configuration gallery}{sec:gallery}
-\SectionHead{4}{Configuration gallery ($n = \directlua{DC.verified_range()}$)}
+\SectionHead{4}{Configuration gallery}
 
 \noindent\directlua{DC.gallery()}
 
 \vspace{2.0mm}
 {\centering\sffamily\fontsize{7.5}{9.5}\selectfont\color{Muted}%
- \KeyLine{TargetRim}{unit circle}\hspace{1.25em}%
- \KeyMark{CoverDisk,rectangle,minimum width=3.5mm,minimum height=2.1mm}{covering disk}\hspace{1.25em}%
- \KeyLine{ContactEdge}{contact edge}\hspace{1.25em}%
- \KeyLine{ReflectionAxis}{reflection axis}\hspace{1.25em}%
- \KeyMark{AnchorDot}{boundary anchor}\hspace{1.25em}%
- \KeyMark{SlackDisk,rectangle,minimum width=3.5mm,minimum height=2.1mm}{slack / redundant disk}\par}
+ \KeyLine{TargetRim}{unit circle}\hspace{1.4em}%
+ \KeyMark{CoverDisk,circle,minimum size=2.45mm,inner sep=0pt}{covering disk}\hspace{1.4em}%
+ \KeyLine{ReflectionAxis}{reflection axis}\hspace{1.4em}%
+ \KeyMark{SlackDisk,circle,minimum size=2.45mm,inner sep=0pt}{slack / redundant disk}\par}
 
 \vspace{1.6mm}
 {\fontsize{8.4}{11.6}\selectfont\raggedright
-Representative optimal covers in standard orientation for $n = \directlua{DC.verified_range()}$ (optimal configurations need not be unique; labels show $n$ and 6-decimal $r_n$, and plates list rounded 20-decimal centers).
-A \textit{contact edge} joins two disks sharing a tight covering point in $D(0,1)$; amber disks ($n = \directlua{DC.slack_list()}$) are locally slack (redundant for $n = 2$).\par}
+Representative optimal covers in standard orientation for $n = \directlua{DC.verified_range()}$, labeled by $n$ and 6-decimal $r_n$.
+Amber disks ($n = \directlua{DC.slack_list()}$) are locally slack (redundant for $n = 2$).\par}
 
 % ================================================================ PAGE 5: COVERING DENSITY & LITERATURE
 \newpage
@@ -486,16 +481,16 @@ The covering density $n r_n^2$ measures the ratio of total covering-disk area to
 
 \vspace{6.5mm}
 {\color{Hairline}\hrule height 0.45pt}\vspace{5.0mm}
-\SubHead{Prior literature}
+\SubHead{Prior and related work}
 
 {\fontsize{9.0}{13.2}\selectfont\raggedright
-Published optimality proofs cover $n = 1\text{--}4, 7$ (elementary), $n = 5, 6$ (conjectured for $n = 5$ by Neville 1915~[1]; proved by Bezdek 1983~[3]),
-and $n = 8\text{--}10$ (G.\ Fejes T\'oth 2005~[5]), and public computer-assisted proofs cover $n = 11\text{--}20$ (VonEquinox, \texttt{DiskCoveringSolve}, 2026~[7]);
-conjectured optimal coverings for larger $n$ are surveyed by Melissen (1997~[4]) and Friedman~[6].
-Reports of unpublished, unformalized computer-assisted proofs for selected cases in $n = 21\text{--}30$ (\textit{Unit Disk Covering Benchmark}, 2026~[8]) motivated
-extending this work beyond $n = 20$; for verified cases $n \ge 21$, this repository
-provides independent, end-to-end optimality proofs and exact certificates verified in Lean\,4 for those
-conjectured optima.\par}
+Published optimality proofs cover $n = 1\text{--}4, 7$ (elementary), $n = 5, 6$ (conjectured for $n = 5$ by Neville 1915~[1]; proved by Bezdek~[3]),
+and $n = 8\text{--}10$ (G.\ Fejes T\'oth 2005~[5]), while public computer-assisted proofs cover $n = 11\text{--}20$ (Y.\ Zhang and Z.\ Zhou, \texttt{DiskCoveringSolve}, 2026~[7]).
+Conjectured optimal coverings for larger $n$ are surveyed by Melissen (1997~[4]) and Friedman~[6].
+For $n = 1\text{--}20$, this repository draws on those proof strategies to build an end-to-end formalization in Lean\,4 over a shared continuous geometry library.
+Going beyond $n = 20$ was motivated by the conjectured optima tracked in the \textit{Unit Disk Covering Benchmark} (2026~[8]), which also reports unreleased proofs for selected higher $n$.
+For $n = 21\text{--}\directlua{DC.max_verified()}$, both the optimality proofs and their Lean\,4 formalizations were developed independently in this repository.
+In separate work, \texttt{DiskCoveringProofs} (2026~[9]) provides computer-assisted proofs for $n = 11, 12, 14$ and $21\text{--}26$, including a Lean\,4 proof for $n = 11$.\par}
 
 \vspace{5.5mm}
 \SubHead{References}
@@ -507,9 +502,10 @@ conjectured optima.\par}
 \bibref{3}{K.\ Bezdek, \textit{\"Uber einige Kreis\"uberdeckungen}, Beitr\"age Algebra Geom.\ 14 (1983), 7--13.}
 \bibref{4}{J.\ B.\ M.\ Melissen, \textit{Packing and Covering with Circles}, Ph.D.\ thesis, Utrecht University, 1997.}
 \bibref{5}{G.\ Fejes T\'oth, \textit{Thinnest covering of a circle by eight, nine, or ten congruent circles}, in \textit{Combinatorial and Computational Geometry}, MSRI Publ.\ 52, Cambridge Univ.\ Press, 2005, pp.\ 361--376.}
-\bibref{6}{E.\ Friedman, \textit{Circles Covering Circles}, \texttt{https://erich-friedman.github.io/packing/circovcir/}.}
-\bibref{7}{VonEquinox, \textit{DiskCoveringSolve}, 2026, \texttt{https://github.com/VonEquinox/DiskCoveringSolve}.}
-\bibref{8}{pikaaa345, \textit{Unit Disk Covering Benchmark}, 2026, \texttt{https://pikaaa345.github.io/disk-covering-benchmark/}.}
+\bibref{6}{E.\ Friedman, \textit{Circles Covering Circles}, \url{https://erich-friedman.github.io/packing/circovcir/}.}
+\bibref{7}{Y.\ Zhang and Z.\ Zhou (VonEquinox), \textit{DiskCoveringSolve}, 2026, \url{https://github.com/VonEquinox/DiskCoveringSolve}.}
+\bibref{8}{pikaaa345, \textit{Unit Disk Covering Benchmark}, 2026, \url{https://pikaaa345.github.io/disk-covering-benchmark/}.}
+\bibref{9}{Liyang1145, \textit{DiskCoveringProofs}, 2026, \url{https://github.com/Liyang1145/DiskCoveringProofs}.}
 }
 
 % ================================================================ PAGE 6: SCALE & VERIFICATION
@@ -517,16 +513,16 @@ conjectured optima.\par}
 \pdfbookmark[0]{Scale and verification}{sec:scale}
 \SectionHead{6}{Scale and verification}
 
-\SubHead{Per-case Lean source size: proof \& checker logic vs.\ total source with certificates}
+\SubHead{Lean source size per case}
 \vspace{2.2mm}
 
 \begin{center}
 \begin{tikzpicture}
 \begin{axis}[
-  width=17.0cm, height=4.55cm,
-  ybar, ymode=log, log origin=infty,
+  width=17.0cm, height=5.05cm,
+  ymode=log,
   xmin=0.35, xmax=\directlua{DC.xmax_scale()},
-  ymin=0.0008, ymax=500,
+  ymin=0.0008, ymax=320,
   xtick={\directlua{DC.xtick_major()}},
   minor xtick={1,...,\directlua{DC.max_verified()}},
   ytick={0.001,0.01,0.1,1,10,100},
@@ -536,15 +532,19 @@ conjectured optima.\par}
   xlabel={$n$}, ylabel={source size (log scale)},
   axis line style={Hairline!80!Ink}, tick style={Hairline!80!Ink},
   major grid style={CodeBg!90!Hairline}, ymajorgrids,
-  legend image code/.code={\draw[#1] (0cm,-0.07cm) rectangle (0.28cm,0.13cm);},
   legend style={at={(1.0,1.03)},anchor=south east,legend columns=2,draw=none,fill=none,
     font=\sffamily\fontsize{7.4}{8.8}\selectfont,text=Ink,cells={anchor=west},
     /tikz/every even column/.style={column sep=1.2em},inner sep=0pt}
 ]
-\addplot[fill=CoolFill!58,draw=Teal!40,line width=0.25pt,bar width=6.4pt,bar shift=0pt] coordinates {\directlua{DC.scale_total_mb()}};
-\addlegendentry{Total case source (proof code + certificate data)}
-\addplot[fill=Teal,draw=none,bar width=3.6pt,bar shift=0pt] coordinates {\directlua{DC.scale_proof_mb()}};
-\addlegendentry{Proof \& checker code only}
+\directlua{DC.scale_dumbbell_stems()}
+\addplot[only marks,mark=*,mark size=2.2pt,mark options={fill=CoolFill!45,draw=Teal!85,line width=0.65pt}] coordinates {\directlua{DC.scale_total_with_cert_mb()}};
+\addlegendentry{Total source}
+\addplot[only marks,mark=*,mark size=1.9pt,mark options={fill=Teal,draw=Teal}] coordinates {\directlua{DC.scale_proof_mb()}};
+\addlegendentry{Proof \& checker code}
+\draw[CoolFill!85!Teal,line width=1.45pt,line cap=round] (axis cs:1.5,10) -- (axis cs:1.5,100);
+\fill[Teal] (axis cs:1.5,10) circle[radius=1.9pt];
+\filldraw[fill=CoolFill!45,draw=Teal!85,line width=0.65pt] (axis cs:1.5,100) circle[radius=2.2pt];
+\node[font=\sffamily\fontsize{6.9}{8.4}\selectfont,color=Muted,anchor=west] at (axis cs:2.1,31.6) {key: $10\times$, $90\%$ data \& shards};
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -561,7 +561,7 @@ conjectured optima.\par}
 {\sffamily\scriptsize\color{Muted}Scope} &
 {\sffamily\scriptsize\color{Muted}Files} &
 {\sffamily\scriptsize\color{Muted}Proof LOC} &
-{\sffamily\scriptsize\color{Muted}Cert.\ data} &
+{\sffamily\scriptsize\color{Muted}Data \& shards} &
 {\sffamily\scriptsize\color{Muted}Total source} &
 {\sffamily\scriptsize\color{Muted}\texttt{decide +kernel}} &
 {\sffamily\scriptsize\color{Muted}\texttt{native\_decide}} \\
@@ -584,8 +584,8 @@ conjectured optima.\par}
 {\sffamily\scriptsize\color{Muted}Link to math goal} \\
 \midrule
 Small & \texttt{decide +kernel} & Lean kernel only & \texttt{sound : check = true} $\to$ Goal \\
-Medium & \texttt{native\_decide} & Lean compiler + audited \texttt{ofReduceBool} & \texttt{sound : check = true} $\to$ Goal \\
-Large & \texttt{native\_decide} (\texttt{precompileModules}) & Lean compiler + precompiled pure-\texttt{Init} lib & \texttt{nativeCheck = check} $\to$ \texttt{sound} \\
+Medium & \texttt{native\_decide} & Lean compiler + audited \texttt{native\_decide} axioms & \texttt{sound : check = true} $\to$ Goal \\
+Large & \texttt{native\_decide} (\texttt{SharedNative} / \texttt{N<n>Native}) & Lean compiler + precompiled pure-\texttt{Init} libs & \texttt{nativeCheck = check} $\to$ \texttt{sound} \\
 \bottomrule
 \end{tabular*}}
 
@@ -596,14 +596,15 @@ Large & \texttt{native\_decide} (\texttt{precompileModules}) & Lean compiler + p
 \texttt{Quot.sound}, and audited \texttt{native\_decide} axioms (\textbf{0 \texttt{sorry}}, \textbf{0} custom axioms;
 \directlua{DC.verified_dk()} \texttt{decide +kernel} and \directlua{DC.verified_nd()} \texttt{native\_decide} sites).\par
 \vspace{1.0mm}
-\textbf{Audit.}\; \texttt{scripts/audit\_axioms.py} checks each case's \texttt{.olean.private} closure in isolation
-(literal \texttt{native\_decide} span, closed \texttt{Decidable.decide \ldots\ = true} type, same-module ownership,
-no cross-case imports); \texttt{scripts/check\_public\_style.py} enforces no \texttt{Float} or disabled linters.\par
+\textbf{Audit.}\; \texttt{scripts/audit\_axioms.py} inspects each case's \texttt{.olean.private} closure in isolation and rejects
+\texttt{sorry}, custom axioms, \texttt{unsafe}, \texttt{@[extern]}, \texttt{@[implemented\_by]}, and cross-case imports; it also checks every
+\texttt{native\_decide} span (literal, closed \texttt{Decidable.decide \ldots\ = true}, same-module owner).
+\texttt{scripts/check\_public\_style.py --all --enforce-namespaces} enforces layout, namespaces, and no \texttt{Float}.\par
 \vspace{1.0mm}
-\textbf{Benchmark.}\; \directlua{DC.benchmark_summary()}\par
+\textbf{Build cost.}\; \directlua{DC.benchmark_summary()}\par
 \vspace{1.0mm}
 \textbf{Provenance.}\; Proof exploration, certificate engineering, and formalization were developed with AI coding agents
-under human review; soundness rests on the Lean\,4.36.0 kernel, compiler/runtime (for audited \texttt{native\_decide}), and \texttt{scripts/audit\_axioms.py}.\par}
+under human review; the trusted base is the \texttt{Basic.lean} statement, the Lean\,4.36.0 kernel, the compiler/runtime (for audited \texttt{native\_decide}), and \texttt{scripts/audit\_axioms.py}.\par}
 
 \vspace{2.8mm}
 \SubHead{Reproduction (pinned Lean 4.36.0)}
@@ -611,13 +612,13 @@ under human review; soundness rests on the Lean\,4.36.0 kernel, compiler/runtime
 \begin{lean}
 lake exe cache get && lake --wfail build DiskCovering  \C{# Mathlib cache + full build (or DiskCovering.N<n>)}
 python3 -B scripts/audit_axioms.py && python3 -B scripts/check_results_consistency.py
-python3 -B scripts/check_public_style.py --all && python3 -B docs/build_pdf.py
+python3 -B scripts/check_public_style.py --all --enforce-namespaces && python3 -B docs/build_pdf.py
 \end{lean}
 \end{leanblock}
 \vspace{1.4mm}
 {\fontsize{8.3}{11.2}\selectfont\raggedright
-Machine-readable radii, rounded 20-decimal coordinate exports, and per-case build timings are provided in \texttt{data/radii.json},
-\texttt{data/configurations/nXX.json}, and \texttt{data/build\_times.json} (Lean verifies the exact objects \texttt{N<n>.centers}). Licensed under Apache-2.0.\par}
+Machine-readable exports, checked against the Lean facades by \texttt{scripts/check\_results\_consistency.py}, are provided in \texttt{data/radii.json} (radii) and
+\texttt{data/configurations/nXX.json} (centers rounded to 20 decimals), alongside build timings in \texttt{data/build\_times.json}.\par}
 
 % ================================================================ PAGES 7+: CONFIGURATION PLATES
 \newpage

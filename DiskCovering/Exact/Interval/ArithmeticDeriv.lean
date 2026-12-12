@@ -6,7 +6,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Exact.Interval
 
 theorem deriv_inv_form {f : ℝ → ℝ} {d x : ℝ}
     (hf : HasDerivAt f d x) (hne : f x ≠ 0) :
@@ -22,4 +22,4 @@ theorem deriv_sqrt_form {f : ℝ → ℝ} {d x : ℝ}
     HasDerivAt (fun u => Real.sqrt (f u)) (d*(2*Real.sqrt (f x))⁻¹) x := by
   simpa only [div_eq_mul_inv] using hf.sqrt hne
 
-end DiskCovering
+end DiskCovering.Exact.Interval

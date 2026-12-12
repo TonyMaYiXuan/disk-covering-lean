@@ -7,7 +7,7 @@ public import DiskCovering.N25.Lower.Candidate.SixthMatrix
 /-! Shared 49-entry mode kernels and one sparse scatter per matrix.
 The complete 7,381-by-49 integer kernel is prepared once, before the
 representative loop. No matrix entry rescans the Fourier dictionary. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
 
 open scoped BigOperators
 
@@ -69,4 +69,4 @@ theorem preparedMatrix_eq (c : Certificate) (f : FourierCertificate) (t : Index)
   rw [preparedCoefficients_eq]
   exact cachedMatrix_eq c f t
 
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

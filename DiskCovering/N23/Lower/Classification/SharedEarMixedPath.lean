@@ -4,16 +4,18 @@ public import DiskCovering.N23.Lower.Classification.SharedEarPatchPairGeometry
 public import DiskCovering.N23.Lower.Classification.SharedEarPhaseExact
 public import DiskCovering.N23.Lower.Classification.SharedNormalPatchGeometry
 public import DiskCovering.N23.Lower.Geometry.SharedEarMixedPath
-public import DiskCovering.N23.Lower.R1.CappedMixedBudget
+public import DiskCovering.N23.Lower.Residual.R1.CappedMixedBudget
 
 @[expose] public section
 
 /-! Mixed-route bounds on the original shared short ears. Both routes
 use the same original points and the same root phases. -/
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity Geometry.SharedEarPhase
+open DiskCovering.Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SharedEarPhase
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -48,9 +50,9 @@ theorem mixed_second_path_at
     (hrad : ∀ o,U*radialT U (a o) ≤ length (D.center (D.boundary.owner o))) :
     edgeTurn D S P.left.val+edgeTurn D S P.right.val ≤
       basicCapacity .G U (a P.owner)+
-        Geometry.SharedEarShadow.normal (a (chargeOwner D S hz (.inr (P.left,P.leftFar))))+
-        Geometry.SharedEarShadow.normal (a (chargeOwner D S hz (.inr (P.right,P.rightFar)))) := by
-  exact P.turns_le_abs.trans (Geometry.SharedEarMixedPath.patch_pair
+        DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal (a (chargeOwner D S hz (.inr (P.left,P.leftFar))))+
+        DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal (a (chargeOwner D S hz (.inr (P.right,P.rightFar)))) := by
+  exact P.turns_le_abs.trans (DiskCovering.N23.Lower.Geometry.SharedEarMixedPath.patch_pair
     (ha P.owner) (ha _) (ha _) (hrad P.owner)
     (D.support_witness_shadow_radius_at _ (hrad _))
     (D.support_witness_shadow_radius_at _ (hrad _))
@@ -66,10 +68,10 @@ theorem mixed_net_at
     (hek : e ≤ Real.pi*(8/125)) :
     edgeTurn D S P.left.val+edgeTurn D S P.right.val-
       (α*e)*(edgePhase D S P.left.val+edgePhase D S P.right.val) ≤
-      R1.CappedMixedBudget.sharedValue 2 α e (a P.owner)+
-        R1.CappedMixedBudget.farValue α e
+      Residual.R1.CappedMixedBudget.sharedValue 2 α e (a P.owner)+
+        Residual.R1.CappedMixedBudget.farValue α e
           (a (chargeOwner D S hz (.inr (P.left,P.leftFar))))+
-        R1.CappedMixedBudget.farValue α e
+        Residual.R1.CappedMixedBudget.farValue α e
           (a (chargeOwner D S hz (.inr (P.right,P.rightFar)))) := by
   have hl := patch_phase_net_at D S hz P.left hleft a ha hrad he hek
   have hr := patch_phase_net_at D S hz P.right hright a ha hrad he hek
@@ -83,7 +85,7 @@ theorem mixed_net_at
   have hfirst := mul_le_mul_of_nonneg_left (add_le_add hl hr) hα.1
   have hsecond := mul_le_mul_of_nonneg_left
     (P.mixed_second_path_at hleft hright a ha hrad) (sub_nonneg.mpr hα.2)
-  unfold R1.CappedMixedBudget.sharedValue R1.CappedMixedBudget.farValue
+  unfold Residual.R1.CappedMixedBudget.sharedValue Residual.R1.CappedMixedBudget.farValue
   dsimp only [leftFar,rightFar,owner] at *
   nlinarith only [hfirst,hsecond]
 
@@ -96,8 +98,8 @@ theorem mixed_second_path_at (hshort : ShortPatch D S hz P.patch)
     (a : Fin D.B → ℝ) (ha : ∀ o,a o ∈ physicalDomain U)
     (hrad : ∀ o,U*radialT U (a o) ≤ length (D.center (D.boundary.owner o))) :
     edgeTurn D S P.normal.val+edgeTurn D S P.patch.val ≤
-      basicCapacity .G U (a P.owner)+Geometry.SharedEarShadow.normal (a P.farOwner) := by
-  exact P.turns_le_abs.trans (Geometry.SharedEarMixedPath.normal_patch
+      basicCapacity .G U (a P.owner)+DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal (a P.farOwner) := by
+  exact P.turns_le_abs.trans (DiskCovering.N23.Lower.Geometry.SharedEarMixedPath.normal_patch
     (ha P.owner) (ha P.farOwner) (hrad P.owner) (P.far_witness_radius_at (hrad P.farOwner))
     P.normal_end_in_owner P.point_in_owner (P.tip_in_owner hshort)
     (P.far_witness_tip hshort) P.far_witness_end P.ear_turn)
@@ -109,8 +111,8 @@ theorem mixed_net_at (hshort : ShortPatch D S hz P.patch)
     (he : e ∈ Set.Icc (0 : ℝ) (3/10)) (hek : e ≤ Real.pi*(8/125)) :
     edgeTurn D S P.normal.val+edgeTurn D S P.patch.val-
       (α*e)*(edgePhase D S P.normal.val+edgePhase D S P.patch.val) ≤
-      R1.CappedMixedBudget.sharedValue 1 α e (a P.owner)+
-        R1.CappedMixedBudget.farValue α e (a P.farOwner) := by
+      Residual.R1.CappedMixedBudget.sharedValue 1 α e (a P.owner)+
+        Residual.R1.CappedMixedBudget.farValue α e (a P.farOwner) := by
   have hn := normal_phase_shadow_at D S P.normal (ha P.owner) (hrad P.owner) he
   have hview := edgeTurn_le_edgeView D S P.normal.val
   have hnormal : edgeTurn D S P.normal.val-e*edgePhase D S P.normal.val ≤
@@ -131,10 +133,10 @@ theorem mixed_net_at (hshort : ShortPatch D S hz P.patch)
   have hfirst := mul_le_mul_of_nonneg_left (add_le_add hnormal hp) hα.1
   have hsecond := mul_le_mul_of_nonneg_left
     (P.mixed_second_path_at hshort a ha hrad) (sub_nonneg.mpr hα.2)
-  unfold R1.CappedMixedBudget.sharedValue R1.CappedMixedBudget.farValue
+  unfold Residual.R1.CappedMixedBudget.sharedValue Residual.R1.CappedMixedBudget.farValue
   dsimp only [owner,normalEdge,chargeOwner,chargeEdge] at *
   nlinarith only [hfirst,hsecond]
 
 end SharedNormalPatch
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

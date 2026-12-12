@@ -7,8 +7,13 @@ public import DiskCovering.Geometry.Circle.CircleTriangleSine
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.M23Edge
-open UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B14.M23Edge
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (cross dot length length_sq sqDist_pos sqNorm vsmul vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.Rod (orient)
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 /-- Half the true owner chord, its signed perpendicular distance to the origin,
@@ -52,7 +57,7 @@ theorem physical_frame {a b w : Point} {Q s : ℝ} (hQ : 0<Q) (hS : s≤1) (hneq
   have t2 : t^2=sqNorm x := by
     dsimp only [t]
     field_simp [vp.ne']
-    have hh := WheelTriangleGeometry.cross_sq_add_dot_sq x d
+    have hh := DiskCovering.Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq x d
     rw [ortho] at hh
     nlinarith only [hh,congrArg (fun z : ℝ => sqNorm x*z) v2]
   have ht : h*t=dot m x := by
@@ -79,7 +84,7 @@ theorem physical_frame {a b w : Point} {Q s : ℝ} (hQ : 0<Q) (hS : s≤1) (hneq
   have hi : cross w d ≤ Q*v := by
     apply (sq_le_sq₀ orient.le (mul_nonneg hQ.le vp.le)).mp
     rw [mul_pow,v2,←hunit]
-    nlinarith only [WheelTriangleGeometry.cross_sq_add_dot_sq w d,sq_nonneg (dot w d)]
+    nlinarith only [DiskCovering.Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq w d,sq_nonneg (dot w d)]
   have upper : h+t≤Q := by
     by_contra! high
     nlinarith only [hs,hi,mul_pos (sub_pos.mpr high) vp]
@@ -108,7 +113,7 @@ theorem actual_frame {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   have rr : sqDist w a=sqDist w b := le_antisymm (sw.1.2 _) (sw.2.2 _)
   have dd : sqDist w a ≤ D.rho^2 := cell_distance_le D.covering sw.1
   have scaled : ∀ u z, sqDist (vsmul scale u) (vsmul scale z)=scale^2*sqDist u z :=
-    fun u z => DiskRayCone.sqDist_smul scale u z
+    fun u z => DiskCovering.Geometry.CentralPatch.DiskRayCone.sqDist_smul scale u z
   have scaledNorm : ∀ u, sqNorm (vsmul scale u)=scale^2*sqNorm u := fun u => by
     dsimp [vsmul,sqNorm]; ring
   have hseven := D.boundary.seven_le_count D.normalizedCover D.rho_half
@@ -133,7 +138,7 @@ theorem actual_frame {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   · rw [scaledNorm,←mul_add]
     apply (mul_le_mul_of_nonneg_left (show sqNorm b+sqDist w a≤1 by linarith [D.radial_wall (D.boundary.owner (D.boundary.next i))]) (sq_nonneg scale)).trans_eq
     ring
-  · have hh := BoundaryFaceOrientation.switch_cross_negative D.boundary D.normalizedCover D.rho_half i
+  · have hh := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.switch_cross_negative D.boundary D.normalizedCover D.rho_half i
     change cross (vsub b a) w < 0 at hh
     change 0 < cross (vsmul scale w) (vsub (vsmul scale b) (vsmul scale a))
     have e : cross (vsmul scale w) (vsub (vsmul scale b) (vsmul scale a)) =
@@ -141,4 +146,4 @@ theorem actual_frame {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     rw [e]; exact mul_pos (sq_pos_of_pos hs) (neg_pos.mpr hh)
 
 end
-end DiskCovering.N24.B14.M23Edge
+end DiskCovering.N24.Lower.B14.M23Edge

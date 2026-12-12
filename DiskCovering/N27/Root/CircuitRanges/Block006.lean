@@ -9,8 +9,10 @@ public import DiskCovering.N27.Root.CircuitCenterBounds
 set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
-namespace DiskCovering.N27.Root.Circuit
-open scoped DiskCovering.ArithmeticDAG
+namespace DiskCovering.N27.Root.CircuitRanges.Circuit
+open CircuitBounds.Circuit
+open DiskCovering.N27.Root.Circuit
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_ranges n bnd b (z : Vector) (hz : InBox z)
   at z inputs []
@@ -25,7 +27,7 @@ arithmetic_dag_ranges n bnd b (z : Vector) (hz : InBox z)
   nodes [6400, 6401, 6402, 6403, 6404, 6405, 6406, 6407, 6408, 6409, 6410, 6411, 6412, 6413, 6414, 6415, 6416, 6417, 6418, 6419, 6420, 6421, 6422, 6423, 6424, 6425, 6426, 6427, 6428, 6429, 6430, 6431, 6432, 6433, 6434, 6435, 6436, 6437, 6438, 6439, 6440, 6441, 6442, 6443, 6444, 6445, 6446, 6447, 6448, 6449, 6450, 6451, 6452, 6453, 6454, 6455, 6456, 6457, 6458, 6459, 6460, 6461, 6462, 6463, 6464, 6465, 6466, 6467, 6468, 6469, 6470, 6471, 6472, 6473, 6474, 6475, 6476, 6477, 6478, 6479, 6480, 6481, 6482, 6483, 6484, 6485, 6486, 6487, 6488, 6489, 6490, 6491, 6492, 6493, 6494, 6495, 6496, 6497, 6498, 6499, 6500, 6501, 6502, 6503, 6504, 6505, 6506, 6507, 6508, 6509, 6510, 6511, 6512]
 
 arithmetic_dag_ranges n mid c
-  at center inputs [(Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 0, centerQ 0⟩ c0) (Interval.constant (centerQ 0))), (Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 1, centerQ 1⟩ c1) (Interval.constant (centerQ 1))), (Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 2, centerQ 2⟩ c2) (Interval.constant (centerQ 2))), (Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 3, centerQ 3⟩ c3) (Interval.constant (centerQ 3))), (Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 4, centerQ 4⟩ c4) (Interval.constant (centerQ 4))), (Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 5, centerQ 5⟩ c5) (Interval.constant (centerQ 5))), (Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 6, centerQ 6⟩ c6) (Interval.constant (centerQ 6))), (Interval.subset (by decide +kernel : Interval.CheckSubset ⟨centerQ 7, centerQ 7⟩ c7) (Interval.constant (centerQ 7)))]
+  at center inputs [(Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 0, centerQ 0⟩ c0) (Exact.Interval.constant (centerQ 0))), (Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 1, centerQ 1⟩ c1) (Exact.Interval.constant (centerQ 1))), (Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 2, centerQ 2⟩ c2) (Exact.Interval.constant (centerQ 2))), (Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 3, centerQ 3⟩ c3) (Exact.Interval.constant (centerQ 3))), (Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 4, centerQ 4⟩ c4) (Exact.Interval.constant (centerQ 4))), (Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 5, centerQ 5⟩ c5) (Exact.Interval.constant (centerQ 5))), (Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 6, centerQ 6⟩ c6) (Exact.Interval.constant (centerQ 6))), (Exact.Interval.subset (by decide +kernel : Exact.Interval.CheckSubset ⟨centerQ 7, centerQ 7⟩ c7) (Exact.Interval.constant (centerQ 7)))]
   nodes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127]
 
 arithmetic_dag_ranges n mid c
@@ -45,4 +47,4 @@ arithmetic_dag_ranges n mid c
   nodes [512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639]
 
 
-end DiskCovering.N27.Root.Circuit
+end DiskCovering.N27.Root.CircuitRanges.Circuit

@@ -11,10 +11,12 @@ number of sites. No symmetry, boundary count, candidate graph or added site is
 assumed. The actual face witnesses are the shared nearest points of the
 prepared cover, so a triple never receives three unrelated rod endpoints. -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (arcCapA arcCapA_pos sine_arcCapA_gt thresholdU thresholdU_lt_half)
+open Geometry.Basic (PreparedRadialCover blend prepare_strict_radial_cover)
 
 open scoped BigOperators
-open UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
 noncomputable section
 
@@ -121,24 +123,24 @@ theorem face_equidistant (f : P.Face) {i j : Fin P.diagram.m}
 
 theorem actual_euler :
     (P.diagram.m : ℤ) -
-      ((UnitDiskVoronoi.voronoiEdges P.diagram.center).card : ℤ) +
+      ((Geometry.UnitDiskVoronoi.voronoiEdges P.diagram.center).card : ℤ) +
       (P.diagram.toPreparedCover.faces.card : ℤ) = 1 :=
   P.diagram.toPreparedCover.euler
 
 /-- Straight-edge crossings are ruled out for the very same centers and
 actual Voronoi edges used by the downstream core construction. -/
 theorem edge_intersection {i j k l : Fin P.diagram.m}
-    (hij : UnitDiskVoronoi.voronoiDualGraph P.diagram.center i j)
-    (hkl : UnitDiskVoronoi.voronoiDualGraph P.diagram.center k l)
+    (hij : Geometry.UnitDiskVoronoi.voronoiDualGraph P.diagram.center i j)
+    (hkl : Geometry.UnitDiskVoronoi.voronoiDualGraph P.diagram.center k l)
     {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1)
     (heq : blend a (P.diagram.center i) (P.diagram.center j) =
       blend b (P.diagram.center k) (P.diagram.center l)) :
     i = k ∨ i = l ∨ j = k ∨ j = l :=
-  UnitDiskVoronoi.voronoiDualGraph_segment_intersection_shares_endpoint
+  Geometry.UnitDiskVoronoi.voronoiDualGraph_segment_intersection_shares_endpoint
     P.diagram.center P.diagram.general_position.injective
     P.diagram.general_position.no_three P.diagram.general_position.no_four
     hij hkl ha0 ha1 hb0 hb1 heq
 
 end StrictInput
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

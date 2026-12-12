@@ -6,7 +6,7 @@ meta import DiskCovering.N25.Lower.B15.K8.Annulus.Enumeration
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus.Shells.Block008
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.Shells.EightAnnulus.Block008
 
 def hints : List Nat := [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,452,900,1060,1444,1604,1748,1988,2148,2292,2388,0,2868,3028,3412,3572,3716,3940,4100,4244,4324,0,4500,
@@ -52,9 +52,9 @@ def hints : List Nat := [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
     0,7592,0,0,0,0,0,2906,6507,0,1805,12625,6510,1804,2911,0,0,282,0,1820,943,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,298,0,1836,
     495,0,0,0,0,0]
 
-theorem actual_check : (Enumeration.compareRows (Enumeration.candidates 1 3)) (hints) = true := by
+theorem actual_check : (DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration.compareRows (DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration.candidates 1 3)) (hints) = true := by
   native_decide
 
-theorem covers : Enumeration.Covers 1 3 := Enumeration.sound _ _ _ actual_check
+theorem covers : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration.Covers 1 3 := DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration.sound _ _ _ actual_check
 
-end DiskCovering.N25.B15.EightAnnulus.Shells.Block008
+end DiskCovering.N25.Lower.B15.K8.Annulus.Shells.EightAnnulus.Block008

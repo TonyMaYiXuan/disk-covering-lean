@@ -7,8 +7,8 @@ public import DiskCovering.N14.Lower.Classification.B11Faces
 /-! A real B11 ear tip has no BI neighbor and belongs to just its BBB
 face.  The proof uses the complete three-BII family and the unique face
 of each original boundary edge.  No general vertex-link theorem is assumed. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle SmallCore
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.N14.Lower.Classification.SmallCore
 noncomputable section
 
 namespace ActualBoundaryData
@@ -59,7 +59,7 @@ private theorem previous_ne_three (hB : D.boundaryCount=11) (i : Fin D.boundaryC
   have hp := (D.previous i).isLt
   have hi := i.isLt
   have hn := congrArg Fin.val (D.next_previous i)
-  simp only [BoundaryCycle.next] at hn
+  simp only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at hn
   change ((D.previous i).val+1)%D.boundaryCount=i.val at hn
   simp only [hB] at hp hi hn
   have ha : (D.previous i).val ≠ i.val ∧
@@ -68,12 +68,12 @@ private theorem previous_ne_three (hB : D.boundaryCount=11) (i : Fin D.boundaryC
   refine ⟨fun h => ha.1 (congrArg Fin.val h),?_,?_⟩
   · intro h
     have hv := congrArg Fin.val h
-    simp only [BoundaryCycle.next] at hv
+    simp only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at hv
     simp only [hB] at hv
     exact ha.2.1 hv
   · intro h
     have hv := congrArg Fin.val h
-    simp only [BoundaryCycle.next] at hv
+    simp only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at hv
     simp only [hB] at hv
     exact ha.2.2 hv
 
@@ -142,8 +142,8 @@ private theorem ear_face_with_inner_is_guard (K : TriangleCore D)
     (f : D.prepared.toPreparedCover.Face) {x : Fin D.prepared.m}
     (hx : x∉D.prepared.toPreparedCover.boundaryOwners)
     (hxf : x∈f.val) (hif : D.cycle.owner i∈f.val) :
-    ∃ j : Fin 3, f=B11Faces.guardFace K j := by
-  rcases B11Faces.owner_inner_face_cases K hρ hB i f hx hxf hif with h | ⟨j,hji,hval⟩
+    ∃ j : Fin 3, f=DiskCovering.N14.Lower.Classification.B11Faces.guardFace K j := by
+  rcases DiskCovering.N14.Lower.Classification.B11Faces.owner_inner_face_cases K hρ hB i f hx hxf hif with h | ⟨j,hji,hval⟩
   · exact h
   have hownerj : D.cycle.owner j∈f.val := by rw [hval]; simp
   have hpair := D.face_pair f (D.cycle.owner_injective.ne hji.symm) hif hownerj
@@ -166,11 +166,11 @@ theorem ear_no_inner_neighbor (K : TriangleCore D)
     ¬VoronoiAdjacent D.prepared.center x (D.cycle.owner i) := by
   intro hadj
   obtain ⟨f,g,hfg,hxf,hif,hxg,hig⟩ :=
-    ActualPairSupport.two_faces_of_no_boundary_pair D.prepared.toPreparedCover hadj
-      (ActualPairSupport.no_boundary_pair_of_inner D.prepared.toPreparedCover hx)
+    DiskCovering.N14.Lower.Geometry.ActualPairSupport.two_faces_of_no_boundary_pair D.prepared.toPreparedCover hadj
+      (DiskCovering.N14.Lower.Geometry.ActualPairSupport.no_boundary_pair_of_inner D.prepared.toPreparedCover hx)
   obtain ⟨a,ha⟩ := D.ear_face_with_inner_is_guard K hρ hB i hi f hx hxf hif
   obtain ⟨b,hb⟩ := D.ear_face_with_inner_is_guard K hρ hB i hi g hx hxg hig
-  have hab : a=b := B11Faces.guard_unique_at_owner K hρ i (ha ▸ hif) (hb ▸ hig)
+  have hab : a=b := DiskCovering.N14.Lower.Classification.B11Faces.guard_unique_at_owner K hρ i (ha ▸ hif) (hb ▸ hig)
   exact hfg (by rw [ha,hb,hab])
 
 theorem ear_not_guard (K : TriangleCore D)
@@ -178,11 +178,11 @@ theorem ear_not_guard (K : TriangleCore D)
     (i : Fin D.boundaryCount) (hi : D.IsEar i) (j : Fin 3) :
     (K.edge j).guard ≠ i := by
   intro he
-  have hxf : K.label j∈(B11Faces.guardFace K j).val := by
-    rw [B11Faces.guardFace_val]
+  have hxf : K.label j∈(DiskCovering.N14.Lower.Classification.B11Faces.guardFace K j).val := by
+    rw [DiskCovering.N14.Lower.Classification.B11Faces.guardFace_val]
     simp
-  have hif : D.cycle.owner i∈(B11Faces.guardFace K j).val := by
-    simpa only [he,B11Faces.guardFace] using (K.edge j).guard_mem
+  have hif : D.cycle.owner i∈(DiskCovering.N14.Lower.Classification.B11Faces.guardFace K j).val := by
+    simpa only [he,DiskCovering.N14.Lower.Classification.B11Faces.guardFace] using (K.edge j).guard_mem
   have hxi : K.label j ≠ D.cycle.owner i := by
     intro hx
     exact K.inner j (hx.symm ▸ D.cycle.owner_boundary i)
@@ -212,4 +212,4 @@ theorem ear_unique_face (K : TriangleCore D)
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

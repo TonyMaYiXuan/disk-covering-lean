@@ -5,8 +5,12 @@ public import DiskCovering.N24.Lower.B15.Radial.SevenTopology
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial
-open CentralBarrier TwoLayerBoundaryCount UnitDiskVoronoi CentralRootBlock CentralPatchBoundary SignedAngle
+namespace DiskCovering.N24.Lower.B15.Radial
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
+open Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralPatchBoundary Geometry.Basic.SignedAngle
 open scoped BigOperators Classical
 noncomputable section
 
@@ -66,9 +70,9 @@ theorem seven_rods (h7 : P.size=7) (hu : D.rho≤comparisonRadius)
         exact run 3 (by decide)
     have rod (v) (hv : v∈(P.insideFace (rim i)).val) :=
       cell_distance_le D.covering ((P.insideFace (rim i)).witness_mem D.normalizedCover.no_three_collinear v hv)
-    obtain ⟨_,_,hl,hr,_,_,_,_⟩ := VoronoiFaceOrientation.directed_edge_owners D.normalizedCover _ (P.inside_edge (rim i))
+    obtain ⟨_,_,hl,hr,_,_,_,_⟩ := Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover _ (P.inside_edge (rim i))
     rw [step]
     exact ⟨rod _ mem,rod _ hl,rod _ hr⟩
 
 end
-end DiskCovering.N24.B15.Radial
+end DiskCovering.N24.Lower.B15.Radial

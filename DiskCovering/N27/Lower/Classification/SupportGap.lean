@@ -1,15 +1,15 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.BoundaryLabels
-meta import DiskCovering.N27.Lower.Classification.BoundaryLabels
+public import DiskCovering.N27.Lower.Classification.Bundle06
+meta import DiskCovering.N27.Lower.Classification.Bundle06
 public import DiskCovering.N27.Lower.Classification.ShortPathBounds
 meta import DiskCovering.N27.Lower.Classification.ShortPathBounds
 public import DiskCovering.N27.Lower.Residual.CompetitorGeometry
 meta import DiskCovering.N27.Lower.Residual.CompetitorGeometry
-public import DiskCovering.Certificate.Interval.CyclicAngleTransport
-meta import DiskCovering.Certificate.Interval.CyclicAngleTransport
-public import DiskCovering.N27.Lower.Geometry.PeriodicGap
-meta import DiskCovering.N27.Lower.Geometry.PeriodicGap
+public import DiskCovering.Energy.Graph.CyclicAngleTransport
+meta import DiskCovering.Energy.Graph.CyclicAngleTransport
+public import DiskCovering.N27.Lower.Geometry.Bundle00
+meta import DiskCovering.N27.Lower.Geometry.Bundle00
 
 @[expose] public section
 
@@ -25,10 +25,12 @@ arcs have total width at least 2π-9*465791/10^6 > 2 radians, a contradiction.
 The circle rotation changes only indices and the common angle origin.
 No physical center, face witness, or responsibility gap is replaced.
 -/
-namespace DiskCovering.N27.Classification.SupportGap
+namespace DiskCovering.N27.Lower.Classification.SupportGap
+open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius)
+open DiskCovering.Geometry.Basic (blend length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsmul vsub)
 
-open Exact Exact.CyclicAngleTransport
-open UnitDiskVoronoi TwoLayerBoundaryCount RelativeBoundaryAngle
+open DiskCovering.Exact DiskCovering.N27.Lower.Exact DiskCovering.Exact.Interval DiskCovering.Exact.Certificate Energy.Graph.Exact.CyclicAngleTransport
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 open scoped BigOperators
 
 def cap : ℚ := 465791/1000000
@@ -36,7 +38,7 @@ def next (i : Fin 15) : Fin 15 := ⟨(i.val+1)%15, Nat.mod_lt _ (by decide)⟩
 def shift (base i : Fin 15) : Fin 15 := ⟨(base.val+i.val)%15,Nat.mod_lt _ (by decide)⟩
 def unshift (base i : Fin 15) : Fin 15 := ⟨(i.val+15-base.val)%15,Nat.mod_lt _ (by decide)⟩
 
-def rotation (base : Fin 15) : CyclicAngleTransport.Data 15 where
+def rotation (base : Fin 15) : Energy.Graph.Exact.CyclicAngleTransport.Data 15 where
   reverse := false
   anchor := shift base
   gap := shift base
@@ -125,8 +127,8 @@ theorem actual_domain (hc : C.ownerCycle.count=15) : Domain cap (gaps C hc) := b
     refine ⟨(C.responsibilityAngle_pos _).le,?_⟩
     have h := C.ownerPhase_step_tight (Residual.CompetitorGeometry.cycleIndex C hc (next i))
     change _ ≤ (cap : ℝ)
-    dsimp [gaps,ActualCompetitor.ownerPhase,ActualCompetitor.responsibilityAngle,
-      RadialBoundaryCycle.BoundaryCycle.halfArc,cap] at h ⊢
+    dsimp [gaps,DiskCovering.N27.Lower.Classification.ActualCompetitor.ownerPhase,DiskCovering.N27.Lower.Classification.ActualCompetitor.responsibilityAngle,
+      DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc,cap] at h ⊢
     norm_num at ⊢
     linarith
   · have hn : Function.Bijective next := by decide +kernel
@@ -156,11 +158,11 @@ theorem rotated_anchor (hc : C.ownerCycle.count=15) (base i : Fin 15) :
       circle (phase C hc+anglePrefix (gaps C hc) base+
         anglePrefix (fun j => gaps C hc (shift base j)) i) := by
   rw [anchor_circle]
-  have h := CyclicAngleTransport.circle_transport (rotation base)
-    (CyclicAngleTransport.Data.check_sound (rotation_check base))
+  have h := Energy.Graph.Exact.CyclicAngleTransport.circle_transport (rotation base)
+    (Energy.Graph.Exact.CyclicAngleTransport.Data.check_sound (rotation_check base))
     (gaps C hc) (actual_domain C hc).2 (phase C hc) i
   simpa only [rotation,reflect,Bool.false_eq_true,ite_false,
-    CyclicAngleTransport.Data.sign,Rat.cast_one,one_mul] using h
+    Energy.Graph.Exact.CyclicAngleTransport.Data.sign,Rat.cast_one,one_mul] using h
 
 theorem prefix_nonneg {g : Fin 15 → ℝ} (hg : ∀ i, 0 ≤ g i) (i : Fin 15) :
     0 ≤ anglePrefix g i := by
@@ -207,10 +209,10 @@ theorem six_gap_long {g : Fin 15 → ℝ} (hg : Domain cap g) : 2 < anglePrefix 
   norm_num at hpi
   linarith
 
-theorem sine_one_gate : RationalTrig.checkSinRadian 1 (4/5) 1=true := by native_decide
+theorem sine_one_gate : DiskCovering.Exact.Interval.RationalTrig.checkSinRadian 1 (4/5) 1=true := by native_decide
 
 theorem arcsin_three_upper_le_one : Real.arcsin (3*upperRadius)≤1 := by
-  have hs := (RationalTrig.sinRadianBounds_sound _ _ _ sine_one_gate).1
+  have hs := (DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ sine_one_gate).1
   apply (Real.arcsin_le_iff_le_sin
     (show 3*upperRadius∈Set.Icc (-1 : ℝ) 1 by
       norm_num [upperRadius,upperRadiusQ])
@@ -221,11 +223,11 @@ theorem arcsin_three_upper_le_one : Real.arcsin (3*upperRadius)≤1 := by
   linarith
 
 def actualSupport (hc : C.ownerCycle.count=15)
-    (D : CentralPatchBoundary.Data C.centers C.block) (j : Fin D.size) : Fin 15 :=
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.centers C.block) (j : Fin D.size) : Fin 15 :=
   Fin.cast hc (C.supportCycleIndex D j)
 
 theorem actualSupport_owner (hc : C.ownerCycle.count=15)
-    (D : CentralPatchBoundary.Data C.centers C.block) (j : Fin D.size) :
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.centers C.block) (j : Fin D.size) :
     Residual.CompetitorGeometry.owner C hc (actualSupport C hc D j)=D.support j := by
   have he : Residual.CompetitorGeometry.cycleIndex C hc (actualSupport C hc D j)=
       C.supportCycleIndex D j := by apply Fin.ext; rfl
@@ -234,7 +236,7 @@ theorem actualSupport_owner (hc : C.ownerCycle.count=15)
 /-- Every ray meeting an actual supported shell segment is within one
 radian of the real unit-circle switch of that same physical owner. -/
 theorem supported_ray_anchor_cap (hc : C.ownerCycle.count=15)
-    (D : CentralPatchBoundary.Data C.centers C.block) (j : Fin D.size)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.centers C.block) (j : Fin D.size)
     {t s theta angle : ℝ} (ht0 : 0≤t) (ht1 : t≤1) (hs : 0<s)
     (hray : blend t (C.centers (D.vertex j))
       (C.centers (D.vertex (finRotate D.size j)))=vsmul s (unitPoint theta))
@@ -248,7 +250,7 @@ theorem supported_ray_anchor_cap (hc : C.ownerCycle.count=15)
   have rods := C.boundarySupport_three_rods D j
   have hpw : length (vsub p w)≤C.coveringRadius := by
     apply length_le_radius_of_sqDist_le C.radius_nonneg
-    exact SupportPrices.blend_in_disk ht0 ht1 rods.2.1 rods.2.2
+    exact DiskCovering.N27.Lower.Classification.SupportPrices.blend_in_disk ht0 ht1 rods.2.1 rods.2.2
   have hwo : length (vsub w o)≤C.coveringRadius :=
     length_le_radius_of_sqDist_le C.radius_nonneg rods.1
   have hao : length (vsub a o)≤C.coveringRadius := by
@@ -271,20 +273,20 @@ theorem supported_ray_anchor_cap (hc : C.ownerCycle.count=15)
       rw [hangle]
       simpa only [circle,sqNorm] using Real.cos_sq_add_sin_sq angle
     nlinarith [length_sq a,length_nonneg a]
-  have hcap := SupportPrices.angle_le_arcsin_of_disk
+  have hcap := DiskCovering.N27.Lower.Classification.SupportPrices.angle_le_arcsin_of_disk
     (by linarith [upperRadius_pos] : 0≤3*upperRadius)
     (by rw [hanorm]; norm_num [upperRadius,upperRadiusQ] : 3*upperRadius<length a) hdist
   rw [hanorm,div_one] at hcap
-  apply SupportPrices.integer_cap_of_ray
+  apply DiskCovering.N27.Lower.Classification.SupportPrices.integer_cap_of_ray
     (by rw [hanorm]; norm_num : 0<length a) ?_ hs hray
     (hcap.trans arcsin_three_upper_le_one)
   rw [hanorm]
-  exact hangle.trans (by simp [circle,PolarChordDistance.polarPoint])
+  exact hangle.trans (by simp [circle,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint])
 
 /-- The support labels of a complete actual shell hit every six-owner
 interval. The statement includes all rotations of the original owner cycle. -/
 theorem actual_hits_every_six (hc : C.ownerCycle.count=15)
-    (D : CentralPatchBoundary.Data C.centers C.block) :
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.centers C.block) :
     HitsEverySix (actualSupport C hc D) := by
   intro base
   by_contra hnot
@@ -294,11 +296,11 @@ theorem actual_hits_every_six (hc : C.ownerCycle.count=15)
   let L : ℝ := anglePrefix g 6
   let theta : ℝ := origin+L/2
   have hg : Domain cap g :=
-    (rotation base).domain (CyclicAngleTransport.Data.check_sound (rotation_check base))
+    (rotation base).domain (Energy.Graph.Exact.CyclicAngleTransport.Data.check_sound (rotation_check base))
       (actual_domain C hc)
   have hL : 2<L := six_gap_long hg
   have hunit : sqNorm (unitPoint theta)=1 := by
-    simp [unitPoint, PolarChordDistance.polarPoint, sqNorm]
+    simp [unitPoint, DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint, sqNorm]
   obtain ⟨j,t,ht0,ht1,s,hs,hray⟩ := C.actualShell_ray_hit D (unitPoint theta) hunit
   let i : Fin 15 := unshift base (actualSupport C hc D j)
   have hi : i=0 ∨ 7≤ i.val := by
@@ -338,24 +340,24 @@ theorem actual_hits_every_six (hc : C.ownerCycle.count=15)
       simp only [angle,hiz,ite_false,add_zero]
       constructor <;> linarith
   have hcapi := supported_ray_anchor_cap C hc D j ht0 ht1 hs hray ha
-  exact PeriodicGap.no_cap (by linarith [Real.pi_pos] : 0<2*Real.pi)
+  exact DiskCovering.N27.Lower.Geometry.PeriodicGap.no_cap (by linarith [Real.pi_pos] : 0<2*Real.pi)
     (by norm_num : (0 : ℝ)≤1) (by simpa only [mul_one] using hL) hangle hcapi
 
 theorem boundary_hits_every_six {k : ℕ} (hB : C.owners.card=15)
-    (hk : C.interfaceShell.card=k) : HitsEverySix (BoundaryLabels.support C hB hk) := by
+    (hk : C.interfaceShell.card=k) : HitsEverySix (DiskCovering.N27.Lower.Classification.BoundaryLabels.support C hB hk) := by
   intro base
-  let hc := BoundaryLabels.ownerCount C hB
+  let hc := DiskCovering.N27.Lower.Classification.BoundaryLabels.ownerCount C hB
   obtain ⟨j,hj⟩ := actual_hits_every_six C hc C.actualBoundary base
-  let i := (BoundaryLabels.shellEquiv C hk).symm j
+  let i := (DiskCovering.N27.Lower.Classification.BoundaryLabels.shellEquiv C hk).symm j
   refine ⟨i,?_⟩
-  have he : BoundaryLabels.support C hB hk i=actualSupport C hc C.actualBoundary j := by
-    have hb : BoundaryLabels.shellEquiv C hk i=j :=
-      (BoundaryLabels.shellEquiv C hk).apply_symm_apply j
+  have he : DiskCovering.N27.Lower.Classification.BoundaryLabels.support C hB hk i=actualSupport C hc C.actualBoundary j := by
+    have hb : DiskCovering.N27.Lower.Classification.BoundaryLabels.shellEquiv C hk i=j :=
+      (DiskCovering.N27.Lower.Classification.BoundaryLabels.shellEquiv C hk).apply_symm_apply j
     apply Fin.ext
-    change (C.supportCycleIndex C.actualBoundary (BoundaryLabels.shellEquiv C hk i)).val=
+    change (C.supportCycleIndex C.actualBoundary (DiskCovering.N27.Lower.Classification.BoundaryLabels.shellEquiv C hk i)).val=
       (C.supportCycleIndex C.actualBoundary j).val
     rw [hb]
   simpa only [he] using hj
 
 end
-end DiskCovering.N27.Classification.SupportGap
+end DiskCovering.N27.Lower.Classification.SupportGap

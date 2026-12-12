@@ -1,28 +1,24 @@
 module
 
-public import DiskCovering.N27.Lower.B17.Posterior.Product.Omitted
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Common000
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Common001
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Common002
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Common003
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Common004
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Common005
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Common006
+public import DiskCovering.N27.Lower.B17.Posterior.Product.Bundle02
+public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.CommonPart00
+public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.CommonPart01
 public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight.Residual000
 
 @[expose] public section
 
-namespace DiskCovering.N27.Posterior.Product.B17Eight
+namespace DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight
+open Residual.Posterior.Product (Block join)
 
-def certified : Block 16 DiskCovering.N27.PhaseClosure.B17ProductFinite.contextEight := join [
-  DiskCovering.N27.Posterior.Product.B17Eight.Common000.certified,
-  DiskCovering.N27.Posterior.Product.B17Eight.Common001.certified,
-  DiskCovering.N27.Posterior.Product.B17Eight.Common002.certified,
-  DiskCovering.N27.Posterior.Product.B17Eight.Common003.certified,
-  DiskCovering.N27.Posterior.Product.B17Eight.Common004.certified,
-  DiskCovering.N27.Posterior.Product.B17Eight.Common005.certified,
-  DiskCovering.N27.Posterior.Product.B17Eight.Common006.certified,
-  DiskCovering.N27.Posterior.Product.B17Eight.Residual000.certified
+def certified : Block 16 PhaseClosure.B17ProductFinite.contextEight := join [
+  Common000.certified,
+  Common001.certified,
+  Common002.certified,
+  Common003.certified,
+  Common004.certified,
+  Common005.certified,
+  Common006.certified,
+  Residual000.certified
 ]
 
 def indices : Array Nat := certified.val.toArray
@@ -259,6 +255,6 @@ def thinWords : Array (List Nat) := (omittedWords 8).toArray
 def lookupAt (i : Fin 2994) : Bool :=
   let pos := address[i.val]?.getD 0
   if pos < 2994 then decide (indices[pos]? = some i.val)
-  else decide (thinWords[pos-2994]? = some (DiskCovering.N27.PhaseClosure.B17ProductFinite.word 8 i.val))
+  else decide (thinWords[pos-2994]? = some (PhaseClosure.B17ProductFinite.word 8 i.val))
 
-end DiskCovering.N27.Posterior.Product.B17Eight
+end DiskCovering.N27.Lower.B17.Posterior.Product.B17Eight

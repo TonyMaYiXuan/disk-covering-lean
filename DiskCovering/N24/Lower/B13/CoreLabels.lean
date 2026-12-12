@@ -5,16 +5,19 @@ public import DiskCovering.N24.Lower.B13.CoreExtension
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.CoreLabels
-open UnitDiskVoronoi CentralPatchBoundary CentralRootBlock CentralBarrier TwoLayerBoundaryCount
-open VoronoiFaceOrientation FiniteBoundaryIntegral CoreExtension
+namespace DiskCovering.N24.Lower.B13.CoreLabels
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.N24.Lower.B13.CoreExtension
 def shellEdge (i : Fin 9) : Edge (Fin 11) := (Fin.castAdd 2 i,Fin.castAdd 2 (finRotate 9 i))
 def nineRim : Finset (Edge (Fin 11)) := Finset.univ.image shellEdge
 
 open scoped Classical BigOperators
 noncomputable section
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : Central.Patch D)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B13.Central.Patch D)
 
 structure Labels where
   site : Fin 11 ↪ Fin D.m
@@ -23,9 +26,9 @@ structure Labels where
   deep : ∀ i : Fin 2,site (Fin.natAdd 9 i)∈deepSites D.center
 
 theorem labels (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) : Nonempty (Labels D C) := by
-  have nine:=(Central.nine_shells D hu hb hm C).1
-  have dim:=Central.dimensions D hu hb hm C
-  have Q:=Central.all_interior D hu hb hm C
+  have nine:=(DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C).1
+  have dim:=DiskCovering.N24.Lower.B13.Central.dimensions D hu hb hm C
+  have Q:=DiskCovering.N24.Lower.B13.Central.all_interior D hu hb hm C
   let s (i : Fin 9) := C.rim.vertex (Fin.cast nine.symm i)
   let eqv := (Finset.equivFinOfCardEq dim.2.1).symm
   let t (j : Fin 2) : Fin D.m := (eqv j).val
@@ -56,7 +59,7 @@ theorem labels (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) : Nonempt
       refine Fin.addCases (m := 9) (n := 2) ?_ ?_ i
       · intro k; simpa [emb,atSite] using (Finset.mem_inter.mp (shell k)).1
       · intro k; simpa [emb,atSite] using C.allDeep (deep k)
-    · have H:=D.boundary_add_interior
+    · have H:=(Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
       change D.B+(interiorSites D.center).card=D.m at H
       rw [Q,Finset.card_image_of_injective _ emb.injective,Finset.card_univ,Fintype.card_fin]
       omega
@@ -78,7 +81,7 @@ def code (e : Fin D.m×Fin D.m) := (index D C L e.1,index D C L e.2)
 def decode (e : Fin 11×Fin 11) := (L.site e.1,L.site e.2)
 def directed (f : VoronoiFace D.center) := directedEdges (positiveTriangle f)
 def encoded (f : VoronoiFace D.center) := (directed D f).image (code D C L)
-def original : Finset (VoronoiFace D.center) := CentralPatchBoundary.faces D.center (originalBlock C.root)
+def original : Finset (VoronoiFace D.center) := DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.faces D.center (originalBlock C.root)
 def family : Family (Fin 11) := (original D C).image (encoded D C L)
 
 private theorem ends {f : VoronoiFace D.center} (hf : f∈original D C) {e : Fin D.m×Fin D.m}
@@ -113,9 +116,9 @@ theorem injOn : Set.InjOn (encoded D C L) (original D C : Set _) := by
 
 theorem family_card (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     (family D C L).card=11 := by
-  have G:=(Central.dimensions D hu hb hm C).2.2
+  have G:=(DiskCovering.N24.Lower.B13.Central.dimensions D hu hb hm C).2.2
   rw [family,Finset.card_image_of_injOn (injOn D C L)]
-  have e : (original D C).image Subtype.val=CentralPatchEuler.faceSets D.center (originalBlock C.root) := by
+  have e : (original D C).image Subtype.val=DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (originalBlock C.root) := by
     ext t
     constructor
     · intro ht
@@ -154,7 +157,7 @@ def realization : Realization (List.finRange 11) (family D C L) where
     let b:=index D C L s.b
     let c:=index D C L s.c
     have shape : encoded D C L f={(a,b),(b,c),(c,a)} := by
-      simp [encoded,directed,s,code,VoronoiFaceOrientation.directedEdges,a,b,c]
+      simp [encoded,directed,s,code,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directedEdges,a,b,c]
     have real := positiveTriangle_valid D.normalizedCover f
     have build (i j : Fin D.m) (hi : i∈f.val) (hj : j∈f.val) (ne : i≠j) :
         index D C L i≠index D C L j := by
@@ -162,8 +165,8 @@ def realization : Realization (List.finRange 11) (family D C L) where
       have hp:=(Finset.mem_filter.mp hf).2
       exact ne ((recover D C L (hp hi)).symm.trans ((congrArg L.site eq).trans (recover D C L (hp hj))))
     have va : s.a∈f.val := by rw [←positiveTriangle_vertices f]; exact Finset.mem_insert_self _ _
-    have vb : s.b∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,FiniteLinkEuler.Triangle.vertices]
-    have vc : s.c∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,FiniteLinkEuler.Triangle.vertices]
+    have vb : s.b∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+    have vc : s.c∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
     have ab : a≠b := build _ _ va vb real.1.1
     have bc : b≠c := build _ _ vb vc real.2.1.1
     have ca : c≠a := build _ _ vc va real.2.2.1
@@ -185,8 +188,8 @@ theorem edges_iff (z : Edge (Fin 11)) : z∈edges (family D C L) ↔
     obtain ⟨f,hf,he⟩:=Finset.mem_biUnion.mp h
     exact Finset.mem_biUnion.mpr ⟨_,Finset.mem_image_of_mem _ hf,(encoded_iff D C L hf z).mpr he⟩
 
-theorem rim_iff (z : Edge (Fin 11)) : z∈CoreExtension.rim (family D C L) ↔
-    decode D C L z∈CentralPatchBoundary.rim D.center (originalBlock C.root) := by
+theorem rim_iff (z : Edge (Fin 11)) : z∈DiskCovering.N24.Lower.B13.CoreExtension.rim (family D C L) ↔
+    decode D C L z∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim D.center (originalBlock C.root) := by
   change (z∈(edges (family D C L)).filter _) ↔ (_∈(allEdges (original D C) (directed D)).filter _)
   simp only [Finset.mem_filter]
   exact and_congr (edges_iff D C L z) (not_congr (edges_iff D C L z.swap))
@@ -199,11 +202,11 @@ theorem shell_cast (nine : C.rim.size=9) (i : Fin 9) :
 theorem transport_step (nine : C.rim.size=9) (i : Fin 9) :
     Fin.cast nine.symm (finRotate 9 i)=finRotate C.rim.size (Fin.cast nine.symm i) := by
   apply Fin.ext
-  simp only [Fin.val_cast,FiniteDirectedCycles.finRotate_val,nine]
+  simp only [Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,nine]
 
 theorem rim_eq (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
-    CoreExtension.rim (family D C L)=nineRim := by
-  have nine := (Central.nine_shells D hu hb hm C).1
+    DiskCovering.N24.Lower.B13.CoreExtension.rim (family D C L)=nineRim := by
+  have nine := (DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C).1
   have step (i : Fin 9) : decode D C L (shellEdge i) =
       (C.rim.vertex (Fin.cast nine.symm i),C.rim.vertex (finRotate C.rim.size (Fin.cast nine.symm i))) := by
     exact Prod.ext (shell_cast D C L nine i)
@@ -223,4 +226,4 @@ theorem rim_eq (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     exact Finset.mem_image.mpr ⟨_,Finset.mem_univ _,(step i).symm⟩
 
 end
-end DiskCovering.N24.B13.CoreLabels
+end DiskCovering.N24.Lower.B13.CoreLabels

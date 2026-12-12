@@ -3,112 +3,9 @@ module
 public import DiskCovering.N20.Lower.Classification.NormalForms.RootedGeometry
 public import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensSound
 public import DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Certificate.FinsetCheck
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialProjectionNonexpansive
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N20.Lower.Classification.ActualEntrance
-meta import DiskCovering.N20.Lower.Classification.AngularGeometry
-meta import DiskCovering.N20.Lower.Classification.CapacityGeometry
-meta import DiskCovering.N20.Lower.Classification.CapacityPoints
-meta import DiskCovering.N20.Lower.Classification.CentralSix
-meta import DiskCovering.N20.Lower.Classification.CoreData
-meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
-meta import DiskCovering.N20.Lower.Classification.LiteralTransport
-meta import DiskCovering.N20.Lower.Classification.NormalForms.Model
-meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
-meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensPropagation
-meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensRounds
-meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensSound
-meta import DiskCovering.N20.Lower.Classification.NormalForms.Parameters
 meta import DiskCovering.N20.Lower.Classification.NormalForms.RootedGeometry
-meta import DiskCovering.N20.Lower.Classification.NormalForms.RootedLineData
-meta import DiskCovering.N20.Lower.Classification.NormalForms.RootedLines
+meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensSound
 meta import DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
-meta import DiskCovering.N20.Lower.Classification.NormalForms.Windows
-meta import DiskCovering.N20.Lower.Classification.RepeatGap
-meta import DiskCovering.N20.Lower.Classification.SupportLines
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep
-meta import DiskCovering.N20.Lower.Forest.ArcCaps
-meta import DiskCovering.N20.Lower.Forest.Domain
-meta import DiskCovering.N20.Lower.Forest.ForceBuilder
-meta import DiskCovering.N20.Lower.Forest.ForceCertificate
-meta import DiskCovering.N20.Lower.Forest.ForceSoundness
-meta import DiskCovering.N20.Lower.Forest.Network
-meta import DiskCovering.N20.Lower.Forest.RawData
-meta import DiskCovering.N20.Lower.Forest.RawTreeAdapter
-meta import DiskCovering.N20.Lower.Forest.Transport
-meta import DiskCovering.N20.Lower.Forest.Tree
-meta import DiskCovering.N20.Lower.Forest.WeightedForce
 
 @[expose] public section
 
@@ -117,9 +14,10 @@ lift of every responsibility endpoint. A short block of actual lifted owner
 indices is proved from the common cone, before the literal longest-gap and
 four-endpoint tests are interpreted. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.OriginLens
+namespace DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
+open Geometry.Basic (length length_le_of_sq_le sqNorm)
 
-open UnitDiskVoronoi Forest AngularGeometry RootedGeometry WindowGeometry
+open Geometry.UnitDiskVoronoi Residual.Forest DiskCovering.N20.Lower.Classification.AngularGeometry DiskCovering.N20.Lower.Classification.NormalForms.RootedGeometry DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
 open scoped BigOperators
 
 /-- All subsets of the at-most-five positions in a short owner block.
@@ -207,8 +105,8 @@ to the same physical root center. Its endpoints are the actual periodic
 responsibility angles, rather than independent chosen arc parameters. -/
 structure RootArcFamily {n : ℕ} (u : Fin n → ℝ) (ns : List ℕ) (c : Point) (ρ : ℝ) where
   arc : Owner (n+1) ns → RootArc c ρ
-  lo_eq : ∀ o,(arc o).lo=WindowGeometry.lift u ((o.val.val : ℤ)-1)
-  hi_eq : ∀ o,(arc o).hi=WindowGeometry.lift u (o.val.val : ℤ)
+  lo_eq : ∀ o,(arc o).lo=DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o.val.val : ℤ)-1)
+  hi_eq : ∀ o,(arc o).hi=DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o.val.val : ℤ)
 
 /-- Sorting and removing repeated owner labels keeps the same physical
 arc witness; no new root or face point is selected by normalization. -/
@@ -221,42 +119,42 @@ def RootArcFamily.normalized {n : ℕ} {u : Fin n → ℝ} {ns : List ℕ}
 
 theorem lift_add_integer_period {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (a k : ℤ) :
-    WindowGeometry.lift u (a+(n+1 : ℕ)*k)=WindowGeometry.lift u a+(k : ℝ) := by
+    DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (a+(n+1 : ℕ)*k)=DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u a+(k : ℝ) := by
   have hm : (a+(n+1 : ℕ)*k)%(n+1 : ℕ)=a%(n+1 : ℕ) := by
     rcases hn with ⟨hl,hh⟩
     interval_cases n <;> omega
   have hd : (a+(n+1 : ℕ)*k)/(n+1 : ℕ)=a/(n+1 : ℕ)+k := by
     rcases hn with ⟨hl,hh⟩
     interval_cases n <;> omega
-  simp only [WindowGeometry.lift,hm,hd,Int.cast_add]
+  simp only [DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift,hm,hd,Int.cast_add]
   ring
 
 theorem nat_liftedAngle {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (a : ℕ) :
-    liftedAngle (n+1) (WindowGeometry.phase u) a=WindowGeometry.lift u (a : ℤ) := by
+    liftedAngle (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) a=DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (a : ℤ) := by
   have hm : ((a : ℤ)%(n+1 : ℕ)).toNat=a%(n+1) := by
     rcases hn with ⟨hl,hh⟩
     interval_cases n <;> omega
   have hd : (a : ℤ)/(n+1 : ℕ)=((a/(n+1) : ℕ) : ℤ) := by
     rcases hn with ⟨hl,hh⟩
     interval_cases n <;> omega
-  unfold liftedAngle WindowGeometry.lift
+  unfold liftedAngle DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift
   rw [hm,hd,Int.cast_natCast]
 
 theorem responsibility_lift_width {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (o : ℕ) (ho : o < n+1) :
-    width (n+1) (WindowGeometry.phase u) o=
-      WindowGeometry.lift u (o : ℤ)-WindowGeometry.lift u ((o : ℤ)-1) := by
-  rw [WindowGeometry.lift_nat u hn o ho]
+    width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o=
+      DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o : ℤ)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o : ℤ)-1) := by
+  rw [DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_nat u hn o ho]
   by_cases hz : o=0
   · subst o
     have hprev : previous (n+1) 0=n := by
       unfold previous
       rw [Nat.zero_add,Nat.add_sub_cancel]
       exact Nat.mod_eq_of_lt (Nat.lt_succ_self n)
-    have hp := WindowGeometry.lift_period u hn (-1)
+    have hp := DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_period u hn (-1)
     have he : (-1 : ℤ)+(n+1 : ℕ)=n := by omega
-    rw [he,WindowGeometry.lift_nat u hn n (by omega)] at hp
+    rw [he,DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_nat u hn n (by omega)] at hp
     simp only [width,hprev,ite_true,Nat.cast_zero,zero_sub]
     linarith
   · have hprev : previous (n+1) o=o-1 := by
@@ -264,23 +162,23 @@ theorem responsibility_lift_width {n : ℕ} (u : Fin n → ℝ)
       rcases hn with ⟨hl,hh⟩
       interval_cases n <;> omega
     have hc : ((o-1 : ℕ) : ℤ)=(o : ℤ)-1 := by omega
-    rw [← hc,WindowGeometry.lift_nat u hn (o-1) (by omega)]
+    rw [← hc,DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_nat u hn (o-1) (by omega)]
     simp [width,hprev,hz]
 
 theorem responsibility_width_bounds {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u) (o : ℕ) (ho : o < n+1) :
-    0 ≤ width (n+1) (WindowGeometry.phase u) o ∧ width (n+1) (WindowGeometry.phase u) o ≤ arcUpper := by
+    0 ≤ width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o ∧ width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o ≤ arcUpper := by
   rw [responsibility_lift_width u hn o ho]
-  have h := WindowGeometry.lift_step u hn hu ((o : ℤ)-1)
+  have h := DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_step u hn hu ((o : ℤ)-1)
   simpa using h
 
 theorem responsibility_width_sum {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) :
-    (∑ o ∈ Finset.range (n+1),width (n+1) (WindowGeometry.phase u) o)=1 := by
+    (∑ o ∈ Finset.range (n+1),width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o)=1 := by
   have telescope (k : ℕ) :
       (∑ o ∈ Finset.range k,
-        (WindowGeometry.lift u (o : ℤ)-WindowGeometry.lift u ((o : ℤ)-1)))=
-          WindowGeometry.lift u ((k : ℤ)-1)-WindowGeometry.lift u (-1) := by
+        (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o : ℤ)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o : ℤ)-1)))=
+          DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((k : ℤ)-1)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (-1) := by
     induction k with
     | zero => simp
     | succ k ih =>
@@ -288,14 +186,14 @@ theorem responsibility_width_sum {n : ℕ} (u : Fin n → ℝ)
       have hk : ((k+1 : ℕ) : ℤ)-1=k := by omega
       rw [hk]
       ring
-  have he : (∑ o ∈ Finset.range (n+1),width (n+1) (WindowGeometry.phase u) o)=
+  have he : (∑ o ∈ Finset.range (n+1),width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o)=
       ∑ o ∈ Finset.range (n+1),
-        (WindowGeometry.lift u (o : ℤ)-WindowGeometry.lift u ((o : ℤ)-1)) := by
+        (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o : ℤ)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o : ℤ)-1)) := by
     apply Finset.sum_congr rfl
     intro o ho
     exact responsibility_lift_width u hn o (Finset.mem_range.mp ho)
   rw [he,telescope]
-  have hp := WindowGeometry.lift_period u hn (-1)
+  have hp := DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_period u hn (-1)
   have harg : (-1 : ℤ)+(n+1 : ℕ)=((n+1 : ℕ) : ℤ)-1 := by omega
   rw [harg] at hp
   linarith
@@ -305,7 +203,7 @@ cycle, counting each listed owner once. -/
 theorem origin_budget_of_arc_bounds {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u) (ns : List ℕ)
     (hnormal : neighborList (n+1) ns=ns)
-    (hAO : ∀ o ∈ ns,width (n+1) (WindowGeometry.phase u) o ≤ (AO : ℝ)/(D : ℝ)) :
+    (hAO : ∀ o ∈ ns,width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o ≤ (AO : ℝ)/(D : ℝ)) :
     (D : ℤ) ≤ ((n+1 : ℕ) : ℤ)*A-(ns.length : ℤ)*(A-AO) := by
   classical
   have hnodup : ns.Nodup := by
@@ -319,7 +217,7 @@ theorem origin_budget_of_arc_bounds {n : ℕ} (u : Fin n → ℝ)
     exact Finset.mem_range.mpr (neighborList_owner_lt hon)
   have hcard : S.card=ns.length := List.toFinset_card_of_nodup hnodup
   have hlocal (o : ℕ) (ho : o ∈ Finset.range (n+1)) :
-      (D : ℝ)*width (n+1) (WindowGeometry.phase u) o ≤
+      (D : ℝ)*width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o ≤
         (A : ℝ)-(if o ∈ S then ((A-AO : ℤ) : ℝ) else 0) := by
     by_cases hos : o ∈ S
     · have ha := hAO o (List.mem_toFinset.mp hos)
@@ -351,13 +249,13 @@ structure AlignedFamily {n : ℕ} {u : Fin n → ℝ} {ns : List ℕ}
   arc_bound : ∀ o,(family.arc o).hi-(family.arc o).lo ≤ arcCap
   cone_left : ∀ o,2*|((family.arc o).lo-(shift o : ℝ))-phase| ≤ coneCap
   cone_right : ∀ o,2*|((family.arc o).hi-(shift o : ℝ))-phase| ≤ coneCap
-  midpoint : ∀ o,∀ line : RootedLines.Certificate,RootedLines.check line=true →
+  midpoint : ∀ o,∀ line : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.Certificate,DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.check line=true →
     2*|(((family.arc o).lo-(shift o : ℝ))+((family.arc o).hi-(shift o : ℝ)))/2-phase|+
       ((line.slope : ℝ)+1)*((family.arc o).hi-(family.arc o).lo) ≤ line.price
 
 theorem exists_alignedFamily {n : ℕ} {u : Fin n → ℝ} {ns : List ℕ}
     {c : Point} {ρ : ℝ} (family : RootArcFamily u ns c ρ)
-    [Nonempty (Owner (n+1) ns)] (hr : 0 ≤ ρ) (hrU : ρ ≤ RootedLines.U)
+    [Nonempty (Owner (n+1) ns)] (hr : 0 ≤ ρ) (hrU : ρ ≤ DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.U)
     (hc : length c ≤ ρ) : Nonempty (AlignedFamily family) := by
   obtain ⟨ζ,shift,_,h⟩ := common_phase family.arc hr hrU hc
   exact ⟨⟨ζ,shift,fun o => (h o).1,fun o => (h o).2.1,
@@ -371,13 +269,13 @@ variable {n : ℕ} {u : Fin n → ℝ} {ns : List ℕ} {c : Point} {ρ : ℝ}
 def position (o : Owner (n+1) ns) : ℤ := (o.val.val : ℤ)-(n+1 : ℕ)*G.shift o
 
 theorem position_right (hn : 11 ≤ n ∧ n ≤ 13) (o : Owner (n+1) ns) :
-    WindowGeometry.lift u (G.position o)=(family.arc o).hi-(G.shift o : ℝ) := by
+    DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (G.position o)=(family.arc o).hi-(G.shift o : ℝ) := by
   rw [family.hi_eq]
   have h := lift_add_integer_period u hn (o.val.val : ℤ) (-G.shift o)
   simpa [position,sub_eq_add_neg,mul_neg] using h
 
 theorem position_left (hn : 11 ≤ n ∧ n ≤ 13) (o : Owner (n+1) ns) :
-    WindowGeometry.lift u (G.position o-1)=(family.arc o).lo-(G.shift o : ℝ) := by
+    DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (G.position o-1)=(family.arc o).lo-(G.shift o : ℝ) := by
   rw [family.lo_eq]
   have h := lift_add_integer_period u hn ((o.val.val : ℤ)-1) (-G.shift o)
   have he : G.position o-1=((o.val.val : ℤ)-1)+(n+1 : ℕ)*(-G.shift o) := by
@@ -395,24 +293,24 @@ theorem position_span_bound (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
     let start := G.position i-1
     let span := (G.position j-start).toNat
     have hspan : (span : ℤ)=G.position j-start := Int.toNat_of_nonneg (by dsimp [start]; omega)
-    have hwindow : WindowGeometry.lift u (G.position j)-WindowGeometry.lift u start ≤ coneCap := by
+    have hwindow : DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (G.position j)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u start ≤ coneCap := by
       have hl := G.cone_left i
       have hh := G.cone_right j
       have hla := neg_abs_le (((family.arc i).lo-(G.shift i : ℝ))-G.phase)
       have hha := le_abs_self (((family.arc j).hi-(G.shift j : ℝ))-G.phase)
-      change WindowGeometry.lift u (G.position j)-WindowGeometry.lift u (G.position i-1) ≤ coneCap
+      change DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (G.position j)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (G.position i-1) ≤ coneCap
       rw [G.position_right hn j,G.position_left hn i]
       linarith
     have hspanB : span < n+1 := by
       by_contra hnB
       have hindex : start+(n+1 : ℕ) ≤ G.position j := by omega
-      have hm := WindowGeometry.lift_mono u hn hu hindex
-      rw [WindowGeometry.lift_period u hn start] at hm
+      have hm := DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_mono u hn hu hindex
+      rw [DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_period u hn start] at hm
       have hcap : coneCap < 1 := by norm_num [coneCap,CO,D]
       linarith
-    have hcomp := (WindowGeometry.lift_span u hn hu (G.position j) ((n+1)-span)).2
+    have hcomp := (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_span u hn hu (G.position j) ((n+1)-span)).2
     have hindex : G.position j+(((n+1)-span : ℕ) : ℤ)=start+(n+1 : ℕ) := by omega
-    rw [hindex,WindowGeometry.lift_period u hn start] at hcomp
+    rw [hindex,DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_period u hn start] at hcomp
     have hbudget : 1 ≤ coneCap+(((n+1)-span : ℕ) : ℝ)*arcUpper := by linarith
     have hremaining : 9 ≤ (n+1)-span := by
       by_contra hnine
@@ -436,7 +334,7 @@ theorem exists_short_index_window (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngl
   classical
   obtain ⟨i,_,hi⟩ := Finset.exists_min_image Finset.univ G.position Finset.univ_nonempty
   let cut := (G.position i%(n+1 : ℕ)).toNat
-  have hcut : cut < n+1 := WindowGeometry.residue_lt hn (G.position i)
+  have hcut : cut < n+1 := DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.residue_lt hn (G.position i)
   refine ⟨cut,hcut,?_⟩
   intro o
   let t := (G.position o-G.position i).toNat
@@ -464,17 +362,17 @@ theorem longestGap_bound (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
   exact hwin ⟨⟨o,hoB⟩,ho⟩
 
 theorem right_integer_lift (hn : 11 ≤ n ∧ n ≤ 13) (o : Owner (n+1) ns) :
-    (family.arc o).hi-(G.shift o : ℝ)=WindowGeometry.phase u o.val.val+((-G.shift o : ℤ) : ℝ) := by
-  rw [family.hi_eq,WindowGeometry.lift_nat u hn o.val.val o.val.isLt]
+    (family.arc o).hi-(G.shift o : ℝ)=DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u o.val.val+((-G.shift o : ℤ) : ℝ) := by
+  rw [family.hi_eq,DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_nat u hn o.val.val o.val.isLt]
   push_cast
   ring
 
 theorem left_integer_lift (hn : 11 ≤ n ∧ n ≤ 13) (o : Owner (n+1) ns) :
     (family.arc o).lo-(G.shift o : ℝ)=
-      WindowGeometry.phase u (previous (n+1) o.val.val)+
+      DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u (previous (n+1) o.val.val)+
         ((-G.shift o-(if o.val.val=0 then 1 else 0) : ℤ) : ℝ) := by
   have h := responsibility_lift_width u hn o.val.val o.val.isLt
-  rw [WindowGeometry.lift_nat u hn o.val.val o.val.isLt] at h
+  rw [DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_nat u hn o.val.val o.val.isLt] at h
   rw [family.lo_eq]
   unfold width at h
   by_cases hz : o.val.val=0
@@ -487,7 +385,7 @@ theorem left_integer_lift (hn : 11 ≤ n ∧ n ≤ 13) (o : Owner (n+1) ns) :
 
 theorem endpoint_exists (hn : 11 ≤ n ∧ n ≤ 13)
     (hnormal : neighborList (n+1) ns=ns) (i : ℕ) (hi : i ∈ anchorList (n+1) ns) :
-    ∃ x : ℝ,(∃ k : ℤ,x=WindowGeometry.phase u i+(k : ℝ)) ∧ 2*|x-G.phase| ≤ coneCap := by
+    ∃ x : ℝ,(∃ k : ℤ,x=DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u i+(k : ℝ)) ∧ 2*|x-G.phase| ≤ coneCap := by
   obtain ⟨_,o,ho,hio⟩ := mem_anchorList_iff.mp hi
   have hoB : o < n+1 := by rw [← hnormal] at ho; exact neighborList_owner_lt ho
   let owner : Owner (n+1) ns := ⟨⟨o,hoB⟩,ho⟩
@@ -519,11 +417,11 @@ theorem cone_integer_lift_unique {theta x y ζ : ℝ}
 
 def endpoint (hn : 11 ≤ n ∧ n ≤ 13) (hnormal : neighborList (n+1) ns=ns) (i : ℕ) : ℝ :=
   if hi : i ∈ anchorList (n+1) ns then Classical.choose (G.endpoint_exists hn hnormal i hi)
-  else WindowGeometry.phase u i
+  else DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u i
 
 theorem endpoint_spec (hn : 11 ≤ n ∧ n ≤ 13)
     (hnormal : neighborList (n+1) ns=ns) (i : ℕ) (hi : i ∈ anchorList (n+1) ns) :
-    (∃ k : ℤ,G.endpoint hn hnormal i=WindowGeometry.phase u i+(k : ℝ)) ∧
+    (∃ k : ℤ,G.endpoint hn hnormal i=DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u i+(k : ℝ)) ∧
       2*|G.endpoint hn hnormal i-G.phase| ≤ coneCap := by
   simpa only [endpoint,dite_eq_left hi] using
     Classical.choose_spec (G.endpoint_exists hn hnormal i hi)
@@ -548,11 +446,11 @@ theorem endpoint_left (hn : 11 ≤ n ∧ n ≤ 13)
     h.2 (G.cone_left o)
 
 theorem arc_width (hn : 11 ≤ n ∧ n ≤ 13) (o : Owner (n+1) ns) :
-    (family.arc o).hi-(family.arc o).lo=width (n+1) (WindowGeometry.phase u) o.val.val := by
+    (family.arc o).hi-(family.arc o).lo=width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o.val.val := by
   rw [family.hi_eq,family.lo_eq,responsibility_lift_width u hn o.val.val o.val.isLt]
 
-theorem endpoint_line (o : Owner (n+1) ns) (line : RootedLines.Certificate)
-    (hline : RootedLines.check line=true) (x : ℝ)
+theorem endpoint_line (o : Owner (n+1) ns) (line : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.Certificate)
+    (hline : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.check line=true) (x : ℝ)
     (hx : x=(family.arc o).lo-(G.shift o : ℝ) ∨
       x=(family.arc o).hi-(G.shift o : ℝ)) :
     2*|x-G.phase|+(line.slope : ℝ)*((family.arc o).hi-(family.arc o).lo) ≤ line.price := by
@@ -573,7 +471,7 @@ theorem endpoint_line (o : Owner (n+1) ns) (line : RootedLines.Certificate)
   linarith
 
 def roundGeometry (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
-    (hnormal : neighborList (n+1) ns=ns) : RoundGeometry (n+1) ns (WindowGeometry.phase u) where
+    (hnormal : neighborList (n+1) ns=ns) : RoundGeometry (n+1) ns (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) where
   phase := G.phase
   lift := G.endpoint hn hnormal
   owner_lt := by
@@ -602,16 +500,16 @@ def roundGeometry (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
       rcases hi with rfl | rfl
       · exact Or.inl (G.endpoint_left hn hnormal owner)
       · exact Or.inr (G.endpoint_right hn hnormal owner)
-    have h := G.endpoint_line owner (RootedLines.actual j) (RootedLines.actual_checked j)
+    have h := G.endpoint_line owner (DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual j) (DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual_checked j)
       (G.endpoint hn hnormal i) hlift
     rw [arc_width (family := family) hn owner] at h
-    have hp : ((RootedLines.actual j).price : ℝ)=
+    have hp : ((DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual j).price : ℝ)=
         (intercepts.getD j.val 0 : ℝ)/1000000 := by
-      rw [(RootedLines.actual_prices j).1]
+      rw [(DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual_prices j).1]
       norm_num
-    have hq : ((RootedLines.actual j).slope : ℝ)=
+    have hq : ((DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual j).slope : ℝ)=
         (slopes.getD j.val 0 : ℝ)/1000000 := by
-      rw [(RootedLines.actual_prices j).2]
+      rw [(DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual_prices j).2]
       norm_num
     rw [hp,hq] at h
     norm_num only [D,Int.cast_ofNat]
@@ -621,7 +519,7 @@ def roundGeometry (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
 include G in
 theorem small_arcs (hn : 11 ≤ n ∧ n ≤ 13)
     (hnormal : neighborList (n+1) ns=ns) :
-    ∀ o ∈ ns,width (n+1) (WindowGeometry.phase u) o ≤ (AO : ℝ)/(D : ℝ) := by
+    ∀ o ∈ ns,width (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) o ≤ (AO : ℝ)/(D : ℝ) := by
   intro o ho
   have hoB : o < n+1 := by rw [← hnormal] at ho; exact neighborList_owner_lt ho
   let owner : Owner (n+1) ns := ⟨⟨o,hoB⟩,ho⟩
@@ -641,14 +539,14 @@ theorem price_midpoint (o : Owner (n+1) ns) (p : ℤ×ℤ) (hp : p ∈ prices) :
     norm_num [coneCap,CO,D] at hm ⊢
     linarith
   · let j : Fin 10 := ⟨k,List.mem_range.mp hk⟩
-    have hm := G.midpoint o (RootedLines.actual j) (RootedLines.actual_checked j)
-    have hpR : ((RootedLines.actual j).price : ℝ)=
+    have hm := G.midpoint o (DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual j) (DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual_checked j)
+    have hpR : ((DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual j).price : ℝ)=
         (intercepts.getD k 0 : ℝ)/1000000 := by
-      rw [(RootedLines.actual_prices j).1]
+      rw [(DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual_prices j).1]
       norm_num [j]
-    have hqR : ((RootedLines.actual j).slope : ℝ)=
+    have hqR : ((DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual j).slope : ℝ)=
         (slopes.getD k 0 : ℝ)/1000000 := by
-      rw [(RootedLines.actual_prices j).2]
+      rw [(DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.actual_prices j).2]
       norm_num [j]
     rw [hpR,hqR] at hm
     push_cast
@@ -683,9 +581,9 @@ theorem pair_shift (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
 
 theorem owner_nat_lifts (hn : 11 ≤ n ∧ n ≤ 13)
     (o : Owner (n+1) ns) (turns : ℕ) (hturns : 0 < turns) :
-    liftedAngle (n+1) (WindowGeometry.phase u) (o.val.val+turns*(n+1)-1)=
+    liftedAngle (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) (o.val.val+turns*(n+1)-1)=
         (family.arc o).lo+(turns : ℝ) ∧
-      liftedAngle (n+1) (WindowGeometry.phase u) (o.val.val+turns*(n+1))=
+      liftedAngle (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) (o.val.val+turns*(n+1))=
         (family.arc o).hi+(turns : ℝ) := by
   have hpos : 1 ≤ o.val.val+turns*(n+1) := by
     have hp := Nat.mul_pos hturns (show 0 < n+1 by omega)
@@ -717,7 +615,7 @@ include G in
 pairAllowed, with the original wrap and shorter-index branch. -/
 theorem pairBound (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
     (i j : Owner (n+1) ns) (hij : i.val.val < j.val.val) :
-    PairBound (n+1) (WindowGeometry.phase u) i.val.val j.val.val := by
+    PairBound (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) i.val.val j.val.val := by
   have hshift := G.pair_shift hn hu i j hij
   have hi1 := owner_nat_lifts (family := family) hn i 1 (by decide)
   have hj1 := owner_nat_lifts (family := family) hn j 1 (by decide)
@@ -749,7 +647,7 @@ theorem pairBound (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
 include G in
 theorem all_pairBounds (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
     (hnormal : neighborList (n+1) ns=ns) :
-    ∀ i ∈ ns,∀ j ∈ ns,i < j → PairBound (n+1) (WindowGeometry.phase u) i j := by
+    ∀ i ∈ ns,∀ j ∈ ns,i < j → PairBound (n+1) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) i j := by
   intro i hi j hj hij
   have hiB : i < n+1 := by rw [← hnormal] at hi; exact neighborList_owner_lt hi
   have hjB : j < n+1 := by rw [← hnormal] at hj; exact neighborList_owner_lt hj
@@ -764,8 +662,8 @@ theorem originChoice_of_actual_family {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u) (neighbors : List ℕ)
     {c : Point} {ρ : ℝ}
     (family : RootArcFamily u (neighborList (n+1) neighbors) c ρ)
-    (hr : 0 ≤ ρ) (hrU : ρ ≤ RootedLines.U) (hc : length c ≤ ρ)
-    (base : RawMatrix) (hbase : Realizes (n+1) base (WindowGeometry.phase u)) :
+    (hr : 0 ≤ ρ) (hrU : ρ ≤ DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.U) (hc : length c ≤ ρ)
+    (base : RawMatrix) (hbase : Realizes (n+1) base (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u)) :
     originChoice (n+1) neighbors base=true := by
   classical
   let ns := neighborList (n+1) neighbors
@@ -777,7 +675,7 @@ theorem originChoice_of_actual_family {n : ℕ} (u : Fin n → ℝ)
     have hoB : o < n+1 := neighborList_owner_lt ho
     let : Nonempty (Owner (n+1) ns) := ⟨⟨⟨o,hoB⟩,ho⟩⟩
     obtain ⟨G⟩ := exists_alignedFamily family hr hrU hc
-    apply originChoice_of_geometry (n+1) (by omega) neighbors base (WindowGeometry.phase u) hbase
+    apply originChoice_of_geometry (n+1) (by omega) neighbors base (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u) hbase
       (G.roundGeometry hn hu hnormal)
     · intro o ho
       have h := G.small_arcs hn hnormal o ho
@@ -791,7 +689,7 @@ theorem originChoice_of_actual_family {n : ℕ} (u : Fin n → ℝ)
 one real face of that same realization, with one fixed original root label. -/
 theorem rootArcFamily_of_network {n F : ℕ} {u : Fin n → ℝ} {ρ : ℝ}
     (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
-    (G : LiteralTransport.Network 20 (n+1) F) (x : LiteralTransport.Realization G ρ)
+    (G : DiskCovering.N20.Lower.Classification.LiteralTransport.Network 20 (n+1) F) (x : DiskCovering.N20.Lower.Classification.LiteralTransport.Realization G ρ)
     (root : Fin 20) (ns : List ℕ)
     (hangle : ∀ i,x.anchor i=boundaryPoint (fullAngle u i))
     (hfaces : ∀ o : Owner (n+1) ns,∃ f : Fin F,∃ s t : Fin 3,
@@ -801,45 +699,45 @@ theorem rootArcFamily_of_network {n F : ℕ} {u : Fin n → ℝ} {ρ : ℝ}
   choose face rootSlot outerSlot hroot houter using hfaces
   have hleft (o : Owner (n+1) ns) :
       x.anchor ((finRotate (n+1)).symm o.val)=
-        boundaryPoint (WindowGeometry.lift u ((o.val.val : ℤ)-1)) := by
+        boundaryPoint (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o.val.val : ℤ)-1)) := by
     let j := (finRotate (n+1)).symm o.val
     have hj : j.val=(((o.val.val : ℤ)-1)%(n+1 : ℕ)).toNat := by
-      have hv := FiniteDirectedCycles.finRotate_val j
+      have hv := Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val j
       have he : finRotate (n+1) j=o.val := (finRotate (n+1)).apply_symm_apply o.val
       rw [he] at hv
       have hlt := j.isLt
       have holt := o.val.isLt
       rcases hn with ⟨hl,hh⟩
       interval_cases n <;> omega
-    rw [WindowGeometry.boundary_lift,← hj,phase_fin,← hangle]
+    rw [DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.boundary_lift,← hj,phase_fin,← hangle]
   have hright (o : Owner (n+1) ns) :
-      x.anchor o.val=boundaryPoint (WindowGeometry.lift u (o.val.val : ℤ)) := by
-    rw [WindowGeometry.lift_nat u hn o.val.val o.val.isLt,phase_fin,← hangle]
+      x.anchor o.val=boundaryPoint (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o.val.val : ℤ)) := by
+    rw [DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_nat u hn o.val.val o.val.isLt,phase_fin,← hangle]
   have hbounds (o : Owner (n+1) ns) :
-      WindowGeometry.lift u ((o.val.val : ℤ)-1) ≤ WindowGeometry.lift u (o.val.val : ℤ) ∧
-      WindowGeometry.lift u (o.val.val : ℤ)-WindowGeometry.lift u ((o.val.val : ℤ)-1) ≤ arcUpper := by
-    have h := WindowGeometry.lift_step u hn hu ((o.val.val : ℤ)-1)
-    have h' : 0 ≤ WindowGeometry.lift u (o.val.val : ℤ)-
-        WindowGeometry.lift u ((o.val.val : ℤ)-1) ∧
-        WindowGeometry.lift u (o.val.val : ℤ)-WindowGeometry.lift u ((o.val.val : ℤ)-1) ≤ arcUpper := by
+      DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o.val.val : ℤ)-1) ≤ DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o.val.val : ℤ) ∧
+      DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o.val.val : ℤ)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o.val.val : ℤ)-1) ≤ arcUpper := by
+    have h := DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift_step u hn hu ((o.val.val : ℤ)-1)
+    have h' : 0 ≤ DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o.val.val : ℤ)-
+        DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o.val.val : ℤ)-1) ∧
+        DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o.val.val : ℤ)-DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o.val.val : ℤ)-1) ≤ arcUpper := by
       simpa using h
     exact ⟨sub_nonneg.mp h'.1,h'.2⟩
-  refine ⟨⟨fun o => RootArc.ofRealization G x root o.val (face o)
+  refine ⟨⟨fun o => RootedGeometry.RootArc.ofRealization G x root o.val (face o)
     (rootSlot o) (outerSlot o) (hroot o) (houter o)
-    (WindowGeometry.lift u ((o.val.val : ℤ)-1)) (WindowGeometry.lift u (o.val.val : ℤ))
+    (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u ((o.val.val : ℤ)-1)) (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.lift u (o.val.val : ℤ))
     (hleft o) (hright o) (hbounds o).1 (hbounds o).2,?_,?_⟩⟩
   · intro o; rfl
   · intro o; rfl
 
 theorem originChoice_of_network {n F : ℕ} {u : Fin n → ℝ} {ρ : ℝ}
     (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u)
-    (G : LiteralTransport.Network 20 (n+1) F) (x : LiteralTransport.Realization G ρ)
+    (G : DiskCovering.N20.Lower.Classification.LiteralTransport.Network 20 (n+1) F) (x : DiskCovering.N20.Lower.Classification.LiteralTransport.Realization G ρ)
     (root : Fin 20) (neighbors : List ℕ)
     (hangle : ∀ i,x.anchor i=boundaryPoint (fullAngle u i))
     (hfaces : ∀ o : Owner (n+1) (neighborList (n+1) neighbors),
       ∃ f : Fin F,∃ s t : Fin 3,G.face f s=root ∧ G.face f t=G.owner o.val)
-    (hr : 0 ≤ ρ) (hrU : ρ ≤ RootedLines.U) (hc : sqNorm (x.center root) ≤ ρ^2)
-    (base : RawMatrix) (hbase : Realizes (n+1) base (WindowGeometry.phase u)) :
+    (hr : 0 ≤ ρ) (hrU : ρ ≤ DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.U) (hc : sqNorm (x.center root) ≤ ρ^2)
+    (base : RawMatrix) (hbase : Realizes (n+1) base (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u)) :
     originChoice (n+1) neighbors base=true := by
   obtain ⟨family⟩ := rootArcFamily_of_network hn hu G x root
     (neighborList (n+1) neighbors) hangle hfaces
@@ -849,10 +747,10 @@ theorem originChoice_of_network {n F : ℕ} {u : Fin n → ℝ} {ρ : ℝ}
 theorem originChoice_of_raw_family {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u) (neighbors : List ℕ)
     {c : Point} {ρ : ℝ} (family : RootArcFamily u neighbors c ρ)
-    (hr : 0 ≤ ρ) (hrU : ρ ≤ RootedLines.U) (hc : length c ≤ ρ)
-    (base : RawMatrix) (hbase : Realizes (n+1) base (WindowGeometry.phase u)) :
+    (hr : 0 ≤ ρ) (hrU : ρ ≤ DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.U) (hc : length c ≤ ρ)
+    (base : RawMatrix) (hbase : Realizes (n+1) base (DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry.phase u)) :
     originChoice (n+1) neighbors base=true :=
   originChoice_of_actual_family u hn hu neighbors family.normalized hr hrU hc base hbase
 
 end
-end DiskCovering.N20.Classification.NormalForms.OriginLens
+end DiskCovering.N20.Lower.Classification.NormalForms.OriginLens

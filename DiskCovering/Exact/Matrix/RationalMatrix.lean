@@ -7,7 +7,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Exact.Matrix
 
 /-- An exact rational LDL factorization, positive pivots, and a checked right
 inverse for L prove positive definiteness over the reals. None of the rational
@@ -45,4 +45,4 @@ theorem rational_ldl_posDef {n : Type*} [Fintype n] [DecidableEq n]
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     hp.mul_mul_conjTranspose_same hInjective
 
-end DiskCovering
+end DiskCovering.Exact.Matrix

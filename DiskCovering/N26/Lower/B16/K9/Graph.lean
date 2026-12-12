@@ -5,9 +5,12 @@ public import DiskCovering.Exact.Root.IntegerDifferenceClosure
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine
-open B16Uniform B16Uniform.Census Classification Candidate Candidate.Response
-open UnitDiskVoronoi CentralRootBlock Classification.ActualCentral TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Candidate Candidate.Response
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock Classification.ActualCentral DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 
 abbrev Node := Anchor ⊕ Label
@@ -41,12 +44,12 @@ def price (p : Shell → Anchor) (c : Nat) (i j : Anchor) : Nat :=
     ((List.finRange 4).filter (fun h => path p c h.val i j)).foldl (fun init h => min init (millis h)) base
   else base
 
-def gapMatrix (p : Shell → Anchor) (c : Nat) := Exact.IntegerDifferenceClosure.matrixOfFn (B:=16) (fun i j =>
+def gapMatrix (p : Shell → Anchor) (c : Nat) := DiskCovering.Exact.Root.IntegerDifferenceClosure.matrixOfFn (B:=16) (fun i j =>
   (price p c i j : ℤ)-(if j < i then 1000 else 0))
 
 def consistent (p : Shell → Anchor) (c : Nat) : Bool :=
-  let M := Exact.IntegerDifferenceClosure.closeFrom 16 1000 (gapMatrix p c)
-  (List.finRange 16).all (fun k => decide (0≤Exact.IntegerDifferenceClosure.matrixGet 1000 M k k))
+  let M := DiskCovering.Exact.Root.IntegerDifferenceClosure.closeFrom 16 1000 (gapMatrix p c)
+  (List.finRange 16).all (fun k => decide (0≤DiskCovering.Exact.Root.IntegerDifferenceClosure.matrixGet 1000 M k k))
 
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Frame D.center D.rho D.boundary) (s9 : A.rim.size=9)
@@ -57,7 +60,7 @@ private def atNode (hb : D.B=16) : Node → Fin D.m
 
 private theorem common_rod (t : D.Face) {a b : Fin D.m} (ha : a∈t.val) (hb : b∈t.val) :
     length (vsub (D.center a) (D.center b))≤2*D.rho :=
-  SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg (D.witness_rods t ha) (D.witness_rods t hb)
+  Energy.SupportCapacity.SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg (D.witness_rods t ha) (D.witness_rods t hb)
 
 private theorem cross_rod (hb : D.B=16) (a : Anchor) (v : Label) (hit : touches (position A s9 hb) a v=true) :
     length (vsub (D.center (outerSite A s9 hb a)) (D.center (label A s9 v)))≤2*D.rho := by
@@ -73,7 +76,7 @@ private theorem adjacent_owner (hb : D.B=16) (i : Anchor) :
   have h := D.boundary.switch_cells (pinMap A s9 hb i)
   unfold outerSite
   rw [pinMap_forward A s9 hb i]
-  exact SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
+  exact Energy.SupportCapacity.SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
     (cell_distance_le D.covering h.1) (cell_distance_le D.covering h.2)
 
 private theorem edge_length (hb : D.B=16) (a b : Node)
@@ -147,4 +150,4 @@ theorem physical_path (hb : D.B=16) (n : Nat) (a b : Anchor)
   linarith only [first,middle,last,t₁,t₂]
 
 end
-end DiskCovering.N26.Residual.B16Nine
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine

@@ -9,14 +9,14 @@ public import DiskCovering.N16.Lower.Candidate.QuinticIndexedFourier
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 2000
 
-namespace DiskCovering.N16.Candidate.QuinticMatrixSemanticBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticMatrixSemanticBinding
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators Matrix
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
-open DiskCovering.N16.Candidate.QuinticIndexedFourier
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticIndexedFourier
 
 abbrev BlockIndex := Fin 4368
 abbrev ModeIndex := Fin 2278
@@ -149,4 +149,4 @@ theorem addMode_entry (b : BlockIndex) (m : ModeIndex) (acc : Array Int)
   exact foldArray_get (modeContributions b m) acc
     (fun x hx => (modeContributions_bound b m x hx).trans_le hacc) k hk
 
-end DiskCovering.N16.Candidate.QuinticMatrixSemanticBinding
+end DiskCovering.N16.Lower.Candidate.QuinticMatrixSemanticBinding

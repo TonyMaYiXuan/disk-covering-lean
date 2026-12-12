@@ -6,8 +6,8 @@ public import DiskCovering.Exact.Certificate.IndexedListBlocks
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.Profile
-open CompactData B14
+namespace DiskCovering.N24.Lower.B16.Profile
+open Exact.Certificate.CompactStream DiskCovering.N24.Lower.B14
 open scoped BigOperators
 
 abbrev S := Fin 7
@@ -68,7 +68,7 @@ def check (f : Family) (p : Row) := bounds f p &&
   (if p.priceID=0 then decide (f.ears≤1) else match f.bank[p.priceID-1]? with
     | none => false
     | some cut => decide (cut.slope<6 ∧ (∀ i:I,atSite cut i < (if i.val = 7 then 14 else 11)) ∧
-        facesPrice Leaf.actual f.faces cut < paid Leaf.actual cut p.t p.y))
+        facesPrice B14.Leaf.actual f.faces cut < paid B14.Leaf.actual cut p.t p.y))
 
 /-- Two-ear profiles all pay a checked price. Only profiles with at most one
 ear enter the offset-indexed physical face table. -/
@@ -87,7 +87,7 @@ theorem selected_prices {f : Family} {p : Row} (h : check f p=true) (hs : p.pric
 
 theorem refutes_priced {f : Family} {p : Row} (h : check f p=true) (hs : p.priceID≠0)
     {cut : Cut} (hc : f.bank[p.priceID-1]?=some cut)
-    (balance : (paid Leaf.actual cut p.t p.y:ℝ) ≤ facesPrice Leaf.actual f.faces cut) : False := by
+    (balance : (paid B14.Leaf.actual cut p.t p.y:ℝ) ≤ facesPrice B14.Leaf.actual f.faces cut) : False := by
   have hn := (Bool.and_eq_true_iff.mp h).2
   simp only [hs,ite_false,hc] at hn
   obtain ⟨_,_,hpos⟩ := of_decide_eq_true hn
@@ -116,4 +116,24 @@ def readRow : Reader Row := fun c => do
   let (y,c) ← readNat c
   let (i,c) ← readNat c
   return (⟨t,y,i⟩,c)
-end DiskCovering.N24.B16.Profile
+
+def accumColsRows : List Int → List Nat → List Nat → Nat → List Row → Option (List Row)
+  | [], [], [], _, acc => some acc.reverse
+  | dt :: dts, y :: ys, pid :: pids, prev, acc =>
+      let tInt : Int := Int.ofNat prev + dt
+      if tInt < 0 then none
+      else
+        let t := tInt.toNat
+        accumColsRows dts ys pids t (⟨t, y, pid⟩ :: acc)
+  | _, _, _, _, _ => none
+
+def readColsRows : Reader (List Row) := fun c => do
+  let (cnt, c) ← readNat c
+  let (dts, c) ← readMany readInt cnt c
+  let (ys, c) ← readMany readNat cnt c
+  let (pids, c) ← readMany readNat cnt c
+  match accumColsRows dts ys pids 0 [] with
+  | some rows => return (rows, c)
+  | none => none
+
+end DiskCovering.N24.Lower.B16.Profile

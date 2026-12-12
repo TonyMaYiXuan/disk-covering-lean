@@ -6,8 +6,10 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 @[expose] public section
 
 namespace DiskCovering.N24.Upper
-open DiskCovering.Interval
-open MeshCertificate (Step)
+open Geometry.Rod (orient)
+open Geometry.Basic (cross sqNorm vsub)
+open Exact.Interval
+open Geometry.Rod.MeshCertificate (Step)
 
 abbrev PointBounds := Bounds × Bounds
 def PointBounds.Holds (b : PointBounds) (x : Point) : Prop :=
@@ -67,7 +69,7 @@ theorem anchorB_sound {a b : PointBounds} {t : Bounds} {x y : Point} {s : ℝ}
     (anchorB a b t).Holds (contactAnchor x y s) := by
   have hden : Contains (denomB a b) (2*cross x y) := by
     simpa [denomB] using mulBounds_contains (pointBounds_contains 2) (detB_sound hx hy)
-  have hi := Interval.inv (c := inverseB (denomB a b)) ⟨hd,le_rfl,le_rfl⟩ hden
+  have hi := Exact.Interval.inv (c := inverseB (denomB a b)) ⟨hd,le_rfl,le_rfl⟩ hden
   have ha := scaleOne_sound (normB_sound hx) hs
   have hb := scaleOne_sound (normB_sound hy) hs
   constructor

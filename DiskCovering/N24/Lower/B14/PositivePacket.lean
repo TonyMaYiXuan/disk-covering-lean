@@ -5,8 +5,9 @@ public import DiskCovering.N24.Lower.B14.StressPacket
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.PositivePacket
-open CompactData
+namespace DiskCovering.N24.Lower.B14.PositivePacket
+open DiskCovering.Geometry.Basic (length)
+open Exact.Certificate.CompactStream
 open B16.StressPacket (V site)
 
 structure Row where
@@ -32,7 +33,7 @@ def readRow : Reader Row := fun c => do
 
 def decode (p : Payload) := parse p (readList readRow)
 
-def Row.stress (r : Row) : PositiveStress 80 := ⟨24,r.rods,(StressPacket.cycle 24 14).getD []⟩
+def Row.stress (r : Row) : PositiveStress 80 := ⟨24,r.rods,(DiskCovering.N24.Lower.B14.StressPacket.cycle 24 14).getD []⟩
 
 def names (x v : ℕ) : Prop := v=x/576 ∨ v=(x/24)%24 ∨ v=x%24
 instance (x v : ℕ) : Decidable (names x v) := by unfold names; infer_instance
@@ -44,4 +45,4 @@ def wire (r : Row) (e : PositiveRod 80) : Bool :=
 
 def check (r : Row) : Bool := r.stress.check && r.rods.all (wire r)
 
-end DiskCovering.N24.B14.PositivePacket
+end DiskCovering.N24.Lower.B14.PositivePacket

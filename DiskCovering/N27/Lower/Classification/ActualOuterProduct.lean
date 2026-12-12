@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.ActualOuterData
-public import DiskCovering.N27.Lower.PhaseClosure.ActualPhaseTarget
+public import DiskCovering.N27.Lower.Classification.Bundle05
+public import DiskCovering.N27.Lower.Residual.PhaseClosure.ActualPhaseTarget
 
 @[expose] public section
 
@@ -16,14 +16,14 @@ product with an original support-word row and its central record.
 
 The same necessary network is also exposed through the common 27-label
 Target interface. Its nonowner neighborhoods remain the full actual ones. -/
-namespace DiskCovering.N27.Classification.OuterFanProduct
+namespace DiskCovering.N27.Lower.Classification.OuterFanProduct
 
 variable {α β : Type*} [DecidableEq α]
 
-def vertices {n : ℕ} (φ : Fin n → α) (t : OuterFanGrammar.Triangle n) : Finset α :=
+def vertices {n : ℕ} (φ : Fin n → α) (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) : Finset α :=
   {φ t.1,φ t.2.1,φ t.2.2}
 
-def table {n : ℕ} (φ : Fin n → α) (F : OuterFanGrammar.Faces n) : Finset (Finset α) :=
+def table {n : ℕ} (φ : Fin n → α) (F : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Faces n) : Finset (Finset α) :=
   F.image (vertices φ)
 
 /-- Literal Cartesian product followed by union; ordering a sector list
@@ -64,13 +64,13 @@ theorem mem_unionChoices (pick : β → Finset α) (bs : List β) (a : α) :
       · exact Or.inl ha
       · exact Or.inr ⟨c,hc,ha⟩
 
-end DiskCovering.N27.Classification.OuterFanProduct
+end DiskCovering.N27.Lower.Classification.OuterFanProduct
 
-namespace DiskCovering.N27.Classification.ActualOuterProduct
+namespace DiskCovering.N27.Lower.Classification.ActualOuterProduct
 
-open UnitDiskVoronoi CentralPatchBoundary TwoLayerBoundaryCount CentralBarrier
-open SupportRunOrder ActualSectorFilling ActualSectorFaceData ActualSectorIncidence
-open OuterFanProduct
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.ActualSectorFaceData DiskCovering.N27.Lower.Classification.ActualSectorIncidence
+open DiskCovering.N27.Lower.Classification.OuterFanProduct
 open scoped Classical
 noncomputable section
 
@@ -79,19 +79,19 @@ variable (L : ActualSupportLift C D)
 
 def options (j : Fin D.size) : Finset (Finset (Finset (Fin C.siteCount))) :=
   if 0 < width C D L j then
-    (OuterFanGrammar.catalog (N C D L j)).image (table (label C D L j)) else {∅}
+    (DiskCovering.N27.Lower.Classification.OuterFanGrammar.catalog (N C D L j)).image (table (label C D L j)) else {∅}
 
 def part (j : Fin D.size) : Finset (Finset (Fin C.siteCount)) :=
-  (ActualOuterData.sectorFaces C D L j).image Subtype.val
+  (DiskCovering.N27.Lower.Classification.ActualOuterData.sectorFaces C D L j).image Subtype.val
 
 def base : Finset (Finset (Fin C.siteCount)) :=
-  (ActualOuterData.oiiFaces C D).image Subtype.val
+  (DiskCovering.N27.Lower.Classification.ActualOuterData.oiiFaces C D).image Subtype.val
 
 def rawOuter : Finset (Finset (Finset (Fin C.siteCount))) :=
   (product ((List.finRange D.size).map (options C D L))).image (fun F => base C D ∪ F)
 
 theorem part_eq_selected_table
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (j : Fin D.size) (hw : 0 < width C D L j) :
     part C D L j = table (label C D L j) (selected C D L j) := by
@@ -99,7 +99,7 @@ theorem part_eq_selected_table
   constructor
   · intro hA
     obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp hA
-    rw [ActualOuterData.sector_faces_eq_selected_image C D L hp ha hdeep j hw] at hf
+    rw [DiskCovering.N27.Lower.Classification.ActualOuterData.sector_faces_eq_selected_image C D L hp ha hdeep j hw] at hf
     obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp hf
     exact Finset.mem_image.mpr ⟨t.val,(Finset.mem_filter.mp ht).2,
       (face_labels C D L j t).symm⟩
@@ -107,21 +107,21 @@ theorem part_eq_selected_table
     obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp hA
     let t' : ↥(triangles C D L j) := ⟨t,selected_subset C D L j ht⟩
     exact Finset.mem_image.mpr ⟨face C D L j t',
-      ActualOuterData.selected_face_mem_sector C D L j hw t' ht,face_labels C D L j t'⟩
+      DiskCovering.N27.Lower.Classification.ActualOuterData.selected_face_mem_sector C D L j hw t' ht,face_labels C D L j t'⟩
 
 theorem part_mem_options
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (j : Fin D.size) : part C D L j ∈ options C D L j := by
   by_cases hw : 0 < width C D L j
   · rw [options,ite_eq_left hw,part_eq_selected_table C D L hp ha hdeep j hw]
     exact Finset.mem_image.mpr ⟨selected C D L j,
       (actual_catalan_and_all_oi C D L j hp ha hdeep hw).1,rfl⟩
-  · simp only [part,ActualOuterData.sectorFaces,options,ite_eq_right hw,Finset.image_empty,
+  · simp only [part,DiskCovering.N27.Lower.Classification.ActualOuterData.sectorFaces,options,ite_eq_right hw,Finset.image_empty,
       Finset.mem_singleton]
 
 theorem union_parts_eq : unionChoices (part C D L) (List.finRange D.size) =
-    (Finset.univ.biUnion (ActualOuterData.sectorFaces C D L)).image Subtype.val := by
+    (Finset.univ.biUnion (DiskCovering.N27.Lower.Classification.ActualOuterData.sectorFaces C D L)).image Subtype.val := by
   ext A
   rw [mem_unionChoices]
   constructor
@@ -134,18 +134,18 @@ theorem union_parts_eq : unionChoices (part C D L) (List.finRange D.size) =
     obtain ⟨j,_,hj⟩ := Finset.mem_biUnion.mp hf
     exact ⟨j,by simp,Finset.mem_image.mpr ⟨f,hj,he⟩⟩
 
-theorem outer_vertices_eq : (ActualOuterData.outerFaces C D L).image Subtype.val =
+theorem outer_vertices_eq : (DiskCovering.N27.Lower.Classification.ActualOuterData.outerFaces C D L).image Subtype.val =
     base C D ∪ unionChoices (part C D L) (List.finRange D.size) := by
-  rw [union_parts_eq,ActualOuterData.outerFaces,Finset.image_union]
+  rw [union_parts_eq,DiskCovering.N27.Lower.Classification.ActualOuterData.outerFaces,Finset.image_union]
   rfl
 
 /-- Every actual parent enters the complete Cartesian product, with no
 unproved outer membership or triangulation hypothesis. All labels remain
 the original physical site labels of C. -/
 theorem actual_mem_rawOuter
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block) :
-    (ActualOuterData.outerFaces C D L).image Subtype.val ∈ rawOuter C D L := by
+    (DiskCovering.N27.Lower.Classification.ActualOuterData.outerFaces C D L).image Subtype.val ∈ rawOuter C D L := by
   apply Finset.mem_image.mpr
   refine ⟨unionChoices (part C D L) (List.finRange D.size),?_,?_⟩
   · exact member_product (options C D L) (part C D L) (List.finRange D.size)
@@ -156,7 +156,7 @@ theorem actual_mem_rawOuter
 point. This quantifies over the actual product member only. -/
 theorem actual_raw_face_witness
     (A : Finset (Fin C.siteCount))
-    (hA : A ∈ (ActualOuterData.outerFaces C D L).image Subtype.val) :
+    (hA : A ∈ (DiskCovering.N27.Lower.Classification.ActualOuterData.outerFaces C D L).image Subtype.val) :
     ∃ f : C.Face, f.val = A ∧
       ∀ v ∈ A, sqDist (C.faceWitness f) (C.centers v) ≤ C.coveringRadius^2 := by
   obtain ⟨f,_,rfl⟩ := Finset.mem_image.mp hA
@@ -166,12 +166,12 @@ theorem actual_raw_face_witness
 
 
 end
-end DiskCovering.N27.Classification.ActualOuterProduct
+end DiskCovering.N27.Lower.Classification.ActualOuterProduct
 
-namespace DiskCovering.N27.PhaseClosure.ActualOuterTarget
+namespace DiskCovering.N27.Lower.Classification.PhaseClosure.ActualOuterTarget
 
-open Classification UnitDiskVoronoi CentralBarrier CentralPatchBoundary
-open Classification.SupportRunOrder Residual.SourceGraphTransport
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.N27.Lower.Classification.SupportRunOrder Residual.PhaseClosure.SourceGraphTransport
 open scoped Classical
 noncomputable section
 
@@ -180,41 +180,41 @@ variable (L : ActualSupportLift C D)
 
 def target (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27) : Target (n+1) 27 where
-  owner := (ActualPhaseTarget.target C D hcount hsize).owner
-  edge := fun a b => decide (ActualOuterData.Adj C D L
-    (ActualPhaseNetwork.site27 C D hsize a) (ActualPhaseNetwork.site27 C D hsize b))
+  owner := (Residual.PhaseClosure.ActualPhaseTarget.target C D hcount hsize).owner
+  edge := fun a b => decide (DiskCovering.N27.Lower.Classification.ActualOuterData.Adj C D L
+    (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a) (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize b))
 
 theorem edge_iff (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27) (a b : Fin 27) :
-    (target C D L hcount hsize).edge a b = true ↔ ActualOuterData.Adj C D L
-      (ActualPhaseNetwork.site27 C D hsize a) (ActualPhaseNetwork.site27 C D hsize b) := by
+    (target C D L hcount hsize).edge a b = true ↔ DiskCovering.N27.Lower.Classification.ActualOuterData.Adj C D L
+      (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a) (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize b) := by
   simp only [target,decide_eq_true_eq]
 
 theorem edge_mono (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27) (a b : Fin 27)
     (he : (target C D L hcount hsize).edge a b = true) :
-    (ActualPhaseTarget.target C D hcount hsize).edge a b = true :=
-  (ActualPhaseTarget.edge_iff C D hcount hsize a b).mpr
-    (ActualOuterData.adj_real C D L ((edge_iff C D L hcount hsize a b).mp he))
+    (Residual.PhaseClosure.ActualPhaseTarget.target C D hcount hsize).edge a b = true :=
+  (Residual.PhaseClosure.ActualPhaseTarget.edge_iff C D hcount hsize a b).mpr
+    (DiskCovering.N27.Lower.Classification.ActualOuterData.adj_real C D L ((edge_iff C D L hcount hsize a b).mp he))
 
 def realization (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27) :
     Realization C hcount (target C D L hcount hsize) where
-  site := ActualPhaseNetwork.site27 C D hsize
-  injective := ActualPhaseNetwork.site27_injective C D hsize
-  owner_eq := (ActualPhaseTarget.realization C D hcount hsize).owner_eq
-  adjacent := fun a b he _ => ActualOuterData.adj_real C D L
+  site := DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize
+  injective := DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27_injective C D hsize
+  owner_eq := (Residual.PhaseClosure.ActualPhaseTarget.realization C D hcount hsize).owner_eq
+  adjacent := fun a b he _ => DiskCovering.N27.Lower.Classification.ActualOuterData.adj_real C D L
     ((edge_iff C D L hcount hsize a b).mp he)
 
 theorem edge_iff_at_nonowner (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27)
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
-    (a b : Fin 27) (haI : ActualPhaseNetwork.site27 C D hsize a ∉ C.owners) :
+    (a b : Fin 27) (haI : DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a ∉ C.owners) :
     (target C D L hcount hsize).edge a b = true ↔
-      (ActualPhaseTarget.target C D hcount hsize).edge a b = true := by
-  rw [edge_iff,ActualPhaseTarget.edge_iff]
-  exact ActualOuterData.adj_iff_at_nonowner C D L hp ha hdeep haI _
+      (Residual.PhaseClosure.ActualPhaseTarget.target C D hcount hsize).edge a b = true := by
+  rw [edge_iff,Residual.PhaseClosure.ActualPhaseTarget.edge_iff]
+  exact DiskCovering.N27.Lower.Classification.ActualOuterData.adj_iff_at_nonowner C D L hp ha hdeep haI _
 
 def neighborLabels (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27) (a : Fin 27) : Finset (Fin 27) :=
@@ -222,35 +222,35 @@ def neighborLabels (hcount : C.ownerCycle.count = n+1)
 
 theorem neighbors_image (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27)
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
-    (a : Fin 27) (haI : ActualPhaseNetwork.site27 C D hsize a ∉ C.owners) :
-    (neighborLabels C D L hcount hsize a).image (ActualPhaseNetwork.site27 C D hsize) =
-      InteriorVoronoiDegree.neighbors C.centers (ActualPhaseNetwork.site27 C D hsize a) := by
+    (a : Fin 27) (haI : DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a ∉ C.owners) :
+    (neighborLabels C D L hcount hsize a).image (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize) =
+      DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors C.centers (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a) := by
   ext v
   constructor
   · intro hv
     obtain ⟨b,hb,rfl⟩ := Finset.mem_image.mp hv
-    exact InteriorVoronoiDegree.mem_neighbors.mpr
-      ((ActualPhaseTarget.edge_iff C D hcount hsize a b).mp
+    exact DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr
+      ((Residual.PhaseClosure.ActualPhaseTarget.edge_iff C D hcount hsize a b).mp
         (edge_mono C D L hcount hsize a b (Finset.mem_filter.mp hb).2))
   · intro hv
-    obtain ⟨b,rfl⟩ := ActualPhaseNetwork.site27_surjective C D hsize ha v
+    obtain ⟨b,rfl⟩ := DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27_surjective C D hsize ha v
     apply Finset.mem_image.mpr
     refine ⟨b,Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩,rfl⟩
     apply (edge_iff_at_nonowner C D L hcount hsize hp ha hdeep a b haI).mpr
-    exact (ActualPhaseTarget.edge_iff C D hcount hsize a b).mpr
-      (InteriorVoronoiDegree.mem_neighbors.mp hv)
+    exact (Residual.PhaseClosure.ActualPhaseTarget.edge_iff C D hcount hsize a b).mpr
+      (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hv)
 
 theorem degree_exact (hcount : C.ownerCycle.count = n+1)
     (hsize : C.ownerCycle.count+(D.size+C.blockDeep.card) = 27)
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
-    (a : Fin 27) (haI : ActualPhaseNetwork.site27 C D hsize a ∉ C.owners) :
+    (a : Fin 27) (haI : DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a ∉ C.owners) :
     (neighborLabels C D L hcount hsize a).card =
-      (InteriorVoronoiDegree.neighbors C.centers (ActualPhaseNetwork.site27 C D hsize a)).card := by
+      (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors C.centers (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a)).card := by
   rw [←neighbors_image C D L hcount hsize hp ha hdeep a haI,
-    Finset.card_image_of_injective _ (ActualPhaseNetwork.site27_injective C D hsize)]
+    Finset.card_image_of_injective _ (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27_injective C D hsize)]
 
 
 
@@ -258,4 +258,4 @@ theorem degree_exact (hcount : C.ownerCycle.count = n+1)
 
 
 end
-end DiskCovering.N27.PhaseClosure.ActualOuterTarget
+end DiskCovering.N27.Lower.Classification.PhaseClosure.ActualOuterTarget

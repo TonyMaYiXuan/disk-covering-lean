@@ -8,7 +8,7 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 /-! The triangle-state convention agrees with an actual oriented edge set,
 including every possible cyclic ordering of the same three labels. -/
 
-namespace DiskCovering.FiniteTriangleFan
+namespace DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 
 def frameEdges {n : ℕ} (p q r : Fin n) : Finset (Fin n × Fin n) :=
   {(p,q), (q,r), (r,p)}
@@ -37,4 +37,4 @@ theorem triangles5_frame_edge_match : ∀ (j : Fin 10) (p q r u v : Fin 5),
     frameEdgeMatch (triangles5 j) p q r u v := by
   native_decide
 
-end DiskCovering.FiniteTriangleFan
+end DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan

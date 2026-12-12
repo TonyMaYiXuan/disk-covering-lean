@@ -11,8 +11,10 @@ meta import DiskCovering.Exact.Certificate.FastFin
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
-open Energy RoundedSchur
+namespace DiskCovering.N24.Lower.B15.Circle
+open Energy.Graph (edgeNetwork)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur
 open scoped BigOperators
 
 abbrev Model := Fin 23
@@ -24,14 +26,43 @@ def model (m : Model) : Core :=
   ⟨((SourceData.modelIds.decode.getD #[]).getD m.val 0).toNat%39,by omega⟩
 def mass (m : Model) (e : Rod) := ((SourceData.masses.decode.getD #[]).getD (40*m.val+e.val) 0).toNat
 def stiffness (m : Model) (p : Pair) := ((SourceData.conductances.decode.getD #[]).getD (28*m.val+p.val) 0).toNat
-def pair : Pair → Port × Port := ![(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
+def pair : Pair → Port × Port := (
+  _root_.Matrix.vecCons ((0,1)) <|
+  _root_.Matrix.vecCons ((0,2)) <|
+  _root_.Matrix.vecCons ((0,3)) <|
+  _root_.Matrix.vecCons ((0,4)) <|
+  _root_.Matrix.vecCons ((0,5)) <|
+  _root_.Matrix.vecCons ((0,6)) <|
+  _root_.Matrix.vecCons ((0,7)) <|
+  _root_.Matrix.vecCons ((1,2)) <|
+  _root_.Matrix.vecCons ((1,3)) <|
+  _root_.Matrix.vecCons ((1,4)) <|
+  _root_.Matrix.vecCons ((1,5)) <|
+  _root_.Matrix.vecCons ((1,6)) <|
+  _root_.Matrix.vecCons ((1,7)) <|
+  _root_.Matrix.vecCons ((2,3)) <|
+  _root_.Matrix.vecCons ((2,4)) <|
+  _root_.Matrix.vecCons ((2,5)) <|
+  _root_.Matrix.vecCons ((2,6)) <|
+  _root_.Matrix.vecCons ((2,7)) <|
+  _root_.Matrix.vecCons ((3,4)) <|
+  _root_.Matrix.vecCons ((3,5)) <|
+  _root_.Matrix.vecCons ((3,6)) <|
+  _root_.Matrix.vecCons ((3,7)) <|
+  _root_.Matrix.vecCons ((4,5)) <|
+  _root_.Matrix.vecCons ((4,6)) <|
+  _root_.Matrix.vecCons ((4,7)) <|
+  _root_.Matrix.vecCons ((5,6)) <|
+  _root_.Matrix.vecCons ((5,7)) <|
+  _root_.Matrix.vecCons ((6,7)) <|
+  _root_.Matrix.vecEmpty)
 def portPair (p : Pair) := (anchor (pair p).1,anchor (pair p).2)
 def distance (p : Pair) := (pair p).2.val-(pair p).1.val
 def inside (p : Pair) (i : Port) : Bool := decide ((pair p).1 ≤ i ∧ i < (pair p).2)
 def count (β : Index) (p : Pair) := ((List.ofFn β).filter (inside p)).length
 def chord (p : Pair) (k : Nat) : Int :=
   (SourceData.coefficients.decode.getD #[]).getD (6*(distance p-1)+k) 0
-def net {n : ℕ} {E : Type} [Fintype E] (e : E → Fin n × Fin n) (w : E → ℕ) : RoundedSchur.Matrix n :=
+def net {n : ℕ} {E : Type} [Fintype E] (e : E → Fin n × Fin n) (w : E → ℕ) : Energy.Graph.RoundedSchur.Matrix n :=
   fun i j => ∑ t, if (e t).1=(e t).2 then 0 else
     (if (e t).1=i ∧ (e t).2=j then w t else 0)+(if (e t).1=j ∧ (e t).2=i then w t else 0)
 def input (m : Model) := net (rod (model m)) (mass m)
@@ -96,7 +127,7 @@ theorem network_bound (edges : Rod → V × V) (w : Rod → ℕ) (K : Pair → �
     (z : V → Point) {T : ℝ} (hT : 0≤T)
     (hr : ∀ e,sqDist (z (edges e).1) (z (edges e).2)≤T)
     (hw : WellFormed (net edges w)) (hMass : ∑ e,w e≤massScale)
-    {W : RoundedSchur.Matrix 25} (h : runIndices order (net edges w)=some W)
+    {W : Energy.Graph.RoundedSchur.Matrix 25} (h : runIndices order (net edges w)=some W)
     (he : W=net portPair K) :
     (∑ p : Pair,(K p:ℝ)*sqDist (z (anchor (pair p).1)) (z (anchor (pair p).2)))≤(massScale:ℝ)*T := by
   have bound := (runIndices_sound order (net edges w) W hw h).2 z
@@ -111,9 +142,9 @@ theorem network_bound (edges : Rod → V × V) (w : Rod → ℕ) (K : Pair → �
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hMass) hT
 
 theorem energy_le (m : Model) (z : V → Point)
-    (hr : ∀ e, sqDist (z (rod (model m) e).1) (z (rod (model m) e).2)≤Radial.tau^2) :
+    (hr : ∀ e, sqDist (z (rod (model m) e).1) (z (rod (model m) e).2)≤DiskCovering.N24.Lower.B15.Radial.tau^2) :
     (∑ p : Pair,(stiffness m p:ℝ)*sqDist (z (anchor (pair p).1)) (z (anchor (pair p).2)))≤
-      (massScale:ℝ)*Radial.tau^2 := by
+      (massScale:ℝ)*DiskCovering.N24.Lower.B15.Radial.tau^2 := by
   have ck:=responseChecked m
   unfold responseCheck at ck
   cases h : runIndices order (input m) with
@@ -125,4 +156,4 @@ theorem energy_le (m : Model) (z : V → Point)
       (well_formed m) (mass_le m) h he
 
 end
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

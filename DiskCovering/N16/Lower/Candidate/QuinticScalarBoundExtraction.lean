@@ -7,9 +7,9 @@ public import DiskCovering.N16.Lower.Candidate.QuinticScalarBoundsCheck
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 2000
 
-namespace DiskCovering.N16.Candidate.QuinticScalarBoundExtraction
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarBoundExtraction
 
-open DiskCovering.N16.Candidate.QuinticScalarFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding
 
 /- Extract one entry from the accepted gate without evaluating its closed
 235,872-entry Boolean again. Only one loop equation is opened per step. -/
@@ -56,4 +56,4 @@ theorem scalarBoundCheckFast_of_actual (b e : Nat)
     (by simpa using he) hrow'
   simpa only [Nat.zero_add] using hentry
 
-end DiskCovering.N16.Candidate.QuinticScalarBoundExtraction
+end DiskCovering.N16.Lower.Candidate.QuinticScalarBoundExtraction

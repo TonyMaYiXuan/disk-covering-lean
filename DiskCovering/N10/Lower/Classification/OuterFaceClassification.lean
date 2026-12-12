@@ -22,7 +22,7 @@ prove the pairwise distance condition from arc capacity, and establish unique
 boundary-edge incidence. This file does not replace those actual transports.
 -/
 
-namespace DiskCovering.N10.OuterFaceClassification
+namespace DiskCovering.N10.Lower.Classification.OuterFaceClassification
 
 def advance (i : Fin 9) (k : ℕ) : Fin 9 :=
   ⟨(i.val + k) % 9, Nat.mod_lt _ (by decide)⟩
@@ -130,7 +130,7 @@ theorem earMiddles_no_adjacent {faces : Finset (Finset (Fin 9))}
 
 theorem earMiddles_card_le_four {faces : Finset (Finset (Fin 9))}
     (G : FamilyGeometry faces) : (earMiddles faces).card ≤ 4 :=
-  BoundaryEarCount.nine_boundary_ears_le_four (earMiddles faces) next next_injective
+  Geometry.Radial.BoundaryEarCount.nine_boundary_ears_le_four (earMiddles faces) next next_injective
     (earMiddles_no_adjacent G)
 
 theorem faces_card_eq_earMiddles_card {faces : Finset (Finset (Fin 9))}
@@ -152,4 +152,4 @@ theorem outer_face_count_cases {faces : Finset (Finset (Fin 9))}
   have h := outer_face_count_le_four G
   omega
 
-end DiskCovering.N10.OuterFaceClassification
+end DiskCovering.N10.Lower.Classification.OuterFaceClassification

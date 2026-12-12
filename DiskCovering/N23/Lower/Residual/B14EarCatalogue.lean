@@ -11,10 +11,10 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 fan and base offset already fixed. Only reflection remains: the cap is
 {0,1,2}, its middle owner is retained, and reflection is j ↦ 2-j on
 all fourteen original owners. No geometric or graph search occurs. -/
-namespace DiskCovering.N23.Residual.B14EarCatalogue
+namespace DiskCovering.N23.Lower.Residual.B14EarCatalogue
 
 open scoped BigOperators
-open Residual
+
 
 abbrev Fan := Fin 7 → ℕ
 
@@ -131,7 +131,7 @@ def unresolved (f : Fan) (off : ℕ) : Bool :=
   [false,true].any (fun rev=>decide ((word f rev,reflectedOffset f off rev)∈unclosedWords))
 
 def matched (f : Fan) (off : ℕ) : Bool :=
-  Directory.sources.any (fun s=>[false,true].any (fun rev=>matchCheck f off rev s))
+  DiskCovering.N23.Lower.Residual.Directory.sources.any (fun s=>[false,true].any (fun rev=>matchCheck f off rev s))
 
 /-- Two choices for the base fan, five ternary choices, and the sum
 determines the last fan. The offset has at most two choices. -/
@@ -162,7 +162,7 @@ theorem completeness_checked : completenessCheck=true := by native_decide
 
 theorem classification (f : Fan) (off : ℕ) (hf : Admissible f off) :
     (∃ rev : Bool,(word f rev,reflectedOffset f off rev)∈unclosedWords) ∨
-      ∃ s∈Directory.sources,∃ rev : Bool,Matching f off rev s := by
+      ∃ s∈DiskCovering.N23.Lower.Residual.Directory.sources,∃ rev : Bool,Matching f off rev s := by
   obtain ⟨b,a,ha⟩:=complete_of_admissible f off hf
   have ho : off<2 := by have hh:=hf.2.2;omega
   have h:=(of_decide_eq_true completeness_checked) b a ⟨off,ho⟩
@@ -179,4 +179,4 @@ theorem classification (f : Fan) (off : ℕ) (hf : Admissible f off) :
 theorem malformed_source_rejected : matchCheck (fun _=>2) 0 false
     ⟨2,0,14,21,[2,2,2,2,2,2,2],0,[(0,0,0)]⟩=false := by native_decide
 
-end DiskCovering.N23.Residual.B14EarCatalogue
+end DiskCovering.N23.Lower.Residual.B14EarCatalogue

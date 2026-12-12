@@ -13,10 +13,10 @@ physical distances.  A reflection reverses principal turns when the actual
 endpoint angle is strictly below pi; this explicit condition rules out the
 antipodal branch ambiguity. -/
 
-namespace DiskCovering.OrthogonalPhase
+namespace DiskCovering.Geometry.Basic.OrthogonalPhase
 
-open SignedAngle VectorAngle PolarChordDistance FiniteSectorPacking
-open UnitDiskVoronoi
+open DiskCovering.Geometry.Basic.SignedAngle DiskCovering.Geometry.Basic.VectorAngle Wheel.PolarChordDistance FiniteComplex.FiniteSectorPacking
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 def reflect (p : Point) : Point := (p.1,-p.2)
@@ -73,8 +73,8 @@ private theorem angle_zero_of_cross_zero {p q : Point}
 
 theorem reflect_value {p q : Point} (hp : 0<length p) (hq : 0<length q)
     (hπ : angle p q<Real.pi) :
-    SignedAngle.value (reflect p) (reflect q)= -SignedAngle.value p q := by
-  unfold SignedAngle.value
+    DiskCovering.Geometry.Basic.SignedAngle.value (reflect p) (reflect q)= -DiskCovering.Geometry.Basic.SignedAngle.value p q := by
+  unfold DiskCovering.Geometry.Basic.SignedAngle.value
   rw [reflect_cross,reflect_angle]
   by_cases hx : 0<cross p q
   · rw [ite_eq_left hx.le,ite_eq_right (by linarith : ¬0≤-cross p q)]
@@ -87,11 +87,11 @@ theorem reflect_value {p q : Point} (hp : 0<length p) (hq : 0<length q)
 
 theorem reflected_turn (b : Bool) {p q : Point}
     (hp : 0<length p) (hq : 0<length q) (hπ : angle p q<Real.pi) :
-    SignedAngle.turn (reflected b p) (reflected b q)=
-      orientation b*SignedAngle.turn p q := by
+    DiskCovering.Geometry.Basic.SignedAngle.turn (reflected b p) (reflected b q)=
+      orientation b*DiskCovering.Geometry.Basic.SignedAngle.turn p q := by
   cases b
   · simp [reflected,orientation]
-  · simp only [reflected,orientation,ite_true,neg_one_mul,SignedAngle.turn,
+  · simp only [reflected,orientation,ite_true,neg_one_mul,DiskCovering.Geometry.Basic.SignedAngle.turn,
       reflect_value hp hq hπ,neg_div]
 
 theorem scale_length {s : ℝ} (hs : 0≤s) (p : Point) :
@@ -121,27 +121,27 @@ theorem scale_angle {s : ℝ} (hs : 0<s) (p q : Point) :
   rw [he,mul_div_mul_left _ _ (pow_ne_zero 2 hs.ne')]
 
 theorem scale_turn {s : ℝ} (hs : 0<s) (p q : Point) :
-    SignedAngle.turn (vsmul s p) (vsmul s q)=SignedAngle.turn p q := by
-  unfold SignedAngle.turn SignedAngle.value
+    DiskCovering.Geometry.Basic.SignedAngle.turn (vsmul s p) (vsmul s q)=DiskCovering.Geometry.Basic.SignedAngle.turn p q := by
+  unfold DiskCovering.Geometry.Basic.SignedAngle.turn DiskCovering.Geometry.Basic.SignedAngle.value
   rw [scale_cross,scale_angle hs]
   have he : 0≤s^2*cross p q ↔ 0≤cross p q := mul_nonneg_iff_of_pos_left (sq_pos_of_pos hs)
   simp only [he]
 
 theorem rotation_turn (t : ℝ) (p q : Point) :
-    SignedAngle.turn (rotatePoint t p) (rotatePoint t q)=SignedAngle.turn p q := by
-  change SignedAngle.turn ((PrincipalAngleLift.turnRotation t).apply p)
-    ((PrincipalAngleLift.turnRotation t).apply q)=SignedAngle.turn p q
-  simp only [SignedAngle.turn,SignedAngle.rotation_value]
+    DiskCovering.Geometry.Basic.SignedAngle.turn (rotatePoint t p) (rotatePoint t q)=DiskCovering.Geometry.Basic.SignedAngle.turn p q := by
+  change DiskCovering.Geometry.Basic.SignedAngle.turn ((DiskCovering.Geometry.Basic.PrincipalAngleLift.turnRotation t).apply p)
+    ((DiskCovering.Geometry.Basic.PrincipalAngleLift.turnRotation t).apply q)=DiskCovering.Geometry.Basic.SignedAngle.turn p q
+  simp only [DiskCovering.Geometry.Basic.SignedAngle.turn,DiskCovering.Geometry.Basic.SignedAngle.rotation_value]
 
 theorem rotation_angle (t : ℝ) (p q : Point) :
     angle (rotatePoint t p) (rotatePoint t q)=angle p q := by
-  change angle ((PrincipalAngleLift.turnRotation t).apply p)
-    ((PrincipalAngleLift.turnRotation t).apply q)=angle p q
-  exact SignedAngle.rotation_angle _ _ _
+  change angle ((DiskCovering.Geometry.Basic.PrincipalAngleLift.turnRotation t).apply p)
+    ((DiskCovering.Geometry.Basic.PrincipalAngleLift.turnRotation t).apply q)=angle p q
+  exact DiskCovering.Geometry.Basic.SignedAngle.rotation_angle _ _ _
 
 theorem rotation_length (t : ℝ) (p : Point) : length (rotatePoint t p)=length p := by
-  change length ((PrincipalAngleLift.turnRotation t).apply p)=length p
-  simp only [length,Rotation.sqNorm_apply]
+  change length ((DiskCovering.Geometry.Basic.PrincipalAngleLift.turnRotation t).apply p)=length p
+  simp only [length,DiskCovering.Geometry.Basic.Rotation.sqNorm_apply]
 
 theorem rotation_comp (s t : ℝ) (p : Point) :
     rotatePoint s (rotatePoint t p)=rotatePoint (s+t) p := by
@@ -154,11 +154,11 @@ theorem rotation_scale (t s : ℝ) (p : Point) :
 
 theorem scaled_reflected_turn (b : Bool) (t : ℝ) {s : ℝ} (hs : 0<s)
     {p q : Point} (hp : 0<length p) (hq : 0<length q) (hπ : angle p q<Real.pi) :
-    SignedAngle.turn (vsmul s (rotatePoint t (reflected b p)))
+    DiskCovering.Geometry.Basic.SignedAngle.turn (vsmul s (rotatePoint t (reflected b p)))
       (vsmul s (rotatePoint t (reflected b q)))=
-      orientation b*SignedAngle.turn p q := by
+      orientation b*DiskCovering.Geometry.Basic.SignedAngle.turn p q := by
   rw [scale_turn hs,rotation_turn,reflected_turn b hp hq hπ]
 
 
 end
-end DiskCovering.OrthogonalPhase
+end DiskCovering.Geometry.Basic.OrthogonalPhase

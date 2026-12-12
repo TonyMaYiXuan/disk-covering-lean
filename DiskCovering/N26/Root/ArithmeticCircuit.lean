@@ -5,7 +5,7 @@ public import DiskCovering.N26.Root.TapeRules
 @[expose] public section
 
 namespace DiskCovering.N26.Root.Tape
-open _root_.DiskCovering.Interval
+open Exact.Interval
 noncomputable section
 
 /-- Common subexpressions of the reduced circumradius, its two partials and the three

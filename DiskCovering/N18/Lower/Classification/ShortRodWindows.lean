@@ -9,9 +9,11 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRodArc
 The long-chord branch is excluded by the entire window's responsibility
 budget; a short-arc assumption is not smuggled into the chord estimate. -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (arcCapA fourRodCap geometric_budget_constants sine_fourRodCap_gt sine_sixRodCap_gt sixRodCap thresholdU)
+open Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -19,7 +21,7 @@ theorem rod_chain_length_le {n : ℕ} (p : Fin (n + 1) → Point) {r : ℝ}
     (_hr : 0 ≤ r)
     (hedge : ∀ i : Fin n, length (vsub (p i.castSucc) (p i.succ)) ≤ r) :
     length (vsub (p 0) (p (Fin.last n))) ≤ (n : ℝ) * r :=
-  FiniteRodArc.fin_rodPath_distance p r hedge
+  Geometry.FiniteComplex.FiniteRodArc.fin_rodPath_distance p r hedge
 
 /-- A genuine chain of n rods between the two boundary points bounds the
 sine of their complete unwrapped turn difference. -/
@@ -31,7 +33,7 @@ theorem rod_chain_sine_le {n : ℕ} (p : Fin (n + 1) → Point)
     Real.sin (Real.pi * (v - u)) ≤ (n : ℝ) * r / 2 := by
   have hlength := rod_chain_length_le p hr hedge
   rw [hfirst, hlast] at hlength
-  have hsine := FiniteRodArc.chord_sine_le hgap0 hgap1 hlength
+  have hsine := Geometry.FiniteComplex.FiniteRodArc.chord_sine_le hgap0 hgap1 hlength
   linarith
 
 /-- The same sine bound has two possible chord branches. The upper endpoint
@@ -41,7 +43,7 @@ theorem turn_lt_cap_of_sine {a cap bound : ℝ}
     (hc0 : 0 < cap) (hc1 : cap < 1 / 2)
     (hsin : Real.sin (Real.pi * a) ≤ bound)
     (hstrict : bound < Real.sin (Real.pi * cap)) : a < cap :=
-  FiniteRodArc.shortArc_of_sine cap a hc0.le hc1.le ha0 (by linarith)
+  Geometry.FiniteComplex.FiniteRodArc.shortArc_of_sine cap a hc0.le hc1.le ha0 (by linarith)
     ha1 (hsin.trans_lt hstrict)
 
 /-- Four rods give the original C4 bound on every window shorter than the
@@ -58,7 +60,7 @@ theorem four_rod_window (p : Fin 5 → Point) {r u v : ℝ}
     linarith [geometric_budget_constants.1]
   have hrod := rod_chain_length_le p hr hedge
   rw [hfirst, hlast] at hrod
-  exact FiniteRodArc.shortArc_of_rod_length 4 thresholdU fourRodCap r u v
+  exact Geometry.FiniteComplex.FiniteRodArc.shortArc_of_rod_length 4 thresholdU fourRodCap r u v
     hc0.le hc1.le hrU hgap0 (by linarith) hlong hrod (by
       norm_num
       linarith [sine_fourRodCap_gt])
@@ -77,10 +79,10 @@ theorem six_rod_window (p : Fin 7 → Point) {r u v : ℝ}
     linarith [geometric_budget_constants.2.2.2.1]
   have hrod := rod_chain_length_le p hr hedge
   rw [hfirst, hlast] at hrod
-  exact FiniteRodArc.shortArc_of_rod_length 6 thresholdU sixRodCap r u v
+  exact Geometry.FiniteComplex.FiniteRodArc.shortArc_of_rod_length 6 thresholdU sixRodCap r u v
     hc0.le hc1.le hrU hgap0 (by linarith) hlong hrod (by
       norm_num
       linarith [sine_sixRodCap_gt])
 
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

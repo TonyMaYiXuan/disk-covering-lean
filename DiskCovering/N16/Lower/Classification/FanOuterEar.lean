@@ -9,11 +9,12 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreQAnchor
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -224,4 +225,4 @@ theorem fan_outer_ear_excluded (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12)
     (hF (w.plus+1)) hFthree hpart' (hcap w.windowOwner) hrest
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

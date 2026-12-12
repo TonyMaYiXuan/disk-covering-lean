@@ -13,7 +13,7 @@ The finite checker still has to establish each stored polynomial equality,
 its source operation, and the scalar nonzero tests.  This file proves the
 algebra those checks imply, including the often missed inverse-unit step.
 -/
-namespace DiskCovering.QuadraticTraceCore
+namespace DiskCovering.N11.Lower.Exact.QuadraticTraceCore
 
 section Ring
 variable {K : Type*} [CommRing K]
@@ -102,7 +102,7 @@ theorem represents_cancel {w value factor : K} {raw normalized : Triple K}
 end Ring
 
 section Dual
-open DualNormClosure
+open DiskCovering.N11.Lower.Exact.DualNormClosure
 
 /-- Nonzero norm guarantees the represented value is a unit. This is the
 premise needed for the inverse operation in the dual ring. -/
@@ -130,7 +130,7 @@ theorem represents_cancel_dual {w value factor : Jet} {raw normalized : Triple J
     (hD : raw.D = factor*normalized.D) (hf : factor.fst ≠ 0) :
     Represents w value normalized := by
   exact represents_cancel hraw hA hC hD
-    (fun _ hz => DualNormClosure.zero_of_mul_right hz hf)
+    (fun _ hz => DiskCovering.N11.Lower.Exact.DualNormClosure.zero_of_mul_right hz hf)
 
 /-- The stored nonzero normalized denominator and normalization factor
 already imply the raw denominator is nonzero, including at inverse rows. -/
@@ -143,4 +143,4 @@ theorem raw_denominator_fst_ne_zero {raw normalized : Triple Jet} {factor : Jet}
 end Dual
 
 
-end DiskCovering.QuadraticTraceCore
+end DiskCovering.N11.Lower.Exact.QuadraticTraceCore

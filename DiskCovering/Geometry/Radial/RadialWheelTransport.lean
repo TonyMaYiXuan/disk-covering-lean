@@ -16,19 +16,22 @@ data, drawing, area decomposition, or global lower-bound assertion appears
 among the hypotheses.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialWheelTransport
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport
+open DiskCovering.Geometry.Basic (cross vadd vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryPoint boundaryPoint_sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
-open DiskCovering.UnitDiskVoronoi.RadialCentralCycle
-open DiskCovering.UnitDiskVoronoi.RadialCentralAngles
-open DiskCovering.UnitDiskVoronoi.RadialOuterOrientation
-open DiskCovering.WheelTriangleGeometry
-open DiskCovering.WheelAngleTransport
-open DiskCovering.FiniteWheelArea
-open DiskCovering.FiniteSectorPacking
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralAngles
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialOuterOrientation
+open Wheel.WheelTriangleGeometry
+open Wheel.WheelAngleTransport
+open Wheel.FiniteWheelArea
+open FiniteComplex.FiniteSectorPacking
 open scoped BigOperators
 
 noncomputable section
@@ -229,4 +232,4 @@ theorem normalized_wheel_geometry
   exact ⟨P.withAngles C.count_pos,toWheelGeometry hP⟩
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialWheelTransport
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport

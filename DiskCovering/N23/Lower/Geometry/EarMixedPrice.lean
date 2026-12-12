@@ -5,8 +5,9 @@ public import DiskCovering.N23.Lower.Classification.CapacityBounds
 
 @[expose] public section
 
-namespace DiskCovering.N23.Geometry.EarMixedPrice
-open SupportCapacity EarMixedPriceInput
+namespace DiskCovering.N23.Lower.Geometry.EarMixedPrice
+open Root (U gapCap)
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarMixedPriceInput
 open scoped BigOperators
 noncomputable section
 
@@ -15,13 +16,13 @@ def J (a : ℝ) : ℝ := pricedEnvelope .J U eta a
 def line (a : ℝ) : ℝ := (cost : ℝ)+(price : ℝ)*((gapCap : ℝ)-a)
 
 theorem normal_bound {a : ℝ} (ha : a ∈ physicalDomain U) : E a ≤ line a := by
-  have h := EarPriceCertificate.envelope_sound normal_checked
+  have h := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound normal_checked
     Classification.CapacityBounds.maxArc_le_gapCap ha
   convert h using 1 <;>
     norm_num [E,line,normal,cost,price,eta,gapCap]; ring
 
 theorem patch_bound {a : ℝ} (ha : a ∈ physicalDomain U) : J a ≤ 2*line a := by
-  have h := EarPriceCertificate.envelope_sound patch_checked
+  have h := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound patch_checked
     Classification.CapacityBounds.maxArc_le_gapCap ha
   convert h using 1 <;>
     norm_num [J,line,patch,cost,price,eta,gapCap]; ring
@@ -30,7 +31,7 @@ theorem normal_two_ends {c a b : ℝ}
     (hc : c ∈ physicalDomain U) (ha : a ∈ physicalDomain U) (hb : b ∈ physicalDomain U) :
     E c+(J (max c a)+J (max c b))/2 ≤
       line c+line a+line b-2*(discount : ℝ) := by
-  have h := EarMixedPriceCertificate.sound mixed_checked
+  have h := DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.sound mixed_checked
     Classification.CapacityBounds.maxArc_le_gapCap hc ha hb
   convert h using 1 <;>
     norm_num [E,J,line,mixed,mixedE,cost,price,eta,discount,gapCap]; ring
@@ -44,7 +45,7 @@ theorem normal_one_end {c a : ℝ}
 
 theorem patch_pair {a b : ℝ} (ha : a ∈ physicalDomain U) (hb : b ∈ physicalDomain U) :
     J (max a b) ≤ line a+line b := by
-  have h := patch_bound (EarMixedPriceCertificate.max_physical ha hb)
+  have h := patch_bound (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical ha hb)
   have hq : (0 : ℝ) ≤ (price : ℝ) := by norm_num [price]
   have h₀ := mul_le_mul_of_nonneg_left (le_max_left a b) hq
   have h₁ := mul_le_mul_of_nonneg_left (le_max_right a b) hq
@@ -88,9 +89,9 @@ theorem wheel_bound {a u : ℝ} (ha : a ∈ physicalDomain U)
     (hu : u ∈ Set.Icc (0 : ℝ) (1/2)) :
     chordCapacity .E U a u ≤ (wheelCost : ℝ)+
       (wheelPrice : ℝ)*((gapCap : ℝ)-a)+(wheelEta : ℝ)*u := by
-  have he := EarPriceCertificate.envelope_sound wheel_checked
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound wheel_checked
     Classification.CapacityBounds.maxArc_le_gapCap ha
-  have hm := EarCurvature.pricedEnvelope_maximum .E ha
+  have hm := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha
     (by norm_num [wheelEta] : (wheelEta : ℝ) ∈ Set.Icc (0 : ℝ) (3/10)) hu
   have he' : pricedEnvelope .E U (wheelEta : ℝ) a ≤ (wheelCost : ℝ)+
       (wheelPrice : ℝ)*((gapCap : ℝ)-a) := by
@@ -102,4 +103,4 @@ theorem wheel_budget_strict :
   norm_num [wheelCost,wheelPrice,wheelEta,gapCap]
 
 end
-end DiskCovering.N23.Geometry.EarMixedPrice
+end DiskCovering.N23.Lower.Geometry.EarMixedPrice

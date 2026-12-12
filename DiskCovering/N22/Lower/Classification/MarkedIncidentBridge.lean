@@ -5,7 +5,8 @@ public import DiskCovering.N22.Lower.Classification.OriginRoles
 @[expose] public section
 
 /-! The B = 13 incident-owner conclusion for the same actual coverage. -/
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
@@ -24,4 +25,4 @@ theorem thirteen_incident_same (hB : D.B = 13) (i : Fin C.cycle.length)
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

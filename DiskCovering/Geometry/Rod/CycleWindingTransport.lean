@@ -5,9 +5,10 @@ public import DiskCovering.Geometry.Basic.Projection
 
 @[expose] public section
 
-namespace DiskCovering.CycleWindingTransport
+namespace DiskCovering.Geometry.Rod.CycleWindingTransport
+open DiskCovering.Geometry.Basic (blend cross length length_nonneg sqDist_pos sqNorm_scale vsmul vsub)
 
-open AngularHolonomy VectorAngle
+open DiskCovering.Geometry.Rod.AngularHolonomy Basic.VectorAngle
 open scoped BigOperators
 
 noncomputable section
@@ -108,4 +109,4 @@ theorem two_pi_le_at_origin {vertex : Fin n → Point} {anchor : Point} {inner :
   rwa [finish] at bound
 
 end
-end DiskCovering.CycleWindingTransport
+end DiskCovering.Geometry.Rod.CycleWindingTransport

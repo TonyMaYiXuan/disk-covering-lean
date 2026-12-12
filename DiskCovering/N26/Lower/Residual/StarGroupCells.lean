@@ -4,9 +4,10 @@ public import DiskCovering.N26.Lower.Residual.StarGroupEnvelope
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.GroupCircle
+namespace DiskCovering.N26.Lower.Residual.Star.GroupCircle
+open DiskCovering.N26.Lower.Exact (workingUpper_pos)
 
-open _root_.DiskCovering.Interval Radical Envelope Six HarmonicCircleMass VectorAngle
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six Geometry.Circle.HarmonicCircleMass Geometry.Basic.VectorAngle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -99,7 +100,7 @@ theorem Price.cell_sound (r : Price) (good : r.good) {t o : Bounds} {v w : ℚ}
   have ff : f≤(r.limit 4:ℝ) := by dsimp [f]; exact_mod_cast rep
   cases n : s.near with
   | false =>
-    have zero : r.base.star s.toAssociation=0 := by simp [Row.star,n]
+    have zero : r.base.star s.toAssociation=0 := by simp [Six.Row.star,n]
     cases z : s.repeated with
     | false => simpa [Price.cost,Source.role,n,z,zero] using e0.trans ef
     | true => simpa [Price.cost,Source.role,n,z,zero] using f0.trans ff
@@ -118,4 +119,4 @@ theorem Price.cell_sound (r : Price) (good : r.good) {t o : Bounds} {v w : ℚ}
         first | linarith only [e0,k0,both] | linarith only [e0,k1,paid]
 
 end
-end DiskCovering.N26.Residual.Star.GroupCircle
+end DiskCovering.N26.Lower.Residual.Star.GroupCircle

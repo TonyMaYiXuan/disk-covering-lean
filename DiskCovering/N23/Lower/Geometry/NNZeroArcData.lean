@@ -6,8 +6,8 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 
 /-! Only two prescribed radius/phase points. The price theorem lives in
 NNZeroArcPrice; these are transparent, small rational input records. -/
-namespace DiskCovering.N23.Geometry.NNZeroArcData
-open DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.NNZeroArcData
+open Exact.Interval
 
 structure Certificate where
   radius : ℚ
@@ -43,4 +43,4 @@ def repeated : Certificate where
   sinValue := ⟨(61925794892526077 / 100000000000000000), (30962897446263039 / 50000000000000000)⟩
   cosValue := ⟨(1570375232475193 / 2000000000000000), (78518761623759651 / 100000000000000000)⟩
 
-end DiskCovering.N23.Geometry.NNZeroArcData
+end DiskCovering.N23.Lower.Geometry.NNZeroArcData

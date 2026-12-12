@@ -4,7 +4,9 @@ public import DiskCovering.N26.Lower.Candidate.StationaryLiftOrbits
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.StationaryLift
+open DiskCovering.N26.Root (reflectX reflectY antipode centersAt anchorsAt)
+open Geometry.Basic (PerturbationCurve cross dot vsub)
 open scoped BigOperators Matrix
 noncomputable section
 
@@ -38,7 +40,7 @@ theorem tri_centers (z : Root.Variables) (j : Interior) (k : Fin 3) :
 theorem tri_witness (z : Root.Variables) (hz : z ∈ Root.box) (j : Interior) :
     innerAt z j = Upper.act (moveTri j) (innerAt z (baseTriple (seedTri j))) := by
   let t := baseTriple (seedTri j)
-  have h := PerturbationCurve.circum_equidistant _ _ _ (triple_nondegenerate z hz t)
+  have h := Geometry.Basic.PerturbationCurve.circum_equidistant _ _ _ (triple_nondegenerate z hz t)
   have same (k : Fin 3) : sqDist (innerAt z t) (tripleCenters z t k) =
       sqDist (innerAt z t) (tripleCenters z t 0) := by
     fin_cases k
@@ -50,7 +52,7 @@ theorem tri_witness (z : Root.Variables) (hz : z ∈ Root.box) (j : Interior) :
     rw [tri_centers,Upper.act_dist]
     exact same _
   have hd := triple_nondegenerate z hz j
-  exact PerturbationCurve.equidistant_center_unique hd (PerturbationCurve.circum_equidistant _ _ _ hd)
+  exact Geometry.Basic.PerturbationCurve.equidistant_center_unique hd (Geometry.Basic.PerturbationCurve.circum_equidistant _ _ _ hd)
     ⟨(allk 0).trans (allk 1).symm,(allk 0).trans (allk 2).symm⟩
 
 def pFraction (P : Fin 2 → Point) (q : Point) : Fin 2 → ℝ :=
@@ -129,4 +131,4 @@ theorem tri_share_transport (z : Root.Variables) (hz : z ∈ Root.box) (j : Inte
   · exact triple_nondegenerate z hz t
 
 end
-end DiskCovering.N26.Candidate.StationaryLift
+end DiskCovering.N26.Lower.Candidate.StationaryLift

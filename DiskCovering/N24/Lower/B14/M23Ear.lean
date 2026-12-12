@@ -6,9 +6,12 @@ public import DiskCovering.Geometry.Basic.SignedAngle
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.M23Ear
-open UnitDiskVoronoi RadialNormalization VectorAngle TwoLayerBoundaryCount
-open Minimality.B13OwnerArea WheelTriangleGeometry SupportCapacityGeometry
+namespace DiskCovering.N24.Lower.B14.M23Ear
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open Geometry.Basic (dot length length_nonneg length_sq sqNorm vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Basic.VectorAngle Geometry.Rod.TwoLayerBoundaryCount
+open Minimality.B13OwnerArea Geometry.Wheel.WheelTriangleGeometry Energy.SupportCapacity.SupportCapacityGeometry
 open scoped Classical
 noncomputable section
 
@@ -33,7 +36,7 @@ theorem chord_angle {P T : Point} (hP : 1-comparisonRadius≤length P)
     dsimp only [s,u]
     conv_lhs => rw [show angle P T=2*(angle P T/2) by ring,Real.cos_two_mul_eq_one_sub]
   have hid : sqDist P T=(length P-length T)^2+4*(length P*length T)*s^2 := by
-    rw [sqdist,VectorAngle.gram,hcos]; ring
+    rw [sqdist,Geometry.Basic.VectorAngle.gram,hcos]; ring
   have hz : (1-U)^2≤length P*length T := by
     simpa only [pow_two] using mul_le_mul hP hT hp (length_nonneg _)
   have hsq : (2*(1-U)*s)^2≤(2*U)^2 := by
@@ -69,7 +72,7 @@ theorem two_step (hR : R≤comparisonRadius) (i : Fin D.B) (f : VoronoiFace D.ce
     gap D i+gap D (D.boundary.next i)≤211/1000*Real.pi := by
   let j := D.boundary.next i
   let k := D.boundary.next j
-  have sum := SignedAngle.value_add_of_halfPlane (common_dot D hR i f ha)
+  have sum := Geometry.Basic.SignedAngle.value_add_of_halfPlane (common_dot D hR i f ha)
     (common_dot D hR j f hb) (common_dot D hR k f hc)
   have rad := D.rho_lt.le.trans hR
   have lower (t : Fin D.B) : 1-comparisonRadius≤length (p D t) := by
@@ -79,8 +82,8 @@ theorem two_step (hR : R≤comparisonRadius) (i : Fin D.B) (f : VoronoiFace D.ce
   have hsq := (sq_le_sq₀ (length_nonneg _) ((length_nonneg _).trans len)).mpr len
   rw [length_sq] at hsq
   have bound := chord_angle (lower i) (lower k) hsq
-  change SignedAngle.value (p D i) (p D j)+SignedAngle.value (p D j) (p D k)≤_
-  exact (le_of_eq sum).trans (((le_abs_self _).trans_eq (SignedAngle.abs_value _ _)).trans bound)
+  change Geometry.Basic.SignedAngle.value (p D i) (p D j)+Geometry.Basic.SignedAngle.value (p D j) (p D k)≤_
+  exact (le_of_eq sum).trans (((le_abs_self _).trans_eq (Geometry.Basic.SignedAngle.abs_value _ _)).trans bound)
 
 /-- A triangle with two distinct exterior cycle edges has three consecutive
 owners. This argument uses their original labels and works across the seam. -/
@@ -116,4 +119,4 @@ theorem collision {F : Fin D.B → VoronoiFace D.center}
   omega
 
 end
-end DiskCovering.N24.B14.M23Ear
+end DiskCovering.N24.Lower.B14.M23Ear

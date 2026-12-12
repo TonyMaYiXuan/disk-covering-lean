@@ -19,7 +19,7 @@ abbrev Coord := Fin 102
 abbrev Rod := Fin 83
 abbrev Anchor := Fin 12
 
-def edges : Rod → Vertex × Vertex := ![
+def edgesData : Array (Vertex × Vertex) := #[
   (0, 13), (1, 14), (2, 15), (3, 16), (4, 17), (5, 18), (6, 19),
   (7, 20), (8, 21), (9, 22), (10, 23), (11, 24), (12, 25), (0, 14),
   (1, 15), (2, 16), (3, 17), (4, 18), (5, 19), (6, 20), (7, 21),
@@ -32,5 +32,7 @@ def edges : Rod → Vertex × Vertex := ![
   (45, 27), (45, 28), (46, 26), (46, 27), (46, 28), (47, 26), (47, 27),
   (47, 32), (48, 26), (48, 28), (48, 29), (49, 26), (49, 29), (49, 30),
   (50, 26), (50, 30), (50, 31), (51, 26), (51, 31), (51, 32)]
+
+def edges : Rod → Vertex × Vertex := fun e => edgesData.getD e.val (0, 0)
 
 end DiskCovering.N20.Root

@@ -7,7 +7,7 @@ public import Mathlib.Tactic
 /-! Materialized Floyd closure for exact integer difference constraints.
 The caller chooses the scale and a valid initial bound; every relaxation is
 proved sound for the same real vector. -/
-namespace DiskCovering.Exact.IntegerDifferenceClosure
+namespace DiskCovering.Exact.Root.IntegerDifferenceClosure
 
 structure Edge where
   source : ℕ
@@ -121,4 +121,4 @@ theorem sound {B : ℕ} (top : ℤ) (edges : List Edge) (angle : ℕ → ℝ)
   · exact hedges
 
 end
-end DiskCovering.Exact.IntegerDifferenceClosure
+end DiskCovering.Exact.Root.IntegerDifferenceClosure

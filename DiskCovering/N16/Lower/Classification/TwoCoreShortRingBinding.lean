@@ -8,13 +8,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreShortColors
 
 /-! Bind the actual filled short walk to the same angular ring of owners. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -92,4 +92,4 @@ theorem twoCoreShortRing3_filling_support (ρ : ℝ) (s : TwoCoreInput ρ) (i : 
     fin_cases j <;> simp [twoCoreShortOwner_eq_after,finRotate_apply,Fin.add_def] at h ⊢ <;> aesop
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N13.Configuration
+public import DiskCovering.N13.Root.RadiusBounds
 public import DiskCovering.N13.Upper.Mesh
 public import DiskCovering.Exact.Interval.IntervalArithmetic
 public import DiskCovering.Geometry.Basic.QuadrilateralFiveDisks
@@ -8,8 +8,12 @@ public import DiskCovering.Geometry.Basic.QuadrilateralFiveDisks
 @[expose] public section
 
 namespace DiskCovering.N13.Upper
+open Root (sourceNode)
+open Geometry.Basic (cross dot sqDist_pos sqNorm vadd vsub)
+open Geometry.Rod (orient)
+open Geometry.Circle (CircularCap unit_pair_orthogonal)
 
-open DiskCovering.Interval MeshCertificate
+open Exact.Interval Geometry.Rod.MeshCertificate
 
 def nodeIndex (n : Nat) : Fin 32 := ⟨n % 32, Nat.mod_lt _ (by decide)⟩
 
@@ -20,9 +24,9 @@ abbrev PointBox := Bounds × Bounds
 def inputBox (i : Fin 119) : Bounds :=
   ⟨Root.midpointQ i - Root.boxWidth, Root.midpointQ i + Root.boxWidth⟩
 
-theorem inputBox_mem (i : Fin 119) : Interval.Contains (inputBox i) (Root.exactRoot i) := by
+theorem inputBox_mem (i : Fin 119) : Exact.Interval.Contains (inputBox i) (Root.exactRoot i) := by
   obtain ⟨hl, hu⟩ := abs_le.mp (Root.exactRoot_mem i)
-  unfold Interval.Contains inputBox
+  unfold Exact.Interval.Contains inputBox
   simp only [Rat.cast_add, Rat.cast_sub]
   constructor <;> linarith
 
@@ -32,11 +36,11 @@ def box (n : Nat) : PointBox :=
   else (inputBox ⟨2*v.val-2, by omega⟩, inputBox ⟨2*v.val-1, by omega⟩)
 
 def Encloses (b : PointBox) (p : Point) : Prop :=
-  Interval.Contains b.1 p.1 ∧ Interval.Contains b.2 p.2
+  Exact.Interval.Contains b.1 p.1 ∧ Exact.Interval.Contains b.2 p.2
 
 theorem vertex_mem (n : Nat) : Encloses (box n) (vertex n) := by
   by_cases h : nodeIndex n = 0
-  · simp [Encloses, box, vertex, sourceNode, h, Interval.Contains, pointBounds]
+  · simp [Encloses, box, vertex, sourceNode, h, Exact.Interval.Contains, pointBounds]
   · simpa [Encloses, box, vertex, sourceNode, h] using
       And.intro (inputBox_mem ⟨2*(nodeIndex n).val-2, by omega⟩)
         (inputBox_mem ⟨2*(nodeIndex n).val-1, by omega⟩)
@@ -54,11 +58,11 @@ theorem diff_mem {a b : PointBox} {u v : Point} (hu : Encloses a u) (hv : Enclos
   ⟨subBounds_contains hu.1 hv.1, subBounds_contains hu.2 hv.2⟩
 
 theorem cross_mem {a b : PointBox} {u v : Point} (hu : Encloses a u) (hv : Encloses b v) :
-    Interval.Contains (crossBox a b) (cross u v) :=
+    Exact.Interval.Contains (crossBox a b) (cross u v) :=
   subBounds_contains (mulBounds_contains hu.1 hv.2) (mulBounds_contains hu.2 hv.1)
 
 theorem dot_mem {a b : PointBox} {u v : Point} (hu : Encloses a u) (hv : Encloses b v) :
-    Interval.Contains (dotBox a b) (dot u v) :=
+    Exact.Interval.Contains (dotBox a b) (dot u v) :=
   addBounds_contains (mulBounds_contains hu.1 hv.1) (mulBounds_contains hu.2 hv.2)
 
 def areaBox (i j k : Nat) : Bounds :=

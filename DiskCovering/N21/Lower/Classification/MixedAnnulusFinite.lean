@@ -11,9 +11,9 @@ an unoriented nonstationary edge.  Its common direction and coverage are
 both conclusions.  Idle steps remain present for empty physical fans.
 -/
 
-namespace DiskCovering.N21.Classification.MixedAnnulusFinite
+namespace DiskCovering.N21.Lower.Classification.MixedAnnulusFinite
 
-open FiniteDirectedCycles Function
+open Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles Function
 open scoped BigOperators
 noncomputable section
 
@@ -244,4 +244,4 @@ theorem closed_word_ring_full {m n : ℕ} (hn : 3≤n)
     · exact Or.inr hstep
 
 end
-end DiskCovering.N21.Classification.MixedAnnulusFinite
+end DiskCovering.N21.Lower.Classification.MixedAnnulusFinite

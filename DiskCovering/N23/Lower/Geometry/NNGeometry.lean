@@ -9,9 +9,11 @@ public import DiskCovering.Geometry.Basic.SignedAngle
 points lie in the SAME radius-2r disk.  The joined endpoint chord is paid
 by the sum of the two original edge phases; the original signed turns
 telescope in the owner's common open half-plane. -/
-namespace DiskCovering.N23.Geometry.NNGeometry
+namespace DiskCovering.N23.Lower.Geometry.NNGeometry
+open DiskCovering.Geometry.Basic (dot length length_nonneg length_sq length_vsub_triangle vsub)
+open DiskCovering.Geometry.Radial (sqDist_swap)
 
-open SupportCapacity SupportCapacityGeometry
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 def phase (r : ℝ) (p q : Point) : ℝ :=
@@ -160,7 +162,7 @@ theorem owner_dot_positive {r : ℝ} (hr : 0≤r) {o p : Point}
     (ho : r<length o) (hp : sqDist o p≤r^2) : 0<dot o p := by
   have hs : sqDist p o≤r^2 := by
     simpa only [sqDist_swap] using hp
-  have h:=SignedAngle.dot_pos_of_common_disk hr ho hs
+  have h:=DiskCovering.Geometry.Basic.SignedAngle.dot_pos_of_common_disk hr ho hs
   have he : dot p o=dot o p := by unfold dot;ring
   rwa [he] at h
 
@@ -169,27 +171,27 @@ edge capacities: all three ORIGINAL points use one strict half-plane. -/
 theorem two_turn_telescope {r : ℝ} (hr : 0≤r) {o p s q : Point}
     (ho : r<length o) (hp : sqDist o p≤r^2)
     (hs : sqDist o s≤r^2) (hq : sqDist o q≤r^2) :
-    SignedAngle.turn p s+SignedAngle.turn s q=SignedAngle.turn p q :=
-  SignedAngle.turn_add_of_halfPlane
+    DiskCovering.Geometry.Basic.SignedAngle.turn p s+DiskCovering.Geometry.Basic.SignedAngle.turn s q=DiskCovering.Geometry.Basic.SignedAngle.turn p q :=
+  DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane
     (owner_dot_positive hr ho hp) (owner_dot_positive hr ho hs)
     (owner_dot_positive hr ho hq)
 
 theorem two_turn_bound {r T : ℝ} (hr : 0<r) (hT : 3<T) {o p s q : Point}
     (hp : sqDist o p≤(2*r)^2) (hs : sqDist o s≤(2*r)^2)
     (hq : sqDist o q≤(2*r)^2) (ho : r*T≤length o) :
-    SignedAngle.turn p s+SignedAngle.turn s q≤
+    DiskCovering.Geometry.Basic.SignedAngle.turn p s+DiskCovering.Geometry.Basic.SignedAngle.turn s q≤
       Ecore (T/2) (Real.pi*mergedPhase r p q) := by
   have ho' : 2*r<length o := by nlinarith
   rw [two_turn_telescope (show 0≤2*r by positivity) ho' hp hs hq]
-  have hv : SignedAngle.turn p q≤viewShare p q :=
-    (le_abs_self _).trans_eq (SignedAngle.abs_turn p q)
+  have hv : DiskCovering.Geometry.Basic.SignedAngle.turn p q≤viewShare p q :=
+    (le_abs_self _).trans_eq (DiskCovering.Geometry.Basic.SignedAngle.abs_turn p q)
   exact hv.trans (merged_view hr hT hp hq ho)
 
 theorem net_two_turn_bound {r T η : ℝ} (hr : 0<r) (hT : 3<T) (hη : 0≤η)
     {o p s q : Point} (hp : sqDist o p≤(2*r)^2)
     (hs : sqDist o s≤(2*r)^2) (hq : sqDist o q≤(2*r)^2)
     (ho : r*T≤length o) (hps : edgeLength p s≤2*r) (hsq : edgeLength s q≤2*r) :
-    SignedAngle.turn p s+SignedAngle.turn s q-η*(phase r p s+phase r s q)≤
+    DiskCovering.Geometry.Basic.SignedAngle.turn p s+DiskCovering.Geometry.Basic.SignedAngle.turn s q-η*(phase r p s+phase r s q)≤
       Ecore (T/2) (Real.pi*mergedPhase r p q)-2*η*mergedPhase r p q := by
   have hv:=two_turn_bound hr hT hp hs hq ho
   have hd:=merged_phase_le_average hr hps hsq
@@ -197,4 +199,4 @@ theorem net_two_turn_bound {r T η : ℝ} (hr : 0<r) (hT : 3<T) (hη : 0≤η)
   nlinarith only [hv,hm]
 
 end
-end DiskCovering.N23.Geometry.NNGeometry
+end DiskCovering.N23.Lower.Geometry.NNGeometry

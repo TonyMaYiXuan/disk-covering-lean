@@ -15,16 +15,16 @@ label.  Extraction of the true faces and the admissible word from an
 arbitrary B13 cover is supplied by PureInnerPrototypes, MixedAnnulusActual
 and ResidualBranches. It is not an assumption of either finite checker. -/
 
-namespace DiskCovering.N21.Classification.B13Transport
+namespace DiskCovering.N21.Lower.Classification.B13Transport
 
-open Residual
+open DiskCovering.N21.Lower.Residual
 open scoped BigOperators
 
 namespace Separator
 
-open B13SeparatorData
+open Residual.B13SeparatorData
 
-def vertex (v : Fin 43) : OwnerFaceNetwork.Vertex 13 8 9 :=
+def vertex (v : Fin 43) : DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Vertex 13 8 9 :=
   if hv : v.val < 13 then .anchor ⟨v.val, hv⟩
   else if hw : v.val < 34 then .center ⟨v.val - 13, by omega⟩
   else .face ⟨v.val - 34, by omega⟩
@@ -36,7 +36,7 @@ def faceSite (j : Fin 20664) (f : Fin 9) (h : Fin 3) : Fin 21 :=
     else ⟨(f.val + 1) % 8, by omega⟩
   else ⟨selectedFace (group j) h.val, by unfold selectedFace; split_ifs <;> omega⟩
 
-def layout (j : Fin 20664) : OwnerFaceNetwork.Data 13 8 9 43 43 where
+def layout (j : Fin 20664) : DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Data 13 8 9 43 43 where
   vertex := vertex
   faceSite := faceSite j
   rods := rods j
@@ -47,17 +47,17 @@ set_option maxHeartbeats 0 in
 /-- The literal data, rather than a guessed graph with the same dimensions,
 passes the physical incidence check for all 20664 source/word pairs. -/
 theorem layout_check_all : ∀ j : Fin 20664,
-    OwnerFaceNetwork.check (layout j) = true := by
+    DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.check (layout j) = true := by
   native_decide
 
 end Separator
 
 namespace Ear
 
-open B13EarData
-open B13SeparatorData (U cap slack pairs)
+open Residual.B13EarData
+open Residual.B13SeparatorData (U cap slack pairs)
 
-def vertex (v : Fin 41) : OwnerFaceNetwork.Vertex 13 7 8 :=
+def vertex (v : Fin 41) : DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Vertex 13 7 8 :=
   if hv : v.val < 13 then .anchor ⟨v.val, hv⟩
   else if hw : v.val < 33 then .center ⟨v.val - 13, by omega⟩
   else .face ⟨v.val - 33, by omega⟩
@@ -69,7 +69,7 @@ def faceSite (j : Fin 1113) (f : Fin 8) (h : Fin 3) : Fin 20 :=
     else ⟨(f.val + 1) % 7, by omega⟩
   else if h.val = 0 then 6 else if h.val = 1 then 0 else 1
 
-def layout (j : Fin 1113) : OwnerFaceNetwork.Data 13 7 8 41 38 where
+def layout (j : Fin 1113) : DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Data 13 7 8 41 38 where
   vertex := vertex
   faceSite := faceSite j
   rods := rods j
@@ -78,8 +78,8 @@ def layout (j : Fin 1113) : OwnerFaceNetwork.Data 13 7 8 41 38 where
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem layout_check_all : ∀ j : Fin 1113,
-    OwnerFaceNetwork.check (layout j) = true := by
+    DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.check (layout j) = true := by
   native_decide
 
 end Ear
-end DiskCovering.N21.Classification.B13Transport
+end DiskCovering.N21.Lower.Classification.B13Transport

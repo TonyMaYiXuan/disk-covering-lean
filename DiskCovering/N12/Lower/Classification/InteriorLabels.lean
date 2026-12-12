@@ -8,7 +8,7 @@ public import DiskCovering.N12.Lower.Classification.InteriorIncidence
 fixed.  A single involution exchanges its old interior label with `B`.
 The exact new boundary relation is proved, including the closing edge. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 
 private theorem boundaryPair_linear {B : ℕ} (hB : 1 ≤ B) (u v : ℕ) :
     boundaryPair B u v ↔ u < B ∧ v < B ∧
@@ -43,7 +43,7 @@ noncomputable section
 
 namespace InteriorRoot
 
-variable {B I : ℕ} {fs : List Metric.Face} {h : LegalDisk B I fs}
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {h : LegalDisk B I fs}
   (r : InteriorRoot h)
 
 def promotedSlot : Fin (B+I) := ⟨B,by have hi := r.interior_pos; omega⟩
@@ -194,4 +194,4 @@ end InteriorRoot
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

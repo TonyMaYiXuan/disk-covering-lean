@@ -4,11 +4,14 @@ public import DiskCovering.N26.Lower.B16.K9.Stars.Fields
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineStars
+namespace DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length length_nonneg length_vsub_swap vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.ActualCentral Classification.Uniform Candidate Candidate.Response UnitDiskVoronoi
-open B16Caps.Fans B16Uniform B16Uniform.Census B16Ring B16Ring.Metric CentralRootBlock TwoLayerBoundaryCount
-open Exact.IntegerDifferenceClosure B15TenCore.PinEnvelope TrialCurrent
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.N26.Lower.Candidate Candidate.Response DiskCovering.Geometry.UnitDiskVoronoi
+open Caps.Residual.B16Caps.Fans Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Exact.Root.IntegerDifferenceClosure B15.K10.Core.Residual.B15TenCore.PinEnvelope DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent
 open scoped Classical BigOperators
 noncomputable section
 
@@ -27,11 +30,11 @@ private theorem pin_row (θ : Anchor → ℝ) (pins : ∀i,q T i=unitAt (θ i))
   have e := Int.le_ceil ((grid:ℚ)*b.pin.tangentError)
   have wr : (grid:ℝ)*(b.pin.width:ℝ)≤(⌈(grid:ℚ)*b.pin.width⌉:ℝ) := by exact_mod_cast w
   have er : (grid:ℝ)*(b.pin.tangentError:ℝ)≤(⌈(grid:ℚ)*b.pin.tangentError⌉:ℝ) := by exact_mod_cast e
-  have pp := B16Spatial.pinned s.packet T pins i
+  have pp := Spatial.Residual.B16Spatial.pinned s.packet T pins i
   rw [rowEval]
   fin_cases k <;>
     simp [Form.row,terms,pp,boundaryPoint,offset,b,
-      B15TenCore.Projection.Band.pin,B15TenCore.Projection.grid,grid,eps,tau] at h0 h1 h2 h3 h4 h5 wr er ⊢ <;>
+      B15.K10.Core.Residual.B15TenCore.Projection.Band.pin,B15.K10.Core.Residual.B15TenCore.Projection.grid,grid,eps,tau] at h0 h1 h2 h3 h4 h5 wr er ⊢ <;>
     linarith only [h0,h1,h2,h3,h4,h5,wr,er]
 
 private theorem pair_bound (cap : R≤workingUpper) (θ : Anchor → ℝ) (ord : PhysicalGaps θ)
@@ -88,29 +91,29 @@ private theorem edge_mem (bounds : s.edges.all (fun e => decide (e.2∈adjacentL
 private theorem support_row (θ : Anchor → ℝ) (e : EdgeIx) (k : Fin 48)
     (ok : (Form.dir e k).edgesOK s=true) :
     ((Form.dir e k).row s).value (fields s T θ)≤(((Form.dir e k).row s).bound:ℝ) := by
-  let a := B16Spatial.axes k
-  let A := B16Spatial.position s.packet T θ
+  let a := Spatial.Residual.B16Spatial.axes k
+  let A := Spatial.Residual.B16Spatial.position s.packet T θ
   let p := A (siteIx (s.edge e).1)
   let q := A (siteIx (s.edge e).2)
   have length_eq : length (vsub p q)=gap s T e := by
     let placed : RealizationOf D s.packet.faces := T
     have base := length_vsub_rotatePoint (gauge θ)
-      (B16Uniform.placement placed s.packet.packet (siteIx (s.edge e).1))
-      (B16Uniform.placement placed s.packet.packet (siteIx (s.edge e).2))
+      (Uniform.Residual.B16Uniform.placement placed s.packet.packet (siteIx (s.edge e).1))
+      (Uniform.Residual.B16Uniform.placement placed s.packet.packet (siteIx (s.edge e).2))
     change length (vsub p q)=_ at base
     rw [base]
     unfold gap
-    rw [B16Uniform.at_site placed s.packet.packet (s.edge e).1,
-      B16Uniform.at_site placed s.packet.packet (s.edge e).2]
+    rw [Uniform.Residual.B16Uniform.at_site placed s.packet.packet (s.edge e).1,
+      Uniform.Residual.B16Uniform.at_site placed s.packet.packet (s.edge e).2]
     exact length_vsub_swap _ _
   have estimate := (dot_le_length_mul a.point (vsub p q)).trans
-    (mul_le_mul_of_nonneg_right (B16Spatial.norm_bound a (Bool.and_eq_true_iff.mp ok).2)
+    (mul_le_mul_of_nonneg_right (Spatial.Residual.B16Spatial.norm_bound a (Bool.and_eq_true_iff.mp ok).2)
       (length_nonneg _))
   rw [length_eq] at estimate
   rw [rowEval]
   simp only [Form.row,terms,List.map_append,List.map_cons,List.map_nil,List.sum_append,List.sum_cons,
     List.sum_nil,field_x,field_y,field_d,Int.cast_neg,Int.cast_natCast,add_zero]
-  dsimp only [a,B16Spatial.Axis.point,p,q,A,dot,vsub] at estimate
+  dsimp only [a,Spatial.Residual.B16Spatial.Axis.point,p,q,A,dot,vsub] at estimate
   norm_num1
   nlinarith only [estimate]
 
@@ -181,7 +184,7 @@ theorem excludes (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=1
     have bb : (lowerAngle s.mat i:ℝ)≤phase θ i ∧ phase θ i≤(upperAngle s.mat i:ℝ) :=
       pin_band T cap ord pins i
     exact ⟨trig,abs_le.mpr ⟨by dsimp [offset]; linarith only [bb.1,l],by dsimp [offset]; linarith only [bb.2,h]⟩⟩
-  apply TrialCurrent.sound _ (fun _ => 1) s.weights paid (fields s T θ)
+  apply DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.sound _ (fun _ => 1) s.weights paid (fields s T θ)
   · simpa only [Nat.cast_one] using field_box s T cap θ bands edges
   intro j
   have good : s.rows[j].1.edgesOK s=true := List.all_eq_true.mp each _ (Array.getElem_mem_toList j.isLt)
@@ -189,7 +192,7 @@ theorem excludes (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=1
   generalize s.rows[j].1 = r at good ⊢
   cases r with
   | rod rod k =>
-    have existing := B16Spatial.row_valid s.packet T cap ord pins (.rod rod (B16Spatial.axes k)) good
+    have existing := Spatial.Residual.B16Spatial.row_valid s.packet T cap ord pins (.rod rod (Spatial.Residual.B16Spatial.axes k)) good
     simpa only [Form.row,rowEval,List.map_map,Function.comp_def,field_lift] using existing
   | pin k i => exact pin_row s T θ pins bands k i
   | pair i j => exact phase_rows s T cap θ ord pins i j
@@ -209,4 +212,4 @@ theorem excludes (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=1
       (fun f h => of_decide_eq_true (List.all_eq_true.mp shape f h)) θ v good
 
 end
-end DiskCovering.N26.Residual.B16NineStars
+end DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars

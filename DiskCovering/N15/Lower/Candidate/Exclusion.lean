@@ -1,16 +1,17 @@
 module
 
 public import DiskCovering.N15.Lower.Candidate.KKTIsolation
-public import DiskCovering.N15.Lower.Forest.Replay
+public import DiskCovering.N15.Lower.Residual.Replay
 meta import DiskCovering.N15.Lower.Candidate.KKTIsolation
-meta import DiskCovering.N15.Lower.Forest.Replay
+meta import DiskCovering.N15.Lower.Residual.Replay
 
 @[expose] public section
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
+open Geometry.Basic (sqNorm)
 
 open scoped BigOperators
-open Forest UnitDiskVoronoi
+open Residual.Forest Residual.ActualData.Forest Geometry.UnitDiskVoronoi
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -95,7 +96,7 @@ premise. The only root premise is that z is the specified actual 148-root.
 Existence of that root is a separate upstream obligation. -/
 theorem candidate_excludes (z : Root.Vector) (hz : Root.RootSpec z)
     {u : Nat → ℝ} {p : Nat → Point} {r : ℝ}
-    (hreal : Forest.Realizes candidateCase u p r)
+    (hreal : Residual.Forest.Realizes candidateCase u p r)
     (hr : r < Real.sqrt (z 76)) : False := by
   have hreal' := hreal
   obtain ⟨hzero,hM,hanchors,hrods,hr0,hrU⟩ := hreal
@@ -122,7 +123,7 @@ theorem candidate_excludes (z : Root.Vector) (hz : Root.RootSpec z)
   have hreference (a : Fin 10) : sqNorm (Root.node z (a.val+1)) = 1 := by
     have h := Root.anchors_unit z hz ⟨a.val+1,by omega⟩
     simpa [Root.anchor,sqDist,sqNorm] using h
-  have hball := Forest.candidate_localizes hreal'
+  have hball := Residual.Forest.candidate_localizes hreal'
     (fun a : Fin 10 => Root.node z (a.val+1))
     (actual_reference_contains z hz) hreference
   have hballActive :
@@ -149,4 +150,4 @@ theorem candidate_excludes (z : Root.Vector) (hz : Root.RootSpec z)
   rw [he] at hb
   exact (not_lt_of_ge hb) hr2
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

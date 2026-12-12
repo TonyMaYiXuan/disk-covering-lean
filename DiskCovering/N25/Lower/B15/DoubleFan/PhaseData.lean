@@ -5,7 +5,7 @@ public import DiskCovering.N25.Lower.B15.DoubleFan.PhaseGram
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.DoubleFan
+namespace DiskCovering.N25.Lower.B15.DoubleFan
 
 private def cell (t lo hi sl sh cl ch lower k c s h : ℤ) : PhasePair :=
   ⟨⟨(t : ℚ)/10^9, ⟨(sl : ℚ)/10^12,(sh : ℚ)/10^12⟩, ⟨(cl : ℚ)/10^12,(ch : ℚ)/10^12⟩⟩,
@@ -1412,7 +1412,7 @@ def partition (k : Fin 12) : PhaseGram.Tree :=
   (partitions[k.val]?).getD (.leaf [])
 
 def sliceCheck (k : Fin 12) : Bool :=
-  let A := FiniteTable.materialize (PhaseGram.matrix pair (phasePair k))
+  let A := Exact.Certificate.FiniteTable.materialize (PhaseGram.matrix pair (phasePair k))
   PhaseGram.Tree.check A.get PhaseGram.initial 31 (partition k)
 
 def spanPrices : Array (PhaseGram.Prices × PhaseGram.Prices) := #[
@@ -1532,10 +1532,10 @@ def spanCheck (e : Fin 105) : Bool :=
 
 def canonicalCheck (k : Fin 12) : Bool :=
   let c := certificate k
-  RationalHarmonicCertificate.check c && ((List.finRange 105).all (fun e =>
+  Energy.Harmonic.RationalHarmonicCertificate.check c && ((List.finRange 105).all (fun e =>
     (phasePair k e).check (c.coefficients e) &&
     decide ((phasePair k e).lower ≤ lowerSpan e ∧ upperSpan e ≤ (phasePair k e).upper)) && sliceCheck k)
 
 attribute [irreducible] phaseRows partitions spanPrices
 
-end DiskCovering.N25.B15.DoubleFan
+end DiskCovering.N25.Lower.B15.DoubleFan

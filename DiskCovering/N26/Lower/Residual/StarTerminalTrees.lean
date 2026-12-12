@@ -4,9 +4,9 @@ public import DiskCovering.N26.Lower.Residual.StarTerminalCells
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Terminal
+namespace DiskCovering.N26.Lower.Residual.Star.Terminal
 
-open _root_.DiskCovering.Interval Envelope Six GroupCircle
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six DiskCovering.N26.Lower.Residual.Star.GroupCircle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -37,7 +37,7 @@ theorem Tariff.scan_sound (r : Tariff) (good : r.good) {t : Bounds} {v : ℚ} (f
 
 def Tariff.verifyTrees (r : Tariff) (owners : Table) : Table → ℚ → ℚ → Bool
   | .leaf w,l,h =>
-    (decide (2+r.base.hi<l) || Six.starCheck r.base.β r.base.γ r.base.lo r.base.hi ⟨l,h⟩ (w/100000)) &&
+    (decide (2+r.base.hi<l) || DiskCovering.N26.Lower.Residual.Star.Six.starCheck r.base.β r.base.γ r.base.lo r.base.hi ⟨l,h⟩ (w/100000)) &&
       r.scan ⟨l,h⟩ (w/100000) owners (326/100) (427/100)
   | .split a b,l,h =>
     r.verifyTrees owners a l ((l+h)/2) && r.verifyTrees owners b ((l+h)/2) h
@@ -54,22 +54,22 @@ theorem Tariff.verifyTrees_sound (r : Tariff) (good : r.good) (owners : Table)
     rcases Bool.or_eq_true_iff.mp st with far|tree
     · have bad : 2+(r.base.hi:ℝ)<(l:ℝ) := by exact_mod_cast of_decide_eq_true far
       linarith only [(s.bridge hn).2,(abs_le.mp s.projected).2,hx.2,ht.1,bad]
-    · rw [Row.star,ite_eq_left hn]
-      exact Six.starCheck_sound good.1.2.2.2.1.le good.1.1 tree s.toAssociation ht hx hn
+    · rw [Six.Row.star,ite_eq_left hn]
+      exact DiskCovering.N26.Lower.Residual.Star.Six.starCheck_sound good.1.2.2.2.1.le good.1.1 tree s.toAssociation ht hx hn
   | split a b ia ib =>
     obtain ⟨left,right⟩ := Bool.and_eq_true_iff.mp ok
     by_cases c : s.T≤(((l+h)/2:ℚ):ℝ)
     · exact ia left ⟨ht.1,c⟩
     · exact ib right ⟨le_of_not_ge c,ht.2⟩
 
-def Tariff.verify (r : Tariff) (o s : CompactData.Payload) : Bool :=
+def Tariff.verify (r : Tariff) (o s : Exact.Certificate.CompactStream.Payload) : Bool :=
   decide r.good && r.base.unusedCheck &&
-  match CompactData.parse o (readTable 22),CompactData.parse s (readTable 22) with
+  match Exact.Certificate.CompactStream.parse o (readTable 22),Exact.Certificate.CompactStream.parse s (readTable 22) with
   | some owners,some shells =>
     r.wideTree owners (326/100) (427/100) && r.verifyTrees owners shells (126/100) (427/100)
   | _,_ => false
 
-theorem Tariff.verified (r : Tariff) {o s : CompactData.Payload} (ok : r.verify o s=true) :
+theorem Tariff.verified (r : Tariff) {o s : Exact.Certificate.CompactStream.Payload} (ok : r.verify o s=true) :
     r.good ∧ (∀ O : ℝ,O∈Set.Icc (326/100:ℝ) (427/100) → r.base.owner O≤(r.base.unused:ℝ)) ∧
     ∀ a : Position,a.X∈Set.Icc (r.base.lo:ℝ) (r.base.hi:ℝ) → r.cost a≤(r.cap a:ℝ) := by
   simp only [Tariff.verify,Bool.and_eq_true,decide_eq_true_eq] at ok
@@ -81,10 +81,10 @@ theorem Tariff.verified (r : Tariff) {o s : CompactData.Payload} (ok : r.verify 
     obtain ⟨pos,lim⟩ := of_decide_eq_true ck
     exact (r.base.owner_sound hp.1 pos hx).trans (by exact_mod_cast lim)
   · intro a hx
-    cases wo : CompactData.parse o (readTable 22) with
+    cases wo : Exact.Certificate.CompactStream.parse o (readTable 22) with
     | none => simp [wo] at tree
     | some owners =>
-      cases ws : CompactData.parse s (readTable 22) with
+      cases ws : Exact.Certificate.CompactStream.parse s (readTable 22) with
       | none => simp [wo,ws] at tree
       | some shells =>
         have v : r.wideTree owners (326/100) (427/100)=true ∧
@@ -99,10 +99,10 @@ def Tariff.ceiling {k : ℕ} (r : Tariff) (a b : Fin k → Bool) (mid : Fin k) :
   10*r.base.unused+(∑ i,(r.limitAt a b mid i false+r.limitAt a b mid i true))/2
 
 def Tariff.gap {k : ℕ} (r : Tariff) (a b : Fin k → Bool) (mid : Fin k) : Prop :=
-  r.ceiling a b mid<Row.piLo*(r.base.total+r.group)
+  r.ceiling a b mid<Six.Row.piLo*(r.base.total+r.group)
 
 instance {k : ℕ} (r : Tariff) (a b : Fin k → Bool) (mid : Fin k) : Decidable (r.gap a b mid) := by
   unfold Tariff.gap; infer_instance
 
 end
-end DiskCovering.N26.Residual.Star.Terminal
+end DiskCovering.N26.Lower.Residual.Star.Terminal

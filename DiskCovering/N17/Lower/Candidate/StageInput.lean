@@ -9,9 +9,9 @@ meta import DiskCovering.N17.Lower.Candidate.StageCertificate
 SHA256: 66d4b39d56eeb3922fc26c715c2f0b9b55dc673d2ecab10cf1c2ba66b3937377
 No claim here is assumed true; Stages.lean consumes its actual proof. -/
 
-namespace DiskCovering.N17.Candidate.Stages.Input
+namespace DiskCovering.N17.Lower.Candidate.Stages.Input
 
-open DiskCovering.Interval
+open Exact.Interval
 set_option maxRecDepth 8192
 
 def phase0 (i : Fin 12) : Bounds :=
@@ -212,7 +212,7 @@ theorem last_upper : claim 25 = ⟨none,true,(state3.phase 11).hi⟩ := by nativ
 theorem last_centered : ∀ i, state3.centered i = state2.centered i := by native_decide
 
 theorem final_phase_binding : ∀ i : Fin 11,
-    (state3.phase i.succ).lo = (Localization.actual i).lo ∧
-    (state3.phase i.succ).hi = (Localization.actual i).hi := by native_decide
+    (state3.phase i.succ).lo = (DiskCovering.N17.Lower.Candidate.Localization.actual i).lo ∧
+    (state3.phase i.succ).hi = (DiskCovering.N17.Lower.Candidate.Localization.actual i).hi := by native_decide
 
-end DiskCovering.N17.Candidate.Stages.Input
+end DiskCovering.N17.Lower.Candidate.Stages.Input

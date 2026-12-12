@@ -4,7 +4,8 @@ public import DiskCovering.N24.Lower.Candidate.Response
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
+open Energy.Graph (scalarDivergence)
 open scoped BigOperators
 noncomputable section
 
@@ -22,8 +23,8 @@ theorem flux_linear (f g : Vertex → ℝ) (a b : ℝ) (v : Vertex) :
   split_ifs <;> ring
 
 theorem flux_laplacian (f : Vertex → ℝ) (v : Vertex) :
-    flux f v = ∑ u, DirichletResponse.laplacian edges criticalWeight v u*f u := by
-  rw [DirichletResponse.laplacian_action]
+    flux f v = ∑ u, Energy.Harmonic.DirichletResponse.laplacian edges criticalWeight v u*f u := by
+  rw [Energy.Harmonic.DirichletResponse.laplacian_action]
   simp only [flux,scalarDivergence,←Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro e _
@@ -50,14 +51,14 @@ theorem strict_comparison (f : Vertex → ℝ) (ha : ∀ a : Anchor, f (Fin.cast
     exact False.elim ((not_lt_of_ge (flux_nonnegative_at_max f _ h)) (hf i))
   exact aux j hmax
 
-def responseColumn (a : Anchor) (v : Vertex) : ℝ := DirichletResponse.fullResponse exactResponse v a
+def responseColumn (a : Anchor) (v : Vertex) : ℝ := Energy.Harmonic.DirichletResponse.fullResponse exactResponse v a
 
 theorem exact_flux (a : Anchor) (i : Fin 43) : flux (responseColumn a) (Fin.natAdd 15 i) = 0 := by
   rw [flux_laplacian,Fin.sum_univ_add]
   have eq := congrFun (congrFun response_equation i) a
   dsimp [Matrix.mul_apply] at eq
-  simpa [responseColumn,DirichletResponse.fullResponse,DirichletResponse.freeLaplacian,
-    DirichletResponse.boundaryBlock,Matrix.mul_apply,mul_ite,add_comm] using eq
+  simpa [responseColumn,Energy.Harmonic.DirichletResponse.fullResponse,Energy.Harmonic.DirichletResponse.freeLaplacian,
+    Energy.Harmonic.DirichletResponse.boundaryBlock,Matrix.mul_apply,mul_ite,add_comm] using eq
 
 /-- A rational barrier, a high-precision proposed response and small source
 residuals yield certified entry errors for the exact harmonic lift. -/
@@ -81,4 +82,4 @@ theorem response_error (a : Anchor) (proposed barrier : Vertex → ℝ) (ε : �
   exact abs_le.mpr ⟨by linarith [single (-1) (Or.inr rfl)],by linarith [single 1 (Or.inl rfl)]⟩
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

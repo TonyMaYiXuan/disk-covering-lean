@@ -9,10 +9,13 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteLinkLists
 from the previously proved connected actual neighbor link, not from a
 normal-form or disk-topology assumption. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Rod (orient)
+open Geometry.Basic (cross length vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 open scoped Classical
-open UnitDiskVoronoi FiniteLinkEuler
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -108,8 +111,8 @@ theorem inner_link_cycle (v : Vertex P)
     (hv : v ∉ P.diagram.toPreparedCover.boundaryOwners) :
     ∃ xs : List (Neighbor P v), xs.Nodup ∧ 3 ≤ xs.length ∧
       (∀ x, x ∈ xs) ∧ ∀ x y, (link P v).Adj x y ↔
-        s(x,y) ∈ (FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2)) :=
-  FiniteLinkOrder.exists_ordered_cycle_of_degree_two (link P v)
+        s(x,y) ∈ (Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2)) :=
+  Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_cycle_of_degree_two (link P v)
     (link_connected P v) (inner_link_degree P v hv)
 
 theorem inner_degree_ge_three (v : Vertex P)
@@ -213,4 +216,4 @@ theorem degree_three_cyclic_orientation (v : Vertex P)
   exact ⟨hbcpos, by nlinarith⟩
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

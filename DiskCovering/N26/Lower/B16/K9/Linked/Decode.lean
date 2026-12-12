@@ -4,8 +4,8 @@ public import DiskCovering.N26.Lower.B16.K9.Linked.Exclusion
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineLinked
-open B16Nine B16Nine.WindingLinear CompactData
+namespace DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear Exact.Certificate.CompactStream
 
 def constraintOf (kind a : Nat) : Option Constraint :=
   let neg := a.testBit 0
@@ -48,4 +48,4 @@ theorem Series.accepted (b : Series) {e : Entry} (mem : e∈entries b.data) : e.
     have pass : es.all Entry.checked=true := (Bool.and_eq_true_iff.mp (by simpa only [checkData,out] using ok)).2
     exact List.all_eq_true.mp pass _ (by simpa [entries,out] using mem)
 
-end DiskCovering.N26.Residual.B16NineLinked
+end DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked

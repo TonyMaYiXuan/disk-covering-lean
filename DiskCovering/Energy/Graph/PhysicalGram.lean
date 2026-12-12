@@ -4,9 +4,9 @@ public import DiskCovering.Energy.Graph.IntegerGram
 
 @[expose] public section
 
-namespace DiskCovering.Physical
+namespace DiskCovering.Energy.Graph.Physical
 
-open IntegerGram
+open DiskCovering.Energy.Graph.IntegerGram
 
 abbrev Edge (n : Nat) := Fin n × Fin n
 abbrev Rod (n : Nat) := Edge n × Nat
@@ -45,4 +45,4 @@ def System.form {n : Nat} (s : System n) : Form (n+n) :=
     (scale (-(s.anchorPrice : Int)) (s.anchors.flatMap turn) ++
      scale (s.shellPrice : Int) (s.shell.flatMap turn))
 
-end DiskCovering.Physical
+end DiskCovering.Energy.Graph.Physical

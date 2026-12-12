@@ -17,9 +17,11 @@ cycle, planar annulus classification, or fixed disk count is assumed.
 
 The finite endpoint argument takes the numerical caps as parameters.
 -/
-namespace DiskCovering.BoundaryPathSpan
+namespace DiskCovering.Geometry.Radial.BoundaryPathSpan
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators
 noncomputable section
 
@@ -118,6 +120,8 @@ theorem walk_length (hc : covers n c ρ) {i j : Fin n}
         ring
 
 namespace BoundaryCycle
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 variable (D : UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle c)
 
@@ -235,14 +239,14 @@ theorem balanced_path_impossible (hc : covers n c ρ)
   have hbAngle : 2*Real.pi-G ≤ (M : ℝ)*(2*Real.pi*A) :=
     hb.trans (mul_le_mul_of_nonneg_right hbR hcap0)
   have hG : θ ≤ G ∧ G ≤ 2*Real.pi-θ := by constructor <;> linarith
-  have hleft : anchor D i s = PolarChordDistance.polarPoint 1 (phase D a) := by
-    simp [anchor,phase,a,boundaryPoint,PolarChordDistance.polarPoint]
-  have hright : anchor D j t = PolarChordDistance.polarPoint 1 (phase D b) := by
-    simp [anchor,phase,b,boundaryPoint,PolarChordDistance.polarPoint]
+  have hleft : anchor D i s = Wheel.PolarChordDistance.polarPoint 1 (phase D a) := by
+    simp [anchor,phase,a,boundaryPoint,Wheel.PolarChordDistance.polarPoint]
+  have hright : anchor D j t = Wheel.PolarChordDistance.polarPoint 1 (phase D b) := by
+    simp [anchor,phase,b,boundaryPoint,Wheel.PolarChordDistance.polarPoint]
   let q := ((ℓ : ℝ)+1)*U
   have hU : 0 ≤ U := hc.1.trans hρ
   have hfar : 4*q^2 < sqDist (anchor D i s) (anchor D j t) := by
-    apply PolarChordDistance.sqDist_gt_of_radial_sum
+    apply Wheel.PolarChordDistance.sqDist_gt_of_radial_sum
       (R := 1) (S := 1) (H := 1) (eta := G) (angleMin := θ)
       hleft hright rfl (by dsimp [q]; positivity) (by norm_num) (by norm_num)
       hθ0 hθπ hG
@@ -287,4 +291,4 @@ theorem owner_path_span (hc : covers n c ρ)
 
 end BoundaryCycle
 end
-end DiskCovering.BoundaryPathSpan
+end DiskCovering.Geometry.Radial.BoundaryPathSpan

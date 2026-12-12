@@ -13,11 +13,14 @@ meta import DiskCovering.N24.Lower.B14.M23Ledger
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.Central
-open UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier CentralRootBlock CentralPatchBoundary
-open InteriorVoronoiDegree VoronoiStarBudget
+namespace DiskCovering.N24.Lower.B13.Central
+open DiskCovering.N24.Lower.Minimality (comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 def capacityMatches (k t : Fin 10) (i : Fin 68) : Bool :=
-  let row := Minimality.SupportPrices.capacityRow i
+  let row := Minimality.TangentData.SupportPrices.capacityRow i
   decide (13 ≤ row.B ∧ row.shells = k.val ∧ row.groups = t.val)
 
 def capacityRequired (k t : Fin 10) : Bool :=
@@ -30,8 +33,8 @@ private theorem capacity_checked :
 
 private theorem capacity_table : ∀ k : Fin 10,∀ t : Fin 10,0<t.val → t.val≤k.val →
       (k.val=7 ∨ k.val=8 ∨ (k.val=9 ∧ t.val≤7)) →
-      ∃ i : Fin 68, 13≤(Minimality.SupportPrices.capacityRow i).B ∧
-        (Minimality.SupportPrices.capacityRow i).shells=k.val ∧ (Minimality.SupportPrices.capacityRow i).groups=t.val := by
+      ∃ i : Fin 68, 13≤(Minimality.TangentData.SupportPrices.capacityRow i).B ∧
+        (Minimality.TangentData.SupportPrices.capacityRow i).shells=k.val ∧ (Minimality.TangentData.SupportPrices.capacityRow i).groups=t.val := by
   intro k t pos le shape
   have outer := List.all_eq_true.mp capacity_checked k (List.mem_finRange k)
   have entry := List.all_eq_true.mp outer t (List.mem_finRange t)
@@ -53,7 +56,7 @@ structure Patch where
   rim : Data D.center (originalBlock root)
   seven : 7≤rim.size
   ten : rim.size≤10
-  winding : (∑ i : Fin rim.size,SignedAngle.turn (D.center (rim.vertex i))
+  winding : (∑ i : Fin rim.size,DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (rim.vertex i))
     (D.center (rim.vertex (finRotate rim.size i)))) = 1
 
 theorem patch (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) : Nonempty (Patch D) := by
@@ -63,7 +66,7 @@ theorem patch (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) : Nonempty
   let root : InteriorVertex D.center := ⟨j,(Finset.mem_sdiff.mp hj).1⟩
   have nr : root.val∉shellSites D.center := (Finset.mem_sdiff.mp hj).2
   let C:=cutData root cell (deep_bypass D.normalizedCover)
-  have seven := B14.seven_rim D.center D.covering C hr
+  have seven := DiskCovering.N24.Lower.B14.seven_rim D.center D.covering C hr
   change 7≤(originalBlock root ∩ shellSites D.center).card at seven
   have less : (originalBlock root ∩ shellSites D.center).card < (originalBlock root).card := by
     apply Finset.card_lt_card
@@ -71,14 +74,14 @@ theorem patch (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) : Nonempty
     intro e
     exact nr (Finset.mem_inter.mp (show root.val∈originalBlock root∩shellSites D.center by
       rw [e]; exact origin_mem root)).2
-  have size := D.boundary_add_interior
+  have size := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at size
   have imax:=Finset.card_le_card (originalBlock_subset root)
   have all := all_deep_in_originalBlock D.normalizedCover D.prepared.private_points root (by omega)
   let S := of_normalizedCover D.normalizedCover root nr all (by omega)
   have hs := S.size_eq_shell_card
   refine ⟨⟨root,cell,nr,all,S,by omega,by omega,?_⟩⟩
-  apply VoronoiPatchWinding.central_boundary_turn_one D.normalizedCover D.rho_half D.boundary
+  apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding.central_boundary_turn_one D.normalizedCover D.rho_half D.boundary
     (originalBlock_subset root) S
   intro f hf i hi
   by_cases ho : i∈unitBoundaryCells D.center
@@ -86,24 +89,24 @@ theorem patch (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) : Nonempty
   by_cases sh : i∈shellSites D.center
   · linarith [shell_far D.covering sh]
   have hd := all (show i∈deepSites D.center from Finset.mem_sdiff.mpr ⟨mem_interiorSites.mpr ho,sh⟩)
-  exact False.elim ((Finset.mem_filter.mp hf).2 (CentralPatchLink.deep_face_subset D.normalizedCover root hd sh f hi))
+  exact False.elim ((Finset.mem_filter.mp hf).2 (DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover root hd sh f hi))
 
 def fives := (interiorSites D.center).filter (fun v => (neighbors D.center v).card=5)
 def sevens := (interiorSites D.center).filter (fun v => (neighbors D.center v).card=7)
 
 theorem five_card (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) : (fives D).card≤2 :=
-  MultiStar.at_most_two D hu hb hm _ (fun _ hv => mem_interiorSites.mp (Finset.mem_filter.mp hv).1)
+  DiskCovering.N24.Lower.B13.MultiStar.at_most_two D hu hb hm _ (fun _ hv => mem_interiorSites.mp (Finset.mem_filter.mp hv).1)
     (fun _ hv => (Finset.mem_filter.mp hv).2)
 
 theorem degree_sum (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     (∑ i∈interiorSites D.center,(neighbors D.center i).card)+(fives D).card=66+(sevens D).card := by
   let I := interiorSites D.center
-  have size := D.boundary_add_interior
+  have size := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+I.card=D.m at size
   have ic : I.card=11 := by omega
   have eqn (i) (hi : i∈I) : (neighbors D.center i).card + (if (neighbors D.center i).card=5 then 1 else 0) =
       6 + (if (neighbors D.center i).card=7 then 1 else 0) := by
-    have H := Degree.range D hu hb hm i (mem_interiorSites.mp hi)
+    have H := DiskCovering.N24.Lower.B13.Degree.range D hu hb hm i (mem_interiorSites.mp hi)
     split_ifs <;> omega
   have H := Finset.sum_congr (s₁:=I) rfl eqn
   simp only [Finset.sum_add_distrib,←Finset.sum_filter,Finset.sum_const,nsmul_eq_mul,mul_one,ic] at H
@@ -115,7 +118,7 @@ theorem outer_injective (hu : R≤comparisonRadius) (hb : D.B=13) :
   by_contra ij
   obtain ⟨t,a,b,c⟩ := B14.M23Ear.collision D (B14.M23Ledger.ends D) ij he
   let F := B14.M23Ledger.outer D t
-  obtain ⟨v,hv,hn⟩ := OuterEdges.face_has_nonowner D hu hb F
+  obtain ⟨v,hv,hn⟩ := DiskCovering.N24.Lower.B13.OuterEdges.face_has_nonowner D hu hb F
   have xy := (B14.M23Ledger.distinct D t).1
   have yz := (B14.M23Ledger.distinct D (D.boundary.next t)).1
   have xz := (D.owner_injective.ne (D.boundary.next_next_ne_self (by omega : 3≤D.B) t)).symm
@@ -190,7 +193,7 @@ theorem incidence (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (C : P
     ext f; simp only [J,Finset.mem_union,Finset.mem_sdiff,Finset.mem_univ,true_and,iff_true]; tauto
   have ce : E.card=13 := by simp [E,Finset.card_image_of_injective _ (outer_injective D hu hb),hb]
   have ci : I.card=C.rim.size := by simp [I,Finset.card_image_of_injective _ (B14.M23Ledger.rim_inj D C.rim (originalBlock_subset _))]
-  have euler := BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  have euler := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   change (voronoiFaces D.center).card + D.B + 2=2*D.m at euler
   have tot : Fintype.card (VoronoiFace D.center)=33 := by rw [Fintype.card_coe]; omega
   have size := congrArg Finset.card all
@@ -265,15 +268,15 @@ theorem all_interior (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (C 
   have comp : N\I=N∩unitBoundaryCells D.center := by
     ext i
     simp only [I,Finset.mem_sdiff,Finset.mem_inter,mem_interiorSites,not_not]
-  have howner:=OuterEdges.owner_neighbors D hu hb j
-  have hdeg := (Degree.range D hu hb hm j (mem_interiorSites.mp hj)).1
+  have howner:=DiskCovering.N24.Lower.B13.OuterEdges.owner_neighbors D hu hb j
+  have hdeg := (DiskCovering.N24.Lower.B13.Degree.range D hu hb hm j (mem_interiorSites.mp hj)).1
   have parts := Finset.card_sdiff_add_card_inter N I
   rw [comp,hca] at parts
   have atLeast : 2≤A.card := by
     change (N∩unitBoundaryCells D.center).card≤3 at howner
     change 5≤N.card at hdeg
     omega
-  have size := D.boundary_add_interior
+  have size := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at size
   have nine:=(nine_shells D hu hb hm C).1
   have shell:=C.rim.size_eq_shell_card
@@ -285,7 +288,7 @@ theorem all_interior (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (C 
     exact (Finset.mem_inter.mp (show C.root.val∈originalBlock C.root∩shellSites D.center by
       rw [e]; exact origin_mem _)).2
   apply (mem_originalBlock C.root v).mpr
-  apply RootBlock.mem_of_card_add_degree (adj D.center) (fun w hw=>hw.1 rfl) (adj_symm D.center)
+  apply Combinatorics.RootBlock.mem_of_card_add_degree (adj D.center) (fun w hw=>hw.1 rfl) (adj_symm D.center)
   rw [interior_vertex_card,←originalBlock_card]
   change (interiorSites D.center).card < (originalBlock C.root).card + A.card
   omega
@@ -294,10 +297,10 @@ theorem all_interior (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (C 
 nine shell labels, two deep labels and eleven original triangles. -/
 theorem dimensions (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (C : Patch D) :
     (shellSites D.center).card=9 ∧ (deepSites D.center).card=2 ∧
-      (CentralPatchEuler.faceSets D.center (originalBlock C.root)).card=11 := by
+      (DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (originalBlock C.root)).card=11 := by
   have eq:=all_interior D hu hb hm C
   have nine:=(nine_shells D hu hb hm C).1
-  have hI:=D.boundary_add_interior
+  have hI:=(Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at hI
   have card : (originalBlock C.root).card=11 := by rw [eq]; omega
   have hS:=C.rim.size_eq_shell_card
@@ -306,8 +309,8 @@ theorem dimensions (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (C : 
     rw [eq, Finset.inter_eq_right.mpr shellSubset]
   rw [inter] at hS
   have hD:=shell_card_add_deep_card D.center
-  have hF:=CentralPatchEuler.face_count D.normalizedCover C.root C.deep C.allDeep (by omega) C.rim
+  have hF:=DiskCovering.Geometry.CentralPatch.CentralPatchEuler.face_count D.normalizedCover C.root C.deep C.allDeep (by omega) C.rim
   exact ⟨by omega,by omega,by omega⟩
 
 end
-end DiskCovering.N24.B13.Central
+end DiskCovering.N24.Lower.B13.Central

@@ -5,11 +5,11 @@ meta import DiskCovering.N21.Lower.Classification.SixDisk.Checks
 
 @[expose] public section
 
-namespace DiskCovering.N21.SixDisk.Actual
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Actual
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem block1_check : Checks.blockCheck 1 = true := by
+theorem block1_check : DiskCovering.N21.Lower.Classification.SixDisk.Checks.blockCheck 1 = true := by
   native_decide
 
-end DiskCovering.N21.SixDisk.Actual
+end DiskCovering.N21.Lower.Classification.SixDisk.Actual

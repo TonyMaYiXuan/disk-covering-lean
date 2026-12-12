@@ -9,9 +9,9 @@ the complete actual labelled core.  The 36-core orbit theorem remains an
 independent actual geometric theorem; the supplementary finite entrance
 avoids changing the whole annulus solely to choose its representative. -/
 
-namespace DiskCovering.N20.Classification
+namespace DiskCovering.N20.Lower.Classification
 
-open UnitDiskVoronoi LiteralTransport NormalForms
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.LiteralTransport DiskCovering.N20.Lower.Classification.NormalForms
 noncomputable section
 
 structure ActualLabelledPresentation {R : ℝ} (D : Data R) where
@@ -25,11 +25,11 @@ structure ActualLabelledPresentation {R : ℝ} (D : Data R) where
   owners : Fin (dimension+1) ≃ Fin (dimension+1)
   reflected : Bool
   owner_binding : ∀ i,
-    (labels (D.cycle.owner (Actual.ownerIndex D actual_boundary i))).val=(owners i).val
+    (labels (D.cycle.owner (LiteralTransport.Actual.ownerIndex D actual_boundary i))).val=(owners i).val
   cycle_binding : ∀ i,if reflected then
     owners (finRotate (dimension+1) i)=(finRotate (dimension+1)).symm (owners i)
     else owners (finRotate (dimension+1) i)=finRotate (dimension+1) (owners i)
-  all_faces : ActualModel.faces D labels=
+  all_faces : NormalForms.ActualModel.faces D labels=
     model (dimension+1) (CoreData.actual branch).circle parameter
 
 namespace ActualLabelledPresentation
@@ -44,7 +44,7 @@ theorem twenty : D.prepared.m=20 := by
 /-- Every remaining continuous, finite-filter and transport obligation is
 discharged from the original complete face identity. -/
 theorem toCensusOutput {D : Data radius} (P : ActualLabelledPresentation D) :
-    Nonempty (ProofInterface.CensusOutput D) := by
+    Nonempty (DiskCovering.N20.Lower.Classification.ProofInterface.CensusOutput D) := by
   apply censusOutput_of_labelled_actual_model D P.twenty P.actual_boundary
     P.branch P.parameter P.presented P.branch_boundary
     P.labels P.owners P.reflected P.owner_binding P.cycle_binding
@@ -53,4 +53,4 @@ theorem toCensusOutput {D : Data radius} (P : ActualLabelledPresentation D) :
 
 end ActualLabelledPresentation
 end
-end DiskCovering.N20.Classification
+end DiskCovering.N20.Lower.Classification

@@ -10,9 +10,10 @@ public import DiskCovering.Geometry.Rod.CyclicBoundaryFrame
 map of the at most eleven central labels. Checking a placement only compares
 the light original-face labels. -/
 
-namespace DiskCovering.N25.Classification.B14Route
+namespace DiskCovering.N25.Lower.Classification.B14Route
+open DiskCovering.Geometry.Rod (orient orient_cyclic)
 
-open UnitDiskVoronoi B14FullDiagram B14AnnularForm B14ShapeTransport BoundaryPhase
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N25.Lower.Classification.B14FullDiagram DiskCovering.N25.Lower.Classification.B14AnnularForm DiskCovering.N25.Lower.Classification.B14ShapeTransport DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase
 open scoped BigOperators
 
 abbrev I := Fin 14
@@ -106,7 +107,7 @@ theorem inject_site {a b : Nat} (ha : 14≤a ∧ a<39) (hb : 14≤b ∧ b<39)
     (eq : site A hk a=site A hk b) : a=b := by
   have notOuter (i : I) (j : Fin (k+d)) : C.boundary.owner (A.index i)≠A.core j := by
     intro h
-    exact (TwoLayerBoundaryCount.mem_interiorSites.mp (A.interior j)) (h ▸ C.boundary.owner_boundary _)
+    exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (A.interior j)) (h ▸ C.boundary.owner_boundary _)
   by_cases x : a<28
   · let i : I := ⟨a-14,by omega⟩
     have ea : a=14+i.val := by dsimp [i]; omega
@@ -141,13 +142,13 @@ theorem on_band (t : Tri) (ht : t∈bandList A.g) : physical A hk t := by
   obtain ⟨j,_,hh⟩ := List.mem_flatMap.mp ht
   rcases List.mem_append.mp hh with h | h
   · obtain ⟨n,hn,rfl⟩ := List.mem_map.mp h
-    have v : 28+j.val=28+(GeneralCentralCore.shellVertex (d:=d) j).val := rfl
+    have v : 28+j.val=28+(DiskCovering.N25.Lower.Classification.GeneralCentralCore.shellVertex (d:=d) j).val := rfl
     dsimp only [physical,Prod.fst,Prod.snd]
     rw [site_outer,site_outer,v,site_core]
     exact A.fan j n (List.mem_range.mp hn)
   · obtain rfl := List.mem_singleton.mp h
-    have a : 28+j.val=28+(GeneralCentralCore.shellVertex (d:=d) j).val := rfl
-    have b : 28+(finRotate k j).val=28+(GeneralCentralCore.shellVertex (d:=d) (finRotate k j)).val := rfl
+    have a : 28+j.val=28+(DiskCovering.N25.Lower.Classification.GeneralCentralCore.shellVertex (d:=d) j).val := rfl
+    have b : 28+(finRotate k j).val=28+(DiskCovering.N25.Lower.Classification.GeneralCentralCore.shellVertex (d:=d) (finRotate k j)).val := rfl
     dsimp only [physical,Prod.fst,Prod.snd]
     rw [site_outer,a,b,site_core,site_core]
     exact A.guard j
@@ -185,7 +186,7 @@ theorem central_face (t : Tri) (validT : valid t=true) (ok : common A.graph t=tr
   have edge := (A.adj i j).mp ij
   have commonPoint (x : Fin (k+d)) (jx : A.graph j x=true) (xi : A.graph x i=true) :
       ({A.core i,A.core j,A.core x}:Finset (Fin C.m))∈voronoiFaces C.center :=
-    VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points edge
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points edge
       ((A.adj j x).mp jx) ((A.adj x i).mp xi)
   have base : (triSet (a,b,c)).image (site A hk)={A.core i,A.core j,A.core l} := by
     simp only [triSet,Finset.image_insert,Finset.image_singleton,ia,jb,lc,site_core]
@@ -253,7 +254,7 @@ theorem nodup_transfer {α β γ : Type*} (xs : List α) (f : α → β) (g : α
 
 include hk in
 def realize (m : Map) (s : Shape) (hit : Fits A.g A.graph m s) :
-    B14ShapeTransport.Original C s := by
+    DiskCovering.N25.Lower.Classification.B14ShapeTransport.Original C s := by
   let lab := fun v:V=>site A hk (m.vertex v)
   have imageEq (t : Triangle) :
       faceSites C lab t=(triSet (m.tri t)).image (site A hk) := by
@@ -316,4 +317,4 @@ def realize (m : Map) (s : Shape) (hit : Fits A.g A.graph m s) :
       exact inject_site A hk (in_range _ validT hv) (in_range _ validU hn) eq ▸ hv
 
 end
-end DiskCovering.N25.Classification.B14Route
+end DiskCovering.N25.Lower.Classification.B14Route

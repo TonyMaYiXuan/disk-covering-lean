@@ -6,11 +6,32 @@ public import DiskCovering.N7.Upper.Actual
 
 /-! Exact Cartesian representation of the retained seven-center configuration. -/
 
-namespace DiskCovering.N7
+namespace DiskCovering.N7.Upper
+open Geometry.Basic (vsmul)
 
-open DiskCovering.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
+
+private theorem rotate_vsmul (t a : ℝ) (p : Point) :
+    rotatePoint t (vsmul a p) = vsmul a (rotatePoint t p) := by
+  unfold rotatePoint vsmul
+  apply Prod.ext <;> ring
+
+private theorem centers_outer (i : Fin 6) :
+    centers i.succ = vsmul (Real.sqrt 3 / 2) (boundaryPoint ((i.val : ℝ) / 6)) := by
+  change rotatePoint (-(1 / 12))
+    (vsmul (2 * radius * Real.cos (Real.pi / 6))
+      (boundaryPoint (((i.val : ℝ) + 1 / 2) / 6))) = _
+  rw [rotate_vsmul, rotatePoint_boundaryPoint]
+  rw [show ((i.val : ℝ) + 1 / 2) / 6 + -(1 / 12) = (i.val : ℝ) / 6 by ring,
+    Real.cos_pi_div_six]
+  congr 1
+  dsimp [radius, Root.radius]
+  ring
+
+private theorem center_origin : centers 0 = (0, 0) := by
+  simp [centers, Geometry.Wheel.RegularWheel.centers, Geometry.Wheel.RegularWheel.withOrigin, rotatePoint]
 
 def retainedCenters : Fin 7 → Point := ![
   (0, 0), (Real.sqrt 3 / 2, 0), (Real.sqrt 3 / 4, 3 / 4),
@@ -85,4 +106,4 @@ theorem retained_actual_cover : covers 7 retainedCenters radius := by
   exact actual_cover
 
 end
-end DiskCovering.N7
+end DiskCovering.N7.Upper

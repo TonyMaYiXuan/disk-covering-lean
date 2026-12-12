@@ -4,9 +4,8 @@ public import DiskCovering.Exact.Certificate.FiniteTable
 public import DiskCovering.N20.Lower.NativeKernel
 public import DiskCovering.N20.Lower.Classification.NormalForms.Model
 public import DiskCovering.N20.Lower.Classification.NetworkIndex.Catalogue
-public import DiskCovering.N20.Lower.Forest.ActualForest
-public import DiskCovering.N20.Lower.Forest.CandidateTree
-meta import DiskCovering.N20.Lower.NativeKernel
+public import DiskCovering.N20.Lower.Residual.ActualForest
+public import DiskCovering.N20.Lower.Residual.CandidateTree
 
 @[expose] public section
 
@@ -19,10 +18,10 @@ shift of the handoff anchor.  No hash or key equality is used as a geometry
 theorem.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms.Matching
-open Forest LiteralTransport
+namespace DiskCovering.N20.Lower.Classification.NormalForms.Matching
+open Residual.Forest DiskCovering.N20.Lower.Classification.LiteralTransport
 
-def targets : Array RawRecord := ActualForest.rows.push CandidateTree.raw
+def targets : Array RawRecord := Residual.Forest.ActualForest.rows.push Residual.Forest.CandidateTree.raw
 
 /-- An edge with maximum ordered pair of incident face counts selects a root.
 Tied roots all occur in the offline lookup, so the source needs one traversal. -/
@@ -112,7 +111,7 @@ def targetFaces : Array (Array (Nat × Nat × Nat)) := targets.map RawRecord.fac
 
 def attemptWithFast (entries : Array Nat) (tBounds : Array Nat)
     (tFaces : Array (Array (Nat × Nat × Nat))) (source : RawRecord) : Option Attempt :=
-  match NativeKernel.attemptNative entries tBounds tFaces source.boundary source.faces with
+  match DiskCovering.N20.Lower.NativeKernel.attemptNative entries tBounds tFaces source.boundary source.faces with
   | none => none
   | some (index, perm) => some ⟨index, perm⟩
 
@@ -120,7 +119,7 @@ def attemptWith (entries : Array Nat) (catalogue : Array RawRecord) (source : Ra
   attemptWithFast entries (catalogue.map RawRecord.boundary) (catalogue.map RawRecord.faces) source
 
 def attempt (source : RawRecord) : Option Attempt :=
-  attemptWithFast NetworkIndex.entries targetBounds targetFaces source
+  attemptWithFast DiskCovering.N20.Lower.Classification.NetworkIndex.entries targetBounds targetFaces source
 
 def tripleKey (x y z : Nat) : Nat :=
   let lo := min x (min y z)
@@ -145,7 +144,7 @@ def certificate {B F : ℕ} (S T : Network 20 B F) (mapping : Array ℕ) :
       (∀ i : Fin B, mapping.getD i.val 20 < B) ∧
       (∀ f : Fin F, faceIndices.get f < F) then
     let face := fun f : Fin F => (⟨faceIndices.get f,hm.2.2.2 f⟩ : Fin F)
-    let slots := FiniteTable.materialize (fun f j => slotChoice S T mapping f (face f) j)
+    let slots := Exact.Certificate.FiniteTable.materialize (fun f j => slotChoice S T mapping f (face f) j)
     if hs : ∀ f : Fin F, ∀ j : Fin 3, slots.get f j < 3 then
       some {
         center := fun i => ⟨mapping.getD i.val 20,hm.2.1 i⟩
@@ -168,7 +167,7 @@ def checkUsing (findMatch : RawRecord → Option Attempt) (catalogue : Array Raw
         if ht : target.ValidAt n then
           match certificate (networkAt n source hs) (networkAt n target ht) a.mapping with
           | none => false
-          | some c => LiteralTransport.check (networkAt n source hs) (networkAt n target ht) c
+          | some c => DiskCovering.N20.Lower.Classification.LiteralTransport.check (networkAt n source hs) (networkAt n target ht) c
         else false
   else false
 
@@ -185,10 +184,10 @@ def checkWithFast (entries : Array Nat) (tBounds : Array Nat)
   checkUsing (attemptWithFast entries tBounds tFaces) catalogue n source
 
 theorem check_eq_checkWith :
-    check = checkWith NetworkIndex.entries targets := rfl
+    check = checkWith DiskCovering.N20.Lower.Classification.NetworkIndex.entries targets := rfl
 
 theorem check_eq_checkWithFast :
-    check = checkWithFast NetworkIndex.entries targetBounds targetFaces targets := rfl
+    check = checkWithFast DiskCovering.N20.Lower.Classification.NetworkIndex.entries targetBounds targetFaces targets := rfl
 
 theorem valid_of_check (n : ℕ) (source : RawRecord) (hc : check n source = true) :
     source.ValidAt n := by
@@ -211,9 +210,9 @@ theorem check_sound (n : ℕ) (source : RawRecord) (hs : source.ValidAt n)
       · cases hd : certificate (networkAt n source hs) (networkAt n target ht) a.mapping with
         | none => simp only [check, checkUsing, dite_eq_left hs, ha, hr, dite_eq_left ht, hd, Bool.false_eq_true] at hc
         | some c =>
-          have hv : LiteralTransport.check (networkAt n source hs) (networkAt n target ht) c = true := by
+          have hv : DiskCovering.N20.Lower.Classification.LiteralTransport.check (networkAt n source hs) (networkAt n target ht) c = true := by
             simpa only [check, checkUsing, dite_eq_left hs, ha, hr, dite_eq_left ht, hd] using hc
-          exact ⟨a.index,target,hr,ht,⟨LiteralTransport.sound c hv⟩⟩
+          exact ⟨a.index,target,hr,ht,⟨DiskCovering.N20.Lower.Classification.LiteralTransport.sound c hv⟩⟩
       · simp only [check, checkUsing, dite_eq_left hs, ha, hr, dite_eq_right ht, Bool.false_eq_true] at hc
 
 /-- A successful match transports the whole actual realization.  The result
@@ -225,4 +224,4 @@ theorem transports (n : ℕ) (source : RawRecord) (hs : source.ValidAt n)
   obtain ⟨index,target,hrow,ht,⟨binding⟩⟩ := check_sound n source hs hc
   exact ⟨index,target,hrow,ht,⟨binding.transport x⟩⟩
 
-end DiskCovering.N20.Classification.NormalForms.Matching
+end DiskCovering.N20.Lower.Classification.NormalForms.Matching

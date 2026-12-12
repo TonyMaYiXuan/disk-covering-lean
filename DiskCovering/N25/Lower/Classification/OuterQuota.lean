@@ -7,9 +7,13 @@ public import DiskCovering.N25.Lower.Geometry.OuterNeighborCount
 
 /-! The outer-to-shell quota on the unchanged physical adjacency graph. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
+open Root (radius_lt_upper)
+open DiskCovering.Geometry.Radial (length_vsmul_nonneg sqDist_swap sqDist_vsmul)
+open DiskCovering.Geometry.Basic (Rotation length length_sq sqNorm vsmul)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 
@@ -28,7 +32,7 @@ theorem Prepared25.scaled_adjacent_close {ρ : ℝ} (C : Prepared25 ρ)
     simpa only [sqDist_swap] using cell_distance_le C.cover hxi
   have hjx : sqDist (C.center j) x≤ρ^2 := by
     simpa only [sqDist_swap] using cell_distance_le C.cover hxj
-  have hraw := CircleSampleCount.same_disk_distance hix hjx
+  have hraw := DiskCovering.Geometry.Circle.CircleSampleCount.same_disk_distance hix hjx
   rw [sqDist_vsmul]
   have hupper : sqDist (C.center i) (C.center j)≤4*(AngularCaps.upper : ℝ)^2 := by
     nlinarith [C.cover.1]
@@ -65,8 +69,8 @@ theorem Prepared25.outer_quota_of_circle_cover {ρ : ℝ} (C : Prepared25 ρ)
     have hs := length_sq (raw o)
     change d^2=sqNorm (raw o) at hs
     nlinarith
-  let q := Rotation.align (raw o) hnorm
-  have haxis : q.apply (raw o)=(d,0) := Rotation.align_axis (raw o) hnorm
+  let q := DiskCovering.Geometry.Basic.Rotation.align (raw o) hnorm
+  have haxis : q.apply (raw o)=(d,0) := DiskCovering.Geometry.Basic.Rotation.align_axis (raw o) hnorm
   have hcrit : 2*(AngularCaps.upper : ℝ)≤(63/100)*(1-(AngularCaps.upper : ℝ)) := by
     norm_num [AngularCaps.upper]
   have hlenBound : 2*(AngularCaps.upper : ℝ)≤(63/100)*length (C.center o) := by
@@ -76,7 +80,7 @@ theorem Prepared25.outer_quota_of_circle_cover {ρ : ℝ} (C : Prepared25 ρ)
     rw [hdEq]
     simpa [centralRatio,mul_div_assoc,div_eq_mul_inv,mul_assoc] using hdiv
   have hfive : 5≤(S.filter fun i => ¬VoronoiAdjacent C.center o i).card := by
-    apply OuterNeighborCount.five_non_neighbors S raw (VoronoiAdjacent C.center o) q
+    apply DiskCovering.N25.Lower.Geometry.OuterNeighborCount.five_non_neighbors S raw (VoronoiAdjacent C.center o) q
       hd central_ratio_conditions.1.le
       (by norm_num [centralRatio, centralRadius, AngularCaps.upper])
       central_ratio_conditions.2.2.1
@@ -110,4 +114,4 @@ theorem Prepared25.outer_neighbor_quota {ρ : ℝ} (C : Prepared25 ρ)
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

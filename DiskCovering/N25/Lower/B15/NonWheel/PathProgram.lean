@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.B15.NonWheel.PriceModel
 /-! Short graph paths and addition of phase differences share one
 finite derivation. Each tightening carries the previously proved upper
 bound which eliminates the complementary circular arc. -/
-namespace DiskCovering.N25.B15.NonWheel.PathProgram
-open Classification NineExterior NineExterior.WindowReplay NineExterior.WindowFrame
-open PathGeometry
+namespace DiskCovering.N25.Lower.B15.NonWheel.PathProgram
+open DiskCovering.N25.Lower.Classification K9.Exterior.NineExterior K9.Exterior.NineExterior.WindowReplay K9.Exterior.NineExterior.WindowFrame
+open DiskCovering.N25.Lower.B15.NonWheel.PathGeometry
 
 structure Bound where
   a : I
@@ -57,8 +57,8 @@ structure Row where
 
 def Row.valid (r : Row) : Bool := close (links r.need) [] r.proof
 
-def Row.fires (r : Row) (m : EightAnnulus.Layout.Map) (w : Word) (t : Core) (tip : Option I) : Bool :=
-  r.need.all (fun e=>PhysicalGraph.edge w (fun a b=>decide (t.edge a b)) tip (m.apply e.1) (m.apply e.2))
+def Row.fires (r : Row) (m : K8.Annulus.EightAnnulus.Layout.Map) (w : Word) (t : Core) (tip : Option I) : Bool :=
+  r.need.all (fun e=>DiskCovering.N25.Lower.B15.NonWheel.PhysicalGraph.edge w (fun a b=>decide (t.edge a b)) tip (m.apply e.1) (m.apply e.2))
 
 noncomputable section
 
@@ -133,23 +133,23 @@ theorem close_false {edges : Site→Site→Bool} {x : I→ℝ} (physical : Seman
     · exact ok v rest
 
 theorem forbidden_if {ρ : ℝ} {C : Prepared25 ρ} {w : Word} {T : SparseOriginal C w}
-    (_ : FanBook.Book C T) (r : Row) (m : EightAnnulus.Layout.Map) (checked : r.valid=true)
-    (edges : ∀a b,(a,b)∈r.need → EightAnnulus.Touch C (T.site (m.apply a)) (T.site (m.apply b))) : False := by
+    (_ : K9.Exterior.NineExterior.FanBook.Book C T) (r : Row) (m : K8.Annulus.EightAnnulus.Layout.Map) (checked : r.valid=true)
+    (edges : ∀a b,(a,b)∈r.need → K8.Annulus.EightAnnulus.Touch C (T.site (m.apply a)) (T.site (m.apply b))) : False := by
   obtain ⟨outer,number⟩ := T.order
   let Q := place T m
   let frame := compose outer m.owners
   have coord (i : I) : (Q.ownerIndex i).val=frame.index i.val :=
     (number (image m.owners i)).trans (compose_index outer m.owners i).symm
-  let x := NormalizedWindows.angles C T.count frame
-  have real (a b : Site) (yes : links r.need a b=true) : EightAnnulus.Touch C (Q.site a) (Q.site b) := by
+  let x := K9.Exterior.NineExterior.NormalizedWindows.angles C T.count frame
+  have real (a b : Site) (yes : links r.need a b=true) : K8.Annulus.EightAnnulus.Touch C (Q.site a) (Q.site b) := by
     obtain eqn|here|opposite := of_decide_eq_true yes
     · exact Or.inl (congrArg Q.site eqn)
     · exact edges _ _ here
     · exact (edges _ _ opposite).elim (fun h=>Or.inl h.symm) (fun h=>Or.inr h.symm)
   have physical : Semantics (links r.need) x := by
-    refine ⟨fun a=>NormalizedWindows.gap_nonneg C T.count frame a _,?_,fun p=>PathGeometry.dichotomy Q frame coord p _ real⟩
+    refine ⟨fun a=>K9.Exterior.NineExterior.NormalizedWindows.gap_nonneg C T.count frame a _,?_,fun p=>DiskCovering.N25.Lower.B15.NonWheel.PathGeometry.dichotomy Q frame coord p _ real⟩
     intro a
-    let m := NormalizedWindows.switches frame
+    let m := K9.Exterior.NineExterior.NormalizedWindows.switches frame
     let u := original C T.count (start m a (nextOuter a))
     let v := original C T.count (stop m a (nextOuter a))
     have unit : width a (nextOuter a)=1 := by
@@ -160,7 +160,7 @@ theorem forbidden_if {ρ : ℝ} {C : Prepared25 ρ} {w : Word} {T : SparseOrigin
     have ww : width u v=1 := by
       simpa only [u,v,width,original,Fin.val_cast,T.count] using (width_change m a (nextOuter a)).trans unit
     dsimp only [x]
-    rw [NormalizedWindows.gap_original,ticks_eq]
+    rw [K9.Exterior.NineExterior.NormalizedWindows.gap_original,ticks_eq]
     apply mul_le_mul_of_nonneg_left _ (show (0:ℝ)≤(scale:ℝ) by norm_num [scale])
     simpa only [ww,Nat.cast_one,one_mul] using turn_le C u v
   have bad := close_false physical [] (by simp) r.proof
@@ -169,4 +169,4 @@ theorem forbidden_if {ρ : ℝ} {C : Prepared25 ρ} {w : Word} {T : SparseOrigin
   contradiction
 
 end
-end DiskCovering.N25.B15.NonWheel.PathProgram
+end DiskCovering.N25.Lower.B15.NonWheel.PathProgram

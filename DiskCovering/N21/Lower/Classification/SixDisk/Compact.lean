@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
-public import DiskCovering.Certificate.Interval.CosineBoxCertificate
+public import DiskCovering.Exact.Certificate.CompactStream
+public import DiskCovering.Energy.Analytic.CosineBoxCertificate
 
 @[expose] public section
 
@@ -15,12 +15,12 @@ the format and must be 400 and 10^12.  Arguments are strictly increasing.
 The DAG format is version, node count, triples (tag,left,right), then exactly
 three (original key,root) pairs.  A leaf is (0,0,0); a split tag is axis+1.
 Every child must already exist.  The keys are 0=fan, 1=path, 2=ears.
-`CompactData.parse` rejects any unconsumed word. -/
+`Exact.Certificate.CompactStream.parse` rejects any unconsumed word. -/
 
-namespace DiskCovering.N21.SixDisk.Compact
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Compact
 
-open DiskCovering.CompactData
-open DiskCovering.Exact.CosineBoxCertificate
+open Exact.Certificate.CompactStream
+open Energy.Analytic.Exact.CosineBoxCertificate
 
 def readRows : Nat → Option Nat → Cursor → Array TrigRow →
     Option (Array TrigRow × Cursor)
@@ -87,4 +87,4 @@ def treesReader : Reader Trees := fun c => do
 
 def decodeTrees (payload : Payload) : Option Trees := parse payload treesReader
 
-end DiskCovering.N21.SixDisk.Compact
+end DiskCovering.N21.Lower.Classification.SixDisk.Compact

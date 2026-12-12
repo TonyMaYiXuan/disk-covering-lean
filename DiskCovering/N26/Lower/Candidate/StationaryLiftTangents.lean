@@ -6,7 +6,10 @@ public import DiskCovering.N26.Lower.Candidate.Shares
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.StationaryLift
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Root (coordinates_spec)
+open Geometry.Basic (PerturbationCurve circumcenter cross dot sqNorm vsub)
 open Root.Tape
 open scoped BigOperators Topology
 noncomputable section
@@ -59,9 +62,9 @@ theorem moving_witness (z : Root.Variables) (hz : z ∈ Root.box) (s : Fin 5) :
     · simpa [witness,movingWitness,tripleCenters,baseTriple,ownersOfTriple,centersAt,movingRadius] using h.w171824
   have hs := rods s
   have hd := triple_nondegenerate z hz (baseTriple s)
-  have heq := PerturbationCurve.circum_equidistant _ _ _ hd
+  have heq := Geometry.Basic.PerturbationCurve.circum_equidistant _ _ _ hd
   have hu : innerAt z (baseTriple s) = witness s :=
-    PerturbationCurve.equidistant_center_unique hd heq ⟨hs.1.trans hs.2.1.symm,hs.1.trans hs.2.2.symm⟩
+    Geometry.Basic.PerturbationCurve.equidistant_center_unique hd heq ⟨hs.1.trans hs.2.1.symm,hs.1.trans hs.2.2.symm⟩
   exact ⟨hu,hs⟩
 
 theorem triple_radius_on_box (z : Root.Variables) (hz : z ∈ Root.box)
@@ -157,4 +160,4 @@ theorem inner_motion (l : Interior) (j : Fin 2) :
   exact ⟨hx.hasDerivAt,hy.hasDerivAt⟩
 
 end
-end DiskCovering.N26.Candidate.StationaryLift
+end DiskCovering.N26.Lower.Candidate.StationaryLift

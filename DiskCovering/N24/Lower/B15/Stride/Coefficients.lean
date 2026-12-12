@@ -5,8 +5,9 @@ meta import DiskCovering.N24.Lower.B15.Stride.CostCoefficients
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.RadialCost
-open Cells
+namespace DiskCovering.N24.Lower.B15.Stride.RadialCost
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B15.Stride.Cells
 
 def pointer (c : Cell) (p : Pair) := Bank.bank.2.getD (28*c.val+p.val) 0
 def template (c : Cell) (p : Pair) := Bank.bank.1.getD (pointer c p/8^8) default
@@ -43,4 +44,4 @@ theorem applied {test : Template→List ℕ→Bool} (ok : allChecked test=true)
 theorem co_perm (c : Cell) {u v : List ℕ} (h : u.Perm v) (p : Pair) : co c u p=co c v p := by
   simp only [co,Template.upper,rank,sorted_perm_eq (h.map (classOf c p))]
 
-end DiskCovering.N24.B15.Stride.RadialCost
+end DiskCovering.N24.Lower.B15.Stride.RadialCost

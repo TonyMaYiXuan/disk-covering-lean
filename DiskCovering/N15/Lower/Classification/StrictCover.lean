@@ -13,11 +13,12 @@ The cardinality is allowed to decrease.  No padding, symmetry, proposed face
 table, supported inner cycle, or Hamiltonian conclusion is assumed here.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (PreparedRadialCover prepare_strict_radial_cover)
 
 open scoped BigOperators
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
 noncomputable section
 
@@ -181,4 +182,4 @@ theorem strict_cover_has_actual_boundary_data
     D.responsibility_lt_cap hρU, D.responsibility_sum⟩
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

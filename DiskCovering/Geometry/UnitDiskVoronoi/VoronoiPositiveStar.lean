@@ -17,11 +17,12 @@ angle sum is at least 2π and is bounded by the full nonnegative face sum.
 It is unnecessary to assume or prove that the chosen cycle spans the star.
 -/
 
-namespace DiskCovering.VoronoiPositiveStar
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPositiveStar
+open DiskCovering.Geometry.Basic (cross vsub)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink
-open VoronoiFaceOrientation VoronoiStarBudget VectorAngle
-open FiniteLinkEuler Function
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Basic.VectorAngle
+open FiniteComplex.FiniteLinkEuler Function
 open scoped BigOperators Classical
 noncomputable section
 
@@ -60,15 +61,15 @@ theorem outgoing_face {n : ℕ} {c : Fin n→Point} {r : ℝ}
     (h : NormalizedCover c r) {z : Fin n} (hz : z∉unitBoundaryCells c)
     (v : Neighbor c z) :
     ∃ f : VoronoiFace c,(z,v.val)∈directedEdges (positiveTriangle f) := by
-  obtain ⟨f,hfz,hfv⟩:=InteriorVoronoiDegree.neighbor_has_face h hz
-    (InteriorVoronoiDegree.mem_neighbors.mpr v.property)
+  obtain ⟨f,hfz,hfv⟩:=DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face h hz
+    (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr v.property)
   have hf := (directed_or_swap_iff (siteGraph c) (positiveTriangle f)
     (positiveTriangle_valid h f) z v.val).mpr
       ⟨v.property.1,by simpa only [positiveTriangle_vertices] using hfz,
         by simpa only [positiveTriangle_vertices] using hfv⟩
   rcases hf with hf | hf
   · exact ⟨f,hf⟩
-  · obtain ⟨g,hgf,hgz,hgv⟩:=InteriorVoronoiDegree.interior_edge_second_face h hz
+  · obtain ⟨g,hgf,hgz,hgv⟩:=DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face h hz
       f hfz hfv v.property.1
     have hg := (directed_or_swap_iff (siteGraph c) (positiveTriangle g)
       (positiveTriangle_valid h g) z v.val).mpr
@@ -125,7 +126,7 @@ theorem angle_sum_ge_two_pi {n : ℕ} {c : Fin n→Point} {r : ℝ}
   have hxs : xs≠[] := by intro he; simp [he] at hlen
   let : Nonempty N:=⟨xs.head hxs⟩
   let next : N→N:=fun v => (step h hz v).next
-  obtain ⟨x,hx⟩:=FiniteDirectedCycles.finite_successor_has_periodic_point next
+  obtain ⟨x,hx⟩:=FiniteComplex.FiniteDirectedCycles.finite_successor_has_periodic_point next
   let k:=minimalPeriod next x
   have hk : 0<k := minimalPeriod_pos_of_mem_periodicPts hx
   let q : Fin k→N:=fun i => next^[i.val] x
@@ -142,8 +143,8 @@ theorem angle_sum_ge_two_pi {n : ℕ} {c : Fin n→Point} {r : ℝ}
   have hcross : ∀ i,i<k→0<cross (u i) (u (i+1)) := by
     intro i hi
     simpa only [u,iterate_succ_apply',next] using (step h hz (next^[i] x)).positive
-  have hcycle:=PositiveCycle.angle_sum_ge_two_pi hk u hclose hcross
-  have htotal : PositiveCycle.total u k=∑ i : Fin k,faceAngle (face i) := by
+  have hcycle:=Rod.PositiveCycle.angle_sum_ge_two_pi hk u hclose hcross
+  have htotal : Rod.PositiveCycle.total u k=∑ i : Fin k,faceAngle (face i) := by
     symm
     calc
       _ = ∑ i : Fin k,angle (u i.val) (u (i.val+1)) := by
@@ -168,10 +169,10 @@ theorem angle_sum_eq_two_pi {n : ℕ} {c : Fin n→Point} {r : ℝ}
 theorem spoke_budget {n : ℕ} {c : Fin n→Point} {r U : ℝ}
     (h : NormalizedCover c r) (hU : 0<U) (hrU : r≤U)
     {z : Fin n} (hz : z∉unitBoundaryCells c) :
-    (∑ j : Neighbor c z,TriangleChordAngles.phase U (c z) (c j.val))≤
+    (∑ j : Neighbor c z,Basic.TriangleChordAngles.phase U (c z) (c j.val))≤
       ((Fintype.card (IncidentFace c z):ℝ)-2)/2 :=
-  VoronoiSpokeBudget.spoke_budget_of_angle_lower h hU hrU hz (angle_sum_ge_two_pi h hz)
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiSpokeBudget.spoke_budget_of_angle_lower h hU hrU hz (angle_sum_ge_two_pi h hz)
 
 
 end
-end DiskCovering.VoronoiPositiveStar
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPositiveStar

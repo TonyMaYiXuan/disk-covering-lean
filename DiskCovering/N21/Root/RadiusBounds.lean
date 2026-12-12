@@ -1,10 +1,13 @@
 module
 
 public import DiskCovering.N21.Configuration
-import DiskCovering.N21.Root.Actual
+public import DiskCovering.N21.Root.Isolation
 import Mathlib.Tactic.Linarith
 
 namespace DiskCovering.N21
+
+/-- Positivity of the optimal radius for 21 disks. -/
+public theorem radius_pos : 0 < radius := Root.radius_positive
 
 /-- Closed bounds for the optimal radius with the exact atlas endpoints. -/
 public theorem radius_bounds :

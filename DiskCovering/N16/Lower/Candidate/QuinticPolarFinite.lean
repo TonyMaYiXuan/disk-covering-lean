@@ -8,13 +8,13 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticPolarFinite
+namespace DiskCovering.N16.Lower.Candidate.QuinticPolarFinite
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticTableSemantics
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
 
 abbrev TupleIndex := Fin 5
 abbrev Sign := Fin 3
@@ -74,4 +74,4 @@ theorem elementary_table (s : TupleIndex → Sign) (k : Fin 6) :
           averageCoefficient (plusNat (fun i => signInt (p.1 i)))
             (minusNat (fun i => signInt (p.1 i))) p.2.val)).mp hcheck (s, k)
 
-end DiskCovering.N16.Candidate.QuinticPolarFinite
+end DiskCovering.N16.Lower.Candidate.QuinticPolarFinite

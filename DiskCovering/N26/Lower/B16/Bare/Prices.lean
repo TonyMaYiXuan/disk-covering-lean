@@ -5,15 +5,18 @@ public import DiskCovering.N26.Lower.Minimality.OriginalAreaLedger
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Bare
-open Classification Classification.Uniform Classification.ActualCentral B16Ring B16Uniform
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle CentralBarrier Candidate Candidate.Response B16Ring.Metric Exact.HermitianSchur AreaPrice CompactData B16HardPairs Minimality.OriginalAreaLedger
-open CentralRootBlock TwoLayerBoundaryCount FiniteDirectedCycles Minimality.FullRim
+namespace DiskCovering.N26.Lower.B16.Bare.Residual.B16Bare
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross length length_sq sqNorm)
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral Ring.Residual.B16Ring Uniform.Residual.B16Uniform
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.N26.Lower.Candidate Candidate.Response Ring.Residual.B16Ring.Metric Energy.Schur.Exact.HermitianSchur DiskCovering.N26.Lower.Exact.Kernels.AreaPrice Exact.Certificate.CompactStream HardPairs.Residual.B16HardPairs Minimality.OriginalAreaLedger
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim
 open scoped BigOperators
 
 def shellSite (i : Fin 8) := siteIx (modCenter (16+i.val))
 def shellEdges : List (Vertex×Vertex) := List.ofFn fun i : Fin 8 => (shellSite i,shellSite (finRotate 8 i))
-def shellUpper : ℚ := 10*(1299038106/10^9)*AreaPrice.u^2
+def shellUpper : ℚ := 10*(1299038106/10^9)*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u^2
 
 def embedded (i : Vertex) : Fin 77 := if i.val=33 then 76 else i.castSucc
 def reference : Fin 77 := 33
@@ -36,15 +39,15 @@ def gaugeOK (fs : Faces) (t : Turn) (offset : ℚ := 0) : Bool :=
 
 def gaugeForm : List Turn → Terms 77
   | [] => []
-  | t::ts => Schur.scale t.weight (t.rot.terms reference (embedded (pinIx t.b))) ++ gaugeForm ts
+  | t::ts => DiskCovering.N26.Lower.Exact.Kernels.Schur.scale t.weight (t.rot.terms reference (embedded (pinIx t.b))) ++ gaugeForm ts
 
-def radialLimit (v : Fin 24) : ℚ := (1-(if v.val<16 then 1 else 3)*AreaPrice.u)^2
+def radialLimit (v : Fin 24) : ℚ := (1-(if v.val<16 then 1 else 3)*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u)^2
 def radialAtom (r : Fin 24 × Nat) : Terms 76 := [(-(r.2:ℚ),.norm (siteIx (modCenter r.1.val)))]
 def radialCost (rs : List (Fin 24 × Nat)) : ℚ := (rs.map fun r => -(r.2:ℚ)*radialLimit r.1).sum
 
 theorem radialActual {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hb : D.B=16) (cut : Fin A.rim.size) (s8 : A.rim.size=8) (cap : R≤workingUpper)
-    {fs : Faces} (T : RealizationOf D fs) (lab : T.label=label D A hb cut) (p : B16Uniform.Packet) (v : Fin 24) :
+    {fs : Faces} (T : RealizationOf D fs) (lab : T.label=label D A hb cut) (p : Uniform.Residual.B16Uniform.Packet) (v : Fin 24) :
     (radialLimit v:ℝ)≤sqNorm (placement T p (siteIx (modCenter v.val))) := by
   rw [at_site,lab,←length_sq]
   by_cases h : v.val<16
@@ -52,9 +55,9 @@ theorem radialActual {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.
     have eq := lab_outer D A hb cut i
     change label D A hb cut (modCenter v.val)=_ at eq
     rw [eq]
-    have lower := (Minimality.owner_bounds_at_cap D.boundary D.normalizedCover (D.rho_lt.trans_le cap).le
-      (B16Uniform.Census.arcOf D hb (firstOwner (D:=D) A cut) i)).1
-    simpa [radialLimit,h,AreaPrice.u,workingUpper,sq] using
+    have lower := (DiskCovering.N26.Lower.Minimality.owner_bounds_at_cap D.boundary D.normalizedCover (D.rho_lt.trans_le cap).le
+      (Uniform.Residual.B16Uniform.Census.arcOf D hb (firstOwner (D:=D) A cut) i)).1
+    simpa [radialLimit,h,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper,sq] using
       mul_self_le_mul_self (by norm_num [workingUpper] : (0:ℝ)≤1-workingUpper) lower
   · let j := v.val-16
     have hj : j<A.rim.size := by dsimp [j]; have := v.isLt; omega
@@ -62,7 +65,7 @@ theorem radialActual {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.
     rw [←address,lab_shell D A hb cut (by omega) j hj]
     have lower := shell_far D.covering (Finset.mem_inter.mp (A.rim.vertex_mem (sector A cut j))).2
     have far : 1-3*workingUpper≤length (D.center (A.rim.vertex (sector A cut j))) := by linarith [D.rho_lt.trans_le cap]
-    simpa [radialLimit,h,AreaPrice.u,workingUpper,sq] using
+    simpa [radialLimit,h,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper,sq] using
       mul_self_le_mul_self (by norm_num [workingUpper] : (0:ℝ)≤1-3*workingUpper) far
 
 theorem radialSum {z : Vertex → Point} (rs : List (Fin 24×Nat))
@@ -71,12 +74,12 @@ theorem radialSum {z : Vertex → Point} (rs : List (Fin 24×Nat))
   induction rs with
   | nil => simp [radialCost,eval]
   | cons r t ih =>
-    simp only [List.flatMap_cons,Schur.eval_append,radialAtom,eval,Atom.eval,add_zero,
+    simp only [List.flatMap_cons,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,radialAtom,eval,Energy.Schur.Exact.HermitianSchur.Atom.eval,add_zero,
       radialCost,List.map_cons,List.sum_cons,Rat.cast_add,Rat.cast_neg,Rat.cast_mul,Rat.cast_natCast] at ih ⊢
     exact add_le_add (mul_le_mul_of_nonpos_left (valid r.1) (neg_nonpos.mpr (Nat.cast_nonneg r.2 : (0:ℝ)≤r.2))) ih
 
 theorem gaugeSum {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces} (T : RealizationOf D fs)
-    (p : B16Uniform.Packet) (cap : R≤workingUpper) {θ : Anchor → ℝ} (ord : Candidate.Response.PhysicalGaps θ)
+    (p : Uniform.Residual.B16Uniform.Packet) (cap : R≤workingUpper) {θ : Anchor → ℝ} (ord : Candidate.Response.PhysicalGaps θ)
     (truePins : ∀i,q T i=unitAt (θ i)) (offset : ℚ) (ts : List Turn) (valid : ∀t∈ts,gaugeOK fs t offset=true) :
     let z := extended (placement T p) (unitAt (2*Real.pi*((offset:ℝ)-gauge θ)))
     eval z (gaugeForm ts)≤(turnCost ts:ℝ) := by
@@ -102,7 +105,7 @@ theorem gaugeSum {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces} (T :
   induction ts with
   | nil => simp [gaugeForm,turnCost,eval]
   | cons t ts ih =>
-    rw [gaugeForm,turnCost,Schur.eval_append,Schur.eval_scale,Rat.cast_add,Rat.cast_mul,Rat.cast_natCast]
+    rw [gaugeForm,turnCost,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_scale,Rat.cast_add,Rat.cast_mul,Rat.cast_natCast]
     exact add_le_add (mul_le_mul_of_nonneg_left (uses t (valid _ (.head _))) (Nat.cast_nonneg _))
       (ih fun v hv => valid v (.tail _ hv))
 
@@ -113,23 +116,23 @@ structure Price where
   gauges : List Turn
   radial : List (Fin 24 × Nat)
 
-def Price.base (p : Price) := (p.job.form ++ Schur.scale p.shell (cycle shellEdges)) ++ p.radial.flatMap radialAtom
-def Price.form (p : Price) := (SharedSchurKernel.relabel embedded p.base ++ [((p.unitWeight:ℚ),Atom.norm reference)]) ++ gaugeForm p.gauges
+def Price.base (p : Price) := (p.job.form ++ DiskCovering.N26.Lower.Exact.Kernels.Schur.scale p.shell (cycle shellEdges)) ++ p.radial.flatMap radialAtom
+def Price.form (p : Price) := (Energy.Schur.SharedSchurKernel.relabel embedded p.base ++ [((p.unitWeight:ℚ),Atom.norm reference)]) ++ gaugeForm p.gauges
 def Price.check (p : Price) : Bool :=
   (p.job.packet.paid.all (fun e => cornerOK p.job.packet e.2) &&
-    p.job.turns.all (Turn.ok p.job.packet.faces) && p.gauges.all (gaugeOK p.job.packet.faces)) &&
+    p.job.turns.all (HardPairs.Residual.B16HardPairs.Turn.ok p.job.packet.faces) && p.gauges.all (gaugeOK p.job.packet.faces)) &&
     (decide (source.cost p.job.packet.charges+turnCost p.job.turns+p.job.ownerWeight*wholeUpper+
-      p.shell*shellUpper+p.unitWeight+turnCost p.gauges+radialCost p.radial<den*floor) && Exact.HermitianSchur.check p.form)
+      p.shell*shellUpper+p.unitWeight+turnCost p.gauges+radialCost p.radial<den*floor) && Energy.Schur.Exact.HermitianSchur.check p.form)
 
 def Price.checkFast (p : Price) : Bool :=
   (p.job.packet.paid.all (fun e => cornerOK p.job.packet e.2) &&
-    p.job.turns.all (Turn.ok p.job.packet.faces) && p.gauges.all (gaugeOK p.job.packet.faces)) &&
+    p.job.turns.all (HardPairs.Residual.B16HardPairs.Turn.ok p.job.packet.faces) && p.gauges.all (gaugeOK p.job.packet.faces)) &&
     (decide (source.cost p.job.packet.charges+turnCost p.job.turns+p.job.ownerWeight*wholeUpper+
-      p.shell*shellUpper+p.unitWeight+turnCost p.gauges+radialCost p.radial<den*floor) && Schur.nativeCheck p.form)
+      p.shell*shellUpper+p.unitWeight+turnCost p.gauges+radialCost p.radial<den*floor) && DiskCovering.N26.Lower.Exact.Kernels.Schur.nativeCheck p.form)
 
 @[csimp] theorem Price.check_eq_fast : Price.check = Price.checkFast := by
   funext p
-  simp only [Price.check, Price.checkFast, Schur.nativeCheck_eq]
+  simp only [Price.check, Price.checkFast, DiskCovering.N26.Lower.Exact.Kernels.Schur.nativeCheck_eq]
 
 def readPrice : Reader Price := fun c => do
   let (j,c) ← readJob c
@@ -137,7 +140,7 @@ def readPrice : Reader Price := fun c => do
   let (u,c) ← readInt c
   let (ts,c) ← readList readTurn c
   let (rs,c) ← readList (fun c => do
-    let (i,c) ← B16Uniform.index 24 c
+    let (i,c) ← Uniform.Residual.B16Uniform.index 24 c
     let (weight,c) ← readNat c
     return ((i,weight),c)) c
   return (⟨j,w,u,ts,rs⟩,c)
@@ -151,7 +154,7 @@ noncomputable section
 
 theorem actual_shell {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hb : D.B=16) (cut : Fin A.rim.size) (s8 : A.rim.size=8) (ten : (originalBlock A.root).card=10)
-    (cap : R≤workingUpper) {fs : Faces} (T : RealizationOf D fs) (lab : T.label=label D A hb cut) (p : B16Uniform.Packet) :
+    (cap : R≤workingUpper) {fs : Faces} (T : RealizationOf D fs) (lab : T.label=label D A hb cut) (p : Uniform.Residual.B16Uniform.Packet) :
     area (placement T p) shellEdges≤(shellUpper:ℝ) := by
   let e := cutIndex (D:=D) A cut s8
   have v (i : Fin 8) : placement T p (shellSite i)=D.center (A.rim.vertex (e i)) := by
@@ -160,7 +163,7 @@ theorem actual_shell {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.
   have next (i : Fin 8) : e (finRotate 8 i)=finRotate A.rim.size (e i) := by
     change rotateAt cut (finCongr s8.symm (finRotate 8 i))=
       finRotate A.rim.size (rotateAt cut (finCongr s8.symm i))
-    rw [FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next]
   have eq : area (placement T p) shellEdges=rimArea D A := by
     simp only [area,shellEdges,List.map_ofFn,List.sum_ofFn,Function.comp_apply,v,next]
     exact e.sum_comp (fun i => cross (D.center (A.rim.vertex i)) (D.center (A.rim.vertex (finRotate A.rim.size i)))/2)
@@ -170,11 +173,11 @@ theorem actual_shell {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.
   have cost := shell_area_cost D A
   rw [k] at cost
   have rt : Real.sqrt 3≤(1732050808:ℝ)/10^9 := by apply Real.sqrt_le_iff.mpr; norm_num
-  have hA : VoronoiStarArea.A≤(1299038106:ℝ)/10^9 := by unfold VoronoiStarArea.A; linarith only [rt]
+  have hA : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A≤(1299038106:ℝ)/10^9 := by unfold DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A; linarith only [rt]
   have rad := mul_self_le_mul_self D.radius_nonneg (D.rho_lt.le.trans cap)
   have use := mul_le_mul (mul_le_mul_of_nonneg_left hA (by norm_num : (0:ℝ)≤10))
     (show D.rho^2≤workingUpper^2 by simpa only [sq] using rad) (sq_nonneg _) (by norm_num)
-  exact cost.trans (by simpa [shellUpper,workingUpper,AreaPrice.u] using use)
+  exact cost.trans (by simpa [shellUpper,workingUpper,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u] using use)
 
 theorem Price.excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (P : Price)
     (hm : D.m=26) (cap : R≤workingUpper) (T : RealizationOf D P.job.packet.faces)
@@ -197,9 +200,9 @@ theorem Price.excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (P : Price)
   have hb : D.B=16 := by simpa using (Fintype.card_congr T.arc).symm
   have whole : area z owners≤(wholeUpper:ℝ) := by
     rw [actual_owners T p]
-    simpa [hb,wholeUpper,AreaPrice.u,workingUpper] using complement_budget D hm cap ∅
+    simpa [hb,wholeUpper,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper] using complement_budget D hm cap ∅
   have target : (floor:ℝ)≤area z source.pins+(11/20:ℝ)*chordSum z source.pins := by
-    simpa only [z,source,AreaPrice.area,chordSum,cycleEdges,List.map_ofFn,List.sum_ofFn,
+    simpa only [z,source,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.area,chordSum,cycleEdges,List.map_ofFn,List.sum_ofFn,
       Function.comp_apply,at_pin,floor,Rat.cast_div,Rat.cast_ofNat] using lower_tight T cap
   have paid : source.cost p.charges+turnCost j.turns+j.ownerWeight*wholeUpper+P.shell*shellUpper+P.unitWeight+turnCost P.gauges+radialCost P.radial<den*floor :=
     of_decide_eq_true fee
@@ -216,9 +219,9 @@ theorem Price.excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (P : Price)
   change eval z (P.radial.flatMap radialAtom)≤_ at radialFee
   have gaugeFee := gaugeSum T p cap ord pts 0 P.gauges (List.all_eq_true.mp gauges)
   have gaugeFee' : eval Z (gaugeForm P.gauges)≤(turnCost P.gauges:ℝ) := by simpa [Z,ref,neg_mul,mul_neg] using gaugeFee
-  have psd := Exact.HermitianSchur.check_sound _ positive Z
-  simp only [Price.form,SharedSchurKernel.eval_relabel,baseZ,Price.base,Job.form,Schur.eval_append,Schur.eval_scale,cycle_sound,Source.target,chord_sound,
-    eval,Atom.eval,unit,mul_one,add_zero,Rat.cast_neg,Rat.cast_natCast,Rat.cast_intCast,
+  have psd := Energy.Schur.Exact.HermitianSchur.check_sound _ positive Z
+  simp only [Price.form,Energy.Schur.SharedSchurKernel.eval_relabel,baseZ,Price.base,HardPairs.Residual.B16HardPairs.Job.form,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_append,DiskCovering.N26.Lower.Exact.Kernels.Schur.eval_scale,cycle_sound,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.target,chord_sound,
+    eval,Energy.Schur.Exact.HermitianSchur.Atom.eval,unit,mul_one,add_zero,Rat.cast_neg,Rat.cast_natCast,Rat.cast_intCast,
     Rat.cast_div,Rat.cast_ofNat] at psd
   have charged := mul_le_mul_of_nonneg_left whole (Nat.cast_nonneg j.ownerWeight : (0:ℝ)≤j.ownerWeight)
   have useShell := mul_le_mul_of_nonneg_left shell (Nat.cast_nonneg P.shell : (0:ℝ)≤P.shell)
@@ -228,4 +231,4 @@ theorem Price.excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (P : Price)
   nlinarith only [basic,arcs,psd,charged,useShell,gaugeFee',radialFee,lower,paidR]
 
 end
-end DiskCovering.N26.Residual.B16Bare
+end DiskCovering.N26.Lower.B16.Bare.Residual.B16Bare

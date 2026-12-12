@@ -14,7 +14,7 @@ There are no assumed whole-domain envelope fields or admitted theorems.
 The Lagrange remainder proof follows the supplied TrigonometricCubic.lean.
 -/
 
-namespace DiskCovering.TrigonometricQuadratic
+namespace DiskCovering.Energy.Analytic.TrigonometricQuadratic
 
 open scoped BigOperators
 open Set
@@ -168,4 +168,4 @@ theorem weighted_affine_error (a c R z : ℝ) (hz : |z| ≤ R) :
 
 
 end
-end DiskCovering.TrigonometricQuadratic
+end DiskCovering.Energy.Analytic.TrigonometricQuadratic

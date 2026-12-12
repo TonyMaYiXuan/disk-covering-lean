@@ -2,12 +2,14 @@ module
 
 public import DiskCovering.Exact.Certificate.IndexedListBlocks
 public import DiskCovering.N24.Lower.B16.OriginalStress
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.StressPacket
-open DiskCovering.CompactData Kernels Kernels.SignedBudget
+namespace DiskCovering.N24.Lower.B16.StressPacket
+open DiskCovering.N24.Lower.Minimality (comparisonQ)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Exact.Certificate.CompactStream DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget
 
 /-- Sixty to seventy labels are used in each actual certificate. An ambient
 80 labels allows all exact diagrams to share an evaluator; unused labels are
@@ -16,7 +18,7 @@ abbrev V := Fin 80
 
 structure Axis where
   span : Span 80
-  bounds : DirectedSpan.Certificate
+  bounds : DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan.Certificate
 
 structure Row where
   word : List ℕ
@@ -83,7 +85,7 @@ def Row.stress (r : Row) : Stress 80 :=
 
 def Axis.check (a : Axis) : Bool :=
   decide (a.span.cosCoeff=a.bounds.x ∧ a.span.sinCoeff=a.bounds.y ∧ a.span.lower=a.bounds.b) &&
-    DirectedSpan.check a.bounds
+    DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan.check a.bounds
 
 def check (r : Row) : Bool :=
   r.axes.all Axis.check &&
@@ -91,9 +93,65 @@ def check (r : Row) : Bool :=
 
 def decode (p : Payload) := parse p (readList readRow)
 
+def scaled6 (n : ℤ) : ℚ := (n : ℚ)/1000000
+
+def readPair6 : Reader (V × ℚ) := fun c => do
+  let (j,c) ← readNat c
+  let i ← site j
+  let (p,c) ← readInt c
+  return ((i,scaled6 p),c)
+
+def readGroup6 : Reader (Group 80) := fun c => do
+  let (i,c) ← readNat c
+  let w ← site i
+  let (ps,c) ← readList readPair6 c
+  if ps.length = 2 ∨ ps.length = 3 then return (⟨w,ps⟩,c)
+  else none
+
+def readAxisSpec : Reader Axis := fun c => do
+  let (i,c) ← readNat c
+  let (k,c) ← readNat c
+  if 16 ≤ i ∨ k = 0 ∨ 8 < k then none else
+    let v ← site (24+i)
+    let w ← site (24+(i+k)%16)
+    let (x,c) ← readInt c
+    let (y,c) ← readInt c
+    let (b,c) ← readInt c
+    let (lo,c) ← readRat c
+    let (hi,c) ← readRat c
+    let a : ℚ := (x:ℚ)/1000000000000000
+    let d : ℚ := (y:ℚ)/1000000000000000
+    let l : ℚ := (b:ℚ)/1000000000000000000
+    return (⟨⟨v,w,a,d,l,0⟩,⟨lo,hi,a,d,l,1/1000000000000000⟩⟩,c)
+
+def readUnits6 : ℕ → ℕ → Cursor → List (V × ℚ) → Option (List (V × ℚ) × Cursor)
+  | _, 0, c, acc => some (acc.reverse, c)
+  | idx, n + 1, c, acc => do
+      let v ← site idx
+      let (p, c) ← readInt c
+      readUnits6 (idx + 1) n c ((v, scaled6 p) :: acc)
+
+def readCompactAxis6 (spans : Array Axis) : Reader Axis := fun c => do
+  let (sid, c) ← readNat c
+  let (p, c) ← readInt c
+  let sp ← spans[sid]?
+  return ({ sp with span := { sp.span with price := scaled6 p } }, c)
+
+def readCompactRow (spans : Array Axis) : Reader Row := fun c => do
+  let (word,c) ← readMany readNat 7 c
+  let (i,c) ← readNat c
+  let (groups,c) ← readList readGroup6 c
+  let (units,c) ← readUnits6 24 16 c []
+  let (p,c) ← readInt c
+  let (axes,c) ← readList (readCompactAxis6 spans) c
+  return (⟨word,i,groups,units,scaled6 p,axes⟩,c)
+
+def decodeCompact (spans : Array Axis) (p : Payload) := parse p (readList (readCompactRow spans))
+
+
 theorem checked {r : Row} (h : check r = true) :
     (∀ a ∈ r.axes, a.check = true) ∧
     r.stress.check comparisonQ energyFloor = true := by
   simpa only [check,Bool.and_eq_true,List.all_eq_true] using h
 
-end DiskCovering.N24.B16.StressPacket
+end DiskCovering.N24.Lower.B16.StressPacket

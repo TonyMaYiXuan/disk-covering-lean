@@ -14,8 +14,10 @@ boundary edge as a common r-witness. This needs only the four actual edge
 length bounds; no convexity, central Varignon parallelogram, winding number
 or distance bound on the diagonal is assumed.
 -/
-namespace DiskCovering.EmptyQuadrilateral
-open EmptyTriangle EmptyEdgeScreen AffineTriangle
+namespace DiskCovering.Geometry.Circle.EmptyQuadrilateral
+open DiskCovering.Geometry.Rod (orient orient_cyclic)
+open DiskCovering.Geometry.Basic (InTriangle blend common_witness_covers cross midpoint_distance_le vsub)
+open DiskCovering.Geometry.Circle.EmptyTriangle DiskCovering.Geometry.Circle.EmptyEdgeScreen Basic.AffineTriangle
 open scoped BigOperators
 noncomputable section
 
@@ -113,7 +115,7 @@ theorem fill {a b c d p : Point} {r : ℝ}
     · exact Or.inr (Or.inl hb)
     · exact Or.inr (Or.inr (Or.inl hc))
     · exact Or.inr (Or.inr (Or.inr (Or.inr hm)))
-  · have hp' : InTriangle a d c p := MeshCertificate.triangle_reverse.mp (MeshCertificate.triangle_cycle.mp hp)
+  · have hp' : InTriangle a d c p := Rod.MeshCertificate.triangle_reverse.mp (Rod.MeshCertificate.triangle_cycle.mp hp)
     have hsym (x y : Point) : sqDist x y=sqDist y x := by dsimp [sqDist]; ring
     rcases two_short_sides_fill (by rwa [hsym]) (by rwa [hsym]) hp' with ha | hd | hc | hm
     · exact Or.inl ha
@@ -151,7 +153,7 @@ theorem exit_first {a b c d z p : Point}
        (∃ l : ℝ, 0≤l ∧ l≤1 ∧ blend t z p=blend l d a)) := by
   have hp1 : ¬InTriangle a b c p := fun h => hp (Or.inl h)
   have hp2 : ¬InTriangle a c d p := fun h => hp (Or.inr h)
-  obtain ⟨t,ht,ht1,hcross⟩ := AffineTriangle.exit habc hzab hzbc hzca hp1
+  obtain ⟨t,ht,ht1,hcross⟩ := Basic.AffineTriangle.exit habc hzab hzbc hzca hp1
   rcases hcross with hfirst | hsecond | ⟨l,hl,hl1,he⟩
   · exact ⟨t,ht,ht1,Or.inl hfirst⟩
   · exact ⟨t,ht,ht1,Or.inr (Or.inl hsecond)⟩
@@ -175,7 +177,7 @@ theorem exit_first {a b c d z p : Point}
       have hpn := mul_nonpos_of_nonneg_of_nonpos (sub_pos.mpr ht1).le
         (le_of_not_gt hn)
       linarith only [heq,hid,hh,hpn]
-    obtain ⟨s,hs,hs1,hout⟩ := AffineTriangle.exit_from_base hacd
+    obtain ⟨s,hs,hs1,hout⟩ := Basic.AffineTriangle.exit_from_base hacd
       (show 0<1-l by linarith) (show 1-l<1 by linarith) hpac hp2
     have hprod : 0<s*t := mul_pos hs ht
     have hprod1 : s*t<1 := (mul_lt_mul_of_pos_right hs1 ht).trans (by simpa using ht1)
@@ -203,8 +205,8 @@ theorem exit {a b c d z p : Point}
     have hcab : 0<orient c a b := by rw [orient_cyclic]; exact habc
     have hp' : p∉region c d a b := by
       rintro (h | h)
-      · exact hp (Or.inr (MeshCertificate.triangle_cycle.mpr h))
-      · exact hp (Or.inl (MeshCertificate.triangle_cycle.mp h))
+      · exact hp (Or.inr (Rod.MeshCertificate.triangle_cycle.mpr h))
+      · exact hp (Or.inl (Rod.MeshCertificate.triangle_cycle.mp h))
     obtain ⟨t,ht,ht1,hout⟩ := exit_first hcda hcab hzcd hzda hzac hp'
     refine ⟨t,ht,ht1,?_⟩
     rcases hout with hc | hd | ha | hb
@@ -273,4 +275,4 @@ theorem screen {n : ℕ} {v : Fin n→Point} {i j k l z : Fin n} {r : ℝ}
 
 
 end
-end DiskCovering.EmptyQuadrilateral
+end DiskCovering.Geometry.Circle.EmptyQuadrilateral

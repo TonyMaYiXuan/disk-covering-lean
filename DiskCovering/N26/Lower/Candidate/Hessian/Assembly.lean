@@ -5,9 +5,9 @@ public import DiskCovering.Exact.Matrix.FiniteQuadraticForm
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open SimplexBernstein
+open Energy.Simplex.SimplexBernstein
 noncomputable section
 
 def entries (m : Mode) := m.frequency.filter fun p => decide (0<p.1 ∧ p.1<16)
@@ -23,21 +23,21 @@ private theorem key_eq {a b : Nat} (ha : 0<a ∧ a<16) (hb : 0<b ∧ b<16) (i j 
   omega
 
 private theorem project_append (A B : List (Nat × Int)) (i : Nat) :
-    SparseAccum.sparseProjection (A++B) i =
-      SparseAccum.sparseProjection A i+SparseAccum.sparseProjection B i := by
-  simp [SparseAccum.sparseProjection]
+    DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (A++B) i =
+      DiskCovering.Exact.Matrix.SparseAccum.sparseProjection A i+DiskCovering.Exact.Matrix.SparseAccum.sparseProjection B i := by
+  simp [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection]
 
 private theorem inner_row (a : Nat×Int) {L : List (Nat×Int)} (h : ∀ b∈L, 0<b.1 ∧ b.1<16)
     (ha : 0<a.1 ∧ a.1<16) (s : Int) (i j : Fin 15) :
-    SparseAccum.sparseProjection (L.map fun b => ((a.1-1)*15+(b.1-1),s*a.2*b.2)) (15*i.val+j.val) =
+    DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (L.map fun b => ((a.1-1)*15+(b.1-1),s*a.2*b.2)) (15*i.val+j.val) =
       s*(if a.1=i.val+1 then a.2 else 0)*component L j := by
   induction L with
-  | nil => simp [SparseAccum.sparseProjection,component]
+  | nil => simp [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection,component]
   | cons b l ih =>
     have hh := key_eq ha (h b (by simp)) i j
     have tail := ih (fun c hc => h c (by simp [hc]))
     change (if (a.1-1)*15+(b.1-1)=15*i.val+j.val then s*a.2*b.2 else 0) +
-      SparseAccum.sparseProjection (l.map fun d => ((a.1-1)*15+(d.1-1),s*a.2*d.2)) (15*i.val+j.val) =
+      DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (l.map fun d => ((a.1-1)*15+(d.1-1),s*a.2*d.2)) (15*i.val+j.val) =
       s*(if a.1=i.val+1 then a.2 else 0)*((if b.1=j.val+1 then b.2 else 0)+component l j)
     have hrow :
         (if (a.1-1)*15+(b.1-1)=15*i.val+j.val then s*a.2*b.2 else 0) =
@@ -54,28 +54,28 @@ private theorem inner_row (a : Nat×Int) {L : List (Nat×Int)} (h : ∀ b∈L, 0
 
 private theorem outer_rows (L R : List (Nat×Int)) (hL : ∀ a∈L, 0<a.1 ∧ a.1<16)
     (hR : ∀ a∈R, 0<a.1 ∧ a.1<16) (s : Int) (i j : Fin 15) :
-    SparseAccum.sparseProjection (L.flatMap fun a =>
+    DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (L.flatMap fun a =>
       R.map fun b => ((a.1-1)*15+(b.1-1),s*a.2*b.2)) (15*i.val+j.val) =
       s*component L i*component R j := by
   induction L with
-  | nil => simp [SparseAccum.sparseProjection,component]
+  | nil => simp [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection,component]
   | cons a l ih =>
     rw [List.flatMap_cons,project_append,inner_row a hR (hL a (by simp)) s i j,
       ih (fun b hb => hL b (by simp [hb]))]
     by_cases hx : a.1=i.val+1 <;> simp [component,List.sum_cons,hx]; ring
 
 private theorem mode_outer (m : Mode) (s : Int) (i j : Fin 15) :
-    SparseAccum.sparseProjection (outer m s) (15*i.val+j.val) =
+    DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (outer m s) (15*i.val+j.val) =
       s*component (entries m) i*component (entries m) j := by
   have filtered (a) (ha : a∈entries m) : 0<a.1 ∧ a.1<16 :=
     of_decide_eq_true (List.mem_filter.mp ha).2
   exact outer_rows _ _ filtered filtered s i j
 
 private theorem modes_sum (L : List Mode) (f : Mode → Int) (i j : Fin 15) :
-    SparseAccum.sparseProjection (L.flatMap fun m => outer m (f m)) (15*i.val+j.val) =
+    DiskCovering.Exact.Matrix.SparseAccum.sparseProjection (L.flatMap fun m => outer m (f m)) (15*i.val+j.val) =
       (L.map fun m => f m*component (entries m) i*component (entries m) j).sum := by
   induction L with
-  | nil => simp [SparseAccum.sparseProjection]
+  | nil => simp [DiskCovering.Exact.Matrix.SparseAccum.sparseProjection]
   | cons m l ih =>
     rw [List.flatMap_cons,project_append,mode_outer,ih]
     rfl
@@ -91,14 +91,14 @@ private theorem shift_entry (p : Packet) (i j : Fin 15) :
   simp [shift,Array.getD_eq_getD_getElem?,bound,eq]
 
 private theorem sum_product (L : List Mode) (f : Mode → Int) (v : Fin 15 → ℝ) :
-    FiniteQuadraticForm.quad (fun i j =>
+    DiskCovering.Exact.Matrix.FiniteQuadraticForm.quad (fun i j =>
       (L.map (fun m => (f m:ℝ)*vector m i*vector m j)).sum) v =
       (L.map fun m => (f m:ℝ)*(∑ i, vector m i*v i)^2).sum := by
   induction L with
-  | nil => simp [FiniteQuadraticForm.quad]
+  | nil => simp [DiskCovering.Exact.Matrix.FiniteQuadraticForm.quad]
   | cons m t ih =>
     simp only [List.map_cons,List.sum_cons]
-    unfold FiniteQuadraticForm.quad at ih ⊢
+    unfold DiskCovering.Exact.Matrix.FiniteQuadraticForm.quad at ih ⊢
     simp only [add_mul,Finset.sum_add_distrib,ih]
     congr 1
     rw [pow_two,Finset.sum_mul,Finset.mul_sum]
@@ -131,9 +131,9 @@ theorem direction_expand (k : List Nat) (v : Fin 15 → ℝ) :
         f m * component (entries m) i * component (entries m) j).sum : ℤ) : ℚ) : ℝ) = _
     rw [Rat.cast_intCast,Int.cast_add,cast_sum]
     by_cases he : i=j <;> simp [he,vector,Int.cast_mul]; ring
-  have equal : directionValue k v = FiniteQuadraticForm.quad (realEntries (plainMatrix actual k)) v := by
+  have equal : directionValue k v = DiskCovering.Exact.Matrix.FiniteQuadraticForm.quad (realEntries (plainMatrix actual k)) v := by
     rw [directionValue_eq]
-    unfold quadraticForm FiniteQuadraticForm.quad Matrix.mulVec dotProduct
+    unfold quadraticForm DiskCovering.Exact.Matrix.FiniteQuadraticForm.quad Matrix.mulVec dotProduct
     simp only [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
@@ -141,11 +141,11 @@ theorem direction_expand (k : List Nat) (v : Fin 15 → ℝ) :
     intro j _
     ring
   rw [equal]
-  unfold FiniteQuadraticForm.quad
+  unfold DiskCovering.Exact.Matrix.FiniteQuadraticForm.quad
   simp_rw [entry]
   simp only [sub_mul,Finset.sum_sub_distrib]
   have hsum := sum_product actual.modes f v
-  unfold FiniteQuadraticForm.quad at hsum
+  unfold DiskCovering.Exact.Matrix.FiniteQuadraticForm.quad at hsum
   rw [hsum]
   congr 1
   rw [Finset.mul_sum]
@@ -154,4 +154,4 @@ theorem direction_expand (k : List Nat) (v : Fin 15 → ℝ) :
   simp [ite_mul,pow_two,mul_assoc]
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

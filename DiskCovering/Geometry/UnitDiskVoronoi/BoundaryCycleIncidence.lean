@@ -18,13 +18,15 @@ Euler and incidence counting therefore determine the actual number of faces.
 All statements are independent of any case number or topology catalog.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+namespace DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle (BoundaryCycle)
+open DiskCovering.Geometry.Basic (sqNorm unitDisk_iff)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryAdjacency
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
-open DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence
+open Radial.RadialNormalization
+open Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Radial.UnitDiskVoronoi.RadialBoundaryAdjacency
+open Radial.UnitDiskVoronoi.RadialCycleNeighbors
+open Radial.UnitDiskVoronoi.BoundaryFaceIncidence
 
 noncomputable section
 
@@ -34,14 +36,14 @@ def BoundaryCycle.boundaryEdge (C : BoundaryCycle centers) (i : Fin C.count) :
     Finset (Fin n) := {C.owner i, C.owner (C.next i)}
 
 def BoundaryCycle.boundaryEdges (C : BoundaryCycle centers) : Finset (Finset (Fin n)) :=
-  Finset.univ.image C.boundaryEdge
+  Finset.univ.image (BoundaryCycle.boundaryEdge C)
 
 theorem BoundaryCycle.boundaryEdge_injective (C : BoundaryCycle centers)
-    (hB : 3 ≤ C.count) : Function.Injective C.boundaryEdge := by
+    (hB : 3 ≤ C.count) : Function.Injective (BoundaryCycle.boundaryEdge C) := by
   classical
   intro a b hab
-  have ha : C.owner a ∈ C.boundaryEdge b := by rw [← hab]; simp [BoundaryCycle.boundaryEdge]
-  have hn : C.owner (C.next a) ∈ C.boundaryEdge b := by
+  have ha : C.owner a ∈ (BoundaryCycle.boundaryEdge C) b := by rw [← hab]; simp [BoundaryCycle.boundaryEdge]
+  have hn : C.owner (C.next a) ∈ (BoundaryCycle.boundaryEdge C) b := by
     rw [← hab]
     simp [BoundaryCycle.boundaryEdge]
   simp only [BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at ha hn
@@ -56,10 +58,10 @@ theorem BoundaryCycle.boundaryEdge_injective (C : BoundaryCycle centers)
       exact (C.next_ne_self (by omega) a hcycle).elim
 
 theorem BoundaryCycle.boundaryEdges_card (C : BoundaryCycle centers)
-    (hB : 3 ≤ C.count) : C.boundaryEdges.card = C.count := by
+    (hB : 3 ≤ C.count) : (BoundaryCycle.boundaryEdges C).card = C.count := by
   classical
   simp only [BoundaryCycle.boundaryEdges,
-    Finset.card_image_of_injective _ (C.boundaryEdge_injective hB),
+    Finset.card_image_of_injective _ ((BoundaryCycle.boundaryEdge_injective C) hB),
     Finset.card_univ, Fintype.card_fin]
 
 theorem BoundaryCycle.boundaryEdge_adjacent (C : BoundaryCycle centers)
@@ -68,24 +70,24 @@ theorem BoundaryCycle.boundaryEdge_adjacent (C : BoundaryCycle centers)
   ⟨C.neighbor_labels_ne hB i, C.switch i, (C.switch_cells i).1, (C.switch_cells i).2⟩
 
 theorem BoundaryCycle.boundaryEdges_subset (C : BoundaryCycle centers)
-    (hB : 2 ≤ C.count) : C.boundaryEdges ⊆ voronoiEdges centers := by
+    (hB : 2 ≤ C.count) : (BoundaryCycle.boundaryEdges C) ⊆ voronoiEdges centers := by
   classical
   intro e he
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp he
-  exact (pair_mem_voronoiEdges_iff centers _ _).2 (C.boundaryEdge_adjacent hB i)
+  exact (pair_mem_voronoiEdges_iff centers _ _).2 ((BoundaryCycle.boundaryEdge_adjacent C) hB i)
 
 /-- Completeness is over all actual circle contacts, including the seam. -/
 theorem BoundaryCycle.pair_mem_boundaryEdges_iff (C : BoundaryCycle centers)
     (h : NormalizedCover centers R) (hR : R < 1/2)
     {i j : Fin n} (hij : i ≠ j) :
-    ({i,j} : Finset (Fin n)) ∈ C.boundaryEdges ↔
+    ({i,j} : Finset (Fin n)) ∈ (BoundaryCycle.boundaryEdges C) ↔
       ∃ p, sqNorm p = 1 ∧ VoronoiCell centers i p ∧ VoronoiCell centers j p := by
   classical
   have hB := C.seven_le_count h hR
   constructor
   · intro he
     obtain ⟨k, _, heq⟩ := Finset.mem_image.mp he
-    have howners : ∀ l ∈ C.boundaryEdge k, VoronoiCell centers l (C.switch k) := by
+    have howners : ∀ l ∈ (BoundaryCycle.boundaryEdge C) k, VoronoiCell centers l (C.switch k) := by
       intro l hl
       simp only [BoundaryCycle.boundaryEdge, Finset.mem_insert, Finset.mem_singleton] at hl
       rcases hl with rfl | rfl
@@ -141,7 +143,7 @@ theorem BoundaryCycle.face_incidence (C : BoundaryCycle centers)
     (h : NormalizedCover centers R) (hR : R < 1/2)
     (e : Finset (Fin n)) (he : e ∈ voronoiEdges centers) :
     ((voronoiFaces centers).filter (fun f => e ⊆ f)).card =
-      if e ∈ C.boundaryEdges then 1 else 2 := by
+      if e ∈ (BoundaryCycle.boundaryEdges C) then 1 else 2 := by
   classical
   have hcenters : ∀ l, inUnitDisk (centers l) := by
     intro l
@@ -150,13 +152,13 @@ theorem BoundaryCycle.face_incidence (C : BoundaryCycle centers)
   obtain ⟨i, j, hij, rfl⟩ := Finset.card_eq_two.mp
     ((mem_voronoiEdges_iff centers e).1 he).1
   rw [pair_faces_subset_filter]
-  by_cases hb : ({i,j} : Finset (Fin n)) ∈ C.boundaryEdges
-  · obtain ⟨p, hp, hi, hj⟩ := (C.pair_mem_boundaryEdges_iff h hR hij).1 hb
+  by_cases hb : ({i,j} : Finset (Fin n)) ∈ (BoundaryCycle.boundaryEdges C)
+  · obtain ⟨p, hp, hi, hj⟩ := ((BoundaryCycle.pair_mem_boundaryEdges_iff C) h hR hij).1 hb
     simpa only [hb, ite_true] using boundary_pair_faces_eq_one h hR hij hp hi hj
   · have hnot : ∀ p, sqNorm p = 1 →
         ¬ (VoronoiCell centers i p ∧ VoronoiCell centers j p) := by
       intro p hp hpair
-      exact hb ((C.pair_mem_boundaryEdges_iff h hR hij).2 ⟨p,hp,hpair.1,hpair.2⟩)
+      exact hb (((BoundaryCycle.pair_mem_boundaryEdges_iff C) h hR hij).2 ⟨p,hp,hpair.1,hpair.2⟩)
     have hadj := (pair_mem_voronoiEdges_iff centers i j).1 he
     simpa only [hb, ite_false] using pair_faces_eq_two_of_no_boundary centers
       h.distinct hcenters h.no_three_collinear h.no_four_cocircular
@@ -168,7 +170,7 @@ theorem BoundaryCycle.edge_has_face (C : BoundaryCycle centers)
     (e : Finset (Fin n)) (he : e ∈ voronoiEdges centers) :
     ∃ f : VoronoiFace centers, e ⊆ f.val := by
   classical
-  have hc := C.face_incidence h hR e he
+  have hc := (BoundaryCycle.face_incidence C) h hR e he
   have hpos : 0 < ((voronoiFaces centers).filter (fun f => e ⊆ f)).card := by
     rw [hc]
     split_ifs <;> omega
@@ -202,12 +204,12 @@ theorem BoundaryCycle.face_count (C : BoundaryCycle centers)
     obtain ⟨_, p, hp⟩ := (mem_voronoiFaces_iff centers f).1 hf
     exact (mem_voronoiEdges_iff centers e).2
       ⟨hecard, p, fun i hi => hp i (hef hi)⟩
-  have hresult := FiniteFaceCount.face_count_from_euler n (voronoiEdges centers)
-    (voronoiFaces centers) C.boundaryEdges hedge hface hpair
-    (C.boundaryEdges_subset (by omega)) (C.face_incidence h hR)
+  have hresult := FiniteComplex.FiniteFaceCount.face_count_from_euler n (voronoiEdges centers)
+    (voronoiFaces centers) (BoundaryCycle.boundaryEdges C) hedge hface hpair
+    ((BoundaryCycle.boundaryEdges_subset C) (by omega)) ((BoundaryCycle.face_incidence C) h hR)
     (voronoi_dual_euler centers hcenters h.no_four_cocircular)
-  simpa only [C.boundaryEdges_card (by omega)] using hresult
+  simpa only [(BoundaryCycle.boundaryEdges_card C) (by omega)] using hresult
 
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+end DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle

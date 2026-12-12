@@ -7,13 +7,14 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreActiveWord
 
 /-! Actual boundary words change only across an actual supported core edge. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -77,4 +78,4 @@ theorem TwoCoreSupportedCycle.B11_guard_changes_word {ρ : ℝ} {s : TwoCoreInpu
   · exact hrow g
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

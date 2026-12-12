@@ -14,7 +14,8 @@ shallow faces stay unlabelled, each deep side has at least two faces, and
 there are exactly two shared shallow neighbors. The 120×128 gate restores
 exactly the 770 members of the thirty supplied D7×S2 orbits.
 -/
-namespace DiskCovering.N23.Residual.B14CentralCatalogue
+namespace DiskCovering.N23.Lower.Residual.B14CentralCatalogue
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
 
@@ -35,7 +36,7 @@ def supplied : Finset Diagram:=representatives.biUnion (fun q=>
 
 def contract (q : Diagram) : Candidate.CentralCatalogue.Disk:=
   (q.filter (fun t=>¬((7 : Fin 9)∈t ∧ 8∈t))).image
-    (fun t=>t.image DeepEdgeContraction.collapse)
+    (fun t=>t.image DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse)
 
 def contractions : Finset Candidate.CentralCatalogue.Disk:=supplied.image contract
 
@@ -113,7 +114,7 @@ def lift (x : Bool) (v : Fin 8) : Fin 9:=
 
 def split (q : Candidate.CentralCatalogue.Disk) (a : Flags) : Diagram:=
   (q.image (fun t=>t.image (lift (colour q a t))))∪
-    ((changed q a).image (fun i=>({7,8,DeepEdgeContraction.rim i} : Finset (Fin 9))))
+    ((changed q a).image (fun i=>({7,8,DiskCovering.N23.Lower.Residual.DeepEdgeContraction.rim i} : Finset (Fin 9))))
 
 def splitCheck : Bool :=
   let diagrams := supplied
@@ -139,7 +140,7 @@ theorem split_card (q : Candidate.CentralCatalogue.Disk)
 
 theorem lift_contract_surviving : ∀ t : Finset (Fin 9),t.card=3 →
     ¬((7 : Fin 9)∈t ∧ 8∈t) →
-    (t.image DeepEdgeContraction.collapse).image (lift (decide ((7 : Fin 9)∈t)))=t := by native_decide
+    (t.image DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse).image (lift (decide ((7 : Fin 9)∈t)))=t := by native_decide
 
 theorem supplied_representative (q : Diagram) (hq : q∈supplied) :
     ∃ q₀∈representatives,∃ s : Fin 7,∃ rev swap : Bool,relabel s rev swap q₀=q := by
@@ -157,4 +158,4 @@ theorem reconstructed_representative (q : Candidate.CentralCatalogue.Disk)
       relabel s rev swap q₀=split q a :=
   supplied_representative _ (split_mem q hq a ha)
 
-end DiskCovering.N23.Residual.B14CentralCatalogue
+end DiskCovering.N23.Lower.Residual.B14CentralCatalogue

@@ -10,13 +10,14 @@ term. The input tangent records certify their original physical radial
 values. The new gates certify the common square root and both partial
 derivatives, including their separate slope-error rectangles. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarJointCertificate
+namespace DiskCovering.N23.Lower.Geometry.SharedEarJointCertificate
+open Root (gapCap upperRadiusQ)
 
-open SupportCapacity DiskCovering.Interval
+open Energy.SupportCapacity Exact.Interval
 
 structure Certificate where
-  left : TangentCertificate.Certificate
-  right : TangentCertificate.Certificate
+  left : Energy.SupportCapacity.TangentCertificate.Certificate
+  right : Energy.SupportCapacity.TangentCertificate.Certificate
   shift : ℚ
   priceLeft : ℚ
   priceRight : ℚ
@@ -27,21 +28,21 @@ structure Certificate where
   deriving DecidableEq,Repr
 
 def mean (d : Certificate) : Bounds :=
-  subBounds (scaleBounds (addBounds (TangentCertificate.radial upperRadiusQ d.left)
-    (TangentCertificate.radial upperRadiusQ d.right)) (1/2)) (pointBounds d.shift)
+  subBounds (scaleBounds (addBounds (Energy.SupportCapacity.TangentCertificate.radial upperRadiusQ d.left)
+    (Energy.SupportCapacity.TangentCertificate.radial upperRadiusQ d.right)) (1/2)) (pointBounds d.shift)
 
 def radicand (d : Certificate) : Bounds :=
   subBounds (nonnegativePowBounds (mean d) 2) (pointBounds (9/4))
 
-def denominator (d : Certificate) (side : TangentCertificate.Certificate) : Bounds :=
+def denominator (d : Certificate) (side : Energy.SupportCapacity.TangentCertificate.Certificate) : Bounds :=
   mulBounds (mulBounds side.root (mean d)) d.root
 
-def negativeSlope (d : Certificate) (side : TangentCertificate.Certificate) : Bounds :=
+def negativeSlope (d : Certificate) (side : Energy.SupportCapacity.TangentCertificate.Certificate) : Bounds :=
   mulBounds (scaleBounds (mulBounds side.sinAnchor
-    (TangentCertificate.radial upperRadiusQ side)) (3/4))
+    (Energy.SupportCapacity.TangentCertificate.radial upperRadiusQ side)) (3/4))
       (positiveInvBounds (denominator d side))
 
-def slopeError (d : Certificate) (side : TangentCertificate.Certificate) (price : ℚ) : Bounds :=
+def slopeError (d : Certificate) (side : Energy.SupportCapacity.TangentCertificate.Certificate) (price : ℚ) : Bounds :=
   mulBounds (subBounds (pointBounds price) (negativeSlope d side))
     ⟨-side.anchor,gapCap-side.anchor⟩
 
@@ -60,16 +61,16 @@ instance (d : Certificate) : Decidable (Facts d) := by
   infer_instance
 
 def check (d : Certificate) : Bool :=
-  TangentCertificate.check upperRadiusQ gapCap d.left &&
-  TangentCertificate.check upperRadiusQ gapCap d.right &&
-  TangentCertificate.checkSinPi d.value d.sinValue && decide (Facts d)
+  Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d.left &&
+  Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d.right &&
+  Energy.SupportCapacity.TangentCertificate.checkSinPi d.value d.sinValue && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    TangentCertificate.check upperRadiusQ gapCap d.left=true ∧
-    TangentCertificate.check upperRadiusQ gapCap d.right=true ∧
-    TangentCertificate.checkSinPi d.value d.sinValue=true ∧ Facts d := by
+    Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d.left=true ∧
+    Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d.right=true ∧
+    Energy.SupportCapacity.TangentCertificate.checkSinPi d.value d.sinValue=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1,h.1.1.2,h.1.2,of_decide_eq_true h.2⟩
 
-end DiskCovering.N23.Geometry.SharedEarJointCertificate
+end DiskCovering.N23.Lower.Geometry.SharedEarJointCertificate

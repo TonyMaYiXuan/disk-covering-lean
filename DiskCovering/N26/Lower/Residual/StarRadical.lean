@@ -6,9 +6,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Radical
+namespace DiskCovering.N26.Lower.Residual.Star.Radical
 
-open _root_.DiskCovering.Interval
+open Exact.Interval
 open scoped Classical
 noncomputable section
 
@@ -122,4 +122,4 @@ theorem reciprocal_sound {a : Bounds} {x : ℝ} (ha : 0<a.lo) (hx : Contains a x
   exact ⟨one_div_le_one_div_of_le (hp.trans_le hx.1) hx.2,one_div_le_one_div_of_le hp hx.1⟩
 
 end
-end DiskCovering.N26.Residual.Star.Radical
+end DiskCovering.N26.Lower.Residual.Star.Radical

@@ -3,7 +3,6 @@ module
 public import DiskCovering.Energy.Graph.GramDomination
 public import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
 meta import DiskCovering.Energy.Graph.GramDomination
-meta import DiskCovering.Exact.Certificate.FiniteTable
 meta import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
 
 @[expose] public section
@@ -20,7 +19,7 @@ consumer premise below, never an assumed PSD matrix or candidate optimum.
 JointIntervals discharges this premise for the actual Schur.boundary.
 -/
 
-namespace DiskCovering.N22.Candidate.Joint.Gram
+namespace DiskCovering.N22.Lower.Candidate.Joint.Gram
 open scoped BigOperators
 
 def betaLo : ℚ := (794125500853241/10000000000000000)
@@ -123,7 +122,7 @@ def factor : Fin 13 → Fin 13 → ℚ :=
 def pivot : Fin 13 → ℚ :=
 ![(971171343767/1000000000000),(745239152976954314821933/971171343767000000000000),(55495208506035006302059596479363083/93154894122119289352741625000000000),(13264500968089509733944323963412623901683079999/22198083402414002520823838591745233200000000000),(1275955267732137214989193693012155973925476959229241627361/2763437701685314527905067492377629979517308333125000000000),(247464860567639352736376352801930454212454891962574252457684146993163/510382107092854885995677477204862389570190783691696650944400000000000),(1307040640353504119327615241961767779444306529898887681976068958750139280594878699/3711972908514590291045645292028956813186823379438613786865262204897445000000000000),(19417586991719745688702651034161665125060135648803116845672985955959738464112623365094691287/52281625614140164773104609678470711177772261195955507279042758350005571223795147960000000000),(56991579277337050352544479594850832336648406092175183525458041826535285052140873139219813283010933401287/242719837396496821108783137927020814063251695610038960570912324449496730801407792063683641087500000000000),(35870689603719988331105940764073781273526789477886843154000385309737372903576609539906729151726355572047435922195179/151977544739565467606785278919602219564395749579133822734554778204094093472375661704586168754695822403432000000000000),(1981371072829279828696925796784384396617460136435063448756149336877989615754498794669181767599234720927144046073538434790757561/17935344801859994165552970382036890636763394738943421577000192654868686451788304769953364575863177786023717961097589500000000000),(6010224821771985586947951224176984872709923649955793503613974605590561511314889524498595485665700521060878383010698684161696223342169900871/47552905747902715888726219122825225518819043274441522770147584085071750778107971072060362422381633302251457105764922434978181464000000000000),(159696950030641520476055809270288837551183745241818299612260622150822443445220872816229909093973623561007656500719812986731850312810445209927502330567/6010224821771985586947951224176984872709923649955793503613974605590561511314889524498595485665700521060878383010698684161696223342169900871000000000000)]
 
-def certificate : GramDomination.Certificate 13 13 := ⟨factor,pivot⟩
+def certificate : DiskCovering.Energy.Graph.GramDomination.Certificate 13 13 := ⟨factor,pivot⟩
 
 def coefficientCheck : Bool := decide (
   (∀ i j, conductanceLo i j ≤ conductanceHi i j) ∧
@@ -138,7 +137,7 @@ theorem coefficientCheck_true : coefficientCheck=true := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem gramCheck_true : GramDomination.check grounded certificate=true := by
+theorem gramCheck_true : DiskCovering.Energy.Graph.GramDomination.check grounded certificate=true := by
   native_decide
 
 theorem edge_lower_bound (i j : Fin 14) (k : ℝ)
@@ -171,23 +170,23 @@ noncomputable def quadratic (u : Fin 14 → ℝ) : ℝ :=
 
 set_option maxHeartbeats 0 in
 theorem quadratic_laplacian (u : Fin 14 → ℝ) :
-    quadratic u=GramDomination.quad (fun i j => (laplacian i j:ℝ)) u := by
-  norm_num [quadratic,GramDomination.quad,laplacian,edgeLower,Fin.sum_univ_succ]
+    quadratic u=DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (laplacian i j:ℝ)) u := by
+  norm_num [quadratic,DiskCovering.Energy.Graph.GramDomination.quad,laplacian,edgeLower,Fin.sum_univ_succ]
   ring
 
 set_option maxHeartbeats 0 in
 theorem grounded_identity (u : Fin 14 → ℝ) (hzero : u 0=0) :
-    quadratic u=GramDomination.quad (fun i j => (grounded i j:ℝ))
+    quadratic u=DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (grounded i j:ℝ))
       (fun i : Fin 13 => u i.succ)+(margin:ℝ)*∑ i : Fin 13,(u i.succ)^2 := by
   rw [quadratic_laplacian]
-  norm_num [GramDomination.quad,grounded,laplacian,edgeLower,margin,
+  norm_num [DiskCovering.Energy.Graph.GramDomination.quad,grounded,laplacian,edgeLower,margin,
     Fin.sum_univ_succ,hzero]
   ring
 
 /-- The numerical margin is 1/100000, not a claim about LDL pivot size. -/
 theorem pinned_coercive (u : Fin 14 → ℝ) (hzero : u 0=0) :
     (margin:ℝ)*∑ i : Fin 13,(u i.succ)^2 ≤ quadratic u := by
-  have h := GramDomination.check_sound grounded certificate gramCheck_true
+  have h := DiskCovering.Energy.Graph.GramDomination.check_sound grounded certificate gramCheck_true
     (fun i : Fin 13 => u i.succ)
   rw [grounded_identity u hzero]
   linarith
@@ -220,4 +219,4 @@ theorem remainder_coercive (K coeff : Fin 14 → Fin 14 → ℝ)
       (1/2:ℝ)*∑ i,∑ j,K i j*coeff i j*(u i-u j)^2 :=
   (pinned_coercive u hzero).trans (quadratic_le_remainder K coeff hK hKpos hcoeff u)
 
-end DiskCovering.N22.Candidate.Joint.Gram
+end DiskCovering.N22.Lower.Candidate.Joint.Gram

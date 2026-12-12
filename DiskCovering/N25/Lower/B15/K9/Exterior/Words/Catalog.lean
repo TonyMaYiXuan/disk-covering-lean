@@ -28,9 +28,10 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.Words.Block024
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.Words
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.Words.NineExterior
+open DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior (Word)
 
-theorem covers (a b : Fin 5) : WordTest.Covers Patterns.data a.val b.val := by
+theorem covers (a b : Fin 5) : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordTest.Covers Patterns.data a.val b.val := by
   fin_cases a <;> fin_cases b
   · exact Block000.covers
   · exact Block001.covers
@@ -58,11 +59,11 @@ theorem covers (a b : Fin 5) : WordTest.Covers Patterns.data a.val b.val := by
   · exact Block023.covers
   · exact Block024.covers
 
-theorem surviving {w : Word} (adm : w∈CanonicalWord.admissible)
-    (minimal : CanonicalWord.Minimal w) (x : Fin 15→ℝ) (paid : WordCircuit.Realizes w x) :
-    ∃k : Fin 1305,w=WordTest.digits (Patterns.data.words.getD k.val 0) := by
-  obtain ⟨i,binding⟩ := WordTest.reduction Patterns.data covers adm minimal x paid
+theorem surviving {w : Word} (adm : w∈DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.admissible)
+    (minimal : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.Minimal w) (x : Fin 15→ℝ) (paid : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordCircuit.Realizes w x) :
+    ∃k : Fin 1305,w=DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordTest.digits (Patterns.data.words.getD k.val 0) := by
+  obtain ⟨i,binding⟩ := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordTest.reduction Patterns.data covers adm minimal x paid
   have hi : i.val<1305 := by simpa only [←Patterns.word_count] using i.isLt
   exact ⟨⟨i.val,hi⟩,by rw [Array.getD,dite_eq_left i.isLt]; exact binding⟩
 
-end DiskCovering.N25.B15.NineExterior.Words
+end DiskCovering.N25.Lower.B15.K9.Exterior.Words.NineExterior

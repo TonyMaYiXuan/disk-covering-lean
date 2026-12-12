@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.Matrix.Integer
 
 namespace DiskCovering.N27.Root
 noncomputable section
-open Circuit
+open DiskCovering.N27.Root.Circuit CircuitDerivatives.Circuit CircuitRanges.Circuit CircuitBounds.Circuit
 
 def preconditionerMatrix : Matrix (Fin 8) (Fin 8) ℝ :=
   preconditionerQ.map ((↑) : ℚ → ℝ)
@@ -230,6 +230,9 @@ theorem exactRoot_isRoot : IsRoot exactRoot :=
 
 theorem IsRoot.eq_exactRoot {z : Vector} (hz : IsRoot z) : z = exactRoot :=
   (Classical.choose_spec exists_unique).2 z hz
+
+/-- The radius coordinate of the isolated root defining the actual configuration. -/
+def radius : ℝ := exactRoot 4
 
 
 

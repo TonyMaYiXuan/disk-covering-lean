@@ -6,7 +6,8 @@ public import DiskCovering.N24.Lower.B14.LeafPacket
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafDomain
+namespace DiskCovering.N24.Lower.B14.LeafDomain
+open Geometry.Basic (length)
 
 /-- Counts of the seven ordinary fans in increasing shell-label order. -/
 def words : ℕ → List (List ℕ)
@@ -78,7 +79,7 @@ def sorted (xs : List ℕ) := xs.mergeSort (·≤·)
 
 /-- The sorted equality also retains multiplicity; membership gives the
 original price row at its original checked index, or one explicit residual. -/
-theorem dispatch {root ear : ℕ} {t : IndexedBlocks.Block PackedPrice} {miss : List ℕ}
+theorem dispatch {root ear : ℕ} {t : Exact.Certificate.IndexedBlocks.Block PackedPrice} {miss : List ℕ}
     (eq : sorted (keys root ear)=sorted ((List.ofFn fun i=>rowKey (t.get i))++miss))
     {k : ℕ} (member : k∈keys root ear) : (∃ i,rowKey (t.get i)=k) ∨ k∈miss := by
   have h : k∈sorted (keys root ear) := List.mem_mergeSort.mpr member
@@ -87,4 +88,4 @@ theorem dispatch {root ear : ℕ} {t : IndexedBlocks.Block PackedPrice} {miss : 
   · exact Or.inl (List.mem_ofFn.mp p)
   · exact Or.inr m
 
-end DiskCovering.N24.B14.LeafDomain
+end DiskCovering.N24.Lower.B14.LeafDomain

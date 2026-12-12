@@ -8,11 +8,13 @@ public import DiskCovering.N16.Lower.Classification.BoundaryOwnerBinding
 /-! Bind a directed actual III-boundary cycle to the independent small-cycle
 contract, retaining the original faces and boundary owners through rotation. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 open DiskCovering.N16.Root
 
-open Classification.Model Classification
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -46,7 +48,7 @@ private theorem rotate_vadd_vsmul (turn t : ℝ) (x y : Point) :
     rotatePoint turn (vadd (vsmul (1-t) x) (vsmul t y)) =
       vadd (vsmul (1-t) (rotatePoint turn x)) (vsmul t (rotatePoint turn y)) := by
   apply Prod.ext <;>
-    simp [rotatePoint, DiskCovering.UnitDiskVoronoi.rotatePoint, vadd, vsmul] <;> ring
+    simp [rotatePoint, Geometry.UnitDiskVoronoi.rotatePoint, vadd, vsmul] <;> ring
 
 /-- Every real supported nonzero III cycle gives a nonzero small-cycle input
 with exactly the same boundary anchors and a rotated copy of each true face
@@ -61,7 +63,7 @@ theorem CyclicBoundaryOwnerWalk.inner_cycle_small_input
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     (hsmall : 3*r < 1)
-    (c : FiniteDirectedCycles.SimpleCycle
+    (c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle
       (actualDirectedBoundary (innerVoronoiFaces centers)))
     (hangle : (∑ i : Fin c.length, signedIncrement (centers (c.vertex i))
       (centers (c.vertex (finRotate c.length i)))) ≠ 0) :
@@ -74,7 +76,7 @@ theorem CyclicBoundaryOwnerWalk.inner_cycle_small_input
     have h := model.ownerEntrySequence_length_ge_eleven; omega⟩)
   have hnext (i : Fin c.length) : finRotate c.length i = next i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     rfl
   have hs (i : Fin c.length) := inner_boundary_actual_support model.cover
     model.centers_injective model.centers_in_disk hnoThree hnoFour hnoBoundary
@@ -87,7 +89,7 @@ theorem CyclicBoundaryOwnerWalk.inner_cycle_small_input
   have hnormalized : ∀ v : Fin m, normalizedCoverCenters model v =
       rotatePoint turn (centers v) := fun _ => rfl
   have hzero : rotatePoint turn (0,0) = (0,0) := by
-    simp [rotatePoint, DiskCovering.UnitDiskVoronoi.rotatePoint]
+    simp [rotatePoint, Geometry.UnitDiskVoronoi.rotatePoint]
   let pts : Fin c.length → Point := fun i => normalizedCoverCenters model (c.vertex i)
   let wits : Fin c.length → Point := fun i => rotatePoint turn (witness i)
   have hsegments (i : Fin c.length) (t : ℝ) (ht : 0 ≤ t) (ht1 : t ≤ 1) :
@@ -179,7 +181,7 @@ theorem CyclicBoundaryOwnerWalk.actual_inner_cycle_counts
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     (hsmall : 3*r < 1) :
-    ∃ c : FiniteDirectedCycles.SimpleCycle
+    ∃ c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle
         (actualDirectedBoundary (innerVoronoiFaces centers)),
       m = 16 ∧
       ((model.ownerEntrySequence.length = 11 ∧ c.length = 5) ∨
@@ -206,4 +208,4 @@ theorem CyclicBoundaryOwnerWalk.actual_inner_cycle_counts
   · omega
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

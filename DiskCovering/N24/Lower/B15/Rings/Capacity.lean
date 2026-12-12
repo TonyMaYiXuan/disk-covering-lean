@@ -7,9 +7,12 @@ meta import DiskCovering.N24.Lower.B14.LeafBillSum
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Capacity
-open B14 Circle Circle.CoreLabels Circle.CoreCatalogue OriginalPrices
-open UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N24.Lower.B15.Rings.Capacity
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B14 DiskCovering.N24.Lower.B15.Circle Circle.CoreLabels Circle.CoreCatalogue DiskCovering.N24.Lower.B15.Rings.OriginalPrices
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 
 def tag9 (j : ℕ) : Fin 9 := ⟨j%9,by omega⟩
@@ -43,7 +46,7 @@ local instance : DecidableEq Charge := fun x y =>
   decidable_of_iff (x.paired = y.paired ∧ x.a = y.a ∧ x.b = y.b ∧ x.c = y.c) (by
     cases x
     cases y
-    simp only [Charge.mk.injEq])
+    simp only [DiskCovering.N24.Lower.B15.Rings.Charge.mk.injEq])
 
 private theorem book : ∀ g : Core,
     ((items g).flatMap Item.faces).mergeSort (·≤·)=List.range 16 ∧
@@ -65,7 +68,7 @@ private theorem act_inj (a : Action) : Function.Injective (act a) := by
       simp only [act,su,sv,d,ite_true,ite_false] at w <;> omega
 
 theorem inside (v : Fin 9) : central D C L a v∈interiorSites D.center :=
-  originalBlock_subset C.root (CoreIncidence.site_mem D C L _)
+  originalBlock_subset C.root (Circle.CoreIncidence.site_mem D C L _)
 theorem central_inj : Function.Injective (central D C L a) := L.site.injective.comp (act_inj a)
 
 def rimIndex (j : Fin 8) := (edgePort a j).cast H.shells.symm
@@ -76,7 +79,7 @@ private theorem rim_shape (j : Fin 8) : (rimFace D C H a j).val=
     (pair j).image (central D C L a)∪{guard D C H a j} := by
   let m:=central D C L a
   have label (j : Fin 8) : m (Fin.castAdd 1 j)=C.rim.vertex ((sitePort a j).cast H.shells.symm) := by
-    rw [show m (Fin.castAdd 1 j)=L.site (act a (Fin.castAdd 1 j)) from rfl, site_act, CoreLabels.shell_cast D C L H.shells]
+    rw [show m (Fin.castAdd 1 j)=L.site (act a (Fin.castAdd 1 j)) from rfl, site_act, Circle.CoreLabels.shell_cast D C L H.shells]
   dsimp only [rimFace]
   rw [C.rim.outside_vertices]
   simp only [pair,Finset.image_insert,Finset.image_singleton,←show m=central D C L a from rfl,label]
@@ -95,7 +98,7 @@ structure CoreRows where
 
 include H in
 theorem rows (hit : (family D C L).image vertices=pattern g a) : Nonempty (CoreRows D C L a g) := by
-  choose F hf inc using (Circle.original_faces D C L g a hit)
+  choose F hf inc using (DiskCovering.N24.Lower.B15.Circle.original_faces D C L g a hit)
   let m:=central D C L a
   have eq (j) : (F j).val=(triple g j).image m := by
     symm
@@ -117,7 +120,7 @@ theorem rows (hit : (family D C L).image vertices=pattern g a) : Nonempty (CoreR
   have all : Finset.univ.image F=original D C := by
     apply Finset.eq_of_subset_of_card_le (by intro f membership;obtain ⟨j,_,rfl⟩:=Finset.mem_image.mp membership;exact hf j)
     rw [Finset.card_image_of_injective _ inj,Finset.card_univ,Fintype.card_fin]
-    exact (OuterCapacity.coreCard D C H).le
+    exact (DiskCovering.N24.Lower.B15.OuterCapacity.coreCard D C H).le
   exact ⟨⟨F,eq,fun f=>by rw [←all,Finset.sum_image inj.injOn]⟩⟩
 
 def locate (F : CoreRows D C L a g) (j : ℕ) : D.Face :=
@@ -125,7 +128,7 @@ def locate (F : CoreRows D C L a g) (j : ℕ) : D.Face :=
 
 private theorem item_bound (F : CoreRows D C L a g) (c : ℕ) (ok : validCode c=true) (hu : D.rho≤comparisonRadius)
     (p : Item) (hp : checked g p=true) :
-    (p.faces.map (fun j=>OriginalPrices.charge D (central D C L a) c (locate D C H L a g F j))).sum ≤(faceValue c p.row:ℝ) := by
+    (p.faces.map (fun j=>DiskCovering.N24.Lower.B15.Rings.OriginalPrices.charge D (central D C L a) c (locate D C H L a g F j))).sum ≤(faceValue c p.row:ℝ) := by
   let m:=central D C L a
   let q:=p.row
   obtain ⟨labels,rest⟩:=Bool.and_eq_true_iff.mp hp
@@ -171,7 +174,7 @@ theorem capacity (c : ℕ) (ok : validCode c=true) (hu : D.rho≤comparisonRadiu
     (∑ f∈original D C,amount D (central D C L a) c f)+
       (∑ j,amount D (central D C L a) c (C.rim.outsideFace j))≤(facePrice g c:ℝ)/10^12 := by
   obtain ⟨F⟩:=rows D C H L a g hit
-  let w:=OriginalPrices.charge D (central D C L a) c
+  let w:=DiskCovering.N24.Lower.B15.Rings.OriginalPrices.charge D (central D C L a) c
   let atF:=locate D C H L a g F
   have cap:=(B14.LeafBill.map_sum_le (items g) (fun p=>(p.faces.map (fun j=>w (atF j))).sum)
     (fun p=>(faceValue c p.row:ℝ)) (fun p m=>item_bound D C H L a g F c ok hu p (List.all_eq_true.mp (book g).2.2.1 p m)))
@@ -208,8 +211,8 @@ theorem capacity (c : ℕ) (ok : validCode c=true) (hu : D.rho≤comparisonRadiu
     simp [facePrice,map]
     rfl
   rw [terms,total] at cap
-  simp only [w,OriginalPrices.charge,←Finset.sum_mul] at cap
+  simp only [w,DiskCovering.N24.Lower.B15.Rings.OriginalPrices.charge,←Finset.sum_mul] at cap
   linarith only [cap]
 
 end
-end DiskCovering.N24.B15.Rings.Capacity
+end DiskCovering.N24.Lower.B15.Rings.Capacity

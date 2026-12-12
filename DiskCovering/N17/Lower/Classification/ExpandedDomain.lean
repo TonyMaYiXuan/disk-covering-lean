@@ -16,9 +16,10 @@ three structural restrictions is a geometric premise of this reduction.
 The original 56 F/G/Q price table supplies every numerical constant.
 -/
 
-namespace DiskCovering.N17.Classification.ExpandedDomain
+namespace DiskCovering.N17.Lower.Classification.ExpandedDomain
+open DiskCovering.Geometry.Basic (length)
 
-open DirectCertificate CollarChains
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.CollarChains
 
 def subsets : List ℕ → List (List ℕ)
   | [] => [[]]
@@ -83,15 +84,15 @@ def disjointEarPair (p : Parameter) : Option (ℕ × ℕ) :=
 def guardlessEar (p : Parameter) : Option ℕ :=
   (earMiddle p).find? (fun m => (guards p).all (fun g => !(earBlock m).contains g))
 
-def finish (p : Parameter) (terms : List WeakScalar.Term) (q : ℚ) : WeakScalar.Certificate :=
-  let c : WeakScalar.Certificate := ⟨terms,q,0⟩
-  ⟨terms,q,WeakScalar.capacity (ofParameter p) c⟩
+def finish (p : Parameter) (terms : List DiskCovering.N17.Lower.Classification.WeakScalar.Term) (q : ℚ) : DiskCovering.N17.Lower.Classification.WeakScalar.Certificate :=
+  let c : DiskCovering.N17.Lower.Classification.WeakScalar.Certificate := ⟨terms,q,0⟩
+  ⟨terms,q,DiskCovering.N17.Lower.Classification.WeakScalar.capacity (ofParameter p) c⟩
 
-def noGuard (p : Parameter) (m : ℕ) : WeakScalar.Certificate :=
+def noGuard (p : Parameter) (m : ℕ) : DiskCovering.N17.Lower.Classification.WeakScalar.Certificate :=
   finish p ((List.range 5).map (fun i => ⟨.f i (9/5),1⟩) ++
     [⟨.earArc m,9/5⟩]) (9/5)
 
-def adjacentUnits (p : Parameter) (u : ℕ) : WeakScalar.Certificate :=
+def adjacentUnits (p : Parameter) (u : ℕ) : DiskCovering.N17.Lower.Classification.WeakScalar.Certificate :=
   let i := (u+4)%5
   let last := (i+2)%5
   let rest := (List.range 5).filter (fun j => decide
@@ -99,7 +100,7 @@ def adjacentUnits (p : Parameter) (u : ℕ) : WeakScalar.Certificate :=
   finish p ([⟨.route i 3,1⟩,⟨.g i (13/5),1/2⟩,⟨.g last (13/5),1/2⟩] ++
     rest.map (fun j => ⟨.f j (4/5),1⟩)) (4/5)
 
-def separateUnits (p : Parameter) (u v : ℕ) : WeakScalar.Certificate :=
+def separateUnits (p : Parameter) (u v : ℕ) : DiskCovering.N17.Lower.Classification.WeakScalar.Certificate :=
   let i := (u+4)%5
   let j := (v+4)%5
   let ends := [i,u,j,v]
@@ -108,13 +109,13 @@ def separateUnits (p : Parameter) (u v : ℕ) : WeakScalar.Certificate :=
     ends.map (fun k => ⟨.g k (13/5),1/2⟩) ++
     rest.map (fun k => ⟨.f k (4/5),1⟩)) (4/5)
 
-def twoUnits (p : Parameter) (u v : ℕ) : WeakScalar.Certificate :=
+def twoUnits (p : Parameter) (u v : ℕ) : DiskCovering.N17.Lower.Classification.WeakScalar.Certificate :=
   if (u+1)%5=v then adjacentUnits p u
   else if (v+1)%5=u then adjacentUnits p v
   else separateUnits p u v
 
 /-- Scalar alternatives after the disjoint-ear check. -/
-def certificate (p : Parameter) : Option WeakScalar.Certificate :=
+def certificate (p : Parameter) : Option DiskCovering.N17.Lower.Classification.WeakScalar.Certificate :=
   match guardlessEar p with
   | some m => some (noGuard p m)
   | none => match ordinaryUnits p with
@@ -125,7 +126,7 @@ def originalParameter (p : Parameter) : Bool :=
   (([0, 1, 2] : List ℕ).flatMap earChoices).contains p.ears && localParameterCheck p
 
 private theorem originalParameter_iff (p : Parameter) (hfan : p.fan ∈ words 5) :
-    originalParameter p = true ↔ p ∈ DirectCertificate.domain := by
+    originalParameter p = true ↔ p ∈ DiskCovering.N17.Lower.Classification.DirectCertificate.domain := by
   constructor
   · intro hc
     obtain ⟨he, hlocal⟩ := Bool.and_eq_true_iff.mp hc
@@ -154,7 +155,7 @@ The other three families retain their original complete scalar certificate. -/
 def outcomeCheck (p : Parameter) : Bool :=
   originalParameter p ||
     (match disjointEarPair p with
-    | some (m,n) => DisjointEar.check (ofParameter p) m n
+    | some (m,n) => DiskCovering.N17.Lower.Classification.DisjointEar.check (ofParameter p) m n
     | none => match certificate p with
       | some c => c.check (ofParameter p)
       | none => false)
@@ -177,9 +178,9 @@ theorem checked_binding {p : Parameter} (hp : p ∈ physicalDomain) : directBind
 geometrically valid disjoint ears, or has one of the other scalar witnesses.
 The disjoint-ear alternative does not manufacture a winding assumption. -/
 theorem checked_outcome {p : Parameter} (hp : p ∈ physicalDomain) :
-    p ∈ DirectCertificate.domain ∨
-      (∃ m n : ℕ, DisjointEar.check (ofParameter p) m n = true) ∨
-      ∃ c : WeakScalar.Certificate, c.check (ofParameter p) = true := by
+    p ∈ DiskCovering.N17.Lower.Classification.DirectCertificate.domain ∨
+      (∃ m n : ℕ, DiskCovering.N17.Lower.Classification.DisjointEar.check (ofParameter p) m n = true) ∨
+      ∃ c : DiskCovering.N17.Lower.Classification.WeakScalar.Certificate, c.check (ofParameter p) = true := by
   have h := List.all_eq_true.mp (Bool.and_eq_true_iff.mp checked).2 p hp
   have ho : outcomeCheck p = true := by
     simp only [rowCheck, Bool.and_eq_true] at h
@@ -204,4 +205,4 @@ theorem checked_outcome {p : Parameter} (hp : p ∈ physicalDomain) :
         | none => simp [he, hh] at hc
         | some c => exact ⟨c,by simpa only [he, hh] using hc⟩
 
-end DiskCovering.N17.Classification.ExpandedDomain
+end DiskCovering.N17.Lower.Classification.ExpandedDomain

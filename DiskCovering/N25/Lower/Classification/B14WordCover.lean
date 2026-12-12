@@ -13,13 +13,13 @@ uses its two actual shell labels. Other rows record a single orientation and
 root. The five core families refer to canonical undirected edge demands;
 each demand is transported to the original graph before using its matrix. -/
 
-namespace DiskCovering.N25.Classification.B14WordCover
+namespace DiskCovering.N25.Lower.Classification.B14WordCover
 
-open B14GraphCover B14AnnularForm B14FullDiagram B14Route
+open DiskCovering.N25.Lower.Classification.B14GraphCover DiskCovering.N25.Lower.Classification.B14AnnularForm DiskCovering.N25.Lower.Classification.B14FullDiagram DiskCovering.N25.Lower.Classification.B14Route
 
 structure Pick where
   index : Nat
-  place : B14Route.Map
+  place : DiskCovering.N25.Lower.Classification.B14Route.Map
   deriving Inhabited
 
 structure Choice where
@@ -32,23 +32,23 @@ structure Family where
   «variables» : List Pair
 
 def Family.checked (f : Family) : Bool :=
-  B14GraphCover.check f.k (f.choices.map Choice.need) f.variables (initial f.k)
+  DiskCovering.N25.Lower.Classification.B14GraphCover.check f.k (f.choices.map Choice.need) f.variables (initial f.k)
 
-theorem Family.sound (f : Family) (ok : f.checked=true) (G : Network) (hg : B14GraphCover.Original f.k G) :
+theorem Family.sound (f : Family) (ok : f.checked=true) (G : Network) (hg : DiskCovering.N25.Lower.Classification.B14GraphCover.Original f.k G) :
     ∃ c∈f.choices,supports G c.need=true := by
   obtain ⟨row,hr,hit⟩ := checked_cover hg _ _ _ (initial_admits hg) ok
   obtain ⟨c,hc,rfl⟩ := List.mem_map.mp hr
   exact ⟨c,hc,hit⟩
 
-def compose (a b : B14Route.Map) : B14Route.Map :=
+def compose (a b : DiskCovering.N25.Lower.Classification.B14Route.Map) : DiskCovering.N25.Lower.Classification.B14Route.Map :=
   ⟨a.owner b.start,Bool.xor a.reflected b.reflected,b.inner.map (fun n=>a.inner[n]!)⟩
 
-def perm (m : B14Route.Map) (i : Vertex) : Vertex := ⟨m.inner[i.val]!%11,by omega⟩
+def perm (m : DiskCovering.N25.Lower.Classification.B14Route.Map) (i : Vertex) : Vertex := ⟨m.inner[i.val]!%11,by omega⟩
 
 def demandNet (p : Vertex → Vertex) (L : List Pair) : Network := fun a b=>
   L.any (fun e=>decide ((a=p e.1 ∧ b=p e.2) ∨ (b=p e.1 ∧ a=p e.2)))
 
-theorem demand_le {k : Nat} {G : Network} (hg : B14GraphCover.Original k G)
+theorem demand_le {k : Nat} {G : Network} (hg : DiskCovering.N25.Lower.Classification.B14GraphCover.Original k G)
     (p : Vertex → Vertex) (L : List Pair) (ht : supports (fun i j=>G (p i) (p j)) L=true) :
     Ordered (demandNet p L) G := by
   intro a b hab
@@ -71,7 +71,7 @@ def ready (n : k+d=11) (w : Fin k→Nat) (G : Network) (c : Pick) : Bool :=
   | none=>false
 
 theorem fits_mono (n : k+d=11) (w : Fin k→Nat) {G H : Network} (h : Ordered G H)
-    (m : B14Route.Map) (s : Shape) (f : Fits w (castNet n G) m s) : Fits w (castNet n H) m s := by
+    (m : DiskCovering.N25.Lower.Classification.B14Route.Map) (s : Shape) (f : Fits w (castNet n G) m s) : Fits w (castNet n H) m s := by
   refine ⟨f.1,f.2.1,f.2.2.1,f.2.2.2.1,?_⟩
   have edge (a b : Nat) : shellCore (castNet n G) a b=true → shellCore (castNet n H) a b=true := by
     by_cases ha : a<k+d
@@ -91,7 +91,7 @@ theorem fits_mono (n : k+d=11) (w : Fin k→Nat) {G H : Network} (h : Ordered G 
 
 theorem ready_sound (n : k+d=11) (w : Fin k→Nat) {G H : Network} (h : Ordered G H)
     (c : Pick) (ok : ready n w G c=true) :
-    ∃ (s : Shape) (m : B14Route.Map),s∈B14.Annulus.shapes ∧ Fits w (castNet n H) m s := by
+    ∃ (s : Shape) (m : DiskCovering.N25.Lower.Classification.B14Route.Map),s∈B14.Annulus.shapes ∧ Fits w (castNet n H) m s := by
   cases eq : B14.Annulus.shapes[c.index]? with
   | none => simp only [ready,eq,Bool.false_eq_true] at ok
   | some s =>
@@ -100,7 +100,7 @@ theorem ready_sound (n : k+d=11) (w : Fin k→Nat) {G H : Network} (h : Ordered 
 
 inductive Route where
   | easy (pick : Pick)
-  | family (slot : Nat) (root : B14Route.Map)
+  | family (slot : Nat) (root : DiskCovering.N25.Lower.Classification.B14Route.Map)
   deriving Inhabited
 
 def binFind (tab : Array Int) (key : Nat) : Nat → Nat → Nat → Nat
@@ -112,20 +112,20 @@ def binFind (tab : Array Int) (key : Nat) : Nat → Nat → Nat → Nat
       if item/10000=key then item%10000 else if key < item/10000 then binFind tab key fuel lo mid
       else binFind tab key fuel (mid+1) hi
 
-def allLabels (w : Fin k→Nat) (j : Nat) (rev : Bool) : B14Route.Map :=
+def allLabels (w : Fin k→Nat) (j : Nat) (rev : Bool) : DiskCovering.N25.Lower.Classification.B14Route.Map :=
   let i := rim (k:=k) j
-  let n := B14FullDiagram.startSum w i.val + if rev then w i else 0
+  let n := DiskCovering.N25.Lower.Classification.B14FullDiagram.startSum w i.val + if rev then w i else 0
   ⟨outer n,rev,(List.range 11).toArray.map (fun h=>
     if h<k then if rev then (i.val+k-h)%k else (i.val+h)%k else h)⟩
 
 def choose (tab : Array Int) (w : Fin k→Nat) : Route :=
   match (List.finRange k).filter (fun i=>w i=3) with
   | a::b::_ =>
-    let delta := B14FullDiagram.startSum w b.val-B14FullDiagram.startSum w a.val
+    let delta := DiskCovering.N25.Lower.Classification.B14FullDiagram.startSum w b.val-DiskCovering.N25.Lower.Classification.B14FullDiagram.startSum w a.val
     let first := if delta≤7 then a else b
     let last := if delta≤7 then b else a
     .easy ⟨(if delta≤7 then delta else 14-delta)-3,
-      ⟨outer (B14FullDiagram.startSum w first.val),false,#[first.val,last.val]⟩⟩
+      ⟨outer (DiskCovering.N25.Lower.Classification.B14FullDiagram.startSum w first.val),false,#[first.val,last.val]⟩⟩
   | _ =>
     let key := (List.finRange k).foldl (fun n i=>4*n+w i) 0
     let ticket := binFind tab key 20 0 tab.size
@@ -143,9 +143,9 @@ def checkRoute (families : List Family) (n : k+d=11) (w : Fin k→Nat) : Route �
           ⟨c.pick.index,compose root c.pick.place⟩)
 
 theorem checkRoute_sound (families : List Family) (hF : ∀f∈families,f.checked=true) (n : k+d=11)
-    (w : Fin k→Nat) (G : Network) (hG : B14GraphCover.Original k G) (r : Route)
+    (w : Fin k→Nat) (G : Network) (hG : DiskCovering.N25.Lower.Classification.B14GraphCover.Original k G) (r : Route)
     (ok : checkRoute families n w r=true) :
-    ∃ (s : Shape) (m : B14Route.Map),s∈B14.Annulus.shapes ∧ Fits w (castNet n G) m s := by
+    ∃ (s : Shape) (m : DiskCovering.N25.Lower.Classification.B14Route.Map),s∈B14.Annulus.shapes ∧ Fits w (castNet n G) m s := by
   cases r with
   | easy c => exact ready_sound n w (G:=noEdges) (fun _ _ h=>nomatch h) c ok
   | family idx root =>
@@ -159,4 +159,4 @@ theorem checkRoute_sound (families : List Family) (hF : ∀f∈families,f.checke
       obtain ⟨c,hc,ht⟩ := f.sound (hF f (List.mem_iff_getElem?.mpr ⟨_,eq⟩)) _ (by simpa only [kp] using hg)
       exact ready_sound n w (demand_le hG _ _ ht) _ (List.all_eq_true.mp data.2 c hc)
 
-end DiskCovering.N25.Classification.B14WordCover
+end DiskCovering.N25.Lower.Classification.B14WordCover

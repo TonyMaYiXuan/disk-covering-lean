@@ -9,12 +9,13 @@ public import DiskCovering.Geometry.Rod.CyclicBoundaryFrame
 
 /-! Rotation and reflection of one actual boundary-angle lift. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -47,19 +48,19 @@ def cyclicTurnIndex (B k i : ℕ) (reverse : Bool) : ℕ :=
   else (if k+i < B then k+i else k+i-B)
 
 def cyclicMap (B k : ℕ) (hk : k < B) (reverse : Bool) :
-    BoundaryPhase.CyclicMap B := ⟨⟨k, hk⟩, reverse⟩
+    Geometry.Rod.BoundaryPhase.CyclicMap B := ⟨⟨k, hk⟩, reverse⟩
 
 theorem cyclicTurnIndex_eq (B k i : ℕ) (reverse : Bool)
     (hk : k < B) (hi : i < B) :
     cyclicTurnIndex B k i reverse = (cyclicMap B k hk reverse).index i := by
   cases reverse
-  · simp only [cyclicTurnIndex, cyclicMap, BoundaryPhase.CyclicMap.index,
+  · simp only [cyclicTurnIndex, cyclicMap, Geometry.Rod.BoundaryPhase.CyclicMap.index,
       Bool.false_eq_true, ite_false]
     by_cases h : k + i < B
     · rw [ite_eq_left h, Nat.mod_eq_of_lt h]
     · rw [ite_eq_right h, Nat.mod_eq_sub_mod (by omega : B ≤ k + i),
         Nat.mod_eq_of_lt (by omega : k + i - B < B)]
-  · simp only [cyclicTurnIndex, cyclicMap, BoundaryPhase.CyclicMap.index, ite_true]
+  · simp only [cyclicTurnIndex, cyclicMap, Geometry.Rod.BoundaryPhase.CyclicMap.index, ite_true]
     by_cases h : i ≤ k
     · rw [ite_eq_left h, show k + B - i = B + (k - i) by omega, Nat.add_mod_left,
         Nat.mod_eq_of_lt (by omega : k - i < B)]
@@ -88,7 +89,7 @@ theorem cyclicTurn_eq (B k i : ℕ) (reverse : Bool) (a : ℕ → ℝ)
   · subst i
     rw [cyclicTurn_last B k reverse a hk h0 hB, frame.turn_period, frame.turn_zero, zero_add]
   have hindex := cyclicTurnIndex_eq B k i reverse hk (by omega)
-  unfold BoundaryPhase.CyclicMap.turn
+  unfold Geometry.Rod.BoundaryPhase.CyclicMap.turn
   rw [← hindex]
   simp only [cyclicMap]
   cases reverse
@@ -149,8 +150,8 @@ private theorem normalizedOrientation_eq_frame (B k : ℕ) (hk : k < B)
     normalizedOrientation (2 * Real.pi * a k) reverse p =
       (cyclicMap B k hk reverse).frame a p := by
   cases reverse <;> apply Prod.ext <;>
-    simp [normalizedOrientation, cyclicMap, BoundaryPhase.CyclicMap.frame,
-      UnitReflection.apply, UnitDiskVoronoi.boundaryPoint, UnitDiskVoronoi.rotatePoint,
+    simp [normalizedOrientation, cyclicMap, Geometry.Rod.BoundaryPhase.CyclicMap.frame,
+      Geometry.Basic.UnitReflection.apply, Geometry.UnitDiskVoronoi.boundaryPoint, Geometry.UnitDiskVoronoi.rotatePoint,
       show 2 * Real.pi * (-a k) = -(2 * Real.pi * a k) by ring]; ring
 
 /-- Rod lengths in the reindexed angle chart are the original lengths. -/
@@ -233,7 +234,7 @@ theorem twoCore_turnAnchor (ρ : ℝ) (s : TwoCoreInput ρ) (q : ℕ) (hq : q < 
       simp [j, twoCoreTurnAnchorIndex]
       omega
     rw [he, s.boundary.last, twoCoreBoundaryTurn_first]
-    simp [circlePoint, boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint]
+    simp [circlePoint, boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint]
   · have he : (⟨j.val+1, by omega⟩ : Fin (s.B+1)) = ⟨q, by omega⟩ := by
       apply Fin.ext
       simp [j, twoCoreTurnAnchorIndex, hq0]
@@ -261,4 +262,4 @@ theorem twoCore_cyclic_anchor (ρ : ℝ) (s : TwoCoreInput ρ)
     (twoCoreBoundaryTurn_first ρ s) (twoCoreBoundaryTurn_last ρ s)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

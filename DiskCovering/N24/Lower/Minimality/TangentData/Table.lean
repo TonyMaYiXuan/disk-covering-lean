@@ -5,13 +5,14 @@ public import DiskCovering.Exact.Certificate.FiniteBucketCheck
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.SupportPrices
-open DiskCovering.SupportCapacity
+namespace DiskCovering.N24.Lower.Minimality.TangentData.SupportPrices
+open DiskCovering.N24.Lower.Minimality.SupportPrices (capQ rQ)
+open Energy.SupportCapacity
 
 def lattice (q : ℕ) : ℚ := (q : ℚ) / 1000000000000
-def iv (a b : ℕ) : DiskCovering.Interval.Bounds := ⟨lattice a, lattice b⟩
+def iv (a b : ℕ) : Exact.Interval.Bounds := ⟨lattice a, lattice b⟩
 
-def tangentTable : Vector TangentCertificate.Certificate 78 := ⟨#[
+def tangentTable : Vector Energy.SupportCapacity.TangentCertificate.Certificate 78 := ⟨#[
   ⟨.F, lattice 56189000000, lattice 142302194377, lattice 181830429673, lattice 703480000000, iv 175607624003 175607624004, iv 984460239111 984460239112, iv 432312311507 432312311508, iv 171415058824 171415058826, iv 2085816010252 2085816010266⟩,
   ⟨.G, lattice 52968000000, lattice 208669655611, lattice 245931809892, lattice 703480000000, iv 165636981355 165636981356, iv 986186792857 986186792858, iv 609599336348 609599336349, iv 181067806103 181067806105, iv 2600756400285 2600756400301⟩,
   ⟨.F, lattice 68699000000, lattice 131428921724, lattice 206794278103, lattice 1097016000000, iv 214152651688 214152651689, iv 976800205658 976800205659, iv 401263758260 401263758261, iv 119832390339 119832390342, iv 2282694444661 2282694444680⟩,
@@ -92,7 +93,7 @@ def tangentTable : Vector TangentCertificate.Certificate 78 := ⟨#[
   ⟨.G, lattice 33454000000, lattice 219094064587, lattice 232105441489, lattice 388929000000, iv 104905464591 104905464592, iv 994482198683 994482198684, iv 635228468729 635228468730, iv 221846801867 221846801868, iv 2431642526775 2431642526786⟩
 ], by decide⟩
 
-def tangent (i : Fin 78) : TangentCertificate.Certificate := tangentTable[i.val]'i.isLt
+def tangent (i : Fin 78) : Energy.SupportCapacity.TangentCertificate.Certificate := tangentTable[i.val]'i.isLt
 
 structure CapacityRow where
   B : ℕ
@@ -174,14 +175,14 @@ def capacityRowTable : Vector CapacityRow 68 := ⟨#[
 
 def capacityRow (i : Fin 68) : CapacityRow := capacityRowTable[i.val]'i.isLt
 
-def capacityCheck (d : CapacityRow) (f g : TangentCertificate.Certificate) : Bool :=
+def capacityCheck (d : CapacityRow) (f g : Energy.SupportCapacity.TangentCertificate.Certificate) : Bool :=
   let m := min d.groups (d.shells - d.groups)
   decide (f.kind = .F ∧ g.kind = .G ∧ f.price = g.price ∧ 0 ≤ f.price) &&
     decide ((d.groups - m : ℕ) * f.intercept + (m : ℚ) * max f.intercept g.intercept -
       f.price * max 0 (1 - (d.B - d.groups : ℕ) * capQ) < 1)
 
 /-- Extract the sign, identity, and margin from separately exposed Boolean gates. -/
-theorem capacityCheck_sound (d : CapacityRow) (f g : TangentCertificate.Certificate)
+theorem capacityCheck_sound (d : CapacityRow) (f g : Energy.SupportCapacity.TangentCertificate.Certificate)
     (checked : capacityCheck d f g = true) :
     let m := min d.groups (d.shells - d.groups)
     f.kind = .F ∧ g.kind = .G ∧ f.price = g.price ∧ 0 ≤ f.price ∧
@@ -195,20 +196,20 @@ theorem capacityCheck_sound (d : CapacityRow) (f g : TangentCertificate.Certific
 def numericCheck (d : CapacityRow) : Bool :=
   capacityCheck d (tangent d.single) (tangent d.repeated)
 
-def tangentGate (i : Fin 78) : Bool := TangentCertificate.check rQ capQ (tangent i)
+def tangentGate (i : Fin 78) : Bool := Energy.SupportCapacity.TangentCertificate.check rQ capQ (tangent i)
 
 def tangentBucket (i : Fin 78) : Fin 13 :=
   ⟨i.val / 6, by have := i.isLt; omega⟩
 
 @[no_expose] def tangentBlockCheck (block : Fin 13) : Bool :=
-  FiniteBucketCheck.check (List.finRange 78) tangentBucket tangentGate block
+  Exact.Certificate.FiniteBucketCheck.check (List.finRange 78) tangentBucket tangentGate block
 
 theorem tangent_of_blocks (checked : ∀ b, tangentBlockCheck b = true) (i : Fin 78) :
     tangentGate i = true := by
   have blocks (b : Fin 13) :
-      FiniteBucketCheck.check (List.finRange 78) tangentBucket tangentGate b = true :=
+      Exact.Certificate.FiniteBucketCheck.check (List.finRange 78) tangentBucket tangentGate b = true :=
     checked b
-  exact FiniteBucketCheck.item_of_blocks blocks (List.mem_finRange i)
+  exact Exact.Certificate.FiniteBucketCheck.item_of_blocks blocks (List.mem_finRange i)
 
 @[no_expose] def pricesCheck : Bool := (List.finRange 68).all (fun i => numericCheck (capacityRow i))
 
@@ -217,4 +218,4 @@ theorem price_of_check (checked : pricesCheck = true) (i : Fin 68) :
   unfold pricesCheck at checked
   exact List.all_eq_true.mp checked i (List.mem_finRange i)
 
-end DiskCovering.N24.Minimality.SupportPrices
+end DiskCovering.N24.Lower.Minimality.TangentData.SupportPrices

@@ -8,9 +8,10 @@ public import DiskCovering.N23.Lower.Geometry.B13UniqueRelabelActual
 /-! Transport a forced eight-rim fan word to the original thirteen-owner
 cycle.  Reflection reverses both each fan and the cyclic successor; all
 five marks and the actual special OOI face use that one label map. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (UniqueCyclicMatch b13_unique_cyclic_excludes)
 
-open UnitDiskVoronoi B13RingPrice B13CyclicWords
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Geometry.B13RingPrice DiskCovering.N23.Lower.Classification.B13CyclicWords
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -22,7 +23,7 @@ structure CyclicFans (hB : D.B=13) where
   next : ∀ i,rim (finRotate 8 i)=
     if reversed then (finRotate D.centralBoundary.size).symm (rim i)
     else finRotate D.centralBoundary.size (rim i)
-  fan_eq : ∀ i,D.fanLength (rim i)=B13CyclicWords.fan position i
+  fan_eq : ∀ i,D.fanLength (rim i)=DiskCovering.N23.Lower.Classification.B13CyclicWords.fan position i
 
 def reversePort {n : ℕ} (k : Fin (n+1)) : Fin (n+1) :=
   ⟨n-k.val,by omega⟩
@@ -56,14 +57,14 @@ theorem rawOwner_next (i : Fin 8) (k : Fin (fan P.position i)) :
       (D.boundary.next (D.fanOwner (D.b13_no_outside hB) (P.rim i) j.castSucc))=
       finRotate 13 (P.rawOwner i k.castSucc) := by
     apply Fin.ext
-    simp only [rawOwner,Fin.val_cast,RadialBoundaryCycle.BoundaryCycle.next,
-      FiniteDirectedCycles.finRotate_val,hB]
+    simp only [rawOwner,Fin.val_cast,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,
+      DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hB]
     rfl
   exact hleft.trans (h.trans hright)
 
 theorem rawOwner_first (i : Fin 8) :
     P.rawOwner i 0=Fin.cast hB (D.supportOwner
-      (VoronoiAnnulusLink.previous D.centralBoundary (P.rim i))) := by
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary (P.rim i))) := by
   change Fin.cast hB (D.fanOwner (D.b13_no_outside hB) (P.rim i) 0)=_
   rw [D.fanOwner_first]
 
@@ -104,12 +105,12 @@ theorem port_join (i : Fin 8) :
   | false =>
       simp only [port,hr,Bool.false_eq_true,ite_false]
       rw [P.rawOwner_first,P.rawOwner_last,P.next]
-      simp only [hr,Bool.false_eq_true,ite_false,VoronoiAnnulusLink.previous,
+      simp only [hr,Bool.false_eq_true,ite_false,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,
         Equiv.symm_apply_apply]
   | true =>
       simp only [port,hr,ite_true,reversePort_zero,reversePort_last]
       rw [P.rawOwner_last,P.rawOwner_first,P.next]
-      simp only [hr,ite_true,VoronoiAnnulusLink.previous]
+      simp only [hr,ite_true,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous]
 
 def ports : Ports P.position P.reversed :=
   ⟨P.port,P.port_step,P.port_join⟩
@@ -155,7 +156,7 @@ theorem marked_labels :
 def uniqueSite : Fin D.m := D.centralBoundary.vertex (P.rim (uniqueIndex P.position))
 
 theorem uniqueSite_inner : P.uniqueSite∈D.interiorSites :=
-  TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)
+  DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)
 
 theorem uniqueSite_not_twoFan (j : D.TwoFan) :
     P.uniqueSite≠D.centralBoundary.vertex j.val := by
@@ -194,7 +195,7 @@ theorem specialFace_port_members :
   cases hr : P.reversed <;>
     simp [port,hr,reversePort_zero,reversePort_last]
 
-def cyclicMatch : D.UniqueCyclicMatch hB P.uniqueSite where
+def cyclicMatch : (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.UniqueCyclicMatch D) hB P.uniqueSite where
   position := P.position
   labels := P.ports.labels
   reflected := P.reversed
@@ -210,8 +211,8 @@ def cyclicMatch : D.UniqueCyclicMatch hB P.uniqueSite where
     exact P.specialFace_port_members.2
 
 theorem excludes (hd : D.degree P.uniqueSite=5) : False :=
-  D.b13_unique_cyclic_excludes hB P.uniqueSite_inner hd P.uniqueSite_not_twoFan P.cyclicMatch
+  (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b13_unique_cyclic_excludes D) hB P.uniqueSite_inner hd P.uniqueSite_not_twoFan P.cyclicMatch
 
 end CyclicFans
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

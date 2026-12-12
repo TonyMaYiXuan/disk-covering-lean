@@ -6,13 +6,121 @@ public import DiskCovering.N26.Upper.Orientation
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
-open MeshCertificate _root_.DiskCovering.Interval
+open DiskCovering.N26.Root (reflectX reflectY antipode centersAt anchorsAt)
+open Geometry.Basic (sqNorm)
+open Geometry.Rod.MeshCertificate Exact.Interval
 noncomputable section
 
 def act : Fin 4 → Point → Point := ![id,reflectX,reflectY,antipode]
 
-def horizontal : Fin 26 → Fin 26 := ![0,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,16,23,22,21,20,19,18,17,24,25]
-def vertical : Fin 26 → Fin 26 := ![8,7,6,5,4,3,2,1,0,15,14,13,12,11,10,9,20,19,18,17,16,23,22,21,25,24]
+def horizontalImpl : Fin 26 → Fin 26 := (fun k => match k.val with
+  | 0 => 0
+  | 1 => 15
+  | 2 => 14
+  | 3 => 13
+  | 4 => 12
+  | 5 => 11
+  | 6 => 10
+  | 7 => 9
+  | 8 => 8
+  | 9 => 7
+  | 10 => 6
+  | 11 => 5
+  | 12 => 4
+  | 13 => 3
+  | 14 => 2
+  | 15 => 1
+  | 16 => 16
+  | 17 => 23
+  | 18 => 22
+  | 19 => 21
+  | 20 => 20
+  | 21 => 19
+  | 22 => 18
+  | 23 => 17
+  | 24 => 24
+  | _ => 25)
+@[simp] theorem horizontalImpl_0 : horizontalImpl 0 = 0 := rfl
+@[simp] theorem horizontalImpl_1 : horizontalImpl 1 = 15 := rfl
+@[simp] theorem horizontalImpl_2 : horizontalImpl 2 = 14 := rfl
+@[simp] theorem horizontalImpl_3 : horizontalImpl 3 = 13 := rfl
+@[simp] theorem horizontalImpl_4 : horizontalImpl 4 = 12 := rfl
+@[simp] theorem horizontalImpl_5 : horizontalImpl 5 = 11 := rfl
+@[simp] theorem horizontalImpl_6 : horizontalImpl 6 = 10 := rfl
+@[simp] theorem horizontalImpl_7 : horizontalImpl 7 = 9 := rfl
+@[simp] theorem horizontalImpl_8 : horizontalImpl 8 = 8 := rfl
+@[simp] theorem horizontalImpl_9 : horizontalImpl 9 = 7 := rfl
+@[simp] theorem horizontalImpl_10 : horizontalImpl 10 = 6 := rfl
+@[simp] theorem horizontalImpl_11 : horizontalImpl 11 = 5 := rfl
+@[simp] theorem horizontalImpl_12 : horizontalImpl 12 = 4 := rfl
+@[simp] theorem horizontalImpl_13 : horizontalImpl 13 = 3 := rfl
+@[simp] theorem horizontalImpl_14 : horizontalImpl 14 = 2 := rfl
+@[simp] theorem horizontalImpl_15 : horizontalImpl 15 = 1 := rfl
+@[simp] theorem horizontalImpl_16 : horizontalImpl 16 = 16 := rfl
+@[simp] theorem horizontalImpl_17 : horizontalImpl 17 = 23 := rfl
+@[simp] theorem horizontalImpl_18 : horizontalImpl 18 = 22 := rfl
+@[simp] theorem horizontalImpl_19 : horizontalImpl 19 = 21 := rfl
+@[simp] theorem horizontalImpl_20 : horizontalImpl 20 = 20 := rfl
+@[simp] theorem horizontalImpl_21 : horizontalImpl 21 = 19 := rfl
+@[simp] theorem horizontalImpl_22 : horizontalImpl 22 = 18 := rfl
+@[simp] theorem horizontalImpl_23 : horizontalImpl 23 = 17 := rfl
+@[simp] theorem horizontalImpl_24 : horizontalImpl 24 = 24 := rfl
+@[simp] theorem horizontalImpl_25 : horizontalImpl 25 = 25 := rfl
+def horizontal : Fin 26 → Fin 26 := horizontalImpl
+def verticalImpl : Fin 26 → Fin 26 := (fun k => match k.val with
+  | 0 => 8
+  | 1 => 7
+  | 2 => 6
+  | 3 => 5
+  | 4 => 4
+  | 5 => 3
+  | 6 => 2
+  | 7 => 1
+  | 8 => 0
+  | 9 => 15
+  | 10 => 14
+  | 11 => 13
+  | 12 => 12
+  | 13 => 11
+  | 14 => 10
+  | 15 => 9
+  | 16 => 20
+  | 17 => 19
+  | 18 => 18
+  | 19 => 17
+  | 20 => 16
+  | 21 => 23
+  | 22 => 22
+  | 23 => 21
+  | 24 => 25
+  | _ => 24)
+@[simp] theorem verticalImpl_0 : verticalImpl 0 = 8 := rfl
+@[simp] theorem verticalImpl_1 : verticalImpl 1 = 7 := rfl
+@[simp] theorem verticalImpl_2 : verticalImpl 2 = 6 := rfl
+@[simp] theorem verticalImpl_3 : verticalImpl 3 = 5 := rfl
+@[simp] theorem verticalImpl_4 : verticalImpl 4 = 4 := rfl
+@[simp] theorem verticalImpl_5 : verticalImpl 5 = 3 := rfl
+@[simp] theorem verticalImpl_6 : verticalImpl 6 = 2 := rfl
+@[simp] theorem verticalImpl_7 : verticalImpl 7 = 1 := rfl
+@[simp] theorem verticalImpl_8 : verticalImpl 8 = 0 := rfl
+@[simp] theorem verticalImpl_9 : verticalImpl 9 = 15 := rfl
+@[simp] theorem verticalImpl_10 : verticalImpl 10 = 14 := rfl
+@[simp] theorem verticalImpl_11 : verticalImpl 11 = 13 := rfl
+@[simp] theorem verticalImpl_12 : verticalImpl 12 = 12 := rfl
+@[simp] theorem verticalImpl_13 : verticalImpl 13 = 11 := rfl
+@[simp] theorem verticalImpl_14 : verticalImpl 14 = 10 := rfl
+@[simp] theorem verticalImpl_15 : verticalImpl 15 = 9 := rfl
+@[simp] theorem verticalImpl_16 : verticalImpl 16 = 20 := rfl
+@[simp] theorem verticalImpl_17 : verticalImpl 17 = 19 := rfl
+@[simp] theorem verticalImpl_18 : verticalImpl 18 = 18 := rfl
+@[simp] theorem verticalImpl_19 : verticalImpl 19 = 17 := rfl
+@[simp] theorem verticalImpl_20 : verticalImpl 20 = 16 := rfl
+@[simp] theorem verticalImpl_21 : verticalImpl 21 = 23 := rfl
+@[simp] theorem verticalImpl_22 : verticalImpl 22 = 22 := rfl
+@[simp] theorem verticalImpl_23 : verticalImpl 23 = 21 := rfl
+@[simp] theorem verticalImpl_24 : verticalImpl 24 = 25 := rfl
+@[simp] theorem verticalImpl_25 : verticalImpl 25 = 24 := rfl
+def vertical : Fin 26 → Fin 26 := verticalImpl
 def perm : Fin 4 → Fin 26 → Fin 26 := ![id,horizontal,vertical,fun i => horizontal (vertical i)]
 def anchorPerm (g : Fin 4) (i : Fin 16) : Fin 16 :=
   (![i,⟨15-i.val,by omega⟩,⟨(23-i.val)%16, Nat.mod_lt _ (by decide)⟩,

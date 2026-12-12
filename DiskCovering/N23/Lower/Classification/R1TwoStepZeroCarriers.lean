@@ -10,9 +10,10 @@ has contracted incidence H,H,E,E,E,E. The H-H turn uses the actual
 shared shallow point, all mixed turns use their full two-arc bounds,
 and all normal turns use their original shared-point half profiles.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U gapCap)
 
-open UnitDiskVoronoi VoronoiAnnulusLink FiniteDirectedCycles SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -55,7 +56,7 @@ private theorem two_step_zero_chart_impossible
   have hp1 : D.supportOwner (C 1)=D.supportOwner (C 2) := by
     have h:=(D.fan_zero_iff_support_repeat hq (C 2)).mp h2
     simpa only [←hprev,show (finRotate 8).symm (2 : Fin 8)=1 by decide] using h
-  let a : Fin 8→ℝ:=fun i=>D.arc (D.supportOwner (C i))
+  let a : Fin 8→ℝ:=fun i=>(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (C i))
   let x : Fin 2→ℝ:=![a 0,a 2]
   let b : Fin 2→ℝ:=![a 3,a 6]
   let c : Fin 2→ℝ:=![a 4,a 5]
@@ -70,16 +71,16 @@ private theorem two_step_zero_chart_impossible
       ext i
       simp
     have he:=Equiv.sum_comp C
-      (fun i=>if i∈I then D.arc (D.supportOwner i) else 0)
+      (fun i=>if i∈I then (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) else 0)
     have hright : (∑ i : Fin D.centralBoundary.size,
-        if i∈I then D.arc (D.supportOwner i) else 0)=
-        ∑ i∈I,D.arc (D.supportOwner i) := by
+        if i∈I then (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) else 0)=
+        ∑ i∈I,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) := by
       rw [←Finset.sum_filter,hfilter]
     rw [hright] at he
     have hmem (i : Fin 8) : C i∈I ↔ i≠1 ∧ i≠7:=hactive i
     simp_rw [hmem] at he
     norm_num [Fin.sum_univ_succ] at he
-    change 1-8*(gapCap : ℝ)≤∑ i∈I,D.arc (D.supportOwner i) at h
+    change 1-8*(gapCap : ℝ)≤∑ i∈I,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) at h
     have hxsum : (∑ i,x i)=a 0+a 2 := by norm_num [x,Fin.sum_univ_succ]
     have hbsum : (∑ i,b i)=a 3+a 6 := by norm_num [b,Fin.sum_univ_succ]
     have hcsum : (∑ i,c i)=a 4+a 5 := by norm_num [c,Fin.sum_univ_succ]
@@ -103,7 +104,7 @@ private theorem two_step_zero_chart_impossible
     have h:=D.mixedCarrier_HH_turn_bound Z (C 0) hi hn
     rw [←hnext,show finRotate 8 (0 : Fin 8)=1 by decide,hp1] at h
     exact h
-  have hhe2 : t 2≤Geometry.MixedCarrierCapacity.HE (a 2) (a 3) := by
+  have hhe2 : t 2≤DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 2) (a 3) := by
     have hi : C 2∈D.mixedCarrierMarked Z:=(hmarked 2).mpr (by simp)
     have hn : finRotate D.centralBoundary.size (C 2)∉D.mixedCarrierMarked Z := by
       rw [←hnext]
@@ -113,7 +114,7 @@ private theorem two_step_zero_chart_impossible
     have h:=D.mixedCarrier_turn_le_capacity Z (C 2)
     rw [D.mixedCarrier_capacity_HE Z _ hi hn,←hnext] at h
     exact h
-  have heh6 : t 6≤Geometry.MixedCarrierCapacity.HE (a 0) (a 6) := by
+  have heh6 : t 6≤DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 0) (a 6) := by
     have hi : C 6∉D.mixedCarrierMarked Z := by rw [hmarked];norm_num
     have hn : finRotate D.centralBoundary.size (C 6)∈D.mixedCarrierMarked Z := by
       rw [←hnext]
@@ -140,13 +141,13 @@ private theorem two_step_zero_chart_impossible
   norm_num only [show finRotate 8 (3 : Fin 8)=4 by decide,
     show finRotate 8 (4 : Fin 8)=5 by decide,
     show finRotate 8 (5 : Fin 8)=6 by decide] at hee3 hee4 hee5
-  have hprice:=Geometry.MixedCarrierTwoStepPriceInput.envelope_bound hx hb hc hresource
-  norm_num only [Geometry.MixedCarrierTwoStepPriceCertificate.capacity,x,b,c,
+  have hprice:=DiskCovering.N23.Lower.Geometry.MixedCarrierTwoStepPriceInput.envelope_bound hx hb hc hresource
+  norm_num only [DiskCovering.N23.Lower.Geometry.MixedCarrierTwoStepPriceCertificate.capacity,x,b,c,
     Matrix.cons_val_zero,Matrix.cons_val_succ] at hprice
   norm_num only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero] at hsum
   change t 0+(t 1+(t 2+(t 3+(t 4+(t 5+(t 6+t 7))))))=1 at hsum
   change (basicCapacity .G U (a 0)+basicCapacity .G U (a 2))/2+
-    Geometry.MixedCarrierCapacity.HE (a 2) (a 3)+Geometry.MixedCarrierCapacity.HE (a 0) (a 6)+
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 2) (a 3)+DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 0) (a 6)+
     (pricedEnvelope .E U 0 (a 3)+pricedEnvelope .E U 0 (a 6))/2+
     pricedEnvelope .E U 0 (a 4)+pricedEnvelope .E U 0 (a 5)≤4999/5000 at hprice
   linarith only [hsum,hz1,hz7,hhh0,hhe2,heh6,hee3,hee4,hee5,hprice]
@@ -164,4 +165,4 @@ theorem b14_two_step_zero_fans_impossible
   · exact htwo
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

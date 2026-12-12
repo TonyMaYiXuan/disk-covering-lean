@@ -11,8 +11,9 @@ image code.  This replaces repeated connectivity searches on millions of
 group images, without changing orbit codes, stabilizers, disjointness, or
 the rooted-count equality. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N12.Lower.Energy.Metric
 
 def orbitLegalCheck (B I : ℕ) (fs : List Face) : Bool :=
   legalCheck B I fs && orbitActionCheck B I
@@ -49,4 +50,4 @@ theorem allOrbitCodes_length (B I : ℕ) (es : List CatalogEntry) :
       simpa only [allOrbitCodes,orbitTotal,List.flatMap_cons,List.length_append,
         List.map_cons,List.sum_cons] using congrArg ((orbitCodes B I e.faces).length + ·) ih
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

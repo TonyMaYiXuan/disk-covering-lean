@@ -11,12 +11,14 @@ meta import DiskCovering.N23.Lower.Geometry.R1TwoClusterPriceInput
 first span is reused byte-for-byte from CP036; three E point records
 and two lens point intervals are new. All finite acceptance is rational.
 -/
-namespace DiskCovering.N23.Geometry.R1LargeClusterPriceInput
+namespace DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput
+open Root (U gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators
 
-def zero26 : EarPriceCertificate.Certificate where
+def zero26 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (247922857 / 5000000000)
@@ -35,7 +37,7 @@ def zero26 : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(197838276528771061 / 100000000000000000), (7913531061150843 / 4000000000000000)⟩
 
-def zero265 : EarPriceCertificate.Certificate where
+def zero265 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (260422857 / 5000000000)
@@ -54,7 +56,7 @@ def zero265 : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(199993506586292591 / 100000000000000000), (39998701317258521 / 20000000000000000)⟩
 
-def outside265 : EarPriceCertificate.Certificate where
+def outside265 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (23 / 100)
   anchor := (772922857 / 10000000000)
@@ -73,10 +75,10 @@ def outside265 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(10735476532151457 / 10000000000000000), (53677382660757287 / 50000000000000000)⟩
   chordRoot := ⟨(252020921575427651 / 100000000000000000), (252020921575427673 / 100000000000000000)⟩
 
-def at26 : R1LargeClusterPriceCertificate.Point where
+def at26 : DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.Point where
   delta := (13 / 50)
   zero := zero26
-  outside := R1TwoClusterPriceInput.outer
+  outside := DiskCovering.N23.Lower.Geometry.R1TwoClusterPriceInput.outer
   zeroLower := (76290876011 / 500000000000)
   sinLower := ⟨(46120227510209361 / 100000000000000000), (23060113755104681 / 50000000000000000)⟩
   cosLower := ⟨(22182375625717097 / 25000000000000000), (88729502502868389 / 100000000000000000)⟩
@@ -84,7 +86,7 @@ def at26 : R1LargeClusterPriceCertificate.Point where
   cosDelta := ⟨(68454710592868867 / 100000000000000000), (17113677648217217 / 25000000000000000)⟩
   lensRoot := ⟨(17577473073350123 / 100000000000000000), (1098592067084383 / 6250000000000000)⟩
 
-def at265 : R1LargeClusterPriceCertificate.Point where
+def at265 : DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.Point where
   delta := (53 / 200)
   zero := zero265
   outside := outside265
@@ -95,26 +97,26 @@ def at265 : R1LargeClusterPriceCertificate.Point where
   cosDelta := ⟨(67301251350977333 / 100000000000000000), (33650625675488667 / 50000000000000000)⟩
   lensRoot := ⟨(6172086168758987 / 50000000000000000), (12344172337517981 / 100000000000000000)⟩
 
-def certificate : R1LargeClusterPriceCertificate.Certificate where
+def certificate : DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.Certificate where
   at26 := at26
   at265 := at265
   lossSin := ⟨(39629864993484883 / 50000000000000000), (79259729986969767 / 100000000000000000)⟩
 
-theorem checked : R1LargeClusterPriceCertificate.check certificate=true := by native_decide
+theorem checked : DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.check certificate=true := by native_decide
 
-theorem rejects_wrong_span : R1LargeClusterPriceCertificate.check
+theorem rejects_wrong_span : DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.check
     { certificate with at265:={ at265 with delta:=13/50 } }=false := by native_decide
 
-theorem rejects_wrong_zero_price : R1LargeClusterPriceCertificate.check
+theorem rejects_wrong_zero_price : DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.check
     { certificate with at26:={ at26 with zero:={ zero26 with eta:=1/8 } } }=false := by native_decide
 
 noncomputable section
 
-def beta : ℝ := (R1LargeClusterPriceCertificate.betaQ : ℝ)
-def epsilon : ℝ := (R1LargeClusterPriceCertificate.epsilonQ : ℝ)
+def beta : ℝ := (DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.betaQ : ℝ)
+def epsilon : ℝ := (DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.epsilonQ : ℝ)
 
-theorem beta_eq : beta=183043/100000 := by norm_num [beta,R1LargeClusterPriceCertificate.betaQ]
-theorem epsilon_eq : epsilon=207/2500 := by norm_num [epsilon,R1LargeClusterPriceCertificate.epsilonQ]
+theorem beta_eq : beta=183043/100000 := by norm_num [beta,DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.betaQ]
+theorem epsilon_eq : epsilon=207/2500 := by norm_num [epsilon,DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.epsilonQ]
 theorem epsilon_nonneg : 0≤epsilon := by rw [epsilon_eq];norm_num
 theorem beta_le_two : beta≤2 := by rw [beta_eq];norm_num
 theorem beta_sub_epsilon_ge : (3/2 : ℝ)≤beta-epsilon := by rw [beta_eq,epsilon_eq];norm_num
@@ -122,31 +124,31 @@ theorem beta_sub_epsilon_ge : (3/2 : ℝ)≤beta-epsilon := by rw [beta_eq,epsil
 theorem beta_radius_gate :
     0<beta*U ∧ 2*(beta*U)^2<1 ∧ 0<1+(beta*U)^2-(3*U)^2 ∧
       2*(beta*U)^2<(1+(beta*U)^2-(3*U)^2)^2 :=
-  R1LargeClusterPriceCertificate.beta_radius_gate checked
+  DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.beta_radius_gate checked
 
 theorem radius_gt_beta {p : DiskCovering.Point} {δ : ℝ}
     (hquad : 1+(length p)^2-2*length p*Real.cos (Real.pi*δ)≤(3*U)^2)
     (hlow : 1/4≤δ) (hhalf : δ≤1/2) : U*beta<length p :=
-  R1LargeClusterPriceCertificate.radius_gt_beta checked hquad hlow hhalf
+  DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.radius_gt_beta checked hquad hlow hhalf
 
 theorem loss_base : (beta-epsilon)*Real.pi/6≤Real.arcsin (Real.sqrt 3*beta/4) :=
-  R1LargeClusterPriceCertificate.loss_base checked
+  DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.loss_base checked
 
 /-- Only the two original cluster spans and four actual outside arcs
 are required here. The actual fan consumer binds both endpoint pairs,
 the outside set, and the original eight-face phase budget.
 -/
 theorem finset_bound {δ₁ δ₂ : ℝ}
-    (hδ₁ : δ₁∈R1ClusterCoupledConcavity.domain)
-    (hδ₂ : δ₂∈R1ClusterCoupledConcavity.domain)
+    (hδ₁ : δ₁∈DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.domain)
+    (hδ₂ : δ₂∈DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.domain)
     {ι : Type*} [DecidableEq ι] (O : Finset ι) (hO : O.card=4) {a : ι→ℝ}
     (ha : ∀i∈O,a i∈physicalDomain U)
     (hout : 1-δ₁-δ₂-2*(gapCap : ℝ)≤∑i∈O,a i) :
-    2*R1ClusterCoupledConcavity.g δ₁+2*R1ClusterCoupledConcavity.g δ₂+
+    2*DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g δ₁+2*DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g δ₂+
       (∑i∈O,pricedEnvelope .E U (23/100) (a i))+2*(23/100 : ℝ)≤999999/1000000 := by
-  have hh:=R1LargeClusterPriceCertificate.finset_bound checked hδ₁ hδ₂ O hO ha hout
-  simpa only [R1LargeClusterPriceCertificate.etaQ,R1LargeClusterPriceCertificate.limit,
+  have hh:=DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.finset_bound checked hδ₁ hδ₂ O hO ha hout
+  simpa only [DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.etaQ,DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate.limit,
     Rat.cast_div,Rat.cast_ofNat] using hh
 
 end
-end DiskCovering.N23.Geometry.R1LargeClusterPriceInput
+end DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput

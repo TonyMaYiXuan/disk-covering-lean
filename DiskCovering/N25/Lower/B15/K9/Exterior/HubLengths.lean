@@ -12,8 +12,9 @@ meta import DiskCovering.N25.Lower.B16.EdgeEnvelope.Catalog
 
 /-! Seven distinct incident faces of the actual hub supply a perimeter
 constraint. Its six one-step edges keep their original OSS prices. -/
-namespace DiskCovering.N25.B15.NineExterior.HubLengths
-open Classification CentralPatchBoundary UnitDiskVoronoi VoronoiStarBudget SupportCapacityGeometry
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.HubLengths
+open DiskCovering.Geometry.Basic (length length_nonneg length_vsub_swap vsub)
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.N25.Lower.Geometry.SupportCapacityGeometry DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators
 noncomputable section
 
@@ -23,10 +24,10 @@ def next (i : Fin 7) : Fin 7 := finRotate 7 i
 private theorem distinct : Function.Injective (fun i=>({ring i,ring (next i)}:Finset (Fin 9))) := by decide +kernel
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
-    (P : NineCore.Actual.Parameters C) (m : AngularFrame.Map)
+    (P : Core.NineCore.Actual.Parameters C) (m : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.Map)
 local notation "U" => Residual.Capacity.upper
 
-abbrev site (j : Fin 9) := RimTurns.shell C D P (Relabel.rim m j)
+abbrev site (j : Fin 9) := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.RimTurns.shell C D P (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m j)
 def x (k : Fin 7) : ℝ :=
   edgeLength (C.center (site C D P m (ring k))) (C.center (site C D P m (ring (next k))))/(2*U)
 
@@ -34,24 +35,24 @@ def Present : Prop := ∀k : Fin 7,∃f : VoronoiFace C.center,
   f.val={C.originSite.val,site C D P m (ring k),site C D P m (ring (next k))}
 
 private theorem inj : Function.Injective (site C D P m) :=
-  (NineCore.Actual.shellLabel_injective C D P).comp (CanonicalWord.rim_injective m)
+  (Core.NineCore.Actual.shellLabel_injective C D P).comp (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.rim_injective m)
 
 private theorem off (i : Fin 9) : site C D P m i≠C.originSite.val := by
-  rw [←NineCore.Actual.label_hub C D P]
-  change NineCore.Actual.shellLabel C D P (Relabel.rim m i)≠NineCore.Actual.label C D P 9
-  rw [←NineCore.Actual.label_shell]
-  apply (NineCore.Actual.label C D P).injective.ne
+  rw [←Core.NineCore.Actual.label_hub C D P]
+  change Core.NineCore.Actual.shellLabel C D P (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m i)≠Core.NineCore.Actual.label C D P 9
+  rw [←Core.NineCore.Actual.label_shell]
+  apply (Core.NineCore.Actual.label C D P).injective.ne
   intro h
   have eqn := congrArg Fin.val h
-  have := (Relabel.rim m i).isLt
-  change (Relabel.rim m i).val=9 at eqn
+  have := (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m i).isLt
+  change (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m i).val=9 at eqn
   omega
 
 theorem x_box (z : Present C D P m) (k : Fin 7) : x C D P m k∈Set.Icc (0:ℝ) 1 := by
   obtain ⟨f,h⟩ := z k
-  have a := f.witness_rod (CapacityGeometry.cover_upper C) C.general_position.no_three
+  have a := (DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) (Classification.CapacityGeometry.cover_upper C) C.general_position.no_three
     (show site C D P m (ring k)∈f.val by rw [h]; simp)
-  have b := f.witness_rod (CapacityGeometry.cover_upper C) C.general_position.no_three
+  have b := (DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) (Classification.CapacityGeometry.cover_upper C) C.general_position.no_three
     (show site C D P m (ring (next k))∈f.val by rw [h]; simp)
   exact ⟨div_nonneg (length_nonneg _) (by linarith [Residual.Capacity.upper_pos] : 0≤2*U),
     (div_le_one (by linarith [Residual.Capacity.upper_pos] : 0<2*U)).mpr (edgeLength_le_of_common_disk Residual.Capacity.upper_pos.le a b)⟩
@@ -60,7 +61,7 @@ private theorem perimeter_of_incident (f : Fin 7 → IncidentFace C.center C.ori
     (different : Function.Injective f) :
     (∑k,oppositeLength (f k)/(2*U)) ≤ 7 * Real.sin (2*Real.pi/7) := by
   have sub := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ (Finset.univ.image f))
-    (fun (v : IncidentFace C.center C.originSite.val) _ _ => (VectorAngle.angle_mem_Icc (ray₀ v) (ray₁ v)).1)
+    (fun (v : IncidentFace C.center C.originSite.val) _ _ => (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc (ray₀ v) (ray₁ v)).1)
   rw [Finset.sum_image (fun i _ j _ e=>different e)] at sub
   have paid : (∑k,faceAngle (f k))≤2*Real.pi := sub.trans (angle_budget C.normalizedCover C.originSite.val)
   let a := 2*Real.pi/7
@@ -70,7 +71,7 @@ private theorem perimeter_of_incident (f : Fin 7 → IncidentFace C.center C.ori
   have term (i : Fin 7) : oppositeLength (f i)/(2*U)≤Real.sin a+Real.cos a*(faceAngle (f i)-a) :=
     (chord_ratio_le_sine C.normalizedCover Residual.Capacity.upper_pos
       (C.radius_lt.trans Residual.Capacity.actual_radius_lt_upper).le (f i)).trans
-      (FiniteWheelArea.sin_le_tangent dom (VectorAngle.angle_mem_Icc (ray₀ (f i)) (ray₁ (f i))))
+      (DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent dom (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc (ray₀ (f i)) (ray₁ (f i))))
   have total := Finset.sum_le_sum (s:=Finset.univ) (fun i _=>term i)
   rw [Finset.sum_add_distrib,←Finset.mul_sum,Finset.sum_sub_distrib] at total
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at total
@@ -78,8 +79,8 @@ private theorem perimeter_of_incident (f : Fin 7 → IncidentFace C.center C.ori
   linarith only [total,cost]
 
 private theorem seven_sine : Real.sin (2*Real.pi/7)≤391/500 := by
-  have check : HighPrecisionTrig.checkSinPi (2/7) ⟨781/1000,391/500⟩=true := by native_decide
-  have h := (HighPrecisionTrig.checkSinPi_sound check).2
+  have check : Exact.Interval.HighPrecisionTrig.checkSinPi (2/7) ⟨781/1000,391/500⟩=true := by native_decide
+  have h := (Exact.Interval.HighPrecisionTrig.checkSinPi_sound check).2
   norm_num at h
   convert h using 1; congr 1; ring
 
@@ -116,4 +117,4 @@ theorem perimeter (z : Present C D P m) : (∑k,x C D P m k)≤7*(391/500) := by
   exact h.trans (mul_le_mul_of_nonneg_left seven_sine (by norm_num))
 
 end
-end DiskCovering.N25.B15.NineExterior.HubLengths
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.HubLengths

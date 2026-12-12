@@ -10,11 +10,13 @@ noncomputable section
 def IsRoot (z : Vector) : Prop :=
   z ∈ Metric.closedBall (fun i : Fin 42 => (seed i : ℝ)) (boxRadius : ℝ) ∧ system z = 0
 
-theorem actual_check : PolynomialExprCertificate.check actual = true :=
+theorem actual_check : Exact.Root.PolynomialExprCertificate.check actual = true :=
   decide_eq_true (conditions_of_rows all_rows)
 
 /-- Banach on the frozen 42-coordinate box, for all contact and stationarity equations. -/
-theorem exists_unique : ∃! z : Vector, IsRoot z := PolynomialExprCertificate.sound actual actual_check
+theorem exists_unique : ∃! z : Vector, IsRoot z := Exact.Root.PolynomialExprCertificate.sound actual actual_check
+
+theorem root_exists_unique : ∃! z : Vector, IsRoot z := exists_unique
 
 def exactRoot : Vector := Classical.choose exists_unique
 

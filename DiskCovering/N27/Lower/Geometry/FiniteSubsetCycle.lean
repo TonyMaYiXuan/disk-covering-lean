@@ -1,9 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Geometry.FiniteCollarRelabel
-meta import DiskCovering.N27.Lower.Geometry.FiniteCollarRelabel
-public import DiskCovering.N27.Lower.Geometry.FiniteOrderedCircle
-meta import DiskCovering.N27.Lower.Geometry.FiniteOrderedCircle
+public import DiskCovering.N27.Lower.Geometry.Bundle00
+meta import DiskCovering.N27.Lower.Geometry.Bundle00
 public import DiskCovering.Exact.Certificate.FastFin
 meta import DiskCovering.Exact.Certificate.FastFin
 
@@ -13,7 +11,8 @@ meta import DiskCovering.Exact.Certificate.FastFin
 /-! A dihedral cycle map induces a cycle map on every ordered subset.
 The only bounded gate checks explicit rotations/reflections of three
 labels.  It does not enumerate subsets or physical graphs. -/
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles (cyclic_word_ring_orientation_surjective finRotate_iterate_val)
 open Function
 
 def turnPoint {n : ℕ} (reverse : Bool) (base i : Fin n) : Fin n :=
@@ -65,10 +64,10 @@ theorem RingRelabel.turn_points {n : ℕ} (r : RingRelabel n n) (hn : 3≤n) :
   have huniq (i j : Fin n) (_hi : r.vertex i≠r.vertex (finRotate n i))
       (_hj : r.vertex j≠r.vertex (finRotate n j))
       (he : s(r.vertex i,r.vertex (finRotate n i))=s(r.vertex j,r.vertex (finRotate n j))) : i=j := by
-    apply FiniteCyclicList.pair_index_injective hn
+    apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective hn
     simpa only [Sym2.eq_iff,r.vertex.injective.eq_iff] using he
   have hne (i : Fin n) : r.vertex i≠r.vertex (finRotate n i) :=
-    fun h => FiniteCyclicList.rotate_ne (by omega) i (r.vertex.injective h).symm
+    fun h => DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by omega) i (r.vertex.injective h).symm
   let zero : Fin n := ⟨0,by omega⟩
   rcases cyclic_word_ring_orientation_surjective hn r.vertex r.vertex.surjective hsteps huniq with hf|hb
   · refine ⟨false,r.vertex zero,?_⟩
@@ -96,10 +95,10 @@ theorem RingRelabel.between_orientation {n m : ℕ} (r : RingRelabel n m)
   have huniq (i j : Fin n) (_hi : r.vertex i≠r.vertex (finRotate n i))
       (_hj : r.vertex j≠r.vertex (finRotate n j))
       (he : s(r.vertex i,r.vertex (finRotate n i))=s(r.vertex j,r.vertex (finRotate n j))) : i=j := by
-    apply FiniteCyclicList.pair_index_injective hn
+    apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective hn
     simpa only [Sym2.eq_iff,r.vertex.injective.eq_iff] using he
   have hne (i : Fin n) : r.vertex i≠r.vertex (finRotate n i) :=
-    fun h => FiniteCyclicList.rotate_ne (by omega) i (r.vertex.injective h).symm
+    fun h => DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by omega) i (r.vertex.injective h).symm
   let zero : Fin n := ⟨0,by omega⟩
   rcases cyclic_word_ring_orientation_surjective hn r.vertex r.vertex.surjective hsteps huniq with hf|hb
   · have hstep (i : Fin n) : r.vertex (finRotate n i)=finRotate n (r.vertex i) :=
@@ -128,7 +127,7 @@ theorem RingRelabel.subset_exists {b B n m : ℕ} (r : RingRelabel b B)
     (p : Fin n ≃ Fin m) (hbind : ∀ i,w (p i)=r.vertex (v i)) :
     ∃ q : RingRelabel n m,q.vertex=p := by
   have hne (i : Fin n) : p i≠p (finRotate n i) :=
-    fun h => FiniteCyclicList.rotate_ne (by omega) i (p.injective h).symm
+    fun h => DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by omega) i (p.injective h).symm
   rcases r.between_orientation hb hbound with hf|hr
   · have hnext (i : Fin n) : finRotate m (p i)=p (finRotate n i) := by
       apply next_of_no_between w _ _ (hne i)
@@ -165,4 +164,4 @@ theorem RingRelabel.onSubset_vertex {b B n m : ℕ} (r : RingRelabel b B)
   Classical.choose_spec (r.subset_exists hb hbound hn v w p hbind)
 
 
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles

@@ -5,9 +5,9 @@ public import DiskCovering.N25.Lower.Classification.AngularCaps
 
 @[expose] public section
 
-namespace DiskCovering.N25.Residual.CapacityWheelData
+namespace DiskCovering.N25.Lower.Residual.CapacityWheelData
 
-open SupportCapacity.WheelCertificate
+open DiskCovering.N25.Lower.Energy.SupportCapacity.WheelCertificate
 
 /-! The two exact mean points from the original the offline certificate generator. The
 anchor is derived from the shared arc cap and the wheel's resource counts. -/
@@ -35,4 +35,4 @@ def b17 : Certificate := {
   cosChord := ⟨(623489801858733530522049 / 1000000000000000000000000), (155872450464683382631727 / 250000000000000000000000)⟩,
 }
 
-end DiskCovering.N25.Residual.CapacityWheelData
+end DiskCovering.N25.Lower.Residual.CapacityWheelData

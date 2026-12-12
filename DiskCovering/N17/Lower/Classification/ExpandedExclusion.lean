@@ -15,9 +15,10 @@ certificate sources. Ear count and unit-fan restrictions are conclusions of this
 finite semantic elimination, not premises of the geometric input.
 -/
 
-namespace DiskCovering.N17.Classification.ExpandedDomain
+namespace DiskCovering.N17.Lower.Classification.ExpandedDomain
+open DiskCovering.Geometry.Basic (sqNorm)
 
-open DirectCertificate
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 theorem realized_parameter_excluded (p : Parameter) (hp : p ∈ physicalDomain)
     {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ < radius)
@@ -26,10 +27,10 @@ theorem realized_parameter_excluded (p : Parameter) (hp : p ∈ physicalDomain)
   have hU : ρ < structuralUpper := hρ.trans Root.radius_lt_upper
   rcases checked_outcome hp with horiginal | ⟨m, n, he⟩ | ⟨c, hc⟩
   · let C := ActualScalar.CollarGeometry.from_lifted p horiginal S hρ0 hU
-    exact Classification.realized_parameter_excluded p horiginal hρ0 hρ S hnorm C
-  · let X := CollarChains.ofDirectChecked p (checked_binding hp) S hρ0 hU
-    exact DisjointEar.excludes X m n he
-  · let X := CollarChains.ofDirectChecked p (checked_binding hp) S hρ0 hU
+    exact DiskCovering.N17.Lower.Classification.realized_parameter_excluded p horiginal hρ0 hρ S hnorm C
+  · let X := DiskCovering.N17.Lower.Classification.CollarChains.ofDirectChecked p (checked_binding hp) S hρ0 hU
+    exact DiskCovering.N17.Lower.Classification.DisjointEar.excludes X m n he
+  · let X := DiskCovering.N17.Lower.Classification.CollarChains.ofDirectChecked p (checked_binding hp) S hρ0 hU
     exact WeakScalar.Certificate.excludes X c hc
 
-end DiskCovering.N17.Classification.ExpandedDomain
+end DiskCovering.N17.Lower.Classification.ExpandedDomain

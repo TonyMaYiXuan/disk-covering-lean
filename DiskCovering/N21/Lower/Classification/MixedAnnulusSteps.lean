@@ -13,9 +13,10 @@ which it crosses, retaining every owner deleted inside its true BBB cap.
 The total of the real fan steps is therefore the original owner count B.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -72,18 +73,18 @@ def step (i : Fin C.cycle.length) : ℕ :=
 the same physical direction.  It is not merely the number of active edges. -/
 theorem edgeWeight_cyclicStep (i : Fin C.cycle.length) (a b : Fin D.B)
     (hab : (a,b)∈C.fanEdges hR hB i) :
-    A.edgeWeight (a,b)=if A.reversed then OuterCapGeometry.cyclicStep b a
-      else OuterCapGeometry.cyclicStep a b := by
+    A.edgeWeight (a,b)=if A.reversed then DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep b a
+      else DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep a b := by
   have hactive := C.fan_edge_active hR hB i hab
   have hdir := A.pair_rank i a b hab
   cases hr : A.reversed
   · simp only [hr,Bool.false_eq_true,ite_false] at hdir
     simp only [edgeWeight,rankWeight,rankedEdge,hr,Bool.false_eq_true,ite_false]
-    rw [StrictVoronoiCover.activeStep,←hdir,
+    rw [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.activeStep,←hdir,
       C.annulusRank_inverse hR hB hactive.1,C.annulusRank_inverse hR hB hactive.2]
   · simp only [hr,ite_true] at hdir
     simp only [edgeWeight,rankWeight,rankedEdge,hr,ite_true]
-    rw [StrictVoronoiCover.activeStep,←hdir,
+    rw [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.activeStep,←hdir,
       C.annulusRank_inverse hR hB hactive.2,C.annulusRank_inverse hR hB hactive.1]
 
 theorem edgeWeight_pos (i : Fin C.cycle.length) {a b : Fin D.B}
@@ -91,8 +92,8 @@ theorem edgeWeight_pos (i : Fin C.cycle.length) {a b : Fin D.B}
   rw [A.edgeWeight_cyclicStep i a b hab]
   have hne := C.fan_edge_ne hR hB i hab
   split_ifs
-  · exact OuterCapGeometry.cyclicStep_pos b a hne.symm
-  · exact OuterCapGeometry.cyclicStep_pos a b hne
+  · exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep_pos b a hne.symm
+  · exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep_pos a b hne
 
 theorem step_zero_of_no_edges (i : Fin C.cycle.length)
     (hi : C.fanEdges hR hB i=∅) : A.step i=0 := by simp [step,hi]
@@ -116,11 +117,11 @@ theorem step_sum : (∑ i : Fin C.cycle.length,A.step i)=D.B := by
   classical
   have hall : (∑ i : Fin C.cycle.length,A.step i)=
       ∑ e∈C.annulusEdges hR hB,A.edgeWeight e := by
-    unfold step StrictVoronoiCover.ActualAngularCycle.annulusEdges
+    unfold step DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.annulusEdges
     exact (Finset.sum_biUnion (C.fan_edges_disjoint hR hB)).symm
   have hrank : (∑ e∈C.annulusEdges hR hB,A.edgeWeight e)=
       ∑ e∈C.rankedAnnulusEdges hR hB,A.rankWeight e := by
-    rw [StrictVoronoiCover.ActualAngularCycle.rankedAnnulusEdges,
+    rw [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.rankedAnnulusEdges,
       Finset.sum_image (C.rankedEdge_injective hR hB)]
     rfl
   have hinj : Function.Injective (fun k : Fin D.activeCount=>
@@ -144,4 +145,4 @@ theorem step_le_total (i : Fin C.cycle.length) : A.step i≤D.B := by
 end AnnulusDirection
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

@@ -10,7 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 range needed by actual three-step fan vertices. The lower sine bound is
 1/5, so shallow ear tips need not be root neighbors. This module contains
 no four-root classification, finite data or certificate imports. -/
-namespace DiskCovering.N23.Geometry.FanFootprint
+namespace DiskCovering.N23.Lower.Geometry.FanFootprint
 
 open scoped BigOperators
 noncomputable section
@@ -249,7 +249,7 @@ theorem turn_tangent {a x : ℝ}
 its exact numerator is positive throughout r ∈ [1/5,1/4), d ≤ 1. -/
 theorem width_le_turn {r d : ℝ} (hr : (1 / 5 : ℝ) ≤ r)
     (hr4 : r < 1 / 4) (hd : r < d) (hd1 : d ≤ 1) :
-    CircleDiskCapacity.width 1 (3 * r) d ≤
+    DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (3 * r) d ≤
       turn (Real.arcsin (r / d) / Real.pi) := by
   have hr0 : 0 < r := by linarith only [hr]
   have hd0 : 0 < d := hr0.trans hd
@@ -280,7 +280,7 @@ theorem width_le_turn {r d : ℝ} (hr : (1 / 5 : ℝ) ≤ r)
   have hcancel : Real.pi * (Real.arcsin (r / d) / Real.pi) =
       Real.arcsin (r / d) := by field_simp
   rw [hcancel, hsin, hq]
-  simp only [CircleDiskCapacity.width, one_pow, mul_one]
+  simp only [DiskCovering.Geometry.Circle.CircleDiskCapacity.width, one_pow, mul_one]
   exact div_le_div_of_nonneg_right (Real.arccos_le_arccos hcomp) Real.pi_pos.le
 
 theorem radial_angle_mem {r d : ℝ} (hr : (1 / 5 : ℝ) ≤ r)
@@ -298,4 +298,4 @@ theorem radial_angle_mem {r d : ℝ} (hr : (1 / 5 : ℝ) ≤ r)
     linarith only [h]
 
 end
-end DiskCovering.N23.Geometry.FanFootprint
+end DiskCovering.N23.Lower.Geometry.FanFootprint

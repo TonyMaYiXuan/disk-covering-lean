@@ -7,13 +7,16 @@ import Mathlib.Data.List.Enum
 
 set_option maxHeartbeats 1000000
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
+open Geometry.Circle (CircularCap unit_pair_norm_sum)
+open Geometry.Basic (blend blend_sqNorm cross dot length length_sq sqDist_pos sqNorm sqNorm_nonneg sqNorm_pos unitDisk_iff vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells unitBoundaryCells_card_lt)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.Classification11
-open DiskCovering.N11.FrontierSupport11
-open DiskCovering.UnitDiskVoronoi
+open Root
+open DiskCovering.N11.Lower.Classification.Classification11
+open Frontier.FrontierSupport11
+open Geometry.UnitDiskVoronoi
 open scoped Topology
 
 noncomputable section
@@ -34,7 +37,7 @@ private theorem BoundaryCycle11.ownerEntrySequence_adjacent_angle_gap
       2 * Real.pi *
         (model.entryTurn ⟨i.val + 1, by omega⟩ -
           model.entryTurn ⟨i.val, by omega⟩) ≤
-        (CandidateInput.gapCap : ℝ) := by
+        (Candidate.CandidateInput.gapCap : ℝ) := by
   let a : Fin model.ownerEntrySequence.length := ⟨i.val, by omega⟩
   let b : Fin model.ownerEntrySequence.length := ⟨i.val + 1, by omega⟩
   have hab : a < b := Fin.lt_def.mpr (by
@@ -69,7 +72,7 @@ private theorem BoundaryCycle11.ownerEntrySequence_wrap_angle_gap
             model.ownerEntrySequence.length - 1, by
               have h := model.ownerEntrySequence_length_bounds
               omega⟩) ≤
-        (CandidateInput.gapCap : ℝ) := by
+        (Candidate.CandidateInput.gapCap : ℝ) := by
   have hgap := model.ownerEntrySequence_wrap_turn_gap_lt_cap
   have hfirstNonneg : 0 ≤
       model.entryTurn ⟨0, by
@@ -128,7 +131,7 @@ private noncomputable def BoundaryCycle11.normalizedEntryTurn
 private noncomputable def BoundaryCycle11.normalizedAngles
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ) :
-    ResidualGeometry.Angle := fun i =>
+    Residual.ResidualGeometry.Angle := fun i =>
       if hi : i.val < model.ownerEntrySequence.length then
         2 * Real.pi * model.normalizedEntryTurn
           ⟨i.val, hi⟩
@@ -154,9 +157,9 @@ private theorem BoundaryCycle11.normalizedEntryTurn_sub
 private theorem BoundaryCycle11.normalizedAngles_orderedDomain
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
-    (data : ResidualGeometry.CaseData)
+    (data : Residual.ResidualGeometry.CaseData)
     (hB : data.boundaryCount = model.ownerEntrySequence.length) :
-    ResidualGeometry.OrderedDomain data model.normalizedAngles := by
+    Residual.ResidualGeometry.OrderedDomain data model.normalizedAngles := by
   have hlen : 9 ≤ model.ownerEntrySequence.length ∧
       model.ownerEntrySequence.length ≤ 10 :=
     model.ownerEntrySequence_length_bounds
@@ -176,12 +179,12 @@ private theorem BoundaryCycle11.normalizedAngles_orderedDomain
       have hθi : model.normalizedAngles i =
           2 * Real.pi * model.normalizedEntryTurn ⟨i.val, hiLen⟩ := by
         simp [BoundaryCycle11.normalizedAngles, hiLen]
-      have hθnext : ResidualGeometry.angleAt model.normalizedAngles
+      have hθnext : Residual.ResidualGeometry.angleAt model.normalizedAngles
           (i.val + 1) =
           2 * Real.pi * model.normalizedEntryTurn ⟨i.val + 1, hnextLen⟩ := by
-        simp [ResidualGeometry.angleAt, BoundaryCycle11.normalizedAngles,
+        simp [Residual.ResidualGeometry.angleAt, BoundaryCycle11.normalizedAngles,
           hnext10, hnextLen]
-      rw [ResidualGeometry.gap, ite_eq_left hnext, hθnext, hθi]
+      rw [Residual.ResidualGeometry.gap, ite_eq_left hnext, hθnext, hθi]
       have hdiffEq :
           2 * Real.pi * model.normalizedEntryTurn ⟨i.val + 1, hnextLen⟩ -
               2 * Real.pi * model.normalizedEntryTurn ⟨i.val, hiLen⟩ =
@@ -200,7 +203,7 @@ private theorem BoundaryCycle11.normalizedAngles_orderedDomain
           2 * Real.pi * model.normalizedEntryTurn ⟨i.val, hiLen⟩ := by
         simp [BoundaryCycle11.normalizedAngles, hiLen]
       have hnotnext : ¬ i.val + 1 < data.boundaryCount := by omega
-      rw [ResidualGeometry.gap, ite_eq_right hnotnext, hθi]
+      rw [Residual.ResidualGeometry.gap, ite_eq_right hnotnext, hθi]
       have hwrapEq :
           2 * Real.pi -
               2 * Real.pi * model.normalizedEntryTurn
@@ -220,7 +223,7 @@ private theorem BoundaryCycle11.normalizedAngles_orderedDomain
 private theorem BoundaryCycle11.geometric_face_budget11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ) :
-    (GeometryFaces11.canonicalFaceRows11 centers).length +
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).length +
         model.ownerEntrySequence.length + 2 ≤ 22 := by
   have hbudget := geometricFace_boundary_budget11 model.cover
     model.radius_below_candidate model.general_position model.wall_radius
@@ -334,49 +337,49 @@ private theorem shared_pair_extrema_with_face_and_bounds11
     ∃ pmin pmax,
       VoronoiCell centers i pmin ∧ VoronoiCell centers j pmin ∧
       (∀ q, VoronoiCell centers i q → VoronoiCell centers j q →
-        dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmin ≤
-          dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q ∧
-        dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q ≤
-          dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmax) ∧
-      (sqNorm pmin = 1 ∨ ∃ f : GeometryFaces11.GeometricFace11 centers,
+        dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmin ≤
+          dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q ∧
+        dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q ≤
+          dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmax) ∧
+      (sqNorm pmin = 1 ∨ ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
         i ∈ f.val ∧ j ∈ f.val ∧ f.witness = pmin) ∧
       VoronoiCell centers i pmax ∧ VoronoiCell centers j pmax ∧
-      (sqNorm pmax = 1 ∨ ∃ f : GeometryFaces11.GeometricFace11 centers,
+      (sqNorm pmax = 1 ∨ ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
         i ∈ f.val ∧ j ∈ f.val ∧ f.witness = pmax) := by
   obtain ⟨pmin, pmax, hpminI, hpminJ, hpmaxI, hpmaxJ, hbounds⟩ :=
-    DiskCovering.UnitDiskVoronoi.shared_pair_cell_projection_extrema centers hne
+    Geometry.UnitDiskVoronoi.shared_pair_cell_projection_extrema centers hne
   have hmin : ∀ q, VoronoiCell centers i q → VoronoiCell centers j q →
-      dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmin ≤
-        dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q := by
+      dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmin ≤
+        dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q := by
     intro q hqi hqj
     exact (hbounds q hqi hqj).1
   have hmax : ∀ q, VoronoiCell centers i q → VoronoiCell centers j q →
-      dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q ≤
-        dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmax := by
+      dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) q ≤
+        dot (Geometry.UnitDiskVoronoi.pairNormal (centers i) (centers j)) pmax := by
     intro q hqi hqj
     exact (hbounds q hqi hqj).2
   have hminType :=
-    DiskCovering.UnitDiskVoronoi.shared_pair_min_projection_has_boundary_or_third_owner
+    Geometry.UnitDiskVoronoi.shared_pair_min_projection_has_boundary_or_third_owner
       centers hgp.1 hij hpminI hpminJ hmin
   have hmaxType :=
-    DiskCovering.UnitDiskVoronoi.shared_pair_max_projection_has_boundary_or_third_owner
+    Geometry.UnitDiskVoronoi.shared_pair_max_projection_has_boundary_or_third_owner
       centers hgp.1 hij hpmaxI hpmaxJ hmax
   have hminFace : sqNorm pmin = 1 ∨
-      ∃ f : GeometryFaces11.GeometricFace11 centers,
+      ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
         i ∈ f.val ∧ j ∈ f.val ∧ f.witness = pmin := by
     rcases hminType with hboundary | ⟨k, hki, hkj, hk⟩
     · exact Or.inl hboundary
     · obtain ⟨f, hval, hwitness⟩ :=
-        DiskCovering.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers hgp.2.1
+        Geometry.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers hgp.2.1
           hij (Ne.symm hkj) (Ne.symm hki) hpminI hpminJ hk
       exact Or.inr ⟨f, by rw [hval]; simp, by rw [hval]; simp, hwitness⟩
   have hmaxFace : sqNorm pmax = 1 ∨
-      ∃ f : GeometryFaces11.GeometricFace11 centers,
+      ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
         i ∈ f.val ∧ j ∈ f.val ∧ f.witness = pmax := by
     rcases hmaxType with hboundary | ⟨k, hki, hkj, hk⟩
     · exact Or.inl hboundary
     · obtain ⟨f, hval, hwitness⟩ :=
-        DiskCovering.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers hgp.2.1
+        Geometry.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers hgp.2.1
           hij (Ne.symm hkj) (Ne.symm hki) hpmaxI hpmaxJ hk
       exact Or.inr ⟨f, by rw [hval]; simp, by rw [hval]; simp, hwitness⟩
   exact ⟨pmin, pmax, hpminI, hpminJ, hbounds, hminFace,
@@ -387,11 +390,11 @@ private theorem interior_edge_has_geometric_face11
     (hgp : GeneralPosition11 centers)
     {i j : Fin 11} (hij : voronoiDualGraph centers i j)
     (hiBoundary : i ∉ unitBoundaryCells centers) :
-    ∃ f : GeometryFaces11.GeometricFace11 centers,
+    ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
       i ∈ f.val ∧ j ∈ f.val := by
   obtain ⟨pmin, _, hminI, hminJ, hminType,
     _, _, _⟩ :=
-    DiskCovering.UnitDiskVoronoi.voronoiDualGraph_edge_extrema_types centers
+    Geometry.UnitDiskVoronoi.voronoiDualGraph_edge_extrema_types centers
       hgp.1 hgp.2.1 hij
   have noBoundary (p : Point) (hp : sqNorm p = 1)
       (hcell : VoronoiCell centers i p) : False := by
@@ -407,7 +410,7 @@ private theorem boundary_entry_has_geometric_face11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
     (j : Fin (model.cuts.length - 1)) (hj : j ∈ model.ownerEntryGaps) :
-    ∃ f : GeometryFaces11.GeometricFace11 centers,
+    ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
       model.gapOwner (model.previousGap j) ∈ f.val ∧
       model.gapOwner j ∈ f.val := by
   let old := model.gapOwner (model.previousGap j)
@@ -415,8 +418,8 @@ private theorem boundary_entry_has_geometric_face11
   have hchange : old ≠ new := by
     simpa [old, new] using (Finset.mem_filter.mp hj).2
   have hcells := model.ownerEntry_cells j hj
-  have hedge : DiskCovering.UnitDiskVoronoi.voronoiDualGraph centers old new :=
-    ⟨hchange, DiskCovering.UnitDiskVoronoi.boundaryPoint
+  have hedge : Geometry.UnitDiskVoronoi.voronoiDualGraph centers old new :=
+    ⟨hchange, Geometry.UnitDiskVoronoi.boundaryPoint
       (model.cuts.get ⟨j.val, by omega⟩), by simpa [old] using hcells.1,
       by simpa [new] using hcells.2⟩
   obtain ⟨pmin, pmax, hpminOld, hpminNew, hbounds, hminFace,
@@ -442,14 +445,14 @@ private theorem boundary_entry_has_geometric_face11
           (by intro h; exact hkn h.symm)
           (by intro h; exact hko h.symm)
           ⟨p, hpunit, hpair, hthird⟩).elim
-      have hpminTie : pmin ∈ DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers :=
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints_of_two_cells centers hchange
+      have hpminTie : pmin ∈ Geometry.UnitDiskVoronoi.boundaryTiePoints centers :=
+        Geometry.UnitDiskVoronoi.boundaryTiePoints_of_two_cells centers hchange
           hminBoundary hpminOld hpminNew
-      have hpmaxTie : pmax ∈ DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers :=
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints_of_two_cells centers hchange
+      have hpmaxTie : pmax ∈ Geometry.UnitDiskVoronoi.boundaryTiePoints centers :=
+        Geometry.UnitDiskVoronoi.boundaryTiePoints_of_two_cells centers hchange
           hmaxBoundary hpmaxOld hpmaxNew
       obtain ⟨q, _, hqi, hqj, hsegment⟩ :=
-        DiskCovering.UnitDiskVoronoi.boundary_pair_tie_lies_on_nontrivial_shared_edge
+        Geometry.UnitDiskVoronoi.boundary_pair_tie_lies_on_nontrivial_shared_edge
           centers model.centers_injective model.centers_in_disk hchange
           hminBoundary hpminOld hpminNew
           (hownersAt hminBoundary hpminOld hpminNew)
@@ -458,8 +461,8 @@ private theorem boundary_entry_has_geometric_face11
       have hprojBoundsMinus := hbounds qMinus hminusOld hminusNew
       have hprojBoundsPlus := hbounds qPlus hplusOld hplusNew
       have hstrict :
-          dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers old) (centers new)) pmin <
-            dot (DiskCovering.UnitDiskVoronoi.pairNormal (centers old) (centers new)) pmax := by
+          dot (Geometry.UnitDiskVoronoi.pairNormal (centers old) (centers new)) pmin <
+            dot (Geometry.UnitDiskVoronoi.pairNormal (centers old) (centers new)) pmax := by
         exact hprojBoundsMinus.1.trans_lt
           (hprojMinus.trans (hprojPlus.trans_le hprojBoundsPlus.2))
       have hpminNePmax : pmin ≠ pmax := by
@@ -594,7 +597,7 @@ private theorem interior_site_has_geometric_face11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
     (i : Fin 11) (hiBoundary : i ∉ unitBoundaryCells centers) :
-    ∃ f : GeometryFaces11.GeometricFace11 centers, i ∈ f.val := by
+    ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers, i ∈ f.val := by
   have hBpos : 0 < (unitBoundaryCells centers).card := by
     exact Nat.zero_lt_of_lt model.boundary_cells_lower
   obtain ⟨j, hj⟩ := Finset.card_pos.mp hBpos
@@ -603,13 +606,13 @@ private theorem interior_site_has_geometric_face11
     apply hiBoundary
     simpa [heq] using hj
   have hreach : Relation.ReflTransGen
-      (DiskCovering.UnitDiskVoronoi.VoronoiAdjacent centers) i j :=
-    DiskCovering.UnitDiskVoronoi.voronoiDualGraph_reachable centers
+      (Geometry.UnitDiskVoronoi.VoronoiAdjacent centers) i j :=
+    Geometry.UnitDiskVoronoi.voronoiDualGraph_reachable centers
       model.centers_in_disk i j
   have hfirst : ∀ {a b : Fin 11},
       Relation.ReflTransGen
-        (DiskCovering.UnitDiskVoronoi.VoronoiAdjacent centers) a b →
-      a = b ∨ ∃ k, DiskCovering.UnitDiskVoronoi.VoronoiAdjacent centers a k := by
+        (Geometry.UnitDiskVoronoi.VoronoiAdjacent centers) a b →
+      a = b ∨ ∃ k, Geometry.UnitDiskVoronoi.VoronoiAdjacent centers a k := by
     intro a b hab
     induction hab with
     | refl => exact Or.inl rfl
@@ -625,7 +628,7 @@ private theorem boundary_site_has_geometric_face11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
     {i : Fin 11} (hiBoundary : i ∈ unitBoundaryCells centers) :
-    ∃ f : GeometryFaces11.GeometricFace11 centers, i ∈ f.val := by
+    ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers, i ∈ f.val := by
   obtain ⟨k, hk⟩ := model.entryOwner_surjective_boundary i hiBoundary
   let j : Fin (model.cuts.length - 1) := model.ownerEntrySequence.get k
   have hj : j ∈ model.ownerEntryGaps := by
@@ -639,7 +642,7 @@ private theorem boundary_site_has_geometric_face11
 private theorem every_site_has_geometric_face11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ) :
-    ∀ i : Fin 11, ∃ f : GeometryFaces11.GeometricFace11 centers, i ∈ f.val := by
+    ∀ i : Fin 11, ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers, i ∈ f.val := by
   intro i
   by_cases hiBoundary : i ∈ unitBoundaryCells centers
   · exact boundary_site_has_geometric_face11 model hiBoundary
@@ -665,7 +668,7 @@ private theorem BoundaryCycle11.exists_surjective_site_map11
     omega
   let padding : Fin (11 - 11) → Fin 11 := fun i => Fin.elim0 i
   obtain ⟨site, hsurj, hboundary⟩ :=
-    DiskCovering.UnitDiskVoronoi.exists_surjective_site_map
+    Geometry.UnitDiskVoronoi.exists_surjective_site_map
       (boundaryCount_le_slots := hB)
       (centerCount_le_slots := by omega)
       (boundaryLabels := model.boundarySite)
@@ -696,8 +699,8 @@ private noncomputable def relabelGeometricFace11
     {centers : Fin 11 → Point}
     (hgp : GeneralPosition11 centers)
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site)
-    (f : GeometryFaces11.GeometricFace11 centers) :
-    GeometryFaces11.GeometricFace11 (fun i => centers (site i)) := by
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) :
+    DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 (fun i => centers (site i)) := by
   let inv : Fin 11 → Fin 11 := Function.surjInv hsurj
   let vals : Finset (Fin 11) := f.val.image inv
   have hinv : Function.Injective inv := siteInv_injective11 hsurj
@@ -717,7 +720,7 @@ private noncomputable def relabelGeometricFace11
     rw [hs]
     exact f.witness_mem hgp.2.1 j hj
   refine ⟨vals, ?_⟩
-  rw [DiskCovering.UnitDiskVoronoi.mem_voronoiFaces_iff]
+  rw [Geometry.UnitDiskVoronoi.mem_voronoiFaces_iff]
   have howners' : ∀ i ∈ vals,
       VoronoiCell (fun i => centers (site i)) i f.witness := by
     intro i hi
@@ -731,7 +734,7 @@ private theorem relabelGeometricFace11_mem
     {centers : Fin 11 → Point}
     (hgp : GeneralPosition11 centers)
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site)
-    (f : GeometryFaces11.GeometricFace11 centers) (i : Fin 11)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) (i : Fin 11)
     (hi : site i ∈ f.val) :
     i ∈ (relabelGeometricFace11 hgp hsurj f).val := by
   let inv : Fin 11 → Fin 11 := Function.surjInv hsurj
@@ -746,24 +749,24 @@ private theorem relabeled_all_sites11
     (model : BoundaryCycle11 centers ρ)
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site) :
     ∀ i : Fin 11,
-      ∃ f ∈ GeometryFaces11.canonicalFaceRows11
+      ∃ f ∈ DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
           (fun j => centers (site j)),
-        i.val ∈ WeakCensus11.faceVertices f := by
+        i.val ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices f := by
   intro i
   obtain ⟨f, hf⟩ := every_site_has_geometric_face11 model (site i)
   let g := relabelGeometricFace11 model.general_position hsurj f
   have hgi : i ∈ g.val := by
     exact relabelGeometricFace11_mem model.general_position hsurj f i hf
-  have hrow : GeometryFaces11.faceRow11 g ∈
-      GeometryFaces11.canonicalFaceRows11 (fun j => centers (site j)) := by
-    apply (GeometryFaces11.mem_canonicalFaceRows11_iff
+  have hrow : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g ∈
+      DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 (fun j => centers (site j)) := by
+    apply (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff
       (fun j => centers (site j)) _).2
     exact ⟨g, rfl⟩
-  refine ⟨GeometryFaces11.faceRow11 g, hrow, ?_⟩
+  refine ⟨DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g, hrow, ?_⟩
   rcases (g.mem_iff_labels i).mp hgi with h | h | h
-  · simp [GeometryFaces11.faceRow11, WeakCensus11.faceVertices, h]
-  · simp [GeometryFaces11.faceRow11, WeakCensus11.faceVertices, h]
-  · simp [GeometryFaces11.faceRow11, WeakCensus11.faceVertices, h]
+  · simp [DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11, DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices, h]
+  · simp [DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11, DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices, h]
+  · simp [DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11, DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices, h]
 
 private noncomputable def BoundaryCycle11.normalizedCenter11
     {centers : Fin 11 → Point} {ρ : ℝ}
@@ -789,7 +792,7 @@ private theorem BoundaryCycle11.normalizedAnchor11_eq_rotate
           have h := model.ownerEntrySequence_length_bounds
           omega⟩))
         (boundaryPoint (model.entryTurn i)) := by
-  rw [DiskCovering.UnitDiskVoronoi.rotatePoint_boundaryPoint]
+  rw [Geometry.UnitDiskVoronoi.rotatePoint_boundaryPoint]
   simp [BoundaryCycle11.normalizedAnchor11,
     BoundaryCycle11.normalizedEntryTurn]
   ring
@@ -797,7 +800,7 @@ private theorem BoundaryCycle11.normalizedAnchor11_eq_rotate
 private noncomputable def BoundaryCycle11.normalizedFaceWitness11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
-    (f : GeometryFaces11.GeometricFace11 centers) : Point :=
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) : Point :=
   rotatePoint
     (-(model.entryTurn ⟨0, by
       have h := model.ownerEntrySequence_length_bounds
@@ -806,7 +809,7 @@ private noncomputable def BoundaryCycle11.normalizedFaceWitness11
 private theorem BoundaryCycle11.normalizedFaceWitness11_rod
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
-    (f : GeometryFaces11.GeometricFace11 centers) (i : Fin 11) :
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) (i : Fin 11) :
     length (vsub (model.normalizedFaceWitness11 f)
       (model.normalizedCenter11 i)) =
       length (vsub f.witness (centers i)) := by
@@ -911,23 +914,23 @@ private noncomputable def BoundaryCycle11.normalizedCanonicalFaceWitness11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
     {site : Fin 11 → Fin 11}
-    (k : Fin (GeometryFaces11.canonicalFaceRows11
+    (k : Fin (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
       (fun i => centers (site i))).length) : Point :=
   rotatePoint
     (-(model.entryTurn ⟨0, by
       have h := model.ownerEntrySequence_length_bounds
       omega⟩))
-    (GeometryFaces11.canonicalFaceWitnessAt11
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceWitnessAt11
       (fun i => centers (site i)) k)
 
 private theorem completeEdges_rods_of_parts11
-    (data : ResidualGeometry.CaseData) (z : ℕ → Point) (ρ : ℝ)
+    (data : Residual.ResidualGeometry.CaseData) (z : ℕ → Point) (ρ : ℝ)
     (houterLeft : ∀ i, i < data.boundaryCount →
       length (vsub (z i) (z (data.boundaryCount + i))) ≤ ρ)
     (houterRight : ∀ i, i < data.boundaryCount →
       length (vsub (z i)
         (z (data.boundaryCount + (i + 1) % data.boundaryCount))) ≤ ρ)
-    (hfaces : ∀ q : WeakCensus11.Face × ℕ,
+    (hfaces : ∀ q : DiskCovering.N11.Lower.Classification.WeakCensus11.Face × ℕ,
       q ∈ data.faces.zipIdx →
       length (vsub (z (2 * data.boundaryCount + data.interiorCount + q.2))
         (z (data.boundaryCount + q.1.1))) ≤ ρ ∧
@@ -935,7 +938,7 @@ private theorem completeEdges_rods_of_parts11
         (z (data.boundaryCount + q.1.2.1))) ≤ ρ ∧
       length (vsub (z (2 * data.boundaryCount + data.interiorCount + q.2))
         (z (data.boundaryCount + q.1.2.2))) ≤ ρ) :
-    ∀ e ∈ ResidualGeometry.completeEdges data,
+    ∀ e ∈ Residual.ResidualGeometry.completeEdges data,
       length (vsub (z e.1) (z e.2)) ≤ ρ := by
   intro e he
   change e ∈
@@ -1051,7 +1054,7 @@ private theorem relabelGeometricFace11_injective
   have hinv : Function.Injective inv := siteInv_injective11 hsurj
   have hvals : f.val.image inv = g.val.image inv := by
     have h := congrArg
-      (fun q : GeometryFaces11.GeometricFace11
+      (fun q : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11
         (fun i => centers (site i)) => q.val) hfg
     simpa [relabelGeometricFace11, inv] using h
   apply Subtype.ext
@@ -1077,9 +1080,9 @@ private noncomputable def unRelabelGeometricFace11
     {centers : Fin 11 → Point}
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site)
     (hgp : GeneralPosition11 centers)
-    (f : GeometryFaces11.GeometricFace11
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11
       (fun i => centers (site i))) :
-    GeometryFaces11.GeometricFace11 centers := by
+    DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers := by
   let vals : Finset (Fin 11) := f.val.image site
   have hsiteInj : Function.Injective site := (site_bijective11 hsurj).1
   have hcard : vals.card = 3 := by
@@ -1101,7 +1104,7 @@ private noncomputable def unRelabelGeometricFace11
       have hle := hcell.2 l
       simpa [hsiteEq, hl] using hle
   refine ⟨vals, ?_⟩
-  rw [DiskCovering.UnitDiskVoronoi.mem_voronoiFaces_iff]
+  rw [Geometry.UnitDiskVoronoi.mem_voronoiFaces_iff]
   exact ⟨hcard, f.witness, howners⟩
 
 private theorem unRelabelGeometricFace11_injective
@@ -1112,7 +1115,7 @@ private theorem unRelabelGeometricFace11_injective
   intro f g hfg
   have hsiteInj : Function.Injective site := (site_bijective11 hsurj).1
   have hvals : f.val.image site = g.val.image site := by
-    have h := congrArg (fun q : GeometryFaces11.GeometricFace11 centers => q.val) hfg
+    have h := congrArg (fun q : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers => q.val) hfg
     simpa [unRelabelGeometricFace11] using h
   apply Subtype.ext
   apply Finset.ext
@@ -1137,8 +1140,8 @@ private theorem relabeled_voronoi_face_count11
     {centers : Fin 11 → Point}
     (hgp : GeneralPosition11 centers)
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site) :
-    (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card =
-      (DiskCovering.UnitDiskVoronoi.voronoiFaces (fun i => centers (site i))).card := by
+    (Geometry.UnitDiskVoronoi.voronoiFaces centers).card =
+      (Geometry.UnitDiskVoronoi.voronoiFaces (fun i => centers (site i))).card := by
   have hforward := Fintype.card_le_of_injective
     (relabelGeometricFace11 hgp hsurj)
       (relabelGeometricFace11_injective hgp hsurj)
@@ -1146,14 +1149,14 @@ private theorem relabeled_voronoi_face_count11
     (unRelabelGeometricFace11 hsurj hgp)
       (unRelabelGeometricFace11_injective hsurj hgp)
   have hforward' :
-      (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card ≤
-        (DiskCovering.UnitDiskVoronoi.voronoiFaces
+      (Geometry.UnitDiskVoronoi.voronoiFaces centers).card ≤
+        (Geometry.UnitDiskVoronoi.voronoiFaces
           (fun i => centers (site i))).card := by
     simpa [Fintype.card_coe] using hforward
   have hbackward' :
-      (DiskCovering.UnitDiskVoronoi.voronoiFaces
+      (Geometry.UnitDiskVoronoi.voronoiFaces
           (fun i => centers (site i))).card ≤
-        (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).card := by
+        (Geometry.UnitDiskVoronoi.voronoiFaces centers).card := by
     simpa [Fintype.card_coe] using hbackward
   omega
 
@@ -1161,13 +1164,13 @@ private theorem BoundaryCycle11.relabeled_geometric_face_budget11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site) :
-    (GeometryFaces11.canonicalFaceRows11
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
       (fun i => centers (site i))).length +
         model.ownerEntrySequence.length + 2 ≤ 22 := by
   have hbudget := model.geometric_face_budget11
   have hcard := relabeled_voronoi_face_count11
     model.general_position hsurj
-  simp only [GeometryFaces11.canonicalFaceRows11_length] at hbudget ⊢
+  simp only [DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11_length] at hbudget ⊢
   rw [← hcard]
   exact hbudget
 
@@ -1177,10 +1180,10 @@ private theorem BoundaryCycle11.normalizedCanonicalFaceWitness11_rods
     (hcover : covers 11 centers ρ)
     (hgp : GeneralPosition11 centers)
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site)
-    (k : Fin (GeometryFaces11.canonicalFaceRows11
+    (k : Fin (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
       (fun i => centers (site i))).length) :
     sqNorm (model.normalizedCanonicalFaceWitness11 (site := site) k) < 1 ∧
-      ∀ i ∈ (GeometryFaces11.canonicalGeometricFaceAt11
+      ∀ i ∈ (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11
         (fun i => centers (site i)) k).val,
         length (vsub (model.normalizedCanonicalFaceWitness11
           (site := site) k) (model.normalizedCenter11 (site i))) ≤ ρ := by
@@ -1189,16 +1192,16 @@ private theorem BoundaryCycle11.normalizedCanonicalFaceWitness11_rods
     exact relabel_covers11 hcover hsurj
   have hgp' : GeneralPosition11 relabeled := by
     exact relabel_generalPosition11 hgp (site_bijective11 hsurj)
-  have hrod := GeometryFaces11.canonicalFaceWitnessAt11_rods hcover' hgp' k
+  have hrod := DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceWitnessAt11_rods hcover' hgp' k
   constructor
   · dsimp [BoundaryCycle11.normalizedCanonicalFaceWitness11]
-    rw [DiskCovering.UnitDiskVoronoi.sqNorm_rotatePoint]
+    rw [Geometry.UnitDiskVoronoi.sqNorm_rotatePoint]
     exact hrod.1
   · intro i hi
     have hrod_i := hrod.2 i hi
     dsimp [BoundaryCycle11.normalizedCanonicalFaceWitness11,
       BoundaryCycle11.normalizedCenter11]
-    rw [DiskCovering.UnitDiskVoronoi.length_vsub_rotatePoint]
+    rw [Geometry.UnitDiskVoronoi.length_vsub_rotatePoint]
     simpa [relabeled] using hrod_i
 
 private theorem relabel_noReturn11
@@ -1230,33 +1233,33 @@ private theorem relabel_noReturn11
   exact hxo.2 (site j)
 
 private theorem canonEdge_eq_or_swap11 {a b c d : ℕ}
-    (h : WeakCensus11.canonEdge a b =
-      WeakCensus11.canonEdge c d) :
+    (h : DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge a b =
+      DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge c d) :
     (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
   by_cases hab : a ≤ b <;> by_cases hcd : c ≤ d
-  all_goals simp [WeakCensus11.canonEdge, hab, hcd] at h ⊢; omega
+  all_goals simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, hab, hcd] at h ⊢; omega
 
 private theorem canonEdge_comm11 (a b : ℕ) :
-    WeakCensus11.canonEdge a b = WeakCensus11.canonEdge b a := by
+    DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge a b = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge b a := by
   by_cases h : a ≤ b
   · by_cases h' : b ≤ a
     · have hab : a = b := le_antisymm h h'
-      simp [WeakCensus11.canonEdge, hab]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, hab]
     · have hba : ¬ b ≤ a := h'
-      simp [WeakCensus11.canonEdge, h, hba]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h, hba]
   · have h' : b ≤ a := Nat.le_of_lt (lt_of_not_ge h)
-    simp [WeakCensus11.canonEdge, h, h']
+    simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h, h']
 
 private theorem faceRow11_edge_mem_iff11
     {centers : Fin 11 → Point}
-    (f : GeometryFaces11.GeometricFace11 centers)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
     {i j : Fin 11} (hij : i ≠ j) :
-    WeakCensus11.canonEdge i.val j.val ∈
-        WeakCensus11.faceEdgeSet (GeometryFaces11.faceRow11 f) ↔
+    DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val ∈
+        DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet (DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 f) ↔
       i ∈ f.val ∧ j ∈ f.val := by
-  unfold WeakCensus11.faceEdgeSet WeakCensus11.faceEdges
-    GeometryFaces11.faceRow11
-  dsimp [GeometryFaces11.faceRow11]
+  unfold DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges
+    DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11
+  dsimp [DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11]
   simp only [List.mem_toFinset, List.mem_cons,
     List.not_mem_nil, or_false]
   constructor
@@ -1321,86 +1324,86 @@ private theorem canonical_incident_count_le_two11
     {centers : Fin 11 → Point}
     (hgp : GeneralPosition11 centers)
     {i j : Fin 11} (hij : i ≠ j) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 centers).toFinset
-        (WeakCensus11.canonEdge i.val j.val) ≤ 2 := by
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) ≤ 2 := by
   classical
-  let rows := GeometryFaces11.canonicalFaceRows11 centers
-  let edge := WeakCensus11.canonEdge i.val j.val
-  let S : Finset WeakCensus11.Face := rows.toFinset
-  let P := DiskCovering.UnitDiskVoronoi.voronoiPairFaces centers i j
-  let f : {x : WeakCensus11.Face //
-      x ∈ WeakCensus11.incident WeakCensus11.faceEdgeSet S edge} →
+  let rows := DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers
+  let edge := DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val
+  let S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face := rows.toFinset
+  let P := Geometry.UnitDiskVoronoi.voronoiPairFaces centers i j
+  let f : {x : DiskCovering.N11.Lower.Classification.WeakCensus11.Face //
+      x ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S edge} →
       {s : Finset (Fin 11) // s ∈ P} := fun x =>
     let hxrow : x.1 ∈ rows := by
-      have hxmem : x.1 ∈ S ∧ edge ∈ WeakCensus11.faceEdgeSet x.1 := by
-        simpa [WeakCensus11.incident] using x.2
+      have hxmem : x.1 ∈ S ∧ edge ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet x.1 := by
+        simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.incident] using x.2
       simpa [S] using hxmem.1
     let hg := Classical.choose
-      ((GeometryFaces11.mem_canonicalFaceRows11_iff centers x.1).mp hxrow)
+      ((DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers x.1).mp hxrow)
     ⟨hg.val, by
       have hrow := Classical.choose_spec
-        ((GeometryFaces11.mem_canonicalFaceRows11_iff centers x.1).mp hxrow)
-      have hxmem : x.1 ∈ S ∧ edge ∈ WeakCensus11.faceEdgeSet x.1 := by
-        simpa [WeakCensus11.incident] using x.2
+        ((DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers x.1).mp hxrow)
+      have hxmem : x.1 ∈ S ∧ edge ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet x.1 := by
+        simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.incident] using x.2
       have hedge := hxmem.2
-      have hedge' : edge ∈ WeakCensus11.faceEdgeSet
-          (GeometryFaces11.faceRow11 hg) := by
+      have hedge' : edge ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+          (DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 hg) := by
         rw [hrow]
         exact hedge
       have hpair := (faceRow11_edge_mem_iff11 hg hij).mp hedge'
-      simpa [P, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hpair⟩
+      simpa [P, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hpair⟩
   have hf : Function.Injective f := by
     intro a b hab
     apply Subtype.ext
     have haMem : a.1 ∈ rows := by
-      have hamem : a.1 ∈ S ∧ edge ∈ WeakCensus11.faceEdgeSet a.1 := by
-        simpa [WeakCensus11.incident] using a.2
+      have hamem : a.1 ∈ S ∧ edge ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet a.1 := by
+        simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.incident] using a.2
       simpa [S] using hamem.1
     have hbMem : b.1 ∈ rows := by
-      have hbmem : b.1 ∈ S ∧ edge ∈ WeakCensus11.faceEdgeSet b.1 := by
-        simpa [WeakCensus11.incident] using b.2
+      have hbmem : b.1 ∈ S ∧ edge ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet b.1 := by
+        simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.incident] using b.2
       simpa [S] using hbmem.1
     let ga := Classical.choose
-      ((GeometryFaces11.mem_canonicalFaceRows11_iff centers a.1).mp haMem)
+      ((DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers a.1).mp haMem)
     let gb := Classical.choose
-      ((GeometryFaces11.mem_canonicalFaceRows11_iff centers b.1).mp hbMem)
-    have haRow : GeometryFaces11.faceRow11 ga = a.1 := by
+      ((DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers b.1).mp hbMem)
+    have haRow : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 ga = a.1 := by
       simpa [ga] using Classical.choose_spec
-        ((GeometryFaces11.mem_canonicalFaceRows11_iff centers a.1).mp haMem)
-    have hbRow : GeometryFaces11.faceRow11 gb = b.1 := by
+        ((DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers a.1).mp haMem)
+    have hbRow : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 gb = b.1 := by
       simpa [gb] using Classical.choose_spec
-        ((GeometryFaces11.mem_canonicalFaceRows11_iff centers b.1).mp hbMem)
+        ((DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers b.1).mp hbMem)
     have hgaVal : ga.val = gb.val := by
       simpa [f, ga, gb] using congrArg Subtype.val hab
     have hgaEq : ga = gb := Subtype.ext hgaVal
     calc
-      a.1 = GeometryFaces11.faceRow11 ga := haRow.symm
-      _ = GeometryFaces11.faceRow11 gb := congrArg GeometryFaces11.faceRow11 hgaEq
+      a.1 = DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 ga := haRow.symm
+      _ = DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 gb := congrArg DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 hgaEq
       _ = b.1 := by
         exact hbRow
   have hcard := Fintype.card_le_of_injective f hf
   have hPcard : Fintype.card {s : Finset (Fin 11) // s ∈ P} ≤ 2 := by
     rw [Fintype.card_coe]
     simpa [P] using
-      (DiskCovering.UnitDiskVoronoi.voronoiPairFaces_card_le_two centers
+      (Geometry.UnitDiskVoronoi.voronoiPairFaces_card_le_two centers
         hgp.1 hgp.2.1 hgp.2.2.1 hgp.2.2.2 hij)
   calc
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet S edge =
-        Fintype.card {x : WeakCensus11.Face //
-          x ∈ WeakCensus11.incident WeakCensus11.faceEdgeSet S edge} := by
-      simp [WeakCensus11.countAt]
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S edge =
+        Fintype.card {x : DiskCovering.N11.Lower.Classification.WeakCensus11.Face //
+          x ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S edge} := by
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt]
     _ ≤ Fintype.card {s : Finset (Fin 11) // s ∈ P} := hcard
     _ ≤ 2 := hPcard
 
 private theorem face_pair_boundary_or_second11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (_hcover : covers 11 centers ρ) (hgp : GeneralPosition11 centers)
-    (f : GeometryFaces11.GeometricFace11 centers)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
     {i j : Fin 11} (hi : i ∈ f.val) (hj : j ∈ f.val) (hij : i ≠ j) :
     (∃ p, sqNorm p = 1 ∧ VoronoiCell centers i p ∧
       VoronoiCell centers j p) ∨
-    ∃ g : GeometryFaces11.GeometricFace11 centers,
+    ∃ g : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
       g ≠ f ∧ i ∈ g.val ∧ j ∈ g.val := by
   have hthird : ∃ k, k ∈ f.val ∧ k ≠ i ∧ k ≠ j := by
     by_contra hn
@@ -1421,13 +1424,13 @@ private theorem face_pair_boundary_or_second11
   let a := centers i
   let b := centers j
   let c := centers k
-  let d0 := FrontierSupport11.outward a b
+  let d0 := Frontier.FrontierSupport11.outward a b
   have hfinish : ∀ (d : Point), d ≠ (0, 0) →
-      N11.RadialCapCore.dot (N11.RadialCapCore.subPoint b a) d = 0 →
-      N11.RadialCapCore.dot d (N11.RadialCapCore.subPoint c a) < 0 →
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a) d = 0 →
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot d (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) < 0 →
       (∃ p, sqNorm p = 1 ∧ VoronoiCell centers i p ∧
         VoronoiCell centers j p) ∨
-      ∃ g : GeometryFaces11.GeometricFace11 centers,
+      ∃ g : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
         g ≠ f ∧ i ∈ g.val ∧ j ∈ g.val := by
     intro d hd hperp hthird'
     obtain ⟨q, hqShared, hdot, hqType⟩ :=
@@ -1438,7 +1441,7 @@ private theorem face_pair_boundary_or_second11
     rcases hqType with hqBoundary | ⟨l, hli, hlj, hlq⟩
     · exact Or.inl ⟨q, hqBoundary, hqShared.1, hqShared.2⟩
     · obtain ⟨g, hrow, hw⟩ :=
-        DiskCovering.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers
+        Geometry.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers
           hgp.2.1 hij (Ne.symm hlj) (Ne.symm hli)
           hqShared.1 hqShared.2 hlq
       have hne : g ≠ f := by
@@ -1446,47 +1449,47 @@ private theorem face_pair_boundary_or_second11
         have hwEq : f.witness = q := by
           calc
             f.witness = g.witness := congrArg
-              (fun x : GeometryFaces11.GeometricFace11 centers => x.witness)
+              (fun x : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers => x.witness)
               hgf.symm
             _ = q := hw
         rw [hwEq] at hdot
         linarith
       exact Or.inr ⟨g, hne, by rw [hrow]; simp, by rw [hrow]; simp⟩
   by_cases hpositive : 0 <
-      N11.RadialCapCore.cross (N11.RadialCapCore.subPoint b a)
-        (N11.RadialCapCore.subPoint c a)
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a)
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a)
   · have hd : d0 ≠ (0, 0) := by
       intro hz
       have hEq : centers i = centers j := by
         apply Prod.ext <;>
-          dsimp [d0, a, b, FrontierSupport11.outward] at hz ⊢ <;>
+          dsimp [d0, a, b, Frontier.FrontierSupport11.outward] at hz ⊢ <;>
           linarith [congrArg Prod.fst hz, congrArg Prod.snd hz]
       exact hij (hgp.1 hEq)
-    have hperp : N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint b a) d0 = 0 := by
-      dsimp [d0, a, b, FrontierSupport11.outward,
-        N11.RadialCapCore.subPoint, N11.RadialCapCore.dot]
+    have hperp : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a) d0 = 0 := by
+      dsimp [d0, a, b, Frontier.FrontierSupport11.outward,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint, DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
       ring
-    have hthird' : N11.RadialCapCore.dot d0
-        (N11.RadialCapCore.subPoint c a) < 0 := by
-      rw [FrontierSupport11.outward_third]
+    have hthird' : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d0
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) < 0 := by
+      rw [Frontier.FrontierSupport11.outward_third]
       exact neg_lt_zero.mpr hpositive
     exact hfinish d0 hd hperp hthird'
   · have hnegative :
-      N11.RadialCapCore.cross (N11.RadialCapCore.subPoint b a)
-        (N11.RadialCapCore.subPoint c a) < 0 := by
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a)
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) < 0 := by
       have hid :
-          N11.RadialCapCore.cross (N11.RadialCapCore.subPoint b a)
-              (N11.RadialCapCore.subPoint c a) =
-            -N11.RadialCapCore.cross
-              (N11.RadialCapCore.subPoint (centers i) (centers j))
-              (N11.RadialCapCore.subPoint (centers k) (centers j)) := by
-        dsimp [a, b, c, N11.RadialCapCore.cross,
-          N11.RadialCapCore.subPoint]
+          DiskCovering.N11.Lower.Classification.RadialCapCore.cross (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a)
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) =
+            -DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j))
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers j)) := by
+        dsimp [a, b, c, DiskCovering.N11.Lower.Classification.RadialCapCore.cross,
+          DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
         ring
-      have hne : N11.RadialCapCore.cross
-          (N11.RadialCapCore.subPoint b a)
-          (N11.RadialCapCore.subPoint c a) ≠ 0 := by
+      have hne : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a)
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) ≠ 0 := by
         intro hz
         rw [hid] at hz
         apply hcross0
@@ -1501,23 +1504,23 @@ private theorem face_pair_boundary_or_second11
           nlinarith [congrArg Prod.fst hz, congrArg Prod.snd hz]
       have hEq : centers i = centers j := by
         apply Prod.ext <;>
-          dsimp [d0, a, b, FrontierSupport11.outward] at hd0 ⊢ <;>
+          dsimp [d0, a, b, Frontier.FrontierSupport11.outward] at hd0 ⊢ <;>
           linarith [congrArg Prod.fst hd0, congrArg Prod.snd hd0]
       exact hij (hgp.1 hEq)
-    have hperp : N11.RadialCapCore.dot
-        (N11.RadialCapCore.subPoint b a) d = 0 := by
-      dsimp [d, d0, a, b, FrontierSupport11.outward,
-        N11.RadialCapCore.subPoint, N11.RadialCapCore.dot, vsmul]
+    have hperp : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a) d = 0 := by
+      dsimp [d, d0, a, b, Frontier.FrontierSupport11.outward,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint, DiskCovering.N11.Lower.Classification.RadialCapCore.dot, vsmul]
       ring
-    have hthird' : N11.RadialCapCore.dot d
-        (N11.RadialCapCore.subPoint c a) < 0 := by
-      have hdot : N11.RadialCapCore.dot d
-          (N11.RadialCapCore.subPoint c a) =
-            -N11.RadialCapCore.dot d0
-              (N11.RadialCapCore.subPoint c a) := by
-        dsimp [d, vsmul, N11.RadialCapCore.dot]
+    have hthird' : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) < 0 := by
+      have hdot : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) =
+            -DiskCovering.N11.Lower.Classification.RadialCapCore.dot d0
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint c a) := by
+        dsimp [d, vsmul, DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
         ring
-      rw [hdot, FrontierSupport11.outward_third]
+      rw [hdot, Frontier.FrontierSupport11.outward_third]
       linarith
     exact hfinish d hd hperp hthird'
 
@@ -1526,18 +1529,18 @@ private theorem canonical_count_one_boundary_tie11
     (hcover : covers 11 centers ρ) (hgp : GeneralPosition11 centers)
     {i j : Fin 11} (hij : i ≠ j)
     (hcount :
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 centers).toFinset
-        (WeakCensus11.canonEdge i.val j.val) = 1) :
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 1) :
     ∃ p, sqNorm p = 1 ∧ VoronoiCell centers i p ∧
       VoronoiCell centers j p := by
   classical
-  let rows := GeometryFaces11.canonicalFaceRows11 centers
-  let edge := WeakCensus11.canonEdge i.val j.val
-  let S : Finset WeakCensus11.Face := rows.toFinset
-  let I := WeakCensus11.incident WeakCensus11.faceEdgeSet S edge
+  let rows := DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers
+  let edge := DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val
+  let S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face := rows.toFinset
+  let I := DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S edge
   have hIcard : I.card = 1 := by
-    simpa [I, S, edge, WeakCensus11.countAt] using hcount
+    simpa [I, S, edge, DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] using hcount
   have hIpos : I.Nonempty := by
     rw [Finset.nonempty_iff_ne_empty]
     intro hempty
@@ -1547,44 +1550,44 @@ private theorem canonical_count_one_boundary_tie11
   obtain ⟨row, hrowI⟩ := hIpos
   have hrowS : row ∈ rows := by
     have hmem := (Finset.mem_filter.mp hrowI).1
-    simpa [I, S, WeakCensus11.incident] using hmem
+    simpa [I, S, DiskCovering.N11.Lower.Classification.WeakCensus11.incident] using hmem
   obtain ⟨g, hfaceRow⟩ :=
-    (GeometryFaces11.mem_canonicalFaceRows11_iff centers row).mp hrowS
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers row).mp hrowS
   have hpair : i ∈ g.val ∧ j ∈ g.val := by
     apply (faceRow11_edge_mem_iff11 g hij).mp
     have hedge := (Finset.mem_filter.mp hrowI).2
-    have hedge' : edge ∈ WeakCensus11.faceEdgeSet
-        (GeometryFaces11.faceRow11 g) := by
+    have hedge' : edge ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g) := by
       rw [hfaceRow]
       exact hedge
     exact hedge'
   rcases face_pair_boundary_or_second11 hcover hgp g hpair.1 hpair.2 hij with
     hboundary | ⟨g₂, hg₂ne, h₂i, h₂j⟩
   · exact hboundary
-  · have row₂_mem : GeometryFaces11.faceRow11 g₂ ∈ rows := by
-      exact (GeometryFaces11.mem_canonicalFaceRows11_iff centers _).2
+  · have row₂_mem : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g₂ ∈ rows := by
+      exact (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers _).2
         ⟨g₂, rfl⟩
-    have row₂_edge : GeometryFaces11.faceRow11 g₂ ∈ I := by
+    have row₂_edge : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g₂ ∈ I := by
       apply Finset.mem_filter.mpr
       refine ⟨?_, ?_⟩
       · simpa [S] using row₂_mem
-      · simpa [I, edge, WeakCensus11.incident] using
+      · simpa [I, edge, DiskCovering.N11.Lower.Classification.WeakCensus11.incident] using
           (faceRow11_edge_mem_iff11 g₂ hij).mpr ⟨h₂i, h₂j⟩
-    have row_ne : GeometryFaces11.faceRow11 g₂ ≠ row := by
+    have row_ne : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g₂ ≠ row := by
       intro heq
       apply hg₂ne
-      apply GeometryFaces11.faceRow11_injective
+      apply DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11_injective
       exact heq.trans hfaceRow.symm
-    have hsubset : ({GeometryFaces11.faceRow11 g₂, row} :
-        Finset WeakCensus11.Face) ⊆ I := by
+    have hsubset : ({DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g₂, row} :
+        Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face) ⊆ I := by
       intro x hx
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl
       · exact row₂_edge
       · exact hrowI
     have hcardge := Finset.card_le_card hsubset
-    have htwo : ({GeometryFaces11.faceRow11 g₂, row} :
-        Finset WeakCensus11.Face).card = 2 := by
+    have htwo : ({DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g₂, row} :
+        Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face).card = 2 := by
       simp [row_ne]
     rw [htwo] at hcardge
     omega
@@ -1596,14 +1599,14 @@ private theorem face_witness_is_pair_endpoint11
     {centers : Fin 11 → Point}
     (hgp : GeneralPosition11 centers)
     {i j : Fin 11} (hij : i ≠ j)
-    (f : GeometryFaces11.GeometricFace11 centers)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
     (hi : i ∈ f.val) (hj : j ∈ f.val) :
     ∃ pmin pmax,
       VoronoiCell centers i pmin ∧ VoronoiCell centers j pmin ∧
       VoronoiCell centers i pmax ∧ VoronoiCell centers j pmax ∧
       (f.witness = pmin ∨ f.witness = pmax) := by
   obtain ⟨pmin, pmax, hminI, hminJ, hmaxI, hmaxJ, hsegment⟩ :=
-    DiskCovering.UnitDiskVoronoi.shared_pair_cell_is_segment centers hgp.1 hij
+    Geometry.UnitDiskVoronoi.shared_pair_cell_is_segment centers hgp.1 hij
       ⟨f.witness, f.witness_mem hgp.2.1 i hi,
         f.witness_mem hgp.2.1 j hj⟩
   refine ⟨pmin, pmax, hminI, hminJ, hmaxI, hmaxJ, ?_⟩
@@ -1621,7 +1624,7 @@ private theorem face_witness_is_pair_endpoint11
       apply Prod.ext <;> dsimp [blend] <;> ring
     exact Or.inr (by rw [hsame] at hrep; exact hrep.trans hcollapse)
   have hmid :=
-    DiskCovering.UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
+    Geometry.UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
       centers hgp.2.1 hij hsame hminI hminJ hmaxI hmaxJ haPos haLtOne
   have hthird : ∃ k, k ∈ f.val ∧ k ≠ i ∧ k ≠ j := by
     by_contra hn
@@ -1657,7 +1660,7 @@ private theorem face_witness_is_given_pair_endpoint11
     (hsegment : ∀ q,
       (VoronoiCell centers i q ∧ VoronoiCell centers j q) ↔
         ∃ a, 0 ≤ a ∧ a ≤ 1 ∧ q = blend a pmin pmax)
-    (f : GeometryFaces11.GeometricFace11 centers)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
     (hi : i ∈ f.val) (hj : j ∈ f.val) :
     f.witness = pmin ∨ f.witness = pmax := by
   obtain ⟨a, ha0, ha1, hrep⟩ :=
@@ -1674,7 +1677,7 @@ private theorem face_witness_is_given_pair_endpoint11
       apply Prod.ext <;> dsimp [blend] <;> ring
     exact Or.inr (by rw [hsame] at hrep; exact hrep.trans hcollapse)
   have hmid :=
-    DiskCovering.UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
+    Geometry.UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
       centers hgp.2.1 hij hsame hminI hminJ hmaxI hmaxJ haPos haLtOne
   have hthird : ∃ k, k ∈ f.val ∧ k ≠ i ∧ k ≠ j := by
     by_contra hn
@@ -1705,12 +1708,12 @@ private theorem boundary_pair_count_le_one11
     {i j : Fin 11} (hij : i ≠ j)
     (htie : ∃ p, sqNorm p = 1 ∧ VoronoiCell centers i p ∧
       VoronoiCell centers j p) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 centers).toFinset
-        (WeakCensus11.canonEdge i.val j.val) ≤ 1 := by
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) ≤ 1 := by
   obtain ⟨p, hpunit, hpi, hpj⟩ := htie
   obtain ⟨pmin, pmax, hpminI, hpminJ, hpmaxI, hpmaxJ, hsegment⟩ :=
-    DiskCovering.UnitDiskVoronoi.shared_pair_cell_is_segment centers hgp.1 hij
+    Geometry.UnitDiskVoronoi.shared_pair_cell_is_segment centers hgp.1 hij
       ⟨p, hpi, hpj⟩
   obtain ⟨a, ha0, ha1, hpeq⟩ :=
     (hsegment p).1 ⟨hpi, hpj⟩
@@ -1738,15 +1741,15 @@ private theorem boundary_pair_count_le_one11
     exact (not_lt_of_ge (le_of_eq hpunit.symm) hstrict).elim
   by_contra hnot
   have hle := canonical_incident_count_le_two11 hgp hij
-  have hcount2 : WeakCensus11.countAt WeakCensus11.faceEdgeSet
-      (GeometryFaces11.canonicalFaceRows11 centers).toFinset
-      (WeakCensus11.canonEdge i.val j.val) = 2 := by omega
-  let rows := GeometryFaces11.canonicalFaceRows11 centers
-  let edge := WeakCensus11.canonEdge i.val j.val
-  let I := WeakCensus11.incident WeakCensus11.faceEdgeSet
+  have hcount2 : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).toFinset
+      (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 2 := by omega
+  let rows := DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers
+  let edge := DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val
+  let I := DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
     rows.toFinset edge
   have hIcard : I.card = 2 := by
-    simpa [I, rows, edge, WeakCensus11.countAt] using hcount2
+    simpa [I, rows, edge, DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] using hcount2
   obtain ⟨row₁, hrow₁⟩ := Finset.card_pos.mp (by omega : 0 < I.card)
   let I₂ := I.erase row₁
   have hI₂card : I₂.card = 1 := by
@@ -1761,9 +1764,9 @@ private theorem boundary_pair_count_le_one11
   have hrow₂rows : row₂ ∈ rows := by
     simpa [rows] using (Finset.mem_filter.mp hrow₂I).1
   obtain ⟨g₁, hg₁row⟩ :=
-    (GeometryFaces11.mem_canonicalFaceRows11_iff centers row₁).mp hrow₁rows
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers row₁).mp hrow₁rows
   obtain ⟨g₂, hg₂row⟩ :=
-    (GeometryFaces11.mem_canonicalFaceRows11_iff centers row₂).mp hrow₂rows
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers row₂).mp hrow₂rows
   have hgne : g₁ ≠ g₂ := by
     intro heq
     apply hrowne
@@ -1789,7 +1792,7 @@ private theorem boundary_pair_count_le_one11
   have hwi_ne : g₁.witness ≠ g₂.witness := by
     intro heq
     apply hgne
-    exact DiskCovering.UnitDiskVoronoi.VoronoiFace.witness_injective
+    exact Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective
       hgp.2.1 hgp.2.2.1 hgp.2.2.2 heq
   have hminInterior : sqNorm pmin < 1 := by
     rcases hend₁ with h | h
@@ -1931,9 +1934,9 @@ private theorem boundary_pair_has_owner_entry11
 
 private theorem canonEdge_boundary_mod_mem11
     {B : ℕ} (_hB : 0 < B) (i : Fin B) :
-    WeakCensus11.canonEdge i.val ((i.val + 1) % B) ∈
-      WeakCensus11.boundaryEdges B := by
-  simp only [WeakCensus11.boundaryEdges, List.mem_toFinset,
+    DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val ((i.val + 1) % B) ∈
+      DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B := by
+  simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges, List.mem_toFinset,
     List.mem_map, List.mem_range]
   refine ⟨i.val, i.isLt, ?_⟩
   rfl
@@ -1948,8 +1951,8 @@ private theorem relabeled_boundary_tie_is_boundary_edge11
     (htie : ∃ p, sqNorm p = 1 ∧
       VoronoiCell (fun k => centers (site k)) i p ∧
       VoronoiCell (fun k => centers (site k)) j p) :
-    WeakCensus11.canonEdge i.val j.val ∈
-      WeakCensus11.boundaryEdges model.ownerEntrySequence.length := by
+    DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val ∈
+      DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length := by
   obtain ⟨p, hpunit, hpi, hpj⟩ := htie
   have hpi' : VoronoiCell centers (site i) p := by
     refine ⟨hpi.1, ?_⟩
@@ -2028,12 +2031,12 @@ private theorem canonical_count_one_is_boundary_edge11
       site (model.boundarySlot11 i) = model.boundarySite i)
     {i j : Fin 11} (hij : i ≠ j)
     (hcount :
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
           (fun k => centers (site k))).toFinset
-        (WeakCensus11.canonEdge i.val j.val) = 1) :
-    WeakCensus11.canonEdge i.val j.val ∈
-      WeakCensus11.boundaryEdges model.ownerEntrySequence.length := by
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 1) :
+    DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val ∈
+      DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length := by
   have hcover' : covers 11 (fun k => centers (site k)) ρ := by
     exact relabel_covers11 model.cover hsurj
   have hgp' : GeneralPosition11 (fun k => centers (site k)) := by
@@ -2052,30 +2055,30 @@ private theorem canonical_nonboundary_count_zero_or_two11
       site (model.boundarySlot11 i) = model.boundarySite i)
     {i j : Fin 11} (hij : i ≠ j)
     (hnot :
-      WeakCensus11.canonEdge i.val j.val ∉
-        WeakCensus11.boundaryEdges model.ownerEntrySequence.length) :
+      DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val ∉
+        DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length) :
     let relabeled := fun k => centers (site k)
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-        (WeakCensus11.canonEdge i.val j.val) = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-        (WeakCensus11.canonEdge i.val j.val) = 2 := by
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 0 ∨
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 2 := by
   let relabeled := fun k => centers (site k)
   have hgp' : GeneralPosition11 relabeled := by
     exact relabel_generalPosition11 model.general_position
       (site_bijective11 hsurj)
   have hle := canonical_incident_count_le_two11 hgp' hij
   by_cases hone :
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-        (WeakCensus11.canonEdge i.val j.val) = 1
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 1
   · exact (hnot (canonical_count_one_is_boundary_edge11 model hsurj hsite
       hij hone)).elim
   · let c : ℕ :=
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-        (WeakCensus11.canonEdge i.val j.val)
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val)
     have hc_le : c ≤ 2 := by simpa [c] using hle
     have hc_ne : c ≠ 1 := by simpa [c] using hone
     have hc : c = 0 ∨ c = 2 := by omega
@@ -2089,10 +2092,10 @@ private theorem relabeled_boundary_edge_count_pos11
       site (model.boundarySlot11 i) = model.boundarySite i)
     (i : Fin model.ownerEntrySequence.length) :
     0 <
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
           (fun k => centers (site k))).toFinset
-        (WeakCensus11.canonEdge i.val
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val
           ((i.val + 1) % model.ownerEntrySequence.length)) := by
   let relabeled : Fin 11 → Point := fun k => centers (site k)
   let next : Fin model.ownerEntrySequence.length :=
@@ -2158,23 +2161,23 @@ private theorem relabeled_boundary_edge_count_pos11
       rw [heqB, Nat.mod_self] at hv
       omega
   have hedge :
-      WeakCensus11.canonEdge i.val next.val ∈
-        WeakCensus11.faceEdgeSet (GeometryFaces11.faceRow11 g) :=
+      DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val next.val ∈
+        DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet (DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g) :=
     (faceRow11_edge_mem_iff11 g hneq).2 ⟨hmemOld, hmemNew⟩
   have hrow :
-      GeometryFaces11.faceRow11 g ∈
-        GeometryFaces11.canonicalFaceRows11 relabeled := by
-    exact (GeometryFaces11.mem_canonicalFaceRows11_iff relabeled _).2
+      DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g ∈
+        DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled := by
+    exact (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff relabeled _).2
       ⟨g, rfl⟩
   have hinc :
-      GeometryFaces11.faceRow11 g ∈
-        WeakCensus11.incident WeakCensus11.faceEdgeSet
-          (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-          (WeakCensus11.canonEdge i.val next.val) := by
+      DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g ∈
+        DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+          (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+          (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val next.val) := by
     apply Finset.mem_filter.mpr
     exact ⟨by simpa using hrow, hedge⟩
-  have hcard := Finset.card_pos.mpr ⟨GeometryFaces11.faceRow11 g, hinc⟩
-  simpa [relabeled, next, WeakCensus11.countAt] using hcard
+  have hcard := Finset.card_pos.mpr ⟨DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g, hinc⟩
+  simpa [relabeled, next, DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] using hcard
 
 private theorem relabeled_boundary_edge_count_one11
     {centers : Fin 11 → Point} {ρ : ℝ}
@@ -2183,10 +2186,10 @@ private theorem relabeled_boundary_edge_count_one11
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i)
     (i : Fin model.ownerEntrySequence.length) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
           (fun k => centers (site k))).toFinset
-        (WeakCensus11.canonEdge i.val
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val
           ((i.val + 1) % model.ownerEntrySequence.length)) = 1 := by
   let relabeled : Fin 11 → Point := fun k => centers (site k)
   let next : Fin model.ownerEntrySequence.length :=
@@ -2237,21 +2240,21 @@ private theorem relabeled_boundary_edge_count_one11
     ⟨p, hpunit, hpOld', hpNew'⟩
   have hpos := relabeled_boundary_edge_count_pos11 model hsurj hsite i
   have hle' :
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-        (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-        (WeakCensus11.canonEdge i.val next.val) ≤ 1 := by
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val next.val) ≤ 1 := by
     simpa [u, v, next, relabeled,
       BoundaryCycle11.boundarySlot11, BoundaryCycle11.nextEntryIndex] using hle
   have hpos' :
       0 <
-        WeakCensus11.countAt WeakCensus11.faceEdgeSet
-          (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-          (WeakCensus11.canonEdge i.val next.val) := by
+        DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+          (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+          (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val next.val) := by
     simpa [next, relabeled] using hpos
   have hone :
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
-          (GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
-          (WeakCensus11.canonEdge i.val next.val) = 1 := by
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+          (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).toFinset
+          (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val next.val) = 1 := by
     omega
   simpa [next, relabeled] using hone
 
@@ -2259,50 +2262,50 @@ private theorem relabeled_boundary_edge_count_one11
 private noncomputable def BoundaryCycle11.relabeledCaseData11
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
-    (site : Fin 11 → Fin 11) : ResidualGeometry.CaseData :=
-  GeometryFaces11.geometricCaseData11 (fun i => centers (site i))
+    (site : Fin 11 → Fin 11) : Residual.ResidualGeometry.CaseData :=
+  DiskCovering.N11.Lower.Classification.GeometryFaces11.geometricCaseData11 (fun i => centers (site i))
     model.ownerEntrySequence.length
     (11 - model.ownerEntrySequence.length)
 
 private theorem canonicalGeometricFaceAt11_injective
     (centers : Fin 11 → Point) :
-    Function.Injective (GeometryFaces11.canonicalGeometricFaceAt11 centers) := by
+    Function.Injective (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11 centers) := by
   intro k l hkl
   have hrow :
-      (GeometryFaces11.canonicalFaceRows11 centers).get k =
-        (GeometryFaces11.canonicalFaceRows11 centers).get l := by
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).get k =
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).get l := by
     calc
-      (GeometryFaces11.canonicalFaceRows11 centers).get k =
-          GeometryFaces11.faceRow11
-            (GeometryFaces11.canonicalGeometricFaceAt11 centers k) :=
-        (GeometryFaces11.canonicalGeometricFaceAt11_row centers k).symm
-      _ = GeometryFaces11.faceRow11
-          (GeometryFaces11.canonicalGeometricFaceAt11 centers l) :=
-        congrArg GeometryFaces11.faceRow11 hkl
-      _ = (GeometryFaces11.canonicalFaceRows11 centers).get l :=
-        GeometryFaces11.canonicalGeometricFaceAt11_row centers l
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).get k =
+          DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11
+            (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11 centers k) :=
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11_row centers k).symm
+      _ = DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11
+          (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11 centers l) :=
+        congrArg DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 hkl
+      _ = (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers).get l :=
+        DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11_row centers l
   exact (List.nodup_iff_injective_get.mp
-    (GeometryFaces11.canonicalFaceRows11_nodup centers)) hrow
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11_nodup centers)) hrow
 
 private theorem canonicalGeometricFaceAt11_surjective
     (centers : Fin 11 → Point) :
-    Function.Surjective (GeometryFaces11.canonicalGeometricFaceAt11 centers) := by
+    Function.Surjective (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11 centers) := by
   intro f
-  have hmem : GeometryFaces11.faceRow11 f ∈
-      GeometryFaces11.canonicalFaceRows11 centers :=
-    (GeometryFaces11.mem_canonicalFaceRows11_iff centers
-      (GeometryFaces11.faceRow11 f)).2 ⟨f, rfl⟩
+  have hmem : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 f ∈
+      DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers :=
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 f)).2 ⟨f, rfl⟩
   obtain ⟨k, hk⟩ :=
     (List.exists_mem_iff_get
-      (p := fun x => x = GeometryFaces11.faceRow11 f)).mp
-      ⟨GeometryFaces11.faceRow11 f, hmem, rfl⟩
+      (p := fun x => x = DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 f)).mp
+      ⟨DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 f, hmem, rfl⟩
   refine ⟨k, ?_⟩
-  apply GeometryFaces11.faceRow11_injective
-  exact (GeometryFaces11.canonicalGeometricFaceAt11_row centers k).trans hk
+  apply DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11_injective
+  exact (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11_row centers k).trans hk
 
 private theorem canonicalGeometricFaceAt11_bijective
     (centers : Fin 11 → Point) :
-    Function.Bijective (GeometryFaces11.canonicalGeometricFaceAt11 centers) :=
+    Function.Bijective (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11 centers) :=
   ⟨canonicalGeometricFaceAt11_injective centers,
     canonicalGeometricFaceAt11_surjective centers⟩
 
@@ -2314,7 +2317,7 @@ private theorem BoundaryCycle11.relabeledCaseData11_families
     (data.boundaryCount = 9 ∧ data.interiorCount = 2) ∨
       (data.boundaryCount = 10 ∧ data.interiorCount = 1) := by
   dsimp [BoundaryCycle11.relabeledCaseData11,
-    GeometryFaces11.geometricCaseData11]
+    DiskCovering.N11.Lower.Classification.GeometryFaces11.geometricCaseData11]
   have hB := model.ownerEntrySequence_length_bounds
   omega
 
@@ -2325,20 +2328,20 @@ private theorem BoundaryCycle11.relabeledCaseData11_face_fields
     (_hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i) :
     let data := model.relabeledCaseData11 site
-    data.faces = WeakCensus11.canonicalFaces data.faces ∧
+    data.faces = DiskCovering.N11.Lower.Classification.WeakCensus11.canonicalFaces data.faces ∧
       data.faces.Nodup ∧
       (∀ f ∈ data.faces,
         f.1 < f.2.1 ∧ f.2.1 < f.2.2 ∧ f.2.2 < 11) ∧
       (∀ v : ℕ, v < 11 →
-        ∃ f ∈ data.faces, v ∈ WeakCensus11.faceVertices f) ∧
+        ∃ f ∈ data.faces, v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices f) ∧
       data.faces.length + data.boundaryCount + 2 ≤ 22 := by
   let relabeled : Fin 11 → Point := fun i => centers (site i)
   let data := model.relabeledCaseData11 site
-  have hcanon := GeometryFaces11.geometricCaseData11_faces_canonical relabeled
+  have hcanon := DiskCovering.N11.Lower.Classification.GeometryFaces11.geometricCaseData11_faces_canonical relabeled
     model.ownerEntrySequence.length (11 - model.ownerEntrySequence.length)
-  have hnodup := GeometryFaces11.geometricCaseData11_faces_nodup relabeled
+  have hnodup := DiskCovering.N11.Lower.Classification.GeometryFaces11.geometricCaseData11_faces_nodup relabeled
     model.ownerEntrySequence.length (11 - model.ownerEntrySequence.length)
-  have hvalid := GeometryFaces11.geometricCaseData11_faces_valid relabeled
+  have hvalid := DiskCovering.N11.Lower.Classification.GeometryFaces11.geometricCaseData11_faces_valid relabeled
     model.ownerEntrySequence.length (11 - model.ownerEntrySequence.length)
   have hall := relabeled_all_sites11 model hsurj
   have hbudget := model.relabeled_geometric_face_budget11 hsurj
@@ -2359,12 +2362,12 @@ private theorem BoundaryCycle11.relabeledCaseData11_boundary_edge_count
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i)
     (i : Fin model.ownerEntrySequence.length) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         (model.relabeledCaseData11 site).faces.toFinset
-        (WeakCensus11.canonEdge i.val
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val
           ((i.val + 1) % model.ownerEntrySequence.length)) = 1 := by
   simpa [BoundaryCycle11.relabeledCaseData11,
-    GeometryFaces11.geometricCaseData11] using
+    DiskCovering.N11.Lower.Classification.GeometryFaces11.geometricCaseData11] using
     (relabeled_boundary_edge_count_one11 model hsurj hsite i)
 
 private theorem BoundaryCycle11.relabeledCaseData11_pair_count
@@ -2374,16 +2377,16 @@ private theorem BoundaryCycle11.relabeledCaseData11_pair_count
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i)
     {i j : Fin 11} (hij : i ≠ j)
-    (hnot : WeakCensus11.canonEdge i.val j.val ∉
-      WeakCensus11.boundaryEdges model.ownerEntrySequence.length) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
+    (hnot : DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val ∉
+      DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length) :
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         (model.relabeledCaseData11 site).faces.toFinset
-        (WeakCensus11.canonEdge i.val j.val) = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 0 ∨
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         (model.relabeledCaseData11 site).faces.toFinset
-        (WeakCensus11.canonEdge i.val j.val) = 2 := by
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val) = 2 := by
   simpa [BoundaryCycle11.relabeledCaseData11,
-    GeometryFaces11.geometricCaseData11] using
+    DiskCovering.N11.Lower.Classification.GeometryFaces11.geometricCaseData11] using
     (canonical_nonboundary_count_zero_or_two11 model hsurj hsite hij hnot)
 
 private theorem BoundaryCycle11.relabeledCaseData11_boundary_count
@@ -2393,12 +2396,12 @@ private theorem BoundaryCycle11.relabeledCaseData11_boundary_count
     (hsurj : Function.Surjective site)
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i)
-    {e : WeakCensus11.Edge}
-    (he : e ∈ WeakCensus11.boundaryEdges
+    {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
+    (he : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges
       model.ownerEntrySequence.length) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         (model.relabeledCaseData11 site).faces.toFinset e = 1 := by
-  simp only [WeakCensus11.boundaryEdges, List.mem_toFinset,
+  simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges, List.mem_toFinset,
     List.mem_map, List.mem_range] at he
   obtain ⟨i, hi, rfl⟩ := he
   let ii : Fin model.ownerEntrySequence.length := ⟨i, hi⟩
@@ -2406,73 +2409,73 @@ private theorem BoundaryCycle11.relabeledCaseData11_boundary_count
     hsurj hsite ii
 
 private theorem faceEdgeSet_edge_forms11
-    {f : WeakCensus11.Face} {e : WeakCensus11.Edge}
-    (he : e ∈ WeakCensus11.faceEdgeSet f) :
-    e = WeakCensus11.canonEdge f.1 f.2.1 ∨
-      e = WeakCensus11.canonEdge f.1 f.2.2 ∨
-      e = WeakCensus11.canonEdge f.2.1 f.2.2 := by
-  have heList : e ∈ WeakCensus11.faceEdges f := by
-    simpa [WeakCensus11.faceEdgeSet] using he
-  simpa [WeakCensus11.faceEdges] using heList
+    {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face} {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
+    (he : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) :
+    e = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge f.1 f.2.1 ∨
+      e = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge f.1 f.2.2 ∨
+      e = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge f.2.1 f.2.2 := by
+  have heList : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges f := by
+    simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet] using he
+  simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges] using heList
 
 private theorem faceEdgeSet_edge_order11
-    {f : WeakCensus11.Face} {e : WeakCensus11.Edge}
-    (he : e ∈ WeakCensus11.faceEdgeSet f) : e.1 ≤ e.2 := by
+    {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face} {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
+    (he : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) : e.1 ≤ e.2 := by
   rcases faceEdgeSet_edge_forms11 he with he | he | he
   · rw [he]
     by_cases h : f.1 ≤ f.2.1
-    · simp only [WeakCensus11.canonEdge, ite_eq_left h]
+    · simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, ite_eq_left h]
       exact h
-    · simp only [WeakCensus11.canonEdge, ite_eq_right h]
+    · simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, ite_eq_right h]
       exact le_of_not_ge h
   · rw [he]
     by_cases h : f.1 ≤ f.2.2
-    · simp only [WeakCensus11.canonEdge, ite_eq_left h]
+    · simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, ite_eq_left h]
       exact h
-    · simp only [WeakCensus11.canonEdge, ite_eq_right h]
+    · simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, ite_eq_right h]
       exact le_of_not_ge h
   · rw [he]
     by_cases h : f.2.1 ≤ f.2.2
-    · simp only [WeakCensus11.canonEdge, ite_eq_left h]
+    · simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, ite_eq_left h]
       exact h
-    · simp only [WeakCensus11.canonEdge, ite_eq_right h]
+    · simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, ite_eq_right h]
       exact le_of_not_ge h
 
 private theorem faceEdgeSet_edge_bounds11
-    {f : WeakCensus11.Face} {e : WeakCensus11.Edge}
+    {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face} {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
     (hvalid : f.1 < f.2.1 ∧ f.2.1 < f.2.2 ∧ f.2.2 < 11)
-    (he : e ∈ WeakCensus11.faceEdgeSet f) :
+    (he : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) :
     e.1 < 11 ∧ e.2 < 11 := by
   rcases faceEdgeSet_edge_forms11 he with he | he | he
   · rw [he]
     by_cases h : f.1 ≤ f.2.1 <;>
-      simp [WeakCensus11.canonEdge, h]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h]
     all_goals omega
   · rw [he]
     by_cases h : f.1 ≤ f.2.2 <;>
-      simp [WeakCensus11.canonEdge, h]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h]
     all_goals omega
   · rw [he]
     by_cases h : f.2.1 ≤ f.2.2 <;>
-      simp [WeakCensus11.canonEdge, h]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h]
     all_goals omega
 
 private theorem faceEdgeSet_edge_nondegenerate11
-    {f : WeakCensus11.Face} {e : WeakCensus11.Edge}
+    {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face} {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
     (hvalid : f.1 < f.2.1 ∧ f.2.1 < f.2.2 ∧ f.2.2 < 11)
-    (he : e ∈ WeakCensus11.faceEdgeSet f) : e.1 ≠ e.2 := by
+    (he : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) : e.1 ≠ e.2 := by
   rcases faceEdgeSet_edge_forms11 he with he | he | he
   · rw [he]
     by_cases h : f.1 ≤ f.2.1 <;>
-      simp [WeakCensus11.canonEdge, h]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h]
     all_goals omega
   · rw [he]
     by_cases h : f.1 ≤ f.2.2 <;>
-      simp [WeakCensus11.canonEdge, h]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h]
     all_goals omega
   · rw [he]
     by_cases h : f.2.1 ≤ f.2.2 <;>
-      simp [WeakCensus11.canonEdge, h]
+      simp [DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, h]
     all_goals omega
 
 private theorem BoundaryCycle11.relabeledCaseData11_other_edge_count
@@ -2482,12 +2485,12 @@ private theorem BoundaryCycle11.relabeledCaseData11_other_edge_count
     (hsurj : Function.Surjective site)
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i)
-    {e : WeakCensus11.Edge}
-    (hnot : e ∉ WeakCensus11.boundaryEdges
+    {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
+    (hnot : e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges
       model.ownerEntrySequence.length) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         (model.relabeledCaseData11 site).faces.toFinset e = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         (model.relabeledCaseData11 site).faces.toFinset e = 2 := by
   let data := model.relabeledCaseData11 site
   have hfields := model.relabeledCaseData11_face_fields hsurj hsite
@@ -2495,23 +2498,23 @@ private theorem BoundaryCycle11.relabeledCaseData11_other_edge_count
       f.1 < f.2.1 ∧ f.2.1 < f.2.2 ∧ f.2.2 < 11 := by
     simpa [data] using hfields.2.2.1
   have hcount_zero_of : ∀ (hzero : ∀ f ∈ data.faces,
-      e ∉ WeakCensus11.faceEdgeSet f),
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
+      e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f),
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         data.faces.toFinset e = 0 := by
     intro hzero
-    have hempty : WeakCensus11.incident WeakCensus11.faceEdgeSet
+    have hempty : DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         data.faces.toFinset e = ∅ := by
       ext f
       change f ∈ data.faces.toFinset.filter
-        (fun g => e ∈ WeakCensus11.faceEdgeSet g) ↔ f ∈ ∅
+        (fun g => e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet g) ↔ f ∈ ∅
       rw [Finset.mem_filter]
-      have hfempty : ¬ f ∈ (∅ : Finset WeakCensus11.Face) := by simp
+      have hfempty : ¬ f ∈ (∅ : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face) := by simp
       constructor
       · intro hf
         exact (hzero f (by simpa using hf.1) hf.2).elim
       · intro hf
         exact (hfempty hf).elim
-    rw [WeakCensus11.countAt, hempty]
+    rw [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt, hempty]
     rfl
   by_cases hle : e.1 ≤ e.2
   · by_cases hfirst : e.1 < 11
@@ -2524,10 +2527,10 @@ private theorem BoundaryCycle11.relabeledCaseData11_other_edge_count
           intro f hf hef
           have hne := faceEdgeSet_edge_nondegenerate11 (hvalid f hf) hef
           exact hne (by simpa [i, j] using congrArg Fin.val hij)
-        · have hcanon : WeakCensus11.canonEdge i.val j.val = e := by
-            simp [i, j, WeakCensus11.canonEdge, hle]
-          have hnot' : WeakCensus11.canonEdge i.val j.val ∉
-              WeakCensus11.boundaryEdges model.ownerEntrySequence.length := by
+        · have hcanon : DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val = e := by
+            simp [i, j, DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, hle]
+          have hnot' : DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val ∉
+              DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length := by
             simpa [hcanon] using hnot
           simpa [data, hcanon] using
             model.relabeledCaseData11_pair_count hsurj hsite hij hnot'
@@ -2557,7 +2560,7 @@ private noncomputable def BoundaryCycle11.relabeledNodePoint11
     (site : Fin 11 → Fin 11) (n : ℕ) : Point :=
   let B := model.ownerEntrySequence.length
   let I := 11 - B
-  let F := (GeometryFaces11.canonicalFaceRows11
+  let F := (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
     (fun i => centers (site i))).length
   if hB : n < B then
     model.normalizedAnchor11 ⟨n, hB⟩
@@ -2606,7 +2609,7 @@ private theorem BoundaryCycle11.relabeledNodePoint11_face
     {centers : Fin 11 → Point} {ρ : ℝ}
     (model : BoundaryCycle11 centers ρ)
     (site : Fin 11 → Fin 11)
-    (k : Fin (GeometryFaces11.canonicalFaceRows11
+    (k : Fin (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
       (fun i => centers (site i))).length) :
     model.relabeledNodePoint11 site
         (2 * model.ownerEntrySequence.length +
@@ -2615,9 +2618,9 @@ private theorem BoundaryCycle11.relabeledNodePoint11_face
   have hB := model.ownerEntrySequence_length_bounds
   have hk0 := k.isLt
   have hkCard : k.val <
-      (DiskCovering.UnitDiskVoronoi.voronoiFaces
+      (Geometry.UnitDiskVoronoi.voronoiFaces
         (fun i => centers (site i))).card := by
-    simpa only [GeometryFaces11.canonicalFaceRows11_length] using hk0
+    simpa only [DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11_length] using hk0
   have hnotB : ¬ 2 * model.ownerEntrySequence.length +
       (11 - model.ownerEntrySequence.length) + k.val <
         model.ownerEntrySequence.length := by omega
@@ -2629,11 +2632,11 @@ private theorem BoundaryCycle11.relabeledNodePoint11_face
       (11 - model.ownerEntrySequence.length) + k.val <
         2 * model.ownerEntrySequence.length +
           (11 - model.ownerEntrySequence.length) +
-            (GeometryFaces11.canonicalFaceRows11
+            (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11
               (fun i => centers (site i))).length := by
     omega
   simp [BoundaryCycle11.relabeledNodePoint11, hnotB, hnotC,
-    hkCard, GeometryFaces11.canonicalFaceRows11_length]
+    hkCard, DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11_length]
 
 private theorem BoundaryCycle11.relabeledNodePoint11_anchor_binding
     {centers : Fin 11 → Point} {ρ : ℝ}
@@ -2652,7 +2655,7 @@ private theorem BoundaryCycle11.relabeledNodePoint11_anchor_binding
   dsimp [BoundaryCycle11.normalizedAnchor11,
     BoundaryCycle11.normalizedAngles,
     BoundaryCycle11.normalizedEntryTurn]
-  simp [hi, DiskCovering.UnitDiskVoronoi.boundaryPoint]
+  simp [hi, Geometry.UnitDiskVoronoi.boundaryPoint]
 
 private theorem BoundaryCycle11.relabeled_completeEdges_rods11
     {centers : Fin 11 → Point} {ρ : ℝ}
@@ -2662,7 +2665,7 @@ private theorem BoundaryCycle11.relabeled_completeEdges_rods11
     {site : Fin 11 → Fin 11} (hsurj : Function.Surjective site)
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i) :
-    ∀ e ∈ ResidualGeometry.completeEdges
+    ∀ e ∈ Residual.ResidualGeometry.completeEdges
         (model.relabeledCaseData11 site),
       length (vsub (model.relabeledNodePoint11 site e.1)
         (model.relabeledNodePoint11 site e.2)) ≤ ρ := by
@@ -2715,24 +2718,24 @@ private theorem BoundaryCycle11.relabeled_completeEdges_rods11
   · rw [List.forall_mem_zipIdx']
     intro k hk
     let relabeled : Fin 11 → Point := fun i => centers (site i)
-    let F := (GeometryFaces11.canonicalFaceRows11 relabeled).length
+    let F := (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).length
     let fk : Fin F := ⟨k, by
       simpa [data, BoundaryCycle11.relabeledCaseData11, F] using hk⟩
-    let g := GeometryFaces11.canonicalGeometricFaceAt11 relabeled fk
+    let g := DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalGeometricFaceAt11 relabeled fk
     have hfaceRod := model.normalizedCanonicalFaceWitness11_rods
       hcover hgp hsurj fk
     have hrow :
         (data.faces.get ⟨k, by
           simpa [data, BoundaryCycle11.relabeledCaseData11] using hk⟩) =
-          (GeometryFaces11.canonicalFaceRows11 relabeled).get fk := by
+          (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).get fk := by
       rfl
     let row := data.faces.get ⟨k, by
       simpa [data, BoundaryCycle11.relabeledCaseData11] using hk⟩
-    have hvalid := GeometryFaces11.canonicalFaceRows11_valid relabeled
-    have hrowmem : row ∈ GeometryFaces11.canonicalFaceRows11 relabeled := by
+    have hvalid := DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11_valid relabeled
+    have hrowmem : row ∈ DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled := by
       change data.faces.get ⟨k, by
         simpa [data, BoundaryCycle11.relabeledCaseData11] using hk⟩ ∈
-        GeometryFaces11.canonicalFaceRows11 relabeled
+        DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled
       rw [hrow]
       exact List.get_mem _ _
     have hvalidRow := hvalid row (by simpa [row] using hrowmem)
@@ -2742,26 +2745,26 @@ private theorem BoundaryCycle11.relabeled_completeEdges_rods11
       exact lt_trans hvalidRow.2.1 hvalidRow.2.2⟩
     let c : Fin 11 := ⟨row.2.2, hvalidRow.2.2⟩
     have hrow' : row =
-        (GeometryFaces11.canonicalFaceRows11 relabeled).get fk := by
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).get fk := by
       simpa [row] using hrow
-    have haRow : a.val ∈ WeakCensus11.faceVertices
-        ((GeometryFaces11.canonicalFaceRows11 relabeled).get fk) := by
+    have haRow : a.val ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices
+        ((DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).get fk) := by
       rw [← hrow']
-      simp [a, WeakCensus11.faceVertices]
-    have hbRow : b.val ∈ WeakCensus11.faceVertices
-        ((GeometryFaces11.canonicalFaceRows11 relabeled).get fk) := by
+      simp [a, DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices]
+    have hbRow : b.val ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices
+        ((DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).get fk) := by
       rw [← hrow']
-      simp [b, WeakCensus11.faceVertices]
-    have hcRow : c.val ∈ WeakCensus11.faceVertices
-        ((GeometryFaces11.canonicalFaceRows11 relabeled).get fk) := by
+      simp [b, DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices]
+    have hcRow : c.val ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices
+        ((DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled).get fk) := by
       rw [← hrow']
-      simp [c, WeakCensus11.faceVertices]
+      simp [c, DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices]
     have haGeom :=
-      (GeometryFaces11.canonicalFaceRow_mem_iff relabeled fk a).mp haRow
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRow_mem_iff relabeled fk a).mp haRow
     have hbGeom :=
-      (GeometryFaces11.canonicalFaceRow_mem_iff relabeled fk b).mp hbRow
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRow_mem_iff relabeled fk b).mp hbRow
     have hcGeom :=
-      (GeometryFaces11.canonicalFaceRow_mem_iff relabeled fk c).mp hcRow
+      (DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRow_mem_iff relabeled fk c).mp hcRow
     have hsource := model.relabeledNodePoint11_face site fk
     have hza := model.relabeledNodePoint11_center site a
     have hzb := model.relabeledNodePoint11_center site b
@@ -2819,7 +2822,7 @@ private theorem BoundaryCycle11.relabeledRealization11
     (hsurj : Function.Surjective site)
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i) :
-    ResidualGeometry.Realization
+    Residual.ResidualGeometry.Realization
       (model.relabeledCaseData11 site)
       model.normalizedAngles
       (model.relabeledNodePoint11 site) ρ := by
@@ -2847,24 +2850,24 @@ private noncomputable def BoundaryCycle11.relabeledWeakCensusRodInput11_of_escap
     (hsurj : Function.Surjective site)
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i)
-    (height : WeakCensus11.Face → ℝ)
-    (hEscape : WeakCensus11.Escape WeakCensus11.faceEdgeSet
-      (WeakCensus11.boundaryEdges model.ownerEntrySequence.length)
+    (height : DiskCovering.N11.Lower.Classification.WeakCensus11.Face → ℝ)
+    (hEscape : DiskCovering.N11.Lower.Classification.WeakCensus11.Escape DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+      (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length)
       (model.relabeledCaseData11 site).faces.toFinset height) :
-    WeakCensus11.WeakCensusRodInput11 ρ := by
+    DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ := by
   let data := model.relabeledCaseData11 site
   have hfamilies := model.relabeledCaseData11_families site
   have hfields := model.relabeledCaseData11_face_fields hsurj hsite
-  have hboundary : ∀ e ∈ WeakCensus11.boundaryEdges data.boundaryCount,
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
+  have hboundary : ∀ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges data.boundaryCount,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         data.faces.toFinset e = 1 := by
     intro e he
     simpa [data, BoundaryCycle11.relabeledCaseData11] using
       model.relabeledCaseData11_boundary_count hsurj hsite he
-  have hother : ∀ e, e ∉ WeakCensus11.boundaryEdges data.boundaryCount →
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
+  have hother : ∀ e, e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges data.boundaryCount →
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         data.faces.toFinset e = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
         data.faces.toFinset e = 2 := by
     intro e he
     simpa [data, BoundaryCycle11.relabeledCaseData11] using
@@ -2902,72 +2905,72 @@ theorem eventSlots11_budget (F B : ℕ)
 generic height rises along at least one of the three incident shared-cell
 segments. -/
 theorem trivalentFace_hasIncreasingNormal11
-    (t : ℝ) (a b c : N11.RadialCapCore.Point)
-    (hgeneric : H t (FrontierSupport11.outward a b) ≠ 0) :
-    0 < H t (FrontierSupport11.outward a b) ∨
-      0 < H t (FrontierSupport11.outward b c) ∨
-      0 < H t (FrontierSupport11.outward c a) :=
-  FrontierSupport11.some_outward_increases t a b c hgeneric
+    (t : ℝ) (a b c : DiskCovering.N11.Lower.Classification.RadialCapCore.Point)
+    (hgeneric : H t (Frontier.FrontierSupport11.outward a b) ≠ 0) :
+    0 < H t (Frontier.FrontierSupport11.outward a b) ∨
+      0 < H t (Frontier.FrontierSupport11.outward b c) ∨
+      0 < H t (Frontier.FrontierSupport11.outward c a) :=
+  Frontier.FrontierSupport11.some_outward_increases t a b c hgeneric
 
 private theorem common_perp_cross_zero11
     {n d v : Point} (hn : n ≠ (0, 0))
-    (hd : N11.RadialCapCore.dot n d = 0)
-    (hv : N11.RadialCapCore.dot n v = 0) :
-    N11.RadialCapCore.cross d v = 0 := by
+    (hd : DiskCovering.N11.Lower.Classification.RadialCapCore.dot n d = 0)
+    (hv : DiskCovering.N11.Lower.Classification.RadialCapCore.dot n v = 0) :
+    DiskCovering.N11.Lower.Classification.RadialCapCore.cross d v = 0 := by
   by_cases hnx : n.1 = 0
   · have hny : n.2 ≠ 0 := by
       intro hzero
       exact hn (Prod.ext hnx hzero)
     have hd2 : d.2 = 0 := by
-      dsimp [N11.RadialCapCore.dot] at hd
+      dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.dot] at hd
       rw [hnx] at hd
       simp only [zero_mul, zero_add] at hd
       exact (mul_eq_zero.mp hd).resolve_left hny
     have hv2 : v.2 = 0 := by
-      dsimp [N11.RadialCapCore.dot] at hv
+      dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.dot] at hv
       rw [hnx] at hv
       simp only [zero_mul, zero_add] at hv
       exact (mul_eq_zero.mp hv).resolve_left hny
-    simp [N11.RadialCapCore.cross, hd2, hv2]
-  · have hmul : n.1 * N11.RadialCapCore.cross d v = 0 := by
-      dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.dot] at hd hv ⊢
+    simp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, hd2, hv2]
+  · have hmul : n.1 * DiskCovering.N11.Lower.Classification.RadialCapCore.cross d v = 0 := by
+      dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.dot] at hd hv ⊢
       linear_combination v.2 * hd - d.2 * hv
     exact (mul_eq_zero.mp hmul).resolve_left hnx
 
 private theorem height_increases_along_shared_ray11
     {t : ℝ} {a b p q d : Point}
-    (hn : N11.RadialCapCore.subPoint b a ≠ (0, 0))
-    (hperp : N11.RadialCapCore.dot
-      (N11.RadialCapCore.subPoint b a) d = 0)
-    (hshared : N11.RadialCapCore.dot
-      (N11.RadialCapCore.subPoint b a)
-      (N11.RadialCapCore.subPoint q p) = 0)
+    (hn : DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a ≠ (0, 0))
+    (hperp : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a) d = 0)
+    (hshared : DiskCovering.N11.Lower.Classification.RadialCapCore.dot
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint b a)
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint q p) = 0)
     (hd : d ≠ (0, 0))
-    (hmove : N11.RadialCapCore.dot d p <
-      N11.RadialCapCore.dot d q)
-    (hheight : 0 < FrontierSupport11.H t d) :
-    FrontierSupport11.H t p < FrontierSupport11.H t q := by
+    (hmove : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d p <
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot d q)
+    (hheight : 0 < Frontier.FrontierSupport11.H t d) :
+    Frontier.FrontierSupport11.H t p < Frontier.FrontierSupport11.H t q := by
   have hcross := common_perp_cross_zero11 hn hperp hshared
-  have hsq : 0 < N11.RadialCapCore.sqNorm d := sqNorm_pos d hd
-  have hdot : 0 < N11.RadialCapCore.dot d
-      (N11.RadialCapCore.subPoint q p) := by
-    dsimp [N11.RadialCapCore.subPoint, N11.RadialCapCore.dot] at hmove ⊢
+  have hsq : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm d := sqNorm_pos d hd
+  have hdot : 0 < DiskCovering.N11.Lower.Classification.RadialCapCore.dot d
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint q p) := by
+    dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint, DiskCovering.N11.Lower.Classification.RadialCapCore.dot] at hmove ⊢
     linarith
-  have hid : N11.RadialCapCore.sqNorm d * FrontierSupport11.H t
-      (N11.RadialCapCore.subPoint q p) =
-      FrontierSupport11.H t d * N11.RadialCapCore.dot d
-        (N11.RadialCapCore.subPoint q p) := by
-    dsimp [N11.RadialCapCore.sqNorm, FrontierSupport11.H,
-      N11.RadialCapCore.dot, N11.RadialCapCore.subPoint,
-      N11.RadialCapCore.cross] at hcross ⊢
+  have hid : DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm d * Frontier.FrontierSupport11.H t
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint q p) =
+      Frontier.FrontierSupport11.H t d * DiskCovering.N11.Lower.Classification.RadialCapCore.dot d
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint q p) := by
+    dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.sqNorm, Frontier.FrontierSupport11.H,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.dot, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint,
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross] at hcross ⊢
     linear_combination -(d.2 - t * d.1) * hcross
-  have hdiff : 0 < FrontierSupport11.H t
-      (N11.RadialCapCore.subPoint q p) := by
+  have hdiff : 0 < Frontier.FrontierSupport11.H t
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint q p) := by
     nlinarith [hid, hsq, hheight, hdot]
-  have hlin : FrontierSupport11.H t
-      (N11.RadialCapCore.subPoint q p) =
-      FrontierSupport11.H t q - FrontierSupport11.H t p := by
-    dsimp [FrontierSupport11.H, N11.RadialCapCore.subPoint]
+  have hlin : Frontier.FrontierSupport11.H t
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint q p) =
+      Frontier.FrontierSupport11.H t q - Frontier.FrontierSupport11.H t p := by
+    dsimp [Frontier.FrontierSupport11.H, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
     ring
   linarith
 
@@ -2975,16 +2978,16 @@ private theorem geometricFace_boundary_or_higher11
     {centers : Fin 11 → Point} {t : ℝ}
     (hgp : GeneralPosition11 centers)
     (hgeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.H t
-        (FrontierSupport11.outward (centers i) (centers j)) ≠ 0)
-    (f : GeometryFaces11.GeometricFace11 centers) :
+      Frontier.FrontierSupport11.H t
+        (Frontier.FrontierSupport11.outward (centers i) (centers j)) ≠ 0)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers) :
     ∃ i j : Fin 11, i ∈ f.val ∧ j ∈ f.val ∧ i ≠ j ∧
       ((∃ p, sqNorm p = 1 ∧ VoronoiCell centers i p ∧
           VoronoiCell centers j p) ∨
-        ∃ g : GeometryFaces11.GeometricFace11 centers,
+        ∃ g : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
           g ≠ f ∧ i ∈ g.val ∧ j ∈ g.val ∧
-            FrontierSupport11.H t f.witness <
-              FrontierSupport11.H t g.witness) := by
+            Frontier.FrontierSupport11.H t f.witness <
+              Frontier.FrontierSupport11.H t g.witness) := by
   let i : Fin 11 := f.labels 0
   let j : Fin 11 := f.labels 1
   let k : Fin 11 := f.labels 2
@@ -3012,41 +3015,41 @@ private theorem geometricFace_boundary_or_higher11
   have hfinish : ∀ {a b c : Fin 11},
       a ∈ f.val → b ∈ f.val → c ∈ f.val →
       a ≠ b → b ≠ c → a ≠ c →
-      0 < N11.RadialCapCore.cross
-        (N11.RadialCapCore.subPoint (centers b) (centers a))
-        (N11.RadialCapCore.subPoint (centers c) (centers a)) →
-      0 < FrontierSupport11.H t
-        (FrontierSupport11.outward (centers a) (centers b)) →
+      0 < DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers b) (centers a))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers c) (centers a)) →
+      0 < Frontier.FrontierSupport11.H t
+        (Frontier.FrontierSupport11.outward (centers a) (centers b)) →
       (∃ p, sqNorm p = 1 ∧ VoronoiCell centers a p ∧
           VoronoiCell centers b p) ∨
-        ∃ g : GeometryFaces11.GeometricFace11 centers,
+        ∃ g : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
           g ≠ f ∧ a ∈ g.val ∧ b ∈ g.val ∧
-            FrontierSupport11.H t f.witness <
-              FrontierSupport11.H t g.witness := by
+            Frontier.FrontierSupport11.H t f.witness <
+              Frontier.FrontierSupport11.H t g.witness := by
     intro a b c ha hb hc hab hbc hac hcross hheight
-    let n := N11.RadialCapCore.subPoint (centers b) (centers a)
-    let d := FrontierSupport11.outward (centers a) (centers b)
+    let n := DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers b) (centers a)
+    let d := Frontier.FrontierSupport11.outward (centers a) (centers b)
     have hn : n ≠ (0, 0) := by
       intro hz
       apply hab
       apply hgp.1
       apply Prod.ext <;>
-        dsimp [n, N11.RadialCapCore.subPoint] at hz ⊢ <;>
+        dsimp [n, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint] at hz ⊢ <;>
         linarith [congrArg Prod.fst hz, congrArg Prod.snd hz]
     have hd : d ≠ (0, 0) := by
       intro hz
       apply hab
       apply hgp.1
       apply Prod.ext <;>
-        dsimp [d, FrontierSupport11.outward] at hz ⊢ <;>
+        dsimp [d, Frontier.FrontierSupport11.outward] at hz ⊢ <;>
         linarith [congrArg Prod.fst hz, congrArg Prod.snd hz]
-    have hperp : N11.RadialCapCore.dot n d = 0 := by
-      dsimp [n, d, FrontierSupport11.outward,
-        N11.RadialCapCore.subPoint, N11.RadialCapCore.dot]
+    have hperp : DiskCovering.N11.Lower.Classification.RadialCapCore.dot n d = 0 := by
+      dsimp [n, d, Frontier.FrontierSupport11.outward,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint, DiskCovering.N11.Lower.Classification.RadialCapCore.dot]
       ring
-    have hthird : N11.RadialCapCore.dot d
-        (N11.RadialCapCore.subPoint (centers c) (centers a)) < 0 := by
-      rw [FrontierSupport11.outward_third]
+    have hthird : DiskCovering.N11.Lower.Classification.RadialCapCore.dot d
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers c) (centers a)) < 0 := by
+      rw [Frontier.FrontierSupport11.outward_third]
       exact neg_lt_zero.mpr hcross
     obtain ⟨q, hqShared, hdot, hqType⟩ :=
       outwardSharedEndpoint11 hab hbc hac hgp f.witness d
@@ -3056,27 +3059,27 @@ private theorem geometricFace_boundary_or_higher11
     have hpa := f.witness_mem hgp.2.1 a ha
     have hpbCell := f.witness_mem hgp.2.1 b hb
     have hpc := f.witness_mem hgp.2.1 c hc
-    have hpEq : N11.RadialCapCore.sqDist f.witness (centers a) =
-        N11.RadialCapCore.sqDist f.witness (centers b) :=
+    have hpEq : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist f.witness (centers a) =
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist f.witness (centers b) :=
       le_antisymm (hpa.2 b) (hpbCell.2 a)
-    have hqEq : N11.RadialCapCore.sqDist q (centers a) =
-        N11.RadialCapCore.sqDist q (centers b) :=
+    have hqEq : DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers a) =
+        DiskCovering.N11.Lower.Classification.RadialCapCore.sqDist q (centers b) :=
       le_antisymm (hqShared.1.2 b) (hqShared.2.2 a)
-    have hpb := (N11.RadialCapCore.equidistance_iff_bisector
+    have hpb := (DiskCovering.N11.Lower.Classification.RadialCapCore.equidistance_iff_bisector
       f.witness (centers a) (centers b)).mp hpEq
-    have hqb := (N11.RadialCapCore.equidistance_iff_bisector
+    have hqb := (DiskCovering.N11.Lower.Classification.RadialCapCore.equidistance_iff_bisector
       q (centers a) (centers b)).mp hqEq
-    have hshared : N11.RadialCapCore.dot n
-        (N11.RadialCapCore.subPoint q f.witness) = 0 := by
-      dsimp [n, N11.RadialCapCore.subPoint,
-        N11.RadialCapCore.dot] at hpb hqb ⊢
+    have hshared : DiskCovering.N11.Lower.Classification.RadialCapCore.dot n
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint q f.witness) = 0 := by
+      dsimp [n, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint,
+        DiskCovering.N11.Lower.Classification.RadialCapCore.dot] at hpb hqb ⊢
       linarith
     have hheight' := height_increases_along_shared_ray11 hn hperp
       hshared hd hdot hheight
     rcases hqType with hqBoundary | ⟨l, hla, hlb, hlq⟩
     · exact Or.inl ⟨q, hqBoundary, hqShared.1, hqShared.2⟩
     · obtain ⟨g, hrow, hw⟩ :=
-        DiskCovering.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers
+        Geometry.UnitDiskVoronoi.triple_voronoi_tie_mem_faces centers
           hgp.2.1 hab (Ne.symm hlb) (Ne.symm hla)
           hqShared.1 hqShared.2 hlq
       have hne : g ≠ f := by
@@ -3084,7 +3087,7 @@ private theorem geometricFace_boundary_or_higher11
         have hwEq : f.witness = q := by
           calc
             f.witness = g.witness := congrArg
-              (fun x : GeometryFaces11.GeometricFace11 centers => x.witness)
+              (fun x : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers => x.witness)
               hgf.symm
             _ = q := hw
         rw [hwEq] at hheight'
@@ -3092,65 +3095,65 @@ private theorem geometricFace_boundary_or_higher11
       rw [← hw] at hheight'
       exact Or.inr ⟨g, hne, by rw [hrow]; simp, by rw [hrow]; simp,
         hheight'⟩
-  have hcross : N11.RadialCapCore.cross
-      (N11.RadialCapCore.subPoint (centers j) (centers i))
-      (N11.RadialCapCore.subPoint (centers k) (centers i)) ≠ 0 := by
+  have hcross : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+      (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) ≠ 0 := by
     intro hz
     have hold := tripleCross_ne_of_GP11 hgp i j k hij hjk hik
     apply hold
-    dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.subPoint] at hz ⊢
+    dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint] at hz ⊢
     nlinarith
   by_cases hcrossPos : 0 <
-      N11.RadialCapCore.cross
-        (N11.RadialCapCore.subPoint (centers j) (centers i))
-        (N11.RadialCapCore.subPoint (centers k) (centers i))
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i))
   · rcases trivalentFace_hasIncreasingNormal11 t (centers i) (centers j)
       (centers k) (hgeneric i j hij) with h0 | h1 | h2
     · exact ⟨i, j, hi, hj, hij,
         hfinish hi hj hk hij hjk hik hcrossPos h0⟩
-    · have hcyc : N11.RadialCapCore.cross
-          (N11.RadialCapCore.subPoint (centers k) (centers j))
-          (N11.RadialCapCore.subPoint (centers i) (centers j)) =
-          N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers j) (centers i))
-            (N11.RadialCapCore.subPoint (centers k) (centers i)) := by
-          dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.subPoint]
+    · have hcyc : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers j))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j)) =
+          DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) := by
+          dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
           ring
       have hcrossPos' : 0 <
-          N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers k) (centers j))
-            (N11.RadialCapCore.subPoint (centers i) (centers j)) := by
+          DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers j))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j)) := by
         rw [hcyc]
         exact hcrossPos
       exact ⟨j, k, hj, hk, hjk,
         hfinish hj hk hi hjk hik.symm hij.symm hcrossPos' h1⟩
-    · have hcyc : N11.RadialCapCore.cross
-          (N11.RadialCapCore.subPoint (centers i) (centers k))
-          (N11.RadialCapCore.subPoint (centers j) (centers k)) =
-          N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers j) (centers i))
-            (N11.RadialCapCore.subPoint (centers k) (centers i)) := by
-          dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.subPoint]
+    · have hcyc : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers k))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers k)) =
+          DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) := by
+          dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
           ring
       have hcrossPos' : 0 <
-          N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers i) (centers k))
-            (N11.RadialCapCore.subPoint (centers j) (centers k)) := by
+          DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers k))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers k)) := by
         rw [hcyc]
         exact hcrossPos
       exact ⟨k, i, hk, hi, hik.symm,
         hfinish hk hi hj hik.symm hij hjk.symm hcrossPos' h2⟩
   · have hcrossNeg :
-      N11.RadialCapCore.cross
-        (N11.RadialCapCore.subPoint (centers k) (centers i))
-        (N11.RadialCapCore.subPoint (centers j) (centers i)) > 0 := by
-      have hrel : N11.RadialCapCore.cross
-          (N11.RadialCapCore.subPoint (centers k) (centers i))
-          (N11.RadialCapCore.subPoint (centers j) (centers i)) =
-          -N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers j) (centers i))
-            (N11.RadialCapCore.subPoint (centers k) (centers i)) := by
-        dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.subPoint]
+      DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i))
+        (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) > 0 := by
+      have hrel : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i))
+          (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) =
+          -DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i)) := by
+        dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
         ring
       rw [hrel]
       have hneg := lt_of_le_of_ne (le_of_not_gt hcrossPos) hcross
@@ -3160,32 +3163,32 @@ private theorem geometricFace_boundary_or_higher11
     · exact ⟨i, k, hi, hk, hik,
         hfinish hi hk hj hik hjk.symm hij hcrossNeg h0⟩
     · have hcrossNeg1 : 0 <
-          N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers j) (centers k))
-            (N11.RadialCapCore.subPoint (centers i) (centers k)) := by
-        have hrel : N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers j) (centers k))
-            (N11.RadialCapCore.subPoint (centers i) (centers k)) =
-            N11.RadialCapCore.cross
-              (N11.RadialCapCore.subPoint (centers k) (centers i))
-              (N11.RadialCapCore.subPoint (centers j) (centers i)) := by
-          dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.subPoint]
+          DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers k))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers k)) := by
+        have hrel : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers k))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers k)) =
+            DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i))
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) := by
+          dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
           ring
         rw [hrel]
         exact hcrossNeg
       exact ⟨k, j, hk, hj, hjk.symm,
         hfinish hk hj hi hjk.symm hij.symm hik.symm hcrossNeg1 h1⟩
     · have hcrossNeg2 : 0 <
-          N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers i) (centers j))
-            (N11.RadialCapCore.subPoint (centers k) (centers j)) := by
-        have hrel : N11.RadialCapCore.cross
-            (N11.RadialCapCore.subPoint (centers i) (centers j))
-            (N11.RadialCapCore.subPoint (centers k) (centers j)) =
-            N11.RadialCapCore.cross
-              (N11.RadialCapCore.subPoint (centers k) (centers i))
-              (N11.RadialCapCore.subPoint (centers j) (centers i)) := by
-          dsimp [N11.RadialCapCore.cross, N11.RadialCapCore.subPoint]
+          DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers j)) := by
+        have hrel : DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers i) (centers j))
+            (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers j)) =
+            DiskCovering.N11.Lower.Classification.RadialCapCore.cross
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers k) (centers i))
+              (DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint (centers j) (centers i)) := by
+          dsimp [DiskCovering.N11.Lower.Classification.RadialCapCore.cross, DiskCovering.N11.Lower.Classification.RadialCapCore.subPoint]
           ring
         rw [hrel]
         exact hcrossNeg
@@ -3216,25 +3219,25 @@ canonical row/actual face bijection and this transport are now proved below.
 
 private noncomputable def geometricFaceHeight11
     (centers : Fin 11 → Point) (t : ℝ)
-    (row : WeakCensus11.Face) : ℝ :=
-  if h : ∃ f : GeometryFaces11.GeometricFace11 centers,
-      GeometryFaces11.faceRow11 f = row then
-    FrontierSupport11.H t (Classical.choose h).witness
+    (row : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) : ℝ :=
+  if h : ∃ f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
+      DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 f = row then
+    Frontier.FrontierSupport11.H t (Classical.choose h).witness
   else 0
 
 private theorem geometricFaceHeight11_eq
     {centers : Fin 11 → Point} {t : ℝ}
-    {row : WeakCensus11.Face}
-    (hrow : row ∈ GeometryFaces11.canonicalFaceRows11 centers)
-    (f : GeometryFaces11.GeometricFace11 centers)
-    (hf : GeometryFaces11.faceRow11 f = row) :
-    geometricFaceHeight11 centers t row = FrontierSupport11.H t f.witness := by
-  have hex : ∃ g : GeometryFaces11.GeometricFace11 centers,
-      GeometryFaces11.faceRow11 g = row :=
-    (GeometryFaces11.mem_canonicalFaceRows11_iff centers row).mp hrow
+    {row : DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
+    (hrow : row ∈ DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 centers)
+    (f : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers)
+    (hf : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 f = row) :
+    geometricFaceHeight11 centers t row = Frontier.FrontierSupport11.H t f.witness := by
+  have hex : ∃ g : DiskCovering.N11.Lower.Classification.GeometryFaces11.GeometricFace11 centers,
+      DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g = row :=
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff centers row).mp hrow
   have hchoose := Classical.choose_spec hex
   have hfg : Classical.choose hex = f :=
-    GeometryFaces11.faceRow11_injective (hchoose.trans hf.symm)
+    DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11_injective (hchoose.trans hf.symm)
   simp [geometricFaceHeight11, hex, hfg]
 
 private theorem faceTableEscape11
@@ -3244,9 +3247,9 @@ private theorem faceTableEscape11
     (hsurj : Function.Surjective site)
     (hsite : ∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i) :
-    ∃ height : WeakCensus11.Face → ℝ,
-      WeakCensus11.Escape WeakCensus11.faceEdgeSet
-        (WeakCensus11.boundaryEdges model.ownerEntrySequence.length)
+    ∃ height : DiskCovering.N11.Lower.Classification.WeakCensus11.Face → ℝ,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.Escape DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length)
         (model.relabeledCaseData11 site).faces.toFinset height := by
   classical
   let relabeled : Fin 11 → Point := fun i => centers (site i)
@@ -3258,45 +3261,45 @@ private theorem faceTableEscape11
   have hanchors : ∀ b, sqNorm (anchors b) = 1 := by
     intro b
     dsimp [anchors, BoundaryCycle11.normalizedAnchor11]
-    exact DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm _
+    exact Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm _
   obtain ⟨t, hcenterGeneric, _⟩ :=
     exists_diagram_height11 hgp' anchors hanchors
   have hgeneric : ∀ i j, i ≠ j →
-      FrontierSupport11.H t
-        (FrontierSupport11.outward (relabeled i) (relabeled j)) ≠ 0 := by
+      Frontier.FrontierSupport11.H t
+        (Frontier.FrontierSupport11.outward (relabeled i) (relabeled j)) ≠ 0 := by
     intro i j hij hzero
     apply hcenterGeneric i j hij
-    dsimp [FrontierSupport11.H, FrontierSupport11.outward,
-      FrontierSupport11.transverse] at hzero ⊢
+    dsimp [Frontier.FrontierSupport11.H, Frontier.FrontierSupport11.outward,
+      Frontier.FrontierSupport11.transverse] at hzero ⊢
     linarith
-  let height : WeakCensus11.Face → ℝ :=
+  let height : DiskCovering.N11.Lower.Classification.WeakCensus11.Face → ℝ :=
     geometricFaceHeight11 relabeled t
   refine ⟨height, ?_⟩
   intro row hrowQ
-  have hrow : row ∈ GeometryFaces11.canonicalFaceRows11 relabeled := by
+  have hrow : row ∈ DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled := by
     simpa [height, relabeled, BoundaryCycle11.relabeledCaseData11] using hrowQ
   obtain ⟨f, hf⟩ :=
-    (GeometryFaces11.mem_canonicalFaceRows11_iff relabeled row).mp hrow
+    (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff relabeled row).mp hrow
   obtain ⟨i, j, hi, hj, hij, hroute⟩ :=
     geometricFace_boundary_or_higher11 hgp' hgeneric f
-  have hedge : WeakCensus11.canonEdge i.val j.val ∈
-      WeakCensus11.faceEdgeSet row := by
+  have hedge : DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val ∈
+      DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet row := by
     rw [← hf]
     exact (faceRow11_edge_mem_iff11 f hij).2 ⟨hi, hj⟩
-  refine ⟨WeakCensus11.canonEdge i.val j.val, hedge, ?_⟩
+  refine ⟨DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge i.val j.val, hedge, ?_⟩
   rcases hroute with hboundary | ⟨g, hgf, hiG, hjG, hheight⟩
   · exact Or.inl (relabeled_boundary_tie_is_boundary_edge11
       model hsurj hsite hij hboundary)
   · right
-    refine ⟨GeometryFaces11.faceRow11 g, ?_, ?_, ?_⟩
+    refine ⟨DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g, ?_, ?_, ?_⟩
     · exact List.mem_toFinset.mpr
-        ((GeometryFaces11.mem_canonicalFaceRows11_iff relabeled _).mpr
+        ((DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff relabeled _).mpr
           ⟨g, rfl⟩)
     · exact (faceRow11_edge_mem_iff11 g hij).2 ⟨hiG, hjG⟩
     · have hrowheight := geometricFaceHeight11_eq (t := t) hrow f hf
-      have hgmem : GeometryFaces11.faceRow11 g ∈
-          GeometryFaces11.canonicalFaceRows11 relabeled :=
-        (GeometryFaces11.mem_canonicalFaceRows11_iff relabeled _).mpr
+      have hgmem : DiskCovering.N11.Lower.Classification.GeometryFaces11.faceRow11 g ∈
+          DiskCovering.N11.Lower.Classification.GeometryFaces11.canonicalFaceRows11 relabeled :=
+        (DiskCovering.N11.Lower.Classification.GeometryFaces11.mem_canonicalFaceRows11_iff relabeled _).mpr
           ⟨g, rfl⟩
       have gheight := geometricFaceHeight11_eq (t := t) hgmem g rfl
       dsimp [height]
@@ -3310,9 +3313,9 @@ private def FaceTableEscapeGoal11 : Prop :=
     Function.Surjective site →
     (∀ i : Fin model.ownerEntrySequence.length,
       site (model.boundarySlot11 i) = model.boundarySite i) →
-    ∃ height : WeakCensus11.Face → ℝ,
-      WeakCensus11.Escape WeakCensus11.faceEdgeSet
-        (WeakCensus11.boundaryEdges model.ownerEntrySequence.length)
+    ∃ height : DiskCovering.N11.Lower.Classification.WeakCensus11.Face → ℝ,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.Escape DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+        (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges model.ownerEntrySequence.length)
         (model.relabeledCaseData11 site).faces.toFinset height
 
 private theorem strictCover_has_boundaryCycle11
@@ -3328,7 +3331,7 @@ private theorem strictCover_has_boundaryCycle11
       VoronoiCell moved i A → VoronoiCell moved i C →
       ∀ x, CircularCap A C x → VoronoiCell moved i x := by
     intro i A C hA hC hiA hiC x hx
-    exact RadialGPAdapter11.radial_cell_contains_cap hmoved hρsq
+    exact DiskCovering.N11.Lower.Classification.RadialGPAdapter11.radial_cell_contains_cap hmoved hρsq
       (fun j => (hwall j).le) i hA hC hiA hiC hx
   have hBLower := boundary_cells_card_ge_nine moved hmoved hρradius
   have hBUpper := unitBoundaryCells_card_lt moved hmoved
@@ -3338,7 +3341,7 @@ private theorem strictCover_has_boundaryCycle11
     hBLower (by omega)
 
 private theorem geometryGoal_of_faceTableEscape11
-    (hEscape : FaceTableEscapeGoal11) : WeakCensus11.GeometryGoal := by
+    (hEscape : FaceTableEscapeGoal11) : DiskCovering.N11.Lower.Classification.WeakCensus11.GeometryGoal := by
   intro centers r hcover hsmall
   obtain ⟨ρ, moved, hrρ, ⟨model⟩⟩ :=
     strictCover_has_boundaryCycle11 hcover hsmall
@@ -3347,10 +3350,10 @@ private theorem geometryGoal_of_faceTableEscape11
   exact ⟨ρ, hrρ,
     ⟨model.relabeledWeakCensusRodInput11_of_escape hsurj hsite height hexit⟩⟩
 
-theorem geometryGoal : WeakCensus11.GeometryGoal := by
+theorem geometryGoal : DiskCovering.N11.Lower.Classification.WeakCensus11.GeometryGoal := by
   apply geometryGoal_of_faceTableEscape11
   intro centers ρ model site hsurj hsite
   exact faceTableEscape11 model hsurj hsite
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

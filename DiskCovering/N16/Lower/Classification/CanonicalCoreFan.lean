@@ -8,11 +8,12 @@ public import DiskCovering.N16.Lower.Classification.AlignedInnerCycle
 /-! Consume the actual raw fan, including existence of each fan face, as
 the literal `TwoCoreInput.core_fan` equality in aligned center slots. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -20,7 +21,7 @@ private theorem fan_finCycle_iteration {n : ℕ} (pivot i : Fin n) :
     finCycle pivot i = (finRotate n)^[i.val] pivot := by
   have := pivot.neZero
   apply Fin.ext
-  rw [finCycle_apply, Fin.val_add, FiniteDirectedCycles.finRotate_iterate_val]
+  rw [finCycle_apply, Fin.val_add, Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
   rw [Nat.add_comm]
 
 /-- The raw fan equivalence is about all site sets, so it includes the
@@ -130,4 +131,4 @@ theorem CyclicBoundaryOwnerWalk.canonical_core_fan_of_raw
     _ = _ := hterms.trans hfanrange
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

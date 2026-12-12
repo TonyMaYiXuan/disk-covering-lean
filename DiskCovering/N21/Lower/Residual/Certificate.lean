@@ -5,7 +5,8 @@ public import DiskCovering.N21.Lower.Residual.AngleEnergy
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual
+namespace DiskCovering.N21.Lower.Residual
+open Energy.Graph (weightedEnergy)
 
 open scoped BigOperators
 
@@ -46,12 +47,12 @@ theorem sound {n a r p : ℕ} (c : Certificate n a r p) (hc : check c = true)
   have hupper := Network.sound (networkCertificate c) hnetwork z t hrods
   have hlower := AngleEnergy.sound c.angles hangle x hx hs
   have hidentity :
-      Energy.networkEnergy (Network.castMat (networkCertificate c).lower) z =
+      Energy.Graph.networkEnergy (Network.castMat (networkCertificate c).lower) z =
         weightedEnergy c.angles.pairs (fun k => (c.angles.weights k : ℝ))
           (AngleEnergy.point c.angles x) := by
-    change Energy.networkEnergy
+    change Energy.Graph.networkEnergy
       (Network.castMat (Network.edgeMatrix (anchorPairs c) c.angles.weights)) z = _
-    rw [Network.edgeMatrix_cast, Energy.networkEnergy_edgeNetwork]
+    rw [Network.edgeMatrix_cast, Energy.Graph.networkEnergy_edgeNetwork]
     unfold weightedEnergy
     apply Finset.sum_congr rfl
     intro k _
@@ -86,12 +87,12 @@ theorem sound_distances {n a r p : ℕ} (c : Certificate n a r p)
   have hupper := Network.sound (networkCertificate c) hnetwork z t hrods
   have hlower := AngleEnergy.sound c.angles hangle x hx hs
   have hidentity :
-      Energy.networkEnergy (Network.castMat (networkCertificate c).lower) z =
+      Energy.Graph.networkEnergy (Network.castMat (networkCertificate c).lower) z =
         weightedEnergy c.angles.pairs (fun k => (c.angles.weights k : ℝ))
           (AngleEnergy.point c.angles x) := by
-    change Energy.networkEnergy
+    change Energy.Graph.networkEnergy
       (Network.castMat (Network.edgeMatrix (anchorPairs c) c.angles.weights)) z = _
-    rw [Network.edgeMatrix_cast, Energy.networkEnergy_edgeNetwork]
+    rw [Network.edgeMatrix_cast, Energy.Graph.networkEnergy_edgeNetwork]
     unfold weightedEnergy
     apply Finset.sum_congr rfl
     intro k _
@@ -100,4 +101,4 @@ theorem sound_distances {n a r p : ℕ} (c : Certificate n a r p)
   rw [hidentity] at hupper
   exact hlower.trans_le hupper
 
-end DiskCovering.N21.Residual
+end DiskCovering.N21.Lower.Residual

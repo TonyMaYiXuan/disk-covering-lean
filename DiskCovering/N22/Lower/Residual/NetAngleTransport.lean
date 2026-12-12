@@ -16,10 +16,11 @@ radial resource.  This is a net-angle statement, not a claim about the union
 of two directional footprints.
 -/
 
-namespace DiskCovering.N22.Residual.NetAngleTransport
+namespace DiskCovering.N22.Lower.Residual.NetAngleTransport
+open Geometry.Basic (cross dot length)
 
-open VectorAngle RelativeBoundaryAngle AngularSegment AngularHolonomy
-open RelativeLiftAngle PolarChordDistance
+open Geometry.Basic.VectorAngle Geometry.Wheel.RelativeBoundaryAngle Geometry.Rod.AngularSegment Geometry.Rod.AngularHolonomy
+open Geometry.Wheel.RelativeLiftAngle Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 theorem angle_eq_abs_difference {p q : Point} {a : ℝ}
@@ -77,14 +78,14 @@ theorem two_step_cancel {p q s : Point} {a : ℝ}
 
 theorem two_step_le_endpoints {O p q s : Point}
     (hO : 0 < length O)
-    (hp : 0 < dot (unitPoint (DiskRayCone.phase O)) p)
-    (hq : 0 < dot (unitPoint (DiskRayCone.phase O)) q)
-    (hs : 0 < dot (unitPoint (DiskRayCone.phase O)) s) :
+    (hp : 0 < dot (unitPoint (Geometry.CentralPatch.DiskRayCone.phase O)) p)
+    (hq : 0 < dot (unitPoint (Geometry.CentralPatch.DiskRayCone.phase O)) q)
+    (hs : 0 < dot (unitPoint (Geometry.CentralPatch.DiskRayCone.phase O)) s) :
     signedAngle p q+signedAngle q s ≤ angle O p+angle O s := by
   rw [signedAngle_eq_difference hp hq,signedAngle_eq_difference hq hs,
     angle_eq_abs_lift hO hp,angle_eq_abs_lift hO hs]
-  have hleft := neg_le_abs (angleLift p (DiskRayCone.phase O)-DiskRayCone.phase O)
-  have hright := le_abs_self (angleLift s (DiskRayCone.phase O)-DiskRayCone.phase O)
+  have hleft := neg_le_abs (angleLift p (Geometry.CentralPatch.DiskRayCone.phase O)-Geometry.CentralPatch.DiskRayCone.phase O)
+  have hright := le_abs_self (angleLift s (Geometry.CentralPatch.DiskRayCone.phase O)-Geometry.CentralPatch.DiskRayCone.phase O)
   linarith
 
 /-- The three points and the two traversed edges use the same physical
@@ -110,4 +111,4 @@ theorem two_step_disk_div_pi {O p q s : Point} {R : ℝ}
   field_simp
 
 end
-end DiskCovering.N22.Residual.NetAngleTransport
+end DiskCovering.N22.Lower.Residual.NetAngleTransport

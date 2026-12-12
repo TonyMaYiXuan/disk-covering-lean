@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.Model
 the signed sum is an integral multiple of a full turn, and the supplied
 strict bound rules out every nonzero multiple. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 theorem pointComplex_ne_zero_winding {p : Point} (hp : p ≠ (0,0)) :
@@ -82,4 +82,4 @@ theorem eligible_small_cycle_winding_zero (smallCycles : SmallCycleGoal)
   · exact small_cycle_coe_sum_zero s (by rcases hk with h | ⟨h, _⟩ <;> simp [h])
   · exact smallCycles k s hk
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

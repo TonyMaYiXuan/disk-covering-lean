@@ -17,9 +17,10 @@ three real intervals are then packed by linear arithmetic. No grid, measure,
 equal arc lengths, or ordering of the three selected owners is assumed.
 -/
 
-namespace DiskCovering.BoundaryArcCapacity
+namespace DiskCovering.Geometry.Radial.BoundaryArcCapacity
+open DiskCovering.Geometry.Basic (length length_nonneg)
 
-open PolarChordDistance RelativeBoundaryAngle BoundaryDirectionCap
+open Wheel.PolarChordDistance Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Radial.BoundaryDirectionCap
 noncomputable section
 
 /-- The open portions of the actual circular arcs have no common point. -/
@@ -162,7 +163,7 @@ theorem three_arc_half_lengths_le {p : Point} {r : ℝ}
       (hshort i) (hlo i) (hhi i)
     exact ⟨hL, by dsimp [l, h]; linarith [hord i], hH⟩
   have horder (i j : Fin 3) (hij : i ≠ j) : h i ≤ l j ∨ h j ≤ l i := by
-    apply FiniteIntervalPacking.interval_order_of_disjoint
+    apply FiniteComplex.FiniteIntervalPacking.interval_order_of_disjoint
       (by dsimp [l, h]; linarith [hord i])
       (by dsimp [l, h]; linarith [hord j])
     intro x hxi hxj
@@ -192,8 +193,8 @@ theorem three_disk_cluster_half_lengths_le {p : Point} {r : ℝ}
       CircleInteriorsDisjoint (lo i) (hi i) (lo j) (hi j)) :
     ((hi 0-lo 0)+(hi 1-lo 1)+(hi 2-lo 2))/2 ≤ Real.arcsin (2*r) := by
   exact three_arc_half_lengths_le lo hi hr0 hrhalf hord hshort
-    (fun i => TwoDiskFiveCycle.same_disk_sqDist_le (hp i) (hlo i))
-    (fun i => TwoDiskFiveCycle.same_disk_sqDist_le (hp i) (hhi i)) hdisjoint
+    (fun i => Wheel.TwoDiskFiveCycle.same_disk_sqDist_le (hp i) (hlo i))
+    (fun i => Wheel.TwoDiskFiveCycle.same_disk_sqDist_le (hp i) (hhi i)) hdisjoint
 
 end
-end DiskCovering.BoundaryArcCapacity
+end DiskCovering.Geometry.Radial.BoundaryArcCapacity

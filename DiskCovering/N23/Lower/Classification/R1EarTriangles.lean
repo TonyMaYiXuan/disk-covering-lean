@@ -13,10 +13,10 @@ identity then accounts for every central face, and a second exact count
 accounts for every shallow vertex not adjacent to the deep label. Thus
 each patch consists of one original shallow ear, without a catalogue of
 triangulations or an assumption about a regular boundary ring. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation VoronoiStarBudget InteriorVoronoiDegree
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -26,7 +26,7 @@ abbrev NonNeighbor := {v : Fin D.m // v∈D.centralShell ∧ ¬VoronoiAdjacent D
 
 theorem root_face_central (f : Face D S) : f.val∈D.centralFaces := by
   apply (D.mem_centralFaces f.val).mpr
-  exact CentralPatchLink.deep_face_subset D.normalizedCover D.centralRoot
+  exact DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover D.centralRoot
     (Finset.mem_sdiff.mp S.central_deep).1 (Finset.mem_sdiff.mp S.central_deep).2
     f.val f.property
 
@@ -37,10 +37,10 @@ private theorem face_adjacent (f : D.Face) {a b : Fin D.m} (hab : a≠b)
 /-- The opposite edge of a patch face is an actual interior edge of the
 central patch; being an actual rim edge would make the face normal. -/
 theorem patch_opposite_not_rim (f : PatchFace D S) :
-    ¬((other f.val 0,other f.val 1)∈CentralPatchBoundary.rim D.center D.centralBlock ∨
-      (other f.val 1,other f.val 0)∈CentralPatchBoundary.rim D.center D.centralBlock) := by
+    ¬((other f.val 0,other f.val 1)∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim D.center D.centralBlock ∨
+      (other f.val 1,other f.val 0)∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim D.center D.centralBlock) := by
   intro h
-  obtain ⟨i,hi | hi⟩ := (CentralPatchIncidence.Data.rim_pair_iff_cycle
+  obtain ⟨i,hi | hi⟩ := (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.Data.rim_pair_iff_cycle
     D.centralBoundary (other f.val 0) (other f.val 1)).mp h
   · have he := D.centralRim_face_unique i f.val.val
       ((D.mem_centralFaces _).mp (root_face_central D S f.val))
@@ -54,29 +54,29 @@ theorem patch_opposite_not_rim (f : PatchFace D S) :
     exact f.property ⟨i,he.symm⟩
 
 theorem patch_opposite_pair_card (f : PatchFace D S) :
-    (CentralPatchIncidence.pairFaces D.center D.centralBlock
+    (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces D.center D.centralBlock
       (other f.val 0) (other f.val 1)).card=2 := by
-  rw [CentralPatchIncidence.pair_card D.normalizedCover (other_distinct f.val)
-    ⟨f.val.val,CentralPatchIncidence.mem_pairFaces.mpr
+  rw [DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pair_card D.normalizedCover (other_distinct f.val)
+    ⟨f.val.val,DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
       ⟨(D.mem_centralFaces _).mp (root_face_central D S f.val),
         other_mem f.val 0,other_mem f.val 1⟩⟩,
     ite_eq_right (patch_opposite_not_rim D S f)]
 
 theorem partner_exists (f : PatchFace D S) :
     ∃ g : NonRootFace D S, other f.val 0∈g.val.val ∧ other f.val 1∈g.val.val := by
-  let P := CentralPatchIncidence.pairFaces D.center D.centralBlock
+  let P := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces D.center D.centralBlock
     (other f.val 0) (other f.val 1)
-  have hf : f.val.val∈P := CentralPatchIncidence.mem_pairFaces.mpr
+  have hf : f.val.val∈P := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
     ⟨(D.mem_centralFaces _).mp (root_face_central D S f.val),
       other_mem f.val 0,other_mem f.val 1⟩
   have hc : (P.erase f.val.val).card=1 := by
     rw [Finset.card_erase_of_mem hf]
-    change (CentralPatchIncidence.pairFaces D.center D.centralBlock
+    change (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces D.center D.centralBlock
       (other f.val 0) (other f.val 1)).card-1=1
     rw [patch_opposite_pair_card D S f]
   obtain ⟨g,hg⟩ := Finset.card_pos.mp (by omega : 0<(P.erase f.val.val).card)
   have hne := (Finset.mem_erase.mp hg).1
-  have hpair := CentralPatchIncidence.mem_pairFaces.mp (Finset.mem_erase.mp hg).2
+  have hpair := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mp (Finset.mem_erase.mp hg).2
   have hroot : S.site∉g.val := by
     intro hs
     apply hne
@@ -103,7 +103,7 @@ theorem partner_root_neighbors (f : PatchFace D S) {x : Fin D.m}
   · exact Or.inl h0
   by_cases h1 : x=other f.val 1
   · exact Or.inr h1
-  exact (VoronoiNoFourClique.not_four_adjacent D.normalizedCover D.prepared.private_points
+  exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique.not_four_adjacent D.normalizedCover D.prepared.private_points
     (endpoint_neighbor D S f.val 0) (endpoint_neighbor D S f.val 1) hroot
     (face_adjacent D (partner D S f).val (other_distinct f.val)
       (partner_left D S f) (partner_right D S f))
@@ -348,7 +348,7 @@ theorem r1_ear_neighbors (hs : D.centralShell.card=8) (hz : D.centralDeep.card=1
     VoronoiAdjacent D.center (earVertex D S f) y ↔ y=other f.val 0 ∨ y=other f.val 1 := by
   constructor
   · intro hxy
-    obtain ⟨g,hxg,hyg,hgQ⟩ := CentralPatchLink.original_edge_has_face
+    obtain ⟨g,hxg,hyg,hgQ⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face
       D.normalizedCover D.centralRoot D.centralRoot_not_shell D.all_deep_in_centralBlock
       D.three_le_originalBlock
       (Finset.mem_inter.mp (earVertex_shell D S hz f)).1 hy hxy
@@ -404,7 +404,7 @@ theorem r1_ear_endpoints_rim (hs : D.centralShell.card=8) (hz : D.centralDeep.ca
     have hh : finRotate D.centralBoundary.size (finRotate D.centralBoundary.size i)=i := by
       change finRotate D.centralBoundary.size n=i
       rw [←he',hp]
-    exact FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three i hh
+    exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three i hh
   have hadjp : VoronoiAdjacent D.center (earVertex D S f) (D.centralBoundary.vertex p) := by
     have h := voronoiDualGraph_symmetric D.center (D.centralRim_adjacent p)
     rw [hp,earIndex_eq] at h
@@ -422,4 +422,4 @@ theorem r1_ear_endpoints_rim (hs : D.centralShell.card=8) (hz : D.centralDeep.ca
   exact (Finset.eq_of_subset_of_card_le hsub (by simp [hpn])).symm
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

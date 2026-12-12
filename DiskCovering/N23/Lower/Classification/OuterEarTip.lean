@@ -9,15 +9,16 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
 The proof uses the ordered actual boundary link: the ear joins its two
 endpoints, forcing that path to have one face. No deleted cover, new
 triangulation, or geometric realization is assumed. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 private theorem path_end_face_length {v first last : Fin D.m}
-    (P : VoronoiOrientedStarPath.Data D.center (fun _ => True) v first last)
+    (P : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.Data D.center (fun _ => True) v first last)
     (f : D.Face) (hf : f.val={v,first,last}) : P.length=2 := by
   have hv : v∈f.val := by rw [hf];simp
   obtain ⟨i,hi⟩ := P.face_complete f trivial hv
@@ -56,13 +57,13 @@ theorem outer_ear_only_face (i : Fin D.B) (f : D.Face)
       D.boundary.owner (finRotate D.B (finRotate D.B i))})
     (g : D.Face) (hg : D.boundary.owner (finRotate D.B i)∈g.val) : g=f := by
   let j := finRotate D.B i
-  let P := VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half j
+  let P := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half j
   have hn : D.boundary.next j=finRotate D.B (finRotate D.B i) :=
     D.boundary.next_eq_finRotate j
-  have hp : VoronoiBoundaryLink.prev D.boundary j=i :=
+  have hp : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary j=i :=
     (finRotate D.B).symm_apply_apply i
   have hface : f.val={D.boundary.owner j,D.boundary.owner (D.boundary.next j),
-      D.boundary.owner (VoronoiBoundaryLink.prev D.boundary j)} := by
+      D.boundary.owner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary j)} := by
     rw [hf,hn,hp]
     ext a
     simp only [j,Finset.mem_insert,Finset.mem_singleton]
@@ -85,10 +86,10 @@ theorem outer_ear_tip_neighbors (i : Fin D.B) (f : D.Face)
     {a : Fin D.m}
     (ha : VoronoiAdjacent D.center (D.boundary.owner (finRotate D.B i)) a) :
     a=D.boundary.owner i ∨ a=D.boundary.owner (finRotate D.B (finRotate D.B i)) := by
-  obtain ⟨g,hg,ha'⟩ := BoundaryFaceOrientation.edge_has_face D.normalizedCover D.rho_half
-    (VoronoiCycleFilling.edgeOfAdjacent ha)
-  have htouch := (VoronoiCycleFilling.touch_iff g
-    (VoronoiCycleFilling.edgeOfAdjacent ha)).mpr ⟨hg,ha'⟩
+  obtain ⟨g,hg,ha'⟩ := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.edge_has_face D.normalizedCover D.rho_half
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent ha)
+  have htouch := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch_iff g
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent ha)).mpr ⟨hg,ha'⟩
   have hsub : ({D.boundary.owner (finRotate D.B i),a} : Finset (Fin D.m))⊆g.val := htouch
   have he := D.outer_ear_only_face i f hf g (hsub (by simp))
   have hmem : a∈f.val := he ▸ hsub (by simp)
@@ -107,8 +108,8 @@ theorem outer_ear_tip_no_inner_neighbor (i : Fin D.B) (f : D.Face)
     ¬ VoronoiAdjacent D.center (D.boundary.owner (finRotate D.B i)) a := by
   intro hadj
   rcases D.outer_ear_tip_neighbors i f hf hadj with he | he
-  · exact TwoLayerBoundaryCount.mem_interiorSites.mp ha (he.symm ▸ D.boundary.owner_boundary i)
-  · exact TwoLayerBoundaryCount.mem_interiorSites.mp ha (he.symm ▸ D.boundary.owner_boundary _)
+  · exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp ha (he.symm ▸ D.boundary.owner_boundary i)
+  · exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp ha (he.symm ▸ D.boundary.owner_boundary _)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

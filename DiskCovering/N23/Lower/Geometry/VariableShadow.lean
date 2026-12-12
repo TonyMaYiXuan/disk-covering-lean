@@ -7,9 +7,10 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarShadowConcavity
 /-! Every intermediate short-ear shadow, not only its two endpoint
 shadows, is concave in the original physical owner arc. Its radial
 curvature ratio is bounded by the already proved wide-shadow ratio. -/
-namespace DiskCovering.N23.Geometry.VariableShadow
+namespace DiskCovering.N23.Lower.Geometry.VariableShadow
+open Root (U U_pos)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 def value (c a : ℝ) : ℝ := profile 1 c (radialT U a)
@@ -45,43 +46,43 @@ theorem ratio_le_wide {c T : ℝ} (hc : c ∈ Set.Icc (1 : ℝ) 2) (hT : 3 < T) 
 
 theorem hasDerivAt_value {c a : ℝ} (hc : c ∈ Set.Icc (1 : ℝ) 2)
     (ha : a ∈ Set.Ico 0 (maxArc U)) : HasDerivAt (value c) (first c a) a := by
-  have hT := (EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
   exact (hasDerivAt_profile (by linarith only [hc.1])
     (show c < radialT U a-1 by linarith only [hc.2,hT])).comp a
-      (hasDerivAt_radialT U_pos.ne' (EarCurvature.radicand_pos ha))
+      (hasDerivAt_radialT U_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha))
 
 theorem hasDerivAt_first {c a : ℝ} (hc : c ∈ Set.Icc (1 : ℝ) 2)
     (ha : a ∈ Set.Ico 0 (maxArc U)) : HasDerivAt (first c) (second c a) a := by
-  have hT := (EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
   have h₁ := (hasDerivAt_profileFirst (by linarith only [hc.1])
     (show c < radialT U a-1 by linarith only [hc.2,hT])).comp a
-      (hasDerivAt_radialT U_pos.ne' (EarCurvature.radicand_pos ha))
-  have h₂ := hasDerivAt_radialFirst U_pos.ne' (EarCurvature.radicand_pos ha)
+      (hasDerivAt_radialT U_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha))
+  have h₂ := hasDerivAt_radialFirst U_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
   convert h₁.mul h₂ using 1 <;>
     first | rfl | (simp only [Function.comp_apply]; unfold second; ring)
 
 theorem second_neg {c a : ℝ} (hc : c ∈ Set.Icc (1 : ℝ) 2)
     (ha : a ∈ Set.Ioo 0 (maxArc U)) : second c a < 0 := by
-  have hT := (EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
   have hp := profileFirst_neg (by linarith only [hc.1])
     (show c < radialT U a-1 by linarith only [hc.2,hT])
-  have hr := (ratio_le_wide hc hT).trans_lt (SharedEarShadow.wide_ratio_lt ha)
+  have hr := (ratio_le_wide hc hT).trans_lt (DiskCovering.N23.Lower.Geometry.SharedEarShadow.wide_ratio_lt ha)
   have hid : second c a = profileFirst 1 c (radialT U a)*
       (radialRatio (radialT U a) (radialK U a)-profileRatio 1 c (radialT U a))*
         (radialFirst U a)^2 := by
     unfold second profileSecond
-    rw [EarCurvature.radialSecond_eq_ratio ha]
+    rw [DiskCovering.N23.Lower.Geometry.EarCurvature.radialSecond_eq_ratio ha]
     ring
   rw [hid]
   exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hp (sub_pos.mpr hr))
-    (sq_pos_of_pos (EarCurvature.radial_interior ha).2.2)
+    (sq_pos_of_pos (DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).2.2)
 
 theorem concave {c : ℝ} (hc : c ∈ Set.Icc (1 : ℝ) 2) :
     ConcaveOn ℝ (physicalDomain U) (value c) := by
   have hcontinuous : ContinuousOn (value c) (physicalDomain U) := by
     have hd : ∀ a ∈ physicalDomain U,radialT U a-1 ≠ 0 := by
       intro a ha
-      linarith only [(EarCurvature.closed_radial ha).2.2.1]
+      linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1]
     exact (Real.continuous_arcsin.comp_continuousOn
       (continuousOn_const.div
         ((continuous_radialT U).continuousOn.sub continuousOn_const) hd)).div_const Real.pi
@@ -100,14 +101,14 @@ theorem concave {c : ℝ} (hc : c ∈ Set.Icc (1 : ℝ) 2) :
 theorem tangent {c x a : ℝ} (hc : c ∈ Set.Icc (1 : ℝ) 2)
     (hx : x ∈ Set.Ico 0 (maxArc U)) (ha : a ∈ physicalDomain U) :
     value c a ≤ value c x+first c x*(a-x) :=
-  ConcaveSupportCertificate.le_tangent (concave hc) ⟨hx.1,hx.2.le⟩ ha (hasDerivAt_value hc hx)
+  Energy.Analytic.ConcaveSupportCertificate.le_tangent (concave hc) ⟨hx.1,hx.2.le⟩ ha (hasDerivAt_value hc hx)
 
 theorem mono_span {c d a : ℝ} (ha : a ∈ physicalDomain U) (hcd : c ≤ d) :
     value c a ≤ value d a := by
   have hden : 0 ≤ radialT U a-1 := by
-    linarith only [(EarCurvature.closed_radial ha).2.2.1]
+    linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1]
   exact div_le_div_of_nonneg_right
     (Real.arcsin_le_arcsin (div_le_div_of_nonneg_right hcd hden)) Real.pi_pos.le
 
 end
-end DiskCovering.N23.Geometry.VariableShadow
+end DiskCovering.N23.Lower.Geometry.VariableShadow

@@ -14,9 +14,11 @@ used.  Balance and antisymmetric-weight cancellation come from the complete
 actual face set.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (PreparedCover blend cross length length_le_of_sq_le length_vsub_swap length_vsub_triangle sqNorm vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 
 noncomputable section
@@ -35,7 +37,7 @@ def innerBoundary {m : ℕ} (c : Fin m → Point) : Finset (Fin m × Fin m) :=
 
 variable {N : ℕ} {ρ : ℝ} (C : PreparedCover N ρ)
 
-theorem innerBoundary_balanced : FiniteDirectedCycles.Balanced (innerBoundary C.center) := by
+theorem innerBoundary_balanced : Geometry.FiniteComplex.FiniteDirectedCycles.Balanced (innerBoundary C.center) := by
   intro i
   exact actualDirectedBoundary_balanced C.general_position.injective
     C.general_position.no_three C.general_position.no_four C.general_position.no_boundary_three
@@ -162,7 +164,7 @@ theorem innerBoundary_clearance {e : Fin C.m × Fin C.m}
     convert hwb using 1
     dsimp [sqDist]
     ring
-  have hpb := CircleSampleCount.same_disk_distance hdist hwb'
+  have hpb := Geometry.Circle.CircleSampleCount.same_disk_distance hdist hwb'
   have hlen : length (vsub p (C.center b)) ≤ 2*ρ :=
     length_le_of_sq_le (by linarith [C.cover.1]) (by
       change sqDist p (C.center b) ≤ (2*ρ)^2
@@ -196,14 +198,14 @@ it is not silently inferred from positive Euclidean area. -/
 theorem inner_cycle_of_nonzero_weight (w : Fin C.m → Fin C.m → ℝ)
     (hw : ∀ i j, w j i = -w i j)
     (hsum : (∑ f ∈ innerFaces C.center, ∑ e ∈ f.positiveEdges, w e.1 e.2) ≠ 0) :
-    ∃ cycle : FiniteDirectedCycles.SimpleCycle (innerBoundary C.center),
+    ∃ cycle : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle (innerBoundary C.center),
       3 ≤ cycle.length ∧ cycle.length ≤ (interiorSites C.center).card ∧
       (∑ i : Fin cycle.length,
         w (cycle.vertex i) (cycle.vertex (finRotate cycle.length i))) ≠ 0 := by
   have hboundary : (∑ e ∈ innerBoundary C.center, w e.1 e.2) ≠ 0 := by
     rw [innerBoundary_sum C (fun e => w e.1 e.2) (fun e => hw e.1 e.2)]
     exact hsum
-  obtain ⟨cycle,hcycle⟩ := FiniteDirectedCycles.exists_nonzero_weight_cycle
+  obtain ⟨cycle,hcycle⟩ := Geometry.FiniteComplex.FiniteDirectedCycles.exists_nonzero_weight_cycle
     (innerBoundary C.center) w (innerBoundary_balanced C) hboundary
   have hsimple := innerBoundary_simple C
   refine ⟨cycle,cycle.length_ge_three hsimple.1 hsimple.2,?_,hcycle⟩
@@ -216,4 +218,4 @@ theorem inner_cycle_of_nonzero_weight (w : Fin C.m → Fin C.m → ℝ)
   simpa [labels,Finset.card_image_of_injective _ cycle.vertex_injective] using hcard
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

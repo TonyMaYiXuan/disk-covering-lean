@@ -10,7 +10,9 @@ available faces by testing that fixed incidence list, and carry the best count
 through the heuristic. This avoids recounting a 165-bit best mask at every edge.
 All incidence lists are derived from the existing masks, never a second table.
 -/
-namespace DiskCovering.N11.Frontier11
+namespace DiskCovering.N11.Lower.Classification.Frontier11
+open Frontier.Frontier11 (MaskState bitIndices edgeFaceMasks popCount)
+open Geometry.Basic (length)
 
 set_option maxHeartbeats 0
 
@@ -122,4 +124,4 @@ theorem searchFuelSparse_eq (accept : Nat → Bool) (fuel : Nat) (s : MaskState)
   funext accept fuel s
   exact (searchFuelSparse_eq accept fuel s).symm
 
-end DiskCovering.N11.Frontier11
+end DiskCovering.N11.Lower.Classification.Frontier11

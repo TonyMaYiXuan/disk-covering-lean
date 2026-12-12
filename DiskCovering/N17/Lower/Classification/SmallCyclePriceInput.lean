@@ -13,7 +13,7 @@ used by the later B12 role dispatch. -/
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N17.Classification.SmallCyclePrice
+namespace DiskCovering.N17.Lower.Classification.SmallCyclePrice
 
 def unitSlopePrice : Price := {
   slope := 1
@@ -163,4 +163,4 @@ def sevenFifthsPrice : Price := {
 theorem sevenFifthsPrice_checked : sevenFifthsPrice.check = true := by
   native_decide
 
-end DiskCovering.N17.Classification.SmallCyclePrice
+end DiskCovering.N17.Lower.Classification.SmallCyclePrice

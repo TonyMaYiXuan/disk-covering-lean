@@ -9,18 +9,18 @@ public import DiskCovering.Energy.Harmonic.HarmonicFourier
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticScalarFourierSemantics
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarFourierSemantics
 
 open scoped BigOperators
-open DiskCovering.HarmonicFourier
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticScalarFrequency
+open Energy.Harmonic.HarmonicFourier
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency
 
 abbrev AnchorIndex := Fin 12
 abbrev ScalarIndex := Fin 67
-abbrev PairIndex := DiskCovering.N16.Candidate.QuinticScalarFrequency.PairIndex
+abbrev PairIndex := DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency.PairIndex
 abbrev NonconstantScalarMode :=
-  DiskCovering.N16.Candidate.QuinticScalarFrequency.NonconstantScalarMode
+  DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency.NonconstantScalarMode
 
 def scalarPhase (m : ScalarIndex) (θ : AnchorIndex → ℝ) : ℝ :=
   ∑ i : AnchorIndex, (scalarFrequency m i : ℝ) * θ i
@@ -94,7 +94,7 @@ private def reversePairEquiv : PairIndex ≃ ReversePairIndex where
   right_inv := by intro p; apply Subtype.ext; rfl
 
 theorem quadratic_pair_expansion (D θ : AnchorIndex → ℝ) :
-    HarmonicFourier.quadratic D θ =
+    Energy.Harmonic.HarmonicFourier.quadratic D θ =
       (∑ i : AnchorIndex, D i ^ 2) +
         2 * (∑ p : PairIndex,
           D p.1.1 * D p.1.2 * Real.cos (θ p.1.1 - θ p.1.2)) := by
@@ -122,9 +122,9 @@ theorem quadratic_pair_expansion (D θ : AnchorIndex → ℝ) :
             ∑ p : ReversePairIndex, f p.1) := by
     rw [← pairPartitionEquiv.sum_comp f]
     simp [pairPartitionEquiv, partitionPair, Fintype.sum_sum_type]
-  have hquad : HarmonicFourier.quadratic D θ =
+  have hquad : Energy.Harmonic.HarmonicFourier.quadratic D θ =
       ∑ p : AnchorIndex × AnchorIndex, f p := by
-    simp [HarmonicFourier.quadratic, f, Fintype.sum_prod_type]
+    simp [Energy.Harmonic.HarmonicFourier.quadratic, f, Fintype.sum_prod_type]
   rw [hquad, hsplit, hreverse]
   have hdiag : (∑ i : AnchorIndex, f (i, i)) = ∑ i : AnchorIndex, D i ^ 2 := by
     apply Finset.sum_congr rfl
@@ -155,7 +155,7 @@ private theorem scalarFrequency_zero (i : AnchorIndex) :
   simpa [scalarPairShape] using h i
 
 theorem proposal_rod_quadratic_fourier (e : Fin 54) (θ : AnchorIndex → ℝ) :
-    HarmonicFourier.quadratic
+    Energy.Harmonic.HarmonicFourier.quadratic
         (fun i : AnchorIndex => (proposalDifference e i : ℝ)) θ =
       ∑ m : ScalarIndex, proposalRodTerm e m θ := by
   classical
@@ -196,7 +196,7 @@ theorem proposal_rod_quadratic_fourier (e : Fin 54) (θ : AnchorIndex → ℝ) :
       (∑ m : ScalarIndex, f m) = f 0 + ∑ i : Fin 66, f ⟨i.val + 1, by omega⟩ := by
     simpa [Fin.succ] using (Fin.sum_univ_succ f)
   calc
-    HarmonicFourier.quadratic D θ =
+    Energy.Harmonic.HarmonicFourier.quadratic D θ =
         (∑ i : AnchorIndex, D i ^ 2) +
           2 * (∑ p : PairIndex,
             D p.1.1 * D p.1.2 * Real.cos (θ p.1.1 - θ p.1.2)) :=
@@ -213,4 +213,4 @@ theorem proposal_rod_quadratic_fourier (e : Fin 54) (θ : AnchorIndex → ℝ) :
       rw [hzero, hnonzero]
     _ = ∑ m : ScalarIndex, f m := hsum.symm
 
-end DiskCovering.N16.Candidate.QuinticScalarFourierSemantics
+end DiskCovering.N16.Lower.Candidate.QuinticScalarFourierSemantics

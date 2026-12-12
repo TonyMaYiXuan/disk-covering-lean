@@ -5,8 +5,10 @@ meta import DiskCovering.N26.Lower.B16.Uniform.PhysicalCensus
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census
-open Classification Classification.Uniform Candidate UnitDiskVoronoi CentralRootBlock CentralPatchEuler
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchEuler
 open scoped Classical BigOperators
 
 def add16 (v : Label) : Center := ⟨16+v.val,by omega⟩
@@ -50,7 +52,7 @@ private theorem central_binding : centralLabels.zipIdx =
     List.ofFn (fun i : Face => ((triple i).image add16,i.val)) := by native_decide
 
 noncomputable section
-variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : ActualCentral.Frame D.center D.rho D.boundary)
+variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
 
 def pinEquiv (k : Fin 8) : Anchor ≃ Anchor :=
   ⟨backPin k,forwardPin k,fun i => (finitePins k i).2.1,fun i => (finitePins k i).1⟩
@@ -140,4 +142,4 @@ theorem of_annulus {s8 : A.rim.size=8} (B : Annulus A s8)
   exact uniform_forces_candidate T upper hc ((mixed_symmetry k b B.mask).2 (List.mem_range.mpr B.mask.isLt))
 
 end
-end DiskCovering.N26.Residual.B16Uniform.Census
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census

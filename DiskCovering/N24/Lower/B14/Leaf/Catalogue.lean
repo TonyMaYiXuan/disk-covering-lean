@@ -9,8 +9,8 @@ public import DiskCovering.N24.Lower.B14.Leaf.Block004
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.Leaf
-open IndexedBlocks
+namespace DiskCovering.N24.Lower.B14.Leaf
+open Exact.Certificate.IndexedBlocks
 
 def checked00 := ofCheckedLists (packedCheck actual G00.terms) [P000.block, P001.block, P002.block, P003.block]
 theorem all_checked00 (i : Fin checked00.val.size) :
@@ -212,4 +212,4 @@ theorem all_checked39 (i : Fin checked39.val.size) :
     leafCheck actual ((checked39.val.get i).toLeaf G39.terms) = true :=
   packed_sound (checked39.property i)
 
-end DiskCovering.N24.B14.Leaf
+end DiskCovering.N24.Lower.B14.Leaf

@@ -10,7 +10,7 @@ Every stored element retains its membership in the original finite set.
 Sorting and binary search may only cause a failed check: an accepted
 query is compared with the actual stored element before its membership
 proof is returned.  No injectivity of the integer search key is needed. -/
-namespace DiskCovering.Exact.FinsetMembershipIndex
+namespace DiskCovering.Exact.Certificate.FinsetMembershipIndex
 
 /-- Build a computable index from the original bounded family, with each
 entry still certified to belong to the finite set of those rows. -/
@@ -55,4 +55,4 @@ theorem contains_mem {α : Type*} [DecidableEq α] {S : Finset α}
     exact (items[i]'hi).property
   · simp [hi] at h
 
-end DiskCovering.Exact.FinsetMembershipIndex
+end DiskCovering.Exact.Certificate.FinsetMembershipIndex

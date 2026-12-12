@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.B16.Wheel.ActualEnergy
 labels as well as on the shell vertices. Positive costs are never reevaluated
 on its images. -/
 
-namespace DiskCovering.N25.B16.Wheel.Frame
+namespace DiskCovering.N25.Lower.B16.Wheel.Frame
 
-open Classification Classification.B16CandidateSource BoundaryPhase
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase
 open scoped BigOperators
 
 abbrev Word := Fin 8 → Nat
@@ -30,7 +30,7 @@ theorem rim_compose (a b : CyclicMap 8) (i : Fin 8) :
   have := b.shift.isLt
   have := i.isLt
   cases ra : a.reversed <;> cases rb : b.reversed <;>
-    simp [compose,rim,CyclicMap.index,ra,rb] <;> omega
+    simp [compose,rim,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,ra,rb] <;> omega
 
 def wordCode (w : Word) : Nat := ∑ i,w i*6^(7-i.val)
 def Minimal (w : Word) : Prop := ∀ m : CyclicMap 8,wordCode w≤wordCode (step m w)
@@ -65,17 +65,17 @@ theorem forward (m : CyclicMap 8) (i : Fin 8) (hr : m.reversed=false) :
   apply Fin.ext
   have := i.isLt
   have := m.shift.isLt
-  simp [rim,nextShell,CyclicMap.index,hr]; omega
+  simp [rim,nextShell,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,hr]; omega
 
 theorem backward (m : CyclicMap 8) (i : Fin 8) (hr : m.reversed=true) :
     nextShell (rim m (nextShell i))=rim m i := by
   apply Fin.ext
   have := i.isLt
   have := m.shift.isLt
-  simp [rim,nextShell,CyclicMap.index,hr]; omega
+  simp [rim,nextShell,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,hr]; omega
 
 def coreIndex (m : CyclicMap 8) (j : Fin 9) : Fin 9 :=
-  if hj : j.val<8 then B16CoreModel.shellVertex (rim m ⟨j.val,hj⟩) else j
+  if hj : j.val<8 then Classification.B16CoreModel.shellVertex (rim m ⟨j.val,hj⟩) else j
 
 private theorem core_injective (m : CyclicMap 8) : Function.Injective (coreIndex m) := by
   intro i j e
@@ -85,22 +85,22 @@ private theorem core_injective (m : CyclicMap 8) : Function.Injective (coreIndex
   have := m.shift.isLt
   apply Fin.ext
   by_cases hi : i.val < 8 <;> by_cases hj : j.val < 8 <;> cases hr : m.reversed
-  · simp only [coreIndex, dite_eq_left hi, dite_eq_left hj, B16CoreModel.shellVertex, rim, CyclicMap.index, hr,
+  · simp only [coreIndex, dite_eq_left hi, dite_eq_left hj, Classification.B16CoreModel.shellVertex, rim, DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index, hr,
       Bool.false_eq_true, ite_false, Fin.val_mk] at hv
     omega
-  · simp only [coreIndex, dite_eq_left hi, dite_eq_left hj, B16CoreModel.shellVertex, rim, CyclicMap.index, hr,
+  · simp only [coreIndex, dite_eq_left hi, dite_eq_left hj, Classification.B16CoreModel.shellVertex, rim, DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index, hr,
       ite_true, Fin.val_mk] at hv
     omega
-  · simp only [coreIndex, dite_eq_left hi, dite_eq_right hj, B16CoreModel.shellVertex, rim, CyclicMap.index, hr,
+  · simp only [coreIndex, dite_eq_left hi, dite_eq_right hj, Classification.B16CoreModel.shellVertex, rim, DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index, hr,
       Bool.false_eq_true, ite_false, Fin.val_mk] at hv
     omega
-  · simp only [coreIndex, dite_eq_left hi, dite_eq_right hj, B16CoreModel.shellVertex, rim, CyclicMap.index, hr,
+  · simp only [coreIndex, dite_eq_left hi, dite_eq_right hj, Classification.B16CoreModel.shellVertex, rim, DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index, hr,
       ite_true, Fin.val_mk] at hv
     omega
-  · simp only [coreIndex, dite_eq_right hi, dite_eq_left hj, B16CoreModel.shellVertex, rim, CyclicMap.index, hr,
+  · simp only [coreIndex, dite_eq_right hi, dite_eq_left hj, Classification.B16CoreModel.shellVertex, rim, DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index, hr,
       Bool.false_eq_true, ite_false, Fin.val_mk] at hv
     omega
-  · simp only [coreIndex, dite_eq_right hi, dite_eq_left hj, B16CoreModel.shellVertex, rim, CyclicMap.index, hr,
+  · simp only [coreIndex, dite_eq_right hi, dite_eq_left hj, Classification.B16CoreModel.shellVertex, rim, DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index, hr,
       ite_true, Fin.val_mk] at hv
     omega
   · simp only [coreIndex, dite_eq_right hi, dite_eq_right hj] at hv
@@ -118,8 +118,8 @@ def «prefix» (w : Word) : Nat → Nat
 def ownerAt (rev : Bool) (initial : Fin 16) (k : Nat) : Fin 16 :=
   ⟨if rev then (initial.val+16-k%16)%16 else (initial.val+k)%16,by split <;> omega⟩
 
-def start (w : Word) (i : Fin 8) : Fin 25 := Energy.first («prefix» w i.val)
-def finish (w : Word) (i : Fin 8) : Fin 25 := Energy.first («prefix» w (i.val+1))
+def start (w : Word) (i : Fin 8) : Fin 25 := DiskCovering.N25.Lower.B16.Wheel.Energy.first («prefix» w i.val)
+def finish (w : Word) (i : Fin 8) : Fin 25 := DiskCovering.N25.Lower.B16.Wheel.Energy.first («prefix» w (i.val+1))
 def shell (i : Fin 8) : Fin 25 := ⟨16+i.val,by have := i.isLt; omega⟩
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=16) (A : Ordered C hB) (m : CyclicMap 8)
@@ -139,14 +139,14 @@ theorem forward_prior (j : Fin 8) (hr : m.reversed=false) :
   apply Fin.ext
   have := j.isLt
   have := m.shift.isLt
-  simp [edge,previousShell,rim,CyclicMap.index,hr]; omega
+  simp [edge,previousShell,rim,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,hr]; omega
 
 theorem backward_end (j : Fin 8) (hr : m.reversed=true) :
     edge m j=previousShell (rim m j) := by
   apply Fin.ext
   have := j.isLt
   have := m.shift.isLt
-  simp [edge,previousShell,rim,nextShell,CyclicMap.index,hr]; omega
+  simp [edge,previousShell,rim,nextShell,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,hr]; omega
 
 theorem advance (i : Fin 8) : support C hB (edge m i)=
     ownerAt (orientation m A.reverse) (support C hB (edge m (previousShell i))) ((step m A.steps) i) := by
@@ -194,7 +194,7 @@ theorem prefix_label (k : Nat) :
 noncomputable def label := actualSites C hB (phase C hB A m) (core m)
 
 theorem label_number (k : Nat) :
-    label C hB A m (Energy.first k)=C.boundary.owner
+    label C hB A m (DiskCovering.N25.Lower.B16.Wheel.Energy.first k)=C.boundary.owner
       (index16 C hB (ownerAt (orientation m A.reverse) (initial C hB m) k)) := by
   let rev := orientation m A.reverse
   let o := initial C hB m
@@ -203,12 +203,12 @@ theorem label_number (k : Nat) :
     apply Fin.ext
     have := o.isLt
     cases r : rev
-    all_goals simp [ownerCode,phaseAt,ownerAt,v,CyclicMap.index]
+    all_goals simp [ownerCode,phaseAt,ownerAt,v,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index]
     omega
-  change actualSiteRaw C hB (phaseAt o rev) (core m) (Energy.first k)=_
-  have hf : (Energy.first k).val < 16 := Nat.mod_lt _ (by decide)
+  change actualSiteRaw C hB (phaseAt o rev) (core m) (DiskCovering.N25.Lower.B16.Wheel.Energy.first k)=_
+  have hf : (DiskCovering.N25.Lower.B16.Wheel.Energy.first k).val < 16 := Nat.mod_lt _ (by decide)
   rw [actualSiteRaw, dite_eq_left hf]
-  have hfin : (⟨(Energy.first k).val, hf⟩ : Fin 16) = v := Fin.ext rfl
+  have hfin : (⟨(DiskCovering.N25.Lower.B16.Wheel.Energy.first k).val, hf⟩ : Fin 16) = v := Fin.ext rfl
   rw [hfin, hc]
 
 theorem label_start (i : Fin 8) :
@@ -227,19 +227,19 @@ theorem label_finish (i : Fin 8) :
   change C.boundary.owner (C.centralSupporter _ _)=_
   rw [C.centralSupporter_owner]
 
-theorem label_shell (i : Fin 8) : label C hB A m (Wheel.Frame.shell i)=
+theorem label_shell (i : Fin 8) : label C hB A m (Frame.shell i)=
     C.centralBoundary.vertex (sourceIndex C hB (rim m i)) := by
-  change actualSiteRaw C hB (phase C hB A m) (core m) (Wheel.Frame.shell i)=_
-  rw [actualSiteRaw,dite_eq_right (show ¬(Wheel.Frame.shell i).val<16 by dsimp [Wheel.Frame.shell]; omega)]
-  have ci : core m (⟨(Wheel.Frame.shell i).val-16,by have := (Wheel.Frame.shell i).isLt; omega⟩:Fin 9)=B16CoreModel.shellVertex (rim m i) := by
+  change actualSiteRaw C hB (phase C hB A m) (core m) (Frame.shell i)=_
+  rw [actualSiteRaw,dite_eq_right (show ¬(Frame.shell i).val<16 by dsimp [Frame.shell]; omega)]
+  have ci : core m (⟨(Frame.shell i).val-16,by have := (Frame.shell i).isLt; omega⟩:Fin 9)=Classification.B16CoreModel.shellVertex (rim m i) := by
     change coreIndex m _=_
-    simp [coreIndex,Wheel.Frame.shell,i.isLt]
-  rw [ci,B16CoreActual.label_shell]
+    simp [coreIndex,Frame.shell,i.isLt]
+  rw [ci,Classification.B16CoreActual.label_shell]
   rfl
 
 theorem label_hub : label C hB A m 24=C.originSite.val := by
   change actualSiteRaw C hB (phase C hB A m) (core m) 24=_
   erw [actualSiteRaw,dite_eq_right (by decide : ¬(24:Fin 25).val<16)]
-  exact B16CoreActual.label_hub C C.centralBoundary hB
+  exact Classification.B16CoreActual.label_hub C C.centralBoundary hB
 
-end DiskCovering.N25.B16.Wheel.Frame
+end DiskCovering.N25.Lower.B16.Wheel.Frame

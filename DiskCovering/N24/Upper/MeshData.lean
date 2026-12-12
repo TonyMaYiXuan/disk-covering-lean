@@ -5,7 +5,7 @@ public import DiskCovering.N24.Upper.Geometry
 @[expose] public section
 
 namespace DiskCovering.N24.Upper
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 def ownerCycle : Fin 15 → Fin 24 := ![10, 17, 18, 22, 13, 20, 12, 11, 23, 14, 21, 15, 16, 9, 19]
 def centerFaces : List Face := [⟨0, 1, 2⟩, ⟨0, 1, 8⟩, ⟨0, 2, 3⟩, ⟨0, 3, 6⟩, ⟨0, 4, 7⟩, ⟨0, 4, 8⟩, ⟨0, 5, 6⟩, ⟨0, 5, 7⟩, ⟨1, 2, 12⟩, ⟨1, 8, 13⟩, ⟨1, 12, 20⟩, ⟨1, 13, 20⟩, ⟨2, 3, 11⟩, ⟨2, 11, 12⟩, ⟨3, 6, 14⟩, ⟨3, 11, 23⟩, ⟨3, 14, 23⟩, ⟨4, 7, 10⟩, ⟨4, 8, 18⟩, ⟨4, 10, 17⟩, ⟨4, 17, 18⟩, ⟨5, 6, 15⟩, ⟨5, 7, 9⟩, ⟨5, 9, 16⟩, ⟨5, 15, 16⟩, ⟨6, 14, 21⟩, ⟨6, 15, 21⟩, ⟨7, 9, 19⟩, ⟨7, 10, 19⟩, ⟨8, 13, 22⟩, ⟨8, 18, 22⟩]

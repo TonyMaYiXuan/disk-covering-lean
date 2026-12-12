@@ -13,10 +13,10 @@ H on that complete box, and check R^T H R by strict interval diagonal
 dominance. The original Rnum is used without changing any column.
 -/
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
 
 open scoped BigOperators Matrix
-open FiniteQuadraticForm
+open Exact.Matrix.FiniteQuadraticForm
 
 def stressScale : Int := 10^15
 
@@ -259,4 +259,4 @@ theorem stressCheck_sound {c : StressCertificate} (hc : stressCheck c = true)
   exact (mul_pos_iff_of_pos_left (by norm_num [stressScale] :
     0 < (stressScale : ℝ)^4)).mp h
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

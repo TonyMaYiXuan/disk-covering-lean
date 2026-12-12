@@ -8,7 +8,7 @@ public import DiskCovering.N25.Lower.Candidate.SymmetryActual
 /-! Instantiate the sixth-order soundness theorem with the actual D8
 certificate. The parameterized analytic proof in `SixthSound` can be checked
 without evaluating the 3,504 representative matrices. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
 
 open scoped BigOperators
 noncomputable section
@@ -33,4 +33,4 @@ theorem actual_second_nonneg (θ : Angle) (hθ : CapSimplex θ)
   exact hleft.trans hc
 
 end
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

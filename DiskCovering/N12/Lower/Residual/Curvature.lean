@@ -9,7 +9,7 @@ public import DiskCovering.Exact.Interval.ScalarTrigInterval
 The two monotonic branches use Mathlib's proved bounds on pi. The crossing
 branch uses the global bound -1. No sampling or oracle is used. -/
 
-namespace DiskCovering.N12.Residual
+namespace DiskCovering.N12.Lower.Residual
 open scoped BigOperators
 
 def piLo : ℚ := 314159265358979323846 / 10^20
@@ -18,8 +18,8 @@ def sumLo : ℚ := 2*piLo
 def sumHi : ℚ := 2*piHi
 
 theorem pi_bounds : (piLo : ℝ) ≤ Real.pi ∧ Real.pi ≤ (piHi : ℝ) := by
-  simpa only [piLo, piHi, ScalarTrigInterval.piBounds,
-    Interval.Contains] using ScalarTrigInterval.pi_contains
+  simpa only [piLo, piHi, Exact.Interval.ScalarTrigInterval.piBounds,
+    Exact.Interval.Contains] using Exact.Interval.ScalarTrigInterval.pi_contains
 
 theorem full_sum_bounds {n : ℕ} {g : Fin n → ℝ}
     (hg : ∑ i, g i = 2*Real.pi) :
@@ -31,9 +31,9 @@ theorem full_sum_bounds {n : ℕ} {g : Fin n → ℝ}
 def curvatureCheck (lo hi curvature : ℚ) : Bool :=
   decide (curvature ≤ -1) ||
   (decide (0 ≤ lo ∧ hi ≤ piLo) &&
-    RationalTrig.checkCosRadian hi curvature 1) ||
+    Exact.Interval.RationalTrig.checkCosRadian hi curvature 1) ||
   (decide (piHi ≤ lo ∧ hi ≤ 2*piHi ∧ curvature ≤ 0) &&
-    RationalTrig.checkCosRadian lo curvature 1)
+    Exact.Interval.RationalTrig.checkCosRadian lo curvature 1)
 
 private theorem cos_two_pi_sub (x : ℝ) :
     Real.cos (2*Real.pi-x) = Real.cos x := by
@@ -46,9 +46,9 @@ theorem curvatureCheck_sound {lo hi curvature : ℚ}
     (curvature : ℝ) ≤ Real.cos x := by
   have hh : curvature ≤ -1 ∨
       ((0 ≤ lo ∧ hi ≤ piLo) ∧
-        RationalTrig.checkCosRadian hi curvature 1 = true) ∨
+        Exact.Interval.RationalTrig.checkCosRadian hi curvature 1 = true) ∨
       ((piHi ≤ lo ∧ hi ≤ 2*piHi ∧ curvature ≤ 0) ∧
-        RationalTrig.checkCosRadian lo curvature 1 = true) := by
+        Exact.Interval.RationalTrig.checkCosRadian lo curvature 1 = true) := by
     simpa only [curvatureCheck, Bool.or_eq_true, Bool.and_eq_true,
       decide_eq_true_eq, or_assoc] using hcheck
   rcases hh with h | ⟨hdom,htrig⟩ | ⟨hdom,htrig⟩
@@ -57,13 +57,13 @@ theorem curvatureCheck_sound {lo hi curvature : ℚ}
   · have h0 : (0 : ℝ) ≤ lo := by exact_mod_cast hdom.1
     have hpi : (hi : ℝ) ≤ Real.pi :=
       (show (hi : ℝ) ≤ (piLo : ℝ) by exact_mod_cast hdom.2).trans pi_bounds.1
-    have ht := (RationalTrig.cosRadianBounds_sound hi curvature 1 htrig).1
+    have ht := (Exact.Interval.RationalTrig.cosRadianBounds_sound hi curvature 1 htrig).1
     exact ht.trans (Real.cos_le_cos_of_nonneg_of_le_pi
       (h0.trans hx.1) hpi hx.2)
   · have hl : Real.pi ≤ (lo : ℝ) := pi_bounds.2.trans
       (by exact_mod_cast hdom.1)
     have hu : (hi : ℝ) ≤ 2*(piHi : ℝ) := by exact_mod_cast hdom.2.1
-    have ht := (RationalTrig.cosRadianBounds_sound lo curvature 1 htrig).1
+    have ht := (Exact.Interval.RationalTrig.cosRadianBounds_sound lo curvature 1 htrig).1
     by_cases hfull : x ≤ 2*Real.pi
     · have hc := Real.cos_le_cos_of_nonneg_of_le_pi
         (show 0 ≤ 2*Real.pi-x by linarith)
@@ -90,4 +90,4 @@ theorem curvatureCheck_negative_sound {lo hi curvature : ℚ}
     constructor <;> linarith [hx.1,hx.2]
   simpa only [Real.cos_neg] using curvatureCheck_sound hcheck hn
 
-end DiskCovering.N12.Residual
+end DiskCovering.N12.Lower.Residual

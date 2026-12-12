@@ -10,11 +10,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.FiniteComplex
 /-! The generic finite-link construction instantiated with the actual
 Voronoi faces and actual site-adjacency relation. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve sqNorm)
 
 /- The local finite-link proofs use RadialDiagram.cycle as the owner walk. -/
 
-open DiskCovering.FiniteLinkEuler
+open FiniteComplex.FiniteLinkEuler
 
 noncomputable section
 
@@ -27,7 +28,7 @@ theorem RadialDiagram.actualLink_edge_has_face
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -40,7 +41,7 @@ theorem RadialDiagram.actualLink_edge_has_face
   have hij : i ≠ j := hadj.1
   have hcard : (voronoiPairFaces centers i j).card = 1 ∨
       (voronoiPairFaces centers i j).card = 2 := by
-    by_cases hboundary : ({i,j} : Finset (Fin m)) ∈ model.cycle.boundaryEdges
+    by_cases hboundary : ({i,j} : Finset (Fin m)) ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle)
     · obtain ⟨p, hp, hi, hj⟩ :=
         (model.pair_mem_boundaryEdges_iff hnoBoundary hij).mp hboundary
       exact Or.inl (model.boundary_pair_faces_eq_one hnoThree hnoFour hnoBoundary
@@ -68,19 +69,19 @@ theorem RadialDiagram.actualLink_pair_incidence
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     (i j : Fin m) (hadj : (actualLinkSkeleton centers).Adj i j) :
     (Finset.univ.filter (fun f : VoronoiFace centers => s(i,j) ∈ f.linkTriangle.edges)).card =
-      if ({i,j} : Finset (Fin m)) ∈ model.cycle.boundaryEdges then 1 else 2 := by
+      if ({i,j} : Finset (Fin m)) ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle) then 1 else 2 := by
   classical
   change voronoiDualGraph centers i j at hadj
   have hij : i ≠ j := hadj.1
   rw [actualLink_pair_faces_card centers i j hij]
-  by_cases hboundary : ({i,j} : Finset (Fin m)) ∈ model.cycle.boundaryEdges
+  by_cases hboundary : ({i,j} : Finset (Fin m)) ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle)
   · obtain ⟨p, hp, hi, hj⟩ :=
       (model.pair_mem_boundaryEdges_iff hnoBoundary hij).mp hboundary
     simp only [hboundary, ite_true]
@@ -100,7 +101,7 @@ theorem RadialDiagram.actualLink_boundary_edges_at_owner
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (i : Fin model.cycle.count) (e : Sym2 (Fin m)) :
-    (e.toFinset ∈ model.cycle.boundaryEdges ∧ model.cycle.owner i ∈ e) ↔
+    (e.toFinset ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle) ∧ model.cycle.owner i ∈ e) ↔
       e = s(model.cycle.owner i,
         model.cycle.owner (model.cycle.next i)) ∨
       e = s(model.cycle.owner
@@ -111,8 +112,8 @@ theorem RadialDiagram.actualLink_boundary_edges_at_owner
   let prev := (finRotate n).symm i
   have hnext (j : Fin n) : model.cycle.next j = finRotate n j := by
     apply Fin.ext
-    simpa [RadialBoundaryCycle.BoundaryCycle.next, n] using
-      (DiskCovering.FiniteDirectedCycles.finRotate_val j).symm
+    simpa [Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, n] using
+      (FiniteComplex.FiniteDirectedCycles.finRotate_val j).symm
   have hprev : model.cycle.next prev = i := by
     rw [hnext]
     exact (finRotate n).apply_symm_apply i
@@ -156,7 +157,7 @@ theorem RadialDiagram.actualLink_boundary_faces_reachable
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -167,7 +168,7 @@ theorem RadialDiagram.actualLink_boundary_faces_reachable
       model.cycle.owner i) ∈ f.linkTriangle.edges)
     (hg : s(model.cycle.owner i,
       model.cycle.owner (model.cycle.next i)) ∈ g.linkTriangle.edges) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)).Reachable f g := by
   classical
   let n := model.cycle.count
@@ -180,7 +181,7 @@ theorem RadialDiagram.actualLink_boundary_faces_reachable
     fun h e => e ∈ h.linkTriangle.edges
   have hcount (e : Sym2 (Fin m)) (he : ∃ h, inc h e) :
       (Finset.univ.filter (fun h : VoronoiFace centers => inc h e)).card =
-        if e.toFinset ∈ model.cycle.boundaryEdges then 1 else 2 := by
+        if e.toFinset ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle) then 1 else 2 := by
     obtain ⟨x,y⟩ := e
     obtain ⟨h, hh⟩ := he
     have hed : s(x,y) ∈ (actualLinkSkeleton centers).edgeSet :=
@@ -190,7 +191,7 @@ theorem RadialDiagram.actualLink_boundary_faces_reachable
       simpa only [SimpleGraph.mem_edgeSet] using hed
     simpa [inc, Sym2.toFinset_mk_eq] using
       model.actualLink_pair_incidence hnoThree hnoFour hnoBoundary x y hadj
-  have hboundaryCount (e : Sym2 (Fin m)) (he : e.toFinset ∈ model.cycle.boundaryEdges) :
+  have hboundaryCount (e : Sym2 (Fin m)) (he : e.toFinset ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle)) :
       (Finset.univ.filter (fun h : VoronoiFace centers => inc h e)).card = 1 := by
     obtain ⟨j, _, hj⟩ := Finset.mem_image.mp he
     have hej : e = s(owner j, owner (model.cycle.next j)) := by
@@ -200,7 +201,7 @@ theorem RadialDiagram.actualLink_boundary_faces_reachable
     have hadj : (actualLinkSkeleton centers).Adj (owner j)
         (owner (model.cycle.next j)) := model.boundaryCycleIndex_step_edge j
     have hpair : ({owner j, owner (model.cycle.next j)} : Finset (Fin m)) ∈
-        model.cycle.boundaryEdges := by
+        (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle) := by
       apply Finset.mem_image.mpr
       exact ⟨j, Finset.mem_univ _, rfl⟩
     simpa [inc, hpair] using
@@ -214,7 +215,7 @@ theorem RadialDiagram.actualLink_boundary_faces_reachable
         have hpos : 0 < (Finset.univ.filter (fun h : VoronoiFace centers => inc h e)).card := by omega
         obtain ⟨h, hh⟩ := Finset.card_pos.mp hpos
         exact ⟨h, (Finset.mem_filter.mp hh).2⟩
-      have hbound : e.toFinset ∈ model.cycle.boundaryEdges := by
+      have hbound : e.toFinset ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle) := by
         by_contra hb
         have h := hcount e hfound
         simp only [hb, ite_false] at h
@@ -228,19 +229,19 @@ theorem RadialDiagram.actualLink_boundary_faces_reachable
       have hbound := (model.actualLink_boundary_edges_at_owner i e).mpr (by
         simpa [e₀, e₁, prev, n, owner] using howner)
       exact hboundaryCount e hbound.1
-  have hlocal := DiskCovering.FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
+  have hlocal := FiniteComplex.FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
     (by simp [near,e₀]) (by simp [near,e₁]) hf hg
     (fun h => h.local_edge_card (owner i))
     (by
       intro e he hfound
       have hh := hcount e hfound
-      by_cases hb : e.toFinset ∈ model.cycle.boundaryEdges
+      by_cases hb : e.toFinset ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle)
       · exact Or.inl (by simpa [hb] using hh)
       · exact Or.inr (by simpa [hb] using hh))
     hboundary
     (actualLink_unique_face_of_two_edges hnoThree)
-  have hle : DiskCovering.FiniteLinkIncidence.localFaceGraph near inc ≤
-      DiskCovering.FiniteLinkGraph.faceGraph inc := by
+  have hle : FiniteComplex.FiniteLinkIncidence.localFaceGraph near inc ≤
+      FiniteComplex.FiniteLinkGraph.faceGraph inc := by
     intro a b hab
     obtain ⟨hne,e,_,ha,hb⟩ := hab
     exact ⟨hne,e,ha,hb⟩
@@ -251,7 +252,7 @@ theorem RadialDiagram.actualLink_boundary_face_unique
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -264,7 +265,7 @@ theorem RadialDiagram.actualLink_boundary_face_unique
   let a := model.cycle.owner i
   let b := model.cycle.owner (model.cycle.next i)
   have hadj : (actualLinkSkeleton centers).Adj a b := model.boundaryCycleIndex_step_edge i
-  have hbound : ({a,b} : Finset (Fin m)) ∈ model.cycle.boundaryEdges := by
+  have hbound : ({a,b} : Finset (Fin m)) ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle) := by
     apply Finset.mem_image.mpr
     exact ⟨i, Finset.mem_univ _, rfl⟩
   have hcount := model.actualLink_pair_incidence hnoThree hnoFour hnoBoundary a b hadj
@@ -275,7 +276,7 @@ noncomputable def RadialDiagram.actualLink_boundaryFace
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -287,7 +288,7 @@ theorem RadialDiagram.actualLink_boundaryFace_incident
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -305,24 +306,24 @@ theorem RadialDiagram.actualLink_faces_connected
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)).Connected := by
   classical
   let n := model.cycle.count
   let owner := model.cycle.owner
   let face := model.actualLink_boundaryFace hnoThree hnoFour hnoBoundary
-  let H := DiskCovering.FiniteLinkGraph.faceGraph
+  let H := FiniteComplex.FiniteLinkGraph.faceGraph
     (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)
   let zero : Fin n := ⟨0, by have h := model.boundary_count_lower; omega⟩
   have hnext (i : Fin n) : model.cycle.next i = finRotate n i := by
     apply Fin.ext
-    simpa [RadialBoundaryCycle.BoundaryCycle.next, n] using
-      (DiskCovering.FiniteDirectedCycles.finRotate_val i).symm
+    simpa [Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, n] using
+      (FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
   have hstep (i : Fin n) : H.Reachable (face i) (face (finRotate n i)) := by
     let j := finRotate n i
     have hprev : (finRotate n).symm j = i := (finRotate n).symm_apply_apply i
@@ -345,10 +346,10 @@ theorem RadialDiagram.actualLink_faces_connected
   have hreach (i : Fin n) : H.Reachable (face zero) (face i) := by
     have hi : (finRotate n)^[i.val] zero = i := by
       apply Fin.ext
-      rw [DiskCovering.FiniteDirectedCycles.finRotate_iterate_val]
+      rw [FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
       simp [zero, Nat.mod_eq_of_lt i.isLt]
     simpa only [hi] using hseq i.val
-  apply DiskCovering.FiniteLinkGraph.faceGraph_connected_of_free_edges
+  apply FiniteComplex.FiniteLinkGraph.faceGraph_connected_of_free_edges
     (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges) (face zero)
   · exact actualLink_faces_free model.centers_injective hnoThree hnoFour hnoBoundary
   · intro e f hcount hfe
@@ -359,7 +360,7 @@ theorem RadialDiagram.actualLink_faces_connected
     have hadj : (actualLinkSkeleton centers).Adj x y := by
       simpa only [SimpleGraph.mem_edgeSet] using hed
     have hformula := model.actualLink_pair_incidence hnoThree hnoFour hnoBoundary x y hadj
-    have hbound : ({x,y} : Finset (Fin m)) ∈ model.cycle.boundaryEdges := by
+    have hbound : ({x,y} : Finset (Fin m)) ∈ (RadialBoundaryCycle.BoundaryCycle.boundaryEdges model.cycle) := by
       by_contra hb
       have hcount' : (Finset.univ.filter (fun g : VoronoiFace centers =>
           s(x,y) ∈ g.linkTriangle.edges)).card = 1 := hcount
@@ -387,7 +388,7 @@ theorem RadialDiagram.actualLink_vertex_has_face
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r) (hm : 2 ≤ m)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -428,12 +429,12 @@ theorem RadialDiagram.actualLink_connected_of_faceGraph
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
-    (hfaces : (DiskCovering.FiniteLinkGraph.faceGraph
+    (hfaces : (FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)).Connected)
     (v : Fin m) :
     ∀ a b, (actualLinkSkeleton centers).Adj v a → (actualLinkSkeleton centers).Adj v b →
@@ -459,7 +460,7 @@ theorem RadialDiagram.actualLink_connected
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : RadialDiagram centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -471,4 +472,4 @@ theorem RadialDiagram.actualLink_connected
     (model.actualLink_faces_connected hnoThree hnoFour hnoBoundary) v
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

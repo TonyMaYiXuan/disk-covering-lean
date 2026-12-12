@@ -7,16 +7,19 @@ meta import DiskCovering.N24.Lower.B14.CentralTerminalCover
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.InnerTerminal
+namespace DiskCovering.N24.Lower.B14.InnerTerminal
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open NoAttachment PlacedStress
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.PlacedStress
 
 def stressIndex (i : Fin 677) : Fin 1439 := ⟨744+i.val,by have := i.isLt; omega⟩
-def row (i : Fin 677) := StressTerminal.row (stressIndex i)
-def faces (i : Fin 677) := NamedPins.required (row i)
+def row (i : Fin 677) := DiskCovering.N24.Lower.B14.StressTerminal.row (stressIndex i)
+def faces (i : Fin 677) := DiskCovering.N24.Lower.B14.NamedPins.required (row i)
 
 def accepted (i : Fin 677) :=
-  StressTerminal.valid (row i) (row i).word.length (faces i)
+  DiskCovering.N24.Lower.B14.StressTerminal.valid (row i) (row i).word.length (faces i)
 
 set_option maxRecDepth 8192 in
 theorem checked_all : (List.finRange 677).all accepted=true := by native_decide
@@ -32,6 +35,6 @@ theorem excludes (hb : D.B=14) (hm : D.m=24) (ha : (outerNonowners C).card=0)
     (hr : D.rho≤comparisonRadius) (P : Placement D C) (L : Labels D C P.O P.S)
     (i : Fin 677) (hs : (row i).word.length=C.rim.size) :
     ¬∀ f∈faces i,f∈source D C L := fun onSource =>
-  StressTerminal.sound D C (stressIndex i) hs hb hm ha hr P L (faces i) onSource (checked i)
+  DiskCovering.N24.Lower.B14.StressTerminal.sound D C (stressIndex i) hs hb hm ha hr P L (faces i) onSource (checked i)
 
-end DiskCovering.N24.B14.InnerTerminal
+end DiskCovering.N24.Lower.B14.InnerTerminal

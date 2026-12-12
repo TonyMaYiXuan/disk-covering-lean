@@ -11,9 +11,10 @@ The surviving placements are a non-root-neighbor ear of one patch,
 an NP spoke, or the PP spoke. The common shallow label and the two
 original extreme owner labels are retained in every placement.
 No placement is declared impossible merely from the face word. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi VoronoiStarBudget OriginEarStar SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -31,7 +32,7 @@ theorem capEndPair_symm {a b : Fin D.B} (h : P.capEndPair a b) : P.capEndPair b 
   · exact Or.inl ⟨hb,ha⟩
 
 theorem capEndPair_arc_sum {a b : Fin D.B} (h : P.capEndPair a b) :
-    D.arc a+D.arc b=D.arc (P.index 14)+D.arc (P.index 3) := by
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) a+(Energy.Analytic.RadialStrictVoronoiCover.arc D) b=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) := by
   rcases h with ⟨ha,hb⟩|⟨ha,hb⟩
   · rw [ha,hb]
   · rw [ha,hb]
@@ -87,12 +88,12 @@ theorem unselected_cap_adjacent_position (S : OriginStar D)
           rw [C.cap_face,←hj]
           exact hqS
         have hl' : C.portOwner hz 4 0=P.index 14 := by
-          dsimp only [CapAdjacentCycle.portOwner]
+          dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
           rw [←hf,normal_portEdge D S hz fN.val fN.property 0,
             ←normal_portEdge D S hz fN.val fN.property p.2]
           exact hl
         have hr' : C.portOwner hz 0 (C.incoming 0)=P.index 3 := by
-          dsimp only [CapAdjacentCycle.portOwner]
+          dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
           rw [C.cap_face,←hj]
           exact hright
         exact ⟨fC,C,Or.inr (Or.inl ⟨hnear,hS,Or.inl ⟨hl',hr'⟩⟩)⟩
@@ -108,12 +109,12 @@ theorem unselected_cap_adjacent_position (S : OriginStar D)
           rw [C.cap_face,←hj]
           exact hpS
         have hr' : C.portOwner hz 4 0=P.index 3 := by
-          dsimp only [CapAdjacentCycle.portOwner]
+          dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
           rw [←hf,normal_portEdge D S hz fN.val fN.property 0,
             ←normal_portEdge D S hz fN.val fN.property q.2]
           exact hright
         have hl' : C.portOwner hz 0 (C.incoming 0)=P.index 14 := by
-          dsimp only [CapAdjacentCycle.portOwner]
+          dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
           rw [C.cap_face,←hj]
           exact hl
         exact ⟨fC,C,Or.inr (Or.inl ⟨hnear,hS,Or.inr ⟨hr',hl'⟩⟩)⟩
@@ -125,11 +126,11 @@ theorem unselected_cap_adjacent_position (S : OriginStar D)
           rw [C.cap_face,←hj]
           exact hpS
         have hl' : C.portOwner hz 0 (C.outgoing 0)=P.index 14 := by
-          dsimp only [CapAdjacentCycle.portOwner]
+          dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
           rw [C.cap_face,←hj]
           exact hl
         have hr' : C.portOwner hz 1 (C.incoming 1)=P.index 3 := by
-          dsimp only [CapAdjacentCycle.portOwner]
+          dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
           rw [←hf,←hk]
           exact hright
         exact ⟨fC,C,Or.inr (Or.inr ⟨hnear,hS,Or.inl ⟨hl',hr'⟩⟩)⟩
@@ -137,11 +138,11 @@ theorem unselected_cap_adjacent_position (S : OriginStar D)
       P.unselected_full_charge_nonneighbor_same_patch S hz hfull hdis hnear
     obtain ⟨C⟩:=capAdjacentCycle_exists D S hn hp hadj fC
     have hjOwner : C.portOwner hz 0 j=P.index 14 := by
-      dsimp only [CapAdjacentCycle.portOwner]
+      dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
       rw [C.cap_face]
       exact hl
     have hkOwner : C.portOwner hz 0 k=P.index 3 := by
-      dsimp only [CapAdjacentCycle.portOwner]
+      dsimp only [OriginEarStar.CapAdjacentCycle.portOwner]
       rw [C.cap_face]
       exact hright
     have hends : P.capEndPair (C.portOwner hz 0 (C.outgoing 0))
@@ -159,7 +160,7 @@ theorem adjacent_cap_resource (S : OriginStar D)
     (hr : (selectedRepeatedOwners D S hz).card=0)
     (hdis : Disjoint (selectedUsedOwners D S hz) P.capOwners)
     (fC : PatchFace D S) (C : CapAdjacentCycle D S fC) :
-    1-5*(gapCap : ℝ)≤(∑ i : Fin 7,C.arcs hz i)+(∑ o∈P.capOwners,D.arc o) := by
+    1-5*(gapCap : ℝ)≤(∑ i : Fin 7,C.arcs hz i)+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
   have h:=P.unselected_cap_seven_charge_resource S hz hn hp hr hdis
   rwa [C.charge_arc_sum] at h
 
@@ -168,18 +169,18 @@ bound the five-arc window. The identities precede any scalar relaxation. -/
 theorem adjacent_cap_span_cases (S : OriginStar D)
     (hz : ShellNeighbors D S) (fC : PatchFace D S) (C : CapAdjacentCycle D S fC)
     (hpos : P.adjacentCapPosition S hz fC C) :
-    (C.arcs hz 3+C.arcs hz 5+(∑ o∈P.capOwners,D.arc o)=P.capFiveArc) ∨
-    (C.arcs hz 2+C.arcs hz 5+(∑ o∈P.capOwners,D.arc o)=P.capFiveArc) ∨
-    (C.arcs hz 3+C.arcs hz 4+(∑ o∈P.capOwners,D.arc o)=P.capFiveArc) := by
+    (C.arcs hz 3+C.arcs hz 5+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=P.capFiveArc) ∨
+    (C.arcs hz 2+C.arcs hz 5+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=P.capFiveArc) ∨
+    (C.arcs hz 3+C.arcs hz 4+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=P.capFiveArc) := by
   rcases hpos with ⟨_,_,he⟩|⟨_,_,he⟩|⟨_,_,he⟩
   · have h:=P.capEndPair_arc_sum he
-    change C.arcs hz 3+C.arcs hz 5=D.arc (P.index 14)+D.arc (P.index 3) at h
+    change C.arcs hz 3+C.arcs hz 5=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) at h
     exact Or.inl (by dsimp only [capFiveArc];linarith only [h])
   · have h:=P.capEndPair_arc_sum he
-    change C.arcs hz 2+C.arcs hz 5=D.arc (P.index 14)+D.arc (P.index 3) at h
+    change C.arcs hz 2+C.arcs hz 5=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) at h
     exact Or.inr (Or.inl (by dsimp only [capFiveArc];linarith only [h]))
   · have h:=P.capEndPair_arc_sum he
-    change C.arcs hz 3+C.arcs hz 4=D.arc (P.index 14)+D.arc (P.index 3) at h
+    change C.arcs hz 3+C.arcs hz 4=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) at h
     exact Or.inr (Or.inr (by dsimp only [capFiveArc];linarith only [h]))
 
 /-- The cap-base site on the PP spoke is simultaneously an original
@@ -209,5 +210,5 @@ theorem unselected_cap_low_degree_adjacent_positions (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 

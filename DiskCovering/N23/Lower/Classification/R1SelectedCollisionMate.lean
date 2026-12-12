@@ -10,9 +10,9 @@ has a true root-spoke mate. The possible isolated nonneighbor is removed
 by the original short-patch terminal-owner obstruction. The resulting
 ports retain the original rim edges and physical owner; no NN/NP/PP
 pattern is assumed and no global support injection is asserted. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped Classical BigOperators
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -169,4 +169,4 @@ theorem patch_collision_mate_b14 (hz : ShellNeighbors D S)
     exact hh.symm
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -13,13 +13,13 @@ meta import DiskCovering.Exact.Interval.RationalTrigBounds
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators RealInnerProductSpace
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -84,8 +84,8 @@ def PriceCell.check (c : PriceCell) : Bool :=
     0 ≤ c.sinLower ∧ 2*(37/120 : ℚ) < c.radial ∧ c.radial ≤ c.cosUpper ∧
     (37/120 : ℚ)^2 < 1+c.radial^2-2*c.cosUpper*c.radial ∧
     (37/120 : ℚ)^2 < (c.radial-37/120)^2*c.sinLower^2) &&
-  RationalTrig.checkCosTurn (c.lo/2) (-2) c.cosUpper &&
-  RationalTrig.checkSinTurn ((13/40-c.hi)/2) c.sinLower 2
+  Exact.Interval.RationalTrig.checkCosTurn (c.lo/2) (-2) c.cosUpper &&
+  Exact.Interval.RationalTrig.checkSinTurn ((13/40-c.hi)/2) c.sinLower 2
 
 /-- Representative cell: test the exact trigonometric evaluator independently
     before compiling the full finite certificate. -/
@@ -145,8 +145,8 @@ theorem PriceCell.sound (c : PriceCell) (h : c.check = true) :
     push_cast at h'
     norm_num at h' ⊢
     exact h'
-  · exact (RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
-  · exact (RationalTrig.sinTurnBounds_sound _ _ _ hsin).1
+  · exact (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
+  · exact (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin).1
 
 theorem priceCells_cover (a : ℝ) (ha : 0 ≤ a) (hb : a ≤ 9974/100000) :
     ∃ i : Fin 10, ((priceCells i).lo : ℝ) ≤ a ∧ a ≤ ((priceCells i).hi : ℝ) := by
@@ -186,7 +186,7 @@ theorem ownerArc_bounds (k : ℕ) (s : SmallCycleInput k) (j : Fin s.B) :
   constructor
   · exact div_nonneg (le_of_lt (s.boundary.gap_pos j)) (by positivity)
   · have h := s.boundary.gap_cap j
-    norm_num [Classification.Input.gapCapTurns] at h
+    norm_num [Input.gapCapTurns] at h
     change (s.boundary.angle ⟨j.val+1, by omega⟩ -
       s.boundary.angle ⟨j.val, by omega⟩) / (2*Real.pi) ≤ _
     rw [div_le_iff₀ (show 0 < 2*Real.pi by positivity)]
@@ -211,4 +211,4 @@ theorem ownerArc_sum (k : ℕ) (s : SmallCycleInput k) :
   exact div_self (by positivity)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -8,9 +8,9 @@ public import DiskCovering.Energy.Analytic.TrigonometricQuartic
 
 /-! Existing rational trig bounds + deterministic interval arithmetic imply
 bounds for each explicit degree-2/degree-4 polar coefficient. -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 noncomputable section
 
 def cosinePart (degree k : ℕ) (R : ℝ) : ℝ :=
@@ -31,7 +31,7 @@ def realCoefficient (degree : ℕ) (c R : ℝ) (k : Fin (degree+1)) : ℝ :=
 
 def realError (degree : ℕ) (c R : ℝ) : ℝ :=
   if degree = 2 then quadraticError c R
-  else TrigonometricQuartic.error c R
+  else DiskCovering.Energy.Analytic.TrigonometricQuartic.error c R
 
 theorem cosineCoefficient_contains (B degree k : ℕ) (R : ℝ)
     (h0 : 0 ≤ (radiusBounds B).lo) (hR : Contains (radiusBounds B) R) :
@@ -124,24 +124,24 @@ theorem cosineBounds_contains (B distance : ℕ)
     (hx : |rationalCenter B distance| ≤ 7) :
     Contains (cosineBounds B distance)
       (Real.cos (Real.pi+(rationalCenter B distance : ℝ))) := by
-  let p := RationalTrig.cosRadianBounds (rationalCenter B distance)
-  have hc : RationalTrig.checkCosRadian (rationalCenter B distance) p.1 p.2 = true := by
-    simp [RationalTrig.checkCosRadian, p, hx]
+  let p := Exact.Interval.RationalTrig.cosRadianBounds (rationalCenter B distance)
+  have hc : Exact.Interval.RationalTrig.checkCosRadian (rationalCenter B distance) p.1 p.2 = true := by
+    simp [Exact.Interval.RationalTrig.checkCosRadian, p, hx]
   have h := negBounds_contains
     (show Contains ⟨p.1,p.2⟩ (Real.cos (rationalCenter B distance : ℝ)) from
-      RationalTrig.cosRadianBounds_sound (rationalCenter B distance) p.1 p.2 hc)
+      Exact.Interval.RationalTrig.cosRadianBounds_sound (rationalCenter B distance) p.1 p.2 hc)
   simpa [cosineBounds, p, Real.cos_add] using h
 
 theorem sineBounds_contains (B distance : ℕ)
     (hx : |rationalCenter B distance| ≤ 7) :
     Contains (sineBounds B distance)
       (Real.sin (Real.pi+(rationalCenter B distance : ℝ))) := by
-  let p := RationalTrig.sinRadianBounds (rationalCenter B distance)
-  have hc : RationalTrig.checkSinRadian (rationalCenter B distance) p.1 p.2 = true := by
-    simp [RationalTrig.checkSinRadian, p, hx]
+  let p := Exact.Interval.RationalTrig.sinRadianBounds (rationalCenter B distance)
+  have hc : Exact.Interval.RationalTrig.checkSinRadian (rationalCenter B distance) p.1 p.2 = true := by
+    simp [Exact.Interval.RationalTrig.checkSinRadian, p, hx]
   have h := negBounds_contains
     (show Contains ⟨p.1,p.2⟩ (Real.sin (rationalCenter B distance : ℝ)) from
-      RationalTrig.sinRadianBounds_sound (rationalCenter B distance) p.1 p.2 hc)
+      Exact.Interval.RationalTrig.sinRadianBounds_sound (rationalCenter B distance) p.1 p.2 hc)
   simpa [sineBounds, p, Real.sin_add] using h
 
 theorem errorUpper_sound (B degree distance : ℕ) (R : ℝ)
@@ -160,7 +160,7 @@ theorem errorUpper_sound (B degree distance : ℕ) (R : ℝ)
   have hmuls (n : ℕ) := mul_le_mul hs (hp n) (pow_nonneg hR0 n) hs0
   have hmulc (n : ℕ) := mul_le_mul hc (hp n) (pow_nonneg hR0 n) hc0
   unfold realError errorUpper
-  split_ifs <;> simp only [quadraticError, TrigonometricQuartic.error]
+  split_ifs <;> simp only [quadraticError, DiskCovering.Energy.Analytic.TrigonometricQuartic.error]
   all_goals push_cast
   · linarith [hmuls 3, hmulc 4, hp 5]
   · have h5 := hmuls 5
@@ -229,4 +229,4 @@ theorem scalarLower_sound {B degree : ℕ} (t : ScalarTable B degree)
   linarith [htR, hvLower, he]
 
 end
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

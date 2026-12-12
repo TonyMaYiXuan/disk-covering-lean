@@ -4,7 +4,9 @@ public import DiskCovering.N24.Lower.Candidate.VirtualWork
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.VirtualWork
+namespace DiskCovering.N24.Lower.Candidate.VirtualWork
+open Geometry.Basic (cross dot sqNorm vsub)
+open Geometry.Rod (orient)
 noncomputable section
 
 private def value (z : Root.Vector) (p : Root.EPoint) : Point := (p.1.eval z,p.2.eval z)
@@ -170,8 +172,8 @@ theorem local_balance (r : Fin 35) (j : Fin 23) :
     have h := pair_work (centers a) (centers b) (velocity (Fin.castSucc j) a)
       (velocity (Fin.castSucc j) b) _ hd he (clamp_ne r hc)
     dsimp only at h
-    simp only [contactWork,share,WeightExpr.portion,ite_true,
-      show (1 : Fin 3) ≠ 0 by decide,ite_false,boundary_share,Contact.witness]
+    simp only [contactWork,share,DiskCovering.N24.Lower.Candidate.WeightExpr.portion,ite_true,
+      show (1 : Fin 3) ≠ 0 by decide,ite_false,boundary_share,DiskCovering.N24.Lower.Candidate.Contact.witness]
     linear_combination (Root.contactScale (orbitAddress r).1 : ℝ)*h
   | triangle a b c =>
     rw [hc] at hd he
@@ -184,10 +186,10 @@ theorem local_balance (r : Fin 35) (j : Fin 23) :
     have h := triangle_work (centers a) (centers b) (centers c) (velocity (Fin.castSucc j) a)
       (velocity (Fin.castSucc j) b) (velocity (Fin.castSucc j) c) _ hd he
     dsimp only at h
-    simp only [contactWork,share,WeightExpr.portion,ite_true,
+    simp only [contactWork,share,DiskCovering.N24.Lower.Candidate.WeightExpr.portion,ite_true,
       show (1 : Fin 3) ≠ 0 by decide,show (2 : Fin 3) ≠ 0 by decide,
-      show (2 : Fin 3) ≠ 1 by decide,ite_false,(triangle_share a b c).1,(triangle_share a b c).2,Contact.witness]
+      show (2 : Fin 3) ≠ 1 by decide,ite_false,(triangle_share a b c).1,(triangle_share a b c).2,DiskCovering.N24.Lower.Candidate.Contact.witness]
     linear_combination (Root.contactScale (orbitAddress r).1 : ℝ)*h
 
 end
-end DiskCovering.N24.Candidate.VirtualWork
+end DiskCovering.N24.Lower.Candidate.VirtualWork

@@ -4,16 +4,18 @@ public import DiskCovering.N26.Lower.B16.Caps.Windows
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Caps.Fans
+namespace DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps.Fans
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.ActualCentral Classification.Uniform Candidate UnitDiskVoronoi
-open B16Uniform B16Uniform.Census B16Ring CentralRootBlock TwoLayerBoundaryCount InteriorVoronoiDegree
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi
+open Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census Ring.Residual.B16Ring DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical
 
-def adjacentLabels (fs : Metric.Faces) (i : Center) := Finset.univ.filter fun j : Center =>
+def adjacentLabels (fs : Ring.Residual.B16Ring.Metric.Faces) (i : Center) := Finset.univ.filter fun j : Center =>
   decide (i≠j) && fs.any (fun t => decide (i∈t ∧ j∈t))
 
-def fullDegrees (fs : Metric.Faces) : Bool :=
+def fullDegrees (fs : Ring.Residual.B16Ring.Metric.Faces) : Bool :=
   !(fs.toFinset.card==34 && fs.all (fun t => decide (t.card=3))) ||
     (List.finRange 10).all fun i => decide (4≤(adjacentLabels fs (centerLabel i)).card)
 
@@ -30,7 +32,7 @@ private theorem splitLabel (v : Center) :
     change v.val=16+(v.val-16); omega
 
 include full in
-theorem label_injective {fs : Metric.Faces} (T : RealizationOf D fs)
+theorem label_injective {fs : Ring.Residual.B16Ring.Metric.Faces} (T : RealizationOf D fs)
     (inj : Function.Injective (T.label ∘ centerLabel))
     (onto : Finset.univ.image (T.label ∘ centerLabel)=originalBlock A.root) :
     Function.Injective T.label := by
@@ -54,7 +56,7 @@ theorem label_injective {fs : Metric.Faces} (T : RealizationOf D fs)
 include hm hb full in
 /-- The complete 34-triple table of one labelled physical chart gives both
 the original face set and the exact original neighbors of every interior site. -/
-theorem full_links {fs : Metric.Faces} (T : RealizationOf D fs)
+theorem full_links {fs : Ring.Residual.B16Ring.Metric.Faces} (T : RealizationOf D fs)
     (inj : Function.Injective (T.label ∘ centerLabel))
     (onto : Finset.univ.image (T.label ∘ centerLabel)=originalBlock A.root)
     (count : fs.toFinset.card=34) (shapes : ∀t∈fs,t.card=3) :
@@ -77,7 +79,7 @@ theorem full_links {fs : Metric.Faces} (T : RealizationOf D fs)
       · rw [Finset.card_image_of_injective _ injective,h₂,h₃]
     rw [eq]; exact g.prop
   have all : fs.toFinset.image (Finset.image L)=voronoiFaces D.center := by
-    have countGeo := BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+    have countGeo := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
     change (voronoiFaces D.center).card+D.B+2=2*D.m at countGeo
     apply Finset.eq_of_subset_of_card_le sub
     rw [Finset.card_image_of_injective _ (Finset.image_injective injective),count]
@@ -97,8 +99,8 @@ theorem full_links {fs : Metric.Faces} (T : RealizationOf D fs)
       g.witness_mem D.normalizedCover.no_three_collinear _ (inc _ h.2)⟩
   · intro u hu
     have adj := mem_neighbors.mp hu
-    obtain ⟨g,zi,ui⟩ := D.boundary.actualLink_edge_has_face D.normalizedCover D.rho_half _ _ adj
-    rw [VoronoiFace.linkTriangle_vertices] at zi ui
+    obtain ⟨g,zi,ui⟩ := (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_edge_has_face D.boundary) D.normalizedCover D.rho_half _ _ adj
+    rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_vertices] at zi ui
     have hit : g.val∈fs.toFinset.image (Finset.image L) := by
       rw [all]
       exact g.prop
@@ -114,7 +116,7 @@ theorem full_links {fs : Metric.Faces} (T : RealizationOf D fs)
 
 
 include hm hb full in
-theorem full_incidence {fs : Metric.Faces} (T : RealizationOf D fs)
+theorem full_incidence {fs : Ring.Residual.B16Ring.Metric.Faces} (T : RealizationOf D fs)
     (inj : Function.Injective (T.label ∘ centerLabel))
     (onto : Finset.univ.image (T.label ∘ centerLabel)=originalBlock A.root) :
     fullDegrees fs=true := by
@@ -141,18 +143,18 @@ theorem full_incidence {fs : Metric.Faces} (T : RealizationOf D fs)
 include hm hb full cap in
 theorem necessary (ten : (originalBlock A.root).card=10) (size : A.rim.size=8 ∨ A.rim.size=9) :
     let fs := network (fan D hb A full cut) (centralCode D A hb cut)
-    Metric.consistent fs=true ∧ fullDegrees fs=true := by
+    Ring.Residual.B16Ring.Metric.consistent fs=true ∧ fullDegrees fs=true := by
   have small : A.rim.size≤10 := by rcases size with h|h <;> omega
   obtain ⟨T,lab⟩ := realization D A hb full cut cap hm small
-  refine ⟨Metric.actual_consistent T cap,full_incidence D A hm hb full T ?_ ?_⟩
+  refine ⟨Ring.Residual.B16Ring.Metric.actual_consistent T cap,full_incidence D A hm hb full T ?_ ?_⟩
   · rw [lab]
     rcases size with h|h
     · exact (eight_faces_complete D A hb cut h ten).1
-    · exact (B16NinePrices.nine_faces_complete D A hb cut h ten).1
+    · exact (K9.Prices.Residual.B16NinePrices.nine_faces_complete D A hb cut h ten).1
   · rw [lab]
     rcases size with h|h
     · exact (eight_faces_complete D A hb cut h ten).2.1
-    · exact (B16NinePrices.nine_faces_complete D A hb cut h ten).2.1
+    · exact (K9.Prices.Residual.B16NinePrices.nine_faces_complete D A hb cut h ten).2.1
 
 end
-end DiskCovering.N26.Residual.B16Caps.Fans
+end DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps.Fans

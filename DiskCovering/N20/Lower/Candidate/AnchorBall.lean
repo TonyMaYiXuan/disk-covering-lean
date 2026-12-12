@@ -16,11 +16,13 @@ All finite inputs are rational; real unit anchors are supplied by the same
 specified root whose coordinate intervals occur in the certificate.
 -/
 
-namespace DiskCovering.N20.AnchorBall
+namespace DiskCovering.N20.Lower.Candidate.AnchorBall
+open Geometry.Circle (CircularCap)
+open Geometry.Basic (dot sqDist_eq sqNorm)
 
 open scoped BigOperators
-open DiskCovering.Interval
-open DiskCovering.UnitDiskVoronoi
+open Exact.Interval
+open Geometry.UnitDiskVoronoi
 
 abbrev PointBox := Bounds × Bounds
 
@@ -28,12 +30,12 @@ def ContainsPoint (b : PointBox) (p : Point) : Prop :=
   Contains b.1 p.1 ∧ Contains b.2 p.2
 
 def circleBox (u : ℚ) : PointBox :=
-  (⟨(RationalTrig.cosTurnBounds u).1, (RationalTrig.cosTurnBounds u).2⟩,
-   ⟨(RationalTrig.sinTurnBounds u).1, (RationalTrig.sinTurnBounds u).2⟩)
+  (⟨(Exact.Interval.RationalTrig.cosTurnBounds u).1, (Exact.Interval.RationalTrig.cosTurnBounds u).2⟩,
+   ⟨(Exact.Interval.RationalTrig.sinTurnBounds u).1, (Exact.Interval.RationalTrig.sinTurnBounds u).2⟩)
 
 theorem circleBox_contains (u : ℚ) (hu : 0 ≤ u ∧ u ≤ 1) :
     ContainsPoint (circleBox u) (boundaryPoint u) := by
-  exact ⟨RationalTrig.cosTurn_enclosed u hu, RationalTrig.sinTurn_enclosed u hu⟩
+  exact ⟨Exact.Interval.RationalTrig.cosTurn_enclosed u hu, Exact.Interval.RationalTrig.sinTurn_enclosed u hu⟩
 
 def dotBox (a b : PointBox) : Bounds :=
   addBounds (mulBounds a.1 b.1) (mulBounds a.2 b.2)
@@ -88,7 +90,7 @@ theorem oneCheck_sound (reference : PointBox) (angle : Bounds) (q : Point) (u : 
     (by
       have hcast : ((angle.hi - angle.lo : ℚ) : ℝ) ≤ ((1 / 2 : ℚ) : ℝ) := Rat.cast_le.mpr hspan
       simpa using hcast)
-  have h := CircularCap.distance_le
+  have h := Geometry.Circle.CircularCap.distance_le
     (boundaryPoint_sqNorm (angle.lo : ℝ)) (boundaryPoint_sqNorm (angle.hi : ℝ))
     (r := Real.sqrt (distanceUpper reference angle : ℝ))
     (by rwa [hsq]) (by rwa [hsq]) (by rwa [hsq]) hcap
@@ -118,4 +120,4 @@ theorem check_sound {n : ℕ} (c : Certificate n) (q : Fin n → Point) (u : Fin
         (hq i) (hunit i) (hu i))
     _ ≤ (c.radius : ℝ)^2 := by exact_mod_cast hs.2.2
 
-end DiskCovering.N20.AnchorBall
+end DiskCovering.N20.Lower.Candidate.AnchorBall

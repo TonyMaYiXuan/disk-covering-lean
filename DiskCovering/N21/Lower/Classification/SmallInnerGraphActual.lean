@@ -8,7 +8,8 @@ public import DiskCovering.N21.Lower.Classification.SmallInnerGraphActual.Block0
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification.SmallInnerGraph
+namespace DiskCovering.N21.Lower.Classification.SmallInnerGraph
+open SmallInnerGraphActual.SmallInnerGraph (check_k6_extra check_k7_extra check_k7_plain check_k8_extra check_k8_plain)
 
 theorem classify_k7_plain (G : Graph 7) (hG : Valid 7 false G) :
     Goal 7 false G :=
@@ -30,4 +31,4 @@ theorem classify_k8_extra (G : Graph 9) (hG : Valid 8 true G) :
     Goal 8 true G :=
   complete Data.k8_extra check_k8_extra G hG
 
-end DiskCovering.N21.Classification.SmallInnerGraph
+end DiskCovering.N21.Lower.Classification.SmallInnerGraph

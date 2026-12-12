@@ -8,9 +8,9 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityThird
 /-! The existing exact tangent checker, consumed on the broader F/G/D
 radius domain.  Its rational fields and arithmetic are unchanged.  The
 new part is the proved full-domain curvature theorem, not a new oracle. -/
-namespace DiskCovering.SupportCapacity.TangentCertificate
+namespace DiskCovering.Energy.SupportCapacity.TangentCertificate
 
-open DiskCovering.Interval
+open Exact.Interval
 noncomputable section
 
 theorem anchor_mem_third {r A : ℚ} {d : Certificate}
@@ -73,7 +73,7 @@ theorem value_upper_checked {r A : ℚ} {d : Certificate}
 
 theorem negativeSlope_contains_third {r A : ℚ} {d : Certificate}
     (h : check r A d=true) (hr3 : (r:ℝ) < 1/3)
-    (hkind : ThirdRadius.Admissible d.kind) :
+    (hkind : DiskCovering.Energy.SupportCapacity.ThirdRadius.Admissible d.kind) :
     Contains (negativeSlope r d) (-basicFirst d.kind r d.anchor) := by
   obtain ⟨hr,ha0,ha1,hy0,hy1,hs0,hshi,hroot,hX,hW,hden,hrest⟩ := check_facts h
   have hrR : (0:ℝ) < r := by exact_mod_cast hr
@@ -88,9 +88,9 @@ theorem negativeSlope_contains_third {r A : ℚ} {d : Certificate}
   have hn := mulBounds_contains (scaleBounds_contains hs (d.kind.span:ℚ)) ht
   have hh := mulBounds_contains hn (positiveInvBounds_contains hden hd)
   have ha := anchor_mem_third h hr3
-  obtain ⟨hcR,hXR⟩ := ThirdRadius.basic_profile_domain hkind hrR hr3 ⟨ha.1,ha.2.le⟩
+  obtain ⟨hcR,hXR⟩ := DiskCovering.Energy.SupportCapacity.ThirdRadius.basic_profile_domain hkind hrR hr3 ⟨ha.1,ha.2.le⟩
   have hvp : 0 < radialRoot (r:ℝ) d.anchor :=
-    Real.sqrt_pos.mpr (ThirdRadius.radicand_pos hrR hr3 ha.1 ha.2)
+    Real.sqrt_pos.mpr (DiskCovering.Energy.SupportCapacity.ThirdRadius.radicand_pos hrR hr3 ha.1 ha.2)
   have hwp := profileRoot_pos hcR hXR
   simp only [Rat.cast_natCast] at hh
   change Contains (negativeSlope r d)
@@ -109,12 +109,12 @@ theorem negativeSlope_contains_third {r A : ℚ} {d : Certificate}
 endpoint. The rational A only bounds the slope-error rectangle. -/
 theorem sound_third {r A : ℚ} {d : Certificate}
     (h : check r A d=true) (hr3 : (r:ℝ) < 1/3)
-    (hkind : ThirdRadius.Admissible d.kind)
+    (hkind : DiskCovering.Energy.SupportCapacity.ThirdRadius.Admissible d.kind)
     (hArc : maxArc (r:ℝ) ≤ (A:ℝ)) {a : ℝ} (ha : a ∈ physicalDomain r) :
     basicCapacity d.kind r a ≤ (d.intercept:ℝ)-(d.price:ℝ)*a := by
   obtain ⟨hr,ha0,ha1,hy0,hy1,hs0,hshi,hroot,hX,hW,hden,hvalue,hP,hQ,hline⟩ := check_facts h
   have hrR : (0:ℝ) < r := by exact_mod_cast hr
-  have htan := ThirdRadius.le_tangent hkind hrR hr3 (anchor_mem_third h hr3) ha
+  have htan := DiskCovering.Energy.SupportCapacity.ThirdRadius.le_tangent hkind hrR hr3 (anchor_mem_third h hr3) ha
   have hv := value_upper_checked h
   have hd := negativeSlope_contains_third h hr3 hkind
   have he := subBounds_contains (pointBounds_contains d.price) hd
@@ -132,4 +132,4 @@ theorem sound_third {r A : ℚ} {d : Certificate}
   nlinarith
 
 end
-end DiskCovering.SupportCapacity.TangentCertificate
+end DiskCovering.Energy.SupportCapacity.TangentCertificate

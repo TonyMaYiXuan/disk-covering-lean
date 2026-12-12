@@ -12,16 +12,18 @@ candidate-flow facts from KKT stationarity; none of those facts is a field of
 the finite certificate.
 -/
 
-namespace DiskCovering.N11.RootBalance11
+namespace DiskCovering.N11.Root.RootBalance11
+open Geometry.Basic (dot sqNorm vsmul vsub)
+open Energy.Graph (divergence force_work_identity scalarDivergence weightedForce)
 
 open scoped BigOperators
-open Candidate CandidateBridgeContracts11
+open Lower.Candidate Lower.Candidate.CandidateBridgeContracts11
 noncomputable section
 
-abbrev Node := Candidate.Node
-abbrev Edge := Candidate.Edge
-abbrev Anchor := Candidate.Anchor
-abbrev Angle := Candidate.Angle
+abbrev Node := Lower.Candidate.Node
+abbrev Edge := Lower.Candidate.Edge
+abbrev Anchor := Lower.Candidate.Anchor
+abbrev Angle := Lower.Candidate.Angle
 
 def fixedAnchorNode : Node := ⟨4, by omega⟩
 
@@ -382,4 +384,4 @@ theorem rotatePoint_circlePoint (φ : ℝ) (θ : ℝ) :
 
 
 end
-end DiskCovering.N11.RootBalance11
+end DiskCovering.N11.Root.RootBalance11

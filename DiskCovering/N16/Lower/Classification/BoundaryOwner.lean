@@ -5,7 +5,9 @@ public import DiskCovering.N16.Lower.Classification.PairBoundaryCount
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -119,4 +121,4 @@ theorem CyclicBoundaryOwnerWalk.boundary_pair_is_cycle_edge
     · exact False.elim (holdnew (hoj.trans hnj.symm))
   exact ⟨a, hpair, hpoint'.symm⟩
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

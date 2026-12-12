@@ -5,8 +5,11 @@ public import DiskCovering.N26.Lower.B15.Priced.Rotation
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Priced
-open B15Macro Candidate Exact.HermitianSchur
+namespace DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (Rotation sqNorm)
+open Macro.Residual.B15Macro DiskCovering.N26.Lower.Candidate Energy.Schur.Exact.HermitianSchur
 
 def node (i : Pin) : Fin 16 := ⟨i.val+1,by omega⟩
 inductive AnchorAngle where
@@ -43,7 +46,7 @@ theorem all_rotations (c : Chart) (T : Realization D c.pattern) (cap : R≤worki
   have angle (i : Pin) : α (node i)=θ i := by simp [α,node]
   refine ⟨z,fun i => (congrArg unitAt (angle i)).trans (points i).symm,unitAt_norm _,?_⟩
   intro a p pass lo hi
-  apply Rotation.sound p z a.ends.1 a.ends.2 (α a.ends.1) (α a.ends.2) rfl rfl pass
+  apply DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced.Rotation.sound p z a.ends.1 a.ends.2 (α a.ends.1) (α a.ends.2) rfl rfl pass
   have low : (p.left:ℝ)≤(a.low c:ℝ) := by exact_mod_cast lo
   have high : (a.high c:ℝ)≤(p.right:ℝ) := by exact_mod_cast hi
   cases a with
@@ -60,4 +63,4 @@ theorem all_rotations (c : Chart) (T : Realization D c.pattern) (cap : R≤worki
     exact ⟨by linarith only [low,pairBounds j i],(pairBounds i j).trans high⟩
 
 end
-end DiskCovering.N26.Residual.B15Priced
+end DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced

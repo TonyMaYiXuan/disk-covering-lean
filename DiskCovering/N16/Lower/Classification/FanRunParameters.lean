@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.FanDomainSound
 
 /-! Ordered boundary words give the same prefix sums used by `fanFaces`. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 def fanRunLengths {m n : ℕ} (word : Fin m → Fin n) : List ℕ :=
   (List.range n).map fun j => orderedWordPrefix word (j+1) - orderedWordPrefix word j
@@ -49,4 +50,4 @@ theorem fanRunLengths_positive {m n : ℕ} {word : Fin m → Fin n}
   rw [fanRunLengths_at]
   omega
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

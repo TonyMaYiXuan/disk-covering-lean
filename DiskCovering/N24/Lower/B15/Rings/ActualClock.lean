@@ -6,9 +6,12 @@ public import DiskCovering.N24.Lower.B15.Rings.Terminal
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.ActualClock
-open B14 B14.OwnerFan Circle Circle.CoreLabels Circle.CoreCatalogue VoronoiAnnulusLink
-open UnitDiskVoronoi FiniteDirectedCycles SharpMap
+namespace DiskCovering.N24.Lower.B15.Rings.ActualClock
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.Circle Circle.CoreLabels Circle.CoreCatalogue DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N24.Lower.B15.SharpMap
 open scoped Classical BigOperators
 noncomputable section
 
@@ -16,20 +19,20 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) (
 variable (hb : D.B=15) (a : Action)
 
 def order (i : Fin 8) := (sitePort a i).cast H.shells.symm
-def len (i : Fin 8) := OuterSizes.steps D C (order D C H a i)
+def len (i : Fin 8) := DiskCovering.N24.Lower.B15.OuterSizes.steps D C (order D C H a i)
 def flip (a : Action) := decide (8≤a.val)
-def physical (i : Fin 8) (k : Fin (len D C H a i)) : OuterPrices.positions D C :=
+def physical (i : Fin 8) (k : Fin (len D C H a i)) : DiskCovering.N24.Lower.B15.OuterPrices.positions D C :=
   ⟨order D C H a i,⟨if flip a then len D C H a i-1-k.val else k.val,by
     have hk := k.isLt
     change (if flip a then len D C H a i - 1 - k.val else k.val) < len D C H a i
     split <;> omega⟩⟩
 
 def row (i : Fin 8) : List ℕ :=
-  List.ofFn (fun k : Fin (len D C H a i)=>OuterPrices.span D C H (physical D C H a i k))
+  List.ofFn (fun k : Fin (len D C H a i)=>DiskCovering.N24.Lower.B15.OuterPrices.span D C H (physical D C H a i k))
 
 def owner (i : Fin 8) (j : ℕ) (hj : j≤len D C H a i) : Fin D.B :=
   let s:=order D C H a i
-  ownerAt D C s (OriginalFans.no_attachment D C H)
+  ownerAt D C s (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H)
     ⟨if flip a then len D C H a i-j else j,by
       have long:=(end_supports D C s).1
       change j≤(star D C s).length-3 at hj
@@ -49,26 +52,26 @@ theorem signed_add (rev : Bool) (i j : ℕ) : signed rev (i+j)=signed rev i+sign
 
 theorem endpoints (i : Fin 8) (j : Fin (len D C H a i)) :
     let p:=physical D C H a i j
-    let e:=OuterPrices.ends D C H p
+    let e:=DiskCovering.N24.Lower.B15.OuterPrices.ends D C H p
     (owner D C H a i j.val j.isLt.le,owner D C H a i (j.val+1) j.isLt)=
       if flip a then (e.2,e.1) else e := by
   have jl := j.isLt
-  dsimp only [owner, physical, OuterPrices.ends, OuterPrices.label]
+  dsimp only [owner, physical, DiskCovering.N24.Lower.B15.OuterPrices.ends, DiskCovering.N24.Lower.B15.OuterPrices.label]
   by_cases rev : flip a = true
   · simp only [rev, ite_true, Bool.false_eq_true, ite_false, Nat.add_zero]
     apply Prod.ext <;>
-      apply congrArg (ownerAt D C (order D C H a i) (OriginalFans.no_attachment D C H)) <;>
+      apply congrArg (ownerAt D C (order D C H a i) (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H)) <;>
       apply Fin.ext <;> dsimp only <;> omega
   · simp only [rev, ite_false, ite_true, Bool.false_eq_true, Nat.add_zero]
 
 theorem movement (i : Fin 8) (j : Fin (len D C H a i)) :
     (owner D C H a i (j.val+1) j.isLt).cast hb =
-    (owner D C H a i j.val j.isLt.le).cast hb+signed (flip a) (OuterPrices.span D C H (physical D C H a i j)) := by
+    (owner D C H a i j.val j.isLt.le).cast hb+signed (flip a) (DiskCovering.N24.Lower.B15.OuterPrices.span D C H (physical D C H a i j)) := by
   let p:=physical D C H a i j
-  let e:=OuterPrices.ends D C H p
-  let m:=OuterPrices.span D C H p
-  have step:=(congrArg Fin.val (OuterPrices.endpoint D C H p))
-  rw [GuardPocket.step_val] at step
+  let e:=DiskCovering.N24.Lower.B15.OuterPrices.ends D C H p
+  let m:=DiskCovering.N24.Lower.B15.OuterPrices.span D C H p
+  have step:=(congrArg Fin.val (DiskCovering.N24.Lower.B15.OuterPrices.endpoint D C H p))
+  rw [DiskCovering.N24.Lower.Geometry.GuardPocket.step_val] at step
   change (e.1.val + m) % D.B = e.2.val at step
   have step15 := (congrArg (fun n => (e.1.val + m) % n) hb).symm.trans step
   have eq : e.2.cast hb=e.1.cast hb+Fin.ofNat 15 m := Fin.ext (by
@@ -110,11 +113,11 @@ theorem advance (i : Fin 8) (j : ℕ) (hj : j≤len D C H a i) :
 
 include hb in
 theorem ends (hr : R≤comparisonRadius) (s : Fin C.rim.size) :
-    let n:=OuterSizes.steps D C s
-    let o:=ownerAt D C s (OriginalFans.no_attachment D C H)
+    let n:=DiskCovering.N24.Lower.B15.OuterSizes.steps D C s
+    let o:=ownerAt D C s (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H)
     (∀ j,j.val=0 → o j=guard D C (previous C.rim s)) ∧
     (∀ j,j.val=n → o j=guard D C s) := by
-  obtain ⟨_,_,_,_,first,last⟩:=OriginalFans.increasing_fan D hr hb C H s (OriginalFans.no_attachment D C H)
+  obtain ⟨_,_,_,_,first,last⟩:=DiskCovering.N24.Lower.B15.OriginalFans.increasing_fan D hr hb C H s (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H)
   refine ⟨first,fun j h=>last j ?_⟩
   have long:=(end_supports D C s).1
   change j.val=(star D C s).length-3 at h
@@ -179,4 +182,4 @@ theorem placed_node (hr : R≤comparisonRadius) (i : Fin 8) (j : ℕ) (hj : j≤
   exact congrArg D.boundary.owner (by simpa only [Fin.cast_cast, Fin.cast_eq_self, indexAtSlot] using eq)
 
 end
-end DiskCovering.N24.B15.Rings.ActualClock
+end DiskCovering.N24.Lower.B15.Rings.ActualClock

@@ -6,12 +6,12 @@ public import DiskCovering.N16.Lower.Classification.RodPath
 
 /-! Ordered actual boundary angles and their normalized forward turns. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -80,4 +80,4 @@ theorem twoCoreForwardTurn_cos (ρ : ℝ) (s : TwoCoreInput ρ) (i j : Fin s.B) 
     simp [twoCoreForwardTurn, x, y, hxy, he', Real.cos_add_two_pi]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

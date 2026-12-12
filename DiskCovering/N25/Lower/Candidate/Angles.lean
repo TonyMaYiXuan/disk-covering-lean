@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N25.Lower.Candidate.Input
 public import DiskCovering.Energy.Analytic.GapSimplex
-public import DiskCovering.Certificate.Interval.ClosedTurnGaps
+public import DiskCovering.Energy.Graph.ClosedTurnGaps
 
 @[expose] public section
 
@@ -10,7 +10,7 @@ public import DiskCovering.Certificate.Interval.ClosedTurnGaps
 nonnegative-gap assumption is used for rod enclosures; curvature only needs
 the larger cap simplex. This distinction matches the original proof. -/
 
-namespace DiskCovering.N25.Candidate
+namespace DiskCovering.N25.Lower.Candidate
 
 open scoped BigOperators
 noncomputable section
@@ -73,7 +73,7 @@ theorem simplex_reconstruct {θ : Angle} (hθ : CapSimplex θ) (i : Anchor) :
     θ i = ∑ j : Anchor, simplexCoordinates θ j * simplexVertex j i := by
   have hprefix : (∑ j : Anchor, if j.val < i.val then cyclicGap θ j else 0) = θ i := by
     simp_rw [← sequence_gap]
-    rw [Exact.ClosedTurnGaps.prefix_nat_sum (fun j => angleSequence θ (j + 1) - angleSequence θ j) i,
+    rw [Energy.Graph.Exact.ClosedTurnGaps.prefix_nat_sum (fun j => angleSequence θ (j + 1) - angleSequence θ j) i,
       Finset.sum_range_sub, sequence_zero, hθ.1, sub_zero]
     simp only [angleSequence, dite_eq_left i.isLt]
   have hcount : (∑ j : Anchor, if j.val < i.val then (1 : ℝ) else 0) = (i.val : ℝ) := by
@@ -201,4 +201,4 @@ theorem separation_bounds {θ : Angle} (hθ : OrderedDomain θ) (i j : Anchor)
     · positivity
 
 end
-end DiskCovering.N25.Candidate
+end DiskCovering.N25.Lower.Candidate

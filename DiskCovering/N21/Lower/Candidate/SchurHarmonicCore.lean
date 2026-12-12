@@ -7,10 +7,12 @@ public import DiskCovering.N21.Lower.Candidate.Response
 /-! Parameterized force and energy identities for harmonic pivots.  The
 actual same-root instance is assembled separately. -/
 
-namespace DiskCovering.N21.Candidate.SchurHarmonic
+namespace DiskCovering.N21.Lower.Candidate.SchurHarmonic
+open Energy.Graph (divergence edgeNetwork scalarDivergence weightedForce)
+open Geometry.Basic (dot vsmul vsub)
 
 open scoped BigOperators
-open Energy
+open DiskCovering.Energy Energy.Graph
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -146,11 +148,11 @@ theorem energy_eq_work (W : V → V → ℝ) (z : V → Point)
   rw [networkEnergy, hraw]
   ring
 
-theorem energy_schur {n : ℕ} (W : Response.RMat n) (z : Fin n → Point) (p : Fin n)
-    (hW : Response.Good W) (hp : 0 < networkTotal W p)
+theorem energy_schur {n : ℕ} (W : DiskCovering.N21.Lower.Candidate.Response.RMat n) (z : Fin n → Point) (p : Fin n)
+    (hW : DiskCovering.N21.Lower.Candidate.Response.Good W) (hp : 0 < networkTotal W p)
     (hz : net W z p = (0,0)) :
     networkEnergy (schurEliminate W p) z = networkEnergy W z := by
-  rw [energy_eq_work _ _ (Response.schur_good hW p hp).1,
+  rw [energy_eq_work _ _ (DiskCovering.N21.Lower.Candidate.Response.schur_good hW p hp).1,
     net_schur W z p (hW.2.1 p) hp.ne' hz, energy_eq_work W z hW.1]
 
 /-- The edge-list and matrix forces refer to exactly the same physical force. -/
@@ -190,29 +192,29 @@ theorem net_edgeNetwork {E : Type*} [Fintype E]
 
 /-- Exact equality survives a sequence of positive harmonic pivots. -/
 theorem replay_preserves {n : ℕ} (ps : List (Fin n))
-    {B : Response.IMat n} {W : Response.RMat n} (hW : Response.Good W)
-    (hB : ∀ i j, Interval.Contains (B i j) (W i j))
-    (hc : Response.pivotsCheck ps B = true) (z : Fin n → Point)
+    {B : DiskCovering.N21.Lower.Candidate.Response.IMat n} {W : DiskCovering.N21.Lower.Candidate.Response.RMat n} (hW : DiskCovering.N21.Lower.Candidate.Response.Good W)
+    (hB : ∀ i j, Exact.Interval.Contains (B i j) (W i j))
+    (hc : DiskCovering.N21.Lower.Candidate.Response.pivotsCheck ps B = true) (z : Fin n → Point)
     (hz : ∀ p ∈ ps, net W z p = (0,0)) :
-    net (Response.realReplay ps W) z = net W z ∧
-      networkEnergy (Response.realReplay ps W) z = networkEnergy W z := by
+    net (DiskCovering.N21.Lower.Candidate.Response.realReplay ps W) z = net W z ∧
+      networkEnergy (DiskCovering.N21.Lower.Candidate.Response.realReplay ps W) z = networkEnergy W z := by
   induction ps generalizing B W with
   | nil => exact ⟨rfl, rfl⟩
   | cons p ps ih =>
-    have hh : (0 < (Response.totalBounds B p).lo) ∧
-        Response.pivotsCheck ps (Response.step B p) = true := by
-      simpa only [Response.pivotsCheck, Bool.and_eq_true, decide_eq_true_eq] using hc
+    have hh : (0 < (DiskCovering.N21.Lower.Candidate.Response.totalBounds B p).lo) ∧
+        DiskCovering.N21.Lower.Candidate.Response.pivotsCheck ps (DiskCovering.N21.Lower.Candidate.Response.step B p) = true := by
+      simpa only [DiskCovering.N21.Lower.Candidate.Response.pivotsCheck, Bool.and_eq_true, decide_eq_true_eq] using hc
     have hp : 0 < networkTotal W p :=
-      (by exact_mod_cast hh.1 : (0 : ℝ) < ((Response.totalBounds B p).lo : ℝ)).trans_le
-        (Response.total_contains hB p).1
+      (by exact_mod_cast hh.1 : (0 : ℝ) < ((DiskCovering.N21.Lower.Candidate.Response.totalBounds B p).lo : ℝ)).trans_le
+        (DiskCovering.N21.Lower.Candidate.Response.total_contains hB p).1
     have hn := net_schur W z p (hW.2.1 p) hp.ne' (hz p (by simp))
     have he := energy_schur W z p hW hp (hz p (by simp))
     have hz' : ∀ q ∈ ps, net (schurEliminate W p) z q = (0,0) := by
       intro q hq
       rw [hn]
       exact hz q (by simp [hq])
-    have hi := ih (Response.schur_good hW p hp) (Response.step_contains hB p hh.1) hh.2 hz'
+    have hi := ih (DiskCovering.N21.Lower.Candidate.Response.schur_good hW p hp) (DiskCovering.N21.Lower.Candidate.Response.step_contains hB p hh.1) hh.2 hz'
     exact ⟨hi.1.trans hn, hi.2.trans he⟩
 
 
-end DiskCovering.N21.Candidate.SchurHarmonic
+end DiskCovering.N21.Lower.Candidate.SchurHarmonic

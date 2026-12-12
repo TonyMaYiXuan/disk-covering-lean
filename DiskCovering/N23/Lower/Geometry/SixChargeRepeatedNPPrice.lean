@@ -11,33 +11,34 @@ max twice; the alternating order keeps the repeated normal/patch arc
 and the other normal's paired max. Both demands use five original arcs.
 The certificate has two E records, one J record, and three joint records.
 -/
-namespace DiskCovering.N23.Geometry.SixChargeRepeatedNPPrice
+namespace DiskCovering.N23.Lower.Geometry.SixChargeRepeatedNPPrice
+open Root (U gapCap)
 
-open SupportCapacity EarJointEnvelope
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 
 structure Certificate where
-  zt : EarJointPriceCertificate.Certificate
-  tx : EarJointPriceCertificate.Certificate
-  tt : EarJointPriceCertificate.Certificate
+  zt : DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.Certificate
+  tx : DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.Certificate
+  tt : DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.Certificate
   deriving DecidableEq, Repr
 
-def arcIntercept (a : EarPriceCertificate.Certificate) : ℚ :=
-  a.value-a.eta*a.phase+(EarPriceCertificate.phaseError a).hi+
-    (EarPriceCertificate.negativeSlope a).hi*a.anchor
+def arcIntercept (a : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
+  a.value-a.eta*a.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError a).hi+
+    (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope a).hi*a.anchor
 
-def jointIntercept (a : EarJointPriceCertificate.Certificate) : ℚ :=
-  EarJointPriceCertificate.upperValue a+
-    (EarJointPriceCertificate.negativeLeft a).hi*a.left.anchor+
-    (EarJointPriceCertificate.negativeRight a).hi*a.right.anchor
+def jointIntercept (a : DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.Certificate) : ℚ :=
+  DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.upperValue a+
+    (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft a).hi*a.left.anchor+
+    (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight a).hi*a.right.anchor
 
-def zNormal (d : Certificate) : ℚ := (EarPriceCertificate.negativeSlope d.zt.left).lo
-def xNormal (d : Certificate) : ℚ := (EarPriceCertificate.negativeSlope d.tx.right).lo
-def zJoint (d : Certificate) : ℚ := (EarJointPriceCertificate.negativeLeft d.zt).lo
-def tFirst (d : Certificate) : ℚ := (EarJointPriceCertificate.negativeRight d.zt).lo
-def tSecond (d : Certificate) : ℚ := (EarJointPriceCertificate.negativeLeft d.tx).lo
-def xJoint (d : Certificate) : ℚ := (EarJointPriceCertificate.negativeRight d.tx).lo
-def altLeft (d : Certificate) : ℚ := (EarJointPriceCertificate.negativeLeft d.tt).lo
-def altRight (d : Certificate) : ℚ := (EarJointPriceCertificate.negativeRight d.tt).lo
+def zNormal (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.zt.left).lo
+def xNormal (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.tx.right).lo
+def zJoint (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.zt).lo
+def tFirst (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.zt).lo
+def tSecond (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.tx).lo
+def xJoint (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.tx).lo
+def altLeft (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.tt).lo
+def altRight (d : Certificate) : ℚ := (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.tt).lo
 
 def adjacentConstant (d : Certificate) : ℚ :=
   arcIntercept d.zt.left+arcIntercept d.tx.right+jointIntercept d.zt+jointIntercept d.tx
@@ -65,14 +66,14 @@ instance (d : Certificate) : Decidable (SlopeFacts d) := by unfold SlopeFacts;in
 instance (d : Certificate) : Decidable (BudgetFacts d) := by unfold BudgetFacts;infer_instance
 
 def check (d : Certificate) : Bool :=
-  EarJointPriceCertificate.check d.zt && EarJointPriceCertificate.check d.tx &&
-    EarJointPriceCertificate.check d.tt && decide (LinkFacts d) &&
+  DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.zt && DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.tx &&
+    DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.tt && decide (LinkFacts d) &&
     decide (SlopeFacts d) && decide (BudgetFacts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    EarJointPriceCertificate.check d.zt=true ∧
-    EarJointPriceCertificate.check d.tx=true ∧
-    EarJointPriceCertificate.check d.tt=true ∧
+    DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.zt=true ∧
+    DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.tx=true ∧
+    DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.tt=true ∧
     LinkFacts d ∧ SlopeFacts d ∧ BudgetFacts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
@@ -89,23 +90,23 @@ def alternatingCapacity (z x u v w : ℝ) : ℝ :=
   pricedEnvelope .E U 0 z+pricedEnvelope .E U 0 x+
     joint 0 z (max x u)+joint 0 (max x v) (max z w)
 
-private theorem normal_line {a : EarPriceCertificate.Certificate}
-    (h : EarPriceCertificate.check a=true) (hk : a.kind=.E) (hη : a.eta=0)
+private theorem normal_line {a : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check a=true) (hk : a.kind=.E) (hη : a.eta=0)
     {x : ℝ} (hx : x∈physicalDomain U) :
     pricedEnvelope .E U 0 x≤(arcIntercept a : ℝ)-
-      ((EarPriceCertificate.negativeSlope a).lo : ℝ)*x := by
-  have hh:=EarPriceCertificate.linear_envelope h hx
+      ((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope a).lo : ℝ)*x := by
+  have hh:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope h hx
   rw [hk,hη] at hh
   simpa only [arcIntercept,hη,zero_mul,sub_zero,Rat.cast_add,Rat.cast_sub,
     Rat.cast_mul,Rat.cast_zero] using hh
 
-private theorem joint_line {a : EarJointPriceCertificate.Certificate}
-    (h : EarJointPriceCertificate.check a=true) (hη : a.left.eta=0)
+private theorem joint_line {a : DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check a=true) (hη : a.left.eta=0)
     {x y : ℝ} (hx : x∈physicalDomain U) (hy : y∈physicalDomain U) :
     joint 0 x y≤(jointIntercept a : ℝ)-
-      ((EarJointPriceCertificate.negativeLeft a).lo : ℝ)*x-
-      ((EarJointPriceCertificate.negativeRight a).lo : ℝ)*y := by
-  have hh:=EarJointPriceCertificate.linear_joint h hx hy
+      ((DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft a).lo : ℝ)*x-
+      ((DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight a).lo : ℝ)*y := by
+  have hh:=DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.linear_joint h hx hy
   rw [hη] at hh
   simpa only [jointIntercept,Rat.cast_add,Rat.cast_mul,Rat.cast_zero] using hh
 
@@ -114,10 +115,10 @@ private theorem eta_links {d : Certificate} (h : check d=true) :
   obtain ⟨hp,hq,_,hl,_,_⟩:=check_parts h
   obtain ⟨_,_,hz,hqleft,htleft,_⟩:=hl
   have ht : d.zt.right.eta=0:=
-    ((EarJointPriceCertificate.check_facts hp).2.2.1).symm.trans hz
+    ((DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hp).2.2.1).symm.trans hz
   have hql : d.tx.left.eta=0:=by rw [hqleft,ht]
   have hqr : d.tx.right.eta=0:=
-    ((EarJointPriceCertificate.check_facts hq).2.2.1).symm.trans hql
+    ((DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hq).2.2.1).symm.trans hql
   exact ⟨hz,hql,hqr,by rw [htleft,ht]⟩
 
 private theorem max_two_sevenths (x u : ℝ) : (2/7)*x+(5/7)*u≤max x u := by
@@ -134,11 +135,11 @@ theorem adjacent_plane {d : Certificate} (h : check d=true)
   obtain ⟨hp,hq,_,hl,hs,_⟩:=check_parts h
   obtain ⟨hkz,hkx,_⟩:=hl
   obtain ⟨hzη,hqlη,hqrη,_⟩:=eta_links h
-  have hnz:=normal_line (EarJointPriceCertificate.check_facts hp).1 hkz hzη hz
-  have hnx:=normal_line (EarJointPriceCertificate.check_facts hq).2.1 hkx hqrη hx
-  have hp':=joint_line hp hzη hz (EarMixedPriceCertificate.max_physical ha hb)
-  have hq':=joint_line hq hqlη (EarMixedPriceCertificate.max_physical ha hb)
-    (EarMixedPriceCertificate.max_physical hx hv)
+  have hnz:=normal_line (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hp).1 hkz hzη hz
+  have hnx:=normal_line (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hq).2.1 hkx hqrη hx
+  have hp':=joint_line hp hzη hz (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical ha hb)
+  have hq':=joint_line hq hqlη (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical ha hb)
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hx hv)
   have hpos : (0 : ℝ)≤(tFirst d : ℝ)+(tSecond d : ℝ) := by
     exact_mod_cast add_nonneg hs.1 hs.2.1
   have hqx : (0 : ℝ)≤(xJoint d : ℝ):=by exact_mod_cast hs.2.2.1
@@ -160,11 +161,11 @@ theorem alternating_plane {d : Certificate} (h : check d=true)
   obtain ⟨hp,hq,ht,hl,hs,_⟩:=check_parts h
   obtain ⟨hkz,hkx,_⟩:=hl
   obtain ⟨hzη,_,hqrη,htη⟩:=eta_links h
-  have hnz:=normal_line (EarJointPriceCertificate.check_facts hp).1 hkz hzη hz
-  have hnx:=normal_line (EarJointPriceCertificate.check_facts hq).2.1 hkx hqrη hx
-  have hp':=joint_line hp hzη hz (EarMixedPriceCertificate.max_physical hx hu)
-  have ht':=joint_line ht htη (EarMixedPriceCertificate.max_physical hx hv)
-    (EarMixedPriceCertificate.max_physical hz hw)
+  have hnz:=normal_line (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hp).1 hkz hzη hz
+  have hnx:=normal_line (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hq).2.1 hkx hqrη hx
+  have hp':=joint_line hp hzη hz (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hx hu)
+  have ht':=joint_line ht htη (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hx hv)
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hz hw)
   have hpt : (0 : ℝ)≤(tFirst d : ℝ):=by exact_mod_cast hs.1
   have htl : (0 : ℝ)≤(altLeft d : ℝ):=by exact_mod_cast hs.2.2.2.1
   have htr : (0 : ℝ)≤(altRight d : ℝ):=by exact_mod_cast hs.2.2.2.2.1
@@ -265,4 +266,4 @@ theorem alternating_sound {d : Certificate} (h : check d=true)
   exact (alternating_plane h hz hx hu hv hw).trans hfinish
 
 end
-end DiskCovering.N23.Geometry.SixChargeRepeatedNPPrice
+end DiskCovering.N23.Lower.Geometry.SixChargeRepeatedNPPrice

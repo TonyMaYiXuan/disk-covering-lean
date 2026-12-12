@@ -15,7 +15,10 @@ The response is supplied explicitly. All 220 balance equations and all 44
 root-coordinate recovery equations are checked as polynomial identities.
 The four symmetry blocks used by its optional discovery program have no
 role in soundness and impose no restriction on a competing realization. -/
-namespace DiskCovering.N14.Candidate.Response
+namespace DiskCovering.N14.Lower.Candidate.Response
+open Root (chartVariable)
+open Geometry.Basic (vsmul)
+open Energy.Graph (divergence scalarDivergence weightedForce)
 open scoped BigOperators
 open Root.PolynomialSemantics
 
@@ -23,7 +26,7 @@ abbrev Vertex := Fin 32
 abbrev Anchor := Fin 10
 abbrev Edge := Fin 44
 
-def edges (e : Edge) : Vertex × Vertex := ResponseData.edges[e.val]!
+def edges (e : Edge) : Vertex × Vertex := DiskCovering.N14.Lower.Candidate.ResponseData.edges[e.val]!
 def anchorIndex (i : Anchor) : Vertex := ⟨i.val, by omega⟩
 def freeIndex (i : Fin 22) : Vertex := ⟨10+i.val, by omega⟩
 def anchorSet : Finset Vertex := Finset.univ.filter (fun v => v.val < 10)
@@ -43,7 +46,7 @@ theorem edge_mem (e : Edge) :
 
 def expr (v : Vertex) (j : Anchor) : Expr :=
   if v.val < 10 then .const (if v.val=j.val then 1 else 0)
-  else .atom (ResponseData.coefficients[(v.val-10)*10+j.val]!)
+  else .atom (DiskCovering.N14.Lower.Candidate.ResponseData.coefficients[(v.val-10)*10+j.val]!)
 
 noncomputable def matrix (v : Vertex) (j : Anchor) : ℝ :=
   (expr v j).eval chartVariable
@@ -85,21 +88,21 @@ def coordinates : List Expr :=
   (List.finRange 22).flatMap fun i => [coordinate i false, coordinate i true]
 
 def check : Bool :=
-  decide (ResponseData.coefficients.size=220 ∧ ResponseData.edges.size=44) &&
-  checkIdentities Root.Input.chartPolynomial balances ResponseData.balanceQuotients &&
-  checkIdentities Root.Input.chartPolynomial coordinates ResponseData.coordinateQuotients
+  decide (DiskCovering.N14.Lower.Candidate.ResponseData.coefficients.size=220 ∧ DiskCovering.N14.Lower.Candidate.ResponseData.edges.size=44) &&
+  checkIdentities Root.Input.chartPolynomial balances DiskCovering.N14.Lower.Candidate.ResponseData.balanceQuotients &&
+  checkIdentities Root.Input.chartPolynomial coordinates DiskCovering.N14.Lower.Candidate.ResponseData.coordinateQuotients
 
 theorem actual_check : check = true := by native_decide
 
 theorem balance_zero (i : Fin 22) (j : Anchor) :
     (balance i j).eval chartVariable = 0 := by
   have hc : checkIdentities Root.Input.chartPolynomial balances
-      ResponseData.balanceQuotients = true := by
+      DiskCovering.N14.Lower.Candidate.ResponseData.balanceQuotients = true := by
     have h := actual_check
     simp only [check, Bool.and_eq_true] at h
     exact h.1.2
   apply checkIdentities_sound Root.chartPolynomial_zero balances
-    ResponseData.balanceQuotients hc (balance i j)
+    DiskCovering.N14.Lower.Candidate.ResponseData.balanceQuotients hc (balance i j)
   apply List.mem_flatMap.mpr
   refine ⟨i, by simp, ?_⟩
   exact List.mem_map.mpr ⟨j, by simp, rfl⟩
@@ -107,28 +110,28 @@ theorem balance_zero (i : Fin 22) (j : Anchor) :
 theorem coordinate_zero (i : Fin 22) (second : Bool) :
     (coordinate i second).eval chartVariable = 0 := by
   have hc : checkIdentities Root.Input.chartPolynomial coordinates
-      ResponseData.coordinateQuotients = true := by
+      DiskCovering.N14.Lower.Candidate.ResponseData.coordinateQuotients = true := by
     have h := actual_check
     simp only [check, Bool.and_eq_true] at h
     exact h.2
   apply checkIdentities_sound Root.chartPolynomial_zero coordinates
-    ResponseData.coordinateQuotients hc (coordinate i second)
+    DiskCovering.N14.Lower.Candidate.ResponseData.coordinateQuotients hc (coordinate i second)
   apply List.mem_flatMap.mpr
   refine ⟨i, by simp, ?_⟩
   cases second <;> simp
 
 theorem balance_semantics (i : Fin 22) (j : Anchor) :
     scalarDivergence (fun e => (edges e).1) (fun e => (edges e).2)
-      (LinearResponse.columnForce edges weight matrix j) (freeIndex i) = 0 := by
+      (Energy.Graph.LinearResponse.columnForce edges weight matrix j) (freeIndex i) = 0 := by
   have h := balance_zero i j
   rw [balance, eval_sum] at h
-  simpa only [scalarDivergence, LinearResponse.columnForce,
+  simpa only [scalarDivergence, Energy.Graph.LinearResponse.columnForce,
     ← Finset.sum_sub_distrib, weight, Root.Realization.weight, matrix,
     Expr.eval_sub, Expr.eval_mul, apply_ite (Expr.eval chartVariable), Expr.eval,
     Rat.cast_natCast, Nat.cast_zero, Rat.cast_zero, Int.cast_zero] using h
 
 noncomputable def harmonic (q : Anchor → Point) : Vertex → Point :=
-  LinearResponse.realization matrix q
+  Energy.Graph.LinearResponse.realization matrix q
 
 theorem harmonic_free (q : Anchor → Point) (v : Vertex) (hv : v ∉ anchorSet) :
     divergence (fun e => (edges e).1) (fun e => (edges e).2)
@@ -137,11 +140,11 @@ theorem harmonic_free (q : Anchor → Point) (v : Vertex) (hv : v ∉ anchorSet)
   let i : Fin 22 := ⟨v.val-10, by omega⟩
   have he : freeIndex i=v := by apply Fin.ext; dsimp [freeIndex,i]; omega
   rw [← he]
-  exact LinearResponse.harmonic edges weight matrix q (freeIndex i) (balance_semantics i)
+  exact Energy.Graph.LinearResponse.harmonic edges weight matrix q (freeIndex i) (balance_semantics i)
 
 theorem harmonic_anchor (q : Anchor → Point) (i : Anchor) :
     harmonic q (anchorIndex i) = q i := by
-  apply LinearResponse.anchor
+  apply Energy.Graph.LinearResponse.anchor
   intro j
   simp only [matrix, expr, anchorIndex, Fin.val_mk]
   by_cases hij : i = j
@@ -151,7 +154,7 @@ theorem harmonic_anchor (q : Anchor → Point) (i : Anchor) :
     simp [Expr.eval, Ne.symm hij, hv]
 
 theorem coefficient_reconstruction (i : Fin 22) :
-    LinearResponse.realization matrix
+    Energy.Graph.LinearResponse.realization matrix
       (fun j : Anchor => Root.Realization.coefficientPoint j.val) (freeIndex i) =
         Root.Realization.coefficientPoint (10+i.val) := by
   apply Prod.ext
@@ -185,26 +188,26 @@ theorem root_reconstruction (v : Vertex) :
     have h := coefficient_reconstruction i
     have hx := congrArg Prod.fst h
     have hy := congrArg Prod.snd h
-    dsimp only [LinearResponse.realization] at hx hy
+    dsimp only [Energy.Graph.LinearResponse.realization] at hx hy
     apply Prod.ext
-    · dsimp [harmonic, LinearResponse.realization, Root.Realization.actualPoint,
+    · dsimp [harmonic, Energy.Graph.LinearResponse.realization, Root.Realization.actualPoint,
         Root.Realization.framePoint, vsmul]
       calc
-        _ = (radius*Real.sqrt chartVariable)*
+        _ = (DiskCovering.N14.Root.radius*Real.sqrt chartVariable)*
             (∑ j, matrix (freeIndex i) j*(Root.Realization.coefficientPoint j.val).1) := by
               rw [Finset.mul_sum]
               apply Finset.sum_congr rfl
               intro j _
               ring
         _ = _ := by rw [hx]; dsimp only [freeIndex, Fin.val_mk]; ring
-    · dsimp [harmonic, LinearResponse.realization, Root.Realization.actualPoint,
+    · dsimp [harmonic, Energy.Graph.LinearResponse.realization, Root.Realization.actualPoint,
         Root.Realization.framePoint, vsmul]
       calc
-        _ = radius*(∑ j, matrix (freeIndex i) j*(Root.Realization.coefficientPoint j.val).2) := by
+        _ = DiskCovering.N14.Root.radius*(∑ j, matrix (freeIndex i) j*(Root.Realization.coefficientPoint j.val).2) := by
               rw [Finset.mul_sum]
               apply Finset.sum_congr rfl
               intro j _
               ring
         _ = _ := by rw [hy]; rfl
 
-end DiskCovering.N14.Candidate.Response
+end DiskCovering.N14.Lower.Candidate.Response

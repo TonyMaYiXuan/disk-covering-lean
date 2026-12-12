@@ -9,14 +9,16 @@ public import DiskCovering.N25.Lower.Classification.Annulus.SmallPolygon
 quadrilaterals or pentagons. The pending orientation of the whole diagram
 acts on both the exterior owners and central shell sites. -/
 
-namespace DiskCovering.N25.B16.Wheel.Pocket
+namespace DiskCovering.N25.Lower.B16.Wheel.Pocket
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open Classification Classification.B16CandidateSource B15.NineExterior
-open BoundaryPhase UnitDiskVoronoi _root_.DiskCovering.N25.B16.Wheel.Frame
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource B15.K9.Exterior.NineExterior
+open DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B16.Wheel.Frame
 open scoped Classical
 
 def atVertex {n : Nat} (w : Word) (i : Fin 8) (j : Fin n) : Fin 25 :=
-  if j.val=0 then shell i else Energy.first («prefix» w i.val+(j.val-1))
+  if j.val=0 then shell i else DiskCovering.N25.Lower.B16.Wheel.Energy.first («prefix» w i.val+(j.val-1))
 
 theorem vertex_inj {n : Nat} (w : Word) (i : Fin 8) (bounded : n≤6) :
     Function.Injective (atVertex (n:=n) w i) := by
@@ -26,13 +28,13 @@ theorem vertex_inj {n : Nat} (w : Word) (i : Fin 8) (bounded : n≤6) :
   have := b.isLt
   apply Fin.ext
   by_cases x : a.val=0 <;> by_cases y : b.val=0 <;>
-    simp only [atVertex,x,y,ite_true,ite_false,Energy.first,shell,Fin.val_mk] at hv <;> omega
+    simp only [atVertex,x,y,ite_true,ite_false,DiskCovering.N25.Lower.B16.Wheel.Energy.first,shell,Fin.val_mk] at hv <;> omega
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=16) (A : Ordered C hB) (m : CyclicMap 8)
 local notation "w" => step m A.steps
 local notation "L" => label C hB A m
 
-theorem owner_edge (k : Nat) : VoronoiAdjacent C.center (L (Energy.first k)) (L (Energy.first (k+1))) := by
+theorem owner_edge (k : Nat) : VoronoiAdjacent C.center (L (DiskCovering.N25.Lower.B16.Wheel.Energy.first k)) (L (DiskCovering.N25.Lower.B16.Wheel.Energy.first (k+1))) := by
   let a : Fin 16 := ⟨k%16,by omega⟩
   let p := phase C hB A m
   let b := index16 C hB ⟨p.index a.val,p.index_lt _⟩
@@ -60,14 +62,14 @@ theorem last_prefix (i : Fin 8) : «prefix» w (i.val+1)=«prefix» w i.val+w i 
 theorem sides {n : Nat} (i : Fin 8) (hn : n=w i+2) (lo : 4≤n) (hi : n≤5)
     (j : Fin n) : VoronoiAdjacent C.center (vertex C hB A m i (by omega : n≤6) j)
       (vertex C hB A m i (by omega : n≤6) (finRotate n j)) := by
-  have vn : (finRotate n j).val=(j.val+1)%n := FiniteDirectedCycles.finRotate_val j
+  have vn : (finRotate n j).val=(j.val+1)%n := DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val j
   have lt := j.isLt
   by_cases start : j.val=0
   · have en : (finRotate n j).val=1 := by rw [vn,start]; exact Nat.mod_eq_of_lt (by omega)
     change VoronoiAdjacent C.center (L (atVertex w i j)) (L (atVertex w i (finRotate n j)))
     dsimp only [atVertex]
     rw [ite_eq_left start, en]
-    simpa [Frame.start] using (shell_start C hB A m i).symm
+    simpa [DiskCovering.N25.Lower.B16.Wheel.Frame.start] using (shell_start C hB A m i).symm
   by_cases last : j.val+1=n
   · have en : (finRotate n j).val=0 := by rw [vn,last,Nat.mod_self]
     have length : j.val-1=w i := by omega
@@ -93,15 +95,15 @@ theorem outer_sides {n : Nat} (i : Fin 8) (lo : 4≤n) (hi : n≤5) (j : Fin n) 
     exact (C.boundary.owner_range _).mpr ⟨_,rfl⟩
   by_cases start : j.val=0
   · right
-    exact outer _ (by rw [FiniteDirectedCycles.finRotate_val,start,Nat.mod_eq_of_lt (by omega)]; decide)
+    exact outer _ (by rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,start,Nat.mod_eq_of_lt (by omega)]; decide)
   · exact Or.inl (outer j start)
 
 theorem remote {n : Nat} (T : CatalogPlacement C hB) (V : Fin n ↪ Fin C.m) (hi : n≤5) :
-    ∃ t : Fin C.centralBoundary.size,C.centralBoundary.support t∉Annulus.LocalFilling.vertices C V := by
+    ∃ t : Fin C.centralBoundary.size,C.centralBoundary.support t∉Classification.Annulus.LocalFilling.vertices C V := by
   by_contra! h
   let p := fun v : Fin 16 => C.boundary.owner (index16 C hB v)
   have inj : Function.Injective p := C.boundary.owner_injective.comp (index16 C hB).injective
-  have sub : (Finset.univ.image (support C hB)).image p⊆Annulus.LocalFilling.vertices C V := by
+  have sub : (Finset.univ.image (support C hB)).image p⊆Classification.Annulus.LocalFilling.vertices C V := by
     intro x hx
     obtain ⟨_,hs,rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hs
@@ -110,9 +112,9 @@ theorem remote {n : Nat} (T : CatalogPlacement C hB) (V : Fin n ↪ Fin C.m) (hi
     exact h _
   have count := Finset.card_le_card sub
   rw [Finset.card_image_of_injective _ inj] at count
-  have imageBound : (Annulus.LocalFilling.vertices C V).card≤(Finset.univ : Finset (Fin n)).card :=
+  have imageBound : (Classification.Annulus.LocalFilling.vertices C V).card≤(Finset.univ : Finset (Fin n)).card :=
     Finset.card_image_le
-  have upper : (Annulus.LocalFilling.vertices C V).card≤n := by simpa using imageBound
+  have upper : (Classification.Annulus.LocalFilling.vertices C V).card≤n := by simpa using imageBound
   have lower := seven C hB T
   omega
 
@@ -123,8 +125,8 @@ theorem fan (T : CatalogPlacement C hB) {n : Nat} (i : Fin 8) (hn : n=w i+2) (si
   have hi : n≤5 := by omega
   let v := vertex C hB A m i (by omega : n≤6)
   obtain ⟨t,h⟩ := remote C hB T v hi
-  exact Annulus.SmallPolygon.actual C v (sides C hB A m i hn lo hi) size
-    (B16CoreActual.central_eq_interior C hB) (outer_sides C hB A m i lo hi)
+  exact Classification.Annulus.SmallPolygon.actual C v (sides C hB A m i hn lo hi) size
+    (Classification.B16CoreActual.central_eq_interior C hB) (outer_sides C hB A m i lo hi)
     C.centralBoundary t h
 
-end DiskCovering.N25.B16.Wheel.Pocket
+end DiskCovering.N25.Lower.B16.Wheel.Pocket

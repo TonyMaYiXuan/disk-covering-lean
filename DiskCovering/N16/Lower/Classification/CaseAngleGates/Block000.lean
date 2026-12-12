@@ -7,10 +7,10 @@ meta import DiskCovering.N16.Lower.Classification.CaseAngleSample
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification.CaseAngleGates.Block000
+namespace DiskCovering.N16.Lower.Classification.CaseAngleGates.Block000
 
-open DiskCovering.N16.Residual.Forest
-open DiskCovering.N16.Classification
+
+
 
 theorem checked : (actual34.take 6).all caseAngleCheck = true := by native_decide
-end DiskCovering.N16.Classification.CaseAngleGates.Block000
+end DiskCovering.N16.Lower.Classification.CaseAngleGates.Block000

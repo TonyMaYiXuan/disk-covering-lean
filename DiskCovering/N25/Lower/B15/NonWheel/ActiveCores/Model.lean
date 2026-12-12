@@ -7,54 +7,54 @@ public import DiskCovering.N25.Lower.B15.NonWheel.HubIndex
 /-! Reindex an actual core without changing its word, origin, ear or any
 physical adjacencies. Numerical evidence is checked on one canonical core.
 The relative frame is changed through a proved graph automorphism. -/
-namespace DiskCovering.N25.B15.NonWheel.ActiveCores
-open Classification NineExterior NineCore BoundaryPhase CentralPatchBoundary
+namespace DiskCovering.N25.Lower.B15.NonWheel.ActiveCores
+open DiskCovering.N25.Lower.Classification K9.Exterior.NineExterior K9.Core.NineCore DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 
 def asMap (p : Frame) : CyclicMap 9 := ⟨p.1,p.2⟩
 def base (k : Fin 97) : Core := ⟨k,(0,false)⟩
 
 theorem inverse_right (p : Frame) (v : Vertex) :
-    Frame.vertex p (Frame.vertex (Frame.inv p) v)=v := by
-  have hh : Frame.inv (Frame.inv p)=p := by
+    K9.Core.NineCore.Frame.vertex p (K9.Core.NineCore.Frame.vertex (K9.Core.NineCore.Frame.inv p) v)=v := by
+  have hh : K9.Core.NineCore.Frame.inv (K9.Core.NineCore.Frame.inv p)=p := by
     rcases p with ⟨j,r⟩
     cases r <;> apply Prod.ext
-    all_goals simp [Frame.inv]
+    all_goals simp [K9.Core.NineCore.Frame.inv]
     apply Fin.ext
     simp
     omega
   apply Fin.ext
-  have eqn := Frame.turn_inverse (Frame.inv p) v.val
+  have eqn := K9.Core.NineCore.Frame.turn_inverse (K9.Core.NineCore.Frame.inv p) v.val
   rw [hh] at eqn
   exact eqn
 
-theorem id_vertex (i : Vertex) : Frame.vertex (0,false) i=i := by
+theorem id_vertex (i : Vertex) : K9.Core.NineCore.Frame.vertex (0,false) i=i := by
   apply Fin.ext
   have := i.isLt
-  simp [Frame.vertex,Frame.turn]
+  simp [K9.Core.NineCore.Frame.vertex,K9.Core.NineCore.Frame.turn]
 
 theorem combine_center (m q : CyclicMap 9) (i : Vertex) :
-    Relabel.centerIndex (joinMap m q) i=
-      Relabel.centerIndex m (Frame.vertex (liftFrame q) i) := by
+    K9.Exterior.NineExterior.Relabel.centerIndex (joinMap m q) i=
+      K9.Exterior.NineExterior.Relabel.centerIndex m (K9.Core.NineCore.Frame.vertex (liftFrame q) i) := by
   rw [center_index]
   by_cases hi : i.val<9
   · let j : Shell := ⟨i.val,hi⟩
-    have lifted : Relabel.centerIndex q i=shellVertex (Relabel.rim q j) := by
-      simp only [Relabel.centerIndex,dite_eq_left hi,j]
+    have lifted : K9.Exterior.NineExterior.Relabel.centerIndex q i=shellVertex (K9.Exterior.NineExterior.Relabel.rim q j) := by
+      simp only [K9.Exterior.NineExterior.Relabel.centerIndex,dite_eq_left hi,j]
     rw [lifted]
-    have enough : (shellVertex (Relabel.rim q j)).val<9 := (Relabel.rim q j).isLt
-    conv_rhs => rw [Relabel.centerIndex,dite_eq_left enough]
-    simp only [Relabel.centerIndex,dite_eq_left hi,join_rim,shellVertex,Fin.val_mk,j]
-  · simp only [Relabel.centerIndex,dite_eq_right hi]
+    have enough : (shellVertex (K9.Exterior.NineExterior.Relabel.rim q j)).val<9 := (K9.Exterior.NineExterior.Relabel.rim q j).isLt
+    conv_rhs => rw [K9.Exterior.NineExterior.Relabel.centerIndex,dite_eq_left enough]
+    simp only [K9.Exterior.NineExterior.Relabel.centerIndex,dite_eq_left hi,join_rim,shellVertex,Fin.val_mk,j]
+  · simp only [K9.Exterior.NineExterior.Relabel.centerIndex,dite_eq_right hi]
 
 theorem SameEdges.faces {a b : Core} (same : ∀i j,a.edge i j ↔ b.edge i j) : a.faces=b.faces := by
-  simp only [Core.faces]
-  apply congrArg (Finset.image NineCore.faceVertices)
+  simp only [DiskCovering.N25.Lower.B15.NonWheel.Core.faces]
+  apply congrArg (Finset.image K9.Core.NineCore.faceVertices)
   apply Finset.filter_congr
   intro f _
   simp only [same]
 
 def FrameSym (k : Fin 97) (a : Frame) : Prop :=
-  (graph k).1.image (Frame.edge a)=(graph k).1 ∧ (graph k).2.image (Frame.turn a)=(graph k).2
+  (graph k).1.image (K9.Core.NineCore.Frame.edge a)=(graph k).1 ∧ (graph k).2.image (K9.Core.NineCore.Frame.turn a)=(graph k).2
 
 instance (k : Fin 97) (a : Frame) : Decidable (FrameSym k a) := by
   dsimp only [FrameSym]
@@ -64,47 +64,47 @@ theorem same_of_sym (k : Fin 97) (a f : Frame) (ok : FrameSym k a)
     (hm : (graph k).1⊆chordPool) (hn : (graph k).2⊆Finset.range 9) :
     ∀i j,(⟨k,composed a f⟩:Core).edge i j ↔ (⟨k,f⟩:Core).edge i j := by
   intro i j
-  have h := Frame.adj_iff a hm hn (Frame.vertex f i) (Frame.vertex f j)
+  have h := K9.Core.NineCore.Frame.adj_iff a hm hn (K9.Core.NineCore.Frame.vertex f i) (K9.Core.NineCore.Frame.vertex f j)
   rw [ok.1,ok.2] at h
-  simpa only [Core.edge,composed_vertex] using h
+  simpa only [DiskCovering.N25.Lower.B15.NonWheel.Core.edge,composed_vertex] using h
 
 noncomputable section
 variable {ρ : ℝ} {C : Prepared25 ρ} {D : Data C.center C.centralBlock}
-    {P : NineCore.Actual.Parameters C} {hB : C.boundary.count=15}
+    {P : K9.Core.NineCore.Actual.Parameters C} {hB : C.boundary.count=15}
 
 theorem source_base (s : Source C D P hB) :
-    Matches (FanBook.actualBook C D P hB (joinMap s.map (asMap (Frame.inv s.core.frame))) s.reversed)
+    Matches (K9.Exterior.NineExterior.FanBook.actualBook C D P hB (joinMap s.map (asMap (K9.Core.NineCore.Frame.inv s.core.frame))) s.reversed)
       (base s.core.number) := by
-  let q := asMap (Frame.inv s.core.frame)
+  let q := asMap (K9.Core.NineCore.Frame.inv s.core.frame)
   let m := joinMap s.map q
   have align (i : Vertex) :
-      (FanBook.actualBook C D P hB m s.reversed).site (inner i)=
-        (FanBook.actualBook C D P hB s.map s.reversed).site (inner (Frame.vertex (Frame.inv s.core.frame) i)) := by
-    have l := (SourceFaces.labels C D P hB m s.reversed).binding i
-    have r := (SourceFaces.labels C D P hB s.map s.reversed).binding (Frame.vertex (Frame.inv s.core.frame) i)
-    change _=NineCore.Actual.label C D P (Relabel.centerIndex m i) at l
-    change _=NineCore.Actual.label C D P (Relabel.centerIndex s.map (Frame.vertex (Frame.inv s.core.frame) i)) at r
+      (K9.Exterior.NineExterior.FanBook.actualBook C D P hB m s.reversed).site (inner i)=
+        (K9.Exterior.NineExterior.FanBook.actualBook C D P hB s.map s.reversed).site (inner (K9.Core.NineCore.Frame.vertex (K9.Core.NineCore.Frame.inv s.core.frame) i)) := by
+    have l := (DiskCovering.N25.Lower.B15.NonWheel.SourceFaces.labels C D P hB m s.reversed).binding i
+    have r := (DiskCovering.N25.Lower.B15.NonWheel.SourceFaces.labels C D P hB s.map s.reversed).binding (K9.Core.NineCore.Frame.vertex (K9.Core.NineCore.Frame.inv s.core.frame) i)
+    change _=K9.Core.NineCore.Actual.label C D P (K9.Exterior.NineExterior.Relabel.centerIndex m i) at l
+    change _=K9.Core.NineCore.Actual.label C D P (K9.Exterior.NineExterior.Relabel.centerIndex s.map (K9.Core.NineCore.Frame.vertex (K9.Core.NineCore.Frame.inv s.core.frame) i)) at r
     rw [l,r]
-    exact congrArg (NineCore.Actual.label C D P) (combine_center s.map q i)
+    exact congrArg (K9.Core.NineCore.Actual.label C D P) (combine_center s.map q i)
   intro i j
-  have h := s.matches (Frame.vertex (Frame.inv s.core.frame) i) (Frame.vertex (Frame.inv s.core.frame) j)
+  have h := s.matches (K9.Core.NineCore.Frame.vertex (K9.Core.NineCore.Frame.inv s.core.frame) i) (K9.Core.NineCore.Frame.vertex (K9.Core.NineCore.Frame.inv s.core.frame) j)
   rw [←align,←align] at h
-  simpa only [Core.edge,base,id_vertex,inverse_right,m,q] using h
+  simpa only [DiskCovering.N25.Lower.B15.NonWheel.Core.edge,base,id_vertex,inverse_right,m,q] using h
 
-theorem canonical_short (s : Source C D P hB) : Pocket.long (base s.core.number).faces=false :=
-  SourceFaces.short C D P hB _ s.reversed (source_base s)
+theorem canonical_short (s : Source C D P hB) : K9.Exterior.NineExterior.Pocket.long (base s.core.number).faces=false :=
+  DiskCovering.N25.Lower.B15.NonWheel.SourceFaces.short C D P hB _ s.reversed (source_base s)
 
 theorem canonical_nonwheel (s : Source C D P hB)
     (spokes : ∀i : Shell,(base s.core.number).edge 9 (shellVertex i)) : False := by
   apply s.nonWheel
   intro i
-  have h := spokes (Relabel.rim (asMap s.core.frame) i)
-  have j : Frame.vertex s.core.frame (shellVertex i)=shellVertex (Relabel.rim (asMap s.core.frame) i) := by
-    change Frame.vertex (liftFrame (asMap s.core.frame)) (shellVertex i)=_
+  have h := spokes (K9.Exterior.NineExterior.Relabel.rim (asMap s.core.frame) i)
+  have j : K9.Core.NineCore.Frame.vertex s.core.frame (shellVertex i)=shellVertex (K9.Exterior.NineExterior.Relabel.rim (asMap s.core.frame) i) := by
+    change K9.Core.NineCore.Frame.vertex (liftFrame (asMap s.core.frame)) (shellVertex i)=_
     rw [center_index]
-    simp [Relabel.centerIndex,shellVertex,i.isLt]
-  have z : Frame.vertex s.core.frame 9=9 := by apply Fin.ext; simp [Frame.vertex,Frame.turn]
-  simpa only [Core.edge,base,id_vertex,j,z] using h
+    simp [K9.Exterior.NineExterior.Relabel.centerIndex,shellVertex,i.isLt]
+  have z : K9.Core.NineCore.Frame.vertex s.core.frame 9=9 := by apply Fin.ext; simp [K9.Core.NineCore.Frame.vertex,K9.Core.NineCore.Frame.turn]
+  simpa only [DiskCovering.N25.Lower.B15.NonWheel.Core.edge,base,id_vertex,j,z] using h
 
 def sourceWith (s : Source C D P hB) (t : Core) (same : ∀i j,t.edge i j ↔ s.core.edge i j) :
     Source C D P hB where
@@ -116,7 +116,7 @@ def sourceWith (s : Source C D P hB) (t : Core) (same : ∀i j,t.edge i j ↔ s.
   book := s.book
   «matches» := fun i j=>(same i j).trans (s.matches i j)
   feasible := ⟨s.feasible.word,fun f hf=>s.feasible.shared f ((SameEdges.faces same) ▸ hf)⟩
-  compatible := by simpa only [Core.compatible,same] using s.compatible
+  compatible := by simpa only [DiskCovering.N25.Lower.B15.NonWheel.Core.compatible,same] using s.compatible
   short := by rw [SameEdges.faces same]; exact s.short
   nonWheel := fun full=>s.nonWheel (fun i=>(same _ _).mp (full i))
 
@@ -129,7 +129,7 @@ inductive Rule where
 def slot (f : Frame) := 2*f.1.val+if f.2 then 1 else 0
 
 def check (table : Fin 462 → Core) (k : Fin 97) : Rule → Bool
-  | .pocket s n => decide (n∈([4,5,6,7]:List Nat)) && Pocket.folds (base k).faces s 0 n 6
+  | .pocket s n => decide (n∈([4,5,6,7]:List Nat)) && K9.Exterior.NineExterior.Pocket.folds (base k).faces s 0 n 6
   | .wheel => (List.finRange 9).all fun i=>decide ((base k).edge 9 (shellVertex i))
   | .active acts entries =>
       decide ((graph k).1⊆chordPool ∧ (graph k).2⊆Finset.range 9) &&
@@ -146,7 +146,7 @@ theorem descend (table : Fin 462 → Core) (s : Source C D P hB) (r : Rule)
   cases r with
   | pocket u n =>
     obtain ⟨inside,fold⟩ := Bool.and_eq_true_iff.mp ok
-    have found : Pocket.long (base s.core.number).faces=true :=
+    have found : K9.Exterior.NineExterior.Pocket.long (base s.core.number).faces=true :=
       List.any_eq_true.mpr ⟨u,List.mem_finRange _,List.any_eq_true.mpr ⟨n,of_decide_eq_true inside,fold⟩⟩
     rw [canonical_short s] at found
     contradiction
@@ -167,8 +167,8 @@ theorem descend (table : Fin 462 → Core) (s : Source C D P hB) (r : Rule)
     have e : ∀i j,(table z.1).edge i j ↔ s.core.edge i j := by
       intro i j
       have h := same_of_sym s.core.number (acts[z.2]'(q.1)) f hh w.1 w.2 i j
-      simpa only [Core.edge,q.2.1,q.2.2,act,f] using h
+      simpa only [DiskCovering.N25.Lower.B15.NonWheel.Core.edge,q.2.1,q.2.2,act,f] using h
     exact ⟨z.1,sourceWith s (table z.1) e,rfl,rfl,rfl⟩
 
 end
-end DiskCovering.N25.B15.NonWheel.ActiveCores
+end DiskCovering.N25.Lower.B15.NonWheel.ActiveCores

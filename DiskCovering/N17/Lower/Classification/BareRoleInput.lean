@@ -11,7 +11,8 @@ the exact certificate input SHA-256 4df6ff1d74ac1b6b12471f5759f8abd2ac4d047c829c
 the exact certificate input SHA-256 710d46cec51e60513a07374159dc05f7aad7e87ffa00a14c879ef7f94496fe02
 -/
 
-namespace DiskCovering.N17.Classification.BareRoles
+namespace DiskCovering.N17.Lower.Classification.BareRoles
+open Geometry.Basic (length)
 
 set_option maxRecDepth 100000
 
@@ -448,4 +449,4 @@ theorem b11_word_count : b11Words.length=102 := by native_decide
 theorem b13_word_count : b13Words.length=12 := by native_decide
 theorem domain_count : domain.length=420 := by native_decide
 
-end DiskCovering.N17.Classification.BareRoles
+end DiskCovering.N17.Lower.Classification.BareRoles

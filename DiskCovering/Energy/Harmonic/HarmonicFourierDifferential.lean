@@ -10,7 +10,9 @@ public import DiskCovering.Energy.Harmonic.TargetVarianceDifferential
 arbitrary affine angle path. The matrix is fixed; only its unit-circle
 boundary arguments move. -/
 
-namespace DiskCovering.HarmonicFourier
+namespace DiskCovering.Energy.Harmonic.HarmonicFourier
+open DiskCovering.Energy.Graph (divergence weightedForce)
+open Geometry.Basic (dot)
 open scoped BigOperators
 noncomputable section
 variable {I V : Type*} [Fintype I]
@@ -22,8 +24,8 @@ def velocity (T : V → I → ℝ) (θ h : I → ℝ) (v : V) : Point :=
 theorem realization_line_deriv_x (T : V → I → ℝ) (θ h : I → ℝ)
     (t : ℝ) (v : V) :
     HasDerivAt
-      (fun s => (realization T (CosinePolynomial.line θ h s) v).1)
-      (velocity T (CosinePolynomial.line θ h t) h v).1 t := by
+      (fun s => (realization T (Analytic.CosinePolynomial.line θ h s) v).1)
+      (velocity T (Analytic.CosinePolynomial.line θ h t) h v).1 t := by
   have hd (j : I) : HasDerivAt (fun s : ℝ => θ j+s*h j) (h j) t := by
     simpa using ((hasDerivAt_id t).mul_const (h j)).const_add (θ j)
   convert HasDerivAt.fun_sum (fun j (_ : j ∈ (Finset.univ : Finset I)) =>
@@ -33,8 +35,8 @@ theorem realization_line_deriv_x (T : V → I → ℝ) (θ h : I → ℝ)
 theorem realization_line_deriv_y (T : V → I → ℝ) (θ h : I → ℝ)
     (t : ℝ) (v : V) :
     HasDerivAt
-      (fun s => (realization T (CosinePolynomial.line θ h s) v).2)
-      (velocity T (CosinePolynomial.line θ h t) h v).2 t := by
+      (fun s => (realization T (Analytic.CosinePolynomial.line θ h s) v).2)
+      (velocity T (Analytic.CosinePolynomial.line θ h t) h v).2 t := by
   have hd (j : I) : HasDerivAt (fun s : ℝ => θ j+s*h j) (h j) t := by
     simpa using ((hasDerivAt_id t).mul_const (h j)).const_add (θ j)
   convert HasDerivAt.fun_sum (fun j (_ : j ∈ (Finset.univ : Finset I)) =>
@@ -44,22 +46,22 @@ theorem realization_line_deriv_y (T : V → I → ℝ) (θ h : I → ℝ)
 theorem realization_line_zero_deriv_x (T : V → I → ℝ) (θ h : I → ℝ)
     (v : V) :
     HasDerivAt
-      (fun s => (realization T (CosinePolynomial.line θ h s) v).1)
+      (fun s => (realization T (Analytic.CosinePolynomial.line θ h s) v).1)
       (velocity T θ h v).1 0 := by
-  simpa only [CosinePolynomial.line_zero] using realization_line_deriv_x T θ h 0 v
+  simpa only [Analytic.CosinePolynomial.line_zero] using realization_line_deriv_x T θ h 0 v
 
 theorem realization_line_zero_deriv_y (T : V → I → ℝ) (θ h : I → ℝ)
     (v : V) :
     HasDerivAt
-      (fun s => (realization T (CosinePolynomial.line θ h s) v).2)
+      (fun s => (realization T (Analytic.CosinePolynomial.line θ h s) v).2)
       (velocity T θ h v).2 0 := by
-  simpa only [CosinePolynomial.line_zero] using realization_line_deriv_y T θ h 0 v
+  simpa only [Analytic.CosinePolynomial.line_zero] using realization_line_deriv_y T θ h 0 v
 
 theorem fullResponse_anchor_velocity {a f : ℕ}
     (T : Fin f → Fin a → ℝ) (θ h : Fin a → ℝ) (i : Fin a) :
-    velocity (DirichletResponse.fullResponse T) θ h (Fin.castAdd f i)=
+    velocity (DiskCovering.Energy.Harmonic.DirichletResponse.fullResponse T) θ h (Fin.castAdd f i)=
       (h i*(-Real.sin (θ i)),h i*Real.cos (θ i)) := by
-  simp [velocity,DirichletResponse.fullResponse,mul_comm]
+  simp [velocity,DiskCovering.Energy.Harmonic.DirichletResponse.fullResponse,mul_comm]
 
 /-- Tangency is exactly the scalar determinant condition for a radial
 force, in the point-coordinate convention used by the graph theories. -/
@@ -81,14 +83,14 @@ theorem targetVariance_line_zero_deriv
       (divergence (fun e => (edges e).1) (fun e => (edges e).2)
         (weightedForce edges w (realization T θ)) v) (velocity T θ h v)=0) :
     HasDerivAt
-      (fun s => targetVarianceGap edges w (realization T (CosinePolynomial.line θ h s)) r c)
+      (fun s => targetVarianceGap edges w (realization T (Analytic.CosinePolynomial.line θ h s)) r c)
       0 0 := by
   apply targetVarianceGap_deriv_of_contacts_zero edges w
-    (fun s => realization T (CosinePolynomial.line θ h s)) (velocity T θ h) 0 r c
+    (fun s => realization T (Analytic.CosinePolynomial.line θ h s)) (velocity T θ h) 0 r c
   · exact realization_line_zero_deriv_x T θ h
   · exact realization_line_zero_deriv_y T θ h
-  · simpa only [CosinePolynomial.line_zero] using hcontact
-  · simpa only [CosinePolynomial.line_zero] using hwork
+  · simpa only [Analytic.CosinePolynomial.line_zero] using hcontact
+  · simpa only [Analytic.CosinePolynomial.line_zero] using hwork
 
 end
-end DiskCovering.HarmonicFourier
+end DiskCovering.Energy.Harmonic.HarmonicFourier

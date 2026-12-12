@@ -5,7 +5,7 @@ meta import DiskCovering.N26.Lower.B16.K9.Stars.Tangents
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineStars
+namespace DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars
 
 def tariff : Fin 11 → Tariff := ![
   ⟨0/20,0/100000000000000,0/100000000000000,100000000000000/100000000000000,0,4694002⟩,
@@ -28,4 +28,4 @@ attribute [irreducible] tariff
 
 theorem tariff_ok (k : Fin 11) : (tariff k).ok=true := List.all_eq_true.mp all_tariffs k (List.mem_finRange k)
 
-end DiskCovering.N26.Residual.B16NineStars
+end DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars

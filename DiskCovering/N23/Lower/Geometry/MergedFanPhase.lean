@@ -10,23 +10,25 @@ public import DiskCovering.Energy.SupportCapacity.SupportCircleCapacity
 radii. Its phase lower bound follows from the half-angle chord identity
 and the original common-owner disk; no two independent normal maxima
 are substituted for the signed merged path. -/
-namespace DiskCovering.N23.Geometry.MergedFanPhase
+namespace DiskCovering.N23.Lower.Geometry.MergedFanPhase
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 theorem mean_phase_sine {A B : Point} {t : ℝ} (ht : 0 ≤ t)
     (hproduct : U^2*t^2 ≤ length A*length B)
     (hchord : edgeLength A B ≤ 4*U) :
     t*Real.sin (Real.pi*viewShare A B)/2 ≤
-      Real.sin (Real.pi*NNGeometry.mergedPhase U A B) := by
+      Real.sin (Real.pi*DiskCovering.N23.Lower.Geometry.NNGeometry.mergedPhase U A B) := by
   let θ := Real.pi*viewShare A B
-  have hangle : 2*θ = VectorAngle.angle A B := by
+  have hangle : 2*θ = DiskCovering.Geometry.Basic.VectorAngle.angle A B := by
     unfold θ viewShare
     field_simp [Real.pi_ne_zero]
   have hv : viewShare A B ∈ Set.Icc (0 : ℝ) (1/2) := by
     unfold viewShare
-    have h := VectorAngle.angle_mem_Icc A B
+    have h := DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc A B
     constructor
     · exact div_nonneg h.1 (by positivity)
     · apply (div_le_iff₀ (by positivity : 0 < 2*Real.pi)).mpr
@@ -34,7 +36,7 @@ theorem mean_phase_sine {A B : Point} {t : ℝ} (ht : 0 ≤ t)
   have hsin : 0 ≤ Real.sin θ := Real.sin_nonneg_of_nonneg_of_le_pi
     (mul_nonneg Real.pi_pos.le hv.1)
     (by dsimp only [θ]; nlinarith only [hv.2,Real.pi_pos])
-  have hc := EarChordDistance.chord_square A B
+  have hc := DiskCovering.N23.Lower.Geometry.EarChordDistance.chord_square A B
   have htcos := Real.cos_two_mul θ
   have hcircle := Real.sin_sq_add_cos_sq θ
   have hid : (edgeLength A B)^2 = (length A-length B)^2+
@@ -48,9 +50,9 @@ theorem mean_phase_sine {A B : Point} {t : ℝ} (ht : 0 ≤ t)
   have hl : 2*U*t*Real.sin θ ≤ edgeLength A B :=
     (sq_le_sq₀ (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) U_pos.le) ht) hsin)
       (length_nonneg _)).mp hsquare
-  have hphase := NNGeometry.phase_sine (mul_pos (by norm_num : (0 : ℝ) < 2) U_pos)
+  have hphase := DiskCovering.N23.Lower.Geometry.NNGeometry.phase_sine (mul_pos (by norm_num : (0 : ℝ) < 2) U_pos)
     (show edgeLength A B ≤ 2*(2*U) by linarith only [hchord])
-  change Real.sin (Real.pi*NNGeometry.mergedPhase U A B) =
+  change Real.sin (Real.pi*DiskCovering.N23.Lower.Geometry.NNGeometry.mergedPhase U A B) =
     edgeLength A B/(2*(2*U)) at hphase
   rw [hphase]
   apply (le_div_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 2) (mul_pos (by norm_num : (0 : ℝ) < 2) U_pos))).mpr
@@ -81,15 +83,15 @@ theorem actual_ratio {O A B : Point} {q t V : ℝ}
     (hO : 3*U ≤ length O)
     (hA : sqDist O A ≤ (2*U)^2) (hB : sqDist O B ≤ (2*U)^2)
     (hproduct : U^2*t^2 ≤ length A*length B) :
-    q*viewShare A B ≤ 2*NNGeometry.mergedPhase U A B := by
+    q*viewShare A B ≤ 2*DiskCovering.N23.Lower.Geometry.NNGeometry.mergedPhase U A B := by
   have ht : 0 ≤ t := hq.trans hqt
   have hchord := edgeLength_le_of_common_disk (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) U_pos.le) hA hB
   have hv : viewShare A B ∈ Set.Icc (0 : ℝ) V :=
-    ⟨div_nonneg (VectorAngle.angle_mem_Icc A B).1 (by positivity),
+    ⟨div_nonneg (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc A B).1 (by positivity),
       common_owner_view hO hA hB ⟨hV.1.le,by linarith only [hV.2]⟩ hviewGate⟩
-  exact NormalFanPhase.window_radius_ratio hq hqt hV hgate hv
-    (NNGeometry.phase_mem (mul_pos (by norm_num : (0 : ℝ) < 2) U_pos) A B)
+  exact DiskCovering.N23.Lower.Geometry.NormalFanPhase.window_radius_ratio hq hqt hV hgate hv
+    (DiskCovering.N23.Lower.Geometry.NNGeometry.phase_mem (mul_pos (by norm_num : (0 : ℝ) < 2) U_pos) A B)
     (mean_phase_sine ht hproduct (by linarith only [hchord]))
 
 end
-end DiskCovering.N23.Geometry.MergedFanPhase
+end DiskCovering.N23.Lower.Geometry.MergedFanPhase

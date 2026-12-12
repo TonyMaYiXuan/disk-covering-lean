@@ -4,8 +4,11 @@ public import DiskCovering.N24.Lower.B15.Rings.StrideFans
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.StrideGeometry
-open B14 OwnerFan Circle UnitDiskVoronoi SignedAngle ActualClock FiniteDirectedCycles Minimality.B13OwnerArea
+namespace DiskCovering.N24.Lower.B15.Rings.StrideGeometry
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.Circle DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.Basic.SignedAngle DiskCovering.N24.Lower.B15.Rings.ActualClock DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.B13OwnerArea
 open scoped Classical BigOperators
 noncomputable section
 
@@ -52,12 +55,12 @@ def eight (w : Word) (pos : ∀ j,0<w j) : Ports w 8 where
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) (H : ActualLayer D C) (a : Action)
 theorem guard_numbers (hr : R≤comparisonRadius) (hb : D.B=15) :
     let W:=width D C H a
-    ((SupportCircle.used D C.rim).card=7 → ∃ z : Fin 8,∀ j,W j=0 ↔ j=z) ∧
-    ((SupportCircle.used D C.rim).card=8 → ∀ j,0<W j) := by
+    ((B14.SupportCircle.used D C.rim).card=7 → ∃ z : Fin 8,∀ j,W j=0 ↔ j=z) ∧
+    ((B14.SupportCircle.used D C.rim).card=8 → ∀ j,0<W j) := by
   let S:=Finset.univ.filter (fun j : Fin 8=>len D C H a j=0)
   let p:=(List.finRange 8).filter (fun j=>0<len D C H a j)
-  have pcard:=Admissible.active_count D C H a hr hb
-  have card : S.card+(SupportCircle.used D C.rim).card=8 := by
+  have pcard:=DiskCovering.N24.Lower.B15.Rings.Admissible.active_count D C H a hr hb
+  have card : S.card+(B14.SupportCircle.used D C.rim).card=8 := by
     have q : Finset.univ.filter (fun j : Fin 8=>¬len D C H a j=0)=p.toFinset := by
       ext v;simp [p,Nat.pos_iff_ne_zero]
     have all:=Finset.card_filter_add_card_filter_not (s:=Finset.univ) (fun j : Fin 8=>len D C H a j=0)
@@ -67,15 +70,15 @@ theorem guard_numbers (hr : R≤comparisonRadius) (hb : D.B=15) :
     let s:=order D C H a j
     constructor
     · intro zero
-      have q:=NoAttachment.run_forward D (guard D C (VoronoiAnnulusLink.previous C.rim s)) (guard D C s)
-      change Footprint.run D _ (width D C H a j)=_ at q
+      have q:=B14.NoAttachment.run_forward D (guard D C (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim s)) (guard D C s)
+      change B14.Footprint.run D _ (width D C H a j)=_ at q
       rw [zero] at q
-      have L:=(ZeroFans.zero_degree D C s q).1
+      have L:=(DiskCovering.N24.Lower.B15.ZeroFans.zero_degree D C s q).1
       change (star D C s).length-3=0;omega
     · intro zero
-      have q:=Admissible.equal_guards D C (s:=s) zero
-      change FiniteCyclicWindow.forward (guard D C (VoronoiAnnulusLink.previous C.rim s)) (guard D C s)=0
-      rw [q];simp [FiniteCyclicWindow.forward]
+      have q:=DiskCovering.N24.Lower.B15.Rings.Admissible.equal_guards D C (s:=s) zero
+      change DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward (guard D C (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim s)) (guard D C s)=0
+      rw [q];simp [DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward]
   constructor
   · intro seven
     obtain ⟨z,eq⟩:=Finset.card_eq_one.mp (show S.card=1 by omega)
@@ -97,12 +100,12 @@ theorem original_guard (hr : R≤comparisonRadius) (hb : D.B=15) (j : Fin 8) :
     anchor D C H a P (P.label j)=finish D C H a j := by
   rcases P.support j with eq|⟨zero,next⟩
   · exact congrArg (finish D C H a) eq
-  · have joined:=ActualClock.joins D C H hb a hr (P.host (P.label j))
+  · have joined:=DiskCovering.N24.Lower.B15.Rings.ActualClock.joins D C H hb a hr (P.host (P.label j))
     rw [next] at joined
     exact joined.trans (zero_ends D C H a hr hb j zero).1
 
 theorem guard_set (hr : R≤comparisonRadius) (hb : D.B=15) :
-    Finset.univ.image (anchor D C H a P)=SupportCircle.used D C.rim := by
+    Finset.univ.image (anchor D C H a P)=B14.SupportCircle.used D C.rim := by
   rw [←nodup_guard_set D C H a hr hb]
   ext v
   simp only [Finset.mem_image,Finset.mem_univ,true_and]
@@ -111,13 +114,13 @@ theorem guard_set (hr : R≤comparisonRadius) (hb : D.B=15) :
 theorem start_next (hr : R≤comparisonRadius) (hb : D.B=15) (i : Fin K) :
     anchor D C H a P i=start D C H a (P.host (finRotate K i)) := by
   let h:=P.host i
-  have A:=ActualClock.joins D C H hb a hr h
+  have A:=DiskCovering.N24.Lower.B15.Rings.ActualClock.joins D C H hb a hr h
   rcases P.successor i with single|⟨zero,after⟩
   · change finish D C H a h = start D C H a (finRotate 8 h) at A
     rw [single] at A
     exact A
   · have Z := (zero_ends D C H a hr hb (finRotate 8 h) zero).1
-    have B := ActualClock.joins D C H hb a hr (finRotate 8 h)
+    have B := DiskCovering.N24.Lower.B15.Rings.ActualClock.joins D C H hb a hr (finRotate 8 h)
     change finish D C H a (finRotate 8 h) = start D C H a (finRotate 8 (finRotate 8 h)) at B
     rw [after] at B
     exact A.trans (Z.trans B)
@@ -149,14 +152,14 @@ structure Physical : Prop where
     (∀ j,gain D C H a P j=cap (stride D C H a P j)-excess (fun k=>cap (stride D C H a P k))*x j) ∧
     ∀ j,phasePrefix (gain D C H a P) j=∑ h,x h*vertex (fun i=>cap (stride D C H a P i)) h j
 
-theorem physical (hr : R≤comparisonRadius) (hb : D.B=15) (count : (SupportCircle.used D C.rim).card=K)
+theorem physical (hr : R≤comparisonRadius) (hb : D.B=15) (count : (B14.SupportCircle.used D C.rim).card=K)
     (pos : 0<K) : Physical D C H a P := by
   have E:=guard_set D C H a P hr hb
   have size : (Finset.univ.image (anchor D C H a P)).card=(Finset.univ : Finset (Fin K)).card := by
     rw [E,count,Finset.card_univ,Fintype.card_fin]
   have inj : Function.Injective (anchor D C H a P) :=
     fun _ _ e=>(Finset.card_image_iff.mp size) (Finset.mem_univ _) (Finset.mem_univ _) e
-  have resp:=responsibility D (D.rho_lt.le.trans hr) (SupportCircle.used D C.rim)
+  have resp:=responsibility D (D.rho_lt.le.trans hr) (B14.SupportCircle.used D C.rim)
   have owners : (D.B : ℝ) = 15 := by exact_mod_cast hb
   rw [owners, count, ← E, Finset.sum_image (fun _ _ _ _ h => inj h)] at resp
   have ends (i : Fin K):=start_next D C H a P hr hb i
@@ -173,4 +176,4 @@ theorem physical (hr : R≤comparisonRadius) (hb : D.B=15) (count : (SupportCirc
     exact (bounds i).2.2
 
 end
-end DiskCovering.N24.B15.Rings.StrideGeometry
+end DiskCovering.N24.Lower.B15.Rings.StrideGeometry

@@ -10,9 +10,10 @@ meta import DiskCovering.N27.Lower.Classification.SupportWordBounds
 Prefix sums recover the SAME physical support owners. The explicit shell
 reflection maps an edge i to t-i and a vertex i to t-i+1, so its OII faces
 use the original endpoints instead of silently shifting one incidence. -/
-namespace DiskCovering.N27.Classification.SupportWordEncoding
+namespace DiskCovering.N27.Lower.Classification.SupportWordEncoding
+open DiskCovering.Geometry.Basic (length)
 
-open SupportRunOrder UnitDiskVoronoi CentralPatchBoundary CentralBarrier
+open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralBarrier
 open scoped BigOperators
 section
 set_option maxHeartbeats 0
@@ -87,7 +88,7 @@ theorem prefix_lift {s : Fin n → Fin m} (L : CyclicLift s) (j : Fin (n+1)) :
       have hprev : «prefix» L.increment t = L.value i.castSucc := ih (by omega)
       rw [hprev] at hstep
       have hmono := L.step_monotone i
-      dsimp only [CyclicLift.increment] at hstep
+      dsimp only [SupportRunOrder.CyclicLift.increment] at hstep
       change «prefix» L.increment (t+1) = L.value i.succ
       omega
   exact aux j.val (by have := j.isLt; omega)
@@ -109,8 +110,8 @@ def ownerMap {B : ℕ} (base : Fin B) (reverse : Bool) (i : Fin B) : Fin B :=
     Nat.mod_lt _ (by have := base.isLt; omega)⟩
 
 def ownerInverse {B : ℕ} (base : Fin B) (reverse : Bool) (i : Fin B) : Fin B :=
-  ⟨(if reverse then ShellArcData.position i base else ShellArcData.position base i),
-    by cases reverse <;> exact SupportRunOrder.position_lt _ _⟩
+  ⟨(if reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position i base else DiskCovering.N27.Lower.Classification.ShellArcData.position base i),
+    by cases reverse <;> exact DiskCovering.N27.Lower.Classification.SupportRunOrder.position_lt _ _⟩
 
 def ownerFrameCheck : Bool := decide
   (∀ B : Fin 19, ∀ base i : Fin B.val, ∀ reverse : Bool,
@@ -136,9 +137,9 @@ theorem prefix_recovers_support {s : Fin n → Fin m} (hm : m ≤ 18)
   exact (ownerEquiv hm (s 0) L.reverse).apply_symm_apply (s i)
 
 theorem wordSupport_counts {s : Fin n → Fin m} (hm : m ≤ 18) (L : CyclicLift s) :
-    (SupportAccounting.used (wordSupport L)).card = (SupportAccounting.used s).card ∧
-      (SupportAccounting.repeated (wordSupport L)).card = (SupportAccounting.repeated s).card := by
-  have h := SupportPatternBounds.counts_equiv (wordSupport L) (ownerEquiv hm (s 0) L.reverse)
+    (DiskCovering.N27.Lower.Classification.SupportAccounting.used (wordSupport L)).card = (DiskCovering.N27.Lower.Classification.SupportAccounting.used s).card ∧
+      (DiskCovering.N27.Lower.Classification.SupportAccounting.repeated (wordSupport L)).card = (DiskCovering.N27.Lower.Classification.SupportAccounting.repeated s).card := by
+  have h := DiskCovering.N27.Lower.Classification.SupportPatternBounds.counts_equiv (wordSupport L) (ownerEquiv hm (s 0) L.reverse)
   have he : (fun i => ownerEquiv hm (s 0) L.reverse (wordSupport L i)) = s :=
     funext (prefix_recovers_support hm L)
   rw [he] at h
@@ -257,7 +258,7 @@ theorem framed_oii (shift : Fin D.size) (reverse : Bool)
         D.vertex (shellVertex shift reverse (finRotate D.size i)),
         C.ownerCycle.owner (ownerFrame (sourceSupport i))} := by
   rw [hbind,C.supportCycleIndex_label,D.outside_vertices]
-  rcases shellFrame_endpoints (ShellChordFilling.shell_size_le_twelve C D)
+  rcases shellFrame_endpoints (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C D)
       D.size_ge_three shift i reverse with h | h
   · rw [h.1,h.2]
   · rw [h.1,h.2]
@@ -266,17 +267,17 @@ theorem framed_oii (shift : Fin D.size) (reverse : Bool)
     tauto
 
 theorem actual_word_in_complete_compositions
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block) :
     ∃ L : ActualSupportLift C D,
       List.ofFn L.increment ∈ compositions (C.ownerCycle.count-12) D.size C.ownerCycle.count ∧
       (∀ i, ownerEquiv (by rw [C.ownerCycle_count]; exact C.owners_range.2)
         (C.supportCycleIndex D 0) L.reverse (wordSupport L i) = C.supportCycleIndex D i) ∧
       (∀ i, L.increment i+L.increment (finRotate D.size i) ≤ C.ownerCycle.count-10) ∧
-      SupportPatternBounds.Allowed C.owners.card D.size
-        (SupportAccounting.used (C.supportCycleIndex D)).card
-        (SupportAccounting.repeated (C.supportCycleIndex D)).card := by
-  obtain ⟨L,_,hcap,hpair,hpattern⟩ := SupportWordBounds.actual_word_constraints C D hp hdeep
+      DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed C.owners.card D.size
+        (DiskCovering.N27.Lower.Classification.SupportAccounting.used (C.supportCycleIndex D)).card
+        (DiskCovering.N27.Lower.Classification.SupportAccounting.repeated (C.supportCycleIndex D)).card := by
+  obtain ⟨L,_,hcap,hpair,hpattern⟩ := DiskCovering.N27.Lower.Classification.SupportWordBounds.actual_word_constraints C D hp hdeep
   exact ⟨L,increment_word_mem_compositions L _ hcap,
     prefix_recovers_support (by rw [C.ownerCycle_count]; exact C.owners_range.2) L,hpair,hpattern⟩
 
@@ -289,5 +290,5 @@ end Actual
 
 
 end
-end DiskCovering.N27.Classification.SupportWordEncoding
+end DiskCovering.N27.Lower.Classification.SupportWordEncoding
 

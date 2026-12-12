@@ -4,10 +4,13 @@ public import DiskCovering.N26.Lower.B16.K9.Support
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open B16Uniform.Census Classification Classification.ActualCentral Candidate Candidate.Response
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+open Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Candidate Candidate.Response
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 
 def shellEdge (c : Nat) (i j : Shell) : Bool :=
@@ -16,8 +19,8 @@ def shellEdge (c : Nat) (i j : Shell) : Bool :=
 def edgeFaces (i j : Shell) : Finset Face :=
   Finset.univ.filter fun f => shellLabel i∈triple f ∧ shellLabel j∈triple f
 
-def edgeMasks : FiniteTable.FiniteMatrix Nat 9 9 :=
-  FiniteTable.materialize fun i j => code (edgeFaces i j)
+def edgeMasks : DiskCovering.Exact.Certificate.FiniteTable.FiniteMatrix Nat 9 9 :=
+  DiskCovering.Exact.Certificate.FiniteTable.materialize fun i j => code (edgeFaces i j)
 
 def shellEdgeByMask (c : Nat) (i j : Shell) : Bool :=
   decide ((c &&& edgeMasks.get i j)≠0)
@@ -26,7 +29,7 @@ def shellEdgeByMask (c : Nat) (i j : Shell) : Bool :=
 @[csimp] theorem shellEdge_eq_byMask : shellEdge=shellEdgeByMask := by
   funext c i j
   apply Bool.eq_iff_iff.mpr
-  simp only [shellEdgeByMask,edgeMasks,FiniteTable.materialize_get,decide_eq_true_eq]
+  simp only [shellEdgeByMask,edgeMasks,DiskCovering.Exact.Certificate.FiniteTable.materialize_get,decide_eq_true_eq]
   constructor
   · intro found zero
     obtain ⟨f,_,yes⟩ := List.any_eq_true.mp found
@@ -41,7 +44,7 @@ def shellEdgeByMask (c : Nat) (i j : Shell) : Bool :=
     obtain ⟨left,right⟩ := Bool.and_eq_true_iff.mp (show
         (c.testBit k && (code (edgeFaces i j)).testBit k)=true by
       simpa only [Nat.testBit_and] using both)
-    obtain ⟨f,inside,bit⟩ := (Exact.FiniteBitset.testBit_fold_lor (edgeFaces i j) (fun f => 2^f.val) k).mp right
+    obtain ⟨f,inside,bit⟩ := (DiskCovering.Exact.Certificate.FiniteBitset.testBit_fold_lor (edgeFaces i j) (fun f => 2^f.val) k).mp right
     have fk : f.val=k := of_decide_eq_true (by simpa only [Nat.testBit_two_pow] using bit)
     exact List.any_eq_true.mpr ⟨f,List.mem_finRange _,Bool.and_eq_true_iff.mpr
       ⟨fk.symm ▸ left,decide_eq_true (Finset.mem_filter.mp inside).2⟩⟩
@@ -68,7 +71,7 @@ theorem adjacent_of_code {i j : Shell} (ne : i≠j) (h : shellEdge (code (actual
   obtain ⟨left,right⟩ := of_decide_eq_true hv
   have hh := (Finset.mem_filter.mp ((bit_faces _ _).mp bit)).2
   let t : D.Face := ⟨(triple f).image (label A s9),(Finset.mem_filter.mp hh).1⟩
-  apply VoronoiFourStar.face_edge D.normalizedCover t ((embedding A s9).ne ne)
+  apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover t ((embedding A s9).ne ne)
   · change physicalSite A s9 i∈(triple f).image (label A s9)
     rw [← show label A s9 (shellLabel i)=physicalSite A s9 i from at_shell A s9 i]
     exact Finset.mem_image_of_mem _ left
@@ -86,11 +89,11 @@ private theorem shared_chord (hb : D.B=16) (full : originalBlock A.root=interior
   have guard (v : Shell) (hv : a∈guards (position A s9 hb) v) :
       VoronoiAdjacent D.center z (physicalSite A s9 v) := by
     obtain ⟨f,fu,fs⟩ := endpoint A s9 hb v hv
-    exact VoronoiFourStar.face_edge D.normalizedCover f (fun eq =>
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover f (fun eq =>
       mem_interiorSites.mp (ii_mem A s9 v) (eq ▸ owner)) fu fs
   obtain ⟨fj,pt,sj,so⟩ := guard j hj
   let face := ({z,physicalSite A s9 i,physicalSite A s9 j}:Finset (Fin D.m))
-  let f : D.Face := ⟨face,VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
+  let f : D.Face := ⟨face,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
     D.normalizedCover D.prepared.private_points (guard i hi) near ⟨fj.symm,pt,so,sj⟩⟩
   have hz : z∈f.val := by simp [f,face]
   have fi : physicalSite A s9 i∈f.val := by simp [f,face]
@@ -106,7 +109,7 @@ private theorem shared_chord (hb : D.B=16) (full : originalBlock A.root=interior
     have first : A.rim.vertex t=physicalSite A s9 u := by simp [physicalSite,u]
     have second : A.rim.vertex (finRotate A.rim.size t)=physicalSite A s9 (finRotate 9 u) := by
       have step : Fin.cast s9.symm (finRotate 9 u) = finRotate A.rim.size (Fin.cast s9.symm u) :=
-        FiniteCyclicRecurrence.finCongr_rotate s9.symm u
+        DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate s9.symm u
       have back : Fin.cast s9.symm u=t := Fin.ext rfl
       rw [physicalSite,step,back]
     rw [first,second] at ix jx
@@ -121,7 +124,7 @@ and are valid in every cap configuration of the same diagram. -/
 theorem actual_screen (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).card=10) (cap : R≤workingUpper) :
     acceptable (position A s9 hb) (code (actualFaces A s9)) := by
   have full : originalBlock A.root=interiorSites D.center := by
-    have budget := D.boundary_add_interior
+    have budget := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at budget
     exact Finset.eq_of_subset_of_card_le (originalBlock_subset A.root) (by omega)
   refine ⟨fun i a ha b hb' => same_shell_cut A s9 hb cap i a b ha hb',?_⟩
@@ -131,4 +134,4 @@ theorem actual_screen (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).
     fun a ha hb' => shared_chord A s9 hb full ne a ha hb' ij⟩
 
 end
-end DiskCovering.N26.Residual.B16Nine
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine

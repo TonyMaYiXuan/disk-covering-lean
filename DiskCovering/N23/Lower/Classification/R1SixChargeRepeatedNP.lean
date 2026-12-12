@@ -12,9 +12,10 @@ comes from the original zero-fan topology. The original spoke cycle is
 then either P,P,N,N or P,N,P,N; both exact five-owner prices are consumed.
 No choice of an adjacency pattern or of a mate remains as a hypothesis.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity Geometry.EarJointEnvelope
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -29,8 +30,8 @@ theorem b14_six_charge_deduplicated_arc_resource
     (hc : Fintype.card (Charge D S)=6)
     (c d : Charge D S) (hne : c≠d)
     (he : chargeOwner D S hz c=chargeOwner D S hz d) :
-    1-9*(gapCap : ℝ)≤(∑ e : Charge D S,D.arc (chargeOwner D S hz e))-
-      D.arc (chargeOwner D S hz d) := by
+    1-9*(gapCap : ℝ)≤(∑ e : Charge D S,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz e))-
+      (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz d) := by
   have hr:=selectedRepeatDeficit_eq_of_collision D S hz
     (b14_selected_repeat_count_le_one D S hB hs hq hz) c d hne he
   have hd:=selected_deficit_bound D S hz
@@ -53,15 +54,15 @@ theorem repeated_np_impossible
     (he : chargeOwner D S hz (.inl ⟨C.face 3,C.normal_three⟩)=
       chargeOwner D S hz (.inr (⟨C.face 0,C.patch_zero⟩,C.incoming 0))) : False := by
   have ha : C.arcs hz 4=C.arcs hz 1 := by
-    have hh:=congrArg D.arc he
-    change D.arc (D.supportOwner (normalIndex D S (C.face 3) C.normal_three))=
+    have hh:=congrArg (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) he
+    change (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (normalIndex D S (C.face 3) C.normal_three))=
       C.arcs hz 4 at hh
     rw [←normal_portArc D S hz (C.face 3) C.normal_three 0] at hh
     exact hh.symm
   have hr:=b14_six_charge_deduplicated_arc_resource D S hB hs hq hz hc
     (.inl ⟨C.face 3,C.normal_three⟩)
     (.inr (⟨C.face 0,C.patch_zero⟩,C.incoming 0)) (by intro h;cases h) he
-  change 1-9*(gapCap : ℝ)≤(∑ e : Charge D S,D.arc (chargeOwner D S hz e))-
+  change 1-9*(gapCap : ℝ)≤(∑ e : Charge D S,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz e))-
     C.arcs hz 4 at hr
   rw [C.charge_arc_sum hz,sum_six] at hr
   have hresource : 1-9*(gapCap : ℝ)≤C.arcs hz 1+C.arcs hz 0+
@@ -75,10 +76,10 @@ theorem repeated_np_impossible
   rw [C.paired_right_pp,C.paired_right_np] at h1
   have hd:=C.priced_demand_of_patch_bounds hz hη h0 h1
   simp only [zero_mul,add_zero] at hd
-  have hb:=Geometry.SixChargeRepeatedNPPriceInput.adjacent_strict
+  have hb:=DiskCovering.N23.Lower.Geometry.SixChargeRepeatedNPPriceInput.adjacent_strict
     (C.arcs_mem hz 1) (C.arcs_mem hz 0) (C.arcs_mem hz 2)
     (C.arcs_mem hz 3) (C.arcs_mem hz 5) hresource
-  simp only [Geometry.SixChargeRepeatedNPPrice.adjacentCapacity] at hb
+  simp only [DiskCovering.N23.Lower.Geometry.SixChargeRepeatedNPPrice.adjacentCapacity] at hb
   linarith only [hd,hb]
 
 end SixChargeAdjacentCycle
@@ -98,17 +99,17 @@ theorem repeated_np_impossible
     (he : chargeOwner D S hz (.inl ⟨C.face 3,C.normal_three⟩)=
       chargeOwner D S hz (.inr (⟨C.face 0,C.patch_zero⟩,C.incoming 0))) : False := by
   have ha : C.arcs hz 2=C.arcs hz 0 := by
-    have hh:=congrArg D.arc he
-    change D.arc (D.supportOwner (normalIndex D S (C.face 3) C.normal_three))=
+    have hh:=congrArg (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) he
+    change (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (normalIndex D S (C.face 3) C.normal_three))=
       C.arcs hz 2 at hh
     rw [←normal_portArc D S hz (C.face 3) C.normal_three 0] at hh
     exact hh.symm
   have hr:=b14_six_charge_deduplicated_arc_resource D S hB hs hq hz hc
     (.inl ⟨C.face 3,C.normal_three⟩)
     (.inr (⟨C.face 0,C.patch_zero⟩,C.incoming 0)) (by intro h;cases h) he
-  change 1-9*(gapCap : ℝ)≤(∑ e : Charge D S,D.arc (chargeOwner D S hz e))-
+  change 1-9*(gapCap : ℝ)≤(∑ e : Charge D S,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz e))-
     C.arcs hz 2 at hr
-  rw [C.charge_arc_sum hz, SixChargeAdjacentCycle.sum_six] at hr
+  rw [C.charge_arc_sum hz, DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SixChargeAdjacentCycle.sum_six] at hr
   have hresource : 1-9*(gapCap : ℝ)≤C.arcs hz 0+C.arcs hz 1+
       C.arcs hz 3+C.arcs hz 4+C.arcs hz 5 := by linarith only [hr]
   have hη : (0 : ℝ)∈Set.Icc (0 : ℝ) (3/10):=by norm_num
@@ -120,10 +121,10 @@ theorem repeated_np_impossible
   rw [C.paired_other_in,C.paired_other_out] at h2
   have hd:=C.priced_demand_of_patch_bounds hz hη h0 h2
   simp only [zero_mul,add_zero] at hd
-  have hb:=Geometry.SixChargeRepeatedNPPriceInput.alternating_strict
+  have hb:=DiskCovering.N23.Lower.Geometry.SixChargeRepeatedNPPriceInput.alternating_strict
     (C.arcs_mem hz 0) (C.arcs_mem hz 1) (C.arcs_mem hz 3)
     (C.arcs_mem hz 4) (C.arcs_mem hz 5) hresource
-  simp only [Geometry.SixChargeRepeatedNPPrice.alternatingCapacity] at hb
+  simp only [DiskCovering.N23.Lower.Geometry.SixChargeRepeatedNPPrice.alternatingCapacity] at hb
   exact (not_lt_of_ge hd) hb
 
 end SixChargeAlternatingCycle
@@ -213,4 +214,4 @@ theorem r1_incomplete_seven_charge_face_counts
   · omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

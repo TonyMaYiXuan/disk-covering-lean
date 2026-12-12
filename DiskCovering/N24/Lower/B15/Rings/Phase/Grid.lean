@@ -5,8 +5,8 @@ public import DiskCovering.N24.Lower.B15.Rings.Phase.Domain
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhaseGrid
-open PhaseAffine PhaseDomain CompactData AffineBound Exact.AffineReplay
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhaseGrid
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine DiskCovering.N24.Lower.B15.Rings.Phase.PhaseDomain Exact.Certificate.CompactStream DiskCovering.Exact.Interval.AffineBound DiskCovering.N24.Lower.Exact.AffineReplay
 open scoped BigOperators
 
 export B16.PhaseGrid (Span bands bands_cover)
@@ -36,25 +36,25 @@ def projectionDual (a : AxisGrid) (reverse : Bool) : PriceCode 14 36 :=
     if 30≤j.val then 0 else if j.val%2=0 then max 0 v else max 0 (-v))
 
 def sidePaid (a : AxisGrid) (reverse : Bool) :=
-  let g := fun i => Interval.pointBounds (linear a reverse i)
-  AffineBound.value (sys baseCell) (propose (sys baseCell) g (projectionDual a reverse))
+  let g := fun i => DiskCovering.Exact.Interval.pointBounds (linear a reverse i)
+  DiskCovering.Exact.Interval.AffineBound.value (sys baseCell) (propose (sys baseCell) g (projectionDual a reverse))
 def AxisGrid.check (a : AxisGrid) :=
   bands a.low a.high a.pieces &&
     decide (a.vec.size=14 ∧ a.low≤sidePaid a false ∧ -a.high≤sidePaid a true)
 
-noncomputable def projection (a : AxisGrid) (x : Axis → ℝ) := AffineBound.dot (fun i => (a.vec.getD i.val 0:ℝ)) x
+noncomputable def projection (a : AxisGrid) (x : Axis → ℝ) := DiskCovering.Exact.Interval.AffineBound.dot (fun i => (a.vec.getD i.val 0:ℝ)) x
 
 theorem projection_mem (a : AxisGrid) (h : a.check=true) (x : Axis → ℝ)
     (hx : (sys baseCell).Holds x) : ∃ s∈a.pieces, projection a x∈Set.Icc (s.1:ℝ) (s.2:ℝ) := by
   obtain ⟨hb,hp⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨_,l,u⟩ := of_decide_eq_true hp
-  have H (b : Bool) := propose_sound (sys baseCell) (fun i => Interval.pointBounds (linear a b i))
-    (projectionDual a b) (fun i => (linear a b i:ℝ)) x (fun i => Interval.pointBounds_contains _) hx
+  have H (b : Bool) := propose_sound (sys baseCell) (fun i => DiskCovering.Exact.Interval.pointBounds (linear a b i))
+    (projectionDual a b) (fun i => (linear a b i:ℝ)) x (fun i => DiskCovering.Exact.Interval.pointBounds_contains _) hx
   have low := H false
   have high := H true
   change (sidePaid a false:ℝ) ≤ projection a x at low
-  have neg : AffineBound.dot (fun i => (linear a true i:ℝ)) x = -(projection a x) := by
-    simp [linear,projection,AffineBound.dot,Finset.sum_neg_distrib,neg_mul]
+  have neg : DiskCovering.Exact.Interval.AffineBound.dot (fun i => (linear a true i:ℝ)) x = -(projection a x) := by
+    simp [linear,projection,DiskCovering.Exact.Interval.AffineBound.dot,Finset.sum_neg_distrib,neg_mul]
   change (sidePaid a true:ℝ) ≤ _ at high
   rw [neg] at high
   apply bands_cover hb
@@ -105,4 +105,4 @@ def readGrid : Reader Grid := fun c => do
   let (u,c) ← readAxisGrid c
   return (⟨w,j,v,t,u⟩,c)
 
-end DiskCovering.N24.B15.Rings.Phase.PhaseGrid
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhaseGrid

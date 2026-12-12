@@ -10,14 +10,15 @@ rational convex combinations have exactly the common charge price 5/2.
 The cap-port version keeps both original max expressions. It uses
 nonnegative negative slopes, without a separate global antitonicity API.
 -/
-namespace DiskCovering.N23.Geometry.FiveChargeCapPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate
+open Root (U gapCap)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators
 
 structure Pair where
-  normal : EarPriceCertificate.Certificate
-  patch : EarPriceCertificate.Certificate
+  normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  patch : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   deriving DecidableEq, Repr
 
 structure Certificate where
@@ -35,17 +36,17 @@ instance (p : Pair) (a : ℚ) : Decidable (PairFacts p a) := by
   infer_instance
 
 def pairCheck (p : Pair) (a : ℚ) : Bool :=
-  decide (PairFacts p a) && EarPriceCertificate.check p.normal &&
-    EarPriceCertificate.check p.patch
+  decide (PairFacts p a) && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.normal &&
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.patch
 
-def value (p : EarPriceCertificate.Certificate) : ℚ :=
-  p.value-p.eta*p.phase+(EarPriceCertificate.phaseError p).hi
+def value (p : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
+  p.value-p.eta*p.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError p).hi
 
-def slope (p : EarPriceCertificate.Certificate) : ℚ :=
-  (EarPriceCertificate.negativeSlope p).lo
+def slope (p : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope p).lo
 
-def intercept (p : EarPriceCertificate.Certificate) : ℚ :=
-  value p+(EarPriceCertificate.negativeSlope p).hi*p.anchor
+def intercept (p : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
+  value p+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope p).hi*p.anchor
 
 def bSlope (p : Pair) : ℚ := slope p.normal+slope p.patch/2
 def bIntercept (p : Pair) : ℚ := intercept p.normal+intercept p.patch/2
@@ -53,9 +54,9 @@ def price : ℚ := 5/2
 def resource : ℚ := 1-5*gapCap-27/100
 def limit : ℚ := 993/1000
 
-def coarseSlope : ℚ := 2*EarSevenPriceInput.price3
-def coarseIntercept : ℚ := EarSevenPriceInput.normalCost3+
-  EarSevenPriceInput.patchCost3+2*EarSevenPriceInput.price3*gapCap
+def coarseSlope : ℚ := 2*DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3
+def coarseIntercept : ℚ := DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3+
+  DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3+2*DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3*gapCap
 
 def theta (d : Certificate) : ℚ :=
   (price-bSlope d.at48)/(bSlope d.at64-bSlope d.at48)
@@ -98,8 +99,8 @@ def check (d : Certificate) : Bool :=
     pairCheck d.at75 (3/40) && decide (Facts d)
 
 theorem pair_parts {p : Pair} {a : ℚ} (h : pairCheck p a=true) :
-    PairFacts p a ∧ EarPriceCertificate.check p.normal=true ∧
-      EarPriceCertificate.check p.patch=true := by
+    PairFacts p a ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.normal=true ∧
+      DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.patch=true := by
   unfold pairCheck at h
   simp only [Bool.and_eq_true] at h
   exact ⟨of_decide_eq_true h.1.1,h.1.2,h.2⟩
@@ -127,11 +128,11 @@ def capacity (a : Fin 5→ℝ) : ℝ :=
   (pricedEnvelope .E U 0 (a 1)+pricedEnvelope .J U 0 (max (a 1) (a 4))/2)+
   (pricedEnvelope .E U 0 (a 2)+pricedEnvelope .J U 0 (a 2)/2)
 
-theorem row_line {p : EarPriceCertificate.Certificate}
-    (h : EarPriceCertificate.check p=true) {a : ℝ} (ha : a∈physicalDomain U) :
+theorem row_line {p : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p=true) {a : ℝ} (ha : a∈physicalDomain U) :
     pricedEnvelope p.kind U p.eta a≤(intercept p : ℝ)-(slope p : ℝ)*a := by
   simpa only [intercept,value,slope,Rat.cast_add,Rat.cast_sub,Rat.cast_mul] using
-    EarPriceCertificate.linear_envelope h ha
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope h ha
 
 theorem normal_line {p : Pair} {t : ℚ} (h : pairCheck p t=true)
     {a : ℝ} (ha : a∈physicalDomain U) :
@@ -165,22 +166,22 @@ theorem coarse_b_line (hA : maxArc U≤(gapCap : ℝ)) {a b : ℝ}
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) (hab : a≤b) :
     pricedEnvelope .E U 0 a+pricedEnvelope .J U 0 b/2≤
       (coarseIntercept : ℝ)-(coarseSlope : ℝ)*a := by
-  have he := EarPriceCertificate.envelope_sound EarSevenPriceInput.normal3_checked hA ha
-  have hj := EarPriceCertificate.envelope_sound EarSevenPriceInput.patch3_checked hA hb
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normal3_checked hA ha
+  have hj := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patch3_checked hA hb
   have he' : pricedEnvelope .E U 0 a≤
-      (EarSevenPriceInput.normalCost3 : ℝ)+(EarSevenPriceInput.price3 : ℝ)*
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
         ((gapCap : ℝ)-a) := by
     convert he using 1 <;>
-      norm_num [EarSevenPriceInput.normal3,EarSevenPriceInput.normalCost3,
-        EarSevenPriceInput.price3,gapCap]; ring
+      norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normal3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,
+        DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap]; ring
   have hj' : pricedEnvelope .J U 0 b≤
-      2*((EarSevenPriceInput.patchCost3 : ℝ)+(EarSevenPriceInput.price3 : ℝ)*
+      2*((DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
         ((gapCap : ℝ)-b)) := by
     convert hj using 1 <;>
-      norm_num [EarSevenPriceInput.patch3,EarSevenPriceInput.patchCost3,
-        EarSevenPriceInput.price3,gapCap]; ring
+      norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patch3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,
+        DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap]; ring
   have hm := mul_le_mul_of_nonneg_left hab
-    (show (0 : ℝ)≤(EarSevenPriceInput.price3 : ℝ) by norm_num [EarSevenPriceInput.price3])
+    (show (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ) by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3])
   norm_num only [coarseIntercept,coarseSlope,Rat.cast_add,Rat.cast_mul,Rat.cast_ofNat]
   linarith only [he',hj',hm]
 
@@ -208,7 +209,7 @@ theorem first_block {d : Certificate} (h : check d=true)
     (show (theta d : ℝ)≤1 by exact_mod_cast hθ.2.1)
     (show (theta d : ℝ)*(bSlope d.at64 : ℝ)+(1-(theta d : ℝ))*
       (bSlope d.at48 : ℝ)=(price : ℝ) by exact_mod_cast hθ.2.2)
-  have hj := patch_line h64 (EarMixedPriceCertificate.max_physical hc ha)
+  have hj := patch_line h64 (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hc ha)
   have hm := mul_le_mul_of_nonneg_left (le_max_right c a)
     (show (0 : ℝ)≤(slope d.at64.patch : ℝ) by exact_mod_cast hs.2.1)
   have hq : (slope d.at64.patch : ℝ)/2≤(price : ℝ) := by
@@ -237,7 +238,7 @@ theorem middle_block {d : Certificate} (h : check d=true)
       (middleIntercept d : ℝ)-(price : ℝ)*(c+a) := by
   obtain ⟨_,_,h75,_,_,hs,_⟩ := check_parts h
   have he := normal_line h75 hc
-  have hj := patch_line h75 (EarMixedPriceCertificate.max_physical hc ha)
+  have hj := patch_line h75 (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hc ha)
   have hm := weighted_max_lower (x:=c) (y:=a)
     (show (0 : ℝ)≤(slope d.at75.normal : ℝ) by exact_mod_cast hs.2.2.1)
     (show (slope d.at75.normal : ℝ)≤(slope d.at75.patch : ℝ)/2 by
@@ -268,10 +269,10 @@ theorem paired_sound {d : Certificate} (h : check d=true)
     (ha : ∀i,a i∈physicalDomain U) (hw : w∈physicalDomain U) (hz : z∈physicalDomain U)
     (hsum : (resource : ℝ)≤∑i,a i) : pairedCapacity a w z≤(limit : ℝ) := by
   have hfirst := first_block h hA (ha 0) (ha 3)
-    (EarMixedPriceCertificate.max_physical (ha 0) hw) (le_max_left _ _)
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical (ha 0) hw) (le_max_left _ _)
   have hmiddle := middle_block h hA (ha 1) (ha 4)
   have hlast := last_block h hA (ha 2)
-    (EarMixedPriceCertificate.max_physical (ha 2) hz) (le_max_left _ _)
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical (ha 2) hz) (le_max_left _ _)
   have hc := (check_parts h).2.2.2.2.2.2
   have hc1 : (firstIntercept d : ℝ)≤(firstCap : ℝ) := by exact_mod_cast hc.1
   have hc2 : (middleIntercept d : ℝ)≤(middleCap : ℝ) := by exact_mod_cast hc.2.1
@@ -293,4 +294,4 @@ theorem sound {d : Certificate} (h : check d=true)
     paired_sound h hA ha (ha 0) (ha 2) hsum
 
 end
-end DiskCovering.N23.Geometry.FiveChargeCapPriceCertificate
+end DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate

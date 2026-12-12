@@ -6,7 +6,9 @@ public import DiskCovering.Geometry.Basic.Planar
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Harmonic
+open DiskCovering.Energy.Graph (divergence force_work_identity weightedEnergy weightedForce weighted_rod_budget)
+open Geometry.Basic (dot dot_le_length_mul length length_nonneg length_sq sqNorm sqNorm_pos vsmul vsub)
 open scoped BigOperators
 
 noncomputable def weightedRodLength {E V : Type*} [Fintype E]
@@ -180,4 +182,4 @@ theorem harmonic_variance_lower_bound {E V : Type*}
   have hg := target_variance_flow_gap edges w a hr hw hsum hc
   nlinarith
 
-end DiskCovering
+end DiskCovering.Energy.Harmonic

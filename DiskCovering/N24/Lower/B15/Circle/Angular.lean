@@ -6,25 +6,26 @@ meta import DiskCovering.N24.Lower.B15.Circle.Network
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
-open DiskCovering.Interval QuinticSimplex
+namespace DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.Geometry.Basic (length)
+open Exact.Interval Energy.Simplex.QuinticSimplex
 open scoped BigOperators
 noncomputable section
 
 abbrev Pattern := Radial.SevenHessian.Pattern
 abbrev tuple (i j k l n : Port) : Index := ![i,j,k,l,n]
 def width : ℝ := Real.pi*(7/25)
-def widthBox := scaleBounds HighPrecisionTrig.piBounds (7/25)
+def widthBox := scaleBounds Exact.Interval.HighPrecisionTrig.piBounds (7/25)
 theorem width_mem : Contains widthBox width := by
-  convert scaleBounds_contains HighPrecisionTrig.piBounds_contains (7/25) using 1 <;> norm_num [width,widthBox]
+  convert scaleBounds_contains Exact.Interval.HighPrecisionTrig.piBounds_contains (7/25) using 1 <;> norm_num [width,widthBox]
 theorem width_pos : 0<width := by unfold width; positivity
 def centerTurn (p : Pair) : ℚ := (distance p:ℚ)*(4/25)-7/50
 def center (p : Pair) : ℝ := 2*Real.pi*(centerTurn p:ℝ)
 def signShift (p : Pair) (j : Port) : ℝ := (Radial.SevenHessian.sgn (inside p j):ℝ)*width
 def midpoint (p : Pair) (u : Pattern) :=
   let v:=centerTurn p
-  let co : Bounds:=⟨(RationalTrig.cosTurnBounds v).1,(RationalTrig.cosTurnBounds v).2⟩
-  let si : Bounds:=⟨(RationalTrig.sinTurnBounds v).1,(RationalTrig.sinTurnBounds v).2⟩
+  let co : Bounds:=⟨(Exact.Interval.RationalTrig.cosTurnBounds v).1,(Exact.Interval.RationalTrig.cosTurnBounds v).2⟩
+  let si : Bounds:=⟨(Exact.Interval.RationalTrig.sinTurnBounds v).1,(Exact.Interval.RationalTrig.sinTurnBounds v).2⟩
   subBounds (mulBounds co (Radial.SevenHessian.cosBox widthBox u))
     (mulBounds si (Radial.SevenHessian.sinBox widthBox u))
 def remainderBox := scaleBounds (nonnegativePowBounds widthBox 6) (1/720)
@@ -39,10 +40,10 @@ theorem table_lower (p : Pair) (u : Pattern) :
     2*(1-(Real.cos (center p)*Radial.SevenHessian.cosPolar width u-
       Real.sin (center p)*Radial.SevenHessian.sinPolar width u)-width^6/720) := by
   have b:=Radial.SevenHessian.polar_boxes width_mem (by native_decide : 0≤widthBox.lo) u
-  have c:=RationalTrig.cosTurn_enclosed _ (domain p)
-  have s:=RationalTrig.sinTurn_enclosed _ (domain p)
-  let C : Bounds:=⟨(RationalTrig.cosTurnBounds (centerTurn p)).1,(RationalTrig.cosTurnBounds (centerTurn p)).2⟩
-  let S : Bounds:=⟨(RationalTrig.sinTurnBounds (centerTurn p)).1,(RationalTrig.sinTurnBounds (centerTurn p)).2⟩
+  have c:=Exact.Interval.RationalTrig.cosTurn_enclosed _ (domain p)
+  have s:=Exact.Interval.RationalTrig.sinTurn_enclosed _ (domain p)
+  let C : Bounds:=⟨(Exact.Interval.RationalTrig.cosTurnBounds (centerTurn p)).1,(Exact.Interval.RationalTrig.cosTurnBounds (centerTurn p)).2⟩
+  let S : Bounds:=⟨(Exact.Interval.RationalTrig.sinTurnBounds (centerTurn p)).1,(Exact.Interval.RationalTrig.sinTurnBounds (centerTurn p)).2⟩
   have hc : Contains C (Real.cos (center p)):=c
   have hs : Contains S (Real.sin (center p)):=s
   have mid:=subBounds_contains (mulBounds_contains hc b.1) (mulBounds_contains hs b.2)
@@ -102,4 +103,4 @@ theorem chord_lower (x : Port → ℝ) (hn : ∀ i,0≤x i) (hs : ∑ i,x i=1) (
     (fun n=>(chord p n:ℝ)/coeffScale) (table_lower p) x hn hs
 
 end
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B14.AnnularLabels
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.NoAttachment
-open UnitDiskVoronoi RadialNormalization OwnerFan
-open VoronoiAnnulusLink FiniteCyclicWindow FiniteDirectedCycles Footprint
+namespace DiskCovering.N24.Lower.B14.NoAttachment
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.N24.Lower.B14.OwnerFan
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N24.Lower.B14.Footprint
 open scoped Classical
 noncomputable section
 
@@ -141,4 +144,4 @@ theorem all_edges (hR : R≤comparisonRadius) (hb : D.B=14) (ha : (outerNonowner
   all_edges_of_ordered D C hb s _ (ownerAt_label D C s ha) (increasing_fan D hR hb C s ha) hv
 
 end
-end DiskCovering.N24.B14.NoAttachment
+end DiskCovering.N24.Lower.B14.NoAttachment

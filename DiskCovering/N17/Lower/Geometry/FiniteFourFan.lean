@@ -10,9 +10,10 @@ is a finite-order fact about arbitrary natural fan lengths; it does not
 require a geometric bound on the number of outer vertices.
 -/
 
-namespace DiskCovering.FiniteAnnularWord
+namespace DiskCovering.N17.Lower.Geometry.FiniteAnnularWord
+open DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord (OrderedWord)
 
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 namespace FourFan
@@ -47,11 +48,13 @@ theorem guard_next {M : ℕ} (f : Fin 4 → ℕ)
 end FourFan
 
 namespace OrderedWord
+open DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord (OrderedWord)
+open DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord.OrderedWord (fan fanPrefix fanPrefix_step fan_sum outerIndex)
 
 variable {M I : ℕ} (W : OrderedWord M I)
 
 theorem guardIndex_to_next_prefix (j : Fin I) :
-    W.guardIndex j=W.outerIndex (W.fanPrefix (finRotate I j).val) := by
+    (guardIndex W) j=W.outerIndex (W.fanPrefix (finRotate I j).val) := by
   by_cases hj : j.val+1<I
   · have hn : (finRotate I j).val=j.val+1 := by
       rw [finRotate_val,Nat.mod_eq_of_lt hj]
@@ -60,13 +63,13 @@ theorem guardIndex_to_next_prefix (j : Fin I) :
   · have he : j.val+1=I := by have := j.isLt; omega
     have hn : (finRotate I j).val=0 := by rw [finRotate_val,he,Nat.mod_self]
     change W.outerIndex (W.fanPrefix (j.val+1))=_
-    rw [he,hn,W.fanPrefix_last,W.fanPrefix_zero]
+    rw [he,hn,(fanPrefix_last W),(fanPrefix_zero W)]
     apply Fin.ext
     simp only [outerIndex,Fin.val_mk,Nat.mod_self,Nat.zero_mod]
 
 theorem four_guard_formula (hI : I=4) (hpos : ∀ j,0<W.fan j) (j : Fin I) :
-    (W.guardIndex j).val=
-      FourFan.guard (fun i : Fin 4 => W.fan ((finCongr hI).symm i)) (finCongr hI j) := by
+    ((guardIndex W) j).val=
+      DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.FourFan.guard (fun i : Fin 4 => W.fan ((finCongr hI).symm i)) (finCongr hI j) := by
   subst I
   have h0 := hpos 0
   have h1 := hpos 1
@@ -75,7 +78,7 @@ theorem four_guard_formula (hI : I=4) (hpos : ∀ j,0<W.fan j) (j : Fin I) :
   have hs : W.fan 0+W.fan 1+W.fan 2+W.fan 3=M := by
     simpa [Fin.sum_univ_succ,add_assoc] using W.fan_sum
   have hp1 : W.fanPrefix 1=W.fan 0 := by
-    rw [W.fanPrefix_step,W.fanPrefix_zero]
+    rw [W.fanPrefix_step,(fanPrefix_zero W)]
     simp [fan]
   have hp2 : W.fanPrefix 2=W.fan 0+W.fan 1 := by
     rw [W.fanPrefix_step,hp1]
@@ -83,7 +86,7 @@ theorem four_guard_formula (hI : I=4) (hpos : ∀ j,0<W.fan j) (j : Fin I) :
   have hp3 : W.fanPrefix 3=W.fan 0+W.fan 1+W.fan 2 := by
     rw [W.fanPrefix_step,hp2]
     rfl
-  have hp4 : W.fanPrefix 4=M := W.fanPrefix_last
+  have hp4 : W.fanPrefix 4=M := (fanPrefix_last W)
   fin_cases j
   · change W.fanPrefix 1%M=W.fan 0
     rw [hp1,Nat.mod_eq_of_lt (by omega)]
@@ -95,12 +98,12 @@ theorem four_guard_formula (hI : I=4) (hpos : ∀ j,0<W.fan j) (j : Fin I) :
     rw [hp4,Nat.mod_self]
 
 theorem guards_adjacent_four (hI : I=4) (hpos : ∀ j,0<W.fan j)
-    (a b : Fin I) (hadj : finRotate M (W.guardIndex a)=W.guardIndex b) :
+    (a b : Fin I) (hadj : finRotate M ((guardIndex W) a)=(guardIndex W) b) :
     b=finRotate I a ∧ W.fan b=1 := by
   subst I
   have hv := congrArg Fin.val hadj
-  rw [finRotate_val,W.four_guard_formula rfl hpos a,W.four_guard_formula rfl hpos b] at hv
-  exact FourFan.guard_next W.fan hpos W.fan_sum a b hv
+  rw [finRotate_val,(four_guard_formula W) rfl hpos a,(four_guard_formula W) rfl hpos b] at hv
+  exact DiskCovering.N17.Lower.Geometry.FiniteAnnularWord.FourFan.guard_next W.fan hpos W.fan_sum a b hv
 
 end OrderedWord
-end DiskCovering.FiniteAnnularWord
+end DiskCovering.N17.Lower.Geometry.FiniteAnnularWord

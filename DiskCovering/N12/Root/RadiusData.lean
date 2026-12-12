@@ -10,7 +10,7 @@ three full polynomial-identity certificates. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 
 def radiusCoeffs : List ℤ :=
   [559872, -5598720, 9471168, 61026048, -144773568, -510976512, 1227701772, 2972954664, -7031202705, -10676200788, 26287779474, 19690444062, -54046755081, -10107610722, 25024201749, -4333289706, 133185856908, -64285833756, -300804879240, 213829631634, 222362927775, -231178124970, 72407512469, 15197269186, -252041508401, 190383910236, 197249547200, -186430088912, -85590766560, 82951717440, 28592625920, -20199681280, -7425472768, 2566500352, 752680960, 71041024, -17039360, 4194304]
@@ -155,7 +155,7 @@ def negativeDerivative : PositivePolynomial.Certificate where
     7459466285753719358241763340894843759117392766391785308144335431279614567756652832031250000000,
     207231244276660991508205281612320694647295590828939282346254913136363029479980468750000000000]
 
-theorem negativeDerivative_checked : PositivePolynomial.check (PolynomialListCertificate.scale (-1) (IntervalHorner.derivativeCoeffs radiusCoeffs)) negativeDerivative = true := by
+theorem negativeDerivative_checked : PositivePolynomial.check (Exact.Root.PolynomialListCertificate.scale (-1) (Exact.Interval.IntervalHorner.derivativeCoeffs radiusCoeffs)) negativeDerivative = true := by
   native_decide
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

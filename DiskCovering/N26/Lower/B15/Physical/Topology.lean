@@ -5,11 +5,14 @@ public import DiskCovering.N26.Lower.B15.Physical.BoundaryFloor
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Physical
+namespace DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical
+open DiskCovering.N26.Lower.Residual (Embedding FanPacket OriginalNode endpoints faceEdges orientPair pinEdges readFanAt siteEdges)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open AreaPrice UnitDiskVoronoi
+open DiskCovering.N26.Lower.Exact.Kernels.AreaPrice DiskCovering.Geometry.UnitDiskVoronoi
 
-open FanTopology (Label Face Faces)
+open DiskCovering.N26.Lower.Residual.FanTopology (Label Face Faces)
 
 def ring (f : ℕ → Label) : List (Label × Label) :=
   (List.range 15).map fun i => (f i,f ((i+1)%15))
@@ -35,12 +38,12 @@ def expected {n : ℕ} (t : Faces) : Charge n → Bool
 def agrees {n : ℕ} (t : Faces) (p : FanPacket n) : Bool :=
   decide ((p.source.pins.map (endpoints (address t)))=ring Label.pin ∧
     (p.source.owners.map (endpoints (address t)))=ring Label.site ∧
-    (p.source.selected.map (endpoints (address t)))=t.flatMap FanTopology.Face.edges ∧
+    (p.source.selected.map (endpoints (address t)))=t.flatMap DiskCovering.N26.Lower.Residual.FanTopology.Face.edges ∧
     p.source.totalCount=35 ∧ p.source.remainingCount=35-t.length) &&
   p.prices.all (fun e => expected t e.2)
 
-def boundTo (n : ℕ) (t : Faces) (code : CompactData.Payload) : Bool :=
-  match CompactData.parse code (readFanAt 35 n) with
+def boundTo (n : ℕ) (t : Faces) (code : Exact.Certificate.CompactStream.Payload) : Bool :=
+  match Exact.Certificate.CompactStream.parse code (readFanAt 35 n) with
   | some p => agrees t p
   | none => false
 
@@ -54,10 +57,10 @@ structure Realization {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (t : Faces) 
   card : used.card=t.length
   pins : ((ring Label.pin).map (orientPair reverse ∘ endpoints node)).Perm (pinEdges D)
   owners : ((ring Label.site).map (orientPair reverse ∘ endpoints node)).Perm
-    (siteEdges D (BoundaryFaceOrientation.outerEdges D.boundary))
-  triangles : ((t.flatMap FanTopology.Face.edges).map (orientPair reverse ∘ endpoints node)).Perm (faceEdges D used)
+    (siteEdges D (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary))
+  triangles : ((t.flatMap DiskCovering.N26.Lower.Residual.FanTopology.Face.edges).map (orientPair reverse ∘ endpoints node)).Perm (faceEdges D used)
   pinNode : ∀ i<15, ∃ k, node (.pin i)=.pin k
-  rods : ∀ i j, allowed t i j=true → OriginalNode.Incidence D (node i) (node j)
+  rods : ∀ i j, allowed t i j=true → DiskCovering.N26.Lower.Residual.OriginalNode.Incidence D (node i) (node j)
 
 namespace Realization
 
@@ -107,4 +110,4 @@ theorem embedding {n : ℕ} (p : FanPacket n) (hp : agrees t p=true) (hb : D.B=1
 
 end Realization
 end
-end DiskCovering.N26.Residual.B15Physical
+end DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical

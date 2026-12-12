@@ -7,9 +7,9 @@ meta import DiskCovering.N25.Lower.Residual.Capacity
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightOne.Wheel.Block000
+namespace DiskCovering.N25.Lower.B15.K8.One.Wheel.EightOne.Block000
 
-def data : SupportCapacity.WheelCertificate.Certificate where
+def data : DiskCovering.N25.Lower.Energy.SupportCapacity.WheelCertificate.Certificate where
   size := 8
   anchor := (1154817/20000000)
   maxRadial := 41/10
@@ -18,7 +18,7 @@ def data : SupportCapacity.WheelCertificate.Certificate where
   root := ⟨(39246799/250000000),(156987203/1000000000)⟩
   cosChord := ⟨(35355339/50000000),(707106783/1000000000)⟩
 
-theorem actual_check : (SupportCapacity.WheelCertificate.check Classification.AngularCaps.upper) (data) = true := by
+theorem actual_check : (DiskCovering.N25.Lower.Energy.SupportCapacity.WheelCertificate.check Classification.AngularCaps.upper) (data) = true := by
   native_decide
 
-end DiskCovering.N25.B15.EightOne.Wheel.Block000
+end DiskCovering.N25.Lower.B15.K8.One.Wheel.EightOne.Block000

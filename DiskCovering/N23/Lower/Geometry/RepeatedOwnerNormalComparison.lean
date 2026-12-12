@@ -15,9 +15,10 @@ The only extra trigonometric estimate is a cubic sine inequality at
 7*pi/30, proved from elementary rational bounds on pi. There is no
 new numerical record, proposed phase, or finite angular subdivision.
 -/
-namespace DiskCovering.N23.Geometry.RepeatedOwnerNormalComparison
+namespace DiskCovering.N23.Lower.Geometry.RepeatedOwnerNormalComparison
+open Root (U)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 def difference (T : ℝ) : ℝ := profile 0 2 T-profile 1 1 T
@@ -25,9 +26,9 @@ def differenceFirst (T : ℝ) : ℝ := profileFirst 0 2 T-profileFirst 1 1 T
 
 theorem difference_hasDerivAt {T : ℝ} (hT : 3≤T) :
     HasDerivAt difference (differenceFirst T) T := by
-  exact (SupportCapacity.hasDerivAt_profile (j:=0) (c:=2)
+  exact (Energy.SupportCapacity.hasDerivAt_profile (j:=0) (c:=2)
     (by norm_num) (by linarith)).sub
-      (SupportCapacity.hasDerivAt_profile (j:=1) (c:=1)
+      (Energy.SupportCapacity.hasDerivAt_profile (j:=1) (c:=1)
         (by norm_num) (by linarith))
 
 /-- Squaring the positive denominators reduces the derivative sign
@@ -141,27 +142,27 @@ theorem difference_le_one_fifteenth {T : ℝ} (hT : 3≤T) : difference T≤1/15
   (difference_le_at_three hT).trans difference_at_three_le
 
 theorem zero_repeated_eq_profile {a : ℝ} (ha : a∈physicalDomain U) :
-    RepeatedNormalEnvelope.value 0 a=profile 0 2 (radialT U a) := by
-  have hT := (EarCurvature.closed_radial ha).2.2.1
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 a=profile 0 2 (radialT U a) := by
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hT0 : 0<radialT U a := by linarith only [hT]
   have hid : 1/(radialT U a/2)=2/radialT U a := by
     field_simp [hT0.ne']
-  unfold RepeatedNormalEnvelope.value NNEnvelope.H
+  unfold DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value DiskCovering.N23.Lower.Geometry.NNEnvelope.H
   simp only [mul_zero]
-  rw [LongPatchRepeatedOwnerPrice.zero_envelope_eq (by linarith : 1<radialT U a/2),hid]
+  rw [DiskCovering.N23.Lower.Geometry.LongPatchRepeatedOwnerPrice.zero_envelope_eq (by linarith : 1<radialT U a/2),hid]
   simp only [profile,sub_zero]
 
 /-- Both maxima refer to the same original physical owner arc.
 The closed physical domain has radialT>3, including its endpoint.
 -/
 theorem zero_repeated_le_normal {a : ℝ} (ha : a∈physicalDomain U) :
-    RepeatedNormalEnvelope.value 0 a≤pricedEnvelope .E U 0 a+1/15 := by
-  have hT := (EarCurvature.closed_radial ha).2.2.1
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 a≤pricedEnvelope .E U 0 a+1/15 := by
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hnormal : pricedEnvelope .E U 0 a=profile 1 1 (radialT U a) :=
-    R1ClusterCoupledConcavity.zero_envelopeProfile_eq hT
+    DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.zero_envelopeProfile_eq hT
   have h := difference_le_one_fifteenth hT.le
   rw [difference,←zero_repeated_eq_profile ha,←hnormal] at h
   linarith only [h]
 
 end
-end DiskCovering.N23.Geometry.RepeatedOwnerNormalComparison
+end DiskCovering.N23.Lower.Geometry.RepeatedOwnerNormalComparison

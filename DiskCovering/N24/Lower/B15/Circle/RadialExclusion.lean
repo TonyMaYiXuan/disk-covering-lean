@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B15.Circle.RadialSound
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
-open CoreLabels CoreCatalogue UnitDiskVoronoi Energy RoundedSchur B14.SupportCircle
+namespace DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Circle.CoreLabels DiskCovering.N24.Lower.B15.Circle.CoreCatalogue DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur B14.SupportCircle
 open scoped BigOperators Classical
 noncomputable section
 
@@ -36,7 +38,7 @@ theorem radial_impossible (m : RadiusPrice.Trial) (z : V → Point) (F : RadialF
 /-- In the same labelled realization, eight further radius-price tests restrict the
 actual guard count. Each test includes intact sharing of all original face witnesses. -/
 theorem actual_priced_remaining {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
-    (C : B14.CentralGeometry D) (H : ActualLayer D C) (hR : R≤comparisonRadius)
+    (C : DiskCovering.N24.Lower.B14.CentralGeometry D) (H : ActualLayer D C) (hR : R≤comparisonRadius)
     (hb : D.B=15) (hm : D.m=24) :
     ∃ (L : Labels D C) (i : Core) (a : Action),
       (family D C L).image vertices=pattern i a ∧ (∀ m : Model,model m≠i) ∧
@@ -52,4 +54,4 @@ theorem actual_priced_remaining {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
   exact radial_impossible m (positionBy D C H L a clip F) fr boundRods
 
 end
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

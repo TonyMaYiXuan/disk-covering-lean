@@ -9,15 +9,16 @@ piece. A cut is never certified as a physical path. The caller proves its
 closed-piece membership; all remaining affine and phase bounds follow from
 the same actual augmented placement and the checked integer closure.
 This extends the batch consumer without changing PathCertificate.check. -/
-namespace DiskCovering.N27.Residual.PhaseBatchDomain
-open PhaseLeaf SourcePathDomain PathDomain RelativeBoundaryAngle
-open DiskCovering.Exact.IntegerDifferenceClosure
+namespace DiskCovering.N27.Lower.Residual.PhaseBatchDomain
+open DiskCovering.N27.Root (upperRadius)
+open DiskCovering.N27.Lower.Residual.PhaseLeaf DiskCovering.N27.Lower.Residual.SourcePathDomain DiskCovering.N27.Lower.Residual.PathDomain DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
+open DiskCovering.Exact.Root.IntegerDifferenceClosure
 
 structure Certificate (n paths cuts pairs : ℕ) where
   data : Data
   rules : Fin paths → Rule data (n+1)
-  cut : Fin cuts → PhaseDifference.Difference (n+1)
-  system : AffineBound.System n (paths+cuts)
+  cut : Fin cuts → DiskCovering.N27.Lower.Exact.PhaseDifference.Difference (n+1)
+  system : DiskCovering.Exact.Interval.AffineBound.System n (paths+cuts)
   model : CosineData n pairs
   pair : Fin pairs → Fin (n+1) × Fin (n+1)
   scale : ℤ
@@ -25,7 +26,7 @@ structure Certificate (n paths cuts pairs : ℕ) where
 namespace Certificate
 
 def row {n p c e : ℕ} (s : Certificate n p c e) :
-    Fin (p+c) → PhaseDifference.Difference (n+1) :=
+    Fin (p+c) → DiskCovering.N27.Lower.Exact.PhaseDifference.Difference (n+1) :=
   Fin.addCases (fun i => (s.rules i).row) s.cut
 
 def edge {n p c e : ℕ} (s : Certificate n p c e) (i : Fin (p+c)) : Edge :=
@@ -41,13 +42,13 @@ def Valid {n p c e : ℕ} (s : Certificate n p c e) : Prop :=
   0 < s.scale ∧
   (∀ i, (s.rules i).check = true) ∧
   (∀ i, s.system.rhs i = -(s.row i).upper ∧
-    s.system.A i = (fun j => -SourcePhysical.frequency ((s.row i).left, (s.row i).right) j) ∧
+    s.system.A i = (fun j => -DiskCovering.N27.Lower.Residual.SourcePhysical.frequency ((s.row i).left, (s.row i).right) j) ∧
     ((s.edge i).weight : ℚ) = (s.row i).upper*(s.scale : ℚ)) ∧
   (∀ i, (s.system.box i).lo ≤
       -((matrixGet s.scale s.closure i.succ 0 : ℤ) : ℚ)/(s.scale : ℚ) ∧
     ((matrixGet s.scale s.closure 0 i.succ : ℤ) : ℚ)/(s.scale : ℚ) ≤
       (s.system.box i).hi) ∧
-  (∀ i, s.model.frequency i = SourcePhysical.frequency (s.pair i) ∧
+  (∀ i, s.model.frequency i = DiskCovering.N27.Lower.Residual.SourcePhysical.frequency (s.pair i) ∧
     s.model.lo i ≤
       -((matrixGet s.scale s.closure (s.pair i).2 (s.pair i).1 : ℤ) : ℚ)/(s.scale : ℚ) ∧
     ((matrixGet s.scale s.closure (s.pair i).1 (s.pair i).2 : ℤ) : ℚ)/(s.scale : ℚ) ≤
@@ -62,39 +63,39 @@ def check {n p c e : ℕ} (s : Certificate n p c e) : Bool := decide s.Valid
 noncomputable section
 
 def CutDomain {n p c e : ℕ} (s : Certificate n p c e) (x : RVec n) : Prop :=
-  ∀ i, (s.cut i).Holds (SourcePhysical.turns x)
+  ∀ i, (s.cut i).Holds (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x)
 
 theorem no_cuts {n p e : ℕ} (s : Certificate n p 0 e) (x : RVec n) : s.CutDomain x := by
   intro i
   exact Fin.elim0 i
 
 theorem row_holds {n p c e actualCount : ℕ} (s : Certificate n p c e)
-    (hc : s.check = true) (hcyclicCheck : Cyclic.check (n+1) = true)
+    (hc : s.check = true) (hcyclicCheck : SourcePathDomain.Cyclic.check (n+1) = true)
     (C : Fin actualCount → Point) (a : Placement actualCount) (radius : ℝ)
     (hr : 0 ≤ radius) (hrU : radius ≤ upperRadius) (ha : a.Premises s.data C radius)
-    (x : RVec n) (hcyclic : Cyclic.Domain (SourcePhysical.turns x))
-    (hangle : ∀ i : Fin (n+1), a.anchors i.val = unitPoint (2*Real.pi*SourcePhysical.turns x i))
+    (x : RVec n) (hcyclic : SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x))
+    (hangle : ∀ i : Fin (n+1), a.anchors i.val = unitPoint (2*Real.pi*DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i))
     (hcut : s.CutDomain x) (i : Fin (p+c)) :
-    (s.row i).Holds (SourcePhysical.turns x) := by
+    (s.row i).Holds (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x) := by
   have hv : s.Valid := of_decide_eq_true hc
   refine Fin.addCases ?_ ?_ i
   · intro j
     simpa only [row, Fin.addCases_left] using
       (s.rules j).check_sound (hv.2.1 j) hcyclicCheck a C radius hr hrU ha
-        (SourcePhysical.turns x) hcyclic hangle
+        (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x) hcyclic hangle
   · intro j
     simpa only [row, Fin.addCases_right] using hcut j
 
 theorem closure_bounds_of_rows {n p c e : ℕ} (s : Certificate n p c e)
-    (hc : s.check = true) (hcyclicCheck : Cyclic.check (n+1) = true)
-    (x : RVec n) (hcyclic : Cyclic.Domain (SourcePhysical.turns x))
-    (hrows : ∀ i, (s.row i).Holds (SourcePhysical.turns x)) :
-    ∀ i j : Fin (n+1), SourcePhysical.turns x j-SourcePhysical.turns x i ≤
+    (hc : s.check = true) (hcyclicCheck : SourcePathDomain.Cyclic.check (n+1) = true)
+    (x : RVec n) (hcyclic : SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x))
+    (hrows : ∀ i, (s.row i).Holds (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x)) :
+    ∀ i j : Fin (n+1), DiskCovering.N27.Lower.Residual.SourcePhysical.turns x j-DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i ≤
       ((matrixGet s.scale s.closure i j : ℤ) : ℝ)/(s.scale : ℝ) := by
   have hv : s.Valid := of_decide_eq_true hc
-  let t : Fin (n+1) → ℝ := SourcePhysical.turns x
+  let t : Fin (n+1) → ℝ := DiskCovering.N27.Lower.Residual.SourcePhysical.turns x
   have hbounds (i : Fin (n+1)) : 0 ≤ t i ∧ t i ≤ 1 :=
-    Cyclic.coordinate_bounds hcyclicCheck t hcyclic (by rfl) i
+    SourcePathDomain.Cyclic.coordinate_bounds hcyclicCheck t hcyclic (by rfl) i
   let angle : ℕ → ℝ := fun k => if h : k < n+1 then (s.scale : ℝ)*t ⟨k,h⟩ else 0
   have angle_fin (i : Fin (n+1)) : angle i.val = (s.scale : ℝ)*t i := by
     simp only [angle, dite_eq_left i.isLt]
@@ -126,22 +127,22 @@ theorem closure_bounds_of_rows {n p c e : ℕ} (s : Certificate n p c e)
   nlinarith
 
 theorem closure_bounds {n p c e actualCount : ℕ} (s : Certificate n p c e)
-    (hc : s.check = true) (hcyclicCheck : Cyclic.check (n+1) = true)
+    (hc : s.check = true) (hcyclicCheck : SourcePathDomain.Cyclic.check (n+1) = true)
     (C : Fin actualCount → Point) (a : Placement actualCount) (radius : ℝ)
     (hr : 0 ≤ radius) (hrU : radius ≤ upperRadius) (ha : a.Premises s.data C radius)
-    (x : RVec n) (hcyclic : Cyclic.Domain (SourcePhysical.turns x))
-    (hangle : ∀ i : Fin (n+1), a.anchors i.val = unitPoint (2*Real.pi*SourcePhysical.turns x i))
+    (x : RVec n) (hcyclic : SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x))
+    (hangle : ∀ i : Fin (n+1), a.anchors i.val = unitPoint (2*Real.pi*DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i))
     (hcut : s.CutDomain x) :
-    ∀ i j : Fin (n+1), SourcePhysical.turns x j-SourcePhysical.turns x i ≤
+    ∀ i j : Fin (n+1), DiskCovering.N27.Lower.Residual.SourcePhysical.turns x j-DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i ≤
       ((matrixGet s.scale s.closure i j : ℤ) : ℝ)/(s.scale : ℝ) :=
   s.closure_bounds_of_rows hc hcyclicCheck x hcyclic
     (s.row_holds hc hcyclicCheck C a radius hr hrU ha x hcyclic hangle hcut)
 
 /-- All source rows and all phase intervals, with every original cut kept. -/
 theorem domains_of_rows {n p c e : ℕ} (s : Certificate n p c e)
-    (hc : s.check = true) (hcyclicCheck : Cyclic.check (n+1) = true)
-    (x : RVec n) (hcyclic : Cyclic.Domain (SourcePhysical.turns x))
-    (hrows : ∀ i, (s.row i).Holds (SourcePhysical.turns x)) : s.system.Holds x ∧ s.model.Domain x := by
+    (hc : s.check = true) (hcyclicCheck : SourcePathDomain.Cyclic.check (n+1) = true)
+    (x : RVec n) (hcyclic : SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x))
+    (hrows : ∀ i, (s.row i).Holds (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x)) : s.system.Holds x ∧ s.model.Domain x := by
   have hv : s.Valid := of_decide_eq_true hc
   have hfloyd := s.closure_bounds_of_rows hc hcyclicCheck x hcyclic hrows
   constructor
@@ -149,7 +150,7 @@ theorem domains_of_rows {n p c e : ℕ} (s : Certificate n p c e)
     · intro i
       have hl := hfloyd i.succ 0
       have hu := hfloyd 0 i.succ
-      simp only [SourcePhysical.turns, Fin.cases_zero, Fin.cases_succ,
+      simp only [DiskCovering.N27.Lower.Residual.SourcePhysical.turns, Fin.cases_zero, Fin.cases_succ,
         zero_sub, sub_zero] at hl hu
       have hlo : ((s.system.box i).lo : ℝ) ≤
           -((matrixGet s.scale s.closure i.succ 0 : ℤ) : ℝ)/(s.scale : ℝ) := by
@@ -175,19 +176,19 @@ theorem domains_of_rows {n p c e : ℕ} (s : Certificate n p c e)
     rw [neg_div] at hlo
     change (s.model.lo i : ℝ) ≤ dotR (s.model.frequency i) x ∧
       dotR (s.model.frequency i) x ≤ (s.model.hi i : ℝ)
-    rw [(hv.2.2.2.2 i).1, SourcePhysical.frequency_dot]
+    rw [(hv.2.2.2.2 i).1, DiskCovering.N27.Lower.Residual.SourcePhysical.frequency_dot]
     constructor <;> linarith
 
 theorem domains {n p c e actualCount : ℕ} (s : Certificate n p c e)
-    (hc : s.check = true) (hcyclicCheck : Cyclic.check (n+1) = true)
+    (hc : s.check = true) (hcyclicCheck : SourcePathDomain.Cyclic.check (n+1) = true)
     (C : Fin actualCount → Point) (a : Placement actualCount) (radius : ℝ)
     (hr : 0 ≤ radius) (hrU : radius ≤ upperRadius) (ha : a.Premises s.data C radius)
-    (x : RVec n) (hcyclic : Cyclic.Domain (SourcePhysical.turns x))
-    (hangle : ∀ i : Fin (n+1), a.anchors i.val = unitPoint (2*Real.pi*SourcePhysical.turns x i))
+    (x : RVec n) (hcyclic : SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x))
+    (hangle : ∀ i : Fin (n+1), a.anchors i.val = unitPoint (2*Real.pi*DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i))
     (hcut : s.CutDomain x) : s.system.Holds x ∧ s.model.Domain x :=
   s.domains_of_rows hc hcyclicCheck x hcyclic
     (s.row_holds hc hcyclicCheck C a radius hr hrU ha x hcyclic hangle hcut)
 
 end
 end Certificate
-end DiskCovering.N27.Residual.PhaseBatchDomain
+end DiskCovering.N27.Lower.Residual.PhaseBatchDomain

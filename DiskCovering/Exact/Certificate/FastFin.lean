@@ -12,7 +12,7 @@ execution of nested vector constructors can evaluate discarded recursive
 results. The kernel-proved compiler simplification below uses a direct case
 split instead. Logical vector definitions and every stored entry stay intact.
 -/
-namespace DiskCovering.Exact
+namespace DiskCovering.Exact.Certificate
 
 universe u
 
@@ -28,7 +28,7 @@ def fastVecCons {α : Type u} {n : ℕ} (head : α) (tail : Fin n → α)
   | zero => rfl
   | succ i => rfl
 
-end DiskCovering.Exact
+end DiskCovering.Exact.Certificate
 
 open Lean Elab Term in
 /-- Re-elaborate an existing monomorphic definition's body so that a proved

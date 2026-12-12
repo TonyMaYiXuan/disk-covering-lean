@@ -1,7 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.OneDeepTotalBudget
-public import DiskCovering.N27.Lower.Classification.OneDeepAuxiliaryCircles
+public import DiskCovering.N27.Lower.Classification.Bundle08
 public import DiskCovering.N27.Lower.Classification.OneDeepAnalytic
 
 @[expose] public section
@@ -10,9 +9,11 @@ public import DiskCovering.N27.Lower.Classification.OneDeepAnalytic
 labels.  The complete ten pointwise forests are shared with the B=18
 case.  Every auxiliary disk receives only its radial test-circle price,
 and the actual cardinal budget gives B + a ≤ 18. -/
-namespace DiskCovering.N27.Classification.ActualCompetitor
-open OneDeepRows OneDeepPriceData OneDeepPriceChecker OneDeepMass
-open SupportAccounting HarmonicCircleMass _root_.DiskCovering.Interval
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.N27.Root (upperRadiusQ upperRadius)
+open DiskCovering.Geometry.Basic (length length_nonneg)
+open DiskCovering.N27.Lower.Classification.OneDeepRows DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepPriceChecker DiskCovering.N27.Lower.Classification.OneDeepMass
+open DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.Geometry.Circle.HarmonicCircleMass DiskCovering.Exact.Interval
 open scoped BigOperators
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
@@ -49,7 +50,7 @@ theorem oneDeep_radial_budget_auxiliary (hdeep : C.blockDeep.card = 1)
     obtain ⟨hl, hu, hw⟩ := r.analytic_radial_sound hr p hp
     refine ⟨by exact_mod_cast hw, ?_⟩
     apply C.oneDeep_circle_budget_auxiliary hdeep
-    · rw [← OneDeepPriceData.eccentricity_cast]
+    · rw [← DiskCovering.N27.Lower.Classification.OneDeepPriceData.eccentricity_cast]
       exact_mod_cast hl
     · calc
         (p.1 : ℝ) ≤ ((17 / 5 : ℚ) : ℝ) := Rat.cast_le.mpr hu
@@ -78,7 +79,7 @@ theorem oneDeep_radial_budget_auxiliary (hdeep : C.blockDeep.card = 1)
 theorem oneDeep_total_budget_auxiliary (hdeep : C.blockDeep.card = 1) (row : Fin 10)
     (hband : length C.scaledDeep ∈ Set.Icc ((rows row).low : ℝ) ((rows row).high : ℝ)) :
     Real.pi * ((rows row).totalMass : ℝ) ≤
-      HalfIncidenceAccounting.direction C.cycleSupportOwner (C.priceMix (rows row))
+      DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.direction C.cycleSupportOwner (C.priceMix (rows row))
         C.physicalSupportCharge C.endpointHalfCharge +
       (∑ o : Fin C.owners.card, C.priceOwner (rows row) o) +
       (∑ i : Fin C.boundaryCycleOfBlock.length, C.priceVertex (rows row) i) +
@@ -101,7 +102,7 @@ theorem oneDeep_total_budget_auxiliary (hdeep : C.blockDeep.card = 1) (row : Fin
     (C.oneDeep_star_budget_enumerated hdeep row hband) hsR
   have hownerEq : (∑ o : Fin C.owners.card, C.priceOwner r o) =
       (r.outer : ℝ) * (∑ o : Fin C.owners.card,
-        beta OneDeepMass.outerRadius (C.priceOwnerRadius o)) +
+        beta DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius (C.priceOwnerRadius o)) +
       ∑ o : Fin C.owners.card, radialValue r.radial (C.priceOwnerRadius o) := by
     simp only [priceOwner, ownerValue, outerRadius_cast,
       Finset.sum_add_distrib, Finset.mul_sum]
@@ -112,13 +113,13 @@ theorem oneDeep_total_budget_auxiliary (hdeep : C.blockDeep.card = 1) (row : Fin
     simp only [priceVertex, Finset.sum_add_distrib, Finset.mul_sum]
   change Real.pi * (r.totalMass : ℝ) ≤ _
   rw [hownerEq, hvertexEq]
-  change Real.pi ≤ HalfIncidenceAccounting.direction C.cycleSupportOwner
+  change Real.pi ≤ DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.direction C.cycleSupportOwner
     (C.priceMix r) C.physicalSupportCharge C.endpointHalfCharge at hdir
   have hmassEq : (r.totalMass : ℝ) = 1 + (r.outer : ℝ) + r.star + r.radialMass := by
-    simp only [Row.totalMass, Rat.cast_add, Rat.cast_one]
+    simp only [OneDeepPriceData.Row.totalMass, Rat.cast_add, Rat.cast_one]
   rw [hmassEq]
   change (r.outer : ℝ) * Real.pi ≤ (r.outer : ℝ) *
-    ∑ o : Fin C.owners.card, beta OneDeepMass.outerRadius (C.priceOwnerRadius o) at hout
+    ∑ o : Fin C.owners.card, beta DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius (C.priceOwnerRadius o) at hout
   nlinarith only [hdir, hout, hradial, hstar]
 
 theorem eight_oneDeep_row_excluded (hk : C.interfaceShell.card = 8)
@@ -138,7 +139,7 @@ theorem eight_oneDeep_row_excluded (hk : C.interfaceShell.card = 8)
       have hmem : o ∈ repeated C.cycleSupportOwner := Finset.mem_filter.mpr ⟨ho, by omega⟩
       have hpos := Finset.card_pos.mpr ⟨o, hmem⟩
       exact Or.inr ⟨h2, by omega⟩
-  have hpaid := HalfIncidenceAccounting.paid_bound_with_extra C.cycleSupportOwner
+  have hpaid := DiskCovering.N27.Lower.Classification.HalfIncidenceAccounting.paid_bound_with_extra C.cycleSupportOwner
     (finRotate C.boundaryCycleOfBlock.length)
     (C.priceMix (rows row)) C.physicalSupportCharge (C.priceOwner (rows row))
     C.endpointHalfCharge (C.priceVertex (rows row))
@@ -147,7 +148,7 @@ theorem eight_oneDeep_row_excluded (hk : C.interfaceShell.card = 8)
     (by rw [← C.interfaceShell_card_eq_cycle_length, hk]; decide)
     hmax (C.oneDeep_total_budget_auxiliary hdeep row hband)
     (C.oneDeep_actual_contribution hdeep row hband hm)
-    (fun o ho => (OneDeepForests.outer row (C.priceOwnerRadius_mem o)).le)
+    (fun o ho => (DiskCovering.N27.Lower.Classification.OneDeepForests.outer row (C.priceOwnerRadius_mem o)).le)
   rw [hsingle, hdouble] at hpaid
   have hcounts : C.owners.card + C.outsideBlock.card ≤ 18 := by
     have h := C.actual_four_part_budget
@@ -155,13 +156,13 @@ theorem eight_oneDeep_row_excluded (hk : C.interfaceShell.card = 8)
     omega
   have hcountsR : (C.owners.card : ℝ) + C.outsideBlock.card ≤ 18 := by exact_mod_cast hcounts
   have haux := C.auxiliary_price_bound row
-  have houter0 := OneDeepAuxiliaryData.outer_nonnegative row
+  have houter0 := DiskCovering.N27.Lower.Classification.OneDeepAuxiliaryData.outer_nonnegative row
   have houterCount := mul_le_mul_of_nonneg_right hcountsR houter0
   have he : ((rows row).totalCost : ℝ) =
       ((rows row).singles : ℝ) * (rows row).singleLimit +
         2 * (rows row).doubles * (rows row).doubleLimit +
         (18 - ((rows row).singles : ℝ) - (rows row).doubles) * (rows row).outerLimit := by
-    simp only [Row.totalCost, Rat.cast_add, Rat.cast_mul, Rat.cast_sub,
+    simp only [OneDeepPriceData.Row.totalCost, Rat.cast_add, Rat.cast_mul, Rat.cast_sub,
       Rat.cast_natCast, Rat.cast_ofNat]
   have hbad : Real.pi * ((rows row).totalMass : ℝ) < (rows row).totalCost := by
     rw [he]
@@ -176,8 +177,8 @@ theorem eight_oneDeep_excluded (hk : C.interfaceShell.card = 8)
     · constructor
       · simpa [rows] using length_nonneg C.scaledDeep
       · have h := C.scaledDeep_eccentricity hdeep
-        have he : OneDeepMass.eccentricity = (15397795 / 23079559 : ℝ) := by
-          norm_num [OneDeepMass.eccentricity, OneDeepMass.outerRadius, upperRadius, upperRadiusQ]
+        have he : DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity = (15397795 / 23079559 : ℝ) := by
+          norm_num [DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity, DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius, upperRadius, upperRadiusQ]
         have hrow : (((rows 0).high : ℚ) : ℝ) = (15397795 / 23079559 : ℝ) := by
           change ((15397795 / 23079559 : ℚ) : ℝ) = _
           norm_num
@@ -195,8 +196,8 @@ theorem eight_oneDeep_excluded (hk : C.interfaceShell.card = 8)
 theorem parent_eight_oneDeep_excluded (p : ParentDomain)
     (hp : C.interfaceCounts = p) (hk : p.shell = 8) (hd : p.deep = 1) : False := by
   apply C.eight_oneDeep_excluded
-  · exact (congrArg ParentDomain.shell hp).trans hk
-  · exact (congrArg ParentDomain.deep hp).trans hd
+  · exact (congrArg DiskCovering.N27.Lower.Classification.ParentDomain.shell hp).trans hk
+  · exact (congrArg DiskCovering.N27.Lower.Classification.ParentDomain.deep hp).trans hd
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

@@ -8,7 +8,8 @@ public import DiskCovering.Geometry.Basic.Planar
 Each step rounds the Schur complement down using an explicit diagonal correction.
 The Boolean check certifies nonnegativity for every placement of the points. -/
 
-namespace DiskCovering.Exact.HermitianSchur
+namespace DiskCovering.Energy.Schur.Exact.HermitianSchur
+open Geometry.Basic (cross dot length sqNorm)
 
 open scoped BigOperators
 
@@ -123,7 +124,7 @@ noncomputable section
 def Atom.eval (z : Fin n → Point) : Atom n → ℝ
   | .norm a => sqNorm (z a)
   | .rod a b => sqDist (z a) (z b)
-  | .cross a b => DiskCovering.cross (z a) (z b)
+  | .cross a b => Geometry.Basic.cross (z a) (z b)
 
 def eval (z : Fin n → Point) : Terms n → ℝ
   | [] => 0
@@ -335,7 +336,7 @@ private theorem addAtom_spec {n : Nat} (M : Nat) (st : HTable × HTable) (item :
         split_ifs <;> ring
     · simp only [addAtom]
       rw [hQuad_add_B _ s1, hQuad_add_B _ hs2]
-      simp only [Int.cast_neg, hq, Atom.eval, DiskCovering.cross]
+      simp only [Int.cast_neg, hq, Atom.eval, Geometry.Basic.cross]
       ring
 
 private theorem buildTablesAux_spec {n : Nat} (M : Nat) (ts : Terms n) (st : HTable × HTable)
@@ -978,4 +979,4 @@ theorem checkSymmetricInt_sound (A : Fin n → Fin n → Int) (h : checkSymmetri
     add_zero, sub_zero, mul_assoc] using nonneg
 
 end
-end DiskCovering.Exact.HermitianSchur
+end DiskCovering.Energy.Schur.Exact.HermitianSchur

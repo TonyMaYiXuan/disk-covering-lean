@@ -10,9 +10,9 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.LensPrices.Catalog
 two-coordinate ear envelope. The convex coefficient of the true root
 chord preserves the association of the two endpoint halfsteps. -/
 
-namespace DiskCovering.N25.B16.Plane.Endpoint
+namespace DiskCovering.N25.Lower.B16.Plane.Endpoint
 
-open Classification Classification.B16CandidateSource SupportCapacity
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity
 
 inductive Selector where
   | original (k : Fin 7)
@@ -20,37 +20,37 @@ inductive Selector where
   | four (k : Fin 4)
   deriving DecidableEq, Repr
 
-def profile : Selector → LensEnvelope.Source
-  | .original k => LensEnvelope.entry k
-  | .nine k => B15.NineExterior.LensPrices.entry k
+def profile : Selector → DiskCovering.N25.Lower.B16.LensEnvelope.Source
+  | .original k => DiskCovering.N25.Lower.B16.LensEnvelope.entry k
+  | .nine k => B15.K9.Exterior.LensPrices.NineExterior.entry k
   | .four k => entry k
 
 theorem valid (s : Selector) : (profile s).check=true := by
   cases s with
-  | original k => exact LensEnvelope.checked k
-  | nine k => exact B15.NineExterior.LensPrices.checked k
+  | original k => exact DiskCovering.N25.Lower.B16.LensEnvelope.checked k
+  | nine k => exact B15.K9.Exterior.LensPrices.NineExterior.checked k
   | four k => exact checked k
 
 theorem limit (s : Selector) {a g : ℝ} (phys : a∈physicalDomain Residual.Capacity.upper)
     (hg : g≤F Residual.Capacity.upper a/2) :
     ((profile s).arcPrice:ℝ)*a+((profile s).turnPrice:ℝ)*g≤((profile s).limit:ℝ) := by
   cases s with
-  | original k => exact LensEnvelope.projected_limit_of k phys hg
-  | nine k => exact B15.NineExterior.LensPrices.limit_of k phys hg
+  | original k => exact DiskCovering.N25.Lower.B16.LensEnvelope.projected_limit_of k phys hg
+  | nine k => exact B15.K9.Exterior.LensPrices.NineExterior.limit_of k phys hg
   | four k => exact limit_of k phys hg
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n}
-    {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame)
+    {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame)
 
 noncomputable def projected (s : Selector) (i : Fin 8) (side : Bool) : ℝ :=
-  ((profile s).arcPrice:ℝ)*P.arc (CatalogPlacement.incident i side)+
+  ((profile s).arcPrice:ℝ)*P.arc (Classification.B16CandidateSource.CatalogPlacement.incident i side)+
   ((profile s).turnPrice:ℝ)*P.endpointHalf i side
 
 theorem proj_actual (s : Selector) (i : Fin 8) (side : Bool) :
     Real.arcsin (1/P.endpointRadius i)/Real.pi+projected P s i side≤((profile s).upper:ℝ) := by
   obtain ⟨a,g,r,f,small⟩:=P.endpoint_facts i side
   have checked:=valid s
-  have price:= (profile s).sound checked a (by norm_num [LensEnvelope.B]; simpa only [abs_abs] using small) g r (abs_nonneg _)
+  have price:= (profile s).sound checked a (by norm_num [DiskCovering.N25.Lower.B16.LensEnvelope.B]; simpa only [abs_abs] using small) g r (abs_nonneg _)
     (limit s a.1 f)
   simp only [LensEnvelope.Source.check,Bool.and_eq_true] at checked
   have qpos : (0:ℝ)≤((profile s).turnPrice:ℝ) := by exact_mod_cast (of_decide_eq_true checked.1).2.1
@@ -59,9 +59,9 @@ theorem proj_actual (s : Selector) (i : Fin 8) (side : Bool) :
   linarith only [h,price]
 
 def CapOk (s : Selector) (j : Fin 40) (L : ℚ) : Prop :=
-  (CatalogPlacement.priceRow j).kind=.F ∧
-  (profile s).turnPrice*(CatalogPlacement.priceRow j).intercept/2+
-  max 0 ((profile s).arcPrice-(profile s).turnPrice*(CatalogPlacement.priceRow j).price/2)*LensEnvelope.A≤L
+  (Classification.B16CandidateSource.CatalogPlacement.priceRow j).kind=.F ∧
+  (profile s).turnPrice*(Classification.B16CandidateSource.CatalogPlacement.priceRow j).intercept/2+
+  max 0 ((profile s).arcPrice-(profile s).turnPrice*(Classification.B16CandidateSource.CatalogPlacement.priceRow j).price/2)*DiskCovering.N25.Lower.B16.LensEnvelope.A≤L
 
 instance (s : Selector) (j : Fin 40) (L : ℚ) : Decidable (CapOk s j L) := by
   dsimp only [CapOk]
@@ -69,26 +69,26 @@ instance (s : Selector) (j : Fin 40) (L : ℚ) : Decidable (CapOk s j L) := by
 
 theorem proj_cap (s : Selector) (j : Fin 40) (L : ℚ) (cap : CapOk s j L) (i : Fin 8) (side : Bool) :
     projected P s i side≤(L:ℝ) := by
-  let a:=P.arc (CatalogPlacement.incident i side)
+  let a:=P.arc (Classification.B16CandidateSource.CatalogPlacement.incident i side)
   let p:=((profile s).arcPrice:ℝ)
   let q:=((profile s).turnPrice:ℝ)
-  let m:=((CatalogPlacement.priceRow j).price:ℝ)
-  let t:=((CatalogPlacement.priceRow j).intercept:ℝ)
-  have raw:=P.cap_price j (CatalogPlacement.incident i side) .F cap.1
+  let m:=((Classification.B16CandidateSource.CatalogPlacement.priceRow j).price:ℝ)
+  let t:=((Classification.B16CandidateSource.CatalogPlacement.priceRow j).intercept:ℝ)
+  have raw:=P.cap_price j (Classification.B16CandidateSource.CatalogPlacement.incident i side) .F cap.1
   change F Residual.Capacity.upper a≤t-m*a at raw
   obtain ⟨_,_,_,fc,_⟩:=P.endpoint_facts i side
   have turn : P.endpointHalf i side≤F Residual.Capacity.upper a/2 := (le_abs_self _).trans fc
   have checked:=valid s
   simp only [LensEnvelope.Source.check,Bool.and_eq_true] at checked
   have qpos : 0≤q := Rat.cast_nonneg.mpr (of_decide_eq_true checked.1).2.1
-  have aq : a≤(LensEnvelope.A:ℝ) := by
-    have h := (P.arc_box (CatalogPlacement.incident i side)).2
-    norm_num [a, LensEnvelope.A, Classification.AngularCaps.cap] at h ⊢
+  have aq : a≤(DiskCovering.N25.Lower.B16.LensEnvelope.A:ℝ) := by
+    have h := (P.arc_box (Classification.B16CandidateSource.CatalogPlacement.incident i side)).2
+    norm_num [a, DiskCovering.N25.Lower.B16.LensEnvelope.A, Classification.AngularCaps.cap] at h ⊢
     exact h
   have tpay:=mul_le_mul_of_nonneg_left (turn.trans (div_le_div_of_nonneg_right raw (by norm_num))) qpos
-  have v₁:=mul_le_mul_of_nonneg_right (le_max_right (0:ℝ) (p-q*m/2)) (P.arc_box (CatalogPlacement.incident i side)).1
+  have v₁:=mul_le_mul_of_nonneg_right (le_max_right (0:ℝ) (p-q*m/2)) (P.arc_box (Classification.B16CandidateSource.CatalogPlacement.incident i side)).1
   have v₂:=mul_le_mul_of_nonneg_left aq (le_max_left (0:ℝ) (p-q*m/2))
-  have lim : q*t/2+max 0 (p-q*m/2)*(LensEnvelope.A:ℝ)≤(L:ℝ) := by
+  have lim : q*t/2+max 0 (p-q*m/2)*(DiskCovering.N25.Lower.B16.LensEnvelope.A:ℝ)≤(L:ℝ) := by
     have h := Rat.cast_le (K := ℝ).mpr cap.2
     push_cast at h
     exact h
@@ -121,4 +121,4 @@ theorem coupled (s : Selector) (j : Fin 40) (L b : ℚ) (cap : CapOk s j L) (hig
   change P.earPath i+z+_≤_
   nlinarith only [(le_abs_self (P.earPath i)).trans ht,cost,tail]
 
-end DiskCovering.N25.B16.Plane.Endpoint
+end DiskCovering.N25.Lower.B16.Plane.Endpoint

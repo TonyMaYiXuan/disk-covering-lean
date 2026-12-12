@@ -39,7 +39,8 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.WheelPrices.Block035
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.WheelPrices
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.WheelPrices.NineExterior
+open DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior (Entry entryCheck)
 
 abbrev count := 427
 
@@ -83,4 +84,4 @@ abbrev count := 427
   | 34 => Block034.item idx
   | n + 35 => Block035.item ⟨k.val - 420, by have hk : k.val < 427 := k.isLt; omega⟩
 
-end DiskCovering.N25.B15.NineExterior.WheelPrices
+end DiskCovering.N25.Lower.B15.K9.Exterior.WheelPrices.NineExterior

@@ -4,13 +4,16 @@ public import DiskCovering.N26.Lower.Minimality.MacroDomain
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.RimCounts
-open Classification Classification.ActualCentral EightSupport FiniteDirectedCycles
+namespace DiskCovering.N26.Lower.Minimality.RimCounts
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Minimality.EightSupport DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
-  (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=15) (X : (atCap D cap).ActualAngularCycle)
+  (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=15) (X : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap)))
 
 def rimIndex (i : Fin X.cycle.length) : Fin A.rim.size := (edge_identified D cap hm hb A X i).choose
 
@@ -95,4 +98,4 @@ theorem exhaustive :
   exact ok
 
 end
-end DiskCovering.N26.Minimality.RimCounts
+end DiskCovering.N26.Lower.Minimality.RimCounts

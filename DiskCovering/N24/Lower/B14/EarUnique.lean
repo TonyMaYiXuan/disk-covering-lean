@@ -4,16 +4,19 @@ public import DiskCovering.N24.Lower.B14.SupportWords
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.OwnerFan
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount VoronoiFaceOrientation
-open BoundaryFaceOrientation FiniteBoundaryIntegral Minimality.B13OwnerArea
-open UnitCircleFootprint VectorAngle
+namespace DiskCovering.N24.Lower.B14.OwnerFan
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqNorm)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.Radial.BoundaryFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral Minimality.B13OwnerArea
+open Energy.SupportCapacity.UnitCircleFootprint DiskCovering.Geometry.Basic.VectorAngle
 open scoped BigOperators Classical
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
 
-private theorem tight_asin : InverseTrigUpper.asinCheck comparisonQ (4957/20000)=true := by decide +kernel
+private theorem tight_asin : DiskCovering.Exact.Interval.InverseTrigUpper.asinCheck comparisonQ (4957/20000)=true := by decide +kernel
 
 private theorem gap_cap (hR : R≤comparisonRadius) (i : Fin D.B) :
     gap D i≤4957/10000 := by
@@ -28,9 +31,9 @@ private theorem gap_cap (hR : R≤comparisonRadius) (i : Fin D.B) :
       nlinarith only [wall,sq_nonneg D.rho,sq_nonneg (length (p D j)-1),length_nonneg (p D j)]
     have near : |length (p D j)-1|≤D.rho := abs_le.mpr ⟨by linarith only [far],by linarith only [inside,D.radius_nonneg]⟩
     have hu : D.rho<1 := by linarith [D.rho_half]
-    have hs := UnitCircleFootprint.angle_mem D.radius_nonneg hu pos near
+    have hs := Energy.SupportCapacity.UnitCircleFootprint.angle_mem D.radius_nonneg hu pos near
     change a D j ∈ Set.Ico 0 (Real.pi / 2) at hs
-    have eq := UnitCircleFootprint.circle_identity D.radius_nonneg hu pos near
+    have eq := Energy.SupportCapacity.UnitCircleFootprint.circle_identity D.radius_nonneg hu pos near
     change (length (p D j) - Real.cos (a D j))^2 + Real.sin (a D j)^2 = D.rho^2 at eq
     have bound : Real.sin (a D j)≤D.rho := by
       by_contra! bad
@@ -38,7 +41,7 @@ private theorem gap_cap (hR : R≤comparisonRadius) (i : Fin D.B) :
       nlinarith only [v,eq,sq_nonneg (length (p D j)-Real.cos (a D j))]
     have b := Real.arcsin_le_arcsin bound
     rw [Real.arcsin_sin (by linarith [hs.1,Real.pi_pos]) hs.2.le] at b
-    have cap := InverseTrigUpper.asin_sound tight_asin (D.rho_lt.le.trans hR)
+    have cap := DiskCovering.Exact.Interval.InverseTrigUpper.asin_sound tight_asin (D.rho_lt.le.trans hR)
     push_cast at cap
     exact b.trans cap
   linarith only [gap_bound D i,angle i,angle (D.boundary.next i)]
@@ -46,7 +49,7 @@ private theorem gap_cap (hR : R≤comparisonRadius) (i : Fin D.B) :
 private theorem ear_gap (hR : R≤comparisonRadius) {i : Fin D.B} (ear : Ear D i) :
     gap D i+gap D (D.boundary.next i)≤211/1000*Real.pi := by
   obtain ⟨f,hf⟩ := ear
-  exact M23Ear.two_step D hR i f (by rw [hf]; simp) (by rw [hf]; simp) (by rw [hf]; simp)
+  exact DiskCovering.N24.Lower.B14.M23Ear.two_step D hR i f (by rw [hf]; simp) (by rw [hf]; simp) (by rw [hf]; simp)
 
 private theorem no_adjacent_ear (hb : D.B=14) {i : Fin D.B} (a : Ear D i)
     (b : Ear D (D.boundary.next i)) : False := by
@@ -110,4 +113,4 @@ theorem unique_ear (hR : R≤comparisonRadius) (hb : D.B=14) {i j : Fin D.B}
   linarith only [split,budget,ai,aj,Real.pi_gt_d20]
 
 end
-end DiskCovering.N24.B14.OwnerFan
+end DiskCovering.N24.Lower.B14.OwnerFan

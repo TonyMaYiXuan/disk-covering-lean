@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder
 /-! Convert spanning walks into the literal neighbor lists and pair lists
 used by a geometric link interface. -/
 
-namespace DiskCovering.FiniteLinkOrder
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder
 
 open SimpleGraph
 open scoped Classical
@@ -116,4 +116,4 @@ theorem exists_ordered_cycle_of_degree_two (G : SimpleGraph V) [DecidableRel G.A
     rfl
 
 end
-end DiskCovering.FiniteLinkOrder
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder

@@ -13,7 +13,7 @@ meta import DiskCovering.N25.Lower.Candidate.SixthQuadratic
 The mode action, signed phase action, and representative recovery are checked
 against the actual integer/rational providers, rather than inferred from a
 representative count or from the symmetry of a displayed drawing. -/
-namespace DiskCovering.N25.Candidate.Sixth.Dihedral
+namespace DiskCovering.N25.Lower.Candidate.Sixth.Dihedral
 
 open scoped BigOperators
 
@@ -48,7 +48,7 @@ def gaugeBound (g : Action) : Matrix (Fin 15) (Fin 15) ℚ :=
   fun i j => 16*(∑ k : Fin 15, (gauge g k i : ℚ)*(gauge g k j : ℚ)) -
     if i = j then 1 else 0
 
-def checkGauge : Bool := checkIndices fun g : Action => RationalLDL.check (gaugeBound g)
+def checkGauge : Bool := checkIndices fun g : Action => Exact.Matrix.RationalLDL.check (gaugeBound g)
 
 theorem gauge_check : checkGauge = true := by native_decide
 
@@ -74,7 +74,7 @@ def phaseFlip (s : Certificate) (g : Action) (m : Mode) : Bool :=
 
 def polarity (b : Bool) : ℤ := if b then -1 else 1
 
-def SymmetryFacts (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Prop :=
+def SymmetryFacts (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Prop :=
   (∀ g m, modeNumber s g m < 7381 ∧ mode s (inverse g) (mode s g m) = m) ∧
   (∀ m, radiusClass c m < 3) ∧
   (∀ g m i, frequency f (mode s g m) i.succ =
@@ -94,14 +94,14 @@ def SymmetryFacts (c : Sixth.Certificate) (f : FourierCertificate) (s : Certific
     (table c r.val n.val p.val).1 = (table c r.val p.val n.val).1 ∧
     (table c r.val n.val p.val).2 = -(table c r.val p.val n.val).2)
 
-instance (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate) :
+instance (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate) :
     Decidable (SymmetryFacts c f s) := by unfold SymmetryFacts; infer_instance
 
-def checkSymmetry (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Bool :=
+def checkSymmetry (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Bool :=
   decide (s.modes.size = 16*7381 ∧ s.frequencyFlips.size = 16*7381 ∧
     s.phaseFlips.size = 16*7381) && decide (SymmetryFacts c f s)
 
-theorem symmetry_facts (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate)
+theorem symmetry_facts (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate)
     (h : checkSymmetry c f s = true) : SymmetryFacts c f s :=
   of_decide_eq_true ((Bool.and_eq_true_iff.mp h).2)
 
@@ -153,19 +153,19 @@ def delta : ℚ := 1/100000
 
 /-- This is the only large PSD gate on the D8 route. Shared tables and sparse
 events are prepared once; only 3,504 matrices reach the LDL checker. -/
-def checkRepresentatives (c : Sixth.Certificate) (f : FourierCertificate)
+def checkRepresentatives (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate)
     (s : Certificate) : Bool :=
   let rows := sparseEvents f
   let kernels := compiledTables c
-  checkIndices fun r : Representative => RationalLDL.check
+  checkIndices fun r : Representative => Exact.Matrix.RationalLDL.check
     (preparedMatrix rows kernels c f (representativeIndex s r) -
       delta • (1 : Matrix (Fin 15) (Fin 15) ℚ))
 
-theorem representative_check (c : Sixth.Certificate) (f : FourierCertificate)
+theorem representative_check (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate)
     (s : Certificate) (hc : checkRepresentatives c f s = true) (r : Representative) :
-    RationalLDL.check (coefficientMatrix c f (representativeIndex s r) -
+    Exact.Matrix.RationalLDL.check (coefficientMatrix c f (representativeIndex s r) -
       delta • (1 : Matrix (Fin 15) (Fin 15) ℚ)) = true := by
   simp only [checkRepresentatives, checkIndices_eq_true] at hc
   simpa only [preparedMatrix_eq] using hc r
 
-end DiskCovering.N25.Candidate.Sixth.Dihedral
+end DiskCovering.N25.Lower.Candidate.Sixth.Dihedral

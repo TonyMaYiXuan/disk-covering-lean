@@ -7,9 +7,9 @@ public import DiskCovering.N17.Lower.Residual.RoleBounds
 /-! Decoding of exact rod paths and affine proof records. The input is a pure
 integer stream; geometric validity is supplied by `Bundle.check` and its
 logical soundness, not by the decoder or by an external receipt. -/
-namespace DiskCovering.N17.Residual.Roles
+namespace DiskCovering.N17.Lower.Residual.Roles
 
-open DiskCovering.Exact.SparseGram CompactData
+open Energy.Graph.Exact.SparseGram Exact.Certificate.CompactData
 
 def readNodePair : Reader (Nat × Nat) := fun c => do
   let (i, c) ← readNat c
@@ -57,8 +57,8 @@ def readBundle (sourceId : String) : Reader Bundle := fun c => do
   return (⟨graph, atoms, records⟩, c)
 
 def decodeBundle (sourceId : String) (payload : Payload) : Option Bundle :=
-  CompactData.parse payload (readBundle sourceId)
+  Exact.Certificate.CompactData.parse payload (readBundle sourceId)
 
 def Bundle.empty : Bundle := ⟨⟨"", 0, 0, #[], [], []⟩, #[], #[]⟩
 
-end DiskCovering.N17.Residual.Roles
+end DiskCovering.N17.Lower.Residual.Roles

@@ -4,16 +4,19 @@ public import DiskCovering.N26.Lower.Minimality.PhysicalChart
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.PhysicalInward
-open Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open CentralRootBlock TwoLayerBoundaryCount LocalStars VoronoiFaceOrientation
-open Residual Residual.FanTopology
+namespace DiskCovering.N26.Lower.Minimality.PhysicalInward
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Minimality.LocalStars DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.N26.Lower.Residual Residual.FanTopology
 open scoped Classical
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
 
-def tip (i : Fin A.rim.size) := (FullRim.inward_triangle A i).choose
+def tip (i : Fin A.rim.size) := (DiskCovering.N26.Lower.Minimality.FullRim.inward_triangle A i).choose
 
 theorem original (i : Fin A.rim.size) :
     let j := finRotate A.rim.size i
@@ -22,7 +25,7 @@ theorem original (i : Fin A.rim.size) :
     let c := tip D A i
     let f := A.rim.insideFace i
     f.val={a,b,c} ∧ a≠b ∧ a≠c ∧ b≠c ∧ (a,b)∈directedEdges (positiveTriangle f) :=
-  (FullRim.inward_triangle A i).choose_spec
+  (DiskCovering.N26.Lower.Minimality.FullRim.inward_triangle A i).choose_spec
 
 def edgeSites (i : Fin A.rim.size) : Finset (Fin A.rim.size) := {i,finRotate A.rim.size i}
 
@@ -37,7 +40,7 @@ theorem distinct_inside {i j : Fin A.rim.size} (apart : Disjoint (edgeSites D A 
     rw [Finset.image_union]
     apply Finset.union_subset (pair i)
     simpa [F,eq] using pair j
-  have count (t : Fin A.rim.size) : (edgeSites D A t).card=2 := Finset.card_pair (FiniteCyclicList.rotate_ne (by have := A.seven; omega) t).symm
+  have count (t : Fin A.rim.size) : (edgeSites D A t).card=2 := Finset.card_pair (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := A.seven; omega) t).symm
   have four := Finset.card_le_card sub
   rw [Finset.card_image_of_injective _ A.rim.vertex.injective,Finset.card_union_of_disjoint apart,count,count,F.card] at four
   omega
@@ -47,7 +50,7 @@ The actual third sites may coincide with other sites in the chart. -/
 def extend {r : Nat} (front : Faces) (offset : Nat) (ends : Fin r → Nat × Nat) : Faces :=
   front ++ List.ofFn (fun j : Fin r => (⟨(ends j).1,(ends j).2,offset+j.val⟩ : Face))
 
-theorem owner_in_front {front : Faces} (T : B15Physical.Chart D front) (j : Fin front.length)
+theorem owner_in_front {front : Faces} (T : B15.Physical.Residual.B15Physical.Chart D front) (j : Fin front.length)
     (has : front[j].a<15 ∨ front[j].b<15 ∨ front[j].c<15) :
     ∃ x∈(T.face j).val,x∈unitBoundaryCells D.center := by
   let t := front[j]
@@ -56,7 +59,7 @@ theorem owner_in_front {front : Faces} (T : B15Physical.Chart D front) (j : Fin 
       T.site a∈f.val ∧ T.site b∈f.val := by
     have edge : orientPair T.reverse (T.site a,T.site b)∈directedEdges (positiveTriangle f) := by
       have listed : orientPair T.reverse (T.site a,T.site b)∈darts T.reverse T.site t := List.mem_map.mpr ⟨_,h,rfl⟩
-      exact FiniteLabels.mem_members.mp ((T.oriented j).mem_iff.mp listed)
+      exact DiskCovering.N26.Lower.Combinatorics.FiniteLabels.mem_members.mp ((T.oriented j).mem_iff.mp listed)
     cases re : T.reverse with
     | false =>
       simp only [orientPair,re,Bool.false_eq_true,ite_false] at edge
@@ -76,7 +79,7 @@ theorem owner_in_front {front : Faces} (T : B15Physical.Chart D front) (j : Fin 
 
 /-- Extend an actual outside chart by original inside faces. All side
 conditions other than the rim addresses concern the finite query itself. -/
-def chart {front : Faces} (T : B15Physical.Chart D front) {r : Nat} (offset : Nat)
+def chart {front : Faces} (T : B15.Physical.Residual.B15Physical.Chart D front) {r : Nat} (offset : Nat)
     (ends : Fin r → Nat × Nat) (edge : Fin r → Fin A.rim.size)
     (high : 15≤offset)
     (front_bounds : ∀ t∈front,t.a<offset ∧ t.b<offset ∧ t.c<offset)
@@ -85,7 +88,7 @@ def chart {front : Faces} (T : B15Physical.Chart D front) {r : Nat} (offset : Na
     (address : ∀ j,orientPair T.reverse (T.site (ends j).1,T.site (ends j).2)=
       (A.rim.vertex (edge j),A.rim.vertex (finRotate A.rim.size (edge j))))
     (apart : ∀ i j,i≠j → Disjoint (edgeSites D A (edge i)) (edgeSites D A (edge j))) :
-    B15Physical.Chart D (extend front offset ends) := by
+    B15.Physical.Residual.B15Physical.Chart D (extend front offset ends) := by
   let q := extend front offset ends
   let src := fun (n : Nat) => if hn : n<offset then T.site n else
     if hh : n-offset<r then tip D A (edge ⟨n-offset,hh⟩) else A.root.val
@@ -129,7 +132,7 @@ def chart {front : Faces} (T : B15Physical.Chart D front) {r : Nat} (offset : Na
         exact List.getElem_append_left hj
       have h := front_bounds front[i] (List.getElem_mem i.isLt)
       rw [elem]
-      change (darts T.reverse src front[i]).Perm (FiniteLabels.members (directedEdges (positiveTriangle (F j))))
+      change (darts T.reverse src front[i]).Perm (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (directedEdges (positiveTriangle (F j))))
       rw [frontFace j hj]
       simpa only [orientedTriangle,darts,same h.1,same h.2.1,same h.2.2] using T.oriented i
     · let i := innerIndex j hj
@@ -175,4 +178,4 @@ def chart {front : Faces} (T : B15Physical.Chart D front) {r : Nat} (offset : Na
           rw [ea,eb]; exact dir
 
 end
-end DiskCovering.N26.Minimality.PhysicalInward
+end DiskCovering.N26.Lower.Minimality.PhysicalInward

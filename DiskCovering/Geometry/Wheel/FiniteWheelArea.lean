@@ -20,10 +20,11 @@ purported covering in the relevant wheel class; that step is not asserted here.
 
 -/
 
-namespace DiskCovering.FiniteWheelArea
+namespace DiskCovering.Geometry.Wheel.FiniteWheelArea
+open DiskCovering.Geometry.Basic (cross dot length sqNorm vsub)
 
 open scoped BigOperators
-open WheelAreaCalculus WheelPriceSupport WheelAnchor WheelTriangleGeometry
+open DiskCovering.Geometry.Wheel.WheelAreaCalculus DiskCovering.Geometry.Wheel.WheelPriceSupport DiskCovering.Geometry.Wheel.WheelAnchor DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 noncomputable section
 
 theorem sin_concaveOn : ConcaveOn ℝ (Set.Icc (0 : ℝ) Real.pi) Real.sin := by
@@ -134,7 +135,7 @@ def sideArea {k : ℕ} (D : WheelData k) (hk : 0 < k) : ℝ :=
     triangleArea (D.ring i) (D.inner (nextIndex hk i)) (D.boundary (nextIndex hk i)))
 
 def curvedArea {k : ℕ} (D : WheelData k) : ℝ :=
-  ∑ i, WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i)
+  ∑ i, DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i)
 
 def totalArea {k : ℕ} (D : WheelData k) (hk : 0 < k) : ℝ :=
   D.innerArea hk + D.sharedArea hk + D.sideArea hk + D.curvedArea
@@ -144,7 +145,7 @@ def signedTotalArea {k : ℕ} (D : WheelData k) (hk : 0 < k) : ℝ :=
     signedTriangleArea (D.ring i) (D.inner i) (D.inner (nextIndex hk i)) -
     signedTriangleArea (D.ring i) (D.inner i) (D.boundary i) +
     signedTriangleArea (D.ring i) (D.inner (nextIndex hk i)) (D.boundary (nextIndex hk i)) +
-    WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i))
+    DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i))
 
 end WheelData
 
@@ -225,7 +226,7 @@ theorem signedTotalArea_le_totalArea {k : ℕ} (D : WheelData k) (hk : 0 < k) :
         triangleArea (D.ring i) (D.inner i) (D.inner (nextIndex hk i)) +
         triangleArea (D.ring i) (D.inner i) (D.boundary i) +
         triangleArea (D.ring i) (D.inner (nextIndex hk i)) (D.boundary (nextIndex hk i)) +
-        WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i)) := by
+        DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i)) := by
       apply Finset.sum_le_sum
       intro i _
       have h0 := neg_signedTriangleArea_le D.central (D.inner i) (D.inner (nextIndex hk i))
@@ -348,7 +349,7 @@ theorem curved_area_le {k : ℕ} {D : WheelData k} {hk : 0 < k} {r t : ℝ}
         priceMu r * (D.halfArc i - t)) := by
       apply Finset.sum_le_sum
       intro i _
-      exact WheelTriangleGeometry.arcContribution_le_regular_support hrlo hrhalf ht0 hthi hroot
+      exact DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution_le_regular_support hrlo hrhalf ht0 hthi hroot
         (G.alpha_mem i).1 (G.alpha_mem i).2 (G.halfArc_mem i).1 (G.halfArc_mem i).2
         (G.arcMid_unit i) (G.boundary_plus i) (G.boundary_minus i) (G.ring_normalized i)
         (G.boundary_ring i) (G.next_boundary_ring i) (G.alpha_gram i)
@@ -412,4 +413,4 @@ theorem no_strict_regular_wheel {k : ℕ} {D : WheelData k} {hk : 0 < k} {r : �
   exact no_strict_wheel hrlo hrhalf ht0 hthi hkt (by simpa only [mul_div_assoc] using hroot) G
 
 end
-end DiskCovering.FiniteWheelArea
+end DiskCovering.Geometry.Wheel.FiniteWheelArea

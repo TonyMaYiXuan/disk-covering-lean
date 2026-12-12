@@ -8,26 +8,27 @@ public import DiskCovering.N23.Lower.Classification.AnnulusFaces
 When q=0 its intermediate vertices are exactly actual boundary owners.
 For h=0 the intermediate faces advance one step along the same outer
 responsibility order.  Zero-length fans are retained. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 def externalStar (i : Fin D.centralBoundary.size) :
-    VoronoiOrientedStarPath.Data D.center (fun f => ¬ f.val ⊆ D.centralBlock)
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.Data D.center (fun f => ¬ f.val ⊆ D.centralBlock)
       (D.centralBoundary.vertex i)
-      (D.centralBoundary.vertex (VoronoiAnnulusLink.previous D.centralBoundary i))
+      (D.centralBoundary.vertex (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i))
       (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)) :=
-  VoronoiOrientedStarPath.inner D.normalizedCover D.centralRoot
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.inner D.normalizedCover D.centralRoot
     D.centralRoot_not_shell D.all_deep_in_centralBlock
     D.three_le_originalBlock D.centralBoundary i
 
 theorem externalStar_vertex_adjacent (i : Fin D.centralBoundary.size)
     (k : Fin (D.externalStar i).length) :
-    VoronoiAnnulusLink.Adjacent D.center D.centralBlock
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.Adjacent D.center D.centralBlock
       (D.centralBoundary.vertex i) ((D.externalStar i).vertex k) := by
   let P := D.externalStar i
   refine ⟨(P.vertex_ne k).symm, ?_⟩
@@ -57,7 +58,7 @@ theorem externalStar_middle_owner (hq : D.outsideCentral.card = 0)
   by_contra hn
   have hQ := (D.no_outside_iff hq (P.vertex k)).mpr hn
   have ha := D.externalStar_vertex_adjacent i k
-  rcases VoronoiAnnulusLink.inner_exterior_neighbor D.normalizedCover D.centralRoot
+  rcases DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.inner_exterior_neighbor D.normalizedCover D.centralRoot
     D.centralRoot_not_shell D.all_deep_in_centralBlock
     D.three_le_originalBlock D.centralBoundary i hQ ha with he | he
   · have hidx := congrArg Fin.val (P.vertex.injective (he.trans P.first_eq.symm))
@@ -78,7 +79,7 @@ theorem externalStar_three_le (i : Fin D.centralBoundary.size) :
   let j : Fin (P.length - 1) := ⟨0, by omega⟩
   apply P.face_allowed j
   have hfirst : P.vertex ⟨j.val, by have h := j.isLt; omega⟩ =
-      D.centralBoundary.vertex (VoronoiAnnulusLink.previous D.centralBoundary i) :=
+      D.centralBoundary.vertex (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i) :=
     P.first_eq
   have hlast : P.vertex ⟨j.val + 1, by have h := j.isLt; omega⟩ =
       D.centralBoundary.vertex (finRotate D.centralBoundary.size i) := by
@@ -152,7 +153,7 @@ theorem exterior_outer_edge_forward (hq : D.outsideCentral.card = 0)
       · have hh : (D.boundary.owner (D.boundary.next j), D.boundary.owner j) ∈
           directedEdges (positiveTriangle (D.boundaryFace j)) := by
           simpa only [hja, hjb] using he
-        exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover _
+        exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover _
           (D.boundaryFace_direction j) hh).elim
       · exact (hab (congrArg D.boundary.owner (hja.trans hjb.symm))).elim
   · subst f
@@ -202,7 +203,7 @@ theorem fanFace_outer_direction (hq : D.outsideCentral.card = 0)
         directedEdges (positiveTriangle (D.fanFace i k)) := by
     rw [D.fanOwner_label]
     exact hd
-  exact (VoronoiOrientedStarPath.following_edges
+  exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
     (positiveTriangle_valid D.normalizedCover _) hd' hz hvz.symm haz.symm).1
 
 theorem fanOwner_next (hq : D.outsideCentral.card = 0) (hc : D.capCount = 0)
@@ -222,12 +223,12 @@ theorem fanFace_boundaryFace (hq : D.outsideCentral.card = 0)
 
 theorem externalStar_first_face (i : Fin D.centralBoundary.size) :
     (D.externalStar i).face ⟨0, by have h := D.externalStar_three_le i; omega⟩ =
-      D.centralBoundary.outsideFace (VoronoiAnnulusLink.previous D.centralBoundary i) := by
+      D.centralBoundary.outsideFace (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i) := by
   let P := D.externalStar i
   have hf := P.face_direction ⟨0, by have h := P.length_ge_two; omega⟩
   have hg := D.centralBoundary.outside_edge
-    (VoronoiAnnulusLink.previous D.centralBoundary i)
-  rw [VoronoiAnnulusLink.next_previous] at hg
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)
+  rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous] at hg
   apply directed_edge_unique D.normalizedCover _ _ _ _ hg
   simpa only [P.first_eq] using hf
 
@@ -255,7 +256,7 @@ theorem externalStar_last_face (i : Fin D.centralBoundary.size) :
     have h := congrArg Fin.val (P.vertex.injective he)
     dsimp only [a, b] at h
     omega
-  have he := (VoronoiOrientedStarPath.following_edges
+  have he := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
     (positiveTriangle_valid D.normalizedCover _) (P.face_direction j)
     hm (P.vertex_ne b) hba).2
   rw [hb] at he
@@ -264,7 +265,7 @@ theorem externalStar_last_face (i : Fin D.centralBoundary.size) :
 theorem fanOwner_first (hq : D.outsideCentral.card = 0)
     (i : Fin D.centralBoundary.size) :
     D.fanOwner hq i 0 =
-      D.supportOwner (VoronoiAnnulusLink.previous D.centralBoundary i) := by
+      D.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i) := by
   apply D.owner_injective
   rw [D.supportOwner_eq]
   apply D.rimFace_outer_member _ (D.boundary.owner_boundary _)
@@ -376,4 +377,4 @@ theorem fanLength_sum (hq : D.outsideCentral.card = 0) (hc : D.capCount = 0) :
   simpa only [Fintype.card_sigma, Fintype.card_fin] using h
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -13,8 +13,8 @@ proof. A single actual gate covers both original families, avoiding one Lean
 compilation and audit process per mode. The original certificates are passed
 directly, including every square term and coefficient.
 -/
-namespace DiskCovering.N11.ResidualCompressed11
-open DiskCovering.N11.ResidualCompressedData11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
+open DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressedData11 GraphData.ResidualCompressedData11 PolynomialData.ResidualCompressedData11
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
@@ -56,4 +56,4 @@ theorem actualPolynomial10All : ∀ k : Fin 17,
   ordinaryPolynomialArrayChecks_sound _ _
     actualOrdinaryPolynomialChecks_parts.2
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 whole family of subsets.  The selected set is passed down one inclusion
 or omission branch at a time.  Its semantic consumer quantifies over every
 subset of the original finite pool of the prescribed cardinality. -/
-namespace DiskCovering.FiniteSubsetCheck
+namespace DiskCovering.N27.Lower.Combinatorics.FiniteSubsetCheck
 
 variable {α : Type*} [DecidableEq α]
 
@@ -108,4 +108,4 @@ theorem mem_subsetsOf (xs : List α) (N : Finset α) :
 
 
 
-end DiskCovering.FiniteSubsetCheck
+end DiskCovering.N27.Lower.Combinatorics.FiniteSubsetCheck

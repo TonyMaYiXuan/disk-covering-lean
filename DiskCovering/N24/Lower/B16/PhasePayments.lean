@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B16.PhaseRange
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhasePayments
-open PhaseNetwork PhaseAffine PhaseCurvature PhaseTaylor PhaseDomain
+namespace DiskCovering.N24.Lower.B16.PhasePayments
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B16.PhaseNetwork DiskCovering.N24.Lower.B16.PhaseAffine DiskCovering.N24.Lower.B16.PhaseCurvature DiskCovering.N24.Lower.B16.PhaseTaylor DiskCovering.N24.Lower.B16.PhaseDomain
 open scoped BigOperators
 noncomputable section
 
@@ -65,25 +67,25 @@ theorem paid (ps : List Plane) (a y : Axis → ℝ)
 
 /-- A support for a physical common-phase vector, including both indefinite
 directions and all fifteen coordinate errors. -/
-theorem lower (n : Net) (m : Modes) (ok : PhaseCurvature.check n m=true)
+theorem lower (n : Net) (m : Modes) (ok : DiskCovering.N24.Lower.B16.PhaseCurvature.check n m=true)
     (a y : Axis → ℝ) (ha : InRange a) (hy : InRange y) (ps : List Plane)
     (same : ps.map Plane.term=penalties m) (hb : ∀ p∈ps,0≤p.term.weight)
     (hp : ∀ p∈ps,T p.term y∈Set.Icc (p.lo:ℝ) p.hi) :
-    E n a+PhaseTaylor.linear n a y-(ps.map (fun p=>charge p a y)).sum/2≤E n y := by
-  have l := PhaseTaylor.lower n m ok a y ha hy
+    E n a+DiskCovering.N24.Lower.B16.PhaseTaylor.linear n a y-(ps.map (fun p=>charge p a y)).sum/2≤E n y := by
+  have l := DiskCovering.N24.Lower.B16.PhaseTaylor.lower n m ok a y ha hy
   have r := paid ps a y hb hp
   rw [same] at r
   linarith
 
 theorem lower_for_cover {N : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover N R) (hb : D.B=16)
-    (hu : D.rho≤comparisonRadius) (n : Net) (m : Modes) (ok : PhaseCurvature.check n m=true)
+    (hu : D.rho≤comparisonRadius) (n : Net) (m : Modes) (ok : DiskCovering.N24.Lower.B16.PhaseCurvature.check n m=true)
     (a : Axis → ℝ) (ha : InRange a) (ps : List Plane)
     (same : ps.map Plane.term=penalties m) (hw : ∀ p∈ps,0≤p.term.weight)
     (hp : ∀ p∈ps,T p.term (x D hb)∈Set.Icc (p.lo:ℝ) p.hi) :
-    E n a+PhaseTaylor.linear n a (x D hb)-(ps.map (fun p => charge p a (x D hb))).sum/2≤
-      boundaryEnergy n (PathExclusion.switchTurn D hb) := by
-  rw [←PhaseRange.network_energy]
-  exact lower n m ok a (x D hb) ha (PhaseRange.original D hb hu) ps same hw hp
+    E n a+DiskCovering.N24.Lower.B16.PhaseTaylor.linear n a (x D hb)-(ps.map (fun p => charge p a (x D hb))).sum/2≤
+      boundaryEnergy n (DiskCovering.N24.Lower.B16.PathExclusion.switchTurn D hb) := by
+  rw [←DiskCovering.N24.Lower.B16.PhaseRange.network_energy]
+  exact lower n m ok a (x D hb) ha (DiskCovering.N24.Lower.B16.PhaseRange.original D hb hu) ps same hw hp
 
 end
-end DiskCovering.N24.B16.PhasePayments
+end DiskCovering.N24.Lower.B16.PhasePayments

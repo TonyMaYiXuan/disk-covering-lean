@@ -17,8 +17,10 @@ outer disks; their common point then contradicts a genuine private point.
 The remaining empty-circle argument identifies the actual common vertex.
 -/
 
-namespace DiskCovering.VoronoiNoSeparatingTriangle
-open UnitDiskVoronoi TriangleWitnessContainment
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle
+open DiskCovering.Geometry.Rod (orient orient_cyclic)
+open DiskCovering.Geometry.Basic (InTriangle cross disk_contains_barycentric sqDist_pos sqNorm_nonneg vsub)
+open Rod.TriangleWitnessContainment
 noncomputable section
 
 /-- An actual irredundant Voronoi three-cycle cannot strictly enclose any
@@ -33,7 +35,7 @@ theorem no_strictly_enclosed_site {n : ℕ} {centers : Fin n → Point} {r : ℝ
     (hbcv : 0 < cross (vsub (centers b) (centers v)) (vsub (centers c) (centers v)))
     (hcav : 0 < cross (vsub (centers c) (centers v)) (vsub (centers a) (centers v))) :
     False := by
-  obtain ⟨u, hua, hub, huc⟩ := EmptyEdgeTriangle.common_point_of_voronoi_triangle
+  obtain ⟨u, hua, hub, huc⟩ := Circle.EmptyEdgeTriangle.common_point_of_voronoi_triangle
     hc.1 hc hab hbc hca habv hbcv hcav
   obtain ⟨_, qAB, hABa, hABb⟩ := hab
   obtain ⟨_, qBC, hBCb, hBCc⟩ := hbc
@@ -334,7 +336,7 @@ theorem triangle_common_cell {n : ℕ} {centers : Fin n → Point} {r : ℝ}
 is an actual extracted face.  This is the no-separating-triangle conclusion,
 with no unproved embedding, cut, frontier, or common-point premise. -/
 theorem normalized_three_cycle_is_face {n : ℕ} {centers : Fin n → Point} {r : ℝ}
-    (h : RadialNormalization.NormalizedCover centers r)
+    (h : Radial.RadialNormalization.NormalizedCover centers r)
     (hprivate : PrivateWitnesses centers r) {a b c : Fin n}
     (hab : VoronoiAdjacent centers a b) (hbc : VoronoiAdjacent centers b c)
     (hca : VoronoiAdjacent centers c a) :
@@ -348,7 +350,7 @@ theorem normalized_three_cycle_is_face {n : ℕ} {centers : Fin n → Point} {r 
   exact ⟨f, hf⟩
 
 theorem normalized_three_cycle_mem_faces {n : ℕ} {centers : Fin n → Point} {r : ℝ}
-    (h : RadialNormalization.NormalizedCover centers r)
+    (h : Radial.RadialNormalization.NormalizedCover centers r)
     (hprivate : PrivateWitnesses centers r) {a b c : Fin n}
     (hab : VoronoiAdjacent centers a b) (hbc : VoronoiAdjacent centers b c)
     (hca : VoronoiAdjacent centers c a) :
@@ -358,4 +360,4 @@ theorem normalized_three_cycle_mem_faces {n : ℕ} {centers : Fin n → Point} {
   exact f.prop
 
 end
-end DiskCovering.VoronoiNoSeparatingTriangle
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle

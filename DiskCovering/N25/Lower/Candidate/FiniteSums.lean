@@ -6,7 +6,7 @@ public import Mathlib.Tactic
 
 /-! Indexed accumulation with a proved pointwise specification. This avoids
 rescanning every raw Fourier term once for each of the 7,381 output modes. -/
-namespace DiskCovering.N25.Candidate.FiniteSums
+namespace DiskCovering.N25.Lower.Candidate.FiniteSums
 
 open scoped BigOperators
 
@@ -72,4 +72,4 @@ theorem accumulate_filter_get {n : ℕ} (xs : List I) (p : I → Prop) [Decidabl
     · simp [hp,ih]
     · simp [hp,hz i hp,ih]
 
-end DiskCovering.N25.Candidate.FiniteSums
+end DiskCovering.N25.Lower.Candidate.FiniteSums

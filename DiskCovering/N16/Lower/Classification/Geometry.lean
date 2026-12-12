@@ -14,7 +14,11 @@ This closes center normalization, irredundancy, the Voronoi no-return property,
 and the upper bound on the number of boundary-touching cells. The angular
 lower bound and the planar triangulation/census reduction remain separate. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot radius)
+open Geometry.Basic (dot length normalize_cover_with_caps sqNorm sqNorm_nonneg vadd vsub)
+open Geometry.Circle (CircularCap)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell cell_distance_le private_centers_injective unitBoundaryCells unitBoundaryCells_card_lt)
 
 open DiskCovering.N16.Root
 
@@ -23,8 +27,8 @@ def boundaryArcTurns : ℚ := 9974/100000
 /-- The general-cover contact diameter and the certified case-table gap use
 the same exact rational turn cap. -/
 theorem boundary_arc_matches_case_gap_cap :
-    boundaryArcTurns = Classification.Input.gapCapTurns := by
-  norm_num [boundaryArcTurns, Classification.Input.gapCapTurns]
+    boundaryArcTurns = Input.gapCapTurns := by
+  norm_num [boundaryArcTurns, Input.gapCapTurns]
 
 theorem radius_twice_lt_one : 2*radius < 1 := by
   change 2*exactRoot.radius < 1
@@ -154,27 +158,27 @@ theorem radius_lt_sin_boundary_arc :
   exact hrad.trans force_upper_lt_sin_boundary_arc
 
 noncomputable abbrev boundaryPoint (u : ℝ) : Point :=
-  DiskCovering.UnitDiskVoronoi.boundaryPoint (u := u)
+  Geometry.UnitDiskVoronoi.boundaryPoint (u := u)
 
 theorem boundaryPoint_sqNorm (u : ℝ) : sqNorm (boundaryPoint u) = 1 := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm
      (u := u)
 
 theorem boundaryPoint_period_one (u : ℝ) :
     boundaryPoint (u+1) = boundaryPoint u := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_period_one
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_period_one
      (u := u)
 
 theorem boundaryPoint_chord_sq (u v : ℝ) :
     sqDist (boundaryPoint u) (boundaryPoint v) =
       4*(Real.sin (Real.pi*(u-v)))^2 := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_chord_sq
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_chord_sq
      (u := u) (v := v)
 
 theorem boundaryPoint_dot (u v : ℝ) :
     dot (boundaryPoint u) (boundaryPoint v) =
       Real.cos (2*Real.pi*(u-v)) := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_dot
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_dot
      (u := u) (v := v)
 
 /-- A boundary point between two endpoints on a short circular arc lies in
@@ -182,7 +186,7 @@ their exact chord cap. -/
 theorem boundaryPoint_short_arc_cap {u v w : ℝ}
     (huw : u ≤ w) (hwv : w ≤ v) (hspan : v-u ≤ 1/2) :
     CircularCap (boundaryPoint u) (boundaryPoint v) (boundaryPoint w) := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_short_arc_cap
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_short_arc_cap
      (u := u) (v := v) (w := w) (huw := huw) (hwv := hwv) (hspan := hspan)
 
 theorem sqDist_le_four_of_common_center {p q c : Point} {r : ℝ}
@@ -343,17 +347,17 @@ theorem strict_cover_perturbation_slack
         (∀ i, inUnitDisk (new i)) →
         covers n new ρ ∧ PrivateWitnesses new ρ ∧ Function.Injective new ∧
           (∀ i, inUnitDisk (new i)) :=
-  DiskCovering.strict_cover_perturbation_slack hcover hprivate hradius
+  Geometry.Basic.strict_cover_perturbation_slack hcover hprivate hradius
 
 
 
 
 
 theorem force_upper_of_below_radius {ρ : ℝ} (hρ : ρ < radius) :
-    ρ ≤ (Classification.Input.forceUpper : ℝ) := by
+    ρ ≤ (Input.forceUpper : ℝ) := by
   have hr := exactRoot.radius_lt_force_upper
-  have hforce : radius < (Classification.Input.forceUpper : ℝ) := by
-    simpa [radius, Classification.Input.forceUpper] using hr
+  have hforce : radius < (Input.forceUpper : ℝ) := by
+    simpa [radius, Input.forceUpper] using hr
   exact le_of_lt (hρ.trans hforce)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -13,7 +13,8 @@ application; every present slot is in bijection with an original face,
 and its signed incidence is the original positive geometric orientation.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve sqNorm)
 
 open scoped BigOperators
 
@@ -23,48 +24,48 @@ noncomputable section
 three center labels; if present, its state records the real positive edge
 orientation. -/
 noncomputable def actualInnerFaceState {m n t : ℕ} (centers : Fin m → Point)
-    (site : Fin n → Fin m) (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (site : Fin n → Fin m) (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (j : Fin t) : Fin 3 := by
   classical
   let tri := slots j
   by_cases h : ∃ f : VoronoiFace centers,
       f ∈ innerVoronoiFaces centers ∧
-        f.val = (FiniteTriangleFan.vertices tri).image site
+        f.val = (FiniteComplex.FiniteTriangleFan.vertices tri).image site
   · let f := Classical.choose h
     exact if (site tri.1, site tri.2.1) ∈ f.positiveEdges then 1 else 2
   · exact 0
 
 theorem actualInnerFaceState_present {m n t : ℕ} (centers : Fin m → Point)
-    (site : Fin n → Fin m) (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (site : Fin n → Fin m) (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (j : Fin t) : actualInnerFaceState centers site slots j ≠ 0 ↔
       ∃ f : VoronoiFace centers, f ∈ innerVoronoiFaces centers ∧
-        f.val = (FiniteTriangleFan.vertices (slots j)).image site := by
+        f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site := by
   classical
   by_cases h : ∃ f : VoronoiFace centers, f ∈ innerVoronoiFaces centers ∧
-      f.val = (FiniteTriangleFan.vertices (slots j)).image site
+      f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site
   · simp only [actualInnerFaceState, dite_eq_left h]
     split <;> simp [h]
   · simp [actualInnerFaceState, h]
 
 theorem actualInnerFaceState_unique {m n t : ℕ} {centers : Fin m → Point}
-    (site : Fin n → Fin m) (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (site : Fin n → Fin m) (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (j : Fin t) (h : actualInnerFaceState centers site slots j ≠ 0) :
     ∃! f : VoronoiFace centers, f ∈ innerVoronoiFaces centers ∧
-      f.val = (FiniteTriangleFan.vertices (slots j)).image site := by
+      f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site := by
   obtain ⟨f, hf, hval⟩ := (actualInnerFaceState_present centers site slots j).mp h
   refine ⟨f, ⟨hf, hval⟩, ?_⟩
   intro g hg
   exact Subtype.ext (hg.2.trans hval.symm)
 
 theorem actualInnerFaceState_of_face {m n t : ℕ} {centers : Fin m → Point}
-    (site : Fin n → Fin m) (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (site : Fin n → Fin m) (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (j : Fin t) (f : VoronoiFace centers) (hf : f ∈ innerVoronoiFaces centers)
-    (hval : f.val = (FiniteTriangleFan.vertices (slots j)).image site) :
+    (hval : f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site) :
     actualInnerFaceState centers site slots j =
       if (site (slots j).1, site (slots j).2.1) ∈ f.positiveEdges then 1 else 2 := by
   classical
   have hex : ∃ g : VoronoiFace centers, g ∈ innerVoronoiFaces centers ∧
-      g.val = (FiniteTriangleFan.vertices (slots j)).image site := ⟨f, hf, hval⟩
+      g.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site := ⟨f, hf, hval⟩
   have heq : Classical.choose hex = f := by
     have hs := Classical.choose_spec hex
     exact Subtype.ext (hs.2.trans hval.symm)
@@ -74,7 +75,7 @@ theorem actualInnerFaceState_of_face {m n t : ℕ} {centers : Fin m → Point}
 selected inner-site indices, without choosing new geometric points. -/
 noncomputable def actualFaceFrame {m n : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (f : VoronoiFace centers)
-    (hcover : ∀ v ∈ f.val, ∃ i, site i = v) : FiniteTriangleFan.Triangle n := by
+    (hcover : ∀ v ∈ f.val, ∃ i, site i = v) : FiniteComplex.FiniteTriangleFan.Triangle n := by
   classical
   have h := f.positive_labels
   exact (Classical.choose (hcover (f.labels 0) h.2.2.2.1),
@@ -107,22 +108,22 @@ theorem actualFaceFrame_distinct {m n : ℕ} {centers : Fin m → Point}
 theorem actualFaceFrame_vertices {m n : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (f : VoronoiFace centers)
     (hcover : ∀ v ∈ f.val, ∃ i, site i = v) :
-    f.val = (FiniteTriangleFan.vertices (actualFaceFrame site f hcover)).image site := by
+    f.val = (FiniteComplex.FiniteTriangleFan.vertices (actualFaceFrame site f hcover)).image site := by
   classical
   obtain ⟨h0, h1, h2⟩ := actualFaceFrame_binding site f hcover
   have h := f.positive_labels
   have hf := f.eq_three_members h.1 h.2.2.1 h.2.1
     h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2
   rw [hf]
-  simp [FiniteTriangleFan.vertices, h0, h1, h2]
+  simp [FiniteComplex.FiniteTriangleFan.vertices, h0, h1, h2]
 
 theorem actualFaceFrame_matches_slot {m n t : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (hsite : Function.Injective site)
-    (slots : Fin t → FiniteTriangleFan.Triangle n) (j : Fin t)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n) (j : Fin t)
     (f : VoronoiFace centers) (hcover : ∀ v ∈ f.val, ∃ i, site i = v)
-    (hval : f.val = (FiniteTriangleFan.vertices (slots j)).image site) :
+    (hval : f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site) :
     let t := actualFaceFrame site f hcover
-    FiniteTriangleFan.vertices (slots j) = {t.1, t.2.1, t.2.2} := by
+    FiniteComplex.FiniteTriangleFan.vertices (slots j) = {t.1, t.2.1, t.2.2} := by
   classical
   apply Finset.image_injective hsite
   rw [← hval, actualFaceFrame_vertices site f hcover]
@@ -133,11 +134,11 @@ theorem actualFaceFrame_edges {m n : ℕ} {centers : Fin m → Point}
     (hcover : ∀ v ∈ f.val, ∃ i, site i = v) :
     let t := actualFaceFrame site f hcover
     f.positiveEdges =
-      (FiniteTriangleFan.frameEdges t.1 t.2.1 t.2.2).image
+      (FiniteComplex.FiniteTriangleFan.frameEdges t.1 t.2.1 t.2.2).image
         (fun e => (site e.1, site e.2)) := by
   classical
   obtain ⟨h0, h1, h2⟩ := actualFaceFrame_binding site f hcover
-  simp [FiniteTriangleFan.frameEdges, VoronoiFace.positiveEdges, h0, h1, h2]
+  simp [FiniteComplex.FiniteTriangleFan.frameEdges, VoronoiFace.positiveEdges, h0, h1, h2]
 
 theorem actualFaceFrame_edge_mem {m n : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (hsite : Function.Injective site)
@@ -145,7 +146,7 @@ theorem actualFaceFrame_edge_mem {m n : ℕ} {centers : Fin m → Point}
     (u v : Fin n) :
     let t := actualFaceFrame site f hcover
     (site u, site v) ∈ f.positiveEdges ↔
-      (u,v) ∈ FiniteTriangleFan.frameEdges t.1 t.2.1 t.2.2 := by
+      (u,v) ∈ FiniteComplex.FiniteTriangleFan.frameEdges t.1 t.2.1 t.2.2 := by
   classical
   rw [actualFaceFrame_edges site f hcover]
   constructor
@@ -161,15 +162,15 @@ theorem actualFaceFrame_edge_mem {m n : ℕ} {centers : Fin m → Point}
 the same actual Voronoi face; the center map is injective. -/
 theorem actualInnerFaceState_edge_match {m n t : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (hsite : Function.Injective site)
-    (slots : Fin t → FiniteTriangleFan.Triangle n) (j : Fin t)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n) (j : Fin t)
     (f : VoronoiFace centers) (hf : f ∈ innerVoronoiFaces centers)
     (hcover : ∀ v ∈ f.val, ∃ i, site i = v)
-    (hval : f.val = (FiniteTriangleFan.vertices (slots j)).image site)
+    (hval : f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site)
     (u v : Fin n)
     (hmatch : let t := actualFaceFrame site f hcover
-      FiniteTriangleFan.frameEdgeMatch (slots j) t.1 t.2.1 t.2.2 u v) :
-    FiniteTriangleFan.orientation (actualInnerFaceState centers site slots j) *
-        FiniteTriangleFan.edgeSign (slots j) u v =
+      FiniteComplex.FiniteTriangleFan.frameEdgeMatch (slots j) t.1 t.2.1 t.2.2 u v) :
+    FiniteComplex.FiniteTriangleFan.orientation (actualInnerFaceState centers site slots j) *
+        FiniteComplex.FiniteTriangleFan.edgeSign (slots j) u v =
       (if (site u,site v) ∈ f.positiveEdges then (1 : ℤ) else 0) -
         (if (site v,site u) ∈ f.positiveEdges then 1 else 0) := by
   classical
@@ -181,7 +182,7 @@ theorem actualInnerFaceState_edge_match {m n t : ℕ} {centers : Fin m → Point
   have hvu := actualFaceFrame_edge_mem site hsite f hcover v u
   dsimp only at h01 huv hvu
   rw [actualInnerFaceState_of_face site slots j f hf hval]
-  dsimp [FiniteTriangleFan.frameState] at hgate
+  dsimp [FiniteComplex.FiniteTriangleFan.frameState] at hgate
   simpa only [← h01, ← huv, ← hvu] using hgate
 
 /-- Every actual III face has one and only one of the complete triangle
@@ -190,11 +191,11 @@ theorem inner_face_unique_slot {m n t : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s)
+      ∃! j, FiniteComplex.FiniteTriangleFan.vertices (slots j) = s)
     (f : VoronoiFace centers) (hf : f ∈ innerVoronoiFaces centers) :
-    ∃! j, f.val = (FiniteTriangleFan.vertices (slots j)).image site := by
+    ∃! j, f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site := by
   classical
   let s : Finset (Fin n) := Finset.univ.filter (fun i => site i ∈ f.val)
   have himage : s.image site = f.val := by
@@ -215,7 +216,7 @@ theorem inner_face_unique_slot {m n t : ℕ} {centers : Fin m → Point}
     exact hc.symm
   obtain ⟨j, hj, hu⟩ := hslots s hcard
   refine ⟨j, ?_, ?_⟩
-  · change f.val = (FiniteTriangleFan.vertices (slots j)).image site
+  · change f.val = (FiniteComplex.FiniteTriangleFan.vertices (slots j)).image site
     rw [hj, himage]
   · intro k hk
     apply hu k
@@ -224,16 +225,16 @@ theorem inner_face_unique_slot {m n t : ℕ} {centers : Fin m → Point}
 
 /-- A present finite slot selects its uniquely identified actual III face. -/
 noncomputable def actualInnerSlotFace {m n t : ℕ} (centers : Fin m → Point)
-    (site : Fin n → Fin m) (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (site : Fin n → Fin m) (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (j : {j // actualInnerFaceState centers site slots j ≠ 0}) : VoronoiFace centers :=
   Classical.choose ((actualInnerFaceState_present centers site slots j.val).mp j.property)
 
 theorem actualInnerSlotFace_spec {m n t : ℕ} (centers : Fin m → Point)
-    (site : Fin n → Fin m) (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (site : Fin n → Fin m) (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (j : {j // actualInnerFaceState centers site slots j ≠ 0}) :
     actualInnerSlotFace centers site slots j ∈ innerVoronoiFaces centers ∧
       (actualInnerSlotFace centers site slots j).val =
-        (FiniteTriangleFan.vertices (slots j.val)).image site :=
+        (FiniteComplex.FiniteTriangleFan.vertices (slots j.val)).image site :=
   Classical.choose_spec ((actualInnerFaceState_present centers site slots j.val).mp j.property)
 
 /-- Present finite slots and the actual III faces are the same finite family,
@@ -242,9 +243,9 @@ noncomputable def actualInnerSlotsEquiv {m n t : ℕ} {centers : Fin m → Point
     (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s) :
+      ∃! j, FiniteComplex.FiniteTriangleFan.vertices (slots j) = s) :
     {j // actualInnerFaceState centers site slots j ≠ 0} ≃
       {f : VoronoiFace centers // f ∈ innerVoronoiFaces centers} :=
   Equiv.ofBijective (fun j => ⟨actualInnerSlotFace centers site slots j,
@@ -259,7 +260,7 @@ noncomputable def actualInnerSlotsEquiv {m n t : ℕ} {centers : Fin m → Point
         (actualInnerSlotFace centers site slots j) hj.1
       have hj' : j.val = a := hu j.val hj.2
       have hkval : (actualInnerSlotFace centers site slots j).val =
-          (FiniteTriangleFan.vertices (slots k.val)).image site := by
+          (FiniteComplex.FiniteTriangleFan.vertices (slots k.val)).image site := by
         rw [heq]
         exact hk.2
       exact hj'.trans (hu k.val hkval).symm, by
@@ -280,9 +281,9 @@ theorem sum_actualInnerSlots {m n t : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s)
+      ∃! j, FiniteComplex.FiniteTriangleFan.vertices (slots j) = s)
     (w : VoronoiFace centers → A) :
     (∑ j : {j // actualInnerFaceState centers site slots j ≠ 0},
       w (actualInnerSlotFace centers site slots j)) =
@@ -303,21 +304,21 @@ theorem actualInner_boundaryCoefficient {m n t : ℕ} {centers : Fin m → Point
     (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s)
+      ∃! j, FiniteComplex.FiniteTriangleFan.vertices (slots j) = s)
     (hframes : ∀ (j : Fin t) (p q r u v : Fin n),
-      FiniteTriangleFan.frameEdgeMatch (slots j) p q r u v)
+      FiniteComplex.FiniteTriangleFan.frameEdgeMatch (slots j) p q r u v)
     (u v : Fin n) :
-    FiniteTriangleFan.boundaryCoefficient slots (actualInnerFaceState centers site slots) u v =
+    FiniteComplex.FiniteTriangleFan.boundaryCoefficient slots (actualInnerFaceState centers site slots) u v =
       ∑ f ∈ innerVoronoiFaces centers,
         ((if (site u,site v) ∈ f.positiveEdges then (1 : ℤ) else 0) -
           (if (site v,site u) ∈ f.positiveEdges then 1 else 0)) := by
   classical
   let P : Fin t → Prop := fun j => actualInnerFaceState centers site slots j ≠ 0
   let T : Fin t → ℤ := fun j =>
-    FiniteTriangleFan.orientation (actualInnerFaceState centers site slots j) *
-      FiniteTriangleFan.edgeSign (slots j) u v
+    FiniteComplex.FiniteTriangleFan.orientation (actualInnerFaceState centers site slots j) *
+      FiniteComplex.FiniteTriangleFan.edgeSign (slots j) u v
   let W : VoronoiFace centers → ℤ := fun f =>
     (if (site u,site v) ∈ f.positiveEdges then 1 else 0) -
       (if (site v,site u) ∈ f.positiveEdges then 1 else 0)
@@ -331,7 +332,7 @@ theorem actualInner_boundaryCoefficient {m n t : ℕ} {centers : Fin m → Point
     have hzero : actualInnerFaceState centers site slots j = 0 := by
       have hn : ¬ P j := by simpa using hj
       exact not_ne_iff.mp hn
-    simp [T, FiniteTriangleFan.orientation, hzero]
+    simp [T, FiniteComplex.FiniteTriangleFan.orientation, hzero]
   have hface : (∑ j : {j // P j}, T j.val) =
       ∑ j : {j // P j}, W (actualInnerSlotFace centers site slots j) := by
     apply Finset.sum_congr rfl
@@ -357,18 +358,18 @@ theorem actualInner_edgeMultiplicity {m n t : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s)
+      ∃! j, FiniteComplex.FiniteTriangleFan.vertices (slots j) = s)
     (u v : Fin n) :
-    FiniteTriangleFan.edgeMultiplicity slots (actualInnerFaceState centers site slots) u v =
+    FiniteComplex.FiniteTriangleFan.edgeMultiplicity slots (actualInnerFaceState centers site slots) u v =
       ((innerVoronoiFaces centers).filter
         (fun f => site u ∈ f.val ∧ site v ∈ f.val)).card := by
   classical
   let P : Fin t → Prop := fun j => actualInnerFaceState centers site slots j ≠ 0
   let T : Fin t → ℕ := fun j =>
-    if P j ∧ u ∈ FiniteTriangleFan.vertices (slots j) ∧
-      v ∈ FiniteTriangleFan.vertices (slots j) then 1 else 0
+    if P j ∧ u ∈ FiniteComplex.FiniteTriangleFan.vertices (slots j) ∧
+      v ∈ FiniteComplex.FiniteTriangleFan.vertices (slots j) then 1 else 0
   let W : VoronoiFace centers → ℕ := fun f =>
     if site u ∈ f.val ∧ site v ∈ f.val then 1 else 0
   have hsub : (∑ j : {j // P j}, T j.val) =
@@ -387,7 +388,7 @@ theorem actualInner_edgeMultiplicity {m n t : ℕ} {centers : Fin m → Point}
     let f := actualInnerSlotFace centers site slots j
     have hs := (actualInnerSlotFace_spec centers site slots j).2
     have hmem (x : Fin n) : site x ∈ f.val ↔
-        x ∈ FiniteTriangleFan.vertices (slots j.val) := by
+        x ∈ FiniteComplex.FiniteTriangleFan.vertices (slots j.val) := by
       rw [hs, Finset.mem_image]
       constructor
       · rintro ⟨i, hi, heq⟩
@@ -413,7 +414,7 @@ incidence bound for every pair of distinct selected sites. -/
 theorem actualInner_edgeMultiplicity_le_two {m n t : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -421,11 +422,11 @@ theorem actualInner_edgeMultiplicity_le_two {m n t : ℕ} {centers : Fin m → P
     (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s)
+      ∃! j, FiniteComplex.FiniteTriangleFan.vertices (slots j) = s)
     (u v : Fin n) (hne : u ≠ v) :
-    FiniteTriangleFan.edgeMultiplicity slots (actualInnerFaceState centers site slots) u v ≤ 2 := by
+    FiniteComplex.FiniteTriangleFan.edgeMultiplicity slots (actualInnerFaceState centers site slots) u v ≤ 2 := by
   classical
   rw [actualInner_edgeMultiplicity site hsite hcover slots hslots u v]
   let fs := (innerVoronoiFaces centers).filter
@@ -434,7 +435,7 @@ theorem actualInner_edgeMultiplicity_le_two {m n t : ℕ} {centers : Fin m → P
     intro s hs
     obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hs
     have hp := (Finset.mem_filter.mp hf).2
-    change f.val ∈ (DiskCovering.UnitDiskVoronoi.voronoiFaces centers).filter
+    change f.val ∈ (UnitDiskVoronoi.voronoiFaces centers).filter
       (fun s => site u ∈ s ∧ site v ∈ s)
     exact Finset.mem_filter.mpr ⟨f.prop, hp⟩
   have hcard := Finset.card_le_card hsub
@@ -447,7 +448,7 @@ incidence sum of any edge lies between -1 and 1. -/
 theorem actual_faces_signed_bounds {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -486,7 +487,7 @@ theorem actual_faces_signed_bounds {m : ℕ} {centers : Fin m → Point}
 theorem actual_faces_signed_boundary {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -529,7 +530,7 @@ and the selected directed boundary circle, not from a separate certificate. -/
 theorem actualInner_ringInput {m n t : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -537,14 +538,14 @@ theorem actualInner_ringInput {m n t : ℕ} {centers : Fin m → Point}
     (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s)
+      ∃! j, FiniteComplex.FiniteTriangleFan.vertices (slots j) = s)
     (hframes : ∀ (j : Fin t) (p q r u v : Fin n),
-      FiniteTriangleFan.frameEdgeMatch (slots j) p q r u v)
+      FiniteComplex.FiniteTriangleFan.frameEdgeMatch (slots j) p q r u v)
     (hedges : ∀ i : Fin n,
       (site i, site (finRotate n i)) ∈ actualDirectedBoundary (innerVoronoiFaces centers)) :
-    FiniteTriangleFan.RingInput slots (actualInnerFaceState centers site slots) := by
+    FiniteComplex.FiniteTriangleFan.RingInput slots (actualInnerFaceState centers site slots) := by
   constructor
   · intro i
     rw [actualInner_boundaryCoefficient site hsite hcover slots hslots hframes]
@@ -558,4 +559,4 @@ theorem actualInner_ringInput {m n t : ℕ} {centers : Fin m → Point}
       (innerVoronoiFaces centers) (site u) (site v)
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

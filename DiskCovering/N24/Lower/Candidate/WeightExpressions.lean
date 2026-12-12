@@ -5,8 +5,8 @@ public import DiskCovering.N24.Upper.CoordinateBounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
-open DiskCovering.Interval
+namespace DiskCovering.N24.Lower.Candidate
+open Exact.Interval
 
 /-- Division is allowed only when its denominator interval avoids zero. -/
 inductive WeightExpr where
@@ -97,7 +97,7 @@ theorem bounds_sound (e : WeightExpr) (h : e.safe = true) :
     exact mulBounds_contains (ha h₁) (hb h₂)
   | inv a ha =>
     obtain ⟨h₁,h₂⟩ := Bool.and_eq_true_iff.mp h
-    exact Interval.inv ⟨of_decide_eq_true h₂,le_rfl,le_rfl⟩ (ha h₁)
+    exact Exact.Interval.inv ⟨of_decide_eq_true h₂,le_rfl,le_rfl⟩ (ha h₁)
 
 abbrev XY := WeightExpr × WeightExpr
 def center (i : Fin 24) : XY := (.poly (Root.centerExpr i).1,.poly (Root.centerExpr i).2)
@@ -158,4 +158,4 @@ def rod (e : Rod) : WeightExpr :=
   cases c <;> unfold portion <;> split_ifs <;> first | rfl | simp [eval,Root.Expr.eval,sub_eq_add_neg]
 
 end WeightExpr
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

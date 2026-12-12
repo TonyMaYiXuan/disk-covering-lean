@@ -6,7 +6,7 @@ meta import DiskCovering.N25.Lower.B15.K9.Exterior.ResidualWords
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.Words.Outer
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.Words.NineExterior.Outer
 
 private def keysBlock0 : Array Nat := #[
   51563,
@@ -2044,9 +2044,9 @@ private def choicesBlock10 : Array Nat := #[
 private def choices : Array Nat :=
   (((choicesBlock0 ++ choicesBlock1) ++ (choicesBlock2 ++ (choicesBlock3 ++ choicesBlock4))) ++ ((choicesBlock5 ++ (choicesBlock6 ++ choicesBlock7)) ++ (choicesBlock8 ++ (choicesBlock9 ++ choicesBlock10))))
 
-@[no_expose] def data : ResidualWords.Table := ⟨keys, choices⟩
+@[no_expose] def data : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.ResidualWords.Table := ⟨keys, choices⟩
 
-theorem actual_check : (ResidualWords.check) (data) = true := by
+theorem actual_check : (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.ResidualWords.check) (data) = true := by
   native_decide
 
-end DiskCovering.N25.B15.NineExterior.Words.Outer
+end DiskCovering.N25.Lower.B15.K9.Exterior.Words.NineExterior.Outer

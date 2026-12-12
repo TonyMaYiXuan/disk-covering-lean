@@ -17,11 +17,12 @@ strict increase in D1 and D3 follows from the positive-edge subfamily
 census, without a polygonal Jordan assumption.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (cross dot length length_nonneg length_sq sqNorm sqNorm_nonneg vadd vsub)
 
-open AngularHolonomy
+open Geometry.Rod.AngularHolonomy
 
-open VectorAngle FiniteDirectedCycles FiniteSectorPacking PolarChordDistance
+open Geometry.Basic.VectorAngle Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.FiniteComplex.FiniteSectorPacking Geometry.Wheel.PolarChordDistance
 open scoped BigOperators
 noncomputable section
 
@@ -47,7 +48,7 @@ theorem disk_two_point_dot_pos {x y w : Point} {R : ℝ}
     ring
   have hlow : S+2*A ≤ 2*dot w p := by dsimp [A]; linarith
   have hdot : 0 < dot w p := by linarith
-  have hgram := WheelTriangleGeometry.cross_sq_add_dot_sq w p
+  have hgram := Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq w p
   have hbound : (dot w p)^2 ≤ sqNorm w*S := by
     have hmult := mul_le_mul_of_nonneg_left
       (show sqNorm p ≤ S by rw [hpNorm]; linarith) (sqNorm_nonneg w)
@@ -71,11 +72,11 @@ namespace StrictVoronoiCover.ActualAngularCycle
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
 theorem outside_witness_norm_gt_two_U_sq (i : Fin C.cycle.length) :
-    2*Residual.U^2 < sqNorm (C.outsideWitness i) := by
-  have hu : 0 < Residual.U := by norm_num [Residual.U]
+    2*DiskCovering.N22.Lower.Residual.U^2 < sqNorm (C.outsideWitness i) := by
+  have hu : 0 < DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hT := D.ownerDistance_ge_five_halves (C.support i).owner
   have hlen := C.outside_witness_length_lower i
-  have hrad : (3/2 : ℝ)*Residual.U ≤ length (C.outsideWitness i) := by
+  have hrad : (3/2 : ℝ)*DiskCovering.N22.Lower.Residual.U ≤ length (C.outsideWitness i) := by
     nlinarith
   have hs := length_sq (C.outsideWitness i)
   have hprod := mul_nonneg (sub_nonneg.mpr hrad)
@@ -94,9 +95,9 @@ theorem edge_endpoint_lengths_positive (i : Fin C.cycle.length) :
     rw [hzero]
     linarith [D.rho_third]
   constructor
-  · simpa [edgeStart, vsub] using D.cycle_relative_nonzero C.cycle hz i
+  · simpa [edgeStart, vsub] using (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycle_relative_nonzero D) C.cycle hz i
   · simpa [edgeEnd, vsub] using
-      D.cycle_relative_nonzero C.cycle hz (finRotate C.cycle.length i)
+      (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycle_relative_nonzero D) C.cycle hz (finRotate C.cycle.length i)
 
 theorem edge_angle_lt_pi_div_two (i : Fin C.cycle.length) :
     angle (C.edgeStart i) (C.edgeEnd i) < Real.pi/2 := by
@@ -119,9 +120,9 @@ theorem origin_full_turn_of_length_le_eight (hk : C.cycle.length ≤ 8) :
     have hzero : length (0,0)=0 := by simp [length, sqNorm]
     rw [hzero]
     linarith [D.rho_third]
-  obtain ⟨z,hzsum⟩ := AngularHolonomy.angular_sum_integer
+  obtain ⟨z,hzsum⟩ := Geometry.Rod.AngularHolonomy.angular_sum_integer
     (fun i => vsub (D.center (C.cycle.vertex i)) (0,0))
-    (D.cycle_relative_nonzero C.cycle hz) (D.cycle_collinear_angle_zero C.cycle hz)
+    ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycle_relative_nonzero D) C.cycle hz) ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycle_collinear_angle_zero D) C.cycle hz)
   have hsum : (∑ i : Fin C.cycle.length,
       signedAngle (C.edgeStart i) (C.edgeEnd i))=(z : ℝ)*(2*Real.pi) := by
     simpa [vsub, edgeStart, edgeEnd] using hzsum
@@ -198,7 +199,7 @@ theorem liftedPhase_represents (j : ℕ) :
         rw [hzero]
         linarith [D.rho_third]
       simpa [edgeStart, edgeEnd, vsub] using
-        D.cycle_collinear_angle_zero C.cycle hz (C.phaseIndex j)
+        (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycle_collinear_angle_zero D) C.cycle hz (C.phaseIndex j)
           (by simpa [edgeStart, edgeEnd, vsub] using hzero)
 
 theorem liftedPhase_full_turn (hk : C.cycle.length ≤ 8) :
@@ -245,4 +246,4 @@ theorem fourteen_seven_polar_order (hB : D.B=14) (hk : C.cycle.length=7) :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

@@ -12,7 +12,7 @@ from actual same-face rods and ray coverage, and `InnerCycle` supplies the
 ray coverage from the real nonzero angular boundary chain.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 open scoped BigOperators
 
@@ -62,4 +62,4 @@ theorem counts_of_supported_direction_cover (hρ : ρ < radiusMajorant)
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

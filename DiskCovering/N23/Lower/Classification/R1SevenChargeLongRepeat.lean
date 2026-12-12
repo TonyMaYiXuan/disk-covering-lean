@@ -17,9 +17,10 @@ fixed prices give a strict contradiction.
 The long patch is never replaced by two E terms. This closes NP-short
 and PP-short/short collisions without assuming an N/P cyclic ordering.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity Geometry.SixChargeShortEarPrice
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SixChargeShortEarPrice
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -191,7 +192,7 @@ private theorem off_long_pair_price (hz : ShellNeighbors D S)
     have hb:=repeated_rim_turn_coarse D (chargeEdge D S hz d) hs
     rw [←h.2,←he] at hb
     change _ ≤ normalCost + price *
-      ((gapCap : ℝ) - D.arc (D.supportOwner (chargeEdge D S hz c))) + 1/15
+      ((gapCap : ℝ) - (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (chargeEdge D S hz c))) + 1/15
     simpa only [add_comm (rimTurn D (chargeEdge D S hz d)) (rimTurn D (chargeEdge D S hz c))]
       using hb
 
@@ -225,8 +226,8 @@ theorem b14_seven_charge_off_long_collision_impossible
     nlinarith only [h,hp]
   have hstrict : 4*normalCost+2*patchCost+
       price*(14*(gapCap : ℝ)-1)+1/15<1 := by
-    norm_num [normalCost,patchCost,price,Geometry.EarSevenPriceInput.normalCost3,
-      Geometry.EarSevenPriceInput.patchCost3,Geometry.EarSevenPriceInput.price3,gapCap]
+    norm_num [normalCost,patchCost,price,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,
+      DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap]
   exact (not_lt_of_ge hbudget) hstrict
 
 theorem b14_seven_charge_collision_hits_long
@@ -279,4 +280,4 @@ theorem r1_seven_charge_unique_long_repeated
       exact ⟨k,.inr (f,j),hne.symm,he.symm⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

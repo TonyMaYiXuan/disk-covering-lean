@@ -12,10 +12,11 @@ supporters cannot put its cap base in a fan of length at least two.
 The two repeated fibers are derived from the original angular cycle;
 the cap endpoint exclusion is derived from the actual collar.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi
-open OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 
@@ -37,7 +38,7 @@ theorem seven_wheel_normal_count (hd : D.rootDegree=7) :
   omega
 
 include P in
-theorem normalGrouping (hd : D.rootDegree=7) : NormalOwnerGrouping.Data D S := {
+theorem normalGrouping (hd : D.rootDegree=7) : OriginEarStar.NormalOwnerGrouping.Data D S := {
   shell_neighbors:=single_deep_shell_neighbors D S (D.fifteen_owner_central_counts P.boundary).2.1
   no_patch:=(P.seven_wheel_normal_count S hd).2
   collision:=normalPair_of_collision_b15_ear D S P _
@@ -48,7 +49,7 @@ theorem normalGrouping_normalCount (hd : D.rootDegree=7) :
 
 theorem normalGrouping_repeatCount (hd : D.rootDegree=7) :
     (P.normalGrouping S hd).repeatCount=D.centralAngularCycle.repeatedOwners.card := by
-  apply NormalOwnerGrouping.complete_repeated_card D S
+  apply OriginEarStar.NormalOwnerGrouping.complete_repeated_card D S
   have hcard:=P.seven_wheel_normal_count S hd
   rw [charge_card D S,hcard.1,hcard.2,D.centralBoundary_size,
     (D.fifteen_owner_central_counts P.boundary).1]
@@ -85,11 +86,11 @@ theorem two_repeated_base_large_false (hd : D.rootDegree=7)
   have hu : G.usedOwners.card=5:=hcounts.2.2
   rcases G.cap_budget_cases P.capOwners P.capOwners_card hinter P.capOwners_arc.le with h | h | h
   all_goals
-    dsimp only [NormalOwnerGrouping.Data.emptyCapBudget,NormalOwnerGrouping.Data.singleCapBudget,
-      NormalOwnerGrouping.Data.pairCapBudget,NormalOwnerGrouping.Data.baseCost] at h
+    dsimp only [OriginEarStar.NormalOwnerGrouping.Data.emptyCapBudget,OriginEarStar.NormalOwnerGrouping.Data.singleCapBudget,
+      OriginEarStar.NormalOwnerGrouping.Data.pairCapBudget,OriginEarStar.NormalOwnerGrouping.Data.baseCost] at h
     simp only [P.boundary,hs,hp,hu] at h
-    norm_num [Geometry.RepeatedNormalPriceInput.CE,Geometry.RepeatedNormalPriceInput.CH,
-      Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
+    norm_num [DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CE,DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CH,
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
 
 include S in
 /-- The remaining base-fan value is a conclusion about the actual
@@ -106,4 +107,4 @@ theorem two_repeated_base_fan_eq_one (hd : D.rootDegree=7)
 end B15Ear
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

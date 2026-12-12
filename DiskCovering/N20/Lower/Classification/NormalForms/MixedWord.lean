@@ -1,145 +1,7 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.NormalForms.MixedConnected
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.FinsetCheck
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIndependence
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Geometry.FiniteComplex.FiniteFaceCount
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLink
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkLists
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder
-meta import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
-meta import DiskCovering.Geometry.FiniteComplex.FiniteRingWord
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.BoundaryFaceIncidence
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryAdjacency
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialProjectionNonexpansive
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.ActualDiagram
-meta import DiskCovering.Geometry.UnitDiskVoronoi.ActualLinks
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.BoundaryCycleIncidence
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.DirectedBoundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.FaceSides
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.FiniteComplex
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Orientation
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OrientedFaces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.PairIncidence
-meta import DiskCovering.Geometry.UnitDiskVoronoi.TripleEdge
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N20.Lower.Classification.ActualEntrance
-meta import DiskCovering.N20.Lower.Classification.AffineBudget
-meta import DiskCovering.N20.Lower.Classification.CapacityGeometry
-meta import DiskCovering.N20.Lower.Classification.CapacityLedger
-meta import DiskCovering.N20.Lower.Classification.CapacityPoints
-meta import DiskCovering.N20.Lower.Classification.CentralSix
-meta import DiskCovering.N20.Lower.Classification.CoreData
-meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
-meta import DiskCovering.N20.Lower.Classification.CoreTransport
-meta import DiskCovering.N20.Lower.Classification.FiniteCoreBridge
-meta import DiskCovering.N20.Lower.Classification.IrredundantTriangles
-meta import DiskCovering.N20.Lower.Classification.NormalForms.InnerEdgeClosure
-meta import DiskCovering.N20.Lower.Classification.NormalForms.MixedChain
 meta import DiskCovering.N20.Lower.Classification.NormalForms.MixedConnected
-meta import DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces
-meta import DiskCovering.N20.Lower.Classification.OriginFace
-meta import DiskCovering.N20.Lower.Classification.RepeatGap
-meta import DiskCovering.N20.Lower.Classification.SupportLineActual
-meta import DiskCovering.N20.Lower.Classification.SupportLineData
-meta import DiskCovering.N20.Lower.Classification.SupportLines
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualCoreState
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualCycle
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualFaceLinks
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualFilling
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.AngularBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.CycleFilling
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.DirectedBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.DirectionCover
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.FaceRegion
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.FaceSides
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.FillingFlag
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.FillingOrigin
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.FreeEdges
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.GenericProbe
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.InnerBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.InnerFilling
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedFaces
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.OriginBudget
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.OwnerBudget
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.PairIncidence
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.RingFilling
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ShadowBudget
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.SideModBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.SideRing
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.TripleEdge
-meta import DiskCovering.N20.Lower.Classification.TriangleFilling
-meta import DiskCovering.N20.Lower.Classification.TriangleRegion
 
 @[expose] public section
 
@@ -148,10 +10,12 @@ letters are original BI edges, with the two coordinates separately indexed
 by the original outer owner cycle and the actual supported inner cycle.
 All witnesses remain the original actual faces. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.MixedWord
+namespace DiskCovering.N20.Lower.Classification.NormalForms.MixedWord
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount SupportedCycle MixedFaces FiniteLinkEuler
-open FiniteLinkIncidence FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteLinkIncidence Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 private theorem nodup_get_injective {α : Type*} (xs : List α) :
@@ -197,7 +61,7 @@ private theorem successive_get_mem {α : Type*} (xs : List α) (j : ℕ)
 
 private theorem cyclic_get_mem {α : Type*} [Fintype α] [DecidableEq α]
     (xs : List α) (i : Fin xs.length) :
-    (xs.get i,xs.get (finRotate xs.length i)) ∈ FiniteLinkOrder.cyclePairs xs := by
+    (xs.get i,xs.get (finRotate xs.length i)) ∈ Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs := by
   have hn : xs ≠ [] := by intro he; subst xs; exact Fin.elim0 i
   by_cases hi : i.val+1 < xs.length
   · have hnxt : finRotate xs.length i=⟨i.val+1,hi⟩ := by
@@ -212,7 +76,7 @@ private theorem cyclic_get_mem {α : Type*} [Fintype α] [DecidableEq α]
       rw [finRotate_val,show i.val+1=xs.length by have := i.isLt; omega,Nat.mod_self]
     apply List.mem_append_right
     rw [hnxt]
-    simp [FiniteLinkOrder.closingPair,List.head?_eq_some_head hn,
+    simp [Geometry.FiniteComplex.FiniteLinkOrder.closingPair,List.head?_eq_some_head hn,
       List.getLast?_eq_some_getLast hn,List.getLast_eq_getElem,
       List.get_eq_getElem,List.head_eq_getElem,hlast]
 
@@ -221,13 +85,13 @@ variable {R : ℝ} {D : Data R}
 structure Order where
   count : ℕ
   lower : 3 ≤ count
-  face : Fin count ≃ MixedFaces.Face D.prepared.center
-  adjacent : ∀ i,(MixedFaces.graph D.prepared.center).Adj
+  face : Fin count ≃ DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.Face D.prepared.center
+  adjacent : ∀ i,(DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.graph D.prepared.center).Adj
     (face i) (face (finRotate count i))
 
 theorem order_exists (E : GuardedCycle D) (hRU : R ≤ radiusUpper) : Nonempty (Order (D:=D)) := by
   classical
-  obtain ⟨xs,hnodup,hlen,hall,hadj⟩ := MixedFaces.actual_mixed_cycle E hRU
+  obtain ⟨xs,hnodup,hlen,hall,hadj⟩ := DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.actual_mixed_cycle E hRU
   have hinj : Function.Injective xs.get := nodup_get_injective xs hnodup
   have hsurj : Function.Surjective xs.get := by
     intro f
@@ -238,6 +102,7 @@ theorem order_exists (E : GuardedCycle D) (hRU : R ≤ radiusUpper) : Nonempty (
   exact List.mem_map.mpr ⟨_,cyclic_get_mem xs i,rfl⟩
 
 namespace Order
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable (W : Order (D:=D))
 
@@ -445,7 +310,7 @@ theorem actual_pair_count_le_two (hRU : R ≤ radiusUpper)
     (Finset.univ.filter (fun g : ActualFace D.prepared.center =>
       a ∈ g.val ∧ b ∈ g.val)).card ≤ 2 := by
   classical
-  have hadj : (UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj a b :=
+  have hadj : (Geometry.UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj a b :=
     ⟨hab,f.witness,f.witness_mem D.prepared.general_position.no_three a ha,
       f.witness_mem D.prepared.general_position.no_three b hb⟩
   have hcount := (D.boundaryModel hRU).actualLink_pair_incidence
@@ -467,7 +332,7 @@ theorem bii_unique (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
     (a b : Fin D.prepared.m) (hab : a ≠ b)
     (hai : a ∉ unitBoundaryCells D.prepared.center)
     (hbi : b ∉ unitBoundaryCells D.prepared.center)
-    (f g : MixedFaces.Face D.prepared.center)
+    (f g : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.Face D.prepared.center)
     (haf : a ∈ f.val.val) (hbf : b ∈ f.val.val)
     (hag : a ∈ g.val.val) (hbg : b ∈ g.val.val) : f=g := by
   classical
@@ -513,7 +378,7 @@ theorem bii_unique (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
   omega
 
 theorem bii_pair_on_ring (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
-    (f : MixedFaces.Face D.prepared.center) (a b : Fin D.prepared.m)
+    (f : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.Face D.prepared.center) (a b : Fin D.prepared.m)
     (hab : a ≠ b) (hai : a ∉ unitBoundaryCells D.prepared.center)
     (hbi : b ∉ unitBoundaryCells D.prepared.center)
     (ha : a ∈ f.val.val) (hb : b ∈ f.val.val) : RingEdge E.vertex a b := by
@@ -536,6 +401,7 @@ theorem bii_pair_on_ring (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
     hqpair.2.1 hqpair.2.2 ha hb
 
 namespace Order
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable (W : Order (D:=D)) (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
 
@@ -625,7 +491,7 @@ theorem guard_inner_member (q : Fin E.k) (v : Fin D.prepared.m)
 
 theorem inner_cover (q : Fin E.k) : ∃ i : Fin W.count,
     s(W.innerIndex E hRU i,W.innerIndex E hRU (W.next i))=s(q,E.next q) := by
-  obtain ⟨j,hj⟩ := W.face.surjective (MixedFaces.guardFace E q)
+  obtain ⟨j,hj⟩ := W.face.surjective (DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.guardFace E q)
   have hface : (W.face j).val=E.face q := congrArg Subtype.val hj
   have hm := W.endpoint_members j
   have hop := guard_outer_member E q (W.outer (W.next.symm j))
@@ -712,7 +578,7 @@ theorem exists_bbi : ∃ f : ActualFace D.prepared.center,
     rw [←he]
     exact hiter z i.val
   have hguards (q : Fin E.k) : D.cycle.owner (E.guard q)=W.outer z := by
-    obtain ⟨i,hi⟩ := W.face.surjective (MixedFaces.guardFace E q)
+    obtain ⟨i,hi⟩ := W.face.surjective (DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.guardFace E q)
     have hm := (W.endpoint_members i).2.2.1
     have hface : (W.face i).val=E.face q := congrArg Subtype.val hi
     have ho := guard_outer_member E q (W.outer i) (hface ▸ hm) (W.endpoints i).2.1
@@ -725,11 +591,11 @@ theorem exists_bbi : ∃ f : ActualFace D.prepared.center,
     apply D.cycle.owner_injective
     exact (hguards q).trans (hguards q₀).symm
   have hcard := Finset.card_le_card hsub
-  have hminimum : ∀ b : Fin 5,5 ≤ (CoreData.actual b).minimumGuards := by native_decide
+  have hminimum : ∀ b : Fin 5,5 ≤ (DiskCovering.N20.Lower.Classification.CoreData.actual b).minimumGuards := by native_decide
   have hfive := (hminimum (E.catalogueIndex hRU)).trans (E.catalogue_guards hRU)
   simp only [Finset.card_singleton] at hcard
   omega
 
 end Order
 end
-end DiskCovering.N20.Classification.NormalForms.MixedWord
+end DiskCovering.N20.Lower.Classification.NormalForms.MixedWord

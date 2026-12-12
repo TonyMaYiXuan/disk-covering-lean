@@ -10,9 +10,9 @@ of two nonadjacent true zero fans on the original eight-rim. The only
 finite calculation is the eight cyclic indices; there is no face or
 geometry enumeration. The resulting zero-fan bound is unconditional on
 the B14/eight-shallow/q0 physical subdomain. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -71,4 +71,4 @@ theorem b14_zero_fan_count_le_one
     (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

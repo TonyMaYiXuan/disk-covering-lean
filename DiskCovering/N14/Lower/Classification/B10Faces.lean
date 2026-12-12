@@ -9,14 +9,14 @@ public import DiskCovering.N14.Lower.Classification.FaceCount
 /-! The whole actual B10 face set consists of ten boundary BBI faces, four
 different guarded BII faces and the two actual III faces. Completeness uses
 the proved real incidence/Euler count, not a supplied graph census. -/
-namespace DiskCovering.N14.Classification.B10Faces
-open UnitDiskVoronoi SmallCore
+namespace DiskCovering.N14.Lower.Classification.B10Faces
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore
 noncomputable section
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 variable (K : QuadrilateralCore D)
 
-def next (i : Fin 4) : Fin 4 := SmallCore.next (by decide) i
+def next (i : Fin 4) : Fin 4 := DiskCovering.N14.Lower.Classification.SmallCore.next (by decide) i
 
 theorem next_ne (i : Fin 4) : next i≠i := by
   fin_cases i <;> decide
@@ -204,4 +204,4 @@ theorem bii_unique_at_owner (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=10)
   · exact (innerFace_inner K j _ (hj ▸ hfi) (D.cycle.owner_boundary i)).elim
 
 end
-end DiskCovering.N14.Classification.B10Faces
+end DiskCovering.N14.Lower.Classification.B10Faces

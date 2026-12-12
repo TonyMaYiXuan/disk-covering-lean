@@ -12,10 +12,11 @@ BBI faces plus one.  This identifies the physical minimum-degree bound
 with the integer degree condition used by the final cap/fan classifier.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -147,4 +148,4 @@ theorem actual_fan_degree_bound :
 end ActualMixedFan
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

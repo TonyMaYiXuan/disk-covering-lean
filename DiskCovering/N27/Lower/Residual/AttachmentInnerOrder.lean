@@ -11,10 +11,11 @@ neighbor exists.  An outside-to-block transition is therefore stationary;
 the only nonstationary transitions are the original OII shell faces,
 each exactly once.  This is only a finite-word projection: no virtual
 triangle is asserted to be an actual geometric face. -/
-namespace DiskCovering.N27.Residual.AttachmentBoundary
+namespace DiskCovering.N27.Lower.Residual.AttachmentBoundary
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -39,7 +40,7 @@ theorem outsideRoot_eq (j : Fin C.actualBoundary.size)
     (mem_interiorSites.mpr (outside_nonowner C ha)) (outside_not_block C ha)
     hex.choose_spec hj
 
-theorem edge_inner_shell (e : MixedIncidence.Edge C) (hne : e.val.2≠outside C ha) :
+theorem edge_inner_shell (e : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C) (hne : e.val.2≠outside C ha) :
     e.val.2∈C.interfaceShell := by
   have hb : e.val.2∈C.block := (nonowner_cases C ha e.property.2.1).resolve_right hne
   have hs : e.val.2∈shellSites C.centers :=
@@ -47,7 +48,7 @@ theorem edge_inner_shell (e : MixedIncidence.Edge C) (hne : e.val.2≠outside C 
       e.val.1,e.property.1,voronoiDualGraph_symmetric C.centers e.property.2.2⟩
   exact Finset.mem_inter.mpr ⟨hb,hs⟩
 
-theorem edge_inner_index_exists (e : MixedIncidence.Edge C)
+theorem edge_inner_index_exists (e : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C)
     (hne : e.val.2≠outside C ha) :
     ∃ j : Fin C.actualBoundary.size,C.actualBoundary.vertex j=e.val.2 := by
   have hm := edge_inner_shell C ha e hne
@@ -56,19 +57,19 @@ theorem edge_inner_index_exists (e : MixedIncidence.Edge C)
   obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hm
   exact ⟨j,hj⟩
 
-def innerIndex (e : MixedIncidence.Edge C) : Fin C.actualBoundary.size :=
+def innerIndex (e : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C) : Fin C.actualBoundary.size :=
   if h : e.val.2=outside C ha then outsideRoot C ha
     else (edge_inner_index_exists C ha e h).choose
 
-theorem innerIndex_binding (e : MixedIncidence.Edge C)
+theorem innerIndex_binding (e : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C)
     (hne : e.val.2≠outside C ha) : C.actualBoundary.vertex (innerIndex C ha e)=e.val.2 := by
   simp only [innerIndex,dite_eq_right hne]
   exact (edge_inner_index_exists C ha e hne).choose_spec
 
-theorem innerIndex_outside (e : MixedIncidence.Edge C) (he : e.val.2=outside C ha) :
+theorem innerIndex_outside (e : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C) (he : e.val.2=outside C ha) :
     innerIndex C ha e=outsideRoot C ha := by simp only [innerIndex,dite_eq_left he]
 
-theorem innerIndex_shell (e : MixedIncidence.Edge C) (j : Fin C.actualBoundary.size)
+theorem innerIndex_shell (e : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C) (j : Fin C.actualBoundary.size)
     (he : e.val.2=C.actualBoundary.vertex j) : innerIndex C ha e=j := by
   have hn : e.val.2≠outside C ha := by
     intro h
@@ -79,7 +80,7 @@ theorem innerIndex_shell (e : MixedIncidence.Edge C) (j : Fin C.actualBoundary.s
   apply C.actualBoundary.vertex.injective
   exact (innerIndex_binding C ha e hn).trans he
 
-theorem innerIndex_eq_of_label (e d : MixedIncidence.Edge C) (he : e.val.2=d.val.2) :
+theorem innerIndex_eq_of_label (e d : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C) (he : e.val.2=d.val.2) :
     innerIndex C ha e=innerIndex C ha d := by
   by_cases hx : e.val.2=outside C ha
   · rw [innerIndex_outside C ha e hx,innerIndex_outside C ha d (he.symm.trans hx)]
@@ -88,7 +89,7 @@ theorem innerIndex_eq_of_label (e d : MixedIncidence.Edge C) (he : e.val.2=d.val
     rw [innerIndex_binding C ha e hx,innerIndex_binding C ha d hd]
     exact he
 
-theorem innerIndex_eq_of_outside_edge (e d : MixedIncidence.Edge C)
+theorem innerIndex_eq_of_outside_edge (e d : DiskCovering.N27.Lower.Residual.MixedIncidence.Edge C)
     (he : e.val.2=outside C ha) (hadj : VoronoiAdjacent C.centers e.val.2 d.val.2) :
     innerIndex C ha e=innerIndex C ha d := by
   have hd : d.val.2≠outside C ha := fun h => hadj.1 (he.trans h.symm)
@@ -111,8 +112,8 @@ theorem transition_nonstationary (i : Fin (cycle C).length)
   let d := (K.vertex (finRotate K.length i)).val
   let f := (cycleFace C i).val
   have hm := transition_incident C i
-  have he := (MixedIncidence.mem_incident C f e).mp hm.1
-  have hd := (MixedIncidence.mem_incident C f d).mp hm.2
+  have he := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C f e).mp hm.1
+  have hd := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C f d).mp hm.2
   have hne : e.val.2≠d.val.2 := fun h => hi (innerIndex_eq_of_label C ha e d h)
   have hadj := C.face_adjacency f.val he.2 hd.2 hne
   have heX : e.val.2≠outside C ha := fun h =>
@@ -142,20 +143,20 @@ theorem transition_boundary_nonstationary (i : Fin (cycle C).length)
   let e := (K.vertex i).val
   let d := (K.vertex (finRotate K.length i)).val
   have hm := transition_incident C i
-  have he := (MixedIncidence.mem_incident C (cycleFace C i).val e).mp hm.1
-  have hd := (MixedIncidence.mem_incident C (cycleFace C i).val d).mp hm.2
+  have he := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C (cycleFace C i).val e).mp hm.1
+  have hd := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C (cycleFace C i).val d).mp hm.2
   rw [hf] at he hd
-  have ho₀ := MixedIncidence.boundaryFace_owner C j e.property.1 he.1
-  have ho₁ := MixedIncidence.boundaryFace_owner C j d.property.1 hd.1
+  have ho₀ := DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_owner C j e.property.1 he.1
+  have ho₁ := DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_owner C j d.property.1 hd.1
   have heI : e.val.2∈({C.actualBoundary.vertex j,
       C.actualBoundary.vertex (finRotate C.actualBoundary.size j)} :
         Finset (Fin C.siteCount)) := by
-    rw [← MixedIncidence.boundaryFace_inner_set C j]
+    rw [← DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_inner_set C j]
     exact Finset.mem_sdiff.mpr ⟨he.2,e.property.2.1⟩
   have hdI : d.val.2∈({C.actualBoundary.vertex j,
       C.actualBoundary.vertex (finRotate C.actualBoundary.size j)} :
         Finset (Fin C.siteCount)) := by
-    rw [← MixedIncidence.boundaryFace_inner_set C j]
+    rw [← DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_inner_set C j]
     exact Finset.mem_sdiff.mpr ⟨hd.2,d.property.2.1⟩
   have heX : e.val.2≠outside C ha := by
     intro h
@@ -199,7 +200,7 @@ theorem inner_steps_unique (i j : Fin (cycle C).length)
       s(innerWord C ha j,innerWord C ha (finRotate (cycle C).length j))) : i=j := by
   obtain ⟨a,hfa,hpairA⟩ := transition_nonstationary C ha i hi
   obtain ⟨b,hfb,hpairB⟩ := transition_nonstationary C ha j hj
-  have hab : a=b := FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three
+  have hab : a=b := DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three
     (hpairA.symm.trans (he.trans hpairB))
   exact cycleFace_injective C (hfa.trans (by rw [hab];exact hfb.symm))
 
@@ -224,4 +225,4 @@ theorem inner_orientation :
     (inner_steps C ha) (inner_steps_unique C ha) (inner_steps_cover C ha)
 
 end
-end DiskCovering.N27.Residual.AttachmentBoundary
+end DiskCovering.N27.Lower.Residual.AttachmentBoundary

@@ -7,7 +7,10 @@ public import DiskCovering.Energy.Harmonic.HarmonicFlow
 /-! Positive normalized weights and a nonnegative target-variance gap already
 exclude the zero-length test flow. No graph connectivity certificate is needed. -/
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Analytic
+open DiskCovering.Energy.Harmonic (targetVarianceGap weightedRodLength weightedRodLength_nonneg)
+open DiskCovering.Energy.Graph (weightedEnergy)
+open Geometry.Basic (length length_nonneg length_sq vsub)
 
 open scoped BigOperators
 
@@ -47,4 +50,4 @@ theorem weightedRodLength_pos_of_variance_gap {E V : Type*} [Fintype E]
   rw [hformula] at hgap
   exact (not_lt_of_ge hgap) hnegative
 
-end DiskCovering
+end DiskCovering.Energy.Analytic

@@ -4,20 +4,22 @@ public import DiskCovering.N24.Lower.B15.Split.Checks
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Split
-open Circle Circle.CoreLabels Circle.CoreCatalogue B14.SupportCircle QuinticSimplex UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.Split
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Circle Circle.CoreLabels Circle.CoreCatalogue B14.SupportCircle Energy.Simplex.QuinticSimplex DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 
-theorem impossible (z : Circle.V → Point) (F : RadialFrame 8 z)
+theorem impossible (z : DiskCovering.N24.Lower.B15.Circle.V → Point) (F : RadialFrame 8 z)
     (rods : ∀ e,sqDist (z (rod 35 e).1) (z (rod 35 e).2)≤1) : False := by
   obtain ⟨l,V,pass,⟨X⟩⟩:=locate_actual F.x F.nonneg F.total
   let w:=conductance (priceID l)
   have lower:=average5_mono X.y X.nonneg (fun _ _ _ _ _ => (1:ℝ)+1/100000)
-    (fun a b c d e=>RadiusPrice.Tangent.quad w (rounded V (tuple a b c d e)) F.r)
+    (fun a b c d e=>Circle.RadiusPrice.Tangent.quad w (rounded V (tuple a b c d e)) F.r)
     (fun a b c d e=>accepted pass (tuple a b c d e) F)
   rw [average5_const _ X.total] at lower
-  unfold RadiusPrice.Tangent.quad at lower
+  unfold Circle.RadiusPrice.Tangent.quad at lower
   rw [average5_sum] at lower
   have edge (p : Pair) :
       average5 X.y (fun a b c d e => (w p:ℝ)*
@@ -43,7 +45,7 @@ theorem impossible (z : Circle.V → Point) (F : RadialFrame 8 z)
   have h:=(Finset.sum_le_sum (fun p _=>edge p)).trans (upper (priceID l) z rods)
   linarith
 
-theorem excludes {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
+theorem excludes {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
     (H : ActualLayer D C) (L : Labels D C) (a : Action) (hR : R≤comparisonRadius)
     (hb : D.B=15) (hit : (family D C L).image vertices=pattern 35 a)
     (hk : 8≤(used D C.rim).card) : False := by
@@ -53,4 +55,4 @@ theorem excludes {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralG
   exact impossible (positionBy D C H L a clip F) frame rods
 
 end
-end DiskCovering.N24.B15.Split
+end DiskCovering.N24.Lower.B15.Split

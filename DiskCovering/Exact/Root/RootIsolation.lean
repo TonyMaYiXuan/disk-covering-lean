@@ -6,7 +6,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Exact.Root
 open Function
 open scoped NNReal
 
@@ -43,4 +43,4 @@ theorem exists_unique_zero_of_contraction (F : E → E) (A : E →ₗ[ℝ] E)
     exact (preconditioned_fixed_iff F A hA z).mpr hz
   · exact hy
 
-end DiskCovering
+end DiskCovering.Exact.Root

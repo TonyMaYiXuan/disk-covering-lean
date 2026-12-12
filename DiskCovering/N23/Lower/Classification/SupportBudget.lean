@@ -9,14 +9,16 @@ public import DiskCovering.N23.Lower.Classification.CycleShell
 owner loses at least 58/1000 compared with paying each of its edges
 separately; an owner used three times loses at least 179/1000. These losses
 are finite counting identities, with no search over planar graphs. -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Root (gapCap)
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
 
 namespace CapacityBounds
 
-def loss (m : ℕ) : ℚ := CapacityInput.singleCost * m - cost m
+def loss (m : ℕ) : ℚ := DiskCovering.N23.Lower.Classification.CapacityInput.singleCost * m - cost m
 
 theorem loss_nonneg (m : ℕ) : 0 ≤ (loss m : ℝ) := by
   by_cases h0 : m = 0
@@ -26,21 +28,21 @@ theorem loss_nonneg (m : ℕ) : 0 ≤ (loss m : ℝ) := by
   · subst m
     norm_num [loss, cost]
   have hm : (2 : ℝ) ≤ m := by exact_mod_cast (show 2 ≤ m by omega)
-  norm_num [loss, cost, h0, h1, CapacityInput.singleCost, CapacityInput.repeatCost]
+  norm_num [loss, cost, h0, h1, DiskCovering.N23.Lower.Classification.CapacityInput.singleCost, DiskCovering.N23.Lower.Classification.CapacityInput.repeatCost]
   linarith
 
 theorem loss_repeat {m : ℕ} (h : 2 ≤ m) : 58 / 1000 ≤ (loss m : ℝ) := by
   have h0 : m ≠ 0 := by omega
   have h1 : m ≠ 1 := by omega
   have hm : (2 : ℝ) ≤ m := by exact_mod_cast h
-  norm_num [loss, cost, h0, h1, CapacityInput.singleCost, CapacityInput.repeatCost]
+  norm_num [loss, cost, h0, h1, DiskCovering.N23.Lower.Classification.CapacityInput.singleCost, DiskCovering.N23.Lower.Classification.CapacityInput.repeatCost]
   linarith
 
 theorem loss_triple {m : ℕ} (h : 3 ≤ m) : 179 / 1000 ≤ (loss m : ℝ) := by
   have h0 : m ≠ 0 := by omega
   have h1 : m ≠ 1 := by omega
   have hm : (3 : ℝ) ≤ m := by exact_mod_cast h
-  norm_num [loss, cost, h0, h1, CapacityInput.singleCost, CapacityInput.repeatCost]
+  norm_num [loss, cost, h0, h1, DiskCovering.N23.Lower.Classification.CapacityInput.singleCost, DiskCovering.N23.Lower.Classification.CapacityInput.repeatCost]
   linarith
 
 end CapacityBounds
@@ -49,50 +51,50 @@ namespace StrictVoronoiCover.ActualAngularCycle
 
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
-def lossSum : ℝ := ∑ j : Fin C.K, (CapacityBounds.loss (C.multiplicity j) : ℝ)
+def lossSum : ℝ := ∑ j : Fin C.K, (DiskCovering.N23.Lower.Classification.CapacityBounds.loss (C.multiplicity j) : ℝ)
 
 def repeatedOwners : Finset (Fin C.K) := Finset.univ.filter (fun j => 2 ≤ C.multiplicity j)
 
 theorem lossSum_nonneg : 0 ≤ C.lossSum :=
-  Finset.sum_nonneg (fun j _ => CapacityBounds.loss_nonneg (C.multiplicity j))
+  Finset.sum_nonneg (fun j _ => DiskCovering.N23.Lower.Classification.CapacityBounds.loss_nonneg (C.multiplicity j))
 
 theorem lossSum_of_repeat (j : Fin C.K) (hj : 2 ≤ C.multiplicity j) :
     58 / 1000 ≤ C.lossSum := by
-  exact (CapacityBounds.loss_repeat hj).trans
-    (Finset.single_le_sum (fun k _ => CapacityBounds.loss_nonneg (C.multiplicity k))
+  exact (DiskCovering.N23.Lower.Classification.CapacityBounds.loss_repeat hj).trans
+    (Finset.single_le_sum (fun k _ => DiskCovering.N23.Lower.Classification.CapacityBounds.loss_nonneg (C.multiplicity k))
       (Finset.mem_univ j))
 
 theorem lossSum_of_triple (j : Fin C.K) (hj : 3 ≤ C.multiplicity j) :
     179 / 1000 ≤ C.lossSum := by
-  exact (CapacityBounds.loss_triple hj).trans
-    (Finset.single_le_sum (fun k _ => CapacityBounds.loss_nonneg (C.multiplicity k))
+  exact (DiskCovering.N23.Lower.Classification.CapacityBounds.loss_triple hj).trans
+    (Finset.single_le_sum (fun k _ => DiskCovering.N23.Lower.Classification.CapacityBounds.loss_nonneg (C.multiplicity k))
       (Finset.mem_univ j))
 
 theorem repeated_loss : (C.repeatedOwners.card : ℝ) * (58 / 1000) ≤ C.lossSum := by
   classical
   have hs : (∑ _j ∈ C.repeatedOwners, (58 / 1000 : ℝ)) ≤
-      ∑ j ∈ C.repeatedOwners, (CapacityBounds.loss (C.multiplicity j) : ℝ) := by
+      ∑ j ∈ C.repeatedOwners, (DiskCovering.N23.Lower.Classification.CapacityBounds.loss (C.multiplicity j) : ℝ) := by
     apply Finset.sum_le_sum
     intro j hj
-    exact CapacityBounds.loss_repeat (Finset.mem_filter.mp hj).2
-  have hu : (∑ j ∈ C.repeatedOwners, (CapacityBounds.loss (C.multiplicity j) : ℝ)) ≤
+    exact DiskCovering.N23.Lower.Classification.CapacityBounds.loss_repeat (Finset.mem_filter.mp hj).2
+  have hu : (∑ j ∈ C.repeatedOwners, (DiskCovering.N23.Lower.Classification.CapacityBounds.loss (C.multiplicity j) : ℝ)) ≤
       C.lossSum := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
-        (fun j _ _ => CapacityBounds.loss_nonneg (C.multiplicity j))
+        (fun j _ _ => DiskCovering.N23.Lower.Classification.CapacityBounds.loss_nonneg (C.multiplicity j))
   simpa only [Finset.sum_const, nsmul_eq_mul] using hs.trans hu
 
 theorem total_cost_eq :
-    (∑ j : Fin C.K, (CapacityBounds.cost (C.multiplicity j) : ℝ)) =
+    (∑ j : Fin C.K, (DiskCovering.N23.Lower.Classification.CapacityBounds.cost (C.multiplicity j) : ℝ)) =
       (121 / 1000) * C.cycle.length - C.lossSum := by
   have hm : (∑ j : Fin C.K, (C.multiplicity j : ℝ)) = C.cycle.length := by
     exact_mod_cast C.multiplicity_sum
   have hid (j : Fin C.K) :
-      (CapacityBounds.cost (C.multiplicity j) : ℝ) =
-        (121 / 1000) * C.multiplicity j - (CapacityBounds.loss (C.multiplicity j) : ℝ) := by
-    simp only [CapacityBounds.loss, Rat.cast_sub, Rat.cast_mul, Rat.cast_natCast]
-    norm_num [CapacityInput.singleCost]
+      (DiskCovering.N23.Lower.Classification.CapacityBounds.cost (C.multiplicity j) : ℝ) =
+        (121 / 1000) * C.multiplicity j - (DiskCovering.N23.Lower.Classification.CapacityBounds.loss (C.multiplicity j) : ℝ) := by
+    simp only [DiskCovering.N23.Lower.Classification.CapacityBounds.loss, Rat.cast_sub, Rat.cast_mul, Rat.cast_natCast]
+    norm_num [DiskCovering.N23.Lower.Classification.CapacityInput.singleCost]
   calc
     _ = ∑ j : Fin C.K, ((121 / 1000) * C.multiplicity j -
-        (CapacityBounds.loss (C.multiplicity j) : ℝ)) :=
+        (DiskCovering.N23.Lower.Classification.CapacityBounds.loss (C.multiplicity j) : ℝ)) :=
       Finset.sum_congr rfl (fun j _ => hid j)
     _ = (121 / 1000) * C.cycle.length - C.lossSum := by
       rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hm]
@@ -101,9 +103,9 @@ theorem total_cost_eq :
 /-- Every omitted owner is still charged its actual arc in the complete
 partition. Only its nonnegative deficit is discarded in this inequality. -/
 theorem used_deficit_le :
-    (C.K : ℝ) * (gapCap : ℝ) - (∑ j : Fin C.K, D.arc (C.usedOwner j)) ≤
+    (C.K : ℝ) * (gapCap : ℝ) - (∑ j : Fin C.K, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)) ≤
       (D.B : ℝ) * (gapCap : ℝ) - 1 := by
-  have ho : (∑ j : Fin (D.B - C.K), D.arc (C.omittedOwner j)) ≤
+  have ho : (∑ j : Fin (D.B - C.K), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.omittedOwner j)) ≤
       ((D.B - C.K : ℕ) : ℝ) * (gapCap : ℝ) := by
     have h := Finset.sum_le_sum (fun j (_ : j ∈ (Finset.univ : Finset (Fin (D.B - C.K)))) =>
       (D.arc_lt_gapCap (C.omittedOwner j)).le)
@@ -116,18 +118,18 @@ theorem used_deficit_le :
   linarith
 
 theorem actual_priced_capacity :
-    1 ≤ (∑ j : Fin C.K, (CapacityBounds.cost (C.multiplicity j) : ℝ)) +
-      (CapacityInput.price : ℝ) * ((D.B : ℝ) * (gapCap : ℝ) - 1) := by
+    1 ≤ (∑ j : Fin C.K, (DiskCovering.N23.Lower.Classification.CapacityBounds.cost (C.multiplicity j) : ℝ)) +
+      (DiskCovering.N23.Lower.Classification.CapacityInput.price : ℝ) * ((D.B : ℝ) * (gapCap : ℝ) - 1) := by
   have hline (j : Fin C.K) :
-      CapacityBounds.groupCapacity (C.multiplicity j) (D.arc (C.usedOwner j)) ≤
-        (CapacityBounds.cost (C.multiplicity j) : ℝ) + (CapacityInput.price : ℝ) *
-          ((gapCap : ℝ) - D.arc (C.usedOwner j)) := by
-    rw [CapacityBounds.groupCapacity_eq (C.multiplicity_positive j)]
-    exact CapacityBounds.priced (C.multiplicity j) (D.physical_arc _)
+      DiskCovering.N23.Lower.Classification.CapacityBounds.groupCapacity (C.multiplicity j) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)) ≤
+        (DiskCovering.N23.Lower.Classification.CapacityBounds.cost (C.multiplicity j) : ℝ) + (DiskCovering.N23.Lower.Classification.CapacityInput.price : ℝ) *
+          ((gapCap : ℝ) - (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)) := by
+    rw [DiskCovering.N23.Lower.Classification.CapacityBounds.groupCapacity_eq (C.multiplicity_positive j)]
+    exact DiskCovering.N23.Lower.Classification.CapacityBounds.priced (C.multiplicity j) (D.physical_arc _)
       (D.arc_lt_gapCap _).le
   have hs := Finset.sum_le_sum (fun j (_ : j ∈ (Finset.univ : Finset (Fin C.K))) => hline j)
   have hcap := C.actual_capacity.trans hs
-  have hp : 0 ≤ (CapacityInput.price : ℝ) := by norm_num [CapacityInput.price]
+  have hp : 0 ≤ (DiskCovering.N23.Lower.Classification.CapacityInput.price : ℝ) := by norm_num [DiskCovering.N23.Lower.Classification.CapacityInput.price]
   have hdef := mul_le_mul_of_nonneg_left C.used_deficit_le hp
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hcap
@@ -140,7 +142,7 @@ theorem scalar_budget :
       (1570796327 / 1000000000) * ((D.B : ℝ) * (804154286 / 10000000000) - 1) := by
   have h := C.actual_priced_capacity
   rw [C.total_cost_eq] at h
-  norm_num [CapacityInput.price, gapCap] at h ⊢
+  norm_num [DiskCovering.N23.Lower.Classification.CapacityInput.price, gapCap] at h ⊢
   exact h
 
 theorem b13_eight_le (hB : D.B = 13) : 8 ≤ C.cycle.length := by
@@ -231,4 +233,4 @@ theorem actual_repeated_count_le_two : C.repeatedOwners.card ≤ 2 := by
 end StrictVoronoiCover.ActualAngularCycle
 
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

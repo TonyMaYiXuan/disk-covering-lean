@@ -8,15 +8,16 @@ public import DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore
 the H carriers is used by two mixed edges, the two end E carriers by
 one mixed edge and one half-normal edge, and the middle E by two half
 normal edges. All four original E arcs remain separate. -/
-namespace DiskCovering.N23.Geometry.MixedCarrierThreeGapPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.MixedCarrierThreeGapPriceCertificate
+open Root (U gapCap)
 
-open SupportCapacity
+open DiskCovering.Energy.SupportCapacity
 open scoped BigOperators
 
 structure Certificate where
-  isolated : MixedCarrierPriceCore.Certificate
-  side : MixedCarrierPriceCore.Certificate
-  middle : MixedCarrierPriceCore.Certificate
+  isolated : DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.Certificate
+  side : DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.Certificate
+  middle : DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.Certificate
   deriving DecidableEq, Repr
 
 def hPrice (d : Certificate) : ℚ := d.isolated.leftSlope.lo+d.side.leftSlope.lo
@@ -24,10 +25,10 @@ def isolatedPrice (d : Certificate) : ℚ := 2*d.isolated.rightSlope.lo
 def sidePrice (d : Certificate) : ℚ := d.side.rightSlope.lo+d.side.normalSlope.lo/2
 def middlePrice (d : Certificate) : ℚ := d.middle.normalSlope.lo
 def intercept (d : Certificate) : ℚ :=
-  2*MixedCarrierPriceCore.heIntercept d.isolated+
-    2*MixedCarrierPriceCore.heIntercept d.side+
-    MixedCarrierPriceCore.normalIntercept d.side+
-    MixedCarrierPriceCore.normalIntercept d.middle
+  2*DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.heIntercept d.isolated+
+    2*DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.heIntercept d.side+
+    DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.normalIntercept d.side+
+    DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.normalIntercept d.middle
 def budget (d : Certificate) : ℚ :=
   intercept d-hPrice d*(1-8*gapCap)+
     (hPrice d-isolatedPrice d)*gapCap+
@@ -43,12 +44,12 @@ instance (d : Certificate) : Decidable (Facts d) := by
   infer_instance
 
 def check (d : Certificate) : Bool :=
-  decide (Facts d) && MixedCarrierPriceCore.check d.isolated &&
-    MixedCarrierPriceCore.check d.side && MixedCarrierPriceCore.check d.middle
+  decide (Facts d) && DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.check d.isolated &&
+    DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.check d.side && DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.check d.middle
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    Facts d ∧ MixedCarrierPriceCore.check d.isolated=true ∧
-      MixedCarrierPriceCore.check d.side=true ∧ MixedCarrierPriceCore.check d.middle=true := by
+    Facts d ∧ DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.check d.isolated=true ∧
+      DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.check d.side=true ∧ DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.check d.middle=true := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨of_decide_eq_true h.1.1.1,h.1.1.2,h.1.2,h.2⟩
@@ -56,8 +57,8 @@ theorem check_parts {d : Certificate} (h : check d=true) :
 noncomputable section
 
 def capacity (x : Fin 2→ℝ) (a : ℝ) (b : Fin 2→ℝ) (c : ℝ) : ℝ :=
-  MixedCarrierCapacity.HE (x 0) a+MixedCarrierCapacity.HE (x 1) a+
-    MixedCarrierCapacity.HE (x 1) (b 0)+MixedCarrierCapacity.HE (x 0) (b 1)+
+  DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (x 0) a+DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (x 1) a+
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (x 1) (b 0)+DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (x 0) (b 1)+
     (pricedEnvelope .E U 0 (b 0)+pricedEnvelope .E U 0 (b 1))/2+
     pricedEnvelope .E U 0 c
 
@@ -69,13 +70,13 @@ theorem sum_lines {d : Certificate} (h : check d=true)
       (hPrice d : ℝ)*(∑i,x i)-(isolatedPrice d : ℝ)*a-
       (sidePrice d : ℝ)*(∑i,b i)-(middlePrice d : ℝ)*c := by
   obtain ⟨_,hi,hs,hm⟩:=check_parts h
-  have h₀:=MixedCarrierPriceCore.he_line hi (hx 0) ha
-  have h₁:=MixedCarrierPriceCore.he_line hi (hx 1) ha
-  have h₂:=MixedCarrierPriceCore.he_line hs (hx 1) (hb 0)
-  have h₃:=MixedCarrierPriceCore.he_line hs (hx 0) (hb 1)
-  have h₄:=MixedCarrierPriceCore.normal_line hs (hb 0)
-  have h₅:=MixedCarrierPriceCore.normal_line hs (hb 1)
-  have h₆:=MixedCarrierPriceCore.normal_line hm hc
+  have h₀:=DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.he_line hi (hx 0) ha
+  have h₁:=DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.he_line hi (hx 1) ha
+  have h₂:=DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.he_line hs (hx 1) (hb 0)
+  have h₃:=DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.he_line hs (hx 0) (hb 1)
+  have h₄:=DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.normal_line hs (hb 0)
+  have h₅:=DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.normal_line hs (hb 1)
+  have h₆:=DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore.normal_line hm hc
   norm_num [capacity,intercept,hPrice,isolatedPrice,sidePrice,middlePrice,
     Fin.sum_univ_succ]
   nlinarith only [h₀,h₁,h₂,h₃,h₄,h₅,h₆]
@@ -110,4 +111,4 @@ theorem sound {d : Certificate} (h : check d=true)
   nlinarith only [hline,hmass,hpadA,hpadB,hpadC,hbudget]
 
 end
-end DiskCovering.N23.Geometry.MixedCarrierThreeGapPriceCertificate
+end DiskCovering.N23.Lower.Geometry.MixedCarrierThreeGapPriceCertificate

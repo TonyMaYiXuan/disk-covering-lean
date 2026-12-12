@@ -9,8 +9,10 @@ public import DiskCovering.N24.Lower.Candidate.CenterBalance.ContactRows26
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
-open VirtualWork
+namespace DiskCovering.N24.Lower.Candidate.CenterBalance
+open Geometry.Basic (vsmul vsub)
+open DiskCovering.Energy.Graph (divergence scalarDivergence weightedForce)
+open DiskCovering.N24.Lower.Candidate.VirtualWork
 open scoped BigOperators
 noncomputable section
 
@@ -60,29 +62,31 @@ theorem local_checked (r : Fin 35) (j : Fin 23) :
   rwa [work_checked] at h
 
 def atCenter (i : Fin 23) : Finset Rod :=
-  (![{0,3,6,9,12,15},
-  {1,18,21},
-  {4,24,27},
-  {7,10,30,33,36},
-  {13,16,39,42,45},
-  {5,14,25,40,48},
-  {8,17,31,43,51,54},
-  {2,11,19,34,57},
-  {44,46,52,60,62},
-  {32,37,55,64,66},
-  {28,68,70},
-  {22,69,72},
-  {20,58,74,76},
-  {26,49,78,80},
-  {41,82,84},
-  {47,61,83},
-  {38,65,86},
-  {35,87,88},
-  {53,56,63,67},
-  {23,73,75},
-  {50,79,85},
-  {59,77,89},
-  {29,71,81}] : Fin 23 → Finset Rod) i
+  ((
+  _root_.Matrix.vecCons ({0,3,6,9,12,15}) <|
+  _root_.Matrix.vecCons ({1,18,21}) <|
+  _root_.Matrix.vecCons ({4,24,27}) <|
+  _root_.Matrix.vecCons ({7,10,30,33,36}) <|
+  _root_.Matrix.vecCons ({13,16,39,42,45}) <|
+  _root_.Matrix.vecCons ({5,14,25,40,48}) <|
+  _root_.Matrix.vecCons ({8,17,31,43,51,54}) <|
+  _root_.Matrix.vecCons ({2,11,19,34,57}) <|
+  _root_.Matrix.vecCons ({44,46,52,60,62}) <|
+  _root_.Matrix.vecCons ({32,37,55,64,66}) <|
+  _root_.Matrix.vecCons ({28,68,70}) <|
+  _root_.Matrix.vecCons ({22,69,72}) <|
+  _root_.Matrix.vecCons ({20,58,74,76}) <|
+  _root_.Matrix.vecCons ({26,49,78,80}) <|
+  _root_.Matrix.vecCons ({41,82,84}) <|
+  _root_.Matrix.vecCons ({47,61,83}) <|
+  _root_.Matrix.vecCons ({38,65,86}) <|
+  _root_.Matrix.vecCons ({35,87,88}) <|
+  _root_.Matrix.vecCons ({53,56,63,67}) <|
+  _root_.Matrix.vecCons ({23,73,75}) <|
+  _root_.Matrix.vecCons ({50,79,85}) <|
+  _root_.Matrix.vecCons ({59,77,89}) <|
+  _root_.Matrix.vecCons ({29,71,81}) <|
+  _root_.Matrix.vecEmpty) : Fin 23 → Finset Rod) i
 
 private theorem fiber (i : Fin 23) :
     Finset.univ.filter (fun e : Rod => (edges e).1 = centerVertex i) = ∅ ∧
@@ -105,29 +109,31 @@ theorem center_component (i : Fin 23) :
   · apply Finset.sum_congr rfl; intro e _; exact congrArg Prod.snd (scaled_port e)
 
 def fiberSum (F : Rod → ℝ) : Fin 23 → ℝ :=
-  ![F 0 + F 3 + F 6 + F 9 + F 12 + F 15,
-  F 1 + F 18 + F 21,
-  F 4 + F 24 + F 27,
-  F 7 + F 10 + F 30 + F 33 + F 36,
-  F 13 + F 16 + F 39 + F 42 + F 45,
-  F 5 + F 14 + F 25 + F 40 + F 48,
-  F 8 + F 17 + F 31 + F 43 + F 51 + F 54,
-  F 2 + F 11 + F 19 + F 34 + F 57,
-  F 44 + F 46 + F 52 + F 60 + F 62,
-  F 32 + F 37 + F 55 + F 64 + F 66,
-  F 28 + F 68 + F 70,
-  F 22 + F 69 + F 72,
-  F 20 + F 58 + F 74 + F 76,
-  F 26 + F 49 + F 78 + F 80,
-  F 41 + F 82 + F 84,
-  F 47 + F 61 + F 83,
-  F 38 + F 65 + F 86,
-  F 35 + F 87 + F 88,
-  F 53 + F 56 + F 63 + F 67,
-  F 23 + F 73 + F 75,
-  F 50 + F 79 + F 85,
-  F 59 + F 77 + F 89,
-  F 29 + F 71 + F 81]
+  (
+  _root_.Matrix.vecCons (F 0 + F 3 + F 6 + F 9 + F 12 + F 15) <|
+  _root_.Matrix.vecCons (F 1 + F 18 + F 21) <|
+  _root_.Matrix.vecCons (F 4 + F 24 + F 27) <|
+  _root_.Matrix.vecCons (F 7 + F 10 + F 30 + F 33 + F 36) <|
+  _root_.Matrix.vecCons (F 13 + F 16 + F 39 + F 42 + F 45) <|
+  _root_.Matrix.vecCons (F 5 + F 14 + F 25 + F 40 + F 48) <|
+  _root_.Matrix.vecCons (F 8 + F 17 + F 31 + F 43 + F 51 + F 54) <|
+  _root_.Matrix.vecCons (F 2 + F 11 + F 19 + F 34 + F 57) <|
+  _root_.Matrix.vecCons (F 44 + F 46 + F 52 + F 60 + F 62) <|
+  _root_.Matrix.vecCons (F 32 + F 37 + F 55 + F 64 + F 66) <|
+  _root_.Matrix.vecCons (F 28 + F 68 + F 70) <|
+  _root_.Matrix.vecCons (F 22 + F 69 + F 72) <|
+  _root_.Matrix.vecCons (F 20 + F 58 + F 74 + F 76) <|
+  _root_.Matrix.vecCons (F 26 + F 49 + F 78 + F 80) <|
+  _root_.Matrix.vecCons (F 41 + F 82 + F 84) <|
+  _root_.Matrix.vecCons (F 47 + F 61 + F 83) <|
+  _root_.Matrix.vecCons (F 38 + F 65 + F 86) <|
+  _root_.Matrix.vecCons (F 35 + F 87 + F 88) <|
+  _root_.Matrix.vecCons (F 53 + F 56 + F 63 + F 67) <|
+  _root_.Matrix.vecCons (F 23 + F 73 + F 75) <|
+  _root_.Matrix.vecCons (F 50 + F 79 + F 85) <|
+  _root_.Matrix.vecCons (F 59 + F 77 + F 89) <|
+  _root_.Matrix.vecCons (F 29 + F 71 + F 81) <|
+  _root_.Matrix.vecEmpty)
 
 set_option maxHeartbeats 1000000 in
 theorem sum_atCenter (i : Fin 23) (F : Rod → ℝ) :
@@ -139,4 +145,4 @@ theorem sum_kkt (f : Fin 18 → ℝ) :
   simp [Fin.sum_univ_succ,add_assoc]
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate.CenterBalance

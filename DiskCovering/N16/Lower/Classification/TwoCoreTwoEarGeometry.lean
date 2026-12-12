@@ -6,12 +6,12 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreEarSupport
 
 /-! The two possible relative positions of two actual B12 ears. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -59,4 +59,4 @@ theorem twoCore_B12_two_ear_positions (ρ : ℝ) (s : TwoCoreInput ρ)
   simpa [twoCoreEarCap_eq_block] using earBlock_B12_cases hB a b hne h₁ h₂
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

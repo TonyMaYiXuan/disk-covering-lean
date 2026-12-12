@@ -1,15 +1,16 @@
 module
 
-public import DiskCovering.N26.Lower.B14.Blocks.Block000
+public import DiskCovering.N26.Lower.B14.Blocks
 public import DiskCovering.N26.Lower.Residual.WindowWords
-meta import DiskCovering.N26.Lower.B14.Blocks.Block000
+meta import DiskCovering.N26.Lower.B14.Blocks
 meta import DiskCovering.N26.Lower.Residual.WindowWords
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B14
+namespace DiskCovering.N26.Lower.B14.Residual
+open DiskCovering.Geometry.Basic (length)
 
-open WindowWords
+open DiskCovering.N26.Lower.Residual.WindowWords
 
 def windows : List Job := [
   ⟨⟨[3],.window⟩,32,Block000.code,Block000.checked,Block000.physicalFaces,Block000.matches_faces⟩,
@@ -143,4 +144,4 @@ theorem all_pure (w : List ℕ) (hk : 9 ≤ w.length ∧ w.length ≤ 11)
 
 attribute [irreducible] windows
 
-end DiskCovering.N26.Residual.B14
+end DiskCovering.N26.Lower.B14.Residual

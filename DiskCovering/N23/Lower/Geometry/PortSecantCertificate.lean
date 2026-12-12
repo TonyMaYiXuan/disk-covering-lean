@@ -9,13 +9,13 @@ public import DiskCovering.Exact.Interval.ScalarTrigInterval
 /-! Nine fixed sine-phase nodes and eight supporting phase tangents.
 Each node pays its complete original-arc rectangle. The secant lines
 then bound every intervening sine value by convexity in shadow span. -/
-namespace DiskCovering.N23.Geometry.PortSecantCertificate
+namespace DiskCovering.N23.Lower.Geometry.PortSecantCertificate
 
-open SupportCapacity DiskCovering.Interval SupportCapacity.TangentCertificate
+open Energy.SupportCapacity Exact.Interval Energy.SupportCapacity.TangentCertificate
 
 structure Node where
-  wide : VariableShadowCertificate.Certificate
-  narrow : VariableShadowCertificate.Certificate
+  wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate
+  narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate
   sine : Bounds
   bound : ℚ
   deriving DecidableEq, Repr
@@ -55,12 +55,12 @@ instance (d : Certificate) (i : Fin 9) : Decidable (nodeFacts d i) := by
   infer_instance
 
 def nodeCheck (d : Certificate) (i : Fin 9) : Bool :=
-  VariableShadowCertificate.check (d.nodes i).wide &&
-    (VariableShadowCertificate.check (d.nodes i).narrow &&
+  DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.check (d.nodes i).wide &&
+    (DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.check (d.nodes i).narrow &&
       (checkSinPi (knot i.val) (d.nodes i).sine && decide (nodeFacts d i)))
 
 def phaseSlope (d : Certificate) (s : Segment) : Bounds :=
-  subBounds (scaleBounds (mulBounds ScalarTrigInterval.piBounds s.cosine) s.slope)
+  subBounds (scaleBounds (mulBounds Exact.Interval.ScalarTrigInterval.piBounds s.cosine) s.slope)
     (pointBounds (d.eta/2))
 
 def phaseValue (d : Certificate) (s : Segment) : Bounds :=
@@ -103,4 +103,4 @@ theorem segment_checked {d : Certificate} (h : check d = true) (i : Fin 8) : seg
   (Finset.checkAll_eq_true _ _).mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).2).2 i
     (Finset.mem_univ i)
 
-end DiskCovering.N23.Geometry.PortSecantCertificate
+end DiskCovering.N23.Lower.Geometry.PortSecantCertificate

@@ -10,11 +10,11 @@ public import DiskCovering.N16.Lower.Classification.ActualLinkDegrees
 the same actual Voronoi configuration.  No owner-order identification is
 assumed. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 open scoped Classical
 
 noncomputable section
@@ -47,7 +47,7 @@ theorem twoCore_boundary_edge_actual_adj (ρ : ℝ) (s : TwoCoreInput ρ)
     Finset.card_pos.mp (by omega)
   obtain ⟨sites,hsites⟩ := hnefaces
   have hs : sites ∈ voronoiFaces s.centers ∧ a ∈ sites ∧ b ∈ sites := by
-    simpa [voronoiPairFaces,DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hsites
+    simpa [voronoiPairFaces,Geometry.UnitDiskVoronoi.voronoiPairFaces] using hsites
   let f : VoronoiFace s.centers := ⟨sites,hs.1⟩
   apply f.linkTriangle.adj_of_mem_vertices (actualLinkSkeleton s.centers)
     (f.linkTriangle_valid s.general_position.no_three) hne
@@ -100,7 +100,7 @@ theorem twoCoreBoundary_next_ne (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin s.B) :
   have hB : 3 ≤ s.B := by rcases s.counts with h | h <;> omega
   intro heq
   have hv := congrArg Fin.val heq
-  rw [DiskCovering.FiniteDirectedCycles.finRotate_val] at hv
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hv
   by_cases hlast : i.val+1 < s.B
   · rw [Nat.mod_eq_of_lt hlast] at hv
     omega
@@ -115,7 +115,7 @@ theorem twoCoreBoundary_step (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin s.B) :
       (twoCoreBoundaryOwner ρ s (finRotate s.B i)) := by
   have hnext : next i = finRotate s.B i := by
     apply Fin.ext
-    simpa [next] using (DiskCovering.FiniteDirectedCycles.finRotate_val i).symm
+    simpa [next] using (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
   have hne : twoCoreBoundaryOwner ρ s i ≠ twoCoreBoundaryOwner ρ s (finRotate s.B i) := by
     intro h
     exact twoCoreBoundary_next_ne ρ s i ((twoCoreBoundaryOwner_injective ρ s h).symm)
@@ -133,7 +133,7 @@ theorem twoCore_short_chord_not_boundary (ρ : ℝ) (s : TwoCoreInput ρ)
   let j := (finRotate s.B)^[d] i
   have hnext (x : Fin s.B) : next x = finRotate s.B x := by
     apply Fin.ext
-    simpa [next] using (DiskCovering.FiniteDirectedCycles.finRotate_val x).symm
+    simpa [next] using (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val x).symm
   rintro ⟨t,h⟩
   rcases h with ⟨hi,hj⟩ | ⟨hj,hi⟩
   · have ht : i = t := Fin.ext hi
@@ -156,7 +156,7 @@ theorem twoCoreBoundary_step_mem (ρ : ℝ) (s : TwoCoreInput ρ)
       Finset (Fin 16)) ∈ model.boundaryEdges := by
   have hnext : next i = finRotate s.B i := by
     apply Fin.ext
-    simpa [next] using (DiskCovering.FiniteDirectedCycles.finRotate_val i).symm
+    simpa [next] using (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
   have hne := (twoCoreBoundary_step ρ s i).ne
   apply (twoCore_boundary_edge_iff_model ρ s model _ _ hne).mp
   refine ⟨i,Or.inl ⟨rfl,?_⟩⟩
@@ -164,4 +164,4 @@ theorem twoCoreBoundary_step_mem (ρ : ℝ) (s : TwoCoreInput ρ)
   rw [hnext]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

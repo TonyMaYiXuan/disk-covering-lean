@@ -19,9 +19,12 @@ same physical outer owner. Their intervening carrier turn is zero. The
 construction accepts any set of marked positions; validity as zero fans
 is needed only for this equality, not for the winding or rod transport.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub)
 
-open UnitDiskVoronoi VoronoiAnnulusLink SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -44,7 +47,7 @@ def mixedCarrierRadius (Z : Finset (Fin D.centralBoundary.size))
 
 def mixedCarrierTurn (Z : Finset (Fin D.centralBoundary.size))
     (i : Fin D.centralBoundary.size) : ℝ :=
-  SignedAngle.turn (D.mixedCarrier Z i)
+  DiskCovering.Geometry.Basic.SignedAngle.turn (D.mixedCarrier Z i)
     (D.mixedCarrier Z (finRotate D.centralBoundary.size i))
 
 theorem mem_mixedCarrierMarked (Z : Finset (Fin D.centralBoundary.size))
@@ -114,7 +117,7 @@ private theorem rim_owner_rod_upper (i : Fin D.centralBoundary.size)
 outside face. Its lower radial bound uses that face's owner rod.
 -/
 theorem rim_outside_witness_radius_lower (i : Fin D.centralBoundary.size) :
-    U*(radialT U (D.arc (D.supportOwner i))-1)≤
+    U*(radialT U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1)≤
       length (D.witness (D.centralBoundary.outsideFace i)) := by
   let o := D.center (D.boundary.owner (D.supportOwner i))
   let w := D.witness (D.centralBoundary.outsideFace i)
@@ -123,15 +126,15 @@ theorem rim_outside_witness_radius_lower (i : Fin D.centralBoundary.size) :
       D.witness_rod_upper (D.centralBoundary.outsideFace i) (D.rim_owner_member i)
   have hl := length_le_of_sq_le U_pos.le (show sqNorm (vsub o w) ≤ U^2 from hrod)
   have ht := length_vsub_triangle o w (0,0)
-  rw [TwoLayerBoundaryCount.length_vsub_zero,TwoLayerBoundaryCount.length_vsub_zero] at ht
+  rw [DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero] at ht
   have ho := D.owner_radius_lower (D.supportOwner i)
-  change U*radialT U (D.arc (D.supportOwner i))≤length o at ho
-  change U*(radialT U (D.arc (D.supportOwner i))-1)≤length w
+  change U*radialT U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))≤length o at ho
+  change U*(radialT U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1)≤length w
   linarith only [hl,ht,ho]
 
 theorem mixedCarrier_radial_lower (Z : Finset (Fin D.centralBoundary.size))
     (i : Fin D.centralBoundary.size) :
-    U*(radialT U (D.arc (D.supportOwner i))-(2-D.mixedCarrierFactor Z i))≤
+    U*(radialT U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-(2-D.mixedCarrierFactor Z i))≤
       length (D.mixedCarrier Z i) := by
   by_cases hi : i∈D.mixedCarrierMarked Z
   · simpa only [mixedCarrier,mixedCarrierFactor,hi,ite_eq_left,sub_self,sub_zero]
@@ -149,7 +152,7 @@ theorem mixedCarrier_radius_lt_norm (Z : Finset (Fin D.centralBoundary.size))
   have hr := D.mixedCarrier_radial_lower Z i
   have ht := D.owner_radius_gt_three (D.supportOwner i)
   have hp := mul_pos U_pos
-    (show 0<radialT U (D.arc (D.supportOwner i))-2 by linarith only [ht])
+    (show 0<radialT U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-2 by linarith only [ht])
   change U*D.mixedCarrierFactor Z i<length (D.mixedCarrier Z i)
   nlinarith only [hr,hp]
 
@@ -178,10 +181,10 @@ theorem mixedCarrier_endpoint_dots (Z : Finset (Fin D.centralBoundary.size))
     0<dot (D.mixedCarrier Z i) (D.center (D.centralBoundary.vertex i)) ∧
       0<dot (D.mixedCarrier Z i)
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i))) :=
-  ⟨CyclicCarrierWinding.endpoint_dot_positive
+  ⟨DiskCovering.Geometry.Basic.CyclicCarrierWinding.endpoint_dot_positive
     (D.mixedCarrier_radius_nonneg Z i) (D.mixedCarrier_radius_lt_norm Z i)
     (D.mixedCarrier_rods Z i).1,
-    CyclicCarrierWinding.endpoint_dot_positive
+    DiskCovering.Geometry.Basic.CyclicCarrierWinding.endpoint_dot_positive
       (D.mixedCarrier_radius_nonneg Z i) (D.mixedCarrier_radius_lt_norm Z i)
       (D.mixedCarrier_rods Z i).2⟩
 
@@ -190,7 +193,7 @@ rim index type. In particular the closing transition is included.
 -/
 theorem mixedCarrier_winding (Z : Finset (Fin D.centralBoundary.size)) :
     (∑ i,D.mixedCarrierTurn Z i)=1 := by
-  exact (CyclicCarrierWinding.turn_sum_eq_of_disks
+  exact (DiskCovering.Geometry.Basic.CyclicCarrierWinding.turn_sum_eq_of_disks
     (finRotate D.centralBoundary.size)
     (fun i=>D.center (D.centralBoundary.vertex i)) (D.mixedCarrier Z)
     (D.mixedCarrierRadius Z) (D.mixedCarrier_radius_nonneg Z)
@@ -204,7 +207,7 @@ theorem mixedCarrier_step_length (Z : Finset (Fin D.centralBoundary.size))
       (D.mixedCarrier Z (finRotate D.centralBoundary.size i)))≤
         U*(D.mixedCarrierFactor Z i+
           D.mixedCarrierFactor Z (finRotate D.centralBoundary.size i)) := by
-  have hh := CyclicCarrierWinding.step_length_le
+  have hh := DiskCovering.Geometry.Basic.CyclicCarrierWinding.step_length_le
     (finRotate D.centralBoundary.size)
     (fun i=>D.center (D.centralBoundary.vertex i)) (D.mixedCarrier Z)
     (D.mixedCarrierRadius Z) (D.mixedCarrier_radius_nonneg Z)
@@ -218,7 +221,7 @@ theorem mixedCarrier_view_demand (Z : Finset (Fin D.centralBoundary.size)) :
   rw [←D.mixedCarrier_winding Z]
   apply Finset.sum_le_sum
   intro i _
-  exact (le_abs_self (D.mixedCarrierTurn Z i)).trans_eq (SignedAngle.abs_turn _ _)
+  exact (le_abs_self (D.mixedCarrierTurn Z i)).trans_eq (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
 
 /-- The two marked edges at an actual zero fan retain precisely the
 same physical supporter. This is the only step requiring a zero-fan
@@ -242,9 +245,9 @@ theorem mixedCarrier_zero_transition (hq : D.outsideCentral.card=0)
     D.mixedCarrierTurn Z (previous D.centralBoundary i)=0 := by
   have hsame := D.mixedCarrier_same_at_zero hq Z i hi hzero
   have hpos : 0<sqNorm (D.mixedCarrier Z i) :=
-    SignedAngle.norm_pos_of_dot_pos (D.mixedCarrier_endpoint_dots Z i).1
+    DiskCovering.Geometry.Basic.SignedAngle.norm_pos_of_dot_pos (D.mixedCarrier_endpoint_dots Z i).1
   simpa only [mixedCarrierTurn,next_previous,hsame] using
-    CyclicCarrierWinding.repeated_step_turn_zero hpos
+    DiskCovering.Geometry.Basic.CyclicCarrierWinding.repeated_step_turn_zero hpos
 
 /-- Marking a vertex marks exactly its incoming and outgoing original
 rim edges. This identity does not reorder or contract the rim.
@@ -295,4 +298,4 @@ theorem mixedCarrier_unmarked_card_two (hq : D.outsideCentral.card=0)
     D.centralBoundary_size,hs]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

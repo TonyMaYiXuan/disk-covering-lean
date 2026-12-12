@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N26.Root.Isolation
+public import DiskCovering.N26.Root.ContractionModel
 public import DiskCovering.Exact.Interval.IntervalArithmetic
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -8,7 +8,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 @[expose] public section
 
 namespace DiskCovering.N26.Root.Tape
-open _root_.DiskCovering.Interval
+open Exact.Interval
 
 abbrev Fn := Variables → ℝ
 

@@ -1,14 +1,16 @@
 module
 
 public import DiskCovering.N26.Lower.Residual.StarAssociations
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 meta import DiskCovering.N26.Lower.Residual.StarAssociations
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Envelope
+namespace DiskCovering.N26.Lower.Residual.Star.Envelope
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length)
 
-open _root_.DiskCovering.Interval Radical VectorAngle HarmonicCircleMass
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass
 open scoped Classical
 noncomputable section
 
@@ -135,10 +137,10 @@ inductive Table where
   | split (l r : Table)
   deriving Inhabited
 
-def readTable : ℕ → CompactData.Reader Table
+def readTable : ℕ → Exact.Certificate.CompactStream.Reader Table
   | 0 => fun _ => none
   | fuel+1 => fun c => do
-    let (v,c) ← CompactData.readNat c
+    let (v,c) ← Exact.Certificate.CompactStream.readNat c
     if v=0 then
       let (l,c) ← readTable fuel c
       let (r,c) ← readTable fuel c
@@ -160,14 +162,14 @@ theorem verifyTable_sound (f : Table) {l h} (ok : verifyTable f l h=true) (a : A
     · exact ih hl ⟨ht.1,mid⟩
     · exact jh hr ⟨le_of_not_ge mid,ht.2⟩
 
-def verifyCode (p : CompactData.Payload) : Bool :=
-  match CompactData.parse p (readTable 22) with
+def verifyCode (p : Exact.Certificate.CompactStream.Payload) : Bool :=
+  match Exact.Certificate.CompactStream.parse p (readTable 22) with
   | some f => verifyTable f (126/100) (427/100)
   | none => false
 
-theorem verifyCode_sound {p : CompactData.Payload} (ok : verifyCode p=true) (a : Association)
+theorem verifyCode_sound {p : Exact.Certificate.CompactStream.Payload} (ok : verifyCode p=true) (a : Association)
     {m : ℕ} (hm : m=1 ∨ m=2) : a.value m≤(shellLimit a.near:ℝ)+(if m=2 then (repeatFix:ℝ)/2 else 0) := by
-  cases he : CompactData.parse p (readTable 22) with
+  cases he : Exact.Certificate.CompactStream.parse p (readTable 22) with
   | none => simp [verifyCode,he] at ok
   | some f =>
     exact verifyTable_sound f (by simpa only [verifyCode,he] using ok) a
@@ -185,4 +187,4 @@ theorem unused_bound {O : ℝ} (ho : O∈Set.Icc (326/100:ℝ) (427/100)) :
   exact (priceO_sound p hx).trans (by exact_mod_cast up)
 
 end
-end DiskCovering.N26.Residual.Star.Envelope
+end DiskCovering.N26.Lower.Residual.Star.Envelope

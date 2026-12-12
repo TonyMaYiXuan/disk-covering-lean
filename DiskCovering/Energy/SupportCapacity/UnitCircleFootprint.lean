@@ -14,10 +14,11 @@ function.  This permits an effective-arc variable to be larger than the
 minimal displaced responsibility span, exactly as required by a linear
 necessary domain; no independent phase or radial variable is introduced.
 -/
-namespace DiskCovering.UnitCircleFootprint
+namespace DiskCovering.Energy.SupportCapacity.UnitCircleFootprint
+open Geometry.Basic (dot length length_sq sqDist_eq sqNorm vadd vsmul vsub)
 
-open UnitDiskVoronoi WheelTriangleGeometry SupportCapacity
-open SupportCapacityGeometry SignedAngle VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Wheel.WheelTriangleGeometry
+open DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry Geometry.Basic.SignedAngle Geometry.Basic.VectorAngle
 noncomputable section
 
 def cosine (u : ℝ) (p : Point) : ℝ :=
@@ -146,7 +147,7 @@ theorem covered_angle {u : ℝ} {p q : Point}
     angle p q≤halfAngle u p := by
   have hqL:length q=1:=by simp [length,hq]
   have hdist:=sqDist_eq q p
-  rw [hq,←length_sq p,VectorAngle.gram q p,hqL,VectorAngle.angle_symm] at hdist
+  rw [hq,←length_sq p,Geometry.Basic.VectorAngle.gram q p,hqL,Geometry.Basic.VectorAngle.angle_symm] at hdist
   have hcos:cosine u p≤Real.cos (angle p q):=by
     apply (div_le_iff₀ (by positivity : 0<2*length p)).2
     nlinarith
@@ -157,9 +158,9 @@ theorem covered_angle {u : ℝ} {p q : Point}
 theorem covered_turn {u : ℝ} {p q : Point}
     (hu:0≤u) (hu1:u<1) (hp:0<length p) (hne:|length p-1|≤u)
     (hq:sqNorm q=1) (hcover:sqDist q p≤u^2) :
-    |SignedAngle.turn p q|≤share u p/2 := by
+    |Geometry.Basic.SignedAngle.turn p q|≤share u p/2 := by
   have hh:=covered_angle hu hu1 hp hne hq hcover
-  rw [SignedAngle.abs_turn]
+  rw [Geometry.Basic.SignedAngle.abs_turn]
   change angle p q/(2*Real.pi)≤(halfAngle u p/Real.pi)/2
   have hd:=div_le_div_of_nonneg_right hh (by positivity : 0≤2*Real.pi)
   exact hd.trans_eq (by ring)
@@ -172,30 +173,30 @@ theorem effective_interval {u lo hi : ℝ} {p : Point}
     (hspan:hi-lo∈Set.Ioo (0:ℝ) (1/2))
     (hl:sqDist (boundaryPoint lo) p≤u^2)
     (hh:sqDist (boundaryPoint hi) p≤u^2) :
-    (hi-lo)+2*|(SignedAngle.turn p (boundaryPoint lo)+
-      SignedAngle.turn p (boundaryPoint hi))/2|≤share u p := by
+    (hi-lo)+2*|(Geometry.Basic.SignedAngle.turn p (boundaryPoint lo)+
+      Geometry.Basic.SignedAngle.turn p (boundaryPoint hi))/2|≤share u p := by
   have hleft:=covered_turn hu hu1 hp hne (boundaryPoint_sqNorm lo) hl
   have hright:=covered_turn hu hu1 hp hne (boundaryPoint_sqNorm hi) hh
-  have hd₀:=BoundaryCenterWinding.unit_near_dot_pos_swap hu hu1
+  have hd₀:=Geometry.Radial.BoundaryCenterWinding.unit_near_dot_pos_swap hu hu1
     (boundaryPoint_sqNorm lo) hl
-  have hd₁:=BoundaryCenterWinding.unit_near_dot_pos_swap hu hu1
+  have hd₁:=Geometry.Radial.BoundaryCenterWinding.unit_near_dot_pos_swap hu hu1
     (boundaryPoint_sqNorm hi) hh
   have hself:0<dot p p:=by
     have hs:=length_sq p
     dsimp [dot,sqNorm] at *
     nlinarith [sq_pos_of_pos hp]
-  have hadd:=SignedAngle.turn_add_of_halfPlane hself hd₀ hd₁
+  have hadd:=Geometry.Basic.SignedAngle.turn_add_of_halfPlane hself hd₀ hd₁
   have hspan':hi-lo∈Set.Ioo (-(1/2:ℝ)) (1/2):=⟨by linarith [hspan.1],hspan.2⟩
-  rw [BoundaryCenterWinding.turn_boundaryPoint hspan'] at hadd
+  rw [Geometry.Radial.BoundaryCenterWinding.turn_boundaryPoint hspan'] at hadd
   have ha:=abs_le.mp hleft
   have hb:=abs_le.mp hright
   rw [abs_le] at hleft hright
-  by_cases hmid:0≤(SignedAngle.turn p (boundaryPoint lo)+
-      SignedAngle.turn p (boundaryPoint hi))/2
+  by_cases hmid:0≤(Geometry.Basic.SignedAngle.turn p (boundaryPoint lo)+
+      Geometry.Basic.SignedAngle.turn p (boundaryPoint hi))/2
   · rw [abs_of_nonneg hmid]
     linarith [hb.2]
   · rw [abs_of_neg (lt_of_not_ge hmid)]
     linarith [ha.1]
 
 end
-end DiskCovering.UnitCircleFootprint
+end DiskCovering.Energy.SupportCapacity.UnitCircleFootprint

@@ -7,13 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreGuardLink
 /-! An inner-to-inner step in a boundary link identifies the actual
 supported core edge and its unique boundary guard. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -27,7 +27,7 @@ theorem TwoCoreSupportedCycle.inner_link_step_guard {ρ : ℝ} {s : TwoCoreInput
       faceVertices (s.faces.get (c.face i)) = {v.val,a.val,b.val} := by
   classical
   obtain ⟨k,hk,ha',hb'⟩ :=
-    DiskCovering.FinitePathInner.index_of_consecutive_pair (s.link v) a b hpair
+    Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair (s.link v) a b hpair
   have hne : a ≠ b := by
     intro he
     have hget : (s.link v)[k]'(by omega) = (s.link v)[k+1]'hk :=
@@ -54,4 +54,4 @@ theorem TwoCoreSupportedCycle.inner_link_step_guard {ρ : ℝ} {s : TwoCoreInput
   exact ⟨i,by simpa [TwoCoreSupportedCycle.guardIndex] using hvguard,hset,hshape⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -7,13 +7,14 @@ public import DiskCovering.N16.Lower.Classification.FanPathActual
 
 /-! The checked four/six-rod fan edges imply actual boundary-angle bounds. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -21,7 +22,7 @@ noncomputable section
 model anchors and nodes are identified with the same actual `TwoCoreInput`.
 The generic lift records the actual cyclic anchor ordering and arc budget. -/
 theorem fanEdge_actual_angle_bound (ρ : ℝ) (z : ℕ → Point) (hr0 : 0 ≤ ρ)
-    (hrUpper : ρ ≤ (Classification.Input.forceUpper : ℝ))
+    (hrUpper : ρ ≤ (Input.forceUpper : ℝ))
     (B : ℕ) (faces : List Face) (e : FanEdge) (T : Point → Point) (u : ℕ → ℝ)
     (hkind : e.kind = 2) (hcheck : fanEdgeCheck B faces e = true)
     (hrods : ∀ e ∈ auxiliary B faces, length (vsub (z e.2) (z e.1)) ≤ ρ)
@@ -135,4 +136,4 @@ theorem fanEdge_actual_angle_bound (ρ : ℝ) (z : ℕ → Point) (hr0 : 0 ≤ �
       nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

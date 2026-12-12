@@ -10,9 +10,11 @@ public import DiskCovering.Exact.Interval.IntervalPositiveInverse
 /-! A single physical rod joins the repeated owner to the last exterior
 face witness. Tangency at a rational ray bounds the entire closed cone;
 rounding is charged against the full half-turn difference interval. -/
-namespace DiskCovering.N25.B16.Plane.Contraction.OwnerLens
-open _root_.DiskCovering.Interval Classification Classification.B16CandidateSource Entrance SupportCapacityGeometry
-open UnitDiskVoronoi RadialLens
+namespace DiskCovering.N25.Lower.B16.Plane.Contraction.OwnerLens
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqDist_eq)
+open DiskCovering.Exact.Interval DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Entrance DiskCovering.N25.Lower.Geometry.SupportCapacityGeometry DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.Energy.RadialLens
 
 abbrev R : ℚ := 159/50
 structure Row where
@@ -27,7 +29,7 @@ def rhoSin (d : Row) := scaleBounds d.sn R
 def rhoCos (d : Row) := scaleBounds d.cs R
 def radicand (d : Row) := subBounds (pointBounds 1) (mulBounds (rhoSin d) (rhoSin d))
 def valueRange (d : Row) := subBounds (subBounds (rhoCos d) d.rootBox) (pointBounds R)
-def slopeRange (d : Row) := mulBounds (scaleBounds HighPrecisionTrig.piBounds 2)
+def slopeRange (d : Row) := mulBounds (scaleBounds DiskCovering.Exact.Interval.HighPrecisionTrig.piBounds 2)
   (mulBounds (rhoSin d) (subBounds (mulBounds (rhoCos d) (positiveInvBounds d.rootBox)) (pointBounds 1)))
 def errorRange (d : Row) := mulBounds (subBounds (slopeRange d) (pointBounds d.slope)) ⟨-1/2,1/2⟩
 
@@ -37,8 +39,8 @@ def facts (d : Row) : Prop :=
 instance (d : Row) : Decidable (facts d) := by dsimp only [facts]; infer_instance
 
 def check (d : Row) : Bool :=
-  decide (facts d) && (HighPrecisionTrig.checkSinPi (2*d.anchor) d.sn &&
-    HighPrecisionTrig.checkCosPi (2*d.anchor) d.cs)
+  decide (facts d) && (DiskCovering.Exact.Interval.HighPrecisionTrig.checkSinPi (2*d.anchor) d.sn &&
+    DiskCovering.Exact.Interval.HighPrecisionTrig.checkCosPi (2*d.anchor) d.cs)
 
 theorem support (d : Row) (ok : check d=true) :
     let a := 2*Real.pi*(d.anchor:ℝ)
@@ -50,8 +52,8 @@ theorem support (d : Row) (ok : check d=true) :
   obtain ⟨st,ct⟩ := Bool.and_eq_true_iff.mp trig
   let a := 2*Real.pi*(d.anchor:ℝ)
   have convertArg : Real.pi*((2*d.anchor:ℚ):ℝ)=a := by dsimp [a]; push_cast; ring
-  have sn := HighPrecisionTrig.checkSinPi_sound st
-  have cs := HighPrecisionTrig.checkCosPi_sound ct
+  have sn := DiskCovering.Exact.Interval.HighPrecisionTrig.checkSinPi_sound st
+  have cs := DiskCovering.Exact.Interval.HighPrecisionTrig.checkCosPi_sound ct
   rw [convertArg] at sn cs
   have ha0 : (0:ℝ)≤(d.anchor:ℝ) := by exact_mod_cast h0
   have ha1 : (d.anchor:ℝ)<1/4 := by simpa using Rat.cast_lt (K := ℝ).mpr h1
@@ -72,7 +74,7 @@ theorem support (d : Row) (ok : check d=true) :
     dsimp only [radicand, rhoSin]
     convert subBounds_contains (pointBounds_contains 1) (mulBounds_contains rr rr) using 1
     push_cast; ring
-  have rootBound : Contains d.rootBox (root R a) := Interval.sqrt hroot rad
+  have rootBound : Contains d.rootBox (root R a) := DiskCovering.Exact.Interval.sqrt hroot rad
   have val : Contains (valueRange d) (value R a-(R:ℝ)) := by
     dsimp only [valueRange, rhoCos]
     convert subBounds_contains (subBounds_contains cc rootBound) (pointBounds_contains R) using 1
@@ -80,7 +82,7 @@ theorem support (d : Row) (ok : check d=true) :
   have angleBound := subBounds_contains (mulBounds_contains cc (positiveInvBounds_contains rpos rootBound)) (pointBounds_contains 1)
   have sl : Contains (slopeRange d) ((2*Real.pi)*angular R a) := by
     dsimp only [slopeRange, rhoSin, rhoCos]
-    convert mulBounds_contains (scaleBounds_contains HighPrecisionTrig.piBounds_contains 2)
+    convert mulBounds_contains (scaleBounds_contains DiskCovering.Exact.Interval.HighPrecisionTrig.piBounds_contains 2)
       (mulBounds_contains rr angleBound) using 1
     dsimp [angular]; push_cast; ring
   refine ⟨inner,?_⟩
@@ -100,48 +102,48 @@ variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
   {P : CatalogPlacement C hB} {g : Family} (H : Chart P g)
 
 theorem physical (d : Row) (ok : check d=true) (paired : g≠.distinct) :
-    Owner.radial (P:=P)-Short.radiusAt P 15-
-      (d.slope:ℝ)*(theta P g.gauge 15-1-Owner.zeta H)≤-(d.intercept:ℝ) := by
-  let w := Owner.located H
-  let p := Owner.endpt H 15
-  let x := SignedAngle.turn p w
-  let γ := SignedAngle.value p w
-  have act : Owner.active 15 := Or.inr (Or.inr (Or.inr (Or.inr rfl)))
-  have delt := Owner.calibrated_turn H paired 15 act
-  have shift : Owner.zeta H-(theta P g.gauge 15-1)=x := by
+    DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.radial (P:=P)-DiskCovering.N25.Lower.B16.Plane.Short.radiusAt P 15-
+      (d.slope:ℝ)*(theta P g.gauge 15-1-DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.zeta H)≤-(d.intercept:ℝ) := by
+  let w := DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.located H
+  let p := DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.endpt H 15
+  let x := DiskCovering.Geometry.Basic.SignedAngle.turn p w
+  let γ := DiskCovering.Geometry.Basic.SignedAngle.value p w
+  have act : DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.active 15 := Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+  have delt := DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.calibrated_turn H paired 15 act
+  have shift : DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.zeta H-(theta P g.gauge 15-1)=x := by
     dsimp only [x, p, w]
-    simpa only [Owner.wrap,show ((15:Fin 16):ℕ)=15 from rfl,
+    simpa only [DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.wrap,show ((15:Fin 16):ℕ)=15 from rfl,
       show (8:ℕ)≤15 by decide,ite_true,Int.cast_neg,Int.cast_one,sub_eq_add_neg] using delt
-  have dist : sqDist w p≤(1:ℝ)^2 := Owner.actual_distance H paired 15 act
+  have dist : sqDist w p≤(1:ℝ)^2 := DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.actual_distance H paired 15 act
   have far : (R:ℝ)≤length w := by
-    rw [show length w=Owner.radial (P:=P) from Owner.located_length H]
-    exact (show (R:ℝ)≤1/U-1 from by norm_num [R,U,Residual.Capacity.upper,Classification.AngularCaps.upper]).trans (Owner.radial_window (P:=P)).1
+    rw [show length w=DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.radial (P:=P) from DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.located_length H]
+    exact (show (R:ℝ)≤1/U-1 from by norm_num [R,U,Residual.Capacity.upper,Classification.AngularCaps.upper]).trans (DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.radial_window (P:=P)).1
   have hR : (1:ℝ)<R := by norm_num [R]
   have hv := disk_center_view_bound (by norm_num : (0:ℝ)≤1) hR far dist
-  change VectorAngle.angle w p/(2*Real.pi)≤_ at hv
-  rw [VectorAngle.angle_symm] at hv
+  change DiskCovering.Geometry.Basic.VectorAngle.angle w p/(2*Real.pi)≤_ at hv
+  rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm] at hv
   have domain : Domain (R:ℝ) γ := by
     refine ⟨hR,?_⟩
-    rw [show |γ|=VectorAngle.angle p w from SignedAngle.abs_value _ _]
+    rw [show |γ|=DiskCovering.Geometry.Basic.VectorAngle.angle p w from DiskCovering.Geometry.Basic.SignedAngle.abs_value _ _]
     exact (div_le_div_iff_of_pos_right (by positivity : 0<2*Real.pi)).mp hv
-  have gx : γ=2*Real.pi*x := by dsimp [x,γ,SignedAngle.turn]; field_simp [Real.pi_ne_zero]
+  have gx : γ=2*Real.pi*x := by dsimp [x,γ,DiskCovering.Geometry.Basic.SignedAngle.turn]; field_simp [Real.pi_ne_zero]
   have bx : |x|≤1/4 := by
-    dsimp only [x,SignedAngle.turn]
+    dsimp only [x,DiskCovering.Geometry.Basic.SignedAngle.turn]
     rw [abs_div,abs_of_pos (by positivity : 0<2*Real.pi)]
     apply (div_le_iff₀ (by positivity : 0<2*Real.pi)).mpr
     linarith only [domain.2,Real.arcsin_le_pi_div_two (1/(R:ℝ))]
   have geom : (length p)^2+(length w)^2-2*length p*length w*Real.cos γ≤1 := by
-    have eqn := SignedAngle.gram_value p w
+    have eqn := DiskCovering.Geometry.Basic.SignedAngle.gram_value p w
     have rod : sqDist p w≤(1:ℝ)^2 := by rwa [sqDist_swap]
     rw [sqDist_eq,←length_sq,←length_sq,eqn] at rod
     dsimp only [γ]; nlinarith only [rod]
   have hh := support d ok
-  have t := BoundaryArcBounds.lens_tangent_difference hh.1 domain far (length_nonneg p) geom
+  have t := Classification.BoundaryArcBounds.lens_tangent_difference hh.1 domain far (length_nonneg p) geom
   rw [gx] at t
   have lower := (hh.2 x bx).trans t
-  have pa : length p=Short.radiusAt P 15 := place_length P _ _
-  have wa : length w=Owner.radial (P:=P) := Owner.located_length H
+  have pa : length p=DiskCovering.N25.Lower.B16.Plane.Short.radiusAt P 15 := place_length P _ _
+  have wa : length w=DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.radial (P:=P) := DiskCovering.N25.Lower.B16.Plane.Contraction.Owner.located_length H
   rw [pa,wa] at lower
   nlinarith only [lower,congrArg (fun z : ℝ=>(d.slope:ℝ)*z) shift]
 
-end DiskCovering.N25.B16.Plane.Contraction.OwnerLens
+end DiskCovering.N25.Lower.B16.Plane.Contraction.OwnerLens

@@ -13,7 +13,7 @@ proved necessary for an extension. Thus neither the Catalan number 132
 nor a proposed triangulation list is a mathematical assumption.
 -/
 
-namespace DiskCovering.N21.Classification.OctagonSeparator
+namespace DiskCovering.N21.Lower.Classification.OctagonSeparator
 
 abbrev Vertex := Fin 8
 abbrev Face := Finset Vertex
@@ -198,5 +198,5 @@ theorem classify_original (faces : Family) (hcard : faces.card = 6)
   obtain ⟨g,o,r,h⟩ := classify faces hcard htriangles hfaces
   exact ⟨g,o,r,by simpa only [seed_original g] using h⟩
 
-end DiskCovering.N21.Classification.OctagonSeparator
+end DiskCovering.N21.Lower.Classification.OctagonSeparator
 

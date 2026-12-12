@@ -5,17 +5,17 @@ public import DiskCovering.N25.Lower.B16.LensEnvelope.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Angular.Block018
+namespace DiskCovering.N25.Lower.B16.Angular.Block018
 
 theorem actual_check : (fun q : ℚ => decide (q<1)) ((29425922920457/30000000000000) : ℚ) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 open scoped BigOperators
 
 /-- The certificate is valid whenever these original ears and this actual support
 mask occur, independently of all other interior or peripheral faces. -/
-theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n}
+theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0, 3] none) : False := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -47,13 +47,13 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.cou
   have q11 : P.X 7+(((13/20) : ℚ) : ℝ)/2*P.arc 7 ≤ (((171299/1000000) : ℚ) : ℝ)/2 := by
     exact P.half_price 3 rfl 7 true
   have q12 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((4 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((511531/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 2 0 ear0 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 2 0 ear0 true false
   have q13 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   have q14 : (P.X 3+P.Y 3+(P.X 4+P.Y 4))+((1 : ℚ) : ℝ)/2*(P.arc 2+P.arc 5)+((4 : ℚ) : ℝ)/2*(P.Y 2+P.X 5) ≤ (((511531/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 2 3 ear3 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 2 3 ear3 true false
   have q15 : (P.X 3+P.Y 3+(P.X 4+P.Y 4))+(((5/2) : ℚ) : ℝ)/2*(P.arc 3+P.arc 4)+((1 : ℚ) : ℝ)/2*(P.X 3+P.Y 4) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 3 ear3 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 3 ear3 false true
   have box0 : P.X 0 ≤ 1/12 := by linarith only [(P.half_box 0).2.1]
   have box3 : P.Y 1 ≤ 1/12 := by linarith only [(P.half_box 1).2.2.2]
   have box6 : P.X 3 ≤ 1/12 := by linarith only [(P.half_box 3).2.1]
@@ -102,4 +102,4 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.cou
   have ub : (1 : ℝ)≤(29425922920457/30000000000000) := by linarith only [total,hw]
   exact (not_lt_of_ge ub) strict
 
-end DiskCovering.N25.B16.Angular.Block018
+end DiskCovering.N25.Lower.B16.Angular.Block018

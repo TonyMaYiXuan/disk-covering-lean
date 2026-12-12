@@ -6,9 +6,9 @@ public import Mathlib.Tactic
 @[expose] public section
 
 /-! Rational turn bounds with an explicitly checked whole-turn shift.
-Five small shifts cover every phase used by the N14 candidate and residual
+Five small shifts cover every phase used by the candidate and residual
 certificates. The semantic theorem itself is for every rational input. -/
-namespace DiskCovering.ShiftedTrig
+namespace DiskCovering.Exact.Interval.ShiftedTrig
 
 def shift (k : Fin 5) : ℚ := (k.val : ℚ)-2
 
@@ -47,23 +47,23 @@ theorem cos_shift (u : ℚ) (k : Fin 5) :
   ring
 
 def checkSinTurn (u : ℚ) (k : Fin 5) (lo hi : ℚ) : Bool :=
-  RationalTrig.checkSinTurn (u-shift k) lo hi
+  DiskCovering.Exact.Interval.RationalTrig.checkSinTurn (u-shift k) lo hi
 
 def checkCosTurn (u : ℚ) (k : Fin 5) (lo hi : ℚ) : Bool :=
-  RationalTrig.checkCosTurn (u-shift k) lo hi
+  DiskCovering.Exact.Interval.RationalTrig.checkCosTurn (u-shift k) lo hi
 
 theorem sin_sound (u : ℚ) (k : Fin 5) (lo hi : ℚ)
     (h : checkSinTurn u k lo hi=true) :
     (lo : ℝ) ≤ Real.sin (2*Real.pi*(u : ℝ)) ∧
       Real.sin (2*Real.pi*(u : ℝ)) ≤ (hi : ℝ) := by
   rw [sin_shift u k]
-  exact RationalTrig.sinTurnBounds_sound (u-shift k) lo hi h
+  exact DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds_sound (u-shift k) lo hi h
 
 theorem cos_sound (u : ℚ) (k : Fin 5) (lo hi : ℚ)
     (h : checkCosTurn u k lo hi=true) :
     (lo : ℝ) ≤ Real.cos (2*Real.pi*(u : ℝ)) ∧
       Real.cos (2*Real.pi*(u : ℝ)) ≤ (hi : ℝ) := by
   rw [cos_shift u k]
-  exact RationalTrig.cosTurnBounds_sound (u-shift k) lo hi h
+  exact DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds_sound (u-shift k) lo hi h
 
-end DiskCovering.ShiftedTrig
+end DiskCovering.Exact.Interval.ShiftedTrig

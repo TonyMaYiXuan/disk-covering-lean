@@ -7,7 +7,8 @@ public import DiskCovering.N21.Lower.Residual.CompactInput
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B14WheelData
+namespace DiskCovering.N21.Lower.Residual.B14WheelData
+open Geometry.Basic (length)
 open scoped BigOperators
 
 structure Source where
@@ -41,34 +42,34 @@ structure RawSource where
   facetProducts : Array (ℕ × ℕ × ℚ) := #[]
   squares : Array (ℚ × Array ℚ) := #[]
 
-def readArc (centers : ℕ) : CompactData.Reader (Option ℕ) := fun c => do
-  let (v,c) ← CompactData.readInt c
+def readArc (centers : ℕ) : Exact.Certificate.CompactStream.Reader (Option ℕ) := fun c => do
+  let (v,c) ← Exact.Certificate.CompactStream.readInt c
   if v = -1 then return (none,c)
   else if 0 ≤ v ∧ v < centers then return (some v.toNat,c)
   else none
 
-def readFacet : CompactData.Reader (ℕ × ℕ × ℚ) := fun c => do
-  let (a,c) ← B14Codec.readBelow 28 c
-  let (b,c) ← B14Codec.readBelow 28 c
-  let (q,c) ← B14Codec.readRat c
+def readFacet : Exact.Certificate.CompactStream.Reader (ℕ × ℕ × ℚ) := fun c => do
+  let (a,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readBelow 28 c
+  let (b,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readBelow 28 c
+  let (q,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readRat c
   if a ≤ b ∧ 0 ≤ q then return ((a,b,q),c) else none
 
-def readSquare : CompactData.Reader (ℚ × Array ℚ) := fun c => do
-  let (q,c) ← B14Codec.readRat c
-  let (v,c) ← B14Codec.readFixed 14 B14Codec.readRat c
+def readSquare : Exact.Certificate.CompactStream.Reader (ℚ × Array ℚ) := fun c => do
+  let (q,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readRat c
+  let (v,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readFixed 14 DiskCovering.N21.Lower.Residual.B14Codec.readRat c
   if 0 ≤ q then return ((q,v),c) else none
 
-def readRawSource : CompactData.Reader RawSource := fun c => do
-  let (centers,c) ← B14Codec.readBelow 22 c
-  let (faces,c) ← CompactData.readArray (B14Codec.readFixed 3 (B14Codec.readBelow centers)) c
-  let (arcs,c) ← B14Codec.readFixed 14 (readArc centers) c
+def readRawSource : Exact.Certificate.CompactStream.Reader RawSource := fun c => do
+  let (centers,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readBelow 22 c
+  let (faces,c) ← Exact.Certificate.CompactStream.readArray (DiskCovering.N21.Lower.Residual.B14Codec.readFixed 3 (DiskCovering.N21.Lower.Residual.B14Codec.readBelow centers)) c
+  let (arcs,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readFixed 14 (readArc centers) c
   let r := 3 * faces.size + 2 * (arcs.toList.filter Option.isSome).length
-  let (numerators,c) ← B14Codec.readFixed r B14Codec.readPositive c
-  let (responses,c) ← B14Codec.readFixed 91 CompactData.readNat c
-  let (word,c) ← B14Codec.readFixed 6 (B14Codec.readBelow 3) c
-  let (referenceArcs,c) ← B14Codec.readFixed 14 B14Codec.readRat c
-  let (facetProducts,c) ← CompactData.readArray readFacet c
-  let (squares,c) ← CompactData.readArray readSquare c
+  let (numerators,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readFixed r DiskCovering.N21.Lower.Residual.B14Codec.readPositive c
+  let (responses,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readFixed 91 Exact.Certificate.CompactStream.readNat c
+  let (word,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readFixed 6 (DiskCovering.N21.Lower.Residual.B14Codec.readBelow 3) c
+  let (referenceArcs,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readFixed 14 DiskCovering.N21.Lower.Residual.B14Codec.readRat c
+  let (facetProducts,c) ← Exact.Certificate.CompactStream.readArray readFacet c
+  let (squares,c) ← Exact.Certificate.CompactStream.readArray readSquare c
   if word.toList.sum = 8 then
     return (⟨centers,faces,arcs,numerators,responses,word,referenceArcs,facetProducts,squares⟩,c)
   else none
@@ -102,9 +103,9 @@ def makeSource (s : RawSource) : Source :=
     facetProducts := s.facetProducts
     squares := s.squares }
 
-def readBounds : CompactData.Reader Interval.Bounds := fun c => do
-  let (lo,c) ← B14Codec.readRat c
-  let (hi,c) ← B14Codec.readRat c
+def readBounds : Exact.Certificate.CompactStream.Reader Exact.Interval.Bounds := fun c => do
+  let (lo,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readRat c
+  let (hi,c) ← DiskCovering.N21.Lower.Residual.B14Codec.readRat c
   if lo ≤ hi then return (⟨lo,hi⟩,c) else none
 
-end DiskCovering.N21.Residual.B14WheelData
+end DiskCovering.N21.Lower.Residual.B14WheelData

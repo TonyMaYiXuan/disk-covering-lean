@@ -7,9 +7,11 @@ public import DiskCovering.N23.Lower.Classification.OuterCaps
 /-! Small clusters are charged on the fifteen original responsibility
 arcs. These estimates neither delete an owner nor replace the actual
 outer boundary by the boundary left after removing triangular ears. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -132,4 +134,4 @@ theorem b15_outer_pair_triple_not_disjoint (hB : D.B=15) (f g k : D.Face)
   · exact fun _ hj=>D.outerIndices_witness k hj
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

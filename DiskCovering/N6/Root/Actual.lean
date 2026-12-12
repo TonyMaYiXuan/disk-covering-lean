@@ -6,8 +6,8 @@ public import DiskCovering.N6.Root.Definition
 
 /-! Domain and contact identities for the unique actual six-disk root. -/
 
-namespace DiskCovering.N6
-open RootCircuit
+namespace DiskCovering.N6.Root
+open DiskCovering.N6.Root.RootCircuit Derivatives.RootCircuit Ranges.RootCircuit
 noncomputable section
 
 def a : ℝ := exactRoot.1.1
@@ -68,4 +68,4 @@ theorem actual_contacts :
     radicand3_nonneg radius_radicand_nonneg root_contact_zero
 
 end
-end DiskCovering.N6
+end DiskCovering.N6.Root

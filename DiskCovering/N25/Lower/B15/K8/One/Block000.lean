@@ -5,17 +5,17 @@ public import DiskCovering.N25.Lower.Classification.B16CandidateSource
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightOne.Block000
+namespace DiskCovering.N25.Lower.B15.K8.One.EightOne.Block000
 
 theorem actual_check : (fun q : ℚ => decide (q<1)) ((1483613806808929/1500000000000000) : ℚ) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 open scoped BigOperators
 
 /-- The certificate is valid whenever these original ears and this actual support
 mask occur, independently of all other interior or peripheral faces. -/
-theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [0, 6] none) : False := by
   classical
   have ear0 : P.Ear 0 := domain.1 0 (by decide)
@@ -132,4 +132,4 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {fr
   have ub : (1 : ℝ)≤(1483613806808929/1500000000000000) := by linarith only [total,hw]
   exact (not_lt_of_ge ub) strict
 
-end DiskCovering.N25.B15.EightOne.Block000
+end DiskCovering.N25.Lower.B15.K8.One.EightOne.Block000

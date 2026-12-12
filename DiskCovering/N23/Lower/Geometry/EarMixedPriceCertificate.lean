@@ -10,17 +10,18 @@ concavity of `max`, global derivative comparison, or numerical optimizer
 is an input.  The only inequalities on the three physical arcs are
 `max c b ≥ c` and `max c b ≥ b`.
 -/
-namespace DiskCovering.N23.Geometry.EarMixedPriceCertificate
-open SupportCapacity DiskCovering.Interval EarPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate
+open Root (U gapCap)
+open Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.EarPriceCertificate
 
 structure Certificate where
-  e : EarPriceCertificate.Certificate
-  j : EarPriceCertificate.Certificate
+  e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  j : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   price : ℚ
   intercept : ℚ
   deriving DecidableEq, Repr
 
-def value (d : EarPriceCertificate.Certificate) : ℚ :=
+def value (d : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
   d.value-d.eta*d.phase+(phaseError d).hi
 def excess (d : Certificate) : ℚ :=
   max 0 (3*d.price-(negativeSlope d.e).lo-(negativeSlope d.j).lo)
@@ -34,10 +35,10 @@ def Facts (d : Certificate) : Prop :=
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts; infer_instance
 
 def check (d : Certificate) : Bool :=
-  EarPriceCertificate.check d.e && EarPriceCertificate.check d.j && decide (Facts d)
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.e && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.j && decide (Facts d)
 
 theorem check_facts {d : Certificate} (h : check d = true) :
-    EarPriceCertificate.check d.e = true ∧ EarPriceCertificate.check d.j = true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.e = true ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.j = true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1,h.1.2,of_decide_eq_true h.2⟩
@@ -55,9 +56,9 @@ theorem sound {d : Certificate} (h : check d = true)
       (pricedEnvelope .J U d.e.eta (max c b₀)+pricedEnvelope .J U d.e.eta (max c b₁))/2 ≤
       (d.intercept : ℝ)-(d.price : ℝ)*(c+b₀+b₁) := by
   obtain ⟨he,hj,hekind,hjkind,hη,ha,hq,hEl,hJl,hfinal⟩ := check_facts h
-  have Hc := EarPriceCertificate.linear_envelope he hc
-  have H₀ := EarPriceCertificate.linear_envelope hj (max_physical hc h₀)
-  have H₁ := EarPriceCertificate.linear_envelope hj (max_physical hc h₁)
+  have Hc := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope he hc
+  have H₀ := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hj (max_physical hc h₀)
+  have H₁ := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hj (max_physical hc h₁)
   have hqR : (0 : ℝ) ≤ d.price := by exact_mod_cast hq
   have hJ : 2*(d.price : ℝ) ≤ ((negativeSlope d.j).lo : ℝ) := by exact_mod_cast hJl
   have hsum₀ : b₀+b₁ ≤ max c b₀+max c b₁ := add_le_add (le_max_right _ _) (le_max_right _ _)
@@ -101,4 +102,4 @@ theorem sound {d : Certificate} (h : check d = true)
   linarith only [Hc,H₀,H₁,hprice,hmax,hm₀,hm₁,hf,hcomb]
 
 end
-end DiskCovering.N23.Geometry.EarMixedPriceCertificate
+end DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate

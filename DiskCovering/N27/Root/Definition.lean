@@ -15,7 +15,7 @@ Coordinates are ordered (u,v,p,s,r,l0,l1,l2), with radius at index 4.
 The derivative in the stationarity equations is an actual real derivative;
 it is not an unverified table of proposed derivatives.
 -/
-namespace DiskCovering.N27
+namespace DiskCovering.N27.Root
 noncomputable section
 
 namespace Chart
@@ -111,7 +111,7 @@ theorem system_zero_iff (z : Vector) :
 
 end Chart
 
-namespace Root
+section
 
 def IsRoot (z : Vector) : Prop := InBox z ∧ Chart.system z = 0
 
@@ -124,7 +124,7 @@ theorem IsRoot.levels_zero {z : Vector} (hz : IsRoot z) (k : Fin 3) :
 theorem IsRoot.stationary_zero {z : Vector} (hz : IsRoot z) (j : Fin 5) :
     Chart.stationary z j = 0 := ((Chart.system_zero_iff z).mp hz.2).2 j
 
-end Root
+end
 
 def radiusAt (z : Root.Vector) : ℝ := z 4
 
@@ -135,4 +135,4 @@ theorem radiusAt_lt_upperRadius {z : Root.Vector} (hz : Root.IsRoot z) :
     radiusAt z < upperRadius := (Root.radius_bounds_of_mem hz.1).2
 
 end
-end DiskCovering.N27
+end DiskCovering.N27.Root

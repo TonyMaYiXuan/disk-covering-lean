@@ -7,14 +7,14 @@ public import DiskCovering.N16.Lower.Classification.CoreFanActualWinding
 /-! The same real internal fan ring carries one full turn, not merely a
 nonzero winding.  The directed boundary chooses its actual orientation. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -145,4 +145,4 @@ theorem full_turn_guard_arc_upper {n : ℕ} (hn : 0 < n)
   linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

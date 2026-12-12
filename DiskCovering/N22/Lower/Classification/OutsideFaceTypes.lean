@@ -14,9 +14,10 @@ IOO face are consecutive in the original unit-circle owner order, and the
 positive orientation chooses the forward successor.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators Classical
 noncomputable section
 
@@ -55,11 +56,11 @@ in actual faces. -/
 theorem exists_positive_face_at_interior_edge (x y : Fin D.m)
     (hx : x∉D.boundaryOwners) (hxy : VoronoiAdjacent D.center x y) :
     ∃ f:D.Face,(x,y)∈f.positiveEdges := by
-  obtain ⟨f,hxf,hyf⟩ := InteriorVoronoiDegree.neighbor_has_face D.normalizedCover hx
-    (InteriorVoronoiDegree.mem_neighbors.mpr hxy)
+  obtain ⟨f,hxf,hyf⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face D.normalizedCover hx
+    (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hxy)
   rcases (f.positive_edge_iff_pair (x,y) hxy.1).mpr ⟨hxf,hyf⟩ with h | h
   · exact ⟨f,h⟩
-  · obtain ⟨g,hgf,hxg,hyg⟩ := InteriorVoronoiDegree.interior_edge_second_face
+  · obtain ⟨g,hgf,hxg,hyg⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face
       D.normalizedCover hx f hxf hyf hxy.1
     rcases (g.positive_edge_iff_pair (x,y) hxy.1).mpr ⟨hxg,hyg⟩ with hg | hg
     · exact ⟨g,hg⟩
@@ -162,7 +163,7 @@ theorem positive_cross_face_cases
     (o=C.nextOwner i ∧ f=(C.support i).outside) ∨
       ∃ p : Fin D.B,o≠p ∧ f.val={C.cycle.vertex i,D.boundary.owner o,D.boundary.owner p} ∧
         (D.boundary.owner o,D.boundary.owner p)∈f.positiveEdges := by
-  obtain ⟨k,hak,hok,hface,hop,hka⟩ := ActualFace.next_positive_edges f _ hpos
+  obtain ⟨k,hak,hok,hface,hop,hka⟩ := DiskCovering.N22.Lower.Classification.ActualFace.next_positive_edges f _ hpos
   have ha : C.cycle.vertex i∈f.val := by rw [hface]; simp
   have ho : D.boundary.owner o∈f.val := by rw [hface]; simp
   have hk : k∈f.val := by rw [hface]; simp
@@ -176,7 +177,7 @@ theorem positive_cross_face_cases
     · simpa only [← hp] using hop
   · have hfnot : f∉C.fillingFaces := by
       intro hf
-      exact (D.mem_IIIfaces f).mp (C.fillingFaces_subset_III hf)
+      exact ((DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mp (C.fillingFaces_subset_III hf)
         (D.boundary.owner o) ho (D.owner_mem_boundaryOwners o)
     have hkI : k∈D.interiorSites := Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hkOwner⟩
     obtain ⟨j,hpair,hf⟩ := C.outside_face_with_interior_pair hoff hinterior f hfnot
@@ -218,9 +219,9 @@ theorem thirteen_positive_cross_face_step (hB : D.B=13)
         have hforward := D.boundary_face_forward p f
           (by rw [hface]; simp) (by rw [h,hface]; simp)
         simpa only [h] using hforward
-      exact False.elim (ActualFace.positiveEdges_no_reverse f _ hopp hreverse)
+      exact False.elim (DiskCovering.N22.Lower.Classification.ActualFace.positiveEdges_no_reverse f _ hopp hreverse)
 
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

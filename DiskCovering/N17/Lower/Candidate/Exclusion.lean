@@ -14,26 +14,27 @@ are arbitrary.  All 26 universal localization proofs and the original
 unproved root, phase-box, Gram, or matrix hypothesis remains.
 -/
 
-namespace DiskCovering.N17.Candidate
+namespace DiskCovering.N17.Lower.Candidate
+open Geometry.Basic (sqNorm)
 
 open scoped BigOperators
 
 private theorem local_anchor_binding : ∀ a : Fin 11,
-    OriginalData.localNodeToFull (IsolationForm.anchor a)=OriginalData.anchorNode a.succ := by
+    Root.OriginalData.localNodeToFull (IsolationForm.anchor a)=Root.OriginalData.anchorNode a.succ := by
   native_decide
 
 private theorem local_zero_binding :
-    OriginalData.localNodeToFull 0=OriginalData.anchorNode 0 := by native_decide
+    Root.OriginalData.localNodeToFull 0=Root.OriginalData.anchorNode 0 := by native_decide
 
 theorem PhysicalRealization.no_smaller (X : PhysicalRealization)
     (s : ℝ) (hs : 0≤s) (hsr : s<radius)
-    (hrods : ∀ e, sqDist (X.node (OriginalData.fullEdges e).1)
-      (X.node (OriginalData.fullEdges e).2)≤s^2) : False := by
-  let q : Fin 42 → Point := fun v => X.node (OriginalData.localNodeToFull v)
+    (hrods : ∀ e, sqDist (X.node (Root.OriginalData.fullEdges e).1)
+      (X.node (Root.OriginalData.fullEdges e).2)≤s^2) : False := by
+  let q : Fin 42 → Point := fun v => X.node (Root.OriginalData.localNodeToFull v)
   have hq0 : q 0=(1,0) := by
     dsimp [q]
     rw [local_zero_binding,X.anchor,phase_zero]
-    simp [CirclePhaseBall.point]
+    simp [Geometry.Circle.CirclePhaseBall.point]
   have hlocal := Reflection.local_rods_of_full X.node s hrods
   have hbox := Necessary.full_domain_final_box X
   apply exactRoot_no_smaller_in_final_box s hs hsr q hq0 hlocal
@@ -49,9 +50,9 @@ norms occur in its premises.  In particular no localization bounds occur.
 theorem candidate_exclusion (s : ℝ) (hs : 0≤s) (hsr : s<radius)
     (q : Fin 49 → Point) (a : Fin 12 → ℝ)
     (ha0 : ∀ i,0≤a i) (haU : ∀ i,a i≤(gapUpper : ℝ)) (hasum : ∑ i,a i=1)
-    (hanchor : ∀ i,q (OriginalData.anchorNode i)=CirclePhaseBall.point (phase a i))
-    (hrods : ∀ e,sqDist (q (OriginalData.fullEdges e).1)
-      (q (OriginalData.fullEdges e).2)≤s^2)
+    (hanchor : ∀ i,q (Root.OriginalData.anchorNode i)=Geometry.Circle.CirclePhaseBall.point (phase a i))
+    (hrods : ∀ e,sqDist (q (Root.OriginalData.fullEdges e).1)
+      (q (Root.OriginalData.fullEdges e).2)≤s^2)
     (hnorm : ∀ v,sqNorm (q v)≤1) : False := by
   have hu := radius_lt_localization_upper
   have hupper : s^2≤(localizationRadiusUpper : ℝ)^2 := by
@@ -68,4 +69,4 @@ theorem candidate_exclusion (s : ℝ) (hs : 0≤s) (hsr : s<radius)
       norm := hnorm }
   exact X.no_smaller s hs hsr hrods
 
-end DiskCovering.N17.Candidate
+end DiskCovering.N17.Lower.Candidate

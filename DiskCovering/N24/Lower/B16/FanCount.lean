@@ -6,8 +6,11 @@ public import DiskCovering.N24.Lower.B14.M23Ledger
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.FanCount
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount VoronoiAnnulusLink B14.OwnerFan ShellFans
+namespace DiskCovering.N24.Lower.B16.FanCount
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink B14.OwnerFan DiskCovering.N24.Lower.B16.ShellFans
 open scoped Classical BigOperators
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (A : ActualAnnulus D) (hb : D.B=16)
@@ -97,7 +100,7 @@ private theorem ends (i : Fin A.rim.size) :
     rfl
 
 theorem partition :
-    ((CoreLabels.original D A∪rimFaces D A)∪middles D A hb)∪pure D=Finset.univ := by
+    ((DiskCovering.N24.Lower.B16.CoreLabels.original D A∪rimFaces D A)∪middles D A hb)∪pure D=Finset.univ := by
   apply Finset.eq_univ_of_forall
   intro f
   rcases original_faces D A hb f with c|⟨i,k,e⟩|p
@@ -124,7 +127,7 @@ theorem partition :
 
 theorem count (hu : R≤comparisonRadius) :
     (∑ i,steps D A hb i)+(pure D).card=16 := by
-  have c (f) (h : f∈CoreLabels.original D A) : (marks D f).card=3 := by
+  have c (f) (h : f∈DiskCovering.N24.Lower.B16.CoreLabels.original D A) : (marks D f).card=3 := by
     have sub:=Finset.mem_filter.mp h
     have all : marks D f=f.val := by
       ext v
@@ -145,20 +148,20 @@ theorem count (hu : R≤comparisonRadius) :
     ⟨Finset.disjoint_union_left.mpr ⟨ds (by decide) c z,ds (by decide) r z⟩,ds (by decide) m z⟩),
     Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨ds (by decide) c m,ds (by decide) r m⟩),
     Finset.card_union_of_disjoint (ds (by decide) c r),Finset.card_univ] at hsum
-  obtain ⟨L⟩:=CoreLabels.labels D A hu hb A.all_centers
-  have nc:=CoreLabels.family_card D A L hu hb A.all_centers
-  rw [CoreLabels.family,Finset.card_image_of_injOn (CoreLabels.injOn D A L)] at nc
+  obtain ⟨L⟩:=DiskCovering.N24.Lower.B16.CoreLabels.labels D A hu hb A.all_centers
+  have nc:=DiskCovering.N24.Lower.B16.CoreLabels.family_card D A L hu hb A.all_centers
+  rw [DiskCovering.N24.Lower.B16.CoreLabels.family,Finset.card_image_of_injOn (DiskCovering.N24.Lower.B16.CoreLabels.injOn D A L)] at nc
   have nr : (rimFaces D A).card=7 := by
     rw [rimFaces,Finset.card_image_of_injective _ (B14.M23Ledger.rim_inj D A.rim (originalBlock_subset _)),
       Finset.card_univ,Fintype.card_fin,A.size]
   have nm : (middles D A hb).card=∑ i,steps D A hb i := by
     rw [middles,Finset.card_image_of_injective _ (middle_inj D A hb),Finset.card_univ]
     simp [Position,Fintype.card_sigma]
-  have eu:=BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  have eu:=DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   change (voronoiFaces D.center).card+D.B+2=2*D.m at eu
   rw [Fintype.card_coe] at hsum
   have sites:=A.all_centers
   omega
 
 end
-end DiskCovering.N24.B16.FanCount
+end DiskCovering.N24.Lower.B16.FanCount

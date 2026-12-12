@@ -5,7 +5,7 @@ public import DiskCovering.Exact.Root.ClosedBox
 public import DiskCovering.Exact.Interval.GapAngleBox
 public import DiskCovering.Energy.Graph.GraphSchurElimination
 public import DiskCovering.Energy.Analytic.RadianCosineEnvelope
-public import DiskCovering.N11.Lower.Targets
+public import DiskCovering.N11.Lower.Classification.Targets
 public import DiskCovering.N11.Lower.Residual.Certificate
 
 @[expose] public section
@@ -13,11 +13,13 @@ public import DiskCovering.N11.Lower.Residual.Certificate
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N11.ResidualSemantics11
+namespace DiskCovering.N11.Lower.Residual.ResidualSemantics11
+open Energy.Graph (weightedEnergy weightedEnergy_le)
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
 
-open DiskCovering.N11.ResidualGeometry
-open DiskCovering.N11.ResidualCert
-open DiskCovering.N11.LowerTargets
+open DiskCovering.N11.Lower.Residual.ResidualGeometry
+open DiskCovering.N11.Lower.Residual.ResidualCert CertificateData.ResidualCert
+open DiskCovering.N11.Lower.Classification.LowerTargets
 open scoped BigOperators
 noncomputable section
 
@@ -25,31 +27,31 @@ noncomputable section
 are the consecutive boundary gaps, so every face and every pair uses the same
 coordinates. -/
 
-def gapCoord (c : CaseData) (θ : ResidualGeometry.Angle)
+def gapCoord (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (hB : c.boundaryCount ≤ 10) (i : Fin c.boundaryCount) : ℝ :=
-  ResidualGeometry.gap c θ ⟨i.val, lt_of_lt_of_le i.isLt hB⟩
+  DiskCovering.N11.Lower.Residual.ResidualGeometry.gap c θ ⟨i.val, lt_of_lt_of_le i.isLt hB⟩
 
-def boundaryAngle (c : CaseData) (θ : ResidualGeometry.Angle)
+def boundaryAngle (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (n : ℕ) : ℝ :=
-  if n < c.boundaryCount then ResidualGeometry.angleAt θ n else 2 * Real.pi
+  if n < c.boundaryCount then DiskCovering.N11.Lower.Residual.ResidualGeometry.angleAt θ n else 2 * Real.pi
 
-lemma boundaryAngle_gap (c : CaseData) (θ : ResidualGeometry.Angle)
+lemma boundaryAngle_gap (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (hB : c.boundaryCount ≤ 10) (i : Fin c.boundaryCount) :
     gapCoord c θ hB i =
       boundaryAngle c θ (i.val + 1) - boundaryAngle c θ i.val := by
   have hi10 : i.val < 10 := lt_of_lt_of_le i.isLt hB
-  simp [gapCoord, ResidualGeometry.gap, boundaryAngle,
-    ResidualGeometry.angleAt, i.isLt, hi10]
+  simp [gapCoord, DiskCovering.N11.Lower.Residual.ResidualGeometry.gap, boundaryAngle,
+    DiskCovering.N11.Lower.Residual.ResidualGeometry.angleAt, i.isLt, hi10]
 
-lemma gapCoord_bounds (c : CaseData) (θ : ResidualGeometry.Angle)
+lemma gapCoord_bounds (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (hB : c.boundaryCount ≤ 10)
     (hθ : OrderedDomain c θ) (i : Fin c.boundaryCount) :
     0 ≤ gapCoord c θ hB i ∧
-      gapCoord c θ hB i ≤ (CandidateInput.gapCap : ℝ) := by
+      gapCoord c θ hB i ≤ (Candidate.CandidateInput.gapCap : ℝ) := by
   have hh := hθ.2 ⟨i.val, lt_of_lt_of_le i.isLt hB⟩ i.isLt
   exact hh
 
-lemma gapCoord_sum (c : CaseData) (θ : ResidualGeometry.Angle)
+lemma gapCoord_sum (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (hB : c.boundaryCount ≤ 10) (hshape : checkShape c = true)
     (hθ : OrderedDomain c θ) :
     ∑ i : Fin c.boundaryCount, gapCoord c θ hB i = 2 * Real.pi := by
@@ -67,7 +69,7 @@ lemma gapCoord_sum (c : CaseData) (θ : ResidualGeometry.Angle)
     simp only [checkShape, Bool.and_eq_true, decide_eq_true_eq] at hs
     omega
   have hzero : boundaryAngle c θ 0 = 0 := by
-    simp [boundaryAngle, ResidualGeometry.angleAt, hBpos, hθ.1]
+    simp [boundaryAngle, DiskCovering.N11.Lower.Residual.ResidualGeometry.angleAt, hBpos, hθ.1]
   have hend : boundaryAngle c θ c.boundaryCount = 2 * Real.pi := by
     simp [boundaryAngle]
   rw [hconvert, Finset.sum_range_sub]
@@ -84,14 +86,14 @@ lemma actual_boundary_le (k : Fin 54) :
 lemma actual_shape (k : Fin 54) : checkShape (actualCases k) = true :=
   actual_cases_shape k
 
-lemma actual_gapCoord_sum (k : Fin 54) (θ : ResidualGeometry.Angle)
+lemma actual_gapCoord_sum (k : Fin 54) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (hθ : OrderedDomain (actualCases k) θ) :
     ∑ i : Fin (actualCases k).boundaryCount,
       gapCoord (actualCases k) θ (actual_boundary_le k) i = 2 * Real.pi :=
   gapCoord_sum (actualCases k) θ (actual_boundary_le k)
     (actual_shape k) hθ
 
-def gapVector (c : CaseData) (θ : ResidualGeometry.Angle)
+def gapVector (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (hB : c.boundaryCount ≤ 10) : Fin c.boundaryCount → ℝ :=
   fun i => gapCoord c θ hB i
 
@@ -127,10 +129,10 @@ private theorem orientEdgeEnergy11Q (z : Fin 31 → Point)
 private theorem edgeNetwork11Q_energy {m : ℕ}
     (edges : Fin m → Fin 31 × Fin 31) (weights : Fin m → ℝ)
     (z : Fin 31 → Point) :
-    Energy.networkEnergy (edgeNetwork11Q edges weights) z =
-      DiskCovering.weightedEnergy edges weights z := by
+    Energy.Graph.networkEnergy (edgeNetwork11Q edges weights) z =
+      Energy.Graph.weightedEnergy edges weights z := by
   classical
-  unfold Energy.networkEnergy DiskCovering.weightedEnergy edgeNetwork11Q
+  unfold Energy.Graph.networkEnergy Energy.Graph.weightedEnergy edgeNetwork11Q
   simp_rw [Finset.sum_mul]
   let term : Fin m → Fin 31 → Fin 31 → ℝ := fun e i j =>
     (if (edges e).1 ≠ (edges e).2 then
@@ -190,10 +192,10 @@ private theorem edgeNetwork11Q_energy {m : ℕ}
   ring
 
 def residualEdgeFin31 (c : OrdinaryCertificate11)
-    (hbound : ∀ e : Fin (ResidualGeometry.completeEdges
+    (hbound : ∀ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
         ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length,
       (edgeAt11 c e).1 < 31 ∧ (edgeAt11 c e).2 < 31) :
-    Fin (ResidualGeometry.completeEdges
+    Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length →
       Fin 31 × Fin 31 :=
   fun e => (⟨(edgeAt11 c e).1, (hbound e).1⟩, ⟨(edgeAt11 c e).2, (hbound e).2⟩)
@@ -212,7 +214,7 @@ theorem ordinaryIdentityCheck_shape (c : OrdinaryCertificate11)
   · simp [hi] at hidentity
     let k : Fin 54 := ⟨c.entryIndex + 1, by omega⟩
     rcases hidentity with ⟨_, _, _, htype, hfaces, _⟩
-    have htypes := htype.trans (ResidualGeometry.actual_cases_identity k).symm
+    have htypes := htype.trans (DiskCovering.N11.Lower.Residual.ResidualGeometry.actual_cases_identity k).symm
     have hBactual : c.boundaryCount = (actualCases k).boundaryCount :=
       congrArg Prod.fst htypes
     have hIactual : c.interiorCount = (actualCases k).interiorCount :=
@@ -221,20 +223,20 @@ theorem ordinaryIdentityCheck_shape (c : OrdinaryCertificate11)
       congrArg Prod.snd (congrArg Prod.snd htypes)
     change checkShape ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩ = true
     rw [hBactual, hIactual, hOactual, hfaces]
-    exact ResidualGeometry.actual_cases_shape k
+    exact DiskCovering.N11.Lower.Residual.ResidualGeometry.actual_cases_shape k
   · simp [hi] at hidentity
 
 theorem edgeAt11_bounds_of_checkShape (c : OrdinaryCertificate11)
     (hshape : checkShape (ordinaryGraphData11 c) = true)
-    (e : Fin (ResidualGeometry.completeEdges (ordinaryGraphData11 c)).length) :
+    (e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges (ordinaryGraphData11 c)).length) :
     (edgeAt11 c e).1 < 31 ∧ (edgeAt11 c e).2 < 31 := by
   have hdecoded := hshape
   simp only [ordinaryGraphData11, checkShape, Bool.and_eq_true,
     List.all_eq_true] at hdecoded
   have hnode : nodeCount (ordinaryGraphData11 c) ≤ 31 :=
     (of_decide_eq_true hdecoded.1.1).2.2.2.2.2
-  have hmem : edgeAt11 c e ∈ ResidualGeometry.completeEdges (ordinaryGraphData11 c) := by
-    change (ResidualGeometry.completeEdges (ordinaryGraphData11 c)).get e ∈ _
+  have hmem : edgeAt11 c e ∈ DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges (ordinaryGraphData11 c) := by
+    change (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges (ordinaryGraphData11 c)).get e ∈ _
     exact List.get_mem _ e
   have hedge := hdecoded.2 (edgeAt11 c e) hmem
   have hedge' := of_decide_eq_true hedge
@@ -279,12 +281,12 @@ theorem initialNetwork11Q_weightedEnergy_eq (c : OrdinaryCertificate11)
     (s : Stress11)
     (hshape : checkShape (ordinaryGraphData11 c) = true)
     (z : Fin 31 → Point) :
-    Energy.networkEnergy (networkCast11Q (initialNetwork11Q c s)) z =
-      DiskCovering.weightedEnergy
+    Energy.Graph.networkEnergy (networkCast11Q (initialNetwork11Q c s)) z =
+      Energy.Graph.weightedEnergy
         (residualEdgeFin31 c (edgeAt11_bounds_of_checkShape c hshape))
         (residualWeight11R s) z := by
   let hbound := edgeAt11_bounds_of_checkShape c hshape
-  change ∀ e : Fin (ResidualGeometry.completeEdges
+  change ∀ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length,
       (edgeAt11 c e).1 < 31 ∧ (edgeAt11 c e).2 < 31 at hbound
   have hmatrix : networkCast11Q (initialNetwork11Q c s) =
@@ -386,10 +388,10 @@ private theorem arrayNatFinSum11 (a : Array ℕ) :
     _ = a.sum := Array.sum_toList
 
 private theorem residualWeight11R_sum_one (c : OrdinaryCertificate11) (s : Stress11)
-    (hsize : s.weightNumerators.size = (ResidualGeometry.completeEdges
+    (hsize : s.weightNumerators.size = (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length)
     (hsum : s.weightNumerators.sum = 2^100) :
-    (∑ e : Fin (ResidualGeometry.completeEdges
+    (∑ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.toList⟩).length,
       residualWeight11R s e) = 1 := by
   rw [← hsize]
@@ -411,28 +413,28 @@ theorem stressWeightedEnergy_le_rho_sq (c : OrdinaryCertificate11)
     (s : Stress11)
     (hshape : checkShape (ordinaryGraphData11 c) = true)
     (hsize : s.weightNumerators.size =
-      (ResidualGeometry.completeEdges (ordinaryGraphData11 c)).length)
+      (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges (ordinaryGraphData11 c)).length)
     (hsum : s.weightNumerators.sum = 2^100)
     (z : Fin 31 → Point) (ρ : ℝ)
-    (hrods : ∀ e : Fin (ResidualGeometry.completeEdges
+    (hrods : ∀ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       (ordinaryGraphData11 c)).length,
       length (vsub (z (residualEdgeFin31 c
         (edgeAt11_bounds_of_checkShape c hshape) e).1)
         (z (residualEdgeFin31 c
         (edgeAt11_bounds_of_checkShape c hshape) e).2)) ≤ ρ) :
-    DiskCovering.weightedEnergy
+    Energy.Graph.weightedEnergy
       (residualEdgeFin31 c (edgeAt11_bounds_of_checkShape c hshape))
       (residualWeight11R s) z ≤ ρ^2 := by
   let edges := residualEdgeFin31 c (edgeAt11_bounds_of_checkShape c hshape)
-  have hweights : ∀ e : Fin (ResidualGeometry.completeEdges
+  have hweights : ∀ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       (ordinaryGraphData11 c)).length, 0 ≤ residualWeight11R s e := by
     intro e
     simp only [residualWeight11R]
     positivity
-  have hweightSum : ∑ e : Fin (ResidualGeometry.completeEdges
+  have hweightSum : ∑ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       (ordinaryGraphData11 c)).length, residualWeight11R s e = 1 :=
     residualWeight11R_sum_one c s hsize hsum
-  have hsq : ∀ e : Fin (ResidualGeometry.completeEdges
+  have hsq : ∀ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       (ordinaryGraphData11 c)).length,
       sqDist (z (edges e).1) (z (edges e).2) ≤ ρ^2 := by
     intro e
@@ -443,7 +445,7 @@ theorem stressWeightedEnergy_le_rho_sq (c : OrdinaryCertificate11)
     have hlen := hrods e
     have hlenNonneg := length_nonneg (vsub (z (edges e).1) (z (edges e).2))
     nlinarith
-  exact DiskCovering.weightedEnergy_le edges (residualWeight11R s) z
+  exact Energy.Graph.weightedEnergy_le edges (residualWeight11R s) z
     (ρ^2) hweights hweightSum hsq
 
 /-- The previous energy bound instantiated by a genuine realization of the
@@ -451,15 +453,15 @@ certificate's graph. -/
 theorem realizedStressWeightedEnergy_le_rho_sq (c : OrdinaryCertificate11)
     (s : Stress11) (hshape : checkShape (ordinaryGraphData11 c) = true)
     (hsize : s.weightNumerators.size =
-      (ResidualGeometry.completeEdges (ordinaryGraphData11 c)).length)
+      (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges (ordinaryGraphData11 c)).length)
     (hsum : s.weightNumerators.sum = 2^100)
-    (θ : ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
-    (hreal : ResidualGeometry.Realization (ordinaryGraphData11 c) θ z ρ) :
-    DiskCovering.weightedEnergy
+    (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
+    (hreal : DiskCovering.N11.Lower.Residual.ResidualGeometry.Realization (ordinaryGraphData11 c) θ z ρ) :
+    Energy.Graph.weightedEnergy
       (residualEdgeFin31 c (edgeAt11_bounds_of_checkShape c hshape))
       (residualWeight11R s) (fun i => z i.val) ≤ ρ^2 := by
   let hbound := edgeAt11_bounds_of_checkShape c hshape
-  have hrods : ∀ e : Fin (ResidualGeometry.completeEdges
+  have hrods : ∀ e : Fin (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges
       (ordinaryGraphData11 c)).length,
       length (vsub ((fun i : Fin 31 => z i.val)
         (residualEdgeFin31 c hbound e).1)
@@ -467,8 +469,8 @@ theorem realizedStressWeightedEnergy_le_rho_sq (c : OrdinaryCertificate11)
         (residualEdgeFin31 c hbound e).2)) ≤ ρ := by
     intro e
     have hmem : edgeAt11 c e ∈
-        ResidualGeometry.completeEdges (ordinaryGraphData11 c) := by
-      change (ResidualGeometry.completeEdges (ordinaryGraphData11 c)).get e ∈ _
+        DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges (ordinaryGraphData11 c) := by
+      change (DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges (ordinaryGraphData11 c)).get e ∈ _
       exact List.get_mem _ e
     simpa [residualEdgeFin31, hbound] using hreal.2.2.2
       (edgeAt11 c e) hmem
@@ -489,7 +491,7 @@ twice; with the conventional half factor its energy is the sum over `i < j`.
 private theorem networkEnergy_eq_unorderedPairs31
     (W : Fin 31 → Fin 31 → ℝ) (z : Fin 31 → Point)
     (hsym : ∀ i j, W i j = W j i) (hdiag : ∀ i, W i i = 0) :
-    Energy.networkEnergy W z =
+    Energy.Graph.networkEnergy W z =
       ∑ e ∈ unorderedPairs31, W e.1 e.2 * sqDist (z e.1) (z e.2) := by
   classical
   let f : Fin 31 → Fin 31 → ℝ := fun i j =>
@@ -555,7 +557,7 @@ private theorem networkEnergy_eq_unorderedPairs31
         exact Fintype.sum_prod_type' (fun i j =>
           if i < j then W i j * sqDist (z i) (z j) else 0)
       _ = _ := by simp [unorderedPairs31, Finset.sum_filter]
-  unfold Energy.networkEnergy
+  unfold Energy.Graph.networkEnergy
   rw [hdecomp, hswap, hdiagSum, hupper]
   ring
 
@@ -569,7 +571,7 @@ private theorem unorderedPairSubsetEnergy_le_networkEnergy
     (hsubset : pairs ⊆ unorderedPairs31)
     (hw : ∀ e ∈ pairs, 0 ≤ w e ∧ w e ≤ W e.1 e.2) :
     (∑ e ∈ pairs, w e * sqDist (z e.1) (z e.2)) ≤
-      Energy.networkEnergy W z := by
+      Energy.Graph.networkEnergy W z := by
   calc
     _ ≤ ∑ e ∈ pairs, W e.1 e.2 * sqDist (z e.1) (z e.2) := by
       apply Finset.sum_le_sum
@@ -582,7 +584,7 @@ private theorem unorderedPairSubsetEnergy_le_networkEnergy
       intro e heU heNot
       exact mul_nonneg (hWnonneg e.1 e.2)
         (by unfold sqDist; positivity)
-    _ = Energy.networkEnergy W z :=
+    _ = Energy.Graph.networkEnergy W z :=
       (networkEnergy_eq_unorderedPairs31 W z hsym hdiag).symm
 
 lemma flatGet_flatOfNetwork11Q (W : Network11Q) (i j : Fin 31) :
@@ -647,26 +649,26 @@ theorem finalFlatNetwork11Q_spec (c : OrdinaryCertificate11) (s : Stress11) :
 theorem tightenExactFast_spec {n : ℕ} (sumLo sumHi : ℚ) (fuel : ℕ)
     (b : GapBox n) :
     tightenExactFast? sumLo sumHi fuel b =
-      DiskCovering.Exact.GapAngleBox.tightenExact? sumLo sumHi fuel b := by
+      Exact.Interval.GapAngleBox.tightenExact? sumLo sumHi fuel b := by
   induction fuel generalizing b with
   | zero => rfl
   | succ fuel ih =>
-      cases hstep : DiskCovering.Exact.GapAngleBox.tightenOnce? b sumLo sumHi with
+      cases hstep : Exact.Interval.GapAngleBox.tightenOnce? b sumLo sumHi with
       | none =>
-          simp [tightenExactFast?, DiskCovering.Exact.GapAngleBox.tightenExact?, hstep]
+          simp [tightenExactFast?, Exact.Interval.GapAngleBox.tightenExact?, hstep]
       | some b' =>
           by_cases hstable : b' = b
           · subst b'
             have hfixed : ∀ m,
-                DiskCovering.Exact.GapAngleBox.tightenExact? sumLo sumHi m b = some b := by
+                Exact.Interval.GapAngleBox.tightenExact? sumLo sumHi m b = some b := by
               intro m
               induction m with
               | zero => rfl
               | succ m ihm =>
-                  simp [DiskCovering.Exact.GapAngleBox.tightenExact?, hstep, ihm]
-            simp [tightenExactFast?, DiskCovering.Exact.GapAngleBox.tightenExact?, hstep]
+                  simp [Exact.Interval.GapAngleBox.tightenExact?, hstep, ihm]
+            simp [tightenExactFast?, Exact.Interval.GapAngleBox.tightenExact?, hstep]
             rw [hfixed fuel]
-          · simp [tightenExactFast?, DiskCovering.Exact.GapAngleBox.tightenExact?,
+          · simp [tightenExactFast?, Exact.Interval.GapAngleBox.tightenExact?,
               hstep, hstable, ih]
 
 theorem downwardFloor11Check_sound (d : ℕ) (scaled : ℚ)
@@ -731,19 +733,19 @@ theorem downwardReplay11Check_sound (c : OrdinaryCertificate11) (s : Stress11)
 
 lemma networkTotal11Q_cast (W : Network11Q) (p : Fin 31) :
     (networkTotal11Q W p : ℝ) =
-      DiskCovering.Energy.networkTotal (networkCast11Q W) p := by
-  simp [networkTotal11Q, DiskCovering.Energy.networkTotal,
+      Energy.Graph.networkTotal (networkCast11Q W) p := by
+  simp [networkTotal11Q, Energy.Graph.networkTotal,
     networkCast11Q]
 
 lemma eliminate11Q_cast (W : Network11Q) (p : Fin 31) :
     networkCast11Q (eliminate11Q W p) =
-      DiskCovering.Energy.schurEliminate (networkCast11Q W) p := by
+      Energy.Graph.schurEliminate (networkCast11Q W) p := by
   funext i j
   by_cases hzero : i = p ∨ j = p ∨ i = j
   · simp [networkCast11Q, eliminate11Q,
-      DiskCovering.Energy.schurEliminate, hzero]
+      Energy.Graph.schurEliminate, hzero]
   · simp [networkCast11Q, eliminate11Q,
-      DiskCovering.Energy.schurEliminate, hzero,
+      Energy.Graph.schurEliminate, hzero,
       networkTotal11Q_cast]
 
 lemma eliminate11Q_invariants (W : Network11Q) (p : Fin 31)
@@ -786,11 +788,11 @@ theorem schurCast_energy_le (W : Network11Q) (p : Fin 31)
     (hdiag : ∀ i, W i i = 0)
     (hnonneg : ∀ i j, 0 ≤ W i j)
     (hden : 0 < networkTotal11Q W p) :
-    DiskCovering.Energy.networkEnergy
+    Energy.Graph.networkEnergy
         (networkCast11Q (eliminate11Q W p)) z ≤
-      DiskCovering.Energy.networkEnergy (networkCast11Q W) z := by
+      Energy.Graph.networkEnergy (networkCast11Q W) z := by
   rw [eliminate11Q_cast W p]
-  exact DiskCovering.Energy.schurEliminate_energy_le
+  exact Energy.Graph.schurEliminate_energy_le
     (networkCast11Q W) p z
     (by intro i j; change (W i j : ℝ) = (W j i : ℝ); exact_mod_cast hsym i j)
     (by intro i; change (W i i : ℝ) = 0; exact_mod_cast hdiag i)
@@ -825,8 +827,8 @@ theorem replayMinimumDegree11Q_energy_le (W : Network11Q)
     (hdiag : ∀ i, W i i = 0)
     (hnonneg : ∀ i j, 0 ≤ W i j)
     (hreplay : replayMinimumDegree11Q W free fuel = some Wfinal) :
-    DiskCovering.Energy.networkEnergy (networkCast11Q Wfinal) z ≤
-      DiskCovering.Energy.networkEnergy (networkCast11Q W) z := by
+    Energy.Graph.networkEnergy (networkCast11Q Wfinal) z ≤
+      Energy.Graph.networkEnergy (networkCast11Q W) z := by
   induction fuel generalizing W free Wfinal z hsym hdiag hnonneg with
   | zero =>
       simp only [replayMinimumDegree11Q] at hreplay
@@ -915,20 +917,20 @@ private theorem residual_sumLower_lt_twoPi :
   simpa [sumLowerQ] using h
 
 private theorem residual_sin_enclosed (q : ℚ) (h0 : 0 ≤ q) (h7 : q ≤ 7) :
-    (DiskCovering.RationalTrig.sinTaylor q : ℝ) - trigErrorQ ≤ Real.sin q ∧
-      Real.sin q ≤ (DiskCovering.RationalTrig.sinTaylor q : ℝ) + trigErrorQ := by
-  have h := DiskCovering.RationalTrig.sinRadian_enclosed q
+    (Exact.Interval.RationalTrig.sinTaylor q : ℝ) - trigErrorQ ≤ Real.sin q ∧
+      Real.sin q ≤ (Exact.Interval.RationalTrig.sinTaylor q : ℝ) + trigErrorQ := by
+  have h := Exact.Interval.RationalTrig.sinRadian_enclosed q
     (residual_argument_abs_le_seven q h0 h7)
-  simpa [DiskCovering.RationalTrig.sinRadianBounds,
-    DiskCovering.RationalTrig.radianError, trigErrorQ] using h
+  simpa [Exact.Interval.RationalTrig.sinRadianBounds,
+    Exact.Interval.RationalTrig.radianError, trigErrorQ] using h
 
 private theorem residual_cos_enclosed (q : ℚ) (h0 : 0 ≤ q) (h7 : q ≤ 7) :
-    (DiskCovering.RationalTrig.cosTaylor q : ℝ) - trigErrorQ ≤ Real.cos q ∧
-      Real.cos q ≤ (DiskCovering.RationalTrig.cosTaylor q : ℝ) + trigErrorQ := by
-  have h := DiskCovering.RationalTrig.cosRadian_enclosed q
+    (Exact.Interval.RationalTrig.cosTaylor q : ℝ) - trigErrorQ ≤ Real.cos q ∧
+      Real.cos q ≤ (Exact.Interval.RationalTrig.cosTaylor q : ℝ) + trigErrorQ := by
+  have h := Exact.Interval.RationalTrig.cosRadian_enclosed q
     (residual_argument_abs_le_seven q h0 h7)
-  simpa [DiskCovering.RationalTrig.cosRadianBounds,
-    DiskCovering.RationalTrig.radianError, trigErrorQ] using h
+  simpa [Exact.Interval.RationalTrig.cosRadianBounds,
+    Exact.Interval.RationalTrig.radianError, trigErrorQ] using h
 
 private theorem residual_curvature_lower (lo hi : ℚ)
     (hlo : 0 ≤ lo) (hhi : hi ≤ 7) (hord : lo ≤ hi)
@@ -955,15 +957,15 @@ private theorem residual_curvature_lower (lo hi : ℚ)
           Real.cos_le_cos_of_nonneg_of_le_pi hx0 hhiReal.le hxhi'
         have hpoly := residual_cos_enclosed hi (by exact_mod_cast (le_trans hlo hord)) hhi
         have hcurv : curvatureQ lo hi =
-            DiskCovering.RationalTrig.cosTaylor hi - trigErrorQ := by
+            Exact.Interval.RationalTrig.cosTaylor hi - trigErrorQ := by
           simp [curvatureQ, hcross, hovershoot, hhiPi]
         rw [hcurv]
         have hmin :
-            ((min (DiskCovering.RationalTrig.cosTaylor hi - trigErrorQ) 0 : ℚ) : ℝ) ≤
-              (DiskCovering.RationalTrig.cosTaylor hi : ℝ) - trigErrorQ := by
+            ((min (Exact.Interval.RationalTrig.cosTaylor hi - trigErrorQ) 0 : ℚ) : ℝ) ≤
+              (Exact.Interval.RationalTrig.cosTaylor hi : ℝ) - trigErrorQ := by
           exact_mod_cast (min_le_left _ _ :
-            min (DiskCovering.RationalTrig.cosTaylor hi - trigErrorQ) 0 ≤
-              DiskCovering.RationalTrig.cosTaylor hi - trigErrorQ)
+            min (Exact.Interval.RationalTrig.cosTaylor hi - trigErrorQ) 0 ≤
+              Exact.Interval.RationalTrig.cosTaylor hi - trigErrorQ)
         exact hmin.trans (hpoly.1.trans hcos)
       · have hpiLoQ : piUpperQ < lo := by
           have hpiLo : piLowerQ ≤ hi := le_of_not_gt hhiPi
@@ -979,15 +981,15 @@ private theorem residual_curvature_lower (lo hi : ℚ)
           simpa [Real.cos_two_pi_sub] using hm
         have hpoly := residual_cos_enclosed lo hlo (le_trans hord hhi)
         have hcurv : curvatureQ lo hi =
-            DiskCovering.RationalTrig.cosTaylor lo - trigErrorQ := by
+            Exact.Interval.RationalTrig.cosTaylor lo - trigErrorQ := by
           simp [curvatureQ, hcross, hovershoot, hhiPi]
         rw [hcurv]
         have hmin :
-            ((min (DiskCovering.RationalTrig.cosTaylor lo - trigErrorQ) 0 : ℚ) : ℝ) ≤
-              (DiskCovering.RationalTrig.cosTaylor lo : ℝ) - trigErrorQ := by
+            ((min (Exact.Interval.RationalTrig.cosTaylor lo - trigErrorQ) 0 : ℚ) : ℝ) ≤
+              (Exact.Interval.RationalTrig.cosTaylor lo : ℝ) - trigErrorQ := by
           exact_mod_cast (min_le_left _ _ :
-            min (DiskCovering.RationalTrig.cosTaylor lo - trigErrorQ) 0 ≤
-              DiskCovering.RationalTrig.cosTaylor lo - trigErrorQ)
+            min (Exact.Interval.RationalTrig.cosTaylor lo - trigErrorQ) 0 ≤
+              Exact.Interval.RationalTrig.cosTaylor lo - trigErrorQ)
         exact hmin.trans (hpoly.1.trans hcos)
 
 theorem lineForInterval_lower (lo hi : ℚ) (x : ℝ)
@@ -1024,7 +1026,7 @@ theorem lineForInterval_lower (lo hi : ℚ) (x : ℝ)
   have hcos := residual_cos_enclosed a ha0 ha7
   have hsin := residual_sin_enclosed a ha0 ha7
   have herr : 0 ≤ (trigErrorQ : ℝ) := by
-    norm_num [trigErrorQ, DiskCovering.RationalTrig.radianError]
+    norm_num [trigErrorQ, Exact.Interval.RationalTrig.radianError]
   have hm : ((min (curvatureQ lo hi) 0 : ℚ) : ℝ) ≤ 0 := by
     exact_mod_cast min_le_right (curvatureQ lo hi) 0
   have hcurv : ∀ y ∈ Set.Icc (lo : ℝ) hi,
@@ -1032,36 +1034,36 @@ theorem lineForInterval_lower (lo hi : ℚ) (x : ℝ)
     intro y hy
     exact residual_curvature_lower lo hi hlo hhi hord y hy.1 hy.2
   have hfl :
-      (1 - ((DiskCovering.RationalTrig.cosTaylor a : ℝ) + trigErrorQ)) ≤
+      (1 - ((Exact.Interval.RationalTrig.cosTaylor a : ℝ) + trigErrorQ)) ≤
         1 - Real.cos a := by linarith [hcos.2]
   have hslope :
-      |Real.sin a - (DiskCovering.RationalTrig.sinTaylor a : ℝ)| ≤ trigErrorQ := by
+      |Real.sin a - (Exact.Interval.RationalTrig.sinTaylor a : ℝ)| ≤ trigErrorQ := by
     rw [abs_le]
     constructor <;> linarith [hsin.1, hsin.2]
   have hxloR : (lo : ℝ) ≤ (x : ℝ) := by exact_mod_cast hxlo
   have hxhiR : (x : ℝ) ≤ (hi : ℝ) := by exact_mod_cast hxhi
-  have hline := DiskCovering.Energy.RadianCosineEnvelope.affine_lower_bound
+  have hline := Energy.Analytic.RadianCosineEnvelope.affine_lower_bound
     (lo := (lo : ℝ)) (hi := (hi : ℝ)) (a := (a : ℝ)) (x := x)
-    (h := (h : ℝ)) (fl := 1 - ((DiskCovering.RationalTrig.cosTaylor a : ℝ) + trigErrorQ))
-    (s0 := (DiskCovering.RationalTrig.sinTaylor a : ℝ))
+    (h := (h : ℝ)) (fl := 1 - ((Exact.Interval.RationalTrig.cosTaylor a : ℝ) + trigErrorQ))
+    (s0 := (Exact.Interval.RationalTrig.sinTaylor a : ℝ))
     (eps := trigErrorQ) (m := ((min (curvatureQ lo hi) 0 : ℚ) : ℝ))
     (by exact_mod_cast haLo) (by exact_mod_cast haHi) hxloR hxhiR hcurv hh hdist
     hfl hslope herr hm
   have hintercept : (lineForInterval lo hi).intercept =
-      1 - (DiskCovering.RationalTrig.cosTaylor a + trigErrorQ) -
-        DiskCovering.RationalTrig.sinTaylor a * a -
+      1 - (Exact.Interval.RationalTrig.cosTaylor a + trigErrorQ) -
+        Exact.Interval.RationalTrig.sinTaylor a * a -
         trigErrorQ * h + min (curvatureQ lo hi) 0 * h^2 / 2 := by
     simp [lineForInterval, a, h]
   simpa [lineForInterval, a, h, hintercept] using hline
 
-lemma gap_segment_telescopes (c : CaseData) (θ : ResidualGeometry.Angle)
+lemma gap_segment_telescopes (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (hB : c.boundaryCount ≤ 10) (i j : ℕ)
     (hij : i ≤ j) (hj : j ≤ c.boundaryCount) :
-    DiskCovering.Exact.GapAngleBox.segmentSumR
+    Exact.Interval.GapAngleBox.segmentSumR
         (gapVector c θ hB) i j = boundaryAngle c θ j - boundaryAngle c θ i := by
   let f : ℕ → ℝ := fun n => boundaryAngle c θ (n + 1) - boundaryAngle c θ n
   have hmask :
-      DiskCovering.Exact.GapAngleBox.segmentSumR
+      Exact.Interval.GapAngleBox.segmentSumR
           (gapVector c θ hB) i j =
         ∑ n ∈ Finset.Ico i j, f n := by
     change (∑ k : Fin c.boundaryCount,
@@ -1099,12 +1101,12 @@ lemma gap_segment_telescopes (c : CaseData) (θ : ResidualGeometry.Angle)
   rw [hij']
 
 lemma actual_residual_gap_facts (k : Fin 53)
-    (θ : ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
-    (hreal : ResidualGeometry.Realization (actualCases k.succ) θ z ρ) :
+    (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
+    (hreal : DiskCovering.N11.Lower.Residual.ResidualGeometry.Realization (actualCases k.succ) θ z ρ) :
     (∀ i : Fin (actualCases k.succ).boundaryCount,
       0 ≤ gapCoord (actualCases k.succ) θ (actual_boundary_le k.succ) i ∧
       gapCoord (actualCases k.succ) θ (actual_boundary_le k.succ) i ≤
-        (CandidateInput.gapCap : ℝ)) ∧
+        (Candidate.CandidateInput.gapCap : ℝ)) ∧
       ∑ i : Fin (actualCases k.succ).boundaryCount,
         gapCoord (actualCases k.succ) θ (actual_boundary_le k.succ) i =
           2 * Real.pi := by
@@ -1125,13 +1127,13 @@ lemma square_distance_circle_points (x y : ℝ) :
 
 /-- A pair of realized anchor points is controlled by the sum of the same
 shared gap coordinates used by every other pair. -/
-lemma realization_pair_distance (c : CaseData) (θ : ResidualGeometry.Angle)
+lemma realization_pair_distance (c : CaseData) (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle)
     (z : ℕ → Point) (ρ : ℝ) (hB : c.boundaryCount ≤ 10)
-    (hreal : ResidualGeometry.Realization c θ z ρ)
+    (hreal : DiskCovering.N11.Lower.Residual.ResidualGeometry.Realization c θ z ρ)
     (i j : Fin c.boundaryCount) (hij : i.val < j.val) :
     sqDist (z i.val) (z j.val) =
       2 * (1 - Real.cos
-        (DiskCovering.Exact.GapAngleBox.segmentSumR
+        (Exact.Interval.GapAngleBox.segmentSumR
           (gapVector c θ hB) i.val j.val)) := by
   rcases hreal with ⟨hρ, hθ, hanchors, hrods⟩
   have hi10 : i.val < 10 := lt_of_lt_of_le i.isLt hB
@@ -1143,9 +1145,9 @@ lemma realization_pair_distance (c : CaseData) (θ : ResidualGeometry.Angle)
   have hzj : z j.val = (Real.cos (θ j10), Real.sin (θ j10)) :=
     hanchors j10 j.isLt
   have hanglei : boundaryAngle c θ i.val = θ i10 := by
-    simp [boundaryAngle, ResidualGeometry.angleAt, i10, hi10, i.isLt]
+    simp [boundaryAngle, DiskCovering.N11.Lower.Residual.ResidualGeometry.angleAt, i10, hi10, i.isLt]
   have hanglej : boundaryAngle c θ j.val = θ j10 := by
-    simp [boundaryAngle, ResidualGeometry.angleAt, j10, hj10, j.isLt]
+    simp [boundaryAngle, DiskCovering.N11.Lower.Residual.ResidualGeometry.angleAt, j10, hj10, j.isLt]
   have htel := gap_segment_telescopes c θ hB i.val j.val
     (Nat.le_of_lt hij) (Nat.le_of_lt j.isLt)
   calc
@@ -1159,22 +1161,22 @@ lemma realization_pair_distance (c : CaseData) (θ : ResidualGeometry.Angle)
         (boundaryAngle c θ j.val - boundaryAngle c θ i.val)) :=
       square_distance_circle_points _ _
     _ = 2 * (1 - Real.cos
-        (DiskCovering.Exact.GapAngleBox.segmentSumR
+        (Exact.Interval.GapAngleBox.segmentSumR
           (gapVector c θ hB) i.val j.val)) := by rw [htel]
 
 lemma residualCase_witness_of_fixed_key (k : Fin 53)
     (centers : Fin 11 → Point) (ρ : ℝ)
-    (hcase : ResidualGeometry.residualCase
-      (ResidualInput.residualTypes k.succ) centers ρ) :
-    ∃ (θ : ResidualGeometry.Angle) (z : ℕ → Point),
-      ResidualGeometry.Realization (actualCases k.succ) θ z ρ := by
+    (hcase : DiskCovering.N11.Lower.Residual.ResidualGeometry.residualCase
+      (DiskCovering.N11.Lower.Residual.ResidualInput.residualTypes k.succ) centers ρ) :
+    ∃ (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle) (z : ℕ → Point),
+      DiskCovering.N11.Lower.Residual.ResidualGeometry.Realization (actualCases k.succ) θ z ρ := by
   obtain ⟨j, hj, θ, z, hz⟩ := hcase
   have hkey : j = k.succ := by
-    have hinj : ResidualInput.residualTypes.Injective := by
+    have hinj : DiskCovering.N11.Lower.Residual.ResidualInput.residualTypes.Injective := by
       decide
     exact hinj hj.symm
   subst j
   exact ⟨θ, z, hz⟩
 
 end
-end DiskCovering.N11.ResidualSemantics11
+end DiskCovering.N11.Lower.Residual.ResidualSemantics11

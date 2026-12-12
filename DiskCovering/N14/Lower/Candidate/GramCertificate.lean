@@ -8,7 +8,7 @@ public import DiskCovering.Energy.Analytic.AffineCosineEnvelope
 /-! Three supplied Gram factors and ten fixed transports. We check the
 transported factor identity directly against the actual mode sum. This
 avoids a second abstract group-action or matrix-congruence development. -/
-namespace DiskCovering.N14.Candidate.GramCertificate
+namespace DiskCovering.N14.Lower.Candidate.GramCertificate
 open scoped BigOperators
 
 abbrev Dimension := Fin 9
@@ -41,9 +41,9 @@ def check (c : Certificate) : Bool := decide (
         transportedFactor c v k i*transportedFactor c v k j))
 
 theorem metric_quadratic (y : Dimension → ℝ) :
-    GramDomination.quad (fun i j => (metric i j : ℝ)) y =
+    Energy.Graph.GramDomination.quad (fun i j => (metric i j : ℝ)) y =
       (∑ i, (y i)^2) - (∑ i, y i)^2/10 := by
-  simp only [GramDomination.quad,metric,Rat.cast_sub,Rat.cast_div,
+  simp only [Energy.Graph.GramDomination.quad,metric,Rat.cast_sub,Rat.cast_div,
     Rat.cast_one,Rat.cast_zero,Rat.cast_ofNat,apply_ite,sub_mul,Finset.sum_sub_distrib]
   have hdiag : (∑ i, ∑ j, ((if i=j then (1:ℝ) else 0)*y i*y j)) =
       ∑ i, (y i)^2 := by simp [ite_mul,pow_two]
@@ -59,7 +59,7 @@ theorem metric_quadratic (y : Dimension → ℝ) :
 
 theorem metric_lower (y : Dimension → ℝ) :
     (1/10:ℝ)*(∑ i, (y i)^2) ≤
-      GramDomination.quad (fun i j => (metric i j : ℝ)) y := by
+      Energy.Graph.GramDomination.quad (fun i j => (metric i j : ℝ)) y := by
   have h := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset Dimension)
     (fun _ => (1:ℝ)) y
   norm_num at h
@@ -68,7 +68,7 @@ theorem metric_lower (y : Dimension → ℝ) :
 
 theorem sound (c : Certificate) (hc : check c=true) (v : Vertex) (y : Dimension → ℝ) :
     (3/10000:ℝ)*(∑ i, (y i)^2) ≤
-      GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y := by
+      Energy.Graph.GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y := by
   have h := of_decide_eq_true hc
   have hf (i j : Dimension) :
       (lowerMatrix c v i j : ℝ)-(gamma : ℝ)*(metric i j : ℝ) =
@@ -77,14 +77,14 @@ theorem sound (c : Certificate) (hc : check c=true) (v : Vertex) (y : Dimension 
     exact_mod_cast h.2 v i j
   have hp (k : Dimension) : (0:ℝ) ≤ c.pivot (c.representative v) k := by
     exact_mod_cast h.1 (c.representative v) k
-  have hgram := GramDomination.quad_lower_of_gram_difference
+  have hgram := Energy.Graph.GramDomination.quad_lower_of_gram_difference
     (fun i j => (lowerMatrix c v i j : ℝ))
     (fun i j => (gamma : ℝ)*(metric i j : ℝ))
     (fun k i => (transportedFactor c v k i : ℝ))
     (fun k => (c.pivot (c.representative v) k : ℝ)) hf hp y
-  have hscale : GramDomination.quad (fun i j => (gamma : ℝ)*(metric i j : ℝ)) y =
-      (gamma : ℝ)*GramDomination.quad (fun i j => (metric i j : ℝ)) y := by
-    simp only [GramDomination.quad,Finset.mul_sum,mul_assoc]
+  have hscale : Energy.Graph.GramDomination.quad (fun i j => (gamma : ℝ)*(metric i j : ℝ)) y =
+      (gamma : ℝ)*Energy.Graph.GramDomination.quad (fun i j => (metric i j : ℝ)) y := by
+    simp only [Energy.Graph.GramDomination.quad,Finset.mul_sum,mul_assoc]
   rw [hscale] at hgram
   have hm := mul_le_mul_of_nonneg_left (metric_lower y)
     (by norm_num [gamma] : (0:ℝ) ≤ gamma)
@@ -92,9 +92,9 @@ theorem sound (c : Certificate) (hc : check c=true) (v : Vertex) (y : Dimension 
   linarith
 
 theorem lowerMatrix_evaluate (c : Certificate) (v : Vertex) (y : Dimension → ℝ) :
-    GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y =
+    Energy.Graph.GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y =
       ∑ m, (c.lower v m : ℝ)*(∑ i, (c.frequency m i : ℝ)*y i)^2 := by
-  apply GramDomination.quad_gram_identity
+  apply Energy.Graph.GramDomination.quad_gram_identity
     (fun i j => (lowerMatrix c v i j : ℝ))
     (fun m i => (c.frequency m i : ℝ)) (fun m => (c.lower v m : ℝ))
   intro i j
@@ -109,14 +109,14 @@ theorem curvature (c : Certificate) (hc : check c=true)
     (3/10000:ℝ)*(∑ i, (y i)^2) ≤
       ∑ m, coefficient m*(∑ i, (c.frequency m i : ℝ)*y i)^2 := by
   have hl : (3/10000:ℝ)*(∑ i, (y i)^2) ≤
-      ∑ v, x v*GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y := by
+      ∑ v, x v*Energy.Graph.GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y := by
     calc
       _ = ∑ v, x v*((3/10000:ℝ)*(∑ i, (y i)^2)) := by
         rw [← Finset.sum_mul,hsum,one_mul]
       _ ≤ _ := Finset.sum_le_sum (fun v _ =>
         mul_le_mul_of_nonneg_left (sound c hc v y) (hx v))
   calc
-    _ ≤ ∑ v, x v*GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y := hl
+    _ ≤ ∑ v, x v*Energy.Graph.GramDomination.quad (fun i j => (lowerMatrix c v i j : ℝ)) y := hl
     _ = ∑ m, (∑ v, x v*(c.lower v m : ℝ))*
         (∑ i, (c.frequency m i : ℝ)*y i)^2 := by
       simp_rw [lowerMatrix_evaluate,Finset.mul_sum]
@@ -125,4 +125,4 @@ theorem curvature (c : Certificate) (hc : check c=true)
     _ ≤ _ := Finset.sum_le_sum (fun m _ =>
       mul_le_mul_of_nonneg_right (henvelope m) (sq_nonneg _))
 
-end DiskCovering.N14.Candidate.GramCertificate
+end DiskCovering.N14.Lower.Candidate.GramCertificate

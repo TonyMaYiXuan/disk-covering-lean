@@ -15,9 +15,10 @@ meta import DiskCovering.Exact.Matrix.RationalLDL
 small mode rows; no family of 38,760 matrices is serialized. The checker
 visits only nondecreasing six-tuples and the proved multiset equivalence
 covers all degree-six Bernstein coefficients. -/
-namespace DiskCovering.N23.Candidate.ModalMatrices
+namespace DiskCovering.N23.Lower.Candidate.ModalMatrices
+open DiskCovering.Geometry.Basic (length)
 open scoped BigOperators Matrix
-open Modal SimplexBernstein
+open DiskCovering.N23.Lower.Candidate.Modal Energy.Simplex.SimplexBernstein
 
 abbrev Index := SimplexIndex Angle 6
 
@@ -67,17 +68,17 @@ theorem sorted_mem (a0 a1 a2 a3 a4 a5 : Angle)
 
 /-- Streaming finite gate. The exact LDL proposal is materialized by the
 shared checker; every factorization and pivot is checked again before use. -/
-def check (c : Cert) : Bool := indices.all (fun k => RationalLDL.check (reduced c k))
+def check (c : Cert) : Bool := indices.all (fun k => Exact.Matrix.RationalLDL.check (reduced c k))
 
 theorem check_each (c : Cert) (hc : check c = true) (k : Index) :
-    RationalLDL.check (reduced c k) = true := by
+    Exact.Matrix.RationalLDL.check (reduced c k) = true := by
   apply (forall_simplexIndex_six_iff).mpr ?_ k
   intro a0 a1 a2 a3 a4 a5 h01 h12 h23 h34 h45
   exact List.all_eq_true.mp hc _ (sorted_mem a0 a1 a2 a3 a4 a5 h01 h12 h23 h34 h45)
 
 theorem check_sound (c : Cert) (hc : check c = true) (k : Index) :
     ((reduced c k).map ((↑) : ℚ → ℝ)).PosDef :=
-  RationalLDL.check_sound (reduced c k) (check_each c hc k)
+  Exact.Matrix.RationalLDL.check_sound (reduced c k) (check_each c hc k)
 
 theorem coefficient_lower (c : Cert) (hc : check c = true) (k : Index)
     (h : Direction → ℝ) :
@@ -102,7 +103,7 @@ that is lifted by Chebyshev.second_lower. -/
 theorem quadratic_eq_modes (c : Cert) (k : Index) (h : Direction → ℝ) :
     quadraticForm ((matrix c k).map ((↑) : ℚ → ℝ)) h =
       ∑ m : Mode, ((scalar c m k : ℝ)/10^24)*
-        (CosinePolynomial.phase (fun i => (frequency c m i : ℝ)) h)^2 := by
+        (Energy.Analytic.CosinePolynomial.phase (fun i => (frequency c m i : ℝ)) h)^2 := by
   have hmatrix (i j : Direction) : ((matrix c k).map ((↑) : ℚ → ℝ)) i j =
       ∑ m : Mode, (scalar c m k : ℝ) * (frequency c m i : ℝ) *
         (frequency c m j : ℝ) / 10^24 := by
@@ -111,7 +112,7 @@ theorem quadratic_eq_modes (c : Cert) (k : Index) (h : Direction → ℝ) :
       10^24 : ℚ) : ℝ) = _
     simp only [Rat.cast_sum, Rat.cast_div, Rat.cast_mul, Rat.cast_intCast, Rat.cast_pow, Rat.cast_ofNat,
       Int.cast_sum, Int.cast_mul, Finset.sum_div]
-  simp only [quadraticForm, CosinePolynomial.phase, Matrix.mulVec, dotProduct,
+  simp only [quadraticForm, Energy.Analytic.CosinePolynomial.phase, Matrix.mulVec, dotProduct,
     hmatrix, pow_two, Finset.mul_sum, Finset.sum_mul]
   calc
     _ = ∑ i : Direction, ∑ m : Mode, ∑ j : Direction,
@@ -136,7 +137,7 @@ theorem modal_lower (c : Cert) (hc : check c = true) (t : Fin 6 → Angle)
     (h : Direction → ℝ) :
     (1/10000 : ℝ)*(∑ i, h i^2) ≤
       ∑ m : Mode, ((scalar c m (tupleSimplexIndex t) : ℝ)/10^24)*
-        (CosinePolynomial.phase (fun i => (frequency c m i : ℝ)) h)^2 := by
+        (Energy.Analytic.CosinePolynomial.phase (fun i => (frequency c m i : ℝ)) h)^2 := by
   rw [← quadratic_eq_modes]
   exact coefficient_lower c hc (tupleSimplexIndex t) h
 
@@ -191,15 +192,15 @@ theorem read_matrixArray (c : Cert) (k : Index) (i j : Direction) :
 
 def checkWithSupports (c : Cert) (supports : Array (Array (Finset Mode))) (k : Index) : Bool :=
   let values := matrixArray c supports k
-  RationalLDL.check (readMatrix values)
+  Exact.Matrix.RationalLDL.check (readMatrix values)
 
 theorem checkWithSupports_eq (c : Cert) (k : Index) :
-    checkWithSupports c (supportArray c) k = RationalLDL.check (reduced c k) := by
+    checkWithSupports c (supportArray c) k = Exact.Matrix.RationalLDL.check (reduced c k) := by
   have hmatrix : (readMatrix (matrixArray c (supportArray c) k) :
       Matrix Direction Direction ℚ) = reduced c k := by
     ext i j
     exact read_matrixArray c k i j
-  change RationalLDL.check (n := 14) (readMatrix (matrixArray c (supportArray c) k)) = _
+  change Exact.Matrix.RationalLDL.check (n := 14) (readMatrix (matrixArray c (supportArray c) k)) = _
   rw [hmatrix]
 
 def prefixIndices (a0 a1 : Angle) : List Index :=
@@ -213,9 +214,9 @@ def prefixCheck (c : Cert) (a0 a1 : Angle) : Bool :=
   (prefixIndices a0 a1).all (checkWithSupports c supports)
 
 theorem prefixCheck_eq (c : Cert) (a0 a1 : Angle) :
-    prefixCheck c a0 a1 = (prefixIndices a0 a1).all (fun k => RationalLDL.check (reduced c k)) := by
+    prefixCheck c a0 a1 = (prefixIndices a0 a1).all (fun k => Exact.Matrix.RationalLDL.check (reduced c k)) := by
   have hcheck : checkWithSupports c (supportArray c) =
-      (fun k => RationalLDL.check (reduced c k)) := funext (checkWithSupports_eq c)
+      (fun k => Exact.Matrix.RationalLDL.check (reduced c k)) := funext (checkWithSupports_eq c)
   simp only [prefixCheck, hcheck]
 
 @[no_expose]
@@ -224,19 +225,19 @@ def prefixCheckNative (c : Cert) (a0 a1 : Angle) : Bool :=
 
 @[csimp] theorem prefixCheck_eq_native : @prefixCheck = @prefixCheckNative := by
   funext c a0 a1
-  rw [Bool.eq_iff_iff, prefixCheck_eq, prefixCheckNative, ModalBridge.modalPrefixCheckI64_iff]
-  have hpos : ModalMatrices.positiveCount c = ModalBridge.posCount c := rfl
-  have hneg : ModalMatrices.negativeCount c = ModalBridge.negCount c := rfl
+  rw [Bool.eq_iff_iff, prefixCheck_eq, prefixCheckNative, DiskCovering.N23.Lower.Candidate.ModalBridge.modalPrefixCheckI64_iff]
+  have hpos : ModalMatrices.positiveCount c = DiskCovering.N23.Lower.Candidate.ModalBridge.posCount c := rfl
+  have hneg : ModalMatrices.negativeCount c = DiskCovering.N23.Lower.Candidate.ModalBridge.negCount c := rfl
   have hred (b2 b3 b4 b5 : Angle) :
       reduced c (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5]) =
         ((fun i j =>
           ((∑ m : Mode,
             (u c m * polynomialCos c (rangeCode c m).toNat
-              (ModalBridge.posCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5]))
-              (ModalBridge.negCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5])) +
+              (DiskCovering.N23.Lower.Candidate.ModalBridge.posCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5]))
+              (DiskCovering.N23.Lower.Candidate.ModalBridge.negCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5])) +
             v c m * polynomialSin c (rangeCode c m).toNat
-              (ModalBridge.posCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5]))
-              (ModalBridge.negCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5])) -
+              (DiskCovering.N23.Lower.Candidate.ModalBridge.posCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5]))
+              (DiskCovering.N23.Lower.Candidate.ModalBridge.negCount c m (tupleSimplexIndex ![a0, a1, b2, b3, b4, b5])) -
             remainder c m) * frequency c m i * frequency c m j : ℤ) : ℚ) / 10^24 -
           if i = j then (1 / 10000 : ℚ) else 0) : Matrix Direction Direction ℚ) := by
     ext i j
@@ -278,4 +279,4 @@ theorem check_of_prefixes (c : Cert)
   rw [prefixCheck_eq] at hp
   exact List.all_eq_true.mp hp k hk
 
-end DiskCovering.N23.Candidate.ModalMatrices
+end DiskCovering.N23.Lower.Candidate.ModalMatrices

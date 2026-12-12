@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.BlockComplex
+public import DiskCovering.N27.Lower.Classification.Bundle05
 
 @[expose] public section
 
@@ -14,9 +14,10 @@ now-proved connected block face graph.  The full oriented boundary follows
 from the original F₂ edge equations, retaining its actual orientation.
 -/
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler FiniteDirectedCycles
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -26,7 +27,7 @@ variable {R : ℝ} (C : ActualCompetitor R)
 theorem owner_face_not_blockFaces (f : C.Face) {o : Fin C.siteCount}
     (ho : o ∈ C.owners) (hof : o ∈ f.val) : f ∉ C.blockFaces := by
   intro hf
-  exact (TwoLayerBoundaryCount.mem_interiorSites.mp
+  exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp
     (C.block_subset_nonowners ((C.mem_blockFaces f).mp hf hof))) ho
 
 theorem blockCycleEdge_injective : Function.Injective C.blockCycleEdge := by
@@ -183,4 +184,4 @@ theorem blockBoundary_eq_cycle_edges : C.blockBoundary = C.boundaryCycleOfBlock.
 
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

@@ -16,10 +16,13 @@ The BB span calculation includes the complementary responsibility block.
 The fan calculation includes the responsibility of every removed owner.
 -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (arcCapA fourRodCap sixRodCap thresholdU)
+open Geometry.Basic (dot dot_le_length_mul length length_le_of_sq_le length_vsub_swap sqNorm vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -221,4 +224,4 @@ theorem owner_positive_on_short_block {u v t r : ℝ} {c : Point}
   linarith
 
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

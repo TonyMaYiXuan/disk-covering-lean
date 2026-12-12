@@ -13,8 +13,9 @@ elementary logarithmic-curvature bound.  The square-root endpoint is included
 by continuity, and the optimizer/maximum statements use the shared genuine
 angular capacities. -/
 
-namespace DiskCovering.N23.Geometry.EarCurvature
-open SupportCapacity EarCurvatureData
+namespace DiskCovering.N23.Lower.Geometry.EarCurvature
+open Root (U upperRadiusQ)
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarCurvatureData
 open scoped BigOperators
 noncomputable section
 
@@ -107,7 +108,7 @@ theorem radial_interior {a : ℝ} (ha : a ∈ Set.Ioo 0 (maxArc U)) :
     0 < radialK U a ∧ radialK U a < 1 ∧ 0 < radialFirst U a := by
   have hinside : a ∈ interior (Set.Icc (0 : ℝ) (Real.arcsin U/Real.pi)) := by
     simpa only [interior_Icc,maxArc] using ha
-  obtain ⟨hs,_,_⟩ := RadialCalculus.interior_bounds upper_pos upper_le_two_sevenths hinside
+  obtain ⟨hs,_,_⟩ := Energy.SupportCapacity.RadialCalculus.interior_bounds upper_pos upper_le_two_sevenths hinside
   have hq0 : 0 < radialRoot U a := Real.sqrt_pos.mpr (radicand_pos ⟨ha.1.le,ha.2⟩)
   have hq2 := (root_bounds ⟨ha.1.le,ha.2.le⟩).2.2
   have hqU : radialRoot U a < U := by nlinarith [upper_pos]
@@ -229,7 +230,7 @@ theorem priced_J_ratio_lt_radial {T k η : ℝ}
     have hh := mul_le_mul hη.2 (show T-2 ≤ 2 by linarith) hy0.le (by norm_num : (0 : ℝ) ≤ 3/10)
     linarith only [hh]
   have hQ : 0 < 1-η^2*(T-2)^2 := by
-    simpa only [priceFactor,PricedKind.shift,Nat.cast_ofNat,one_pow] using
+    simpa only [priceFactor,Energy.SupportCapacity.PricedKind.shift,Nat.cast_ofNat,one_pow] using
       local_price_radicand_pos .J hT hη.1 hprice
   have hextra : (T-2)*η^2/(1-η^2*(T-2)^2) ≤ 9*(T-2)/(100-9*(T-2)^2) := by
     apply (div_le_div_iff₀ hQ hd).mpr
@@ -246,11 +247,11 @@ theorem price_comparison (kind : PricedKind) {η a : ℝ}
   obtain ⟨hkpos,hklt,_⟩ := radial_interior ha
   cases kind with
   | E =>
-    simpa [PricedKind.shift, priceFactor] using
+    simpa [Energy.SupportCapacity.PricedKind.shift, priceFactor] using
       (priced_E_ratio_lt_two hT (by linarith) hη).trans
         (radialRatio_gt_two (show 0 < radialT U a by linarith) hkpos hklt)
   | J =>
-    simpa only [PricedKind.shift,priceFactor,Nat.cast_ofNat,one_pow] using
+    simpa only [Energy.SupportCapacity.PricedKind.shift,priceFactor,Nat.cast_ofNat,one_pow] using
       priced_J_ratio_lt_radial hlow hhi hT hkpos hklt hm hη
 
 theorem local_price {η a : ℝ} (ha : a ∈ physicalDomain U)
@@ -265,7 +266,7 @@ theorem profile_domain (kind : PricedKind) {η a : ℝ} (ha : a ∈ physicalDoma
     1 < radialT U a-(kind.shift : ℝ) ∧
       0 < (priceFactor kind η)^2-η^2*(radialT U a-(kind.shift : ℝ))^2 := by
   have hT := (closed_radial ha).2.2.1
-  have hj : (kind.shift : ℝ) ≤ 2 := by cases kind <;> norm_num [PricedKind.shift]
+  have hj : (kind.shift : ℝ) ≤ 2 := by cases kind <;> norm_num [Energy.SupportCapacity.PricedKind.shift]
   exact ⟨by linarith,local_price_radicand_pos kind hT hη.1 (local_price ha hη)⟩
 
 theorem hasDerivAt_pricedEnvelope (kind : PricedKind) {η a : ℝ}
@@ -274,7 +275,7 @@ theorem hasDerivAt_pricedEnvelope (kind : PricedKind) {η a : ℝ}
   have hT := (closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
   exact (hasDerivAt_envelopeProfile kind hT hη.1
     (local_price ⟨ha.1,ha.2.le⟩ hη)).comp a
-      (SupportCapacity.hasDerivAt_radialT upper_pos.ne' (radicand_pos ha))
+      (Energy.SupportCapacity.hasDerivAt_radialT upper_pos.ne' (radicand_pos ha))
 
 theorem hasDerivAt_envelopeFirst (kind : PricedKind) {η a : ℝ}
     (ha : a ∈ Set.Ico 0 (maxArc U)) (hη : η ∈ Set.Icc (0 : ℝ) (3/10)) :
@@ -282,8 +283,8 @@ theorem hasDerivAt_envelopeFirst (kind : PricedKind) {η a : ℝ}
   obtain ⟨hy,hQ⟩ := profile_domain kind ⟨ha.1,ha.2.le⟩ hη
   have hrad := radicand_pos ha
   have h₁ := (hasDerivAt_pricedFirst hy hQ).comp a
-    (SupportCapacity.hasDerivAt_radialT upper_pos.ne' hrad)
-  have h₂ := SupportCapacity.hasDerivAt_radialFirst upper_pos.ne' hrad
+    (Energy.SupportCapacity.hasDerivAt_radialT upper_pos.ne' hrad)
+  have h₂ := Energy.SupportCapacity.hasDerivAt_radialFirst upper_pos.ne' hrad
   convert h₁.mul h₂ using 1 <;>
     first | rfl | (simp only [Function.comp_apply]; unfold envelopeSecond; ring)
 
@@ -370,4 +371,4 @@ theorem chordCapacity_le_tangent (kind : PricedKind) {η a₀ a u : ℝ}
   linarith only [hm,ht]
 
 end
-end DiskCovering.N23.Geometry.EarCurvature
+end DiskCovering.N23.Lower.Geometry.EarCurvature

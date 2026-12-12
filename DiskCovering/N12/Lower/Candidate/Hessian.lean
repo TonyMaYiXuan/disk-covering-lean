@@ -8,20 +8,22 @@ meta import DiskCovering.N12.Lower.Candidate.ActualData
 interval replay to the original real 36-edge stress, and binds the checked
 9-gap Gram form to the actual second derivatives of its reduced energy. -/
 
-namespace DiskCovering.N12.Candidate
+namespace DiskCovering.N12.Lower.Candidate
+open Root (Params RootBox kktBounds)
+open Energy.Graph (edgeNetwork)
 open scoped BigOperators
-open DiskCovering.CosinePolynomial
+open Energy.Analytic.CosinePolynomial
 
 theorem realKron_contains (x : Params) (hx : RootBox x) :
-    ∀ i j, Interval.Contains (intervalState18 i j) (realKron x i j) := by
+    ∀ i j, Exact.Interval.Contains (intervalState18 i j) (realKron x i j) := by
   have hsource := edgeBounds_contains stressEdges
     (fun e => kktBounds (stressWeightIndex e)) (stressWeight x)
     (fun e => hx (stressWeightIndex e))
-  have hinit : ∀ i j, Interval.Contains (intervalState0 i j)
-      (DiskCovering.edgeNetwork stressEdges (stressWeight x) i j) :=
-    fun i j => Interval.subset (initialInterval_checked i j) (hsource i j)
+  have hinit : ∀ i j, Exact.Interval.Contains (intervalState0 i j)
+      (Energy.Graph.edgeNetwork stressEdges (stressWeight x) i j) :=
+    fun i j => Exact.Interval.subset (initialInterval_checked i j) (hsource i j)
   have h := intervalChainCheck_sound intervalState0 intervalChain
-    (DiskCovering.edgeNetwork stressEdges (stressWeight x)) intervalChain_checked hinit
+    (Energy.Graph.edgeNetwork stressEdges (stressWeight x)) intervalChain_checked hinit
   simpa only [intervalChain_pivots, finalBounds_eq, realKron] using h
 
 def shortFrequency (e : Fin 36) (k : Fin 9) : ℚ :=
@@ -73,7 +75,7 @@ theorem phase_cos_eq_shortArc (e : Fin 36) (g : Fin 9 → ℝ) :
 theorem actual_cosine_lower (e : Fin 36) (g : Fin 9 → ℝ) (hg : Admissible g) :
     (cosLower (shortDistance e) : ℝ) ≤
       Real.cos (phase (fun k => (frequency e k : ℝ)) g) := by
-  have ht := (RationalTrig.cosRadianBounds_sound
+  have ht := (Exact.Interval.RationalTrig.cosRadianBounds_sound
     (((shortDistance e).val+1)*delta) (cosLower (shortDistance e)) 1
     (cosLower_checked (shortDistance e))).1
   have harc := shortArc_bounds e g hg
@@ -100,7 +102,7 @@ theorem actual_coefficient_lower (x : Params) (hx : RootBox x)
   let j := Fin.castAdd 18 (pairIndices e).2
   let B := intervalState18 i j
   let c := cosLower (shortDistance e)
-  have hk : Interval.Contains B (realKron x i j) := realKron_contains x hx i j
+  have hk : Exact.Interval.Contains B (realKron x i j) := realKron_contains x hx i j
   have hnonneg : 0 ≤ realKron x i j :=
     (show (0 : ℝ) ≤ B.lo by exact_mod_cast
       anchor_conductances_nonneg (pairIndices e).1 (pairIndices e).2).trans hk.1
@@ -135,4 +137,4 @@ theorem actual_domain_minimum (x : Params) (hx : RootBox x)
   full_domain_minimum _ _ _ _ (candidateGaps_admissible x hx) hg
     (fun y hy v => actual_hessian_nonneg x hx y hy v) hstationary
 
-end DiskCovering.N12.Candidate
+end DiskCovering.N12.Lower.Candidate

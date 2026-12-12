@@ -13,7 +13,8 @@ endpoints to `ℝ`; all sums and segment bounds use one common vector of real
 gap variables, together with the single global sum slab.
 -/
 
-namespace DiskCovering.Exact
+namespace DiskCovering.Exact.Interval
+open Root (ClosedBox)
 
 open scoped BigOperators
 
@@ -24,10 +25,11 @@ structure GapAngleBox (n : ℕ) where
   deriving DecidableEq, Repr
 
 namespace GapAngleBox
+open Root (ClosedBox)
 
 /-- The real closed box denoted by a rational gap box. -/
-def toClosedBox {n : ℕ} (b : GapAngleBox n) : DiskCovering.ClosedBox n :=
-  ClosedBox.ofRat b.lo b.hi
+def toClosedBox {n : ℕ} (b : GapAngleBox n) : Root.ClosedBox n :=
+  Root.ClosedBox.ofRat b.lo b.hi
 
 /-- Membership in the real closed box denoted by `b`. -/
 def Contains {n : ℕ} (b : GapAngleBox n) (x : Fin n → ℝ) : Prop :=
@@ -46,7 +48,7 @@ def right {n : ℕ} (b : GapAngleBox n) (axis : Fin n) (cut : ℚ) : GapAngleBox
 theorem split_covers {n : ℕ} (b : GapAngleBox n) (axis : Fin n) (cut : ℚ)
     {x : Fin n → ℝ} (hx : b.Contains x) :
     (b.left axis cut).Contains x ∨ (b.right axis cut).Contains x :=
-  ClosedBox.ofRat_split_covers b.lo b.hi axis cut hx
+  Root.ClosedBox.ofRat_split_covers b.lo b.hi axis cut hx
 
 def lowSum {n : ℕ} (b : GapAngleBox n) : ℚ := ∑ i, b.lo i
 
@@ -481,4 +483,4 @@ theorem tightened_sum_conflict_empty {n : ℕ} (sumLo sumHi : ℚ) (fuel : Nat)
 
 
 end GapAngleBox
-end DiskCovering.Exact
+end DiskCovering.Exact.Interval

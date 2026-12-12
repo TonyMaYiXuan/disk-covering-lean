@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B14.CentralFamily
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.CentralRelabel
+namespace DiskCovering.N24.Lower.B14.CentralRelabel
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open NoAttachment PlacedStress NamedPins AnnularPacket
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.NamedPins DiskCovering.N24.Lower.B14.AnnularPacket
 
 def Directed {α β : Type*} (s : α→α) (t : β→β) (rev : Bool) (f : α→β) :=
   ∀ i,if rev then t (f (s i))=f i else t (f i)=f (s i)
@@ -74,23 +77,23 @@ theorem original_iff (L : Labels D C P.O P.S) (a b d : Fin 24) :
     original D C (relabel A P L) a b d ↔ original D C L (A.site a) (A.site b) (A.site d) := Iff.rfl
 
 theorem inner (L : Labels D C P.O P.S) (i : Fin 677)
-    (hs : (InnerTerminal.row i).word.length=C.rim.size)
+    (hs : (DiskCovering.N24.Lower.B14.InnerTerminal.row i).word.length=C.rim.size)
     (hb : D.B=14) (hm : D.m=24) (ha : (outerNonowners C).card=0) (hr : D.rho≤comparisonRadius)
-    (required : ∀ g∈(InnerTerminal.row i).groups,∀ k,groupKey (InnerTerminal.row i) g=some k →
+    (required : ∀ g∈(DiskCovering.N24.Lower.B14.InnerTerminal.row i).groups,∀ k,groupKey (DiskCovering.N24.Lower.B14.InnerTerminal.row i) g=some k →
       k.a<k.b ∧ k.b<k.c ∧ original D C L (A.site k.a) (A.site k.b) (A.site k.c)) : False := by
   let T := relabel A P L
-  apply InnerTerminal.excludes hb hm ha hr (reframe A P) T i hs
+  apply DiskCovering.N24.Lower.B14.InnerTerminal.excludes hb hm ha hr (reframe A P) T i hs
   intro x hx
   obtain ⟨k,hmk,rfl⟩ := List.mem_map.mp hx
   obtain ⟨g,hg,key⟩ := List.mem_filterMap.mp hmk
   obtain ⟨ab,bc,f⟩ := required g hg k key
   have mapped := (original_iff A P L k.a k.b k.c).mpr f
   have claim := code_in_source D C T mapped
-  have e : AnnularPacket.code k.a.val k.b.val k.c.val=k.code := by
+  have e : DiskCovering.N24.Lower.B14.AnnularPacket.code k.a.val k.b.val k.c.val=k.code := by
     change k.a.val<k.b.val at ab
     change k.b.val<k.c.val at bc
-    dsimp [AnnularPacket.code,Key.code,tripleCode]; omega
+    dsimp [DiskCovering.N24.Lower.B14.AnnularPacket.code,NamedPins.Key.code,tripleCode]; omega
   rwa [e] at claim
 
 end
-end DiskCovering.N24.B14.CentralRelabel
+end DiskCovering.N24.Lower.B14.CentralRelabel

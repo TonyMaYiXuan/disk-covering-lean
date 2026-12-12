@@ -4,9 +4,11 @@ public import DiskCovering.N24.Lower.B15.Rings.Footprints
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Footprints
-open OriginalMesh ActualClock B14.Footprint SharpMap Circle
-open UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.Rings.Footprints
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Rings.OriginalMesh DiskCovering.N24.Lower.B15.Rings.ActualClock B14.Footprint DiskCovering.N24.Lower.B15.SharpMap DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {hb : D.B=15}
@@ -34,7 +36,7 @@ private theorem nextOffset (total : offset W 8=15) (i : Fin 8) :
     ow (offset W (finRotate 8 i).val)=ow (offset W i.val+(W i).sum) := by
   have add : offset W (i.val+1)=offset W i.val+(W i).sum := by
     simp [offset,List.range_succ,Nat.mod_eq_of_lt i.isLt]
-  rw [←add,FiniteDirectedCycles.finRotate_val]
+  rw [←add,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   by_cases lt : i.val+1<8
   · rw [Nat.mod_eq_of_lt lt]
   · have eq : i.val+1=8 := by have:=i.isLt;omega
@@ -47,7 +49,7 @@ private theorem fromStart (a d k : ℕ) (_hd : d≤4) (hk : k≤d) :
       run D (originalIndex P (label15 (a+(if P.reversed then d else 0))))
         (if P.reversed then d-k else k) := by
   apply Fin.ext
-  rw [run, FiniteDirectedCycles.finRotate_iterate_val]
+  rw [run, DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
   conv_rhs =>
     arg 2
     rw [hb]
@@ -112,4 +114,4 @@ theorem source (hR : R≤comparisonRadius) (total : offset W 8=15) (bound : ∀ 
     exact fun i h=>False.elim (Finset.notMem_empty i h)
 
 end
-end DiskCovering.N24.B15.Rings.Footprints
+end DiskCovering.N24.Lower.B15.Rings.Footprints

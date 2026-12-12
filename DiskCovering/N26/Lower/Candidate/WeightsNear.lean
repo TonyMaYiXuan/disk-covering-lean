@@ -10,8 +10,10 @@ meta import DiskCovering.Exact.Certificate.FastFin
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Response
-open _root_.DiskCovering.Interval StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.Response
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Geometry.Basic (cross sqNorm vsub)
+open Exact.Interval DiskCovering.N26.Lower.Candidate.StationaryLift
 
 -- Compile the incidence and multiplier vectors with FastFin.
 -- The denominator and stress checks still use the original rational endpoints.
@@ -62,8 +64,60 @@ def cy (B : PtBounds) : PtBounds := (negBounds B.1,B.2)
 def cx (B : PtBounds) : PtBounds := (B.1,negBounds B.2)
 def cp (B : PtBounds) : PtBounds := (negBounds B.1,negBounds B.2)
 
-def cb : Center → PtBounds :=
-  ![(sb6,sb25), (sb9,sb16), (sb48,sb49), (sb83,sb84), (sb25,sb100), cy (sb83,sb84), cy (sb48,sb49), cy (sb9,sb16), cy (sb6,sb25), cp (sb9,sb16), cp (sb48,sb49), cp (sb83,sb84), cx (sb25,sb100), cx (sb83,sb84), cx (sb48,sb49), cx (sb9,sb16), (sb0,sb25), (sb18,sb24), (sb25,sb29), cy (sb18,sb24), cy (sb0,sb25), cp (sb18,sb24), cx (sb25,sb29), cx (sb18,sb24), (sb1,sb25), cy (sb1,sb25)]
+def cbImpl : Center → PtBounds := (fun k => match k.val with
+  | 0 => (sb6,sb25)
+  | 1 => (sb9,sb16)
+  | 2 => (sb48,sb49)
+  | 3 => (sb83,sb84)
+  | 4 => (sb25,sb100)
+  | 5 => cy (sb83,sb84)
+  | 6 => cy (sb48,sb49)
+  | 7 => cy (sb9,sb16)
+  | 8 => cy (sb6,sb25)
+  | 9 => cp (sb9,sb16)
+  | 10 => cp (sb48,sb49)
+  | 11 => cp (sb83,sb84)
+  | 12 => cx (sb25,sb100)
+  | 13 => cx (sb83,sb84)
+  | 14 => cx (sb48,sb49)
+  | 15 => cx (sb9,sb16)
+  | 16 => (sb0,sb25)
+  | 17 => (sb18,sb24)
+  | 18 => (sb25,sb29)
+  | 19 => cy (sb18,sb24)
+  | 20 => cy (sb0,sb25)
+  | 21 => cp (sb18,sb24)
+  | 22 => cx (sb25,sb29)
+  | 23 => cx (sb18,sb24)
+  | 24 => (sb1,sb25)
+  | _ => cy (sb1,sb25))
+@[simp] theorem cbImpl_0 : cbImpl 0 = (sb6,sb25) := rfl
+@[simp] theorem cbImpl_1 : cbImpl 1 = (sb9,sb16) := rfl
+@[simp] theorem cbImpl_2 : cbImpl 2 = (sb48,sb49) := rfl
+@[simp] theorem cbImpl_3 : cbImpl 3 = (sb83,sb84) := rfl
+@[simp] theorem cbImpl_4 : cbImpl 4 = (sb25,sb100) := rfl
+@[simp] theorem cbImpl_5 : cbImpl 5 = cy (sb83,sb84) := rfl
+@[simp] theorem cbImpl_6 : cbImpl 6 = cy (sb48,sb49) := rfl
+@[simp] theorem cbImpl_7 : cbImpl 7 = cy (sb9,sb16) := rfl
+@[simp] theorem cbImpl_8 : cbImpl 8 = cy (sb6,sb25) := rfl
+@[simp] theorem cbImpl_9 : cbImpl 9 = cp (sb9,sb16) := rfl
+@[simp] theorem cbImpl_10 : cbImpl 10 = cp (sb48,sb49) := rfl
+@[simp] theorem cbImpl_11 : cbImpl 11 = cp (sb83,sb84) := rfl
+@[simp] theorem cbImpl_12 : cbImpl 12 = cx (sb25,sb100) := rfl
+@[simp] theorem cbImpl_13 : cbImpl 13 = cx (sb83,sb84) := rfl
+@[simp] theorem cbImpl_14 : cbImpl 14 = cx (sb48,sb49) := rfl
+@[simp] theorem cbImpl_15 : cbImpl 15 = cx (sb9,sb16) := rfl
+@[simp] theorem cbImpl_16 : cbImpl 16 = (sb0,sb25) := rfl
+@[simp] theorem cbImpl_17 : cbImpl 17 = (sb18,sb24) := rfl
+@[simp] theorem cbImpl_18 : cbImpl 18 = (sb25,sb29) := rfl
+@[simp] theorem cbImpl_19 : cbImpl 19 = cy (sb18,sb24) := rfl
+@[simp] theorem cbImpl_20 : cbImpl 20 = cy (sb0,sb25) := rfl
+@[simp] theorem cbImpl_21 : cbImpl 21 = cp (sb18,sb24) := rfl
+@[simp] theorem cbImpl_22 : cbImpl 22 = cx (sb25,sb29) := rfl
+@[simp] theorem cbImpl_23 : cbImpl 23 = cx (sb18,sb24) := rfl
+@[simp] theorem cbImpl_24 : cbImpl 24 = (sb1,sb25) := rfl
+@[simp] theorem cbImpl_25 : cbImpl 25 = cy (sb1,sb25) := rfl
+def cb : Center → PtBounds := cbImpl
 
 theorem cb_contains (i : Center) : Encloses (cb i) (centersAt Root.coordinates i) := by
   rw [centersAt_tape]
@@ -95,8 +149,40 @@ theorem cb_contains (i : Center) : Encloses (cb i) (centersAt Root.coordinates i
   · exact ⟨se1,se25⟩
   · exact ⟨negBounds_contains se1,se25⟩
 
-def ab : Anchor → PtBounds :=
-  ![(sb6,sb3), (sb40,sb41), (sb60,sb61), (sb95,sb96), cy (sb95,sb96), cy (sb60,sb61), cy (sb40,sb41), cy (sb6,sb3), cp (sb6,sb3), cp (sb40,sb41), cp (sb60,sb61), cp (sb95,sb96), cx (sb95,sb96), cx (sb60,sb61), cx (sb40,sb41), cx (sb6,sb3)]
+def abImpl : Anchor → PtBounds := (fun k => match k.val with
+  | 0 => (sb6,sb3)
+  | 1 => (sb40,sb41)
+  | 2 => (sb60,sb61)
+  | 3 => (sb95,sb96)
+  | 4 => cy (sb95,sb96)
+  | 5 => cy (sb60,sb61)
+  | 6 => cy (sb40,sb41)
+  | 7 => cy (sb6,sb3)
+  | 8 => cp (sb6,sb3)
+  | 9 => cp (sb40,sb41)
+  | 10 => cp (sb60,sb61)
+  | 11 => cp (sb95,sb96)
+  | 12 => cx (sb95,sb96)
+  | 13 => cx (sb60,sb61)
+  | 14 => cx (sb40,sb41)
+  | _ => cx (sb6,sb3))
+@[simp] theorem abImpl_0 : abImpl 0 = (sb6,sb3) := rfl
+@[simp] theorem abImpl_1 : abImpl 1 = (sb40,sb41) := rfl
+@[simp] theorem abImpl_2 : abImpl 2 = (sb60,sb61) := rfl
+@[simp] theorem abImpl_3 : abImpl 3 = (sb95,sb96) := rfl
+@[simp] theorem abImpl_4 : abImpl 4 = cy (sb95,sb96) := rfl
+@[simp] theorem abImpl_5 : abImpl 5 = cy (sb60,sb61) := rfl
+@[simp] theorem abImpl_6 : abImpl 6 = cy (sb40,sb41) := rfl
+@[simp] theorem abImpl_7 : abImpl 7 = cy (sb6,sb3) := rfl
+@[simp] theorem abImpl_8 : abImpl 8 = cp (sb6,sb3) := rfl
+@[simp] theorem abImpl_9 : abImpl 9 = cp (sb40,sb41) := rfl
+@[simp] theorem abImpl_10 : abImpl 10 = cp (sb60,sb61) := rfl
+@[simp] theorem abImpl_11 : abImpl 11 = cp (sb95,sb96) := rfl
+@[simp] theorem abImpl_12 : abImpl 12 = cx (sb95,sb96) := rfl
+@[simp] theorem abImpl_13 : abImpl 13 = cx (sb60,sb61) := rfl
+@[simp] theorem abImpl_14 : abImpl 14 = cx (sb40,sb41) := rfl
+@[simp] theorem abImpl_15 : abImpl 15 = cx (sb6,sb3) := rfl
+def ab : Anchor → PtBounds := abImpl
 
 theorem ab_contains (i : Anchor) : Encloses (ab i) (anchorsAt Root.coordinates i) := by
   rw [anchorsAt_tape]
@@ -135,7 +221,7 @@ theorem normB_sound {a u} (ha : Encloses a u) : Contains (normB a) (sqNorm u) :=
 theorem divB_sound {a b u v} (ha : Contains a u) (hb : Contains b v) (hd : DenOk b) :
     Contains (divB a b) (u/v) := by
   rw [div_eq_mul_inv]
-  exact mulBounds_contains ha (Interval.inv ⟨hd,le_rfl,le_rfl⟩ hb)
+  exact mulBounds_contains ha (Exact.Interval.inv ⟨hd,le_rfl,le_rfl⟩ hb)
 
 def pairA (j : Fin 16) (k : Fin 2) := crossB (ab (anchorOfPair j)) (cb (ownersOfPair j k))
 def pden (j : Fin 16) := subBounds (pairA j 0) (pairA j 1)
@@ -245,4 +331,4 @@ theorem weights_near (e : Rod) :
     exact bound
   exact _root_.abs_le.mpr ⟨by linarith,by linarith⟩
 
-end DiskCovering.N26.Candidate.Response
+end DiskCovering.N26.Lower.Candidate.Response

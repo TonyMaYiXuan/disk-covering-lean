@@ -5,8 +5,11 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.M23Edge
-open UnitDiskVoronoi VoronoiStarBudget VoronoiStarArea VectorAngle
+namespace DiskCovering.N24.Lower.B14.M23Edge
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (cross dot length length_sq sqNorm vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.Basic.VectorAngle
 
 noncomputable section
 
@@ -84,4 +87,4 @@ theorem atan_majorant {x : ℝ} (hx : 0≤x) :
   linarith
 
 end
-end DiskCovering.N24.B14.M23Edge
+end DiskCovering.N24.Lower.B14.M23Edge

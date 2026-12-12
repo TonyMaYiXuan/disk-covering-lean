@@ -11,9 +11,11 @@ of radius q.  The arccos function already includes the full/empty/tangent
 cases.  Actual coverage yields one full turn, charged once per actual disk.
 -/
 
-namespace DiskCovering.CircleDiskCapacity
+namespace DiskCovering.Geometry.Circle.CircleDiskCapacity
+open DiskCovering.Geometry.Basic (dot length length_sq sqDist_eq sqNorm vsmul)
+open DiskCovering.Geometry.Radial (sqDist_swap)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -32,10 +34,10 @@ The disk is allowed to contain the origin or the whole test circle. -/
 theorem disk_footprint {q R t : ℝ} {c : Point}
     (hq : 0 < q) (hc : 0 < length c)
     (hd : sqDist (vsmul q (boundaryPoint t)) c ≤ R ^ 2) :
-    FiniteCircularCaps.PeriodicCap (DiskRayCone.center c)
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (CentralPatch.DiskRayCone.center c)
       (width q R (length c)) t := by
   let p := vsmul q (boundaryPoint t)
-  have hp : length p = q := DiskRayCone.length_positive_ray hq t
+  have hp : length p = q := CentralPatch.DiskRayCone.length_positive_ray hq t
   have hnorm : sqNorm p = q ^ 2 := by rw [← length_sq, hp]
   have hdist : sqDist c p ≤ R ^ 2 := by simpa only [sqDist_swap] using hd
   have hdot : (length c ^ 2 + q ^ 2 - R ^ 2) / 2 ≤ dot c p := by
@@ -48,18 +50,18 @@ theorem disk_footprint {q R t : ℝ} {c : Point}
       field_simp [hc.ne', hq.ne']
     rw [he]
     exact div_le_div_of_nonneg_right hdot (mul_pos hc hq).le
-  have hangle : VectorAngle.angle c p ≤
+  have hangle : Basic.VectorAngle.angle c p ≤
       Real.arccos ((length c ^ 2 + q ^ 2 - R ^ 2) / (2 * length c * q)) := by
-    unfold VectorAngle.angle
+    unfold Basic.VectorAngle.angle
     rw [hp]
     exact Real.arccos_le_arccos hratio
-  have hrep := SignedAngle.second_endpoint_phase hc (DiskRayCone.phase_rep c hc)
+  have hrep := Basic.SignedAngle.second_endpoint_phase hc (CentralPatch.DiskRayCone.phase_rep c hc)
     (q := p)
-  apply DiskRayCone.periodicCap_of_phase hrep (show p = vsmul q (boundaryPoint t) from rfl) hq
-  rw [show DiskRayCone.phase c + SignedAngle.value c p - DiskRayCone.phase c =
-    SignedAngle.value c p by ring, SignedAngle.abs_value]
+  apply CentralPatch.DiskRayCone.periodicCap_of_phase hrep (show p = vsmul q (boundaryPoint t) from rfl) hq
+  rw [show CentralPatch.DiskRayCone.phase c + Basic.SignedAngle.value c p - CentralPatch.DiskRayCone.phase c =
+    Basic.SignedAngle.value c p by ring, Basic.SignedAngle.abs_value]
   calc
-    VectorAngle.angle c p ≤ _ := hangle
+    Basic.VectorAngle.angle c p ≤ _ := hangle
     _ = Real.pi * width q R (length c) := by
       unfold width
       field_simp [Real.pi_ne_zero]
@@ -69,12 +71,12 @@ theorem one_le_sum_widths {ι : Type*} [Fintype ι]
     (hc : ∀ i, 0 < length (c i))
     (hcover : ∀ p, sqNorm p = q ^ 2 → ∃ i, sqDist p (c i) ≤ R ^ 2) :
     1 ≤ ∑ i, width q R (length (c i)) := by
-  apply FiniteCircularCaps.one_le_sum_widths
-    (fun i => DiskRayCone.center (c i)) (fun i => width q R (length (c i)))
-    (fun i => DiskRayCone.center_mem (c i)) (fun i => width_mem _ _ _)
+  apply FiniteComplex.FiniteCircularCaps.one_le_sum_widths
+    (fun i => CentralPatch.DiskRayCone.center (c i)) (fun i => width q R (length (c i)))
+    (fun i => CentralPatch.DiskRayCone.center_mem (c i)) (fun i => width_mem _ _ _)
   intro t _ht
   have hp : sqNorm (vsmul q (boundaryPoint t)) = q ^ 2 := by
-    rw [← length_sq, DiskRayCone.length_positive_ray hq]
+    rw [← length_sq, CentralPatch.DiskRayCone.length_positive_ray hq]
   obtain ⟨i, hi⟩ := hcover _ hp
   exact ⟨i, disk_footprint hq (hc i) hi⟩
 
@@ -128,4 +130,4 @@ theorem capacity_empty {q d : ℝ} (hq : 0 < q) (hd : 0 < d)
 
 
 end
-end DiskCovering.CircleDiskCapacity
+end DiskCovering.Geometry.Circle.CircleDiskCapacity

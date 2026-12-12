@@ -4,7 +4,8 @@ public import DiskCovering.Geometry.Basic.TriangleCoverage
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Rod
+open DiskCovering.Geometry.Basic (InTriangle blend cross vsub)
 noncomputable section
 
 def orient (a b c : Point) : ℝ := cross (vsub b a) (vsub c a)
@@ -71,9 +72,9 @@ theorem InTriangle.halfplanes {a b c p : Point} (harea : 0 < orient a b c)
     0 ≤ orient a b p ∧ 0 ≤ orient b c p ∧ 0 ≤ orient c a p := by
   have hbc : 0 ≤ orient b c a := by rw [← orient_cyclic]; exact harea.le
   have hca : 0 ≤ orient c a b := by rw [orient_cyclic]; exact harea.le
-  exact ⟨hp.orient_nonneg (by simp) (by simp) harea.le,
-    hp.orient_nonneg hbc (by simp) (by simp),
-    hp.orient_nonneg (by simp) hca (by simp)⟩
+  exact ⟨(InTriangle.orient_nonneg hp) (by simp) (by simp) harea.le,
+    (InTriangle.orient_nonneg hp) hbc (by simp) (by simp),
+    (InTriangle.orient_nonneg hp) (by simp) hca (by simp)⟩
 
 /-- The union survives a diagonal flip in a strictly convex quadrilateral.
 This is a pointwise proof and does not invoke a winding-number premise. -/
@@ -90,14 +91,14 @@ theorem triangle_flip {a b c d p : Point}
   have hedge : 0 ≤ orient a b p ∧ 0 ≤ orient b c p ∧
       0 ≤ orient c d p ∧ 0 ≤ orient d a p := by
     rcases hp with hp | hp
-    · exact ⟨hp.orient_nonneg (by simp) (by simp) habc.le,
-        hp.orient_nonneg hBCA (by simp) (by simp),
-        hp.orient_nonneg hCDA hCDB (by simp),
-        hp.orient_nonneg (by simp) hDAB hDAC⟩
-    · exact ⟨hp.orient_nonneg (by simp) habc.le habd.le,
-        hp.orient_nonneg hBCA (by simp) hbcd.le,
-        hp.orient_nonneg hCDA (by simp) (by simp),
-        hp.orient_nonneg (by simp) hDAC (by simp)⟩
+    · exact ⟨(InTriangle.orient_nonneg hp) (by simp) (by simp) habc.le,
+        (InTriangle.orient_nonneg hp) hBCA (by simp) (by simp),
+        (InTriangle.orient_nonneg hp) hCDA hCDB (by simp),
+        (InTriangle.orient_nonneg hp) (by simp) hDAB hDAC⟩
+    · exact ⟨(InTriangle.orient_nonneg hp) (by simp) habc.le habd.le,
+        (InTriangle.orient_nonneg hp) hBCA (by simp) hbcd.le,
+        (InTriangle.orient_nonneg hp) hCDA (by simp) (by simp),
+        (InTriangle.orient_nonneg hp) (by simp) hDAC (by simp)⟩
   by_cases h : 0 ≤ orient b d p
   · exact Or.inl (triangle_of_halfplanes habd hedge.1 h hedge.2.2.2)
   · have hn : 0 ≤ orient d b p := by rw [orient_reverse]; linarith
@@ -108,7 +109,7 @@ theorem triangle_insert {a b c u p : Point} (habc : 0 < orient a b c)
     (habu : 0 < orient a b u) (hbcu : 0 < orient b c u) (hcau : 0 < orient c a u)
     (hp : InTriangle a b c p) :
     InTriangle u a b p ∨ InTriangle u b c p ∨ InTriangle u c a p := by
-  have hplanes := hp.halfplanes habc
+  have hplanes := (InTriangle.halfplanes (hp := hp)) habc
   have hA : 0 < orient u a b := by rw [orient_cyclic]; exact habu
   have hB : 0 < orient u b c := by rw [orient_cyclic]; exact hbcu
   have hC : 0 < orient u c a := by rw [orient_cyclic]; exact hcau
@@ -144,7 +145,7 @@ theorem triangle_split_edge {a b c u p : Point} {t : ℝ}
     (ht : 0 ≤ t) (ht1 : t ≤ 1) (hu : u = blend t a b)
     (habc : 0 < orient a b c) (hauc : 0 < orient a u c) (hubc : 0 < orient u b c)
     (hp : InTriangle a b c p) : InTriangle a u c p ∨ InTriangle u b c p := by
-  have hplanes := hp.halfplanes habc
+  have hplanes := (InTriangle.halfplanes (hp := hp)) habc
   have h1 : orient a u p = (1-t)*orient a b p := by rw [hu]; unfold orient cross vsub blend; ring
   have h2 : orient u b p = t*orient a b p := by rw [hu]; unfold orient cross vsub blend; ring
   have h1n : 0 ≤ orient a u p := by rw [h1]; exact mul_nonneg (sub_nonneg.mpr ht1) hplanes.1
@@ -160,7 +161,7 @@ theorem triangle_split_collinear {a b c u p : Point}
     (habc : 0 < orient a b c) (hauc : 0 < orient a u c)
     (hubc : 0 < orient u b c) (habu : orient a b u = 0)
     (hp : InTriangle a b c p) : InTriangle a u c p ∨ InTriangle u b c p := by
-  have hplanes := hp.halfplanes habc
+  have hplanes := (InTriangle.halfplanes (hp := hp)) habc
   have hi : orient a b c*orient a u p =
       orient a u c*orient a b p+orient a b u*orient a c p := by
     unfold orient cross vsub
@@ -196,15 +197,15 @@ theorem triangle_merge_collinear {a b c u p : Point}
   have hcaU : 0 ≤ orient c a u := by rw [orient_cyclic]; exact hauc.le
   apply triangle_of_halfplanes habc
   · rcases hp with hp | hp
-    · exact hp.orient_nonneg (by simp) (by rw [habu]) habc.le
-    · exact hp.orient_nonneg (by rw [habu]) (by simp) habc.le
+    · exact (InTriangle.orient_nonneg hp) (by simp) (by rw [habu]) habc.le
+    · exact (InTriangle.orient_nonneg hp) (by rw [habu]) (by simp) habc.le
   · rcases hp with hp | hp
-    · exact hp.orient_nonneg hbcA hbcU (by simp)
-    · exact hp.orient_nonneg hbcU (by simp) (by simp)
+    · exact (InTriangle.orient_nonneg hp) hbcA hbcU (by simp)
+    · exact (InTriangle.orient_nonneg hp) hbcU (by simp) (by simp)
   · rcases hp with hp | hp
-    · exact hp.orient_nonneg (by simp) hcaU (by simp)
-    · exact hp.orient_nonneg hcaU hcaB (by simp)
+    · exact (InTriangle.orient_nonneg hp) (by simp) hcaU (by simp)
+    · exact (InTriangle.orient_nonneg hp) hcaU hcaB (by simp)
 
 
 end
-end DiskCovering
+end DiskCovering.Geometry.Rod

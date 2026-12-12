@@ -16,8 +16,11 @@ meta import DiskCovering.N24.Lower.B15.Circle.SixRoute
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
-open CoreLabels CoreCatalogue B14.SupportCircle
+namespace DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Circle.CoreLabels DiskCovering.N24.Lower.B15.Circle.CoreCatalogue B14.SupportCircle
 
 def remainingTypes : ℕ → List Core
   | 6 => []
@@ -37,7 +40,7 @@ private theorem six_tags : ∀ i : Core,i≠38 →
     (∀ m : RadiusPrice.Trial,RadiusPrice.tag m=i → 6<RadiusPrice.required m) →
     i∈SixRoute.eligible := by native_decide
 
-def Remainder {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
+def Remainder {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
     (H : ActualLayer D C) (hb : D.B=15) : Prop :=
     ∃ (L : Labels D C) (i : Core) (a : Action),
       (family D C L).image vertices = pattern i a ∧
@@ -47,15 +50,15 @@ def Remainder {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeom
       (∃ e : Fin 3, (∀ j,Rings.Wedges.counts D C H a j≤4) ∧
         (∑ j,Rings.Wedges.counts D C H a j)=15-e.val ∧ (∀ j,Rings.Wedges.cuts D C H a j≤2) ∧
         (∑ j,Rings.Wedges.cuts D C H a j)=e.val ∧
-        Rings.allowed i (Rings.Wedges.counts D C H a) (Rings.Wedges.cuts D C H a)=true) ∧
-      Rings.UniformPrice.Unpaid D C H i a ∧ (∃ P : Rings.Placed D hb (Rings.OriginalMesh.codes i (Rings.ActualClock.row D C H a)),
+        DiskCovering.N24.Lower.B15.Rings.allowed i (Rings.Wedges.counts D C H a) (Rings.Wedges.cuts D C H a)=true) ∧
+      Rings.UniformPrice.Unpaid D C H i a ∧ (∃ P : DiskCovering.N24.Lower.B15.Rings.Placed D hb (Rings.OriginalMesh.codes i (Rings.ActualClock.row D C H a)),
         P.site=Rings.OriginalMesh.site D C H hb a L ∧ sqNorm (D.center (P.site 23))≤D.rho^2) ∧
-      FanFootprints.Facts D C ∧ OuterSizes.Facts D C H ∧ OuterPrices.AllCaps D C H ∧ OuterPrices.Prices D C H ∧ OriginalWord.Reading D C H ∧ (∃ V : GuardRuns.Cut D C,ZeroFans.Facts D C V ∧ ((used D C.rim).card=6 → SixBlock.Placement D C V)) ∧
+      DiskCovering.N24.Lower.B15.FanFootprints.Facts D C ∧ DiskCovering.N24.Lower.B15.OuterSizes.Facts D C H ∧ DiskCovering.N24.Lower.B15.OuterPrices.AllCaps D C H ∧ DiskCovering.N24.Lower.B15.OuterPrices.Prices D C H ∧ DiskCovering.N24.Lower.B15.OriginalWord.Reading D C H ∧ (∃ V : DiskCovering.N24.Lower.B15.GuardRuns.Cut D C,DiskCovering.N24.Lower.B15.ZeroFans.Facts D C V ∧ ((used D C.rim).card=6 → SixBlock.Placement D C V)) ∧
       i ∈ remainingTypes (used D C.rim).card ∧
       (used D C.rim).card≠6
 
 theorem actual_remaining_types {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
-    (C : B14.CentralGeometry D) (H : ActualLayer D C) (hR : R≤comparisonRadius)
+    (C : DiskCovering.N24.Lower.B14.CentralGeometry D) (H : ActualLayer D C) (hR : R≤comparisonRadius)
     (hb : D.B=15) (hm : D.m=24) :
     Remainder D C H hb := by
   classical
@@ -64,7 +67,7 @@ theorem actual_remaining_types {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
     calc (used D C.rim).card ≤ (Finset.univ : Finset (Fin C.rim.size)).card :=
            Finset.card_image_le
          _ = 8 := by simp [H.shells]
-  obtain ⟨V,Vp⟩:=ZeroFans.actual D C H hR hb
+  obtain ⟨V,Vp⟩:=DiskCovering.N24.Lower.B15.ZeroFans.actual D C H hR hb
   have nonwheel (six : (used D C.rim).card=6) : i≠38 := by
     rintro rfl
     exact SixWheel.excludes D C V L H hR hb hm six a faces
@@ -74,12 +77,12 @@ theorem actual_remaining_types {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
     exact SixRoute.excludes D C H V L a i faces valid hR hb k
   have nonsplit (eight : (used D C.rim).card=8) : i≠35 := by
     rintro rfl
-    exact Split.excludes D C H L a hR hb faces eight.ge
+    exact DiskCovering.N24.Lower.B15.Split.excludes D C H L a hR hb faces eight.ge
   let k : Fin 9 := ⟨(used D C.rim).card, Nat.lt_succ_of_le bound⟩
   have list := listed k i H.guards nonsix nonsplit mc prices
-  have member : i∈Rings.coreIds := by
-    have all : ∀ (k : Fin 9) (g : Core),g∈remainingTypes k.val → g∈Rings.coreIds := by native_decide
+  have member : i∈DiskCovering.N24.Lower.B15.Rings.coreIds := by
+    have all : ∀ (k : Fin 9) (g : Core),g∈remainingTypes k.val → g∈DiskCovering.N24.Lower.B15.Rings.coreIds := by native_decide
     exact all k i list
-  refine ⟨L,i,a,faces,(fun below=>Rings.Layout.actual D C H hR hb hm below L i a member faces),Rings.Admissible.actual D C H hb a hm hR L i faces,Rings.UniformPrice.unpaid D C H hR hb hm L i a faces,Rings.OriginalMesh.realized D C H hb a L hR i faces,FanFootprints.actual D C H hR hb,OuterSizes.actual D C H hR hb hm,OuterPrices.caps D C H hR hb,OuterPrices.prices D C H hR hb,OriginalWord.read D C H hR hb,⟨V,Vp,SixBlock.placement D C V H hR hb⟩,list,nonsix⟩
+  refine ⟨L,i,a,faces,(fun below=>Rings.Layout.actual D C H hR hb hm below L i a member faces),Rings.Admissible.actual D C H hb a hm hR L i faces,Rings.UniformPrice.unpaid D C H hR hb hm L i a faces,Rings.OriginalMesh.realized D C H hb a L hR i faces,DiskCovering.N24.Lower.B15.FanFootprints.actual D C H hR hb,DiskCovering.N24.Lower.B15.OuterSizes.actual D C H hR hb hm,DiskCovering.N24.Lower.B15.OuterPrices.caps D C H hR hb,DiskCovering.N24.Lower.B15.OuterPrices.prices D C H hR hb,DiskCovering.N24.Lower.B15.OriginalWord.read D C H hR hb,⟨V,Vp,SixBlock.placement D C V H hR hb⟩,list,nonsix⟩
 
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

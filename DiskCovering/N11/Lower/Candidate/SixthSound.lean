@@ -18,12 +18,12 @@ No symmetry or unordered-pair multiplicity theorem is used: all ordered
 81 pairs select a checked Gram row from the 45-row data.
 -/
 
-namespace DiskCovering.N11.CandidateSixthSound11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSixthSound11
 
 open scoped BigOperators
-open Candidate CandidateSemantics11 CandidatePerturbation11
-open CandidateSixthSchema11 CandidateSixthPhase11 CandidateSixthIntervals11
-open CandidateSixthModel11 CandidateBridgeContracts11
+open DiskCovering.N11.Lower.Candidate.CandidateSemantics11 DiskCovering.N11.Lower.Candidate.CandidatePerturbation11
+open DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11 DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11 DiskCovering.N11.Lower.Candidate.CandidateSixthIntervals11
+open DiskCovering.N11.Lower.Candidate.CandidateSixthModel11 DiskCovering.N11.Lower.Candidate.CandidateBridgeContracts11
 noncomputable section
 
 theorem check_parts (cert : Certificate) (hc : checkSixth11 cert = true) :
@@ -43,12 +43,12 @@ theorem coefficient_lower (cert : Certificate) (hg : checkGrams cert = true)
   let p := (cert.pairRef.get i).get j
   unfold checkGrams at hg
   have hg' := (of_decide_eq_true hg) p
-  have hgram := QuadraticCosine.rational_gram_lower
+  have hgram := Energy.Analytic.QuadraticCosine.rational_gram_lower
     (lowerMatrix cert p) gamma (gram cert p) hg' h
-  have hquad := QuadraticCosine.coefficientMatrix_quadratic
+  have hquad := Energy.Analytic.QuadraticCosine.coefficientMatrix_quadratic
     (fun (m : Mode) (d : Fin 8) => (frequency cert m d.succ : ℚ))
     (finiteLower cert) i j h
-  have hmatrix : QuadraticCosine.coefficientMatrix
+  have hmatrix : Energy.Analytic.QuadraticCosine.coefficientMatrix
       (fun (m : Mode) (d : Fin 8) => (frequency cert m d.succ : ℚ))
       (finiteLower cert) i j = lowerMatrix cert p := by
     funext u v
@@ -65,12 +65,12 @@ theorem proposal_curvature (cert : Certificate)
     (hg : checkGrams cert = true) (θ : Angle) (hθ : OrderedDomain θ)
     (h : Fin 8 → ℝ) :
     (1/10000 : ℝ)*(∑ i, h i^2) ≤
-      SimplexBernstein.quadraticForm (hessian proposalRawCoefficients θ) h := by
+      Energy.Simplex.SimplexBernstein.quadraticForm (hessian proposalRawCoefficients θ) h := by
   obtain ⟨hx,hs⟩ := simplexCoordinates_spec θ hθ
-  have he := QuadraticCosine.quadratic_lower
+  have he := Energy.Analytic.QuadraticCosine.quadratic_lower
     (fun (m : Mode) (d : Fin 8) => (frequency cert m d.succ : ℝ))
     (fun m => -(cert.coefficient.get m : ℝ))
-    (center cert) (CandidateSixthPhase11.radius cert) (vertex cert)
+    (center cert) (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert) (vertex cert)
     (fun m i j => (finiteLower cert m i j : ℝ)) (1/10000)
     (simplexCoordinates θ) h hx hs
     (vertex_abs_le cert hp)
@@ -88,17 +88,17 @@ theorem proposal_rods (cert : Certificate)
       (realization proposalResponse θ (edges e).2) ≤
         rodSquaredFactor*(proposalSquaredRadius : ℝ)-1/1000 := by
   obtain ⟨hx,hs⟩ := simplexCoordinates_spec θ hθ
-  have he := QuadraticCosine.affine_scalar_upper
+  have he := Energy.Analytic.QuadraticCosine.affine_scalar_upper
     (fun k : RodMode => ((cert.rodCoefficient.get k).get e : ℝ))
     (fun k => center cert (cert.rodMode.get k))
-    (fun k => CandidateSixthPhase11.radius cert (cert.rodMode.get k))
+    (fun k => DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert (cert.rodMode.get k))
     (fun k => vertex cert (cert.rodMode.get k))
     (2*(proposalSquaredRadius : ℝ)-1/1000) (simplexCoordinates θ) hx hs
     (fun k i => vertex_abs_le cert hp (cert.rodMode.get k) i)
     (fun i => rod_vertex_limit cert ht hp hr e i)
   simp_rw [← phase_identity cert hp _ θ hθ] at he
   rw [← mergedRod_binding cert hb θ e]
-  norm_num only [rodSquaredFactor, CandidateInput.rodSquaredFactor] at *
+  norm_num only [rodSquaredFactor, DiskCovering.N11.Lower.Candidate.CandidateInput.rodSquaredFactor] at *
   exact he
 
 /-- The continuous bridge requested by the new task division. The sole
@@ -108,9 +108,9 @@ The actual-table equation itself remains a separate finite execution gate.
 theorem checkSixth11_sound (cert : Certificate) (hc : checkSixth11 cert = true) :
     ProposalDomainBounds := by
   obtain ⟨_,hbi,ht,hp,hl,hg,hr⟩ := check_parts cert hc
-  have hb := CandidateSixthRawInteger11.checkRawBindingInt_sound cert hbi
+  have hb := DiskCovering.N11.Lower.Candidate.CandidateSixthRawInteger11.checkRawBindingInt_sound cert hbi
   exact ⟨proposal_curvature cert hb ht hp hl hg, proposal_rods cert hb ht hp hr⟩
 
 
 end
-end DiskCovering.N11.CandidateSixthSound11
+end DiskCovering.N11.Lower.Candidate.CandidateSixthSound11

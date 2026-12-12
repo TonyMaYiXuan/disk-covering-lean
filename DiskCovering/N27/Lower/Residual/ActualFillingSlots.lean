@@ -14,9 +14,9 @@ same physical labels.  A bijection transports the complete incident-face
 counts.  F₂ boundary coefficients and the actual four-clique exclusion
 then supply the small shared polygon-filling checker.
 -/
-namespace DiskCovering.N27.Residual.ActualFillingSlots
+namespace DiskCovering.N27.Lower.Residual.ActualFillingSlots
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteTriangleFan
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteTriangleFan DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -135,7 +135,7 @@ theorem no_four_clique (S : Finset C.Face) (site : Fin n → Fin C.siteCount)
     (hinj : Function.Injective site) (slots : Fin t → Triangle n) :
     noFourClique slots (row S site slots) := by
   intro v hv hadj
-  apply SmallTemplates.no_four_clique C (site∘v) (hinj.comp hv)
+  apply Classification.SmallTemplates.no_four_clique C (site∘v) (hinj.comp hv)
   intro a b hab
   obtain ⟨hne,j,hj,haj,hbj⟩ := hadj a b hab
   obtain ⟨f,_hf,hlabels⟩ := (row_present S site slots j).mp hj
@@ -250,4 +250,4 @@ theorem actual_fan (S : Finset C.Face) (site : Fin n → Fin C.siteCount)
     exact he.symm ▸ hg
 
 end
-end DiskCovering.N27.Residual.ActualFillingSlots
+end DiskCovering.N27.Lower.Residual.ActualFillingSlots

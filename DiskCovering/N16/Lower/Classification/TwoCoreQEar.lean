@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreAnchorCap
 
 /-! Q price from real faces and the two exposed boundary anchors. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -38,4 +39,4 @@ theorem twoCore_price_Q_outer_anchors (ρ : ℝ) (s : TwoCoreInput ρ)
     (s.boundary.angle ⟨ic.val+1, by omega⟩) ha0 hcap hfar hangle
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -4,15 +4,19 @@ public import DiskCovering.N26.Lower.B16.Ring.AttachmentCostModel
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.AttachmentCosts
-open Classification Classification.ActualCentral AttachmentDomain _root_.DiskCovering.N26.Residual.Star _root_.DiskCovering.N26.Residual.Star.RepeatArc
-open ShellTurns CentralBarrier CentralRootBlock TwoLayerBoundaryCount UnitDiskVoronoi
-open InteriorVoronoiDegree HarmonicCircleMass VectorAngle
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentCosts
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_sq sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain DiskCovering.N26.Lower.Residual.Star DiskCovering.N26.Lower.Residual.Star.RepeatArc
+open DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.Circle.HarmonicCircleMass DiskCovering.Geometry.Basic.VectorAngle
 open scoped Classical BigOperators
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
-variable (cap : R≤workingUpper) (C : (atCap D cap).ActualAngularCycle)
+variable (cap : R≤workingUpper) (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap)))
 
 private def normAt (v : Fin D.m) := length (scaledSite D.center v)
 private def xm := normAt D A.root.val
@@ -275,4 +279,4 @@ theorem original_costs_exclude (hm : D.m=26) (hb : D.B=16) (s8 : A.rim.size=8)
       linarith only [outside]
 
 end
-end DiskCovering.N26.Residual.B16Ring.AttachmentCosts
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentCosts

@@ -12,10 +12,11 @@ The selected positions are exactly the nonstationary inner steps.
 Their sorted list is in bijection with all original shell edges, and its
 owner value is the original support label of that very OII face.
 -/
-namespace DiskCovering.N27.Residual.MixedSupportSampling
+namespace DiskCovering.N27.Lower.Residual.MixedSupportSampling
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
-open MixedIncidence
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N27.Lower.Residual.MixedIncidence
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -132,7 +133,7 @@ theorem sample_forward
   have hnext := (hfor p).resolve_left hchange
   have hpair := sampleIndex_pair C ha start j
   rw [hnext] at hpair
-  have hlabel := FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair
+  have hlabel := DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair
   have hstep (i : Fin (actualMixedCycle C ha).length) :
       innerAt C ha start (finRotate (actualMixedCycle C ha).length i)=innerAt C ha start i ∨
       innerAt C ha start (finRotate (actualMixedCycle C ha).length i)=
@@ -168,7 +169,7 @@ theorem sample_backward
       s(sampleIndex C ha start j,finRotate C.actualBoundary.size (sampleIndex C ha start j)) := by
     rw [← hnext]
     simpa only [Sym2.eq_swap] using hpair
-  have hlabel := FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair'
+  have hlabel := DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair'
   have hprev : innerAt C ha start nxt=prev (innerAt C ha start p) := by
     simpa only [prev,nxt,Equiv.symm_apply_apply] using (congrArg prev hnext).symm
   have hstep (i : Fin (actualMixedCycle C ha).length) :
@@ -193,4 +194,4 @@ theorem sample_backward
 
 
 end
-end DiskCovering.N27.Residual.MixedSupportSampling
+end DiskCovering.N27.Lower.Residual.MixedSupportSampling

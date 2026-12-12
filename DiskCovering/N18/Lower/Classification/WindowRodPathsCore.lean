@@ -18,12 +18,14 @@ before angular pruning. Both extreme owners' full responsibilities are
 included in the span `w.span + 1`.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
+open Root (arcCapA fourRodCap sine_fourRodCap_gt sine_sixRodCap_gt sixRodCap thresholdU)
+open Geometry.Basic (length length_le_of_sq_le)
 
 open scoped BigOperators
-open UnitDiskVoronoi PhysicalAngleBase
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.Census.PhysicalAngleBase
 
-abbrev rodPathCheck := RodAngleCertificate.pathCheck
+abbrev rodPathCheck := Geometry.Rod.RodAngleCertificate.pathCheck
 
 /-- The sentinel is deliberately outside the face table. A missing witness
 therefore cannot pass the subsequent literal rod check. -/
@@ -112,15 +114,15 @@ theorem actual_window_span_of_check (hchecked : allWindowRodsCheck=true) {m : No
       (hcap : 0 ≤ cap ∧ cap ≤ 1/2) (hbudget : (bound : ℚ) * arcCapA < 1-cap)
       (hmargin : (steps : ℝ) * (thresholdU : ℝ) < 2 * Real.sin (Real.pi * (cap : ℝ))) :
       liftTurn hB theta (w.first+(w.span : Int))-liftTurn hB theta (w.first-1) ≤ (cap : ℝ) := by
-    let row : RodAngleCertificate.Window := ⟨w.first-1, w.span+1, steps, path, cap⟩
+    let row : Geometry.Rod.RodAngleCertificate.Window := ⟨w.first-1, w.span+1, steps, path, cap⟩
     have stop : row.stop = w.first + (w.span : Int) := by
-      simp only [row, RodAngleCertificate.Window.stop, Nat.cast_add, Nat.cast_one]
+      simp only [row, Geometry.Rod.RodAngleCertificate.Window.stop, Nat.cast_add, Nat.cast_one]
       ring
     have budget : ((w.span+1 : Nat) : ℚ) * arcCapA < 1-cap := by
       have hn : 0 ≤ arcCapA := by norm_num [arcCapA]
       exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hsize) hn).trans_lt hbudget
     have gate : row.check (auxiliaryRods B fs) (windowIndex B) arcCapA = true := by
-      unfold RodAngleCertificate.Window.check
+      unfold Geometry.Rod.RodAngleCertificate.Window.check
       rw [stop]
       exact Bool.and_eq_true_iff.mpr ⟨hpath, decide_eq_true ⟨hcap.1,hcap.2,budget⟩⟩
     have anchors (i : Int) : z (windowIndex B i) = boundaryPoint (liftTurn hB theta i) := by
@@ -132,7 +134,7 @@ theorem actual_window_span_of_check (hchecked : allWindowRodsCheck=true) {m : No
       have cap_eq : (arcCapA : ℝ) = 9372 / 100000 := by norm_num [arcCapA]
       rw [cap_eq]
       exact hgap (cyclicIndex B hB i)
-    have sound := RodAngleCertificate.window_sound gate hr hrU
+    have sound := Geometry.Rod.RodAngleCertificate.window_sound gate hr hrU
       (fun e he => length_le_of_sq_le hr (hz e he)) anchors gaps hmargin
     rw [stop] at sound
     exact sound
@@ -178,4 +180,4 @@ def angleRealizationOfPhysicalModel_of_check (hchecked : allWindowRodsCheck=true
 
 
 end
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

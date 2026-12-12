@@ -7,8 +7,8 @@ public import DiskCovering.Exact.Interval.Interval
 
 /-! A whole radial interval is bounded by one proposed circle-cap angle.
 The exact quadratic minimum retains its interior critical point. -/
-namespace DiskCovering.QuadraticCircleCap
-open _root_.DiskCovering.Interval
+namespace DiskCovering.Exact.Interval.QuadraticCircleCap
+
 
 def quadraticMinimum (radius q lo hi : ℚ) : ℚ :=
   if radius * q ≤ lo then lo ^ 2 - 2 * radius * q * lo + radius ^ 2 - 1
@@ -17,8 +17,8 @@ def quadraticMinimum (radius q lo hi : ℚ) : ℚ :=
 
 def check (radius : ℚ) (box : Bounds) (angle : ℚ) : Bool :=
   decide (0 < radius ∧ 0 < box.lo ∧ box.lo ≤ box.hi ∧ 0 ≤ angle ∧ angle ≤ 3 / 2) &&
-    RationalTrig.checkCosRadian angle (-1) (RationalTrig.cosRadianBounds angle).2 &&
-      decide (0 ≤ quadraticMinimum radius (RationalTrig.cosRadianBounds angle).2 box.lo box.hi)
+    DiskCovering.Exact.Interval.RationalTrig.checkCosRadian angle (-1) (DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds angle).2 &&
+      decide (0 ≤ quadraticMinimum radius (DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds angle).2 box.lo box.hi)
 
 theorem quadraticMinimum_sound {radius q lo hi : ℚ}
     (h : 0 ≤ quadraticMinimum radius q lo hi) {x : ℝ}
@@ -51,15 +51,15 @@ theorem sound {radius angle : ℚ} {box : Bounds} (h : check radius box angle = 
   have hloR : (0 : ℝ) < box.lo := by exact_mod_cast hlo
   have hxR : 0 < x := hloR.trans_le hx.1
   have hq := quadraticMinimum_sound hminimum hx
-  have hlower : ((RationalTrig.cosRadianBounds angle).2 : ℝ) ≤
+  have hlower : ((DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds angle).2 : ℝ) ≤
       ((radius : ℝ) ^ 2 + x ^ 2 - 1) / (2 * radius * x) := by
     apply (le_div_iff₀ (by positivity : 0 < 2 * (radius : ℝ) * x)).2
     nlinarith only [hq]
-  have hc := (RationalTrig.cosRadianBounds_sound _ _ _ hcos).2
+  have hc := (DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ hcos).2
   have hanti := Real.antitone_arccos (hc.trans hlower)
   have ha0R : (0 : ℝ) ≤ angle := by exact_mod_cast ha0
   have ha1R : (angle : ℝ) ≤ 3 / 2 := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr ha1
   rwa [Real.arccos_cos ha0R (by linarith [Real.pi_gt_three])] at hanti
 
-end DiskCovering.QuadraticCircleCap
+end DiskCovering.Exact.Interval.QuadraticCircleCap

@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreArc
 
 /-! The L price on the actual owner and its real boundary anchors. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -55,4 +56,4 @@ theorem twoCore_price_L_cones (ρ : ℝ) (s : TwoCoreInput ρ)
     s.radius_nonneg (twoCore_radius_le_sharp ρ s) ha.1 ha.2 hlo hhi hθ h₀ h₁ hxb hyb
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

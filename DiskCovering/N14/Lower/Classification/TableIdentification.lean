@@ -7,8 +7,8 @@ public import DiskCovering.N14.Lower.Classification.OrientedIdentification
 /-! A finite complete table of real faces is identified with the entire
 prepared face set. The constructor proves the face bijection from actual
 row witnesses, source-row distinctness and the actual face cardinality. -/
-namespace DiskCovering.N14.Classification.TableIdentification
-open UnitDiskVoronoi ModelTransport
+namespace DiskCovering.N14.Lower.Classification.TableIdentification
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.ModelTransport
 noncomputable section
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} {b f : ℕ} (M : Model b f)
@@ -122,4 +122,4 @@ def identification (hsize : b=10 ∨ b=11) (hB : D.boundaryCount=b)
 
 end Rows
 end
-end DiskCovering.N14.Classification.TableIdentification
+end DiskCovering.N14.Lower.Classification.TableIdentification

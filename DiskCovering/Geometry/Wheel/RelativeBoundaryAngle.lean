@@ -17,9 +17,10 @@ closed half-turn window, and increases by 2*pi when Q does. There is no
 integer rounding oracle or an assumed global ordering of residual angles.
 -/
 
-namespace DiskCovering.RelativeBoundaryAngle
+namespace DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
+open DiskCovering.Geometry.Basic (cross dot dot_comm dot_le_length_mul length length_nonneg length_sq sqDist_eq sqNorm sqNorm_nonneg)
 
-open PolarChordDistance BoundaryDirectionCap
+open DiskCovering.Geometry.Wheel.PolarChordDistance Radial.BoundaryDirectionCap
 noncomputable section
 
 def unitPoint (Q : ℝ) : Point := polarPoint 1 Q
@@ -38,7 +39,7 @@ theorem unitPoint_length (Q : ℝ) : length (unitPoint Q) = 1 := by
 
 theorem frame_identity (p : Point) (Q : ℝ) :
     (cross (unitPoint Q) p) ^ 2 + (dot (unitPoint Q) p) ^ 2 = (length p) ^ 2 := by
-  have h := WheelTriangleGeometry.cross_sq_add_dot_sq (unitPoint Q) p
+  have h := DiskCovering.Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq (unitPoint Q) p
   rw [unitPoint_sqNorm, one_mul, ← length_sq] at h
   exact h
 
@@ -163,4 +164,4 @@ theorem angleLift_add_two_pi (p : Point) (Q : ℝ) :
   ring
 
 end
-end DiskCovering.RelativeBoundaryAngle
+end DiskCovering.Geometry.Wheel.RelativeBoundaryAngle

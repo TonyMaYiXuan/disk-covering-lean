@@ -16,7 +16,9 @@ of sites is allowed to decrease, and no combinatorial classification, boundary
 count, central-block property or fictitious padding site is assumed here.
 -/
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
+open DiskCovering.Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell cell_distance_le exists_voronoi_cell_missing_unit_boundary irredundant_cell_contains_cap unitBoundaryCells unitBoundaryCells_card_lt)
+open DiskCovering.Geometry.Circle (CircularCap)
 
 noncomputable section
 
@@ -83,6 +85,8 @@ theorem prepare_strict_cover {n : ℕ} {c : Fin n → Point} {r R : ℝ}
   }⟩⟩
 
 namespace PreparedCover
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le exists_voronoi_cell_missing_unit_boundary irredundant_cell_contains_cap unitBoundaryCells unitBoundaryCells_card_lt)
+open DiskCovering.Geometry.Circle (CircularCap)
 
 variable {n : ℕ} {ρ : ℝ} (C : PreparedCover n ρ)
 
@@ -95,9 +99,9 @@ theorem centers_injective : Function.Injective C.center :=
 def boundaryOwners : Finset (Fin C.m) := unitBoundaryCells C.center
 
 /-- All actual three-site faces, not a proposed or partially selected mesh. -/
-def faces : Finset (Finset (Fin C.m)) := UnitDiskVoronoi.voronoiFaces C.center
+def faces : Finset (Finset (Fin C.m)) := DiskCovering.Geometry.UnitDiskVoronoi.voronoiFaces C.center
 
-abbrev Face := UnitDiskVoronoi.VoronoiFace C.center
+abbrev Face := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace C.center
 
 /-- Every actual Voronoi face has one physical witness shared by its three
 incident sites.  Consumers do not get separate points for separate rods. -/
@@ -124,10 +128,10 @@ theorem faceWitness_equal_distance (f : C.Face) {i j : Fin C.m}
 /-- Euler's relation for the actual clipped diagram is obtained before any
 face enumeration or combinatorial normal form is introduced. -/
 theorem euler :
-    (C.m : ℤ) - ((UnitDiskVoronoi.voronoiEdges C.center).card : ℤ) +
+    (C.m : ℤ) - ((DiskCovering.Geometry.UnitDiskVoronoi.voronoiEdges C.center).card : ℤ) +
       (C.faces.card : ℤ) = 1 := by
   let : NeZero C.m := ⟨ne_of_gt C.positive⟩
-  exact UnitDiskVoronoi.voronoi_dual_euler C.center C.normalized
+  exact DiskCovering.Geometry.UnitDiskVoronoi.voronoi_dual_euler C.center C.normalized
     C.general_position.no_four
 
 theorem no_return (hρ : ρ ^ 2 < 1) (i : Fin C.m) (a b : Point)
@@ -160,7 +164,7 @@ theorem prepare_strict_radial_cover {n : ℕ} {c : Fin n → Point} {r R : ℝ}
     ∃ ρ : ℝ, r < ρ ∧ ρ < R ∧ Nonempty (PreparedRadialCover n ρ) := by
   classical
   obtain ⟨ρ, d, hrρ, hρR, hd⟩ :=
-    RadialNormalization.strict_cover_has_radial_general_position hc hsmall hR
+    Radial.RadialNormalization.strict_cover_has_radial_general_position hc hsmall hR
   obtain ⟨s, hs, hsn, hscover, hsprivate⟩ := exists_irredundant_subcover hd.covering
   let f : Fin s.card → Fin n := fun i => (s.equivFin.symm i).val
   have hf : Function.Injective f := by
@@ -194,15 +198,15 @@ namespace PreparedRadialCover
 
 variable {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
 
-theorem normalizedCover : RadialNormalization.NormalizedCover C.center ρ :=
+theorem normalizedCover : Radial.RadialNormalization.NormalizedCover C.center ρ :=
   ⟨C.cover, C.radial_wall, C.general_position.injective,
     C.general_position.no_three, C.general_position.no_four,
     C.general_position.no_boundary_three⟩
 
 noncomputable def boundaryCycle (hρ : ρ < 1/2) :
-    UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle C.center :=
-  (UnitDiskVoronoi.RadialBoundaryCycle.boundaryCycle_exists C.normalizedCover hρ).some
+    Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle C.center :=
+  (Radial.UnitDiskVoronoi.RadialBoundaryCycle.boundaryCycle_exists C.normalizedCover hρ).some
 
 end PreparedRadialCover
 end
-end DiskCovering
+end DiskCovering.Geometry.Basic

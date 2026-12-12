@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 meet a shell vertex. Every label has incidence zero or two, so the only
 possible additional pair edges are the direct route or the route through
 the third label. The calculation has no geometry or disk-count premise. -/
-namespace DiskCovering.Exact.ThreeLabelIncidence
+namespace DiskCovering.N27.Lower.Exact.ThreeLabelIncidence
 open scoped BigOperators
 set_option maxHeartbeats 0
 
@@ -43,4 +43,4 @@ theorem local_complete (a b : Fin 3) (row : Fin 3 → Bool)
     (h : LocalValid a b row) : ∃ via : Bool, row=pattern a b via :=
   (of_decide_eq_true local_checked) a b row h
 
-end DiskCovering.Exact.ThreeLabelIncidence
+end DiskCovering.N27.Lower.Exact.ThreeLabelIncidence

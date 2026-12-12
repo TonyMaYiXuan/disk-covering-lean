@@ -16,10 +16,11 @@ Nat-labelled degree and three-clique tests from the original prepared
 cover and a complete, explicitly identified face-set relabelling.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms
+namespace DiskCovering.N20.Lower.Classification.NormalForms
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi Forest LiteralTransport CoreEnumeration SupportedCycle
-open WindowGeometry
+open Geometry.UnitDiskVoronoi Residual.Forest DiskCovering.N20.Lower.Classification.LiteralTransport DiskCovering.N20.Lower.Classification.CoreEnumeration DiskCovering.N20.Lower.Classification.SupportedCycle
+open DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
 noncomputable section
 
 def networkFace {B F : ℕ} (G : Network 20 B F) (f : Fin F) : Face :=
@@ -102,19 +103,19 @@ def orderedRealization_of_rows {n F : ℕ} (row : RawRecord) (h : row.ValidAt n)
   anchors := x.anchors
 
 def modelRow_orderedRealization {branch : Fin 5} {p : Parameter} {n F : ℕ}
-    (hB : (CoreData.actual branch).boundary=n+1)
+    (hB : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary=n+1)
     (hrow : rowsComplex (modelRow branch p).faces=
-      model (CoreData.actual branch).boundary (CoreData.actual branch).circle p)
+      model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p)
     (hs : (modelRow branch p).ValidAt n)
     (G : Network 20 (n+1) F) {r : ℝ} (x : OrderedRealization G r)
     (howner : ∀ i,(G.owner i).val=i.val)
-    (hfaces : model (n+1) (CoreData.actual branch).circle p ⊆ networkFaces G) :
+    (hfaces : model (n+1) (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p ⊆ networkFaces G) :
     OrderedRealization (networkAt n (modelRow branch p) hs) r :=
   orderedRealization_of_rows (modelRow branch p) hs G x howner (by
     rw [hrow,hB]
     exact hfaces)
 
-theorem mem_coreNeighbors {F : CoreEnumeration.Complex} {v w : ℕ} :
+theorem mem_coreNeighbors {F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex} {v w : ℕ} :
     w ∈ coreNeighbors F v ↔ w≠v ∧ ∃ f ∈ F,v ∈ f ∧ w ∈ f := by
   simp only [coreNeighbors,Finset.mem_erase,Finset.mem_biUnion,Finset.mem_filter]
   constructor
@@ -124,6 +125,7 @@ theorem mem_coreNeighbors {F : CoreEnumeration.Complex} {v w : ℕ} :
     exact ⟨hne,f,⟨hf,hv⟩,hw⟩
 
 namespace ActualModel
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {R : ℝ} (D : Data R) (labels : Fin D.prepared.m ≃ Fin 20)
 
@@ -133,7 +135,7 @@ theorem label_injective : Function.Injective (label D labels) := by
   intro v w h
   exact labels.injective (Fin.ext h)
 
-def faces : CoreEnumeration.Complex :=
+def faces : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex :=
   Finset.univ.image (fun f : ActualFace D.prepared.center => f.val.image (label D labels))
 
 theorem faces_vertex_bound {f : Face} (hf : f ∈ faces D labels) {a : ℕ} (ha : a ∈ f) : a<20 := by
@@ -147,7 +149,7 @@ theorem neighbor_bound {a b : ℕ} (hb : b ∈ coreNeighbors (faces D labels) a)
 
 theorem neighbors_eq (hRU : R ≤ radiusUpper) (v : Fin D.prepared.m) :
     coreNeighbors (faces D labels) (label D labels v)=
-      (InteriorVoronoiDegree.neighbors D.prepared.center v).image (label D labels) := by
+      (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.prepared.center v).image (label D labels) := by
   classical
   have hl := label_injective D labels
   ext a
@@ -166,11 +168,11 @@ theorem neighbors_eq (hRU : R ≤ radiusUpper) (v : Fin D.prepared.m) :
       ⟨hvw,g.witness,g.witness_mem D.prepared.general_position.no_three v hv',
         g.witness_mem D.prepared.general_position.no_three w hw⟩
     refine Finset.mem_image.mpr ⟨w,?_,hwa⟩
-    simpa [InteriorVoronoiDegree.neighbors] using hadj
+    simpa [Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors] using hadj
   · intro ha
     obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp ha
     have hadj : VoronoiAdjacent D.prepared.center v w := by
-      simpa [InteriorVoronoiDegree.neighbors] using hw
+      simpa [Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors] using hw
     let M := D.boundaryModel hRU
     obtain ⟨f,hvf,hwf⟩ := M.actualLink_edge_has_face D.prepared.general_position.no_three
       D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three v w hadj
@@ -188,7 +190,7 @@ theorem adjacent_of_neighbors (hRU : R ≤ radiusUpper) (v w : Fin D.prepared.m)
   obtain ⟨w',hw',he⟩ := Finset.mem_image.mp h
   have hw : w'=w := label_injective D labels he
   subst w'
-  simpa [InteriorVoronoiDegree.neighbors] using hw'
+  simpa [Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors] using hw'
 
 theorem irredundant (hRU : R ≤ radiusUpper) (B : ℕ)
     (hboundary : ∀ v,v ∈ unitBoundaryCells D.prepared.center ↔ label D labels v<B) :
@@ -227,14 +229,14 @@ theorem irredundant (hRU : R ≤ radiusUpper) (B : ℕ)
     have hzx : VoronoiAdjacent D.prepared.center z x := by
       obtain ⟨hne,q,hqx,hqz⟩ := hxz
       exact ⟨hne.symm,q,hqz,hqx⟩
-    obtain ⟨f,hf⟩ := IrredundantTriangles.actual_three_clique_face D hRU x y z hxy hyz hzx
+    obtain ⟨f,hf⟩ := DiskCovering.N20.Lower.Classification.IrredundantTriangles.actual_three_clique_face D hRU x y z hxy hyz hzx
     apply Finset.mem_image.mpr
     refine ⟨f,Finset.mem_univ _,?_⟩
     simp [hf,hx,hy,hz,triangle]
 
 /-- Exact full-face equality, not a subset or canonical key, transfers the
 two original irredundancy tests to the generated Nat model. -/
-theorem irredundant_of_faces_eq (hRU : R ≤ radiusUpper) (B : ℕ) (F : CoreEnumeration.Complex)
+theorem irredundant_of_faces_eq (hRU : R ≤ radiusUpper) (B : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (hboundary : ∀ v,v ∈ unitBoundaryCells D.prepared.center ↔ label D labels v<B)
     (hF : F=faces D labels) : Irredundant B F := by
   rw [hF]
@@ -268,7 +270,7 @@ theorem pair_count_relabel (v w : Fin D.prepared.m) :
       obtain ⟨_,hv,hw⟩ := Finset.mem_filter.mp hf
       exact Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨f,Finset.mem_univ _,rfl⟩,
         (hmem f v).2 hv,(hmem f w).2 hw⟩
-  rw [he,Finset.card_image_of_injective _ (OrientedState.faceImage_injective (label D labels) hl)]
+  rw [he,Finset.card_image_of_injective _ (SupportedCycle.OrientedState.faceImage_injective (label D labels) hl)]
 
 private theorem actual_pair_count_le_two (hRU : R ≤ radiusUpper)
     (v w : Fin D.prepared.m) (hvw : v≠w) :
@@ -277,7 +279,7 @@ private theorem actual_pair_count_le_two (hRU : R ≤ radiusUpper)
   by_cases hex : ∃ f : ActualFace D.prepared.center,v ∈ f.val ∧ w ∈ f.val
   · obtain ⟨f,hvf,hwf⟩ := hex
     let M := D.boundaryModel hRU
-    have hadj : (UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj v w :=
+    have hadj : (Geometry.UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj v w :=
       ⟨hvw,f.witness,f.witness_mem D.prepared.general_position.no_three v hvf,
         f.witness_mem D.prepared.general_position.no_three w hwf⟩
     have hc := M.actualLink_pair_incidence D.prepared.general_position.no_three
@@ -351,4 +353,4 @@ theorem boundary_pair_count_eq_one (hRU : R ≤ radiusUpper) (p : Fin D.cycle.co
 
 end ActualModel
 end
-end DiskCovering.N20.Classification.NormalForms
+end DiskCovering.N20.Lower.Classification.NormalForms

@@ -6,8 +6,10 @@ public import DiskCovering.N24.Lower.B14.FootprintBudgets
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Footprints
-open SharpMap B14.CentralWire B14.Footprint OriginalMesh ActualClock UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.Rings.Footprints
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.SharpMap B14.CentralWire B14.Footprint DiskCovering.N24.Lower.B15.Rings.OriginalMesh DiskCovering.N24.Lower.B15.Rings.ActualClock DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -57,7 +59,7 @@ def Source (W : Fans) : Prop := ∀ v : Fin 24,
 
 private theorem capacity (hR : R≤comparisonRadius) (W : Fans) (h : Source P W) (f : Feature)
     (ok : soundKey fs f=true) :
-    (∑ j∈(block W f).image (originalIndex P),D.arc j)*100000≤(price f:ℝ) := by
+    (∑ j∈(block W f).image (originalIndex P),(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) j)*100000≤(price f:ℝ) := by
   by_cases center : f.kind=0
   · have p:=center_pays D _ _ (h (label24 f.name))
     simp only [block,price,center,ite_true,Nat.cast_ofNat]
@@ -76,7 +78,7 @@ private theorem capacity (hR : R≤comparisonRadius) (W : Fans) (h : Source P W)
     rcases classify with inner|⟨outer,owner⟩
     · have z:=face_pays D hR paid
       simp only [price,inner,reduceCtorEq,ite_false]
-      change (∑ j∈marks,D.arc j)*100000≤43900
+      change (∑ j∈marks,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) j)*100000≤43900
       linarith only [z]
     · let i:=label15 (first f.name).val
       have tag : first f.name=i.castLE (by decide) := Fin.ext (Nat.mod_eq_of_lt owner).symm
@@ -85,7 +87,7 @@ private theorem capacity (hR : R≤comparisonRadius) (W : Fans) (h : Source P W)
         exact a
       have z:=marked_pays D hR paid lives
       simp only [price,outer,reduceCtorEq,ite_false,ite_true,Nat.cast_ofNat]
-      change (∑ j∈marks,D.arc j)*100000≤41100
+      change (∑ j∈marks,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) j)*100000≤41100
       linarith only [z]
 
 theorem impossible (hR : R≤comparisonRadius) (W : Fans) (h : Source P W) (a : Feature) (b : Option Feature)
@@ -93,10 +95,10 @@ theorem impossible (hR : R≤comparisonRadius) (W : Fans) (h : Source P W) (a : 
   obtain ⟨ha,rest⟩:=Bool.and_eq_true_iff.mp tested
   have firstCost:=capacity P hR W h a ha
   have totalResponsibility (U : Finset (Fin 15)) :
-      100000-(15-(U.card:ℝ))*7890≤(∑ i∈U.image (originalIndex P),D.arc i)*100000 := by
-    have pay:=D.boundary.subset_arc_lower (U.image (originalIndex P)) (fun i _=>arc_cap D hR i)
+      100000-(15-(U.card:ℝ))*7890≤(∑ i∈U.image (originalIndex P),(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)*100000 := by
+    have pay:=(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) (U.image (originalIndex P)) (fun i _=>arc_cap D hR i)
     change 1 - ((D.B : ℝ) - ((U.image (originalIndex P)).card : ℝ)) * (789 / 10000) ≤
-      ∑ i ∈ U.image (originalIndex P), D.arc i at pay
+      ∑ i ∈ U.image (originalIndex P), (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i at pay
     have count : (D.B : ℝ) = 15 := by exact_mod_cast hb
     rw [count, Finset.card_image_of_injective _ (index_inj P)] at pay
     linarith only [pay]
@@ -114,19 +116,19 @@ theorem impossible (hR : R≤comparisonRadius) (W : Fans) (h : Source P W) (a : 
     let U:=block W a ∪ block W b
     let A:=(block W a).image (originalIndex P)
     let B:=(block W b).image (originalIndex P)
-    have bound : (∑ i∈U.image (originalIndex P),D.arc i)≤(∑ i∈A,D.arc i)+(∑ i∈B,D.arc i) := by
+    have bound : (∑ i∈U.image (originalIndex P),(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)≤(∑ i∈A,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)+(∑ i∈B,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i) := by
       rw [show U.image (originalIndex P)=A∪B by simp only [U,A,B,Finset.image_union]]
-      have d:=Finset.sum_union_inter (s₁ := A) (s₂ := B) (f := D.arc)
-      linarith [show 0≤∑ i∈A∩B,D.arc i from Finset.sum_nonneg (fun i _=>(D.arc_pos i).le)]
+      have d:=Finset.sum_union_inter (s₁ := A) (s₂ := B) (f := (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D))
+      linarith [show 0≤∑ i∈A∩B,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i from Finset.sum_nonneg (fun i _=>((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) i).le)]
     have neg : price a+price b+7890*(15-U.card)<100000 := of_decide_eq_true ok
     have neg' : (price a:ℝ)+price b+7890*(15-(U.card:ℝ))<100000 := by
       have x : ((price a+price b+7890*(15-U.card):ℕ):ℝ)<100000 := by exact_mod_cast neg
       push_cast [Nat.cast_sub (cardLe U)] at x
       exact x
     have secondCost:=capacity P hR W h b bk
-    change (∑ i∈A,D.arc i)*100000≤_ at firstCost
-    change (∑ i∈B,D.arc i)*100000≤_ at secondCost
+    change (∑ i∈A,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)*100000≤_ at firstCost
+    change (∑ i∈B,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i)*100000≤_ at secondCost
     linarith only [neg',totalResponsibility U,firstCost,secondCost,bound]
 
 end
-end DiskCovering.N24.B15.Rings.Footprints
+end DiskCovering.N24.Lower.B15.Rings.Footprints

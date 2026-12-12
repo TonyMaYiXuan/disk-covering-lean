@@ -8,11 +8,11 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.Words.Outer
 /-! Exhaust all admissible locations of the single omitted owner in each
 canonical word. A route always checks its original positive legs once. -/
 
-namespace DiskCovering.N25.B15.NineExterior.WheelAtlas
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas
 
-open Classification FanBook WheelFaces
+open DiskCovering.N25.Lower.Classification DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.FanBook DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelFaces
 
-def word (i : Fin 674) : Word := WordTest.digits (Words.Outer.data.keys.getD i.val 0)
+def word (i : Fin 674) : Word := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordTest.digits (Words.NineExterior.Outer.data.keys.getD i.val 0)
 
 def possible (w : Word) : Option (Fin 15) → Bool
   | none => true
@@ -69,4 +69,4 @@ theorem contradicts {ρ : ℝ} {C : Prepared25 ρ} {w : Word} {T : SparseOrigina
   exact original_impossible ⟨g.route.source,g.route.realize good T m alignment (fun f =>
     available B spokes _ (List.all_eq_true.mp paid f (List.mem_finRange f)))⟩
 
-end DiskCovering.N25.B15.NineExterior.WheelAtlas
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas

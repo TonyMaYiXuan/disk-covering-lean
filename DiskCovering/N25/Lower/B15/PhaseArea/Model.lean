@@ -3,7 +3,7 @@ module
 public import DiskCovering.N25.Lower.B15.K9.Exterior.CoreFaces
 public import DiskCovering.N25.Lower.B15.OwnerChord.Circle
 public import DiskCovering.N25.Lower.Classification.B14AnnularForm
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
@@ -11,9 +11,10 @@ public import DiskCovering.Exact.Certificate.CompactData
 ten sites of the nine-shell central disk. Signed raw prices within a true
 Voronoi star are allowed because every leg has the same squared length. -/
 
-namespace DiskCovering.N25.B15.PhaseArea
+namespace DiskCovering.N25.Lower.B15.PhaseArea
+open DiskCovering.Geometry.Basic (cross dot length sqNorm)
 
-open Classification Classification.B14OrientedForm UnitDiskVoronoi NineExterior
+open DiskCovering.N25.Lower.Classification Classification.B14OrientedForm DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi K9.Exterior.NineExterior
 open scoped BigOperators
 
 abbrev I := Fin 15
@@ -27,7 +28,7 @@ structure Triangle where
   a : Fin 25
   b : Fin 25
   c : Fin 25
-  kind : NineExterior.Kind
+  kind : K9.Exterior.NineExterior.Kind
   deriving DecidableEq, Inhabited
 
 def Triangle.admits (t : Triangle) (w : Word) : Bool :=
@@ -43,7 +44,7 @@ structure Face where
   ac : Int
   deriving Inhabited
 
-abbrev U := B14AnnularForm.U
+abbrev U := Classification.B14AnnularForm.U
 def rate (z : Int) : ℚ := (z:ℚ)/10000000000
 
 def Face.total (f : Face) : ℚ := rate f.u+rate f.v+rate f.w
@@ -70,7 +71,7 @@ def Shape.accepts (s : Shape) (w : Word) (fs : Finset (Finset Nat)) : Bool :=
   (List.finRange 9).all (fun i => decide (s.layout i=w i)) &&
     s.triangles.all (fun t => fits fs t.kind)
 
-theorem fits_mono {f g : Finset (Finset Nat)} (sub : f⊆g) (k : NineExterior.Kind)
+theorem fits_mono {f g : Finset (Finset Nat)} (sub : f⊆g) (k : K9.Exterior.NineExterior.Kind)
     (h : fits f k=true) : fits g k=true := by
   cases k with
   | isolated v => rfl
@@ -104,7 +105,7 @@ def cycle : TermsV := (List.finRange 15).map fun i => (1/2,.cross (Z i) (Z (i+1)
 
 def objective : TermsV := cycle++(List.finRange 15).map fun i => (1/5,.rod (Z i) (Z (i+1)))
 
-def pcross (a : RationalArcSupport.Certificate) (x y : V) : TermsV :=
+def pcross (a : DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (x y : V) : TermsV :=
   [(a.normalX/2,.rod x y),(-a.normalX/2,.norm x),(-a.normalX/2,.norm y),(-a.normalY,.cross x y)]
 
 def swItem (e : Entry) (i : I) : Item 40 :=
@@ -117,25 +118,25 @@ def unitItem (e : Entry) (i : I) : Item 40 :=
 
 def step (k : Fin 7) : I := ⟨k.val+1,by have := k.isLt; omega⟩
 
-def phaseItem (arcs : Fin 7 → RationalArcSupport.Certificate) (p : Fin 7 × I × Int) : Item 40 :=
+def phaseItem (arcs : Fin 7 → DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (p : Fin 7 × I × Int) : Item 40 :=
   ⟨pcross (arcs p.1) (Z p.2.1) (Z (p.2.1+step p.1)),-(arcs p.1).offset,false,rate p.2.2⟩
 
 def originItem (e : Entry) : Item 40 :=
   ⟨[(1,.norm (S (inner 9)))],U^2,false,rate e.origin⟩
 
-def items (arcs : Fin 7 → RationalArcSupport.Certificate) (e : Entry) : List (Item 40) :=
+def items (arcs : Fin 7 → DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (e : Entry) : List (Item 40) :=
   (((List.finRange 15).map (swItem e)++(List.finRange 15).map (unitItem e))++
     e.faces.map Face.item)++(e.phase.map (phaseItem arcs)++[originItem e])
 
 def goodSwitch (e : Entry) (i : I) : Bool :=
   decide (0≤rate (e.first.getD i.val 0)+rate (e.last.getD i.val 0))
 
-def accepted (arcs : Fin 7 → RationalArcSupport.Certificate) (e : Entry) : Bool :=
+def accepted (arcs : Fin 7 → DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (e : Entry) : Bool :=
   ((e.shape.seam && (List.finRange 15).all (goodSwitch e)) &&
     e.faces.all (fun f => f.check && f.t.admits e.shape.layout)) &&
     budgetCheck objective (items arcs e) (3567/1000)
 
-structure Public (arcs : Fin 7 → RationalArcSupport.Certificate) where
+structure Public (arcs : Fin 7 → DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) where
   shapes : List Shape
   rows : List Entry
   checked : rows.all (accepted arcs)=true
@@ -143,9 +144,9 @@ structure Public (arcs : Fin 7 → RationalArcSupport.Certificate) where
 
 noncomputable section
 
-theorem pcross_eval (c : RationalArcSupport.Certificate) (a b : V) (z : V→Point) :
+theorem pcross_eval (c : DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (a b : V) (z : V→Point) :
     eval z (pcross c a b)=-(c.normalX:ℝ)*dot (z a) (z b)-(c.normalY:ℝ)*cross (z a) (z b) := by
-  simp only [pcross,eval,Atom.eval,sqNorm,sqDist,dot,Rat.cast_neg,Rat.cast_div,Rat.cast_ofNat]
+  simp only [pcross,eval,Classification.B14OrientedForm.Atom.eval,sqNorm,sqDist,dot,Rat.cast_neg,Rat.cast_div,Rat.cast_ofNat]
   ring
 
 private theorem eval_map {α : Type*} (xs : List α) (f : α→ℚ×Atom 40) (z : V→Point) :
@@ -163,12 +164,12 @@ theorem objective_eval (z : V→Point) : eval z objective =
     ∑ i : I, (cross (z (Z i)) (z (Z (i+1)))/2+sqDist (z (Z i)) (z (Z (i+1)))/5) := by
   rw [objective,eval_append,cycle,eval_map,eval_map,sum_fin,sum_fin,Finset.sum_add_distrib]
   apply congrArg₂ (·+·) <;> apply Finset.sum_congr rfl <;> intro i _ <;>
-    simp [Atom.eval] <;> ring
+    simp [Classification.B14OrientedForm.Atom.eval] <;> ring
 
 theorem Face.priced (f : Face) (ok : f.check=true) (z : V→Point) (w : Point)
     (left : sqDist w (z (S f.t.a))=sqDist w (z (S f.t.b)))
     (right : sqDist w (z (S f.t.a))=sqDist w (z (S f.t.c)))
-    (bound : sqDist w (z (S f.t.a))≤(U:ℝ)^2) : Item.Realized z f.item := by
+    (bound : sqDist w (z (S f.t.a))≤(U:ℝ)^2) : Classification.B14OrientedForm.Item.Realized z f.item := by
   have h := of_decide_eq_true ok
   dsimp only [Face.total] at h
   let a : ℝ := rate f.u
@@ -203,12 +204,12 @@ theorem Face.priced (f : Face) (ok : f.check=true) (z : V→Point) (w : Point)
 
 end
 
-private def readFin (n : Nat) : CompactData.Reader (Fin n) := fun c => do
-  let (v, c) ← CompactData.readNat c
+private def readFin (n : Nat) : Exact.Certificate.CompactStream.Reader (Fin n) := fun c => do
+  let (v, c) ← Exact.Certificate.CompactStream.readNat c
   if h : v < n then some (⟨v, h⟩, c) else none
 
-private def readKind : CompactData.Reader NineExterior.Kind := fun c => do
-  let (tag, c) ← CompactData.readNat c
+private def readKind : Exact.Certificate.CompactStream.Reader K9.Exterior.NineExterior.Kind := fun c => do
+  let (tag, c) ← Exact.Certificate.CompactStream.readNat c
   match tag with
   | 0 =>
       let (v, c) ← readFin 25 c
@@ -234,36 +235,36 @@ private def readKind : CompactData.Reader NineExterior.Kind := fun c => do
       return (.central a b d, c)
   | _ => none
 
-private def readTriangle : CompactData.Reader Triangle := fun c => do
+private def readTriangle : Exact.Certificate.CompactStream.Reader Triangle := fun c => do
   let (a, c) ← readFin 25 c
   let (b, c) ← readFin 25 c
   let (d, c) ← readFin 25 c
   let (k, c) ← readKind c
   return (⟨a, b, d, k⟩, c)
 
-@[no_expose] def readShape : CompactData.Reader Shape := fun c => do
-  let (word, c) ← CompactData.readMany CompactData.readNat 9 c
-  let (tris, c) ← CompactData.readList readTriangle c
+@[no_expose] def readShape : Exact.Certificate.CompactStream.Reader Shape := fun c => do
+  let (word, c) ← Exact.Certificate.CompactStream.readMany Exact.Certificate.CompactStream.readNat 9 c
+  let (tris, c) ← Exact.Certificate.CompactStream.readList readTriangle c
   return (⟨word.toArray, tris⟩, c)
 
-private def readFaceFor (t : Triangle) : CompactData.Reader Face := fun c => do
-  let (u, c) ← CompactData.readInt c
-  let (v, c) ← CompactData.readInt c
-  let (w, c) ← CompactData.readInt c
-  let (ab, c) ← CompactData.readInt c
-  let (bc, c) ← CompactData.readInt c
-  let (ac, c) ← CompactData.readInt c
+private def readFaceFor (t : Triangle) : Exact.Certificate.CompactStream.Reader Face := fun c => do
+  let (u, c) ← Exact.Certificate.CompactStream.readInt c
+  let (v, c) ← Exact.Certificate.CompactStream.readInt c
+  let (w, c) ← Exact.Certificate.CompactStream.readInt c
+  let (ab, c) ← Exact.Certificate.CompactStream.readInt c
+  let (bc, c) ← Exact.Certificate.CompactStream.readInt c
+  let (ac, c) ← Exact.Certificate.CompactStream.readInt c
   return (⟨t, u, v, w, ab, bc, ac⟩, c)
 
-private def readFacesFor : List Triangle → CompactData.Reader (List Face)
+private def readFacesFor : List Triangle → Exact.Certificate.CompactStream.Reader (List Face)
   | [], c => some ([], c)
   | t :: ts, c => do
       let (f, c) ← readFaceFor t c
       let (rest, c) ← readFacesFor ts c
       return (f :: rest, c)
 
-private theorem readFacesFor_map_t (ts : List Triangle) (c : CompactData.Cursor)
-    (fs : List Face) (c' : CompactData.Cursor)
+private theorem readFacesFor_map_t (ts : List Triangle) (c : Exact.Certificate.CompactStream.Cursor)
+    (fs : List Face) (c' : Exact.Certificate.CompactStream.Cursor)
     (h : readFacesFor ts c = some (fs, c')) :
     fs.map Face.t = ts := by
   induction ts generalizing c fs c' with
@@ -286,24 +287,24 @@ private def stdPhaseKeys : List (Fin 7 × I) :=
   ([⟨1, by decide⟩, ⟨3, by decide⟩, ⟨6, by decide⟩] : List (Fin 7)).flatMap fun k =>
     (List.finRange 15).map fun i => (k, i)
 
-private def readPhaseFor : List (Fin 7 × I) → CompactData.Reader (List (Fin 7 × I × Int))
+private def readPhaseFor : List (Fin 7 × I) → Exact.Certificate.CompactStream.Reader (List (Fin 7 × I × Int))
   | [], c => some ([], c)
   | (k, i) :: rest, c => do
-      let (v, c) ← CompactData.readInt c
+      let (v, c) ← Exact.Certificate.CompactStream.readInt c
       let (tail, c) ← readPhaseFor rest c
       return ((k, i, v) :: tail, c)
 
-@[no_expose] def readEntryFor (s : Shape) : CompactData.Reader Entry := fun c => do
-  let (first, c) ← CompactData.readMany CompactData.readInt 15 c
-  let (last, c) ← CompactData.readMany CompactData.readInt 15 c
-  let (diag, c) ← CompactData.readMany CompactData.readInt 15 c
+@[no_expose] def readEntryFor (s : Shape) : Exact.Certificate.CompactStream.Reader Entry := fun c => do
+  let (first, c) ← Exact.Certificate.CompactStream.readMany Exact.Certificate.CompactStream.readInt 15 c
+  let (last, c) ← Exact.Certificate.CompactStream.readMany Exact.Certificate.CompactStream.readInt 15 c
+  let (diag, c) ← Exact.Certificate.CompactStream.readMany Exact.Certificate.CompactStream.readInt 15 c
   let (faces, c) ← readFacesFor s.triangles c
   let (phase, c) ← readPhaseFor stdPhaseKeys c
-  let (origin, c) ← CompactData.readInt c
+  let (origin, c) ← Exact.Certificate.CompactStream.readInt c
   return (⟨s.word, first.toArray, last.toArray, diag.toArray, faces, phase, origin⟩, c)
 
-theorem readEntryFor_shape (s : Shape) (c : CompactData.Cursor)
-    (e : Entry) (c' : CompactData.Cursor)
+theorem readEntryFor_shape (s : Shape) (c : Exact.Certificate.CompactStream.Cursor)
+    (e : Entry) (c' : Exact.Certificate.CompactStream.Cursor)
     (h : readEntryFor s c = some (e, c')) :
     e.shape = s := by
   simp only [readEntryFor, bind, Option.bind_eq_some_iff] at h
@@ -315,15 +316,15 @@ theorem readEntryFor_shape (s : Shape) (c : CompactData.Cursor)
       simp only [Entry.shape]
       rw [readFacesFor_map_t tris _ faces _ hfaces]
 
-private def readEntriesFor : List Shape → CompactData.Reader (List Entry)
+private def readEntriesFor : List Shape → Exact.Certificate.CompactStream.Reader (List Entry)
   | [], c => some ([], c)
   | s :: ss, c => do
       let (e, c) ← readEntryFor s c
       let (rest, c) ← readEntriesFor ss c
       return (e :: rest, c)
 
-private theorem readEntriesFor_map_shape (ss : List Shape) (c : CompactData.Cursor)
-    (es : List Entry) (c' : CompactData.Cursor)
+private theorem readEntriesFor_map_shape (ss : List Shape) (c : Exact.Certificate.CompactStream.Cursor)
+    (es : List Entry) (c' : Exact.Certificate.CompactStream.Cursor)
     (h : readEntriesFor ss c = some (es, c')) :
     es.map Entry.shape = ss := by
   induction ss generalizing c es c' with
@@ -336,14 +337,14 @@ private theorem readEntriesFor_map_shape (ss : List Shape) (c : CompactData.Curs
       simp only [pure, Option.some.injEq, Prod.mk.injEq] at hmk
       rw [← hmk.1, List.map_cons, readEntryFor_shape s c e c1 he, ih c1 es' c2 hrest]
 
-@[no_expose] def decodeShapes (p : CompactData.Payload) : Option (List Shape) :=
-  CompactData.parse p (CompactData.readList readShape)
+@[no_expose] def decodeShapes (p : Exact.Certificate.CompactStream.Payload) : Option (List Shape) :=
+  Exact.Certificate.CompactStream.parse p (Exact.Certificate.CompactStream.readList readShape)
 
-@[no_expose] def decodeEntries (ss : List Shape) (p : CompactData.Payload) : Option (List Entry) :=
-  CompactData.parse p (readEntriesFor ss)
+@[no_expose] def decodeEntries (ss : List Shape) (p : Exact.Certificate.CompactStream.Payload) : Option (List Entry) :=
+  Exact.Certificate.CompactStream.parse p (readEntriesFor ss)
 
-@[no_expose] def checkBlock (arcs : Fin 7 → RationalArcSupport.Certificate) (count : Nat)
-    (sp pp : CompactData.Payload) : Bool :=
+@[no_expose] def checkBlock (arcs : Fin 7 → DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (count : Nat)
+    (sp pp : Exact.Certificate.CompactStream.Payload) : Bool :=
   match decodeShapes sp with
   | none => false
   | some ss =>
@@ -352,10 +353,10 @@ private theorem readEntriesFor_map_shape (ss : List Shape) (c : CompactData.Curs
       | none => false
       | some es => es.all (accepted arcs)
 
-theorem decodeEntries_aligned (ss : List Shape) (p : CompactData.Payload) (es : List Entry)
+theorem decodeEntries_aligned (ss : List Shape) (p : Exact.Certificate.CompactStream.Payload) (es : List Entry)
     (h : decodeEntries ss p = some es) :
     es.map Entry.shape = ss := by
-  simp only [decodeEntries, CompactData.parse, bind, Option.bind_eq_some_iff] at h
+  simp only [decodeEntries, Exact.Certificate.CompactStream.parse, bind, Option.bind_eq_some_iff] at h
   rcases h with ⟨vals, _, ⟨es', c'⟩, hread, hfin⟩
   split at hfin
   · simp only [Option.some.injEq] at hfin
@@ -363,8 +364,8 @@ theorem decodeEntries_aligned (ss : List Shape) (p : CompactData.Payload) (es : 
     exact readEntriesFor_map_shape ss ⟨vals, 0⟩ es' c' hread
   · cases hfin
 
-@[no_expose] def publishBlock (arcs : Fin 7 → RationalArcSupport.Certificate) (count : Nat)
-    (sp pp : CompactData.Payload) (h : checkBlock arcs count sp pp = true) :
+@[no_expose] def publishBlock (arcs : Fin 7 → DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (count : Nat)
+    (sp pp : Exact.Certificate.CompactStream.Payload) (h : checkBlock arcs count sp pp = true) :
     {b : Public arcs // b.shapes = (decodeShapes sp).getD []} := by
   unfold checkBlock at h
   cases hs : decodeShapes sp with
@@ -377,4 +378,4 @@ theorem decodeEntries_aligned (ss : List Shape) (p : CompactData.Payload) (es : 
           simp only [he] at h
           exact ⟨⟨ss, es, h.2, decodeEntries_aligned ss pp es he⟩, rfl⟩
 
-end DiskCovering.N25.B15.PhaseArea
+end DiskCovering.N25.Lower.B15.PhaseArea

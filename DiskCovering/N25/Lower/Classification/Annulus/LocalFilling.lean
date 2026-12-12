@@ -8,11 +8,12 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.Separation
 supporter sets the central face coefficients to zero. At each other
 untouched site its actual Voronoi cell link transports that zero. -/
 
-namespace DiskCovering.N25.Classification.Annulus.LocalFilling
+namespace DiskCovering.N25.Lower.Classification.Annulus.LocalFilling
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
-open CentralRootBlock VoronoiCycleFilling VoronoiFaceCoefficients VoronoiWalkChains
-open B15.NineExterior.SupportOrder
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
+open B15.K9.Exterior.SupportOrder.NineExterior
 open scoped Classical BigOperators
 
 noncomputable section
@@ -26,7 +27,7 @@ def side (i : Fin n) : Edge C.center := edgeOfAdjacent (sides i)
 def boundary : Edge C.center → ZMod 2 := ∑ i,atom (side C V sides i)
 
 theorem closed :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (boundary C V sides)=0 := by
+    (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (boundary C V sides)=0 := by
   rw [boundary,map_sum]
   simp only [side,incidence_atom,Finset.sum_add_distrib]
   rw [Equiv.sum_comp (finRotate n) (fun j => endpoint (V j))]
@@ -98,8 +99,8 @@ theorem localized (full : C.centralBlock=interiorSites C.center)
     have h := C.central_block_eight
     change 8≤(originalBlock C.originSite).card at h
     omega
-  obtain ⟨a,ha,adj⟩ := CentralPatchLink.original_neighbor_exists C.originSite (by omega) block
-  obtain ⟨g,hvg,_,hg⟩ := CentralPatchLink.original_edge_has_face C.normalizedCover C.originSite
+  obtain ⟨a,ha,adj⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_neighbor_exists C.originSite (by omega) block
+  obtain ⟨g,hvg,_,hg⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face C.normalizedCover C.originSite
     (Finset.mem_sdiff.mp C.originSite_deep).2 C.deep_in_centralBlock size block ha adj
   exact live (incident_faces_zero_of_one_zero C.normalizedCover F.coeff v
     (fun e hve => (F.edge_equation (C := C) e).trans (avoided e hve))
@@ -113,7 +114,7 @@ theorem third (full : C.centralBlock=interiorSites C.center)
     (period : ∀ i : Fin n,finRotate n (finRotate n i)≠i) (i : Fin n) :
     ∃ j : Fin n, VoronoiAdjacent C.center (V i) (V j) ∧
       VoronoiAdjacent C.center (V (finRotate n i)) (V j) := by
-  let F := FaceFilling.of_cycle C (boundary C V sides) (closed C V sides)
+  let F := B15.K9.Exterior.SupportOrder.NineExterior.FaceFilling.of_cycle C (boundary C V sides) (closed C V sides)
   let e := side C V sides i
   have nz : edgeCoefficient F.coeff e≠0 := by
     rw [F.edge_equation (C := C),side_value C V sides period i]
@@ -132,4 +133,4 @@ theorem third (full : C.centralBlock=interiorSites C.center)
     ⟨hxn.symm,f.witness,tie _ (hf (by simp)),tie _ hx⟩⟩
 
 end
-end DiskCovering.N25.Classification.Annulus.LocalFilling
+end DiskCovering.N25.Lower.Classification.Annulus.LocalFilling

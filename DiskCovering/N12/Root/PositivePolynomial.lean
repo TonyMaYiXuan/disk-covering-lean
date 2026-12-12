@@ -16,13 +16,13 @@ No sign is inferred from samples or from a rounded numerical polynomial. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.PositivePolynomial
+namespace DiskCovering.N12.Root.PositivePolynomial
 
-open IntervalHorner
+open Exact.Interval.IntervalHorner
 
 def powers (p : List ℤ) : ℕ → List ℤ
   | 0 => [1]
-  | n + 1 => PolynomialListCertificate.mul p (powers p n)
+  | n + 1 => Exact.Root.PolynomialListCertificate.mul p (powers p n)
 
 def homogeneous : List ℤ → ℝ → ℝ → ℝ
   | [], _, _ => 0
@@ -30,34 +30,34 @@ def homogeneous : List ℤ → ℝ → ℝ → ℝ
 
 def homogeneousCoeffs (u v : List ℤ) : List ℤ → List ℤ
   | [] => []
-  | a :: cs => PolynomialListCertificate.add (PolynomialListCertificate.scale a (powers v cs.length))
-      (PolynomialListCertificate.mul u (homogeneousCoeffs u v cs))
+  | a :: cs => Exact.Root.PolynomialListCertificate.add (Exact.Root.PolynomialListCertificate.scale a (powers v cs.length))
+      (Exact.Root.PolynomialListCertificate.mul u (homogeneousCoeffs u v cs))
 
 theorem eval_add (p q : List ℤ) (x : ℝ) :
-    eval (PolynomialListCertificate.add p q) x = eval p x + eval q x := by
+    eval (Exact.Root.PolynomialListCertificate.add p q) x = eval p x + eval q x := by
   induction p generalizing q with
-  | nil => simp [PolynomialListCertificate.add, eval]
+  | nil => simp [Exact.Root.PolynomialListCertificate.add, eval]
   | cons a p ih =>
       cases q with
-      | nil => simp [PolynomialListCertificate.add, eval]
+      | nil => simp [Exact.Root.PolynomialListCertificate.add, eval]
       | cons b q =>
-          simp only [PolynomialListCertificate.add, eval, Int.cast_add, ih]
+          simp only [Exact.Root.PolynomialListCertificate.add, eval, Int.cast_add, ih]
           ring
 
 theorem eval_scale (a : ℤ) (p : List ℤ) (x : ℝ) :
-    eval (PolynomialListCertificate.scale a p) x = (a : ℝ)*eval p x := by
+    eval (Exact.Root.PolynomialListCertificate.scale a p) x = (a : ℝ)*eval p x := by
   induction p with
-  | nil => simp [PolynomialListCertificate.scale, eval]
+  | nil => simp [Exact.Root.PolynomialListCertificate.scale, eval]
   | cons b p ih =>
-      simp only [PolynomialListCertificate.scale, eval, Int.cast_mul, ih]
+      simp only [Exact.Root.PolynomialListCertificate.scale, eval, Int.cast_mul, ih]
       ring
 
 theorem eval_mul (p q : List ℤ) (x : ℝ) :
-    eval (PolynomialListCertificate.mul p q) x = eval p x * eval q x := by
+    eval (Exact.Root.PolynomialListCertificate.mul p q) x = eval p x * eval q x := by
   induction p with
-  | nil => simp [PolynomialListCertificate.mul, eval]
+  | nil => simp [Exact.Root.PolynomialListCertificate.mul, eval]
   | cons a p ih =>
-      simp only [PolynomialListCertificate.mul, eval_add, eval_scale, eval, Int.cast_zero,
+      simp only [Exact.Root.PolynomialListCertificate.mul, eval_add, eval_scale, eval, Int.cast_zero,
         zero_add, ih]
       ring
 
@@ -86,7 +86,7 @@ theorem eval_append_zeros (cs : List ℤ) (n : ℕ) (x : ℝ) :
           simp only [List.replicate_succ, eval, Int.cast_zero, ih, mul_zero, add_zero]
   | cons a cs ih => simp only [List.cons_append, eval, ih]
 
-theorem coeffEq_eval {p q : List ℤ} (h : PolynomialListCertificate.coeffEq p q = true) (x : ℝ) :
+theorem coeffEq_eval {p q : List ℤ} (h : Exact.Root.PolynomialListCertificate.coeffEq p q = true) (x : ℝ) :
     eval p x = eval q x := by
   have he : p ++ List.replicate q.length 0 = q ++ List.replicate p.length 0 :=
     Bool.of_decide_true h
@@ -138,9 +138,9 @@ structure Certificate where
 def check (target : List ℤ) (c : Certificate) : Bool :=
   decide (0 < c.slope ∧ c.left < c.right ∧ 0 < c.multiplier ∧
       c.coefficients ≠ [] ∧ ∀ a ∈ c.coefficients, 0 < a) &&
-  PolynomialListCertificate.coeffEq
+  Exact.Root.PolynomialListCertificate.coeffEq
     (homogeneousCoeffs [-c.left, c.slope] [c.right, -c.slope] c.coefficients)
-    (PolynomialListCertificate.scale c.multiplier target)
+    (Exact.Root.PolynomialListCertificate.scale c.multiplier target)
 
 theorem check_sound (target : List ℤ) (c : Certificate)
     (h : check target c = true) {x : ℝ}
@@ -148,9 +148,9 @@ theorem check_sound (target : List ℤ) (c : Certificate)
       (c.slope : ℝ)*x ≤ (c.right : ℝ)) : 0 < eval target x := by
   have hc : (0 < c.slope ∧ c.left < c.right ∧ 0 < c.multiplier ∧
       c.coefficients ≠ [] ∧ ∀ a ∈ c.coefficients, 0 < a) ∧
-      PolynomialListCertificate.coeffEq
+      Exact.Root.PolynomialListCertificate.coeffEq
         (homogeneousCoeffs [-c.left, c.slope] [c.right, -c.slope] c.coefficients)
-        (PolynomialListCertificate.scale c.multiplier target) = true := by
+        (Exact.Root.PolynomialListCertificate.scale c.multiplier target) = true := by
     simpa only [check, Bool.and_eq_true, decide_eq_true_eq] using h
   have hwidth : (c.left : ℝ) < c.right := by exact_mod_cast hc.1.2.1
   have hmul : (0 : ℝ) < c.multiplier := by exact_mod_cast hc.1.2.2.1
@@ -169,4 +169,4 @@ theorem check_sound (target : List ℤ) (c : Certificate)
   rw [he] at hp
   exact (mul_pos_iff_of_pos_left hmul).mp hp
 
-end DiskCovering.N12.PositivePolynomial
+end DiskCovering.N12.Root.PositivePolynomial

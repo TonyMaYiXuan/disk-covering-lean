@@ -9,9 +9,11 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 partition.  These declarations are derived from `BoundaryCycle` itself;
 no combinatorial model or additional boundary incidence is assumed. -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+namespace DiskCovering.N24.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle (next)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle (BoundaryCycle)
 
-open DiskCovering.RadialNormalization
+open DiskCovering.Geometry.Radial.RadialNormalization
 open scoped BigOperators
 
 noncomputable section
@@ -19,7 +21,7 @@ variable {n : ℕ} {centers : Fin n → Point} (C : BoundaryCycle centers)
 
 theorem next_eq_finRotate (i : Fin C.count) : C.next i = finRotate C.count i := by
   apply Fin.ext
-  exact (DiskCovering.FiniteDirectedCycles.finRotate_val i).symm
+  exact (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+end DiskCovering.N24.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle

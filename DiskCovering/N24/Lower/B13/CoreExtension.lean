@@ -5,9 +5,10 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.CoreExtension
+namespace DiskCovering.N24.Lower.B13.CoreExtension
+open Geometry.Basic (cross)
 open scoped BigOperators
-open FiniteBoundaryIntegral
+open Geometry.FiniteComplex.FiniteBoundaryIntegral
 
 variable {V : Type*} [DecidableEq V]
 abbrev Edge (V : Type*) := V×V
@@ -187,4 +188,4 @@ theorem sound {L : List V} {F : Family V} (H : Realization L F)
           exact ih (P:=insert g P) (Finset.insert_subset inF hp)
             (by rw [Finset.card_insert_of_notMem notP]; omega) next
 
-end DiskCovering.N24.B13.CoreExtension
+end DiskCovering.N24.Lower.B13.CoreExtension

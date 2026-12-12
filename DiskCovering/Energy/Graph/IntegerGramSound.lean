@@ -4,10 +4,10 @@ public import DiskCovering.Energy.Graph.IntegerGram
 
 @[expose] public section
 
-namespace DiskCovering.IntegerGram
+namespace DiskCovering.Energy.Graph.IntegerGram
 
 open scoped BigOperators
-open Energy.RationalGramRemainder
+open DiskCovering.Energy.Graph.RationalGramRemainder
 
 private theorem address_lt {d : Nat} (p : Fin d × Fin d) : address p < d*d := by
   calc
@@ -41,11 +41,11 @@ def coefficient {d : Nat} (s : Form d) (i j : Fin d) : Int :=
 
 theorem table_read {d : Nat} (s : Form d) (i j : Fin d) :
     (table s).getD (address (i,j)) 0 = coefficient s i j := by
-  rw [table, SparseAccum.sparseFold_read _ _ _ (by simpa using address_lt (i,j))]
+  rw [table, Exact.Matrix.SparseAccum.sparseFold_read _ _ _ (by simpa using address_lt (i,j))]
   have hz : (Array.replicate (d*d) (0 : Int)).getD (address (i,j)) 0 = 0 := by
     simp [Array.getD_eq_getD_getElem?, address_lt (i,j)]
   rw [hz, zero_add]
-  simp only [coefficient, SparseAccum.sparseProjection, List.map_map]
+  simp only [coefficient, Exact.Matrix.SparseAccum.sparseProjection, List.map_map]
   congr 1
   apply List.map_congr_left
   intro t _
@@ -131,4 +131,4 @@ theorem check_sound {d : Nat} (scaleSq : Int) (s : Form d) (cols : List (Vector 
   exact nonneg_of_mul_nonneg_right (by linarith : 0 ≤ (scaleSq : ℝ)*value s x) hp'
 
 end
-end DiskCovering.IntegerGram
+end DiskCovering.Energy.Graph.IntegerGram

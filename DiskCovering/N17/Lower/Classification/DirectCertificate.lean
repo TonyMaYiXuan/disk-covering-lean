@@ -19,7 +19,8 @@ F/G/Q prices, the angle-lift semantics of rod paths, and the extraction of
 these parameters from an arbitrary cover are separate logical obligations.
 -/
 
-namespace DiskCovering.N17.Classification.DirectCertificate
+namespace DiskCovering.N17.Lower.Classification.DirectCertificate
+open Geometry.Basic (length)
 
 abbrev Face := ℕ × ℕ × ℕ
 abbrev Edge := ℕ × ℕ
@@ -92,7 +93,7 @@ def fullFaces (p : Parameter) : List Face :=
   (collarFaces p coreT5).mergeSort (fun f g => faceCode f ≤ faceCode g)
 
 def rods (faces : List Face) : List Edge :=
-  IndexedRodTable.orderedEdges 12 17 faces faceVertices sortedEdge
+  Geometry.Rod.IndexedRodTable.orderedEdges 12 17 faces faceVertices sortedEdge
 
 def faceWellFormed (f : Face) : Prop :=
   f.1 < f.2.1 ∧ f.2.1 < f.2.2 ∧ f.2.2 < 17
@@ -108,8 +109,8 @@ def fullFaceCheck (faces : List Face) : Bool :=
 copy of the public twenty-face table. -/
 def candidateFaces : List Face :=
   (List.finRange 20).map (fun h =>
-    ((OriginalData.faces h 0).val, (OriginalData.faces h 1).val,
-      (OriginalData.faces h 2).val))
+    ((Root.OriginalData.faces h 0).val, (Root.OriginalData.faces h 1).val,
+      (Root.OriginalData.faces h 2).val))
 
 inductive DifferenceKind where
   | arcUpper | arcLower | rod
@@ -403,4 +404,4 @@ theorem check_sound {c : Certificate} (h : check c = true) :
   obtain ⟨row, hrow, heq⟩ := List.mem_map.mp hp'
   exact ⟨row, hrow, heq, (List.all_eq_true.mp hall) row hrow⟩
 
-end DiskCovering.N17.Classification.DirectCertificate
+end DiskCovering.N17.Lower.Classification.DirectCertificate

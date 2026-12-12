@@ -12,7 +12,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 /-! The actual circle, its filling, and the four lower-bound obligations.
 The labels, nearest triples, and equidistant witnesses refer to the same cover. -/
 
-namespace DiskCovering.N19.Model
+namespace DiskCovering.N19.Lower.Classification.Model
+open Root (radius radius_pos)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 noncomputable section
 
@@ -342,4 +344,4 @@ def HexagonGoal : Prop :=
     FilledCircle raw → HexagonFamily raw → False
 
 end
-end DiskCovering.N19.Model
+end DiskCovering.N19.Lower.Classification.Model

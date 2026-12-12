@@ -8,7 +8,7 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPhase
 comparison. The maximizer is reduced to [0,1/6] by a genuine derivative
 sign on [1/6,1/2], and the small-interval cosine bound follows from the
 sine chord at pi/12. -/
-namespace DiskCovering.N23.Geometry.SharedEarPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPhase
 
 noncomputable section
 
@@ -87,4 +87,4 @@ theorem sharp_quadratic_price {η k w : ℝ} (hk : 0 < k)
   exact h.trans (small_quadratic_price hk (w := 1/6) (by constructor <;> norm_num))
 
 end
-end DiskCovering.N23.Geometry.SharedEarPhase
+end DiskCovering.N23.Lower.Geometry.SharedEarPhase

@@ -10,17 +10,21 @@ inner labels, each BII face, and every supporting owner are derived here.
 No five-kernel or Hamiltonian-cycle premise occurs in the construction.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length sqNorm vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialFaceExtension
-open DiskCovering.AngleIncrement
-open DiskCovering.FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension
+open Geometry.Basic.AngleIncrement
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
 
 namespace PreparedCover
+open Geometry.Basic (length sqNorm vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -162,6 +166,8 @@ theorem PreparedCover.supported_cycle_exists {ρ : ℝ} (G : PreparedCover ρ) :
   rwa [← hsum]
 
 namespace SupportedCycle
+open Geometry.Basic (length vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -230,4 +236,4 @@ theorem excludes_of_capacity
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

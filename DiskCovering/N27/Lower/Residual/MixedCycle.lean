@@ -17,11 +17,12 @@ balanced subset of this directed simple cycle is the entire cycle. Every
 mixed component meets the shell, hence all mixed faces lie in one component.
 All faces, physical edges and the final closing transition are retained.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
-open CentralBarrier TwoLayerBoundaryCount CentralPatchIncidence
-open VoronoiFaceOrientation FiniteBoundaryIntegral FiniteDirectedCycles
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical BigOperators
 noncomputable section
 
@@ -91,7 +92,7 @@ def componentBoundary (root : Face C) : Finset (Fin C.siteCount×Fin C.siteCount
 
 theorem componentBoundary_balanced (root : Face C) : Balanced (componentBoundary C root) :=
   boundaryEdges_balanced (componentFaces C root) (fun f => directedEdges (positiveTriangle f))
-    (fun f _ => CentralPatchBoundary.positive_edges_balanced C.prepared.normalizedCover f)
+    (fun f _ => DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.positive_edges_balanced C.prepared.normalizedCover f)
     (fun f _ g _ e hf hg => directed_edge_unique C.prepared.normalizedCover f g e hf hg)
 
 /-- Every genuine mixed edge cancels inside its own mixed component. -/
@@ -119,7 +120,7 @@ theorem componentBoundary_same_side (root : Face C) {a b : Fin C.siteCount}
       rcases order with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
       · exact hm
       · exact hm.symm
-    have hor := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph C.centers)
+    have hor := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.centers)
       (positiveTriangle G.val) (positiveTriangle_valid C.prepared.normalizedCover G.val) a b).mpr
       ⟨hab,by simpa only [positiveTriangle_vertices] using hgaf.1,
         by simpa only [positiveTriangle_vertices] using hgaf.2⟩
@@ -254,7 +255,7 @@ theorem system_connected (ha : C.outsideBlock.card=0) : (system C).graph.Connect
   exact (all_boundary_reachable C ha g i).symm
 
 def actualMixedCycle (ha : C.outsideBlock.card=0) :
-    FiniteCyclicList.Enumeration (system C).transpose.graph :=
+    DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.Enumeration (system C).transpose.graph :=
   Classical.choice (complete_cycle C (system_connected C ha))
 
 /-- Every original mixed face is exactly one transition, including the
@@ -265,4 +266,4 @@ def actualMixedFaceEquiv (ha : C.outsideBlock.card=0) :
 
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

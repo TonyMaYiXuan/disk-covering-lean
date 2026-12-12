@@ -7,7 +7,7 @@ public import DiskCovering.Energy.Harmonic.DirichletResponse
 /-! Frozen contact incidences. Three-way contacts retain one shared vertex.
 The first fifteen graph vertices are the boundary anchors in cyclic order.
 The next twenty-three are active centers; the last twenty are face witnesses. -/
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
 
 abbrev Anchor := Fin 15
 abbrev Vertex := Fin (15 + 43)
@@ -22,137 +22,145 @@ def Contact.members : Contact → List (Fin 24)
   | .boundary a b => [a,b]
   | .triangle a b c => [a,b,c]
 
-def contacts : Fin 35 → Contact := ![.boundary 9 16,
-  .boundary 9 19,
-  .boundary 10 17,
-  .boundary 10 19,
-  .boundary 11 12,
-  .boundary 11 23,
-  .boundary 12 20,
-  .boundary 13 20,
-  .boundary 13 22,
-  .boundary 14 21,
-  .boundary 14 23,
-  .boundary 15 16,
-  .boundary 15 21,
-  .boundary 17 18,
-  .boundary 18 22,
-  .triangle 0 1 8,
-  .triangle 0 3 6,
-  .triangle 0 4 7,
-  .triangle 0 4 8,
-  .triangle 0 5 6,
-  .triangle 0 5 7,
-  .triangle 1 8 13,
-  .triangle 1 12 20,
-  .triangle 3 6 14,
-  .triangle 3 11 23,
-  .triangle 4 7 10,
-  .triangle 4 8 18,
-  .triangle 4 10 17,
-  .triangle 5 6 15,
-  .triangle 5 7 9,
-  .triangle 5 9 16,
-  .triangle 6 14 21,
-  .triangle 7 9 19,
-  .triangle 7 10 19,
-  .triangle 8 13 22]
+def contacts : Fin 35 → Contact := (
+  _root_.Matrix.vecCons (.boundary 9 16) <|
+  _root_.Matrix.vecCons (.boundary 9 19) <|
+  _root_.Matrix.vecCons (.boundary 10 17) <|
+  _root_.Matrix.vecCons (.boundary 10 19) <|
+  _root_.Matrix.vecCons (.boundary 11 12) <|
+  _root_.Matrix.vecCons (.boundary 11 23) <|
+  _root_.Matrix.vecCons (.boundary 12 20) <|
+  _root_.Matrix.vecCons (.boundary 13 20) <|
+  _root_.Matrix.vecCons (.boundary 13 22) <|
+  _root_.Matrix.vecCons (.boundary 14 21) <|
+  _root_.Matrix.vecCons (.boundary 14 23) <|
+  _root_.Matrix.vecCons (.boundary 15 16) <|
+  _root_.Matrix.vecCons (.boundary 15 21) <|
+  _root_.Matrix.vecCons (.boundary 17 18) <|
+  _root_.Matrix.vecCons (.boundary 18 22) <|
+  _root_.Matrix.vecCons (.triangle 0 1 8) <|
+  _root_.Matrix.vecCons (.triangle 0 3 6) <|
+  _root_.Matrix.vecCons (.triangle 0 4 7) <|
+  _root_.Matrix.vecCons (.triangle 0 4 8) <|
+  _root_.Matrix.vecCons (.triangle 0 5 6) <|
+  _root_.Matrix.vecCons (.triangle 0 5 7) <|
+  _root_.Matrix.vecCons (.triangle 1 8 13) <|
+  _root_.Matrix.vecCons (.triangle 1 12 20) <|
+  _root_.Matrix.vecCons (.triangle 3 6 14) <|
+  _root_.Matrix.vecCons (.triangle 3 11 23) <|
+  _root_.Matrix.vecCons (.triangle 4 7 10) <|
+  _root_.Matrix.vecCons (.triangle 4 8 18) <|
+  _root_.Matrix.vecCons (.triangle 4 10 17) <|
+  _root_.Matrix.vecCons (.triangle 5 6 15) <|
+  _root_.Matrix.vecCons (.triangle 5 7 9) <|
+  _root_.Matrix.vecCons (.triangle 5 9 16) <|
+  _root_.Matrix.vecCons (.triangle 6 14 21) <|
+  _root_.Matrix.vecCons (.triangle 7 9 19) <|
+  _root_.Matrix.vecCons (.triangle 7 10 19) <|
+  _root_.Matrix.vecCons (.triangle 8 13 22) <|
+  _root_.Matrix.vecEmpty)
 
-def activeCenter : Fin 23 → Fin 24 := ![0,
-  1,
-  3,
-  4,
-  5,
-  6,
-  7,
-  8,
-  9,
-  10,
-  11,
-  12,
-  13,
-  14,
-  15,
-  16,
-  17,
-  18,
-  19,
-  20,
-  21,
-  22,
-  23]
+def activeCenter : Fin 23 → Fin 24 := (
+  _root_.Matrix.vecCons (0) <|
+  _root_.Matrix.vecCons (1) <|
+  _root_.Matrix.vecCons (3) <|
+  _root_.Matrix.vecCons (4) <|
+  _root_.Matrix.vecCons (5) <|
+  _root_.Matrix.vecCons (6) <|
+  _root_.Matrix.vecCons (7) <|
+  _root_.Matrix.vecCons (8) <|
+  _root_.Matrix.vecCons (9) <|
+  _root_.Matrix.vecCons (10) <|
+  _root_.Matrix.vecCons (11) <|
+  _root_.Matrix.vecCons (12) <|
+  _root_.Matrix.vecCons (13) <|
+  _root_.Matrix.vecCons (14) <|
+  _root_.Matrix.vecCons (15) <|
+  _root_.Matrix.vecCons (16) <|
+  _root_.Matrix.vecCons (17) <|
+  _root_.Matrix.vecCons (18) <|
+  _root_.Matrix.vecCons (19) <|
+  _root_.Matrix.vecCons (20) <|
+  _root_.Matrix.vecCons (21) <|
+  _root_.Matrix.vecCons (22) <|
+  _root_.Matrix.vecCons (23) <|
+  _root_.Matrix.vecEmpty)
 
-def orbitAddress : Fin 35 → Fin 18 × Nat := ![(0, 2),
-  (1, 2),
-  (0, 2),
-  (1, 2),
-  (2, 1),
-  (3, 2),
-  (3, 2),
-  (4, 2),
-  (5, 2),
-  (5, 2),
-  (4, 2),
-  (6, 2),
-  (7, 2),
-  (6, 2),
-  (7, 2),
-  (8, 2),
-  (8, 2),
-  (9, 2),
-  (10, 2),
-  (10, 2),
-  (9, 2),
-  (11, 2),
-  (12, 2),
-  (11, 2),
-  (12, 2),
-  (13, 2),
-  (14, 2),
-  (15, 2),
-  (14, 2),
-  (13, 2),
-  (15, 2),
-  (16, 2),
-  (17, 2),
-  (17, 2),
-  (16, 2)]
+def orbitAddress : Fin 35 → Fin 18 × Nat := (
+  _root_.Matrix.vecCons ((0, 2)) <|
+  _root_.Matrix.vecCons ((1, 2)) <|
+  _root_.Matrix.vecCons ((0, 2)) <|
+  _root_.Matrix.vecCons ((1, 2)) <|
+  _root_.Matrix.vecCons ((2, 1)) <|
+  _root_.Matrix.vecCons ((3, 2)) <|
+  _root_.Matrix.vecCons ((3, 2)) <|
+  _root_.Matrix.vecCons ((4, 2)) <|
+  _root_.Matrix.vecCons ((5, 2)) <|
+  _root_.Matrix.vecCons ((5, 2)) <|
+  _root_.Matrix.vecCons ((4, 2)) <|
+  _root_.Matrix.vecCons ((6, 2)) <|
+  _root_.Matrix.vecCons ((7, 2)) <|
+  _root_.Matrix.vecCons ((6, 2)) <|
+  _root_.Matrix.vecCons ((7, 2)) <|
+  _root_.Matrix.vecCons ((8, 2)) <|
+  _root_.Matrix.vecCons ((8, 2)) <|
+  _root_.Matrix.vecCons ((9, 2)) <|
+  _root_.Matrix.vecCons ((10, 2)) <|
+  _root_.Matrix.vecCons ((10, 2)) <|
+  _root_.Matrix.vecCons ((9, 2)) <|
+  _root_.Matrix.vecCons ((11, 2)) <|
+  _root_.Matrix.vecCons ((12, 2)) <|
+  _root_.Matrix.vecCons ((11, 2)) <|
+  _root_.Matrix.vecCons ((12, 2)) <|
+  _root_.Matrix.vecCons ((13, 2)) <|
+  _root_.Matrix.vecCons ((14, 2)) <|
+  _root_.Matrix.vecCons ((15, 2)) <|
+  _root_.Matrix.vecCons ((14, 2)) <|
+  _root_.Matrix.vecCons ((13, 2)) <|
+  _root_.Matrix.vecCons ((15, 2)) <|
+  _root_.Matrix.vecCons ((16, 2)) <|
+  _root_.Matrix.vecCons ((17, 2)) <|
+  _root_.Matrix.vecCons ((17, 2)) <|
+  _root_.Matrix.vecCons ((16, 2)) <|
+  _root_.Matrix.vecEmpty)
 
-def contactVertex : Fin 35 → Vertex := ![13,
-  14,
-  1,
-  0,
-  7,
-  8,
-  6,
-  5,
-  4,
-  10,
-  9,
-  12,
-  11,
-  2,
-  3,
-  38,
-  39,
-  40,
-  41,
-  42,
-  43,
-  44,
-  45,
-  46,
-  47,
-  48,
-  49,
-  50,
-  51,
-  52,
-  53,
-  54,
-  55,
-  56,
-  57]
+def contactVertex : Fin 35 → Vertex := (
+  _root_.Matrix.vecCons (13) <|
+  _root_.Matrix.vecCons (14) <|
+  _root_.Matrix.vecCons (1) <|
+  _root_.Matrix.vecCons (0) <|
+  _root_.Matrix.vecCons (7) <|
+  _root_.Matrix.vecCons (8) <|
+  _root_.Matrix.vecCons (6) <|
+  _root_.Matrix.vecCons (5) <|
+  _root_.Matrix.vecCons (4) <|
+  _root_.Matrix.vecCons (10) <|
+  _root_.Matrix.vecCons (9) <|
+  _root_.Matrix.vecCons (12) <|
+  _root_.Matrix.vecCons (11) <|
+  _root_.Matrix.vecCons (2) <|
+  _root_.Matrix.vecCons (3) <|
+  _root_.Matrix.vecCons (38) <|
+  _root_.Matrix.vecCons (39) <|
+  _root_.Matrix.vecCons (40) <|
+  _root_.Matrix.vecCons (41) <|
+  _root_.Matrix.vecCons (42) <|
+  _root_.Matrix.vecCons (43) <|
+  _root_.Matrix.vecCons (44) <|
+  _root_.Matrix.vecCons (45) <|
+  _root_.Matrix.vecCons (46) <|
+  _root_.Matrix.vecCons (47) <|
+  _root_.Matrix.vecCons (48) <|
+  _root_.Matrix.vecCons (49) <|
+  _root_.Matrix.vecCons (50) <|
+  _root_.Matrix.vecCons (51) <|
+  _root_.Matrix.vecCons (52) <|
+  _root_.Matrix.vecCons (53) <|
+  _root_.Matrix.vecCons (54) <|
+  _root_.Matrix.vecCons (55) <|
+  _root_.Matrix.vecCons (56) <|
+  _root_.Matrix.vecCons (57) <|
+  _root_.Matrix.vecEmpty)
 
 def boundarySource : Anchor → Fin 35 := ![3,
   2,
@@ -170,26 +178,28 @@ def boundarySource : Anchor → Fin 35 := ![3,
   0,
   1]
 
-def triangleSource : Fin 20 → Fin 35 := ![15,
-  16,
-  17,
-  18,
-  19,
-  20,
-  21,
-  22,
-  23,
-  24,
-  25,
-  26,
-  27,
-  28,
-  29,
-  30,
-  31,
-  32,
-  33,
-  34]
+def triangleSource : Fin 20 → Fin 35 := (
+  _root_.Matrix.vecCons (15) <|
+  _root_.Matrix.vecCons (16) <|
+  _root_.Matrix.vecCons (17) <|
+  _root_.Matrix.vecCons (18) <|
+  _root_.Matrix.vecCons (19) <|
+  _root_.Matrix.vecCons (20) <|
+  _root_.Matrix.vecCons (21) <|
+  _root_.Matrix.vecCons (22) <|
+  _root_.Matrix.vecCons (23) <|
+  _root_.Matrix.vecCons (24) <|
+  _root_.Matrix.vecCons (25) <|
+  _root_.Matrix.vecCons (26) <|
+  _root_.Matrix.vecCons (27) <|
+  _root_.Matrix.vecCons (28) <|
+  _root_.Matrix.vecCons (29) <|
+  _root_.Matrix.vecCons (30) <|
+  _root_.Matrix.vecCons (31) <|
+  _root_.Matrix.vecCons (32) <|
+  _root_.Matrix.vecCons (33) <|
+  _root_.Matrix.vecCons (34) <|
+  _root_.Matrix.vecEmpty)
 
 structure RodAddress where
   source : Fin 35
@@ -197,96 +207,98 @@ structure RodAddress where
   center : Fin 23
   deriving DecidableEq, Repr
 
-def rodAddress : Rod → RodAddress := ![⟨15, 0, 0⟩,
-  ⟨15, 1, 1⟩,
-  ⟨15, 2, 7⟩,
-  ⟨16, 0, 0⟩,
-  ⟨16, 1, 2⟩,
-  ⟨16, 2, 5⟩,
-  ⟨17, 0, 0⟩,
-  ⟨17, 1, 3⟩,
-  ⟨17, 2, 6⟩,
-  ⟨18, 0, 0⟩,
-  ⟨18, 1, 3⟩,
-  ⟨18, 2, 7⟩,
-  ⟨19, 0, 0⟩,
-  ⟨19, 1, 4⟩,
-  ⟨19, 2, 5⟩,
-  ⟨20, 0, 0⟩,
-  ⟨20, 1, 4⟩,
-  ⟨20, 2, 6⟩,
-  ⟨21, 0, 1⟩,
-  ⟨21, 1, 7⟩,
-  ⟨21, 2, 12⟩,
-  ⟨22, 0, 1⟩,
-  ⟨22, 1, 11⟩,
-  ⟨22, 2, 19⟩,
-  ⟨23, 0, 2⟩,
-  ⟨23, 1, 5⟩,
-  ⟨23, 2, 13⟩,
-  ⟨24, 0, 2⟩,
-  ⟨24, 1, 10⟩,
-  ⟨24, 2, 22⟩,
-  ⟨25, 0, 3⟩,
-  ⟨25, 1, 6⟩,
-  ⟨25, 2, 9⟩,
-  ⟨26, 0, 3⟩,
-  ⟨26, 1, 7⟩,
-  ⟨26, 2, 17⟩,
-  ⟨27, 0, 3⟩,
-  ⟨27, 1, 9⟩,
-  ⟨27, 2, 16⟩,
-  ⟨28, 0, 4⟩,
-  ⟨28, 1, 5⟩,
-  ⟨28, 2, 14⟩,
-  ⟨29, 0, 4⟩,
-  ⟨29, 1, 6⟩,
-  ⟨29, 2, 8⟩,
-  ⟨30, 0, 4⟩,
-  ⟨30, 1, 8⟩,
-  ⟨30, 2, 15⟩,
-  ⟨31, 0, 5⟩,
-  ⟨31, 1, 13⟩,
-  ⟨31, 2, 20⟩,
-  ⟨32, 0, 6⟩,
-  ⟨32, 1, 8⟩,
-  ⟨32, 2, 18⟩,
-  ⟨33, 0, 6⟩,
-  ⟨33, 1, 9⟩,
-  ⟨33, 2, 18⟩,
-  ⟨34, 0, 7⟩,
-  ⟨34, 1, 12⟩,
-  ⟨34, 2, 21⟩,
-  ⟨0, 0, 8⟩,
-  ⟨0, 1, 15⟩,
-  ⟨1, 0, 8⟩,
-  ⟨1, 1, 18⟩,
-  ⟨2, 0, 9⟩,
-  ⟨2, 1, 16⟩,
-  ⟨3, 0, 9⟩,
-  ⟨3, 1, 18⟩,
-  ⟨4, 0, 10⟩,
-  ⟨4, 1, 11⟩,
-  ⟨5, 0, 10⟩,
-  ⟨5, 1, 22⟩,
-  ⟨6, 0, 11⟩,
-  ⟨6, 1, 19⟩,
-  ⟨7, 0, 12⟩,
-  ⟨7, 1, 19⟩,
-  ⟨8, 0, 12⟩,
-  ⟨8, 1, 21⟩,
-  ⟨9, 0, 13⟩,
-  ⟨9, 1, 20⟩,
-  ⟨10, 0, 13⟩,
-  ⟨10, 1, 22⟩,
-  ⟨11, 0, 14⟩,
-  ⟨11, 1, 15⟩,
-  ⟨12, 0, 14⟩,
-  ⟨12, 1, 20⟩,
-  ⟨13, 0, 16⟩,
-  ⟨13, 1, 17⟩,
-  ⟨14, 0, 17⟩,
-  ⟨14, 1, 21⟩]
+def rodAddress : Rod → RodAddress := (
+  _root_.Matrix.vecCons (⟨15, 0, 0⟩) <|
+  _root_.Matrix.vecCons (⟨15, 1, 1⟩) <|
+  _root_.Matrix.vecCons (⟨15, 2, 7⟩) <|
+  _root_.Matrix.vecCons (⟨16, 0, 0⟩) <|
+  _root_.Matrix.vecCons (⟨16, 1, 2⟩) <|
+  _root_.Matrix.vecCons (⟨16, 2, 5⟩) <|
+  _root_.Matrix.vecCons (⟨17, 0, 0⟩) <|
+  _root_.Matrix.vecCons (⟨17, 1, 3⟩) <|
+  _root_.Matrix.vecCons (⟨17, 2, 6⟩) <|
+  _root_.Matrix.vecCons (⟨18, 0, 0⟩) <|
+  _root_.Matrix.vecCons (⟨18, 1, 3⟩) <|
+  _root_.Matrix.vecCons (⟨18, 2, 7⟩) <|
+  _root_.Matrix.vecCons (⟨19, 0, 0⟩) <|
+  _root_.Matrix.vecCons (⟨19, 1, 4⟩) <|
+  _root_.Matrix.vecCons (⟨19, 2, 5⟩) <|
+  _root_.Matrix.vecCons (⟨20, 0, 0⟩) <|
+  _root_.Matrix.vecCons (⟨20, 1, 4⟩) <|
+  _root_.Matrix.vecCons (⟨20, 2, 6⟩) <|
+  _root_.Matrix.vecCons (⟨21, 0, 1⟩) <|
+  _root_.Matrix.vecCons (⟨21, 1, 7⟩) <|
+  _root_.Matrix.vecCons (⟨21, 2, 12⟩) <|
+  _root_.Matrix.vecCons (⟨22, 0, 1⟩) <|
+  _root_.Matrix.vecCons (⟨22, 1, 11⟩) <|
+  _root_.Matrix.vecCons (⟨22, 2, 19⟩) <|
+  _root_.Matrix.vecCons (⟨23, 0, 2⟩) <|
+  _root_.Matrix.vecCons (⟨23, 1, 5⟩) <|
+  _root_.Matrix.vecCons (⟨23, 2, 13⟩) <|
+  _root_.Matrix.vecCons (⟨24, 0, 2⟩) <|
+  _root_.Matrix.vecCons (⟨24, 1, 10⟩) <|
+  _root_.Matrix.vecCons (⟨24, 2, 22⟩) <|
+  _root_.Matrix.vecCons (⟨25, 0, 3⟩) <|
+  _root_.Matrix.vecCons (⟨25, 1, 6⟩) <|
+  _root_.Matrix.vecCons (⟨25, 2, 9⟩) <|
+  _root_.Matrix.vecCons (⟨26, 0, 3⟩) <|
+  _root_.Matrix.vecCons (⟨26, 1, 7⟩) <|
+  _root_.Matrix.vecCons (⟨26, 2, 17⟩) <|
+  _root_.Matrix.vecCons (⟨27, 0, 3⟩) <|
+  _root_.Matrix.vecCons (⟨27, 1, 9⟩) <|
+  _root_.Matrix.vecCons (⟨27, 2, 16⟩) <|
+  _root_.Matrix.vecCons (⟨28, 0, 4⟩) <|
+  _root_.Matrix.vecCons (⟨28, 1, 5⟩) <|
+  _root_.Matrix.vecCons (⟨28, 2, 14⟩) <|
+  _root_.Matrix.vecCons (⟨29, 0, 4⟩) <|
+  _root_.Matrix.vecCons (⟨29, 1, 6⟩) <|
+  _root_.Matrix.vecCons (⟨29, 2, 8⟩) <|
+  _root_.Matrix.vecCons (⟨30, 0, 4⟩) <|
+  _root_.Matrix.vecCons (⟨30, 1, 8⟩) <|
+  _root_.Matrix.vecCons (⟨30, 2, 15⟩) <|
+  _root_.Matrix.vecCons (⟨31, 0, 5⟩) <|
+  _root_.Matrix.vecCons (⟨31, 1, 13⟩) <|
+  _root_.Matrix.vecCons (⟨31, 2, 20⟩) <|
+  _root_.Matrix.vecCons (⟨32, 0, 6⟩) <|
+  _root_.Matrix.vecCons (⟨32, 1, 8⟩) <|
+  _root_.Matrix.vecCons (⟨32, 2, 18⟩) <|
+  _root_.Matrix.vecCons (⟨33, 0, 6⟩) <|
+  _root_.Matrix.vecCons (⟨33, 1, 9⟩) <|
+  _root_.Matrix.vecCons (⟨33, 2, 18⟩) <|
+  _root_.Matrix.vecCons (⟨34, 0, 7⟩) <|
+  _root_.Matrix.vecCons (⟨34, 1, 12⟩) <|
+  _root_.Matrix.vecCons (⟨34, 2, 21⟩) <|
+  _root_.Matrix.vecCons (⟨0, 0, 8⟩) <|
+  _root_.Matrix.vecCons (⟨0, 1, 15⟩) <|
+  _root_.Matrix.vecCons (⟨1, 0, 8⟩) <|
+  _root_.Matrix.vecCons (⟨1, 1, 18⟩) <|
+  _root_.Matrix.vecCons (⟨2, 0, 9⟩) <|
+  _root_.Matrix.vecCons (⟨2, 1, 16⟩) <|
+  _root_.Matrix.vecCons (⟨3, 0, 9⟩) <|
+  _root_.Matrix.vecCons (⟨3, 1, 18⟩) <|
+  _root_.Matrix.vecCons (⟨4, 0, 10⟩) <|
+  _root_.Matrix.vecCons (⟨4, 1, 11⟩) <|
+  _root_.Matrix.vecCons (⟨5, 0, 10⟩) <|
+  _root_.Matrix.vecCons (⟨5, 1, 22⟩) <|
+  _root_.Matrix.vecCons (⟨6, 0, 11⟩) <|
+  _root_.Matrix.vecCons (⟨6, 1, 19⟩) <|
+  _root_.Matrix.vecCons (⟨7, 0, 12⟩) <|
+  _root_.Matrix.vecCons (⟨7, 1, 19⟩) <|
+  _root_.Matrix.vecCons (⟨8, 0, 12⟩) <|
+  _root_.Matrix.vecCons (⟨8, 1, 21⟩) <|
+  _root_.Matrix.vecCons (⟨9, 0, 13⟩) <|
+  _root_.Matrix.vecCons (⟨9, 1, 20⟩) <|
+  _root_.Matrix.vecCons (⟨10, 0, 13⟩) <|
+  _root_.Matrix.vecCons (⟨10, 1, 22⟩) <|
+  _root_.Matrix.vecCons (⟨11, 0, 14⟩) <|
+  _root_.Matrix.vecCons (⟨11, 1, 15⟩) <|
+  _root_.Matrix.vecCons (⟨12, 0, 14⟩) <|
+  _root_.Matrix.vecCons (⟨12, 1, 20⟩) <|
+  _root_.Matrix.vecCons (⟨13, 0, 16⟩) <|
+  _root_.Matrix.vecCons (⟨13, 1, 17⟩) <|
+  _root_.Matrix.vecCons (⟨14, 0, 17⟩) <|
+  _root_.Matrix.vecCons (⟨14, 1, 21⟩) <|
+  _root_.Matrix.vecEmpty)
 
 def centerVertex (i : Fin 23) : Vertex := ⟨15 + i.val, by omega⟩
 
@@ -316,4 +328,4 @@ theorem orbit_multiplicity (j : Fin 35) :
   revert j
   decide +kernel
 
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

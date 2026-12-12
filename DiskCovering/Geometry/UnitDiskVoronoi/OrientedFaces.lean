@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
 
 /-! Positive orientations of the actual extracted Voronoi faces. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (PerturbationCurve cross vsub)
 
 noncomputable section
 
@@ -47,7 +48,7 @@ theorem VoronoiFace.positive_labels {m : ℕ} {centers : Fin m → Point}
 
 theorem VoronoiFace.positive_orientation {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) :
     0 < cross (vsub (centers f.positiveSecond) (centers (f.labels 0)))
       (vsub (centers f.positiveThird) (centers (f.labels 0))) := by
@@ -72,7 +73,7 @@ theorem VoronoiFace.positive_orientation {m : ℕ} {centers : Fin m → Point}
 /-- The shoelace sum of each oriented actual face is strictly positive. -/
 theorem VoronoiFace.positive_edges_area {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) :
     0 < ∑ e ∈ f.positiveEdges, cross (centers e.1) (centers e.2) := by
   classical
@@ -99,17 +100,18 @@ theorem VoronoiFace.positive_edges_area {m : ℕ} {centers : Fin m → Point}
   exact f.positive_orientation hnoThree
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi
 
 
 /-! The positive-area free-edge theorem instantiated on the real Voronoi
 faces, with their genuine site labels and circumcenter witnesses. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve cross vsub)
 
 theorem VoronoiFace.positive_edge_side {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) (e : Fin m × Fin m) (he : e ∈ f.positiveEdges) :
     e.1 ≠ e.2 ∧ ∃ k, e.1 ≠ k ∧ e.2 ≠ k ∧ e.1 ∈ f.val ∧ e.2 ∈ f.val ∧ k ∈ f.val ∧
       0 < cross (vsub (centers e.2) (centers e.1)) (vsub (centers k) (centers e.1)) := by
@@ -148,7 +150,7 @@ theorem VoronoiFace.positive_edge_side {m : ℕ} {centers : Fin m → Point}
 theorem positive_actual_edge_unique {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -198,7 +200,7 @@ site pair that occurs in exactly one of those faces. -/
 theorem actual_faces_have_free_edge {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -215,16 +217,16 @@ theorem actual_faces_have_free_edge {m : ℕ} {centers : Fin m → Point}
       e ∈ f.positiveEdges → e ∈ g.positiveEdges → f = g := by
     intro f hf g hg e he1 he2
     exact positive_actual_edge_unique hinj hnoThree hnoFour hnoBoundary f g e he1 he2
-  obtain ⟨e, he, hcount⟩ := FiniteOrientedBoundary.exists_free_edge
+  obtain ⟨e, he, hcount⟩ := FiniteComplex.FiniteOrientedBoundary.exists_free_edge
     faces VoronoiFace.positiveEdges centers hne hpositive hunique
   obtain ⟨f, hf, hef⟩ := Finset.mem_biUnion.mp he
   have hdist := (f.positive_edge_side hnoThree e hef).1
   refine ⟨e.1, e.2, hdist, ?_⟩
-  have heq : FiniteOrientedBoundary.incidentFaces faces VoronoiFace.positiveEdges e =
+  have heq : FiniteComplex.FiniteOrientedBoundary.incidentFaces faces VoronoiFace.positiveEdges e =
       faces.filter (fun f => e.1 ∈ f.val ∧ e.2 ∈ f.val) := by
     ext g
-    simp only [FiniteOrientedBoundary.incidentFaces, Finset.mem_filter]
+    simp only [FiniteComplex.FiniteOrientedBoundary.incidentFaces, Finset.mem_filter]
     rw [g.positive_edge_iff_pair e hdist]
   simpa [heq] using hcount
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

@@ -4,7 +4,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification
 
 abbrev Face := ℕ × ℕ × ℕ
 abbrev Edge := ℕ × ℕ
@@ -31,4 +31,4 @@ structure CensusCertificate11 where
   farkas101 : Array FarkasRow11
   deriving DecidableEq, Repr
 
-end DiskCovering.N11.Classification
+end DiskCovering.N11.Lower.Classification

@@ -9,20 +9,20 @@ public import DiskCovering.N16.Lower.Candidate.QuinticFiniteFacts
 anchor tuples use the existing unordered block bijection; the rounding
 goal is about the actual real polarization, not only table coefficients. -/
 
-namespace DiskCovering.N16.Candidate.QuinticAnalysisInterface
+namespace DiskCovering.N16.Lower.Candidate.QuinticAnalysisInterface
 
 open DiskCovering.N16.Root
 
 noncomputable section
 open scoped BigOperators Matrix
-open DiskCovering.QuinticSimplex
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticPhaseSemantics
-open DiskCovering.N16.Candidate.QuinticPolarPrelude
-open DiskCovering.N16.Candidate.QuinticBernsteinBinding
-open DiskCovering.N16.Candidate.QuinticSemantics
-open DiskCovering.N16.Candidate.QuinticState
-open DiskCovering.N16.Candidate.QuinticFiniteFacts
+open Energy.Simplex.QuinticSimplex
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticPolarPrelude
+open DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticState
+open DiskCovering.N16.Lower.Candidate.QuinticFiniteFacts
 
 abbrev AnchorIndex := Fin 12
 abbrev ModeIndex := Fin 2278
@@ -35,7 +35,7 @@ def roundedMode (m : ModeIndex) (i j k l q : AnchorIndex) : ℚ :=
   modeRounded (tupleBlock i j k l q) m 0 1 2 3 4
 
 def vertexRadius (m : ModeIndex) : ℝ :=
-  Candidate.simplexSurplus * modeRadius m / 2
+  DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2
 
 def MatrixBindingGoal : Prop :=
   ∀ b : Fin 4368, coefficientMatrixAt b 0 1 2 3 4 =
@@ -57,7 +57,7 @@ def RemainderGoal : Prop :=
 def MatrixLowerGoal : Prop :=
   ∀ (i j k l q : AnchorIndex) (h : FreeIndex → ℝ),
     (safetyR : ℝ) * ∑ d, h d^2 ≤
-      SimplexBernstein.quadraticForm
+      Energy.Simplex.SimplexBernstein.quadraticForm
         ((quinticCoefficientMatrix modeFrequency roundedMode modeRemainder
           i j k l q).map ((↑) : ℚ → ℝ)) h
 
@@ -90,14 +90,14 @@ theorem matrix_lower_of_binding (hbinding : MatrixBindingGoal) : MatrixLowerGoal
   intro i j k l q h
   let b := tupleBlock i j k l q
   have hp := (matrix_positive_of_binding hbinding b).posSemidef
-  have hnonneg : 0 ≤ SimplexBernstein.quadraticForm
+  have hnonneg : 0 ≤ Energy.Simplex.SimplexBernstein.quadraticForm
       ((coefficientMatrixAt b 0 1 2 3 4).map ((↑) : ℚ → ℝ)) h := by
-    simpa [SimplexBernstein.quadraticForm] using hp.dotProduct_mulVec_nonneg h
+    simpa [Energy.Simplex.SimplexBernstein.quadraticForm] using hp.dotProduct_mulVec_nonneg h
   have he : ((coefficientMatrixAt b 0 1 2 3 4).map ((↑) : ℚ → ℝ)) =
       (quinticCoefficientMatrix modeFrequency roundedMode modeRemainder
         i j k l q).map ((↑) : ℚ → ℝ) - (safetyR : ℝ) • 1 := by
     exact map_sub_smul_one _ _
-  rw [he, SimplexBernstein.quadraticForm_sub_smul_one] at hnonneg
+  rw [he, Energy.Simplex.SimplexBernstein.quadraticForm_sub_smul_one] at hnonneg
   linarith
 
 theorem quintic_curvature_of_bounds (δ : ModeIndex → ℝ)
@@ -107,7 +107,7 @@ theorem quintic_curvature_of_bounds (δ : ModeIndex → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hsum : ∑ i, x i = 1) :
     ((safetyR : ℝ) - ∑ m, δ m * ∑ d, (modeFrequency m d : ℝ)^2) *
         ∑ d, h d^2 ≤
-      SimplexBernstein.quadraticForm
+      Energy.Simplex.SimplexBernstein.quadraticForm
         (quinticCosineMatrix modeFrequency modeAmplitude
           (fun m => (modePhase m : ℝ)) modeVertex x) h := by
   exact quintic_quadratic_lower modeFrequency modeAmplitude
@@ -122,7 +122,7 @@ theorem quintic_curvature_of_binding (δ : ModeIndex → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hsum : ∑ i, x i = 1) :
     ((safetyR : ℝ) - ∑ m, δ m * ∑ d, (modeFrequency m d : ℝ)^2) *
         ∑ d, h d^2 ≤
-      SimplexBernstein.quadraticForm
+      Energy.Simplex.SimplexBernstein.quadraticForm
         (quinticCosineMatrix modeFrequency modeAmplitude
           (fun m => (modePhase m : ℝ)) modeVertex x) h :=
   quintic_curvature_of_bounds δ hδ hround hremainder
@@ -135,7 +135,7 @@ theorem quintic_curvature_with_budget (δ : ModeIndex → ℝ) (γ ε : ℝ)
     (x : AnchorIndex → ℝ) (h : FreeIndex → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hsum : ∑ i, x i = 1) :
     (γ + ε) * ∑ d, h d^2 ≤
-      SimplexBernstein.quadraticForm
+      Energy.Simplex.SimplexBernstein.quadraticForm
         (quinticCosineMatrix modeFrequency modeAmplitude
           (fun m => (modePhase m : ℝ)) modeVertex x) h := by
   apply le_trans _ (quintic_curvature_of_binding δ hδ hround hremainder
@@ -144,4 +144,4 @@ theorem quintic_curvature_with_budget (δ : ModeIndex → ℝ) (γ ε : ℝ)
   exact le_sub_iff_add_le.mpr hbudget
 
 end
-end DiskCovering.N16.Candidate.QuinticAnalysisInterface
+end DiskCovering.N16.Lower.Candidate.QuinticAnalysisInterface

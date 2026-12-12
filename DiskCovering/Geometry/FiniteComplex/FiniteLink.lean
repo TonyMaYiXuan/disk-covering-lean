@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 
 /-! Parity fact used before assuming that a vertex link is connected. -/
 
-namespace DiskCovering.FiniteLinkGraph
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph
 
 open SimpleGraph
 
@@ -102,12 +102,12 @@ theorem faceGraph_connected_of_free_edges {F E : Type*}
     exact he
   exact hfnot (hboundary e f hglobal hfe)
 
-end DiskCovering.FiniteLinkGraph
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph
 
 /-! The two local edges of a triangular face account for its degree in the
 face adjacency graph around a vertex. -/
 
-namespace DiskCovering.FiniteLinkIncidence
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkIncidence
 
 open SimpleGraph
 
@@ -281,7 +281,7 @@ theorem two_boundary_faces_reachable (near : E → Prop) [DecidablePred near]
       rw [← hb, hcount₀, hcnta] at hdeg
       have h : (localFaceGraph near incident).degree f₀ = 1 := by omega
       simp [h]
-  apply FiniteLinkGraph.reachable_of_only_two_odd (localFaceGraph near incident) f₀ f₁ hodd₀
+  apply DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd (localFaceGraph near incident) f₀ f₁ hodd₀
   intro f hfodd
   by_contra hnot
   have hne₀ : f ≠ f₀ := fun h => hnot (Or.inl h)
@@ -309,13 +309,13 @@ theorem two_boundary_faces_reachable (near : E → Prop) [DecidablePred near]
     rw [hzero] at hfodd
     norm_num at hfodd
 
-end DiskCovering.FiniteLinkIncidence
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkIncidence
 
 /-! Split one vertex in two according to the component of each neighboring
 vertex.  Edges are transported injectively and retain their exact identity
 under the collapse map. -/
 
-namespace DiskCovering.FiniteLinkEuler
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open SimpleGraph
 
@@ -476,12 +476,12 @@ theorem no_connected_two_way_split {F : Type*} [DecidableEq F]
   rw [Fintype.card_sum, Fintype.card_unit, splitGraph_edge_card] at hbound
   omega
 
-end DiskCovering.FiniteLinkEuler
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 /-! Connected face adjacency implies a connected triangular skeleton when
 every vertex belongs to an actual face. -/
 
-namespace DiskCovering.FiniteLinkEuler
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open SimpleGraph
 
@@ -543,7 +543,7 @@ omit [Fintype V] in
 connected in their common skeleton. -/
 theorem face_adjacent_representatives_reachable (tri : F → Triangle V)
     (G : SimpleGraph V) (ht : ∀ f, (tri f).Valid G) {f g : F}
-    (hfg : (FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Adj f g) :
+    (hfg : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Adj f g) :
     G.Reachable (tri f).a (tri g).a := by
   obtain ⟨_, e, hef, heg⟩ := hfg
   have hxf : e.out.1 ∈ (tri f).vertices :=
@@ -556,7 +556,7 @@ theorem face_adjacent_representatives_reachable (tri : F → Triangle V)
 omit [Fintype F] [DecidableEq F] [Fintype V] in
 theorem face_reachable_representatives_reachable (tri : F → Triangle V)
     (G : SimpleGraph V) (ht : ∀ f, (tri f).Valid G) {f g : F}
-    (hfg : (FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Reachable f g) :
+    (hfg : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Reachable f g) :
     G.Reachable (tri f).a (tri g).a := by
   obtain ⟨p⟩ := hfg
   induction p with
@@ -567,7 +567,7 @@ omit [Fintype F] [DecidableEq F] [Fintype V] in
 theorem connected_skeleton_of_faces (tri : F → Triangle V) (G : SimpleGraph V)
     (ht : ∀ f, (tri f).Valid G)
     (hcover : ∀ x, ∃ f, x ∈ (tri f).vertices)
-    (hfaces : (FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Connected) :
+    (hfaces : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Connected) :
     G.Connected := by
   obtain ⟨f₀⟩ := hfaces.nonempty
   apply (SimpleGraph.connected_iff_exists_forall_reachable _).2
@@ -577,13 +577,13 @@ theorem connected_skeleton_of_faces (tri : F → Triangle V) (G : SimpleGraph V)
   exact (face_reachable_representatives_reachable tri G ht (hfaces.preconnected f₀ f)).trans
     ((tri f).vertex_reachable G (ht f) hf)
 
-end DiskCovering.FiniteLinkEuler
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 /-! A binary split preserving triangle edge identities also preserves face
 adjacency.  A connected face family and vertex coverage then force the split
 skeleton to be connected, contradicting Euler equality. -/
 
-namespace DiskCovering.FiniteLinkEuler
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open SimpleGraph
 
@@ -593,8 +593,8 @@ omit [Fintype F] [DecidableEq F] [Fintype V] in
 theorem split_faceGraph_eq (tri : F → Triangle V) (G : SimpleGraph V)
     (v : V) (side : V → Bool) (ht : ∀ f, (tri f).Valid G)
     (hc : ∀ f, (tri f).SplitCompatible v side) :
-    FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges) =
-      FiniteLinkGraph.faceGraph (fun f e => e ∈ ((tri f).split v side).edges) := by
+    DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges) =
+      DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ ((tri f).split v side).edges) := by
   classical
   ext f g
   constructor
@@ -624,13 +624,13 @@ theorem no_face_compatible_binary_split (tri : F → Triangle V) (G : SimpleGrap
     (hc : ∀ f, (tri f).SplitCompatible v side)
     (hfree : ∀ s : Finset F, s.Nonempty →
       ∃ e, (s.filter (fun f => e ∈ (tri f).edges)).card = 1)
-    (hfaces : (FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Connected)
+    (hfaces : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Connected)
     (hcover : ∀ x : V ⊕ Unit, ∃ f, x ∈ ((tri f).split v side).vertices)
     (heuler : Fintype.card V + Fintype.card F = Nat.card G.edgeSet + 1) : False := by
   classical
   have ht' : ∀ f, ((tri f).split v side).Valid (splitGraph G v side) :=
     fun f => (tri f).split_valid G v side (ht f) (hc f)
-  have hfaces' : (FiniteLinkGraph.faceGraph
+  have hfaces' : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f e => e ∈ ((tri f).split v side).edges)).Connected := by
     rw [← split_faceGraph_eq tri G v side ht hc]
     exact hfaces
@@ -644,12 +644,12 @@ theorem no_face_compatible_binary_split (tri : F → Triangle V) (G : SimpleGrap
     (by simpa using ht) (by simpa using hc) hfree' (by simpa using heuler)
   exact h hconn
 
-end DiskCovering.FiniteLinkEuler
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 /-! A disconnected vertex link yields a compatible binary split of the
 original triangular complex. -/
 
-namespace DiskCovering.FiniteLinkEuler
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open SimpleGraph
 
@@ -734,7 +734,7 @@ theorem actual_neighbor_link_connected (tri : F → Triangle V) (G : SimpleGraph
       x ∈ (tri f).vertices ∧ y ∈ (tri f).vertices)
     (hfree : ∀ s : Finset F, s.Nonempty →
       ∃ e, (s.filter (fun f => e ∈ (tri f).edges)).card = 1)
-    (hfaces : (FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Connected)
+    (hfaces : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (tri f).edges)).Connected)
     (heuler : Fintype.card V + Fintype.card F = Nat.card G.edgeSet + 1) :
     ∀ a b, G.Adj v a → G.Adj v b → (triangleLinkGraph tri v).Reachable a b := by
   classical
@@ -803,4 +803,4 @@ theorem actual_neighbor_link_connected (tri : F → Triangle V) (G : SimpleGraph
       exact ⟨f, by simpa [ha] using h⟩
   exact no_face_compatible_binary_split tri G v side ht hcompat hfree hfaces hcover heuler
 
-end DiskCovering.FiniteLinkEuler
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler

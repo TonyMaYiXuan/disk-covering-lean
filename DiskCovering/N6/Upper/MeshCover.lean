@@ -8,7 +8,10 @@ public import DiskCovering.N6.Upper.Regions
 in `Facts`; those facts are not asserted as premises of an optimality theorem. -/
 
 namespace DiskCovering.N6.Upper
-open MeshCertificate UpperInput
+open Root (actualCenters actual_contacts pointA pointB pointC pointD radius_lt_one radius_pos)
+open Geometry.Basic (InTriangle cross sector_triangle_or_cap sqNorm)
+open Geometry.Circle (CircularCap mirror mirror_involutive sqDist_mirror)
+open Geometry.Rod.MeshCertificate DiskCovering.N6.Upper.UpperInput
 noncomputable section
 
 private theorem anchor_unit (i : Fin 5) : sqNorm (anchors i) = 1 := by
@@ -46,16 +49,16 @@ private theorem upper_sector (p : Point) (hy : 0 ≤ p.2) :
 
 private theorem fan_in_initial (i : Fin 4) {p : Point}
     (hp : InTriangle (0,0) (anchors i.castSucc) (anchors i.succ) p) :
-    MeshCertificate.Contains vertices initial p := by
+    Geometry.Rod.MeshCertificate.Contains vertices initial p := by
   fin_cases i
   · refine ⟨⟨0,1,2⟩, by simp [initial], ?_⟩
-    simpa [Face.Contains,vertices,anchors] using hp
+    simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices,anchors] using hp
   · refine ⟨⟨0,2,3⟩, by simp [initial], ?_⟩
-    simpa [Face.Contains,vertices,anchors] using hp
+    simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices,anchors] using hp
   · refine ⟨⟨0,3,4⟩, by simp [initial], ?_⟩
-    simpa [Face.Contains,vertices,anchors] using hp
+    simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices,anchors] using hp
   · refine ⟨⟨0,4,5⟩, by simp [initial], ?_⟩
-    simpa [Face.Contains,vertices,anchors] using hp
+    simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices,anchors] using hp
 
 private theorem upper_half_covered (h : Facts) {p : Point}
     (hp : inUnitDisk p) (hy : 0 ≤ p.2) :
@@ -68,7 +71,7 @@ private theorem upper_half_covered (h : Facts) {p : Point}
   · refine ⟨arcCenters i, ?_⟩
     have hsq : radius^2 < 1 := by
       nlinarith [mul_pos (sub_pos.mpr radius_lt_one) (add_pos radius_pos (by norm_num : (0:ℝ)<1))]
-    exact CircularCap.distance_le ha hb hsq (h.boundary i).1 (h.boundary i).2 hc
+    exact Geometry.Circle.CircularCap.distance_le ha hb hsq (h.boundary i).1 (h.boundary i).2 hc
 
 private def reflected : Fin 6 → Fin 6 := ![0,1,4,5,2,3]
 

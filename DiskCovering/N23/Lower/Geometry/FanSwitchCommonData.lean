@@ -8,10 +8,10 @@ public import DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate
 @[expose] public section
 
 /-! Generated from the prescribed 2026-11-21 fixed fan-switch rows. -/
-namespace DiskCovering.N23.Geometry.FanSwitchCommonData
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.FanSwitchCommonData
+open Energy.SupportCapacity Exact.Interval
 
-def normal : EarPriceCertificate.Certificate where
+def normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (183 / 1000)
   anchor := (34723 / 500000)
@@ -30,7 +30,7 @@ def normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(54901433429840403 / 50000000000000000), (13725358357460101 / 12500000000000000)⟩
   chordRoot := ⟨(22919719364207313 / 10000000000000000), (57299298410518287 / 25000000000000000)⟩
 
-def repeated : RepeatedNormalPointCertificate.Certificate where
+def repeated : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate where
   eta := (183 / 1000)
   anchor := (12811 / 200000)
   phase := (7626423803 / 40000000000)
@@ -47,4 +47,4 @@ def repeated : RepeatedNormalPointCertificate.Certificate where
   priceRoot := ⟨(122348869026173811 / 100000000000000000), (122348869026173813 / 100000000000000000)⟩
 
 def repeatedCost : ℚ := (198249166919 / 1000000000000)
-end DiskCovering.N23.Geometry.FanSwitchCommonData
+end DiskCovering.N23.Lower.Geometry.FanSwitchCommonData

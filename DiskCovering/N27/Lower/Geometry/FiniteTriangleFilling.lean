@@ -19,7 +19,8 @@ The four-clique condition matters: parity and edge counts alone admit a
 five-triangle nonorientable filling on five labels.  Actual Voronoi face
 consumers discharge the condition by their genuine clique-face theorem.
 -/
-namespace DiskCovering.FiniteTriangleFan
+namespace DiskCovering.N27.Lower.Geometry.FiniteTriangleFan
+open DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan (IsFan Triangle edgeMultiplicity triangles4 triangles5 vertices)
 
 open scoped BigOperators
 
@@ -80,4 +81,4 @@ theorem filling4_isFan (row : Fin 4 → Bool) (h : FillingInput triangles4 row) 
 theorem filling5_isFan (row : Fin 10 → Bool) (h : FillingInput triangles5 row) :
     IsFan triangles5 (binaryState row) := filling5_gate row h
 
-end DiskCovering.FiniteTriangleFan
+end DiskCovering.N27.Lower.Geometry.FiniteTriangleFan

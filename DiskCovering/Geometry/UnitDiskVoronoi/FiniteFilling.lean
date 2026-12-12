@@ -9,9 +9,10 @@ Every coefficient indexes an original Voronoi face.  No numbered abstract
 triangulation or additional disk topology premise is introduced.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
-open DiskCovering.FiniteLinkEuler DiskCovering.FiniteCycleFilling
+open FiniteComplex.FiniteLinkEuler FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -105,7 +106,7 @@ theorem actualCycle_existsUnique_filling {m : ℕ} [NeZero m]
     (hinj : Function.Injective centers)
     (hcenters : ∀ i, inUnitDisk (centers i))
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -133,4 +134,4 @@ theorem actualCycle_existsUnique_filling {m : ℕ} [NeZero m]
   omega
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

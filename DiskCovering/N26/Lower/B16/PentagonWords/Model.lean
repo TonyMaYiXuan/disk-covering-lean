@@ -5,9 +5,13 @@ public import DiskCovering.N26.Lower.B16.Ring.PentagonFaces
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16PentagonWords
-open Classification Classification.ActualCentral Classification.Uniform Candidate CentralRootBlock TwoLayerBoundaryCount
-open B16Ring B16Ring.PentagonBudget B16Uniform.Census CompactData
+namespace DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open Ring.Residual.B16Ring Ring.Residual.B16Ring.PentagonBudget Uniform.Residual.B16Uniform.Census Exact.Certificate.CompactStream
 open scoped BigOperators
 
 structure Layout where
@@ -30,7 +34,7 @@ def layout (verts : List Center) (ends : List Center) (faces : List (Center × C
   ⟨fun i => verts.getD i.val 0,fun i => ends.getD i.val 0,faces.map (fun t => {t.1,t.2.1,t.2.2})⟩
 
 def charts (w : List Nat) (specs : List (Nat × Layout)) : Bool :=
-  specs.all (fun s => s.2.check (B16UncappedWords.model w s.1))
+  specs.all (fun s => s.2.check (UncappedWords.Residual.B16UncappedWords.model w s.1))
 
 private theorem site_cases (v : Center) :
     (∃i : Anchor,v=modCenter i.val) ∨ ∃j : Label,v=centerLabel j := by
@@ -58,7 +62,7 @@ private theorem label_injective : Function.Injective (label D A hb cut) := by
   obtain ⟨inj,_,_⟩ := eight_faces_complete D A hb cut s8 ten
   have disj (i : Anchor) (j : Label) : label D A hb cut (modCenter i.val)≠label D A hb cut (centerLabel j) := by
     intro eq
-    have out := D.boundary.owner_boundary (B16Uniform.Census.arcOf D hb (firstOwner (D:=D) A cut) i)
+    have out := D.boundary.owner_boundary (Uniform.Residual.B16Uniform.Census.arcOf D hb (firstOwner (D:=D) A cut) i)
     rw [←lab_outer D A hb cut i,eq] at out
     exact inner_not_owner D A hb cut s8 ten _ (by change 16≤16+j.val; omega) out
   intro a b eq
@@ -87,9 +91,9 @@ theorem labelled_patch {fs : List (Finset Center)} (full : originalBlock A.root=
   have J : Function.Injective F := by
     intro i j eq
     exact unique ((Finset.image_injective inj) ((shape i).symm.trans ((congrArg Subtype.val eq).trans (shape j))))
-  have pool (i : Fin 12) : F i∈Star.pool A := by
+  have pool (i : Fin 12) : F i∈DiskCovering.N26.Lower.Residual.Star.pool A := by
     obtain ⟨a,b,ab,ta,tb,ha,hb'⟩ := (pass i).2.2
-    apply Star.pool_contains_two A full (a:=toSite a) (b:=toSite b)
+    apply DiskCovering.N26.Lower.Residual.Star.pool_contains_two A full (a:=toSite a) (b:=toSite b)
     · rw [shape]; exact Finset.mem_image_of_mem _ ha
     · rw [shape]; exact Finset.mem_image_of_mem _ hb'
     · exact inj.ne ab
@@ -112,8 +116,8 @@ theorem labelled_patch {fs : List (Finset Center)} (full : originalBlock A.root=
 
 theorem patch_contradiction (full : originalBlock A.root=interiorSites D.center)
     (uncap : IsEmpty (OwnerFace D.center)) (cap : R≤workingUpper)
-    (L : Layout) (ok : L.check (B16UncappedWords.model (word D A hb cut) (centralCode D A hb cut))=true) : False := by
-  let fs := B16UncappedWords.model (word D A hb cut) (centralCode D A hb cut)
+    (L : Layout) (ok : L.check (UncappedWords.Residual.B16UncappedWords.model (word D A hb cut) (centralCode D A hb cut))=true) : False := by
+  let fs := UncappedWords.Residual.B16UncappedWords.model (word D A hb cut) (centralCode D A hb cut)
   have fsOK : ∀f∈fs,f∈centralNet (positions D A hb cut) (centralCode D A hb cut) ++fanFaces D A hb full cut := by
     intro f mem
     rcases List.mem_append.mp mem with core|outer
@@ -123,11 +127,12 @@ theorem patch_contradiction (full : originalBlock A.root=interiorSites D.center)
   exact labelled_patch D A hb cut s8 ten full cap T binding L ok
 
 end
-end DiskCovering.N26.Residual.B16PentagonWords
+end DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords
 
-namespace DiskCovering.N26.Residual.B16PentagonWords
-open Classification Classification.ActualCentral CentralRootBlock TwoLayerBoundaryCount
-open B16Ring B16UncappedWords CompactData
+namespace DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open Ring.Residual.B16Ring UncappedWords.Residual.B16UncappedWords Exact.Certificate.CompactStream
 
 structure Slice where
   word : List Nat
@@ -141,31 +146,31 @@ def Slice.normalCodes (s : Slice) :=
 def Slice.check (s : Slice) :=
   match readProgram s.code with
   | none => false
-  | some g => (g.word==s.word) && Program.valid s.normalCodes g && charts s.word s.marks
+  | some g => (g.word==s.word) && UncappedWords.Residual.B16UncappedWords.Program.valid s.normalCodes g && charts s.word s.marks
 
 set_option maxHeartbeats 800000 in
 theorem Slice.sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hb : D.B=16) (cut : Fin A.rim.size) (s8 : A.rim.size=8) (ten : (originalBlock A.root).card=10)
     (full : originalBlock A.root=interiorSites D.center) (uncap : IsEmpty (OwnerFace D.center))
-    (cap : R≤workingUpper) (s : Slice) (pass : s.check=true) (matchWord : s.word=B16Ring.word D A hb cut) :
+    (cap : R≤DiskCovering.N26.Lower.Exact.workingUpper) (s : Slice) (pass : s.check=true) (matchWord : s.word=Ring.Residual.B16Ring.word D A hb cut) :
     centralCode D A hb cut∈s.hard := by
   let c := centralCode D A hb cut
   cases h : readProgram s.code with
   | none => simp [Slice.check,h] at pass
   | some g =>
-    have bind : ((g.word==s.word) && Program.valid s.normalCodes g && charts s.word s.marks)=true := by
+    have bind : ((g.word==s.word) && UncappedWords.Residual.B16UncappedWords.Program.valid s.normalCodes g && charts s.word s.marks)=true := by
       simpa only [Slice.check,h] using pass
     obtain ⟨left,priced⟩ := Bool.and_eq_true_iff.mp bind
     obtain ⟨name,tree⟩ := Bool.and_eq_true_iff.mp left
-    have each : (s.marks.all fun r => r.2.check (B16UncappedWords.model s.word r.1))=true := priced
+    have each : (s.marks.all fun r => r.2.check (UncappedWords.Residual.B16UncappedWords.model s.word r.1))=true := priced
     by_contra missing
     have avoid : c∉s.marks.map Prod.fst := by
       intro yes
       obtain ⟨⟨code,L⟩,mem,eq⟩ := List.mem_map.mp yes
-      have paid : L.check (B16UncappedWords.model s.word code)=true :=
+      have paid : L.check (UncappedWords.Residual.B16UncappedWords.model s.word code)=true :=
         List.all_eq_true.mp each (code,L) mem
       change code=centralCode D A hb cut at eq
-      have modelEq := congrArg₂ B16UncappedWords.model matchWord eq
+      have modelEq := congrArg₂ UncappedWords.Residual.B16UncappedWords.model matchWord eq
       exact patch_contradiction D A hb cut s8 ten full uncap cap L (modelEq ▸ paid)
     have actual : c∈absoluteCodes := in_domain (eight_shape_at D A hb cut s8 ten full)
     have live : c∈s.normalCodes := List.mem_filter.mpr ⟨actual,by
@@ -173,7 +178,7 @@ theorem Slice.sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.c
       apply Bool.eq_false_of_not_eq_true
       intro hit
       exact (List.mem_append.mp (List.contains_iff_mem.mp hit)).elim missing avoid⟩
-    exact B16UncappedWords.sound D A hb cut s8 ten full uncap cap g
+    exact UncappedWords.Residual.B16UncappedWords.sound D A hb cut s8 ten full uncap cap g
       ((beq_iff_eq.mp name).trans matchWord) s.normalCodes live tree
 
-end DiskCovering.N26.Residual.B16PentagonWords
+end DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords

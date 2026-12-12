@@ -16,7 +16,7 @@ The final cover inequality is obtained from actual set coverage, not sampled
 angles, pairwise angular diameter or positive oriented area.
 -/
 
-namespace DiskCovering.FiniteCircularCaps
+namespace DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
 
 open Set MeasureTheory
 open scoped BigOperators
@@ -138,4 +138,4 @@ theorem one_le_sum_widths {owners : Type*} [Fintype owners]
     _ ≤ ∑ i, width i := Finset.sum_le_sum (fun i _ => cap_length_le (hcenter i) (hwidth i))
 
 end
-end DiskCovering.FiniteCircularCaps
+end DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps

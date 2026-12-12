@@ -9,9 +9,10 @@ The finite rectangle has continuous soundness, and d≥3 is handled by the
 proved unrestricted one-rod shadow, an actual F tangent, and L(3).
 -/
 
-namespace DiskCovering.N21.Classification.B14EarGrid
+namespace DiskCovering.N21.Lower.Classification.B14EarGrid
+open Geometry.Basic (length)
 
-open Capacity
+open DiskCovering.N21.Lower.Classification.Capacity
 open Capacity.ScalarPointCertificate
 
 theorem F_line : CapacityLine .single (price : ℝ) (cF : ℝ) := by
@@ -21,17 +22,17 @@ theorem F_line : CapacityLine .single (price : ℝ) (cF : ℝ) := by
 theorem endpoint_le_F {a : ℝ} {x w : Point}
     (ha : capacityDomain .single a)
     (hw : ownerDistance a-1 ≤ length w) (hrod : sqDist x w ≤ 1) :
-    VectorAngle.angle x w/Real.pi ≤ capacity .single a := by
+    Geometry.Basic.VectorAngle.angle x w/Real.pi ≤ capacity .single a := by
   have ht : 5/2 ≤ ownerDistance a :=
-    CapacityCalculus.closed_radial_lower
+    Capacity.CapacityCalculus.closed_radial_lower
       (r := U) (by norm_num [U]) (by norm_num [U]) ⟨ha.1,ha.2.1⟩
-  have h := RadialEndpoint.rod_angle_shadow_of_lower (by linarith) hw hrod
+  have h := DiskCovering.N21.Lower.Classification.RadialEndpoint.rod_angle_shadow_of_lower (by linarith) hw hrod
   exact h
 
 theorem B_line {a : ℝ} {x w : Point}
     (ha : capacityDomain .single a)
     (hw : ownerDistance a-1 ≤ length w) (hrod : sqDist x w ≤ 1) :
-    (alpha : ℝ)*(VectorAngle.angle x w/Real.pi) +
+    (alpha : ℝ)*(Geometry.Basic.VectorAngle.angle x w/Real.pi) +
       ((price-transfer : ℚ) : ℝ)*a ≤ (cB : ℝ) := by
   have h := Capacity.ScalarPointCertificate.check_sound
     Data.middle Data.middle_checked a ha
@@ -48,7 +49,7 @@ theorem A_line {a : ℝ} {x w : Point}
     (ha : capacityDomain .single a)
     (hx : 1 ≤ length x)
     (hw : ownerDistance a-1 ≤ length w) (hrod : sqDist x w ≤ 1) :
-    (alpha : ℝ)*(VectorAngle.angle x w/Real.pi) +
+    (alpha : ℝ)*(Geometry.Basic.VectorAngle.angle x w/Real.pi) +
       (1-(alpha : ℝ))*(Real.arcsin (1/length x)/Real.pi) +
         ((price+transfer : ℚ) : ℝ)*a ≤ (cA : ℝ) := by
   by_cases htail : 3 ≤ length x
@@ -65,7 +66,7 @@ theorem A_line {a : ℝ} {x w : Point}
     linarith
   · have hcap : a ≤ (A : ℝ) := by
       have h := ha.2.1.trans Capacity.ScalarPointCertificate.cap_bound
-      have hlarge : Capacity.arcCap ≤ (A : ℝ) := by norm_num [Capacity.arcCap,A]
+      have hlarge : DiskCovering.N21.Lower.Classification.Capacity.arcCap ≤ (A : ℝ) := by norm_num [DiskCovering.N21.Lower.Classification.Capacity.arcCap,A]
       exact h.trans hlarge
     exact sound Data.actual Data.actual_check a ⟨ha.1,hcap⟩ x w hw
       ⟨hx,(lt_of_not_ge htail).le⟩ hrod
@@ -94,5 +95,5 @@ theorem exclude_priced_ear (ordinary ear support : ℝ)
   have hfinal := final_budget_lt_one
   linarith
 
-end DiskCovering.N21.Classification.B14EarGrid
+end DiskCovering.N21.Lower.Classification.B14EarGrid
 

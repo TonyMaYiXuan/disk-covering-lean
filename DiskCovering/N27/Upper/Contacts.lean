@@ -10,8 +10,11 @@ containing zero is used to infer an equality. The three retained contact
 constraints, the rational unit-circle parametrization, and reflection
 identities account for every tight contact. -/
 namespace DiskCovering.N27.Upper
+open Root (radiusAt_lt_upperRadius radiusAt_pos)
+open Root (upperRadius_lt_one)
+open Geometry.Basic (vadd vsmul)
 noncomputable section
-open Configuration Chart
+open DiskCovering.N27.Upper.Configuration Root.Chart
 
 private theorem weightedDist_expansion (p q : Point) :
     weightedDist p q = weightedNorm p+weightedNorm q-2*weightedDot p q := by
@@ -255,12 +258,219 @@ theorem act_distance (g : Fin 6) (p q : Point) :
     weightedDist (act g p) (act g q) = weightedDist p q := by
   fin_cases g <;> simp [act,weightedDist] <;> ring
 
+private theorem center_action_0_0 (z : Root.Vector) (i : Fin 27)
+    (hlo : 0 ≤ i.val) (hhi : i.val < 9) :
+    act 0 (weightedCenters z i) = weightedCenters z (centerPermutation 0 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_0_1 (z : Root.Vector) (i : Fin 27)
+    (hlo : 9 ≤ i.val) (hhi : i.val < 18) :
+    act 0 (weightedCenters z i) = weightedCenters z (centerPermutation 0 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_0_2 (z : Root.Vector) (i : Fin 27)
+    (hlo : 18 ≤ i.val) (hhi : i.val < 27) :
+    act 0 (weightedCenters z i) = weightedCenters z (centerPermutation 0 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_1_0 (z : Root.Vector) (i : Fin 27)
+    (hlo : 0 ≤ i.val) (hhi : i.val < 9) :
+    act 1 (weightedCenters z i) = weightedCenters z (centerPermutation 1 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_1_1 (z : Root.Vector) (i : Fin 27)
+    (hlo : 9 ≤ i.val) (hhi : i.val < 18) :
+    act 1 (weightedCenters z i) = weightedCenters z (centerPermutation 1 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_1_2 (z : Root.Vector) (i : Fin 27)
+    (hlo : 18 ≤ i.val) (hhi : i.val < 27) :
+    act 1 (weightedCenters z i) = weightedCenters z (centerPermutation 1 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_2_0 (z : Root.Vector) (i : Fin 27)
+    (hlo : 0 ≤ i.val) (hhi : i.val < 9) :
+    act 2 (weightedCenters z i) = weightedCenters z (centerPermutation 2 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_2_1 (z : Root.Vector) (i : Fin 27)
+    (hlo : 9 ≤ i.val) (hhi : i.val < 18) :
+    act 2 (weightedCenters z i) = weightedCenters z (centerPermutation 2 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_2_2 (z : Root.Vector) (i : Fin 27)
+    (hlo : 18 ≤ i.val) (hhi : i.val < 27) :
+    act 2 (weightedCenters z i) = weightedCenters z (centerPermutation 2 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_3_0 (z : Root.Vector) (i : Fin 27)
+    (hlo : 0 ≤ i.val) (hhi : i.val < 9) :
+    act 3 (weightedCenters z i) = weightedCenters z (centerPermutation 3 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_3_1 (z : Root.Vector) (i : Fin 27)
+    (hlo : 9 ≤ i.val) (hhi : i.val < 18) :
+    act 3 (weightedCenters z i) = weightedCenters z (centerPermutation 3 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_3_2 (z : Root.Vector) (i : Fin 27)
+    (hlo : 18 ≤ i.val) (hhi : i.val < 27) :
+    act 3 (weightedCenters z i) = weightedCenters z (centerPermutation 3 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_4_0 (z : Root.Vector) (i : Fin 27)
+    (hlo : 0 ≤ i.val) (hhi : i.val < 9) :
+    act 4 (weightedCenters z i) = weightedCenters z (centerPermutation 4 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_4_1 (z : Root.Vector) (i : Fin 27)
+    (hlo : 9 ≤ i.val) (hhi : i.val < 18) :
+    act 4 (weightedCenters z i) = weightedCenters z (centerPermutation 4 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_4_2 (z : Root.Vector) (i : Fin 27)
+    (hlo : 18 ≤ i.val) (hhi : i.val < 27) :
+    act 4 (weightedCenters z i) = weightedCenters z (centerPermutation 4 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_5_0 (z : Root.Vector) (i : Fin 27)
+    (hlo : 0 ≤ i.val) (hhi : i.val < 9) :
+    act 5 (weightedCenters z i) = weightedCenters z (centerPermutation 5 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_5_1 (z : Root.Vector) (i : Fin 27)
+    (hlo : 9 ≤ i.val) (hhi : i.val < 18) :
+    act 5 (weightedCenters z i) = weightedCenters z (centerPermutation 5 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
+private theorem center_action_5_2 (z : Root.Vector) (i : Fin 27)
+    (hlo : 18 ≤ i.val) (hhi : i.val < 27) :
+    act 5 (weightedCenters z i) = weightedCenters z (centerPermutation 5 i) := by
+  rcases i with ⟨iv, hiv⟩
+  dsimp only at hlo hhi
+  interval_cases iv <;>
+    ext <;>
+    simp only [act, weightedCenters, centerPermutation, Fin.reduceFinMk, Matrix.cons_val] <;>
+    ring
+
 theorem center_action (z : Root.Vector) (g : Fin 6) (i : Fin 27) :
     act g (weightedCenters z i) = weightedCenters z (centerPermutation g i) := by
-  fin_cases g <;> fin_cases i <;>
-    ext <;>
-    simp only [act, weightedCenters, centerPermutation, 
-      Fin.reduceFinMk, Matrix.cons_val, ] <;> ring
+  fin_cases g
+  · by_cases h1 : i.val < 9
+    · exact center_action_0_0 z i (Nat.zero_le _) h1
+    · by_cases h2 : i.val < 18
+      · exact center_action_0_1 z i (Nat.le_of_not_lt h1) h2
+      · exact center_action_0_2 z i (Nat.le_of_not_lt h2) i.isLt
+  · by_cases h1 : i.val < 9
+    · exact center_action_1_0 z i (Nat.zero_le _) h1
+    · by_cases h2 : i.val < 18
+      · exact center_action_1_1 z i (Nat.le_of_not_lt h1) h2
+      · exact center_action_1_2 z i (Nat.le_of_not_lt h2) i.isLt
+  · by_cases h1 : i.val < 9
+    · exact center_action_2_0 z i (Nat.zero_le _) h1
+    · by_cases h2 : i.val < 18
+      · exact center_action_2_1 z i (Nat.le_of_not_lt h1) h2
+      · exact center_action_2_2 z i (Nat.le_of_not_lt h2) i.isLt
+  · by_cases h1 : i.val < 9
+    · exact center_action_3_0 z i (Nat.zero_le _) h1
+    · by_cases h2 : i.val < 18
+      · exact center_action_3_1 z i (Nat.le_of_not_lt h1) h2
+      · exact center_action_3_2 z i (Nat.le_of_not_lt h2) i.isLt
+  · by_cases h1 : i.val < 9
+    · exact center_action_4_0 z i (Nat.zero_le _) h1
+    · by_cases h2 : i.val < 18
+      · exact center_action_4_1 z i (Nat.le_of_not_lt h1) h2
+      · exact center_action_4_2 z i (Nat.le_of_not_lt h2) i.isLt
+  · by_cases h1 : i.val < 9
+    · exact center_action_5_0 z i (Nat.zero_le _) h1
+    · by_cases h2 : i.val < 18
+      · exact center_action_5_1 z i (Nat.le_of_not_lt h1) h2
+      · exact center_action_5_2 z i (Nat.le_of_not_lt h2) i.isLt
 
 end
 end DiskCovering.N27.Upper

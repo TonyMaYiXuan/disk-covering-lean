@@ -5,8 +5,9 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.M23Edge
-open DiskCovering.Interval
+namespace DiskCovering.N24.Lower.B14.M23Edge
+open DiskCovering.Geometry.Basic (dot)
+open Exact.Interval
 
 abbrev q0 : ℚ := 1000000000/245301651
 abbrev q2 := pointBounds (q0^2)
@@ -124,4 +125,4 @@ theorem leaf_sound {a b : Point} (F : Frame (q0:ℝ) a b) {v t h : Bounds} {cap 
     (show (directIntercept:ℝ)+(cap:ℝ)≤((residual directCost v t h).lo:ℝ) by exact_mod_cast hc).trans (s directCost (by norm_num [directCost]))⟩
 
 end
-end DiskCovering.N24.B14.M23Edge
+end DiskCovering.N24.Lower.B14.M23Edge

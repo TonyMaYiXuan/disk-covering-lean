@@ -1,12 +1,12 @@
 module
 
-public import DiskCovering.N27.Lower.PhaseClosure.CompactOrdinaryFormat
-public import DiskCovering.N27.Lower.B16.Residual.B16CompoundCover
+public import DiskCovering.N27.Lower.Residual.PhaseClosure.CompactOrdinaryFormat
+public import DiskCovering.N27.Lower.B16.Elimination.CompoundCover
 
 @[expose] public section
 
-namespace DiskCovering.N27.PhaseClosure.CompactOrdinaryCompoundData
-open Residual CompactSourcesCodec CompactOrdinaryKernel
+namespace DiskCovering.N27.Lower.B16.PhaseClosure.CompactOrdinaryCompoundData
+open Elimination.Residual DiskCovering.N27.Lower.Residual Residual.PhaseClosure.CompactSourcesCodec Residual.PhaseClosure.CompactOrdinaryKernel
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
 def code0 : String := String.join [
@@ -26,10 +26,10 @@ def code3 : String := String.join [
 ]
 def code : Fin 4 → String := ![code0,code1,code2,code3]
 def parsedTable : Vector (Option (TypedPacked 15)) 4 := Vector.ofFn fun i =>
-  parseCompressed (typedRecordWithPhysical 15 b16CompoundReference (B16CompoundCover.alternative i)) (code i)
+  parseCompressed (typedRecordWithPhysical 15 b16CompoundReference (Elimination.Residual.B16CompoundCover.alternative i)) (code i)
 
 def parsed (i : Fin 4) : Option (TypedPacked 15) := parsedTable.get i
-def piece (i : Fin 4) : TypedPacked 15 := (parsed i).getD (TypedPacked.invalid 15)
-def packed (i : Fin 4) : PhaseBatch.Packed := (piece i).packed
+def piece (i : Fin 4) : TypedPacked 15 := (parsed i).getD (Residual.PhaseClosure.CompactOrdinaryKernel.TypedPacked.invalid 15)
+def packed (i : Fin 4) : Residual.PhaseBatch.Packed := (piece i).packed
 
-end DiskCovering.N27.PhaseClosure.CompactOrdinaryCompoundData
+end DiskCovering.N27.Lower.B16.PhaseClosure.CompactOrdinaryCompoundData

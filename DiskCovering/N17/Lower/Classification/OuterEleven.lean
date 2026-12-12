@@ -5,9 +5,10 @@ public import DiskCovering.N17.Lower.Classification.OuterChords
 @[expose] public section
 
 /-! With eleven boundary owners every original face touches an inner site. -/
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped Classical
 noncomputable section
 
@@ -54,4 +55,4 @@ theorem eleven_face_has_inner (hB : G.boundary.count = 11) (f : G.Face) :
   · simpa only [hB, a, c] using G.outer_edge_oneNear hB (owner 0) (owner 2) (adj 0 2 (by decide))
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

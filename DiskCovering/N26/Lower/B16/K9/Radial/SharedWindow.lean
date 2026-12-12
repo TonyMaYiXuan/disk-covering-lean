@@ -5,10 +5,14 @@ public import DiskCovering.Geometry.Circle.CommonLens
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineRadial
+namespace DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.N26.Lower.Residual (edge)
+open DiskCovering.Geometry.Basic (dot length length_sq length_vsub_swap length_vsub_triangle sqDist_eq sqNorm vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
 
-open Classification _root_.DiskCovering.N26.Residual.Star _root_.DiskCovering.N26.Residual.Star.Envelope _root_.DiskCovering.N26.Residual.Star.Radical _root_.DiskCovering.N26.Residual.Star.RepeatArc _root_.DiskCovering.Interval ShellTurns
-open VectorAngle AngleIncrement RadialEndpointCapacity TwoLayerBoundaryCount UnitDiskVoronoi
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Residual.Star DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Radical DiskCovering.N26.Lower.Residual.Star.RepeatArc DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.ShellTurns
+open DiskCovering.Geometry.Basic.VectorAngle Energy.SupportCapacity.AngleIncrement DiskCovering.Geometry.Basic.AngleIncrement Energy.Analytic.RadialEndpointCapacity DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 
@@ -80,7 +84,7 @@ private theorem witness_gap {o t : Bounds} {O S w v : Point} (p : 2<o.lo)
   have base := mul_pos workingUpper_pos ap
   have wp := base.trans_le wlow
   have vp := base.trans_le vlow
-  have q := CommonLens.joint_sq wo ws vo vs
+  have q := DiskCovering.Geometry.Circle.CommonLens.joint_sq wo ws vo vs
   have ds := mul_self_le_mul_self (mul_nonneg workingUpper_pos.le dp) (gap_length ho ht)
   have dx : length (vsub O S)^2=sqDist O S := length_sq _
   have edge : sqDist w v≤workingUpper^2*(4-d^2) := by nlinarith only [q,ds,dx]
@@ -101,7 +105,7 @@ private theorem witness_gap {o t : Bounds} {O S w v : Point} (p : 2<o.lo)
   apply arccosUp_sound
   simpa only [Rat.cast_sub,Rat.cast_one,Rat.cast_div,Rat.cast_mul,Rat.cast_pow,Rat.cast_ofNat,a,d] using gap
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def twoSteps (i : Fin C.cycle.length) : ℝ :=
   signedIncrement (site C ((finRotate _).symm i)) (site C i)+
@@ -184,4 +188,4 @@ theorem window_actual (o : Fin D.B) (i : Fin C.cycle.length)
   exact le_min (by linarith only [direct,cone]) (by linarith only [aa,ab,ac,mid,leftCone,rightCone,pair])
 
 end
-end DiskCovering.N26.Residual.B16NineRadial
+end DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial

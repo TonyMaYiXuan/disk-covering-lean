@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.ActualShell
-public import DiskCovering.N27.Lower.Classification.ActualShellRays
-public import DiskCovering.N27.Lower.Classification.TriangleFrontier
+public import DiskCovering.N27.Lower.Classification.Bundle01
+public import DiskCovering.N27.Lower.Classification.Bundle03
 
 @[expose] public section
 
@@ -13,9 +13,11 @@ the fixed U disk.  The original root site lies strictly inside that disk.
 Every radial direction consequently meets a real shell segment.
 -/
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.N27.Root (upperRadius_pos upperRadius)
+open DiskCovering.Geometry.Basic (blend length length_nonneg length_sq sqNorm sqNorm_scale vadd vsmul vsub)
 
-open UnitDiskVoronoi ActualFaceGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -24,13 +26,13 @@ variable {R : ℝ} (C : ActualCompetitor R)
 
 def fullBlockRegion : Set Point := triangleUnion C.blockFaces
 
-def actualShellTrace : Set Point := VoronoiFaceFrontier.edgeTrace C.centers C.blockBoundary
+def actualShellTrace : Set Point := DiskCovering.N27.Lower.Geometry.VoronoiFaceFrontier.edgeTrace C.centers C.blockBoundary
 
 theorem fullBlockRegion_compact : IsCompact C.fullBlockRegion :=
   triangleUnion_isCompact C.prepared.normalizedCover C.prepared.normalized C.blockFaces
 
 theorem actualShellTrace_compact : IsCompact C.actualShellTrace :=
-  VoronoiFaceFrontier.edgeTrace_isCompact C.centers C.blockBoundary
+  DiskCovering.N27.Lower.Geometry.VoronoiFaceFrontier.edgeTrace_isCompact C.centers C.blockBoundary
 
 theorem fullBlockRegion_frontier_subset :
     frontier C.fullBlockRegion ⊆ C.actualShellTrace :=
@@ -75,7 +77,7 @@ theorem originLabel_center_interior_fullBlockRegion :
 all original block triangles.  The proof needs no convexity of that union. -/
 theorem upperDisk_subset_fullBlockRegion :
     {p : Point | sqNorm p < upperRadius^2} ⊆ C.fullBlockRegion := by
-  apply PlaneTriangleTopology.disk_subset_of_frontier_barrier C.centers C.fullBlockRegion_compact.isClosed
+  apply DiskCovering.Geometry.Basic.PlaneTriangleTopology.disk_subset_of_frontier_barrier C.centers C.fullBlockRegion_compact.isClosed
   · refine ⟨C.centers C.originLabel,C.originLabel_center_interior_fullBlockRegion,?_⟩
     have hlen := C.fullBlock_origin_center_near.trans_lt C.below_upper
     have hn := length_nonneg (C.centers C.originLabel)
@@ -119,16 +121,16 @@ theorem fullShell_ray_hit (u : Point) (hu : sqNorm u = 1) :
     have hz : sqNorm x = 0 := by simp [he,sqNorm]
     rw [hxnorm] at hz
     nlinarith [upperRadius_pos]
-  obtain ⟨a,ha,hfront⟩ := StarBoundaryCover.ray_frontier C.fullBlockRegion_compact
+  obtain ⟨a,ha,hfront⟩ := DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray_frontier C.fullBlockRegion_compact
     (0,0) x hx hxne
   have htrace := C.fullBlockRegion_frontier_subset hfront
   obtain ⟨i,t,ht,ht1,hseg⟩ := C.actualShellTrace_exact.mp htrace
   refine ⟨i,t,ht,ht1,a*(upperRadius/2),mul_pos (by linarith) (by linarith [upperRadius_pos]),?_⟩
   rw [← hseg]
-  apply Prod.ext <;> dsimp [StarBoundaryCover.ray,x,vadd,vsmul,vsub] <;> ring
+  apply Prod.ext <;> dsimp [DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray,x,vadd,vsmul,vsub] <;> ring
 
 
 
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

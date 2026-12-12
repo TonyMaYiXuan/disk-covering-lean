@@ -10,9 +10,10 @@ The rational trial phase is not assumed stationary: angular concavity
 pays its full error rectangle. The derivative enclosure uses the actual
 attained maximum and the E-only envelope derivative proved separately. -/
 
-namespace DiskCovering.N23.Geometry.RepeatedNormalPriceCertificate
-open SupportCapacity _root_.DiskCovering.Interval
-open SupportCapacity.TangentCertificate
+namespace DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceCertificate
+open Root (U gapCap upperRadiusQ)
+open Energy.SupportCapacity Exact.Interval
+open Energy.SupportCapacity.TangentCertificate
 
 structure Certificate where
   eta : ℚ
@@ -153,15 +154,15 @@ theorem anchor_mem {d : Certificate} (h : check d=true) :
     simpa only [maxArc,mul_comm] using hn
   have hh:=Real.sin_le_sin_of_le_of_le_pi_div_two (Real.neg_pi_div_two_le_arcsin U)
     (by nlinarith [Real.pi_pos] : Real.pi*(d.anchor : ℝ)≤Real.pi/2) he
-  rw [Real.sin_arcsin (by linarith [EarCurvature.upper_pos])
-    (by linarith [EarCurvature.upper_lt_quarter])] at hh
+  rw [Real.sin_arcsin (by linarith [DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos])
+    (by linarith [DiskCovering.N23.Lower.Geometry.EarCurvature.upper_lt_quarter])] at hh
   linarith
 
 theorem radial_sound {d : Certificate} (h : check d=true) :
     Contains (radial d) (radialT U d.anchor) ∧ Contains d.root (radialRoot U d.anchor) := by
   have hf:=check_facts h
   have ht:=trig_sound h
-  have hr:=Interval.sqrt hf.root_check
+  have hr:=Exact.Interval.sqrt hf.root_check
     (subBounds_contains (pointBounds_contains (upperRadiusQ^2))
       (nonnegativePowBounds_contains hf.sinAnchor_nonneg ht.1 2))
   have hr' : Contains d.root (radialRoot U d.anchor) := by
@@ -176,22 +177,22 @@ theorem radius_sound {d : Certificate} (h : check d=true) :
   simpa only [radius,div_eq_mul_inv,Rat.cast_mul,Rat.cast_one,Rat.cast_inv,Rat.cast_ofNat,one_mul] using hh
 
 theorem roots_sound {d : Certificate} (h : check d=true) :
-    Contains d.profileRoot (SupportCapacity.profileRoot 0 1 (radialT U d.anchor/2)) ∧
-    Contains d.priceRoot (SupportCapacity.priceRoot 0 ((1+2*(d.eta : ℝ))^2)
+    Contains d.profileRoot (Energy.SupportCapacity.profileRoot 0 1 (radialT U d.anchor/2)) ∧
+    Contains d.priceRoot (Energy.SupportCapacity.priceRoot 0 ((1+2*(d.eta : ℝ))^2)
       (2*d.eta) (radialT U d.anchor/2)) := by
   have hf:=check_facts h
   have hx:=nonnegativePowBounds_contains (by linarith [hf.radius_one] : 0≤(radius d).lo)
     (radius_sound h) 2
-  have hp:=Interval.sqrt hf.profile_check (subBounds_contains hx (pointBounds_contains 1))
-  have hz:=Interval.sqrt hf.price_check (subBounds_contains
+  have hp:=Exact.Interval.sqrt hf.profile_check (subBounds_contains hx (pointBounds_contains 1))
+  have hz:=Exact.Interval.sqrt hf.price_check (subBounds_contains
     (pointBounds_contains ((1+2*d.eta)^2)) (scaleBounds_contains hx ((2*d.eta)^2)))
   constructor
-  · simpa only [profileRadicand,SupportCapacity.profileRoot,sub_zero,Rat.cast_one,one_pow] using hp
-  · simpa only [priceRadicand,SupportCapacity.priceRoot,sub_zero,Rat.cast_pow,Rat.cast_add,
+  · simpa only [profileRadicand,Energy.SupportCapacity.profileRoot,sub_zero,Rat.cast_one,one_pow] using hp
+  · simpa only [priceRadicand,Energy.SupportCapacity.priceRoot,sub_zero,Rat.cast_pow,Rat.cast_add,
       Rat.cast_mul,Rat.cast_one,Rat.cast_ofNat,mul_comm] using hz
 
 theorem phaseSlope_sound {d : Certificate} (h : check d=true) :
-    Contains (phaseSlope d) (NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase) := by
+    Contains (phaseSlope d) (DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase) := by
   have hf:=check_facts h
   have ht:=trig_sound h
   have hx:=radius_sound h
@@ -201,11 +202,11 @@ theorem phaseSlope_sound {d : Certificate} (h : check d=true) :
     (scaleBounds_contains hprod 2)) (pointBounds_contains 1)
   have hh:=mulBounds_contains (subBounds_contains hprod (pointBounds_contains 1))
     (positiveInvBounds_contains hf.phaseDen_pos hd)
-  simpa [phaseSlope,NNEnvelope.angularFirst,Eden,phaseDen,
+  simpa [phaseSlope,DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst,Eden,phaseDen,
     div_eq_mul_inv,mul_assoc,mul_left_comm,mul_comm] using hh
 
 theorem negativeSlope_sound {d : Certificate} (h : check d=true) :
-    Contains (negativeSlope d) (-RepeatedNormalEnvelope.first d.eta d.anchor) := by
+    Contains (negativeSlope d) (-DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.first d.eta d.anchor) := by
   have hf:=check_facts h
   have ht:=trig_sound h
   have hr:=radial_sound h
@@ -220,18 +221,18 @@ theorem negativeSlope_sound {d : Certificate} (h : check d=true) :
     (show (1 : ℝ)<(radius d).lo by exact_mod_cast hf.radius_one).trans_le hx.1
   have hp:=profileRoot_pos (j:=0) (c:=1) (T:=radialT U d.anchor/2)
     (by norm_num) (by simpa using hR)
-  have hid : SupportCapacity.priceRoot 0 ((1+2*(d.eta : ℝ))^2) (2*d.eta)
+  have hid : Energy.SupportCapacity.priceRoot 0 ((1+2*(d.eta : ℝ))^2) (2*d.eta)
       (radialT U d.anchor/2)*Real.sin (Real.pi*(d.anchor : ℝ))*
-      (radialRoot U d.anchor*SupportCapacity.profileRoot 0 1 (radialT U d.anchor/2))⁻¹=
-      -RepeatedNormalEnvelope.first d.eta d.anchor := by
-    unfold RepeatedNormalEnvelope.first NNEnvelope.HFirst NNEnvelope.first
+      (radialRoot U d.anchor*Energy.SupportCapacity.profileRoot 0 1 (radialT U d.anchor/2))⁻¹=
+      -DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.first d.eta d.anchor := by
+    unfold DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.first DiskCovering.N23.Lower.Geometry.NNEnvelope.HFirst DiskCovering.N23.Lower.Geometry.NNEnvelope.first
       pricedFirst profileFirst radialFirst
     simp only [sub_zero]
     field_simp [Real.pi_ne_zero,hroot.ne',hp.ne',show radialT U d.anchor≠0 by linarith]
   exact hid ▸ hh
 
 theorem value_upper {d : Certificate} (h : check d=true) :
-    NNEnvelope.angular (radialT U d.anchor/2) d.phase≤(d.value : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.NNEnvelope.angular (radialT U d.anchor/2) d.phase≤(d.value : ℝ) := by
   have hf:=check_facts h
   have ht:=trig_sound h
   have hx:=radius_sound h
@@ -261,46 +262,46 @@ theorem value_upper {d : Certificate} (h : check d=true) :
   exact (div_le_iff₀ Real.pi_pos).mpr (by nlinarith only [hh])
 
 theorem envelope_upper {d : Certificate} (h : check d=true) :
-    RepeatedNormalEnvelope.value d.eta d.anchor≤(d.bound : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value d.eta d.anchor≤(d.bound : ℝ) := by
   have hf:=check_facts h
   have ha:=anchor_mem h
-  have hb:=EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
-  have hp:=(RepeatedNormalEnvelope.price_bounds hb.2.2.1 (by linarith [hb.2.1]) (eta_mem h)).2
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
+  have hp:=(DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.price_bounds hb.2.2.1 (by linarith [hb.2.1]) (eta_mem h)).2
   have hR : 1<radialT U d.anchor/2 := by linarith [hb.2.2.1]
   have hlam : 0≤2*(d.eta : ℝ) := by linarith [(eta_mem h).1]
   have hlocal : 2*(d.eta : ℝ)*(radialT U d.anchor/2-1)≤1 := by nlinarith only [hp]
-  have hu:=NNEnvelope.optimizer_mem hR hlam hlocal
+  have hu:=DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer_mem hR hlam hlocal
   have hu₀ : (d.phase : ℝ)∈Set.Icc (0 : ℝ) (1/2) :=
     ⟨by exact_mod_cast hf.phase_nonneg,
       (by exact_mod_cast hf.phase_le : (d.phase : ℝ)≤((1/2 : ℚ) : ℝ)).trans_eq (by norm_num)⟩
-  have ht:=NNEnvelope.angular_le_tangent hR hu₀ hu
+  have ht:=DiskCovering.N23.Lower.Geometry.NNEnvelope.angular_le_tangent hR hu₀ hu
   have hs:=subBounds_contains (phaseSlope_sound h) (pointBounds_contains (2*d.eta))
   have hr : Contains ⟨-d.phase,1/2-d.phase⟩
-      (NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ)) := by
+      (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ)) := by
     constructor <;> push_cast <;> linarith [hu.1,hu.2]
   have hm:=(mulBounds_contains hs hr).2
   have hv:=value_upper h
   have hg : (d.value : ℝ)-2*(d.eta : ℝ)*(d.phase : ℝ)+((phaseError d).hi : ℝ)≤d.bound := by
     exact_mod_cast hf.envelope_gate
-  change (NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase-((2*d.eta : ℚ) : ℝ))*
-    (NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ))≤
+  change (DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase-((2*d.eta : ℚ) : ℝ))*
+    (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ))≤
       ((phaseError d).hi : ℝ) at hm
   push_cast at hm
-  have hcomb : (NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase-2*(d.eta : ℝ))*
-      (NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ)) =
-      NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase*
-        (NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ))-
-      2*(d.eta : ℝ)*NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)+
+  have hcomb : (DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase-2*(d.eta : ℝ))*
+      (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ)) =
+      DiskCovering.N23.Lower.Geometry.NNEnvelope.angularFirst (radialT U d.anchor/2) d.phase*
+        (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)-(d.phase : ℝ))-
+      2*(d.eta : ℝ)*DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)+
       2*(d.eta : ℝ)*(d.phase : ℝ) := by ring
   rw [hcomb] at hm
-  change NNEnvelope.angular (radialT U d.anchor/2)
-      (NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2))-
-      2*(d.eta : ℝ)*NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)≤_
+  change DiskCovering.N23.Lower.Geometry.NNEnvelope.angular (radialT U d.anchor/2)
+      (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2))-
+      2*(d.eta : ℝ)*DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer (2*d.eta) (radialT U d.anchor/2)≤_
   linarith only [ht,hm,hv,hg]
 
 theorem slope_bounds {d : Certificate} (h : check d=true) :
-    -1≤RepeatedNormalEnvelope.first d.eta d.anchor ∧
-      RepeatedNormalEnvelope.first d.eta d.anchor≤-24/25 := by
+    -1≤DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.first d.eta d.anchor ∧
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.first d.eta d.anchor≤-24/25 := by
   have hf:=check_facts h
   have hd:=negativeSlope_sound h
   have hlo : (24/25 : ℝ)≤(negativeSlope d).lo :=
@@ -310,12 +311,12 @@ theorem slope_bounds {d : Certificate} (h : check d=true) :
 
 theorem sound {d : Certificate} (h : check d=true) (hA : maxArc U≤(gapCap : ℝ))
     {a : ℝ} (ha : a∈physicalDomain U) :
-    RepeatedNormalEnvelope.value d.eta a≤
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value d.eta a≤
       (d.bound : ℝ)+(d.anchor : ℝ)+((gapCap : ℝ)-d.anchor)/25-a := by
   have hs:=slope_bounds h
-  have hh:=RepeatedNormalEnvelope.common_slope_bound (eta_mem h) (anchor_mem h) ha hA
+  have hh:=DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.common_slope_bound (eta_mem h) (anchor_mem h) ha hA
     (envelope_upper h) hs.1 (by linarith [hs.2]) (by norm_num : (0 : ℝ)≤1/25)
   convert hh using 1; ring
 
 end
-end DiskCovering.N23.Geometry.RepeatedNormalPriceCertificate
+end DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceCertificate

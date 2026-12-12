@@ -11,10 +11,10 @@ For B17 this is original coarse shape 381, not all nine-shell competitors.
 Only the actual central star is proved here. The balanced support word and
 the eight original outer-sector choices are distinct actual obligations.
 -/
-namespace DiskCovering.N27.Classification.OneDeepFullStar
+namespace DiskCovering.N27.Lower.Classification.OneDeepFullStar
 
-open UnitDiskVoronoi CentralPatchBoundary CentralBarrier
-open OneDeepShellOrder OneDeepGrammar
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.N27.Lower.Classification.OneDeepShellOrder DiskCovering.N27.Lower.Classification.OneDeepGrammar
 
 theorem catalog_full {n : ℕ} (hn : n = 9 ∨ n = 10) :
     catalog (Finset.univ : Finset (Fin n)) = {∅} := by
@@ -46,10 +46,10 @@ theorem original_star_faces (hfull : Neighbors C D = Finset.univ) :
     (Finset.mem_filter.mp (member _)).2
   have base := actual_rim C D j (finRotate D.size j) (Or.inl rfl)
   obtain ⟨f, hf⟩ := C.clique_has_actual_face left base
-    ((VoronoiInteriorLink.siteGraph C.centers).adj_comm _ _ |>.mp right)
+    ((DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.centers).adj_comm _ _ |>.mp right)
   exact ⟨f, hf, fun v hv => C.faceWitness_rods f hv⟩
 
 
 
 end
-end DiskCovering.N27.Classification.OneDeepFullStar
+end DiskCovering.N27.Lower.Classification.OneDeepFullStar

@@ -9,10 +9,14 @@ public import DiskCovering.Energy.Analytic.CircleAnchorArea
 
 @[expose] public section
 
-namespace DiskCovering.N25.Classification.B14FaceBudget
+namespace DiskCovering.N25.Lower.Classification.B14FaceBudget
+open Root (radius_lt_quarter)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Rod (orient orient_cyclic)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi VoronoiFaceOrientation FiniteBoundaryIntegral FiniteLinkEuler
-open TwoLayerBoundaryCount B14Satellite InteriorVoronoiDegree
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N25.Lower.Classification.B14Satellite DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators Classical
 noncomputable section
 
@@ -37,16 +41,16 @@ theorem named {ρ : ℝ} (C : Prepared25 ρ) (f : VoronoiFace C.center)
     simp only [directedEdges,Finset.sum_insert,Finset.mem_insert,Finset.mem_singleton,
       h₁,h₂,h₃,or_self,not_false_eq_true,Finset.sum_singleton,triple,add_assoc]
   rw [hformula]
-  have hs := BoundaryFaceOrientation.directed_edge_of_third_left C.normalizedCover f hab hac hbc ha hb hc hp
+  have hs := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.directed_edge_of_third_left C.normalizedCover f hab hac hbc ha hb hc hp
   change (a,b)∈directedEdges t at hs
   have hcv : c∈t.vertices := by simpa only [t,positiveTriangle_vertices] using hc
-  simp only [Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hcv
+  simp only [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hcv
   simp only [directedEdges,Finset.mem_insert,Finset.mem_singleton,Prod.mk.injEq] at hs
   rcases hs with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;>
     rcases hcv with rfl | rfl | rfl <;> first | contradiction | rfl | (unfold triple; ring)
 
 theorem sum_all {ρ : ℝ} (C : Prepared25 ρ) :
-    (∑ f:VoronoiFace C.center,faceArea C f)=CircleAnchorArea.area C.boundary.next
+    (∑ f:VoronoiFace C.center,faceArea C f)=DiskCovering.Energy.Analytic.CircleAnchorArea.area C.boundary.next
       (fun i => C.center (C.boundary.owner i)) := by
   classical
   have hr : ρ<1/2 := C.radius_lt.trans (radius_lt_quarter.trans (by norm_num))
@@ -55,21 +59,21 @@ theorem sum_all {ρ : ℝ} (C : Prepared25 ρ) :
     (fun f => directedEdges (positiveTriangle f)) val
     (fun f _ g _ e h₁ h₂ => directed_edge_unique C.normalizedCover f g e h₁ h₂)
     (by intro e _; dsimp [val,cross]; ring)
-  rw [BoundaryFaceOrientation.full_boundary_eq_outer C.boundary C.normalizedCover hr,
-    BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hs
-  · simp only [faceArea,←Finset.sum_div,CircleAnchorArea.area]
+  rw [DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer C.boundary C.normalizedCover hr,
+    DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges,Finset.sum_image] at hs
+  · simp only [faceArea,←Finset.sum_div,DiskCovering.Energy.Analytic.CircleAnchorArea.area]
     dsimp only [val] at hs
     linarith only [hs]
   · intro i _ j _ h
     exact C.boundary.owner_injective (congrArg Prod.fst h)
 
 def edgeFace {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundary.count) : VoronoiFace C.center :=
-  Classical.choose (BoundaryFaceOrientation.outer_edge_face C.boundary C.normalizedCover
+  Classical.choose (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_edge_face C.boundary C.normalizedCover
     (C.radius_lt.trans (radius_lt_quarter.trans (by norm_num))) i)
 
 theorem edge_directed {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundary.count) :
     (C.boundary.owner i,C.boundary.owner (C.boundary.next i))∈directedEdges (positiveTriangle (edgeFace C i)) :=
-  Classical.choose_spec (BoundaryFaceOrientation.outer_edge_face C.boundary C.normalizedCover
+  Classical.choose_spec (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_edge_face C.boundary C.normalizedCover
     (C.radius_lt.trans (radius_lt_quarter.trans (by norm_num))) i)
 
 theorem side_price {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundary.count) :
@@ -78,8 +82,8 @@ theorem side_price {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundary.count) :
   let f := edgeFace C i
   obtain ⟨z,hz,ha,hb,hab,hbz,haz,hp⟩ := directed_edge_owners C.normalizedCover f (edge_directed C i)
   rw [named C f hab haz hbz ha hb hz hp]
-  exact edge_area_price f.witness _ _ _ (f.witness_rod C.cover C.general_position.no_three ha)
-    (f.witness_rod C.cover C.general_position.no_three hb) (f.witness_rod C.cover C.general_position.no_three hz)
+  exact edge_area_price f.witness _ _ _ ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) C.cover C.general_position.no_three ha)
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) C.cover C.general_position.no_three hb) ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) C.cover C.general_position.no_three hz)
 
 abbrev NoChord {ρ : ℝ} (C : Prepared25 ρ) : Prop :=
   ∀ i j,VoronoiAdjacent C.center (C.boundary.owner i) (C.boundary.owner j) →
@@ -92,7 +96,7 @@ private theorem three_positions {ρ : ℝ} (C : Prepared25 ρ) (hb : C.boundary.
   have hj' := hj.elim (fun h=>Or.inl (congrArg Fin.val h)) (fun h=>Or.inr (congrArg Fin.val h))
   have h₀ := i.isLt
   have h₁ := j.isLt
-  simp only [RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hb] at hi' hj'
+  simp only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hb] at hi' hj'
   omega
 
 theorem edge_outer_only {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) (hc : NoChord C)
@@ -101,8 +105,8 @@ theorem edge_outer_only {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14
   by_contra! h
   let f := edgeFace C i
   obtain ⟨_,_,ha,hb,_⟩ := directed_edge_owners C.normalizedCover f (edge_directed C i)
-  have ea := VoronoiFourStar.face_edge C.normalizedCover f (fun eq => h.1 (C.boundary.owner_injective eq).symm) ha hj
-  have eb := VoronoiFourStar.face_edge C.normalizedCover f (fun eq => h.2 (C.boundary.owner_injective eq).symm) hb hj
+  have ea := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.normalizedCover f (fun eq => h.1 (C.boundary.owner_injective eq).symm) ha hj
+  have eb := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.normalizedCover f (fun eq => h.2 (C.boundary.owner_injective eq).symm) hb hj
   exact three_positions C hB i j (hc i j ea) (hc (C.boundary.next i) j eb)
 
 theorem edge_injective {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) (hc : NoChord C) :
@@ -117,11 +121,11 @@ theorem edge_injective {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14)
     have b := ht.elim (fun eq=>Or.inl (congrArg Fin.val eq)) (fun eq=>Or.inr (congrArg Fin.val eq))
     have hi := i.isLt
     have hj := j.isLt
-    simp only [RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hB] at a b
+    simp only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hB] at a b
     omega
 
 namespace Actual
-open FiniteBoundaryShift
+open DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {y : Fin C.m}
 
@@ -160,9 +164,9 @@ theorem short_edge_face (S : Run C y) (j : Nat) (hj : j<S.size) :
     (edgeFace C (idx S j)).val={S.outer j,S.outer (j+1),y} := by
   let f : VoronoiFace C.center := ⟨_,S.outer_face j hj⟩
   have hA : C.boundary.owner (idx S j) ∈ f.val := by change S.outer j∈_; simp [f]
-  have hB : C.boundary.owner (C.boundary.next (idx S j))∈f.val := by rw [next_idx]; simp [f,idx,Run.outer]
+  have hB : C.boundary.owner (C.boundary.next (idx S j))∈f.val := by rw [next_idx]; simp [f,idx,B14Satellite.Run.outer]
   have hr : ρ<1/2 := C.radius_lt.trans (radius_lt_quarter.trans (by norm_num))
-  have hE := BoundaryFaceOrientation.boundary_face_directed C.boundary C.normalizedCover hr
+  have hE := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed C.boundary C.normalizedCover hr
     (idx S j) f hA hB
   have heq := directed_edge_unique C.normalizedCover (edgeFace C (idx S j)) f _
     (edge_directed C _) hE
@@ -172,9 +176,9 @@ theorem short_orientation (S : Run C y) (hy : y∈interiorSites C.center) (j : N
     0<orient (C.center (S.outer j)) (C.center (S.outer (j+1))) (C.center y) := by
   let f : VoronoiFace C.center := ⟨_,S.outer_face j hj⟩
   have h₀ : C.boundary.owner (idx S j)∈f.val := by change S.outer j ∈ _; simp [f]
-  have h₁ : C.boundary.owner (C.boundary.next (idx S j))∈f.val := by rw [next_idx]; simp [f,idx,Run.outer]
+  have h₁ : C.boundary.owner (C.boundary.next (idx S j))∈f.val := by rw [next_idx]; simp [f,idx,B14Satellite.Run.outer]
   have hr : ρ<1/2 := C.radius_lt.trans (radius_lt_quarter.trans (by norm_num))
-  have hp := BoundaryFaceOrientation.boundary_face_third_left C.boundary C.normalizedCover hr
+  have hp := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_third_left C.boundary C.normalizedCover hr
     (idx S j) f h₀ h₁ (show y∈f.val by simp [f]) (y_ne_outer S hy j)
     (by rw [next_idx]; exact y_ne_outer S hy _)
   rw [next_idx] at hp
@@ -195,7 +199,7 @@ theorem left_orientation (S : Run C y) (hy : y∈interiorSites C.center) :
   have h0 := S.outer_step 0
   have h : 0<orient (C.center y) (C.center (S.outer 0)) (C.center (S.outer 1)) := by
     rw [orient_cyclic]; exact short_orientation S hy 0 (by omega)
-  have b := VoronoiFourStar.orient_other_face C.normalizedCover
+  have b := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.orient_other_face C.normalizedCover
     (y_ne_outer S hy 0) (y_ne_outer S hy 1) h0.1
     (mem_neighbors.mp (Finset.mem_sdiff.mp S.bridge_mem).1).1 (bridge_ne_outer S 0).symm
     (bridge_ne_outer S 1).symm
@@ -220,7 +224,7 @@ theorem right_orientation (S : Run C y) (hy : y∈interiorSites C.center) :
   have hstep : S.outer j ≠ S.outer S.size := by rw [←hj]; exact (S.outer_step j).1
   have h : 0<orient (C.center (S.outer S.size)) (C.center y) (C.center (S.outer j)) := by
     rw [←orient_cyclic,←hj]; exact short_orientation S hy j hj'
-  have b := VoronoiFourStar.orient_other_face C.normalizedCover
+  have b := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.orient_other_face C.normalizedCover
     (y_ne_outer S hy S.size).symm hstep.symm (y_ne_outer S hy j)
     (bridge_ne_outer S S.size).symm (mem_neighbors.mp (Finset.mem_sdiff.mp S.bridge_mem).1).1
     (bridge_ne_outer S j).symm
@@ -349,4 +353,4 @@ theorem after_ends (S : Run C y) (hb : C.boundary.count=14) (hy : y∈interiorSi
 end Actual
 
 end
-end DiskCovering.N25.Classification.B14FaceBudget
+end DiskCovering.N25.Lower.Classification.B14FaceBudget

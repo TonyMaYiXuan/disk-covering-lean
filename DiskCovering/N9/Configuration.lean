@@ -15,8 +15,10 @@ This is actual real point data, not a discrete certificate or a new radius.
 namespace DiskCovering.N9
 noncomputable section
 
+public abbrev radius : ℝ := Root.radius
+
 /-- Origin followed by 8 explicit equally spaced half-sector centers. -/
-def centers : Fin 9 → Point := RegularWheel.centers 8 radius
+def centers : Fin 9 → Point := Geometry.Wheel.RegularWheel.centers 8 radius
 
 end
 end DiskCovering.N9

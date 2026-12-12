@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarCollision
 shallow endpoint S and the same merged pair of ear tips H,K. The far
 endpoints keep their separate original outside witnesses. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarPatchPair
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPatchPair
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le)
 
-open SupportCapacity SupportCapacityGeometry VectorAngle
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Basic.VectorAngle
 noncomputable section
 
 theorem split_bound {O A H S K B W₀ W₁ : Point}
@@ -26,10 +28,10 @@ theorem split_bound {O A H S K B W₀ W₁ : Point}
     (hW₀A : sqDist W₀ A ≤ r^2) (hW₀H : sqDist W₀ H ≤ r^2)
     (hW₁K : sqDist W₁ K ≤ r^2) (hW₁B : sqDist W₁ B ≤ r^2)
     (hAS : edgeLength S A ≤ p₀+q₀) (hSB : edgeLength S B ≤ p₁+q₁)
-    (hleft : SignedAngle.turn A H+SignedAngle.turn H S=SignedAngle.turn A S)
-    (hright : SignedAngle.turn S K+SignedAngle.turn K B=SignedAngle.turn S B)
+    (hleft : DiskCovering.Geometry.Basic.SignedAngle.turn A H+DiskCovering.Geometry.Basic.SignedAngle.turn H S=DiskCovering.Geometry.Basic.SignedAngle.turn A S)
+    (hright : DiskCovering.Geometry.Basic.SignedAngle.turn S K+DiskCovering.Geometry.Basic.SignedAngle.turn K B=DiskCovering.Geometry.Basic.SignedAngle.turn S B)
     (hmerge : angle H K ≤ m) :
-    |SignedAngle.turn A S+SignedAngle.turn S B| ≤
+    |DiskCovering.Geometry.Basic.SignedAngle.turn A S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤
       (m+Real.arcsin (p₀/dS)+Real.arcsin ((r+q₀)/d₀)+Real.arcsin (r/d₀)+
         Real.arcsin (p₁/dS)+Real.arcsin ((r+q₁)/d₁)+Real.arcsin (r/d₁))/(4*Real.pi) := by
   have hpi : 0 < 2*Real.pi := by positivity
@@ -40,28 +42,28 @@ theorem split_bound {O A H S K B W₀ W₁ : Point}
     (length_le_of_sq_le hr.le hW₁B)
   have hqA : q₀ < length A := by linarith only [hAnear,hW₀,hd₀]
   have hqB : q₁ < length B := by linarith only [hBnear,hW₁,hd₁]
-  have hchord₀ := SharedEarCone.chord_split_angle hp₀ hq₀ hsum₀ (hpS₀.trans_le hS) hqA hAS
-  have hchord₁ := SharedEarCone.chord_split_angle hp₁ hq₁ hsum₁ (hpS₁.trans_le hS) hqB hSB
+  have hchord₀ := DiskCovering.N23.Lower.Geometry.SharedEarCone.chord_split_angle hp₀ hq₀ hsum₀ (hpS₀.trans_le hS) hqA hAS
+  have hchord₁ := DiskCovering.N23.Lower.Geometry.SharedEarCone.chord_split_angle hp₁ hq₁ hsum₁ (hpS₁.trans_le hS) hqB hSB
   rw [angle_symm S A] at hchord₀
   have hratio₀ := Real.arcsin_le_arcsin (div_le_div_of_nonneg_left hp₀ hdS hS)
   have hratio₁ := Real.arcsin_le_arcsin (div_le_div_of_nonneg_left hp₁ hdS hS)
-  have hfirst := abs_add_le (SignedAngle.turn A S) (SignedAngle.turn S B)
-  rw [SignedAngle.abs_turn,SignedAngle.abs_turn,←add_div] at hfirst
+  have hfirst := abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn A S) (DiskCovering.Geometry.Basic.SignedAngle.turn S B)
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,←add_div] at hfirst
   have hfirst' := (le_div_iff₀ hpi).mp hfirst
-  have htelescope := SharedEarCone.merge_turns (by positivity : 0 ≤ 2*r)
+  have htelescope := DiskCovering.N23.Lower.Geometry.SharedEarCone.merge_turns (by positivity : 0 ≤ 2*r)
     hO hOH hOS hOK
-  have hturn : SignedAngle.turn A S+SignedAngle.turn S B=
-      SignedAngle.turn A H+SignedAngle.turn H K+SignedAngle.turn K B := by
+  have hturn : DiskCovering.Geometry.Basic.SignedAngle.turn A S+DiskCovering.Geometry.Basic.SignedAngle.turn S B=
+      DiskCovering.Geometry.Basic.SignedAngle.turn A H+DiskCovering.Geometry.Basic.SignedAngle.turn H K+DiskCovering.Geometry.Basic.SignedAngle.turn K B := by
     rw [←hleft,←hright]
     linarith only [htelescope]
-  have hsecond := (abs_add_le (SignedAngle.turn A H+SignedAngle.turn H K)
-      (SignedAngle.turn K B)).trans
-    (add_le_add_left (abs_add_le (SignedAngle.turn A H) (SignedAngle.turn H K)) _)
-  rw [←hturn,SignedAngle.abs_turn,SignedAngle.abs_turn,SignedAngle.abs_turn,
+  have hsecond := (abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn A H+DiskCovering.Geometry.Basic.SignedAngle.turn H K)
+      (DiskCovering.Geometry.Basic.SignedAngle.turn K B)).trans
+    (add_le_add_left (abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn A H) (DiskCovering.Geometry.Basic.SignedAngle.turn H K)) _)
+  rw [←hturn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,
     ←add_div,←add_div] at hsecond
   have hsecond' := (le_div_iff₀ hpi).mp hsecond
-  have hcone₀ := SharedEarCone.angle_add_aperture_le hr hq₀ (hd₀.trans_le hW₀) hW₀A
-  have hcone₁ := SharedEarCone.angle_add_aperture_le hr hq₁ (hd₁.trans_le hW₁) hW₁B
+  have hcone₀ := DiskCovering.N23.Lower.Geometry.SharedEarCone.angle_add_aperture_le hr hq₀ (hd₀.trans_le hW₀) hW₀A
+  have hcone₁ := DiskCovering.N23.Lower.Geometry.SharedEarCone.angle_add_aperture_le hr hq₁ (hd₁.trans_le hW₁) hW₁B
   rw [angle_symm W₀ A] at hcone₀
   have hconeRatio₀ := Real.arcsin_le_arcsin
     (div_le_div_of_nonneg_left (by positivity : 0 ≤ r+q₀)
@@ -76,8 +78,8 @@ theorem split_bound {O A H S K B W₀ W₁ : Point}
     rw [angle_symm K W₁]
     exact (div_le_div_iff_of_pos_right hpi).mp
       (disk_center_view_bound hr.le (by linarith only [hd₁,hq₁]) hW₁ hW₁K)
-  have hpath₀ := DiskConeInclusion.angle_triangle A H W₀
-  have hpath₁ := DiskConeInclusion.angle_triangle K B W₁
+  have hpath₀ := DiskCovering.N23.Lower.Geometry.DiskConeInclusion.angle_triangle A H W₀
+  have hpath₁ := DiskCovering.N23.Lower.Geometry.DiskConeInclusion.angle_triangle K B W₁
   apply (le_div_iff₀ (by positivity : 0 < 4*Real.pi)).mpr
   linarith only [hfirst',hsecond',hchord₀,hchord₁,hratio₀,hratio₁,hcone₀,hcone₁,
     hconeRatio₀,hconeRatio₁,hH,hK,hpath₀,hpath₁,hmerge]
@@ -96,7 +98,7 @@ theorem nearPart_bounds {σ b : ℝ} (hσ : 1 < σ) (hσup : σ ≤ 17/8)
       0 ≤ 2-nearPart σ b ∧ 3-nearPart σ b < radialT U b-1 := by
   let L := radialT U b-1
   have hL : 2 < L := by
-    have h := (EarCurvature.closed_radial hb).2.2.1
+    have h := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.2.1
     dsimp only [L]
     linarith only [h]
   have hd : 0 < σ+L := by linarith only [hσ,hL]
@@ -126,7 +128,7 @@ theorem nearPart_bounds {σ b : ℝ} (hσ : 1 < σ) (hσup : σ ≤ 17/8)
 theorem nearPart_ratios {σ b : ℝ} (hσ : 1 < σ) (hb : b ∈ physicalDomain U) :
     nearPart σ b/σ=3/(σ+radialT U b-1) ∧
       (3-nearPart σ b)/(radialT U b-1)=3/(σ+radialT U b-1) := by
-  have hT := (EarCurvature.closed_radial hb).2.2.1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.2.1
   let L := radialT U b-1
   have hL : 2 < L := by dsimp only [L]; linarith only [hT]
   have hden : 0 < σ+L := by linarith only [hσ,hL]
@@ -151,12 +153,12 @@ theorem coarse_bound {O A H S K B W₀ W₁ : Point} {σ z b c : ℝ}
     (hW₀A : sqDist W₀ A ≤ U^2) (hW₀H : sqDist W₀ H ≤ U^2)
     (hW₁K : sqDist W₁ K ≤ U^2) (hW₁B : sqDist W₁ B ≤ U^2)
     (hAS : edgeLength S A ≤ 2*U) (hSB : edgeLength S B ≤ 2*U)
-    (hleft : SignedAngle.turn A H+SignedAngle.turn H S=SignedAngle.turn A S)
-    (hright : SignedAngle.turn S K+SignedAngle.turn K B=SignedAngle.turn S B) :
-    |SignedAngle.turn A S+SignedAngle.turn S B| ≤ capacity σ z b c := by
+    (hleft : DiskCovering.Geometry.Basic.SignedAngle.turn A H+DiskCovering.Geometry.Basic.SignedAngle.turn H S=DiskCovering.Geometry.Basic.SignedAngle.turn A S)
+    (hright : DiskCovering.Geometry.Basic.SignedAngle.turn S K+DiskCovering.Geometry.Basic.SignedAngle.turn K B=DiskCovering.Geometry.Basic.SignedAngle.turn S B) :
+    |DiskCovering.Geometry.Basic.SignedAngle.turn A S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤ capacity σ z b c := by
   obtain ⟨hp₀,hp₀two,hp₀S,hq₀,hq₀T⟩ := nearPart_bounds hσ hσup hb
   obtain ⟨hp₁,hp₁two,hp₁S,hq₁,hq₁T⟩ := nearPart_bounds hσ hσup hc
-  have hT := (EarCurvature.closed_radial hz).2.2.1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hz).2.2.1
   have hscaledO := mul_lt_mul_of_pos_left (show 2 < radialT U z by linarith only [hT]) U_pos
   have hscaled₀ := mul_lt_mul_of_pos_left hq₀T U_pos
   have hscaled₁ := mul_lt_mul_of_pos_left hq₁T U_pos
@@ -187,7 +189,7 @@ theorem coarse_bound {O A H S K B W₀ W₁ : Point} {σ z b c : ℝ}
       (U+U*(2-nearPart σ x))/(U*(radialT U x-1))=3/(σ+radialT U x-1) ∧
       U/(U*(radialT U x-1))=1/(radialT U x-1) := by
     obtain ⟨ha,hb'⟩ := nearPart_ratios hσ hx
-    have hX := (EarCurvature.closed_radial hx).2.2.1
+    have hX := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hx).2.2.1
     refine ⟨?_,?_,?_⟩
     · calc
         _=nearPart σ x/σ := mul_div_mul_left _ _ U_pos.ne'
@@ -202,8 +204,8 @@ theorem coarse_bound {O A H S K B W₀ W₁ : Point} {σ z b c : ℝ}
     (hrat c hc).1,(hrat c hc).2.1,(hrat c hc).2.2] at h
   convert h using 1
   unfold capacity far basicCapacity profile
-  norm_num only [BasicKind.shift,BasicKind.span,sub_zero]
+  norm_num only [Energy.SupportCapacity.BasicKind.shift,Energy.SupportCapacity.BasicKind.span,sub_zero]
   ring
 
 end
-end DiskCovering.N23.Geometry.SharedEarPatchPair
+end DiskCovering.N23.Lower.Geometry.SharedEarPatchPair

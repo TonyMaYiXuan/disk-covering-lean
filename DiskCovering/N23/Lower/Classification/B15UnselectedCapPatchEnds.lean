@@ -13,9 +13,11 @@ Applied to a centered single-cap three-fan this binds both extreme
 owners to one physical patch, one phase, and one root/ear chord energy.
 No replacement tip-to-shallow edge is introduced.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi OriginEarStar VoronoiStarBudget VoronoiFaceOrientation SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -70,8 +72,8 @@ theorem unselected_full_charge_nonneighbor_patch_capacity (S : OriginStar D)
     (hnot : ¬VoronoiAdjacent D.center S.site (P.third 0)) :
     ∃ f : PatchFace D S,earVertex D S f=P.third 0 ∧
       edgeView D S f.val≤
-        (J U (D.arc (P.index 14)) (edgePhase D S f.val)+
-         J U (D.arc (P.index 3)) (edgePhase D S f.val))/2 := by
+        (J U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)) (edgePhase D S f.val)+
+         J U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3)) (edgePhase D S f.val))/2 := by
   obtain ⟨f,j,k,hv,hjk,hl,hr,_⟩ :=
     P.unselected_full_charge_nonneighbor_same_patch S hz hfull hdis hnot
   have hset : ({j,k} : Finset (Fin 2))=Finset.univ :=
@@ -82,11 +84,11 @@ theorem unselected_full_charge_nonneighbor_patch_capacity (S : OriginStar D)
       _=a j+a k := by rw [←hset];simp [hjk]
   have hc := patch_capacity D S hz f
   change edgeView D S f.val≤
-    (J U (D.arc (chargeOwner D S hz (.inr (f,0)))) (edgePhase D S f.val)+
-     J U (D.arc (chargeOwner D S hz (.inr (f,1)))) (edgePhase D S f.val))/2 at hc
-  rw [hsum (fun t=>J U (D.arc (chargeOwner D S hz (.inr (f,t)))) (edgePhase D S f.val)),hl,hr] at hc
+    (J U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr (f,0)))) (edgePhase D S f.val)+
+     J U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr (f,1)))) (edgePhase D S f.val))/2 at hc
+  rw [hsum (fun t=>J U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr (f,t)))) (edgePhase D S f.val)),hl,hr] at hc
   exact ⟨f,hv,hc⟩
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

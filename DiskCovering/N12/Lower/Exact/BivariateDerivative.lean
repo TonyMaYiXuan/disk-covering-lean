@@ -8,21 +8,21 @@ public import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-! Differentiate the outer variable of an executable bivariate coefficient
 list. The semantic result holds for arbitrary real values of the inner variable. -/
-namespace DiskCovering.BivariatePolynomial
+namespace DiskCovering.N12.Lower.Exact.BivariatePolynomial
 
-open DiskCovering.BoundedPolynomialCircuit
+open DiskCovering.Exact.Root.BoundedPolynomialCircuit
 
 def weightedRows : BPoly → ℕ → BPoly
   | [], _ => []
-  | row :: rows, k => Coefficients.scale (k : ℤ) row :: weightedRows rows (k + 1)
+  | row :: rows, k => DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.scale (k : ℤ) row :: weightedRows rows (k + 1)
 
 def derivativeRows : BPoly → BPoly
   | [] => []
   | _ :: rows => weightedRows rows 1
 
 theorem evalRPoly_scale (a : ℤ) (row : RPoly) (r : ℝ) :
-    evalRPoly (Coefficients.scale a row) r = (a : ℝ)*evalRPoly row r := by
-  rw [evalRPoly_eq_coefficients, Coefficients.evaluate_scale, ← evalRPoly_eq_coefficients]
+    evalRPoly (DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.scale a row) r = (a : ℝ)*evalRPoly row r := by
+  rw [evalRPoly_eq_coefficients, DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_scale, ← evalRPoly_eq_coefficients]
 
 theorem weightedRows_succ (rows : BPoly) (k : ℕ) (t r : ℝ) :
     evalBPoly (weightedRows rows (k+1)) t r =
@@ -71,4 +71,4 @@ theorem evalBPoly_derivativeRows (rows : BPoly) (t r : ℝ) :
     evalBPoly (derivativeRows rows) t r = deriv (fun x => evalBPoly rows x r) t :=
   (hasDerivAt_evalBPoly rows t r).deriv.symm
 
-end DiskCovering.BivariatePolynomial
+end DiskCovering.N12.Lower.Exact.BivariatePolynomial

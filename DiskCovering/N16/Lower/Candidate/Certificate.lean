@@ -6,10 +6,11 @@ public import DiskCovering.N16.Lower.Candidate.Graph
 
 @[expose] public section
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Lower.Candidate
+open DiskCovering.N16.Lower.Classification (Face)
 
-open DiskCovering.N16.Classification
-namespace Candidate
+
+section
 
 /-! The finite part of the fourth route.
 
@@ -34,32 +35,32 @@ structure Certificate where
 namespace Certificate
 
 open scoped BigOperators
-open Candidate.Input
+open DiskCovering.N16.Lower.Candidate.Input
 
 def actual : Certificate where
   bits := 120
-  order := Candidate.Input.centerOrder
-  faces := Candidate.Input.activeFaces
-  edges := Candidate.Input.edges
-  weights := Candidate.Input.proposedWeights
-  target := Candidate.Input.proposedRadiusSquared
-  inverse := Candidate.Input.inverseProposal
-  response := Candidate.Input.responseProposal
+  order := DiskCovering.N16.Lower.Candidate.Input.centerOrder
+  faces := DiskCovering.N16.Lower.Candidate.Input.activeFaces
+  edges := DiskCovering.N16.Lower.Candidate.Input.edges
+  weights := DiskCovering.N16.Lower.Candidate.Input.proposedWeights
+  target := DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared
+  inverse := DiskCovering.N16.Lower.Candidate.Input.inverseProposal
+  response := DiskCovering.N16.Lower.Candidate.Input.responseProposal
 
 def rowSum {m n : Type*} [Fintype n] (M : Matrix m n ℚ) (i : m) : ℚ :=
   ∑ j, M i j
 
-def incident (es : Candidate.Edge → Fin 38 × Fin 38)
-    (e : Candidate.Edge) (v : Fin 38) : Bool :=
+def incident (es : DiskCovering.N16.Lower.Candidate.Edge → Fin 38 × Fin 38)
+    (e : DiskCovering.N16.Lower.Candidate.Edge) (v : Fin 38) : Bool :=
   ((es e).1 == v) || ((es e).2 == v)
 
-def joins (es : Candidate.Edge → Fin 38 × Fin 38)
-    (e : Candidate.Edge) (u v : Fin 38) : Bool :=
+def joins (es : DiskCovering.N16.Lower.Candidate.Edge → Fin 38 × Fin 38)
+    (e : DiskCovering.N16.Lower.Candidate.Edge) (u v : Fin 38) : Bool :=
   (((es e).1 == u) && ((es e).2 == v)) ||
     (((es e).1 == v) && ((es e).2 == u))
 
-def laplacianEntry (es : Candidate.Edge → Fin 38 × Fin 38)
-    (w : Candidate.Edge → ℚ) (u v : Fin 38) : ℚ :=
+def laplacianEntry (es : DiskCovering.N16.Lower.Candidate.Edge → Fin 38 × Fin 38)
+    (w : DiskCovering.N16.Lower.Candidate.Edge → ℚ) (u v : Fin 38) : ℚ :=
   if u == v then
     ∑ e, if incident es e u then w e else 0
   else
@@ -67,7 +68,7 @@ def laplacianEntry (es : Candidate.Edge → Fin 38 × Fin 38)
 
 def freeLaplacian (cert : Certificate) :
     Matrix (Fin 26) (Fin 26) ℚ := fun i j =>
-  laplacianEntry cert.edges cert.weights (Candidate.freeNode i) (Candidate.freeNode j)
+  laplacianEntry cert.edges cert.weights (DiskCovering.N16.Lower.Candidate.freeNode i) (DiskCovering.N16.Lower.Candidate.freeNode j)
 
 def inverseResidual (cert : Certificate)
     (i j : Fin 26) : ℚ :=
@@ -75,31 +76,31 @@ def inverseResidual (cert : Certificate)
     if i == j then 1 else 0
 
 def responseAt (cert : Certificate)
-    (v : Candidate.Node) (j : Fin 12) : ℚ :=
+    (v : DiskCovering.N16.Lower.Candidate.Node) (j : Fin 12) : ℚ :=
   if h : v.val < 12 then
     if v.val == j.val then 1 else 0
   else
     cert.response ⟨v.val - 12, by omega⟩ j
 
 def responseDifference (cert : Certificate)
-    (e : Candidate.Edge) (j : Fin 12) : ℚ :=
+    (e : DiskCovering.N16.Lower.Candidate.Edge) (j : Fin 12) : ℚ :=
   responseAt cert ((cert.edges e).1) j -
     responseAt cert ((cert.edges e).2) j
 
 def weightFacts (cert : Certificate) : Prop :=
   (∀ e, 0 < cert.weights e) ∧
-  |(∑ e, cert.weights e) - 1| ≤ Candidate.Input.epsilon
+  |(∑ e, cert.weights e) - 1| ≤ DiskCovering.N16.Lower.Candidate.Input.epsilon
 
 def targetFacts (cert : Certificate) : Prop :=
   (9/100 : ℚ) < cert.target ∧ cert.target < (1/10 : ℚ)
 
 def inverseFacts (cert : Certificate) : Prop :=
-  ∀ i, ∑ j, |inverseResidual cert i j| ≤ Candidate.Input.matrixResidualBound
+  ∀ i, ∑ j, |inverseResidual cert i j| ≤ DiskCovering.N16.Lower.Candidate.Input.matrixResidualBound
 
 def responseFacts (cert : Certificate) : Prop :=
   ∀ i, rowSum cert.response i = 1 ∧
-    ∀ j, (Candidate.Input.epsilon : ℚ) < cert.response i j ∧
-      cert.response i j < 1 - Candidate.Input.epsilon
+    ∀ j, (DiskCovering.N16.Lower.Candidate.Input.epsilon : ℚ) < cert.response i j ∧
+      cert.response i j < 1 - DiskCovering.N16.Lower.Candidate.Input.epsilon
 
 def rodFacts (cert : Certificate) : Prop :=
   ∀ e, (∑ j, responseDifference cert e j = 0) ∧
@@ -121,11 +122,11 @@ instance (cert : Certificate) : Decidable (responseFacts cert) := by
   unfold responseFacts
   letI : DecidablePred (fun i : Fin 26 =>
       rowSum cert.response i = 1 ∧
-        ∀ j : Fin 12, (Candidate.Input.epsilon : ℚ) < cert.response i j ∧
-          cert.response i j < 1 - Candidate.Input.epsilon) := fun i => by
+        ∀ j : Fin 12, (DiskCovering.N16.Lower.Candidate.Input.epsilon : ℚ) < cert.response i j ∧
+          cert.response i j < 1 - DiskCovering.N16.Lower.Candidate.Input.epsilon) := fun i => by
     letI : DecidablePred (fun j : Fin 12 =>
-        (Candidate.Input.epsilon : ℚ) < cert.response i j ∧
-          cert.response i j < 1 - Candidate.Input.epsilon) := fun j => by
+        (DiskCovering.N16.Lower.Candidate.Input.epsilon : ℚ) < cert.response i j ∧
+          cert.response i j < 1 - DiskCovering.N16.Lower.Candidate.Input.epsilon) := fun j => by
       infer_instance
     infer_instance
   exact Fintype.decidableForallFintype
@@ -135,11 +136,11 @@ instance (cert : Certificate) : Decidable (rodFacts cert) := by
   infer_instance
 
 def topologyFacts (cert : Certificate) : Prop :=
-  (∀ i, cert.order i = Candidate.Input.centerOrder i) ∧
-  (∀ i, cert.faces i = Candidate.Input.activeFaces i) ∧
-  (∀ e, cert.edges e = Candidate.Input.edges e) ∧
+  (∀ i, cert.order i = DiskCovering.N16.Lower.Candidate.Input.centerOrder i) ∧
+  (∀ i, cert.faces i = DiskCovering.N16.Lower.Candidate.Input.activeFaces i) ∧
+  (∀ e, cert.edges e = DiskCovering.N16.Lower.Candidate.Input.edges e) ∧
   Classification.Input.caseBoundary Classification.Input.candidateCase = 12 ∧
-  Classification.Input.caseFaces Classification.Input.candidateCase = Candidate.Input.fullFaces
+  Classification.Input.caseFaces Classification.Input.candidateCase = DiskCovering.N16.Lower.Candidate.Input.fullFaces
 
 def witnessFacts (cert : Certificate) : Prop :=
   cert.bits = 120 ∧ topologyFacts cert ∧ weightFacts cert ∧
@@ -164,5 +165,5 @@ def actualCheck : Bool := checkCandidate actual
 
 
 end Certificate
-end Candidate
-end DiskCovering.N16
+end
+end DiskCovering.N16.Lower.Candidate

@@ -6,12 +6,12 @@ public import DiskCovering.N21.Lower.Classification.SixDisk.Geometry.BoundaryCyc
 
 /-! Strict turn bounds for the real six-owner boundary cycle. -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 open scoped BigOperators
 
 noncomputable section
@@ -71,4 +71,4 @@ theorem actual_boundary_cycle_arc_gt_one_twentyfirst
   linarith
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

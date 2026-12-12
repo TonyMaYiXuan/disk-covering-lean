@@ -5,9 +5,9 @@ public import DiskCovering.N13.Lower.Classification.FacetGeometry
 
 @[expose] public section
 
-namespace DiskCovering.N13.LinkCut
+namespace DiskCovering.N13.Lower.Classification.LinkCut
 
-open DiskCovering.N13.Metric ActualChart
+open DiskCovering.N13.Lower.Energy.Metric DiskCovering.N13.Lower.Classification.ActualChart
 
 def adj (fs : List Triple) (v i : Fin 13) : Bool :=
   decide (v ≠ i) && fs.any fun f => decide (v.val ∈ vertices f ∧ i.val ∈ vertices f)
@@ -58,15 +58,15 @@ theorem separation_impossible {fs : List Triple}
 def proposed (fs : List Triple) (v : Fin 13) : Nat :=
   let pieces := (fs.filter fun f => decide (v.val ∈ vertices f)).map fun f =>
     ((vertices f).filter (· != v.val)).foldl (fun n i => n ||| 2^i) 0
-  Orbit.reach pieces 13 (pieces.headD 0)
+  DiskCovering.N13.Lower.Combinatorics.Orbit.reach pieces 13 (pieces.headD 0)
 
 def check (fs : List Triple) : Bool :=
   (List.finRange 13).any fun v => separates fs v (proposed fs v)
 
-theorem impossible {s : FacetSearch.Facets} (C : ActualTarget.Topology s)
-    (h : check (ImageIndex.faces (FacetGeometry.ids s)) = true) : False := by
+theorem impossible {s : Residual.Search.FacetSearch.Facets} (C : DiskCovering.N13.Lower.Classification.ActualTarget.Topology s)
+    (h : check (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (DiskCovering.N13.Lower.Classification.FacetGeometry.ids s)) = true) : False := by
   unfold check at h
   obtain ⟨v,_,hv⟩ := List.any_eq_true.mp h
   exact separation_impossible C.links hv
 
-end DiskCovering.N13.LinkCut
+end DiskCovering.N13.Lower.Classification.LinkCut

@@ -17,7 +17,7 @@ variables.  Rational rounding and the provenance of previously proved
 interval bounds are left to the finite certificate consumer.
 -/
 
-namespace DiskCovering.PolarEnvelope
+namespace DiskCovering.Energy.Analytic.PolarEnvelope
 
 open Set
 noncomputable section
@@ -75,7 +75,7 @@ theorem sine_concaveOn :
     constructor <;> nlinarith [Real.pi_pos,hx.1,hx.2]
   have hpy : Real.pi*y ∈ Icc (0:ℝ) Real.pi := by
     constructor <;> nlinarith [Real.pi_pos,hy.1,hy.2]
-  have hh := FiniteWheelArea.sin_concaveOn.2 hpx hpy ha hb hab
+  have hh := Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2 hpx hpy ha hb hab
   change a*Real.sin (Real.pi*x)+b*Real.sin (Real.pi*y) ≤
     Real.sin (a*(Real.pi*x)+b*(Real.pi*y)) at hh
   change a*Real.sin (Real.pi*x)+b*Real.sin (Real.pi*y) ≤
@@ -183,16 +183,16 @@ theorem product_envelopes {r θ l h a b : ℝ}
   constructor <;> nlinarith
 
 theorem projection_identity {p : Point} {r θ φ : ℝ}
-    (hp : p=PolarChordDistance.polarPoint r (2*Real.pi*θ)) :
+    (hp : p=Geometry.Wheel.PolarChordDistance.polarPoint r (2*Real.pi*θ)) :
     Real.cos (2*Real.pi*φ)*p.1+Real.sin (2*Real.pi*φ)*p.2=
       r*Real.cos (2*Real.pi*(θ-φ)) := by
   rw [hp,show 2*Real.pi*(θ-φ)=2*Real.pi*θ-2*Real.pi*φ by ring,
     Real.cos_sub]
-  unfold PolarChordDistance.polarPoint
+  unfold Geometry.Wheel.PolarChordDistance.polarPoint
   ring
 
 theorem polar_chord_row {p : Point} {r θ l h φ : ℝ}
-    (hp : p=PolarChordDistance.polarPoint r (2*Real.pi*θ)) (hr : 0≤r)
+    (hp : p=Geometry.Wheel.PolarChordDistance.polarPoint r (2*Real.pi*θ)) (hr : 0≤r)
     (hlh : l<h) (hl : -(1:ℝ)/4≤l-φ) (hh : h-φ≤1/4)
     (hθ : θ∈Icc l h) :
     let s := (Real.cos (2*Real.pi*(h-φ))-Real.cos (2*Real.pi*(l-φ)))/(h-l);
@@ -204,7 +204,7 @@ theorem polar_chord_row {p : Point} {r θ l h φ : ℝ}
   nlinarith
 
 theorem polar_tangent_row {p : Point} {r θ l h φ a : ℝ}
-    (hp : p=PolarChordDistance.polarPoint r (2*Real.pi*θ)) (hr : 0≤r)
+    (hp : p=Geometry.Wheel.PolarChordDistance.polarPoint r (2*Real.pi*θ)) (hr : 0≤r)
     (hl : -(1:ℝ)/4≤l-φ) (hh : h-φ≤1/4)
     (ha : a∈Icc l h) (hθ : θ∈Icc l h) :
     let s := -2*Real.pi*Real.sin (2*Real.pi*(a-φ));
@@ -217,4 +217,4 @@ theorem polar_tangent_row {p : Point} {r θ l h φ a : ℝ}
 
 
 end
-end DiskCovering.PolarEnvelope
+end DiskCovering.Energy.Analytic.PolarEnvelope

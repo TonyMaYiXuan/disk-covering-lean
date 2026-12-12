@@ -4,9 +4,9 @@ public import DiskCovering.N18.Lower.Candidate.MatrixCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N18.Candidate.IsolationMatrix
+namespace DiskCovering.N18.Lower.Candidate.IsolationMatrix
 open scoped BigOperators Matrix
-open DiagonalPositive
+open DiskCovering.N18.Lower.Candidate.DiagonalPositive
 
 private theorem qform_add {n : ℕ} (M N : Matrix (Fin n) (Fin n) ℝ)
     (d : Fin n → ℝ) :
@@ -118,4 +118,4 @@ theorem qform_H (d : Coordinate → ℝ) :
       dsimp only [G, P]
       rw [qform_gram, qform_penalty]
 
-end DiskCovering.N18.Candidate.IsolationMatrix
+end DiskCovering.N18.Lower.Candidate.IsolationMatrix

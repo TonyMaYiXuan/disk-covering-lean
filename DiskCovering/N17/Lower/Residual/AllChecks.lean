@@ -9,10 +9,10 @@ meta import DiskCovering.N17.Lower.Residual.AllData
 same checked Gram kernel as `Samples.lean`. Every original node, row and
 multiplier is retained. The physical provider is `RoleNecessary.lean`.
 No external PASS is a proof dependency. -/
-namespace DiskCovering.N17.Residual.AllChecks
+namespace DiskCovering.N17.Lower.Residual.AllChecks
 
 open scoped BigOperators
-open DiskCovering.GramAffineBound DiskCovering.Exact.SparseGram AllData
+open Energy.Graph.GramAffineBound Energy.Graph.Exact.SparseGram DiskCovering.N17.Lower.Residual.AllData
 
 set_option maxHeartbeats 0
 
@@ -43,12 +43,12 @@ theorem exclusion_unrealizable (i : Fin 62)
   rcases actual_objectives i with ⟨hg, hp, hc, hb⟩
   have heval : ((input i).objective.toRow (input i).n (input i).b).eval
       (coordinates x y gap) = 0 := by
-    simp [Row.eval, linear, PackedRow.toRow, PackedRow.gramCoefficient,
-      PackedRow.phaseCoefficient, hg, hp]
+    simp [Energy.Graph.GramAffineBound.Row.eval, linear, Energy.Graph.Exact.SparseGram.PackedRow.toRow, Energy.Graph.Exact.SparseGram.PackedRow.gramCoefficient,
+      Energy.Graph.Exact.SparseGram.PackedRow.phaseCoefficient, hg, hp]
   rw [heval, hc] at h
   have hn : ((input i).bound : ℝ) < 0 := by exact_mod_cast hb
   have hz : (0 : ℝ) ≤ (input i).bound := by
     simpa only [Rat.cast_zero, add_zero] using h
   exact (not_le_of_gt hn) hz
 
-end DiskCovering.N17.Residual.AllChecks
+end DiskCovering.N17.Lower.Residual.AllChecks

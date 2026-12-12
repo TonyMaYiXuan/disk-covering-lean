@@ -13,10 +13,12 @@ The barycentric coordinates here refer to the three real center labels of
 the actual face; no supplied mesh or independently chosen rods occur.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (InTriangle PreparedCover length length_le_of_sq_le length_vsub_triangle sqNorm sqNorm_nonneg vsub weighted_sqDist_identity)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
 open scoped BigOperators
-open DiskCovering.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -77,6 +79,7 @@ theorem faceSquareRadius_lt_other {budget : ℕ} {ρ : ℝ}
     C.general_position.no_four C.general_position.no_boundary_three i).mp hcell)
 
 namespace FaceCombination
+open Geometry.Basic (PreparedCover sqNorm_nonneg vsub weighted_sqDist_identity)
 
 variable {budget : ℕ} {ρ : ℝ} {C : PreparedCover budget ρ}
   {f g : C.Face} {p : Point}
@@ -194,9 +197,9 @@ theorem origin_face_has_no_boundary_owner {budget : ℕ} {ρ : ℝ}
     rw [he]
     exact hrod
   have hcenter : sqDist (0, 0) (C.center i) ≤ 4 * ρ ^ 2 :=
-    TwoDiskFiveCycle.same_disk_sqDist_le hbase hrod'
+    Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hbase hrod'
   obtain ⟨q, hq, hcell⟩ : ∃ q, sqNorm q = 1 ∧ VoronoiCell C.center i q := by
-    simpa only [PreparedCover.boundaryOwners, unitBoundaryCells,
+    simpa only [Geometry.Basic.PreparedCover.boundaryOwners, unitBoundaryCells,
       Finset.mem_filter, Finset.mem_univ, true_and] using hboundary
   have hqrod := cell_distance_le C.cover hcell
   have hρ0 := C.cover.1
@@ -218,4 +221,4 @@ theorem origin_face_has_no_boundary_owner {budget : ℕ} {ρ : ℝ}
   linarith
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

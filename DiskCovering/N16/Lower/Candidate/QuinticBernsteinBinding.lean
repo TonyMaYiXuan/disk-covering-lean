@@ -9,23 +9,23 @@ public import DiskCovering.N16.Lower.Candidate.QuinticPolarFinite
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticBernsteinBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding
 
 open DiskCovering.N16.Root
 
 noncomputable section
 
-abbrev Sign := DiskCovering.N16.Candidate.QuinticPolarFinite.Sign
+abbrev Sign := DiskCovering.N16.Lower.Candidate.QuinticPolarFinite.Sign
 
 open scoped BigOperators
-open DiskCovering.N16.Candidate.QuinticBernsteinIndex
-open DiskCovering.N16.Candidate.QuinticMatrixBinding
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticTableSemantics
-open DiskCovering.QuinticSimplex
-open DiskCovering.N16.Candidate.QuinticPolarFinite
+open DiskCovering.N16.Lower.Candidate.QuinticBernsteinIndex
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
+open Energy.Simplex.QuinticSimplex
+open DiskCovering.N16.Lower.Candidate.QuinticPolarFinite
 
-open DiskCovering.N16
+open DiskCovering.N16.Lower.Classification Root
 
 def plusCount (s : TupleIndex → Int) : Fin 6 :=
   Fin.ofNat 6 (∑ i : TupleIndex, if s i = 1 then 1 else 0)
@@ -157,4 +157,4 @@ theorem polar5_sign_table (r : RadiusIndex) (s : TupleIndex → Int)
 
 end
 
-end DiskCovering.N16.Candidate.QuinticBernsteinBinding
+end DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding

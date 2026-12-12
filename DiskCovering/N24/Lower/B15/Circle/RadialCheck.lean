@@ -9,16 +9,16 @@ meta import DiskCovering.N24.Lower.B15.Circle.RaisedEnvelope
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.RadiusPrice
-open Energy RoundedSchur
+namespace DiskCovering.N24.Lower.B15.Circle.RadiusPrice
+open DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur
 open scoped BigOperators
 
-abbrev Trial := RaisedEnvelope.TrialIndex
+abbrev Trial := DiskCovering.N24.Lower.B15.Circle.RaisedEnvelope.TrialIndex
 abbrev Bin := Fin 512
-def words := RadialData.radials.decode.getD #[]
-def seeds := RadialData.specialSeeds.decode.getD #[]
-def extraWords := RaisedData.networks.decode.getD #[]
-def extraSeeds := RaisedData.tangents.decode.getD #[]
+def words := DiskCovering.N24.Lower.B15.Circle.RadialData.radials.decode.getD #[]
+def seeds := DiskCovering.N24.Lower.B15.Circle.RadialData.specialSeeds.decode.getD #[]
+def extraWords := DiskCovering.N24.Lower.B15.Circle.RaisedData.networks.decode.getD #[]
+def extraSeeds := DiskCovering.N24.Lower.B15.Circle.RaisedData.tangents.decode.getD #[]
 attribute [irreducible] words seeds extraWords extraSeeds
 
 def word (m : Trial) (n : ℕ) := if m.val < 8 then (words.getD (72*m.val+n) 0).toNat
@@ -109,7 +109,7 @@ def score (m : Trial) (v : Index) (s : Port → ℚ) :=
   (∑ i : Port,
     let h := slope m v s i
     minPay (price m) h-h*s i)-loss m v+price m*need m
-def margin (m : Trial) (v : Index) : ℤ := RaisedEnvelope.lower m 5 (RaisedEnvelope.counts v)
+def margin (m : Trial) (v : Index) : ℤ := DiskCovering.N24.Lower.B15.Circle.RaisedEnvelope.lower m 5 (DiskCovering.N24.Lower.B15.Circle.RaisedEnvelope.counts v)
 
 def test (m : Trial) (v : Index) :=
   let s:=reference m v
@@ -128,7 +128,7 @@ theorem priced (m : Trial) (v : Index) : ∃ s : Port → ℚ, 0≤price m ∧
   rw [eq] at tr
   have cn : count (sorted v)=count v := by
     funext p; exact ((sorted_perm v).filter _).length_eq.symm
-  have hs : RaisedEnvelope.counts (sorted v) = RaisedEnvelope.counts v := by
+  have hs : DiskCovering.N24.Lower.B15.Circle.RaisedEnvelope.counts (sorted v) = DiskCovering.N24.Lower.B15.Circle.RaisedEnvelope.counts v := by
     funext p
     let f := fun q : Port => if q = p then 1 else (0:ℕ)
     have eq := ((sorted_perm v).map f).sum_eq.symm
@@ -154,4 +154,4 @@ by
   · exact global_of_local (by assumption) k
   · exact fold_le (List.mem_finRange k) _ _
 
-end DiskCovering.N24.B15.Circle.RadiusPrice
+end DiskCovering.N24.Lower.B15.Circle.RadiusPrice

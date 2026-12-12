@@ -11,20 +11,22 @@ public import DiskCovering.N23.Lower.Geometry.EarCurvature
 views, are combined before taking a capacity.  Both original face phases
 remain in the root-star resource budget, while their common outer owner
 contributes its physical arc exactly once. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq vsub)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
-open Geometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
 
 def edgeTurn (f : Face D S) : ℝ :=
-  SignedAngle.turn (D.center (opposite D S f).1) (D.center (opposite D S f).2)
+  DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (opposite D S f).1) (D.center (opposite D S f).2)
 
 theorem edgeTurn_le_edgeView (f : Face D S) : edgeTurn D S f≤edgeView D S f := by
   rw [edgeTurn,edgeView_opposite]
-  exact (le_abs_self _).trans_eq (SignedAngle.abs_turn _ _)
+  exact (le_abs_self _).trans_eq (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
 
 theorem edgeTurn_sum (hz : ShellNeighbors D S) : (∑ f : Face D S,edgeTurn D S f)=1 := by
   have h:=starBoundary_turn_one D S hz
@@ -49,12 +51,12 @@ def index : Fin D.centralBoundary.size:=normalIndex D S P.left.val P.left.proper
 def nextIndex : Fin D.centralBoundary.size:=finRotate D.centralBoundary.size P.index
 def lastIndex : Fin D.centralBoundary.size:=finRotate D.centralBoundary.size P.nextIndex
 def owner : Fin D.B:=D.supportOwner P.index
-def arc : ℝ:=D.arc P.owner
+def arc : ℝ:=(Energy.Analytic.RadialStrictVoronoiCover.arc D) P.owner
 def first : Point:=D.center (D.centralBoundary.vertex P.index)
 def middle : Point:=D.center (D.centralBoundary.vertex P.nextIndex)
 def last : Point:=D.center (D.centralBoundary.vertex P.lastIndex)
 def outer : Point:=D.center (D.boundary.owner P.owner)
-def delta : ℝ:=NNGeometry.mergedPhase U P.first P.last
+def delta : ℝ:=DiskCovering.N23.Lower.Geometry.NNGeometry.mergedPhase U P.first P.last
 
 theorem right_index : normalIndex D S P.right.val P.right.property=P.nextIndex := P.adjacent
 
@@ -69,14 +71,14 @@ theorem left_ne_right : P.left≠P.right := by
   have hi:=P.adjacent
   rw [←he] at hi
   have hn:=D.previous_ne_self P.nextIndex
-  have hp : VoronoiAnnulusLink.previous D.centralBoundary P.nextIndex=P.index :=
+  have hp : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary P.nextIndex=P.index :=
     (finRotate D.centralBoundary.size).symm_apply_apply P.index
   rw [hp] at hn
   exact hn hi
 
 theorem zero_middle (hq : D.outsideCentral.card=0) : D.fanLength P.nextIndex=0 := by
   apply (D.fan_zero_iff_support_repeat hq P.nextIndex).2
-  rw [VoronoiAnnulusLink.previous,show
+  rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,show
     (finRotate D.centralBoundary.size).symm P.nextIndex=P.index from
       (finRotate D.centralBoundary.size).symm_apply_apply P.index,P.support_next]
   rfl
@@ -130,32 +132,32 @@ theorem radial_gt_three : 3<radialT U P.arc := D.owner_radius_gt_three P.owner
 theorem owner_radius : U*radialT U P.arc≤length P.outer := D.owner_radius_lower P.owner
 
 theorem delta_mem : P.delta∈Set.Icc (0 : ℝ) (1/2) :=
-  NNGeometry.phase_mem (show 0<2*U by linarith [U_pos]) P.first P.last
+  DiskCovering.N23.Lower.Geometry.NNGeometry.phase_mem (show 0<2*U by linarith [U_pos]) P.first P.last
 
-theorem left_turn : edgeTurn D S P.left.val=SignedAngle.turn P.first P.middle := by
+theorem left_turn : edgeTurn D S P.left.val=DiskCovering.Geometry.Basic.SignedAngle.turn P.first P.middle := by
   rw [edgeTurn,normal_opposite D S P.left.val P.left.property]
   rfl
 
-theorem right_turn : edgeTurn D S P.right.val=SignedAngle.turn P.middle P.last := by
+theorem right_turn : edgeTurn D S P.right.val=DiskCovering.Geometry.Basic.SignedAngle.turn P.middle P.last := by
   rw [edgeTurn,normal_opposite D S P.right.val P.right.property,P.right_index]
   rfl
 
-theorem left_phase : edgePhase D S P.left.val=NNGeometry.phase U P.first P.middle := by
+theorem left_phase : edgePhase D S P.left.val=DiskCovering.N23.Lower.Geometry.NNGeometry.phase U P.first P.middle := by
   rw [edgePhase_opposite,normal_opposite D S P.left.val P.left.property]
   rfl
 
-theorem right_phase : edgePhase D S P.right.val=NNGeometry.phase U P.middle P.last := by
+theorem right_phase : edgePhase D S P.right.val=DiskCovering.N23.Lower.Geometry.NNGeometry.phase U P.middle P.last := by
   rw [edgePhase_opposite,normal_opposite D S P.right.val P.right.property,P.right_index]
   rfl
 
 theorem delta_le_phases : P.delta≤(edgePhase D S P.left.val+edgePhase D S P.right.val)/2 := by
   rw [P.left_phase,P.right_phase]
-  exact NNGeometry.merged_phase_le_average U_pos P.first_chord P.last_chord
+  exact DiskCovering.N23.Lower.Geometry.NNGeometry.merged_phase_le_average U_pos P.first_chord P.last_chord
 
 theorem turn_telescope : edgeTurn D S P.left.val+edgeTurn D S P.right.val=
-    SignedAngle.turn P.first P.last := by
+    DiskCovering.Geometry.Basic.SignedAngle.turn P.first P.last := by
   rw [P.left_turn,P.right_turn]
-  apply NNGeometry.two_turn_telescope (show 0≤2*U by linarith [U_pos])
+  apply DiskCovering.N23.Lower.Geometry.NNGeometry.two_turn_telescope (show 0≤2*U by linarith [U_pos])
     (show 2*U<length P.outer from by nlinarith [P.owner_radius,P.radial_gt_three,U_pos])
     P.first_in_owner_disk P.middle_in_owner_disk P.last_in_owner_disk
 
@@ -164,7 +166,7 @@ theorem geometric_net_bound {η : ℝ} (hη : 0≤η) :
       η*(edgePhase D S P.left.val+edgePhase D S P.right.val)≤
     Ecore (radialT U P.arc/2) (Real.pi*P.delta)-2*η*P.delta := by
   rw [P.left_turn,P.right_turn,P.left_phase,P.right_phase]
-  exact NNGeometry.net_two_turn_bound U_pos P.radial_gt_three hη
+  exact DiskCovering.N23.Lower.Geometry.NNGeometry.net_two_turn_bound U_pos P.radial_gt_three hη
     P.first_in_owner_disk P.middle_in_owner_disk P.last_in_owner_disk P.owner_radius
     P.first_chord P.last_chord
 
@@ -173,13 +175,13 @@ one original owner arc and the two original root-face phases. -/
 theorem net_bound {η : ℝ} (hη : η∈Set.Icc (0 : ℝ) (3/10)) :
     edgeTurn D S P.left.val+edgeTurn D S P.right.val-
       η*(edgePhase D S P.left.val+edgePhase D S P.right.val)≤
-    NNEnvelope.H η (radialT U P.arc) := by
+    DiskCovering.N23.Lower.Geometry.NNEnvelope.H η (radialT U P.arc) := by
   have hT:=P.radial_gt_three
-  have hThi:=(EarCurvature.closed_radial P.physical_arc).2.1
+  have hThi:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial P.physical_arc).2.1
   have hm:=mul_le_mul_of_nonneg_left (sub_le_sub_right hThi.le 2) hη.1
   have hp : η*(radialT U P.arc-2)≤1 := by nlinarith [hη.2]
   exact (P.geometric_net_bound hη.1).trans
-    (NNEnvelope.H_maximum (by linarith) hη.1 hp P.delta P.delta_mem)
+    (DiskCovering.N23.Lower.Geometry.NNEnvelope.H_maximum (by linarith) hη.1 hp P.delta P.delta_mem)
 
 end NormalPair
 
@@ -205,4 +207,4 @@ theorem normalPair_of_collision (hz : ShellNeighbors D S)
     exact ⟨P,Or.inr ⟨rfl,rfl⟩⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

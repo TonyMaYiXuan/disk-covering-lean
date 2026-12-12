@@ -5,7 +5,10 @@ public import DiskCovering.N12.Upper.GeometryBounds
 @[expose] public section
 
 namespace DiskCovering.N12.Upper
-open MeshCertificate GeometryBounds
+open Root (KKT Params RootBox active_contacts anchors centersAt faceIndices next9)
+open Geometry.Rod (orient)
+open Geometry.Basic (cross vsub)
+open Geometry.Rod.MeshCertificate GeometrySigns.GeometryBounds GeometryRanges.GeometryBounds DiskCovering.N12.Upper.GeometryBounds
 noncomputable section
 
 theorem mesh_valid (x : Params) (hx : RootBox x) :

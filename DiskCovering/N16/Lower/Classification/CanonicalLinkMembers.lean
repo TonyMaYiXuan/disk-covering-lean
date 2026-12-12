@@ -9,11 +9,12 @@ public import DiskCovering.N16.Lower.Classification.AlignedSites
 /-! Map actual neighbor membership and incident face identities to the
 anchor-aligned canonical center and face lists. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -106,4 +107,4 @@ theorem CyclicBoundaryOwnerWalk.canonical_link_members_reindex
     exact List.mem_map.mpr ⟨x, hxs x, by simp [x]⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.B15.DoubleFan.Central
 /-! Witnesses four shell edges apart split the actual one-turn walk into
 two paths of eight halfsteps. Each path contributes at most 0.608 turns.
 A shared chord would bound the same witness separation by 0.37 turns. -/
-namespace DiskCovering.N25.B15.ShellChord
+namespace DiskCovering.N25.Lower.B15.ShellChord
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi Chart
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
 open scoped BigOperators Classical
 noncomputable section
 
@@ -32,16 +32,16 @@ theorem no_opposite (P : Frame C) (i j : Fin 8) (left : i=0 ∨ i=1) (right : j=
     (edge : VoronoiAdjacent C.center (P.shell i) (P.shell j)) : False := by
   have li : P.shell i∈(P.outside 0).val := by rw [P.outside_vertices]; rcases left with rfl|rfl <;> simp [nextShell]
   have rj : P.shell j∈(P.outside 4).val := by rw [P.outside_vertices]; rcases right with rfl|rfl <;> simp [nextShell]
-  have hc := SupportCapacityGeometry.boundary_witness_chord_C C.boundary C.normalizedCover
-    (CapacityGeometry.radius_lt_half C) (CapacityGeometry.cover_upper C)
+  have hc := DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.boundary_witness_chord_C C.boundary C.normalizedCover
+    (Classification.CapacityGeometry.radius_lt_half C) (Classification.CapacityGeometry.cover_upper C)
     Residual.Capacity.upper_pos Residual.Capacity.upper_sq (P.ownerIndex 0) (P.ownerIndex 4)
     (P.outside 0) (P.outside 4) (by rw [P.outside_vertices]; simp) (by rw [P.outside_vertices]; simp)
     _ _ li rj edge
-  have bound : |SignedAngle.turn (node P 1) (node P 9)|≤37/100 := by
-    rw [SignedAngle.abs_turn]
-    change SupportCapacityGeometry.viewShare (P.outside 0).witness (P.outside 4).witness≤_
+  have bound : |DiskCovering.Geometry.Basic.SignedAngle.turn (node P 1) (node P 9)|≤37/100 := by
+    rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn]
+    change DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.viewShare (P.outside 0).witness (P.outside 4).witness≤_
     linarith only [hc,Frame.C_coarse _ (P.arc_physical 0),Frame.C_coarse _ (P.arc_physical 4)]
-  let L := PrincipalAngleLift.actual (n:=16) (node P) (fun i _=>node_positive P i)
+  let L := DiskCovering.Geometry.Basic.PrincipalAngleLift.actual (n:=16) (node P) (fun i _=>node_positive P i)
   have step (j : Nat) (hj : j<16) :
       P.orientation*(L.angle (j+1)-L.angle j)=half P j := by rw [L.principal j hj,node_turn]
   have p1 : P.orientation*(L.angle 2-L.angle 1)=P.Y 0 := by simpa [half,show shellSlot 1 = 0 by decide] using step 1 (by decide)
@@ -69,44 +69,44 @@ theorem no_opposite (P : Frame C) (i j : Fin 8) (left : i=0 ∨ i=1) (right : j=
     have hb : z<(1:ℤ) := by exact_mod_cast (show (z:ℝ)<1 by linarith only [hz,high,hi,e])
     omega
 
-open DoubleFan Classification.GeneralCentralCore
+open Classification.GeneralCentralCore
 
-def source (C : Prepared25 ρ) (hB : C.boundary.count=15) (hd : (CentralBarrier.deepSites C.center).card=2)
+def source (C : Prepared25 ρ) (hB : C.boundary.count=15) (hd : (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=2)
     (j : Fin 8) (b : Bool) : Frame C :=
-  ⟨GeneralCentralCoreActual.boundary_size C C.centralBoundary (Central.parameters C hB hd),hB,j,b⟩
+  ⟨Classification.GeneralCentralCoreActual.boundary_size C C.centralBoundary (DoubleFan.Central.parameters C hB hd),hB,j,b⟩
 
-theorem site_forward (C : Prepared25 ρ) (hB : C.boundary.count=15) (hd : (CentralBarrier.deepSites C.center).card=2)
-    (j i : Fin 8) : (source C hB hd j false).shell i=Central.site C hB hd (Central.shell (j+i)) := by
-  change _=GeneralCentralCoreActual.label C C.centralBoundary (Central.parameters C hB hd) (shellVertex (j+i))
-  rw [GeneralCentralCoreActual.label_shell]
+theorem site_forward (C : Prepared25 ρ) (hB : C.boundary.count=15) (hd : (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=2)
+    (j i : Fin 8) : (source C hB hd j false).shell i=DoubleFan.Central.site C hB hd (DoubleFan.Central.shell (j+i)) := by
+  change _=Classification.GeneralCentralCoreActual.label C C.centralBoundary (DoubleFan.Central.parameters C hB hd) (shellVertex (j+i))
+  rw [Classification.GeneralCentralCoreActual.label_shell]
   apply congrArg C.centralBoundary.vertex
   apply Fin.ext
   simp only [Frame.index,Frame.shellIndex,source,Fin.val_cast,
-    B16CoreModel.turnVertex,i.isLt,ite_eq_left,Bool.false_eq_true,ite_false,Fin.val_add]
+    Classification.B16CoreModel.turnVertex,i.isLt,ite_eq_left,Bool.false_eq_true,ite_false,Fin.val_add]
 
-private theorem routes : ∀i j : Fin 8,i≠j → ¬Central.near i j →
+private theorem routes : ∀i j : Fin 8,i≠j → ¬DoubleFan.Central.near i j →
     ∃s : Fin 8,(i=s ∧ j=s+2) ∨ (j=s ∧ i=s+2) ∨
       ((i=s ∨ i=s+1) ∧ (j=s+4 ∨ j=s+5)) := by decide +kernel
 
 theorem chord_ear (C : Prepared25 ρ) (hB : C.boundary.count=15)
-    (hd : (CentralBarrier.deepSites C.center).card=2) (chord : Central.Chord C hB hd) :
+    (hd : (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=2) (chord : DoubleFan.Central.Chord C hB hd) :
     ∃s : Fin 8,(source C hB hd s false).Ear 0 := by
   obtain ⟨i,j,adj,far⟩ := chord
   have ne : i≠j := by
     rintro rfl
-    exact GeneralCentralCoreActual.graph_loop C C.centralBoundary (Central.parameters C hB hd) _ adj
+    exact Classification.GeneralCentralCoreActual.graph_loop C C.centralBoundary (DoubleFan.Central.parameters C hB hd) _ adj
   obtain ⟨s,route⟩ := routes i j ne far
   let P := source C hB hd s false
-  have hsite (a : Fin 8) : P.shell a=Central.site C hB hd (Central.shell (s+a)) := site_forward C hB hd s a
-  have rim (a b : Fin 8) (near : Central.near a b) :
-      VoronoiAdjacent C.center (Central.site C hB hd (Central.shell a)) (Central.site C hB hd (Central.shell b)) :=
-    GeneralCentralCoreActual.graph_rim C C.centralBoundary (Central.parameters C hB hd) _ _ near
-  have nn : ∀ a : Fin 8,Central.near a (a+1) ∧ Central.near (a+1) (a+2) := by decide +kernel
-  have small (uv : VoronoiAdjacent C.center (Central.site C hB hd (Central.shell s))
-      (Central.site C hB hd (Central.shell (s+2)))) : P.Ear 0 := by
+  have hsite (a : Fin 8) : P.shell a=DoubleFan.Central.site C hB hd (DoubleFan.Central.shell (s+a)) := site_forward C hB hd s a
+  have rim (a b : Fin 8) (near : DoubleFan.Central.near a b) :
+      VoronoiAdjacent C.center (DoubleFan.Central.site C hB hd (DoubleFan.Central.shell a)) (DoubleFan.Central.site C hB hd (DoubleFan.Central.shell b)) :=
+    Classification.GeneralCentralCoreActual.graph_rim C C.centralBoundary (DoubleFan.Central.parameters C hB hd) _ _ near
+  have nn : ∀ a : Fin 8,DoubleFan.Central.near a (a+1) ∧ DoubleFan.Central.near (a+1) (a+2) := by decide +kernel
+  have small (uv : VoronoiAdjacent C.center (DoubleFan.Central.site C hB hd (DoubleFan.Central.shell s))
+      (DoubleFan.Central.site C hB hd (DoubleFan.Central.shell (s+2)))) : P.Ear 0 := by
     change {P.shell 0,P.shell 1,P.shell 2}∈voronoiFaces C.center
     rw [hsite,hsite,hsite,add_zero]
-    exact VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
       (rim _ _ (nn s).1) (rim _ _ (nn s).2) uv.symm
   refine ⟨s,?_⟩
   rcases route with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨l,r⟩
@@ -124,4 +124,4 @@ theorem chord_ear (C : Prepared25 ρ) (hB : C.boundary.count=15)
       rw [hsite,hsite]; exact adj
 
 end
-end DiskCovering.N25.B15.ShellChord
+end DiskCovering.N25.Lower.B15.ShellChord

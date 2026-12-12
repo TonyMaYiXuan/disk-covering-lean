@@ -7,9 +7,9 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.CanonicalWindows
 /-! One directed negative circuit may be reused at any rotation or
 reflection of the outer labels. Its cost is checked once in its own frame. -/
 
-namespace DiskCovering.N25.B15.NineExterior.WordCircuit
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordCircuit
 
-open Classification CentralPatchBoundary WindowReplay WindowProgram WindowFrame SwitchPaths
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowProgram DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowFrame DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths
 open scoped BigOperators
 
 inductive Kind | backwards | forward | common | linked deriving Inhabited, DecidableEq
@@ -25,10 +25,10 @@ def cost (j : Jump) : Int := match j.kind with
   | .common => ticks 2-seam j.a j.b
   | .linked => ticks 3-seam j.a j.b
 
-def nodes (j : Jump) (m : BoundaryPhase.CyclicMap 15) :
+def nodes (j : Jump) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) :
     Fin 15 × Fin 15 := (start m j.a j.b,stop m j.a j.b)
 
-def attach (j : Jump) (m : BoundaryPhase.CyclicMap 15) (a b : Fin 9) : Row :=
+def attach (j : Jump) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (a b : Fin 9) : Row :=
   let p := nodes j m
   match j.kind with
   | .backwards => ⟨p.2,p.1,.monotone⟩
@@ -42,12 +42,12 @@ def valid (ds : Array Jump) : Bool :=
       decide ((∑ i : Fin ds.size,cost ds[i])<0)
 
 structure Realizes (w : Word) (x : Fin 15 → ℝ) : Prop where
-  bound : ∀ r : Row,(NormalizedWindows.normalized w ∅ ∅).admits r=true →
+  bound : ∀ r : Row,(DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅).admits r=true →
     x r.edge.target-x r.edge.source≤(r.edge.weight : ℝ)
 
 theorem moved (w : Word) (x : Fin 15 → ℝ) (h : Realizes w x)
-    (j : Jump) (m : BoundaryPhase.CyclicMap 15) (a b : Fin 9)
-    (ok : (NormalizedWindows.normalized w ∅ ∅).admits (attach j m a b)=true) :
+    (j : Jump) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (a b : Fin 9)
+    (ok : (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅).admits (attach j m a b)=true) :
     transport m x j.b-transport m x j.a≤(cost j : ℝ) := by
   have paid := h.bound _ ok
   have f := gap_transport m x j.a j.b
@@ -56,16 +56,16 @@ theorem moved (w : Word) (x : Fin 15 → ℝ) (h : Realizes w x)
   have flip₂ : stop m j.b j.a=start m j.a j.b := by cases hr : m.reversed <;> simp [start,stop,hr]
   rw [flip₁,flip₂] at r
   cases typ : j.kind <;>
-    simp only [attach,nodes,typ,Row.edge,Row.cap,cost,Int.cast_sub,seam_eq] at paid ⊢ <;>
+    simp only [attach,nodes,typ,WindowReplay.Row.edge,WindowReplay.Row.cap,cost,Int.cast_sub,seam_eq] at paid ⊢ <;>
     dsimp only [gap] at f r <;> linarith only [paid,f,r]
 
-def checkPlacement (ds : Array Jump) (w : Word) (m : BoundaryPhase.CyclicMap 15)
+def checkPlacement (ds : Array Jump) (w : Word) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15)
     (legs : Array (Fin 9 × Fin 9)) : Bool :=
   (List.finRange ds.size).all (fun i =>
-    (NormalizedWindows.normalized w ∅ ∅).admits (attach ds[i] m legs[i.val]!.1 legs[i.val]!.2))
+    (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅).admits (attach ds[i] m legs[i.val]!.1 legs[i.val]!.2))
 
 theorem impossible (ds : Array Jump) (source : valid ds=true) {w : Word} {x : Fin 15 → ℝ}
-    (physical : Realizes w x) (m : BoundaryPhase.CyclicMap 15) (legs : Array (Fin 9 × Fin 9))
+    (physical : Realizes w x) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (legs : Array (Fin 9 × Fin 9))
     (checked : checkPlacement ds w m legs=true) : False := by
   obtain ⟨both,cut⟩ := Bool.and_eq_true_iff.mp source
   obtain ⟨hn,chain⟩ := Bool.and_eq_true_iff.mp both
@@ -88,22 +88,22 @@ theorem impossible (ds : Array Jump) (source : valid ds=true) {w : Word} {x : Fi
 noncomputable section
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
-    (P : NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
+    (P : Core.NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
 
-theorem actual (two : TwoSteps C) (m : BoundaryPhase.CyclicMap 9) (rev : Bool)
-    (short : ∀i,PhysicalWord.word (PhysicalWord.supporter C D P hB) rev i≤4) :
-    let a := Relabel.supports C D P hB m
-    let b := CanonicalWord.orientation m rev
-    Realizes (PhysicalWord.word a b) (NormalizedWindows.angles C hB (PhysicalWord.order a b)) := by
-  let a := Relabel.supports C D P hB m
-  let b := CanonicalWord.orientation m rev
-  let w := PhysicalWord.word a b
+theorem actual (two : TwoSteps C) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9) (rev : Bool)
+    (short : ∀i,DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) rev i≤4) :
+    let a := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.supports C D P hB m
+    let b := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.orientation m rev
+    Realizes (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word a b) (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.angles C hB (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.order a b)) := by
+  let a := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.supports C D P hB m
+  let b := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.orientation m rev
+  let w := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word a b
   have small (i : Fin 9) : w i≤4 := by
-    rw [show w=CanonicalWord.atShell m (PhysicalWord.word (PhysicalWord.supporter C D P hB) rev) from
-      CanonicalWord.physical_shift (PhysicalWord.supporter C D P hB) m rev]
+    rw [show w=DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.atShell m (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) rev) from
+      DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.physical_shift (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) m rev]
     exact short _
-  exact ⟨NormalizedWindows.normalized_bound C D P hB two w (PhysicalWord.order a b) ∅ ∅
-    (CanonicalWindows.chart C D P hB m rev short) (PhysicalWord.seam a b) small⟩
+  exact ⟨DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.normalized_bound C D P hB two w (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.order a b) ∅ ∅
+    (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWindows.chart C D P hB m rev short) (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.seam a b) small⟩
 
 end
-end DiskCovering.N25.B15.NineExterior.WordCircuit
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordCircuit

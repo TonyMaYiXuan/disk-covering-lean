@@ -22,10 +22,12 @@ The seven cells are covered separately by `AngleCells.twoFanCells_cover`.
 All empty-cell cases have no such additional condition. Source uncompiled.
 -/
 
-namespace DiskCovering.N22.Certificates.ArcCertificateTransport
+namespace DiskCovering.N22.Lower.Certificates.ArcCertificateTransport
+open Geometry.Basic (length)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
 open scoped BigOperators
-open Classification UnitDiskVoronoi ActualNetworkTransport
+open DiskCovering.N22.Lower.Classification Geometry.UnitDiskVoronoi DiskCovering.N22.Lower.Certificates.ActualNetworkTransport
 
 inductive CoordinateMode where
   | arcs
@@ -60,7 +62,7 @@ structure Scheme (T : CheckedInterface) where
   capCount : Fin T.coordinates → ℕ
   resource : Finset (Fin T.coordinates)
   resourceCount : ℕ
-  box : AngleCells.Cell T.coordinates
+  box : DiskCovering.N22.Lower.Certificates.AngleCells.Cell T.coordinates
   lower : Fin T.coordinates → ℚ
   upper : Fin T.coordinates → ℚ
   facetRole : Fin T.facets → FacetRole T.coordinates
@@ -359,10 +361,10 @@ noncomputable section
 def coordinates {n : ℕ} (mode : CoordinateMode) (g : Fin n → ℝ) : Fin n → ℝ :=
   match mode with
   | .arcs => g
-  | .deficits => GapSimplex.coordinate (boundaryArcCap : ℝ) (slack n : ℝ) g
+  | .deficits => DiskCovering.Energy.Analytic.GapSimplex.coordinate (boundaryArcCap : ℝ) (slack n : ℝ) g
 
 def blockArc {D : StrictVoronoiCover} {n p : ℕ}
-    (L : Layout D.B n p) (i : Fin n) : ℝ := ∑ o∈L.block i,D.arc o
+    (L : Layout D.B n p) (i : Fin n) : ℝ := ∑ o∈L.block i,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o
 
 private theorem constant_dot {n : ℕ} (x : Fin n → ℝ) (hx : ∑ i,x i=1) (q : ℚ) :
     (∑ i,(q : ℝ)*x i)=(q : ℝ) := by rw [← Finset.mul_sum,hx,mul_one]
@@ -417,13 +419,13 @@ theorem coordinates_sound {n : ℕ} (mode : CoordinateMode) (g : Fin n → ℝ)
   | deficits =>
       obtain ⟨hσ,hu⟩ := hm rfl
       have hs : ∑ i,coordinates .deficits g i=1 := by
-        apply GapSimplex.coordinate_sum _ 1 _ g hσ
+        apply DiskCovering.Energy.Analytic.GapSimplex.coordinate_sum _ 1 _ g hσ
         · norm_num [slack]
         · exact hsum
-      refine ⟨fun i => GapSimplex.coordinate_nonneg _ _ g hσ hu i,hs,?_⟩
+      refine ⟨fun i => DiskCovering.Energy.Analytic.GapSimplex.coordinate_nonneg _ _ g hσ hu i,hs,?_⟩
       apply gapCoefficient_dot .deficits _ g hs
       intro i
-      exact GapSimplex.gap_reconstruct _ _ g hσ i
+      exact DiskCovering.Energy.Analytic.GapSimplex.gap_reconstruct _ _ g hσ i
 
 private def evaluate {b : ℕ} (turn : Fin (b+1) → ℝ)
     (a : Fin (b+1) → ℤ) : ℝ := ∑ p,(a p : ℝ)*turn p
@@ -453,7 +455,7 @@ variable {T : CheckedInterface} {D : StrictVoronoiCover}
   (A : ActualData D T) (S : Scheme T) (L : Layout D.B T.coordinates T.pins)
 
 theorem blockArc_nonneg (i : Fin T.coordinates) : 0≤blockArc L i := by
-  exact Finset.sum_nonneg fun o _ => (D.arc_pos o).le
+  exact Finset.sum_nonneg fun o _ => ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) o).le
 
 theorem blockArc_card_upper (i : Fin T.coordinates) :
     blockArc L i≤((L.block i).card : ℝ)*(boundaryArcCap : ℝ) := by
@@ -468,12 +470,12 @@ theorem blockArc_sum (hL : incidenceCheck A S L=true) :
   unfold incidenceCheck layoutCheck at hL
   obtain ⟨hdis,hcover,-,-,-⟩ := of_decide_eq_true hL
   calc
-    _ = ∑ o∈Finset.univ.biUnion L.block,D.arc o := by
+    _ = ∑ o∈Finset.univ.biUnion L.block,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
       symm
       apply Finset.sum_biUnion
       intro i _ j _ hij
       exact hdis i j hij
-    _ = 1 := by rw [hcover]; exact D.arc_sum
+    _ = 1 := by rw [hcover]; exact (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)
 
 theorem blockArc_upper (hL : incidenceCheck A S L=true) (i : Fin T.coordinates) :
     blockArc L i≤(S.capCount i : ℝ)*(boundaryArcCap : ℝ) := by
@@ -514,7 +516,7 @@ theorem blockArc_phase (hL : incidenceCheck A S L=true) (i : Fin T.pins) :
     apply Finset.sum_congr rfl
     intro j _
     rw [evaluate_sum]
-    simp only [evaluate_difference,blockArc,RadialStrictVoronoiCover.arc]
+    simp only [evaluate_difference,blockArc,DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc]
   rw [hblocks] at hf
   have hperiod : D.boundary.turns (Fin.last D.B)-
       D.boundary.turns ⟨0,by omega⟩=1 := by
@@ -524,7 +526,7 @@ theorem blockArc_phase (hL : incidenceCheck A S L=true) (i : Fin T.pins) :
   cases hr : L.reverse <;> simp [hr,orientationSign] at hf ⊢ <;> linarith
 
 theorem interval_bounds (hS : check S=true) (hL : incidenceCheck A S L=true)
-    (hbox : AngleCells.Satisfied (boundaryArcCap : ℝ) (blockArc L) S.box) :
+    (hbox : DiskCovering.N22.Lower.Certificates.AngleCells.Satisfied (boundaryArcCap : ℝ) (blockArc L) S.box) :
     ∀ i,(S.lower i : ℝ)≤blockArc L i ∧ blockArc L i≤(S.upper i : ℝ) := by
   unfold check at hS
   obtain ⟨-,hlo,hup,-,-,-⟩ := of_decide_eq_true hS
@@ -563,7 +565,7 @@ theorem physical_coordinates (hS : check S=true) (hL : incidenceCheck A S L=true
   nlinarith
 
 theorem facet_semantics (hS : check S=true) (hL : incidenceCheck A S L=true)
-    (hbox : AngleCells.Satisfied (boundaryArcCap : ℝ) (blockArc L) S.box)
+    (hbox : DiskCovering.N22.Lower.Certificates.AngleCells.Satisfied (boundaryArcCap : ℝ) (blockArc L) S.box)
     (p : Fin T.facets) :
     0≤∑ j,(T.energy.facet p j : ℝ)*coordinates S.mode (blockArc L) j := by
   obtain ⟨-,hsum,hgap⟩ := physical_coordinates A S L hS hL
@@ -614,19 +616,19 @@ theorem facet_semantics (hS : check S=true) (hL : incidenceCheck A S L=true)
 
 theorem pinTurn_semantics (hS : check S=true) (hL : incidenceCheck A S L=true)
     (v : Fin T.vertices) (i : Fin T.pins) (hi : T.role v=.pin i) :
-    AngleTransport.pinTurn T.angle (coordinates S.mode (blockArc L)) v=
+    DiskCovering.N22.Lower.Certificates.AngleTransport.pinTurn T.angle (coordinates S.mode (blockArc L)) v=
       ∑ j∈«prefix» (S.pinPrefix i),blockArc L j := by
   obtain ⟨-,-,hgap⟩ := physical_coordinates A S L hS hL
   unfold check at hS
   obtain ⟨-,-,-,-,-,hcoeff⟩ := of_decide_eq_true hS
-  simp only [AngleTransport.pinTurn,hcoeff v i hi]
+  simp only [DiskCovering.N22.Lower.Certificates.AngleTransport.pinTurn,hcoeff v i hi]
   exact prefixCoefficient_dot S.mode _ _ hgap (S.pinPrefix i)
 
 /-- Complete actual network consumer. All rods come from actual faces and
 owner endpoints; all phases and facets come from the original arc partition.
 The finite checks never ask whether an unknown real matrix is PSD. -/
 theorem excludes (hS : check S=true) (hL : incidenceCheck A S L=true)
-    (hbox : AngleCells.Satisfied (boundaryArcCap : ℝ) (blockArc L) S.box) : False := by
+    (hbox : DiskCovering.N22.Lower.Certificates.AngleCells.Satisfied (boundaryArcCap : ℝ) (blockArc L) S.box) : False := by
   obtain ⟨hx,hsum,-⟩ := physical_coordinates A S L hS hL
   let base : ℝ := if L.reverse then -(D.boundary.turns L.base)
     else D.boundary.turns L.base
@@ -645,7 +647,7 @@ theorem excludes (hS : check S=true) (hL : incidenceCheck A S L=true)
 theorem excludes_empty_cell (hS : check S=true) (hL : incidenceCheck A S L=true)
     (hbox : S.box=[]) : False := by
   apply excludes A S L hS hL
-  simp [hbox,AngleCells.Satisfied]
+  simp [hbox,DiskCovering.N22.Lower.Certificates.AngleCells.Satisfied]
 
 end
-end DiskCovering.N22.Certificates.ArcCertificateTransport
+end DiskCovering.N22.Lower.Certificates.ArcCertificateTransport

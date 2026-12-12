@@ -16,12 +16,15 @@ distinct; actual supporting-edge ray uniqueness separates their open cones.
 The sufficient central angle bound follows from finite sector packing.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialFanAngles
+namespace DiskCovering.N10.Lower.Geometry.UnitDiskVoronoi.RadialFanAngles
+open DiskCovering.Geometry.UnitDiskVoronoi (pair_shared_edge_strict_interior_has_exactly_two_owners triple_voronoi_tie_is_trivalent_interior)
+open DiskCovering.Geometry.Basic (blend cross dot length sqDist_pos sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_blend)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialCentralCycle
-open DiskCovering.VectorAngle DiskCovering.FiniteSectorPacking
-open DiskCovering.WheelAngleTransport DiskCovering.FiniteWheelArea
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralCycle
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
+open DiskCovering.Geometry.Wheel.WheelAngleTransport DiskCovering.Geometry.Wheel.FiniteWheelArea
 open scoped BigOperators
 noncomputable section
 
@@ -69,6 +72,9 @@ structure CentralFan {n : ℕ} (centers : Fin n → Point) (central : Fin n)
     VoronoiCell centers (ring (nextIndex hq i)) (vertex i)
 
 namespace CentralFan
+open DiskCovering.Geometry.UnitDiskVoronoi (pair_shared_edge_strict_interior_has_exactly_two_owners triple_voronoi_tie_is_trivalent_interior)
+open DiskCovering.Geometry.Basic (blend cross dot length sqDist_pos sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_blend)
 
 def epsilon {n q : ℕ} {centers : Fin n → Point} {central : Fin n} {hq : 0 < q}
     (F : CentralFan centers central q hq) (i : Fin q) : ℝ :=
@@ -185,4 +191,4 @@ theorem epsilon_gram {n q : ℕ} {centers : Fin n → Point} {central : Fin n} {
 end CentralFan
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialFanAngles
+end DiskCovering.N10.Lower.Geometry.UnitDiskVoronoi.RadialFanAngles

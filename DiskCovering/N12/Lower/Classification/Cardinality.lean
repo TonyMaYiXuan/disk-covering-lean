@@ -16,8 +16,9 @@ remain fixed.  The two-edge empty object is a separate explicit sentinel.
 The final counting lemmas are ordinary finite injections and subtraction
 of a proved bad-state lower bound. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
+open DiskCovering.N12.Lower.Energy.Metric
 open scoped BigOperators
 
 def stateFaceCount (B I : ℕ) : ℕ := B+2*I-2
@@ -160,7 +161,7 @@ namespace CountedState
 variable {B I : ℕ}
 
 def ofLegal {fs : List Face} (h : LegalDisk B I fs) : CountedState B I :=
-  Sum.inr (LegalState.ofFaces h)
+  Sum.inr (DiskCovering.N12.Lower.Classification.LegalState.ofFaces h)
 
 def emptyEdge : CountedState 2 0 := Sum.inl ⟨⟨rfl,rfl⟩⟩
 
@@ -169,7 +170,7 @@ def faces : CountedState B I → List Face
   | .inr s => s.faces
 
 theorem ofLegal_faces_perm {fs : List Face} (h : LegalDisk B I fs) :
-    (ofLegal h).faces.Perm fs := LegalState.faces_perm_ofFaces h
+    (ofLegal h).faces.Perm fs := DiskCovering.N12.Lower.Classification.LegalState.faces_perm_ofFaces h
 
 def legalEquiv (hB : 3 ≤ B) : CountedState B I ≃ LegalState B I where
   toFun := fun s => match s with
@@ -227,7 +228,7 @@ theorem eq_of_faces_perm (hB : 3 ≤ B) {s t : CountedState B I}
   | inr s =>
     cases t with
     | inl ht => have hh := ht.down.1; omega
-    | inr t => exact congrArg Sum.inr (LegalState.eq_of_faces_perm h)
+    | inr t => exact congrArg Sum.inr (DiskCovering.N12.Lower.Classification.LegalState.eq_of_faces_perm h)
 
 theorem eq_of_faces_perm_general {s t : CountedState B I}
     (h : s.faces.Perm t.faces) : s = t := by
@@ -239,7 +240,7 @@ theorem eq_of_faces_perm_general {s t : CountedState B I}
   | inr s =>
     cases t with
     | inl ht => have hB := s.legal.boundary_ge_three; have he := ht.down.1; omega
-    | inr t => exact congrArg Sum.inr (LegalState.eq_of_faces_perm h)
+    | inr t => exact congrArg Sum.inr (DiskCovering.N12.Lower.Classification.LegalState.eq_of_faces_perm h)
 
 theorem faces_legal (hB : 3 ≤ B) (s : CountedState B I) : LegalDisk B I s.faces := by
   cases s with
@@ -407,4 +408,4 @@ theorem table_complete_of_card_upper {B I : ℕ} (_hB : 3 ≤ B)
   exact ⟨k,e,hk,hcode⟩
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

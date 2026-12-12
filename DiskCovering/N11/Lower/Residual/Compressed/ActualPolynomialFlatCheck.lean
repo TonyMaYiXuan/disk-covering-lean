@@ -4,7 +4,7 @@ public import DiskCovering.N11.Lower.Residual.Compressed.Schema
 
 @[expose] public section
 
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 
 open scoped BigOperators
 open MvPolynomial
@@ -126,9 +126,9 @@ def flatVariableSum (B : ℕ) : FlatPoly B :=
   flatSum (fun i : Fin B => flatVar i)
 
 theorem flatToMv_flatVariableSum (B : ℕ) :
-    flatToMv (flatVariableSum B) = CappedPolynomial.variableSum B := by
+    flatToMv (flatVariableSum B) = DiskCovering.N11.Lower.Energy.CappedPolynomial.variableSum B := by
   rw [flatVariableSum, flatToMv_flatSum]
-  simp [CappedPolynomial.variableSum, flatToMv_var]
+  simp [DiskCovering.N11.Lower.Energy.CappedPolynomial.variableSum, flatToMv_var]
 
 def flatLocalizer {B : ℕ} (a : ℚ) : Option (Fin B × Fin B) → FlatPoly B
   | none => flatConst 1
@@ -138,13 +138,13 @@ def flatLocalizer {B : ℕ} (a : ℚ) : Option (Fin B × Fin B) → FlatPoly B
 
 theorem flatToMv_flatLocalizer {B : ℕ} (a : ℚ)
     (choice : Option (Fin B × Fin B)) :
-    flatToMv (flatLocalizer a choice) = CappedPolynomial.localizer a choice := by
+    flatToMv (flatLocalizer a choice) = DiskCovering.N11.Lower.Energy.CappedPolynomial.localizer a choice := by
   cases choice with
   | none =>
-      simp [flatLocalizer, CappedPolynomial.localizer, flatToMv_const]
+      simp [flatLocalizer, DiskCovering.N11.Lower.Energy.CappedPolynomial.localizer, flatToMv_const]
   | some ij =>
       rcases ij with ⟨i, j⟩
-      simp [flatLocalizer, CappedPolynomial.localizer, flatToMv_mul,
+      simp [flatLocalizer, DiskCovering.N11.Lower.Energy.CappedPolynomial.localizer, flatToMv_mul,
         flatToMv_var, flatToMv_sub, flatToMv_scale, flatToMv_flatVariableSum]
 
 def tupleList (B : ℕ) : (degree : ℕ) → List (Fin degree → Fin B)
@@ -154,8 +154,8 @@ def tupleList (B : ℕ) : (degree : ℕ) → List (Fin degree → Fin B)
         (tupleList B degree).map (Fin.cons head)
 
 private theorem tupleListFoldrAdd {B degree : ℕ}
-    (f : (Fin degree → Fin B) → CappedPolynomial.Poly B)
-    (init : CappedPolynomial.Poly B) :
+    (f : (Fin degree → Fin B) → DiskCovering.N11.Lower.Energy.CappedPolynomial.Poly B)
+    (init : DiskCovering.N11.Lower.Energy.CappedPolynomial.Poly B) :
     (tupleList B degree).foldr (fun β acc => f β + acc) init =
       (∑ β, f β) + init := by
   induction degree generalizing init with
@@ -184,7 +184,7 @@ private theorem tupleListFoldrAdd {B degree : ℕ}
       rw [← hprod, hEquiv]
 
 private theorem tupleListFoldr {B degree : ℕ}
-    (f : (Fin degree → Fin B) → CappedPolynomial.Poly B) :
+    (f : (Fin degree → Fin B) → DiskCovering.N11.Lower.Energy.CappedPolynomial.Poly B) :
     (tupleList B degree).foldr (fun β acc => f β + acc) 0 = ∑ β, f β := by
   simpa using tupleListFoldrAdd (B := B) (degree := degree) f 0
 
@@ -213,10 +213,10 @@ def flatNonnegativePart {B m : ℕ} (a : ℚ)
 theorem flatToMv_flatNonnegativePart {B m : ℕ} (a : ℚ)
     (terms : Fin m → PolynomialTerm B) :
     flatToMv (flatNonnegativePart a terms) =
-      CappedPolynomial.nonnegativePart a
+      DiskCovering.N11.Lower.Energy.CappedPolynomial.nonnegativePart a
         (fun k => semanticPolynomialTerm (terms k)) := by
   rw [flatNonnegativePart, flatToMv_flatSum]
-  unfold CappedPolynomial.nonnegativePart
+  unfold DiskCovering.N11.Lower.Energy.CappedPolynomial.nonnegativePart
   apply Finset.sum_congr rfl
   intro k hk
   simp [flatToMv_scale, flatToMv_mul, flatToMv_flatSquare,
@@ -459,9 +459,9 @@ theorem flatToMv_flatPolynomialRemainder {B degree : ℕ} (a τ : ℚ)
     (p : PolynomialCertificate B) :
     flatToMv (flatPolynomialRemainder a τ g t p) =
       lowerPolynomial g t -
-        CappedPolynomial.nonnegativePart a
+        DiskCovering.N11.Lower.Energy.CappedPolynomial.nonnegativePart a
           (fun k => semanticPolynomialTerm (p.terms k)) -
-        C τ * CappedPolynomial.variableSum B ^ degree := by
+        C τ * DiskCovering.N11.Lower.Energy.CappedPolynomial.variableSum B ^ degree := by
   rw [flatPolynomialRemainder, flatToMv_sub, flatToMv_sub,
     flatToMv_flatLowerPolynomial, flatToMv_flatNonnegativePart,
     flatToMv_scale, flatToMv_pow, flatToMv_flatVariableSum]
@@ -474,11 +474,11 @@ def flatCheckPolynomial {B degree : ℕ} (g : GraphCertificate B)
       (flatPolynomialRemainder (coordinateCap B) threshold g t p)
 
 theorem checkCoefficients_true_of_all_coeff_nonneg {B : ℕ}
-    (p : CappedPolynomial.Poly B)
+    (p : DiskCovering.N11.Lower.Energy.CappedPolynomial.Poly B)
     (hcoeff : ∀ d, 0 ≤ p.coeff d) :
-    CappedPolynomial.checkCoefficients p = true := by
+    DiskCovering.N11.Lower.Energy.CappedPolynomial.checkCoefficients p = true := by
   classical
-  unfold CappedPolynomial.checkCoefficients
+  unfold DiskCovering.N11.Lower.Energy.CappedPolynomial.checkCoefficients
   have fold_true (s : Finset (Fin B →₀ ℕ))
       (hs : ∀ d ∈ s, 0 ≤ p.coeff d) :
       Finset.fold Bool.and true (fun d => decide (0 ≤ p.coeff d)) s = true := by
@@ -520,14 +520,14 @@ theorem checkPolynomial_true_of_aggregateCheck {B degree : ℕ}
   have hsemantic := flatToMv_flatPolynomialRemainder
     (coordinateCap B) threshold g t p
   have hcoeffOriginal : ∀ d, 0 ≤ (lowerPolynomial g t -
-        CappedPolynomial.nonnegativePart (coordinateCap B)
+        DiskCovering.N11.Lower.Energy.CappedPolynomial.nonnegativePart (coordinateCap B)
           (fun k => semanticPolynomialTerm (p.terms k)) -
-        C threshold * CappedPolynomial.variableSum B ^ degree).coeff d := by
+        C threshold * DiskCovering.N11.Lower.Energy.CappedPolynomial.variableSum B ^ degree).coeff d := by
     intro d
     rw [← hsemantic]
     exact hcoeffMv d
   have hcheckCoeffs := checkCoefficients_true_of_all_coeff_nonneg _ hcoeffOriginal
-  unfold checkPolynomial CappedPolynomial.check
+  unfold checkPolynomial DiskCovering.N11.Lower.Energy.CappedPolynomial.check
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨hparts.1, hcheckCoeffs⟩
 
@@ -553,15 +553,15 @@ theorem checkPolynomial_true_of_flatCheck {B degree : ℕ}
   have hsemantic := flatToMv_flatPolynomialRemainder
     (coordinateCap B) threshold g t p
   have hcoeffOriginal : ∀ d, 0 ≤ (lowerPolynomial g t -
-        CappedPolynomial.nonnegativePart (coordinateCap B)
+        DiskCovering.N11.Lower.Energy.CappedPolynomial.nonnegativePart (coordinateCap B)
           (fun k => semanticPolynomialTerm (p.terms k)) -
-        C threshold * CappedPolynomial.variableSum B ^ degree).coeff d := by
+        C threshold * DiskCovering.N11.Lower.Energy.CappedPolynomial.variableSum B ^ degree).coeff d := by
     intro d
     rw [← hsemantic]
     exact hcoeff d
   have hcheckCoeffs := checkCoefficients_true_of_all_coeff_nonneg _ hcoeffOriginal
-  unfold checkPolynomial CappedPolynomial.check
+  unfold checkPolynomial DiskCovering.N11.Lower.Energy.CappedPolynomial.check
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨hparts.1, hcheckCoeffs⟩
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

@@ -8,11 +8,13 @@ public import DiskCovering.Geometry.Basic.QuadrilateralFiveDisks
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Geometry.Basic (InTriangle disk_contains_barycentric switching_triangle_covered)
 
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 noncomputable section
 
-def next (i : Fin 16) := FiniteRadialFan.next (by decide : 0 < 16) i
+def next (i : Fin 16) := Geometry.FiniteComplex.FiniteRadialFan.next (by decide : 0 < 16) i
 def owner (i : Fin 16) : Fin 26 := ⟨i.val, by omega⟩
 
 def vertex (x : Root.Variables) (n : ℕ) : Point :=
@@ -38,17 +40,17 @@ inductive Patch where
   deriving DecidableEq, Repr
 
 def Patch.face : Patch → Face
-  | .inner i j k => (Face.mk i.val j.val k.val).normalize
-  | .switching i false => (Face.mk (owner i).val (owner (next i)).val (26+i.val)).normalize
-  | .switching i true => (Face.mk (owner (next i)).val (owner i).val (26+i.val)).normalize
-  | .belt i false => (Face.mk (owner (next i)).val (26+i.val) (26+(next i).val)).normalize
-  | .belt i true => (Face.mk (owner (next i)).val (26+(next i).val) (26+i.val)).normalize
+  | .inner i j k => (Geometry.Rod.MeshCertificate.Face.mk i.val j.val k.val).normalize
+  | .switching i false => (Geometry.Rod.MeshCertificate.Face.mk (owner i).val (owner (next i)).val (26+i.val)).normalize
+  | .switching i true => (Geometry.Rod.MeshCertificate.Face.mk (owner (next i)).val (owner i).val (26+i.val)).normalize
+  | .belt i false => (Geometry.Rod.MeshCertificate.Face.mk (owner (next i)).val (26+i.val) (26+(next i).val)).normalize
+  | .belt i true => (Geometry.Rod.MeshCertificate.Face.mk (owner (next i)).val (26+(next i).val) (26+i.val)).normalize
 
 /-- A mesh stores a cyclically normalized face. Its geometric witnesses use
 the ordered labels of the original face, including the two wraparound edges. -/
 theorem normalized_vertices (v : ℕ → Point) (a b c : ℕ) (p : Point) :
-    (Face.mk a b c).normalize.Contains v p ↔ InTriangle (v a) (v b) (v c) p :=
-  Face.contains_normalize v (Face.mk a b c) p
+    (Geometry.Rod.MeshCertificate.Face.mk a b c).normalize.Contains v p ↔ InTriangle (v a) (v b) (v c) p :=
+  Geometry.Rod.MeshCertificate.Face.contains_normalize v (Geometry.Rod.MeshCertificate.Face.mk a b c) p
 
 def Endpoints (x : Root.Variables) (r : ℝ) : Prop := ∀ i : Fin 16,
   sqDist (anchorsAt x i) (centersAt x (owner i)) ≤ r^2 ∧
@@ -78,7 +80,7 @@ theorem patch_covered {x : Root.Variables} {r : ℝ} (segments : Endpoints x r)
   | inner i j k =>
     obtain ⟨w,ha,hb,hc⟩ := inner i j k rfl
     simp only [Patch.face, normalized_vertices, vertex_center] at hp
-    have h := QuadrilateralFiveDisks.triangle_common_witness ha hb hc hp
+    have h := Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness ha hb hc hp
     rcases h with h|h|h
     · exact ⟨i,h⟩
     · exact ⟨j,h⟩

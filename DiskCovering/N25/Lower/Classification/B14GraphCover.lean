@@ -9,9 +9,9 @@ edge incidence. Each undecided edge is split once on a path. A partial
 graph can stop as soon as the forced graph contains a priced source, or
 the interval for an original incidence can no longer include its target. -/
 
-namespace DiskCovering.N25.Classification.B14GraphCover
+namespace DiskCovering.N25.Lower.Classification.B14GraphCover
 
-open GeneralCentralCore
+open DiskCovering.N25.Lower.Classification.GeneralCentralCore
 abbrev Vertex := Fin 11
 abbrev Network := Vertex → Vertex → Bool
 abbrev Pair := Vertex × Vertex
@@ -32,7 +32,7 @@ structure Original (k : Nat) (G : Network) : Prop where
   incident : ∀ a b,G a b=true → count G a b=target k a b
 
 theorem fromActual {ρ : ℝ} {C : Prepared25 ρ} {k d : Nat} [NeZero k]
-    (A : B14FullDiagram.Actual C k d) (n : k+d=11) :
+    (A : DiskCovering.N25.Lower.Classification.B14FullDiagram.Actual C k d) (n : k+d=11) :
     Original k (fun i j=>A.graph (Fin.cast n.symm i) (Fin.cast n.symm j)) := by
   let e := finCongr n.symm
   have cardinal (p : Fin (k+d) → Prop) [DecidablePred p] :
@@ -186,4 +186,4 @@ theorem reindex {k : Nat} {G : Network} (h : Original k G) (p : Vertex → Verte
     rw [h.incident _ _ hab]
     simp only [target,hp.2.1 a b]
 
-end DiskCovering.N25.Classification.B14GraphCover
+end DiskCovering.N25.Lower.Classification.B14GraphCover

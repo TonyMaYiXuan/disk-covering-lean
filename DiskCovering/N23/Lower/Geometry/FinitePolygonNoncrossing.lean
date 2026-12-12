@@ -13,9 +13,11 @@ of coefficient one and zero.  Thus noncrossing is a conclusion of the
 finite complex data, rather than an extra planar-embedding premise.
 -/
 
-namespace DiskCovering.FinitePolygonComplex.Data
+namespace DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data
+open DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data (Edge boundaryEdge boundaryEdge_mem_rim boundary_step edgeOfAdj exists_filling faceBoundary graph incident_count intervalCycle intervalCycle_boundary_value intervalCycle_closed intervalCycle_nonrim_at_vertex link_connected pair_mem_rim rim touch valid)
+open DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex (Data mem_ring)
 
-open FiniteLinkEuler VoronoiFaceOrientation
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
@@ -63,7 +65,7 @@ theorem shared_coefficient (coeff : F→ZMod 2) (cycle : C.Edge→ZMod 2)
     apply (Finset.eq_of_subset_of_card_le hsub ?_).symm
     rw [hinc,ite_eq_right hr]
     simp [hfg]
-  have hsum := C.coefficient_sum coeff cycle hfill e
+  have hsum := (coefficient_sum C) coeff cycle hfill e
   change (∑ k∈S,coeff k)=cycle e at hsum
   rw [hs,hzero e (by simp [e,edgeOfAdj]) hr] at hsum
   have hz : coeff f+coeff g=0 := by simpa [hfg] using hsum
@@ -90,11 +92,11 @@ theorem star_coefficient (coeff : F→ZMod 2) (cycle : C.Edge→ZMod 2)
       apply ih
       intro k hvk hzk
       obtain ⟨_,hxv,hzv,m,hvm,hxm,hzm⟩ := hxz
-      exact (C.shared_coefficient coeff cycle hfill v z hzv hzero
+      exact ((shared_coefficient C) coeff cycle hfill v z hzv hzero
         m k hvm hzm hvk hzk).symm.trans (hh m hvm hxm)
   have hstart : ∀ k,v∈(C.tri k).vertices→a∈(C.tri k).vertices→coeff k=coeff f := by
     intro k hvk hak
-    exact C.shared_coefficient coeff cycle hfill v a hva.ne.symm hzero k f hvk hak hvf haf
+    exact (shared_coefficient C) coeff cycle hfill v a hva.ne.symm hzero k f hvk hak hvf haf
   exact (htransport p hstart g hvg hbg).symm
 
 theorem boundary_coefficient (coeff : F→ZMod 2) (cycle : C.Edge→ZMod 2)
@@ -116,7 +118,7 @@ theorem boundary_coefficient (coeff : F→ZMod 2) (cycle : C.Edge→ZMod 2)
   have hs : S={f} := (Finset.eq_of_subset_of_card_le
     (by simpa only [Finset.singleton_subset_iff] using hf)
     (by simpa only [Finset.card_singleton] using hc.le)).symm
-  have hh := C.coefficient_sum coeff cycle hfill e
+  have hh := (coefficient_sum C) coeff cycle hfill e
   change (∑ g∈S,coeff g)=cycle e at hh
   rw [hs,Finset.sum_singleton] at hh
   exact hh
@@ -126,8 +128,8 @@ theorem vertex_coefficient (coeff : F→ZMod 2) (cycle : C.Edge→ZMod 2)
     (v : Fin n) (hzero : ∀ e : C.Edge,v∈e.val→e.val∉C.rim→cycle e=0)
     (f : F) (hvf : v∈(C.tri f).vertices) : coeff f=cycle (C.boundaryEdge v) := by
   obtain ⟨_,g,hvg,hng⟩ := C.boundary_step v
-  exact (C.star_coefficient coeff cycle hfill v hzero f g hvf hvg).trans
-    (C.boundary_coefficient coeff cycle hfill v g hvg hng)
+  exact ((star_coefficient C) coeff cycle hfill v hzero f g hvf hvg).trans
+    ((boundary_coefficient C) coeff cycle hfill v g hvg hng)
 
 /-- Two actual edges cannot have alternating endpoints in the boundary
 order.  The proof uses the unique actual face filling, not a drawing of an
@@ -139,10 +141,10 @@ theorem no_alternating_edges (a b c d : Fin n)
     intro hr
     rcases (C.pair_mem_rim hac.ne).mp hr with hr | hr
     · have he := congrArg Fin.val ((mem_ring a c).mp hr)
-      rw [FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)] at he
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)] at he
       omega
     · have he := congrArg Fin.val ((mem_ring c a).mp hr)
-      rw [FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)] at he
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Nat.mod_eq_of_lt (by omega)] at he
       omega
   let cycle := C.intervalCycle a c hac
   obtain ⟨coeff,hfill⟩ := C.exists_filling cycle (C.intervalCycle_closed hac (by omega))
@@ -155,8 +157,8 @@ theorem no_alternating_edges (a b c d : Fin n)
     C.intervalCycle_nonrim_at_vertex hac
       (fun hh => by have := congrArg Fin.val hh; omega)
       (fun hh => by have := congrArg Fin.val hh; omega) e he hde
-  have hbf' := C.vertex_coefficient coeff cycle hfill b hb0 f hbf
-  have hdf' := C.vertex_coefficient coeff cycle hfill d hd0 f hdf
+  have hbf' := (vertex_coefficient C) coeff cycle hfill b hb0 f hbf
+  have hdf' := (vertex_coefficient C) coeff cycle hfill d hd0 f hdf
   have hbval : cycle (C.boundaryEdge b)=1 := by
     rw [show cycle=C.intervalCycle a c hac from rfl,
       C.intervalCycle_boundary_value hac (by omega) hchord]
@@ -171,4 +173,4 @@ theorem no_alternating_edges (a b c d : Fin n)
   norm_num at hh
 
 end
-end DiskCovering.FinitePolygonComplex.Data
+end DiskCovering.N23.Lower.Geometry.FinitePolygonComplex.Data

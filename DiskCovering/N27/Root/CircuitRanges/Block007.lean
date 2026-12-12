@@ -7,8 +7,9 @@ public import DiskCovering.N27.Root.CircuitRanges.Block006
 set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
-namespace DiskCovering.N27.Root.Circuit
-open scoped DiskCovering.ArithmeticDAG
+namespace DiskCovering.N27.Root.CircuitRanges.Circuit
+open DiskCovering.N27.Root.Circuit
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_ranges n mid c
   at center inputs []
@@ -28,4 +29,4 @@ arithmetic_dag_ranges n mid c
 
 
 
-end DiskCovering.N27.Root.Circuit
+end DiskCovering.N27.Root.CircuitRanges.Circuit

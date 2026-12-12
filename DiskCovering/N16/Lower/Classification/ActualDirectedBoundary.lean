@@ -7,7 +7,8 @@ public import DiskCovering.N16.Lower.Classification.ActualFreeEdge
 /-! The reduced boundary of a finite family of actual positive-oriented
 faces: opposite internal occurrences cancel before angles are evaluated. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
@@ -177,4 +178,4 @@ theorem actualDirectedBoundary_sum {m : ℕ} {centers : Fin m → Point}
   linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

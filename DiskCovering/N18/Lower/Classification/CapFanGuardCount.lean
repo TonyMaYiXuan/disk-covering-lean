@@ -15,7 +15,7 @@ advances leaves strictly increasing starts in `[0,B)`. Thus the actual
 modulo-B prefix image has exactly one element for each nonempty fan.
 -/
 
-namespace DiskCovering.N18.Classification.Census.CapFanGuardCount
+namespace DiskCovering.N18.Lower.Classification.Census.CapFanGuardCount
 
 def prefixes (start : ℕ) : List ℕ → List ℕ
   | [] => []
@@ -249,4 +249,4 @@ theorem prefix_guard_fin_card {B : ℕ} (hB : 0<B) (fans : Fans)
   rw [heq,prefix_guard_card hB fans htotal] at hcard
   exact hcard.symm
 
-end DiskCovering.N18.Classification.Census.CapFanGuardCount
+end DiskCovering.N18.Lower.Classification.Census.CapFanGuardCount

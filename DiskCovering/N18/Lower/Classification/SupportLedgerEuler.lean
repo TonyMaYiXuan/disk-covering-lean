@@ -14,10 +14,10 @@ III faces with the dimension E-V+1. No topological Euler characteristic is
 introduced as an additional hypothesis.
 -/
 
-namespace DiskCovering.N18.Classification.InnerChainEuler
+namespace DiskCovering.N18.Lower.Classification.InnerChainEuler
 
 open scoped BigOperators
-open FiniteCycleFilling
+open Geometry.FiniteComplex.FiniteCycleFilling
 
 variable {V E F : Type*}
     [Fintype V] [DecidableEq V] [Nonempty V]
@@ -129,4 +129,4 @@ theorem faces_of_filling_and_incidence (src dst : E → V)
   have hinc := triangular_incidence_count incident boundary hface hedge
   exact ⟨triangular_disk_equation hEuler hinc,triangular_disk_faces hEuler hinc⟩
 
-end DiskCovering.N18.Classification.InnerChainEuler
+end DiskCovering.N18.Lower.Classification.InnerChainEuler

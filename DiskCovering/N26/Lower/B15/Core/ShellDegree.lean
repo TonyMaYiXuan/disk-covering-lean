@@ -4,10 +4,12 @@ public import DiskCovering.N26.Lower.B15.Core.Chord
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Core
-open Classification Classification.ActualCentral Minimality PhysicalFans LocalStars OwnerCuts UnitDiskVoronoi
-open CentralRootBlock TwoLayerBoundaryCount InteriorVoronoiDegree B15Macro
-open FanTopology (Faces)
+namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Minimality Minimality.PhysicalFans Minimality.LocalStars Minimality.OwnerCuts DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Macro.Residual.B15Macro
+open DiskCovering.N26.Lower.Residual.FanTopology (Faces)
 open scoped Classical
 
 def touching (k : Nat) (front : Faces) (v : Label) : Finset Pin := Finset.univ.filter (fun a => touches k front a v)
@@ -22,18 +24,18 @@ noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary) (hb : D.B=15)
   (full : originalBlock A.root=interiorSites D.center)
 
-private theorem seen_row {a : Pin} {v : Label} (hi : v.val<A.rim.size) {f : D.Face} (t : FanTopology.Face)
-    (row : t∈rows D A hb full) (bounded : ∀x∈FoldChart.ids t,x<15+A.rim.size)
-    (shape : (FoldChart.ids t).image (place D A hb)=f.val)
+private theorem seen_row {a : Pin} {v : Label} (hi : v.val<A.rim.size) {f : D.Face} (t : DiskCovering.N26.Lower.Residual.FanTopology.Face)
+    (row : t∈rows D A hb full) (bounded : ∀x∈Minimality.FoldChart.ids t,x<15+A.rim.size)
+    (shape : (Minimality.FoldChart.ids t).image (place D A hb)=f.val)
     (ao : owner D hb a∈f.val) (vi : label D A hb v∈f.val) : touches A.rim.size (rows D A hb full) a v=true := by
-  have pre (x : ℕ) (small : x<15+A.rim.size) (h : place D A hb x∈f.val) : x∈FoldChart.ids t := by
+  have pre (x : ℕ) (small : x<15+A.rim.size) (h : place D A hb x∈f.val) : x∈Minimality.FoldChart.ids t := by
     rw [←shape] at h
     obtain ⟨y,hy,eq⟩ := Finset.mem_image.mp h
     exact place_injective D A hb (bounded y hy) small eq ▸ hy
   apply Bool.and_eq_true_iff.mpr
   refine ⟨decide_eq_true hi,List.any_eq_true.mpr ⟨t,row,decide_eq_true ⟨?_,?_⟩⟩⟩
   · exact pre a.val (by have := a.isLt; omega) (by rwa [place_owner])
-  · have shallow : place D A hb (15+v.val)=label D A hb v := (CoreCode.site_shallow D A hb (by omega)).symm
+  · have shallow : place D A hb (15+v.val)=label D A hb v := (Minimality.CoreCode.site_shallow D A hb (by omega)).symm
     exact pre _ (by omega) (shallow.symm ▸ vi)
 
 private theorem has_touch {a : Pin} {v : Label} (hi : v.val<A.rim.size)
@@ -41,10 +43,10 @@ private theorem has_touch {a : Pin} {v : Label} (hi : v.val<A.rim.size)
     a∈touching A.rim.size (rows D A hb full) v := by
   let i : Fin A.rim.size := ⟨v.val,hi⟩
   have shell : label D A hb v=A.rim.vertex i := by
-    rw [label,CoreCode.site_shallow D A hb (by omega)]; exact place_shell D A hb i
+    rw [label,Minimality.CoreCode.site_shallow D A hb (by omega)]; exact place_shell D A hb i
   have ins := originalBlock_subset A.root (Finset.mem_inter.mp (A.rim.vertex_mem i)).1
-  obtain ⟨f,ao,sv⟩ := D.boundary.actualLink_edge_has_face D.normalizedCover D.rho_half _ _ adj
-  rw [VoronoiFace.linkTriangle_vertices] at ao sv
+  obtain ⟨f,ao,sv⟩ := (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_edge_has_face D.boundary) D.normalizedCover D.rho_half _ _ adj
+  rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_vertices] at ao sv
   have ext : ¬f.val⊆originalBlock A.root := fun inc =>
     (mem_interiorSites.mp (originalBlock_subset A.root (inc ao))) (D.boundary.owner_boundary _)
   apply Finset.mem_filter.mpr
@@ -54,22 +56,22 @@ private theorem has_touch {a : Pin} {v : Label} (hi : v.val<A.rim.size)
   · apply seen_row D A hb full hi (join D A hb j) _ _ _ ao sv
     · exact List.mem_flatMap.mpr ⟨j,List.mem_finRange j,.head _⟩
     · intro x hx
-      simp only [FoldChart.ids,join,Finset.mem_insert,Finset.mem_singleton] at hx
-      have := (EightOrder.mark D hb A j).isLt
+      simp only [Minimality.FoldChart.ids,join,Finset.mem_insert,Finset.mem_singleton] at hx
+      have := (Minimality.EightOrder.mark D hb A j).isLt
       have := (finRotate A.rim.size j).isLt
       rcases hx with rfl|rfl|rfl <;> omega
-    · simp only [FoldChart.ids,join,Finset.image_insert,Finset.image_singleton,place_owner,place_shell,EightOrder.mark_site]
-      simpa only [A.supportOwner_eq] using (FullRim.join_triangle A j).1.symm
-  · apply seen_row D A hb full hi (PhysicalFans.ordinary D A hb full j l) _ _ _ ao sv
+    · simp only [Minimality.FoldChart.ids,join,Finset.image_insert,Finset.image_singleton,place_owner,place_shell,Minimality.EightOrder.mark_site]
+      simpa only [A.supportOwner_eq] using (Minimality.FullRim.join_triangle A j).1.symm
+  · apply seen_row D A hb full hi (Minimality.PhysicalFans.ordinary D A hb full j l) _ _ _ ao sv
     · exact List.mem_flatMap.mpr ⟨j,List.mem_finRange j,.tail _
         (List.mem_flatMap.mpr ⟨l,List.mem_finRange l,.head _⟩)⟩
     · intro x hx
-      simp only [FoldChart.ids,PhysicalFans.ordinary,Finset.mem_insert,Finset.mem_singleton] at hx
-      have := (NineFans.ownerAt D A hb full j l.castSucc).isLt
-      have := (NineFans.ownerAt D A hb full j l.succ).isLt
+      simp only [Minimality.FoldChart.ids,Minimality.PhysicalFans.ordinary,Finset.mem_insert,Finset.mem_singleton] at hx
+      have := (Minimality.NineFans.ownerAt D A hb full j l.castSucc).isLt
+      have := (Minimality.NineFans.ownerAt D A hb full j l.succ).isLt
       rcases hx with rfl|rfl|rfl <;> omega
-    · rw [(NineFans.row D A hb full j l).1]
-      simp only [FoldChart.ids,PhysicalFans.ordinary,Finset.image_insert,Finset.image_singleton,
+    · rw [(Minimality.NineFans.row D A hb full j l).1]
+      simp only [Minimality.FoldChart.ids,Minimality.PhysicalFans.ordinary,Finset.image_insert,Finset.image_singleton,
         place_owner,place_shell]
       ext x
       simp [or_comm,or_assoc]
@@ -127,4 +129,4 @@ theorem actual_degrees (hm : D.m=26) :
   · exact Or.inl (by omega)
 
 end
-end DiskCovering.N26.Residual.B15Core
+end DiskCovering.N26.Lower.B15.Core.Residual.B15Core

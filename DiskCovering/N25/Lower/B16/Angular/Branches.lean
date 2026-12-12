@@ -25,9 +25,9 @@ public import DiskCovering.N25.Lower.B16.Angular.Block021
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Angular
+namespace DiskCovering.N25.Lower.B16.Angular
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 
 /-- Checked angular proofs consume these original triangular ears and the
 unique marked position, in one and the same physical catalogue frame. -/
@@ -57,11 +57,11 @@ def spec (k : Fin 22) : List (Fin 8) × Option (Fin 8) :=
   ([0], (some 5))
   ] : List (List (Fin 8) × Option (Fin 8)))[k.val]?.getD ([],none)
 
-def Priced {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n}
+def Priced {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n}
     (P : CatalogPlacement C hB frame) : Prop :=
   ∃ k : Fin 22,P.Profile (spec k).1 (spec k).2
 
-theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n}
+theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n}
     (P : CatalogPlacement C hB frame) (h : Priced P) : False := by
   obtain ⟨i,hi⟩ := h
   fin_cases i
@@ -88,4 +88,4 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.cou
   · exact Block020.impossible P hi
   · exact Block021.impossible P hi
 
-end DiskCovering.N25.B16.Angular
+end DiskCovering.N25.Lower.B16.Angular

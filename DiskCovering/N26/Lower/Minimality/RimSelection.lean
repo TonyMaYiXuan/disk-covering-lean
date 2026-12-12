@@ -5,9 +5,10 @@ meta import DiskCovering.N26.Lower.B14.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.RimSelection
+namespace DiskCovering.N26.Lower.Minimality.RimSelection
+open DiskCovering.Geometry.Basic (length)
 
-open Residual Residual.FanTopology Residual.WindowWords
+open DiskCovering.N26.Lower.Residual Residual.FanTopology Residual.WindowWords
 
 inductive Role where
   | ordinary (shell slot : ℕ)
@@ -102,24 +103,24 @@ def available (w : List ℕ) (job : Job) : Bool :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem all9 : (words 9 14).all (fun w => B14.windows.any (available w))=true := by native_decide
+private theorem all9 : (words 9 14).all (fun w => B14.Residual.windows.any (available w))=true := by native_decide
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem all10 : (words 10 14).all (fun w => B14.windows.any (available w))=true := by native_decide
+private theorem all10 : (words 10 14).all (fun w => B14.Residual.windows.any (available w))=true := by native_decide
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem all11 : (words 11 14).all (fun w => B14.windows.any (available w))=true := by native_decide
+private theorem all11 : (words 11 14).all (fun w => B14.Residual.windows.any (available w))=true := by native_decide
 
 /-- This enumerator checks not just a word match, but the actual ordered
 triangle addresses and injectivity of the physical face identifiers. -/
 theorem choose (w : List ℕ) (size : 9≤w.length ∧ w.length≤11) (total : w.sum=14)
-    (small : ∀ a∈w,a≤2) : ∃ job∈B14.windows, ∃ p,ready w job p=true := by
+    (small : ∀ a∈w,a≤2) : ∃ job∈B14.Residual.windows, ∃ p,ready w job p=true := by
   have mem := words_complete w small
   rw [total] at mem
   have len : w.length=9 ∨ w.length=10 ∨ w.length=11 := by omega
-  have cover : B14.windows.any (available w)=true := by
+  have cover : B14.Residual.windows.any (available w)=true := by
     rcases len with h|h|h
     · exact List.all_eq_true.mp all9 w (h ▸ mem)
     · exact List.all_eq_true.mp all10 w (h ▸ mem)
@@ -129,4 +130,4 @@ theorem choose (w : List ℕ) (size : 9≤w.length ∧ w.length≤11) (total : w
   obtain ⟨rev,_,hh⟩ := List.any_eq_true.mp ok
   exact ⟨job,hj,⟨rev,start⟩,(Bool.and_eq_true_iff.mp hh).2⟩
 
-end DiskCovering.N26.Minimality.RimSelection
+end DiskCovering.N26.Lower.Minimality.RimSelection

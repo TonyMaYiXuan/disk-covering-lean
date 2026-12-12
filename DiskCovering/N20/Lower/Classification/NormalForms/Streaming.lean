@@ -1,10 +1,6 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.NormalForms.Parameters
-
-meta import DiskCovering.Exact.Certificate.FinsetCheck
-meta import DiskCovering.N20.Lower.Classification.CoreData
-meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
 meta import DiskCovering.N20.Lower.Classification.NormalForms.Parameters
 
 @[expose] public section
@@ -14,7 +10,7 @@ meta import DiskCovering.N20.Lower.Classification.NormalForms.Parameters
 order only: `parameterCheck_sound` covers every honest complete presentation.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms
+namespace DiskCovering.N20.Lower.Classification.NormalForms
 
 def checkRows (options : List Fan) : ℕ → ℕ → (FanRow → Bool) → Bool
   | 0,remaining,accept => if remaining = 0 then accept [] else true
@@ -51,7 +47,7 @@ theorem checkRows_sound (options : List Fan) (slots remaining : ℕ)
         (fun f hf => hall f (by simp [hf]))
 
 def parameterCheck (branch : Fin 5) (accept : Parameter → Bool) : Bool :=
-  let c := CoreData.actual branch
+  let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
   let options := (branchFans branch)
   c.representatives.all (fun core =>
     checkRows options c.circle c.boundary (fun fans =>
@@ -63,8 +59,8 @@ theorem parameterCheck_sound (branch : Fin 5) (accept : Parameter → Bool)
   have hcore := List.all_eq_true.mp hc p.core hp.core
   have hrow := checkRows_sound
     (branchFans branch)
-    (CoreData.actual branch).circle (CoreData.actual branch).boundary
-    (fun fans => if (CoreData.actual branch).minimumGuards ≤ guards fans ∧ degreeOK p.core fans
+    (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+    (fun fans => if (DiskCovering.N20.Lower.Classification.CoreData.actual branch).minimumGuards ≤ guards fans ∧ degreeOK p.core fans
       then accept ⟨p.core,fans⟩ else true)
     hcore p.fans hp.count hp.fullCycle
     (fun fan hfan => mem_branchFans.mpr (fanOptions_iff.mpr (hp.fans fan hfan)))
@@ -72,7 +68,7 @@ theorem parameterCheck_sound (branch : Fin 5) (accept : Parameter → Bool)
 
 /-- Polynomial coefficient table indexed by total original outer steps and
 number of nonempty fans.  Cap triangulations contribute separate choices. -/
-def coefficientTable (B k : ℕ) (core : CoreEnumeration.Complex)
+def coefficientTable (B k : ℕ) (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (options : List Fan) : Array ℕ := Id.run do
   let width := k+1
   let mut p := (Array.replicate ((B+1)*width) 0).set! 0 1
@@ -92,7 +88,7 @@ def coefficientTable (B k : ℕ) (core : CoreEnumeration.Complex)
   return p
 
 def coefficientCount (branch : Fin 5) : ℕ :=
-  let c := CoreData.actual branch
+  let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
   let options := (branchFans branch)
   (c.representatives.map (fun core =>
     let p := coefficientTable c.boundary c.circle core options
@@ -112,4 +108,4 @@ theorem coefficient_total :
   rw [coefficient_counts]
   norm_num
 
-end DiskCovering.N20.Classification.NormalForms
+end DiskCovering.N20.Lower.Classification.NormalForms

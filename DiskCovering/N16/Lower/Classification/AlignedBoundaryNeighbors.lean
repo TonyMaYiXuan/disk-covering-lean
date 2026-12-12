@@ -7,7 +7,8 @@ public import DiskCovering.N16.Lower.Classification.AlignedSites
 /-! The previous/next boundary slots are exactly the raw predecessor and
 successor of the same owner in the actual cyclic boundary walk. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
@@ -60,4 +61,4 @@ theorem CyclicBoundaryOwnerWalk.aligned_boundary_neighbors
   · rw [hn, hidx]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

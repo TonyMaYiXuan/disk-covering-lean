@@ -13,10 +13,13 @@ then proved to be a polygon dissection with two, three, or four vertices.
 There is no independently chosen cap triangulation.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Root (fourRodCap)
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -104,16 +107,16 @@ structure OwnerChordCap (z : ℤ) (d : Nat) (hd : 2≤d)
   fill : (∑ f, coeff f • faceBoundary P f)=(ownerRing P z d hd hspan hchord).chain P
   onlyBBB : ∀ f, coeff f≠0 → BBB P f
   step_bound : d≤P.boundary.count-10
-  dissection : Census.PolygonDissection (List.range (d+1))
-    (Census.finFaceTable ((ownerRing P z d hd hspan hchord).codedFaces P coeff))
+  dissection : DiskCovering.N18.Lower.Classification.Census.PolygonDissection (List.range (d+1))
+    (DiskCovering.N18.Lower.Classification.Census.finFaceTable ((ownerRing P z d hd hspan hchord).codedFaces P coeff))
 
 def OwnerChordCap.cap {z : ℤ} {d : Nat} {hd hspan hchord}
-    (C : OwnerChordCap P z d hd hspan hchord) : Census.Cap :=
-  ⟨d-1,Census.finFaceTable ((ownerRing P z d hd hspan hchord).codedFaces P C.coeff)⟩
+    (C : OwnerChordCap P z d hd hspan hchord) : DiskCovering.N18.Lower.Classification.Census.Cap :=
+  ⟨d-1,DiskCovering.N18.Lower.Classification.Census.finFaceTable ((ownerRing P z d hd hspan hchord).codedFaces P C.coeff)⟩
 
 theorem OwnerChordCap.admissible {z : ℤ} {d : Nat} {hd hspan hchord}
     (C : OwnerChordCap P z d hd hspan hchord) :
-    Census.CapDissection (P.boundary.count-11) (C.cap P) := by
+    DiskCovering.N18.Lower.Classification.Census.CapDissection (P.boundary.count-11) (C.cap P) := by
   constructor
   · have h := C.step_bound
     change d-1≤P.boundary.count-11
@@ -133,7 +136,7 @@ theorem actual_owner_chord_cap (L : RawInnerLabeling P)
   have hB : P.boundary.count≤13 := by
     have hb := L.branch_mem
     have hbc := L.boundary_count
-    simp only [Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
+    simp only [DiskCovering.N18.Lower.Classification.Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
     rcases hb with hb | hb | hb | hb | hb <;>
       rw [hb] at hbc <;> simp only at hbc <;> omega
   have hspan : d+1≤P.boundary.count := by omega
@@ -151,4 +154,4 @@ theorem actual_owner_chord_cap (L : RawInnerLabeling P)
   exact ⟨⟨coeff,hfill,hBBB,hshort'.2,hdissection⟩⟩
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

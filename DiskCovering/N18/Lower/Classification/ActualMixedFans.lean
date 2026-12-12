@@ -14,10 +14,11 @@ interiors are allowed.  The fan paths are constructed before any cap is
 replaced by a finite label, so all their face identities remain physical.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -117,7 +118,7 @@ structure ActualMixedFan (L : RawInnerLabeling P) (i : Fin L.branch.k) where
 theorem actualMixedFan_exists (L : RawInnerLabeling P) (i : Fin L.branch.k) :
     Nonempty (ActualMixedFan P L i) := by
   obtain ⟨xs,hn,hlen,hfirst,hlast,hall,hadj⟩ :=
-    FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees (L.fanGraph P i)
+    Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees (L.fanGraph P i)
       (L.fanStart P i) (L.fanEnd P i) (L.fanStart_ne_end P i) (L.fan_connected P i)
       (L.fan_BII_degree P i _ ((L.fanFace_BII_iff P i _).2 (Or.inl rfl)))
       (L.fan_BII_degree P i _ ((L.fanFace_BII_iff P i _).2 (Or.inr rfl)))
@@ -222,7 +223,7 @@ theorem path_faces_decomposition :
     A.path.map Subtype.val = L.circleSupport P ((finRotate L.branch.k).symm i) ::
       (A.bbi P ++ [L.circleSupport P i]) := by
   rw [A.path_decomposition P]
-  simp [bbi,RawInnerLabeling.fanStart,RawInnerLabeling.fanEnd]
+  simp [bbi,DiskCovering.N18.Lower.Classification.ActualDisk.RawInnerLabeling.fanStart,DiskCovering.N18.Lower.Classification.ActualDisk.RawInnerLabeling.fanEnd]
 
 /-- The ordered run has literal BI adjacency with both of its endpoint
 faces.  Every pair refers to the same actual shared edge. -/
@@ -281,4 +282,4 @@ theorem fan_BBI_ne_support (i j : Fin L.branch.k) :
 end RawInnerLabeling
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

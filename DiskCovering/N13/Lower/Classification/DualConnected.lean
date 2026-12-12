@@ -4,12 +4,13 @@ public import DiskCovering.N13.Lower.Classification.ActualTarget
 
 @[expose] public section
 
-namespace DiskCovering.N13.DualConnected
+namespace DiskCovering.N13.Lower.Classification.DualConnected
+open Geometry.Basic (length)
 
-open DiskCovering.N13 ActualChart ActualTarget FacetSearch DiskCovering.N13.Metric
+open Root DiskCovering.N13.Lower.Classification.ActualChart DiskCovering.N13.Lower.Classification.ActualTarget Residual.Search.FacetSearch DiskCovering.N13.Lower.Energy.Metric
 
-abbrev faces (t : Facets) := ImageIndex.faces (ActualTarget.ids t)
-def atVertex (i : Nat) (v : Fin 13) : Prop := v.val ∈ vertices (ActualTarget.decode i)
+abbrev faces (t : Facets) := DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (DiskCovering.N13.Lower.Classification.ActualTarget.ids t)
+def atVertex (i : Nat) (v : Fin 13) : Prop := v.val ∈ vertices (DiskCovering.N13.Lower.Classification.ActualTarget.decode i)
 
 /-- Faces are adjacent in the dual only along two distinct common labels. -/
 def shared (f g : Nat) : Prop :=
@@ -18,7 +19,7 @@ def shared (f g : Nat) : Prop :=
 def dualStep (t : Facets) (f g : Nat) : Prop := f ∈ t ∧ g ∈ t ∧ shared f g
 
 theorem face_iff {b : Nat} {allow : Nat → Bool} {t : Facets} (H : Target b allow t)
-    {f : Triple} : f ∈ faces t ↔ ∃ i ∈ t, ActualTarget.decode i = f := by
+    {f : Triple} : f ∈ faces t ↔ ∃ i ∈ t, DiskCovering.N13.Lower.Classification.ActualTarget.decode i = f := by
   constructor
   · intro h
     obtain ⟨i,hi,he⟩ := List.mem_map.mp h
@@ -30,9 +31,9 @@ theorem face_iff {b : Nat} {allow : Nat → Bool} {t : Facets} (H : Target b all
 
 private theorem nontrivial {i : Nat} (hi : i < 286) :
     ∃ v w : Fin 13, v ≠ w ∧ atVertex i v ∧ atVertex i w := by
-  obtain ⟨v,w,hne,he⟩ := ActualTarget.edge_has_ends (⟨i,hi⟩ : Fin 286) 0
+  obtain ⟨v,w,hne,he⟩ := DiskCovering.N13.Lower.Classification.ActualTarget.edge_has_ends (⟨i,hi⟩ : Fin 286) 0
   have hfirst : (facetEdges i).getD 0 169 ∈ facetEdges i := by simp [facetEdges,List.getD]
-  have hm := (ActualTarget.edge_dictionary (⟨i,hi⟩ : Fin 286) v w hne).mp (he.symm ▸ hfirst)
+  have hm := (DiskCovering.N13.Lower.Classification.ActualTarget.edge_dictionary (⟨i,hi⟩ : Fin 286) v w hne).mp (he.symm ▸ hfirst)
   exact ⟨v,w,hne,hm⟩
 
 private theorem other_vertex {i : Nat} (hi : i < 286) (v : Fin 13) :
@@ -50,7 +51,7 @@ private def markedEdge (t : Facets) (color : Nat → Prop) (v w : Fin 13) : Prop
   ∃ f ∈ t, color f ∧ atVertex f v ∧ atVertex f w
 
 private theorem star_closure {b : Nat} {allow : Nat → Bool} {t : Facets} (H : Target b allow t)
-    (S : ActualTarget.Topology t) (color : Nat → Prop)
+    (S : DiskCovering.N13.Lower.Classification.ActualTarget.Topology t) (color : Nat → Prop)
     (step : ∀ f ∈ t, ∀ g ∈ t, shared f g → color f → color g)
     (v : Fin 13) (hv : marked t color v) (g : Nat) (hg : g ∈ t) (hgv : atVertex g v) :
     color g := by
@@ -58,9 +59,9 @@ private theorem star_closure {b : Nat} {allow : Nat → Bool} {t : Facets} (H : 
   obtain ⟨a,hva,hfa⟩ := other_vertex (H.inRange f hf) v
   obtain ⟨c,hvc,hgc⟩ := other_vertex (H.inRange g hg) v
   have adjA : adjacent (faces t) v a :=
-    ⟨hva,ActualTarget.decode f,(face_iff H).mpr ⟨f,hf,rfl⟩,hfv,hfa⟩
+    ⟨hva,DiskCovering.N13.Lower.Classification.ActualTarget.decode f,(face_iff H).mpr ⟨f,hf,rfl⟩,hfv,hfa⟩
   have adjC : adjacent (faces t) v c :=
-    ⟨hvc,ActualTarget.decode g,(face_iff H).mpr ⟨g,hg,rfl⟩,hgv,hgc⟩
+    ⟨hvc,DiskCovering.N13.Lower.Classification.ActualTarget.decode g,(face_iff H).mpr ⟨g,hg,rfl⟩,hgv,hgc⟩
   have reach := S.links v a c adjA adjC
   have linkStep {x y : Fin 13} (hx : markedEdge t color v x) (hxy : linkEdge (faces t) v x y) :
       markedEdge t color v y := by
@@ -78,7 +79,7 @@ private theorem star_closure {b : Nat} {allow : Nat → Bool} {t : Facets} (H : 
   exact step f' hf' g hg ⟨v,c,hvc,hv',hw',hgv,hgc⟩ hc'
 
 theorem connected {b : Nat} {allow : Nat → Bool} {t : Facets} (H : Target b allow t)
-    (S : ActualTarget.Topology t) {f g : Nat} (hf : f ∈ t) (hg : g ∈ t) :
+    (S : DiskCovering.N13.Lower.Classification.ActualTarget.Topology t) {f g : Nat} (hf : f ∈ t) (hg : g ∈ t) :
     Relation.ReflTransGen (dualStep t) f g := by
   let color := Relation.ReflTransGen (dualStep t) f
   have step (x : Nat) (hx : x ∈ t) (y : Nat) (hy : y ∈ t) (edge : shared x y)
@@ -99,7 +100,7 @@ theorem connected {b : Nat} {allow : Nat → Bool} {t : Facets} (H : Target b al
   exact star_closure H S color step w (propagate w (S.connected v w)) g hg hw
 
 theorem crossing {b : Nat} {allow : Nat → Bool} {p t : Facets} (H : Target b allow t)
-    (S : ActualTarget.Topology t) (hp : p ⊆ t) (ne : p.Nonempty) (lt : p.card < t.card) :
+    (S : DiskCovering.N13.Lower.Classification.ActualTarget.Topology t) (hp : p ⊆ t) (ne : p.Nonempty) (lt : p.card < t.card) :
     ∃ a ∈ p, ∃ c ∈ t, c ∉ p ∧ shared a c := by
   obtain ⟨f,hf⟩ := ne
   obtain ⟨g,hg,hng⟩ := target_missing lt
@@ -114,14 +115,14 @@ theorem crossing {b : Nat} {allow : Nat → Bool} {p t : Facets} (H : Target b a
   exact hng (visit g reach)
 
 theorem exists_deficit {b : Nat} {allow : Nat → Bool} {p t : Facets} (H : Target b allow t)
-    (S : ActualTarget.Topology t) (hp : p ⊆ t) (ne : p.Nonempty) (lt : p.card < t.card) :
+    (S : DiskCovering.N13.Lower.Classification.ActualTarget.Topology t) (hp : p ⊆ t) (ne : p.Nonempty) (lt : p.card < t.card) :
     ∃ e < 169, required b p e = true := by
   obtain ⟨f,hf,g,hg,hn,v,w,hne,hfv,hfw,hgv,hgw⟩ := crossing H S hp ne lt
   let e := edgeCode v.val w.val
   have ef : e ∈ facetEdges f :=
-    (ActualTarget.edge_dictionary ⟨f,H.inRange f (hp hf)⟩ v w hne).mpr ⟨hfv,hfw⟩
+    (DiskCovering.N13.Lower.Classification.ActualTarget.edge_dictionary ⟨f,H.inRange f (hp hf)⟩ v w hne).mpr ⟨hfv,hfw⟩
   have eg : e ∈ facetEdges g :=
-    (ActualTarget.edge_dictionary ⟨g,H.inRange g hg⟩ v w hne).mpr ⟨hgv,hgw⟩
+    (DiskCovering.N13.Lower.Classification.ActualTarget.edge_dictionary ⟨g,H.inRange g hg⟩ v w hne).mpr ⟨hgv,hgw⟩
   have pos : 0 < multiplicity p e := Finset.card_pos.mpr ⟨f,Finset.mem_filter.mpr ⟨hf,ef⟩⟩
   have hl := target_extension_legal H hp hg hn
   unfold legal at hl
@@ -146,7 +147,7 @@ def usedEdges (p : Facets) : Finset Nat :=
 
 theorem mem_usedEdges (p : Facets) (e : Nat) :
     e ∈ usedEdges p ↔ 0 < multiplicity p e := by
-  simp [usedEdges,FacetSearch.multiplicity,meeting,Finset.card_pos,Finset.Nonempty]
+  simp [usedEdges,Residual.Search.FacetSearch.multiplicity,meeting,Finset.card_pos,Finset.Nonempty]
 
 /-- Only a rim edge or an edge belonging to an already selected face can
 be outstanding. This gives the same finite subset as filtering 0..168 and
@@ -163,13 +164,13 @@ theorem mem_needed {b e : Nat} {p : Facets} :
   unfold capacity
   tauto
 
-def vertexList (i : Nat) : List Nat := vertices (ActualTarget.decode i)
+def vertexList (i : Nat) : List Nat := vertices (DiskCovering.N13.Lower.Classification.ActualTarget.decode i)
 
 def faceVertices : Array (List Nat) :=
-  Array.ofFn fun i : Fin 286 => vertices (ActualTarget.decode i.val)
+  Array.ofFn fun i : Fin 286 => vertices (DiskCovering.N13.Lower.Classification.ActualTarget.decode i.val)
 
 def indexedVertices (i : Nat) : List Nat :=
-  if i < 286 then faceVertices.getD i [] else vertices (ActualTarget.decode i)
+  if i < 286 then faceVertices.getD i [] else vertices (DiskCovering.N13.Lower.Classification.ActualTarget.decode i)
 
 @[csimp] theorem vertexList_eq_indexedVertices : vertexList = indexedVertices := by
   funext i
@@ -209,7 +210,7 @@ theorem needed_budget {b : Nat} {allow : Nat → Bool} {p t : Facets}
   simpa only [Finset.card_sdiff_of_subset hp] using bound
 
 theorem vertex_budget {b : Nat} {allow : Nat → Bool} {p t : Facets}
-    (H : Target b allow t) (S : ActualTarget.Topology t) (hp : p ⊆ t) :
+    (H : Target b allow t) (S : DiskCovering.N13.Lower.Classification.ActualTarget.Topology t) (hp : p ⊆ t) :
     (missingVertices p).card ≤ 3*(t.card-p.card) := by
   have sub : missingVertices p ⊆ (t \ p).biUnion (fun i => (vertexList i).toFinset) := by
     intro v hv
@@ -229,7 +230,7 @@ def keep (b total : Nat) (p : Facets) : Bool :=
     (p = ∅ ∨ total ≤ p.card ∨ pending.Nonempty))
 
 theorem keep_target {b total : Nat} {allow : Nat → Bool} {t : Facets} (H : Target b allow t)
-    (S : ActualTarget.Topology t) (ht : t.card = total) (p : Facets) (hp : p ⊆ t) :
+    (S : DiskCovering.N13.Lower.Classification.ActualTarget.Topology t) (ht : t.card = total) (p : Facets) (hp : p ⊆ t) :
     keep b total p = true := by
   unfold keep
   apply decide_eq_true_eq.mpr
@@ -242,4 +243,4 @@ theorem keep_target {b total : Nat} {allow : Nat → Bool} {t : Facets} (H : Tar
   obtain ⟨e,he,hr⟩ := exists_deficit H S hp (Finset.nonempty_iff_ne_empty.mpr hz) (by omega)
   exact Or.inr (Or.inr ⟨e,mem_needed.mpr ⟨he,hr⟩⟩)
 
-end DiskCovering.N13.DualConnected
+end DiskCovering.N13.Lower.Classification.DualConnected

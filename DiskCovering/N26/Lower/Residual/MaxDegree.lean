@@ -7,11 +7,14 @@ meta import DiskCovering.Exact.Interval.RationalTrig50
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses)
 
-open Classification Classification.ActualCentral UnitDiskVoronoi RadialNormalization
-open VoronoiPositiveStar VoronoiInteriorLink VoronoiStarArea VoronoiStarBudget
-open InteriorVoronoiDegree CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Geometry.UnitDiskVoronoi.VoronoiPositiveStar Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -49,7 +52,7 @@ theorem paired_regular {n : Nat} {c : Fin n → Point} {r : ℝ} {z : Fin n}
     (show Real.pi/3∈Set.Icc (0:ℝ) Real.pi by constructor <;> linarith [Real.pi_pos]) ha.2
   rw [Real.cos_pi_div_three] at cx
   have sg : 0≤slope a := by
-    dsimp [VoronoiStarArea.slope]
+    dsimp [Geometry.UnitDiskVoronoi.VoronoiStarArea.slope]
     nlinarith only [mul_nonneg (by linarith : 0≤Real.cos a-1/2) (by linarith : 0≤Real.cos a+1)]
   have hi := mem_interiorSites.mp (Finset.mem_sdiff.mp hz).1
   have count := (incident_card_eq_neighbor_card h hi).trans hd
@@ -60,10 +63,10 @@ theorem paired_regular {n : Nat} {c : Fin n → Point} {r : ℝ} {z : Fin n}
     ring
   have fees := Finset.sum_le_sum (s:=Finset.univ) (fun (f : IncidentFace c z) _ =>
     pair_support h hr f (partner h hp hz f).incident (partner h hp hz f).shared ha sg)
-  have zero : (∑ f : IncidentFace c z, 2*VoronoiStarArea.slope a*(faceAngle f-a))=0 := by
+  have zero : (∑ f : IncidentFace c z, 2*Geometry.UnitDiskVoronoi.VoronoiStarArea.slope a*(faceAngle f-a))=0 := by
     rw [←Finset.mul_sum,tilt,mul_zero]
   have feeSum : (∑ f : IncidentFace c z, (2*height a +
-      2*VoronoiStarArea.slope a*(faceAngle f-a))) = 2*(d:ℝ)*height a := by
+      2*Geometry.UnitDiskVoronoi.VoronoiStarArea.slope a*(faceAngle f-a))) = 2*(d:ℝ)*height a := by
     rw [Finset.sum_add_distrib,zero,add_zero,Finset.sum_const,Finset.card_univ,count,nsmul_eq_mul]
     ring
   rw [paired_sum]
@@ -74,10 +77,10 @@ theorem paired_regular {n : Nat} {c : Fin n → Point} {r : ℝ} {z : Fin n}
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 private theorem trig_high :
-    RationalTrig50.checkSmallSinPi (2/9) ⟨0,642788/10^6⟩=true ∧
-    RationalTrig50.checkSmallCosPi (2/9) ⟨0,766045/10^6⟩=true ∧
-    RationalTrig50.checkSmallSinPi (2/10) ⟨0,587786/10^6⟩=true ∧
-    RationalTrig50.checkSmallCosPi (2/10) ⟨0,809018/10^6⟩=true := by native_decide
+    Exact.Interval.RationalTrig50.checkSmallSinPi (2/9) ⟨0,642788/10^6⟩=true ∧
+    Exact.Interval.RationalTrig50.checkSmallCosPi (2/9) ⟨0,766045/10^6⟩=true ∧
+    Exact.Interval.RationalTrig50.checkSmallSinPi (2/10) ⟨0,587786/10^6⟩=true ∧
+    Exact.Interval.RationalTrig50.checkSmallCosPi (2/10) ⟨0,809018/10^6⟩=true := by native_decide
 
 private theorem high_gap (b d : Nat) (h : (b=15 ∧ d=10) ∨ (b=16 ∧ d=9)) :
     2*(d:ℝ)*height (2*Real.pi/d) < 2*Real.pi*(6249799/1000000)-(b:ℝ)*(1167/1000) := by
@@ -86,15 +89,15 @@ private theorem high_gap (b d : Nat) (h : (b=15 ∧ d=10) ∨ (b=16 ∧ d=9)) :
     unfold height
     exact mul_le_mul su (by linarith) (by linarith [Real.neg_one_le_cos x]) hu
   rcases h with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-  · have sn := (RationalTrig50.checkSmallSinPi_sound trig_high.2.2.1).2
-    have cs := (RationalTrig50.checkSmallCosPi_sound trig_high.2.2.2).2
+  · have sn := (Exact.Interval.RationalTrig50.checkSmallSinPi_sound trig_high.2.2.1).2
+    have cs := (Exact.Interval.RationalTrig50.checkSmallCosPi_sound trig_high.2.2.2).2
     norm_num at sn cs
     have bh := bound _ _ _ sn cs (by norm_num)
     norm_num
     ring_nf at bh ⊢
     linarith only [bh,Real.pi_gt_d20]
-  · have sn := (RationalTrig50.checkSmallSinPi_sound trig_high.1).2
-    have cs := (RationalTrig50.checkSmallCosPi_sound trig_high.2.1).2
+  · have sn := (Exact.Interval.RationalTrig50.checkSmallSinPi_sound trig_high.1).2
+    have cs := (Exact.Interval.RationalTrig50.checkSmallCosPi_sound trig_high.2.1).2
     norm_num at sn cs
     have bh := bound _ _ _ sn cs (by norm_num)
     norm_num
@@ -109,7 +112,7 @@ theorem max_degree_excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap :
       (D.B=16 ∧ (neighbors D.center z).card=9)) : False := by
   obtain ⟨A⟩ := frame_of_competitor D cap
   let d := (neighbors D.center z).card
-  have count := D.boundary_add_interior
+  have count := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at count
   have hfull := full_of_max D A hz (by omega)
   have lower := full_pool_lower D cap A (by omega) hfull
@@ -125,4 +128,4 @@ theorem max_degree_excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap :
   exact (not_lt_of_ge (lower.trans upper)) (high_gap D.B d branch)
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

@@ -5,18 +5,20 @@ public import DiskCovering.N26.Lower.B15.K9.Dispatch.FixedFront
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15TenDomain
-open Minimality B15NineDispatch CompactData
+namespace DiskCovering.N26.Lower.B15.K10.Domain.Residual.B15TenDomain
+open Blocks.Residual.B15TenDomain (openWords)
+open DiskCovering.N26.Lower.Residual (index)
+open DiskCovering.N26.Lower.Minimality K9.Dispatch.Residual.B15NineDispatch Exact.Certificate.CompactStream
 
-def capPackets := B15Priced.Prices.packets.filter fun p => decide (p.spec.k=10 ∧ p.spec.mode=2)
+def capPackets := Priced.Prices.Residual.B15Priced.packets.filter fun p => decide (p.spec.k=10 ∧ p.spec.mode=2)
 
 structure Locator where
   tag : Nat
-  atFace : FanSheets.Hit
+  atFace : Minimality.FanSheets.Hit
 
 def readLocator : Reader Locator := fun c => do
   let (tag,c) ← readNat c
-  let (h,c) ← FanSheets.readHit c
+  let (h,c) ← Minimality.FanSheets.readHit c
   return (⟨tag,h⟩,c)
 
 def hasEar (fan : Fan) : Bool := fan.any fun s => s.contains 2
@@ -24,19 +26,19 @@ def hasEar (fan : Fan) : Bool := fan.any fun s => s.contains 2
 def Locator.valid (left : List Fan) (w : List Nat) (f : Fan) (l : Locator) : Bool :=
   let h := l.atFace
   match l.tag with
-  | 0 => FanSheets.paid 10 f h
+  | 0 => Minimality.FanSheets.paid 10 f h
   | 1 =>
     match capPackets.toArray[h.index]? with
     | some p => hasEar f && decide (w.rotate h.owner=p.spec.chart.word)
     | none => false
   | 2 =>
-    match B15RimLast.ChartPath.words.toArray[h.index]? with
-    | some q => PhysicalChart.fits 10 h.placement (FanAddress.outside f) (FanAddress.outside q)
+    match RimLast.Residual.B15RimLast.ChartPath.words.toArray[h.index]? with
+    | some q => Minimality.PhysicalChart.fits 10 h.placement (Minimality.FanAddress.outside f) (Minimality.FanAddress.outside q)
     | none => false
   | 3 =>
     match left.toArray[h.index]? with
-    | some q => decide (f=B15NineDispatch.rebase q h.placement) &&
-        PhysicalChart.fits 10 h.placement (FanAddress.outside f) (FanAddress.outside q)
+    | some q => decide (f=K9.Dispatch.Residual.B15NineDispatch.rebase q h.placement) &&
+        Minimality.PhysicalChart.fits 10 h.placement (Minimality.FanAddress.outside f) (Minimality.FanAddress.outside q)
     | none => false
   | _ => false
 
@@ -59,7 +61,7 @@ theorem pair_serves {α β : Type} {test : α → β → Bool} {as : List α} {b
       · exact ih tail inside
 
 def wordCheck (left : List Fan) (w : List Nat) (ls : List Locator) :=
-  pairCheck (fun f l => l.valid left w f) (FanRefinements.refinements w) ls
+  pairCheck (fun f l => l.valid left w f) (Minimality.FanRefinements.refinements w) ls
 
 def checkSurface (left : List Fan) (data : Payload) : Bool :=
   match parse data (readList (readList readLocator)) with
@@ -67,7 +69,7 @@ def checkSurface (left : List Fan) (data : Payload) : Bool :=
   | some ls => pairCheck (wordCheck left) openWords ls
 
 theorem surface_locator {left : List Fan} {data : Payload} {w : List Nat} {f : Fan}
-    (hc : checkSurface left data=true) (h : w∈openWords) (hf : f∈FanRefinements.refinements w) :
+    (hc : checkSurface left data=true) (h : w∈openWords) (hf : f∈Minimality.FanRefinements.refinements w) :
     ∃ l : Locator,l.valid left w f=true := by
   cases eq : parse data (readList (readList readLocator)) with
   | none => simp [checkSurface,eq] at hc
@@ -76,4 +78,4 @@ theorem surface_locator {left : List Fan} {data : Payload} {w : List Nat} {f : F
     obtain ⟨xs,hx⟩ := pair_serves v h
     exact pair_serves hx hf
 
-end DiskCovering.N26.Residual.B15TenDomain
+end DiskCovering.N26.Lower.B15.K10.Domain.Residual.B15TenDomain

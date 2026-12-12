@@ -9,9 +9,10 @@ public import DiskCovering.N15.Root.SystemData
 from the supplied source root box.  Every geometric comparison is rechecked
 by the rational-interval checker in `Upper.IntervalCertificate`. -/
 namespace DiskCovering.N15.Upper
-open MeshCertificate
+open Geometry.Basic (length)
+open Geometry.Rod.MeshCertificate
 
-def initialFaces : List MeshCertificate.Face := [
+def initialFaces : List Geometry.Rod.MeshCertificate.Face := [
   ⟨0, 1, 2⟩,
   ⟨0, 2, 3⟩,
   ⟨0, 3, 4⟩,
@@ -82,7 +83,7 @@ def meshSteps : List Step := [
   .flip 18 19 25 24,
   .flip 19 20 21 25]
 
-def finalFaces : List MeshCertificate.Face := [
+def finalFaces : List Geometry.Rod.MeshCertificate.Face := [
   ⟨5, 6, 17⟩,
   ⟨4, 5, 16⟩,
   ⟨2, 3, 14⟩,

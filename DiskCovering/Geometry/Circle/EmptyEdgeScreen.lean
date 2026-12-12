@@ -17,8 +17,11 @@ p. No winding number, polygon deformation or unspecified Jordan theorem is
 used. The argument works for a closed crossing, including an edge endpoint;
 the endpoint alternatives are eliminated by strict nearest inequalities.
 -/
-namespace DiskCovering.EmptyEdgeScreen
-open AffineTriangle EmptyTriangle
+namespace DiskCovering.Geometry.Circle.EmptyEdgeScreen
+open DiskCovering.Geometry.Rod (orient)
+open DiskCovering.Geometry.Basic (InTriangle blend cross dot sqDist_pos switching_triangle_covered vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open Basic.AffineTriangle DiskCovering.Geometry.Circle.EmptyTriangle
 open scoped BigOperators
 noncomputable section
 
@@ -54,18 +57,18 @@ endpoint use an interior point of the same shared Voronoi edge; at a double
 point the original witness already works. Radial normalization is used only
 for the former extension, never to invent a new adjacency. -/
 theorem strictPair_of_adjacent {n : ℕ} {c : Fin n → Point} {r : ℝ}
-    (h : RadialNormalization.NormalizedCover c r) {i j : Fin n}
-    (hadj : UnitDiskVoronoi.VoronoiAdjacent c i j) :
+    (h : Radial.RadialNormalization.NormalizedCover c r) {i j : Fin n}
+    (hadj : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent c i j) :
     Nonempty (StrictPairWitness c i j r) := by
   classical
   obtain ⟨hij,p,hi,hj⟩ := hadj
   by_cases hex : ∃ k, k≠i ∧ k≠j ∧ VoronoiCell c k p
   · obtain ⟨k,hki,hkj,hk⟩ := hex
     obtain ⟨q,hqp,hiq,hjq⟩ :=
-      UnitDiskVoronoi.RadialFaceExtension.triple_pair_has_second_shared_point
+      Radial.UnitDiskVoronoi.RadialFaceExtension.triple_pair_has_second_shared_point
         h hij hkj.symm hki.symm hi hj hk
     obtain ⟨him,hjm,honly⟩ :=
-      UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
+      DiskCovering.Geometry.UnitDiskVoronoi.pair_shared_edge_strict_interior_has_exactly_two_owners
         c h.no_three_collinear hij hqp.symm hi hj hiq hjq
         (a := (1/2 : ℝ)) (by norm_num) (by norm_num)
     exact ⟨strictWitnessAt h.covering him hjm honly⟩
@@ -268,7 +271,7 @@ theorem triangle_screen {n : ℕ} {v : Fin n → Point} {i j k z : Fin n} {r : �
   have hzi : z≠i := by intro he; subst z; simp at hzab
   have hzj : z≠j := by intro he; subst z; simp at hzab
   have hzk : z≠k := by intro he; subst z; simp at hzbc
-  obtain ⟨t,ht,ht1,hcross⟩ := AffineTriangle.exit ha hzab hzbc hzca hp
+  obtain ⟨t,ht,ht1,hcross⟩ := Basic.AffineTriangle.exit ha hzab hzbc hzca hp
   rcases hcross with ⟨l,hl,hl1,he⟩ | ⟨l,hl,hl1,he⟩ | ⟨l,hl,hl1,he⟩
   · rcases crossing_covered Wab.equal (Wab.strict z hzi hzj) Wab.bound
       (hnear i) (hnear j) ht ht1 hl hl1 he with hi | hj
@@ -287,4 +290,4 @@ theorem triangle_screen {n : ℕ} {v : Fin n → Point} {i j k z : Fin n} {r : �
 
 
 end
-end DiskCovering.EmptyEdgeScreen
+end DiskCovering.Geometry.Circle.EmptyEdgeScreen

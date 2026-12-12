@@ -8,22 +8,22 @@ public import DiskCovering.Exact.Root.SmallRingAlgebra
 
 noncomputable section
 
-namespace DiskCovering.N9
+namespace DiskCovering.N9.Root
 
-def radius : ℝ := SmallRingAlgebra.ringRadius 8
+def radius : ℝ := Exact.Root.SmallRingAlgebra.ringRadius 8
 def scalar (r : ℝ) : ℝ := r ^ 2 + 2 * r - 1
 
 theorem radius_ring_relation :
     radius * (1 + 2 * Real.cos (2 * Real.pi / 8)) = 1 :=
-  SmallRingAlgebra.ringRadius_relation (by norm_num : (6 : ℝ) < 8)
+  Exact.Root.SmallRingAlgebra.ringRadius_relation (by norm_num : (6 : ℝ) < 8)
 
 theorem radius_coarse_bounds : 1 / 3 < radius ∧ radius < 1 / 2 :=
-  SmallRingAlgebra.ringRadius_bounds (by norm_num)
+  Exact.Root.SmallRingAlgebra.ringRadius_bounds (by norm_num)
 
 theorem radius_eq_sqrt_two_sub_one : radius = Real.sqrt 2 - 1 := by
   have hs : Real.sqrt 2 ^ 2 = (2 : ℝ) := Real.sq_sqrt (by norm_num)
   have hp : 0 < 1 + Real.sqrt 2 := by positivity
-  dsimp [radius, SmallRingAlgebra.ringRadius]
+  dsimp [radius, Exact.Root.SmallRingAlgebra.ringRadius]
   rw [show 2 * Real.pi / 8 = Real.pi / 4 by ring, Real.cos_pi_div_four]
   rw [show (1 : ℝ) + 2 * (Real.sqrt 2 / 2) = 1 + Real.sqrt 2 by ring]
   apply (div_eq_iff (ne_of_gt hp)).2
@@ -68,6 +68,6 @@ theorem radius_isolated : lower < radius ∧ radius < upper := by
     rw [radius_equation] at hh
     linarith
 
-end DiskCovering.N9
+end DiskCovering.N9.Root
 
 end

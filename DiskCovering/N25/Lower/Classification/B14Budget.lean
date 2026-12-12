@@ -13,9 +13,10 @@ meta import DiskCovering.Exact.Matrix.RationalLDL
 /-! CircleAnchorAreaBranch.lean.in with the fourteen actual switches and their
 two owner rods. The single rational Gram test contains no orbit enumeration. -/
 
-namespace DiskCovering.N25.Classification.B14Budget
+namespace DiskCovering.N25.Lower.Classification.B14Budget
+open Geometry.Basic (cross sqNorm)
 
-open Energy.JointQuadraticForm
+open Energy.Graph.JointQuadraticForm
 open scoped BigOperators
 
 abbrev Index := Fin 14
@@ -57,15 +58,15 @@ def localForm (k : Index) : Form := fun i j =>
 
 def matrix : Form := fun i j => ∑ k : Index, localForm k i j
 
-private def gram : GramDomination.Certificate 56 56 :=
-  let s := RationalLDL.final matrix
+private def gram : Energy.Graph.GramDomination.Certificate 56 56 :=
+  let s := Exact.Matrix.RationalLDL.final matrix
   ⟨fun k i => s.lower i k,s.pivots⟩
 
-private theorem gram_gate : GramDomination.check matrix gram = true := by native_decide
+private theorem gram_gate : Energy.Graph.GramDomination.check matrix gram = true := by native_decide
 
 private theorem basis_dot (k : Coordinate) (u : Coordinate → ℝ) :
-    Energy.JointQuadraticForm.dot (basis k) u = u k := by
-  unfold Energy.JointQuadraticForm.dot basis
+    Energy.Graph.JointQuadraticForm.dot (basis k) u = u k := by
+  unfold Energy.Graph.JointQuadraticForm.dot basis
   rw [Finset.sum_eq_single k]
   · simp
   · intro j _ hj
@@ -73,8 +74,8 @@ private theorem basis_dot (k : Coordinate) (u : Coordinate → ℝ) :
   · simp
 
 private theorem difference_dot (k h : Coordinate) (u : Coordinate → ℝ) :
-    Energy.JointQuadraticForm.dot (difference k h) u = u k-u h := by
-  simp only [Energy.JointQuadraticForm.dot,difference,Rat.cast_sub,sub_mul,Finset.sum_sub_distrib]
+    Energy.Graph.JointQuadraticForm.dot (difference k h) u = u k-u h := by
+  simp only [Energy.Graph.JointQuadraticForm.dot,difference,Rat.cast_sub,sub_mul,Finset.sum_sub_distrib]
   exact congrArg₂ (·-·) (basis_dot k u) (basis_dot h u)
 
 noncomputable def packedPoint (u : Coordinate → ℝ) (i : Site) : Point :=
@@ -126,18 +127,18 @@ of each signed owner/anchor edge, including the seam. -/
 theorem signed_budget (z o : Index → Point) :
     ∑ i, (cross (z i) (z (i+1))/2 + sqDist (z i) (z (i+1))/5) ≤
     (rodPrice : ℝ) * ∑ i, (sqDist (z i) (o i) + sqDist (z i) (o (i+1))) +
-    (areaPrice : ℝ) * CircleAnchorArea.area (fun i : Index => i+1) o +
+    (areaPrice : ℝ) * Energy.Analytic.CircleAnchorArea.area (fun i : Index => i+1) o +
     (unitPrice : ℝ) * ∑ i, sqNorm (z i) := by
   let u := packedCoordinates z o
   have hz (i : Index) : packedPoint u (anchor i) = z i :=
     (packedCoordinates_eval z o (anchor i)).trans (Fin.addCases_left i)
   have ho (i : Index) : packedPoint u (owner i) = o i :=
     (packedCoordinates_eval z o (owner i)).trans (Fin.addCases_right i)
-  have hp : 0 ≤ qEval matrix u := GramDomination.check_sound matrix gram gram_gate u
+  have hp : 0 ≤ qEval matrix u := Energy.Graph.GramDomination.check_sound matrix gram gram_gate u
   rw [show qEval matrix u = ∑ k, qEval (localForm k) u from eval_sum localForm u] at hp
   simp only [localForm_eval, ho, hz, Finset.sum_sub_distrib, Finset.sum_add_distrib,
     ← Finset.mul_sum, ← Finset.sum_div] at hp
-  simp only [CircleAnchorArea.area, Finset.sum_add_distrib, ← Finset.sum_div]
+  simp only [Energy.Analytic.CircleAnchorArea.area, Finset.sum_add_distrib, ← Finset.sum_div]
   norm_num [rodPrice,areaPrice,unitPrice] at hp ⊢
   linarith only [hp]
 
@@ -145,7 +146,7 @@ theorem signed_budget_of_count {n : ℕ} (hn : n=14) (step : Fin n → Fin n)
     (hstep : ∀ i, (step i).val = (i.val+1)%n) (z o : Fin n → Point) :
     ∑ i, (cross (z i) (z (step i))/2 + sqDist (z i) (z (step i))/5) ≤
     (rodPrice : ℝ) * ∑ i, (sqDist (z i) (o i) + sqDist (z i) (o (step i))) +
-    (areaPrice : ℝ) * CircleAnchorArea.area step o +
+    (areaPrice : ℝ) * Energy.Analytic.CircleAnchorArea.area step o +
     (unitPrice : ℝ) * ∑ i, sqNorm (z i) := by
   subst n
   have he : step = (fun i : Index => i+1) := funext (fun i => Fin.ext (hstep i))
@@ -220,21 +221,21 @@ def chordCost (q : Array Int) : ℚ :=
   (∑ k : Index, ((price q (2*k.val) + price q (2*k.val+1))*radiusSq + price q (28+k.val))) +
   price q 42*(34*faceCap) + price q 43*(4*radiusSq)
 
-def chordGram (q : Array Int) : GramDomination.Certificate 56 56 :=
-  let s := RationalLDL.final (chordMatrix q)
+def chordGram (q : Array Int) : Energy.Graph.GramDomination.Certificate 56 56 :=
+  let s := Exact.Matrix.RationalLDL.final (chordMatrix q)
   ⟨fun k i => s.lower i k,s.pivots⟩
 
 def chordCheck (q : Array Int) : Bool :=
   decide (q.size=44 ∧ (∀ k : Index, 0 ≤ price q (2*k.val) ∧ 0 ≤ price q (2*k.val+1)) ∧
     0 ≤ price q 42 ∧ 0 ≤ price q 43 ∧ chordCost q < 359/100) &&
-    GramDomination.check (chordMatrix q) (chordGram q)
+    Energy.Graph.GramDomination.check (chordMatrix q) (chordGram q)
 
 /-- A single original edge from owner zero to owner two is incompatible
 with the whole fourteen-owner boundary. All costs use the same original points. -/
 theorem chordCheck_sound (q : Array Int) (h : chordCheck q = true) (z o : Index → Point)
     (hu : ∀ k, sqNorm (z k)=1)
     (hr : ∀ k, sqDist (z k) (o k) ≤ (radiusSq : ℝ) ∧ sqDist (z k) (o (k+1)) ≤ (radiusSq : ℝ))
-    (ha : CircleAnchorArea.area (fun k : Index => k+1) o ≤ 34*(faceCap : ℝ))
+    (ha : Energy.Analytic.CircleAnchorArea.area (fun k : Index => k+1) o ≤ 34*(faceCap : ℝ))
     (hs : (359/100 : ℝ) < ∑ i, (cross (z i) (z (i+1))/2 + sqDist (z i) (z (i+1))/5))
     (hc : sqDist (o 0) (o 2) ≤ 4*(radiusSq : ℝ)) : False := by
   have hboth := Bool.and_eq_true_iff.mp h
@@ -251,7 +252,7 @@ theorem chordCheck_sound (q : Array Int) (h : chordCheck q = true) (z o : Index 
   have ho (i : Index) : packedPoint u (owner i) = o i :=
     (packedCoordinates_eval z o (owner i)).trans (Fin.addCases_right i)
   have hp : 0 ≤ qEval (chordMatrix q) u :=
-    GramDomination.check_sound (chordMatrix q) (chordGram q) hboth.2 u
+    Energy.Graph.GramDomination.check_sound (chordMatrix q) (chordGram q) hboth.2 u
   have bound : (∑ i : Index, ((price q (2*i.val) : ℝ)*sqDist (z i) (o i) +
       (price q (2*i.val+1) : ℝ)*sqDist (z i) (o (i+1)) + (price q (28+i.val) : ℝ))) ≤
       ∑ i : Index, (((price q (2*i.val) : ℝ)+(price q (2*i.val+1) : ℝ))*(radiusSq : ℝ) +
@@ -271,7 +272,7 @@ theorem chordCheck_sound (q : Array Int) (h : chordCheck q = true) (z o : Index 
   rw [hm] at hp
   simp only [chordTerm_eval, ho, hz, hu, mul_one] at hp
   simp only [chordCost,Rat.cast_add,Rat.cast_sum,Rat.cast_mul,Rat.cast_ofNat] at hcost
-  simp only [CircleAnchorArea.area] at hA
+  simp only [Energy.Analytic.CircleAnchorArea.area] at hA
   simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.mul_sum,
     div_eq_mul_inv,← Finset.sum_mul] at hp bound hs hcost hA
   linarith only [hp,bound,hs,hcost,hA,hC]
@@ -332,7 +333,7 @@ theorem chord_excludes_at {n : ℕ} (hn : n=14) (step : Fin n → Fin n)
     (hstep : ∀ i, (step i).val = (i.val+1)%n) (q : Array Int) (hq : chordCheck q = true)
     (z o : Fin n → Point) (hu : ∀ k, sqNorm (z k)=1)
     (hr : ∀ k, sqDist (z k) (o k) ≤ (radiusSq : ℝ) ∧ sqDist (z k) (o (step k)) ≤ (radiusSq : ℝ))
-    (ha : CircleAnchorArea.area step o ≤ 34*(faceCap : ℝ))
+    (ha : Energy.Analytic.CircleAnchorArea.area step o ≤ 34*(faceCap : ℝ))
     (hs : (359/100 : ℝ) < ∑ i, (cross (z i) (z (step i))/2 + sqDist (z i) (z (step i))/5))
     (k : Fin n) (hc : sqDist (o k) (o (step (step k))) ≤ 4*(radiusSq : ℝ)) : False := by
   subst n
@@ -349,7 +350,7 @@ theorem chord_excludes_at {n : ℕ} (hn : n=14) (step : Fin n → Fin n)
   · intro j
     rw [hnext]
     exact hr (R j)
-  · dsimp only [CircleAnchorArea.area]
+  · dsimp only [Energy.Analytic.CircleAnchorArea.area]
     simp_rw [hnext]
     rw [perm (fun j => cross (o j) (o (j+1)))]
     exact ha
@@ -359,4 +360,4 @@ theorem chord_excludes_at {n : ℕ} (hn : n=14) (step : Fin n → Fin n)
   · have h2 : (2:Index) = 1+1 := by decide
     simpa [R,h2,add_assoc] using hc
 
-end DiskCovering.N25.Classification.B14Budget
+end DiskCovering.N25.Lower.Classification.B14Budget

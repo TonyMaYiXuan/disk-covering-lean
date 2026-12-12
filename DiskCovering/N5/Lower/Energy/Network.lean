@@ -9,7 +9,8 @@ import Mathlib.Tactic
 point. Eliminating their centers and the middle point leaves an energy on
 five boundary joins. The two short ear chords contribute their own weights. -/
 
-namespace DiskCovering.N5.Network
+namespace DiskCovering.N5.Lower.Energy.Network
+open Geometry.Basic (vadd vsmul vsub)
 
 open scoped BigOperators
 
@@ -224,4 +225,4 @@ theorem centered_differences (S : Stress) (hS : positive S) (p v : Fin 5 → Poi
   ring
 
 end
-end DiskCovering.N5.Network
+end DiskCovering.N5.Lower.Energy.Network

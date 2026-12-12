@@ -17,9 +17,12 @@ one or two active owners admits a forbidden displacement along its level
 line; hence the selected minimizer supplies an actual three-owner face.
 -/
 
-namespace DiskCovering.N20.Classification.OriginFace
+namespace DiskCovering.N20.Lower.Classification.OriginFace
+open Geometry.Basic (InTriangle PerturbationCurve PreparedCover PreparedRadialCover cross disk_contains_barycentric dot dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm sqNorm_nonneg sqNorm_pos unitDisk_iff vadd vsmul vsub)
+open Geometry.Rod (orient orient_cyclic triangle_of_halfplanes)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -206,7 +209,7 @@ theorem exists_small_step {m : ℕ} (c : Fin m → Point) (x p d : Point)
     refine ⟨by simpa [move,vadd,vsmul] using hp, ?_⟩
     intro i hi
     simpa [move,vadd,vsmul] using lt_of_le_of_ne (power_le c x p i) hi
-  obtain ⟨t,ht,_ht1,htU⟩ := CircleArcConvexity.exists_right_mem_open hU h0 (by norm_num : (0 : ℝ)<1)
+  obtain ⟨t,ht,_ht1,htU⟩ := Geometry.Circle.CircleArcConvexity.exists_right_mem_open hU h0 (by norm_num : (0 : ℝ)<1)
   exact ⟨t,ht,(unitDisk_iff _).mpr htU.1.le,htU.2⟩
 
 theorem no_descent {m : ℕ} (c : Fin m → Point) (x p : Point)
@@ -430,9 +433,9 @@ theorem nearby_actual_face {budget : ℕ} {ρ : ℝ} (C : PreparedCover budget �
       (f.labels.injective.ne (by decide : (0 : Fin 3)≠2))
     have he : orient (vsub (C.center (f.labels 0)) x) (vsub (C.center (f.labels 1)) x)
         (vsub (C.center (f.labels 2)) x) =
-          PerturbationCurve.orientation (C.center (f.labels 0))
+          Geometry.Basic.PerturbationCurve.orientation (C.center (f.labels 0))
             (C.center (f.labels 1)) (C.center (f.labels 2)) := by
-      dsimp [orient,PerturbationCurve.orientation,cross,vsub]; ring
+      dsimp [orient,Geometry.Basic.PerturbationCurve.orientation,cross,vsub]; ring
     rwa [he]
   · intro d hnegative
     apply no_descent C.center x p hp hbase hmin d
@@ -486,7 +489,7 @@ theorem containing_face_all_inner {budget : ℕ} {ρ : ℝ} (C : PreparedCover b
     rw [hx0] at h₂
     linarith
   obtain ⟨q,hq,hcell⟩ : ∃ q, sqNorm q = 1 ∧ VoronoiCell C.center i q := by
-    simpa only [PreparedCover.boundaryOwners,unitBoundaryCells,Finset.mem_filter,
+    simpa only [Geometry.Basic.PreparedCover.boundaryOwners,unitBoundaryCells,Finset.mem_filter,
       Finset.mem_univ,true_and] using hboundary
   have hqi : length (vsub q (C.center i)) ≤ ρ :=
     length_le_of_sq_le C.cover.1 (cell_distance_le C.cover hcell)
@@ -508,4 +511,4 @@ theorem exists_origin_inner_face {budget : ℕ} {ρ : ℝ} (C : PreparedRadialCo
   linarith
 
 end
-end DiskCovering.N20.Classification.OriginFace
+end DiskCovering.N20.Lower.Classification.OriginFace

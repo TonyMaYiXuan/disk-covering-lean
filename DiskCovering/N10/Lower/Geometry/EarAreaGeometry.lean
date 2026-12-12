@@ -15,9 +15,10 @@ used. The signed chain identity below is the complete local cancellation
 needed to recover pi from the boundary half-arcs.
 -/
 
-namespace DiskCovering.EarAreaGeometry
+namespace DiskCovering.N10.Lower.Geometry.EarAreaGeometry
+open DiskCovering.Geometry.Basic (cross dot sqNorm vadd vsmul vsub)
 
-open WheelTriangleGeometry
+open DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 noncomputable section
 
 theorem sqDist_reverse (p q : Point) : sqDist p q = sqDist q p := by
@@ -54,15 +55,15 @@ theorem abs_signedTriangleArea (c p q : Point) :
 
 /-- A zero-gap five-point chain is exactly two signed triangles. -/
 theorem zero_gap_polygon_identity (R c p d : Point) :
-    PentagonArea.signedArea R c p d R =
+    DiskCovering.Geometry.Basic.PentagonArea.signedArea R c p d R =
       signedTriangleArea c p R + signedTriangleArea d R p := by
-  unfold PentagonArea.signedArea signedTriangleArea vsub cross
+  unfold DiskCovering.Geometry.Basic.PentagonArea.signedArea signedTriangleArea vsub cross
   ring
 
 theorem zero_gap_polygon_le {R c p d : Point} {r : ℝ}
     (hp : sqDist p c ≤ r ^ 2) (hR : sqDist R c ≤ r ^ 2)
     (hpd : sqDist p d ≤ r ^ 2) (hRd : sqDist R d ≤ r ^ 2) :
-    |PentagonArea.signedArea R c p d R| ≤ r ^ 2 := by
+    |DiskCovering.Geometry.Basic.PentagonArea.signedArea R c p d R| ≤ r ^ 2 := by
   rw [zero_gap_polygon_identity]
   have ha := abs_add_le (signedTriangleArea c p R) (signedTriangleArea d R p)
   rw [abs_signedTriangleArea, abs_signedTriangleArea] at ha
@@ -103,7 +104,7 @@ theorem arcContribution_le_arcArea {e c L R : Point} {r u : ℝ}
     (he : sqNorm e = 1) (hs : 0 ≤ Real.sin u)
     (hL : L = arcPlus e u) (hR : R = arcMinus e u)
     (hp : sqDist L c ≤ r ^ 2) (hm : sqDist R c ≤ r ^ 2) :
-    WheelTriangleGeometry.arcContribution e u c ≤ DirectArcArea.arcArea r u := by
+    DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution e u c ≤ DiskCovering.Geometry.Wheel.DirectArcArea.arcArea r u := by
   have hLframe : frame e L = (Real.cos u, Real.sin u) := by
     rw [hL, frame_arcPlus he]
   have hRframe : frame e R = (Real.cos u, -Real.sin u) := by
@@ -114,24 +115,24 @@ theorem arcContribution_le_arcArea {e c L R : Point} {r u : ℝ}
   have hm' : sqDist (Real.cos u, -Real.sin u) (frame e c) ≤ r ^ 2 := by
     rw [← hRframe, frame_sqDist he]
     exact hm
-  exact DirectArcArea.arcContribution_le hs hp' hm'
+  exact DiskCovering.Geometry.Wheel.DirectArcArea.arcContribution_le hs hp' hm'
 
 theorem own_arc_cross_identity {e c L R : Point} {u : ℝ}
     (hL : L = arcPlus e u) (hR : R = arcMinus e u) :
-    WheelTriangleGeometry.arcContribution e u c =
+    DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution e u c =
       u + (cross c R - cross c L) / 2 := by
   rw [hL, hR]
-  unfold WheelTriangleGeometry.arcContribution arcPlus arcMinus
+  unfold DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution arcPlus arcMinus
     vadd vsub vsmul quarterTurn dot cross
   ring
 
 theorem gap_arc_cross_identity {f R L : Point} {v : ℝ}
     (hf : sqNorm f = 1) (hR : R = arcPlus f v) (hL : L = arcMinus f v) :
-    WheelArcCalculus.segment v + cross L R / 2 = v := by
+    DiskCovering.Geometry.Wheel.WheelArcCalculus.segment v + cross L R / 2 = v := by
   rw [hR, hL]
   calc
     _ = v + Real.sin v * Real.cos v * (sqNorm f - 1) := by
-      unfold WheelArcCalculus.segment arcPlus arcMinus
+      unfold DiskCovering.Geometry.Wheel.WheelArcCalculus.segment arcPlus arcMinus
         vadd vsub vsmul quarterTurn cross sqNorm
       ring
     _ = v := by rw [hf]; ring
@@ -140,10 +141,10 @@ theorem gap_arc_cross_identity {f R L : Point} {v : ℝ}
 explicit. This identity is valid for self-intersecting or degenerate chains. -/
 theorem straight_chain_identity (o p p' c d R L : Point) :
     -signedTriangleArea o p p' + signedTriangleArea d p p' +
-      PentagonArea.signedArea R c p d L =
+      DiskCovering.Geometry.Basic.PentagonArea.signedArea R c p d L =
     (cross o p' - cross o p + cross c p - cross d p' +
       cross R c + cross d L + cross L R) / 2 := by
-  unfold signedTriangleArea PentagonArea.signedArea cross vsub
+  unfold signedTriangleArea DiskCovering.Geometry.Basic.PentagonArea.signedArea cross vsub
   ring
 
 /-- One signed chain cell. All residual cross products have a cyclic
@@ -152,8 +153,8 @@ theorem signed_chain_identity {o p p' c d L R L' e f : Point} {u v : ℝ}
     (hL : L = arcPlus e u) (hR : R = arcMinus e u)
     (hf : sqNorm f = 1) (hRgap : R = arcPlus f v) (hLgap : L' = arcMinus f v) :
     -signedTriangleArea o p p' + signedTriangleArea d p p' +
-      PentagonArea.signedArea R c p d L' +
-      WheelTriangleGeometry.arcContribution e u c + WheelArcCalculus.segment v =
+      DiskCovering.Geometry.Basic.PentagonArea.signedArea R c p d L' +
+      DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution e u c + DiskCovering.Geometry.Wheel.WheelArcCalculus.segment v =
     u + v + (cross o p' - cross o p + cross c p - cross d p' +
       cross d L' - cross c L) / 2 := by
   rw [straight_chain_identity, own_arc_cross_identity hL hR]
@@ -163,4 +164,4 @@ theorem signed_chain_identity {o p p' c d L R L' e f : Point} {u v : ℝ}
   linarith
 
 end
-end DiskCovering.EarAreaGeometry
+end DiskCovering.N10.Lower.Geometry.EarAreaGeometry

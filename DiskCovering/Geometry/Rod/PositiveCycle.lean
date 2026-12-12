@@ -5,7 +5,9 @@ public import DiskCovering.Geometry.Rod.AngularHolonomy
 
 @[expose] public section
 
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open FiniteComplex.FiniteDirectedCycles (Balanced SimpleCycle balanced_sdiff exists_simpleCycle)
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -33,7 +35,7 @@ theorem exists_positive_weight_cycle {V : Type*} [Fintype V] [DecidableEq V]
         w (c.vertex i) (c.vertex (finRotate c.length i))
     · exact ⟨c, hc⟩
     · have hnonpos : (∑ e ∈ c.edges, w e.1 e.2) ≤ 0 := by
-        rw [SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
+        rw [FiniteComplex.FiniteDirectedCycles.SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
         exact le_of_not_gt hc
       have hsum' : 0 < ∑ e ∈ E \ c.edges, w e.1 e.2 := by
         rw [Finset.sum_sdiff_eq_sub c.edges_subset]
@@ -45,11 +47,12 @@ theorem exists_positive_weight_cycle {V : Type*} [Fintype V] [DecidableEq V]
         fun i => (Finset.mem_sdiff.mp (c'.edge_mem i)).1⟩, hc'⟩
 
 end
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.Rod.FiniteDirectedCycles
 
-namespace DiskCovering.PositiveCycle
+namespace DiskCovering.Geometry.Rod.PositiveCycle
+open DiskCovering.Geometry.Basic (cross length)
 
-open VectorAngle AngularHolonomy FiniteDirectedCycles
+open Basic.VectorAngle DiskCovering.Geometry.Rod.AngularHolonomy FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -90,4 +93,4 @@ theorem angle_sum_ge_two_pi {k : ℕ} (hk : 0 < k) (u : ℕ → Point) (hclose :
   rwa [hsum] at hle
 
 end
-end DiskCovering.PositiveCycle
+end DiskCovering.Geometry.Rod.PositiveCycle

@@ -5,8 +5,9 @@ public import DiskCovering.N26.Lower.B16.K9.WindingDecode
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineLinked
-open B16Nine B16Nine.WindingLinear Classification Classification.ActualCentral
+namespace DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear DiskCovering.N26.Lower.Classification Classification.ActualCentral
 open scoped BigOperators
 
 abbrev T := Fin 35
@@ -40,10 +41,10 @@ theorem total_real (l : List Coeff) (x : T → ℝ) :
 theorem mapped (m : V → T) (e : Lin) (x : T → ℝ) :
     value (mapVars m e) x=e.value (fun i => x (m i)) := by
   induction e with
-  | zero => simp [mapVars,zero,value,Lin.value]
+  | zero => simp [mapVars,zero,value,DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.Lin.value]
   | variableAt j => exact unit_real _ _
-  | plus a b ha hb => simp only [mapVars,add_real,ha,hb,Lin.value]
-  | scale w a ha => simp only [mapVars,mul_real,ha,Lin.value]
+  | plus a b ha hb => simp only [mapVars,add_real,ha,hb,DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.Lin.value]
+  | scale w a ha => simp only [mapVars,mul_real,ha,DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.Lin.value]
 
 def hh (j : Nat) : T := ⟨j%18,by omega⟩
 def aa (j : Nat) : T := ⟨18+j%16,by omega⟩
@@ -79,7 +80,7 @@ def Constraint.form (w : List Nat) (r : Role) : Constraint → Coeff
   | .mid i k neg =>
     let a := mark w (i.val+1)
     add (mul (sg neg) (displacement (2*i.val+1) a))
-      (mul ((1-sg neg+(SupportTangents.linesD k).price)/2) (unit (aa a)))
+      (mul ((1-sg neg+(Classification.SupportTangents.linesD k).price)/2) (unit (aa a)))
 
 def Constraint.found (src : Nat) : Constraint → Bool
   | .localRow d => d.usedFaces src
@@ -90,7 +91,7 @@ def Constraint.cost (r : Role) : Constraint → ℚ
   | .turnTotal neg | .arcTotal neg => sg neg
   | .shell _ _ _ => sc
   | .witness _ _ _ => wc
-  | .mid _ k _ => SupportTangents.arcCap/2+(SupportTangents.linesD k).intercept/2
+  | .mid _ k _ => Classification.SupportTangents.arcCap/2+(Classification.SupportTangents.linesD k).intercept/2
 
 structure Entry where
   word : List Nat
@@ -101,9 +102,9 @@ def Entry.vector (e : Entry) := total (e.rows.map fun (c,p) => mul ((p:ℚ)/1000
 def Entry.cost (e : Entry) := (e.rows.map fun (c,p) => ((p:ℚ)/1000000)*c.cost e.role).sum
 
 def error (i : T) (d : ℚ) :=
-  if i.val<18 then |d|/12 else if i.val<34 then max 0 d*SupportTangents.arcCap else |d|/8
+  if i.val<18 then |d|/12 else if i.val<34 then max 0 d*Classification.SupportTangents.arcCap else |d|/8
 
 def Entry.checked (e : Entry) := e.rows.all (fun q => q.1.ok e.word e.role) &&
   decide (e.cost+∑i,error i (halfSum 18 i-e.vector i)<1)
 
-end DiskCovering.N26.Residual.B16NineLinked
+end DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked

@@ -1,5 +1,6 @@
 module
 
+public import DiskCovering.N24.Lower.Exact.SortedArraySearch
 public import DiskCovering.N24.Lower.B15.Split.Data
 public import DiskCovering.N24.Lower.B15.Split.Angular
 public import DiskCovering.N24.Lower.B15.Circle.RadMinPayBridge
@@ -12,10 +13,10 @@ meta import DiskCovering.N24.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Split
-open Circle Energy RoundedSchur
-open DiskCovering.N24.NativeKernel
-open DiskCovering.N24.B15.Circle.RadMinPayBridge
+namespace DiskCovering.N24.Lower.B15.Split
+open DiskCovering.N24.Lower.B15.Circle DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur
+open DiskCovering.N24.Lower.NativeKernel
+open Circle.RadMinPayBridge
 open scoped BigOperators
 
 abbrev PriceID := Fin 18
@@ -34,15 +35,15 @@ def conductance (m : PriceID) (p : Pair) : ℚ := (stiff m p:ℚ)/massScale
 private def netCheck (m : PriceID) :=
   match runIndices order (net (rod 35) (mass m)) with
   | none => false
-  | some W => decide (∀ i j : Circle.V,W i j=net portPair (stiff m) i j)
+  | some W => decide (∀ i j : DiskCovering.N24.Lower.B15.Circle.V,W i j=net portPair (stiff m) i j)
 
 private theorem networks_ok : ∀ m : PriceID,netCheck m=true ∧ WellFormed (net (rod 35) (mass m)) ∧
     ∑ e,mass m e≤massScale := by native_decide
 
 def digits : ℕ := 10001^8
 def reference (l : ℕ) (v : Index) : Vector ℚ 8 :=
-  let key:=l*792+RadiusPrice.rank v
-  match seedWords.binSearch (Int.ofNat (key*digits)) (fun a b=>decide (a.toNat/digits<b.toNat/digits)) with
+  let key:=l*792+Circle.RadiusPrice.rank v
+  match DiskCovering.N24.Lower.Exact.SortedArraySearch.search seedWords (Int.ofNat (key*digits)) (fun a b=>decide (a.toNat/digits<b.toNat/digits)) with
   | none => Vector.replicate 8 (23/10)
   | some w => Vector.ofFn fun i : Port =>
     let digit : Nat := (w.toNat % digits / 10001 ^ i.val) % 10001
@@ -59,7 +60,7 @@ def evalRow (l : ℕ) (w : Vector ℚ 28) (A : Vector (Vector (ℚ×ℚ) 8) 28) 
       (baseCos p) (List.ofFn v) 0))
   let s:=reference l v
   decide (0≤price (priceID l) ∧ (∀ i : Port, 2≤s[i.val] ∧ s[i.val]≤3) ∧
-    1+1/100000 ≤ RadiusPrice.Tangent.score (fun p=>w[p.val]) (fun p=>co[p.val])
+    1+1/100000 ≤ Circle.RadiusPrice.Tangent.score (fun p=>w[p.val]) (fun p=>co[p.val])
       (price (priceID l)) 8 (fun i=>s[i.val]))
 
 def leafCheck (l : ℕ) (V : Cell) :=
@@ -202,8 +203,8 @@ private theorem upRat_coeffScale_eq (q : ℚ) :
 private theorem splitReference_eq (l : ℕ) (a b c d e : Port) (j : Port) :
     (splitReference seedWords l a.val b.val c.val d.val e.val).getD j.val 0 =
       (reference l (tuple a b c d e))[j.val] := by
-  have hrk : rank5 a.val b.val c.val d.val e.val = RadiusPrice.rank (tuple a b c d e) := by
-    unfold RadiusPrice.rank
+  have hrk : rank5 a.val b.val c.val d.val e.val = Circle.RadiusPrice.rank (tuple a b c d e) := by
+    unfold Circle.RadiusPrice.rank
     rw [rank5_eq, Fin.sum_univ_five]
     simp only [tuple, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
       Fin.val_zero, Fin.val_one, Fin.val_two, Nat.add_zero]
@@ -214,7 +215,7 @@ private theorem splitReference_eq (l : ℕ) (a b c d e : Port) (j : Port) :
   rw [hrk, splitSeedBinSearch_eq_binSearch seedWords _ hstrict seedWords_size_lt]
   have hdig : splitDigits = digits := rfl
   rw [hdig]
-  cases seedWords.binSearch (Int.ofNat ((l * 792 + RadiusPrice.rank (tuple a b c d e)) * digits))
+  cases DiskCovering.N24.Lower.Exact.SortedArraySearch.search seedWords (Int.ofNat ((l * 792 + Circle.RadiusPrice.rank (tuple a b c d e)) * digits))
       (fun a b => decide (a.toNat / digits < b.toNat / digits)) with
   | none =>
       dsimp only
@@ -269,8 +270,8 @@ private theorem splitSlope_eq (wArr coArr sArr : Array Rat) (wF coF : Pair → �
     (hco : ∀ p : Pair, coArr.getD p.val 0 = coF p)
     (hs : ∀ j : Port, sArr.getD j.val 0 = sF j)
     (i : Port) :
-    splitSlope splitPairEnds wArr coArr sArr i.val = RadiusPrice.Tangent.slope wF coF sF i := by
-  unfold splitSlope RadiusPrice.Tangent.slope
+    splitSlope splitPairEnds wArr coArr sArr i.val = Circle.RadiusPrice.Tangent.slope wF coF sF i := by
+  unfold splitSlope Circle.RadiusPrice.Tangent.slope
   rw [splitSlope_go_eq wArr coArr sArr wF coF sF hw hco hs i 28 (le_refl _) 0]
   simp
 
@@ -301,8 +302,8 @@ private theorem splitLoss_go_eq (wArr coArr : Array Rat) (wF coF : Pair → ℚ)
 private theorem splitLoss_eq (wArr coArr : Array Rat) (wF coF : Pair → ℚ)
     (hw : ∀ p : Pair, wArr.getD p.val 0 = wF p)
     (hco : ∀ p : Pair, coArr.getD p.val 0 = coF p) :
-    splitLoss wArr coArr = RadiusPrice.Tangent.loss wF coF := by
-  unfold splitLoss RadiusPrice.Tangent.loss
+    splitLoss wArr coArr = Circle.RadiusPrice.Tangent.loss wF coF := by
+  unfold splitLoss Circle.RadiusPrice.Tangent.loss
   rw [splitLoss_go_eq wArr coArr wF coF hw hco 28 (le_refl _) 0]
   simp
 
@@ -312,11 +313,11 @@ private theorem splitScore_go_eq (wArr coArr sArr : Array Rat) (wF coF : Pair �
     (hco : ∀ p : Pair, coArr.getD p.val 0 = coF p)
     (hs : ∀ j : Port, sArr.getD j.val 0 = sF j) :
     ∀ r ≤ 8, ∀ acc : ℚ,
-      splitScore.go loTable hiTable splitPairEnds wArr coArr sArr costPrice (RadiusPrice.Tangent.need 8) r acc =
+      splitScore.go loTable hiTable splitPairEnds wArr coArr sArr costPrice (Circle.RadiusPrice.Tangent.need 8) r acc =
         (acc + ∑ i : Port, if 8 - r ≤ i.val then
-          RadiusPrice.minPay costPrice (RadiusPrice.Tangent.slope wF coF sF i) -
-            RadiusPrice.Tangent.slope wF coF sF i * sF i
-        else 0) - RadiusPrice.Tangent.loss wF coF + costPrice * RadiusPrice.Tangent.need 8 := by
+          Circle.RadiusPrice.minPay costPrice (Circle.RadiusPrice.Tangent.slope wF coF sF i) -
+            Circle.RadiusPrice.Tangent.slope wF coF sF i * sF i
+        else 0) - Circle.RadiusPrice.Tangent.loss wF coF + costPrice * Circle.RadiusPrice.Tangent.need 8 := by
   intro r hr
   induction r with
   | zero =>
@@ -331,7 +332,7 @@ private theorem splitScore_go_eq (wArr coArr sArr : Array Rat) (wF coF : Pair �
       rw [ih (by omega), sum_fin_tail_step _ hr]
       let i0 : Port := ⟨8 - (r + 1), by omega⟩
       have hsl : splitSlope splitPairEnds wArr coArr sArr (8 - (r + 1)) =
-          RadiusPrice.Tangent.slope wF coF sF i0 :=
+          Circle.RadiusPrice.Tangent.slope wF coF sF i0 :=
         splitSlope_eq wArr coArr sArr wF coF sF hw hco hs i0
       have hs0 : sArr.getD (8 - (r + 1)) 0 = sF i0 := hs i0
       rw [hsl, radMinPay_eq, hs0]
@@ -342,9 +343,9 @@ private theorem splitScore_eq (wArr coArr sArr : Array Rat) (wF coF : Pair → �
     (hw : ∀ p : Pair, wArr.getD p.val 0 = wF p)
     (hco : ∀ p : Pair, coArr.getD p.val 0 = coF p)
     (hs : ∀ j : Port, sArr.getD j.val 0 = sF j) :
-    splitScore loTable hiTable splitPairEnds wArr coArr sArr costPrice (RadiusPrice.Tangent.need 8) =
-      RadiusPrice.Tangent.score wF coF costPrice 8 sF := by
-  unfold splitScore RadiusPrice.Tangent.score
+    splitScore loTable hiTable splitPairEnds wArr coArr sArr costPrice (Circle.RadiusPrice.Tangent.need 8) =
+      Circle.RadiusPrice.Tangent.score wF coF costPrice 8 sF := by
+  unfold splitScore Circle.RadiusPrice.Tangent.score
   rw [splitScore_go_eq wArr coArr sArr wF coF sF costPrice hw hco hs 8 (le_refl _) 0]
   simp
 
@@ -380,7 +381,7 @@ private theorem splitEvalRow_sound (l : ℕ)
     (hA : ∀ (p : Pair) (i : Port), (AArr.getD p.val #[]).getD i.val (0, 0) = AVec[p.val][i.val])
     (a b c d e : Port)
     (h : splitEvalRow loTable hiTable splitPairEnds splitBaseCosTable seedWords
-      (Int.ofNat (2 * coeffScale)) (RadiusPrice.Tangent.need 8) l (price (priceID l))
+      (Int.ofNat (2 * coeffScale)) (Circle.RadiusPrice.Tangent.need 8) l (price (priceID l))
       wArr AArr a.val b.val c.val d.val e.val = true) :
     evalRow l wVec AVec (tuple a b c d e) = true := by
   unfold splitEvalRow at h
@@ -425,8 +426,8 @@ private theorem splitEvalRow_sound (l : ℕ)
     splitReference_eq l a b c d e
   have hsc : splitScore loTable hiTable splitPairEnds wArr coArr
       (splitReference seedWords l a.val b.val c.val d.val e.val) (price (priceID l))
-      (RadiusPrice.Tangent.need 8) =
-      RadiusPrice.Tangent.score (fun p => wVec[p.val]) (fun p => coVec[p.val])
+      (Circle.RadiusPrice.Tangent.need 8) =
+      Circle.RadiusPrice.Tangent.score (fun p => wVec[p.val]) (fun p => coVec[p.val])
         (price (priceID l)) 8 (fun i => (reference l v)[i.val]) :=
     splitScore_eq wArr coArr _ (fun p => wVec[p.val]) (fun p => coVec[p.val])
       (fun i => (reference l v)[i.val]) (price (priceID l)) hw hcoArr hsArr
@@ -450,7 +451,7 @@ private theorem splitLeafCheck_goE_sound (l : ℕ)
     (a b c d : Port) :
     ∀ r ≤ 8,
       splitLeafCheck.goE loTable hiTable splitPairEnds splitBaseCosTable seedWords
-        (Int.ofNat (2 * coeffScale)) (RadiusPrice.Tangent.need 8) l (price (priceID l))
+        (Int.ofNat (2 * coeffScale)) (Circle.RadiusPrice.Tangent.need 8) l (price (priceID l))
         wArr AArr a.val b.val c.val d.val r = true →
       ∀ e : Port, 8 - r ≤ e.val → d ≤ e → evalRow l wVec AVec (tuple a b c d e) = true := by
   intro r hr
@@ -478,7 +479,7 @@ private theorem splitLeafCheck_goD_sound (l : ℕ)
     (a b c : Port) :
     ∀ r ≤ 8,
       splitLeafCheck.goD loTable hiTable splitPairEnds splitBaseCosTable seedWords
-        (Int.ofNat (2 * coeffScale)) (RadiusPrice.Tangent.need 8) l (price (priceID l))
+        (Int.ofNat (2 * coeffScale)) (Circle.RadiusPrice.Tangent.need 8) l (price (priceID l))
         wArr AArr a.val b.val c.val r = true →
       ∀ d e : Port, 8 - r ≤ d.val → c ≤ d → d ≤ e → evalRow l wVec AVec (tuple a b c d e) = true := by
   intro r hr
@@ -507,7 +508,7 @@ private theorem splitLeafCheck_goC_sound (l : ℕ)
     (a b : Port) :
     ∀ r ≤ 8,
       splitLeafCheck.goC loTable hiTable splitPairEnds splitBaseCosTable seedWords
-        (Int.ofNat (2 * coeffScale)) (RadiusPrice.Tangent.need 8) l (price (priceID l))
+        (Int.ofNat (2 * coeffScale)) (Circle.RadiusPrice.Tangent.need 8) l (price (priceID l))
         wArr AArr a.val b.val r = true →
       ∀ c d e : Port, 8 - r ≤ c.val → b ≤ c → c ≤ d → d ≤ e →
         evalRow l wVec AVec (tuple a b c d e) = true := by
@@ -537,7 +538,7 @@ private theorem splitLeafCheck_goB_sound (l : ℕ)
     (a : Port) :
     ∀ r ≤ 8,
       splitLeafCheck.goB loTable hiTable splitPairEnds splitBaseCosTable seedWords
-        (Int.ofNat (2 * coeffScale)) (RadiusPrice.Tangent.need 8) l (price (priceID l))
+        (Int.ofNat (2 * coeffScale)) (Circle.RadiusPrice.Tangent.need 8) l (price (priceID l))
         wArr AArr a.val r = true →
       ∀ b c d e : Port, 8 - r ≤ b.val → a ≤ b → b ≤ c → c ≤ d → d ≤ e →
         evalRow l wVec AVec (tuple a b c d e) = true := by
@@ -566,7 +567,7 @@ private theorem splitLeafCheck_goA_sound (l : ℕ)
     (hA : ∀ (p : Pair) (i : Port), (AArr.getD p.val #[]).getD i.val (0, 0) = AVec[p.val][i.val]) :
     ∀ r ≤ 8,
       splitLeafCheck.goA loTable hiTable splitPairEnds splitBaseCosTable seedWords
-        (Int.ofNat (2 * coeffScale)) (RadiusPrice.Tangent.need 8) l (price (priceID l))
+        (Int.ofNat (2 * coeffScale)) (Circle.RadiusPrice.Tangent.need 8) l (price (priceID l))
         wArr AArr r = true →
       ∀ a b c d e : Port, 8 - r ≤ a.val → a ≤ b → b ≤ c → c ≤ d → d ≤ e →
         evalRow l wVec AVec (tuple a b c d e) = true := by
@@ -590,7 +591,7 @@ private theorem splitLeafCheck_sound (l : ℕ) (VArr : Array (Array Rat)) (V : C
     (h : splitLeafCheck loTable hiTable splitPairEnds splitInsideTable splitBaseCosTable
       netWords modelWords seedWords
       (Rat.ofInt (Int.ofNat massScale)) (Int.ofNat (2 * coeffScale))
-      (RadiusPrice.Tangent.need 8) l VArr = true) :
+      (Circle.RadiusPrice.Tangent.need 8) l VArr = true) :
     leafCheck l V = true := by
   unfold splitLeafCheck at h
   dsimp only at h
@@ -634,7 +635,7 @@ private theorem splitTestTree_sound (T : Tree) :
       splitTestTree loTable hiTable splitPairEnds splitInsideTable splitBaseCosTable
         netWords modelWords seedWords
         (Rat.ofInt (Int.ofNat massScale)) (Int.ofNat (2 * coeffScale))
-        (RadiusPrice.Tangent.need 8) (packTree T) VArr = true →
+        (Circle.RadiusPrice.Tangent.need 8) (packTree T) VArr = true →
       test leafCheck T V = true := by
   induction T with
   | leaf l =>
@@ -655,7 +656,7 @@ private theorem splitTestTree_native :
     splitTestTree loTable hiTable splitPairEnds splitInsideTable splitBaseCosTable
       netWords modelWords seedWords
       (Rat.ofInt (Int.ofNat massScale)) (Int.ofNat (2 * coeffScale))
-      (RadiusPrice.Tangent.need 8) (packTree Data.tree) splitRoot = true := by
+      (Circle.RadiusPrice.Tangent.need 8) (packTree Data.tree) splitRoot = true := by
   native_decide
 
 private theorem allCells : test leafCheck Data.tree root = true :=
@@ -666,8 +667,8 @@ theorem locate_actual (x : Port → ℝ) (hn : ∀ i,0≤x i) (hs : ∑ i,x i=1)
   obtain ⟨X⟩:=root_representation x hn hs
   exact locate leafCheck Data.tree root x X allCells
 
-theorem accepted {l : ℕ} {V : Cell} (ok : leafCheck l V=true) (v : Index) {z : Circle.V → Point}
-    (F : RadialFrame 8 z) : 1+1/100000 ≤ RadiusPrice.Tangent.quad (conductance (priceID l)) (rounded V v) F.r := by
+theorem accepted {l : ℕ} {V : Cell} (ok : leafCheck l V=true) (v : Index) {z : DiskCovering.N24.Lower.B15.Circle.V → Point}
+    (F : RadialFrame 8 z) : 1+1/100000 ≤ Circle.RadiusPrice.Tangent.quad (conductance (priceID l)) (rounded V v) F.r := by
   let w := Vector.ofFn (conductance (priceID l))
   let A : Vector (Vector (ℚ × ℚ) 8) 28 :=
     Vector.ofFn (fun p : Pair => Vector.ofFn (fun i : Port => (chance V p i false, chance V p i true)))
@@ -690,13 +691,13 @@ theorem accepted {l : ℕ} {V : Cell} (ok : leafCheck l V=true) (v : Index) {z :
   simp only [co] at passed
   obtain ⟨hp,hs,score⟩:=passed
   have hn (p : Pair) : (0:ℝ)≤conductance (priceID l) p := by unfold conductance; positivity
-  have h:=RadiusPrice.Tangent.accepted (conductance (priceID l)) (rounded V v) hn F
+  have h:=Circle.RadiusPrice.Tangent.accepted (conductance (priceID l)) (rounded V v) hn F
     (fun i=>(reference l (sorted v))[i.val]) hp hs score
   norm_num at h ⊢
   exact h
 
 noncomputable section
-theorem upper (m : PriceID) (z : Circle.V → Point) (hr : ∀ e,
+theorem upper (m : PriceID) (z : DiskCovering.N24.Lower.B15.Circle.V → Point) (hr : ∀ e,
     sqDist (z (rod 35 e).1) (z (rod 35 e).2)≤1) :
     ∑ p,(conductance m p:ℝ)*sqDist (z (anchor (pair p).1)) (z (anchor (pair p).2))≤1 := by
   obtain ⟨ck,wf,am⟩:=networks_ok m
@@ -718,4 +719,4 @@ end
 theorem rounded_ge (V : Cell) (v : Index) (p : Pair) : cosine V p v≤rounded V v p :=
   le_up _
 
-end DiskCovering.N24.B15.Split
+end DiskCovering.N24.Lower.B15.Split

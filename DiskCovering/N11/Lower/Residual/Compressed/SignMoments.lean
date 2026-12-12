@@ -8,7 +8,7 @@ public import DiskCovering.Energy.Simplex.QuarticSimplex
 /-! Only four two-position masks and sixteen four-position masks are needed.
 These tiny exact rational identities use ordinary kernel evaluation. There
 is no general binomial/permutation normalization theorem to formalize. -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 open scoped BigOperators
 
 def maskCount {d : ℕ} (mask : Fin d → Bool) : ℕ :=
@@ -64,10 +64,10 @@ theorem polar_signMoment {I : Type*} [Fintype I] {d : ℕ}
     (mask : Fin d → Bool) (z : I → ℝ) (t : Fin d → I)
     (R : ℝ) (coefficient : Fin (d+1) → ℝ)
     (hz : ∀ i, z (t i) = R*(if mask i then (-1 : ℝ) else 1)) :
-    QuarticSimplex.polar z coefficient t =
+    DiskCovering.Energy.Simplex.QuarticSimplex.polar z coefficient t =
       ∑ k : Fin (d+1), coefficient k*R^k.val*
         (signMoment d (maskCount mask) k.val : ℝ) := by
-  unfold QuarticSimplex.polar QuarticSimplex.monomial
+  unfold DiskCovering.Energy.Simplex.QuarticSimplex.polar DiskCovering.Energy.Simplex.QuarticSimplex.monomial
   simp_rw [hz, mul_ite]
   apply Finset.sum_congr rfl
   intro k hk
@@ -87,4 +87,4 @@ theorem negativeCount_eq_maskCount {B d : ℕ} (a b : Fin B)
   simp only [negativeCount, maskCount, decide_eq_true_eq]
 
 end
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

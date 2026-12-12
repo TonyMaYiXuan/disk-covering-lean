@@ -5,31 +5,35 @@ meta import DiskCovering.N24.Lower.B14.Footprint
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.Footprint
-open UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount VectorAngle
+namespace DiskCovering.N24.Lower.B14.Footprint
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.Basic.VectorAngle
 open scoped BigOperators Classical
 noncomputable section
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 
-private theorem check1 : InverseTrigUpper.asinCheck comparisonQ (24784/100000)=true := by native_decide
-private theorem check3 : InverseTrigUpper.asinCheck (3*comparisonQ) (82701/100000)=true := by native_decide
-private theorem check4 : InverseTrigUpper.asinCheck (4*comparisonQ) (1377/1000)=true := by native_decide
-private theorem check24 : InverseTrigUpper.asinCheck (24/25) (1288/1000)=true := by native_decide
+private theorem check1 : DiskCovering.Exact.Interval.InverseTrigUpper.asinCheck comparisonQ (24784/100000)=true := by native_decide
+private theorem check3 : DiskCovering.Exact.Interval.InverseTrigUpper.asinCheck (3*comparisonQ) (82701/100000)=true := by native_decide
+private theorem check4 : DiskCovering.Exact.Interval.InverseTrigUpper.asinCheck (4*comparisonQ) (1377/1000)=true := by native_decide
+private theorem check24 : DiskCovering.Exact.Interval.InverseTrigUpper.asinCheck (24/25) (1288/1000)=true := by native_decide
 
-theorem arc_cap (hR : R≤comparisonRadius) (i : Fin D.B) : D.arc i≤789/10000 := by
-  have cap := InverseTrigUpper.asin_sound check1 (D.rho_lt.le.trans hR)
+theorem arc_cap (hR : R≤comparisonRadius) (i : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i≤789/10000 := by
+  have cap := DiskCovering.Exact.Interval.InverseTrigUpper.asin_sound check1 (D.rho_lt.le.trans hR)
   have h := D.boundary.halfArc_le_arcsin D.normalizedCover D.rho_half i
-  change Real.pi*D.arc i≤_ at h
-  have div : D.arc i≤Real.arcsin D.rho/Real.pi := (le_div_iff₀ Real.pi_pos).mpr (by simpa only [mul_comm] using h)
+  change Real.pi*(Energy.Analytic.RadialStrictVoronoiCover.arc D) i≤_ at h
+  have div : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i≤Real.arcsin D.rho/Real.pi := (le_div_iff₀ Real.pi_pos).mpr (by simpa only [mul_comm] using h)
   have t : Real.arcsin D.rho/Real.pi≤789/10000 := (div_le_iff₀ Real.pi_pos).mpr (by
     norm_num at cap; linarith only [cap,Real.pi_gt_d20])
   exact div.trans t
 
 theorem center_pays (S : Finset (Fin D.B)) (v : Fin D.m)
-    (h : Covers D S (D.center v) (3*comparisonRadius)) : (∑ i∈S,D.arc i)≤26325/100000 := by
+    (h : Covers D S (D.center v) (3*comparisonRadius)) : (∑ i∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) i)≤26325/100000 := by
   have p := pays D (by norm_num [comparisonRadius,comparisonQ]) (by norm_num [comparisonRadius,comparisonQ]) h
-  have cap := InverseTrigUpper.asin_sound check3 (x:=3*comparisonRadius) (by norm_num [comparisonRadius])
+  have cap := DiskCovering.Exact.Interval.InverseTrigUpper.asin_sound check3 (x:=3*comparisonRadius) (by norm_num [comparisonRadius])
   apply p.trans ((div_le_iff₀ Real.pi_pos).mpr ?_)
   norm_num at cap
   linarith only [cap,Real.pi_gt_d20]
@@ -75,10 +79,10 @@ theorem witness_cover (hR : R≤comparisonRadius) {f : VoronoiFace D.center} {s 
   linarith only [tri,p,q,D.rho_lt.le.trans hR]
 
 theorem face_pays (hR : R≤comparisonRadius) {f : VoronoiFace D.center} {s : Finset (Fin D.B)}
-    (F : OnFace D f s) : (∑ i∈s,D.arc i)≤439/1000 := by
+    (F : OnFace D f s) : (∑ i∈s,(Energy.Analytic.RadialStrictVoronoiCover.arc D) i)≤439/1000 := by
   have b := pays D (by norm_num [comparisonRadius,comparisonQ]) (by norm_num [comparisonRadius,comparisonQ])
     (witness_cover D hR F)
-  have H := InverseTrigUpper.asin_sound check4 (x:=4*comparisonRadius) (by norm_num [comparisonRadius])
+  have H := DiskCovering.Exact.Interval.InverseTrigUpper.asin_sound check4 (x:=4*comparisonRadius) (by norm_num [comparisonRadius])
   apply b.trans ((div_le_iff₀ Real.pi_pos).mpr ?_)
   norm_num at H
   linarith only [H,Real.pi_gt_d20]
@@ -119,7 +123,7 @@ private theorem radial_shift {q p : Point} (hq : sqNorm q=1)
 
 theorem marked_pays (hR : R≤comparisonRadius) {f : VoronoiFace D.center} {s : Finset (Fin D.B)}
     (F : OnFace D f s) {j : Fin D.B} (mark : D.boundary.owner j∈f.val) :
-    (∑ i∈s,D.arc i)≤411/1000 := by
+    (∑ i∈s,(Energy.Analytic.RadialStrictVoronoiCover.arc D) i)≤411/1000 := by
   let p := D.witness f
   have far := boundary_center_far D.covering (D.boundary.owner_boundary j)
   have tri := length_vsub_triangle (D.center (D.boundary.owner j)) p (0,0)
@@ -130,16 +134,16 @@ theorem marked_pays (hR : R≤comparisonRadius) {f : VoronoiFace D.center} {s : 
     intro i hi t ht
     exact radial_shift (boundaryPoint_sqNorm t) d (witness_cover D hR F i hi t ht)
   have h := pays D (by norm_num) (by norm_num) cov
-  have H := InverseTrigUpper.asin_sound check24 (x:=24/25) (by norm_num)
+  have H := DiskCovering.Exact.Interval.InverseTrigUpper.asin_sound check24 (x:=24/25) (by norm_num)
   apply h.trans ((div_le_iff₀ Real.pi_pos).mpr ?_)
   norm_num at H; linarith only [H,Real.pi_gt_d20]
 
 private theorem resource (hR : R≤comparisonRadius) (hb : D.B=14) (s : Finset (Fin D.B)) :
-    1-(14-(s.card:ℝ))*(789/10000)≤∑ i∈s,D.arc i := by
-  have h := D.boundary.subset_arc_lower s (fun i _=>arc_cap D hR i)
+    1-(14-(s.card:ℝ))*(789/10000)≤∑ i∈s,(Energy.Analytic.RadialStrictVoronoiCover.arc D) i := by
+  have h := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) s (fun i _=>arc_cap D hR i)
   change 1-((D.B:ℝ)-(s.card:ℝ))*_≤_ at h
   have count : (D.B : ℝ) = 14 := by exact_mod_cast hb
-  simpa only [count, RadialStrictVoronoiCover.arc, RadialBoundaryCycle.BoundaryCycle.arcShare] using h
+  simpa only [count, Energy.Analytic.RadialStrictVoronoiCover.arc, Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare] using h
 
 theorem no_face_seven (hR : R≤comparisonRadius) (hb : D.B=14)
     {f : VoronoiFace D.center} {s : Finset (Fin D.B)} (F : OnFace D f s) : s.card≤6 := by
@@ -149,7 +153,7 @@ theorem no_face_seven (hR : R≤comparisonRadius) (hb : D.B=14)
 
 private theorem two_quotas (hR : R≤comparisonRadius) (hb : D.B=14)
     (s t : Finset (Fin D.B)) (dis : Disjoint s t) {p q : ℝ}
-    (a : (∑ i∈s,D.arc i)≤p) (b : (∑ i∈t,D.arc i)≤q) :
+    (a : (∑ i∈s,(Energy.Analytic.RadialStrictVoronoiCover.arc D) i)≤p) (b : (∑ i∈t,(Energy.Analytic.RadialStrictVoronoiCover.arc D) i)≤q) :
     1-(14-((s.card:ℝ)+(t.card:ℝ)))*(789/10000)≤p+q := by
   have r := resource D hR hb (s∪t)
   rw [Finset.sum_union dis,Finset.card_union_of_disjoint dis,Nat.cast_add] at r
@@ -180,4 +184,4 @@ theorem two_six_intersect (hR : R≤comparisonRadius) (hb : D.B=14)
   norm_num [hs,ht] at h
 
 end
-end DiskCovering.N24.B14.Footprint
+end DiskCovering.N24.Lower.B14.Footprint

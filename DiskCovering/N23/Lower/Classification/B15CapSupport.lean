@@ -11,9 +11,9 @@ indexing and the impossibility of adjacent zero fans. Consequently a cap
 base in a fan of length at least two has at most one supporting owner
 among its three original disks. All fifteen original arcs are retained.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -23,14 +23,14 @@ theorem support_as_positive_fan_first (hq : D.outsideCentral.card=0)
     ∃ i : Fin D.centralBoundary.size,0<D.fanLength i ∧
       D.fanOwner hq i 0=D.supportOwner j := by
   let k:=finRotate D.centralBoundary.size j
-  have hp : VoronoiAnnulusLink.previous D.centralBoundary k=j :=
+  have hp : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary k=j :=
     (finRotate D.centralBoundary.size).symm_apply_apply j
   by_cases hk : D.fanLength k=0
   · have hn:=D.no_adjacent_zero_fans hq k hk
     have hs:=(D.fan_zero_iff_support_repeat hq k).1 hk
     rw [hp] at hs
     refine ⟨finRotate D.centralBoundary.size k,Nat.pos_of_ne_zero hn,?_⟩
-    rw [D.fanOwner_first,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply]
+    rw [D.fanOwner_first,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply]
     exact hs.symm
   · exact ⟨k,Nat.pos_of_ne_zero hk,by rw [D.fanOwner_first,hp]⟩
 
@@ -52,7 +52,7 @@ theorem support_equal_after_positive_fans (hq : D.outsideCentral.card=0)
   have hl0 : kj.castSucc=0:=Fin.ext rfl
   have horiginal : D.fanOwner hq ni ki.castSucc=D.fanOwner hq nj kj.castSucc := by
     rw [hk0,hl0,D.fanOwner_first,D.fanOwner_first]
-    simpa only [ni,nj,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
+    simpa only [ni,nj,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
   have hpeeled : P.fanPosition hq ⟨ni,ki⟩=P.fanPosition hq ⟨nj,kj⟩ := by
     apply P.owner_injective
     change P.owner (P.fanOwner hq ni ki.castSucc)=P.owner (P.fanOwner hq nj kj.castSucc)
@@ -68,12 +68,12 @@ theorem support_collision_zero (hq : D.outsideCentral.card=0)
     (D.fanLength (finRotate D.centralBoundary.size j)=0 ∧
       i=finRotate D.centralBoundary.size j) := by
   by_cases hi : D.fanLength (finRotate D.centralBoundary.size i)=0
-  · exact Or.inl ⟨hi,OriginEarStar.repeated_support_next_of_zero D hq hne he hi⟩
+  · exact Or.inl ⟨hi,DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.repeated_support_next_of_zero D hq hne he hi⟩
   · have hj : D.fanLength (finRotate D.centralBoundary.size j)=0 := by
       by_contra hj
       exact hne (P.support_equal_after_positive_fans hq i j
         (Nat.pos_of_ne_zero hi) (Nat.pos_of_ne_zero hj) he)
-    exact Or.inr ⟨hj,OriginEarStar.repeated_support_next_of_zero D hq hne.symm he.symm hj⟩
+    exact Or.inr ⟨hj,DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.repeated_support_next_of_zero D hq hne.symm he.symm hj⟩
 
 /-- No other fan may start at an original strict interior fan position. -/
 theorem interior_fan_owner_not_support (hq : D.outsideCentral.card=0)
@@ -147,14 +147,14 @@ theorem capOwners_indices : P.capOwners=D.outerIndices P.cap := by
   simp only [capOwners,original,Finset.mem_insert,Finset.mem_singleton,
     D.owner_injective.eq_iff]
 
-theorem capOwners_window : P.capOwners=B15ShortEars.window (P.index 0) := by
+theorem capOwners_window : P.capOwners=DiskCovering.N23.Lower.Classification.B15ShortEars.window (P.index 0) := by
   have h0:=P.index_next 0
   have h1:=P.index_next 1
   change P.index 1=finRotate D.B (P.index 0) at h0
   change P.index 2=finRotate D.B (P.index 1) at h1
-  simp only [capOwners,B15ShortEars.window,h0,h1]
+  simp only [capOwners,DiskCovering.N23.Lower.Classification.B15ShortEars.window,h0,h1]
 
-theorem capOwners_arc : (∑ o∈P.capOwners,D.arc o)<1/6 := by
+theorem capOwners_arc : (∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<1/6 := by
   have hi : P.index 0∈D.shortEarStarts := by
     apply (D.mem_shortEarStarts _).2
     exact ⟨P.cap,P.cap_outer,P.capOwners_indices.symm.trans P.capOwners_window⟩
@@ -214,4 +214,4 @@ theorem normalPair_of_collision_b15_ear (P : D.B15Ear) (hz : ShellNeighbors D S)
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

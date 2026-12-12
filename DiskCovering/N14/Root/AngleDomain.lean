@@ -19,9 +19,10 @@ meta import DiskCovering.Geometry.Radial.BoundaryPhase
 constructed from its two first-quadrant anchors and the literal D2 frame.
 The cap is checked by rational trigonometry and the actual common-owner rods. -/
 namespace DiskCovering.N14.Root.AngleDomain
+open Geometry.Basic (Rotation sqDist_eq sqNorm vsmul)
 open scoped BigOperators
 open PolynomialSemantics Realization
-open PolarChordDistance
+open Geometry.Wheel.PolarChordDistance
 
 noncomputable section
 
@@ -183,7 +184,7 @@ private theorem literal_binding (i : Fin 10) :
     simpa [rawAngle,polarPoint,Real.cos_add,Real.sin_add] using alpha_spec.2.2
 
 private theorem cap_cos_check :
-    RationalTrig.checkCosTurn (2691/25000) 0 (97485014163/125000000000) = true := by
+    Exact.Interval.RationalTrig.checkCosTurn (2691/25000) 0 (97485014163/125000000000) = true := by
   native_decide
 
 private theorem cap_margin_check :
@@ -191,7 +192,7 @@ private theorem cap_margin_check :
   decide +kernel
 
  theorem cap_margin : 2*radius^2 + Real.cos (2*Real.pi*turnCap) < 1 := by
-  have hc := (RationalTrig.cosTurnBounds_sound _ _ _ cap_cos_check).2
+  have hc := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ cap_cos_check).2
   have hm : 2*(Input.radiusHi : ℝ)^2+(97485014163/125000000000 : ℝ) < 1 := by
     have h := (Rat.cast_lt (K := ℝ)).mpr cap_margin_check
     simpa only [Rat.cast_add,Rat.cast_mul,Rat.cast_pow,Rat.cast_div,
@@ -204,7 +205,7 @@ private theorem cap_margin_check :
 
  theorem gap_le_cap (i : Fin 10) : gap i ≤ 2*Real.pi*turnCap := by
   let j : Fin 10 := ⟨(i.val+1)%10,Nat.mod_lt _ (by norm_num)⟩
-  have hd := TwoDiskFiveCycle.same_disk_sqDist_le
+  have hd := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
     (Upper.next_owner_rod i).le (Upper.owner_rod j).le
   have hdist : sqDist (actualPoint i.val) (actualPoint ((i.val+1)%10)) =
       2-2*Real.cos (gap i) := by
@@ -223,7 +224,7 @@ private theorem cap_margin_check :
   nlinarith only [hc,hd,cap_margin]
 
 /-- The common rotation used by the energy certificate, with q0 at (1,0). -/
-def rootRotation : Rotation := Rotation.align (actualPoint 0)
+def rootRotation : Rotation := Geometry.Basic.Rotation.align (actualPoint 0)
   (by have h := anchor_sqNorm 0; change sqNorm (actualPoint 0)=1 at h; rw [h]; norm_num)
 
  theorem normalized_represents (i : Fin 10) :
@@ -237,7 +238,7 @@ def rootRotation : Rotation := Rotation.align (actualPoint 0)
   simp only [polarPoint,one_mul] at hc0 hs0 hci hsi
   have hu := anchor_sqNorm (0 : Fin 10)
   change sqNorm (actualPoint 0)=1 at hu
-  ext <;> simp only [rootRotation,Rotation.apply,Rotation.align,hu,Real.sqrt_one,
+  ext <;> simp only [rootRotation,Geometry.Basic.Rotation.apply,Geometry.Basic.Rotation.align,hu,Real.sqrt_one,
     div_one,theta,Real.cos_sub,Real.sin_sub,hc0,hs0,hci,hsi] <;> ring
 
  theorem actualPoint_anchor (i : Fin 10) : actualPoint i.val = anchors i :=
@@ -265,9 +266,9 @@ def arc (i : Fin 10) : ℝ := gap i/(2*Real.pi)
  theorem theta_prefix (j : Fin 10) :
     theta j = 2*Real.pi*(∑ i : Fin 10, if i<j then arc i else 0) := by
   have hprefix : (∑ i : Fin 10, if i<j then gap i else 0)=theta j := by
-    simpa only [Fin.lt_def,BoundaryPhase.gap,gap,theta,
+    simpa only [Fin.lt_def,Geometry.Radial.BoundaryPhase.gap,gap,theta,
       show rawAngle 0=alpha from rfl] using
-      BoundaryPhase.prefix_gap 10 rawAngle j.val j.isLt.le
+      Geometry.Radial.BoundaryPhase.prefix_gap 10 rawAngle j.val j.isLt.le
   rw [Finset.mul_sum]
   calc
     _ = ∑ i : Fin 10, if i<j then gap i else 0 := hprefix.symm

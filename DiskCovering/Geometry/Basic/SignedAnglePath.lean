@@ -6,7 +6,7 @@ public import DiskCovering.Geometry.Basic.SignedAngle
 
 /-! Principal turns telescope on a finite path contained in one actual
 open half-plane.  No winding or chosen branch is a premise. -/
-namespace DiskCovering.SignedAngle
+namespace DiskCovering.Geometry.Basic.SignedAngle
 
 open scoped BigOperators
 noncomputable section
@@ -29,4 +29,4 @@ theorem turn_sum_of_halfPlane (p : Nat → Point) (w : Point) (m : Nat)
         (hp m (Nat.le_succ m)) (hp (m + 1) le_rfl)
 
 end
-end DiskCovering.SignedAngle
+end DiskCovering.Geometry.Basic.SignedAngle

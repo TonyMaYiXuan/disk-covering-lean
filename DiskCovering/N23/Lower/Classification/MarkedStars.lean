@@ -8,9 +8,9 @@ public import DiskCovering.N23.Lower.Classification.CentralWheel
 /-! The five original neighbors of a two-step-fan shallow point.  Equality
 at degree five forces a central triangular ear. Two such ears cannot be
 adjacent on the actual rim, whose length is at least eight. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi VoronoiAnnulusLink InteriorVoronoiDegree VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -22,7 +22,7 @@ private theorem rim_third_successor_ne (hB : D.B = 13) (i : Fin D.centralBoundar
   have hh := D.b13_central_eight_le hB
   rw [← D.centralBoundary_size] at hh
   have hv := congrArg Fin.val he
-  have hiter := FiniteDirectedCycles.finRotate_iterate_val 3 i
+  have hiter := DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val 3 i
   simp only [Function.iterate_succ_apply', Function.iterate_zero_apply] at hiter
   rw [hiter] at hv
   have hi := i.isLt
@@ -40,7 +40,7 @@ private theorem rim_previous_ne_next (hB : D.B = 13) (i : Fin D.centralBoundary.
   have hh := D.b13_central_eight_le hB
   rw [← D.centralBoundary_size] at hh
   have hi := i.isLt
-  have hiter := FiniteDirectedCycles.finRotate_iterate_val 2 i
+  have hiter := DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val 2 i
   simp only [Function.iterate_succ_apply', Function.iterate_zero_apply] at hiter
   rw [hiter] at hv
   by_cases hlt : i.val + 2 < D.centralBoundary.size
@@ -136,7 +136,7 @@ theorem twoFan_inner_neighbor (hB : D.B = 13) (i : D.TwoFan)
     · exact Or.inl hk.symm
     · exact Or.inr hk.symm
   | inr k =>
-    exact (TwoLayerBoundaryCount.mem_interiorSites.mp ha
+    exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp ha
       (hk ▸ D.boundary.owner_boundary _)).elim
 
 /-- Degree five identifies the same real central face on both neighboring
@@ -177,7 +177,7 @@ private theorem twoFan_five_next_false (hB : D.B = 13) (i j : D.TwoFan)
   have hchord := voronoiDualGraph_symmetric D.center (D.twoFan_ear_chord hB i hd)
   rw [← hj] at hchord
   have hpI : D.centralBoundary.vertex (previous D.centralBoundary i.val) ∈ D.interiorSites :=
-    TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)
+    DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)
   rcases D.twoFan_inner_neighbor hB j he hpI hchord with h | h
   · have hi := D.centralBoundary.vertex.injective h
     rw [hj] at hi
@@ -198,7 +198,7 @@ theorem twoFan_five_not_adjacent (hB : D.B = 13) (i j : D.TwoFan) (_hij : i ≠ 
       (D.centralBoundary.vertex j.val) := by
   intro hadj
   have hjI : D.centralBoundary.vertex j.val ∈ D.interiorSites :=
-    TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)
+    DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner _)
   rcases D.twoFan_inner_neighbor hB i hd hjI hadj with hj | hj
   · have hj' := D.centralBoundary.vertex.injective hj
     have heq : i.val = finRotate D.centralBoundary.size j.val := by
@@ -207,4 +207,4 @@ theorem twoFan_five_not_adjacent (hB : D.B = 13) (i j : D.TwoFan) (_hij : i ≠ 
   · exact D.twoFan_five_next_false hB i j hd he (D.centralBoundary.vertex.injective hj)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

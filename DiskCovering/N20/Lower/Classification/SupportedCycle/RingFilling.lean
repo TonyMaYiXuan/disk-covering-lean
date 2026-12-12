@@ -11,9 +11,11 @@ and their true adjacencies; no disk, Jordan separation, or face filling is
 part of the input.  In particular this construction applies to a three-clique.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (PreparedCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi FiniteLinkEuler FiniteCycleFilling
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -25,6 +27,8 @@ structure ActualRing {N : ℕ} {r : ℝ} (C : PreparedCover N r) where
   adjacent : ∀ i,VoronoiAdjacent C.center (vertex i) (vertex (finRotate n i))
 
 namespace ActualRing
+open Geometry.Basic (PreparedCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {N : ℕ} {r : ℝ} {C : PreparedCover N r} (E : ActualRing C)
 
@@ -44,7 +48,7 @@ theorem edge_injective : Function.Injective E.edge := by
     have hj : finRotate E.n i=j := E.injective h.2
     have htwice : finRotate E.n (finRotate E.n j)=j := by rwa [hi] at hj
     have hval := congrArg Fin.val htwice
-    rw [FiniteDirectedCycles.finRotate_val,FiniteDirectedCycles.finRotate_val] at hval
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hval
     have hjlt := j.isLt
     have hn := E.three_le
     by_cases hlast : j.val+1=E.n
@@ -228,7 +232,7 @@ theorem supported_chain_constant (z : ActualEdge C.center → ZMod 2)
   let zero : Fin E.n := ⟨0,by have := E.three_le; omega⟩
   have hzero (i : Fin E.n) : (finRotate E.n)^[i.val] zero=i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_iterate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     simp [zero,Nat.mod_eq_of_lt i.isLt]
   intro i j
   have hi := hiter zero i.val
@@ -321,7 +325,7 @@ theorem outer_face_zero {R : ℝ} (D : Data R) (hRU : R ≤ radiusUpper)
     D.prepared.general_position.no_three D.prepared.general_position.no_four
     D.prepared.general_position.no_boundary_three i
   have hg' : s(v,a₀) ∈ g.linkTriangle.edges := by
-    simpa only [M,Data.boundaryModel,hi,a₀] using hg
+    simpa only [M,DiskCovering.N20.Lower.Classification.Data.boundaryModel,hi,a₀] using hg
   obtain ⟨_,hvg,hag⟩ := (g.linkTriangle_edge v a₀).1 hg'
   apply filling_zero_at_site_of_link D.prepared.toPreparedCover E.coeff E.chain
     E.coeff_boundary v a₀ hva₀ (E.chain_zero_off_ring v hoff)
@@ -331,8 +335,8 @@ theorem outer_face_zero {R : ℝ} (D : Data R) (hRU : R ≤ radiusUpper)
   intro h hvh hah
   apply hunique h
   have he := (h.linkTriangle_edge v a₀).2 ⟨hva₀,hvh,hah⟩
-  simpa only [M,Data.boundaryModel,hi,a₀] using he
+  simpa only [M,DiskCovering.N20.Lower.Classification.Data.boundaryModel,hi,a₀] using he
 
 end ActualRing
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

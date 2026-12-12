@@ -12,10 +12,11 @@ The selected positions are exactly the nonstationary inner steps.
 Their sorted list is in bijection with all original shell edges, and its
 owner value is the original support label of that very OII face.
 -/
-namespace DiskCovering.N27.Residual.AttachmentSupportSampling
+namespace DiskCovering.N27.Lower.Residual.AttachmentSupportSampling
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
-open AttachmentBoundary
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N27.Lower.Residual.AttachmentBoundary
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -111,9 +112,9 @@ theorem sample_support_index (j : Fin C.actualBoundary.size) :
   have hof : o∈(boundaryFace C ha (sampleIndex C ha start j)).val.val.val := by
     rw [← sampleIndex_face C ha start j]
     have hm := transition_incident C (rotateAt start p)
-    have h := ((MixedIncidence.mem_incident C (cycleFace C (rotateAt start p)).val _).mp hm.1).1
+    have h := ((DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C (cycleFace C (rotateAt start p)).val _).mp hm.1).1
     simpa only [o,outerAt,outerWord_spec] using h
-  have he := MixedIncidence.boundaryFace_owner C (sampleIndex C ha start j) ho hof
+  have he := DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_owner C (sampleIndex C ha start j) ho hof
   apply C.ownerCycle.owner_injective
   exact (C.supportCycleIndex_label C.actualBoundary _).trans he.symm
 
@@ -132,7 +133,7 @@ theorem sample_forward
   have hnext := (hfor p).resolve_left hchange
   have hpair := sampleIndex_pair C ha start j
   rw [hnext] at hpair
-  have hlabel := FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair
+  have hlabel := DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair
   have hstep (i : Fin (cycle C).length) :
       innerAt C ha start (finRotate (cycle C).length i)=innerAt C ha start i ∨
       innerAt C ha start (finRotate (cycle C).length i)=
@@ -165,7 +166,7 @@ theorem sample_backward
       s(sampleIndex C ha start j,finRotate C.actualBoundary.size (sampleIndex C ha start j)) := by
     rw [← hnext]
     simpa only [Sym2.eq_swap] using hpair
-  have hlabel := FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair'
+  have hlabel := DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three hpair'
   have hprev : innerAt C ha start nxt=prev (innerAt C ha start p) := by
     simpa only [prev,Equiv.symm_apply_apply] using (congrArg prev hnext).symm
   have hstep (i : Fin (cycle C).length) :
@@ -190,4 +191,4 @@ theorem sample_backward
 
 
 end
-end DiskCovering.N27.Residual.AttachmentSupportSampling
+end DiskCovering.N27.Lower.Residual.AttachmentSupportSampling

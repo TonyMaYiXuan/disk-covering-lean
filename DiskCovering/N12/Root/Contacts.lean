@@ -10,10 +10,11 @@ No interval overlap is used to assert equality. -/
 
 set_option maxHeartbeats 1000000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
+open Geometry.Basic (sqNorm)
 noncomputable section
 
-attribute [local simp] Exact.vecCons_eq_fastVecCons Exact.fastVecCons
+attribute [local simp] Exact.Certificate.vecCons_eq_fastVecCons Exact.Certificate.fastVecCons
 
 private theorem identity_unit_0 (x : Params) (hx : KKT x) :
     (1 / 16) * (x 4) ^ 4 * (x 6) ^ 4 + (1 / 8) * (x 4) ^ 4 * (x 6) ^ 2 + (1 / 16) * (x 4) ^ 4 + (1 / 8) * (x 4) ^ 2 * (x 5) ^ 2 * (x 6) ^ 4 + (1 / 4) * (x 4) ^ 2 * (x 5) ^ 2 * (x 6) ^ 2 + (1 / 8) * (x 4) ^ 2 * (x 5) ^ 2 + (1 / 16) * (x 5) ^ 4 * (x 6) ^ 4 + (1 / 8) * (x 5) ^ 4 * (x 6) ^ 2 + (1 / 16) * (x 5) ^ 4 + -1 = 0 := by
@@ -491,4 +492,4 @@ theorem active_contacts (x : Params) (hx : KKT x) (k : Fin 6) (j : Fin 3) :
       nlinarith only [h]
 
 end
-end DiskCovering.N12
+end DiskCovering.N12.Root

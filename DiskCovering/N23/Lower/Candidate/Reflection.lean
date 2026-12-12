@@ -4,42 +4,222 @@ public import DiskCovering.N23.Lower.Candidate.RootContactKernel
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! Reflection of the actual physical contact matrix.  Only the fixed
 23-face/15-anchor incidence is checked finitely; all barycentric and boundary
 weights transform by geometric identities, not by rounded coefficients. -/
 
-namespace DiskCovering.N23.Candidate.Reflection
+namespace DiskCovering.N23.Lower.Candidate.Reflection
+open Root (boundary boundaryAt faceWitness faceWitnessAt reflectedCenter)
+open Geometry.Basic (cross dot vadd vsub)
+open Geometry.Circle (mirror)
 open scoped BigOperators Matrix
-open ContactMechanics
+open DiskCovering.N23.Lower.Candidate.ContactMechanics
 noncomputable section
 
 def facePermutation : Fin 23 → Fin 23 :=
-  ![14,15,12,3,9,21,19,17,18,4,16,13,2,11,0,1,10,7,8,6,20,5,22]
+  fun i =>
+  match i.val with
+  | 0 => 14
+  | 1 => 15
+  | 2 => 12
+  | 3 => 3
+  | 4 => 9
+  | 5 => 21
+  | 6 => 19
+  | 7 => 17
+  | 8 => 18
+  | 9 => 4
+  | 10 => 16
+  | 11 => 13
+  | 12 => 2
+  | 13 => 11
+  | 14 => 0
+  | 15 => 1
+  | 16 => 10
+  | 17 => 7
+  | 18 => 8
+  | 19 => 6
+  | 20 => 20
+  | 21 => 5
+  | _ => 22
 
 def boundaryPermutation : Fin 15 → Fin 15 :=
   ![13,12,11,10,9,8,7,6,5,4,3,2,1,0,14]
 
 def cornerPermutation : Fin 23 → Fin 3 → Fin 3 :=
-  ![![1,0,2],![1,0,2],![0,2,1],![0,2,1],![0,2,1],![1,0,2],
-    ![1,0,2],![1,0,2],![1,0,2],![0,2,1],![0,2,1],![2,1,0],
-    ![0,2,1],![2,1,0],![1,0,2],![1,0,2],![0,2,1],![1,0,2],
-    ![1,0,2],![1,0,2],![1,0,2],![1,0,2],![1,0,2]]
+  fun i =>
+  match i.val with
+  | 0 => ![1,0,2]
+  | 1 => ![1,0,2]
+  | 2 => ![0,2,1]
+  | 3 => ![0,2,1]
+  | 4 => ![0,2,1]
+  | 5 => ![1,0,2]
+  | 6 => ![1,0,2]
+  | 7 => ![1,0,2]
+  | 8 => ![1,0,2]
+  | 9 => ![0,2,1]
+  | 10 => ![0,2,1]
+  | 11 => ![2,1,0]
+  | 12 => ![0,2,1]
+  | 13 => ![2,1,0]
+  | 14 => ![1,0,2]
+  | 15 => ![1,0,2]
+  | 16 => ![0,2,1]
+  | 17 => ![1,0,2]
+  | 18 => ![1,0,2]
+  | 19 => ![1,0,2]
+  | 20 => ![1,0,2]
+  | 21 => ![1,0,2]
+  | _ => ![1,0,2]
 
 def endPermutation : Fin 2 → Fin 2 := ![1,0]
 
 def columnPermutation : Fin 38 → Fin 38 :=
-  ![14,15,12,3,9,21,19,17,18,4,16,13,2,11,0,1,10,7,8,6,20,5,22,
-    36,35,34,33,32,31,30,29,28,27,26,25,24,23,37]
+  fun i =>
+  match i.val with
+  | 0 => 14
+  | 1 => 15
+  | 2 => 12
+  | 3 => 3
+  | 4 => 9
+  | 5 => 21
+  | 6 => 19
+  | 7 => 17
+  | 8 => 18
+  | 9 => 4
+  | 10 => 16
+  | 11 => 13
+  | 12 => 2
+  | 13 => 11
+  | 14 => 0
+  | 15 => 1
+  | 16 => 10
+  | 17 => 7
+  | 18 => 8
+  | 19 => 6
+  | 20 => 20
+  | 21 => 5
+  | 22 => 22
+  | 23 => 36
+  | 24 => 35
+  | 25 => 34
+  | 26 => 33
+  | 27 => 32
+  | 28 => 31
+  | 29 => 30
+  | 30 => 29
+  | 31 => 28
+  | 32 => 27
+  | 33 => 26
+  | 34 => 25
+  | 35 => 24
+  | 36 => 23
+  | _ => 37
 
 def rowPermutation : Fin 46 → Fin 46 :=
-  ![2,3,0,1,4,7,8,5,6,13,14,11,12,9,10,17,18,15,16,27,28,25,26,
-    33,34,21,22,19,20,31,32,29,30,23,24,37,38,35,36,41,42,39,40,43,44,45]
+  fun i =>
+  match i.val with
+  | 0 => 2
+  | 1 => 3
+  | 2 => 0
+  | 3 => 1
+  | 4 => 4
+  | 5 => 7
+  | 6 => 8
+  | 7 => 5
+  | 8 => 6
+  | 9 => 13
+  | 10 => 14
+  | 11 => 11
+  | 12 => 12
+  | 13 => 9
+  | 14 => 10
+  | 15 => 17
+  | 16 => 18
+  | 17 => 15
+  | 18 => 16
+  | 19 => 27
+  | 20 => 28
+  | 21 => 25
+  | 22 => 26
+  | 23 => 33
+  | 24 => 34
+  | 25 => 21
+  | 26 => 22
+  | 27 => 19
+  | 28 => 20
+  | 29 => 31
+  | 30 => 32
+  | 31 => 29
+  | 32 => 30
+  | 33 => 23
+  | 34 => 24
+  | 35 => 37
+  | 36 => 38
+  | 37 => 35
+  | 38 => 36
+  | 39 => 41
+  | 40 => 42
+  | 41 => 39
+  | 42 => 40
+  | 43 => 43
+  | 44 => 44
+  | _ => 45
 
-def rowSign : Fin 46 → ℝ :=
-  ![1,-1,1,-1,1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,
-    1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1]
+def rowSignInt : Fin 46 → ℤ :=
+  fun i =>
+  match i.val with
+  | 0 => 1
+  | 1 => -1
+  | 2 => 1
+  | 3 => -1
+  | 4 => 1
+  | 5 => 1
+  | 6 => -1
+  | 7 => 1
+  | 8 => -1
+  | 9 => 1
+  | 10 => -1
+  | 11 => 1
+  | 12 => -1
+  | 13 => 1
+  | 14 => -1
+  | 15 => 1
+  | 16 => -1
+  | 17 => 1
+  | 18 => -1
+  | 19 => 1
+  | 20 => -1
+  | 21 => 1
+  | 22 => -1
+  | 23 => 1
+  | 24 => -1
+  | 25 => 1
+  | 26 => -1
+  | 27 => 1
+  | 28 => -1
+  | 29 => 1
+  | 30 => -1
+  | 31 => 1
+  | 32 => -1
+  | 33 => 1
+  | 34 => -1
+  | 35 => 1
+  | 36 => -1
+  | 37 => 1
+  | 38 => -1
+  | 39 => 1
+  | 40 => -1
+  | 41 => 1
+  | 42 => -1
+  | 43 => 1
+  | 44 => -1
+  | _ => 1
+
+def rowSign : Fin 46 → ℝ := fun i => (rowSignInt i : ℝ)
 
 def D : Matrix (Fin 46) (Fin 46) ℝ := fun i j =>
   if rowPermutation i = j then rowSign i else 0
@@ -59,10 +239,13 @@ theorem column_involution (i : Fin 38) : columnPermutation (columnPermutation i)
   fin_cases i <;> decide +kernel
 
 theorem rowSign_permutation (i : Fin 46) : rowSign (rowPermutation i) = rowSign i := by
-  fin_cases i <;> norm_num [rowSign,rowPermutation]
+  have h : ∀ k : Fin 46, rowSignInt (rowPermutation k) = rowSignInt k := by decide +kernel
+  exact congrArg (Int.cast : ℤ → ℝ) (h i)
 
 theorem rowSign_square (i : Fin 46) : rowSign i*rowSign i = 1 := by
-  fin_cases i <;> norm_num [rowSign]
+  have h : ∀ k : Fin 46, rowSignInt k * rowSignInt k = 1 := by decide +kernel
+  have hc := congrArg (Int.cast : ℤ → ℝ) (h i)
+  simpa [rowSign] using hc
 
 theorem center_reflection (i : Fin 23) : centers (reflectedCenter i) = mirror (centers i) :=
   Upper.centersAt_reflection Root.exactRoot i
@@ -152,7 +335,7 @@ theorem barycentric_swap_ends (a b c q : Point)
 theorem facePrices_reflection (f : Fin 23) (j : Fin 3) :
     facePrices centers faceWitness (facePermutation f) j =
       facePrices centers faceWitness f (cornerPermutation f j) := by
-  have hd := ContactBounds.face_nonzero Root.exactRoot Root.exactRoot_isRoot.1 f
+  have hd := DiskCovering.N23.Lower.Candidate.ContactBounds.face_nonzero Root.exactRoot Root.exactRoot_isRoot.1 f
   unfold facePrices
   rw [faceOwner_reflection,faceOwner_reflection,faceOwner_reflection,
     center_reflection,center_reflection,center_reflection,face_reflection,barycentric_reflection]
@@ -165,14 +348,14 @@ theorem facePrices_reflection (f : Fin 23) (j : Fin 3) :
   · exact barycentric_swap_ends _ _ _ _ hd j
 
 theorem boundaryWeight_reflection (a b q : Point)
-    (hD : dot (vsub a b) (Stationarity.tangent q) ≠ 0) :
+    (hD : dot (vsub a b) (Energy.Graph.Stationarity.tangent q) ≠ 0) :
     boundaryWeight (mirror b) (mirror a) (mirror q) = 1-boundaryWeight a b q := by
-  have hd : dot (vsub (mirror b) (mirror a)) (Stationarity.tangent (mirror q)) =
-      dot (vsub a b) (Stationarity.tangent q) := by
-    dsimp [dot,vsub,mirror,Stationarity.tangent]; ring
-  have hn : dot (mirror a) (Stationarity.tangent (mirror q)) =
-      -dot a (Stationarity.tangent q) := by
-    dsimp [dot,mirror,Stationarity.tangent]; ring
+  have hd : dot (vsub (mirror b) (mirror a)) (Energy.Graph.Stationarity.tangent (mirror q)) =
+      dot (vsub a b) (Energy.Graph.Stationarity.tangent q) := by
+    dsimp [dot,vsub,mirror,Energy.Graph.Stationarity.tangent]; ring
+  have hn : dot (mirror a) (Energy.Graph.Stationarity.tangent (mirror q)) =
+      -dot a (Energy.Graph.Stationarity.tangent q) := by
+    dsimp [dot,mirror,Energy.Graph.Stationarity.tangent]; ring
   unfold boundaryWeight
   rw [hd,hn]
   field_simp [hD]
@@ -182,13 +365,13 @@ theorem boundaryWeight_reflection (a b q : Point)
 theorem outerPrices_reflection (b : Fin 15) (j : Fin 2) :
     outerPrices centers boundary (boundaryPermutation b) j =
       outerPrices centers boundary b (endPermutation j) := by
-  have hd := ContactBounds.outer_nonzero Root.exactRoot Root.exactRoot_isRoot.1 b
+  have hd := DiskCovering.N23.Lower.Candidate.ContactBounds.outer_nonzero Root.exactRoot Root.exactRoot_isRoot.1 b
   unfold outerPrices
   rw [boundaryOwner_reflection,boundaryOwner_reflection,center_reflection,
     center_reflection,boundary_reflection]
   rw [show endPermutation 0 = 1 by decide +kernel, show endPermutation 1 = 0 by decide +kernel]
   change dot (vsub (centers (boundaryOwner b 0)) (centers (boundaryOwner b 1)))
-    (Stationarity.tangent (boundary b)) ≠ 0 at hd
+    (Energy.Graph.Stationarity.tangent (boundary b)) ≠ 0 at hd
   rw [boundaryWeight_reflection _ _ _ hd]
   fin_cases j <;> simp [endPermutation]
 
@@ -293,97 +476,97 @@ theorem gradient_reflection (k : Fin 38) (i : Fin 23) :
     augmented centers faceWitness boundary (rowPermutation i) (columnPermutation k) =
       rowSign i*augmented centers faceWitness boundary i k := by
   fin_cases i
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 0)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 0)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 1)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 1)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 2)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 3)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 3)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 4)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 4)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 5)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 5)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 6)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 6)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 7)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 7)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 8)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 8)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 9)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 9)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 10)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 10)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 11)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 11)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 12)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 12)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 13)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 13)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 14)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 14)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 15)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 15)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 16)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 16)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 17)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 17)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 18)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 18)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 19)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 19)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 20)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 20)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 21)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 21)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.fst (gradient_reflection k 22)
-  · simpa [augmented,rowPermutation,rowSign,Constraints.flatten,Constraints.sourceCoordinate,mirror,reflectedCenter] using
+  · simpa [augmented,rowPermutation,rowSign,rowSignInt,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,mirror,reflectedCenter] using
       congrArg Prod.snd (gradient_reflection k 22)
-  · simp [augmented,rowPermutation,rowSign]
+  · simp [augmented,rowPermutation,rowSign,rowSignInt]
 
  theorem row_action_mul {n : ℕ} (A : Matrix (Fin 46) (Fin n) ℝ) (i : Fin 46) (k : Fin n) :
     (D*A) i k = rowSign i*A (rowPermutation i) k := by
@@ -409,7 +592,10 @@ theorem gradient_reflection (k : Fin 38) (i : Fin 23) :
   simp [D,mul_ite,row_involution,rowSign_permutation,rowSign_square,Matrix.one_apply]
 
  theorem normalization_fixed : rowPermutation 45 = 45 ∧ rowSign 45 = 1 := by
-  norm_num [rowPermutation,rowSign]
+  have h1 : rowPermutation 45 = 45 := by decide +kernel
+  have h2 : rowSignInt 45 = 1 := by decide +kernel
+  refine ⟨h1, ?_⟩
+  simp [rowSign, h2]
 
 end
-end DiskCovering.N23.Candidate.Reflection
+end DiskCovering.N23.Lower.Candidate.Reflection

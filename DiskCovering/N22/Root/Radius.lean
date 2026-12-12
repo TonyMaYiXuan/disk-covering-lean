@@ -17,7 +17,7 @@ defined by the expression in the offline certificate generator, not by an optimi
 problem or an unproved isolation predicate.  All finite input below is rational.
 -/
 
-namespace DiskCovering.N22
+namespace DiskCovering.N22.Root
 noncomputable section
 
 def halfAngle : ℝ := Real.pi / 7
@@ -95,13 +95,13 @@ def cosineLo : ℚ := 90096886790241912623 / 10^20
 def cosineHi : ℚ := 90096886790241912624 / 10^20
 
 theorem cosine_check :
-    RationalTrig.checkCosTurn (1/14) cosineLo cosineHi = true := by
+    Exact.Interval.RationalTrig.checkCosTurn (1/14) cosineLo cosineHi = true := by
   decide +kernel
 
 noncomputable section
 
 theorem cosine_bounds : (cosineLo : ℝ) ≤ cosHalf ∧ cosHalf ≤ (cosineHi : ℝ) := by
-  have h := RationalTrig.cosTurnBounds_sound (1/14) cosineLo cosineHi cosine_check
+  have h := Exact.Interval.RationalTrig.cosTurnBounds_sound (1/14) cosineLo cosineHi cosine_check
   have he : 2*Real.pi*((1/14 : ℚ) : ℝ) = halfAngle := by
     norm_num [halfAngle]
     ring
@@ -156,4 +156,4 @@ theorem radius_lt_U : radius < (253251459836 : ℝ)/10^12 := by
   linarith
 
 end
-end DiskCovering.N22
+end DiskCovering.N22.Root

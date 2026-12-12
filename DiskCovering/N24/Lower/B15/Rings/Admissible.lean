@@ -6,8 +6,11 @@ public import DiskCovering.N24.Lower.B15.FanFootprints
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Admissible
-open B14 OwnerFan Circle Circle.CoreCatalogue Circle.CoreLabels UnitDiskVoronoi ActualClock VoronoiAnnulusLink
+namespace DiskCovering.N24.Lower.B15.Rings.Admissible
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.Circle Circle.CoreCatalogue Circle.CoreLabels DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B15.Rings.ActualClock DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped Classical BigOperators
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) (H : ActualLayer D C)
@@ -20,14 +23,14 @@ theorem row_width (hr : R≤comparisonRadius) (j : Fin 8) :
     (row D C H a j).sum=span D C (order D C H a j) := by
   let s:=order D C H a j
   let n:=len D C H a j
-  let f (k : Fin n):=OuterPrices.span D C H ⟨s,k⟩
-  have pos:= (OuterTotals.sequence D C H hr hb s).1
+  let f (k : Fin n):=DiskCovering.N24.Lower.B15.OuterPrices.span D C H ⟨s,k⟩
+  have pos:= (DiskCovering.N24.Lower.B15.OuterTotals.sequence D C H hr hb s).1
   change (∑ k : Fin n,f k)=_ at pos
-  change (List.ofFn (fun k : Fin n=>OuterPrices.span D C H (physical D C H a j k))).sum=_
+  change (List.ofFn (fun k : Fin n=>DiskCovering.N24.Lower.B15.OuterPrices.span D C H (physical D C H a j k))).sum=_
   rw [Fin.sum_ofFn]
   by_cases e : flip a=true
   · have eq (k : Fin n) : physical D C H a j k=⟨s,Fin.revPerm k⟩ := by
-      apply congrArg (fun v : Fin n => (⟨s, v⟩ : OuterPrices.positions D C))
+      apply congrArg (fun v : Fin n => (⟨s, v⟩ : DiskCovering.N24.Lower.B15.OuterPrices.positions D C))
       apply Fin.ext
       change (if flip a then n - 1 - k.val else k.val) = n - (k.val + 1)
       rw [ite_eq_left e]
@@ -35,7 +38,7 @@ theorem row_width (hr : R≤comparisonRadius) (j : Fin 8) :
     simp_rw [eq]
     exact (Equiv.sum_comp Fin.revPerm f).trans pos
   · have eq (k : Fin n) : physical D C H a j k = ⟨s, k⟩ := by
-      apply congrArg (fun v : Fin n => (⟨s, v⟩ : OuterPrices.positions D C))
+      apply congrArg (fun v : Fin n => (⟨s, v⟩ : DiskCovering.N24.Lower.B15.OuterPrices.positions D C))
       apply Fin.ext
       change (if flip a then n - 1 - k.val else k.val) = k.val
       rw [ite_eq_right e]
@@ -57,12 +60,12 @@ private theorem residues {m n : ℕ} (E : ownerAtSlot D C H hb a m=ownerAtSlot D
 
 include hb in
 theorem adjacency (hr : R≤comparisonRadius) (w : Word) (wid : ∀ j,w j=span D C (order D C H a j))
-    (i j : Fin 8) (real : FanFootprints.Adjacent D C (order D C H a i) (order D C H a j)) :
+    (i j : Fin 8) (real : DiskCovering.N24.Lower.B15.FanFootprints.Adjacent D C (order D C H a i) (order D C H a j)) :
     (pref w i+w i)%15=pref w j%15 ∨ (pref w j+w j)%15=pref w i%15 := by
   let z:=ownerAtSlot D C H hb a
   have sum (i : Fin 8) : (row D C H a i).sum=w i := (row_width D C H hb a hr i).trans (wid i).symm
-  have start (i : Fin 8) : ActualClock.offset (row D C H a) i.val=pref w i := by
-    rw [pref_eq]; simp only [ActualClock.offset, sum]
+  have start (i : Fin 8) : DiskCovering.N24.Lower.B15.Rings.ActualClock.offset (row D C H a) i.val=pref w i := by
+    rw [pref_eq]; simp only [DiskCovering.N24.Lower.B15.Rings.ActualClock.offset, sum]
   have endpoints' (k : Fin 8) :
       let x:=order D C H a k
       if flip a then
@@ -81,15 +84,15 @@ theorem adjacency (hr : R≤comparisonRadius) (w : Word) (wid : ∀ j,w j=span D
       rw [before, ← size, List.take_length]
       exact sum k
     rw [start,endSum] at B
-    obtain ⟨first,last⟩:=ActualClock.ends D C H hb hr x
+    obtain ⟨first,last⟩:=DiskCovering.N24.Lower.B15.Rings.ActualClock.ends D C H hb hr x
     by_cases rev : flip a=true
     · rw [ite_eq_left rev]
-      have u : o 0 (Nat.zero_le _)=guard D C x := last _ (by simp [rev,len,OuterSizes.steps,x])
+      have u : o 0 (Nat.zero_le _)=guard D C x := last _ (by simp [rev,len,DiskCovering.N24.Lower.B15.OuterSizes.steps,x])
       have v : o n le_rfl=guard D C (previous C.rim x) := first _ (by simp [rev,n])
       exact ⟨A.symm.trans (congrArg D.boundary.owner u),B.symm.trans (congrArg D.boundary.owner v)⟩
     · rw [ite_eq_right rev]
       have u : o 0 (Nat.zero_le _)=guard D C (previous C.rim x) := first _ (by simp [rev])
-      have v : o n le_rfl=guard D C x := last _ (by simp [rev,n,len,OuterSizes.steps,x])
+      have v : o n le_rfl=guard D C x := last _ (by simp [rev,n,len,DiskCovering.N24.Lower.B15.OuterSizes.steps,x])
       exact ⟨A.symm.trans (congrArg D.boundary.owner u),B.symm.trans (congrArg D.boundary.owner v)⟩
   have I:=endpoints' i
   have J:=endpoints' j
@@ -109,28 +112,28 @@ include hb in
 physical core and guard order of the very same dihedral frame. -/
 theorem actual (hm : D.m=24) (hr : R≤comparisonRadius) (L : Labels D C) (g : Core)
     (classified : (family D C L).image vertices=pattern g a) :
-    let t:=Wedges.counts D C H a
-    let y:=Wedges.cuts D C H a
+    let t:=DiskCovering.N24.Lower.B15.Rings.Wedges.counts D C H a
+    let y:=DiskCovering.N24.Lower.B15.Rings.Wedges.cuts D C H a
     ∃ e : Fin 3,(∀ j,t j≤4) ∧ (∑ j,t j)=15-e.val ∧ (∀ j,y j≤2) ∧ (∑ j,y j)=e.val ∧ allowed g t y=true := by
-  let Q:=Wedges.order D C H a
-  let t:=Wedges.counts D C H a
-  let y:=Wedges.cuts D C H a
+  let Q:=DiskCovering.N24.Lower.B15.Rings.Wedges.order D C H a
+  let t:=DiskCovering.N24.Lower.B15.Rings.Wedges.counts D C H a
+  let y:=DiskCovering.N24.Lower.B15.Rings.Wedges.cuts D C H a
   let w:Word:=fun j=>t j+y j
-  have facts:=OuterSizes.actual D C H hr hb hm
-  have foot:=FanFootprints.actual D C H hr hb
-  let e : Fin 3:=⟨(OuterSizes.ears D C H).card,by have:=facts.count;omega⟩
-  have totalY : (∑ j,y j)=e.val := (Equiv.sum_comp Q (OuterSizes.earCount D C H)).trans facts.total
+  have facts:=DiskCovering.N24.Lower.B15.OuterSizes.actual D C H hr hb hm
+  have foot:=DiskCovering.N24.Lower.B15.FanFootprints.actual D C H hr hb
+  let e : Fin 3:=⟨(DiskCovering.N24.Lower.B15.OuterSizes.ears D C H).card,by have:=facts.count;omega⟩
+  have totalY : (∑ j,y j)=e.val := (Equiv.sum_comp Q (DiskCovering.N24.Lower.B15.OuterSizes.earCount D C H)).trans facts.total
   have totalT : (∑ j,t j)=15-e.val := by
-    have re : (∑ j,t j)=∑ s,OuterSizes.steps D C s := Equiv.sum_comp Q (OuterSizes.steps D C)
+    have re : (∑ j,t j)=∑ s,DiskCovering.N24.Lower.B15.OuterSizes.steps D C s := Equiv.sum_comp Q (DiskCovering.N24.Lower.B15.OuterSizes.steps D C)
     have all:=facts.sum
-    change (∑ s,OuterSizes.steps D C s)+e.val=15 at all
+    change (∑ s,DiskCovering.N24.Lower.B15.OuterSizes.steps D C s)+e.val=15 at all
     omega
   have cheap (j : Fin 8) : y j≤t j := by
-    have le:=Finset.card_filter_le (Finset.univ : Finset (Fin (t j))) (fun k=>OuterPrices.span D C H ⟨Q j,k⟩=2)
-    change (Finset.univ.filter (fun k : Fin (t j) => OuterPrices.span D C H ⟨Q j, k⟩ = 2)).card ≤ t j
+    have le:=Finset.card_filter_le (Finset.univ : Finset (Fin (t j))) (fun k=>DiskCovering.N24.Lower.B15.OuterPrices.span D C H ⟨Q j,k⟩=2)
+    change (Finset.univ.filter (fun k : Fin (t j) => DiskCovering.N24.Lower.B15.OuterPrices.span D C H ⟨Q j, k⟩ = 2)).card ≤ t j
     simpa only [Finset.card_univ, Fintype.card_fin] using le
   have wid (j : Fin 8) : w j=span D C (order D C H a j) := facts.byFan _
-  have sz (j : Fin 8) : w j≤4 := (wid j).trans_le (OriginalFans.span_le D hr hb C H (OriginalFans.no_attachment D C H) _)
+  have sz (j : Fin 8) : w j≤4 := (wid j).trans_le (DiskCovering.N24.Lower.B15.OriginalFans.span_le D hr hb C H (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H) _)
   have allowed' : allowed g t y=true := by
     apply Bool.and_eq_true_iff.mpr
     refine ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨decide_eq_true (six_positive D C H a hr hb),
@@ -165,4 +168,4 @@ theorem actual (hm : D.m=24) (hr : R≤comparisonRadius) (L : Labels D C) (g : C
     exact lim.trans (Nat.le_of_lt_succ e.isLt)
 
 end
-end DiskCovering.N24.B15.Rings.Admissible
+end DiskCovering.N24.Lower.B15.Rings.Admissible

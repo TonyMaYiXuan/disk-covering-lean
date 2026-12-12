@@ -5,10 +5,13 @@ meta import DiskCovering.N26.Lower.Minimality.NineRings
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.NineLeaf
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
-open LocalStars OwnerCuts TwoLayerBoundaryCount InteriorVoronoiDegree CentralRootBlock CentralBarrier
-open VoronoiFaceOrientation FiniteDirectedCycles AttachmentGraph
+namespace DiskCovering.N26.Lower.Minimality.NineLeaf
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
+open DiskCovering.N26.Lower.Minimality.LocalStars DiskCovering.N26.Lower.Minimality.OwnerCuts DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N26.Lower.Minimality.AttachmentGraph
 open scoped Classical
 noncomputable section
 
@@ -19,7 +22,7 @@ private theorem offset15 {b : ℕ} (hb : b=15) (i j : Fin b) (ne : i≠j) (close
 private theorem short_grows {b : ℕ} (hb : b=15) (a i j : Fin b)
     (small : distance (finCongr hb a) (finCongr hb i) ≤ 4)
     (edge : j=finRotate b i ∨ j=finRotate b (finRotate b i))
-    (near : BoundaryPathSpan.cyclicSpan a j≤4) :
+    (near : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a j≤4) :
     distance (finCongr hb a) (finCongr hb i)+1 ≤ distance (finCongr hb a) (finCongr hb j) ∧
       distance (finCongr hb a) (finCongr hb j)≤4 := by
   subst b; revert a i j; native_decide
@@ -35,10 +38,10 @@ theorem micro_forward {z : Fin D.m} (zI : z∈interiorSites D.center) {a b : Fin
     b=D.boundary.next a ∨ b=D.boundary.next (D.boundary.next a) := by
   let B := D.boundary
   have edge := face.adjacent D
-  have near := BoundaryCaps26.adjacent_span B D.normalizedCover (D.rho_lt.trans_le hR).le D.within_budget
+  have near := DiskCovering.N26.Lower.Minimality.BoundaryCaps26.adjacent_span B D.normalizedCover (D.rho_lt.trans_le hR).le D.within_budget
     (Or.inr hb) a b edge
   have h := offset15 hb a b (fun eq => edge.1 (congrArg B.owner eq)) near
-  have step (j : Fin D.B) : finRotate D.B j=B.next j := (B.next_eq_finRotate j).symm
+  have step (j : Fin D.B) : finRotate D.B j=B.next j := ((DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate B) j).symm
   have two (j : Fin D.B) : finRotate D.B (finRotate D.B j)=B.next (B.next j) :=
     (congrArg (finRotate D.B) (step j)).trans (step (B.next j))
   rcases h with e|e|e|e
@@ -48,20 +51,20 @@ theorem micro_forward {z : Fin D.m} (zI : z∈interiorSites D.center) {a b : Fin
     obtain ⟨f,hf,dir⟩ := face
     have ha : D.boundary.owner a∈f.val := by rw [hf]; simp
     have hh : D.boundary.owner b∈f.val := by rw [hf]; simp
-    have back := BoundaryFaceOrientation.boundary_face_directed B D.normalizedCover D.rho_half b f hh (backIndex ▸ ha)
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover f dir (backIndex.symm ▸ back)).elim
+    have back := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed B D.normalizedCover D.rho_half b f hh (backIndex ▸ ha)
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f dir (backIndex.symm ▸ back)).elim
   · have afterEar : a=B.next (B.next b) := e.trans (two b)
     clear e
     subst a
-    obtain ⟨g,_,_,gg,_⟩ := OriginalOwnerEar.exists_faces B D.normalizedCover D.rho_half
+    obtain ⟨g,_,_,gg,_⟩ := DiskCovering.Geometry.UnitDiskVoronoi.OriginalOwnerEar.exists_faces B D.normalizedCover D.rho_half
       D.normalizedCover D.prepared.private_points (by change 4≤D.B; omega) b edge
     let s := B.next b
     let t := B.next s
-    have ba := BoundaryFaceOrientation.boundary_face_directed B D.normalizedCover D.rho_half b g
+    have ba := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed B D.normalizedCover D.rho_half b g
       (by rw [gg]; simp) (by rw [gg]; simp)
     have tr : B.owner t∈(positiveTriangle g).vertices := by rw [positiveTriangle_vertices,gg]; simp [t,s]
     have ne : B.owner s≠B.owner t := B.neighbor_labels_ne (by change 2≤D.B; omega) s
-    have back := (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover g) ba tr
+    have back := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover g) ba tr
       edge.1 ne.symm).2
     obtain ⟨f,hf,dir⟩ := face
     have eq := directed_edge_unique D.normalizedCover f g _ dir back
@@ -89,7 +92,7 @@ theorem star_has_inner {z : Fin D.m} (zI : z∈interiorSites D.center) (S : Star
   have step' (k : ℕ) : a (k+1)=finRotate D.B (a k) ∨ a (k+1)=finRotate D.B (finRotate D.B (a k)) := by
     have side := (S.row origin k).rotate D
     rw [←label,←label] at side
-    simpa only [D.boundary.next_eq_finRotate] using micro_forward D hb hR zI side
+    simpa only [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] using micro_forward D hb hR zI side
   have boundsAt (k : ℕ) : k≤distance (finCongr hb (a 0)) (finCongr hb (a k)) ∧
       distance (finCongr hb (a 0)) (finCongr hb (a k))≤4 := by
     induction k with
@@ -111,7 +114,7 @@ theorem leaf_neighbor (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (h9 : 
     (notFull : originalBlock A.root≠interiorSites D.center) :
     ∃ (x : Fin D.m) (i : Fin A.rim.size),extra A.root={x} ∧
       innerNeighbors D.center x={A.rim.vertex i} ∧ (deepSites D.center).card=1 := by
-  rcases NineRings.block_cases D A hb hm h9 with full|⟨x,ex,_,_,deepCount,_⟩
+  rcases DiskCovering.N26.Lower.Minimality.NineRings.block_cases D A hb hm h9 with full|⟨x,ex,_,_,deepCount,_⟩
   · exact (notFull full.1).elim
   have xE : x∈extra A.root := by rw [ex]; simp
   have xI := (Finset.mem_sdiff.mp xE).1
@@ -125,7 +128,7 @@ theorem leaf_neighbor (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (h9 : 
   have eq : innerNeighbors D.center x={v} := by
     apply (Finset.eq_of_subset_of_card_le (Finset.singleton_subset_iff.mpr mem) _).symm
     simpa using bound
-  have wv : w≠v := S.vertex.injective.ne (FiniteCyclicList.rotate_ne (by have := S.four; omega) j)
+  have wv : w≠v := S.vertex.injective.ne (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := S.four; omega) j)
   have wO : w∈unitBoundaryCells D.center := by
     by_contra no
     have h : w∈innerNeighbors D.center x := Finset.mem_inter.mpr ⟨mem_neighbors.mpr (S.adjacent _),mem_interiorSites.mpr no⟩
@@ -144,4 +147,4 @@ theorem leaf_neighbor (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (h9 : 
   exact ⟨x,i,ex,hi.symm ▸ eq,deepCount⟩
 
 end
-end DiskCovering.N26.Minimality.NineLeaf
+end DiskCovering.N26.Lower.Minimality.NineLeaf

@@ -4,9 +4,11 @@ public import DiskCovering.N26.Lower.B16.Ring.CutSide
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.Order
-open Classification.ActualCentral UnitDiskVoronoi VoronoiFaceCoefficients VoronoiFaceOrientation
-open TwoLayerBoundaryCount CentralRootBlock FiniteDirectedCycles Cuts
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Order
+open DiskCovering.N26.Lower.Residual (edge)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Cuts
 open scoped Classical BigOperators
 noncomputable section
 
@@ -23,8 +25,8 @@ theorem site_interior (i : Fin A.rim.size) : A.rim.vertex i∈interiorSites D.ce
   originalBlock_subset A.root (Finset.mem_inter.mp (A.rim.vertex_mem i)).1
 
 private theorem cut_at (i : Fin A.rim.size) :
-    Cut D hb (mark D hb A (VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) (A.rim.vertex i) := by
-  let p := VoronoiAnnulusLink.previous A.rim i
+    Cut D hb (mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) (A.rim.vertex i) := by
+  let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i
   have pn : finRotate A.rim.size p=i := (finRotate _).apply_symm_apply _
   have edge (f : D.Face) {x y} (xy : x≠y) (hx : x∈f.val) (hy : y∈f.val) : VoronoiAdjacent D.center x y :=
     ⟨xy,f.witness,f.witness_mem D.normalizedCover.no_three_collinear x hx,
@@ -45,8 +47,8 @@ private theorem cut_at (i : Fin A.rim.size) :
 /-- The arc of original owners between successive supports contains no
 third supporting mark, even through a nonsaturated original annulus. -/
 theorem no_other_label (i j : Fin A.rim.size)
-    (diff : mark D hb A j≠mark D hb A (VoronoiAnnulusLink.previous A.rim i)) :
-    ¬before (mark D hb A (VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) (mark D hb A j) := by
+    (diff : mark D hb A j≠mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) :
+    ¬before (mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) (mark D hb A j) := by
   by_cases eq : mark D hb A j=mark D hb A i
   · rw [eq]; exact lt_irrefl _
   let P := cut_at D hb A i
@@ -54,7 +56,7 @@ theorem no_other_label (i j : Fin A.rim.size)
     apply P.incoming_side_zero (site_interior D A i)
     rw [mark_site]
     have e := A.rim.outside_edge i
-    apply (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) e ?_ ?_ ?_).1
+    apply (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) e ?_ ?_ ?_).1
     · rw [positiveTriangle_vertices,A.rim.outside_vertices]; simp
     · intro he
       exact mem_interiorSites.mp (site_interior D A _) (he ▸ A.rim.support_outer i)
@@ -87,4 +89,4 @@ theorem no_other_label (i j : Fin A.rim.size)
   norm_num at bit
 
 end
-end DiskCovering.N26.Residual.B16Ring.Order
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Order

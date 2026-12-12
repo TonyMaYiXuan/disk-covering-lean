@@ -8,7 +8,7 @@ public import Lean.Elab.Tactic.Decide
 integers from distance d in the preceding output, including overlap. Every
 copy is checked and the exact output size is mandatory. No IO or external
 decompressor participates in a certificate check. -/
-namespace DiskCovering.CompactData
+namespace DiskCovering.Exact.Certificate.CompactData
 
 private def digitByte (b : UInt8) : Option Nat :=
   if 48 ≤ b && b ≤ 57 then some (b.toNat - 48)
@@ -130,7 +130,7 @@ structure Payload where
   encoded : String
 
 def Payload.decode (p : Payload) : Option (Array Int) :=
-  DiskCovering.CompactData.decode p.size p.encoded
+  CompactData.decode p.size p.encoded
 
 structure Cursor where
   data : Array Int
@@ -170,4 +170,4 @@ def parse (p : Payload) (read : Reader α) : Option α := do
   let (v, c) ← read ⟨values, 0⟩
   if c.offset = values.size then some v else none
 
-end DiskCovering.CompactData
+end DiskCovering.Exact.Certificate.CompactData

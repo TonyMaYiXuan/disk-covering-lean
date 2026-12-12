@@ -10,14 +10,15 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreArc
 
 /-! Actual rod-path lengths transport to the certified short-arc bounds. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -26,7 +27,7 @@ noncomputable section
 theorem boundaryPoint_radian (θ : ℝ) :
     boundaryPoint (θ/(2*Real.pi)) = circlePoint θ := by
   have h : 2*Real.pi*(θ/(2*Real.pi)) = θ := by field_simp
-  simp [boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint, circlePoint, h]
+  simp [boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint, circlePoint, h]
 
 def twoCoreAnchorTurn (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin (s.B+1)) : ℝ :=
   s.boundary.angle i/(2*Real.pi)
@@ -50,10 +51,10 @@ theorem twoCore_right_anchor_turn_rod (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin 
 theorem rodPath_distance (p : ℕ → Point) (n : ℕ) (ρ : ℝ)
     (hrod : ∀ i < n, length (vsub (p (i+1)) (p i)) ≤ ρ) :
     length (vsub (p n) (p 0)) ≤ n*ρ :=
-  FiniteRodArc.rodPath_distance p n ρ hrod
+  Geometry.FiniteComplex.FiniteRodArc.rodPath_distance p n ρ hrod
 
 theorem fourRod_path_shortArc (p : ℕ → Point) (n : ℕ) (ρ u v : ℝ) (hn : n ≤ 4)
-    (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ (Classification.Input.forceUpper : ℝ))
+    (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ (Input.forceUpper : ℝ))
     (hδ0 : 0 ≤ v-u) (hδ1 : v-u ≤ 1) (hbranch : v-u < 1-21143/100000)
     (hfirst : p 0 = boundaryPoint u) (hlast : p n = boundaryPoint v)
     (hrod : ∀ i < n, length (vsub (p (i+1)) (p i)) ≤ ρ) :
@@ -66,7 +67,7 @@ theorem fourRod_path_shortArc (p : ℕ → Point) (n : ℕ) (ρ u v : ℝ) (hn :
   exact fourRod_shortArc ρ u v hρ0 hρ hδ0 hδ1 hbranch h'
 
 theorem sixRod_path_shortArc (p : ℕ → Point) (n : ℕ) (ρ u v : ℝ) (hn : n ≤ 6)
-    (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ (Classification.Input.forceUpper : ℝ))
+    (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ (Input.forceUpper : ℝ))
     (hδ0 : 0 ≤ v-u) (hδ1 : v-u ≤ 1) (hbranch : v-u < 1-37566/100000)
     (hfirst : p 0 = boundaryPoint u) (hlast : p n = boundaryPoint v)
     (hrod : ∀ i < n, length (vsub (p (i+1)) (p i)) ≤ ρ) :
@@ -79,4 +80,4 @@ theorem sixRod_path_shortArc (p : ℕ → Point) (n : ℕ) (ρ u v : ℝ) (hn : 
   exact sixRod_shortArc ρ u v hρ0 hρ hδ0 hδ1 hbranch h'
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

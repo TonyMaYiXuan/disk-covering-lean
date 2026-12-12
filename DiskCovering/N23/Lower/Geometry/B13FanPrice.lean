@@ -7,9 +7,11 @@ public import DiskCovering.N23.Lower.Geometry.TrianglePriceData
 /-! Fixed B13 prices, attached to the two original triangles sharing the
 same shallow point and middle owner. There is no convexity assumption on
 the outside polygon and no sign condition on the actual exterior turn. -/
-namespace DiskCovering.N23.B13FanPrice
+namespace DiskCovering.N23.Lower.Geometry.B13FanPrice
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (cross vsub)
 
-open TrianglePrice VectorAngle WheelTriangleGeometry
+open DiskCovering.N23.Lower.Geometry.TrianglePrice DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 noncomputable section
 
 def p : ℝ := 4412536/10^7
@@ -85,4 +87,4 @@ theorem preserved_pair {s o a b h₀ h₁ : Point} {R₀ R₁ : ℝ}
     preserved_triangle preserved_pair_budget
 
 end
-end DiskCovering.N23.B13FanPrice
+end DiskCovering.N23.Lower.Geometry.B13FanPrice

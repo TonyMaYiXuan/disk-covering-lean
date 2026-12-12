@@ -8,11 +8,14 @@ public import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14
+namespace DiskCovering.N24.Lower.B14
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (cross sqNorm)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 noncomputable section
-open UnitDiskVoronoi RadialNormalization VectorAngle VoronoiFaceOrientation
-open VoronoiStarBudget VoronoiStarArea CentralPatchBoundary CentralBarrier
-open CentralRootBlock TwoLayerBoundaryCount FiniteBoundaryIntegral
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Basic.VectorAngle Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralBarrier
+open Geometry.CentralPatch.CentralRootBlock Geometry.Rod.TwoLayerBoundaryCount Geometry.FiniteComplex.FiniteBoundaryIntegral
 open scoped BigOperators Classical
 
 /-- A universal area cap proved from the actual faces' witnesses and the
@@ -23,8 +26,8 @@ theorem original_face_area_le {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have hangle : faceAngle g ∈ Set.Icc (0 : ℝ) Real.pi :=
     angle_mem_Icc (ray₀ g) (ray₁ g)
   have hsupport := supporting (a := Real.pi/3) ⟨by positivity,le_rfl⟩ hangle
-  have hslope : VoronoiStarArea.slope (Real.pi/3) = 0 := by
-    rw [VoronoiStarArea.slope, Real.cos_pi_div_three]; norm_num
+  have hslope : Geometry.UnitDiskVoronoi.VoronoiStarArea.slope (Real.pi/3) = 0 := by
+    rw [Geometry.UnitDiskVoronoi.VoronoiStarArea.slope, Real.cos_pi_div_three]; norm_num
   have hheight : height (Real.pi/3) = A := by
     rw [height,Real.sin_pi_div_three,Real.cos_pi_div_three,A]; ring
   rw [hslope,hheight,zero_mul,add_zero] at hsupport
@@ -71,14 +74,14 @@ theorem actual_shell_area {n : ℕ} {c : Fin n → Point} {r : ℝ}
     _ = _ := by simp [mul_assoc]
 
 theorem central_face_card {n : ℕ} (c : Fin n → Point) (Q : Finset (Fin n)) :
-    (faces c Q).card = (CentralPatchEuler.faceSets c Q).card := by
-  let e : ↥(faces c Q) ≃ CentralPatchEuler.PatchFace c Q :=
+    (faces c Q).card = (Geometry.CentralPatch.CentralPatchEuler.faceSets c Q).card := by
+  let e : ↥(faces c Q) ≃ Geometry.CentralPatch.CentralPatchEuler.PatchFace c Q :=
     { toFun := fun f => ⟨f.val,(Finset.mem_filter.mp f.property).2⟩
       invFun := fun f => ⟨f.val,Finset.mem_filter.mpr ⟨Finset.mem_univ _, f.property⟩⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   exact (Fintype.card_coe _).symm.trans
-    ((Fintype.card_congr e).trans (CentralPatchEuler.face_card c Q))
+    ((Fintype.card_congr e).trans (Geometry.CentralPatch.CentralPatchEuler.face_card c Q))
 
 /-- In both B14 no-leaf layers all ten nonowners belong to this central
 block. Euler's relation gives ten faces for an eight-shell and nine for a nine-shell. -/
@@ -89,7 +92,7 @@ theorem complete_shell_budget {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (∑ i : Fin S.size, cross (c (S.vertex i)) (c (S.vertex (finRotate S.size i))))/2 ≤
       ((18 - S.size : ℕ) : ℝ) * (1299038106/1000000000) * r^2 := by
   have h3 : 3 ≤ (originalBlock root).card := by omega
-  have hc := CentralPatchEuler.face_count h root hroot hdeep h3 S
+  have hc := Geometry.CentralPatch.CentralPatchEuler.face_count h root hroot hdeep h3 S
   rw [← central_face_card] at hc
   have hcard : (faces c (originalBlock root)).card = 18 - S.size := by omega
   have hb := actual_shell_area h S
@@ -109,4 +112,4 @@ theorem deep_origin_rod {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   simpa [sqNorm,sqDist] using cell_distance_le D.covering hcell
 
 end
-end DiskCovering.N24.B14
+end DiskCovering.N24.Lower.B14

@@ -10,9 +10,10 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.MixedWord
 computed on the original actual edge subtype.  Replacing each BBI root
 chord by its complete short owner path gives a closed outer chain. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.ActualCaps
+namespace DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi SupportedCycle FiniteLinkEuler FiniteCycleFilling
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -55,12 +56,13 @@ def deltaEdge (e : ActualEdge D.prepared.center) :
     ActualEdge D.prepared.center → ZMod 2 := fun d => if e=d then 1 else 0
 
 namespace ShortRoot
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {f : BBIFace D} (s : ShortRoot f)
 
 def rootEdge : ActualEdge D.prepared.center :=
   ⟨s(arcSite s.start 0,arcSite s.start s.span),by
-    exact (SimpleGraph.mem_edgeSet (G := SupportedCycle.actualLinkSkeleton D.prepared.center)).2
+    exact (SimpleGraph.mem_edgeSet (G := DiskCovering.N20.Lower.Classification.SupportedCycle.actualLinkSkeleton D.prepared.center)).2
       s.root_adjacency⟩
 
 theorem rootEdge_val : s.rootEdge.val=s(D.cycle.owner s.start,D.cycle.owner s.finish) := by
@@ -81,7 +83,7 @@ theorem ring_path_edge (hRU : R ≤ radiusUpper) (hspan : 2 ≤ s.span) (i : Fin
   apply Subtype.ext
   rw [outerRing_edge_val]
   have hn : (finRotate (s.span+1) i.castSucc).val=i.val+1 := by
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     apply Nat.mod_eq_of_lt
     change i.val+1 < s.span+1
     exact Nat.succ_lt_succ i.isLt
@@ -93,7 +95,7 @@ theorem ring_last_edge (hRU : R ≤ radiusUpper) (hspan : 2 ≤ s.span) :
     (s.ring hRU hspan).edge (Fin.last s.span)=s.rootEdge := by
   apply Subtype.ext
   have hn : (finRotate (s.span+1) (Fin.last s.span)).val=0 := by
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     simp
   change s(arcSite s.start s.span,arcSite s.start
       (finRotate (s.span+1) (Fin.last s.span)).val)=s(arcSite s.start 0,arcSite s.start s.span)
@@ -110,7 +112,7 @@ theorem cap_boundary (hRU : R ≤ radiusUpper) :
   simp only [faceBoundary,Finset.sum_apply,Pi.add_apply]
   by_cases hspan : 2 ≤ s.span
   · simp only [capFaces,dite_eq_left hspan]
-    rw [(s.ring hRU hspan).boundary_apply,ActualRing.chain]
+    rw [(s.ring hRU hspan).boundary_apply,SupportedCycle.ActualRing.chain]
     change (∑ i : Fin (s.span+1),if (s.ring hRU hspan).edge i=e then (1 : ZMod 2) else 0)=_
     rw [Fin.sum_univ_castSucc]
     change (∑ i : Fin s.span,if (s.ring hRU hspan).edge i.castSucc=e then (1 : ZMod 2) else 0)+
@@ -128,7 +130,7 @@ theorem cap_boundary (hRU : R ≤ radiusUpper) :
     simp only [capFaces,dite_eq_right hspan,Finset.sum_empty,s.path_apply]
     rw [hs]
     simp only [Fin.sum_univ_one,Fin.val_zero,arcIndex_zero,heq,deltaEdge]
-    exact (InnerEdgeClosure.add_self_two _).symm
+    exact (DiskCovering.N20.Lower.Classification.NormalForms.InnerEdgeClosure.add_self_two _).symm
 
 theorem path_nonzero_support (hRU : R ≤ radiusUpper) (e : ActualEdge D.prepared.center)
     (he : s.path hRU e≠0) : ∃ i : Fin D.cycle.count,(outerRing (D:=D) hRU).edge i=e := by
@@ -281,7 +283,7 @@ theorem bbi_of_outer_pair_inner (f : ActualFace D.prepared.center)
   · intro h
     exact hab (hi.symm.trans ((congrArg D.cycle.owner h).trans hj))
   · rw [hi,hj]
-    exact MixedWord.face_eq_three f a b v hab
+    exact DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.face_eq_three f a b v hab
       (fun h => hv (h ▸ ha)) (fun h => hv (h ▸ hb)) haf hbf hvf
 
 theorem sum_bbi (g : ActualFace D.prepared.center → ZMod 2) :
@@ -300,7 +302,7 @@ theorem sum_bbi (g : ActualFace D.prepared.center → ZMod 2) :
     rfl
 
 theorem actual_total_boundary (hRU : R ≤ radiusUpper) :
-    MixedFaces.boundary (fun _ : ActualFace D.prepared.center => (1 : ZMod 2))=
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (fun _ : ActualFace D.prepared.center => (1 : ZMod 2))=
       (outerRing (D:=D) hRU).chain := by
   classical
   funext e
@@ -316,7 +318,7 @@ theorem actual_total_boundary (hRU : R ≤ radiusUpper) :
       obtain ⟨i,_,hi⟩ := Finset.mem_image.mp he
       refine ⟨i,Subtype.ext ?_⟩
       rw [outerRing_edge_val hRU i]
-      apply UnitDiskVoronoi.sym2SiteSet_injective
+      apply Geometry.UnitDiskVoronoi.sym2SiteSet_injective
       rw [←actualEdge_endpoints e]
       change ({D.cycle.owner i,D.cycle.owner (D.cycle.next i)} : Finset _)={actualEdgeSrc e,actualEdgeDst e} at hi
       simpa only [Sym2.toFinset_mk_eq] using hi
@@ -326,9 +328,9 @@ theorem actual_total_boundary (hRU : R ≤ radiusUpper) :
       rw [outerRing_edge_val hRU i,←actualEdge_endpoints e] at he
       change ({D.cycle.owner i,D.cycle.owner (D.cycle.next i)} : Finset _)={actualEdgeSrc e,actualEdgeDst e}
       simpa only [Sym2.toFinset_mk_eq] using he
-  have hsum : MixedFaces.boundary (fun _ : ActualFace D.prepared.center => (1 : ZMod 2)) e=
+  have hsum : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (fun _ : ActualFace D.prepared.center => (1 : ZMod 2)) e=
       ((Finset.univ.filter (fun f : ActualFace D.prepared.center => e.val ∈ f.linkTriangle.edges)).card : ZMod 2) := by
-    simp only [MixedFaces.boundary,Finset.sum_apply,one_smul,actualEdgeFaceBoundary]
+    simp only [DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary,Finset.sum_apply,one_smul,actualEdgeFaceBoundary]
     rw [←Finset.sum_filter]
     simp
   rw [hsum,hc,(outerRing (D:=D) hRU).chain_apply]
@@ -338,7 +340,7 @@ theorem actual_total_boundary (hRU : R ≤ radiusUpper) :
 theorem nonOuter_boundary_inner_zero (hRU : R ≤ radiusUpper)
     (e : ActualEdge D.prepared.center) (v : Fin D.prepared.m)
     (hv : v ∈ e.val) (hi : v ∉ unitBoundaryCells D.prepared.center) :
-    MixedFaces.boundary (@nonOuterCoefficient R D) e=0 := by
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (@nonOuterCoefficient R D) e=0 := by
   classical
   have hnon : ¬∃ i,(outerRing (D:=D) hRU).edge i=e := by
     rintro ⟨i,he⟩
@@ -346,9 +348,9 @@ theorem nonOuter_boundary_inner_zero (hRU : R ≤ radiusUpper)
     rcases hv with hv | hv
     · exact hi ((D.cycle.owner_range v).2 ⟨i,hv.symm⟩)
     · exact hi ((D.cycle.owner_range v).2 ⟨D.cycle.next i,hv.symm⟩)
-  have heq : MixedFaces.boundary (@nonOuterCoefficient R D) e=
-      MixedFaces.boundary (fun _ : ActualFace D.prepared.center => (1 : ZMod 2)) e := by
-    simp only [MixedFaces.boundary,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
+  have heq : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (@nonOuterCoefficient R D) e=
+      DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (fun _ : ActualFace D.prepared.center => (1 : ZMod 2)) e := by
+    simp only [DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
     apply Finset.sum_congr rfl
     intro f _
     by_cases he : e.val ∈ f.linkTriangle.edges
@@ -363,16 +365,16 @@ theorem nonOuter_boundary_inner_zero (hRU : R ≤ radiusUpper)
   rw [heq,actual_total_boundary hRU,(outerRing (D:=D) hRU).chain_apply,ite_eq_right hnon]
 
 theorem nonOuter_boundary_roots (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
-    MixedFaces.boundary (@nonOuterCoefficient R D)=
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (@nonOuterCoefficient R D)=
       ∑ f : BBIFace D,deltaEdge (shortRoot E hRU f).rootEdge := by
   classical
   funext e
   by_cases ha : actualEdgeSrc e ∈ unitBoundaryCells D.prepared.center
   · by_cases hb : actualEdgeDst e ∈ unitBoundaryCells D.prepared.center
-    · have hreduce : MixedFaces.boundary (@nonOuterCoefficient R D) e=
+    · have hreduce : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (@nonOuterCoefficient R D) e=
           ∑ f : BBIFace D,actualEdgeFaceBoundary f.val e := by
         rw [sum_bbi (D := D) (fun f => actualEdgeFaceBoundary f e)]
-        simp only [MixedFaces.boundary,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
+        simp only [DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
         apply Finset.sum_congr rfl
         intro f _
         by_cases hf : BBI f
@@ -425,11 +427,11 @@ def outerPaths (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
   ∑ f : BBIFace D,(shortRoot E hRU f).path hRU
 
 theorem capCoefficient_boundary (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
-    MixedFaces.boundary (capCoefficient E hRU)=
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (capCoefficient E hRU)=
       ∑ f : BBIFace D,faceBoundary ((shortRoot E hRU f).capFaces hRU) := by
   classical
   funext e
-  simp only [MixedFaces.boundary,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,capCoefficient]
+  simp only [DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,capCoefficient]
   simp_rw [Finset.sum_mul]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
@@ -443,17 +445,17 @@ theorem capCoefficient_boundary (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
   simp only [faceBoundary,Finset.sum_apply]
 
 theorem boundary_add (a b : ActualFace D.prepared.center → ZMod 2) :
-    MixedFaces.boundary (a+b)=MixedFaces.boundary a+MixedFaces.boundary b := by
-  simp only [MixedFaces.boundary,Pi.add_apply,add_smul,Finset.sum_add_distrib]
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (a+b)=DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary a+DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary b := by
+  simp only [DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary,Pi.add_apply,add_smul,Finset.sum_add_distrib]
 
 theorem assembly_boundary (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
-    MixedFaces.boundary (assemblyCoefficient E hRU)=outerPaths E hRU := by
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary (assemblyCoefficient E hRU)=outerPaths E hRU := by
   rw [assemblyCoefficient,boundary_add,nonOuter_boundary_roots E hRU,capCoefficient_boundary E hRU]
   simp only [ShortRoot.cap_boundary,Finset.sum_add_distrib]
   have htwice : (∑ f : BBIFace D,deltaEdge (shortRoot E hRU f).rootEdge)+
       (∑ f : BBIFace D,deltaEdge (shortRoot E hRU f).rootEdge)=0 := by
     funext e
-    exact InnerEdgeClosure.add_self_two _
+    exact DiskCovering.N20.Lower.Classification.NormalForms.InnerEdgeClosure.add_self_two _
   change _=∑ f : BBIFace D,(shortRoot E hRU f).path hRU
   calc
     _ = (∑ f : BBIFace D,(shortRoot E hRU f).path hRU)+
@@ -465,10 +467,10 @@ theorem outerPaths_closed (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     (incidence (@actualEdgeSrc D.prepared.m D.prepared.center)
       (@actualEdgeDst D.prepared.m D.prepared.center)).mulVecLin (outerPaths E hRU)=0 := by
   rw [←assembly_boundary]
-  exact MixedFaces.boundary_closed D.prepared.toPreparedCover _
+  exact DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.boundary_closed D.prepared.toPreparedCover _
 
 theorem bbi_nonempty (E : GuardedCycle D) (hRU : R ≤ radiusUpper) : Nonempty (BBIFace D) := by
-  obtain ⟨W⟩ := MixedWord.order_exists E hRU
+  obtain ⟨W⟩ := DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.order_exists E hRU
   obtain ⟨f,hf⟩ := W.exists_bbi E hRU
   exact ⟨⟨f,hf⟩⟩
 
@@ -540,7 +542,7 @@ theorem record_steps_cover (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
   constructor
   · intro hi
     obtain ⟨f,_,hf⟩ := Finset.mem_biUnion.mp hi
-    exact (CapCompatibility.patch_facts ⟨D.owners_lower,D.owners_upper⟩
+    exact (DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility.patch_facts ⟨D.owners_lower,D.owners_upper⟩
       (record E hRU f).position.isLt (record E hRU f).valid
       ⟨(record E hRU f).owner_inner,(record E hRU f).owner.isLt⟩).2.1 hf
   · intro hi
@@ -593,7 +595,7 @@ theorem cap_faces_union (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
 face, or a face of one of the complete outer caps. -/
 theorem actual_faces_partition (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     (Finset.univ : Finset (ActualFace D.prepared.center))=
-      E.filling ∪ Finset.univ.filter MixedFaces.Mixed ∪
+      E.filling ∪ Finset.univ.filter DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.Mixed ∪
         Finset.univ.biUnion (fun f : BBIFace D => (shortRoot E hRU f).capFaces hRU) := by
   classical
   ext g
@@ -614,20 +616,20 @@ theorem actual_faces_partition (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     rw [E.filling_eq_innerFaces hRU]
     apply mem_innerFaces.mpr
     intro v hv
-    apply TwoLayerBoundaryCount.mem_interiorSites.mpr
+    apply Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr
     exact fun h => ho ⟨v,hv,h⟩
 
 theorem records_full_weight (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     (∑ f : BBIFace D,((record E hRU f).cap.removed+1))=D.cycle.count := by
-  apply CapCompatibility.family_full_weight ⟨D.owners_lower,D.owners_upper⟩
-    (record E hRU) (ActualModel.faces D (E.ownerFirstLabels hRU))
+  apply DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility.family_full_weight ⟨D.owners_lower,D.owners_upper⟩
+    (record E hRU) (DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.faces D (E.ownerFirstLabels hRU))
     (actual_incidence_bounds E hRU) (record_patch_subset E hRU) (record_root_injective E hRU)
   intro i hi
   obtain ⟨f,hf⟩ := every_owner_step E hRU ⟨i,hi⟩
   refine ⟨f,?_⟩
-  exact ((CapCompatibility.patch_facts ⟨D.owners_lower,D.owners_upper⟩
+  exact ((DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility.patch_facts ⟨D.owners_lower,D.owners_upper⟩
     (record E hRU f).position.isLt (record E hRU f).valid
     ⟨(record E hRU f).owner_inner,(record E hRU f).owner.isLt⟩).2.2 i hi).1 hf
 
 end
-end DiskCovering.N20.Classification.NormalForms.ActualCaps
+end DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps

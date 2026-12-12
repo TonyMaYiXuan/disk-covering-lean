@@ -6,17 +6,18 @@ public import DiskCovering.N27.Lower.Residual.OrdinaryMoment
 
 @[expose] public section
 
-namespace DiskCovering.N27.Residual.OrdinaryEnergy
+namespace DiskCovering.N27.Lower.Residual.OrdinaryEnergy
+open Geometry.Basic (dot)
 open scoped BigOperators
-open DiskCovering.Interval
+open DiskCovering.Exact.Interval
 
 structure HomogeneousCertificate (n rank rows : ℕ) where
   mass : Bounds
   inverseMass : Bounds
-  massLower : AffineBound.Certificate n rows
-  massUpper : AffineBound.Certificate n rows
+  massLower : DiskCovering.Exact.Interval.AffineBound.Certificate n rows
+  massUpper : DiskCovering.Exact.Interval.AffineBound.Certificate n rows
   matrix : Fin n → Fin n → ℚ
-  factor : GramDomination.Certificate n rank
+  factor : DiskCovering.Energy.Graph.GramDomination.Certificate n rank
   epsilon : ℚ
 
 namespace HomogeneousCertificate
@@ -34,15 +35,15 @@ def check {n e r rows : ℕ} (c : HomogeneousCertificate n r rows)
     (d : Model n e rows) (target : ℚ) : Bool :=
   d.check && decide ((∀ i, 0 ≤ (d.system.box i).lo) ∧ 0 < c.mass.lo ∧
     CheckInv c.mass c.inverseMass ∧
-    AffineBound.check d.system (fun _ => pointBounds 1) c.massLower = true ∧
-    AffineBound.check d.system (fun _ => pointBounds (-1)) c.massUpper = true ∧
-    c.mass.lo ≤ AffineBound.value d.system c.massLower ∧
-    -c.mass.hi ≤ AffineBound.value d.system c.massUpper ∧
+    DiskCovering.Exact.Interval.AffineBound.check d.system (fun _ => pointBounds 1) c.massLower = true ∧
+    DiskCovering.Exact.Interval.AffineBound.check d.system (fun _ => pointBounds (-1)) c.massUpper = true ∧
+    c.mass.lo ≤ DiskCovering.Exact.Interval.AffineBound.value d.system c.massLower ∧
+    -c.mass.hi ≤ DiskCovering.Exact.Interval.AffineBound.value d.system c.massUpper ∧
     (∀ i j, c.matrix i j ≤ (c.entryBounds d target i j).lo) ∧
     0 < c.epsilon ∧ (∀ k, 0 ≤ c.factor.pivot k) ∧
     (∀ i j, c.gram i j+(if i=j then c.epsilon else 0) ≤ c.matrix i j))
 
-def homogGramTerm {n r : ℕ} (fac : GramDomination.Certificate n r)
+def homogGramTerm {n r : ℕ} (fac : DiskCovering.Energy.Graph.GramDomination.Certificate n r)
     (i j : Fin n) (k : Fin r) : ℚ :=
   let fki := fac.factor k i
   if fki = 0 then 0
@@ -51,7 +52,7 @@ def homogGramTerm {n r : ℕ} (fac : GramDomination.Certificate n r)
     if fkj = 0 then 0
     else fac.pivot k * fki * fkj
 
-private theorem homogGramTerm_eq {n r : ℕ} (fac : GramDomination.Certificate n r)
+private theorem homogGramTerm_eq {n r : ℕ} (fac : DiskCovering.Energy.Graph.GramDomination.Certificate n r)
     (i j : Fin n) (k : Fin r) :
     homogGramTerm fac i j k = fac.pivot k * fac.factor k i * fac.factor k j := by
   by_cases h1 : fac.factor k i = 0 <;> by_cases h2 : fac.factor k j = 0 <;>
@@ -61,15 +62,15 @@ def gramBounds {n e r rows : ℕ} (c : HomogeneousCertificate n r rows)
     (d : Model n e rows) (target : ℚ) : Bool :=
   let dMat := d.fastMatrix
   let dLin := Vector.ofFn d.fullLinear
-  let cMat := FiniteTable.materialize c.matrix
-  let fac := GramDomination.cacheCertificate c.factor
+  let cMat := DiskCovering.Exact.Certificate.FiniteTable.materialize c.matrix
+  let fac := DiskCovering.Energy.Graph.GramDomination.cacheCertificate c.factor
   let tail := scaleBounds (mulBounds c.inverseMass c.inverseMass) (d.fullBase - target)
   decide ((∀ i, 0 ≤ (d.system.box i).lo) ∧ 0 < c.mass.lo ∧
     CheckInv c.mass c.inverseMass ∧
-    AffineBound.check d.system (fun _ => pointBounds 1) c.massLower = true ∧
-    AffineBound.check d.system (fun _ => pointBounds (-1)) c.massUpper = true ∧
-    c.mass.lo ≤ AffineBound.value d.system c.massLower ∧
-    -c.mass.hi ≤ AffineBound.value d.system c.massUpper ∧
+    DiskCovering.Exact.Interval.AffineBound.check d.system (fun _ => pointBounds 1) c.massLower = true ∧
+    DiskCovering.Exact.Interval.AffineBound.check d.system (fun _ => pointBounds (-1)) c.massUpper = true ∧
+    c.mass.lo ≤ DiskCovering.Exact.Interval.AffineBound.value d.system c.massLower ∧
+    -c.mass.hi ≤ DiskCovering.Exact.Interval.AffineBound.value d.system c.massUpper ∧
     (∀ i j, cMat.get i j ≤ (addBounds (pointBounds (dMat.get i j))
       (addBounds (scaleBounds c.inverseMass ((dLin.get i + dLin.get j)/2)) tail)).lo) ∧
     0 < c.epsilon ∧ (∀ k, 0 ≤ fac.pivot k) ∧
@@ -84,8 +85,8 @@ theorem checkFast_eq {n e r rows : ℕ} (c : HomogeneousCertificate n r rows)
     c.checkFast d target = c.check d target := by
   unfold checkFast gramBounds check entryBounds gram
   dsimp only
-  simp only [Model.fastMatrix_get, FiniteTable.vector_get_ofFn, FiniteTable.materialize_get,
-    GramDomination.cacheCertificate_eq, ← Fin.sum_univ_def, homogGramTerm_eq]
+  simp only [DiskCovering.N27.Lower.Residual.OrdinaryEnergy.Model.fastMatrix_get, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn, DiskCovering.Exact.Certificate.FiniteTable.materialize_get,
+    DiskCovering.Energy.Graph.GramDomination.cacheCertificate_eq, ← Fin.sum_univ_def, homogGramTerm_eq]
 
 @[csimp] theorem check_eq_fast : @check = @checkFast := by
   funext n e r rows c d target
@@ -95,9 +96,9 @@ theorem positive {n r rows : ℕ} (c : HomogeneousCertificate n r rows)
     (he : 0 < c.epsilon) (hp : ∀ k, 0 ≤ c.factor.pivot k)
     (hc : ∀ i j, c.gram i j+(if i=j then c.epsilon else 0) ≤ c.matrix i j)
     (x : RVec n) (hx : ∀ i, 0 ≤ x i) (hm : 0 < ∑ i, x i) :
-    0 < GramDomination.quad (fun i j => (c.matrix i j : ℝ)) x := by
-  have hgram : 0 ≤ GramDomination.quad (fun i j => (c.gram i j : ℝ)) x := by
-    apply GramDomination.quad_nonneg_of_gram _
+    0 < DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) x := by
+  have hgram : 0 ≤ DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (c.gram i j : ℝ)) x := by
+    apply DiskCovering.Energy.Graph.GramDomination.quad_nonneg_of_gram _
       (fun k i => (c.factor.factor k i : ℝ)) (fun k => (c.factor.pivot k : ℝ))
     · intro i j
       simp only [gram, Rat.cast_sum, Rat.cast_mul]
@@ -141,10 +142,10 @@ theorem sound {n e r rows : ℕ} (c : HomogeneousCertificate n r rows)
     (x : RVec n) (hx : d.system.Holds x) : (target : ℝ) < d.energy x := by
   have hh : d.check = true ∧ ((∀ i, 0 ≤ (d.system.box i).lo) ∧ 0 < c.mass.lo ∧
       CheckInv c.mass c.inverseMass ∧
-      AffineBound.check d.system (fun _ => pointBounds 1) c.massLower = true ∧
-      AffineBound.check d.system (fun _ => pointBounds (-1)) c.massUpper = true ∧
-      c.mass.lo ≤ AffineBound.value d.system c.massLower ∧
-      -c.mass.hi ≤ AffineBound.value d.system c.massUpper ∧
+      DiskCovering.Exact.Interval.AffineBound.check d.system (fun _ => pointBounds 1) c.massLower = true ∧
+      DiskCovering.Exact.Interval.AffineBound.check d.system (fun _ => pointBounds (-1)) c.massUpper = true ∧
+      c.mass.lo ≤ DiskCovering.Exact.Interval.AffineBound.value d.system c.massLower ∧
+      -c.mass.hi ≤ DiskCovering.Exact.Interval.AffineBound.value d.system c.massUpper ∧
       (∀ i j, c.matrix i j ≤ (c.entryBounds d target i j).lo) ∧
       0 < c.epsilon ∧ (∀ k, 0 ≤ c.factor.pivot k) ∧
       (∀ i j, c.gram i j+(if i=j then c.epsilon else 0) ≤ c.matrix i j)) := by
@@ -154,11 +155,11 @@ theorem sound {n e r rows : ℕ} (c : HomogeneousCertificate n r rows)
     (show (0 : ℝ) ≤ (d.system.box i).lo by exact_mod_cast hxlo i).trans (hx.1 i).1
   let D : ℝ := ∑ i, x i
   have hmass : Contains c.mass D := by
-    have hm := AffineBound.projection_bounds d.system (fun _ => 1)
+    have hm := DiskCovering.Exact.Interval.AffineBound.projection_bounds d.system (fun _ => 1)
       c.massLower c.massUpper c.mass.lo c.mass.hi hml hmu hmlv hmuv hx
-    simpa only [Contains, D, AffineBound.dot, Rat.cast_one, one_mul] using hm
+    simpa only [Contains, D, DiskCovering.Exact.Interval.AffineBound.dot, Rat.cast_one, one_mul] using hm
   have hD : 0 < D := (show (0 : ℝ) < c.mass.lo by exact_mod_cast hm0).trans_le hmass.1
-  have hDi := Interval.inv hinv hmass
+  have hDi := DiskCovering.Exact.Interval.inv hinv hmass
   have hcoef (i j : Fin n) : (c.matrix i j : ℝ) ≤
       (d.matrix i j : ℝ)+((d.fullLinear i : ℝ)+(d.fullLinear j : ℝ))/2*D⁻¹+
         ((d.fullBase : ℝ)-(target : ℝ))*(D⁻¹*D⁻¹) := by
@@ -173,15 +174,15 @@ theorem sound {n e r rows : ℕ} (c : HomogeneousCertificate n r rows)
   have hquad := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin n))) =>
     Finset.sum_le_sum (fun j (_ : j ∈ (Finset.univ : Finset (Fin n))) =>
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hcoef i j) (hx0 i)) (hx0 j)))
-  change GramDomination.quad (fun i j => (c.matrix i j : ℝ)) x ≤
-    GramDomination.quad (fun i j => (d.matrix i j : ℝ)+((d.fullLinear i : ℝ)+(d.fullLinear j : ℝ))/2*D⁻¹+
+  change DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) x ≤
+    DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (d.matrix i j : ℝ)+((d.fullLinear i : ℝ)+(d.fullLinear j : ℝ))/2*D⁻¹+
       ((d.fullBase : ℝ)-(target : ℝ))*(D⁻¹*D⁻¹)) x at hquad
-  rw [QuadraticHomogenization.homogenization _ _ x _ _ D hD.ne' rfl] at hquad
+  rw [DiskCovering.N27.Lower.Energy.QuadraticHomogenization.homogenization _ _ x _ _ D hD.ne' rfl] at hquad
   have hpositive := c.positive he hp hres x hx0 hD
   have hlower := d.quadratic_lower hd x hx hx0
   change (target : ℝ) < d.energy x
   change (d.fullBase : ℝ)+(∑ i, (d.fullLinear i : ℝ)*x i)+
-    GramDomination.quad (fun i j => (d.matrix i j : ℝ)) x ≤ d.energy x at hlower
+    DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (d.matrix i j : ℝ)) x ≤ d.energy x at hlower
   linarith
 
 end HomogeneousCertificate
@@ -204,4 +205,4 @@ theorem Evidence.sound {n e rows : ℕ} (c : Evidence n rows) (d : Model n e row
   | homogeneous rank cert => exact cert.sound d target h x hx
   | moment cert => exact cert.sound d target h x hx
 
-end DiskCovering.N27.Residual.OrdinaryEnergy
+end DiskCovering.N27.Lower.Residual.OrdinaryEnergy

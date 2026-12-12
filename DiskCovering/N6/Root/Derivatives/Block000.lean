@@ -7,9 +7,12 @@ public import DiskCovering.N6.Root.CenterRanges
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N6.RootCircuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+namespace DiskCovering.N6.Root.Derivatives.RootCircuit
+open DiskCovering.N6.Root.RootCircuit
+open Ranges.RootCircuit
+open Exact.Interval (deriv_sqrt_form)
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -44,8 +47,8 @@ theorem d17_0 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n16 ((u,p.1.2),p.2)))
     (n105 p * (n17 p * 2)⁻¹) p.1.1
   rw [mul_comm (n17 p) 2]
-  exact deriv_sqrt_form (d16_0 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b16 ∨ Interval.Bounds.hi b16 < 0) (range16 p hp))
+  exact deriv_sqrt_form (d16_0 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b16 ∨ Exact.Interval.Bounds.hi b16 < 0) (range16 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -60,8 +63,8 @@ theorem d49_0 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n48 ((u,p.1.2),p.2)))
     (n111 p * (n49 p * 2)⁻¹) p.1.1
   rw [mul_comm (n49 p) 2]
-  exact deriv_sqrt_form (d48_0 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b48 ∨ Interval.Bounds.hi b48 < 0) (range48 p hp))
+  exact deriv_sqrt_form (d48_0 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b48 ∨ Exact.Interval.Bounds.hi b48 < 0) (range48 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -103,8 +106,8 @@ theorem d27_0 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n26 ((u,p.1.2),p.2)))
     (n163 p * (n27 p * 2)⁻¹) p.1.1
   rw [mul_comm (n27 p) 2]
-  exact deriv_sqrt_form (d26_0 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b26 ∨ Interval.Bounds.hi b26 < 0) (range26 p hp))
+  exact deriv_sqrt_form (d26_0 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b26 ∨ Exact.Interval.Bounds.hi b26 < 0) (range26 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -124,8 +127,8 @@ theorem d38_0 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n37 ((u,p.1.2),p.2)))
     (n178 p * (n38 p * 2)⁻¹) p.1.1
   rw [mul_comm (n38 p) 2]
-  exact deriv_sqrt_form (d37_0 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b37 ∨ Interval.Bounds.hi b37 < 0) (range37 p hp))
+  exact deriv_sqrt_form (d37_0 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b37 ∨ Exact.Interval.Bounds.hi b37 < 0) (range37 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -170,8 +173,8 @@ theorem d17_1 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n16 ((p.1.1,u),p.2)))
     (n216 p * (n17 p * 2)⁻¹) p.1.2
   rw [mul_comm (n17 p) 2]
-  exact deriv_sqrt_form (d16_1 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b16 ∨ Interval.Bounds.hi b16 < 0) (range16 p hp))
+  exact deriv_sqrt_form (d16_1 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b16 ∨ Exact.Interval.Bounds.hi b16 < 0) (range16 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -186,8 +189,8 @@ theorem d49_1 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n48 ((p.1.1,u),p.2)))
     (n111 p * (n49 p * 2)⁻¹) p.1.2
   rw [mul_comm (n49 p) 2]
-  exact deriv_sqrt_form (d48_1 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b48 ∨ Interval.Bounds.hi b48 < 0) (range48 p hp))
+  exact deriv_sqrt_form (d48_1 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b48 ∨ Exact.Interval.Bounds.hi b48 < 0) (range48 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -229,8 +232,8 @@ theorem d27_1 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n26 ((p.1.1,u),p.2)))
     (n255 p * (n27 p * 2)⁻¹) p.1.2
   rw [mul_comm (n27 p) 2]
-  exact deriv_sqrt_form (d26_1 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b26 ∨ Interval.Bounds.hi b26 < 0) (range26 p hp))
+  exact deriv_sqrt_form (d26_1 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b26 ∨ Exact.Interval.Bounds.hi b26 < 0) (range26 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -250,8 +253,8 @@ theorem d38_1 (p : Point3) (hp : InRootBox p) :
   change HasDerivAt (fun u => Real.sqrt (n37 ((p.1.1,u),p.2)))
     (n266 p * (n38 p * 2)⁻¹) p.1.2
   rw [mul_comm (n38 p) 2]
-  exact deriv_sqrt_form (d37_1 p hp) (Interval.ne_zero
-    (by decide +kernel : 0 < Interval.Bounds.lo b37 ∨ Interval.Bounds.hi b37 < 0) (range37 p hp))
+  exact deriv_sqrt_form (d37_1 p hp) (Exact.Interval.ne_zero
+    (by decide +kernel : 0 < Exact.Interval.Bounds.lo b37 ∨ Exact.Interval.Bounds.hi b37 < 0) (range37 p hp))
 
 arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p directions [
   u => ((u,p.1.2),p.2) at p.1.1 inputs [hasDerivAt_id' p.1.1, hasDerivAt_const p.1.1 p.1.2, hasDerivAt_const p.1.1 p.2],
@@ -332,4 +335,4 @@ arithmetic_dag_derivatives n d range b (p : Point3) (hp : InRootBox p) at p dire
 
 
 
-end DiskCovering.N6.RootCircuit
+end DiskCovering.N6.Root.Derivatives.RootCircuit

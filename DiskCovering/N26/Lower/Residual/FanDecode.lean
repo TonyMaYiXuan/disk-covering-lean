@@ -1,13 +1,13 @@
 module
 
 public import DiskCovering.N26.Lower.Residual.AreaRows
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual
+namespace DiskCovering.N26.Lower.Residual
 
-open CompactData AreaPrice
+open Exact.Certificate.CompactStream DiskCovering.N26.Lower.Exact.Kernels.AreaPrice
 
 structure FanPacket (n : ℕ) where
   source : Source n
@@ -51,14 +51,14 @@ def readFan := readFanAt 36
 
 def checkFan (n : ℕ) (code : Payload) : Bool :=
   match parse code (readFan n) with
-  | some p => AreaPrice.check p.source 100000000 1 (37304/10000) p.prices
+  | some p => DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.check p.source 100000000 1 (37304/10000) p.prices
   | none => false
 
 theorem fan_sound {n : ℕ} {code : Payload} (h : checkFan n code = true) :
     ∃ p, parse code (readFan n) = some p ∧
-      AreaPrice.check p.source 100000000 1 (37304/10000) p.prices = true := by
+      DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.check p.source 100000000 1 (37304/10000) p.prices = true := by
   cases he : parse code (readFan n) with
   | none => simp [checkFan,he] at h
   | some p => exact ⟨p,rfl,by simpa [checkFan,he] using h⟩
 
-end DiskCovering.N26.Residual
+end DiskCovering.N26.Lower.Residual

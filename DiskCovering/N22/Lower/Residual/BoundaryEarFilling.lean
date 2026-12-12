@@ -12,37 +12,39 @@ a boundary owner that common coefficient is zero, because an original
 boundary edge has exactly one actual incident face.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Residual.Classification
+open DiskCovering.N22.Lower.Classification (ActualFace StrictVoronoiCover actualEdgeUnit actualEdgeUnit_incidence)
 
-open UnitDiskVoronoi FiniteCycleFilling VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators Classical
 noncomputable section
 
 namespace StrictVoronoiCover.BoundaryEarFilling
+open DiskCovering.N22.Lower.Classification.StrictVoronoiCover (actual_edge_has_face all_site_activeLink_connected boundaryFace boundaryFace_members boundaryFace_unique mem_pairFaces pairFaces pairFaces_card_le_two thirteen_le_boundary)
 
 variable (D : StrictVoronoiCover)
 
-def edge {x y : Fin D.m} (h : voronoiDualGraph D.center x y) : ActualEdge D.center :=
-  ⟨s(x,y),(SimpleGraph.mem_edgeSet (G := actualLinkSkeleton D.center)).2 h⟩
+def edge {x y : Fin D.m} (h : voronoiDualGraph D.center x y) : DiskCovering.N22.Lower.Classification.ActualEdge D.center :=
+  ⟨s(x,y),(SimpleGraph.mem_edgeSet (G := DiskCovering.N22.Lower.Classification.actualLinkSkeleton D.center)).2 h⟩
 
 theorem edgeUnit_incidence {x y : Fin D.m} (h : voronoiDualGraph D.center x y)
     (v : Fin D.m) :
-    ((incidence actualEdgeSrc actualEdgeDst).mulVecLin (actualEdgeUnit (edge D h))) v=
+    ((incidence DiskCovering.N22.Lower.Classification.actualEdgeSrc DiskCovering.N22.Lower.Classification.actualEdgeDst).mulVecLin (actualEdgeUnit (edge D h))) v=
       (if v=x then (1:ZMod 2) else 0)+(if v=y then 1 else 0) := by
   have hh := actualEdgeUnit_incidence (edge D h) v
-  have he : s(actualEdgeSrc (edge D h),actualEdgeDst (edge D h))=s(x,y) :=
-    actualEdge_endpoints (edge D h)
+  have he : s(DiskCovering.N22.Lower.Classification.actualEdgeSrc (edge D h),DiskCovering.N22.Lower.Classification.actualEdgeDst (edge D h))=s(x,y) :=
+    DiskCovering.N22.Lower.Classification.actualEdge_endpoints (edge D h)
   rcases Sym2.eq_iff.mp he with ⟨hs,ht⟩ | ⟨hs,ht⟩
   · simpa only [hs,ht] using hh
   · simpa only [hs,ht,add_comm] using hh
 
-variable (coeff : D.Face→ZMod 2) (chain : ActualEdge D.center→ZMod 2)
-  (hboundary : (∑ f,coeff f • actualEdgeFaceBoundary f)=chain)
+variable (coeff : D.Face→ZMod 2) (chain : DiskCovering.N22.Lower.Classification.ActualEdge D.center→ZMod 2)
+  (hboundary : (∑ f,coeff f • DiskCovering.N22.Lower.Classification.actualEdgeFaceBoundary f)=chain)
 
 include hboundary
 
 theorem pair_sum_zero (v x : Fin D.m) (hvx : v≠x)
-    (hz : ∀ e : ActualEdge D.center,v∈e.val→chain e=0)
+    (hz : ∀ e : DiskCovering.N22.Lower.Classification.ActualEdge D.center,v∈e.val→chain e=0)
     (hex : ∃ f : D.Face,v∈f.val ∧ x∈f.val) :
     (∑ f∈D.pairFaces v x,coeff f)=0 := by
   obtain ⟨f,hvf,hxf⟩ := hex
@@ -51,10 +53,10 @@ theorem pair_sum_zero (v x : Fin D.m) (hvx : v≠x)
   have hb := congrFun hboundary e
   rw [hz e (by simp [e,edge])] at hb
   simpa [pairFaces,Finset.sum_filter,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,
-    actualEdgeFaceBoundary,e,edge,ActualFace.linkTriangle_edge,hvx] using hb
+    DiskCovering.N22.Lower.Classification.actualEdgeFaceBoundary,e,edge,DiskCovering.N22.Lower.Classification.ActualFace.linkTriangle_edge,hvx] using hb
 
 theorem pair_coeff_eq (v x : Fin D.m) (hvx : v≠x)
-    (hz : ∀ e : ActualEdge D.center,v∈e.val→chain e=0)
+    (hz : ∀ e : DiskCovering.N22.Lower.Classification.ActualEdge D.center,v∈e.val→chain e=0)
     (f g : D.Face) (hvf : v∈f.val) (hxf : x∈f.val)
     (hvg : v∈g.val) (hxg : x∈g.val) : coeff f=coeff g := by
   by_cases hfg : f=g
@@ -80,7 +82,7 @@ theorem pair_coeff_eq (v x : Fin D.m) (hvx : v≠x)
 /-- Connectedness here is the theorem for the actual complete site link.
 No selected sublink, prescribed order, or face-adjacency premise is used. -/
 theorem incident_coeff_eq (v : Fin D.m)
-    (hz : ∀ e : ActualEdge D.center,v∈e.val→chain e=0)
+    (hz : ∀ e : DiskCovering.N22.Lower.Classification.ActualEdge D.center,v∈e.val→chain e=0)
     (f g : D.Face) (hvf : v∈f.val) (hvg : v∈g.val) : coeff f=coeff g := by
   let chosen : Neighbor D.center v→D.Face := fun a =>
     Classical.choose (D.actual_edge_has_face a.property)
@@ -111,7 +113,7 @@ theorem incident_coeff_eq (v : Fin D.m)
         (hchosen b').1 (hchosen b').2 hvg hbg))
 
 theorem owner_coeff_zero (i : Fin D.B)
-    (hz : ∀ e : ActualEdge D.center,D.boundary.owner i∈e.val→chain e=0)
+    (hz : ∀ e : DiskCovering.N22.Lower.Classification.ActualEdge D.center,D.boundary.owner i∈e.val→chain e=0)
     (f : D.Face) (hif : D.boundary.owner i∈f.val) : coeff f=0 := by
   let g := D.boundaryFace i
   have hg := D.boundaryFace_members i
@@ -135,4 +137,4 @@ theorem owner_coeff_zero (i : Fin D.B)
 
 end StrictVoronoiCover.BoundaryEarFilling
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Residual.Classification

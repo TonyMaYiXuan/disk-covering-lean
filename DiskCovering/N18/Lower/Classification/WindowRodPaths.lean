@@ -7,9 +7,10 @@ meta import DiskCovering.N18.Lower.Classification.WindowRodPathsCore
 
 /-! The actual finite window gate and its physical consequences. -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
+open Root (thresholdU)
 
-open UnitDiskVoronoi PhysicalAngleBase
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.Census.PhysicalAngleBase
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -53,4 +54,4 @@ def angleRealizationOfPhysicalModel {m : NormalForm} (hm : Admissible m)
       100000*theta i := rfl
 
 end
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

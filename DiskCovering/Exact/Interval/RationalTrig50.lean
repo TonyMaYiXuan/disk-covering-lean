@@ -18,9 +18,9 @@ argument domain; the checker rejects a failed reduction.  This precision
 is sufficient to bind existing endpoint values with 1/40! error allowances.
 -/
 
-namespace DiskCovering.RationalTrig50
+namespace DiskCovering.Exact.Interval.RationalTrig50
 
-open DiskCovering.Interval
+
 
 def taylorError : ℚ := 2*(8/5:ℚ)^50/(Nat.factorial 50:ℚ)
 
@@ -31,8 +31,8 @@ structure PiCertificate where
 
 def checkPi (p : PiCertificate) : Bool :=
   decide (3<p.lower ∧ p.lower<p.upper ∧ p.upper<16/5 ∧
-    taylorError<RationalTrig.cosTaylor (p.lower/2) ∧
-    RationalTrig.cosTaylor (p.upper/2)< -taylorError)
+    taylorError<DiskCovering.Exact.Interval.RationalTrig.cosTaylor (p.lower/2) ∧
+    DiskCovering.Exact.Interval.RationalTrig.cosTaylor (p.upper/2)< -taylorError)
 
 def actualPi : PiCertificate :=
   ⟨314159265358979323846264338327950288419716939937510/10^50,
@@ -46,8 +46,8 @@ def piApprox : ℚ := (actualPi.lower+actualPi.upper)/2
 def piError : ℚ := (actualPi.upper-actualPi.lower)/2
 
 def error (a : ℚ) : ℚ := |a| * piError+taylorError
-def sinCenter (a : ℚ) : ℚ := RationalTrig.sinTaylor (piApprox*a)
-def cosCenter (a : ℚ) : ℚ := RationalTrig.cosTaylor (piApprox*a)
+def sinCenter (a : ℚ) : ℚ := DiskCovering.Exact.Interval.RationalTrig.sinTaylor (piApprox*a)
+def cosCenter (a : ℚ) : ℚ := DiskCovering.Exact.Interval.RationalTrig.cosTaylor (piApprox*a)
 
 def checkSmallSinPi (a : ℚ) (b : Bounds) : Bool :=
   if a=0 then decide (b.lo≤0 ∧ 0≤b.hi)
@@ -64,21 +64,21 @@ theorem pi_sound {p : PiCertificate} (h:checkPi p=true) :
   obtain ⟨hlo,hord,hhi,hcoslo,hcoshi⟩ := of_decide_eq_true h
   have h₀ : |p.lower/2|≤(8/5:ℚ) := by rw [abs_of_pos (by linarith)]; linarith
   have h₁ : |p.upper/2|≤(8/5:ℚ) := by rw [abs_of_pos (by linarith)]; linarith
-  have hc₀ := RationalTrig.cosTaylor_error_bound (p.lower/2) (8/5)
+  have hc₀ := DiskCovering.Exact.Interval.RationalTrig.cosTaylor_error_bound (p.lower/2) (8/5)
     (by norm_num) (by norm_num) h₀
-  have hc₁ := RationalTrig.cosTaylor_error_bound (p.upper/2) (8/5)
+  have hc₁ := DiskCovering.Exact.Interval.RationalTrig.cosTaylor_error_bound (p.upper/2) (8/5)
     (by norm_num) (by norm_num) h₁
   change |Real.cos ((p.lower/2:ℚ):ℝ)-
-    (RationalTrig.cosTaylor (p.lower/2):ℝ)|≤(taylorError:ℝ) at hc₀
+    (DiskCovering.Exact.Interval.RationalTrig.cosTaylor (p.lower/2):ℝ)|≤(taylorError:ℝ) at hc₀
   change |Real.cos ((p.upper/2:ℚ):ℝ)-
-    (RationalTrig.cosTaylor (p.upper/2):ℝ)|≤(taylorError:ℝ) at hc₁
+    (DiskCovering.Exact.Interval.RationalTrig.cosTaylor (p.upper/2):ℝ)|≤(taylorError:ℝ) at hc₁
   have hp₀ : 0<Real.cos ((p.lower/2:ℚ):ℝ) := by
-    have hb := (abs_le.mp hc₀).1
-    have hs : (taylorError:ℝ)<(RationalTrig.cosTaylor (p.lower/2):ℝ) := by exact_mod_cast hcoslo
+    have hb := (_root_.abs_le.mp hc₀).1
+    have hs : (taylorError:ℝ)<(DiskCovering.Exact.Interval.RationalTrig.cosTaylor (p.lower/2):ℝ) := by exact_mod_cast hcoslo
     linarith
   have hp₁ : Real.cos ((p.upper/2:ℚ):ℝ)<0 := by
-    have hb := (abs_le.mp hc₁).2
-    have hs : (RationalTrig.cosTaylor (p.upper/2):ℝ)< -(taylorError:ℝ) := by exact_mod_cast hcoshi
+    have hb := (_root_.abs_le.mp hc₁).2
+    have hs : (DiskCovering.Exact.Interval.RationalTrig.cosTaylor (p.upper/2):ℝ)< -(taylorError:ℝ) := by exact_mod_cast hcoshi
     linarith
   have hloR : (3:ℝ)<p.lower := by exact_mod_cast hlo
   have hordR : (p.lower:ℝ)<p.upper := by exact_mod_cast hord
@@ -131,7 +131,7 @@ private theorem argument_small {a : ℚ} (ha:|a|≤1/2) : |piApprox*a|≤8/5 := 
 
 theorem sin_error {a : ℚ} (ha:|a|≤1/2) :
     |Real.sin (Real.pi*(a:ℝ))-(sinCenter a:ℝ)|≤(error a:ℝ) := by
-  have ht := RationalTrig.sinTaylor_error_bound (piApprox*a) (8/5)
+  have ht := DiskCovering.Exact.Interval.RationalTrig.sinTaylor_error_bound (piApprox*a) (8/5)
     (by norm_num) (by norm_num) (argument_small ha)
   have hl := Real.abs_sin_sub_sin_le (Real.pi*(a:ℝ)) ((piApprox*a:ℚ):ℝ)
   have hh := (abs_sub_le (Real.sin (Real.pi*(a:ℝ)))
@@ -141,7 +141,7 @@ theorem sin_error {a : ℚ} (ha:|a|≤1/2) :
 
 theorem cos_error {a : ℚ} (ha:|a|≤1/2) :
     |Real.cos (Real.pi*(a:ℝ))-(cosCenter a:ℝ)|≤(error a:ℝ) := by
-  have ht := RationalTrig.cosTaylor_error_bound (piApprox*a) (8/5)
+  have ht := DiskCovering.Exact.Interval.RationalTrig.cosTaylor_error_bound (piApprox*a) (8/5)
     (by norm_num) (by norm_num) (argument_small ha)
   have hl := Real.abs_cos_sub_cos_le (Real.pi*(a:ℝ)) ((piApprox*a:ℚ):ℝ)
   have hh := (abs_sub_le (Real.cos (Real.pi*(a:ℝ)))
@@ -158,7 +158,7 @@ theorem checkSmallSinPi_sound {a : ℚ} {b : Bounds} (h:checkSmallSinPi a b=true
     exact ⟨by exact_mod_cast hh.1,by exact_mod_cast hh.2⟩
   · have hh : |a|≤1/2 ∧ b.lo≤sinCenter a-error a ∧ sinCenter a+error a≤b.hi :=
       of_decide_eq_true (by simpa [checkSmallSinPi,ha] using h)
-    have hs := abs_le.mp (sin_error hh.1)
+    have hs := _root_.abs_le.mp (sin_error hh.1)
     have hlo : (b.lo:ℝ)≤(sinCenter a:ℝ)-(error a:ℝ) := by exact_mod_cast hh.2.1
     have hhi : (sinCenter a:ℝ)+(error a:ℝ)≤(b.hi:ℝ) := by exact_mod_cast hh.2.2
     constructor <;> linarith [hs.1,hs.2]
@@ -172,7 +172,7 @@ theorem checkSmallCosPi_sound {a : ℚ} {b : Bounds} (h:checkSmallCosPi a b=true
     exact ⟨by exact_mod_cast hh.1,by exact_mod_cast hh.2⟩
   · have hh : |a|≤1/2 ∧ b.lo≤cosCenter a-error a ∧ cosCenter a+error a≤b.hi :=
       of_decide_eq_true (by simpa [checkSmallCosPi,ha] using h)
-    have hs := abs_le.mp (cos_error hh.1)
+    have hs := _root_.abs_le.mp (cos_error hh.1)
     have hlo : (b.lo:ℝ)≤(cosCenter a:ℝ)-(error a:ℝ) := by exact_mod_cast hh.2.1
     have hhi : (cosCenter a:ℝ)+(error a:ℝ)≤(b.hi:ℝ) := by exact_mod_cast hh.2.2
     constructor <;> linarith [hs.1,hs.2]
@@ -233,4 +233,4 @@ theorem checkCosPi_sound {a : ℚ} {b : Bounds} (h:checkCosPi a b=true) :
 
 
 end
-end DiskCovering.RationalTrig50
+end DiskCovering.Exact.Interval.RationalTrig50

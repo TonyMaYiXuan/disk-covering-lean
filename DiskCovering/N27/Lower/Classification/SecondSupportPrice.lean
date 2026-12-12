@@ -9,9 +9,10 @@ meta import DiskCovering.N27.Lower.Classification.PhysicalPriceCover
 /-! The second supporting-price line uses the SAME accepted 512 closed
 radial cells and the SAME actual owner charge. No new inverse-trigonometric
 estimate and no smaller radial domain are introduced. -/
-namespace DiskCovering.N27.Classification.SupportPrices
+namespace DiskCovering.N27.Lower.Classification.SupportPrices
+open DiskCovering.N27.Root (upperRadius)
 
-open SupportPriceData
+open DiskCovering.N27.Lower.Classification.SupportPriceData
 
 def HalfPriceBounds : Prop := ∀ i : Fin 512,
   (angles i).single + (1/2)*(angles i).beta < (121/250 : ℚ) ∧
@@ -63,9 +64,9 @@ theorem multiple_half_price {d : ℝ} (hd : d ∈ Set.Icc (1-upperRadius) 1) :
   linarith
 
 end
-end DiskCovering.N27.Classification.SupportPrices
+end DiskCovering.N27.Lower.Classification.SupportPrices
 
-namespace DiskCovering.N27.Classification.SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.SupportAccounting
 
 open scoped BigOperators
 noncomputable section
@@ -141,11 +142,11 @@ theorem paid_bound_parameterized {k b : ℕ} (owner : Fin k → Fin b)
   nlinarith
 
 end
-end DiskCovering.N27.Classification.SupportAccounting
+end DiskCovering.N27.Lower.Classification.SupportAccounting
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
 
-open CentralPatchBoundary SupportAccounting
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N27.Lower.Classification.SupportAccounting
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R) (D : Data C.centers C.block)
 
@@ -163,18 +164,18 @@ theorem actual_half_paid_bound :
   apply h
   · intro o ho hm
     have hn : ¬2 ≤ multiplicity (C.edgeOwner D) o := by omega
-    have hp := SupportPrices.single_half_price (C.ownerRadial_mem o)
+    have hp := DiskCovering.N27.Lower.Classification.SupportPrices.single_half_price (C.ownerRadial_mem o)
     have hb := C.ownerHalfAngle_le_footprint o
     simp only [centralCharge,ite_eq_left ho,ite_eq_right hn]
-    change SupportPrices.singleCapacity (C.ownerRadial o)+(1/2)*C.ownerHalfAngle o < 121/250
+    change DiskCovering.N27.Lower.Classification.SupportPrices.singleCapacity (C.ownerRadial o)+(1/2)*C.ownerHalfAngle o < 121/250
     linarith
   · intro o ho hm
-    have hp := SupportPrices.multiple_half_price (C.ownerRadial_mem o)
+    have hp := DiskCovering.N27.Lower.Classification.SupportPrices.multiple_half_price (C.ownerRadial_mem o)
     have hb := C.ownerHalfAngle_le_footprint o
     simp only [centralCharge,ite_eq_left ho,ite_eq_left hm]
-    change SupportPrices.multipleCapacity (C.ownerRadial o)+(1/2)*C.ownerHalfAngle o < 17/25
+    change DiskCovering.N27.Lower.Classification.SupportPrices.multipleCapacity (C.ownerRadial o)+(1/2)*C.ownerHalfAngle o < 17/25
     linarith
 
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

@@ -8,8 +8,9 @@ meta import DiskCovering.N24.Lower.Candidate.Bernstein.SymmetricIndices
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
-open DiskCovering.Interval QuinticSimplex
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
+open Geometry.Basic (length)
+open Exact.Interval DiskCovering.Energy.Simplex.QuinticSimplex
 open scoped BigOperators
 
 abbrev Pattern := Fin 5 → Fin 3
@@ -45,13 +46,13 @@ theorem pattern_eval {m : HessianMode} (hm : m∈hModes) (v : Index) :
   simp [patternTrig,trigAt,a,b,mul_comm]
 
 def widthBox (r : Nat) : Bounds :=
-  scaleBounds (subBounds (pointBounds (15*247831/500000)) (scaleBounds HighPrecisionTrig.piBounds 2)) ((r:ℚ)/2)
+  scaleBounds (subBounds (pointBounds (15*247831/500000)) (scaleBounds Exact.Interval.HighPrecisionTrig.piBounds 2)) ((r:ℚ)/2)
 
 theorem width_sound (p : Phase) : Contains (widthBox p.amplitude) (halfWidth p) := by
   have z := scaleBounds_contains (subBounds_contains (pointBounds_contains (15*247831/500000))
-    (scaleBounds_contains HighPrecisionTrig.piBounds_contains 2)) ((p.amplitude:ℚ)/2)
+    (scaleBounds_contains Exact.Interval.HighPrecisionTrig.piBounds_contains 2)) ((p.amplitude:ℚ)/2)
   convert z using 1
-  all_goals first | rfl | (unfold halfWidth GapChart.deficit GapChart.cap; push_cast; ring)
+  all_goals first | rfl | (unfold halfWidth DiskCovering.N24.Lower.Candidate.GapChart.deficit DiskCovering.N24.Lower.Candidate.GapChart.cap; push_cast; ring)
 
 def e1 (a b c d e : Int) := a+b+c+d+e
 def e2 (a b c d e : Int) := a*b+a*c+a*d+a*e+b*c+b*d+b*e+c*d+c*e+d*e
@@ -138,4 +139,4 @@ theorem polar_identity (p : Phase) (a c : ℝ) (i j k l n : Anchor) :
   ring
 
 end
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

@@ -8,10 +8,8 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 /-! Preserve the 22-disk names for the shared directed face boundary. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
 
-export UnitDiskVoronoi (actualDirectedEdges actualDirectedBoundary
-  actualDirectedBoundary_simple actualDirectedBoundary_balanced
-  actualDirectedBoundary_sum)
+export Geometry.UnitDiskVoronoi (actualDirectedEdges actualDirectedBoundary actualDirectedBoundary_simple actualDirectedBoundary_balanced actualDirectedBoundary_sum)
 
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

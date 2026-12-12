@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 /-! A free edge in every nonempty subfamily makes the face-boundary vectors
 linearly independent over any field. -/
 
-namespace DiskCovering.FiniteBoundaryIndependence
+namespace DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIndependence
 
 open scoped BigOperators
 
@@ -43,4 +43,4 @@ theorem boundaries_linearIndependent {β ε K : Type*} [Fintype β] [DecidableEq
   have hgzero : coeff g = 0 := by simpa using hsum
   exact hgnonzero hgzero
 
-end DiskCovering.FiniteBoundaryIndependence
+end DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIndependence

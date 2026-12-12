@@ -7,9 +7,9 @@ public import DiskCovering.Energy.Harmonic.HarmonicCoefficientBounds
 /-! N11-only c=1/6 specialization. The original shared c=3/16 module is
 unchanged. Tensor moments and their generic 190/850/32 perturbation bounds
 are reused directly. -/
-namespace DiskCovering.N11.CandidateSixthTensor11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSixthTensor11
 open scoped BigOperators
-open DiskCovering.HarmonicTensorBounds
+open Energy.Harmonic.HarmonicTensorBounds
 noncomputable section
 variable {I E : Type*} [Fintype I] [Fintype E]
 
@@ -90,4 +90,4 @@ theorem strengthened_coefficient_error (w wbar : E → ℝ) (D Dbar : E → I �
   nlinarith
 
 end
-end DiskCovering.N11.CandidateSixthTensor11
+end DiskCovering.N11.Lower.Candidate.CandidateSixthTensor11

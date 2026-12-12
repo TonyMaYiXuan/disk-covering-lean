@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N27.Lower.Residual.AttachmentOuterOrder
 public import DiskCovering.N27.Lower.Residual.MixedOuterBoundary
-public import DiskCovering.N27.Lower.Geometry.FiniteRingColors
+public import DiskCovering.N27.Lower.Geometry.Bundle00
 
 @[expose] public section
 
@@ -12,14 +12,15 @@ or the unique outside label.  Collapsing that outside label to its one
 possible shell root is used only for a color equation.  The two silent
 OX/OS transitions have zero projected incidence in F₂, so the same pure
 collarBoundaryCheck recovers the projected shell color. -/
-namespace DiskCovering.N27.Residual.AttachmentBoundary
+namespace DiskCovering.N27.Lower.Residual.AttachmentBoundary
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical BigOperators
 noncomputable section
 set_option maxHeartbeats 0
 variable {R : ℝ} (C : ActualCompetitor R) (ha : C.outsideBlock.card=1)
-variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(OwnerArcFilling.supporters C).card)
+variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card)
 
 section
 include ha hcount
@@ -57,9 +58,9 @@ theorem outerPosition_nonstationary (a : Fin (active C).card) :
   have hp := outerPosition_pair C ha hB hcount a
   rw [he] at hp
   rcases Sym2.eq_iff.mp hp with ⟨h₀,h₁⟩|⟨h₀,h₁⟩
-  · exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
+  · exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
       (h₁.symm.trans h₀)
-  · exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
+  · exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
       (h₀.symm.trans h₁)
 
 theorem outer_changes_inner_label_eq (i : Fin (cycle C).length)
@@ -71,8 +72,8 @@ theorem outer_changes_inner_label_eq (i : Fin (cycle C).length)
   let d := (K.vertex (finRotate K.length i)).val
   let f := (cycleFace C i).val
   have hm := transition_incident C i
-  have he := (MixedIncidence.mem_incident C f e).mp hm.1
-  have hd := (MixedIncidence.mem_incident C f d).mp hm.2
+  have he := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C f e).mp hm.1
+  have hd := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C f d).mp hm.2
   have hoo : e.val.1≠d.val.1 := by
     intro h
     apply hi
@@ -111,8 +112,8 @@ theorem outerFace_vertices (a : Fin (active C).card) :
   let p := outerPosition C ha hB hcount a
   let f := outerFace C ha hB hcount a
   have hm := transition_incident C p
-  have he := (MixedIncidence.mem_incident C f.val ((cycle C).vertex p).val).mp hm.1
-  have hd := (MixedIncidence.mem_incident C f.val
+  have he := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C f.val ((cycle C).vertex p).val).mp hm.1
+  have hd := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C f.val
     ((cycle C).vertex (finRotate (cycle C).length p)).val).mp hm.2
   have hp := outerPosition_pair C ha hB hcount a
   have hoa : C.ownerCycle.owner (activeOrder C a)∈f.val.val.val := by
@@ -130,7 +131,7 @@ theorem outerFace_vertices (a : Fin (active C).card) :
   have hab : C.ownerCycle.owner (activeOrder C a)≠
       C.ownerCycle.owner (activeOrder C (finRotate (active C).card a)) := by
     intro h
-    exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
+    exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
       ((activeOrder C).injective (C.ownerCycle.owner_injective h)).symm
   exact f.val.val.eq_three_members hab
     (fun h => outerSite_nonowner C ha hB hcount a (h ▸ haO))
@@ -139,29 +140,29 @@ theorem outerFace_vertices (a : Fin (active C).card) :
 theorem outerFace_injective : Function.Injective (outerFace C ha hB hcount) := by
   intro a b he
   have hp := cycleFace_injective C he
-  apply FiniteCyclicList.pair_index_injective (active_card_ge_three C ha hcount)
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective (active_card_ge_three C ha hcount)
   dsimp only
   rw [← outerPosition_pair C ha hB hcount a,← outerPosition_pair C ha hB hcount b,hp]
 
 theorem outerFace_ne_boundaryFace (a : Fin (active C).card) (j : Fin C.actualBoundary.size) :
     outerFace C ha hB hcount a≠boundaryFace C ha j := by
   intro he
-  have hoa : C.ownerCycle.owner (activeOrder C a)∈(MixedIncidence.boundaryFace C j).val.val := by
+  have hoa : C.ownerCycle.owner (activeOrder C a)∈(DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace C j).val.val := by
     change _∈(boundaryFace C ha j).val.val.val
     rw [← he,outerFace_vertices];simp
   have hob : C.ownerCycle.owner (activeOrder C (finRotate (active C).card a))∈
-      (MixedIncidence.boundaryFace C j).val.val := by
+      (DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace C j).val.val := by
     change _∈(boundaryFace C ha j).val.val.val
     rw [← he,outerFace_vertices];simp
-  have h₀ := MixedIncidence.boundaryFace_owner C j ((C.ownerCycle_exact _).mpr ⟨_,rfl⟩) hoa
-  have h₁ := MixedIncidence.boundaryFace_owner C j ((C.ownerCycle_exact _).mpr ⟨_,rfl⟩) hob
-  exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
+  have h₀ := DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_owner C j ((C.ownerCycle_exact _).mpr ⟨_,rfl⟩) hoa
+  have h₁ := DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_owner C j ((C.ownerCycle_exact _).mpr ⟨_,rfl⟩) hob
+  exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) a
     ((activeOrder C).injective (C.ownerCycle.owner_injective (h₀.trans h₁.symm))).symm
 
 def supportEdge (j : Fin C.actualBoundary.size) : Edge C := by
-  let e := MixedIncidence.supportEdge C j
+  let e := DiskCovering.N27.Lower.Residual.MixedIncidence.supportEdge C j
   refine ⟨e,⟨boundaryFace C ha j,?_⟩⟩
-  apply (MixedIncidence.mem_incident C _ e).mpr
+  apply (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C _ e).mpr
   change C.actualBoundary.support j∈(C.actualBoundary.outsideFace j).val ∧
     C.actualBoundary.vertex j∈(C.actualBoundary.outsideFace j).val
   rw [C.actualBoundary.outside_vertices]
@@ -223,7 +224,7 @@ theorem weight_outer (i a : Fin (active C).card) (j : Fin C.actualBoundary.size)
   have hi := inner_stays_of_outer_changes C ha p (outerPosition_nonstationary C ha hB hcount i)
   have hp := outerPosition_pair C ha hB hcount i
   have hn : i≠finRotate (active C).card i :=
-    (FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) i).symm
+    (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C ha hcount;omega) i).symm
   change projectedWeight C ha (cycleFace C p) a j=_
   rw [weight_cycle C ha p a j,← hi]
   change _=if (i=a ∨ finRotate (active C).card i=a) ∧ innerWord C ha p=j then 1 else 0
@@ -247,11 +248,11 @@ theorem weight_boundary (q : Fin C.actualBoundary.size)
     cycleFace_surjective C (boundaryFace C ha q)
   obtain ⟨p,hp⟩ := hsurj
   have hm := transition_incident C p
-  have he := (MixedIncidence.mem_incident C (cycleFace C p).val _).mp hm.1
-  have hd := (MixedIncidence.mem_incident C (cycleFace C p).val _).mp hm.2
+  have he := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C (cycleFace C p).val _).mp hm.1
+  have hd := (DiskCovering.N27.Lower.Residual.MixedIncidence.mem_incident C (cycleFace C p).val _).mp hm.2
   rw [hp] at he hd
-  have ho₀ := MixedIncidence.boundaryFace_owner C q ((cycle C).vertex p).val.property.1 he.1
-  have ho₁ := MixedIncidence.boundaryFace_owner C q
+  have ho₀ := DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_owner C q ((cycle C).vertex p).val.property.1 he.1
+  have ho₁ := DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_owner C q
     ((cycle C).vertex (finRotate (cycle C).length p)).val.property.1 hd.1
   have o₀ : outerWord C p=supportActive C ha q := by
     apply (activeOrder C).injective
@@ -269,7 +270,7 @@ theorem weight_boundary (q : Fin C.actualBoundary.size)
   rw [hq] at hpair
   rw [← hp,weight_cycle C ha p a j,o₀,o₁]
   have hn : q≠finRotate C.actualBoundary.size q :=
-    (FiniteCyclicList.rotate_ne (by have := C.actualBoundary.size_ge_three;omega) q).symm
+    (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := C.actualBoundary.size_ge_three;omega) q).symm
   have hdisj : ¬((supportActive C ha q=a ∧ q=j) ∧
       (supportActive C ha q=a ∧ finRotate C.actualBoundary.size q=j)) :=
     fun ⟨h₁,h₂⟩ => hn (h₁.2.trans h₂.2.symm)
@@ -371,4 +372,4 @@ theorem checked_outer_face (color : Fin (active C).card → Fin C.actualBoundary
 
 
 end
-end DiskCovering.N27.Residual.AttachmentBoundary
+end DiskCovering.N27.Lower.Residual.AttachmentBoundary

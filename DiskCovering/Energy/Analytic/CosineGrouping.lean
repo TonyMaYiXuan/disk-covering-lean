@@ -6,7 +6,7 @@ public import DiskCovering.Energy.Analytic.CosinePolynomial
 
 /-! A signed-frequency grouping lemma for the actual second derivative. -/
 
-namespace DiskCovering.CosinePolynomial
+namespace DiskCovering.Energy.Analytic.CosinePolynomial
 
 open scoped BigOperators
 noncomputable section
@@ -60,4 +60,4 @@ theorem second_grouped
 
 
 end
-end DiskCovering.CosinePolynomial
+end DiskCovering.Energy.Analytic.CosinePolynomial

@@ -4,7 +4,7 @@ public import DiskCovering.Geometry.Rod.MeshCertificate
 
 @[expose] public section
 
-namespace DiskCovering.MeshCertificate
+namespace DiskCovering.Geometry.Rod.MeshCertificate
 
 /-- Cover a point already classified into the initial mesh or a boundary cap.
 The classification can concern a fundamental region whose coverage is later
@@ -22,4 +22,4 @@ theorem point_covered_of_regions {n : ℕ} {centers : Fin n → Point} {radius :
   · exact run_elim valid mesh terminal
   · exact boundary i hi
 
-end DiskCovering.MeshCertificate
+end DiskCovering.Geometry.Rod.MeshCertificate

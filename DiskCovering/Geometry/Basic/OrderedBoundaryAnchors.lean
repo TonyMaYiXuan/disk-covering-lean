@@ -10,9 +10,11 @@ the first switch.  The anchor at index i is incident to owner i and owner
 i+1, matching the rod convention used by the finite certificates.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.Basic.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryPoint rotatePoint rotatePoint_boundaryPoint rotatePoint_vsub sqNorm_rotatePoint)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open RadialBoundaryCycle
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle
 noncomputable section
 
 theorem sqDist_rotatePoint (t : ℝ) (p q : Point) :
@@ -21,8 +23,12 @@ theorem sqDist_rotatePoint (t : ℝ) (p q : Point) :
   rw [rotatePoint_vsub, sqNorm_rotatePoint]
 
 namespace RadialBoundaryCycle.BoundaryCycle
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle (arc_span_pos next next_val_of_last next_val_of_lt switch switch_cells)
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle (BoundaryCycle)
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryPoint rotatePoint rotatePoint_boundaryPoint)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-variable {n : ℕ} {c : Fin n → Point} (C : RadialBoundaryCycle.BoundaryCycle c)
+variable {n : ℕ} {c : Fin n → Point} (C : Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle c)
 
 def switchBase : ℝ := C.turns ⟨1, by have := C.count_pos; omega⟩
 
@@ -30,24 +36,24 @@ def switchBase : ℝ := C.turns ⟨1, by have := C.count_pos; omega⟩
 endpoint 1.  Only indices below `count` label actual anchors. -/
 def normalizedTurn (i : Nat) : ℝ :=
   if h : i < C.count then
-    C.turns ⟨i+1, by omega⟩ - C.switchBase
+    C.turns ⟨i+1, by omega⟩ - (switchBase C)
   else 1
 
 def normalizedGap (i : Fin C.count) : ℝ :=
-  (if i.val+1 < C.count then C.normalizedTurn (i.val+1) else 1)-C.normalizedTurn i.val
+  (if i.val+1 < C.count then (normalizedTurn C) (i.val+1) else 1)-(normalizedTurn C) i.val
 
-def normalizedPoint (p : Point) : Point := rotatePoint (-C.switchBase) p
+def normalizedPoint (p : Point) : Point := rotatePoint (-(switchBase C)) p
 
-theorem normalizedTurn_zero : C.normalizedTurn 0 = 0 := by
+theorem normalizedTurn_zero : (normalizedTurn C) 0 = 0 := by
   simp [normalizedTurn, C.count_pos, switchBase]
 
 theorem normalizedTurn_outside {i : Nat} (hi : C.count ≤ i) :
-    C.normalizedTurn i = 1 := by simp [normalizedTurn, not_lt.mpr hi]
+    (normalizedTurn C) i = 1 := by simp [normalizedTurn, not_lt.mpr hi]
 
 /-- At the seam, the gap is the original first owner interval.  Everywhere
 else it is the next owner's interval.  No endpoint is discarded. -/
 theorem normalizedGap_eq (i : Fin C.count) :
-    C.normalizedGap i = C.turns (C.next i).succ-C.turns (C.next i).castSucc := by
+    (normalizedGap C) i = C.turns (C.next i).succ-C.turns (C.next i).castSucc := by
   by_cases hi : i.val+1 < C.count
   · have hn := C.next_val_of_lt i hi
     have hleft : (C.next i).succ = ⟨i.val+2, by omega⟩ := by
@@ -76,26 +82,26 @@ theorem normalizedGap_eq (i : Fin C.count) :
       hlast, C.period, hzero, hone, switchBase]
     ring
 
-theorem normalizedGap_pos (i : Fin C.count) : 0 < C.normalizedGap i := by
-  rw [C.normalizedGap_eq]
+theorem normalizedGap_pos (i : Fin C.count) : 0 < (normalizedGap C) i := by
+  rw [(normalizedGap_eq C)]
   exact C.arc_span_pos (C.next i)
 
 theorem normalizedPoint_switch (i : Fin C.count) :
-    C.normalizedPoint (C.switch i) = boundaryPoint (C.normalizedTurn i.val) := by
-  unfold normalizedPoint BoundaryCycle.switch
+    (normalizedPoint C) (C.switch i) = boundaryPoint ((normalizedTurn C) i.val) := by
+  unfold normalizedPoint Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch
   rw [rotatePoint_boundaryPoint]
   simp only [normalizedTurn, i.isLt, dite_eq_left, Fin.succ]
   congr 1
 
 theorem normalizedPoint_sqDist (p q : Point) :
-    sqDist (C.normalizedPoint p) (C.normalizedPoint q) = sqDist p q :=
+    sqDist ((normalizedPoint C) p) ((normalizedPoint C) q) = sqDist p q :=
   sqDist_rotatePoint _ _ _
 
 theorem normalized_switch_rods {ρ : ℝ} (hc : covers n c ρ) (i : Fin C.count) :
-    sqDist (boundaryPoint (C.normalizedTurn i.val)) (C.normalizedPoint (c (C.owner i))) ≤ ρ^2 ∧
-    sqDist (boundaryPoint (C.normalizedTurn i.val))
-      (C.normalizedPoint (c (C.owner (C.next i)))) ≤ ρ^2 := by
-  rw [← C.normalizedPoint_switch, C.normalizedPoint_sqDist, C.normalizedPoint_sqDist]
+    sqDist (boundaryPoint ((normalizedTurn C) i.val)) ((normalizedPoint C) (c (C.owner i))) ≤ ρ^2 ∧
+    sqDist (boundaryPoint ((normalizedTurn C) i.val))
+      ((normalizedPoint C) (c (C.owner (C.next i)))) ≤ ρ^2 := by
+  rw [← (normalizedPoint_switch C), (normalizedPoint_sqDist C), (normalizedPoint_sqDist C)]
   exact ⟨cell_distance_le hc (C.switch_cells i).1,
     cell_distance_le hc (C.switch_cells i).2⟩
 
@@ -103,4 +109,4 @@ end RadialBoundaryCycle.BoundaryCycle
 
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.Basic.UnitDiskVoronoi

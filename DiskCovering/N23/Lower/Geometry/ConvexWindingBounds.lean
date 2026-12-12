@@ -11,33 +11,34 @@ arguments; no sampled gap vector or numerical optimizer is used.  The
 ordinary-area bound invokes the shared concave endpoint theorem, while
 the fourteen-anchor chord-priced bound invokes finite Jensen. -/
 
-namespace DiskCovering.N23.ConvexWindingBounds
+namespace DiskCovering.N23.Lower.Geometry.ConvexWindingBounds
+open Root (areaLowerFloor gapCap gapCap_pos)
 
-open ConvexWindingArea
+open DiskCovering.N23.Lower.Geometry.ConvexWindingArea
 open scoped BigOperators
 
 def chordPrice : ℚ := 14 / 25
 def lowerFloor : ℚ := 3425388 / 10^6
 
 theorem cap_sine_checked :
-    RationalTrig.checkSinTurn gapCap (48403937 / 10^8) (48403938 / 10^8) = true := by
+    Exact.Interval.RationalTrig.checkSinTurn gapCap (48403937 / 10^8) (48403938 / 10^8) = true := by
   decide +kernel
 
 theorem cap_cosine_checked :
-    RationalTrig.checkCosTurn gapCap (7 / 8) 1 = true := by
+    Exact.Interval.RationalTrig.checkCosTurn gapCap (7 / 8) 1 = true := by
   decide +kernel
 
 theorem remainder_sine_checked :
-    RationalTrig.checkSinTurn (1 - 12 * gapCap)
+    Exact.Interval.RationalTrig.checkSinTurn (1 - 12 * gapCap)
       (21823434 / 10^8) (21823435 / 10^8) = true := by
   decide +kernel
 
 theorem mean_sine_checked :
-    RationalTrig.checkSinTurn (1 / 14) (433883739117 / 10^12) 1 = true := by
+    Exact.Interval.RationalTrig.checkSinTurn (1 / 14) (433883739117 / 10^12) 1 = true := by
   decide +kernel
 
 theorem mean_cosine_checked :
-    RationalTrig.checkCosTurn (1 / 14) 0 (900968867903 / 10^12) = true := by
+    Exact.Interval.RationalTrig.checkCosTurn (1 / 14) 0 (900968867903 / 10^12) = true := by
   decide +kernel
 
 noncomputable section
@@ -45,9 +46,9 @@ noncomputable section
 theorem cap_curvature :
     Real.sin (2 * Real.pi * (gapCap : ℝ)) ≤
       (chordPrice : ℝ) * Real.cos (2 * Real.pi * (gapCap : ℝ)) := by
-  have hs := (RationalTrig.sinTurnBounds_sound gapCap
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound gapCap
     (48403937 / 10^8) (48403938 / 10^8) cap_sine_checked).2
-  have hc := (RationalTrig.cosTurnBounds_sound gapCap (7 / 8) 1 cap_cosine_checked).1
+  have hc := (Exact.Interval.RationalTrig.cosTurnBounds_sound gapCap (7 / 8) 1 cap_cosine_checked).1
   norm_num [chordPrice] at hs hc ⊢
   linarith
 
@@ -55,9 +56,9 @@ theorem lowerFloor_lt_mean :
     (lowerFloor : ℝ) < (14 : ℝ) / 2 *
       (Real.sin (2 * Real.pi / 14) +
         (chordPrice : ℝ) * (1 - Real.cos (2 * Real.pi / 14))) := by
-  have hs := (RationalTrig.sinTurnBounds_sound (1 / 14)
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound (1 / 14)
     (433883739117 / 10^12) 1 mean_sine_checked).1
-  have hc := (RationalTrig.cosTurnBounds_sound (1 / 14)
+  have hc := (Exact.Interval.RationalTrig.cosTurnBounds_sound (1 / 14)
     0 (900968867903 / 10^12) mean_cosine_checked).2
   have harg : 2 * Real.pi * ((1 / 14 : ℚ) : ℝ) = 2 * Real.pi / 14 := by
     norm_num; ring
@@ -90,11 +91,11 @@ theorem sineArea_lower {b : ℕ} (g : Fin b → ℝ)
     have hh : 1 ≤ 13 * (gapCap : ℝ) := by norm_num [gapCap]
     dsimp [cap]
     nlinarith [Real.pi_pos]
-  have hl := CircleAnchorArea.sineArea_lower_two_pi_concave
+  have hl := Energy.Analytic.CircleAnchorArea.sineArea_lower_two_pi_concave
     (fun i => 2 * Real.pi * g i) 12 hcap0 hcapPi hgR hsR h12 h13
-  have hsin := (RationalTrig.sinTurnBounds_sound gapCap
+  have hsin := (Exact.Interval.RationalTrig.sinTurnBounds_sound gapCap
     (48403937 / 10^8) (48403938 / 10^8) cap_sine_checked).1
-  have hrem := (RationalTrig.sinTurnBounds_sound (1 - 12 * gapCap)
+  have hrem := (Exact.Interval.RationalTrig.sinTurnBounds_sound (1 - 12 * gapCap)
     (21823434 / 10^8) (21823435 / 10^8) remainder_sine_checked).1
   have harg : 2 * Real.pi * ((1 - 12 * gapCap : ℚ) : ℝ) =
       2 * Real.pi - 12 * cap := by
@@ -114,8 +115,8 @@ theorem area_lower {b : ℕ} (next : Fin b → Fin b)
     (hq : ∀ i, q i = (Real.cos (θ i), Real.sin (θ i)))
     (hsin : ∀ i, Real.sin (θ (next i) - θ i) = Real.sin (2 * Real.pi * g i))
     (hg : ∀ i, 0 ≤ g i ∧ g i ≤ (gapCap : ℝ)) (hs : ∑ i, g i = 1) :
-    (areaLowerFloor : ℝ) < CircleAnchorArea.area next q := by
-  rw [CircleAnchorArea.area_eq_sin next θ (fun i => 2 * Real.pi * g i) q hq hsin]
+    (areaLowerFloor : ℝ) < Energy.Analytic.CircleAnchorArea.area next q := by
+  rw [Energy.Analytic.CircleAnchorArea.area_eq_sin next θ (fun i => 2 * Real.pi * g i) q hq hsin]
   exact sineArea_lower g hg hs
 
 /-- The same fourteen physical anchors have augmented area greater than
@@ -133,4 +134,4 @@ theorem windingArea_lower (next : Fin 14 → Fin 14)
   exact lowerFloor_lt_mean.trans_le hl
 
 end
-end DiskCovering.N23.ConvexWindingBounds
+end DiskCovering.N23.Lower.Geometry.ConvexWindingBounds

@@ -14,10 +14,11 @@ The same site is the unique disk covering the origin and has no outer
 neighbor. No Jordan theorem or independent origin-disk choice is assumed.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (PerturbationCurve blend cross length sqNorm vsub)
 
 open scoped Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -42,7 +43,7 @@ theorem InnerCycle.site_not_carrier (C : InnerCycle P) (v : Vertex P)
   obtain ⟨t,_,_,ht⟩ := hull_pair_blend P hab hi
   apply P.diagram.general_position.no_three a b v hab hbv hav
   rw [← ht]
-  dsimp [PerturbationCurve.orientation,cross,vsub,blend]
+  dsimp [Geometry.Basic.PerturbationCurve.orientation,cross,vsub,blend]
   ring
 
 namespace SupportedExtraction
@@ -108,4 +109,4 @@ end SupportedExtraction
 
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

@@ -14,9 +14,10 @@ their empty circumcircles.  The resulting filling statement has no
 triangulation or linear-independence premise.
 -/
 
-namespace DiskCovering.VoronoiCycleFilling
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling
+open DiskCovering.Geometry.Basic (unitDisk_iff)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiFaceOrientation
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
@@ -182,24 +183,24 @@ theorem faceBoundary_sum {n : ℕ} {c : Fin n → Point} {r : ℝ}
     simp [faceBoundary,ht,hnone]
 
 theorem incidence_entry {n : ℕ} {c : Fin n → Point} (v : Fin n) (e : Edge c) :
-    FiniteCycleFilling.incidence Edge.src Edge.dst v e=
+    FiniteComplex.FiniteCycleFilling.incidence Edge.src Edge.dst v e=
       if v∈e.val then (1 : ZMod 2) else 0 := by
-  simp only [FiniteCycleFilling.incidence,e.mem_iff]
+  simp only [FiniteComplex.FiniteCycleFilling.incidence,e.mem_iff]
 
 /-- The three original edges of one actual face have even incidence at
 every original site, with no incidence data supplied separately. -/
 theorem faceBoundary_closed {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (f : VoronoiFace c) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (faceBoundary f)=0 := by
+    (FiniteComplex.FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (faceBoundary f)=0 := by
   classical
   funext v
   simp only [Matrix.mulVecLin_apply,Matrix.mulVec,dotProduct,Pi.zero_apply]
   simp_rw [faceBoundary_sum h f,Finset.mul_sum]
   rw [Finset.sum_comm]
   have hsingle (i : Fin 3) :
-      (∑ e : Edge c, FiniteCycleFilling.incidence Edge.src Edge.dst v e*
+      (∑ e : Edge c, FiniteComplex.FiniteCycleFilling.incidence Edge.src Edge.dst v e*
         (if faceEdge h f i=e then (1 : ZMod 2) else 0))=
-      FiniteCycleFilling.incidence Edge.src Edge.dst v (faceEdge h f i) := by
+      FiniteComplex.FiniteCycleFilling.incidence Edge.src Edge.dst v (faceEdge h f i) := by
     simp
   simp_rw [hsingle,incidence_entry]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
@@ -219,11 +220,11 @@ theorem faceBoundary_closed {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 theorem faceBoundary_linearIndependent {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) : LinearIndependent (ZMod 2) (faceBoundary (c := c)) :=
-  FiniteBoundaryIndependence.boundaries_linearIndependent touch (free_edge h)
+  FiniteComplex.FiniteBoundaryIndependence.boundaries_linearIndependent touch (free_edge h)
 
 theorem actual_label_connected {n : ℕ} [NeZero n] {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) :
-    FiniteCycleFilling.LabelConnected (Edge.src (c := c)) Edge.dst := by
+    FiniteComplex.FiniteCycleFilling.LabelConnected (Edge.src (c := c)) Edge.dst := by
   intro x hx u v
   have hcenters : ∀ i, inUnitDisk (c i) := by
     intro i
@@ -264,16 +265,16 @@ original actual faces.  All geometric prerequisites are proved above from
 the normalized cover itself. -/
 theorem existsUnique_actual_filling {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (cycle : Edge c → ZMod 2)
-    (hcycle : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin cycle=0) :
+    (hcycle : (FiniteComplex.FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin cycle=0) :
     ∃! coeff : VoronoiFace c → ZMod 2,
       (∑ f, coeff f • faceBoundary f)=cycle := by
   obtain ⟨i,hi⟩ := h.covering.2 (0,0) (by norm_num [inUnitDisk,sqDist])
   let : NeZero n := ⟨by have hn:=i.isLt; omega⟩
   let : Nonempty (Fin n) := ⟨i⟩
-  exact FiniteCycleFilling.existsUnique_cycle_filling Edge.src Edge.dst Edge.src_ne_dst
+  exact FiniteComplex.FiniteCycleFilling.existsUnique_cycle_filling Edge.src Edge.dst Edge.src_ne_dst
     (actual_label_connected h) faceBoundary (faceBoundary_linearIndependent h)
     (faceBoundary_closed h) (actual_euler_card h) cycle hcycle
 
 
 end
-end DiskCovering.VoronoiCycleFilling
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling

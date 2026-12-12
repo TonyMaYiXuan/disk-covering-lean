@@ -8,7 +8,8 @@ public import Mathlib.Topology.Connected.Clopen
 
 /-! Adjacency, connectivity, and straight-site incidence of the finite unit-disk Voronoi dual. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (FourPointCocircular PerturbationCurve blend blend_inUnitDisk cross sqNorm vsmul vsub)
 
 noncomputable section
 
@@ -73,7 +74,7 @@ actual Voronoi adjacency relation, witnessed by that face's common point. -/
 theorem VoronoiFace.edge_is_voronoi_adjacent
     {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) (a b : Fin 3) (hab : a ≠ b) :
     voronoiDualGraph centers (f.labels a) (f.labels b) := by
   have hne : f.labels a ≠ f.labels b := f.labels.injective.ne hab
@@ -237,7 +238,7 @@ in general position. -/
 theorem third_center_not_on_site_line {m : ℕ}
     (centers : Fin m → Point)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i j k : Fin m} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     {a : ℝ}
     (hpoint : blend a (centers i) (centers j) = centers k) : False := by
@@ -250,7 +251,7 @@ theorem third_center_not_on_site_line {m : ℕ}
     · have h := congrArg Prod.snd hpoint
       dsimp [blend,vsub,vsmul] at h ⊢
       nlinarith
-  have hcol : PerturbationCurve.orientation
+  have hcol : Basic.PerturbationCurve.orientation
       (centers i) (centers j) (centers k) = 0 := by
     change cross (vsub (centers j) (centers i))
       (vsub (centers k) (centers i)) = 0
@@ -265,7 +266,7 @@ crossings, third-center-on-edge cases, and common endpoints. -/
 theorem voronoiDualGraph_segment_intersection_shares_endpoint {m : ℕ}
     (centers : Fin m → Point) (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     {i j k l : Fin m}
@@ -337,7 +338,7 @@ the shared site; parameters other than `1` represent points away from it. -/
 theorem incident_site_lines_intersect_only_at_common_site {m : ℕ}
     (centers : Fin m → Point)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i j k : Fin m} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     {a b : ℝ} (ha : a ≠ 1) (hb : b ≠ 1)
     (hcross : blend a (centers i) (centers j) =
@@ -365,7 +366,7 @@ theorem incident_site_lines_intersect_only_at_common_site {m : ℕ}
       _ = cross (vsmul (1-b) (vsub (centers k) (centers i)))
           (vsmul (1-b) (vsub (centers k) (centers i))) := by rw [hvec]
       _ = 0 := by dsimp [cross,vsmul]; ring
-  have hcol : PerturbationCurve.orientation
+  have hcol : Basic.PerturbationCurve.orientation
       (centers i) (centers j) (centers k) = 0 := by
     have hcrossZero : cross (vsub (centers j) (centers i))
         (vsub (centers k) (centers i)) = 0 := by
@@ -380,7 +381,7 @@ only at their shared center, even when their full closed segments are used. -/
 theorem adjacent_site_segments_intersect_at_shared_site {m : ℕ}
     (centers : Fin m → Point) (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i j k : Fin m} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     (hcross : blend a (centers i) (centers j) =
@@ -423,7 +424,7 @@ the outer circle or are witnesses of actual extracted trivalent faces. -/
 theorem voronoiDualGraph_edge_extrema_types {m : ℕ}
     (centers : Fin m → Point) (hcenters : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i j : Fin m} (hedge : voronoiDualGraph centers i j) :
     ∃ pmin pmax,
       VoronoiCell centers i pmin ∧ VoronoiCell centers j pmin ∧
@@ -436,4 +437,4 @@ theorem voronoiDualGraph_edge_extrema_types {m : ℕ}
     hedge.1 hedge.2
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

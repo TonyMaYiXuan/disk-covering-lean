@@ -1,9 +1,9 @@
 module
 
-public import DiskCovering.N27.Lower.Candidate.FullAngle
-meta import DiskCovering.N27.Lower.Candidate.FullAngle
-public import DiskCovering.N27.Lower.Classification.ActualCompetitor
-meta import DiskCovering.N27.Lower.Classification.ActualCompetitor
+public import DiskCovering.N27.Lower.Candidate.Bundle00
+meta import DiskCovering.N27.Lower.Candidate.Bundle00
+public import DiskCovering.N27.Lower.Classification.Bundle01
+meta import DiskCovering.N27.Lower.Classification.Bundle01
 public import DiskCovering.Geometry.Radial.RadialCycleNeighbors
 meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
 
@@ -15,18 +15,21 @@ owners of a strict cover.  Gap i is the responsibility arc of owner i+1,
 because anchor i is the switch from owner i to owner i+1.  This cyclic shift
 is retained explicitly to avoid attaching the right angle to the wrong rod.
 -/
-namespace DiskCovering.N27.Candidate
+namespace DiskCovering.N27.Lower.Candidate
+open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius_lt_one upperRadius)
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
 open scoped BigOperators
-open Classification UnitDiskVoronoi
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi
 
 theorem gap_sine_check :
-    RationalTrig.checkSinRadian (465791/2000000) (2307956/10000000)
+    Exact.Interval.RationalTrig.checkSinRadian (465791/2000000) (2307956/10000000)
       (230796/1000000) = true := by native_decide
 
 theorem arcsin_upperRadius_le_half_gapCap :
     Real.arcsin upperRadius ≤ (FullAngle.gapCap : ℝ)/2 := by
-  have hs := (RationalTrig.sinRadianBounds_sound _ _ _ gap_sine_check).1
+  have hs := (Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ gap_sine_check).1
   have hU : upperRadius ∈ Set.Icc (-1 : ℝ) 1 := by
     constructor
     · linarith [upperRadius_pos]
@@ -59,7 +62,7 @@ theorem cycleIndex_next {R : ℝ} (C : ActualCompetitor R)
     (hcount : C.ownerCycle.count = 15) (i : Fin 15) :
     C.ownerCycle.next (cycleIndex C hcount i) = cycleIndex C hcount (nextOwner i) := by
   apply Fin.ext
-  simp [RadialBoundaryCycle.BoundaryCycle.next, cycleIndex, nextOwner, hcount]
+  simp [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, cycleIndex, nextOwner, hcount]
 
 def actualAnchor {R : ℝ} (C : ActualCompetitor R) (hcount : C.ownerCycle.count = 15)
     (i : Fin 15) : Point := C.ownerCycle.switch (cycleIndex C hcount i)
@@ -107,4 +110,4 @@ theorem actualGaps_full_domain {R : ℝ} (C : ActualCompetitor R)
 
 
 end
-end DiskCovering.N27.Candidate
+end DiskCovering.N27.Lower.Candidate

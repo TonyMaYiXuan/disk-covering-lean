@@ -4,9 +4,9 @@ public import DiskCovering.N24.Lower.B14.CentralFootprint
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.InnerDispatch
+namespace DiskCovering.N24.Lower.B14.InnerDispatch
 
-open CompactData CentralWire
+open Exact.Certificate.CompactStream DiskCovering.N24.Lower.B14.CentralWire
 
 structure Route where
   size : ℕ
@@ -25,4 +25,4 @@ def readRoute : Reader Route := fun c => do
   let (rs,c) ← readArray readNat c
   return (⟨k,w,rs⟩,c)
 
-end DiskCovering.N24.B14.InnerDispatch
+end DiskCovering.N24.Lower.B14.InnerDispatch

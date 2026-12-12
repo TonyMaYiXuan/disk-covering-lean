@@ -9,13 +9,14 @@ supplies an ordered realization of its complete physical face network.
 Normalization subtracts the first SWITCH turn, namely `turns 1`.
 -/
 
-namespace DiskCovering.N20.Classification.LiteralTransport.Actual
+namespace DiskCovering.N20.Lower.Classification.LiteralTransport.Actual
+open Geometry.Basic (Rotation)
 
-open UnitDiskVoronoi AngularGeometry Forest
-open UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.AngularGeometry Residual.Forest
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 noncomputable section
 
-variable {R : ℝ} (D : DiskCovering.N20.Classification.Data R)
+variable {R : ℝ} (D : DiskCovering.N20.Lower.Classification.Data R)
 
 def ownerIndex {n : ℕ} (hB : D.cycle.count=n+1) (i : Fin (n+1)) : Fin D.cycle.count :=
   Fin.cast hB.symm i
@@ -24,7 +25,7 @@ theorem ownerIndex_next {n : ℕ} (hB : D.cycle.count=n+1) (i : Fin (n+1)) :
     ownerIndex D hB (finRotate (n+1) i)=D.cycle.next (ownerIndex D hB i) := by
   apply Fin.ext
   change (finRotate (n+1) i).val=(i.val+1)%D.cycle.count
-  rw [FiniteDirectedCycles.finRotate_val,hB]
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hB]
 
 def networkAt {n : ℕ} (h20 : D.prepared.m=20) (hB : D.cycle.count=n+1) :
     Network 20 (n+1) D.prepared.toPreparedCover.faces.card where
@@ -108,4 +109,4 @@ def orderedRealizationAt {n : ℕ} (hRU : R ≤ radiusUpper)
       (initialRotation D hB).apply (D.faceWitness (faceIndex D f)) := rfl
 
 end
-end DiskCovering.N20.Classification.LiteralTransport.Actual
+end DiskCovering.N20.Lower.Classification.LiteralTransport.Actual

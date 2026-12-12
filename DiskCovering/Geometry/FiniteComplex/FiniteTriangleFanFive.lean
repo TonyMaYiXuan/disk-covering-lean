@@ -5,7 +5,7 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 
 @[expose] public section
 
-namespace DiskCovering.FiniteTriangleFan
+namespace DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 
 private theorem ringInput5_gate : ∀ code : Fin (3 ^ 10),
     RingInput triangles5 (finFunctionFinEquiv.symm code) →
@@ -20,4 +20,4 @@ theorem ringInput5_isFan (state : Fin 10 → Fin 3)
     simpa only [Equiv.symm_apply_apply] using ringInput5_gate (finFunctionFinEquiv state)
   exact hg h
 
-end DiskCovering.FiniteTriangleFan
+end DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan

@@ -8,9 +8,9 @@ public import DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex
 exact F₂ cycle-filling system.  Connectivity is provided by the computed
 boundary cycle; independence is provided by free-edge elimination. -/
 
-namespace DiskCovering.FinitePolygonComplex.Data
+namespace DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data
 
-open FiniteLinkEuler VoronoiFaceOrientation FiniteCycleFilling
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 open scoped Classical BigOperators
 noncomputable section
 
@@ -33,7 +33,7 @@ theorem faceEdge_injective (f : F) : Function.Injective (C.faceEdge f) := by
     simp [faceEdge,edgeOfAdj,h.1,h.2.1,h.1.symm,h.2.2.symm] at h₀ h₁ h₂
 
 theorem faceEdge_touch (f : F) (i : Fin 3) : C.touch f (C.faceEdge f i) := by
-  fin_cases i <;> simp [touch,faceEdge,edgeOfAdj,Triangle.vertices,
+  fin_cases i <;> simp [touch,faceEdge,edgeOfAdj,FiniteLinkEuler.Triangle.vertices,
     Finset.insert_subset_iff,Finset.singleton_subset_iff]
 
 theorem touch_iff_faceEdge (f : F) (e : C.Edge) :
@@ -42,7 +42,7 @@ theorem touch_iff_faceEdge (f : F) (e : C.Edge) :
   · intro he
     have hp := (C.touch_iff f e).mp he
     have hne := Edge.ne C e
-    simp only [Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hp
+    simp only [FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hp
     rcases hp.1 with hs | hs | hs <;> rcases hp.2 with ht | ht | ht
     · exact False.elim (hne (hs.trans ht.symm))
     · refine ⟨0,?_⟩
@@ -134,7 +134,7 @@ theorem label_connected : LabelConnected (Edge.src C) (Edge.dst C) := by
   let z : Fin n := ⟨0,by have := C.size_ge_three; omega⟩
   have hzero (i : Fin n) : (finRotate n)^[i.val] z=i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_iterate_val]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     simp [z,Nat.mod_eq_of_lt i.isLt]
   have hu := hiter z u.val
   have hv := hiter z v.val
@@ -262,4 +262,4 @@ theorem closed_integral_zero (w : C.Edge→ZMod 2)
     _=0 := by rw [hface f,mul_zero]
 
 end
-end DiskCovering.FinitePolygonComplex.Data
+end DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data

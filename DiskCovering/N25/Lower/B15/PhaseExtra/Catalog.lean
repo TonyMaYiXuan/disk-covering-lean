@@ -46,7 +46,8 @@ public import DiskCovering.N25.Lower.B15.PhaseExtra.Block040
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.PhaseExtra
+namespace DiskCovering.N25.Lower.B15.PhaseExtra
+open DiskCovering.Geometry.Basic (length)
 
 abbrev Row := PhaseExtra.Priced
 abbrev accept : Row → Bool := PhaseExtra.ok
@@ -101,7 +102,7 @@ def blocks : List {rows : List Row // rows.all accept = true} := [
   ]
 
 /-- Use the original list for consumers that locate rows by membership or key. -/
-private def checkedRows := IndexedBlocks.flattenCheckedLists accept blocks
+private def checkedRows := Exact.Certificate.IndexedBlocks.flattenCheckedLists accept blocks
 
 @[no_expose] def actual : List Row := checkedRows.val
 
@@ -113,17 +114,17 @@ theorem checked_of_mem (row : Row) (member : row ∈ actual) :
     accept row = true := List.all_eq_true.mp all_checked row member
 
 /-- Use the same ordered blocks when consumers take an original row index. -/
-def checkedTable : IndexedBlocks.Checked (fun row => accept row = true) :=
-  IndexedBlocks.ofCheckedLists accept blocks
+def checkedTable : Exact.Certificate.IndexedBlocks.Checked (fun row => accept row = true) :=
+  Exact.Certificate.IndexedBlocks.ofCheckedLists accept blocks
 
 /-- Use the individual block lengths to recover a fixed source row count. -/
 theorem checkedTable_size :
     checkedTable.val.size = (blocks.map (List.length ∘ Subtype.val)).sum :=
-  IndexedBlocks.ofCheckedLists_size accept blocks
+  Exact.Certificate.IndexedBlocks.ofCheckedLists_size accept blocks
 
 /-- Relate the indexed table size directly to `actual.length` without unfolding rows. -/
 theorem checkedTable_size_actual : checkedTable.val.size = actual.length :=
-  IndexedBlocks.ofCheckedLists_size_eq accept blocks checkedTable rfl actual rfl
+  Exact.Certificate.IndexedBlocks.ofCheckedLists_size_eq accept blocks checkedTable rfl actual rfl
 
 theorem actual_check (i : Fin checkedTable.val.size) :
     accept (checkedTable.val.get i) = true := checkedTable.property i
@@ -132,7 +133,7 @@ theorem row_binding (i : Fin checkedTable.val.size) :
     actual[i.val]? = some (checkedTable.val.get i) := by
   have hrows : actual = (blocks.map Subtype.val).flatten := rfl
   rw [hrows, ← List.map_id (blocks.map Subtype.val).flatten]
-  exact IndexedBlocks.ofCheckedLists_getElem?_map accept blocks id i
+  exact Exact.Certificate.IndexedBlocks.ofCheckedLists_getElem?_map accept blocks id i
 
 def directory (code : Nat) : List {ls : List Signature // Certified ls} :=
   if code<189143 then
@@ -1157,13 +1158,13 @@ def directory (code : Nat) : List {ls : List Signature // Certified ls} :=
                 else
                   []
 
-def lookup (w : NineExterior.Word) (fs : Finset (Finset Nat)) (tip : Option (Fin 15)) : Bool :=
+def lookup (w : K9.Exterior.NineExterior.Word) (fs : Finset (Finset Nat)) (tip : Option (Fin 15)) : Bool :=
   (directory (wordKey w)).any (fun b=>b.val.any (fun s=>s.holds w fs tip)) ||
-    PhaseArea.phaseAreaLookup w fs
+    DiskCovering.N25.Lower.B15.PhaseArea.phaseAreaLookup w fs
 
-theorem original {ρ : ℝ} {C : Classification.Prepared25 ρ} {w : NineExterior.Word}
-    (T : NineExterior.SparseOriginal C w) (B : NineExterior.FanBook.Book C T)
-    (K : NineExterior.CoreLabels T) (fs : Finset (Finset Nat)) (sub : fs⊆K.faces)
+theorem original {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ} {w : K9.Exterior.NineExterior.Word}
+    (T : K9.Exterior.NineExterior.SparseOriginal C w) (B : K9.Exterior.NineExterior.FanBook.Book C T)
+    (K : K9.Exterior.NineExterior.CoreLabels T) (fs : Finset (Finset Nat)) (sub : fs⊆K.faces)
     (hit : lookup w fs B.mark=true) : False := by
   obtain extra|main := Bool.or_eq_true_iff.mp hit
   · obtain ⟨b,_,hit⟩ := List.any_eq_true.mp extra
@@ -1171,6 +1172,6 @@ theorem original {ρ : ℝ} {C : Classification.Prepared25 ρ} {w : NineExterior
     obtain ⟨p,good,eqn⟩ := b.property s hs
     rw [←eqn] at yes
     exact originalRow T K B sub p good yes
-  · exact PhaseArea.phaseAreaSubset T K fs sub main
+  · exact DiskCovering.N25.Lower.B15.PhaseArea.phaseAreaSubset T K fs sub main
 
-end DiskCovering.N25.B15.PhaseExtra
+end DiskCovering.N25.Lower.B15.PhaseExtra

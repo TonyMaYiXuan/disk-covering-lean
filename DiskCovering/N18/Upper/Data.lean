@@ -33,7 +33,7 @@ def centralData : Array CenterPatch := #[
   ⟨![15,17,16], .rational (-117590368819/1000000000000 : ℚ) (-100675584401/500000000000 : ℚ)⟩
 ]
 
-def steps : List MeshCertificate.Step := [
+def steps : List Geometry.Rod.MeshCertificate.Step := [
   .insert 0 9 10 12,
   .insert 0 3 4 13,
   .insert 0 1 2 14,
@@ -101,7 +101,7 @@ def steps : List MeshCertificate.Step := [
   .flip 26 29 28 27
 ]
 
-def finalRows : List (MeshCertificate.Face × Fin 46) := [
+def finalRows : List (Geometry.Rod.MeshCertificate.Face × Fin 46) := [
   (⟨1,2,14⟩,2),
   (⟨3,4,16⟩,4),
   (⟨3,16,15⟩,15),

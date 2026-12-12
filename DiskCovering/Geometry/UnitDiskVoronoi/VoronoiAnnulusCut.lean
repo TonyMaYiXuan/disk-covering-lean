@@ -13,11 +13,12 @@ exactly the original face family, and noncut original edges continue to
 be shared by exactly the same faces.
 -/
 
-namespace DiskCovering.VoronoiAnnulusCut
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusCut
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open CentralPatch.CentralRootBlock CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount CentralPatch.CentralPatchBoundary
 open scoped Classical
 noncomputable section
 
@@ -29,8 +30,8 @@ structure Data {n : ℕ} (c : Fin n → Point) (allowed : VoronoiFace c → Prop
   outerLast : Fin n
   innerFirst : Fin n
   innerLast : Fin n
-  outerStar : VoronoiOrientedStarPath.Data c (fun _ => True) outer outerFirst outerLast
-  innerStar : VoronoiOrientedStarPath.Data c allowed inner innerFirst innerLast
+  outerStar : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.Data c (fun _ => True) outer outerFirst outerLast
+  innerStar : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.Data c allowed inner innerFirst innerLast
   outerCut : Fin outerStar.length
   innerCut : Fin innerStar.length
   outerCut_vertex : outerStar.vertex outerCut = inner
@@ -51,10 +52,10 @@ def collapse : Vertex n → Fin n
   | Sum.inr k => if k = 0 then D.outer else D.inner
 
 def outerAfter (f : VoronoiFace c) : Prop :=
-  VoronoiStarCut.after D.outerStar D.outerCut f
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.after D.outerStar D.outerCut f
 
 def innerAfter (f : VoronoiFace c) : Prop :=
-  VoronoiStarCut.after D.innerStar D.innerCut f
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.after D.innerStar D.innerCut f
 
 def copy (f : VoronoiFace c) (a : Fin n) : Vertex n :=
   if a = D.outer then
@@ -112,7 +113,7 @@ theorem copy_eq_of_common_neighbor (f g : VoronoiFace c)
       intro hb
       exact hcut (Or.inl ⟨rfl,hb⟩)
     have hs : D.outerAfter f ↔ D.outerAfter g :=
-      VoronoiStarCut.after_same_neighbor D.outerStar D.outerCut f g trivial trivial
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.after_same_neighbor D.outerStar D.outerCut f g trivial trivial
         haf hag hbf hbg hab.symm (by simpa only [D.outerCut_vertex] using hb)
     simp only [copy_outer]
     rw [propext hs]
@@ -122,7 +123,7 @@ theorem copy_eq_of_common_neighbor (f g : VoronoiFace c)
         intro hb
         exact hcut (Or.inr ⟨rfl,hb⟩)
       have hs : D.innerAfter f ↔ D.innerAfter g :=
-        VoronoiStarCut.after_same_neighbor D.innerStar D.innerCut f g hf hg
+        DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.after_same_neighbor D.innerStar D.innerCut f g hf hg
           haf hag hbf hbg hab.symm (by simpa only [D.innerCut_vertex] using hb)
       simp only [copy_inner]
       rw [propext hs]
@@ -146,20 +147,20 @@ theorem cut_sides_complement {r : ℝ} (h : NormalizedCover c r)
   have hout : D.outerAfter f ↔
       (D.outer,D.inner) ∈ directedEdges (positiveTriangle f) := by
     simpa only [outerAfter, D.outerCut_vertex] using
-      VoronoiStarCut.after_iff_direction D.outerStar h D.outerCut f trivial ho
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.after_iff_direction D.outerStar h D.outerCut f trivial ho
         (by simpa only [D.outerCut_vertex] using hi)
   have hin : D.innerAfter f ↔
       (D.inner,D.outer) ∈ directedEdges (positiveTriangle f) := by
     simpa only [innerAfter, D.innerCut_vertex] using
-      VoronoiStarCut.after_iff_direction D.innerStar h D.innerCut f hf hi
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.after_iff_direction D.innerStar h D.innerCut f hf hi
         (by simpa only [D.innerCut_vertex] using ho)
   rw [hout, hin]
-  have hor := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph c)
+  have hor := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph c)
     (positiveTriangle f) (positiveTriangle_valid h f) D.outer D.inner).mpr
       ⟨D.distinct, by simpa only [positiveTriangle_vertices] using ho,
         by simpa only [positiveTriangle_vertices] using hi⟩
   constructor
-  · exact fun hi ho => CentralPatchIncidence.positive_no_reverse h f ho hi
+  · exact fun hi ho => CentralPatch.CentralPatchIncidence.positive_no_reverse h f ho hi
   · exact fun ho => hor.resolve_left ho
 
 theorem cut_copy_pair {r : ℝ} (h : NormalizedCover c r)
@@ -205,27 +206,27 @@ theorem faces_card : D.faces.card = (Finset.univ.filter allowed).card := by
 end Data
 
 def ownerIndex {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
-    (C : BoundaryCycle c) (D : CentralPatchBoundary.Data c Q) (i : Fin D.size) : Fin C.count :=
+    (C : BoundaryCycle c) (D : CentralPatch.CentralPatchBoundary.Data c Q) (i : Fin D.size) : Fin C.count :=
   Classical.choose ((C.owner_range (D.support i)).mp (D.support_outer i))
 
 theorem ownerIndex_eq {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
-    (C : BoundaryCycle c) (D : CentralPatchBoundary.Data c Q) (i : Fin D.size) :
+    (C : BoundaryCycle c) (D : CentralPatch.CentralPatchBoundary.Data c Q) (i : Fin D.size) :
     C.owner (ownerIndex C D i) = D.support i :=
   Classical.choose_spec ((C.owner_range (D.support i)).mp (D.support_outer i))
 
 def outerStar {n : ℕ} {c : Fin n → Point} {r : ℝ} {Q : Finset (Fin n)}
     (h : NormalizedCover c r) (C : BoundaryCycle c) (hr : r < 1/2)
-    (D : CentralPatchBoundary.Data c Q) (i : Fin D.size) :=
-  VoronoiOrientedStarPath.outer C h hr (ownerIndex C D i)
+    (D : CentralPatch.CentralPatchBoundary.Data c Q) (i : Fin D.size) :=
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.outer C h hr (ownerIndex C D i)
 
 theorem cut_face_outer {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
-    (C : BoundaryCycle c) (D : CentralPatchBoundary.Data c Q) (i : Fin D.size) :
+    (C : BoundaryCycle c) (D : CentralPatch.CentralPatchBoundary.Data c Q) (i : Fin D.size) :
     C.owner (ownerIndex C D i) ∈ (D.outsideFace i).val := by
   rw [D.outside_vertices, ownerIndex_eq]
   simp
 
 theorem cut_face_inner {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
-    (D : CentralPatchBoundary.Data c Q) (i : Fin D.size) :
+    (D : CentralPatch.CentralPatchBoundary.Data c Q) (i : Fin D.size) :
     D.vertex i ∈ (D.outsideFace i).val := by
   rw [D.outside_vertices]
   simp
@@ -237,27 +238,27 @@ variable (h : NormalizedCover c r) (root : InteriorVertex c)
 variable (hroot : root.val ∉ shellSites c) (hdeep : deepSites c ⊆ originalBlock root)
 variable (hcard : 3 ≤ (originalBlock root).card)
 variable (C : BoundaryCycle c) (hr : r < 1/2)
-variable (D : CentralPatchBoundary.Data c (originalBlock root)) (i : Fin D.size)
+variable (D : CentralPatch.CentralPatchBoundary.Data c (originalBlock root)) (i : Fin D.size)
 
 theorem cut_distinct : C.owner (ownerIndex C D i) ≠ D.vertex i := by
   intro he
   have hi := mem_interiorSites.mp (originalBlock_subset root (Finset.mem_inter.mp (D.vertex_mem i)).1)
   exact hi (he ▸ C.owner_boundary (ownerIndex C D i))
 
-def innerStar := VoronoiOrientedStarPath.inner h root hroot hdeep hcard D i
+def innerStar := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.inner h root hroot hdeep hcard D i
 
 def outerIndex : Fin (outerStar h C hr D i).length := Classical.choose
-  (VoronoiStarCut.vertex_index (outerStar h C hr D i) (D.outsideFace i) trivial
+  (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.vertex_index (outerStar h C hr D i) (D.outsideFace i) trivial
     (cut_face_outer C D i) (cut_face_inner D i) (cut_distinct root C D i).symm)
 
 theorem outerIndex_eq :
     (outerStar h C hr D i).vertex (outerIndex h root C hr D i) = D.vertex i :=
   Classical.choose_spec
-    (VoronoiStarCut.vertex_index (outerStar h C hr D i) (D.outsideFace i) trivial
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.vertex_index (outerStar h C hr D i) (D.outsideFace i) trivial
       (cut_face_outer C D i) (cut_face_inner D i) (cut_distinct root C D i).symm)
 
 def innerIndex : Fin (innerStar h root hroot hdeep hcard D i).length := Classical.choose
-  (VoronoiStarCut.vertex_index (innerStar h root hroot hdeep hcard D i) (D.outsideFace i)
+  (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.vertex_index (innerStar h root hroot hdeep hcard D i) (D.outsideFace i)
     (D.outside_not_subset (originalBlock_subset root) i) (cut_face_inner D i)
     (cut_face_outer C D i) (cut_distinct root C D i))
 
@@ -265,14 +266,14 @@ theorem innerIndex_eq :
     (innerStar h root hroot hdeep hcard D i).vertex
       (innerIndex h root hroot hdeep hcard C D i) = C.owner (ownerIndex C D i) :=
   Classical.choose_spec
-    (VoronoiStarCut.vertex_index (innerStar h root hroot hdeep hcard D i) (D.outsideFace i)
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.vertex_index (innerStar h root hroot hdeep hcard D i) (D.outsideFace i)
       (D.outside_not_subset (originalBlock_subset root) i) (cut_face_inner D i)
       (cut_face_outer C D i) (cut_distinct root C D i))
 
 theorem outerIndex_internal :
     0 < (outerIndex h root C hr D i).val ∧
       (outerIndex h root C hr D i).val+1 < (outerStar h C hr D i).length := by
-  apply VoronoiStarCut.index_internal (outerStar h C hr D i)
+  apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.index_internal (outerStar h C hr D i)
   · rw [outerIndex_eq]
     intro he
     have hi := mem_interiorSites.mp (originalBlock_subset root (Finset.mem_inter.mp (D.vertex_mem i)).1)
@@ -280,17 +281,17 @@ theorem outerIndex_internal :
   · rw [outerIndex_eq]
     intro he
     have hi := mem_interiorSites.mp (originalBlock_subset root (Finset.mem_inter.mp (D.vertex_mem i)).1)
-    exact hi (he.symm ▸ C.owner_boundary (VoronoiBoundaryLink.prev C (ownerIndex C D i)))
+    exact hi (he.symm ▸ C.owner_boundary (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev C (ownerIndex C D i)))
 
 theorem innerIndex_internal :
     0 < (innerIndex h root hroot hdeep hcard C D i).val ∧
       (innerIndex h root hroot hdeep hcard C D i).val+1 <
         (innerStar h root hroot hdeep hcard D i).length := by
-  apply VoronoiStarCut.index_internal (innerStar h root hroot hdeep hcard D i)
+  apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.index_internal (innerStar h root hroot hdeep hcard D i)
   · rw [innerIndex_eq]
     intro he
     have hi := mem_interiorSites.mp (originalBlock_subset root
-      (Finset.mem_inter.mp (D.vertex_mem (VoronoiAnnulusLink.previous D i))).1)
+      (Finset.mem_inter.mp (D.vertex_mem (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i))).1)
     exact hi (he ▸ C.owner_boundary (ownerIndex C D i))
   · rw [innerIndex_eq]
     intro he
@@ -306,8 +307,8 @@ def of_actual : Data c (fun f => ¬ f.val ⊆ originalBlock root) where
   inner := D.vertex i
   distinct := cut_distinct root C D i
   outerFirst := C.owner (C.next (ownerIndex C D i))
-  outerLast := C.owner (VoronoiBoundaryLink.prev C (ownerIndex C D i))
-  innerFirst := D.vertex (VoronoiAnnulusLink.previous D i)
+  outerLast := C.owner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev C (ownerIndex C D i))
+  innerFirst := D.vertex (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i)
   innerLast := D.vertex (finRotate D.size i)
   outerStar := outerStar h C hr D i
   innerStar := innerStar h root hroot hdeep hcard D i
@@ -326,4 +327,4 @@ end Actual
 
 
 end
-end DiskCovering.VoronoiAnnulusCut
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusCut

@@ -5,10 +5,13 @@ public import DiskCovering.N26.Lower.Minimality.InwardCatalog
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FanTransport
-open Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open CentralRootBlock TwoLayerBoundaryCount LocalStars FullRim FanAddress FanDomain
-open PhysicalFans PhysicalChart Residual Residual.FanTopology Residual.B15Macro FiniteDirectedCycles
+namespace DiskCovering.N26.Lower.Minimality.FanTransport
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Minimality.LocalStars DiskCovering.N26.Lower.Minimality.FullRim DiskCovering.N26.Lower.Minimality.FanAddress DiskCovering.N26.Lower.Minimality.FanDomain
+open DiskCovering.N26.Lower.Minimality.PhysicalFans DiskCovering.N26.Lower.Minimality.PhysicalChart DiskCovering.N26.Lower.Residual Residual.FanTopology B15.Macro.Residual.B15Macro DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
@@ -33,7 +36,7 @@ theorem bounded_injective (hk : A.rim.size≤10) {u v : Nat} (hu : u<15+A.rim.si
     rw [show 15+(j-15)=j by omega] at h
     exact h
   have apart (u : Fin D.B) (v : Fin A.rim.size) : D.boundary.owner u≠A.rim.vertex v :=
-    fun e => (mem_interiorSites.mp (EightOrder.site_interior D A v)) (e ▸ D.boundary.owner_boundary u)
+    fun e => (mem_interiorSites.mp (DiskCovering.N26.Lower.Minimality.EightOrder.site_interior D A v)) (e ▸ D.boundary.owner_boundary u)
   change rel u=rel v at eq
   by_cases ou : u<15 <;> by_cases ov : v<15
   · rw [o _ ou,o _ ov] at eq
@@ -54,7 +57,7 @@ the original owner and shell cycles are reconstructed here, including a
 reflected packed query and an arbitrary change of both origins. -/
 def chart (hR : R≤workingUpper) (hk : A.rim.size≤10) (p : Placement) (q : Faces)
     (ok : fits A.rim.size p (outside (fans D A hb full b)) q=true) :
-    B15Physical.Chart D q := by
+    B15.Physical.Residual.B15Physical.Chart D q := by
   let k := A.rim.size
   let orig := relative D A hb b
   let site := orig ∘ p.rename k
@@ -63,7 +66,7 @@ def chart (hR : R≤workingUpper) (hk : A.rim.size≤10) (p : Placement) (q : Fa
   let u := q.map (p.row k)
   obtain ⟨checks,seen⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨nds,bounds⟩ := Bool.and_eq_true_iff.mp checks
-  have distinct : (u.map FoldChart.ids).Nodup := of_decide_eq_true nds
+  have distinct : (u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids).Nodup := of_decide_eq_true nds
   have tagged (j : Fin q.length) : p.row k q[j]∈u := List.mem_map.mpr ⟨q[j],List.getElem_mem j.isLt,rfl⟩
   have all (j : Fin q.length) : trueRow D orig (p.row k q[j]) := by
     obtain ⟨t,ht,eq⟩ := List.any_eq_true.mp (List.all_eq_true.mp seen _ (tagged j))
@@ -72,48 +75,48 @@ def chart (hR : R≤workingUpper) (hk : A.rim.size≤10) (p : Placement) (q : Fa
   have row (j : Fin q.length) :
       (F j).val={orig (p.row k q[j]).a,orig (p.row k q[j]).b,orig (p.row k q[j]).c} ∧
         (orig (p.row k q[j]).a,orig (p.row k q[j]).b)∈
-          VoronoiFaceOrientation.directedEdges (VoronoiFaceOrientation.positiveTriangle (F j)) :=
+          DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directedEdges (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.positiveTriangle (F j)) :=
     (all j).choose_spec
-  have img (j : Fin q.length) : (FoldChart.ids (p.row k q[j])).image orig=(F j).val := by
+  have img (j : Fin q.length) : (DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j])).image orig=(F j).val := by
     rw [(row j).1]
-    simp [FoldChart.ids]
-  have low (j : Fin q.length) {v : ℕ} (mem : v∈FoldChart.ids (p.row k q[j])) : v<15+k := by
+    simp [DiskCovering.N26.Lower.Minimality.FoldChart.ids]
+  have low (j : Fin q.length) {v : ℕ} (mem : v∈DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j])) : v<15+k := by
     obtain ⟨l,m,r⟩ := of_decide_eq_true (List.all_eq_true.mp bounds _ (tagged j))
-    simp only [FoldChart.ids,Finset.mem_insert,Finset.mem_singleton] at mem
+    simp only [DiskCovering.N26.Lower.Minimality.FoldChart.ids,Finset.mem_insert,Finset.mem_singleton] at mem
     rcases mem with rfl|rfl|rfl <;> assumption
-  have contained {i j : Fin q.length} (eq : F i=F j) : FoldChart.ids (p.row k q[i])⊆FoldChart.ids (p.row k q[j]) := by
+  have contained {i j : Fin q.length} (eq : F i=F j) : DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[i])⊆DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j]) := by
     intro v hv
-    have m : orig v∈(FoldChart.ids (p.row k q[j])).image orig :=
+    have m : orig v∈(DiskCovering.N26.Lower.Minimality.FoldChart.ids (p.row k q[j])).image orig :=
       (img j).symm ▸ eq ▸ (img i ▸ Finset.mem_image_of_mem orig hv)
     obtain ⟨w,hw,eq⟩ := Finset.mem_image.mp m
     exact bounded_injective D A hb b hk (low j hw) (low i hv) eq ▸ hw
   have injection : Function.Injective F := by
     intro i j eq
     have e := Finset.Subset.antisymm (contained eq) (contained eq.symm)
-    have hi : i.val<(u.map FoldChart.ids).length := by simp [u,i.isLt]
-    have hj : j.val<(u.map FoldChart.ids).length := by simp [u,j.isLt]
-    exact Fin.ext (distinct.getElem_inj_iff.mp (show (u.map FoldChart.ids)[i.val]'hi=(u.map FoldChart.ids)[j.val]'hj by simpa [u] using e))
+    have hi : i.val<(u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids).length := by simp [u,i.isLt]
+    have hj : j.val<(u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids).length := by simp [u,j.isLt]
+    exact Fin.ext (distinct.getElem_inj_iff.mp (show (u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids)[i.val]'hi=(u.map DiskCovering.N26.Lower.Minimality.FoldChart.ids)[j.val]'hj by simpa [u] using e))
   refine ⟨p.reverse,arc,?_,site,?_,F,injection,?_⟩
   · have cc (i : Fin 15) : moving (finRotate 15 i)=D.boundary.next (moving i) :=
       arc_next D hb (first D A b) i
     cases rev : p.reverse with
     | false =>
       intro i
-      change moving (PhysicalChart.shift p.ownerOrigin p.reverse (finRotate 15 i))=
-        D.boundary.next (moving (PhysicalChart.shift p.ownerOrigin p.reverse i))
-      have step := (PhysicalChart.circular p.ownerOrigin false) i
+      change moving (DiskCovering.N26.Lower.Minimality.PhysicalChart.shift p.ownerOrigin p.reverse (finRotate 15 i))=
+        D.boundary.next (moving (DiskCovering.N26.Lower.Minimality.PhysicalChart.shift p.ownerOrigin p.reverse i))
+      have step := (DiskCovering.N26.Lower.Minimality.PhysicalChart.circular p.ownerOrigin false) i
       rw [rev,step,cc]
     | true =>
       intro i
-      change D.boundary.next (moving (PhysicalChart.shift p.ownerOrigin p.reverse (finRotate 15 i)))=
-        moving (PhysicalChart.shift p.ownerOrigin p.reverse i)
-      have step := (PhysicalChart.circular p.ownerOrigin true) i
+      change D.boundary.next (moving (DiskCovering.N26.Lower.Minimality.PhysicalChart.shift p.ownerOrigin p.reverse (finRotate 15 i)))=
+        moving (DiskCovering.N26.Lower.Minimality.PhysicalChart.shift p.ownerOrigin p.reverse i)
+      have step := (DiskCovering.N26.Lower.Minimality.PhysicalChart.circular p.ownerOrigin true) i
       rw [rev,←cc,step]
   · intro i
-    let j := PhysicalChart.shift p.ownerOrigin p.reverse i
+    let j := DiskCovering.N26.Lower.Minimality.PhysicalChart.shift p.ownerOrigin p.reverse i
     have residue_eq : residue i.val=i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
     have idx : p.rename k i.val=j.val := by
-      rw [Placement.rename,ite_eq_left i.isLt,residue_eq]
+      rw [PhysicalChart.Placement.rename,ite_eq_left i.isLt,residue_eq]
     change orig (p.rename k i.val)=D.boundary.owner (moving j)
     rw [idx]
     exact owner D A hb b j
@@ -122,21 +125,21 @@ def chart (hR : R≤workingUpper) (hk : A.rim.size≤10) (p : Placement) (q : Fa
     have e := (row j).2
     cases rev : p.reverse with
     | false =>
-      simp only [Placement.row,rev,Bool.false_eq_true,ite_false] at sh e
+      simp only [PhysicalChart.Placement.row,rev,Bool.false_eq_true,ite_false] at sh e
       change (F j).val={site q[j].a,site q[j].b,site q[j].c} at sh
-      have ne := FullRim.triple_ne (F j) sh
+      have ne := DiskCovering.N26.Lower.Minimality.FullRim.triple_ne (F j) sh
       exact oriented_of_edge D.normalizedCover false site q[j] (F j) ne.1 ne.2.1 ne.2.2
         (by rw [sh]; simp) e
     | true =>
-      simp only [Placement.row,rev,ite_true] at sh e
+      simp only [PhysicalChart.Placement.row,rev,ite_true] at sh e
       change (F j).val={site q[j].b,site q[j].a,site q[j].c} at sh
-      have ne := FullRim.triple_ne (F j) sh
+      have ne := DiskCovering.N26.Lower.Minimality.FullRim.triple_ne (F j) sh
       exact oriented_of_edge D.normalizedCover true site q[j] (F j) ne.1.symm ne.2.2 ne.2.1
         (by rw [sh]; simp) e
 
 theorem excludes (hR : R≤workingUpper) (hm : D.m=26) (hk : A.rim.size≤10) (p : Placement) (q : Faces)
-    (listed : q∈B15Physical.physicalFaces) (ok : fits A.rim.size p (outside (fans D A hb full b)) q=true) : False :=
-  B15Physical.physical_excludes listed (chart D A hb b full hR hk p q ok) hm hb hR
+    (listed : q∈B15.Physical.Residual.B15Physical.physicalFaces) (ok : fits A.rim.size p (outside (fans D A hb full b)) q=true) : False :=
+  B15.Physical.Residual.B15Physical.physical_excludes listed (chart D A hb b full hR hk p q ok) hm hb hR
 
 end
-end DiskCovering.N26.Minimality.FanTransport
+end DiskCovering.N26.Lower.Minimality.FanTransport

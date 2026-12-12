@@ -14,12 +14,12 @@ public import Mathlib.Data.Sym.Card
 The active instance is supplied by `SymmetryActual`, which checks 3,504
 D8 representatives. No retired scalar payload or acceptance gate is
 imported here. Geometry-to-simplex and polynomial semantics are separate. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
 
 open scoped BigOperators
-open _root_.DiskCovering.Interval FiniteChecks
+open Exact.Interval Exact.Certificate.FiniteChecks
 
-abbrev Index := SimplexBernstein.SimplexIndex Anchor 6
+abbrev Index := Energy.Simplex.SimplexBernstein.SimplexIndex Anchor 6
 abbrev Direction := Fin 15 → ℝ
 
 structure Certificate where
@@ -64,7 +64,7 @@ def sineInterval (c : Certificate) (i : ℕ) : Bounds :=
   ⟨((trigRow c i).2.1-2 : ℚ)/trigScale, ((trigRow c i).2.1+2 : ℚ)/trigScale⟩
 
 def radiusBounds (r : ℕ) : Bounds :=
-  ⟨ScalarTrigInterval.piBounds.lo*surplus*r, ScalarTrigInterval.piBounds.hi*surplus*r⟩
+  ⟨Exact.Interval.ScalarTrigInterval.piBounds.lo*surplus*r, Exact.Interval.ScalarTrigInterval.piBounds.hi*surplus*r⟩
 
 def phaseTurn (f : FourierCertificate) (m : Mode) (j : Anchor) : ℚ :=
   ∑ i : Anchor, (frequency f m i : ℚ)*
@@ -79,8 +79,8 @@ def checkPhase (c : Certificate) (f : FourierCertificate) : Bool :=
     phaseTurn f m j = midpoint c m + surplus*(radiusClass c m)/2*(sign c m j : ℚ))
 
 def checkTrigRow (row : ℚ × ℤ × ℤ) : Bool :=
-  RationalTrig.checkSinTurn row.1 ((row.2.1-2 : ℚ)/trigScale) ((row.2.1+2 : ℚ)/trigScale) &&
-  RationalTrig.checkCosTurn row.1 ((row.2.2-2 : ℚ)/trigScale) ((row.2.2+2 : ℚ)/trigScale)
+  Exact.Interval.RationalTrig.checkSinTurn row.1 ((row.2.1-2 : ℚ)/trigScale) ((row.2.1+2 : ℚ)/trigScale) &&
+  Exact.Interval.RationalTrig.checkCosTurn row.1 ((row.2.2-2 : ℚ)/trigScale) ((row.2.2+2 : ℚ)/trigScale)
 
 def checkTrig (c : Certificate) : Bool :=
   decide (∀ i : Fin c.trig.size, checkTrigRow (trigRow c i.val) = true)
@@ -99,16 +99,16 @@ def oddCoefficient (p n k : ℕ) : ℚ :=
   if k % 2 = 1 then (-1 : ℚ)^((k-1)/2)*(signedCoefficient p n k : ℚ)/
     ((Nat.factorial k : ℚ)*(Nat.choose 6 k : ℚ)) else 0
 
-def powerExpr : ℕ → FiniteChecks.Expr 1
+def powerExpr : ℕ → Exact.Certificate.FiniteChecks.Expr 1
   | 0 => .rational 1
   | n+1 => .mul (.input 0) (powerExpr n)
 
-def polynomialExpr (a : Fin 7 → ℚ) : FiniteChecks.Expr 1 :=
-  ((List.finRange 7).map (fun k => FiniteChecks.Expr.mul (.rational (a k)) (powerExpr k.val))).foldr
-    FiniteChecks.Expr.add (.rational 0)
+def polynomialExpr (a : Fin 7 → ℚ) : Exact.Certificate.FiniteChecks.Expr 1 :=
+  ((List.finRange 7).map (fun k => Exact.Certificate.FiniteChecks.Expr.mul (.rational (a k)) (powerExpr k.val))).foldr
+    Exact.Certificate.FiniteChecks.Expr.add (.rational 0)
 
-def evenExpr (p n : ℕ) : FiniteChecks.Expr 1 := polynomialExpr (fun k => evenCoefficient p n k.val)
-def oddExpr (p n : ℕ) : FiniteChecks.Expr 1 := polynomialExpr (fun k => oddCoefficient p n k.val)
+def evenExpr (p n : ℕ) : Exact.Certificate.FiniteChecks.Expr 1 := polynomialExpr (fun k => evenCoefficient p n k.val)
+def oddExpr (p n : ℕ) : Exact.Certificate.FiniteChecks.Expr 1 := polynomialExpr (fun k => oddCoefficient p n k.val)
 
 def tableCosInterval (c : Certificate) (r p n : ℕ) : Bounds :=
   ⟨(((table c r p n).1-2 : ℤ) : ℚ)/tableScale,
@@ -117,10 +117,10 @@ def tableSinInterval (c : Certificate) (r p n : ℕ) : Bounds :=
   ⟨(((table c r p n).2-2 : ℤ) : ℚ)/tableScale,
    (((table c r p n).2+2 : ℤ) : ℚ)/tableScale⟩
 
-def checkExprSubset (e : FiniteChecks.Expr 1) (input output : Bounds) : Bool :=
+def checkExprSubset (e : Exact.Certificate.FiniteChecks.Expr 1) (input output : Bounds) : Bool :=
   match e.enclosure (fun _ => input) with
   | none => false
-  | some b => decide (Interval.CheckSubset b output)
+  | some b => decide (Exact.Interval.CheckSubset b output)
 
 def checkTables (c : Certificate) : Bool :=
   decide (∀ r : Fin 3, ∀ p n : Fin 7, p.val+n.val ≤ 6 →
@@ -130,19 +130,19 @@ def checkTables (c : Certificate) : Bool :=
       (tableSinInterval c r.val p.val n.val) = true)
 
 def coefficientBounds (f : FourierCertificate) (m : Mode) : Bounds :=
-  QuadraticPair.bounds QuadraticPair.sqrtTwoBounds (coefficientQ f m)
+  Upper.QuadraticPair.bounds Upper.QuadraticPair.sqrtTwoBounds (coefficientQ f m)
 
 def boundAbs (b : Bounds) : ℚ := max |b.lo| |b.hi|
 
 def checkRounded (c : Certificate) (f : FourierCertificate) : Bool :=
   (Finset.univ : Finset Mode).checkAll fun m => decide (
-    Interval.CheckSubset
-      (FiniteChecks.negHull (FiniteChecks.mulHull (coefficientBounds f m)
+    Exact.Interval.CheckSubset
+      (Exact.Certificate.FiniteChecks.negHull (Exact.Certificate.FiniteChecks.mulHull (coefficientBounds f m)
         (cosineInterval c (trigIndex c m))))
       ⟨((roundedCos c m-2 : ℤ) : ℚ)/coefficientScale,
        ((roundedCos c m+2 : ℤ) : ℚ)/coefficientScale⟩ ∧
-    Interval.CheckSubset
-      (FiniteChecks.mulHull (coefficientBounds f m) (sineInterval c (trigIndex c m)))
+    Exact.Interval.CheckSubset
+      (Exact.Certificate.FiniteChecks.mulHull (coefficientBounds f m) (sineInterval c (trigIndex c m)))
       ⟨((roundedSin c m-2 : ℤ) : ℚ)/coefficientScale,
        ((roundedSin c m+2 : ℤ) : ℚ)/coefficientScale⟩ ∧
     0 ≤ remainder c m ∧
@@ -196,7 +196,7 @@ theorem checkIndices_eq_true {ι : Type*} [Fintype ι] {test : ι → Bool} :
 attribute [irreducible] checkIndices
 
 def checkMatrices (c : Certificate) (f : FourierCertificate) : Bool :=
-  checkIndices fun t => RationalLDL.check
+  checkIndices fun t => Exact.Matrix.RationalLDL.check
     (coefficientMatrix c f t-(gamma+eta) • (1 : Matrix (Fin 15) (Fin 15) ℚ))
 
 def check (c : Certificate) (f : FourierCertificate) : Bool :=
@@ -209,4 +209,4 @@ theorem index_card : Fintype.card Index = 54264 := by
   rw [Fintype.card_coe, Finset.sym_univ, Finset.card_univ, Sym.card_sym_eq_choose]
   norm_num [Anchor, Nat.choose_eq_descFactorial_div_factorial, Nat.descFactorial, Nat.factorial]
 
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

@@ -11,9 +11,12 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 The only numerical input is the existing response check; root balances,
 contacts, and anchor tangencies remain explicit same-root hypotheses. -/
 
-namespace DiskCovering.N11.CandidateStationarity11
+namespace DiskCovering.N11.Lower.Candidate.CandidateStationarity11
+open Energy.Harmonic (targetVarianceGap targetVarianceGap_deriv_of_contacts_zero)
+open Energy.Graph (divergence scalarDivergence weightedForce)
+open Geometry.Basic (dot vsmul vsub)
 open scoped BigOperators Matrix
-open Candidate CandidateSemantics11 CandidatePerturbation11 CandidateBridgeContracts11
+open DiskCovering.N11.Lower.Candidate.CandidateSemantics11 DiskCovering.N11.Lower.Candidate.CandidatePerturbation11 DiskCovering.N11.Lower.Candidate.CandidateBridgeContracts11
 noncomputable section
 
 private theorem scalarDivergence_sub {E V : Type*} [Fintype E] [DecidableEq V]
@@ -41,21 +44,21 @@ private theorem scalarDivergence_sub {E V : Type*} [Fintype E] [DecidableEq V]
 theorem freeLaplacian_isUnit_of_parts (w : Edge → ℝ) (θstar : Angle)
     (zstar : Node → Point)
     (hroot : RootHypotheses w θstar zstar)
-    (hresponse : CandidateResponse11.checkResponse11 CandidateResponse11.actual = true) :
+    (hresponse : DiskCovering.N11.Lower.Candidate.CandidateResponse11.checkResponse11 DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual = true) :
     IsUnit (freeLaplacian w) := by
-  obtain ⟨hY, hresA, hresT, hprob⟩ := CandidateResponse11.bounds_of_check hresponse
-  rw [← CandidateSemantics11.free_integer_binding] at hresA
-  have hpert := CandidateSemantics11.freeLaplacian_perturbation w
-    (CandidateResponse11.weights CandidateResponse11.actual)
+  obtain ⟨hY, hresA, hresT, hprob⟩ := DiskCovering.N11.Lower.Candidate.CandidateResponse11.bounds_of_check hresponse
+  rw [← DiskCovering.N11.Lower.Candidate.CandidateSemantics11.free_integer_binding] at hresA
+  have hpert := DiskCovering.N11.Lower.Candidate.CandidateSemantics11.freeLaplacian_perturbation w
+    (DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual)
     (by norm_num : (0 : ℝ) ≤ 1 / 10^35) hroot.weight_enclosure
-  have hres := HarmonicResponse.perturbed_inverse_residual
+  have hres := Exact.Matrix.HarmonicResponse.perturbed_inverse_residual
     (freeLaplacian w)
-    (freeLaplacian (CandidateResponse11.weights CandidateResponse11.actual))
-    (CandidateResponse11.scaled CandidateResponse11.actual.inverse CandidateResponse11.q)
+    (freeLaplacian (DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual))
+    (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.inverse DiskCovering.N11.Lower.Candidate.CandidateResponse11.q)
     hresA hY hpert
-  apply HarmonicResponse.isUnit_of_inverse_residual
+  apply Exact.Matrix.HarmonicResponse.isUnit_of_inverse_residual
     (freeLaplacian w)
-    (CandidateResponse11.scaled CandidateResponse11.actual.inverse CandidateResponse11.q)
+    (DiskCovering.N11.Lower.Candidate.CandidateResponse11.scaled DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.inverse DiskCovering.N11.Lower.Candidate.CandidateResponse11.q)
     hres
   norm_num
 
@@ -111,18 +114,18 @@ private theorem harmonic_difference_coordinate_zero
     simp
   let x : Fin 20 → ℝ := fun i => coord (d (freeNode i))
   have hrow (i : Fin 20) :
-      ∑ u : Node, CandidateSemantics11.laplacian w (freeNode i) u * coord (d u) = 0 := by
+      ∑ u : Node, DiskCovering.N11.Lower.Candidate.CandidateSemantics11.laplacian w (freeNode i) u * coord (d u) = 0 := by
     calc
       _ = scalarDivergence (fun e : Edge => (edges e).1) (fun e => (edges e).2)
           (fun e => w e * (coord (d (edges e).1) - coord (d (edges e).2))) (freeNode i) := by
-        exact CandidateSemantics11.laplacian_action w (fun u => coord (d u)) (freeNode i)
+        exact DiskCovering.N11.Lower.Candidate.CandidateSemantics11.laplacian_action w (fun u => coord (d u)) (freeNode i)
       _ = 0 := hscalar (freeNode i) (by
-        simp [CandidateSemantics11.freeNode, Candidate.anchorSet])
+        simp [DiskCovering.N11.Lower.Candidate.CandidateSemantics11.freeNode, DiskCovering.N11.Lower.Candidate.anchorSet])
   have hfreeRow (i : Fin 20) :
       ∑ j : Fin 20, freeLaplacian w i j * x j = 0 := by
     have h := hrow i
     rw [Fin.sum_univ_add (a := 9) (b := 20)] at h
-    have ha : (∑ j : Fin 9, CandidateSemantics11.laplacian w
+    have ha : (∑ j : Fin 9, DiskCovering.N11.Lower.Candidate.CandidateSemantics11.laplacian w
         (freeNode i) (Fin.castAdd 20 j) * coord (d (Fin.castAdd 20 j))) = 0 := by
       apply Finset.sum_eq_zero
       intro j hj
@@ -132,8 +135,8 @@ private theorem harmonic_difference_coordinate_zero
       rw [hj', hdAnchor]
       simp [hcoordZero]
     rw [ha, zero_add] at h
-    simpa [x, freeLaplacian, CandidateSemantics11.laplacian,
-      CandidateSemantics11.freeNode] using h
+    simpa [x, freeLaplacian, DiskCovering.N11.Lower.Candidate.CandidateSemantics11.laplacian,
+      DiskCovering.N11.Lower.Candidate.CandidateSemantics11.freeNode] using h
   have hx : freeLaplacian w *ᵥ x = 0 := by
     ext i
     rw [Matrix.mulVec_apply_eq_sum]
@@ -145,11 +148,11 @@ private theorem harmonic_difference_coordinate_zero
     simp
   have hxzero : x = 0 := hinj hA0
   funext i
-  simpa [x, d, CandidateSemantics11.freeNode] using congrFun hxzero i
+  simpa [x, d, DiskCovering.N11.Lower.Candidate.CandidateSemantics11.freeNode] using congrFun hxzero i
 
 theorem root_realization_eq_of_response (w : Edge → ℝ) (θstar : Angle)
     (zstar : Node → Point) (hroot : RootHypotheses w θstar zstar)
-    (hresponse : CandidateResponse11.checkResponse11 CandidateResponse11.actual = true)
+    (hresponse : DiskCovering.N11.Lower.Candidate.CandidateResponse11.checkResponse11 DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual = true)
     (T : Matrix (Fin 20) Anchor ℝ)
     (hTanchors : AnchorAgreement (realization T θstar) θstar)
     (hTfree : ∀ v, v ∉ anchorSet → balancedAt w (realization T θstar) v) :
@@ -174,10 +177,10 @@ theorem root_realization_eq_of_response (w : Edge → ℝ) (θstar : Angle)
       simpa only [hiv] using ha
     · have hxi : (vsub (zstar (freeNode i)) (realization T θstar (freeNode i))).1 = 0 := by
         have h := congrFun hx i
-        simpa [CandidateSemantics11.freeNode] using h
+        simpa [DiskCovering.N11.Lower.Candidate.CandidateSemantics11.freeNode] using h
       have hyi : (vsub (zstar (freeNode i)) (realization T θstar (freeNode i))).2 = 0 := by
         have h := congrFun hy i
-        simpa [CandidateSemantics11.freeNode] using h
+        simpa [DiskCovering.N11.Lower.Candidate.CandidateSemantics11.freeNode] using h
       exact Prod.ext hxi hyi
   funext v
   have h := hnodes v
@@ -229,10 +232,10 @@ theorem root_velocity_work_zero (w : Edge → ℝ) (θstar : Angle)
     have hvel : lineVelocity T θstar h (anchorNode i) =
         vsmul (h i) (-Real.sin (θstar i), Real.cos (θstar i)) := by
       apply Prod.ext
-      · simp [lineVelocity, CandidateSemantics11.fullResponse_anchor,
+      · simp [lineVelocity, DiskCovering.N11.Lower.Candidate.CandidateSemantics11.fullResponse_anchor,
           vsmul]
         ring
-      · simp [lineVelocity, CandidateSemantics11.fullResponse_anchor,
+      · simp [lineVelocity, DiskCovering.N11.Lower.Candidate.CandidateSemantics11.fullResponse_anchor,
           vsmul]
         ring
     have hiv : anchorNode i = Fin.castAdd 20 i := by
@@ -249,7 +252,7 @@ theorem root_velocity_work_zero (w : Edge → ℝ) (θstar : Angle)
             ring
       _ = 0 := by rw [htan]; ring
   · have hv : freeNode i ∉ anchorSet := by
-      simp [CandidateSemantics11.freeNode, Candidate.anchorSet]
+      simp [DiskCovering.N11.Lower.Candidate.CandidateSemantics11.freeNode, DiskCovering.N11.Lower.Candidate.anchorSet]
     have hb := hroot.free_balance (freeNode i) hv
     change divergence _ _ (weightedForce edges w zstar) (freeNode i) = (0,0) at hb
     have hiv : freeNode i = Fin.natAdd 9 i := rfl
@@ -289,4 +292,4 @@ theorem targetVarianceGap_stationary_on_line (w : Edge → ℝ) (θstar : Angle)
     exact root_velocity_work_zero w θstar zstar hroot T h hh0 v
 
 end
-end DiskCovering.N11.CandidateStationarity11
+end DiskCovering.N11.Lower.Candidate.CandidateStationarity11

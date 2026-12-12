@@ -8,12 +8,12 @@ public import DiskCovering.Geometry.Basic.TriangleChordAngles
 /-! Continuous two-angle prices for the original B13 triangles.  The acute
 part is a sum of three ordinary sine tangents.  The obtuse part uses a
 quadratic cosine bound and one completed square, with no maximizer search.
-All angles in the actual-point theorem are constructed from the same points.
-This source has not been compiled in the cloud environment. -/
+All angles in the actual-point theorem are constructed from the same points. -/
 
-namespace DiskCovering.N23.TrianglePrice
+namespace DiskCovering.N23.Lower.Geometry.TrianglePrice
+open DiskCovering.Geometry.Basic (cross length_vsub_swap)
 
-open Set VectorAngle WheelTriangleGeometry
+open Set DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 open scoped BigOperators
 noncomputable section
 
@@ -67,13 +67,13 @@ theorem acute_tangent {a b c a₀ b₀ c₀ p q : ℝ}
       normalizedArea a₀ b₀ c₀ + p*a₀ + q*b₀ +
       (Real.cos (2*a₀)-Real.cos (2*c₀)+p)*(a-a₀) +
       (Real.cos (2*b₀)-Real.cos (2*c₀)+q)*(b-b₀) := by
-  have hA := FiniteWheelArea.sin_le_tangent
+  have hA := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     (show 2*a₀ ∈ Icc (0 : ℝ) Real.pi by constructor <;> linarith [ha₀.1,ha₀.2])
     (show 2*a ∈ Icc (0 : ℝ) Real.pi by constructor <;> linarith [ha.1,ha.2])
-  have hB := FiniteWheelArea.sin_le_tangent
+  have hB := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     (show 2*b₀ ∈ Icc (0 : ℝ) Real.pi by constructor <;> linarith [hb₀.1,hb₀.2])
     (show 2*b ∈ Icc (0 : ℝ) Real.pi by constructor <;> linarith [hb.1,hb.2])
-  have hC := FiniteWheelArea.sin_le_tangent
+  have hC := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     (show 2*c₀ ∈ Icc (0 : ℝ) Real.pi by constructor <;> linarith [hc₀.1,hc₀.2])
     (show 2*c ∈ Icc (0 : ℝ) Real.pi by constructor <;> linarith [hc.1,hc.2])
   rw [normalizedArea_sine_sum hs, normalizedArea_sine_sum hs₀]
@@ -122,10 +122,10 @@ theorem cosine_quadratic {x : ℝ} (hx : |x| ≤ Real.pi/2) :
   have hconc : ConcaveOn ℝ (Icc (0 : ℝ) (Real.pi/4)) Real.sin := by
     refine ⟨convex_Icc _ _, ?_⟩
     intro a ha b hb α β hα hβ hαβ
-    exact FiniteWheelArea.sin_concaveOn.2
+    exact DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2
       ⟨ha.1, by linarith [ha.2,Real.pi_pos]⟩
       ⟨hb.1, by linarith [hb.2,Real.pi_pos]⟩ hα hβ hαβ
-  have hch := PolarEnvelope.concave_chord_lower hconc
+  have hch := Energy.Analytic.PolarEnvelope.concave_chord_lower hconc
     (show (0 : ℝ)<Real.pi/4 by positivity)
     (show |x|/2 ∈ Icc (0 : ℝ) (Real.pi/4) by
       constructor <;> linarith [abs_nonneg x]) le_rfl le_rfl
@@ -169,10 +169,10 @@ theorem lower_cosine_chord {d : ℝ}
   have hconc : ConcaveOn ℝ (Icc (0 : ℝ) (Real.pi/2)) Real.sin := by
     refine ⟨convex_Icc _ _, ?_⟩
     intro a ha b hb α β hα hβ hαβ
-    exact FiniteWheelArea.sin_concaveOn.2
+    exact DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2
       ⟨ha.1,by linarith [ha.2,Real.pi_pos]⟩
       ⟨hb.1,by linarith [hb.2,Real.pi_pos]⟩ hα hβ hαβ
-  have h := PolarEnvelope.concave_chord_lower hconc
+  have h := Energy.Analytic.PolarEnvelope.concave_chord_lower hconc
     (show (0 : ℝ)<Real.pi/2 by positivity)
     (show Real.pi/2-d ∈ Icc (0 : ℝ) (Real.pi/2) by constructor <;> linarith [hd.1,hd.2])
     le_rfl le_rfl
@@ -304,20 +304,20 @@ theorem all_angles {a b c a₀ b₀ c₀ p q C : ℝ}
 /-- Circumradius identity tied to actual points and their constructed angles. -/
 theorem actual_area_eq {a b c o : Point} {R : ℝ} (hR : 0≤R)
     (ha : sqDist a o=R^2) (hb : sqDist b o=R^2) (hc : sqDist c o=R^2)
-    (hne : cross (vsub b a) (vsub c a)≠0) :
+    (hne : cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)≠0) :
     triangleArea a b c=R^2*normalizedArea
-      (angle (vsub b a) (vsub c a)) (angle (vsub c b) (vsub a b))
-      (angle (vsub a c) (vsub b c)) := by
-  have hnB : cross (vsub c b) (vsub a b)≠0 := by
-    have he : cross (vsub c b) (vsub a b)=cross (vsub b a) (vsub c a) := by
-      unfold cross vsub; ring
+      (angle (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)) (angle (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b))
+      (angle (DiskCovering.Geometry.Basic.vsub a c) (DiskCovering.Geometry.Basic.vsub b c)) := by
+  have hnB : cross (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b)≠0 := by
+    have he : cross (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b)=cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a) := by
+      unfold cross DiskCovering.Geometry.Basic.vsub; ring
     rwa [he]
-  have hnC : cross (vsub a c) (vsub b c)≠0 := by
-    have he : cross (vsub a c) (vsub b c)=cross (vsub b a) (vsub c a) := by
-      unfold cross vsub; ring
+  have hnC : cross (DiskCovering.Geometry.Basic.vsub a c) (DiskCovering.Geometry.Basic.vsub b c)≠0 := by
+    have he : cross (DiskCovering.Geometry.Basic.vsub a c) (DiskCovering.Geometry.Basic.vsub b c)=cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a) := by
+      unfold cross DiskCovering.Geometry.Basic.vsub; ring
     rwa [he]
-  have hB := TriangleChordAngles.actual_sine hR hb hc ha hnB
-  have hC := TriangleChordAngles.actual_sine hR hc ha hb hnC
+  have hB := DiskCovering.Geometry.Basic.TriangleChordAngles.actual_sine hR hb hc ha hnB
+  have hC := DiskCovering.Geometry.Basic.TriangleChordAngles.actual_sine hR hc ha hb hnC
   rw [triangleArea_eq_of_gram (angle_mem_Icc _ _).1 (angle_mem_Icc _ _).2 (gram _ _)]
   rw [length_vsub_swap b a, hC, hB]
   unfold normalizedArea
@@ -326,15 +326,15 @@ theorem actual_area_eq {a b c o : Point} {R : ℝ} (hR : 0≤R)
 theorem actual_price {a b c o : Point} {R r p q C : ℝ}
     (hR : 0≤R) (hr : 0≤r) (hRr : R≤r)
     (ha : sqDist a o=R^2) (hb : sqDist b o=R^2) (hc : sqDist c o=R^2)
-    (hne : cross (vsub b a) (vsub c a)≠0)
+    (hne : cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)≠0)
     (price : ∀ a b c : ℝ, angleDomain a b c → normalizedArea a b c+p*a+q*b≤C) :
-    triangleArea a b c+r^2*(p*angle (vsub b a) (vsub c a)+
-      q*angle (vsub c b) (vsub a b))≤r^2*C := by
-  let A:=angle (vsub b a) (vsub c a)
-  let B:=angle (vsub c b) (vsub a b)
-  let C':=angle (vsub a c) (vsub b c)
+    triangleArea a b c+r^2*(p*angle (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)+
+      q*angle (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b))≤r^2*C := by
+  let A:=angle (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)
+  let B:=angle (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b)
+  let C':=angle (DiskCovering.Geometry.Basic.vsub a c) (DiskCovering.Geometry.Basic.vsub b c)
   have hd : angleDomain A B C' :=
-    ⟨angle_mem_Icc _ _,angle_mem_Icc _ _,angle_mem_Icc _ _,TriangleChordAngles.triangle_angle_sum hne⟩
+    ⟨angle_mem_Icc _ _,angle_mem_Icc _ _,angle_mem_Icc _ _,DiskCovering.Geometry.Basic.TriangleChordAngles.triangle_angle_sum hne⟩
   have hn := normalizedArea_nonneg hd
   have hm := mul_le_mul_of_nonneg_right
     (show R^2≤r^2 by nlinarith) hn
@@ -344,4 +344,4 @@ theorem actual_price {a b c o : Point} {R r p q C : ℝ}
   nlinarith
 
 end
-end DiskCovering.N23.TrianglePrice
+end DiskCovering.N23.Lower.Geometry.TrianglePrice

@@ -7,11 +7,14 @@ meta import DiskCovering.N26.Lower.Residual.StarGroupSix
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.AttachmentDomain
-open Minimality Classification Classification.ActualCentral _root_.DiskCovering.N26.Residual.Star _root_.DiskCovering.N26.Residual.Star.RepeatArc CentralBarrier CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Minimality DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Residual.Star DiskCovering.N26.Lower.Residual.Star.RepeatArc DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 
-def mixOK (row : Sources.Tree) : Bool :=
+def mixOK (row : DiskCovering.N26.Lower.Residual.Sources.Tree) : Bool :=
   match prices row with | some p => decide (p.mix≤1000000) | none => false
 
 set_option maxRecDepth 100000 in
@@ -23,7 +26,7 @@ private theorem support_choices : ∀ K v : Fin 9, supported 16 8 K v=true →
 
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
-  (cap : R≤workingUpper) (C : (atCap D cap).ActualAngularCycle)
+  (cap : R≤workingUpper) (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap)))
 
 def paidEndpoints (p : Prices) : Prop :=
   let O := ownerLabel C
@@ -54,7 +57,7 @@ theorem original_endpoints (hb : D.B=16) (hm : D.m=26) (s8 : A.rim.size=8)
   let v : Fin 9 := ⟨(repeatedOwners C).card,by omega⟩
   rcases support_choices K v valid with seven|eight
   · change (used O).card=7 at seven
-    obtain ⟨o,rep,single⟩ := GroupCircle.select_owner C k seven
+    obtain ⟨o,rep,single⟩ := DiskCovering.N26.Lower.Residual.Star.GroupCircle.select_owner C k seven
     have mt : (p.mix:ℝ)≤1000000 := by exact_mod_cast mix
     have u : (p.mix/1000000:ℝ)∈Set.Icc (0:ℝ) 1 :=
       ⟨div_nonneg (Nat.cast_nonneg _) (by norm_num), (div_le_iff₀ (by norm_num)).mpr (by linarith)⟩
@@ -84,4 +87,4 @@ theorem actual_budget (hb : D.B=16) (hm : D.m=26) (s8 : A.rim.size=8)
   exact ⟨row,member,hit,p,read,paid,(original_endpoints D A cap C hb hm s8 p u).2⟩
 
 end
-end DiskCovering.N26.Residual.B16Ring.AttachmentDomain
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain

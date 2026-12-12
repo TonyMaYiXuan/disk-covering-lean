@@ -13,8 +13,9 @@ The positive 2T/mass-gap term pays its linear contribution 13u/10.
 This is needed: the separate term 1/(2(T+A+2)) is NOT bounded below
 by 1/16 on the whole physical interval. We use its valid bound 1/18.
 -/
-namespace DiskCovering.N23.Geometry.RadialRatioPoleLower
-open SupportCapacity
+namespace DiskCovering.N23.Lower.Geometry.RadialRatioPoleLower
+open Root (U U_pos upperRadiusQ)
+open Energy.SupportCapacity
 noncomputable section
 
 theorem radial_zero : radialT U 0=1/U-1 := by
@@ -134,8 +135,8 @@ theorem actual_ratio_lower {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     1/(2*(radialT U a-radialT U 0))+6/5+
       (radialT U a-radialT U 0)+7/720<
         radialRatio (radialT U a) (radialK U a) := by
-  obtain ⟨hlow,hhigh,hT,_,_,hmass⟩:=EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
-  obtain ⟨hk0,hk1,_⟩:=EarCurvature.radial_interior ha
+  obtain ⟨hlow,hhigh,hT,_,_,hmass⟩:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
+  obtain ⟨hk0,hk1,_⟩:=DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha
   let A:=radialT U 0
   let T:=radialT U a
   let k:=radialK U a
@@ -143,9 +144,9 @@ theorem actual_ratio_lower {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     dsimp only [A]
     rw [radial_zero]
     norm_num [U,upperRadiusQ]
-  have hbase : (EarCurvatureData.massQ : ℝ)=A*(A+2) := by
+  have hbase : (DiskCovering.N23.Lower.Geometry.EarCurvatureData.massQ : ℝ)=A*(A+2) := by
     dsimp only [A]
-    rw [radial_zero,EarCurvatureData.mass_cast]
+    rw [radial_zero,DiskCovering.N23.Lower.Geometry.EarCurvatureData.mass_cast]
     field_simp [U_pos.ne']
     ring
   have he : T^2+2*T*k=A*(A+2):=hmass.symm.trans hbase
@@ -172,17 +173,17 @@ than the one required by the normalization sqrt((T-3)/(T-3/2)). -/
 theorem actual_three_pole_lower {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     1/(2*(radialT U a-3))+6/5<radialRatio (radialT U a) (radialK U a) := by
   have h:=actual_ratio_lower ha
-  have hT:=(EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
   have hA : (3 : ℝ)<radialT U 0 := by
     rw [radial_zero]
     norm_num [U,upperRadiusQ]
   have hu : 0<radialT U a-radialT U 0 := by
-    have hh:=EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
-    have hk:=(EarCurvature.radial_interior ha).2.1
-    have hm:=(EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.2.2.2
-    have hmass0 : (EarCurvatureData.massQ : ℝ)=
+    have hh:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
+    have hk:=(DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).2.1
+    have hm:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.2.2.2
+    have hmass0 : (DiskCovering.N23.Lower.Geometry.EarCurvatureData.massQ : ℝ)=
         (radialT U 0)^2+2*radialT U 0 := by
-      rw [radial_zero,EarCurvatureData.mass_cast]
+      rw [radial_zero,DiskCovering.N23.Lower.Geometry.EarCurvatureData.mass_cast]
       field_simp [U_pos.ne']
       ring
     have hlo : radialT U 0≤radialT U a:=by rw [radial_zero];exact hh.1
@@ -201,7 +202,7 @@ theorem actual_three_halves_normalization {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc 
     1/(2*(radialT U a-3))+3/(2*(radialT U a-3/2))<
       radialRatio (radialT U a) (radialK U a) := by
   have h:=actual_three_pole_lower ha
-  have hT:=(EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
   have hd : 0<2*(radialT U a-3/2):=by linarith only [hT]
   have hrec : 3/(2*(radialT U a-3/2))≤1 := by
     apply (div_le_iff₀ hd).mpr
@@ -209,4 +210,4 @@ theorem actual_three_halves_normalization {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc 
   linarith only [h,hrec]
 
 end
-end DiskCovering.N23.Geometry.RadialRatioPoleLower
+end DiskCovering.N23.Lower.Geometry.RadialRatioPoleLower

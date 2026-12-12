@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.FanRunParameters
 
 /-! Both run bounds are attached to the actual B12 active word. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -289,4 +290,4 @@ theorem twoCore_B12_run_bounds (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12)
       rw [← b12_active_cast_rotate hB,he,b12_active_cast_next hB]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

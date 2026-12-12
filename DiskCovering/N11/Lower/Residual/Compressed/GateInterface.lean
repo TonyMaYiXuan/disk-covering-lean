@@ -6,11 +6,11 @@ public import DiskCovering.N11.Lower.Residual.Compressed.Data
 
 /-! The two original actual Boolean gates and their projections. This interface
 contains no continuous soundness proofs or actual-gate evaluation theorems. -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 open scoped BigOperators
 noncomputable section
 
-abbrev actual := ResidualCompressedData11.actual
+abbrev actual := DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressedData11.actual
 
 def FixedChecks : Prop :=
   checkActualGraphs actual = true ∧ checkActualPolynomials actual = true
@@ -20,12 +20,12 @@ abbrev GraphChecks (cert : Certificate) : Prop :=
     (∀ k, checkGraph (cert.ordinary10 k).graph = true) ∧
     checkGraph cert.wheelGraph = true ∧
     (∀ k : Fin 33, checkBinding
-      (ResidualGeometry.actualCases ⟨k.val+4, by omega⟩)
+      (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases ⟨k.val+4, by omega⟩)
       (cert.ordinary9 (ordinary9Ref k)).graph = true) ∧
     (∀ k : Fin 17, checkBinding
-      (ResidualGeometry.actualCases ⟨k.val+37, by omega⟩)
+      (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases ⟨k.val+37, by omega⟩)
       (cert.ordinary10 k).graph = true) ∧
-    checkBinding (ResidualGeometry.actualCases 0) cert.wheelGraph = true
+    checkBinding (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases 0) cert.wheelGraph = true
 
 abbrev PolynomialChecks (cert : Certificate) : Prop :=
     checkScalarTable cert.table9 = true ∧
@@ -61,4 +61,4 @@ theorem actual_polynomial_checks (h : FixedChecks) : PolynomialChecks actual :=
   polynomial_checks (cert := actual) h.2
 
 end
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

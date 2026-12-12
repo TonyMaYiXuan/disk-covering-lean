@@ -10,9 +10,9 @@ has to prove a norm bound, a rod bound, a rational linear gap inequality, or a
 cosine-envelope domain and the actual anchor dot-product identity.
 -/
 
-namespace DiskCovering.N17.Residual
+namespace DiskCovering.N17.Lower.Residual
 
-open DiskCovering.GramAffineBound DiskCovering.Exact.SparseGram
+open Energy.Graph.GramAffineBound Energy.Graph.Exact.SparseGram
 
 inductive RowDescriptor where
   | norm (node : Nat) (rhs : ℚ)
@@ -69,7 +69,7 @@ theorem template_eval {n b : ℕ} (d : RowDescriptor) (hv : d.Valid n b)
     (d.template.toRow n b).eval (coordinates x y gap) = d.eval x y gap := by
   cases d with
   | norm i rhs =>
-    rw [PackedRow.eval_expansion _ (by simpa [template, Valid] using hv) (by simp [template])]
+    rw [DiskCovering.N17.Lower.Residual.PackedRow.eval_expansion _ (by simpa [template, Valid] using hv) (by simp [template])]
     simp [template, eval, pow_two]
   | rod i j rhs =>
     have hg : ∀ t ∈ (RowDescriptor.rod i j rhs).template.gram.toList,
@@ -80,13 +80,13 @@ theorem template_eval {n b : ℕ} (d : RowDescriptor) (hv : d.Valid n b)
       · exact ⟨hv.1, hv.1⟩
       · exact ⟨hv.2.1, hv.2.1⟩
       · exact ⟨hv.1, hv.2.1⟩
-    rw [PackedRow.eval_expansion _ hg (by simp [template])]
+    rw [DiskCovering.N17.Lower.Residual.PackedRow.eval_expansion _ hg (by simp [template])]
     simp [template, eval]
     ring
   | linear a rhs =>
     have ha : ∀ t ∈ (RowDescriptor.linear a rhs).template.phase.toList, t.1 < b := by
       simpa [template, Valid] using hv
-    rw [PackedRow.eval_expansion _ (by simp [template]) ha]
+    rw [DiskCovering.N17.Lower.Residual.PackedRow.eval_expansion _ (by simp [template]) ha]
     simp [template, eval]
   | cosine u lower =>
     have hg : ∀ t ∈ (RowDescriptor.cosine u lower).template.gram.toList,
@@ -99,9 +99,9 @@ theorem template_eval {n b : ℕ} (d : RowDescriptor) (hv : d.Valid n b)
         simp [template] at ht
         obtain ⟨j, hj, rfl⟩ := ht
         exact hv.2.2.2 j hj
-    rw [PackedRow.eval_expansion _ hg ha]
+    rw [DiskCovering.N17.Lower.Residual.PackedRow.eval_expansion _ hg ha]
     cases lower <;>
-      simp [template, eval, CosineUse.arc, List.map_map, Function.comp_def, list_sum_scalar]
+      simp [template, eval, DiskCovering.N17.Lower.Residual.CosineUse.arc, List.map_map, Function.comp_def, list_sum_scalar]
     simp only [← neg_mul, list_sum_scalar]
     ring
 
@@ -116,11 +116,11 @@ theorem binding_eval {n b : ℕ} (d : RowDescriptor) (r : PackedRow)
       r.rhs = d.rhs := of_decide_eq_true hc
   refine ⟨?_, h.2.2.2⟩
   rw [← d.template_eval h.1 x y gap]
-  unfold Row.eval GramAffineBound.linear
+  unfold Energy.Graph.GramAffineBound.Row.eval Energy.Graph.GramAffineBound.linear
   apply Finset.sum_congr rfl
   intro v hv
-  cases v <;> simp only [PackedRow.toRow, Sum.elim_inl, Sum.elim_inr,
-    PackedRow.gramCoefficient, PackedRow.phaseCoefficient, h.2.1, h.2.2.1]
+  cases v <;> simp only [Energy.Graph.Exact.SparseGram.PackedRow.toRow, Sum.elim_inl, Sum.elim_inr,
+    Energy.Graph.Exact.SparseGram.PackedRow.gramCoefficient, Energy.Graph.Exact.SparseGram.PackedRow.phaseCoefficient, h.2.1, h.2.2.1]
 
 theorem le_of_binding {n b : ℕ} (d : RowDescriptor) (r : PackedRow)
     (hc : d.bindingCheck r n b = true) (x y : Fin n → ℝ) (gap : Fin b → ℝ)
@@ -214,4 +214,4 @@ theorem DescriptionSource.check_rows (s : DescriptionSource) (pool : Array RowDe
   simp only [DescriptionSource.check, Bool.and_eq_true] at hc
   exact hc.2
 
-end DiskCovering.N17.Residual
+end DiskCovering.N17.Lower.Residual

@@ -2,34 +2,35 @@ module
 
 public import DiskCovering.N23.Lower.Candidate.Modal
 public import DiskCovering.N23.Lower.Candidate.ChebyshevInput
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
 
 @[expose] public section
 
 /-! Pure rational scalar checks for the original Taylor12/Chebyshev6 gate.
 There are only two radius classes, 56 polynomial rows and 66 reused angle
 intervals. The 5,670 modes reuse those checked scalar inputs. -/
-namespace DiskCovering.N23.Candidate.ModalScalar
+namespace DiskCovering.N23.Lower.Candidate.ModalScalar
+open Root (U candidateAngleCap)
 open scoped BigOperators
-open Modal DiskCovering.Interval
+open DiskCovering.N23.Lower.Candidate.Modal Exact.Interval
 
 abbrev Class := Fin 2
 
 def classNumber (cl : Class) : ℕ := cl.val+1
 noncomputable def range (cl : Class) : ℝ :=
-  Real.pi*(AngleSimplex.slack : ℝ)*(classNumber cl : ℝ)
+  Real.pi*(DiskCovering.N23.Lower.Candidate.AngleSimplex.slack : ℝ)*(classNumber cl : ℝ)
 def rangeBounds (cl : Class) : Bounds :=
-  scaleBounds RationalTrig50.piBounds (AngleSimplex.slack*(classNumber cl : ℚ))
+  scaleBounds Exact.Interval.RationalTrig50.piBounds (DiskCovering.N23.Lower.Candidate.AngleSimplex.slack*(classNumber cl : ℚ))
 
 theorem range_contains (cl : Class) : Contains (rangeBounds cl) (range cl) := by
-  have h := scaleBounds_contains RationalTrig50.piBounds_contains
-    (AngleSimplex.slack*(classNumber cl : ℚ))
+  have h := scaleBounds_contains Exact.Interval.RationalTrig50.piBounds_contains
+    (DiskCovering.N23.Lower.Candidate.AngleSimplex.slack*(classNumber cl : ℚ))
   simpa [range, rangeBounds, mul_assoc] using h
 
 theorem range_nonneg (cl : Class) : 0 ≤ range cl := by
   unfold range
-  have hs : (0 : ℝ) ≤ (AngleSimplex.slack : ℝ) := by
-    norm_num [AngleSimplex.slack,AngleSimplex.cap,candidateAngleCap]
+  have hs : (0 : ℝ) ≤ (DiskCovering.N23.Lower.Candidate.AngleSimplex.slack : ℝ) := by
+    norm_num [DiskCovering.N23.Lower.Candidate.AngleSimplex.slack,DiskCovering.N23.Lower.Candidate.AngleSimplex.cap,candidateAngleCap]
   exact mul_nonneg (mul_nonneg Real.pi_pos.le hs) (Nat.cast_nonneg _)
 
 def elementary (p n : ℕ) (k : Fin 7) : ℚ :=
@@ -38,73 +39,73 @@ def elementary (p n : ℕ) (k : Fin 7) : ℚ :=
       (Nat.choose 6 k.val : ℚ)
 
 def polynomialBounds (polys : Fin 7 → List ℚ) (cl : Class) (p n : ℕ) : Bounds :=
-  IntervalMatrixPositive.sumBounds (fun k =>
-    scaleBounds (ChebyshevInput.enclose (polys k) (rangeBounds cl)) (elementary p n k))
+  Energy.Graph.IntervalMatrixPositive.sumBounds (fun k =>
+    scaleBounds (DiskCovering.N23.Lower.Candidate.ChebyshevInput.enclose (polys k) (rangeBounds cl)) (elementary p n k))
 
 noncomputable def polynomialValue (polys : Fin 7 → List ℚ)
     (cl : Class) (p n : ℕ) : ℝ :=
-  ∑ k, ChebyshevInput.eval (polys k) (range cl)*(elementary p n k : ℝ)
+  ∑ k, DiskCovering.N23.Lower.Candidate.ChebyshevInput.eval (polys k) (range cl)*(elementary p n k : ℝ)
 
 theorem polynomial_contains (polys : Fin 7 → List ℚ)
     (cl : Class) (p n : ℕ) :
     Contains (polynomialBounds polys cl p n) (polynomialValue polys cl p n) := by
-  exact IntervalMatrixPositive.sumBounds_contains
+  exact Energy.Graph.IntervalMatrixPositive.sumBounds_contains
     (fun k => scaleBounds_contains
-      (ChebyshevInput.enclose_sound (polys k) (range_contains cl)) (elementary p n k))
+      (DiskCovering.N23.Lower.Candidate.ChebyshevInput.enclose_sound (polys k) (range_contains cl)) (elementary p n k))
 
 def roundedBounds (a : ℤ) (D : ℚ) : Bounds := ⟨(a-1 : ℚ)/D,(a+1 : ℚ)/D⟩
 
 def tableCheck (c : Cert) : Bool := decide (∀ cl : Class, ∀ p n : Fin 7,
   p.val+n.val ≤ 6 →
-    CheckSubset (polynomialBounds ChebyshevInput.cosPower cl p.val n.val)
+    CheckSubset (polynomialBounds DiskCovering.N23.Lower.Candidate.ChebyshevInput.cosPower cl p.val n.val)
       (roundedBounds (polynomialCos c (classNumber cl) p.val n.val) (10^11)) ∧
-    CheckSubset (polynomialBounds ChebyshevInput.sinPower cl p.val n.val)
+    CheckSubset (polynomialBounds DiskCovering.N23.Lower.Candidate.ChebyshevInput.sinPower cl p.val n.val)
       (roundedBounds (polynomialSin c (classNumber cl) p.val n.val) (10^11)))
 
 theorem table_sound (c : Cert) (hc : tableCheck c = true) (cl : Class)
     (p n : Fin 7) (hpn : p.val+n.val ≤ 6) :
     Contains (roundedBounds (polynomialCos c (classNumber cl) p.val n.val) (10^11))
-      (∑ j, Chebyshev.cosPower (range cl) j*(elementary p.val n.val j : ℝ)) ∧
+      (∑ j, DiskCovering.N23.Lower.Candidate.Chebyshev.cosPower (range cl) j*(elementary p.val n.val j : ℝ)) ∧
     Contains (roundedBounds (polynomialSin c (classNumber cl) p.val n.val) (10^11))
-      (∑ j, Chebyshev.sinPower (range cl) j*(elementary p.val n.val j : ℝ)) := by
+      (∑ j, DiskCovering.N23.Lower.Candidate.Chebyshev.sinPower (range cl) j*(elementary p.val n.val j : ℝ)) := by
   have h := of_decide_eq_true hc cl p n hpn
   constructor
-  · have hs := subset h.1 (polynomial_contains ChebyshevInput.cosPower cl p.val n.val)
-    simpa only [polynomialValue, ChebyshevInput.cosPower_eq] using hs
-  · have hs := subset h.2 (polynomial_contains ChebyshevInput.sinPower cl p.val n.val)
-    simpa only [polynomialValue, ChebyshevInput.sinPower_eq] using hs
+  · have hs := subset h.1 (polynomial_contains DiskCovering.N23.Lower.Candidate.ChebyshevInput.cosPower cl p.val n.val)
+    simpa only [polynomialValue, DiskCovering.N23.Lower.Candidate.ChebyshevInput.cosPower_eq] using hs
+  · have hs := subset h.2 (polynomial_contains DiskCovering.N23.Lower.Candidate.ChebyshevInput.sinPower cl p.val n.val)
+    simpa only [polynomialValue, DiskCovering.N23.Lower.Candidate.ChebyshevInput.sinPower_eq] using hs
 
 def cosTailUpper (cl : Class) : ℚ :=
-  ∑ j : Fin 6, absUpper (ChebyshevInput.enclose
-    (ChebyshevInput.cosCheb ⟨j.val+7, by omega⟩) (rangeBounds cl))
+  ∑ j : Fin 6, absUpper (DiskCovering.N23.Lower.Candidate.ChebyshevInput.enclose
+    (DiskCovering.N23.Lower.Candidate.ChebyshevInput.cosCheb ⟨j.val+7, by omega⟩) (rangeBounds cl))
 def sinTailUpper (cl : Class) : ℚ :=
-  ∑ j : Fin 6, absUpper (ChebyshevInput.enclose
-    (ChebyshevInput.sinCheb ⟨j.val+7, by omega⟩) (rangeBounds cl))
+  ∑ j : Fin 6, absUpper (DiskCovering.N23.Lower.Candidate.ChebyshevInput.enclose
+    (DiskCovering.N23.Lower.Candidate.ChebyshevInput.sinCheb ⟨j.val+7, by omega⟩) (rangeBounds cl))
 
 theorem cosTail_upper (cl : Class) :
-    Chebyshev.cosError (range cl) ≤ (cosTailUpper cl : ℝ) := by
-  unfold Chebyshev.cosError cosTailUpper
+    DiskCovering.N23.Lower.Candidate.Chebyshev.cosError (range cl) ≤ (cosTailUpper cl : ℝ) := by
+  unfold DiskCovering.N23.Lower.Candidate.Chebyshev.cosError cosTailUpper
   rw [Rat.cast_sum]
   apply Finset.sum_le_sum
   intro j _
-  have h := absUpper_sound (ChebyshevInput.enclose_sound
-    (ChebyshevInput.cosCheb ⟨j.val+7, by omega⟩) (range_contains cl))
-  simpa only [ChebyshevInput.cosCheb_eq] using h
+  have h := absUpper_sound (DiskCovering.N23.Lower.Candidate.ChebyshevInput.enclose_sound
+    (DiskCovering.N23.Lower.Candidate.ChebyshevInput.cosCheb ⟨j.val+7, by omega⟩) (range_contains cl))
+  simpa only [DiskCovering.N23.Lower.Candidate.ChebyshevInput.cosCheb_eq] using h
 
 theorem sinTail_upper (cl : Class) :
-    Chebyshev.sinError (range cl) ≤ (sinTailUpper cl : ℝ) := by
-  unfold Chebyshev.sinError sinTailUpper
+    DiskCovering.N23.Lower.Candidate.Chebyshev.sinError (range cl) ≤ (sinTailUpper cl : ℝ) := by
+  unfold DiskCovering.N23.Lower.Candidate.Chebyshev.sinError sinTailUpper
   rw [Rat.cast_sum]
   apply Finset.sum_le_sum
   intro j _
-  have h := absUpper_sound (ChebyshevInput.enclose_sound
-    (ChebyshevInput.sinCheb ⟨j.val+7, by omega⟩) (range_contains cl))
-  simpa only [ChebyshevInput.sinCheb_eq] using h
+  have h := absUpper_sound (DiskCovering.N23.Lower.Candidate.ChebyshevInput.enclose_sound
+    (DiskCovering.N23.Lower.Candidate.ChebyshevInput.sinCheb ⟨j.val+7, by omega⟩) (range_contains cl))
+  simpa only [DiskCovering.N23.Lower.Candidate.ChebyshevInput.sinCheb_eq] using h
 
 def modeClass (c : Cert) (m : Mode) : Class := if rangeCode c m = 1 then 0 else 1
 def modeTrig (c : Cert) (m : Mode) : TrigKey := ⟨trigIndex c m % 66, Nat.mod_lt _ (by decide)⟩
 def sourceCoefficient (c : Cert) (m : Mode) : ℚ :=
-  (numerator c m : ℚ)/ModalInput.modeDenominator
+  (numerator c m : ℚ)/DiskCovering.N23.Lower.Candidate.ModalInput.modeDenominator
 
 def remainderUpper (c : Cert) (m : Mode) : ℚ :=
   |sourceCoefficient c m| *(
@@ -167,4 +168,4 @@ theorem rounded_product {a b U V : ℝ} (u v : ℤ)
   rw [hid, abs_div, abs_of_pos hUV]
   exact div_le_div_of_nonneg_right hh hUV.le
 
-end DiskCovering.N23.Candidate.ModalScalar
+end DiskCovering.N23.Lower.Candidate.ModalScalar

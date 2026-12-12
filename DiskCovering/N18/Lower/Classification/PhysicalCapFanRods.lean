@@ -17,7 +17,8 @@ three rods. The sole initial change of coordinates is the same possible
 reflection on every anchor, centre and face point.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
+open Geometry.Basic (length)
 
 open scoped Classical
 
@@ -60,12 +61,14 @@ theorem finiteFaceTable_row_injective (s : Finset (Finset Nat)) :
   apply (hn.getElem_inj_iff (hi:=hi) (hj:=hj)).mp
   simpa only [List.getElem_map,List.getElem_eq_getD []] using hij
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq sqNorm vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
 open scoped Classical
-open UnitDiskVoronoi Census Census.PhysicalAngleBase FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.Census Census.PhysicalAngleBase Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -219,8 +222,8 @@ theorem physicalPoint_face (j : Fin (modelFaces A.model).length) :
 theorem physicalPoint_rods :
     RodsSatisfied L.branch.B (modelFaces A.model) A.physicalPoint P.rho := by
   intro e he
-  have hlength : DiskCovering.length (vsub (A.physicalPoint e.1) (A.physicalPoint e.2)) ≤ P.rho := by
-    refine IndexedRodTable.length_le L.branch.B 18 (modelFaces A.model)
+  have hlength : Geometry.Basic.length (vsub (A.physicalPoint e.1) (A.physicalPoint e.2)) ≤ P.rho := by
+    refine Geometry.Rod.IndexedRodTable.length_le L.branch.B 18 (modelFaces A.model)
       id Prod.mk A.physicalPoint P.rho (fun _ _ => rfl) ?_ ?_ ?_ ?_
     · intro i
       let k : Fin 18 := ⟨i.val, lt_of_lt_of_le i.isLt A.B_le⟩
@@ -249,11 +252,11 @@ theorem physicalPoint_rods :
       change sqDist _ _ ≤ _
       rw [A.physicalPoint_face j,A.physicalPoint_center ⟨v,hv18⟩,A.framePoint_sqDist]
       exact P.face_rods (A.faceEquiv j) hmem
-    · exact (IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mp he
+    · exact (Geometry.Rod.IndexedRodTable.mem_orderedEdges _ _ _ _ _ _).mp he
   change sqNorm (vsub (A.physicalPoint e.1) (A.physicalPoint e.2)) ≤ P.rho ^ 2
   rw [← length_sq]
   exact pow_le_pow_left₀ (length_nonneg _) hlength 2
 
 end RawCapFanLabeling
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

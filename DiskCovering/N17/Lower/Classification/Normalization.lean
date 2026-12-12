@@ -22,12 +22,17 @@ They do not assert the small-cycle exclusions, exact edge-face incidence,
 Hamiltonian III boundary, five-kernel classification, or fan/ear transport.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Root (radius)
+open DiskCovering.Proof (NoStrictCover)
+open Geometry.Basic (blend length length_le_of_sq_le sqNorm unitDisk_iff vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open Geometry.Circle (CircularCap)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
+open Geometry.Radial.RadialNormalization
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
 open scoped BigOperators
 
 noncomputable section
@@ -43,6 +48,9 @@ structure PreparedCover (ρ : ℝ) where
   boundary : BoundaryCycle centers
 
 namespace PreparedCover
+open Geometry.Basic (blend length length_le_of_sq_le sqNorm unitDisk_iff vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open Geometry.Circle (CircularCap)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -77,7 +85,7 @@ def boundaryCount : ℕ := G.boundary.count
 def innerCount : ℕ := 17 - G.boundaryCount
 
 theorem boundary_count_ge_eleven : 11 ≤ G.boundaryCount :=
-  Classification.boundary_count_ge_eleven G.normalized G.radius_upper.le G.boundary
+  DiskCovering.N17.Lower.Classification.boundary_count_ge_eleven G.normalized G.radius_upper.le G.boundary
 
 theorem boundary_count_lt_seventeen : G.boundaryCount < 17 :=
   boundary_count_lt_center_count G.boundary G.normalized G.radius_lt_half
@@ -232,7 +240,7 @@ theorem face_witness_owners (f : G.Face) (i : Fin 17) :
 
 theorem face_witness_injective : Function.Injective
     (fun f : G.Face => f.witness) :=
-  VoronoiFace.witness_injective G.normalized.no_three_collinear
+  Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective G.normalized.no_three_collinear
     G.normalized.no_four_cocircular G.normalized.no_boundary_circumcenter
 
 theorem euler : (17 : ℤ) - ((voronoiEdges G.centers).card : ℤ) +
@@ -291,4 +299,4 @@ theorem lowerGoal_of_prepared_exclusion
   exact hexclude ρ G
 
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

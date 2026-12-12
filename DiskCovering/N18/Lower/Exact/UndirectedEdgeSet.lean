@@ -6,7 +6,7 @@ public import Mathlib.Data.Finset.Basic
 
 /-! Finite undirected edge equality. Normalize renamed endpoints once before
 comparing sets, instead of recomputing the renaming at every pair of edges. -/
-namespace DiskCovering.UndirectedEdgeSet
+namespace DiskCovering.N18.Lower.Exact.UndirectedEdgeSet
 
 abbrev Edge := Nat × Nat
 
@@ -74,4 +74,4 @@ theorem set_eq_iff (f : Nat → Nat) (source target : List Edge) :
     List.any_eq_true, decide_eq_true_eq]
   exact (set_eq_iff f source target).symm
 
-end DiskCovering.UndirectedEdgeSet
+end DiskCovering.N18.Lower.Exact.UndirectedEdgeSet

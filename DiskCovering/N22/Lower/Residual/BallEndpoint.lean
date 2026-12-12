@@ -14,9 +14,10 @@ certificate branches are the non-saturated cosine-law bound and the free
 disk sine bound.  No sampled maximum or unproved derivative is assumed.
 -/
 
-namespace DiskCovering.N22.Residual.BallEndpoint
+namespace DiskCovering.N22.Lower.Residual.BallEndpoint
+open Geometry.Basic (dot length length_nonneg length_sq sqNorm)
 
-open VectorAngle
+open Geometry.Basic.VectorAngle
 
 noncomputable section
 
@@ -179,4 +180,4 @@ theorem origin_endpoint_angle_le {w x : Point}
 
 end
 
-end DiskCovering.N22.Residual.BallEndpoint
+end DiskCovering.N22.Lower.Residual.BallEndpoint

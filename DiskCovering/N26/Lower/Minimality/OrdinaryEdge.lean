@@ -5,10 +5,13 @@ public import DiskCovering.Energy.Analytic.PolarEnvelope
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper_pos workingUpper)
+open Geometry.Basic (cross length length_nonneg length_sq sqDist_eq)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open EndpointPrices UnitCircleFootprint UnitDiskVoronoi RadialNormalization VectorAngle
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.N26.Lower.Minimality.EndpointPrices Energy.SupportCapacity.UnitCircleFootprint Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Basic.VectorAngle
+open Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 noncomputable section
 
 theorem trig_price_between {a b t d h x floor : ℝ} (ha : 0≤a) (hb : 0≤b)
@@ -24,11 +27,11 @@ theorem trig_price_between {a b t d h x floor : ℝ} (ha : 0≤a) (hb : 0≤b)
   have hc : ConcaveOn ℝ (Set.Icc 0 h) f := by
     refine ⟨convex_Icc _ _,?_⟩
     intro u hu v hv k l hk hℓ hkl
-    have hs := FiniteWheelArea.sin_concaveOn.2
+    have hs := Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2
       (show u ∈ Set.Icc (0:ℝ) Real.pi from ⟨hu.1,by linarith [hu.2,Real.pi_pos]⟩)
       (show v ∈ Set.Icc (0:ℝ) Real.pi from ⟨hv.1,by linarith [hv.2,Real.pi_pos]⟩)
       hk hℓ hkl
-    have hc' := PolarEnvelope.cosine_concaveOn.2
+    have hc' := Energy.Analytic.PolarEnvelope.cosine_concaveOn.2
       (show u ∈ Set.Icc (-(Real.pi/2)) (Real.pi/2) from ⟨by linarith [hu.1,Real.pi_pos],hu.2.trans hh⟩)
       (show v ∈ Set.Icc (-(Real.pi/2)) (Real.pi/2) from ⟨by linarith [hv.1,Real.pi_pos],hv.2.trans hh⟩)
       hk hℓ hkl
@@ -37,13 +40,13 @@ theorem trig_price_between {a b t d h x floor : ℝ} (ha : 0≤a) (hb : 0≤b)
     simp only [smul_eq_mul] at hs hc'
     nlinarith only [mul_le_mul_of_nonneg_left hs ha,mul_le_mul_of_nonneg_left hc' hb,
       congrArg (fun z : ℝ => z*d) hkl]
-  have hc' := PolarEnvelope.concave_chord_lower hc hp hx hl hr
+  have hc' := Energy.Analytic.PolarEnvelope.concave_chord_lower hc hp hx hl hr
   simpa [f] using hc'
 
 theorem owner_bounds_at_cap {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : BoundaryCycle c)
     (h : NormalizedCover c ρ) (hρ : ρ≤workingUpper) (i : Fin C.count) :
     1-workingUpper ≤ length (c (C.owner i)) ∧ length (c (C.owner i)) ≤ 1 := by
-  refine ⟨TwoLayerBoundaryCount.boundary_center_far (covers_mono_radius h.covering hρ)
+  refine ⟨Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far (covers_mono_radius h.covering hρ)
     ((C.owner_range _).2 ⟨i,rfl⟩),?_⟩
   have hh := h.radial_wall (C.owner i)
   have hh' := length_sq (c (C.owner i))
@@ -55,7 +58,7 @@ theorem owner_range_at_cap {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : Bound
     let p := c (C.owner i)
     let w := c (C.owner (C.next i))
     let s := halfAngle workingUpper p + halfAngle workingUpper w
-    SignedAngle.value p w ∈ Set.Icc (0:ℝ) s ∧ s ≤ Real.pi/2 := by
+    Geometry.Basic.SignedAngle.value p w ∈ Set.Icc (0:ℝ) s ∧ s ≤ Real.pi/2 := by
   let p := c (C.owner i)
   let w := c (C.owner (C.next i))
   let z := C.switch i
@@ -77,23 +80,23 @@ theorem owner_range_at_cap {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : Bound
     exact ((div_le_div_iff_of_pos_right Real.pi_pos).mp hg).trans hAsin
   have ha := hb i (cell_distance_le (covers_mono_radius h.covering hρ) (C.switch_cells i).1)
   have hw := hb (C.next i) (cell_distance_le (covers_mono_radius h.covering hρ) (C.switch_cells i).2)
-  have hsplit := BoundaryCenterWinding.center_edge_turn C h (hρ.trans_lt workingUpper_lt_half) i
-  change SignedAngle.value p w/(2*Real.pi) =
-    SignedAngle.value p z/(2*Real.pi)+SignedAngle.value z w/(2*Real.pi) at hsplit
-  have hval : SignedAngle.value p w = SignedAngle.value p z+SignedAngle.value z w := by
+  have hsplit := Geometry.Radial.BoundaryCenterWinding.center_edge_turn C h (hρ.trans_lt workingUpper_lt_half) i
+  change Geometry.Basic.SignedAngle.value p w/(2*Real.pi) =
+    Geometry.Basic.SignedAngle.value p z/(2*Real.pi)+Geometry.Basic.SignedAngle.value z w/(2*Real.pi) at hsplit
+  have hval : Geometry.Basic.SignedAngle.value p w = Geometry.Basic.SignedAngle.value p z+Geometry.Basic.SignedAngle.value z w := by
     field_simp [Real.pi_ne_zero] at hsplit
     linarith
-  have hs : SignedAngle.value p z ≤ angle p z :=
-    (le_abs_self _).trans_eq (SignedAngle.abs_value p z)
-  have hs' : SignedAngle.value z w ≤ angle w z :=
-    (le_abs_self _).trans_eq ((SignedAngle.abs_value z w).trans (angle_symm _ _))
-  change (0 ≤ SignedAngle.value p w ∧ SignedAngle.value p w ≤ _) ∧ _
+  have hs : Geometry.Basic.SignedAngle.value p z ≤ angle p z :=
+    (le_abs_self _).trans_eq (Geometry.Basic.SignedAngle.abs_value p z)
+  have hs' : Geometry.Basic.SignedAngle.value z w ≤ angle w z :=
+    (le_abs_self _).trans_eq ((Geometry.Basic.SignedAngle.abs_value z w).trans (angle_symm _ _))
+  change (0 ≤ Geometry.Basic.SignedAngle.value p w ∧ Geometry.Basic.SignedAngle.value p w ≤ _) ∧ _
   have hpos := owner_cross_positive C h (hρ.trans_lt workingUpper_lt_half) i
   refine ⟨⟨?_,?_⟩,?_⟩
-  · unfold SignedAngle.value
+  · unfold Geometry.Basic.SignedAngle.value
     rw [ite_eq_left hpos.le]
     exact (angle_mem_Icc _ _).1
-  · change SignedAngle.value p w ≤ halfAngle workingUpper p + halfAngle workingUpper w
+  · change Geometry.Basic.SignedAngle.value p w ≤ halfAngle workingUpper p + halfAngle workingUpper w
     exact hval.le.trans (add_le_add (hs.trans ha.1) (hs'.trans hw.1))
   · linarith [ha.2,hw.2,Real.pi_pos]
 
@@ -106,7 +109,7 @@ theorem owner_angular_range {n : ℕ} {c : Fin n → Point} (C : BoundaryCycle c
     let p := c (C.owner i)
     let w := c (C.owner (C.next i))
     let s := halfAngle workingUpper p + halfAngle workingUpper w
-    SignedAngle.value p w ∈ Set.Icc (0:ℝ) s ∧ s ≤ Real.pi/2 := owner_range_at_cap C h le_rfl i
+    Geometry.Basic.SignedAngle.value p w ∈ Set.Icc (0:ℝ) s ∧ s ≤ Real.pi/2 := owner_range_at_cap C h le_rfl i
 
 /-- The ordinary edge gives both exact price inequalities at its actual positive turn.
 The only hypothetical contact used in the proof is an endpoint of a scalar interval. -/
@@ -114,7 +117,7 @@ theorem actual_outer_edge_prices {n : ℕ} {c : Fin n → Point} (C : BoundaryCy
     (h : NormalizedCover c workingUpper) (i : Fin C.count) :
     let p := c (C.owner i)
     let w := c (C.owner (C.next i))
-    let δ := SignedAngle.value p w
+    let δ := Geometry.Basic.SignedAngle.value p w
     let W := cross p w / (2*workingUpper^2)
     let z := sqDist p w / workingUpper^2
     (-2176:ℝ)/1000 ≤ W-11263/10000-(24224/100000)*z-(7792/1000)*δ ∧
@@ -123,7 +126,7 @@ theorem actual_outer_edge_prices {n : ℕ} {c : Fin n → Point} (C : BoundaryCy
   let w := c (C.owner (C.next i))
   let u := length p/workingUpper
   let v := length w/workingUpper
-  let δ := SignedAngle.value p w
+  let δ := Geometry.Basic.SignedAngle.value p w
   obtain ⟨y,hy,hyφ,hyc,hys⟩ := owner_footprint_parameter C h i
   obtain ⟨z,hz,hzφ,hzc,hzs⟩ := owner_footprint_parameter C h (C.next i)
   let s := footprint y + footprint z
@@ -140,11 +143,11 @@ theorem actual_outer_edge_prices {n : ℕ} {c : Fin n → Point} (C : BoundaryCy
   have ht : ((t:ℚ):ℝ) = (7792:ℝ)/1000 := by norm_num [t]
   rw [ht] at hpri
   have hscaled : cross p w/(2*workingUpper^2) = u*v*Real.sin δ/2 := by
-    rw [SignedAngle.cross_value p w]
+    rw [Geometry.Basic.SignedAngle.cross_value p w]
     dsimp [u,v,δ]
     field_simp [hU.ne']
   have hchord : sqDist p w/workingUpper^2 = u^2+v^2-2*u*v*Real.cos δ := by
-    rw [sqDist_eq,←length_sq p,←length_sq w,SignedAngle.gram_value p w]
+    rw [sqDist_eq,←length_sq p,←length_sq w,Geometry.Basic.SignedAngle.gram_value p w]
     dsimp [u,v,δ]
     field_simp [hU.ne']
   have hshort : (u-v)^2 ≤ 1 := by
@@ -175,4 +178,4 @@ theorem actual_outer_edge_prices {n : ℕ} {c : Fin n → Point} (C : BoundaryCy
   constructor <;> nlinarith only [h₁,h₂]
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

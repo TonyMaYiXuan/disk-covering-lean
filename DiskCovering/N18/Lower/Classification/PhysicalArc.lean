@@ -9,9 +9,12 @@ public import DiskCovering.N18.Lower.Classification.CapacityMonotone
 This module derives the radial lower root from its two physical endpoints,
 and derives J's T≤3 condition from the SAME origin disk and face witness. -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (arcCapA arcCapA_lt_sixth thresholdU thresholdU_pos)
+open Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle sqNorm vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open Capacity UnitDiskVoronoi
+open DiskCovering.N18.Lower.Classification.Capacity Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -162,4 +165,4 @@ theorem arc_in_J_domain_of_origin_face (i : Fin P.boundary.count)
 
 end StrictInput
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

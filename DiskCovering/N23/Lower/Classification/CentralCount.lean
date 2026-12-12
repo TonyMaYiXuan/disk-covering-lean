@@ -9,9 +9,13 @@ public import DiskCovering.Geometry.CentralPatch.CentralPatchEuler
 
 @[expose] public section
 
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Root (U U_lt_quarter U_pos)
+open Geometry.Radial (radialProjectionAt)
+open Geometry.Basic (length restrictCenters sqNorm vsmul)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralRootBlock
 open scoped BigOperators Classical
 noncomputable section
 
@@ -35,7 +39,7 @@ theorem seven_le_of_circle_cover_half {n : ℕ} (c : Fin n → Point) {r : ℝ}
       apply (div_lt_iff₀ Real.pi_pos).mpr
       linarith
     linarith
-  have hsum := UnitCircleCover.one_le_sum_arcsin c (fun _ => r)
+  have hsum := Geometry.Circle.UnitCircleCover.one_le_sum_arcsin c (fun _ => r)
     (fun _ => hr0) (fun _ => by linarith) hc
   have hsum' : 1 ≤ (n : ℝ) * (Real.arcsin r / Real.pi) := by
     simpa using hsum
@@ -46,7 +50,7 @@ theorem seven_le_of_circle_cover_half {n : ℕ} (c : Fin n → Point) {r : ℝ}
   linarith
 
 theorem seven_block_shell_half {n : ℕ} [NeZero n] {c : Fin n → Point}
-    (P : CentralPatchBarrier.CutData c) {r L : ℝ} (hc : covers n c r)
+    (P : Geometry.CentralPatch.CentralPatchBarrier.CutData c) {r L : ℝ} (hc : covers n c r)
     (hL0 : 0 < L) (hL1 : L ≤ 1) (hmargin : L + 2 * r < 1)
     (hshell : ∀ s ∈ shellSites c, r < length (c s))
     (hsmall : r / L < 1 / 2) : 7 ≤ P.blockShell.card := by
@@ -55,7 +59,7 @@ theorem seven_block_shell_half {n : ℕ} [NeZero n] {c : Fin n → Point}
   apply seven_le_of_circle_cover_half centers (div_nonneg hc.1 hL0.le) hsmall
   intro u hu
   obtain ⟨i, hi, hui⟩ :=
-    CentralPatchBarrier.projected_circle_cover P hc hL0 hL1 hmargin hshell u hu
+    Geometry.CentralPatch.CentralPatchBarrier.projected_circle_cover P hc hL0 hL1 hmargin hshell u hu
   let j : Fin P.blockShell.card := P.blockShell.equivFin ⟨i, hi⟩
   refine ⟨j, ?_⟩
   simpa [centers, restrictCenters, j] using hui
@@ -87,13 +91,13 @@ theorem centralCircleRadius_ratio : D.rho / D.centralCircleRadius < 1 / 2 := by
 
 theorem shell_center_farther (i : Fin D.m) (hi : i ∈ shellSites D.center) :
     D.rho < length (D.center i) := by
-  have hf := CentralBarrier.shell_far D.covering hi
+  have hf := Geometry.CentralPatch.CentralBarrier.shell_far D.covering hi
   linarith [D.rho_quarter]
 
 theorem has_deep_origin :
     ∃ i ∈ deepSites D.center, VoronoiCell D.center i (0, 0) := by
   let : NeZero D.m := ⟨D.positive.ne'⟩
-  exact CentralBarrier.deep_contains_origin D.covering D.rho_quarter
+  exact Geometry.CentralPatch.CentralBarrier.deep_contains_origin D.covering D.rho_quarter
     D.centralCircleRadius_pos D.centralCircleRadius_le_one D.centralCircleRadius_margin
 
 def centralRoot : InteriorVertex D.center :=
@@ -123,7 +127,7 @@ theorem seven_le_centralShell : 7 ≤ D.centralShell.card := by
   have h := seven_block_shell_half P D.covering D.centralCircleRadius_pos
     D.centralCircleRadius_le_one D.centralCircleRadius_margin D.shell_center_farther
     D.centralCircleRadius_ratio
-  simpa [P, CentralPatchBarrier.CutData.blockShell, cutData,
+  simpa [P, Geometry.CentralPatch.CentralPatchBarrier.CutData.blockShell, cutData,
     centralBlock, centralShell] using h
 
 theorem one_le_centralDeep : 1 ≤ D.centralDeep.card := by
@@ -213,8 +217,8 @@ theorem fifteen_owner_central_counts (hB : D.B = 15) :
 
 /-- The complete oriented rim, with the real inside and outside faces and
 real boundary supporters, is constructed from the same original diagram. -/
-def centralBoundary : CentralPatchBoundary.Data D.center D.centralBlock :=
-  CentralPatchBoundary.of_normalizedCover D.normalizedCover D.centralRoot
+def centralBoundary : Geometry.CentralPatch.CentralPatchBoundary.Data D.center D.centralBlock :=
+  Geometry.CentralPatch.CentralPatchBoundary.of_normalizedCover D.normalizedCover D.centralRoot
     D.centralRoot_not_shell D.all_deep_in_centralBlock
     D.three_le_originalBlock
 
@@ -222,22 +226,22 @@ theorem centralBoundary_size : D.centralBoundary.size = D.centralShell.card :=
   D.centralBoundary.size_eq_shell_card
 
 theorem central_face_count :
-    (CentralPatchEuler.faceSets D.center D.centralBlock).card +
+    (Geometry.CentralPatch.CentralPatchEuler.faceSets D.center D.centralBlock).card +
       D.centralShell.card + 2 = 2 * D.centralBlock.card := by
   rw [← D.centralBoundary_size]
-  exact CentralPatchEuler.face_count D.normalizedCover D.centralRoot
+  exact Geometry.CentralPatch.CentralPatchEuler.face_count D.normalizedCover D.centralRoot
     D.centralRoot_not_shell D.all_deep_in_centralBlock
     D.three_le_originalBlock D.centralBoundary
 
 theorem central_edge_count :
-    (CentralPatchEuler.edges D.center D.centralBlock).card +
+    (Geometry.CentralPatch.CentralPatchEuler.edges D.center D.centralBlock).card +
       D.centralShell.card + 3 = 3 * D.centralBlock.card := by
   rw [← D.centralBoundary_size]
-  exact CentralPatchEuler.edge_count D.normalizedCover D.centralRoot
+  exact Geometry.CentralPatch.CentralPatchEuler.edge_count D.normalizedCover D.centralRoot
     D.centralRoot_not_shell D.all_deep_in_centralBlock
     D.three_le_originalBlock D.centralBoundary
 
 end StrictVoronoiCover
 
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

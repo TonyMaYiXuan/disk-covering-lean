@@ -1,13 +1,16 @@
 module
 
 public import DiskCovering.N26.Lower.Minimality.FanRefinements
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FanSheets
-open Classification.ActualCentral UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
-open CompactData PhysicalChart FanAddress FanRefinements Residual.B15Physical Residual.FanTopology
+namespace DiskCovering.N26.Lower.Minimality.FanSheets
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open Exact.Certificate.CompactStream DiskCovering.N26.Lower.Minimality.PhysicalChart DiskCovering.N26.Lower.Minimality.FanAddress DiskCovering.N26.Lower.Minimality.FanRefinements B15.Physical.Residual.B15Physical Residual.FanTopology
 open scoped Classical
 
 structure Hit where
@@ -74,8 +77,8 @@ theorem excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.cent
     (hb : D.B=15) (full : originalBlock A.root=interiorSites D.center) (b : Fin A.rim.size)
     (hR : R≤workingUpper) (hm : D.m=26) (hk : A.rim.size≤10)
     {data : Payload} (ok : accepted data=true) {s : Sheet} (stored : s∈packets data)
-    (same : s.word=NineRings.word D A hb b) : False := by
-  have actual := FanRefinements.contains D A hb full hR hm b
+    (same : s.word=DiskCovering.N26.Lower.Minimality.NineRings.word D A hb b) : False := by
+  have actual := DiskCovering.N26.Lower.Minimality.FanRefinements.contains D A hb full hR hm b
   rw [←same] at actual
   obtain ⟨h,matchQ⟩ := serve (lookup ok stored) actual
   cases eq : deck[h.index]? with
@@ -84,9 +87,9 @@ theorem excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.cent
     have mem : q∈physicalFaces := by
       have item := Array.mem_of_getElem? eq
       simpa only [deck,List.mem_toArray] using item
-    have size : s.word.length=A.rim.size := by rw [same,NineRings.length]
-    exact FanTransport.excludes D A hb b full hR hm hk h.placement q mem
+    have size : s.word.length=A.rim.size := by rw [same,DiskCovering.N26.Lower.Minimality.NineRings.length]
+    exact DiskCovering.N26.Lower.Minimality.FanTransport.excludes D A hb b full hR hm hk h.placement q mem
       (by simpa only [paid,eq,size] using matchQ)
 
 end
-end DiskCovering.N26.Minimality.FanSheets
+end DiskCovering.N26.Lower.Minimality.FanSheets

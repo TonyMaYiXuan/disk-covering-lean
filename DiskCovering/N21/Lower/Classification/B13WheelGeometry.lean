@@ -14,11 +14,12 @@ original deep site.  The outer E estimate uses each same actual IIO witness
 and the original owner's responsibility arc.  The N21 range is treated
 directly; no 17 U² ≤ 1 theorem is applied. -/
 
-namespace DiskCovering.N21.Classification.WheelGeometry
+namespace DiskCovering.N21.Lower.Classification.WheelGeometry
+open Geometry.Basic (length length_le_of_sq_le sqNorm vsub)
 
 open scoped BigOperators
-open SupportCapacity SupportCapacityGeometry
-open Capacity
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N21.Lower.Classification.Capacity
 noncomputable section
 
 /-- Both components of a unit first-quadrant vector have sum below 3/2.
@@ -75,13 +76,14 @@ theorem segment_E {O w p q : Point} {r T : ℝ}
       field_simp [Real.pi_ne_zero]
 
 end
-end DiskCovering.N21.Classification.WheelGeometry
+end DiskCovering.N21.Lower.Classification.WheelGeometry
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle.CompleteWheel
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.CompleteWheel
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacityGeometry
-open Capacity
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N21.Lower.Classification.Capacity
 noncomputable section
 
 variable {R : ℝ} {D : StrictVoronoiCover R} {C : D.ActualAngularCycle}
@@ -119,9 +121,9 @@ theorem centralFace_injective : Function.Injective W.centralFace := by
         (W.deep_off (finRotate C.cycle.length i)).symm,or_false] using hm
     rcases hn with hn | hn
     · have hrev : (C.cycle.vertex i,C.cycle.vertex (finRotate C.cycle.length i)).swap∈
-          D.IIIboundary := by
+          (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D) := by
         simpa only [Prod.swap,hi,hn] using C.cycle.edge_mem j
-      exact False.elim ((D.IIIboundary_simple.2 _ (C.cycle.edge_mem i)) hrev)
+      exact False.elim (((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).2 _ (C.cycle.edge_mem i)) hrev)
     · exact False.elim ((C.support i).edge_ne (hi.trans hn.symm))
 
 theorem opposite_length (i : Fin C.cycle.length) :
@@ -149,7 +151,7 @@ theorem phase_mem (hR : R≤(upperRadius : ℝ)) (i : Fin C.cycle.length) :
     W.phase i∈Set.Icc (0 : ℝ) (1/2) := by
   have hU : 0<U := by norm_num [U]
   have hrU : D.rho≤U := by rw [U_eq_upperRadius]; exact (D.rho_lt.trans_le hR).le
-  have h := VoronoiStarBudget.phase_mem D.normalizedCover hU hrU (W.centralFace i)
+  have h := Geometry.UnitDiskVoronoi.VoronoiStarBudget.phase_mem D.normalizedCover hU hrU (W.centralFace i)
   simpa only [W.opposite_length i,phase] using h
 
 /-- The resource is obtained by injecting the actual central faces into
@@ -172,47 +174,47 @@ theorem phase_sum (hR : R≤(upperRadius : ℝ)) : (∑ i, W.phase i)≤2 := by
   calc
     (∑ i, W.phase i) = ∑ g∈S, f g := hsum
     _ ≤ ∑ g, f g := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S)
-      (fun g _ _ => (VoronoiStarBudget.phase_mem D.normalizedCover hU hrU g).1)
-    _ ≤ 2 := VoronoiStarBudget.phase_budget D.normalizedCover hU hrU W.deep
+      (fun g _ _ => (Geometry.UnitDiskVoronoi.VoronoiStarBudget.phase_mem D.normalizedCover hU hrU g).1)
+    _ ≤ 2 := Geometry.UnitDiskVoronoi.VoronoiStarBudget.phase_budget D.normalizedCover hU hrU W.deep
 
 /-- The single actual IIO witness gives the E bound for its original owner
 arc and the same edge length consumed by the central star. -/
 theorem edge_E (hR : R≤(upperRadius : ℝ)) (i : Fin C.cycle.length) :
     viewShare (D.center (C.cycle.vertex i))
       (D.center (C.cycle.vertex (finRotate C.cycle.length i))) ≤
-      SupportCapacity.E U (D.arc (C.support i).owner) (W.phase i) := by
+      Energy.SupportCapacity.E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) (W.phase i) := by
   have hU : 0<U := by norm_num [U]
   have hrU : D.rho≤U := by rw [U_eq_upperRadius]; exact (D.rho_lt.trans_le hR).le
   have hsq : D.rho^2≤U^2 := pow_le_pow_left₀ D.radius_nonneg hrU 2
   obtain ⟨hp,hq,hO⟩ := C.actual_support_three_rods i
-  have h := WheelGeometry.segment_E hU (D.actual_ownerDistance_lower hR (C.support i).owner)
+  have h := DiskCovering.N21.Lower.Classification.WheelGeometry.segment_E hU (D.actual_ownerDistance_lower hR (C.support i).owner)
     (D.actual_owner_radial_lower hR (C.support i).owner)
     (hO.trans hsq) (hp.trans hsq) (hq.trans hsq)
-  have hm := SupportCapacityGeometry.normalizedLength_mem hU (hp.trans hsq) (hq.trans hsq)
-  rw [SupportCapacity.lengthCapacity_eq_chord .E _ hm] at h
-  have he : SupportCapacityGeometry.normalizedLength U
+  have hm := Energy.SupportCapacity.SupportCapacityGeometry.normalizedLength_mem hU (hp.trans hsq) (hq.trans hsq)
+  rw [Energy.SupportCapacity.lengthCapacity_eq_chord .E _ hm] at h
+  have he : Energy.SupportCapacity.SupportCapacityGeometry.normalizedLength U
       (D.center (C.cycle.vertex i))
       (D.center (C.cycle.vertex (finRotate C.cycle.length i)))/2 =
       length (vsub (D.center (C.cycle.vertex i))
         (D.center (C.cycle.vertex (finRotate C.cycle.length i))))/(2*U) := by
-    unfold SupportCapacityGeometry.normalizedLength SupportCapacityGeometry.edgeLength
+    unfold Energy.SupportCapacity.SupportCapacityGeometry.normalizedLength Energy.SupportCapacity.SupportCapacityGeometry.edgeLength
     ring
-  simpa only [he,phase,W.opposite_length i,SupportCapacity.E,SupportCapacity.chordCapacity,
-    SupportCapacity.radialT,SupportCapacity.outerRadius,SupportCapacity.radialRoot,
+  simpa only [he,phase,W.opposite_length i,Energy.SupportCapacity.E,Energy.SupportCapacity.chordCapacity,
+    Energy.SupportCapacity.radialT,Energy.SupportCapacity.outerRadius,Energy.SupportCapacity.radialRoot,
     ownerDistance] using h
 
 /-- The original angular winding resource is retained.  Negative edge
 increments are bounded by their unoriented view; convexity is not assumed. -/
 theorem actual_E_capacity (hR : R≤(upperRadius : ℝ)) :
-    1≤∑ i, SupportCapacity.E U (D.arc (C.support i).owner) (W.phase i) := by
+    1≤∑ i, Energy.SupportCapacity.E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) (W.phase i) := by
   have hangle := C.origin_angular_lower_explicit hR
   have hview : (2*Real.pi)≤∑ i : Fin C.cycle.length,
-      VectorAngle.angle (D.center (C.cycle.vertex i))
+      Geometry.Basic.VectorAngle.angle (D.center (C.cycle.vertex i))
         (D.center (C.cycle.vertex (finRotate C.cycle.length i))) := by
     apply hangle.trans
     apply Finset.sum_le_sum
     intro i _
-    have hn := (VectorAngle.angle_mem_Icc (D.center (C.cycle.vertex i))
+    have hn := (Geometry.Basic.VectorAngle.angle_mem_Icc (D.center (C.cycle.vertex i))
       (D.center (C.cycle.vertex (finRotate C.cycle.length i)))).1
     unfold signedAngle
     split_ifs <;> linarith
@@ -229,16 +231,16 @@ include W in
 It simultaneously spends the actual responsibility arcs and actual central
 arcsine lengths, preserving their common edge labels. -/
 theorem envelope_resource (hR : R≤(upperRadius : ℝ)) :
-    1≤(∑ i, B13WheelEnvelope.envelope (D.arc (C.support i).owner))+
-      2*B13WheelEnvelope.eta := by
+    1≤(∑ i, DiskCovering.N21.Lower.Classification.B13WheelEnvelope.envelope ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner))+
+      2*DiskCovering.N21.Lower.Classification.B13WheelEnvelope.eta := by
   have hsum := Finset.sum_le_sum (s := Finset.univ) (fun i _ =>
-    B13WheelEnvelope.E_le_envelope (D.actual_arc_capacity_domain hR (C.support i).owner)
+    DiskCovering.N21.Lower.Classification.B13WheelEnvelope.E_le_envelope (D.actual_arc_capacity_domain hR (C.support i).owner)
       (W.phase_mem hR i))
   rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
   have hphase := mul_le_mul_of_nonneg_left (W.phase_sum hR)
-    (by norm_num [B13WheelEnvelope.eta] : 0≤B13WheelEnvelope.eta)
+    (by norm_num [DiskCovering.N21.Lower.Classification.B13WheelEnvelope.eta] : 0≤DiskCovering.N21.Lower.Classification.B13WheelEnvelope.eta)
   have hcapacity := W.actual_E_capacity hR
   linarith
 
 end
-end DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle.CompleteWheel
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.CompleteWheel

@@ -11,7 +11,7 @@ public import DiskCovering.N12.Lower.Classification.LegalDisk
 complement.  The enumeration is chosen once from the finite set, so the
 same subset always gives the same relabeling in deletion and recovery. -/
 
-namespace DiskCovering.N12.Classification.PartitionLabels
+namespace DiskCovering.N12.Lower.Classification.PartitionLabels
 
 noncomputable section
 variable {I : ℕ}
@@ -203,4 +203,4 @@ theorem extendInteriorPerm_boundaryPair (B I : ℕ) (p : Equiv.Perm (Fin I))
     simp only [boundaryPair,hx,hx',false_and]
 
 end
-end DiskCovering.N12.Classification.PartitionLabels
+end DiskCovering.N12.Lower.Classification.PartitionLabels

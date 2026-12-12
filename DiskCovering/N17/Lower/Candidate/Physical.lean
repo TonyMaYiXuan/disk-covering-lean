@@ -17,7 +17,9 @@ cyclic gap bounds are imposed.  Reflection constructs another member of
 this class; it does not impose a fixed-point equation on any member.
 -/
 
-namespace DiskCovering.N17.Candidate
+namespace DiskCovering.N17.Lower.Candidate
+open Geometry.Basic (length_nonneg length_sq sqNorm vsub)
+open Root (sourceRoot_box sourceRoot_radius)
 
 open scoped BigOperators
 
@@ -35,9 +37,9 @@ structure PhysicalRealization where
   gap_nonneg : ∀ i, 0 ≤ gap i
   gap_upper : ∀ i, gap i ≤ (gapUpper : ℝ)
   gap_sum : ∑ i, gap i = 1
-  anchor : ∀ i, node (OriginalData.anchorNode i) = CirclePhaseBall.point (phase gap i)
-  rod : ∀ e, sqDist (node (OriginalData.fullEdges e).1)
-    (node (OriginalData.fullEdges e).2) ≤ (localizationRadiusUpper : ℝ)^2
+  anchor : ∀ i, node (Root.OriginalData.anchorNode i) = Geometry.Circle.CirclePhaseBall.point (phase gap i)
+  rod : ∀ e, sqDist (node (Root.OriginalData.fullEdges e).1)
+    (node (Root.OriginalData.fullEdges e).2) ≤ (localizationRadiusUpper : ℝ)^2
   norm : ∀ v, sqNorm (node v) ≤ 1
 
 def gapReflection (i : Fin 12) : Fin 12 :=
@@ -58,7 +60,7 @@ theorem phase_reflected (a : Fin 12 → ℝ) (i : Fin 12) :
     phase (reflectedGap a) i = Reflection.reflectedPhase (phase a) i := by
   fin_cases i <;>
     norm_num [phase,reflectedGap,gapReflection,Reflection.reflectedPhase,
-      OriginalData.anchorReflection,Fin.sum_univ_succ, Fin.succ] <;> ring
+      Root.OriginalData.anchorReflection,Fin.sum_univ_succ, Fin.succ] <;> ring
 
 noncomputable def PhysicalRealization.reflect (X : PhysicalRealization) :
     PhysicalRealization where
@@ -133,7 +135,7 @@ private theorem candidate_rod_binding :
     ∀ e ∈ Classification.DirectCertificate.rods
       Classification.DirectCertificate.candidateFaces,
       ∃ k : Fin 84, e = Classification.DirectCertificate.sortedEdge
-        (OriginalData.fullEdges k).1.val (OriginalData.fullEdges k).2.val := by
+        (Root.OriginalData.fullEdges k).1.val (Root.OriginalData.fullEdges k).2.val := by
   native_decide
 
 /-- The generic checked rod-path semantics uses exactly the actual graph. -/
@@ -145,33 +147,33 @@ noncomputable def PhysicalRealization.lifted (X : PhysicalRealization) :
   anchor i hi := by
     have hi49 : i < 49 := by omega
     simpa [PhysicalRealization.nodeNat,PhysicalRealization.turnNat,hi,hi49,
-      OriginalData.anchorNode,UnitDiskVoronoi.boundaryPoint,CirclePhaseBall.point] using
+      Root.OriginalData.anchorNode,Geometry.UnitDiskVoronoi.boundaryPoint,Geometry.Circle.CirclePhaseBall.point] using
       X.anchor ⟨i,hi⟩
   rod e he := by
     obtain ⟨k,hk⟩ := candidate_rod_binding e he
     rw [hk,Classification.DirectCertificate.sorted_rod_length]
     have h := X.rod k
-    have hu : (OriginalData.fullEdges k).1.val < 49 := (OriginalData.fullEdges k).1.isLt
-    have hv : (OriginalData.fullEdges k).2.val < 49 := (OriginalData.fullEdges k).2.isLt
+    have hu : (Root.OriginalData.fullEdges k).1.val < 49 := (Root.OriginalData.fullEdges k).1.isLt
+    have hv : (Root.OriginalData.fullEdges k).2.val < 49 := (Root.OriginalData.fullEdges k).2.isLt
     simp only [PhysicalRealization.nodeNat,dite_eq_left hu,dite_eq_left hv]
-    have hsq := length_sq (vsub (X.node (OriginalData.fullEdges k).1)
-      (X.node (OriginalData.fullEdges k).2))
+    have hsq := length_sq (vsub (X.node (Root.OriginalData.fullEdges k).1)
+      (X.node (Root.OriginalData.fullEdges k).2))
     change _ = sqDist _ _ at hsq
-    have hn := length_nonneg (vsub (X.node (OriginalData.fullEdges k).1)
-      (X.node (OriginalData.fullEdges k).2))
+    have hn := length_nonneg (vsub (X.node (Root.OriginalData.fullEdges k).1)
+      (X.node (Root.OriginalData.fullEdges k).2))
     have hr : (0 : ℝ) ≤ (localizationRadiusUpper : ℝ) := by norm_num [localizationRadiusUpper]
     nlinarith
   period := by simp [PhysicalRealization.turnNat]
   ordered := X.turn_ordered
   arc_upper i hi := by
     rw [show X.turnNat (i+1)-X.turnNat i = X.gap ⟨i,hi⟩ from X.turn_step ⟨i,hi⟩]
-    simpa [gapUpper,Classification.arcTurnCap] using X.gap_upper ⟨i,hi⟩
+    simpa [gapUpper,DiskCovering.N17.Lower.Classification.arcTurnCap] using X.gap_upper ⟨i,hi⟩
 
 theorem radius_lt_localization_upper : radius < (localizationRadiusUpper : ℝ) := by
   have hb := (abs_le.mp (sourceRoot_box (82 : Fin 157))).2
-  have hc : OriginalData.center 82 + OriginalData.boxRadius < localizationRadiusUpper ^ 2 := by
+  have hc : Root.OriginalData.center 82 + Root.OriginalData.boxRadius < localizationRadiusUpper ^ 2 := by
     native_decide
-  have hcR : (OriginalData.center 82 : ℝ) + (OriginalData.boxRadius : ℝ) <
+  have hcR : (Root.OriginalData.center 82 : ℝ) + (Root.OriginalData.boxRadius : ℝ) <
       (localizationRadiusUpper : ℝ) ^ 2 := by
     exact_mod_cast hc
   have hs : radius ^ 2 < (localizationRadiusUpper : ℝ) ^ 2 := by
@@ -181,4 +183,4 @@ theorem radius_lt_localization_upper : radius < (localizationRadiusUpper : ℝ) 
   have hu : (0 : ℝ) < (localizationRadiusUpper : ℝ) := by norm_num [localizationRadiusUpper]
   nlinarith
 
-end DiskCovering.N17.Candidate
+end DiskCovering.N17.Lower.Candidate

@@ -9,9 +9,9 @@ public import DiskCovering.N23.Lower.Geometry.PortSecantCertificate
 N, M and T count two, one and zero normal endpoints respectively. The
 last row of each kind uses global span/lens bounds and covers radius five,
 which contains every original center in the unit disk. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongCertificate
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate
 
-open SupportCapacity DiskCovering.Interval SupportCapacity.TangentCertificate
+open Energy.SupportCapacity Exact.Interval Energy.SupportCapacity.TangentCertificate
 
 inductive Kind | N | M | T
   deriving DecidableEq, Repr
@@ -23,13 +23,13 @@ def arcPrice : ℚ := 19/100
 
 structure Certificate where
   kind : Kind
-  radius : FanBandCertificate.Certificate
-  normal : EarPriceCertificate.Certificate
+  radius : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate
+  normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   theta : ℚ
   localPrice : ℚ
   angle : ℚ
   angleSine : Bounds
-  port : PortSecantCertificate.Certificate
+  port : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Certificate
   radialPort : Bool
   bound : ℚ
   deriving DecidableEq
@@ -63,26 +63,26 @@ def Facts (d : Certificate) : Prop :=
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts; infer_instance
 
 def check (d : Certificate) : Bool :=
-  FanBandCertificate.check d.radius &&
-    (EarPriceCertificate.check d.normal &&
-      (PortSecantCertificate.check d.port &&
+  DiskCovering.N23.Lower.Geometry.FanBandCertificate.check d.radius &&
+    (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.normal &&
+      (DiskCovering.N23.Lower.Geometry.PortSecantCertificate.check d.port &&
         (checkSinPi d.angle d.angleSine && decide (Facts d))))
 
 theorem checked_of_components {d : Certificate}
-    (hr : FanBandCertificate.check d.radius = true)
-    (hn : EarPriceCertificate.check d.normal = true)
-    (hp : PortSecantCertificate.check d.port = true)
+    (hr : DiskCovering.N23.Lower.Geometry.FanBandCertificate.check d.radius = true)
+    (hn : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.normal = true)
+    (hp : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.check d.port = true)
     (ha : checkSinPi d.angle d.angleSine = true) (hf : Facts d) : check d = true := by
   simp only [check,hr,hn,hp,ha,Bool.true_and,decide_eq_true_eq]
   exact hf
 
 theorem components {d : Certificate} (h : check d = true) :
-    FanBandCertificate.check d.radius = true ∧ EarPriceCertificate.check d.normal = true ∧
-      PortSecantCertificate.check d.port = true ∧ checkSinPi d.angle d.angleSine = true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.FanBandCertificate.check d.radius = true ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.normal = true ∧
+      DiskCovering.N23.Lower.Geometry.PortSecantCertificate.check d.port = true ∧ checkSinPi d.angle d.angleSine = true ∧ Facts d := by
   rcases Bool.and_eq_true_iff.mp h with ⟨hr,h⟩
   rcases Bool.and_eq_true_iff.mp h with ⟨hn,h⟩
   rcases Bool.and_eq_true_iff.mp h with ⟨hp,h⟩
   rcases Bool.and_eq_true_iff.mp h with ⟨ha,hf⟩
   exact ⟨hr,hn,hp,ha,of_decide_eq_true hf⟩
 
-end DiskCovering.N23.Geometry.SevenTwoLongCertificate
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate

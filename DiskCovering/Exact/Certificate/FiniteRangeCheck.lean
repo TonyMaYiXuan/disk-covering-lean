@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 is retained. Padding beyond `n` is ignored only after testing the bound;
 every actual `Fin n` index is covered by `all_of_blocks`. -/
 
-namespace DiskCovering.FiniteRangeCheck
+namespace DiskCovering.Exact.Certificate.FiniteRangeCheck
 
 def check {n : ℕ} (f : Fin n → Bool) (start count : ℕ) : Bool :=
   (List.range count).all fun k =>
@@ -67,4 +67,4 @@ theorem all_of_blocks {n : ℕ} (f : Fin n → Bool) (width blocks : ℕ)
   let b : Fin blocks := ⟨i.val/width,hb⟩
   exact sound (hblocks b) i (by dsimp [b]; omega) (by dsimp [b]; omega)
 
-end DiskCovering.FiniteRangeCheck
+end DiskCovering.Exact.Certificate.FiniteRangeCheck

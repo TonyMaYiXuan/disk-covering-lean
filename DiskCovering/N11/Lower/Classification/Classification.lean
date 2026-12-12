@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.Geometry.Basic.Normalization
-public import DiskCovering.N11.Lower.Targets
+public import DiskCovering.N11.Lower.Classification.Targets
 public import DiskCovering.N11.Lower.Classification.CandidateCaseBridge
 public import DiskCovering.Exact.Interval.RationalTrigBounds
 public import DiskCovering.Geometry.Basic.GeneralPosition
@@ -22,12 +22,16 @@ radius slack.  It does not assume general position or a combinatorial Voronoi
 dual.  The exact finite census consumes the output of this module later.
 -/
 
-namespace DiskCovering.N11.Classification11
+namespace DiskCovering.N11.Lower.Classification.Classification11
+open Root (radius_positive upper)
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve dot dot_le_length_mul dot_self exists_finite_general_position_perturbation length length_nonneg length_sq normalize_cover_with_caps sqDist_eq sqNorm sqNorm_nonneg strict_cover_perturbation_slack unitDisk_iff vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell cell_distance_le closest_cell_exists irredundant_cell_contains_cap private_centers_injective unitBoundaryCells unitBoundaryCells_card_lt)
+open Geometry.Circle (CircularCap)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.LowerTargets
-open DiskCovering.N11.ResidualGeometry
+open Root
+open DiskCovering.N11.Lower.Classification.LowerTargets
+open Residual.ResidualGeometry
 open scoped Topology
 
 noncomputable section
@@ -36,7 +40,7 @@ theorem radius_lt_half : radius < (1 / 2 : ℝ) := by
   have hr := radius_positive
   have hs := radius_sq_lt_tPlus
   have ht : tPlus < (1 / 4 : ℝ) := by
-    norm_num [tPlus, CandidateInput.thresholdSquareUpper]
+    norm_num [tPlus, Candidate.CandidateInput.thresholdSquareUpper]
   nlinarith [hr]
 
 def boundaryTurnCap11 : ℚ := 1240707 / 10000000
@@ -73,45 +77,45 @@ theorem radius_lt_sin_turn_cap11 :
   have hx : |xLo| ≤ 7 := by
     norm_num [xLo, boundaryTurnCap11]
   have hTaylorLower : (3799845 : ℚ) / 10^7 <
-      (DiskCovering.RationalTrig.sinRadianBounds xLo).1 := by
+      (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 := by
     have hlo : (37998455 : ℚ) / 10^8 ≤
-        (DiskCovering.RationalTrig.sinRadianBounds xLo).1 := by
-      have hcheck : DiskCovering.RationalTrig.checkSinRadian xLo
+        (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 := by
+      have hcheck : Exact.Interval.RationalTrig.checkSinRadian xLo
           ((37998455 : ℚ) / 10^8) ((37998456 : ℚ) / 10^8) = true := by
         decide +kernel
       have hcheck' : |xLo| ≤ 7 ∧
           ((37998455 : ℚ) / 10^8) ≤
-            (DiskCovering.RationalTrig.sinRadianBounds xLo).1 ∧
-          (DiskCovering.RationalTrig.sinRadianBounds xLo).2 ≤
+            (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 ∧
+          (Exact.Interval.RationalTrig.sinRadianBounds xLo).2 ≤
             ((37998456 : ℚ) / 10^8) := by
-        simpa [DiskCovering.RationalTrig.checkSinRadian] using
+        simpa [Exact.Interval.RationalTrig.checkSinRadian] using
           (of_decide_eq_true hcheck)
       exact hcheck'.2.1
     have hbase : (3799845 : ℚ) / 10^7 < (37998455 : ℚ) / 10^8 := by
       norm_num
     exact hbase.trans_le hlo
-  have hExactMargin : (CandidateInput.thresholdSquareUpper : ℚ) +
+  have hExactMargin : (Candidate.CandidateInput.thresholdSquareUpper : ℚ) +
       (4916084507 : ℚ) / 10^16 = ((3799845 : ℚ) / 10^7)^2 := by
-    norm_num [CandidateInput.thresholdSquareUpper]
-  have hfinite : CandidateInput.thresholdSquareUpper <
-      (DiskCovering.RationalTrig.sinRadianBounds xLo).1 ^ 2 := by
-    have hbase : CandidateInput.thresholdSquareUpper <
+    norm_num [Candidate.CandidateInput.thresholdSquareUpper]
+  have hfinite : Candidate.CandidateInput.thresholdSquareUpper <
+      (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 ^ 2 := by
+    have hbase : Candidate.CandidateInput.thresholdSquareUpper <
         ((3799845 : ℚ) / 10^7)^2 := by
       have hmargin : 0 < (4916084507 : ℚ) / 10^16 := by norm_num
       linarith [hExactMargin]
     have hqpos : 0 ≤ (3799845 : ℚ) / 10^7 := by norm_num
     have hsinPos : 0 ≤
-        (DiskCovering.RationalTrig.sinRadianBounds xLo).1 :=
+        (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 :=
       le_of_lt (lt_of_le_of_lt hqpos hTaylorLower)
     have hsq : ((3799845 : ℚ) / 10^7)^2 <
-        (DiskCovering.RationalTrig.sinRadianBounds xLo).1 ^ 2 := by
+        (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 ^ 2 := by
       nlinarith [hTaylorLower, hsinPos]
     exact hbase.trans hsq
-  have hfinitePos : 0 < (DiskCovering.RationalTrig.sinRadianBounds xLo).1 := by
+  have hfinitePos : 0 < (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 := by
     exact lt_of_le_of_lt (by norm_num : (0 : ℚ) ≤ (3799845 : ℚ) / 10^7)
       hTaylorLower
   have hsinLower :=
-    (DiskCovering.RationalTrig.sinRadian_enclosed xLo hx).1
+    (Exact.Interval.RationalTrig.sinRadian_enclosed xLo hx).1
   have hpiLoAngle : (xLo : ℝ) ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := by
     exact ⟨by linarith [hxLoPos, Real.pi_pos], hxUpper⟩
   have hangle : Real.pi * (boundaryTurnCap11 : ℝ) ∈
@@ -125,40 +129,40 @@ theorem radius_lt_sin_turn_cap11 :
         _ = Real.pi / 2 := by ring
   have hmono := Real.monotoneOn_sin hpiLoAngle hangle hxLo.le
   have hsinAngle :
-      (DiskCovering.RationalTrig.sinRadianBounds xLo).1 ≤
+      (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 ≤
         Real.sin (Real.pi * (boundaryTurnCap11 : ℝ)) := by
     have hsinLowerReal :
-        ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) ≤
+        ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) ≤
           Real.sin (xLo : ℝ) := by
       exact_mod_cast hsinLower
     exact hsinLowerReal.trans hmono
-  have hfiniteR : (LowerTargets.tPlus : ℝ) <
-      ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2 := by
-    change (CandidateInput.thresholdSquareUpper : ℝ) <
-      ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2
+  have hfiniteR : (DiskCovering.N11.Lower.Classification.LowerTargets.tPlus : ℝ) <
+      ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2 := by
+    change (Candidate.CandidateInput.thresholdSquareUpper : ℝ) <
+      ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2
     exact_mod_cast hfinite
-  have htRadius := LowerTargets.radius_sq_lt_tPlus
+  have htRadius := DiskCovering.N11.Lower.Classification.LowerTargets.radius_sq_lt_tPlus
   have hrootPos := radius_positive
   have hsPos : 0 <
-      ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) := by
+      ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) := by
     exact_mod_cast hfinitePos
   have hrootLt : radius <
-      (DiskCovering.RationalTrig.sinRadianBounds xLo).1 := by
+      (Exact.Interval.RationalTrig.sinRadianBounds xLo).1 := by
     have hsq : radius^2 <
-        ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2 :=
+        ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2 :=
       htRadius.trans hfiniteR
     have hsum : 0 <
-        ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) + radius :=
+        ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) + radius :=
       add_pos hsPos hrootPos
     have hprod : 0 <
-        (((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) - radius) *
-          (((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) + radius) := by
-      rw [show (((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) - radius) *
-          (((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) + radius) =
-          ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2 - radius^2 by ring]
+        (((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) - radius) *
+          (((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) + radius) := by
+      rw [show (((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) - radius) *
+          (((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) + radius) =
+          ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ)^2 - radius^2 by ring]
       linarith
     have hdiff : 0 <
-        ((DiskCovering.RationalTrig.sinRadianBounds xLo).1 : ℝ) - radius :=
+        ((Exact.Interval.RationalTrig.sinRadianBounds xLo).1 : ℝ) - radius :=
       (mul_pos_iff_of_pos_right hsum).mp hprod
     linarith
   exact hrootLt.trans_le hsinAngle
@@ -167,7 +171,7 @@ theorem radius_lt_sin_turn_cap11 :
 residual and candidate case interfaces. -/
 theorem boundaryTurnCap11_angle_le_gapCap :
     2 * Real.pi * (boundaryTurnCap11 : ℝ) ≤
-      (CandidateInput.gapCap : ℝ) := by
+      (Candidate.CandidateInput.gapCap : ℝ) := by
   have hpi : Real.pi < (314159265358979323847 : ℝ) / 10^20 := by
     have h := Real.pi_lt_d20
     norm_num at h ⊢
@@ -177,19 +181,19 @@ theorem boundaryTurnCap11_angle_le_gapCap :
   have hpiScaled := mul_lt_mul_of_pos_right hpi hscale
   have hrat : ((314159265358979323847 : ℝ) / 10^20) *
       (2 * (boundaryTurnCap11 : ℝ)) <
-        (CandidateInput.gapCap : ℝ) := by
-    norm_num [boundaryTurnCap11, CandidateInput.gapCap]
+        (Candidate.CandidateInput.gapCap : ℝ) := by
+    norm_num [boundaryTurnCap11, Candidate.CandidateInput.gapCap]
   calc
     2 * Real.pi * (boundaryTurnCap11 : ℝ) =
         Real.pi * (2 * (boundaryTurnCap11 : ℝ)) := by ring
     _ ≤ ((314159265358979323847 : ℝ) / 10^20) *
         (2 * (boundaryTurnCap11 : ℝ)) := hpiScaled.le
-    _ ≤ (CandidateInput.gapCap : ℝ) := hrat.le
+    _ ≤ (Candidate.CandidateInput.gapCap : ℝ) := hrat.le
 
 theorem lifted_boundary_interval_angle_le_gapCap {lo hi : ℝ}
     (hlo : lo ≤ hi) (hspan : hi-lo < (boundaryTurnCap11 : ℝ)) :
     0 ≤ 2 * Real.pi * (hi-lo) ∧
-      2 * Real.pi * (hi-lo) ≤ (CandidateInput.gapCap : ℝ) := by
+      2 * Real.pi * (hi-lo) ≤ (Candidate.CandidateInput.gapCap : ℝ) := by
   have hspanNonneg : 0 ≤ hi-lo := sub_nonneg.mpr hlo
   constructor
   · exact mul_nonneg (by positivity) hspanNonneg
@@ -197,7 +201,7 @@ theorem lifted_boundary_interval_angle_le_gapCap {lo hi : ℝ}
       2 * Real.pi * (hi-lo) ≤
           2 * Real.pi * (boundaryTurnCap11 : ℝ) :=
             mul_le_mul_of_nonneg_left hspan.le (by positivity)
-      _ ≤ (CandidateInput.gapCap : ℝ) := boundaryTurnCap11_angle_le_gapCap
+      _ ≤ (Candidate.CandidateInput.gapCap : ℝ) := boundaryTurnCap11_angle_le_gapCap
 
 noncomputable def boundaryPoint11 (u : ℝ) : Point :=
   (Real.cos (2 * Real.pi * u), Real.sin (2 * Real.pi * u))
@@ -842,8 +846,8 @@ private theorem length_vsub_sqDist (a b : Point) :
   rw [length_sq]
   rfl
 
-/- The finite positive-margin and perturbation-stability lemmas are reused from
-   N16; their statements are generic in the center count and have no N16 radius
+/- The finite positive-margin and perturbation-stability lemmas use statements
+   that are generic in the center count and carry no external radius
    premise. Only the radius budget below is specific to the N11 candidate. -/
 
 def CentersWithin {n : ℕ} (c d : Fin n → Point) (ε : ℝ) : Prop :=
@@ -885,7 +889,7 @@ theorem strict_cover_perturbation_slack11
         (∀ i, inUnitDisk (new i)) →
         covers n new ρ ∧ PrivateWitnesses new ρ ∧ Function.Injective new := by
   obtain ⟨δ, ρ, hδ, hrρ, hρ, hstable⟩ :=
-    DiskCovering.strict_cover_perturbation_slack hcover hprivate hradius
+    Geometry.Basic.strict_cover_perturbation_slack hcover hprivate hradius
   refine ⟨δ, ρ, hδ, hrρ, hρ, ?_⟩
   intro new hmove hunit
   have h := hstable new hmove hunit
@@ -1085,7 +1089,7 @@ theorem private_point_gives_full_dimensional_cell {n : ℕ} {centers : Fin n →
 
 /- Finite cyclic-grid lemmas, specialized to 4000 samples and the
    497-step angular diameter forced by the exact N11 cap. These are purely
-   combinatorial and have no N16-root dependency. -/
+   combinatorial and have no external-root dependency. -/
 def boundaryGridSize11 : ℕ := 4000
 def boundaryGridStep11 : ℚ := 1 / boundaryGridSize11
 def boundaryGridDiameter11 : ℕ := 497
@@ -1767,27 +1771,27 @@ theorem cover11_cell_count_bounds {centers : Fin 11 → Point} {r : ℝ}
 /-- Exact finite general-position conditions used for the N11 Voronoi dual:
 distinct sites, no three collinear sites, no four cocircular sites, and no
 triple circumcenter on the clipping circle. The predicates are reused from a
-radius-free N16 avoidance theorem. -/
+radius-free avoidance predicate. -/
 def GeneralPosition11 {n : ℕ} (centers : Fin n → Point) : Prop :=
   Function.Injective centers ∧
     (∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      DiskCovering.PerturbationCurve.orientation
+      Geometry.Basic.PerturbationCurve.orientation
         (centers i) (centers j) (centers k) ≠ 0) ∧
     (∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
-      ¬ DiskCovering.FourPointCocircular
+      ¬ Geometry.Basic.FourPointCocircular
         (centers i) (centers j) (centers k) (centers l)) ∧
     (∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      ¬ DiskCovering.BoundaryCircumcenter
+      ¬ Geometry.Basic.BoundaryCircumcenter
         (centers i) (centers j) (centers k))
 
 /-- The open angular sector owned by boundary site `b`; the last sector ends
 at turn one, using `ResidualGeometry.gap`'s cyclic convention. -/
-def boundarySector11 (data : ResidualGeometry.CaseData)
-    (hB : data.boundaryCount ≤ 10) (angles : ResidualGeometry.Angle)
+def boundarySector11 (data : Residual.ResidualGeometry.CaseData)
+    (hB : data.boundaryCount ≤ 10) (angles : Residual.ResidualGeometry.Angle)
     (b : Fin data.boundaryCount) : Set ℝ :=
   let i : Fin 10 := ⟨b.val, Nat.lt_of_lt_of_le b.isLt hB⟩
   Set.Ioo (angles i / (2 * Real.pi))
-    ((angles i + ResidualGeometry.gap data angles i) / (2 * Real.pi))
+    ((angles i + Residual.ResidualGeometry.gap data angles i) / (2 * Real.pi))
 
 /-- Finite unordered triples whose clipped Voronoi cells have a common point.
 Under `GeneralPosition11`, these are exactly the interior trivalent vertices
@@ -1808,8 +1812,8 @@ theorem mem_VoronoiFaceSets11_iff {n : ℕ} (centers : Fin n → Point)
 abbrev VoronoiFace11 {n : ℕ} (centers : Fin n → Point) :=
   {s : Finset (Fin n) // s ∈ VoronoiFaceSets11 centers}
 
-theorem caseDataFaceVerticesBound11 (data : ResidualGeometry.CaseData)
-    (hshape : ResidualGeometry.checkShape data = true)
+theorem caseDataFaceVerticesBound11 (data : Residual.ResidualGeometry.CaseData)
+    (hshape : Residual.ResidualGeometry.checkShape data = true)
     (k : Fin data.faces.length) :
     (data.faces.get k).1 < data.boundaryCount + data.interiorCount ∧
       (data.faces.get k).2.1 < data.boundaryCount + data.interiorCount ∧
@@ -1820,7 +1824,7 @@ theorem caseDataFaceVerticesBound11 (data : ResidualGeometry.CaseData)
        f.2.2 < data.boundaryCount + data.interiorCount ∧
        f.1 ≠ f.2.1 ∧ f.1 ≠ f.2.2 ∧ f.2.1 ≠ f.2.2)) = true := by
     have hparts := hshape
-    simp only [ResidualGeometry.checkShape, Bool.and_eq_true, and_assoc] at hparts
+    simp only [Residual.ResidualGeometry.checkShape, Bool.and_eq_true, and_assoc] at hparts
     exact hparts.2.1
   have hface := (List.all_eq_true.mp hfaces) (data.faces.get k)
     (List.get_mem data.faces k)
@@ -1828,8 +1832,8 @@ theorem caseDataFaceVerticesBound11 (data : ResidualGeometry.CaseData)
   exact ⟨hbounds.1, hbounds.2.1, hbounds.2.2.1⟩
 
 noncomputable def caseDataFaceSiteSet11 {n : ℕ}
-    (data : ResidualGeometry.CaseData)
-    (hshape : ResidualGeometry.checkShape data = true)
+    (data : Residual.ResidualGeometry.CaseData)
+    (hshape : Residual.ResidualGeometry.checkShape data = true)
     (site : Fin (data.boundaryCount + data.interiorCount) → Fin n)
     (k : Fin data.faces.length) : Finset (Fin n) := by
   let f := data.faces.get k
@@ -1837,8 +1841,8 @@ noncomputable def caseDataFaceSiteSet11 {n : ℕ}
   exact {site ⟨f.1, ha⟩, site ⟨f.2.1, hb⟩, site ⟨f.2.2, hc⟩}
 
 noncomputable def caseDataVoronoiFaceMap11 {n : ℕ}
-    (data : ResidualGeometry.CaseData)
-    (hshape : ResidualGeometry.checkShape data = true)
+    (data : Residual.ResidualGeometry.CaseData)
+    (hshape : Residual.ResidualGeometry.checkShape data = true)
     (site : Fin (data.boundaryCount + data.interiorCount) → Fin n)
     (centers : Fin n → Point)
     (hRows : ∀ k : Fin data.faces.length,
@@ -1871,7 +1875,7 @@ theorem arbitrary_strict_cover_has_general_position_subcover11
     strict_cover_perturbation_slack11 hd hprivate hρ₀upper
   obtain ⟨moved, hmovedUnit, hmove, hmovedInjective, hnoThree,
     hnoFour, hnoBoundary⟩ :=
-    DiskCovering.exists_finite_general_position_perturbation
+    Geometry.Basic.exists_finite_general_position_perturbation
       d hunit δ hδ
   have hmoveLe : CentersWithin d moved δ := fun i => (hmove i).le
   obtain ⟨hmovedCover, hmovedPrivate, _hmovedStableInjective⟩ :=
@@ -1923,11 +1927,11 @@ perturbed sites, ordered boundary-owner sectors, complete face set and rod
 witnesses. Its state is not assumed to be the candidate or a residual table;
 constructing the record from an arbitrary strict cover remains open. -/
 structure VoronoiDiskRodInput11 {n : ℕ} (centers : Fin n → Point) (ρ : ℝ) where
-  data : ResidualGeometry.CaseData
-  shape : ResidualGeometry.checkShape data = true
+  data : Residual.ResidualGeometry.CaseData
+  shape : Residual.ResidualGeometry.checkShape data = true
   boundary_le_ten : data.boundaryCount ≤ 10
-  angles : ResidualGeometry.Angle
-  ordered : ResidualGeometry.OrderedDomain data angles
+  angles : Residual.ResidualGeometry.Angle
+  ordered : Residual.ResidualGeometry.OrderedDomain data angles
   nodePoint : ℕ → Point
   anchor_binding : ∀ i : Fin 10, i.val < data.boundaryCount →
     nodePoint i.val = (Real.cos (angles i), Real.sin (angles i))
@@ -1940,7 +1944,7 @@ structure VoronoiDiskRodInput11 {n : ℕ} (centers : Fin n → Point) (ρ : ℝ)
     ∃ b : Fin data.boundaryCount,
       site (Fin.castAdd data.interiorCount b) = j
   boundary_sector_positive : ∀ b : Fin data.boundaryCount,
-    0 < ResidualGeometry.gap data angles
+    0 < Residual.ResidualGeometry.gap data angles
       ⟨b.val, Nat.lt_of_lt_of_le b.isLt boundary_le_ten⟩
   boundary_sector_partition : ∀ u, u ∈ Set.Ioo (0 : ℝ) 1 →
     ∃! b : Fin data.boundaryCount,
@@ -1972,7 +1976,7 @@ structure VoronoiDiskRodInput11 {n : ℕ} (centers : Fin n → Point) (ρ : ℝ)
   cover : covers n centers ρ
   private_witnesses : PrivateWitnesses centers ρ
   general_position : GeneralPosition11 centers
-  edge_shared_cell : ∀ e, e ∈ ResidualGeometry.completeEdges data →
+  edge_shared_cell : ∀ e, e ∈ Residual.ResidualGeometry.completeEdges data →
     ∃ i : Fin n, nodePoint e.2 = centers i ∧
       VoronoiCell centers i (nodePoint e.1)
 
@@ -1992,7 +1996,7 @@ record or its Voronoi dual. -/
 theorem VoronoiDiskRodInput11.toRealization
     {n : ℕ} {centers : Fin n → Point} {ρ : ℝ}
     (input : VoronoiDiskRodInput11 centers ρ) :
-    ResidualGeometry.Realization input.data input.angles input.nodePoint ρ := by
+    Residual.ResidualGeometry.Realization input.data input.angles input.nodePoint ρ := by
   refine ⟨input.cover.1, input.ordered, input.anchor_binding, ?_⟩
   intro e he
   obtain ⟨i, hcenter, hcell⟩ := input.edge_shared_cell e he
@@ -2007,20 +2011,20 @@ theorem concrete_classification_of_voronoi_disk_rod_exit_of_finite_bridge
     (hExit : cover11_voronoi_disk_rod_exit_goal)
     (hFiniteBridge : ∀ {n : ℕ} {centers : Fin n → Point} {ρ : ℝ}
       (input : VoronoiDiskRodInput11 centers ρ),
-        input.data = ResidualGeometry.candidateCase ∨
-          ∃ k : Fin 54, input.data = ResidualGeometry.actualCases k) :
-    LowerTargets.ConcreteClassificationGoal := by
+        input.data = Residual.ResidualGeometry.candidateCase ∨
+          ∃ k : Fin 54, input.data = Residual.ResidualGeometry.actualCases k) :
+    DiskCovering.N11.Lower.Classification.LowerTargets.ConcreteClassificationGoal := by
   intro centers r hcover hradius
   obtain ⟨ρ, m, moved, hρlower, hρupper, hcoverMoved, hInput⟩ :=
     hExit hcover hradius
   let input : VoronoiDiskRodInput11 moved ρ := Classical.choice hInput
   have hreal := input.toRealization
   rcases hFiniteBridge input with hcandidate | ⟨k, hactual⟩
-  · have hcandidateReal : ResidualGeometry.Realization
-        ResidualGeometry.candidateCase input.angles input.nodePoint ρ :=
+  · have hcandidateReal : Residual.ResidualGeometry.Realization
+        Residual.ResidualGeometry.candidateCase input.angles input.nodePoint ρ :=
       hcandidate ▸ hreal
     obtain ⟨θc, zc, hθc, hanchors, hrods⟩ :=
-      DiskCovering.N11.Classification.CandidateCaseBridge11.candidateCoreBridgeGoal
+      DiskCovering.N11.Lower.Classification.CandidateCaseBridge11.candidateCoreBridgeGoal
         input.angles input.nodePoint ρ hcandidateReal
     left
     exact ⟨hcover.1, ρ, θc, zc, hρlower, hρupper, hθc, hanchors, hrods⟩
@@ -2031,4 +2035,4 @@ theorem concrete_classification_of_voronoi_disk_rod_exit_of_finite_bridge
 
 
 end
-end DiskCovering.N11.Classification11
+end DiskCovering.N11.Lower.Classification.Classification11

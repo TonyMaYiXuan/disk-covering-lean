@@ -12,11 +12,12 @@ public import DiskCovering.N16.Lower.Classification.CanonicalFaceGeometry
 All centers, anchors, faces, links and the core fan come from the same
 perturbed actual configuration. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -130,4 +131,4 @@ theorem geometryGoal : GeometryGoal := by
       f hf g hg hfg a b c d hfvertices hgvertices
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -1,10 +1,10 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.CensusAngles
-meta import DiskCovering.N18.Lower.Classification.CensusAngles
 public import DiskCovering.N18.Lower.Classification.DataCensus
-meta import DiskCovering.N18.Lower.Classification.DataCensus
 public import DiskCovering.N18.Lower.Classification.Transport
+meta import DiskCovering.N18.Lower.Classification.CensusAngles
+meta import DiskCovering.N18.Lower.Classification.DataCensus
 meta import DiskCovering.N18.Lower.Classification.Transport
 
 @[expose] public section
@@ -16,7 +16,8 @@ model's whole triangle table and the original target table; equal canonical
 hashes play no role. Graphs 0..5057 retain the original JSONL order; graph 5058
 is the original B=12 candidate, not a copied noncandidate certificate.
 -/
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
+open Geometry.Basic (length)
 
 def emptyModel : NormalForm := ⟨⟨⟨0, 0, 0⟩, []⟩, []⟩
 
@@ -139,4 +140,4 @@ theorem geometric_normal_form_has_record {B : Nat} {actualFaces : Faces}
     (g : GeometricNormalForm B actualFaces) : Nonempty (Match g.model) :=
   normalForm_to_record g.admissible g.angles
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

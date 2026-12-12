@@ -22,9 +22,11 @@ branches need their own semantic discharge rather than a blanket terminal
 assumption.
 -/
 
-namespace DiskCovering.N11.Frontier11
+namespace DiskCovering.N11.Lower.Classification.Frontier11
+open Frontier.Frontier11 (MaskState acceptMask advance bitIndices boundCodeCheck boundaryMask candidates chooseAux decodeFaces edgeFaceMasks edgeUniverse faceEdgeMasks faceUniverse faceVertexMasks initialState oneBit popCount searchFuel)
+open Geometry.Basic (length)
 
-open DiskCovering.N11.Classification
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -42,7 +44,7 @@ theorem faceUniverse_size : faceUniverse.size = 165 := by
 def maskFromIndices (is : List ℕ) : ℕ :=
   is.foldl (fun m k => Nat.lor m (oneBit k)) 0
 
-def selectedIndices (fs : List Classification.Face) : List ℕ :=
+def selectedIndices (fs : List DiskCovering.N11.Lower.Classification.Face) : List ℕ :=
   (List.range faceUniverse.size).filter fun k =>
     match faceUniverse[k]? with
     | none => false
@@ -52,13 +54,13 @@ def faceMaskOfList (fs : List Face) : ℕ :=
   maskFromIndices (selectedIndices fs)
 
 theorem candidate_faceMask_decode :
-    decodeFaces (faceMaskOfList ResidualGeometry.candidateCase.faces) =
-      ResidualGeometry.candidateCase.faces := by
+    decodeFaces (faceMaskOfList Residual.ResidualGeometry.candidateCase.faces) =
+      Residual.ResidualGeometry.candidateCase.faces := by
   native_decide
 
 theorem wheel_faceMask_decode :
-    decodeFaces (faceMaskOfList (ResidualGeometry.actualCases 0).faces) =
-      (ResidualGeometry.actualCases 0).faces := by
+    decodeFaces (faceMaskOfList (Residual.ResidualGeometry.actualCases 0).faces) =
+      (Residual.ResidualGeometry.actualCases 0).faces := by
   native_decide
 
 theorem testBit_oneBit (i k : ℕ) :
@@ -143,7 +145,7 @@ theorem bitIndices_maskFromIndices (is : List ℕ) (width : ℕ)
   exact List.Perm.eq_of_pairwise (fun a b _ _ hab hba => by omega)
     ((List.pairwise_lt_range).filter _) hsort hp
 
-def selectedEdgeIndices (es : List Classification.Edge) : List ℕ :=
+def selectedEdgeIndices (es : List DiskCovering.N11.Lower.Classification.Edge) : List ℕ :=
   (List.range edgeUniverse.size).filter fun k =>
     match edgeUniverse[k]? with
     | none => false
@@ -253,30 +255,30 @@ theorem bitIndices_faceEdgeMasks_spec (k : Fin faceUniverse.size) (f : Face)
     (edgeIndicesOfFace_width f)
 
 def faceVertexMaskOfFace (f : Face) : ℕ :=
-  maskFromIndices (Classification.faceVertices f)
+  maskFromIndices (DiskCovering.N11.Lower.Classification.faceVertices f)
 
 theorem faceVertexMasks_mask_spec (k : Fin faceUniverse.size) (f : Face)
     (hget : faceUniverse[k.val]? = some f) :
     (faceVertexMasks[k.val]?).getD 0 = faceVertexMaskOfFace f := by
   change ((faceUniverse.map (fun f =>
-      (Classification.faceVertices f).foldl
+      (DiskCovering.N11.Lower.Classification.faceVertices f).foldl
         (fun m v => Nat.lor m (oneBit v)) 0))[k.val]?).getD 0 = _
   simp only [Array.getElem?_map]
   rw [hget]
-  simp [faceVertexMaskOfFace, maskFromIndices, Classification.faceVertices]
+  simp [faceVertexMaskOfFace, maskFromIndices, DiskCovering.N11.Lower.Classification.faceVertices]
 
 theorem faceVertexIndices_sorted (f : Face)
     (hab : f.1 < f.2.1) (hbc : f.2.1 < f.2.2) :
-    (Classification.faceVertices f).Pairwise (fun a b => a < b) := by
+    (DiskCovering.N11.Lower.Classification.faceVertices f).Pairwise (fun a b => a < b) := by
   rcases f with ⟨a, b, c⟩
-  simp_all [Classification.faceVertices, List.pairwise_cons]
+  simp_all [DiskCovering.N11.Lower.Classification.faceVertices, List.pairwise_cons]
   omega
 
 theorem faceVertexIndices_width (f : Face)
     (h0 : f.1 < 11) (h1 : f.2.1 < 11) (h2 : f.2.2 < 11) (i : ℕ)
-    (hi : i ∈ Classification.faceVertices f) : i < 11 := by
+    (hi : i ∈ DiskCovering.N11.Lower.Classification.faceVertices f) : i < 11 := by
   rcases f with ⟨a, b, c⟩
-  simp_all [Classification.faceVertices, List.mem_cons]
+  simp_all [DiskCovering.N11.Lower.Classification.faceVertices, List.mem_cons]
   omega
 
 theorem bitIndices_faceVertexMasks_spec (k : Fin faceUniverse.size) (f : Face)
@@ -284,7 +286,7 @@ theorem bitIndices_faceVertexMasks_spec (k : Fin faceUniverse.size) (f : Face)
     (h0 : f.1 < 11) (h1 : f.2.1 < 11) (h2 : f.2.2 < 11)
     (hab : f.1 < f.2.1) (hbc : f.2.1 < f.2.2) :
     bitIndices ((faceVertexMasks[k.val]?).getD 0) 11 =
-      Classification.faceVertices f := by
+      DiskCovering.N11.Lower.Classification.faceVertices f := by
   rw [faceVertexMasks_mask_spec k f hget]
   exact bitIndices_maskFromIndices _ _ (faceVertexIndices_sorted f hab hbc)
     (faceVertexIndices_width f h0 h1 h2)
@@ -344,20 +346,20 @@ theorem bitIndices_edgeFaceMasks_spec (k : Fin edgeUniverse.size) (e : Edge)
   exact bitIndices_maskFromIndices _ _ (faceIndicesOfEdge_sorted e)
     (faceIndicesOfEdge_width e)
 
-theorem faceMaskOfList_eq_maskFromIndices (fs : List Classification.Face) :
+theorem faceMaskOfList_eq_maskFromIndices (fs : List DiskCovering.N11.Lower.Classification.Face) :
     faceMaskOfList fs = maskFromIndices (selectedIndices fs) := by
   rfl
 
-theorem selectedIndices_sorted (fs : List Classification.Face) :
+theorem selectedIndices_sorted (fs : List DiskCovering.N11.Lower.Classification.Face) :
     (selectedIndices fs).Pairwise (fun a b => a < b) := by
   unfold selectedIndices
   exact (List.pairwise_lt_range.filter _)
 
-theorem selectedIndices_width (fs : List Classification.Face) (k : ℕ)
+theorem selectedIndices_width (fs : List DiskCovering.N11.Lower.Classification.Face) (k : ℕ)
     (hk : k ∈ selectedIndices fs) : k < faceUniverse.size := by
   exact List.mem_range.mp (List.mem_filter.mp hk).1
 
-theorem bitIndices_faceMaskOfList (fs : List Classification.Face) :
+theorem bitIndices_faceMaskOfList (fs : List DiskCovering.N11.Lower.Classification.Face) :
     bitIndices (faceMaskOfList fs) faceUniverse.size = selectedIndices fs := by
   rw [faceMaskOfList_eq_maskFromIndices]
   exact bitIndices_maskFromIndices _ _ (selectedIndices_sorted fs)
@@ -371,7 +373,7 @@ theorem faceUniverse_mem_of_valid (f : Face)
   simp_all [faceUniverse]
 
 theorem weak_faces_subset_universe
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     ∀ f ∈ input.data.faces, f ∈ faceUniverse.toList := by
   intro f hf
   have hvalid := input.faces_valid f hf
@@ -380,7 +382,7 @@ theorem weak_faces_subset_universe
   exact faceUniverse_mem_of_valid f h0 h1 hvalid.2.2 hvalid.1 hvalid.2.1
 
 theorem weak_faces_nodup
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     input.data.faces.Nodup := input.faces_nodup
 
 theorem selectedIndices_eq_list (fs : List Face) :
@@ -512,43 +514,43 @@ theorem selectedFacesByMask_card_le (m : ℕ) (fs : List Face) :
   exact (Finset.card_filter_le _ _).trans (List.toFinset_card_le fs)
 
 def selectedTargetFaces {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
     Finset Face := selectedFacesByMask s.selected input.data.faces
 
 def remainingTargetFaces {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
     Finset Face := input.data.faces.toFinset \ selectedTargetFaces input s
 
 theorem selectedTargetFaces_subset {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
     selectedTargetFaces input s ⊆ input.data.faces.toFinset := by
   exact Finset.filter_subset _ _
 
 theorem initial_selectedTargetFaces_empty {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (B : ℕ) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (B : ℕ) :
     selectedTargetFaces input (initialState B) = ∅ := by
   ext f
   simp [selectedTargetFaces, selectedFacesByMask, initialState, bitIndices]
 
 theorem remainingTargetFaces_subset {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
     remainingTargetFaces input s ⊆ input.data.faces.toFinset := by
   exact Finset.sdiff_subset
 
 theorem remainingTargetFaces_card {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
     (remainingTargetFaces input s).card =
       input.data.faces.toFinset.card - (selectedTargetFaces input s).card := by
   exact Finset.card_sdiff_of_subset (selectedTargetFaces_subset input s)
 
 theorem remainingTargetFaces_card_le {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState) :
     (remainingTargetFaces input s).card ≤ input.data.faces.length := by
   exact (Finset.card_le_card (remainingTargetFaces_subset input s)).trans
     (List.toFinset_card_le input.data.faces)
 
 theorem initial_remainingTargetFaces_card_le_fuel {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     (remainingTargetFaces input (initialState input.data.boundaryCount)).card ≤
       if input.data.boundaryCount = 9 then 11 else 10 := by
   have hnodup : input.data.faces.toFinset.card = input.data.faces.length :=
@@ -641,7 +643,7 @@ theorem faceUniverse_sorted :
   native_decide
 
 theorem weak_face_count_bound
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     (input.data.boundaryCount = 9 ∧ input.data.interiorCount = 2 ∧
       input.data.faces.length ≤ 11) ∨
     (input.data.boundaryCount = 10 ∧ input.data.interiorCount = 1 ∧
@@ -722,41 +724,41 @@ theorem universeFilter_eq_of_sorted (fs : List Face)
     (faceUniverse_sorted.filter _) hsort hp
 
 theorem universeFilter_candidate_eq :
-    universeFilter ResidualGeometry.candidateCase.faces =
-      ResidualGeometry.candidateCase.faces := by
+    universeFilter Residual.ResidualGeometry.candidateCase.faces =
+      Residual.ResidualGeometry.candidateCase.faces := by
   native_decide
 
 /- The weak record is a finite incidence problem.  These two lemmas are the
   maximum principle used by the frontier adapter: a missing highest face
   exposes either an unfilled boundary edge or an internal edge with exactly
   one selected incident face. -/
-def Needed11 (boundary : Finset WeakCensus11.Edge)
-    (selected : Finset WeakCensus11.Face) (e : WeakCensus11.Edge) : Prop :=
-  (e ∈ boundary ∧ WeakCensus11.countAt WeakCensus11.faceEdgeSet selected e = 0) ∨
-  (e ∉ boundary ∧ WeakCensus11.countAt WeakCensus11.faceEdgeSet selected e = 1)
+def Needed11 (boundary : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Edge)
+    (selected : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face) (e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge) : Prop :=
+  (e ∈ boundary ∧ DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet selected e = 0) ∨
+  (e ∉ boundary ∧ DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet selected e = 1)
 
 theorem boundaryEdge_iff_mem_boundaryEdges (B : ℕ) (e : Edge) :
-    boundaryEdge B e = true ↔ e ∈ WeakCensus11.boundaryEdges B := by
+    boundaryEdge B e = true ↔ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B := by
   have hcanon (a b : ℕ) :
-      Classification.canonEdge a b = WeakCensus11.canonEdge a b := by
+      DiskCovering.N11.Lower.Classification.canonEdge a b = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge a b := by
     by_cases hab : a ≤ b <;>
-      simp [Classification.canonEdge, WeakCensus11.canonEdge, hab]
-  unfold boundaryEdge WeakCensus11.boundaryEdges
+      simp [DiskCovering.N11.Lower.Classification.canonEdge, DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, hab]
+  unfold boundaryEdge DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges
   simp only [List.any_eq_true, List.mem_toFinset, List.mem_map]
   constructor
   · rintro ⟨i, hi, he⟩
-    have he' : e = Classification.canonEdge i ((i + 1) % B) :=
+    have he' : e = DiskCovering.N11.Lower.Classification.canonEdge i ((i + 1) % B) :=
       of_decide_eq_true he
     exact ⟨i, hi, hcanon i ((i + 1) % B) ▸ he'.symm⟩
   · rintro ⟨i, hi, he⟩
     exact ⟨i, hi, decide_eq_true he.symm⟩
 
-def frontierNeeded11 (B : ℕ) (S : Finset WeakCensus11.Face)
+def frontierNeeded11 (B : ℕ) (S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (s : MaskState) : Prop :=
   ∀ i, i < edgeUniverse.size →
     (i ∈ bitIndices s.frontier edgeUniverse.size ↔
       ∃ e, edgeUniverse[i]? = some e ∧
-        Needed11 (WeakCensus11.boundaryEdges B) S e)
+        Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e)
 
 theorem initial_frontierNeeded11 (B : ℕ)
     (_hB : B = 9 ∨ B = 10) :
@@ -776,9 +778,9 @@ theorem initial_frontierNeeded11 (B : ℕ)
     unfold selectedBoundaryIndices
     have hmem : edgeUniverse[i]? = some e := he
     simp [hi, heq]
-  have hneed0 : Needed11 (WeakCensus11.boundaryEdges B) (∅ : Finset Face) e ↔
-      e ∈ WeakCensus11.boundaryEdges B := by
-    simp [Needed11, WeakCensus11.countAt, WeakCensus11.incident]
+  have hneed0 : Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) (∅ : Finset Face) e ↔
+      e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B := by
+    simp [Needed11, DiskCovering.N11.Lower.Classification.WeakCensus11.countAt, DiskCovering.N11.Lower.Classification.WeakCensus11.incident]
   rw [hsel]
   constructor
   · intro hb
@@ -790,56 +792,56 @@ theorem initial_frontierNeeded11 (B : ℕ)
     subst e'
     exact (boundaryEdge_iff_mem_boundaryEdges B e).mpr (hneed0.mp hneed')
 
-theorem incident_mono11 {S Q : Finset WeakCensus11.Face}
-    (hSQ : S ⊆ Q) (e : WeakCensus11.Edge) :
-    WeakCensus11.incident WeakCensus11.faceEdgeSet S e ⊆
-      WeakCensus11.incident WeakCensus11.faceEdgeSet Q e := by
+theorem incident_mono11 {S Q : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
+    (hSQ : S ⊆ Q) (e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge) :
+    DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e ⊆
+      DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e := by
   intro f hf
   obtain ⟨hfS, hfe⟩ := Finset.mem_filter.mp hf
   exact Finset.mem_filter.mpr ⟨hSQ hfS, hfe⟩
 
-theorem countAt_insert11 {S : Finset WeakCensus11.Face} {f : WeakCensus11.Face}
-    {e : WeakCensus11.Edge} (hfS : f ∉ S) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet (insert f S) e =
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet S e +
-        if e ∈ WeakCensus11.faceEdgeSet f then 1 else 0 := by
+theorem countAt_insert11 {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
+    {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge} (hfS : f ∉ S) :
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet (insert f S) e =
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e +
+        if e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f then 1 else 0 := by
   classical
-  simp only [WeakCensus11.countAt, WeakCensus11.incident]
-  by_cases hef : e ∈ WeakCensus11.faceEdgeSet f
+  simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt, DiskCovering.N11.Lower.Classification.WeakCensus11.incident]
+  by_cases hef : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f
   · rw [Finset.filter_insert]
     simp [hfS, hef]
   · rw [Finset.filter_insert]
     simp [hef]
 
-theorem needed_insert11 {B : ℕ} {S Q : Finset WeakCensus11.Face}
-    {f : WeakCensus11.Face} {e : WeakCensus11.Edge}
+theorem needed_insert11 {B : ℕ} {S Q : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
+    {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face} {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
     (hSQ : S ⊆ Q) (hfQ : f ∈ Q) (hfS : f ∉ S)
-    (hb : ∀ e ∈ WeakCensus11.boundaryEdges B,
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 1)
-    (hi : ∀ e, e ∉ WeakCensus11.boundaryEdges B →
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 2) :
-    Needed11 (WeakCensus11.boundaryEdges B) (insert f S) e ↔
-      (Needed11 (WeakCensus11.boundaryEdges B) S e ∧
-        e ∉ WeakCensus11.faceEdgeSet f) ∨
-      (¬ Needed11 (WeakCensus11.boundaryEdges B) S e ∧
-        e ∈ WeakCensus11.faceEdgeSet f) := by
+    (hb : ∀ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 1)
+    (hi : ∀ e, e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B →
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 0 ∨
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 2) :
+    Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) (insert f S) e ↔
+      (Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e ∧
+        e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) ∨
+      (¬ Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e ∧
+        e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) := by
   classical
-  by_cases heb : e ∈ WeakCensus11.boundaryEdges B
+  by_cases heb : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B
   · have hq := hb e heb
-    by_cases hef : e ∈ WeakCensus11.faceEdgeSet f
+    by_cases hef : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f
     · have hstrict :
-          WeakCensus11.countAt WeakCensus11.faceEdgeSet S e <
-            WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e := by
+          DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e <
+            DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e := by
         apply Finset.card_lt_card
         apply Finset.ssubset_iff_subset_ne.mpr
         refine ⟨incident_mono11 hSQ e, ?_⟩
         intro heq
-        have hf : f ∈ WeakCensus11.incident WeakCensus11.faceEdgeSet S e := by
+        have hf : f ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e := by
           rw [heq]
           exact Finset.mem_filter.mpr ⟨hfQ, hef⟩
         exact hfS (Finset.mem_filter.mp hf).1
-      have hcs : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e = 0 := by
+      have hcs : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e = 0 := by
         omega
       have hci := countAt_insert11 (e := e) hfS
       rw [ite_eq_left hef, hcs] at hci
@@ -848,58 +850,58 @@ theorem needed_insert11 {B : ℕ} {S Q : Finset WeakCensus11.Face}
       rw [ite_eq_right hef] at hci
       simp [Needed11, heb, hef, hci]
   · have hq := hi e heb
-    by_cases hef : e ∈ WeakCensus11.faceEdgeSet f
+    by_cases hef : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f
     · have hstrict :
-          WeakCensus11.countAt WeakCensus11.faceEdgeSet S e <
-            WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e := by
+          DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e <
+            DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e := by
         apply Finset.card_lt_card
         apply Finset.ssubset_iff_subset_ne.mpr
         refine ⟨incident_mono11 hSQ e, ?_⟩
         intro heq
-        have hf : f ∈ WeakCensus11.incident WeakCensus11.faceEdgeSet S e := by
+        have hf : f ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e := by
           rw [heq]
           exact Finset.mem_filter.mpr ⟨hfQ, hef⟩
         exact hfS (Finset.mem_filter.mp hf).1
-      have hcsle : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e ≤
-          WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e := by
+      have hcsle : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e ≤
+          DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e := by
         exact Finset.card_le_card (incident_mono11 hSQ e)
       have hci := countAt_insert11 (e := e) hfS
       rw [ite_eq_left hef] at hci
       rcases hq with hq | hq
       · omega
-      · have hcs : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e = 0 ∨
-            WeakCensus11.countAt WeakCensus11.faceEdgeSet S e = 1 := by
+      · have hcs : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e = 0 ∨
+            DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e = 1 := by
           omega
         rcases hcs with hcs | hcs <;>
           simp [Needed11, heb, hef, hci, hcs]
     · have hci := countAt_insert11 (e := e) hfS
       rw [ite_eq_right hef] at hci
       simp [Needed11, heb, hef, hci]
-theorem missing_face_strict_count11 {S Q : Finset WeakCensus11.Face}
-    (hSQ : S ⊆ Q) {f : WeakCensus11.Face} (hfQ : f ∈ Q) (hfS : f ∉ S)
-    {e : WeakCensus11.Edge} (he : e ∈ WeakCensus11.faceEdgeSet f) :
-    WeakCensus11.countAt WeakCensus11.faceEdgeSet S e <
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e := by
+theorem missing_face_strict_count11 {S Q : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
+    (hSQ : S ⊆ Q) {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (hfQ : f ∈ Q) (hfS : f ∉ S)
+    {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge} (he : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) :
+    DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e <
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e := by
   apply Finset.card_lt_card
   apply Finset.ssubset_iff_subset_ne.mpr
   refine ⟨incident_mono11 hSQ e, ?_⟩
   intro heq
-  have hf : f ∈ WeakCensus11.incident WeakCensus11.faceEdgeSet S e := by
+  have hf : f ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e := by
     rw [heq]
     exact Finset.mem_filter.mpr ⟨hfQ, he⟩
   exact hfS (Finset.mem_filter.mp hf).1
 
-theorem no_frontier_eq11 {B : ℕ} {S Q : Finset WeakCensus11.Face}
+theorem no_frontier_eq11 {B : ℕ} {S Q : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
     (hSQ : S ⊆ Q)
-    (hb : ∀ e ∈ WeakCensus11.boundaryEdges B,
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 1)
-    (hi : ∀ e, e ∉ WeakCensus11.boundaryEdges B →
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 2)
-    (height : WeakCensus11.Face → ℝ)
-    (hexit : WeakCensus11.Escape WeakCensus11.faceEdgeSet
-      (WeakCensus11.boundaryEdges B) Q height)
-    (hclosed : ∀ e, ¬ Needed11 (WeakCensus11.boundaryEdges B) S e) :
+    (hb : ∀ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 1)
+    (hi : ∀ e, e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B →
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 0 ∨
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 2)
+    (height : DiskCovering.N11.Lower.Classification.WeakCensus11.Face → ℝ)
+    (hexit : DiskCovering.N11.Lower.Classification.WeakCensus11.Escape DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
+      (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) Q height)
+    (hclosed : ∀ e, ¬ Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e) :
     S = Q := by
   classical
   by_contra hne
@@ -912,8 +914,8 @@ theorem no_frontier_eq11 {B : ℕ} {S Q : Finset WeakCensus11.Face}
   obtain ⟨hfQ, hfS⟩ := Finset.mem_sdiff.mp hf
   obtain ⟨e, hef, hescape⟩ := hexit f hfQ
   have hlt := missing_face_strict_count11 hSQ hfQ hfS hef
-  by_cases heb : e ∈ WeakCensus11.boundaryEdges B
-  · have hzero : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e = 0 := by
+  by_cases heb : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B
+  · have hzero : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e = 0 := by
       rw [hb e heb] at hlt
       omega
     exact hclosed e (Or.inl ⟨heb, hzero⟩)
@@ -922,36 +924,36 @@ theorem no_frontier_eq11 {B : ℕ} {S Q : Finset WeakCensus11.Face}
       by_contra hg
       have hle := hmax g (Finset.mem_sdiff.mpr ⟨hgQ, hg⟩)
       linarith
-    have hpos : 0 < WeakCensus11.countAt WeakCensus11.faceEdgeSet S e :=
+    have hpos : 0 < DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e :=
       Finset.card_pos.mpr ⟨g, Finset.mem_filter.mpr ⟨hgS, heg⟩⟩
-    have hone : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e = 1 := by
+    have hone : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e = 1 := by
       rcases hi e heb with hz | ht <;> omega
     exact hclosed e (Or.inr ⟨heb, hone⟩)
 
-theorem required_extension11 {B : ℕ} {S Q : Finset WeakCensus11.Face}
+theorem required_extension11 {B : ℕ} {S Q : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
     (hSQ : S ⊆ Q)
-    (hb : ∀ e ∈ WeakCensus11.boundaryEdges B,
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 1)
-    (hi : ∀ e, e ∉ WeakCensus11.boundaryEdges B →
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 2)
-    {e : WeakCensus11.Edge}
-    (he : Needed11 (WeakCensus11.boundaryEdges B) S e) :
-    ∃ f ∈ Q, f ∉ S ∧ e ∈ WeakCensus11.faceEdgeSet f := by
+    (hb : ∀ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 1)
+    (hi : ∀ e, e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B →
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 0 ∨
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 2)
+    {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
+    (he : Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e) :
+    ∃ f ∈ Q, f ∉ S ∧ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f := by
   classical
-  have hmono : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e ≤
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e :=
+  have hmono : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e ≤
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e :=
     Finset.card_le_card (incident_mono11 hSQ e)
-  have hlt : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e <
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e := by
+  have hlt : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e <
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e := by
     rcases he with ⟨heb, hzero⟩ | ⟨heb, hone⟩
     · rw [hzero, hb e heb]
       omega
     · rcases hi e heb with hzero | htwo <;> omega
   by_contra hnone
   have hreverse :
-      WeakCensus11.incident WeakCensus11.faceEdgeSet Q e ⊆
-        WeakCensus11.incident WeakCensus11.faceEdgeSet S e := by
+      DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e ⊆
+        DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e := by
     intro f hf
     obtain ⟨hfQ, hfe⟩ := Finset.mem_filter.mp hf
     have hfS : f ∈ S := by
@@ -959,49 +961,49 @@ theorem required_extension11 {B : ℕ} {S Q : Finset WeakCensus11.Face}
       exact hnone ⟨f, hfQ, hn, hfe⟩
     exact Finset.mem_filter.mpr ⟨hfS, hfe⟩
   have hh := Finset.card_le_card hreverse
-  have hh' : WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e ≤
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet S e := by
-    simpa only [WeakCensus11.countAt] using hh
+  have hh' : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e ≤
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e := by
+    simpa only [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] using hh
   omega
 
-noncomputable def neededEdgesFinset (B : ℕ) (S : Finset WeakCensus11.Face) :
-    Finset WeakCensus11.Edge :=
-  letI := Classical.decEq WeakCensus11.Edge
+noncomputable def neededEdgesFinset (B : ℕ) (S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face) :
+    Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Edge :=
+  letI := Classical.decEq DiskCovering.N11.Lower.Classification.WeakCensus11.Edge
   letI := Classical.propDecidable
   edgeUniverse.toList.toFinset.filter
-    (fun e => Needed11 (WeakCensus11.boundaryEdges B) S e)
+    (fun e => Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e)
 
-theorem faceEdgeSet_card_le_three (f : WeakCensus11.Face) :
-    (WeakCensus11.faceEdgeSet f).card ≤ 3 := by
-  unfold WeakCensus11.faceEdgeSet WeakCensus11.faceEdges
+theorem faceEdgeSet_card_le_three (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) :
+    (DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f).card ≤ 3 := by
+  unfold DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges
   exact (List.toFinset_card_le _).trans (by simp)
 
 theorem neededEdgesFinset_card_le_three_remaining
-    {B : ℕ} {S Q : Finset WeakCensus11.Face}
+    {B : ℕ} {S Q : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
     (hSQ : S ⊆ Q)
-    (hb : ∀ e ∈ WeakCensus11.boundaryEdges B,
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 1)
-    (hi : ∀ e, e ∉ WeakCensus11.boundaryEdges B →
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 2) :
+    (hb : ∀ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 1)
+    (hi : ∀ e, e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B →
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 0 ∨
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 2) :
     (neededEdgesFinset B S).card ≤ 3 * (Q \ S).card := by
   classical
-  let R : Finset WeakCensus11.Face := Q \ S
-  have hsub : neededEdgesFinset B S ⊆ R.biUnion WeakCensus11.faceEdgeSet := by
+  let R : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face := Q \ S
+  have hsub : neededEdgesFinset B S ⊆ R.biUnion DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet := by
     intro e he
     have he' : e ∈ edgeUniverse.toList.toFinset.filter
-        (fun e => Needed11 (WeakCensus11.boundaryEdges B) S e) := by
+        (fun e => Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e) := by
       simpa [neededEdgesFinset] using he
-    have hneed : Needed11 (WeakCensus11.boundaryEdges B) S e := by
+    have hneed : Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e := by
       exact (Finset.mem_filter.mp he').2
     obtain ⟨f, hfQ, hfS, hfe⟩ := required_extension11 hSQ hb hi hneed
     exact Finset.mem_biUnion.mpr ⟨f, Finset.mem_sdiff.mpr ⟨hfQ, hfS⟩, hfe⟩
   have hcard := Finset.card_le_card hsub
-  have hunion := Finset.card_biUnion_le_card_mul R WeakCensus11.faceEdgeSet 3
+  have hunion := Finset.card_biUnion_le_card_mul R DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet 3
     (fun f hf => faceEdgeSet_card_le_three f)
   exact hcard.trans (by simpa [R, Nat.mul_comm] using hunion)
 
-def edgeAt (i : ℕ) : WeakCensus11.Edge :=
+def edgeAt (i : ℕ) : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge :=
   (edgeUniverse[i]?).getD (0, 0)
 
 theorem edgeAt_get (i : ℕ) (e : Edge) (he : edgeUniverse[i]? = some e) :
@@ -1018,7 +1020,7 @@ theorem edgeAt_injective {i j : ℕ}
     simp [edgeAt, hj]
   exact hgi.trans ((congrArg some hij).trans hgj.symm)
 
-def frontierEdgeSet (s : MaskState) : Finset WeakCensus11.Edge :=
+def frontierEdgeSet (s : MaskState) : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Edge :=
   (bitIndices s.frontier 55).toFinset.image edgeAt
 
 theorem frontierEdgeSet_card (s : MaskState) :
@@ -1045,7 +1047,7 @@ theorem frontierEdgeSet_card (s : MaskState) :
   rfl
 
 theorem frontierEdgeSet_subset_needed
-    {B : ℕ} {S : Finset WeakCensus11.Face} (s : MaskState)
+    {B : ℕ} {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hfrontier : frontierNeeded11 B S s) :
     frontierEdgeSet s ⊆ neededEdgesFinset B S := by
   classical
@@ -1063,7 +1065,7 @@ theorem frontierEdgeSet_subset_needed
     simpa [Array.toArray_toList] using he'
   have hmem : e' ∈ edgeUniverse.toList := listGet?_mem _ _ _ hlist
   have hneed' : e' ∈ edgeUniverse.toList.filter
-      (fun e => decide (Needed11 (WeakCensus11.boundaryEdges B) S e)) :=
+      (fun e => decide (Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e)) :=
     List.mem_filter.mpr ⟨hmem, decide_eq_true hneed⟩
   have hfin : e' ∈ neededEdgesFinset B S := by
     simpa [neededEdgesFinset] using hneed'
@@ -1071,8 +1073,8 @@ theorem frontierEdgeSet_subset_needed
   simpa [heq] using hfin
 
 theorem frontier_card_le_three_remaining
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {B : ℕ} {S : Finset WeakCensus11.Face} (s : MaskState)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {B : ℕ} {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hB : B = input.data.boundaryCount)
     (hfrontier : frontierNeeded11 B S s)
     (hSQ : S ⊆ input.data.faces.toFinset) :
@@ -1171,13 +1173,13 @@ theorem lexFaceLE_trans (a b c : Face) :
         · exact Or.inr ⟨by omega, by omega⟩
 
 theorem weak_faces_sorted
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     input.data.faces.Pairwise (fun a b => compareFace a b ≠ .gt) := by
   rw [input.faces_canonical]
-  unfold WeakCensus11.canonicalFaces
+  unfold DiskCovering.N11.Lower.Classification.WeakCensus11.canonicalFaces
   have htrans : ∀ (a b c : Face),
-      WeakCensus11.faceLE a b = true → WeakCensus11.faceLE b c = true →
-      WeakCensus11.faceLE a c = true := by
+      DiskCovering.N11.Lower.Classification.WeakCensus11.faceLE a b = true → DiskCovering.N11.Lower.Classification.WeakCensus11.faceLE b c = true →
+      DiskCovering.N11.Lower.Classification.WeakCensus11.faceLE a c = true := by
     intro a b c hab hbc
     have hab' : compareFace a b ≠ .gt := by
       exact of_decide_eq_true hab
@@ -1188,28 +1190,28 @@ theorem weak_faces_sorted
       ((compareFace_le_iff_lex b c).mp hbc')
     exact decide_eq_true ((compareFace_le_iff_lex a c).mpr hac)
   have htotal : ∀ (a b : Face),
-      (WeakCensus11.faceLE a b || WeakCensus11.faceLE b a) = true := by
+      (DiskCovering.N11.Lower.Classification.WeakCensus11.faceLE a b || DiskCovering.N11.Lower.Classification.WeakCensus11.faceLE b a) = true := by
     intro a b
-    simp only [WeakCensus11.faceLE, Bool.or_eq_true]
+    simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.faceLE, Bool.or_eq_true]
     rcases compareFace_le_total a b with h | h
     · exact Or.inl (decide_eq_true h)
     · exact Or.inr (decide_eq_true h)
   have hs := List.pairwise_mergeSort htrans htotal
     (input.data.faces.map
-      (fun f => WeakCensus11.orderedFace f.1 f.2.1 f.2.2))
+      (fun f => DiskCovering.N11.Lower.Classification.WeakCensus11.orderedFace f.1 f.2.1 f.2.2))
   exact hs.imp (by
     intro a b h
     exact of_decide_eq_true h)
 
 theorem weak_universeFilter_eq
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     universeFilter input.data.faces = input.data.faces := by
   exact universeFilter_eq_of_sorted input.data.faces
     (weak_faces_subset_universe input) input.faces_nodup
     (weak_faces_sorted input)
 
 theorem weak_faceMask_decode
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     decodeFaces (faceMaskOfList input.data.faces) = input.data.faces := by
   rw [decodeFaces_eq_decodeFacesList, decodeFacesList_faceMaskOfList,
     weak_universeFilter_eq]
@@ -1506,15 +1508,15 @@ theorem chooseAux_pred
           (fun e' he' => hall e' (by simp [he']))
 
 theorem currentMask_has_extension11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {B : ℕ} {S : Finset WeakCensus11.Face} (s : MaskState)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {B : ℕ} {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hB : B = input.data.boundaryCount)
     (hSQ : S ⊆ input.data.faces.toFinset)
     (havailable : ∀ g ∈ input.data.faces.toFinset, g ∉ S →
       faceIndex g ∈ bitIndices s.available faceUniverse.size)
     {i : ℕ} {e : Edge} (hi : i < edgeUniverse.size)
     (he : edgeUniverse[i]? = some e)
-    (hneed : Needed11 (WeakCensus11.boundaryEdges B) S e) :
+    (hneed : Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B) S e) :
     ∃ j, j ∈ bitIndices
         (Nat.land s.available ((edgeFaceMasks[i]?).getD 0)) 165 ∧
       ∃ f ∈ input.data.faces.toFinset, f ∉ S ∧ j = faceIndex f := by
@@ -1523,13 +1525,13 @@ theorem currentMask_has_extension11
     input.boundary_counts input.other_counts hneed
   have hfList : f ∈ input.data.faces := by simpa using hfQ
   have hfUniverse := weak_faces_subset_universe input f hfList
-  have hfaces : Classification.faceEdges f = WeakCensus11.faceEdges f := by
-    simp [Classification.faceEdges, WeakCensus11.faceEdges,
-      Classification.canonEdge, WeakCensus11.canonEdge]
+  have hfaces : DiskCovering.N11.Lower.Classification.faceEdges f = DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges f := by
+    simp [DiskCovering.N11.Lower.Classification.faceEdges, DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges,
+      DiskCovering.N11.Lower.Classification.canonEdge, DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge]
   have hfaceMask : faceIndex f ∈ bitIndices
       ((edgeFaceMasks[i]?).getD 0) 165 := by
     exact faceIndex_mem_edgeFaceMask ⟨i, hi⟩ e he f hfUniverse
-      (by simpa [WeakCensus11.faceEdgeSet, hfaces] using hef)
+      (by simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet, hfaces] using hef)
   have havail := havailable f hfQ hfS
   refine ⟨faceIndex f, ?_, f, hfQ, hfS, rfl⟩
   exact (mem_bitIndices_land _ _ _ _).2 ⟨havail, hfaceMask⟩
@@ -1549,8 +1551,8 @@ theorem bitIndices_nonempty_of_ne_zero_lt
   exact List.mem_filter.mpr ⟨List.mem_range.mpr hlt, hi⟩
 
 theorem candidates_progress11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {B : ℕ} {S : Finset WeakCensus11.Face} (s : MaskState)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {B : ℕ} {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hB : B = input.data.boundaryCount)
     (hfrontier : frontierNeeded11 B S s)
     (hfrontierBound : s.frontier < 2 ^ 55)
@@ -1583,17 +1585,17 @@ theorem candidates_progress11
   exact ⟨j, by simpa [candidates] using hj, hP⟩
 
 theorem frontierNeeded11_advance
-    {B : ℕ} {S Q : Finset WeakCensus11.Face}
-    (s : MaskState) (f : WeakCensus11.Face) (chosen : ℕ)
+    {B : ℕ} {S Q : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face}
+    (s : MaskState) (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) (chosen : ℕ)
     (hfrontier : frontierNeeded11 B S s)
     (hchosen : chosen = faceIndex f)
     (hfmem : f ∈ faceUniverse.toList)
     (hSQ : S ⊆ Q) (hfQ : f ∈ Q) (hfS : f ∉ S)
-    (hb : ∀ e ∈ WeakCensus11.boundaryEdges B,
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 1)
-    (hi : ∀ e, e ∉ WeakCensus11.boundaryEdges B →
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 0 ∨
-      WeakCensus11.countAt WeakCensus11.faceEdgeSet Q e = 2) :
+    (hb : ∀ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B,
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 1)
+    (hi : ∀ e, e ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges B →
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 0 ∨
+      DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet Q e = 2) :
     frontierNeeded11 B (insert f S) (advance s chosen) := by
   subst chosen
   intro i hilt
@@ -1609,11 +1611,11 @@ theorem frontierNeeded11_advance
   have hget : edgeUniverse[i]? ≠ none := by
     simp [hilt]
   obtain ⟨e, he⟩ := Option.ne_none_iff_exists'.mp hget
-  have hfaces : Classification.faceEdges f = WeakCensus11.faceEdges f := by
-    simp [Classification.faceEdges, WeakCensus11.faceEdges,
-      Classification.canonEdge, WeakCensus11.canonEdge]
+  have hfaces : DiskCovering.N11.Lower.Classification.faceEdges f = DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges f := by
+    simp [DiskCovering.N11.Lower.Classification.faceEdges, DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges,
+      DiskCovering.N11.Lower.Classification.canonEdge, DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge]
   have hface : i ∈ bitIndices ((faceEdgeMasks[faceIndex f]?).getD 0)
-        edgeUniverse.size ↔ e ∈ WeakCensus11.faceEdges f := by
+        edgeUniverse.size ↔ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges f := by
     have hspec := bitIndices_faceEdgeMasks_spec
       ⟨faceIndex f, faceIndex_lt_size f hfmem⟩ f
       (faceUniverse_get?_faceIndex f hfmem)
@@ -1623,18 +1625,18 @@ theorem frontierNeeded11_advance
     have heq : edgeUniverse[i]'hmem = e := by
       simpa using (getElem?_eq_some_iff.mp he).choose_spec
     simpa [List.mem_filter, hmem, he, heq, decide_eq_true_eq] using
-      (show e ∈ Classification.faceEdges f ↔ e ∈ WeakCensus11.faceEdges f from by
+      (show e ∈ DiskCovering.N11.Lower.Classification.faceEdges f ↔ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges f from by
         rw [hfaces])
   have hneeded := needed_insert11 (e := e) hSQ hfQ hfS hb hi
   have hface' : i ∈ bitIndices ((faceEdgeMasks[faceIndex f]?).getD 0)
-        edgeUniverse.size ↔ e ∈ WeakCensus11.faceEdgeSet f := by
+        edgeUniverse.size ↔ e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f := by
     rw [hface]
-    simp [WeakCensus11.faceEdgeSet]
+    simp [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet]
   simpa [he, hface'] using hneeded.symm
 
 theorem candidates_progress_frontier11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {B : ℕ} {S : Finset WeakCensus11.Face} (s : MaskState)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {B : ℕ} {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hB : B = input.data.boundaryCount)
     (hfrontier : frontierNeeded11 B S s)
     (hfrontierBound : s.frontier < 2 ^ 55)
@@ -1660,7 +1662,7 @@ theorem initialState_frontier_lt (B : ℕ)
   rcases hB with rfl | rfl <;> native_decide
 
 theorem initial_available_targets11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     ∀ g ∈ input.data.faces.toFinset,
       g ∉ selectedTargetFaces input (initialState input.data.boundaryCount) →
       faceIndex g ∈ bitIndices (initialState input.data.boundaryCount).available
@@ -1671,18 +1673,18 @@ theorem initial_available_targets11 {ρ : ℝ}
     (weak_faces_subset_universe input g hgl)
 
 theorem weak_realization_transport_candidate {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    (hdata : input.data = ResidualGeometry.candidateCase) :
-    ∃ (θ : ResidualGeometry.Angle) (z : ℕ → Point),
-      ResidualGeometry.Realization ResidualGeometry.candidateCase θ z ρ := by
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    (hdata : input.data = Residual.ResidualGeometry.candidateCase) :
+    ∃ (θ : Residual.ResidualGeometry.Angle) (z : ℕ → Point),
+      Residual.ResidualGeometry.Realization Residual.ResidualGeometry.candidateCase θ z ρ := by
   refine ⟨input.angles, input.nodePoint, ?_⟩
   simpa [hdata] using input.realization
 
 theorem weak_realization_transport_actual {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (k : Fin 54)
-    (hdata : input.data = ResidualGeometry.actualCases k) :
-    ∃ (θ : ResidualGeometry.Angle) (z : ℕ → Point),
-      ResidualGeometry.Realization (ResidualGeometry.actualCases k) θ z ρ := by
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (k : Fin 54)
+    (hdata : input.data = Residual.ResidualGeometry.actualCases k) :
+    ∃ (θ : Residual.ResidualGeometry.Angle) (z : ℕ → Point),
+      Residual.ResidualGeometry.Realization (Residual.ResidualGeometry.actualCases k) θ z ρ := by
   refine ⟨input.angles, input.nodePoint, ?_⟩
   simpa [hdata] using input.realization
 
@@ -1742,9 +1744,9 @@ theorem closedEdgeMask_mem (s : MaskState) (f e : ℕ) :
   exact mem_bitIndices_land _ _ _ _
 
 theorem remaining_face_not_forbidden11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {B : ℕ} {S : Finset WeakCensus11.Face} (s : MaskState)
-    (f g : WeakCensus11.Face) (hB : B = input.data.boundaryCount)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {B : ℕ} {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
+    (f g : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) (hB : B = input.data.boundaryCount)
     (hfrontier : frontierNeeded11 B S s)
     (hSQ : S ⊆ input.data.faces.toFinset)
     (hfQ : f ∈ input.data.faces.toFinset) (hfS : f ∉ S)
@@ -1768,33 +1770,33 @@ theorem remaining_face_not_forbidden11
   have hfaceG' : faceIndex g ∈ bitIndices
       ((edgeFaceMasks[i]?).getD 0) faceUniverse.size := by
     simpa [faceUniverse_size] using hfaceG
-  have hincG : e ∈ Classification.faceEdges g :=
+  have hincG : e ∈ DiskCovering.N11.Lower.Classification.faceEdges g :=
     (faceIndex_mem_edgeFaceMask_iff ⟨i, hiSize⟩ e he g hgU).mp hfaceG'
   have hfaceF' : i ∈ bitIndices
       ((faceEdgeMasks[faceIndex f]?).getD 0) edgeUniverse.size := by
     simpa [edgeUniverse_size] using hclosed.2
-  have hincF : e ∈ Classification.faceEdges f :=
+  have hincF : e ∈ DiskCovering.N11.Lower.Classification.faceEdges f :=
     (edge_mem_faceEdgeMask_iff ⟨faceIndex f, faceIndex_lt_size f hfU⟩ f
       (faceUniverse_get?_faceIndex f hfU) ⟨i, hiSize⟩ e he).mp hfaceF'
-  have hfaces : Classification.faceEdges f = WeakCensus11.faceEdges f := by
-    simp [Classification.faceEdges, WeakCensus11.faceEdges,
-      Classification.canonEdge, WeakCensus11.canonEdge]
-  have hfacesG : Classification.faceEdges g = WeakCensus11.faceEdges g := by
-    simp [Classification.faceEdges, WeakCensus11.faceEdges,
-      Classification.canonEdge, WeakCensus11.canonEdge]
-  have hincF' : e ∈ WeakCensus11.faceEdgeSet f := by
-    simpa [WeakCensus11.faceEdgeSet, hfaces] using hincF
-  have hincG' : e ∈ WeakCensus11.faceEdgeSet g := by
-    simpa [WeakCensus11.faceEdgeSet, hfacesG] using hincG
-  have hfIncQ : f ∈ WeakCensus11.incident WeakCensus11.faceEdgeSet
+  have hfaces : DiskCovering.N11.Lower.Classification.faceEdges f = DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges f := by
+    simp [DiskCovering.N11.Lower.Classification.faceEdges, DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges,
+      DiskCovering.N11.Lower.Classification.canonEdge, DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge]
+  have hfacesG : DiskCovering.N11.Lower.Classification.faceEdges g = DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges g := by
+    simp [DiskCovering.N11.Lower.Classification.faceEdges, DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges,
+      DiskCovering.N11.Lower.Classification.canonEdge, DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge]
+  have hincF' : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f := by
+    simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet, hfaces] using hincF
+  have hincG' : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet g := by
+    simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet, hfacesG] using hincG
+  have hfIncQ : f ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
       input.data.faces.toFinset e := Finset.mem_filter.mpr ⟨hfQ, hincF'⟩
-  have hgIncQ : g ∈ WeakCensus11.incident WeakCensus11.faceEdgeSet
+  have hgIncQ : g ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
       input.data.faces.toFinset e := Finset.mem_filter.mpr ⟨hgQ, hincG'⟩
-  by_cases heb : e ∈ WeakCensus11.boundaryEdges input.data.boundaryCount
+  by_cases heb : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges input.data.boundaryCount
   · have hq := input.boundary_counts e heb
-    simp only [WeakCensus11.countAt] at hq
-    have hsub : insert f (insert g (∅ : Finset WeakCensus11.Face)) ⊆
-        WeakCensus11.incident WeakCensus11.faceEdgeSet
+    simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] at hq
+    have hsub : insert f (insert g (∅ : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face)) ⊆
+        DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
           input.data.faces.toFinset e := by
       intro x hx
       rcases Finset.mem_insert.mp hx with rfl | hx
@@ -1805,14 +1807,14 @@ theorem remaining_face_not_forbidden11
           exact hfalse.elim
     have hcard := Finset.card_le_card hsub
     have hfg : f ≠ g := Ne.symm hgf
-    have hcardfg : (insert f (insert g (∅ : Finset WeakCensus11.Face))).card = 2 := by
+    have hcardfg : (insert f (insert g (∅ : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face))).card = 2 := by
       simp [hfg]
     rw [hcardfg] at hcard
     omega
   · have hq := input.other_counts e heb
     rcases hq with hzero | htwo
-    · have hsub : insert f (insert g (∅ : Finset WeakCensus11.Face)) ⊆
-          WeakCensus11.incident WeakCensus11.faceEdgeSet
+    · have hsub : insert f (insert g (∅ : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face)) ⊆
+          DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
             input.data.faces.toFinset e := by
         intro x hx
         rcases Finset.mem_insert.mp hx with rfl | hx
@@ -1823,18 +1825,18 @@ theorem remaining_face_not_forbidden11
             exact hfalse.elim
       have hcard := Finset.card_le_card hsub
       have hfg : f ≠ g := Ne.symm hgf
-      have hcardfg : (insert f (insert g (∅ : Finset WeakCensus11.Face))).card = 2 := by
+      have hcardfg : (insert f (insert g (∅ : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face))).card = 2 := by
         simp [hfg]
       rw [hcardfg] at hcard
-      simp only [WeakCensus11.countAt] at hzero
+      simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] at hzero
       omega
-    · have hcs : WeakCensus11.countAt WeakCensus11.faceEdgeSet S e = 1 := by
+    · have hcs : DiskCovering.N11.Lower.Classification.WeakCensus11.countAt DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e = 1 := by
         rcases hneed with hneed | hneed
         · exact False.elim (heb hneed.1)
         · exact hneed.2
       have hsub : insert f (insert g
-          (WeakCensus11.incident WeakCensus11.faceEdgeSet S e)) ⊆
-          WeakCensus11.incident WeakCensus11.faceEdgeSet
+          (DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e)) ⊆
+          DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet
             input.data.faces.toFinset e := by
         intro x hx
         rcases Finset.mem_insert.mp hx with rfl | hx
@@ -1842,35 +1844,35 @@ theorem remaining_face_not_forbidden11
         · rcases Finset.mem_insert.mp hx with rfl | hx
           · exact hgIncQ
           · exact incident_mono11 hSQ e hx
-      have hfnot : f ∉ WeakCensus11.incident WeakCensus11.faceEdgeSet S e := by
+      have hfnot : f ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e := by
         intro h
         exact hfS (Finset.mem_filter.mp h).1
-      have hgnot : g ∉ WeakCensus11.incident WeakCensus11.faceEdgeSet S e := by
+      have hgnot : g ∉ DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e := by
         intro h
         exact hgS (Finset.mem_filter.mp h).1
       have hcard := Finset.card_le_card hsub
       have hgnot' : g ∉ insert f
-          (WeakCensus11.incident WeakCensus11.faceEdgeSet S e) := by
+          (DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e) := by
         simp [hgf, hgnot]
       have hfnot' : f ∉ insert g
-          (WeakCensus11.incident WeakCensus11.faceEdgeSet S e) := by
+          (DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e) := by
         intro h
         rcases Finset.mem_insert.mp h with hfg | hS
         · exact (Ne.symm hgf) hfg
         · exact hfnot hS
       have hcard3 : (insert f (insert g
-          (WeakCensus11.incident WeakCensus11.faceEdgeSet S e))).card = 3 := by
+          (DiskCovering.N11.Lower.Classification.WeakCensus11.incident DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet S e))).card = 3 := by
         rw [Finset.card_insert_of_notMem hfnot']
         rw [Finset.card_insert_of_notMem hgnot]
-        simpa [WeakCensus11.countAt] using hcs
+        simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] using hcs
       rw [hcard3] at hcard
-      simp only [WeakCensus11.countAt] at htwo
+      simp only [DiskCovering.N11.Lower.Classification.WeakCensus11.countAt] at htwo
       omega
 
 theorem remaining_face_available_advance11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {B : ℕ} {S : Finset WeakCensus11.Face} (s : MaskState)
-    (f : WeakCensus11.Face) (hB : B = input.data.boundaryCount)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {B : ℕ} {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
+    (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face) (hB : B = input.data.boundaryCount)
     (hfrontier : frontierNeeded11 B S s)
     (hSQ : S ⊆ input.data.faces.toFinset)
     (hfQ : f ∈ input.data.faces.toFinset) (hfS : f ∉ S)
@@ -1979,7 +1981,7 @@ theorem faceIndex_injective {f g : Face}
   exact Option.some.inj (hgetf.symm.trans (hidx ▸ hgetg))
 
 theorem selectedTargetFaces_advance_eq_insert {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
     (f : Face) (hf : f ∈ input.data.faces)
     (hnot : f ∉ selectedTargetFaces input s) :
     selectedTargetFaces input (advance s (faceIndex f)) =
@@ -2012,12 +2014,12 @@ theorem selectedTargetFaces_advance_eq_insert {ρ : ℝ}
     simp [selectedTargetFaces, selectedFacesByMask, hgl, hgf]
 
 theorem vertices_cover_advance11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
-    (S : Finset WeakCensus11.Face) (f : WeakCensus11.Face)
-    (hcover : ∀ g ∈ S, ∀ v ∈ WeakCensus11.faceVertices g,
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face) (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
+    (hcover : ∀ g ∈ S, ∀ v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices g,
       v ∈ bitIndices s.vertices 11)
     (hfQ : f ∈ input.data.faces.toFinset) (_hfS : f ∉ S) :
-    ∀ g ∈ insert f S, ∀ v ∈ WeakCensus11.faceVertices g,
+    ∀ g ∈ insert f S, ∀ v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices g,
       v ∈ bitIndices (advance s (faceIndex f)).vertices 11 := by
   intro g hg v hvg
   have hfList : f ∈ input.data.faces := by simpa using hfQ
@@ -2035,8 +2037,8 @@ theorem vertices_cover_advance11 {ρ : ℝ}
         (faceUniverse_get?_faceIndex f hfU)
         (lt_trans hfvalid.1 (lt_trans hfvalid.2.1 hfvalid.2.2))
         (lt_trans hfvalid.2.1 hfvalid.2.2) hfvalid.2.2 hfvalid.1 hfvalid.2.1]
-      have hvgf : v ∈ WeakCensus11.faceVertices f := by simpa [hgf] using hvg
-      simpa [WeakCensus11.faceVertices, Classification.faceVertices] using hvgf
+      have hvgf : v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices f := by simpa [hgf] using hvg
+      simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices, DiskCovering.N11.Lower.Classification.faceVertices] using hvgf
     exact hstep.mpr (Or.inr hfmask)
   · exact hstep.mpr (Or.inl (hcover g hgS v hvg))
 
@@ -2054,16 +2056,16 @@ theorem missingVertexIndices_nodup (s : MaskState) :
   exact (List.nodup_range.filter _)
 
 theorem missingVertexIndices_card_le_remaining11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
-    (Q S : Finset WeakCensus11.Face)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (Q S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (_hSQ : S ⊆ Q) (hQ : Q = input.data.faces.toFinset)
-    (hcover : ∀ g ∈ S, ∀ v ∈ WeakCensus11.faceVertices g,
+    (hcover : ∀ g ∈ S, ∀ v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices g,
       v ∈ bitIndices s.vertices 11) :
     (missingVertexIndices s).length ≤ 3 * (Q \ S).card := by
   classical
-  let R : Finset WeakCensus11.Face := Q \ S
-  let V : WeakCensus11.Face → Finset ℕ :=
-    fun f => (WeakCensus11.faceVertices f).toFinset
+  let R : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face := Q \ S
+  let V : DiskCovering.N11.Lower.Classification.WeakCensus11.Face → Finset ℕ :=
+    fun f => (DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices f).toFinset
   have hsub : (missingVertexIndices s).toFinset ⊆ R.biUnion V := by
     intro v hv
     have hvlist : v ∈ missingVertexIndices s := by simpa using hv
@@ -2083,11 +2085,11 @@ theorem missingVertexIndices_card_le_remaining11 {ρ : ℝ}
     have hfR : f ∈ R := by
       exact Finset.mem_sdiff.mpr ⟨by simpa [hQ] using hfQ, hfS⟩
     exact Finset.mem_biUnion.mpr ⟨f, hfR,
-      by simpa [V, WeakCensus11.faceVertices] using hvface⟩
+      by simpa [V, DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices] using hvface⟩
   have hcard := Finset.card_le_card hsub
   have hVcard : ∀ f, (V f).card ≤ 3 := by
     intro f
-    exact (List.toFinset_card_le _).trans (by simp [WeakCensus11.faceVertices])
+    exact (List.toFinset_card_le _).trans (by simp [DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices])
   have hunion := Finset.card_biUnion_le_card_mul R V 3 (by
     intro f hf
     exact hVcard f)
@@ -2098,10 +2100,10 @@ theorem missingVertexIndices_card_le_remaining11 {ρ : ℝ}
   exact hcard.trans (by simpa [R, Nat.mul_comm] using hunion)
 
 theorem vertices_budget11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
-    (Q S : Finset WeakCensus11.Face)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (Q S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (hSQ : S ⊆ Q) (hQ : Q = input.data.faces.toFinset)
-    (hcover : ∀ g ∈ S, ∀ v ∈ WeakCensus11.faceVertices g,
+    (hcover : ∀ g ∈ S, ∀ v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices g,
       v ∈ bitIndices s.vertices 11) :
     11 - popCount s.vertices 11 ≤ 3 * (Q \ S).card := by
   have hpart := missingVertexIndices_partition s
@@ -2109,7 +2111,7 @@ theorem vertices_budget11 {ρ : ℝ}
   omega
 
 theorem remainingTargetFaces_advance_subset {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
     (chosen : ℕ) :
     remainingTargetFaces input (advance s chosen) ⊆
       remainingTargetFaces input s := by
@@ -2140,39 +2142,39 @@ theorem mem_decodeFaces_lor_oneBit' (m f : ℕ) (g : Face)
     · exact ⟨f, Or.inr ⟨rfl, hf⟩, hget⟩
 
 theorem edgeUniverse_mem_of_faceEdge11
-    (f : WeakCensus11.Face)
+    (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (hvalid : f.1 < f.2.1 ∧ f.2.1 < f.2.2 ∧ f.2.2 < 11)
-    {e : WeakCensus11.Edge} (he : e ∈ WeakCensus11.faceEdgeSet f) :
+    {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge} (he : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) :
     e ∈ edgeUniverse.toList := by
-  have heList : e ∈ WeakCensus11.faceEdges f := by
-    simpa [WeakCensus11.faceEdgeSet] using he
-  have he' : e = WeakCensus11.canonEdge f.1 f.2.1 ∨
-      e = WeakCensus11.canonEdge f.1 f.2.2 ∨
-      e = WeakCensus11.canonEdge f.2.1 f.2.2 := by
-    simpa [WeakCensus11.faceEdges] using heList
+  have heList : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges f := by
+    simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet] using he
+  have he' : e = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge f.1 f.2.1 ∨
+      e = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge f.1 f.2.2 ∨
+      e = DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge f.2.1 f.2.2 := by
+    simpa [DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdges] using heList
   rcases he' with he' | he' | he'
   · have h := edgeUniverse_mem_of_valid (f.1, f.2.1)
       (lt_trans hvalid.1 (lt_trans hvalid.2.1 hvalid.2.2))
       (lt_trans hvalid.2.1 hvalid.2.2) hvalid.1
-    simpa [he', WeakCensus11.canonEdge, hvalid.1.le] using h
+    simpa [he', DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, hvalid.1.le] using h
   · have h := edgeUniverse_mem_of_valid (f.1, f.2.2)
       (lt_trans hvalid.1 (lt_trans hvalid.2.1 hvalid.2.2))
       hvalid.2.2 (lt_trans hvalid.1 hvalid.2.1)
-    simpa [he', WeakCensus11.canonEdge,
+    simpa [he', DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge,
       (lt_trans hvalid.1 hvalid.2.1).le] using h
   · have h := edgeUniverse_mem_of_valid (f.2.1, f.2.2)
       (lt_trans hvalid.2.1 hvalid.2.2) hvalid.2.2 hvalid.2.1
-    simpa [he', WeakCensus11.canonEdge, hvalid.2.1.le] using h
+    simpa [he', DiskCovering.N11.Lower.Classification.WeakCensus11.canonEdge, hvalid.2.1.le] using h
 
 theorem frontier_zero_not_needed_on_face11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {S : Finset WeakCensus11.Face} (s : MaskState)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hfrontier : frontierNeeded11 input.data.boundaryCount S s)
     (hzero : s.frontier = 0)
-    {f : WeakCensus11.Face} {e : WeakCensus11.Edge}
+    {f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face} {e : DiskCovering.N11.Lower.Classification.WeakCensus11.Edge}
     (hfQ : f ∈ input.data.faces.toFinset)
-    (hef : e ∈ WeakCensus11.faceEdgeSet f) :
-    ¬ Needed11 (WeakCensus11.boundaryEdges input.data.boundaryCount) S e := by
+    (hef : e ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceEdgeSet f) :
+    ¬ Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges input.data.boundaryCount) S e := by
   have hfList : f ∈ input.data.faces := by simpa using hfQ
   have hfvalid := input.faces_valid f hfList
   have heU := edgeUniverse_mem_of_faceEdge11 f hfvalid hef
@@ -2186,20 +2188,20 @@ theorem frontier_zero_not_needed_on_face11
   exact hfalse.elim
 
 theorem frontier_zero_not_needed11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {S : Finset WeakCensus11.Face} (s : MaskState)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hfrontier : frontierNeeded11 input.data.boundaryCount S s)
     (hzero : s.frontier = 0)
     (hSQ : S ⊆ input.data.faces.toFinset) :
-    ∀ e, ¬ Needed11 (WeakCensus11.boundaryEdges input.data.boundaryCount) S e := by
+    ∀ e, ¬ Needed11 (DiskCovering.N11.Lower.Classification.WeakCensus11.boundaryEdges input.data.boundaryCount) S e := by
   intro e hneed
   obtain ⟨f, hfQ, _, hef⟩ := required_extension11 hSQ
     input.boundary_counts input.other_counts hneed
   exact frontier_zero_not_needed_on_face11 input s hfrontier hzero hfQ hef hneed
 
 theorem selected_eq_of_frontier_zero11
-    {ρ : ℝ} (input : WeakCensus11.WeakCensusRodInput11 ρ)
-    {S : Finset WeakCensus11.Face} (s : MaskState)
+    {ρ : ℝ} (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
+    {S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face} (s : MaskState)
     (hfrontier : frontierNeeded11 input.data.boundaryCount S s)
     (hzero : s.frontier = 0)
     (hSQ : S ⊆ input.data.faces.toFinset) :
@@ -2209,7 +2211,7 @@ theorem selected_eq_of_frontier_zero11
     (frontier_zero_not_needed11 input s hfrontier hzero hSQ)
 
 structure Compatible11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     (fuel : ℕ) (s : MaskState) : Prop where
   selected_subset : selectedTargetFaces input s ⊆ input.data.faces.toFinset
   selected_lt : s.selected < 2 ^ 165
@@ -2223,13 +2225,13 @@ structure Compatible11 {ρ : ℝ}
   frontier_bound : popCount s.frontier 55 ≤ 3 * fuel
   vertices_bound : 11 - popCount s.vertices 11 ≤ 3 * fuel
   vertex_cover : ∀ g ∈ selectedTargetFaces input s,
-    ∀ v ∈ WeakCensus11.faceVertices g,
+    ∀ v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices g,
       v ∈ bitIndices s.vertices 11
   vertices_lt : s.vertices < 2 ^ 11
   frontier_lt : s.frontier < 2 ^ 55
 
 theorem initial_compatible11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) :
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) :
     Compatible11 input
       (if input.data.boundaryCount = 9 then 11 else 10)
       (initialState input.data.boundaryCount) := by
@@ -2241,7 +2243,7 @@ theorem initial_compatible11 {ρ : ℝ}
   have hsel : selectedTargetFaces input
       (initialState input.data.boundaryCount) = ∅ :=
     initial_selectedTargetFaces_empty input input.data.boundaryCount
-  have hSQ : (∅ : Finset WeakCensus11.Face) ⊆
+  have hSQ : (∅ : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face) ⊆
       input.data.faces.toFinset := by simp
   have hremain := initial_remainingTargetFaces_card_le_fuel input
   have hfront := initial_frontierNeeded11 input.data.boundaryCount hfamily
@@ -2289,9 +2291,9 @@ theorem initial_compatible11 {ρ : ℝ}
     exact hfalse.elim
 
 theorem compatible_advance11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     {fuel : ℕ} {s : MaskState} (hc : Compatible11 input (fuel + 1) s)
-    (f : WeakCensus11.Face)
+    (f : DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (hfQ : f ∈ input.data.faces.toFinset)
     (hfS : f ∉ selectedTargetFaces input s) :
     Compatible11 input fuel (advance s (faceIndex f)) := by
@@ -2390,10 +2392,10 @@ theorem compatible_advance11 {ρ : ℝ}
       (by simpa using (faceVertexMasks_lt_two_pow ⟨faceIndex f, hfidx⟩))
 
 theorem vertices_full_of_all_sites11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
-    (S : Finset WeakCensus11.Face)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ) (s : MaskState)
+    (S : Finset DiskCovering.N11.Lower.Classification.WeakCensus11.Face)
     (hQsubset : input.data.faces.toFinset ⊆ S)
-    (hcover : ∀ g ∈ S, ∀ v ∈ WeakCensus11.faceVertices g,
+    (hcover : ∀ g ∈ S, ∀ v ∈ DiskCovering.N11.Lower.Classification.WeakCensus11.faceVertices g,
       v ∈ bitIndices s.vertices 11)
     (hvertices_lt : s.vertices < 2 ^ 11) :
     s.vertices = 2 ^ 11 - 1 := by
@@ -2421,7 +2423,7 @@ theorem vertices_full_of_all_sites11 {ρ : ℝ}
     exact hfalse.trans hright.symm
 
 theorem compatible_progress11 {ρ : ℝ}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     {fuel : ℕ} {s : MaskState} (hc : Compatible11 input (fuel + 1) s)
     (hfrontierNe : s.frontier ≠ 0) :
     ∃ f, f ∈ bitIndices (candidates s) 165 ∧
@@ -2514,7 +2516,7 @@ theorem searchFuel_sound_budget
             ((List.all_eq_true.mp hall) f hf)
 
 theorem searchFuel_compatible11 {ρ : ℝ} {Goal : Prop}
-    (input : WeakCensus11.WeakCensusRodInput11 ρ)
+    (input : DiskCovering.N11.Lower.Classification.WeakCensus11.WeakCensusRodInput11 ρ)
     (accept : ℕ → Bool)
     (fuel : ℕ)
     (terminal_sound : ∀ fuel s, Compatible11 input fuel s →
@@ -2571,4 +2573,4 @@ theorem searchFuel_compatible11 {ρ : ℝ} {Goal : Prop}
 
 
 
-end DiskCovering.N11.Frontier11
+end DiskCovering.N11.Lower.Classification.Frontier11

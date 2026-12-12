@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreActualEarExit
 /-! The actual link at a guard contains exactly the two endpoints of its
 actual supported inner edge.  No bound on the number of ears is assumed. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -81,14 +82,14 @@ theorem TwoCoreSupportedCycle.inner_link_at_guard {ρ : ℝ} {s : TwoCoreInput �
   have hresult (a b : Fin 16)
       (hab : (a,b) ∈ xs.zip xs.tail) (ha : s.B ≤ a.val) (hb : s.B ≤ b.val)
       (hset : ({a,b} : Finset (Fin 16)) = {u,w}) : x = u ∨ x = w := by
-    obtain ⟨p,hp,hpa,hpb⟩ := DiskCovering.FinitePathInner.index_of_consecutive_pair xs a b hab
+    obtain ⟨p,hp,hpa,hpb⟩ := Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs a b hab
     have hsole : ∀ k (hk : k+1 < xs.length), s.B ≤ (xs[k]'(by omega)).val →
         s.B ≤ (xs[k+1]'hk).val → k = p := by
       intro k hk hka hkb
       let aa := xs[k]'(by omega)
       let bb := xs[k+1]'hk
       have hstep : (aa,bb) ∈ xs.zip xs.tail :=
-        DiskCovering.FinitePathInner.consecutive_pair_at_index xs k hk
+        Geometry.FiniteComplex.FinitePathInner.consecutive_pair_at_index xs k hk
       obtain ⟨_,_,_,hcurrent⟩ := twoCore_guard_inner_link_pair ρ s n hn c
         c.support_injective i v aa bb hv hguard hka hkb hstep
       have hedge : s(aa,bb) = s(a,b) := by
@@ -97,14 +98,14 @@ theorem TwoCoreSupportedCycle.inner_link_at_guard {ρ : ℝ} {s : TwoCoreInput �
       have hedge' : s(xs[k]'(by omega),xs[k+1]'hk) =
           s(xs[p]'(by omega),xs[p+1]'hp) := by
         simpa [aa,bb,hpa,hpb] using hedge
-      exact DiskCovering.FinitePathInner.unique_consecutive_unordered_pair xs
+      exact Geometry.FiniteComplex.FinitePathInner.unique_consecutive_unordered_pair xs
         (s.link_nodup v) k p hk hp hedge'
     have hp0 : s.B ≤ (xs[p]'(by omega)).val := by rw [hpa]; exact ha
     have hp1 : s.B ≤ (xs[p+1]'hp).val := by rw [hpb]; exact hb
     obtain ⟨q,hq⟩ := List.get_of_mem hmem
     have hqx : xs[q.val]'q.isLt = x := hq
     have hqinner : s.B ≤ (xs[q.val]'q.isLt).val := by rw [hqx]; exact hx
-    have hpos := DiskCovering.FinitePathInner.inner_vertices_of_unique_step xs
+    have hpos := Geometry.FiniteComplex.FinitePathInner.inner_vertices_of_unique_step xs
       (fun z => s.B ≤ z.val) p hp hfirst hlast hmid hp0 hp1 hsole q.val q.isLt hqinner
     rcases hpos with he | he
     · have : x = a := by
@@ -126,4 +127,4 @@ theorem TwoCoreSupportedCycle.inner_link_at_guard {ρ : ℝ} {s : TwoCoreInput �
   · exact hresult w u h hw hu (by ext z; simp [or_comm])
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

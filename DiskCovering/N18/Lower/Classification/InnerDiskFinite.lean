@@ -1,9 +1,9 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.FaceSorting
-meta import DiskCovering.N18.Lower.Classification.FaceSorting
 public import Mathlib.Data.Finset.Powerset
 meta import Mathlib.Data.Finset.Powerset
+meta import DiskCovering.N18.Lower.Classification.FaceSorting
 
 @[expose] public section
 
@@ -23,7 +23,7 @@ The five retained counts were independently checked over all triangle
 subsets by a small exact-integer Python calculation: 42,28,14,6,5.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 def trianglePool (n : Nat) : Finset (Finset Nat) := (Finset.range n).powersetCard 3
 
@@ -206,4 +206,4 @@ theorem dissection_of_small_inner_incidence {b : Branch} (hb : b ∈ branches)
     of_decide_eq_true (by simpa [hselected, hincidence] using hchecked)
   exact diskGenerate_sound hgenerated
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

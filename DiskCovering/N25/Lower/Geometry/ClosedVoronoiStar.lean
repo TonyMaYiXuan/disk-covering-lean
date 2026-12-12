@@ -19,9 +19,10 @@ only finite condition is that predecessor and successor are different.
 In the four-face application it is discharged once on `Fin 4`.
 -/
 
-namespace DiskCovering.ClosedVoronoiStar
+namespace DiskCovering.N25.Lower.Geometry.ClosedVoronoiStar
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiStarBudget
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped Classical BigOperators
 noncomputable section
 
@@ -151,7 +152,7 @@ theorem neighbor_card : Fintype.card (Neighbor c z) = Fintype.card K :=
 /-- The actual face cardinal is also recovered.  The double counting
 uses every original incident face and every original neighbour. -/
 theorem incident_face_card : Fintype.card (IncidentFace c z) = Fintype.card K := by
-  have hcount := VoronoiSpokeBudget.incident_neighbor_sum h hz (fun _ => (1 : ℝ))
+  have hcount := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiSpokeBudget.incident_neighbor_sum h hz (fun _ => (1 : ℝ))
   norm_num [Finset.sum_const] at hcount
   have hn := neighbor_card h hz v haway next hseparate face hface
   rw [hn] at hcount
@@ -162,14 +163,14 @@ theorem incident_face_card : Fintype.card (IncidentFace c z) = Fintype.card K :=
 /-- The complete complementary spoke budget, with the original centre,
 the original neighbour labels, and the physical chord lengths. -/
 theorem spoke_budget {U : ℝ} (hU : 0 < U) (hrU : r ≤ U) :
-    (∑ i : K, TriangleChordAngles.phase U (c z) (c (v i))) ≤
+    (∑ i : K, DiskCovering.Geometry.Basic.TriangleChordAngles.phase U (c z) (c (v i))) ≤
       ((Fintype.card K : ℝ) - 2) / 2 := by
   let e := neighborEquiv h hz v haway next hseparate face hface
-  have hsum : (∑ i : K, TriangleChordAngles.phase U (c z) (c (v i))) =
-      ∑ j : Neighbor c z, TriangleChordAngles.phase U (c z) (c j.val) := by
-    exact Equiv.sum_comp e (fun j => TriangleChordAngles.phase U (c z) (c j.val))
+  have hsum : (∑ i : K, DiskCovering.Geometry.Basic.TriangleChordAngles.phase U (c z) (c (v i))) =
+      ∑ j : Neighbor c z, DiskCovering.Geometry.Basic.TriangleChordAngles.phase U (c z) (c j.val) := by
+    exact Equiv.sum_comp e (fun j => DiskCovering.Geometry.Basic.TriangleChordAngles.phase U (c z) (c j.val))
   rw [hsum]
-  have hb := VoronoiPositiveStar.spoke_budget h hU hrU hz
+  have hb := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPositiveStar.spoke_budget h hU hrU hz
   rw [incident_face_card h hz v haway next hseparate face hface] at hb
   exact hb
 
@@ -188,11 +189,11 @@ theorem four_spoke_budget {n : ℕ} {c : Fin n → Point} {r U : ℝ}
     (face : Fin 4 → VoronoiFace c)
     (hface : ∀ i, (face i).val = {z, v i, v (finRotate 4 i)})
     (hU : 0 < U) (hrU : r ≤ U) :
-    (∑ i : Fin 4, TriangleChordAngles.phase U (c z) (c (v i))) ≤ 1 := by
+    (∑ i : Fin 4, DiskCovering.Geometry.Basic.TriangleChordAngles.phase U (c z) (c (v i))) ≤ 1 := by
   have hb := spoke_budget h hz v haway (finRotate 4)
     four_predecessor_ne_successor face hface hU hrU
   norm_num only [Fintype.card_fin] at hb
   exact hb
 
 end
-end DiskCovering.ClosedVoronoiStar
+end DiskCovering.N25.Lower.Geometry.ClosedVoronoiStar

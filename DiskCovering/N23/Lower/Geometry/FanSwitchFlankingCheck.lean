@@ -7,8 +7,8 @@ meta import DiskCovering.N23.Lower.Geometry.FanSwitchCommonData
 
 @[expose] public section
 
-namespace DiskCovering.N23.Geometry.FanSwitchFlankingCheck
-open FanSwitchFlankingData
+namespace DiskCovering.N23.Lower.Geometry.FanSwitchFlankingCheck
+open DiskCovering.N23.Lower.Geometry.FanSwitchFlankingData
 
 theorem band00_checked : band00Row.check = true := by
   native_decide
@@ -58,13 +58,13 @@ theorem row_checked (i : Fin 11) : (row i).check = true := by
   · exact (congrArg FanSwitchPriceCertificate.Flanking.check (show row (10 : Fin 11) = band10Row from rfl)).trans band10_checked
 
 theorem row_group (i : Fin 11) :
-    FanSwitchGroups.lower (group i) ≤ (row i).radius.lower ∧
-      (row i).weight = FanSwitchGroups.weight (group i) ∧
-      (row i).limit = FanSwitchGroups.limit (group i) := by
+    DiskCovering.N23.Lower.Geometry.FanSwitchGroups.lower (group i) ≤ (row i).radius.lower ∧
+      (row i).weight = DiskCovering.N23.Lower.Geometry.FanSwitchGroups.weight (group i) ∧
+      (row i).limit = DiskCovering.N23.Lower.Geometry.FanSwitchGroups.limit (group i) := by
   have h : ∀ j : Fin 11,
-      FanSwitchGroups.lower (group j) ≤ (row j).radius.lower ∧
-      (row j).weight = FanSwitchGroups.weight (group j) ∧
-      (row j).limit = FanSwitchGroups.limit (group j) := by decide +kernel
+      DiskCovering.N23.Lower.Geometry.FanSwitchGroups.lower (group j) ≤ (row j).radius.lower ∧
+      (row j).weight = DiskCovering.N23.Lower.Geometry.FanSwitchGroups.weight (group j) ∧
+      (row j).limit = DiskCovering.N23.Lower.Geometry.FanSwitchGroups.limit (group j) := by decide +kernel
   exact h i
 
-end DiskCovering.N23.Geometry.FanSwitchFlankingCheck
+end DiskCovering.N23.Lower.Geometry.FanSwitchFlankingCheck

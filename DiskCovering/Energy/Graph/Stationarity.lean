@@ -11,7 +11,9 @@ public import DiskCovering.Geometry.Basic.Rotation
 use ordinary derivatives of the two real coordinates, followed by discrete
 integration by parts.  In particular a vanishing expression in a separate
 polynomial model is not a stationarity assumption in this file. -/
-namespace DiskCovering.Stationarity
+namespace DiskCovering.Energy.Graph.Stationarity
+open DiskCovering.Energy.Harmonic (targetVarianceGap)
+open Geometry.Basic (Rotation cross dot vsmul vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -25,7 +27,7 @@ theorem dot_tangent (p f : Point) (s : ℝ) :
 theorem rotation_cross (q : Rotation) (p f : Point) :
     cross (q.apply p) (q.apply f) = cross p f := by
   calc
-    _ = (q.c^2+q.s^2)*cross p f := by dsimp [Rotation.apply,cross]; ring
+    _ = (q.c^2+q.s^2)*cross p f := by dsimp [Geometry.Basic.Rotation.apply,cross]; ring
     _ = _ := by rw [q.unit,one_mul]
 
 variable {E V : Type*} [Fintype E] [DecidableEq V]
@@ -71,7 +73,7 @@ theorem weightedForce_rotation (q : Rotation) (edges : E → V × V)
     (w : E → ℝ) (a : V → Point) (e : E) :
     weightedForce edges w (fun v => q.apply (a v)) e =
       q.apply (weightedForce edges w a e) := by
-  apply Prod.ext <;> dsimp [weightedForce,Rotation.apply,vsmul,vsub] <;> ring
+  apply Prod.ext <;> dsimp [weightedForce,Geometry.Basic.Rotation.apply,vsmul,vsub] <;> ring
 
 theorem weightedDivergence_rotation (q : Rotation) (edges : E → V × V)
     (w : E → ℝ) (a : V → Point) (v : V) :
@@ -88,15 +90,15 @@ theorem weightedDivergence_rotation (q : Rotation) (edges : E → V × V)
 omit [DecidableEq V] in
 theorem response_rotation {A : Type*} [Fintype A]
     (q : Rotation) (T : V → A → ℝ) (a : A → Point) (v : V) :
-    LinearResponse.realization T (fun j => q.apply (a j)) v =
-      q.apply (LinearResponse.realization T a v) := by
+    DiskCovering.Energy.Graph.LinearResponse.realization T (fun j => q.apply (a j)) v =
+      q.apply (DiskCovering.Energy.Graph.LinearResponse.realization T a v) := by
   apply Prod.ext
-  · dsimp [LinearResponse.realization,Rotation.apply]
+  · dsimp [DiskCovering.Energy.Graph.LinearResponse.realization,Geometry.Basic.Rotation.apply]
     rw [Finset.mul_sum,Finset.mul_sum,← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro j _
     ring
-  · dsimp [LinearResponse.realization,Rotation.apply]
+  · dsimp [DiskCovering.Energy.Graph.LinearResponse.realization,Geometry.Basic.Rotation.apply]
     rw [Finset.mul_sum,Finset.mul_sum,← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro j _
@@ -172,12 +174,12 @@ def circleVelocity {A : Type*} (θ h : A → ℝ) (i : A) : Point :=
 omit [DecidableEq V] in
 theorem response_circle_hasDerivAt {A : Type*} [Fintype A]
     (T : V → A → ℝ) (θ h : A → ℝ) (v : V) :
-    HasDerivAt (fun s => (LinearResponse.realization T
-      (circle (CosinePolynomial.line θ h s)) v).1)
-      (LinearResponse.realization T (circleVelocity θ h) v).1 0 ∧
-    HasDerivAt (fun s => (LinearResponse.realization T
-      (circle (CosinePolynomial.line θ h s)) v).2)
-      (LinearResponse.realization T (circleVelocity θ h) v).2 0 := by
+    HasDerivAt (fun s => (DiskCovering.Energy.Graph.LinearResponse.realization T
+      (circle (Analytic.CosinePolynomial.line θ h s)) v).1)
+      (DiskCovering.Energy.Graph.LinearResponse.realization T (circleVelocity θ h) v).1 0 ∧
+    HasDerivAt (fun s => (DiskCovering.Energy.Graph.LinearResponse.realization T
+      (circle (Analytic.CosinePolynomial.line θ h s)) v).2)
+      (DiskCovering.Energy.Graph.LinearResponse.realization T (circleVelocity θ h) v).2 0 := by
   have hl (j : A) : HasDerivAt (fun s => θ j+s*h j) (h j) 0 := by
     convert! ((hasDerivAt_id (0:ℝ)).mul_const (h j)).const_add (θ j) using 1; simp
   constructor
@@ -186,7 +188,7 @@ theorem response_circle_hasDerivAt {A : Type*} [Fintype A]
     all_goals
       first
       | rfl
-      | dsimp [LinearResponse.realization,circleVelocity,circle,tangent,vsmul]
+      | dsimp [DiskCovering.Energy.Graph.LinearResponse.realization,circleVelocity,circle,tangent,vsmul]
         apply Finset.sum_congr rfl
         intro j _
         simp only [zero_mul,add_zero]
@@ -196,11 +198,11 @@ theorem response_circle_hasDerivAt {A : Type*} [Fintype A]
     all_goals
       first
       | rfl
-      | dsimp [LinearResponse.realization,circleVelocity,circle,tangent,vsmul]
+      | dsimp [DiskCovering.Energy.Graph.LinearResponse.realization,circleVelocity,circle,tangent,vsmul]
         apply Finset.sum_congr rfl
         intro j _
         simp only [zero_mul,add_zero]
         ring
 
 end
-end DiskCovering.Stationarity
+end DiskCovering.Energy.Graph.Stationarity

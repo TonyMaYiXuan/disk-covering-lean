@@ -14,7 +14,7 @@ Adding the two possible XY common-neighbor faces repairs the boundary of
 a lifted contracted chain. An original free-edge theorem then proves
 independence of the contracted boundaries.
 -/
-namespace DiskCovering.N23.Residual.DeepEdgeContraction
+namespace DiskCovering.N23.Lower.Residual.DeepEdgeContraction
 
 open scoped BigOperators Classical
 noncomputable section
@@ -233,4 +233,4 @@ theorem contracted_independent (F : Finset Triangle) (hF : Independent F)
   · exact hs t ht
 
 end
-end DiskCovering.N23.Residual.DeepEdgeContraction
+end DiskCovering.N23.Lower.Residual.DeepEdgeContraction

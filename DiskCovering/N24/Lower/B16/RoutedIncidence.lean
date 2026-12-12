@@ -4,8 +4,9 @@ public import DiskCovering.N24.Lower.B16.RoutedFans
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.RoutedIncidence
-open RoutedFans OriginalRodLabels
+namespace DiskCovering.N24.Lower.B16.RoutedIncidence
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B16.RoutedFans DiskCovering.N24.Lower.B16.OriginalRodLabels
 
 variable {N : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover N R)
 
@@ -28,7 +29,7 @@ theorem choose_faces (es : List (V×V)) (s : ℕ→Fin D.m) (filler : D.Face)
 
 theorem filler {r : ℝ} (A : RadialStrictVoronoiCover 24 r) (C : ActualAnnulus A) : Nonempty A.Face := by
   have h:=C.face_count
-  have pos : 0<(CentralPatchEuler.faceSets A.center (CentralRootBlock.originalBlock C.root)).card := by omega
+  have pos : 0<(DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets A.center (DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock C.root)).card := by omega
   obtain ⟨f,hf⟩:=Finset.card_pos.mp pos
   exact ⟨⟨f,(Finset.mem_filter.mp hf).1⟩⟩
 
@@ -37,4 +38,4 @@ theorem matching {f p k a t} (fit : Fits f p k a t) (s : ℕ→Fin D.m)
     FaceMatch D (fun j=>s (permute a j)) t.faces :=
   on_original D fit s actual
 
-end DiskCovering.N24.B16.RoutedIncidence
+end DiskCovering.N24.Lower.B16.RoutedIncidence

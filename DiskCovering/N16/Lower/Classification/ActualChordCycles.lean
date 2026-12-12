@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.ActualCycleFilling
 /-! Closed F₂ chains for each actual boundary arc plus an actual chord.
 The edge chain counts the original unordered Voronoi edges modulo two. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteCycleFilling
+open Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -113,7 +114,7 @@ def CyclicBoundaryOwnerWalk.actualBoundaryArcWalk
     have hnext : model.nextEntryIndex j = finRotate model.ownerEntrySequence.length j := by
       apply Fin.ext
       simpa [CyclicBoundaryOwnerWalk.nextEntryIndex] using
-        (DiskCovering.FiniteDirectedCycles.finRotate_val j).symm
+        (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val j).symm
     have h : (actualLinkSkeleton centers).Adj (model.boundaryCycleSiteIndex j)
         (model.boundaryCycleSiteIndex (finRotate model.ownerEntrySequence.length j)) := by
       rw [← hnext]
@@ -183,7 +184,7 @@ theorem CyclicBoundaryOwnerWalk.actualBoundaryChord_both_chains
     change (((finRotate n)^[n-k] ((finRotate n)^[k] i)).val = i.val)
     rw [← Function.iterate_add_apply]
     have hsum : n-k+k=n := by omega
-    rw [hsum, DiskCovering.FiniteDirectedCycles.finRotate_iterate_val]
+    rw [hsum, Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     rw [Nat.add_mod_right, Nat.mod_eq_of_lt (show i.val < n from i.isLt)]
   have back : (actualLinkSkeleton centers).Adj (model.boundaryCycleSiteIndex j)
       (model.boundaryCycleSiteIndex ((finRotate n)^[n-k] j)) := by
@@ -195,4 +196,4 @@ theorem CyclicBoundaryOwnerWalk.actualBoundaryChord_both_chains
   · exact model.actualBoundaryChord_chain_closed j (n-k) back
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

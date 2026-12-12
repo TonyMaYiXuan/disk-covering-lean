@@ -11,11 +11,11 @@ ordered-angle domain. The 23 radian boxes are checked by the existing
 semantic theorem is needed.
 -/
 
-namespace DiskCovering.N11.CandidateSixthPhase11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11
 
 open scoped BigOperators
-open Candidate CandidateSemantics11 CandidateSixthSchema11
-open DiskCovering.Interval
+open DiskCovering.N11.Lower.Candidate.CandidateSemantics11 DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11
+open Exact.Interval
 noncomputable section
 
 def center (cert : Certificate) (m : Mode) : ℝ :=
@@ -33,7 +33,7 @@ theorem phase_facts (cert : Certificate) (hc : checkPhase cert = true) (m : Mode
     0 ≤ (radiusBounds cert m).lo ∧
     ∀ i : Anchor, |code cert m i| ≤ 1 ∧
       ((cert.radiusClass.get m).val : ℚ)*code cert m i =
-        (centerTwice cert m : ℚ)-2*(CandidateSixthSchema11.tail cert m i : ℚ) := by
+        (centerTwice cert m : ℚ)-2*(DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11.tail cert m i : ℚ) := by
   unfold checkPhase at hc
   exact (of_decide_eq_true hc) m
 
@@ -42,17 +42,17 @@ theorem radius_nonneg (cert : Certificate) (m : Mode) : 0 ≤ radius cert m := b
   exact div_nonneg (mul_nonneg (Nat.cast_nonneg _) surplus_pos.le) (by norm_num)
 
 theorem tail_cast (cert : Certificate) (m : Mode) (i : Anchor) :
-    (CandidateSixthSchema11.tail cert m i : ℝ) =
-      CandidateSemantics11.tail (fun j => (frequency cert m j : ℝ)) i := by
-  simp [CandidateSixthSchema11.tail, CandidateSemantics11.tail, Int.cast_sum, apply_ite]
+    (DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11.tail cert m i : ℝ) =
+      DiskCovering.N11.Lower.Candidate.CandidateSemantics11.tail (fun j => (frequency cert m j : ℝ)) i := by
+  simp [DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11.tail, DiskCovering.N11.Lower.Candidate.CandidateSemantics11.tail, Int.cast_sum, apply_ite]
 
 theorem vertex_tail (cert : Certificate) (hc : checkPhase cert = true)
     (m : Mode) (i : Anchor) :
     vertex cert m i = surplus*((centerTwice cert m : ℝ)/2-
-      CandidateSemantics11.tail (fun j => (frequency cert m j : ℝ)) i) := by
+      DiskCovering.N11.Lower.Candidate.CandidateSemantics11.tail (fun j => (frequency cert m j : ℝ)) i) := by
   have hq := ((phase_facts cert hc m).2.2.2 i).2
   have he : ((cert.radiusClass.get m).val : ℝ)*(code cert m i : ℝ) =
-      (centerTwice cert m : ℝ)-2*(CandidateSixthSchema11.tail cert m i : ℝ) := by
+      (centerTwice cert m : ℝ)-2*(DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11.tail cert m i : ℝ) := by
     exact_mod_cast hq
   rw [← tail_cast]
   calc
@@ -63,7 +63,7 @@ theorem vertex_tail (cert : Certificate) (hc : checkPhase cert = true)
     _ = _ := by rw [he]; ring
 
 theorem center_identity (cert : Certificate) (m : Mode) :
-    center cert m = (CandidateInput.gapCap : ℝ)*
+    center cert m = (DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap : ℝ)*
         (∑ j : Anchor, (frequency cert m j : ℝ)*(j.val : ℝ))-
       surplus*((centerTwice cert m : ℝ)/2) := by
   unfold center residue surplus
@@ -72,7 +72,7 @@ theorem center_identity (cert : Certificate) (m : Mode) :
 
 theorem phase_identity (cert : Certificate) (hc : checkPhase cert = true)
     (m : Mode) (θ : Angle) (hθ : OrderedDomain θ) :
-    CosinePolynomial.phase (fun i => (frequency cert m i : ℝ)) θ =
+    Energy.Analytic.CosinePolynomial.phase (fun i => (frequency cert m i : ℝ)) θ =
       center cert m+∑ i, simplexCoordinates θ i*vertex cert m i := by
   rw [center_identity]
   simp_rw [vertex_tail cert hc m]
@@ -127,7 +127,7 @@ theorem cosineBounds_contains (cert : Certificate)
     Contains (cosineBounds cert m) (Real.cos (center cert m)) := by
   unfold checkTrig at ht
   have ht' := (of_decide_eq_true ht) (cert.trigRef.get m)
-  have hb := RationalTrig.cosRadianBounds_sound _ _ _ ht'.1
+  have hb := Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ ht'.1
   have hs := scaleBounds_contains hb (paritySign cert m)
   have hr := (phase_facts cert hp m).2.1
   have hrad : (residue cert m : ℝ) =
@@ -148,7 +148,7 @@ theorem sineBounds_contains (cert : Certificate)
     Contains (sineBounds cert m) (Real.sin (center cert m)) := by
   unfold checkTrig at ht
   have ht' := (of_decide_eq_true ht) (cert.trigRef.get m)
-  have hb := RationalTrig.sinRadianBounds_sound _ _ _ ht'.2
+  have hb := Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ ht'.2
   have hs := scaleBounds_contains hb (paritySign cert m)
   have hr := (phase_facts cert hp m).2.1
   have hrad : (residue cert m : ℝ) =
@@ -166,4 +166,4 @@ theorem sineBounds_contains (cert : Certificate)
 
 
 end
-end DiskCovering.N11.CandidateSixthPhase11
+end DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11

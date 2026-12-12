@@ -11,6 +11,7 @@ meta import DiskCovering.Geometry.Basic.Planar
 /-! Real Euclidean meaning of the root16 program. The horizontal polynomial
 coordinates are multiplied by sqrt(z) before the common scaling by radius. -/
 namespace DiskCovering.N14.Root.Realization
+open Geometry.Basic (cross sqNorm vsmul)
 open PolynomialSemantics
 
 noncomputable def coefficientPoint (i : ℕ) : Point :=

@@ -5,7 +5,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
 
 open scoped BigOperators
 
@@ -69,10 +69,10 @@ theorem IntInterval.mul_sound {a b : IntInterval} {x y : ℝ}
     (le_max_left _ _).trans (le_max_right _ _)
   have hhi4 : a.hi*b.hi ≤ (a.mul b).hi :=
     (le_max_right _ _).trans (le_max_right _ _)
-  exact ⟨IntervalHorner.rectangle_lower hx hy
+  exact ⟨Exact.Interval.IntervalHorner.rectangle_lower hx hy
       ⟨by exact_mod_cast hlo1,by exact_mod_cast hlo2,
        by exact_mod_cast hlo3,by exact_mod_cast hlo4⟩,
-    IntervalHorner.rectangle_upper hx hy
+    Exact.Interval.IntervalHorner.rectangle_upper hx hy
       ⟨by exact_mod_cast hhi1,by exact_mod_cast hhi2,
        by exact_mod_cast hhi3,by exact_mod_cast hhi4⟩⟩
 
@@ -101,4 +101,4 @@ theorem IntInterval.absUpper_sound {a : IntInterval} {x : ℝ}
   · have h : (a.hi : ℝ) ≤ (a.absUpper : ℝ) := by exact_mod_cast hhi
     exact hx.2.trans h
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

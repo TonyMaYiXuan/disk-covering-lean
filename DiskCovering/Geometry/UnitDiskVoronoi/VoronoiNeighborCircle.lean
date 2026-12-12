@@ -9,8 +9,9 @@ a cover of every larger concentric circle by the equally enlarged disks
 at its actual neighbors.  The radius of those neighbor disks is the
 test-circle radius.  The assertion does not enlarge the claimed original
 covering radius or assume that the original neighbor disks cover that circle. -/
-namespace DiskCovering.VoronoiNeighborCircle
-open UnitDiskVoronoi StarBoundaryCover
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNeighborCircle
+open DiskCovering.Geometry.Basic (sqDist_pos sqNorm sqNorm_nonneg vadd vsmul vsub)
+open CentralPatch.StarBoundaryCover
 noncomputable section
 
 theorem circle_covered_by_neighbors {n : ℕ} {centers : Fin n → Point}
@@ -56,14 +57,14 @@ theorem circle_covered_by_neighbors {n : ℕ} {centers : Fin n → Point}
       let V : Set ℝ := γ ⁻¹' interior K
       have hV : IsOpen V := isOpen_interior.preimage hγ
       obtain ⟨s, hts, hs1, hsV⟩ :=
-        CircleArcConvexity.exists_right_mem_open hV hint ht1
+        Circle.CircleArcConvexity.exists_right_mem_open hV hint ht1
       have hKs : γ s ∈ interior K := hsV
       have hsK : γ s ∈ K := interior_subset hKs
       have hsT : s ∈ T :=
         ⟨⟨ht.1.1.trans hts.le, hs1.le⟩, hsK⟩
       exact not_lt_of_ge (hmax' s hsT) hts
-  obtain ⟨j, hj, htj⟩ := InteriorVoronoiDegree.frontier_has_neighbor hi hfront
-  have hij := InteriorVoronoiDegree.mem_neighbors.mp hj
+  obtain ⟨j, hj, htj⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.frontier_has_neighbor hi hfront
+  have hij := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj
   have hti : VoronoiCell centers i (γ t) := ht.2
   have heq : sqDist (γ t) (centers j) = sqDist (γ t) (centers i) :=
     le_antisymm (htj.2 i) (hti.2 j)
@@ -86,4 +87,4 @@ theorem circle_covered_by_neighbors {n : ℕ} {centers : Fin n → Point}
   nlinarith
 
 end
-end DiskCovering.VoronoiNeighborCircle
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNeighborCircle

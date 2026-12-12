@@ -1,12 +1,17 @@
 module
 
 public import DiskCovering.Basic
-import DiskCovering.N27.Root.Existence
-import DiskCovering.N27.Upper.CenterFormula
+public import DiskCovering.N27.Root.Existence
+public import DiskCovering.N27.Upper.CenterFormula
+
+@[expose] public section
 
 namespace DiskCovering.N27
+open Upper (centersAt)
+
+noncomputable abbrev radius : ℝ := Root.radius
 
 /-- The 27 centers evaluated at the isolated root used by the optimal radius. -/
-public noncomputable def centers : Fin 27 → Point := centersAt Root.exactRoot
+noncomputable abbrev centers : Fin 27 → Point := centersAt Root.exactRoot
 
 end DiskCovering.N27

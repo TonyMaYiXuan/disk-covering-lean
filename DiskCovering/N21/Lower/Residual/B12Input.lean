@@ -6,9 +6,9 @@ public import DiskCovering.N21.Lower.Residual.CompactInput
 
 /-! The unique compact B12 payload. Original map ordinals, bounded weight
 references and both positive arithmetic scales are checked before use. -/
-namespace DiskCovering.N21.Residual.B12Input
+namespace DiskCovering.N21.Lower.Residual.B12Input
 
-open CompactData CompactInput
+open Exact.Certificate.CompactStream DiskCovering.N21.Lower.Residual.CompactInput
 
 structure Input where
   weights : Array (Array Nat)
@@ -40,4 +40,4 @@ def reader : Reader Input := fun c => do
 
 def decode (payload : Payload) : Option Input := parse payload reader
 
-end DiskCovering.N21.Residual.B12Input
+end DiskCovering.N21.Lower.Residual.B12Input

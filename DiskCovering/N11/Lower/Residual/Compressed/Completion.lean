@@ -7,13 +7,13 @@ public import DiskCovering.N11.Lower.Residual.Compressed.SemanticCompletion
 
 /-!
 The fixed residual closure for the retained 51 original slots.  The finite
-certificate is the export of `active_residual_certificate.json`; its binding
+certificate is stored directly in the Lean data tables; its binding
 checker is evaluated against the original `Residual/Data.lean` actual cases.
 The only public endpoint is the already-reviewed `ResidualGoal`.
 -/
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Residual.Compressed.ProofTasks
 
-open DiskCovering.N11.ResidualCompressed11
+open DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11 GraphSlotBindings.ResidualCompressed11
 noncomputable section
 
 set_option maxRecDepth 100000
@@ -38,4 +38,4 @@ theorem residualGoal : ResidualGoal :=
 
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Residual.Compressed.ProofTasks

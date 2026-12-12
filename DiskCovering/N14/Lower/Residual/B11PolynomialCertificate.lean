@@ -7,7 +7,7 @@ public import DiskCovering.Energy.Graph.GramDomination
 /-! Exact quadratic certificates on a closed affine domain. The original
 66 coefficients are stored once. A nonnegative sum of slack products proves
 positivity on every boundary face as well as in the interior. -/
-namespace DiskCovering.N14.Residual.B11Polynomial
+namespace DiskCovering.N14.Lower.Residual.B11Polynomial
 open scoped BigOperators
 
 def pairIndex : Fin 11 → Fin 11 → Fin 66 :=
@@ -137,19 +137,19 @@ theorem sound {s m : ℕ} (c : Certificate s m) (hc : check c = true)
 nonnegative slack-product decomposition. -/
 theorem restore_constant {s m : ℕ} (c : Certificate s m) (r : ℚ)
     (y : Fin 11 → ℝ) (hy : y 0=1) :
-    GramDomination.quad (fun i j =>
+    Energy.Graph.GramDomination.quad (fun i j =>
       ((matrixEntry c i j+if i=0 ∧ j=0 then r else 0 : ℚ) : ℝ)) y =
       evaluate c y+(r : ℝ) := by
-  have hbase : GramDomination.quad (fun i j => (matrixEntry c i j : ℝ)) y =
+  have hbase : Energy.Graph.GramDomination.quad (fun i j => (matrixEntry c i j : ℝ)) y =
       evaluate c y := by
     apply Finset.sum_congr rfl
     intro i _
     apply Finset.sum_congr rfl
     intro j _
     ring
-  have hsplit : GramDomination.quad (fun i j =>
+  have hsplit : Energy.Graph.GramDomination.quad (fun i j =>
       ((matrixEntry c i j+if i=0 ∧ j=0 then r else 0 : ℚ) : ℝ)) y =
-      GramDomination.quad (fun i j => (matrixEntry c i j : ℝ)) y+
+      Energy.Graph.GramDomination.quad (fun i j => (matrixEntry c i j : ℝ)) y+
         (r : ℝ)*y 0*y 0 := by
     have he (i j : Fin 11) :
         ((matrixEntry c i j + if i=0 ∧ j=0 then r else 0 : ℚ) : ℝ) * y i * y j =
@@ -158,9 +158,9 @@ theorem restore_constant {s m : ℕ} (c : Certificate s m) (r : ℚ)
       by_cases hi : i=0 <;> by_cases hj : j=0 <;>
         simp only [hi, hj, and_self, and_false, false_and, ite_true, ite_false,
           Rat.cast_add, add_mul, add_zero]
-    simp only [GramDomination.quad, he, Finset.sum_add_distrib]
+    simp only [Energy.Graph.GramDomination.quad, he, Finset.sum_add_distrib]
     simp
   rw [hsplit,hbase,hy]
   ring
 
-end DiskCovering.N14.Residual.B11Polynomial
+end DiskCovering.N14.Lower.Residual.B11Polynomial

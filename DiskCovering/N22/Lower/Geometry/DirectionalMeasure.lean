@@ -15,9 +15,9 @@ one-turn interval.  Outer measure suffices, so no unproved measurability of
 a projected geometric set is assumed.
 -/
 
-namespace DiskCovering.DirectionalMeasure
+namespace DiskCovering.N22.Lower.Geometry.DirectionalMeasure
 
-open Set MeasureTheory FiniteCircularCaps
+open Set MeasureTheory DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
 open scoped BigOperators
 noncomputable section
 
@@ -104,4 +104,4 @@ theorem one_le_sum_convex {ι : Type*} [Fintype ι] (S : ι → Set ℝ)
     (fun i _ => width_le_convex (ha i) (hb i) (hweight0 i) (hweight1 i)))
 
 end
-end DiskCovering.DirectionalMeasure
+end DiskCovering.N22.Lower.Geometry.DirectionalMeasure

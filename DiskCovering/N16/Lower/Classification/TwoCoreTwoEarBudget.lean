@@ -8,7 +8,7 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreEarBudget
 Geometry supplies the arc and Q/F price hypotheses; no ear enumeration is
 part of these reusable arithmetic lemmas. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -144,4 +144,4 @@ theorem four_core_distinct_guard_shared_end_two_ear_contradiction
   nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

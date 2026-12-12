@@ -5,12 +5,15 @@ public import DiskCovering.N26.Lower.B16.K9.Radial.Ledger
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineRadial
+namespace DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Minimality _root_.DiskCovering.N26.Residual.Star UnitDiskVoronoi B16Ring.AttachmentCosts
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality DiskCovering.N26.Lower.Residual.Star DiskCovering.Geometry.UnitDiskVoronoi Ring.Residual.B16Ring.AttachmentCosts
 open scoped BigOperators Classical
 noncomputable section
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 private theorem admissible_profiles (k v : ℕ) (distinct : v=0 → k=9)
     (ok : supported 16 9 k v=true) : (k,v)∈profiles := by
@@ -24,7 +27,7 @@ private theorem admissible_profiles (k v : ℕ) (distinct : v=0 → k=9)
     have hk' : (k:ℚ)≤5 := by exact_mod_cast (show k≤5 by omega)
     have hv' : (v:ℚ)≤4 := by exact_mod_cast near
     have h := budget 0
-    norm_num [priceBudget,SupportTangents.linesF,SupportTangents.linesG] at h
+    norm_num [priceBudget,Classification.SupportTangents.linesF,Classification.SupportTangents.linesG] at h
     linarith only [h,hk',hv']
   by_cases hz : v=0
   · simp [profiles,hz,distinct hz]
@@ -34,7 +37,7 @@ private theorem admissible_profiles (k v : ℕ) (distinct : v=0 → k=9)
       have small : (v:ℚ)≤2 := by exact_mod_cast (show v≤2 by omega)
       have h := budget 2
       rw [hk] at h
-      norm_num [priceBudget,SupportTangents.linesF,SupportTangents.linesG,SupportTangents.arcCap,max_def] at h
+      norm_num [priceBudget,Classification.SupportTangents.linesF,Classification.SupportTangents.linesG,Classification.SupportTangents.arcCap,max_def] at h
       linarith only [h,small]
     simp [profiles,hk,hv]
   have rest : (k=7 ∧ v=1) ∨ (k=7 ∧ v=2) ∨ (k=8 ∧ v=1) := by omega
@@ -130,4 +133,4 @@ theorem four_owner_book (g : Four) (nine : C.cycle.length=9) (hb : D.B=16) :
   exact ⟨prof,each,fees⟩
 
 end
-end DiskCovering.N26.Residual.B16NineRadial
+end DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial

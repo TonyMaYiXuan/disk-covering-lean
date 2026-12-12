@@ -1,134 +1,23 @@
 module
 
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_00
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_01
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_02
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_03
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_04
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_05
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_06
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix00_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_01
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_02
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_03
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_04
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_05
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_06
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix01_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_02
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_03
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_04
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_05
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_06
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix02_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_03
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_04
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_05
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_06
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix03_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_04
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_05
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_06
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix04_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_05
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_06
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix05_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_06
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix06_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_07
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix07_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix08_08
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix08_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix08_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix08_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix08_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix08_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix08_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix09_09
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix09_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix09_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix09_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix09_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix09_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix10_10
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix10_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix10_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix10_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix10_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix11_11
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix11_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix11_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix11_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix12_12
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix12_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix12_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix13_13
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix13_14
-public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Prefix14_14
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block000
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block001
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block002
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block003
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block004
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block005
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block006
+public import DiskCovering.N23.Lower.Candidate.MatrixBlocks.Block007
 
 @[expose] public section
 
 /-! The 120 prefix gates partition exactly the 38,760 sorted six-tuples.
 Each actual matrix is reconstructed from the original scalar mode table. -/
-namespace DiskCovering.N23.Candidate.MatrixChecks
+namespace DiskCovering.N23.Lower.Candidate.MatrixChecks
+open MatrixBlocks.MatrixChecks (prefix_00_00 prefix_00_01 prefix_00_02 prefix_00_03 prefix_00_04 prefix_00_05 prefix_00_06 prefix_00_07 prefix_00_08 prefix_00_09 prefix_00_10 prefix_00_11 prefix_00_12 prefix_00_13 prefix_00_14 prefix_01_01 prefix_01_02 prefix_01_03 prefix_01_04 prefix_01_05 prefix_01_06 prefix_01_07 prefix_01_08 prefix_01_09 prefix_01_10 prefix_01_11 prefix_01_12 prefix_01_13 prefix_01_14 prefix_02_02 prefix_02_03 prefix_02_04 prefix_02_05 prefix_02_06 prefix_02_07 prefix_02_08 prefix_02_09 prefix_02_10 prefix_02_11 prefix_02_12 prefix_02_13 prefix_02_14 prefix_03_03 prefix_03_04 prefix_03_05 prefix_03_06 prefix_03_07 prefix_03_08 prefix_03_09 prefix_03_10 prefix_03_11 prefix_03_12 prefix_03_13 prefix_03_14 prefix_04_04 prefix_04_05 prefix_04_06 prefix_04_07 prefix_04_08 prefix_04_09 prefix_04_10 prefix_04_11 prefix_04_12 prefix_04_13 prefix_04_14 prefix_05_05 prefix_05_06 prefix_05_07 prefix_05_08 prefix_05_09 prefix_05_10 prefix_05_11 prefix_05_12 prefix_05_13 prefix_05_14 prefix_06_06 prefix_06_07 prefix_06_08 prefix_06_09 prefix_06_10 prefix_06_11 prefix_06_12 prefix_06_13 prefix_06_14 prefix_07_07 prefix_07_08 prefix_07_09 prefix_07_10 prefix_07_11 prefix_07_12 prefix_07_13 prefix_07_14 prefix_08_08 prefix_08_09 prefix_08_10 prefix_08_11 prefix_08_12 prefix_08_13 prefix_08_14 prefix_09_09 prefix_09_10 prefix_09_11 prefix_09_12 prefix_09_13 prefix_09_14 prefix_10_10 prefix_10_11 prefix_10_12 prefix_10_13 prefix_10_14 prefix_11_11 prefix_11_12 prefix_11_13 prefix_11_14 prefix_12_12 prefix_12_13 prefix_12_14 prefix_13_13 prefix_13_14 prefix_14_14)
 
-theorem checked : ModalMatrices.check Modal.supplied = true := by
-  apply ModalMatrices.check_of_prefixes
+theorem checked : DiskCovering.N23.Lower.Candidate.ModalMatrices.check DiskCovering.N23.Lower.Candidate.Modal.supplied = true := by
+  apply DiskCovering.N23.Lower.Candidate.ModalMatrices.check_of_prefixes
   intro a b hab
   fin_cases a <;> fin_cases b
   · exact prefix_00_00
@@ -357,4 +246,4 @@ theorem checked : ModalMatrices.check Modal.supplied = true := by
   · exact False.elim ((by decide : ¬ (14 : Fin 15) ≤ 13) hab)
   · exact prefix_14_14
 
-end DiskCovering.N23.Candidate.MatrixChecks
+end DiskCovering.N23.Lower.Candidate.MatrixChecks

@@ -1,28 +1,28 @@
 module
 
 public import DiskCovering.N19.Lower.Classification.GeometryCensus
-public import DiskCovering.N19.Lower.Scalar.Foundation
-public import DiskCovering.N19.Lower.Scalar.B14Actual
+public import DiskCovering.N19.Lower.Energy.Scalar.Foundation
+public import DiskCovering.N19.Lower.Energy.Scalar.B14Actual
 
 @[expose] public section
 
 /-! The numerical classification with the actual N19 scalar provider.
 Only the geometric RawCircle remains an input; ScalarBase is discharged. -/
 
-namespace DiskCovering.N19.Classification.NumericalActual
+namespace DiskCovering.N19.Lower.Classification.NumericalActual
 
-open DiskCovering.N19.Model
+open DiskCovering.N19.Lower.Classification.Model
 noncomputable section
 
 theorem census {ρ : ℝ} (raw : RawCircle ρ) :
     raw.k = raw.I ∧ raw.B + raw.I = 19 ∧
       (FirstFourFamilies raw ∨ HexagonFamily raw) :=
-  GeometryCensus.numerical_census Scalar.Foundation.actual raw
+  DiskCovering.N19.Lower.Classification.GeometryCensus.numerical_census DiskCovering.N19.Lower.Energy.Scalar.Foundation.actual raw
 
 theorem boundary_le_thirteen {ρ : ℝ} (raw : RawCircle ρ) : raw.B ≤ 13 := by
   have h := (census raw).2.2
   rcases h with (h | h | h | h) | h
-  · exact (Scalar.B14Actual.exclude raw h.1 h.2.1 h.2.2.1 h.2.2.2).elim
+  · exact (DiskCovering.N19.Lower.Energy.Scalar.B14Actual.exclude raw h.1 h.2.1 h.2.2.1 h.2.2.2).elim
   all_goals
     rcases h with ⟨hB, hI, hk, hK⟩
     omega
@@ -34,11 +34,11 @@ theorem remaining_counts {ρ : ℝ} (raw : RawCircle ρ) :
     HexagonFamily raw := by
   have h := (census raw).2.2
   rcases h with (h | h | h | h) | h
-  · exact (Scalar.B14Actual.exclude raw h.1 h.2.1 h.2.2.1 h.2.2.2).elim
+  · exact (DiskCovering.N19.Lower.Energy.Scalar.B14Actual.exclude raw h.1 h.2.1 h.2.2.1 h.2.2.2).elim
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr (Or.inl h))
   · exact Or.inr (Or.inr (Or.inr h))
 
 end
-end DiskCovering.N19.Classification.NumericalActual
+end DiskCovering.N19.Lower.Classification.NumericalActual

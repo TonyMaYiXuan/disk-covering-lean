@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.ActualChordCycles
 /-! The 2/3-step short cap uses the exact owner order of the given two-core
 input, with its genuine Voronoi edges and the genuine BB chord. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators Classical
 
 noncomputable section
@@ -94,4 +94,4 @@ theorem twoCoreShortChord_filling3 (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin s.B
     s.general_position.no_boundary_triple _ (actualClosedWalkChain _)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 rational weights and response rows. Opposite modes are merged by a proved
 cosine identity. The generator's dictionary is not a semantic premise. -/
 
-namespace DiskCovering.HarmonicFourier
+namespace DiskCovering.Energy.Harmonic.HarmonicFourier
 open scoped BigOperators
 noncomputable section
 
@@ -115,4 +115,4 @@ theorem coefficients_sound (w : E → ℚ) (D : E → Fin n → ℚ) (t c : ℚ)
     (quartic_coefficients_sound w D t c θ)
 
 end
-end DiskCovering.HarmonicFourier
+end DiskCovering.Energy.Harmonic.HarmonicFourier

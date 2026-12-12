@@ -1,13 +1,16 @@
 module
 
 public import DiskCovering.N26.Lower.B16.K9.WindingLinear
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine.WindingLinear
-open OriginalWinding PocketTurns Classification Classification.ActualCentral SupportCapacity
-open UnitDiskVoronoi CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear
+open DiskCovering.N26.Lower.Residual (endpoints price)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.OriginalWinding DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.PocketTurns DiskCovering.N26.Lower.Classification Classification.ActualCentral Energy.SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped Classical BigOperators
 
 /-- Each actual equal-support class has its own representative shell edge. -/
@@ -39,13 +42,13 @@ structure RowDesc where
 def RowDesc.kind (d : RowDesc) : BasicKind := match d.rowKind with
   | .half => .F | .run => .G | .middle => .D | .chord => .H | .endpoints => .C | .totalShare => .F
 
-def lineFor (kind : BasicKind) (k : Fin 8) : TangentCertificate.Certificate :=
+def lineFor (kind : BasicKind) (k : Fin 8) : Energy.SupportCapacity.TangentCertificate.Certificate :=
   match kind with
-  | .F => SupportTangents.linesF k
-  | .G => SupportTangents.linesG k
-  | .D => SupportTangents.linesD k
-  | .C => SupportTangents.linesC k
-  | .H => SupportTangents.linesH k
+  | .F => Classification.SupportTangents.linesF k
+  | .G => Classification.SupportTangents.linesG k
+  | .D => Classification.SupportTangents.linesD k
+  | .C => Classification.SupportTangents.linesC k
+  | .H => Classification.SupportTangents.linesH k
 
 def RowDesc.angle (d : RowDesc) : Lin := match d.rowKind with
   | .half => hVar d.i d.left
@@ -70,7 +73,7 @@ def RowDesc.lhs (d : RowDesc) (r : Role) : Lin :=
       (.scale ((lineFor d.kind d.line).price/div) (d.arcTerms r))
 
 def RowDesc.rhs (d : RowDesc) (r : Role) : ℚ := match d.rowKind with
-  | .totalShare => (16-(r.reps.length:ℚ))*SupportTangents.arcCap-1
+  | .totalShare => (16-(r.reps.length:ℚ))*Classification.SupportTangents.arcCap-1
   | _ => (lineFor d.kind d.line).intercept/(if d.rowKind=.half then 2 else 1)
 
 def RowDesc.allowed (d : RowDesc) (r : Role) : Bool := match d.rowKind with
@@ -89,7 +92,7 @@ def Packet.cost (p : Packet) :=
   (p.rows.map fun q => ((q.2:ℚ)/1000000)*q.1.rhs p.role).sum
 
 def correction (x : V) (d : ℚ) :=
-  if x.val<18 then |d|/12 else max 0 d*SupportTangents.arcCap
+  if x.val<18 then |d|/12 else max 0 d*Classification.SupportTangents.arcCap
 
 def Packet.check (p : Packet) : Bool :=
   p.rows.all (fun q => q.1.allowed p.role) && decide (p.cost+
@@ -110,4 +113,4 @@ theorem weighted_sound (r : Role) (x : V → ℝ) (qs : List (RowDesc × Nat))
       List.sum_cons,Rat.cast_add,Rat.cast_mul] at tail ⊢
     linarith only [mul,tail]
 
-end DiskCovering.N26.Residual.B16Nine.WindingLinear
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear

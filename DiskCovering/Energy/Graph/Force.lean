@@ -4,7 +4,8 @@ public import DiskCovering.Geometry.Basic.Plane
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Graph
+open Geometry.Basic (cap_force_lower dot dot_le_length_mul length length_nonneg vsmul vsub)
 open scoped BigOperators
 
 def scalarDivergence {E V : Type*} [Fintype E] [DecidableEq V]
@@ -111,4 +112,4 @@ theorem force_cap_inequality {E V : Type*}
   exact (Finset.sum_le_sum (fun v _ => hl v)).trans
     (force_work_upper source target force z hrods)
 
-end DiskCovering
+end DiskCovering.Energy.Graph

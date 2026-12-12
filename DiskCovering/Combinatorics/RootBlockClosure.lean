@@ -12,7 +12,7 @@ the counting argument does not need a supplied block-cut decomposition or
 a planar outer-boundary theorem.
 -/
 
-namespace DiskCovering.RootBlock
+namespace DiskCovering.Combinatorics.RootBlock
 
 open Relation
 open scoped Classical
@@ -95,4 +95,4 @@ theorem mem_of_card_add_degree
   omega
 
 end
-end DiskCovering.RootBlock
+end DiskCovering.Combinatorics.RootBlock

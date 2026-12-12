@@ -12,46 +12,48 @@ meta import DiskCovering.N23.Lower.Classification.FanPaths
 /-! Two fixed sine comparisons bound original owner paths of one or two
 edges.  Both complementary responsibility chains are retained, so these
 lemmas never identify index distance with the shorter geometric arc. -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Root (U gapCap gapCap_pos upperRadiusQ)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi VoronoiInteriorLink BoundaryPathSpan
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.Radial.BoundaryPathSpan
 open scoped BigOperators Classical
 noncomputable section
 
 theorem four_rod_window_check :
-    RationalTrig.checkSinTurn (9 / 100) (53 / 100) (54 / 100) = true := by
+    Exact.Interval.RationalTrig.checkSinTurn (9 / 100) (53 / 100) (54 / 100) = true := by
   decide +kernel
 
 theorem six_rod_window_check :
-    RationalTrig.checkSinTurn (27 / 200) (3 / 4) (751 / 1000) = true := by
+    Exact.Interval.RationalTrig.checkSinTurn (27 / 200) (3 / 4) (751 / 1000) = true := by
   decide +kernel
 
 theorem four_rod_window_sine :
     2 * U < Real.sin ((2 * Real.pi * (9 / 50)) / 2) := by
-  have hcheck : RationalTrig.checkSinTurn ((9 / 50 : ℚ) / 2) (53 / 100) (54 / 100) = true := by
+  have hcheck : Exact.Interval.RationalTrig.checkSinTurn ((9 / 50 : ℚ) / 2) (53 / 100) (54 / 100) = true := by
     rw [show (9 / 50 : ℚ) / 2 = 9 / 100 by norm_num]
     exact four_rod_window_check
-  have h := RadialStrictVoronoiCover.radius_lt_sin_of_check
+  have h := Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check
     (upper := 2 * upperRadiusQ) (cap := 9 / 50)
     hcheck (by norm_num [upperRadiusQ])
   convert h using 1 <;> push_cast <;> (try dsimp [U]); ring
 
 theorem six_rod_window_sine :
     3 * U < Real.sin ((2 * Real.pi * (27 / 100)) / 2) := by
-  have hcheck : RationalTrig.checkSinTurn ((27 / 100 : ℚ) / 2) (3 / 4) (751 / 1000) = true := by
+  have hcheck : Exact.Interval.RationalTrig.checkSinTurn ((27 / 100 : ℚ) / 2) (3 / 4) (751 / 1000) = true := by
     rw [show (27 / 100 : ℚ) / 2 = 27 / 200 by norm_num]
     exact six_rod_window_check
-  have h := RadialStrictVoronoiCover.radius_lt_sin_of_check
+  have h := Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check
     (upper := 3 * upperRadiusQ) (cap := 27 / 100)
     hcheck (by norm_num [upperRadiusQ])
   convert h using 1 <;> push_cast <;> (try dsimp [U]); ring
 
 private theorem neighbor_window_check : ∀ b : Fin 16, 13 ≤ b.val →
-    FiniteCyclicWindow.check b.val (b.val - 11) = true := by native_decide
+    DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.check b.val (b.val - 11) = true := by native_decide
 
 private theorem window_card_check : ∀ b : Fin 16, 13 ≤ b.val → ∀ a : Fin b.val,
     ((Finset.univ : Finset (Fin b.val)).filter
-      (fun j => FiniteCyclicWindow.forward a j ≤ b.val - 11)).card ≤ b.val - 10 := by
+      (fun j => DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward a j ≤ b.val - 11)).card ≤ b.val - 10 := by
   native_decide
 
 private theorem no_three_adjacent_13 : ∀ a b c : Fin 13,
@@ -67,7 +69,7 @@ theorem owner_one_edge_span {i j : Fin D.B}
     cyclicSpan i j ≤ D.B - 12 := by
   let p : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) :=
     .cons hij .nil
-  apply BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  apply DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (U := U) (A := (gapCap : ℝ)) (θ := 2 * Real.pi * (9 / 50))
     (ℓ := 1) (M := 10) D.rho_lt.le gapCap_pos.le
     (fun i => (D.arc_lt_gapCap i).le) (by positivity)
@@ -83,7 +85,7 @@ theorem owner_two_edge_span {s : Fin D.m} {i j : Fin D.B}
     cyclicSpan i j ≤ D.B - 11 := by
   let p : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) :=
     .cons (voronoiDualGraph_symmetric D.center hi) (.cons hj .nil)
-  apply BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  apply DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (U := U) (A := (gapCap : ℝ)) (θ := 2 * Real.pi * (27 / 100))
     (ℓ := 2) (M := 9) D.rho_lt.le gapCap_pos.le
     (fun i => (D.arc_lt_gapCap i).le) (by positivity)
@@ -98,8 +100,8 @@ def ownerNeighbors (s : Fin D.m) : Finset (Fin D.B) :=
 
 theorem ownerNeighbors_window (s : Fin D.m) :
     ∃ a : Fin D.B, ∀ b ∈ D.ownerNeighbors s,
-      FiniteCyclicWindow.forward a b ≤ D.B - 11 := by
-  apply FiniteCyclicWindow.common_window
+      DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward a b ≤ D.B - 11 := by
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.common_window
     (neighbor_window_check ⟨D.B, by have h := D.boundary_le_fifteen; omega⟩
       D.thirteen_le_boundary) D.boundary.count_pos (D.ownerNeighbors s)
   intro i hi j hj
@@ -108,7 +110,7 @@ theorem ownerNeighbors_window (s : Fin D.m) :
 theorem ownerNeighbors_card (s : Fin D.m) : (D.ownerNeighbors s).card ≤ D.B - 10 := by
   obtain ⟨a, ha⟩ := D.ownerNeighbors_window s
   have hs : D.ownerNeighbors s ⊆ Finset.univ.filter
-      (fun j => FiniteCyclicWindow.forward a j ≤ D.B - 11) := by
+      (fun j => DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward a j ≤ D.B - 11) := by
     intro j hj
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha j hj⟩
   exact (Finset.card_le_card hs).trans
@@ -121,7 +123,7 @@ theorem fanOwner_neighbor (hq : D.outsideCentral.card = 0)
   apply Finset.mem_filter.mpr
   refine ⟨Finset.mem_univ _, ?_⟩
   rw [D.fanOwner_label]
-  exact VoronoiAnnulusLink.adjacent_original D.normalizedCover
+  exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.adjacent_original D.normalizedCover
     (D.externalStar_vertex_adjacent i _)
 
 theorem fanLength_bound (hq : D.outsideCentral.card = 0)
@@ -182,4 +184,4 @@ theorem b13_capCount_zero (hB : D.B = 13) : D.capCount = 0 := by
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

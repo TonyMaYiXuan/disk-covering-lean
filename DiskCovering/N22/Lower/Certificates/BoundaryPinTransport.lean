@@ -8,9 +8,9 @@ public import DiskCovering.N22.Lower.Certificates.ActualNetworkTransport
 cut. Congruence modulo the original owner count proves equality of physical
 pins and hence the original endpoint rod. No numerical angle is supplied. -/
 
-namespace DiskCovering.N22.Certificates.BoundaryPinTransport
+namespace DiskCovering.N22.Lower.Certificates.BoundaryPinTransport
 
-open Classification UnitDiskVoronoi ActualNetworkTransport
+open DiskCovering.N22.Lower.Classification Geometry.UnitDiskVoronoi DiskCovering.N22.Lower.Certificates.ActualNetworkTransport
 noncomputable section
 
 variable (D : StrictVoronoiCover)
@@ -35,7 +35,7 @@ theorem pin_eq_residue (p : Fin (D.B+1)) :
     have hzero : (⟨0,D.boundary.count_pos⟩ : Fin D.B).castSucc = ⟨0,by omega⟩ := Fin.ext rfl
     rw [hzero]
     simpa only [Int.cast_one] using
-      RadialBoundaryAdjacency.boundaryPoint_int_shift
+      Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency.boundaryPoint_int_shift
         (D.boundary.turns ⟨0,by omega⟩) (1 : ℤ)
 
 theorem endpoint_of_residue (p : Fin (D.B+1)) (o : Fin D.B)
@@ -54,4 +54,4 @@ theorem endpoint_of_residue (p : Fin (D.B+1)) (o : Fin D.B)
     exact (D.boundary.switch_eq_next_start o).symm
 
 end
-end DiskCovering.N22.Certificates.BoundaryPinTransport
+end DiskCovering.N22.Lower.Certificates.BoundaryPinTransport

@@ -12,10 +12,13 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteRadialFan
 @[expose] public section
 
 namespace DiskCovering.N21.Upper.Mesh
-open MeshCertificate
+open Root.Upper (anchor contactPair root_boundary_contact)
+open Geometry.Rod (orient triangle_of_halfplanes)
+open Geometry.Basic (InTriangle cross disk_contains_barycentric switching_triangle_covered vsub)
+open Geometry.Rod.MeshCertificate
 open scoped BigOperators
 
-def next (j : Fin 13) : Fin 13 := FiniteRadialFan.next (by decide) j
+def next (j : Fin 13) : Fin 13 := Geometry.FiniteComplex.FiniteRadialFan.next (by decide) j
 def previous (j : Fin 13) : Fin 13 := ⟨(j.val + 12) % 13, by omega⟩
 def outerOrder : Fin 13 → Fin 21 := ![0, 1, 2, 3, 4, 5, 6, 20, 19, 7, 8, 9, 10]
 def anchorIndex (j : Fin 13) : ℕ := 1 + j.val
@@ -97,18 +100,18 @@ theorem stepCheck_sound (s : Step) (h : stepCheck s = true) : s.Valid vertex := 
       have ha := axis_sound hc.2.2.2.1
       have hb := axis_sound hc.2.2.2.2.1
       have hu := axis_sound hc.2.2.2.2.2
-      simp [orient, DiskCovering.cross, vsub, ha, hb, hu]
+      simp [orient, Geometry.Basic.cross, vsub, ha, hb, hu]
 
 def initialFaces : List Face := (List.finRange 13).map fun j =>
-  (Face.mk 0 (anchorIndex j) (anchorIndex (next j))).normalize
+  (Geometry.Rod.MeshCertificate.Face.mk 0 (anchorIndex j) (anchorIndex (next j))).normalize
 
 theorem initial_contains (j : Fin 13) {p : Point}
     (hp : InTriangle (0, 0) (anchor j) (anchor (next j)) p) :
     Contains vertex initialFaces p := by
-  refine ⟨(Face.mk 0 (anchorIndex j) (anchorIndex (next j))).normalize, ?_, ?_⟩
+  refine ⟨(Geometry.Rod.MeshCertificate.Face.mk 0 (anchorIndex j) (anchorIndex (next j))).normalize, ?_, ?_⟩
   · exact List.mem_map.mpr ⟨j, by simp, rfl⟩
-  · rw [Face.contains_normalize]
-    simpa only [Face.Contains, vertex_zero, vertex_anchor] using hp
+  · rw [Geometry.Rod.MeshCertificate.Face.contains_normalize]
+    simpa only [Geometry.Rod.MeshCertificate.Face.Contains, vertex_zero, vertex_anchor] using hp
 
 def ownerConditions : Prop := ∀ j : Fin 13,
   (outerOrder j = contactPair j 0 ∨ outerOrder j = contactPair j 1) ∧
@@ -139,24 +142,24 @@ inductive Kind where
 
 def Kind.parent : Kind → Face
   | .common f =>
-      (Face.mk (centerIndex (fullFace f 0)) (centerIndex (fullFace f 1)) (centerIndex (fullFace f 2))).normalize
+      (Geometry.Rod.MeshCertificate.Face.mk (centerIndex (fullFace f 0)) (centerIndex (fullFace f 1)) (centerIndex (fullFace f 2))).normalize
   | .disk j =>
-      (Face.mk (anchorIndex j) (anchorIndex (next j)) (centerIndex (outerOrder j))).normalize
+      (Geometry.Rod.MeshCertificate.Face.mk (anchorIndex j) (anchorIndex (next j)) (centerIndex (outerOrder j))).normalize
   | .switching j =>
-      (Face.mk (centerIndex (outerOrder j)) (centerIndex (outerOrder (previous j))) (anchorIndex j)).normalize
+      (Geometry.Rod.MeshCertificate.Face.mk (centerIndex (outerOrder j)) (centerIndex (outerOrder (previous j))) (anchorIndex j)).normalize
 
 theorem Kind.parent_covered (k : Kind) {p : Point} (hp : k.parent.Contains vertex p) :
     ∃ i : Fin 21, sqDist p (centers i) ≤ radius^2 := by
   cases k with
   | common f =>
       dsimp only [Kind.parent] at hp
-      rw [Face.contains_normalize] at hp
-      simp only [Face.Contains, vertex_center] at hp
+      rw [Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
+      simp only [Geometry.Rod.MeshCertificate.Face.Contains, vertex_center] at hp
       exact full_triangle_covered f hp
   | disk j =>
       dsimp only [Kind.parent] at hp
-      rw [Face.contains_normalize] at hp
-      simp only [Face.Contains, vertex_center, vertex_anchor] at hp
+      rw [Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
+      simp only [Geometry.Rod.MeshCertificate.Face.Contains, vertex_center, vertex_anchor] at hp
       obtain ⟨w, hw, hs, hx, hy⟩ := hp
       refine ⟨outerOrder j, disk_contains_barycentric w
         ![anchor j, anchor (next j), centers (outerOrder j)] p (centers (outerOrder j)) radius
@@ -168,8 +171,8 @@ theorem Kind.parent_covered (k : Kind) {p : Point} (hp : k.parent.Contains verte
       · simpa [sqDist] using sq_nonneg radius
   | switching j =>
       dsimp only [Kind.parent] at hp
-      rw [Face.contains_normalize] at hp
-      simp only [Face.Contains, vertex_center, vertex_anchor] at hp
+      rw [Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
+      simp only [Geometry.Rod.MeshCertificate.Face.Contains, vertex_center, vertex_anchor] at hp
       obtain h | h := switching_triangle_covered (owner_left j) (previous_contact j) hp
       · exact ⟨outerOrder j, h⟩
       · exact ⟨outerOrder (previous j), h⟩
@@ -204,11 +207,11 @@ theorem Record.sound (r : Record) (hr : r.check = true) {p : Point}
   change InTriangle (vertex r.face.a) (vertex r.face.b) (vertex r.face.c) p at hp
   apply r.kind.parent_covered
   apply triangle_of_halfplanes (positive_sound hc.1)
-  · exact hp.orient_nonneg (sideCheck_sound (hc.2 0).1)
+  · exact (Geometry.Rod.InTriangle.orient_nonneg hp) (sideCheck_sound (hc.2 0).1)
       (sideCheck_sound (hc.2 1).1) (sideCheck_sound (hc.2 2).1)
-  · exact hp.orient_nonneg (sideCheck_sound (hc.2 0).2.1)
+  · exact (Geometry.Rod.InTriangle.orient_nonneg hp) (sideCheck_sound (hc.2 0).2.1)
       (sideCheck_sound (hc.2 1).2.1) (sideCheck_sound (hc.2 2).2.1)
-  · exact hp.orient_nonneg (sideCheck_sound (hc.2 0).2.2)
+  · exact (Geometry.Rod.InTriangle.orient_nonneg hp) (sideCheck_sound (hc.2 0).2.2)
       (sideCheck_sound (hc.2 1).2.2) (sideCheck_sound (hc.2 2).2.2)
 
 structure Certificate where
@@ -261,10 +264,10 @@ theorem sound (a : Certificate) (ha : check a = true) : covers 21 centers radius
     simpa only [hrf] using hfp
   have hangle {i j : Fin 13}
       (h : positive 0 (anchorIndex i) (anchorIndex j) = true) :
-      0 < DiskCovering.cross (anchor i) (anchor j) := by
+      0 < Geometry.Basic.cross (anchor i) (anchor j) := by
     have hp := positive_sound h
     simpa only [vertex_zero, vertex_anchor, orient, vsub, sub_zero] using hp
-  apply FiniteRadialFan.covers_of_fan (by decide : 0 < 13) anchor centers outerOrder radius
+  apply Geometry.FiniteComplex.FiniteRadialFan.covers_of_fan (by decide : 0 < 13) anchor centers outerOrder radius
     Root.radius_positive.le (by nlinarith [Root.radius_positive, Root.radius_lt_one])
     0 4 8 (hangle h04) (hangle h48) (hangle h80)
     (fun j => (root_boundary_contact j).1)

@@ -7,7 +7,7 @@ public import DiskCovering.N23.Lower.Classification.FaceArea
 
 /-! Counts of the actual B13 competitor, after the single-deep eight-rim
 ear estimate. No invocation of another disk count or padding is used. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
 open scoped BigOperators Classical
 noncomputable section
@@ -51,4 +51,4 @@ theorem b13_degree_sum_exact (hB : D.B = 13) :
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

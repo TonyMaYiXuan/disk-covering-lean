@@ -4,10 +4,14 @@ public import DiskCovering.N24.Lower.B14.FootprintBudgets
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.NoAttachment
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink CentralRootBlock
-open CentralBarrier CentralPatchBoundary TwoLayerBoundaryCount OwnerFan
-open Footprint BoundaryPathSpan FiniteCyclicWindow VoronoiAnnulusLink
+namespace DiskCovering.N24.Lower.B14.NoAttachment
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N24.Lower.B14.OwnerFan
+open DiskCovering.N24.Lower.B14.Footprint DiskCovering.Geometry.Radial.BoundaryPathSpan DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 
@@ -19,7 +23,7 @@ def block (s : Fin C.rim.size) :=
 theorem run_forward (a b : Fin D.B) : run D a (forward a b)=b := by
   apply Fin.ext
   change ((finRotate D.B)^[forward a b] a).val=b.val
-  rw [FiniteDirectedCycles.finRotate_iterate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
   dsimp only [forward]
   split_ifs with h
   · rw [show a.val+(b.val-a.val)=b.val by omega,Nat.mod_eq_of_lt b.isLt]
@@ -33,13 +37,13 @@ theorem neighbors (s : Fin C.rim.size) :
   have adj (t i : Fin C.rim.size) (mem : C.rim.vertex i ∈ (C.rim.outsideFace t).val) :
       VoronoiAdjacent D.center (C.rim.vertex i) (D.boundary.owner (guard D C t)) := by
     let f := C.rim.outsideFace t
-    have bound : C.rim.vertex i ∉ unitBoundaryCells D.center := VoronoiAnnulusLink.vertex_internal C.root C.rim i
+    have bound : C.rim.vertex i ∉ unitBoundaryCells D.center := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim i
     have om : C.rim.support t∈f.val := by rw [C.rim.outside_vertices]; simp
     rw [own]
     exact ⟨fun eq=>bound (eq ▸ C.rim.support_outer t),D.witness f,D.witness_nearest f mem,D.witness_nearest f om⟩
   constructor
   · apply adj
-    rw [C.rim.outside_vertices,VoronoiAnnulusLink.next_previous]; simp
+    rw [C.rim.outside_vertices,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous]; simp
   · apply adj
     rw [C.rim.outside_vertices]; simp
 
@@ -81,8 +85,8 @@ private theorem all_owner_ear (hR : R≤comparisonRadius) (hb : D.B=14) (f : Vor
     (all : ∀ v∈f.val,v∈unitBoundaryCells D.center) :
     ∃ i : Fin D.B,f.val={D.boundary.owner i,D.boundary.owner (D.boundary.next i),
       D.boundary.owner (D.boundary.next (D.boundary.next i))} := by
-  let a (k : Fin 3) := D.boundary.ownerIndex ⟨f.labels k,all _ (f.labels_mem k)⟩
-  have eq (k : Fin 3) : D.boundary.owner (a k)=f.labels k := D.boundary.owner_ownerIndex _
+  let a (k : Fin 3) := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex D.boundary) ⟨f.labels k,all _ (f.labels_mem k)⟩
+  have eq (k : Fin 3) : D.boundary.owner (a k)=f.labels k := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _
   have inj : Function.Injective a := fun i j e=>f.labels.injective ((eq i).symm.trans ((congrArg D.boundary.owner e).trans (eq j)))
   have close (i j : Fin 3) (ij : i≠j) : cyclicSpan (a i) (a j)≤2 := by
     apply edge_span D hR hb
@@ -105,7 +109,7 @@ private theorem all_owner_ear (hR : R≤comparisonRadius) (hb : D.B=14) (f : Vor
   have base (i) : node (x i) = f.labels i := eq i
   have next (t : Fin 14) : pull (finRotate 14 t) = D.boundary.next (pull t) := Fin.ext (by
     change (finRotate 14 t).val=(t.val+1)%D.B
-    rw [FiniteDirectedCycles.finRotate_val,hb])
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hb])
   have image := congrArg (Finset.image node) hk
   simp only [Finset.image_insert,Finset.image_singleton,base] at image
   have fe : {f.labels 0,f.labels 1,f.labels 2}=f.val := by ext i; simpa only [Finset.mem_insert,Finset.mem_singleton] using (f.mem_iff_labels i).symm
@@ -136,10 +140,10 @@ theorem face_cases (hR : R≤comparisonRadius) (hb : D.B=14) (h₀ : (outerNonow
     rw [Finset.card_eq_zero.mp h₀] at mem; exact Finset.notMem_empty _ mem
   have shell : v∈shellSites D.center := by
     by_contra no
-    exact core (CentralPatchLink.deep_face_subset D.normalizedCover C.root mQ no f hvf)
+    exact core (DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover C.root mQ no f hvf)
   have img : v∈Finset.univ.image C.rim.vertex := C.rim.vertex_image.symm ▸ Finset.mem_inter.mpr ⟨mQ,shell⟩
   obtain ⟨s,_,hs⟩ := Finset.mem_image.mp img
   refine ⟨s,(star D C s).face_complete f core (hs.symm ▸ hvf)⟩
 
 end
-end DiskCovering.N24.B14.NoAttachment
+end DiskCovering.N24.Lower.B14.NoAttachment

@@ -12,7 +12,8 @@ all thirteen labelled ear-middle subsets and all active cuts.  Its only
 geometric input is the already proved true-ear and short-chord geometry.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 namespace B13ActiveRingIndices
 
@@ -72,8 +73,9 @@ theorem check_sound {middle : Finset (Fin 13)} {start : Fin 13}
 end B13ActiveRingIndices
 
 namespace PreparedCover
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 
 noncomputable section
@@ -98,7 +100,7 @@ theorem ownerOfThirteen_injective (hB : G.boundary.count = 13) :
   exact Fin.ext (congrArg (fun i : Fin G.boundary.count => i.val) h)
 
 theorem ownerOfThirteen_next (hB : G.boundary.count = 13) (i : Fin 13) :
-    G.ownerOfThirteen hB (B13ActiveRingIndices.next i) = G.next (G.ownerOfThirteen hB i) := by
+    G.ownerOfThirteen hB (DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.next i) = G.next (G.ownerOfThirteen hB i) := by
   apply Fin.ext
   change (i.val + 1) % 13 = (i.val + 1) % G.boundary.count
   rw [hB]
@@ -111,10 +113,10 @@ def thirteenEarMiddles (hB : G.boundary.count = 13) : Finset (Fin 13) :=
   simp only [thirteenEarMiddles, Finset.mem_filter, Finset.mem_univ, true_and]
 
 theorem thirteenEarMiddles_noAdjacent (hB : G.boundary.count = 13) :
-    B13ActiveRingIndices.NoAdjacent (G.thirteenEarMiddles hB) := by
+    DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.NoAdjacent (G.thirteenEarMiddles hB) := by
   intro i hi hn
   have hm := (G.mem_thirteenEarMiddles hB i).mp hi
-  have hmnext := (G.mem_thirteenEarMiddles hB (B13ActiveRingIndices.next i)).mp hn
+  have hmnext := (G.mem_thirteenEarMiddles hB (DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.next i)).mp hn
   rw [G.ownerOfThirteen_next] at hmnext
   exact G.thirteen_earMiddles_not_adjacent hB _ hm hmnext
 
@@ -135,15 +137,15 @@ theorem thirteenEarMiddles_card (hB : G.boundary.count = 13) :
   exact hc.symm
 
 theorem thirteen_skip_semantics (hB : G.boundary.count = 13) (i : Fin 13) :
-    G.ownerOfThirteen hB (B13ActiveRingIndices.skip (G.thirteenEarMiddles hB) i) =
+    G.ownerOfThirteen hB (DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.skip (G.thirteenEarMiddles hB) i) =
       G.activeNext (G.ownerOfThirteen hB i) := by
-  have he : B13ActiveRingIndices.next i ∈ G.thirteenEarMiddles hB ↔ G.IsEar (G.ownerOfThirteen hB i) := by
+  have he : DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.next i ∈ G.thirteenEarMiddles hB ↔ G.IsEar (G.ownerOfThirteen hB i) := by
     rw [G.mem_thirteenEarMiddles, G.ownerOfThirteen_next, G.earMiddle_next_iff]
   by_cases hi : G.IsEar (G.ownerOfThirteen hB i)
-  · simp only [B13ActiveRingIndices.skip, he.mpr hi, ite_true, activeNext, hi,
+  · simp only [DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.skip, he.mpr hi, ite_true, activeNext, hi,
       G.ownerOfThirteen_next]
-  · have hn : B13ActiveRingIndices.next i ∉ G.thirteenEarMiddles hB := fun h => hi (he.mp h)
-    simp only [B13ActiveRingIndices.skip, hn, ite_false, activeNext, hi,
+  · have hn : DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.next i ∉ G.thirteenEarMiddles hB := fun h => hi (he.mp h)
+    simp only [DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.skip, hn, ite_false, activeNext, hi,
       G.ownerOfThirteen_next]
 
 /-- Construct the actual active ring with any specified active owner as
@@ -158,24 +160,24 @@ def activeOuterRingThirteen (hB : G.boundary.count = 13)
     have hm := (G.mem_thirteenEarMiddles hB start13).mp h
     rw [G.ownerOfToThirteen] at hm
     exact hstart hm
-  have hcheck := B13ActiveRingIndices.all_checks middle (G.thirteenEarMiddles_noAdjacent hB) start13 hactive
+  have hcheck := DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.all_checks middle (G.thirteenEarMiddles_noAdjacent hB) start13 hactive
   obtain ⟨hsize, hinj, hrange, hnext, hearCard, hformula, hperiod⟩ :=
-    B13ActiveRingIndices.check_sound hcheck
+    DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.check_sound hcheck
   refine {
-    count := B13ActiveRingIndices.size middle
+    count := DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.size middle
     count_ge_six := hsize
     count_eq := ?_
     start := start
-    outer := fun i => G.ownerOfThirteen hB (B13ActiveRingIndices.entry middle start13 i)
+    outer := fun i => G.ownerOfThirteen hB (DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.entry middle start13 i)
     outer_injective := (G.ownerOfThirteen_injective hB).comp hinj
     outer_range := ?_
     first := ?_
     successor := ?_
-    earEdges := B13ActiveRingIndices.earEdges middle start13
+    earEdges := DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.earEdges middle start13
     earEdges_iff := ?_
     earEdges_card := ?_
     owner_formula := ?_ }
-  · dsimp only [B13ActiveRingIndices.size]
+  · dsimp only [DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.size]
     rw [G.thirteenEarMiddles_card]
     exact congrArg (fun n => n - G.earMiddles.card) hB.symm
   · intro a
@@ -189,24 +191,25 @@ def activeOuterRingThirteen (hB : G.boundary.count = 13)
       obtain ⟨t, ht⟩ := (hrange _).mp hn
       exact ⟨t, by rw [ht, G.ownerOfToThirteen]⟩
     · rintro ⟨t, rfl⟩ hm
-      have hnot : B13ActiveRingIndices.entry middle start13 t ∉ middle :=
+      have hnot : DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.entry middle start13 t ∉ middle :=
         (hrange _).mpr ⟨t, rfl⟩
       exact hnot ((G.mem_thirteenEarMiddles hB _).mpr hm)
-  · change G.ownerOfThirteen hB (B13ActiveRingIndices.entryN middle start13 0) = start
-    simpa only [B13ActiveRingIndices.entryN, Function.iterate_zero, id_eq] using G.ownerOfToThirteen hB start
+  · change G.ownerOfThirteen hB (DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.entryN middle start13 0) = start
+    simpa only [DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.entryN, Function.iterate_zero, id_eq] using G.ownerOfToThirteen hB start
   · intro t
     rw [hnext, G.thirteen_skip_semantics]
   · intro t
-    simp only [B13ActiveRingIndices.earEdges, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.earEdges, Finset.mem_filter, Finset.mem_univ, true_and]
     rw [G.mem_thirteenEarMiddles, G.ownerOfThirteen_next, G.earMiddle_next_iff]
   · exact hearCard.trans (G.thirteenEarMiddles_card hB)
   · intro t
-    change (B13ActiveRingIndices.entry middle start13 t).val =
-      (start.val + t.val + ((B13ActiveRingIndices.earEdges middle start13).filter
+    change (DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.entry middle start13 t).val =
+      (start.val + t.val + ((DiskCovering.N17.Lower.Classification.B13ActiveRingIndices.earEdges middle start13).filter
         (fun e => e.val < t.val)).card) % G.boundary.count
     simpa only [hB, start13, ownerToThirteen, Fin.val_mk] using hformula t
 
 namespace ActiveOuterRing
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {G} (R : G.ActiveOuterRing)
 
@@ -255,4 +258,4 @@ end ActiveOuterRing
 
 end
 end PreparedCover
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

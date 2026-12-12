@@ -14,9 +14,10 @@ meta import DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput
 /-! The remaining B14 seven-shell star is now excluded using its actual
 five-face cycle and seven distinct physical support owners. The common
 chord at each patch is retained all the way to the exact price gate. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
-open Geometry.EarJointEnvelope
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -31,7 +32,7 @@ theorem common_patch_capacity (hz : ShellNeighbors D S) (f : Face D S) :
       Real.arcsin (oppositeLength f/(2*U)) by field_simp [Real.pi_ne_zero]]
     rw [Real.sin_arcsin (by linarith [hm.1]) hm.2]
     rfl
-  exact Geometry.EarJointGeometry.viewShare_le_commonChord
+  exact DiskCovering.N23.Lower.Geometry.EarJointGeometry.viewShare_le_commonChord
     (pairedArc_mem D S hz (f,0)) (pairedArc_mem D S hz (f,1))
     (paired_radius D S hz (f,0)) (paired_radius D S hz (f,1)) hsin
 
@@ -63,7 +64,7 @@ def chargeEquiv : Fin 7 ≃ Charge D S :=
     (Equiv.sumCongr C.normalEquiv C.patchPortEquiv)
 
 def arcs (hz : ShellNeighbors D S) (i : Fin 7) : ℝ :=
-  D.arc (chargeOwner D S hz (C.chargeEquiv i))
+  (Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (C.chargeEquiv i))
 
 theorem arcs_mem (hz : ShellNeighbors D S) (i : Fin 7) : C.arcs hz i∈physicalDomain U := D.physical_arc _
 
@@ -83,7 +84,7 @@ theorem arcs_sum_lower_selected (hz : ShellNeighbors D S) (hB : D.B=14)
     1-7*(gapCap : ℝ)≤∑ i : Fin 7,C.arcs hz i := by
   have hd := charged_deficit_selected D S hz hinj
   have hs := Equiv.sum_comp C.chargeEquiv
-    (fun c : Charge D S => (gapCap : ℝ)-D.arc (chargeOwner D S hz c))
+    (fun c : Charge D S => (gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))
   change (∑ i : Fin 7,((gapCap : ℝ)-C.arcs hz i))= _ at hs
   rw [←hs,hB] at hd
   simp only [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at hd
@@ -101,7 +102,7 @@ theorem normal_priced (hz : ShellNeighbors D S) {η : ℝ}
       pricedEnvelope .E U η (portArc D S hz ((C.normalFace i).val,0))+
       η*edgePhase D S (C.normalFace i).val := by
   have hg := normal_capacity D S (C.normalFace i)
-  have hm := Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have hm := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (D.physical_arc (D.supportOwner (normalIndex D S (C.normalFace i).val (C.normalFace i).property)))
     hη (edgePhase_mem D S (C.normalFace i).val)
   rw [normal_portArc D S hz _ (C.normalFace i).property]
@@ -155,7 +156,7 @@ theorem paired_four_out (hz : ShellNeighbors D S) :
 assembled before either resource is discharged. -/
 theorem capacity_demand (hz : ShellNeighbors D S) {η : ℝ}
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) :
-    1≤Geometry.EarAdjacentPriceCertificate.capacity η (C.arcs hz)+
+    1≤DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.capacity η (C.arcs hz)+
       η*∑ f : Face D S,edgePhase D S f := by
   have h₀ := C.normal_priced hz hη (0 : Fin 3)
   have h₁ := C.normal_priced hz hη (1 : Fin 3)
@@ -177,19 +178,19 @@ theorem capacity_demand (hz : ShellNeighbors D S) {η : ℝ}
   rw [show (⟨(2 : Fin 3).val,by omega⟩ : Fin 5)=2 from rfl] at h₂
   rw [C.arcs_two] at h₃
   rw [C.arcs_one] at h₄
-  simp only [Geometry.EarAdjacentPriceCertificate.capacity,C.arcs_zero,C.arcs_one,C.arcs_two,mul_add]
+  simp only [DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.capacity,C.arcs_zero,C.arcs_one,C.arcs_two,mul_add]
   linarith only [hd,h₀,h₁,h₂,h₃,h₄]
 
 include C in
 theorem impossible_selected (hz : ShellNeighbors D S) (hB : D.B=14)
     (hinj : Function.Injective (chargeOwner D S hz)) : False := by
-  let d := Geometry.EarAdjacentPriceInput.certificate
-  have hc : Geometry.EarAdjacentPriceCertificate.check d=true :=
-    Geometry.EarAdjacentPriceInput.certificate_checked
-  have hη := Geometry.EarPriceCertificate.eta_mem (Geometry.EarAdjacentPriceCertificate.check_facts hc).1
+  let d := DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.certificate
+  have hc : DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.check d=true :=
+    DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.certificate_checked
+  have hη := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem (DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.check_facts hc).1
   have hd := C.capacity_demand hz hη
-  have hb := Geometry.EarAdjacentPriceCertificate.budget_strict hc
-    CapacityBounds.maxArc_le_gapCap (C.arcs_mem hz) (C.arcs_sum_lower_selected hz hB hinj) (edgePhase_budget D S)
+  have hb := DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate.budget_strict hc
+    DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap (C.arcs_mem hz) (C.arcs_sum_lower_selected hz hB hinj) (edgePhase_budget D S)
   exact (not_lt_of_ge hd) hb
 
 include C in
@@ -219,4 +220,4 @@ theorem b14_seven_deep_edge_exists (hB : D.B=14) (hs : D.centralShell.card=7) :
   exact ⟨S₀.site,S₀.central_deep,y,hy,hadj⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

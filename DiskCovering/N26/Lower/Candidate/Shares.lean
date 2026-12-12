@@ -4,8 +4,11 @@ public import DiskCovering.N26.Lower.Candidate.Contacts
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
-open _root_.DiskCovering.Interval
+namespace DiskCovering.N26.Lower.Candidate
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Geometry.Basic (circumcenter cross dot sqNorm sqNorm_pos vsub)
+open Geometry.Rod (orient)
+open Exact.Interval
 noncomputable section
 
 private theorem pair_signs : ∀ j,
@@ -144,4 +147,4 @@ theorem triple_shares_positive (x : Root.Variables) (hx : x ∈ Root.box)
   · exact a.2.2
 
 end
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

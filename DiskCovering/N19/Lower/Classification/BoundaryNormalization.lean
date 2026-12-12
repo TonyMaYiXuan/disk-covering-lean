@@ -13,10 +13,13 @@ enumerate the complete original interior set.  The seam is moved to angle
 zero by one common rotation of sites, witnesses and all boundary points.
 -/
 
-namespace DiskCovering.N19.Classification.BoundaryNormalization
+namespace DiskCovering.N19.Lower.Classification.BoundaryNormalization
+open DiskCovering.N19.Lower.Geometry (boundaryCell_isometry voronoiCell_isometry)
+open DiskCovering.Geometry.Basic (PerturbationCurve PreparedRadialCover Rotation cross vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.N19.Model UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open TwoLayerBoundaryCount
+open DiskCovering.N19.Lower.Classification.Model DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 
 variable {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
@@ -89,9 +92,9 @@ theorem labels_card : P.count + innerCount C = C.m := by
 
 def seam : ℝ := P.turns ⟨0, by omega⟩
 
-def rotation : Rotation := Rotation.ofTurn (-seam C P)
+def rotation : Rotation := DiskCovering.N19.Lower.Geometry.Rotation.ofTurn (-seam C P)
 
-def normalized : PreparedRadialCover n ρ := C.isometric (labels C P) (rotation C P)
+def normalized : PreparedRadialCover n ρ := (DiskCovering.N19.Lower.Geometry.PreparedRadialCover.isometric C) (labels C P) (rotation C P)
 
 theorem normalized_center (i : Fin (P.count + innerCount C)) :
     (normalized C P).center i = (rotation C P).apply (C.center (oldLabel C P i)) := rfl
@@ -117,8 +120,8 @@ theorem normalized_nonzero (hzero : ∀ i, C.center i ≠ (0, 0)) :
     ∀ i, (normalized C P).center i ≠ (0, 0) := by
   intro i hi
   apply hzero (oldLabel C P i)
-  apply (rotation C P).apply_injective
-  rw [Rotation.apply_zero]
+  apply (DiskCovering.N19.Lower.Geometry.Rotation.apply_injective (rotation C P))
+  rw [DiskCovering.N19.Lower.Geometry.Rotation.apply_zero]
   exact (normalized_center C P i).symm.trans hi
 
 theorem normalized_origin_generic
@@ -130,9 +133,9 @@ theorem normalized_origin_generic
       orientation (0, 0) (C.center (oldLabel C P i)) (C.center (oldLabel C P j)) := by
     change orientation (0, 0) ((rotation C P).apply (C.center (oldLabel C P i)))
         ((rotation C P).apply (C.center (oldLabel C P j))) = _
-    simpa only [Rotation.apply_zero, orientation,
-      PerturbationCurve.orientation, cross, vsub, sub_zero] using
-      (rotation C P).orientation_apply (0, 0)
+    simpa only [DiskCovering.N19.Lower.Geometry.Rotation.apply_zero, orientation,
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation, cross, vsub, sub_zero] using
+      (DiskCovering.N19.Lower.Geometry.Rotation.orientation_apply (rotation C P)) (0, 0)
         (C.center (oldLabel C P i)) (C.center (oldLabel C P j))
   rw [he]
   exact hline _ _ ((oldLabel_injective C P).ne hij)
@@ -180,7 +183,7 @@ def cycle : BoundaryCycle (normalized C P).center where
     have hpoint : (rotation C P).apply (boundaryPoint (u + seam C P)) =
         boundaryPoint u := by
       change rotatePoint (-seam C P) (boundaryPoint (u + seam C P)) = boundaryPoint u
-      rw [BoundaryPhase.rotate_to_origin, add_sub_cancel_right]
+      rw [DiskCovering.Geometry.Radial.BoundaryPhase.rotate_to_origin, add_sub_cancel_right]
     change VoronoiCell (fun j : Fin (P.count + innerCount C) =>
       (rotation C P).apply (C.center ((labels C P) j)))
         (boundaryIndex P.count (innerCount C) i) (boundaryPoint u)
@@ -211,7 +214,7 @@ theorem angles_strictMono : StrictMono (angles C P) := by
   exact mul_lt_mul_of_pos_left ((cycle C P).turns_strict hij) (by positivity)
 
 theorem responsibility_eq (i : Fin P.count) :
-    responsibility (angles C P) i = (cycle C P).arcShare i := by
+    responsibility (angles C P) i = (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare (cycle C P)) i := by
   change (2 * Real.pi * (cycle C P).turns i.succ -
       2 * Real.pi * (cycle C P).turns i.castSucc) / (2 * Real.pi) =
     (cycle C P).turns i.succ - (cycle C P).turns i.castSucc
@@ -251,4 +254,4 @@ theorem responsibility_nearest (i : Fin P.count) (θ : ℝ)
   simpa only [hp] using h
 
 end
-end DiskCovering.N19.Classification.BoundaryNormalization
+end DiskCovering.N19.Lower.Classification.BoundaryNormalization

@@ -8,8 +8,8 @@ public import DiskCovering.N14.Lower.Classification.CoreFaces
 /-! The B10 boundary ring is extracted from its ten actual one-face
 outer edges.  Long-chord exclusion proves that the third site of each
 such face is inner, and that different edges give different real faces. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 noncomputable section
 
 namespace ActualBoundaryData
@@ -37,7 +37,7 @@ theorem no_third_outer_ten (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=10)
     (D.face_pair f (by simpa only [hq] using hkj.symm) hj (by simpa only [hq] using hk))
   have hi' := i.isLt
   have hq' := q.isLt
-  dsimp only [forwardDistance,BoundaryCycle.next] at h1 h2
+  dsimp only [forwardDistance,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at h1 h2
   change (q.val+D.boundaryCount-i.val)%D.boundaryCount=1 ∨
     (q.val+D.boundaryCount-i.val)%D.boundaryCount=9 at h1
   change (q.val+D.boundaryCount-(i.val+1)%D.boundaryCount)%D.boundaryCount=1 ∨
@@ -117,7 +117,7 @@ theorem outerFace_injective (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=10) 
     have hjval := congrArg Fin.val he'
     have hiLt := i.isLt
     have hjLt := j.isLt
-    dsimp only [BoundaryCycle.next] at hival hjval
+    dsimp only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at hival hjval
     change i.val=(j.val+1)%D.boundaryCount at hival
     change (i.val+1)%D.boundaryCount=j.val at hjval
     simp only [hB] at hival hjval hiLt hjLt
@@ -140,4 +140,4 @@ theorem outerInner_pair (hρ : ρ<radiusMajorant) (i : Fin D.boundaryCount) :
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

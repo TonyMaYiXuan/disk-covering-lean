@@ -8,8 +8,9 @@ public import DiskCovering.Geometry.Rod.MeshCertificate
 /-! The actual upper-half fan and finite triangle subdivision for six disks.
 The finite rewrite is proved here; geometric validity and covering are separate. -/
 
-namespace DiskCovering.N6.UpperInput
-open MeshCertificate
+namespace DiskCovering.N6.Upper.UpperInput
+open Root (a b point1 point2 point5 pointA pointB pointC pointD)
+open Geometry.Rod.MeshCertificate
 noncomputable section
 
 /-- `O,V,P₂,P₅,P₁,U,A,B,C,D`, with the actual six-disk parameters. -/
@@ -48,4 +49,4 @@ def final : List Face :=
 theorem trace_endpoint : run steps initial = final := by decide +kernel
 
 end
-end DiskCovering.N6.UpperInput
+end DiskCovering.N6.Upper.UpperInput

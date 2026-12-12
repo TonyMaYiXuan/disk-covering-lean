@@ -7,9 +7,9 @@ public import DiskCovering.Geometry.CentralPatch.CentralPatchEuler
 
 /-! Exact counts of the original central-block vertices, edges and faces. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
 
-open UnitDiskVoronoi CentralPatchBoundary CentralPatchEuler
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralPatchEuler
 noncomputable section
 
 theorem Prepared25.central_euler_card {ρ : ℝ} (C : Prepared25 ρ) :
@@ -50,4 +50,4 @@ theorem Prepared25.b16_central_faces_card {ρ : ℝ} (C : Prepared25 ρ)
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

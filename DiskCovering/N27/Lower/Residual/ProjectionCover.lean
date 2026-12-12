@@ -8,13 +8,13 @@ public import DiskCovering.N27.Lower.Residual.CorrectedLeaf
 Each leaf receives the box determined by ALL of its ancestors. Splits
 retain the equality hyperplane in both children, and a fixed network key
 prevents leaf certificates from changing the physical source geometry. -/
-namespace DiskCovering.N27.Residual.ProjectionCover
-open PhaseLeaf
+namespace DiskCovering.N27.Lower.Residual.ProjectionCover
+open DiskCovering.N27.Lower.Residual.PhaseLeaf
 
-abbrev Box (q : ℕ) := Fin q → Interval.Bounds
+abbrev Box (q : ℕ) := Fin q → Exact.Interval.Bounds
 
 noncomputable def Domain {n q : ℕ} (V : Fin q → QVec n) (box : Box q) (x : RVec n) : Prop :=
-  ∀ j, Interval.Contains (box j) (dotR (V j) x)
+  ∀ j, Exact.Interval.Contains (box j) (dotR (V j) x)
 
 def leftBox {q : ℕ} (box : Box q) (j : Fin q) (cut : ℚ) : Box q :=
   Function.update box j ⟨(box j).lo, cut⟩
@@ -29,7 +29,7 @@ theorem domain_left {n q : ℕ} (V : Fin q → QVec n) (box : Box q)
   intro k
   by_cases hk : k = j
   · subst k
-    simpa only [leftBox, Function.update_self, Interval.Contains] using ⟨(hbox j).1, h⟩
+    simpa only [leftBox, Function.update_self, Exact.Interval.Contains] using ⟨(hbox j).1, h⟩
   · simpa [leftBox, hk] using hbox k
 
 theorem domain_right {n q : ℕ} (V : Fin q → QVec n) (box : Box q)
@@ -39,7 +39,7 @@ theorem domain_right {n q : ℕ} (V : Fin q → QVec n) (box : Box q)
   intro k
   by_cases hk : k = j
   · subst k
-    simpa only [rightBox, Function.update_self, Interval.Contains] using ⟨h, (hbox j).2⟩
+    simpa only [rightBox, Function.update_self, Exact.Interval.Contains] using ⟨h, (hbox j).2⟩
   · simpa [rightBox, hk] using hbox k
 
 inductive Tree (q : ℕ) (Source : Type*) where
@@ -88,4 +88,4 @@ theorem check_sound {n q : ℕ} {Source Network : Type*} [DecidableEq Network]
 
 end Tree
 
-end DiskCovering.N27.Residual.ProjectionCover
+end DiskCovering.N27.Lower.Residual.ProjectionCover

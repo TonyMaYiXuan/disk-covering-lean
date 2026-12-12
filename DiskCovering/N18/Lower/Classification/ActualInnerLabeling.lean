@@ -18,10 +18,11 @@ These are precisely the inputs of the independently defined finite
 small-disk checker; no polygon table is supplied as an assumption.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles InnerDiskChains
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -119,7 +120,7 @@ theorem faces_triangles : ∀ f∈actualInnerFaceSets P label,
   exact ⟨faceCode_subset P label f hIII,faceCode_card P label f hIII⟩
 
 theorem pair_multiplicity (a b : Fin n) (hab : a≠b) :
-    Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=
+    DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=
       (Finset.univ.filter (fun f : Face P => III P f ∧
         incident P f s((label a).val,(label b).val))).card := by
   have hab' : (label a).val≠(label b).val := (label_value_injective P label).ne hab
@@ -149,7 +150,7 @@ theorem pair_multiplicity (a b : Fin n) (hab : a≠b) :
       rcases hi with rfl | rfl
       · exact (mem_faceCode P label f hIII a).2 hp.2.1
       · exact (mem_faceCode P label f hIII b).2 hp.2.2
-  unfold Census.edgeMultiplicity
+  unfold DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity
   rw [hfilter]
   apply Finset.card_image_of_injOn
   intro f hf g hg h
@@ -163,13 +164,13 @@ namespace SupportedExtraction
 
 variable (S : SupportedExtraction P)
 
-def rawBranch : Census.Branch :=
+def rawBranch : DiskCovering.N18.Lower.Classification.Census.Branch :=
   ⟨P.boundary.count,S.circle.length,P.innerSites.card-S.circle.length⟩
 
-theorem rawBranch_mem : S.rawBranch P∈Census.branches := by
+theorem rawBranch_mem : S.rawBranch P∈DiskCovering.N18.Lower.Classification.Census.branches := by
   have h := (S.actual_eighteen P).2
   rcases h with ⟨hB,hI,hk⟩ | ⟨hB,hI,hk⟩ | ⟨hB,hI,hk⟩ |
-    ⟨hB,hI,hk⟩ | ⟨hB,hI,hk⟩ <;> simp [rawBranch,Census.branches,hB,hI,hk]
+    ⟨hB,hI,hk⟩ | ⟨hB,hI,hk⟩ <;> simp [rawBranch,DiskCovering.N18.Lower.Classification.Census.branches,hB,hI,hk]
 
 theorem rawBranch_inner_count :
     (S.rawBranch P).k+(S.rawBranch P).deep=P.innerSites.card := by
@@ -300,7 +301,7 @@ private theorem pairFinset_eq_cases {α : Type*} [DecidableEq α]
   · exact False.elim (hab (ha.trans hb.symm))
 
 private theorem cycle_pair_code {k a b : ℕ} (hab : a≠b) :
-    ({a,b} : Finset ℕ)∈Census.cycleEdgeSet k ↔
+    ({a,b} : Finset ℕ)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet k ↔
       ∃ i : Fin k, s(a,b)=s(i.val,(finRotate k i).val) := by
   constructor
   · intro h
@@ -327,11 +328,11 @@ include hlabel
 theorem label_circle_code (i : Fin S.circle.length) :
     innerLabelValue P label (S.circle.vertex i)=i.val := by
   rw [← hlabel i]
-  exact InnerLabelCode.value_label P label _
+  exact DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.value_label P label _
 
 theorem label_pair_boundary
     (a b : Fin ((S.rawBranch P).k+(S.rawBranch P).deep)) (hab : a≠b) :
-    ({a.val,b.val} : Finset ℕ)∈Census.cycleEdgeSet S.circle.length ↔
+    ({a.val,b.val} : Finset ℕ)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet S.circle.length ↔
       ∃ i : Fin S.circle.length,
         s((label a).val,(label b).val)=
           s(S.circle.vertex i,S.circle.vertex (finRotate S.circle.length i)) := by
@@ -353,16 +354,16 @@ theorem label_pair_boundary
     change s(innerLabelValue P label (label a).val,innerLabelValue P label (label b).val)=
       s(innerLabelValue P label (S.circle.vertex i),
         innerLabelValue P label (S.circle.vertex (finRotate S.circle.length i))) at hm
-    simpa only [InnerLabelCode.value_label,S.label_circle_code P label hlabel] using hm
+    simpa only [DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.value_label,S.label_circle_code P label hlabel] using hm
 
 theorem label_pair_incidence
     (a b : Fin ((S.rawBranch P).k+(S.rawBranch P).deep)) (hab : a≠b) :
-    if ({a.val,b.val} : Finset ℕ)∈Census.cycleEdgeSet S.circle.length then
-      Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=1
-    else Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=0 ∨
-      Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=2 := by
-  simp_rw [InnerLabelCode.pair_multiplicity P label a b hab]
-  by_cases hcyc : ({a.val,b.val} : Finset ℕ)∈Census.cycleEdgeSet S.circle.length
+    if ({a.val,b.val} : Finset ℕ)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet S.circle.length then
+      DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=1
+    else DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=0 ∨
+      DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity (actualInnerFaceSets P label) {a.val,b.val}=2 := by
+  simp_rw [DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.pair_multiplicity P label a b hab]
+  by_cases hcyc : ({a.val,b.val} : Finset ℕ)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet S.circle.length
   · rw [ite_eq_left hcyc]
     obtain ⟨i,hi⟩ := (S.label_pair_boundary P label hlabel a b hab).1 hcyc
     let e : Edge P := ⟨s((label a).val,(label b).val),by
@@ -394,7 +395,7 @@ theorem label_pair_incidence
       exact he (incident_edge P f _ (Finset.mem_filter.mp hf).2.2)
 
 theorem label_deep_neighbors (hd : (S.rawBranch P).deep=1) :
-    4≤(Census.vertexNeighbors (actualInnerFaceSets P label) (S.rawBranch P).k).card := by
+    4≤(DiskCovering.N18.Lower.Classification.Census.vertexNeighbors (actualInnerFaceSets P label) (S.rawBranch P).k).card := by
   let d : Fin ((S.rawBranch P).k+(S.rawBranch P).deep) :=
     ⟨(S.rawBranch P).k,by omega⟩
   let v : Vertex P := (label d).val
@@ -404,7 +405,7 @@ theorem label_deep_neighbors (hd : (S.rawBranch P).deep=1) :
     obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hvc
     have hid : (⟨i.val,by dsimp [rawBranch]; omega⟩ :
         Fin ((S.rawBranch P).k+(S.rawBranch P).deep))=d :=
-      InnerLabelCode.label_value_injective P label ((hlabel i).trans hi)
+      DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.label_value_injective P label ((hlabel i).trans hi)
     have hval := congrArg Fin.val hid
     have hiB := i.isLt
     dsimp [d,rawBranch] at hval
@@ -416,9 +417,9 @@ theorem label_deep_neighbors (hd : (S.rawBranch P).deep=1) :
     have hnot : a∉P.diagram.toPreparedCover.boundaryOwners := by
       intro ho
       exact S.deep_no_outer_neighbor P v hv hvnot a ho hadj
-    simp [StrictInput.innerSites,hnot]
+    simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,hnot]
   have hsubset : ((graph P).neighborFinset v).image (innerLabelValue P label)⊆
-      Census.vertexNeighbors (actualInnerFaceSets P label) (S.rawBranch P).k := by
+      DiskCovering.N18.Lower.Classification.Census.vertexNeighbors (actualInnerFaceSets P label) (S.rawBranch P).k := by
     intro j hj
     obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hj
     have hadj := (graph P).mem_neighborFinset v a |>.mp ha
@@ -433,13 +434,13 @@ theorem label_deep_neighbors (hd : (S.rawBranch P).deep=1) :
     have hfIII := S.onlyIII f hf
     have hp := (pair_incident_iff P f v a).1 hfe
     have hvcode : innerLabelValue P label v=(S.rawBranch P).k :=
-      InnerLabelCode.value_label P label d
+      DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.value_label P label d
     have hne : innerLabelValue P label a≠(S.rawBranch P).k := by
       intro h
-      have hav : a=v := InnerLabelCode.value_injective P label haInner hv (h.trans hvcode.symm)
+      have hav : a=v := DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.value_injective P label haInner hv (h.trans hvcode.symm)
       exact hadj.ne hav.symm
     apply Finset.mem_erase.mpr
-    refine ⟨hne,Finset.mem_biUnion.mpr ⟨InnerLabelCode.faceCode P label f,?_,?_⟩⟩
+    refine ⟨hne,Finset.mem_biUnion.mpr ⟨DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.faceCode P label f,?_,?_⟩⟩
     · apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_image.mpr
         ⟨f,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hfIII⟩,rfl⟩,?_⟩
@@ -449,13 +450,13 @@ theorem label_deep_neighbors (hd : (S.rawBranch P).deep=1) :
       (graph P).degree v := by
     have hinj : Set.InjOn (innerLabelValue P label) ((graph P).neighborFinset v) := by
       intro a ha b hb hab
-      exact InnerLabelCode.value_injective P label
+      exact DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.value_injective P label
         (hneighborInner a ha) (hneighborInner b hb) hab
     rw [Finset.card_image_of_injOn hinj,SimpleGraph.card_neighborFinset_eq_degree]
   have hle := Finset.card_le_card hsubset
   omega
 
-theorem label_inner_incidence : Census.InnerIncidence (S.rawBranch P)
+theorem label_inner_incidence : DiskCovering.N18.Lower.Classification.Census.InnerIncidence (S.rawBranch P)
     (actualInnerFaceSets P label) := by
   constructor
   · intro e he
@@ -475,8 +476,8 @@ omit hlabel
 labeling and its independently checked dissection. -/
 theorem rawInnerLabeling_exists (S : SupportedExtraction P) : Nonempty (RawInnerLabeling P) := by
   obtain ⟨label,hlabel⟩ := S.innerLabel_exists P
-  have hcount : (actualInnerFaceSets P label).card=Census.innerFaceNumber (S.rawBranch P) := by
-    rw [InnerLabelCode.faces_card]
+  have hcount : (actualInnerFaceSets P label).card=DiskCovering.N18.Lower.Classification.Census.innerFaceNumber (S.rawBranch P) := by
+    rw [DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.faces_card]
     have h := (S.inner_face_count P).2
     change (innerFaces P).card =
       2*((S.rawBranch P).k+(S.rawBranch P).deep) - (S.rawBranch P).k - 2
@@ -492,8 +493,8 @@ theorem rawInnerLabeling_exists (S : SupportedExtraction P) : Nonempty (RawInner
     circle_ray := S.toSupportedCircle_rayCover P
     circle_next := Or.inl rfl
     circle_label := hlabel
-    dissection := Census.dissection_of_small_inner_incidence (S.rawBranch_mem P)
-      (actualInnerFaceSets P label) (InnerLabelCode.faces_triangles P label)
+    dissection := DiskCovering.N18.Lower.Classification.Census.dissection_of_small_inner_incidence (S.rawBranch_mem P)
+      (actualInnerFaceSets P label) (DiskCovering.N18.Lower.Classification.ActualDisk.InnerLabelCode.faces_triangles P label)
       hcount (S.label_inner_incidence P label hlabel)
     connected := S.innerGraph_connected P
     boundary_exact := S.inner_boundary_exact P
@@ -507,4 +508,4 @@ theorem actual_raw_inner_labeling : Nonempty (RawInnerLabeling P) := by
   exact S.rawInnerLabeling_exists P
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

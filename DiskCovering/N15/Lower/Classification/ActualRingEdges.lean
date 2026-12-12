@@ -15,13 +15,15 @@ edges. The faces and their guard witnesses are the same `cycleSupport`
 objects already used by the real-direction-covering argument.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -36,7 +38,7 @@ consecutive in the actual ring, in one of the two orientations. -/
 theorem HamiltonianInnerRing.supported_pair_is_ring {k : ℕ}
     (R : D.HamiltonianInnerRing k) (hρ : ρ < radiusMajorant)
     (hk45 : k = 4 ∨ k = 5) (hkI : k = D.innerCount)
-    (hweight : (∑ i : Fin k,SignedAngle.weight (D.prepared.center (R.vertex i))
+    (hweight : (∑ i : Fin k,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (R.vertex i))
       (D.prepared.center (R.vertex (finRotate k i)))) ≠ 0)
     {u v : Fin D.prepared.m} (huv : u ≠ v)
     (hu : D.IsInner u) (hv : D.IsInner v) (hsupport : D.HasBoundarySupport u v) :
@@ -55,11 +57,11 @@ theorem HamiltonianInnerRing.supported_pair_is_ring {k : ℕ}
     intro h
     exact hnone ⟨j,Or.inr ⟨hj.symm,by rw [← hi,h]⟩⟩
   let w : Fin D.prepared.m → Fin D.prepared.m → ℝ :=
-    fun a b => SignedAngle.weight (D.prepared.center a) (D.prepared.center b)
+    fun a b => DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center a) (D.prepared.center b)
   have hchord : D.HasBoundarySupport (R.vertex i) (R.vertex j) := by
     simpa only [hi,hj] using hsupport
-  obtain ⟨s⟩ := FiniteShortCycle.of_chord hk45 D.HasBoundarySupport
-    (fun _ _ h => h.symm) w (fun a b => SignedAngle.weight_swap _ _)
+  obtain ⟨s⟩ := DiskCovering.N15.Lower.Geometry.FiniteShortCycle.of_chord hk45 D.HasBoundarySupport
+    (fun _ _ h => h.symm) w (fun a b => DiskCovering.N15.Lower.Classification.SignedAngle.weight_swap _ _)
     R.vertex R.vertex_injective R.edge_hasBoundarySupport i j hij hnext hprev hchord hweight
   have hsmall : s.length < D.innerCount := by rw [← hkI]; exact s.length_lt
   have hz := D.short_supported_walk_weight_zero hρ s.length_ge_three hsmall s.vertex s.edges
@@ -207,7 +209,7 @@ used: extra BII chords have just been excluded geometrically. -/
 theorem biiFaces_eq_cycleSupport (hρ : ρ < radiusMajorant)
     (c : SimpleCycle D.reducedInnerEdges) (hk45 : c.length = 4 ∨ c.length = 5)
     (hkI : c.length = D.innerCount)
-    (hweight : (∑ i : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex i))
+    (hweight : (∑ i : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex i))
       (D.prepared.center (c.vertex (finRotate c.length i)))) ≠ 0) :
     D.biiFaces = Finset.univ.image (fun i => (D.cycleSupport c i).outside) := by
   classical
@@ -235,7 +237,7 @@ theorem biiFaces_eq_cycleSupport (hρ : ρ < radiusMajorant)
 theorem biiFaces_card (hρ : ρ < radiusMajorant)
     (c : SimpleCycle D.reducedInnerEdges) (hk45 : c.length = 4 ∨ c.length = 5)
     (hkI : c.length = D.innerCount)
-    (hweight : (∑ i : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex i))
+    (hweight : (∑ i : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex i))
       (D.prepared.center (c.vertex (finRotate c.length i)))) ≠ 0) :
     D.biiFaces.card = D.innerCount := by
   rw [D.biiFaces_eq_cycleSupport hρ c hk45 hkI hweight,
@@ -247,7 +249,7 @@ unique original support slot. -/
 theorem biiFace_owner_eq_guard (hρ : ρ < radiusMajorant)
     (c : SimpleCycle D.reducedInnerEdges) (hk45 : c.length = 4 ∨ c.length = 5)
     (hkI : c.length = D.innerCount)
-    (hweight : (∑ i : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex i))
+    (hweight : (∑ i : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex i))
       (D.prepared.center (c.vertex (finRotate c.length i)))) ≠ 0)
     (f : D.ActualFace) (hf : f ∈ D.biiFaces)
     (b : Fin D.boundaryCount) (hb : D.cycle.owner b ∈ f.val) :
@@ -265,7 +267,7 @@ uses the actual distinct guards, not merely an aggregate count of BII faces.
 theorem biiFace_owner_unique (hρ : ρ < radiusMajorant)
     (c : SimpleCycle D.reducedInnerEdges) (hk45 : c.length = 4 ∨ c.length = 5)
     (hkI : c.length = D.innerCount)
-    (hweight : (∑ i : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex i))
+    (hweight : (∑ i : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex i))
       (D.prepared.center (c.vertex (finRotate c.length i)))) ≠ 0)
     (hcard : (guardOwners (D.supportedCycle c).guard).card = c.length)
     (f g : D.ActualFace) (hf : f ∈ D.biiFaces) (hg : g ∈ D.biiFaces)
@@ -279,4 +281,4 @@ theorem biiFace_owner_unique (hρ : ρ < radiusMajorant)
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

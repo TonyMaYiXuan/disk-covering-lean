@@ -61,9 +61,10 @@ meta import DiskCovering.N25.Lower.B15.K9.Exterior.WheelRoutes.Block028
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.WheelRoutes
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.WheelRoutes.NineExterior
+open DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior (SparseOriginal Word)
 
-def catalog : List {rs : List WheelAtlas.Row // rs.all WheelAtlas.Row.test = true} := [
+def catalog : List {rs : List DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas.Row // rs.all DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas.Row.test = true} := [
   ⟨Block000.rows, Block000.actual_check⟩,
   ⟨Block001.rows, Block001.actual_check⟩,
   ⟨Block002.rows, Block002.actual_check⟩,
@@ -99,12 +100,12 @@ def covered (i : Fin 674) : Bool :=
 
 theorem complete : (List.finRange 674).all covered = true := by native_decide
 
-theorem original {ρ : ℝ} {C : Classification.Prepared25 ρ} {w : Word} {T : SparseOriginal C w}
-    (k : Fin 674) (bound : w=WheelAtlas.word k) (B : FanBook.Book C T)
-    (spokes : WheelFaces.Spokes T) : False := by
+theorem original {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ} {w : Word} {T : SparseOriginal C w}
+    (k : Fin 674) (bound : w=DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas.word k) (B : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.FanBook.Book C T)
+    (spokes : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelFaces.Spokes T) : False := by
   obtain ⟨block,_,has⟩ := List.any_eq_true.mp (List.all_eq_true.mp complete k (List.mem_finRange k))
   obtain ⟨r,mem,found⟩ := List.any_eq_true.mp has
   have index : r.index=k := of_decide_eq_true found
-  exact WheelAtlas.contradicts r (List.all_eq_true.mp block.property r mem) (index.symm ▸ bound) B spokes
+  exact DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas.contradicts r (List.all_eq_true.mp block.property r mem) (index.symm ▸ bound) B spokes
 
-end DiskCovering.N25.B15.NineExterior.WheelRoutes
+end DiskCovering.N25.Lower.B15.K9.Exterior.WheelRoutes.NineExterior

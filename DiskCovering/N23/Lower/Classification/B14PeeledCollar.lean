@@ -7,9 +7,9 @@ public import DiskCovering.N23.Lower.Classification.B14PeeledBoundary
 /-! Exact original-face census after one outer ear. The thirteen OOI
 faces, all central-rim OII faces and the one original OOO face exhaust
 the exterior by Euler counting. No independent planar catalogue is used. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.B14Ear
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear
 
-open UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable {D : StrictVoronoiCover} (P : D.B14Ear)
@@ -25,7 +25,7 @@ theorem face_outer_members (i j : Fin 13) :
   · rintro (he | he | he)
     · exact Or.inl (P.owner_injective he)
     · exact Or.inr (P.owner_injective he)
-    · exact (TwoLayerBoundaryCount.mem_interiorSites.mp (P.third_inner i)
+    · exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (P.third_inner i)
         (he ▸ P.owner_boundary j)).elim
   · rintro (rfl | rfl) <;> simp
 
@@ -47,14 +47,14 @@ theorem face_injective : Function.Injective P.face := by
         (P.owner (finRotate 13 j),P.owner j) :=
       Prod.ext (congrArg P.owner hi) (congrArg P.owner hn)
     rw [hij,he] at hdir
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover _
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover _
       (P.face_direction j) hdir).elim
   · exact (finRotate 13).injective hn
 
 theorem face_exterior (i : Fin 13) : P.face i∈D.exteriorFaces := by
   apply (D.mem_exteriorFaces _).mpr
   intro hf
-  exact TwoLayerBoundaryCount.mem_interiorSites.mp
+  exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp
     (D.centralBlock_interior (hf (P.face_contains i).1)) (P.owner_boundary i)
 
 theorem face_ne_rim (i : Fin 13) (j : Fin D.centralBoundary.size) :
@@ -139,11 +139,11 @@ theorem outer_edge_forward (hq : D.outsideCentral.card=0) (f : D.Face)
     rcases ha' with rfl | rfl <;> rcases hb' with rfl | rfl
     · exact (hab rfl).elim
     · exact ⟨rfl,rfl⟩
-    · exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover _ hdir he).elim
+    · exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover _ hdir he).elim
     · exact (hab rfl).elim
   · exact (hab ((D.rimFace_outer_member i (P.owner_boundary a) ha).trans
       (D.rimFace_outer_member i (P.owner_boundary b) hb).symm)).elim
   · exact (hn hcap).elim
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.B14Ear
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear

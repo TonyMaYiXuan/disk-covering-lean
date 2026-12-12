@@ -5,14 +5,14 @@ public import DiskCovering.N25.Lower.B15.ShellChord.Plane.Angles
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.ShellChord.Plane.Block022
+namespace DiskCovering.N25.Lower.B15.ShellChord.Plane.Block022
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
 section
@@ -141,4 +141,4 @@ theorem row135 (_domain : P.Profile [0] none) : 1*(P.X 4) + (13/40)*(P.arc 4) â‰
 
 end
 
-end DiskCovering.N25.B15.ShellChord.Plane.Block022
+end DiskCovering.N25.Lower.B15.ShellChord.Plane.Block022

@@ -4,8 +4,12 @@ public import DiskCovering.N24.Lower.B14.AnnularChart
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.NoAttachment
-open UnitDiskVoronoi OwnerFan Footprint VoronoiAnnulusLink AnnularPacket PlacedStress
+namespace DiskCovering.N24.Lower.B14.NoAttachment
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Rod (orient)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.N24.Lower.B14.Footprint DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.N24.Lower.B14.AnnularPacket DiskCovering.N24.Lower.B14.PlacedStress
 open scoped Classical
 noncomputable section
 
@@ -42,7 +46,7 @@ private theorem begin_eq (rev : Bool) (s : Fin C.rim.size) :
 private theorem index_next (t : Ticket) (s h : ℕ) :
     indexAt t s (h+1)=finRotate 14 (indexAt t s h) := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   change (startAt t s+(h+1))%14=((startAt t s+h)%14+1)%14
   rw [Nat.mod_add_mod,Nat.add_assoc]
 
@@ -106,10 +110,10 @@ private theorem start_positions {t : Ticket} (P : Placement D C) (hs : t.size=C.
       let s : Fin C.rim.size := ⟨j,by omega⟩
       let q : Fin C.rim.size := ⟨j+1,hj⟩
       have nxt : finRotate C.rim.size s=q := by
-        apply Fin.ext; rw [FiniteDirectedCycles.finRotate_val]
+        apply Fin.ext; rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
         exact Nat.mod_eq_of_lt hj
       have len : j<t.word.length := by
-        rw [Ticket.word,List.length_ofFn,hs]
+        rw [AnnularPacket.Ticket.word,List.length_ofFn,hs]
         exact s.isLt
       have add := prefix_cons t.word j len
       have i : indexAt t (j+1) 0=indexAt t j (width t j) := by
@@ -134,7 +138,7 @@ theorem make_origin (hb : D.B=14) (s : Fin C.rim.size) (rev : Bool) :
   let _ := s.neZero
   have e : x=0 := Fin.ext (by simpa using hx)
   subst x
-  cases rev <;> simp [makePlacement,placement,PlacedStress.cyclic]
+  cases rev <;> simp [makePlacement,placement,DiskCovering.N24.Lower.B14.PlacedStress.cyclic]
 
 /-- The only comparison with a published ticket is now equality of its
 two integers (a base-four advance word and a physical ear index) and
@@ -150,7 +154,7 @@ theorem chart_from_numbers {t : Ticket} (hb : D.B=14) (hR : R≤comparisonRadius
   · intro b; rw [ear]; exact marker_eq P hR hb b
 
 def MatchesNumbers (i : Fin 2795) (hb : D.B=14) (s : Fin C.rim.size) (rev : Bool) : Prop :=
-  let t := Annular.ticket i
+  let t := DiskCovering.N24.Lower.B14.Annular.ticket i
   let P := makePlacement D C hb s rev
   t.size=C.rim.size ∧ (∀ x : Fin C.rim.size,width t x.val=span D C (P.S x)) ∧ t.ear=marker P
 
@@ -167,9 +171,9 @@ one-attachment case and a no-attachment case whose cyclic guard data
 avoid every one of the 2,795 geometrically refuted decorations. -/
 theorem remaining_layers (hR : R≤comparisonRadius) (hb : D.B=14) :
     ∃ C : CentralGeometry D,D.m=24 ∧ (
-      (C.rim.size=8 ∧ (CentralBarrier.deepSites D.center).card=1 ∧ (outerNonowners C).card=1) ∨
-      (((C.rim.size=8 ∧ (CentralBarrier.deepSites D.center).card=2) ∨
-        (C.rim.size=9 ∧ (CentralBarrier.deepSites D.center).card=1)) ∧
+      (C.rim.size=8 ∧ (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center).card=1 ∧ (outerNonowners C).card=1) ∨
+      (((C.rim.size=8 ∧ (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center).card=2) ∨
+        (C.rim.size=9 ∧ (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center).card=1)) ∧
         (outerNonowners C).card=0 ∧
         ∀ (s : Fin C.rim.size) (rev : Bool) (i : Fin 2795),¬MatchesNumbers (C:=C) i hb s rev)) := by
   obtain ⟨C,hm,leaf|⟨k,d,a⟩|⟨k,d,a⟩⟩ := actual_layers D hR hb
@@ -178,4 +182,4 @@ theorem remaining_layers (hR : R≤comparisonRadius) (hb : D.B=14) :
   · exact ⟨C,hm,Or.inr ⟨Or.inr ⟨k,d⟩,a,absent_from_table hR hb hm a⟩⟩
 
 end
-end DiskCovering.N24.B14.NoAttachment
+end DiskCovering.N24.Lower.B14.NoAttachment

@@ -8,22 +8,22 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
 /-! The cap-free collar is extracted from the original faces.  Its B+s
 faces are exhausted by the B outer edges and the s central rim edges.
 No supplied triangulation or catalogue coverage is an assumption here. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 def boundaryFace (i : Fin D.B) : D.Face :=
-  Classical.choose (BoundaryFaceOrientation.outer_edge_face
+  Classical.choose (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_edge_face
     D.boundary D.normalizedCover D.rho_half i)
 
 theorem boundaryFace_direction (i : Fin D.B) :
     (D.boundary.owner i, D.boundary.owner (D.boundary.next i)) ∈
       directedEdges (positiveTriangle (D.boundaryFace i)) :=
-  Classical.choose_spec (BoundaryFaceOrientation.outer_edge_face
+  Classical.choose_spec (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_edge_face
     D.boundary D.normalizedCover D.rho_half i)
 
 theorem boundaryFace_contains (i : Fin D.B) :
@@ -37,7 +37,7 @@ theorem boundaryFace_unique (i : Fin D.B) (f : D.Face)
     (ha : D.boundary.owner i ∈ f.val)
     (hb : D.boundary.owner (D.boundary.next i) ∈ f.val) : f = D.boundaryFace i :=
   directed_edge_unique D.normalizedCover f (D.boundaryFace i) _
-    (BoundaryFaceOrientation.boundary_face_directed D.boundary
+    (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary
       D.normalizedCover D.rho_half i f ha hb) (D.boundaryFace_direction i)
 
 def boundaryThird (i : Fin D.B) : Fin D.m :=
@@ -103,7 +103,7 @@ theorem boundaryFace_injective (hc : D.capCount = 0) :
         (D.boundary.owner (D.boundary.next j), D.boundary.owner j) :=
       Prod.ext (congrArg D.boundary.owner he) (congrArg D.boundary.owner hn)
     rw [hij, hp] at hf
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover
       (D.boundaryFace j) (D.boundaryFace_direction j) hf).elim
   · exact D.boundary.next_injective hn
 
@@ -165,7 +165,7 @@ theorem rimFace_injective : Function.Injective D.centralBoundary.outsideFace := 
       Prod.ext (congrArg D.centralBoundary.vertex hn)
         (congrArg D.centralBoundary.vertex he)
     rw [hij, hp] at hf
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover
       (D.centralBoundary.outsideFace j) (D.centralBoundary.outside_edge j) hf).elim
   · exact (finRotate D.centralBoundary.size).injective hn
 
@@ -238,4 +238,4 @@ theorem boundaryThird_centralShell (hq : D.outsideCentral.card = 0)
   exact Finset.mem_inter.mpr ⟨hQ, hs⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

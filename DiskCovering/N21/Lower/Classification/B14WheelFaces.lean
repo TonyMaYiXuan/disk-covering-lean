@@ -11,9 +11,9 @@ supporting face, or one of the three real faces of a two-unused-owner
 fan. Owners omitted by a source remain separate original arc labels.
 -/
 
-namespace DiskCovering.N21.Classification.B14WheelFaces
+namespace DiskCovering.N21.Lower.Classification.B14WheelFaces
 
-open Residual B14WheelData
+open DiskCovering.N21.Lower.Residual Residual.B14WheelData
 open scoped BigOperators
 
 def gap (j : Fin 12) (i : Fin 6) : ℕ := (source j).word.getD i.val 0
@@ -73,7 +73,7 @@ set_option maxHeartbeats 0 in
 the original source owner lookup and every retained three-face fan. -/
 theorem source_roles : ∀ (j : Fin 12) (q : Fin (source j).faces.size),
     Legal j (role j q) ∧ ∀ h : Fin 3,
-      B14WheelTransport.faceSite j q h=roleSite j (role j q) h := by
+      DiskCovering.N21.Lower.Classification.B14WheelTransport.faceSite j q h=roleSite j (role j q) h := by
   native_decide
 
 noncomputable section
@@ -89,13 +89,13 @@ structure PhysicalFaces where
   support : Fin 6 → D.Face
   fan : Fin 6 → Fin 3 → D.Face
   central_mem : ∀ i h,
-    CyclicOwnerFaceNetwork.site D hB frame reversed inner (centralSite i h)∈
+    DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed inner (centralSite i h)∈
       (central i).val
   support_mem : ∀ i h,
-    CyclicOwnerFaceNetwork.site D hB frame reversed inner (supportSite j i h)∈
+    DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed inner (supportSite j i h)∈
       (support i).val
   fan_mem : ∀ i,gap j i=2 → ∀ t h,
-    CyclicOwnerFaceNetwork.site D hB frame reversed inner (fanSite j i t h)∈
+    DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed inner (fanSite j i t h)∈
       (fan i t).val
 
 namespace PhysicalFaces
@@ -108,7 +108,7 @@ def actualFace : FaceRole → D.Face
   | .fan i t => F.fan i t
 
 theorem actualFace_mem (r : FaceRole) (hr : Legal j r) (h : Fin 3) :
-    CyclicOwnerFaceNetwork.site D hB frame reversed F.inner (roleSite j r h)∈
+    DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed F.inner (roleSite j r h)∈
       (F.actualFace r).val := by
   cases r with
   | central i => exact F.central_mem i h
@@ -116,13 +116,13 @@ theorem actualFace_mem (r : FaceRole) (hr : Legal j r) (h : Fin 3) :
   | fan i t => exact F.fan_mem i hr t h
 
 def incidences :
-    CyclicOwnerFaceNetwork.Incidences D hB (B14WheelTransport.layout j) frame reversed where
+    DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.Incidences D hB (DiskCovering.N21.Lower.Classification.B14WheelTransport.layout j) frame reversed where
   inner := F.inner
   faces := fun q => F.actualFace (role j q)
   face_mem := by
     intro q h
-    change CyclicOwnerFaceNetwork.site D hB frame reversed F.inner
-      (B14WheelTransport.faceSite j q h)∈(F.actualFace (role j q)).val
+    change DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed F.inner
+      (DiskCovering.N21.Lower.Classification.B14WheelTransport.faceSite j q h)∈(F.actualFace (role j q)).val
     rw [(source_roles j q).2 h]
     exact F.actualFace_mem (role j q) (source_roles j q).1 h
 
@@ -138,10 +138,10 @@ one common frame; the three fan faces share the same actual ring center. -/
 theorem of_physical_faces (ring : Fin 6→Fin D.m) (deep : Fin D.m)
     (hcentral : ∀ i,∃ f : D.Face,f.val={deep,ring i,ring (i+1)})
     (hsupport : ∀ i,∃ f : D.Face,f.val=
-      {CyclicBoundary.owner D hB frame reversed (guard j i),ring i,ring (i+1)})
+      {DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (guard j i),ring i,ring (i+1)})
     (hfan : ∀ i,gap j i=2→∀ t : Fin 3,∃ f : D.Face,f.val=
-      {ring i,CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩),
-        CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩+1)}) :
+      {ring i,DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩),
+        DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩+1)}) :
     Nonempty (PhysicalFaces D hB j frame reversed) := by
   classical
   let inner : Fin 7→Fin D.m := fun i=>
@@ -150,13 +150,13 @@ theorem of_physical_faces (ring : Fin 6→Fin D.m) (deep : Fin D.m)
   let support : Fin 6→D.Face := fun i=>Classical.choose (hsupport i)
   let fan : Fin 6→Fin 3→D.Face := fun i t=>
     if hi : gap j i=2 then Classical.choose (hfan i hi t) else central 0
-  have hdeep : CyclicOwnerFaceNetwork.site D hB frame reversed inner 0=deep := rfl
+  have hdeep : DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed inner 0=deep := rfl
   have hring (i : Fin 6) :
-      CyclicOwnerFaceNetwork.site D hB frame reversed inner (innerSite i)=ring i := by
+      DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed inner (innerSite i)=ring i := by
     fin_cases i <;> rfl
   have howner (i : Fin 14) :
-      CyclicOwnerFaceNetwork.site D hB frame reversed inner (ownerSite i)=
-        CyclicBoundary.owner D hB frame reversed i := by
+      DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork.site D hB frame reversed inner (ownerSite i)=
+        DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed i := by
     fin_cases i <;> rfl
   have hnext (t : Fin 3) : (⟨t.val+1,by omega⟩ : Fin 14)=⟨t.val,by omega⟩+1 := by
     fin_cases t <;> rfl
@@ -174,13 +174,13 @@ theorem of_physical_faces (ring : Fin 6→Fin D.m) (deep : Fin D.m)
     fin_cases h <;> simp [centralSite,hdeep,hring]
   · intro i h
     rw [show (support i).val=
-      {CyclicBoundary.owner D hB frame reversed (guard j i),ring i,ring (i+1)} from
+      {DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (guard j i),ring i,ring (i+1)} from
         Classical.choose_spec (hsupport i)]
     fin_cases h <;> simp [supportSite,hring,howner]
   · intro i hi t h
     have hf : (fan i t).val=
-        {ring i,CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩),
-          CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩+1)} := by
+        {ring i,DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩),
+          DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩+1)} := by
       simpa only [fan,dite_eq_left hi] using Classical.choose_spec (hfan i hi t)
     rw [hf]
     fin_cases h <;> simp [fanSite,hring,howner,hnext,add_assoc]
@@ -190,13 +190,13 @@ theorem physical_faces_impossible (hR : R≤(upperRadius : ℝ))
     (ring : Fin 6→Fin D.m) (deep : Fin D.m)
     (hcentral : ∀ i,∃ f : D.Face,f.val={deep,ring i,ring (i+1)})
     (hsupport : ∀ i,∃ f : D.Face,f.val=
-      {CyclicBoundary.owner D hB frame reversed (guard j i),ring i,ring (i+1)})
+      {DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (guard j i),ring i,ring (i+1)})
     (hfan : ∀ i,gap j i=2→∀ t : Fin 3,∃ f : D.Face,f.val=
-      {ring i,CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩),
-        CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩+1)}) : False := by
+      {ring i,DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩),
+        DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB frame reversed (start j i+⟨t.val,by omega⟩+1)}) : False := by
   obtain ⟨F⟩ := of_physical_faces D hB j frame reversed ring deep hcentral hsupport hfan
   exact F.impossible hR
 
 end
-end DiskCovering.N21.Classification.B14WheelFaces
+end DiskCovering.N21.Lower.Classification.B14WheelFaces
 

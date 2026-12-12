@@ -7,9 +7,10 @@ public import DiskCovering.N27.Lower.Residual.OwnerArcTriangles
 /-! A physical OO edge belongs to at most one actual mixed face.  A short
 internal chord already has a selected owner-only face on its short side;
 an original boundary edge has its unique original incident face. -/
-namespace DiskCovering.N27.Residual.OwnerArcFilling
+namespace DiskCovering.N27.Lower.Residual.OwnerArcFilling
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteTriangleFan
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteTriangleFan DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -29,7 +30,7 @@ theorem selected_face_on_chord (hB : C.ownerCycle.count≤18)
   have hring : ringPair u v := by
     right
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     dsimp [u,v]
     exact Nat.mod_self _
   have he : F.chain e=1 :=
@@ -50,7 +51,7 @@ theorem mixed_unique_on_arc (hB : C.ownerCycle.count≤18)
     (ha : C.outsideBlock.card=0) (start : Fin C.ownerCycle.count)
     {length : ℕ} (hl : length≤4) (hlower : 0<length) (hlt : length<C.ownerCycle.count)
     (hcount : length+1<(supporters C).card)
-    (f g : MixedIncidence.Face C)
+    (f g : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C)
     (hfa : site C start 0∈f.val.val) (hfb : site C start length∈f.val.val)
     (hga : site C start 0∈g.val.val) (hgb : site C start length∈g.val.val) : f=g := by
   have hinj := arc_site_injective C hB start hl hlt
@@ -105,12 +106,12 @@ theorem mixed_unique_on_arc (hB : C.ownerCycle.count≤18)
 theorem mixed_owner_pair_unique (hB : C.ownerCycle.count≤18)
     (ha : C.outsideBlock.card=0) (hcount : 6≤(supporters C).card)
     (u v : Fin C.ownerCycle.count) (huv : u≠v)
-    (hspan : ShortPaths.cyclicSpan u v≤4)
-    (f g : MixedIncidence.Face C)
+    (hspan : Classification.ShortPaths.cyclicSpan u v≤4)
+    (f g : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C)
     (hfu : C.ownerCycle.owner u∈f.val.val) (hfv : C.ownerCycle.owner v∈f.val.val)
     (hgu : C.ownerCycle.owner u∈g.val.val) (hgv : C.ownerCycle.owner v∈g.val.val) : f=g := by
   have hlower := C.ownerCycle_count_ge_fourteen
-  obtain ⟨length,hpos,hcase⟩ := OwnerArcData.short_arc hB hlower u v huv hspan
+  obtain ⟨length,hpos,hcase⟩ := DiskCovering.N27.Lower.Residual.OwnerArcData.short_arc hB hlower u v huv hspan
   have hl : length.val≤4 := by have := length.isLt; omega
   have hlt : length.val<C.ownerCycle.count := by omega
   have hpaid : length.val+1<(supporters C).card := by omega
@@ -131,4 +132,4 @@ theorem mixed_owner_pair_unique (hB : C.ownerCycle.count≤18)
       exact hgu
 
 end
-end DiskCovering.N27.Residual.OwnerArcFilling
+end DiskCovering.N27.Lower.Residual.OwnerArcFilling

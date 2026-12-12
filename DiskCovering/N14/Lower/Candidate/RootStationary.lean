@@ -11,44 +11,48 @@ public import DiskCovering.Energy.Harmonic.TargetVarianceAnalysis
 The only normalization is one common rotation. The original 116 polynomial
 identities yield the actual 44-rod equilibrium; ordinary real derivatives
 then yield the stationary point of the true Fourier function. -/
-namespace DiskCovering.N14.Candidate.RootStationary
+namespace DiskCovering.N14.Lower.Candidate.RootStationary
+open Root (chartVariable)
+open DiskCovering.Energy.Harmonic (targetVarianceGap targetVarianceGap_zero_of_contacts)
+open Geometry.Basic (Rotation cross dot vsmul vsub)
+open DiskCovering.Energy.Graph (divergence scalarDivergence weightedForce)
 open scoped BigOperators
-open Response Root.PolynomialSemantics
+open DiskCovering.N14.Lower.Candidate.Response Root.PolynomialSemantics
 noncomputable section
 
-def rootX : Anchor → ℝ := AngleSimplex.ofGaps Root.AngleDomain.arc
+def rootX : Anchor → ℝ := DiskCovering.N14.Lower.Candidate.AngleSimplex.ofGaps Root.AngleDomain.arc
 
-theorem rootX_mem : AngleSimplex.Simplex rootX := by
-  apply AngleSimplex.ofGaps_mem
+theorem rootX_mem : DiskCovering.N14.Lower.Candidate.AngleSimplex.Simplex rootX := by
+  apply DiskCovering.N14.Lower.Candidate.AngleSimplex.ofGaps_mem
   · intro i
-    simpa only [AngleSimplex.cap,Root.AngleDomain.turnCap,Rat.cast_div,
+    simpa only [DiskCovering.N14.Lower.Candidate.AngleSimplex.cap,Root.AngleDomain.turnCap,Rat.cast_div,
       Rat.cast_ofNat] using Root.AngleDomain.arc_le_cap i
   · exact Root.AngleDomain.arc_sum
 
 theorem rootX_angle (i : Anchor) :
-    AngleSimplex.angle rootX i = Root.AngleDomain.theta i := by
-  rw [rootX,AngleSimplex.ofGaps_angle]
+    DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX i = Root.AngleDomain.theta i := by
+  rw [rootX,DiskCovering.N14.Lower.Candidate.AngleSimplex.ofGaps_angle]
   exact (Root.AngleDomain.theta_prefix i).symm
 
 def aligned (v : Vertex) : Point :=
   Root.AngleDomain.rootRotation.apply (Root.Realization.actualPoint v.val)
 
 theorem rootX_represents (i : Anchor) :
-    Stationarity.circle (AngleSimplex.angle rootX) i = aligned (anchorIndex i) := by
-  change (Real.cos (AngleSimplex.angle rootX i),Real.sin (AngleSimplex.angle rootX i)) = _
+    DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) i = aligned (anchorIndex i) := by
+  change (Real.cos (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX i),Real.sin (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX i)) = _
   rw [rootX_angle]
   exact (Root.AngleDomain.normalized_represents i).symm
 
 theorem harmonic_root (v : Vertex) :
-    harmonic (Stationarity.circle (AngleSimplex.angle rootX)) v = aligned v := by
-  have hq : Stationarity.circle (AngleSimplex.angle rootX) =
+    harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX)) v = aligned v := by
+  have hq : DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) =
       fun j : Anchor => Root.AngleDomain.rootRotation.apply
         (Root.Realization.actualPoint j.val) := by
     funext j
     exact rootX_represents j
   rw [hq]
-  change LinearResponse.realization matrix _ v = _
-  rw [Stationarity.response_rotation]
+  change DiskCovering.Energy.Graph.LinearResponse.realization matrix _ v = _
+  rw [DiskCovering.Energy.Graph.Stationarity.response_rotation]
   change Root.AngleDomain.rootRotation.apply
     (harmonic (fun j : Anchor => Root.Realization.actualPoint j.val) v) = _
   rw [root_reconstruction]
@@ -114,7 +118,7 @@ theorem actual_divergence (v : Vertex) :
     change scalarDivergence _ _ _ v = _
     have hc := forceCoordinate_semantics v false
     simp only [Bool.false_eq_true,ite_false] at hc
-    rw [hf,Stationarity.scalar_const_mul,← hc]
+    rw [hf,DiskCovering.Energy.Graph.Stationarity.scalar_const_mul,← hc]
     dsimp [Root.Realization.actualForce,Root.Realization.frameForce,
       Root.Realization.coefficientForce,vsmul]
     ring
@@ -129,27 +133,27 @@ theorem actual_divergence (v : Vertex) :
     change scalarDivergence _ _ _ v = _
     have hc := forceCoordinate_semantics v true
     simp only [ite_true] at hc
-    rw [hf,Stationarity.scalar_const_mul,← hc]
+    rw [hf,DiskCovering.Energy.Graph.Stationarity.scalar_const_mul,← hc]
     rfl
 
 theorem root_divergence (v : Vertex) :
     divergence (fun e => (edges e).1) (fun e => (edges e).2)
       (weightedForce edges weight
-        (harmonic (Stationarity.circle (AngleSimplex.angle rootX)))) v =
+        (harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX)))) v =
       Root.AngleDomain.rootRotation.apply (Root.Realization.actualForce v.val) := by
-  have hz : harmonic (Stationarity.circle (AngleSimplex.angle rootX)) = aligned :=
+  have hz : harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX)) = aligned :=
     funext harmonic_root
   rw [hz]
   change divergence _ _ (weightedForce edges weight
     (fun u : Vertex => Root.AngleDomain.rootRotation.apply
       (Root.Realization.actualPoint u.val))) v = _
-  rw [Stationarity.weightedDivergence_rotation,actual_divergence]
+  rw [DiskCovering.Energy.Graph.Stationarity.weightedDivergence_rotation,actual_divergence]
 
 attribute [local irreducible] Root.Realization.actualPoint
 
 theorem root_contacts (e : Edge) :
-    sqDist (harmonic (Stationarity.circle (AngleSimplex.angle rootX)) (edges e).1)
-      (harmonic (Stationarity.circle (AngleSimplex.angle rootX)) (edges e).2) = radius^2 := by
+    sqDist (harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX)) (edges e).1)
+      (harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX)) (edges e).2) = radius^2 := by
   rw [harmonic_root,harmonic_root]
   unfold aligned
   exact (Root.AngleDomain.rootRotation.sqDist_apply
@@ -159,47 +163,47 @@ theorem root_contacts (e : Edge) :
 
 theorem root_gap_zero :
     targetVarianceGap edges weight
-      (harmonic (fun j => (Real.cos (AngleSimplex.angle rootX j),
-        Real.sin (AngleSimplex.angle rootX j)))) radius (1/6) = 0 := by
+      (harmonic (fun j => (Real.cos (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX j),
+        Real.sin (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX j)))) radius (1/6) = 0 := by
   exact targetVarianceGap_zero_of_contacts edges weight _ radius (1/6)
     Root.Realization.weights_sum_fin root_contacts
 
 theorem root_work_zero (h : Anchor → ℝ) :
     (∑ v : Vertex, dot (divergence (fun e => (edges e).1) (fun e => (edges e).2)
       (weightedForce edges weight
-        (harmonic (Stationarity.circle (AngleSimplex.angle rootX)))) v)
-      (harmonic (Stationarity.circleVelocity (AngleSimplex.angle rootX) h) v)) = 0 := by
+        (harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX)))) v)
+      (harmonic (DiskCovering.Energy.Graph.Stationarity.circleVelocity (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) h) v)) = 0 := by
   apply Finset.sum_eq_zero
   intro v _
   by_cases hv : v.val < 10
   · let i : Anchor := ⟨v.val,hv⟩
     have hi : anchorIndex i=v := by apply Fin.ext; rfl
     rw [← hi,harmonic_anchor]
-    change dot _ (vsmul (h i) (Stationarity.tangent
-      (Stationarity.circle (AngleSimplex.angle rootX) i))) = 0
-    rw [Stationarity.dot_tangent,rootX_represents,root_divergence]
+    change dot _ (vsmul (h i) (DiskCovering.Energy.Graph.Stationarity.tangent
+      (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) i))) = 0
+    rw [DiskCovering.Energy.Graph.Stationarity.dot_tangent,rootX_represents,root_divergence]
     change h i*cross
       (Root.AngleDomain.rootRotation.apply (Root.Realization.actualPoint i.val))
       (Root.AngleDomain.rootRotation.apply (Root.Realization.actualForce i.val)) = 0
-    rw [Stationarity.rotation_cross,Root.Realization.anchor_tangency,mul_zero]
+    rw [DiskCovering.Energy.Graph.Stationarity.rotation_cross,Root.Realization.anchor_tangency,mul_zero]
   · let i : Fin 22 := ⟨v.val-10,by omega⟩
     have hi : v.val=10+i.val := by dsimp [i]; omega
     rw [root_divergence,hi,Root.Realization.free_force_zero]
-    simp only [Rotation.apply,mul_zero,sub_zero,add_zero,dot,zero_mul]
+    simp only [Geometry.Basic.Rotation.apply,mul_zero,sub_zero,add_zero,dot,zero_mul]
 
 theorem root_target_derivative (h : Anchor → ℝ) :
     HasDerivAt (fun t => targetVarianceGap edges weight
-      (harmonic (Stationarity.circle
-        (CosinePolynomial.line (AngleSimplex.angle rootX) h t))) radius (1/6)) 0 0 := by
+      (harmonic (DiskCovering.Energy.Graph.Stationarity.circle
+        (DiskCovering.Energy.Analytic.CosinePolynomial.line (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) h t))) radius (1/6)) 0 0 := by
   let z : ℝ → Vertex → Point := fun t =>
-    harmonic (Stationarity.circle (CosinePolynomial.line (AngleSimplex.angle rootX) h t))
+    harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.Energy.Analytic.CosinePolynomial.line (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) h t))
   let velocity : Vertex → Point :=
-    harmonic (Stationarity.circleVelocity (AngleSimplex.angle rootX) h)
-  have hd (v : Vertex) := Stationarity.response_circle_hasDerivAt
-    matrix (AngleSimplex.angle rootX) h v
-  have hzero : z 0 = harmonic (Stationarity.circle (AngleSimplex.angle rootX)) := by
-    simp only [z,CosinePolynomial.line_zero]
-  apply Stationarity.targetVarianceGap_hasDerivAt edges weight z velocity 0 radius (1/6)
+    harmonic (DiskCovering.Energy.Graph.Stationarity.circleVelocity (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) h)
+  have hd (v : Vertex) := DiskCovering.Energy.Graph.Stationarity.response_circle_hasDerivAt
+    matrix (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) h v
+  have hzero : z 0 = harmonic (DiskCovering.Energy.Graph.Stationarity.circle (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX)) := by
+    simp only [z,DiskCovering.Energy.Analytic.CosinePolynomial.line_zero]
+  apply DiskCovering.Energy.Graph.Stationarity.targetVarianceGap_hasDerivAt edges weight z velocity 0 radius (1/6)
   · exact fun v => (hd v).1
   · exact fun v => (hd v).2
   · intro e
@@ -211,28 +215,28 @@ theorem root_target_derivative (h : Anchor → ℝ) :
 /-- The derivative required by the nine-variable Gram consumer, at the
 same aligned root inside the full closed ten-gap simplex. -/
 theorem root_first_zero (h : Fin 9 → ℝ) :
-    CosinePolynomial.first (fun r i => (Fourier.rawFrequency r i.succ : ℝ))
-      Fourier.trueCoefficient (fun i => AngleSimplex.angle rootX i.succ) h = 0 := by
+    DiskCovering.Energy.Analytic.CosinePolynomial.first (fun r i => (DiskCovering.N14.Lower.Candidate.Fourier.rawFrequency r i.succ : ℝ))
+      DiskCovering.N14.Lower.Candidate.Fourier.trueCoefficient (fun i => DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX i.succ) h = 0 := by
   let H : Anchor → ℝ := Fin.cons 0 h
   have hg := root_target_derivative H
   have heq : (fun t => targetVarianceGap edges weight
-      (harmonic (Stationarity.circle
-        (CosinePolynomial.line (AngleSimplex.angle rootX) H t))) radius (1/6)) =
-      fun t => CosinePolynomial.evaluate
-        (fun r j => (Fourier.rawFrequency r j : ℝ)) Fourier.trueCoefficient
-        (CosinePolynomial.line (AngleSimplex.angle rootX) H t)-(5/6:ℝ)*radius^2 := by
+      (harmonic (DiskCovering.Energy.Graph.Stationarity.circle
+        (DiskCovering.Energy.Analytic.CosinePolynomial.line (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) H t))) radius (1/6)) =
+      fun t => DiskCovering.Energy.Analytic.CosinePolynomial.evaluate
+        (fun r j => (DiskCovering.N14.Lower.Candidate.Fourier.rawFrequency r j : ℝ)) DiskCovering.N14.Lower.Candidate.Fourier.trueCoefficient
+        (DiskCovering.Energy.Analytic.CosinePolynomial.line (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) H t)-(5/6:ℝ)*radius^2 := by
     funext t
-    exact Fourier.true_evaluate _
+    exact DiskCovering.N14.Lower.Candidate.Fourier.true_evaluate _
   rw [heq] at hg
-  have hd := (CosinePolynomial.evaluate_line_deriv
-    (fun r j => (Fourier.rawFrequency r j : ℝ)) Fourier.trueCoefficient
-    (AngleSimplex.angle rootX) H 0).sub_const ((5/6:ℝ)*radius^2)
-  have hf : CosinePolynomial.first
-      (fun r j => (Fourier.rawFrequency r j : ℝ)) Fourier.trueCoefficient
-      (AngleSimplex.angle rootX) H = 0 := by
-    simpa only [CosinePolynomial.line_zero] using hd.unique hg
-  simpa only [CosinePolynomial.first,CosinePolynomial.phase,Fin.sum_univ_succ,
-    H,Fin.cons_zero,Fin.cons_succ,AngleSimplex.angle_zero,mul_zero,zero_add] using hf
+  have hd := (DiskCovering.Energy.Analytic.CosinePolynomial.evaluate_line_deriv
+    (fun r j => (DiskCovering.N14.Lower.Candidate.Fourier.rawFrequency r j : ℝ)) DiskCovering.N14.Lower.Candidate.Fourier.trueCoefficient
+    (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) H 0).sub_const ((5/6:ℝ)*radius^2)
+  have hf : DiskCovering.Energy.Analytic.CosinePolynomial.first
+      (fun r j => (DiskCovering.N14.Lower.Candidate.Fourier.rawFrequency r j : ℝ)) DiskCovering.N14.Lower.Candidate.Fourier.trueCoefficient
+      (DiskCovering.N14.Lower.Candidate.AngleSimplex.angle rootX) H = 0 := by
+    simpa only [DiskCovering.Energy.Analytic.CosinePolynomial.line_zero] using hd.unique hg
+  simpa only [DiskCovering.Energy.Analytic.CosinePolynomial.first,DiskCovering.Energy.Analytic.CosinePolynomial.phase,Fin.sum_univ_succ,
+    H,Fin.cons_zero,Fin.cons_succ,DiskCovering.N14.Lower.Candidate.AngleSimplex.angle_zero,mul_zero,zero_add] using hf
 
 end
-end DiskCovering.N14.Candidate.RootStationary
+end DiskCovering.N14.Lower.Candidate.RootStationary

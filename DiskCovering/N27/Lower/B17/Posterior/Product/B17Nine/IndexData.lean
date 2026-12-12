@@ -1,106 +1,65 @@
 module
 
-public import DiskCovering.N27.Lower.B17.Posterior.Product.Omitted
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common000
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common001
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common002
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common003
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common004
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common005
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common006
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common007
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common008
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common009
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common010
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common011
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common012
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common013
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common014
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common015
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common016
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common017
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common018
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common019
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common020
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common021
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common022
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common023
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common024
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common025
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common026
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common027
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common028
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common029
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common030
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common031
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common032
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common033
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common034
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common035
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common036
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common037
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Common038
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual000
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual001
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual002
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual003
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual004
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual005
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual006
-public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.Residual007
+public import DiskCovering.N27.Lower.B17.Posterior.Product.Bundle02
+public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.CommonPart00
+public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.CommonPart01
+public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.CommonPart02
+public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.ResidualPart00
+public import DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine.ResidualPart01
 
 @[expose] public section
 
-namespace DiskCovering.N27.Posterior.Product.B17Nine
+namespace DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine
+open Residual.Posterior.Product (Block join)
 
-def certified : Block 16 DiskCovering.N27.PhaseClosure.B17ProductFinite.contextNine := join [
-  DiskCovering.N27.Posterior.Product.B17Nine.Common000.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common001.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common002.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common003.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common004.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common005.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common006.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common007.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common008.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common009.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common010.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common011.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common012.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common013.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common014.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common015.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common016.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common017.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common018.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common019.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common020.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common021.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common022.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common023.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common024.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common025.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common026.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common027.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common028.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common029.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common030.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common031.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common032.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common033.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common034.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common035.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common036.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common037.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Common038.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual000.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual001.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual002.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual003.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual004.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual005.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual006.certified,
-  DiskCovering.N27.Posterior.Product.B17Nine.Residual007.certified
+def certified : Block 16 PhaseClosure.B17ProductFinite.contextNine := join [
+  Common000.certified,
+  Common001.certified,
+  Common002.certified,
+  Common003.certified,
+  Common004.certified,
+  Common005.certified,
+  Common006.certified,
+  Common007.certified,
+  Common008.certified,
+  Common009.certified,
+  Common010.certified,
+  Common011.certified,
+  Common012.certified,
+  Common013.certified,
+  Common014.certified,
+  Common015.certified,
+  Common016.certified,
+  Common017.certified,
+  Common018.certified,
+  Common019.certified,
+  Common020.certified,
+  Common021.certified,
+  Common022.certified,
+  Common023.certified,
+  Common024.certified,
+  Common025.certified,
+  Common026.certified,
+  Common027.certified,
+  Common028.certified,
+  Common029.certified,
+  Common030.certified,
+  Common031.certified,
+  Common032.certified,
+  Common033.certified,
+  Common034.certified,
+  Common035.certified,
+  Common036.certified,
+  Common037.certified,
+  Common038.certified,
+  Residual000.certified,
+  Residual001.certified,
+  Residual002.certified,
+  Residual003.certified,
+  Residual004.certified,
+  Residual005.certified,
+  Residual006.certified,
+  Residual007.certified
 ]
 
 def indices : Array Nat := certified.val.toArray
@@ -1409,6 +1368,6 @@ def thinWords : Array (List Nat) := (omittedWords 9).toArray
 def lookupAt (i : Fin 17551) : Bool :=
   let pos := address[i.val]?.getD 0
   if pos < 17551 then decide (indices[pos]? = some i.val)
-  else decide (thinWords[pos-17551]? = some (DiskCovering.N27.PhaseClosure.B17ProductFinite.word 9 i.val))
+  else decide (thinWords[pos-17551]? = some (PhaseClosure.B17ProductFinite.word 9 i.val))
 
-end DiskCovering.N27.Posterior.Product.B17Nine
+end DiskCovering.N27.Lower.B17.Posterior.Product.B17Nine

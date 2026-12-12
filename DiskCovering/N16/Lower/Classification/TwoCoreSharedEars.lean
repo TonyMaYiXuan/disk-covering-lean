@@ -8,13 +8,14 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreTwoEarGeometry
 
 /-! The overlapping ear caps use the same five actual boundary owners. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
-open DiskCovering.N16.Classification
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
+
 open scoped BigOperators
 
 noncomputable section
@@ -231,4 +232,4 @@ theorem TwoCoreSupportedCycle.four_outer_ear_unique {ρ : ℝ} {s : TwoCoreInput
     exact c.four_overlapping_ears_impossible hB b hb ha
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -10,11 +10,12 @@ The definitions of ear middles and the skip successor are the same
 actual predicates used by the B12 active ring.  Only the small finite
 cyclic-index facts change from twelve to thirteen positions. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 namespace B13ActiveIndices
 
-open PreparedCover
+open DiskCovering.N17.Lower.Classification.PreparedCover
 
 def next13 (i : ℕ) : ℕ := (i+1)%13
 
@@ -46,21 +47,22 @@ theorem four_distinct : ∀ i : Fin 13,
 
 end B13ActiveIndices
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteCycleFilling DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 
 noncomputable section
 
 namespace PreparedCover
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
 theorem thirteen_next_distinct (hB : G.boundary.count = 13) (i : Fin G.boundary.count) :
     i ≠ G.next i ∧ i ≠ G.next (G.next i) ∧ G.next i ≠ G.next (G.next i) := by
   let j : Fin 13 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-  have h := B13ActiveIndices.thirteen_distinct j
-  simp only [B13ActiveIndices.next13, j] at h
+  have h := DiskCovering.N17.Lower.Classification.B13ActiveIndices.thirteen_distinct j
+  simp only [DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, j] at h
   refine ⟨?_, ?_, ?_⟩
   all_goals
     intro he
@@ -81,9 +83,9 @@ theorem thirteen_chord_not_boundary (hB : G.boundary.count = 13) (i : Fin G.boun
     have hi := G.boundary.owner_injective hk.2
     have hv := congrArg Fin.val (hi.trans (congrArg G.next hk'.symm))
     let j : Fin 13 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-    have hf := (B13ActiveIndices.four_distinct j).1
+    have hf := (DiskCovering.N17.Lower.Classification.B13ActiveIndices.four_distinct j).1
     simp only [next, Fin.val_mk, hB] at hv
-    exact hf (by simpa only [B13ActiveIndices.next13, j] using hv.symm)
+    exact hf (by simpa only [DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, j] using hv.symm)
 
 theorem thirteen_outer_face_at_two_chord (hB : G.boundary.count = 13)
     (i : Fin G.boundary.count) (f : G.Face)
@@ -120,17 +122,17 @@ theorem thirteen_outer_face_at_two_chord (hB : G.boundary.count = 13)
   have hki : k'.val ≠ i'.val := by
     intro he
     exact hik.1 (congrArg G.boundary.owner (Fin.ext he.symm))
-  have hkc : k'.val ≠ B13ActiveIndices.next13 (B13ActiveIndices.next13 i'.val) := by
+  have hkc : k'.val ≠ DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13 (DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13 i'.val) := by
     intro he
     have he' : k = c := Fin.ext (by simpa only [c, next, Fin.val_mk, hB,
-      B13ActiveIndices.next13, i', k'] using he)
+      DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, i', k'] using he)
     exact hck.1 (congrArg G.boundary.owner he'.symm)
-  have hkm := B13ActiveIndices.common_neighbor_two i' k' hki hkc
+  have hkm := DiskCovering.N17.Lower.Classification.B13ActiveIndices.common_neighbor_two i' k' hki hkc
     (by simpa only [hB, i', k'] using G.thirteen_outer_edge_twoNear hB i k hik)
-    (by simpa only [hB, c, next, Fin.val_mk, B13ActiveIndices.next13, i', k'] using
+    (by simpa only [hB, c, next, Fin.val_mk, DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, i', k'] using
       G.thirteen_outer_edge_twoNear hB c k hck)
   have hkm' : k = G.next i := Fin.ext
-    (by simpa only [next, Fin.val_mk, hB, B13ActiveIndices.next13, i', k'] using hkm)
+    (by simpa only [next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, i', k'] using hkm)
   have heq : f.val = {G.boundary.owner i, G.boundary.owner c, v} := by
     simpa only [f.linkTriangle_vertices] using hs.2.2.2
   rw [heq, ← hk, hkm']
@@ -195,8 +197,8 @@ theorem thirteen_ears_not_adjacent (hB : G.boundary.count = 13)
   rw [G.thirteen_face_at_ear_middle hB i hi f hmf, G.thirteenEarFace_val] at hfar
   simp only [Finset.mem_insert, Finset.mem_singleton] at hfar
   let j : Fin 13 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-  have hdistinct := B13ActiveIndices.four_distinct j
-  simp only [B13ActiveIndices.next13, j] at hdistinct
+  have hdistinct := DiskCovering.N17.Lower.Classification.B13ActiveIndices.four_distinct j
+  simp only [DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, j] at hdistinct
   rcases hfar with h | h | h
   all_goals
     have he := congrArg Fin.val (G.boundary.owner_injective h)
@@ -210,7 +212,7 @@ theorem thirteen_earMiddles_not_adjacent (hB : G.boundary.count = 13)
   exact G.thirteen_ears_not_adjacent hB i hi ((G.earMiddle_next_iff (G.next i)).mp hn)
 
 theorem thirteen_activeOwners_card_ge_six (hB : G.boundary.count = 13) : 6 ≤ G.activeOwners.card := by
-  have h := BoundaryEarCount.twice_card_le_of_no_adjacent G.earMiddles G.next
+  have h := DiskCovering.Geometry.Radial.BoundaryEarCount.twice_card_le_of_no_adjacent G.earMiddles G.next
     G.next_injective (by
       intro i hi hni
       exact G.thirteen_earMiddles_not_adjacent hB i (Finset.mem_filter.mp hi).2
@@ -328,18 +330,18 @@ theorem thirteen_outer_face_at_boundary_edge_middle (hB : G.boundary.count = 13)
   have hki : k'.val ≠ i'.val := by
     intro he
     exact hik.1 (congrArg G.boundary.owner (Fin.ext he.symm))
-  have hkn : k'.val ≠ B13ActiveIndices.next13 i'.val := by
+  have hkn : k'.val ≠ DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13 i'.val := by
     intro he
     have he' : k = G.next i := Fin.ext (by simpa only [next, Fin.val_mk, hB,
-      B13ActiveIndices.next13, i', k'] using he)
+      DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, i', k'] using he)
     exact hnk.1 (congrArg G.boundary.owner he'.symm)
-  have hcommon := B13ActiveIndices.common_neighbor_one i' k' hki hkn
+  have hcommon := DiskCovering.N17.Lower.Classification.B13ActiveIndices.common_neighbor_one i' k' hki hkn
     (by simpa only [hB, i', k'] using G.thirteen_outer_edge_twoNear hB i k hik)
-    (by simpa only [hB, next, Fin.val_mk, B13ActiveIndices.next13, i', k'] using
+    (by simpa only [hB, next, Fin.val_mk, DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, i', k'] using
       G.thirteen_outer_edge_twoNear hB (G.next i) k hnk)
   rcases hcommon with h | h
   · have he : G.next k = i := Fin.ext
-      (by simpa only [next, Fin.val_mk, hB, B13ActiveIndices.next13, i', k'] using h)
+      (by simpa only [next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, i', k'] using h)
     have hear : G.IsEar k := by
       change VoronoiAdjacent G.centers (G.boundary.owner k)
         (G.boundary.owner (G.next (G.next k)))
@@ -347,7 +349,7 @@ theorem thirteen_outer_face_at_boundary_edge_middle (hB : G.boundary.count = 13)
       exact voronoiDualGraph_symmetric G.centers hnk
     exact Or.inl ⟨k, hear, he⟩
   · have he : k = G.next (G.next i) := Fin.ext
-      (by simpa only [next, Fin.val_mk, hB, B13ActiveIndices.next13, i', k'] using h)
+      (by simpa only [next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.B13ActiveIndices.next13, i', k'] using h)
     have hear : G.IsEar i := by simpa only [IsEar, he] using hik
     exact Or.inr ⟨i, hear, rfl⟩
 
@@ -419,4 +421,4 @@ theorem thirteen_active_edge_unique_mixed_face (hB : G.boundary.count = 13)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

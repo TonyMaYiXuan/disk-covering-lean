@@ -18,9 +18,10 @@ new common witnesses from actual nearest-cell three-cliques and the proved
 minimum-cover short-cycle theorem. These two transports have distinct
 geometric premises and share the same path semantics below.
 -/
-namespace DiskCovering.N27.Residual.SourcePathDomain
+namespace DiskCovering.N27.Lower.Residual.SourcePathDomain
+open DiskCovering.N27.Root (upperRadius)
 open scoped BigOperators
-open PathDomain RelativeBoundaryAngle PhaseLeaf
+open DiskCovering.N27.Lower.Residual.PathDomain DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.N27.Lower.Residual.PhaseLeaf
 
 namespace Cyclic
 
@@ -136,26 +137,26 @@ structure PairRule (d : Data) (B : ℕ) where
 
 namespace PairRule
 
-def row {d : Data} {B : ℕ} (c : PairRule d B) : PhaseDifference.Difference B :=
+def row {d : Data} {B : ℕ} (c : PairRule d B) : DiskCovering.N27.Lower.Exact.PhaseDifference.Difference B :=
   pairRow c.left c.right c.cap
 
 def check {d : Data} {B : ℕ} (c : PairRule d B) : Bool := decide (
   c.path.check = true ∧ c.path.steps ≤ c.cap.val+1 ∧
   c.path.start = .inl (.anchor c.left.val) ∧
   c.path.finish = .inl (.anchor c.right.val) ∧
-  (Cyclic.steps c.left c.right : ℚ)*gapCap < 1-pairCap c.cap)
+  (DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.steps c.left c.right : ℚ)*gapCap < 1-pairCap c.cap)
 
 theorem check_sound {d : Data} {B n : ℕ} (c : PairRule d B)
-    (hc : c.check = true) (hcyclic : Cyclic.check B = true)
+    (hc : c.check = true) (hcyclic : DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.check B = true)
     (p : Placement n) (C : Fin n → Point) (s : ℝ)
     (hs : 0 ≤ s) (hsU : s ≤ upperRadius) (hp : p.Premises d C s)
-    (turn : Fin B → ℝ) (hturn : Cyclic.Domain turn)
+    (turn : Fin B → ℝ) (hturn : DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.Domain turn)
     (ha : ∀ i : Fin B, p.anchors i.val = unitPoint (2*Real.pi*turn i)) :
     c.row.Holds turn := by
   rcases of_decide_eq_true hc with ⟨hpath,hsteps,hstart,hfinish,hbranch⟩
-  have hb := Cyclic.span_bounds hcyclic turn hturn c.left c.right
+  have hb := DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.span_bounds hcyclic turn hturn c.left c.right
   refine pairRow_of_actual_path c.path hpath p C s hs hsU hp turn
-    c.left c.right c.cap hsteps ?_ ?_ hb.1 (Cyclic.steps c.left c.right) hb.2 hbranch
+    c.left c.right c.cap hsteps ?_ ?_ hb.1 (DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.steps c.left c.right) hb.2 hbranch
   · rw [hstart]
     exact ha c.left
   · rw [hfinish]
@@ -169,12 +170,12 @@ structure BallRule (d : Data) (B : ℕ) where
   next : Fin count → Fin count
   selected : Fin count
   cap : Fin 4
-  node : PathDomain.Vertex
+  node : DiskCovering.N27.Lower.Residual.PathDomain.Vertex
   paths : Fin count → Path d
 
 namespace BallRule
 
-def row {d : Data} {B : ℕ} (c : BallRule d B) : PhaseDifference.Difference B :=
+def row {d : Data} {B : ℕ} (c : BallRule d B) : DiskCovering.N27.Lower.Exact.PhaseDifference.Difference B :=
   ballRow (c.index c.selected) (c.index (c.next c.selected)) c.cap
 
 def check {d : Data} {B : ℕ} (c : BallRule d B) : Bool := decide (
@@ -185,13 +186,13 @@ def check {d : Data} {B : ℕ} (c : BallRule d B) : Bool := decide (
     (c.paths i).steps ≤ c.cap.val+1) ∧
   (∑ i, wrap (c.index i) (c.index (c.next i))) = 1 ∧
   ∀ i, i ≠ c.selected →
-    (Cyclic.steps (c.index i) (c.index (c.next i)) : ℚ)*gapCap+ballCap c.cap < 1)
+    (DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.steps (c.index i) (c.index (c.next i)) : ℚ)*gapCap+ballCap c.cap < 1)
 
 theorem check_sound {d : Data} {B n : ℕ} (c : BallRule d B)
-    (hc : c.check = true) (hcyclic : Cyclic.check B = true)
+    (hc : c.check = true) (hcyclic : DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.check B = true)
     (p : Placement n) (C : Fin n → Point) (s : ℝ)
     (hs : 0 ≤ s) (hsU : s ≤ upperRadius) (hp : p.Premises d C s)
-    (turn : Fin B → ℝ) (hturn : Cyclic.Domain turn)
+    (turn : Fin B → ℝ) (hturn : DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.Domain turn)
     (ha : ∀ i : Fin B, p.anchors i.val = unitPoint (2*Real.pi*turn i)) :
     c.row.Holds turn := by
   rcases of_decide_eq_true hc with ⟨hn,hd,hpaths,hwrap,hbranch⟩
@@ -206,9 +207,9 @@ theorem check_sound {d : Data} {B n : ℕ} (c : BallRule d B)
   refine ballRow_of_actual_paths c.paths (fun i => (hpaths i).1) p C s hs hsU hp
     c.node turn c.index c.next hn c.cap c.selected hd
     (fun i => (hpaths i).2.1) ?_ (fun i => (hpaths i).2.2.2)
-    (fun i => (Cyclic.span_bounds hcyclic turn hturn _ _).1) hsum
-    (fun i => Cyclic.steps (c.index i) (c.index (c.next i)))
-    (fun i => (Cyclic.span_bounds hcyclic turn hturn _ _).2) hbranch
+    (fun i => (DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.span_bounds hcyclic turn hturn _ _).1) hsum
+    (fun i => DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.steps (c.index i) (c.index (c.next i)))
+    (fun i => (DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.span_bounds hcyclic turn hturn _ _).2) hbranch
   intro i
   rw [(hpaths i).2.2.1]
   exact ha (c.index i)
@@ -223,9 +224,9 @@ inductive Rule (d : Data) (B : ℕ) where
 
 namespace Rule
 
-def row {d : Data} {B : ℕ} : Rule d B → PhaseDifference.Difference B
-  | .adjacent i => ⟨i, Cyclic.next i, gapCap-wrap i (Cyclic.next i)⟩
-  | .order i => ⟨Cyclic.next i, i, wrap i (Cyclic.next i)⟩
+def row {d : Data} {B : ℕ} : Rule d B → DiskCovering.N27.Lower.Exact.PhaseDifference.Difference B
+  | .adjacent i => ⟨i, DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.next i, gapCap-wrap i (DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.next i)⟩
+  | .order i => ⟨DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.next i, i, wrap i (DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.next i)⟩
   | .pair c => c.row
   | .ball c => c.row
 
@@ -235,22 +236,22 @@ def check {d : Data} {B : ℕ} : Rule d B → Bool
   | .ball c => c.check
 
 theorem check_sound {d : Data} {B n : ℕ} (c : Rule d B)
-    (hc : c.check = true) (hcyclic : Cyclic.check B = true)
+    (hc : c.check = true) (hcyclic : DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.check B = true)
     (p : Placement n) (C : Fin n → Point) (s : ℝ)
     (hs : 0 ≤ s) (hsU : s ≤ upperRadius) (hp : p.Premises d C s)
-    (turn : Fin B → ℝ) (hturn : Cyclic.Domain turn)
+    (turn : Fin B → ℝ) (hturn : DiskCovering.N27.Lower.Residual.SourcePathDomain.Cyclic.Domain turn)
     (ha : ∀ i : Fin B, p.anchors i.val = unitPoint (2*Real.pi*turn i)) :
     c.row.Holds turn := by
   cases c with
   | adjacent i =>
     have h := (hturn i).2
-    dsimp [row, PhaseDifference.Difference.Holds]
+    dsimp [row, DiskCovering.N27.Lower.Exact.PhaseDifference.Difference.Holds]
     push_cast
     dsimp [forwardSpan] at h
     linarith
   | order i =>
     have h := (hturn i).1
-    dsimp [row, PhaseDifference.Difference.Holds]
+    dsimp [row, DiskCovering.N27.Lower.Exact.PhaseDifference.Difference.Holds]
     dsimp [forwardSpan] at h
     linarith
   | pair c => exact c.check_sound hc hcyclic p C s hs hsU hp turn hturn ha
@@ -260,16 +261,16 @@ end Rule
 
 /-- A proved difference row is exactly a row of the phase affine system.
 The coefficients are compared as rational vectors before evaluating x. -/
-theorem row_to_affine {n : ℕ} (r : PhaseDifference.Difference (n+1))
-    (a : QVec n) (b : ℚ) (ha : a = fun i => -SourcePhysical.frequency (r.left,r.right) i)
-    (hb : b = -r.upper) (x : RVec n) (hrow : r.Holds (SourcePhysical.turns x)) :
+theorem row_to_affine {n : ℕ} (r : DiskCovering.N27.Lower.Exact.PhaseDifference.Difference (n+1))
+    (a : QVec n) (b : ℚ) (ha : a = fun i => -DiskCovering.N27.Lower.Residual.SourcePhysical.frequency (r.left,r.right) i)
+    (hb : b = -r.upper) (x : RVec n) (hrow : r.Holds (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x)) :
     (b : ℝ) ≤ dotR a x := by
   rw [ha, hb]
-  have he : dotR (fun i => -SourcePhysical.frequency (r.left,r.right) i) x =
-      -dotR (SourcePhysical.frequency (r.left,r.right)) x := by
+  have he : dotR (fun i => -DiskCovering.N27.Lower.Residual.SourcePhysical.frequency (r.left,r.right) i) x =
+      -dotR (DiskCovering.N27.Lower.Residual.SourcePhysical.frequency (r.left,r.right)) x := by
     simp only [dotR, Rat.cast_neg, neg_mul, Finset.sum_neg_distrib]
-  rw [he, SourcePhysical.frequency_dot, Rat.cast_neg]
-  dsimp [PhaseDifference.Difference.Holds] at hrow
+  rw [he, DiskCovering.N27.Lower.Residual.SourcePhysical.frequency_dot, Rat.cast_neg]
+  dsimp [DiskCovering.N27.Lower.Exact.PhaseDifference.Difference.Holds] at hrow
   linarith
 
 
@@ -286,7 +287,7 @@ def mapHub {source auxiliary : Data} (t : WitnessTransport source auxiliary) : H
   | .face f => t.origin f
 
 def mapVertex {source auxiliary : Data} (t : WitnessTransport source auxiliary) :
-    PathDomain.Vertex → PathDomain.Vertex
+    DiskCovering.N27.Lower.Residual.PathDomain.Vertex → DiskCovering.N27.Lower.Residual.PathDomain.Vertex
   | .inl h => .inl (t.mapHub h)
   | .inr i => .inr i
 
@@ -304,11 +305,11 @@ def placement {source auxiliary : Data} (t : WitnessTransport source auxiliary)
     | .face k => p.faceWitness k
 
 theorem position_eq {source auxiliary : Data} (t : WitnessTransport source auxiliary)
-    {n : ℕ} (p : Placement n) (C : Fin n → Point) (v : PathDomain.Vertex) :
+    {n : ℕ} (p : Placement n) (C : Fin n → Point) (v : DiskCovering.N27.Lower.Residual.PathDomain.Vertex) :
     (t.placement p).position C v = p.position C (t.mapVertex v) := by
   rcases v with (i | f) | i
   · rfl
-  · cases h : t.origin f <;> simp [placement, Placement.position_roles, mapVertex, mapHub, h]
+  · cases h : t.origin f <;> simp [placement, DiskCovering.N27.Lower.Residual.Placement.position_roles, mapVertex, mapHub, h]
   · rfl
 
 theorem check_sound {source auxiliary : Data} (t : WitnessTransport source auxiliary)
@@ -327,4 +328,4 @@ end WitnessTransport
 
 
 
-end DiskCovering.N27.Residual.SourcePathDomain
+end DiskCovering.N27.Lower.Residual.SourcePathDomain

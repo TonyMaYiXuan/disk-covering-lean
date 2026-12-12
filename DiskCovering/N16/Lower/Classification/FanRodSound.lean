@@ -7,9 +7,10 @@ public import DiskCovering.N16.Lower.Classification.RodTable
 
 /-! The bounded finite fan paths denote rods of the actual auxiliary table. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.N16
+
 
 /-- Every checked fan rod is an auxiliary-table rod. The check's own face
 index bound ensures that its fallback face cannot occur. -/
@@ -48,4 +49,4 @@ theorem fanRodEdge_auxiliary (B : ℕ) (faces : List Face) (u v : ℕ)
   · simpa [a,b,min_eq_left huv,max_eq_right huv] using hnorm
   · simpa [a,b,min_eq_right hvu,max_eq_left hvu,or_comm] using hnorm
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

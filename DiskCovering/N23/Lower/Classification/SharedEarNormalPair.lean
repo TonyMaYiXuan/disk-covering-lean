@@ -10,9 +10,10 @@ public import DiskCovering.N23.Lower.Classification.R1SevenChargeExclusion
 shared-ear prices are summed. The existing same-arc comparison
 H₀ ≤ N + 1/15 supplies the merged price. The exact repeated-owner
 deficit cancels the second occurrence of that same original arc. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 
@@ -21,7 +22,7 @@ variable (D : StrictVoronoiCover) (S : OriginStar D)
 def sharedShadowCost (hz : ShellNeighbors D S) (c : Charge D S) : ℝ :=
   (match c with
     | .inl _ => 2063 / 10000
-    | .inr _ => 73 / 400) - D.arc (chargeOwner D S hz c)
+    | .inr _ => 73 / 400) - (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)
 
 private theorem sum_le_drop_pair {α : Type*} [Fintype α] [DecidableEq α]
     (v b : α → ℝ) (i j : α) (hij : i ≠ j) {ε : ℝ}
@@ -49,15 +50,15 @@ theorem shared_zero_price (hz : ShellNeighbors D S) :
     (by norm_num : (0 : ℝ) ∈ Set.Icc (0 : ℝ) (3/10))
   simp only [zero_mul, sub_zero] at hnet
   change edgeTurn D S P.left.val + edgeTurn D S P.right.val ≤
-    Geometry.RepeatedNormalEnvelope.value 0 P.arc at hnet
-  have hcompare := Geometry.RepeatedOwnerNormalComparison.zero_repeated_le_normal
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 P.arc at hnet
+  have hcompare := DiskCovering.N23.Lower.Geometry.RepeatedOwnerNormalComparison.zero_repeated_le_normal
     P.physical_arc
   have hnormal : pricedEnvelope .E U 0 P.arc =
-      Geometry.SharedEarShadow.normal P.arc := by
-    rw [pricedEnvelope, Geometry.R1ClusterCoupledConcavity.zero_envelopeProfile_eq P.radial_gt_three]
-    simp only [Geometry.SharedEarShadow.normal, basicCapacity, BasicKind.shift, BasicKind.span, Nat.cast_one]
+      DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal P.arc := by
+    rw [pricedEnvelope, DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.zero_envelopeProfile_eq P.radial_gt_three]
+    simp only [DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal, basicCapacity, DiskCovering.Energy.SupportCapacity.BasicKind.shift, DiskCovering.Energy.SupportCapacity.BasicKind.span, Nat.cast_one]
   rw [hnormal] at hcompare
-  have hprice := Geometry.SharedEarShadow.normal_affine P.physical_arc
+  have hprice := DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal_affine P.physical_arc
   change edgeTurn D S P.left.val + edgeTurn D S P.right.val ≤
     2063/10000 - P.arc + 1/15
   linarith only [hnet, hcompare, hprice]
@@ -68,8 +69,8 @@ private theorem shared_patch_turn (hz : ShellNeighbors D S) (f : PatchFace D S)
     (hf : ShortPatch D S hz f) :
     edgeTurn D S f.val ≤ ∑ j : Fin 2, sharedShadowCost D S hz (.inr (f,j)) := by
   have hp := shared_short_patch_shadow D S hz f hf
-  have h0 := Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,0))
-  have h1 := Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,1))
+  have h0 := DiskCovering.N23.Lower.Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,0))
+  have h1 := DiskCovering.N23.Lower.Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,1))
   have ht := edgeTurn_le_edgeView D S f.val
   simp only [Fin.sum_univ_two]
   change edgeTurn D S f.val ≤
@@ -86,7 +87,7 @@ theorem shared_normal_pair_demand (hz : ShellNeighbors D S) (P : NormalPair D S)
     P.left P.right P.left_ne_right
     (fun n _ _ => (edgeTurn_le_edgeView D S n.val).trans
       ((shared_normal_shadow D S n).trans
-        (Geometry.SharedEarShadow.normal_affine (D.physical_arc _))))
+        (DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal_affine (D.physical_arc _))))
     (P.shared_zero_price hz)
   have hP := Finset.sum_le_sum (s := (Finset.univ : Finset (PatchFace D S)))
     (fun f _ => shared_patch_turn D S hz f (hshort f))
@@ -198,4 +199,4 @@ theorem r1_at_most_six_zero_three_roots_excludes
   exact r1_at_most_six_root_normal_pair_excludes D S hB hs hz hq hd P
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

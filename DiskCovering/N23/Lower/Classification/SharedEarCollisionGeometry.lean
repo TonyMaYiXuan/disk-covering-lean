@@ -11,9 +11,11 @@ The original collision determines the actual common root spoke. Every
 radius, witness, common owner and sign below comes from that same cover.
 -/
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq vsub)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -50,15 +52,15 @@ theorem ear_mem_outside (hz : ShellNeighbors D S) (f : PatchFace D S)
     simp
 
 theorem short_ear_turn (f : PatchFace D S) (j k : Fin 2) :
-    SignedAngle.turn (D.center (other f.val j)) (D.center (earVertex D S f))+
-      SignedAngle.turn (D.center (earVertex D S f)) (D.center (other f.val k))=
-      SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k)) := by
+    DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (other f.val j)) (D.center (earVertex D S f))+
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (earVertex D S f)) (D.center (other f.val k))=
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k)) := by
   obtain ⟨w,hw⟩ := S.outside_halfPlane (partner D S f).val (partner D S f).property.2
   have hmem (l : Fin 2) : other f.val l ∈ (partner D S f).val.val := by
     fin_cases l
     · exact partner_left D S f
     · exact partner_right D S f
-  exact SignedAngle.turn_add_of_halfPlane (hw _ (hmem j))
+  exact DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane (hw _ (hmem j))
     (hw _ (earVertex_spec D S f).1) (hw _ (hmem k))
 
 theorem patch_chord (f : PatchFace D S) (j k : Fin 2) :
@@ -80,7 +82,7 @@ theorem normal_patch_collision_bound (hz : ShellNeighbors D S)
     (j k : Fin 2) (hjk : j ≠ k)
     (he : chargeOwner D S hz (.inl n)=chargeOwner D S hz (.inr (f,j))) :
     edgeTurn D S n.val+edgeTurn D S f.val ≤
-      Geometry.SharedEarCollision.normalPatch (portArc D S hz (f.val,j))
+      DiskCovering.N23.Lower.Geometry.SharedEarCollision.normalPatch (portArc D S hz (f.val,j))
         (portArc D S hz (f.val,k)) := by
   let p : Port D S := mate D S (f.val,j)
   let i := normalIndex D S n.val n.property
@@ -95,7 +97,7 @@ theorem normal_patch_collision_bound (hz : ShellNeighbors D S)
   have howner : D.supportOwner i=D.supportOwner (portEdge D S hz f.val j) := he
   have hrad : U*radialT U (portArc D S hz (f.val,j)) ≤ length O := by
     have h := D.owner_radius_lower (D.supportOwner i)
-    have ha : D.arc (D.supportOwner i)=portArc D S hz (f.val,j) := congrArg D.arc howner
+    have ha : (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)=portArc D S hz (f.val,j) := congrArg (Energy.Analytic.RadialStrictVoronoiCover.arc D) howner
     rw [ha] at h
     exact h
   have hWz : U*(radialT U (portArc D S hz (f.val,j))-1) ≤ length Wz := by
@@ -143,10 +145,10 @@ theorem normal_patch_collision_bound (hz : ShellNeighbors D S)
     have hOS : sqDist O (D.center (other f.val j)) ≤ (2*U)^2 := by
       rw [hS]
       exact hOright
-    have hb := Geometry.SharedEarCollision.normal_patch_bound
+    have hb := DiskCovering.N23.Lower.Geometry.SharedEarCollision.normal_patch_bound
       (portArc_mem D S hz (f.val,j)) (portArc_mem D S hz (f.val,k))
       hrad hWz hWb hOleft hOS hOear hleft hcommon hWbH hWbB hchord hear
-    have hn : edgeTurn D S n.val=SignedAngle.turn
+    have hn : edgeTurn D S n.val=DiskCovering.Geometry.Basic.SignedAngle.turn
         (D.center (D.centralBoundary.vertex i)) (D.center (other f.val j)) := by
       rw [normal_edgeTurn_eq_rimTurn,hS]
       rfl
@@ -163,34 +165,34 @@ theorem normal_patch_collision_bound (hz : ShellNeighbors D S)
     have hOS : sqDist O (D.center (other f.val j)) ≤ (2*U)^2 := by
       rw [hS]
       exact hOleft
-    have hb := Geometry.SharedEarCollision.normal_patch_bound
+    have hb := DiskCovering.N23.Lower.Geometry.SharedEarCollision.normal_patch_bound
       (portArc_mem D S hz (f.val,j)) (portArc_mem D S hz (f.val,k))
       hrad hWz hWb hOright hOS hOear hright hcommon hWbH hWbB hchord hear
     have hdots := D.mixedCarrier_endpoint_dots ∅ i
-    have hanti := SignedAngle.turn_antisymm_of_halfPlane hdots.2 hdots.1
-    have hn : edgeTurn D S n.val= -SignedAngle.turn
+    have hanti := DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_halfPlane hdots.2 hdots.1
+    have hn : edgeTurn D S n.val= -DiskCovering.Geometry.Basic.SignedAngle.turn
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))
         (D.center (other f.val j)) := by
       rw [normal_edgeTurn_eq_rimTurn,hS]
-      change rimTurn D i= -SignedAngle.turn
+      change rimTurn D i= -DiskCovering.Geometry.Basic.SignedAngle.turn
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))
         (D.center (D.centralBoundary.vertex i))
       dsimp only [rimTurn]
       linarith only [hanti]
     simp only [portSign,ite_eq_right hforward,neg_one_mul] at hturn
     rw [hn,hturn]
-    have heq : -SignedAngle.turn
+    have heq : -DiskCovering.Geometry.Basic.SignedAngle.turn
           (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))
           (D.center (other f.val j))-
-        SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k))=
-        -(SignedAngle.turn
+        DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k))=
+        -(DiskCovering.Geometry.Basic.SignedAngle.turn
           (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))
           (D.center (other f.val j))+
-        SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k))) := by ring
-    change -SignedAngle.turn _ _-SignedAngle.turn _ _ ≤ _
+        DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (other f.val j)) (D.center (other f.val k))) := by ring
+    change -DiskCovering.Geometry.Basic.SignedAngle.turn _ _-DiskCovering.Geometry.Basic.SignedAngle.turn _ _ ≤ _
     rw [heq]
     exact (neg_le_abs _).trans hb
 
 end SharedEarSource
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

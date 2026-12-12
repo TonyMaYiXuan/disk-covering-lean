@@ -4,7 +4,7 @@ public import DiskCovering.N25.Lower.B15.K9.Core.Frame
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineCore
+namespace DiskCovering.N25.Lower.B15.K9.Core.NineCore
 
 /-- The graph rows retain the cyclic shell labels used by the mathematical catalogue. -/
 def sourceGraphs : Array (Finset Edge × Finset Nat) := #[
@@ -871,4 +871,4 @@ def normalizationCheck : Bool :=
 
 attribute [irreducible] sourceGraphs hubMasks entries normalizeRows
 
-end DiskCovering.N25.B15.NineCore
+end DiskCovering.N25.Lower.B15.K9.Core.NineCore

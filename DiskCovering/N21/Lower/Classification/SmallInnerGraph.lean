@@ -12,7 +12,7 @@ values of every chosen edge occur. Every discarded leaf is checked
 against one explicit necessary property of the actual inner graph.
 -/
 
-namespace DiskCovering.N21.Classification.SmallInnerGraph
+namespace DiskCovering.N21.Lower.Classification.SmallInnerGraph
 
 open scoped BigOperators
 
@@ -348,5 +348,5 @@ theorem complete {n k : ℕ} {extra : Bool} (t : Tree n)
     (G : Graph n) (hG : Valid k extra G) : Goal k extra G :=
   check_sound t _ _ G (initial_extends hG) hG hc
 
-end DiskCovering.N21.Classification.SmallInnerGraph
+end DiskCovering.N21.Lower.Classification.SmallInnerGraph
 

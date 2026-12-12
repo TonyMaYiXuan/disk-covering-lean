@@ -7,8 +7,8 @@ public import DiskCovering.Geometry.Radial.BoundaryArcCapacity
 /-! A finite chain of genuine short boundary arcs in one disk has one
 compatible polar-angle lift. The proof joins adjacent lifts by uniqueness;
 it does not mistake a small chord for a small oriented circular arc. -/
-namespace DiskCovering.BoundaryArcChain
-open RelativeBoundaryAngle BoundaryArcCapacity PolarChordDistance
+namespace DiskCovering.N14.Lower.Geometry.BoundaryArcChain
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Radial.BoundaryArcCapacity DiskCovering.Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 theorem adjacent_lifts_eq {p : Point} {lo hi r : ℝ}
@@ -49,4 +49,4 @@ theorem span_le {p : Point} {r : ℝ} (q : ℕ→ℝ) (n : ℕ)
   linarith
 
 end
-end DiskCovering.BoundaryArcChain
+end DiskCovering.N14.Lower.Geometry.BoundaryArcChain

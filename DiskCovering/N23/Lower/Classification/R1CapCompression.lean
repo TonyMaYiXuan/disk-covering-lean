@@ -14,9 +14,13 @@ Consequently a cap whose actual base fan has two faces contains at most
 one selected support owner.  The arc compression below uses the original
 OO edge and the actual boundary lift, including the cap-tip arc.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_lt_quarter gapCap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 variable {D : StrictVoronoiCover}
@@ -117,8 +121,8 @@ theorem base_endpoint_ne_support (hq : D.outsideCentral.card=0)
     have hlabel : D.fanOwner hq i k.succ=E.index 2 := by
       apply D.owner_injective
       rw [←E.fanOwner_label,hnext]
-      change E.original (PeeledFourteen.gamma 1)=E.original 2
-      rw [show PeeledFourteen.gamma (1 : Fin 13)=2 by decide]
+      change E.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 1)=E.original 2
+      rw [show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (1 : Fin 13)=2 by decide]
     right
     intro j
     rw [←hlabel]
@@ -127,8 +131,8 @@ theorem base_endpoint_ne_support (hq : D.outsideCentral.card=0)
   · have hlabel : D.fanOwner hq i k.castSucc=E.index 0 := by
       apply D.owner_injective
       rw [←E.fanOwner_label,hbase]
-      change E.original (PeeledFourteen.gamma 0)=E.original 0
-      rw [show PeeledFourteen.gamma (0 : Fin 13)=0 by decide]
+      change E.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 0)=E.original 0
+      rw [show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (0 : Fin 13)=0 by decide]
     left
     intro j
     rw [←hlabel]
@@ -167,34 +171,34 @@ private def capLift (j : ℕ) : ℝ:=
 
 private theorem capLift_gap (j : Fin 3) :
     E.capLift (j.val+1)-E.capLift j.val=
-      D.arc (E.index ⟨j.val,by have h:=j.isLt;omega⟩) := by
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index ⟨j.val,by have h:=j.isLt;omega⟩) := by
   have hc : j.val<14 := by have h:=j.isLt;omega
-  change E.capLift (j.val+1)-E.capLift j.val=D.arc (E.index ⟨j.val,hc⟩)
+  change E.capLift (j.val+1)-E.capLift j.val=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index ⟨j.val,hc⟩)
   dsimp only [capLift]
   have harg : ((E.start.val+(j.val+1) : ℕ) : ℤ)=
       ((E.start.val+j.val : ℕ) : ℤ)+1 := by push_cast;ring
   rw [harg,D.ownerArcChart.gap_eq,E.cap_chart_index ⟨j.val,hc⟩]
-  dsimp only [ownerArcChart,RadialStrictVoronoiCover.arc]
+  dsimp only [ownerArcChart,Energy.Analytic.RadialStrictVoronoiCover.arc]
   ring
 
-theorem capIndices_arc_short : (∑ j∈E.capIndices,D.arc j)<1/6 := by
-  have hs : (∑ j∈E.capIndices,D.arc j)=
-      D.arc (E.index 0)+D.arc (E.index 1)+D.arc (E.index 2) := by
+theorem capIndices_arc_short : (∑ j∈E.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)<1/6 := by
+  have hs : (∑ j∈E.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)=
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index 0)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index 1)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index 2) := by
     simp [capIndices,E.index_injective.ne (by decide : (0 : Fin 14)≠1),
       E.index_injective.ne (by decide : (0 : Fin 14)≠2),
       E.index_injective.ne (by decide : (1 : Fin 14)≠2),add_assoc]
   have h0:=E.capLift_gap 0
   have h1:=E.capLift_gap 1
   have h2:=E.capLift_gap 2
-  have hsum : (∑ j∈E.capIndices,D.arc j)=E.capLift 3-E.capLift 0 := by
+  have hsum : (∑ j∈E.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)=E.capLift 3-E.capLift 0 := by
     rw [hs]
-    change E.capLift 1-E.capLift 0=D.arc (E.index 0) at h0
-    change E.capLift 2-E.capLift 1=D.arc (E.index 1) at h1
-    change E.capLift 3-E.capLift 2=D.arc (E.index 2) at h2
+    change E.capLift 1-E.capLift 0=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index 0) at h0
+    change E.capLift 2-E.capLift 1=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index 1) at h1
+    change E.capLift 3-E.capLift 2=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (E.index 2) at h2
     linarith
   have hδ0 : 0≤E.capLift 3-E.capLift 0 := by
     rw [←hsum]
-    exact Finset.sum_nonneg (fun j _=>(D.arc_pos j).le)
+    exact Finset.sum_nonneg (fun j _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) j).le)
   have hδhalf : E.capLift 3-E.capLift 0<1/2 := by
     have ha:=D.arc_lt_gapCap (E.index 0)
     have hb:=D.arc_lt_gapCap (E.index 1)
@@ -238,7 +242,7 @@ theorem capIndices_arc_short : (∑ j∈E.capIndices,D.arc j)<1/6 := by
       (boundaryPoint (E.capLift 3))] at h₂
     linarith
   rw [hsum]
-  apply FiniteRodArc.shortArc_of_rod_length 4 U (1/6) D.rho
+  apply DiskCovering.Geometry.FiniteComplex.FiniteRodArc.shortArc_of_rod_length 4 U (1/6) D.rho
     (E.capLift 0) (E.capLift 3) (by norm_num) (by norm_num)
     D.rho_lt.le hδ0 (by linarith) (by linarith) (by simpa using hrod)
   rw [show Real.pi*(1/6)=Real.pi/6 by ring,Real.sin_pi_div_six]
@@ -275,7 +279,7 @@ theorem b14_cap_selected_le_one (E : D.B14Ear) (hz : ShellNeighbors D S)
       intro j hj
       obtain ⟨hcap,hused⟩:=Finset.mem_inter.mp hj
       rcases (show j=E.index 0 ∨ j=E.index 1 ∨ j=E.index 2 by
-        simpa only [B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] using hcap)
+        simpa only [DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] using hcap)
         with rfl|rfl|rfl
       · exact (h0' hused).elim
       · exact (ht hused).elim
@@ -286,7 +290,7 @@ theorem b14_cap_selected_le_one (E : D.B14Ear) (hz : ShellNeighbors D S)
       intro j hj
       obtain ⟨hcap,hused⟩:=Finset.mem_inter.mp hj
       rcases (show j=E.index 0 ∨ j=E.index 1 ∨ j=E.index 2 by
-        simpa only [B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] using hcap)
+        simpa only [DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] using hcap)
         with rfl|rfl|rfl
       · exact Finset.mem_singleton_self _
       · exact (ht hused).elim
@@ -309,7 +313,7 @@ theorem b14NormalGrouping (hB : D.B=14) (hz : ShellNeighbors D S)
 theorem b14NormalGrouping_cap (E : D.B14Ear) (hz : ShellNeighbors D S)
     (hq : D.outsideCentral.card=0) (hp : Fintype.card (PatchFace D S)=0)
     (hf : 2≤D.fanLength (E.baseFan hq)) :
-    E.capIndices.card=3 ∧ (∑ j∈E.capIndices,D.arc j)≤1/6 ∧
+    E.capIndices.card=3 ∧ (∑ j∈E.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤1/6 ∧
       (E.capIndices∩(b14NormalGrouping D S E.boundary hz hq hp).usedOwners).card≤1 :=
   ⟨E.capIndices_card,E.capIndices_arc_short.le,
     b14_baseFan_cap_selected_le_one D S E hz hq hf⟩
@@ -353,8 +357,8 @@ theorem r1_one_collision_cap_impossible (E : D.B14Ear)
     simp only [NormalOwnerGrouping.Data.emptyCapBudget,
       NormalOwnerGrouping.Data.singleCapBudget,NormalOwnerGrouping.Data.pairCapBudget,
       NormalOwnerGrouping.Data.baseCost,hsingle,hpair,hused,E.boundary] at h
-    norm_num [Geometry.RepeatedNormalPriceInput.CE,Geometry.RepeatedNormalPriceInput.CH,
-      Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
+    norm_num [DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CE,DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CH,
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
 
 include S in
 /-- The same exclusion stated using the actual deep-site degree.  The
@@ -391,4 +395,4 @@ theorem r1_one_collision_baseFan_one (E : D.B14Ear)
 
 end OriginEarStar
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

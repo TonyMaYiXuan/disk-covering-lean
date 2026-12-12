@@ -6,7 +6,8 @@ public import DiskCovering.Geometry.Rod.Triangulation
 
 /-! Explicit affine coordinates, valid also outside a triangle. They are
 used to construct a real segment/edge crossing, not an abstract polygon flag. -/
-namespace DiskCovering.AffineTriangle
+namespace DiskCovering.Geometry.Basic.AffineTriangle
+open DiskCovering.Geometry.Rod (orient orient_sum)
 open scoped BigOperators
 noncomputable section
 
@@ -268,4 +269,4 @@ theorem exit_from_base {a b c p : Point} {l : ℝ}
     · linear_combination -hy + a.2 * hmass + (b.2 - a.2) * hzero
 
 end
-end DiskCovering.AffineTriangle
+end DiskCovering.Geometry.Basic.AffineTriangle

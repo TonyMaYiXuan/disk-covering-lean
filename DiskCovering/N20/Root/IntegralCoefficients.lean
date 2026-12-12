@@ -1,11 +1,7 @@
 module
 
 public import DiskCovering.N20.Root.PolynomialData
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Exact.Certificate.FastFin
 meta import DiskCovering.N20.Root.PolynomialData
-meta import DiskCovering.N20.Root.QuadraticInput
 
 @[expose] public section
 

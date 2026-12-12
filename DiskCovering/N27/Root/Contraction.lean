@@ -26,8 +26,8 @@ theorem exists_unique_of_preconditioned_bounds (Y : Matrix (Fin 8) (Fin 8) ℝ)
       rw [hT center center_mem, Pi.sub_apply]
       ring
     simpa only [hflip, abs_neg] using hc i
-  have hcoordinate : ∀ p ∈ BoxContraction.box center (boxRadiusQ : ℝ),
-      ∀ q ∈ BoxContraction.box center (boxRadiusQ : ℝ), ∀ i,
+  have hcoordinate : ∀ p ∈ Exact.Root.BoxContraction.box center (boxRadiusQ : ℝ),
+      ∀ q ∈ Exact.Root.BoxContraction.box center (boxRadiusQ : ℝ), ∀ i,
         |(p - Y.mulVec (Chart.system p)) i - (q - Y.mulVec (Chart.system q)) i|
           ≤ (1 / 100 : ℝ) * ‖p - q‖ := by
     intro p hp q hq i
@@ -38,7 +38,7 @@ theorem exists_unique_of_preconditioned_bounds (Y : Matrix (Fin 8) (Fin 8) ℝ)
       (fun z hz j => hd z hz i j) (fun z hz j => hb z hz i j) hp' hq'
     convert hm using 1 ; ring
   obtain ⟨z, hz, hzero, hunique⟩ :=
-    BoxContraction.exists_zero_and_unique Chart.system Y center (boxRadiusQ : ℝ)
+    Exact.Root.BoxContraction.exists_zero_and_unique Chart.system Y center (boxRadiusQ : ℝ)
       ((boxRadiusQ : ℝ) / 100) (1 / 100)
       hρ (by positivity) (by norm_num) (by norm_num) (by linarith) hY hcenter hcoordinate
   refine ⟨z, ⟨(inBox_iff_mem_box z).mpr hz, hzero⟩, ?_⟩

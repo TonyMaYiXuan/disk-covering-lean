@@ -11,9 +11,10 @@ The center phase, every represented point, and the interval width are tied
 to the same real points.  This is the geometric source of the F/G capacities.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (dot length length_nonneg length_sq sqDist_eq sqNorm sqNorm_nonneg)
 
-open RelativeBoundaryAngle PolarChordDistance
+open Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.PolarChordDistance
 
 noncomputable section
 
@@ -100,7 +101,7 @@ theorem disk_direction_interval {c : Point} {R : ℝ}
         φ ∈ Set.Icc (θ - Real.arcsin (R / length c))
           (θ + Real.arcsin (R / length c)) ∧
         p = polarPoint (length p) φ := by
-  obtain ⟨θ, hθ, hc⟩ := FiniteSectorPacking.exists_phase (lt_of_le_of_lt hR hsep)
+  obtain ⟨θ, hθ, hc⟩ := Geometry.FiniteComplex.FiniteSectorPacking.exists_phase (lt_of_le_of_lt hR hsep)
   refine ⟨θ, ?_⟩
   intro p hp
   obtain ⟨hp0, hrepr, hcap⟩ := disk_angleLift_cap hc hR hsep hp
@@ -109,4 +110,4 @@ theorem disk_direction_interval {c : Point} {R : ℝ}
     ⟨by linarith [hbounds.1], by linarith [hbounds.2]⟩, hrepr⟩
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

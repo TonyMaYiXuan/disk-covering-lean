@@ -12,15 +12,15 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticSemantics
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticRemainder
+namespace DiskCovering.N16.Lower.Candidate.QuinticRemainder
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticCoefficientFast
-open DiskCovering.N16.Candidate.QuinticSemantics
-open DiskCovering.N16.Candidate.QuinticTableSemantics
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
 
 def remainderCheck : Bool :=
   allFin (fun m : Fin 2278 =>
@@ -52,4 +52,4 @@ theorem remainder_bound (m : Fin 2278) :
         ((surplusUpper * (modes m).radius.val / 2)^6) / 720 ≤
       modeRemainder m)).mp hcheck' m
 
-end DiskCovering.N16.Candidate.QuinticRemainder
+end DiskCovering.N16.Lower.Candidate.QuinticRemainder

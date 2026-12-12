@@ -13,9 +13,11 @@ The weight is evaluated on the reduced III boundary, whose edges have
 already been proved to avoid the origin.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.AngularStep
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep
+open Geometry.Rod (orient)
+open Geometry.Basic (InTriangle blend cross dot length length_nonneg length_sq sqNorm sqNorm_pos vadd vsmul vsub)
 
-open VectorAngle
+open Geometry.Basic.VectorAngle
 noncomputable section
 
 def denominator (u v : Point) : ℝ := length u*length v+dot u v
@@ -209,7 +211,7 @@ theorem triangleWeight_of_contains_origin {u v w : Point}
     (harea : 0 < orient u v w) (htri : InTriangle u v w (0,0))
     (huv : cross u v ≠ 0) (hvw : cross v w ≠ 0) (hwu : cross w u ≠ 0) :
     triangleWeight u v w = 2*Real.pi := by
-  obtain ⟨hab,hbc,hca⟩ := htri.halfplanes harea
+  obtain ⟨hab,hbc,hca⟩ := (Geometry.Rod.InTriangle.halfplanes (hp := htri)) harea
   have hid (a b : Point) : orient a b (0,0) = cross a b := by
     dsimp [orient,cross,vsub]
     ring
@@ -237,4 +239,4 @@ theorem atPoint_continuousAt_zero {p q : Point}
     (hc.continuousAt.div hd.continuousAt hn)).const_mul 2
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.AngularStep
+end DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep

@@ -15,7 +15,8 @@ finite certificate.  No symmetric-competitor or supplied-classification
 hypothesis occurs in the resulting lower bound.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Proof (NoStrictCover lower_bound_of_no_strict_cover)
 
 theorem boundary_case_impossible (ρ : ℝ) (k : Fin 3) (M : SupportedCover ρ)
     (hM : BoundaryRealization ρ k M) : False := by
@@ -38,4 +39,4 @@ theorem no_strict_cover : NoStrictCover 17 radius :=
 theorem global_lower : ∀ r, feasible 17 r → radius ≤ r :=
   fun _ hfeasible => lower_bound_of_no_strict_cover no_strict_cover hfeasible
 
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

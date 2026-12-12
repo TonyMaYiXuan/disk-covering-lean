@@ -15,9 +15,10 @@ No fan word, independent shallow realization or new geometric goal is
 introduced. The remaining large-cluster condition is a necessary
 condition, not an exclusion of the entire R1 parent domain.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U gapCap)
 
-open UnitDiskVoronoi VoronoiAnnulusLink OriginEarStar SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -26,7 +27,7 @@ def fullSupportOwners : Finset (Fin D.B) := Finset.univ.image D.supportOwner
 
 def threeFanArc (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) : ℝ :=
-  ∑ o∈D.fanOwners hq i,D.arc o
+  ∑ o∈D.fanOwners hq i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o
 
 def threeFanPairOwners (hq : D.outsideCentral.card=0)
     (i j : Fin D.centralBoundary.size) : Finset (Fin D.B) :=
@@ -127,7 +128,7 @@ theorem threeFanPairOwners_arc (hB : D.B=14)
     (hpos : ∀ i,0<D.fanLength i)
     (i j : Fin D.centralBoundary.size) (hne : i≠j)
     (hi : D.fanLength i=3) (hj : D.fanLength j=3) :
-    (∑ o∈D.threeFanPairOwners hq i j,D.arc o)=D.threeFanArc hq i+D.threeFanArc hq j := by
+    (∑ o∈D.threeFanPairOwners hq i j,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=D.threeFanArc hq i+D.threeFanArc hq j := by
   rw [threeFanPairOwners,Finset.sum_union
     (D.b14_positive_three_fans_disjoint hB hq hc hpos i j hne hi hj)]
   rfl
@@ -166,8 +167,8 @@ theorem two_three_fan_resource_partition (hB : D.B=14) (hs : D.centralShell.card
     let I := D.fullSupportOwners∩K
     let O := D.fullSupportOwners\K
     I.card=4 ∧ O.card=4 ∧ Disjoint I O ∧ I∪O=D.fullSupportOwners ∧
-      1-6*(gapCap : ℝ)≤(∑ o∈I,D.arc o)+(∑ o∈O,D.arc o) ∧
-      12/25-2*(gapCap : ℝ)≤∑ o∈O,D.arc o := by
+      1-6*(gapCap : ℝ)≤(∑ o∈I,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+(∑ o∈O,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) ∧
+      12/25-2*(gapCap : ℝ)≤∑ o∈O,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
   dsimp only
   let K := D.threeFanPairOwners hq i j
   let I := D.fullSupportOwners∩K
@@ -187,9 +188,9 @@ theorem two_three_fan_resource_partition (hB : D.B=14) (hs : D.centralShell.card
     have h := Finset.card_union_of_disjoint hIO
     rw [hIOU,hU,hI] at h
     omega
-  have hsum : (∑ o∈D.fullSupportOwners,D.arc o)=
-      (∑ o∈I,D.arc o)+(∑ o∈O,D.arc o) := by rw [←hIOU,Finset.sum_union hIO]
-  have hall := NormalOwnerGrouping.disjoint_arc_lower D D.fullSupportOwners ∅
+  have hsum : (∑ o∈D.fullSupportOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=
+      (∑ o∈I,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+(∑ o∈O,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by rw [←hIOU,Finset.sum_union hIO]
+  have hall := OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D D.fullSupportOwners ∅
     (by simp : Disjoint D.fullSupportOwners (∅ : Finset (Fin D.B)))
   simp only [hB,hU,hsum] at hall
   norm_num only [Finset.card_empty,Finset.sum_empty,Nat.cast_ofNat,sub_zero] at hall
@@ -197,8 +198,8 @@ theorem two_three_fan_resource_partition (hB : D.B=14) (hs : D.centralShell.card
     apply Finset.disjoint_left.mpr
     intro o hoo hok
     exact (Finset.mem_sdiff.mp hoo).2 hok
-  have hout := NormalOwnerGrouping.disjoint_arc_lower D O K hOK
-  have hKsum : (∑ o∈K,D.arc o)=D.threeFanArc hq i+D.threeFanArc hq j :=
+  have hout := OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D O K hOK
+  have hKsum : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=D.threeFanArc hq i+D.threeFanArc hq j :=
     D.threeFanPairOwners_arc hB hq hc hpos i j hne hi hj
   simp only [hB,hO,hK,hKsum] at hout
   norm_num only [Nat.cast_ofNat] at hout
@@ -213,7 +214,7 @@ theorem eight_wheel_support_envelope_demand (S : OriginStar D)
     (hs : D.centralShell.card=8) (hz : D.centralDeep.card=1)
     (hd : D.rootDegree=8) (hinj : Function.Injective D.supportOwner)
     {η : ℝ} (hη : η∈Set.Icc (0 : ℝ) (3/10)) :
-    1≤(∑ o∈D.fullSupportOwners,pricedEnvelope .E U η (D.arc o))+2*η := by
+    1≤(∑ o∈D.fullSupportOwners,pricedEnvelope .E U η ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o))+2*η := by
   let hshell := single_deep_shell_neighbors D S hz
   have hface : Fintype.card (Face D S)=8 := by
     rw [←r1_rootDegree_eq_star D S hz,hd]
@@ -231,7 +232,7 @@ theorem eight_wheel_support_envelope_demand (S : OriginStar D)
       Finset.card_pos.mpr ⟨f,Finset.mem_univ _⟩
     rw [Finset.card_univ,hp] at h
     omega
-  have hbij := NormalOwnerGrouping.chargeEdge_bijective D S hshell hfull
+  have hbij := OriginEarStar.NormalOwnerGrouping.chargeEdge_bijective D S hshell hfull
   have howners : D.fullSupportOwners=selectedUsedOwners D S hshell := by
     ext o
     constructor
@@ -247,12 +248,12 @@ theorem eight_wheel_support_envelope_demand (S : OriginStar D)
       exact Finset.mem_image.mpr ⟨chargeEdge D S hshell c,Finset.mem_univ _,hc⟩
   have hownerInj : Function.Injective (chargeOwner D S hshell) :=
     hinj.comp (chargeEdge_injective D S hshell)
-  have hsum : (∑ o∈D.fullSupportOwners,pricedEnvelope .E U η (D.arc o))=
-      ∑ c : Charge D S,pricedEnvelope .E U η (D.arc (chargeOwner D S hshell c)) := by
+  have hsum : (∑ o∈D.fullSupportOwners,pricedEnvelope .E U η ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o))=
+      ∑ c : Charge D S,pricedEnvelope .E U η ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hshell c)) := by
     rw [howners,selectedUsedOwners,Finset.sum_image]
     exact fun _ _ _ _ he=>hownerInj he
   have hcharge (c : Charge D S) : chargeEnvelope D S hshell η c=
-      pricedEnvelope .E U η (D.arc (chargeOwner D S hshell c)) := by
+      pricedEnvelope .E U η ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hshell c)) := by
     cases c with
     | inl f => rfl
     | inr p => exact (hfalse p.1).elim
@@ -274,14 +275,14 @@ theorem r1_two_three_fans_small_total_impossible (S : OriginStar D)
   let O := D.fullSupportOwners\K
   obtain ⟨hI,hO,hdis,hunion,hall,hout⟩ :=
     D.two_three_fan_resource_partition hB hs hq hc hpos i j hne hi hj hsmall
-  have hprice := Geometry.R1TwoClusterPriceInput.finset_envelope_bound I O hI hO
-    (a:=D.arc) (fun o _=>D.physical_arc o) hall hout
+  have hprice := DiskCovering.N23.Lower.Geometry.R1TwoClusterPriceInput.finset_envelope_bound I O hI hO
+    (a:=(Energy.Analytic.RadialStrictVoronoiCover.arc D)) (fun o _=>D.physical_arc o) hall hout
   have hdemand := D.eight_wheel_support_envelope_demand S hs hz hd
     (D.support_injective_of_positive_fans hq hc hpos)
     (by norm_num : (23/100 : ℝ)∈Set.Icc (0 : ℝ) (3/10))
-  have hsum : (∑ o∈D.fullSupportOwners,pricedEnvelope .E U (23/100) (D.arc o))=
-      (∑ o∈I,pricedEnvelope .E U (23/100) (D.arc o))+
-      ∑ o∈O,pricedEnvelope .E U (23/100) (D.arc o) := by
+  have hsum : (∑ o∈D.fullSupportOwners,pricedEnvelope .E U (23/100) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o))=
+      (∑ o∈I,pricedEnvelope .E U (23/100) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o))+
+      ∑ o∈O,pricedEnvelope .E U (23/100) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     rw [←hunion,Finset.sum_union hdis]
   rw [hsum] at hdemand
   linarith only [hprice,hdemand]
@@ -307,4 +308,4 @@ theorem r1_two_three_fans_large_total (S : OriginStar D)
   · exact Or.inr (by linarith only [ht,le_of_not_gt hi'])
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

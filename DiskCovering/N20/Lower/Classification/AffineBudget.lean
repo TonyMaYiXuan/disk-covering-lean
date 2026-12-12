@@ -10,7 +10,7 @@ the Jensen step without assuming concavity.  All sums use a single set of
 physical owner labels and therefore charge each responsibility at most once.
 -/
 
-namespace DiskCovering.N20.Classification.AffineBudget
+namespace DiskCovering.N20.Lower.Classification.AffineBudget
 
 open scoped BigOperators
 
@@ -45,14 +45,14 @@ theorem affine_sum {ι : Type*} (S : Finset ι) (a : ι → ℝ) (f : ℝ → �
 
 theorem excludes_repeat_budget {B k : ℕ} (a : Fin B → ℝ) (S : Finset (Fin B))
     {price intercept : ℝ} (hp : 0 ≤ price)
-    (hline : ∀ i ∈ S, CapacityPoints.F radiusUpper (a i)+price*a i ≤ intercept)
+    (hline : ∀ i ∈ S, DiskCovering.N20.Lower.Classification.CapacityPoints.F radiusUpper (a i)+price*a i ≤ intercept)
     (ha : ∀ i, a i ≤ arcUpper) (hsum : ∑ i, a i = 1)
-    (hcapacity : 1 ≤ (∑ i ∈ S, CapacityPoints.F radiusUpper (a i))+
+    (hcapacity : 1 ≤ (∑ i ∈ S, DiskCovering.N20.Lower.Classification.CapacityPoints.F radiusUpper (a i))+
       ((k-S.card : ℕ) : ℝ)/15)
     (hstrict : (S.card : ℝ)*intercept-
       price*(1-((B-S.card : ℕ) : ℝ)*arcUpper)+((k-S.card : ℕ) : ℝ)/15 < 1) :
     False := by
-  have h := affine_sum S a (CapacityPoints.F radiusUpper) hp hline
+  have h := affine_sum S a (DiskCovering.N20.Lower.Classification.CapacityPoints.F radiusUpper) hp hline
     (selected_responsibility a S ha hsum)
   linarith
 
@@ -105,4 +105,4 @@ theorem excludes_origin_budget {k : ℕ} (a : Fin k → ℝ) (F J : ℝ → ℝ)
   have h := joint_origin_sum a F J u v huv hp hF hJ hresponsibility
   linarith
 
-end DiskCovering.N20.Classification.AffineBudget
+end DiskCovering.N20.Lower.Classification.AffineBudget

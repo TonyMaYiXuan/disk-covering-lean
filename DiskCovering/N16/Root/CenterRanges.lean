@@ -8,12 +8,12 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
 namespace DiskCovering.N16.Root.Circuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_ranges n centerRange cb at (tCenter,RCenter) inputs [
-  (Interval.subset (by decide +kernel : CheckSubset ⟨tCenter,tCenter⟩ cb0) (Interval.constant tCenter)),
-  (Interval.subset (by decide +kernel : CheckSubset ⟨RCenter,RCenter⟩ cb1) (Interval.constant RCenter))
+  (Exact.Interval.subset (by decide +kernel : CheckSubset ⟨tCenter,tCenter⟩ cb0) (Exact.Interval.constant tCenter)),
+  (Exact.Interval.subset (by decide +kernel : CheckSubset ⟨RCenter,RCenter⟩ cb1) (Exact.Interval.constant RCenter))
 ] nodes [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
   12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,

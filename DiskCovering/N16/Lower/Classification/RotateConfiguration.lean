@@ -8,7 +8,9 @@ public import DiskCovering.N16.Lower.Classification.Angles
 position; these facts bind the normalized boundary anchors to one rotated
 configuration. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve cross sqNorm unitDisk_iff vsub)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -21,12 +23,12 @@ theorem rotatePoint_inverse (turn : ℝ) (p : Point) :
     exact Real.cos_sq_add_sin_sq _
   have hneg : 2 * Real.pi * (-turn) = -(2 * Real.pi * turn) := by ring
   apply Prod.ext
-  · simp only [rotatePoint, DiskCovering.UnitDiskVoronoi.rotatePoint, hneg, Real.cos_neg, Real.sin_neg]
+  · simp only [rotatePoint, Geometry.UnitDiskVoronoi.rotatePoint, hneg, Real.cos_neg, Real.sin_neg]
     change c * (c*p.1 - (-s)*p.2) - s * ((-s)*p.1 + c*p.2) = p.1
     calc
       _ = (c^2 + s^2) * p.1 := by ring
       _ = p.1 := by rw [hcs]; ring
-  · simp only [rotatePoint, DiskCovering.UnitDiskVoronoi.rotatePoint, hneg, Real.cos_neg, Real.sin_neg]
+  · simp only [rotatePoint, Geometry.UnitDiskVoronoi.rotatePoint, hneg, Real.cos_neg, Real.sin_neg]
     change s * (c*p.1 - (-s)*p.2) + c * ((-s)*p.1 + c*p.2) = p.2
     calc
       _ = (c^2 + s^2) * p.2 := by ring
@@ -65,7 +67,7 @@ theorem rotatePoint_cross (turn : ℝ) (p q : Point) :
     exact Real.cos_sq_add_sin_sq _
   have hpoly : cross (rotatePoint turn p) (rotatePoint turn q) =
       (c^2 + s^2) * cross p q := by
-    dsimp [rotatePoint, DiskCovering.UnitDiskVoronoi.rotatePoint, cross, c, s]
+    dsimp [rotatePoint, Geometry.UnitDiskVoronoi.rotatePoint, cross, c, s]
     ring
   rw [hpoly, hcs, one_mul]
 
@@ -109,7 +111,7 @@ theorem rotatePoint_noThree {m : ℕ} (turn : ℝ) (centers : Fin m → Point)
   have heq : SitePerturbationCurve.orientation (rotatePoint turn (centers i))
       (rotatePoint turn (centers j)) (rotatePoint turn (centers k)) =
       SitePerturbationCurve.orientation (centers i) (centers j) (centers k) := by
-    dsimp [SitePerturbationCurve.orientation, PerturbationCurve.orientation]
+    dsimp [SitePerturbationCurve.orientation, Geometry.Basic.PerturbationCurve.orientation]
     rw [rotatePoint_vsub, rotatePoint_vsub, rotatePoint_cross]
   rw [heq]
   exact hnoThree i j k hij hjk hik
@@ -142,4 +144,4 @@ theorem rotatePoint_noBoundary {m : ℕ} (turn : ℝ) (centers : Fin m → Point
   · simpa only [rotatePoint_unrotate_sqDist] using hpj
   · simpa only [rotatePoint_unrotate_sqDist] using hpk
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

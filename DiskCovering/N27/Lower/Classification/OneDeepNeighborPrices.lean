@@ -2,8 +2,8 @@ module
 
 public import DiskCovering.N27.Lower.Classification.OneDeepFamilyActual
 meta import DiskCovering.N27.Lower.Classification.OneDeepFamilyActual
-public import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Fifteen.Row00
-meta import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Fifteen.Row00
+public import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Fifteen.Part00
+meta import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Fifteen.Part00
 public import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Neighbor.Row00
 meta import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Neighbor.Row00
 public import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Neighbor.Row01
@@ -16,11 +16,11 @@ meta import DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Neighbor.Row
 price on the same radial domain.  Only the star summand differs.  The
 two actual interval forests retain every radial endpoint and every
 possible physical eccentricity; these are not sample-point bounds. -/
-namespace DiskCovering.N27.Classification.OneDeepNeighborPrices
-open OneDeepPriceData OneDeepPriceChecker OneDeepFamily _root_.DiskCovering.Interval
+namespace DiskCovering.N27.Lower.Classification.OneDeepNeighborPrices
+open DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepPriceChecker DiskCovering.N27.Lower.Classification.OneDeepFamily DiskCovering.Exact.Interval
 
 def original : Fin 2 → Row :=
-  ![OneDeepRows.rows 0,(OneDeepFamilyData.Fifteen.families 0).offer 0]
+  ![DiskCovering.N27.Lower.Classification.OneDeepRows.rows 0,(OneDeepFamilyData.Fifteen.families 0).offer 0]
 
 def stripped (i : Fin 2) : Family := OneDeepFamilyData.Neighbor.families i
 def neighborLimit (i : Fin 2) : ℚ := (original i).singleLimit
@@ -28,7 +28,7 @@ def nonneighborLimit (i : Fin 2) : ℚ := (stripped i).limits 0
 def auxiliaryLimit (i : Fin 2) : ℚ := (stripped i).auxiliaryLimit
 
 theorem stripped_certificate (i : Fin 2) :
-    ∃ c : OneDeepFamily.Certificate,c.check (stripped i)=true := by
+    ∃ c : DiskCovering.N27.Lower.Classification.OneDeepFamily.Certificate,c.check (stripped i)=true := by
   fin_cases i
   · exact OneDeepFamilyData.Neighbor.Row00.exists_certificate
   · exact OneDeepFamilyData.Neighbor.Row01.exists_certificate
@@ -89,7 +89,7 @@ theorem original_joint (i : Fin 2) {o t s v : ℝ}
   fin_cases i
   · have hb : ((original 0).low : ℝ) ≤ v ∧ v ≤ ((original 0).high : ℝ) := by
       rwa [(original_band 0).1, (original_band 0).2, Rat.cast_zero]
-    have h := OneDeepForests.joint 0 (m := 1) (Or.inl rfl) ho ht hb hs htriangle hrods
+    have h := DiskCovering.N27.Lower.Classification.OneDeepForests.joint 0 (m := 1) (Or.inl rfl) ho ht hb hs htriangle hrods
     rw [limit, ite_eq_left (rfl : (1 : Nat) = 1)] at h
     exact h
   · obtain ⟨c,hc⟩ := OneDeepFamilyData.Fifteen.Row00.exists_certificate
@@ -99,8 +99,8 @@ theorem original_joint (i : Fin 2) {o t s v : ℝ}
 
 theorem original_value (i : Fin 2) (o t s v : ℝ) :
     jointValue (original i) 1 o t s v=
-      OneDeepMass.endpoint o t+radialValue (original i).radial t+
-        ((original i).star : ℝ)*HarmonicCircleMass.capMass
+      DiskCovering.N27.Lower.Classification.OneDeepMass.endpoint o t+radialValue (original i).radial t+
+        ((original i).star : ℝ)*DiskCovering.Geometry.Circle.HarmonicCircleMass.capMass
           (original i).linear (original i).quadratic t s (v^2)+ownerValue (original i) o := by
   unfold jointValue mix
   rw [ite_eq_left (rfl : (1 : Nat) = 1), original_mix]
@@ -108,23 +108,23 @@ theorem original_value (i : Fin 2) (o t s v : ℝ) :
 
 theorem stripped_value (i : Fin 2) (o t s v : ℝ) :
     jointValue ((stripped i).offer 0) 1 o t s v=
-      OneDeepMass.endpoint o t+radialValue (original i).radial t+ownerValue (original i) o := by
+      DiskCovering.N27.Lower.Classification.OneDeepMass.endpoint o t+radialValue (original i).radial t+ownerValue (original i) o := by
   have h := stripped_fields i
   unfold jointValue
   rw [mix_offer, h.2.1]
-  simp only [h.2.2.1, Family.offer, Rat.cast_zero, sub_zero, one_mul, zero_mul,
+  simp only [h.2.2.1, OneDeepFamily.Family.offer, Rat.cast_zero, sub_zero, one_mul, zero_mul,
     add_zero, Nat.cast_one, div_one, h.2.2.2.1, ownerValue, h.2.2.2.2.1]
 
 theorem no_star_joint (i : Fin 2) {o t s v : ℝ}
     (ho : Contains ownerBox o) (ht : (shellLower : ℝ)≤t)
     (hv : 0≤v ∧ v≤(eccentricity : ℝ)) (hs : 0<s)
     (htriangle : |t-s|≤v) (hrods : o≤t+2) :
-    OneDeepMass.endpoint o t+radialValue (original i).radial t+ownerValue (original i) o<
+    DiskCovering.N27.Lower.Classification.OneDeepMass.endpoint o t+radialValue (original i).radial t+ownerValue (original i) o<
       (nonneighborLimit i : ℝ) := by
   obtain ⟨c,hc⟩ := stripped_certificate i
   have h := c.joint hc 0 (stripped_fields i).1 ho ht
     (by rw [(stripped_band i).1,(stripped_band i).2]; simpa using hv) hs htriangle hrods
-  rw [show OneDeepFamily.multiplicity (0 : Fin 4) = 1 from rfl, stripped_value] at h
+  rw [show DiskCovering.N27.Lower.Classification.OneDeepFamily.multiplicity (0 : Fin 4) = 1 from rfl, stripped_value] at h
   exact h
 
 theorem outer_price (i : Fin 2) {o : ℝ} (ho : Contains ownerBox o) :
@@ -151,4 +151,4 @@ def budgetCheck : Bool := decide
 
 theorem budget_check : budgetCheck=true := by native_decide
 
-end DiskCovering.N27.Classification.OneDeepNeighborPrices
+end DiskCovering.N27.Lower.Classification.OneDeepNeighborPrices

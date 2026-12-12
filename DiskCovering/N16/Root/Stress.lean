@@ -30,10 +30,12 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 0
 
 namespace DiskCovering.N16.Root
+open Exact.Interval (deriv_inv_form deriv_sqrt_form)
+open Geometry.Basic (cross sqNorm vsmul vsub)
 
 open DiskCovering
-open DiskCovering.Interval
-open DiskCovering.N16
+open Exact.Interval
+open Lower.Classification
 open DiskCovering.N16.Root
 open scoped BigOperators
 
@@ -41,37 +43,37 @@ noncomputable section
 
 namespace Stress
 
-private def movingOrbitsFast := compiledBody% Candidate.Input.movingOrbits
+private def movingOrbitsFast := compiledBody% Lower.Candidate.Input.movingOrbits
 @[local csimp] private theorem movingOrbits_eq_fast :
-    Candidate.Input.movingOrbits = movingOrbitsFast := rfl
+    Lower.Candidate.Input.movingOrbits = movingOrbitsFast := rfl
 
-private def movingTriplesFast := compiledBody% Candidate.Input.movingTriples
+private def movingTriplesFast := compiledBody% Lower.Candidate.Input.movingTriples
 @[local csimp] private theorem movingTriples_eq_fast :
-    Candidate.Input.movingTriples = movingTriplesFast := rfl
+    Lower.Candidate.Input.movingTriples = movingTriplesFast := rfl
 
-private def movingPairsFast := compiledBody% Candidate.Input.movingPairs
+private def movingPairsFast := compiledBody% Lower.Candidate.Input.movingPairs
 @[local csimp] private theorem movingPairs_eq_fast :
-    Candidate.Input.movingPairs = movingPairsFast := rfl
+    Lower.Candidate.Input.movingPairs = movingPairsFast := rfl
 
-private def centerOrderFast := compiledBody% Candidate.Input.centerOrder
+private def centerOrderFast := compiledBody% Lower.Candidate.Input.centerOrder
 @[local csimp] private theorem centerOrder_eq_fast :
-    Candidate.Input.centerOrder = centerOrderFast := rfl
+    Lower.Candidate.Input.centerOrder = centerOrderFast := rfl
 
-private def activeFacesFast := compiledBody% Candidate.Input.activeFaces
+private def activeFacesFast := compiledBody% Lower.Candidate.Input.activeFaces
 @[local csimp] private theorem activeFaces_eq_fast :
-    Candidate.Input.activeFaces = activeFacesFast := rfl
+    Lower.Candidate.Input.activeFaces = activeFacesFast := rfl
 
-private def boundaryOrbitsFast := compiledBody% Candidate.Input.boundaryOrbits
+private def boundaryOrbitsFast := compiledBody% Lower.Candidate.Input.boundaryOrbits
 @[local csimp] private theorem boundaryOrbits_eq_fast :
-    Candidate.Input.boundaryOrbits = boundaryOrbitsFast := rfl
+    Lower.Candidate.Input.boundaryOrbits = boundaryOrbitsFast := rfl
 
-private def faceOrbitsFast := compiledBody% Candidate.Input.faceOrbits
+private def faceOrbitsFast := compiledBody% Lower.Candidate.Input.faceOrbits
 @[local csimp] private theorem faceOrbits_eq_fast :
-    Candidate.Input.faceOrbits = faceOrbitsFast := rfl
+    Lower.Candidate.Input.faceOrbits = faceOrbitsFast := rfl
 
-private def proposedWeightsFast := compiledBody% Candidate.Input.proposedWeights
+private def proposedWeightsFast := compiledBody% Lower.Candidate.Input.proposedWeights
 @[local csimp] private theorem proposedWeights_eq_fast :
-    Candidate.Input.proposedWeights = proposedWeightsFast := rfl
+    Lower.Candidate.Input.proposedWeights = proposedWeightsFast := rfl
 
 private def stressAnchorPairFast := compiledBody% Root.Balance.stressAnchorPair
 @[local csimp] private theorem stressAnchorPair_eq_fast :
@@ -247,11 +249,11 @@ theorem bsqrt_check {a c : B} (h : CheckSqrt a c) : CheckSqrt a (bsqrt a c) := h
 
 theorem badd_contains {a b : B} {x y : ℝ}
     (ha : Contains a x) (hb : Contains b y) : Contains (badd a b) (x+y) :=
-  Interval.add (badd_check a b) ha hb
+  Exact.Interval.add (badd_check a b) ha hb
 
 theorem bneg_contains {a : B} {x : ℝ}
     (ha : Contains a x) : Contains (bneg a) (-x) :=
-  Interval.neg (bneg_check a) ha
+  Exact.Interval.neg (bneg_check a) ha
 
 theorem bsub_contains {a b : B} {x y : ℝ}
     (ha : Contains a x) (hb : Contains b y) : Contains (bsub a b) (x-y) := by
@@ -259,12 +261,12 @@ theorem bsub_contains {a b : B} {x y : ℝ}
 
 theorem bmul_contains {a b : B} {x y : ℝ}
     (ha : Contains a x) (hb : Contains b y) : Contains (bmul a b) (x*y) :=
-  Interval.mul (bmul_check a b) ha hb
+  Exact.Interval.mul (bmul_check a b) ha hb
 
 theorem binv_contains {a : B} {x : ℝ}
     (ha0 : 0 < a.lo ∨ a.hi < 0) (ha : Contains a x) :
     Contains (binv a) x⁻¹ :=
-  Interval.inv (binv_check ha0) ha
+  Exact.Interval.inv (binv_check ha0) ha
 
 theorem bdiv_contains {a b : B} {x y : ℝ}
     (hb0 : 0 < b.lo ∨ b.hi < 0) (ha : Contains a x) (hb : Contains b y) :
@@ -273,7 +275,7 @@ theorem bdiv_contains {a b : B} {x y : ℝ}
 
 theorem bsqrt_contains {a c : B} {x : ℝ}
     (hc : CheckSqrt a c) (ha : Contains a x) : Contains (bsqrt a c) (Real.sqrt x) :=
-  Interval.sqrt (bsqrt_check hc) ha
+  Exact.Interval.sqrt (bsqrt_check hc) ha
 
 structure JBox where
   val : B
@@ -425,26 +427,27 @@ def heightBounds : Fin 12 → B := ![
   ⟨2081124018273276214416321606871671693573169984/10^45,
     2081124018273276214416321606871671693573169985/10^45⟩]
 
-def jCenters (z : Fin 9 → JBox) : Fin 16 → PBox := ![
-  ⟨z 0, jzero⟩, ⟨jneg (z 0), jzero⟩, ⟨jzero, z 1⟩, ⟨jzero, jneg (z 1)⟩,
-  ⟨z 2, z 3⟩, ⟨jneg (z 2), z 3⟩, ⟨jneg (z 2), jneg (z 3)⟩, ⟨z 2, jneg (z 3)⟩,
-  ⟨z 4, z 5⟩, ⟨jneg (z 4), z 5⟩, ⟨jneg (z 4), jneg (z 5)⟩, ⟨z 4, jneg (z 5)⟩,
-  ⟨z 6, z 7⟩, ⟨jneg (z 6), z 7⟩, ⟨jneg (z 6), jneg (z 7)⟩, ⟨z 6, jneg (z 7)⟩]
+def jCenters (z : Fin 9 → JBox) : Fin 16 → PBox :=
+  fun i => (#v[
+    ⟨z 0, jzero⟩, ⟨jneg (z 0), jzero⟩, ⟨jzero, z 1⟩, ⟨jzero, jneg (z 1)⟩,
+    ⟨z 2, z 3⟩, ⟨jneg (z 2), z 3⟩, ⟨jneg (z 2), jneg (z 3)⟩, ⟨z 2, jneg (z 3)⟩,
+    ⟨z 4, z 5⟩, ⟨jneg (z 4), z 5⟩, ⟨jneg (z 4), jneg (z 5)⟩, ⟨z 4, jneg (z 5)⟩,
+    ⟨z 6, z 7⟩, ⟨jneg (z 6), z 7⟩, ⟨jneg (z 6), jneg (z 7)⟩, ⟨z 6, jneg (z 7)⟩] : Vector PBox 16)[i]
 
 def tripleFirstIdx (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.movingTriples i).1, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingTriples i).1, by fin_cases i <;> decide⟩
 
 def tripleSecondIdx (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.movingTriples i).2.1, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingTriples i).2.1, by fin_cases i <;> decide⟩
 
 def tripleThirdIdx (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.movingTriples i).2.2, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingTriples i).2.2, by fin_cases i <;> decide⟩
 
 def pairFirstIdx (i : Fin 12) : Fin 16 :=
-  ⟨(Candidate.Input.movingPairs i).1, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingPairs i).1, by fin_cases i <;> decide⟩
 
 def pairSecondIdx (i : Fin 12) : Fin 16 :=
-  ⟨(Candidate.Input.movingPairs i).2, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingPairs i).2, by fin_cases i <;> decide⟩
 
 def jFaceConstraint (z : Fin 9 → JBox) (i : Fin 10) : JBox :=
   jsub (psqDist (jCircum (jCenters z (tripleFirstIdx i))
@@ -474,16 +477,16 @@ theorem jconst_realizes (q : ℚ) (f : ℝ → ℝ) (x : ℝ)
   have hfun : f = (fun _ => (q : ℝ)) := funext hf
   rw [hfun]
   refine ⟨?_, 0, hasDerivAt_const x (q : ℝ), ?_⟩
-  · simpa [jconst, bconst] using (Interval.constant q)
-  · simpa [jconst, bconst] using (Interval.constant 0)
+  · simpa [jconst, bconst] using (Exact.Interval.constant q)
+  · simpa [jconst, bconst] using (Exact.Interval.constant 0)
 
 theorem jzero_realizes (f : ℝ → ℝ) (x : ℝ)
     (hf : ∀ t, f t = 0) : JRealizes jzero f x := by
   have hfun : f = (fun _ => (0 : ℝ)) := funext hf
   rw [hfun]
   refine ⟨?_, 0, hasDerivAt_const x (0 : ℝ), ?_⟩
-  · simpa [jzero, bconst] using (Interval.constant 0)
-  · simpa [jzero, bconst] using (Interval.constant 0)
+  · simpa [jzero, bconst] using (Exact.Interval.constant 0)
+  · simpa [jzero, bconst] using (Exact.Interval.constant 0)
 
 theorem jadd_realizes {a b : JBox} {f g : ℝ → ℝ} {x : ℝ}
     (ha : JRealizes a f x) (hb : JRealizes b g x) :
@@ -517,7 +520,7 @@ theorem jinv_realizes {a : JBox} {f : ℝ → ℝ} {x : ℝ}
     (ha0 : 0 < a.val.lo ∨ a.val.hi < 0) (ha : JRealizes a f x) :
     JRealizes (jinv a) (fun t => (f t)⁻¹) x := by
   rcases ha with ⟨hfa, d, hd, hdBox⟩
-  have hne : f x ≠ 0 := Interval.ne_zero ha0 hfa
+  have hne : f x ≠ 0 := Exact.Interval.ne_zero ha0 hfa
   have hi := binv_contains ha0 hfa
   have hdi := binv_contains ha0 hfa
   have hder : HasDerivAt (fun t => (f t)⁻¹)
@@ -533,7 +536,7 @@ theorem jsqrt_realizes {a : JBox} {root : B} {f : ℝ → ℝ} {x : ℝ}
   rcases ha with ⟨hfa, d, hd, hdBox⟩
   have hne : f x ≠ 0 := by
     exact ne_of_gt ((show (0 : ℝ) < (a.val.lo : ℝ) by exact_mod_cast ha0).trans_le hfa.1)
-  have hs : Contains root (Real.sqrt (f x)) := Interval.sqrt hc hfa
+  have hs : Contains root (Real.sqrt (f x)) := Exact.Interval.sqrt hc hfa
   have htwo : Contains ⟨2 * root.lo, 2 * root.hi⟩ (2 * Real.sqrt (f x)) := by
     constructor
     · change ((2 * root.lo : ℚ) : ℝ) ≤ 2 * Real.sqrt (f x)
@@ -614,29 +617,29 @@ theorem parameter_bounds_contains (i : Fin 9) :
     Contains (parameterBounds i) (Root.StressModel.parameters i) := by
   let p : Point := (exactRoot.t, exactRoot.R)
   fin_cases i
-  · have h0 := Root.Circuit.range8 p exactRoot.inBox
+  · have h0 := Ranges.Circuit.range8 p exactRoot.inBox
     rw [Root.Balance.circuit_s p] at h0
     simpa [parameterBounds, Root.StressModel.parameters, p] using h0
-  · have h1 := Root.Circuit.range11 p exactRoot.inBox
+  · have h1 := Ranges.Circuit.range11 p exactRoot.inBox
     rw [circuit_h p] at h1
-    have h1' := badd_contains (Interval.constant 1) h1
+    have h1' := badd_contains (Exact.Interval.constant 1) h1
     simpa [bconst, parameterBounds, Root.StressModel.parameters, p] using h1'
-  · have h2 := Root.Circuit.range15 p exactRoot.inBox
+  · have h2 := Ranges.Circuit.range15 p exactRoot.inBox
     rw [Root.Balance.circuit_b p] at h2
     simpa [parameterBounds, Root.StressModel.parameters, p] using h2
-  · have h3 := Root.Circuit.range26 p exactRoot.inBox
+  · have h3 := Ranges.Circuit.range26 p exactRoot.inBox
     rw [Root.Balance.circuit_c p] at h3
     simpa [parameterBounds, Root.StressModel.parameters, p] using h3
-  · have h4 := Root.Circuit.range83 p exactRoot.inBox
+  · have h4 := Ranges.Circuit.range83 p exactRoot.inBox
     rw [Root.Balance.circuit_qx p] at h4
     simpa [parameterBounds, Root.StressModel.parameters, p] using h4
-  · have h5 := Root.Circuit.range87 p exactRoot.inBox
+  · have h5 := Ranges.Circuit.range87 p exactRoot.inBox
     rw [Root.Balance.circuit_qy p] at h5
     simpa [parameterBounds, Root.StressModel.parameters, p] using h5
-  · have h6 := Root.Circuit.range38 p exactRoot.inBox
+  · have h6 := Ranges.Circuit.range38 p exactRoot.inBox
     rw [Root.Balance.circuit_f p] at h6
     simpa [parameterBounds, Root.StressModel.parameters, p] using h6
-  · have h7 := Root.Circuit.range29 p exactRoot.inBox
+  · have h7 := Ranges.Circuit.range29 p exactRoot.inBox
     rw [Root.Balance.circuit_g p] at h7
     simpa [parameterBounds, Root.StressModel.parameters, p] using h7
   · change Contains ⟨RCenter-boxRadius, RCenter+boxRadius⟩ exactRoot.R
@@ -651,13 +654,13 @@ theorem parameterJ_realizes (k l : Fin 9) :
     refine ⟨?_, 1, ?_, ?_⟩
     · simpa [parameterJBox, bconst] using parameter_bounds_contains k
     · simpa using (hasDerivAt_id' (Root.StressModel.parameters k))
-    · simpa [parameterJBox, bconst] using (Interval.constant 1)
+    · simpa [parameterJBox, bconst] using (Exact.Interval.constant 1)
   · refine ⟨?_, 0, ?_, ?_⟩
     · simpa [parameterJBox, bconst, hkl] using parameter_bounds_contains l
     · have hc := hasDerivAt_const (Root.StressModel.parameters k)
         (Root.StressModel.parameters l)
       simpa [hkl] using hc
-    · simpa [parameterJBox, bconst, hkl] using (Interval.constant 0)
+    · simpa [parameterJBox, bconst, hkl] using (Exact.Interval.constant 0)
 
 theorem jCenters_realizes (k : Fin 9) (i : Fin 16) :
     PRealizes (jCenters (parameterJBox k) i)
@@ -992,14 +995,14 @@ theorem jFinSum_realizes {n : ℕ} {x : ℝ} (j : Fin n → JBox) (f : Fin n →
 
 def jTerm (z : Fin 9 → JBox) (k : Fin 8) (i : Fin 22) : JBox :=
   if hi : i.val < 10 then
-    if Candidate.Input.movingOrbits i = k then
+    if Lower.Candidate.Input.movingOrbits i = k then
       jFaceConstraint z ⟨i.val, hi⟩ else jzero
   else
-    if Candidate.Input.movingOrbits i = k then
+    if Lower.Candidate.Input.movingOrbits i = k then
       jPairConstraint z ⟨i.val-10, by omega⟩ else jzero
 
 def orbitTerm (kp : Fin 9) (k : Fin 8) (i : Fin 22) : ℝ → ℝ :=
-  fun x => if Candidate.Input.movingOrbits i = k then
+  fun x => if Lower.Candidate.Input.movingOrbits i = k then
     Root.StressModel.constraint (Function.update Root.StressModel.parameters kp x) i else 0
 
 def jOrbitBox (z : Fin 9 → JBox) (k : Fin 8) : JBox :=
@@ -1010,7 +1013,7 @@ theorem jTerm_realizes (kp : Fin 9) (k : Fin 8) (i : Fin 22) :
       (Root.StressModel.parameters kp) := by
   by_cases hi : i.val < 10
   · let j : Fin 10 := ⟨i.val, hi⟩
-    by_cases heq : Candidate.Input.movingOrbits i = k
+    by_cases heq : Lower.Candidate.Input.movingOrbits i = k
     · have hEq :
           (fun x => Root.StressModel.constraint (Function.update Root.StressModel.parameters kp x)
             ⟨j.val, by omega⟩) =
@@ -1062,7 +1065,7 @@ theorem jTerm_realizes (kp : Fin 9) (k : Fin 8) (i : Fin 22) :
       rw [hterm, hOrbit]
       exact jzero_realizes (fun _ : ℝ => 0) _ (fun _ => rfl)
   · let j : Fin 12 := ⟨i.val-10, by omega⟩
-    by_cases heq : Candidate.Input.movingOrbits i = k
+    by_cases heq : Lower.Candidate.Input.movingOrbits i = k
     · have hEq :
           (fun x => Root.StressModel.constraint (Function.update Root.StressModel.parameters kp x)
             ⟨10 + j.val, by omega⟩) =
@@ -1150,7 +1153,7 @@ theorem bFinSum_contains {n : Nat} {f : Fin n → B} {g : Fin n → ℝ}
     Contains (bFinSum f) (∑ i : Fin n, g i) := by
   induction n with
   | zero =>
-      simpa [bFinSum, bconst] using (Interval.constant 0)
+      simpa [bFinSum, bconst] using (Exact.Interval.constant 0)
   | succ n ih =>
       have h0 := h 0
       have hs : ∀ i : Fin n, Contains (f i.succ) (g i.succ) := by
@@ -1273,12 +1276,12 @@ theorem residual_contains (i j : Fin 8) :
       (∑ k : Fin 8, (p i k : ℝ) * Root.StressModel.stationarityMatrix k j) := by
     apply bFinSum_contains
     intro k
-    exact bmul_contains (Interval.constant _) (stressMatrix_contains k j)
+    exact bmul_contains (Exact.Interval.constant _) (stressMatrix_contains k j)
   have hc : Contains (bconst (if i = j then 1 else 0))
       (if i = j then (1 : ℝ) else 0) := by
     by_cases h : i = j
-    · subst j; simpa [bconst] using (Interval.constant 1)
-    · simpa [h, bconst] using (Interval.constant 0)
+    · subst j; simpa [bconst] using (Exact.Interval.constant 1)
+    · simpa [h, bconst] using (Exact.Interval.constant 0)
   simpa [residualBox] using bsub_contains hc hs
 
 theorem residual_abs_le (i j : Fin 8) :
@@ -1286,7 +1289,7 @@ theorem residual_abs_le (i j : Fin 8) :
         ∑ k : Fin 8, (p i k : ℝ) * Root.StressModel.stationarityMatrix k j)| ≤
       (max |(residualBox i j).lo| |(residualBox i j).hi| : ℝ) := by
   have h := residual_contains i j
-  apply Interval.abs_le h
+  apply Exact.Interval.abs_le h
   · exact_mod_cast (show -max |(residualBox i j).lo| |(residualBox i j).hi| ≤
       (residualBox i j).lo by
       calc
@@ -1324,7 +1327,7 @@ theorem preconditionerRhs_lower (i : Fin 8) :
   norm_num at hqR ⊢
   exact hqR
 end High
-abbrev stressL1_8 (x : Fin 8 → ℝ) : ℝ := LinearResidual.l1 x
+abbrev stressL1_8 (x : Fin 8 → ℝ) : ℝ := Exact.Interval.LinearResidual.l1 x
 
 def jRotateBox (p : PBox) : PBox := ⟨p.y, jneg p.x⟩
 
@@ -1391,31 +1394,31 @@ theorem jAnchor_value_binding (i : Fin 12) :
       (Root.StressModel.centers Root.StressModel.parameters
         (pairSecondIdx (Root.Balance.stressAnchorPair i)))
       (Root.StressModel.parameters 8)
-    (exactRoot.R⁻¹ * b.2, -(exactRoot.R⁻¹ * b.1)) = Candidate.starAnchor i := by
+    (exactRoot.R⁻¹ * b.2, -(exactRoot.R⁻¹ * b.1)) = Lower.Candidate.starAnchor i := by
   dsimp
   have hs := Root.Balance.stressGraphPoint_anchor Root.StressModel.parameters i
   have hr := Root.Balance.stressGraphAnchor_root i
   have hscaled :
-      vsmul radius (Candidate.rotateRight
+      vsmul radius (Lower.Candidate.rotateRight
         (Root.StressModel.boundary
           (Root.StressModel.centers Root.StressModel.parameters
             (pairFirstIdx (Root.Balance.stressAnchorPair i)))
           (Root.StressModel.centers Root.StressModel.parameters
             (pairSecondIdx (Root.Balance.stressAnchorPair i)))
-          (Root.StressModel.parameters 8))) = Candidate.starAnchor i := by
+          (Root.StressModel.parameters 8))) = Lower.Candidate.starAnchor i := by
     calc
       _ = Root.Balance.stressGraphPoint Root.StressModel.parameters
           ⟨i.val, by omega⟩ := by
         simpa [Root.Balance.pairFirst, Root.Balance.pairSecond,
-          pairFirstIdx, pairSecondIdx, Candidate.anchorNode] using hs.symm
+          pairFirstIdx, pairSecondIdx, Lower.Candidate.anchorNode] using hs.symm
       _ = _ := hr
   have hR : exactRoot.R⁻¹ = radius := by
-    simp [radius, ExactRoot.radius]
+    simp [radius, DiskCovering.N16.Root.radius, ExactRoot.radius]
   rw [hR]
-  simpa [vsmul, Candidate.rotateRight] using hscaled
+  simpa [vsmul, Lower.Candidate.rotateRight] using hscaled
 
 theorem jAnchor_contains (i : Fin 12) :
-    PContains (jAnchorBox i) (Candidate.starAnchor i) := by
+    PContains (jAnchorBox i) (Lower.Candidate.starAnchor i) := by
   have h := jNormalizeRotate_realizes (jAnchorRaw_realizes i)
   have hfun0 : Function.update Root.StressModel.parameters 0
       (Root.StressModel.parameters 0) = Root.StressModel.parameters := by
@@ -1437,7 +1440,7 @@ theorem jAnchor_contains (i : Fin 12) :
           (pairFirstIdx (Root.Balance.stressAnchorPair i)))
         (Root.StressModel.centers Root.StressModel.parameters
           (pairSecondIdx (Root.Balance.stressAnchorPair i)))
-        (Root.StressModel.parameters 8)).2 = (Candidate.starAnchor i).1 := by
+        (Root.StressModel.parameters 8)).2 = (Lower.Candidate.starAnchor i).1 := by
     simpa using hpx
   have hpy' : -(exactRoot.R⁻¹ *
       (Root.StressModel.boundary
@@ -1445,7 +1448,7 @@ theorem jAnchor_contains (i : Fin 12) :
           (pairFirstIdx (Root.Balance.stressAnchorPair i)))
         (Root.StressModel.centers Root.StressModel.parameters
           (pairSecondIdx (Root.Balance.stressAnchorPair i)))
-        (Root.StressModel.parameters 8)).1) = (Candidate.starAnchor i).2 := by
+        (Root.StressModel.parameters 8)).1) = (Lower.Candidate.starAnchor i).2 := by
     simpa using hpy
   rw [hpx'] at hx
   rw [hpy'] at hy
@@ -1453,46 +1456,46 @@ theorem jAnchor_contains (i : Fin 12) :
     And.intro hx hy
 
 def jCenterBox (i : Fin 16) : PBox :=
-  jNormalizeRotateBox (jCenters actualJParameters (Candidate.Input.centerOrder i))
+  jNormalizeRotateBox (jCenters actualJParameters (Lower.Candidate.Input.centerOrder i))
 
 theorem jCenter_realizes (i : Fin 16) :
     PRealizes (jCenterBox i)
       (fun t =>
         (((Function.update Root.StressModel.parameters 0 t) 8)⁻¹ *
           (Root.StressModel.centers (Function.update Root.StressModel.parameters 0 t)
-            (Candidate.Input.centerOrder i)).2,
+            (Lower.Candidate.Input.centerOrder i)).2,
           -(((Function.update Root.StressModel.parameters 0 t) 8)⁻¹ *
             (Root.StressModel.centers (Function.update Root.StressModel.parameters 0 t)
-              (Candidate.Input.centerOrder i)).1)))
+              (Lower.Candidate.Input.centerOrder i)).1)))
       (Root.StressModel.parameters 0) := by
   simpa [jCenterBox, actualJParameters] using
     jNormalizeRotate_realizes (jCenters_realizes 0
-      (Candidate.Input.centerOrder i))
+      (Lower.Candidate.Input.centerOrder i))
 
 theorem jCenter_value_binding (i : Fin 16) :
     let c := Root.StressModel.centers Root.StressModel.parameters
-      (Candidate.Input.centerOrder i)
+      (Lower.Candidate.Input.centerOrder i)
     (exactRoot.R⁻¹ * c.2, -(exactRoot.R⁻¹ * c.1)) =
-      Candidate.starCenter i := by
+      Lower.Candidate.starCenter i := by
   dsimp
   have hs := Root.Balance.stressGraphPoint_center Root.StressModel.parameters i
   have hr := Root.Balance.stressGraphCenter_root i
   have hscaled :
-      vsmul radius (Candidate.rotateRight
+      vsmul radius (Lower.Candidate.rotateRight
         (Root.StressModel.centers Root.StressModel.parameters
-          (Candidate.Input.centerOrder i))) = Candidate.starCenter i := by
+          (Lower.Candidate.Input.centerOrder i))) = Lower.Candidate.starCenter i := by
     calc
       _ = Root.Balance.stressGraphPoint Root.StressModel.parameters
           ⟨12+i.val, by omega⟩ := by
-        simpa [Candidate.starCenter, Candidate.Input.centerOrder] using hs.symm
+        simpa [Lower.Candidate.starCenter, Lower.Candidate.Input.centerOrder] using hs.symm
       _ = _ := hr
   have hR : exactRoot.R⁻¹ = radius := by
-    simp [radius, ExactRoot.radius]
+    simp [radius, DiskCovering.N16.Root.radius, ExactRoot.radius]
   rw [hR]
-  simpa [vsmul, Candidate.rotateRight] using hscaled
+  simpa [vsmul, Lower.Candidate.rotateRight] using hscaled
 
 theorem jCenter_contains (i : Fin 16) :
-    PContains (jCenterBox i) (Candidate.starCenter i) := by
+    PContains (jCenterBox i) (Lower.Candidate.starCenter i) := by
   have h := jCenter_realizes i
   have hfun0 : Function.update Root.StressModel.parameters 0
       (Root.StressModel.parameters 0) = Root.StressModel.parameters := by
@@ -1510,12 +1513,12 @@ theorem jCenter_contains (i : Fin 16) :
   have hpy := congrArg Prod.snd hp
   have hpx' : exactRoot.R⁻¹ *
       (Root.StressModel.centers Root.StressModel.parameters
-        (Candidate.Input.centerOrder i)).2 =
-      (Candidate.starCenter i).1 := by simpa using hpx
+        (Lower.Candidate.Input.centerOrder i)).2 =
+      (Lower.Candidate.starCenter i).1 := by simpa using hpx
   have hpy' : -(exactRoot.R⁻¹ *
       (Root.StressModel.centers Root.StressModel.parameters
-        (Candidate.Input.centerOrder i)).1) =
-      (Candidate.starCenter i).2 := by simpa using hpy
+        (Lower.Candidate.Input.centerOrder i)).1) =
+      (Lower.Candidate.starCenter i).2 := by simpa using hpy
   rw [hpx'] at hx
   rw [hpy'] at hy
   simpa [PContains, jCenterBox, jNormalizeRotateBox, jRotateBox] using
@@ -1567,12 +1570,12 @@ theorem jWitness_value_binding (i : Fin 10) :
       (Root.StressModel.centers Root.StressModel.parameters
         (tripleThirdIdx (Root.Balance.stressFaceForWitness i)))
     (exactRoot.R⁻¹ * q.2, -(exactRoot.R⁻¹ * q.1)) =
-      Candidate.starWitness i := by
+      Lower.Candidate.starWitness i := by
   dsimp
   have hs := Root.Balance.stressGraphPoint_witness Root.StressModel.parameters i
   have hr := Root.Balance.stressGraphWitness_root i
   have hscaled :
-      vsmul radius (Candidate.rotateRight
+      vsmul radius (Lower.Candidate.rotateRight
         (Root.StressModel.circum
           (Root.StressModel.centers Root.StressModel.parameters
             (tripleFirstIdx (Root.Balance.stressFaceForWitness i)))
@@ -1580,7 +1583,7 @@ theorem jWitness_value_binding (i : Fin 10) :
             (tripleSecondIdx (Root.Balance.stressFaceForWitness i)))
           (Root.StressModel.centers Root.StressModel.parameters
             (tripleThirdIdx (Root.Balance.stressFaceForWitness i))))) =
-        Candidate.starWitness i := by
+        Lower.Candidate.starWitness i := by
     calc
       _ = Root.Balance.stressGraphPoint Root.StressModel.parameters
           ⟨28+i.val, by omega⟩ := by
@@ -1589,12 +1592,12 @@ theorem jWitness_value_binding (i : Fin 10) :
           tripleThirdIdx] using hs.symm
       _ = _ := hr
   have hR : exactRoot.R⁻¹ = radius := by
-    simp [radius, ExactRoot.radius]
+    simp [radius, DiskCovering.N16.Root.radius, ExactRoot.radius]
   rw [hR]
-  simpa [vsmul, Candidate.rotateRight] using hscaled
+  simpa [vsmul, Lower.Candidate.rotateRight] using hscaled
 
 theorem jWitness_contains (i : Fin 10) :
-    PContains (jWitnessBox i) (Candidate.starWitness i) := by
+    PContains (jWitnessBox i) (Lower.Candidate.starWitness i) := by
   have h := jWitness_realizes i
   have hfun0 : Function.update Root.StressModel.parameters 0
       (Root.StressModel.parameters 0) = Root.StressModel.parameters := by
@@ -1618,7 +1621,7 @@ theorem jWitness_contains (i : Fin 10) :
           (tripleSecondIdx (Root.Balance.stressFaceForWitness i)))
         (Root.StressModel.centers Root.StressModel.parameters
           (tripleThirdIdx (Root.Balance.stressFaceForWitness i)))).2 =
-      (Candidate.starWitness i).1 := by simpa using hpx
+      (Lower.Candidate.starWitness i).1 := by simpa using hpx
   have hpy' : -(exactRoot.R⁻¹ *
       (Root.StressModel.circum
         (Root.StressModel.centers Root.StressModel.parameters
@@ -1627,7 +1630,7 @@ theorem jWitness_contains (i : Fin 10) :
           (tripleSecondIdx (Root.Balance.stressFaceForWitness i)))
         (Root.StressModel.centers Root.StressModel.parameters
           (tripleThirdIdx (Root.Balance.stressFaceForWitness i)))).1) =
-      (Candidate.starWitness i).2 := by simpa using hpy
+      (Lower.Candidate.starWitness i).2 := by simpa using hpy
   rw [hpx'] at hx
   rw [hpy'] at hy
   simpa [PContains, jWitnessBox, jNormalizeRotateBox, jRotateBox] using
@@ -1690,13 +1693,13 @@ theorem boundaryAlphaGate_true : boundaryAlphaGate := by
   native_decide
 
 def faceAIdx (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.activeFaces i).1 % 16, by omega⟩
+  ⟨(Lower.Candidate.Input.activeFaces i).1 % 16, by omega⟩
 
 def faceBIdx (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.activeFaces i).2.1 % 16, by omega⟩
+  ⟨(Lower.Candidate.Input.activeFaces i).2.1 % 16, by omega⟩
 
 def faceCIdx (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.activeFaces i).2.2 % 16, by omega⟩
+  ⟨(Lower.Candidate.Input.activeFaces i).2.2 % 16, by omega⟩
 
 def faceDenBox (i : Fin 10) : B :=
   pCrossVal
@@ -1770,14 +1773,14 @@ theorem face_alpha_contains (i : Fin 10) (j : Fin 3) :
   have h1num := pCrossVal_contains hcp hap
   have h0 := bdiv_contains (faceDenGate_true i) h0num hden
   have h1 := bdiv_contains (faceDenGate_true i) h1num hden
-  have h2 := bsub_contains (Interval.constant 1) (badd_contains h0 h1)
+  have h2 := bsub_contains (Exact.Interval.constant 1) (badd_contains h0 h1)
   fin_cases j
   · simpa [faceAlphaBox, faceAlpha0Box, faceAlpha1Box, faceDenBox,
       faceAIdx, faceBIdx, faceCIdx, pCrossVal, pSubVal,
-      Root.StressModel.faceAlpha, Candidate.Input.activeFaces] using h0
+      Root.StressModel.faceAlpha, Lower.Candidate.Input.activeFaces] using h0
   · simpa [faceAlphaBox, faceAlpha0Box, faceAlpha1Box, faceDenBox,
       faceAIdx, faceBIdx, faceCIdx, pCrossVal, pSubVal,
-      Root.StressModel.faceAlpha, Candidate.Input.activeFaces] using h1
+      Root.StressModel.faceAlpha, Lower.Candidate.Input.activeFaces] using h1
   · have hface : Root.StressModel.faceAlpha i ⟨2, by decide⟩ =
         1 - Root.StressModel.faceAlpha i ⟨0, by decide⟩ -
           Root.StressModel.faceAlpha i ⟨1, by decide⟩ := by
@@ -1799,7 +1802,7 @@ theorem face_alpha_contains (i : Fin 10) (j : Fin 3) :
     convert h2 using 1
     · simp [bconst]
     · simp [Root.StressModel.faceAlpha, faceAIdx, faceBIdx, faceCIdx,
-        Candidate.Input.activeFaces]
+        Lower.Candidate.Input.activeFaces]
       ring
 
 def highPReal : Matrix (Fin 8) (Fin 8) ℝ :=
@@ -1840,14 +1843,14 @@ theorem high_residual_row_sum_le (i : Fin 8) :
 /-- One checked high-precision residual supplies both root obligations. -/
 theorem matrix_nonzero_of_residual :
     Root.StressModel.stationarityMatrix.det ≠ 0 :=
-  LinearResidual.det_ne_zero_of_row_residual
+  Exact.Interval.LinearResidual.det_ne_zero_of_row_residual
     Root.StressModel.stationarityMatrix highPReal high_residual_row_sum_le
     (by norm_num) (by norm_num)
 
 theorem high_residual_mulVec_bound (x : Fin 8 → ℝ) (i : Fin 8) :
     |highResidualMatrix.mulVec x i| ≤
       (1/10^38 : ℝ) * stressL1_8 x :=
-  LinearResidual.mulVec_le highResidualMatrix x high_residual_row_sum_le i
+  Exact.Interval.LinearResidual.mulVec_le highResidualMatrix x high_residual_row_sum_le i
 
 theorem high_multiplier_relation
     (hmat : Root.StressModel.stationarityMatrix.det ≠ 0) (i : Fin 8) :
@@ -1876,7 +1879,7 @@ theorem high_multiplier_l1_bound
     intro i
     rw [high_multiplier_relation hmat i]
     exact high_residual_mulVec_bound Root.StressModel.multipliers i
-  have hbound := LinearResidual.l1_lt_of_error herror
+  have hbound := Exact.Interval.LinearResidual.l1_lt_of_error herror
     High.preconditionerRhs_l1 (by norm_num)
   exact hbound.trans (by norm_num)
 
@@ -1929,7 +1932,7 @@ def radiusBox : B := (jinv (actualJParameters 8)).val
 theorem radius_box_contains : Contains radiusBox radius := by
   have h := jinv_realizes (a := actualJParameters 8)
     (Or.inl actual_R_box_positive) (parameterJ_realizes 0 8)
-  simpa [radiusBox, radius, ExactRoot.radius, Root.StressModel.parameters] using h.1
+  simpa [radiusBox, radius, DiskCovering.N16.Root.radius, ExactRoot.radius, Root.StressModel.parameters] using h.1
 
 def radiusCertBox : B :=
   ⟨3082198018986178488701032692218148320061/10^40,
@@ -2024,14 +2027,14 @@ theorem alphaCertificateCheck_true : alphaCertificateCheck := by
 
 theorem boundary_alpha_cert_contains (i : Fin 12) :
     Contains (boundaryAlphaCertBox i) (Root.StressModel.boundaryAlpha i) :=
-  Interval.subset (alphaCertificateCheck_true.1 i) (boundary_alpha_contains i)
+  Exact.Interval.subset (alphaCertificateCheck_true.1 i) (boundary_alpha_contains i)
 
 theorem face_alpha_cert_contains (i : Fin 10) (j : Fin 3) :
     Contains (faceAlphaCertBox i j) (Root.StressModel.faceAlpha i j) :=
-  Interval.subset (alphaCertificateCheck_true.2.1 i j) (face_alpha_contains i j)
+  Exact.Interval.subset (alphaCertificateCheck_true.2.1 i j) (face_alpha_contains i j)
 
 theorem radius_cert_contains : Contains radiusCertBox radius :=
-  Interval.subset alphaCertificateCheck_true.2.2 radius_box_contains
+  Exact.Interval.subset alphaCertificateCheck_true.2.2 radius_box_contains
 
 def coarseCertificateCheck : Prop :=
   CheckSubset radiusCertBox radiusCoarseBox ∧
@@ -2050,21 +2053,21 @@ theorem coarseCertificateCheck_true : coarseCertificateCheck := by
   native_decide
 
 theorem radiusCoarse_contains : Contains radiusCoarseBox radius :=
-  Interval.subset coarseCertificateCheck_true.1 radius_cert_contains
+  Exact.Interval.subset coarseCertificateCheck_true.1 radius_cert_contains
 
 theorem boundaryAlphaCoarse_contains (i : Fin 12) :
     Contains (boundaryAlphaCoarseBox i) (Root.StressModel.boundaryAlpha i) :=
-  Interval.subset (coarseCertificateCheck_true.2.1 i)
+  Exact.Interval.subset (coarseCertificateCheck_true.2.1 i)
     (boundary_alpha_cert_contains i)
 
 theorem faceAlphaCoarse_contains (i : Fin 10) (j : Fin 3) :
     Contains (faceAlphaCoarseBox i j) (Root.StressModel.faceAlpha i j) :=
-  Interval.subset (coarseCertificateCheck_true.2.2.1 i j)
+  Exact.Interval.subset (coarseCertificateCheck_true.2.2.1 i j)
     (face_alpha_cert_contains i j)
 
 theorem highMultiplierCoarse_contains (i : Fin 8) :
     Contains (highMultiplierCoarseBox i) (Root.StressModel.multipliers i) :=
-  Interval.subset (coarseCertificateCheck_true.2.2.2 i)
+  Exact.Interval.subset (coarseCertificateCheck_true.2.2.2 i)
     (high_multiplier_contains matrix_nonzero_of_residual i)
 
 def bmulPos (a b : B) : B := ⟨a.lo * b.lo, a.hi * b.hi⟩
@@ -2164,7 +2167,7 @@ theorem weightCore_contains {k : Fin 8} {a : B} {alpha : ℝ}
         (highMultiplierCoarseBox k)) a)
       (2 * radius * Root.StressModel.multipliers k * alpha) := by
   have h2 := bmulPos_contains (by norm_num [bconst]) radiusCoarse_nonneg
-    (Interval.constant 2) radiusCoarse_contains
+    (Exact.Interval.constant 2) radiusCoarse_contains
   have hp := bmulPos_contains
     (bmulPos_nonneg (by norm_num [bconst]) radiusCoarse_nonneg)
     (highMultiplierCoarse_nonneg k) h2 hm
@@ -2174,32 +2177,32 @@ theorem weightCore_contains {k : Fin 8} {a : B} {alpha : ℝ}
       (highMultiplierCoarse_nonneg k)) ha hp hα
   simpa [mul_assoc, bconst] using hw
 
-def weightComputedBox (e : Candidate.Edge) : B :=
+def weightComputedBox (e : Lower.Candidate.Edge) : B :=
   if ha : e.val < 12 then
     let i : Fin 12 := ⟨e.val, ha⟩
     bmulPos
       (bmulPos (bmulPos (bconst 2) radiusCoarseBox)
-        (highMultiplierCoarseBox (Candidate.Input.boundaryOrbits i)))
+        (highMultiplierCoarseBox (Lower.Candidate.Input.boundaryOrbits i)))
       (boundaryAlphaCoarseBox i)
   else if hb : e.val < 24 then
     let i : Fin 12 := ⟨e.val-12, by omega⟩
     bmulPos
       (bmulPos (bmulPos (bconst 2) radiusCoarseBox)
-        (highMultiplierCoarseBox (Candidate.Input.boundaryOrbits i)))
+        (highMultiplierCoarseBox (Lower.Candidate.Input.boundaryOrbits i)))
       (bcomp (boundaryAlphaCoarseBox i))
   else
     let i : Fin 10 := ⟨(e.val-24)/3, by omega⟩
     let j : Fin 3 := ⟨(e.val-24)%3, Nat.mod_lt _ (by decide)⟩
     bmulPos
       (bmulPos (bmulPos (bconst 2) radiusCoarseBox)
-        (highMultiplierCoarseBox (Candidate.Input.faceOrbits i)))
+        (highMultiplierCoarseBox (Lower.Candidate.Input.faceOrbits i)))
       (faceAlphaCoarseBox i j)
 
-def weightBox (e : Candidate.Edge) : B :=
-  ⟨Candidate.Input.proposedWeights e - Candidate.Input.weightDelta,
-    Candidate.Input.proposedWeights e + Candidate.Input.weightDelta⟩
+def weightBox (e : Lower.Candidate.Edge) : B :=
+  ⟨Lower.Candidate.Input.proposedWeights e - Lower.Candidate.Input.weightDelta,
+    Lower.Candidate.Input.proposedWeights e + Lower.Candidate.Input.weightDelta⟩
 def weightSubsetCheck : Prop :=
-  ∀ e : Candidate.Edge, CheckSubset (weightComputedBox e) (weightBox e)
+  ∀ e : Lower.Candidate.Edge, CheckSubset (weightComputedBox e) (weightBox e)
 
 instance : Decidable weightSubsetCheck := by
   unfold weightSubsetCheck
@@ -2209,45 +2212,45 @@ theorem weightSubsetCheck_true : weightSubsetCheck := by
   native_decide
 
 theorem weightBox_contains
-    (_hmat : Root.StressModel.stationarityMatrix.det ≠ 0) (e : Candidate.Edge) :
+    (_hmat : Root.StressModel.stationarityMatrix.det ≠ 0) (e : Lower.Candidate.Edge) :
     Contains (weightBox e) (Root.StressModel.weights e) := by
   have hcomputed : Contains (weightComputedBox e) (Root.StressModel.weights e) := by
     have hr := radiusCoarse_contains
     unfold weightComputedBox Root.StressModel.weights
     split_ifs with ha hb
     · let i : Fin 12 := ⟨e.val, ha⟩
-      have hm := highMultiplierCoarse_contains (Candidate.Input.boundaryOrbits i)
+      have hm := highMultiplierCoarse_contains (Lower.Candidate.Input.boundaryOrbits i)
       have hx := boundaryAlphaCoarse_contains i
       simpa [i, mul_assoc] using
         weightCore_contains hm (boundaryAlphaCoarse_nonneg i) hx
     · let i : Fin 12 := ⟨e.val-12, by omega⟩
       have hm := highMultiplierCoarse_contains
-        (Candidate.Input.boundaryOrbits i)
+        (Lower.Candidate.Input.boundaryOrbits i)
       have hx := boundaryAlphaCoarse_contains i
       have hx' := bcomp_contains hx
       simpa [i, mul_assoc] using
         weightCore_contains hm (boundaryComplementCoarse_nonneg i) hx'
     · let i : Fin 10 := ⟨(e.val-24)/3, by omega⟩
       let j : Fin 3 := ⟨(e.val-24)%3, Nat.mod_lt _ (by decide)⟩
-      have hm := highMultiplierCoarse_contains (Candidate.Input.faceOrbits i)
+      have hm := highMultiplierCoarse_contains (Lower.Candidate.Input.faceOrbits i)
       have hx := faceAlphaCoarse_contains i j
       simpa [i, j, mul_assoc] using
         weightCore_contains hm (faceAlphaCoarse_nonneg i j) hx
-  exact Interval.subset (weightSubsetCheck_true e) hcomputed
+  exact Exact.Interval.subset (weightSubsetCheck_true e) hcomputed
 
 theorem weight_enclosure_actual
     (hmat : Root.StressModel.stationarityMatrix.det ≠ 0) :
-    ∀ e : Candidate.Edge,
-      |Root.StressModel.weights e-(Candidate.Input.proposedWeights e : ℝ)| ≤
-        (Candidate.Input.weightDelta : ℝ) := by
+    ∀ e : Lower.Candidate.Edge,
+      |Root.StressModel.weights e-(Lower.Candidate.Input.proposedWeights e : ℝ)| ≤
+        (Lower.Candidate.Input.weightDelta : ℝ) := by
   intro e
   have hb := weightBox_contains hmat e
-  have hlo : ((Candidate.Input.proposedWeights e : ℚ) -
-      Candidate.Input.weightDelta : ℝ) ≤ Root.StressModel.weights e := by
+  have hlo : ((Lower.Candidate.Input.proposedWeights e : ℚ) -
+      Lower.Candidate.Input.weightDelta : ℝ) ≤ Root.StressModel.weights e := by
     simpa [weightBox] using hb.1
   have hhi : Root.StressModel.weights e ≤
-      ((Candidate.Input.proposedWeights e : ℚ) +
-        Candidate.Input.weightDelta : ℝ) := by
+      ((Lower.Candidate.Input.proposedWeights e : ℚ) +
+        Lower.Candidate.Input.weightDelta : ℝ) := by
     simpa [weightBox] using hb.2
   apply abs_le.mpr
   constructor <;> linarith [hlo, hhi]

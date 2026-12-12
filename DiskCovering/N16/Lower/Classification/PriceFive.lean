@@ -9,11 +9,12 @@ meta import DiskCovering.N16.Lower.Classification.PriceAffine
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -149,4 +150,4 @@ theorem twoCore_face_price_six_fifths (ρ : ℝ) (s : TwoCoreInput ρ)
   exact hresult
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

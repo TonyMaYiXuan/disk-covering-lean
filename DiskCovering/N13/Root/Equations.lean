@@ -1,63 +1,17 @@
 module
 
-public import DiskCovering.N13.Configuration
+public import DiskCovering.N13.Root.RadiusBounds
 meta import DiskCovering.N13.Root.Checker
 meta import DiskCovering.N13.Root.Input
 meta import DiskCovering.N13.Root.Polynomial
-meta import DiskCovering.N13.Configuration
+meta import DiskCovering.N13.Root.RadiusBounds
 
 @[expose] public section
 
-namespace DiskCovering.N13
+namespace DiskCovering.N13.Root
+open Geometry.Basic (sqNorm)
 
-def rod : Fin 47 → Fin 32 × Fin 32 := ![
-  (0, 10),
-  (0, 11),
-  (1, 11),
-  (1, 12),
-  (2, 12),
-  (2, 13),
-  (3, 13),
-  (3, 14),
-  (4, 14),
-  (4, 15),
-  (5, 15),
-  (5, 16),
-  (6, 16),
-  (6, 17),
-  (7, 17),
-  (7, 18),
-  (8, 18),
-  (8, 19),
-  (9, 19),
-  (9, 10),
-  (23, 10),
-  (23, 20),
-  (23, 22),
-  (24, 11),
-  (24, 12),
-  (24, 20),
-  (25, 13),
-  (25, 14),
-  (25, 21),
-  (26, 13),
-  (26, 20),
-  (26, 21),
-  (27, 14),
-  (27, 15),
-  (27, 21),
-  (28, 15),
-  (28, 16),
-  (28, 21),
-  (29, 16),
-  (29, 17),
-  (29, 21),
-  (30, 17),
-  (30, 21),
-  (30, 22),
-  (31, 18),
-  (31, 19),
-  (31, 22)]
+def rod : Fin 47 → Fin 32 × Fin 32 := (fun i => match i.val with | 0 => (0, 10) | 1 => (0, 11) | 2 => (1, 11) | 3 => (1, 12) | 4 => (2, 12) | 5 => (2, 13) | 6 => (3, 13) | 7 => (3, 14) | 8 => (4, 14) | 9 => (4, 15) | 10 => (5, 15) | 11 => (5, 16) | 12 => (6, 16) | 13 => (6, 17) | 14 => (7, 17) | 15 => (7, 18) | 16 => (8, 18) | 17 => (8, 19) | 18 => (9, 19) | 19 => (9, 10) | 20 => (23, 10) | 21 => (23, 20) | 22 => (23, 22) | 23 => (24, 11) | 24 => (24, 12) | 25 => (24, 20) | 26 => (25, 13) | 27 => (25, 14) | 28 => (25, 21) | 29 => (26, 13) | 30 => (26, 20) | 31 => (26, 21) | 32 => (27, 14) | 33 => (27, 15) | 34 => (27, 21) | 35 => (28, 15) | 36 => (28, 16) | 37 => (28, 21) | 38 => (29, 16) | 39 => (29, 17) | 40 => (29, 21) | 41 => (30, 17) | 42 => (30, 21) | 43 => (30, 22) | 44 => (31, 18) | 45 => (31, 19) | _ => (31, 22))
 
 private theorem rodEq0 : sqDist (sourceNode 0) (sourceNode 10) = radius^2 := by
   have h := Root.exactRoot_zero 0
@@ -674,4 +628,4 @@ theorem anchor_sqNorm (i : Fin 10) : sqNorm (sourceNode ⟨i.val, by omega⟩) =
   · exact anchorEq8
   · exact anchorEq9
 
-end DiskCovering.N13
+end DiskCovering.N13.Root

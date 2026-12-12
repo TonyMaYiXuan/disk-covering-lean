@@ -7,7 +7,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-! Unit-circle turns, short chord caps, and rotations, with no covering-radius threshold. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Circle (CircularCap)
+open DiskCovering.Geometry.Basic (dot dot_self length sqDist_eq sqNorm unitDisk_iff vadd vsub)
 
 noncomputable section
 
@@ -183,4 +185,4 @@ theorem rotatePoint_boundaryPoint (turn u : ℝ) :
       _=Real.sin (2*Real.pi*(u+turn)) := by congr 1; ring
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

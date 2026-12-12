@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N22.Lower.Compact.Residual.RectanglePrimitives
+public import DiskCovering.N22.Lower.Residual.Compact.RectanglePrimitives
 public import DiskCovering.N22.Lower.Residual.NetAngleTransport
 
 @[expose] public section
@@ -15,10 +15,11 @@ has nonnegative derivative.  This covers every real witness and every
 endpoint radius, including the s=0 boundary of the first closed band.
 -/
 
-namespace DiskCovering.N22.Residual.InnerEarEndpoint
+namespace DiskCovering.N22.Lower.Residual.InnerEarEndpoint
+open Geometry.Basic (dot dot_le_length_mul length length_nonneg length_sq sqNorm)
 
-open DiskCovering.Interval RectanglePrimitives BallEndpoint
-open RelativeBoundaryAngle PolarChordDistance
+open Exact.Interval Compact.RectanglePrimitives DiskCovering.N22.Lower.Residual.BallEndpoint
+open Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.PolarChordDistance
 
 def qform (C s d : ℚ) : ℚ := s^2+d^2-1-2*C*s*d
 
@@ -60,7 +61,7 @@ disk about z, has positive projection onto the z-axis.  This remains true
 when the disk about z itself contains the origin. -/
 theorem projection_positive {z y : Point} {R : ℝ}
     (hR : 0≤R) (hy : R<length y) (hc : sqDist y z≤R^2) :
-    0<length z ∧ 0<dot (unitPoint (DiskRayCone.phase z)) y := by
+    0<length z ∧ 0<dot (unitPoint (Geometry.CentralPatch.DiskRayCone.phase z)) y := by
   have he : sqDist y z=length y^2+length z^2-2*dot z y := by
     rw [length_sq,length_sq]
     dsimp [sqDist,sqNorm,dot]
@@ -78,13 +79,13 @@ theorem projection_positive {z y : Point} {R : ℝ}
     rw [hz'] at hh
     linarith
   refine ⟨hz,?_⟩
-  rw [RelativeLiftAngle.dot_phase z y hz] at hdot
+  rw [Geometry.Wheel.RelativeLiftAngle.dot_phase z y hz] at hdot
   exact (mul_pos_iff_of_pos_left hz).mp hdot
 
 theorem check_sound (sLo sHi dLo : ℚ) (c : Certificate) (hc : check sLo sHi dLo c=true)
     {z y : Point} (hy : 1<length y) (hcontact : sqDist y z≤1)
     (hs : (sLo : ℝ)≤length z ∧ length z≤(sHi : ℝ)) (hd : (dLo : ℝ)≤length y) :
-    VectorAngle.angle z y/Real.pi≤(c.upper : ℝ) := by
+    Geometry.Basic.VectorAngle.angle z y/Real.pi≤(c.upper : ℝ) := by
   unfold check at hc
   have hh := of_decide_eq_true hc
   rcases hh with ⟨hs0,hband,hd0,hu0,hu1,hhalf | hq⟩
@@ -92,7 +93,7 @@ theorem check_sound (sLo sHi dLo : ℚ) (c : Certificate) (hc : check sLo sHi dL
       (by simpa using hcontact)
     have ha := endpoint_angle_lt_pi_div_two (w := y) (y := z)
       (b := (1 : ℝ)) (by norm_num) hy hp.1 (by simpa using hcontact)
-    rw [VectorAngle.angle_symm] at ha
+    rw [Geometry.Basic.VectorAngle.angle_symm] at ha
     rw [hhalf]
     norm_num
     apply (div_le_iff₀ Real.pi_pos).2
@@ -115,13 +116,13 @@ theorem check_sound (sLo sHi dLo : ℚ) (c : Certificate) (hc : check sLo sHi dL
       have he : sqDist z y=sqDist y z := by dsimp [sqDist]; ring
       rw [he]
       exact hcontact
-    have hcos : (C : ℝ)≤Real.cos (VectorAngle.angle z y) := by
+    have hcos : (C : ℝ)≤Real.cos (Geometry.Basic.VectorAngle.angle z y) := by
       have hprod : 0<2*length z*length y := mul_pos (mul_pos (by norm_num) hp.1) hy0
       apply (mul_le_mul_iff_right₀ hprod).mp
       nlinarith
     have hθ := (cosine_sound c.upper ⟨hu0,by linarith [hu1]⟩).2.trans hcos
     have ha := Real.arccos_le_arccos hθ
-    have hangle := VectorAngle.angle_mem_Icc z y
+    have hangle := Geometry.Basic.VectorAngle.angle_mem_Icc z y
     have hu0R : (0 : ℝ)≤c.upper := by exact_mod_cast hu0
     have hu1R : (c.upper : ℝ)≤1/2 := by
       have hh := Rat.cast_le (K := ℝ).mpr (hu1)
@@ -136,14 +137,14 @@ theorem check_sound (sLo sHi dLo : ℚ) (c : Certificate) (hc : check sLo sHi dL
 theorem ear_net_le {z p q s : Point} {R : ℝ}
     (hR : 0≤R) (hp : R<length p) (hq : R<length q) (hs : R<length s)
     (hcp : sqDist p z≤R^2) (hcq : sqDist q z≤R^2) (hcs : sqDist s z≤R^2) :
-    (AngularHolonomy.signedAngle p q+AngularHolonomy.signedAngle q s)/(2*Real.pi)≤
-      (VectorAngle.angle z p/Real.pi+VectorAngle.angle z s/Real.pi)/2 := by
+    (Geometry.Rod.AngularHolonomy.signedAngle p q+Geometry.Rod.AngularHolonomy.signedAngle q s)/(2*Real.pi)≤
+      (Geometry.Basic.VectorAngle.angle z p/Real.pi+Geometry.Basic.VectorAngle.angle z s/Real.pi)/2 := by
   have hpp := projection_positive hR hp hcp
   have hqq := projection_positive hR hq hcq
   have hss := projection_positive hR hs hcs
-  have h := NetAngleTransport.two_step_le_endpoints hpp.1 hpp.2 hqq.2 hss.2
+  have h := DiskCovering.N22.Lower.Residual.NetAngleTransport.two_step_le_endpoints hpp.1 hpp.2 hqq.2 hss.2
   have hd := div_le_div_of_nonneg_right h (show 0≤2*Real.pi by positivity)
   convert hd using 1
   field_simp
 
-end DiskCovering.N22.Residual.InnerEarEndpoint
+end DiskCovering.N22.Lower.Residual.InnerEarEndpoint

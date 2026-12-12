@@ -11,7 +11,8 @@ to its actual length.  The one-extra-edge case has precisely one double
 owner, with no assumed consecutivity of its two edges.
 -/
 
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -154,4 +155,4 @@ theorem support_count_le_budget : C.cycle.length ≤ 23-D.B := by
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

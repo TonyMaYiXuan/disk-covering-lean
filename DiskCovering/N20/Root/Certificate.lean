@@ -20,14 +20,14 @@ def certificate80 : Checker.Certificate 198 := certificate Data.tinyRadius
 def certificate60 : Checker.Certificate 198 := certificate Data.largeRadius
 
 noncomputable def midpointReal : Vector := fun i => (Data.midpoint i : ℝ)
-noncomputable def tinyBox : Set Vector := BoxContraction.box midpointReal (Data.tinyRadius : ℝ)
-noncomputable def largeBox : Set Vector := BoxContraction.box midpointReal (Data.largeRadius : ℝ)
+noncomputable def tinyBox : Set Vector := Exact.Root.BoxContraction.box midpointReal (Data.tinyRadius : ℝ)
+noncomputable def largeBox : Set Vector := Exact.Root.BoxContraction.box midpointReal (Data.largeRadius : ℝ)
 
 /-- Conditional zero existence and uniqueness for the actual original system
 and any supplied radius; the checker computation remains a premise. -/
 theorem exists_root_of_check (ρ : ℚ) (hc : Checker.check (certificate ρ) = true) :
-    ∃ x : Vector, x ∈ BoxContraction.box midpointReal (ρ : ℝ) ∧ equations x = 0 ∧
-      ∀ y ∈ BoxContraction.box midpointReal (ρ : ℝ), equations y = 0 → y = x := by
+    ∃ x : Vector, x ∈ Exact.Root.BoxContraction.box midpointReal (ρ : ℝ) ∧ equations x = 0 ∧
+      ∀ y ∈ Exact.Root.BoxContraction.box midpointReal (ρ : ℝ), equations y = 0 → y = x := by
   obtain ⟨x, hx, hzero, hunique⟩ := Checker.check_sound (certificate ρ) hc
   have heq (z : Vector) : Quadratic.evaluate PolynomialData.polynomials z = equations z :=
     PolynomialData.evaluate_eq_equations z

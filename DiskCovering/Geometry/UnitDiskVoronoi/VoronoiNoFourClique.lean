@@ -14,9 +14,9 @@ tetrahedron have no free edge, contradicting the free-edge theorem for
 the original finite Voronoi face family. All labels remain original.
 -/
 
-namespace DiskCovering.VoronoiNoFourClique
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique
 
-open UnitDiskVoronoi RadialNormalization VoronoiCycleFilling
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling
 open scoped Classical
 noncomputable section
 
@@ -30,7 +30,7 @@ theorem no_four_clique {n : ℕ} {c : Fin n→Point} {r : ℝ}
         a≠b ∧ b≠d ∧ a≠d ∧ Finset.univ.erase k={a,b,d} := by decide +kernel
     obtain ⟨a,b,d,hab,hbd,had,he⟩ := hh k
     rw [he,Finset.image_insert,Finset.image_insert,Finset.image_singleton]
-    exact VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces h hp
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces h hp
       (hcomplete a b hab) (hcomplete b d hbd) (hcomplete d a had.symm)
   let face : Fin 4→VoronoiFace c := fun k =>
     ⟨(Finset.univ.erase k).image v,htriple k⟩
@@ -122,4 +122,4 @@ theorem not_four_adjacent {n : ℕ} {c : Fin n→Point} {r : ℝ}
 
 
 end
-end DiskCovering.VoronoiNoFourClique
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique

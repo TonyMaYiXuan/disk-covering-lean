@@ -11,9 +11,10 @@ goal. It is equivalent to the two rim sides of one physical ear and
 does not assert that every patch is short. In particular, no global
 full-charge identity is used in its raw-rim capacities.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U)
 
-open UnitDiskVoronoi VoronoiStarBudget VoronoiFaceOrientation SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -47,7 +48,7 @@ theorem partner_rim_contains_ear (f : PatchFace D S)
   simp only [Finset.mem_insert,Finset.mem_singleton] at ha hb
   have hrim : (D.centralBoundary.vertex i,
       D.centralBoundary.vertex (finRotate D.centralBoundary.size i))∈
-      CentralPatchBoundary.rim D.center D.centralBlock := by
+      DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim D.center D.centralBlock := by
     rw [D.centralBoundary.rim_complete]
     exact Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩
   by_contra hn
@@ -173,4 +174,4 @@ theorem full_charge_short_patch (hz : ShellNeighbors D S)
     exact (full_charge_ear_inside_faces D S hd hc f).2
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

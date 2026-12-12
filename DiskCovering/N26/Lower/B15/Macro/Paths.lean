@@ -7,10 +7,13 @@ meta import DiskCovering.N26.Lower.B15.Macro.Sound
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Macro.Paths
+namespace DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro.Paths
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open Candidate Classification UnitDiskVoronoi CompactData AreaPrice
-open Angles
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi Exact.Certificate.CompactStream DiskCovering.N26.Lower.Exact.Kernels.AreaPrice
+open DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro.Angles
 open scoped BigOperators
 
 structure Road where
@@ -89,10 +92,10 @@ def passed (data : Payload) : Bool :=
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem trig :
-    RationalTrig50.checkSmallSinPi (limit 2) ⟨AreaPrice.u,1⟩=true ∧
-    RationalTrig50.checkSmallSinPi (limit 4) ⟨2*AreaPrice.u,1⟩=true ∧
-    RationalTrig50.checkSmallSinPi (limit 6) ⟨3*AreaPrice.u,1⟩=true ∧
-    RationalTrig50.checkSmallSinPi (limit 8) ⟨4*AreaPrice.u,1⟩=true := by native_decide
+    DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi (limit 2) ⟨DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,1⟩=true ∧
+    DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi (limit 4) ⟨2*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,1⟩=true ∧
+    DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi (limit 6) ⟨3*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,1⟩=true ∧
+    DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi (limit 8) ⟨4*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,1⟩=true := by native_decide
 
 noncomputable section
 open scoped Classical
@@ -116,12 +119,12 @@ private theorem road_length (cap : R≤workingUpper)
         cases r <;> simp [endpoints] at hd <;> cases hd <;> rfl
       have vc := charge_valid T r h.2.1 cap
       rw [original] at vc
-      have upper : (AreaPrice.u:ℝ)=workingUpper := by norm_num [AreaPrice.u,workingUpper]
+      have upper : (DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u:ℝ)=workingUpper := by norm_num [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper]
       have bound : sqDist (placement T e.1) (placement T e.2)≤workingUpper^2 := by
-        simpa [AreaPrice.Source.row,Exact.HermitianSchur.eval,Exact.HermitianSchur.Atom.eval,upper] using vc
+        simpa [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.row,Energy.Schur.Exact.HermitianSchur.eval,Energy.Schur.Exact.HermitianSchur.Atom.eval,upper] using vc
       have first : length (vsub (placement T a) (placement T f.2))≤workingUpper := by
         rw [h.1]
-        have le := TwoLayerBoundaryCount.length_le_radius_of_sqDist_le workingUpper_pos.le bound
+        have le := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le workingUpper_pos.le bound
         cases rev <;> first | exact le | simpa [f,length_vsub_swap (placement T e.2) (placement T e.1)] using le
       have rest := ih f.2 h.2.2
       have tri := length_vsub_triangle (placement T a) (placement T f.2) (placement T b)
@@ -129,13 +132,13 @@ private theorem road_length (cap : R≤workingUpper)
       linarith
 
 private theorem cap_data (k : Nat) (hk : k=2 ∨ k=4 ∨ k=6 ∨ k=8) :
-    0≤(limit k:ℝ) ∧ (limit k:ℝ)<1/2 ∧ 7*(Response.cap:ℝ)<1-(limit k:ℝ) ∧
+    0≤(limit k:ℝ) ∧ (limit k:ℝ)<1/2 ∧ 7*(Candidate.Response.cap:ℝ)<1-(limit k:ℝ) ∧
     (k:ℝ)*workingUpper ≤ 2*Real.sin (Real.pi*(limit k:ℝ)) := by
-  have h₂ := (RationalTrig50.checkSmallSinPi_sound trig.1).1
-  have h₄ := (RationalTrig50.checkSmallSinPi_sound trig.2.1).1
-  have h₆ := (RationalTrig50.checkSmallSinPi_sound trig.2.2.1).1
-  have h₈ := (RationalTrig50.checkSmallSinPi_sound trig.2.2.2).1
-  rcases hk with rfl|rfl|rfl|rfl <;> norm_num [Response.cap,limit,AreaPrice.u,workingUpper] at * <;> linarith
+  have h₂ := (DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi_sound trig.1).1
+  have h₄ := (DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi_sound trig.2.1).1
+  have h₆ := (DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi_sound trig.2.2.1).1
+  have h₈ := (DiskCovering.Exact.Interval.RationalTrig50.checkSmallSinPi_sound trig.2.2.2).1
+  rcases hk with rfl|rfl|rfl|rfl <;> norm_num [Candidate.Response.cap,limit,DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper] at * <;> linarith
 
 private theorem chord_arc (a b : ℝ) {d : ℝ}
     (eqc : Real.cos (b-a)=Real.cos (2*Real.pi*d)) :
@@ -171,12 +174,12 @@ theorem physical_step {θ : Pin → ℝ} (hθ : PhysicalGaps θ) (a b : Pin) (n 
     have low := ht.1
     simp only [arc,Rat.cast_max,Rat.cast_zero] at low
     exact (le_max_left _ _).trans low
-  have bound : t≤7*(Response.cap:ℝ) := by
+  have bound : t≤7*(Candidate.Response.cap:ℝ) := by
     have h := ht.2
     dsimp only [arc] at h
     push_cast at h
     exact h.trans ((min_le_right _ _).trans (mul_le_mul_of_nonneg_right
-      (by exact_mod_cast span) (by norm_num [Response.cap])))
+      (by exact_mod_cast span) (by norm_num [Candidate.Response.cap])))
   obtain ⟨ha,hb,hsmall,hsine⟩ := cap_data n kind
   have shape := chord_arc (θ a) (θ b) hc
   have sq := length_sq (vsub (unitAt (θ a)) (unitAt (θ b)))
@@ -226,7 +229,7 @@ theorem route_sound (r : Route) (hr : r.checked=true) (T : Realization D r.patte
     (cap : R≤workingUpper) : False := by
   have ok : r.roads.all (validRoad r.pattern)=true ∧ cycleChain r.first r.first r.roads=true ∧
       (r.roads.map Road.cost).sum<0 := by simpa [Route.checked,Bool.and_eq_true] using hr
-  obtain ⟨θ,hθ,hp⟩ := Angles.ordered T cap
+  obtain ⟨θ,hθ,hp⟩ := DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro.Angles.ordered T cap
   have le := chain_cost (fun i => θ i/(2*Real.pi)) r.first r.first r.roads ok.2.1
     (fun row hh => step_bound T cap θ hθ hp row (List.all_eq_true.mp ok.1 row hh))
   have neg : (((r.roads.map Road.cost).sum:ℚ):ℝ)<0 := by exact_mod_cast ok.2.2
@@ -245,4 +248,4 @@ theorem block_excludes (data : Payload) (h : passed data=true) (hs : s∈pathNam
     exact route_sound r (List.all_eq_true.mp allChecked r hr) T cap
 
 end
-end DiskCovering.N26.Residual.B15Macro.Paths
+end DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro.Paths

@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.ActualDirectedBoundary
 /-! The mod-two boundary and the reduced positive directed boundary of one
 actual face subset have the same undirected edge support. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
+open Root
 open scoped BigOperators
 
 noncomputable section
@@ -130,4 +131,4 @@ theorem actualSide_mod_boundary_support {m : ℕ} {centers : Fin m → Point}
     · simp [hp1,hq1,htwo]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

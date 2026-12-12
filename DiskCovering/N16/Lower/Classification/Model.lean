@@ -10,7 +10,10 @@ public import Mathlib.Analysis.Complex.Arg
 
 /-! Actual ordered anchors, faces and links of the normalized two-core cover. -/
 
-namespace DiskCovering.N16.Classification.Model
+namespace DiskCovering.N16.Lower.Classification.Model
+open Root (radius)
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular cross length sqNorm vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -33,7 +36,7 @@ structure BoundaryAnchors (B : ℕ) (owner : Fin B → Point) (ρ : ℝ) where
     0 < angle ⟨i.val + 1, by omega⟩ - angle ⟨i.val, by omega⟩
   gap_cap : ∀ i : Fin B,
     angle ⟨i.val + 1, by omega⟩ - angle ⟨i.val, by omega⟩ ≤
-      2 * Real.pi * (Classification.Input.gapCapTurns : ℝ)
+      2 * Real.pi * (DiskCovering.N16.Lower.Classification.Input.gapCapTurns : ℝ)
   left_rod : ∀ i : Fin B,
     length (vsub (circlePoint (angle ⟨i.val, by omega⟩)) (owner i)) ≤ ρ
   right_rod : ∀ i : Fin B,
@@ -217,4 +220,4 @@ def GeometryGoal : Prop := SmallCycleGoal →
     ∃ ρ : ℝ, r < ρ ∧ ρ < radius ∧ Nonempty (TwoCoreInput ρ)
 
 end
-end DiskCovering.N16.Classification.Model
+end DiskCovering.N16.Lower.Classification.Model

@@ -1,10 +1,10 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N11.ResidualCert
+namespace DiskCovering.N11.Lower.Residual.ResidualCert
 
 inductive DomainNode11 where
   | split (axis left right : Nat)
@@ -48,4 +48,4 @@ structure ResidualCertificate11 where
   entries : Array OrdinaryCertificate11
   deriving DecidableEq, Repr
 
-end DiskCovering.N11.ResidualCert
+end DiskCovering.N11.Lower.Residual.ResidualCert

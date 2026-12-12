@@ -11,11 +11,11 @@ affine inequalities consumed by QuadraticCosine. Every real interval
 membership below is proved from checkTrig/checkPhase; it is not data.
 -/
 
-namespace DiskCovering.N11.CandidateSixthIntervals11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSixthIntervals11
 
 open scoped BigOperators
-open Candidate CandidateSemantics11 CandidateSixthSchema11 CandidateSixthPhase11
-open DiskCovering.Interval QuadraticSimplex
+open DiskCovering.N11.Lower.Candidate.CandidateSemantics11 DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11 DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11
+open Exact.Interval Energy.Analytic.QuadraticSimplex
 noncomputable section
 
 theorem quadraticBounds_contains (cert : Certificate)
@@ -23,8 +23,8 @@ theorem quadraticBounds_contains (cert : Certificate)
     (m : Mode) (i j : Anchor) :
     Contains (quadraticBounds cert m i j)
       (cosinePolar (vertex cert m) 1 (center cert m)
-        (CandidateSixthPhase11.radius cert m) i j) := by
-  let R := CandidateSixthPhase11.radius cert m
+        (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert m) i j) := by
+  let R := DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert m
   let B := radiusBounds cert m
   have hR : Contains B R := radiusBounds_contains cert m
   have hB : 0 ≤ B.lo := (phase_facts cert hp m).2.2.1
@@ -49,7 +49,7 @@ theorem quadraticBounds_contains (cert : Certificate)
 
 theorem quadraticError_upper (cert : Certificate)
     (ht : checkTrig cert = true) (hp : checkPhase cert = true) (m : Mode) :
-    TrigonometricQuadratic.error (center cert m) (CandidateSixthPhase11.radius cert m) ≤
+    Energy.Analytic.TrigonometricQuadratic.error (center cert m) (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert m) ≤
       (quadraticError cert m : ℝ) := by
   have hR0 := radius_nonneg cert m
   have hR := radiusBounds_contains cert m
@@ -64,7 +64,7 @@ theorem quadraticError_upper (cert : Certificate)
   have h4 := mul_le_mul hc (pow_le_pow_left₀ hR0 hR.2 4)
     (pow_nonneg hR0 4) hc0
   have h5 := pow_le_pow_left₀ hR0 hR.2 5
-  unfold TrigonometricQuadratic.error quadraticError
+  unfold Energy.Analytic.TrigonometricQuadratic.error quadraticError
   push_cast
   linarith
 
@@ -73,9 +73,9 @@ theorem mode_lower (cert : Certificate)
     (hl : checkModeLowers cert = true) (m : Mode) (i j : Anchor) :
     (modeLower cert ((cert.pairRef.get i).get j) m : ℝ) ≤
       cosinePolar (vertex cert m) (-(cert.coefficient.get m : ℝ))
-        (center cert m) (CandidateSixthPhase11.radius cert m) i j -
+        (center cert m) (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert m) i j -
         |-(cert.coefficient.get m : ℝ)| *
-        TrigonometricQuadratic.error (center cert m) (CandidateSixthPhase11.radius cert m) := by
+        Energy.Analytic.TrigonometricQuadratic.error (center cert m) (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert m) := by
   unfold checkModeLowers at hl
   have hlq := (of_decide_eq_true hl) i j m
   have hlR : (modeLower cert ((cert.pairRef.get i).get j) m : ℝ) ≤
@@ -87,10 +87,10 @@ theorem mode_lower (cert : Certificate)
   have he := mul_le_mul_of_nonneg_left (quadraticError_upper cert ht hp m)
     (abs_nonneg (cert.coefficient.get m : ℝ))
   have hid : cosinePolar (vertex cert m) 1 (center cert m)
-      (CandidateSixthPhase11.radius cert m) i j *
+      (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert m) i j *
       ((-cert.coefficient.get m : ℚ) : ℝ) =
       cosinePolar (vertex cert m) (-(cert.coefficient.get m : ℝ))
-        (center cert m) (CandidateSixthPhase11.radius cert m) i j := by
+        (center cert m) (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert m) i j := by
     unfold cosinePolar polar
     push_cast
     ring
@@ -115,14 +115,14 @@ theorem rod_vertex_upper (cert : Certificate)
       ((cert.rodCoefficient.get k).get e : ℝ)*Real.sin (center cert (cert.rodMode.get k))*
         vertex cert (cert.rodMode.get k) i +
       |((cert.rodCoefficient.get k).get e : ℝ)| *
-        (CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2)) ≤
+        (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2)) ≤
       (rodVertexUpper cert e i : ℝ) := by
   let lowerTerm : RodMode → ℝ := fun k =>
     ((cert.rodCoefficient.get k).get e : ℝ)*Real.cos (center cert (cert.rodMode.get k)) -
       ((cert.rodCoefficient.get k).get e : ℝ)*Real.sin (center cert (cert.rodMode.get k))*
         vertex cert (cert.rodMode.get k) i +
       |((cert.rodCoefficient.get k).get e : ℝ)| *
-        (CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2
+        (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2
   let upperTerm : RodMode → ℝ := fun k =>
     let m := cert.rodMode.get k
     let a := (cert.rodCoefficient.get k).get e
@@ -156,7 +156,7 @@ theorem rod_vertex_upper (cert : Certificate)
       ((cert.rodCoefficient.get k).get e : ℝ)*Real.sin (center cert (cert.rodMode.get k))*
         vertex cert (cert.rodMode.get k) i +
       |((cert.rodCoefficient.get k).get e : ℝ)| *
-        (CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2
+        (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2
   have hfun : actualLower = lowerTerm := by
     funext k
     rfl
@@ -179,7 +179,7 @@ theorem rod_vertex_limit (cert : Certificate)
       ((cert.rodCoefficient.get k).get e : ℝ)*Real.sin (center cert (cert.rodMode.get k))*
         vertex cert (cert.rodMode.get k) i +
       |((cert.rodCoefficient.get k).get e : ℝ)| *
-        (CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2)) ≤
+        (DiskCovering.N11.Lower.Candidate.CandidateSixthPhase11.radius cert (cert.rodMode.get k))^2/2)) ≤
       2*(proposalSquaredRadius : ℝ)-1/1000 := by
   unfold checkRods at hr
   have hq := (of_decide_eq_true hr) i e
@@ -194,4 +194,4 @@ theorem rod_vertex_limit (cert : Certificate)
 
 
 end
-end DiskCovering.N11.CandidateSixthIntervals11
+end DiskCovering.N11.Lower.Candidate.CandidateSixthIntervals11

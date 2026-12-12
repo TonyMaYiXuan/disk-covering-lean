@@ -6,68 +6,11 @@ public import DiskCovering.Geometry.Radial.RadialArcCapacity
 public import DiskCovering.Geometry.Radial.RadialCycleNeighbors
 public import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 public import DiskCovering.Geometry.Basic.Rotation
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 meta import DiskCovering.N20.Lower.Classification.CentralSix
+meta import DiskCovering.Geometry.Basic.PreparedCover
+meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
+meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+meta import DiskCovering.Geometry.Basic.Rotation
 
 @[expose] public section
 
@@ -79,12 +22,14 @@ and the original budget m ≤ 20.  Establishing m=20 and a supported core of one
 of the five prescribed shapes remains a separate, explicitly named task.
 -/
 
-namespace DiskCovering.N20.Classification
+namespace DiskCovering.N20.Lower.Classification
+open Geometry.Basic (PreparedRadialCover prepare_strict_radial_cover sqNorm)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle
-open UnitDiskVoronoi.RadialArcCapacity
-open TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open Geometry.Rod.TwoLayerBoundaryCount
 
 def radiusUpperQ : ℚ := 27084817843999/10^14
 def arcUpperQ : ℚ := 873043/10^7
@@ -92,9 +37,9 @@ def fourRodUpperQ : ℚ := 1822179/10^7
 def sixRodUpperQ : ℚ := 3019184/10^7
 
 def angleChecks : Bool :=
-  (RationalTrig.checkSinTurn (arcUpperQ/2) (2708486/10^7) (2708487/10^7) &&
-  RationalTrig.checkSinTurn (fourRodUpperQ/2) (5416967/10^7) (5416969/10^7)) &&
-  RationalTrig.checkSinTurn (sixRodUpperQ/2) (8125447/10^7) (8125449/10^7)
+  (Exact.Interval.RationalTrig.checkSinTurn (arcUpperQ/2) (2708486/10^7) (2708487/10^7) &&
+  Exact.Interval.RationalTrig.checkSinTurn (fourRodUpperQ/2) (5416967/10^7) (5416969/10^7)) &&
+  Exact.Interval.RationalTrig.checkSinTurn (sixRodUpperQ/2) (8125447/10^7) (8125449/10^7)
 
 theorem actual_angleChecks : angleChecks = true := by native_decide
 
@@ -117,7 +62,7 @@ theorem eleven_arcUpper_lt_one : 11*arcUpper < 1 := by
 
 theorem sin_arcUpper_gt_radiusUpper : radiusUpper < Real.sin (Real.pi*arcUpper) := by
   have h := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp actual_angleChecks).1).1
-  have hs := (RationalTrig.sinTurnBounds_sound
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound
     (arcUpperQ/2) (2708486/10^7) (2708487/10^7) h).1
   have hlow : radiusUpper < (1354243/5000000 : ℝ) := by
     norm_num [radiusUpper,radiusUpperQ]
@@ -207,6 +152,8 @@ theorem from_cover {c : Fin 20 → Point} {r R : ℝ}
   exact ⟨⟨ρ,hc.1.trans_lt hrρ,hρR,C,cycle,hBmin,hBmax,hImin⟩,hrρ⟩
 
 namespace Data
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
 variable {R : ℝ} (D : Data R)
 
@@ -225,8 +172,8 @@ theorem owner_count_cases : D.cycle.count = 12 ∨ D.cycle.count = 13 ∨
 /-- All genuine inner labels, without a proposed inner cycle, have degree≥4. -/
 theorem inner_degree {i : Fin D.prepared.m}
     (hi : i ∉ unitBoundaryCells D.prepared.center) :
-    4 ≤ (InteriorVoronoiDegree.neighbors D.prepared.center i).card :=
-  InteriorVoronoiDegree.interior_degree_at_least_four
+    4 ≤ (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.prepared.center i).card :=
+  Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_degree_at_least_four
     D.prepared.normalizedCover D.prepared.private_points i hi
 
 abbrev Face := VoronoiFace D.prepared.center
@@ -252,4 +199,4 @@ theorem anchor_rods (i : Fin D.cycle.count) :
 
 end Data
 end
-end DiskCovering.N20.Classification
+end DiskCovering.N20.Lower.Classification

@@ -7,13 +7,13 @@ public import DiskCovering.Exact.Matrix.RationalLDL
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Wheel.Products
+namespace DiskCovering.N25.Lower.B16.Wheel.Products
 
 open B15.DoubleFan
 
 open scoped BigOperators
-open DiskCovering.Energy.JointQuadraticForm
-local notation "rowDot" => DiskCovering.Energy.JointQuadraticForm.dot
+open Energy.Graph.JointQuadraticForm
+local notation "rowDot" => Energy.Graph.JointQuadraticForm.dot
 
 abbrev Row := Fin 16 → ℚ
 abbrev MatrixQ := QMatrix 16
@@ -64,14 +64,14 @@ inductive Tree where
   | leaf (terms : List Term)
   | split (side : Row) (left right : Tree)
 
-def gram (A : MatrixQ) : GramDomination.Certificate 16 16 :=
-  let s := RationalLDL.final A
+def gram (A : MatrixQ) : Energy.Graph.GramDomination.Certificate 16 16 :=
+  let s := Exact.Matrix.RationalLDL.final A
   ⟨fun k i => s.lower i k,s.pivots⟩
 
 def Tree.check (Q : MatrixQ) (R : Rows) (n : Nat) : Tree → Bool
   | .leaf ts =>
-      let A := FiniteTable.materialize (fun i j => Q i j-paid R ts i j)
-      GramDomination.check A.get (gram A.get)
+      let A := Exact.Certificate.FiniteTable.materialize (fun i j => Q i j-paid R ts i j)
+      Energy.Graph.GramDomination.check A.get (gram A.get)
   | .split side a b =>
       Tree.check Q (extend n R side) (n+1) a &&
       Tree.check Q (extend n R (times (-1) side)) (n+1) b
@@ -91,11 +91,11 @@ noncomputable section
 
 theorem dot_plus (u v : Row) (x : Fin 16 → ℝ) :
     rowDot (plus u v) x = rowDot u x + rowDot v x := by
-  simp only [plus,Energy.JointQuadraticForm.dot,Rat.cast_add,add_mul,Finset.sum_add_distrib]
+  simp only [plus,Energy.Graph.JointQuadraticForm.dot,Rat.cast_add,add_mul,Finset.sum_add_distrib]
 
 theorem dot_times (w : ℚ) (v : Row) (x : Fin 16 → ℝ) :
     rowDot (times w v) x = (w : ℝ) * rowDot v x := by
-  simp only [times,Energy.JointQuadraticForm.dot,Rat.cast_mul,mul_assoc,Finset.mul_sum]
+  simp only [times,Energy.Graph.JointQuadraticForm.dot,Rat.cast_mul,mul_assoc,Finset.mul_sum]
 
 theorem dot_minus (u v : Row) (x : Fin 16 → ℝ) :
     rowDot (minus u v) x = rowDot u x-rowDot v x := by
@@ -106,7 +106,7 @@ theorem dot_minus (u v : Row) (x : Fin 16 → ℝ) :
 theorem combination_nonneg (R : Rows) (x : Fin 16 → ℝ) (hr : ∀ j, 0 ≤ rowDot (R j) x)
     (prices : Prices) : 0 ≤ rowDot (combination R prices) x := by
   induction prices with
-  | nil => simp [combination,Energy.JointQuadraticForm.dot]
+  | nil => simp [combination,Energy.Graph.JointQuadraticForm.dot]
   | cons t ts ih =>
     rcases t with ⟨i,p⟩
     rw [combination,dot_plus,dot_times]
@@ -121,7 +121,7 @@ theorem paid_nonneg (R : Rows) (x : Fin 16 → ℝ) (hr : ∀ j, 0 ≤ rowDot (R
     rw [eval_add]
     apply add_nonneg _ ih
     dsimp only [productMatrix]
-    rw [FiniteTable.vector_get_ofFn,FiniteTable.vector_get_ofFn,eval_smul,eval_symOuter]
+    rw [Exact.Certificate.FiniteTable.vector_get_ofFn,Exact.Certificate.FiniteTable.vector_get_ofFn,eval_smul,eval_symOuter]
     exact mul_nonneg (by exact_mod_cast le_max_left (0 : ℚ) t.weight)
       (mul_nonneg (combination_nonneg R x hr t.left) (combination_nonneg R x hr t.right))
 
@@ -130,9 +130,9 @@ theorem Tree.sound (tree : Tree) (Q : MatrixQ) (R : Rows) (n : Nat) (x : Fin 16 
     0 ≤ qEval Q x := by
   induction tree generalizing R n with
   | leaf ts =>
-    change GramDomination.check _ _ = true at h
-    simp only [FiniteTable.materialize_get] at h
-    have hg := GramDomination.check_sound _ _ h x
+    change Energy.Graph.GramDomination.check _ _ = true at h
+    simp only [Exact.Certificate.FiniteTable.materialize_get] at h
+    have hg := Energy.Graph.GramDomination.check_sound _ _ h x
     change 0 ≤ qEval (fun i j => Q i j - paid R ts i j) x at hg
     rw [eval_sub] at hg
     linarith [paid_nonneg R x hr ts]
@@ -155,14 +155,14 @@ def point (u : Fin 16 → ℝ) (i : Fin 16) : ℝ := if i=0 then 1 else u i-u 0
 
 theorem dot_basis (k : Fin 16) (x : Fin 16 → ℝ) : rowDot (basis k) x = x k := by
   classical
-  simp [Energy.JointQuadraticForm.dot,basis,apply_ite,ite_mul]
+  simp [Energy.Graph.JointQuadraticForm.dot,basis,apply_ite,ite_mul]
 
 theorem dot_one (u : Fin 16 → ℝ) : rowDot one (point u) = 1 := by
   simp [one,dot_basis,point]
 
 theorem dot_angle (i : Fin 16) (u : Fin 16 → ℝ) : rowDot (angle i) (point u) = u i-u 0 := by
   by_cases h : i=0
-  · simp [angle,h,Energy.JointQuadraticForm.dot]
+  · simp [angle,h,Energy.Graph.JointQuadraticForm.dot]
   · simp [angle,h,dot_basis,point]
 
 def trueGap (u : Fin 16 → ℝ) (i : Fin 16) : ℝ :=
@@ -173,7 +173,7 @@ theorem dot_gap (i : Fin 16) (u : Fin 16 → ℝ) : rowDot (gap i) (point u) = t
   by_cases h : i=15
   · simp only [trueGap, ite_eq_left h, dot_one]
     ring
-  · simp [trueGap,h,Energy.JointQuadraticForm.dot]
+  · simp [trueGap,h,Energy.Graph.JointQuadraticForm.dot]
 
 def Domain (D : Windows) (u : Fin 16 → ℝ) : Prop :=
   (∀ i,0≤trueGap u i ∧ trueGap u i≤(cap:ℝ)) ∧
@@ -193,7 +193,7 @@ theorem initial_nonneg (D : Windows) (u : Fin 16 → ℝ) (domain : Domain D u) 
   · simp only [initial,dite_eq_right h0,dite_eq_right h1,dite_eq_right h2,dite_eq_left h3,slack,dot_plus,
       dot_times,dot_one,mul_one,dot_minus,dot_angle]
     linarith only [domain.2 ⟨(j-33)/16, by omega⟩ ⟨(j-33)%16, by omega⟩]
-  · simp [initial,h0,h1,h2,h3,Energy.JointQuadraticForm.dot]
+  · simp [initial,h0,h1,h2,h3,Energy.Graph.JointQuadraticForm.dot]
 
 theorem eval_pair (i j : Fin 16) (p : PhasePair) (u : Fin 16 → ℝ) :
     qEval (pairForm i j p) (point u) = p.eval (u j-u i) := by
@@ -203,7 +203,7 @@ theorem eval_pair (i j : Fin 16) (p : PhasePair) (u : Fin 16 → ℝ) :
   dsimp only [pairForm]
   rw [eval_add,eval_add,eval_smul,eval_smul,eval_smul,eval_outer_self,eval_symOuter,eval_outer_self]
   rw [dot_one,hd]
-  dsimp only [PhasePair.eval]
+  dsimp only [B15.DoubleFan.PhasePair.eval]
   ring
 
 theorem matrix_lower (pair : Fin 120 → Fin 16 × Fin 16) (p : Fin 120 → PhasePair)
@@ -220,4 +220,4 @@ theorem matrix_lower (pair : Fin 120 → Fin 16 × Fin 16) (p : Fin 120 → Phas
   nlinarith only [h]
 
 end
-end DiskCovering.N25.B16.Wheel.Products
+end DiskCovering.N25.Lower.B16.Wheel.Products

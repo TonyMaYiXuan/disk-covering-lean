@@ -16,7 +16,7 @@ In particular the B = 18 row is retained; its separate fully-paid exclusion
 is not silently replaced by the one-free-owner B ≤ 17 estimate.
 -/
 
-namespace DiskCovering.N27.Classification
+namespace DiskCovering.N27.Lower.Classification
 
 structure ParentDomain where
   owners : ℕ
@@ -118,4 +118,4 @@ theorem parent_partition {p : ParentDomain} (hp : p ∈ parents) :
     · exact Or.inr (Or.inl hh)
     · exact Or.inr (Or.inr (Finset.mem_filter.mpr ⟨hp, hc, hh⟩))
 
-end DiskCovering.N27.Classification
+end DiskCovering.N27.Lower.Classification

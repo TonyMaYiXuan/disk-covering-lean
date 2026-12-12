@@ -18,9 +18,10 @@ providers; this record is never an additional hypothesis in the final
 covering theorem.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -31,7 +32,7 @@ variable {R : ℝ} (D : StrictVoronoiCover R)
 /-- One common original owner frame, including the original seam. -/
 def annulusOwner (frame : Fin D.B) (reversed : Bool) (p : ℕ) : Fin D.B :=
   letI : NeZero D.B := ⟨Nat.ne_of_gt D.boundary.count_pos⟩
-  GuardWordReindex.ownerIndex frame reversed
+  DiskCovering.N21.Lower.Classification.GuardWordReindex.ownerIndex frame reversed
     ⟨p%D.B,Nat.mod_lt _ D.boundary.count_pos⟩
 
 /-- A physical BBI root together with the full actual decoration on the
@@ -60,7 +61,7 @@ structure MixedAnnulusNormalForm
   step : Fin C.cycle.length→ℕ
   step_sum : (∑ i,step i)=D.B
   step_bound : ∀ i,step i+10≤D.B
-  positive_count : GuardWordGeometry.positiveCount step=C.K
+  positive_count : DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount step=C.K
   frame : Fin D.B
   reversed : Bool
   support_eq : ∀ i,(C.support i).owner=
@@ -124,4 +125,4 @@ end MixedAnnulusNormalForm
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

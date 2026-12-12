@@ -8,8 +8,8 @@ meta import DiskCovering.N14.Lower.Classification.ModelInput
 nine semantic keys. The proof uses the six possible single-ear positions
 and the two possible overlapping pairs, rather than enumerating subsets
 of the owner circle. -/
-namespace DiskCovering.N14.Classification.EarPatterns
-open ModelInput
+namespace DiskCovering.N14.Lower.Classification.EarPatterns
+open DiskCovering.N14.Lower.Classification.ModelInput
 
 def next (i : Fin 11) : Fin 11 := ⟨(i.val+1)%11,by omega⟩
 def previous (i : Fin 11) : Fin 11 := ⟨(i.val+10)%11,by omega⟩
@@ -150,4 +150,4 @@ theorem semantic_key {ears : Finset (Fin 11)} (H : Admissible ears) :
     intro v
     simp [h,Fin.ext_iff]
 
-end DiskCovering.N14.Classification.EarPatterns
+end DiskCovering.N14.Lower.Classification.EarPatterns

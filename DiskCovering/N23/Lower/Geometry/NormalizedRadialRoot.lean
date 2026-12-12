@@ -9,8 +9,9 @@ on the full physical arc interval. An explicit polynomial remainder
 proves the exact stronger radial-ratio bound needed by its derivative.
 The denominator is T-1 throughout; the superficially similar T-2
 normalization does not satisfy this convexity statement. -/
-namespace DiskCovering.N23.Geometry.NormalizedRadialRoot
-open SupportCapacity
+namespace DiskCovering.N23.Lower.Geometry.NormalizedRadialRoot
+open Root (U U_pos upperRadiusQ)
+open Energy.SupportCapacity
 noncomputable section
 
 def curvatureNumerator (T k : ℝ) : ℝ :=
@@ -64,11 +65,11 @@ theorem actual_ratio_lower {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     4*radialT U a-10<
       2*(radialT U a-3)*(radialT U a-1)*
         radialRatio (radialT U a) (radialK U a) := by
-  obtain ⟨_,_,hT,_,_,hrel⟩:=EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
-  obtain ⟨hk0,hk1,_⟩:=EarCurvature.radial_interior ha
+  obtain ⟨_,_,hT,_,_,hrel⟩:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
+  obtain ⟨hk0,hk1,_⟩:=DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha
   have hmass : 15<(radialT U a)^2+2*radialT U a*radialK U a := by
     rw [←hrel]
-    norm_num [EarCurvatureData.massQ,upperRadiusQ]
+    norm_num [DiskCovering.N23.Lower.Geometry.EarCurvatureData.massQ,upperRadiusQ]
   exact ratio_lower hT.le hk0 hk1 hmass
 
 def value (a : ℝ) : ℝ := Real.sqrt ((radialT U a-3)/(radialT U a-1))
@@ -80,19 +81,19 @@ def second (a : ℝ) : ℝ :=
 def tangent (a₀ a : ℝ) : ℝ := value a₀+first a₀*(a-a₀)
 
 theorem value_pos {a : ℝ} (ha : a∈physicalDomain U) : 0<value a := by
-  have hT:=(EarCurvature.closed_radial ha).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   unfold value
   exact Real.sqrt_pos.mpr (div_pos (by linarith only [hT]) (by linarith only [hT]))
 
 theorem value_square {a : ℝ} (ha : a∈physicalDomain U) :
     (value a)^2=(radialT U a-3)/(radialT U a-1) := by
-  have hT:=(EarCurvature.closed_radial ha).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   exact Real.sq_sqrt (div_nonneg (by linarith only [hT]) (by linarith only [hT]))
 
 theorem mul_value_square {a : ℝ} (ha : a∈physicalDomain U) :
     (radialT U a-1)*(value a)^2=radialT U a-3 := by
   have hL : radialT U a-1≠0 := by
-    linarith only [(EarCurvature.closed_radial ha).2.2.1]
+    linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1]
   rw [value_square ha]
   field_simp [hL]
 
@@ -102,16 +103,16 @@ theorem continuousOn_value : ContinuousOn value (physicalDomain U) := by
     ((continuous_radialT U).continuousOn.sub continuousOn_const)
   intro a ha
   change radialT U a-1 ≠ 0
-  linarith only [(EarCurvature.closed_radial ha).2.2.1]
+  linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1]
 
 theorem hasDerivAt_value {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
     HasDerivAt value (first a) a := by
-  have hT:=(EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
   have hu : 0<radialT U a-3 := by linarith only [hT]
   have hL : 0<radialT U a-1 := by linarith only [hT]
   have hv:=value_pos ⟨ha.1,ha.2.le⟩
-  have hd:=SupportCapacity.hasDerivAt_radialT U_pos.ne'
-    (EarCurvature.radicand_pos ha)
+  have hd:=Energy.SupportCapacity.hasDerivAt_radialT U_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
   have hr:=((hd.sub_const 3).div (hd.sub_const 1) hL.ne').sqrt
     (div_pos hu hL).ne'
   convert hr using 1 <;> try rfl
@@ -123,17 +124,17 @@ theorem hasDerivAt_value {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
 
 theorem hasDerivAt_first {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
     HasDerivAt first (second a) a := by
-  have hT:=(EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
   have hu : 0<radialT U a-3 := by linarith only [hT]
   have hL : 0<radialT U a-1 := by linarith only [hT]
   have hv:=value_pos ⟨ha.1,ha.2.le⟩
   have hs:=mul_value_square ⟨ha.1,ha.2.le⟩
   have hcoef : 2*radialT U a-5=2*(radialT U a-1)*(value a)^2+1 := by
     nlinarith only [hs]
-  have hdT:=SupportCapacity.hasDerivAt_radialT U_pos.ne'
-    (EarCurvature.radicand_pos ha)
-  have hdF:=SupportCapacity.hasDerivAt_radialFirst U_pos.ne'
-    (EarCurvature.radicand_pos ha)
+  have hdT:=Energy.SupportCapacity.hasDerivAt_radialT U_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
+  have hdF:=Energy.SupportCapacity.hasDerivAt_radialFirst U_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
   have hd:=hdF.div (((hdT.sub_const 1).pow 2).mul (hasDerivAt_value ha))
     (show (radialT U a-1)^2*value a≠0 by positivity)
   convert hd using 1 <;> try rfl
@@ -144,13 +145,13 @@ theorem hasDerivAt_first {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
 
 theorem second_pos {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) : 0<second a := by
   have hratio:=actual_ratio_lower ha
-  have hF:=(EarCurvature.radial_interior ha).2.2
+  have hF:=(DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).2.2
   have hpay:=mul_lt_mul_of_pos_right hratio (sq_pos_of_pos hF)
   have hnum : 0<(radialT U a-3)*(radialT U a-1)*radialSecond U a-
       (2*radialT U a-5)*(radialFirst U a)^2 := by
-    rw [EarCurvature.radialSecond_eq_ratio ha]
+    rw [DiskCovering.N23.Lower.Geometry.EarCurvature.radialSecond_eq_ratio ha]
     nlinarith only [hpay]
-  have hT:=(EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
   have hu : 0<radialT U a-3 := by linarith only [hT]
   have hL : 0<radialT U a-1 := by linarith only [hT]
   have hv:=value_pos ⟨ha.1.le,ha.2.le⟩
@@ -199,7 +200,7 @@ theorem clipped_tangent_square {a₀ a : ℝ} (ha₀ : a₀∈Set.Ico 0 (maxArc 
   have h:=max_le hv.le (tangent_lower ha₀ ha)
   have hs:=(sq_le_sq₀ (le_max_left _ _) hv.le).mpr h
   have hL : 0≤radialT U a-1 := by
-    linarith only [(EarCurvature.closed_radial ha).2.2.1]
+    linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1]
   have hm:=mul_le_mul_of_nonneg_left hs hL
   rwa [mul_value_square ha] at hm
 
@@ -212,4 +213,4 @@ theorem midpoint_lower {a b : ℝ} (ha : a∈physicalDomain U) (hb : b∈physica
   linarith only [h]
 
 end
-end DiskCovering.N23.Geometry.NormalizedRadialRoot
+end DiskCovering.N23.Lower.Geometry.NormalizedRadialRoot

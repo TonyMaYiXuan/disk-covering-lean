@@ -9,9 +9,11 @@ public import DiskCovering.N23.Lower.Geometry.B13RingRelabel
 The match records an actual OOI face and actual owner labels, together
 with a cyclic permutation or reversed cyclic permutation. It supplies
 no area, angle, radius, degree or exclusion oracle. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover (TwoFan b13Ring centralBoundary degree markedOwners owner13)
+open DiskCovering.N23.Lower.Classification (StrictVoronoiCover)
 
-open UnitDiskVoronoi B13RingPrice SeamTransport
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Geometry.B13RingPrice DiskCovering.N23.Lower.Geometry.SeamTransport
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -33,10 +35,10 @@ theorem b13_unique_reindex_excludes (hB : D.B=13) (p : UniquePosition)
   have hr' : D.owner13 hB (finRotate 13 (e p.special))∈f.val := by
     rw [← he p.special]
     exact hr
-  have hraw := D.ordinary_five_ring_budget hB hm haI hd hn f (e p.special) ha hl hr'
+  have hraw := (ordinary_five_ring_budget D) hB hm haI hd hn f (e p.special) ha hl hr'
   apply (R.reindex e he').unique_position_excludes p rfl
   rw [R.reindex_area e he',R.reindex_budget_sum e he',hmarked]
-  simpa only [Ring.reindex,he'] using hraw
+  simpa only [B13RingPrice.Ring.reindex,he'] using hraw
 
 theorem b13_unique_reflect_reindex_excludes (hB : D.B=13) (p : UniquePosition)
     (e : Equiv.Perm (Fin 13))
@@ -57,15 +59,15 @@ theorem b13_unique_reflect_reindex_excludes (hB : D.B=13) (p : UniquePosition)
     change finRotate 13 (e (finRotate 13 p.special))=e p.special at hnext
     rw [hnext]
     exact hl
-  have hraw := D.ordinary_five_ring_budget hB hm haI hd hn f
+  have hraw := (ordinary_five_ring_budget D) hB hm haI hd hn f
     (e (finRotate 13 p.special)) ha hr hl'
   have hbeta : actualBeta ((R.reflectReindex e he').center p.special)
       ((R.reflectReindex e he').center ((R.reflectReindex e he').next p.special))=
       actualBeta (R.center (e (finRotate 13 p.special)))
         (R.center (R.next (e (finRotate 13 p.special)))) := by
-    change actualBeta (B13RingPrice.mirror (R.center (e p.special)))
-      (B13RingPrice.mirror (R.center (e (finRotate 13 p.special))))=_
-    rw [B13RingPrice.mirror_beta,R.reflected_next e he',actual_beta_symm]
+    change actualBeta (DiskCovering.N23.Lower.Geometry.B13RingPrice.mirror (R.center (e p.special)))
+      (DiskCovering.N23.Lower.Geometry.B13RingPrice.mirror (R.center (e (finRotate 13 p.special))))=_
+    rw [DiskCovering.N23.Lower.Geometry.B13RingPrice.mirror_beta,R.reflected_next e he',actual_beta_symm]
   apply (R.reflectReindex e he').unique_position_excludes p rfl
   rw [R.reflectReindex_area e he',R.reflectReindex_budget_sum e he',hmarked]
   simp_rw [hbeta]
@@ -90,20 +92,20 @@ analytic and whole-area premise has already been proved from D. -/
 theorem b13_unique_cyclic_excludes (hB : D.B=13)
     {a : Fin D.m} (ha : a∈D.interiorSites) (hd : D.degree a=5)
     (hn : ∀ i : D.TwoFan,a≠D.centralBoundary.vertex i.val)
-    (K : D.UniqueCyclicMatch hB a) : False := by
+    (K : (UniqueCyclicMatch D) hB a) : False := by
   cases hreflect : K.reflected with
   | false =>
       have he : ∀ i,K.labels (finRotate 13 i)=finRotate 13 (K.labels i) := by
         intro i
         simpa [hreflect] using K.successor i
-      exact D.b13_unique_reindex_excludes hB K.position K.labels he K.marked
+      exact (b13_unique_reindex_excludes D) hB K.position K.labels he K.marked
         ha hd hn K.face K.site_mem K.left_mem K.right_mem
   | true =>
       have he : ∀ i,K.labels (finRotate 13 i)=(finRotate 13).symm (K.labels i) := by
         intro i
         simpa [hreflect] using K.successor i
-      exact D.b13_unique_reflect_reindex_excludes hB K.position K.labels he K.marked
+      exact (b13_unique_reflect_reindex_excludes D) hB K.position K.labels he K.marked
         ha hd hn K.face K.site_mem K.left_mem K.right_mem
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover

@@ -14,9 +14,10 @@ These statements provide the original actual triangle family and its full
 boundary incidence for the subsequent finite normal forms.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -39,10 +40,10 @@ theorem skeletonEdge_injective : Function.Injective C.skeletonEdge := by
   rcases Sym2.eq_iff.mp hp with h | h
   · exact C.cycle.vertex_injective h.1
   · have hrev : (C.cycle.vertex (finRotate C.cycle.length i),C.cycle.vertex i)∈
-        D.IIIboundary := by
+        (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D) := by
       rw [h.1,h.2]
       exact C.cycle.edge_mem j
-    exact False.elim (D.IIIboundary_simple.2 _ (C.cycle.edge_mem i) hrev)
+    exact False.elim ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).2 _ (C.cycle.edge_mem i) hrev)
 
 theorem edgeChain_skeletonEdge (i : Fin C.cycle.length) :
     C.edgeChain (C.skeletonEdge i)=1 := by
@@ -71,7 +72,7 @@ theorem filling_cycle_edge_has_face (i : Fin C.cycle.length) :
   have hb := congrFun C.fillingFaces_boundary (C.skeletonEdge i)
   rw [C.edgeChain_skeletonEdge] at hb
   simp only [Finset.sum_apply] at hb
-  have hne := D.IIIboundary_simple.1 _ (C.cycle.edge_mem i)
+  have hne := (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 _ (C.cycle.edge_mem i)
   by_contra! hnone
   have hz : (∑ f∈C.fillingFaces,actualEdgeFaceBoundary f (C.skeletonEdge i))=0 := by
     apply Finset.sum_eq_zero
@@ -88,10 +89,10 @@ theorem cycle_edge_mem_filling_boundary (i : Fin C.cycle.length) :
       actualDirectedBoundary C.fillingFaces := by
   obtain ⟨f,hf,hleft,hright⟩ := C.filling_cycle_edge_has_face i
   let e := (C.cycle.vertex i,C.cycle.vertex (finRotate C.cycle.length i))
-  have heIII : e∈D.IIIboundary := C.cycle.edge_mem i
-  have hnrev : e.swap∉actualDirectedEdges D.IIIfaces :=
+  have heIII : e∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D) := C.cycle.edge_mem i
+  have hnrev : e.swap∉actualDirectedEdges (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) :=
     (Finset.mem_filter.mp heIII).2
-  have hne : e.1≠e.2 := D.IIIboundary_simple.1 e heIII
+  have hne : e.1≠e.2 := (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 e heIII
   have hpos : e∈f.positiveEdges := by
     rcases (f.positive_edge_iff_pair e hne).mpr ⟨hleft,hright⟩ with hp | hn
     · exact hp
@@ -171,7 +172,7 @@ theorem filling_vertices_one_remaining
     (hinterior : D.interiorSites=insert D.originSite C.cycleVertices)
     (f : D.Face) (hf : f∈C.fillingFaces) (x : Fin D.m) (hxf : x∈f.val) :
     x=D.originSite ∨ ∃ i : Fin C.cycle.length,x=C.cycle.vertex i := by
-  have hxIII := (D.mem_IIIfaces f).mp (C.fillingFaces_subset_III hf) x hxf
+  have hxIII := ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mp (C.fillingFaces_subset_III hf) x hxf
   have hx : x∈D.interiorSites := Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hxIII⟩
   rw [hinterior] at hx
   rcases Finset.mem_insert.mp hx with h | h
@@ -193,4 +194,4 @@ theorem fourteen_seven_filling_vertices (hB : D.B=14) (hk : C.cycle.length=7)
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

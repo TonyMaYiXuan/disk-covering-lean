@@ -9,9 +9,11 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRodArc
 same shallow center to be tall. The outer two anchors give a chord
 bound at least as strong as the two tangent projections. The original
 handoff anchor and original OOI witness then share the same chord lens. -/
-namespace DiskCovering.N23.Geometry.SingleCapInternalDeficit
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry
-open SingleCapSpanData SingleCapSpanCheck
+namespace DiskCovering.N23.Lower.Geometry.SingleCapInternalDeficit
+open Root (U U_pos gapCap upperRadiusQ)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_vsub_swap length_vsub_triangle sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.SingleCapSpanData DiskCovering.N23.Lower.Geometry.SingleCapSpanCheck
 noncomputable section
 
 theorem sine_lower {δ : ℝ}
@@ -23,14 +25,14 @@ theorem sine_lower {δ : ℝ}
   have hhi : 2*Real.pi*(gapCap : ℝ)∈Set.Icc (0 : ℝ) Real.pi := by
     norm_num only [gapCap,Rat.cast_div,Rat.cast_ofNat]
     constructor <;> nlinarith only [Real.pi_pos]
-  have hs:=SingleCapSpan.sine_concave.2 hlo hhi
+  have hs:=DiskCovering.N23.Lower.Geometry.SingleCapSpan.sine_concave.2 hlo hhi
     (by norm_num : (0 : ℝ)≤1/2) (by norm_num : (0 : ℝ)≤1/2)
     (by norm_num : (1/2 : ℝ)+1/2=1)
   simp only [smul_eq_mul] at hs
   rw [show (1/2 : ℝ)*(2*Real.pi*((gapCap : ℝ)-3/1250))+
       (1/2)*(2*Real.pi*(gapCap : ℝ))=Real.pi*(2*(gapCap : ℝ)-3/1250) by ring] at hs
-  have hl:=TangentCertificate.checkSinPi_sound deficitLeft_checked
-  have hh:=TangentCertificate.checkSinPi_sound deficitRight_checked
+  have hl:=Energy.SupportCapacity.TangentCertificate.checkSinPi_sound deficitLeft_checked
+  have hh:=Energy.SupportCapacity.TangentCertificate.checkSinPi_sound deficitRight_checked
   have hl' : (deficitLeft.lo : ℝ)≤Real.sin (2*Real.pi*((gapCap : ℝ)-3/1250)) := by
     convert hl.1 using 1; norm_num [gapCap]; ring
   have hh' : (deficitRight.lo : ℝ)≤Real.sin (2*Real.pi*(gapCap : ℝ)) := by
@@ -57,7 +59,7 @@ theorem tall {lo mid hi : ℝ} {A B W S : Point}
     (hmB : sqDist (boundaryPoint mid) B≤U^2)
     (hhi : sqDist (boundaryPoint hi) B≤U^2)
     (hwA : sqDist W A≤U^2) (hwB : sqDist W B≤U^2)
-    (hwS : sqDist W S≤U^2) : TallFanPhase.tall*U<length S := by
+    (hwS : sqDist W S≤U^2) : DiskCovering.N23.Lower.Geometry.TallFanPhase.tall*U<length S := by
   have hl:=length_le_of_sq_le U_pos.le (show sqNorm (vsub (boundaryPoint lo) (A)) ≤ U^2 from hlo)
   have hh:=length_le_of_sq_le U_pos.le (show sqNorm (vsub (boundaryPoint hi) (B)) ≤ U^2 from hhi)
   have h₁:=length_vsub_triangle (boundaryPoint lo) A (boundaryPoint hi)
@@ -70,7 +72,7 @@ theorem tall {lo mid hi : ℝ} {A B W S : Point}
     (show (0 : ℝ) ≤ 2*(gapCap : ℝ)-3/1250 by norm_num [gapCap]).trans hspan.1
   have hd1 : hi-lo ≤ 1 :=
     hspan.2.trans (show 2*(gapCap : ℝ) ≤ 1 by norm_num [gapCap])
-  have hs := FiniteRodArc.chord_sine_le hd0 hd1 hpath
+  have hs := DiskCovering.Geometry.FiniteComplex.FiniteRodArc.chord_sine_le hd0 hd1 hpath
   have hsin:=sine_lower hspan
   have hchord : (91/50 : ℝ)*U≤edgeLength A B := by linarith only [hs,hsin]
   have hhalf : ((91/100 : ℝ)*U)^2≤(edgeLength A B/2)^2 := by
@@ -96,9 +98,9 @@ theorem tall {lo mid hi : ℝ} {A B W S : Point}
     rw [boundaryPoint_sqNorm]
     norm_num
   have hrad:=length_lower_of_near (show (1 : ℝ)≤length (boundaryPoint mid) by rw [hx1]) hnear
-  have hmargin : TallFanPhase.tall*U<1-(U+2*((83/200 : ℝ)*U)) := by
-    norm_num [TallFanPhase.tall,U,upperRadiusQ]
+  have hmargin : DiskCovering.N23.Lower.Geometry.TallFanPhase.tall*U<1-(U+2*((83/200 : ℝ)*U)) := by
+    norm_num [DiskCovering.N23.Lower.Geometry.TallFanPhase.tall,U,upperRadiusQ]
   exact hmargin.trans_le hrad
 
 end
-end DiskCovering.N23.Geometry.SingleCapInternalDeficit
+end DiskCovering.N23.Lower.Geometry.SingleCapInternalDeficit

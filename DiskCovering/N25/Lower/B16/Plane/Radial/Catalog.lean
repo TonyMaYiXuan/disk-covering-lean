@@ -17,11 +17,11 @@ public import DiskCovering.N25.Lower.B16.Plane.Radial.Block013
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Radial
+namespace DiskCovering.N25.Lower.B16.Plane.Radial
 
-open Classification
+open DiskCovering.N25.Lower.Classification
 
-theorem checked (k : Fin 112) : RadialPlane.check B16.LensEnvelope.U B16.LensEnvelope.A B16.LensEnvelope.B (entry k)=true := by
+theorem checked (k : Fin 112) : DiskCovering.N25.Lower.Energy.RadialPlane.check DiskCovering.N25.Lower.B16.LensEnvelope.U DiskCovering.N25.Lower.B16.LensEnvelope.A DiskCovering.N25.Lower.B16.LensEnvelope.B (entry k)=true := by
   fin_cases k
   · exact List.all_eq_true.mp Block000.actual_check 0 (by decide)
   · exact List.all_eq_true.mp Block000.actual_check 1 (by decide)
@@ -136,4 +136,4 @@ theorem checked (k : Fin 112) : RadialPlane.check B16.LensEnvelope.U B16.LensEnv
   · exact List.all_eq_true.mp Block013.actual_check 110 (by decide)
   · exact List.all_eq_true.mp Block013.actual_check 111 (by decide)
 
-end DiskCovering.N25.B16.Plane.Radial
+end DiskCovering.N25.Lower.B16.Plane.Radial

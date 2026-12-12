@@ -8,7 +8,7 @@ meta import DiskCovering.N12.Lower.Classification.OrbitAction
 The combined finite gate checks every original action once; its consumers
 retain the original family-specific theorem names. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 
 private theorem actual_actions :
     ∀ f : Family, orbitActionCheck f.boundary f.interior = true := by
@@ -32,4 +32,4 @@ theorem catalog10_2_action_legal : orbitActionCheck 10 2 = true :=
 theorem catalog11_1_action_legal : orbitActionCheck 11 1 = true :=
   actual_actions .b11i1
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

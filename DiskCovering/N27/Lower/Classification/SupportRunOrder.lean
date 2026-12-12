@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.AnnularCutFilling
-public import DiskCovering.N27.Lower.Classification.SupportHemisphere
+public import DiskCovering.N27.Lower.Classification.Bundle02
 
 @[expose] public section
 
@@ -9,16 +9,17 @@ public import DiskCovering.N27.Lower.Classification.SupportHemisphere
 The actual corollary uses one global reflection flag and one lift. Equal
 supports remain equal physical labels. No ordering hypothesis is assumed
 for the actual map. -/
-namespace DiskCovering.N27.Classification.SupportRunOrder
+namespace DiskCovering.N27.Lower.Classification.SupportRunOrder
+open DiskCovering.Geometry.Basic (dot sqNorm vsmul)
 
-open AnnularCutFilling
+open DiskCovering.N27.Lower.Classification.AnnularCutFilling
 open scoped Classical BigOperators
 noncomputable section
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 theorem position_linear {n : ℕ} (a b : Fin n) :
-    ShellArcData.position a b =
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a b =
       if a.val ≤ b.val then b.val-a.val else n+b.val-a.val := by
   have ha := a.isLt
   have hb := b.isLt
@@ -26,22 +27,22 @@ theorem position_linear {n : ℕ} (a b : Fin n) :
   · rw [ite_eq_left hab]
     have he : b.val+n-a.val = n+(b.val-a.val) := by omega
     have hsmall : b.val-a.val < n := by omega
-    simp only [ShellArcData.position,he,Nat.add_mod,Nat.mod_self,zero_add,
+    simp only [DiskCovering.N27.Lower.Classification.ShellArcData.position,he,Nat.add_mod,Nat.mod_self,zero_add,
       Nat.mod_eq_of_lt hsmall]
   · rw [ite_eq_right hab]
     have hsmall : b.val+n-a.val < n := by omega
-    rw [ShellArcData.position,Nat.mod_eq_of_lt hsmall]
+    rw [DiskCovering.N27.Lower.Classification.ShellArcData.position,Nat.mod_eq_of_lt hsmall]
     omega
 
 @[simp] theorem position_self {n : ℕ} (a : Fin n) :
-    ShellArcData.position a a = 0 := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a a = 0 := by
   simp only [position_linear,le_refl,ite_true,Nat.sub_self]
 
-theorem position_lt {n : ℕ} (a b : Fin n) : ShellArcData.position a b < n :=
+theorem position_lt {n : ℕ} (a b : Fin n) : DiskCovering.N27.Lower.Classification.ShellArcData.position a b < n :=
   Nat.mod_lt _ (by have := a.isLt; omega)
 
 theorem position_zero_iff {n : ℕ} (a b : Fin n) :
-    ShellArcData.position a b = 0 ↔ a = b := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a b = 0 ↔ a = b := by
   have ha := a.isLt
   have hb := b.isLt
   constructor
@@ -54,10 +55,10 @@ theorem position_zero_iff {n : ℕ} (a b : Fin n) :
 
 /-- Rotation of all owner coordinates is one common operation. -/
 theorem position_relative {n : ℕ} (base a b : Fin n) :
-    ShellArcData.position a b =
-      if ShellArcData.position base a ≤ ShellArcData.position base b then
-        ShellArcData.position base b-ShellArcData.position base a
-      else n+ShellArcData.position base b-ShellArcData.position base a := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a b =
+      if DiskCovering.N27.Lower.Classification.ShellArcData.position base a ≤ DiskCovering.N27.Lower.Classification.ShellArcData.position base b then
+        DiskCovering.N27.Lower.Classification.ShellArcData.position base b-DiskCovering.N27.Lower.Classification.ShellArcData.position base a
+      else n+DiskCovering.N27.Lower.Classification.ShellArcData.position base b-DiskCovering.N27.Lower.Classification.ShellArcData.position base a := by
   have hbase := base.isLt
   have ha := a.isLt
   have hb := b.isLt
@@ -65,11 +66,11 @@ theorem position_relative {n : ℕ} (base a b : Fin n) :
   split_ifs <;> omega
 
 theorem relative_outside {m : ℕ} (base a b v : Fin m)
-    (_ha : 0 < ShellArcData.position base a)
-    (hab : ShellArcData.position base a ≤ ShellArcData.position base b)
-    (hv : ShellArcData.position base v < ShellArcData.position base a ∨
-      ShellArcData.position base b < ShellArcData.position base v) :
-    ShellArcData.position a b < ShellArcData.position a v := by
+    (_ha : 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position base a)
+    (hab : DiskCovering.N27.Lower.Classification.ShellArcData.position base a ≤ DiskCovering.N27.Lower.Classification.ShellArcData.position base b)
+    (hv : DiskCovering.N27.Lower.Classification.ShellArcData.position base v < DiskCovering.N27.Lower.Classification.ShellArcData.position base a ∨
+      DiskCovering.N27.Lower.Classification.ShellArcData.position base b < DiskCovering.N27.Lower.Classification.ShellArcData.position base v) :
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a b < DiskCovering.N27.Lower.Classification.ShellArcData.position a v := by
   rw [position_relative base a b,ite_eq_left hab,position_relative base a v]
   have hb := position_lt base b
   rcases hv with hv | hv
@@ -79,15 +80,15 @@ theorem relative_outside {m : ℕ} (base a b v : Fin m)
     omega
 
 theorem relative_base_outside {m : ℕ} (base a b : Fin m)
-    (ha : 0 < ShellArcData.position base a)
-    (hab : ShellArcData.position base a ≤ ShellArcData.position base b) :
-    ShellArcData.position a b < ShellArcData.position a base :=
+    (ha : 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position base a)
+    (hab : DiskCovering.N27.Lower.Classification.ShellArcData.position base a ≤ DiskCovering.N27.Lower.Classification.ShellArcData.position base b) :
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a b < DiskCovering.N27.Lower.Classification.ShellArcData.position a base :=
   relative_outside base a b base ha hab (Or.inl (by simpa only [position_self] using ha))
 
 variable {n m : ℕ} [NeZero n]
 
 def coordinate (s : Fin n → Fin m) (i : Fin n) : ℕ :=
-  ShellArcData.position (s 0) (s i)
+  DiskCovering.N27.Lower.Classification.ShellArcData.position (s 0) (s i)
 
 @[simp] theorem coordinate_zero (s : Fin n → Fin m) : coordinate s 0 = 0 :=
   position_self (s 0)
@@ -102,15 +103,15 @@ theorem coordinate_eq_zero (s : Fin n → Fin m) (i : Fin n) :
 
 theorem linear_shell_cut (a v b : Fin n)
     (ha : 0 < a.val) (hav : a.val < v.val) (hvb : v.val < b.val) :
-    ShellArcData.position a v < ShellArcData.position a b ∧
-      ¬ShellArcData.position a 0 < ShellArcData.position a b ∧
-      ShellArcData.position b 0 < ShellArcData.position b a ∧
-      ¬ShellArcData.position b v < ShellArcData.position b a := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position a v < DiskCovering.N27.Lower.Classification.ShellArcData.position a b ∧
+      ¬DiskCovering.N27.Lower.Classification.ShellArcData.position a 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position a b ∧
+      DiskCovering.N27.Lower.Classification.ShellArcData.position b 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position b a ∧
+      ¬DiskCovering.N27.Lower.Classification.ShellArcData.position b v < DiskCovering.N27.Lower.Classification.ShellArcData.position b a := by
   have haN := a.isLt
   have hvN := v.isLt
   have hbN := b.isLt
   have hzero (i : Fin n) (hi : 0 < i.val) :
-      ShellArcData.position i 0 = n-i.val := by
+      DiskCovering.N27.Lower.Classification.ShellArcData.position i 0 = n-i.val := by
     rw [position_linear]
     change (if i.val ≤ 0 then 0-i.val else n+0-i.val)=_
     rw [ite_eq_right (by omega : ¬i.val ≤ 0)]
@@ -222,7 +223,7 @@ theorem exists_run_order (s : Fin n → Fin m) (H : SupportSeparation s)
     rcases hmid with hmid | hmid <;> rcases hglobal with hglobal | hglobal <;> omega
 
 def orientedCoordinate (s : Fin n → Fin m) (reverse : Bool) (i : Fin n) : ℕ :=
-  if reverse then ShellArcData.position (s i) (s 0) else coordinate s i
+  if reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position (s i) (s 0) else coordinate s i
 
 theorem oriented_lt (s : Fin n → Fin m) (reverse : Bool) (i : Fin n) :
     orientedCoordinate s reverse i < m := by
@@ -239,7 +240,7 @@ theorem oriented_zero_of_coordinate_zero (s : Fin n → Fin m) (reverse : Bool)
 theorem oriented_reverse_nonzero (s : Fin n → Fin m) (i : Fin n)
     (hi : coordinate s i ≠ 0) :
     orientedCoordinate s true i = m-coordinate s i := by
-  change ShellArcData.position (s i) (s 0) = _
+  change DiskCovering.N27.Lower.Classification.ShellArcData.position (s i) (s 0) = _
   rw [position_relative (s 0) (s i) (s 0),position_self,ite_eq_right (by
     change ¬coordinate s i ≤ 0
     omega)]
@@ -346,13 +347,13 @@ theorem exists_cyclic_lift (s : Fin n → Fin m) (H : SupportSeparation s)
 
 /-- Reflection is applied once to both endpoints of every directed gap. -/
 def orientedPosition (s : Fin n → Fin m) (reverse : Bool) (i j : Fin n) : ℕ :=
-  if reverse then ShellArcData.position (s j) (s i) else ShellArcData.position (s i) (s j)
+  if reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position (s j) (s i) else DiskCovering.N27.Lower.Classification.ShellArcData.position (s i) (s j)
 
 theorem position_reflected {m : ℕ} (base a b : Fin m) :
-    ShellArcData.position b a =
-      if ShellArcData.position a base ≤ ShellArcData.position b base then
-        ShellArcData.position b base-ShellArcData.position a base
-      else m+ShellArcData.position b base-ShellArcData.position a base := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position b a =
+      if DiskCovering.N27.Lower.Classification.ShellArcData.position a base ≤ DiskCovering.N27.Lower.Classification.ShellArcData.position b base then
+        DiskCovering.N27.Lower.Classification.ShellArcData.position b base-DiskCovering.N27.Lower.Classification.ShellArcData.position a base
+      else m+DiskCovering.N27.Lower.Classification.ShellArcData.position b base-DiskCovering.N27.Lower.Classification.ShellArcData.position a base := by
   have hbase := base.isLt
   have ha := a.isLt
   have hb := b.isLt
@@ -466,7 +467,7 @@ theorem increment_lt_period (hnonconstant : ∃ j, s j ≠ s 0) (i : Fin n) :
 theorem successor_residue (i : Fin n) :
     L.value i.succ % m = orientedCoordinate s L.reverse (finRotate n i) := by
   have hn := i.isLt
-  have hnxt := FiniteDirectedCycles.finRotate_val i
+  have hnxt := DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i
   by_cases hi : i.val+1 < n
   · have he : i.succ = (finRotate n i).castSucc := by
       apply Fin.ext
@@ -483,16 +484,16 @@ theorem successor_residue (i : Fin n) :
 
 /-- Exact increment identity, including the last-to-first shell edge. -/
 theorem increment_position (hnonconstant : ∃ j, s j ≠ s 0) (i : Fin n) :
-    (if L.reverse then ShellArcData.position (s (finRotate n i)) (s i)
-      else ShellArcData.position (s i) (s (finRotate n i))) = L.increment i := by
+    (if L.reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position (s (finRotate n i)) (s i)
+      else DiskCovering.N27.Lower.Classification.ShellArcData.position (s i) (s (finRotate n i))) = L.increment i := by
   have h := oriented_pair_formula s L.reverse i (finRotate n i)
   rw [←L.residue i,←L.successor_residue i] at h
   exact h.trans (modular_increment (L.step_monotone i) (L.value_le_period i.succ)
     (L.increment_lt_period hnonconstant i))
 
 theorem increment_eq_position (hnonconstant : ∃ j, s j ≠ s 0) (i : Fin n) :
-    L.increment i = if L.reverse then ShellArcData.position (s (finRotate n i)) (s i)
-      else ShellArcData.position (s i) (s (finRotate n i)) :=
+    L.increment i = if L.reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position (s (finRotate n i)) (s i)
+      else DiskCovering.N27.Lower.Classification.ShellArcData.position (s i) (s (finRotate n i)) :=
   (L.increment_position hnonconstant i).symm
 
 /-- Every original support lies on the complementary CLOSED arc of a
@@ -515,8 +516,8 @@ theorem oriented_complement_bounds (i j : Fin n) :
   exact ⟨hleft.le.trans hb.1,hright.le.trans hb.2⟩
 
 theorem complement_arc_bound (i j : Fin n) :
-    (if L.reverse then ShellArcData.position (s i) (s j)
-      else ShellArcData.position (s (finRotate n i)) (s j)) ≤ m-L.increment i := by
+    (if L.reverse then DiskCovering.N27.Lower.Classification.ShellArcData.position (s i) (s j)
+      else DiskCovering.N27.Lower.Classification.ShellArcData.position (s (finRotate n i)) (s j)) ≤ m-L.increment i := by
   have h := L.oriented_complement_bounds i j
   cases hr : L.reverse
   · simpa only [orientedPosition,hr,Bool.false_eq_true,ite_false] using h.1
@@ -527,7 +528,7 @@ end CyclicLift
 
 section Actual
 
-open UnitDiskVoronoi CentralBarrier CentralPatchBoundary
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 
 variable {R : ℝ} (C : ActualCompetitor R) (D : Data C.centers C.block)
 
@@ -540,9 +541,9 @@ theorem actual_support_nonconstant [NeZero D.size] :
     intro i
     by_contra hi
     exact h ⟨i,hi⟩
-  let q := ActualPhaseNetwork.anchor C (C.supportCycleIndex D 0)
+  let q := DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.anchor C (C.supportCycleIndex D 0)
   let u := vsmul (-1) q
-  have hq : sqNorm q = 1 := ActualPhaseNetwork.anchor_unit C _
+  have hq : sqNorm q = 1 := DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.anchor_unit C _
   have hu : sqNorm u = 1 := by
     dsimp [u,vsmul,sqNorm] at hq ⊢
     nlinarith
@@ -576,5 +577,5 @@ end Actual
 
 
 end
-end DiskCovering.N27.Classification.SupportRunOrder
+end DiskCovering.N27.Lower.Classification.SupportRunOrder
 

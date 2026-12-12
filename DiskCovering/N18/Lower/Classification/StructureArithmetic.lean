@@ -8,7 +8,8 @@ public import DiskCovering.N18.Lower.Classification.OriginLines
 theorem. In particular, m=18 is derived before the eighteen-label census;
 the code does not pad a cover with repeated or fictitious centers. -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (arcCapA)
 
 open scoped BigOperators
 
@@ -82,4 +83,4 @@ theorem five_branch_arithmetic {m B I k : ℕ}
     · omega
   · omega
 
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

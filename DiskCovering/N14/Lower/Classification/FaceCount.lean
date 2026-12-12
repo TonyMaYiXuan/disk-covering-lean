@@ -10,11 +10,11 @@ Boundary incidences are obtained from the physical owner switches; all other
 pairs have exactly two incident actual faces.  No proposed mesh, maximal
 planar graph, or enumeration of abstract triangulations is used. -/
 
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
 
 open scoped BigOperators
-open UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
 noncomputable section
 
@@ -143,7 +143,7 @@ private theorem otherEdge_face_count (hρ : ρ < radiusMajorant)
       obtain ⟨hface, hsub⟩ := Finset.mem_filter.mp hs
       have hsi : i ∈ s := hsub (by simp)
       have hsj : j ∈ s := hsub (by simp)
-      have hall := BoundaryPairFaces.all_faces_of_two C hij f g hfg
+      have hall := DiskCovering.N14.Lower.Geometry.BoundaryPairFaces.all_faces_of_two C hij f g hfg
         hif hjf hig hjg ⟨s, hface⟩ hsi hsj
       rcases hall with heq | heq
       · simp only [Finset.mem_insert, Finset.mem_singleton]
@@ -256,4 +256,4 @@ theorem face_card_eleven (hρ : ρ < radiusMajorant)
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

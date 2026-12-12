@@ -8,14 +8,15 @@ public import DiskCovering.N25.Upper.Certificate
 the checked 56-step mesh trace.  In particular, filling the anchor polygon is
 a conclusion of the trace soundness theorem, not an interface hypothesis. -/
 
-namespace DiskCovering.N25
-open MeshCertificate UpperCertificate
+namespace DiskCovering.N25.Upper
+open Geometry.Basic (InTriangle common_witness_covers disk_contains_barycentric switching_triangle_covered)
+open Geometry.Rod.MeshCertificate DiskCovering.N25.Upper.UpperCertificate
 noncomputable section
 
 private theorem center_face_cover (k : Fin 32) {p : Point}
     (hp : (UpperData.centerFaces k).Contains vertices p) :
     ∃ i, sqDist p (centers i) ≤ radius ^ 2 := by
-  rw [UpperData.centerFaces, Face.contains_normalize] at hp
+  rw [UpperData.centerFaces, Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (vertices (UpperData.centerIndices k 0).val)
     (vertices (UpperData.centerIndices k 1).val)
     (vertices (UpperData.centerIndices k 2).val) p at hp
@@ -36,7 +37,7 @@ private theorem center_face_cover (k : Fin 32) {p : Point}
 private theorem switch_face_cover (i : Fin 16) {p : Point}
     (hp : (UpperData.switchFaces i).Contains vertices p) :
     ∃ j, sqDist p (centers j) ≤ radius ^ 2 := by
-  rw [UpperData.switchFaces, Face.contains_normalize] at hp
+  rw [UpperData.switchFaces, Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (vertices (25+i.val))
     (vertices (UpperData.boundaryCenter (UpperData.next i)).val)
     (vertices (UpperData.boundaryCenter i).val) p at hp
@@ -50,7 +51,7 @@ private theorem switch_face_cover (i : Fin 16) {p : Point}
 private theorem cap_face_cover (i : Fin 16) {p : Point}
     (hp : (UpperData.capFaces i).Contains vertices p) :
     ∃ j, sqDist p (centers j) ≤ radius ^ 2 := by
-  rw [UpperData.capFaces, Face.contains_normalize] at hp
+  rw [UpperData.capFaces, Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (vertices (UpperData.boundaryCenter i).val)
     (vertices (25+(UpperData.prev i).val)) (vertices (25+i.val)) p at hp
   simp only [vertices_anchor, vertices_center] at hp
@@ -68,7 +69,7 @@ private theorem cap_face_cover (i : Fin 16) {p : Point}
   · simpa using (boundary_contacts_left i).le
 
 theorem final_regions_cover {p : Point}
-    (hp : MeshCertificate.Contains vertices UpperData.final p) :
+    (hp : Geometry.Rod.MeshCertificate.Contains vertices UpperData.final p) :
     ∃ i, sqDist p (centers i) ≤ radius ^ 2 := by
   obtain ⟨f, hf, hp⟩ := hp
   have hh := UpperData.final_faces.mem_iff.mp hf
@@ -81,9 +82,9 @@ theorem final_regions_cover {p : Point}
 theorem fan_triangle_cover (i : Fin 16) {p : Point}
     (hp : InTriangle (0, 0) (anchors i) (anchors (UpperData.next i)) p) :
     ∃ j, sqDist p (centers j) ≤ radius ^ 2 := by
-  have hi : MeshCertificate.Contains vertices UpperData.initial p := by
+  have hi : Geometry.Rod.MeshCertificate.Contains vertices UpperData.initial p := by
     refine ⟨UpperData.initialFace i, List.mem_ofFn.mpr ⟨i, rfl⟩, ?_⟩
-    rw [UpperData.initialFace, Face.contains_normalize]
+    rw [UpperData.initialFace, Geometry.Rod.MeshCertificate.Face.contains_normalize]
     change InTriangle (vertices 24) (vertices (25+i.val))
       (vertices (25+(UpperData.next i).val)) p
     simpa only [vertices_origin, vertices_anchor] using hp
@@ -92,4 +93,4 @@ theorem fan_triangle_cover (i : Fin 16) {p : Point}
   exact final_regions_cover hf
 
 end
-end DiskCovering.N25
+end DiskCovering.N25.Upper

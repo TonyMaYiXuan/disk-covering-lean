@@ -9,7 +9,9 @@ positive consecutive determinants, a covered chord fan and endpoint disks
 suffice for the whole closed unit disk.  No winding-number theorem, inverse
 trigonometry, or sampled angle ordering is needed. -/
 
-namespace DiskCovering.FiniteRadialFan
+namespace DiskCovering.Geometry.FiniteComplex.FiniteRadialFan
+open DiskCovering.Geometry.Basic (InTriangle cross sector_triangle_or_cap sqNorm)
+open DiskCovering.Geometry.Circle (CircularCap)
 
 def next {n : ℕ} (hn : 0 < n) (i : Fin n) : Fin n :=
   ⟨(i.val+1)%n, Nat.mod_lt _ hn⟩
@@ -104,7 +106,7 @@ theorem covers_of_fan {B n : ℕ} (hB : 0 < B) (a : Fin B → Point)
   obtain htri | hcap := sector_triangle_or_cap (hunit t) (hunit (next hB t))
     hp (hcross t) ht ht'
   · exact hfan t p htri
-  · exact ⟨owner t, CircularCap.distance_le (hunit t) (hunit (next hB t))
+  · exact ⟨owner t, Circle.CircularCap.distance_le (hunit t) (hunit (next hB t))
       hrsmall (hleft t) (hright t) hcap⟩
 
-end DiskCovering.FiniteRadialFan
+end DiskCovering.Geometry.FiniteComplex.FiniteRadialFan

@@ -6,12 +6,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Euler
 
 /-! Case-local names for the common Euler relation of actual Voronoi cells. -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
 
-noncomputable abbrev restrictedVoronoiCellSet := @DiskCovering.UnitDiskVoronoi.restrictedVoronoiCellSet
-noncomputable abbrev voronoiEdges := @DiskCovering.UnitDiskVoronoi.voronoiEdges
-noncomputable abbrev mem_voronoiEdges_iff := @DiskCovering.UnitDiskVoronoi.mem_voronoiEdges_iff
-noncomputable abbrev pair_mem_voronoiEdges_iff := @DiskCovering.UnitDiskVoronoi.pair_mem_voronoiEdges_iff
-noncomputable abbrev voronoi_dual_euler := @DiskCovering.UnitDiskVoronoi.voronoi_dual_euler
+noncomputable abbrev restrictedVoronoiCellSet := @DiskCovering.Geometry.UnitDiskVoronoi.restrictedVoronoiCellSet
+noncomputable abbrev voronoiEdges := @DiskCovering.Geometry.UnitDiskVoronoi.voronoiEdges
+noncomputable abbrev mem_voronoiEdges_iff := @DiskCovering.Geometry.UnitDiskVoronoi.mem_voronoiEdges_iff
+noncomputable abbrev pair_mem_voronoiEdges_iff := @DiskCovering.Geometry.UnitDiskVoronoi.pair_mem_voronoiEdges_iff
+noncomputable abbrev voronoi_dual_euler := @DiskCovering.Geometry.UnitDiskVoronoi.voronoi_dual_euler
 
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

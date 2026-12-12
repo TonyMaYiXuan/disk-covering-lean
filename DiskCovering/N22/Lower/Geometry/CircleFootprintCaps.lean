@@ -11,9 +11,10 @@ is derived from the same center and circle point; it is allowed to be zero
 or greater than a half-turn.  A finite cover then gives a full-turn resource.
 -/
 
-namespace DiskCovering.CircleFootprintCaps
+namespace DiskCovering.N22.Lower.Geometry.CircleFootprintCaps
+open DiskCovering.Geometry.Basic (dot dot_comm length length_nonneg length_sq sqDist_eq sqNorm sqNorm_eq_zero_iff vsmul)
 
-open PolarChordDistance DiskRayCone UnitDiskVoronoi
+open DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.CentralPatch.DiskRayCone DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -47,7 +48,7 @@ private theorem small_turn_bound {δ h : ℝ}
 theorem periodicCap_of_cos {a t h : ℝ}
     (ha : a ∈ Set.Icc (0 : ℝ) 1) (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (hcos : h ≤ Real.cos (2*Real.pi*(t-a))) :
-    FiniteCircularCaps.PeriodicCap a (Real.arccos h/Real.pi) t := by
+    DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap a (Real.arccos h/Real.pi) t := by
   by_cases hlo : -(1/2 : ℝ) ≤ t-a
   · by_cases hhi : t-a ≤ 1/2
     · refine ⟨0,?_⟩
@@ -72,7 +73,7 @@ theorem disk_cap {c : Point} {q R t : ℝ}
     (hq : 0 < q) (hR : 0 < R) (hc : 0 < length c)
     (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (hd : sqDist (vsmul (q*R) (boundaryPoint t)) c ≤ R^2) :
-    FiniteCircularCaps.PeriodicCap (center c) (footprint q (length c/R)) t := by
+    DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (center c) (footprint q (length c/R)) t := by
   let L := length c
   let Q := phase c
   let p := vsmul (q*R) (boundaryPoint t)
@@ -114,7 +115,7 @@ theorem one_le_sum_footprints {ι : Type*} [Fintype ι]
     (hcover : ∀ t∈Set.Icc (0 : ℝ) 1,∃ i,
       sqDist (vsmul (q*R) (boundaryPoint t)) (c i) ≤ R^2) :
     1 ≤ ∑ i,footprint q (length (c i)/R) := by
-  apply FiniteCircularCaps.one_le_sum_widths (fun i => center (c i))
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun i => center (c i))
     (fun i => footprint q (length (c i)/R)) (fun i => center_mem (c i))
     (fun i => footprint_mem q (length (c i)/R))
   intro t ht
@@ -152,7 +153,7 @@ theorem fullFootprint_outer_zero {q d : ℝ}
 theorem disk_cap_full {c : Point} {q R t : ℝ}
     (hq : 0 < q) (hR : 0 < R) (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (hd : sqDist (vsmul (q*R) (boundaryPoint t)) c ≤ R^2) :
-    FiniteCircularCaps.PeriodicCap (center c) (fullFootprint q (length c/R)) t := by
+    DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (center c) (fullFootprint q (length c/R)) t := by
   by_cases hz : length c=0
   · by_cases hq1 : q≤1
     · have hcap := periodicCap_of_cos (center_mem c) ht
@@ -182,7 +183,7 @@ theorem one_le_sum_full_footprints {ι : Type*} [Fintype ι]
     (hcover : ∀ t∈Set.Icc (0 : ℝ) 1,∃ i,
       sqDist (vsmul (q*R) (boundaryPoint t)) (c i) ≤ R^2) :
     1 ≤ ∑ i,fullFootprint q (length (c i)/R) := by
-  apply FiniteCircularCaps.one_le_sum_widths (fun i => center (c i))
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun i => center (c i))
     (fun i => fullFootprint q (length (c i)/R)) (fun i => center_mem (c i))
     (fun i => fullFootprint_mem q (length (c i)/R))
   intro t ht
@@ -190,4 +191,4 @@ theorem one_le_sum_full_footprints {ι : Type*} [Fintype ι]
   exact ⟨i,disk_cap_full hq hR ht hi⟩
 
 end
-end DiskCovering.CircleFootprintCaps
+end DiskCovering.N22.Lower.Geometry.CircleFootprintCaps

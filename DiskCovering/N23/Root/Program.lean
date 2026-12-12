@@ -16,7 +16,7 @@ local elab "n23_generated_dag " cmd:command : command =>
 
 namespace DiskCovering.N23.Root.Program
 
-open scoped DiskCovering.ArithmeticDAG
+open scoped Exact.Interval.ArithmeticDAG
 
 n23_generated_dag arithmetic_dag node (z : Vector) := [
   input (z 0),
@@ -10257,54 +10257,56 @@ noncomputable def residual (z : Vector) : Matrix (Fin 4) (Fin 4) ℝ :=
   ![node10191 z, node10201 z, node10211 z, node10221 z]]
 
 noncomputable def centerAt (z : Vector) (i : Fin 23) : Point :=
-  (![(node85 z, node251 z),
-    (node85 z, node87 z),
-    (node98 z, node26 z),
-    (node94 z, node252 z),
-    (node94 z, node95 z),
-    (node29 z, node253 z),
-    (node1 z, node26 z),
-    (node29 z, node31 z),
-    (node216 z, node218 z),
-    (node216 z, node254 z),
-    (node80 z, node81 z),
-    (node175 z, node177 z),
-    (node114 z, node257 z),
-    (node175 z, node256 z),
-    (node80 z, node255 z),
-    (node156 z, node158 z),
-    (node156 z, node258 z),
-    (node114 z, node115 z),
-    (node236 z, node242 z),
-    (node236 z, node259 z),
-    (node63 z, node86 z),
-    (node63 z, node64 z),
-    (node34 z, node26 z)] : Fin 23 → Point) i
+  match i.val with
+    | 0 => (node85 z, node251 z)
+    | 1 => (node85 z, node87 z)
+    | 2 => (node98 z, node26 z)
+    | 3 => (node94 z, node252 z)
+    | 4 => (node94 z, node95 z)
+    | 5 => (node29 z, node253 z)
+    | 6 => (node1 z, node26 z)
+    | 7 => (node29 z, node31 z)
+    | 8 => (node216 z, node218 z)
+    | 9 => (node216 z, node254 z)
+    | 10 => (node80 z, node81 z)
+    | 11 => (node175 z, node177 z)
+    | 12 => (node114 z, node257 z)
+    | 13 => (node175 z, node256 z)
+    | 14 => (node80 z, node255 z)
+    | 15 => (node156 z, node158 z)
+    | 16 => (node156 z, node258 z)
+    | 17 => (node114 z, node115 z)
+    | 18 => (node236 z, node242 z)
+    | 19 => (node236 z, node259 z)
+    | 20 => (node63 z, node86 z)
+    | 21 => (node63 z, node64 z)
+    | _ => (node34 z, node26 z)
 
 noncomputable def faceWitnessAt (z : Vector) (i : Fin 23) : Point :=
-  (![(node90 z, node91 z),
-    (node260 z, node261 z),
-    (node193 z, node194 z),
-    (node274 z, node265 z),
-    (node270 z, node283 z),
-    (node25 z, node277 z),
-    (node58 z, node280 z),
-    (node266 z, node281 z),
-    (node268 z, node282 z),
-    (node270 z, node271 z),
-    (node272 z, node273 z),
-    (node131 z, node132 z),
-    (node193 z, node197 z),
-    (node131 z, node135 z),
-    (node90 z, node276 z),
-    (node260 z, node275 z),
-    (node272 z, node284 z),
-    (node266 z, node267 z),
-    (node268 z, node269 z),
-    (node58 z, node59 z),
-    (node264 z, node265 z),
-    (node25 z, node27 z),
-    (node262 z, node263 z)] : Fin 23 → Point) i
+  match i.val with
+    | 0 => (node90 z, node91 z)
+    | 1 => (node260 z, node261 z)
+    | 2 => (node193 z, node194 z)
+    | 3 => (node274 z, node265 z)
+    | 4 => (node270 z, node283 z)
+    | 5 => (node25 z, node277 z)
+    | 6 => (node58 z, node280 z)
+    | 7 => (node266 z, node281 z)
+    | 8 => (node268 z, node282 z)
+    | 9 => (node270 z, node271 z)
+    | 10 => (node272 z, node273 z)
+    | 11 => (node131 z, node132 z)
+    | 12 => (node193 z, node197 z)
+    | 13 => (node131 z, node135 z)
+    | 14 => (node90 z, node276 z)
+    | 15 => (node260 z, node275 z)
+    | 16 => (node272 z, node284 z)
+    | 17 => (node266 z, node267 z)
+    | 18 => (node268 z, node269 z)
+    | 19 => (node58 z, node59 z)
+    | 20 => (node264 z, node265 z)
+    | 21 => (node25 z, node27 z)
+    | _ => (node262 z, node263 z)
 
 noncomputable def boundaryAt (z : Vector) (i : Fin 15) : Point :=
   (![(node231 z, node233 z),
@@ -10362,16 +10364,210 @@ noncomputable def chart_w6 (z : Vector) : Point := (node77 z, node79 z)
 noncomputable def chart_w7 (z : Vector) : Point := (node55 z, node57 z)
 
 noncomputable def centerDerivative (z : Vector) (j : Fin 4) (i : Fin 23) : Point :=
-  (![![(node1676 z, node9896 z), (node1676 z, node1695 z), (node1514 z, node26 z), (node9897 z, node9899 z), (node9897 z, node9898 z), (node1522 z, node9900 z), (node26 z, node26 z), (node1522 z, node1578 z), (node1834 z, node1845 z), (node1834 z, node9901 z), (node1606 z, node1615 z), (node1758 z, node1768 z), (node1640 z, node9902 z), (node1758 z, node9903 z), (node1606 z, node9904 z), (node1721 z, node1732 z), (node1721 z, node9905 z), (node1640 z, node1649 z), (node1518 z, node1881 z), (node1518 z, node9906 z), (node1564 z, node1694 z), (node1564 z, node1581 z), (node1525 z, node26 z)],
-    ![(node498 z, node9907 z), (node498 z, node519 z), (node303 z, node26 z), (node9908 z, node9910 z), (node9908 z, node9909 z), (node336 z, node9911 z), (node5 z, node26 z), (node336 z, node400 z), (node674 z, node686 z), (node674 z, node9912 z), (node428 z, node437 z), (node594 z, node604 z), (node462 z, node9913 z), (node594 z, node9914 z), (node428 z, node9915 z), (node556 z, node568 z), (node556 z, node9916 z), (node462 z, node471 z), (node311 z, node724 z), (node311 z, node9917 z), (node381 z, node518 z), (node381 z, node403 z), (node340 z, node26 z)],
-    ![(node913 z, node9918 z), (node913 z, node930 z), (node737 z, node26 z), (node9919 z, node9921 z), (node9919 z, node9920 z), (node758 z, node9922 z), (node26 z, node26 z), (node758 z, node815 z), (node1067 z, node1078 z), (node1067 z, node9923 z), (node843 z, node852 z), (node991 z, node1001 z), (node877 z, node9924 z), (node991 z, node9925 z), (node843 z, node9926 z), (node954 z, node965 z), (node954 z, node9927 z), (node877 z, node886 z), (node741 z, node1114 z), (node741 z, node9928 z), (node796 z, node929 z), (node796 z, node818 z), (node761 z, node26 z)],
-    ![(node1291 z, node9929 z), (node1291 z, node1310 z), (node1141 z, node26 z), (node9930 z, node9932 z), (node9930 z, node9931 z), (node1147 z, node9911 z), (node26 z, node26 z), (node1147 z, node400 z), (node1451 z, node1462 z), (node1451 z, node9933 z), (node1221 z, node1230 z), (node1376 z, node1385 z), (node1255 z, node9934 z), (node1376 z, node9935 z), (node1221 z, node9936 z), (node1340 z, node1351 z), (node1340 z, node9937 z), (node1255 z, node1264 z), (node1145 z, node1498 z), (node1145 z, node9938 z), (node1185 z, node1309 z), (node1185 z, node1196 z), (node1150 z, node26 z)]] : Fin 4 → Fin 23 → Point) j i
+  match j.val with
+  | 0 =>
+      match i.val with
+      | 0 => (node1676 z, node9896 z)
+      | 1 => (node1676 z, node1695 z)
+      | 2 => (node1514 z, node26 z)
+      | 3 => (node9897 z, node9899 z)
+      | 4 => (node9897 z, node9898 z)
+      | 5 => (node1522 z, node9900 z)
+      | 6 => (node26 z, node26 z)
+      | 7 => (node1522 z, node1578 z)
+      | 8 => (node1834 z, node1845 z)
+      | 9 => (node1834 z, node9901 z)
+      | 10 => (node1606 z, node1615 z)
+      | 11 => (node1758 z, node1768 z)
+      | 12 => (node1640 z, node9902 z)
+      | 13 => (node1758 z, node9903 z)
+      | 14 => (node1606 z, node9904 z)
+      | 15 => (node1721 z, node1732 z)
+      | 16 => (node1721 z, node9905 z)
+      | 17 => (node1640 z, node1649 z)
+      | 18 => (node1518 z, node1881 z)
+      | 19 => (node1518 z, node9906 z)
+      | 20 => (node1564 z, node1694 z)
+      | 21 => (node1564 z, node1581 z)
+      | _ => (node1525 z, node26 z)
+  | 1 =>
+      match i.val with
+      | 0 => (node498 z, node9907 z)
+      | 1 => (node498 z, node519 z)
+      | 2 => (node303 z, node26 z)
+      | 3 => (node9908 z, node9910 z)
+      | 4 => (node9908 z, node9909 z)
+      | 5 => (node336 z, node9911 z)
+      | 6 => (node5 z, node26 z)
+      | 7 => (node336 z, node400 z)
+      | 8 => (node674 z, node686 z)
+      | 9 => (node674 z, node9912 z)
+      | 10 => (node428 z, node437 z)
+      | 11 => (node594 z, node604 z)
+      | 12 => (node462 z, node9913 z)
+      | 13 => (node594 z, node9914 z)
+      | 14 => (node428 z, node9915 z)
+      | 15 => (node556 z, node568 z)
+      | 16 => (node556 z, node9916 z)
+      | 17 => (node462 z, node471 z)
+      | 18 => (node311 z, node724 z)
+      | 19 => (node311 z, node9917 z)
+      | 20 => (node381 z, node518 z)
+      | 21 => (node381 z, node403 z)
+      | _ => (node340 z, node26 z)
+  | 2 =>
+      match i.val with
+      | 0 => (node913 z, node9918 z)
+      | 1 => (node913 z, node930 z)
+      | 2 => (node737 z, node26 z)
+      | 3 => (node9919 z, node9921 z)
+      | 4 => (node9919 z, node9920 z)
+      | 5 => (node758 z, node9922 z)
+      | 6 => (node26 z, node26 z)
+      | 7 => (node758 z, node815 z)
+      | 8 => (node1067 z, node1078 z)
+      | 9 => (node1067 z, node9923 z)
+      | 10 => (node843 z, node852 z)
+      | 11 => (node991 z, node1001 z)
+      | 12 => (node877 z, node9924 z)
+      | 13 => (node991 z, node9925 z)
+      | 14 => (node843 z, node9926 z)
+      | 15 => (node954 z, node965 z)
+      | 16 => (node954 z, node9927 z)
+      | 17 => (node877 z, node886 z)
+      | 18 => (node741 z, node1114 z)
+      | 19 => (node741 z, node9928 z)
+      | 20 => (node796 z, node929 z)
+      | 21 => (node796 z, node818 z)
+      | _ => (node761 z, node26 z)
+  | _ =>
+      match i.val with
+      | 0 => (node1291 z, node9929 z)
+      | 1 => (node1291 z, node1310 z)
+      | 2 => (node1141 z, node26 z)
+      | 3 => (node9930 z, node9932 z)
+      | 4 => (node9930 z, node9931 z)
+      | 5 => (node1147 z, node9911 z)
+      | 6 => (node26 z, node26 z)
+      | 7 => (node1147 z, node400 z)
+      | 8 => (node1451 z, node1462 z)
+      | 9 => (node1451 z, node9933 z)
+      | 10 => (node1221 z, node1230 z)
+      | 11 => (node1376 z, node1385 z)
+      | 12 => (node1255 z, node9934 z)
+      | 13 => (node1376 z, node9935 z)
+      | 14 => (node1221 z, node9936 z)
+      | 15 => (node1340 z, node1351 z)
+      | 16 => (node1340 z, node9937 z)
+      | 17 => (node1255 z, node1264 z)
+      | 18 => (node1145 z, node1498 z)
+      | 19 => (node1145 z, node9938 z)
+      | 20 => (node1185 z, node1309 z)
+      | 21 => (node1185 z, node1196 z)
+      | _ => (node1150 z, node26 z)
 
 noncomputable def faceWitnessDerivative (z : Vector) (j : Fin 4) (i : Fin 23) : Point :=
-  (![![(node1794 z, node1810 z), (node9939 z, node9940 z), (node1795 z, node1811 z), (node9941 z, node265 z), (node9942 z, node9944 z), (node1521 z, node9945 z), (node1561 z, node9946 z), (node9947 z, node9949 z), (node9950 z, node9952 z), (node9942 z, node9943 z), (node9953 z, node9954 z), (node1679 z, node1698 z), (node1795 z, node1812 z), (node1679 z, node1699 z), (node1794 z, node9955 z), (node9939 z, node9956 z), (node9953 z, node9957 z), (node9947 z, node9948 z), (node9950 z, node9951 z), (node1561 z, node1579 z), (node9958 z, node265 z), (node1521 z, node1577 z), (node9959 z, node263 z)],
-    ![(node630 z, node647 z), (node9960 z, node9961 z), (node631 z, node648 z), (node9962 z, node265 z), (node9963 z, node9965 z), (node335 z, node9966 z), (node378 z, node9967 z), (node9968 z, node9970 z), (node9971 z, node9973 z), (node9963 z, node9964 z), (node9974 z, node9975 z), (node502 z, node527 z), (node631 z, node649 z), (node502 z, node528 z), (node630 z, node9976 z), (node9960 z, node9977 z), (node9974 z, node9978 z), (node9968 z, node9969 z), (node9971 z, node9972 z), (node378 z, node401 z), (node9979 z, node265 z), (node335 z, node399 z), (node9980 z, node263 z)],
-    ![(node1027 z, node1043 z), (node9981 z, node9961 z), (node1028 z, node1044 z), (node9982 z, node265 z), (node9983 z, node9985 z), (node757 z, node9986 z), (node793 z, node9987 z), (node9988 z, node9990 z), (node9991 z, node9993 z), (node9983 z, node9984 z), (node9994 z, node9995 z), (node914 z, node931 z), (node1028 z, node1045 z), (node914 z, node932 z), (node1027 z, node9996 z), (node9981 z, node9977 z), (node9994 z, node9997 z), (node9988 z, node9989 z), (node9991 z, node9992 z), (node793 z, node816 z), (node9998 z, node265 z), (node757 z, node814 z), (node263 z, node263 z)],
-    ![(node1411 z, node1427 z), (node9999 z, node10000 z), (node1412 z, node1428 z), (node10001 z, node265 z), (node10002 z, node10004 z), (node1146 z, node9966 z), (node1182 z, node9967 z), (node10005 z, node10007 z), (node10008 z, node10010 z), (node10002 z, node10003 z), (node10011 z, node10012 z), (node1294 z, node1317 z), (node1412 z, node1429 z), (node1294 z, node1318 z), (node1411 z, node10013 z), (node9999 z, node10014 z), (node10011 z, node10015 z), (node10005 z, node10006 z), (node10008 z, node10009 z), (node1182 z, node401 z), (node10016 z, node265 z), (node1146 z, node399 z), (node263 z, node263 z)]] : Fin 4 → Fin 23 → Point) j i
+  match j.val with
+  | 0 =>
+      match i.val with
+      | 0 => (node1794 z, node1810 z)
+      | 1 => (node9939 z, node9940 z)
+      | 2 => (node1795 z, node1811 z)
+      | 3 => (node9941 z, node265 z)
+      | 4 => (node9942 z, node9944 z)
+      | 5 => (node1521 z, node9945 z)
+      | 6 => (node1561 z, node9946 z)
+      | 7 => (node9947 z, node9949 z)
+      | 8 => (node9950 z, node9952 z)
+      | 9 => (node9942 z, node9943 z)
+      | 10 => (node9953 z, node9954 z)
+      | 11 => (node1679 z, node1698 z)
+      | 12 => (node1795 z, node1812 z)
+      | 13 => (node1679 z, node1699 z)
+      | 14 => (node1794 z, node9955 z)
+      | 15 => (node9939 z, node9956 z)
+      | 16 => (node9953 z, node9957 z)
+      | 17 => (node9947 z, node9948 z)
+      | 18 => (node9950 z, node9951 z)
+      | 19 => (node1561 z, node1579 z)
+      | 20 => (node9958 z, node265 z)
+      | 21 => (node1521 z, node1577 z)
+      | _ => (node9959 z, node263 z)
+  | 1 =>
+      match i.val with
+      | 0 => (node630 z, node647 z)
+      | 1 => (node9960 z, node9961 z)
+      | 2 => (node631 z, node648 z)
+      | 3 => (node9962 z, node265 z)
+      | 4 => (node9963 z, node9965 z)
+      | 5 => (node335 z, node9966 z)
+      | 6 => (node378 z, node9967 z)
+      | 7 => (node9968 z, node9970 z)
+      | 8 => (node9971 z, node9973 z)
+      | 9 => (node9963 z, node9964 z)
+      | 10 => (node9974 z, node9975 z)
+      | 11 => (node502 z, node527 z)
+      | 12 => (node631 z, node649 z)
+      | 13 => (node502 z, node528 z)
+      | 14 => (node630 z, node9976 z)
+      | 15 => (node9960 z, node9977 z)
+      | 16 => (node9974 z, node9978 z)
+      | 17 => (node9968 z, node9969 z)
+      | 18 => (node9971 z, node9972 z)
+      | 19 => (node378 z, node401 z)
+      | 20 => (node9979 z, node265 z)
+      | 21 => (node335 z, node399 z)
+      | _ => (node9980 z, node263 z)
+  | 2 =>
+      match i.val with
+      | 0 => (node1027 z, node1043 z)
+      | 1 => (node9981 z, node9961 z)
+      | 2 => (node1028 z, node1044 z)
+      | 3 => (node9982 z, node265 z)
+      | 4 => (node9983 z, node9985 z)
+      | 5 => (node757 z, node9986 z)
+      | 6 => (node793 z, node9987 z)
+      | 7 => (node9988 z, node9990 z)
+      | 8 => (node9991 z, node9993 z)
+      | 9 => (node9983 z, node9984 z)
+      | 10 => (node9994 z, node9995 z)
+      | 11 => (node914 z, node931 z)
+      | 12 => (node1028 z, node1045 z)
+      | 13 => (node914 z, node932 z)
+      | 14 => (node1027 z, node9996 z)
+      | 15 => (node9981 z, node9977 z)
+      | 16 => (node9994 z, node9997 z)
+      | 17 => (node9988 z, node9989 z)
+      | 18 => (node9991 z, node9992 z)
+      | 19 => (node793 z, node816 z)
+      | 20 => (node9998 z, node265 z)
+      | 21 => (node757 z, node814 z)
+      | _ => (node263 z, node263 z)
+  | _ =>
+      match i.val with
+      | 0 => (node1411 z, node1427 z)
+      | 1 => (node9999 z, node10000 z)
+      | 2 => (node1412 z, node1428 z)
+      | 3 => (node10001 z, node265 z)
+      | 4 => (node10002 z, node10004 z)
+      | 5 => (node1146 z, node9966 z)
+      | 6 => (node1182 z, node9967 z)
+      | 7 => (node10005 z, node10007 z)
+      | 8 => (node10008 z, node10010 z)
+      | 9 => (node10002 z, node10003 z)
+      | 10 => (node10011 z, node10012 z)
+      | 11 => (node1294 z, node1317 z)
+      | 12 => (node1412 z, node1429 z)
+      | 13 => (node1294 z, node1318 z)
+      | 14 => (node1411 z, node10013 z)
+      | 15 => (node9999 z, node10014 z)
+      | 16 => (node10011 z, node10015 z)
+      | 17 => (node10005 z, node10006 z)
+      | 18 => (node10008 z, node10009 z)
+      | 19 => (node1182 z, node401 z)
+      | 20 => (node10016 z, node265 z)
+      | 21 => (node1146 z, node399 z)
+      | _ => (node263 z, node263 z)
 
 noncomputable def boundaryDerivative (z : Vector) (j : Fin 4) (i : Fin 15) : Point :=
   (![![(node1868 z, node1886 z), (node1791 z, node1808 z), (node1755 z, node1765 z), (node1672 z, node1692 z), (node1638 z, node1647 z), (node1604 z, node1613 z), (node1559 z, node1573 z), (node1559 z, node1612 z), (node1604 z, node1646 z), (node1638 z, node1691 z), (node1672 z, node1764 z), (node1755 z, node1807 z), (node1791 z, node1885 z), (node1868 z, node1887 z), (node26 z, node26 z)],

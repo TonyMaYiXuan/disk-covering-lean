@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 /-! A task-local quadratic cosine envelope.  Its lemmas are parameterized by
 real angles and radii and are used only to certify the residual scalar table;
 the shared Gram and interval interfaces remain the original public ones. -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 
 open Set
 noncomputable section
@@ -113,4 +113,4 @@ theorem quadraticCosine_error (c R z : ℝ) (hz : |z| ≤ R) :
   linarith
 
 end
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

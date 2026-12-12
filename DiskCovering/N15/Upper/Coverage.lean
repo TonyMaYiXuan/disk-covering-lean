@@ -7,7 +7,11 @@ public import DiskCovering.N15.Upper.FaceCoverage
 /-! Same-root upper-bound assembly: nine fan triangles, the 58 verified
 mesh moves, the 39 covered triangles, and eleven closed circular caps. -/
 namespace DiskCovering.N15.Upper
-open MeshCertificate
+open Root (covers_public_iff_source rootRadius rootRadius_nonneg rootRadius_sq_lt_one sourceCenters)
+open Geometry.Basic (sqNorm)
+open Geometry.Rod (orient)
+open Geometry.Circle (CircularCap)
+open Geometry.Rod.MeshCertificate
 
 private theorem boundary_links (i : Fin 11) :
     linked i.val (11 + (i.val + 1) % 11) = true ∧
@@ -39,7 +43,7 @@ theorem boundary_cap_covered (z : Root.Vector) (hz : Root.RootSpec z)
     have h := Nat.mod_lt (i.val + 1) (by decide : 0 < 11); omega⟩
   let k : Fin 11 := ⟨(i.val + 1) % 11, Nat.mod_lt _ (by decide)⟩
   have h := boundary_endpoints z hz i
-  refine ⟨j, CircularCap.distance_le (boundary_unit z hz i)
+  refine ⟨j, Geometry.Circle.CircularCap.distance_le (boundary_unit z hz i)
     (boundary_unit z hz k) (rootRadius_sq_lt_one z hz) h.1 h.2 hp⟩
 
 /-- Full source-frame cover, for every zero in the specified root box.
@@ -52,7 +56,7 @@ theorem covers_at_root (z : Root.Vector) (hz : Root.RootSpec z) :
   by_cases hi : ∀ i : Fin 11,
       0 ≤ orient (Root.node z i.val) (Root.node z ((i.val + 1) % 11)) p
   · have hf := initial_fan_contains z hz.2 p hi
-    have hm := MeshCertificate.run_sound meshSteps (Root.node z) (mesh_valid z hz.2)
+    have hm := Geometry.Rod.MeshCertificate.run_sound meshSteps (Root.node z) (mesh_valid z hz.2)
       initialFaces hf
     rw [mesh_run] at hm
     exact finalFaces_covered z hz hm

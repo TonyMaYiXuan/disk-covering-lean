@@ -9,9 +9,10 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
 
 /-! Positively oriented edges of actual Voronoi faces. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (PerturbationCurve cross vsub)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -41,23 +42,23 @@ theorem ActualFace.positive_labels {m : ℕ} {centers : Fin m → Point}
     f.positiveSecond ≠ f.positiveThird ∧
     f.labels 0 ≠ f.positiveThird ∧
     f.labels 0 ∈ f.val ∧ f.positiveSecond ∈ f.val ∧ f.positiveThird ∈ f.val :=
-  @UnitDiskVoronoi.VoronoiFace.positive_labels m centers f
+  @Geometry.UnitDiskVoronoi.VoronoiFace.positive_labels m centers f
 
 theorem ActualFace.positive_orientation {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : ActualFace centers) :
     0 < cross (vsub (centers f.positiveSecond) (centers (f.labels 0)))
       (vsub (centers f.positiveThird) (centers (f.labels 0))) :=
-  @UnitDiskVoronoi.VoronoiFace.positive_orientation m centers hnoThree f
+  @Geometry.UnitDiskVoronoi.VoronoiFace.positive_orientation m centers hnoThree f
 
 /-- The shoelace sum of each oriented actual face is strictly positive. -/
 theorem ActualFace.positive_edges_area {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : ActualFace centers) :
     0 < ∑ e ∈ f.positiveEdges, cross (centers e.1) (centers e.2) :=
-  @UnitDiskVoronoi.VoronoiFace.positive_edges_area m centers hnoThree f
+  @Geometry.UnitDiskVoronoi.VoronoiFace.positive_edges_area m centers hnoThree f
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

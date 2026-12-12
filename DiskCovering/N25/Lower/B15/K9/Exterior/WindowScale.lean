@@ -8,9 +8,11 @@ public import DiskCovering.Geometry.Radial.RadialCycleNeighbors
 
 /-! Shared switch-phase scale, cap ticks and elementary arc/chord turn bounds. -/
 
-namespace DiskCovering.N25.B15.NineExterior.SwitchPaths
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths
+open Root (radius)
+open Geometry.Basic (length length_nonneg length_sq vsub)
 
-open Classification UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification Geometry.UnitDiskVoronoi
 noncomputable section
 
 variable {ρ : ℝ} (C : Prepared25 ρ)
@@ -21,14 +23,14 @@ theorem angular_gap (k : Fin 4) (a b : Fin C.boundary.count) {g : ℝ}
     (periodic : Real.cos (2*Real.pi*g)=
       Real.cos (2*Real.pi*C.boundary.turns b.succ-2*Real.pi*C.boundary.turns a.succ))
     (near : length (vsub (C.boundary.switch a) (C.boundary.switch b))≤2*((k.val+1 : ℕ) : ℝ)*ρ) :
-    g<(AngularCaps.cap k : ℝ) ∨ 1-(AngularCaps.cap k : ℝ)<g := by
+    g<(Classification.AngularCaps.cap k : ℝ) ∨ 1-(Classification.AngularCaps.cap k : ℝ)<g := by
   by_contra! h
-  let A : ℝ := AngularCaps.cap k
+  let A : ℝ := Classification.AngularCaps.cap k
   let θ := 2*Real.pi*A
-  have cap₀ : 0<A := by dsimp only [A]; exact_mod_cast (AngularCaps.finite_facts k).1
+  have cap₀ : 0<A := by dsimp only [A]; exact_mod_cast (Classification.AngularCaps.finite_facts k).1
   have cap₁ : A<1/2 := by
-    have hq : ((AngularCaps.cap k : ℚ) : ℝ) < ((1/2 : ℚ) : ℝ) :=
-      Rat.cast_lt.mpr (AngularCaps.finite_facts k).2.1
+    have hq : ((Classification.AngularCaps.cap k : ℚ) : ℝ) < ((1/2 : ℚ) : ℝ) :=
+      Rat.cast_lt.mpr (Classification.AngularCaps.finite_facts k).2.1
     simpa [A] using hq
   have pp : 0<2*Real.pi := by positivity
   have tlo : θ≤2*Real.pi*g := mul_le_mul_of_nonneg_left h.1 pp.le
@@ -36,7 +38,7 @@ theorem angular_gap (k : Fin 4) (a b : Fin C.boundary.count) {g : ℝ}
     have hh := mul_le_mul_of_nonneg_left h.2 pp.le
     dsimp only [θ,A]
     linarith
-  have sinCap := AngularCaps.radius_lt_sine_cap k
+  have sinCap := Classification.AngularCaps.radius_lt_sine_cap k
   let q : ℝ := (k.val+1 : ℕ)*ρ
   have q₀ : 0≤q := mul_nonneg (by positivity) C.cover.1
   have qr : q≤((k.val+1 : Nat) : ℝ)*radius :=
@@ -45,11 +47,11 @@ theorem angular_gap (k : Fin 4) (a b : Fin C.boundary.count) {g : ℝ}
     rw [show θ/2=Real.pi*A by dsimp only [θ]; ring]
     dsimp only [A]
     linarith
-  have far := PolarChordDistance.sqDist_gt_of_radial_sum
+  have far := Geometry.Wheel.PolarChordDistance.sqDist_gt_of_radial_sum
     (R:=1) (S:=1) (eta:=2*Real.pi*g) (angleMin:=θ) (H:=1) (r:=q)
     (p:=C.boundary.switch a) (q:=C.boundary.switch b)
-    (by simp [RadialBoundaryCycle.BoundaryCycle.switch,boundaryPoint,PolarChordDistance.polarPoint])
-    (by simp [RadialBoundaryCycle.BoundaryCycle.switch,boundaryPoint,PolarChordDistance.polarPoint])
+    (by simp [Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch,boundaryPoint,Geometry.Wheel.PolarChordDistance.polarPoint])
+    (by simp [Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch,boundaryPoint,Geometry.Wheel.PolarChordDistance.polarPoint])
     periodic q₀ (by norm_num) (by norm_num) (le_of_lt (mul_pos pp cap₀))
     (by dsimp only [θ]; nlinarith only [mul_lt_mul_of_pos_left cap₁ pp]) ⟨tlo,tup⟩ bound
   have hp : length (vsub (C.boundary.switch a) (C.boundary.switch b))≤2*q := by
@@ -75,14 +77,14 @@ theorem turn_cos (a b : Fin C.boundary.count) :
       Real.cos_add_two_pi]
 
 def ShortTurn (k : Fin 4) (a b : Fin C.boundary.count) : Prop :=
-  turn C a b < (AngularCaps.cap k : ℝ) ∨ 1-(AngularCaps.cap k : ℝ)<turn C a b
+  turn C a b < (Classification.AngularCaps.cap k : ℝ) ∨ 1-(Classification.AngularCaps.cap k : ℝ)<turn C a b
 
 end
-end DiskCovering.N25.B15.NineExterior.SwitchPaths
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths
 
-namespace DiskCovering.N25.B15.NineExterior.WindowReplay
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay
 
-open Classification SwitchPaths
+open DiskCovering.N25.Lower.Classification DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths
 noncomputable section
 
 variable {ρ : ℝ} (C : Prepared25 ρ)
@@ -91,25 +93,25 @@ def width {n : Nat} (a b : Fin n) : Nat := if a.val≤b.val then b.val-a.val els
 def scale : Int := 10000000
 def ticks (k : Fin 4) : Int := ![768676,1587442,2546858,4058615] k
 
-theorem ticks_eq (k : Fin 4) : (ticks k : ℝ)=(scale : ℝ)*(AngularCaps.cap k : ℝ) := by
-  fin_cases k <;> norm_num [ticks,scale,AngularCaps.cap]
+theorem ticks_eq (k : Fin 4) : (ticks k : ℝ)=(scale : ℝ)*(Classification.AngularCaps.cap k : ℝ) := by
+  fin_cases k <;> norm_num [ticks,scale,Classification.AngularCaps.cap]
 
 /-- Responsibility arcs close at the one original seam of the circle. -/
 theorem turn_le (a b : Fin C.boundary.count) :
-    turn C a b≤(width a b : ℝ)*(AngularCaps.cap 0 : ℝ) := by
-  let A : ℝ := AngularCaps.cap 0
+    turn C a b≤(width a b : ℝ)*(Classification.AngularCaps.cap 0 : ℝ) := by
+  let A : ℝ := Classification.AngularCaps.cap 0
   have hgap (i : Fin C.boundary.count) :
       C.boundary.turns i.succ-C.boundary.turns i.castSucc≤A := by
-    simpa only [A,AngularCaps.candidate_cap_binding] using (C.gap_lt_cap i).le
+    simpa only [A,Classification.AngularCaps.candidate_cap_binding] using (C.gap_lt_cap i).le
   by_cases hab : a.val≤b.val
-  · have fac := BoundaryPathSpan.sequence_difference_bound C.boundary.turns A hgap
+  · have fac := Geometry.Radial.BoundaryPathSpan.sequence_difference_bound C.boundary.turns A hgap
       a.succ b.succ (by simpa only [Fin.val_succ] using Nat.succ_le_succ hab)
     have he : b.succ.val-a.succ.val=b.val-a.val := by simp
     simpa only [turn,width,ite_eq_left hab,he] using fac
-  · have comp := BoundaryPathSpan.BoundaryCycle.phase_complement C.boundary hgap
+  · have comp := Geometry.Radial.BoundaryPathSpan.BoundaryCycle.phase_complement C.boundary hgap
       b.succ a.succ (by have h := Nat.le_of_lt (Nat.lt_of_not_ge hab); simpa using h)
     have he : a.succ.val-b.succ.val=a.val-b.val := by simp
-    simp only [BoundaryPathSpan.BoundaryCycle.phase,he] at comp
+    simp only [Geometry.Radial.BoundaryPathSpan.BoundaryCycle.phase,he] at comp
     simp only [turn,width,ite_eq_right hab]
     apply (mul_le_mul_iff_of_pos_left (by positivity : 0<2*Real.pi)).mp
     dsimp only [A] at comp
@@ -133,4 +135,4 @@ theorem turn_nonneg (a b : Fin C.boundary.count) : 0≤turn C a b := by
     linarith
 
 end
-end DiskCovering.N25.B15.NineExterior.WindowReplay
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay

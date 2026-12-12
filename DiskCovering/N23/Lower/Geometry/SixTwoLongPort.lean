@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPort
 /-! Original ear ports with their two possible three-step endpoints.
 The loss for a root endpoint pays for the common reduced phase constant
 once, even when the two short ears have unrelated actual chord phases. -/
-namespace DiskCovering.N23.Geometry.SixTwoLongPort
+namespace DiskCovering.N23.Lower.Geometry.SixTwoLongPort
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity SupportCapacityGeometry SharedEarShadow SharedEarPort
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.SharedEarShadow DiskCovering.N23.Lower.Geometry.SharedEarPort
 open scoped BigOperators
 noncomputable section
 
@@ -20,8 +22,8 @@ theorem ordinary {A H W : Point} {a p : ℝ}
     (hA : sqDist W A ≤ U^2) (hH : sqDist W H ≤ U^2) :
     original A H W p ≤ port a-(4/125 : ℝ)*(1-Real.sin (Real.pi*p)) := by
   have h₀ := phase_bound ha hp hw hA hH
-  have h₁ := SharedEarPhase.phasePort_le ha hp
-  have h₂ := mul_le_mul_of_nonneg_right (SharedEarPhase.loss_lower ha)
+  have h₁ := DiskCovering.N23.Lower.Geometry.SharedEarPhase.phasePort_le ha hp
+  have h₂ := mul_le_mul_of_nonneg_right (DiskCovering.N23.Lower.Geometry.SharedEarPhase.loss_lower ha)
     (sub_nonneg.mpr (Real.sin_le_one (Real.pi*p)))
   nlinarith only [h₀,h₁,h₂]
 
@@ -32,7 +34,7 @@ theorem tip {A H W : Point} {a p : ℝ}
     original A H W p ≤ port a-(44271/50000 : ℝ)*normal a/4+
       (44271/200000 : ℝ)*radialAngle H-(4/125 : ℝ)*(1-Real.sin (Real.pi*p)) := by
   have h₀ := mixed_tip (ω:=44271/50000) ha hp (by norm_num) hw hA hH hHrad
-  have h₁ := mul_le_mul_of_nonneg_right (SharedEarPhase.loss_lower ha)
+  have h₁ := mul_le_mul_of_nonneg_right (DiskCovering.N23.Lower.Geometry.SharedEarPhase.loss_lower ha)
     (sub_nonneg.mpr (Real.sin_le_one (Real.pi*p)))
   nlinarith only [h₀,h₁]
 
@@ -45,15 +47,15 @@ theorem endpoint {A H W : Point} {a p : ℝ}
       (44271/200000 : ℝ)*radialAngle A-
       (27/1000 : ℝ)*(1-Real.sin (Real.pi*p))-1/250 := by
   have h₀ := mixed_endpoint (ω:=44271/50000) ha hp (by norm_num) hw hA hH hArad
-  have hx := SixTwoLongPrice.endpoint_angle_lower (U_pos.trans hArad) hAnear
+  have hx := DiskCovering.N23.Lower.Geometry.SixTwoLongPrice.endpoint_angle_lower (U_pos.trans hArad) hAnear
   change (27/250 : ℝ) ≤ radialAngle A at hx
-  have hl := SharedEarPhase.loss_lower ha
+  have hl := DiskCovering.N23.Lower.Geometry.SharedEarPhase.loss_lower ha
   have hk : (27/1000 : ℝ) ≤
-      (1-(44271/50000 : ℝ))*SharedEarPhase.loss a+(44271/50000 : ℝ)*radialAngle A/4 := by
+      (1-(44271/50000 : ℝ))*DiskCovering.N23.Lower.Geometry.SharedEarPhase.loss a+(44271/50000 : ℝ)*radialAngle A/4 := by
     linarith only [hx,hl]
   have hm := mul_le_mul_of_nonneg_right hk
     (sub_nonneg.mpr (Real.sin_le_one (Real.pi*p)))
-  have hg := SharedEarPhase.endpoint_gap ha
+  have hg := DiskCovering.N23.Lower.Geometry.SharedEarPhase.endpoint_gap ha
   nlinarith only [h₀,hm,hg]
 
 theorem pair_phase {v₀ v₁ b₀ b₁ p k e₀ e₁ : ℝ}
@@ -71,7 +73,7 @@ theorem pair_phase {v₀ v₁ b₀ b₁ p k e₀ e₁ : ℝ}
     rw [show Real.pi*w=Real.pi/2-Real.pi*p by dsimp only [w];ring,
       Real.cos_sub,Real.cos_pi_div_two,Real.sin_pi_div_two]
     ring
-  have hq := SharedEarPhase.sharp_quadratic_price
+  have hq := DiskCovering.N23.Lower.Geometry.SharedEarPhase.sharp_quadratic_price
     (η:=16367/200000) hk he hw
   have hden : 5*(16367/200000 : ℝ)^2/(96*k) =
       (16367/200000 : ℝ)^2/((96/5)*k) := by
@@ -118,11 +120,11 @@ theorem two_ears_phase {ι : Type*} [Fintype ι] [DecidableEq ι]
         have hh := hv f j
         have hs := Real.sin_le_one (Real.pi*p f)
         split_ifs at hh ⊢ <;> linarith only [hh,hs]
-      exact pair_phase (hp f) (by norm_num) SixTwoLongPrice.phase_price_condition (hg 0) (hg 1)
+      exact pair_phase (hp f) (by norm_num) DiskCovering.N23.Lower.Geometry.SixTwoLongPrice.phase_price_condition (hg 0) (hg 1)
     have hs := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset ι)) => hpair f)
     simp only [Finset.sum_sub_distrib,Finset.sum_add_distrib,Finset.sum_const,
       Finset.card_univ,hcard,nsmul_eq_mul,Nat.cast_ofNat] at hs
-    have hx := SixTwoLongPrice.phase_endpoint_extra
+    have hx := DiskCovering.N23.Lower.Geometry.SixTwoLongPrice.phase_endpoint_extra
     simp only [Finset.sum_sub_distrib,Finset.sum_add_distrib] at ⊢
     norm_num at hs hx ⊢
     linarith only [hs,hesum,hx]
@@ -151,4 +153,4 @@ theorem two_ears_phase {ι : Type*} [Fintype ι] [DecidableEq ι]
     linarith only [hs]
 
 end
-end DiskCovering.N23.Geometry.SixTwoLongPort
+end DiskCovering.N23.Lower.Geometry.SixTwoLongPort

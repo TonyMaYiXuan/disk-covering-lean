@@ -7,8 +7,10 @@ public import DiskCovering.Exact.Certificate.FinsetCheck
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14
-open UnitDiskVoronoi CentralBarrier
+namespace DiskCovering.N24.Lower.B14
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier
 noncomputable section
 
 /-- Source triangle names are injective in their ordered center labels. -/
@@ -78,4 +80,4 @@ theorem selected_budget_sound {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover 
   exact budgets row hr (permits_sound hperm hsrc hrod)
 
 end
-end DiskCovering.N24.B14
+end DiskCovering.N24.Lower.B14

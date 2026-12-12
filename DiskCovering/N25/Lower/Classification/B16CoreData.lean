@@ -9,9 +9,9 @@ cores. Labels 0--7 are the ordered actual rim; 8 is the actual deep
 site. These are data only. B16CoreChecks proves the finite gate;
 B16CoreActual supplies the original-cover transport. -/
 
-namespace DiskCovering.N25.Classification.B16CoreData
+namespace DiskCovering.N25.Lower.Classification.B16CoreData
 
-open B16CoreModel
+open DiskCovering.N25.Lower.Classification.B16CoreModel
 
 def actual : Certificate := #[
   #[(0,1,2),(0,2,3),(0,3,7),(3,4,7),(4,5,8),(4,7,8),(5,6,8),(6,7,8)], -- hub degree 4
@@ -40,4 +40,4 @@ def actual : Certificate := #[
 
 theorem actual_size : actual.size = 22 := by decide +kernel
 
-end DiskCovering.N25.Classification.B16CoreData
+end DiskCovering.N25.Lower.Classification.B16CoreData

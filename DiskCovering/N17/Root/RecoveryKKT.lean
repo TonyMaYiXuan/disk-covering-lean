@@ -13,6 +13,8 @@ and orbit multiplicities as the coordinates; the final work identity is
 valid for every competing realization with its first anchor fixed. -/
 
 namespace DiskCovering.N17.Root
+open Energy.Graph (divergence force_work_identity scalarDivergence weightedForce)
+open Geometry.Basic (dot vsmul vsub)
 
 open scoped BigOperators
 
@@ -106,14 +108,14 @@ theorem recovered_anchor_work (z : Fin 81 → ℝ) (p q : Fin 42 → Point)
   exact dot_vsmul_left _ _ _
 
 theorem rod_work_identity (w : Fin 63 → ℝ) (p q : Fin 42 → Point) :
-    (∑ e, w e * AnchorIsolation.rodLinear OriginalData.edges p q e) =
+    (∑ e, w e * Energy.Graph.AnchorIsolation.rodLinear OriginalData.edges p q e) =
       2 * ∑ v, dot (divergence (fun e => (OriginalData.edges e).1)
         (fun e => (OriginalData.edges e).2)
         (weightedForce OriginalData.edges w p) v) (vsub (q v) (p v)) := by
   rw [force_work_identity, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro e _
-  dsimp [AnchorIsolation.rodLinear, weightedForce, dot, vsmul, vsub]
+  dsimp [Energy.Graph.AnchorIsolation.rodLinear, weightedForce, dot, vsmul, vsub]
   ring
 
 /-- Actual KKT work in the precise original 157-coordinate convention.
@@ -122,7 +124,7 @@ reflection-symmetric and need not itself satisfy any rod equality. -/
 theorem recovered_work {z : Fin 81 → ℝ} (hz : RootSpec z)
     (q : Fin 42 → Point) (hq0 : q 0 = (1, 0)) :
     (∑ e : Fin 63, recovered z ⟨83 + e.val, by omega⟩ *
-      AnchorIsolation.rodLinear OriginalData.edges (OriginalData.node (recovered z)) q e) +
+      Energy.Graph.AnchorIsolation.rodLinear OriginalData.edges (OriginalData.node (recovered z)) q e) +
     (∑ a : Fin 11, recovered z ⟨146 + a.val, by omega⟩ *
       (2 * dot (OriginalData.node (recovered z) ⟨a.val + 1, by omega⟩)
         (vsub (q ⟨a.val + 1, by omega⟩)
@@ -147,9 +149,9 @@ theorem recovered_work {z : Fin 81 → ℝ} (hz : RootSpec z)
   change (∑ v : Fin 42, dot (recoveredAnchorForce z p v) (d v)) = _ at hwork
   rw [hwork] at hsum
   have hrod := rod_work_identity (RecoveryData.weight z) p q
-  change (∑ e, RecoveryData.weight z e * AnchorIsolation.rodLinear OriginalData.edges p q e) =
+  change (∑ e, RecoveryData.weight z e * Energy.Graph.AnchorIsolation.rodLinear OriginalData.edges p q e) =
     2 * ∑ v, dot (D v) (d v) at hrod
-  change (∑ e, RecoveryData.weight z e * AnchorIsolation.rodLinear OriginalData.edges p q e) +
+  change (∑ e, RecoveryData.weight z e * Energy.Graph.AnchorIsolation.rodLinear OriginalData.edges p q e) +
     (∑ a : Fin 11, RecoveryData.unitWeight z ⟨a.val + 1, by omega⟩ *
       (2 * dot (p ⟨a.val + 1, by omega⟩)
         (d ⟨a.val + 1, by omega⟩))) = 0

@@ -11,11 +11,11 @@ Actual F₂ filling then makes its restricted face link connected.  The
 existing two-face bound makes that link a path, so no further rim edge can
 branch from any vertex. -/
 
-namespace DiskCovering.N19.Classification.InnerTopology
+namespace DiskCovering.N19.Lower.Classification.InnerTopology
 
-open DiskCovering.N19.Model UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount
-open VoronoiInteriorLink CentralPatchLink CentralPatchIncidence CentralPatchBoundary
-open FiniteDirectedCycles VoronoiFaceOrientation
+open DiskCovering.N19.Lower.Classification.Model Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Rod.TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.CentralPatch.CentralPatchLink Geometry.CentralPatch.CentralPatchIncidence Geometry.CentralPatch.CentralPatchBoundary
+open Geometry.FiniteComplex.FiniteDirectedCycles Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
@@ -25,25 +25,25 @@ theorem link_reachable {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
     (ha : a ∈ interiorSites raw.sites) (hb : b ∈ interiorSites raw.sites)
     (hva : VoronoiAdjacent raw.sites v a) (hvb : VoronoiAdjacent raw.sites v b) :
     (link raw.sites (interiorSites raw.sites) v).Reachable a b := by
-  obtain ⟨p, hp, hpv⟩ := RawGeometry.avoiding_walk raw hall hv ha hb hva.1.symm hvb.1.symm
-  exact reachable_of_avoiding_path (RawGeometry.normalized raw) (interiorSites raw.sites)
+  obtain ⟨p, hp, hpv⟩ := DiskCovering.N19.Lower.Classification.RawGeometry.avoiding_walk raw hall hv ha hb hva.1.symm hvb.1.symm
+  exact reachable_of_avoiding_path (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) (interiorSites raw.sites)
     Finset.Subset.rfl Finset.sdiff_subset hv ha hb hva hvb p hp hpv
 
 theorem restrictedLink_connected {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
     {v : Fin (raw.B + raw.I)} (hv : v ∈ interiorSites raw.sites) :
     (restrictedLink raw.sites (interiorSites raw.sites) v).Connected := by
-  obtain ⟨j, rfl⟩ := RawGeometry.cycleSiteIndex_surjective raw hall v hv
-  have he := rim_endpoints (RawGeometry.normalized raw) (RawGeometry.cycle_edge_rim raw j)
-  let : Nonempty (CentralPatchLink.Neighbor raw.sites (interiorSites raw.sites)
+  obtain ⟨j, rfl⟩ := DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_surjective raw hall v hv
+  have he := rim_endpoints (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) (DiskCovering.N19.Lower.Classification.RawGeometry.cycle_edge_rim raw j)
+  let : Nonempty (Geometry.CentralPatch.CentralPatchLink.Neighbor raw.sites (interiorSites raw.sites)
       (raw.cycleSiteIndex j)) :=
     ⟨⟨raw.cycleSiteIndex (raw.next j), he.2.2, he.2.1⟩⟩
   refine ⟨?_⟩
   intro a b
-  obtain ⟨p⟩ := link_reachable raw hall (RawGeometry.cycleSiteIndex_mem raw j)
+  obtain ⟨p⟩ := link_reachable raw hall (DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_mem raw j)
     a.property.2 b.property.2 a.property.1 b.property.1
-  have hp := link_walk_support (RawGeometry.normalized raw) p a.property
-  exact RootBlock.exists_walk_of_rtc _
-    (RootBlock.walk_lift_rtc _
+  have hp := link_walk_support (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) p a.property
+  exact Combinatorics.RootBlock.exists_walk_of_rtc _
+    (Combinatorics.RootBlock.walk_lift_rtc _
       {i | VoronoiAdjacent raw.sites (raw.cycleSiteIndex j) i ∧
         i ∈ interiorSites raw.sites} p hp)
 
@@ -51,22 +51,22 @@ theorem rim_successor_unique {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw
     (j : Fin raw.k) {y : Fin (raw.B + raw.I)}
     (hy : (raw.cycleSiteIndex j, y) ∈ rim raw.sites (interiorSites raw.sites)) :
     y = raw.cycleSiteIndex (raw.next j) := by
-  let c := RawGeometry.cycle raw
+  let c := DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw
   let Q := interiorSites raw.sites
   let v := raw.cycleSiteIndex j
   let jp := (finRotate raw.k).symm j
   have hjp : finRotate raw.k jp = j := (finRotate raw.k).apply_symm_apply j
-  have he := RawGeometry.cycle_edge_rim raw j
+  have he := DiskCovering.N19.Lower.Classification.RawGeometry.cycle_edge_rim raw j
   have hp : (raw.cycleSiteIndex jp, v) ∈ rim raw.sites Q := by
     change (raw.cycleSiteIndex jp, raw.cycleSiteIndex j) ∈
       rim raw.sites (interiorSites raw.sites)
-    simpa only [RawGeometry.next_eq_rotate raw jp, hjp] using
-      (RawGeometry.cycle_edge_rim raw jp)
-  have ha := rim_endpoints (RawGeometry.normalized raw) he
-  have hb := rim_endpoints (RawGeometry.normalized raw) hp
-  let a : CentralPatchLink.Neighbor raw.sites Q v :=
+    simpa only [DiskCovering.N19.Lower.Classification.RawGeometry.next_eq_rotate raw jp, hjp] using
+      (DiskCovering.N19.Lower.Classification.RawGeometry.cycle_edge_rim raw jp)
+  have ha := rim_endpoints (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) he
+  have hb := rim_endpoints (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) hp
+  let a : Geometry.CentralPatch.CentralPatchLink.Neighbor raw.sites Q v :=
     ⟨raw.cycleSiteIndex (raw.next j), ha.2.2, ha.2.1⟩
-  let b : CentralPatchLink.Neighbor raw.sites Q v :=
+  let b : Geometry.CentralPatch.CentralPatchLink.Neighbor raw.sites Q v :=
     ⟨raw.cycleSiteIndex jp,
       SimpleGraph.Adj.symm (G := siteGraph raw.sites) hb.2.2, hb.1⟩
   have hane : a ≠ b := by
@@ -79,24 +79,24 @@ theorem rim_successor_unique {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw
     rw [← heq]
     exact he
   have hda : (restrictedLink raw.sites Q v).degree a = 1 := by
-    rw [restricted_degree_pairFaces (RawGeometry.normalized raw)]
-    exact pair_card_one_of_rim (RawGeometry.normalized raw) he
+    rw [restricted_degree_pairFaces (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw)]
+    exact pair_card_one_of_rim (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) he
   have hdb : (restrictedLink raw.sites Q v).degree b = 1 := by
-    rw [restricted_degree_pairFaces (RawGeometry.normalized raw), pairFaces_swap]
-    exact pair_card_one_of_rim (RawGeometry.normalized raw) hp
-  have hconn := restrictedLink_connected raw hall (RawGeometry.cycleSiteIndex_mem raw j)
-  obtain ⟨b', hab', hb', hother⟩ := FiniteLinkMaxDegree.endpoint_pair
+    rw [restricted_degree_pairFaces (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw), pairFaces_swap]
+    exact pair_card_one_of_rim (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) hp
+  have hconn := restrictedLink_connected raw hall (DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_mem raw j)
+  obtain ⟨b', hab', hb', hother⟩ := Geometry.FiniteComplex.FiniteLinkMaxDegree.endpoint_pair
     (restrictedLink raw.sites Q v) hconn
-    (restricted_degree_le_two (RawGeometry.normalized raw) Q v) a hda
+    (restricted_degree_le_two (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) Q v) a hda
   have hbb : b = b' := by
     by_contra hne
     have hh := hother b hane.symm hne
     omega
-  have hey := rim_endpoints (RawGeometry.normalized raw) hy
-  let y' : CentralPatchLink.Neighbor raw.sites Q v := ⟨y, hey.2.2, hey.2.1⟩
+  have hey := rim_endpoints (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) hy
+  let y' : Geometry.CentralPatch.CentralPatchLink.Neighbor raw.sites Q v := ⟨y, hey.2.2, hey.2.1⟩
   have hdy : (restrictedLink raw.sites Q v).degree y' = 1 := by
-    rw [restricted_degree_pairFaces (RawGeometry.normalized raw)]
-    exact pair_card_one_of_rim (RawGeometry.normalized raw) hy
+    rw [restricted_degree_pairFaces (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw)]
+    exact pair_card_one_of_rim (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) hy
   by_cases hya : y' = a
   · exact congrArg Subtype.val hya
   have hyb : y' = b' := by
@@ -107,17 +107,17 @@ theorem rim_successor_unique {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw
   exact False.elim (rim_no_reverse hp (by simpa only [hyb'] using hy))
 
 theorem rim_complete {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I) :
-    rim raw.sites (interiorSites raw.sites) = (RawGeometry.cycle raw).edges := by
-  apply Finset.Subset.antisymm ?_ (RawGeometry.cycle raw).edges_subset
+    rim raw.sites (interiorSites raw.sites) = (DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw).edges := by
+  apply Finset.Subset.antisymm ?_ (DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw).edges_subset
   rintro ⟨x, y⟩ hxy
-  have hx := (rim_endpoints (RawGeometry.normalized raw) hxy).1
-  obtain ⟨j, rfl⟩ := RawGeometry.cycleSiteIndex_surjective raw hall x hx
+  have hx := (rim_endpoints (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) hxy).1
+  obtain ⟨j, rfl⟩ := DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_surjective raw hall x hx
   have hy := rim_successor_unique raw hall j hxy
   apply Finset.mem_image.mpr
   refine ⟨j, Finset.mem_univ _, ?_⟩
   change (raw.cycleSiteIndex j, raw.cycleSiteIndex (finRotate raw.k j)) =
     (raw.cycleSiteIndex j, y)
-  rw [← RawGeometry.next_eq_rotate raw j, hy]
+  rw [← DiskCovering.N19.Lower.Classification.RawGeometry.next_eq_rotate raw j, hy]
 
 private theorem step_delta {m : ℕ} (a b u v : Fin m) (hab : a ≠ b) :
     stepCoefficient a b u v =
@@ -138,13 +138,13 @@ private theorem step_delta {m : ℕ} (a b u v : Fin m) (hab : a ≠ b) :
 theorem cycle_coefficient {ρ : ℝ} (raw : RawCircle ρ)
     (u v : Fin (raw.B + raw.I)) :
     raw.cycleCoefficient u v =
-      (if (u, v) ∈ (RawGeometry.cycle raw).edges then (1 : ℤ) else 0) -
-      (if (v, u) ∈ (RawGeometry.cycle raw).edges then (1 : ℤ) else 0) := by
-  let c := RawGeometry.cycle raw
+      (if (u, v) ∈ (DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw).edges then (1 : ℤ) else 0) -
+      (if (v, u) ∈ (DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw).edges then (1 : ℤ) else 0) := by
+  let c := DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw
   have hsum : raw.cycleCoefficient u v =
       ∑ e ∈ c.edges, ((if e = (u, v) then (1 : ℤ) else 0) -
         (if e = (v, u) then (1 : ℤ) else 0)) := by
-    rw [SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
     apply Finset.sum_congr rfl
     intro j hj
     change stepCoefficient (raw.cycleSiteIndex j) (raw.cycleSiteIndex (raw.next j)) u v =
@@ -152,9 +152,9 @@ theorem cycle_coefficient {ρ : ℝ} (raw : RawCircle ρ)
         then (1 : ℤ) else 0) -
       (if (raw.cycleSiteIndex j, raw.cycleSiteIndex (finRotate raw.k j)) = (v, u)
         then (1 : ℤ) else 0)
-    rw [← RawGeometry.next_eq_rotate raw j]
+    rw [← DiskCovering.N19.Lower.Classification.RawGeometry.next_eq_rotate raw j]
     exact step_delta _ _ _ _
-      (rim_endpoints (RawGeometry.normalized raw) (RawGeometry.cycle_edge_rim raw j)).2.2.1
+      (rim_endpoints (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) (DiskCovering.N19.Lower.Classification.RawGeometry.cycle_edge_rim raw j)).2.2.1
   rw [hsum, Finset.sum_sub_distrib]
   simp only [Finset.sum_ite_eq', c]
 
@@ -168,28 +168,28 @@ theorem inner_chain {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
   have hv := congrArg
     (fun s : Finset (Fin (raw.B + raw.I) × Fin (raw.B + raw.I)) => (v, u) ∈ s)
     (rim_complete raw hall)
-  rw [RawGeometry.inner_coefficient, cycle_coefficient]
+  rw [DiskCovering.N19.Lower.Classification.RawGeometry.inner_coefficient, cycle_coefficient]
   simp only [hu, hv]
 
 theorem edgeCount_canonical {ρ : ℝ} (raw : RawCircle ρ)
     {a b : Fin (raw.B + raw.I)} (hab : a ≠ b) :
     edgeCount (innerFaces raw.faces) (canonicalEdge a b) =
       (pairFaces raw.sites (interiorSites raw.sites) a b).card := by
-  rw [RawGeometry.faces_eq raw, FaceTable.innerFaces_image (RawGeometry.interior_iff raw)]
+  rw [DiskCovering.N19.Lower.Classification.RawGeometry.faces_eq raw, DiskCovering.N19.Lower.Classification.FaceTable.innerFaces_image (DiskCovering.N19.Lower.Classification.RawGeometry.interior_iff raw)]
   unfold edgeCount
-  rw [Finset.filter_image, Finset.card_image_of_injective _ FaceTable.triple_injective]
+  rw [Finset.filter_image, Finset.card_image_of_injective _ DiskCovering.N19.Lower.Classification.FaceTable.triple_injective]
   congr 1
   ext f
   simp only [Finset.mem_filter, pairFaces,
-    FaceTable.canonicalEdge_mem_faceEdges (FaceTable.triple_ordered f) hab,
-    FaceTable.triple_vertices]
+    DiskCovering.N19.Lower.Classification.FaceTable.canonicalEdge_mem_faceEdges (DiskCovering.N19.Lower.Classification.FaceTable.triple_ordered f) hab,
+    DiskCovering.N19.Lower.Classification.FaceTable.triple_vertices]
 
 theorem cycleEdge_iff {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
     (a b : Fin (raw.B + raw.I)) :
     canonicalEdge a b ∈ raw.cycleEdges ↔
       (a, b) ∈ rim raw.sites (interiorSites raw.sites) ∨
       (b, a) ∈ rim raw.sites (interiorSites raw.sites) := by
-  have hedges : (RawGeometry.cycle raw).edges =
+  have hedges : (DiskCovering.N19.Lower.Classification.RawGeometry.cycle raw).edges =
       Finset.univ.image (fun j : Fin raw.k =>
         (raw.cycleSiteIndex j, raw.cycleSiteIndex (raw.next j))) := by
     change Finset.univ.image (fun j : Fin raw.k =>
@@ -197,7 +197,7 @@ theorem cycleEdge_iff {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
     apply Finset.image_congr
     intro j _hj
     dsimp only
-    rw [RawGeometry.next_eq_rotate raw j]
+    rw [DiskCovering.N19.Lower.Classification.RawGeometry.next_eq_rotate raw j]
   have hmem (x y : Fin (raw.B + raw.I)) :
       (x, y) ∈ rim raw.sites (interiorSites raw.sites) ↔
         ∃ j : Fin raw.k, raw.cycleSiteIndex j = x ∧
@@ -208,18 +208,18 @@ theorem cycleEdge_iff {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
     rw [h, hedges]
     simp only [Finset.mem_image, Finset.mem_univ, true_and, Prod.mk.injEq]
   rw [hmem a b, hmem b a]
-  simp only [RawCircle.cycleEdges, Finset.mem_image, Finset.mem_univ, true_and,
-    FaceTable.canonicalEdge_eq_iff]
+  simp only [Model.RawCircle.cycleEdges, Finset.mem_image, Finset.mem_univ, true_and,
+    DiskCovering.N19.Lower.Classification.FaceTable.canonicalEdge_eq_iff]
   aesop
 
 theorem inner_boundary_counts {ρ : ℝ} (raw : RawCircle ρ) :
     ∀ e ∈ raw.cycleEdges, edgeCount (innerFaces raw.faces) e = 1 := by
   intro e he
   obtain ⟨j, _hj, rfl⟩ := Finset.mem_image.mp he
-  have hrim := RawGeometry.cycle_edge_rim raw j
+  have hrim := DiskCovering.N19.Lower.Classification.RawGeometry.cycle_edge_rim raw j
   rw [edgeCount_canonical raw
-    (rim_endpoints (RawGeometry.normalized raw) hrim).2.2.1]
-  exact pair_card_one_of_rim (RawGeometry.normalized raw) hrim
+    (rim_endpoints (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) hrim).2.2.1]
+  exact pair_card_one_of_rim (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) hrim
 
 private theorem canonical_lt {m : ℕ} {a b : Fin m} (hab : a ≠ b) :
     (canonicalEdge a b).1 < (canonicalEdge a b).2 := by
@@ -229,7 +229,7 @@ private theorem canonical_lt {m : ℕ} {a b : Fin m} (hab : a ≠ b) :
   · exact lt_of_not_ge h
 
 private theorem face_edge_lt {m : ℕ} {f : Face m} (hf : orderedFace f)
-    {e : Model.Edge m} (he : e ∈ faceEdges f) : e.1 < e.2 := by
+    {e : DiskCovering.N19.Lower.Classification.Model.Edge m} (he : e ∈ faceEdges f) : e.1 < e.2 := by
   simp only [faceEdges, Finset.mem_insert, Finset.mem_singleton] at he
   rcases he with rfl | rfl | rfl
   · exact canonical_lt (ne_of_lt hf.1)
@@ -255,7 +255,7 @@ theorem inner_other_counts {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I
       (e.2, e.1) ∈ rim raw.sites (interiorSites raw.sites)) := by
     intro hrim
     exact he (heq ▸ (cycleEdge_iff raw hall e.1 e.2).mpr hrim)
-  have hcard := pair_card_le_two (RawGeometry.normalized raw)
+  have hcard := pair_card_le_two (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw)
     (interiorSites raw.sites) (ne_of_lt hlt)
   have hne0 : (pairFaces raw.sites (interiorSites raw.sites) e.1 e.2).card ≠ 0 := by
     intro hzero
@@ -263,8 +263,8 @@ theorem inner_other_counts {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I
     rw [← heq, edgeCount_canonical raw (ne_of_lt hlt), hzero]
   have hne1 : (pairFaces raw.sites (interiorSites raw.sites) e.1 e.2).card ≠ 1 := by
     intro hone
-    exact hnot ((pair_card_one_iff_rim (RawGeometry.normalized raw) (ne_of_lt hlt)).mp hone)
+    exact hnot ((pair_card_one_iff_rim (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw) (ne_of_lt hlt)).mp hone)
   omega
 
 end
-end DiskCovering.N19.Classification.InnerTopology
+end DiskCovering.N19.Lower.Classification.InnerTopology

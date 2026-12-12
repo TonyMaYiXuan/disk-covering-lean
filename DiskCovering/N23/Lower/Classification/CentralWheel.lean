@@ -9,10 +9,10 @@ public import DiskCovering.N23.Lower.Classification.Incidence
 and the rim size.  Equality forces every central face to be a wheel face,
 using the proved no-separating-triangle theorem and the actual rim's
 one-face incidence. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation InteriorVoronoiDegree
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -70,14 +70,14 @@ theorem centralRim_face_unique (i : Fin D.centralBoundary.size) (f : D.Face)
     (ha : D.centralBoundary.vertex i ∈ f.val)
     (hb : D.centralBoundary.vertex (finRotate D.centralBoundary.size i) ∈ f.val) :
     f = D.centralBoundary.insideFace i := by
-  have hc := CentralPatchIncidence.pair_card_one_of_rim D.normalizedCover
-    (VoronoiAnnulusLink.cycle_edge_mem D.centralBoundary i)
+  have hc := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pair_card_one_of_rim D.normalizedCover
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.cycle_edge_mem D.centralBoundary i)
   apply Finset.card_le_one.mp hc.le f
-    (CentralPatchIncidence.mem_pairFaces.mpr ⟨hQ, ha, hb⟩)
+    (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr ⟨hQ, ha, hb⟩)
     (D.centralBoundary.insideFace i)
   obtain ⟨_, _, hia, hib, _⟩ := directed_edge_owners D.normalizedCover
     (D.centralBoundary.insideFace i) (D.centralBoundary.inside_edge i)
-  exact CentralPatchIncidence.mem_pairFaces.mpr
+  exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr
     ⟨D.centralBoundary.inside_subset i, hia, hib⟩
 
 /-- This identifies the original inside face, not a replacement triangle
@@ -140,7 +140,7 @@ theorem wheel_insideFace_injective (hz : D.centralDeep.card = 1)
       Prod.ext (congrArg D.centralBoundary.vertex he)
         (congrArg D.centralBoundary.vertex hn)
     rw [hij, hp] at hf
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover _
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover _
       (D.centralBoundary.inside_edge j) hf).elim
   · exact (finRotate D.centralBoundary.size).injective hn
 
@@ -171,4 +171,4 @@ theorem wheel_faces_complete (hz : D.centralDeep.card = 1)
   exact ⟨i, D.wheel_insideFace_vertices hz hm i⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

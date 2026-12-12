@@ -15,13 +15,15 @@ inner-ring edge at a guard.  This proves the mixed annulus transitions
 without assuming a mixed-face cycle or a link ordering.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -42,7 +44,7 @@ theorem BI_other_face (hρ : ρ < radiusMajorant)
       intro v hv
       simp only [e,Finset.mem_insert,Finset.mem_singleton] at hv
       rcases hv with rfl | rfl <;> assumption) (by simp [e,hbu])
-  have hnot : e ∉ D.cycle.boundaryEdges := by
+  have hnot : e ∉ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) := by
     simpa only [e,Finset.pair_comm] using
       (D.inner_edge_not_boundary (u := D.cycle.owner b) hu)
   have hcard := D.edge_face_incidence hρ e he
@@ -115,7 +117,7 @@ theorem active_nonguard_same_inner (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11)
     (c : SimpleCycle D.reducedInnerEdges) (hk45 : c.length = 4 ∨ c.length = 5)
     (hkI : c.length = D.innerCount)
-    (hweight : (∑ j : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex j))
+    (hweight : (∑ j : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex j))
       (D.prepared.center (c.vertex (finRotate c.length j)))) ≠ 0)
     (i : Fin D.activeCount)
     (hnoguard : ∀ j : Fin c.length,(D.cycleSupport c j).guard ≠ D.activeOwnerIndex i) :
@@ -150,7 +152,7 @@ theorem active_guard_inner_pair (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11)
     (c : SimpleCycle D.reducedInnerEdges) (hk45 : c.length = 4 ∨ c.length = 5)
     (hkI : c.length = D.innerCount)
-    (hweight : (∑ j : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex j))
+    (hweight : (∑ j : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex j))
       (D.prepared.center (c.vertex (finRotate c.length j)))) ≠ 0)
     (hcard : (guardOwners (D.supportedCycle c).guard).card = c.length)
     (i : Fin D.activeCount) (j : Fin c.length)
@@ -205,7 +207,7 @@ theorem active_inner_change_iff_guard (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11)
     (c : SimpleCycle D.reducedInnerEdges) (hk45 : c.length = 4 ∨ c.length = 5)
     (hkI : c.length = D.innerCount)
-    (hweight : (∑ j : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex j))
+    (hweight : (∑ j : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex j))
       (D.prepared.center (c.vertex (finRotate c.length j)))) ≠ 0)
     (hcard : (guardOwners (D.supportedCycle c).guard).card = c.length)
     (i : Fin D.activeCount) :
@@ -224,4 +226,4 @@ theorem active_inner_change_iff_guard (hρ : ρ < radiusMajorant)
 
 end ActualBoundaryData
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

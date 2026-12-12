@@ -1,36 +1,38 @@
 module
 
 public import DiskCovering.N24.Lower.B16.PhaseIncidence
-public import DiskCovering.N24.Lower.B16.Paths.NegativeCycles
+public import DiskCovering.N24.Lower.B16.Paths
 public import DiskCovering.N24.Lower.B16.DihedralPhase
 public import DiskCovering.N24.Lower.B16.Profile
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.RoutedFans
-open Profile CompactData
+namespace DiskCovering.N24.Lower.B16.RoutedFans
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B16.Profile Exact.Certificate.CompactStream
 abbrev Triangle := Finset ℕ
 
 inductive Terminal where
-  | stress (i : Fin Stresses.checkedRows.val.size)
+  | stress (i : Fin DiskCovering.N24.Lower.B16.Stresses.checkedRows.val.size)
   | path (i : Fin Paths.Block000.rows.length)
   | phase (i : Fin 5)
 
 def terminal (kind row : ℕ) : Option Terminal :=
   match kind with
-  | 0 => if h : row<Stresses.checkedRows.val.size then some (.stress ⟨row,h⟩) else none
+  | 0 => if h : row<DiskCovering.N24.Lower.B16.Stresses.checkedRows.val.size then some (.stress ⟨row,h⟩) else none
   | 1 => if h : row<Paths.Block000.rows.length then some (.path ⟨row,h⟩) else none
   | 2 => if h : row<5 then some (.phase ⟨row,h⟩) else none
   | _ => none
 
-def slot (es : List (StressPacket.V×StressPacket.V)) (f : Fin 40) :=
+def slot (es : List (DiskCovering.N24.Lower.B16.StressPacket.V×DiskCovering.N24.Lower.B16.StressPacket.V)) (f : Fin 40) :=
   (es.filter (fun e=>e.1.val=40+f.val)).map (fun e=>e.2.val)
-def rodFaces (es : List (StressPacket.V×StressPacket.V)) :=
+def rodFaces (es : List (DiskCovering.N24.Lower.B16.StressPacket.V×DiskCovering.N24.Lower.B16.StressPacket.V)) :=
   ((List.finRange 40).map (slot es)).filter (fun xs=>!xs.isEmpty)
-def Terminal.rods : Terminal → List (StressPacket.V×StressPacket.V)
-  | .stress i => OriginalRodLabels.rodList (Stresses.checkedRows.val.get i)
+def Terminal.rods : Terminal → List (DiskCovering.N24.Lower.B16.StressPacket.V×DiskCovering.N24.Lower.B16.StressPacket.V)
+  | .stress i => DiskCovering.N24.Lower.B16.OriginalRodLabels.rodList (DiskCovering.N24.Lower.B16.Stresses.checkedRows.val.get i)
   | .path i => (Paths.Block000.rows.get i).rods
-  | .phase i => DihedralPhase.rods i
+  | .phase i => DiskCovering.N24.Lower.B16.DihedralPhase.rods i
 
 def Terminal.faces (t : Terminal) := rodFaces t.rods
 
@@ -141,4 +143,4 @@ theorem on_original {N : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover N R)
   obtain ⟨g,hg⟩:=actual _ (h face mem)
   exact ⟨g,fun v hv=>hg _ (List.mem_toFinset.mpr (List.mem_map.mpr ⟨v,hv,rfl⟩))⟩
 
-end DiskCovering.N24.B16.RoutedFans
+end DiskCovering.N24.Lower.B16.RoutedFans

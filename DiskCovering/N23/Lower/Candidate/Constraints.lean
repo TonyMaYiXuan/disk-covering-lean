@@ -9,7 +9,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 /-! The literal 38 critical squared-radius functions from the offline certificate generator.
 This module has no Root or Upper dependency. It is the common target for
 the four-parameter contact chart and the exact multiplier reconstruction. -/
-namespace DiskCovering.N23.Candidate.Constraints
+namespace DiskCovering.N23.Lower.Candidate.Constraints
+open Geometry.Basic (sqNorm vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -46,12 +47,12 @@ def boundary (a b : Point) : ℝ :=
     2*(a.1*b.2-a.2*b.1)*Real.sqrt (D-h*h)/D
 
 def faceValue (p : Fin 23 → Point) (i : Fin 23) : ℝ :=
-  let f := Input.activeFaces[i.val]!
+  let f := DiskCovering.N23.Lower.Candidate.Input.activeFaces[i.val]!
   triangle (p f.1) (p f.2.1) (p f.2.2)
 
 def outerValue (p : Fin 23 → Point) (i : Fin 15) : ℝ :=
-  boundary (p Input.boundaryCenters[i.val]!)
-    (p Input.boundaryCenters[(i.val+1)%15]!)
+  boundary (p DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[i.val]!)
+    (p DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[(i.val+1)%15]!)
 
 def valueAt (p : Fin 23 → Point) (k : Constraint) : ℝ :=
   if h : k.val < 23 then faceValue p ⟨k.val,h⟩
@@ -84,4 +85,4 @@ theorem stationarity (x : Position) (w : Constraint → ℝ)
   simpa [augmented, target, j.isLt, hj] using h ⟨j.val, by omega⟩
 
 end
-end DiskCovering.N23.Candidate.Constraints
+end DiskCovering.N23.Lower.Candidate.Constraints

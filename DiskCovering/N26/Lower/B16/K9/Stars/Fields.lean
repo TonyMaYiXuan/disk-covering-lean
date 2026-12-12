@@ -4,11 +4,14 @@ public import DiskCovering.N26.Lower.B16.K9.Stars.Model
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineStars
+namespace DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length length_nonneg length_vsub_swap sqNorm vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.Uniform Candidate B16Caps.Fans UnitDiskVoronoi B16Ring B16Ring.Metric
-open B16Uniform B16Uniform.Census B15TenCore.PinEnvelope TrialCurrent
-open Exact.IntegerDifferenceClosure
+open DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.N26.Lower.Candidate Caps.Residual.B16Caps.Fans DiskCovering.Geometry.UnitDiskVoronoi Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric
+open Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census B15.K10.Core.Residual.B15TenCore.PinEnvelope DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent
+open DiskCovering.Exact.Root.IntegerDifferenceClosure
 open scoped Classical BigOperators
 noncomputable section
 
@@ -42,21 +45,21 @@ def footprint (e : EdgeIx) := angle T (s.edge e).1 (s.edge e).2
 def offset (θ : Anchor → ℝ) (i : Anchor) := phase θ i-((s.band i).pin.mid:ℝ)
 
 def fields (θ : Anchor → ℝ) (i : X) : ℝ :=
-  if hc : i.val<152 then B16Spatial.values (B16Spatial.position s.packet T θ) ⟨i.val,hc⟩
+  if hc : i.val<152 then Spatial.Residual.B16Spatial.values (Spatial.Residual.B16Spatial.position s.packet T θ) ⟨i.val,hc⟩
   else if hz : i.val<168 then offset s θ ⟨i.val-152,by omega⟩
   else
     let e : EdgeIx := ⟨(i.val-168)/2,by omega⟩
     if (i.val-168)%2=0 then gap s T e else footprint s T e
 
 @[simp] theorem field_x (θ : Anchor → ℝ) (v : Vertex) :
-    fields s T θ (xCoord v)=(B16Spatial.position s.packet T θ v).1 := by
-  simp [fields,xCoord,B16Spatial.values,show 2*v.val<152 by omega]
+    fields s T θ (xCoord v)=(Spatial.Residual.B16Spatial.position s.packet T θ v).1 := by
+  simp [fields,xCoord,Spatial.Residual.B16Spatial.values,show 2*v.val<152 by omega]
 @[simp] theorem field_y (θ : Anchor → ℝ) (v : Vertex) :
-    fields s T θ (yCoord v)=(B16Spatial.position s.packet T θ v).2 := by
+    fields s T θ (yCoord v)=(Spatial.Residual.B16Spatial.position s.packet T θ v).2 := by
   have idx : (⟨(2*v.val+1)/2,by omega⟩ : Vertex)=v := Fin.ext (by
     change (2*v.val+1)/2=v.val
     omega)
-  simp [fields,yCoord,B16Spatial.values,show 2*v.val+1<152 by omega,idx]
+  simp [fields,yCoord,Spatial.Residual.B16Spatial.values,show 2*v.val+1<152 by omega,idx]
 @[simp] theorem field_z (θ : Anchor → ℝ) (i : Anchor) :
     fields s T θ (zCoord i)=offset s θ i := by
   simp [fields,zCoord,show ¬152+i.val<152 by omega,show 152+i.val<168 by omega]
@@ -72,20 +75,20 @@ def fields (θ : Anchor → ℝ) (i : X) : ℝ :=
   simp [fields,aCoord,show ¬169+2*e.val<152 by omega,
     show ¬169+2*e.val<168 by omega,show 169+2*e.val-168=2*e.val+1 by omega,idx]
 @[simp] theorem field_lift (θ : Anchor → ℝ) (i : Fin 152) :
-    fields s T θ (liftCoord i)=B16Spatial.values (B16Spatial.position s.packet T θ) i := by
+    fields s T θ (liftCoord i)=Spatial.Residual.B16Spatial.values (Spatial.Residual.B16Spatial.position s.packet T θ) i := by
   simp [fields,liftCoord,i.isLt]
 
 theorem rowEval {n : ℕ} (r : Row n) (x : Fin n → ℝ) :
     r.value x=(r.terms.map (fun z => (z.2:ℝ)*x z.1)).sum := by
   obtain ⟨l,b⟩ := r
   induction l with
-  | nil => simp [Row.value,Row.coeff]
+  | nil => simp [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.value,DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.coeff]
   | cons t l ih =>
     have step (i : Fin n) : ((⟨t::l,b⟩ : Row n).coeff i:ℝ)=
         (if t.1=i then (t.2:ℝ) else 0)+((⟨l,b⟩ : Row n).coeff i:ℝ) := by
-      simp only [Row.coeff,List.map_cons,List.sum_cons,Int.cast_add]
+      simp only [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.coeff,List.map_cons,List.sum_cons,Int.cast_add]
       split_ifs <;> simp
-    simp only [Row.value,step,add_mul,Finset.sum_add_distrib,ite_mul,zero_mul,Finset.sum_ite_eq,
+    simp only [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.value,step,add_mul,Finset.sum_add_distrib,ite_mul,zero_mul,Finset.sum_ite_eq,
       Finset.mem_univ,ite_true,List.map_cons,List.sum_cons] at ih ⊢
     exact congrArg ((t.2:ℝ)*x t.1+·) ih
 
@@ -97,7 +100,7 @@ theorem field_box (cap : R≤workingUpper) (θ : Anchor → ℝ) (good : GoodBan
     (i : X) : |fields s T θ i|≤1 := by
   unfold fields
   split
-  · exact B16Spatial.component_box s.packet T θ _
+  · exact Spatial.Residual.B16Spatial.component_box s.packet T θ _
   split
   · rename_i hz
     let j : Anchor := ⟨i.val-152,by omega⟩
@@ -128,4 +131,4 @@ theorem field_box (cap : R≤workingUpper) (θ : Anchor → ℝ) (good : GoodBan
     linarith only [hi]
 
 end
-end DiskCovering.N26.Residual.B16NineStars
+end DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars

@@ -10,9 +10,10 @@ public import DiskCovering.N20.Lower.Classification.SupportedCycle.SideRing
 purely III face filling. The mod-two chain and the coherent oriented ring
 are derived from the original cycle, not supplied as extra geometric data. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi FiniteLinkEuler FiniteCycleFilling TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators Classical
 noncomputable section
 
@@ -182,4 +183,4 @@ theorem filling_oriented_boundary :
     exact E.chain_nonzero_iff e
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle

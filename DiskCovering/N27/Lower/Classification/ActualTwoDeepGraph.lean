@@ -1,8 +1,7 @@
 module
 
 public import DiskCovering.Exact.Certificate.TwoDeepGraph
-public import DiskCovering.N27.Lower.Classification.CentralEnumeration
-public import DiskCovering.N27.Lower.Classification.DeepContainment
+public import DiskCovering.N27.Lower.Classification.Bundle01
 public import DiskCovering.N27.Lower.Classification.ShellChordFilling
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
@@ -14,14 +13,15 @@ Both eight- and nine-shell parents use this SAME physical construction.
 The only input fields below are an already constructed original boundary,
 its size, the actual deep count, and one global choice of deep order.
 All adjacency, degrees, faces and noncrossing assertions are proved below. -/
-namespace DiskCovering.N27.Classification
-open UnitDiskVoronoi CentralBarrier CentralPatchIncidence
-open Exact.TwoDeepGraph
+namespace DiskCovering.N27.Lower.Classification
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open Exact.Certificate.TwoDeepGraph
 open scoped Classical BigOperators
 noncomputable section
 
 structure ActualTwoDeepGraph {R : ℝ} (C : ActualCompetitor R) (k : ℕ) where
-  boundary : CentralPatchBoundary.Data C.centers C.block
+  boundary : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.centers C.block
   shell_count : boundary.size = k
   deep_count : C.blockDeep.card = 2
   deepFlip : Bool := false
@@ -41,7 +41,7 @@ theorem shell_mem (a : Fin k) : E.shell a ∈ C.interfaceShell := E.boundary.ver
 
 theorem shell_surjective {v : Fin C.siteCount} (hv : v ∈ C.interfaceShell) :
     ∃ a : Fin k, E.shell a = v := by
-  change v ∈ C.block ∩ CentralBarrier.shellSites C.centers at hv
+  change v ∈ C.block ∩ DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites C.centers at hv
   rw [← E.boundary.vertex_image] at hv
   obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hv
   obtain ⟨a, rfl⟩ := E.shellIndex.surjective j
@@ -51,15 +51,15 @@ theorem shellIndex_rotate (a : Fin k) :
     E.shellIndex (_root_.finRotate k a) =
       _root_.finRotate E.boundary.size (E.shellIndex a) := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   change (_root_.finRotate k a).val = (a.val + 1) % E.boundary.size
-  rw [FiniteDirectedCycles.finRotate_val, E.shell_count]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val, E.shell_count]
 
 theorem shell_adj (a : Fin k) :
     VoronoiAdjacent C.centers (E.shell a) (E.shell (_root_.finRotate k a)) := by
-  have h := CentralBlockLabels.shell_next_mem_neighbors C E.boundary (E.shellIndex a)
-  rw [CentralBlockLabels.mem_blockNeighbors, CentralBlockLabels.site_shell,
-    CentralBlockLabels.site_shell] at h
+  have h := DiskCovering.N27.Lower.Classification.CentralBlockLabels.shell_next_mem_neighbors C E.boundary (E.shellIndex a)
+  rw [DiskCovering.N27.Lower.Classification.CentralBlockLabels.mem_blockNeighbors, DiskCovering.N27.Lower.Classification.CentralBlockLabels.site_shell,
+    DiskCovering.N27.Lower.Classification.CentralBlockLabels.site_shell] at h
   simpa only [shell, E.shellIndex_rotate] using h
 
 def deepEquiv : Fin 2 ≃ ↥C.blockDeep :=
@@ -122,7 +122,7 @@ theorem site_surjective_block {v : Fin C.siteCount} (hv : v∈C.block) :
     exact ⟨deepLabel d,E.site_deep d⟩
 
 theorem site_nonowner (a : Fin (k+2)) : E.site a∉C.owners :=
-  TwoLayerBoundaryCount.mem_interiorSites.mp (C.block_subset_nonowners (E.site_mem_block a))
+  DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (C.block_subset_nonowners (E.site_mem_block a))
 
 theorem deep_nonowner (d : Fin 2) : E.deep d∉C.owners := by
   simpa only [E.site_deep] using E.site_nonowner (deepLabel d)
@@ -140,7 +140,7 @@ theorem deep_neighbor_block (d : Fin 2) {v : Fin C.siteCount}
   C.cutData.deep_neighbors (E.deep d) (Finset.mem_sdiff.mp (E.deep_mem d)).1
     (Finset.mem_sdiff.mp (E.deep_mem d)).2 v hv
 
-def graph : Exact.TwoDeepGraph.Data k where
+def graph : Exact.Certificate.TwoDeepGraph.Data k where
   shell := fun a c => decide (VoronoiAdjacent C.centers (E.shell a) (E.shell c))
   left := fun a => decide (VoronoiAdjacent C.centers (E.deep 0) (E.shell a))
   right := fun a => decide (VoronoiAdjacent C.centers (E.deep 1) (E.shell a))
@@ -166,17 +166,17 @@ theorem graph_adj_iff (a c : Fin (k+2)) :
     · intro d; exact Or.inr ⟨d,rfl⟩
   rcases label_cases a with ⟨a,rfl⟩|⟨a,rfl⟩ <;>
     rcases label_cases c with ⟨c,rfl⟩|⟨c,rfl⟩
-  · simp only [Exact.TwoDeepGraph.Data.adj,site,Fin.addCases_left,graph,decide_eq_true_eq]
-  · fin_cases c <;> simp [Exact.TwoDeepGraph.Data.adj,site,graph,E.shell_deep_adj_iff]
-  · fin_cases a <;> simp [Exact.TwoDeepGraph.Data.adj,site,graph]
+  · simp only [Exact.Certificate.TwoDeepGraph.Data.adj,site,Fin.addCases_left,graph,decide_eq_true_eq]
+  · fin_cases c <;> simp [Exact.Certificate.TwoDeepGraph.Data.adj,site,graph,E.shell_deep_adj_iff]
+  · fin_cases a <;> simp [Exact.Certificate.TwoDeepGraph.Data.adj,site,graph]
   · fin_cases a <;> fin_cases c <;>
-      simp [Exact.TwoDeepGraph.Data.adj,site,graph,adj_self_false,E.deep_adj_iff]
+      simp [Exact.Certificate.TwoDeepGraph.Data.adj,site,graph,adj_self_false,E.deep_adj_iff]
 
 theorem rim_iff (a c : Fin k) :
-    ((E.shell a,E.shell c) ∈ CentralPatchBoundary.rim C.centers C.block ∨
-      (E.shell c,E.shell a) ∈ CentralPatchBoundary.rim C.centers C.block) ↔
+    ((E.shell a,E.shell c) ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block ∨
+      (E.shell c,E.shell a) ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block) ↔
     _root_.finRotate k a = c ∨ _root_.finRotate k c = a := by
-  rw [CentralPatchIncidence.Data.rim_pair_iff_cycle E.boundary]
+  rw [DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.Data.rim_pair_iff_cycle E.boundary]
   constructor
   · rintro ⟨j, h | h⟩
     · obtain ⟨a', rfl⟩ := E.shellIndex.surjective j
@@ -194,10 +194,10 @@ theorem rim_iff (a c : Fin k) :
     · exact ⟨E.shellIndex c, Or.inr ⟨rfl, by simp only [shell, E.shellIndex_rotate]⟩⟩
 
 theorem not_rim_deep (d : Fin 2) (v : Fin C.siteCount) :
-    ¬((E.deep d,v) ∈ CentralPatchBoundary.rim C.centers C.block ∨
-      (v,E.deep d) ∈ CentralPatchBoundary.rim C.centers C.block) := by
+    ¬((E.deep d,v) ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block ∨
+      (v,E.deep d) ∈ DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block) := by
   intro h
-  obtain ⟨j,hj⟩ := (CentralPatchIncidence.Data.rim_pair_iff_cycle E.boundary _ _).mp h
+  obtain ⟨j,hj⟩ := (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.Data.rim_pair_iff_cycle E.boundary _ _).mp h
   have hm : E.deep d ∈ C.interfaceShell := by
     rcases hj with ⟨hd,_⟩ | ⟨_,hd⟩
     · rw [hd]; exact E.boundary.vertex_mem j
@@ -205,36 +205,36 @@ theorem not_rim_deep (d : Fin 2) (v : Fin C.siteCount) :
   exact (Finset.mem_sdiff.mp (E.deep_mem d)).2 (Finset.mem_inter.mp hm).2
 
 theorem shell_common_card (a c : Fin k) :
-    (CentralEnumeration.common C E.site (shellLabel a) (shellLabel c)).card=
+    (DiskCovering.N27.Lower.Classification.CentralEnumeration.common C E.site (shellLabel a) (shellLabel c)).card=
       shellCount E.graph a c := by
-  simp only [CentralEnumeration.common,Finset.card_filter]
+  simp only [DiskCovering.N27.Lower.Classification.CentralEnumeration.common,Finset.card_filter]
   rw [Fin.sum_univ_add]
   simp only [site,shellLabel,Fin.addCases_left,Fin.addCases_right,Fin.sum_univ_two]
   simp [shellCount,thirds,graph,bit,Finset.card_filter,E.shell_deep_adj_iff,Nat.add_assoc,
     -Finset.sum_boole]
 
 theorem left_common_card (a : Fin k) :
-    (CentralEnumeration.common C E.site (deepLabel 0) (shellLabel a)).card=
+    (DiskCovering.N27.Lower.Classification.CentralEnumeration.common C E.site (deepLabel 0) (shellLabel a)).card=
       leftCount E.graph a := by
-  simp only [CentralEnumeration.common,Finset.card_filter]
+  simp only [DiskCovering.N27.Lower.Classification.CentralEnumeration.common,Finset.card_filter]
   rw [Fin.sum_univ_add]
   simp only [site,shellLabel,deepLabel,Fin.addCases_left,Fin.addCases_right,Fin.sum_univ_two]
   simp [leftCount,along,graph,bit,Finset.card_filter,E.shell_deep_adj_iff,
     adj_self_false,and_comm,-Finset.sum_boole]
 
 theorem right_common_card (a : Fin k) :
-    (CentralEnumeration.common C E.site (deepLabel 1) (shellLabel a)).card=
+    (DiskCovering.N27.Lower.Classification.CentralEnumeration.common C E.site (deepLabel 1) (shellLabel a)).card=
       rightCount E.graph a := by
-  simp only [CentralEnumeration.common,Finset.card_filter]
+  simp only [DiskCovering.N27.Lower.Classification.CentralEnumeration.common,Finset.card_filter]
   rw [Fin.sum_univ_add]
   simp only [site,shellLabel,deepLabel,Fin.addCases_left,Fin.addCases_right,Fin.sum_univ_two]
   simp [rightCount,along,graph,bit,Finset.card_filter,E.shell_deep_adj_iff,
     E.deep_adj_iff,adj_self_false,and_comm,-Finset.sum_boole]
 
 theorem joined_common_card :
-    (CentralEnumeration.common C E.site (deepLabel 0) (deepLabel 1)).card=
+    (DiskCovering.N27.Lower.Classification.CentralEnumeration.common C E.site (deepLabel 0) (deepLabel 1)).card=
       joinedCount E.graph := by
-  simp only [CentralEnumeration.common,Finset.card_filter]
+  simp only [DiskCovering.N27.Lower.Classification.CentralEnumeration.common,Finset.card_filter]
   rw [Fin.sum_univ_add]
   simp only [site,deepLabel,Fin.addCases_left,Fin.addCases_right,Fin.sum_univ_two]
   simp [joinedCount,graph,Finset.card_filter,adj_self_false,-Finset.sum_boole]
@@ -258,28 +258,28 @@ theorem graph_incidence (hdeep : deepSites C.centers ⊆ C.block) : IncidenceVal
     have hadj : VoronoiAdjacent C.centers (E.shell a) (E.shell c) := of_decide_eq_true h
     have hne : a≠c := fun h => hadj.1 (congrArg E.shell h)
     rw [← E.shell_common_card]
-    have he := CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
+    have he := DiskCovering.N27.Lower.Classification.CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
       (fun _ hv => E.site_surjective_block hv) hdeep (shellLabel a) (shellLabel c)
       (by simpa only [E.site_shell] using hadj)
     simpa [E.site_shell,E.rim_iff a c,target,rim] using he
   · intro a h
     have hadj : VoronoiAdjacent C.centers (E.deep 0) (E.shell a) := of_decide_eq_true h
     rw [← E.left_common_card]
-    have he := CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
+    have he := DiskCovering.N27.Lower.Classification.CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
       (fun _ hv => E.site_surjective_block hv) hdeep (deepLabel 0) (shellLabel a)
       (by simpa only [E.site_shell,E.site_deep] using hadj)
     simpa only [E.site_shell,E.site_deep,ite_eq_right (E.not_rim_deep 0 _)] using he
   · intro a h
     have hadj : VoronoiAdjacent C.centers (E.deep 1) (E.shell a) := of_decide_eq_true h
     rw [← E.right_common_card]
-    have he := CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
+    have he := DiskCovering.N27.Lower.Classification.CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
       (fun _ hv => E.site_surjective_block hv) hdeep (deepLabel 1) (shellLabel a)
       (by simpa only [E.site_shell,E.site_deep] using hadj)
     simpa only [E.site_shell,E.site_deep,ite_eq_right (E.not_rim_deep 1 _)] using he
   · intro h
     have hadj : VoronoiAdjacent C.centers (E.deep 0) (E.deep 1) := of_decide_eq_true h
     rw [← E.joined_common_card]
-    have he := CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
+    have he := DiskCovering.N27.Lower.Classification.CentralEnumeration.common_card_rim C E.boundary E.site E.site_injective E.site_mem_block
       (fun _ hv => E.site_surjective_block hv) hdeep (deepLabel 0) (deepLabel 1)
       (by simpa only [E.site_deep] using hadj)
     simpa only [E.site_deep,ite_eq_right (E.not_rim_deep 0 _)] using he
@@ -289,19 +289,19 @@ def neighbors (v : Fin C.siteCount) : Finset (Fin (k+2)) :=
 
 theorem deep_neighbors_image (d : Fin 2) :
     (E.neighbors (E.deep d)).image E.site=
-      InteriorVoronoiDegree.neighbors C.centers (E.deep d) := by
+      DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors C.centers (E.deep d) := by
   ext v
   constructor
   · rintro h
     obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp h
-    exact InteriorVoronoiDegree.mem_neighbors.mpr (Finset.mem_filter.mp ha).2
+    exact DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr (Finset.mem_filter.mp ha).2
   · intro hv
-    have hadj := InteriorVoronoiDegree.mem_neighbors.mp hv
+    have hadj := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hv
     obtain ⟨a,rfl⟩ := E.site_surjective_block (E.deep_neighbor_block d hadj)
     exact Finset.mem_image.mpr ⟨a,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hadj⟩,rfl⟩
 
 theorem deep_neighbors_ge_four (d : Fin 2) : 4≤(E.neighbors (E.deep d)).card := by
-  have h := InteriorVoronoiDegree.interior_degree_at_least_four
+  have h := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_degree_at_least_four
     C.prepared.normalizedCover C.prepared.private_points (E.deep d) (E.deep_nonowner d)
   rw [← E.deep_neighbors_image,Finset.card_image_of_injective _ E.site_injective] at h
   exact h
@@ -331,14 +331,14 @@ theorem graph_structural (hdeep : deepSites C.centers ⊆ C.block) : Structural 
   refine ⟨E.graph_incidence hdeep, ?_, ?_, ?_, E.graph_degrees⟩
   · intro a b v w hcross hadj
     apply decide_eq_false
-    exact ShellChordFilling.no_crossing_chord C E.boundary hdeep
+    exact DiskCovering.N27.Lower.Classification.ShellChordFilling.no_crossing_chord C E.boundary hdeep
       _ _ _ _ (cross hcross) (of_decide_eq_true hadj)
   · intro a b v w hcross hadj hsplit
-    exact ShellChordFilling.no_crossing_deep_neighbors C E.boundary hdeep
+    exact DiskCovering.N27.Lower.Classification.ShellChordFilling.no_crossing_deep_neighbors C E.boundary hdeep
       _ _ _ _ (cross hcross) (of_decide_eq_true hadj) (E.deep_mem 0)
       (of_decide_eq_true hsplit.1) (of_decide_eq_true hsplit.2)
   · intro a b v w hcross hadj hsplit
-    exact ShellChordFilling.no_crossing_deep_neighbors C E.boundary hdeep
+    exact DiskCovering.N27.Lower.Classification.ShellChordFilling.no_crossing_deep_neighbors C E.boundary hdeep
       _ _ _ _ (cross hcross) (of_decide_eq_true hadj) (E.deep_mem 1)
       (of_decide_eq_true hsplit.1) (of_decide_eq_true hsplit.2)
 
@@ -349,7 +349,7 @@ theorem no_adjacent_four_four :
   rintro ⟨hj, hl, hr⟩
   have hdegree (d : Fin 2) :
       (E.neighbors (E.deep d)).card =
-        (InteriorVoronoiDegree.neighbors C.centers (E.deep d)).card := by
+        (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors C.centers (E.deep d)).card := by
     rw [← E.deep_neighbors_image, Finset.card_image_of_injective _ E.site_injective]
   have he0 : (E.neighbors (E.deep 0)).card = leftDegree E.graph := by
     simp only [neighbors, Finset.card_filter]
@@ -383,12 +383,12 @@ theorem swap_graph : E.swap.graph=E.graph.swap := by
     rw [E.swap_deep_zero,E.swap_deep_one]
     apply Bool.eq_iff_iff.mpr
     simpa only [decide_eq_true_eq] using E.deep_adj_iff
-  apply Exact.TwoDeepGraph.Data.ext
+  apply Exact.Certificate.TwoDeepGraph.Data.ext
   · rfl
   · funext a
-    simp only [graph,Exact.TwoDeepGraph.Data.swap,E.swap_shell,E.swap_deep_zero]
+    simp only [graph,Exact.Certificate.TwoDeepGraph.Data.swap,E.swap_shell,E.swap_deep_zero]
   · funext a
-    simp only [graph,Exact.TwoDeepGraph.Data.swap,E.swap_shell,E.swap_deep_one]
+    simp only [graph,Exact.Certificate.TwoDeepGraph.Data.swap,E.swap_shell,E.swap_deep_one]
   · exact hjoin
 
 def ordered : ActualTwoDeepGraph C k :=
@@ -420,4 +420,4 @@ def of_counts (C : ActualCompetitor R) (hB : 15 ≤ C.owners.card)
 
 end ActualTwoDeepGraph
 end
-end DiskCovering.N27.Classification
+end DiskCovering.N27.Lower.Classification

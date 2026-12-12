@@ -15,7 +15,10 @@ preserves the number of centers and works for any strict radius ceiling
 R < 1.
 -/
 
-namespace DiskCovering.RadialNormalization
+namespace DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve covers_stable_under_center_moves exists_finite_general_position_perturbation length length_nonneg length_sq length_vsub_triangle sqNorm sqNorm_nonneg sqNorm_scale unitDisk_iff vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open DiskCovering.Geometry.Circle (CircularCap)
 
 open scoped Topology
 
@@ -29,7 +32,7 @@ structure NormalizedCover {n : ℕ} (centers : Fin n → Point) (r : ℝ) : Prop
   radial_wall : ∀ i, sqNorm (centers i) < 1 - r ^ 2
   distinct : Function.Injective centers
   no_three_collinear : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-    PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0
+    Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0
   no_four_cocircular : ∀ i j k l,
     i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l)
@@ -37,7 +40,7 @@ structure NormalizedCover {n : ℕ} (centers : Fin n → Point) (r : ℝ) : Prop
     ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)
 
 theorem core_covers_iff {n : ℕ} (centers : Fin n → Point) (r : ℝ) :
-    RadialCapCore.Covers centers r ↔ covers n centers r := by
+    DiskCovering.Geometry.Radial.RadialCapCore.Covers centers r ↔ covers n centers r := by
   constructor
   · rintro ⟨hr, hc⟩
     refine ⟨hr, ?_⟩
@@ -49,7 +52,7 @@ theorem core_covers_iff {n : ℕ} (centers : Fin n → Point) (r : ℝ) :
     exact hc x ((unitDisk_iff x).mpr hx)
 
 theorem core_cell_iff {n : ℕ} (centers : Fin n → Point) (i : Fin n) (x : Point) :
-    RadialCapCore.Cell centers i x ↔ VoronoiCell centers i x := by
+    DiskCovering.Geometry.Radial.RadialCapCore.Cell centers i x ↔ VoronoiCell centers i x := by
   constructor
   · rintro ⟨hx, hnear⟩
     exact ⟨(unitDisk_iff x).mpr hx, hnear⟩
@@ -66,7 +69,7 @@ theorem radial_cell_contains_cap {n : ℕ}
     (hA : VoronoiCell centers i A) (hC : VoronoiCell centers i C)
     {x : Point} (hx : CircularCap A C x) : VoronoiCell centers i x := by
   apply (core_cell_iff centers i x).mp
-  exact RadialCapCore.radial_cap_cell centers i ρ A C hρ hwall
+  exact DiskCovering.Geometry.Radial.RadialCapCore.radial_cap_cell centers i ρ A C hρ hwall
     hAunit hCunit ((core_cell_iff centers i A).mpr hA)
     ((core_cell_iff centers i C).mpr hC)
     (cell_distance_le hc hA) (cell_distance_le hc hC)
@@ -100,8 +103,8 @@ theorem interior_center_fullDimensional {n : ℕ}
       have hij : centers i ≠ centers j := by
         intro heq
         exact hji (hinj heq).symm
-      have hpos := RadialCapCore.sqDist_pos_of_ne hij
-      simpa [sqDist, vsub, sqNorm, RadialCapCore.sqDist] using hpos
+      have hpos := DiskCovering.Geometry.Radial.RadialCapCore.sqDist_pos_of_ne hij
+      simpa [sqDist, vsub, sqNorm, DiskCovering.Geometry.Radial.RadialCapCore.sqDist] using hpos
   have hsubset : U ⊆ {p : Point | VoronoiCell centers i p} := by
     intro p hp
     refine ⟨(unitDisk_iff p).mpr hp.1.le, ?_⟩
@@ -156,9 +159,9 @@ theorem strict_cover_has_fixed_radial_general_position
       mul_pos (by linarith) (by linarith)
     nlinarith
   obtain ⟨r', hrr', hr'R, hreflectCover, hreflectWall⟩ :=
-    RadialCapCore.finite_reflected_cover centers r R
+    DiskCovering.Geometry.Radial.RadialCapCore.finite_reflected_cover centers r R
       ((core_covers_iff centers r).mpr hc) hrR hRsq
-  let old : Fin n → Point := fun i => RadialCapCore.radialReflect R (centers i)
+  let old : Fin n → Point := fun i => DiskCovering.Geometry.Radial.RadialCapCore.radialReflect R (centers i)
   have holdCover : covers n old r' :=
     (core_covers_iff old r').mp hreflectCover
   have holdWall : ∀ i, sqNorm (old i) ≤ 1 - R ^ 2 := hreflectWall
@@ -220,7 +223,7 @@ theorem strict_cover_has_fixed_radial_general_position
     dsimp [δ]
     exact div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num)
   obtain ⟨moved, hmovedUnit, hmove, hinj, hthree, hfour, hboundary⟩ :=
-    DiskCovering.exists_finite_general_position_perturbation inner hinnerUnit δ hδ
+    DiskCovering.Geometry.Basic.exists_finite_general_position_perturbation inner hinnerUnit δ hδ
   have hmovedCover : covers n moved σ :=
     covers_stable_under_center_moves hinnerCover hδ.le
       (fun i => (hmove i).le) (by linarith)
@@ -229,7 +232,7 @@ theorem strict_cover_has_fixed_radial_general_position
     have htriangle : length (moved i) ≤
         length (inner i) + length (vsub (inner i) (moved i)) := by
       simpa [length, vsub, sqNorm] using
-        DiskCovering.length_vsub_triangle (0, 0) (inner i) (moved i)
+        DiskCovering.Geometry.Basic.length_vsub_triangle (0, 0) (inner i) (moved i)
     have hnewLength : length (moved i) < L := by
       have hinner := hinnerLength i
       dsimp [t] at hinner
@@ -285,4 +288,4 @@ theorem NormalizedCover.cell_interior_nonempty
     (fun j => by nlinarith [h.radial_wall j, sq_nonneg r]) i
 
 end
-end DiskCovering.RadialNormalization
+end DiskCovering.Geometry.Radial.RadialNormalization

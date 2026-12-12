@@ -12,7 +12,7 @@ data, is evaluated by a pure checker, and is connected to the actual
 square-root/arcsine functions by `pointCheck_sound`.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 noncomputable def supportingRadius (a : ℝ) : ℝ :=
   Real.cos (Real.pi * a) -
@@ -107,22 +107,22 @@ instance (p : CapacityPointCertificate) : Decidable (pointArithmetic p) := by
 
 def pointCheck (p : CapacityPointCertificate) : Bool :=
   decide (pointArithmetic p) &&
-  RationalTrig.checkSinTurn (p.a / 2) p.sineLo p.sineHi &&
-  RationalTrig.checkCosTurn (p.a / 2) p.cosineLo p.cosineHi &&
-  RationalTrig.checkSinTurn (p.bound / 2) p.boundSineLo p.boundSineHi
+  Exact.Interval.RationalTrig.checkSinTurn (p.a / 2) p.sineLo p.sineHi &&
+  Exact.Interval.RationalTrig.checkCosTurn (p.a / 2) p.cosineLo p.cosineHi &&
+  Exact.Interval.RationalTrig.checkSinTurn (p.bound / 2) p.boundSineLo p.boundSineHi
 
 theorem pointCheck_sound (p : CapacityPointCertificate)
     (h : pointCheck p = true) :
     (p.radial : ℝ) < supportingRadius p.a ∧ singleCapacity p.a < p.bound := by
   have hp : pointArithmetic p ∧
-      RationalTrig.checkSinTurn (p.a / 2) p.sineLo p.sineHi = true ∧
-      RationalTrig.checkCosTurn (p.a / 2) p.cosineLo p.cosineHi = true ∧
-      RationalTrig.checkSinTurn (p.bound / 2) p.boundSineLo p.boundSineHi = true := by
+      Exact.Interval.RationalTrig.checkSinTurn (p.a / 2) p.sineLo p.sineHi = true ∧
+      Exact.Interval.RationalTrig.checkCosTurn (p.a / 2) p.cosineLo p.cosineHi = true ∧
+      Exact.Interval.RationalTrig.checkSinTurn (p.bound / 2) p.boundSineLo p.boundSineHi = true := by
     simpa only [pointCheck, Bool.and_eq_true_iff, decide_eq_true_eq, and_assoc] using h
   obtain ⟨ha0, ha1, hv, hvwall, hsU, hc0, hc, hf0, hfhalf, hbound⟩ := hp.1
-  have hs := RationalTrig.sinTurnBounds_sound _ _ _ hp.2.1
-  have hcos := RationalTrig.cosTurnBounds_sound _ _ _ hp.2.2.1
-  have hsin := (RationalTrig.sinTurnBounds_sound _ _ _ hp.2.2.2).1
+  have hs := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hp.2.1
+  have hcos := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hp.2.2.1
+  have hsin := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hp.2.2.2).1
   have hea : 2 * Real.pi * ((p.a / 2 : ℚ) : ℝ) = Real.pi * (p.a : ℝ) := by
     push_cast
     ring
@@ -260,4 +260,4 @@ theorem mergedCapacity_zero_lt : mergedCapacity 0 < 48 / 125 := by
   apply (div_lt_iff₀ Real.pi_pos).mpr
   nlinarith
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

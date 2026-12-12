@@ -10,9 +10,9 @@ meta import DiskCovering.N23.Lower.Candidate.ModalMatrices
 /-! The 28 scalar table slots are the elementary symmetric polynomials
 of six entries from {-1,0,1}. The only auxiliary enumeration here is the
 729 possible six-entry sign strings, independently of geometric graphs. -/
-namespace DiskCovering.N23.Candidate.PolarCounts
+namespace DiskCovering.N23.Lower.Candidate.PolarCounts
 open scoped BigOperators
-open ModalScalar
+open DiskCovering.N23.Lower.Candidate.ModalScalar
 
 def sign (s : Fin 3) : ℤ := if s = 0 then -1 else if s = 1 then 0 else 1
 def encode (s : ℤ) : Fin 3 := if s = -1 then 0 else if s = 0 then 1 else 2
@@ -44,10 +44,10 @@ private theorem card_filter_map {α β : Type*} (s : Multiset α) (f : α → β
 
 def pos {I : Type*} [Fintype I] [DecidableEq I]
     (code : I → ℤ) (t : Fin 6 → I) : ℕ :=
-  ((SimplexBernstein.tupleSimplexIndex t).1.val.filter (fun i => code i = 1)).card
+  ((Energy.Simplex.SimplexBernstein.tupleSimplexIndex t).1.val.filter (fun i => code i = 1)).card
 def neg {I : Type*} [Fintype I] [DecidableEq I]
     (code : I → ℤ) (t : Fin 6 → I) : ℕ :=
-  ((SimplexBernstein.tupleSimplexIndex t).1.val.filter (fun i => code i = -1)).card
+  ((Energy.Simplex.SimplexBernstein.tupleSimplexIndex t).1.val.filter (fun i => code i = -1)).card
 
 private theorem counts_encode {I : Type*} [Fintype I] [DecidableEq I]
     (code : I → ℤ) (hcode : ∀ i, code i = -1 ∨ code i = 0 ∨ code i = 1)
@@ -80,7 +80,7 @@ including repeated vertices and zero vertex codes. -/
 theorem polar_eq {I : Type*} [Fintype I] [DecidableEq I]
     (code : I → ℤ) (hcode : ∀ i, code i = -1 ∨ code i = 0 ∨ code i = 1)
     (a : Fin 7 → ℝ) (t : Fin 6 → I) :
-    QuarticSimplex.polar (fun i => (code i : ℝ)) a t =
+    Energy.Simplex.QuarticSimplex.polar (fun i => (code i : ℝ)) a t =
       ∑ k, a k*(elementary (pos code t) (neg code t) k : ℝ) := by
   let q : Fin 6 → Fin 3 := fun j => encode (code (t j))
   have hcounts := counts_encode code hcode t
@@ -93,28 +93,28 @@ theorem polar_eq {I : Type*} [Fintype I] [DecidableEq I]
     simp only [basis, Rat.cast_div, Rat.cast_sum, Rat.cast_prod,
       Rat.cast_intCast, Rat.cast_natCast, he] at h
     simpa only [q,hcounts.1,hcounts.2] using h
-  unfold QuarticSimplex.polar
+  unfold Energy.Simplex.QuarticSimplex.polar
   apply Finset.sum_congr rfl
   intro k _
   rw [show a k/(Nat.choose 6 k.val : ℝ)*
       (∑ s ∈ (Finset.univ : Finset (Fin 6)).powersetCard k.val,
-        QuarticSimplex.monomial (fun i => (code i : ℝ)) s t) =
+        Energy.Simplex.QuarticSimplex.monomial (fun i => (code i : ℝ)) s t) =
       a k*((∑ s ∈ (Finset.univ : Finset (Fin 6)).powersetCard k.val,
         ∏ j ∈ s, (code (t j) : ℝ))/(Nat.choose 6 k.val : ℝ)) by
-      unfold QuarticSimplex.monomial
+      unfold Energy.Simplex.QuarticSimplex.monomial
       ring, hb]
 
 theorem chebyshev_polar_eq {I : Type*} [Fintype I] [DecidableEq I]
     (code : I → ℤ) (hcode : ∀ i, code i = -1 ∨ code i = 0 ∨ code i = 1)
     (c R : ℝ) (t : Fin 6 → I) :
-    Chebyshev.polar (fun i => (code i : ℝ)) c R t =
-      Real.cos c*(∑ k, Chebyshev.cosPower R k*
+    DiskCovering.N23.Lower.Candidate.Chebyshev.polar (fun i => (code i : ℝ)) c R t =
+      Real.cos c*(∑ k, DiskCovering.N23.Lower.Candidate.Chebyshev.cosPower R k*
         (elementary (pos code t) (neg code t) k : ℝ))-
-      Real.sin c*(∑ k, Chebyshev.sinPower R k*
+      Real.sin c*(∑ k, DiskCovering.N23.Lower.Candidate.Chebyshev.sinPower R k*
         (elementary (pos code t) (neg code t) k : ℝ)) := by
-  rw [Chebyshev.polar,polar_eq code hcode]
-  simp only [Chebyshev.coefficient, sub_mul, Finset.sum_sub_distrib,
+  rw [DiskCovering.N23.Lower.Candidate.Chebyshev.polar,polar_eq code hcode]
+  simp only [DiskCovering.N23.Lower.Candidate.Chebyshev.coefficient, sub_mul, Finset.sum_sub_distrib,
     Finset.mul_sum]
   congr 1 <;> apply Finset.sum_congr rfl <;> intro k _ <;> ring
 
-end DiskCovering.N23.Candidate.PolarCounts
+end DiskCovering.N23.Lower.Candidate.PolarCounts

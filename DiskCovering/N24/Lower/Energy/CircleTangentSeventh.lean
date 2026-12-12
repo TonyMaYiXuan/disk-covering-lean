@@ -18,7 +18,7 @@ At X=121/500, the exact scalar condition holds with T=123419/500000.
 This file does not alter any existing finite certificate mode.
 -/
 
-namespace DiskCovering.Energy.CircleTangentSeventh
+namespace DiskCovering.N24.Lower.Energy.CircleTangentSeventh
 
 noncomputable section
 
@@ -27,14 +27,14 @@ def sineUpper (x : ℝ) : ℝ := x-x^3/6+x^5/120-x^7/5040+x^8/40320
 def cosineLower (x : ℝ) : ℝ := 1-x^2/2+x^4/24-x^6/720-x^8/40320
 
 theorem sine_le_upper {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ sineUpper x := by
-  have h := TrigonometricQuartic.seventh_error (Real.pi/2) (-x)
+  have h := DiskCovering.Energy.Analytic.TrigonometricQuartic.seventh_error (Real.pi/2) (-x)
   have ha : Real.cos (Real.pi/2+ -x) = Real.sin x := by
     rw [Real.cos_add]
     simp only [Real.cos_pi_div_two,Real.sin_pi_div_two,Real.sin_neg,
       zero_mul,one_mul,zero_sub,neg_neg]
-  have hp : TrigonometricQuartic.cosineSeventh (Real.pi/2) (-x) =
+  have hp : DiskCovering.Energy.Analytic.TrigonometricQuartic.cosineSeventh (Real.pi/2) (-x) =
       x-x^3/6+x^5/120-x^7/5040 := by
-    simp only [TrigonometricQuartic.cosineSeventh,Real.cos_pi_div_two,
+    simp only [DiskCovering.Energy.Analytic.TrigonometricQuartic.cosineSeventh,Real.cos_pi_div_two,
       Real.sin_pi_div_two,zero_mul,one_mul]
     ring
   rw [ha,hp,abs_neg,abs_of_nonneg hx] at h
@@ -43,8 +43,8 @@ theorem sine_le_upper {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ sineUpper x := b
   linarith
 
 theorem lower_le_cosine {x : ℝ} (hx : 0 ≤ x) : cosineLower x ≤ Real.cos x := by
-  have h := TrigonometricQuartic.seventh_error 0 x
-  simp only [zero_add,TrigonometricQuartic.cosineSeventh,Real.cos_zero,
+  have h := DiskCovering.Energy.Analytic.TrigonometricQuartic.seventh_error 0 x
+  simp only [zero_add,DiskCovering.Energy.Analytic.TrigonometricQuartic.cosineSeventh,Real.cos_zero,
     Real.sin_zero,one_mul,zero_mul,sub_zero,abs_of_nonneg hx] at h
   have hl := (abs_le.mp h).1
   dsimp [cosineLower]
@@ -62,7 +62,7 @@ theorem small_angle_bounds {x X T : ℝ}
   have hXSq : X^2 ≤ (1/4 : ℝ)^2 :=
     (sq_le_sq₀ hX0 (by norm_num : (0 : ℝ) ≤ 1/4)).2 hX
   have hwide : X ≤ (1 : ℝ)*(1-X^2/2) := by nlinarith
-  have hb := CircleTangentBounds.small_angle_bounds hx hxX hX
+  have hb := DiskCovering.N24.Lower.Energy.CircleTangentBounds.small_angle_bounds hx hxX hX
     (by norm_num : (0 : ℝ) < 1) hwide
   have hsinMono : Real.sin x ≤ Real.sin X :=
     Real.sin_le_sin_of_le_of_le_pi_div_two
@@ -80,4 +80,4 @@ theorem small_angle_bounds {x X T : ℝ}
 
 end
 
-end DiskCovering.Energy.CircleTangentSeventh
+end DiskCovering.N24.Lower.Energy.CircleTangentSeventh

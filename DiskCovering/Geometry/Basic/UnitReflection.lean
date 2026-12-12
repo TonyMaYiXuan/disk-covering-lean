@@ -5,7 +5,7 @@ public import DiskCovering.Geometry.Circle.CirclePhaseBall
 
 @[expose] public section
 
-namespace DiskCovering.UnitReflection
+namespace DiskCovering.Geometry.Basic.UnitReflection
 
 /-- Reflection followed by the rotation sending `(1,0)` to the unit vector
 `a`.  Applying it to `a` returns `(1,0)`. -/
@@ -36,14 +36,14 @@ theorem apply_axis (a : Point) (ha : sqNorm a = 1) : apply a a = (1,0) := by
   · simpa [apply, sqNorm, pow_two] using ha
   · dsimp [apply]; ring
 
-theorem point_unit (u : ℝ) : sqNorm (CirclePhaseBall.point u) = 1 := by
-  simp [sqNorm, CirclePhaseBall.point]
+theorem point_unit (u : ℝ) : sqNorm (Circle.CirclePhaseBall.point u) = 1 := by
+  simp [sqNorm, Circle.CirclePhaseBall.point]
 
 theorem phase_formula (h u : ℝ) :
-    apply (CirclePhaseBall.point h) (CirclePhaseBall.point u) =
-      CirclePhaseBall.point (h-u) := by
+    apply (Circle.CirclePhaseBall.point h) (Circle.CirclePhaseBall.point u) =
+      Circle.CirclePhaseBall.point (h-u) := by
   have he : 2*Real.pi*(h-u) = 2*Real.pi*h-2*Real.pi*u := by ring
-  apply Prod.ext <;> dsimp [apply, CirclePhaseBall.point]
+  apply Prod.ext <;> dsimp [apply, Circle.CirclePhaseBall.point]
   · rw [he, Real.cos_sub]
   · rw [he, Real.sin_sub]
 
@@ -72,4 +72,4 @@ theorem covers_apply {n : ℕ} (a : Point) (ha : sqNorm a = 1)
     simpa only [involutive a _ ha] using h'
   · exact forward centers
 
-end DiskCovering.UnitReflection
+end DiskCovering.Geometry.Basic.UnitReflection

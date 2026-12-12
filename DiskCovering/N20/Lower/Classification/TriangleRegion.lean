@@ -9,9 +9,11 @@ The key containment argument uses positive angular contributions and dense
 generic probes. It does not import a Jordan theorem or assume that the
 supplied collection of faces already fills the geometric triangle. -/
 
-namespace DiskCovering.N20.Classification.TriangleRegion
+namespace DiskCovering.N20.Lower.Classification.TriangleRegion
+open Geometry.Basic (InTriangle PreparedCover blend cross vsub)
+open Geometry.Rod (orient orient_sum triangle_of_halfplanes)
 
-open UnitDiskVoronoi SupportedCycle AngularStep DirectionCover IrredundantTriangles
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle SupportedCycle.AngularStep SupportedCycle.DirectionCover DiskCovering.N20.Lower.Classification.IrredundantTriangles
 open scoped BigOperators
 noncomputable section
 
@@ -23,7 +25,7 @@ private theorem orient_translate (a b x : Point) :
 theorem triangleWeight_zero_outside {m : ℕ} {centers : Fin m → Point}
     {a b c : Fin m} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (harea : 0 < orient (centers a) (centers b) (centers c))
-    {x : Point} (hx : GenericProbe.Generic centers x)
+    {x : Point} (hx : SupportedCycle.GenericProbe.Generic centers x)
     (hout : ¬ InTriangle (centers a) (centers b) (centers c) x) :
     triangleWeight (vsub (centers a) x) (vsub (centers b) x)
       (vsub (centers c) x)=0 := by
@@ -78,9 +80,9 @@ variable {N : ℕ} {ρ : ℝ} (C : PreparedCover N ρ)
 theorem sideAngle_zero_outside (S : Finset (ActualFace C.center))
     {a b c : Fin C.m} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (harea : 0 < orient (C.center a) (C.center b) (C.center c))
-    (hboundary : SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
-      SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
-    {x : Point} (hx : GenericProbe.Generic C.center x)
+    (hboundary : DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
+      DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
+    {x : Point} (hx : SupportedCycle.GenericProbe.Generic C.center x)
     (hout : ¬ InTriangle (C.center a) (C.center b) (C.center c) x) :
     sideAngle C S x=0 := by
   have hz := triangleWeight_zero_outside hab hbc hac harea hx hout
@@ -89,7 +91,7 @@ theorem sideAngle_zero_outside (S : Finset (ActualFace C.center))
   · rw [sideAngle,h,triangle_reverse_boundary_angle C.center hab hbc hac,hz,neg_zero]
 
 theorem faceAngle_full_of_region (f : ActualFace C.center) {x : Point}
-    (hx : GenericProbe.Generic C.center x) (hxf : x ∈ faceRegion f) :
+    (hx : SupportedCycle.GenericProbe.Generic C.center x) (hxf : x ∈ faceRegion f) :
     faceAngle f x=2*Real.pi := by
   have h := f.positive_labels
   rw [faceAngle_triangle]
@@ -102,10 +104,10 @@ the actual reduced boundary has angular weight zero. -/
 theorem generic_face_in_triangle (S : Finset (ActualFace C.center))
     {a b c : Fin C.m} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (harea : 0 < orient (C.center a) (C.center b) (C.center c))
-    (hboundary : SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
-      SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
+    (hboundary : DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
+      DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
     {f : ActualFace C.center} (hf : f ∈ S) {x : Point}
-    (hx : GenericProbe.Generic C.center x) (hxf : x ∈ faceRegion f) :
+    (hx : SupportedCycle.GenericProbe.Generic C.center x) (hxf : x ∈ faceRegion f) :
     InTriangle (C.center a) (C.center b) (C.center c) x := by
   by_contra hn
   have hs := Finset.single_le_sum (s := S) (fun g _ => faceAngle_nonneg C g hx) hf
@@ -120,7 +122,7 @@ then the common finite-line avoidance theorem supplies the generic probe. -/
 theorem generic_triangle_probe_in_negative_halfplane
     {a b c p u v : Point} (harea : 0 < orient a b c)
     (hp : InTriangle a b c p) (hneg : orient u v p < 0) :
-    ∃ x : Point,GenericProbe.Generic C.center x ∧
+    ∃ x : Point,SupportedCycle.GenericProbe.Generic C.center x ∧
       InTriangle a b c x ∧ orient u v x < 0 := by
   let q : Point := ((a.1+b.1+c.1)/3,(a.2+b.2+c.2)/3)
   have hqa : orient a b q=orient a b c/3 := by dsimp [q,orient,cross,vsub]; ring
@@ -140,7 +142,7 @@ theorem generic_triangle_probe_in_negative_halfplane
   have hzorient (d e : Point) : orient d e z=(1-ε)*orient d e p+ε*orient d e q := by
     dsimp [z,blend,orient,cross,vsub]
     ring
-  obtain ⟨hpa,hpb,hpc⟩ := hp.halfplanes harea
+  obtain ⟨hpa,hpb,hpc⟩ := (Geometry.Rod.InTriangle.halfplanes (hp := hp)) harea
   have hpositive : 0 < orient a b z ∧ 0 < orient b c z ∧ 0 < orient c a z := by
     refine ⟨?_,?_,?_⟩
     · rw [hzorient,hqa]
@@ -178,7 +180,7 @@ theorem generic_triangle_probe_in_negative_halfplane
   exact ⟨x,hgeneric,triangle_of_halfplanes harea hxU.1.1.1.le hxU.1.1.2.le hxU.1.2.le,hxU.2⟩
 
 theorem faceRegion_halfplane (f : ActualFace C.center) (u v : Point)
-    (hg : ∀ x,GenericProbe.Generic C.center x → x ∈ faceRegion f → 0 ≤ orient u v x) :
+    (hg : ∀ x,SupportedCycle.GenericProbe.Generic C.center x → x ∈ faceRegion f → 0 ≤ orient u v x) :
     ∀ p,p ∈ faceRegion f → 0 ≤ orient u v p := by
   intro p hp
   by_contra hn
@@ -191,13 +193,13 @@ forces the entire selected filling into the closed geometric triangle. -/
 theorem faceRegion_subset_triangle (S : Finset (ActualFace C.center))
     {a b c : Fin C.m} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (harea : 0 < orient (C.center a) (C.center b) (C.center c))
-    (hboundary : SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
-      SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
+    (hboundary : DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
+      DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
     {f : ActualFace C.center} (hf : f ∈ S) {p : Point} (hp : p ∈ faceRegion f) :
     InTriangle (C.center a) (C.center b) (C.center c) p := by
-  have hgeneric (x : Point) (hx : GenericProbe.Generic C.center x)
+  have hgeneric (x : Point) (hx : SupportedCycle.GenericProbe.Generic C.center x)
       (hxf : x ∈ faceRegion f) :=
-    (generic_face_in_triangle C S hab hbc hac harea hboundary hf hx hxf).halfplanes harea
+    (Geometry.Rod.InTriangle.halfplanes (hp := (generic_face_in_triangle C S hab hbc hac harea hboundary hf hx hxf))) harea
   apply triangle_of_halfplanes harea
   · exact faceRegion_halfplane C f (C.center a) (C.center b)
       (fun x hx hxf => (hgeneric x hx hxf).1) p hp
@@ -231,7 +233,7 @@ theorem site_in_closed_empty_triangle {a b c p : Fin C.m}
   have hpa : p ≠ a := fun h => hn (by simp [h])
   have hpb : p ≠ b := fun h => hn (by simp [h])
   have hpc : p ≠ c := fun h => hn (by simp [h])
-  obtain ⟨ha,hb,hc⟩ := hp.halfplanes harea
+  obtain ⟨ha,hb,hc⟩ := (Geometry.Rod.InTriangle.halfplanes (hp := hp)) harea
   have hza : orient (C.center a) (C.center b) (C.center p) ≠ 0 :=
     C.general_position.no_three a b p hab hpb.symm hpa.symm
   have hzb : orient (C.center b) (C.center c) (C.center p) ≠ 0 :=
@@ -249,20 +251,20 @@ into a genuine Voronoi face rather than an abstract triangle record. -/
 theorem exists_actual_face_of_empty_triangle (S : Finset (ActualFace C.center))
     {a b c : Fin C.m} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (harea : 0 < orient (C.center a) (C.center b) (C.center c))
-    (hboundary : SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
-      SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
+    (hboundary : DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(a,b),(b,c),(c,a)} ∨
+      DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S={(b,a),(c,b),(a,c)})
     (hempty : triangleInside C.center a b c=∅) :
     ∃ f : ActualFace C.center,f.val={a,b,c} := by
   classical
   have hS : S.Nonempty := by
     by_contra hn
     have hSzero : S=∅ := Finset.not_nonempty_iff_eq_empty.mp hn
-    have hboundaryZero : SupportedCycle.actualDirectedBoundary S=∅ := by
-      simp [hSzero,SupportedCycle.actualDirectedBoundary,SupportedCycle.actualDirectedEdges]
+    have hboundaryZero : DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S=∅ := by
+      simp [hSzero,DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary,DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedEdges]
     rcases hboundary with h | h
-    · have hm : (a,b) ∈ SupportedCycle.actualDirectedBoundary S := by rw [h]; simp
+    · have hm : (a,b) ∈ DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S := by rw [h]; simp
       simp [hboundaryZero] at hm
-    · have hm : (b,a) ∈ SupportedCycle.actualDirectedBoundary S := by rw [h]; simp
+    · have hm : (b,a) ∈ DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary S := by rw [h]; simp
       simp [hboundaryZero] at hm
   obtain ⟨f,hf⟩ := hS
   have hlabels := f.positive_labels
@@ -287,11 +289,13 @@ theorem exists_actual_face_of_empty_triangle (S : Finset (ActualFace C.center))
   exact ⟨f,Finset.eq_of_subset_of_card_le hsub hcard⟩
 
 end
-end DiskCovering.N20.Classification.TriangleRegion
+end DiskCovering.N20.Lower.Classification.TriangleRegion
 
-namespace DiskCovering.N20.Classification.IrredundantTriangles
+namespace DiskCovering.N20.Lower.Classification.IrredundantTriangles
+open Geometry.Basic (cross vsub)
+open Geometry.Rod (orient)
 
-open UnitDiskVoronoi SupportedCycle TriangleRegion
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.TriangleRegion
 noncomputable section
 
 private theorem adjacent_symm {m : ℕ} {centers : Fin m → Point} {i j : Fin m}
@@ -350,4 +354,4 @@ theorem actual_three_clique_mem_faces {R : ℝ} (D : Data R) (hRU : R ≤ radius
   exact f.property
 
 end
-end DiskCovering.N20.Classification.IrredundantTriangles
+end DiskCovering.N20.Lower.Classification.IrredundantTriangles

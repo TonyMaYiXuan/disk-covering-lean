@@ -11,7 +11,8 @@ The finite image forgets only face-index order.  In particular it determines
 every edge of the intrinsic skeleton, and a nodup sorted face table is
 recovered up to permutation. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 open scoped Classical
 noncomputable section
 
@@ -22,34 +23,34 @@ variable {B I : ℕ} {F G : Type*}
   (t : G → Finset (Fin (B+I))) (ht : ∀ g, (t g).card = 3)
 
 theorem row_eq_iff (f : F) (g : G) :
-    ComplexTable.row s hs f = ComplexTable.row t ht g ↔ s f = t g := by
+    DiskCovering.N12.Lower.Classification.ComplexTable.row s hs f = DiskCovering.N12.Lower.Classification.ComplexTable.row t ht g ↔ s f = t g := by
   constructor
   · intro he
     ext v
-    rw [← ComplexTable.row_contains s hs f v,
-      ← ComplexTable.row_contains t ht g v,he]
+    rw [← DiskCovering.N12.Lower.Classification.ComplexTable.row_contains s hs f v,
+      ← DiskCovering.N12.Lower.Classification.ComplexTable.row_contains t ht g v,he]
   · intro he
-    simp only [ComplexTable.row,ComplexTable.labels,he]
+    simp only [DiskCovering.N12.Lower.Classification.ComplexTable.row,DiskCovering.N12.Lower.Classification.ComplexTable.labels,he]
 
 variable [Fintype F] [Fintype G]
 
-theorem row_mem (f : F) : ComplexTable.row s hs f ∈ ComplexTable.rows s hs := by
+theorem row_mem (f : F) : DiskCovering.N12.Lower.Classification.ComplexTable.row s hs f ∈ DiskCovering.N12.Lower.Classification.ComplexTable.rows s hs := by
   apply List.mem_iff_get.mpr
-  refine ⟨(ComplexTable.slot s hs).symm f,?_⟩
-  rw [ComplexTable.rows_get,Equiv.apply_symm_apply]
+  refine ⟨(DiskCovering.N12.Lower.Classification.ComplexTable.slot s hs).symm f,?_⟩
+  rw [DiskCovering.N12.Lower.Classification.ComplexTable.rows_get,Equiv.apply_symm_apply]
 
 theorem face_image_subset_of_rows_subset
-    (hp : ComplexTable.rows s hs ⊆ ComplexTable.rows t ht) :
+    (hp : DiskCovering.N12.Lower.Classification.ComplexTable.rows s hs ⊆ DiskCovering.N12.Lower.Classification.ComplexTable.rows t ht) :
     Finset.univ.image s ⊆ Finset.univ.image t := by
   intro a ha
   obtain ⟨f,_,rfl⟩ := Finset.mem_image.mp ha
   obtain ⟨k,hk⟩ := List.mem_iff_get.mp (hp (row_mem s hs f))
-  rw [ComplexTable.rows_get] at hk
-  exact Finset.mem_image.mpr ⟨ComplexTable.slot t ht k,Finset.mem_univ _,
+  rw [DiskCovering.N12.Lower.Classification.ComplexTable.rows_get] at hk
+  exact Finset.mem_image.mpr ⟨DiskCovering.N12.Lower.Classification.ComplexTable.slot t ht k,Finset.mem_univ _,
     (row_eq_iff t ht s hs _ _).mp hk⟩
 
 theorem face_image_eq_of_rows_perm
-    (hp : (ComplexTable.rows s hs).Perm (ComplexTable.rows t ht)) :
+    (hp : (DiskCovering.N12.Lower.Classification.ComplexTable.rows s hs).Perm (DiskCovering.N12.Lower.Classification.ComplexTable.rows t ht)) :
     Finset.univ.image s = Finset.univ.image t := by
   apply Finset.Subset.antisymm
   · exact face_image_subset_of_rows_subset s hs t ht hp.subset
@@ -57,23 +58,23 @@ theorem face_image_eq_of_rows_perm
 
 theorem rows_subset_of_face_image_subset
     (he : Finset.univ.image s ⊆ Finset.univ.image t) :
-    ComplexTable.rows s hs ⊆ ComplexTable.rows t ht := by
+    DiskCovering.N12.Lower.Classification.ComplexTable.rows s hs ⊆ DiskCovering.N12.Lower.Classification.ComplexTable.rows t ht := by
   intro a ha
   obtain ⟨k,hk⟩ := List.mem_iff_get.mp ha
-  rw [ComplexTable.rows_get] at hk
-  have hm : s (ComplexTable.slot s hs k) ∈ Finset.univ.image t :=
+  rw [DiskCovering.N12.Lower.Classification.ComplexTable.rows_get] at hk
+  have hm : s (DiskCovering.N12.Lower.Classification.ComplexTable.slot s hs k) ∈ Finset.univ.image t :=
     he (Finset.mem_image.mpr ⟨_,Finset.mem_univ _,rfl⟩)
   obtain ⟨g,_,hg⟩ := Finset.mem_image.mp hm
-  have hr := (row_eq_iff t ht s hs g (ComplexTable.slot s hs k)).mpr hg
+  have hr := (row_eq_iff t ht s hs g (DiskCovering.N12.Lower.Classification.ComplexTable.slot s hs k)).mpr hg
   rw [← hk,← hr]
   exact row_mem t ht g
 
 theorem rows_perm_of_face_image_eq (his : Function.Injective s)
     (hit : Function.Injective t)
     (he : Finset.univ.image s = Finset.univ.image t) :
-    (ComplexTable.rows s hs).Perm (ComplexTable.rows t ht) := by
+    (DiskCovering.N12.Lower.Classification.ComplexTable.rows s hs).Perm (DiskCovering.N12.Lower.Classification.ComplexTable.rows t ht) := by
   apply (List.perm_ext_iff_of_nodup
-    (ComplexTable.rows_nodup s hs his) (ComplexTable.rows_nodup t ht hit)).mpr
+    (DiskCovering.N12.Lower.Classification.ComplexTable.rows_nodup s hs his) (DiskCovering.N12.Lower.Classification.ComplexTable.rows_nodup t ht hit)).mpr
   intro a
   exact ⟨fun ha => rows_subset_of_face_image_subset s hs t ht he.le ha,
     fun ha => rows_subset_of_face_image_subset t ht s hs he.symm.le ha⟩
@@ -81,7 +82,8 @@ theorem rows_perm_of_face_image_eq (his : Function.Injective s)
 end ComplexRecovery
 
 namespace LegalDisk
-variable {B I : ℕ} {fs gs : List Metric.Face}
+open DiskCovering.Geometry.Basic (length)
+variable {B I : ℕ} {fs gs : List DiskCovering.N12.Lower.Energy.Metric.Face}
   (hf : LegalDisk B I fs) (hg : LegalDisk B I gs)
 
 theorem faceSystem_eq_of_row_eq (k : Fin fs.length) (l : Fin gs.length)
@@ -137,9 +139,10 @@ theorem faces_perm_of_faceSystem_image_eq
 
 end LegalDisk
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification
 
-namespace DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Classification.FiniteComplexGlue
+open DiskCovering.N12.Lower.Geometry.FiniteComplexGlue (SiteAdj)
 open scoped Classical
 noncomputable section
 variable {V F G : Type*} [DecidableEq V] [Fintype F] [Fintype G]
@@ -154,10 +157,10 @@ theorem siteAdj_of_face_image_subset
   exact ⟨hne,g,hg.symm ▸ hu,hg.symm ▸ hv⟩
 
 theorem siteGraph_eq_of_face_image_eq
-    (he : Finset.univ.image s = Finset.univ.image t) : siteGraph s = siteGraph t := by
+    (he : Finset.univ.image s = Finset.univ.image t) : DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph s = DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph t := by
   ext u v
   exact ⟨siteAdj_of_face_image_subset s t he.le,
     siteAdj_of_face_image_subset t s he.symm.le⟩
 
 end
-end DiskCovering.FiniteComplexGlue
+end DiskCovering.N12.Lower.Classification.FiniteComplexGlue

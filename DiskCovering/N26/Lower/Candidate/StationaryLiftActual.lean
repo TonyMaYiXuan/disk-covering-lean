@@ -4,7 +4,10 @@ public import DiskCovering.N26.Lower.Candidate.StationaryLiftShares
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.StationaryLift
+open DiskCovering.N26.Root (reflectX reflectY antipode centersAt anchorsAt)
+open Root (coordinates_spec)
+open Geometry.Basic (dot vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -124,4 +127,4 @@ theorem rotation_fixed_stationarity (u : Center → Point) (_ : (u 0).2 = 0) :
     centerVariation Root.coordinates multipliers u = 0 := center_variation_zero u
 
 end
-end DiskCovering.N26.Candidate.StationaryLift
+end DiskCovering.N26.Lower.Candidate.StationaryLift

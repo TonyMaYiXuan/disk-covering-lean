@@ -6,7 +6,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteFaceCount
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -87,7 +89,7 @@ private theorem pair_faces_as_subset_filter {m : ℕ} (centers : Fin m → Point
       voronoiPairFaces centers i j := by
   classical
   ext f
-  simp [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces, Finset.insert_subset_iff]
+  simp [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces, Finset.insert_subset_iff]
 
 /-- The actual number of three-center faces is determined by the actual
 number of sites and boundary-owner edges. -/
@@ -138,8 +140,8 @@ theorem CyclicBoundaryOwnerWalk.actual_face_euler
       exact pair_faces_eq_two_of_no_boundary centers model.centers_injective
         model.centers_in_disk hnoThree hnoFour hnoBoundary hij hadj.2 hnot
   have heuler := voronoi_dual_euler centers model.centers_in_disk hnoFour
-  have hcount := FiniteFaceCount.face_count_from_euler m (voronoiEdges centers)
+  have hcount := Geometry.FiniteComplex.FiniteFaceCount.face_count_from_euler m (voronoiEdges centers)
     (voronoiFaces centers) model.boundaryEdges hedge hface hpair hboundary hinc heuler
   simpa [model.boundaryEdges_card] using hcount
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

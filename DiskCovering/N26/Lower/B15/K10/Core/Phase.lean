@@ -5,9 +5,12 @@ public import DiskCovering.N26.Lower.B15.Priced.Phase
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15TenCore.Phase
-open B15Macro B15Macro.Angles B15RimLast B15RimLast.ChartPath B15Priced
-open FanTopology Exact.IntegerDifferenceClosure
+namespace DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore.Phase
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Macro.Residual.B15Macro Macro.Residual.B15Macro.Angles RimLast.Residual.B15RimLast RimLast.Residual.B15RimLast.ChartPath Priced.Residual.B15Priced
+open DiskCovering.N26.Lower.Residual.FanTopology DiskCovering.Exact.Root.IntegerDifferenceClosure
 open scoped BigOperators
 
 def weight (s : Segment) : Int :=
@@ -15,7 +18,7 @@ def weight (s : Segment) : Int :=
     (if s.last<s.first then scale else 0)
 
 def initial (fs : Faces) (i j : Pin) : List Segment → Int
-  | [] => B15Priced.base i j
+  | [] => Priced.Residual.B15Priced.base i j
   | s::ss => if s.first=i ∧ s.last=j ∧ s.checked 11 fs=true
     then min (weight s) (initial fs i j ss) else initial fs i j ss
 
@@ -29,14 +32,14 @@ def low (m : Array (Array Int)) (i : Pin) : ℚ := (7-∑ j,bound m i j)/15
 def high (m : Array (Array Int)) (i : Pin) : ℚ := (7+∑ j,bound m j i)/15
 
 private theorem fee (s : Segment) : s.fee=(weight s : ℚ)/10^11 := by
-  unfold Segment.fee weight B15Macro.Paths.limit scale
+  unfold RimLast.Residual.B15RimLast.ChartPath.Segment.fee weight Macro.Residual.B15Macro.Paths.limit scale
   by_cases wrap : s.last < s.first <;> simp only [wrap,ite_true,ite_false]
   all_goals split <;> split <;> first | contradiction | omega | norm_num
 
 noncomputable section
-variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces} (T : B15Physical.Chart D fs)
+variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces} (T : DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.Chart D fs)
   (cap : R≤workingUpper) (θ : Pin → ℝ) (geom : PhysicalGaps θ)
-  (pins : ∀ i,chartPin T i=Candidate.unitAt (θ i))
+  (pins : ∀ i,chartPin T i=DiskCovering.N26.Lower.Candidate.unitAt (θ i))
 
 include T cap geom pins in
 private theorem initial_upper (ss : List Segment) (i j : Pin) :
@@ -44,18 +47,18 @@ private theorem initial_upper (ss : List Segment) (i j : Pin) :
   induction ss with
   | nil =>
     have cut := (physical_cut geom i j).1.2
-    have val : ((arc (relative i j)).hi:ℝ)-(if j < i then 1 else 0) ≤ (B15Priced.base i j:ℝ)/10^11 := by
-      have b := (Rat.cast_le (K:=ℝ)).2 (B15Priced.cap15 i j)
+    have val : ((arc (relative i j)).hi:ℝ)-(if j < i then 1 else 0) ≤ (Priced.Residual.B15Priced.base i j:ℝ)/10^11 := by
+      have b := (Rat.cast_le (K:=ℝ)).2 (Priced.Residual.B15Priced.cap15 i j)
       push_cast at b
       simpa only [apply_ite,Rat.cast_one,Rat.cast_zero] using b
     unfold turnBetween at cut
-    change _ ≤ (B15Priced.base i j:ℝ)
+    change _ ≤ (Priced.Residual.B15Priced.base i j:ℝ)
     linarith only [val,cut]
   | cons s ss ih =>
     rw [initial]
     split_ifs with h
     · obtain ⟨ha,hb,ok⟩ := h
-      have v := Segment.upper T s cap 11 ok θ geom pins
+      have v := RimLast.Residual.B15RimLast.ChartPath.Segment.upper T s cap 11 ok θ geom pins
       rw [fee,ha,hb] at v
       rw [Int.cast_min]
       push_cast at v
@@ -90,4 +93,4 @@ theorem center (ss : List Segment) (i : Pin) :
   constructor <;> linarith only [ub,lb]
 
 end
-end DiskCovering.N26.Residual.B15TenCore.Phase
+end DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore.Phase

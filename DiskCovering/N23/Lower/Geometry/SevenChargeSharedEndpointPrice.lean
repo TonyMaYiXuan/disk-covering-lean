@@ -17,14 +17,15 @@ The finite-set consumer keeps four original rim charges, including the
 actual far mate. No angular subdivision or geometric enumeration is
 part of the checker or soundness theorem.
 -/
-namespace DiskCovering.N23.Geometry.SevenChargeSharedEndpointPrice
+namespace DiskCovering.N23.Lower.Geometry.SevenChargeSharedEndpointPrice
+open Root (U gapCap)
 
-open SupportCapacity DiskCovering.Interval RimPatchTurnMajorant
+open Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.RimPatchTurnMajorant
 
 structure Certificate where
-  shared : EarPriceCertificate.Certificate
-  linked : EarPriceCertificate.Certificate
-  ordinary : EarPriceCertificate.Certificate
+  shared : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  linked : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  ordinary : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   normRoot : Bounds
   coefficientRoot : Bounds
   deriving DecidableEq,Repr
@@ -36,7 +37,7 @@ def sincScale : ℚ:=9973/20000
 
 def normSquare (d : Certificate) : ℚ:=d.shared.anchor^2+d.linked.anchor^2
 def phaseScaleBox (d : Certificate) : Bounds:=
-  scaleBounds (mulBounds ScalarTrigInterval.piBounds d.coefficientRoot) sincScale
+  scaleBounds (mulBounds Exact.Interval.ScalarTrigInterval.piBounds d.coefficientRoot) sincScale
 def phaseBox (d : Certificate) : Bounds:=mulBounds (phaseScaleBox d) d.normRoot
 def polyBox (d : Certificate) : Bounds:=
   addBounds (addBounds (phaseBox d)
@@ -47,8 +48,8 @@ def polySlopeBox (d : Certificate) : Bounds:=
     (scaleBounds (nonnegativePowBounds (phaseBox d) 2) (1/2)))
       (scaleBounds (nonnegativePowBounds (phaseBox d) 4) (3/8))
 def lossBox (d : Certificate) : Bounds:=
-  mulBounds (polyBox d) (positiveInvBounds ScalarTrigInterval.piBounds)
-def normDen (d : Certificate) : Bounds:=mulBounds ScalarTrigInterval.piBounds d.normRoot
+  mulBounds (polyBox d) (positiveInvBounds Exact.Interval.ScalarTrigInterval.piBounds)
+def normDen (d : Certificate) : Bounds:=mulBounds Exact.Interval.ScalarTrigInterval.piBounds d.normRoot
 def normPriceBox (d : Certificate) : Bounds:=
   mulBounds (mulBounds (phaseScaleBox d) (polySlopeBox d)) (positiveInvBounds (normDen d))
 def normIntercept (d : Certificate) : ℚ:=
@@ -56,12 +57,12 @@ def normIntercept (d : Certificate) : ℚ:=
 def normLeft (d : Certificate) : ℚ:=(normPriceBox d).lo*d.shared.anchor
 def normRight (d : Certificate) : ℚ:=(normPriceBox d).lo*d.linked.anchor
 
-def arcIntercept (a : EarPriceCertificate.Certificate) : ℚ:=
-  a.value-a.eta*a.phase+(EarPriceCertificate.phaseError a).hi+
-    (EarPriceCertificate.negativeSlope a).hi*a.anchor
-def sharedSlope (d : Certificate) : ℚ:=(EarPriceCertificate.negativeSlope d.shared).lo
-def linkedSlope (d : Certificate) : ℚ:=(EarPriceCertificate.negativeSlope d.linked).lo
-def ordinarySlope (d : Certificate) : ℚ:=(EarPriceCertificate.negativeSlope d.ordinary).lo
+def arcIntercept (a : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ:=
+  a.value-a.eta*a.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError a).hi+
+    (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope a).hi*a.anchor
+def sharedSlope (d : Certificate) : ℚ:=(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.shared).lo
+def linkedSlope (d : Certificate) : ℚ:=(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.linked).lo
+def ordinarySlope (d : Certificate) : ℚ:=(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.ordinary).lo
 def pairConstant (d : Certificate) : ℚ:=
   arcIntercept d.shared/2+1/2+normIntercept d+arcIntercept d.linked
 def totalConstant (d : Certificate) : ℚ:=pairConstant d+3*arcIntercept d.ordinary
@@ -82,12 +83,12 @@ def Facts (d : Certificate) : Prop:=
 instance (d : Certificate) : Decidable (Facts d):=by unfold Facts;infer_instance
 
 def check (d : Certificate) : Bool:=
-  EarPriceCertificate.check d.shared && EarPriceCertificate.check d.linked &&
-    EarPriceCertificate.check d.ordinary && decide (Facts d)
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.shared && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.linked &&
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.ordinary && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    EarPriceCertificate.check d.shared=true ∧ EarPriceCertificate.check d.linked=true ∧
-      EarPriceCertificate.check d.ordinary=true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.shared=true ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.linked=true ∧
+      DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.ordinary=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1,h.1.1.2,h.1.2,of_decide_eq_true h.2⟩
@@ -99,17 +100,17 @@ private theorem normRoot_sound {d : Certificate} (h : check d=true) :
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,hr,_⟩:=check_parts h
   have hp:=pointBounds_contains (normSquare d)
   simp only [normSquare,Rat.cast_add,Rat.cast_pow] at hp
-  exact Interval.sqrt hr hp
+  exact Exact.Interval.sqrt hr hp
 
 private theorem phaseScale_sound {d : Certificate} (h : check d=true) :
     Contains (phaseScaleBox d) phaseScale := by
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,hc,_⟩:=check_parts h
-  have hs:=Interval.sqrt hc (pointBounds_contains (3253/200))
-  have hm:=scaleBounds_contains (mulBounds_contains ScalarTrigInterval.pi_contains hs) sincScale
+  have hs:=Exact.Interval.sqrt hc (pointBounds_contains (3253/200))
+  have hm:=scaleBounds_contains (mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains hs) sincScale
   convert hm using 1
   all_goals first
     | rfl
-    | norm_num only [phaseScale,RadialHalfArc.scale,sincScale,
+    | norm_num only [phaseScale,DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale,sincScale,
     Rat.cast_div,Rat.cast_ofNat]
       ring
 
@@ -118,9 +119,9 @@ private theorem phase_sound {d : Certificate} (h : check d=true) :
   mulBounds_contains (phaseScale_sound h) (normRoot_sound h)
 
 private theorem polynomial_sound {d : Certificate} (h : check d=true) :
-    Contains (polyBox d) (ArcsinFifthLower.poly
+    Contains (polyBox d) (DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly
       (phaseScale*arcNorm d.shared.anchor d.linked.anchor)) ∧
-    Contains (polySlopeBox d) (ArcsinFifthLower.slope
+    Contains (polySlopeBox d) (DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.slope
       (phaseScale*arcNorm d.shared.anchor d.linked.anchor)) := by
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,hp,_⟩:=check_parts h
   have h2:=nonnegativePowBounds_contains hp (phase_sound h) 2
@@ -131,23 +132,23 @@ private theorem polynomial_sound {d : Certificate} (h : check d=true) :
   · have hh:=addBounds_contains
       (addBounds_contains (phase_sound h) (scaleBounds_contains h3 (1/6)))
         (scaleBounds_contains h5 (3/40))
-    convert hh using 1 <;> first | rfl | (norm_num only [ArcsinFifthLower.poly,
+    convert hh using 1 <;> first | rfl | (norm_num only [DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly,
       Rat.cast_div,Rat.cast_one,Rat.cast_ofNat]; ring)
   · have hh:=addBounds_contains
       (addBounds_contains (pointBounds_contains 1) (scaleBounds_contains h2 (1/2)))
         (scaleBounds_contains h4 (3/8))
-    convert hh using 1 <;> first | rfl | (norm_num only [ArcsinFifthLower.slope,
+    convert hh using 1 <;> first | rfl | (norm_num only [DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.slope,
       Rat.cast_div,Rat.cast_one,Rat.cast_ofNat]; ring)
 
 private theorem norm_loss_sound {d : Certificate} (h : check d=true) :
     Contains (lossBox d) (loss d.shared.anchor d.linked.anchor) ∧
       Contains (normPriceBox d) (lossPrice d.shared.anchor d.linked.anchor) := by
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hd,_⟩:=check_parts h
-  have hpi : 0<ScalarTrigInterval.piBounds.lo:=by norm_num [ScalarTrigInterval.piBounds]
-  have hden:=mulBounds_contains ScalarTrigInterval.pi_contains (normRoot_sound h)
+  have hpi : 0<Exact.Interval.ScalarTrigInterval.piBounds.lo:=by norm_num [Exact.Interval.ScalarTrigInterval.piBounds]
+  have hden:=mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (normRoot_sound h)
   constructor
   · have hh:=mulBounds_contains (polynomial_sound h).1
-      (positiveInvBounds_contains hpi ScalarTrigInterval.pi_contains)
+      (positiveInvBounds_contains hpi Exact.Interval.ScalarTrigInterval.pi_contains)
     simpa only [lossBox,loss,div_eq_mul_inv] using! hh
   · have hh:=mulBounds_contains (mulBounds_contains (phaseScale_sound h) (polynomial_sound h).2)
       (positiveInvBounds_contains hd hden)
@@ -171,33 +172,33 @@ private theorem loss_plane {d : Certificate} (h : check d=true)
     Rat.cast_sub,Rat.cast_add,Rat.cast_pow]
   nlinarith only [ht,hs.1.1,hlinear,hconstant]
 
-private theorem normal_line {a : EarPriceCertificate.Certificate}
-    (h : EarPriceCertificate.check a=true) (hk : a.kind=.E) (hη : a.eta=0)
+private theorem normal_line {a : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check a=true) (hk : a.kind=.E) (hη : a.eta=0)
     {x : ℝ} (hx : x∈physicalDomain U) :
     pricedEnvelope .E U 0 x≤(arcIntercept a : ℝ)-
-      ((EarPriceCertificate.negativeSlope a).lo : ℝ)*x := by
-  have hh:=EarPriceCertificate.linear_envelope h hx
+      ((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope a).lo : ℝ)*x := by
+  have hh:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope h hx
   rw [hk,hη] at hh
   simpa only [arcIntercept,hη,zero_mul,sub_zero,Rat.cast_add,Rat.cast_sub,
     Rat.cast_mul,Rat.cast_zero] using hh
 
 theorem shared_capacity_plane {d : Certificate} (h : check d=true)
     {z b : ℝ} (hz : z∈physicalDomain U) (hb : b∈physicalDomain U) :
-    RimPatchTurnGeometry.capacity z b≤
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity z b≤
       (arcIntercept d.shared : ℝ)/2+1/2+(normIntercept d : ℝ)-
         ((sharedSlope d : ℝ)/2+(normLeft d : ℝ))*z-(normRight d : ℝ)*b := by
   obtain ⟨hs,_,_,hks,_,_,hηs,_⟩:=check_parts h
   have hf:=normal_line hs hks hηs hz
   have hl:=loss_plane h hz.1 hb.1
   have hc:=capacity_le_majorant hz hb
-  have he:=R1ClusterCoupledConcavity.F0_eq_profile hz
+  have he:=DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0_eq_profile hz
   change pricedEnvelope .E U 0 z=Real.arcsin (1/(radialT U z-1))/Real.pi at he
   have hhalf : Real.arcsin (1/(radialT U z-1))/(2*Real.pi)=
       pricedEnvelope .E U 0 z/2 := by rw [he];ring
   rw [majorant,hhalf] at hc
-  change RimPatchTurnGeometry.capacity z b≤
+  change DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity z b≤
     (arcIntercept d.shared : ℝ)/2+1/2+(normIntercept d : ℝ)-
-      (((EarPriceCertificate.negativeSlope d.shared).lo : ℝ)/2+(normLeft d : ℝ))*z-
+      (((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.shared).lo : ℝ)/2+(normLeft d : ℝ))*z-
       (normRight d : ℝ)*b
   nlinarith only [hf,hl,hc]
 
@@ -209,7 +210,7 @@ private theorem max_split (v x : ℝ) :
 theorem pair_linear {d : Certificate} (h : check d=true)
     {z v x : ℝ} (hz : z∈physicalDomain U) (hv : v∈physicalDomain U)
     (hx : x∈physicalDomain U) :
-    RimPatchTurnGeometry.capacity z (max v x)+pricedEnvelope .E U 0 x≤
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity z (max v x)+pricedEnvelope .E U 0 x≤
       (pairConstant d : ℝ)-(price : ℝ)*(z+v+x) := by
   obtain ⟨_,hxC,_,_,hkx,_,_,hηx,_,_,_,_,_,_,_,_,hnr,hzP,hxP,hvP,_⟩:=check_parts h
   have hm : max v x∈physicalDomain U:=
@@ -231,7 +232,7 @@ private theorem ordinary_line {d : Certificate} (h : check d=true)
     {x : ℝ} (hx : x∈physicalDomain U) :
     pricedEnvelope .E U 0 x≤(arcIntercept d.ordinary : ℝ)-(price : ℝ)*x := by
   obtain ⟨_,_,hn,_,_,hk,_,_,hη,_,_,_,_,_,_,_,_,_,_,_,hs,_⟩:=check_parts h
-  have hp : (price : ℝ)≤((EarPriceCertificate.negativeSlope d.ordinary).lo : ℝ):=
+  have hp : (price : ℝ)≤((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.ordinary).lo : ℝ):=
     by exact_mod_cast hs
   have hh:=mul_le_mul_of_nonneg_right hp hx.1
   exact (normal_line hn hk hη hx).trans (by linarith only [hh])
@@ -246,7 +247,7 @@ theorem finite_bound {d : Certificate} (h : check d=true)
     (hz : z∈physicalDomain U) (hv : v∈physicalDomain U)
     (ha : ∀ i∈K,a i∈physicalDomain U)
     (hr : 1-8*(gapCap : ℝ)≤z+v+∑ i∈K,a i) :
-    RimPatchTurnGeometry.capacity z (max v (a e))+
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity z (max v (a e))+
       (∑ i∈K,pricedEnvelope .E U 0 (a i))≤(limit : ℝ) := by
   have hp:=pair_linear h hz hv (ha e he)
   have hrest:=Finset.sum_le_sum (s:=K.erase e)
@@ -268,4 +269,4 @@ theorem finite_bound {d : Certificate} (h : check d=true)
   linarith only [hp,hrest,hf,hbudget,hresource]
 
 end
-end DiskCovering.N23.Geometry.SevenChargeSharedEndpointPrice
+end DiskCovering.N23.Lower.Geometry.SevenChargeSharedEndpointPrice

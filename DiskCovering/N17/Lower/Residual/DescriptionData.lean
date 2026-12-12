@@ -8,9 +8,9 @@ public import DiskCovering.N17.Lower.Residual.RowDescriptions
 indices, Boolean tags, zero denominators and trailing words are rejected.
 The mathematical relation to the original rows is checked separately by
 `RowDescriptions.check`; decoding alone proves no geometric statement. -/
-namespace DiskCovering.N17.Residual
+namespace DiskCovering.N17.Lower.Residual
 
-open DiskCovering.Exact.SparseGram CompactData
+open Energy.Graph.Exact.SparseGram Exact.Certificate.CompactData
 
 def readRowDescriptor : Reader RowDescriptor := fun c => do
   let (tag, c) ← readNat c
@@ -47,6 +47,6 @@ def readDescriptions (sourceId : String) : Reader RowDescriptions := fun c => do
   return (⟨sourceId, leRows, eqRows⟩, c)
 
 def decodeDescriptions (sourceId : String) (payload : Payload) : Option RowDescriptions :=
-  CompactData.parse payload (readDescriptions sourceId)
+  Exact.Certificate.CompactData.parse payload (readDescriptions sourceId)
 
-end DiskCovering.N17.Residual
+end DiskCovering.N17.Lower.Residual

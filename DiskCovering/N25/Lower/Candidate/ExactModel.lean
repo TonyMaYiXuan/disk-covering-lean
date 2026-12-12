@@ -15,12 +15,15 @@ those identities to the single real response used by every later inequality.
 No uniqueness or inverse-matrix premise is needed: a balanced test response
 is sufficient for the harmonic-flow lower-bound theorem. -/
 
-namespace DiskCovering.N25.Candidate
+namespace DiskCovering.N25.Lower.Candidate
+open Root (radius radius_sq)
+open Energy.Graph (divergence scalarDivergence weightedForce)
+open Geometry.Basic (dot sqNorm vsmul vsub)
 
 open scoped BigOperators
-open DiskCovering.QuadraticPair
+open Upper.QuadraticPair
 
-abbrev QTwo := QuadraticPair.Data
+abbrev QTwo := Upper.QuadraticPair.Data
 abbrev QPoint := QTwo × QTwo
 
 structure ResponseCertificate where
@@ -41,21 +44,21 @@ def targetQ : QTwo := (1, -2/3)
 def targetOverSixteenQ : QTwo := (1/16, -1/24)
 
 def qDot (p q : QPoint) : QTwo :=
-  QuadraticPair.mul 2 p.1 q.1 + QuadraticPair.mul 2 p.2 q.2
+  Upper.QuadraticPair.mul 2 p.1 q.1 + Upper.QuadraticPair.mul 2 p.2 q.2
 
 def qSub (p q : QPoint) : QPoint := (p.1-q.1, p.2-q.2)
 
 def qScale (a : QTwo) (p : QPoint) : QPoint :=
-  (QuadraticPair.mul 2 a p.1, QuadraticPair.mul 2 a p.2)
+  (Upper.QuadraticPair.mul 2 a p.1, Upper.QuadraticPair.mul 2 a p.2)
 
 def differenceQ (c : ResponseCertificate) (e : Edge) (i : Anchor) : QTwo :=
   responseQ c (edges e).1 i - responseQ c (edges e).2 i
 
 def balanceQ (c : ResponseCertificate) (v : Vertex) (i : Anchor) : QTwo :=
   (∑ e : Edge, if (edges e).1 = v then
-    QuadraticPair.mul 2 (weightQ c e) (differenceQ c e i) else 0) -
+    Upper.QuadraticPair.mul 2 (weightQ c e) (differenceQ c e i) else 0) -
   (∑ e : Edge, if (edges e).2 = v then
-    QuadraticPair.mul 2 (weightQ c e) (differenceQ c e i) else 0)
+    Upper.QuadraticPair.mul 2 (weightQ c e) (differenceQ c e i) else 0)
 
 def contactDivergenceQ (c : ResponseCertificate) (v : Vertex) : QPoint :=
   ((∑ e : Edge, if (edges e).1 = v then
@@ -73,7 +76,7 @@ def contactDivergenceQ (c : ResponseCertificate) (v : Vertex) : QPoint :=
 
 def ResponseIdentities (c : ResponseCertificate) : Prop :=
   c.weights.size = 128 ∧ c.response.size = 73*16 ∧ c.contacts.size = 73*2 ∧
-  (∀ e : Edge, 0 < (QuadraticPair.bounds sqrtTwoBounds (weightQ c e)).lo) ∧
+  (∀ e : Edge, 0 < (Upper.QuadraticPair.bounds sqrtTwoBounds (weightQ c e)).lo) ∧
   (∑ e : Edge, weightQ c e) = rational 1 ∧
   (∀ i j : Anchor, responseQ c (Fin.castAdd 57 i) j =
     if i = j then rational 1 else 0) ∧
@@ -83,9 +86,9 @@ def ResponseIdentities (c : ResponseCertificate) : Prop :=
   (∀ e : Edge, qDot (qSub (contactQ c (edges e).1) (contactQ c (edges e).2))
     (qSub (contactQ c (edges e).1) (contactQ c (edges e).2)) = targetQ) ∧
   (∀ v : Vertex,
-    (∑ i : Anchor, QuadraticPair.mul 2 (responseQ c v i)
+    (∑ i : Anchor, Upper.QuadraticPair.mul 2 (responseQ c v i)
       (contactQ c (Fin.castAdd 57 i)).1) = (contactQ c v).1 ∧
-    (∑ i : Anchor, QuadraticPair.mul 2 (responseQ c v i)
+    (∑ i : Anchor, Upper.QuadraticPair.mul 2 (responseQ c v i)
       (contactQ c (Fin.castAdd 57 i)).2) = (contactQ c v).2) ∧
   (∀ v : Vertex, contactDivergenceQ c v =
     if v.val < 16 then qScale targetOverSixteenQ (contactQ c v) else (0,0))
@@ -101,58 +104,58 @@ theorem responseIdentities_of_check (c : ResponseCertificate)
 
 noncomputable section
 
-def pointValue (p : QPoint) : Point := (QuadraticPair.real p.1, QuadraticPair.real p.2)
-def weight (c : ResponseCertificate) (e : Edge) : ℝ := QuadraticPair.real (weightQ c e)
+def pointValue (p : QPoint) : Point := (Upper.QuadraticPair.real p.1, Upper.QuadraticPair.real p.2)
+def weight (c : ResponseCertificate) (e : Edge) : ℝ := Upper.QuadraticPair.real (weightQ c e)
 def response (c : ResponseCertificate) (v : Vertex) (i : Anchor) : ℝ :=
-  QuadraticPair.real (responseQ c v i)
+  Upper.QuadraticPair.real (responseQ c v i)
 def contact (c : ResponseCertificate) (v : Vertex) : Point := pointValue (contactQ c v)
 def harmonic (c : ResponseCertificate) (θ : Angle) : Vertex → Point :=
-  HarmonicFourier.realization (response c) θ
+  Energy.Harmonic.HarmonicFourier.realization (response c) θ
 
 @[simp] theorem pointValue_qSub (p q : QPoint) :
     pointValue (qSub p q) = vsub (pointValue p) (pointValue q) := by
   apply Prod.ext <;> simp [pointValue, qSub, vsub]
 
 @[simp] theorem pointValue_qScale (a : QTwo) (p : QPoint) :
-    pointValue (qScale a p) = vsmul (QuadraticPair.real a) (pointValue p) := by
+    pointValue (qScale a p) = vsmul (Upper.QuadraticPair.real a) (pointValue p) := by
   apply Prod.ext <;> simp [pointValue, qScale, vsmul]
 
 @[simp] theorem real_qDot (p q : QPoint) :
-    QuadraticPair.real (qDot p q) = dot (pointValue p) (pointValue q) := by
+    Upper.QuadraticPair.real (qDot p q) = dot (pointValue p) (pointValue q) := by
   simp [qDot, pointValue, dot]
 
-@[simp] theorem targetQ_real : QuadraticPair.real targetQ = radius^2 := by
+@[simp] theorem targetQ_real : Upper.QuadraticPair.real targetQ = radius^2 := by
   rw [radius_sq]
-  norm_num [QuadraticPair.real, QuadraticPair.value, targetQ]
+  norm_num [Upper.QuadraticPair.real, Upper.QuadraticPair.value, targetQ]
   ring
 
 @[simp] theorem targetOverSixteenQ_real :
-    QuadraticPair.real targetOverSixteenQ = radius^2 / 16 := by
+    Upper.QuadraticPair.real targetOverSixteenQ = radius^2 / 16 := by
   rw [radius_sq]
-  norm_num [QuadraticPair.real, QuadraticPair.value, targetOverSixteenQ]
+  norm_num [Upper.QuadraticPair.real, Upper.QuadraticPair.value, targetOverSixteenQ]
   ring
 
 theorem response_weight_pos (c : ResponseCertificate) (hc : checkResponse c = true)
     (e : Edge) : 0 < weight c e := by
   have h := (responseIdentities_of_check c hc).2.2.2.1 e
-  exact (Rat.cast_pos.mpr h).trans_le (QuadraticPair.real_bounds (weightQ c e)).1
+  exact (Rat.cast_pos.mpr h).trans_le (Upper.QuadraticPair.real_bounds (weightQ c e)).1
 
 theorem response_weight_sum (c : ResponseCertificate) (hc : checkResponse c = true) :
     ∑ e : Edge, weight c e = 1 := by
   have h := (responseIdentities_of_check c hc).2.2.2.2.1
-  have he := congrArg QuadraticPair.real h
+  have he := congrArg Upper.QuadraticPair.real h
   simpa [weight] using he
 
 theorem response_anchor_row (c : ResponseCertificate) (hc : checkResponse c = true)
     (i j : Anchor) : response c (Fin.castAdd 57 i) j = if i = j then 1 else 0 := by
   have h := (responseIdentities_of_check c hc).2.2.2.2.2.1 i j
-  have he := congrArg QuadraticPair.real h
+  have he := congrArg Upper.QuadraticPair.real h
   by_cases hij : i = j <;> simpa [response, hij] using he
 
 theorem harmonic_anchor (c : ResponseCertificate) (hc : checkResponse c = true)
     (θ : Angle) (i : Anchor) : harmonic c θ (Fin.castAdd 57 i) = circlePoint (θ i) := by
   apply Prod.ext <;>
-    simp [harmonic, HarmonicFourier.realization, HarmonicFourier.point,
+    simp [harmonic, Energy.Harmonic.HarmonicFourier.realization, Energy.Harmonic.HarmonicFourier.point,
       circlePoint, response_anchor_row c hc]
 
 theorem response_balance_row (c : ResponseCertificate) (hc : checkResponse c = true)
@@ -161,7 +164,7 @@ theorem response_balance_row (c : ResponseCertificate) (hc : checkResponse c = t
       (fun e => weight c e * (response c (edges e).1 i - response c (edges e).2 i))
       (Fin.natAdd 16 v) = 0 := by
   have h := (responseIdentities_of_check c hc).2.2.2.2.2.2.1 v i
-  have he := congrArg QuadraticPair.real h
+  have he := congrArg Upper.QuadraticPair.real h
   simpa [balanceQ, differenceQ, weight, response, scalarDivergence, apply_ite] using he
 
 theorem harmonic_balance (c : ResponseCertificate) (hc : checkResponse c = true)
@@ -204,13 +207,13 @@ theorem harmonic_balance (c : ResponseCertificate) (hc : checkResponse c = true)
 theorem contact_unit (c : ResponseCertificate) (hc : checkResponse c = true)
     (i : Anchor) : sqNorm (contact c (Fin.castAdd 57 i)) = 1 := by
   have h := (responseIdentities_of_check c hc).2.2.2.2.2.2.2.1 i
-  have he := congrArg QuadraticPair.real h
+  have he := congrArg Upper.QuadraticPair.real h
   simpa [sqNorm, dot, contact, pow_two] using he
 
 theorem contact_rods (c : ResponseCertificate) (hc : checkResponse c = true)
     (e : Edge) : sqDist (contact c (edges e).1) (contact c (edges e).2) = radius^2 := by
   have h := (responseIdentities_of_check c hc).2.2.2.2.2.2.2.2.1 e
-  have he := congrArg QuadraticPair.real h
+  have he := congrArg Upper.QuadraticPair.real h
   simpa [contact, qSub, sqDist, dot, vsub, pointValue, pow_two] using he
 
 theorem harmonic_reproduces (c : ResponseCertificate) (hc : checkResponse c = true)
@@ -218,16 +221,16 @@ theorem harmonic_reproduces (c : ResponseCertificate) (hc : checkResponse c = tr
     harmonic c θ = contact c := by
   funext v
   have h := (responseIdentities_of_check c hc).2.2.2.2.2.2.2.2.2.1 v
-  have hx := congrArg QuadraticPair.real h.1
-  have hy := congrArg QuadraticPair.real h.2
+  have hx := congrArg Upper.QuadraticPair.real h.1
+  have hy := congrArg Upper.QuadraticPair.real h.2
   have hcos (i : Anchor) : Real.cos (θ i) =
-      QuadraticPair.real (contactQ c (Fin.castAdd 57 i)).1 := congrArg Prod.fst (hθ i)
+      Upper.QuadraticPair.real (contactQ c (Fin.castAdd 57 i)).1 := congrArg Prod.fst (hθ i)
   have hsin (i : Anchor) : Real.sin (θ i) =
-      QuadraticPair.real (contactQ c (Fin.castAdd 57 i)).2 := congrArg Prod.snd (hθ i)
+      Upper.QuadraticPair.real (contactQ c (Fin.castAdd 57 i)).2 := congrArg Prod.snd (hθ i)
   apply Prod.ext
-  · simpa [harmonic, HarmonicFourier.realization, HarmonicFourier.point,
+  · simpa [harmonic, Energy.Harmonic.HarmonicFourier.realization, Energy.Harmonic.HarmonicFourier.point,
       response, contact, pointValue, hcos] using hx
-  · simpa [harmonic, HarmonicFourier.realization, HarmonicFourier.point,
+  · simpa [harmonic, Energy.Harmonic.HarmonicFourier.realization, Energy.Harmonic.HarmonicFourier.point,
       response, contact, pointValue, hsin] using hy
 
 theorem contact_divergence (c : ResponseCertificate) (hc : checkResponse c = true)
@@ -246,4 +249,4 @@ theorem contact_divergence (c : ResponseCertificate) (hc : checkResponse c = tru
       apply_ite] using he
 
 end
-end DiskCovering.N25.Candidate
+end DiskCovering.N25.Lower.Candidate

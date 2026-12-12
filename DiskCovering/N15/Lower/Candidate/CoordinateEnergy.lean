@@ -5,10 +5,11 @@ public import DiskCovering.Geometry.Basic.Plane
 
 @[expose] public section
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
+open Geometry.Basic (sqNorm vsub)
 
 open scoped BigOperators
-open FiniteQuadraticForm
+open Exact.Matrix.FiniteQuadraticForm
 
 def extendD (d : Fin 76 → ℝ) (i : Nat) : ℝ :=
   if hi : i < 76 then d ⟨i,hi⟩ else 0
@@ -223,4 +224,4 @@ theorem stress_matrix_energy (z : Root.Vector) (d : Fin 76 → ℝ) :
   change quad G d = (∑ k : Fin 71,diagonalWeight z k*(rowWork z d k)^2) at hG
   rw [hG,derivative_energy_split]
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

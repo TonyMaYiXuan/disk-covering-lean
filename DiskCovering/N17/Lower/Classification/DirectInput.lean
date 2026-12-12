@@ -13,7 +13,7 @@ Only source bytes are adapted here; semantic checking is in DirectCertificate. -
 
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N17.Classification.DirectCertificate
+namespace DiskCovering.N17.Lower.Classification.DirectCertificate
 
 def actualPrices : List Price := [
   ⟨.f, (0 : ℚ), some (0 : ℚ), none, none, (26562027 / 100000000 : ℚ)⟩,
@@ -1593,4 +1593,4 @@ def actualRows : List Row := [
 def actual : Certificate :=
   ⟨actualPrices, actualScalarCertificates, actualGramCertificates, actualRows⟩
 
-end DiskCovering.N17.Classification.DirectCertificate
+end DiskCovering.N17.Lower.Classification.DirectCertificate

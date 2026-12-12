@@ -12,10 +12,10 @@ exclusions. All cap faces, original star paths and all fifteen boundary
 owners are retained. The final result is a necessary condition on the
 remaining R2 configurations, not an exclusion of the entire R2 family.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi B15ShortEars
-open OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -46,7 +46,7 @@ theorem short_ear_selected_le_one_of_middles_missed
       apply (D.mem_shortEarStarts a).mpr
       refine ⟨P.ear,P.face_outer 0,?_⟩
       change D.outerIndices (P.face 0)=window a
-      simpa only [B15LongCaps.shape,ht,ite_true] using P.face_indices 0
+      simpa only [DiskCovering.N23.Lower.Classification.B15LongCaps.shape,ht,ite_true] using P.face_indices 0
     refine ⟨a,ha,?_⟩
     have hsub : T∩window a⊆{a} := by
       intro o ho
@@ -64,7 +64,7 @@ theorem short_ear_selected_le_one_of_middles_missed
       apply (D.mem_shortEarStarts _).mpr
       refine ⟨P.ear,P.face_outer 0,?_⟩
       change D.outerIndices (P.face 0)=window (advance a 1)
-      simpa only [B15LongCaps.shape,ht,ite_true,ite_eq_right (by decide : (1 : Fin 2)≠0)]
+      simpa only [DiskCovering.N23.Lower.Classification.B15LongCaps.shape,ht,ite_true,ite_eq_right (by decide : (1 : Fin 2)≠0)]
         using P.face_indices 0
     refine ⟨advance a 1,ha,?_⟩
     have hsub : T∩window (advance a 1)⊆{advance a 3} := by
@@ -100,7 +100,7 @@ theorem b15_three_cap_seven_wheel_two_repeat_impossible
     obtain ⟨b,hb,hinter⟩:=P.short_ear_selected_le_one_of_middles_missed hq
       (P.three_cap_middles_missed hB hc hq) G.usedOwners hselected
     have hcard : (window b).card=3 := by
-      rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB b 3 (by omega)]
+      rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB b 3 (by omega)]
     exact b15_seven_wheel_group_good_cap_false D S G hB hd hr (window b) hcard hinter
       (D.short_ear_block_short hB hb).le
 
@@ -183,4 +183,4 @@ theorem b15_fanPositionToOwners_bijective (hB : D.B=15)
     exact ⟨p,Subtype.ext hp⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Exact.BoundaryCycleRelabel
-meta import DiskCovering.N27.Lower.Exact.BoundaryCycleRelabel
+public import DiskCovering.N27.Lower.Exact.Bundle00
+meta import DiskCovering.N27.Lower.Exact.Bundle00
 public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
@@ -12,7 +12,7 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 are used for site labels, boundary edges and angular gaps.  The finite
 identities are uniform for the small cycles used by the actual planar
 classification; they do not contain any incidence or classification input. -/
-namespace DiskCovering.Exact.BoundaryDihedral
+namespace DiskCovering.N27.Lower.Exact.BoundaryDihedral
 
 theorem positive {n : ℕ} (i : Fin n) : 0<n := lt_of_le_of_lt (Nat.zero_le _) i.isLt
 
@@ -59,7 +59,7 @@ def inverseGap {b k : ℕ} (r : Data b k) (i : Fin b) : Fin b :=
   ⟨(if r.ownerReverse then r.ownerBase.val+2*b-2-i.val
     else i.val+b-r.ownerBase.val)%b,Nat.mod_lt _ (positive r.ownerBase)⟩
 
-def frame {b k : ℕ} (r : Data b k) : CyclicAngleTransport.Data b where
+def frame {b k : ℕ} (r : Data b k) : Energy.Graph.Exact.CyclicAngleTransport.Data b where
   reverse := r.ownerReverse
   anchor := anchor r
   gap := gap r
@@ -108,7 +108,7 @@ def toBoundary {b k : ℕ} (hb : b≤17) (hb3 : 3≤b) (hk : k≤17)
   shell := shellEquiv hk r
   edge := edgeEquiv hk r
   frame := frame r
-  frame_valid := CyclicAngleTransport.Data.check_sound (frame_check hb hb3 r)
+  frame_valid := Energy.Graph.Exact.CyclicAngleTransport.Data.check_sound (frame_check hb hb3 r)
   owner_edge := (frame_checks ⟨b,by omega⟩ hb3 r.ownerReverse r.ownerBase).2
   shell_edge := (edge_checks ⟨k,by omega⟩ r.shellReverse r.shellBase).2
 
@@ -172,4 +172,4 @@ theorem cut_edge {b k : ℕ} (hk : k≤17) (rev : Bool) (base : Fin b)
   cut_check ⟨k,by omega⟩ reverse start j
 
 
-end DiskCovering.Exact.BoundaryDihedral
+end DiskCovering.N27.Lower.Exact.BoundaryDihedral

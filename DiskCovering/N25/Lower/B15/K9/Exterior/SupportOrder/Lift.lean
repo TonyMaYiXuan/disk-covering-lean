@@ -4,13 +4,13 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.Separation
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.SupportOrder.Lift
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Lift
 
-open Classification UnitDiskVoronoi CentralPatchBoundary
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 open scoped BigOperators Classical
 noncomputable section
 theorem position_linear {n : ℕ} (a b : Fin n) :
-    Arc.position a b =
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b =
       if a.val ≤ b.val then b.val-a.val else n+b.val-a.val := by
   have ha := a.isLt
   have hb := b.isLt
@@ -18,22 +18,22 @@ theorem position_linear {n : ℕ} (a b : Fin n) :
   · rw [ite_eq_left hab]
     have he : b.val+n-a.val = n+(b.val-a.val) := by omega
     have hsmall : b.val-a.val < n := by omega
-    simp only [Arc.position,he,Nat.add_mod,Nat.mod_self,zero_add,
+    simp only [DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position,he,Nat.add_mod,Nat.mod_self,zero_add,
       Nat.mod_eq_of_lt hsmall]
   · rw [ite_eq_right hab]
     have hsmall : b.val+n-a.val < n := by omega
-    rw [Arc.position,Nat.mod_eq_of_lt hsmall]
+    rw [DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position,Nat.mod_eq_of_lt hsmall]
     omega
 
 @[simp] theorem position_self {n : ℕ} (a : Fin n) :
-    Arc.position a a = 0 := by
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a a = 0 := by
   simp only [position_linear,le_refl,ite_true,Nat.sub_self]
 
-theorem position_lt {n : ℕ} (a b : Fin n) : Arc.position a b < n :=
+theorem position_lt {n : ℕ} (a b : Fin n) : DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b < n :=
   Nat.mod_lt _ (by have := a.isLt; omega)
 
 theorem position_zero_iff {n : ℕ} (a b : Fin n) :
-    Arc.position a b = 0 ↔ a = b := by
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b = 0 ↔ a = b := by
   have ha := a.isLt
   have hb := b.isLt
   constructor
@@ -46,10 +46,10 @@ theorem position_zero_iff {n : ℕ} (a b : Fin n) :
 
 /-- Rotation of all owner coordinates is one common operation. -/
 theorem position_relative {n : ℕ} (base a b : Fin n) :
-    Arc.position a b =
-      if Arc.position base a ≤ Arc.position base b then
-        Arc.position base b-Arc.position base a
-      else n+Arc.position base b-Arc.position base a := by
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b =
+      if DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a ≤ DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base b then
+        DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base b-DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a
+      else n+DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base b-DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a := by
   have hbase := base.isLt
   have ha := a.isLt
   have hb := b.isLt
@@ -57,11 +57,11 @@ theorem position_relative {n : ℕ} (base a b : Fin n) :
   split_ifs <;> omega
 
 theorem relative_outside {m : ℕ} (base a b v : Fin m)
-    (_ha : 0 < Arc.position base a)
-    (hab : Arc.position base a ≤ Arc.position base b)
-    (hv : Arc.position base v < Arc.position base a ∨
-      Arc.position base b < Arc.position base v) :
-    Arc.position a b < Arc.position a v := by
+    (_ha : 0 < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a)
+    (hab : DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a ≤ DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base b)
+    (hv : DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base v < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a ∨
+      DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base b < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base v) :
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a v := by
   rw [position_relative base a b,ite_eq_left hab,position_relative base a v]
   have hb := position_lt base b
   rcases hv with hv | hv
@@ -71,15 +71,15 @@ theorem relative_outside {m : ℕ} (base a b v : Fin m)
     omega
 
 theorem relative_base_outside {m : ℕ} (base a b : Fin m)
-    (ha : 0 < Arc.position base a)
-    (hab : Arc.position base a ≤ Arc.position base b) :
-    Arc.position a b < Arc.position a base :=
+    (ha : 0 < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a)
+    (hab : DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base a ≤ DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position base b) :
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a base :=
   relative_outside base a b base ha hab (Or.inl (by simpa only [position_self] using ha))
 
 variable {n m : ℕ} [NeZero n]
 
 def coordinate (s : Fin n → Fin m) (i : Fin n) : ℕ :=
-  Arc.position (s 0) (s i)
+  DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s 0) (s i)
 
 @[simp] theorem coordinate_zero (s : Fin n → Fin m) : coordinate s 0 = 0 :=
   position_self (s 0)
@@ -94,15 +94,15 @@ theorem coordinate_eq_zero (s : Fin n → Fin m) (i : Fin n) :
 
 theorem linear_shell_cut (a v b : Fin n)
     (ha : 0 < a.val) (hav : a.val < v.val) (hvb : v.val < b.val) :
-    Arc.position a v < Arc.position a b ∧
-      ¬Arc.position a 0 < Arc.position a b ∧
-      Arc.position b 0 < Arc.position b a ∧
-      ¬Arc.position b v < Arc.position b a := by
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a v < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b ∧
+      ¬DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a 0 < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b ∧
+      DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b 0 < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b a ∧
+      ¬DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b v < DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b a := by
   have haN := a.isLt
   have hvN := v.isLt
   have hbN := b.isLt
   have hzero (i : Fin n) (hi : 0 < i.val) :
-      Arc.position i 0 = n-i.val := by
+      DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position i 0 = n-i.val := by
     rw [position_linear]
     change (if i.val ≤ 0 then 0-i.val else n+0-i.val)=_
     rw [ite_eq_right (by omega : ¬i.val ≤ 0)]
@@ -214,7 +214,7 @@ theorem exists_run_order (s : Fin n → Fin m) (H : SupportSeparation s)
     rcases hmid with hmid | hmid <;> rcases hglobal with hglobal | hglobal <;> omega
 
 def orientedCoordinate (s : Fin n → Fin m) (reverse : Bool) (i : Fin n) : ℕ :=
-  if reverse then Arc.position (s i) (s 0) else coordinate s i
+  if reverse then DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s 0) else coordinate s i
 
 theorem oriented_lt (s : Fin n → Fin m) (reverse : Bool) (i : Fin n) :
     orientedCoordinate s reverse i < m := by
@@ -231,7 +231,7 @@ theorem oriented_zero_of_coordinate_zero (s : Fin n → Fin m) (reverse : Bool)
 theorem oriented_reverse_nonzero (s : Fin n → Fin m) (i : Fin n)
     (hi : coordinate s i ≠ 0) :
     orientedCoordinate s true i = m-coordinate s i := by
-  change Arc.position (s i) (s 0) = _
+  change DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s 0) = _
   rw [position_relative (s 0) (s i) (s 0),position_self,ite_eq_right (by
     change ¬coordinate s i ≤ 0
     omega)]
@@ -337,13 +337,13 @@ theorem exists_cyclic_lift (s : Fin n → Fin m) (H : SupportSeparation s)
 
 /-- Reflection is applied once to both endpoints of every directed gap. -/
 def orientedPosition (s : Fin n → Fin m) (reverse : Bool) (i j : Fin n) : ℕ :=
-  if reverse then Arc.position (s j) (s i) else Arc.position (s i) (s j)
+  if reverse then DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s j) (s i) else DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s j)
 
 theorem position_reflected {m : ℕ} (base a b : Fin m) :
-    Arc.position b a =
-      if Arc.position a base ≤ Arc.position b base then
-        Arc.position b base-Arc.position a base
-      else m+Arc.position b base-Arc.position a base := by
+    DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b a =
+      if DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a base ≤ DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b base then
+        DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b base-DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a base
+      else m+DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position b base-DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a base := by
   have hbase := base.isLt
   have ha := a.isLt
   have hb := b.isLt
@@ -457,7 +457,7 @@ theorem increment_lt_period (hnonconstant : ∃ j, s j ≠ s 0) (i : Fin n) :
 theorem successor_residue (i : Fin n) :
     L.value i.succ % m = orientedCoordinate s L.reverse (finRotate n i) := by
   have hn := i.isLt
-  have hnxt := FiniteDirectedCycles.finRotate_val i
+  have hnxt := DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i
   by_cases hi : i.val+1 < n
   · have he : i.succ = (finRotate n i).castSucc := by
       apply Fin.ext
@@ -474,16 +474,16 @@ theorem successor_residue (i : Fin n) :
 
 /-- Exact increment identity, including the last-to-first shell edge. -/
 theorem increment_position (hnonconstant : ∃ j, s j ≠ s 0) (i : Fin n) :
-    (if L.reverse then Arc.position (s (finRotate n i)) (s i)
-      else Arc.position (s i) (s (finRotate n i))) = L.increment i := by
+    (if L.reverse then DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s (finRotate n i)) (s i)
+      else DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s (finRotate n i))) = L.increment i := by
   have h := oriented_pair_formula s L.reverse i (finRotate n i)
   rw [←L.residue i,←L.successor_residue i] at h
   exact h.trans (modular_increment (L.step_monotone i) (L.value_le_period i.succ)
     (L.increment_lt_period hnonconstant i))
 
 theorem increment_eq_position (hnonconstant : ∃ j, s j ≠ s 0) (i : Fin n) :
-    L.increment i = if L.reverse then Arc.position (s (finRotate n i)) (s i)
-      else Arc.position (s i) (s (finRotate n i)) :=
+    L.increment i = if L.reverse then DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s (finRotate n i)) (s i)
+      else DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s (finRotate n i)) :=
   (L.increment_position hnonconstant i).symm
 
 /-- Every original support lies on the complementary CLOSED arc of a
@@ -506,8 +506,8 @@ theorem oriented_complement_bounds (i j : Fin n) :
   exact ⟨hleft.le.trans hb.1,hright.le.trans hb.2⟩
 
 theorem complement_arc_bound (i j : Fin n) :
-    (if L.reverse then Arc.position (s i) (s j)
-      else Arc.position (s (finRotate n i)) (s j)) ≤ m-L.increment i := by
+    (if L.reverse then DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s j)
+      else DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s (finRotate n i)) (s j)) ≤ m-L.increment i := by
   have h := L.oriented_complement_bounds i j
   cases hr : L.reverse
   · simpa only [orientedPosition,hr,Bool.false_eq_true,ite_false] using h.1
@@ -539,4 +539,4 @@ theorem actual_lift [NeZero D.size] : Nonempty (CyclicLift (C.centralSupporter D
   exists_cyclic_lift _ (actual_support_separation C D) (nonconstant C D)
 
 end
-end DiskCovering.N25.B15.NineExterior.SupportOrder.Lift
+end DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior.Lift

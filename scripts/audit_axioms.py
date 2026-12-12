@@ -92,11 +92,9 @@ def main(argv=None):
         if args.cases:
             base_env = dict(os.environ)
             base_env.pop("DISK_COVERING_AUDIT_CASE", None)
-            for case in list(dict.fromkeys(args.cases)):
-                rc = audit_extra_case(case, command, checker, work, base_env)
-                if rc:
-                    return rc
-            return 0
+            failed = [case for case in dict.fromkeys(args.cases)
+                      if audit_extra_case(case, command, checker, work, base_env)]
+            return report_failures(failed)
 
         cases = sorted(verified_cases(ROOT / "DiskCovering" / "Results.lean"))
         if not cases:
@@ -109,6 +107,7 @@ def main(argv=None):
                             encoding="utf-8")
         env = dict(os.environ, DISK_COVERING_AUDIT_SNAPSHOT=str(snapshot))
         env.pop("DISK_COVERING_AUDIT_CASE", None)
+        failed = []
         for case in cases:
             print(f"Auditing private proof closure N{case}", flush=True)
             result = subprocess.run(
@@ -116,7 +115,9 @@ def main(argv=None):
                 env=dict(env, DISK_COVERING_AUDIT_CASE=str(case)),
             )
             if result.returncode:
-                return result.returncode if result.returncode > 0 else 128 - result.returncode
+                failed.append(case)
+        if failed:  # the combined audit needs every private closure, so report them all and stop
+            return report_failures(failed)
         print("Auditing the combined public interface", flush=True)
         # A static import initializes the public environment and its exported axiom summaries.
         source = checker.read_text(encoding="utf-8")
@@ -128,11 +129,16 @@ def main(argv=None):
         result = subprocess.run([*command, "-R", str(work), str(public_checker)], cwd=ROOT, env=env)
         if result.returncode:
             return result.returncode if result.returncode > 0 else 128 - result.returncode
-        for extra in extra_cases:
-            rc = audit_extra_case(extra, command, checker, work, env)
-            if rc:
-                return rc
-        return 0
+        failed = [extra for extra in extra_cases if audit_extra_case(extra, command, checker, work, env)]
+        return report_failures(failed)
+
+
+def report_failures(failed):
+    """Every selected case is audited even after a failure; list the failures once at the end."""
+    if failed:
+        print("Axiom audit failed for " + ", ".join(f"N{n}" for n in failed), file=sys.stderr, flush=True)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

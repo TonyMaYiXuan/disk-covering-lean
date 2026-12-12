@@ -8,12 +8,12 @@ public import DiskCovering.N27.Lower.Classification.ActualOuterArc
 by its one shell vertex and the closed owner arc. This is the local input
 to bounded Catalan enumeration. In particular no other shell/deep label
 can occur in an OOO pocket, and no face witness is replaced. -/
-namespace DiskCovering.N27.Classification.ActualSectorFilling
+namespace DiskCovering.N27.Lower.Classification.ActualSectorFilling
 
-open UnitDiskVoronoi CentralBarrier CentralPatchBoundary TwoLayerBoundaryCount
-open VoronoiInteriorLink VoronoiCycleFilling VoronoiFaceCoefficients VoronoiWalkChains
-open OwnerBoundaryCoefficients AnnularCutFilling SupportRunOrder ActualOuterArc
-open ActualShellOuterLink SupportAccounting
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
+open DiskCovering.N27.Lower.Classification.OwnerBoundaryCoefficients DiskCovering.N27.Lower.Classification.AnnularCutFilling DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualOuterArc
+open DiskCovering.N27.Lower.Classification.ActualShellOuterLink DiskCovering.N27.Lower.Classification.SupportAccounting
 open scoped Classical BigOperators
 noncomputable section
 
@@ -37,12 +37,12 @@ theorem block_vertex_has_face (hdeep : deepSites C.centers ⊆ C.block)
     simp only [Finset.card_singleton] at hc
     omega
   obtain ⟨w,hw,hwv⟩ := hx
-  obtain ⟨p⟩ := (CentralBlockGraph.connected C.root).preconnected
+  obtain ⟨p⟩ := (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.connected C.root).preconnected
     (⟨v,hv⟩ : ↥C.block) (⟨w,hw⟩ : ↥C.block)
   have hne : (⟨v,hv⟩ : ↥C.block) ≠ ⟨w,hw⟩ :=
     fun he => hwv (congrArg Subtype.val he).symm
   obtain ⟨a,hva,q,_⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hne p
-  obtain ⟨f,hvf,_,hfB⟩ := CentralPatchLink.original_edge_has_face
+  obtain ⟨f,hvf,_,hfB⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face
     C.prepared.normalizedCover C.root (Finset.mem_sdiff.mp C.originLabel_deep).2
     hdeep C.block_card_ge_three hv a.property hva
   exact ⟨f,hvf,hfB⟩
@@ -54,7 +54,7 @@ def finish : Fin C.ownerCycle.count := sectorEnd C D L j
 def width : ℕ := L.increment (previous D j)
 
 theorem width_eq : width C D L j =
-    ShellArcData.position (start C D L j) (finish C D L j) :=
+    DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) (finish C D L j) :=
   (sector_length C D L j).symm
 
 theorem width_lt : width C D L j < C.ownerCycle.count := by
@@ -68,7 +68,7 @@ theorem walk_owners : ∀ v ∈ (walk C D L j).support, v ∈ C.owners :=
 
 theorem left_adjacent : VoronoiAdjacent C.centers (D.vertex j)
     (ownerPoint C (start C D L j) 0) := by
-  simp only [ownerPoint,ShellArcData.point_zero,start,sectorStart]
+  simp only [ownerPoint,DiskCovering.N27.Lower.Classification.ShellArcData.point_zero,start,sectorStart]
   cases hr : L.reverse
   · simp only [Bool.false_eq_true,ite_false,C.supportCycleIndex_label]
     have h : VoronoiAdjacent C.centers (D.vertex (finRotate D.size (previous D j)))
@@ -95,23 +95,23 @@ theorem right_adjacent : VoronoiAdjacent C.centers (D.vertex j)
 def chain : Edge C.centers → ZMod 2 :=
   cutChain C D j 0 (walk C D L j) (left_adjacent C D L j) (right_adjacent C D L j)
 
-theorem chain_closed : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin
+theorem chain_closed : (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin
     (chain C D L j) = 0 :=
   cutChain_closed C D j 0 (walk C D L j)
     (left_adjacent C D L j) (right_adjacent C D L j)
 
 def filling : FaceFilling C (chain C D L j) :=
-  FaceFilling.of_cycle C _ (chain_closed C D L j)
+  OwnerBoundaryCoefficients.FaceFilling.of_cycle C _ (chain_closed C D L j)
 
 def ownerArc : Finset (Fin C.siteCount) :=
   (Finset.univ.filter (fun o : Fin C.ownerCycle.count =>
-    ShellArcData.position (start C D L j) o ≤ width C D L j)).image C.ownerCycle.owner
+    DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) o ≤ width C D L j)).image C.ownerCycle.owner
 
 def carrier : Finset (Fin C.siteCount) := insert (D.vertex j) (ownerArc C D L j)
 
 theorem mem_ownerArc (o : Fin C.ownerCycle.count) :
     C.ownerCycle.owner o ∈ ownerArc C D L j ↔
-      ShellArcData.position (start C D L j) o ≤ width C D L j := by
+      DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) o ≤ width C D L j := by
   simp only [ownerArc,Finset.mem_image,Finset.mem_filter,Finset.mem_univ,true_and]
   constructor
   · rintro ⟨a,ha,he⟩
@@ -152,13 +152,13 @@ theorem filling_zero_at_owner_outside {o : Fin C.siteCount}
     (chain_zero_at_owner_outside C D L j ho hout) f hof
 
 theorem exists_untouched_support
-    (hp : SupportPatternBounds.Parent C.owners.card D.size) :
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size) :
     ∃ a : Fin D.size, D.support a ∉ ownerArc C D L j := by
   obtain ⟨a,haL,haR⟩ := third_value (C.supportCycleIndex D)
     (by have := used_ge_six C D hp; omega) (start C D L j) (finish C D L j)
   have hb := supports_in_complement C D L j a
-  have hb' : ShellArcData.position (finish C D L j) (C.supportCycleIndex D a) ≤
-      C.ownerCycle.count - ShellArcData.position (start C D L j) (finish C D L j) := by
+  have hb' : DiskCovering.N27.Lower.Classification.ShellArcData.position (finish C D L j) (C.supportCycleIndex D a) ≤
+      C.ownerCycle.count - DiskCovering.N27.Lower.Classification.ShellArcData.position (start C D L j) (finish C D L j) := by
     rw [←width_eq]
     exact hb
   have hgt := strict_complement (start C D L j) (finish C D L j)
@@ -169,7 +169,7 @@ theorem exists_untouched_support
   omega
 
 theorem filling_zero_on_block
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block) (f : C.Face) (hf : f.val ⊆ C.block) :
     (filling C D L j).coeff f = 0 := by
   obtain ⟨a,ha⟩ := exists_untouched_support C D L j hp
@@ -189,11 +189,11 @@ theorem chain_zero_at_other_block {v : Fin C.siteCount} (hv : v ∈ C.block)
   have hx : v ≠ ownerPoint C (start C D L j) 0 := by
     intro he
     rw [he] at hvO
-    exact hvO (C.ownerCycle.owner_boundary (ShellArcData.point (start C D L j) 0))
+    exact hvO (C.ownerCycle.owner_boundary (DiskCovering.N27.Lower.Classification.ShellArcData.point (start C D L j) 0))
   have hy : v ≠ ownerPoint C (start C D L j) (width C D L j) := by
     intro he
     rw [he] at hvO
-    exact hvO (C.ownerCycle.owner_boundary (ShellArcData.point (start C D L j) (width C D L j)))
+    exact hvO (C.ownerCycle.owner_boundary (DiskCovering.N27.Lower.Classification.ShellArcData.point (start C D L j) (width C D L j)))
   have hl : e ≠ edgeOfAdjacent (left_adjacent C D L j) := by
     intro he
     rw [he] at hve
@@ -212,7 +212,7 @@ theorem chain_zero_at_other_block {v : Fin C.siteCount} (hv : v ∈ C.block)
 /-- Every original face through another block label has zero coefficient,
 even when that face is outside the central block. -/
 theorem filling_zero_at_other_block
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block) {v : Fin C.siteCount}
     (hv : v ∈ C.block) (hvj : v ≠ D.vertex j) (f : C.Face) (hvf : v ∈ f.val) :
     (filling C D L j).coeff f = 0 := by
@@ -226,7 +226,7 @@ theorem filling_zero_at_other_block
 /-- Complete carrier restriction for the SAME global original-face
 filling. At a=0 its only possible nonowner is the one shell vertex. -/
 theorem filled_face_subset_carrier
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (f : C.Face) (hf : (filling C D L j).coeff f ≠ 0) :
     f.val ⊆ carrier C D L j := by
@@ -244,7 +244,7 @@ theorem filled_face_subset_carrier
       (Finset.mem_insert_self (D.vertex j) (ownerArc C D L j))
 
 theorem actual_owner_neighbor_mem_arc
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block) (o : OwnerNeighbor C D j) :
     o.val.val ∈ ownerArc C D L j := by
   obtain ⟨a,ha⟩ := (C.ownerCycle_exact o.val.val).mp o.property
@@ -253,7 +253,7 @@ theorem actual_owner_neighbor_mem_arc
     (by simpa only [ha] using o.val.property)
 
 theorem actual_ooi_subset_carrier
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block)
     (a b : OwnerNeighbor C D j) (f : C.Face)
     (hf : f.val = {D.vertex j,a.val.val,b.val.val}) :
@@ -279,7 +279,7 @@ private theorem outside_owner_unique (i : Fin D.size) {o : Fin C.siteCount}
 sector. This is stronger than the support of the selected F₂ filling and
 is the fact needed to keep full actual shell degrees in finite filters. -/
 theorem internal_spoke_face_subset_carrier
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (o : Fin C.ownerCycle.count)
     (hleft : o ≠ C.supportCycleIndex D (previous D j))
@@ -303,7 +303,7 @@ theorem internal_spoke_face_subset_carrier
 /-- The exact two ORIGINAL faces remain at every nonendpoint OI edge.
 No graph reduction is used to compute this incidence. -/
 theorem internal_spoke_face_count
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (o : Fin C.ownerCycle.count)
     (ho : VoronoiAdjacent C.centers (D.vertex j) (C.ownerCycle.owner o))
@@ -352,7 +352,7 @@ Its other original face is the recorded OII face across that rim edge.
 The hypothesis distinguishes the nonempty sector; repeated supports are
 handled separately by the singleton outside-link theorem. -/
 theorem endpoint_spoke_face_unique
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (hne : D.support (previous D j) ≠ D.support j)
     (i : Fin D.size) (hi : i = previous D j ∨ i = j) :
@@ -371,8 +371,8 @@ theorem endpoint_spoke_face_unique
     intro he
     exact hjO (he.symm ▸ D.support_outer i)
   have hadj : VoronoiAdjacent C.centers (D.vertex j) (D.support i) :=
-    VoronoiFourStar.face_edge C.prepared.normalizedCover f hjo hjf hof
-  obtain ⟨g,hgf,hjg,hog⟩ := InteriorVoronoiDegree.interior_edge_second_face
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f hjo hjf hof
+  obtain ⟨g,hgf,hjg,hog⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face
     C.prepared.normalizedCover hjO f hjf hof hjo
   have hOII (h : C.Face) (hjh : D.vertex j ∈ h.val) (hoh : D.support i ∈ h.val)
       (hbad : h = D.outsideFace (previous D j) ∨ h = D.outsideFace j) : h = f := by
@@ -432,4 +432,4 @@ theorem original_face_witness (f : C.Face)
 
 
 end
-end DiskCovering.N27.Classification.ActualSectorFilling
+end DiskCovering.N27.Lower.Classification.ActualSectorFilling

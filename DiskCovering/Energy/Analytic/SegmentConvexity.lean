@@ -12,7 +12,7 @@ not rewrite a multivariate Hessian through the total `deriv` operator.
 Continuity and endpoint behavior follow from the stated actual derivatives.
 -/
 
-namespace DiskCovering.SegmentConvexity
+namespace DiskCovering.Energy.Analytic.SegmentConvexity
 
 open Set
 noncomputable section
@@ -78,4 +78,4 @@ theorem corrected_endpoint_lower_bound {q q' q'' : ℝ → ℝ}
   constructor <;> linarith
 
 end
-end DiskCovering.SegmentConvexity
+end DiskCovering.Energy.Analytic.SegmentConvexity

@@ -10,12 +10,13 @@ Weights may be negative: the stress includes the signed anchor multipliers.
 Only the separate positivity certificate asserts positivity of the result.
 -/
 
-namespace DiskCovering.N20.GramBounds
+namespace DiskCovering.N20.Lower.Candidate.GramBounds
+open Geometry.Basic (sqNorm vsub)
 
 open scoped BigOperators Matrix
-open DiskCovering.Interval
-open DiskCovering.N20.IntervalPositive
-open DiskCovering.IntervalMatrixPositive (sumBounds sumBounds_contains)
+open Exact.Interval
+open DiskCovering.N20.Lower.Candidate.IntervalPositive
+open Energy.Graph.IntervalMatrixPositive (sumBounds sumBounds_contains)
 
 noncomputable def gram {E C : Type*} [Fintype E]
     (w : E → ℝ) (rows : E → C → ℝ) : Matrix C C ℝ :=
@@ -39,23 +40,23 @@ theorem gramBounds_contains {E C : Type*} [Fintype E]
 theorem quadratic_add {C : Type*} [Fintype C]
     (A B : Matrix C C ℝ) (x : C → ℝ) :
     quadratic (A + B) x = quadratic A x + quadratic B x := by
-  simp only [quadratic, GramDomination.quad, Matrix.add_apply, add_mul, Finset.sum_add_distrib]
+  simp only [quadratic, Energy.Graph.GramDomination.quad, Matrix.add_apply, add_mul, Finset.sum_add_distrib]
 
 theorem quadratic_sub {C : Type*} [Fintype C]
     (A B : Matrix C C ℝ) (x : C → ℝ) :
     quadratic (A - B) x = quadratic A x - quadratic B x :=
-  GramDomination.quad_sub A B x
+  Energy.Graph.GramDomination.quad_sub A B x
 
 theorem quadratic_smul {C : Type*} [Fintype C]
     (s : ℝ) (A : Matrix C C ℝ) (x : C → ℝ) :
     quadratic (s • A) x = s * quadratic A x := by
-  simp only [quadratic, GramDomination.quad, Matrix.smul_apply, smul_eq_mul,
+  simp only [quadratic, Energy.Graph.GramDomination.quad, Matrix.smul_apply, smul_eq_mul,
     Finset.mul_sum, mul_assoc]
 
 theorem quadratic_gram {E C : Type*} [Fintype E] [Fintype C]
     (w : E → ℝ) (rows : E → C → ℝ) (x : C → ℝ) :
     quadratic (gram w rows) x = ∑ e, w e * (∑ i, rows e i * x i) ^ 2 :=
-  GramDomination.quad_gram_identity _ rows w (fun _ _ => rfl) x
+  Energy.Graph.GramDomination.quad_gram_identity _ rows w (fun _ _ => rfl) x
 
 section Augmented
 
@@ -82,15 +83,15 @@ theorem augmentedMatrix_represents
     (hkx : ∀ a, (∑ i, kx a i * x i) = (d (anchor a)).1)
     (hky : ∀ a, (∑ i, ky a i * x i) = (d (anchor a)).2)
     (hr : ∀ e, (∑ i, rodJac e i * x i) =
-      AnchorIsolation.rodDerivative tail head zStar d e)
+      DiskCovering.N20.Lower.Candidate.AnchorIsolation.rodDerivative tail head zStar d e)
     (ha : ∀ a, (∑ i, anchorJac a i * x i) =
-      AnchorIsolation.anchorDerivative anchor zStar d a) :
+      DiskCovering.N20.Lower.Candidate.AnchorIsolation.anchorDerivative anchor zStar d a) :
     quadratic (augmentedMatrix lx ly kx ky rodJac anchorJac w mu nu gamma lam) x =
-      AnchorIsolation.augmentedForm tail head anchor zStar w mu nu gamma lam d := by
+      DiskCovering.N20.Lower.Candidate.AnchorIsolation.augmentedForm tail head anchor zStar w mu nu gamma lam d := by
   simp only [augmentedMatrix, quadratic_add, quadratic_sub, quadratic_smul,
     quadratic_gram, hlx, hly, hkx, hky, hr, ha]
-  simp only [AnchorIsolation.augmentedForm, AnchorIsolation.stressForm,
-    AnchorIsolation.jacobianForm, AnchorIsolation.anchorSquare, sqNorm, vsub]
+  simp only [DiskCovering.N20.Lower.Candidate.AnchorIsolation.augmentedForm, DiskCovering.N20.Lower.Candidate.AnchorIsolation.stressForm,
+    DiskCovering.N20.Lower.Candidate.AnchorIsolation.jacobianForm, DiskCovering.N20.Lower.Candidate.AnchorIsolation.anchorSquare, sqNorm, vsub]
   simp only [mul_pow, mul_add, Finset.sum_add_distrib, Finset.mul_sum, one_mul]
   ring
 
@@ -173,4 +174,4 @@ theorem augmentedBounds_contains
       (gramBounds_contains (fun _ => hOne) hky)))
 
 end Augmented
-end DiskCovering.N20.GramBounds
+end DiskCovering.N20.Lower.Candidate.GramBounds

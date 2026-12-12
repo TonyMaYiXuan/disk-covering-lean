@@ -11,9 +11,10 @@ literal `LegalDisk` incidence records. These results apply to every selected
 subfamily of the original face IDs; deleting a face does not postulate a new
 free-edge hypothesis. -/
 
-namespace DiskCovering.N12.Classification.LegalDisk
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification.LegalDisk
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Energy.Metric
 open scoped BigOperators
 noncomputable section
 attribute [local instance] Classical.propDecidable
@@ -32,9 +33,9 @@ theorem triangle_edge_iff (f : Fin fs.length) (u v : Fin (B+I)) (hne : u ≠ v) 
   · rintro ⟨hu,hv⟩
     have hu' := (D.triangle_mem f u).2 hu
     have hv' := (D.triangle_mem f v).2 hv
-    simp only [Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hu' hv'
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hu' hv'
     rcases hu' with rfl | rfl | rfl <;> rcases hv' with rfl | rfl | rfl <;>
-      simp_all [Triangle.edges,Sym2.eq_swap]
+      simp_all [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,Sym2.eq_swap]
 
 theorem triangle_edge_count (u v : Fin (B+I)) (hne : u ≠ v) :
     (Finset.univ.filter (fun f : Fin fs.length => s(u,v) ∈ (D.triangle f).edges)).card =
@@ -118,15 +119,15 @@ theorem triangle_edges_card (f : Fin fs.length) : (D.triangle f).edges.card = 3 
   have hab := ht.1.ne
   have hbc := ht.2.1.ne
   have hca := ht.2.2.ne
-  simp [Triangle.edges,hab,hbc,hca,Ne.symm hab,Ne.symm hca]
+  simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,hab,hbc,hca,Ne.symm hab,Ne.symm hca]
 
 /-- Every original face and selected free edge is recorded in a genuine
 elimination order; this is useful after restrictions and relabellings. -/
 theorem exists_free_elimination (s : Finset (Fin fs.length)) :
-    Nonempty (DiskCovering.FiniteFaceElimination.Plan
+    Nonempty (DiskCovering.N12.Lower.Geometry.FiniteFaceElimination.Plan
       (fun f e => e ∈ (D.triangle f).edges) s) := by
   classical
-  apply DiskCovering.FiniteFaceElimination.exists_plan
+  apply DiskCovering.N12.Lower.Geometry.FiniteFaceElimination.exists_plan
   intro t ht hne
   exact D.faces_have_free_edge t hne
 
@@ -302,7 +303,7 @@ theorem site_euler : (B+I)+fs.length = Nat.card (siteGraph (B+I) fs).edgeSet+1 :
 /-- The incidence graph used by the common Euler lemmas is the actual
 face adjacency graph, with no loss or identification of face IDs. -/
 theorem faceGraph_eq_edgeGraph : faceGraph fs =
-    DiskCovering.FiniteLinkGraph.faceGraph (fun f e => e ∈ (D.triangle f).edges) := by
+    DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (D.triangle f).edges) := by
   ext f g
   constructor
   · intro hfg
@@ -329,4 +330,4 @@ theorem site_connected : (siteGraph (B+I) fs).Connected := by
     exact D.faces_connected
 
 end
-end DiskCovering.N12.Classification.LegalDisk
+end DiskCovering.N12.Lower.Classification.LegalDisk

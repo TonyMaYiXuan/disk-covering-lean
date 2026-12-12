@@ -2,11 +2,16 @@ module
 
 public import DiskCovering.N14.Upper.GeometryInput
 public import DiskCovering.Geometry.Basic.TriangleCoverage
+public import DiskCovering.N14.Configuration
 meta import DiskCovering.N14.Upper.GeometryInput
 meta import DiskCovering.Geometry.Basic.TriangleCoverage
+meta import DiskCovering.N14.Configuration
 
 @[expose] public section
 namespace DiskCovering.N14.Upper
+open Root (chartVariable)
+open Geometry.Basic (InTriangle common_witness_covers disk_contains_barycentric vsmul)
+open Geometry.Circle (CircularCap)
 open Root.PolynomialSemantics
 open Root.Realization
 
@@ -56,24 +61,24 @@ open Root.Realization
   rw [witness_distance]
   simpa only [mul_one] using mul_le_mul_of_nonneg_left hd (sq_nonneg radius)
 
- theorem centerPoint_eq (i : Fin 14) : actualPoint (10+i.val) = centers i :=
+ theorem centerPoint_eq (i : Fin 14) : actualPoint (10+i.val) = DiskCovering.N14.centers i :=
   actualPoint_node ⟨10+i.val, by omega⟩
 
  theorem center_triangle_covered (j : Fin 16) (a b c : Fin 14)
     (ha : a.val ∈ centerFace j.val) (hb : b.val ∈ centerFace j.val)
     (hc : c.val ∈ centerFace j.val) (p : Point)
     (hp : InTriangle (actualPoint (10+a.val)) (actualPoint (10+b.val))
-      (actualPoint (10+c.val)) p) : ∃ i, sqDist p (centers i) ≤ radius^2 := by
+      (actualPoint (10+c.val)) p) : ∃ i, sqDist p (DiskCovering.N14.centers i) ≤ radius^2 := by
   rw [centerPoint_eq a, centerPoint_eq b, centerPoint_eq c] at hp
   obtain ⟨w, hw, hs, hx, hy⟩ := hp
-  have hbound : ∀ i : Fin 3, sqDist (witnessPoint j.val) (![centers a,centers b,centers c] i) ≤ radius^2 := by
+  have hbound : ∀ i : Fin 3, sqDist (witnessPoint j.val) (![DiskCovering.N14.centers a,DiskCovering.N14.centers b,DiskCovering.N14.centers c] i) ≤ radius^2 := by
     intro i
     fin_cases i
     · simpa [centerPoint_eq a] using witness_bound j a.val ha
     · simpa [centerPoint_eq b] using witness_bound j b.val hb
     · simpa [centerPoint_eq c] using witness_bound j c.val hc
   obtain ⟨i, _, hi⟩ := common_witness_covers Finset.univ w
-    ![centers a,centers b,centers c] (witnessPoint j.val) p radius
+    ![DiskCovering.N14.centers a,DiskCovering.N14.centers b,DiskCovering.N14.centers c] (witnessPoint j.val) p radius
     (fun i _ => hw i) (by simpa using hs) (by simpa using hx) (by simpa using hy)
     (fun i _ => hbound i)
   refine ⟨![a,b,c] i, ?_⟩
@@ -93,7 +98,7 @@ open Root.Realization
 
  theorem owner_triangle_covered (i : Fin 10) (p : Point)
     (hp : InTriangle (actualPoint ((i.val+9)%10)) (actualPoint i.val)
-      (actualPoint (10+i.val)) p) : ∃ j, sqDist p (centers j) ≤ radius^2 := by
+      (actualPoint (10+i.val)) p) : ∃ j, sqDist p (DiskCovering.N14.centers j) ≤ radius^2 := by
   obtain ⟨w,hw,hs,hx,hy⟩ := hp
   have hbound : ∀ k : Fin 3,
       sqDist (![actualPoint ((i.val+9)%10),actualPoint i.val,actualPoint (10+i.val)] k)
@@ -111,21 +116,21 @@ open Root.Realization
 
  theorem switching_triangle_covered (i : Fin 10) (p : Point)
     (hp : InTriangle (actualPoint (10+i.val)) (actualPoint (10+(i.val+1)%10))
-      (actualPoint i.val) p) : ∃ j, sqDist p (centers j) ≤ radius^2 := by
-  obtain h | h := DiskCovering.switching_triangle_covered
+      (actualPoint i.val) p) : ∃ j, sqDist p (DiskCovering.N14.centers j) ≤ radius^2 := by
+  obtain h | h := Geometry.Basic.switching_triangle_covered
     (owner_rod i).le (next_owner_rod i).le hp
   · exact ⟨⟨i.val, by omega⟩, by simpa only [centerPoint_eq (⟨i.val, by omega⟩ : Fin 14)] using h⟩
   · exact ⟨⟨(i.val+1)%10, by omega⟩, by simpa only [centerPoint_eq (⟨(i.val+1)%10, by omega⟩ : Fin 14)] using h⟩
 
  theorem cap_covered (i : Fin 10) (p : Point)
     (hp : CircularCap (actualPoint i.val) (actualPoint ((i.val+1)%10)) p) :
-    ∃ j, sqDist p (centers j) ≤ radius^2 := by
+    ∃ j, sqDist p (DiskCovering.N14.centers j) ≤ radius^2 := by
   let j : Fin 10 := ⟨(i.val+1)%10, Nat.mod_lt _ (by norm_num)⟩
   have hr : radius^2 < 1 := by
     have hp := Root.radius_pos
     have hu := Root.radius_lt_one_third
     nlinarith
-  have h := CircularCap.distance_le (anchor_sqNorm i) (anchor_sqNorm j) hr
+  have h := Geometry.Circle.CircularCap.distance_le (anchor_sqNorm i) (anchor_sqNorm j) hr
     (next_owner_rod i).le (owner_rod j).le hp
   refine ⟨⟨j.val, by omega⟩, ?_⟩
   rw [← centerPoint_eq (⟨j.val, by omega⟩ : Fin 14)]

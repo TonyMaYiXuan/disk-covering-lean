@@ -7,7 +7,8 @@ public import DiskCovering.N25.Lower.Candidate.SixthPolar
 /-! The finite phase rows are identities at all sixteen simplex vertices.
 They therefore give identities on the whole cap simplex, including its
 boundary. The integer period is removed only by sine/cosine periodicity. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
+open Root (radius)
 
 open scoped BigOperators
 noncomputable section
@@ -36,11 +37,11 @@ theorem vertexOffset_abs (c : Certificate) (f : FourierCertificate)
 
 theorem phase_vertex (c : Certificate) (f : FourierCertificate)
     (hc : checkPhase c f = true) (m : Mode) (j : Anchor) :
-    CosinePolynomial.phase (frequencyR f m) (simplexVertex j) =
+    Energy.Analytic.CosinePolynomial.phase (frequencyR f m) (simplexVertex j) =
       center c m+vertexOffset c m j := by
-  have ht : CosinePolynomial.phase (frequencyR f m) (simplexVertex j) =
+  have ht : Energy.Analytic.CosinePolynomial.phase (frequencyR f m) (simplexVertex j) =
       2*Real.pi*(phaseTurn f m j : ℝ) := by
-    simp only [CosinePolynomial.phase,frequencyR,simplexVertex,phaseTurn,
+    simp only [Energy.Analytic.CosinePolynomial.phase,frequencyR,simplexVertex,phaseTurn,
       Rat.cast_sum,Rat.cast_mul,Rat.cast_sub,Rat.cast_natCast,Rat.cast_intCast,
       apply_ite,Rat.cast_zero,Finset.mul_sum]
     apply Finset.sum_congr rfl
@@ -53,18 +54,18 @@ theorem phase_vertex (c : Certificate) (f : FourierCertificate)
 
 theorem phase_identity (c : Certificate) (f : FourierCertificate)
     (hc : checkPhase c f = true) (θ : Angle) (hθ : CapSimplex θ) (m : Mode) :
-    CosinePolynomial.phase (frequencyR f m) θ =
+    Energy.Analytic.CosinePolynomial.phase (frequencyR f m) θ =
       center c m+∑ j : Anchor, simplexCoordinates θ j*vertexOffset c m j := by
   calc
     _ = ∑ i : Anchor, frequencyR f m i *
         ∑ j : Anchor, simplexCoordinates θ j*simplexVertex j i := by
-      unfold CosinePolynomial.phase
+      unfold Energy.Analytic.CosinePolynomial.phase
       apply Finset.sum_congr rfl
       intro i _
       rw [simplex_reconstruct hθ i]
     _ = ∑ j : Anchor, simplexCoordinates θ j*
-        CosinePolynomial.phase (frequencyR f m) (simplexVertex j) := by
-      simp only [CosinePolynomial.phase,Finset.mul_sum]
+        Energy.Analytic.CosinePolynomial.phase (frequencyR f m) (simplexVertex j) := by
+      simp only [Energy.Analytic.CosinePolynomial.phase,Finset.mul_sum]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro j _
@@ -99,4 +100,4 @@ theorem center_cos (c : Certificate) (f : FourierCertificate)
   rw [center_period c f hc,Real.cos_add_int_mul_two_pi]
 
 end
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

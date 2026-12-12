@@ -13,18 +13,20 @@ the distinguished root face.  Incidence counts and dual connectivity are
 proved for this literal deletion, before any boundary relabeling.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteGraphDeletion
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 
 open scoped Classical
 
 noncomputable section
 
 namespace InteriorRoot
+open DiskCovering.Geometry.Basic (length)
 
-variable {B I : ℕ} {fs : List Metric.Face} {h : LegalDisk B I fs}
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {h : LegalDisk B I fs}
   (r : InteriorRoot h)
 
 include r
@@ -98,7 +100,7 @@ theorem root_contains_iff (x : Fin (B+I)) : containsVertex fs r.face x.val ↔
     x = h.rootLeft ∨ x = h.rootRight ∨ x = r.vertex := by
   unfold containsVertex
   rw [r.face_eq]
-  simp [faceVertices,LegalDisk.rootLeft,LegalDisk.rootRight,Fin.ext_iff,or_left_comm,
+  simp [faceVertices,DiskCovering.N12.Lower.Classification.LegalDisk.rootLeft,DiskCovering.N12.Lower.Classification.LegalDisk.rootRight,Fin.ext_iff,or_left_comm,
     or_comm]
 
 theorem root_pair_unique (k : Fin fs.length)
@@ -251,4 +253,4 @@ end InteriorRoot
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

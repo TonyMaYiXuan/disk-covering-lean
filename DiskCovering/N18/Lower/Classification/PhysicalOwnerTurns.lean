@@ -15,11 +15,13 @@ has extreme anchors ownerTurn z and ownerTurn (z+s). Thus a cap advancing
 d owners uses d+1 full responsibilities, including the last owner.
 -/
 
-namespace DiskCovering.N18.Classification.StrictInput
+namespace DiskCovering.N18.Lower.Classification.StrictInput
+open Root (arcCapA)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open scoped BigOperators
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryAdjacency
-open Census Census.PhysicalAngleBase
+open Geometry.UnitDiskVoronoi Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency
+open DiskCovering.N18.Lower.Classification.Census Census.PhysicalAngleBase
 
 noncomputable section
 
@@ -53,7 +55,7 @@ theorem ownerIndex_decompose (z : ℤ) :
 theorem ownerIndex_succ (z : ℤ) :
     P.ownerIndex (z+1)=finRotate P.boundary.count (P.ownerIndex z) := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   change ((z+1)%(P.boundary.count : ℤ)).toNat=((P.ownerIndex z).val+1)%P.boundary.count
   have hz := P.ownerIndex_decompose z
   have hz1 : z+1=(((P.ownerIndex z).val+1 : ℕ) : ℤ)+
@@ -221,4 +223,4 @@ theorem owner_block_exact (z : ℤ) (span : ℕ) (hspan : span≤P.boundary.coun
   ⟨P.ownerBlockSet_card z span hspan,P.ownerTurn_span_sum_set z span hspan⟩
 
 end
-end DiskCovering.N18.Classification.StrictInput
+end DiskCovering.N18.Lower.Classification.StrictInput

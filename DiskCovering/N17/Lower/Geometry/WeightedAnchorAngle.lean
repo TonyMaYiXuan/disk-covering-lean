@@ -5,7 +5,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.WeightedAnchorAngle
+namespace DiskCovering.N17.Lower.Geometry.WeightedAnchorAngle
 
 /-- All convex weights impose the sum of the two angular caps. The weight
 chosen in the proof cancels the transverse components of two positive angles. -/
@@ -52,4 +52,4 @@ theorem le_add {θ α β : ℝ} (hθ : θ < Real.pi / 2) (ha : 0 ≤ α) (hb : 0
   exact (not_lt_of_ge hle) (add_lt_add (mul_lt_mul_of_pos_left hl hw)
     (mul_lt_mul_of_pos_left hr (by linarith)))
 
-end DiskCovering.WeightedAnchorAngle
+end DiskCovering.N17.Lower.Geometry.WeightedAnchorAngle

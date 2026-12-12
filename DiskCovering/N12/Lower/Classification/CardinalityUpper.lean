@@ -11,7 +11,7 @@ arithmetic uses the checked small-family lower witnesses exactly at the
 subtracted bad-state term.  The structural maps are isolated in the first
 lemma so that their later concrete providers can be substituted directly. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 open scoped BigOperators
 noncomputable section
 local instance (p : Prop) : Decidable p := Classical.propDecidable p
@@ -125,4 +125,4 @@ theorem bounded_card_upper_of_small_lower
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

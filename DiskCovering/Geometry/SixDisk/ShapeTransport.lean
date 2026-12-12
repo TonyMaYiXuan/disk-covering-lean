@@ -8,12 +8,14 @@ public import DiskCovering.Geometry.Circle.CircleIntersection
 
 /-! Canonical cyclic transport of the centers, lifted angles, and witnesses
 of one actual six-owner boundary and its face family. -/
-namespace DiskCovering.SixDisk
+namespace DiskCovering.Geometry.SixDisk
+open DiskCovering.Geometry.Circle (mirror sqDist_mirror)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open FiniteShapes
+open Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.SixDisk.FiniteShapes
 noncomputable section
 
 private def oriented (reversed : Bool) (p : Point) : Point :=
@@ -101,7 +103,7 @@ private theorem switch_eq_cut {centers : Fin 6 → Point}
       Fin.cast (by omega : 7 = C.count+1) i.succ := by
     apply Fin.ext
     simp [index]
-  simp only [BoundaryCycle.switch, cut, ← hs]
+  simp only [Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch, cut, ← hs]
 
 private theorem canonicalAngle_point {centers : Fin 6 → Point}
     (C : BoundaryCycle centers) (hcount : C.count = 6)
@@ -266,4 +268,4 @@ theorem ears_rods_of_actual_shape {centers : Fin 6 → Point} {R σ : ℝ}
   }⟩
 
 end
-end DiskCovering.SixDisk
+end DiskCovering.Geometry.SixDisk

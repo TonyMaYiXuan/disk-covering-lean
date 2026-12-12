@@ -7,9 +7,9 @@ meta import DiskCovering.N25.Lower.B15.K9.Exterior.LensPrices.Data
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.LensPrices.Block004
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.LensPrices.NineExterior.Block004
 
 theorem actual_check : (B16.LensEnvelope.Source.check) (entry 4) = true := by
   native_decide
 
-end DiskCovering.N25.B15.NineExterior.LensPrices.Block004
+end DiskCovering.N25.Lower.B15.K9.Exterior.LensPrices.NineExterior.Block004

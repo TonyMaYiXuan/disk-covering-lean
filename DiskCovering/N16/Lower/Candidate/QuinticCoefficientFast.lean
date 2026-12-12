@@ -16,35 +16,35 @@ meta import DiskCovering.N16.Lower.NativeKernel
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticCoefficientFast
+namespace DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.Input
-open DiskCovering.N16.Candidate.IntegerCertificate
-open DiskCovering.N16.Candidate.IntegerInput
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticPhaseSemantics
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.Input
+open DiskCovering.N16.Lower.Candidate.IntegerCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerInput
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics
 
 abbrev ModeIndex := Fin 2278
 abbrev AnchorIndex := Fin 12
 abbrev EdgeIndex := Fin 54
 
-open DiskCovering.RationalTrig
+open Exact.Interval.RationalTrig
 
-def runtimeWeights := compiledBody% Candidate.IntegerInput.weights
-def runtimeResponse := compiledBody% Candidate.IntegerInput.response
-def runtimeEdges := compiledBody% Candidate.IntegerTopologyInput.edges
+def runtimeWeights := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.weights
+def runtimeResponse := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.response
+def runtimeEdges := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.edges
 
 def runtimeActual : ScaledCertificate where
-  order := Candidate.IntegerTopologyInput.centerOrder
-  faces := Candidate.IntegerTopologyInput.activeFaces
+  order := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.centerOrder
+  faces := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.activeFaces
   edges := runtimeEdges
   weights := runtimeWeights
-  target := Candidate.IntegerInput.target
-  inverse := Candidate.IntegerInput.inverse
+  target := DiskCovering.N16.Lower.Candidate.IntegerInput.target
+  inverse := DiskCovering.N16.Lower.Candidate.IntegerInput.inverse
   response := runtimeResponse
 
 def firstSignAux (a : AnchorIndex → Int) : Nat → Int
@@ -786,7 +786,7 @@ def quarticNumeratorsFast : Array Int :=
 
 def coefficientNumerators : Array Int :=
   let q : Int := scaleInt
-  let t : Int := Candidate.IntegerInput.target
+  let t : Int := DiskCovering.N16.Lower.Candidate.IntegerInput.target
   let pair := pairNumerators
   let quartic := quarticNumerators
   let rec loop (m : Nat) (acc : Array Int) : Array Int :=
@@ -851,16 +851,16 @@ private theorem coeffLoop_get (t q : Int) (pair quartic : Array Int)
 
 theorem coefficientNumerators_get (m : ModeIndex) :
     coefficientNumerators[m.val]! =
-      14 * Candidate.IntegerInput.target * scaleInt * pairNumerators[m.val]! +
+      14 * DiskCovering.N16.Lower.Candidate.IntegerInput.target * scaleInt * pairNumerators[m.val]! +
         3 * quarticNumerators[m.val]! := by
   unfold coefficientNumerators
-  exact coeffLoop_get Candidate.IntegerInput.target scaleInt pairNumerators quarticNumerators
+  exact coeffLoop_get DiskCovering.N16.Lower.Candidate.IntegerInput.target scaleInt pairNumerators quarticNumerators
     0 m (Array.replicate 2278 0) (by omega) (by simp)
 
 def fastCoefficient (m : ModeIndex) : ℚ :=
   (coefficientNumerators[m.val]! : ℚ) /
-    (20 * (Candidate.IntegerInput.target : ℚ) *
-      (Candidate.IntegerCertificate.scaleNat : ℚ)^4)
+    (20 * (DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) *
+      (DiskCovering.N16.Lower.Candidate.IntegerCertificate.scaleNat : ℚ)^4)
 
 def modeCoefficientScale : ℚ := 10000000000
 def modeCoefficientError : ℚ := 1/1000000000
@@ -903,12 +903,12 @@ theorem mode_coefficient_approx (m : ModeIndex) :
         fastCoefficient m * (modeParitySign m : ℝ) *
           Real.cos (modePhase m)| ≤
       (modeCoefficientError : ℝ) +
-        |fastCoefficient m| * (DiskCovering.RationalTrig.radianError : ℝ) ∧
+        |fastCoefficient m| * (Exact.Interval.RationalTrig.radianError : ℝ) ∧
     |((modes m).v : ℝ) / (modeCoefficientScale : ℝ) -
         fastCoefficient m * (modeParitySign m : ℝ) *
           Real.sin (modePhase m)| ≤
       (modeCoefficientError : ℝ) +
-        |fastCoefficient m| * (DiskCovering.RationalTrig.radianError : ℝ) := by
+        |fastCoefficient m| * (Exact.Interval.RationalTrig.radianError : ℝ) := by
   have hcheck : allFin (fun m : ModeIndex =>
       |((modes m).u : ℚ) / modeCoefficientScale +
           fastCoefficient m * (modeParitySign m : ℚ) *
@@ -940,13 +940,13 @@ theorem mode_coefficient_approx (m : ModeIndex) :
     (by exact_mod_cast mode_phase_range m)
   have hc' :
       |Real.cos (modePhase m) - (cosTaylor (modePhase m) : ℝ)| ≤
-        (DiskCovering.RationalTrig.radianError : ℝ) := by
+        (Exact.Interval.RationalTrig.radianError : ℝ) := by
     rw [abs_le]
     simp [cosRadianBounds] at hc ⊢
     constructor <;> linarith [hc.1, hc.2]
   have hs' :
       |Real.sin (modePhase m) - (sinTaylor (modePhase m) : ℝ)| ≤
-        (DiskCovering.RationalTrig.radianError : ℝ) := by
+        (Exact.Interval.RationalTrig.radianError : ℝ) := by
     rw [abs_le]
     simp [sinRadianBounds] at hs ⊢
     constructor <;> linarith [hs.1, hs.2]
@@ -969,7 +969,7 @@ theorem mode_coefficient_approx (m : ModeIndex) :
                 (Real.cos (modePhase m) - (cosTaylor (modePhase m) : ℝ)) by ring]
         exact abs_add_le _ _
       _ ≤ (modeCoefficientError : ℝ) +
-          |fastCoefficient m| * (DiskCovering.RationalTrig.radianError : ℝ) := by
+          |fastCoefficient m| * (Exact.Interval.RationalTrig.radianError : ℝ) := by
         rw [abs_mul, abs_mul, hsign]
         exact add_le_add haR (by
           simpa [mul_assoc] using
@@ -996,10 +996,10 @@ theorem mode_coefficient_approx (m : ModeIndex) :
             (Real.sin (modePhase m) - (sinTaylor (modePhase m) : ℝ)))
         simpa using htriangle
       _ ≤ (modeCoefficientError : ℝ) +
-          |fastCoefficient m| * (DiskCovering.RationalTrig.radianError : ℝ) := by
+          |fastCoefficient m| * (Exact.Interval.RationalTrig.radianError : ℝ) := by
         rw [abs_mul, abs_mul, hsign]
         exact add_le_add hbR (by
           simpa [mul_assoc] using
             (mul_le_mul_of_nonneg_left hs' (abs_nonneg (fastCoefficient m : ℝ))))
 
-end DiskCovering.N16.Candidate.QuinticCoefficientFast
+end DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast

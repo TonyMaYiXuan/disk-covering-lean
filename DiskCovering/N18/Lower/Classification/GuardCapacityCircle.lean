@@ -17,10 +17,11 @@ finite induction. No measure, numerical angular ordering, or winding
 assertion is hidden in the statement.
 -/
 
-namespace DiskCovering.N18.Classification.GuardCapacityCircle
+namespace DiskCovering.N18.Lower.Classification.GuardCapacityCircle
+open Geometry.Basic (blend blend_linear dot dot_comm dot_le_length_mul length length_nonneg length_sq sqNorm sqNorm_scale vadd vsmul)
 
 open scoped BigOperators
-open UnitDiskVoronoi AngularWitness
+open Geometry.UnitDiskVoronoi Geometry.Rod.AngularWitness
 
 noncomputable section
 
@@ -308,19 +309,19 @@ def bisectorAxis (x y : Point) : Point :=
 
 theorem bisector_properties {x y : Point}
     (hx : 0<length x) (hy : 0<length y)
-    (hshort : VectorAngle.angle x y<Real.pi) :
+    (hshort : Geometry.Basic.VectorAngle.angle x y<Real.pi) :
     sqNorm (bisectorAxis x y)=1 ∧
-    dot (bisectorAxis x y) x=length x*Real.cos (VectorAngle.angle x y/2) ∧
-    dot (bisectorAxis x y) y=length y*Real.cos (VectorAngle.angle x y/2) := by
-  let theta := VectorAngle.angle x y
+    dot (bisectorAxis x y) x=length x*Real.cos (Geometry.Basic.VectorAngle.angle x y/2) ∧
+    dot (bisectorAxis x y) y=length y*Real.cos (Geometry.Basic.VectorAngle.angle x y/2) := by
+  let theta := Geometry.Basic.VectorAngle.angle x y
   let c := Real.cos (theta/2)
   let w := vadd (unitize x) (unitize y)
-  have ht0 : 0≤theta := (VectorAngle.angle_mem_Icc x y).1
+  have ht0 : 0≤theta := (Geometry.Basic.VectorAngle.angle_mem_Icc x y).1
   have hc : 0<c := Real.cos_pos_of_mem_Ioo
-    ⟨by dsimp [theta]; linarith [Real.pi_pos,(VectorAngle.angle_mem_Icc x y).1],
+    ⟨by dsimp [theta]; linarith [Real.pi_pos,(Geometry.Basic.VectorAngle.angle_mem_Icc x y).1],
       by dsimp [theta]; linarith⟩
   have hxy : dot (unitize x) (unitize y)=Real.cos theta := by
-    rw [unitize_dot,VectorAngle.gram]
+    rw [unitize_dot,Geometry.Basic.VectorAngle.gram]
     dsimp [theta]
     field_simp [ne_of_gt hx,ne_of_gt hy]
   have hdouble : Real.cos theta=2*c^2-1 := by
@@ -382,10 +383,10 @@ theorem bisector_properties {x y : Point}
 
 theorem ray_segment_in_bisector_cap {x y q : Point} {t s : ℝ}
     (hx : 0<length x) (hy : 0<length y)
-    (hshort : VectorAngle.angle x y<Real.pi)
+    (hshort : Geometry.Basic.VectorAngle.angle x y<Real.pi)
     (hq : sqNorm q=1) (ht0 : 0≤t) (ht1 : t≤1) (hs : 0<s)
     (he : blend t x y=vsmul s q) :
-    Real.cos (VectorAngle.angle x y/2)≤dot (bisectorAxis x y) q := by
+    Real.cos (Geometry.Basic.VectorAngle.angle x y/2)≤dot (bisectorAxis x y) q := by
   obtain ⟨haxis,hxcap,hycap⟩ := bisector_properties hx hy hshort
   have hqLen : length q=1 := by rw [length,hq]; norm_num
   have hqx := dot_le_length_mul q x
@@ -400,9 +401,9 @@ theorem ray_segment_in_bisector_cap {x y q : Point} {t s : ℝ}
       _ = s := by rw [hq,mul_one]
   rw [he,hdotray] at hlinear
   have hmass : s≤t*length x+(1-t)*length y := by linarith
-  have hcos : 0≤Real.cos (VectorAngle.angle x y/2) :=
+  have hcos : 0≤Real.cos (Geometry.Basic.VectorAngle.angle x y/2) :=
     Real.cos_nonneg_of_mem_Icc
-      ⟨by linarith [Real.pi_pos,(VectorAngle.angle_mem_Icc x y).1],
+      ⟨by linarith [Real.pi_pos,(Geometry.Basic.VectorAngle.angle_mem_Icc x y).1],
         by linarith⟩
   have hpay := mul_le_mul_of_nonneg_right hmass hcos
   have haxisLinear := blend_linear t x y (bisectorAxis x y)
@@ -420,20 +421,20 @@ angle-cover field without a circular construction. -/
 theorem ray_cover_shadow_sum {ι : Type*} [Fintype ι]
     (first second : ι → Point)
     (hfirst : ∀ i, 0<length (first i)) (hsecond : ∀ i, 0<length (second i))
-    (hshort : ∀ i, VectorAngle.angle (first i) (second i)<Real.pi)
+    (hshort : ∀ i, Geometry.Basic.VectorAngle.angle (first i) (second i)<Real.pi)
     (hRay : ∀ q, sqNorm q=1 → ∃ i t s,
       0≤t ∧ t≤1 ∧ 0<s ∧ blend t (first i) (second i)=vsmul s q) :
-    1≤∑ i, VectorAngle.angle (first i) (second i)/(2*Real.pi) := by
+    1≤∑ i, Geometry.Basic.VectorAngle.angle (first i) (second i)/(2*Real.pi) := by
   let axis : ι → Point := fun i => bisectorAxis (first i) (second i)
-  let width : ι → ℝ := fun i => VectorAngle.angle (first i) (second i)/(4*Real.pi)
+  let width : ι → ℝ := fun i => Geometry.Basic.VectorAngle.angle (first i) (second i)/(4*Real.pi)
   have haxis (i : ι) : sqNorm (axis i)=1 :=
     (bisector_properties (hfirst i) (hsecond i) (hshort i)).1
   have hwidth (i : ι) : width i∈Set.Icc (0 : ℝ) (1/2) := by
     constructor
-    · exact div_nonneg (VectorAngle.angle_mem_Icc _ _).1 (by positivity)
+    · exact div_nonneg (Geometry.Basic.VectorAngle.angle_mem_Icc _ _).1 (by positivity)
     · apply (div_le_iff₀ (by positivity : 0<4*Real.pi)).2
       nlinarith [hshort i,Real.pi_pos]
-  have hangle (i : ι) : 2*Real.pi*width i=VectorAngle.angle (first i) (second i)/2 := by
+  have hangle (i : ι) : 2*Real.pi*width i=Geometry.Basic.VectorAngle.angle (first i) (second i)/2 := by
     dsimp [width]
     field_simp [ne_of_gt Real.pi_pos]; ring
   have hc : ∀ q, sqNorm q=1 → ∃ i,
@@ -446,7 +447,7 @@ theorem ray_cover_shadow_sum {ι : Type*} [Fintype ι]
       hq ht0 ht1 hs he
   have hh := unit_caps_cover axis width haxis hwidth hc
   have hsum : (∑ i, 2*width i)=
-      ∑ i, VectorAngle.angle (first i) (second i)/(2*Real.pi) := by
+      ∑ i, Geometry.Basic.VectorAngle.angle (first i) (second i)/(2*Real.pi) := by
     apply Finset.sum_congr rfl
     intro i _
     dsimp [width]
@@ -456,7 +457,7 @@ theorem ray_cover_shadow_sum {ι : Type*} [Fintype ι]
 theorem common_witness_angle_lt_pi {x y w : Point} {r : ℝ}
     (hr : 0≤r) (hfar : r<length w)
     (hx : sqDist x w≤r^2) (hy : sqDist y w≤r^2) :
-    VectorAngle.angle x y<Real.pi := by
+    Geometry.Basic.VectorAngle.angle x y<Real.pi := by
   have hw : 0<length w := hr.trans_lt hfar
   have hq0 : 0≤r/length w := div_nonneg hr hw.le
   have hq1 : r/length w<1 := (div_lt_iff₀ hw).2 (by simpa using hfar)
@@ -479,11 +480,11 @@ theorem ray_cover_shadow_sum_of_witness {ι : Type*} [Fintype ι]
     (hsecond : ∀ i, sqDist (second i) (witness i)≤(rod i)^2)
     (hRay : ∀ q, sqNorm q=1 → ∃ i t s,
       0≤t ∧ t≤1 ∧ 0<s ∧ blend t (first i) (second i)=vsmul s q) :
-    1≤∑ i, VectorAngle.angle (first i) (second i)/(2*Real.pi) :=
+    1≤∑ i, Geometry.Basic.VectorAngle.angle (first i) (second i)/(2*Real.pi) :=
   ray_cover_shadow_sum first second
     (fun i => endpoint_length_pos (hr i) (hfar i) (hfirst i))
     (fun i => endpoint_length_pos (hr i) (hfar i) (hsecond i))
     (fun i => common_witness_angle_lt_pi (hr i) (hfar i) (hfirst i) (hsecond i)) hRay
 
 end
-end DiskCovering.N18.Classification.GuardCapacityCircle
+end DiskCovering.N18.Lower.Classification.GuardCapacityCircle

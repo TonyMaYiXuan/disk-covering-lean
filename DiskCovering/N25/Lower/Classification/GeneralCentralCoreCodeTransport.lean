@@ -9,14 +9,14 @@ labeling.  The hypotheses below describe only a finite encoding of the
 already constructed actual graph and the elementary sorted-triple pool;
 they contain no geometric classification premise. -/
 
-namespace DiskCovering.N25.Classification.GeneralCentralCoreActual
+namespace DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual
 
-open UnitDiskVoronoi GeneralCentralCore
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N25.Lower.Classification.GeneralCentralCore
 open scoped Classical
 noncomputable section
 
 variable {ρ : ℝ} {k d : Nat} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (P : Parameters C k d)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (P : Parameters C k d)
 
 def edgeImage (e : Edge) : Finset (Fin C.m) := transport C D P {e.1,e.2}
 
@@ -42,7 +42,7 @@ theorem edgeImage_injective (E : Finset Edge)
 theorem encoded_edges_transport (E : Finset Edge)
     (hE : ∀ e∈E,e.1<e.2 ∧ e.2<k+d)
     (hgraph : ∀ a b : Fin (k+d),sortedEdge a.val b.val∈E ↔ graph C D P a b) :
-    E.image (edgeImage C D P)=CentralPatchEuler.edges C.center C.centralBlock := by
+    E.image (edgeImage C D P)=DiskCovering.Geometry.CentralPatch.CentralPatchEuler.edges C.center C.centralBlock := by
   ext f
   constructor
   · intro hf
@@ -139,4 +139,4 @@ theorem encoded_faces_transport (E : Finset Edge) (T : Finset Face)
 
 
 end
-end DiskCovering.N25.Classification.GeneralCentralCoreActual
+end DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual

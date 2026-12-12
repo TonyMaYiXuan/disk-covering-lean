@@ -10,9 +10,11 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityAngular
 /-! A tall actual shallow center pays the two incident normal faces or
 the two ports of the same short ear. All bounds retain the original
 half-chord phase and the original outside witnesses. -/
-namespace DiskCovering.N23.Geometry.TallFanPhase
+namespace DiskCovering.N23.Lower.Geometry.TallFanPhase
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq)
 
-open SupportCapacity SupportCapacityGeometry UnitDiskVoronoi SharedEarShadow
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 def tall : ℝ := 53/25
@@ -28,7 +30,7 @@ theorem one_port_price {v b p η : ℝ}
     (hη : η≤Real.pi*(8/125)/2)
     (hv : v≤b-(4/125 : ℝ)*(1-Real.sin (Real.pi*p))) :
     v-η*(p/2)≤b-η/4+5*η^2/(192*(8/125 : ℝ)) := by
-  have h:=SharedEarPhase.port_pair_price hp (by norm_num : (0 : ℝ)<8/125) hη
+  have h:=DiskCovering.N23.Lower.Geometry.SharedEarPhase.port_pair_price hp (by norm_num : (0 : ℝ)<8/125) hη
     (b₀:=b) (b₁:=b) (e₀:=0) (e₁:=0)
     (by convert hv using 1; ring) (by convert hv using 1; ring)
   have he : 5*η^2/(96*(8/125 : ℝ)) = 2*(5*η^2/(192*(8/125 : ℝ))) := by ring
@@ -83,7 +85,7 @@ theorem mixed_normal_bound {v a p η B : ℝ}
   linarith only [hN,hJ,hprice]
 
 theorem tip_radial_bound {H : Point} (hH : tall*U≤length H) :
-    SharedEarPort.radialAngle H≤tip := by
+    DiskCovering.N23.Lower.Geometry.SharedEarPort.radialAngle H≤tip := by
   have ht : 0<tall := by norm_num [tall]
   have hratio:=div_le_div_of_nonneg_left U_pos.le (mul_pos ht U_pos) hH
   have he : U/(tall*U)=1/tall := by
@@ -96,17 +98,17 @@ theorem original_port_bound {A H W : Point} {a p : ℝ}
     (hw : U*(radialT U a-1)≤length W)
     (hA : sqDist W A≤U^2) (hW : sqDist W H≤U^2)
     (hH : tall*U≤length H) :
-    SharedEarPort.original A H W p≤tallPort a-
+    DiskCovering.N23.Lower.Geometry.SharedEarPort.original A H W p≤tallPort a-
       (4/125 : ℝ)*(1-Real.sin (Real.pi*p)) := by
   have ht : (1 : ℝ)<tall := by norm_num [tall]
   have hfar : U<length H := by nlinarith only [ht,U_pos,hH]
-  have h:=SharedEarPort.mixed_tip ha hp (by norm_num : (1 : ℝ)∈Set.Icc (0 : ℝ) 1)
+  have h:=DiskCovering.N23.Lower.Geometry.SharedEarPort.mixed_tip ha hp (by norm_num : (1 : ℝ)∈Set.Icc (0 : ℝ) 1)
     hw hA hW hfar
-  have hl:=SharedEarPhase.loss_lower ha
+  have hl:=DiskCovering.N23.Lower.Geometry.SharedEarPhase.loss_lower ha
   have hm:=mul_le_mul_of_nonneg_right hl
     (sub_nonneg.mpr (Real.sin_le_one (Real.pi*p)))
   have hr:=tip_radial_bound hH
-  unfold SharedEarShadow.port at h
+  unfold DiskCovering.N23.Lower.Geometry.SharedEarShadow.port at h
   unfold tallPort
   nlinarith only [h,hm,hr]
 
@@ -119,14 +121,14 @@ theorem original_port_price {A B H W₀ W₁ : Point} {a b p η : ℝ}
     (hA : sqDist W₀ A≤U^2) (hH₀ : sqDist W₀ H≤U^2)
     (hH₁ : sqDist W₁ H≤U^2) (hB : sqDist W₁ B≤U^2)
     (hH : tall*U≤length H) :
-    SharedEarPort.original A H W₀ p+SharedEarPort.original B H W₁ p-η*p≤
+    DiskCovering.N23.Lower.Geometry.SharedEarPort.original A H W₀ p+DiskCovering.N23.Lower.Geometry.SharedEarPort.original B H W₁ p-η*p≤
       tallPort a+tallPort b-η/2+5*η^2/(96*(8/125 : ℝ)) := by
   have h₀:=original_port_bound ha hp hw₀ hA hH₀ hH
   have h₁:=original_port_bound hb hp hw₁ hB hH₁ hH
-  have h:=SharedEarPhase.port_pair_price hp (by norm_num : (0 : ℝ)<8/125) hη
+  have h:=DiskCovering.N23.Lower.Geometry.SharedEarPhase.port_pair_price hp (by norm_num : (0 : ℝ)<8/125) hη
     (b₀:=tallPort a) (b₁:=tallPort b) (e₀:=0) (e₁:=0)
     (by convert h₀ using 1; ring) (by convert h₁ using 1; ring)
   simpa only [zero_add,sub_zero] using h
 
 end
-end DiskCovering.N23.Geometry.TallFanPhase
+end DiskCovering.N23.Lower.Geometry.TallFanPhase

@@ -12,7 +12,7 @@ meta import DiskCovering.Exact.Certificate.FastFin
 /-! Checked inverse anchor numbering and composition of the two boundary
 dihedral maps. The check uses the existing fan rows, not another case table. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -77,4 +77,4 @@ theorem fanAnchorComposition (B start rotation i : ℕ) (sourceReverse mapRevers
   have hmap : mapReverse ∈ [false,true] := by cases mapReverse <;> simp
   exact of_decide_eq_true (h start hs rotation hr i hi sourceReverse hsource mapReverse hmap)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

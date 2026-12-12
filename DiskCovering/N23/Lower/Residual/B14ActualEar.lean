@@ -19,10 +19,11 @@ meta import DiskCovering.N23.Lower.Residual.Directory.Checked
 fan and offset are chosen from the actual fan-edge bijection. Every source
 center, cap, noncap face, boundary switch and phase uses these same labels.
 The ear-tip disk is never removed from the cover. -/
-namespace DiskCovering.N23.Residual.B14ActualEar
+namespace DiskCovering.N23.Lower.Residual.B14ActualEar
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open FiniteDirectedCycles B14EarCatalogue
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N23.Lower.Residual.B14EarCatalogue
 open scoped BigOperators Classical
 noncomputable section
 
@@ -94,7 +95,7 @@ theorem fan_admissible : Admissible P.fan P.offset := by
   refine ⟨P.fan_sum,?_,?_,?_⟩
   · intro i
     have hs : D.centralShell.card=7 := D.centralBoundary_size.symm.trans P.rim
-    have hinj:=OriginEarStar.b14_support_injective D P.ear.boundary hs
+    have hinj:=Classification.StrictVoronoiCover.OriginEarStar.b14_support_injective D P.ear.boundary hs
     have hpos : D.fanLength (P.rimIndex i)≠0 := by
       intro hz
       have he:=(D.fan_zero_iff_support_repeat P.outside (P.rimIndex i)).mp hz
@@ -126,7 +127,7 @@ theorem fan_start_next (i : Fin 6) :
       (finRotate 13)^[P.fan i.castSucc]
         (P.ear.fanOwner P.outside (P.rimIndex i.castSucc) 0) := by
   rw [P.ear.fanOwner_first_previous_last,P.rimIndex_succ,
-    VoronoiAnnulusLink.previous,Equiv.symm_apply_apply,P.ear.fanOwner_iterate]
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply,P.ear.fanOwner_iterate]
   rfl
 
 theorem fan_start_prefix (i : Fin 7) :
@@ -174,17 +175,17 @@ theorem label_shallow (i : Fin 7) :
   simp only [label,dite_eq_right h0,dite_eq_left h1,Nat.add_sub_cancel_left]
 
 theorem label_outerIndex (j : ℕ) :
-    P.label (B14EarCatalogue.outerIndex P.offset j)=P.ear.owner (P.outer j) := by
+    P.label (DiskCovering.N23.Lower.Residual.B14EarCatalogue.outerIndex P.offset j)=P.ear.owner (P.outer j) := by
   have hj : (j+13-P.offset)%13<13 := Nat.mod_lt _ (by decide)
   by_cases hz : (j+13-P.offset)%13=0
   · have he : P.outer j=0 := Fin.ext hz
-    unfold B14EarCatalogue.outerIndex
-    rw [ite_eq_left hz, B14Ear.owner, he]
+    unfold DiskCovering.N23.Lower.Residual.B14EarCatalogue.outerIndex
+    rw [ite_eq_left hz, Classification.StrictVoronoiCover.B14Ear.owner, he]
     rfl
   · have hk : (j+13-P.offset)%13+1<14 := by omega
     have hn : P.outer j≠0 := fun he => hz (congrArg Fin.val he)
-    unfold B14EarCatalogue.outerIndex
-    rw [ite_eq_right hz, B14Ear.owner, PeeledFourteen.gamma, ite_eq_right hn]
+    unfold DiskCovering.N23.Lower.Residual.B14EarCatalogue.outerIndex
+    rw [ite_eq_right hz, Classification.StrictVoronoiCover.B14Ear.owner, Classification.PeeledFourteen.gamma, ite_eq_right hn]
     exact P.label_outer ⟨_,hk⟩
 
 def roleFace (r : Role) (hr : r.Valid P.fan) : D.Face :=
@@ -198,33 +199,33 @@ theorem role_vertices (r : Role) (hr : r.Valid P.fan) :
   cases r with
   | cap =>
     rw [roleFace,P.ear.cap_vertices]
-    simp only [Role.face,vertices,Finset.image_insert,Finset.image_singleton]
+    simp only [B14EarCatalogue.Role.face,vertices,Finset.image_insert,Finset.image_singleton]
     rfl
   | fan i k =>
     rw [roleFace,P.ear.fanFace_vertices P.outside,P.fan_owner_prefix,P.fan_owner_prefix]
-    simp only [Role.face,vertices,Finset.image_insert,Finset.image_singleton,
+    simp only [B14EarCatalogue.Role.face,vertices,Finset.image_insert,Finset.image_singleton,
       P.label_shallow,P.label_outerIndex,Fin.val_castSucc,Fin.val_succ,Nat.add_assoc]
   | rim i =>
     rw [roleFace,D.support_face_vertices,P.rimIndex_next,P.support_prefix]
     have hn : (finRotate 7 i).val=(i.val+1)%7 := finRotate_val i
-    simp only [Role.face,vertices,Finset.image_insert,Finset.image_singleton,
+    simp only [B14EarCatalogue.Role.face,vertices,Finset.image_insert,Finset.image_singleton,
       P.label_shallow,P.label_outerIndex,← hn]
 
-def frame (rev : Bool) : BoundaryPhase.CyclicMap D.B :=
+def frame (rev : Bool) : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap D.B :=
   ⟨P.ear.index (if rev then 1 else 0),rev⟩
 
 private theorem frame_owner_index : ∀ s j : Fin 14,∀ rev : Bool,
-    (PhysicalFrame.owner
-      (⟨PeeledFourteen.advance s (if rev then 1 else 0),rev⟩ : BoundaryPhase.CyclicMap 14) j).val=
-      (s.val+B14EarCatalogue.label rev j.val)%14 := by native_decide
+    (Classification.PhysicalFrame.owner
+      (⟨Classification.PeeledFourteen.advance s (if rev then 1 else 0),rev⟩ : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 14) j).val=
+      (s.val+DiskCovering.N23.Lower.Residual.B14EarCatalogue.label rev j.val)%14 := by native_decide
 
 theorem label_source_owner (rev : Bool) (j : Fin 14) :
-    P.label (B14EarCatalogue.label rev j.val)=
+    P.label (DiskCovering.N23.Lower.Residual.B14EarCatalogue.label rev j.val)=
       D.framedOwner (P.frame rev) (Fin.cast P.ear.boundary.symm j) := by
-  have hs : B14EarCatalogue.label rev j.val<14 := by
+  have hs : DiskCovering.N23.Lower.Residual.B14EarCatalogue.label rev j.val<14 := by
     cases rev
     · exact j.isLt
-    · unfold B14EarCatalogue.label
+    · unfold DiskCovering.N23.Lower.Residual.B14EarCatalogue.label
       rw [ite_eq_left rfl,ite_eq_left j.isLt]
       exact Nat.mod_lt _ (by decide)
   rw [P.label_outer ⟨_,hs⟩]
@@ -233,14 +234,14 @@ theorem label_source_owner (rev : Bool) (j : Fin 14) :
   have h:=frame_owner_index P.ear.start j rev
   have hb : D.boundary.count = 14 := P.ear.boundary
   cases rev <;>
-    norm_num [StrictVoronoiCover.framedOwner,frame,B14Ear.original,B14Ear.index,
-      PeeledFourteen.advance,PhysicalFrame.owner,PhysicalFrame.anchor,
-      BoundaryPhase.CyclicMap.index,finRotate_val,Fin.val_add,P.ear.boundary,hb] at h ⊢ <;> exact h.symm
+    norm_num [Classification.StrictVoronoiCover.framedOwner,frame,Classification.StrictVoronoiCover.B14Ear.original,Classification.StrictVoronoiCover.B14Ear.index,
+      Classification.PeeledFourteen.advance,Classification.PhysicalFrame.owner,Classification.PhysicalFrame.anchor,
+      DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,finRotate_val,Fin.val_add,P.ear.boundary,hb] at h ⊢ <;> exact h.symm
 
 variable {s : Source} {rev : Bool} (M : Matching P.fan P.offset rev s)
 
 def sourceCenter (i : Fin s.centers) : Fin D.m :=
-  P.label (B14EarCatalogue.label rev i.val)
+  P.label (DiskCovering.N23.Lower.Residual.B14EarCatalogue.label rev i.val)
 
 theorem source_owner_label (i : Fin s.boundary) :
     P.sourceCenter (s := s) (rev := rev)
@@ -278,11 +279,11 @@ theorem source_face_vertices (k : Fin s.faces.length) (v : ℕ)
   refine ⟨hvlt,?_⟩
   rw [sourceFace,P.role_vertices,← (P.sourceRole_spec M k).2]
   apply Finset.mem_image.mpr
-  refine ⟨B14EarCatalogue.label rev v,?_,rfl⟩
+  refine ⟨DiskCovering.N23.Lower.Residual.B14EarCatalogue.label rev v,?_,rfl⟩
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hv
   rcases hv with rfl | rfl | rfl <;> simp [vertices,mappedFace]
 
-def sourceBinding : Candidate.PhysicalSourceBinding D s where
+def sourceBinding : DiskCovering.N23.Lower.Candidate.PhysicalSourceBinding D s where
   boundary_eq:=M.boundary.trans P.ear.boundary.symm
   boundary_le_centers:=by rw [M.boundary,M.centers];omega
   frame:=P.frame rev
@@ -291,21 +292,21 @@ def sourceBinding : Candidate.PhysicalSourceBinding D s where
   faceLabel:=P.sourceFace M
   face_vertices:=P.source_face_vertices M
 
-def sourceGeometry : DBM.Geometry s D.rho := (P.sourceBinding M).geometry
+def sourceGeometry : DiskCovering.N23.Lower.Residual.DBM.Geometry s D.rho := (P.sourceBinding M).geometry
 
 /-- The original 191 accepted rows are consumed on physical faces. The
 nine remaining rows are faithfully retained as explicit alternatives. -/
 theorem remaining_word : ∃ rev : Bool,
     (word P.fan rev,reflectedOffset P.fan P.offset rev)∈unclosedWords := by
-  rcases B14EarCatalogue.classification P.fan P.offset P.fan_admissible with h | ⟨s,hs,rev,M⟩
+  rcases DiskCovering.N23.Lower.Residual.B14EarCatalogue.classification P.fan P.offset P.fan_admissible with h | ⟨s,hs,rev,M⟩
   · exact h
-  · obtain ⟨record,hcheck,hsource⟩:=Directory.all_sources_certified s hs
+  · obtain ⟨record,hcheck,hsource⟩:=DiskCovering.N23.Lower.Residual.Directory.all_sources_certified s hs
     have hf : False := by
-      apply Residual.excludes record hcheck D.radius_nonneg D.rho_lt.le
+      apply DiskCovering.N23.Lower.Residual.excludes record hcheck D.radius_nonneg D.rho_lt.le
       rw [hsource]
       exact P.sourceGeometry M
     exact hf.elim
 
 end Data
 end
-end DiskCovering.N23.Residual.B14ActualEar
+end DiskCovering.N23.Lower.Residual.B14ActualEar

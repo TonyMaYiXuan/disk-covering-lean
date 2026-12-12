@@ -5,16 +5,18 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification.ActualCentral
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open TwoLayerBoundaryCount CentralRootBlock CentralBarrier
+namespace DiskCovering.N26.Lower.Classification.ActualCentral
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier
 open scoped Classical BigOperators
 noncomputable section
 variable {n : ℕ} {d : Fin n → Point} {σ : ℝ} {C : BoundaryCycle d} (A : Frame d σ C)
 
 /-- The positive path through every exterior face at this shell vertex. -/
 def Frame.star (i : Fin A.rim.size) :=
-  VoronoiOrientedStarPath.inner A.diagram.normalized A.root A.rootDeep A.deep
+  Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.inner A.diagram.normalized A.root A.rootDeep A.deep
     (by have := A.nine; omega) A.rim i
 
 theorem Frame.middle_outside (i : Fin A.rim.size) (j : Fin (A.star i).length)
@@ -26,9 +28,9 @@ theorem Frame.middle_outside (i : Fin A.rim.size) (j : Fin (A.star i).length)
   have hset := P.face_vertices k
   have hv : A.rim.vertex i ∈ (P.face k).val := by rw [hset]; simp
   have hw : P.vertex j ∈ (P.face k).val := by rw [hset]; simp [k]
-  have ha : VoronoiAnnulusLink.Adjacent d (originalBlock A.root) (A.rim.vertex i)
+  have ha : Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.Adjacent d (originalBlock A.root) (A.rim.vertex i)
       (P.vertex j) := ⟨(P.vertex_ne j).symm,P.face k,P.face_allowed k,hv,hw⟩
-  rcases VoronoiAnnulusLink.inner_exterior_neighbor A.diagram.normalized A.root
+  rcases Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.inner_exterior_neighbor A.diagram.normalized A.root
       A.rootDeep A.deep (by have := A.nine; omega) A.rim i hinside ha with hl | hr
   · have h := congrArg Fin.val (P.vertex.injective (hl.trans P.first_eq.symm))
     change j.val = 0 at h
@@ -74,4 +76,4 @@ theorem Frame.advance_faces (hfull : originalBlock A.root = interiorSites d)
     exact (A.star i).face_vertices _
 
 end
-end DiskCovering.N26.Classification.ActualCentral
+end DiskCovering.N26.Lower.Classification.ActualCentral

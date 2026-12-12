@@ -17,9 +17,10 @@ This is a finite-chain proof of the required separation.  It does not
 assume a planar annulus or a prescribed triangulation normal form.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles FiniteCycleFilling
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -71,11 +72,11 @@ namespace StrictVoronoiCover.ActualAngularCycle
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
 theorem III_face_on_cycle_edge_is_inside (i : Fin C.cycle.length)
-    (f : D.Face) (hf : f∈D.IIIfaces)
+    (f : D.Face) (hf : f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D))
     (hfe : (C.skeletonEdge i).val∈f.linkTriangle.edges) :
     f=(C.support i).inside := by
   let e := (C.cycle.vertex i,C.cycle.vertex (finRotate C.cycle.length i))
-  have hne : e.1≠e.2 := D.IIIboundary_simple.1 e (C.cycle.edge_mem i)
+  have hne : e.1≠e.2 := (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 e (C.cycle.edge_mem i)
   have hp := ((f.linkTriangle_edge _ _).mp hfe).2
   have hpos : e∈f.positiveEdges := by
     rcases (f.positive_edge_iff_pair e hne).mpr hp with h | h
@@ -99,12 +100,12 @@ theorem support_inside_in_filling (i : Fin C.cycle.length) :
   obtain ⟨f,hf,h1,h2⟩ := C.filling_cycle_edge_has_face i
   have hfe : (C.skeletonEdge i).val∈f.linkTriangle.edges :=
     (f.linkTriangle_edge _ _).mpr
-      ⟨D.IIIboundary_simple.1 _ (C.cycle.edge_mem i),h1,h2⟩
+      ⟨(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 _ (C.cycle.edge_mem i),h1,h2⟩
   have h := C.III_face_on_cycle_edge_is_inside i f (C.fillingFaces_subset_III hf) hfe
   simpa only [h] using hf
 
 /-- An unselected III face has no edge in the filling graph. -/
-theorem III_face_outside_filling_disjoint (f : D.Face) (hf : f∈D.IIIfaces)
+theorem III_face_outside_filling_disjoint (f : D.Face) (hf : f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D))
     (hnot : f∉C.fillingFaces) (e : ActualEdge D.center) (he : e∈C.fillingEdges) :
     e.val∉f.linkTriangle.edges := by
   intro hef
@@ -177,13 +178,13 @@ theorem ownerFree_filling_projection_closed
       intro hfe
       exact he ((C.mem_fillingEdges e).mpr ⟨f,hF,hfe⟩)
     rw [hp,map_smul,actualFaceBoundary_closed D.prepared.general_position.no_three,smul_zero]
-  · by_cases hIII : f∈D.IIIfaces
+  · by_cases hIII : f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)
     · have hp : edgeProjection C.fillingEdges (actualEdgeFaceBoundary f)=0 := by
         apply edgeProjection_eq_zero
         intro e he
         exact ite_eq_right (C.III_face_outside_filling_disjoint f hIII hF e he)
       rw [hp,smul_zero,map_zero]
-    · have hz := StrictVoronoiCover.OwnerFreeFilling.coefficient_zero_of_not_III
+    · have hz := DiskCovering.N22.Lower.Classification.StrictVoronoiCover.OwnerFreeFilling.coefficient_zero_of_not_III
         D coeff chain hboundary hownerZero f hIII
       rw [hz,zero_smul,map_zero]
 
@@ -256,7 +257,7 @@ branches.  In particular no separate exterior III island is presumed away.
 theorem IIIfaces_eq_fillingFaces
     (hoff : D.originSite∉C.cycleVertices)
     (hinterior : D.interiorSites=insert D.originSite C.cycleVertices) :
-    D.IIIfaces=C.fillingFaces := by
+    (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)=C.fillingFaces := by
   apply Finset.Subset.antisymm
   · intro f hf
     by_contra hnot
@@ -272,12 +273,12 @@ theorem IIIfaces_eq_fillingFaces
       all_goals
         apply Finset.mem_sdiff.mpr
         refine ⟨Finset.mem_univ _,?_⟩
-      · apply (D.mem_IIIfaces f).mp hf
+      · apply ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mp hf
         have h := (actualEdge_mem e (actualEdgeSrc e)).mp (Or.inl rfl)
         rcases Sym2.mem_iff.mp h with h | h
         · simpa only [h] using f.labels_mem 0
         · simpa only [h] using f.labels_mem 1
-      · apply (D.mem_IIIfaces f).mp hf
+      · apply ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mp hf
         have h := (actualEdge_mem e (actualEdgeDst e)).mp (Or.inr rfl)
         rcases Sym2.mem_iff.mp h with h | h
         · simpa only [h] using f.labels_mem 0
@@ -288,4 +289,4 @@ theorem IIIfaces_eq_fillingFaces
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

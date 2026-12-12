@@ -9,7 +9,7 @@ public import Mathlib.Data.Set.Card
 /-! A connected finite graph of maximum degree two with an endpoint is a
 single spanning path.  In particular it has exactly two degree-one vertices. -/
 
-namespace DiskCovering.FiniteLinkMaxDegree
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkMaxDegree
 
 open SimpleGraph
 open scoped Classical
@@ -163,4 +163,4 @@ theorem endpoint_card_two (G : SimpleGraph V) [DecidableRel G.Adj]
   simp [hab]
 
 end
-end DiskCovering.FiniteLinkMaxDegree
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkMaxDegree

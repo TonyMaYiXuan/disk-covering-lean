@@ -10,13 +10,15 @@ meta import DiskCovering.N24.Lower.B15.Circle.SixGuardMultiplicity
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixGuardEnergy
-open Energy RoundedSchur SixGuardRods
+namespace DiskCovering.N24.Lower.B15.Circle.SixGuardEnergy
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Energy DiskCovering.Energy.Graph DiskCovering.Energy.Graph.RoundedSchur DiskCovering.N24.Lower.B15.Circle.SixGuardRods
 open scoped BigOperators
 
 abbrev Mark := Fin 37
 abbrev PairId := Fin 15
-def value (m : Mark) (k : ℕ) := (SixGuardData.words.getD (72*m.val+k) 0).toNat
+def value (m : Mark) (k : ℕ) := (DiskCovering.N24.Lower.B15.Circle.SixGuardData.words.getD (72*m.val+k) 0).toNat
 def tag (m : Mark) : Core := ⟨value m 0 % 39,by omega⟩
 def guard (m : Mark) (j : Port) : Fin 6 := ⟨value m (1+j.val)%6,by omega⟩
 def mass (m : Mark) (e : Fin 48) := value m (9+e.val)
@@ -76,29 +78,29 @@ private theorem edges (σ : Fin 6 ≃ Fin 6) (i : Core) (g : Port → Fin 6) (e 
       exact congrArg (fun v => (embed (anchor _), v)) (atPin σ _)
     · simp only [edge,dite_eq_right h,ite_eq_right last,fixed]
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
-variable (H : ActualLayer D C) (L : CoreLabels.Labels D C) (i : Core) (a : Action)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
+variable (H : ActualLayer D C) (L : DiskCovering.N24.Lower.B15.Circle.CoreLabels.Labels D C) (i : Core) (a : Action)
 
 structure Priced where
   physical : Realization D C H L i a
   double_guards : (Minimality.OriginalCapacity.repeated D C.rim).card=2
   multiplicity : ∀ j∈B14.SupportCircle.used D C.rim, (B14.SupportCircle.hits D C.rim j).card=
     if j∈Minimality.OriginalCapacity.repeated D C.rim then 2 else 1
-  winding : (∑ j, GuardAngles.step D C j)=1
-  turn_nonneg : ∀ j,0≤GuardAngles.step D C j
-  turn_bound : ∀ j, |GuardAngles.step D C j|≤(GuardAngles.cap:ℝ)
+  winding : (∑ j, DiskCovering.N24.Lower.B15.Circle.GuardAngles.step D C j)=1
+  turn_nonneg : ∀ j,0≤DiskCovering.N24.Lower.B15.Circle.GuardAngles.step D C j
+  turn_bound : ∀ j, |DiskCovering.N24.Lower.B15.Circle.GuardAngles.step D C j|≤(DiskCovering.N24.Lower.B15.Circle.GuardAngles.cap:ℝ)
   budget : ∀ (m : Mark) (σ : Fin 6 ≃ Fin 6), tag m=i → (σ ∘ guard m)=physical.guard →
     (∑ p, (stiff m p:ℝ)*sqDist (D.center (D.boundary.owner (physical.owners (σ (ends p).1))))
        (D.center (D.boundary.owner (physical.owners (σ (ends p).2))))) ≤ (massScale:ℝ)*D.rho^2
 
   radii : ∀ t, ∃ k : Radial.DirectPrice.Bin,
-    (Radial.DirectPrice.low k:ℝ)≤D.arc (physical.owners t) ∧
-    D.arc (physical.owners t)≤(Radial.DirectPrice.high k:ℝ) ∧
-    1+(Radial.DirectPrice.tmin k:ℝ)≤SixGuardRadius.normRadius (physical.points (pin t)) ∧
-    SixGuardRadius.normRadius (physical.points (pin t))≤SixGuardRadius.cut/comparisonRadius
+    (Radial.DirectPrice.low k:ℝ)≤(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (physical.owners t) ∧
+    (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (physical.owners t)≤(Radial.DirectPrice.high k:ℝ) ∧
+    1+(Radial.DirectPrice.tmin k:ℝ)≤DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.normRadius (physical.points (pin t)) ∧
+    DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.normRadius (physical.points (pin t))≤DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.cut/comparisonRadius
   clipped : ∀ (m : Mark) (σ : Fin 6 ≃ Fin 6), tag m=i → (σ ∘ guard m)=physical.guard →
-    (∑ p, (stiff m p:ℝ)*sqDist (SixGuardRadius.clip (physical.points (pin (σ (ends p).1))))
-      (SixGuardRadius.clip (physical.points (pin (σ (ends p).2))))) ≤ (massScale:ℝ)
+    (∑ p, (stiff m p:ℝ)*sqDist (DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip (physical.points (pin (σ (ends p).1))))
+      (DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip (physical.points (pin (σ (ends p).2))))) ≤ (massScale:ℝ)
 
 theorem actual (X : Realization D C H L i a) (hr : R≤comparisonRadius) (hb : D.B=15)
     (hk : (B14.SupportCircle.used D C.rim).card=6) : Nonempty (Priced D C H L i a) := by
@@ -113,8 +115,8 @@ theorem actual (X : Realization D C H L i a) (hr : R≤comparisonRadius) (hb : D
     simp only [Function.comp_apply,hi]
     rw [a1,a2]
     exact X.rod_bound e
-  obtain ⟨nr,multiplicity⟩ := SixGuardMultiplicity.actual D C H hb hu hk
-  refine ⟨⟨X,nr,multiplicity,GuardAngles.winding D C hu,OriginalWord.step_nonneg D C H hr hb,GuardAngles.bounded D C hu,?_,?_,?_⟩⟩
+  obtain ⟨nr,multiplicity⟩ := DiskCovering.N24.Lower.B15.Circle.SixGuardMultiplicity.actual D C H hb hu hk
+  refine ⟨⟨X,nr,multiplicity,DiskCovering.N24.Lower.B15.Circle.GuardAngles.winding D C hu,DiskCovering.N24.Lower.B15.OriginalWord.step_nonneg D C H hr hb,DiskCovering.N24.Lower.B15.Circle.GuardAngles.bounded D C hu,?_,?_,?_⟩⟩
   · intro m σ hi hg
     have b := bound m (X.points ∘ relabel σ) (sq_nonneg D.rho) (networks m σ hi hg)
     have pins (v : Fin 6) : X.points (relabel σ (pin v)) =
@@ -122,11 +124,11 @@ theorem actual (X : Realization D C H L i a) (hr : R≤comparisonRadius) (hb : D
       (congrArg X.points (atPin σ v)).trans (X.owners_at (σ v))
     simpa only [Function.comp_apply,pins] using b
   · intro t
-    simpa only [pin,X.owners_at] using SixGuardRadius.actual D hu (X.owners t)
+    simpa only [pin,X.owners_at] using DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.actual D hu (X.owners t)
   · intro m σ hi hg
-    have b := bound m (SixGuardRadius.clip ∘ X.points ∘ relabel σ) (by norm_num : (0:ℝ)≤1)
-      (fun e => SixGuardRadius.rods D.radius_nonneg hu (networks m σ hi hg e))
+    have b := bound m (DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.clip ∘ X.points ∘ relabel σ) (by norm_num : (0:ℝ)≤1)
+      (fun e => DiskCovering.N24.Lower.B15.Circle.SixGuardRadius.rods D.radius_nonneg hu (networks m σ hi hg e))
     simpa only [Function.comp_apply,atPin,mul_one] using b
 
 end
-end DiskCovering.N24.B15.Circle.SixGuardEnergy
+end DiskCovering.N24.Lower.B15.Circle.SixGuardEnergy

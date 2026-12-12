@@ -7,8 +7,11 @@ meta import DiskCovering.N26.Lower.Minimality.RimCounts
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.Winding
-open Classification.ActualCentral UnitDiskVoronoi Cuts _root_.DiskCovering.N26.Residual.B16Ring.Order FiniteDirectedCycles Minimality
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Winding
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Cuts DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Order DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N26.Lower.Minimality
 open scoped Classical BigOperators
 noncomputable section
 
@@ -21,29 +24,29 @@ private theorem balance : ∀ a b t : Fin 16,
 private theorem length_check : ∀ a b : Fin 16, (∑ t,bit a b t)=distance a b := by native_decide
 private theorem nonempty_check : ∀ a b : Fin 16, a≠b → bit a b a=1 := by native_decide
 private theorem support_check : ∀ (k K t : Fin 11),
-    k.val≤9 → Classification.supported 16 k K t=true → 6≤K.val := by native_decide
+    k.val≤9 → DiskCovering.N26.Lower.Classification.supported 16 k K t=true → 6≤K.val := by native_decide
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary) (hb : D.B=16)
 
 def step (i : Fin A.rim.size) :=
-  distance (mark D hb A (VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i)
+  distance (mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i)
 
 def marks := Finset.univ.image (mark D hb A)
 def live (i : Fin A.rim.size) (t : Fin 16) :=
-  bit (mark D hb A (VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) t
+  bit (mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) t
 def multiplicity (t : Fin 16) := ∑ i,live D A hb i t
 
 theorem six_marks (hR : R≤workingUpper) (hm : D.m=26) : 6≤(marks D A hb).card := by
-  obtain ⟨X⟩ := Classification.original_cycle D hR
-  have ten := ((Classification.shell_cases X hm).2.2.1 hb).2
+  obtain ⟨X⟩ := DiskCovering.N26.Lower.Classification.original_cycle D hR
+  have ten := ((DiskCovering.N26.Lower.Classification.shell_cases X hm).2.2.1 hb).2
   let owners := (usedOwners X).card
-  let repeats := (Classification.repeatedOwners X).card
-  have budget : owners+repeats≤X.cycle.length := Classification.repeat_budget (C:=X)
+  let repeats := (DiskCovering.N26.Lower.Classification.repeatedOwners X).card
+  have budget : owners+repeats≤X.cycle.length := DiskCovering.N26.Lower.Classification.repeat_budget (C:=X)
   let k : Fin 11 := ⟨X.cycle.length,by omega⟩
   let K : Fin 11 := ⟨owners,by omega⟩
   let t : Fin 11 := ⟨repeats,by omega⟩
-  have check : Classification.supported 16 k.val K.val t.val=true :=
-    Classification.actual_supported_at (Classification.atCap D hR) X hb
+  have check : DiskCovering.N26.Lower.Classification.supported 16 k.val K.val t.val=true :=
+    DiskCovering.N26.Lower.Classification.actual_supported_at (DiskCovering.N26.Lower.Classification.atCap D hR) X hb
   have lo : 6≤(usedOwners X).card := support_check k K t ten check
   have sub : (usedOwners X).image (finCongr hb) ⊆ marks D A hb := by
     intro z hz
@@ -75,7 +78,7 @@ theorem uniform (s t : Fin 16) : multiplicity D A hb s=multiplicity D A hb t := 
 /-- Each nonempty support sector uses at most its initial marked owner.
 Repeated supports do not require injective marking. -/
 theorem at_most_one (i : Fin A.rim.size) : ∑ t∈marks D A hb,live D A hb i t≤1 := by
-  let p := mark D hb A (VoronoiAnnulusLink.previous A.rim i)
+  let p := mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)
   have small (t : Fin 16) (ht : t∈marks D A hb) :
       live D A hb i t ≤ (if t=p then 1 else 0) := by
     by_cases h : t=p
@@ -91,12 +94,12 @@ theorem at_most_one (i : Fin A.rim.size) : ∑ t∈marks D A hb,live D A hb i t�
 theorem wind_all (hR : R≤workingUpper) (hm : D.m=26) :
     ∑ i,step D A hb i=16 := by
   let m := mark D hb A
-  let p := VoronoiAnnulusLink.previous A.rim
+  let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim
   let c := multiplicity D A hb 0
   let S := marks D A hb
   have K : 6≤S.card := six_marks D A hb hR hm
-  have total : D.B+(TwoLayerBoundaryCount.interiorSites D.center).card=D.m := D.boundary_add_interior
-  have small := Finset.card_le_card (CentralRootBlock.originalBlock_subset A.root)
+  have total : D.B+(DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center).card=D.m := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
+  have small := Finset.card_le_card (DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock_subset A.root)
   have k := A.root_off_rim
   have ten : A.rim.size≤10 := by omega
   have per (t : Fin 16) : multiplicity D A hb t=c := uniform D A hb t 0
@@ -118,7 +121,7 @@ theorem wind_all (hR : R≤workingUpper) (hm : D.m=26) :
       omega
     let o : Fin A.rim.size := ⟨0,by have := A.seven; omega⟩
     have move (i : Fin A.rim.size) : m (finRotate A.rim.size i)=m i := by
-      simpa only [p,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using (same (finRotate A.rim.size i)).symm
+      simpa only [p,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using (same (finRotate A.rim.size i)).symm
     have loop (n : ℕ) : m ((finRotate A.rim.size)^[n] o)=m o := by
       induction n with
       | zero => rfl
@@ -141,4 +144,4 @@ theorem wind_all (hR : R≤workingUpper) (hm : D.m=26) :
     _ = 16 := by simp [per,one]
 
 end
-end DiskCovering.N26.Residual.B16Ring.Winding
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Winding

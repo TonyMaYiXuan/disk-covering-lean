@@ -1,17 +1,20 @@
 module
 
 public import DiskCovering.N26.Lower.Candidate.Incidence
+public import DiskCovering.N26.Root.Frame
 public import DiskCovering.Energy.Harmonic.DirichletResponse
 public import DiskCovering.Exact.Matrix.FiniteQuadraticForm
 meta import DiskCovering.N26.Lower.Candidate.Incidence
+meta import DiskCovering.N26.Root.Frame
 meta import DiskCovering.Energy.Harmonic.DirichletResponse
 meta import DiskCovering.Exact.Matrix.FiniteQuadraticForm
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
+namespace DiskCovering.N26.Lower.Candidate
+open DiskCovering.N26.Root (anchors)
 open scoped BigOperators Matrix
-open DirichletResponse
+open Energy.Harmonic.DirichletResponse
 
 def touching (v u : Node) : Prop :=
   ∃ e : Rod, edge e = (v,u) ∨ edge e = (u,v)
@@ -73,8 +76,8 @@ theorem grounded_unit (w : Rod → ℝ) (hw : ∀ e, 0 < w e) : IsUnit (grounded
     change (groundedMatrix w).mulVec (a-b)=0
     rw [Matrix.mulVec_sub,hab,sub_self]
   have hrow (i : Fin 46) : ∑ j, groundedMatrix w i j * f j = 0 := congrFun hf i
-  have hquad : FiniteQuadraticForm.quad (groundedMatrix w) f = 0 := by
-    unfold FiniteQuadraticForm.quad
+  have hquad : Exact.Matrix.FiniteQuadraticForm.quad (groundedMatrix w) f = 0 := by
+    unfold Exact.Matrix.FiniteQuadraticForm.quad
     apply Finset.sum_eq_zero
     intro i _
     calc
@@ -84,7 +87,7 @@ theorem grounded_unit (w : Rod → ℝ) (hw : ∀ e, 0 < w e) : IsUnit (grounded
         intro j _
         ring
       _ = 0 := by rw [hrow,mul_zero]
-  have hg := FiniteQuadraticForm.quad_gram_identity (groundedMatrix w)
+  have hg := Exact.Matrix.FiniteQuadraticForm.quad_gram_identity (groundedMatrix w)
     (fun e i => incidence edge e (Fin.natAdd 16 i)) w (fun _ _ => rfl) f
   simp_rw [freeInc_action] at hg
   have hdiff (e : Rod) : zeroExtend f (edge e).1 = zeroExtend f (edge e).2 := by
@@ -104,14 +107,14 @@ theorem grounded_unit (w : Rod → ℝ) (hw : ∀ e, 0 < w e) : IsUnit (grounded
 abbrev Extension := Matrix (Fin 46) Anchor ℝ
 
 def canonicalExtension (w : Rod → ℝ) : Extension :=
-  HarmonicResponse.response (groundedMatrix w) (boundaryBlock edge w)
+  Exact.Matrix.HarmonicResponse.response (groundedMatrix w) (boundaryBlock edge w)
 
 def SolvesDirichlet (w : Rod → ℝ) (T : Extension) : Prop :=
   groundedMatrix w * T + boundaryBlock edge w = 0
 
 theorem canonical_solves (w : Rod → ℝ) (hw : ∀ e, 0 < w e) :
     SolvesDirichlet w (canonicalExtension w) :=
-  HarmonicResponse.response_equation _ _ (grounded_unit w hw)
+  Exact.Matrix.HarmonicResponse.response_equation _ _ (grounded_unit w hw)
 
 end
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

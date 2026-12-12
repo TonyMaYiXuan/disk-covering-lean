@@ -6,9 +6,9 @@ meta import DiskCovering.N25.Lower.B15.K9.Exterior.WheelAtlas
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.WheelRoutes.Block021
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.WheelRoutes.NineExterior.Block021
 
-def rows : List WheelAtlas.Row := [
+def rows : List DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas.Row := [
   ⟨504, [⟨⟨![0, 2, 2, 3, 1, 2, 1, 1, 3], 451, ⟨0, false⟩, ![15, 16, 17, 18, 19, 20, 21, 22, 23, 24], #[.outside 0, .isolated 0, .outside 1, .physical 16 17 24, .outside 2, .physical 17 18 24, .outside 3, .physical 18 19 24, .isolated 0, .outside 4, .physical 19 20 24, .outside 5, .physical 20 21 24, .unitStep 6, .outside 6, .isolated 0, .isolated 0, .outside 7, .physical 22 23 24, .outside 8, .isolated 0]⟩, [none, some 1, some 3, some 5, some 6, some 9, some 13, some 14]⟩]⟩,
   ⟨505, [⟨⟨![0, 2, 2, 3, 2, 0, 3, 0, 3], 452, ⟨0, false⟩, ![15, 16, 17, 18, 19, 15, 21, 22, 23, 24], #[.outside 0, .isolated 0, .outside 1, .physical 16 17 24, .outside 2, .physical 17 18 24, .outside 3, .physical 18 19 24, .outside 4, .isolated 0, .outside 5, .physical 21 24 24, .outside 6, .outside 6, .outside 7, .physical 22 23 24, .outside 8, .physical 23 24 24]⟩, [none, some 1, some 3, some 5, some 6, some 8, some 10, some 11, some 13, some 14]⟩]⟩,
   ⟨506, [⟨⟨![0, 2, 2, 3, 2, 1, 1, 1, 3], 453, ⟨0, false⟩, ![15, 16, 17, 18, 19, 20, 21, 22, 23, 24], #[.outside 0, .isolated 0, .outside 1, .physical 16 17 24, .outside 2, .physical 17 18 24, .outside 3, .physical 18 19 24, .outside 4, .isolated 0, .unitStep 5, .isolated 0, .physical 20 21 24, .unitStep 6, .outside 6, .isolated 0, .unitStep 7, .outside 7, .physical 22 23 24, .outside 8, .isolated 0]⟩, [none, some 1, some 3, some 5, some 6, some 8, some 13, some 14]⟩]⟩,
@@ -34,9 +34,9 @@ def rows : List WheelAtlas.Row := [
   ⟨526, [⟨⟨![0, 2, 3, 2, 1, 1, 3, 0, 3], 465, ⟨0, false⟩, ![15, 16, 17, 18, 15, 20, 21, 15, 23, 24], #[.outside 0, .isolated 0, .outside 1, .physical 16 17 24, .outside 2, .physical 17 18 24, .outside 3, .isolated 0, .isolated 0, .isolated 0, .isolated 0, .unitStep 5, .outside 5, .physical 20 21 24, .outside 6, .isolated 0, .outside 7, .physical 23 24 24, .outside 8, .isolated 23]⟩, [none, some 1, some 3, some 4, some 6, some 10, some 11, some 13, some 14]⟩]⟩,
   ⟨527, [⟨⟨![0, 2, 3, 2, 1, 2, 1, 1, 3], 466, ⟨0, false⟩, ![15, 16, 17, 18, 19, 20, 21, 22, 23, 24], #[.outside 0, .isolated 0, .outside 1, .physical 16 17 24, .outside 2, .physical 17 18 24, .outside 3, .isolated 0, .isolated 0, .outside 4, .physical 19 20 24, .outside 5, .physical 20 21 24, .unitStep 6, .outside 6, .isolated 0, .isolated 0, .outside 7, .physical 22 23 24, .outside 8, .isolated 0]⟩, [none, some 1, some 3, some 4, some 6, some 9, some 13, some 14]⟩]⟩]
 
-theorem actual_check : ((fun xs : List WheelAtlas.Row => xs.all WheelAtlas.Row.test)) (rows) = true := by
+theorem actual_check : ((fun xs : List DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas.Row => xs.all DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelAtlas.Row.test)) (rows) = true := by
   native_decide
 
 attribute [irreducible] rows
 
-end DiskCovering.N25.B15.NineExterior.WheelRoutes.Block021
+end DiskCovering.N25.Lower.B15.K9.Exterior.WheelRoutes.NineExterior.Block021

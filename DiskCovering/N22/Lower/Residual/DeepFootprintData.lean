@@ -2,64 +2,8 @@ module
 
 public import DiskCovering.N22.Lower.Residual.DeepFootprint
 public import DiskCovering.N22.Lower.Certificates.DataAccess
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.Analytic.QuadraticSimplex
-meta import DiskCovering.Energy.Analytic.TrigonometricQuadratic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Energy.Graph.GramDomination
-meta import DiskCovering.Energy.Graph.GraphEnergy
-meta import DiskCovering.Energy.Graph.GraphSchurElimination
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.DiskRayCone
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
-meta import DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N22.Lower.Certificates.DataAccess
-meta import DiskCovering.N22.Lower.Certificates.EnergyInterface
-meta import DiskCovering.N22.Lower.Compact.Residual.RectanglePrimitives
-meta import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
-meta import DiskCovering.N22.Lower.Exact.CosineSimplexCertificate
-meta import DiskCovering.N22.Lower.Exact.PolyhedralGramCertificate
-meta import DiskCovering.N22.Lower.Exact.RationalSchurCertificate
-meta import DiskCovering.N22.Lower.Geometry.CircleFootprintCaps
-meta import DiskCovering.N22.Lower.Residual.BallEndpoint
 meta import DiskCovering.N22.Lower.Residual.DeepFootprint
-meta import DiskCovering.N22.Lower.Residual.RadialFootprint
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
-meta import DiskCovering.N22.Root.Radius
+meta import DiskCovering.N22.Lower.Certificates.DataAccess
 
 @[expose] public section
 
@@ -67,7 +11,7 @@ meta import DiskCovering.N22.Root.Radius
 The interval [0,1/10] and the zero center are treated analytically in the
 generic module.  No external computation is a premise. -/
 
-namespace DiskCovering.N22.Residual.DeepFootprint
+namespace DiskCovering.N22.Lower.Residual.DeepFootprint
 
 def actualRows : Array PairCap := #[
   ⟨1, (128843 / 25000000)⟩,
@@ -336,4 +280,4 @@ theorem actual_check : check actual=true := by native_decide
 theorem deep_paired_upper {d : ℝ} (hd : d ∈ Set.Icc (0 : ℝ) 1) :
     paired d ≤ (101/100 : ℝ) := check_sound actual actual_check hd
 
-end DiskCovering.N22.Residual.DeepFootprint
+end DiskCovering.N22.Lower.Residual.DeepFootprint

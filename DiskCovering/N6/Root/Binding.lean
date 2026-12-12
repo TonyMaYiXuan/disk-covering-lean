@@ -7,8 +7,9 @@ public import DiskCovering.N6.Root.Circuit
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N6.RootCircuit
-open DiskCovering.Interval
+namespace DiskCovering.N6.Root.RootCircuit
+open Derivatives.RootCircuit (d69_0 d69_1)
+open Exact.Interval
 noncomputable section
 
 theorem coordinate_bindings (p : Point3) :
@@ -87,4 +88,4 @@ theorem T2_formula (p : Point3) :
   ring
 
 end
-end DiskCovering.N6.RootCircuit
+end DiskCovering.N6.Root.RootCircuit

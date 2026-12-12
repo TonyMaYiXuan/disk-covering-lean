@@ -13,9 +13,10 @@ and (when present) the two real neighbors of the origin-covering label.
 The finite route certificate is mapped once to the original site graph.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink CentralPatchLink CentralBarrier
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.CentralPatch.CentralPatchLink Geometry.CentralPatch.CentralBarrier
 open scoped BigOperators
 noncomputable section
 
@@ -47,10 +48,10 @@ theorem label_cycle (i : Fin C.cycle.length) : S.label i.val=C.cycle.vertex i :=
 
 theorem label_extra : S.label C.cycle.length=S.extra := by simp [label]
 
-theorem active_mem (t : ℕ) (ht : SmallCorePaths.active C.cycle.length S.hasExtra t=true) :
+theorem active_mem (t : ℕ) (ht : DiskCovering.N21.Lower.Classification.SmallCorePaths.active C.cycle.length S.hasExtra t=true) :
     S.label t∈D.interiorSites := by
   have hh : t<C.cycle.length ∨ (S.hasExtra=true ∧ t=C.cycle.length) := by
-    simpa [SmallCorePaths.active] using ht
+    simpa [DiskCovering.N21.Lower.Classification.SmallCorePaths.active] using ht
   rcases hh with hh | ⟨he,rfl⟩
   · rw [label,dite_eq_left hh]
     exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,C.vertex_is_interior _⟩
@@ -58,28 +59,28 @@ theorem active_mem (t : ℕ) (ht : SmallCorePaths.active C.cycle.length S.hasExt
     exact S.extra_inner he
 
 theorem label_surjective {v : Fin D.m} (hv : v∈D.interiorSites) :
-    ∃ t, SmallCorePaths.active C.cycle.length S.hasExtra t=true ∧ S.label t=v := by
+    ∃ t, DiskCovering.N21.Lower.Classification.SmallCorePaths.active C.cycle.length S.hasExtra t=true ∧ S.label t=v := by
   rw [S.span] at hv
   cases he : S.hasExtra with
   | false =>
     simp only [he,Bool.false_eq_true,ite_false] at hv
     obtain ⟨i,rfl⟩ := (C.mem_vertices v).mp hv
-    exact ⟨i.val,by simp [SmallCorePaths.active,i.isLt],S.label_cycle i⟩
+    exact ⟨i.val,by simp [DiskCovering.N21.Lower.Classification.SmallCorePaths.active,i.isLt],S.label_cycle i⟩
   | true =>
     simp only [he,ite_true] at hv
     rcases Finset.mem_insert.mp hv with rfl | hv
-    · exact ⟨C.cycle.length,by simp [SmallCorePaths.active],S.label_extra⟩
+    · exact ⟨C.cycle.length,by simp [DiskCovering.N21.Lower.Classification.SmallCorePaths.active],S.label_extra⟩
     · obtain ⟨i,rfl⟩ := (C.mem_vertices v).mp hv
-      exact ⟨i.val,by simp [SmallCorePaths.active,i.isLt],S.label_cycle i⟩
+      exact ⟨i.val,by simp [DiskCovering.N21.Lower.Classification.SmallCorePaths.active,i.isLt],S.label_cycle i⟩
 
 theorem label_injective_active {u v : ℕ}
-    (hu : SmallCorePaths.active C.cycle.length S.hasExtra u=true)
-    (hv : SmallCorePaths.active C.cycle.length S.hasExtra v=true)
+    (hu : DiskCovering.N21.Lower.Classification.SmallCorePaths.active C.cycle.length S.hasExtra u=true)
+    (hv : DiskCovering.N21.Lower.Classification.SmallCorePaths.active C.cycle.length S.hasExtra v=true)
     (he : S.label u=S.label v) : u=v := by
   have hu' : u<C.cycle.length ∨ (S.hasExtra=true ∧ u=C.cycle.length) := by
-    simpa [SmallCorePaths.active] using hu
+    simpa [DiskCovering.N21.Lower.Classification.SmallCorePaths.active] using hu
   have hv' : v<C.cycle.length ∨ (S.hasExtra=true ∧ v=C.cycle.length) := by
-    simpa [SmallCorePaths.active] using hv
+    simpa [DiskCovering.N21.Lower.Classification.SmallCorePaths.active] using hv
   rcases hu' with hu' | ⟨huE,rfl⟩ <;> rcases hv' with hv' | ⟨hvE,rfl⟩
   · simp only [label,dite_eq_left hu',dite_eq_left hv'] at he
     exact congrArg Fin.val (C.cycle.vertex_injective he)
@@ -92,24 +93,24 @@ theorem label_injective_active {u v : ℕ}
 theorem cycle_adjacent (i : Fin C.cycle.length) :
     VoronoiAdjacent D.center (C.cycle.vertex i)
       (C.cycle.vertex (finRotate C.cycle.length i)) :=
-  D.IIIboundary_actual_edge _ (C.cycle.edge_mem i)
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem i)
 
 theorem adjacent_transport (u v : ℕ)
-    (h : SmallCorePaths.adjacent C.cycle.length S.hasExtra
+    (h : DiskCovering.N21.Lower.Classification.SmallCorePaths.adjacent C.cycle.length S.hasExtra
       S.left.val S.right.val u v=true) :
     VoronoiAdjacent D.center (S.label u) (S.label v) := by
   have hh : u≠v ∧ ((u<C.cycle.length ∧ v<C.cycle.length ∧
       (v=(u+1)%C.cycle.length ∨ u=(v+1)%C.cycle.length)) ∨
       (S.hasExtra=true ∧ ((u=C.cycle.length ∧ (v=S.left.val ∨ v=S.right.val)) ∨
         (v=C.cycle.length ∧ (u=S.left.val ∨ u=S.right.val))))) := by
-    simpa [SmallCorePaths.adjacent] using h
+    simpa [DiskCovering.N21.Lower.Classification.SmallCorePaths.adjacent] using h
   rcases hh.2 with ⟨hu,hv,hstep⟩ | ⟨he,hstep⟩
   · have one {x y : ℕ} (hx : x<C.cycle.length) (hy : y<C.cycle.length)
         (hxy : y=(x+1)%C.cycle.length) :
         VoronoiAdjacent D.center (S.label x) (S.label y) := by
       have hrot : finRotate C.cycle.length (⟨x,hx⟩ : Fin C.cycle.length)=⟨y,hy⟩ := by
         apply Fin.ext
-        rw [FiniteDirectedCycles.finRotate_val]
+        rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
         exact hxy.symm
       have ha := cycle_adjacent (C := C) ⟨x,hx⟩
       rw [hrot] at ha
@@ -143,7 +144,7 @@ theorem avoiding_walk (hsize : C.cycle.length=6 ∨ C.cycle.length=7 ∨ C.cycle
   have hxss : xx≠ss := by intro he; exact hxs (exx.symm.trans ((congrArg S.label he).trans ess))
   have hyss : yy≠ss := by intro he; exact hys (eyy.symm.trans ((congrArg S.label he).trans ess))
   have hab : S.left.val≠S.right.val := by intro he; exact S.distinct (Fin.ext he)
-  obtain ⟨p,hp⟩ := SmallCorePaths.route_sound (siteGraph D.center) S.label
+  obtain ⟨p,hp⟩ := DiskCovering.N21.Lower.Classification.SmallCorePaths.route_sound (siteGraph D.center) S.label
     C.cycle.length S.hasExtra S.left.val S.right.val ss xx yy
     ⟨hsize,S.left.isLt,S.right.isLt,hab,hss,hxx,hyy,hxss,hyss⟩ S.adjacent_transport
   have hin : ∀ z∈p.support, z∈D.interiorSites := by
@@ -228,12 +229,12 @@ theorem inner_edge_has_face
     (hsize : C.cycle.length=6 ∨ C.cycle.length=7 ∨ C.cycle.length=8)
     {v a : Fin D.m} (hv : v∈D.interiorSites) (ha : a∈D.interiorSites)
     (hva : VoronoiAdjacent D.center v a) :
-    ∃ f : D.Face, v∈f.val ∧ a∈f.val ∧ f∈D.IIIfaces := by
+    ∃ f : D.Face, v∈f.val ∧ a∈f.val ∧ f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) := by
   obtain ⟨b,hb,hba,hvb⟩ := S.another_inner_neighbor hsize hv ha hva
   obtain ⟨p⟩ := S.inner_link_reachable hsize hv ha hb hva hvb
   obtain ⟨t,hat,q,hp⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hba.symm p
   obtain ⟨_,_,_,f,hvf,haf,_,hfI⟩ := hat
-  refine ⟨f,hvf,haf,(D.mem_IIIfaces f).mpr ?_⟩
+  refine ⟨f,hvf,haf,((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mpr ?_⟩
   intro i hi
   exact (Finset.mem_sdiff.mp (hfI hi)).2
 
@@ -296,4 +297,4 @@ theorem actual_inner_avoiding_walk (hR : R≤(upperRadius : ℝ))
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

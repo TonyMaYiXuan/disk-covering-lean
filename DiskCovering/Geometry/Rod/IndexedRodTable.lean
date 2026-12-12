@@ -5,7 +5,8 @@ public import Mathlib.Data.List.FinRange
 
 @[expose] public section
 
-namespace DiskCovering.IndexedRodTable
+namespace DiskCovering.Geometry.Rod.IndexedRodTable
+open DiskCovering.Geometry.Basic (length vsub)
 
 /-- Each listed face uses one witness slot, indexed by its row in the table. -/
 def faceEdges {Face : Type*} (b n : ℕ) (faces : List Face)
@@ -68,4 +69,4 @@ theorem length_le {Face : Type*} (b n : ℕ) (faces : List Face)
     rw [hroweq]
     exact hv
 
-end DiskCovering.IndexedRodTable
+end DiskCovering.Geometry.Rod.IndexedRodTable

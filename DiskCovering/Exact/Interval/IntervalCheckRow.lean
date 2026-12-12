@@ -9,8 +9,8 @@ The rows reuse the original `Interval.Check*` predicates. A checked row can
 therefore be consumed by the existing interval theorems without changing
 rounding, strictness, or the real-valued arithmetic DAG. -/
 
-namespace DiskCovering.IntervalCheckRow
-open DiskCovering.Interval
+namespace DiskCovering.Exact.Interval.IntervalCheckRow
+
 
 inductive Row where
   | subset (source target : Bounds)
@@ -43,4 +43,4 @@ theorem check_eq_true (row : Row) : check row = true ↔ Condition row := by
 theorem sound {row : Row} (h : check row = true) : Condition row :=
   (check_eq_true row).mp h
 
-end DiskCovering.IntervalCheckRow
+end DiskCovering.Exact.Interval.IntervalCheckRow

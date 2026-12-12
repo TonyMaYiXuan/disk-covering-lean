@@ -12,12 +12,14 @@ inner site exactly once.  Neither `RingInput` nor a proposed face table is
 an input.  The finite triangle states below are derived from every actual
 III face, retaining its actual positive orientation.
 -/
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (length)
 open scoped BigOperators
-open UnitDiskVoronoi FiniteTriangleFan
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteTriangleFan
 noncomputable section
 
 namespace ActualBoundaryData
+open Geometry.Basic (length)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 /-- The Hamiltonian conclusion required from the supported-cycle/capacity
@@ -67,11 +69,11 @@ theorem vertex_inner (i : Fin k) : D.IsInner (R.vertex i) :=
 /-- The positive order is the actual Voronoi face order. -/
 def faceTriangle (f : D.InnerFace) : Triangle k :=
   (R.unlabel (f.val.labels 0)
-      (f.property _ (UnitDiskVoronoi.VoronoiFace.positive_labels f.val).2.2.2.1),
-   R.unlabel (UnitDiskVoronoi.VoronoiFace.positiveSecond f.val)
-      (f.property _ (UnitDiskVoronoi.VoronoiFace.positive_labels f.val).2.2.2.2.1),
-   R.unlabel (UnitDiskVoronoi.VoronoiFace.positiveThird f.val)
-      (f.property _ (UnitDiskVoronoi.VoronoiFace.positive_labels f.val).2.2.2.2.2))
+      (f.property _ (Geometry.UnitDiskVoronoi.VoronoiFace.positive_labels f.val).2.2.2.1),
+   R.unlabel (Geometry.UnitDiskVoronoi.VoronoiFace.positiveSecond f.val)
+      (f.property _ (Geometry.UnitDiskVoronoi.VoronoiFace.positive_labels f.val).2.2.2.2.1),
+   R.unlabel (Geometry.UnitDiskVoronoi.VoronoiFace.positiveThird f.val)
+      (f.property _ (Geometry.UnitDiskVoronoi.VoronoiFace.positive_labels f.val).2.2.2.2.2))
 
 def triangleEdges (t : Triangle k) : Finset (Fin k × Fin k) :=
   {(t.1, t.2.1), (t.2.1, t.2.2), (t.2.2, t.1)}
@@ -109,8 +111,8 @@ theorem image_vertex_injective :
 three-owner face, not merely a selected pair or a selected subfamily. -/
 theorem faceTriangle_image (f : D.InnerFace) :
     (vertices (R.faceTriangle f)).image R.vertex = f.val.val := by
-  have hd := UnitDiskVoronoi.VoronoiFace.positive_labels f.val
-  have hf := UnitDiskVoronoi.VoronoiFace.eq_three_members f.val hd.1 hd.2.2.1 hd.2.1
+  have hd := Geometry.UnitDiskVoronoi.VoronoiFace.positive_labels f.val
+  have hf := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f.val hd.1 hd.2.2.1 hd.2.1
     hd.2.2.2.1 hd.2.2.2.2.1 hd.2.2.2.2.2
   rw [hf]
   simp [faceTriangle, vertices]
@@ -119,16 +121,16 @@ theorem faceTriangle_card (f : D.InnerFace) :
     (vertices (R.faceTriangle f)).card = 3 := by
   have h := congrArg Finset.card (R.faceTriangle_image f)
   rw [Finset.card_image_of_injective _ R.vertex_injective] at h
-  exact h.trans (UnitDiskVoronoi.VoronoiFace.card f.val)
+  exact h.trans (Geometry.UnitDiskVoronoi.VoronoiFace.card f.val)
 
 theorem faceTriangle_edges_image (f : D.InnerFace) :
     (triangleEdges (R.faceTriangle f)).image R.pairMap =
-      UnitDiskVoronoi.VoronoiFace.positiveEdges f.val := by
-  simp [triangleEdges, faceTriangle, pairMap, UnitDiskVoronoi.VoronoiFace.positiveEdges]
+      Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f.val := by
+  simp [triangleEdges, faceTriangle, pairMap, Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges]
 
 theorem faceTriangle_edges (f : D.InnerFace) (u v : Fin k) :
     (u, v) ∈ triangleEdges (R.faceTriangle f) ↔
-      (R.vertex u, R.vertex v) ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f.val := by
+      (R.vertex u, R.vertex v) ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f.val := by
   rw [← R.faceTriangle_edges_image f]
   constructor
   · intro h
@@ -143,7 +145,7 @@ theorem faceTriangle_positive_unique (f g : D.InnerFace) (u v : Fin k)
     (hf : (u, v) ∈ triangleEdges (R.faceTriangle f))
     (hg : (u, v) ∈ triangleEdges (R.faceTriangle g)) : f = g := by
   apply Subtype.ext
-  exact UnitDiskVoronoi.positive_actual_edge_unique
+  exact Geometry.UnitDiskVoronoi.positive_actual_edge_unique
     D.prepared.general_position.injective D.prepared.general_position.no_three
     D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three
     f.val g.val (R.vertex u, R.vertex v)
@@ -230,7 +232,7 @@ theorem coefficient_one_iff {s : ℕ} (ts : Fin s → Triangle k)
     (ho : OrientationTable ts) (j : Fin s) (u v : Fin k) :
     R.coefficient ts hs j u v = 1 ↔
       ∃ f : D.InnerFace, R.faceSlot ts hs f = j ∧
-        (R.vertex u, R.vertex v) ∈ UnitDiskVoronoi.VoronoiFace.positiveEdges f.val := by
+        (R.vertex u, R.vertex v) ∈ Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f.val := by
   classical
   constructor
   · intro hc
@@ -255,7 +257,7 @@ theorem coefficient_one_unique {s : ℕ} (ts : Fin s → Triangle k)
     (hl : R.coefficient ts hs l u v = 1) : j = l := by
   obtain ⟨f, hf, hef⟩ := (R.coefficient_one_iff ts hs ho j u v).1 hj
   obtain ⟨g, hg, heg⟩ := (R.coefficient_one_iff ts hs ho l u v).1 hl
-  have hfg : f.val = g.val := UnitDiskVoronoi.positive_actual_edge_unique
+  have hfg : f.val = g.val := Geometry.UnitDiskVoronoi.positive_actual_edge_unique
     D.prepared.general_position.injective D.prepared.general_position.no_three
     D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three
     f.val g.val (R.vertex u, R.vertex v) hef heg
@@ -294,7 +296,7 @@ theorem ring_no_negative_coefficient {s : ℕ} (ts : Fin s → Triangle k)
   obtain ⟨f, hf, he⟩ := (R.coefficient_one_iff ts hs ho j _ _).1 hp
   have hm : f.val ∈ D.innerFaces := (D.mem_innerFaces f.val).2 f.property
   have hrev : (R.vertex (finRotate k i), R.vertex i) ∈
-      UnitDiskVoronoi.actualDirectedEdges D.innerFaces :=
+      Geometry.UnitDiskVoronoi.actualDirectedEdges D.innerFaces :=
     Finset.mem_biUnion.mpr ⟨f.val, hm, he⟩
   exact (Finset.mem_filter.mp (R.edge_mem i)).2 hrev
 
@@ -345,7 +347,7 @@ theorem boundaryCoefficient_eq_counts {s : ℕ} (ts : Fin s → Triangle k)
         (if R.coefficient ts hs j u v = -1 then 1 else 0)) := by
       apply Finset.sum_congr rfl
       intro j hj
-      exact InnerFanFinite.coefficient_indicator_identity (ts j) (R.state ts hs j) u v
+      exact DiskCovering.N15.Lower.Classification.InnerFanFinite.coefficient_indicator_identity (ts j) (R.state ts hs j) u v
     _ = _ := by
       rw [Finset.sum_sub_distrib]
       simp [positiveSlots, negativeSlots]
@@ -402,22 +404,22 @@ theorem state_ringInput {s : ℕ} (ts : Fin s → Triangle k)
     norm_num
   · intro u v huv
     rw [R.boundaryCoefficient_eq_counts ts hs, R.edgeMultiplicity_eq_counts ts hs hi u v huv]
-    exact InnerFanFinite.signed_incidence_bounds
+    exact DiskCovering.N15.Lower.Classification.InnerFanFinite.signed_incidence_bounds
       (R.positiveSlots_card_le_one ts hs ho u v)
       (R.negativeSlots_card_le_one ts hs ho hr u v)
 
 /-- The complete fan face sets in the original site labels. -/
 def fanSites (pivot : Fin k) : Finset (Finset (Fin D.prepared.m)) :=
   Finset.univ.image (fun j : Fin (k - 2) =>
-    (InnerFanFinite.fanVertices pivot j).image R.vertex)
+    (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices pivot j).image R.vertex)
 
 theorem complete_family_of_isFan {s : ℕ} (ts : Fin s → Triangle k)
     (hs : ∀ f : Finset (Fin k), f.card = 3 → ∃! j, vertices (ts j) = f)
     (hcard : ∀ (p : Fin k) (j : Fin (k - 2)),
-      (InnerFanFinite.fanVertices p j).card = 3)
+      (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices p j).card = 3)
     (pivot : Fin k)
     (hfan : ∀ j : Fin s, R.state ts hs j ≠ 0 ↔ ∃ l : Fin (k - 2),
-      vertices (ts j) = InnerFanFinite.fanVertices pivot l) :
+      vertices (ts j) = DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices pivot l) :
     D.innerFaceSites = R.fanSites pivot := by
   classical
   apply Finset.ext
@@ -429,15 +431,15 @@ theorem complete_family_of_isFan {s : ℕ} (ts : Fin s → Triangle k)
     have hpresent : R.state ts hs (R.faceSlot ts hs g) ≠ 0 :=
       (R.state_ne_zero_iff ts hs _).2 ⟨g, rfl⟩
     obtain ⟨l, hl⟩ := (hfan _).1 hpresent
-    have hface : f.val = (InnerFanFinite.fanVertices pivot l).image R.vertex := by
+    have hface : f.val = (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices pivot l).image R.vertex := by
       rw [← R.faceTriangle_image g, ← R.faceSlot_spec ts hs g, hl]
     exact Finset.mem_image.mpr ⟨l, Finset.mem_univ _, hface.symm.trans hfF⟩
   · intro hF
     obtain ⟨l, hl, hlF⟩ := Finset.mem_image.mp hF
-    obtain ⟨j, hj, hu⟩ := hs (InnerFanFinite.fanVertices pivot l) (hcard pivot l)
+    obtain ⟨j, hj, hu⟩ := hs (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices pivot l) (hcard pivot l)
     have hpresent : R.state ts hs j ≠ 0 := (hfan j).2 ⟨l, hj⟩
     obtain ⟨f, hf⟩ := (R.state_ne_zero_iff ts hs j).1 hpresent
-    have hface : f.val.val = (InnerFanFinite.fanVertices pivot l).image R.vertex := by
+    have hface : f.val.val = (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices pivot l).image R.vertex := by
       rw [← R.faceTriangle_image f, ← R.faceSlot_spec ts hs f, hf, hj]
     exact Finset.mem_image.mpr
       ⟨f.val, (D.mem_innerFaces f.val).2 f.property, hface.trans hlF⟩
@@ -445,14 +447,14 @@ theorem complete_family_of_isFan {s : ℕ} (ts : Fin s → Triangle k)
 theorem innerFaces_card_of_complete_fan (pivot : Fin k)
     (hfamily : D.innerFaceSites = R.fanSites pivot)
     (hinj : Function.Injective (fun j : Fin (k - 2) =>
-      InnerFanFinite.fanVertices pivot j)) : D.innerFaces.card = k - 2 := by
+      DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices pivot j)) : D.innerFaces.card = k - 2 := by
   classical
   have hsites : D.innerFaceSites.card = D.innerFaces.card := by
     unfold innerFaceSites
     exact Finset.card_image_of_injective _ Subtype.val_injective
   rw [← hsites, hfamily, fanSites]
   have hi : Function.Injective (fun j : Fin (k - 2) =>
-      (InnerFanFinite.fanVertices pivot j).image R.vertex) := by
+      (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices pivot j).image R.vertex) := by
     intro i j hij
     exact hinj (R.image_vertex_injective hij)
   rw [Finset.card_image_of_injective _ hi]
@@ -463,7 +465,7 @@ end HamiltonianInnerRing
 /-- When the supported simple cycle is Hamiltonian by the actual cardinal
 budget, its range is exactly the inner sites.  There is no padding. -/
 def HamiltonianInnerRing.ofCycle
-    (c : FiniteDirectedCycles.SimpleCycle D.reducedInnerEdges)
+    (c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle D.reducedInnerEdges)
     (hcount : c.length = D.innerCount) : D.HamiltonianInnerRing c.length := by
   classical
   let S : Finset (Fin D.prepared.m) := Finset.univ.image c.vertex
@@ -500,20 +502,20 @@ theorem actual_innerFaces_four_fan (R : D.HamiltonianInnerRing 4) :
     ∃ pivot : Fin 4, D.innerFaceSites = R.fanSites pivot ∧ D.innerFaces.card = 2 := by
   have ho : HamiltonianInnerRing.OrientationTable triangles4 := by
     intro j t ht hv u v
-    simpa only [InnerFanFinite.orientationState] using
-      InnerFanFinite.triangles4_orientation_match j t u v ht hv
+    simpa only [DiskCovering.N15.Lower.Classification.InnerFanFinite.orientationState] using
+      DiskCovering.N15.Lower.Classification.InnerFanFinite.triangles4_orientation_match j t u v ht hv
   have hc : ∀ j : Fin 4, (vertices (triangles4 j)).card = 3 := by decide
   have hr : ∀ j u v, edgeSign (triangles4 j) v u = -edgeSign (triangles4 j) u v :=
-    fun j u v => InnerFanFinite.edgeSign_reverse _ (hc j) u v
+    fun j u v => DiskCovering.N15.Lower.Classification.InnerFanFinite.edgeSign_reverse _ (hc j) u v
   have hinput := R.state_ringInput triangles4 triangles4_slots ho hr
-    InnerFanFinite.triangles4_incidence_identity
+    DiskCovering.N15.Lower.Classification.InnerFanFinite.triangles4_incidence_identity
   obtain ⟨pivot, hfan⟩ := ringInput4_isFan (R.state triangles4 triangles4_slots) hinput
   have hfamily : D.innerFaceSites = R.fanSites pivot :=
     R.complete_family_of_isFan triangles4 triangles4_slots
-      InnerFanFinite.fanVertices4_card pivot hfan
+      DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices4_card pivot hfan
   exact ⟨pivot, hfamily, by
     simpa using R.innerFaces_card_of_complete_fan pivot hfamily
-      (InnerFanFinite.fanVertices4_injective pivot)⟩
+      (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices4_injective pivot)⟩
 
 /-- The five-site result uses every one of the ten possible triangle slots,
 including absent and both oriented states, before applying the finite gate. -/
@@ -521,21 +523,21 @@ theorem actual_innerFaces_five_fan (R : D.HamiltonianInnerRing 5) :
     ∃ pivot : Fin 5, D.innerFaceSites = R.fanSites pivot ∧ D.innerFaces.card = 3 := by
   have ho : HamiltonianInnerRing.OrientationTable triangles5 := by
     intro j t ht hv u v
-    simpa only [InnerFanFinite.orientationState] using
-      InnerFanFinite.triangles5_orientation_match j t u v ht hv
+    simpa only [DiskCovering.N15.Lower.Classification.InnerFanFinite.orientationState] using
+      DiskCovering.N15.Lower.Classification.InnerFanFinite.triangles5_orientation_match j t u v ht hv
   have hc : ∀ j : Fin 10, (vertices (triangles5 j)).card = 3 := by decide
   have hr : ∀ j u v, edgeSign (triangles5 j) v u = -edgeSign (triangles5 j) u v :=
-    fun j u v => InnerFanFinite.edgeSign_reverse _ (hc j) u v
+    fun j u v => DiskCovering.N15.Lower.Classification.InnerFanFinite.edgeSign_reverse _ (hc j) u v
   have hinput := R.state_ringInput triangles5 triangles5_slots ho hr
-    InnerFanFinite.triangles5_incidence_identity
+    DiskCovering.N15.Lower.Classification.InnerFanFinite.triangles5_incidence_identity
   obtain ⟨pivot, hfan⟩ := ringInput5_isFan (R.state triangles5 triangles5_slots) hinput
   have hfamily : D.innerFaceSites = R.fanSites pivot :=
     R.complete_family_of_isFan triangles5 triangles5_slots
-      InnerFanFinite.fanVertices5_card pivot hfan
+      DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices5_card pivot hfan
   exact ⟨pivot, hfamily, by
     simpa using R.innerFaces_card_of_complete_fan pivot hfamily
-      (InnerFanFinite.fanVertices5_injective pivot)⟩
+      (DiskCovering.N15.Lower.Classification.InnerFanFinite.fanVertices5_injective pivot)⟩
 
 end ActualBoundaryData
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

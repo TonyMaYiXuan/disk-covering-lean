@@ -1,11 +1,11 @@
 module
 
 public import DiskCovering.N22.Lower.Residual.ActualInnerEar
-public import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band0
-public import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band1
-public import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band2
-public import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band3
-public import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band4
+public import DiskCovering.N22.Lower.Residual.Compact.InnerEarGates.Band00
+public import DiskCovering.N22.Lower.Residual.Compact.InnerEarGates.Band01
+public import DiskCovering.N22.Lower.Residual.Compact.InnerEarGates.Band02
+public import DiskCovering.N22.Lower.Residual.Compact.InnerEarGates.Band03
+public import DiskCovering.N22.Lower.Residual.Compact.InnerEarGates.Band04
 public import DiskCovering.N22.Lower.Residual.InnerEarGates.TailBounds
 
 @[expose] public section
@@ -14,32 +14,37 @@ public import DiskCovering.N22.Lower.Residual.InnerEarGates.TailBounds
 Five closed bands and the unbounded tail cover the actual same-face witness.
 No ear angle, energy or external numerical premise is accepted here. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Residual.Classification
+open DiskCovering.N22.Lower.Classification (StrictVoronoiCover)
+open Root (radius_pos)
+open DiskCovering.Geometry.Basic (length)
 
-open Residual RectangleGate RectanglePrimitives InnerEarGates
+open Compact.RectangleGate Compact.RectanglePrimitives
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
+open DiskCovering.N22.Lower.Classification.StrictVoronoiCover.ActualAngularCycle (FullWheel K actual_scalar_census fourteen_seven_inner_ear_or_full_wheel previous previous_ne_self)
+open DiskCovering.N22.Lower.Classification.StrictVoronoiCover (ActualAngularCycle)
 
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
 theorem inner_ear_tail_free_line (i : Fin C.cycle.length) :
-    C.earEdgeNet i+(7/10 : ℝ)*C.earEdgeArc i≤(Tail.intercept : ℝ) := by
-  have he0 := Tail.free_bound (C.earEdgeArc_physical i) (C.earEndpointGeometry (i,0))
-  have he1 := Tail.free_bound (C.earEdgeArc_physical i) (C.earEndpointGeometry (i,1))
-  rw [C.earEndpointGeometry_angle] at he0 he1
-  have hn := C.edge_net_le_endpoints i
-  change C.earEdgeNet i≤(C.endpointAngle (i,0)+C.endpointAngle (i,1))/2 at hn
+    (earEdgeNet C) i+(7/10 : ℝ)*(earEdgeArc C) i≤(InnerEarGates.Tail.intercept : ℝ) := by
+  have he0 := InnerEarGates.Tail.free_bound ((earEdgeArc_physical C) i) ((earEndpointGeometry C) (i,0))
+  have he1 := InnerEarGates.Tail.free_bound ((earEdgeArc_physical C) i) ((earEndpointGeometry C) (i,1))
+  rw [(earEndpointGeometry_angle C)] at he0 he1
+  have hn := (edge_net_le_endpoints C) i
+  change (earEdgeNet C) i≤((endpointAngle C) (i,0)+(endpointAngle C) (i,1))/2 at hn
   linarith
 
 variable {C}
 
-theorem InnerEarGeometry.tail_angle {o : Fin C.cycle.length} (E : C.InnerEarGeometry o)
-    (hs : (8/5 : ℝ)≤E.witnessRadius) (e : C.Endpoint)
-    (he : e.1=C.previous o ∨ e.1=o) : E.innerAngle e≤(Tail.cap.upper : ℝ) := by
-  have hcontact : sqDist (normalizeU E.witness) (normalizeU (C.endpointPoint e))≤1 := by
-    have hswap : sqDist (normalizeU E.witness) (normalizeU (C.endpointPoint e))=
-        sqDist (normalizeU (C.endpointPoint e)) (normalizeU E.witness) := by
+theorem InnerEarGeometry.tail_angle {o : Fin C.cycle.length} (E : (InnerEarGeometry C) o)
+    (hs : (8/5 : ℝ)≤E.witnessRadius) (e : (Endpoint C))
+    (he : e.1=C.previous o ∨ e.1=o) : E.innerAngle e≤(InnerEarGates.Tail.cap.upper : ℝ) := by
+  have hcontact : sqDist (normalizeU E.witness) (normalizeU ((endpointPoint C) e))≤1 := by
+    have hswap : sqDist (normalizeU E.witness) (normalizeU ((endpointPoint C) e))=
+        sqDist (normalizeU ((endpointPoint C) e)) (normalizeU E.witness) := by
       dsimp [sqDist]
       ring
     rw [hswap]
@@ -47,42 +52,42 @@ theorem InnerEarGeometry.tail_angle {o : Fin C.cycle.length} (E : C.InnerEarGeom
   have hs' : ((8/5 : ℚ):ℝ)≤length (normalizeU E.witness) := by
     norm_num [InnerEarGeometry.witnessRadius] at hs ⊢
     exact hs
-  exact ballCheck_sound (8/5) 1 0 Tail.cap Tail.cap_checked hs'
-    (C.normalized_endpoint_positive e) (fun hm => by simp [Tail.cap] at hm)
+  exact ballCheck_sound (8/5) 1 0 InnerEarGates.Tail.cap InnerEarGates.Tail.cap_checked hs'
+    ((normalized_endpoint_positive C) e) (fun hm => by simp [InnerEarGates.Tail.cap] at hm)
     (by simpa using hcontact)
 
-theorem InnerEarGeometry.tail_impossible {o : Fin C.cycle.length} (E : C.InnerEarGeometry o)
+theorem InnerEarGeometry.tail_impossible {o : Fin C.cycle.length} (E : (InnerEarGeometry C) o)
     (hB : D.B=14) (hk : C.cycle.length=7) (hK : C.K=7)
     (hs : (8/5 : ℝ)≤E.witnessRadius) : False := by
   have hl := E.tail_angle hs (C.previous o,0) (Or.inl rfl)
   have hr := E.tail_angle hs (o,1) (Or.inr rfl)
   have hnet := E.net_le hB hk
-  have hear : C.earEdgeNet (C.previous o)+C.earEdgeNet o≤(Tail.cap.upper : ℝ) := by
+  have hear : (earEdgeNet C) (C.previous o)+(earEdgeNet C) o≤(InnerEarGates.Tail.cap.upper : ℝ) := by
     linarith
-  exact InnerEarBudget.tail_impossible hk (C.previous o) o (C.previous_ne_self o)
-    C.earEdgeArc C.earEdgeNet (7/10) (Tail.intercept : ℝ) (Tail.cap.upper : ℝ)
-    (by norm_num) C.one_le_sum_earEdgeNet (C.earEdgeArc_sum_lower hB hk hK)
-    (C.earEdgeArc_le_cap _) (C.earEdgeArc_le_cap _)
-    (fun i _ _ => C.inner_ear_tail_free_line i) hear Tail.strict_budget
+  exact DiskCovering.N22.Lower.Residual.InnerEarBudget.tail_impossible hk (C.previous o) o (C.previous_ne_self o)
+    (earEdgeArc C) (earEdgeNet C) (7/10) (InnerEarGates.Tail.intercept : ℝ) (InnerEarGates.Tail.cap.upper : ℝ)
+    (by norm_num) (one_le_sum_earEdgeNet C) ((earEdgeArc_sum_lower C) hB hk hK)
+    ((earEdgeArc_le_cap C) _) ((earEdgeArc_le_cap C) _)
+    (fun i _ _ => (inner_ear_tail_free_line C) i) hear InnerEarGates.Tail.strict_budget
 
-theorem InnerEarGeometry.impossible {o : Fin C.cycle.length} (E : C.InnerEarGeometry o)
+theorem InnerEarGeometry.impossible {o : Fin C.cycle.length} (E : (InnerEarGeometry C) o)
     (hB : D.B=14) (hk : C.cycle.length=7) (hK : C.K=7) : False := by
   have hpos := E.radius_pos hB hk
   by_cases h0 : E.witnessRadius≤1/2
-  · apply E.band_impossible hB hk hK Band0.certificate Band0.checked _ Band0.strict_budget
-    constructor <;> norm_num [Band0.certificate] <;> linarith
+  · apply E.band_impossible hB hk hK Compact.InnerEarGates.Band0.certificate Compact.InnerEarGates.Band0.checked _ Compact.InnerEarGates.Band0.strict_budget
+    constructor <;> norm_num [Compact.InnerEarGates.Band0.certificate] <;> linarith
   · by_cases h1 : E.witnessRadius≤3/4
-    · apply E.band_impossible hB hk hK Band1.certificate Band1.checked _ Band1.strict_budget
-      constructor <;> norm_num [Band1.certificate] <;> linarith
+    · apply E.band_impossible hB hk hK Compact.InnerEarGates.Band1.certificate Compact.InnerEarGates.Band1.checked _ Compact.InnerEarGates.Band1.strict_budget
+      constructor <;> norm_num [Compact.InnerEarGates.Band1.certificate] <;> linarith
     · by_cases h2 : E.witnessRadius≤1
-      · apply E.band_impossible hB hk hK Band2.certificate Band2.checked _ Band2.strict_budget
-        constructor <;> norm_num [Band2.certificate] <;> linarith
+      · apply E.band_impossible hB hk hK Compact.InnerEarGates.Band2.certificate Compact.InnerEarGates.Band2.checked _ Compact.InnerEarGates.Band2.strict_budget
+        constructor <;> norm_num [Compact.InnerEarGates.Band2.certificate] <;> linarith
       · by_cases h3 : E.witnessRadius≤5/4
-        · apply E.band_impossible hB hk hK Band3.certificate Band3.checked _ Band3.strict_budget
-          constructor <;> norm_num [Band3.certificate] <;> linarith
+        · apply E.band_impossible hB hk hK Compact.InnerEarGates.Band3.certificate Compact.InnerEarGates.Band3.checked _ Compact.InnerEarGates.Band3.strict_budget
+          constructor <;> norm_num [Compact.InnerEarGates.Band3.certificate] <;> linarith
         · by_cases h4 : E.witnessRadius≤8/5
-          · apply E.band_impossible hB hk hK Band4.certificate Band4.checked _ Band4.strict_budget
-            constructor <;> norm_num [Band4.certificate] <;> linarith
+          · apply E.band_impossible hB hk hK Compact.InnerEarGates.Band4.certificate Compact.InnerEarGates.Band4.checked _ Compact.InnerEarGates.Band4.strict_budget
+            constructor <;> norm_num [Compact.InnerEarGates.Band4.certificate] <;> linarith
           · exact E.tail_impossible hB hk hK (le_of_lt (lt_of_not_ge h4))
 
 variable (C)
@@ -99,13 +104,13 @@ theorem d3_inner_ear_impossible (hB : D.B=14) (hk : C.cycle.length=7) (hK : C.K=
 The origin site and the original cycle labels are unchanged. -/
 theorem fourteen_seven_full_wheel (hB : D.B=14) (hk : C.cycle.length=7) : C.FullWheel := by
   have hc := C.actual_scalar_census
-  unfold Residual.CountClassification.Survives at hc
+  unfold DiskCovering.N22.Lower.Residual.CountClassification.Survives at hc
   have hK : C.K=7 := by omega
   rcases C.fourteen_seven_inner_ear_or_full_wheel hB hk with hear | hwheel
   · obtain ⟨o,f,hfilling,hf⟩ := hear
-    exact (C.d3_inner_ear_impossible hB hk hK o f hf).elim
+    exact ((d3_inner_ear_impossible C) hB hk hK o f hf).elim
   · exact hwheel
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Residual.Classification

@@ -16,7 +16,7 @@ jobs:
       - name: Check results and JSON consistency
         run: python3 -B scripts/check_results_consistency.py
       - name: Check public style and boundaries
-        run: python3 -B scripts/check_public_style.py --all
+        run: python3 -B scripts/check_public_style.py --all --enforce-namespaces
       - name: Check meta import headers (all staged cases)
         run: python3 -B scripts/fix_meta_imports.py --check $(python3 -c 'import pathlib; print(" ".join(str(n) for n in sorted(int(p.stem[1:]) for p in pathlib.Path("DiskCovering").glob("N*.lean") if p.stem[1:].isdigit())))')
       - name: Run meta-import tool unit tests

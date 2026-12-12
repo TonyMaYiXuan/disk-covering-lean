@@ -12,7 +12,9 @@ no hidden positive-pivot assumption is needed in these theorems. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.Candidate
+namespace DiskCovering.N12.Lower.Candidate
+open Energy.Graph (divergence edgeNetwork scalarDivergence weightedForce)
+open Geometry.Basic (dot)
 open scoped BigOperators
 
 noncomputable section
@@ -32,16 +34,16 @@ def RegularNetwork {n : ℕ} (W : Fin n → Fin n → ℝ) : Prop :=
 
 theorem edgeNetwork_regular {n e : ℕ} (edges : Fin e → Fin n × Fin n)
     (w : Fin e → ℝ) (hw : ∀ k, 0 ≤ w k) :
-    RegularNetwork (DiskCovering.edgeNetwork edges w) := by
+    RegularNetwork (Energy.Graph.edgeNetwork edges w) := by
   constructor
   · intro i j
-    unfold DiskCovering.edgeNetwork
+    unfold Energy.Graph.edgeNetwork
     apply Finset.sum_congr rfl
     intro k _
     split_ifs <;> ring
   constructor
   · intro i
-    unfold DiskCovering.edgeNetwork
+    unfold Energy.Graph.edgeNetwork
     apply Finset.sum_eq_zero
     intro k _
     by_cases h : (edges k).1 = (edges k).2
@@ -51,37 +53,37 @@ theorem edgeNetwork_regular {n e : ℕ} (edges : Fin e → Fin n × Fin n)
         exact h (h1.trans h2.symm)
       simp [h,hn]
   · intro i j
-    unfold DiskCovering.edgeNetwork
+    unfold Energy.Graph.edgeNetwork
     apply Finset.sum_nonneg
     intro k _
     split_ifs <;> linarith [hw k]
 
 theorem RegularNetwork.schur {n : ℕ} {W : Fin n → Fin n → ℝ}
     (hW : RegularNetwork W) (p : Fin n) :
-    RegularNetwork (Energy.schurEliminate W p) := by
+    RegularNetwork (Energy.Graph.schurEliminate W p) := by
   rcases hW with ⟨hs,hd,hn⟩
-  have ht : 0 ≤ Energy.networkTotal W p :=
+  have ht : 0 ≤ Energy.Graph.networkTotal W p :=
     Finset.sum_nonneg (fun j _ => hn p j)
   constructor
   · intro i j
     by_cases hi : i = p
     · subst i
-      simp [Energy.schurEliminate]
+      simp [Energy.Graph.schurEliminate]
     by_cases hj : j = p
     · subst j
-      simp [Energy.schurEliminate]
+      simp [Energy.Graph.schurEliminate]
     by_cases hij : i = j
     · subst j
-      simp [Energy.schurEliminate]
-    simp only [Energy.schurEliminate,hi,hj,hij,Ne.symm hij,
+      simp [Energy.Graph.schurEliminate]
+    simp only [Energy.Graph.schurEliminate,hi,hj,hij,Ne.symm hij,
       false_or,ite_false]
     rw [hs i j,hs i p,hs p j]
     ring
   constructor
   · intro i
-    simp [Energy.schurEliminate]
+    simp [Energy.Graph.schurEliminate]
   · intro i j
-    unfold Energy.schurEliminate
+    unfold Energy.Graph.schurEliminate
     split_ifs
     · exact le_rfl
     · exact add_nonneg (hn i j)
@@ -96,54 +98,54 @@ theorem RegularNetwork.replay {n : ℕ} {W : Fin n → Fin n → ℝ}
 
 private theorem total_zero_row {n : ℕ} {W : Fin n → Fin n → ℝ}
     (hn : ∀ i j, 0 ≤ W i j) (p : Fin n)
-    (ht : Energy.networkTotal W p = 0) (j : Fin n) : W p j = 0 := by
-  have hle : W p j ≤ Energy.networkTotal W p :=
+    (ht : Energy.Graph.networkTotal W p = 0) (j : Fin n) : W p j = 0 := by
+  have hle : W p j ≤ Energy.Graph.networkTotal W p :=
     Finset.single_le_sum (fun k _ => hn p k) (Finset.mem_univ j)
   exact le_antisymm (by simpa only [ht] using hle) (hn p j)
 
 theorem schur_eq_of_total_zero {n : ℕ} {W : Fin n → Fin n → ℝ}
     (hW : RegularNetwork W) (p : Fin n)
-    (ht : Energy.networkTotal W p = 0) : Energy.schurEliminate W p = W := by
+    (ht : Energy.Graph.networkTotal W p = 0) : Energy.Graph.schurEliminate W p = W := by
   rcases hW with ⟨hs,hd,hn⟩
   have hr := total_zero_row hn p ht
   funext i j
   have hc : W i p = 0 := by rw [hs i p,hr i]
   by_cases hi : i = p
   · subst i
-    simp [Energy.schurEliminate,hr]
+    simp [Energy.Graph.schurEliminate,hr]
   by_cases hj : j = p
   · subst j
-    simp [Energy.schurEliminate,hc]
+    simp [Energy.Graph.schurEliminate,hc]
   by_cases hij : i = j
   · subst j
-    simp [Energy.schurEliminate,hd]
-  simp [Energy.schurEliminate,hi,hj,hij,hc]
+    simp [Energy.Graph.schurEliminate,hd]
+  simp [Energy.Graph.schurEliminate,hi,hj,hij,hc]
 
 private theorem scalarForce_schur_of_nonzero {n : ℕ}
     (W : Fin n → Fin n → ℝ) (p : Fin n) (u : Fin n → ℝ)
-    (hd : W p p = 0) (ht : Energy.networkTotal W p ≠ 0)
+    (hd : W p p = 0) (ht : Energy.Graph.networkTotal W p ≠ 0)
     (hp : scalarNetworkForce W u p = 0) (i : Fin n) :
-    scalarNetworkForce (Energy.schurEliminate W p) u i =
+    scalarNetworkForce (Energy.Graph.schurEliminate W p) u i =
       scalarNetworkForce W u i := by
   by_cases hi : i = p
   · subst i
-    simpa [scalarNetworkForce,Energy.schurEliminate] using hp.symm
+    simpa [scalarNetworkForce,Energy.Graph.schurEliminate] using hp.symm
   have hterm (j : Fin n) :
-      Energy.schurEliminate W p i j * (u i-u j) =
-        W i j*(u i-u j) + (W i p/Energy.networkTotal W p)*
+      Energy.Graph.schurEliminate W p i j * (u i-u j) =
+        W i j*(u i-u j) + (W i p/Energy.Graph.networkTotal W p)*
           (W p j*(u i-u j)) -
         (if j = p then W i p*(u i-u p) else 0) := by
     by_cases hj : j = p
     · subst j
-      simp [Energy.schurEliminate,hd]
+      simp [Energy.Graph.schurEliminate,hd]
     by_cases hij : i = j
     · subst j
-      simp [Energy.schurEliminate,hj]
-    simp only [Energy.schurEliminate,hi,hj,hij,false_or,ite_false]
+      simp [Energy.Graph.schurEliminate,hj]
+    simp only [Energy.Graph.schurEliminate,hi,hj,hij,false_or,ite_false]
     ring
   have hrow : (∑ j, W p j*(u i-u j)) =
-      Energy.networkTotal W p*(u i-u p)+scalarNetworkForce W u p := by
-    simp only [Energy.networkTotal,scalarNetworkForce,Finset.sum_mul]
+      Energy.Graph.networkTotal W p*(u i-u p)+scalarNetworkForce W u p := by
+    simp only [Energy.Graph.networkTotal,scalarNetworkForce,Finset.sum_mul]
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro j _
@@ -159,8 +161,8 @@ private theorem scalarForce_schur_of_nonzero {n : ℕ}
 theorem schur_force_of_harmonic {n : ℕ}
     (W : Fin n → Fin n → ℝ) (p : Fin n) (z : Fin n → Point)
     (hW : RegularNetwork W) (hp : networkForce W z p = (0,0)) :
-    networkForce (Energy.schurEliminate W p) z = networkForce W z := by
-  by_cases ht : Energy.networkTotal W p = 0
+    networkForce (Energy.Graph.schurEliminate W p) z = networkForce W z := by
+  by_cases ht : Energy.Graph.networkTotal W p = 0
   · rw [schur_eq_of_total_zero hW p ht]
   · funext i
     apply Prod.ext
@@ -179,8 +181,8 @@ theorem replay_force_of_harmonic {n : ℕ}
   | cons p ps ih =>
       have hfirst := schur_force_of_harmonic W p z hW (hp p (by simp))
       calc
-        _ = networkForce (Energy.schurEliminate W p) z :=
-          ih (Energy.schurEliminate W p) (hW.schur p)
+        _ = networkForce (Energy.Graph.schurEliminate W p) z :=
+          ih (Energy.Graph.schurEliminate W p) (hW.schur p)
             (by intro q hq; rw [hfirst]; exact hp q (by simp [hq]))
         _ = _ := hfirst
 
@@ -215,10 +217,10 @@ private theorem scalar_force_work {n : ℕ} (W : Fin n → Fin n → ℝ)
 theorem networkEnergy_eq_force_work {n : ℕ}
     (W : Fin n → Fin n → ℝ) (z : Fin n → Point)
     (hs : ∀ i j, W i j = W j i) :
-    Energy.networkEnergy W z = ∑ i, dot (z i) (networkForce W z i) := by
+    Energy.Graph.networkEnergy W z = ∑ i, dot (z i) (networkForce W z i) := by
   have hx := scalar_force_work W (fun i => (z i).1) hs
   have hy := scalar_force_work W (fun i => (z i).2) hs
-  simp only [Energy.networkEnergy,sqDist,dot,networkForce,mul_add,
+  simp only [Energy.Graph.networkEnergy,sqDist,dot,networkForce,mul_add,
     Finset.sum_add_distrib]
   linarith
 
@@ -226,29 +228,29 @@ theorem replay_energy_of_harmonic {n : ℕ}
     (W : Fin n → Fin n → ℝ) (ps : List (Fin n)) (z : Fin n → Point)
     (hW : RegularNetwork W)
     (hp : ∀ p ∈ ps, networkForce W z p = (0,0)) :
-    Energy.networkEnergy (realReplay W ps) z = Energy.networkEnergy W z := by
+    Energy.Graph.networkEnergy (realReplay W ps) z = Energy.Graph.networkEnergy W z := by
   rw [networkEnergy_eq_force_work _ _ (hW.replay ps).1,
     networkEnergy_eq_force_work _ _ hW.1,replay_force_of_harmonic W ps z hW hp]
 
 theorem replay_energy_le {n : ℕ}
     (W : Fin n → Fin n → ℝ) (ps : List (Fin n)) (z : Fin n → Point)
     (hW : RegularNetwork W) :
-    Energy.networkEnergy (realReplay W ps) z ≤ Energy.networkEnergy W z := by
+    Energy.Graph.networkEnergy (realReplay W ps) z ≤ Energy.Graph.networkEnergy W z := by
   induction ps generalizing W with
   | nil => exact le_rfl
   | cons p ps ih =>
-      apply (ih (Energy.schurEliminate W p) (hW.schur p)).trans
-      by_cases ht : Energy.networkTotal W p = 0
+      apply (ih (Energy.Graph.schurEliminate W p) (hW.schur p)).trans
+      by_cases ht : Energy.Graph.networkTotal W p = 0
       · rw [schur_eq_of_total_zero hW p ht]
-      · apply Energy.schurEliminate_energy_le W p z hW.1 hW.2.1 hW.2.2
-        have hn : 0 ≤ Energy.networkTotal W p :=
+      · apply Energy.Graph.schurEliminate_energy_le W p z hW.1 hW.2.1 hW.2.2
+        have hn : 0 ≤ Energy.Graph.networkTotal W p :=
           Finset.sum_nonneg (fun j _ => hW.2.2 p j)
         exact lt_of_le_of_ne hn (Ne.symm ht)
 
 theorem schur_zero_row {n : ℕ} (W : Fin n → Fin n → ℝ) (p i : Fin n)
-    (hi : ∀ j, W i j = 0) : ∀ j, Energy.schurEliminate W p i j = 0 := by
+    (hi : ∀ j, W i j = 0) : ∀ j, Energy.Graph.schurEliminate W p i j = 0 := by
   intro j
-  simp [Energy.schurEliminate,hi]
+  simp [Energy.Graph.schurEliminate,hi]
 
 theorem replay_zero_row {n : ℕ} (W : Fin n → Fin n → ℝ)
     (ps : List (Fin n)) (i : Fin n) (hi : ∀ j, W i j = 0) :
@@ -265,16 +267,16 @@ theorem replay_zero_row_of_mem {n : ℕ} (W : Fin n → Fin n → ℝ)
   | cons p ps ih =>
       rcases List.mem_cons.mp hi with h | h
       · subst i
-        exact replay_zero_row _ ps p (by intro j; simp [Energy.schurEliminate])
-      · exact ih (Energy.schurEliminate W p) h
+        exact replay_zero_row _ ps p (by intro j; simp [Energy.Graph.schurEliminate])
+      · exact ih (Energy.Graph.schurEliminate W p) h
 
 private theorem scalarForce_edgeNetwork {n e : ℕ}
     (edges : Fin e → Fin n × Fin n) (w : Fin e → ℝ)
     (u : Fin n → ℝ) (i : Fin n) :
-    scalarNetworkForce (DiskCovering.edgeNetwork edges w) u i =
+    scalarNetworkForce (Energy.Graph.edgeNetwork edges w) u i =
       scalarDivergence (fun k => (edges k).1) (fun k => (edges k).2)
         (fun k => w k*(u (edges k).1-u (edges k).2)) i := by
-  unfold scalarNetworkForce DiskCovering.edgeNetwork scalarDivergence
+  unfold scalarNetworkForce Energy.Graph.edgeNetwork scalarDivergence
   simp only [Finset.sum_mul]
   rw [Finset.sum_comm,← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
@@ -294,7 +296,7 @@ private theorem scalarForce_edgeNetwork {n e : ℕ}
 theorem networkForce_edgeNetwork {n e : ℕ}
     (edges : Fin e → Fin n × Fin n) (w : Fin e → ℝ)
     (z : Fin n → Point) (i : Fin n) :
-    networkForce (DiskCovering.edgeNetwork edges w) z i =
+    networkForce (Energy.Graph.edgeNetwork edges w) z i =
       divergence (fun k => (edges k).1) (fun k => (edges k).2)
         (weightedForce edges w z) i := by
   apply Prod.ext
@@ -302,4 +304,4 @@ theorem networkForce_edgeNetwork {n e : ℕ}
   · exact scalarForce_edgeNetwork edges w (fun j => (z j).2) i
 
 end
-end DiskCovering.N12.Candidate
+end DiskCovering.N12.Lower.Candidate

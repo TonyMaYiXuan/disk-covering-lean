@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Geometry.B13StarLoss
 /-! A five-face star with one specified physical opposite edge. Convexity
 is proved for the displayed fixed-edge profile, and its two endpoints are
 evaluated exactly. The other four faces retain their original angles. -/
-namespace DiskCovering.N23.FixedFiveStar
+namespace DiskCovering.N23.Lower.Geometry.FixedFiveStar
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (cross length length_vsub_swap)
 
-open Set VectorAngle WheelTriangleGeometry TrianglePrice StarPrice B13StarLoss SeamTransport
+open Set DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.N23.Lower.Geometry.TrianglePrice DiskCovering.N23.Lower.Geometry.StarPrice DiskCovering.N23.Lower.Geometry.B13StarLoss DiskCovering.N23.Lower.Geometry.SeamTransport
 open scoped BigOperators
 noncomputable section
 
@@ -19,7 +21,7 @@ def profile (b t : ℝ) : ℝ := fixedArea b t+t/2
 def first (b t : ℝ) : ℝ := 1/2-(Real.sin b)^2/(1-Real.cos t)
 def second (b t : ℝ) : ℝ := (Real.sin b)^2*Real.sin t/(1-Real.cos t)^2
 def H2 (b : ℝ) : ℝ := Real.sin b*(1-Real.cos b)+(Real.pi-b)/2
-def starConstant : ℝ := 4*B13StarLoss.halfPlus-Real.pi
+def starConstant : ℝ := 4*DiskCovering.N23.Lower.Geometry.B13StarLoss.halfPlus-Real.pi
 
 private theorem denominator_pos {t : ℝ} (ht : t∈Ioo (0 : ℝ) Real.pi) : 0<1-Real.cos t := by
   have hs := Real.sin_pos_of_pos_of_lt_pi ht.1 ht.2
@@ -72,9 +74,9 @@ theorem profile_convex (b : ℝ) : ConvexOn ℝ (Ioo (0 : ℝ) Real.pi) (profile
       (sq_nonneg _)
 
 theorem profile_left {b : ℝ} (hb : b∈Ioc (0 : ℝ) (Real.pi/2)) :
-    profile b b=SeamSupport.H1 b := by
+    profile b b=DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b := by
   have hs := Real.sin_pos_of_pos_of_lt_pi hb.1 (by linarith [hb.2,Real.pi_pos])
-  unfold profile fixedArea SeamSupport.H1 StarPrice.F
+  unfold profile fixedArea DiskCovering.N23.Lower.Geometry.SeamSupport.H1 DiskCovering.N23.Lower.Geometry.StarPrice.F
   field_simp [hs.ne']
 
 theorem profile_right {b : ℝ} (hb : b∈Ioc (0 : ℝ) (Real.pi/2)) :
@@ -87,7 +89,7 @@ theorem profile_right {b : ℝ} (hb : b∈Ioc (0 : ℝ) (Real.pi/2)) :
 
 theorem profile_endpoints {b t : ℝ} (hb : b∈Ioc (0 : ℝ) (Real.pi/2))
     (ht : t∈Icc b (Real.pi-b)) :
-    profile b t≤max (SeamSupport.H1 b) (H2 b) := by
+    profile b t≤max (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b) (H2 b) := by
   by_cases he : b=Real.pi/2
   · have ht' : t=b := by linarith [ht.1,ht.2]
     rw [ht',profile_left hb]
@@ -110,13 +112,13 @@ theorem profile_endpoints {b t : ℝ} (hb : b∈Ioc (0 : ℝ) (Real.pi/2))
   have hconv := (profile_convex b).2 h₀ h₁ ha hc hac
   simp only [smul_eq_mul,hv] at hconv
   rw [profile_left hb,profile_right hb] at hconv
-  have hm₀ := mul_le_mul_of_nonneg_left (le_max_left (SeamSupport.H1 b) (H2 b)) ha
-  have hm₁ := mul_le_mul_of_nonneg_left (le_max_right (SeamSupport.H1 b) (H2 b)) hc
-  calc profile b t ≤ a * SeamSupport.H1 b + c * H2 b := hconv
-    _ ≤ a * max (SeamSupport.H1 b) (H2 b) + c * max (SeamSupport.H1 b) (H2 b) := add_le_add hm₀ hm₁
-    _ = max (SeamSupport.H1 b) (H2 b) := by rw [← add_mul, hac, one_mul]
+  have hm₀ := mul_le_mul_of_nonneg_left (le_max_left (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b) (H2 b)) ha
+  have hm₁ := mul_le_mul_of_nonneg_left (le_max_right (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b) (H2 b)) hc
+  calc profile b t ≤ a * DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b + c * H2 b := hconv
+    _ ≤ a * max (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b) (H2 b) + c * max (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b) (H2 b) := add_le_add hm₀ hm₁
+    _ = max (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b) (H2 b) := by rw [← add_mul, hac, one_mul]
 
-theorem H2_le_H1 {b : ℝ} (hb : b∈Icc (Real.pi/4) (Real.pi/2)) : H2 b≤SeamSupport.H1 b := by
+theorem H2_le_H1 {b : ℝ} (hb : b∈Icc (Real.pi/4) (Real.pi/2)) : H2 b≤DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b := by
   let t := Real.pi-2*b
   have ht0 : 0≤t := by dsimp [t];linarith [hb.2]
   have ht1 : t≤Real.pi/2 := by dsimp [t];linarith [hb.1]
@@ -127,23 +129,23 @@ theorem H2_le_H1 {b : ℝ} (hb : b∈Icc (Real.pi/4) (Real.pi/2)) : H2 b≤SeamS
   have hsin : t/2≤Real.sin t := by nlinarith
   have he : Real.sin t=Real.sin (2*b) := by dsimp [t];rw [Real.sin_pi_sub]
   rw [he,Real.sin_two_mul] at hsin
-  unfold H2 SeamSupport.H1 StarPrice.F
+  unfold H2 DiskCovering.N23.Lower.Geometry.SeamSupport.H1 DiskCovering.N23.Lower.Geometry.StarPrice.F
   dsimp [t] at hsin
   nlinarith
 
-theorem H1_small {b : ℝ} (hb : b∈Icc (0 : ℝ) (Real.pi/4)) : SeamSupport.H1 b≤8/5 := by
+theorem H1_small {b : ℝ} (hb : b∈Icc (0 : ℝ) (Real.pi/4)) : DiskCovering.N23.Lower.Geometry.SeamSupport.H1 b≤8/5 := by
   have hquarter : Real.pi/4∈Icc (0 : ℝ) (Real.pi/2) := by constructor <;> linarith [Real.pi_pos]
-  have hh := SeamSupport.H1_tangent hquarter
+  have hh := DiskCovering.N23.Lower.Geometry.SeamSupport.H1_tangent hquarter
     (show b∈Icc (0 : ℝ) (Real.pi/2) from ⟨hb.1,by linarith [hb.2,Real.pi_pos]⟩)
-  have hfirst : 0≤SeamSupport.H1First (Real.pi/4) := by
-    unfold SeamSupport.H1First
+  have hfirst : 0≤DiskCovering.N23.Lower.Geometry.SeamSupport.H1First (Real.pi/4) := by
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1First
     rw [show 2*(Real.pi/4)=Real.pi/2 by ring,Real.cos_pi_div_four,Real.cos_pi_div_two]
     positivity
   have hpay := mul_nonpos_of_nonneg_of_nonpos hfirst (sub_nonpos.mpr hb.2)
   have hsqrt : Real.sqrt (2 : ℝ)≤1414213563/10^9 := by
     nlinarith [Real.sqrt_nonneg (2 : ℝ),Real.sq_sqrt (show (0 : ℝ)≤2 by norm_num)]
-  have hv : SeamSupport.H1 (Real.pi/4)≤8/5 := by
-    unfold SeamSupport.H1 StarPrice.F
+  have hv : DiskCovering.N23.Lower.Geometry.SeamSupport.H1 (Real.pi/4)≤8/5 := by
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1 DiskCovering.N23.Lower.Geometry.StarPrice.F
     rw [Real.sin_pi_div_four,Real.cos_pi_div_four]
     nlinarith [Real.sq_sqrt (show (0 : ℝ)≤2 by norm_num),Real.pi_lt_d20]
   linarith
@@ -161,34 +163,34 @@ theorem H2_small {b : ℝ} (hb : b∈Icc (0 : ℝ) (Real.pi/4)) : H2 b≤8/5 := 
   nlinarith [Real.pi_lt_d20]
 
 private theorem chord_pos_of_nondegenerate {a b c : Point}
-    (hne : cross (vsub b a) (vsub c a)≠0) : 0<length (vsub c b) := by
-  have hcross : cross (vsub a b) (vsub c b)= -cross (vsub b a) (vsub c a) := by
-    unfold cross vsub
+    (hne : cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)≠0) : 0<length (DiskCovering.Geometry.Basic.vsub c b) := by
+  have hcross : cross (DiskCovering.Geometry.Basic.vsub a b) (DiskCovering.Geometry.Basic.vsub c b)= -cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a) := by
+    unfold cross DiskCovering.Geometry.Basic.vsub
     ring
-  have hn : cross (vsub a b) (vsub c b)≠0 := by rw [hcross];exact neg_ne_zero.mpr hne
-  by_cases hp : 0<cross (vsub a b) (vsub c b)
-  · exact (VectorAngle.lengths_pos_of_cross_pos hp).2
-  · have hs : 0<cross (vsub c b) (vsub a b) := by
-      have he : cross (vsub c b) (vsub a b)= -cross (vsub a b) (vsub c b) := by unfold cross;ring
+  have hn : cross (DiskCovering.Geometry.Basic.vsub a b) (DiskCovering.Geometry.Basic.vsub c b)≠0 := by rw [hcross];exact neg_ne_zero.mpr hne
+  by_cases hp : 0<cross (DiskCovering.Geometry.Basic.vsub a b) (DiskCovering.Geometry.Basic.vsub c b)
+  · exact (DiskCovering.Geometry.Basic.VectorAngle.lengths_pos_of_cross_pos hp).2
+  · have hs : 0<cross (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b) := by
+      have he : cross (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b)= -cross (DiskCovering.Geometry.Basic.vsub a b) (DiskCovering.Geometry.Basic.vsub c b) := by unfold cross;ring
       rw [he]
       exact neg_pos.mpr (lt_of_le_of_ne (le_of_not_gt hp) hn)
-    exact (VectorAngle.lengths_pos_of_cross_pos hs).1
+    exact (DiskCovering.Geometry.Basic.VectorAngle.lengths_pos_of_cross_pos hs).1
 
 theorem actual_profile {a b c o : Point} {R : ℝ}
     (hR : 0≤R) (hRU : R≤U)
     (ha : sqDist a o=R^2) (hb : sqDist b o=R^2) (hc : sqDist c o=R^2)
-    (hne : cross (vsub b a) (vsub c a)≠0) :
-    triangleArea a b c+U^2/2*VectorAngle.angle (vsub b a) (vsub c a)≤
-      U^2*max (SeamSupport.H1 (actualBeta b c)) (H2 (actualBeta b c)) := by
-  let t := VectorAngle.angle (vsub b a) (vsub c a)
-  let A := VectorAngle.angle (vsub c b) (vsub a b)
-  let B := VectorAngle.angle (vsub a c) (vsub b c)
+    (hne : cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)≠0) :
+    triangleArea a b c+U^2/2*DiskCovering.Geometry.Basic.VectorAngle.angle (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)≤
+      U^2*max (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 (actualBeta b c)) (H2 (actualBeta b c)) := by
+  let t := DiskCovering.Geometry.Basic.VectorAngle.angle (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)
+  let A := DiskCovering.Geometry.Basic.VectorAngle.angle (DiskCovering.Geometry.Basic.vsub c b) (DiskCovering.Geometry.Basic.vsub a b)
+  let B := DiskCovering.Geometry.Basic.VectorAngle.angle (DiskCovering.Geometry.Basic.vsub a c) (DiskCovering.Geometry.Basic.vsub b c)
   let u := actualBeta b c
-  have ht := VectorAngle.angle_pos_lt_pi_of_cross_ne hne
-  have hsin := TriangleChordAngles.actual_sine hR ha hb hc hne
+  have ht := DiskCovering.Geometry.Basic.VectorAngle.angle_pos_lt_pi_of_cross_ne hne
+  have hsin := DiskCovering.Geometry.Basic.TriangleChordAngles.actual_sine hR ha hb hc hne
   rw [length_vsub_swap b c] at hsin
   have hs0 : 0<Real.sin t := Real.sin_pos_of_pos_of_lt_pi ht.1 ht.2
-  have harg : length (vsub c b)/(2*U)∈Ioc (0 : ℝ) 1 := by
+  have harg : length (DiskCovering.Geometry.Basic.vsub c b)/(2*U)∈Ioc (0 : ℝ) 1 := by
     refine ⟨div_pos (chord_pos_of_nondegenerate hne) (mul_pos (by norm_num) U_pos),?_⟩
     apply (div_le_one (mul_pos (by norm_num) U_pos)).mpr
     have hp := mul_le_mul_of_nonneg_left (Real.sin_le_one t) hR
@@ -196,17 +198,17 @@ theorem actual_profile {a b c o : Point} {R : ℝ}
     nlinarith
   have hu : u∈Ioc (0 : ℝ) (Real.pi/2) :=
     ⟨Real.arcsin_pos.mpr harg.1,Real.arcsin_le_pi_div_two _⟩
-  have hus : Real.sin u=length (vsub c b)/(2*U) :=
+  have hus : Real.sin u=length (DiskCovering.Geometry.Basic.vsub c b)/(2*U) :=
     Real.sin_arcsin (by linarith [harg.1]) harg.2
   have hrel : U*Real.sin u=R*Real.sin t := by
     rw [hus,hsin]
     field_simp [U_pos.ne']
     ring
-  have hut : u≤t := B13PhysicalFan.halfChord_le_angle hR hRU ha hb hc hne
+  have hut : u≤t := DiskCovering.N23.Lower.Geometry.B13PhysicalFan.halfChord_le_angle hR hRU ha hb hc hne
   have htupper : t≤Real.pi-u := by
     by_cases hh : t≤Real.pi/2
     · linarith [hu.2]
-    · have hsle : length (vsub c b)/(2*U)≤Real.sin (Real.pi-t) := by
+    · have hsle : length (DiskCovering.Geometry.Basic.vsub c b)/(2*U)≤Real.sin (Real.pi-t) := by
         rw [Real.sin_pi_sub,hsin]
         apply (div_le_iff₀ (mul_pos (by norm_num) U_pos)).mpr
         have hp := mul_le_mul_of_nonneg_right hRU hs0.le
@@ -217,13 +219,13 @@ theorem actual_profile {a b c o : Point} {R : ℝ}
       change u ≤ Real.pi - t at hia
       linarith
   have hdomain : angleDomain t A B :=
-    ⟨⟨ht.1.le,ht.2.le⟩,VectorAngle.angle_mem_Icc _ _,VectorAngle.angle_mem_Icc _ _,
-      TriangleChordAngles.triangle_angle_sum hne⟩
-  have hA := mul_le_mul_of_nonneg_left (StarPrice.normalizedArea_le_F hdomain) (sq_nonneg R)
-  have harea := TrianglePrice.actual_area_eq hR ha hb hc hne
-  have hid : R^2*StarPrice.F t=U^2*fixedArea u t := by
+    ⟨⟨ht.1.le,ht.2.le⟩,DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc _ _,DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc _ _,
+      DiskCovering.Geometry.Basic.TriangleChordAngles.triangle_angle_sum hne⟩
+  have hA := mul_le_mul_of_nonneg_left (DiskCovering.N23.Lower.Geometry.StarPrice.normalizedArea_le_F hdomain) (sq_nonneg R)
+  have harea := DiskCovering.N23.Lower.Geometry.TrianglePrice.actual_area_eq hR ha hb hc hne
+  have hid : R^2*DiskCovering.N23.Lower.Geometry.StarPrice.F t=U^2*fixedArea u t := by
     have hsquare := congrArg (fun z : ℝ=>z^2) hrel
-    unfold fixedArea StarPrice.F
+    unfold fixedArea DiskCovering.N23.Lower.Geometry.StarPrice.F
     field_simp [hs0.ne']
     nlinarith [congrArg (fun z : ℝ=>z*(1+Real.cos t)) hsquare]
   have hface : triangleArea a b c≤U^2*fixedArea u t := by
@@ -242,18 +244,18 @@ theorem actual_star (s : Point) (vertex witness : Fin 5→Point)
     (hs : ∀ i,sqDist s (witness i)=(R i)^2)
     (hl : ∀ i,sqDist (vertex i) (witness i)=(R i)^2)
     (hr : ∀ i,sqDist (vertex (next i)) (witness i)=(R i)^2)
-    (hne : ∀ i,cross (vsub (vertex i) s) (vsub (vertex (next i)) s)≠0)
-    (hangles : (∑ i,VectorAngle.angle (vsub (vertex i) s) (vsub (vertex (next i)) s))=2*Real.pi) :
+    (hne : ∀ i,cross (DiskCovering.Geometry.Basic.vsub (vertex i) s) (DiskCovering.Geometry.Basic.vsub (vertex (next i)) s)≠0)
+    (hangles : (∑ i,DiskCovering.Geometry.Basic.VectorAngle.angle (DiskCovering.Geometry.Basic.vsub (vertex i) s) (DiskCovering.Geometry.Basic.vsub (vertex (next i)) s))=2*Real.pi) :
     (∑ i,triangleArea s (vertex i) (vertex (next i)))≤
-      U^2*(starConstant+max (SeamSupport.H1 (actualBeta (vertex special) (vertex (next special))))
+      U^2*(starConstant+max (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 (actualBeta (vertex special) (vertex (next special))))
         (H2 (actualBeta (vertex special) (vertex (next special))))) := by
   classical
   let area := fun i=>triangleArea s (vertex i) (vertex (next i))
-  let ang := fun i=>VectorAngle.angle (vsub (vertex i) s) (vsub (vertex (next i)) s)
+  let ang := fun i=>DiskCovering.Geometry.Basic.VectorAngle.angle (DiskCovering.Geometry.Basic.vsub (vertex i) s) (DiskCovering.Geometry.Basic.vsub (vertex (next i)) s)
   have hspecial := actual_profile (hR special) (hRU special)
     (hs special) (hl special) (hr special) (hne special)
-  have hother (i : Fin 5) := StarPrice.actual_face_price (hR i) U_pos.le (hRU i)
-    (hs i) (hl i) (hr i) (hne i) B13StarLoss.half_positive
+  have hother (i : Fin 5) := DiskCovering.N23.Lower.Geometry.StarPrice.actual_face_price (hR i) U_pos.le (hRU i)
+    (hs i) (hl i) (hr i) (hne i) DiskCovering.N23.Lower.Geometry.B13StarLoss.half_positive
   have hsum := Finset.sum_le_sum (s:=Finset.univ.erase special)
     (fun i (_ : i∈Finset.univ.erase special)=>hother i)
   have hcard : (Finset.univ.erase special).card=4 := by simp
@@ -267,4 +269,4 @@ theorem actual_star (s : Point) (vertex witness : Fin 5→Point)
   nlinarith
 
 end
-end DiskCovering.N23.FixedFiveStar
+end DiskCovering.N23.Lower.Geometry.FixedFiveStar

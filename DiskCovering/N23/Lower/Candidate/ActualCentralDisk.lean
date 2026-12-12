@@ -12,12 +12,12 @@ central block. Its complete original face family is transported to the
 finite root-face/Catalan construction. No planar-disk enumeration or
 recursive peeling order is an input assumption.
 -/
-namespace DiskCovering.N23.Candidate.ActualCentralDisk
+namespace DiskCovering.N23.Lower.Candidate.ActualCentralDisk
 
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount
-open FiniteLinkEuler VoronoiFaceOrientation FiniteBoundaryIntegral
-open CentralCatalogue
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N23.Lower.Geometry.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
+open DiskCovering.N23.Lower.Candidate.CentralCatalogue
 open scoped Classical
 noncomputable section
 
@@ -33,17 +33,17 @@ def rimIndex (i : Fin 7) : Fin D.centralBoundary.size := Fin.cast P.rim.symm i
 theorem rimIndex_next (i : Fin 7) :
     P.rimIndex (finRotate 7 i)=finRotate D.centralBoundary.size (P.rimIndex i) := by
   apply Fin.ext
-  simp only [rimIndex,Fin.val_cast,FiniteDirectedCycles.finRotate_val,P.rim]
+  simp only [rimIndex,Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,P.rim]
 
 def vertex (i : Fin 8) : Fin D.m :=
   if h : i.val<7 then D.centralBoundary.vertex (P.rimIndex ⟨i.val,h⟩)
   else D.centralRoot.val
 
-theorem vertex_rim (i : Fin 7) : P.vertex (CentralCatalogue.rim i)=
+theorem vertex_rim (i : Fin 7) : P.vertex (DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim i)=
     D.centralBoundary.vertex (P.rimIndex i) := by
   unfold vertex
-  rw [dite_eq_left (show (CentralCatalogue.rim i).val < 7 from i.isLt)]
-  simp only [CentralCatalogue.rim, Fin.val_castSucc, Fin.eta]
+  rw [dite_eq_left (show (DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim i).val < 7 from i.isLt)]
+  simp only [DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim, Fin.val_castSucc, Fin.eta]
 
 theorem vertex_root : P.vertex root=D.centralRoot.val := by
   norm_num [vertex,root]
@@ -85,7 +85,7 @@ theorem vertex_image : Finset.univ.image P.vertex=D.centralBlock := by
         exact Finset.mem_inter.mpr ⟨hv,hs⟩
       obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hm
       let j : Fin 7 := Fin.cast P.rim i
-      refine Finset.mem_image.mpr ⟨CentralCatalogue.rim j,Finset.mem_univ _,?_⟩
+      refine Finset.mem_image.mpr ⟨DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim j,Finset.mem_univ _,?_⟩
       rw [P.vertex_rim]
       exact hi
     · have hd : v∈D.centralDeep := Finset.mem_sdiff.mpr ⟨hv,hs⟩
@@ -126,8 +126,8 @@ theorem triangle_vertex_mem (f : P.Face) :
   have hsub : (positiveTriangle f.val).vertices⊆D.centralBlock := by
     rw [positiveTriangle_vertices]
     exact P.face_subset f
-  exact ⟨hsub (by simp [Triangle.vertices]),hsub (by simp [Triangle.vertices]),
-    hsub (by simp [Triangle.vertices])⟩
+  exact ⟨hsub (by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]),hsub (by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]),
+    hsub (by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])⟩
 
 def tri (f : P.Face) : Triangle (Fin 8) :=
   ⟨P.index (positiveTriangle f.val).a (P.triangle_vertex_mem f).1,
@@ -135,7 +135,7 @@ def tri (f : P.Face) : Triangle (Fin 8) :=
    P.index (positiveTriangle f.val).c (P.triangle_vertex_mem f).2.2⟩
 
 theorem tri_vertices (f : P.Face) : (P.tri f).vertices.image P.vertex=f.val.val := by
-  simp only [tri,Triangle.vertices,Finset.image_insert,Finset.image_singleton,P.vertex_index]
+  simp only [tri,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.image_insert,Finset.image_singleton,P.vertex_index]
   exact positiveTriangle_vertices f.val
 
 theorem tri_edges (f : P.Face) :
@@ -161,7 +161,7 @@ theorem mem_tri_edges (f : P.Face) (e : Fin 8 × Fin 8) :
     exact (pairMap_injective P.vertex_injective) he ▸ hd
 
 set_option maxHeartbeats 2000000 in
-def cutData : CentralCut.Data P.Face where
+def cutData : DiskCovering.N23.Lower.Candidate.CentralCut.Data P.Face where
   tri := P.tri
   distinct := by
     intro f
@@ -209,9 +209,9 @@ def cutData : CentralCut.Data P.Face where
     simp_rw [P.tri_edges]
     rw [boundaryEdges_finset_subtype D.centralFaces
       (fun f : D.Face => directedEdges (positiveTriangle f))]
-    change CentralPatchBoundary.rim D.center D.centralBlock = _
+    change DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim D.center D.centralBlock = _
     rw [D.centralBoundary.rim_complete]
-    unfold CentralCut.rimEdges
+    unfold DiskCovering.N23.Lower.Candidate.CentralCut.rimEdges
     rw [Finset.image_image]
     apply Finset.ext
     intro e
@@ -227,7 +227,7 @@ def cutData : CentralCut.Data P.Face where
       Fintype.card P.Face = D.centralFaces.card := Fintype.card_coe _
       _ = 7 := by rw [D.single_deep_face_count P.deep, P.rim]
 
-def disk : CentralCatalogue.Disk := P.cutData.faces
+def disk : DiskCovering.N23.Lower.Candidate.CentralCatalogue.Disk := P.cutData.faces
 
 theorem disk_face_image : P.disk.image (fun t => t.image P.vertex)=
     D.centralFaces.image (fun f => f.val) := by
@@ -244,12 +244,12 @@ theorem disk_face_image : P.disk.image (fun t => t.image P.vertex)=
   · rintro ⟨f,hf,he⟩
     exact ⟨⟨f,hf⟩,he⟩
 
-theorem disk_face (t : CentralCatalogue.Face) (ht : t∈P.disk) :
+theorem disk_face (t : DiskCovering.N23.Lower.Candidate.CentralCatalogue.Face) (ht : t∈P.disk) :
     ∃ f : P.Face, f.val.val=t.image P.vertex := by
   obtain ⟨f,_,hf⟩ := Finset.mem_image.mp ht
   exact ⟨f,(P.tri_vertices f).symm.trans (congrArg (fun s => s.image P.vertex) hf)⟩
 
-theorem disk_adjacent {a b : Fin 8} (h : CentralCatalogue.adjacent P.disk a b) :
+theorem disk_adjacent {a b : Fin 8} (h : DiskCovering.N23.Lower.Candidate.CentralCatalogue.adjacent P.disk a b) :
     VoronoiAdjacent D.center (P.vertex a) (P.vertex b) := by
   obtain ⟨hab,t,ht,ha,hb⟩ := h
   obtain ⟨f,hf⟩ := P.disk_face t ht
@@ -259,12 +259,12 @@ theorem disk_adjacent {a b : Fin 8} (h : CentralCatalogue.adjacent P.disk a b) :
     D.witness_nearest f.val hfa,D.witness_nearest f.val hfb⟩
 
 theorem disk_adjacent_iff (a b : Fin 8) :
-    CentralCatalogue.adjacent P.disk a b ↔
+    DiskCovering.N23.Lower.Candidate.CentralCatalogue.adjacent P.disk a b ↔
       VoronoiAdjacent D.center (P.vertex a) (P.vertex b) := by
   constructor
   · exact P.disk_adjacent
   · intro hab
-    obtain ⟨f,haf,hbf,hQ⟩ := CentralPatchLink.original_edge_has_face D.normalizedCover
+    obtain ⟨f,haf,hbf,hQ⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face D.normalizedCover
       D.centralRoot D.centralRoot_not_shell D.all_deep_in_centralBlock
       D.three_le_originalBlock (P.vertex_mem a) (P.vertex_mem b) hab
     let f' : P.Face := ⟨f,(D.mem_centralFaces f).mpr hQ⟩
@@ -279,14 +279,14 @@ theorem disk_adjacent_iff (a b : Fin 8) :
       exact hbf
 
 theorem neighbor_image (a : Fin 8) :
-    (CentralCatalogue.neighbors P.disk a).image P.vertex =
-      (InteriorVoronoiDegree.neighbors D.center (P.vertex a)).filter (fun v => v∈D.centralBlock) := by
+    (DiskCovering.N23.Lower.Candidate.CentralCatalogue.neighbors P.disk a).image P.vertex =
+      (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center (P.vertex a)).filter (fun v => v∈D.centralBlock) := by
   ext v
   constructor
   · rintro hv
     obtain ⟨b,hb,rfl⟩ := Finset.mem_image.mp hv
     exact Finset.mem_filter.mpr
-      ⟨InteriorVoronoiDegree.mem_neighbors.mpr
+      ⟨DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr
         (P.disk_adjacent (Finset.mem_filter.mp hb).2),P.vertex_mem b⟩
   · intro hv
     obtain ⟨hv,hQ⟩ := Finset.mem_filter.mp hv
@@ -295,11 +295,11 @@ theorem neighbor_image (a : Fin 8) :
       ⟩,P.vertex_index v hQ⟩
     apply (P.disk_adjacent_iff a b).mpr
     rw [P.vertex_index]
-    exact InteriorVoronoiDegree.mem_neighbors.mp hv
+    exact DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hv
 
 theorem degree_eq_central_neighbors (a : Fin 8) :
-    CentralCatalogue.degree P.disk a =
-      ((InteriorVoronoiDegree.neighbors D.center (P.vertex a)).filter
+    DiskCovering.N23.Lower.Candidate.CentralCatalogue.degree P.disk a =
+      ((DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center (P.vertex a)).filter
         (fun v => v∈D.centralBlock)).card := by
   have h := congrArg Finset.card (P.neighbor_image a)
   rw [Finset.card_image_of_injective _ P.vertex_injective] at h
@@ -316,21 +316,21 @@ theorem root_face_central (f : D.Face) (hzf : D.centralRoot.val∈f.val) :
   · have hadj : VoronoiAdjacent D.center D.centralRoot.val v :=
       ⟨fun h => he h.symm,f.witness,D.witness_nearest f hzf,D.witness_nearest f hv⟩
     exact (Finset.mem_inter.mp (D.rootNeighbors_centralShell P.deep
-      (InteriorVoronoiDegree.mem_neighbors.mpr hadj))).1
+      (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hadj))).1
 
 theorem root_neighbor_image :
-    (CentralCatalogue.neighbors P.disk root).image P.vertex=D.rootNeighbors := by
+    (DiskCovering.N23.Lower.Candidate.CentralCatalogue.neighbors P.disk root).image P.vertex=D.rootNeighbors := by
   ext v
   constructor
   · rintro hv
     obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hv
     have hadj := P.disk_adjacent (Finset.mem_filter.mp ha).2
     rw [P.vertex_root] at hadj
-    exact InteriorVoronoiDegree.mem_neighbors.mpr hadj
+    exact DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hadj
   · intro hv
-    have hadj := InteriorVoronoiDegree.mem_neighbors.mp hv
+    have hadj := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hv
     have hvQ := (Finset.mem_inter.mp (D.rootNeighbors_centralShell P.deep hv)).1
-    obtain ⟨f,hzf,hvf⟩ := InteriorVoronoiDegree.neighbor_has_face D.normalizedCover
+    obtain ⟨f,hzf,hvf⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face D.normalizedCover
       (mem_interiorSites.mp D.centralRoot.property) hv
     let f' : P.Face := ⟨f,P.root_face_central f hzf⟩
     let a := P.index v hvQ
@@ -351,16 +351,16 @@ theorem root_neighbor_image :
         exact hvf
       exact (P.mem_vertex_image _ _).mp h
 
-theorem root_degree : CentralCatalogue.degree P.disk root=D.rootDegree := by
+theorem root_degree : DiskCovering.N23.Lower.Candidate.CentralCatalogue.degree P.disk root=D.rootDegree := by
   have h := congrArg Finset.card P.root_neighbor_image
   rw [Finset.card_image_of_injective _ P.vertex_injective] at h
   exact h
 
 def spokeRim : Finset (Fin 7) := Finset.univ.filter
-  (fun i => CentralCatalogue.adjacent P.disk root (CentralCatalogue.rim i))
+  (fun i => DiskCovering.N23.Lower.Candidate.CentralCatalogue.adjacent P.disk root (DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim i))
 
-theorem spokeRim_image : P.spokeRim.image CentralCatalogue.rim=
-    CentralCatalogue.neighbors P.disk root := by
+theorem spokeRim_image : P.spokeRim.image DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim=
+    DiskCovering.N23.Lower.Candidate.CentralCatalogue.neighbors P.disk root := by
   ext v
   constructor
   · rintro hv
@@ -381,7 +381,7 @@ theorem spokeRim_image : P.spokeRim.image CentralCatalogue.rim=
 
 theorem exists_root_face : ∃ i : Fin 7, ∃ f : P.Face,
     (P.tri f).vertices=rootFace i ∧
-      (CentralCatalogue.rim i,CentralCatalogue.rim (finRotate 7 i))∈directedEdges (P.tri f) := by
+      (DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim i,DiskCovering.N23.Lower.Candidate.CentralCatalogue.rim (finRotate 7 i))∈directedEdges (P.tri f) := by
   have hs : 4≤P.spokeRim.card := by
     have hc := congrArg Finset.card P.spokeRim_image
     rw [Finset.card_image_of_injective _ (by
@@ -414,14 +414,14 @@ theorem exists_root_face : ∃ i : Fin 7, ∃ f : P.Face,
     rw [P.rimIndex_next, he]
     exact D.centralBoundary.inside_edge (P.rimIndex i)
 
-theorem disk_mem_catalogue : P.disk∈CentralCatalogue.catalogue := by
+theorem disk_mem_catalogue : P.disk∈DiskCovering.N23.Lower.Candidate.CentralCatalogue.catalogue := by
   obtain ⟨i,f,hf,he⟩ := P.exists_root_face
   exact P.cutData.mem_catalogue i f hf he (by
-    change 4≤CentralCatalogue.degree P.disk root
+    change 4≤DiskCovering.N23.Lower.Candidate.CentralCatalogue.degree P.disk root
     rw [P.root_degree]
     exact D.root_degree_four)
 
 end Data
 
 end
-end DiskCovering.N23.Candidate.ActualCentralDisk
+end DiskCovering.N23.Lower.Candidate.ActualCentralDisk

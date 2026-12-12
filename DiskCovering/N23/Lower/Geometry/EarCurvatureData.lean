@@ -12,7 +12,8 @@ fixed intervals and twenty-two positive coefficients.  The degree-ten
 polynomial is a cleared curvature inequality, not a defining polynomial
 for the covering radius. -/
 
-namespace DiskCovering.N23.Geometry.EarCurvatureData
+namespace DiskCovering.N23.Lower.Geometry.EarCurvatureData
+open Root (U upperRadiusQ)
 open scoped BigOperators
 
 def massQ : ℚ := 1/upperRadiusQ^2-1
@@ -103,4 +104,4 @@ theorem mass_cast : (massQ : ℝ) = 1/U^2-1 := by
   norm_num [massQ,U]
 
 end
-end DiskCovering.N23.Geometry.EarCurvatureData
+end DiskCovering.N23.Lower.Geometry.EarCurvatureData

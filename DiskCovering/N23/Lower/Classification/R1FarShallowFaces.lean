@@ -13,10 +13,12 @@ endpoints remain those of the original full wheel. The two owners lie
 in the inside group of R1TwoThreeFanResource and are distinct.
 No numerical saving or parent-domain contradiction is asserted here.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length length_vsub_swap)
 
-open UnitDiskVoronoi VoronoiAnnulusLink VoronoiFaceOrientation
-open VoronoiStarBudget SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -72,7 +74,7 @@ theorem wheelNormalFace_phase (hz : D.centralDeep.card=1)
 
 private theorem rim_point_pos (i : Fin D.centralBoundary.size) :
     0<length (D.center (D.centralBoundary.vertex i)) := by
-  have h := CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
+  have h := DiskCovering.Geometry.CentralPatch.CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
   linarith [D.rho_quarter]
 
 private theorem rim_chord_le (i : Fin D.centralBoundary.size) :
@@ -88,7 +90,7 @@ private theorem rim_chord_le (i : Fin D.centralBoundary.size) :
 private theorem view_le_half_phase_left {p q : Point}
     (hp : 2*U≤length p) (hq : 0<length q) (hd : edgeLength p q≤2*U) :
     viewShare p q≤phaseOf p q/2 := by
-  have h := Geometry.EarChordDistance.angle_le_arcsin_far_endpoint
+  have h := DiskCovering.N23.Lower.Geometry.EarChordDistance.angle_le_arcsin_far_endpoint
     (mul_pos (by norm_num : (0 : ℝ)<2) U_pos) hp hq hd
   unfold viewShare phaseOf
   calc
@@ -105,7 +107,7 @@ private theorem view_le_half_phase_right {p q : Point}
   have h := view_le_half_phase_left hq hp hd'
   have hv : viewShare q p=viewShare p q := by
     unfold viewShare
-    rw [VectorAngle.angle_symm]
+    rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
   have hu : phaseOf q p=phaseOf p q := by
     unfold phaseOf edgeLength
     rw [length_vsub_swap q p]
@@ -118,7 +120,7 @@ theorem wheelNormalFace_far_left_capacity (hz : D.centralDeep.card=1)
     (i : Fin D.centralBoundary.size)
     (hfar : 2*U≤length (D.center (D.centralBoundary.vertex i))) :
     edgeView D S (wheelNormalFace D S hz hm i).val≤min
-      (E U (D.arc (D.supportOwner i))
+      (E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))
         (edgePhase D S (wheelNormalFace D S hz hm i).val))
       (edgePhase D S (wheelNormalFace D S hz hm i).val/2) := by
   apply le_min
@@ -136,7 +138,7 @@ theorem wheelNormalFace_far_right_capacity (hz : D.centralDeep.card=1)
     (hfar : 2*U≤length
       (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))) :
     edgeView D S (wheelNormalFace D S hz hm i).val≤min
-      (E U (D.arc (D.supportOwner i))
+      (E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))
         (edgePhase D S (wheelNormalFace D S hz hm i).val))
       (edgePhase D S (wheelNormalFace D S hz hm i).val/2) := by
   apply le_min
@@ -155,10 +157,10 @@ theorem wheel_far_shallow_pair_capacity (hz : D.centralDeep.card=1)
     let r := wheelNormalFace D S hz hm i
     l≠r ∧
       edgeView D S l.val≤min
-        (E U (D.arc (D.supportOwner (previous D.centralBoundary i))) (edgePhase D S l.val))
+        (E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (previous D.centralBoundary i))) (edgePhase D S l.val))
         (edgePhase D S l.val/2) ∧
       edgeView D S r.val≤min
-        (E U (D.arc (D.supportOwner i)) (edgePhase D S r.val))
+        (E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)) (edgePhase D S r.val))
         (edgePhase D S r.val/2) := by
   have hleft : 2*U≤length (D.center (D.centralBoundary.vertex
       (finRotate D.centralBoundary.size (previous D.centralBoundary i)))) := by
@@ -202,7 +204,7 @@ theorem positive_three_fan_endpoint_arc_resource
     (hpos : ∀ i,0<D.fanLength i)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=3) :
     D.threeFanArc hq i-2*(gapCap : ℝ)≤
-      D.arc (D.supportOwner (previous D.centralBoundary i))+D.arc (D.supportOwner i) := by
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (previous D.centralBoundary i))+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) := by
   let F := D.fanOwners hq i
   let E := D.fullSupportOwners∩F
   let M := F\D.fullSupportOwners
@@ -222,18 +224,18 @@ theorem positive_three_fan_endpoint_arc_resource
     have h := Finset.card_union_of_disjoint hdis
     rw [hunion,hF,hE] at h
     omega
-  have hMsum : (∑ o∈M,D.arc o)≤2*(gapCap : ℝ) := by
+  have hMsum : (∑ o∈M,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤2*(gapCap : ℝ) := by
     calc
       _≤∑ _o∈M,(gapCap : ℝ) :=
         Finset.sum_le_sum (fun o _=>(D.arc_lt_gapCap o).le)
       _=2*(gapCap : ℝ) := by rw [Finset.sum_const,nsmul_eq_mul,hM];norm_num
-  have hEsum : (∑ o∈E,D.arc o)=
-      D.arc (D.supportOwner (previous D.centralBoundary i))+D.arc (D.supportOwner i) := by
-    change (∑ o∈D.fullSupportOwners∩D.fanOwners hq i,D.arc o)=_
+  have hEsum : (∑ o∈E,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (previous D.centralBoundary i))+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) := by
+    change (∑ o∈D.fullSupportOwners∩D.fanOwners hq i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=_
     rw [D.positive_fan_support_intersection hq hc hpos i,
       Finset.sum_pair (D.positive_fan_neighbor_owners_ne hq hc hpos i)]
-  have hsum : D.threeFanArc hq i=(∑ o∈E,D.arc o)+(∑ o∈M,D.arc o) := by
-    change (∑ o∈F,D.arc o)=_
+  have hsum : D.threeFanArc hq i=(∑ o∈E,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+(∑ o∈M,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
+    change (∑ o∈F,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=_
     rw [←hunion,Finset.sum_union hdis]
   rw [hEsum] at hsum
   linarith only [hsum,hMsum]
@@ -272,7 +274,7 @@ theorem two_three_fan_outside_arc_resource (hB : D.B=14)
     (i j : Fin D.centralBoundary.size) (hne : i≠j)
     (hi : D.fanLength i=3) (hj : D.fanLength j=3) :
     1-D.threeFanArc hq i-D.threeFanArc hq j-2*(gapCap : ℝ)≤
-      ∑ o∈D.fullSupportOwners\D.threeFanPairOwners hq i j,D.arc o := by
+      ∑ o∈D.fullSupportOwners\D.threeFanPairOwners hq i j,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
   let K := D.threeFanPairOwners hq i j
   let O := D.fullSupportOwners\K
   have hK : K.card=8 := D.threeFanPairOwners_card hB hq hc hpos i j hne hi hj
@@ -282,11 +284,11 @@ theorem two_three_fan_outside_arc_resource (hB : D.B=14)
     intro o hoo hok
     exact (Finset.mem_sdiff.mp hoo).2 hok
   have h := OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D O K hdis
-  have hKsum : (∑ o∈K,D.arc o)=D.threeFanArc hq i+D.threeFanArc hq j :=
+  have hKsum : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=D.threeFanArc hq i+D.threeFanArc hq j :=
     D.threeFanPairOwners_arc hB hq hc hpos i j hne hi hj
   simp only [hB,hO,hK,hKsum] at h
   norm_num only [Nat.cast_ofNat] at h
   linarith only [h]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

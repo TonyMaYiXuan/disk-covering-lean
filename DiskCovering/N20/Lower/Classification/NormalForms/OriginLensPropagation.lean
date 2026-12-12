@@ -8,8 +8,8 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
 transport.  All four lifted endpoints refer to one actual phase vector; no
 independent interval choices are substituted for that vector. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.OriginLens
-open Forest
+namespace DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
+open Residual.Forest
 
 def Realizes (B : ℕ) (M : RawMatrix) (theta : ℕ → ℝ) : Prop :=
   ∀ i, i < B → ∀ j, j < B →
@@ -179,4 +179,4 @@ theorem transport_endpoints_sound
     (transportValue_weak_duality laa lab lba lbb qi qj qi pi pj
       a b c d hqi hqj hlow le_rfl haa hab hba hbb hupper)
 
-end DiskCovering.N20.Classification.NormalForms.OriginLens
+end DiskCovering.N20.Lower.Classification.NormalForms.OriginLens

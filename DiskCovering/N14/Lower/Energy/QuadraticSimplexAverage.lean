@@ -8,7 +8,7 @@ public import DiskCovering.Energy.Simplex.CubicSimplex
 coefficients are negative. Multiplication by `sum x = 1` gives a degree-three
 average. The theorem uses no search or positivity of the original entries. -/
 
-namespace DiskCovering.QuadraticSimplexAverage
+namespace DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage
 open scoped BigOperators
 noncomputable section
 variable {I : Type*} [Fintype I]
@@ -33,28 +33,28 @@ theorem lower (b : I → I → ℝ) (x : I → ℝ) (eta : ℝ)
 
 theorem triple_representation (b : I → I → ℝ) (x : I → ℝ)
     (hx : ∑ i, x i = 1) :
-    CubicSimplex.average x (fun i j k => (b i j+b i k+b j k)/3) = evaluate b x := by
-  have hfirst : CubicSimplex.average x (fun i j _ => b i j) = evaluate b x := by
-    unfold CubicSimplex.average evaluate
+    DiskCovering.Energy.Simplex.CubicSimplex.average x (fun i j k => (b i j+b i k+b j k)/3) = evaluate b x := by
+  have hfirst : DiskCovering.Energy.Simplex.CubicSimplex.average x (fun i j _ => b i j) = evaluate b x := by
+    unfold DiskCovering.Energy.Simplex.CubicSimplex.average evaluate
     have hterm (i j k : I) : x i*x j*x k*b i j = (x i*x j*b i j)*x k := by ring
     simp_rw [hterm, ← Finset.mul_sum, hx, mul_one]
-  have hsecond : CubicSimplex.average x (fun i _ k => b i k) = evaluate b x := by
-    unfold CubicSimplex.average evaluate
+  have hsecond : DiskCovering.Energy.Simplex.CubicSimplex.average x (fun i _ k => b i k) = evaluate b x := by
+    unfold DiskCovering.Energy.Simplex.CubicSimplex.average evaluate
     apply Finset.sum_congr rfl
     intro i _
     rw [Finset.sum_comm]
     have hterm (j k : I) : x i*x j*x k*b i k = (x i*x k*b i k)*x j := by ring
     simp_rw [hterm, ← Finset.mul_sum, hx, mul_one]
-  have hthird : CubicSimplex.average x (fun _ j k => b j k) = evaluate b x := by
-    unfold CubicSimplex.average evaluate
+  have hthird : DiskCovering.Energy.Simplex.CubicSimplex.average x (fun _ j k => b j k) = evaluate b x := by
+    unfold DiskCovering.Energy.Simplex.CubicSimplex.average evaluate
     have hterm (i j k : I) : x i*x j*x k*b j k = x i*(x j*x k*b j k) := by ring
     simp_rw [hterm, ← Finset.mul_sum, ← Finset.sum_mul, hx, one_mul]
   have hrepr : (fun i j k => (b i j+b i k+b j k)/3) =
       fun i j k => (1/3)*(b i j+b i k+b j k) := by
     funext i j k
     ring
-  rw [hrepr, CubicSimplex.average_smul]
-  simp_rw [CubicSimplex.average_add]
+  rw [hrepr, DiskCovering.Energy.Simplex.CubicSimplex.average_smul]
+  simp_rw [DiskCovering.Energy.Simplex.CubicSimplex.average_add]
   rw [hfirst, hsecond, hthird]
   ring
 
@@ -62,10 +62,10 @@ theorem triple_lower (b : I → I → ℝ) (x : I → ℝ) (eta : ℝ)
     (hx0 : ∀ i, 0 ≤ x i) (hx : ∑ i, x i = 1)
     (hb : ∀ i j k, eta ≤ (b i j+b i k+b j k)/3) :
     eta ≤ evaluate b x := by
-  have hmono := CubicSimplex.average_mono x hx0 (fun _ _ _ => eta)
+  have hmono := DiskCovering.Energy.Simplex.CubicSimplex.average_mono x hx0 (fun _ _ _ => eta)
     (fun i j k => (b i j+b i k+b j k)/3) hb
-  have hconst : CubicSimplex.average x (fun _ _ _ => eta) = eta := by
-    have h := CubicSimplex.average_separated x (fun _ => eta) (fun _ => 1) (fun _ => 1)
+  have hconst : DiskCovering.Energy.Simplex.CubicSimplex.average x (fun _ _ _ => eta) = eta := by
+    have h := DiskCovering.Energy.Simplex.CubicSimplex.average_separated x (fun _ => eta) (fun _ => 1) (fun _ => 1)
     simpa [← Finset.sum_mul, hx] using h
   rw [hconst, triple_representation b x hx] at hmono
   exact hmono
@@ -105,4 +105,4 @@ theorem all_triples_of_sorted {I : Type*} [LinearOrder I]
         linarith
 
 end
-end DiskCovering.QuadraticSimplexAverage
+end DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage

@@ -8,9 +8,13 @@ public import DiskCovering.N23.Lower.Geometry.B13ActualStars
 /-! The two original faces of every marked fan supply both circumcenters
 and all local orientations to the analytic price theorem. No angle sum,
 exterior-turn identification, or plane embedding is an input. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (starAngle starAngle_eq)
+open Root (U)
+open DiskCovering.Geometry.Basic (cross vsub)
+open DiskCovering.Geometry.Rod (orient)
 
-open UnitDiskVoronoi VoronoiFaceOrientation WheelTriangleGeometry VectorAngle
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.Geometry.Basic.VectorAngle
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -48,7 +52,7 @@ theorem twoFanFace_left (hq : D.outsideCentral.card = 0) (hc : D.capCount = 0)
       (D.center (D.centralBoundary.vertex i.val)) := by
   have he := D.twoFanOuter_next hq hc i k
   rw [he]
-  apply BoundaryFaceOrientation.boundary_face_third_left
+  apply DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_third_left
     D.boundary D.normalizedCover D.rho_half (D.twoFanOuter hq i k.castSucc)
     (D.twoFanFace i k)
   · rw [D.twoFanFace_vertices hq]; simp
@@ -76,7 +80,7 @@ theorem twoFanIndex13_next (hB : D.B = 13) (i : D.TwoFan) (k : Fin 2) :
   have h := congrArg Fin.val
     (D.twoFanOuter_next (D.b13_no_outside hB) (D.b13_capCount_zero hB) i k)
   simpa only [twoFanIndex13, Fin.val_cast, b13Ring,
-    RadialBoundaryCycle.BoundaryCycle.next, FiniteDirectedCycles.finRotate_val, hB] using h
+    DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val, hB] using h
 
 theorem twoFanIndex13_before (hB : D.B = 13) (i : D.TwoFan) :
     D.twoFanIndex13 hB i 0 = (D.b13Ring hB).next.symm (D.markedOwner hB i) := by
@@ -93,7 +97,7 @@ theorem twoFanIndex13_after (hB : D.B = 13) (i : D.TwoFan) :
   rw [h1, D.twoFanIndex13_middle]
 
 def twoFanAngle (hB : D.B = 13) (i : D.TwoFan) (k : Fin 2) : ℝ :=
-  VectorAngle.angle
+  DiskCovering.Geometry.Basic.VectorAngle.angle
     (vsub (D.center (D.boundary.owner (D.twoFanOuter (D.b13_no_outside hB) i k.castSucc)))
       (D.center (D.centralBoundary.vertex i.val)))
     (vsub (D.center (D.boundary.owner (D.twoFanOuter (D.b13_no_outside hB) i k.succ)))
@@ -103,7 +107,7 @@ theorem twoFan_prices (hB : D.B = 13) (i : D.TwoFan) :
     D.faceArea (D.twoFanFace i 0) + D.faceArea (D.twoFanFace i 1) <
       (D.b13Ring hB).fanBudget (D.markedOwner hB i) ∧
     D.faceArea (D.twoFanFace i 0) + D.faceArea (D.twoFanFace i 1) +
-      U^2*B13FanPrice.eta*(D.twoFanAngle hB i 0 + D.twoFanAngle hB i 1) <
+      U^2*DiskCovering.N23.Lower.Geometry.B13FanPrice.eta*(D.twoFanAngle hB i 0 + D.twoFanAngle hB i 1) <
       (D.b13Ring hB).fanBudget (D.markedOwner hB i) +
         U^2*(4036462347/10^9 - 2918765/10^6) := by
   let hq := D.b13_no_outside hB
@@ -140,12 +144,12 @@ theorem twoFan_prices (hB : D.B = 13) (i : D.TwoFan) :
     change D.twoFanIndex13 hB i 2 = (D.b13Ring hB).next (D.twoFanIndex13 hB i 1) at hn
     rw [← hn, D.twoFanIndex13_center, D.twoFanIndex13_center] at h
     exact h
-  have hprice := B13PhysicalFan.nonuniform_pair
+  have hprice := DiskCovering.N23.Lower.Geometry.B13PhysicalFan.nonuniform_pair
     (D.faceRadius_nonneg f) (D.faceRadius_nonneg g) (D.faceRadius_le_U f) (D.faceRadius_le_U g)
     (D.faceRadius_equidistant f hs0) (D.faceRadius_equidistant f ho0)
     (D.faceRadius_equidistant f ha0) (D.faceRadius_equidistant g hs1)
     (D.faceRadius_equidistant g ho1) (D.faceRadius_equidistant g hb1) hl hr hprev hnext
-  have hpreserved := B13PhysicalFan.preserved_pair
+  have hpreserved := DiskCovering.N23.Lower.Geometry.B13PhysicalFan.preserved_pair
     (D.faceRadius_nonneg f) (D.faceRadius_nonneg g) (D.faceRadius_le_U f) (D.faceRadius_le_U g)
     (D.faceRadius_equidistant f hs0) (D.faceRadius_equidistant f ho0)
     (D.faceRadius_equidistant f ha0) (D.faceRadius_equidistant g hs1)
@@ -170,14 +174,14 @@ theorem twoFan_prices (hB : D.B = 13) (i : D.TwoFan) :
       D.center a := by rw [← D.twoFanIndex13_before]; exact D.twoFanIndex13_center hB i 0
   have hafter : (D.b13Ring hB).center ((D.b13Ring hB).next (D.markedOwner hB i)) =
       D.center b := by rw [← D.twoFanIndex13_after]; exact D.twoFanIndex13_center hB i 2
-  simp_rw [B13RingPrice.Ring.fanBudget, hcenter, hbefore, hafter]
-  unfold B13RingPrice.charge
+  simp_rw [DiskCovering.N23.Lower.Geometry.B13RingPrice.Ring.fanBudget, hcenter, hbefore, hafter]
+  unfold DiskCovering.N23.Lower.Geometry.B13RingPrice.charge
   have htheta : D.twoFanAngle hB i 0 + D.twoFanAngle hB i 1 =
-      B13FanPrice.theta (D.center s) (D.center o) (D.center a) +
-        B13FanPrice.theta (D.center s) (D.center o) (D.center b) := by
-    change VectorAngle.angle (vsub (D.center a) (D.center s)) (vsub (D.center o) (D.center s)) +
-      VectorAngle.angle (vsub (D.center o) (D.center s)) (vsub (D.center b) (D.center s)) = _
-    rw [VectorAngle.angle_symm (vsub (D.center a) (D.center s))
+      DiskCovering.N23.Lower.Geometry.B13FanPrice.theta (D.center s) (D.center o) (D.center a) +
+        DiskCovering.N23.Lower.Geometry.B13FanPrice.theta (D.center s) (D.center o) (D.center b) := by
+    change DiskCovering.Geometry.Basic.VectorAngle.angle (vsub (D.center a) (D.center s)) (vsub (D.center o) (D.center s)) +
+      DiskCovering.Geometry.Basic.VectorAngle.angle (vsub (D.center o) (D.center s)) (vsub (D.center b) (D.center s)) = _
+    rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm (vsub (D.center a) (D.center s))
       (vsub (D.center o) (D.center s))]
     rfl
   constructor
@@ -190,7 +194,7 @@ theorem twoFan_price (hB : D.B = 13) (i : D.TwoFan) :
       (D.b13Ring hB).fanBudget (D.markedOwner hB i) := (D.twoFan_prices hB i).1
 
 theorem twoFanAngle_eq_starAngle (hB : D.B = 13) (i : D.TwoFan) (k : Fin 2) :
-    D.twoFanAngle hB i k = D.starAngle (D.centralBoundary.vertex i.val) (D.twoFanFace i k) := by
+    D.twoFanAngle hB i k = (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.starAngle D) (D.centralBoundary.vertex i.val) (D.twoFanFace i k) := by
   let hq := D.b13_no_outside hB
   have hv := D.twoFanFace_vertices hq i k
   have hs : D.centralBoundary.vertex i.val ∈ (D.twoFanFace i k).val := by rw [hv]; simp
@@ -204,16 +208,16 @@ theorem twoFanAngle_eq_starAngle (hB : D.B = 13) (i : D.TwoFan) (k : Fin 2) :
     have h := congrArg Fin.val (D.twoFanOuter_injective hq i (D.owner_injective he))
     simp only [Fin.val_castSucc, Fin.val_succ] at h
     omega
-  exact (D.starAngle_eq hs ha hb (D.twoFan_shallow_ne_outer hq i k.castSucc)
+  exact ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.starAngle_eq D) hs ha hb (D.twoFan_shallow_ne_outer hq i k.castSucc)
     hab (D.twoFan_shallow_ne_outer hq i k.succ)).symm
 
 theorem twoFan_preserved_price (hB : D.B = 13) (i : D.TwoFan) :
     D.faceArea (D.twoFanFace i 0) + D.faceArea (D.twoFanFace i 1) +
-      U^2*B13FanPrice.eta*
-        (D.starAngle (D.centralBoundary.vertex i.val) (D.twoFanFace i 0) +
-         D.starAngle (D.centralBoundary.vertex i.val) (D.twoFanFace i 1)) <
+      U^2*DiskCovering.N23.Lower.Geometry.B13FanPrice.eta*
+        ((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.starAngle D) (D.centralBoundary.vertex i.val) (D.twoFanFace i 0) +
+         (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.starAngle D) (D.centralBoundary.vertex i.val) (D.twoFanFace i 1)) <
       (D.b13Ring hB).fanBudget (D.markedOwner hB i) +
-        U^2*(B13StarLoss.extraPair - B13StarLoss.basePair) := by
+        U^2*(DiskCovering.N23.Lower.Geometry.B13StarLoss.extraPair - DiskCovering.N23.Lower.Geometry.B13StarLoss.basePair) := by
   have h := (D.twoFan_prices hB i).2
   rw [D.twoFanAngle_eq_starAngle, D.twoFanAngle_eq_starAngle] at h
   exact h
@@ -228,4 +232,4 @@ theorem markedFaces_price (hB : D.B = 13) :
     exact D.markedOwner_injective hB h
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

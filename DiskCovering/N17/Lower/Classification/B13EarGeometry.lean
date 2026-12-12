@@ -7,10 +7,11 @@ meta import DiskCovering.N17.Lower.Classification.B13RadialComparisonInput
 
 @[expose] public section
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.AngleIncrement
-open ActualPrice
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.AngleIncrement
+open DiskCovering.N17.Lower.Classification.ActualPrice ActualPriceInput.ActualPrice
 open scoped BigOperators
 
 namespace B13EarIndices
@@ -33,6 +34,7 @@ noncomputable section
 open scoped Classical
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -45,7 +47,7 @@ theorem thirteen_three_arc_forward (hB : G.boundary.count=13)
   unfold earArc
   rw [←G.forwardTurn_next_eq_arc,←G.forwardTurn_next_eq_arc,←G.forwardTurn_next_eq_arc]
   let j : Fin 13 := ⟨i.val,by simpa only [hB] using i.isLt⟩
-  have hw := B13EarIndices.three_wraps j
+  have hw := DiskCovering.N17.Lower.Classification.B13EarIndices.three_wraps j
   have hw' :
       (if (G.next i).val < i.val then (1:ℝ) else 0)+
         (if (G.next (G.next i)).val < (G.next i).val then 1 else 0)+
@@ -56,7 +58,7 @@ theorem thirteen_three_arc_forward (hB : G.boundary.count=13)
           (if (G.next (G.next i)).val < (G.next i).val then 1 else 0)+
           (if (G.next (G.next (G.next i))).val < (G.next (G.next i)).val then 1 else 0)=
           if (G.next (G.next (G.next i))).val < i.val then 1 else 0 := by
-      simp only [PreparedCover.next,Fin.val_mk,hB,B13EarIndices.next,j] at hw ⊢
+      simp only [PreparedCover.next,Fin.val_mk,hB,DiskCovering.N17.Lower.Classification.B13EarIndices.next,j] at hw ⊢
       exact hw
     exact_mod_cast hn
   dsimp only [forwardTurn]
@@ -73,9 +75,9 @@ theorem thirteen_ear_arc_bounds (hB : G.boundary.count=13)
     apply G.four_rods_forward_short i (G.next (G.next (G.next i)))
       (G.outer_edge_four_rods i (G.next (G.next i)) hear)
     let j : Fin 13 := ⟨i.val,by simpa only [hB] using i.isLt⟩
-    have h := B13EarIndices.three_arc_count j
+    have h := DiskCovering.N17.Lower.Classification.B13EarIndices.three_arc_count j
     have hc : G.forwardCount i (G.next (G.next (G.next i)))=3 := by
-      simpa only [forwardCount,PreparedCover.next,Fin.val_mk,hB,B13EarIndices.next,j] using h
+      simpa only [forwardCount,PreparedCover.next,Fin.val_mk,hB,DiskCovering.N17.Lower.Classification.B13EarIndices.next,j] using h
     omega
 
 /-- Both endpoints use the same real face witness.  These are actual
@@ -157,6 +159,7 @@ theorem thirteen_ear_Q_conditions (hB : G.boundary.count=13)
 end PreparedCover
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length length_vsub_swap)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -182,7 +185,7 @@ theorem q_unit_increment (j : Fin S.cycle.length) {h : ℝ}
     exact (S.witness_rods j).2.2
   have hangle := witness_increment_abs_price G.radius_nonneg hρ
     (G.owner_gt_two_U _) hx hy hw
-  have hprice := B13RadialComparison.q_unit_price hh hrod
+  have hprice := DiskCovering.N17.Lower.Classification.B13RadialComparison.q_unit_price hh hrod
   have hbound : |S.toLocal.increment j|/(2*Real.pi)≤441/1000-h := by
     change |S.toLocal.increment j|/(2*Real.pi)≤radialValue .f ‖b‖ at hangle
     linarith
@@ -190,4 +193,4 @@ theorem q_unit_increment (j : Fin S.cycle.length) {h : ℝ}
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

@@ -7,13 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreInnerWinding
 /-! The input's actual four/five-site III fan has a common actual pivot,
 and every actual inner site belongs to one of its genuine faces. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -88,4 +88,4 @@ theorem twoCore_inner_fan_covers (ρ : ℝ) (s : TwoCoreInput ρ)
     · refine ⟨f2,hf2,?_⟩; rw [hfv2]; simp [v,site]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

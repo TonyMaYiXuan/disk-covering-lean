@@ -5,7 +5,9 @@ public import DiskCovering.Proof.StrictCompetitor
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality
+namespace DiskCovering.N24.Lower.Minimality
+open DiskCovering.Proof (NoStrictCover)
+open Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
 
 theorem at_least_twenty_one {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hR : R ≤ comparisonRadius) : 21 ≤ D.m := by
@@ -31,4 +33,4 @@ theorem fewer_centers_cases {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n 
   have hu := boundary_plus_eight_le D (D.rho_lt.le.trans hR)
   exact ⟨at_least_twenty_one D hR, by omega⟩
 
-end DiskCovering.N24.Minimality
+end DiskCovering.N24.Lower.Minimality

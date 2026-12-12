@@ -1,10 +1,10 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.OneDeepNeighbors
+public import DiskCovering.N27.Lower.Classification.Bundle04
 public import DiskCovering.N27.Lower.Classification.ShellChordFilling
 public import DiskCovering.N27.Lower.Classification.OneDeepCentralData
-public import DiskCovering.N27.Lower.Classification.CliqueFaces
-public import DiskCovering.N27.Lower.Classification.CompleteBoundary
+public import DiskCovering.N27.Lower.Classification.Bundle00
+public import DiskCovering.N27.Lower.Classification.Bundle06
 
 @[expose] public section
 
@@ -12,15 +12,16 @@ public import DiskCovering.N27.Lower.Classification.CompleteBoundary
 by the full autonomous shell.  The proof uses actual F₂ chord fillings:
 the same deep face fan cannot simultaneously have coefficients zero and
 one.  It applies with or without outside attachments. -/
-namespace DiskCovering.N27.Classification.OneDeepCentralActual
-open UnitDiskVoronoi ActualFaceGeometry VoronoiInteriorLink
-open ShellArcData OneDeepCentralData
+namespace DiskCovering.N27.Lower.Classification.OneDeepCentralActual
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open DiskCovering.N27.Lower.Classification.ShellArcData DiskCovering.N27.Lower.Classification.OneDeepCentralData
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
 variable {R : ℝ} (C : ActualCompetitor R)
 
-abbrev Index := ShellChordFilling.Index C.actualBoundary
+abbrev Index := DiskCovering.N27.Lower.Classification.ShellChordFilling.Index C.actualBoundary
 abbrev vertex : Index C → Fin C.siteCount := C.actualBoundary.vertex
 
 theorem origin_ne_shell (a : Index C) : C.originLabel ≠ vertex C a := by
@@ -28,26 +29,26 @@ theorem origin_ne_shell (a : Index C) : C.originLabel ≠ vertex C a := by
   have hs := (Finset.mem_inter.mp (C.actualBoundary.vertex_mem a)).2
   exact (Finset.mem_sdiff.mp C.originLabel_deep).2 (by simpa only [vertex, h] using hs)
 
-def fillingFaces {chain : VoronoiCycleFilling.Edge C.centers → ZMod 2}
-    (F : ShellChordFilling.Filling C chain) : Finset C.Face :=
+def fillingFaces {chain : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.centers → ZMod 2}
+    (F : DiskCovering.N27.Lower.Classification.ShellChordFilling.Filling C chain) : Finset C.Face :=
   Finset.univ.filter (fun f => F.coeff f = 1)
 
-theorem fillingFaces_subset_block {chain : VoronoiCycleFilling.Edge C.centers → ZMod 2}
-    (F : ShellChordFilling.Filling C chain) {f : C.Face}
+theorem fillingFaces_subset_block {chain : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.centers → ZMod 2}
+    (F : DiskCovering.N27.Lower.Classification.ShellChordFilling.Filling C chain) {f : C.Face}
     (hf : f ∈ fillingFaces C F) : f.val ⊆ C.block := by
   by_contra h
   exact one_ne_zero (((Finset.mem_filter.mp hf).2).symm.trans (F.outside_zero f h))
 
-theorem fillingFaces_mem_blockFaces {chain : VoronoiCycleFilling.Edge C.centers → ZMod 2}
-    (F : ShellChordFilling.Filling C chain) {f : C.Face}
+theorem fillingFaces_mem_blockFaces {chain : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.centers → ZMod 2}
+    (F : DiskCovering.N27.Lower.Classification.ShellChordFilling.Filling C chain) {f : C.Face}
     (hf : f ∈ fillingFaces C F) : f ∈ C.blockFaces :=
   (C.mem_blockFaces f).mpr (fillingFaces_subset_block C F hf)
 
-theorem fillingFaces_edge_parity {chain : VoronoiCycleFilling.Edge C.centers → ZMod 2}
-    (F : ShellChordFilling.Filling C chain) (e : VoronoiCycleFilling.Edge C.centers) :
-    (((fillingFaces C F).filter (fun f => VoronoiCycleFilling.touch f e)).card : ZMod 2) =
+theorem fillingFaces_edge_parity {chain : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.centers → ZMod 2}
+    (F : DiskCovering.N27.Lower.Classification.ShellChordFilling.Filling C chain) (e : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.centers) :
+    (((fillingFaces C F).filter (fun f => DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch f e)).card : ZMod 2) =
       chain e := by
-  rw [← F.edge_equation (C := C) e, VoronoiFaceCoefficients.edgeCoefficient_eq_filter]
+  rw [← F.edge_equation (C := C) e, DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients.edgeCoefficient_eq_filter]
   have hcoeff (f : C.Face) : F.coeff f = 0 ∨ F.coeff f = 1 := by
     have hall : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
     exact hall (F.coeff f)
@@ -57,8 +58,8 @@ theorem fillingFaces_edge_parity {chain : VoronoiCycleFilling.Edge C.centers →
     · simp [fillingFaces, hone]
   simp_rw [hval]
   simp only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
-  have hs : (fillingFaces C F).filter (fun f => VoronoiCycleFilling.touch f e) =
-      (Finset.univ.filter (fun f : C.Face => VoronoiCycleFilling.touch f e)).filter
+  have hs : (fillingFaces C F).filter (fun f => DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch f e) =
+      (Finset.univ.filter (fun f : C.Face => DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch f e)).filter
         (fun f => f ∈ fillingFaces C F) := by
     ext f
     simp [and_comm]
@@ -102,12 +103,12 @@ theorem neighborIndices_ge_four (hdeep : C.blockDeep.card=1) :
 even if other deep sites are present. -/
 theorem no_neighbors_both_sides (start length v w : Index C)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary start 0)
-      (ShellChordFilling.site C.actualBoundary start length.val))
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start length.val))
     (hv : between start length.val v) (hw : ¬between start length.val w)
     (hw0 : w≠start) (hwl : w≠point start length.val)
     (hvN : v∈neighborIndices C) (hwN : w∈neighborIndices C) : False :=
-  ShellChordFilling.no_deep_neighbors_both_sides C C.actualBoundary C.all_deep_in_block
+  DiskCovering.N27.Lower.Classification.ShellChordFilling.no_deep_neighbors_both_sides C C.actualBoundary C.all_deep_in_block
     start length v w chord C.originLabel_mem_blockDeep hv hw hw0 hwl
     ((mem_neighborIndices C v).mp hvN) ((mem_neighborIndices C w).mp hwN)
 
@@ -116,12 +117,12 @@ theorem actual_shell_edge_no_split {a b : Index C}
     NoSplit (neighborIndices C) a b := by
   let length := endpoint a b
   have hend : point a length.val=b := endpoint_point
-    (ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
+    (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
     C.actualBoundary.size_ge_three a b
   have chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary a 0)
-      (ShellChordFilling.site C.actualBoundary a length.val) := by
-    simpa only [ShellChordFilling.site, point_zero, hend] using hab
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a length.val) := by
+    simpa only [DiskCovering.N27.Lower.Classification.ShellChordFilling.site, point_zero, hend] using hab
   by_cases hleft : openArc (neighborIndices C) a b=∅
   · exact Or.inl hleft
   right
@@ -130,7 +131,7 @@ theorem actual_shell_edge_no_split {a b : Index C}
   obtain ⟨v,hv⟩ := Finset.nonempty_iff_ne_empty.mpr hleft
   have hv' := Finset.mem_filter.mp hv
   have hw' := Finset.mem_filter.mp hw
-  have hreverse := between_reverse (ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
+  have hreverse := between_reverse (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
     C.actualBoundary.size_ge_three a b w hw'.2
   apply no_neighbors_both_sides C a length v w chord hv'.2 hreverse.2.2
     hreverse.1 ?_ hv'.1 hw'.1
@@ -201,7 +202,7 @@ theorem starNeighbors_eq_induced (hdeep : C.blockDeep.card=1) (a : Index C)
     exact Finset.mem_filter.mpr ⟨hb'.1, actual_star_edge_induced C ha hb'.1 hb'.2⟩
   apply Finset.eq_of_subset_of_card_le hsub
   rw [starNeighbors_card C hdeep a ha,
-    induced_degree_two (ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
+    induced_degree_two (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
       (neighborIndices C) (by have h := neighborIndices_ge_four C hdeep; omega) a ha]
 
 /-- All consecutive pairs in the shell-induced neighbor circle are
@@ -240,7 +241,7 @@ theorem star_faces_exact (hdeep : C.blockDeep.card=1) :
     refine Finset.mem_image.mpr ⟨(a,b),
       Finset.mem_filter.mpr ⟨Finset.mem_univ _,actual_star_edge_induced C ha hb hab⟩,?_⟩
     rw [hav,hbw]
-    exact (VoronoiFace.eq_three_members f hvX.symm hwX.symm hwv.symm hX hvf hwf).symm
+    exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f hvX.symm hwX.symm hwv.symm hX hvf hwf).symm
   · intro hA
     obtain ⟨ab,hab,rfl⟩ := Finset.mem_image.mp hA
     obtain ⟨f,hf⟩ := induced_pair_actual_face C hdeep (Finset.mem_filter.mp hab).2
@@ -268,32 +269,32 @@ theorem neighbor_outside_empty_arc (hdeep : C.blockDeep.card=1)
 theorem empty_arc_deep_face_zero (_hdeep : C.blockDeep.card=1)
     (a b : Index C) (hempty : openArc (neighborIndices C) a b=∅)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary a 0)
-      (ShellChordFilling.site C.actualBoundary a (position a b)))
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a (position a b)))
     (f : ↥C.blockFaces) (hXf : C.originLabel∈f.val.val) :
-    (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block a
+    (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block a
       (position a b) chord).coeff f.val=0 := by
-  let F := ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block a
+  let F := DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block a
     (position a b) chord
   obtain ⟨w,hw,hw0,hwb,hwbetween⟩ := neighbor_outside_empty_arc C _hdeep a b hempty
-  obtain ⟨g,hXg,hwg,hgB⟩ := CentralPatchLink.original_edge_has_face C.prepared.normalizedCover
+  obtain ⟨g,hXg,hwg,hgB⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face C.prepared.normalizedCover
     C.root (Finset.mem_sdiff.mp C.originLabel_deep).2 C.all_deep_in_block C.block_card_ge_three
-    C.originLabel_mem_block (ShellChordFilling.shell_mem_block C C.actualBoundary w)
+    C.originLabel_mem_block (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_mem_block C C.actualBoundary w)
     ((mem_neighborIndices C w).mp hw)
   have hconst := F.coeff_constant_block_vertex (C := C) C.all_deep_in_block
     C.originLabel C.originLabel_mem_block
     (by
       intro x hadj hn
-      apply ShellChordFilling.closedChain_zero_of_avoids C C.actualBoundary a (position a b) chord
-        (VoronoiCycleFilling.edgeOfAdjacent hadj) C.originLabel
+      apply DiskCovering.N27.Lower.Classification.ShellChordFilling.closedChain_zero_of_avoids C C.actualBoundary a (position a b) chord
+        (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent hadj) C.originLabel
       · intro j _
         exact origin_ne_shell C (point a j)
-      · simp [VoronoiCycleFilling.edgeOfAdjacent])
+      · simp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent])
     f.val g ((C.mem_blockFaces f.val).mp f.property) hgB hXf hXg
   have hend : point a (endpoint a b).val = b := endpoint_point
-    (ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
+    (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
     C.actualBoundary.size_ge_three a b
-  have hzero := ShellChordFilling.shell_face_coefficient C C.actualBoundary C.all_deep_in_block
+  have hzero := DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_face_coefficient C C.actualBoundary C.all_deep_in_block
     a (endpoint a b) w chord hw0 (by simpa only [hend] using hwb) g hgB hwg
   have hwb' : ¬between a (endpoint a b).val w := by simpa only [endpoint] using hwbetween
   rw [ite_eq_right hwb'] at hzero
@@ -305,13 +306,13 @@ particular it contains no deep label and no outside attachment. -/
 theorem empty_arc_faces_supported (hdeep : C.blockDeep.card=1)
     (a b : Index C) (hempty : openArc (neighborIndices C) a b=∅)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary a 0)
-      (ShellChordFilling.site C.actualBoundary a (position a b))) :
-    ∀ f∈fillingFaces C (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a (position a b))) :
+    ∀ f∈fillingFaces C (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block
         a (position a b) chord),
       f.val⊆(vertices a (position a b)).image (vertex C) := by
   intro f hf v hv
-  let F := ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block a
+  let F := DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block a
     (position a b) chord
   have hfB := fillingFaces_subset_block C F hf
   have hfBlock := fillingFaces_mem_blockFaces C F hf
@@ -324,12 +325,12 @@ theorem empty_arc_faces_supported (hdeep : C.blockDeep.card=1)
     have hn : ¬(j=a ∨ j=point a (endpoint a b).val ∨
         between a (endpoint a b).val j) := by
       intro h
-      exact hjout ((mem_vertices_iff (ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
+      exact hjout ((mem_vertices_iff (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
         C.actualBoundary.size_ge_three a (endpoint a b) j).mpr h)
     have hj0 : j≠a := fun h => hn (Or.inl h)
     have hjl : j≠point a (endpoint a b).val := fun h => hn (Or.inr (Or.inl h))
     have hjbetween : ¬between a (endpoint a b).val j := fun h => hn (Or.inr (Or.inr h))
-    have hzero := ShellChordFilling.shell_face_coefficient C C.actualBoundary C.all_deep_in_block
+    have hzero := DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_face_coefficient C C.actualBoundary C.all_deep_in_block
       a (endpoint a b) j chord hj0 hjl f hfB (by simpa only [hjv] using hv)
     rw [ite_eq_right hjbetween] at hzero
     exact one_ne_zero (hone.symm.trans hzero)
@@ -340,4 +341,4 @@ theorem empty_arc_faces_supported (hdeep : C.blockDeep.card=1)
 
 
 end
-end DiskCovering.N27.Classification.OneDeepCentralActual
+end DiskCovering.N27.Lower.Classification.OneDeepCentralActual

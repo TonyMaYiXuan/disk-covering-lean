@@ -7,7 +7,7 @@ meta import DiskCovering.N16.Lower.Classification.PriceWData
 
 /-! Bounded gates over the same indexed W input table. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -41,4 +41,4 @@ theorem wCells_gate05 : ∀ j : Fin 15,
     wCellCheck (wCells ⟨80+j.val, by omega⟩) = true := by
   native_decide
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

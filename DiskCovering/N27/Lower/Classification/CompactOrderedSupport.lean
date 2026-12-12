@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.OrderedSupportCatalogue
-public import DiskCovering.N27.Lower.PhaseClosure.CompactSourcesCodec
+public import DiskCovering.N27.Lower.Residual.PhaseClosure.CompactSourcesCodec
 
 @[expose] public section
 
@@ -17,8 +17,9 @@ complete finite domain. No source label is renumbered and no scalar or
 geometric filter is weakened.
 -/
 
-namespace DiskCovering.N27.Classification.CompactOrderedSupport
-open PhaseClosure.CompactSourcesCodec OrderedSupportCatalogue
+namespace DiskCovering.N27.Lower.Classification.CompactOrderedSupport
+open DiskCovering.Geometry.Basic (length)
+open Residual.PhaseClosure.CompactSourcesCodec DiskCovering.N27.Lower.Classification.OrderedSupportCatalogue
 
 def targetDocument (count length cap : Nat) : Parser (Array Nat) := do
   let version ← nat
@@ -89,4 +90,4 @@ def rebuild (b k cap : Nat) (targets : Array Nat) : Table :=
 theorem rebuild_targets (b k cap : Nat) (targets : Array Nat) :
     (rebuild b k cap targets).targets = targets := rfl
 
-end DiskCovering.N27.Classification.CompactOrderedSupport
+end DiskCovering.N27.Lower.Classification.CompactOrderedSupport

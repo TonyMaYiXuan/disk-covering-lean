@@ -13,9 +13,9 @@ meta import DiskCovering.N25.Lower.B15.K8.Annulus.Headers.Block004
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus.Headers
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.Headers.EightAnnulus
 
-open Transport
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Transport
 
 def entries : Array Certified := ([
   certify Block000.rows Block000.actual_check,
@@ -28,4 +28,4 @@ theorem count : entries.size=180 := by native_decide
 
 def bank (k : Fin 180) : Certified := entries[k.val]'(count.symm ▸ k.isLt)
 
-end DiskCovering.N25.B15.EightAnnulus.Headers
+end DiskCovering.N25.Lower.B15.K8.Annulus.Headers.EightAnnulus

@@ -8,9 +8,10 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
 /-! Euler counting for the actual restricted Voronoi diagram.  Both edges
 and faces are defined by nonempty intersections of the real cells. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (FourPointCocircular blend blend_inUnitDisk sqNorm unitDisk_iff)
 
-open FiniteConvexValuation
+open FiniteComplex.FiniteConvexValuation
 noncomputable section
 
 def restrictedVoronoiCellSet {m : ℕ} (centers : Fin m → Point)
@@ -173,4 +174,4 @@ theorem voronoi_dual_euler {m : ℕ} [NeZero m]
   simpa [voronoiIntersections, voronoiEdges, voronoiFaces] using h
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

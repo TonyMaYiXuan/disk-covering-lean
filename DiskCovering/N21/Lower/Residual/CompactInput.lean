@@ -1,18 +1,18 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 public import Mathlib.Data.Rat.Defs
 
 @[expose] public section
 
 /-! Strict readers shared by the B12 and B13 wheel inputs.  Dimensions and
 row ordinals are part of the format, indices are checked before conversion
-to Fin, and rational denominators must be positive.  `CompactData.parse`
+to Fin, and rational denominators must be positive.  `Exact.Certificate.CompactStream.parse`
 additionally requires consumption of the complete payload. -/
 
-namespace DiskCovering.N21.Residual.CompactInput
+namespace DiskCovering.N21.Lower.Residual.CompactInput
 
-open CompactData
+open Exact.Certificate.CompactStream
 
 def expect (value : Nat) : Reader Unit := fun c => do
   let (actual, c) ← readNat c
@@ -56,4 +56,4 @@ def indexed (count : Nat) (read : Reader α) : Reader (Array α) := fun c => do
   let (_, c) ← expect count c
   indexedAux read count 0 c #[]
 
-end DiskCovering.N21.Residual.CompactInput
+end DiskCovering.N21.Lower.Residual.CompactInput

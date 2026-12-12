@@ -21,9 +21,10 @@ the surrounded site.  The proof then uses the three actual ray angles and
 the ordinary sine law.  Obtuse triangles are treated by an edge midpoint.
 -/
 
-namespace DiskCovering.EmptyTriangleCommonPoint
+namespace DiskCovering.Geometry.Circle.EmptyTriangleCommonPoint
+open DiskCovering.Geometry.Basic (blend cross dot length length_nonneg length_sq midpoint_distance_le sqNorm sqNorm_nonneg vsmul vsub)
 noncomputable section
-open VectorAngle
+open Basic.VectorAngle
 
 /-- The point p is outside the open disk witnessing the actual edge ab. -/
 def EmptyEdge (a b p : Point) (r : ℝ) : Prop :=
@@ -135,9 +136,9 @@ theorem empty_edge_chord_le {a b p : Point} {r : ℝ}
   have hL : sqDist a b = sqNorm u + sqNorm v - 2 * dot u v := by
     dsimp [u, v, sqDist, sqNorm, dot, vsub]
     ring
-  have hgram := CircleTriangleSine.adjugate_gram_identity w u v
+  have hgram := DiskCovering.Geometry.Circle.CircleTriangleSine.adjugate_gram_identity w u v
   rw [hw, hu, hv] at hgram
-  have hP := WheelTriangleGeometry.cross_sq_add_dot_sq u v
+  have hP := Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq u v
   have hscaled : 4 * (s + D) * (cross u v)^2 =
       sqNorm v * (sqNorm u + D)^2 + sqNorm u * (sqNorm v + D)^2 -
         2 * dot u v * (sqNorm u + D) * (sqNorm v + D) := by
@@ -248,7 +249,7 @@ private theorem circumradius_le {a b c p o : Point} {r R : ℝ}
       (show -(Real.pi / 2) ≤ Real.pi - θ by dsimp [θ]; linarith [Real.pi_pos])
       hγ.le (show Real.pi - θ ≤ γ by dsimp [θ, γ] at *; linarith)
     simpa only [Real.sin_pi_sub] using h
-  have hlaw := CircleTriangleSine.chord_eq_two_radius_sine hR hc ha hb
+  have hlaw := DiskCovering.Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR hc ha hb
     hcLen.1 hcLen.2 (angle_mem_Icc _ _) (cross_eq_of_nonneg hcross.le)
   have hγpos := angle_pos_lt_pi_of_cross_pos hcross
   have hspos : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi hγpos.1 hγpos.2
@@ -308,4 +309,4 @@ theorem common_point {a b c p : Point} {r : ℝ} (hr : 0 ≤ r)
 
 
 end
-end DiskCovering.EmptyTriangleCommonPoint
+end DiskCovering.Geometry.Circle.EmptyTriangleCommonPoint

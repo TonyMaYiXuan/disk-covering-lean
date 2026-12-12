@@ -16,9 +16,10 @@ different actual cycle neighbors of the extra label.  These are the real
 edges used in the subsequent finite deletion-path proof.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (dot length length_nonneg length_sq sqNorm sqNorm_nonneg vsub)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -29,7 +30,7 @@ variable {R : ℝ} (D : StrictVoronoiCover R)
 /-- This uses the common physical witness of the face.  Separate choices
 of a witness for its three rods would not prove the statement. -/
 theorem face_carrier_origin_vertex (f : D.Face)
-    (hzero : (0,0) ∈ D.faceCarrier f) :
+    (hzero : (0,0) ∈ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.faceCarrier D) f) :
     ∃ a ∈ f.val, length (D.center a) ≤ D.rho := by
   classical
   by_contra! hfar
@@ -75,9 +76,9 @@ theorem face_carrier_origin_vertex (f : D.Face)
   exact not_lt_of_ge hn hzneg
 
 theorem actual_origin_face (hR : R ≤ (upperRadius : ℝ)) :
-    ∃ f : D.Face, f ∈ D.IIIfaces ∧ (0,0) ∈ D.faceCarrier f ∧
+    ∃ f : D.Face, f ∈ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) ∧ (0,0) ∈ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.faceCarrier D) f ∧
       ∃ a ∈ f.val, length (D.center a)≤D.rho := by
-  have hz : length (0,0)≤D.coreRadius := by
+  have hz : length (0,0)≤(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.coreRadius D) := by
     simpa [length,sqNorm] using (D.coreRadius_pos hR).le
   obtain ⟨f,hf,hz⟩ := D.core_carrier hR (0,0) hz
   exact ⟨f,hf,hz,D.face_carrier_origin_vertex f hz⟩
@@ -124,8 +125,8 @@ structure ExtraOriginSite where
   off : site∉C.vertices
   origin_cover : length (D.center site)≤D.rho
   face : D.Face
-  faceIII : face∈D.IIIfaces
-  origin_carrier : (0,0)∈D.faceCarrier face
+  faceIII : face∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)
+  origin_carrier : (0,0)∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.faceCarrier D) face
   left : Fin C.cycle.length
   right : Fin C.cycle.length
   distinct : left≠right
@@ -167,7 +168,7 @@ theorem extra_origin_site_exists (hR : R≤(upperRadius : ℝ))
   classical
   obtain ⟨f,hf,hzero,a,haf,haCover⟩ := D.actual_origin_face hR
   have haInner : a∈D.interiorSites := Finset.mem_sdiff.mpr
-    ⟨Finset.mem_univ _,(D.mem_IIIfaces f).mp hf a haf⟩
+    ⟨Finset.mem_univ _,((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mp hf a haf⟩
   have haOff : a∉C.vertices := by
     intro ha
     obtain ⟨i,rfl⟩ := (C.mem_vertices a).mp ha
@@ -176,7 +177,7 @@ theorem extra_origin_site_exists (hR : R≤(upperRadius : ℝ))
   obtain ⟨b,hbf,hba,_⟩ := face_exists_third_label f a a
   obtain ⟨c,hcf,hca,hcb⟩ := face_exists_third_label f a b
   have inner_vertex (v : Fin D.m) (hv : v∈f.val) : v∈D.interiorSites :=
-    Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,(D.mem_IIIfaces f).mp hf v hv⟩
+    Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mp hf v hv⟩
   have hbCycle : b∈C.vertices := by
     have hh := inner_vertex b hbf
     rw [hall] at hh
@@ -196,7 +197,7 @@ theorem extra_origin_site_exists (hR : R≤(upperRadius : ℝ))
   · intro hij
     exact hcb (hj.symm.trans ((congrArg C.cycle.vertex hij).symm.trans hi))
   · rw [hi,hj]
-    exact ActualFace.eq_three_members f hba.symm hca.symm hcb.symm haf hbf hcf
+    exact DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members f hba.symm hca.symm hcb.symm haf hbf hcf
 
 theorem b12_extra_origin_site (hR : R≤(upperRadius : ℝ)) (hB : D.B=12) :
     Nonempty C.ExtraOriginSite := by
@@ -217,4 +218,4 @@ theorem b14_six_extra_origin_site (hR : R≤(upperRadius : ℝ))
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

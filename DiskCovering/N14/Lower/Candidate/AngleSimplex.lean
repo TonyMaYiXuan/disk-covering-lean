@@ -9,7 +9,7 @@ public import DiskCovering.Geometry.Radial.BoundaryPhase
 /-! The complete closed ten-gap domain, in turns before multiplication by
 `2*pi`. No order, reflection, or symmetry of the competing centres is
 assumed. The first anchor is fixed by a common rotation only. -/
-namespace DiskCovering.N14.Candidate.AngleSimplex
+namespace DiskCovering.N14.Lower.Candidate.AngleSimplex
 open scoped BigOperators
 
 abbrev Anchor := Fin 10
@@ -44,11 +44,11 @@ theorem tail_identity (a : Anchor → ℤ) (x : Anchor → ℝ) :
   split_ifs <;> ring
 
 theorem phase_identity (a : Anchor → ℤ) (x : Anchor → ℝ) :
-    CosinePolynomial.phase (fun j => (a j : ℝ)) (angle x) =
+    Energy.Analytic.CosinePolynomial.phase (fun j => (a j : ℝ)) (angle x) =
       2*Real.pi*((cap : ℝ)*(∑ j : Anchor, (a j : ℝ)*(j.val : ℝ))-
         (slack : ℝ)*(∑ i : Anchor, x i*(tail a i : ℝ))) := by
   have h := tail_identity a x
-  unfold CosinePolynomial.phase angle
+  unfold Energy.Analytic.CosinePolynomial.phase angle
   calc
     _ = 2*Real.pi*((cap : ℝ)*(∑ j : Anchor, (a j : ℝ)*(j.val : ℝ))-
         (slack : ℝ)*(∑ j : Anchor,
@@ -68,7 +68,7 @@ then covers every point of the closed simplex, including all its faces. -/
 theorem centered_phase (a : Anchor → ℤ) (mid rc : ℤ) (code : Anchor → ℤ)
     (hcode : ∀ i, rc*code i=mid-2*tail a i)
     (x : Anchor → ℝ) (hsum : ∑ i, x i=1) :
-    CosinePolynomial.phase (fun j => (a j : ℝ)) (angle x) =
+    Energy.Analytic.CosinePolynomial.phase (fun j => (a j : ℝ)) (angle x) =
       2*Real.pi*(centerTurn a mid : ℝ)+
         ∑ i : Anchor, x i*(Real.pi*(slack : ℝ)*(rc : ℝ)*(code i : ℝ)) := by
   have hcodeR (i : Anchor) : (rc : ℝ)*(code i : ℝ) =
@@ -105,7 +105,7 @@ theorem interpolate_mem (x y : Anchor → ℝ) (hx : Simplex x) (hy : Simplex y)
     ring
 
 theorem interpolate_angle (x y : Anchor → ℝ) (t : ℝ) :
-    angle (interpolate x y t) = CosinePolynomial.line (angle x) (angle y-angle x) t := by
+    angle (interpolate x y t) = Energy.Analytic.CosinePolynomial.line (angle x) (angle y-angle x) t := by
   funext j
   have hs : (∑ i : Anchor, if i<j then interpolate x y t i else 0) =
       (1-t)*(∑ i : Anchor, if i<j then x i else 0)+
@@ -114,23 +114,23 @@ theorem interpolate_angle (x y : Anchor → ℝ) (t : ℝ) :
     apply Finset.sum_congr rfl
     intro i _
     split_ifs <;> simp [interpolate]
-  simp only [angle,CosinePolynomial.line,Pi.sub_apply,hs]
+  simp only [angle,Energy.Analytic.CosinePolynomial.line,Pi.sub_apply,hs]
   ring
 
 noncomputable def ofGaps (g : Anchor → ℝ) (i : Anchor) : ℝ :=
-  GapSimplex.coordinate (cap : ℝ) (slack : ℝ) g i
+  Energy.Analytic.GapSimplex.coordinate (cap : ℝ) (slack : ℝ) g i
 
 theorem ofGaps_mem (g : Anchor → ℝ) (hupper : ∀ i, g i ≤ (cap : ℝ))
     (hsum : ∑ i, g i=1) : Simplex (ofGaps g) := by
-  refine ⟨fun i => GapSimplex.coordinate_nonneg _ _ g
+  refine ⟨fun i => Energy.Analytic.GapSimplex.coordinate_nonneg _ _ g
     (by norm_num [slack]) hupper i, ?_⟩
-  exact GapSimplex.coordinate_sum (cap : ℝ) 1 (slack : ℝ) g
+  exact Energy.Analytic.GapSimplex.coordinate_sum (cap : ℝ) 1 (slack : ℝ) g
     (by norm_num [slack]) (by norm_num [cap,slack]) hsum
 
 theorem ofGaps_angle (g : Anchor → ℝ) (j : Anchor) :
     angle (ofGaps g) j=2*Real.pi*(∑ i : Anchor, if i<j then g i else 0) := by
   have hg (i : Anchor) : g i=(cap : ℝ)-(slack : ℝ)*ofGaps g i :=
-    GapSimplex.gap_reconstruct _ _ g (by norm_num [slack]) i
+    Energy.Analytic.GapSimplex.gap_reconstruct _ _ g (by norm_num [slack]) i
   have hc (j : Anchor) :
       (∑ i : Anchor, if i<j then (1:ℝ) else 0) = (j.val : ℝ) := by
     have hi : ∀ j : Anchor, (∑ i : Anchor, if i<j then (1:ℕ) else 0)=j.val := by
@@ -159,11 +159,11 @@ theorem lifted_gaps_sum (t : ℕ → ℝ) (hp : t 10=t 0+1) :
 
 theorem lifted_prefix (t : ℕ → ℝ) (j : Anchor) :
     (∑ i : Anchor, if i<j then t (i.val+1)-t i.val else 0)=t j.val-t 0 := by
-  simpa only [Fin.lt_def,BoundaryPhase.gap] using
-    BoundaryPhase.prefix_gap 10 t j.val j.isLt.le
+  simpa only [Fin.lt_def,Geometry.Radial.BoundaryPhase.gap] using
+    Geometry.Radial.BoundaryPhase.prefix_gap 10 t j.val j.isLt.le
 
 theorem lifted_angle (t : ℕ → ℝ) (h0 : t 0=0) (j : Anchor) :
     angle (ofGaps (fun i => t (i.val+1)-t i.val)) j=2*Real.pi*t j.val := by
   rw [ofGaps_angle,lifted_prefix,h0,sub_zero]
 
-end DiskCovering.N14.Candidate.AngleSimplex
+end DiskCovering.N14.Lower.Candidate.AngleSimplex

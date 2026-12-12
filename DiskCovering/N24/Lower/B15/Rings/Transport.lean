@@ -4,7 +4,10 @@ public import DiskCovering.N24.Lower.B15.Rings.Dispatch
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (sqNorm)
 open B14.CentralWire
 
 def renamed (m : Move) (f : ℕ) :=
@@ -17,14 +20,14 @@ theorem original_order {V : Type*} [DecidableEq V] (site : Fin 24→V) (a b c : 
     ({site (first (faceCode a b c)),site (middle (faceCode a b c)),site (last (faceCode a b c))}:Finset V)
       ={site a,site b,site c} := by
   have id (x y z : Fin 24) :
-      first (B14.tripleCode x y z)=x ∧ middle (B14.tripleCode x y z)=y ∧ last (B14.tripleCode x y z)=z := by
+      first (DiskCovering.N24.Lower.B14.tripleCode x y z)=x ∧ middle (DiskCovering.N24.Lower.B14.tripleCode x y z)=y ∧ last (DiskCovering.N24.Lower.B14.tripleCode x y z)=z := by
     have hx:=x.isLt
     have hy:=y.isLt
     have hz:=z.isLt
-    unfold first middle last label24 B14.tripleCode
+    unfold first middle last label24 DiskCovering.N24.Lower.B14.tripleCode
     exact ⟨Fin.ext (by dsimp;omega),Fin.ext (by dsimp;omega),Fin.ext (by dsimp;omega)⟩
   let t:=sorted a b c
-  have key : B14.tripleCode t.1 t.2.1 t.2.2=faceCode a b c := sorted_code _ _ _
+  have key : DiskCovering.N24.Lower.B14.tripleCode t.1 t.2.1 t.2.2=faceCode a b c := sorted_code _ _ _
   rw [←key,(id ..).1,(id ..).2.1,(id ..).2.2]
   exact sorted_set site _ _ _
 
@@ -70,4 +73,4 @@ theorem matched_residual (j : Fin 2463) (ok : transfers source (Targets.index j)
   simpa only [Function.comp_apply,origin_fixed] using deep
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

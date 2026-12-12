@@ -21,9 +21,9 @@ public import DiskCovering.N25.Lower.B16.Plane.Block017
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane
+namespace DiskCovering.N25.Lower.B16.Plane
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 
 def schedule0 : Program.Schedule 17 8 1 where
   stage
@@ -73,4 +73,4 @@ theorem traced_impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=
   rcases h with ⟨_,_,⟨r⟩⟩ | ⟨_,_,⟨r⟩⟩ | ⟨_,_,⟨r⟩⟩ | ⟨_,_,⟨r⟩⟩ | ⟨_,_,⟨r⟩⟩ <;>
     exact Program.refute r
 
-end DiskCovering.N25.B16.Plane
+end DiskCovering.N25.Lower.B16.Plane

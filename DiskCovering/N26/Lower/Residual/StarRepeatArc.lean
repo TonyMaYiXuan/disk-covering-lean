@@ -4,10 +4,13 @@ public import DiskCovering.N26.Lower.Residual.StarSix
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.RepeatArc
+namespace DiskCovering.N26.Lower.Residual.Star.RepeatArc
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length length_nonneg length_sq length_vsub_triangle sqNorm vsub)
+open Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open VectorAngle ShellTurns Envelope AngleIncrement RadialEndpointCapacity
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.Envelope Energy.SupportCapacity.AngleIncrement Geometry.Basic.AngleIncrement Energy.Analytic.RadialEndpointCapacity
 open scoped Classical BigOperators
 noncomputable section
 
@@ -115,7 +118,7 @@ theorem collapse {I : Type*} [Fintype I] [DecidableEq I] (next : Equiv.Perm I)
   linarith only [lower,out]
 
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def endpointTotal (i : Fin C.cycle.length) : ℝ :=
   angle (witness C i) (site C i)+angle (witness C i) (site C (finRotate _ i))
@@ -129,20 +132,20 @@ theorem shell_positive (i : Fin C.cycle.length) : 0<length (site C i) := by
 
 theorem physical_delta (i : Fin C.cycle.length) :
     signedIncrement (site C i) (site C (finRotate _ i))=(first C i+second C i)*(2*Real.pi) := by
-  rw [adds, SignedAngle.turn,div_mul_cancel₀ _ (by positivity : (2*Real.pi:ℝ)≠0)]
+  rw [adds, Geometry.Basic.SignedAngle.turn,div_mul_cancel₀ _ (by positivity : (2*Real.pi:ℝ)≠0)]
   exact (signed_value_eq_increment (shell_positive C i) (shell_positive C _)).symm
 
 theorem endpoint_bound (i : Fin C.cycle.length) :
     |signedIncrement (site C i) (site C (finRotate _ i))|≤endpointTotal C i := by
   have e := physical_delta C i
-  rw [first,second,SignedAngle.turn,SignedAngle.turn] at e
+  rw [first,second,Geometry.Basic.SignedAngle.turn,Geometry.Basic.SignedAngle.turn] at e
   field_simp [Real.pi_ne_zero] at e
   have delta : signedIncrement (site C i) (site C (finRotate _ i))=
-      SignedAngle.value (site C i) (witness C i)+SignedAngle.value (witness C i) (site C (finRotate _ i)) := by
+      Geometry.Basic.SignedAngle.value (site C i) (witness C i)+Geometry.Basic.SignedAngle.value (witness C i) (site C (finRotate _ i)) := by
     linarith only [e]
   rw [delta]
-  simpa only [SignedAngle.abs_value,endpointTotal,angle_symm (site C i) (witness C i)] using
-    (abs_add_le (SignedAngle.value (site C i) (witness C i)) (SignedAngle.value (witness C i) (site C (finRotate _ i))))
+  simpa only [Geometry.Basic.SignedAngle.abs_value,endpointTotal,angle_symm (site C i) (witness C i)] using
+    (abs_add_le (Geometry.Basic.SignedAngle.value (site C i) (witness C i)) (Geometry.Basic.SignedAngle.value (witness C i) (site C (finRotate _ i))))
 
 def ownerHalf (o : Fin D.B) : ℝ :=
   Real.arcsin (2*workingUpper/length (D.center (D.boundary.owner o)))
@@ -182,7 +185,7 @@ theorem physical (o : Fin D.B) :
       simpa only [Real.arcsin_zero,ownerHalf] using this
     · unfold ownerHalf
       linarith only [(Real.arcsin_mem_Icc (2*workingUpper/length c)).2,Real.pi_pos]
-  have wind := mul_le_mul_of_nonneg_right (ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
+  have wind := mul_le_mul_of_nonneg_right (DiskCovering.N26.Lower.Residual.ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
   rw [one_mul,Finset.sum_mul] at wind
   simp_rw [←physical_delta C] at wind
   have step (i : Fin C.cycle.length) (hi : ownerLabel C i=o) :=
@@ -219,4 +222,4 @@ theorem blended (o : Fin D.B) {u : ℝ} (hu : u∈Set.Icc (0:ℝ) 1) :
   nlinarith only [a,b]
 
 end
-end DiskCovering.N26.Residual.Star.RepeatArc
+end DiskCovering.N26.Lower.Residual.Star.RepeatArc

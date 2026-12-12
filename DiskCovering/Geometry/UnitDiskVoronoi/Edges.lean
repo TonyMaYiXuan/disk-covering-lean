@@ -7,7 +7,8 @@ public import Mathlib.Data.Finset.Card
 
 /-! Shared Voronoi-cell segments, their endpoint alternatives, and pair-face incidence. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve blend blend_distance_difference blend_linear blend_sqNorm cross dot no_bisector_tangent_to_unit_boundary orthogonal_decomposition sqDist_eq sqDist_pos sqNorm sqNorm_nonneg sqNorm_pos unitDisk_iff vadd vsmul vsub)
 
 noncomputable section
 
@@ -952,7 +953,7 @@ theorem shared_pair_cell_extrema_are_boundary_or_face
     {m : ℕ} (centers : Fin m → Point)
     (hcenters : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i j : Fin m} (hij : i ≠ j)
     (hne : ∃ p, VoronoiCell centers i p ∧ VoronoiCell centers j p) :
     ∃ pmin pmax,
@@ -1176,7 +1177,7 @@ private theorem no_four_distinct_voronoi_owners
 private theorem same_three_voronoi_owners_unique
     {m : ℕ} {centers : Fin m → Point} {p q : Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i j k : Fin m} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     (hip : VoronoiCell centers i p) (hjp : VoronoiCell centers j p)
     (hkp : VoronoiCell centers k p)
@@ -1187,7 +1188,7 @@ private theorem same_three_voronoi_owners_unique
   have hpik := le_antisymm (hip.2 k) (hkp.2 i)
   have hqij := le_antisymm (hiq.2 j) (hjq.2 i)
   have hqik := le_antisymm (hiq.2 k) (hkq.2 i)
-  exact PerturbationCurve.equidistant_center_unique
+  exact Basic.PerturbationCurve.equidistant_center_unique
     harea
     ⟨hpij,hpik⟩ ⟨hqij,hqik⟩
 
@@ -1197,7 +1198,7 @@ endpoints, giving two circumcenters for the same noncollinear triple. -/
 theorem pair_shared_edge_strict_interior_has_exactly_two_owners
     {m : ℕ} (centers : Fin m → Point)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i j : Fin m} (hij : i ≠ j) {p q : Point} (hpq : p ≠ q)
     (hip : VoronoiCell centers i p) (hjp : VoronoiCell centers j p)
     (hiq : VoronoiCell centers i q) (hjq : VoronoiCell centers j q)
@@ -1228,7 +1229,7 @@ theorem no_three_pair_voronoi_faces
     {m : ℕ} (centers : Fin m → Point)
     (hcenters : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -1330,7 +1331,7 @@ theorem voronoiPairFaces_card_le_two
     {m : ℕ} (centers : Fin m → Point)
     (hcenters : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -1366,4 +1367,4 @@ theorem voronoiPairFaces_card_le_two
     hfg hfh hgh
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

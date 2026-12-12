@@ -14,7 +14,7 @@ ones.  In particular the right endpoint is arcsin(r)/pi, not a rounded
 rational endpoint.  Its inclusion is justified by continuity, not by a
 finite derivative at the square-root singularity.
 -/
-namespace DiskCovering.SupportCapacity.ThirdRadius
+namespace DiskCovering.Energy.SupportCapacity.ThirdRadius
 
 open scoped BigOperators
 noncomputable section
@@ -113,7 +113,7 @@ theorem le_tangent {kind : BasicKind} (hkind : Admissible kind)
     {r a₀ a : ℝ} (hr : 0 < r) (hr3 : r < 1/3)
     (ha₀ : a₀ ∈ Set.Ico 0 (maxArc r)) (ha : a ∈ physicalDomain r) :
     basicCapacity kind r a ≤ basicCapacity kind r a₀+basicFirst kind r a₀*(a-a₀) :=
-  ConcaveSupportCertificate.le_tangent (concaveOn_capacity hkind hr hr3)
+  Analytic.ConcaveSupportCertificate.le_tangent (concaveOn_capacity hkind hr hr3)
     ⟨ha₀.1,ha₀.2.le⟩ ha (hasDerivAt_capacity hkind hr hr3 ha₀)
 
 theorem first_nonpos {kind : BasicKind} (hkind : Admissible kind)
@@ -145,4 +145,4 @@ theorem resource_bound {n : ℕ} {kind : BasicKind} (hkind : Admissible kind)
 
 
 end
-end DiskCovering.SupportCapacity.ThirdRadius
+end DiskCovering.Energy.SupportCapacity.ThirdRadius

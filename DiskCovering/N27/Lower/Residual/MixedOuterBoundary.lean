@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.MixedOuterFaces
-public import DiskCovering.N27.Lower.Geometry.FiniteCollarRelabel
+public import DiskCovering.N27.Lower.Geometry.Bundle00
 
 @[expose] public section
 
@@ -15,9 +15,9 @@ equation is the pure gate `collarBoundaryCheck` used by generated outer
 families.  Its soundness produces the original physical OOI face at every
 active edge, including zero-weight faces in full-scope source maps.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical BigOperators
 noncomputable section
 set_option maxHeartbeats 0
@@ -29,7 +29,7 @@ theorem active_owner_mem (a : Fin (active C).card) :
 
 theorem shell_not_owner (j : Fin C.actualBoundary.size) :
     C.actualBoundary.vertex j∉C.owners :=
-  TwoLayerBoundaryCount.mem_interiorSites.mp
+  DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp
     (C.block_subset_nonowners (Finset.mem_inter.mp (C.actualBoundary.vertex_mem j)).1)
 
 theorem active_owner_ne_shell (a : Fin (active C).card) (j : Fin C.actualBoundary.size) :
@@ -98,7 +98,7 @@ theorem mixed_pair_parity (a : Fin (active C).card) (j : Fin C.actualBoundary.si
     exact ZMod.natCast_self 2
 
 variable (ha : C.outsideBlock.card=0)
-variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(OwnerArcFilling.supporters C).card)
+variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card)
 
 theorem outerFace_pair_iff (i a : Fin (active C).card) (j : Fin C.actualBoundary.size) :
     (C.ownerCycle.owner (activeOrder C a)∈(outerFace C ha hB hcount i).val.val ∧
@@ -232,4 +232,4 @@ theorem checked_owner_shell_adj_iff
 
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

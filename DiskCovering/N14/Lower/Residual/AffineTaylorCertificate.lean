@@ -13,9 +13,9 @@ The numerical checker binds its phases, first derivatives and quadratic
 coefficients to the same exact cosine polynomial. The domain is closed.
 In particular, no stationary point or interior-slack premise is required. -/
 
-namespace DiskCovering.N14.Residual.AffineTaylor
+namespace DiskCovering.N14.Lower.Residual.AffineTaylor
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 structure Certificate (n d m s : ℕ) where
   frequency : Fin m → Fin d → ℤ
@@ -24,7 +24,7 @@ structure Certificate (n d m s : ℕ) where
   constant : Fin n → ℚ
   direction : Fin n → Fin d → ℚ
   slack : Fin s → Fin n → ℚ
-  phaseBudget : PhaseBudget.Certificate n m s
+  phaseBudget : DiskCovering.N14.Lower.Residual.PhaseBudget.Certificate n m s
   baseShift : Fin m → Fin 5
   baseCosine : Fin m → Bounds
   baseSine : Fin m → Bounds
@@ -70,13 +70,13 @@ def entryBounds {n d m s : ℕ} (c : Certificate n d m s) (i j : Fin n) : Bounds
     (scaleBounds (mulBounds piBounds piBounds) (2*pulledCorrection c i j))
 
 def check {n d m s : ℕ} (c : Certificate n d m s) : Bool := decide (
-  PhaseBudget.check c.phaseBudget c.constant c.slack (phaseCoefficient c) = true ∧
-  (∀ k, ShiftedTrig.checkCosTurn (basePhase c k) (c.baseShift k)
+  DiskCovering.N14.Lower.Residual.PhaseBudget.check c.phaseBudget c.constant c.slack (phaseCoefficient c) = true ∧
+  (∀ k, Exact.Interval.ShiftedTrig.checkCosTurn (basePhase c k) (c.baseShift k)
       (c.baseCosine k).lo (c.baseCosine k).hi = true ∧
-    ShiftedTrig.checkSinTurn (basePhase c k) (c.baseShift k)
+    Exact.Interval.ShiftedTrig.checkSinTurn (basePhase c k) (c.baseShift k)
       (c.baseSine k).lo (c.baseSine k).hi = true ∧
     c.phaseBudget.lower k ≤ basePhase c k ∧ basePhase c k ≤ c.phaseBudget.upper k ∧
-    UnitTurnCosine.check (-c.phaseBudget.upper k) (-c.phaseBudget.lower k)
+    Exact.Interval.UnitTurnCosine.check (-c.phaseBudget.upper k) (-c.phaseBudget.lower k)
       (c.modeCosine k).lo (c.modeCosine k).hi = true ∧
     c.modeLower k ≤ (scaleBounds (c.modeCosine k) (-c.coefficient k)).lo) ∧
   (∀ i j, c.lower i j ≤ (entryBounds c i j).lo))
@@ -95,13 +95,13 @@ def angle {n d m s : ℕ} (c : Certificate n d m s)
   2*Real.pi*((c.base j : ℝ)+∑ i, (c.direction i j : ℝ)*y i)
 
 def realEntry {n d m s : ℕ} (c : Certificate n d m s) (i j : Fin n) : ℝ :=
-  (CosinePolynomial.evaluate (fun k t => (c.frequency k t : ℝ))
+  (DiskCovering.Energy.Analytic.CosinePolynomial.evaluate (fun k t => (c.frequency k t : ℝ))
       (fun k => (c.coefficient k : ℝ)) (baseAngle c)-(c.target : ℝ)) *
         (c.constant i : ℝ)*c.constant j +
-    Real.pi*(CosinePolynomial.first (fun k t => (c.frequency k t : ℝ))
+    Real.pi*(DiskCovering.Energy.Analytic.CosinePolynomial.first (fun k t => (c.frequency k t : ℝ))
       (fun k => (c.coefficient k : ℝ)) (baseAngle c)
         (fun t => (c.direction i t : ℝ))*(c.constant j : ℝ)+
-      CosinePolynomial.first (fun k t => (c.frequency k t : ℝ))
+      DiskCovering.Energy.Analytic.CosinePolynomial.first (fun k t => (c.frequency k t : ℝ))
         (fun k => (c.coefficient k : ℝ)) (baseAngle c)
           (fun t => (c.direction j t : ℝ))*(c.constant i : ℝ))-
     2*Real.pi^2*(pulledCorrection c i j : ℝ)
@@ -126,9 +126,9 @@ theorem piBounds_sound : Contains piBounds Real.pi := by
     exact h.le
 
 theorem base_phase {n d m s : ℕ} (c : Certificate n d m s) (k : Fin m) :
-    CosinePolynomial.phase (fun j => (c.frequency k j : ℝ)) (baseAngle c) =
+    DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ)) (baseAngle c) =
       2*Real.pi*(basePhase c k : ℝ) := by
-  simp only [CosinePolynomial.phase,baseAngle,basePhase,
+  simp only [DiskCovering.Energy.Analytic.CosinePolynomial.phase,baseAngle,basePhase,
     Rat.cast_sum,Rat.cast_mul,Rat.cast_intCast,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
@@ -136,32 +136,32 @@ theorem base_phase {n d m s : ℕ} (c : Certificate n d m s) (k : Fin m) :
 
 theorem slope_cast {n d m s : ℕ} (c : Certificate n d m s)
     (k : Fin m) (i : Fin n) :
-    (slope c k i : ℝ) = CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
+    (slope c k i : ℝ) = DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
       (fun j => (c.direction i j : ℝ)) := by
-  simp only [slope,CosinePolynomial.phase,Rat.cast_sum,Rat.cast_mul,Rat.cast_intCast]
+  simp only [slope,DiskCovering.Energy.Analytic.CosinePolynomial.phase,Rat.cast_sum,Rat.cast_mul,Rat.cast_intCast]
 
 theorem direction_phase {n d m s : ℕ} (c : Certificate n d m s)
     (y : Fin n → ℝ) (k : Fin m) :
-    CosinePolynomial.phase (fun j => (c.frequency k j : ℝ)) (directionAngle c y) =
-      2*Real.pi*PhaseBudget.linear (slope c k) y := by
+    DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ)) (directionAngle c y) =
+      2*Real.pi*DiskCovering.N14.Lower.Residual.PhaseBudget.linear (slope c k) y := by
   rw [show directionAngle c y = fun j => (2*Real.pi)*
-    AffineQuadratic.combine (fun i t => (c.direction i t : ℝ)) y j by rfl,
-    AffineQuadratic.phase_scale]
+    DiskCovering.N14.Lower.Residual.AffineQuadratic.combine (fun i t => (c.direction i t : ℝ)) y j by rfl,
+    DiskCovering.N14.Lower.Residual.AffineQuadratic.phase_scale]
   congr 1
-  change AffineQuadratic.linear (fun j => (c.frequency k j : ℝ))
-    (AffineQuadratic.combine (fun i t => (c.direction i t : ℝ)) y) = _
-  rw [AffineQuadratic.linear_combine]
-  simp only [AffineQuadratic.linear,PhaseBudget.linear,slope,
+  change DiskCovering.N14.Lower.Residual.AffineQuadratic.linear (fun j => (c.frequency k j : ℝ))
+    (DiskCovering.N14.Lower.Residual.AffineQuadratic.combine (fun i t => (c.direction i t : ℝ)) y) = _
+  rw [DiskCovering.N14.Lower.Residual.AffineQuadratic.linear_combine]
+  simp only [DiskCovering.N14.Lower.Residual.AffineQuadratic.linear,DiskCovering.N14.Lower.Residual.PhaseBudget.linear,slope,
     Rat.cast_sum,Rat.cast_mul,Rat.cast_intCast]
 
 theorem phase_coefficient {n d m s : ℕ} (c : Certificate n d m s)
-    (y : Fin n → ℝ) (hnormal : PhaseBudget.linear c.constant y=1) (k : Fin m) :
-    PhaseBudget.linear (phaseCoefficient c k) y =
-      (basePhase c k : ℝ)+PhaseBudget.linear (slope c k) y := by
-  have hsplit : PhaseBudget.linear (phaseCoefficient c k) y =
-      (basePhase c k : ℝ)*PhaseBudget.linear c.constant y+
-        PhaseBudget.linear (slope c k) y := by
-    simp only [PhaseBudget.linear,phaseCoefficient,Rat.cast_add,Rat.cast_mul,
+    (y : Fin n → ℝ) (hnormal : DiskCovering.N14.Lower.Residual.PhaseBudget.linear c.constant y=1) (k : Fin m) :
+    DiskCovering.N14.Lower.Residual.PhaseBudget.linear (phaseCoefficient c k) y =
+      (basePhase c k : ℝ)+DiskCovering.N14.Lower.Residual.PhaseBudget.linear (slope c k) y := by
+  have hsplit : DiskCovering.N14.Lower.Residual.PhaseBudget.linear (phaseCoefficient c k) y =
+      (basePhase c k : ℝ)*DiskCovering.N14.Lower.Residual.PhaseBudget.linear c.constant y+
+        DiskCovering.N14.Lower.Residual.PhaseBudget.linear (slope c k) y := by
+    simp only [DiskCovering.N14.Lower.Residual.PhaseBudget.linear,phaseCoefficient,Rat.cast_add,Rat.cast_mul,
       add_mul,Finset.sum_add_distrib,Finset.mul_sum]
     congr 1
     apply Finset.sum_congr rfl
@@ -170,18 +170,18 @@ theorem phase_coefficient {n d m s : ℕ} (c : Certificate n d m s)
   rw [hsplit,hnormal,mul_one]
 
 theorem line_phase {n d m s : ℕ} (c : Certificate n d m s)
-    (y : Fin n → ℝ) (hnormal : PhaseBudget.linear c.constant y=1)
+    (y : Fin n → ℝ) (hnormal : DiskCovering.N14.Lower.Residual.PhaseBudget.linear c.constant y=1)
     (t : ℝ) (k : Fin m) :
-    CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
-      (CosinePolynomial.line (baseAngle c) (directionAngle c y) t) =
+    DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
+      (DiskCovering.Energy.Analytic.CosinePolynomial.line (baseAngle c) (directionAngle c y) t) =
       2*Real.pi*((1-t)*(basePhase c k : ℝ)+
-        t*PhaseBudget.linear (phaseCoefficient c k) y) := by
-  have hsplit : CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
-      (CosinePolynomial.line (baseAngle c) (directionAngle c y) t) =
-      CosinePolynomial.phase (fun j => (c.frequency k j : ℝ)) (baseAngle c)+
-        t*CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
+        t*DiskCovering.N14.Lower.Residual.PhaseBudget.linear (phaseCoefficient c k) y) := by
+  have hsplit : DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
+      (DiskCovering.Energy.Analytic.CosinePolynomial.line (baseAngle c) (directionAngle c y) t) =
+      DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ)) (baseAngle c)+
+        t*DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
           (directionAngle c y) := by
-    simp only [CosinePolynomial.phase,CosinePolynomial.line,mul_add,
+    simp only [DiskCovering.Energy.Analytic.CosinePolynomial.phase,DiskCovering.Energy.Analytic.CosinePolynomial.line,mul_add,
       Finset.sum_add_distrib,Finset.mul_sum]
     congr 1
     apply Finset.sum_congr rfl
@@ -192,29 +192,29 @@ theorem line_phase {n d m s : ℕ} (c : Certificate n d m s)
 
 theorem mode_lower {n d m s : ℕ} (c : Certificate n d m s)
     (hc : check c=true) (y : Fin n → ℝ)
-    (hnormal : PhaseBudget.linear c.constant y=1)
-    (hslack : ∀ l, 0 ≤ PhaseBudget.linear (c.slack l) y)
+    (hnormal : DiskCovering.N14.Lower.Residual.PhaseBudget.linear c.constant y=1)
+    (hslack : ∀ l, 0 ≤ DiskCovering.N14.Lower.Residual.PhaseBudget.linear (c.slack l) y)
     (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) (k : Fin m) :
     (c.modeLower k : ℝ) ≤ -(c.coefficient k : ℝ)*Real.cos
-      (CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
-        (CosinePolynomial.line (baseAngle c) (directionAngle c y) t)) := by
+      (DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun j => (c.frequency k j : ℝ))
+        (DiskCovering.Energy.Analytic.CosinePolynomial.line (baseAngle c) (directionAngle c y) t)) := by
   rcases of_decide_eq_true hc with ⟨hbudget,hmodes,hentry⟩
   rcases hmodes k with ⟨hcos,hsin,hbaselo,hbasehi,hrange,hlower⟩
-  have hp := PhaseBudget.sound c.phaseBudget c.constant c.slack
+  have hp := DiskCovering.N14.Lower.Residual.PhaseBudget.sound c.phaseBudget c.constant c.slack
     (phaseCoefficient c) hbudget y hnormal hslack k
   have hb : (c.phaseBudget.lower k : ℝ) ≤ (basePhase c k : ℝ) ∧
       (basePhase c k : ℝ) ≤ c.phaseBudget.upper k :=
     ⟨by exact_mod_cast hbaselo,by exact_mod_cast hbasehi⟩
   have hmix : (c.phaseBudget.lower k : ℝ) ≤
-      (1-t)*(basePhase c k : ℝ)+t*PhaseBudget.linear (phaseCoefficient c k) y ∧
-      (1-t)*(basePhase c k : ℝ)+t*PhaseBudget.linear (phaseCoefficient c k) y ≤
+      (1-t)*(basePhase c k : ℝ)+t*DiskCovering.N14.Lower.Residual.PhaseBudget.linear (phaseCoefficient c k) y ∧
+      (1-t)*(basePhase c k : ℝ)+t*DiskCovering.N14.Lower.Residual.PhaseBudget.linear (phaseCoefficient c k) y ≤
         (c.phaseBudget.upper k : ℝ) := by
     have h1 := mul_le_mul_of_nonneg_left hb.1 (sub_nonneg.mpr ht.2)
     have h2 := mul_le_mul_of_nonneg_left hp.1 ht.1
     have h3 := mul_le_mul_of_nonneg_left hb.2 (sub_nonneg.mpr ht.2)
     have h4 := mul_le_mul_of_nonneg_left hp.2 ht.1
     constructor <;> nlinarith
-  have htrig := UnitTurnCosine.negative_sound _ _ _ _ hrange _ hmix
+  have htrig := Exact.Interval.UnitTurnCosine.negative_sound _ _ _ _ hrange _ hmix
   have hmul := scaleBounds_contains htrig (-c.coefficient k)
   have hlowR : (c.modeLower k : ℝ) ≤
       (scaleBounds (c.modeCosine k) (-c.coefficient k)).lo := by exact_mod_cast hlower
@@ -225,12 +225,12 @@ theorem mode_lower {n d m s : ℕ} (c : Certificate n d m s)
 
 theorem value_contains {n d m s : ℕ} (c : Certificate n d m s) (hc : check c=true) :
     Contains (valueBounds c)
-      (CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
+      (DiskCovering.Energy.Analytic.CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
         (fun k => (c.coefficient k : ℝ)) (baseAngle c)-(c.target : ℝ)) := by
   apply subBounds_contains _ (pointBounds_contains _)
   apply sumBounds_sound
   intro k
-  have h := ShiftedTrig.cos_sound _ _ _ _ ((of_decide_eq_true hc).2.1 k).1
+  have h := Exact.Interval.ShiftedTrig.cos_sound _ _ _ _ ((of_decide_eq_true hc).2.1 k).1
   have hm := scaleBounds_contains h (c.coefficient k)
   rw [← base_phase c k] at hm
   simpa only [mul_comm] using hm
@@ -238,12 +238,12 @@ theorem value_contains {n d m s : ℕ} (c : Certificate n d m s) (hc : check c=t
 theorem first_contains {n d m s : ℕ} (c : Certificate n d m s)
     (hc : check c=true) (i : Fin n) :
     Contains (firstBounds c i)
-      (CosinePolynomial.first (fun k j => (c.frequency k j : ℝ))
+      (DiskCovering.Energy.Analytic.CosinePolynomial.first (fun k j => (c.frequency k j : ℝ))
         (fun k => (c.coefficient k : ℝ)) (baseAngle c)
           (fun j => (c.direction i j : ℝ))) := by
   apply sumBounds_sound
   intro k
-  have h := ShiftedTrig.sin_sound _ _ _ _ ((of_decide_eq_true hc).2.1 k).2.1
+  have h := Exact.Interval.ShiftedTrig.sin_sound _ _ _ _ ((of_decide_eq_true hc).2.1 k).2.1
   have hm := scaleBounds_contains h (-c.coefficient k*slope c k i)
   rw [← base_phase c k] at hm
   convert hm using 1
@@ -266,31 +266,31 @@ theorem entry_contains {n d m s : ℕ} (c : Certificate n d m s)
   ring
 
 theorem matrix_representation {n d m s : ℕ} (c : Certificate n d m s)
-    (y : Fin n → ℝ) (hnormal : PhaseBudget.linear c.constant y=1) :
-    GramDomination.quad (realEntry c) y =
-      CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
+    (y : Fin n → ℝ) (hnormal : DiskCovering.N14.Lower.Residual.PhaseBudget.linear c.constant y=1) :
+    DiskCovering.Energy.Graph.GramDomination.quad (realEntry c) y =
+      DiskCovering.Energy.Analytic.CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
         (fun k => (c.coefficient k : ℝ)) (baseAngle c)-(c.target : ℝ)+
-      CosinePolynomial.first (fun k j => (c.frequency k j : ℝ))
+      DiskCovering.Energy.Analytic.CosinePolynomial.first (fun k j => (c.frequency k j : ℝ))
         (fun k => (c.coefficient k : ℝ)) (baseAngle c) (directionAngle c y)-
-      GramDomination.quad (fun i j => (c.correction i j : ℝ)) (directionAngle c y)/2 := by
+      DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (c.correction i j : ℝ)) (directionAngle c y)/2 := by
   have hpull (i j : Fin n) : (pulledCorrection c i j : ℝ) =
-      AffineQuadratic.pull (fun u v => (c.correction u v : ℝ))
+      DiskCovering.N14.Lower.Residual.AffineQuadratic.pull (fun u v => (c.correction u v : ℝ))
         (fun u v => (c.direction u v : ℝ)) i j := by
-    simp only [pulledCorrection,AffineQuadratic.pull,Rat.cast_sum,Rat.cast_mul]
-  have hrep := AffineQuadratic.representation
-    (CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
+    simp only [pulledCorrection,DiskCovering.N14.Lower.Residual.AffineQuadratic.pull,Rat.cast_sum,Rat.cast_mul]
+  have hrep := DiskCovering.N14.Lower.Residual.AffineQuadratic.representation
+    (DiskCovering.Energy.Analytic.CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
       (fun k => (c.coefficient k : ℝ)) (baseAngle c)-(c.target : ℝ)) Real.pi
-    (fun i => CosinePolynomial.first (fun k j => (c.frequency k j : ℝ))
+    (fun i => DiskCovering.Energy.Analytic.CosinePolynomial.first (fun k j => (c.frequency k j : ℝ))
       (fun k => (c.coefficient k : ℝ)) (baseAngle c)
         (fun j => (c.direction i j : ℝ)))
     (fun i => (c.constant i : ℝ)) y
     (fun i j => (c.correction i j : ℝ))
     (fun i j => (c.direction i j : ℝ)) hnormal
-  have hfirst := AffineQuadratic.first_combine
+  have hfirst := DiskCovering.N14.Lower.Residual.AffineQuadratic.first_combine
     (fun k j => (c.frequency k j : ℝ)) (fun k => (c.coefficient k : ℝ))
     (baseAngle c) (fun i j => (c.direction i j : ℝ)) y (2*Real.pi)
   simp_rw [← hpull] at hrep
-  change GramDomination.quad (realEntry c) y = _ at hrep
+  change DiskCovering.Energy.Graph.GramDomination.quad (realEntry c) y = _ at hrep
   rw [← hfirst] at hrep
   exact hrep
 
@@ -298,17 +298,17 @@ theorem matrix_representation {n d m s : ℕ} (c : Certificate n d m s)
 The quadratic premise is discharged by K=-H in six generated providers and
 by the one actual 10-dimensional Gram in the seventh. -/
 theorem sound {n d m s : ℕ} (c : Certificate n d m s) (hc : check c=true)
-    (hpositive : ∀ v : Fin d → ℝ, 0 ≤ GramDomination.quad
-      (fun i j => ((SecondOrder.matrix c.frequency c.modeLower i j+
+    (hpositive : ∀ v : Fin d → ℝ, 0 ≤ DiskCovering.Energy.Graph.GramDomination.quad
+      (fun i j => ((DiskCovering.N14.Lower.Residual.SecondOrder.matrix c.frequency c.modeLower i j+
         c.correction i j : ℚ) : ℝ)) v)
     (y : Fin n → ℝ) (hy : ∀ i, 0 ≤ y i)
-    (hnormal : PhaseBudget.linear c.constant y=1)
-    (hslack : ∀ l, 0 ≤ PhaseBudget.linear (c.slack l) y) :
-    GramDomination.quad (fun i j => (c.lower i j : ℝ)) y ≤
-      CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
+    (hnormal : DiskCovering.N14.Lower.Residual.PhaseBudget.linear c.constant y=1)
+    (hslack : ∀ l, 0 ≤ DiskCovering.N14.Lower.Residual.PhaseBudget.linear (c.slack l) y) :
+    DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (c.lower i j : ℝ)) y ≤
+      DiskCovering.Energy.Analytic.CosinePolynomial.evaluate (fun k j => (c.frequency k j : ℝ))
         (fun k => (c.coefficient k : ℝ)) (angle c y)-(c.target : ℝ) := by
-  have hmatrix : GramDomination.quad (fun i j => (c.lower i j : ℝ)) y ≤
-      GramDomination.quad (realEntry c) y := by
+  have hmatrix : DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (c.lower i j : ℝ)) y ≤
+      DiskCovering.Energy.Graph.GramDomination.quad (realEntry c) y := by
     apply Finset.sum_le_sum
     intro i _
     apply Finset.sum_le_sum
@@ -317,16 +317,16 @@ theorem sound {n d m s : ℕ} (c : Certificate n d m s) (hc : check c=true)
     apply mul_le_mul_of_nonneg_right _ (hy i)
     exact (show (c.lower i j : ℝ) ≤ (entryBounds c i j).lo by
       exact_mod_cast (of_decide_eq_true hc).2.2 i j).trans (entry_contains c hc i j).1
-  have hlower := SecondOrder.line_lower_of_quadratic c.frequency c.coefficient
+  have hlower := DiskCovering.N14.Lower.Residual.SecondOrder.line_lower_of_quadratic c.frequency c.coefficient
     c.modeLower c.correction hpositive (baseAngle c) (directionAngle c y)
     (mode_lower c hc y hnormal hslack)
-  have hline : CosinePolynomial.line (baseAngle c) (directionAngle c y) 1 = angle c y := by
+  have hline : DiskCovering.Energy.Analytic.CosinePolynomial.line (baseAngle c) (directionAngle c y) 1 = angle c y := by
     funext j
-    dsimp [CosinePolynomial.line,baseAngle,directionAngle,angle]
+    dsimp [DiskCovering.Energy.Analytic.CosinePolynomial.line,baseAngle,directionAngle,angle]
     ring
   rw [hline] at hlower
   rw [matrix_representation c y hnormal] at hmatrix
   linarith
 
 end
-end DiskCovering.N14.Residual.AffineTaylor
+end DiskCovering.N14.Lower.Residual.AffineTaylor

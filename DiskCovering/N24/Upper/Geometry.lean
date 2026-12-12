@@ -5,6 +5,9 @@ public import DiskCovering.Geometry.Rod.MeshRegionCoverage
 @[expose] public section
 
 namespace DiskCovering.N24.Upper
+open Geometry.Rod (orient)
+open Geometry.Basic (InTriangle common_witness_covers cross disk_contains_barycentric dot sqDist_eq sqNorm sqNorm_nonneg vadd vsub)
+open Geometry.Circle (CircularCap)
 noncomputable section
 
 /-- Cleared squared-circumradius residual for an actual three-center contact. -/

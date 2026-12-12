@@ -4,10 +4,13 @@ public import DiskCovering.N26.Lower.B16.TrialWindows.Model
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16TrialWindows
-open Candidate Classification Classification.Uniform Classification.ActualCentral B16Ring B16Ring.Metric
-open B16Uniform B16Spatial B15TenCore.PinEnvelope TrialCurrent CompactData UnitDiskVoronoi
-open CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.TrialWindows.Residual.B16TrialWindows
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length length_nonneg length_vsub_swap length_vsub_triangle sqNorm vsub)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric
+open Uniform.Residual.B16Uniform Spatial.Residual.B16Spatial B15.K10.Core.Residual.B15TenCore.PinEnvelope DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent Exact.Certificate.CompactStream DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
@@ -34,13 +37,13 @@ private theorem rowValue (r : Row 168) (x : X → ℝ) :
     r.value x=(r.terms.map (fun t => (t.2:ℝ)*x t.1)).sum := by
   obtain ⟨l,b⟩ := r
   induction l with
-  | nil => simp [Row.value,Row.coeff]
+  | nil => simp [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.value,DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.coeff]
   | cons t l ih =>
     have step (i : X) : ((⟨t::l,b⟩ : Row 168).coeff i:ℝ)=
         (if t.1=i then (t.2:ℝ) else 0)+((⟨l,b⟩ : Row 168).coeff i:ℝ) := by
-      simp only [Row.coeff,List.map_cons,List.sum_cons,Int.cast_add]
+      simp only [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.coeff,List.map_cons,List.sum_cons,Int.cast_add]
       split_ifs <;> simp
-    simp only [Row.value,step,add_mul,Finset.sum_add_distrib,ite_mul,zero_mul,Finset.sum_ite_eq,
+    simp only [DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.Row.value,step,add_mul,Finset.sum_add_distrib,ite_mul,zero_mul,Finset.sum_ite_eq,
       Finset.mem_univ,ite_true,List.map_cons,List.sum_cons] at ih ⊢
     exact congrArg ((t.2:ℝ)*x t.1+·) ih
 
@@ -53,21 +56,21 @@ private theorem joined_distance (T : RealizationOf D fs) (c d : Center) (h : joi
   obtain ⟨hc,hd⟩ := of_decide_eq_true yes
   exact same_group T mem hc hd
 
-private theorem Link.distance (r : Link) (T : RealizationOf D fs) (p : Packet) (present : B16Uniform.present p fs=true)
+private theorem Link.distance (r : Link) (T : RealizationOf D fs) (p : Packet) (present : Uniform.Residual.B16Uniform.present p fs=true)
     (cap : R≤workingUpper) (h : r.ok p fs=true) :
-    _root_.DiskCovering.length (vsub (placement T p r.vertices.1)
+    DiskCovering.Geometry.Basic.length (vsub (placement T p r.vertices.1)
       (placement T p r.vertices.2))≤r.length*workingUpper := by
   cases r with
   | pin i b =>
     let walk : List (Bool × Paid) := [(false,.edgePin i b)]
     have pass : follow p (pinIx i) (siteIx (rightSite i b)) walk=true := by
-      simp [walk,follow,B16Uniform.endpoints,cornerOK]
+      simp [walk,follow,Uniform.Residual.B16Uniform.endpoints,cornerOK]
     simpa [walk,Link.vertices,Link.length] using
       (road_length T p present cap (pinIx i) (siteIx (rightSite i b)) walk pass)
   | corner j c =>
     let walk : List (Bool × Paid) := [(false,.corner j c)]
     have pass : follow p (faceIx j) (siteIx c) walk=true := by
-      simpa [walk,follow,B16Uniform.endpoints,Link.ok] using h
+      simpa [walk,follow,Uniform.Residual.B16Uniform.endpoints,Link.ok] using h
     simpa [walk,Link.vertices,Link.length] using
       (road_length T p present cap (faceIx j) (siteIx c) walk pass)
   | edge c d =>
@@ -92,7 +95,7 @@ private theorem Link.distance (r : Link) (T : RealizationOf D fs) (p : Packet) (
     linarith only [short,D.rho_lt.trans_le cap]
 
 private theorem row_holds (s : System) (P : V → Point) (u : I → ℝ)
-    (pins : ∀ i,P (pinIx i)=Candidate.unitAt (2*Real.pi*u i))
+    (pins : ∀ i,P (pinIx i)=DiskCovering.N26.Lower.Candidate.unitAt (2*Real.pi*u i))
     (band : ∀ i,(s.band i).pin.check=true ∧ |u i-((s.band i).pin.mid:ℝ)|≤((s.band i).pin.width:ℝ))
     (sum : (∑ i,u i)=15/2) (pair : ∀i j,(D0:ℝ)*(u j-u i)≤(cost fs i j:ℝ))
     (rod : ∀ l : Link,l.ok s.packet fs=true →
@@ -104,18 +107,18 @@ private theorem row_holds (s : System) (P : V → Point) (u : I → ℝ)
   apply le_trans (b := (r.upper s.band:ℝ))
   swap
   · exact_mod_cast Int.le_ceil (r.upper s.band)
-  have radii : (AreaPrice.u:ℝ)=workingUpper := by norm_num [AreaPrice.u,workingUpper]
+  have radii : (DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u:ℝ)=workingUpper := by norm_num [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper]
   cases r with
   | rod l d =>
     have short := rod l fitted
     have upper := (dot_le_length_mul d.point (vsub (P l.vertices.1) (P l.vertices.2))).trans
       (mul_le_mul (norm_bound d allowed) short (length_nonneg _) (Nat.cast_nonneg _))
-    simp [Form.row,Form.terms,two,Form.upper,Axis.point,dot,vsub,radii] at upper ⊢
+    simp [Form.row,Form.terms,two,Form.upper,Spatial.Residual.B16Spatial.Axis.point,dot,vsub,radii] at upper ⊢
     linarith only [upper]
   | deep d =>
     have upper := (dot_le_length_mul d.point (P (siteIx (modCenter 25)))).trans
       (mul_le_mul (norm_bound d allowed) deep (length_nonneg _) (Nat.cast_nonneg _))
-    simpa [Form.row,Form.terms,two,Form.upper,Axis.point,dot,radii] using upper
+    simpa [Form.row,Form.terms,two,Form.upper,Spatial.Residual.B16Spatial.Axis.point,dot,radii] using upper
   | band k i =>
     have slope : 2*Real.pi≤(rate:ℝ) := by norm_num [rate]; linarith only [Real.pi_lt_d20]
     have hs := (s.band i).pin.rowsWith rate slope (band i).1 (band i).2
@@ -124,8 +127,8 @@ private theorem row_holds (s : System) (P : V → Point) (u : I → ℝ)
     have r4 := (abs_le.mp (band i).2).2
     have r5 := (abs_le.mp (band i).2).1
     fin_cases k <;>
-      simp [Form.row,Form.terms,Form.upper,two,pins,Candidate.unitAt,Band.pin,grid,Q,rate,B15TenCore.PinEnvelope.eps,
-        B15TenCore.PinEnvelope.tau] at r0 r1 r2 r3 r4 r5 ⊢ <;>
+      simp [Form.row,Form.terms,Form.upper,two,pins,DiskCovering.N26.Lower.Candidate.unitAt,Band.pin,grid,Q,rate,B15.K10.Core.Residual.B15TenCore.PinEnvelope.eps,
+        B15.K10.Core.Residual.B15TenCore.PinEnvelope.tau] at r0 r1 r2 r3 r4 r5 ⊢ <;>
       push_cast at * <;> linarith only [r0,r1,r2,r3,r4,r5]
   | pair i j t =>
     have tc : (cost fs i j:ℝ)≤(t:ℝ) := by exact_mod_cast (of_decide_eq_true fitted : cost fs i j≤t)
@@ -161,8 +164,8 @@ theorem system_excludes (s : System) (T : RealizationOf D fs) (cap : R≤working
   obtain ⟨names,rest⟩ := Bool.and_eq_true_iff.mp hit
   obtain ⟨_,present⟩ := Bool.and_eq_true_iff.mp names
   obtain ⟨bands,yes⟩ := Bool.and_eq_true_iff.mp rest
-  have points (i : I) : P (pinIx i)=Candidate.unitAt (2*Real.pi*u i) := by
-    simpa [P,at_pin,Candidate.unitAt,boundaryPoint,u] using rotate_pin T pt i
+  have points (i : I) : P (pinIx i)=DiskCovering.N26.Lower.Candidate.unitAt (2*Real.pi*u i) := by
+    simpa [P,at_pin,DiskCovering.N26.Lower.Candidate.unitAt,boundaryPoint,u] using rotate_pin T pt i
   have band (i : I) : (s.band i).pin.check=true ∧ |u i-((s.band i).pin.mid:ℝ)|≤((s.band i).pin.width:ℝ) := by
     obtain ⟨lo,hi⟩ := of_decide_eq_true (List.all_eq_true.mp bands i (List.mem_finRange i))
     have lower : ((s.band i).pin.mid:ℝ)-(s.band i).pin.width≤(lowerAngle (closed fs) i:ℝ) := by exact_mod_cast lo
@@ -177,7 +180,7 @@ theorem system_excludes (s : System) (T : RealizationOf D fs) (cap : R≤working
     simpa [P,length_vsub_rotatePoint] using l.distance T s.packet present cap fit
   have hub : length (P (siteIx (modCenter 25)))≤5*workingUpper-1 := by
     simpa only [P,length,sqNorm_rotatePoint,at_site] using deep
-  apply TrialCurrent.sound _ (fun _ => 1) s.weights dual (values P fun i => u i-(s.band i).pin.mid)
+  apply DiskCovering.N26.Lower.Exact.Kernels.TrialCurrent.sound _ (fun _ => 1) s.weights dual (values P fun i => u i-(s.band i).pin.mid)
   · intro i
     unfold values
     split_ifs with h h'
@@ -199,4 +202,4 @@ theorem system_excludes (s : System) (T : RealizationOf D fs) (cap : R≤working
       (List.all_eq_true.mp yes _ (by simp))
 
 end
-end DiskCovering.N26.Residual.B16TrialWindows
+end DiskCovering.N26.Lower.B16.TrialWindows.Residual.B16TrialWindows

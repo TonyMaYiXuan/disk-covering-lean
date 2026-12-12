@@ -8,13 +8,14 @@ public import DiskCovering.N16.Lower.Candidate.IntegerSummaryInput
 
 @[expose] public section
 
-namespace DiskCovering.N16
-namespace Candidate.IntegerCertificate
+namespace DiskCovering.N16.Lower.Candidate
+open DiskCovering.N16.Lower.Classification (Face)
+namespace IntegerCertificate
 
 open scoped BigOperators
-open Candidate.IntegerTopologyInput
-open Candidate.IntegerInput
-open Candidate.IntegerSummaryInput
+open DiskCovering.N16.Lower.Candidate.IntegerTopologyInput
+open DiskCovering.N16.Lower.Candidate.IntegerInput
+open DiskCovering.N16.Lower.Candidate.IntegerSummaryInput
 
 abbrev Node := Fin 38
 abbrev Edge := Fin 54
@@ -45,9 +46,9 @@ structure ScaledCertificate where
   response : Matrix (Fin 26) (Fin 12) Int
 
 def actual : ScaledCertificate where
-  order := Candidate.IntegerTopologyInput.centerOrder
-  faces := Candidate.IntegerTopologyInput.activeFaces
-  edges := Candidate.IntegerTopologyInput.edges
+  order := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.centerOrder
+  faces := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.activeFaces
+  edges := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.edges
   weights := weights
   target := target
   inverse := inverse
@@ -78,7 +79,7 @@ def inverseResidualComputed (cert : ScaledCertificate) (i j : Fin 26) : Int :=
     if i == j then scaleInt * scaleInt else 0
 
 def inverseResidual (i j : Fin 26) : Int :=
-  Candidate.IntegerResidualInput.inverseResidual i j
+  DiskCovering.N16.Lower.Candidate.IntegerResidualInput.inverseResidual i j
 
 def responseAt (cert : ScaledCertificate)
     (v : Node) (j : Fin 12) : Int :=
@@ -121,19 +122,19 @@ def rodFacts (cert : ScaledCertificate) : Prop :=
     (∑ j, Int.natAbs (responseDifference cert e j) ≤ 2 * scaleNat)
 
 def topologyFacts (cert : ScaledCertificate) : Prop :=
-  (∀ i, cert.order i = Candidate.IntegerTopologyInput.centerOrder i) ∧
-  (∀ i, cert.faces i = Candidate.IntegerTopologyInput.activeFaces i) ∧
-  (∀ e, cert.edges e = Candidate.IntegerTopologyInput.edges e) ∧
-  Candidate.IntegerTopologyInput.caseBoundary = 12 ∧
-  Candidate.IntegerTopologyInput.caseFaces = Candidate.IntegerTopologyInput.fullFaces
+  (∀ i, cert.order i = DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.centerOrder i) ∧
+  (∀ i, cert.faces i = DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.activeFaces i) ∧
+  (∀ e, cert.edges e = DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.edges e) ∧
+  DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.caseBoundary = 12 ∧
+  DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.caseFaces = DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.fullFaces
 
 /- The actual certificate is constructed from exactly these topology literals.
    Prove this once in the kernel instead of making the executable checker
    traverse the same fixed functions on every run. -/
 theorem topologyFacts_actual : topologyFacts actual := by
   unfold topologyFacts actual
-  simp [Candidate.IntegerTopologyInput.caseBoundary,
-    Candidate.IntegerTopologyInput.caseFaces]
+  simp [DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.caseBoundary,
+    DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.caseFaces]
 
 def arithmeticFacts (cert : ScaledCertificate) : Prop :=
   weightFacts cert ∧ targetFacts cert ∧ inverseFacts ∧
@@ -201,7 +202,7 @@ theorem weightFacts_actual : weightFacts actual := by
   constructor
   · intro e
     fin_cases e <;>
-      norm_num [Candidate.IntegerInput.weights]
+      norm_num [DiskCovering.N16.Lower.Candidate.IntegerInput.weights]
   · decide +kernel
 
 theorem targetFacts_actual : targetFacts actual := by
@@ -233,5 +234,5 @@ theorem actual_check : check actual = true :=
   decide_eq_true ⟨topologyFacts_actual, weightFacts_actual, targetFacts_actual,
     inverseFacts_actual, responseFacts_actual, rodFacts_actual⟩
 
-end Candidate.IntegerCertificate
-end DiskCovering.N16
+end IntegerCertificate
+end DiskCovering.N16.Lower.Candidate

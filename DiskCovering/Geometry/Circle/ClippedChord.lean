@@ -15,7 +15,8 @@ Euclidean distances and dot product at their covering-disk center.
 
 -/
 
-namespace DiskCovering.ClippedChord
+namespace DiskCovering.Geometry.Circle.ClippedChord
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq sqNorm vsub)
 noncomputable section
 
 def chordSquare (a b z : ℝ) : ℝ := (a - b) ^ 2 + 4 * a * b * z
@@ -164,4 +165,4 @@ theorem boundary_halfarc_le_clipped {r alpha u : ℝ} {center : Point}
   exact h
 
 end
-end DiskCovering.ClippedChord
+end DiskCovering.Geometry.Circle.ClippedChord

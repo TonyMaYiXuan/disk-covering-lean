@@ -6,9 +6,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFullStar
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CentralStarBudget
-open UnitDiskVoronoi InteriorVoronoiDegree RadialNormalization VoronoiStarArea VoronoiStarBudget
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
+namespace DiskCovering.N24.Lower.B16.CentralStarBudget
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 open scoped BigOperators Classical
 noncomputable section
 
@@ -26,7 +29,7 @@ theorem quadrilateral (a b c d : Point) {r : ℝ}
 theorem four_area {n : ℕ} {d : Fin n→Point} {r : ℝ} (h : NormalizedCover d r)
     {z : Fin n} (inner : z∉unitBoundaryCells d) (degree : (neighbors d z).card=4) :
     (∑ f : IncidentFace d z,area f.val)≤4*r^2 := by
-  obtain ⟨v,edges,sum⟩ := VoronoiFullStar.link_area h inner degree
+  obtain ⟨v,edges,sum⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFullStar.link_area h inner degree
   rw [sum]
   let p (i : Fin 4):=d (v i)
   have e (i : Fin 4) : sqDist (p i) (p (finRotate 4 i))≤4*r^2 := edges i
@@ -60,7 +63,7 @@ theorem star_sub : star D S⊆patch D S := by
   have dep:=Finset.mem_sdiff.mp hz
   have member : S.root.val∈originalBlock S.root := by rw [S.all_interior];exact dep.1
   intro f hf
-  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,CentralPatchLink.deep_face_subset D.normalizedCover
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover
     S.root member dep.2 f (Finset.mem_filter.mp hf).2⟩
 
 theorem star_card : (star D S).card=degree D S := by
@@ -71,11 +74,11 @@ theorem star_card : (star D S).card=degree D S := by
 theorem area_budget {b : ℝ} (hs : (∑ f : IncidentFace D.center S.root.val,area f.val)≤b) :
     (∑ f∈patch D S,area f)≤b+((7-degree D S:ℕ):ℝ)*A*D.rho^2 := by
   have subset := star_sub D S
-  have card : (patch D S).card=7 := (B14.central_face_card _ _).trans S.face_count
-  rw [FiniteCycleFilling.sum_predicate] at hs
+  have card : (patch D S).card=7 := (DiskCovering.N24.Lower.B14.central_face_card _ _).trans S.face_count
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.sum_predicate] at hs
   change (∑ f∈star D S,area f)≤b at hs
   have rest:=Finset.sum_le_sum (s:=patch D S \ star D S)
-    (fun f _=>B14.original_face_area_le D.normalizedCover f)
+    (fun f _=>DiskCovering.N24.Lower.B14.original_face_area_le D.normalizedCover f)
   rw [Finset.sum_const,Finset.card_sdiff_of_subset subset,card,star_card,nsmul_eq_mul] at rest
   have add := Finset.sum_sdiff subset (f:=area (d:=D.center))
   calc
@@ -97,4 +100,4 @@ theorem five_patch (hd : degree D S=5) :
   linarith only [h]
 
 end
-end DiskCovering.N24.B16.CentralStarBudget
+end DiskCovering.N24.Lower.B16.CentralStarBudget

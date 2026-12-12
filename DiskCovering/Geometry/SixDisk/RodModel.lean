@@ -7,11 +7,12 @@ public import DiskCovering.Geometry.Radial.RadialBoundaryVertices
 @[expose] public section
 
 /-! A six-owner cycle relabels the actual Voronoi faces and their witnesses. -/
-namespace DiskCovering.SixDisk
+namespace DiskCovering.Geometry.SixDisk
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle
 noncomputable section
 
 def cycleLabelEquiv {centers : Fin 6 → Point} (C : BoundaryCycle centers)
@@ -30,7 +31,7 @@ theorem cast_next {centers : Fin 6 → Point} (C : BoundaryCycle centers)
     (hcount : C.count = 6) (i : Fin 6) :
     Fin.cast hcount.symm (i + 1) = C.next (Fin.cast hcount.symm i) := by
   apply Fin.ext
-  simp [BoundaryCycle.next, Fin.val_add, hcount]
+  simp [Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, Fin.val_add, hcount]
 
 def cycleFaces {centers : Fin 6 → Point} (C : BoundaryCycle centers)
     (hcount : C.count = 6) : FiniteShapes.Family :=
@@ -57,7 +58,7 @@ theorem arc_eq_cut {centers : Fin 6 → Point} (C : BoundaryCycle centers)
       Fin.cast (by omega : 7 = C.count+1) i.castSucc := by
     apply Fin.ext
     simp [index]
-  simp only [arc, BoundaryCycle.halfArc, cut, ← hs, ← hc]
+  simp only [arc, Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc, cut, ← hs, ← hc]
 
 theorem cut_period {centers : Fin 6 → Point} (C : BoundaryCycle centers)
     (hcount : C.count = 6) : cut C hcount 6 = cut C hcount 0 + 1 := by
@@ -90,4 +91,4 @@ theorem face_rods {centers : Fin 6 → Point} {R σ : ℝ}
   exact ⟨i, hi, rfl⟩
 
 end
-end DiskCovering.SixDisk
+end DiskCovering.Geometry.SixDisk

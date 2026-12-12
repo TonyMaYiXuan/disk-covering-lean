@@ -4,9 +4,9 @@ public import DiskCovering.N26.Lower.Residual.StarGroupCircle
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.GroupCircle
+namespace DiskCovering.N26.Lower.Residual.Star.GroupCircle
 
-open _root_.DiskCovering.Interval Radical Envelope HarmonicCapEnvelope Six Six.Pole
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical DiskCovering.N26.Lower.Residual.Star.Envelope Geometry.Circle.HarmonicCapEnvelope DiskCovering.N26.Lower.Residual.Star.Six Six.Pole
 noncomputable section
 
 def arccosWide (q : ℚ) : ℚ :=
@@ -50,7 +50,7 @@ private theorem sq {a : Bounds} {x : ℝ} (h : Contains a x) : Contains (product
 def wideU (s : Bounds) : Bounds :=
   mulBounds (subBounds (productSquare s) (pointBounds 8)) (scaleBounds (reciprocal s) (1/2))
 
-def wideAt (β γ : ℚ) (t s : Bounds) (p : Six.Pole) : ℚ :=
+def wideAt (β γ : ℚ) (t s : Bounds) (p : DiskCovering.N26.Lower.Residual.Star.Six.Pole) : ℚ :=
   let u := wideU s
   let w := p.projection t s
   let root := rootI (subBounds (pointBounds 1) (productSquare u))
@@ -59,7 +59,7 @@ def wideAt (β γ : ℚ) (t s : Bounds) (p : Six.Pole) : ℚ :=
   arccosWide u.lo+(mulBounds root body).hi
 
 theorem wideAt_sound (β γ : ℚ) {t s : Bounds} {T S : ℝ} (ht : Contains t T)
-    (hs : Contains s S) (sp : 0<s.lo) (p : Six.Pole) :
+    (hs : Contains s S) (sp : 0<s.lo) (p : DiskCovering.N26.Lower.Residual.Star.Six.Pole) :
     wideMass (β:ℝ) (γ:ℝ) T S (p.squared T S)≤(wideAt β γ t s p:ℝ) := by
   have u : Contains (wideU s) (wideCos S) := by
     have v := mulBounds_contains (subBounds_contains (sq hs) (pointBounds_contains 8))
@@ -163,4 +163,4 @@ theorem wideCheck_sound {β γ xl xh v : ℚ} {t : Bounds} (hb : β≤0) (hc : 0
   · exact (wideAt_sound β γ ht hu sp (.fixed xh)).trans (by exact_mod_cast high)
 
 end
-end DiskCovering.N26.Residual.Star.GroupCircle
+end DiskCovering.N26.Lower.Residual.Star.GroupCircle

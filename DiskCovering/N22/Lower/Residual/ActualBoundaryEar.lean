@@ -14,13 +14,17 @@ coefficient through all interior sites.  The nonzero filling therefore
 consists of the one triangle on the three original owner labels.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Residual.Classification
+open DiskCovering.N22.Lower.Classification (ActualFace StrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteCycleFilling VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators Classical
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
+open DiskCovering.N22.Lower.Classification.StrictVoronoiCover (ActualAngularCycle boundary_face_forward fourteen_owner_edge_short originSite originSite_not_owner owner_mem_boundaryOwners)
+open DiskCovering.N22.Lower.Classification.StrictVoronoiCover.ActualAngularCycle (K actual_scalar_census cycleVertices fourteen_seven_complete_count mem_cycleVertices mem_supportOwners nextOwner positiveEdges positive_cross_face_cases supportOwners)
 
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
@@ -30,7 +34,7 @@ theorem owner_triangle_is_face (hB : D.B=14) (hk : C.cycle.length=7)
     (hbc : voronoiDualGraph D.center (D.boundary.owner b) (D.boundary.owner c))
     (hca : voronoiDualGraph D.center (D.boundary.owner c) (D.boundary.owner a)) :
     ∃ f : D.Face,f.val={D.boundary.owner a,D.boundary.owner b,D.boundary.owner c} := by
-  let T : D.ActualTriangleLoop :=
+  let T : (DiskCovering.N22.Lower.Residual.Classification.StrictVoronoiCover.ActualTriangleLoop D) :=
     ⟨D.boundary.owner a,D.boundary.owner b,D.boundary.owner c,hab,hbc,hca⟩
   let owners : Finset (Fin D.B) := {a,b,c}
   let sites : Finset (Fin D.m) := {D.boundary.owner a,D.boundary.owner b,D.boundary.owner c}
@@ -39,11 +43,11 @@ theorem owner_triangle_is_face (hB : D.B=14) (hk : C.cycle.length=7)
   have hac' : a≠c := fun h => hca.1 (congrArg D.boundary.owner h.symm)
   have hcardOwners : owners.card=3 := by simp [owners,hab',hbc',hac']
   have hcensus := C.actual_scalar_census
-  unfold Residual.CountClassification.Survives at hcensus
+  unfold DiskCovering.N22.Lower.Residual.CountClassification.Survives at hcensus
   have hK : C.K=7 := by omega
   obtain ⟨coeff,hboundary,f₀,hf₀⟩ := T.exists_nonzero_filling
   have hz (v : Fin D.m) (hv : v∉sites) :
-      ∀ e : ActualEdge D.center,v∈e.val→T.chain e=0 := by
+      ∀ e : DiskCovering.N22.Lower.Classification.ActualEdge D.center,v∈e.val→T.chain e=0 := by
     refine T.chain_zero_at_vertex v ?_ ?_ ?_
     · intro h
       exact hv (by simp [sites,T,h])
@@ -53,7 +57,7 @@ theorem owner_triangle_is_face (hB : D.B=14) (hk : C.cycle.length=7)
       exact hv (by simp [sites,T,h])
   have howner (o : Fin D.B) (ho : o∉owners) (f : D.Face)
       (hof : D.boundary.owner o∈f.val) : coeff f=0 := by
-    refine BoundaryEarFilling.owner_coeff_zero D coeff T.chain hboundary o ?_ f hof
+    refine DiskCovering.N22.Lower.Residual.Classification.StrictVoronoiCover.BoundaryEarFilling.owner_coeff_zero D coeff T.chain hboundary o ?_ f hof
     refine hz (D.boundary.owner o) ?_
     intro hsite
     simp only [sites,Finset.mem_insert,Finset.mem_singleton] at hsite
@@ -62,7 +66,7 @@ theorem owner_triangle_is_face (hB : D.B=14) (hk : C.cycle.length=7)
     · exact ho (by simp [owners,D.owner_injective h])
     · exact ho (by simp [owners,D.owner_injective h])
   have hzInterior (v : Fin D.m) (hv : v∉D.boundaryOwners) :
-      ∀ e : ActualEdge D.center,v∈e.val→T.chain e=0 := by
+      ∀ e : DiskCovering.N22.Lower.Classification.ActualEdge D.center,v∈e.val→T.chain e=0 := by
     refine hz v ?_
     intro hsite
     simp only [sites,Finset.mem_insert,Finset.mem_singleton] at hsite
@@ -85,21 +89,21 @@ theorem owner_triangle_is_face (hB : D.B=14) (hk : C.cycle.length=7)
     rw [(C.support i₀).outside_eq]
     simp)
   have hi₀g : C.cycle.vertex i₀∈g₀.val := by rw [(C.support i₀).outside_eq]; simp
-  have hwheel := C.fourteen_seven_full_wheel hB hk
+  have hwheel := (fourteen_seven_full_wheel C) hB hk
   obtain ⟨w₀,hw₀⟩ := hwheel i₀
   have hw₀zero : coeff w₀=0 :=
-    (BoundaryEarFilling.incident_coeff_eq D coeff T.chain hboundary
+    (DiskCovering.N22.Lower.Residual.Classification.StrictVoronoiCover.BoundaryEarFilling.incident_coeff_eq D coeff T.chain hboundary
       (C.cycle.vertex i₀) (hzInterior _ (C.vertex_is_interior i₀))
       w₀ g₀ (by rw [hw₀]; simp) hi₀g).trans hg₀
   have hXnot : D.originSite∉D.boundaryOwners := D.originSite_not_owner
   have hXzero (f : D.Face) (hf : D.originSite∈f.val) : coeff f=0 :=
-    (BoundaryEarFilling.incident_coeff_eq D coeff T.chain hboundary D.originSite
+    (DiskCovering.N22.Lower.Residual.Classification.StrictVoronoiCover.BoundaryEarFilling.incident_coeff_eq D coeff T.chain hboundary D.originSite
       (hzInterior _ hXnot) f w₀ hf (by rw [hw₀]; simp)).trans hw₀zero
   have hCzero (i : Fin C.cycle.length) (f : D.Face) (hf : C.cycle.vertex i∈f.val) :
       coeff f=0 := by
     obtain ⟨w,hw⟩ := hwheel i
     have hwzero := hXzero w (by rw [hw]; simp)
-    exact (BoundaryEarFilling.incident_coeff_eq D coeff T.chain hboundary
+    exact (DiskCovering.N22.Lower.Residual.Classification.StrictVoronoiCover.BoundaryEarFilling.incident_coeff_eq D coeff T.chain hboundary
       (C.cycle.vertex i) (hzInterior _ (C.vertex_is_interior i))
       f w hf (by rw [hw]; simp)).trans hwzero
   have hcount := (C.fourteen_seven_complete_count hB hk).2.2
@@ -141,11 +145,11 @@ theorem fourteen_owner_chord_face (hB : D.B=14) (hk : C.cycle.length=7)
       (D.boundary.owner (D.boundary.next o)) :=
     ⟨D.boundary.neighbor_labels_ne hcount o,D.boundary.switch o,
       (D.boundary.switch_cells o).1,(D.boundary.switch_cells o).2⟩
-  obtain ⟨f,hf⟩ := C.owner_triangle_is_face hB hk a (D.boundary.next a)
+  obtain ⟨f,hf⟩ := (owner_triangle_is_face C) hB hk a (D.boundary.next a)
     (D.boundary.next (D.boundary.next a)) (hstep a) (hstep (D.boundary.next a))
       (voronoiDualGraph_symmetric D.center hedge)
   have hforward := D.boundary_face_forward a f (by rw [hf]; simp) (by rw [hf]; simp)
-  obtain ⟨t,hat,hbt,hft,hbtpos,htapos⟩ := ActualFace.next_positive_edges f _ hforward
+  obtain ⟨t,hat,hbt,hft,hbtpos,htapos⟩ := DiskCovering.N22.Lower.Classification.ActualFace.next_positive_edges f _ hforward
   have htf : t∈f.val := by rw [hft]; simp
   rw [hf] at htf
   simp only [Finset.mem_insert,Finset.mem_singleton] at htf
@@ -180,12 +184,12 @@ theorem fourteen_positive_cross_face_step (hB : D.B=14) (hk : C.cycle.length=7)
     · have hrev := D.boundary_face_forward p f (by rw [hface]; simp) (by rw [hp,hface]; simp)
       have hrev' : (D.boundary.owner p,D.boundary.owner o)∈f.positiveEdges := by
         simpa only [hp] using hrev
-      exact (ActualFace.positiveEdges_no_reverse f _ hopp hrev').elim
-    · obtain ⟨g,hg,hgpos⟩ := C.fourteen_owner_chord_face hB hk o (by simpa only [hp] using hadj)
+      exact (DiskCovering.N22.Lower.Classification.ActualFace.positiveEdges_no_reverse f _ hopp hrev').elim
+    · obtain ⟨g,hg,hgpos⟩ := (fourteen_owner_chord_face C) hB hk o (by simpa only [hp] using hadj)
       exact Or.inr ⟨g,by simpa only [← hp] using hface,hg⟩
-    · obtain ⟨g,hg,hgpos⟩ := C.fourteen_owner_chord_face hB hk p (by
+    · obtain ⟨g,hg,hgpos⟩ := (fourteen_owner_chord_face C) hB hk p (by
         simpa only [hp] using voronoiDualGraph_symmetric D.center hadj)
-      have hsame : f=g := positive_actual_edge_unique D.distinct
+      have hsame : f=g := DiskCovering.N22.Lower.Classification.positive_actual_edge_unique D.distinct
         D.prepared.general_position.no_three D.prepared.general_position.no_four
         D.prepared.general_position.no_boundary_three f g _ hopp
           (by simpa only [hp] using hgpos)
@@ -201,4 +205,4 @@ theorem fourteen_positive_cross_face_step (hB : D.B=14) (hk : C.cycle.length=7)
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Residual.Classification

@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Convex.Topology
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.FiniteComplex
+open DiskCovering.Geometry.Basic (blend dot sqDist_pos sqNorm unitDisk_iff vsub)
 
 open scoped BigOperators
 noncomputable section
@@ -34,7 +35,7 @@ theorem finite_hull_strict_separation {S : Set Point}
     2 * (sqNorm v - dot v (vsub z x))}
   have hU : IsOpen U := isOpen_lt (by fun_prop) continuous_const
   have hzero : (0 : ℝ) ∈ U := by dsimp [U]; linarith
-  obtain ⟨t, ht0, ht1, htU⟩ := CircleArcConvexity.exists_right_mem_open hU hzero
+  obtain ⟨t, ht0, ht1, htU⟩ := Circle.CircleArcConvexity.exists_right_mem_open hU hzero
     (by norm_num : (0 : ℝ) < 1)
   have hblend : blend t z y ∈ convexHull ℝ S := by
     have h := (convex_iff_add_mem.mp (convex_convexHull ℝ S))
@@ -66,4 +67,4 @@ theorem unit_disk_compact : IsCompact {p : Point | inUnitDisk p} := by
   exact (isCompact_Icc.prod isCompact_Icc).of_isClosed_subset hc hs
 
 end
-end DiskCovering
+end DiskCovering.Geometry.FiniteComplex

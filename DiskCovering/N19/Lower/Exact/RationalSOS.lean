@@ -14,7 +14,8 @@ Gram certificates: the finite certificate is about a rational matrix, while
 the vectors used by the geometry remain genuinely two-dimensional.
 -/
 
-namespace DiskCovering.RationalSOS
+namespace DiskCovering.N19.Lower.Exact.RationalSOS
+open Geometry.Basic (dot)
 
 open Matrix
 
@@ -83,11 +84,11 @@ theorem pointGramPairing_nonneg_of_ldl {n : Type*} [Fintype n] [DecidableEq n]
       simp only [Matrix.mul_diagonal, Matrix.transpose_apply]
       exact Finset.sum_congr rfl (fun k _ => by ring)
     exact_mod_cast hq
-  have hquad (x : n → ℝ) : 0 ≤ GramDomination.quad (fun i j => (A i j : ℝ)) x :=
-    GramDomination.quad_nonneg_of_gram _ (fun k i => (L i k : ℝ))
+  have hquad (x : n → ℝ) : 0 ≤ Energy.Graph.GramDomination.quad (fun i j => (A i j : ℝ)) x :=
+    Energy.Graph.GramDomination.quad_nonneg_of_gram _ (fun k i => (L i k : ℝ))
       (fun k => (d k : ℝ)) hentries (fun k => Rat.cast_nonneg.mpr (hpivots k)) x
   simpa only [pointGramPairing, dot, mul_add, Finset.sum_add_distrib, mul_assoc,
-    GramDomination.quad, Matrix.map_apply] using
+    Energy.Graph.GramDomination.quad, Matrix.map_apply] using
     add_nonneg (hquad fun i => (v i).1) (hquad fun i => (v i).2)
 
-end DiskCovering.RationalSOS
+end DiskCovering.N19.Lower.Exact.RationalSOS

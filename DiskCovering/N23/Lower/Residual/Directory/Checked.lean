@@ -1,99 +1,25 @@
 module
 
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock000
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock001
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock002
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock003
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock004
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock005
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock006
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock007
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock008
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock009
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock010
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock011
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock012
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock013
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock014
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock015
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock016
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock017
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock018
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock019
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock020
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock021
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock022
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock023
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock024
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock025
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock026
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock027
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock028
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock029
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock030
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock031
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock032
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock033
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock034
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock035
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock036
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock037
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock038
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock039
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock040
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock041
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock042
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock043
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock044
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock045
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock046
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock047
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock048
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock049
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock050
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock051
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock052
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock053
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock054
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock055
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock056
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock057
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock058
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock059
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock060
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock061
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock062
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.AreaBlock063
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock000
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock001
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock002
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock003
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock004
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock005
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock006
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock007
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock008
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock009
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock010
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock011
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock012
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock013
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock014
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock015
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock016
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock017
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock018
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock019
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock020
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock021
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock022
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock023
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.DBMBlock024
-public import DiskCovering.N23.Lower.Residual.Directory.Bindings.ReusedAreaBlock000
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk000
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk001
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk002
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk003
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk004
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk005
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk006
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk007
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk008
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk009
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk010
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk011
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk012
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk013
+public import DiskCovering.N23.Lower.Residual.Directory.Bindings.Chunk014
 
 @[expose] public section
 
-namespace DiskCovering.N23.Residual.Directory
+namespace DiskCovering.N23.Lower.Residual.Directory
+open DiskCovering.N23.Lower.Residual.Directory.Bindings (areaBlock000_certified areaBlock001_certified areaBlock002_certified areaBlock003_certified areaBlock004_certified areaBlock005_certified areaBlock006_certified areaBlock007_certified areaBlock008_certified areaBlock009_certified areaBlock010_certified areaBlock011_certified areaBlock012_certified areaBlock013_certified areaBlock014_certified areaBlock015_certified areaBlock016_certified areaBlock017_certified areaBlock018_certified areaBlock019_certified areaBlock020_certified areaBlock021_certified areaBlock022_certified areaBlock023_certified areaBlock024_certified areaBlock025_certified areaBlock026_certified areaBlock027_certified areaBlock028_certified areaBlock029_certified areaBlock030_certified areaBlock031_certified areaBlock032_certified areaBlock033_certified areaBlock034_certified areaBlock035_certified areaBlock036_certified areaBlock037_certified areaBlock038_certified areaBlock039_certified areaBlock040_certified areaBlock041_certified areaBlock042_certified areaBlock043_certified areaBlock044_certified areaBlock045_certified areaBlock046_certified areaBlock047_certified areaBlock048_certified areaBlock049_certified areaBlock050_certified areaBlock051_certified areaBlock052_certified areaBlock053_certified areaBlock054_certified areaBlock055_certified areaBlock056_certified areaBlock057_certified areaBlock058_certified areaBlock059_certified areaBlock060_certified areaBlock061_certified areaBlock062_certified areaBlock063_certified dBMBlock000_certified dBMBlock001_certified dBMBlock002_certified dBMBlock003_certified dBMBlock004_certified dBMBlock005_certified dBMBlock006_certified dBMBlock007_certified dBMBlock008_certified dBMBlock009_certified dBMBlock010_certified dBMBlock011_certified dBMBlock012_certified dBMBlock013_certified dBMBlock014_certified dBMBlock015_certified dBMBlock016_certified dBMBlock017_certified dBMBlock018_certified dBMBlock019_certified dBMBlock020_certified dBMBlock021_certified dBMBlock022_certified dBMBlock023_certified dBMBlock024_certified reusedAreaBlock000_certified)
 
 theorem all_sources_certified (s : Source) (hs : s ∈ sources) : CertifiedSource s := by
   rw [sources_head] at hs
@@ -192,4 +118,4 @@ theorem all_sources_certified (s : Source) (hs : s ∈ sources) : CertifiedSourc
   · exact dBMBlock024_certified s hsr
   · exact reusedAreaBlock000_certified s hsr
 
-end DiskCovering.N23.Residual.Directory
+end DiskCovering.N23.Lower.Residual.Directory

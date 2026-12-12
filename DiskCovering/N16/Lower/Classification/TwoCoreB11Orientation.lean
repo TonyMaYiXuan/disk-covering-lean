@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.InnerFanFiniteBridge
 
 /-! The original B11 boundary edges see the five inner sites in one cyclic order. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 private theorem b11_next_eq_rotate {n : ℕ} (i : Fin n) :
     next i = finRotate n i := Fin.ext (finRotate_val i).symm
@@ -200,4 +201,4 @@ theorem TwoCoreSupportedCycle.B11_ordered_word {ρ : ℝ} {s : TwoCoreInput ρ}
     rw [hj] at h₁
     exact (htrans _ k h₀ h₁).trans hj.symm
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

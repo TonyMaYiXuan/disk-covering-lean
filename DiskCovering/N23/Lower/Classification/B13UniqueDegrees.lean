@@ -10,7 +10,8 @@ ledger.  No chosen abstract graph, ear decomposition, or degree
 assumption is inserted.  The only possible sequence has one five and
 nine sixes.  The single-deep nine-rim branch is also assembled here from
 its distinct-support and repeated-support proofs. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (b13_eight_low_degree_excludes b13_nine_repeated_excludes)
 
 open scoped BigOperators Classical
 noncomputable section
@@ -24,7 +25,7 @@ theorem b13_nine_excludes (hB : D.B = 13) (hs : D.centralShell.card = 9) :
     · exact h.2
   by_cases hinj : Function.Injective D.supportOwner
   · exact EarStar.b13_single_deep_nine_distinct_false D hB hs hz hinj
-  · exact D.b13_nine_repeated_excludes hB hs hinj
+  · exact (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b13_nine_repeated_excludes D) hB hs hinj
 
 theorem b13_eight_two_counts (hB : D.B = 13) :
     D.m = 23 ∧ D.I = 10 ∧ D.centralShell.card = 8 ∧
@@ -39,7 +40,7 @@ theorem b13_eight_unique_five (hB : D.B = 13) (hs : D.centralShell.card = 8) :
       ∀ i ∈ D.interiorSites, i ≠ t → D.degree i = 6 := by
   have nofour (a : Fin D.m) (ha : a ∈ D.interiorSites) : D.degree a ≠ 4 := by
     intro hd
-    exact D.b13_eight_low_degree_excludes hB hs (Or.inl ⟨a,ha,hd⟩)
+    exact (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b13_eight_low_degree_excludes D) hB hs (Or.inl ⟨a,ha,hd⟩)
   obtain ⟨t,ht,htsmall⟩ := D.b13_small_degree hB (D.b13_no_outside hB)
   have ht5 : D.degree t = 5 := htsmall.resolve_left (nofour t ht)
   have other_lower (i : Fin D.m) (hi : i ∈ D.interiorSites) (hit : i ≠ t) :
@@ -49,7 +50,7 @@ theorem b13_eight_unique_five (hB : D.B = 13) (hs : D.centralShell.card = 8) :
     have h4 := nofour i hi
     have h5 : D.degree i ≠ 5 := by
       intro h5
-      exact D.b13_eight_low_degree_excludes hB hs
+      exact (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b13_eight_low_degree_excludes D) hB hs
         (Or.inr ⟨t,ht,i,hi,hit.symm,ht5,h5⟩)
     omega
   refine ⟨t,ht,ht5,?_⟩
@@ -87,4 +88,4 @@ theorem b13_unique_degree_sequence (hB : D.B = 13) :
   D.b13_eight_unique_five hB (D.b13_eight_two_counts hB).2.2.1
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -9,3 +9,8 @@ public import DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks.Tapes120
 public import DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks.Tapes144
 public import DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks.Tapes168
 public import DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks.Tapes192
+
+namespace DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks
+
+
+end DiskCovering.N26.Lower.B16.K9.Domain.EndBlocks

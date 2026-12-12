@@ -13,9 +13,9 @@ the checker bounds that error over the whole interval. This is also an
 upper bound on one actual normalized length expressed in its principal
 chord phase `asin (ℓ/2)/π`. -/
 
-namespace DiskCovering.ChordSinePlane
+namespace DiskCovering.N25.Lower.Energy.ChordSinePlane
 
-open DiskCovering.Interval SupportCapacity.TangentCertificate
+open Exact.Interval DiskCovering.Energy.SupportCapacity.TangentCertificate
 
 structure Certificate where
   anchor : ℚ
@@ -26,7 +26,7 @@ structure Certificate where
   deriving Repr, DecidableEq
 
 def derivativeBox (c : Certificate) : Bounds :=
-  scaleBounds (mulBounds ChordPhaseCertificate.piBounds c.cosAnchor) 2
+  scaleBounds (mulBounds DiskCovering.Energy.Analytic.ChordPhaseCertificate.piBounds c.cosAnchor) 2
 
 def errorBox (c : Certificate) : Bounds :=
   mulBounds (subBounds (derivativeBox c) (pointBounds c.slope))
@@ -56,7 +56,7 @@ noncomputable section
 theorem derivative_contains {c : Certificate} (h : check c=true) :
     Contains (derivativeBox c) (2*Real.pi*Real.cos (Real.pi*(c.anchor:ℝ))) := by
   have hc := checkCosPi_sound (check_parts h).2.2
-  have hh := mulBounds_contains ChordPhaseCertificate.piBounds_contains hc
+  have hh := mulBounds_contains DiskCovering.Energy.Analytic.ChordPhaseCertificate.piBounds_contains hc
   simpa [derivativeBox,mul_comm,mul_assoc,mul_left_comm] using
     scaleBounds_contains hh (2:ℚ)
 
@@ -72,7 +72,7 @@ theorem sound {c : Certificate} (h : check c=true) {u : ℝ}
     constructor <;> nlinarith [Real.pi_pos]
   have hu' : Real.pi*u∈Set.Icc (0:ℝ) Real.pi := by
     constructor <;> nlinarith [Real.pi_pos,hu.1,hu.2]
-  have ht := FiniteWheelArea.sin_le_tangent hx hu'
+  have ht := Geometry.Wheel.FiniteWheelArea.sin_le_tangent hx hu'
   have hs := checkSinPi_sound hsin
   have hd := subBounds_contains (derivative_contains h) (pointBounds_contains c.slope)
   have hdiff : Contains ⟨-c.anchor,1/2-c.anchor⟩ (u-(c.anchor:ℝ)) := by
@@ -85,7 +85,7 @@ theorem sound {c : Certificate} (h : check c=true) {u : ℝ}
   nlinarith [hs.2]
 
 theorem phase_mem {ℓ : ℝ} (hℓ : ℓ∈Set.Icc (0:ℝ) 2) :
-    ChordPhaseCertificate.value ℓ∈Set.Icc (0:ℝ) (1/2) := by
+    DiskCovering.Energy.Analytic.ChordPhaseCertificate.value ℓ∈Set.Icc (0:ℝ) (1/2) := by
   have hzero : 0≤Real.arcsin (ℓ/2) := by
     simpa only [Real.arcsin_zero] using
       Real.arcsin_le_arcsin (show 0≤ℓ/2 by linarith [hℓ.1])
@@ -95,20 +95,20 @@ theorem phase_mem {ℓ : ℝ} (hℓ : ℓ∈Set.Icc (0:ℝ) 2) :
       linarith [Real.arcsin_le_pi_div_two (ℓ/2)])
 
 theorem sine_phase {ℓ : ℝ} (hℓ : ℓ∈Set.Icc (0:ℝ) 2) :
-    2*Real.sin (Real.pi*ChordPhaseCertificate.value ℓ)=ℓ := by
-  have he : Real.pi*ChordPhaseCertificate.value ℓ=Real.arcsin (ℓ/2) := by
-    unfold ChordPhaseCertificate.value
+    2*Real.sin (Real.pi*DiskCovering.Energy.Analytic.ChordPhaseCertificate.value ℓ)=ℓ := by
+  have he : Real.pi*DiskCovering.Energy.Analytic.ChordPhaseCertificate.value ℓ=Real.arcsin (ℓ/2) := by
+    unfold DiskCovering.Energy.Analytic.ChordPhaseCertificate.value
     field_simp [Real.pi_ne_zero]
   rw [he,Real.sin_arcsin (by linarith [hℓ.1]) (by linarith [hℓ.2])]
   ring
 
 theorem length_sound {c : Certificate} (h : check c=true) {ℓ : ℝ}
     (hℓ : ℓ∈Set.Icc (0:ℝ) 2) :
-    ℓ-(c.slope:ℝ)*ChordPhaseCertificate.value ℓ≤(c.intercept:ℝ) := by
+    ℓ-(c.slope:ℝ)*DiskCovering.Energy.Analytic.ChordPhaseCertificate.value ℓ≤(c.intercept:ℝ) := by
   have hh := sound h (phase_mem hℓ)
   rw [sine_phase hℓ] at hh
   linarith
 
 
 end
-end DiskCovering.ChordSinePlane
+end DiskCovering.N25.Lower.Energy.ChordSinePlane

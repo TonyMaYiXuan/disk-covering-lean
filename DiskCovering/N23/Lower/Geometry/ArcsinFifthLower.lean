@@ -10,7 +10,7 @@ the true sine/cosine circle, not a finite trigonometric certificate.
 The supporting line of the same positive polynomial is retained for
 the radial norm price below.
 -/
-namespace DiskCovering.N23.Geometry.ArcsinFifthLower
+namespace DiskCovering.N23.Lower.Geometry.ArcsinFifthLower
 noncomputable section
 
 def poly (x : ℝ) : ℝ := x+x^3/6+3*x^5/40
@@ -103,4 +103,4 @@ theorem poly_tangent {x x₀ : ℝ} (hx : 0≤x) (h₀ : 0≤x₀) :
   linarith only [hid,hrest]
 
 end
-end DiskCovering.N23.Geometry.ArcsinFifthLower
+end DiskCovering.N23.Lower.Geometry.ArcsinFifthLower

@@ -5,9 +5,10 @@ public import DiskCovering.Geometry.Rod.ActualVoronoiRods
 
 @[expose] public section
 
-namespace DiskCovering.N25.Classification.B14Exclusion
+namespace DiskCovering.N25.Lower.Classification.B14Exclusion
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 
 /-- Signed prices within one original face may be combined because all its
 incident centers are at the same squared distance from that face's witness. -/
@@ -27,7 +28,7 @@ theorem face_price_bound {ρ : ℝ} (C : Prepared25 ρ) {k : ℕ}
     _ = (∑ a, price a) * sqDist f.witness (C.center (site 0)) := by rw [Finset.sum_mul]
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_left _ ht
-      exact f.witness_rod C.cover C.general_position.no_three (hf 0)
+      exact (Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) C.cover C.general_position.no_three (hf 0)
 
 /-- Eliminate the shared face witness in physical coordinates. Individual
 raw prices can have either sign. The denominator is the positive face total. -/
@@ -67,4 +68,4 @@ theorem switch_price_bound {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundary.co
   rw [he, ← add_mul]
   exact mul_le_mul_of_nonneg_left (cell_distance_le C.cover hi) ht
 
-end DiskCovering.N25.Classification.B14Exclusion
+end DiskCovering.N25.Lower.Classification.B14Exclusion

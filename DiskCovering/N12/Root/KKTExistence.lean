@@ -12,9 +12,10 @@ global covering theorem or the 37-degree polynomial. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
+open Exact.Root (exists_unique_zero_of_contraction preconditioned)
 
-open PolynomialBox
+open DiskCovering.N12.Root.PolynomialBox
 open scoped BigOperators Matrix NNReal
 
 noncomputable def kktApproxInverseReal : Matrix (Fin 14) (Fin 14) ℝ :=
@@ -49,9 +50,9 @@ theorem kktApproxInverseReal_isUnit : IsUnit kktApproxInverseReal := by
     calc
       _ ≤ ∑ _ : Fin 14, (1 : ℝ)/1000 := Finset.sum_le_sum (fun j _ => hentry i j)
       _ ≤ (1 : ℝ)/50 := by norm_num
-  exact HarmonicResponse.isUnit_of_inverse_residual
+  exact Exact.Matrix.HarmonicResponse.isUnit_of_inverse_residual
     kktApproxInverseReal kktDiagonalSlopesReal
-    (HarmonicResponse.rowNorm_le _ (by norm_num) hrow) (by norm_num)
+    (Exact.Matrix.HarmonicResponse.rowNorm_le _ (by norm_num) hrow) (by norm_num)
 
 noncomputable def kktPreconditioner : Params →ₗ[ℝ] Params where
   toFun := kktApproxInverseReal.mulVec
@@ -78,7 +79,7 @@ theorem kktMap_lipschitz {x y : Params} (hx : RootBox x) (hy : RootBox y) :
     ‖kktMap x-kktMap y‖ ≤ (1 : ℝ)/50*‖x-y‖ := by
   apply (pi_norm_le_iff_of_nonneg (mul_nonneg (by norm_num) (norm_nonneg _))).mpr
   intro i
-  have h := Expr.difference_bound (kktMapExpr i) kktBounds hx hy
+  have h := PolynomialBox.Expr.difference_bound (kktMapExpr i) kktBounds hx hy
     (by norm_num : (0 : ℚ) ≤ 1/1000) (kkt_slope_bound i)
   change |kktMap x i-kktMap y i| ≤ (1 : ℝ)/50*‖x-y‖
   change |kktMap x i-kktMap y i| ≤ (14 : ℝ)*((1/1000 : ℚ) : ℝ)*‖x-y‖ at h
@@ -92,9 +93,9 @@ theorem kktMap_center :
   have he : (0 : ℝ) ≤ (kktBoxRadius : ℝ)/100 := by norm_num [kktBoxRadius]
   apply (pi_norm_le_iff_of_nonneg he).mpr
   intro i
-  have hq : |(Expr.evalRat (kktMapExpr i) kktCenter : ℝ)-(kktCenter i : ℝ)| ≤
+  have hq : |(PolynomialBox.Expr.evalRat (kktMapExpr i) kktCenter : ℝ)-(kktCenter i : ℝ)| ≤
       (kktBoxRadius : ℝ)/100 := by exact_mod_cast kkt_center_bound i
-  rw [Expr.evalRat_cast] at hq
+  rw [PolynomialBox.Expr.evalRat_cast] at hq
   change |kktMap kktCenterReal i-kktCenterReal i| ≤ (kktBoxRadius : ℝ)/100
   exact hq
 
@@ -159,4 +160,4 @@ theorem kktRoot_unique {x : Params} (hx : RootBox x) (hk : KKT x) : x = kktRoot 
 theorem kktRoot_positive (i : Fin 14) : 0 < kktRoot i :=
   rootBox_positive kktRoot_in_box i
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

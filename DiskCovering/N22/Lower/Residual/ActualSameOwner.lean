@@ -4,10 +4,12 @@ public import DiskCovering.N22.Lower.Residual.ActualRadialLines
 
 @[expose] public section
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Residual.Classification
+open DiskCovering.N22.Lower.Classification (StrictVoronoiCover signedAngle)
+open DiskCovering.Geometry.Basic (cross length)
 
 open scoped BigOperators
-open Residual RectangleGate RadialBudgets
+open Compact.RectangleGate DiskCovering.N22.Lower.Residual.RadialBudgets
 noncomputable section
 
 theorem sum_oneIntercept {K : ℕ} (j : Fin K) (a b : ℝ) :
@@ -28,22 +30,24 @@ theorem sum_oneIntercept {K : ℕ} (j : Fin K) (a b : ℝ) :
   exact hsum.symm.trans (add_comm _ _)
 
 namespace StrictVoronoiCover.ActualAngularCycle
+open DiskCovering.N22.Lower.Classification.StrictVoronoiCover.ActualAngularCycle (K arcPartition edgeEnd edgeStart edge_in_owner_disk nextOwner next_previous origin_angular_lower_explicit outsideWitness outside_witness_avoids_origin outside_witness_rods previous previousOwner previous_ne_self same_double_fiber_marked same_double_marked_roles supportFiber supportOwnerPoint usedOwner)
+open DiskCovering.N22.Lower.Classification.StrictVoronoiCover (ActualAngularCycle I originSite owner_length_gt_two_U)
 
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
 def netWidth (j : Fin C.K) : ℝ :=
   ∑ i ∈ C.supportFiber j,signedAngle (C.edgeStart i) (C.edgeEnd i)/(2*Real.pi)
 
-theorem one_le_sum_netWidth : 1≤∑ j : Fin C.K,C.netWidth j := by
+theorem one_le_sum_netWidth : 1≤∑ j : Fin C.K,(netWidth C) j := by
   simp only [netWidth]
-  rw [C.sum_supportFibers,← Finset.sum_div]
+  rw [(sum_supportFibers C),← Finset.sum_div]
   apply (le_div_iff₀ (by positivity : 0<2*Real.pi)).2
   simpa [edgeStart,edgeEnd] using C.origin_angular_lower_explicit
 
 theorem edge_net_le_endpoints (i : Fin C.cycle.length) :
     signedAngle (C.edgeStart i) (C.edgeEnd i)/(2*Real.pi)≤
-      (C.endpointAngle (i,0)+C.endpointAngle (i,1))/2 := by
-  have h := NetAngleTransport.two_step_disk_div_pi
+      ((endpointAngle C) (i,0)+(endpointAngle C) (i,1))/2 := by
+  have h := DiskCovering.N22.Lower.Residual.NetAngleTransport.two_step_disk_div_pi
     (by norm_num [U] : (0 : ℝ)≤U) (C.outside_witness_avoids_origin i)
     (C.outside_witness_rods i).1 (C.outside_witness_rods i).2.1
     (C.outside_witness_rods i).2.1
@@ -53,31 +57,31 @@ theorem edge_net_le_endpoints (i : Fin C.cycle.length) :
       ring
     simp [signedAngle,hc]
   change (signedAngle (C.edgeStart i) (C.edgeEnd i)+signedAngle (C.edgeEnd i) (C.edgeEnd i))/
-      (2*Real.pi) ≤ (VectorAngle.angle (C.outsideWitness i) (C.edgeStart i)/Real.pi+
-        VectorAngle.angle (C.outsideWitness i) (C.edgeEnd i)/Real.pi)/2 at h
+      (2*Real.pi) ≤ (DiskCovering.Geometry.Basic.VectorAngle.angle (C.outsideWitness i) (C.edgeStart i)/Real.pi+
+        DiskCovering.Geometry.Basic.VectorAngle.angle (C.outsideWitness i) (C.edgeEnd i)/Real.pi)/2 at h
   rw [hz,add_zero] at h
   exact h
 
 theorem netWidth_le_marked_endpoints (o : Fin C.cycle.length)
     (ho : C.cycle.vertex o=D.originSite) (j : Fin C.K) :
-    C.netWidth j≤(C.ordinaryAngleSum o j+
-      (C.originEndpoints o j).card*RectangleGate.H (C.arcPartition.usedArc j))/2 := by
-  have hbound : C.netWidth j≤∑ i∈C.supportFiber j,
-      (C.markedEndpointBound o j (i,0)+C.markedEndpointBound o j (i,1))/2 := by
+    (netWidth C) j≤((ordinaryAngleSum C) o j+
+      ((originEndpoints C) o j).card*Compact.RectangleGate.H (C.arcPartition.usedArc j))/2 := by
+  have hbound : (netWidth C) j≤∑ i∈C.supportFiber j,
+      ((markedEndpointBound C) o j (i,0)+(markedEndpointBound C) o j (i,1))/2 := by
     apply Finset.sum_le_sum
     intro i hi
-    have h0 : (i,0)∈C.endpoints j := Finset.mem_product.mpr ⟨hi,Finset.mem_univ _⟩
-    have h1 : (i,1)∈C.endpoints j := Finset.mem_product.mpr ⟨hi,Finset.mem_univ _⟩
-    have hp (e : C.Endpoint) (he : e∈C.endpoints j) :
-        C.endpointAngle e≤C.markedEndpointBound o j e := by
-      by_cases h : C.endpointVertex e=o
-      · simpa [markedEndpointBound,h] using C.endpoint_origin_angle o ho j e he h
+    have h0 : (i,0)∈(endpoints C) j := Finset.mem_product.mpr ⟨hi,Finset.mem_univ _⟩
+    have h1 : (i,1)∈(endpoints C) j := Finset.mem_product.mpr ⟨hi,Finset.mem_univ _⟩
+    have hp (e : (Endpoint C)) (he : e∈(endpoints C) j) :
+        (endpointAngle C) e≤(markedEndpointBound C) o j e := by
+      by_cases h : (endpointVertex C) e=o
+      · simpa [markedEndpointBound,h] using (endpoint_origin_angle C) o ho j e he h
       · simp [markedEndpointBound,h]
-    have hh := C.edge_net_le_endpoints i
+    have hh := (edge_net_le_endpoints C) i
     have hh0 := hp (i,0) h0
     have hh1 := hp (i,1) h1
     linarith
-  rw [← Finset.sum_div,← C.sum_endpoints,C.markedEndpointBound_sum] at hbound
+  rw [← Finset.sum_div,← (sum_endpoints C),(markedEndpointBound_sum C)] at hbound
   exact hbound
 
 /-- The only N charge is the genuine net increment of the two consecutive
@@ -85,7 +89,7 @@ edges through the actual origin site.  Their intermediate angle cancels. -/
 theorem same_owner_net_le (o : Fin C.cycle.length) (j : Fin C.K)
     (hm : C.multiplicity j=2) (hj : C.usedOwner j=C.nextOwner o)
     (hsame : C.previousOwner o=C.nextOwner o) :
-    C.netWidth j≤C.ordinaryOwnerAngleSum o j/2 := by
+    (netWidth C) j≤(ordinaryOwnerAngleSum C) o j/2 := by
   let O := D.center (D.boundary.owner (C.usedOwner j))
   let p := C.edgeStart (C.previous o)
   let q := C.edgeStart o
@@ -101,19 +105,19 @@ theorem same_owner_net_le (o : Fin C.cycle.length) (j : Fin C.K)
   rw [hprev] at hp
   rw [hnext] at hs
   have hq : sqDist q O≤(2*U)^2 := hs.1
-  have h := NetAngleTransport.two_step_disk_div_pi
+  have h := DiskCovering.N22.Lower.Residual.NetAngleTransport.two_step_disk_div_pi
     (by norm_num [U] : (0 : ℝ)≤2*U) (D.owner_length_gt_two_U (C.usedOwner j)) hp.1 hq hs.2
-  have hnet : C.netWidth j=(signedAngle p q+signedAngle q s)/(2*Real.pi) := by
-    rw [netWidth,C.same_double_fiber_eq o j hm hj hsame]
+  have hnet : (netWidth C) j=(signedAngle p q+signedAngle q s)/(2*Real.pi) := by
+    rw [netWidth,(same_double_fiber_eq C) o j hm hj hsame]
     simp only [Finset.sum_insert,Finset.mem_singleton,C.previous_ne_self o,not_false_eq_true,
       Finset.sum_singleton]
     have he : C.edgeEnd (C.previous o)=q := by simp [edgeEnd,q,edgeStart,C.next_previous]
     rw [he]
     dsimp [p,q,s]
     ring
-  have hang : C.ordinaryOwnerAngleSum o j=
-      VectorAngle.angle O p/Real.pi+VectorAngle.angle O s/Real.pi := by
-    rw [ordinaryOwnerAngleSum,C.ordinaryEndpoints_same_double o j hm hj hsame]
+  have hang : (ordinaryOwnerAngleSum C) o j=
+      DiskCovering.Geometry.Basic.VectorAngle.angle O p/Real.pi+DiskCovering.Geometry.Basic.VectorAngle.angle O s/Real.pi := by
+    rw [ordinaryOwnerAngleSum,(ordinaryEndpoints_same_double C) o j hm hj hsame]
     simp [ownerEndpointAngle,endpointPoint,endpointVertex,p,s,O,edgeStart,edgeEnd]
   rw [hnet,hang]
   exact h
@@ -129,49 +133,49 @@ theorem same_radial_impossible (f : RadialFamily) (hf : f=.d2 ∨ f=.same)
   classical
   obtain ⟨j,hmj,hj,hT,hones⟩ := C.same_double_marked_roles hk o ho hsame
   have hl : C.usedOwner j=C.previousOwner o := hj.trans hsame.symm
-  have hline (i : Fin C.K) : C.netWidth i+f.price*C.arcPartition.usedArc i+
-      f.radialPrice*C.ownerResource f.paired o i≤
+  have hline (i : Fin C.K) : (netWidth C) i+f.price*C.arcPartition.usedArc i+
+      f.radialPrice*(ownerResource C) f.paired o i≤
       oneIntercept j f.lensIntercept f.ordinaryIntercept i := by
     by_cases hij : i=j
     · subst i
-      have hc := C.ordinaryEndpoints_card o j j j hl hj
+      have hc := (ordinaryEndpoints_card C) o j j j hl hj
       simp only [eq_self,ite_true,hmj] at hc
-      have hcard : (C.ordinaryEndpoints o j).card=2 := by omega
-      have hn := C.same_owner_net_le o j hmj hj hsame
-      have hp := C.lens_angles_priced f hf o j hcard (by
+      have hcard : ((ordinaryEndpoints C) o j).card=2 := by omega
+      have hn := (same_owner_net_le C) o j hmj hj hsame
+      have hp := (lens_angles_priced C) f hf o j hcard (by
         intro e he
         exact C.same_double_fiber_marked j hmj o ho hj hsame e.1
-          (C.endpoint_owner (Finset.mem_filter.mp he).1))
+          ((endpoint_owner C) (Finset.mem_filter.mp he).1))
       simp [oneIntercept]
       linarith
     · have hm := hones i hij
-      have hc := C.ordinaryEndpoints_card o j j i hl hj
+      have hc := (ordinaryEndpoints_card C) o j j i hl hj
       simp only [ite_eq_right hij,hm] at hc
-      have hcard : (C.ordinaryEndpoints o i).card=2 := by omega
-      have horigin : (C.originEndpoints o i).card=0 := by
-        simpa only [ite_eq_right hij,zero_add] using C.originEndpoints_card o j j i hl hj
-      have hn := C.netWidth_le_marked_endpoints o ho i
+      have hcard : ((ordinaryEndpoints C) o i).card=2 := by omega
+      have horigin : ((originEndpoints C) o i).card=0 := by
+        simpa only [ite_eq_right hij,zero_add] using (originEndpoints_card C) o j j i hl hj
+      have hn := (netWidth_le_marked_endpoints C) o ho i
       rw [horigin] at hn
       norm_num at hn
-      have hp := C.ordinary_angles_priced f o i hcard
+      have hp := (ordinary_angles_priced C) f o i hcard
       simp only [oneIntercept,ite_eq_right hij]
       linarith
   let available : ℝ := if f=.d2 then 21/10-(originPaired : ℝ) else 1-(originSmall : ℝ)
-  have hresource : available≤∑ j : Fin C.K,C.ownerResource f.paired o j := by
+  have hresource : available≤∑ j : Fin C.K,(ownerResource C) f.paired o j := by
     rcases hf with rfl | rfl
-    · exact C.paired_owner_resource hfull o
-    · exact C.small_owner_resource hfull o
-  apply exclude_radial_priced C.arcPartition C.netWidth
-    (C.ownerResource f.paired o) (oneIntercept j f.lensIntercept f.ordinaryIntercept)
+    · exact (paired_owner_resource C) hfull o
+    · exact (small_owner_resource C) hfull o
+  apply exclude_radial_priced C.arcPartition (netWidth C)
+    ((ownerResource C) f.paired o) (oneIntercept j f.lensIntercept f.ordinaryIntercept)
     f.price f.radialPrice available f.price_nonneg f.radialPrice_nonneg
-    hline C.one_le_sum_netWidth hresource
+    hline (one_le_sum_netWidth C) hresource
   rw [sum_oneIntercept]
   rcases hf with rfl | rfl <;>
-    norm_num [RadialFamily.price,RadialFamily.radialPrice,RadialFamily.lensIntercept,
-      RadialFamily.ordinaryIntercept] at hB hK ⊢ <;>
+    norm_num [DiskCovering.N22.Lower.Residual.Classification.RadialFamily.price,DiskCovering.N22.Lower.Residual.Classification.RadialFamily.radialPrice,DiskCovering.N22.Lower.Residual.Classification.RadialFamily.lensIntercept,
+      DiskCovering.N22.Lower.Residual.Classification.RadialFamily.ordinaryIntercept] at hB hK ⊢ <;>
     rw [hB,hK] <;>
     norm_num [available,arcCap,originPaired,originSmall]
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Residual.Classification

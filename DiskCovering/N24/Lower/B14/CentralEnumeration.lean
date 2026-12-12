@@ -5,9 +5,9 @@ meta import DiskCovering.N24.Lower.B14.CentralOrientation
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.CentralEnumeration
+namespace DiskCovering.N24.Lower.B14.CentralEnumeration
 
-open B13.CoreExtension CentralOrientation CentralIncidence InnerDispatch
+open B13.CoreExtension DiskCovering.N24.Lower.B14.CentralOrientation DiskCovering.N24.Lower.B14.CentralIncidence DiskCovering.N24.Lower.B14.InnerDispatch
 open scoped BigOperators
 
 def vertexCode (s : Finset V) : ℕ :=
@@ -32,7 +32,7 @@ def candidate (P : Family V) (x : ℕ) : Bool :=
   let a := ten (x/576-14)
   let b := ten ((x/24)%24-14)
   let c := ten (x%24-14)
-  decide (a≠b ∧ a≠c ∧ b≠c ∧ x=AnnularPacket.code (14+a.val) (14+b.val) (14+c.val)) &&
+  decide (a≠b ∧ a≠c ∧ b≠c ∧ x=DiskCovering.N24.Lower.B14.AnnularPacket.code (14+a.val) (14+b.val) (14+c.val)) &&
     P.checkAny (fun f => decide (f.image Prod.fst={a,b,c}))
 
 def lookup (k : ℕ) (P : Family V) :=
@@ -126,4 +126,4 @@ theorem all_physical {F : Family V} (H : Realization (List.finRange 10) F)
       obtain ⟨lt, get⟩ := Array.getElem?_eq_some_iff.mp eq
       exact ⟨⟨j,lt⟩, fun v hv => List.all_eq_true.mp ok v (get ▸ hv)⟩
 
-end DiskCovering.N24.B14.CentralEnumeration
+end DiskCovering.N24.Lower.B14.CentralEnumeration

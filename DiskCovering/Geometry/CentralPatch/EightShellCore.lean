@@ -12,11 +12,11 @@ exactly two faces off the rim. Those faces are the two sides of the edge
 between the original deep sites.
 -/
 
-namespace DiskCovering.EightShellCore
+namespace DiskCovering.Geometry.CentralPatch.EightShellCore
 
-open UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount
-open CentralPatchBoundary CentralPatchIncidence CentralRootBlock CentralBarrier
-open VoronoiFaceOrientation VoronoiCycleFilling VoronoiStarBudget
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralPatchIncidence DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier
+open UnitDiskVoronoi.VoronoiFaceOrientation UnitDiskVoronoi.VoronoiCycleFilling UnitDiskVoronoi.VoronoiStarBudget
 open scoped Classical
 noncomputable section
 
@@ -135,13 +135,13 @@ variable (ten : (originalBlock root).card = 10)
 
 include h hroot deep ten in
 private theorem central_card (h8 : D.size = 8) : (faces c (originalBlock root)).card = 10 := by
-  let e : ↑(faces c (originalBlock root)) ≃ CentralPatchEuler.PatchFace c (originalBlock root) :=
+  let e : ↑(faces c (originalBlock root)) ≃ DiskCovering.Geometry.CentralPatch.CentralPatchEuler.PatchFace c (originalBlock root) :=
     ⟨fun f => ⟨f.val, (Finset.mem_filter.mp f.property).2⟩,
       fun f => ⟨f.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, f.property⟩⟩,
       fun _ => rfl, fun _ => rfl⟩
   have he := Fintype.card_congr e
-  rw [Fintype.card_coe, CentralPatchEuler.face_card] at he
-  have hf := CentralPatchEuler.face_count h root hroot deep (by omega) D
+  rw [Fintype.card_coe, DiskCovering.Geometry.CentralPatch.CentralPatchEuler.face_card] at he
+  have hf := DiskCovering.Geometry.CentralPatch.CentralPatchEuler.face_count h root hroot deep (by omega) D
   omega
 
 theorem rimFaces_subset : rimFaces D ⊆ faces c (originalBlock root) := by
@@ -356,13 +356,13 @@ theorem switch_iff (h8 : D.size = 8) {a b : Fin n} (hab : a ≠ b)
 
 include h deep in
 private theorem degree_faces {a : Fin n} (ha : a ∈ deepSites c) :
-    (InteriorVoronoiDegree.neighbors c a).card =
+    (UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c a).card =
       ((faces c (originalBlock root)).filter fun f => a ∈ f.val).card := by
   have hi := Finset.mem_sdiff.mp ha
   let S := (faces c (originalBlock root)).filter fun f => a ∈ f.val
   let e : IncidentFace c a ≃ ↑S :=
     ⟨fun f => ⟨f.val,Finset.mem_filter.mpr
-      ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,CentralPatchLink.deep_face_subset
+      ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset
         h root (deep ha) hi.2 f.val f.property⟩,f.property⟩⟩,
       fun f => ⟨f.val,(Finset.mem_filter.mp f.property).2⟩,fun _ => rfl,fun _ => rfl⟩
   have he := Fintype.card_congr e
@@ -374,7 +374,7 @@ include h short hroot deep ten in
 /-- Each deep site has the two shared DDS faces and exactly those DSS
 faces whose original rim edge it supports. -/
 theorem degree_eq_rim_count (h8 : D.size = 8) {a : Fin n} (ha : a ∈ deepSites c) :
-    (InteriorVoronoiDegree.neighbors c a).card =
+    (UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c a).card =
       ((Finset.univ : Finset (Fin D.size)).filter fun i => a ∈ (D.insideFace i).val).card + 2 := by
   obtain ⟨_, hrest, _, hboth⟩ := central_partition D h short hroot deep ten h8
   let P := (faces c (originalBlock root)).filter fun f => a ∈ f.val
@@ -410,7 +410,7 @@ include h short hroot deep ten in
 /-- At degree six, the actual DSS faces of one deep site form one
 four-edge arc, followed by the four-edge arc of the other deep site. -/
 theorem six_rim_arc (h8 : D.size = 8) {a b : Fin n} (hab : a ≠ b)
-    (hd : deepSites c = {a, b}) (ha6 : (InteriorVoronoiDegree.neighbors c a).card = 6) :
+    (hd : deepSites c = {a, b}) (ha6 : (UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c a).card = 6) :
     ∃ start : Fin 8, ∀ k : Fin 8,
       a ∈ (D.insideFace (Fin.cast h8.symm (start + k))).val ↔ k.val < 4 := by
   let label := finCongr h8.symm
@@ -488,8 +488,8 @@ eight from the distinct original rim faces and four from the two sides
 of the common deep edge. -/
 theorem degree_sum (h8 : D.size = 8)
     {a b : Fin n} (hab : a ≠ b) (hd : deepSites c = {a,b}) :
-    (InteriorVoronoiDegree.neighbors c a).card +
-      (InteriorVoronoiDegree.neighbors c b).card = 12 := by
+    (UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c a).card +
+      (UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c b).card = 12 := by
   have ha : a ∈ deepSites c := by simp [hd]
   have hb : b ∈ deepSites c := by simp [hd]
   let I := Finset.univ.filter fun i => a ∈ (D.insideFace i).val
@@ -508,4 +508,4 @@ theorem degree_sum (h8 : D.size = 8)
 
 end Chordless
 end
-end DiskCovering.EightShellCore
+end DiskCovering.Geometry.CentralPatch.EightShellCore

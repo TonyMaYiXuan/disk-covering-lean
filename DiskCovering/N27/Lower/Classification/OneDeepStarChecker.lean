@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.OneDeepPriceData
-public import DiskCovering.Certificate.Interval.HarmonicCapTree
+public import DiskCovering.Geometry.Circle.HarmonicCapTree
 public import DiskCovering.N27.Lower.Classification.NativeKernelBridge
 
 @[expose] public section
@@ -10,9 +10,9 @@ public import DiskCovering.N27.Lower.Classification.NativeKernelBridge
 All four extremal branches in the squared deep radius are checked.  The
 shell radius remains one fixed real throughout every polynomial and
 derivative enclosure. -/
-namespace DiskCovering.N27.Classification.OneDeepStarChecker
-open _root_.DiskCovering.Interval IntervalPolynomial HarmonicCapTree HarmonicCapEnvelope
-open HarmonicCircleMass OneDeepPriceData
+namespace DiskCovering.N27.Lower.Classification.OneDeepStarChecker
+open DiskCovering.Exact.Interval DiskCovering.Exact.Interval.IntervalPolynomial DiskCovering.Geometry.Circle.HarmonicCapTree DiskCovering.Geometry.Circle.HarmonicCapEnvelope
+open DiskCovering.Geometry.Circle.HarmonicCircleMass DiskCovering.N27.Lower.Classification.OneDeepPriceData
 
 def lowerCoefficients (r : Row) (t : Bounds) : Fin 4 → Bounds :=
   ![scaleBounds t r.linear,
@@ -144,7 +144,7 @@ theorem Certificate.sound {r : Row} {c : Certificate}
   have ht0Q : 0 ≤ c.shell.lo := (hl.trans hlh).trans hh.le
   have hv0 := hlR.trans hv.1
   by_cases hs2 : 2 ≤ s
-  · simpa only [HarmonicCircleMass.capMass_zero hs2] using hbR
+  · simpa only [DiskCovering.Geometry.Circle.HarmonicCircleMass.capMass_zero hs2] using hbR
   have hsle : s ≤ 2 := (lt_of_not_ge hs2).le
   have hnear : ¬ 2 + r.high ≤ c.shell.lo := by
     intro hfar
@@ -214,11 +214,11 @@ theorem Certificate.sound {r : Row} {c : Certificate}
     | none => false
     | some tree =>
         let a := branchCoefficients r c.shell i
-        NativeKernel.capTreeCheck
-          (NativeKernelBridge.toRB (a 0)) (NativeKernelBridge.toRB (a 1))
-          (NativeKernelBridge.toRB (a 2)) (NativeKernelBridge.toRB (a 3))
-          (NativeKernelBridge.toRB (branchInverse r c.shell i))
-          (NativeKernelBridge.toRB box) c.bound (NativeKernelBridge.compileCapTree tree)
+        DiskCovering.N27.Lower.NativeKernel.capTreeCheck
+          (DiskCovering.N27.Lower.Classification.NativeKernelBridge.toRB (a 0)) (DiskCovering.N27.Lower.Classification.NativeKernelBridge.toRB (a 1))
+          (DiskCovering.N27.Lower.Classification.NativeKernelBridge.toRB (a 2)) (DiskCovering.N27.Lower.Classification.NativeKernelBridge.toRB (a 3))
+          (DiskCovering.N27.Lower.Classification.NativeKernelBridge.toRB (branchInverse r c.shell i))
+          (DiskCovering.N27.Lower.Classification.NativeKernelBridge.toRB box) c.bound (DiskCovering.N27.Lower.Classification.NativeKernelBridge.compileCapTree tree)
 
 theorem branchCheckFast_eq (r : Row) (c : Certificate) (i : Fin 4) :
     branchCheckFast r c i = branchCheck r c i := by
@@ -228,10 +228,10 @@ theorem branchCheckFast_eq (r : Row) (c : Certificate) (i : Fin 4) :
   · rfl
   · cases c.branches i with
     | none => rfl
-    | some tree => exact NativeKernelBridge.capTreeCheck_eq _ _ _ _ tree
+    | some tree => exact DiskCovering.N27.Lower.Classification.NativeKernelBridge.capTreeCheck_eq _ _ _ _ tree
 
 @[csimp] theorem branchCheck_csimp : @branchCheck = @branchCheckFast := by
   funext r c i
   exact (branchCheckFast_eq r c i).symm
 
-end DiskCovering.N27.Classification.OneDeepStarChecker
+end DiskCovering.N27.Lower.Classification.OneDeepStarChecker

@@ -11,9 +11,9 @@ one additional, nonzero H-H transition. The count below retains that
 possibility. Only the two original same-owner transitions are erased.
 No contracted polygon or enumeration of cyclic words is used.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi VoronoiAnnulusLink FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -271,4 +271,4 @@ theorem mixedCarrier_two_zero_census (hq : D.outsideCentral.card=0)
   · exact ⟨hzero,by omega,by omega⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

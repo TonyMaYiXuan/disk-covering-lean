@@ -17,9 +17,9 @@ actual Voronoi wheel remains a separate geometric task.
 Dependency: WheelScalarAlgebra.lean from this same proposal bundle.
 -/
 
-namespace DiskCovering.WheelAreaCalculus
+namespace DiskCovering.Geometry.Wheel.WheelAreaCalculus
 
-open WheelScalarAlgebra
+open DiskCovering.Geometry.Wheel.WheelScalarAlgebra
 noncomputable section
 
 /-- Area of the curved sector with its apex at a small-disk center. -/
@@ -169,4 +169,4 @@ theorem curvedSector_concaveOn {r : ℝ}
   exact sectorSecondFormula_nonpos hr0 hrhalf ha'.1.le ha'.2.le
 
 end
-end DiskCovering.WheelAreaCalculus
+end DiskCovering.Geometry.Wheel.WheelAreaCalculus

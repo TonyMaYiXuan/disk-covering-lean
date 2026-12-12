@@ -15,9 +15,9 @@ components after deletion of its endpoints, and can be recovered without
 remembering the original vertex partition.
 -/
 
-namespace DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 
-open DiskCovering.FiniteGraphDeletion
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 open scoped Classical
 
 noncomputable section
@@ -182,4 +182,4 @@ theorem punctured_left_component (s : F → Finset V) (t : G → Finset V) (a b 
 
 
 end
-end DiskCovering.FiniteComplexGlue
+end DiskCovering.N12.Lower.Geometry.FiniteComplexGlue

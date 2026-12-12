@@ -10,9 +10,10 @@ all eighteen sites. The two parts are complementary subsets of the SAME
 prepared cover. No site is padded, duplicated, or manufactured.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 noncomputable section
 
 variable {R : ℝ} {P : StrictInput R}
@@ -23,7 +24,7 @@ variable (L : RawInnerLabeling P)
 
 theorem label_count : L.branch.B+(L.branch.k+L.branch.deep)=18 := by
   have hb := L.branch_mem
-  simp only [Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
+  simp only [DiskCovering.N18.Lower.Classification.Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
   rcases hb with h | h | h | h | h <;> rw [h] <;> decide
 
 theorem boundary_le_eighteen : L.branch.B≤18 := by
@@ -64,7 +65,7 @@ theorem siteLabelValue_surjective (O : Fin L.branch.B ≃ Fin P.boundary.count) 
     refine ⟨⟨i.val,lt_of_lt_of_le i.isLt L.boundary_le_eighteen⟩,?_⟩
     rw [L.siteLabelValue_owner]
     simpa only [i,Equiv.apply_symm_apply] using hj
-  · have hi : v∈P.innerSites := by simp [StrictInput.innerSites,hv]
+  · have hi : v∈P.innerSites := by simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,hv]
     let i := L.innerLabel.symm ⟨v,hi⟩
     refine ⟨⟨L.branch.B+i.val,by have := L.label_count; have := i.isLt; omega⟩,?_⟩
     rw [L.siteLabelValue_inner]
@@ -99,4 +100,4 @@ end RawInnerLabeling
 
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

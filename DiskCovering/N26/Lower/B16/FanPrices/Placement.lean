@@ -4,9 +4,12 @@ public import DiskCovering.N26.Lower.B16.FanPrices.Original
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16FanPrices
-open FanTopology Candidate Classification Classification.ActualCentral UnitDiskVoronoi
-open B16Ring B16Caps.Fans CentralRootBlock TwoLayerBoundaryCount FiniteDirectedCycles
+namespace DiskCovering.N26.Lower.B16.FanPrices.Residual.B16FanPrices
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Residual.FanTopology DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi
+open Ring.Residual.B16Ring B16Caps.Fans Caps.Residual.B16Caps.Fans DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 
 def renameAt (k shell owner x : Nat) :=
   if x<16 then (x+owner)%16 else if x<16+k then 16+(x-16+shell)%k else x
@@ -14,7 +17,7 @@ def renameAt (k shell owner x : Nat) :=
 def relabel (f : Nat → Nat) (q : Face) : Face := ⟨f q.a,f q.b,f q.c⟩
 
 def placed (w : List Nat) (shell : Nat) (fs : Faces) :=
-  fs.map (relabel (renameAt w.length shell (B15Macro.advanceBefore w shell)))
+  fs.map (relabel (renameAt w.length shell (B15.Macro.Residual.B15Macro.advanceBefore w shell)))
 
 def atlas := catalog.toArray
 
@@ -65,4 +68,4 @@ theorem absentAt (ten : (originalBlock A.root).card=10) (size : A.rim.size=8 ∨
     exact paid (List.mem_of_getElem? (by simpa only [atlas,List.getElem?_toArray] using q)) original hm hb cap
 
 end
-end DiskCovering.N26.Residual.B16FanPrices
+end DiskCovering.N26.Lower.B16.FanPrices.Residual.B16FanPrices

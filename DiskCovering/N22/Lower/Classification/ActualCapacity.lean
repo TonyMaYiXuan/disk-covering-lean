@@ -24,10 +24,11 @@ before the scalar census; it does not replace the actual owner arcs.
 
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (blend length length_le_of_sq_le length_vsub_triangle sqNorm vsmul vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
@@ -46,9 +47,9 @@ private theorem sqDist_swap (p q : Point) : sqDist p q=sqDist q p := by
   ring
 
 theorem outside_witness_rods (i : Fin C.cycle.length) :
-    sqDist (C.edgeStart i) (C.outsideWitness i) ≤ Residual.U^2 ∧
-    sqDist (C.edgeEnd i) (C.outsideWitness i) ≤ Residual.U^2 ∧
-    sqDist (C.supportOwnerPoint i) (C.outsideWitness i) ≤ Residual.U^2 := by
+    sqDist (C.edgeStart i) (C.outsideWitness i) ≤ DiskCovering.N22.Lower.Residual.U^2 ∧
+    sqDist (C.edgeEnd i) (C.outsideWitness i) ≤ DiskCovering.N22.Lower.Residual.U^2 ∧
+    sqDist (C.supportOwnerPoint i) (C.outsideWitness i) ≤ DiskCovering.N22.Lower.Residual.U^2 := by
   have hleft : C.cycle.vertex i ∈ (C.support i).outside.val := by
     rw [(C.support i).outside_eq]
     simp
@@ -67,63 +68,63 @@ theorem outside_witness_rods (i : Fin C.cycle.length) :
       D.witness_rod_U (C.support i).outside howner⟩
 
 theorem outside_witness_length_lower (i : Fin C.cycle.length) :
-    Residual.U * (Residual.ownerDistance (D.arc (C.support i).owner)-1) ≤
+    DiskCovering.N22.Lower.Residual.U * (DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1) ≤
       length (C.outsideWitness i) := by
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hdist : length (vsub (C.supportOwnerPoint i) (C.outsideWitness i)) ≤
-      Residual.U := length_le_of_sq_le hu.le (C.outside_witness_rods i).2.2
+      DiskCovering.N22.Lower.Residual.U := length_le_of_sq_le hu.le (C.outside_witness_rods i).2.2
   have ht := length_vsub_triangle (C.supportOwnerPoint i) (C.outsideWitness i) (0,0)
   simp only [vsub, sub_zero] at ht
   change length (C.supportOwnerPoint i) ≤
     length (vsub (C.supportOwnerPoint i) (C.outsideWitness i)) +
       length (C.outsideWitness i) at ht
   have ho := D.ownerDistance_mul_le_length (C.support i).owner
-  change Residual.U * Residual.ownerDistance (D.arc (C.support i).owner) ≤
+  change DiskCovering.N22.Lower.Residual.U * DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) ≤
     length (C.supportOwnerPoint i) at ho
   linarith
 
 theorem outside_witness_avoids_origin (i : Fin C.cycle.length) :
-    Residual.U < length (C.outsideWitness i) := by
+    DiskCovering.N22.Lower.Residual.U < length (C.outsideWitness i) := by
   have ht := D.ownerDistance_ge_five_halves (C.support i).owner
   have hl := C.outside_witness_length_lower i
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hm := mul_le_mul_of_nonneg_left ht hu.le
   nlinarith
 
 theorem single_width_le_capacity (i : Fin C.cycle.length) :
-    DiskRayCone.width (C.outsideWitness i) Residual.U ≤
-      Residual.capacity .single (D.arc (C.support i).owner) := by
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+    Geometry.CentralPatch.DiskRayCone.width (C.outsideWitness i) DiskCovering.N22.Lower.Residual.U ≤
+      DiskCovering.N22.Lower.Residual.capacity .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) := by
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have ht := D.ownerDistance_ge_five_halves (C.support i).owner
-  have hT : 0<Residual.ownerDistance (D.arc (C.support i).owner)-1 := by linarith
+  have hT : 0<DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1 := by linarith
   have hl := C.outside_witness_length_lower i
-  have h := DiskRayCone.aperture_antitone_distance hu.le (mul_pos hu hT) hl
-  have hratio : Residual.U /
-      (Residual.U*(Residual.ownerDistance (D.arc (C.support i).owner)-1)) =
-      1/(Residual.ownerDistance (D.arc (C.support i).owner)-1) := by
+  have h := Geometry.CentralPatch.DiskRayCone.aperture_antitone_distance hu.le (mul_pos hu hT) hl
+  have hratio : DiskCovering.N22.Lower.Residual.U /
+      (DiskCovering.N22.Lower.Residual.U*(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1)) =
+      1/(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1) := by
     field_simp [hu.ne', hT.ne']
-  simpa only [DiskRayCone.width, DiskRayCone.aperture, Residual.capacity, hratio] using h
+  simpa only [Geometry.CentralPatch.DiskRayCone.width, Geometry.CentralPatch.DiskRayCone.aperture, DiskCovering.N22.Lower.Residual.capacity, hratio] using h
 
 theorem repeated_width_le_capacity (_C : D.ActualAngularCycle) (o : Fin D.B) :
-    DiskRayCone.width (D.center (D.boundary.owner o)) (2*Residual.U) ≤
-      Residual.capacity .repeated (D.arc o) := by
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+    Geometry.CentralPatch.DiskRayCone.width (D.center (D.boundary.owner o)) (2*DiskCovering.N22.Lower.Residual.U) ≤
+      DiskCovering.N22.Lower.Residual.capacity .repeated ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have ht := D.ownerDistance_ge_five_halves o
-  have hT : 0<Residual.ownerDistance (D.arc o) := by linarith
-  have h := DiskRayCone.aperture_antitone_distance (by positivity : 0≤2*Residual.U)
+  have hT : 0<DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by linarith
+  have h := Geometry.CentralPatch.DiskRayCone.aperture_antitone_distance (by positivity : 0≤2*DiskCovering.N22.Lower.Residual.U)
     (mul_pos hu hT) (D.ownerDistance_mul_le_length o)
-  have hratio : (2*Residual.U)/(Residual.U*Residual.ownerDistance (D.arc o)) =
-      2/Residual.ownerDistance (D.arc o) := by
+  have hratio : (2*DiskCovering.N22.Lower.Residual.U)/(DiskCovering.N22.Lower.Residual.U*DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)) =
+      2/DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     field_simp [hu.ne', hT.ne']
-  simpa only [DiskRayCone.width, DiskRayCone.aperture, Residual.capacity, hratio] using h
+  simpa only [Geometry.CentralPatch.DiskRayCone.width, Geometry.CentralPatch.DiskRayCone.aperture, DiskCovering.N22.Lower.Residual.capacity, hratio] using h
 
 theorem edge_in_owner_disk (i : Fin C.cycle.length) :
-    sqDist (C.edgeStart i) (C.supportOwnerPoint i) ≤ (2*Residual.U)^2 ∧
-    sqDist (C.edgeEnd i) (C.supportOwnerPoint i) ≤ (2*Residual.U)^2 := by
+    sqDist (C.edgeStart i) (C.supportOwnerPoint i) ≤ (2*DiskCovering.N22.Lower.Residual.U)^2 ∧
+    sqDist (C.edgeEnd i) (C.supportOwnerPoint i) ≤ (2*DiskCovering.N22.Lower.Residual.U)^2 := by
   have h := C.outside_witness_rods i
   constructor
-  · nlinarith [TwoDiskFiveCycle.same_disk_sqDist_le h.1 h.2.2]
-  · nlinarith [TwoDiskFiveCycle.same_disk_sqDist_le h.2.1 h.2.2]
+  · nlinarith [Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le h.1 h.2.2]
+  · nlinarith [Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le h.2.1 h.2.2]
 
 /-- The analytic transport is independent of the eventual finite census.
 Every premise names actual selected edges and their actual support owners.
@@ -139,15 +140,15 @@ theorem grouped_capacity_of_ray_cover
     (hcover : ∀ u : Point, sqNorm u=1 → ∃ i∈S, ∃ t scale : ℝ,
       0≤t ∧ t≤1 ∧ 0<scale ∧ blend t (C.edgeStart i) (C.edgeEnd i)=vsmul scale u) :
     1 ≤ ∑ j : Fin K,
-      Residual.capacity (Residual.ScalarReduction.groupKind (multiplicity j))
-        (D.arc (owner j)) := by
+      DiskCovering.N22.Lower.Residual.capacity (Residual.ScalarReduction.groupKind (multiplicity j))
+        ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner j)) := by
   classical
   let diskCenter : Fin K → Point := fun j =>
     if multiplicity j=1 then C.outsideWitness (representative j)
     else D.center (D.boundary.owner (owner j))
   let diskRadius : Fin K → ℝ := fun j =>
-    if multiplicity j=1 then Residual.U else 2*Residual.U
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+    if multiplicity j=1 then DiskCovering.N22.Lower.Residual.U else 2*DiskCovering.N22.Lower.Residual.U
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hR (j : Fin K) : 0≤diskRadius j := by
     dsimp [diskRadius]
     split_ifs <;> positivity
@@ -157,16 +158,16 @@ theorem grouped_capacity_of_ray_cover
         C.outside_witness_avoids_origin (representative j)
     · simpa only [diskRadius, diskCenter, ite_eq_right hj] using
         D.owner_length_gt_two_U (owner j)
-  have hwidth (j : Fin K) : DiskRayCone.width (diskCenter j) (diskRadius j) ≤
-      Residual.capacity (Residual.ScalarReduction.groupKind (multiplicity j))
-        (D.arc (owner j)) := by
+  have hwidth (j : Fin K) : Geometry.CentralPatch.DiskRayCone.width (diskCenter j) (diskRadius j) ≤
+      DiskCovering.N22.Lower.Residual.capacity (Residual.ScalarReduction.groupKind (multiplicity j))
+        ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner j)) := by
     by_cases hj : multiplicity j=1
     · simpa only [diskRadius, diskCenter, Residual.ScalarReduction.groupKind,
         ite_eq_left hj, hrepresentative j] using C.single_width_le_capacity (representative j)
     · simpa only [diskRadius, diskCenter, Residual.ScalarReduction.groupKind,
         ite_eq_right hj] using C.repeated_width_le_capacity (owner j)
-  have hsum : 1 ≤ ∑ j : Fin K, DiskRayCone.width (diskCenter j) (diskRadius j) := by
-    apply DiskRayCone.one_le_sum_widths diskCenter diskRadius hR havoid
+  have hsum : 1 ≤ ∑ j : Fin K, Geometry.CentralPatch.DiskRayCone.width (diskCenter j) (diskRadius j) := by
+    apply Geometry.CentralPatch.DiskRayCone.one_le_sum_widths diskCenter diskRadius hR havoid
     intro a _ha
     obtain ⟨i,hi,t,scale,ht0,ht1,hscale,hpoint⟩ :=
       hcover (boundaryPoint a) (boundaryPoint_sqNorm a)
@@ -177,13 +178,13 @@ theorem grouped_capacity_of_ray_cover
     · have hij := hsingle j hm i hi hj.symm
       have hrods := C.outside_witness_rods (representative j)
       simpa only [diskCenter, diskRadius, ite_eq_left hm, hij] using
-        DiskRayCone.blend_in_disk ht0 ht1 hrods.1 hrods.2.1
+        Geometry.CentralPatch.DiskRayCone.blend_in_disk ht0 ht1 hrods.1 hrods.2.1
     · have hrods := C.edge_in_owner_disk i
       have hp : C.supportOwnerPoint i=D.center (D.boundary.owner (owner j)) := by
         unfold supportOwnerPoint
         rw [hj]
       simpa only [diskCenter, diskRadius, ite_eq_right hm, hp] using
-        DiskRayCone.blend_in_disk ht0 ht1 hrods.1 hrods.2
+        Geometry.CentralPatch.DiskRayCone.blend_in_disk ht0 ht1 hrods.1 hrods.2
   exact hsum.trans (Finset.sum_le_sum (fun j _ => hwidth j))
 
 def representativeEdge (j : Fin C.K) : Fin C.cycle.length :=
@@ -207,7 +208,7 @@ theorem edge_eq_representative_of_single {j : Fin C.K}
 same actual support multiplicities used by the scalar classification. -/
 theorem actual_capacity :
     1 ≤ ∑ j : Fin C.K,
-      Residual.capacity (Residual.ScalarReduction.groupKind (C.multiplicity j))
+      DiskCovering.N22.Lower.Residual.capacity (Residual.ScalarReduction.groupKind (C.multiplicity j))
         (C.arcPartition.usedArc j) := by
   apply C.grouped_capacity_of_ray_cover Finset.univ C.usedOwner C.multiplicity
     C.representativeEdge C.representativeEdge_owner
@@ -228,4 +229,4 @@ theorem actual_scalar_census :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

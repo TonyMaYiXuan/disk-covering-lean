@@ -17,10 +17,11 @@ physical footprints give the parameter bounds, and the complete actual
 face partition gives the literal all-face table identity.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -36,42 +37,42 @@ def ownerOrder : Fin L.branch.B ≃ Fin P.boundary.count :=
 def siteLabels : Fin 18 ≃ Vertex P := L.siteLabel (A.ownerOrder P)
 
 theorem all_caps : ∀ fan∈A.fans P, ∀ c∈fan,
-    Census.CapDissection (L.branch.B-11) c := by
+    DiskCovering.N18.Lower.Classification.Census.CapDissection (L.branch.B-11) c := by
   intro fan hfan
   obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hfan
   simpa only [L.boundary_count] using A.fan_caps P i
 
-theorem all_fan_bounds : ∀ fan∈A.fans P, Census.fanWeight fan≤L.branch.B-9 := by
+theorem all_fan_bounds : ∀ fan∈A.fans P, DiskCovering.N18.Lower.Classification.Census.fanWeight fan≤L.branch.B-9 := by
   intro fan hfan
   obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hfan
   simpa only [L.boundary_count] using A.fan_bound P i
 
-theorem total_branch : Census.totalWeight (A.fans P)=L.branch.B :=
+theorem total_branch : DiskCovering.N18.Lower.Classification.Census.totalWeight (A.fans P)=L.branch.B :=
   (A.total P).trans L.boundary_count
 
-theorem guards : Census.minimumGuards L.branch≤Census.guardCount (A.fans P) := by
+theorem guards : DiskCovering.N18.Lower.Classification.Census.minimumGuards L.branch≤DiskCovering.N18.Lower.Classification.Census.guardCount (A.fans P) := by
   apply L.placed_guard_count P (A.fans P) (A.fans_length P) (A.total_branch P)
     (A.start P) (A.reversed P)
   intro i
   have h := A.owner_position P i (⟨0,by omega⟩ :
     Fin (((actualMixedFan P L i).bbi P).length+1))
-  simpa only [Fin.val_zero,Census.capPrefix_zero,Nat.add_zero] using h
+  simpa only [Fin.val_zero,DiskCovering.N18.Lower.Classification.Census.capPrefix_zero,Nat.add_zero] using h
 
 theorem fan_run_lengths (i : Fin L.branch.k) :
     ((A.fans P).getD i.val []).length=((actualMixedFan P L i).bbi P).length := by
   rw [A.fans_getD P,A.fan_length P]
 
-theorem all_positive (hp : Census.positiveBranch L.branch=true) :
+theorem all_positive (hp : DiskCovering.N18.Lower.Classification.Census.positiveBranch L.branch=true) :
     ∀ fan∈A.fans P, fan≠[] :=
   L.placed_positive P (A.fans P) (A.fans_length P) (A.fan_run_lengths P) hp
 
-theorem degree : Census.degreeCheck ⟨L.branch,L.core P⟩ (A.fans P)=true :=
+theorem degree : DiskCovering.N18.Lower.Classification.Census.degreeCheck ⟨L.branch,L.core P⟩ (A.fans P)=true :=
   L.fan_degree_check P (A.fans P) (A.fan_run_lengths P)
 
 theorem physical_fan_table (i : Fin L.branch.k) :
     (physicalFanFaces P L i).image
       (fun f => f.image (fun v => ((A.siteLabels P).symm v).val))=
-      Census.tableSets (Census.fanAttachment L.branch.B L.branch.k i.val
+      DiskCovering.N18.Lower.Classification.Census.tableSets (DiskCovering.N18.Lower.Classification.Census.fanAttachment L.branch.B L.branch.k i.val
         (Census.CapFanGuardCount.fanPrefix (A.fans P) i.val)
         ((A.fans P).getD i.val [])) := by
   rw [A.fans_getD P]
@@ -83,7 +84,7 @@ theorem physical_fan_table (i : Fin L.branch.k) :
     simpa only [ActualCapPlacement.decoration,Nat.add_assoc] using A.cap_first P i j
 
 theorem full_faces :
-    Census.finiteFaceTable (actualFaceSets P (A.siteLabels P))=
+    DiskCovering.N18.Lower.Classification.Census.finiteFaceTable (actualFaceSets P (A.siteLabels P))=
       rawModelFaces L.branch.B L.branch.k (L.core P) (A.fans P) :=
   L.literal_full_face_table P (A.ownerOrder P) (A.fans P)
     (A.all_caps P) (A.fans_length P) (A.total_branch P) (A.physical_fan_table P)
@@ -118,4 +119,4 @@ theorem actual_raw_cap_fan_labeling (L : RawInnerLabeling P) :
 
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

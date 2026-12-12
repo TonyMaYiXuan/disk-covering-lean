@@ -6,14 +6,14 @@ public import DiskCovering.N25.Lower.Classification.Preparation
 
 @[expose] public section
 
-namespace DiskCovering.N25.Classification.Prepared25
+namespace DiskCovering.N25.Lower.Classification.Prepared25
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 theorem boundary_next_eq_rotate {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundary.count) :
     C.boundary.next i = finRotate C.boundary.count i := by
   apply Fin.ext
-  exact (FiniteDirectedCycles.finRotate_val i).symm
+  exact (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
 
 /-- Consecutive owners share the switch of the original responsibility cycle. -/
 theorem boundary_step_adjacent {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundary.count) :
@@ -21,4 +21,4 @@ theorem boundary_step_adjacent {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.boundar
   ⟨C.boundary.neighbor_labels_ne ((by decide : 2 ≤ 14).trans C.boundary_lower) i,
     C.boundary.switch i, (C.boundary.switch_cells i).1, (C.boundary.switch_cells i).2⟩
 
-end DiskCovering.N25.Classification.Prepared25
+end DiskCovering.N25.Lower.Classification.Prepared25

@@ -5,49 +5,8 @@ meta import Mathlib.Data.Nat.Dist
 
 public import DiskCovering.N22.Lower.Candidate.JointIntervals
 public import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Energy.Graph.GramDomination
-meta import DiskCovering.Energy.Graph.GraphEnergy
-meta import DiskCovering.Energy.Graph.GraphSchurElimination
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Rod.MeshCertificate
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.RegularWheelUpper
-meta import DiskCovering.N22.Configuration
-meta import DiskCovering.N22.Lower.Candidate.BivariatePolynomial
-meta import DiskCovering.N22.Lower.Candidate.JointAlgebra
-meta import DiskCovering.N22.Lower.Candidate.JointForceCertificate
-meta import DiskCovering.N22.Lower.Candidate.JointGram
 meta import DiskCovering.N22.Lower.Candidate.JointIntervals
-meta import DiskCovering.N22.Lower.Candidate.JointNetwork
-meta import DiskCovering.N22.Lower.Candidate.JointSchur
-meta import DiskCovering.N22.Lower.Candidate.JointStress
-meta import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
-meta import DiskCovering.N22.Root.Radius
-meta import DiskCovering.N22.Upper.Collar
-meta import DiskCovering.N22.Upper.Coverage
-meta import DiskCovering.N22.Upper.Midpoint
+meta import DiskCovering.Exact.Interval.ScalarTrigInterval
 
 @[expose] public section
 
@@ -57,57 +16,59 @@ coefficients.  beta is the angle of the same polynomial anchor already used
 by the upper cover.  The finite checks use the shared rational Taylor kernel.
 -/
 
-namespace DiskCovering.N22.Candidate.Joint.Angles
+namespace DiskCovering.N22.Lower.Candidate.Joint.Angles
+open Root (anchors angleRotation cosHalf cosHalf_sq_gt cosine_bounds denominator halfAngle halfAngle_unit orbit radius_lt_one radius_pos radius_sq_mul_denominator sinHalf sinHalf_pos)
+open Geometry.Basic (Rotation sqNorm)
 open scoped BigOperators
-open DiskCovering.Interval
-open DiskCovering.Energy.CosineIntegralRemainder
+open Exact.Interval
+open DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
 
 def cosBounds (q : ℚ) : Bounds :=
-  ⟨(RationalTrig.cosTurnBounds (q/2)).1,(RationalTrig.cosTurnBounds (q/2)).2⟩
+  ⟨(Exact.Interval.RationalTrig.cosTurnBounds (q/2)).1,(Exact.Interval.RationalTrig.cosTurnBounds (q/2)).2⟩
 def sinBounds (q : ℚ) : Bounds :=
-  ⟨(RationalTrig.sinTurnBounds (q/2)).1,(RationalTrig.sinTurnBounds (q/2)).2⟩
+  ⟨(Exact.Interval.RationalTrig.sinTurnBounds (q/2)).1,(Exact.Interval.RationalTrig.sinTurnBounds (q/2)).2⟩
 
 theorem cosBounds_contains (q : ℚ) (hq : 0≤q ∧ q≤1) :
     Contains (cosBounds q) (Real.cos (Real.pi*(q:ℝ))) := by
-  have h := RationalTrig.cosTurn_enclosed (q/2) (by constructor <;> linarith [hq.1,hq.2])
+  have h := Exact.Interval.RationalTrig.cosTurn_enclosed (q/2) (by constructor <;> linarith [hq.1,hq.2])
   have he : 2*Real.pi*((q/2:ℚ):ℝ)=Real.pi*(q:ℝ) := by push_cast; ring
   rw [he] at h
   exact h
 
 theorem sinBounds_contains (q : ℚ) (hq : 0≤q ∧ q≤1) :
     Contains (sinBounds q) (Real.sin (Real.pi*(q:ℝ))) := by
-  have h := RationalTrig.sinTurn_enclosed (q/2) (by constructor <;> linarith [hq.1,hq.2])
+  have h := Exact.Interval.RationalTrig.sinTurn_enclosed (q/2) (by constructor <;> linarith [hq.1,hq.2])
   have he : 2*Real.pi*((q/2:ℚ):ℝ)=Real.pi*(q:ℝ) := by push_cast; ring
   rw [he] at h
   exact h
 
 def denominatorBounds : Bounds := addBounds
-  (subBounds (mulBounds (pointBounds 32) (mulBounds Intervals.square Intervals.square))
-    (mulBounds (pointBounds 8) Intervals.square)) (pointBounds 1)
+  (subBounds (mulBounds (pointBounds 32) (mulBounds DiskCovering.N22.Lower.Candidate.Joint.Intervals.square DiskCovering.N22.Lower.Candidate.Joint.Intervals.square))
+    (mulBounds (pointBounds 8) DiskCovering.N22.Lower.Candidate.Joint.Intervals.square)) (pointBounds 1)
 
 def sqrtBounds : Bounds :=
   ⟨987161140799703251154511/250000000000000000000000,
     1974322281599406502377419/500000000000000000000000⟩
 
-def radiusBounds : Bounds := Intervals.inverse sqrtBounds
+def radiusBounds : Bounds := DiskCovering.N22.Lower.Candidate.Joint.Intervals.inverse sqrtBounds
 def anchorXBounds : Bounds := mulBounds radiusBounds
-  (mulBounds Intervals.cosine (addBounds (pointBounds 1) Intervals.fourX))
+  (mulBounds DiskCovering.N22.Lower.Candidate.Joint.Intervals.cosine (addBounds (pointBounds 1) DiskCovering.N22.Lower.Candidate.Joint.Intervals.fourX))
 
 set_option maxHeartbeats 0 in
 theorem anchor_checks :
     CheckSqrt denominatorBounds sqrtBounds ∧ 0<sqrtBounds.lo ∧
-    0≤Gram.betaLo ∧ Gram.betaLo≤Gram.betaHi ∧ Gram.betaHi≤1 ∧
-    (cosBounds Gram.betaHi).hi≤anchorXBounds.lo ∧
-    anchorXBounds.hi≤(cosBounds Gram.betaLo).lo ∧
-    radiusBounds.hi<(sinBounds Gram.arcCap).lo := by
+    0≤DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo ∧ DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo≤DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi ∧ DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi≤1 ∧
+    (cosBounds DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi).hi≤anchorXBounds.lo ∧
+    anchorXBounds.hi≤(cosBounds DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo).lo ∧
+    radiusBounds.hi<(sinBounds DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap).lo := by
   decide +kernel
 
 theorem denominatorBounds_contains : Contains denominatorBounds denominator := by
   have h := addBounds_contains
     (subBounds_contains
       (mulBounds_contains (pointBounds_contains 32)
-        (mulBounds_contains Intervals.square_contains Intervals.square_contains))
-      (mulBounds_contains (pointBounds_contains 8) Intervals.square_contains))
+        (mulBounds_contains DiskCovering.N22.Lower.Candidate.Joint.Intervals.square_contains DiskCovering.N22.Lower.Candidate.Joint.Intervals.square_contains))
+      (mulBounds_contains (pointBounds_contains 8) DiskCovering.N22.Lower.Candidate.Joint.Intervals.square_contains))
     (pointBounds_contains 1)
   change Contains denominatorBounds _ at h
   convert h using 1
@@ -116,11 +77,11 @@ theorem denominatorBounds_contains : Contains denominatorBounds denominator := b
   ring
 
 theorem radiusBounds_contains : Contains radiusBounds radius := by
-  have h := Interval.sqrt anchor_checks.1 denominatorBounds_contains
-  have hi := Intervals.inverse_contains anchor_checks.2.1 h
-  simpa [radius,one_div,radiusBounds] using hi
+  have h := Exact.Interval.sqrt anchor_checks.1 denominatorBounds_contains
+  have hi := DiskCovering.N22.Lower.Candidate.Joint.Intervals.inverse_contains anchor_checks.2.1 h
+  simpa [radius, Root.radius,one_div,radiusBounds] using hi
 
-noncomputable def baseAnchor : Point := Construction.anchor cosHalf sinHalf radius
+noncomputable def baseAnchor : Point := Root.Construction.anchor cosHalf sinHalf radius
 noncomputable def beta : ℝ := Real.arccos baseAnchor.1
 
 theorem baseAnchor_unit : sqNorm baseAnchor=1 :=
@@ -147,39 +108,39 @@ theorem beta_sin : Real.sin beta=baseAnchor.2 := by
   rw [Real.sin_arccos,he,Real.sqrt_sq_eq_abs,abs_of_pos baseAnchor_y_pos]
 
 theorem anchorXBounds_contains : Contains anchorXBounds baseAnchor.1 := by
-  have hc : Contains Intervals.cosine cosHalf := cosine_bounds
+  have hc : Contains DiskCovering.N22.Lower.Candidate.Joint.Intervals.cosine cosHalf := cosine_bounds
   have h := mulBounds_contains radiusBounds_contains
     (mulBounds_contains hc
-      (addBounds_contains (pointBounds_contains 1) Intervals.fourX_contains))
+      (addBounds_contains (pointBounds_contains 1) DiskCovering.N22.Lower.Candidate.Joint.Intervals.fourX_contains))
   change Contains anchorXBounds _ at h
   convert h using 1
-  dsimp [baseAnchor,Construction.anchor,x]
+  dsimp [baseAnchor,Root.Construction.anchor,x]
   push_cast
   ring
 
 /-- The angle belongs to this certified rational interval in units of pi. -/
-theorem beta_bounds : Real.pi*(Gram.betaLo:ℝ)≤beta ∧ beta≤Real.pi*(Gram.betaHi:ℝ) := by
-  have hlo := cosBounds_contains Gram.betaLo ⟨anchor_checks.2.2.1,
+theorem beta_bounds : Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo:ℝ)≤beta ∧ beta≤Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi:ℝ) := by
+  have hlo := cosBounds_contains DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo ⟨anchor_checks.2.2.1,
     anchor_checks.2.2.2.1.trans anchor_checks.2.2.2.2.1⟩
-  have hhi := cosBounds_contains Gram.betaHi
+  have hhi := cosBounds_contains DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi
     ⟨anchor_checks.2.2.1.trans anchor_checks.2.2.2.1,anchor_checks.2.2.2.2.1⟩
   have hax := anchorXBounds_contains
-  have hleftBound : (anchorXBounds.hi:ℝ)≤((cosBounds Gram.betaLo).lo:ℝ) := by
+  have hleftBound : (anchorXBounds.hi:ℝ)≤((cosBounds DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo).lo:ℝ) := by
     exact_mod_cast anchor_checks.2.2.2.2.2.2.1
-  have hrightBound : ((cosBounds Gram.betaHi).hi:ℝ)≤(anchorXBounds.lo:ℝ) := by
+  have hrightBound : ((cosBounds DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi).hi:ℝ)≤(anchorXBounds.lo:ℝ) := by
     exact_mod_cast anchor_checks.2.2.2.2.2.1
-  have hleft : baseAnchor.1≤Real.cos (Real.pi*(Gram.betaLo:ℝ)) :=
+  have hleft : baseAnchor.1≤Real.cos (Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo:ℝ)) :=
     hax.2.trans (hleftBound.trans hlo.1)
-  have hright : Real.cos (Real.pi*(Gram.betaHi:ℝ))≤baseAnchor.1 :=
+  have hright : Real.cos (Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi:ℝ))≤baseAnchor.1 :=
     hhi.2.trans (hrightBound.trans hax.1)
   have hb0 : 0≤beta := Real.arccos_nonneg _
   have hbpi : beta≤Real.pi := Real.arccos_le_pi _
-  have hlpi : Real.pi*(Gram.betaLo:ℝ)≤Real.pi := by
-    norm_num [Gram.betaLo]
+  have hlpi : Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo:ℝ)≤Real.pi := by
+    norm_num [DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo]
     nlinarith [Real.pi_pos]
-  have hu0 : 0≤Real.pi*(Gram.betaHi:ℝ) := by
+  have hu0 : 0≤Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi:ℝ) := by
     apply mul_nonneg Real.pi_pos.le
-    norm_num [Gram.betaHi]
+    norm_num [DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi]
   constructor
   · by_contra! h
     have hc := Real.cos_lt_cos_of_nonneg_of_le_pi hb0 hlpi h
@@ -191,15 +152,15 @@ theorem beta_bounds : Real.pi*(Gram.betaLo:ℝ)≤beta ∧ beta≤Real.pi*(Gram.
     exact (not_lt_of_ge hright) hc
 
 theorem beta_pos : 0<beta := by
-  have h : 0<Real.pi*(Gram.betaLo:ℝ) := by
+  have h : 0<Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo:ℝ) := by
     apply mul_pos Real.pi_pos
-    norm_num [Gram.betaLo]
+    norm_num [DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo]
   exact h.trans_le beta_bounds.1
 
 theorem beta_lt_halfAngle : beta<halfAngle := by
-  have h : Real.pi*(Gram.betaHi:ℝ)<halfAngle := by
+  have h : Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi:ℝ)<halfAngle := by
     dsimp [halfAngle]
-    norm_num [Gram.betaHi]
+    norm_num [DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi]
     nlinarith [Real.pi_pos]
   exact beta_bounds.2.trans_lt h
 
@@ -210,27 +171,27 @@ noncomputable def phase (e : Fin 14) : ℝ :=
 theorem anchor_phase (e : Fin 14) : anchors e=(Real.cos (phase e),Real.sin (phase e)) := by
   have hx := beta_cos
   have hy := beta_sin
-  dsimp [baseAnchor,Construction.anchor] at hx hy
+  dsimp [baseAnchor,Root.Construction.anchor] at hx hy
   unfold anchors phase
   split_ifs with he
   · apply Prod.ext <;>
-      simp [orbit,angleRotation,Rotation.apply,Construction.anchor,
+      simp [orbit,angleRotation,Geometry.Basic.Rotation.apply,Root.Construction.anchor,
         Real.cos_add,Real.sin_add,hx,hy]
   · apply Prod.ext <;>
-      simp [orbit,angleRotation,Rotation.apply,Construction.anchorBefore,
+      simp [orbit,angleRotation,Geometry.Basic.Rotation.apply,Root.Construction.anchorBefore,
         Real.cos_sub,Real.sin_sub,hx,hy]; ring
 
-theorem radius_lt_sin_cap : radius<Real.sin (Real.pi*(Gram.arcCap:ℝ)) := by
-  have hs := sinBounds_contains Gram.arcCap (by norm_num [Gram.arcCap])
-  have he : (radiusBounds.hi:ℝ)<(sinBounds Gram.arcCap).lo := by
+theorem radius_lt_sin_cap : radius<Real.sin (Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap:ℝ)) := by
+  have hs := sinBounds_contains DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap (by norm_num [DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap])
+  have he : (radiusBounds.hi:ℝ)<(sinBounds DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap).lo := by
     exact_mod_cast anchor_checks.2.2.2.2.2.2.2
   exact radiusBounds_contains.2.trans_lt (he.trans_le hs.1)
 
 theorem arcsin_le_cap {r : ℝ} (hr : 0≤r) (hrr : r≤radius) :
-    Real.arcsin r≤Real.pi*(Gram.arcCap:ℝ) := by
+    Real.arcsin r≤Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap:ℝ) := by
   have hrdom : r∈Set.Icc (-1) 1 := ⟨by linarith, hrr.trans radius_lt_one.le⟩
-  have hadom : Real.pi*(Gram.arcCap:ℝ)∈Set.Icc (-(Real.pi/2)) (Real.pi/2) := by
-    constructor <;> norm_num [Gram.arcCap] <;> nlinarith [Real.pi_pos]
+  have hadom : Real.pi*(DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap:ℝ)∈Set.Icc (-(Real.pi/2)) (Real.pi/2) := by
+    constructor <;> norm_num [DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap] <;> nlinarith [Real.pi_pos]
   exact (Real.arcsin_le_iff_le_sin hrdom hadom).2 (hrr.trans radius_lt_sin_cap.le)
 
 def steps (i j : Fin 14) : ℕ := min (Nat.dist i.val j.val) (14-Nat.dist i.val j.val)
@@ -239,23 +200,23 @@ def start (i j : Fin 14) : ℕ :=
 def referenceUpper (i j : Fin 14) : ℚ :=
   let d := steps i j
   if d%2=0 then (d:ℚ)/7
-  else if start i j%2=0 then ((d+1:ℕ):ℚ)/7-2*Gram.betaLo
-  else ((d-1:ℕ):ℚ)/7+2*Gram.betaHi
-def targetUpper (i j : Fin 14) : ℚ := 2*(steps i j:ℚ)*Gram.arcCap
-def stepBounds (i j : Fin 14) : Bounds := mulBounds ScalarTrigInterval.piBounds
+  else if start i j%2=0 then ((d+1:ℕ):ℚ)/7-2*DiskCovering.N22.Lower.Candidate.Joint.Gram.betaLo
+  else ((d-1:ℕ):ℚ)/7+2*DiskCovering.N22.Lower.Candidate.Joint.Gram.betaHi
+def targetUpper (i j : Fin 14) : ℚ := 2*(steps i j:ℚ)*DiskCovering.N22.Lower.Candidate.Joint.Gram.arcCap
+def stepBounds (i j : Fin 14) : Bounds := mulBounds Exact.Interval.ScalarTrigInterval.piBounds
   (pointBounds (targetUpper i j-referenceUpper i j))
 def divisorBounds (i j : Fin 14) : Bounds := mulBounds (stepBounds i j) (stepBounds i j)
-def quotientBounds (i j : Fin 14) : Bounds := Intervals.divide
+def quotientBounds (i j : Fin 14) : Bounds := DiskCovering.N22.Lower.Candidate.Joint.Intervals.divide
   (mulBounds (pointBounds 2)
     (subBounds (subBounds (cosBounds (referenceUpper i j)) (cosBounds (targetUpper i j)))
       (mulBounds (sinBounds (referenceUpper i j)) (stepBounds i j))))
   (divisorBounds i j)
 
 def coefficientCheck : Bool := decide (∀ i j : Fin 14,
-  if steps i j=0 then Gram.mu i j=0 ∧ referenceUpper i j=0 ∧ targetUpper i j=0
-  else if steps i j=7 then Gram.mu i j = -1
+  if steps i j=0 then DiskCovering.N22.Lower.Candidate.Joint.Gram.mu i j=0 ∧ referenceUpper i j=0 ∧ targetUpper i j=0
+  else if steps i j=7 then DiskCovering.N22.Lower.Candidate.Joint.Gram.mu i j = -1
   else 0≤referenceUpper i j ∧ referenceUpper i j<targetUpper i j ∧
-    targetUpper i j≤1 ∧ 0<(divisorBounds i j).lo ∧ Gram.mu i j≤(quotientBounds i j).lo)
+    targetUpper i j≤1 ∧ 0<(divisorBounds i j).lo ∧ DiskCovering.N22.Lower.Candidate.Joint.Gram.mu i j≤(quotientBounds i j).lo)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -266,7 +227,7 @@ theorem quotient_contains (i j : Fin 14)
     (hu : targetUpper i j≤1) (hdiv : 0<(divisorBounds i j).lo) :
     Contains (quotientBounds i j)
       (coefficient (Real.pi*(referenceUpper i j:ℝ)) (Real.pi*(targetUpper i j:ℝ))) := by
-  have hstep := mulBounds_contains ScalarTrigInterval.pi_contains
+  have hstep := mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains
     (pointBounds_contains (targetUpper i j-referenceUpper i j))
   have hstep' : Contains (stepBounds i j)
       (Real.pi*(targetUpper i j:ℝ)-Real.pi*(referenceUpper i j:ℝ)) := by
@@ -275,7 +236,7 @@ theorem quotient_contains (i j : Fin 14)
     push_cast
     ring
   have hsquare := mulBounds_contains hstep' hstep'
-  have hc := Intervals.divide_contains hdiv
+  have hc := DiskCovering.N22.Lower.Candidate.Joint.Intervals.divide_contains hdiv
     (mulBounds_contains (pointBounds_contains 2)
       (subBounds_contains
         (subBounds_contains
@@ -314,7 +275,7 @@ the endpoint t may lie on either side of the candidate reference a. -/
 theorem coefficient_lower (i j : Fin 14) {a t : ℝ}
     (ha0 : 0≤a) (ha : a≤Real.pi*(referenceUpper i j:ℝ))
     (ht0 : 0≤t) (ht : t≤Real.pi*(targetUpper i j:ℝ)) :
-    (Gram.mu i j:ℝ)≤coefficient a t := by
+    (DiskCovering.N22.Lower.Candidate.Joint.Gram.mu i j:ℝ)≤coefficient a t := by
   have checkResult := coefficientCheck_true
   unfold coefficientCheck at checkResult
   have hc := of_decide_eq_true checkResult
@@ -333,7 +294,7 @@ theorem coefficient_lower (i j : Fin 14) {a t : ℝ}
     · simp only [ite_eq_right hzero,ite_eq_right hseven] at hc
       obtain ⟨href,hlt,hu,hdiv,hmu⟩ := hc
       have hnum := (quotient_contains i j href hlt hu hdiv).1
-      have hmuR : (Gram.mu i j:ℝ)≤(quotientBounds i j).lo := by exact_mod_cast hmu
+      have hmuR : (DiskCovering.N22.Lower.Candidate.Joint.Gram.mu i j:ℝ)≤(quotientBounds i j).lo := by exact_mod_cast hmu
       have hApi : Real.pi*(referenceUpper i j:ℝ)≤Real.pi := by
         have hq : (referenceUpper i j:ℝ)≤1 := by exact_mod_cast hlt.le.trans hu
         nlinarith [mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hq)]
@@ -346,4 +307,4 @@ theorem coefficient_lower (i j : Fin 14) {a t : ℝ}
         ((coefficient_antitone_reference ha0 ha hApi hT0 hTpi).trans
           (coefficient_antitone ha0 (ha.trans hApi) ht0 ht hTpi))
 
-end DiskCovering.N22.Candidate.Joint.Angles
+end DiskCovering.N22.Lower.Candidate.Joint.Angles

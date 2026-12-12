@@ -13,10 +13,10 @@ the checked interval stays in [-1/2,3/2], whose only interior cosine minimum
 is at the half turn.  All continuous claims below are proved, not fields of
 the finite input. -/
 
-namespace DiskCovering.N21.Residual.AngleTaylor
+namespace DiskCovering.N21.Lower.Residual.AngleTaylor
 
 open scoped BigOperators
-open DiskCovering.Interval DiskCovering.QuadraticSimplex
+open Exact.Interval Energy.Analytic.QuadraticSimplex
 
 def reducedTurn (u : ℚ) : ℚ :=
   if u < 0 then -u else if u ≤ 1 then u else u - 1
@@ -84,7 +84,7 @@ structure Term (n : ℕ) where
   lower : Fin n → Fin n → ℚ
 
 def phaseBounds {n : ℕ} (t : Term n) (i : Fin n) : Bounds :=
-  scaleBounds ScalarTrigInterval.piBounds (2 * t.phase i)
+  scaleBounds Exact.Interval.ScalarTrigInterval.piBounds (2 * t.phase i)
 
 def coefficientBounds {n : ℕ} (t : Term n) (i j : Fin n) : Bounds :=
   addBounds (scaleBounds (subBounds (pointBounds 1) t.cosine) 2)
@@ -93,11 +93,11 @@ def coefficientBounds {n : ℕ} (t : Term n) (i j : Fin n) : Bounds :=
       (scaleBounds (mulBounds (phaseBounds t i) (phaseBounds t j)) t.curvature))
 
 def check {n : ℕ} (t : Term n) : Bool :=
-  RationalTrig.checkSinTurn t.reference t.sine.lo t.sine.hi &&
-  RationalTrig.checkCosTurn t.reference t.cosine.lo t.cosine.hi &&
-  RationalTrig.checkCosTurn (reducedTurn t.lowerTurn)
+  Exact.Interval.RationalTrig.checkSinTurn t.reference t.sine.lo t.sine.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn t.reference t.cosine.lo t.cosine.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn (reducedTurn t.lowerTurn)
     t.endpointLower.lo t.endpointLower.hi &&
-  RationalTrig.checkCosTurn (reducedTurn t.upperTurn)
+  Exact.Interval.RationalTrig.checkCosTurn (reducedTurn t.upperTurn)
     t.endpointUpper.lo t.endpointUpper.hi &&
   decide ((-1 / 2 : ℚ) ≤ t.lowerTurn ∧ t.upperTurn ≤ 3 / 2 ∧
     t.lowerTurn ≤ t.reference ∧ t.reference ≤ t.upperTurn ∧
@@ -124,8 +124,8 @@ theorem simplex_interval {n : ℕ} (x z : Fin n → ℝ) (l u : ℝ)
 /-- Rational coefficient checking is independent of the particular
 analytic proof used for the Taylor remainder. -/
 theorem polynomial_bound {n : ℕ} (t : Term n)
-    (hsin : RationalTrig.checkSinTurn t.reference t.sine.lo t.sine.hi = true)
-    (hcos : RationalTrig.checkCosTurn t.reference t.cosine.lo t.cosine.hi = true)
+    (hsin : Exact.Interval.RationalTrig.checkSinTurn t.reference t.sine.lo t.sine.hi = true)
+    (hcos : Exact.Interval.RationalTrig.checkCosTurn t.reference t.cosine.lo t.cosine.hi = true)
     (hcoeff : ∀ i j, t.lower i j ≤ (coefficientBounds t i j).lo)
     (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 1) :
     average x (fun i j => (t.lower i j : ℝ)) ≤
@@ -133,18 +133,18 @@ theorem polynomial_bound {n : ℕ} (t : Term n)
         2 * Real.sin (2 * Real.pi * (t.reference : ℝ)) *
           (∑ i, x i * (2 * Real.pi * (t.phase i : ℝ))) +
         (t.curvature : ℝ) * (∑ i, x i * (2 * Real.pi * (t.phase i : ℝ))) ^ 2 := by
-  have sinB := RationalTrig.sinTurnBounds_sound _ _ _ hsin
-  have cosB := RationalTrig.cosTurnBounds_sound _ _ _ hcos
+  have sinB := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin
+  have cosB := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos
   let z : Fin n → ℝ := fun i => 2 * Real.pi * (t.phase i : ℝ)
   let a : ℝ := 2 * Real.pi * (t.reference : ℝ)
   have hterm (i j : Fin n) : (t.lower i j : ℝ) ≤
       polar z (2 * (1 - Real.cos a)) (2 * Real.sin a) t.curvature i j := by
     have hzi : Contains (phaseBounds t i) (z i) := by
       simpa [phaseBounds, z, mul_assoc, mul_left_comm, mul_comm] using
-        scaleBounds_contains ScalarTrigInterval.pi_contains (2 * t.phase i)
+        scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (2 * t.phase i)
     have hzj : Contains (phaseBounds t j) (z j) := by
       simpa [phaseBounds, z, mul_assoc, mul_left_comm, mul_comm] using
-        scaleBounds_contains ScalarTrigInterval.pi_contains (2 * t.phase j)
+        scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (2 * t.phase j)
     have hb := addBounds_contains
       (scaleBounds_contains (subBounds_contains (pointBounds_contains 1) cosB) 2)
       (addBounds_contains (mulBounds_contains sinB (addBounds_contains hzi hzj))
@@ -170,11 +170,11 @@ theorem sound {n : ℕ} (t : Term n) (ht : check t = true)
   rcases hc with ⟨⟨⟨⟨hsin, hcos⟩, hcl⟩, hcu⟩, hdata⟩
   rcases hdata with ⟨hl, hu, hlr, hru, hp, hm, hcoeff⟩
   have sinB : Contains t.sine (Real.sin (2 * Real.pi * (t.reference : ℝ))) :=
-    RationalTrig.sinTurnBounds_sound _ _ _ hsin
+    Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin
   have cosB : Contains t.cosine (Real.cos (2 * Real.pi * (t.reference : ℝ))) :=
-    RationalTrig.cosTurnBounds_sound _ _ _ hcos
-  have cosL := RationalTrig.cosTurnBounds_sound _ _ _ hcl
-  have cosU := RationalTrig.cosTurnBounds_sound _ _ _ hcu
+    Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos
+  have cosL := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcl
+  have cosU := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcu
   rw [reduced_cos] at cosL cosU
   let z : Fin n → ℝ := fun i => 2 * Real.pi * (t.phase i : ℝ)
   let a : ℝ := 2 * Real.pi * (t.reference : ℝ)
@@ -237,10 +237,10 @@ theorem sound {n : ℕ} (t : Term n) (ht : check t = true)
       polar z (2 * (1 - Real.cos a)) (2 * Real.sin a) t.curvature i j := by
     have hzi : Contains (phaseBounds t i) (z i) := by
       simpa [phaseBounds, z, mul_assoc, mul_left_comm, mul_comm] using
-        scaleBounds_contains ScalarTrigInterval.pi_contains (2 * t.phase i)
+        scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (2 * t.phase i)
     have hzj : Contains (phaseBounds t j) (z j) := by
       simpa [phaseBounds, z, mul_assoc, mul_left_comm, mul_comm] using
-        scaleBounds_contains ScalarTrigInterval.pi_contains (2 * t.phase j)
+        scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (2 * t.phase j)
     have hb := addBounds_contains
       (scaleBounds_contains (subBounds_contains (pointBounds_contains 1) cosB) 2)
       (addBounds_contains (mulBounds_contains sinB (addBounds_contains hzi hzj))
@@ -254,7 +254,7 @@ theorem sound {n : ℕ} (t : Term n) (ht : check t = true)
     exact hlow.trans hB.1
   have hpoly := average_mono x hx _ _ hterm
   rw [polar_representation x z hs] at hpoly
-  have htangent := Energy.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
+  have htangent := Energy.Analytic.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
     (lo := l) (hi := u) (a := a) (x := a + ∑ i, x i * z i)
     (m := (t.curvature : ℝ))
     (by dsimp [l, a]; nlinarith [Real.pi_pos])
@@ -271,4 +271,4 @@ theorem sound {n : ℕ} (t : Term n) (ht : check t = true)
   rw [← heq]
   nlinarith [htangent]
 
-end DiskCovering.N21.Residual.AngleTaylor
+end DiskCovering.N21.Lower.Residual.AngleTaylor

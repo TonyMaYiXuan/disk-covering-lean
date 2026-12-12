@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.ActualSidePropagation
 /-! The short-cap face coefficients propagate through the very same
 two-core sites and actual faces; the chord endpoints are excluded explicitly. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators Classical
 
 noncomputable section
@@ -191,4 +191,4 @@ theorem twoCoreShortChord_site_colors3 (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin
     (twoCoreShortChord_support_subset3 ρ s model i chord) v hv
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

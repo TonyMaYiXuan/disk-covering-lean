@@ -8,11 +8,11 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteBoundaryBalanced
 /-! The computed central rim is balanced, nonempty, and has precisely the
 actual block-shell labels as its incident vertices. -/
 
-namespace DiskCovering.CentralPatchBoundary
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiFaceOrientation
-open CentralRootBlock CentralBarrier CentralPatchLink CentralPatchIncidence
-open VoronoiCycleFilling FiniteBoundaryIntegral FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization UnitDiskVoronoi.VoronoiInteriorLink UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchLink DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open UnitDiskVoronoi.VoronoiCycleFilling FiniteComplex.FiniteBoundaryIntegral FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
@@ -97,7 +97,7 @@ theorem pair_card_one_shell {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (hva : VoronoiAdjacent c v a)
     (hc : (pairFaces c (originalBlock root) v a).card = 1) : v ∈ shellSites c := by
   by_contra hvD
-  let a' : CentralPatchLink.Neighbor c (originalBlock root) v := ⟨a, hva, ha⟩
+  let a' : DiskCovering.Geometry.CentralPatch.CentralPatchLink.Neighbor c (originalBlock root) v := ⟨a, hva, ha⟩
   have ht := deep_restricted_degree_two h root hv hvD a'
   rw [restricted_degree_pairFaces h] at ht
   change (pairFaces c (originalBlock root) v a).card = 2 at ht
@@ -126,4 +126,4 @@ theorem shell_incident_rim {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralPatchBoundary
+end DiskCovering.Geometry.CentralPatch.CentralPatchBoundary

@@ -13,9 +13,12 @@ or rounded replacement for it. -/
 set_option maxHeartbeats 400000
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.Candidate
+namespace DiskCovering.N12.Lower.Candidate
+open Root (KKT Params RootBox anchors)
+open Energy.Graph (divergence edgeNetwork force_work_identity weightedEnergy weightedForce)
+open Geometry.Basic (cross dot vsmul vsub)
 open scoped BigOperators
-open DiskCovering.CosinePolynomial
+open Energy.Analytic.CosinePolynomial
 noncomputable section
 
 def anchorPairEdges (e : Fin 36) : Fin 27 × Fin 27 :=
@@ -44,8 +47,8 @@ private theorem pairEndpoints_are_anchors (e : Fin 36) :
 
 private theorem pairNetwork_free_zero (x : Params) (i : Fin 27)
     (hi : 9 ≤ i.val) (j : Fin 27) :
-    DiskCovering.edgeNetwork anchorPairEdges (pairWeight x) i j = 0 := by
-  unfold DiskCovering.edgeNetwork
+    Energy.Graph.edgeNetwork anchorPairEdges (pairWeight x) i j = 0 := by
+  unfold Energy.Graph.edgeNetwork
   apply Finset.sum_eq_zero
   intro e _
   have h1 : (anchorPairEdges e).1 ≠ i := by
@@ -72,7 +75,7 @@ private theorem pairIndices_complete :
 private theorem pairNetwork_anchor (W : Fin 27 → Fin 27 → ℝ)
     (hs : ∀ i j, W i j = W j i) (hd : ∀ i, W i i = 0)
     (i j : Fin 9) :
-    DiskCovering.edgeNetwork anchorPairEdges
+    Energy.Graph.edgeNetwork anchorPairEdges
       (fun e => W (anchorPairEdges e).1 (anchorPairEdges e).2)
       (Fin.castAdd 18 i) (Fin.castAdd 18 j) =
       W (Fin.castAdd 18 i) (Fin.castAdd 18 j) := by
@@ -99,9 +102,9 @@ private theorem pairNetwork_anchor (W : Fin 27 → Fin 27 → ℝ)
       rintro ⟨h1,h2⟩
       exact hab (h1 ▸ h2 ▸ pairIndices_ordered e)
     simp only [hn, ite_false]
-  have result : DiskCovering.edgeNetwork pairIndices
+  have result : Energy.Graph.edgeNetwork pairIndices
       (fun e => A (pairIndices e).1 (pairIndices e).2) i j = A i j := by
-    unfold DiskCovering.edgeNetwork
+    unfold Energy.Graph.edgeNetwork
     calc
       _ = ∑ e, ((if (pairIndices e).1 = i ∧ (pairIndices e).2 = j then
             A (pairIndices e).1 (pairIndices e).2 else 0) +
@@ -128,12 +131,12 @@ private theorem pairNetwork_anchor (W : Fin 27 → Fin 27 → ℝ)
       exact Fin.ext (congrArg (fun k : Fin 27 => k.val) h)
     · rintro rfl
       rfl
-  simpa only [DiskCovering.edgeNetwork, anchorPairEdges, ne_eq, hcast, A] using result
+  simpa only [Energy.Graph.edgeNetwork, anchorPairEdges, ne_eq, hcast, A] using result
 
 /-- Equality of full twenty-seven by twenty-seven networks, including all
 eighteen zero rows.  Every surviving unordered anchor pair is listed once. -/
 theorem realKron_eq_pairNetwork (x : Params) (hx : RootBox x) :
-    realKron x = DiskCovering.edgeNetwork anchorPairEdges (pairWeight x) := by
+    realKron x = Energy.Graph.edgeNetwork anchorPairEdges (pairWeight x) := by
   have hK := realKron_regular x hx
   have hP := edgeNetwork_regular anchorPairEdges (pairWeight x)
     (fun e => hK.2.2 _ _)
@@ -154,7 +157,7 @@ theorem realKron_eq_pairNetwork (x : Params) (hx : RootBox x) :
 
 theorem realKron_force (x : Params) (hk : KKT x) (hx : RootBox x) :
     networkForce (realKron x) (stressPosition x) =
-      networkForce (DiskCovering.edgeNetwork stressEdges (stressWeight x))
+      networkForce (Energy.Graph.edgeNetwork stressEdges (stressWeight x))
         (stressPosition x) := by
   apply replay_force_of_harmonic _ pivots _
     (edgeNetwork_regular stressEdges (stressWeight x)
@@ -166,16 +169,16 @@ theorem realKron_force (x : Params) (hk : KKT x) (hx : RootBox x) :
   simpa [stressAnchorSet] using hfree
 
 theorem realKron_candidate_energy (x : Params) (hk : KKT x) (hx : RootBox x) :
-    Energy.networkEnergy (realKron x) (stressPosition x) = (x 0)^2 := by
+    Energy.Graph.networkEnergy (realKron x) (stressPosition x) = (x 0)^2 := by
   have hW := edgeNetwork_regular stressEdges (stressWeight x)
     (fun e => (stressWeight_positive x hx e).le)
   calc
-    _ = Energy.networkEnergy
-        (DiskCovering.edgeNetwork stressEdges (stressWeight x)) (stressPosition x) := by
+    _ = Energy.Graph.networkEnergy
+        (Energy.Graph.edgeNetwork stressEdges (stressWeight x)) (stressPosition x) := by
       rw [networkEnergy_eq_force_work _ _ (realKron_regular x hx).1,
         networkEnergy_eq_force_work _ _ hW.1,realKron_force x hk hx]
     _ = weightedEnergy stressEdges (stressWeight x) (stressPosition x) :=
-      Energy.networkEnergy_edgeNetwork _ _ _
+      Energy.Graph.networkEnergy_edgeNetwork _ _ _
     _ = _ := stress_energy_eq_radius_sq x hk
 
 theorem realKron_anchor_tangent_zero (x : Params) (hk : KKT x)
@@ -190,8 +193,8 @@ theorem networkEnergy_eq_reducedEnergy (x : Params) (hx : RootBox x)
     (harcs : ∀ e, sqDist (p (Fin.castAdd 18 (pairIndices e).1))
       (p (Fin.castAdd 18 (pairIndices e).2)) =
         2*(1-Real.cos (phase (fun k => (frequency e k : ℝ)) g))) :
-    Energy.networkEnergy (realKron x) p = reducedEnergy x g := by
-  rw [realKron_eq_pairNetwork x hx,Energy.networkEnergy_edgeNetwork]
+    Energy.Graph.networkEnergy (realKron x) p = reducedEnergy x g := by
+  rw [realKron_eq_pairNetwork x hx,Energy.Graph.networkEnergy_edgeNetwork]
   unfold weightedEnergy reducedEnergy cosineEnergy
   apply Finset.sum_congr rfl
   intro e _
@@ -214,12 +217,12 @@ theorem reducedEnergy_le_weightedEnergy (x : Params) (hx : RootBox x)
     reducedEnergy x g ≤ weightedEnergy stressEdges (stressWeight x) p := by
   rw [← networkEnergy_eq_reducedEnergy x hx g p harcs]
   calc
-    _ ≤ Energy.networkEnergy
-        (DiskCovering.edgeNetwork stressEdges (stressWeight x)) p :=
+    _ ≤ Energy.Graph.networkEnergy
+        (Energy.Graph.edgeNetwork stressEdges (stressWeight x)) p :=
       replay_energy_le _ pivots p
         (edgeNetwork_regular stressEdges (stressWeight x)
           (fun e => (stressWeight_positive x hx e).le))
-    _ = _ := Energy.networkEnergy_edgeNetwork _ _ _
+    _ = _ := Energy.Graph.networkEnergy_edgeNetwork _ _ _
 
 private theorem dot_vsmul_left (w : ℝ) (a b : Point) :
     dot (vsmul w a) b = w*dot a b := by
@@ -287,4 +290,4 @@ theorem candidate_first_zero (x : Params) (hk : KKT x) (hx : RootBox x)
     _ = 0 := by rw [hwork]; ring
 
 end
-end DiskCovering.N12.Candidate
+end DiskCovering.N12.Lower.Candidate

@@ -7,7 +7,7 @@ meta import DiskCovering.N21.Lower.Candidate.StressWeights
 
 /-! Exact transport of the physical rods to full face and boundary roles. -/
 
-namespace DiskCovering.N21.Candidate.Stress
+namespace DiskCovering.N21.Lower.Candidate.Stress
 
 open scoped BigOperators
 open Root
@@ -16,15 +16,15 @@ abbrev RodRole := (Fin 14 × Fin 3) ⊕ (Fin 13 × Fin 2)
 
 /-- The role is read from the original physical rod, with its original owner. -/
 def rodRole (k : Fin 68) : RodRole :=
-  let c := Data.supportedCenter (Data.rodCenterIndex k)
-  let e := Data.rodEndpoint k
+  let c := DiskCovering.N21.Lower.Candidate.Data.supportedCenter (DiskCovering.N21.Lower.Candidate.Data.rodCenterIndex k)
+  let e := DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k
   if h : e.val < 13 then
     let j : Fin 13 := ⟨e.val, h⟩
-    .inr (j, if c = Data.boundaryPair j 0 then 0 else 1)
+    .inr (j, if c = DiskCovering.N21.Lower.Candidate.Data.boundaryPair j 0 then 0 else 1)
   else
     let f : Fin 14 := ⟨e.val - 13, by omega⟩
-    .inl (f, if c = Data.activeFace f 0 then 0 else
-      if c = Data.activeFace f 1 then 1 else 2)
+    .inl (f, if c = DiskCovering.N21.Lower.Candidate.Data.activeFace f 0 then 0 else
+      if c = DiskCovering.N21.Lower.Candidate.Data.activeFace f 1 then 1 else 2)
 
 theorem rodRole_bijective : Function.Bijective rodRole := by native_decide
 
@@ -33,7 +33,7 @@ def roleWeightExpr : RodRole → Expr 36
   | .inr (j, s) => boundaryWeightExpr j s
 
 theorem weightExpr_role (k : Fin 68) : weightExpr k = roleWeightExpr (rodRole k) := by
-  by_cases h : (Data.rodEndpoint k).val < 13
+  by_cases h : (DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val < 13
   · simp only [weightExpr, rodRole, dite_eq_left h, roleWeightExpr]
   · simp only [weightExpr, rodRole, dite_eq_right h, roleWeightExpr]
 
@@ -51,12 +51,12 @@ theorem weight_sum_by_roles (z : Vector) :
 
 /-- Summing a face's three barycentric coefficients cancels its numerator. -/
 def triangleTotalExpr (f : Fin 14) : Expr 36 :=
-  let a := centerExpr (Data.activeFace f 0)
-  let b := centerExpr (Data.activeFace f 1)
-  let c := centerExpr (Data.activeFace f 2)
+  let a := centerExpr (DiskCovering.N21.Lower.Candidate.Data.activeFace f 0)
+  let b := centerExpr (DiskCovering.N21.Lower.Candidate.Data.activeFace f 1)
+  let c := centerExpr (DiskCovering.N21.Lower.Candidate.Data.activeFace f 2)
   let d := Root.cross (pointSub b a) (pointSub c a)
   let orbit : ℚ := if f = 10 ∨ f = 11 then 1 else 2
-  2 * (Expr.const (4 / orbit) * radiusExpr * multiplier (Upper.faceConstraint f)) * Expr.sq d
+  2 * (Expr.const (4 / orbit) * radiusExpr * multiplier (Root.Upper.faceConstraint f)) * Expr.sq d
 
 theorem triangle_weights_sum (f : Fin 14) (z : Vector) :
     (∑ j : Fin 3, (triangleWeightExpr f j).eval z) = (triangleTotalExpr f).eval z := by
@@ -69,12 +69,12 @@ theorem triangle_weights_sum (f : Fin 14) (z : Vector) :
 
 def boundaryTotalExpr (j : Fin 13) : Expr 36 :=
   if j = 0 then 2 * radiusExpr * multiplier 0 else
-  let a := centerExpr (Data.boundaryPair j 0)
-  let b := centerExpr (Data.boundaryPair j 1)
+  let a := centerExpr (DiskCovering.N21.Lower.Candidate.Data.boundaryPair j 0)
+  let b := centerExpr (DiskCovering.N21.Lower.Candidate.Data.boundaryPair j 1)
   let aa := Expr.const (1 / 2) * (1 + Root.dot a a - Expr.sq radiusExpr)
   let bb := Expr.const (1 / 2) * (1 + Root.dot b b - Expr.sq radiusExpr)
   let m := (aa * b.2 - bb * a.2, a.1 * bb - b.1 * aa)
-  (radiusExpr * multiplier (Upper.pairConstraint j)) * (Root.cross m b + Root.cross a m)
+  (radiusExpr * multiplier (Root.Upper.pairConstraint j)) * (Root.cross m b + Root.cross a m)
 
 theorem boundary_weights_sum (j : Fin 13) (z : Vector) :
     (∑ s : Fin 2, (boundaryWeightExpr j s).eval z) = (boundaryTotalExpr j).eval z := by
@@ -112,4 +112,4 @@ theorem stationarity_eval (z : Vector) :
     Nat.cast_one]; rfl
 
 
-end DiskCovering.N21.Candidate.Stress
+end DiskCovering.N21.Lower.Candidate.Stress

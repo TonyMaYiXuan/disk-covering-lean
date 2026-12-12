@@ -11,7 +11,7 @@ All bounds below are consequences of square identities over the reals;
 no decimal approximation or external computation is a proof premise.
 -/
 
-namespace DiskCovering.N25
+namespace DiskCovering.N25.Root
 
 lemma sqrt_two_sq : (Real.sqrt 2) ^ 2 = (2 : ℝ) := by
   exact Real.sq_sqrt (by norm_num)
@@ -140,4 +140,4 @@ theorem radius_mul_scale : radius * (Real.sqrt 6 + Real.sqrt 3) = 1 := by
   dsimp [radius]
   nlinarith [sqrt_six_sq, sqrt_three_sq]
 
-end DiskCovering.N25
+end DiskCovering.N25.Root

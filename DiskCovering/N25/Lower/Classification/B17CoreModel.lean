@@ -23,7 +23,7 @@ Its geometric input is stated in terms of the same labeled edges, never
 as membership in an asserted list of core ordinals.
 -/
 
-namespace DiskCovering.N25.Classification.B17CoreCatalog
+namespace DiskCovering.N25.Lower.Classification.B17CoreCatalog
 
 abbrev Shell := Fin 7
 abbrev Vertex := Fin 8
@@ -297,4 +297,4 @@ theorem pull_adjacency (A : Vertex→Vertex→Prop)
 end
 
 
-end DiskCovering.N25.Classification.B17CoreCatalog
+end DiskCovering.N25.Lower.Classification.B17CoreCatalog

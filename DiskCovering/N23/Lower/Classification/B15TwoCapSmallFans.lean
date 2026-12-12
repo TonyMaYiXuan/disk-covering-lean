@@ -14,16 +14,16 @@ fan-word catalogue. Two different unit cap bases and the exact fan sum
 then leave three possible frequency triples, without fixing a cyclic
 placement or asserting that any remaining placement is realizable.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open B15ShortEars
+open DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 private theorem short_window_subset_four (a : Fin D.B) :
-    window a ⊆ B15ArcBlocks.window a 4 := by
-  rw [←B15Caps.short_window_eq]
+    window a ⊆ DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 := by
+  rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq]
   intro o ho
   obtain ⟨k,_,hk⟩ := Finset.mem_image.mp ho
   exact Finset.mem_image.mpr ⟨⟨k.val,by have h:=k.isLt;omega⟩,
@@ -41,9 +41,9 @@ theorem b15_seven_wheel_two_short_caps_fan_le_three
   by_contra hn
   have hi : D.fanLength i=4 := by omega
   have hspan := D.four_fan_two_ear_span hB hq i hi ha hb hab
-  have hfour := B15FourFansCaps.long_disjoint_check
+  have hfour := DiskCovering.N23.Lower.Classification.B15FourFansCaps.long_disjoint_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a b 0
-    (by simpa only [B15FourFansCaps.longShortStart,ite_true] using hspan)
+    (by simpa only [DiskCovering.N23.Lower.Classification.B15FourFansCaps.longShortStart,ite_true] using hspan)
   have hdis : Disjoint (window a) (window b) := by
     apply Finset.disjoint_left.mpr
     intro o hoa hob
@@ -106,7 +106,7 @@ theorem b15_two_cap_seven_wheel_two_unit_fans
         simp only [Finset.mem_insert,Finset.mem_singleton] at ho
         rcases ho with rfl | rfl <;> simp [window,advance,Function.iterate_succ_apply']
     have hpair : ({e 0,advance (e 0) 2} : Finset (Fin D.B)).card=2 := by
-      have hn := (B15LongCaps.middle_distinct_check
+      have hn := (DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
         ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB (e 0)).1
       simp [hn]
     have hlo := Finset.card_le_card hsub
@@ -167,4 +167,4 @@ theorem b15_two_cap_seven_wheel_fan_frequencies
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -6,7 +6,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
 
 /-! Cyclic intervals of owners in a sorted partition of the unit circle. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (length)
 
 /-- If each owner's short arc between two contacts stays in the same cell,
 all of its open sectors lie in one cyclic interval of the cut list. -/
@@ -159,4 +160,4 @@ theorem same_owner_gaps_form_cyclic_interval
         (hgap ⟨j, by omega⟩ hjvalid)
       exact huniq.symm
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

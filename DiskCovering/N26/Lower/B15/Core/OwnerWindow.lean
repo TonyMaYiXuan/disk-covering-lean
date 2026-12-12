@@ -8,9 +8,13 @@ meta import DiskCovering.N26.Lower.Minimality.MacroDomain
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Core.OwnerWindow
-open B15Macro Angles Candidate UnitDiskVoronoi BoundaryPathSpan Minimality Classification
-open SupportCapacityGeometry RadialNormalization
+namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.OwnerWindow
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross dot length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open Macro.Residual.B15Macro Macro.Residual.B15Macro.Angles DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.BoundaryPathSpan DiskCovering.N26.Lower.Minimality DiskCovering.N26.Lower.Classification
+open Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Radial.RadialNormalization
 open scoped Classical BigOperators
 noncomputable section
 
@@ -31,8 +35,8 @@ private theorem cross_five {θ : Pin → ℝ} (h : PhysicalGaps θ) (i : Pin) :
   let j := stepFive i
   have H := physical_cut h i j
   have rel : relative i j=⟨5,by decide⟩ := Fin.ext (three_steps i).1
-  have lo : (0:ℝ)<((arc (relative i j)).lo:ℝ) := by rw [rel]; norm_num [arc,Response.cap]
-  have hi : ((arc (relative i j)).hi:ℝ)<1/2 := by rw [rel]; norm_num [arc,Response.cap]
+  have lo : (0:ℝ)<((arc (relative i j)).lo:ℝ) := by rw [rel]; norm_num [arc,Candidate.Response.cap]
+  have hi : ((arc (relative i j)).hi:ℝ)<1/2 := by rw [rel]; norm_num [arc,Candidate.Response.cap]
   have low := lo.trans_le H.1.1
   have high := H.1.2.trans_lt hi
   have argLo : 0<2*Real.pi*turnBetween θ i j := by positivity
@@ -98,14 +102,14 @@ theorem physical (f : D.Face) (cap : R≤workingUpper) : short (seen D hb f) := 
     rw [←same_span D hb]
     by_cases eq : x=y
     · subst y
-      exact (LocalStars.span_two_fifteen D cap hb ax by'.symm).trans (by decide)
-    · have adj := VoronoiFourStar.face_edge D.normalizedCover f eq hx hy
-      exact MacroDomain.three D hb cap ax adj by'.symm
+      exact (Minimality.LocalStars.span_two_fifteen D cap hb ax by'.symm).trans (by decide)
+    · have adj := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover f eq hx hy
+      exact Minimality.MacroDomain.three D hb cap ax adj by'.symm
   · intro a aS bS cS
     let b := stepFive a
     let c := stepFive b
     obtain ⟨θ,gap,points⟩ := ordered_switches (arcMap D hb)
-      (fun i => (FiniteCyclicRecurrence.finCongr_rotate hb.symm i).trans (D.boundary.next_eq_finRotate _).symm) cap
+      (fun i => (DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate hb.symm i).trans ((DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary) _).symm) cap
     let p := fun i => D.boundary.switch (arcMap D hb i)
     have turn (i : Pin) : 0<cross (p i) (p (stepFive i)) := by
       simpa only [p,points] using cross_five gap i
@@ -115,4 +119,4 @@ theorem physical (f : D.Face) (cap : R≤workingUpper) : short (seen D hb f) := 
       (turn a) (turn b) last
 
 end
-end DiskCovering.N26.Residual.B15Core.OwnerWindow
+end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.OwnerWindow

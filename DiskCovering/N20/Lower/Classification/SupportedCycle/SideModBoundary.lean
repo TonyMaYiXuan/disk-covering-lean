@@ -8,10 +8,11 @@ public import DiskCovering.N20.Lower.Classification.SupportedCycle.DirectedBound
 /-! The mod-two boundary and the reduced positive directed boundary of one
 actual face subset have the same undirected edge support. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
 open DiskCovering
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 noncomputable section
@@ -37,7 +38,7 @@ direction survives cancellation in the very same positive face boundary. -/
 theorem actualSide_mod_boundary_support {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -128,4 +129,4 @@ theorem actualSide_mod_boundary_support {m : ℕ} {centers : Fin m → Point}
     · simp [hp1,hq1,htwo]
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

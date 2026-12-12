@@ -10,9 +10,10 @@ that order. Its private variables are local to the source block. All port
 terms cancel only after transport to actual ambient labels. The original
 ordered area path is checked against the concatenation of the sector paths.
 -/
-namespace DiskCovering.OrientedSectorTransferKernel
+namespace DiskCovering.Energy.Schur.OrientedSectorTransferKernel
+open Geometry.Basic (cross)
 
-open Exact.HermitianSchur SharedSchurKernel
+open DiskCovering.Energy.Schur.Exact.HermitianSchur DiskCovering.Energy.Schur.SharedSchurKernel
 
 abbrev Edge (n : ℕ) := Fin n × Fin n
 
@@ -77,7 +78,7 @@ private theorem path_transport {n m : ℕ} (f : Fin n → Fin m) (z : Fin m → 
   | nil => rfl
   | cons a as ih =>
     obtain ⟨a,b⟩ := a
-    simp only [areaTerms, List.map_cons, eval, Atom.eval, Function.comp_apply] at ih ⊢
+    simp only [areaTerms, List.map_cons, eval, DiskCovering.Energy.Schur.Exact.HermitianSchur.Atom.eval, Function.comp_apply] at ih ⊢
     rw [ih]
 
 private theorem eval_area_append {n : ℕ} (z : Fin n → Point) (q : ℚ) (a b : List (Edge n)) :
@@ -96,7 +97,7 @@ private theorem fan_sum {n : ℕ} (price : ℚ) (fans : List (Fan n)) (z : Fin n
   | nil => simp [eval, areaTerms]
   | cons f fs ih =>
     simp only [List.flatMap_cons, eval_append, eval_area_append, ih]
-    simp only [Fan.located, LocatedBlock.original, eval_relabel, eval_append, eval_scale,
+    simp only [Fan.located, SharedSchurKernel.LocatedBlock.original, eval_relabel, eval_append, eval_scale,
       Rat.cast_neg, Rat.cast_one, Fan.ports, Fan.originalPath]
     rw [path_transport]
     simp only [Function.comp_def]
@@ -109,10 +110,10 @@ theorem sound {n : ℕ} {c : Certificate n} (h : check c = true) (z : Fin n → 
   have hpath : c.fans.flatMap Fan.originalPath = c.originalPath := of_decide_eq_true hp
   have hcancel := eval_perm (List.isPerm_iff.mp he) z
   let blocks := c.fans.map (fun f => f.located c.areaPrice)
-  have hblocks : blocks.all LocatedBlock.check = true := by simpa [blocks, List.all_map] using hf
+  have hblocks : blocks.all SharedSchurKernel.LocatedBlock.check = true := by simpa [blocks, List.all_map] using hf
   have hh := blocks_sound hblocks z
   have hglue := fan_sum c.areaPrice c.fans z
-  simp only [blocks, List.flatMap_map, Function.comp_def, Fan.located, LocatedBlock.lower] at hh
+  simp only [blocks, List.flatMap_map, Function.comp_def, Fan.located, SharedSchurKernel.LocatedBlock.lower] at hh
   change eval z c.lower ≤ eval z (c.fans.flatMap fun f => (f.located c.areaPrice).original) at hh
   change eval z c.gain = eval z c.loss at hcancel
   rw [hglue, hpath] at hh
@@ -134,4 +135,4 @@ example : check exampleFanPair = true := by decide +kernel
 example : check { exampleFanPair with originalPath := [(1,0), (0,1)] } = false := by
   decide +kernel
 
-end DiskCovering.OrientedSectorTransferKernel
+end DiskCovering.Energy.Schur.OrientedSectorTransferKernel

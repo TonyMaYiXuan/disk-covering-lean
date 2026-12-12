@@ -4,7 +4,10 @@ public import DiskCovering.N26.Lower.Candidate.StationaryLiftTangents
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.StationaryLift
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Root (coordinates_spec)
+open Geometry.Basic (dot sqNorm vsub)
 open Root.Tape
 open scoped BigOperators
 noncomputable section
@@ -80,4 +83,4 @@ theorem tangent_rep (s : Orbit) (j : Fin 2) :
   · exact tangent_triple 4 j
 
 end
-end DiskCovering.N26.Candidate.StationaryLift
+end DiskCovering.N26.Lower.Candidate.StationaryLift

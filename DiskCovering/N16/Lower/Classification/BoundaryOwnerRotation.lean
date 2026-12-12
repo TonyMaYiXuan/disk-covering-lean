@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.BoundaryOwnerWinding
 /-! Return the checked normalized anchor winding to the original actual
 Voronoi-site labels without changing their geometric identity. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 theorem signedIncrement_rotatePoint (turn : ℝ) (x y : Point) :
@@ -29,7 +30,7 @@ theorem signedIncrement_rotatePoint (turn : ℝ) (x y : Point) :
   have hrot (p : Point) : pointComplex (rotatePoint turn p) = u * pointComplex p := by
     apply Complex.ext <;>
       simp [u, θ, pointComplex, circlePoint, rotatePoint,
-        DiskCovering.UnitDiskVoronoi.rotatePoint, Complex.mul_re, Complex.mul_im]; ring
+        Geometry.UnitDiskVoronoi.rotatePoint, Complex.mul_re, Complex.mul_im]; ring
   unfold signedIncrement
   rw [hrot y, hrot x, mul_div_mul_left _ _ hu]
 
@@ -72,4 +73,4 @@ theorem CyclicBoundaryOwnerWalk.boundary_site_winding
           exact (hstep i).symm
     _ = 2 * Real.pi := model.boundary_owner_winding hnoBoundary
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

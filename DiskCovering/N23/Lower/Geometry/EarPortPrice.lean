@@ -10,8 +10,9 @@ arc, shared by their two ports; patch faces retain their two different
 terminal arcs. The theorem charges every arc once and pays the proved
 discount for every normal-to-patch incidence.
 -/
-namespace DiskCovering.N23.Geometry.EarPortPrice
-open SupportCapacity EarMixedPrice
+namespace DiskCovering.N23.Lower.Geometry.EarPortPrice
+open Root (U)
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarMixedPrice
 open scoped BigOperators Classical
 noncomputable section
 
@@ -24,7 +25,7 @@ variable (arc : F × Fin 2 → ℝ)
 def mixed : Finset (F × Fin 2) :=
   Finset.univ.filter fun p => normal p.1 ∧ ¬ normal (mate p).1
 
-def pairValue (p : F × Fin 2) : ℝ := EarMixedPrice.J (max (arc p) (arc (mate p)))/2
+def pairValue (p : F × Fin 2) : ℝ := DiskCovering.N23.Lower.Geometry.EarMixedPrice.J (max (arc p) (arc (mate p)))/2
 
 omit [Fintype F] in
 include hinv in
@@ -84,12 +85,12 @@ geometry is kept in `arc`; the only transport hypothesis identifies the
 two occurrences of a normal face's one real support owner. -/
 theorem budget (ha : ∀ p, arc p ∈ physicalDomain U)
     (hn : ∀ f, normal f → ∀ j : Fin 2, arc (f,j) = arc (f,0)) :
-    (∑ f : F, if normal f then EarMixedPrice.E (arc (f,0)) else
+    (∑ f : F, if normal f then DiskCovering.N23.Lower.Geometry.EarMixedPrice.E (arc (f,0)) else
       ∑ j : Fin 2, pairValue mate arc (f,j)) ≤
     (∑ f : F, if normal f then line (arc (f,0)) else
       ∑ j : Fin 2, line (arc (f,j))) -
-      ((mixed mate normal).card : ℝ)*(EarMixedPriceInput.discount : ℝ) := by
-  let ne : ℝ := ∑ f : F, if normal f then EarMixedPrice.E (arc (f,0)) else 0
+      ((mixed mate normal).card : ℝ)*(DiskCovering.N23.Lower.Geometry.EarMixedPriceInput.discount : ℝ) := by
+  let ne : ℝ := ∑ f : F, if normal f then DiskCovering.N23.Lower.Geometry.EarMixedPrice.E (arc (f,0)) else 0
   let nc : ℝ := ∑ f : F, if normal f then line (arc (f,0)) else 0
   let nj : ℝ := ∑ p : F × Fin 2,
     if normal p.1 ∧ ¬ normal (mate p).1 then pairValue mate arc p else 0
@@ -100,13 +101,13 @@ theorem budget (ha : ∀ p, arc p ∈ physicalDomain U)
   let qc : ℝ := ∑ p : F × Fin 2,
     if ¬ normal p.1 ∧ ¬ normal (mate p).1 then line (arc p) else 0
   have group (f : F) :
-      (if normal f then EarMixedPrice.E (arc (f,0)) + ∑ j : Fin 2,
+      (if normal f then DiskCovering.N23.Lower.Geometry.EarMixedPrice.E (arc (f,0)) + ∑ j : Fin 2,
         if ¬ normal (mate (f,j)).1 then pairValue mate arc (f,j) else 0 else 0) ≤
       (if normal f then line (arc (f,0)) + ∑ j : Fin 2,
         if ¬ normal (mate (f,j)).1 then line (arc (mate (f,j))) else 0 else 0) -
       (if normal f then
         ((Finset.univ.filter fun j : Fin 2 => ¬ normal (mate (f,j)).1).card : ℝ) else 0)*
-        (EarMixedPriceInput.discount : ℝ) := by
+        (DiskCovering.N23.Lower.Geometry.EarMixedPriceInput.discount : ℝ) := by
     by_cases hf : normal f
     · simp only [ite_eq_left hf]
       have h := normal_ends (ha (f,0)) (fun j => arc (mate (f,j)))
@@ -114,7 +115,7 @@ theorem budget (ha : ∀ p, arc p ∈ physicalDomain U)
       simpa only [Finset.sum_filter,pairValue,hn f hf] using h
     · simp only [ite_eq_right hf,zero_mul,sub_zero,le_refl]
   have hg := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset F)) => group f)
-  have hleft : (∑ f : F, if normal f then EarMixedPrice.E (arc (f,0)) + ∑ j : Fin 2,
+  have hleft : (∑ f : F, if normal f then DiskCovering.N23.Lower.Geometry.EarMixedPrice.E (arc (f,0)) + ∑ j : Fin 2,
       if ¬ normal (mate (f,j)).1 then pairValue mate arc (f,j) else 0 else 0) = ne+nj := by
     dsimp only [ne,nj]
     rw [Fintype.sum_prod_type,← Finset.sum_add_distrib]
@@ -144,7 +145,7 @@ theorem budget (ha : ∀ p, arc p ∈ physicalDomain U)
     rw [patch_patch_cost_reindex mate hinv normal arc] at hh
     change pj ≤ (qc+qc)/2 at hh
     linarith only [hh]
-  have hvalue : (∑ f : F, if normal f then EarMixedPrice.E (arc (f,0)) else
+  have hvalue : (∑ f : F, if normal f then DiskCovering.N23.Lower.Geometry.EarMixedPrice.E (arc (f,0)) else
       ∑ j : Fin 2, pairValue mate arc (f,j)) = ne+nj+pj := by
     dsimp only [ne,nj,pj]
     rw [mixed_value_reindex mate hinv normal arc,Fintype.sum_prod_type,
@@ -225,4 +226,4 @@ theorem two_le_mixed (sgn : F × Fin 2 → ℝ)
 end
 
 end
-end DiskCovering.N23.Geometry.EarPortPrice
+end DiskCovering.N23.Lower.Geometry.EarPortPrice

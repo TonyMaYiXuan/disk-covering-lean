@@ -7,9 +7,9 @@ meta import DiskCovering.Energy.Analytic.CosineGroupingReal
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
 open scoped BigOperators
-open HarmonicFourier CosinePolynomial HarmonicTensorBounds
+open DiskCovering.Energy.Harmonic.HarmonicFourier DiskCovering.Energy.Analytic.CosinePolynomial DiskCovering.Energy.Harmonic.HarmonicTensorBounds
 abbrev Raw := RawMode 15
 
 def atCoord (m : HessianMode) (i : Anchor) : Int :=
@@ -69,18 +69,18 @@ theorem frequencies_checked : hModes.all (fun m => (bucket m).all fun r =>
 theorem raw_cast (r : Raw) : (rawCoefficient r : ℝ) = modelCoefficients proposal r := by
   rcases r with p|⟨p,q⟩ <;>
     simp [rawCoefficient,pairProduct,modelCoefficients,weights,rows,quadraticMoment,quarticMoment,
-      weighted,HarmonicTensorBounds.quadratic,HarmonicTensorBounds.quartic,tensor]
+      weighted,DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic,DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quartic,tensor]
 
-noncomputable def modePhase (m : HessianMode) (θ : Anchor → ℝ) := CosinePolynomial.phase (fun i => (atCoord m i : ℝ)) θ
+noncomputable def modePhase (m : HessianMode) (θ : Anchor → ℝ) := DiskCovering.Energy.Analytic.CosinePolynomial.phase (fun i => (atCoord m i : ℝ)) θ
 
 theorem mode_test (m : HessianMode) (hm : m∈hModes) (r : Raw) (hr : r∈bucket m) (θ h : Anchor → ℝ) :
-    Real.cos (CosinePolynomial.phase (rawFrequencyReal r) θ)*(CosinePolynomial.phase (rawFrequencyReal r) h)^2 =
+    Real.cos (DiskCovering.Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal r) θ)*(DiskCovering.Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal r) h)^2 =
       Real.cos (modePhase m θ)*(modePhase m h)^2 := by
   have checks := List.all_eq_true.mp frequencies_checked m hm
   have freq := List.all_eq_true.mp checks r hr
   obtain hp | hn := of_decide_eq_true freq
-  · simp [modePhase,CosinePolynomial.phase,rawFrequencyReal,hp]
-  · simp [modePhase,CosinePolynomial.phase,rawFrequencyReal,hn,neg_mul,Finset.sum_neg_distrib]
+  · simp [modePhase,DiskCovering.Energy.Analytic.CosinePolynomial.phase,rawFrequencyReal,hp]
+  · simp [modePhase,DiskCovering.Energy.Analytic.CosinePolynomial.phase,rawFrequencyReal,hn,neg_mul,Finset.sum_neg_distrib]
 
 theorem flat_sum {A B : Type*} (L : List A) (b : A → List B) (f : B → ℝ) :
     ((L.flatMap b).map f).sum = (L.map (fun a => ((b a).map f).sum)).sum := by
@@ -100,8 +100,8 @@ set_option maxRecDepth 10000 in
 theorem grouped_second (θ h : Anchor → ℝ) :
     second rawFrequencyReal (modelCoefficients proposal) θ h =
       (hModes.map fun m => -(coeff m : ℝ)*Real.cos (modePhase m θ)*(modePhase m h)^2).sum := by
-  let f (r : Raw) := -modelCoefficients proposal r*Real.cos (CosinePolynomial.phase (rawFrequencyReal r) θ)*
-    (CosinePolynomial.phase (rawFrequencyReal r) h)^2
+  let f (r : Raw) := -modelCoefficients proposal r*Real.cos (DiskCovering.Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal r) θ)*
+    (DiskCovering.Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal r) h)^2
   have pp := List.mergeSort_perm allRaw rawOrder
   rw [← partition_checked] at pp
   have hp := (List.mergeSort_perm _ rawOrder).symm.trans pp
@@ -116,8 +116,8 @@ theorem grouped_second (θ h : Anchor → ℝ) :
   have inner : (bucket m).map f = (bucket m).map (fun r => (rawCoefficient r:ℝ)*(-a)) := by
     apply List.map_congr_left
     intro r hr
-    change -modelCoefficients proposal r*Real.cos (CosinePolynomial.phase (rawFrequencyReal r) θ)*
-      (CosinePolynomial.phase (rawFrequencyReal r) h)^2 = _
+    change -modelCoefficients proposal r*Real.cos (DiskCovering.Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal r) θ)*
+      (DiskCovering.Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal r) h)^2 = _
     rw [mul_assoc,mode_test m hm r hr θ h,raw_cast]
     dsimp [a]
     ring
@@ -128,4 +128,4 @@ theorem grouped_second (θ h : Anchor → ℝ) :
     mass * Real.cos (modePhase m θ) * modePhase m h ^ 2
   exact (mul_assoc _ _ _).symm
 
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

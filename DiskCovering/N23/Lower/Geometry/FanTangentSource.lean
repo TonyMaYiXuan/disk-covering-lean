@@ -6,9 +6,9 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityTangentCertific
 
 /-! Finite point data for the supplied fan-footprint tangents. No real
 analysis, classical choice, or matrix data is imported by this checker. -/
-namespace DiskCovering.N23.Geometry.FanTangent
+namespace DiskCovering.N23.Lower.Geometry.FanTangent
 
-open DiskCovering.Interval SupportCapacity.TangentCertificate
+open Exact.Interval Energy.SupportCapacity.TangentCertificate
 
 structure Certificate where
   anchor : ℚ
@@ -55,4 +55,4 @@ theorem facts {d : Certificate} (h : check d = true) : Facts d := by
   simp only [Bool.and_eq_true] at h
   exact of_decide_eq_true h.1.1
 
-end DiskCovering.N23.Geometry.FanTangent
+end DiskCovering.N23.Lower.Geometry.FanTangent

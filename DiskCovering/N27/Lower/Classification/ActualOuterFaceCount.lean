@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.ActualSectorDisjoint
-public import DiskCovering.N27.Lower.Classification.ActualFaceBound
+public import DiskCovering.N27.Lower.Classification.Bundle01
 
 @[expose] public section
 
@@ -9,11 +9,11 @@ public import DiskCovering.N27.Lower.Classification.ActualFaceBound
 table. The only central-card input is supplied separately by the four
 already classified original central catalogs. All sector disjointness,
 zero widths, OII distinctions and outer cardinalities are proved here. -/
-namespace DiskCovering.N27.Classification.ActualOuterFaceCount
+namespace DiskCovering.N27.Lower.Classification.ActualOuterFaceCount
 
-open UnitDiskVoronoi CentralPatchBoundary TwoLayerBoundaryCount CentralBarrier
-open SupportRunOrder ActualShellOuterLink ActualSectorFilling ActualSectorFaceData
-open ActualSectorIncidence ActualSectorDisjoint ActualOuterData
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualShellOuterLink DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.ActualSectorFaceData
+open DiskCovering.N27.Lower.Classification.ActualSectorIncidence DiskCovering.N27.Lower.Classification.ActualSectorDisjoint DiskCovering.N27.Lower.Classification.ActualOuterData
 open scoped Classical BigOperators
 noncomputable section
 
@@ -22,7 +22,7 @@ local instance : NeZero D.size := ⟨by have := D.size_ge_three; omega⟩
 variable (L : ActualSupportLift C D)
 
 theorem sector_face_subset
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (j : Fin D.size) {f : C.Face} (hf : f ∈ sectorFaces C D L j) :
     f.val ⊆ carrier C D L j := by
@@ -32,7 +32,7 @@ theorem sector_face_subset
   · simp only [sectorFaces,ite_eq_right hw,Finset.notMem_empty] at hf
 
 theorem sector_faces_card
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (j : Fin D.size) : (sectorFaces C D L j).card = width C D L j := by
   by_cases hw : 0 < width C D L j
@@ -49,9 +49,9 @@ theorem sector_faces_card
         exact Finset.mem_image.mpr ⟨t',Finset.mem_filter.mpr ⟨Finset.mem_univ _,ht⟩,rfl⟩
     have hcard : A.card = (selected C D L j).card := by
       rw [←hA,Finset.card_image_of_injective _ Subtype.val_injective]
-    have hn := ActualSectorLabels.count_bounds C D L j hp hw
+    have hn := DiskCovering.N27.Lower.Classification.ActualSectorLabels.count_bounds C D L j hp hw
     have hcat := (actual_catalan_and_all_oi C D L j hp ha hdeep hw).1
-    have hc := OuterFanGrammar.catalog_card hn.1 hn.2 (selected C D L j) hcat
+    have hc := DiskCovering.N27.Lower.Classification.OuterFanGrammar.catalog_card hn.1 hn.2 (selected C D L j) hcat
     have hselected : (selected C D L j).card = width C D L j := by
       change (selected C D L j).card+2=1+(width C D L j+1) at hc
       omega
@@ -78,7 +78,7 @@ theorem carriers_inter_subset (j k : Fin D.size) (hjk : j ≠ k) :
     · exact Finset.mem_inter.mpr ⟨hvj,hvk⟩
 
 theorem sectors_disjoint
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (j k : Fin D.size) (hjk : j ≠ k) :
     Disjoint (sectorFaces C D L j) (sectorFaces C D L k) := by
@@ -94,7 +94,7 @@ theorem sectors_disjoint
   omega
 
 theorem central_sector_disjoint
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (j : Fin D.size) : Disjoint (centralFaces C) (sectorFaces C D L j) := by
   apply Finset.disjoint_left.mpr
@@ -116,7 +116,7 @@ theorem central_oii_disjoint : Disjoint (centralFaces C) (oiiFaces C D) := by
   exact D.outside_not_subset C.block_subset_nonowners i (Finset.mem_filter.mp hc).2
 
 theorem oii_sector_disjoint
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (j : Fin D.size) : Disjoint (oiiFaces C D) (sectorFaces C D L j) := by
   apply Finset.disjoint_left.mpr
@@ -128,7 +128,7 @@ theorem shell_next_next_ne (i : Fin D.size) :
     finRotate D.size (finRotate D.size i) ≠ i := by
   intro he
   have hv := congrArg Fin.val he
-  simp only [FiniteDirectedCycles.finRotate_val] at hv
+  simp only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hv
   have hn := D.size_ge_three
   have hi := i.isLt
   by_cases hfirst : i.val+1 < D.size
@@ -171,7 +171,7 @@ theorem oii_faces_card : (oiiFaces C D).card = D.size := by
   simp
 
 theorem all_sector_faces_card
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block) :
     (Finset.univ.biUnion (sectorFaces C D L)).card = C.ownerCycle.count := by
   have hd : (↑(Finset.univ : Finset (Fin D.size)) : Set (Fin D.size)).PairwiseDisjoint
@@ -186,7 +186,7 @@ theorem all_sector_faces_card
   exact L.increment_sum
 
 theorem outer_faces_card
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block) :
     (outerFaces C D L).card = D.size+C.ownerCycle.count := by
   have hd : Disjoint (oiiFaces C D) (Finset.univ.biUnion (sectorFaces C D L)) := by
@@ -198,7 +198,7 @@ theorem outer_faces_card
     all_sector_faces_card C D L hp ha hdeep]
 
 theorem central_outer_disjoint
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block) :
     Disjoint (centralFaces C) (outerFaces C D L) := by
   apply Finset.disjoint_left.mpr
@@ -209,7 +209,7 @@ theorem central_outer_disjoint
     exact (Finset.disjoint_left.mp (central_sector_disjoint C D L hp ha hdeep j)) hc hj
 
 theorem all_faces_card
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (hcentral : (centralFaces C).card = D.size+2*C.blockDeep.card-2) :
     (allFaces C D L).card = C.ownerCycle.count+2*D.size+2*C.blockDeep.card-2 := by
@@ -223,18 +223,18 @@ including pure OOO faces. This is stronger than retaining a necessary
 subgraph and is the exact guard for the original missing-three-clique
 filter. It uses the sharp original face bound, not a Jordan assumption. -/
 theorem all_faces_eq_univ
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (hcentral : (centralFaces C).card = D.size+2*C.blockDeep.card-2) :
     allFaces C D L = Finset.univ := by
-  apply ActualFaceBound.eq_univ_of_card_bound
+  apply DiskCovering.N27.Lower.Classification.ActualFaceBound.eq_univ_of_card_bound
   rw [all_faces_card C D L hp ha hdeep hcentral]
-  have hsize := ActualPhaseNetwork.size_eq_siteCount C D ha
+  have hsize := DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.size_eq_siteCount C D ha
   have hs := D.size_ge_three
   omega
 
 theorem original_three_clique_retained
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (ha : C.outsideBlock.card = 0) (hdeep : deepSites C.centers ⊆ C.block)
     (hcentral : (centralFaces C).card = D.size+2*C.blockDeep.card-2)
     {a b c : Fin C.siteCount}
@@ -253,4 +253,4 @@ theorem original_three_clique_retained
 
 
 end
-end DiskCovering.N27.Classification.ActualOuterFaceCount
+end DiskCovering.N27.Lower.Classification.ActualOuterFaceCount

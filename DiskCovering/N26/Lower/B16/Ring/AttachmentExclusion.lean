@@ -5,8 +5,11 @@ public import DiskCovering.N26.Lower.B16.Ring.AttachmentCostCatalog
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
-open Classification Classification.ActualCentral CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (endpoints)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 
 /-- The original eight-shell block with one exterior attachment is impossible.
@@ -21,7 +24,7 @@ theorem attachment_excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     AttachmentDomain.actual_budget D A cap C hb hm eight extra single
   obtain ⟨costs⟩ := AttachmentCosts.actual_prices member read hit
   apply AttachmentCosts.original_costs_exclude D A cap C hm hb eight p _ single weighted endpoints
-  simpa only [Star.scaled_length] using costs
+  simpa only [DiskCovering.N26.Lower.Residual.Star.scaled_length] using costs
 
 /-- All ten original interior sites belong to the root block in either
 remaining sixteen-owner geometry. -/
@@ -36,4 +39,4 @@ theorem full_regimes {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
   · exact ⟨full,ten,Or.inr ⟨nine,one⟩⟩
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

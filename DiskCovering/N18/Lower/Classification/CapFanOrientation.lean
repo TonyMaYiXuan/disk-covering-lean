@@ -9,7 +9,7 @@ meta import DiskCovering.N18.Lower.Classification.CapFanCompatibility
 does not regenerate or discard any triangle; it changes every local owner
 index by the same map j ↦ weight-j. -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 def reverseCap (c : Cap) : Cap :=
   ⟨c.removed,faceCode (c.faces.map (fun f => f.map (fun j => capWeight c-j)))⟩
@@ -83,4 +83,4 @@ theorem reverse_cap_actual_faces {α : Type*} [DecidableEq α]
   exact hindex j (cap_vertex_le_weight he hc (List.mem_toFinset.mp hrow)
     (List.mem_toFinset.mp hj))
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

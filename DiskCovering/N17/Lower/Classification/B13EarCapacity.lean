@@ -8,9 +8,10 @@ public import DiskCovering.N17.Lower.Classification.B13EarGeometry
 supported cycle.  All other owners remain in the responsibility sum;
 the proof does not assume there are no additional ears. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.AngleIncrement
+open DiskCovering.Geometry.Basic.AngleIncrement
 open scoped BigOperators Classical
 
 noncomputable section
@@ -65,6 +66,7 @@ theorem selected_finset_arc_lower (T : Finset (Fin G.boundary.count))
 end PreparedCover
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -147,9 +149,9 @@ theorem one_guard_ear_impossible (hB : G.boundary.count=13)
   obtain ⟨f,hf⟩ := G.thirteen_ear_face_exists hB i hear
   have hmid := G.true_ear_middle_not_guard S i f hf j
   have hQ := G.thirteen_ear_Q_conditions hB i hear
-  have hqrod : ActualPrice.RadialConditions .q (G.earArc i)
+  have hqrod : DiskCovering.N17.Lower.Classification.ActualPrice.RadialConditions .q (G.earArc i)
       ‖pointComplex (G.centers (G.boundary.owner (S.support j)))‖ := by
-    simp only [PreparedCover.earOwners,Finset.mem_insert,Finset.mem_singleton] at hj
+    simp only [DiskCovering.N17.Lower.Classification.PreparedCover.earOwners,Finset.mem_insert,Finset.mem_singleton] at hj
     rcases hj with h | h | h
     · simpa only [h] using hQ.1
     · exact (hmid h).elim
@@ -199,7 +201,7 @@ theorem ear_endpoints_guards (hB : G.boundary.count=13)
   have hjm := G.true_ear_middle_not_guard S i f hf j
   have hkm := G.true_ear_middle_not_guard S i f hf k
   have hinj := S.support_injective_B13 hB
-  simp only [PreparedCover.earOwners,Finset.mem_insert,Finset.mem_singleton] at hj hk
+  simp only [DiskCovering.N17.Lower.Classification.PreparedCover.earOwners,Finset.mem_insert,Finset.mem_singleton] at hj hk
   rcases hj with hj | hj | hj <;> rcases hk with hk | hk | hk
   all_goals first
     | exact False.elim (hjm hj)
@@ -210,4 +212,4 @@ theorem ear_endpoints_guards (hB : G.boundary.count=13)
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

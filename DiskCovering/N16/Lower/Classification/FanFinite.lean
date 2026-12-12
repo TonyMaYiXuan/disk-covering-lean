@@ -7,9 +7,9 @@ public import DiskCovering.N16.Lower.Classification.FanTargets
 /-! Direct finite witnesses for the positive-fan parameter domain.  This is
     deliberately separate from the geometry that must produce those parameters. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
-open DiskCovering.N16
+
 
 structure FanKey where
   boundary : ℕ
@@ -167,4 +167,4 @@ def fanCertificateCheck (rows : List FanRow) : Bool :=
   rows.all fanRowCheck &&
   fanDomain.all (fun key => (rows.map FanRow.key).count key == 1)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

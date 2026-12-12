@@ -4,7 +4,9 @@ public import DiskCovering.N16.Lower.Classification.PairIncidence
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -39,10 +41,10 @@ theorem pair_faces_eq_one_of_unique_boundary {m : ℕ}
       · exact ⟨f, hfi, hfj⟩
   obtain ⟨f, hfi, hfj⟩ := hface
   have hmem : f.val ∈ voronoiPairFaces centers i j := by
-    simp [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces, f.prop, hfi, hfj]
+    simp [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces, f.prop, hfi, hfj]
   have hlower : 0 < (voronoiPairFaces centers i j).card := Finset.card_pos.mpr ⟨f.val, hmem⟩
   have hupper := pair_faces_le_one_of_boundary centers hinj hcenters
     hnoThree hnoFour hnoBoundary hij hpunit hpi hpj
   omega
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

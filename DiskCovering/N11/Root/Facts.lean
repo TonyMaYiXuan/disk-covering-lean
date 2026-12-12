@@ -13,15 +13,17 @@ contacts, and tangency from the KKT equations rather than taking those
 conclusions as fields.
 -/
 
-namespace DiskCovering.N11.RootFacts11
+namespace DiskCovering.N11.Root.RootFacts11
+open Geometry.Basic (dot)
+open Energy.Graph (divergence weightedForce)
 
-open Candidate CandidateBridgeContracts11 RootBalance11
+open Lower.Candidate Lower.Candidate.CandidateBridgeContracts11 DiskCovering.N11.Root.RootBalance11
 noncomputable section
 
-abbrev Node := RootBalance11.Node
-abbrev Edge := RootBalance11.Edge
-abbrev Anchor := RootBalance11.Anchor
-abbrev Angle := RootBalance11.Angle
+abbrev Node := DiskCovering.N11.Root.RootBalance11.Node
+abbrev Edge := DiskCovering.N11.Root.RootBalance11.Edge
+abbrev Anchor := DiskCovering.N11.Root.RootBalance11.Anchor
+abbrev Angle := DiskCovering.N11.Root.RootBalance11.Angle
 
 def shiftAngle (θ : Angle) : Angle := fun i => θ i - θ 0
 
@@ -53,22 +55,22 @@ structure RootSemanticOutput11 where
   radius_binding : kkt.t = radius^2
   weight_positive : ∀ e, 0 < kkt.weights e
   weight_enclosure : ∀ e,
-    |kkt.weights e - CandidateResponse11.weights CandidateResponse11.actual e| ≤ 1/10^35
-  target_enclosure : |radius^2 - (CandidateSemantics11.proposalSquaredRadius : ℝ)| ≤ 1/10^20
+    |kkt.weights e - Lower.Candidate.CandidateResponse11.weights Lower.Candidate.CandidateResponse11.actual e| ≤ 1/10^35
+  target_enclosure : |radius^2 - (Lower.Candidate.CandidateSemantics11.proposalSquaredRadius : ℝ)| ≤ 1/10^20
   source_angle : Angle
   anchor_coordinates : ∀ i, kkt.z (anchorNode i) = circlePoint source_angle i
   gap_bounds : ∀ i, 0 ≤ cyclicGap source_angle i ∧
-    cyclicGap source_angle i ≤ (CandidateInput.gapCap : ℝ)
+    cyclicGap source_angle i ≤ (Lower.Candidate.CandidateInput.gapCap : ℝ)
 
 structure RootFacts where
   w : Edge → ℝ
   θstar : Angle
   zstar : Node → Point
-  contracts : CandidateBridgeContracts11.RootHypotheses w θstar zstar
+  contracts : Lower.Candidate.CandidateBridgeContracts11.RootHypotheses w θstar zstar
 
 theorem orderedDomain_of_gap_bounds (θ : Angle)
     (hgap : ∀ i, 0 ≤ cyclicGap θ i ∧
-      cyclicGap θ i ≤ (CandidateInput.gapCap : ℝ)) :
+      cyclicGap θ i ≤ (Lower.Candidate.CandidateInput.gapCap : ℝ)) :
     OrderedDomain (shiftAngle θ) := by
   refine ⟨shiftAngle_zero θ, ?_⟩
   intro i
@@ -106,13 +108,13 @@ noncomputable def assemble (d : RootSemanticOutput11) : RootFacts := by
   refine ⟨d.weight_positive, d.kkt.weight_sum, d.weight_enclosure,
     d.target_enclosure, hdomain, hanchors, hfree, hcontacts, ?_⟩
   intro i
-  simpa [zstar, p, KKTPoint.weights] using htangent i
+  simpa [zstar, p, RootBalance11.KKTPoint.weights] using htangent i
 
 theorem assemble_contracts (d : RootSemanticOutput11) :
-    CandidateBridgeContracts11.RootHypotheses (assemble d).w
+    Lower.Candidate.CandidateBridgeContracts11.RootHypotheses (assemble d).w
       (assemble d).θstar (assemble d).zstar :=
   (assemble d).contracts
 
 
 end
-end DiskCovering.N11.RootFacts11
+end DiskCovering.N11.Root.RootFacts11

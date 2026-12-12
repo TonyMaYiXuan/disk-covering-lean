@@ -6,11 +6,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreShortCycle
 
 /-! Exact F₂ support for the genuine 2/3-step two-core short cap. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 open scoped Classical
 
 noncomputable section
@@ -87,4 +87,4 @@ theorem twoCoreShortChord_support3 (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin s.B
   simp
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

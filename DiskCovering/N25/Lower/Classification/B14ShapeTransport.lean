@@ -8,9 +8,10 @@ public import DiskCovering.N25.Lower.Classification.B14AnnularActual
 original diagram. A source triangle is identified by its three actual sites,
 and a two-site group may repeat the first label. -/
 
-namespace DiskCovering.N25.Classification.B14ShapeTransport
+namespace DiskCovering.N25.Lower.Classification.B14ShapeTransport
+open DiskCovering.Geometry.Rod (orient)
 
-open B14AnnularForm B14AnnularActual UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification.B14AnnularForm DiskCovering.N25.Lower.Classification.B14AnnularActual DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 open scoped Classical
 noncomputable section
 
@@ -40,7 +41,7 @@ variable {C} {s : Shape} (A : Original C s)
 def picked (t : Triangle) : VoronoiFace C.center :=
   if h : t∈activeGeometry s then ⟨_,A.faces t h⟩
   else if h : t∈s.band++s.core then Classical.choose (A.common t h)
-    else B14FaceBudget.edgeFace C ⟨0,by have := C.boundary_lower; omega⟩
+    else DiskCovering.N25.Lower.Classification.B14FaceBudget.edgeFace C ⟨0,by have := C.boundary_lower; omega⟩
 
 theorem picked_active {t : Triangle} (h : t∈activeGeometry s) : (picked A t).val=faceSites C A.label t := by
   simp only [picked,dite_eq_left h]
@@ -60,7 +61,7 @@ theorem covered {t : Triangle} (ht : t∈s.band++s.core) {v : V} (hv : v∈sites
     exact (Classical.choose_spec (A.common t ht)) hs
 
 theorem active_map (r : Row) :
-    (active r).map Face.triangle=activeGeometry (footprint r) := by
+    (active r).map B14AnnularForm.Face.triangle=activeGeometry (footprint r) := by
   by_cases hc : r.corePrice=0 <;> simp [footprint,active,activeGeometry,hc]
 
 def actualPoint (v : V) : Point :=
@@ -81,7 +82,7 @@ def chart (r : Row) (hs : footprint r=s) : Chart C r := by
   classical
   have ma (f : Face) (hf : f∈r.band++r.core) : f.triangle∈s.band++s.core := by
     rw [←hs]
-    change f.triangle∈r.band.map Face.triangle++r.core.map Face.triangle
+    change f.triangle∈r.band.map B14AnnularForm.Face.triangle++r.core.map B14AnnularForm.Face.triangle
     rw [←List.map_append]
     exact List.mem_map.mpr ⟨_,hf,rfl⟩
   have act (f : Face) (hf : f∈active r) : f.triangle∈activeGeometry s := by
@@ -98,7 +99,7 @@ def chart (r : Row) (hs : footprint r=s) : Chart C r := by
     simp only [actualPoint,dite_eq_right h,A.owners]
   · intro f hf v hv
     exact dite_eq_right (not_lt.mpr (A.centers _ (ma f hf) v hv))
-  · let l := (active r).map Face.triangle
+  · let l := (active r).map B14AnnularForm.Face.triangle
     have hl : l=activeGeometry s := (active_map r).trans (congrArg activeGeometry hs)
     have nd : (l.map (faceSites C A.label)).Nodup := by rw [hl]; exact A.distinct
     have he : (l.map (picked A)).map Subtype.val=l.map (faceSites C A.label) := by
@@ -111,4 +112,4 @@ def chart (r : Row) (hs : footprint r=s) : Chart C r := by
     simpa only [l,List.map_map,Function.comp_def] using out
 
 end
-end DiskCovering.N25.Classification.B14ShapeTransport
+end DiskCovering.N25.Lower.Classification.B14ShapeTransport

@@ -13,9 +13,9 @@ the actual function value and actual derivative at the reference point.
 Both derivative endpoints and both arc-error endpoints enter the bound.
 -/
 
-namespace DiskCovering.SupportCapacity.TangentSupport
+namespace DiskCovering.Energy.SupportCapacity.TangentSupport
 
-open DiskCovering.Interval
+open Exact.Interval
 
 structure Certificate where
   reference : ℚ
@@ -64,7 +64,7 @@ theorem check_sound_on (c : Certificate) (hc : check c = true)
     exact_mod_cast (le_max_right (0 : ℚ)
       (mulBounds (addBounds c.derivative (pointBounds c.price))
         ⟨-c.reference, c.arcHi - c.reference⟩).hi)
-  have ht := ConcaveSupportCertificate.le_tangent hconc href ha hd
+  have ht := Analytic.ConcaveSupportCertificate.le_tangent hconc href ha hd
   linarith
 
-end DiskCovering.SupportCapacity.TangentSupport
+end DiskCovering.Energy.SupportCapacity.TangentSupport

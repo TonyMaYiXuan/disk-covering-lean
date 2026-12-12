@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.FillingSupport
+public import DiskCovering.N27.Lower.Classification.Bundle04
 public import DiskCovering.Geometry.FiniteComplex.FiniteLinkDegree
 
 @[expose] public section
@@ -11,9 +11,9 @@ no owner-containing face.  The coefficients and actual edge coordinates
 are retained for local parity and block-topology arguments.
 -/
 
-namespace DiskCovering.N27.Classification
+namespace DiskCovering.N27.Lower.Classification
 
-open UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler FiniteCycleFilling
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -71,7 +71,7 @@ theorem coeff_eq_of_shared_owner_edge {o a : Fin C.siteCount}
   apply F.coeff_eq_of_shared_zero_edge e f g
   · exact (f.linkTriangle_edge o a).mpr ⟨hoa,hof,haf⟩
   · exact (g.linkTriangle_edge o a).mpr ⟨hoa,hog,hag⟩
-  · exact F.owner_zero e o ho (by simp [e,ActualCompetitor.actualPairEdge])
+  · exact F.owner_zero e o ho (by simp [e,DiskCovering.N27.Lower.Classification.ActualCompetitor.actualPairEdge])
 
 theorem coeff_constant_on_owner_faces {o : Fin C.siteCount}
     (ho : o ∈ C.owners) (f g : C.Face) (hof : o ∈ f.val) (hog : o ∈ g.val) :
@@ -90,7 +90,7 @@ theorem coeff_constant_on_owner_faces {o : Fin C.siteCount}
       (hab : (triangleLinkGraph (fun h : C.Face => h.linkTriangle) o).Adj a b) :
       value a = value b := by
     obtain ⟨_hab,hao,hbo,h,hoh,hah,hbh⟩ := hab
-    rw [Face.linkTriangle_vertices] at hoh hah hbh
+    rw [ActualFaceGeometry.Face.linkTriangle_vertices] at hoh hah hbh
     exact (hvalue a h hao.symm hoh hah).trans (hvalue b h hbo.symm hoh hbh).symm
   have hconstant {a b : Fin C.siteCount}
       (hreach : (triangleLinkGraph (fun h : C.Face => h.linkTriangle) o).Reachable a b) :
@@ -122,7 +122,7 @@ theorem boundaryFace_zero (i : Fin C.ownerCycle.count) :
   have he := F.edge_equation e
   rw [hset] at he
   have hz := F.owner_zero e (C.ownerCycle.owner i) (C.ownerCycle.owner_boundary i)
-    (by simp [e,ActualCompetitor.actualPairEdge])
+    (by simp [e,DiskCovering.N27.Lower.Classification.ActualCompetitor.actualPairEdge])
   simpa only [Finset.sum_singleton,hz] using he
 
 /-- No original owner occurs in any nonzero filling face. -/
@@ -143,7 +143,7 @@ def faces : Finset C.Face := Finset.univ.filter (fun f => F.coeff f = 1)
 
 theorem faces_nonowners {f : C.Face} (hf : f ∈ F.faces) : f.val ⊆ C.nonowners := by
   intro o hof
-  apply TwoLayerBoundaryCount.mem_interiorSites.mpr
+  apply DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr
   intro ho
   have hz := F.coeff_zero_of_owner f ho hof
   have hone := (Finset.mem_filter.mp hf).2
@@ -172,4 +172,4 @@ theorem edge_parity (e : ActualEdge C.centers) :
 
 end NonownerFilling
 end
-end DiskCovering.N27.Classification
+end DiskCovering.N27.Lower.Classification

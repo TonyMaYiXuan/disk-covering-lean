@@ -4,7 +4,8 @@ public import DiskCovering.Energy.Simplex.QuarticSimplex
 
 @[expose] public section
 
-namespace DiskCovering.QuarticSimplex
+namespace DiskCovering.N6.Lower.Energy.QuarticSimplex
+open DiskCovering.Energy.Simplex.QuarticSimplex (monomial polar)
 
 open scoped BigOperators
 
@@ -32,4 +33,4 @@ theorem polar_comp_perm {I : Type*} [Fintype I] {d : ℕ}
       dsimp only [subsets]
       rw [← Finset.powersetCard_map, Finset.map_univ_equiv]
 
-end DiskCovering.QuarticSimplex
+end DiskCovering.N6.Lower.Energy.QuarticSimplex

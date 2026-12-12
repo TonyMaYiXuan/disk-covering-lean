@@ -10,7 +10,8 @@ join at `(1, 0)` and the reflection axis horizontal. The parameters are the
 small disk radius and half the chord joining the common interior contact to
 the first boundary join. -/
 
-namespace DiskCovering.N5.Construction
+namespace DiskCovering.N5.Root.Construction
+open Geometry.Basic (blend dot sqDist_eq sqNorm)
 
 noncomputable section
 
@@ -206,4 +207,4 @@ theorem coordinates_bounds {r u : ℝ} (hr : 0.6093 < r ∧ r < 0.6095)
     constructor <;> linarith
 
 end
-end DiskCovering.N5.Construction
+end DiskCovering.N5.Root.Construction

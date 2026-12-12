@@ -15,12 +15,15 @@ the open arc. Thus every shared unit point is an extracted switch, and its
 two labels are consecutive in the same complete boundary cycle.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryAdjacency
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryDistanceDifference boundaryPoint boundaryPoint_dot boundaryPoint_sqNorm exists_boundary_turn_param exists_positive_side_of_boundary_tie)
+open DiskCovering.Geometry.Basic (sqDist_eq sqDist_pos sqNorm unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
 
 noncomputable section
 
@@ -52,7 +55,7 @@ theorem exists_boundary_turn_in_period {p : Point} (hp : sqNorm p=1) (anchor : �
     linarith
   · exact (boundaryPoint_int_shift v k).trans hv
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.exists_half_open_arc
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.exists_half_open_arc
     {n : ℕ} {centers : Fin n → Point} (C : BoundaryCycle centers) {u : ℝ}
     (hlo : C.turns ⟨0,by omega⟩<u) (hhi : u≤C.turns (Fin.last C.count)) :
     ∃ i : Fin C.count, C.turns i.castSucc<u ∧ u≤C.turns i.succ := by
@@ -80,7 +83,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ex
   dsimp [i] at hval
   omega
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.open_arc_unique_owner
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.open_arc_unique_owner
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R)
     (i : Fin C.count) {u : ℝ}
@@ -108,7 +111,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.op
     sub_nonpos.mpr (hvi.2 j)
   linarith
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.shared_unit_point_is_switch
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.shared_unit_point_is_switch
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R)
     {i j : Fin n} (hij : i≠j) {p : Point} (hp : sqNorm p=1)
@@ -130,7 +133,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.sh
   rw [← hueq]
   exact hup.symm
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.shared_unit_indices_adjacent
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.shared_unit_indices_adjacent
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R) (hR : R<1/2)
     (i j : Fin C.count) (hij : i≠j) {p : Point} (hp : sqNorm p=1)
@@ -151,4 +154,4 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.sh
   · exact False.elim (hij (C.owner_injective (hi1.trans hj1.symm)))
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryAdjacency
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency

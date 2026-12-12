@@ -18,9 +18,9 @@ The same theorem applies to all source envelopes and to independent competitor
 phases.  In particular no candidate symmetry is used.
 -/
 
-namespace DiskCovering.N17.Residual.CosineEnvelope
+namespace DiskCovering.N17.Lower.Residual.CosineEnvelope
 
-open Set DiskCovering.Interval
+open Set Exact.Interval
 
 noncomputable def value (p x : ℝ) : ℝ := Real.cos (2 * Real.pi * x) - p * x
 noncomputable def slope (p x : ℝ) : ℝ := -2 * Real.pi * Real.sin (2 * Real.pi * x) - p
@@ -59,13 +59,13 @@ def sinPoint (u : ℚ) : Bounds :=
   if u = 0 ∨ u = 1 / 2 ∨ u = 1 then ⟨0, 0⟩
   else if u = 1 / 4 then ⟨1, 1⟩
   else if u = 3 / 4 then ⟨-1, -1⟩
-  else ⟨(RationalTrig.sinTurnBounds u).1, (RationalTrig.sinTurnBounds u).2⟩
+  else ⟨(Exact.Interval.RationalTrig.sinTurnBounds u).1, (Exact.Interval.RationalTrig.sinTurnBounds u).2⟩
 
 def cosPoint (u : ℚ) : Bounds :=
   if u = 0 ∨ u = 1 then ⟨1, 1⟩
   else if u = 1 / 2 then ⟨-1, -1⟩
   else if u = 1 / 4 ∨ u = 3 / 4 then ⟨0, 0⟩
-  else ⟨(RationalTrig.cosTurnBounds u).1, (RationalTrig.cosTurnBounds u).2⟩
+  else ⟨(Exact.Interval.RationalTrig.cosTurnBounds u).1, (Exact.Interval.RationalTrig.cosTurnBounds u).2⟩
 
 private theorem sin_quarter : Real.sin (2 * Real.pi * (1/4 : ℝ)) = 1 := by
   rw [show 2 * Real.pi * (1/4 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two]
@@ -96,7 +96,7 @@ theorem sinPoint_sound (u : ℚ) (hu : 0 ≤ u ∧ u ≤ 1) :
     · subst u; simp [Contains, Real.sin_two_pi]
   · subst u; norm_num [Contains, sin_quarter]
   · subst u; norm_num [Contains, sin_three_quarters]
-  · exact RationalTrig.sinTurn_enclosed u hu
+  · exact Exact.Interval.RationalTrig.sinTurn_enclosed u hu
 
 theorem cosPoint_sound (u : ℚ) (hu : 0 ≤ u ∧ u ≤ 1) :
     Contains (cosPoint u) (Real.cos (2 * Real.pi * u)) := by
@@ -112,7 +112,7 @@ theorem cosPoint_sound (u : ℚ) (hu : 0 ≤ u ∧ u ≤ 1) :
   · rcases hq with hq | hq
     · subst u; norm_num [Contains, cos_quarter]
     · subst u; norm_num [Contains, cos_three_quarters]
-  · exact RationalTrig.cosTurn_enclosed u hu
+  · exact Exact.Interval.RationalTrig.cosTurn_enclosed u hu
 
 def mulHull (a b : Bounds) : Bounds :=
   ⟨min (min (a.lo*b.lo) (a.lo*b.hi)) (min (a.hi*b.lo) (a.hi*b.hi)),
@@ -120,7 +120,7 @@ def mulHull (a b : Bounds) : Bounds :=
 
 theorem mulHull_sound {a b : Bounds} {x y : ℝ}
     (hx : Contains a x) (hy : Contains b y) : Contains (mulHull a b) (x*y) := by
-  apply Interval.mul (a := a) (b := b) (c := mulHull a b) _ hx hy
+  apply Exact.Interval.mul (a := a) (b := b) (c := mulHull a b) _ hx hy
   simp [CheckMul, mulHull, min_le_iff, le_max_iff]
 
 inductive Band where
@@ -206,10 +206,10 @@ theorem sinRange_sound (band : Band) (lo hi : ℚ)
       (sin_turn_mono_last (haR.trans hx.1) hbR hx.2).trans hh.2⟩
 
 def negativeTwoPi : Bounds :=
-  ⟨-2 * ScalarTrigInterval.piBounds.hi, -2 * ScalarTrigInterval.piBounds.lo⟩
+  ⟨-2 * Exact.Interval.ScalarTrigInterval.piBounds.hi, -2 * Exact.Interval.ScalarTrigInterval.piBounds.lo⟩
 
 theorem negativeTwoPi_sound : Contains negativeTwoPi (-2 * Real.pi) := by
-  have h := ScalarTrigInterval.pi_contains
+  have h := Exact.Interval.ScalarTrigInterval.pi_contains
   constructor <;> dsimp [Contains, negativeTwoPi] at * <;> push_cast <;> linarith [h.1, h.2]
 
 def derivativeRange (band : Band) (lo hi p : ℚ) : Bounds :=
@@ -465,4 +465,4 @@ theorem Alias.sound {n : ℕ} (a : Alias n) (table : Fin n → Certificate)
     rw [h.2.2.1]
     exact ⟨hl.trans hs.1, hs.2.trans hu⟩
 
-end DiskCovering.N17.Residual.CosineEnvelope
+end DiskCovering.N17.Lower.Residual.CosineEnvelope

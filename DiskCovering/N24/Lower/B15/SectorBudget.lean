@@ -5,9 +5,12 @@ public import DiskCovering.N24.Lower.B14.ShellStress
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15
-open UnitDiskVoronoi VoronoiFaceOrientation FiniteBoundaryIntegral VoronoiStarArea VoronoiStarBudget
-open Kernels Kernels.SignedBudget Exact.HermitianSchur
+namespace DiskCovering.N24.Lower.B15
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget Energy.Schur.Exact.HermitianSchur
 open scoped Classical BigOperators
 noncomputable section
 
@@ -35,7 +38,7 @@ def Cap.OnOriginal {n k : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 theorem Cap.original_le {n k : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hu : D.rho ≤ comparisonRadius) (z : Fin k → Point) (s : Cap k)
     (h : s.OnOriginal D z) (hp : 0 ≤ s.price) :
-    eval z (B14.rimAtoms s.price s.edges) ≤ (s.cost:ℝ) := by
+    eval z (DiskCovering.N24.Lower.B14.rimAtoms s.price s.edges) ≤ (s.cost:ℝ) := by
   obtain ⟨fs,flip,hn,he⟩ := h
   let w (e : Fin D.m × Fin D.m) := cross (D.center e.1) (D.center e.2)
   have hfaces := sum_faces_eq_boundary fs (fun f => directedEdges (positiveTriangle f)) w
@@ -48,14 +51,14 @@ theorem Cap.original_le {n k : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   have hr2 : D.rho^2≤(comparisonQ:ℝ)^2 := sq_le_sq'
     (by change D.rho≤(comparisonQ:ℝ) at hu; linarith [D.radius_nonneg]) hu
   have bound : (∑ f ∈ fs, area f) ≤ fs.card*(1299038106/1000000000)*(comparisonQ:ℝ)^2 := by
-    have hs := Finset.sum_le_sum (s:=fs) (fun f _ => B14.original_face_area_le D.normalizedCover f)
+    have hs := Finset.sum_le_sum (s:=fs) (fun f _ => DiskCovering.N24.Lower.B14.original_face_area_le D.normalizedCover f)
     simp only [Finset.sum_const,nsmul_eq_mul] at hs
-    have hm := mul_le_mul_of_nonneg_right B14.coarse_A (sq_nonneg D.rho)
+    have hm := mul_le_mul_of_nonneg_right DiskCovering.N24.Lower.B14.coarse_A (sq_nonneg D.rho)
     have hq := mul_le_mul_of_nonneg_left hr2 (by norm_num : (0:ℝ)≤1299038106/1000000000)
     linarith [mul_le_mul_of_nonneg_left (hm.trans hq) (Nat.cast_nonneg fs.card)]
   have hnon : 0 ≤ ∑ f ∈ fs, area f := Finset.sum_nonneg (fun f _ =>
     div_nonneg (directed_area_positive D.normalizedCover f).le (by norm_num))
-  rw [B14.rimAtoms_eval,he]
+  rw [DiskCovering.N24.Lower.B14.rimAtoms_eval,he]
   unfold Cap.cost
   cases flip <;> simp only [Bool.false_eq_true,ite_false,ite_true,one_mul,neg_one_mul] at hn ⊢
   · rw [hn]; push_cast
@@ -72,32 +75,32 @@ structure SectorStress (k : ℕ) where
   caps : List (Cap k)
 
 def SectorStress.atoms {k} (s : SectorStress k) := s.base.terms ++
-  s.caps.flatMap (fun c => B14.rimAtoms c.price c.edges)
+  s.caps.flatMap (fun c => DiskCovering.N24.Lower.B14.rimAtoms c.price c.edges)
 def SectorStress.cost {k} (s : SectorStress k) := s.base.cost comparisonQ + (s.caps.map Cap.cost).sum
 def SectorStress.check {k} (s : SectorStress k) : Bool :=
   decide ((∀ g ∈ s.base.rods,0≤totalPrice g.prices) ∧ (∀ x ∈ s.base.inner,0≤x.2) ∧
     (∀ x ∈ s.base.spans,0≤x.price) ∧ (∀ c∈s.caps,0≤c.price) ∧ s.cost<energyFloor) &&
-    Exact.HermitianSchur.check s.atoms
+    Energy.Schur.Exact.HermitianSchur.check s.atoms
 
 theorem SectorStress.sound {n k : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hu : D.rho≤comparisonRadius) (hb : D.B=15) (s : SectorStress k) (hc : s.check=true)
     (z : Fin k → Point)
-    (pins : ∀ g ∈ s.base.rods, B16.PinsOnCover D z g)
+    (pins : ∀ g ∈ s.base.rods, DiskCovering.N24.Lower.B16.PinsOnCover D z g)
     (units : ∀ e∈s.base.units, ∃ i, z e.1=D.boundary.switch i)
     (inner : ∀ e∈s.base.inner, ∃ i, z e.1=D.center i ∧ sqNorm (D.center i)≤D.rho^2)
     (spans : ∀ a∈s.base.spans, (a.lower:ℝ)≤projection z a)
-    (poly : B16.OriginalPolygon D z s.base.polygon)
+    (poly : DiskCovering.N24.Lower.B16.OriginalPolygon D z s.base.polygon)
     (caps : ∀ c∈s.caps, c.OnOriginal D z) : False := by
   obtain ⟨h,hpos⟩ := Bool.and_eq_true_iff.mp hc
   obtain ⟨hg,hi,hs,hp,hcost⟩ := of_decide_eq_true h
   have hr2 : D.rho^2≤(comparisonQ:ℝ)^2 := sq_le_sq'
     (by change D.rho≤(comparisonQ:ℝ) at hu; linarith [D.radius_nonneg]) hu
   have base := physical_budget s.base (u:=comparisonQ) hg hi hs z
-    (fun g h => by obtain ⟨t,ht,he⟩ := B16.pins_have_one_radius D z g (pins g h)
+    (fun g h => by obtain ⟨t,ht,he⟩ := DiskCovering.N24.Lower.B16.pins_have_one_radius D z g (pins g h)
                    exact ⟨t,ht.trans hr2,he⟩)
     (fun e h => by obtain ⟨j,hj⟩ := units e h; rw [hj]; exact D.boundary.switch_unit j)
     (fun e h => by obtain ⟨j,hj,hn⟩ := inner e h; rw [hj]; exact hn.trans hr2) spans
-  have sumcaps := sum_bound s.caps (fun c => eval z (B14.rimAtoms c.price c.edges))
+  have sumcaps := sum_bound s.caps (fun c => eval z (DiskCovering.N24.Lower.B14.rimAtoms c.price c.edges))
     (fun c => (c.cost:ℝ)) (fun c h => c.original_le D hu z (caps c h) (hp c h))
   apply schur_refutes s.atoms z hpos (cost:=(s.cost:ℝ)) (limit:=(energyFloor:ℝ)) ?_
     (original_floor D z _ poly hu hb) (by exact_mod_cast hcost)
@@ -105,10 +108,10 @@ theorem SectorStress.sound {n k : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n
   unfold SectorStress.cost
   push_cast
   rw [List.map_map]
-  change eval z s.base.terms + (s.caps.map (fun c => eval z (B14.rimAtoms c.price c.edges))).sum +
+  change eval z s.base.terms + (s.caps.map (fun c => eval z (DiskCovering.N24.Lower.B14.rimAtoms c.price c.edges))).sum +
     (s.base.polygon.map (edgeEnergy z)).sum ≤
     (s.base.cost comparisonQ : ℝ) + (s.caps.map (fun c => (c.cost : ℝ))).sum
   linarith only [base, sumcaps]
 
 end
-end DiskCovering.N24.B15
+end DiskCovering.N24.Lower.B15

@@ -11,9 +11,11 @@ the complete III table cannot supply the allegedly missing edge coefficient.
 This uses neither a Jordan-curve premise nor a triangle-completion heuristic.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms.InnerEdgeClosure
+namespace DiskCovering.N20.Lower.Classification.NormalForms.InnerEdgeClosure
+open Geometry.Basic (PreparedCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi SupportedCycle FiniteLinkEuler FiniteCycleFilling
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -171,4 +173,4 @@ theorem actual_inner_edge_in_complete_filling {R : ℝ} (D : Data R)
   simp only [Finset.sum_apply,hleft,hcycle,zero_ne_one] at heq
 
 end
-end DiskCovering.N20.Classification.NormalForms.InnerEdgeClosure
+end DiskCovering.N20.Lower.Classification.NormalForms.InnerEdgeClosure

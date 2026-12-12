@@ -9,7 +9,8 @@ public import DiskCovering.Energy.Graph.Stationarity
 identities turn the root chart's 99 zero rod derivatives into left-null
 vectors of a sparse contact Jacobian. No circumradius derivative oracle is
 needed: the Jacobian is defined by the actual barycentric rod forces. -/
-namespace DiskCovering.N23.Candidate.ContactMechanics
+namespace DiskCovering.N23.Lower.Candidate.ContactMechanics
+open Geometry.Basic (cross dot sqNorm vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -35,7 +36,7 @@ theorem barycentric_balance (a b c q : Point)
     ring
 
 def boundaryWeight (a b q : Point) : ℝ :=
-  -dot b (Stationarity.tangent q)/dot (vsub a b) (Stationarity.tangent q)
+  -dot b (Energy.Graph.Stationarity.tangent q)/dot (vsub a b) (Energy.Graph.Stationarity.tangent q)
 
 def boundaryForce (a b q : Point) : Point :=
   let α := boundaryWeight a b q
@@ -43,10 +44,10 @@ def boundaryForce (a b q : Point) : Point :=
    α*(a.2-q.2)+(1-α)*(b.2-q.2))
 
 theorem boundary_tangent_balance (a b q : Point)
-    (hD : dot (vsub a b) (Stationarity.tangent q) ≠ 0) :
-    dot (boundaryForce a b q) (Stationarity.tangent q) = 0 := by
-  dsimp [dot,vsub,Stationarity.tangent] at hD
-  dsimp [boundaryForce,boundaryWeight,dot,vsub,Stationarity.tangent]
+    (hD : dot (vsub a b) (Energy.Graph.Stationarity.tangent q) ≠ 0) :
+    dot (boundaryForce a b q) (Energy.Graph.Stationarity.tangent q) = 0 := by
+  dsimp [dot,vsub,Energy.Graph.Stationarity.tangent] at hD
+  dsimp [boundaryForce,boundaryWeight,dot,vsub,Energy.Graph.Stationarity.tangent]
   generalize hden : (a.1-b.1)*(-q.2)+(a.2-b.2)*q.1 = Δ at hD ⊢
   field_simp [hD]
   rw [← hden]
@@ -54,12 +55,12 @@ theorem boundary_tangent_balance (a b q : Point)
 
 theorem dot_decomposition (q F v : Point) :
     sqNorm q*dot F v = dot F q*dot q v+
-      dot F (Stationarity.tangent q)*dot (Stationarity.tangent q) v := by
-  dsimp [sqNorm,dot,Stationarity.tangent]
+      dot F (Energy.Graph.Stationarity.tangent q)*dot (Energy.Graph.Stationarity.tangent q) v := by
+  dsimp [sqNorm,dot,Energy.Graph.Stationarity.tangent]
   ring
 
 theorem boundary_velocity_balance (a b q v : Point)
-    (hD : dot (vsub a b) (Stationarity.tangent q) ≠ 0)
+    (hD : dot (vsub a b) (Energy.Graph.Stationarity.tangent q) ≠ 0)
     (hunit : sqNorm q = 1) (hunitDerivative : dot q v = 0) :
     dot (boundaryForce a b q) v = 0 := by
   have h := dot_decomposition q (boundaryForce a b q) v
@@ -100,7 +101,7 @@ theorem face_work (a b c q av bv cv qv : Point)
     simp [dot]
 
 theorem boundary_work (a b q av bv qv : Point)
-    (hD : dot (vsub a b) (Stationarity.tangent q) ≠ 0)
+    (hD : dot (vsub a b) (Energy.Graph.Stationarity.tangent q) ≠ 0)
     (hunit : sqNorm q = 1) (hunitDerivative : dot q qv = 0)
     (ha : dot (vsub a q) (vsub av qv) = 0)
     (hb : dot (vsub b q) (vsub bv qv) = 0) :
@@ -114,10 +115,10 @@ theorem boundary_work (a b q av bv qv : Point)
   simpa [Fin.sum_univ_succ] using hh
 
 def faceOwner (f : Fin 23) : Fin 3 → Fin 23 :=
-  let t := Input.activeFaces[f.val]!
+  let t := DiskCovering.N23.Lower.Candidate.Input.activeFaces[f.val]!
   ![t.1,t.2.1,t.2.2]
 def boundaryOwner (b : Fin 15) : Fin 2 → Fin 23 :=
-  ![Input.boundaryCenters[b.val]!,Input.boundaryCenters[(b.val+1)%15]!]
+  ![DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[b.val]!,DiskCovering.N23.Lower.Candidate.Input.boundaryCenters[(b.val+1)%15]!]
 
 def facePrices (p q : Fin 23 → Point) (f : Fin 23) : Fin 3 → ℝ :=
   barycentric (p (faceOwner f 0)) (p (faceOwner f 1)) (p (faceOwner f 2)) (q f)
@@ -145,7 +146,7 @@ def gradient (p qf : Fin 23 → Point) (qb : Fin 15 → Point)
 def augmented (p qf : Fin 23 → Point) (qb : Fin 15 → Point)
     (i : Fin 46) (k : Fin 38) : ℝ :=
   if h : i.val < 45 then
-    Constraints.flatten (gradient p qf qb k) ⟨i.val,h⟩ else 1
+    DiskCovering.N23.Lower.Candidate.Constraints.flatten (gradient p qf qb k) ⟨i.val,h⟩ else 1
 
 theorem star_gradient_work {J : Type*} [Fintype J]
     (owner : J → Fin 23) (α : J → ℝ) (p : Fin 23 → Point)
@@ -189,29 +190,29 @@ theorem outer_gradient_work (p : Fin 23 → Point) (q : Fin 15 → Point)
 /-- Removing the rotational gauge does not remove a shape-velocity term:
 the deleted y-coordinate is identically zero on the physical chart. -/
 theorem flatten_dot (F velocity : Fin 23 → Point) (hv : (velocity 2).2 = 0) :
-    (∑ j : Fin 45, Constraints.flatten F j*Constraints.flatten velocity j) =
+    (∑ j : Fin 45, DiskCovering.N23.Lower.Candidate.Constraints.flatten F j*DiskCovering.N23.Lower.Candidate.Constraints.flatten velocity j) =
       ∑ i : Fin 23, dot (F i) (velocity i) := by
-  norm_num [Constraints.flatten,Constraints.sourceCoordinate,Fin.sum_univ_succ,dot,hv]
+  norm_num [DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,Fin.sum_univ_succ,dot,hv]
   ring
 
 theorem augmented_tangent (p qf : Fin 23 → Point) (qb : Fin 15 → Point)
     (velocity : Fin 23 → Point) (hv : (velocity 2).2 = 0) (k : Fin 38) :
     (∑ i : Fin 46, augmented p qf qb i k*
-      Constraints.tangent (Constraints.flatten velocity) i) =
+      DiskCovering.N23.Lower.Candidate.Constraints.tangent (DiskCovering.N23.Lower.Candidate.Constraints.flatten velocity) i) =
       ∑ i : Fin 23, dot (gradient p qf qb k i) (velocity i) := by
   have hleft (i : Fin 45) :
       augmented p qf qb (Fin.castAdd 1 i) k*
-        Constraints.tangent (Constraints.flatten velocity) (Fin.castAdd 1 i) =
-      Constraints.flatten (gradient p qf qb k) i*Constraints.flatten velocity i := by
-    simp only [augmented,Constraints.tangent,Fin.val_castAdd,i.isLt,dite_true]
+        DiskCovering.N23.Lower.Candidate.Constraints.tangent (DiskCovering.N23.Lower.Candidate.Constraints.flatten velocity) (Fin.castAdd 1 i) =
+      DiskCovering.N23.Lower.Candidate.Constraints.flatten (gradient p qf qb k) i*DiskCovering.N23.Lower.Candidate.Constraints.flatten velocity i := by
+    simp only [augmented,DiskCovering.N23.Lower.Candidate.Constraints.tangent,Fin.val_castAdd,i.isLt,dite_true]
   have hright (i : Fin 1) :
       augmented p qf qb (Fin.natAdd 45 i) k*
-        Constraints.tangent (Constraints.flatten velocity) (Fin.natAdd 45 i) = 0 := by
+        DiskCovering.N23.Lower.Candidate.Constraints.tangent (DiskCovering.N23.Lower.Candidate.Constraints.flatten velocity) (Fin.natAdd 45 i) = 0 := by
     fin_cases i
-    norm_num [augmented,Constraints.tangent]
+    norm_num [augmented,DiskCovering.N23.Lower.Candidate.Constraints.tangent]
   rw [Fin.sum_univ_add (a := 45) (b := 1)]
   simp only [hleft,hright,Finset.sum_const_zero,add_zero]
   exact flatten_dot (gradient p qf qb k) velocity hv
 
 end
-end DiskCovering.N23.Candidate.ContactMechanics
+end DiskCovering.N23.Lower.Candidate.ContactMechanics

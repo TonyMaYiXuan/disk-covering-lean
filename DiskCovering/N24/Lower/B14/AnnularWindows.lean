@@ -1,14 +1,16 @@
 module
 
 public import DiskCovering.N24.Lower.B14.NamedPins
-public import DiskCovering.N24.Lower.Kernels.RodWindows
+public import DiskCovering.N24.Lower.Exact.Kernels.RodWindows
 public import DiskCovering.N24.Lower.Minimality.SupportPrices
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.AnnularWindows
+namespace DiskCovering.N24.Lower.B14.AnnularWindows
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Kernels Kernels.SignedBudget PlacedStress NoAttachment UnitDiskVoronoi
+open DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi
 open scoped BigOperators
 
 abbrev cap : ℚ := 788871/10000000
@@ -29,18 +31,18 @@ noncomputable section
 
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D}
 
-theorem arc_cap (hu : D.rho ≤ comparisonRadius) (i : Fin D.B) : D.arc i ≤ (cap:ℝ) := by
-  apply (D.arc_le_arcsin_of_le hu i).trans
-  apply SupportCapacity.ScalarPointCertificate.arc_cap_of_sin
+theorem arc_cap (hu : D.rho ≤ comparisonRadius) (i : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i ≤ (cap:ℝ) := by
+  apply ((Energy.Analytic.RadialStrictVoronoiCover.arc_le_arcsin_of_le D) hu i).trans
+  apply Energy.SupportCapacity.ScalarPointCertificate.arc_cap_of_sin
     (by norm_num [comparisonRadius, comparisonQ]) (by norm_num [cap]) (by norm_num [cap])
-  convert RodWindows.cap_sine (2 : Fin 9) (by decide) using 1 <;>
-    norm_num [RodWindows.turnCap, RodWindows.pathCap, RodWindows.unit,
+  convert DiskCovering.N24.Lower.Exact.Kernels.RodWindows.cap_sine (2 : Fin 9) (by decide) using 1 <;>
+    norm_num [DiskCovering.N24.Lower.Exact.Kernels.RodWindows.turnCap, DiskCovering.N24.Lower.Exact.Kernels.RodWindows.pathCap, DiskCovering.N24.Lower.Exact.Kernels.RodWindows.unit,
       comparisonRadius, comparisonQ, cap]
 
 private theorem next_position (i : Fin 14) (k : ℕ) :
     position i (k+1) = finRotate 14 (position i k) := by
   apply Fin.ext
-  simp only [position, FiniteDirectedCycles.finRotate_val, Nat.mod_add_mod, Nat.add_assoc]
+  simp only [position, DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val, Nat.mod_add_mod, Nat.add_assoc]
 
 private theorem add_phase {u v : ℝ} (eq : boundaryPoint u = boundaryPoint v) (t : ℝ) :
     boundaryPoint (u+t) = boundaryPoint (v+t) := by
@@ -54,34 +56,34 @@ including the switch used by a reversed owner edge. -/
 private theorem step (P : Placement D C) (i : Fin 14) (u : ℝ)
     (hu : view P.rev (D.boundary.switch (P.anchor i)) = boundaryPoint u) :
     view P.rev (D.boundary.switch (P.anchor (finRotate 14 i))) =
-      boundaryPoint (u + D.arc (P.O (finRotate 14 i))) := by
+      boundaryPoint (u + (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.O (finRotate 14 i))) := by
   let j := finRotate 14 i
   let a := P.O j
   have h₀ := P.owner_next i
   have h₁ := P.owner_next j
   cases e : P.rev
-  · simp only [Placement.anchor,e,Bool.false_eq_true,ite_false,view] at hu h₀ ⊢
+  · simp only [PlacedStress.Placement.anchor,e,Bool.false_eq_true,ite_false,view] at hu h₀ ⊢
     have hs := D.boundary.switch_eq_next_start (P.O i)
     rw [h₀] at hs
     have ph : boundaryPoint (D.boundary.turns a.castSucc) = boundaryPoint u := hs.symm.trans hu
-    change boundaryPoint (D.boundary.turns a.succ) = boundaryPoint (u + D.arc a)
-    rw [show D.boundary.turns a.succ = D.boundary.turns a.castSucc + D.arc a by
-      dsimp [RadialStrictVoronoiCover.arc]; ring]
+    change boundaryPoint (D.boundary.turns a.succ) = boundaryPoint (u + (Energy.Analytic.RadialStrictVoronoiCover.arc D) a)
+    rw [show D.boundary.turns a.succ = D.boundary.turns a.castSucc + (Energy.Analytic.RadialStrictVoronoiCover.arc D) a by
+      dsimp [Energy.Analytic.RadialStrictVoronoiCover.arc]; ring]
     exact add_phase ph _
-  · simp only [Placement.anchor,e,ite_true] at hu h₁ ⊢
+  · simp only [PlacedStress.Placement.anchor,e,ite_true] at hu h₁ ⊢
     have hs := D.boundary.switch_eq_next_start (P.O (finRotate 14 j))
     rw [h₁] at hs
-    change view true (D.boundary.switch (P.O (finRotate 14 j))) = boundaryPoint (u + D.arc a)
+    change view true (D.boundary.switch (P.O (finRotate 14 j))) = boundaryPoint (u + (Energy.Analytic.RadialStrictVoronoiCover.arc D) a)
     change view true (boundaryPoint (D.boundary.turns a.succ)) = boundaryPoint u at hu
     rw [view_neg] at hu
     rw [hs,view_neg]
     change boundaryPoint (-(D.boundary.turns a.castSucc)) = _
-    rw [show -(D.boundary.turns a.castSucc) = -(D.boundary.turns a.succ) + D.arc a by
-      dsimp [RadialStrictVoronoiCover.arc]; ring]
+    rw [show -(D.boundary.turns a.castSucc) = -(D.boundary.turns a.succ) + (Energy.Analytic.RadialStrictVoronoiCover.arc D) a by
+      dsimp [Energy.Analytic.RadialStrictVoronoiCover.arc]; ring]
     exact add_phase hu _
 
 def gap (P : Placement D C) (i : Fin 14) (j : ℕ) : ℝ :=
-  D.arc (P.O (finRotate 14 (position i j)))
+  (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.O (finRotate 14 (position i j)))
 
 def arcSum (P : Placement D C) (i : Fin 14) (k : ℕ) : ℝ :=
   ∑ j ∈ Finset.range k, gap P i j
@@ -90,8 +92,8 @@ theorem full (P : Placement D C) (i : Fin 14) : arcSum P i 14 = 1 := by
   let E := (Equiv.addLeft i).trans ((finRotate 14).trans P.O)
   rw [show arcSum P i 14 = ∑ j : Fin 14, gap P i j.val from
     (Fin.sum_univ_eq_sum_range (gap P i) 14).symm]
-  change (∑ j : Fin 14, D.arc (E j)) = 1
-  exact (E.sum_comp D.arc).trans D.arc_sum
+  change (∑ j : Fin 14, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (E j)) = 1
+  exact (E.sum_comp (Energy.Analytic.RadialStrictVoronoiCover.arc D)).trans (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)
 
 theorem tail_bound (P : Placement D C) (hu : D.rho ≤ comparisonRadius) (i : Fin 14)
     (a n : ℕ) : (∑ j ∈ Finset.range n, gap P i (a+j)) ≤ (n:ℝ)*(cap:ℝ) := by
@@ -99,7 +101,7 @@ theorem tail_bound (P : Placement D C) (hu : D.rho ≤ comparisonRadius) (i : Fi
     _ ≤ ∑ _j ∈ Finset.range n, (cap : ℝ) := by
       apply Finset.sum_le_sum
       intro j _
-      change D.arc (P.O (finRotate 14 (position i (a+j)))) ≤ (cap : ℝ)
+      change (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.O (finRotate 14 (position i (a+j)))) ≤ (cap : ℝ)
       exact arc_cap hu _
     _ = _ := by simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
@@ -138,14 +140,14 @@ theorem prefix_bounds (P : Placement D C) (hu : D.rho ≤ comparisonRadius) (i :
   constructor
   · push_cast [lower]
     apply max_le
-    · exact Finset.sum_nonneg fun j _ => (D.arc_pos _).le
+    · exact Finset.sum_nonneg fun j _ => ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le
     · have limit := bound k (14-k)
       norm_num [cap] at limit
       linarith only [cut, limit]
   · push_cast [upper]
     apply le_min
     · have htail : 0 ≤ ∑ j ∈ Finset.range (14-k), gap P i (k+j) :=
-        Finset.sum_nonneg fun j _ => (D.arc_pos _).le
+        Finset.sum_nonneg fun j _ => ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le
       linarith only [cut, htail]
     · simpa [arcSum] using bound 0 k
 
@@ -158,18 +160,18 @@ theorem span (P : Placement D C) (hu : D.rho ≤ comparisonRadius) (i : Fin 14)
   obtain ⟨hl,hh⟩ := prefix_bounds P hu i k hk
   exact ⟨u,u+arcSum P i k,first,last k,by linarith,by linarith⟩
 
-theorem sound (P : Placement D C) (L : Labels D C P.O P.S) (r : StressPacket.Row)
+theorem sound (P : Placement D C) (L : Labels D C P.O P.S) (r : DiskCovering.N24.Lower.B14.StressPacket.Row)
     (hu : D.rho ≤ comparisonRadius) (a : B16.StressPacket.Axis)
     (check : a.check = true) (h : accepts a = true) :
-    (a.span.lower:ℝ) ≤ projection (fun j => view P.rev (NamedPins.coords P L r j)) a.span := by
+    (a.span.lower:ℝ) ≤ projection (fun j => view P.rev (DiskCovering.N24.Lower.B14.NamedPins.coords P L r j)) a.span := by
   obtain ⟨i,_,hi⟩ := List.any_eq_true.mp h
   obtain ⟨k,hk,hw⟩ := List.any_eq_true.mp hi
   obtain ⟨left,right,low,high⟩ := of_decide_eq_true hw
   obtain ⟨u,v,first,last,hl,hh⟩ := span P hu i k (by have := List.mem_range.mp hk; omega)
   apply axis_sound a check (u:=u) (v:=v)
-  · rw [left, NamedPins.anchor_coords P L r]; exact first
-  · rw [right, NamedPins.anchor_coords P L r]; exact last
+  · rw [left, DiskCovering.N24.Lower.B14.NamedPins.anchor_coords P L r]; exact first
+  · rw [right, DiskCovering.N24.Lower.B14.NamedPins.anchor_coords P L r]; exact last
   · exact ⟨le_trans (by exact_mod_cast low) hl, le_trans hh (by exact_mod_cast high)⟩
 
 end
-end DiskCovering.N24.B14.AnnularWindows
+end DiskCovering.N24.Lower.B14.AnnularWindows

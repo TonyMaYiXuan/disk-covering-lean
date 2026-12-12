@@ -5,9 +5,10 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.OrientedFaces
 
 @[expose] public section
 
-namespace DiskCovering.VoronoiAngularCancellation
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAngularCancellation
+open DiskCovering.Geometry.Basic (cross vsub)
 
-open UnitDiskVoronoi VectorAngle AngularHolonomy
+open Basic.VectorAngle Rod.AngularHolonomy
 open scoped BigOperators
 noncomputable section
 
@@ -81,7 +82,7 @@ theorem signed_triangle_turn {u v w : Point}
         exact False.elim (by linarith)
 
 theorem positive_edges_sum {m : ℕ} {centers : Fin m → Point}
-    (f : UnitDiskVoronoi.VoronoiFace centers) (w : Fin m → Fin m → ℝ) :
+    (f : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace centers) (w : Fin m → Fin m → ℝ) :
     (∑ e ∈ f.positiveEdges, w e.1 e.2) =
       w (f.labels 0) f.positiveSecond + w f.positiveSecond f.positiveThird +
         w f.positiveThird (f.labels 0) := by
@@ -93,7 +94,7 @@ theorem positive_edges_sum {m : ℕ} {centers : Fin m → Point}
       (f.positiveThird,f.labels 0) := fun h => hd.2.2.1 (congrArg Prod.fst h)
   have hBCCA : (f.positiveSecond,f.positiveThird) ≠
       (f.positiveThird,f.labels 0) := fun h => hd.2.1 (congrArg Prod.fst h)
-  simp [VoronoiFace.positiveEdges, hABBC, hABCA, hBCCA, add_assoc]
+  simp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges, hABBC, hABCA, hBCCA, add_assoc]
 
 def leftSide (a b x : Point) : ℝ := cross (vsub b a) (vsub x a)
 
@@ -122,4 +123,4 @@ theorem leftSide_relative (a b x : Point) :
   ring
 
 end
-end DiskCovering.VoronoiAngularCancellation
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAngularCancellation

@@ -8,7 +8,7 @@ public import DiskCovering.Exact.Certificate.FiniteTable
 /-! Sparse integer accumulation is only an execution change. A proved
 pointwise equality sends its cached matrices to the original dense matrix
 specification, and every sixth-order index still reaches rational LDL. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
 
 open scoped BigOperators
 
@@ -62,7 +62,7 @@ def eventValue (q : Mode → ℤ) (f : FourierCertificate) (e : Event) : ℤ :=
   q e.1 * frequency f e.1 e.2.1.succ * frequency f e.1 e.2.2.succ
 
 def accumulatedEntries (rows : List Event) (q : Mode → ℤ) (f : FourierCertificate) : Array ℤ :=
-  FiniteSums.accumulate rows (fun e => entryIndex e.2.1 e.2.2) (eventValue q f)
+  DiskCovering.N25.Lower.Candidate.FiniteSums.accumulate rows (fun e => entryIndex e.2.1 e.2.2) (eventValue q f)
 
 theorem accumulatedEntries_spec (c : Certificate) (f : FourierCertificate)
     (t : Index) (i j : Fin 15) :
@@ -70,14 +70,14 @@ theorem accumulatedEntries_spec (c : Certificate) (f : FourierCertificate)
       matrixNumerator c f t i j := by
   rw [cachedCoefficients_eq]
   unfold accumulatedEntries sparseEvents
-  rw [FiniteSums.accumulate_filter_get allEvents (supported f) _ _ (by
+  rw [DiskCovering.N25.Lower.Candidate.FiniteSums.accumulate_filter_get allEvents (supported f) _ _ (by
     intro e he
     unfold supported at he
     by_cases hi : frequency f e.1 e.2.1.succ = 0
     · simp [eventValue,hi]
     · have hj : frequency f e.1 e.2.2.succ = 0 := by tauto
       simp [eventValue,hj])]
-  rw [FiniteSums.accumulate_finite allEvents allEvents_nodup allEvents_complete]
+  rw [DiskCovering.N25.Lower.Candidate.FiniteSums.accumulate_finite allEvents allEvents_nodup allEvents_complete]
   simp only [Fintype.sum_prod_type,entryIndex_eq_iff,eventValue,matrixNumerator]
   simp [ite_and]
 
@@ -99,7 +99,7 @@ theorem cachedMatrix_eq (c : Certificate) (f : FourierCertificate) (t : Index) :
 eager integer array and is then checked by the maintained rational LDL. -/
 def checkMatricesFast (c : Certificate) (f : FourierCertificate) : Bool :=
   let rows := sparseEvents f
-  checkIndices fun t => RationalLDL.check
+  checkIndices fun t => Exact.Matrix.RationalLDL.check
     (cachedMatrix rows c f t-(gamma+eta) • (1 : Matrix (Fin 15) (Fin 15) ℚ))
 
 theorem checkMatricesFast_eq (c : Certificate) (f : FourierCertificate) :
@@ -115,7 +115,7 @@ def checkMatricesShard (c : Certificate) (f : FourierCertificate) (k : Fin 16) :
   let rows := sparseEvents f
   checkIndices fun t =>
     if matrixShard t = k then
-      RationalLDL.check (cachedMatrix rows c f t-(gamma+eta) • (1 : Matrix (Fin 15) (Fin 15) ℚ))
+      Exact.Matrix.RationalLDL.check (cachedMatrix rows c f t-(gamma+eta) • (1 : Matrix (Fin 15) (Fin 15) ℚ))
     else true
 
 theorem checkMatricesFast_of_shards (c : Certificate) (f : FourierCertificate)
@@ -127,4 +127,4 @@ theorem checkMatricesFast_of_shards (c : Certificate) (f : FourierCertificate)
   simp only [checkMatricesShard, checkIndices_eq_true] at ht
   simpa only [ite_eq_left rfl, ite_true] using ht t
 
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

@@ -15,16 +15,16 @@ is evaluated from the same sine, radial distance, and square roots as the
 function value; there is no independent scalar-derivative oracle.
 -/
 
-namespace DiskCovering.SupportCapacity.ScalarPointCertificate
+namespace DiskCovering.Energy.SupportCapacity.ScalarPointCertificate
 
-open DiskCovering.Interval
-open RadialCalculus CapacityCalculus
+open Exact.Interval
+open DiskCovering.Energy.SupportCapacity.RadialCalculus DiskCovering.Energy.SupportCapacity.CapacityCalculus
 
 def reciprocal (a : Bounds) : Bounds := ⟨a.hi⁻¹, a.lo⁻¹⟩
 
 theorem reciprocal_contains {a : Bounds} {x : ℝ} (ha : 0 < a.lo)
     (hx : Contains a x) : Contains (reciprocal a) x⁻¹ :=
-  Interval.inv ⟨Or.inl ha, le_rfl, le_rfl⟩ hx
+  Exact.Interval.inv ⟨Or.inl ha, le_rfl, le_rfl⟩ hx
 
 structure Certificate where
   repeated : Bool
@@ -57,7 +57,7 @@ def derivativeBounds (r : ℚ) (c : Certificate) : Bounds :=
   negBounds (mulBounds
     (scaleBounds (mulBounds c.sinRef (distance r c)) (numerator c))
     (reciprocal (denominator r c)))
-def tangent (r cap : ℚ) (c : Certificate) : TangentSupport.Certificate :=
+def tangent (r cap : ℚ) (c : Certificate) : DiskCovering.Energy.SupportCapacity.TangentSupport.Certificate :=
   { reference := c.reference
     price := c.price
     valueHi := c.valueHi
@@ -66,9 +66,9 @@ def tangent (r cap : ℚ) (c : Certificate) : TangentSupport.Certificate :=
     intercept := c.intercept }
 
 def check (r cap : ℚ) (c : Certificate) : Bool :=
-  RationalTrig.checkCosTurn (c.reference / 2) c.cosRef.lo c.cosRef.hi &&
-  RationalTrig.checkSinTurn (c.reference / 2) c.sinRef.lo c.sinRef.hi &&
-  RationalTrig.checkSinTurn (c.valueHi / 2) c.sinValue.lo c.sinValue.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn (c.reference / 2) c.cosRef.lo c.cosRef.hi &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.reference / 2) c.sinRef.lo c.sinRef.hi &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.valueHi / 2) c.sinValue.lo c.sinValue.hi &&
   decide (0 < c.reference ∧ c.reference < 1 / 2 ∧
     c.sinRef.hi < r ∧
     CheckSqrt (radialRadicand r c) c.rootRadial ∧
@@ -77,21 +77,21 @@ def check (r cap : ℚ) (c : Certificate) : Bool :=
     0 < (denominator r c).lo ∧
     0 ≤ (argument r c).lo ∧ (argument r c).hi ≤ 1 ∧
     0 ≤ c.valueHi ∧ c.valueHi ≤ 1 / 2 ∧ (argument r c).hi ≤ c.sinValue.lo) &&
-  TangentSupport.check (tangent r cap c)
+  DiskCovering.Energy.SupportCapacity.TangentSupport.check (tangent r cap c)
 
 theorem sin_pi_contains (a : ℚ) (b : Bounds)
-    (h : RationalTrig.checkSinTurn (a / 2) b.lo b.hi = true) :
+    (h : Exact.Interval.RationalTrig.checkSinTurn (a / 2) b.lo b.hi = true) :
     Contains b (Real.sin (Real.pi * (a : ℝ))) := by
-  have hh := RationalTrig.sinTurnBounds_sound (a / 2) b.lo b.hi h
+  have hh := Exact.Interval.RationalTrig.sinTurnBounds_sound (a / 2) b.lo b.hi h
   have heq : 2 * Real.pi * ((a / 2 : ℚ) : ℝ) = Real.pi * (a : ℝ) := by
     push_cast
     ring
   simpa only [heq, Contains] using hh
 
 theorem cos_pi_contains (a : ℚ) (b : Bounds)
-    (h : RationalTrig.checkCosTurn (a / 2) b.lo b.hi = true) :
+    (h : Exact.Interval.RationalTrig.checkCosTurn (a / 2) b.lo b.hi = true) :
     Contains b (Real.cos (Real.pi * (a : ℝ))) := by
-  have hh := RationalTrig.cosTurnBounds_sound (a / 2) b.lo b.hi h
+  have hh := Exact.Interval.RationalTrig.cosTurnBounds_sound (a / 2) b.lo b.hi h
   have heq : 2 * Real.pi * ((a / 2 : ℚ) : ℝ) = Real.pi * (a : ℝ) := by
     push_cast
     ring
@@ -165,15 +165,15 @@ theorem point_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
       exact pointBounds_contains (r ^ 2)
     unfold radialRadicand
     simpa only [pow_two] using subBounds_contains hu2 (mulBounds_contains hs hs)
-  have hq : Contains c.rootRadial q := Interval.sqrt hqCheck hqrad
+  have hq : Contains c.rootRadial q := Exact.Interval.sqrt hqCheck hqrad
   have ht : Contains (distance r c) t := by
     have hh := scaleBounds_contains (subBounds_contains hco hq) r⁻¹
-    simpa [distance, t, radial, SupportCapacity.radialT, SupportCapacity.outerRadius, SupportCapacity.radialRoot,
+    simpa [distance, t, radial, DiskCovering.Energy.SupportCapacity.radialT, DiskCovering.Energy.SupportCapacity.outerRadius, DiskCovering.Energy.SupportCapacity.radialRoot,
       co, q, s, a, div_eq_mul_inv] using hh
   have hz : Contains (outerDistance r c) z :=
     subBounds_contains ht (pointBounds_contains (offset c))
   have hw : Contains c.rootOuter w := by
-    apply Interval.sqrt hwCheck
+    apply Exact.Interval.sqrt hwCheck
     have hb2 : Contains (pointBounds (numerator c ^ 2)) (b ^ 2) := by
       change Contains (pointBounds (numerator c ^ 2)) ((numerator c : ℝ) ^ 2)
       rw [← Rat.cast_pow]
@@ -211,12 +211,12 @@ theorem point_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
     unfold outer
     apply (div_le_iff₀ Real.pi_pos).mpr
     nlinarith
-  have hz0 : z ≠ 0 := Interval.ne_zero (Or.inl hzpos) hz
-  have hq0 : q ≠ 0 := Interval.ne_zero (Or.inl hqpos) hq
-  have hw0 : w ≠ 0 := Interval.ne_zero (Or.inl hwpos) hw
+  have hz0 : z ≠ 0 := Exact.Interval.ne_zero (Or.inl hzpos) hz
+  have hq0 : q ≠ 0 := Exact.Interval.ne_zero (Or.inl hqpos) hq
+  have hw0 : w ≠ 0 := Exact.Interval.ne_zero (Or.inl hwpos) hw
   have hderivative : outerFirst b z * radialFirst (r : ℝ) a =
       -b * s * t / (z * w * q) := by
-    dsimp [outerFirst, SupportCapacity.radialFirst]
+    dsimp [outerFirst, DiskCovering.Energy.SupportCapacity.radialFirst]
     change (-b / (Real.pi * z * w)) * (Real.pi * s * t / q) = _
     field_simp [hz0, hq0, hw0, Real.pi_ne_zero]
   have hd' : Contains (derivativeBounds r c) (outerFirst b z * radialFirst (r : ℝ) a) := by
@@ -230,7 +230,7 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
     (if c.repeated then repeated (r : ℝ) a else single (r : ℝ) a) +
       (c.price : ℝ) * a ≤ (c.intercept : ℝ) := by
   have hf := point_sound hr hr' c hc
-  have htangent : TangentSupport.check (tangent r cap c) = true := by
+  have htangent : DiskCovering.Energy.SupportCapacity.TangentSupport.check (tangent r cap c) = true := by
     simp only [check, Bool.and_eq_true] at hc
     exact hc.2
   have href := interior_subset hf.reference_mem
@@ -239,7 +239,7 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
       simpa [single, numerator, offset, hkind] using hf.value_le
     have hd : Contains (derivativeBounds r c) (singleFirst (r : ℝ) c.reference) := by
       simpa [singleFirst, numerator, offset, hkind] using hf.derivative_mem
-    have h := TangentSupport.check_sound_on (tangent r cap c) htangent
+    have h := DiskCovering.Energy.SupportCapacity.TangentSupport.check_sound_on (tangent r cap c) htangent
       (single_concaveOn hr hr') href (fun _ hx => ⟨hx.1, hx.2.trans hcap⟩)
       hval hd (hasDerivAt_single hr hr' hf.reference_mem) a ha
     simpa [hkind, tangent] using h
@@ -247,7 +247,7 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
       simpa [repeated, numerator, offset, hkind] using hf.value_le
     have hd : Contains (derivativeBounds r c) (repeatedFirst (r : ℝ) c.reference) := by
       simpa [repeatedFirst, numerator, offset, hkind] using hf.derivative_mem
-    have h := TangentSupport.check_sound_on (tangent r cap c) htangent
+    have h := DiskCovering.Energy.SupportCapacity.TangentSupport.check_sound_on (tangent r cap c) htangent
       (repeated_concaveOn hr hr') href (fun _ hx => ⟨hx.1, hx.2.trans hcap⟩)
       hval hd (hasDerivAt_repeated hr hr' hf.reference_mem) a ha
     simpa [hkind, tangent] using h
@@ -267,4 +267,4 @@ theorem check_sound_at {r cap : ℚ} {U : ℝ} {ordinary repeatedOwner : ℝ →
   have ha' : a ∈ Set.Icc 0 (Real.arcsin (r : ℝ) / Real.pi) := by simpa only [hU] using ha
   simpa only [hU, hOrdinary a, hRepeat a] using check_sound hr hr' hcap' c hc a ha'
 
-end DiskCovering.SupportCapacity.ScalarPointCertificate
+end DiskCovering.Energy.SupportCapacity.ScalarPointCertificate

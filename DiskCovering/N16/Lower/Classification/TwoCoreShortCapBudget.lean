@@ -8,7 +8,7 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreArcBudget
 /-! Exact Q/F accounting for a four-owner short cap on a four-point core.
 The geometric caller supplies the actual edge prices and arc sums. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -64,4 +64,4 @@ theorem four_core_short_cap_price_contradiction
   rcases hk with hk | hk | hk <;> simp [hk] at hp houtside <;> nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

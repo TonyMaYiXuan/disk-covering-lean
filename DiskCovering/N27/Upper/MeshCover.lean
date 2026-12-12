@@ -7,8 +7,9 @@ public import DiskCovering.N27.Root.Radius
 @[expose] public section
 
 namespace DiskCovering.N27.Upper
+open Root (radius radiusAt radius_eq_exactRoot)
 noncomputable section
-open Configuration Chart
+open DiskCovering.N27.Upper.Configuration Root.Chart
 
 theorem coversAt {z : Root.Vector} (hz : Root.IsRoot z) :
     covers 27 (centersAt z) (radiusAt z) :=

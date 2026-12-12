@@ -6,8 +6,7 @@ public import DiskCovering.N18.Root.ThresholdBounds
 @[expose] public section
 
 /-! The executable root certificate uses only rational arithmetic.  Its
-residual and derivative bounds are recomputed from the actual KKT system,
-not imported from `root18_verified.json`. -/
+residual and derivative bounds are recomputed directly from the actual KKT system. -/
 
 namespace DiskCovering.N18.Root
 open scoped BigOperators

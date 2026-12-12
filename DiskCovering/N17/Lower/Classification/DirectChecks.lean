@@ -14,7 +14,8 @@ does not identify an arbitrary cover with a fan/ear parameter.
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N17.Classification.DirectCertificate
+namespace DiskCovering.N17.Lower.Classification.DirectCertificate
+open Geometry.Basic (length)
 
 theorem actual_checked : check actual = true := by
   native_decide
@@ -40,8 +41,8 @@ same 12 anchor, 17 site, and 20 face-witness nodes. -/
 theorem candidate_rods_original :
     (rods candidateFaces).toFinset =
       ((List.finRange 84).map (fun e =>
-        sortedEdge (OriginalData.fullEdges e).1.val
-          (OriginalData.fullEdges e).2.val)).toFinset := by
+        sortedEdge (Root.OriginalData.fullEdges e).1.val
+          (Root.OriginalData.fullEdges e).2.val)).toFinset := by
   native_decide
 
-end DiskCovering.N17.Classification.DirectCertificate
+end DiskCovering.N17.Lower.Classification.DirectCertificate

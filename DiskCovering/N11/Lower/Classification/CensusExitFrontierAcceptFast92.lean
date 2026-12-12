@@ -5,16 +5,16 @@ meta import DiskCovering.N11.Lower.Classification.CensusExitFrontierRuntime
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
-open DiskCovering.N11.Classification
-open DiskCovering.N11.Frontier11
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+open DiskCovering.N11.Lower.Classification.Frontier11 Frontier.Frontier11
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
 def decodedBuckets92Fast : Array (List (Nat × Nat)) :=
-  (BucketCodec.decodeTable buckets92).getD #[]
+  (Frontier.Frontier11.BucketCodec.decodeTable buckets92).getD #[]
 
 def bucketRowsValid92Fast : Bool :=
   decodedBuckets92Fast.all (fun bucket =>
@@ -53,4 +53,4 @@ theorem acceptMaskFast92_sound_pure (selected : Nat)
       simp [hsel']
       simpa [hsel'] using hbound
 
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

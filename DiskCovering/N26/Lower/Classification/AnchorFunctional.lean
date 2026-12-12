@@ -6,9 +6,11 @@ public import Mathlib.Analysis.Convex.Jensen
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -39,7 +41,7 @@ theorem convex_integrand : ConvexOn ℝ (Set.Icc 0 (Real.pi/4)) integrand := by
 /-- The area plus one quarter of the squared rim chords is evaluated at the
     true original boundary pins. This is the functional shared by all B14 windows. -/
 def pinObjective {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) : ℝ :=
-  CircleAnchorArea.area D.boundary.next (startPin D) +
+  Energy.Analytic.CircleAnchorArea.area D.boundary.next (startPin D) +
     (1/4) * ∑ i, sqDist (startPin D i) (startPin D (D.boundary.next i))
 
 theorem pinObjective_eq {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) :
@@ -48,8 +50,8 @@ theorem pinObjective_eq {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) :
       sqDist (startPin D i) (startPin D (D.boundary.next i)) =
         2*(1-Real.cos (2*D.halfArc i)) := by
     rw [startPin_next, startPin, boundaryPoint_chord_sq, Real.cos_two_mul_eq_one_sub]
-    rw [D.halfArc_eq_pi_mul]
-    dsimp only [RadialStrictVoronoiCover.arc]
+    rw [(Energy.Analytic.RadialStrictVoronoiCover.halfArc_eq_pi_mul D)]
+    dsimp only [Energy.Analytic.RadialStrictVoronoiCover.arc]
     rw [show Real.pi*(D.boundary.turns i.castSucc-D.boundary.turns i.succ) =
       -(Real.pi*(D.boundary.turns i.succ-D.boundary.turns i.castSucc)) by ring, Real.sin_neg]
     ring
@@ -65,12 +67,12 @@ theorem pinObjective_eq {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) :
 theorem fourteen_pin_lower {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (hR : R ≤ workingUpper) (hb : D.B = 14) :
     7*(Real.sin (2*Real.pi/14)+1-Real.cos (2*Real.pi/14)) ≤ pinObjective D := by
-  have ha := D.arc_lt_of_radius_lt_sin (cap := (1/13 : ℝ)) (by norm_num)
-    ((D.rho_lt.trans_le hR).trans Minimality.cap_lt_sin_thirteenth)
+  have ha := (Energy.Analytic.RadialStrictVoronoiCover.arc_lt_of_radius_lt_sin D (cap := (1/13 : ℝ))) (by norm_num)
+    ((D.rho_lt.trans_le hR).trans DiskCovering.N26.Lower.Minimality.cap_lt_sin_thirteenth)
   have hg (i : Fin D.B) : 2*D.halfArc i ∈ Set.Icc 0 (Real.pi/4) := by
     constructor
     · linarith [D.halfArc_pos i]
-    · rw [D.halfArc_eq_pi_mul]
+    · rw [(Energy.Analytic.RadialStrictVoronoiCover.halfArc_eq_pi_mul D)]
       have hh := mul_lt_mul_of_pos_left (ha i) Real.pi_pos
       linarith [Real.pi_pos]
   have hw : (∑ _ : Fin D.B, (1/14 : ℝ)) = 1 := by norm_num [hb]
@@ -85,4 +87,4 @@ theorem fourteen_pin_lower {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
   linarith
 
 end
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

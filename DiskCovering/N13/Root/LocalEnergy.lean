@@ -13,7 +13,7 @@ meta import DiskCovering.Energy.Graph.AnchorIsolation
 
 namespace DiskCovering.N13.Root.AnchorMatrix
 
-open GramDomination
+open Energy.Graph.GramDomination
 open scoped BigOperators
 
 abbrev Rod := Fin 47

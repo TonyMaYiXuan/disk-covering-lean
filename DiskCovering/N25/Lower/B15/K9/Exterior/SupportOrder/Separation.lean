@@ -5,10 +5,12 @@ public import DiskCovering.N25.Lower.Classification.BoundarySteps
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.SupportOrder
-open Classification UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
-open VoronoiInteriorLink VoronoiCycleFilling VoronoiFaceCoefficients VoronoiWalkChains
-open CentralPatchBoundary CentralPatchIncidence
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
 open scoped BigOperators Classical
 noncomputable section
 
@@ -54,8 +56,8 @@ theorem central_coefficients_constant {chain : Edge C.center → ZMod 2}
     · simpa only [touch,edgeOfAdjacent,Finset.insert_subset_iff,
         Finset.singleton_subset_iff] using And.intro hvq haq
   have hg : F.coeff g = F.coeff f :=
-    CentralPatchFacePropagation.all_faces C.normalizedCover C.originSite
-      (Finset.mem_sdiff.mp C.originSite_deep).2 hdeep (by have h := C.central_block_eight; change 8≤(CentralRootBlock.originalBlock C.originSite).card at h; omega)
+    DiskCovering.Geometry.CentralPatch.CentralPatchFacePropagation.all_faces C.normalizedCover C.originSite
+      (Finset.mem_sdiff.mp C.originSite_deep).2 hdeep (by have h := C.central_block_eight; change 8≤(DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock C.originSite).card at h; omega)
       (fun q => F.coeff q = F.coeff f)
       (fun p hp q hq v a hva hvp hap hvq haq hpf =>
         (hpair p q hp hq v a hva hvp hap hvq haq).symm.trans hpf)
@@ -76,7 +78,7 @@ theorem coefficient_at_untouched_support {chain : Edge C.center → ZMod 2}
     have hInterior : C.centralBlock ⊆ interiorSites C.center := C.centralCutData.interior
     exact D.outside_not_subset hInterior i
       (by simpa only [←heq] using D.inside_subset i)
-  obtain ⟨_,_,ha,hb,_,_,_,_⟩ := VoronoiFaceOrientation.directed_edge_owners
+  obtain ⟨_,_,ha,hb,_,_,_,_⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners
     C.normalizedCover (D.insideFace i) (D.inside_edge i)
   have hinside : touch (D.insideFace i) (boundaryEdge C D i) := by
     simpa only [touch,boundaryEdge,edgeOfAdjacent,Finset.insert_subset_iff,
@@ -150,7 +152,7 @@ theorem cutChain_closed (start : Index D) (length : ℕ) {o q : Fin C.m}
     (p : (siteGraph C.center).Walk o q)
     (hleft : VoronoiAdjacent C.center (site D start 0) o)
     (hright : VoronoiAdjacent C.center (site D start length) q) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin
+    (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin
       (cutChain C D start length p hleft hright) = 0 := by
   rw [cutChain,map_add,map_add,map_add,path_boundary,incidence_atom,
     walkChain_boundary,incidence_atom]
@@ -259,7 +261,7 @@ theorem owner_next_point (start : Fin C.boundary.count) (j : ℕ) :
     C.boundary.next (Arc.point start j) = Arc.point start (j+1) := by
   rw [Arc.point_succ]
   apply Fin.ext
-  exact (FiniteDirectedCycles.finRotate_val (Arc.point start j)).symm
+  exact (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val (Arc.point start j)).symm
 
 theorem owner_step (start : Fin C.boundary.count) (j : ℕ) :
     VoronoiAdjacent C.center (ownerPoint C start j) (ownerPoint C start (j+1)) := by
@@ -404,4 +406,4 @@ theorem actual_support_separation : SupportSeparation (C.centralSupporter D) := 
     exact hj hp.symm
 
 end
-end DiskCovering.N25.B15.NineExterior.SupportOrder
+end DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior

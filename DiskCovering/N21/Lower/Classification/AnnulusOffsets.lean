@@ -8,7 +8,7 @@ public import DiskCovering.N21.Lower.Classification.AnnulusPathBoundary
 The annotation retains each original label together with its cumulative
 integer offset.  All properties are proved by finite list induction. -/
 
-namespace DiskCovering.N21.Classification.AnnulusOffsets
+namespace DiskCovering.N21.Lower.Classification.AnnulusOffsets
 
 open scoped BigOperators
 noncomputable section
@@ -178,7 +178,7 @@ theorem annotate_pair_step (w : α×α→ℕ) (start : ℕ) (xs : List α)
           simpa only [he,List.tail_cons] using htail
 
 theorem total_eq_sum [DecidableEq α] (w : α×α→ℕ) (xs : List α) (hnd : xs.Nodup) :
-    total w xs=∑ e∈AnnulusPathBoundary.edges xs,w e := by
+    total w xs=∑ e∈DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.edges xs,w e := by
   induction xs with
   | nil => simp [total]
   | cons a xs ih =>
@@ -187,10 +187,10 @@ theorem total_eq_sum [DecidableEq α] (w : α×α→ℕ) (xs : List α) (hnd : x
     | cons b xs =>
       have ha : a∉b::xs := (List.nodup_cons.mp hnd).1
       have ht : (b::xs).Nodup := (List.nodup_cons.mp hnd).2
-      have hnot : (a,b)∉AnnulusPathBoundary.edges (b::xs) := by
+      have hnot : (a,b)∉DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.edges (b::xs) := by
         intro h
-        exact ha (AnnulusPathBoundary.endpoints_mem h).1
-      rw [total,AnnulusPathBoundary.edges_cons_cons,Finset.sum_insert hnot,ih ht]
+        exact ha (DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.endpoints_mem h).1
+      rw [total,DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.edges_cons_cons,Finset.sum_insert hnot,ih ht]
 
 /-- A cumulative offset reconstructs its original label under any single
 frame whose successor rule agrees with each actual weighted edge. -/
@@ -238,4 +238,4 @@ theorem original_eq_offsets_map (w : α×α→ℕ) (F : ℕ→α)
     _=(offsets w start xs).map F := by simp only [offsets,List.map_map,Function.comp_def]
 
 end
-end DiskCovering.N21.Classification.AnnulusOffsets
+end DiskCovering.N21.Lower.Classification.AnnulusOffsets

@@ -4,9 +4,9 @@ public import DiskCovering.N26.Lower.Candidate.Hessian.Accepted
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open HarmonicFourier
+open Energy.Harmonic.HarmonicFourier
 noncomputable section
 
 def gapCap : ℝ := 37705402307/500000000000
@@ -60,8 +60,8 @@ private theorem capped_convex (x y : Anchor → ℝ) (t : ℝ) (j : Anchor) :
   ring
 
 theorem lifted_segment (θ h : Anchor → ℝ) (hθ : Lifted θ)
-    (hη : Lifted (CosinePolynomial.line θ h 1)) {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
-    Lifted (CosinePolynomial.line θ h t) := by
+    (hη : Lifted (Energy.Analytic.CosinePolynomial.line θ h 1)) {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
+    Lifted (Energy.Analytic.CosinePolynomial.line θ h t) := by
   obtain ⟨a,x,hx,hs,hv⟩ := hθ
   obtain ⟨b,y,hy,hu,hw⟩ := hη
   refine ⟨(1-t)*a+t*b, fun i => (1-t)*x i+t*y i,?_,?_,?_⟩
@@ -71,9 +71,9 @@ theorem lifted_segment (θ h : Anchor → ℝ) (hθ : Lifted θ)
     ring
   · intro j
     have hj := hw j
-    simp only [CosinePolynomial.line,one_mul] at hj
+    simp only [Energy.Analytic.CosinePolynomial.line,one_mul] at hj
     rw [capped_convex]
-    unfold CosinePolynomial.line
+    unfold Energy.Analytic.CosinePolynomial.line
     linear_combination (1-t)*hv j + t*hj
 
 def anchoredDirection (h : Anchor → ℝ) (j : Anchor) : ℝ := h j - h 0
@@ -81,8 +81,8 @@ def anchoredDirection (h : Anchor → ℝ) (j : Anchor) : ℝ := h j - h 0
 def reducedDirection (h : Anchor → ℝ) (i : Fin 15) : ℝ := anchoredDirection h i.succ
 
 private theorem shifted_phase (m : RawMode 16) (u : Anchor → ℝ) (c : ℝ) :
-    CosinePolynomial.phase (rawFrequencyReal m) (fun j => c+u j) =
-      CosinePolynomial.phase (rawFrequencyReal m) u := by
+    Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal m) (fun j => c+u j) =
+      Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal m) u := by
   rcases m with p|p
   · rw [raw_phase_pair,raw_phase_pair]
     ring
@@ -90,18 +90,18 @@ private theorem shifted_phase (m : RawMode 16) (u : Anchor → ℝ) (c : ℝ) :
     ring
 
 theorem second_anchored (C : RawMode 16 → ℝ) (g h : Anchor → ℝ) (β : ℝ) :
-    CosinePolynomial.second rawFrequencyReal C (fun j => β+g j) h =
-      CosinePolynomial.second rawFrequencyReal C g (anchoredDirection h) := by
+    Energy.Analytic.CosinePolynomial.second rawFrequencyReal C (fun j => β+g j) h =
+      Energy.Analytic.CosinePolynomial.second rawFrequencyReal C g (anchoredDirection h) := by
   have hd (m : RawMode 16) :
-      CosinePolynomial.phase (rawFrequencyReal m) (anchoredDirection h) =
-      CosinePolynomial.phase (rawFrequencyReal m) h := by
+      Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal m) (anchoredDirection h) =
+      Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal m) h := by
     have he : anchoredDirection h = (fun j => -h 0 + h j) := by
       funext j
       unfold anchoredDirection
       ring
     rw [he]
     exact shifted_phase m h (-h 0)
-  simp only [CosinePolynomial.second,shifted_phase,hd]
+  simp only [Energy.Analytic.CosinePolynomial.second,shifted_phase,hd]
 
 theorem full_norm_eq (h : Anchor → ℝ) :
     (∑ j, (anchoredDirection h j)^2) = ∑ i, (reducedDirection h i)^2 := by
@@ -109,4 +109,4 @@ theorem full_norm_eq (h : Anchor → ℝ) :
   simp [anchoredDirection,reducedDirection]
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

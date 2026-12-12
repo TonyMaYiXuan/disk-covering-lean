@@ -6,15 +6,19 @@ public import DiskCovering.N26.Lower.B16.K9.Radial.Original
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineRadial
+namespace DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (edge price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq)
 
-open Classification Classification.ActualCentral _root_.DiskCovering.N26.Residual.Star ShellTurns VectorAngle InteriorVoronoiDegree
-open B16Ring.AttachmentCosts (ownerCost piLower weight)
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Residual.Star DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open Ring.Residual.B16Ring.AttachmentCosts (ownerCost piLower weight)
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators Classical
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 private theorem each_four (g : Four) (ok : FourBounds g) {z : Fin D.m}
     (single : deepSites D.center={z}) (hx : length (scaledSite D.center z)∈Set.Icc (g.row.lo:ℝ) (g.row.hi:ℝ))
@@ -24,7 +28,7 @@ private theorem each_four (g : Four) (ok : FourBounds g) {z : Fin D.m}
       ownerCost g.row.price (ownerRadius (D:=D) (ownerLabel C i))/(m:ℝ) ≤
       g.row.limit (nearFlag C z j)+(g.fee m:ℝ)/(m:ℝ) := by
   have bound := ok.cellBound (originalAssociation C single i d) hx m hm
-  dsimp only [Four.localCost,originalAssociation,charge,Star.Six.Row.mass,Row.starRow,deepDist,
+  dsimp only [Four.localCost,originalAssociation,charge,DiskCovering.N26.Lower.Residual.Star.Six.Row.mass,Row.starRow,deepDist,
     shellRadius,nearFlag] at bound ⊢
   rw [length_sq] at bound
   have h : m=1 ∨ m=2 ∨ m=3 := by simpa using hm
@@ -92,8 +96,8 @@ theorem four_original {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D
   obtain ⟨C⟩ := original_cycle D cap
   obtain ⟨nine,single,wall⟩ := actual_sites D A cap C hm hb s9
   have upper := deep_radius D cap single
-  have eq : (B16Ring.AttachmentCosts.edge:ℝ)=5-1/workingUpper := by
-    norm_num [B16Ring.AttachmentCosts.edge,Star.Envelope.Q,workingUpper]
+  have eq : (Ring.Residual.B16Ring.AttachmentCosts.edge:ℝ)=5-1/workingUpper := by
+    norm_num [Ring.Residual.B16Ring.AttachmentCosts.edge,DiskCovering.N26.Lower.Residual.Star.Envelope.Q,workingUpper]
   rw [←eq] at upper
   obtain ⟨j,hx⟩ := FourData.slice (length_nonneg _) upper
   by_contra! small
@@ -101,11 +105,11 @@ theorem four_original {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D
 
 theorem four_chart {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16) (s9 : A.rim.size=9)
-    (ten : (CentralRootBlock.originalBlock A.root).card=10)
-    (full : CentralRootBlock.originalBlock A.root=interiorSites D.center) :
-    4<(B16Nine.TwoEars.spokeIndices (B16Nine.neighborMask (B16Nine.actualFaces A s9))).card := by
-  rw [B16Nine.TwoEars.actual_degree A s9 ten full]
+    (ten : (DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root).card=10)
+    (full : DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root=interiorSites D.center) :
+    4<(DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.TwoEars.spokeIndices (DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.neighborMask (DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.actualFaces A s9))).card := by
+  rw [DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.TwoEars.actual_degree A s9 ten full]
   exact four_original D A cap hm hb s9
 
 end
-end DiskCovering.N26.Residual.B16NineRadial
+end DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial

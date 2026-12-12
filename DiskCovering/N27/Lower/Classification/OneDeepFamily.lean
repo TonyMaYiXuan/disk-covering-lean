@@ -9,8 +9,8 @@ public import DiskCovering.N27.Lower.Classification.OneDeepAuxiliary
 /-! The same complete pointwise theory with every positive support
 multiplicity up to four.  Analytic metadata are independent of the final
 owner/shell budget; each accepted branch is an actual full-domain tree. -/
-namespace DiskCovering.N27.Classification.OneDeepFamily
-open OneDeepPriceData OneDeepPriceChecker OneDeepEncoding _root_.DiskCovering.Interval
+namespace DiskCovering.N27.Lower.Classification.OneDeepFamily
+open DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepPriceChecker DiskCovering.N27.Lower.Classification.OneDeepEncoding DiskCovering.Exact.Interval
 
 structure Family where
   base : Row
@@ -33,11 +33,11 @@ def Family.offer (f : Family) (i : Fin 4) : Row :=
     limit (f.offer i) m = f.limits i := by unfold limit Family.offer; split_ifs <;> rfl
 @[simp] theorem analytic_offer (f : Family) (i : Fin 4) :
     (f.offer i).analyticCheck = f.base.analyticCheck := rfl
-@[simp] theorem star_offer (f : Family) (i : Fin 4) (c : OneDeepStarChecker.Certificate) :
+@[simp] theorem star_offer (f : Family) (i : Fin 4) (c : DiskCovering.N27.Lower.Classification.OneDeepStarChecker.Certificate) :
     c.check (f.offer i) = c.check f.base := rfl
 
 structure Certificate where
-  stars : Array OneDeepStarChecker.Certificate
+  stars : Array DiskCovering.N27.Lower.Classification.OneDeepStarChecker.Certificate
   trees : Fin 4 → Option JointTree
   outer : OuterTree
   auxiliaryAngles : List ℚ
@@ -55,7 +55,7 @@ def Certificate.check (f : Family) (c : Certificate) : Bool :=
   (List.finRange c.stars.size).all (fun i => (c.stars[i]).check f.base) &&
   (List.finRange 4).all (branchCheck f c) &&
   c.outer.check f.base ownerBox &&
-  (OneDeepAuxiliary.checkRadial f.base.radial c.auxiliaryAngles &&
+  (DiskCovering.N27.Lower.Classification.OneDeepAuxiliary.checkRadial f.base.radial c.auxiliaryAngles &&
     decide (radialUpper f.base.radial c.auxiliaryAngles ≤ f.auxiliaryLimit))
 
 theorem Certificate.base_analytic {f : Family} {c : Certificate}
@@ -116,7 +116,7 @@ theorem Certificate.auxiliary_price {f : Family} {c : Certificate}
     (h : c.check f = true) {t : ℝ} (ht : 0 < t) :
     radialValue f.base.radial t ≤ (f.auxiliaryLimit : ℝ) := by
   obtain ⟨ha, hb⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).2
-  exact (OneDeepAuxiliary.checkRadial_sound ha ht).trans (by
+  exact (DiskCovering.N27.Lower.Classification.OneDeepAuxiliary.checkRadial_sound ha ht).trans (by
     exact_mod_cast (of_decide_eq_true hb :
       radialUpper f.base.radial c.auxiliaryAngles ≤ f.auxiliaryLimit))
 
@@ -156,4 +156,4 @@ theorem sound {f : Family} {text : String} (h : check f text = true) :
   | none => simp [hc] at h
   | some c => exact ⟨c, by simpa only [hc] using h⟩
 
-end DiskCovering.N27.Classification.OneDeepFamily
+end DiskCovering.N27.Lower.Classification.OneDeepFamily

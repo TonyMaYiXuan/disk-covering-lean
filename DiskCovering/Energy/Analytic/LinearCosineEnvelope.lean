@@ -6,9 +6,9 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 
 @[expose] public section
 
-namespace DiskCovering.LinearCosineEnvelope
+namespace DiskCovering.Energy.Analytic.LinearCosineEnvelope
 open scoped BigOperators
-open Set DiskCovering.Interval
+open Set Exact.Interval
 noncomputable section
 
 def value (c z : ℝ) : ℝ := Real.cos c-Real.sin c*z
@@ -51,7 +51,7 @@ theorem upper_of_vertex_bounds {I : Type*} [Fintype I]
     (a c R : ℝ) (hz : ∀ i, |z i| ≤ R)
     (hU : ∀ i, a*value c (z i)+|a| *R^2/2 ≤ U i) :
     a*Real.cos (c+∑ i, x i*z i) ≤ ∑ i, x i*U i := by
-  have havg := CubicSimplex.phase_abs_le x z hx hs R hz
+  have havg := DiskCovering.Energy.Analytic.CubicSimplex.phase_abs_le x z hx hs R hz
   have he := error c (∑ i, x i*z i)
   have hb : |a*(Real.cos (c+∑ i, x i*z i)-value c (∑ i, x i*z i))| ≤ |a| *R^2/2 := by
     rw [abs_mul]
@@ -96,4 +96,4 @@ theorem vertexUpper_sound (a code : ℚ) {c r : ℝ} {co si R : Bounds}
   nlinarith only [hv,he]
 
 end
-end DiskCovering.LinearCosineEnvelope
+end DiskCovering.Energy.Analytic.LinearCosineEnvelope

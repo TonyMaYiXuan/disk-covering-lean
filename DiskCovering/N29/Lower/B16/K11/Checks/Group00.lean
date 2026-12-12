@@ -1,0 +1,15 @@
+module
+
+public import DiskCovering.N29.Lower.B16.K11.PortInput
+meta import DiskCovering.N29.Lower.B16.K11.PortInput
+
+@[expose] public section
+
+namespace DiskCovering.N29.Lower.B16.K11.Checks.Classification.SixteenRingCore.Eleven.Disk
+open DiskCovering.N29.Lower.B16.K11.Classification.SixteenRingCore.Eleven.Disk (rootCase)
+
+theorem rootChecked000 : rootCase 0 = true := by native_decide
+
+theorem rootChecked001 : rootCase 1 = true := by native_decide
+
+end DiskCovering.N29.Lower.B16.K11.Checks.Classification.SixteenRingCore.Eleven.Disk

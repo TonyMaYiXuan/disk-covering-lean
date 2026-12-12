@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N24.Lower.B14.K8.AreaGrid
+public import DiskCovering.N24.Lower.B14.K8
 public import DiskCovering.N24.Lower.Minimality.B15Area
 public import DiskCovering.N24.Lower.B14.ActualLayers
 public import DiskCovering.N24.Lower.B13.Degree
@@ -8,9 +8,12 @@ public import DiskCovering.N24.Lower.B15.Radial.SevenRadiusData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.SingleDeepArea
-open UnitDiskVoronoi InteriorVoronoiDegree CentralRootBlock CentralBarrier
-open TwoLayerBoundaryCount CentralPatchBoundary VoronoiStarArea VoronoiStarBudget
+namespace DiskCovering.N24.Lower.B14.SingleDeepArea
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 
@@ -28,24 +31,24 @@ The retained responsibilities and the full signed winding give a strictly
 positive angle even before monotonicity of the entire rim is known. -/
 theorem turn_lower_of_seven_distinct (hu : D.rho≤comparisonRadius) (hb : D.B=14)
     (hk : C.rim.size=8) (i : Fin C.rim.size)
-    (distinct : Set.InjOn (SupportCircle.owner D C.rim)
+    (distinct : Set.InjOn (DiskCovering.N24.Lower.B14.SupportCircle.owner D C.rim)
       (↑((Finset.univ : Finset (Fin C.rim.size)).erase i))) :
-    (43984480561/1000000000000 : ℝ) ≤ SignedAngle.turn
+    (43984480561/1000000000000 : ℝ) ≤ DiskCovering.Geometry.Basic.SignedAngle.turn
       (D.center (C.rim.vertex i)) (D.center (C.rim.vertex (finRotate C.rim.size i))) := by
   let I := (Finset.univ : Finset (Fin C.rim.size)).erase i
-  let j := SupportCircle.owner D C.rim
+  let j := DiskCovering.N24.Lower.B14.SupportCircle.owner D C.rim
   let J := I.image j
-  let a := fun x => D.arc (j x)
-  let t := fun x => SignedAngle.turn
+  let a := fun x => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (j x)
+  let t := fun x => DiskCovering.Geometry.Basic.SignedAngle.turn
     (D.center (C.rim.vertex x)) (D.center (C.rim.vertex (finRotate C.rim.size x)))
   let cap : ℝ := B15.Radial.SevenGapData.cap
   let b : ℝ := B15.Radial.SevenRadiusData.ordinary.intercept
   let p : ℝ := B15.Radial.SevenRadiusData.ordinary.price
   have hc : I.card=7 := by simp [I,Finset.card_erase_of_mem,hk]
   have imageCard : J.card=7 := (Finset.card_image_iff.mpr distinct).trans hc
-  have budget := D.boundary.subset_arc_lower J
+  have budget := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) J
     (fun x _ => (B15.Radial.arc_domain D hu x).2.trans B15.Radial.arc_cap)
-  change 1-((D.B:ℝ)-(J.card:ℝ))*cap≤∑ x∈J,D.arc x at budget
+  change 1-((D.B:ℝ)-(J.card:ℝ))*cap≤∑ x∈J,(Energy.Analytic.RadialStrictVoronoiCover.arc D) x at budget
   have hB : (D.B : ℝ) = 14 := by exact_mod_cast hb
   have hJ : (J.card : ℝ) = 7 := by exact_mod_cast imageCard
   rw [hB, hJ] at budget
@@ -57,7 +60,7 @@ theorem turn_lower_of_seven_distinct (hu : D.rho≤comparisonRadius) (hb : D.B=1
     exact_mod_cast (show (0:ℚ)≤B15.Radial.SevenRadiusData.ordinary.price by decide +kernel)
   have edge (x : Fin C.rim.size) : t x ≤ b-p*a x := by
     apply (B15.Radial.face_turn_bound D C.rim hu x).trans
-    exact SupportCapacity.TangentCertificate.sound_third B15.Radial.SevenRadiusData.checked
+    exact Energy.SupportCapacity.TangentCertificate.sound_third B15.Radial.SevenRadiusData.checked
       (by norm_num [B15.Radial.SevenGapData.r]) (Or.inl rfl)
       B15.Radial.arc_cap (B15.Radial.arc_domain D hu _)
   have total := Finset.sum_le_sum (s:=I) (fun x _ => edge x)
@@ -87,7 +90,7 @@ def centralArea : ℝ := ∑ f ∈ faces D.center (originalBlock C.root), area f
 theorem card_eight (hk : C.rim.size=8) (hd : (deepSites D.center).card=1) :
     (faces D.center (originalBlock C.root)).card=8 := by
   have count := C.counts.2.1
-  have euler := CentralPatchEuler.face_count D.normalizedCover C.root C.rootDeep C.allDeep
+  have euler := DiskCovering.Geometry.CentralPatch.CentralPatchEuler.face_count D.normalizedCover C.root C.rootDeep C.allDeep
     (by have := C.patchRange; omega) C.rim
   rw [central_face_card]
   omega
@@ -106,7 +109,7 @@ theorem degree_six_of_area (hk : C.rim.size=8) (hd : (deepSites D.center).card=1
   have sub : S⊆Q := by
     intro f hf
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      CentralPatchLink.deep_face_subset D.normalizedCover C.root (C.allDeep hv) ns f
+      DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover C.root (C.allDeep hv) ns f
         (Finset.mem_filter.mp hf).2⟩
   have qc : Q.card=8 := card_eight D C hk hd
   have sc : S.card=g := by
@@ -120,7 +123,7 @@ theorem degree_six_of_area (hk : C.rim.size=8) (hd : (deepSites D.center).card=1
   have loss :
       (∑ f : IncidentFace D.center v,(A*D.rho^2-area f.val)) ≤
       (8:ℝ)*A*D.rho^2 - centralArea D C := by
-    rw [FiniteCycleFilling.sum_predicate (fun f : VoronoiFace D.center => v ∈ f.val)
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.sum_predicate (fun f : VoronoiFace D.center => v ∈ f.val)
       (fun f => A * D.rho^2 - area f)]
     calc
       _ ≤ ∑ f∈Q,(A*D.rho^2-area f) :=
@@ -161,13 +164,13 @@ in the actual original complex. The single sector charge is evaluated
 with both actual shell endpoints and that sector's boundary owner. -/
 theorem degree_six_eight_guards (hR : R≤comparisonRadius) (hb : D.B=14)
     (hk : C.rim.size=8) (hd : (deepSites D.center).card=1)
-    (guards : (SupportCircle.used D C.rim).card=8)
+    (guards : (DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim).card=8)
     (v : Fin D.m) (hv : v∈deepSites D.center) : (neighbors D.center v).card=6 := by
-  let j := SupportCircle.owner D C.rim
+  let j := DiskCovering.N24.Lower.B14.SupportCircle.owner D C.rim
   let x := fun i => D.center (C.rim.vertex i)
   let next := finRotate C.rim.size
-  let gap := fun i => SignedAngle.value (x i) (x (next i))
-  let arc := fun i => D.arc (j i)
+  let gap := fun i => DiskCovering.Geometry.Basic.SignedAngle.value (x i) (x (next i))
+  let arc := fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (j i)
   let area := fun i => cross (x i) (x (next i))
   let r : ℝ := 250/1019
   have hu := D.rho_lt.le.trans hR
@@ -182,10 +185,10 @@ theorem degree_six_eight_guards (hR : R≤comparisonRadius) (hb : D.B=14)
     change (43984480561/1000000000000:ℝ)≤gap i/(2*Real.pi) at t
     simpa using (le_div_iff₀ (by positivity : 0<2*Real.pi)).mp
       ((by norm_num : (0:ℝ)≤43984480561/1000000000000).trans t)
-  have e (i : Fin C.rim.size) : EightAreaGrid.plane (arc i) (gap i)≤area i/2/r^2 :=
-    Minimality.B15Area.sector_price D C.rim EightAreaGrid.plane
-      (fun hi hp => EightAreaGrid.tree_sound EightAreaGrid.accepted hi hp) hR i (nonnegative i)
-  have mass := D.boundary.selected_arc_lower j inj
+  have e (i : Fin C.rim.size) : DiskCovering.N24.Lower.B14.EightAreaGrid.plane (arc i) (gap i)≤area i/2/r^2 :=
+    Minimality.B15Area.sector_price D C.rim DiskCovering.N24.Lower.B14.EightAreaGrid.plane
+      (fun hi hp => DiskCovering.N24.Lower.B14.EightAreaGrid.tree_sound DiskCovering.N24.Lower.B14.EightAreaGrid.accepted hi hp) hR i (nonnegative i)
+  have mass := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.selected_arc_lower D.boundary) j inj
     (fun k => (B15.Radial.arc_domain D hu k).2.trans B15.Radial.arc_cap)
   change 1-((D.B:ℝ)-(C.rim.size:ℝ))*(B15.Radial.SevenGapData.cap:ℝ)≤∑ i,arc i at mass
   have hB : (D.B : ℝ) = 14 := by exact_mod_cast hb
@@ -196,7 +199,7 @@ theorem degree_six_eight_guards (hR : R≤comparisonRadius) (hb : D.B=14)
   have total : ∑ i,gap i=2*Real.pi := by
     simpa using (div_eq_iff (by positivity : (2:ℝ)*Real.pi≠0)).mp winding
   have bound := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => e i)
-  simp only [EightAreaGrid.plane,EightAreaGrid.planeFor,Finset.sum_sub_distrib,Finset.sum_add_distrib,←Finset.mul_sum,
+  simp only [DiskCovering.N24.Lower.B14.EightAreaGrid.plane,DiskCovering.N24.Lower.B14.EightAreaGrid.planeFor,Finset.sum_sub_distrib,Finset.sum_add_distrib,←Finset.mul_sum,
     total,Finset.sum_const,Finset.card_univ,Fintype.card_fin,hk,nsmul_eq_mul] at bound
   rw [←Finset.sum_div,←Finset.sum_div] at bound
   rw [hB,hsize] at mass
@@ -214,4 +217,4 @@ theorem degree_six_eight_guards (hR : R≤comparisonRadius) (hb : D.B=14)
     ((lt_div_iff₀ (sq_pos_of_pos pos)).mp strict)
 
 end
-end DiskCovering.N24.B14.SingleDeepArea
+end DiskCovering.N24.Lower.B14.SingleDeepArea

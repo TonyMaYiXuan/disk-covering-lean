@@ -13,11 +13,13 @@ whose Voronoi cell contains the origin. Strict affine support proves that
 every other origin-containing face also contains this selected label.
 Consequently its actual star has one turn even when other deep sites are
 present. No radial lower bound is imposed on those other deep sites. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (dot length length_nonneg length_sq sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation VoronoiStarBudget FiniteBoundaryIntegral
-open ActualFaceSupport
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
+open DiskCovering.Geometry.Basic.ActualFaceSupport
 open scoped BigOperators Classical
 noncomputable section
 
@@ -73,7 +75,7 @@ structure OriginStar where
 
 theorem originStar_exists : Nonempty (OriginStar D) := by
   obtain ⟨f,⟨H⟩,hinner⟩ :=
-    AffineCarrier.origin_inner_face D.prepared.toPreparedCover D.rho_third
+    DiskCovering.Geometry.CentralPatch.AffineCarrier.origin_inner_face D.prepared.toPreparedCover D.rho_third
   obtain ⟨j,hj,hnear⟩ := positive_near_corner D f H
   exact ⟨⟨f,H,j,hj,hnear,hinner⟩⟩
 
@@ -114,7 +116,7 @@ theorem all_carriers_contain (g : D.Face)
 theorem outside_avoids_origin (g : D.Face) (hg : S.site ∉ g.val) :
     (0,0) ∉ convexHull ℝ (↑(g.val.image D.center) : Set Point) := by
   intro hh
-  obtain ⟨G⟩ := AffineCarrier.combination_of_hull D.prepared.toPreparedCover g (0,0) hh
+  obtain ⟨G⟩ := DiskCovering.Geometry.CentralPatch.AffineCarrier.combination_of_hull D.prepared.toPreparedCover g (0,0) hh
   exact hg (S.all_carriers_contain g G)
 
 /-- Strict separation provides one actual half-plane for each outside
@@ -148,39 +150,39 @@ def starBoundary : Finset (Fin D.m × Fin D.m) :=
 
 theorem outside_face_turn_zero (g : D.Face) (hg : g ∈ S.outsideFaces) :
     (∑ e ∈ directedEdges (positiveTriangle g),
-      SignedAngle.turn (D.center e.1) (D.center e.2)) = 0 := by
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)) = 0 := by
   obtain ⟨w,hw⟩ := S.outside_halfPlane g (Finset.mem_filter.mp hg).2
   let t := positiveTriangle g
   have ht := positiveTriangle_valid D.normalizedCover g
-  have ha : t.a ∈ g.val := by rw [← positiveTriangle_vertices g]; simp [t,FiniteLinkEuler.Triangle.vertices]
-  have hb : t.b ∈ g.val := by rw [← positiveTriangle_vertices g]; simp [t,FiniteLinkEuler.Triangle.vertices]
-  have hc : t.c ∈ g.val := by rw [← positiveTriangle_vertices g]; simp [t,FiniteLinkEuler.Triangle.vertices]
-  have hh := SignedAngle.triangle_zero_of_halfPlane (hw _ ha) (hw _ hb) (hw _ hc)
-  have hturn : SignedAngle.turn (D.center t.a) (D.center t.b)+
-      SignedAngle.turn (D.center t.b) (D.center t.c)+
-      SignedAngle.turn (D.center t.c) (D.center t.a) = 0 := by
-    unfold SignedAngle.turn
+  have ha : t.a ∈ g.val := by rw [← positiveTriangle_vertices g]; simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+  have hb : t.b ∈ g.val := by rw [← positiveTriangle_vertices g]; simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+  have hc : t.c ∈ g.val := by rw [← positiveTriangle_vertices g]; simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+  have hh := DiskCovering.Geometry.Basic.SignedAngle.triangle_zero_of_halfPlane (hw _ ha) (hw _ hb) (hw _ hc)
+  have hturn : DiskCovering.Geometry.Basic.SignedAngle.turn (D.center t.a) (D.center t.b)+
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center t.b) (D.center t.c)+
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center t.c) (D.center t.a) = 0 := by
+    unfold DiskCovering.Geometry.Basic.SignedAngle.turn
     rw [← add_div,← add_div,hh,zero_div]
   have hAB : (t.a,t.b) ≠ (t.b,t.c) := fun he => ht.1.1 (congrArg Prod.fst he)
   have hAC : (t.a,t.b) ≠ (t.c,t.a) := fun he => ht.2.2.1 (congrArg Prod.fst he).symm
   have hBC : (t.b,t.c) ≠ (t.c,t.a) := fun he => ht.2.1.1 (congrArg Prod.fst he)
-  change (∑ e ∈ directedEdges t, SignedAngle.turn (D.center e.1) (D.center e.2)) = 0
+  change (∑ e ∈ directedEdges t, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)) = 0
   simpa only [directedEdges,Finset.sum_insert,Finset.mem_insert,Finset.mem_singleton,
     hAB,hAC,hBC,or_self,not_false_eq_true,Finset.sum_singleton,Prod.fst,Prod.snd,add_assoc] using hturn
 
 theorem outside_edge_turn_antisymm (e : Fin D.m × Fin D.m)
     (he : e ∈ allEdges S.outsideFaces (fun f => directedEdges (positiveTriangle f))) :
-    SignedAngle.turn (D.center e.1) (D.center e.2)+
-      SignedAngle.turn (D.center e.2) (D.center e.1) = 0 := by
+    DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)+
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.2) (D.center e.1) = 0 := by
   obtain ⟨g,hg,heg⟩ := Finset.mem_biUnion.mp he
   obtain ⟨_,_,ha,hb,_,_⟩ := directed_edge_owners D.normalizedCover g heg
   obtain ⟨w,hw⟩ := S.outside_halfPlane g (Finset.mem_filter.mp hg).2
-  have hh := SignedAngle.turn_antisymm_of_halfPlane (hw _ ha) (hw _ hb)
+  have hh := DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_halfPlane (hw _ ha) (hw _ hb)
   linarith
 
 theorem outside_boundary_turn_zero :
     (∑ e ∈ boundaryEdges S.outsideFaces (fun f => directedEdges (positiveTriangle f)),
-      SignedAngle.turn (D.center e.1) (D.center e.2)) = 0 := by
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)) = 0 := by
   apply boundary_sum_zero
   · intro f hf g hg e hef heg
     exact directed_edge_unique D.normalizedCover f g e hef heg
@@ -204,11 +206,11 @@ theorem starBoundary_nonroot {e : Fin D.m × Fin D.m} (he : e ∈ S.starBoundary
       · exact Or.inr (h ▸ hi)
     obtain ⟨g,hgf,hga,hgb⟩ : ∃ g : D.Face, g ≠ f ∧ e.1 ∈ g.val ∧ e.2 ∈ g.val := by
       rcases hin with hin | hin
-      · exact InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover hin f ha hb hab
-      · obtain ⟨g,hgf,hgb,hga⟩ := InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover hin f hb ha hab.symm
+      · exact DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover hin f ha hb hab
+      · obtain ⟨g,hgf,hgb,hga⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover hin f hb ha hab.symm
         exact ⟨g,hgf,hga,hgb⟩
     have hgr : S.site ∈ g.val := by rcases hroot with h | h <;> rwa [h]
-    have hor := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph D.center)
+    have hor := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center)
       (positiveTriangle g) (positiveTriangle_valid D.normalizedCover g) e.1 e.2).mpr
       ⟨hab,by simpa only [positiveTriangle_vertices] using hga,
         by simpa only [positiveTriangle_vertices] using hgb⟩
@@ -227,9 +229,9 @@ theorem starBoundary_reverse_outside {e : Fin D.m × Fin D.m} (he : e ∈ S.star
     ⟨(S.starBoundary_nonroot he).1.symm,f.witness,
       f.witness_mem D.prepared.general_position.no_three _ hroot,
       f.witness_mem D.prepared.general_position.no_three _ ha⟩
-  obtain ⟨g,hgf,hga,hgb⟩ := InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover
+  obtain ⟨g,hgf,hga,hgb⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover
     (mem_interiorSites.mp (S.neighbor_interior hadj)) f ha hb hab
-  have hor := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph D.center)
+  have hor := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center)
     (positiveTriangle g) (positiveTriangle_valid D.normalizedCover g) e.1 e.2).mpr
     ⟨hab,by simpa only [positiveTriangle_vertices] using hga,
       by simpa only [positiveTriangle_vertices] using hgb⟩
@@ -240,9 +242,9 @@ theorem starBoundary_reverse_outside {e : Fin D.m × Fin D.m} (he : e ∈ S.star
   exact Finset.mem_biUnion.mpr ⟨g,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hnot⟩,hrev⟩
 
 theorem starBoundary_turn_one :
-    (∑ e ∈ S.starBoundary, SignedAngle.turn (D.center e.1) (D.center e.2)) = 1 := by
+    (∑ e ∈ S.starBoundary, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)) = 1 := by
   let E : D.Face → Finset (Fin D.m × Fin D.m) := fun f => directedEdges (positiveTriangle f)
-  let v : Fin D.m × Fin D.m → ℝ := fun e => SignedAngle.turn (D.center e.1) (D.center e.2)
+  let v : Fin D.m × Fin D.m → ℝ := fun e => DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)
   have hdis : Disjoint (allEdges S.starFaces E) (allEdges S.outsideFaces E) := by
     apply Finset.disjoint_left.mpr
     intro e he hg
@@ -257,7 +259,7 @@ theorem starBoundary_turn_one :
     exact iff_true_intro (Classical.em _)
   have hpart := boundary_partition S.starFaces S.outsideFaces E hdis
     (fun e he => S.starBoundary_reverse_outside he)
-  rw [hp,BoundaryFaceOrientation.full_boundary_eq_outer D.boundary D.normalizedCover D.rho_half] at hpart
+  rw [hp,DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer D.boundary D.normalizedCover D.rho_half] at hpart
   have hz := S.outside_boundary_turn_zero
   change (∑ e ∈ boundaryEdges S.outsideFaces E, v e) = 0 at hz
   have hrev : (∑ e ∈ S.starBoundary.image Prod.swap,v e) = -(∑ e ∈ S.starBoundary,v e) := by
@@ -271,8 +273,8 @@ theorem starBoundary_turn_one :
     · exact fun _ _ _ _ he => Prod.swap_injective he
   change (∑ e ∈ (boundaryEdges S.starFaces E).image Prod.swap, v e) =
     -(∑ e ∈ boundaryEdges S.starFaces E, v e) at hrev
-  have ho := BoundaryFaceOrientation.outer_turn_one D.boundary D.normalizedCover D.rho_half
-  change (∑ e ∈ BoundaryFaceOrientation.outerEdges D.boundary,v e)=1 at ho
+  have ho := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_turn_one D.boundary D.normalizedCover D.rho_half
+  change (∑ e ∈ DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary,v e)=1 at ho
   change boundaryEdges S.outsideFaces E = _ ∧ _ at hpart
   rw [hpart.1,Finset.sum_union hpart.2,ho,hrev] at hz
   change (∑ e ∈ boundaryEdges S.starFaces E,v e)=1
@@ -280,4 +282,4 @@ theorem starBoundary_turn_one :
 
 end OriginStar
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

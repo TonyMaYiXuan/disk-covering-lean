@@ -4,7 +4,7 @@ public import DiskCovering.N25.Lower.B15.NonWheel.ActiveCores.Model
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.ActiveCores
+namespace DiskCovering.N25.Lower.B15.NonWheel.ActiveCores
 
 private def reps00 : List Core := [
   ⟨52,(0,false)⟩,
@@ -597,4 +597,4 @@ def sectionCheck (b : Fin 9) : Bool :=
 
 attribute [irreducible] representatives rules
 
-end DiskCovering.N25.B15.NonWheel.ActiveCores
+end DiskCovering.N25.Lower.B15.NonWheel.ActiveCores

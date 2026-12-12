@@ -14,7 +14,7 @@ combines the tangent estimate at an anchor with a certified slope error and
 a radius bound for the distance from that anchor.
 -/
 
-namespace DiskCovering.Energy.RadianCosineEnvelope
+namespace DiskCovering.Energy.Analytic.RadianCosineEnvelope
 
 open Set
 noncomputable section
@@ -144,4 +144,4 @@ theorem affine_lower_bound
 
 
 end
-end DiskCovering.Energy.RadianCosineEnvelope
+end DiskCovering.Energy.Analytic.RadianCosineEnvelope

@@ -1,8 +1,8 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.ActualPhaseNetwork
-public import DiskCovering.N27.Lower.Classification.AdjacentNonownerStars
-public import DiskCovering.N27.Lower.Classification.CliqueFaces
+public import DiskCovering.N27.Lower.Classification.Bundle02
+public import DiskCovering.N27.Lower.Classification.Bundle01
+public import DiskCovering.N27.Lower.Classification.Bundle00
 
 @[expose] public section
 
@@ -10,9 +10,9 @@ public import DiskCovering.N27.Lower.Classification.CliqueFaces
 on the entire physical graph. Degrees are never computed in a thinned
 necessary subnet. This covers shell-shell and shell-deep four-four cases
 as well as the already accepted deep-deep case. -/
-namespace DiskCovering.N27.Classification.ActualPhaseNetwork
+namespace DiskCovering.N27.Lower.Classification.ActualPhaseNetwork
 
-open UnitDiskVoronoi CentralPatchBoundary InteriorVoronoiDegree
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R) (D : Data C.centers C.block)
@@ -63,4 +63,4 @@ theorem triangle_is_original_face (i j k : Label C D)
   exact ⟨f, C.cliqueFace_labels _ _ _, fun _ hv => C.faceWitness_rods _ hv⟩
 
 end
-end DiskCovering.N27.Classification.ActualPhaseNetwork
+end DiskCovering.N27.Lower.Classification.ActualPhaseNetwork

@@ -18,9 +18,9 @@ Every accepted row is checked face by face against the physical annulus
 formula. No claim that a source has a matching fan word is used as a
 substitute for checking its actual original-label face triples.
 -/
-namespace DiskCovering.N23.Residual.B14AnnulusCatalogue
+namespace DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue
 open scoped BigOperators
-open Residual
+
 
 abbrev Fan := Fin 7 → ℕ
 
@@ -144,7 +144,7 @@ def unclosedWords : List (List ℕ) := [[1, 1, 1, 2, 3, 3, 3], [1, 1, 1, 3, 2, 3
 
 def unresolved (f : Fan) : Bool := decide ((selectSymmetry f).word f∈unclosedWords)
 def matched (f : Fan) : Bool :=
-  Residual.Directory.sources.any (matchCheck f (selectSymmetry f))
+  DiskCovering.N23.Lower.Residual.Directory.sources.any (matchCheck f (selectSymmetry f))
 
 /-- Six choices in {1,2,3}; the seventh is determined by the sum. -/
 def complete (a : Fin 6 → Fin 3) (i : Fin 7) : ℕ :=
@@ -170,7 +170,7 @@ theorem completeness_checked : completenessCheck = true := by native_decide
 
 theorem classification (f : Fan) (hf : Admissible f) :
     (∀ i,f i=2) ∨ (selectSymmetry f).word f∈unclosedWords ∨
-      ∃ s∈Residual.Directory.sources, Matching f (selectSymmetry f) s := by
+      ∃ s∈DiskCovering.N23.Lower.Residual.Directory.sources, Matching f (selectSymmetry f) s := by
   obtain ⟨a,ha⟩ := complete_of_admissible f hf
   have checked := completeness_checked
   unfold completenessCheck at checked
@@ -193,4 +193,4 @@ def advance (first : Fin 14) (j : ℕ) : Fin 14 :=
 theorem bad_source_rejected : matchCheck (fun _ => 2) ⟨0,false⟩
     ⟨0,0,14,21,[2,2,2,2,2,2,2],0,[(0,0,0)]⟩ = false := by native_decide
 
-end DiskCovering.N23.Residual.B14AnnulusCatalogue
+end DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue

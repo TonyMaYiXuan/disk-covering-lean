@@ -15,10 +15,12 @@ witness function is the actual circumcenter formula.  Membership, completeness
 and radii are proved against the same centers and original covering predicate.
 -/
 
-namespace DiskCovering.N19.Classification.FaceTable
+namespace DiskCovering.N19.Lower.Classification.FaceTable
+open Geometry.Basic (SiteGeneralPosition circumcenter sqNorm)
+open Geometry.Rod (orient)
 
-open DiskCovering.N19.Model UnitDiskVoronoi
-open VoronoiFaceOrientation
+open DiskCovering.N19.Lower.Classification.Model Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators
 noncomputable section
 
@@ -100,7 +102,7 @@ theorem triple_nearest {m : ℕ} {centers : Fin m → Point} {ρ : ℝ}
     (f.labels.injective.ne (by decide : (1 : Fin 3) ≠ 2))
     (f.labels.injective.ne (by decide : (0 : Fin 3) ≠ 2)) hi hj hk).1
   refine ⟨?_, le_antisymm (hi.2 _) (hj.2 _),
-    le_antisymm (hi.2 _) (hk.2 _), f.witness_rod hc hgp.no_three (f.labels_mem 0), hi.2⟩
+    le_antisymm (hi.2 _) (hk.2 _), (Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) hc hgp.no_three (f.labels_mem 0), hi.2⟩
   simpa only [witness_triple, sqDist, sqNorm, sub_zero] using hw
 
 theorem actualFaces_witness {m : ℕ} {centers : Fin m → Point} {ρ : ℝ}
@@ -130,7 +132,7 @@ theorem actualFaces_complete {m : ℕ} {centers : Fin m → Point} {ρ : ℝ}
 
 theorem canonicalFace_vertices {m : ℕ} (a b c : Fin m) :
     faceVertices (canonicalFace a b c) = {a, b, c} :=
-  Model.canonicalFace_vertices a b c
+  DiskCovering.N19.Lower.Classification.Model.canonicalFace_vertices a b c
 
 theorem canonicalFace_ordered {m : ℕ} (a b c : Fin m)
     (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
@@ -183,12 +185,12 @@ private theorem stepCoefficient_swap {m : ℕ} (a b u v : Fin m) (hab : a ≠ b)
 private theorem triangle_steps {m : ℕ} (a b c u v : Fin m)
     (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a) :
     stepCoefficient a b u v + stepCoefficient b c u v + stepCoefficient c a u v =
-      (if (u, v) ∈ directedEdges (⟨a, b, c⟩ : FiniteLinkEuler.Triangle (Fin m))
+      (if (u, v) ∈ directedEdges (⟨a, b, c⟩ : Geometry.FiniteComplex.FiniteLinkEuler.Triangle (Fin m))
         then (1 : ℤ) else 0) -
-      (if (v, u) ∈ directedEdges (⟨a, b, c⟩ : FiniteLinkEuler.Triangle (Fin m))
+      (if (v, u) ∈ directedEdges (⟨a, b, c⟩ : Geometry.FiniteComplex.FiniteLinkEuler.Triangle (Fin m))
         then (1 : ℤ) else 0) := by
   classical
-  let s := directedEdges (⟨a, b, c⟩ : FiniteLinkEuler.Triangle (Fin m))
+  let s := directedEdges (⟨a, b, c⟩ : Geometry.FiniteComplex.FiniteLinkEuler.Triangle (Fin m))
   have hs : (∑ e ∈ s, stepCoefficient e.1 e.2 u v) =
       stepCoefficient a b u v + stepCoefficient b c u v + stepCoefficient c a u v := by
     simp [s, directedEdges, Prod.mk.injEq, hab, hbc, hca,
@@ -234,9 +236,9 @@ theorem ccw_triple {m : ℕ} {centers : Fin m → Point}
     linarith
 
 theorem allInternal_triple_iff {B I : ℕ} {centers : Fin (B + I) → Point}
-    (hinterior : ∀ i, i ∈ TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val)
+    (hinterior : ∀ i, i ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val)
     (f : VoronoiFace centers) :
-    allInternal (triple f) ↔ f.val ⊆ TwoLayerBoundaryCount.interiorSites centers := by
+    allInternal (triple f) ↔ f.val ⊆ Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers := by
   constructor
   · rintro ⟨ha, hb, hc⟩ i hi
     rcases (f.mem_iff_labels i).mp hi with rfl | rfl | rfl
@@ -249,9 +251,9 @@ theorem allInternal_triple_iff {B I : ℕ} {centers : Fin (B + I) → Point}
       (hinterior _).mp (hf (f.labels_mem 2))⟩
 
 theorem innerFaces_image {B I : ℕ} {centers : Fin (B + I) → Point}
-    (hinterior : ∀ i, i ∈ TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val) :
+    (hinterior : ∀ i, i ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val) :
     innerFaces (actualFaces centers) =
-      (CentralPatchBoundary.faces centers (TwoLayerBoundaryCount.interiorSites centers)).image
+      (Geometry.CentralPatch.CentralPatchBoundary.faces centers (Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers)).image
         triple := by
   classical
   unfold innerFaces actualFaces
@@ -259,13 +261,13 @@ theorem innerFaces_image {B I : ℕ} {centers : Fin (B + I) → Point}
   congr 1
   ext f
   simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-    CentralPatchBoundary.faces, allInternal_triple_iff hinterior f]
+    Geometry.CentralPatch.CentralPatchBoundary.faces, allInternal_triple_iff hinterior f]
 
 theorem sum_innerFaces {B I : ℕ} {centers : Fin (B + I) → Point}
-    (hinterior : ∀ i, i ∈ TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val)
+    (hinterior : ∀ i, i ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val)
     {M : Type*} [AddCommMonoid M] (w : Face (B + I) → M) :
     (∑ t ∈ innerFaces (actualFaces centers), w t) =
-      ∑ f ∈ CentralPatchBoundary.faces centers (TwoLayerBoundaryCount.interiorSites centers),
+      ∑ f ∈ Geometry.CentralPatch.CentralPatchBoundary.faces centers (Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers),
         w (triple f) := by
   rw [innerFaces_image hinterior]
   exact Finset.sum_image triple_injective.injOn
@@ -274,16 +276,16 @@ theorem sum_innerFaces {B I : ℕ} {centers : Fin (B + I) → Point}
 interface's full actual III table.  The actual directed face identity is
 preserved all the way to `ccwFaceCoefficient`. -/
 theorem inner_rim_coefficient {B I : ℕ} {centers : Fin (B + I) → Point} {ρ : ℝ}
-    (h : RadialNormalization.NormalizedCover centers ρ)
-    (hinterior : ∀ i, i ∈ TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val)
+    (h : Geometry.Radial.RadialNormalization.NormalizedCover centers ρ)
+    (hinterior : ∀ i, i ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers ↔ B ≤ i.val)
     {u v : Fin (B + I)}
-    (he : (u, v) ∈ CentralPatchBoundary.rim centers
-      (TwoLayerBoundaryCount.interiorSites centers)) :
+    (he : (u, v) ∈ Geometry.CentralPatch.CentralPatchBoundary.rim centers
+      (Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers)) :
     (∑ t ∈ innerFaces (actualFaces centers), ccwFaceCoefficient centers t u v) = 1 := by
   classical
   rw [sum_innerFaces hinterior]
   simp_rw [ccw_triple]
-  let fs := CentralPatchBoundary.faces centers (TwoLayerBoundaryCount.interiorSites centers)
+  let fs := Geometry.CentralPatch.CentralPatchBoundary.faces centers (Geometry.Rod.TwoLayerBoundaryCount.interiorSites centers)
   let pos := fs.filter (fun f => (u, v) ∈ directedEdges (positiveTriangle f))
   let neg := fs.filter (fun f => (v, u) ∈ directedEdges (positiveTriangle f))
   have he' := Finset.mem_filter.mp he
@@ -354,15 +356,15 @@ theorem edgeCount_canonical {m : ℕ} (centers : Fin m → Point)
     ← himage, Finset.card_image_of_injective _ Subtype.val_injective]
 
 theorem edgeCount_canonical_of_adjacent {m : ℕ} {centers : Fin m → Point} {ρ : ℝ}
-    (P : UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
-    (h : RadialNormalization.NormalizedCover centers ρ) (hρ : ρ < 1 / 2)
+    (P : Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
+    (h : Geometry.Radial.RadialNormalization.NormalizedCover centers ρ) (hρ : ρ < 1 / 2)
     {a b : Fin m} (hadj : VoronoiAdjacent centers a b) :
     edgeCount (actualFaces centers) (canonicalEdge a b) =
-      if ({a, b} : Finset (Fin m)) ∈ P.boundaryEdges then 1 else 2 := by
+      if ({a, b} : Finset (Fin m)) ∈ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges P) then 1 else 2 := by
   rw [edgeCount_canonical centers hadj.1]
   have he : ({a, b} : Finset (Fin m)) ∈ voronoiEdges centers :=
     (pair_mem_voronoiEdges_iff centers a b).mpr hadj
-  have hc := P.face_incidence h hρ {a, b} he
+  have hc := (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.face_incidence P) h hρ {a, b} he
   simpa [voronoiPairFaces, Finset.insert_subset_iff, Finset.singleton_subset_iff] using hc
 
 theorem edgeCount_canonical_of_not_adjacent {m : ℕ} {centers : Fin m → Point}
@@ -376,20 +378,20 @@ theorem edgeCount_canonical_of_not_adjacent {m : ℕ} {centers : Fin m → Point
   exact hadj ⟨hab, w, hw a hh.2.1, hw b hh.2.2⟩
 
 theorem edgeCount_canonical_boundary {m : ℕ} {centers : Fin m → Point} {ρ : ℝ}
-    (P : UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
-    (h : RadialNormalization.NormalizedCover centers ρ) (hρ : ρ < 1 / 2)
+    (P : Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
+    (h : Geometry.Radial.RadialNormalization.NormalizedCover centers ρ) (hρ : ρ < 1 / 2)
     {a b : Fin m} (_hab : a ≠ b)
-    (he : ({a, b} : Finset (Fin m)) ∈ P.boundaryEdges) :
+    (he : ({a, b} : Finset (Fin m)) ∈ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges P)) :
     edgeCount (actualFaces centers) (canonicalEdge a b) = 1 := by
-  have hedges := P.boundaryEdges_subset (by have := P.seven_le_count h hρ; omega) he
+  have hedges := (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges_subset P) (by have := P.seven_le_count h hρ; omega) he
   have hadj := (pair_mem_voronoiEdges_iff centers a b).mp hedges
   rw [edgeCount_canonical_of_adjacent P h hρ hadj, ite_eq_left he]
 
 theorem edgeCount_canonical_other {m : ℕ} {centers : Fin m → Point} {ρ : ℝ}
-    (P : UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
-    (h : RadialNormalization.NormalizedCover centers ρ) (hρ : ρ < 1 / 2)
+    (P : Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
+    (h : Geometry.Radial.RadialNormalization.NormalizedCover centers ρ) (hρ : ρ < 1 / 2)
     {a b : Fin m} (hab : a ≠ b)
-    (he : ({a, b} : Finset (Fin m)) ∉ P.boundaryEdges) :
+    (he : ({a, b} : Finset (Fin m)) ∉ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges P)) :
     edgeCount (actualFaces centers) (canonicalEdge a b) = 0 ∨
       edgeCount (actualFaces centers) (canonicalEdge a b) = 2 := by
   by_cases hadj : VoronoiAdjacent centers a b
@@ -542,4 +544,4 @@ theorem actualFaces_intersections {m : ℕ} {centers : Fin m → Point}
   simpa only [faceHull, vertexHull, triple_vertices] using actual_hull_intersection hgp f g
 
 end
-end DiskCovering.N19.Classification.FaceTable
+end DiskCovering.N19.Lower.Classification.FaceTable

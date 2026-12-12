@@ -8,11 +8,13 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
 namespace DiskCovering.N27.Upper.Circuit
-open scoped DiskCovering.ArithmeticDAG
+open Geometry.Basic (cross vsub)
+open Geometry.Rod (orient)
+open scoped Exact.Interval.ArithmeticDAG
 
 
 noncomputable section
-open Configuration Chart
+open DiskCovering.N27.Upper.Configuration Root.Chart
 
 theorem orient_toPlane (a b c : Point) :
     orient (toPlane a) (toPlane b) (toPlane c) =

@@ -8,14 +8,15 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreSideRing
 /-! The three/four vertices of the real short chord side use the input's
 actual anchor order.  Its geometric zero winding feeds the F₂ side bridge. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -60,7 +61,7 @@ theorem twoCore_short_cap_side_weight_zero (ρ : ℝ) (s : TwoCoreInput ρ)
   let owner := twoCoreShortOwners ρ s ib d (by omega)
   have hnext (i : Fin (d+1)) : finRotate (d+1) i = next i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     rfl
   have hz := twoCore_short_cap_owner_winding_zero ρ s ib ic h hb hc d hd hend hic
   have hz' : (∑ i : Fin (d+1), signedIncrement (s.centers (owner i))
@@ -71,4 +72,4 @@ theorem twoCore_short_cap_side_weight_zero (ρ : ℝ) (s : TwoCoreInput ρ)
     (twoCoreShortOwners_boundary ρ s ib d (by omega)) hadj hparity hz'
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

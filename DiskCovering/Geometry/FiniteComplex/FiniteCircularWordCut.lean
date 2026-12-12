@@ -6,7 +6,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRingWordComplete
 
 /-! A complete one-pass ring word admits a linear monotone or antitone
 cut.  Both directions retain the closing transition. -/
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 open Function
 open scoped Classical
@@ -131,4 +131,4 @@ theorem cyclic_word_ordered_cut {m n : ℕ} (hn : 3≤n)
     omega
 
 end
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles

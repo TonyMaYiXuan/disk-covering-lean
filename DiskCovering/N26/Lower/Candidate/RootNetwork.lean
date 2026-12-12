@@ -6,7 +6,9 @@ public import DiskCovering.Geometry.Basic.GeneralPosition
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
+namespace DiskCovering.N26.Lower.Candidate
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Geometry.Basic (PerturbationCurve circumcenter cross sqNorm vsub)
 noncomputable section
 
 def tripleCenters (x : Root.Variables) (j : Interior) (k : Fin 3) : Point :=
@@ -87,7 +89,7 @@ theorem triple_contact (x : Root.Variables) (j : Interior)
       (tripleCenters x j 2) = x 2) (k : Fin 3) :
     sqDist (innerAt x j) (tripleCenters x j k) = x 2 := by
   have h0 := (circum_radius _ _ _ hn).trans hf
-  have eqs := PerturbationCurve.circum_equidistant _ _ _ hn
+  have eqs := Geometry.Basic.PerturbationCurve.circum_equidistant _ _ _ hn
   fin_cases k
   · exact h0
   · exact eqs.1.symm.trans h0
@@ -108,4 +110,4 @@ theorem root_contacts (x : Root.Variables)
     simpa [rootNodes, edge, h, tripleCenters] using hh
 
 end
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

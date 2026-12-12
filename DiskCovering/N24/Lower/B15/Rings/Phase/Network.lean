@@ -8,8 +8,10 @@ public import DiskCovering.N24.Lower.B15.SchurReplay
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhaseNetwork
-open Energy RoundedSchur CompactData
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork
+open Energy.Graph (weightedEnergy)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur Exact.Certificate.CompactStream
 open scoped BigOperators
 
 export B16.PhaseNetwork (V scale Edge Net network network_cast points weights initial result readEdge)
@@ -29,12 +31,12 @@ def check (s : Net) := decide (s.word.length=8 ∧ s.rods.size=123 ∧
               let out := network endpoints pairs
               decide (∀ i j : V, out i j=W i j)
 
-def initialRows (s : Net) : SchurReplay.Rows 70 :=
-  SchurReplay.network (points s) (weights s)
+def initialRows (s : Net) : DiskCovering.N24.Lower.B15.SchurReplay.Rows 70 :=
+  DiskCovering.N24.Lower.B15.SchurReplay.network (points s) (weights s)
 
-theorem initialRows_view (s : Net) : SchurReplay.view (initialRows s) = initial s := by
+theorem initialRows_view (s : Net) : DiskCovering.N24.Lower.B15.SchurReplay.view (initialRows s) = initial s := by
   funext i j
-  rw [initialRows, SchurReplay.view_network, initial, network]
+  rw [initialRows, DiskCovering.N24.Lower.B15.SchurReplay.view_network, initial, network]
   apply Finset.sum_congr rfl
   intro e _
   by_cases h : (points s e).1 = (points s e).2 <;> simp [h]
@@ -64,14 +66,14 @@ private def pairEquiv : Fin 225 ≃ Pairs where
 def portWeights (W : Matrix 70) (q : Pairs) : Nat :=
   if q.1 < q.2 then W (port q.1) (port q.2) else 0
 
-@[no_expose] def boundaryRows (W : SchurReplay.Rows 70) : SchurReplay.Rows 70 :=
-  SchurReplay.network (fun i => endpoints (portPair i))
-    (fun i => portWeights (SchurReplay.view W) (portPair i))
+@[no_expose] def boundaryRows (W : DiskCovering.N24.Lower.B15.SchurReplay.Rows 70) : DiskCovering.N24.Lower.B15.SchurReplay.Rows 70 :=
+  DiskCovering.N24.Lower.B15.SchurReplay.network (fun i => endpoints (portPair i))
+    (fun i => portWeights (DiskCovering.N24.Lower.B15.SchurReplay.view W) (portPair i))
 
-private theorem boundaryRows_view (W : SchurReplay.Rows 70) :
-    SchurReplay.view (boundaryRows W) = network endpoints (portWeights (SchurReplay.view W)) := by
+private theorem boundaryRows_view (W : DiskCovering.N24.Lower.B15.SchurReplay.Rows 70) :
+    DiskCovering.N24.Lower.B15.SchurReplay.view (boundaryRows W) = network endpoints (portWeights (DiskCovering.N24.Lower.B15.SchurReplay.view W)) := by
   funext i j
-  rw [boundaryRows, SchurReplay.view_network, network]
+  rw [boundaryRows, DiskCovering.N24.Lower.B15.SchurReplay.view_network, network]
   apply Fintype.sum_equiv pairEquiv
   intro k
   rw [show pairEquiv k = portPair k from rfl]
@@ -79,21 +81,21 @@ private theorem boundaryRows_view (W : SchurReplay.Rows 70) :
     (if (endpoints (portPair k)).1 ≠ (endpoints (portPair k)).2 then _ else 0)
   by_cases h : (endpoints (portPair k)).1 = (endpoints (portPair k)).2 <;> simp [h]
 
-@[noinline] def checkRows (s : Net) (A : SchurReplay.Rows 70)
-    (out : Option (SchurReplay.Rows 70)) : Bool :=
+@[noinline] def checkRows (s : Net) (A : DiskCovering.N24.Lower.B15.SchurReplay.Rows 70)
+    (out : Option (DiskCovering.N24.Lower.B15.SchurReplay.Rows 70)) : Bool :=
   decide (s.word.length = 8 ∧ s.rods.size = 123 ∧
-    (∑ i, weights s i) ≤ scale ∧ WellFormed (SchurReplay.view A)) &&
+    (∑ i, weights s i) ≤ scale ∧ WellFormed (DiskCovering.N24.Lower.B15.SchurReplay.view A)) &&
   match out with
   | none => false
   | some W =>
     let B := boundaryRows W
-    decide (∀ i j : V, SchurReplay.view B i j = SchurReplay.view W i j)
+    decide (∀ i j : V, DiskCovering.N24.Lower.B15.SchurReplay.view B i j = DiskCovering.N24.Lower.B15.SchurReplay.view W i j)
 
 theorem checkRows_eq (s : Net) :
-    checkRows s (initialRows s) (SchurReplay.run s.order (initialRows s)) = check s := by
+    checkRows s (initialRows s) (DiskCovering.N24.Lower.B15.SchurReplay.run s.order (initialRows s)) = check s := by
   unfold checkRows check
-  rw [← initialRows_view s, ← SchurReplay.run_view]
-  cases SchurReplay.run s.order (initialRows s) with
+  rw [← initialRows_view s, ← DiskCovering.N24.Lower.B15.SchurReplay.run_view]
+  cases DiskCovering.N24.Lower.B15.SchurReplay.run s.order (initialRows s) with
   | none => rfl
   | some W =>
     simp only [Option.map_some, boundaryRows_view]
@@ -101,8 +103,8 @@ theorem checkRows_eq (s : Net) :
     rfl
 
 theorem result_eq_rows (s : Net) :
-    ((SchurReplay.run s.order (initialRows s)).map SchurReplay.view).getD (fun _ _ => 0) = result s := by
-  rw [SchurReplay.run_view, initialRows_view]
+    ((DiskCovering.N24.Lower.B15.SchurReplay.run s.order (initialRows s)).map DiskCovering.N24.Lower.B15.SchurReplay.view).getD (fun _ _ => 0) = result s := by
+  rw [DiskCovering.N24.Lower.B15.SchurReplay.run_view, initialRows_view]
   rfl
 
 noncomputable def boundaryEnergy (s : Net) (θ : Port → ℝ) : ℝ :=
@@ -111,7 +113,7 @@ noncomputable def boundaryEnergy (s : Net) (θ : Port → ℝ) : ℝ :=
 /-- Downward integer elimination on the original rods bounds the common-circle
 energy for every possible placement of every free vertex. -/
 theorem sound (s : Net) (ok : check s=true) {t : ℝ} (ht : 0≤t) (θ : Port → ℝ) (z : V → Point)
-    (hp : ∀ i,z (port i)=BoundaryResponse.circlePoint (θ i))
+    (hp : ∀ i,z (port i)=Energy.Graph.BoundaryResponse.circlePoint (θ i))
     (hr : ∀ i : Fin s.rods.size,sqDist (z (points s i).1) (z (points s i).2)≤t) :
     boundaryEnergy s θ≤t := by
   obtain ⟨left,rr⟩ := Bool.and_eq_true_iff.mp ok
@@ -143,7 +145,7 @@ theorem sound (s : Net) (ok : check s=true) {t : ℝ} (ht : 0≤t) (θ : Port �
       unfold weightedEnergy
       apply Finset.sum_congr rfl
       intro q _
-      simp only [endpoints,hp,BoundaryResponse.circle_chord,mul_assoc]
+      simp only [endpoints,hp,Energy.Graph.BoundaryResponse.circle_chord,mul_assoc]
     rw [e] at bound
     have ru : weightedEnergy (points s) (fun i => (weights s i:ℝ)) z≤(scale:ℝ)*t := by
       unfold weightedEnergy
@@ -162,4 +164,4 @@ def readNet : Reader Net := fun c => do
   let (p,c) ← readList readNat c
   return (⟨w,i,e,p⟩,c)
 
-end DiskCovering.N24.B15.Rings.Phase.PhaseNetwork
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork

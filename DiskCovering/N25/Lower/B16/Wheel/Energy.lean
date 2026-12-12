@@ -3,17 +3,17 @@ module
 public import DiskCovering.N25.Lower.B16.Wheel.Products
 public import DiskCovering.N25.Lower.B15.K9.Exterior.HarmonicPositive
 public import DiskCovering.Exact.Certificate.FinsetCheck
-public import DiskCovering.Certificate.Matrix.HarmonicReplay
-public import DiskCovering.Certificate.Matrix.SparseGramData
+public import DiskCovering.Energy.Harmonic.HarmonicReplay
+public import DiskCovering.Energy.Graph.SparseGramData
 
 @[expose] public section
 
 /-! Every ordered anchor pair occurs once. A cell with identically zero
 minorant needs only the sign of its actual harmonic coefficient. -/
 
-namespace DiskCovering.N25.B16.Wheel.Energy
+namespace DiskCovering.N25.Lower.B16.Wheel.Energy
 
-open B15.DoubleFan B15.NineExterior CompactData
+open B15.DoubleFan B15.K9.Exterior.NineExterior Exact.Certificate.CompactData
 open scoped BigOperators
 
 abbrev Triple := Fin 25 × Fin 25 × Fin 25
@@ -64,42 +64,42 @@ structure Model where
   cuts : List (Array ℚ × List Term)
   last : List Term
 
-def Model.window (r : Model) : Products.Windows := fun i j =>
+def Model.window (r : Model) : DiskCovering.N25.Lower.B16.Wheel.Products.Windows := fun i j =>
   ((r.windows.getD (16*i.val+j.val) 0 : Int) : ℚ)/10^7
 
 def Model.phase (r : Model) (k : Fin 120) : PhasePair := r.samples.getD k.val default
 
-def Model.tree (r : Model) : Products.Tree :=
+def Model.tree (r : Model) : DiskCovering.N25.Lower.B16.Wheel.Products.Tree :=
   r.cuts.foldr (fun t more => .split (fun i => t.1.getD i.val 0) (.leaf t.2) more) (.leaf r.last)
 
 def Model.weight (r : Model) (i : Fin r.header.rodCount) : ℚ :=
   (r.weights.getD i.val 0 : ℚ) / (r.weights.toList.sum : ℚ)
 
 def Model.certificate (r : Model) :
-    RationalHarmonicCertificate.Certificate 16 r.header.free r.header.rodCount 120 :=
-  Exact.HarmonicReplay.propose (rods r.header) r.weight pair
-    (Exact.HarmonicReplay.faceFirstOrder 25 r.header.free)
+    DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.Certificate 16 r.header.free r.header.rodCount 120 :=
+  DiskCovering.Energy.Harmonic.Exact.HarmonicReplay.propose (rods r.header) r.weight pair
+    (DiskCovering.Energy.Harmonic.Exact.HarmonicReplay.faceFirstOrder 25 r.header.free)
 
 def inactive (p : PhasePair) (w : ℚ) : Bool :=
   decide (p.base=0 ∧ p.slope=0 ∧ p.quadratic=0 ∧ 0≤w)
 
-def bounded (D : Products.Windows) (p : PhasePair) (w : ℚ) (i j : Fin 16) : Bool :=
+def bounded (D : DiskCovering.N25.Lower.B16.Wheel.Products.Windows) (p : PhasePair) (w : ℚ) (i j : Fin 16) : Bool :=
   inactive p w || (pairCheck p w && decide (p.lower≤ -(D j i) ∧ D i j≤p.upper))
 
 def Model.energyCheck (r : Model) : Bool :=
   let c := r.certificate
-  RationalHarmonicCertificate.check c &&
+  DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.check c &&
     (Finset.univ.checkAll (fun k : Fin 120 =>
       bounded r.window (r.phase k) (c.coefficients k) (pair k).1 (pair k).2) &&
-      Products.Tree.check (FiniteTable.materialize (Products.matrix pair r.phase)).get
-        (Products.initial r.window) 289 r.tree)
+      Products.Tree.check (Exact.Certificate.FiniteTable.materialize (DiskCovering.N25.Lower.B16.Wheel.Products.matrix pair r.phase)).get
+        (DiskCovering.N25.Lower.B16.Wheel.Products.initial r.window) 289 r.tree)
 
-private theorem bounded_sound (D : Products.Windows) (p : PhasePair) (w : ℚ) (i j : Fin 16)
-    (hc : bounded D p w i j=true) (u : Fin 16→ℝ) (dom : Products.Domain D u) :
+private theorem bounded_sound (D : DiskCovering.N25.Lower.B16.Wheel.Products.Windows) (p : PhasePair) (w : ℚ) (i j : Fin 16)
+    (hc : bounded D p w i j=true) (u : Fin 16→ℝ) (dom : DiskCovering.N25.Lower.B16.Wheel.Products.Domain D u) :
     p.eval (u j-u i)≤(w:ℝ)*(2*(1-Real.cos (2*Real.pi*(u j-u i)))) := by
   rcases Bool.or_eq_true_iff.mp hc with trivial | active
   · obtain ⟨b,s,q,pos⟩ := (of_decide_eq_true trivial : p.base=0 ∧ p.slope=0 ∧ p.quadratic=0 ∧ 0≤w)
-    simp only [PhasePair.eval,b,s,q,Rat.cast_zero,zero_mul,add_zero]
+    simp only [B15.DoubleFan.PhasePair.eval,b,s,q,Rat.cast_zero,zero_mul,add_zero]
     exact mul_nonneg (by exact_mod_cast pos) (by linarith [Real.cos_le_one (2*Real.pi*(u j-u i))])
   · have h := Bool.and_eq_true_iff.mp active
     obtain ⟨l,b⟩ := (of_decide_eq_true h.2 : p.lower≤ -(D j i) ∧ D i j≤p.upper)
@@ -111,26 +111,26 @@ private theorem bounded_sound (D : Products.Windows) (p : PhasePair) (w : ℚ) (
 priced original rods and the windows on these same phases. -/
 theorem lower (r : Model) (checked : r.energyCheck=true) (u : Fin 16→ℝ)
     (z : Fin (16+r.header.free)→Point) (t : ℝ)
-    (anchors : ∀ i,z (anchor r.header i)=DiskCovering.Energy.BoundaryResponse.circlePoint (u i))
-    (domain : Products.Domain r.window u)
+    (anchors : ∀ i,z (anchor r.header i)=DiskCovering.Energy.Graph.BoundaryResponse.circlePoint (u i))
+    (domain : DiskCovering.N25.Lower.B16.Wheel.Products.Domain r.window u)
     (original : ∀ j,0<r.weight j → sqDist (z (rods r.header j).1) (z (rods r.header j).2)≤t) :
-    (Products.floorSquared:ℝ)≤t := by
+    (DiskCovering.N25.Lower.B16.Wheel.Products.floorSquared:ℝ)≤t := by
   have hc := Bool.and_eq_true_iff.mp checked
   have rest := Bool.and_eq_true_iff.mp hc.2
   have tree := rest.2
-  simp only [FiniteTable.materialize_get] at tree
+  simp only [Exact.Certificate.FiniteTable.materialize_get] at tree
   have total := harmonic_positive_rods r.certificate hc.1 (fun i => 2*Real.pi*u i) z t anchors original
   have hpairs : r.certificate.pairs = pair := by
-    simp only [Model.certificate, Exact.HarmonicReplay.propose, Exact.HarmonicReplay.fromResponse]
+    simp only [Model.certificate, DiskCovering.Energy.Harmonic.Exact.HarmonicReplay.propose, DiskCovering.Energy.Harmonic.Exact.HarmonicReplay.fromResponse]
   rw [hpairs] at total
-  apply (Products.matrix_lower pair r.phase r.window u r.tree tree domain).trans
+  apply (DiskCovering.N25.Lower.B16.Wheel.Products.matrix_lower pair r.phase r.window u r.tree tree domain).trans
   apply le_trans _ total
   change (∑ j, _) ≤ ∑ j, (r.certificate.coefficients j:ℝ)*
-    sqDist (DiskCovering.Energy.BoundaryResponse.circlePoint (u (pair j).1))
-      (DiskCovering.Energy.BoundaryResponse.circlePoint (u (pair j).2))
+    sqDist (DiskCovering.Energy.Graph.BoundaryResponse.circlePoint (u (pair j).1))
+      (DiskCovering.Energy.Graph.BoundaryResponse.circlePoint (u (pair j).2))
   apply Finset.sum_le_sum
   intro j _
-  rw [DiskCovering.Energy.BoundaryResponse.circle_chord]
+  rw [DiskCovering.Energy.Graph.BoundaryResponse.circle_chord]
   exact bounded_sound _ _ _ _ _ ((Finset.checkAll_eq_true _ _).mp rest.1 j (Finset.mem_univ _)) u domain
 
-end DiskCovering.N25.B16.Wheel.Energy
+end DiskCovering.N25.Lower.B16.Wheel.Energy

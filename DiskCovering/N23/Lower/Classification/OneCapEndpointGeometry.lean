@@ -12,9 +12,11 @@ that owner's open half-plane, so the oriented arc telescopes without an
 unproved choice of angle branch.  The actual owner's radial lower bound
 then supplies the one-endpoint profile used by the analytic price.
 -/
-namespace DiskCovering.N23.Geometry.OneCapEndpointGeometry
+namespace DiskCovering.N23.Lower.Classification.Geometry.OneCapEndpointGeometry
+open Root (U U_lt_quarter U_pos)
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open UnitDiskVoronoi VectorAngle SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.VectorAngle Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 private theorem mixed_footprint_span {lo hi u v : ℝ} {p : Point}
@@ -23,76 +25,76 @@ private theorem mixed_footprint_span {lo hi u v : ℝ} {p : Point}
     (hp : 0<length p) (hneU : |length p-1|≤u) (hneV : |length p-1|≤v)
     (hl : sqDist (boundaryPoint lo) p≤u^2)
     (hr : sqDist (boundaryPoint hi) p≤v^2) :
-    hi-lo≤UnitCircleFootprint.share u p/2+UnitCircleFootprint.share v p/2 := by
-  have hleft:=UnitCircleFootprint.covered_turn hu hu1 hp hneU
+    hi-lo≤Energy.SupportCapacity.UnitCircleFootprint.share u p/2+Energy.SupportCapacity.UnitCircleFootprint.share v p/2 := by
+  have hleft:=Energy.SupportCapacity.UnitCircleFootprint.covered_turn hu hu1 hp hneU
     (boundaryPoint_sqNorm lo) hl
-  have hright:=UnitCircleFootprint.covered_turn hv hv1 hp hneV
+  have hright:=Energy.SupportCapacity.UnitCircleFootprint.covered_turn hv hv1 hp hneV
     (boundaryPoint_sqNorm hi) hr
-  have hdotL:=BoundaryCenterWinding.unit_near_dot_pos_swap hu hu1
+  have hdotL:=DiskCovering.Geometry.Radial.BoundaryCenterWinding.unit_near_dot_pos_swap hu hu1
     (boundaryPoint_sqNorm lo) hl
-  have hdotR:=BoundaryCenterWinding.unit_near_dot_pos_swap hv hv1
+  have hdotR:=DiskCovering.Geometry.Radial.BoundaryCenterWinding.unit_near_dot_pos_swap hv hv1
     (boundaryPoint_sqNorm hi) hr
   have hself : 0<dot p p := by
     have hs:=length_sq p
     dsimp only [dot,sqNorm] at *
     nlinarith [sq_pos_of_pos hp]
-  have hadd:=SignedAngle.turn_add_of_halfPlane hself hdotL hdotR
+  have hadd:=DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane hself hdotL hdotR
   have hspan' : hi-lo∈Set.Ioo (-(1/2 : ℝ)) (1/2) := by
     constructor <;> linarith [hspan.1,hspan.2]
-  rw [BoundaryCenterWinding.turn_boundaryPoint hspan'] at hadd
+  rw [DiskCovering.Geometry.Radial.BoundaryCenterWinding.turn_boundaryPoint hspan'] at hadd
   have hupper:=(abs_le.mp hright).2
   have hleft':=(abs_le.mp hleft).1
   linarith only [hadd,hleft',hupper]
 
 private theorem triple_footprint_eq (p : Point) :
-    UnitCircleFootprint.share (3*U) p/2=OneCapEnvelope.profile (length p) := by
-  have hc : UnitCircleFootprint.cosine (3*U) p=OneCapEnvelope.argument (length p) := by
-    unfold UnitCircleFootprint.cosine OneCapEnvelope.argument
+    Energy.SupportCapacity.UnitCircleFootprint.share (3*U) p/2=DiskCovering.N23.Lower.Geometry.OneCapEnvelope.profile (length p) := by
+  have hc : Energy.SupportCapacity.UnitCircleFootprint.cosine (3*U) p=DiskCovering.N23.Lower.Geometry.OneCapEnvelope.argument (length p) := by
+    unfold Energy.SupportCapacity.UnitCircleFootprint.cosine DiskCovering.N23.Lower.Geometry.OneCapEnvelope.argument
     ring
-  rw [UnitCircleFootprint.share,UnitCircleFootprint.halfAngle,hc,OneCapEnvelope.profile]
+  rw [Energy.SupportCapacity.UnitCircleFootprint.share,Energy.SupportCapacity.UnitCircleFootprint.halfAngle,hc,DiskCovering.N23.Lower.Geometry.OneCapEnvelope.profile]
   ring
 
 private theorem center_radius_domain {p q : Point} (hq : sqNorm q=1)
     (hnear : sqDist q p≤U^2) (hunit : length p≤1) :
-    length p∈OneCapEnvelope.radiusDomain := by
-  have hne:=(CapEndpointGeometry.near_unit hq hnear).2
+    length p∈DiskCovering.N23.Lower.Geometry.OneCapEnvelope.radiusDomain := by
+  have hne:=(DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.near_unit hq hnear).2
   exact ⟨by linarith [(abs_le.mp hne).1],hunit⟩
 
 theorem one_endpoint_left {lo hi : ℝ} {p : Point}
     (hspan : hi-lo∈Set.Icc (0 : ℝ) (1/6)) (hunit : length p≤1)
     (hl : sqDist (boundaryPoint lo) p≤U^2)
     (hr : sqDist (boundaryPoint hi) p≤(3*U)^2) :
-    hi-lo≤OneCapEnvelope.allowance (CapEndpointGeometry.footprint p) := by
-  obtain ⟨hp,hne⟩:=CapEndpointGeometry.near_unit (boundaryPoint_sqNorm lo) hl
+    hi-lo≤DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance (DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint p) := by
+  obtain ⟨hp,hne⟩:=DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.near_unit (boundaryPoint_sqNorm lo) hl
   have h3 : 3*U<1 := by linarith [U_lt_quarter]
   have hm:=mixed_footprint_span hspan U_pos.le (by linarith [U_lt_quarter])
     (mul_nonneg (by norm_num : (0 : ℝ)≤3) U_pos.le) h3 hp hne (by linarith [U_pos]) hl hr
   rw [triple_footprint_eq] at hm
-  have ha:=CapEndpointGeometry.footprint_physical (boundaryPoint_sqNorm lo) hl
-  have hrad:=CapEndpointGeometry.footprint_radial (boundaryPoint_sqNorm lo) hl
-  have hmono:=OneCapEnvelope.profile_antitone (OneCapEnvelope.distance_mem ha)
+  have ha:=DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint_physical (boundaryPoint_sqNorm lo) hl
+  have hrad:=DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint_radial (boundaryPoint_sqNorm lo) hl
+  have hmono:=DiskCovering.N23.Lower.Geometry.OneCapEnvelope.profile_antitone (DiskCovering.N23.Lower.Geometry.OneCapEnvelope.distance_mem ha)
     (center_radius_domain (boundaryPoint_sqNorm lo) hl hunit) hrad
-  change hi-lo≤CapEndpointGeometry.footprint p/2+OneCapEnvelope.profile (length p) at hm
-  unfold OneCapEnvelope.allowance
+  change hi-lo≤DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint p/2+DiskCovering.N23.Lower.Geometry.OneCapEnvelope.profile (length p) at hm
+  unfold DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance
   linarith only [hm,hmono]
 
 theorem one_endpoint_right {lo hi : ℝ} {p : Point}
     (hspan : hi-lo∈Set.Icc (0 : ℝ) (1/6)) (hunit : length p≤1)
     (hl : sqDist (boundaryPoint lo) p≤(3*U)^2)
     (hr : sqDist (boundaryPoint hi) p≤U^2) :
-    hi-lo≤OneCapEnvelope.allowance (CapEndpointGeometry.footprint p) := by
-  obtain ⟨hp,hne⟩:=CapEndpointGeometry.near_unit (boundaryPoint_sqNorm hi) hr
+    hi-lo≤DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance (DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint p) := by
+  obtain ⟨hp,hne⟩:=DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.near_unit (boundaryPoint_sqNorm hi) hr
   have h3 : 3*U<1 := by linarith [U_lt_quarter]
   have hm:=mixed_footprint_span hspan
     (mul_nonneg (by norm_num : (0 : ℝ)≤3) U_pos.le) h3 U_pos.le (by linarith [U_lt_quarter])
     hp (by linarith [U_pos]) hne hl hr
   rw [triple_footprint_eq] at hm
-  have ha:=CapEndpointGeometry.footprint_physical (boundaryPoint_sqNorm hi) hr
-  have hrad:=CapEndpointGeometry.footprint_radial (boundaryPoint_sqNorm hi) hr
-  have hmono:=OneCapEnvelope.profile_antitone (OneCapEnvelope.distance_mem ha)
+  have ha:=DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint_physical (boundaryPoint_sqNorm hi) hr
+  have hrad:=DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint_radial (boundaryPoint_sqNorm hi) hr
+  have hmono:=DiskCovering.N23.Lower.Geometry.OneCapEnvelope.profile_antitone (DiskCovering.N23.Lower.Geometry.OneCapEnvelope.distance_mem ha)
     (center_radius_domain (boundaryPoint_sqNorm hi) hr hunit) hrad
-  change hi-lo≤OneCapEnvelope.profile (length p)+CapEndpointGeometry.footprint p/2 at hm
-  unfold OneCapEnvelope.allowance
+  change hi-lo≤DiskCovering.N23.Lower.Geometry.OneCapEnvelope.profile (length p)+DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint p/2 at hm
+  unfold DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance
   linarith only [hm,hmono]
 
 private theorem far_anchor {p q x : Point}
@@ -114,8 +116,8 @@ theorem cap_both_endpoints {lo hi : ℝ} {p q : Point}
     (hl : sqDist (boundaryPoint lo) p≤U^2)
     (hr : sqDist (boundaryPoint hi) q≤U^2)
     (hbase : edgeLength p q≤2*U) :
-    hi-lo≤OneCapEnvelope.allowance (CapEndpointGeometry.footprint p) ∧
-      hi-lo≤OneCapEnvelope.allowance (CapEndpointGeometry.footprint q) := by
+    hi-lo≤DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance (DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint p) ∧
+      hi-lo≤DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance (DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.footprint q) := by
   refine ⟨one_endpoint_left hspan hpunit hl (far_anchor hr hbase),?_⟩
   apply one_endpoint_right hspan hqunit _ hr
   apply far_anchor hl
@@ -124,11 +126,14 @@ theorem cap_both_endpoints {lo hi : ℝ} {p q : Point}
   exact hbase
 
 end
-end DiskCovering.N23.Geometry.OneCapEndpointGeometry
+end DiskCovering.N23.Lower.Classification.Geometry.OneCapEndpointGeometry
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi B15ShortEars SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -143,14 +148,14 @@ The cap tip is retained; the selected owner is not replaced by a new center. -/
 theorem b15_short_cap_one_endpoint_allowance (hB : D.B=15)
     {a : Fin D.B} (ha : a∈D.shortEarStarts) {o : Fin D.B}
     (ho : o=a ∨ o=advance a 2) :
-    (∑ j∈window a,D.arc j)≤Geometry.OneCapEnvelope.allowance (D.ownerFootprint o) := by
+    (∑ j∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance (D.ownerFootprint o) := by
   let lo:=D.actualOwnerLift (a.val : ℤ)
   let hi:=D.actualOwnerLift ((a.val+3 : ℕ) : ℤ)
-  have hsum : (∑ j∈window a,D.arc j)=hi-lo := by
-    simpa only [B15Caps.short_window_eq] using D.actualOwnerLift_block_sum hB a 3 (by omega)
+  have hsum : (∑ j∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)=hi-lo := by
+    simpa only [DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq] using D.actualOwnerLift_block_sum hB a 3 (by omega)
   have hspan : hi-lo∈Set.Icc (0 : ℝ) (1/6) := by
     rw [←hsum]
-    exact ⟨Finset.sum_nonneg (fun j _=>(D.arc_pos j).le),(D.short_ear_block_short hB ha).le⟩
+    exact ⟨Finset.sum_nonneg (fun j _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) j).le),(D.short_ear_block_short hB ha).le⟩
   have hleft : sqDist (boundaryPoint lo) (D.center (D.boundary.owner a))≤U^2 := by
     rw [show boundaryPoint lo=boundaryPoint (D.boundary.turns a.castSucc) from
       D.actualOwnerLift_block_left a]
@@ -163,9 +168,9 @@ theorem b15_short_cap_one_endpoint_allowance (hB : D.B=15)
     nlinarith [D.rho_lt,D.radius_nonneg,U_pos]
   have hbase : edgeLength (D.center (D.boundary.owner a))
       (D.center (D.boundary.owner (advance a 2)))≤2*U := by
-    have h:=BoundaryPathSpan.edge_length D.covering (D.short_ear_base_adjacent hB ha)
+    have h:=DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length D.covering (D.short_ear_base_adjacent hB ha)
     exact h.trans (by linarith [D.rho_lt])
-  have hh:=Geometry.OneCapEndpointGeometry.cap_both_endpoints hspan
+  have hh:=DiskCovering.N23.Lower.Classification.Geometry.OneCapEndpointGeometry.cap_both_endpoints hspan
     (D.oneCap_center_le_one _) (D.oneCap_center_le_one _) hleft hright hbase
   rw [hsum]
   rcases ho with rfl | rfl
@@ -182,15 +187,15 @@ theorem normal_one_cap_joint_bound (hB : D.B=15)
     (hf : D.supportOwner (normalIndex D S f.val f.property)=a ∨
       D.supportOwner (normalIndex D S f.val f.property)=advance a 2) :
     edgeTurn D S f.val-(1/8 : ℝ)*edgePhase D S f.val+
-      (∑ o∈window a,D.arc o)≤27223/100000 := by
+      (∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤27223/100000 := by
   have ht:=edgeTurn_le_edgeView D S f.val
   have hc:=normal_full_footprint_capacity D S f
   have ha':=D.ownerFootprint_physical (D.supportOwner (normalIndex D S f.val f.property))
-  have hp:=Geometry.OneCapPriceInput.one_cap_bound ha' (edgePhase_mem D S f.val)
+  have hp:=DiskCovering.N23.Lower.Geometry.OneCapPriceInput.one_cap_bound ha' (edgePhase_mem D S f.val)
   have hcap:=D.b15_short_cap_one_endpoint_allowance hB ha hf
   linarith only [ht,hc,hp,hcap]
 
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

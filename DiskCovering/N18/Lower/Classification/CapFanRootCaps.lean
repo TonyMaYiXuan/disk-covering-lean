@@ -12,10 +12,10 @@ component must eventually meet a BBI face in the connected full face
 graph, so the caps rooted at BBI faces contain every actual BBB triangle.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteLinkEuler
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteLinkEuler
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -225,4 +225,4 @@ theorem root_caps_cover_all_BBB (caps : ∀ f : BBIFace P, RootFilling P f)
   exact (inner_iff_not_outer P z).1 hzinner (hlast.1 hzface)
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

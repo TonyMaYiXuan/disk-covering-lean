@@ -6,7 +6,9 @@ public import DiskCovering.N26.Upper.Enclosures
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
-open _root_.DiskCovering.Interval
+open DiskCovering.N26.Root (reflectY)
+open Geometry.Basic (length sqNorm)
+open Exact.Interval
 noncomputable section
 
 private theorem lower_positive {a : Bounds} {v : ℝ} (hp : 0 < a.lo) (h : Contains a v) :

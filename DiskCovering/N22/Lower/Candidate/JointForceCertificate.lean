@@ -1,36 +1,7 @@
 module
 
 public import DiskCovering.N22.Lower.Candidate.JointAlgebra
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Energy.Graph.GraphEnergy
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Rod.MeshCertificate
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.RegularWheelUpper
-meta import DiskCovering.N22.Configuration
-meta import DiskCovering.N22.Lower.Candidate.BivariatePolynomial
 meta import DiskCovering.N22.Lower.Candidate.JointAlgebra
-meta import DiskCovering.N22.Lower.Candidate.JointNetwork
-meta import DiskCovering.N22.Root.Radius
-meta import DiskCovering.N22.Upper.Collar
-meta import DiskCovering.N22.Upper.Coverage
-meta import DiskCovering.N22.Upper.Midpoint
 
 @[expose] public section
 
@@ -39,9 +10,11 @@ The producer is not trusted. check recomputes every polynomial force from
 JointAlgebra and compares complete integer coefficients. No interval-zero
 test and no positive-semidefinite assumption occurs here. -/
 
-namespace DiskCovering.N22.Candidate.Joint.Polynomial
+namespace DiskCovering.N22.Lower.Candidate.Joint.Polynomial
+open Root (cosHalf sinHalf)
+open Energy.Graph (divergence)
 
-open DiskCovering.N22.Candidate.BivariatePolynomial
+open DiskCovering.N22.Lower.Candidate.BivariatePolynomial
 
 structure ForceCertificate where
   multiplier : ℕ
@@ -173,4 +146,4 @@ theorem force_balance (v : Vertex) :
   · exact component_sound _ _ _ _ _ h.1.1 h.1.2
   · exact component_sound _ _ _ _ _ h.1.1 h.2
 
-end DiskCovering.N22.Candidate.Joint.Polynomial
+end DiskCovering.N22.Lower.Candidate.Joint.Polynomial

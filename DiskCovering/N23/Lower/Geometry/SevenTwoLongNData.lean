@@ -7,10 +7,10 @@ public import DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data
 @[expose] public section
 
 /-! Generated from the twelve prescribed seven-root radial bands. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongNData
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongNData
+open Energy.SupportCapacity Exact.Interval
 
-def band00RadiusInternal : EarPriceCertificate.Certificate where
+def band00RadiusInternal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (78537 / 1000000)
@@ -29,7 +29,7 @@ def band00RadiusInternal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(50011926465614569 / 20000000000000000), (62514908082018219 / 25000000000000000)⟩
 
-def band00Radius : FanBandCertificate.Certificate where
+def band00Radius : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := 1
   upper := (2031 / 1000)
   ratio := (13364 / 15625)
@@ -42,7 +42,7 @@ def band00Radius : FanBandCertificate.Certificate where
   internalSin := ⟨(23850875958502203 / 100000000000000000), (5962718989625551 / 25000000000000000)⟩
   lensRoot := ⟨(48486509416627561 / 100000000000000000), (2424325470831379 / 5000000000000000)⟩
 
-def band00Normal : EarPriceCertificate.Certificate where
+def band00Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (9 / 50)
   anchor := (6413135339 / 125000000000)
@@ -61,7 +61,7 @@ def band00Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(27817578244859451 / 25000000000000000), (55635156489718903 / 50000000000000000)⟩
   chordRoot := ⟨(20574900661255107 / 10000000000000000), (51437251653137771 / 25000000000000000)⟩
 
-def band00 : SevenTwoLongCertificate.Certificate where
+def band00 : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Certificate where
   kind := .N
   radius := band00Radius
   normal := band00Normal
@@ -69,11 +69,11 @@ def band00 : SevenTwoLongCertificate.Certificate where
   localPrice := (51059 / 100000)
   angle := (1 / 2)
   angleSine := ⟨(99999999999999999 / 100000000000000000), (100000000000000001 / 100000000000000000)⟩
-  port := SevenTwoLongPort00Data.value
+  port := DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data.value
   radialPort := false
   bound := (136378747469 / 200000000000)
 
-def band01RadiusInternal : EarPriceCertificate.Certificate where
+def band01RadiusInternal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (39573 / 500000)
@@ -92,7 +92,7 @@ def band01RadiusInternal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(126893336067712277 / 50000000000000000), (25378667213542459 / 10000000000000000)⟩
 
-def band01Radius : FanBandCertificate.Certificate where
+def band01Radius : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (2031 / 1000)
   upper := (529 / 250)
   ratio := (2031 / 1000)
@@ -105,7 +105,7 @@ def band01Radius : FanBandCertificate.Certificate where
   internalSin := ⟨(12111151698269779 / 50000000000000000), (24222303396539559 / 100000000000000000)⟩
   lensRoot := ⟨(44234221615779531 / 100000000000000000), (11058555403944889 / 25000000000000000)⟩
 
-def band01Normal : EarPriceCertificate.Certificate where
+def band01Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (3242500 / 38798193)
   anchor := (52269537773 / 1000000000000)
@@ -124,7 +124,7 @@ def band01Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(106799796017947977 / 100000000000000000), (53399898008973989 / 50000000000000000)⟩
   chordRoot := ⟨(101676062837357069 / 50000000000000000), (25419015709339269 / 12500000000000000)⟩
 
-def band01 : SevenTwoLongCertificate.Certificate where
+def band01 : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Certificate where
   kind := .N
   radius := band01Radius
   normal := band01Normal
@@ -132,11 +132,11 @@ def band01 : SevenTwoLongCertificate.Certificate where
   localPrice := (33731 / 100000)
   angle := (163869 / 1000000)
   angleSine := ⟨(49236917689251107 / 100000000000000000), (12309229422312777 / 25000000000000000)⟩
-  port := SevenTwoLongPort00Data.value
+  port := DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data.value
   radialPort := false
   bound := (681933159689 / 1000000000000)
 
-def band02RadiusInternal : EarPriceCertificate.Certificate where
+def band02RadiusInternal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (159151 / 2000000)
@@ -155,7 +155,7 @@ def band02RadiusInternal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(128521502964573047 / 50000000000000000), (257043005929146133 / 100000000000000000)⟩
 
-def band02Radius : FanBandCertificate.Certificate where
+def band02Radius : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (529 / 250)
   upper := (219 / 100)
   ratio := (529 / 250)
@@ -168,7 +168,7 @@ def band02Radius : FanBandCertificate.Certificate where
   internalSin := ⟨(306050516663799 / 1250000000000000), (24484041333103921 / 100000000000000000)⟩
   lensRoot := ⟨(40533335708531377 / 100000000000000000), (20266667854265703 / 50000000000000000)⟩
 
-def band02Normal : EarPriceCertificate.Certificate where
+def band02Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1064250 / 18627677)
   anchor := (52912507813 / 1000000000000)
@@ -187,7 +187,7 @@ def band02Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(3280189525569713 / 3125000000000000), (104966064818230817 / 100000000000000000)⟩
   chordRoot := ⟨(101480761575111189 / 50000000000000000), (25370190393777799 / 12500000000000000)⟩
 
-def band02 : SevenTwoLongCertificate.Certificate where
+def band02 : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Certificate where
   kind := .N
   radius := band02Radius
   normal := band02Normal
@@ -195,11 +195,11 @@ def band02 : SevenTwoLongCertificate.Certificate where
   localPrice := (37 / 125)
   angle := (156681 / 1000000)
   angleSine := ⟨(23629522451954033 / 50000000000000000), (47259044903908067 / 100000000000000000)⟩
-  port := SevenTwoLongPort00Data.value
+  port := DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data.value
   radialPort := false
   bound := (681977348461 / 1000000000000)
 
-def band03RadiusInternal : EarPriceCertificate.Certificate where
+def band03RadiusInternal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (159979 / 2000000)
@@ -218,7 +218,7 @@ def band03RadiusInternal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(261183626997390661 / 100000000000000000), (261183626997390713 / 100000000000000000)⟩
 
-def band03Radius : FanBandCertificate.Certificate where
+def band03Radius : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (219 / 100)
   upper := (2283 / 1000)
   ratio := (219 / 100)
@@ -231,7 +231,7 @@ def band03Radius : FanBandCertificate.Certificate where
   internalSin := ⟨(24736164797315947 / 100000000000000000), (6184041199328987 / 25000000000000000)⟩
   lensRoot := ⟨(35886014088135357 / 100000000000000000), (35886014088135399 / 100000000000000000)⟩
 
-def band03Normal : EarPriceCertificate.Certificate where
+def band03Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (66650 / 1804341)
   anchor := (418411757 / 7812500000)
@@ -250,7 +250,7 @@ def band03Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(103374402324765539 / 100000000000000000), (5168720116238277 / 5000000000000000)⟩
   chordRoot := ⟨(202796425500826859 / 100000000000000000), (202796425500826873 / 100000000000000000)⟩
 
-def band03 : SevenTwoLongCertificate.Certificate where
+def band03 : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Certificate where
   kind := .N
   radius := band03Radius
   normal := band03Normal
@@ -258,11 +258,11 @@ def band03 : SevenTwoLongCertificate.Certificate where
   localPrice := (13291 / 50000)
   angle := (150941 / 1000000)
   angleSine := ⟨(45662254007128347 / 100000000000000000), (11415563501782087 / 25000000000000000)⟩
-  port := SevenTwoLongPort00Data.value
+  port := DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data.value
   radialPort := false
   bound := (681973703657 / 1000000000000)
 
-def band04RadiusInternal : EarPriceCertificate.Certificate where
+def band04RadiusInternal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (1 / 20)
@@ -281,7 +281,7 @@ def band04RadiusInternal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(39636663487376961 / 20000000000000000), (9909165871844241 / 5000000000000000)⟩
 
-def band04Radius : FanBandCertificate.Certificate where
+def band04Radius : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (2283 / 1000)
   upper := (633 / 250)
   ratio := (2283 / 1000)
@@ -294,7 +294,7 @@ def band04Radius : FanBandCertificate.Certificate where
   internalSin := ⟨0, 0⟩
   lensRoot := ⟨0, 1⟩
 
-def band04Normal : EarPriceCertificate.Certificate where
+def band04Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (348000 / 23208217)
   anchor := (54521159957 / 1000000000000)
@@ -313,7 +313,7 @@ def band04Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(101445320997461003 / 100000000000000000), (25361330249365251 / 25000000000000000)⟩
   chordRoot := ⟨(25359588740710981 / 12500000000000000), (101438354962843931 / 50000000000000000)⟩
 
-def band04 : SevenTwoLongCertificate.Certificate where
+def band04 : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Certificate where
   kind := .N
   radius := band04Radius
   normal := band04Normal
@@ -321,11 +321,11 @@ def band04 : SevenTwoLongCertificate.Certificate where
   localPrice := (23493 / 100000)
   angle := (144321 / 1000000)
   angleSine := ⟨(21901127528618961 / 50000000000000000), (43802255057237923 / 100000000000000000)⟩
-  port := SevenTwoLongPort00Data.value
+  port := DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data.value
   radialPort := false
   bound := (34100032119 / 50000000000)
 
-def band05RadiusInternal : EarPriceCertificate.Certificate where
+def band05RadiusInternal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (1 / 20)
@@ -344,7 +344,7 @@ def band05RadiusInternal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(39636663487376961 / 20000000000000000), (9909165871844241 / 5000000000000000)⟩
 
-def band05Radius : FanBandCertificate.Certificate where
+def band05Radius : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (633 / 250)
   upper := 5
   ratio := (633 / 250)
@@ -357,7 +357,7 @@ def band05Radius : FanBandCertificate.Certificate where
   internalSin := ⟨0, 0⟩
   lensRoot := ⟨0, 1⟩
 
-def band05Normal : EarPriceCertificate.Certificate where
+def band05Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (54521159957 / 1000000000000)
@@ -376,7 +376,7 @@ def band05Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(101144472387833763 / 50000000000000000), (202288944775667541 / 100000000000000000)⟩
 
-def band05 : SevenTwoLongCertificate.Certificate where
+def band05 : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Certificate where
   kind := .N
   radius := band05Radius
   normal := band05Normal
@@ -384,11 +384,11 @@ def band05 : SevenTwoLongCertificate.Certificate where
   localPrice := (147 / 800)
   angle := (129237 / 1000000)
   angleSine := ⟨(2468417885265009 / 6250000000000000), (7898937232848029 / 20000000000000000)⟩
-  port := SevenTwoLongPort00Data.value
+  port := DiskCovering.N23.Lower.Geometry.SevenTwoLongPort00Data.value
   radialPort := false
   bound := (83641058737 / 125000000000)
 
-def row (i : Fin 6) : SevenTwoLongCertificate.Certificate :=
+def row (i : Fin 6) : DiskCovering.N23.Lower.Geometry.SevenTwoLongCertificate.Certificate :=
   ![band00, band01, band02, band03, band04, band05] i
 
-end DiskCovering.N23.Geometry.SevenTwoLongNData
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongNData

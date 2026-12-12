@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-! Actual radial coordinate and its derivatives on the physical arc domain.
 The square-root endpoint is included by continuity, while derivatives are
 asserted only where the radicand is positive. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 noncomputable section
 
@@ -228,4 +228,4 @@ theorem radius_bound_of_sqrt {r : ℝ} (hr : 0 < r)
   nlinarith
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

@@ -10,11 +10,12 @@ physical realizations of the original role graphs.  B11 wraparound cosine
 arcs are transported by `cos(2π(1-x))=cos(2πx)`, not by a symmetry assumption
 on the unknown configuration. -/
 
-namespace DiskCovering.N17.Residual.Roles
+namespace DiskCovering.N17.Lower.Residual.Roles
+open Geometry.Basic (dot length length_nonneg length_sq length_vsub_swap sqNorm vsub)
 
 open scoped BigOperators
-open DiskCovering.Exact.SparseGram
-open DiskCovering.UnitDiskVoronoi
+open Energy.Graph.Exact.SparseGram
+open Geometry.UnitDiskVoronoi
 
 def coefficients {b : Nat} (a : Array (Nat × ℚ)) (j : Fin b) : ℚ :=
   (a.toList.map (fun t => if j.val=t.1 then t.2 else 0)).sum
@@ -33,7 +34,7 @@ theorem linear_arc {b : Nat} (u : CosineUse) (hu : ∀ j∈u.gapIndices,j<b)
     obtain ⟨j,hj,rfl⟩ := List.mem_map.mp ht
     exact hu j hj
   have h := phaseList_eval (u.gapIndices.map (fun j => (j,(1 : ℚ)))) hh gap
-  simpa [linear,arcCoefficients,CosineUse.arc,List.map_map,Function.comp_def] using h
+  simpa [linear,arcCoefficients,DiskCovering.N17.Lower.Residual.CosineUse.arc,List.map_map,Function.comp_def] using h
 
 def cosineCheck (B : Bundle) (u : CosineUse) : Bool :=
   decide (u.left<B.graph.n ∧ u.right<B.graph.n ∧
@@ -90,7 +91,7 @@ theorem cosineCheck_sound (B : Bundle) (input : Input) (hB : B.check input=true)
           1-(prefixCoefficient u.right j-prefixCoefficient u.left j)) := funext hcoef
       rw [he,linear_sub,linear_sub,linear_prefix,linear_prefix]
       simp only [linear,Rat.cast_one,one_mul,X.gap_sum]
-  apply RowDescriptor.cosine_le
+  apply DiskCovering.N17.Lower.Residual.RowDescriptor.cosine_le
   · simp only [extend,dite_eq_left hln,dite_eq_left hrn,PhysicalRealization.x,PhysicalRealization.y]
     change dot (X.node u.left) (X.node u.right)=_
     rw [X.anchor u.left hl,X.anchor u.right hr,circle_dot]
@@ -116,7 +117,7 @@ theorem rodCheck_sound (g : Graph) (i j : Nat) (rhs : ℚ)
   have hs := (sq_le_sq₀ (length_nonneg _) (by norm_num [U] : (0 : ℝ)≤U)).2 hrod
   rw [length_sq] at hs
   have hb : (U : ℝ)^2≤(rhs : ℝ) := by exact_mod_cast hbudget
-  simpa only [RowDescriptor.eval,RowDescriptor.rhs,RowDescriptor.template,
+  simpa only [DiskCovering.N17.Lower.Residual.RowDescriptor.eval,DiskCovering.N17.Lower.Residual.RowDescriptor.rhs,DiskCovering.N17.Lower.Residual.RowDescriptor.template,
     extend,dite_eq_left hi,dite_eq_left hj,PhysicalRealization.x,PhysicalRealization.y,sqNorm,vsub,sqDist]
     using hs.trans hb
 
@@ -142,7 +143,7 @@ theorem leCheck_sound (B : Bundle) (input : Input) (hB : B.check input=true)
       rcases hh.2 with hb | ⟨hi,hb⟩
       · exact (X.norm i hh.1).trans (by exact_mod_cast hb)
       · exact (X.origin i hi).trans (by exact_mod_cast hb)
-    simpa only [RowDescriptor.eval,RowDescriptor.rhs,RowDescriptor.template,
+    simpa only [DiskCovering.N17.Lower.Residual.RowDescriptor.eval,DiskCovering.N17.Lower.Residual.RowDescriptor.rhs,DiskCovering.N17.Lower.Residual.RowDescriptor.template,
       extend,dite_eq_left hh.1,PhysicalRealization.x,PhysicalRealization.y,sqNorm] using h
   | rod i j rhs => exact rodCheck_sound B.graph i j rhs hd X
   | linear a rhs =>
@@ -157,7 +158,7 @@ theorem eqCheck_sound (g : Graph) (d : RowDescriptor) (hd : eqCheck g d=true)
   cases d with
   | norm i rhs =>
     have hh : i<g.n ∧ i<g.b ∧ rhs=1 := of_decide_eq_true hd
-    simp only [RowDescriptor.eval,RowDescriptor.rhs,RowDescriptor.template,
+    simp only [DiskCovering.N17.Lower.Residual.RowDescriptor.eval,DiskCovering.N17.Lower.Residual.RowDescriptor.rhs,DiskCovering.N17.Lower.Residual.RowDescriptor.template,
       extend,dite_eq_left hh.1,PhysicalRealization.x,PhysicalRealization.y,hh.2.2,Rat.cast_one]
     change sqNorm (X.node i)=1
     rw [X.anchor i hh.2.1,boundaryPoint_sqNorm]
@@ -186,7 +187,7 @@ theorem actual_eq_checks : ∀ i : Fin 62,∀ k : Fin (physicalInput i).eqRows.s
 physical nodes and independent gap variables. -/
 theorem necessary_le (i : Fin 62) (X : PhysicalRealization (bundle i).graph) :
     ∀ k, ((physicalInput i).problem.leRow k).eval
-      (DiskCovering.GramAffineBound.coordinates X.x X.y X.gap) ≤
+      (Energy.Graph.GramAffineBound.coordinates X.x X.y X.gap) ≤
         ((physicalInput i).problem.leRow k).rhs :=
   (descriptions i).le_sound (physicalInput i) (description_check i)
     X.x X.y X.gap (fun k => leCheck_sound (bundle i) (originalInput i)
@@ -196,7 +197,7 @@ theorem necessary_le (i : Fin 62) (X : PhysicalRealization (bundle i).graph) :
 by that same realization, with no new numerical or geometric premise. -/
 theorem necessary_eq (i : Fin 62) (X : PhysicalRealization (bundle i).graph) :
     ∀ k, ((physicalInput i).problem.eqRow k).eval
-      (DiskCovering.GramAffineBound.coordinates X.x X.y X.gap) =
+      (Energy.Graph.GramAffineBound.coordinates X.x X.y X.gap) =
         ((physicalInput i).problem.eqRow k).rhs :=
   (descriptions i).eq_sound (physicalInput i) (description_check i)
     X.x X.y X.gap (fun k => eqCheck_sound (bundle i).graph _ (actual_eq_checks i k) X)
@@ -209,18 +210,18 @@ language still retains that field so no source premise can be silently dropped.
 theorem exclusion (i : Fin 62) (X : PhysicalRealization (bundle i).graph) : False := by
   have h := checkInput_sound (physicalInput i) (physicalInput_check i)
     X.x X.y X.gap (necessary_le i X) (necessary_eq i X) (fun j => X.norm j.val j.isLt)
-  have hz := AllChecks.actual_objectives i
+  have hz := DiskCovering.N17.Lower.Residual.AllChecks.actual_objectives i
   have hg : (physicalInput i).objective.gram = #[] := by
     simpa only [physicalInput_eq, originalInput] using hz.1
   have hp : (physicalInput i).objective.phase = #[] := by
     simpa only [physicalInput_eq, originalInput] using hz.2.1
   have heval : ((physicalInput i).objective.toRow
       (bundle i).graph.n (bundle i).graph.b).eval
-        (DiskCovering.GramAffineBound.coordinates X.x X.y X.gap) = 0 := by
-    simp [DiskCovering.GramAffineBound.Row.eval, DiskCovering.GramAffineBound.linear,
-      PackedRow.toRow, PackedRow.gramCoefficient, PackedRow.phaseCoefficient, hg, hp]
+        (Energy.Graph.GramAffineBound.coordinates X.x X.y X.gap) = 0 := by
+    simp [Energy.Graph.GramAffineBound.Row.eval, Energy.Graph.GramAffineBound.linear,
+      Energy.Graph.Exact.SparseGram.PackedRow.toRow, Energy.Graph.Exact.SparseGram.PackedRow.gramCoefficient, Energy.Graph.Exact.SparseGram.PackedRow.phaseCoefficient, hg, hp]
   change ((physicalInput i).objective.toRow (bundle i).graph.n (bundle i).graph.b).eval
-    (DiskCovering.GramAffineBound.coordinates X.x X.y X.gap) +
+    (Energy.Graph.GramAffineBound.coordinates X.x X.y X.gap) +
       ((physicalInput i).constant : ℝ) ≤ ((physicalInput i).bound : ℝ) at h
   rw [heval] at h
   have hc : (physicalInput i).constant = 0 := by
@@ -233,4 +234,4 @@ theorem exclusion (i : Fin 62) (X : PhysicalRealization (bundle i).graph) : Fals
   linarith
 
 end Actual
-end DiskCovering.N17.Residual.Roles
+end DiskCovering.N17.Lower.Residual.Roles

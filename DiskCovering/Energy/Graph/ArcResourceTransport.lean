@@ -10,7 +10,8 @@ used in the finite energy certificates.  A selected owner is counted once
 in the same finite set on both sides; no copy of its arc resource is made.
 -/
 
-namespace DiskCovering.GapSimplex
+namespace DiskCovering.Energy.Graph.GapSimplex
+open Analytic.GapSimplex (coordinate coordinate_sum gap_reconstruct)
 
 open scoped BigOperators
 
@@ -66,4 +67,4 @@ theorem arc_nonnegative_facet {n : ℕ} (cap σ : ℝ) (g : Fin n → ℝ)
   rw [← gap_reconstruct cap σ g hσ i]
   exact hlower i
 
-end DiskCovering.GapSimplex
+end DiskCovering.Energy.Graph.GapSimplex

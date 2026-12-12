@@ -15,12 +15,13 @@ original finite source-map checker is used without strengthening its scope.
 All active hub triples are realized by one common nearest-cell witness;
 inactive positive-scope hubs need no spurious triangle.
 -/
-namespace DiskCovering.N27.Residual.SourceGraphMap
+namespace DiskCovering.N27.Lower.Residual.SourceGraphMap
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open Classification CompetitorGeometry UnitDiskVoronoi
+open DiskCovering.N27.Lower.Classification DiskCovering.N27.Lower.Residual.CompetitorGeometry DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 
 def Graph.reframe {B N : ℕ} (g : Graph B N)
-    (frame : Exact.CyclicAngleTransport.Data B) : Graph B N where
+    (frame : Energy.Graph.Exact.CyclicAngleTransport.Data B) : Graph B N where
   owner := fun i => g.owner (frame.anchor i)
   adjacency := g.adjacency
 
@@ -28,14 +29,14 @@ noncomputable section
 variable {R : ℝ} {n N : ℕ} (C : ActualCompetitor R)
 
 structure FramedRealization (hcount : C.ownerCycle.count=n+1)
-    (frame : Exact.CyclicAngleTransport.Data (n+1)) (g : Graph (n+1) N) where
+    (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1)) (g : Graph (n+1) N) where
   vertex : Fin N → Fin C.siteCount
   owner : ∀ i,
-    vertex (g.owner i 0)=CompetitorGeometry.owner C hcount (frame.anchor i) ∧
-    vertex (g.owner i 1)=CompetitorGeometry.owner C hcount
+    vertex (g.owner i 0)=DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner C hcount (frame.anchor i) ∧
+    vertex (g.owner i 1)=DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner C hcount
       (SourcePathDomain.Cyclic.next (frame.anchor i))
   adjacency : ∀ a b, g.adjacency a b=true →
-    SourceIncidence.Related C (vertex a) (vertex b)
+    DiskCovering.N27.Lower.Residual.SourceIncidence.Related C (vertex a) (vertex b)
 
 namespace Realization
 variable {C} {hcount : C.ownerCycle.count=n+1} {g : Graph (n+1) N}
@@ -43,7 +44,7 @@ variable {C} {hcount : C.ownerCycle.count=n+1} {g : Graph (n+1) N}
 /-- The owner pair is taken at the reindexed switch, while the entire
 physical vertex map and every actual graph edge stay unchanged. -/
 def reframe (actual : Realization C hcount g)
-    (frame : Exact.CyclicAngleTransport.Data (n+1)) :
+    (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1)) :
     FramedRealization C hcount frame (g.reframe frame) where
   vertex := actual.vertex
   owner := fun i => actual.owner (frame.anchor i)
@@ -53,10 +54,10 @@ end Realization
 
 namespace FramedRealization
 variable {C} {hcount : C.ownerCycle.count=n+1}
-    {frame : Exact.CyclicAngleTransport.Data (n+1)} {g : Graph (n+1) N}
+    {frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1)} {g : Graph (n+1) N}
 
 theorem related (actual : FramedRealization C hcount frame g) {a b : Fin N}
-    (h : g.Related a b) : SourceIncidence.Related C (actual.vertex a) (actual.vertex b) := by
+    (h : g.Related a b) : DiskCovering.N27.Lower.Residual.SourceIncidence.Related C (actual.vertex a) (actual.vertex b) := by
   rcases h with h | h
   · exact Or.inl (congrArg actual.vertex h)
   · exact actual.adjacency a b h
@@ -69,7 +70,7 @@ def image (actual : FramedRealization C hcount frame g) (mapping : Map N) (d : D
 theorem image_related (actual : FramedRealization C hcount frame g)
     (mapping : Map N) (d : Data) (checked : mapping.check g d=true)
     (f : ℕ) (i j : Fin 3) :
-    SourceIncidence.Related C (actual.image mapping d f i) (actual.image mapping d f j) := by
+    DiskCovering.N27.Lower.Residual.SourceIncidence.Related C (actual.image mapping d f i) (actual.image mapping d f j) := by
   by_cases active : ActiveFace d f
   · obtain ⟨e,he,hface⟩ := active
     have hactive : ActiveFace d f := ⟨e,he,hface⟩
@@ -81,32 +82,32 @@ theorem image_related (actual : FramedRealization C hcount frame g)
     rw [hr] at hv
     simpa only [image,ite_eq_left hactive] using actual.related (hv.2 i j)
   · simp only [image,ite_eq_right active]
-    exact SourceIncidence.related_self C _
+    exact DiskCovering.N27.Lower.Residual.SourceIncidence.related_self C _
 
 def witness (actual : FramedRealization C hcount frame g)
     (mapping : Map N) (d : Data) (checked : mapping.check g d=true) (f : ℕ) : Point :=
-  Classical.choose (SourceIncidence.image_common_cell C (actual.image mapping d f)
+  Classical.choose (DiskCovering.N27.Lower.Residual.SourceIncidence.image_common_cell C (actual.image mapping d f)
     (actual.image_related mapping d checked f))
 
 theorem witness_cells (actual : FramedRealization C hcount frame g)
     (mapping : Map N) (d : Data) (checked : mapping.check g d=true)
     (f : ℕ) (j : Fin 3) :
     VoronoiCell C.centers (actual.image mapping d f j) (actual.witness mapping d checked f) :=
-  Classical.choose_spec (SourceIncidence.image_common_cell C (actual.image mapping d f)
+  Classical.choose_spec (DiskCovering.N27.Lower.Residual.SourceIncidence.image_common_cell C (actual.image mapping d f)
     (actual.image_related mapping d checked f)) j
 
 def placement (actual : FramedRealization C hcount frame g)
     (mapping : Map N) (d : Data) (checked : mapping.check g d=true) : Placement C.siteCount where
   centerMap := fun v => actual.vertex (mapping.center v)
   anchors := fun i => if h : i<n+1 then
-    CompetitorGeometry.anchor C hcount (frame.anchor ⟨i,h⟩) else (0,0)
+    DiskCovering.N27.Lower.Residual.CompetitorGeometry.anchor C hcount (frame.anchor ⟨i,h⟩) else (0,0)
   faceWitness := actual.witness mapping d checked
 
 /-- The map supplies every REQUIRED arm's actual cell membership. In
 particular the two owner endpoints belong to the same reindexed switch. -/
 def incidence (actual : FramedRealization C hcount frame g)
     (mapping : Map N) (d : Data) (checked : mapping.check g d=true) :
-    CompetitorGeometry.FramedIncidence C hcount d frame where
+    DiskCovering.N27.Lower.Residual.CompetitorGeometry.FramedIncidence C hcount d frame where
   placement := actual.placement mapping d checked
   cells := by
     intro e he
@@ -119,18 +120,18 @@ def incidence (actual : FramedRealization C hcount frame g)
         have hh := C.ownerCycle.switch_cells (cycleIndex C hcount (frame.anchor j))
         rcases hj with hj | hj
         · have hid := (congrArg actual.vertex hj).trans (actual.owner j).1
-          simpa only [placement,Placement.position_roles,hr,dite_eq_left j.isLt,hid,
-            CompetitorGeometry.anchor,CompetitorGeometry.owner] using hh.1
+          simpa only [placement,DiskCovering.N27.Lower.Residual.Placement.position_roles,hr,dite_eq_left j.isLt,hid,
+            DiskCovering.N27.Lower.Residual.CompetitorGeometry.anchor,DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner] using hh.1
         · have hid := (congrArg actual.vertex hj).trans (actual.owner j).2
-          simpa only [placement,Placement.position_roles,hr,dite_eq_left j.isLt,hid,
-            CompetitorGeometry.anchor,CompetitorGeometry.owner,cycleIndex_next] using hh.2
+          simpa only [placement,DiskCovering.N27.Lower.Residual.Placement.position_roles,hr,dite_eq_left j.isLt,hid,
+            DiskCovering.N27.Lower.Residual.CompetitorGeometry.anchor,DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner,cycleIndex_next] using hh.2
     | face f =>
         rw [hr] at hv
         obtain ⟨j,hj⟩ := hv.1
         have active : ActiveFace d f := ⟨e,he,by simp only [hr]⟩
         have hid : actual.vertex (mapping.center v)=actual.image mapping d f j := by
           simpa only [image,ite_eq_left active] using congrArg actual.vertex hj
-        simpa only [placement,Placement.position_roles,hr,hid] using
+        simpa only [placement,DiskCovering.N27.Lower.Residual.Placement.position_roles,hr,hid] using
           actual.witness_cells mapping d checked f j
   anchors := by
     intro i
@@ -151,4 +152,4 @@ end FramedRealization
 
 
 end
-end DiskCovering.N27.Residual.SourceGraphMap
+end DiskCovering.N27.Lower.Residual.SourceGraphMap

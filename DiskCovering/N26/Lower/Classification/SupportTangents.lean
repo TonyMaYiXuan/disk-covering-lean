@@ -1,15 +1,16 @@
 module
 
-public import DiskCovering.N26.Lower.Threshold
+public import DiskCovering.N26.Lower.Exact.Threshold
 public import DiskCovering.Energy.SupportCapacity.SupportCapacityTangentCertificate
-meta import DiskCovering.N26.Lower.Threshold
+meta import DiskCovering.N26.Lower.Exact.Threshold
 meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangentCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification.SupportTangents
+namespace DiskCovering.N26.Lower.Classification.SupportTangents
+open DiskCovering.N26.Lower.Exact (workingUpper)
 
-open SupportCapacity SupportCapacity.TangentCertificate
+open Energy.SupportCapacity Energy.SupportCapacity.TangentCertificate
 
 def r : ℚ := 234700091/1000000000
 def arcCap : ℚ := 3770540231/50000000000
@@ -74,10 +75,10 @@ theorem all_checked (i : Fin 8) :
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem arc_checked : RationalTrig.checkSinTurn (arcCap/2) r 1 = true := by native_decide
+private theorem arc_checked : Exact.Interval.RationalTrig.checkSinTurn (arcCap/2) r 1 = true := by native_decide
 
-theorem max_arc_le : SupportCapacity.maxArc workingUpper ≤ (arcCap : ℝ) := by
-  have h := (RationalTrig.sinTurnBounds_sound _ _ _ arc_checked).1
+theorem max_arc_le : Energy.SupportCapacity.maxArc workingUpper ≤ (arcCap : ℝ) := by
+  have h := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ arc_checked).1
   push_cast at h
   have ha : 2*Real.pi*((arcCap : ℝ)/2) = Real.pi*(arcCap : ℝ) := by ring
   rw [ha] at h
@@ -108,4 +109,4 @@ theorem physical_lines (i : Fin 8) {a : ℝ} (ha : a ∈ physicalDomain workingU
 theorem prices_equal (i : Fin 8) : (linesF i).price = (linesG i).price := by
   revert i; native_decide
 
-end DiskCovering.N26.Classification.SupportTangents
+end DiskCovering.N26.Lower.Classification.SupportTangents

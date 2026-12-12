@@ -8,19 +8,20 @@ public import DiskCovering.N11.Lower.Classification.CensusExit
 
 @[expose] public section
 
-namespace DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification
+open DiskCovering.Proof (NoStrictCover)
 
 theorem no_strict_cover : NoStrictCover 11 radius := by
-  obtain ⟨_, ⟨root⟩⟩ := ProofTasks.rootGoal
+  obtain ⟨_, ⟨root⟩⟩ := Root.ProofTasks.rootGoal
   apply (WeakCensus11.case_cover_of_geometry_and_census
     ProofTasks.geometryGoal ProofTasks.censusGoal).no_strict_cover_of_candidate none
   · rintro ρ ⟨θ, z⟩ hρ hreal
-    change ResidualGeometry.Realization ResidualGeometry.candidateCase θ z ρ at hreal
+    change Residual.ResidualGeometry.Realization Residual.ResidualGeometry.candidateCase θ z ρ at hreal
     obtain ⟨θc, zc, hθ, hz, hrods⟩ :=
       CandidateCaseBridge11.candidateCoreBridgeGoal θ z ρ hreal
-    exact (not_lt_of_ge (ProofTasks.candidateGoal root θc zc ρ hθ hz hreal.1 hrods)) hρ
+    exact (not_lt_of_ge (Candidate.ProofTasks.candidateGoal root θc zc ρ hθ hz hreal.1 hrods)) hρ
   · rintro ρ (_ | k) ⟨θ, z⟩ hk hρ hreal
     · exact hk rfl
-    · exact ProofTasks.residualGoal k hreal.1 θ z ρ hρ hreal.2
+    · exact Residual.Compressed.ProofTasks.residualGoal k hreal.1 θ z ρ hρ hreal.2
 
-end DiskCovering.N11.Classification
+end DiskCovering.N11.Lower.Classification

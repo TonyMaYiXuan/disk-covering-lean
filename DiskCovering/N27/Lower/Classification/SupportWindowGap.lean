@@ -1,9 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.SupportOwnerArc
-meta import DiskCovering.N27.Lower.Classification.SupportOwnerArc
-public import DiskCovering.N27.Lower.Classification.SupportWindow
-meta import DiskCovering.N27.Lower.Classification.SupportWindow
+public import DiskCovering.N27.Lower.Classification.Bundle02
+meta import DiskCovering.N27.Lower.Classification.Bundle02
 public import DiskCovering.N27.Lower.Residual.SourcePathDomain
 meta import DiskCovering.N27.Lower.Residual.SourcePathDomain
 public import DiskCovering.Exact.Certificate.FastFin
@@ -18,9 +16,9 @@ B=16 and B=17, including repeated owners and repeated endpoint anchors.
 The sorting routine is only a proposal: size, permutation, winding and
 all six circular gap bounds are checked before the analytic theorem runs.
 No default array element is used. -/
-namespace DiskCovering.N27.Classification.SupportWindowGap
+namespace DiskCovering.N27.Lower.Classification.SupportWindowGap
 
-open UnitDiskVoronoi CentralPatchBoundary RelativeBoundaryAngle
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 open Residual.PathDomain Residual.SourcePathDomain
 open scoped BigOperators
 
@@ -46,7 +44,7 @@ def sortProposal {B : ℕ} (owners : Fin 3 → Fin B) : Option (Fin 6 → Fin 6)
 def OrderValid {B : ℕ} (owners : Fin 3 → Fin B) (p : Fin 6 → Fin 6) : Prop :=
   Function.Bijective p ∧
     (∑ i : Fin 6, wrap (raw owners (p i)) (raw owners (p (finRotate 6 i)))) = 1 ∧
-    ∀ i : Fin 6, Cyclic.steps (raw owners (p i)) (raw owners (p (finRotate 6 i))) ≤ 8
+    ∀ i : Fin 6, Residual.SourcePathDomain.Cyclic.steps (raw owners (p i)) (raw owners (p (finRotate 6 i))) ≤ 8
 
 instance {B : ℕ} (owners : Fin 3 → Fin B) (p : Fin 6 → Fin 6) :
     Decidable (OrderValid owners p) := by
@@ -59,11 +57,11 @@ def caseCheck {B : ℕ} (owners : Fin 3 → Fin B) : Bool :=
   | some p => decide (OrderValid owners p)
 
 def check (B : ℕ) : Bool := decide (
-  (∀ i : Fin B, Cyclic.next (previous i) = i) ∧
+  (∀ i : Fin B, Residual.SourcePathDomain.Cyclic.next (previous i) = i) ∧
   ∀ owners : Fin 3 → Fin B,
-    Cyclic.steps (owners 0) (owners 1) ≤ B-12 →
-    Cyclic.steps (owners 1) (owners 2) ≤ B-12 →
-    B-10 < Cyclic.steps (owners 0) (owners 1)+Cyclic.steps (owners 1) (owners 2) →
+    Residual.SourcePathDomain.Cyclic.steps (owners 0) (owners 1) ≤ B-12 →
+    Residual.SourcePathDomain.Cyclic.steps (owners 1) (owners 2) ≤ B-12 →
+    B-10 < Residual.SourcePathDomain.Cyclic.steps (owners 0) (owners 1)+Residual.SourcePathDomain.Cyclic.steps (owners 1) (owners 2) →
     caseCheck owners = true)
 
 set_option maxHeartbeats 0 in
@@ -85,9 +83,9 @@ theorem caseCheck_sound {B : ℕ} (owners : Fin 3 → Fin B)
   | some p => exact ⟨p,of_decide_eq_true (by simpa only [hp] using h)⟩
 
 theorem steps_eq_position {B : ℕ} (a b : Fin B) :
-    Cyclic.steps a b = ShellArcData.position a b := by
-  rw [SupportOwnerArc.position_eq]
-  unfold Cyclic.steps
+    Residual.SourcePathDomain.Cyclic.steps a b = DiskCovering.N27.Lower.Classification.ShellArcData.position a b := by
+  rw [DiskCovering.N27.Lower.Classification.SupportOwnerArc.position_eq]
+  unfold Residual.SourcePathDomain.Cyclic.steps
   split_ifs <;> omega
 
 noncomputable section
@@ -97,15 +95,15 @@ def turn (i : Fin C.ownerCycle.count) : ℝ := C.ownerCycle.turns i.succ
 
 theorem span_identity (a b : Fin C.ownerCycle.count) :
     2*Real.pi*forwardSpan (turn C) a b =
-      SupportOwnerArc.phaseLift C a b-C.ownerPhase a.succ := by
-  simp only [forwardSpan,wrap,turn,SupportOwnerArc.phaseLift,ActualCompetitor.ownerPhase]
+      DiskCovering.N27.Lower.Classification.SupportOwnerArc.phaseLift C a b-C.ownerPhase a.succ := by
+  simp only [forwardSpan,wrap,turn,DiskCovering.N27.Lower.Classification.SupportOwnerArc.phaseLift,DiskCovering.N27.Lower.Classification.ActualCompetitor.ownerPhase]
   split_ifs <;> push_cast <;> ring
 
 theorem actual_span_bounds (a b : Fin C.ownerCycle.count) :
     0 ≤ forwardSpan (turn C) a b ∧
       2*Real.pi*forwardSpan (turn C) a b ≤
-        (Cyclic.steps a b : ℝ)*ShortPaths.gapCap := by
-  have h := SupportOwnerArc.phaseLift_bounds C a b
+        (Residual.SourcePathDomain.Cyclic.steps a b : ℝ)*DiskCovering.N27.Lower.Classification.ShortPaths.gapCap := by
+  have h := DiskCovering.N27.Lower.Classification.SupportOwnerArc.phaseLift_bounds C a b
   rw [← span_identity C a b] at h
   refine ⟨?_,?_⟩
   · by_contra hn
@@ -119,25 +117,25 @@ theorem endpoint_point (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17
     unitPoint (2*Real.pi*turn C (endpointIndex i side)) = C.ownerEndpoint i side := by
   have hn := (of_decide_eq_true (checked hB)).1 i
   have hnext : C.ownerCycle.next (previous i) = i := by
-    simpa only [RadialBoundaryCycle.BoundaryCycle.next,Cyclic.next] using hn
-  have he0 : ShortPaths.endpoint i 0 = i.castSucc := Fin.ext rfl
-  have he1 : ShortPaths.endpoint i 1 = i.succ := Fin.ext rfl
+    simpa only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Residual.SourcePathDomain.Cyclic.next] using hn
+  have he0 : DiskCovering.N27.Lower.Classification.ShortPaths.endpoint i 0 = i.castSucc := Fin.ext rfl
+  have he1 : DiskCovering.N27.Lower.Classification.ShortPaths.endpoint i 1 = i.succ := Fin.ext rfl
   fin_cases side
   · have hp := C.ownerCycle.switch_eq_next_start (previous i)
     rw [hnext] at hp
     simpa [endpointIndex,turn,unitPoint,
-      PolarChordDistance.polarPoint,one_mul,ActualCompetitor.ownerEndpoint,
-      he0,Nat.add_zero,RadialBoundaryCycle.BoundaryCycle.switch,
+      DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,one_mul,DiskCovering.N27.Lower.Classification.ActualCompetitor.ownerEndpoint,
+      he0,Nat.add_zero,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch,
       boundaryPoint] using hp
   · simp [endpointIndex,turn,unitPoint,
-      PolarChordDistance.polarPoint,one_mul,ActualCompetitor.ownerEndpoint,
+      DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,one_mul,DiskCovering.N27.Lower.Classification.ActualCompetitor.ownerEndpoint,
       he1,boundaryPoint]
 
 /-- Six true unit anchors with a one-turn ordering and no gap above eight
 owner steps cannot lie in the actual common 12/5 cap. -/
 theorem cap_impossible (index : Fin 6 → Fin C.ownerCycle.count)
     (hwrap : (∑ i : Fin 6, wrap (index i) (index (finRotate 6 i))) = 1)
-    (hsteps : ∀ i, Cyclic.steps (index i) (index (finRotate 6 i)) ≤ 8)
+    (hsteps : ∀ i, Residual.SourcePathDomain.Cyclic.steps (index i) (index (finRotate 6 i)) ≤ 8)
     (phi : ℝ) (lifted : Fin 6 → ℝ)
     (hpoints : ∀ i, unitPoint (lifted i) = unitPoint (2*Real.pi*turn C (index i)))
     (hcap : ∀ i, phi-6/5 ≤ lifted i ∧ lifted i ≤ phi+6/5) : False := by
@@ -166,14 +164,14 @@ theorem cap_impossible (index : Fin 6 → Fin C.ownerCycle.count)
     ring
   have hshort (i : Fin 6) : gap i < 1-cap := by
     have hbound := (actual_span_bounds C (index i) (index (finRotate 6 i))).2
-    have hcount : (Cyclic.steps (index i) (index (finRotate 6 i)) : ℝ) ≤ 8 := by
+    have hcount : (Residual.SourcePathDomain.Cyclic.steps (index i) (index (finRotate 6 i)) : ℝ) ≤ 8 := by
       exact_mod_cast hsteps i
     have hmul := mul_le_mul_of_nonneg_right hcount
-      (by norm_num [ShortPaths.gapCap] : 0 ≤ ShortPaths.gapCap)
-    have hbudget := (ShortPaths.scalar_gates (2 : Fin 3)).2.2.2
-    have hfloor : ShortPaths.angleFloorQ (2 : Fin 3) = 12/5 := rfl
-    have hside : ShortPaths.maxSide (2 : Fin 3) = 8 := rfl
-    rw [ShortPaths.angleFloor,hfloor,hside] at hbudget
+      (by norm_num [DiskCovering.N27.Lower.Classification.ShortPaths.gapCap] : 0 ≤ DiskCovering.N27.Lower.Classification.ShortPaths.gapCap)
+    have hbudget := (DiskCovering.N27.Lower.Classification.ShortPaths.scalar_gates (2 : Fin 3)).2.2.2
+    have hfloor : DiskCovering.N27.Lower.Classification.ShortPaths.angleFloorQ (2 : Fin 3) = 12/5 := rfl
+    have hside : DiskCovering.N27.Lower.Classification.ShortPaths.maxSide (2 : Fin 3) = 8 := rfl
+    rw [DiskCovering.N27.Lower.Classification.ShortPaths.angleFloor,hfloor,hside] at hbudget
     norm_num at hbudget
     change 2*Real.pi*gap i ≤ _ at hbound
     apply (mul_lt_mul_iff_right₀ (by positivity : 0 < 2*Real.pi)).mp
@@ -193,9 +191,9 @@ theorem pair_step_bound (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 1
     (hcap : ∃ phi : ℝ, ∃ lifted : (Fin 3 × Fin 2) → ℝ, ∀ i,
       unitPoint (lifted i) = C.ownerEndpoint (owners i.1) i.2 ∧
         phi-6/5 ≤ lifted i ∧ lifted i ≤ phi+6/5)
-    (hleft : Cyclic.steps (owners 0) (owners 1) ≤ C.ownerCycle.count-12)
-    (hright : Cyclic.steps (owners 1) (owners 2) ≤ C.ownerCycle.count-12) :
-    Cyclic.steps (owners 0) (owners 1)+Cyclic.steps (owners 1) (owners 2) ≤
+    (hleft : Residual.SourcePathDomain.Cyclic.steps (owners 0) (owners 1) ≤ C.ownerCycle.count-12)
+    (hright : Residual.SourcePathDomain.Cyclic.steps (owners 1) (owners 2) ≤ C.ownerCycle.count-12) :
+    Residual.SourcePathDomain.Cyclic.steps (owners 0) (owners 1)+Residual.SourcePathDomain.Cyclic.steps (owners 1) (owners 2) ≤
       C.ownerCycle.count-10 := by
   by_contra hbad
   have hc := (of_decide_eq_true (checked hB)).2 owners hleft hright (by omega)
@@ -212,15 +210,15 @@ theorem pair_step_bound (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 1
 theorem actual_forward_window_bound
     (hB : C.ownerCycle.count = 16 ∨ C.ownerCycle.count = 17)
     (D : Data C.centers C.block) (j : Fin D.size)
-    (hleft : Cyclic.steps
+    (hleft : Residual.SourcePathDomain.Cyclic.steps
       (C.supportCycleIndex D (C.supportWindowEdge D j 0))
       (C.supportCycleIndex D (C.supportWindowEdge D j 1)) ≤ C.ownerCycle.count-12)
-    (hright : Cyclic.steps
+    (hright : Residual.SourcePathDomain.Cyclic.steps
       (C.supportCycleIndex D (C.supportWindowEdge D j 1))
       (C.supportCycleIndex D (C.supportWindowEdge D j 2)) ≤ C.ownerCycle.count-12) :
-    Cyclic.steps (C.supportCycleIndex D (C.supportWindowEdge D j 0))
+    Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D (C.supportWindowEdge D j 0))
         (C.supportCycleIndex D (C.supportWindowEdge D j 1))+
-      Cyclic.steps (C.supportCycleIndex D (C.supportWindowEdge D j 1))
+      Residual.SourcePathDomain.Cyclic.steps (C.supportCycleIndex D (C.supportWindowEdge D j 1))
         (C.supportCycleIndex D (C.supportWindowEdge D j 2)) ≤ C.ownerCycle.count-10 :=
   pair_step_bound C hB (fun t => C.supportCycleIndex D (C.supportWindowEdge D j t))
     (C.supportWindow_common_cap D j) hleft hright
@@ -231,4 +229,4 @@ theorem actual_forward_window_bound
 
 
 end
-end DiskCovering.N27.Classification.SupportWindowGap
+end DiskCovering.N27.Lower.Classification.SupportWindowGap

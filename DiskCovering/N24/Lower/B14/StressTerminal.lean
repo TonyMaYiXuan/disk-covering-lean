@@ -7,15 +7,18 @@ meta import DiskCovering.N24.Lower.B14.Stresses.Catalogue
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.StressTerminal
-open NamedPins PlacedStress NoAttachment StressPacket
-open UnitDiskVoronoi CentralBarrier
+namespace DiskCovering.N24.Lower.B14.StressTerminal
+open DiskCovering.N24.Lower.Minimality (comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14.NamedPins DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.StressPacket
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier
 open scoped Classical
 
-theorem tableSize : Stresses.checkedRows.val.size=1439 := by native_decide
-def row (i : Fin 1439) : StressPacket.Row := Stresses.checkedRows.val.get (i.cast (Eq.symm tableSize))
-theorem ok (i : Fin 1439) : StressPacket.check (row i)=true :=
-  Stresses.checkedRows.property (i.cast (Eq.symm tableSize))
+theorem tableSize : DiskCovering.N24.Lower.B14.Stresses.checkedRows.val.size=1439 := by native_decide
+def row (i : Fin 1439) : DiskCovering.N24.Lower.B14.StressPacket.Row := DiskCovering.N24.Lower.B14.Stresses.checkedRows.val.get (i.cast (Eq.symm tableSize))
+theorem ok (i : Fin 1439) : DiskCovering.N24.Lower.B14.StressPacket.check (row i)=true :=
+  DiskCovering.N24.Lower.B14.Stresses.checkedRows.property (i.cast (Eq.symm tableSize))
 
 def wheel (first n : ℕ) (h : first+n≤80) : List (Fin 80 × Fin 80) := List.ofFn
   (fun i : Fin n => (⟨first+i.val,by have:=i.isLt; omega⟩,
@@ -23,9 +26,9 @@ def wheel (first n : ℕ) (h : first+n≤80) : List (Fin 80 × Fin 80) := List.o
 
 theorem anchorWheel : (cycle 24 14).getD []=wheel 24 14 (by decide) := by decide +kernel
 
-def valid (r : StressPacket.Row) (k : ℕ) (fs : List ℕ) : Bool :=
+def valid (r : DiskCovering.N24.Lower.B14.StressPacket.Row) (k : ℕ) (fs : List ℕ) : Bool :=
   if h : 14+k≤80 then
-    (shape r && decide (r.word.length=k ∧ r.rim=wheel 14 k h ∧ r.axes.all (GuardWindows.accepts r)=true ∧
+    (shape r && decide (r.word.length=k ∧ r.rim=wheel 14 k h ∧ r.axes.all (DiskCovering.N24.Lower.B14.GuardWindows.accepts r)=true ∧
       (r.inner=[] ∨ (k=9 ∧ ∀ e∈r.inner,e.1.val=23)))) &&
         (required r).all (fun a=>fs.contains a)
   else false
@@ -46,7 +49,7 @@ theorem sound {k : ℕ} (i : Fin 1439) (ks : k=C.rim.size) (hb : D.B=14)
     have t := List.all_eq_true.mp members a h
     simpa using t)
   let z := coords P L r
-  apply PlacedStress.refute D C r.stress (StressPacket.checked (ok i)).2 hb hm ha hr P.rev z
+  apply DiskCovering.N24.Lower.B14.PlacedStress.refute D C r.stress (DiskCovering.N24.Lower.B14.StressPacket.checked (ok i)).2 hb hm ha hr P.rev z
     (rods_on_source P L r form original) (units_on_source P L r form)
   · rcases inner with en|⟨nine,tag⟩
     · change ∀ e∈r.inner,_
@@ -60,7 +63,7 @@ theorem sound {k : ℕ} (i : Fin 1439) (ks : k=C.rim.size) (hb : D.B=14)
   · intro a ha
     change a ∈ r.axes.map B16.StressPacket.Axis.span at ha
     obtain ⟨t,ht,rfl⟩ := List.mem_map.mp ha
-    exact GuardWindows.sound P L r hr (rods_on_source P L r form original) t ((StressPacket.checked (ok i)).1 t ht)
+    exact DiskCovering.N24.Lower.B14.GuardWindows.sound P L r hr (rods_on_source P L r form original) t ((DiskCovering.N24.Lower.B14.StressPacket.checked (ok i)).1 t ht)
       (List.all_eq_true.mp axes t ht)
   · change Cycle P.rev z r.rim _ _
     rw [rim]
@@ -73,4 +76,4 @@ theorem sound {k : ℕ} (i : Fin 1439) (ks : k=C.rim.size) (hb : D.B=14)
     exact P.anchor_cycle z (anchor_coords P L r)
 
 end
-end DiskCovering.N24.B14.StressTerminal
+end DiskCovering.N24.Lower.B14.StressTerminal

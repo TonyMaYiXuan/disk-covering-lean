@@ -8,26 +8,28 @@ public import DiskCovering.N25.Lower.Classification.B14AnnularRealization
 
 /-! Realization of all priced rows in the single reflected or rotated
 original disk. Core faces and outside rods use the same 25 site labels. -/
-namespace DiskCovering.N25.B15.PhaseArea
+namespace DiskCovering.N25.Lower.B15.PhaseArea
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open Classification Classification.B14OrientedForm UnitDiskVoronoi NineExterior
+open DiskCovering.N25.Lower.Classification Classification.B14OrientedForm DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi K9.Exterior.NineExterior
 open scoped BigOperators Classical
 noncomputable section
 variable {ρ : ℝ} {C : Prepared25 ρ} {w : Word}
 
 private theorem aligned (T : SparseOriginal C w) :
-    ∃ m : BoundaryPhase.CyclicMap 15,∀ i u : I,u=i ∨ u=nextOuter i →
+    ∃ m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15,∀ i u : I,u=i ∨ u=nextOuter i →
       T.site (out u)=C.boundary.owner (originalIndex C T.count m i) ∨
       T.site (out u)=C.boundary.owner (C.boundary.next (originalIndex C T.count m i)) := by
   obtain ⟨a,ha⟩ := T.order
-  let m : BoundaryPhase.CyclicMap 15 := ⟨⟨(a.index 0 + (if a.reversed then 14 else 0)) % 15, by omega⟩, a.reversed⟩
+  let m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15 := ⟨⟨(a.index 0 + (if a.reversed then 14 else 0)) % 15, by omega⟩, a.reversed⟩
   refine ⟨m,?_⟩
   intro i u hu
   have h : a.index u.val = m.index i.val ∨ a.index u.val = (m.index i.val + 1) % 15 := by
     have := a.shift.isLt
     have := i.isLt
     rcases hu with rfl | rfl <;> cases hr : a.reversed <;>
-      simp [m,BoundaryPhase.CyclicMap.index,nextOuter,hr] <;> omega
+      simp [m,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,nextOuter,hr] <;> omega
   rw [←T.owner]
   rcases h with h|h
   · left
@@ -50,7 +52,7 @@ theorem trueDeep (T : SparseOriginal C w) (K : CoreLabels T) :
     change 15+i.val=15+j.val at same
     omega
   obtain ⟨j,hj⟩ := (Finite.surjective_of_injective inj) (9:Fin 10)
-  have center : T.site (inner j)=C.originSite.val := by rw [K.binding,hj,NineCore.Actual.label_hub]
+  have center : T.site (inner j)=C.originSite.val := by rw [K.binding,hj,K9.Core.NineCore.Actual.label_hub]
   by_cases h : j.val<9
   · let i : Fin 9 := ⟨j.val,h⟩
     let f := T.boundary.outsideFace (T.edge i)
@@ -68,9 +70,9 @@ theorem trueDeep (T : SparseOriginal C w) (K : CoreLabels T) :
       · apply f.witness_mem C.general_position.no_three
         rw [T.original]; simp [o]
     rw [←js,center,←T.owner] at actual
-    have interior := CentralRootBlock.deep_neighbor_interior C.originSite.property
+    have interior := DiskCovering.Geometry.CentralPatch.CentralRootBlock.deep_neighbor_interior C.originSite.property
       (Finset.mem_sdiff.mp C.originSite_deep).2 actual
-    exact ((TwoLayerBoundaryCount.mem_interiorSites.mp interior) (C.boundary.owner_boundary _)).elim
+    exact ((DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp interior) (C.boundary.owner_boundary _)).elim
   · have eqn : j=9 := Fin.ext (by have := j.isLt; change j.val=9; omega)
     simpa only [eqn] using center
 
@@ -92,12 +94,12 @@ theorem move (u : I→ℝ) (i : I) : boundaryPoint (u (i+1))=
     ring
 
 theorem original_of_available (T : SparseOriginal C w) (K : CoreLabels T)
-    (arcs : Fin 7→RationalArcSupport.Certificate) (cert : ∀ k,ArcValid k (arcs k)=true)
+    (arcs : Fin 7→DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (cert : ∀ k,ArcValid k (arcs k)=true)
     (e : Entry) (good : accepted arcs e=true) (words : e.shape.layout=w)
     (available : ∀ f∈e.faces,T.Available f.t.kind) : False := by
   obtain ⟨m,own⟩ := aligned T
-  let t := C.boundary.normalizedTurn
-  let map := fun q : Point => m.frame t (C.boundary.normalizedPoint q)
+  let t := (DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedTurn C.boundary)
+  let map := fun q : Point => m.frame t ((DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedPoint C.boundary) q)
   let theta := fun i : I=>m.turn t i.val
   let g := DoubleFan.PhaseGram.trueGap theta
   let z : V→Point := Fin.addCases (m:=15) (n:=25) (motive:=fun _=>Point)
@@ -107,12 +109,12 @@ theorem original_of_available (T : SparseOriginal C w) (K : CoreLabels T)
   have zc (v : Fin 25) : z (S v)=map (C.center (T.site v)) := by simp [z,S]
   have iso (p q : Point) : sqDist (map p) (map q)=sqDist p q := by
     dsimp only [map]
-    rw [m.frame_sqDist,C.boundary.normalizedPoint_sqDist]
-  have bound : ρ^2≤(U:ℝ)^2 := B14AnnularForm.radiusCap C
+    rw [m.frame_sqDist,(DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedPoint_sqDist C.boundary)]
+  have bound : ρ^2≤(U:ℝ)^2 := Classification.B14AnnularForm.radiusCap C
   have switch (i : I) : map (C.boundary.switch (originalIndex C T.count m i))=z (Z i) := by
     rw [za]
     dsimp only [map,originalIndex,theta]
-    rw [C.boundary.normalizedPoint_switch]
+    rw [(DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedPoint_switch C.boundary)]
     exact m.frame_point t i.val
   have unit (i : I) : sqNorm (z (Z i))=1 := by rw [za]; exact boundaryPoint_sqNorm _
   have scatter (i : I) : z (Z (i+1))=rotatePoint (g i) (z (Z i)) := by
@@ -147,13 +149,13 @@ theorem original_of_available (T : SparseOriginal C w) (K : CoreLabels T)
           change 0≤rate (e.first.getD i.val 0)+rate (e.last.getD i.val 0) at nonneg
           have positive : (0:ℝ)≤(rate (e.first.getD i.val 0):ℝ)+(rate (e.last.getD i.val 0):ℝ) := by exact_mod_cast nonneg
           have paid := mul_le_mul_of_nonneg_left r positive
-          simp only [Item.Realized,swItem,Bool.false_eq_true,ite_false,eval,Atom.eval,
+          simp only [Classification.B14OrientedForm.Item.Realized,swItem,Bool.false_eq_true,ite_false,eval,Classification.B14OrientedForm.Atom.eval,
             zc,←switch,iso,Rat.cast_mul,Rat.cast_add,Rat.cast_pow]
           dsimp only [a] at equal paid
           rw [←equal]
           linarith only [paid]
         · obtain ⟨i,_,rfl⟩ := List.mem_map.mp hi
-          simpa [Item.Realized,unitItem,eval,Atom.eval] using unit i
+          simpa [Classification.B14OrientedForm.Item.Realized,unitItem,eval,Classification.B14OrientedForm.Atom.eval] using unit i
       · obtain ⟨f,hf,rfl⟩ := List.mem_map.mp hi
         have fOK := Bool.and_eq_true_iff.mp (List.all_eq_true.mp gf.2 f hf)
         have common := T.realizes seam f.t.kind (available f hf)
@@ -175,12 +177,12 @@ theorem original_of_available (T : SparseOriginal C w) (K : CoreLabels T)
         rw [pcross_eval,Rat.cast_neg]
         linarith only [arc p.1 p.2.1]
       · obtain rfl := List.mem_singleton.mp hi
-        simp only [Item.Realized,originItem,Bool.false_eq_true,ite_false,eval,Atom.eval,
+        simp only [Classification.B14OrientedForm.Item.Realized,originItem,Bool.false_eq_true,ite_false,eval,Classification.B14OrientedForm.Atom.eval,
           Rat.cast_one,one_mul,add_zero]
         rw [zc,trueDeep T K]
         dsimp only [map]
         rw [m.frame_norm]
-        simp only [RadialBoundaryCycle.BoundaryCycle.normalizedPoint,sqNorm_rotatePoint,
+        simp only [DiskCovering.Geometry.Basic.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.normalizedPoint,sqNorm_rotatePoint,
           Rat.cast_pow]
         have rod := (cell_distance_le C.cover C.originSite_cell).trans bound
         simpa [sqNorm,sqDist] using rod)
@@ -189,7 +191,7 @@ theorem original_of_available (T : SparseOriginal C w) (K : CoreLabels T)
   linarith only [gp,winding]
 
 theorem original (T : SparseOriginal C w) (K : CoreLabels T)
-    (arcs : Fin 7→RationalArcSupport.Certificate) (cert : ∀ k,ArcValid k (arcs k)=true)
+    (arcs : Fin 7→DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (cert : ∀ k,ArcValid k (arcs k)=true)
     (e : Entry) (good : accepted arcs e=true) (hits : e.shape.accepts w K.faces=true) : False := by
   have hh := Bool.and_eq_true_iff.mp hits
   have words : e.shape.layout=w := funext (fun i => of_decide_eq_true
@@ -200,4 +202,4 @@ theorem original (T : SparseOriginal C w) (K : CoreLabels T)
   exact List.all_eq_true.mp hh.2 f.t (List.mem_map_of_mem hf)
 
 end
-end DiskCovering.N25.B15.PhaseArea
+end DiskCovering.N25.Lower.B15.PhaseArea

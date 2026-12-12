@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 /-! Finite double counting for a triangular face family.  This module makes
 no assertion that the supplied edges or faces arise geometrically. -/
 
-namespace DiskCovering.FiniteFaceCount
+namespace DiskCovering.Geometry.FiniteComplex.FiniteFaceCount
 
 open scoped BigOperators
 
@@ -83,4 +83,4 @@ theorem face_count_from_euler {α : Type*} [Fintype α] [DecidableEq α]
     linarith
   exact_mod_cast hresult
 
-end DiskCovering.FiniteFaceCount
+end DiskCovering.Geometry.FiniteComplex.FiniteFaceCount

@@ -5,8 +5,9 @@ meta import DiskCovering.N24.Lower.B14.LeafEarBill
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafEarFrame
-open LeafDomain LeafLayouts LeafEarBill
+namespace DiskCovering.N24.Lower.B14.LeafEarFrame
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B14.LeafDomain DiskCovering.N24.Lower.B14.LeafLayouts DiskCovering.N24.Lower.B14.LeafEarBill
 
 def before (w : List ℕ) (j : ℕ) := (w.take j).sum
 def shrink (mid k : ℕ) := k-(if mid≤k then 1 else 0)
@@ -63,4 +64,4 @@ theorem read (r : Fin 8) (w : List ℕ) (rr leaf left mid : ℕ) (length : w.len
   simp only [root,not_true_eq_false,decide_false,Bool.false_or] at d
   exact List.all_eq_true.mp d left (List.mem_range.mpr (by omega))
 
-end DiskCovering.N24.B14.LeafEarFrame
+end DiskCovering.N24.Lower.B14.LeafEarFrame

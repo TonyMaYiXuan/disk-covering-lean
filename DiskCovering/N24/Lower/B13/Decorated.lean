@@ -5,13 +5,15 @@ public import DiskCovering.N24.Lower.B13.DecorationCatalog
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.Decorated
-open CoreLabels CoreBounds CoreDirectory CoreExtension AnnularLedger DecorationChecks
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree
+namespace DiskCovering.N24.Lower.B13.Decorated
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B13.CoreLabels DiskCovering.N24.Lower.B13.CoreBounds DiskCovering.N24.Lower.B13.CoreDirectory DiskCovering.N24.Lower.B13.CoreExtension DiskCovering.N24.Lower.B13.AnnularLedger DiskCovering.N24.Lower.B13.DecorationChecks
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators Classical
 noncomputable section
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : Central.Patch D) (L : Labels D C)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B13.Central.Patch D) (L : Labels D C)
 
 def onFace (f : VoronoiFace D.center) := Finset.univ.filter (fun v : Fin 11=>L.site v∈f.val)
 
@@ -56,7 +58,7 @@ theorem hits_physical (G : Shape) (eq : (family D C L).image vertices=G) (v : Fi
 private def fiveLabels := Finset.univ.filter (fun v : Fin 11 => (neighbors D.center (L.site v)).card=5)
 
 private theorem mapped_fives (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
-    (fiveLabels D C L).image L.site=Central.fives D := by
+    (fiveLabels D C L).image L.site=DiskCovering.N24.Lower.B13.Central.fives D := by
   ext j
   constructor
   · intro h
@@ -64,14 +66,14 @@ private theorem mapped_fives (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m
     exact Finset.mem_filter.mpr ⟨originalBlock_subset C.root (site_mem D C L v),(Finset.mem_filter.mp hv).2⟩
   · intro h
     obtain ⟨hi,d⟩:=Finset.mem_filter.mp h
-    have hq : j∈originalBlock C.root := by rw [Central.all_interior D hu hb hm C]; exact hi
+    have hq : j∈originalBlock C.root := by rw [DiskCovering.N24.Lower.B13.Central.all_interior D hu hb hm C]; exact hi
     have e:=recover D C L hq
     refine Finset.mem_image.mpr ⟨_,Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩,e⟩
     rwa [e]
 
 theorem two_marks (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     ∃ a b : Fin 11,a<b ∧ ∀ v : Fin 11,(neighbors D.center (L.site v)).card=degree a b v := by
-  have data:=Central.nine_shells D hu hb hm C
+  have data:=DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C
   have eq: (fiveLabels D C L).card=2 := by
     rw [←Finset.card_image_of_injective _ L.site.injective,mapped_fives D C L hu hb hm]; exact data.2.2.1
   obtain ⟨x,y,xy,q⟩:=Finset.card_eq_two.mp eq
@@ -84,10 +86,10 @@ theorem two_marks (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     have e:=Finset.ext_iff.mp marks v
     simpa [fiveLabels] using e
   have hi:=originalBlock_subset C.root (site_mem D C L v)
-  have bd:=Degree.range D hu hb hm _ (mem_interiorSites.mp hi)
+  have bd:=DiskCovering.N24.Lower.B13.Degree.range D hu hb hm _ (mem_interiorSites.mp hi)
   have no : (neighbors D.center (L.site v)).card≠7 := by
     intro h
-    have mem : L.site v∈Central.sevens D:=Finset.mem_filter.mpr ⟨hi,h⟩
+    have mem : L.site v∈DiskCovering.N24.Lower.B13.Central.sevens D:=Finset.mem_filter.mpr ⟨hi,h⟩
     rw [Finset.card_eq_zero.mp data.2.2.2] at mem
     exact Finset.notMem_empty _ mem
   dsimp only [degree]
@@ -95,9 +97,9 @@ theorem two_marks (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
 
 theorem actual (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     ∃ j : Fin 14,∃ t : Fin 36,
-      (original D C).image (onFace D C L)=(DualShapes.central j).image (fun f=>f.image (act t)) ∧
-      ∀ i : Fin 9,(fans D C L (shellAct t i)).card=DualShapes.fan j i := by
-  obtain ⟨k,G⟩:=CoreCatalogue.actual_index D C L hu hb hm
+      (original D C).image (onFace D C L)=(DiskCovering.N24.Lower.B13.DualShapes.central j).image (fun f=>f.image (act t)) ∧
+      ∀ i : Fin 9,(fans D C L (shellAct t i)).card=DiskCovering.N24.Lower.B13.DualShapes.fan j i := by
+  obtain ⟨k,G⟩:=DiskCovering.N24.Lower.B13.CoreCatalogue.actual_index D C L hu hb hm
   obtain ⟨a,b,ab,deg⟩:=two_marks D C L hu hb hm
   have H:=hits_physical D C L _ G
   have shell (i : Fin 9) : hits (shapeAt k) (Fin.castAdd 2 i)+2+(fans D C L i).card=
@@ -108,7 +110,7 @@ theorem actual (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     omega
   have hfan i : guess (shapeAt k) a b i=(fans D C L i).card := by
     have h:=shell i; dsimp only [guess]; omega
-  have ok : DecorationChecks.feasible (shapeAt k) a b := by
+  have ok : DiskCovering.N24.Lower.B13.DecorationChecks.feasible (shapeAt k) a b := by
     refine ⟨ab,?_,?_,?_,?_,?_,?_⟩
     · intro f hf both
       rw [←G,vertex_image] at hf
@@ -117,7 +119,7 @@ theorem actual (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
       have ib:=originalBlock_subset C.root (site_mem D C L b)
       have da : (neighbors D.center (L.site a)).card=5 := by simpa [degree] using deg a
       have db : (neighbors D.center (L.site b)).card=5 := by simpa [degree] using deg b
-      exact (MultiStar.nonadjacent D hu hb hm (mem_interiorSites.mp ia) (mem_interiorSites.mp ib) da db)
+      exact (DiskCovering.N24.Lower.B13.MultiStar.nonadjacent D hu hb hm (mem_interiorSites.mp ia) (mem_interiorSites.mp ib) da db)
         (mem_neighbors.mpr ⟨L.site.injective.ne ab.ne,D.witness g,
           D.witness_nearest g (Finset.mem_filter.mp both.1).2,D.witness_nearest g (Finset.mem_filter.mp both.2).2⟩)
     · intro v
@@ -126,8 +128,8 @@ theorem actual (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     · intro v; rw [hfan]; exact fan_le_two D C L hu hb v
     · simp_rw [hfan]; exact fan_sum D C L hu hb hm
     · simp_rw [hfan]; exact positive_fans D C L hu hb hm
-  obtain ⟨j,t,hg,hf⟩:=DecorationChecks.sound (Decorations.accepted k) a b ok
+  obtain ⟨j,t,hg,hf⟩:=DiskCovering.N24.Lower.B13.DecorationChecks.sound (DiskCovering.N24.Lower.B13.Decorations.accepted k) a b ok
   exact ⟨j,t,(vertex_image D C L).symm.trans (G.trans hg),fun i=>(hfan _).symm.trans (hf i)⟩
 
 end
-end DiskCovering.N24.B13.Decorated
+end DiskCovering.N24.Lower.B13.Decorated

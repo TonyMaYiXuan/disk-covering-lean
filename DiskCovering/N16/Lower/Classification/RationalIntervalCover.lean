@@ -6,7 +6,7 @@ public import DiskCovering.N16.Lower.Classification.PriceAffine
 
 /-! Generic coverage for contiguous closed rational interval cells. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -53,4 +53,4 @@ theorem rationalCells_cover (N : ℕ) (cells : Fin (N+1) → PriceCell) (L H : �
     linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -10,35 +10,38 @@ public import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 /-! Bounds on the actual owner arcs of a radial Voronoi cover. Arc lengths
 are measured in turns and retain the indices of the cover's boundary cycle. -/
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Analytic
+open Geometry.Radial (RadialStrictVoronoiCover)
 
 open scoped BigOperators
 
 namespace RadialStrictVoronoiCover
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Radial.RadialStrictVoronoiCover (B boundary boundary_count center halfArc halfArc_lt_pi_div_six halfArc_sine_le interiorSites m normalizedCover)
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 
 noncomputable def arc (i : Fin D.B) : ℝ :=
   D.boundary.turns i.succ - D.boundary.turns i.castSucc
 
-theorem arc_pos (i : Fin D.B) : 0 < D.arc i := D.boundary.arc_span_pos i
+theorem arc_pos (i : Fin D.B) : 0 < (arc D) i := D.boundary.arc_span_pos i
 
-theorem arc_sum : ∑ i, D.arc i = 1 := D.boundary.turn_gap_sum
+theorem arc_sum : ∑ i, (arc D) i = 1 := D.boundary.turn_gap_sum
 
-theorem halfArc_eq_pi_mul (i : Fin D.B) : D.halfArc i = Real.pi * D.arc i := rfl
+theorem halfArc_eq_pi_mul (i : Fin D.B) : D.halfArc i = Real.pi * (arc D) i := rfl
 
 theorem arc_le_arcsin_of_le {upper : ℝ} (hupper : D.rho ≤ upper) (i : Fin D.B) :
-    D.arc i ≤ Real.arcsin upper / Real.pi := by
+    (arc D) i ≤ Real.arcsin upper / Real.pi := by
   apply (le_div_iff₀ Real.pi_pos).2
-  rw [mul_comm, ← D.halfArc_eq_pi_mul]
+  rw [mul_comm, ← (halfArc_eq_pi_mul D)]
   exact (D.boundary.halfArc_le_arcsin D.normalizedCover D.rho_half i).trans
     (Real.arcsin_le_arcsin hupper)
 
 theorem arc_lt_of_radius_lt_sin {cap : ℝ} (hcap : 0 ≤ cap)
-    (hradius : D.rho < Real.sin (Real.pi * cap)) (i : Fin D.B) : D.arc i < cap := by
+    (hradius : D.rho < Real.sin (Real.pi * cap)) (i : Fin D.B) : (arc D) i < cap := by
   by_contra! hi
   have horder : Real.pi * cap ≤ D.halfArc i := by
-    rw [D.halfArc_eq_pi_mul]
+    rw [(halfArc_eq_pi_mul D)]
     exact mul_le_mul_of_nonneg_left hi Real.pi_pos.le
   have hsine := Real.sin_le_sin_of_le_of_le_pi_div_two
     (show -(Real.pi / 2) ≤ Real.pi * cap by
@@ -50,9 +53,9 @@ theorem arc_lt_of_radius_lt_sin {cap : ℝ} (hcap : 0 ≤ cap)
 
 /-- A checked rational sine bound certifies the cap for the actual radius. -/
 theorem radius_lt_sin_of_check {upper cap lo hi : ℚ}
-    (hcheck : RationalTrig.checkSinTurn (cap / 2) lo hi = true)
+    (hcheck : Exact.Interval.RationalTrig.checkSinTurn (cap / 2) lo hi = true)
     (hupper : upper < lo) : (upper : ℝ) < Real.sin (Real.pi * (cap : ℝ)) := by
-  have hsine := (RationalTrig.sinTurnBounds_sound _ _ _ hcheck).1
+  have hsine := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hcheck).1
   have harg : 2 * Real.pi * ((cap / 2 : ℚ) : ℝ) = Real.pi * (cap : ℝ) := by
     push_cast
     ring
@@ -60,11 +63,11 @@ theorem radius_lt_sin_of_check {upper cap lo hi : ℚ}
   exact (show (upper : ℝ) < (lo : ℝ) by exact_mod_cast hupper).trans_le hsine
 
 /-- The full boundary cycle has positive slack under a strict cap. -/
-theorem deficit_slack_pos {cap : ℝ} (harc : ∀ i, D.arc i < cap) :
+theorem deficit_slack_pos {cap : ℝ} (harc : ∀ i, (arc D) i < cap) :
     0 < (D.B : ℝ) * cap - 1 := by
   have hsum : (1 : ℝ) < (D.B : ℝ) * cap := by
     calc
-      1 = ∑ i, D.arc i := D.arc_sum.symm
+      1 = ∑ i, (arc D) i := (arc_sum D).symm
       _ < ∑ _i : Fin D.B, cap :=
         Finset.sum_lt_sum (fun i _ => (harc i).le)
           ⟨⟨0, D.boundary.count_pos⟩, Finset.mem_univ _, harc _⟩
@@ -73,34 +76,34 @@ theorem deficit_slack_pos {cap : ℝ} (harc : ∀ i, D.arc i < cap) :
 
 /-- At most `k` arcs could not cover the circle at the given cap. -/
 theorem boundary_count_gt {cap : ℝ} {k : ℕ} (hcap : 0 ≤ cap)
-    (harc : ∀ i, D.arc i < cap) (hcapacity : (k : ℝ) * cap ≤ 1) : k < D.B := by
+    (harc : ∀ i, (arc D) i < cap) (hcapacity : (k : ℝ) * cap ≤ 1) : k < D.B := by
   by_contra! hcount
   have hcount' : (D.B : ℝ) ≤ (k : ℝ) := by exact_mod_cast hcount
-  have hsum := D.deficit_slack_pos harc
+  have hsum := (deficit_slack_pos D) harc
   linarith [mul_le_mul_of_nonneg_right hcount' hcap]
 
 noncomputable def arcDeficit (cap : ℝ) (i : Fin D.B) : ℝ :=
-  GapSimplex.coordinate cap ((D.B : ℝ) * cap - 1) D.arc i
+  DiskCovering.Energy.Analytic.GapSimplex.coordinate cap ((D.B : ℝ) * cap - 1) (arc D) i
 
 theorem arcDeficit_nonneg {cap : ℝ} (hslack : 0 < (D.B : ℝ) * cap - 1)
-    (harc : ∀ i, D.arc i ≤ cap) (i : Fin D.B) : 0 ≤ D.arcDeficit cap i :=
-  GapSimplex.coordinate_nonneg _ _ D.arc hslack harc i
+    (harc : ∀ i, (arc D) i ≤ cap) (i : Fin D.B) : 0 ≤ (arcDeficit D) cap i :=
+  DiskCovering.Energy.Analytic.GapSimplex.coordinate_nonneg _ _ (arc D) hslack harc i
 
 theorem arcDeficit_le {cap : ℝ} (hslack : 0 < (D.B : ℝ) * cap - 1) (i : Fin D.B) :
-    D.arcDeficit cap i ≤ cap / ((D.B : ℝ) * cap - 1) :=
-  GapSimplex.coordinate_cap _ _ D.arc hslack (fun k => (D.arc_pos k).le) i
+    (arcDeficit D) cap i ≤ cap / ((D.B : ℝ) * cap - 1) :=
+  DiskCovering.Energy.Analytic.GapSimplex.coordinate_cap _ _ (arc D) hslack (fun k => ((arc_pos D) k).le) i
 
 theorem arcDeficit_sum {cap : ℝ} (hslack : 0 < (D.B : ℝ) * cap - 1) :
-    ∑ i, D.arcDeficit cap i = 1 :=
-  GapSimplex.coordinate_sum _ 1 _ D.arc hslack rfl D.arc_sum
+    ∑ i, (arcDeficit D) cap i = 1 :=
+  DiskCovering.Energy.Analytic.GapSimplex.coordinate_sum _ 1 _ (arc D) hslack rfl (arc_sum D)
 
 theorem arc_eq_of_deficit {cap : ℝ} (hslack : 0 < (D.B : ℝ) * cap - 1) (i : Fin D.B) :
-    D.arc i = cap - ((D.B : ℝ) * cap - 1) * D.arcDeficit cap i :=
-  GapSimplex.gap_reconstruct _ _ D.arc hslack i
+    (arc D) i = cap - ((D.B : ℝ) * cap - 1) * (arcDeficit D) cap i :=
+  DiskCovering.Energy.Analytic.GapSimplex.gap_reconstruct _ _ (arc D) hslack i
 
 theorem boundary_add_interior : D.B + D.interiorSites.card = D.m := by
   rw [D.boundary_count]
-  exact TwoLayerBoundaryCount.boundary_card_add_interior_card D.center
+  exact Geometry.Rod.TwoLayerBoundaryCount.boundary_card_add_interior_card D.center
 
 end RadialStrictVoronoiCover
-end DiskCovering
+end DiskCovering.Energy.Analytic

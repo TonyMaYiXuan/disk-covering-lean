@@ -11,7 +11,7 @@ public import Mathlib.Tactic
 cycles.  The weight theorem retains an actual nonzero-weight cycle and does
 not assume a planar embedding, an orientation of angles, or a vertex bound. -/
 
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 open scoped BigOperators
 open Function
@@ -269,4 +269,4 @@ theorem SimpleCycle.length_ge_three {E : Finset (V × V)} (c : SimpleCycle E)
       exact False.elim (hrev (v 0) (v 1) h01 h10)
   | k + 3 => omega
 
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles

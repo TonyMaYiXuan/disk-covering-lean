@@ -4,7 +4,7 @@ public import DiskCovering.N24.Lower.Candidate.Network
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
 
 /-- Every free node connects to an actual fixed anchor through measured rods. -/
 theorem anchored_constant {α : Type} (z : Vertex → α) (base : α)
@@ -56,4 +56,4 @@ theorem anchored_constant {α : Type} (z : Vertex → α) (base : α)
   · exact (hrod 55).trans ((hrod 64).symm.trans (hground 1))
   · exact (hrod 58).trans ((hrod 74).symm.trans (hground 5))
 
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

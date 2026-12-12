@@ -11,9 +11,10 @@ inside both intervals, so no derivative at the radial square-root
 endpoint is used. The cosine and ray formulas are glued by their real
 C1 identities, without an assumption on the number of crossings.
 -/
-namespace DiskCovering.N23.Geometry.MixedCarrierConcavity
+namespace DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity
+open Root (U U_pos upperRadiusQ)
 
-open SupportCapacity MixedCarrierHessian MixedCarrierDifferential
+open DiskCovering.Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.MixedCarrierHessian DiskCovering.N23.Lower.Geometry.MixedCarrierDifferential
 noncomputable section
 
 def cosineFirst (a b da db : ℝ→ℝ) (t : ℝ) : ℝ :=
@@ -62,7 +63,7 @@ theorem safeAngle_path_concave {a b da db dda ddb : ℝ→ℝ}
     (hcurvA : ∀ t∈Set.Ioo (0 : ℝ) 1,2*(da t)^2≤dda t)
     (hcurvB : ∀ t∈Set.Ioo (0 : ℝ) 1,2*(db t)^2≤ddb t) :
     ConcaveOn ℝ (Set.Icc (0 : ℝ) 1) (fun t=>safeAngle (a t) (b t)) := by
-  apply TwoBranchConcavity.concaveOn_choose
+  apply DiskCovering.N23.Lower.Energy.TwoBranchConcavity.concaveOn_choose
     (q:=fun t=>Q (a t) (b t))
     (f:=fun t=>cosineAngle (a t) (b t)) (g:=fun t=>rayAngle (a t))
     (df:=cosineFirst a b da db) (dg:=rayPathFirst a da)
@@ -128,19 +129,19 @@ theorem HEFirstB_cosine {a b : ℝ}
 
 theorem physical_rect {a b : ℝ} (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
     Rect (radialT U a) (radialT U b-1) := by
-  have hA := EarCurvature.closed_radial ha
-  have hB := EarCurvature.closed_radial hb
+  have hA := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
+  have hB := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb
   exact ⟨hA.2.2.1,by linarith only [hA.2.1],
     by linarith only [hB.2.2.1],by linarith only [hB.2.1]⟩
 
 theorem HE_eq_safeAngle {a b : ℝ} (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
-    MixedCarrierCapacity.HE a b=safeAngle (radialT U a) (radialT U b-1)/(2*Real.pi) := by
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE a b=safeAngle (radialT U a) (radialT U b-1)/(2*Real.pi) := by
   by_cases hq : 0≤Q (radialT U a) (radialT U b-1)
   · have hg : (radialT U a)^2-(radialT U b-1)^2≤9 := by dsimp only [Q] at hq;linarith only [hq]
-    rw [MixedCarrierCapacity.HE_cosine_branch ha hb hg]
-    simp only [safeAngle,ite_eq_left hq,cosineAngle,cosine,MixedCarrierHessian.C]
+    rw [DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE_cosine_branch ha hb hg]
+    simp only [safeAngle,ite_eq_left hq,cosineAngle,cosine,DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.C]
   · have hg : 9<(radialT U a)^2-(radialT U b-1)^2 := by dsimp only [Q] at hq;linarith only [hq]
-    rw [MixedCarrierCapacity.HE_ray_branch ha hb hg]
+    rw [DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE_ray_branch ha hb hg]
     simp only [safeAngle,ite_eq_right hq,rayAngle]
 
 def arcSegment (a0 a t : ℝ) : ℝ := a0+t*(a-a0)
@@ -176,14 +177,14 @@ theorem continuous_pathT (a0 a : ℝ) : Continuous (pathT a0 a) :=
 theorem hasDerivAt_pathT {a0 a t : ℝ}
     (ha : arcSegment a0 a t∈Set.Ioo (0 : ℝ) (maxArc U)) :
     HasDerivAt (pathT a0 a) (pathFirst a0 a t) t :=
-  (SupportCapacity.hasDerivAt_radialT U_pos.ne'
-    (EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).comp t (hasDerivAt_arcSegment a0 a t)
+  (DiskCovering.Energy.SupportCapacity.hasDerivAt_radialT U_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).comp t (hasDerivAt_arcSegment a0 a t)
 
 theorem hasDerivAt_pathFirst {a0 a t : ℝ}
     (ha : arcSegment a0 a t∈Set.Ioo (0 : ℝ) (maxArc U)) :
     HasDerivAt (pathFirst a0 a) (pathSecond a0 a t) t := by
-  have hd := ((SupportCapacity.hasDerivAt_radialFirst U_pos.ne'
-    (EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).comp t
+  have hd := ((DiskCovering.Energy.SupportCapacity.hasDerivAt_radialFirst U_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).comp t
       (hasDerivAt_arcSegment a0 a t)).mul_const (a-a0)
   convert hd using 1
   · rfl
@@ -193,7 +194,7 @@ theorem hasDerivAt_pathFirst {a0 a t : ℝ}
 theorem path_curvature {a0 a t : ℝ}
     (ha : arcSegment a0 a t∈Set.Ioo (0 : ℝ) (maxArc U)) :
     2*(pathFirst a0 a t)^2≤pathSecond a0 a t := by
-  have hc := RadialCalculus.radialSecond_gt_twice_square U_pos
+  have hc := DiskCovering.Energy.SupportCapacity.RadialCalculus.radialSecond_gt_twice_square U_pos
     (by norm_num [U,upperRadiusQ] : U≤2/7)
     (by simpa only [interior_Icc,maxArc] using ha)
   have hm := mul_le_mul_of_nonneg_right hc.le (sq_nonneg (a-a0))
@@ -207,7 +208,7 @@ theorem HE_le_tangent {a0 b0 a b : ℝ}
     (ha0 : a0∈Set.Ioo (0 : ℝ) (maxArc U))
     (hb0 : b0∈Set.Ioo (0 : ℝ) (maxArc U))
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
-    MixedCarrierCapacity.HE a b≤MixedCarrierCapacity.HE a0 b0+
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE a b≤DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE a0 b0+
       HEFirstA a0 b0*(a-a0)+HEFirstB a0 b0*(b-b0) := by
   let A := pathT a0 a
   let B := fun t=>pathT b0 b t-1
@@ -261,4 +262,4 @@ theorem HE_le_tangent {a0 b0 a b : ℝ}
   linarith only [hs]
 
 end
-end DiskCovering.N23.Geometry.MixedCarrierConcavity
+end DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity

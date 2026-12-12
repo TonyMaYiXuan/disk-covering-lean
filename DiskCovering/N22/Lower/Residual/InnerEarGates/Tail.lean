@@ -1,69 +1,13 @@
 module
 
-public import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band0
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.DiskRayCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensAngle
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensCone
-meta import DiskCovering.Geometry.CentralPatch.MarkedLensTransport
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
-meta import DiskCovering.Geometry.FiniteComplex.FiniteSectorPacking
-meta import DiskCovering.Geometry.Rod.AngularHolonomy
-meta import DiskCovering.Geometry.Rod.AngularSegment
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N22.Lower.Compact.Data.Block000
-meta import DiskCovering.N22.Lower.Compact.Data.Block001
-meta import DiskCovering.N22.Lower.Compact.Data.Block002
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGate
-meta import DiskCovering.N22.Lower.Compact.Residual.InnerEarGates.Band0
-meta import DiskCovering.N22.Lower.Compact.Residual.RectangleData
-meta import DiskCovering.N22.Lower.Compact.Residual.RectangleGate
-meta import DiskCovering.N22.Lower.Compact.Residual.RectanglePrimitives
-meta import DiskCovering.N22.Lower.Compact.Tables
-meta import DiskCovering.N22.Lower.Residual.BallEndpoint
-meta import DiskCovering.N22.Lower.Residual.InnerEarEndpoint
-meta import DiskCovering.N22.Lower.Residual.RadialFootprint
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
+public import DiskCovering.N22.Lower.Residual.Compact.InnerEarGates.Band00
+meta import DiskCovering.N22.Lower.Residual.Compact.InnerEarGates.Band00
 
 @[expose] public section
 
-namespace DiskCovering.N22.Residual.InnerEarGates.Tail
+namespace DiskCovering.N22.Lower.Residual.InnerEarGates.Tail
 
-open RectanglePrimitives
+open Compact.RectanglePrimitives
 
 def intercept : ℚ := (9605617/50000000)
 
@@ -71,9 +15,9 @@ def cap : BallCap := ⟨true,(214903/1000000)⟩
 
 def check : Bool :=
   ballCheck (8/5) 1 0 cap &&
-  decide (∀ i : Fin RectangleData.arcCount,
-    (RectangleData.pairedTail false i).ball.upper+
-      (7/10)*RectangleData.arcCut i.succ ≤ intercept)
+  decide (∀ i : Fin Compact.RectangleData.arcCount,
+    (Compact.RectangleData.pairedTail false i).ball.upper+
+      (7/10)*Compact.RectangleData.arcCut i.succ ≤ intercept)
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
@@ -83,4 +27,4 @@ theorem strict_budget :
     5*(intercept : ℝ)+(cap.upper : ℝ)-(7/10 : ℝ)*(1-9*arcCap)<1 := by
   norm_num [intercept,cap,arcCap]
 
-end DiskCovering.N22.Residual.InnerEarGates.Tail
+end DiskCovering.N22.Lower.Residual.InnerEarGates.Tail

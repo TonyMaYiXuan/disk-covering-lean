@@ -13,9 +13,9 @@ the entire slope-error rectangle; concavity then extends the bound to every
 physical arc, including the right endpoint.  It does not sample that arc.
 -/
 
-namespace DiskCovering.SupportCapacity.TangentCertificate
+namespace DiskCovering.Energy.SupportCapacity.TangentCertificate
 
-open DiskCovering.Interval
+open Exact.Interval
 
 structure Certificate where
   kind : BasicKind
@@ -32,11 +32,11 @@ structure Certificate where
 
 def checkSinPi (a : ℚ) (b : Bounds) : Bool :=
   if a=0 then decide (b.lo ≤ 0 ∧ 0 ≤ b.hi)
-  else RationalTrig.checkSinTurn (a/2) b.lo b.hi
+  else Exact.Interval.RationalTrig.checkSinTurn (a/2) b.lo b.hi
 
 def checkCosPi (a : ℚ) (b : Bounds) : Bool :=
   if a=0 then decide (b.lo ≤ 1 ∧ 1 ≤ b.hi)
-  else RationalTrig.checkCosTurn (a/2) b.lo b.hi
+  else Exact.Interval.RationalTrig.checkCosTurn (a/2) b.lo b.hi
 
 def radicand (r : ℚ) (d : Certificate) : Bounds :=
   subBounds (pointBounds (r^2)) (nonnegativePowBounds d.sinAnchor 2)
@@ -99,7 +99,7 @@ theorem checkSinPi_sound {a : ℚ} {b : Bounds} (h : checkSinPi a b=true) :
       exact of_decide_eq_true (by simpa [checkSinPi] using h)
     simp only [Rat.cast_zero,mul_zero,Real.sin_zero]
     exact ⟨by exact_mod_cast hb.1,by exact_mod_cast hb.2⟩
-  · have hb := RationalTrig.sinTurnBounds_sound (a/2) b.lo b.hi
+  · have hb := Exact.Interval.RationalTrig.sinTurnBounds_sound (a/2) b.lo b.hi
       (by simpa [checkSinPi,ha] using h)
     have he : 2*Real.pi*((a/2 : ℚ) : ℝ)=Real.pi*(a : ℝ) := by push_cast; ring
     change (b.lo : ℝ) ≤ Real.sin (Real.pi*(a : ℝ)) ∧
@@ -114,7 +114,7 @@ theorem checkCosPi_sound {a : ℚ} {b : Bounds} (h : checkCosPi a b=true) :
       exact of_decide_eq_true (by simpa [checkCosPi] using h)
     simp only [Rat.cast_zero,mul_zero,Real.cos_zero]
     exact ⟨by exact_mod_cast hb.1,by exact_mod_cast hb.2⟩
-  · have hb := RationalTrig.cosTurnBounds_sound (a/2) b.lo b.hi
+  · have hb := Exact.Interval.RationalTrig.cosTurnBounds_sound (a/2) b.lo b.hi
       (by simpa [checkCosPi,ha] using h)
     have he : 2*Real.pi*((a/2 : ℚ) : ℝ)=Real.pi*(a : ℝ) := by push_cast; ring
     change (b.lo : ℝ) ≤ Real.cos (Real.pi*(a : ℝ)) ∧
@@ -162,7 +162,7 @@ theorem radial_contains {r A : ℚ} {d : Certificate}
   have hp := nonnegativePowBounds_contains hs0 hs 2
   have harg := subBounds_contains (pointBounds_contains (r^2)) hp
   have hv : Contains d.root (radialRoot r d.anchor) := by
-    apply Interval.sqrt hroot
+    apply Exact.Interval.sqrt hroot
     simpa [radicand,radialRoot] using harg
   constructor
   · have ht := scaleBounds_contains (subBounds_contains hcos hv) r⁻¹
@@ -178,9 +178,9 @@ theorem profile_contains {r A : ℚ} {d : Certificate} (h : check r A d=true) :
     Contains d.radialProfileRoot
       (profileRoot d.kind.shift d.kind.span (radialT r d.anchor)) := by
   obtain ⟨hr,ha0,ha1,hy0,hy1,hs0,hshi,hroot,hX,hW,hrest⟩ := check_facts h
-  have hc : (0 : ℚ)<d.kind.span := by cases d.kind <;> norm_num [BasicKind.span]
+  have hc : (0 : ℚ)<d.kind.span := by cases d.kind <;> norm_num [DiskCovering.Energy.SupportCapacity.BasicKind.span]
   have hX0 : 0 ≤ (shifted r d).lo := (hc.trans hX).le
-  apply Interval.sqrt hW
+  apply Exact.Interval.sqrt hW
   have harg := subBounds_contains
     (nonnegativePowBounds_contains hX0 (shifted_contains h) 2)
     (pointBounds_contains ((d.kind.span : ℚ)^2))
@@ -294,4 +294,4 @@ theorem line_nonnegative {r A : ℚ} {d : Certificate}
 
 
 end
-end DiskCovering.SupportCapacity.TangentCertificate
+end DiskCovering.Energy.SupportCapacity.TangentCertificate

@@ -14,7 +14,7 @@ two-regular graph is handled by parity: after deletion its two endpoints
 are the only odd-degree vertices, so they still lie in the same component.
 -/
 
-namespace DiskCovering.FiniteGraphDeletion
+namespace DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 
 open scoped Classical
 
@@ -202,7 +202,7 @@ theorem delete_edge_two_regular_connected (G : SimpleGraph V) [DecidableRel G.Ad
     · exact Or.inr hxb
     rw [hdx x hxa hxb] at hx
     norm_num at hx
-  have hreach : H.Reachable a b := FiniteLinkGraph.reachable_of_only_two_odd H a b
+  have hreach : H.Reachable a b := DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd H a b
     (by rw [hda]; decide) hodd
   apply connected_of_surjective_reachable_map G H id (fun x => ⟨x,rfl⟩) ?_ hc
   intro x y hxy
@@ -218,4 +218,4 @@ theorem delete_edge_two_regular_connected (G : SimpleGraph V) [DecidableRel G.Ad
 end Finite
 
 
-end DiskCovering.FiniteGraphDeletion
+end DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion

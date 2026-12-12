@@ -22,10 +22,12 @@ proved by the actual disk extraction, and is stronger than an abstract
 cycle or a lower bound on the sum of unoriented edge angles.
 -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (thresholdU thresholdU_pos)
+open Geometry.Basic (blend length sqNorm sqNorm_nonneg vsmul vsub)
 
 open scoped BigOperators
-open UnitDiskVoronoi Capacity GuardCapacity
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.Capacity DiskCovering.N18.Lower.Classification.GuardCapacity
 
 noncomputable section
 
@@ -184,9 +186,9 @@ theorem edge_in_cap_disk (b : C.Guard) (i : Fin k) (hi : C.guard i=b.val)
       rw [← hi]
       exact C.owner_mem i
     have howner := P.face_rods_U (C.face i) ho
-    have hx := TwoDiskFiveCycle.same_disk_sqDist_le
+    have hx := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
       (P.face_rods_U (C.face i) (C.first_mem i)) howner
-    have hy := TwoDiskFiveCycle.same_disk_sqDist_le
+    have hy := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
       (P.face_rods_U (C.face i) (C.second_mem i)) howner
     apply blend_sqDist_le ht0 ht1
     · nlinarith
@@ -224,7 +226,7 @@ theorem capWidth_le_F_extra (b : C.Guard) :
   have hb := C.capWidth_le_FG b
   by_cases hr : C.repeated b.val
   · simp only [ite_eq_left hr] at hb ⊢
-    have hg := SupportLedgerData.radial_gap (scaledRadius (P.arc b.val))
+    have hg := DiskCovering.N18.Lower.Classification.SupportLedgerData.radial_gap (scaledRadius (P.arc b.val))
       (P.arc_in_F_domain b.val).2.2.2.1
     change valueG (P.arc b.val)-value .F (P.arc b.val)<1/15 at hg
     linarith
@@ -233,7 +235,7 @@ theorem capWidth_le_F_extra (b : C.Guard) :
 /-- The topological ray covering is converted to a union-of-caps budget,
 once per physical owner. No edge-shadow sum is substituted for this union. -/
 theorem cap_cover (hRay : C.RayCover) : 1≤∑ b : C.Guard, C.capWidth b := by
-  apply GuardCapacityCircle.physical_caps_cover C.capCenter C.capRod
+  apply DiskCovering.N18.Lower.Classification.GuardCapacityCircle.physical_caps_cover C.capCenter C.capRod
     C.capRod_nonneg C.capCenter_far
   intro q hq
   obtain ⟨i,t,s,ht0,ht1,hs,he⟩ := hRay q hq
@@ -274,7 +276,7 @@ theorem merged_cover_bound (hRay : C.RayCover) :
 circle of fewer than three edges. This avoids a separate graph assumption. -/
 theorem card_ge_three (C : SupportedCircle P k) : 3≤k := by
   have ht (i : Fin k) : P.edgeShadow (C.vertex i) (C.vertex (C.next i))≤12151/50000 :=
-    (C.ordinary i).2.trans (SupportLedgerData.F_global_upper
+    (C.ordinary i).2.trans (DiskCovering.N18.Lower.Classification.SupportLedgerData.F_global_upper
       (P.arc (C.guard i)) (C.ordinary i).1).le
   have hs := Finset.sum_le_sum (fun i (_ : i∈(Finset.univ : Finset (Fin k))) => ht i)
   have hsum : (∑ i, P.edgeShadow (C.vertex i) (C.vertex (C.next i)))≤
@@ -287,7 +289,7 @@ theorem card_ge_three (C : SupportedCircle P k) : 3≤k := by
 /-- All retained count branches follow from an actual supported circle and
 its actual positive-ray covering, with no numerical or guard premise. -/
 theorem actual_guard_counts (hRay : C.RayCover) :
-    SupportLedger.Retained P.boundary.count k C.guardSet.card := by
+    DiskCovering.N18.Lower.Classification.SupportLedger.Retained P.boundary.count k C.guardSet.card := by
   have hk : 3≤k := C.card_ge_three
   have hne : C.guardSet.Nonempty := C.guardSet_nonempty (by omega)
   have hK : 1≤C.guardSet.card := Finset.card_pos.mpr hne
@@ -296,10 +298,10 @@ theorem actual_guard_counts (hRay : C.RayCover) :
     have hc := P.innerSites_count
     have hm := P.diagram.within_budget
     omega
-  apply SupportLedger.classify_counts P.boundary_count_ge_eleven hk htotal hK
+  apply DiskCovering.N18.Lower.Classification.SupportLedger.classify_counts P.boundary_count_ge_eleven hk htotal hK
     C.guardSet_card_le
   intro line
-  apply SupportLedger.strict_count_bound P.arc C.guardSet hne
+  apply DiskCovering.N18.Lower.Classification.SupportLedger.strict_count_bound P.arc C.guardSet hne
     (fun b _ => P.arc_in_F_domain b) _ (C.merged_cover_bound hRay) line
   exact selected_owner_resource P.arc C.guardSet P.arc_sum
     (fun i => (P.arc_lt_cap i).le) rfl
@@ -307,7 +309,7 @@ theorem actual_guard_counts (hRay : C.RayCover) :
 theorem preliminary (hRay : C.RayCover) :
     (P.boundary.count=11 ∧ 6≤k) ∨
     (P.boundary.count=12 ∧ 5≤k) ∨ (P.boundary.count=13 ∧ 5≤k) :=
-  SupportLedger.preliminary_of_retained (C.actual_guard_counts hRay)
+  DiskCovering.N18.Lower.Classification.SupportLedger.preliminary_of_retained (C.actual_guard_counts hRay)
 
 theorem guards_injective_six (hRay : C.RayCover)
     (hB : P.boundary.count=11) (hk : k=6) : Function.Injective C.guard := by
@@ -324,8 +326,8 @@ theorem guards_injective_five (hRay : C.RayCover)
 theorem distinct_guard_bounds (hRay : C.RayCover) :
     5≤C.guardSet.card ∧ (P.boundary.count=11 → 6≤C.guardSet.card) := by
   have h := C.actual_guard_counts hRay
-  exact ⟨SupportLedger.five_guards_of_retained h,
-    SupportLedger.six_guards_of_retained h⟩
+  exact ⟨DiskCovering.N18.Lower.Classification.SupportLedger.five_guards_of_retained h,
+    DiskCovering.N18.Lower.Classification.SupportLedger.six_guards_of_retained h⟩
 
 /-- The same actual circle now supplies the former preliminary and small
 circle guard hypotheses of the single-deep-point counting theorem. -/
@@ -341,4 +343,4 @@ theorem actual_eighteen (hRay : C.RayCover) (D : P.OriginFace) :
 
 end SupportedCircle
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

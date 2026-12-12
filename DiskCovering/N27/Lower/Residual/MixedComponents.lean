@@ -13,10 +13,10 @@ has a genuine block face. Following its original link to a block neighbor
 therefore encounters a genuine OII face. Its identity is supplied by the
 complete physical boundary theorem from MixedBoundary.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
@@ -84,4 +84,4 @@ theorem every_component_meets_boundary (ha : C.outsideBlock.card=0) (f : Face C)
   exact haI (propagate path f SimpleGraph.Reachable.rfl hvf hof hoO)
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

@@ -12,15 +12,16 @@ every strictly intermediate unit point is strictly inside the disk. The
 strict statement is essential when perturbing an extremizing circle.
 -/
 
-namespace DiskCovering.CircleArcConvexity
+namespace DiskCovering.Geometry.Circle.CircleArcConvexity
+open DiskCovering.Geometry.Basic (dot dot_comm length_sq sqDist_eq sqNorm sqNorm_nonneg vadd vsmul vsub)
 
-open RelativeBoundaryAngle CircleCenterBranch
+open Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Circle.CircleCenterBranch
 noncomputable section
 
 theorem unitPoint_eq_boundaryPoint (a : ℝ) :
-    unitPoint a = UnitDiskVoronoi.boundaryPoint (a/(2*Real.pi)) := by
+    unitPoint a = DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (a/(2*Real.pi)) := by
   have hpine : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-  unfold unitPoint PolarChordDistance.polarPoint UnitDiskVoronoi.boundaryPoint
+  unfold unitPoint Wheel.PolarChordDistance.polarPoint DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint
   have hid : 2*Real.pi*(a/(2*Real.pi)) = a := by field_simp [hpine]
   simp only [hid, one_mul]
 
@@ -29,7 +30,7 @@ theorem unit_arc_mem_disk {c : Point} {a b x r : ℝ}
     (ha : sqDist (unitPoint a) c ≤ r^2) (hb : sqDist (unitPoint b) c ≤ r^2) :
     sqDist (unitPoint x) c ≤ r^2 := by
   have htwoPi : 0 < 2*Real.pi := by positivity
-  have hcap := UnitDiskVoronoi.boundaryPoint_short_arc_cap
+  have hcap := DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_short_arc_cap
     ((div_le_div_iff_of_pos_right htwoPi).2 hax)
     ((div_le_div_iff_of_pos_right htwoPi).2 hxb)
     (show b/(2*Real.pi)-a/(2*Real.pi) ≤ 1/2 by
@@ -37,18 +38,18 @@ theorem unit_arc_mem_disk {c : Point} {a b x r : ℝ}
       exact (div_le_iff₀ htwoPi).2 (by nlinarith [hspan]))
   rw [← unitPoint_eq_boundaryPoint a, ← unitPoint_eq_boundaryPoint b,
     ← unitPoint_eq_boundaryPoint x] at hcap
-  exact CircularCap.distance_le (unitPoint_sqNorm a) (unitPoint_sqNorm b) hr ha hb hcap
+  exact DiskCovering.Geometry.Circle.CircularCap.distance_le (unitPoint_sqNorm a) (unitPoint_sqNorm b) hr ha hb hcap
 
 theorem unit_pair_sum (a b : ℝ) :
     vadd (unitPoint a) (unitPoint b) =
       vsmul (2*Real.cos ((b-a)/2)) (unitPoint ((a+b)/2)) := by
   apply Prod.ext
-  · simp only [vadd, vsmul, unitPoint, PolarChordDistance.polarPoint, one_mul]
+  · simp only [vadd, vsmul, unitPoint, Wheel.PolarChordDistance.polarPoint, one_mul]
     calc
       _ = Real.cos ((a+b)/2-(b-a)/2)+Real.cos ((a+b)/2+(b-a)/2) := by
         congr 1 <;> congr 1 <;> ring
       _ = _ := by rw [Real.cos_sub,Real.cos_add]; ring
-  · simp only [vadd, vsmul, unitPoint, PolarChordDistance.polarPoint, one_mul]
+  · simp only [vadd, vsmul, unitPoint, Wheel.PolarChordDistance.polarPoint, one_mul]
     calc
       _ = Real.sin ((a+b)/2-(b-a)/2)+Real.sin ((a+b)/2+(b-a)/2) := by
         congr 1 <;> congr 1 <;> ring
@@ -112,8 +113,8 @@ theorem short_arc_length_le {c : Point} {a b r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hab : a ≤ b) (hspan : b-a ≤ Real.pi)
     (ha : sqDist (unitPoint a) c ≤ r^2) (hb : sqDist (unitPoint b) c ≤ r^2) :
     b-a ≤ 2*Real.arcsin r := by
-  have hd := TwoDiskFiveCycle.same_disk_sqDist_le ha hb
-  have hlen := CircleTriangleSine.unit_chord_length
+  have hd := Wheel.TwoDiskFiveCycle.same_disk_sqDist_le ha hb
+  have hlen := DiskCovering.Geometry.Circle.CircleTriangleSine.unit_chord_length
     (Q := a) (x := b-a) (by linarith) hspan
   rw [show a+(b-a) = b by ring] at hlen
   have hsq := length_sq (vsub (unitPoint a) (unitPoint b))
@@ -167,7 +168,7 @@ theorem exists_right_mem_open {S : Set ℝ} {a upper : ℝ}
 
 theorem open_disk_angles (c : Point) (r : ℝ) :
     IsOpen {a : ℝ | sqDist (unitPoint a) c < r^2} :=
-  isOpen_lt (by fun_prop [sqDist,unitPoint,PolarChordDistance.polarPoint]) continuous_const
+  isOpen_lt (by fun_prop [sqDist,unitPoint,Wheel.PolarChordDistance.polarPoint]) continuous_const
 
 end
-end DiskCovering.CircleArcConvexity
+end DiskCovering.Geometry.Circle.CircleArcConvexity

@@ -8,9 +8,9 @@ public import DiskCovering.N23.Lower.Classification.FanZeros
 /-! Mark the middle owner of each actual two-step fan. The selected
 face pairs are disjoint, and marked owners are never adjacent. Both
 facts come from the bijection of original OOI faces with owner edges. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -97,8 +97,8 @@ theorem markedOwners_noAdjacent (hB : D.B = 13) :
   have h := congrArg Fin.val hj
   change (D.twoFanOwner (D.b13_no_outside hB) j).val =
     (finRotate 13 (D.markedOwner hB i)).val at h
-  rw [FiniteDirectedCycles.finRotate_val] at h
-  simpa only [RadialBoundaryCycle.BoundaryCycle.next, markedOwner, Fin.val_cast, hB] using h
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at h
+  simpa only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next, markedOwner, Fin.val_cast, hB] using h
 
 def twoFanFace (i : D.TwoFan) (k : Fin 2) : D.Face :=
   D.fanFace i.val (Fin.cast (D.twoFan_length i).symm k)
@@ -194,4 +194,4 @@ theorem b13_nine_repeated_marked_count (hB : D.B = 13)
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -6,6 +6,8 @@ public import DiskCovering.Geometry.Rod.MeshRegionCoverage
 @[expose] public section
 
 namespace DiskCovering.N16.Upper
+open Geometry.Basic (cross sector_triangle_or_cap vsmul)
+open Geometry.Circle (CircularCap mirror mirror_involutive sqDist_mirror)
 
 open DiskCovering.N16.Root
 noncomputable section
@@ -30,7 +32,7 @@ private def quarterCap (i : Fin 3) (p : Point) : Prop :=
 
 private theorem quarter_regions (h : ExactUpperFacts) {p : Point} (hp : inUnitDisk p)
     (hx : 0 ≤ p.1) (hy : 0 ≤ p.2) :
-    MeshCertificate.Contains vertices Input.initial p ∨ ∃ i, quarterCap i p := by
+    Geometry.Rod.MeshCertificate.Contains vertices Input.initial p ∨ ∃ i, quarterCap i p := by
   obtain ⟨i,hi,hj⟩ := quarter_sector_exists p hx hy
   have ha := anchors_unit h ⟨i.val,by omega⟩
   have hb := anchors_unit h ⟨i.val+1,by omega⟩
@@ -41,21 +43,23 @@ private theorem quarter_regions (h : ExactUpperFacts) {p : Point} (hp : inUnitDi
 private theorem quarter_cap_covered (h : ExactUpperFacts) (i : Fin 3) {p : Point}
     (hp : quarterCap i p) : ∃ j, sqDist p (centers j) ≤ radius^2 :=
   ⟨Input.capCenters i,
-    CircularCap.distance_le (anchors_unit h _) (anchors_unit h _)
+    Geometry.Circle.CircularCap.distance_le (anchors_unit h _) (anchors_unit h _)
       (by nlinarith only [radius_positive,radius_lt_one])
       (anchor_contacts h i 0) (anchor_contacts h i 1) hp⟩
 
 theorem quarter_cover (h : ExactUpperFacts) {p : Point} (hp : inUnitDisk p)
     (hx : 0 ≤ p.1) (hy : 0 ≤ p.2) : ∃ i, sqDist p (centers i) ≤ radius^2 := by
-  refine MeshCertificate.point_covered_of_regions
+  refine Geometry.Rod.MeshCertificate.point_covered_of_regions
     (quarter_regions h hp hx hy) h.mesh ?_ (fun i hi => quarter_cap_covered h i hi)
   intro face member inside
   rw [Input.trace_endpoint] at member
   exact final_regions_cover h ⟨face, member, inside⟩
 
 private def reflectX (p : Point) : Point := (-p.1,p.2)
-private def reflectionXIndex : Fin 16 → Fin 16 := ![1,0,2,3,5,4,7,6,9,8,11,10,13,12,15,14]
-private def reflectionYIndex : Fin 16 → Fin 16 := ![0,1,3,2,7,6,5,4,11,10,9,8,15,14,13,12]
+private def reflectionXIndex : Fin 16 → Fin 16 :=
+  fun i => (#v[1,0,2,3,5,4,7,6,9,8,11,10,13,12,15,14] : Vector (Fin 16) 16)[i]
+private def reflectionYIndex : Fin 16 → Fin 16 :=
+  fun i => (#v[0,1,3,2,7,6,5,4,11,10,9,8,15,14,13,12] : Vector (Fin 16) 16)[i]
 
 private theorem centers_reflectX (i : Fin 16) : reflectX (centers i) = centers (reflectionXIndex i) := by
   fin_cases i <;> simp [reflectX,centers,rawCenters,reflectionXIndex,vsmul]

@@ -12,7 +12,7 @@ entire real interval.  The proof uses the existing one-sided Taylor estimates,
 not trigonometric samples or an unproved numerical tangent evaluation.
 -/
 
-namespace DiskCovering.Energy.CircleTangentBounds
+namespace DiskCovering.N24.Lower.Energy.CircleTangentBounds
 
 noncomputable section
 
@@ -28,12 +28,12 @@ theorem small_angle_bounds {x X T : ℝ}
   have hxSq : x^2 ≤ (1/4 : ℝ)^2 :=
     (sq_le_sq₀ hx (by norm_num : (0 : ℝ) ≤ 1/4)).2 hxQuarter
   have hxSqX : x^2 ≤ X^2 := (sq_le_sq₀ hx hX0).2 hxX
-  have hcos := AnchoredTaylor.cosine_remainder_bounds (T := x) (t := x)
+  have hcos := DiskCovering.Energy.Analytic.AnchoredTaylor.cosine_remainder_bounds (T := x) (t := x)
     (by simpa only [abs_of_nonneg hx] using (le_rfl : x ≤ x))
   have hcosLower : 1-x^2/2 ≤ Real.cos x := by linarith [hcos.2]
   have hcosUpper : Real.cos x ≤ 1-x^2/2+x^4/24 := by nlinarith [hcos.1]
   have hcosPos : 0 < Real.cos x := by nlinarith [hcosLower, hxSq]
-  have hsinError := AnchoredTaylor.sine_linear_error x
+  have hsinError := DiskCovering.Energy.Analytic.AnchoredTaylor.sine_linear_error x
   rw [abs_of_nonneg hx] at hsinError
   have hsinLower : x-x^3/6 ≤ Real.sin x := by
     have h := (abs_le.mp hsinError).1
@@ -67,12 +67,12 @@ theorem small_angle_cubic_lower {x : ℝ} (hx : 0 ≤ x)
     x+x^3/3 ≤ Real.sin x / Real.cos x := by
   have hxSq : x^2 ≤ (1/4 : ℝ)^2 :=
     (sq_le_sq₀ hx (by norm_num : (0 : ℝ) ≤ 1/4)).2 hquarter
-  have hcos := AnchoredTaylor.cosine_remainder_bounds (T := x) (t := x)
+  have hcos := DiskCovering.Energy.Analytic.AnchoredTaylor.cosine_remainder_bounds (T := x) (t := x)
     (by simpa only [abs_of_nonneg hx] using (le_rfl : x ≤ x))
   have hcosLower : 1-x^2/2 ≤ Real.cos x := by linarith [hcos.2]
   have hcosUpper : Real.cos x ≤ 1-x^2/2+x^4/24 := by nlinarith [hcos.1]
   have hcosPos : 0 < Real.cos x := by nlinarith [hcosLower, hxSq]
-  have hsinError := AnchoredTaylor.sine_linear_error x
+  have hsinError := DiskCovering.Energy.Analytic.AnchoredTaylor.sine_linear_error x
   rw [abs_of_nonneg hx] at hsinError
   have hsinLower : x-x^3/6 ≤ Real.sin x := by
     have h := (abs_le.mp hsinError).1
@@ -94,4 +94,4 @@ theorem small_angle_cubic_lower {x : ℝ} (hx : 0 ≤ x)
 
 end
 
-end DiskCovering.Energy.CircleTangentBounds
+end DiskCovering.N24.Lower.Energy.CircleTangentBounds

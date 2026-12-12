@@ -6,9 +6,10 @@ public import DiskCovering.N11.Root.ShapeData
 
 @[expose] public section
 
-namespace DiskCovering.N11.UpperInput
+namespace DiskCovering.N11.Upper.UpperInput
+open Root (boundaryOrder triangleFaces)
 
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 def next : Fin 9 → Fin 9 := ![1,2,3,4,5,6,7,8,0]
 
@@ -36,7 +37,7 @@ def final : List Face := [⟨0,10,8⟩,⟨0,1,12⟩,⟨1,2,14⟩,⟨2,3,16⟩,�
 
 theorem trace_endpoint : run steps initial = final := by decide +kernel
 
-theorem initial_faces : initial = List.ofFn (fun i : Fin 9 => (Face.mk 29 (prev i).val i.val).normalize) := by decide +kernel
+theorem initial_faces : initial = List.ofFn (fun i : Fin 9 => (Geometry.Rod.MeshCertificate.Face.mk 29 (prev i).val i.val).normalize) := by decide +kernel
 
 theorem next_prev : ∀ i, prev (next i) = i := by decide +kernel
 
@@ -44,11 +45,11 @@ theorem active_indices : ∀ k j, (activeFaces k).vertex j = 9+(triangleFaces k 
 
 theorem slack_indices : ∀ k j, (slackFaces k).vertex j = 9+(slackCenters k j).val := by decide +kernel
 
-theorem switch_shape : ∀ i, switchFaces i = (Face.mk i.val (9+(boundaryOrder (next i)).val) (9+(boundaryOrder i).val)).normalize := by decide +kernel
+theorem switch_shape : ∀ i, switchFaces i = (Geometry.Rod.MeshCertificate.Face.mk i.val (9+(boundaryOrder (next i)).val) (9+(boundaryOrder i).val)).normalize := by decide +kernel
 
-theorem cap_shape : ∀ i, capFaces i = (Face.mk (9+(boundaryOrder i).val) (prev i).val i.val).normalize := by decide +kernel
+theorem cap_shape : ∀ i, capFaces i = (Geometry.Rod.MeshCertificate.Face.mk (9+(boundaryOrder i).val) (prev i).val i.val).normalize := by decide +kernel
 
 theorem final_faces : final.Perm (List.ofFn activeFaces ++ List.ofFn slackFaces ++ List.ofFn switchFaces ++ List.ofFn capFaces) := by decide +kernel
 
 
-end DiskCovering.N11.UpperInput
+end DiskCovering.N11.Upper.UpperInput

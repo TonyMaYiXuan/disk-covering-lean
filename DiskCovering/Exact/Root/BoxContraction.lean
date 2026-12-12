@@ -14,7 +14,7 @@ is a field of a certificate.  Completeness and the fixed-point argument are
 proved here, using the sup norm on `Fin n → ℝ`.
 -/
 
-namespace DiskCovering.BoxContraction
+namespace DiskCovering.Exact.Root.BoxContraction
 
 open scoped BigOperators NNReal
 
@@ -87,7 +87,7 @@ theorem exists_unique_zero {n : ℕ} (F : Space n → Space n)
     intro i
     simpa only [Pi.sub_apply, Real.norm_eq_abs] using
       hcoordinate x x.property y y.property i
-  exact DiskCovering.exists_unique_zero_of_contraction F A hA (box c ρ) K
+  exact DiskCovering.Exact.Root.exists_unique_zero_of_contraction F A hA (box c ρ) K
     (box_complete c hρ) hmap hcontract ⟨c, hc⟩
 
 /-- A matrix is converted to a linear map without changing its entries or its
@@ -140,4 +140,4 @@ theorem exists_zero_and_unique {n : ℕ} (F : Space n → Space n)
   intro y hy hFy
   exact congrArg Subtype.val (hunique ⟨y, hy⟩ hFy)
 
-end DiskCovering.BoxContraction
+end DiskCovering.Exact.Root.BoxContraction

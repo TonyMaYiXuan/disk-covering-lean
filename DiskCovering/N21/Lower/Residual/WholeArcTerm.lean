@@ -5,12 +5,12 @@ public import DiskCovering.N21.Lower.Residual.CappedMatrix
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.WholeArcTerm
+namespace DiskCovering.N21.Lower.Residual.WholeArcTerm
 
 open scoped BigOperators
-open DiskCovering.Interval DiskCovering.QuadraticSimplex
+open Exact.Interval Energy.Analytic.QuadraticSimplex
 
-abbrev Term := AngleTaylor.Term 14
+abbrev Term := DiskCovering.N21.Lower.Residual.AngleTaylor.Term 14
 
 def endpoint (t : Term) : ℚ :=
   if t.reference ≤ 1 / 2 then t.upperTurn else t.lowerTurn
@@ -19,7 +19,7 @@ def extent (t : Term) : ℚ :=
 def endpointCosine (t : Term) : Bounds :=
   if t.reference ≤ 1 / 2 then t.endpointUpper else t.endpointLower
 def endpointStep (t : Term) : Bounds :=
-  scaleBounds ScalarTrigInterval.piBounds (2 * (endpoint t - t.reference))
+  scaleBounds Exact.Interval.ScalarTrigInterval.piBounds (2 * (endpoint t - t.reference))
 def endpointRemainder (t : Term) : Bounds :=
   subBounds
     (scaleBounds (subBounds (subBounds t.cosine (endpointCosine t))
@@ -27,19 +27,19 @@ def endpointRemainder (t : Term) : Bounds :=
     (scaleBounds (mulBounds (endpointStep t) (endpointStep t)) t.curvature)
 
 def check (C : ℚ) (t : Term) : Bool :=
-  RationalTrig.checkSinTurn t.reference t.sine.lo t.sine.hi &&
-  RationalTrig.checkCosTurn t.reference t.cosine.lo t.cosine.hi &&
-  RationalTrig.checkCosTurn t.lowerTurn t.endpointLower.lo t.endpointLower.hi &&
-  RationalTrig.checkCosTurn t.upperTurn t.endpointUpper.lo t.endpointUpper.hi &&
-  CappedMatrix.minimumCheckAt C t.phase (t.lowerTurn - t.reference) &&
-  CappedMatrix.minimumCheckAt C (fun i => -t.phase i) (t.reference - t.upperTurn) &&
+  Exact.Interval.RationalTrig.checkSinTurn t.reference t.sine.lo t.sine.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn t.reference t.cosine.lo t.cosine.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn t.lowerTurn t.endpointLower.lo t.endpointLower.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn t.upperTurn t.endpointUpper.lo t.endpointUpper.hi &&
+  DiskCovering.N21.Lower.Residual.CappedMatrix.minimumCheckAt C t.phase (t.lowerTurn - t.reference) &&
+  DiskCovering.N21.Lower.Residual.CappedMatrix.minimumCheckAt C (fun i => -t.phase i) (t.reference - t.upperTurn) &&
   decide (0 ≤ t.lowerTurn ∧ t.lowerTurn ≤ t.reference ∧
     t.reference ≤ t.upperTurn ∧ t.upperTurn ≤ 1 ∧
     (if extent t ≤ 1 / 2 then
       t.curvature ≤ t.cosine.lo ∧
         (endpoint t = t.reference ∨ 0 ≤ (endpointRemainder t).lo)
      else t.curvature ≤ -1) ∧
-    (∀ i j, t.lower i j ≤ (AngleTaylor.coefficientBounds t i j).lo))
+    (∀ i j, t.lower i j ≤ (DiskCovering.N21.Lower.Residual.AngleTaylor.coefficientBounds t i j).lo))
 
 theorem sound (C : ℚ) (t : Term) (ht : check C t = true)
     (x : Fin 14 → ℝ) (hx : ∀ i, 0 ≤ x i)
@@ -51,17 +51,17 @@ theorem sound (C : ℚ) (t : Term) (ht : check C t = true)
   simp only [check, Bool.and_eq_true_iff, decide_eq_true_eq] at hc
   rcases hc with ⟨⟨⟨⟨⟨⟨hsin,hcos⟩,hlo⟩,hhi⟩,hphaseLo⟩,hphaseHi⟩,hdata⟩
   rcases hdata with ⟨hl0,hlr,hrh,hh1,hm,hcoeff⟩
-  have sinB := RationalTrig.sinTurnBounds_sound _ _ _ hsin
-  have cosB := RationalTrig.cosTurnBounds_sound _ _ _ hcos
-  have cosL := RationalTrig.cosTurnBounds_sound _ _ _ hlo
-  have cosU := RationalTrig.cosTurnBounds_sound _ _ _ hhi
+  have sinB := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin
+  have cosB := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos
+  have cosL := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hlo
+  have cosU := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hhi
   let θ : ℝ := (t.reference : ℝ) + ∑ i, x i * (t.phase i : ℝ)
   let a : ℝ := 2 * Real.pi * (t.reference : ℝ)
   let y : ℝ := 2 * Real.pi * θ
   let e : ℝ := 2 * Real.pi * (endpoint t : ℝ)
-  have hphaseL := CappedMatrix.minimumCheckAt_sound C t.phase
+  have hphaseL := DiskCovering.N21.Lower.Residual.CappedMatrix.minimumCheckAt_sound C t.phase
     (t.lowerTurn - t.reference) hphaseLo x hx hcap hs
-  have hphaseH := CappedMatrix.minimumCheckAt_sound C (fun i => -t.phase i)
+  have hphaseH := DiskCovering.N21.Lower.Residual.CappedMatrix.minimumCheckAt_sound C (fun i => -t.phase i)
     (t.reference - t.upperTurn) hphaseHi x hx hcap hs
   simp only [Rat.cast_sub, Rat.cast_neg, mul_neg, Finset.sum_neg_distrib] at hphaseL hphaseH
   have hθ : (t.lowerTurn : ℝ) ≤ θ ∧ θ ≤ (t.upperTurn : ℝ) := by
@@ -71,7 +71,7 @@ theorem sound (C : ℚ) (t : Term) (ht : check C t = true)
   have hlrR : (t.lowerTurn : ℝ) ≤ t.reference := by exact_mod_cast hlr
   have hrhR : (t.reference : ℝ) ≤ t.upperTurn := by exact_mod_cast hrh
   have h1R : (t.upperTurn : ℝ) ≤ 1 := by exact_mod_cast hh1
-  have hpoly := AngleTaylor.polynomial_bound t hsin hcos hcoeff x hx hs
+  have hpoly := DiskCovering.N21.Lower.Residual.AngleTaylor.polynomial_bound t hsin hcos hcoeff x hx hs
   have hsum : (∑ i, x i * (2 * Real.pi * (t.phase i : ℝ))) = y - a := by
     calc
       _ = 2 * Real.pi * (∑ i, x i * (t.phase i : ℝ)) := by
@@ -100,7 +100,7 @@ theorem sound (C : ℚ) (t : Term) (ht : check C t = true)
             · simpa only [endpointCosine, endpoint, ite_eq_left hf, e, Contains] using cosU
             · simpa only [endpointCosine, endpoint, ite_eq_right hf, e, Contains] using cosL
           have hstep : Contains (endpointStep t) (e - a) := by
-            have h := scaleBounds_contains ScalarTrigInterval.pi_contains
+            have h := scaleBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains
               (2 * (endpoint t - t.reference))
             convert h using 1 <;> push_cast <;> dsimp [endpointStep,e,a]
             ring
@@ -124,7 +124,7 @@ theorem sound (C : ℚ) (t : Term) (ht : check C t = true)
         have heq : e = 2 * Real.pi * (t.upperTurn : ℝ) := by
           simp only [e, endpoint, ite_eq_left hf]
         have hscale : 0 ≤ 2 * Real.pi := by positivity
-        refine WholeArc.lower_of_endpoint (mul_nonneg hscale (h0R.trans hlrR))
+        refine DiskCovering.N21.Lower.Residual.WholeArc.lower_of_endpoint (mul_nonneg hscale (h0R.trans hlrR))
           ?_ ?_ ⟨mul_nonneg hscale (h0R.trans hθ.1), ?_⟩ hcurv hend
         · rw [heq]
           exact mul_le_mul_of_nonneg_left hrhR hscale
@@ -154,7 +154,7 @@ theorem sound (C : ℚ) (t : Term) (ht : check C t = true)
               1 - Real.cos (2 * Real.pi - e) := by
           simp only [hcos,hsin]
           nlinarith only [hend]
-        have ht := WholeArc.lower_of_endpoint
+        have ht := DiskCovering.N21.Lower.Residual.WholeArc.lower_of_endpoint
           (a := 2 * Real.pi - a) (b := 2 * Real.pi - e) (x := 2 * Real.pi - y)
           (by dsimp only [a]; nlinarith only [Real.pi_pos, hrhR.trans h1R])
           (by rw [heq]; dsimp only [a]; nlinarith only [Real.pi_pos, hlrR])
@@ -164,11 +164,11 @@ theorem sound (C : ℚ) (t : Term) (ht : check C t = true)
         simp only [hcos,hsin] at ht
         nlinarith only [ht]
     · have hm' : t.curvature ≤ -1 := by rwa [ite_eq_right hsmall] at hm
-      exact WholeArc.universal (by exact_mod_cast hm')
+      exact DiskCovering.N21.Lower.Residual.WholeArc.universal (by exact_mod_cast hm')
   change average x (fun i j => (t.lower i j : ℝ)) ≤ 2 * (1 - Real.cos y)
   change average x (fun i j => (t.lower i j : ℝ)) ≤
     2 * (1 - Real.cos a) + 2 * Real.sin a * (y - a) +
       (t.curvature : ℝ) * (y - a)^2 at hpoly
   nlinarith only [hpoly, htangent]
 
-end DiskCovering.N21.Residual.WholeArcTerm
+end DiskCovering.N21.Lower.Residual.WholeArcTerm

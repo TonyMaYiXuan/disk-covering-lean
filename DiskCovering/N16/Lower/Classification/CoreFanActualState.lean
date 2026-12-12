@@ -9,14 +9,14 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteTriangleFanEdges
 
 /-! Match the small core-fan orientation gate to the actual III faces. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteTriangleFan
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteTriangleFan
 
 noncomputable section
 
@@ -132,4 +132,4 @@ theorem twoCore_actualState5_ring (ρ : ℝ) (s : TwoCoreInput ρ) (hI : 5 = s.I
   exact coreFan_winding_gate.2 (state 0) (state 3) (state 5) h0 h3 h5 hbounds
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -15,9 +15,9 @@ actual rational center, and injectivity of the preconditioner. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 
-open PolynomialBox
+open DiskCovering.N12.Root.PolynomialBox
 open scoped BigOperators Matrix
 
 def kktApproxInverseTable : Array ℚ := #[
@@ -78,29 +78,29 @@ def kktResidualExpr (i : Fin 14) : Expr 14 :=
   | _ => (.constant 6 : Expr 14)*P + (.constant 6 : Expr 14)*Q + (.constant 6 : Expr 14)*S + (.constant 6 : Expr 14)*A + (.constant 6 : Expr 14)*D + (.constant 3 : Expr 14)*B + (.constant 3 : Expr 14)*C + (.constant (-1) : Expr 14)
 
 theorem kktResidualExpr_binding (x : Params) (i : Fin 14) :
-    Expr.eval (kktResidualExpr i) x = kktResidual x i := by
+    PolynomialBox.Expr.eval (kktResidualExpr i) x = kktResidual x i := by
   fin_cases i <;>
-    norm_num [kktResidualExpr, kktResidual, Expr.eval] <;> ring
+    norm_num [kktResidualExpr, kktResidual, PolynomialBox.Expr.eval] <;> ring
 
 def kktMapExpr (i : Fin 14) : Expr 14 :=
-  .add (.variable i) (.neg (Expr.sumFin fun j : Fin 14 =>
+  .add (.variable i) (.neg (PolynomialBox.Expr.sumFin fun j : Fin 14 =>
     .mul (.constant (kktApproxInverse i j)) (kktResidualExpr j)))
 
-noncomputable def kktMap (x : Params) (i : Fin 14) : ℝ := Expr.eval (kktMapExpr i) x
+noncomputable def kktMap (x : Params) (i : Fin 14) : ℝ := PolynomialBox.Expr.eval (kktMapExpr i) x
 
 theorem kktMap_formula (x : Params) (i : Fin 14) :
     kktMap x i = x i - ∑ j, (kktApproxInverse i j : ℝ)*kktResidual x j := by
-  simp only [kktMap, kktMapExpr, Expr.eval, Expr.eval_sumFin,
+  simp only [kktMap, kktMapExpr, PolynomialBox.Expr.eval, PolynomialBox.Expr.eval_sumFin,
     kktResidualExpr_binding, sub_eq_add_neg]
 
 def kktDiagonalSlopes : Matrix (Fin 14) (Fin 14) ℚ :=
-  fun i j => Expr.slopeRat (kktResidualExpr i) kktCenter kktCenter j
+  fun i j => PolynomialBox.Expr.slopeRat (kktResidualExpr i) kktCenter kktCenter j
 
 def kktSlopeCheck : Bool := decide (∀ i j : Fin 14,
-  Interval.absUpper (Expr.slopeRange (kktMapExpr i) kktBounds j) ≤ (1 : ℚ)/1000)
+  Exact.Interval.absUpper (PolynomialBox.Expr.slopeRange (kktMapExpr i) kktBounds j) ≤ (1 : ℚ)/1000)
 
 def kktCenterCheck : Bool := decide (∀ i : Fin 14,
-  |Expr.evalRat (kktMapExpr i) kktCenter-kktCenter i| ≤ kktBoxRadius/100)
+  |PolynomialBox.Expr.evalRat (kktMapExpr i) kktCenter-kktCenter i| ≤ kktBoxRadius/100)
 
 def kktInverseCheck : Bool := decide (∀ i j : Fin 14,
   |(1-kktDiagonalSlopes*kktApproxInverse) i j| ≤ (1 : ℚ)/1000)
@@ -110,15 +110,15 @@ theorem kktCenter_checked : kktCenterCheck = true := by native_decide
 theorem kktInverse_checked : kktInverseCheck = true := by native_decide
 
 theorem kkt_slope_bound (i j : Fin 14) :
-    Interval.absUpper (Expr.slopeRange (kktMapExpr i) kktBounds j) ≤ (1 : ℚ)/1000 :=
+    Exact.Interval.absUpper (PolynomialBox.Expr.slopeRange (kktMapExpr i) kktBounds j) ≤ (1 : ℚ)/1000 :=
   (Bool.of_decide_true kktSlope_checked) i j
 
 theorem kkt_center_bound (i : Fin 14) :
-    |Expr.evalRat (kktMapExpr i) kktCenter-kktCenter i| ≤ kktBoxRadius/100 :=
+    |PolynomialBox.Expr.evalRat (kktMapExpr i) kktCenter-kktCenter i| ≤ kktBoxRadius/100 :=
   (Bool.of_decide_true kktCenter_checked) i
 
 theorem kkt_inverse_bound (i j : Fin 14) :
     |(1-kktDiagonalSlopes*kktApproxInverse) i j| ≤ (1 : ℚ)/1000 :=
   (Bool.of_decide_true kktInverse_checked) i j
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

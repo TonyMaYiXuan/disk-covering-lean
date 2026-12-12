@@ -10,9 +10,10 @@ outside witnesses. Each witness lies in both original radius-r disks.
 The midpoint radius and its viewing cone are bounded together; they
 are never optimized independently. -/
 
-namespace DiskCovering.N23.Geometry.SharedOwnerLens
+namespace DiskCovering.N23.Lower.Geometry.SharedOwnerLens
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
 
-open SupportCapacity SupportCapacityGeometry VectorAngle
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Basic.VectorAngle
 noncomputable section
 
 def ratio (s t : ℝ) : ℝ := (1+lengthRoot (t-s))/(s+(t-s)/2)
@@ -170,4 +171,4 @@ theorem merged_tip_bound {O S H K W₀ W₁ : Point} {r s t : ℝ}
   rwa [hpi] at h
 
 end
-end DiskCovering.N23.Geometry.SharedOwnerLens
+end DiskCovering.N23.Lower.Geometry.SharedOwnerLens

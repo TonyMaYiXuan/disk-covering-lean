@@ -8,9 +8,10 @@ public import DiskCovering.N23.Lower.Geometry.TrianglePrice
 interval uses two sine tangents; the obtuse interval uses one concave chord.
 These estimates suffice for the B13 low-degree losses without enumerating
 star shapes or solving a constrained four-angle maximization. -/
-namespace DiskCovering.N23.StarPrice
+namespace DiskCovering.N23.Lower.Geometry.StarPrice
+open DiskCovering.Geometry.Basic (cross)
 
-open Set VectorAngle WheelTriangleGeometry TrianglePrice
+open Set DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.N23.Lower.Geometry.TrianglePrice
 open scoped BigOperators
 noncomputable section
 
@@ -27,10 +28,10 @@ def acuteCeiling (eta a : ℝ) : ℝ :=
 theorem acute_price {theta a eta : ℝ}
     (ht : theta∈Icc (0 : ℝ) (Real.pi/2)) (ha : a∈Icc (0 : ℝ) (Real.pi/2)) :
     F theta+eta*theta≤acuteCeiling eta a := by
-  have h1 := FiniteWheelArea.sin_le_tangent
+  have h1 := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     (show a∈Icc (0 : ℝ) Real.pi from ⟨ha.1,by linarith [ha.2,Real.pi_pos]⟩)
     (show theta∈Icc (0 : ℝ) Real.pi from ⟨ht.1,by linarith [ht.2,Real.pi_pos]⟩)
-  have h2 := FiniteWheelArea.sin_le_tangent
+  have h2 := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     (show 2*a∈Icc (0 : ℝ) Real.pi by constructor <;> linarith [ha.1,ha.2])
     (show 2*theta∈Icc (0 : ℝ) Real.pi by constructor <;> linarith [ht.1,ht.2])
   have hdiff : |theta-a|≤Real.pi/2 :=
@@ -98,15 +99,15 @@ theorem normalizedArea_le_F {a b c : ℝ} (h : angleDomain a b c) :
 theorem actual_face_price {a b c o : Point} {R r eta C : ℝ}
     (hR : 0≤R) (hr : 0≤r) (hRr : R≤r)
     (ha : sqDist a o=R^2) (hb : sqDist b o=R^2) (hc : sqDist c o=R^2)
-    (hne : cross (vsub b a) (vsub c a)≠0)
+    (hne : cross (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)≠0)
     (price : ∀ theta∈Icc (0 : ℝ) Real.pi, F theta+eta*theta≤C) :
-    triangleArea a b c+r^2*eta*angle (vsub b a) (vsub c a)≤r^2*C := by
+    triangleArea a b c+r^2*eta*angle (DiskCovering.Geometry.Basic.vsub b a) (DiskCovering.Geometry.Basic.vsub c a)≤r^2*C := by
   have ht : ∀ x y z : ℝ, angleDomain x y z → normalizedArea x y z+eta*x+0*y≤C := by
     intro x y z hd
     have hf := normalizedArea_le_F hd
     have hp := price x hd.1
     linarith
-  have h := TrianglePrice.actual_price hR hr hRr ha hb hc hne ht
+  have h := DiskCovering.N23.Lower.Geometry.TrianglePrice.actual_price hR hr hRr ha hb hc hne ht
   simpa only [zero_mul,add_zero,mul_assoc] using h
 
 /-- Each actual face is counted once. The angular sum is the genuine star
@@ -117,8 +118,8 @@ theorem actual_star {n : ℕ} (center : Point) (vertex witness : Fin n→Point)
     (hc : ∀ i,sqDist center (witness i)=(R i)^2)
     (hl : ∀ i,sqDist (vertex i) (witness i)=(R i)^2)
     (hh : ∀ i,sqDist (vertex (next i)) (witness i)=(R i)^2)
-    (hne : ∀ i,cross (vsub (vertex i) center) (vsub (vertex (next i)) center)≠0)
-    (hsum : (∑ i,angle (vsub (vertex i) center) (vsub (vertex (next i)) center))=2*Real.pi)
+    (hne : ∀ i,cross (DiskCovering.Geometry.Basic.vsub (vertex i) center) (DiskCovering.Geometry.Basic.vsub (vertex (next i)) center)≠0)
+    (hsum : (∑ i,angle (DiskCovering.Geometry.Basic.vsub (vertex i) center) (DiskCovering.Geometry.Basic.vsub (vertex (next i)) center))=2*Real.pi)
     (price : ∀ theta∈Icc (0 : ℝ) Real.pi,F theta+eta*theta≤C) :
     (∑ i,triangleArea center (vertex i) (vertex (next i)))≤
       r^2*((n : ℝ)*C-2*Real.pi*eta) := by
@@ -130,4 +131,4 @@ theorem actual_star {n : ℕ} (center : Point) (vertex witness : Fin n→Point)
   nlinarith
 
 end
-end DiskCovering.N23.StarPrice
+end DiskCovering.N23.Lower.Geometry.StarPrice

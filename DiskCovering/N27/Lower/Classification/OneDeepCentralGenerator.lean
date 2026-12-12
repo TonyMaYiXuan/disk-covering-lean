@@ -12,8 +12,8 @@ last label is the unique deep site in every star face.  The recursion
 chooses an entire triangulation on each neighbor gap and unions the full
 face sets.  It is a finite generator, not a certificate field asserting
 that some unspecified actual graph is classified. -/
-namespace DiskCovering.N27.Classification.OneDeepCentralGenerator
-open ShellArcData OneDeepCentralData
+namespace DiskCovering.N27.Lower.Classification.OneDeepCentralGenerator
+open DiskCovering.N27.Lower.Classification.ShellArcData DiskCovering.N27.Lower.Classification.OneDeepCentralData
 
 abbrev Label (n : ℕ) := Fin (n+1)
 abbrev Face (n : ℕ) := Finset (Label n)
@@ -22,14 +22,14 @@ abbrev Complex (n : ℕ) := Finset (Face n)
 def shellLabel {n : ℕ} (i : Fin n) : Label n := i.castAdd 1
 def deepLabel (n : ℕ) : Label n := Fin.natAdd n (0 : Fin 1)
 
-def polygonMap {n : ℕ} (a : Fin n) (i : OneDeepPolygon.Vertex) : Label n :=
+def polygonMap {n : ℕ} (a : Fin n) (i : DiskCovering.N27.Lower.Classification.OneDeepPolygon.Vertex) : Label n :=
   shellLabel (point a i.val)
 
-def polygonImage {n : ℕ} (a : Fin n) (T : Finset OneDeepPolygon.Triangle) : Complex n :=
+def polygonImage {n : ℕ} (a : Fin n) (T : Finset DiskCovering.N27.Lower.Classification.OneDeepPolygon.Triangle) : Complex n :=
   T.image (fun f => f.image (polygonMap a))
 
 def polygonChoices {n : ℕ} (hn : n≤12) (a b : Fin n) : Finset (Complex n) :=
-  (OneDeepPolygon.triangulations 12 0 (OneDeepArcCoordinates.height hn (endpoint a b))).image
+  (DiskCovering.N27.Lower.Classification.OneDeepPolygon.triangulations 12 0 (DiskCovering.N27.Lower.Classification.OneDeepArcCoordinates.height hn (endpoint a b))).image
     (polygonImage a)
 
 def star {n : ℕ} (N : Finset (Fin n)) : Complex n :=
@@ -123,13 +123,13 @@ theorem star_induced {n : ℕ} (N : Finset (Fin n)) :
       tauto
 
 def polygonChoicesList {n : ℕ} (hn : n ≤ 12) (a b : Fin n) : List (Complex n) :=
-  (OneDeepPolygon.triangulationsList 12 0 (OneDeepArcCoordinates.height hn (endpoint a b))).map
+  (DiskCovering.N27.Lower.Classification.OneDeepPolygon.triangulationsList 12 0 (DiskCovering.N27.Lower.Classification.OneDeepArcCoordinates.height hn (endpoint a b))).map
     (polygonImage a)
 
 theorem mem_polygonChoicesList {n : ℕ} (hn : n ≤ 12) (a b : Fin n) (T : Complex n) :
     T ∈ polygonChoicesList hn a b ↔ T ∈ polygonChoices hn a b := by
   simp only [polygonChoicesList, polygonChoices, List.mem_map, Finset.mem_image,
-    OneDeepPolygon.mem_triangulationsList]
+    DiskCovering.N27.Lower.Classification.OneDeepPolygon.mem_triangulationsList]
 
 def assembleList {n : ℕ} (hn : n ≤ 12) (N : Finset (Fin n)) :
     List (Fin n × Fin n) → List (Complex n)
@@ -161,7 +161,7 @@ theorem mem_choicesList {n : ℕ} (hn : n ≤ 12) (N : Finset (Fin n)) (T : Comp
   mem_assembleList hn N (gapsList N) T
 
 def allList {n : ℕ} (hn : n ≤ 12) (degree : ℕ) : List (Complex n) :=
-  ((FiniteSubsetCheck.subsetsOf (List.finRange n)).filter (fun N => decide (degree ≤ N.card))).flatMap
+  ((Combinatorics.FiniteSubsetCheck.subsetsOf (List.finRange n)).filter (fun N => decide (degree ≤ N.card))).flatMap
     (choicesList hn)
 
 theorem mem_allList {n : ℕ} (hn : n ≤ 12) (degree : ℕ) (T : Complex n) :
@@ -172,8 +172,8 @@ theorem mem_allList {n : ℕ} (hn : n ≤ 12) (degree : ℕ) (T : Complex n) :
   · rintro ⟨N, ⟨_, hd⟩, hT⟩
     exact ⟨N, hd, hT⟩
   · rintro ⟨N, hd, hT⟩
-    refine ⟨N, ⟨(FiniteSubsetCheck.mem_subsetsOf (List.finRange n) N).mpr ?_, hd⟩, hT⟩
+    refine ⟨N, ⟨(Combinatorics.FiniteSubsetCheck.mem_subsetsOf (List.finRange n) N).mpr ?_, hd⟩, hT⟩
     intro x _
     exact List.mem_toFinset.mpr (List.mem_finRange x)
 
-end DiskCovering.N27.Classification.OneDeepCentralGenerator
+end DiskCovering.N27.Lower.Classification.OneDeepCentralGenerator

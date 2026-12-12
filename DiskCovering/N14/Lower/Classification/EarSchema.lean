@@ -8,8 +8,8 @@ meta import DiskCovering.N14.Lower.Classification.ModelInput
 from the normalized 3,4,4 fan blocks. The checker only matches these small
 finite tables; real ear isolation and real mixed-word geometry supply the
 face witnesses consumed by its soundness interface. -/
-namespace DiskCovering.N14.Classification.EarSchema
-open ModelTransport ModelInput
+namespace DiskCovering.N14.Lower.Classification.EarSchema
+open DiskCovering.N14.Lower.Classification.ModelTransport DiskCovering.N14.Lower.Classification.ModelInput
 
 def guard (j : Fin 3) : ℕ := if j=0 then 0 else if j=1 then 3 else 7
 def next (j : Fin 3) : Fin 3 := ⟨(j.val+1)%3,by omega⟩
@@ -53,4 +53,4 @@ theorem allRowsCheck_true : allRowsCheck=true := by native_decide
 theorem row_check {row : EarRow} (hrow : row∈earRows) : check row.source row.ears=true :=
   List.all_eq_true.mp allRowsCheck_true row hrow
 
-end DiskCovering.N14.Classification.EarSchema
+end DiskCovering.N14.Lower.Classification.EarSchema

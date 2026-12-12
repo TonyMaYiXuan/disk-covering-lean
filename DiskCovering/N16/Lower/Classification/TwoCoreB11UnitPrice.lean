@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreNodes
 
 /-! Net turn prices for consecutive B11 supports sharing unit anchors. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length vsub)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles InnerProductGeometry
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles InnerProductGeometry
 
 noncomputable section
 
@@ -298,4 +299,4 @@ theorem TwoCoreSupportedCycle.B11_three_guard_price {ρ : ℝ} {s : TwoCoreInput
     exact hgap
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

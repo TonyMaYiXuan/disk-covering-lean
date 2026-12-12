@@ -4,9 +4,9 @@ public import DiskCovering.N24.Lower.Candidate.Bernstein.ResponseModel
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
 open scoped BigOperators
-open HarmonicTensorBounds HarmonicFourier
+open DiskCovering.Energy.Harmonic.HarmonicTensorBounds DiskCovering.Energy.Harmonic.HarmonicFourier
 noncomputable section
 
 def step : ℝ := 1/10^12
@@ -32,19 +32,19 @@ private theorem numeric_moments (p : Proposal) (ok : p.check=true) :
     (show mass (trueRow e-rows p e) ≤ 2*step by linarith [hd e])
   have eW (e : Rod) : |criticalWeight e-weights p e| ≤ step :=
     (model_weight p ok e).trans (by norm_num [step])
-  have hq e : mass (HarmonicTensorBounds.quadratic (rows p e)) ≤ 4 := by
+  have hq e : mass (DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic (rows p e)) ≤ 4 := by
     rw [mass_quadratic]
     nlinarith [mul_nonneg (mass_nonneg (rows p e)) (sub_nonneg.mpr (hb e)),hb e]
-  have hh e : mass (HarmonicTensorBounds.quartic (rows p e)) ≤ 16 := by
+  have hh e : mass (DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quartic (rows p e)) ≤ 16 := by
     rw [mass_quartic]
     have h := pow_le_pow_left₀ (mass_nonneg (rows p e)) (hb e) 4
     norm_num at h
     exact h
   have ew := fun e => (weight_positive e).le
-  have eq := weighted_error criticalWeight (weights p) (fun e => HarmonicTensorBounds.quadratic (trueRow e))
-    (fun e => HarmonicTensorBounds.quadratic (rows p e)) step (10*step) 4 ep ew weight_sum eW (fun e => (eD e).1) hq
-  have ek := weighted_error criticalWeight (weights p) (fun e => HarmonicTensorBounds.quartic (trueRow e))
-    (fun e => HarmonicTensorBounds.quartic (rows p e)) step (130*step) 16 ep ew weight_sum eW (fun e => (eD e).2) hh
+  have eq := weighted_error criticalWeight (weights p) (fun e => DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic (trueRow e))
+    (fun e => DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quadratic (rows p e)) step (10*step) 4 ep ew weight_sum eW (fun e => (eD e).1) hq
+  have ek := weighted_error criticalWeight (weights p) (fun e => DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quartic (trueRow e))
+    (fun e => DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quartic (rows p e)) step (130*step) 16 ep ew weight_sum eW (fun e => (eD e).2) hh
   have hw : mass (weights p) ≤ 2 := by
     have h0 : mass criticalWeight=1 := by simp [mass,abs_of_nonneg (ew _),weight_sum]
     have h1 : mass (weights p-criticalWeight) ≤ 90*step := by
@@ -59,7 +59,7 @@ private theorem numeric_moments (p : Proposal) (ok : p.check=true) :
   · norm_num [quarticMoment] at ek ⊢
     linarith
   · calc
-      _ ≤ ∑ e, |weights p e| * mass (HarmonicTensorBounds.quartic (rows p e)) := mass_weighted _ _
+      _ ≤ ∑ e, |weights p e| * mass (DiskCovering.Energy.Harmonic.HarmonicTensorBounds.quartic (rows p e)) := mass_weighted _ _
       _ ≤ ∑ e, |weights p e| * 16 :=
         Finset.sum_le_sum (fun e _ => mul_le_mul_of_nonneg_left (hh e) (abs_nonneg _))
       _ = mass (weights p)*16 := by rw [←Finset.sum_mul]; rfl
@@ -76,7 +76,7 @@ theorem coefficient_error (p : Proposal) (ok : p.check=true) :
   have ea : |α| ≤ 2 := by rw [abs_of_nonneg (div_nonneg (by norm_num) rr.le)]; exact (div_le_iff₀ rr).mpr (by linarith)
   have ed : |α-β| ≤ 40*step := by
     have eq : α-β=(1/10)*((p.target:ℝ)-radius^2)/(radius^2*(p.target:ℝ)) := by
-      dsimp [α,β]; field_simp [radius_pos.ne',tt.ne']
+      dsimp [α,β]; field_simp [DiskCovering.N24.Root.radius_pos.ne',tt.ne']
     rw [eq,abs_div,abs_mul,abs_of_pos (mul_pos rr tt)]
     have hsq : (1/400:ℝ) ≤ radius^2*(p.target:ℝ) := by
       nlinarith [mul_le_mul hr ht (by norm_num : (0:ℝ) ≤ 1/20) rr.le]
@@ -111,12 +111,12 @@ theorem coefficient_error (p : Proposal) (ok : p.check=true) :
   linarith [show 0 ≤ step by norm_num [step]]
 
 theorem actual_second_error (p : Proposal) (ok : p.check=true) (θ h : Anchor → ℝ) :
-    |CosinePolynomial.second rawFrequencyReal (trueCoefficients criticalWeight exactResponse radius) θ h -
-      CosinePolynomial.second rawFrequencyReal (modelCoefficients p) θ h| ≤
+    |DiskCovering.Energy.Analytic.CosinePolynomial.second rawFrequencyReal (trueCoefficients criticalWeight exactResponse radius) θ h -
+      DiskCovering.Energy.Analytic.CosinePolynomial.second rawFrequencyReal (modelCoefficients p) θ h| ≤
         (1/10000000)*∑ i, h i^2 := by
   have hz := raw_second_error (trueCoefficients criticalWeight exactResponse radius) (modelCoefficients p) θ h
   have hv : 0 ≤ ∑ i, h i^2 := Finset.sum_nonneg (fun i _ => sq_nonneg _)
   exact hz.trans (mul_le_mul_of_nonneg_right (by linarith [coefficient_error p ok,show 16*(5000*step) ≤ 1/10000000 by norm_num [step]]) hv)
 
 end
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

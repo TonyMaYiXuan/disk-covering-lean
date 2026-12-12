@@ -14,7 +14,7 @@ particular this file does not turn the written supported-cycle theorem into
 an axiom or treat a finite count check as a proof of that theorem.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 /-- Numerical consequences of the real responsibility/capacity budget.
 `k` counts distinct vertices on one actual supported circle; `K` counts
@@ -95,4 +95,4 @@ theorem exact_fifteen_and_distinct_guards {B I k K : ℕ}
   rcases small_core_counts hB hbudget hk3 hkI hKk h with
     ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;> norm_num
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

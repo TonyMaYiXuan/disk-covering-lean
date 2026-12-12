@@ -11,7 +11,7 @@ three-owner cap.  The capacity type of every actual support group is
 derived from its real multiplicity.  In particular K=6 has exactly one
 repeated owner, and K=7 has seven distinct actual edge owners. -/
 
-namespace DiskCovering.N21.Classification.OuterArcResources
+namespace DiskCovering.N21.Lower.Classification.OuterArcResources
 
 open scoped BigOperators
 noncomputable section
@@ -103,12 +103,13 @@ private theorem sum_cast {m n : ℕ} (h : m=n) (f : Fin m → ℝ) :
   rfl
 
 end
-end DiskCovering.N21.Classification.OuterArcResources
+end DiskCovering.N21.Lower.Classification.OuterArcResources
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle
+open Geometry.Basic (length)
 
 open scoped BigOperators
-open Capacity OuterArcResources
+open DiskCovering.N21.Lower.Classification.Capacity DiskCovering.N21.Lower.Classification.OuterArcResources
 noncomputable section
 variable {R : ℝ} {D : StrictVoronoiCover R} (C : D.ActualAngularCycle)
 
@@ -189,15 +190,15 @@ theorem usedOwnerCast_image {n : ℕ} (hK : C.K=n) :
 theorem cap_K6_impossible (hR : R≤(upperRadius : ℝ))
     (hB : D.B=13) (hk : C.cycle.length=7) (hK : C.K=6)
     (E : Finset (Fin D.B)) (hE : E.card=3)
-    (hcap : (∑ o∈E, D.arc o)≤(B13Outer.Data.C4 : ℝ))
+    (hcap : (∑ o∈E, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(B13Outer.Data.C4 : ℝ))
     (hinside : (E∩C.supportOwners).card≤2) : False := by
   classical
   let f := C.usedOwnerCast hK
-  let a : Fin 6 → ℝ := fun i => D.arc (f i)
-  let S := OuterArcResources.inside f E
+  let a : Fin 6 → ℝ := fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (f i)
+  let S := DiskCovering.N21.Lower.Classification.OuterArcResources.inside f E
   obtain ⟨r,hr⟩ := C.one_repeated_of_seven_six hk hK
   let r₆ : Fin 6 := Fin.cast hK r
-  have hkind (i : Fin 6) : C.groupKind (Fin.cast hK.symm i)=B13Outer.kind r₆ i := by
+  have hkind (i : Fin 6) : C.groupKind (Fin.cast hK.symm i)=DiskCovering.N21.Lower.Classification.B13Outer.kind r₆ i := by
     have he : Fin.cast hK.symm i=r ↔ i=r₆ := by
       constructor
       · intro hh
@@ -206,13 +207,13 @@ theorem cap_K6_impossible (hR : R≤(upperRadius : ℝ))
       · intro hh
         apply Fin.ext
         exact congrArg (fun x : Fin 6 => x.val) hh
-    simp only [groupKind,B13Outer.kind,hr,he,ite_not]
+    simp only [groupKind,DiskCovering.N21.Lower.Classification.B13Outer.kind,hr,he,ite_not]
   have hS : S.card≤2 := by
-    have h := OuterArcResources.inside_card f (C.usedOwnerCast_injective hK) E
+    have h := DiskCovering.N21.Lower.Classification.OuterArcResources.inside_card f (C.usedOwnerCast_injective hK) E
     rw [C.usedOwnerCast_image hK] at h
     change S.card=(E∩C.supportOwners).card at h
     omega
-  have ha (i : Fin 6) : capacityDomain (B13Outer.kind r₆ i) (a i) := by
+  have ha (i : Fin 6) : capacityDomain (DiskCovering.N21.Lower.Classification.B13Outer.kind r₆ i) (a i) := by
     have hh := C.group_capacity_domain hR (Fin.cast hK.symm i)
     rw [hkind i] at hh
     exact hh
@@ -222,47 +223,47 @@ theorem cap_K6_impossible (hR : R≤(upperRadius : ℝ))
     have hh := C.actual_used_arc_lower hR
     have hcount : D.B-C.K=7 := by omega
     rw [hcount] at hh
-    have he := OuterArcResources.sum_cast hK (fun i => D.arc (C.usedOwner i))
+    have he := DiskCovering.N21.Lower.Classification.OuterArcResources.sum_cast hK (fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i))
     change (∑ i, a i)=_ at he
     rw [he]
     norm_num only [Nat.reduceSub,Nat.cast_ofNat] at hh
     linarith
-  have hout := OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
-    D.arc (B13Outer.Data.A : ℝ) (B13Outer.Data.C4 : ℝ) E
-    (fun o => (D.arc_lt_cap hR o).le.trans hA) D.arc_sum hcap
+  have hout := DiskCovering.N21.Lower.Classification.OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) (B13Outer.Data.A : ℝ) (B13Outer.Data.C4 : ℝ) E
+    (fun o => (D.arc_lt_cap hR o).le.trans hA) (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D) hcap
   have hout' : 1-(B13Outer.Data.C4 : ℝ)-((4+S.card : ℕ) : ℝ)*
       (B13Outer.Data.A : ℝ)≤∑ i∈Finset.univ\S, a i := by
     have hBR : (D.B : ℝ)=13 := by exact_mod_cast hB
     have hER : (E.card : ℝ)=3 := by exact_mod_cast hE
     rw [hBR,hER] at hout
     convert hout using 1; dsimp [S,a]; push_cast; ring
-  have hcover : 1≤∑ i, capacity (B13Outer.kind r₆ i) (a i) := by
+  have hcover : 1≤∑ i, capacity (DiskCovering.N21.Lower.Classification.B13Outer.kind r₆ i) (a i) := by
     have hh := C.actual_ordinary_capacity hR
-    have he := OuterArcResources.sum_cast hK
-      (fun i => capacity (C.groupKind i) (D.arc (C.usedOwner i)))
+    have he := DiskCovering.N21.Lower.Classification.OuterArcResources.sum_cast hK
+      (fun i => capacity (C.groupKind i) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)))
     simp_rw [hkind] at he
     exact he.symm.le.trans' hh
-  exact B13Outer.exclude_K6_cap a r₆ S hS ha hwhole hout' hcover
+  exact DiskCovering.N21.Lower.Classification.B13Outer.exclude_K6_cap a r₆ S hS ha hwhole hout' hcover
 
 theorem cap_K7_no_support_impossible (hR : R≤(upperRadius : ℝ))
     (hB : D.B=13) (hk : C.cycle.length=7) (hK : C.K=7)
     (E : Finset (Fin D.B)) (hE : E.card=3)
-    (hcap : (∑ o∈E, D.arc o)≤(B13Outer.Data.C4 : ℝ))
+    (hcap : (∑ o∈E, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(B13Outer.Data.C4 : ℝ))
     (hinside : (E∩C.supportOwners).card=0) : False := by
   classical
   let f := C.usedOwnerCast hK
-  let a : Fin 7 → ℝ := fun i => D.arc (f i)
+  let a : Fin 7 → ℝ := fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (f i)
   have hall := C.all_unique_of_K_eq_length (hK.trans hk.symm)
   have hkind (i : Fin C.K) : C.groupKind i=.single := by simp only [groupKind,hall i,ite_eq_left]
-  have hS : OuterArcResources.inside f E=∅ := by
+  have hS : DiskCovering.N21.Lower.Classification.OuterArcResources.inside f E=∅ := by
     apply Finset.card_eq_zero.mp
-    rw [OuterArcResources.inside_card f (C.usedOwnerCast_injective hK),
+    rw [DiskCovering.N21.Lower.Classification.OuterArcResources.inside_card f (C.usedOwnerCast_injective hK),
       C.usedOwnerCast_image hK,hinside]
   have hA : (boundaryArcCap : ℝ)≤(B13Outer.Data.A : ℝ) := by
     norm_num [boundaryArcCap,B13Outer.Data.A]
-  have hout := OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
-    D.arc (B13Outer.Data.A : ℝ) (B13Outer.Data.C4 : ℝ) E
-    (fun o => (D.arc_lt_cap hR o).le.trans hA) D.arc_sum hcap
+  have hout := DiskCovering.N21.Lower.Classification.OuterArcResources.outside_resource f (C.usedOwnerCast_injective hK)
+    (Energy.Analytic.RadialStrictVoronoiCover.arc D) (B13Outer.Data.A : ℝ) (B13Outer.Data.C4 : ℝ) E
+    (fun o => (D.arc_lt_cap hR o).le.trans hA) (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D) hcap
   have hBR : (D.B : ℝ)=13 := by exact_mod_cast hB
   have hER : (E.card : ℝ)=3 := by exact_mod_cast hE
   rw [hBR,hER,hS] at hout
@@ -276,10 +277,10 @@ theorem cap_K7_no_support_impossible (hR : R≤(upperRadius : ℝ))
   have hcover : 1≤∑ i, capacity .single (a i) := by
     have hh := C.actual_ordinary_capacity hR
     simp_rw [hkind] at hh
-    have he := OuterArcResources.sum_cast hK
-      (fun i => capacity .single (D.arc (C.usedOwner i)))
+    have he := DiskCovering.N21.Lower.Classification.OuterArcResources.sum_cast hK
+      (fun i => capacity .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)))
     exact he.symm.le.trans' hh
-  exact B13Outer.exclude_K7_no_endpoint a ha hout' hcover
+  exact DiskCovering.N21.Lower.Classification.B13Outer.exclude_K7_no_endpoint a ha hout' hcover
 
 namespace CompleteWheel
 
@@ -287,26 +288,26 @@ theorem cap_K7_one_support_impossible (W : C.CompleteWheel)
     (hR : R≤(upperRadius : ℝ)) (hB : D.B=13)
     (hk : C.cycle.length=7) (hK : C.K=7)
     (E : Finset (Fin D.B)) (hE : E.card=3)
-    (hcap : (∑ o∈E, D.arc o)≤(B13EnvelopePoint.Data.C4 : ℝ))
+    (hcap : (∑ o∈E, (Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(B13EnvelopePoint.Data.C4 : ℝ))
     (hinside : (E∩C.supportOwners).card=1) : False := by
   classical
   let f : Fin C.cycle.length → Fin D.B := fun i => (C.support i).owner
   have hf := C.support_owner_injective_of_K_eq_length (hK.trans hk.symm)
   have himage : Finset.univ.image f=C.supportOwners := rfl
-  have hS : (OuterArcResources.inside f E).card=1 := by
-    rw [OuterArcResources.inside_card f hf,himage,hinside]
+  have hS : (DiskCovering.N21.Lower.Classification.OuterArcResources.inside f E).card=1 := by
+    rw [DiskCovering.N21.Lower.Classification.OuterArcResources.inside_card f hf,himage,hinside]
   obtain ⟨q,hq⟩ := Finset.card_eq_one.mp hS
   have hA : (boundaryArcCap : ℝ)≤(B13EnvelopePoint.Data.A : ℝ) := by
     norm_num [boundaryArcCap,B13EnvelopePoint.Data.A]
-  have hout := OuterArcResources.outside_resource f hf D.arc
+  have hout := DiskCovering.N21.Lower.Classification.OuterArcResources.outside_resource f hf (Energy.Analytic.RadialStrictVoronoiCover.arc D)
     (B13EnvelopePoint.Data.A : ℝ) (B13EnvelopePoint.Data.C4 : ℝ) E
-    (fun o => (D.arc_lt_cap hR o).le.trans hA) D.arc_sum hcap
+    (fun o => (D.arc_lt_cap hR o).le.trans hA) (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D) hcap
   have hkR : (C.cycle.length : ℝ)=7 := by exact_mod_cast hk
   have hBR : (D.B : ℝ)=13 := by exact_mod_cast hB
   have hER : (E.card : ℝ)=3 := by exact_mod_cast hE
   rw [hBR,hER,hkR,hq] at hout
   have harc : 1-(B13EnvelopePoint.Data.C4 : ℝ)-4*(B13EnvelopePoint.Data.A : ℝ)≤
-      ∑ i∈Finset.univ.erase q, D.arc (C.support i).owner := by
+      ∑ i∈Finset.univ.erase q, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner := by
     norm_num only [Finset.card_singleton,Nat.cast_ofNat,Finset.sdiff_singleton_eq_erase]
       at hout
     exact hout
@@ -314,4 +315,4 @@ theorem cap_K7_one_support_impossible (W : C.CompleteWheel)
 
 end CompleteWheel
 end
-end DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle

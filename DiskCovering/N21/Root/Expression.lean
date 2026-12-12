@@ -8,21 +8,11 @@ public import DiskCovering.Exact.Root.PolynomialExpr
 
 namespace DiskCovering.N21.Root
 
-export DiskCovering.PolynomialExpr (Expr)
+export Exact.Root.PolynomialExpr (Expr)
 
 namespace Expr
 
-export DiskCovering.PolynomialExpr.Expr (
-  const
-  var
-  add
-  neg
-  mul
-  eval
-  partialDerivative
-  sq
-  eval_cast
-)
+export Exact.Root.PolynomialExpr.Expr (const var add neg mul eval partialDerivative sq eval_cast)
 
 end Expr
 end DiskCovering.N21.Root

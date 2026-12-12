@@ -20,13 +20,14 @@ actual disk by 1 / length c.  The integral period is recovered from equality
 of the two actual polar representations via cos_eq_one_iff.
 -/
 
-namespace DiskCovering.DiskRayCone
-open PolarChordDistance RelativeBoundaryAngle UnitDiskVoronoi
+namespace DiskCovering.Geometry.CentralPatch.DiskRayCone
+open DiskCovering.Geometry.Basic (blend length sqNorm sqNorm_nonneg vsmul vsub)
+open Wheel.PolarChordDistance Wheel.RelativeBoundaryAngle DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
 def phase (c : Point) : ℝ :=
-  if hc : 0<length c then Classical.choose (FiniteSectorPacking.exists_phase hc) else 0
+  if hc : 0<length c then Classical.choose (FiniteComplex.FiniteSectorPacking.exists_phase hc) else 0
 
 def center (c : Point) : ℝ := phase c/(2*Real.pi)
 
@@ -36,12 +37,12 @@ def width (c : Point) (R : ℝ) : ℝ := aperture R (length c)
 theorem phase_mem (c : Point) : phase c∈Set.Ico (0:ℝ) (2*Real.pi) := by
   unfold phase
   split_ifs with hc
-  · exact (Classical.choose_spec (FiniteSectorPacking.exists_phase hc)).1
+  · exact (Classical.choose_spec (FiniteComplex.FiniteSectorPacking.exists_phase hc)).1
   · exact ⟨le_rfl,by positivity⟩
 
 theorem phase_rep (c : Point) (hc : 0<length c) :
     c=polarPoint (length c) (phase c) := by
-  simpa [phase,hc] using (Classical.choose_spec (FiniteSectorPacking.exists_phase hc)).2
+  simpa [phase,hc] using (Classical.choose_spec (FiniteComplex.FiniteSectorPacking.exists_phase hc)).2
 
 theorem center_mem (c : Point) : center c∈Set.Icc (0:ℝ) 1 := by
   have hp : 0<2*Real.pi := by positivity
@@ -80,8 +81,8 @@ theorem width_mono_radius {c : Point} {R S : ℝ}
   aperture_mono_radius hc hRS
 
 theorem periodicCap_mono {a w W t : ℝ}
-    (hw : w≤W) (h : FiniteCircularCaps.PeriodicCap a w t) :
-    FiniteCircularCaps.PeriodicCap a W t := by
+    (hw : w≤W) (h : FiniteComplex.FiniteCircularCaps.PeriodicCap a w t) :
+    FiniteComplex.FiniteCircularCaps.PeriodicCap a W t := by
   obtain ⟨k,hk⟩ := h
   exact ⟨k,hk.trans (by linarith)⟩
 
@@ -130,7 +131,7 @@ theorem periodicCap_of_phase {p : Point} {α φ scale t w : ℝ}
     (hpolar : p=polarPoint (length p) φ)
     (hray : p=vsmul scale (boundaryPoint t)) (hscale : 0<scale)
     (hwindow : |φ-α|≤Real.pi*w) :
-    FiniteCircularCaps.PeriodicCap (α/(2*Real.pi)) w t := by
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (α/(2*Real.pi)) w t := by
   have hlen : length p=scale := by rw [hray,length_positive_ray hscale]
   have hp : 0<length p := by rw [hlen]; exact hscale
   have hother : p=polarPoint (length p) (2*Real.pi*t) := by
@@ -168,8 +169,8 @@ theorem normalizeCenter_mem (a : ℝ) : normalizeCenter a∈Set.Icc (0:ℝ) 1 :=
   exact ⟨Int.fract_nonneg a, (Int.fract_lt_one a).le⟩
 
 theorem periodicCap_normalize_iff (a w t : ℝ) :
-    FiniteCircularCaps.PeriodicCap (normalizeCenter a) w t ↔
-      FiniteCircularCaps.PeriodicCap a w t := by
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (normalizeCenter a) w t ↔
+      FiniteComplex.FiniteCircularCaps.PeriodicCap a w t := by
   have hnorm : normalizeCenter a + (Int.floor a : ℝ) = a := by
     exact Int.fract_add_floor a
   constructor
@@ -192,7 +193,7 @@ theorem periodicCap_of_phase_normalized {p : Point} {α φ scale t w : ℝ}
     (hpolar : p=polarPoint (length p) φ)
     (hray : p=vsmul scale (boundaryPoint t)) (hscale : 0<scale)
     (hwindow : |φ-α|≤Real.pi*w) :
-    FiniteCircularCaps.PeriodicCap (normalizeCenter (α/(2*Real.pi))) w t :=
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (normalizeCenter (α/(2*Real.pi))) w t :=
   (periodicCap_normalize_iff _ _ _).mpr (periodicCap_of_phase hpolar hray hscale hwindow)
 
 /-- An actual positive ray point in the actual disk belongs to its exact
@@ -200,7 +201,7 @@ full-turn periodic cap, including tangency and radius-zero endpoints. -/
 theorem ray_mem_of_rep {c p : Point} {R scale t : ℝ}
     (hR : 0≤R) (hc : R<length c) (hscale : 0<scale)
     (hp : p=vsmul scale (boundaryPoint t)) (hd : sqDist p c≤R^2) :
-    FiniteCircularCaps.PeriodicCap (center c) (width c R) t := by
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (center c) (width c R) t := by
   have hL : 0<length c := hR.trans_lt hc
   have h2L : 0<2*length c := by positivity
   let q := vsmul (1/length c) p
@@ -233,7 +234,7 @@ theorem ray_mem_of_rep {c p : Point} {R scale t : ℝ}
 theorem ray_mem {c : Point} {R scale t : ℝ}
     (hR : 0≤R) (hc : R<length c) (hscale : 0<scale)
     (hd : sqDist (vsmul scale (boundaryPoint t)) c≤R^2) :
-    FiniteCircularCaps.PeriodicCap (center c) (width c R) t :=
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (center c) (width c R) t :=
   ray_mem_of_rep hR hc hscale rfl hd
 
 /-- Exact convexity of a closed Euclidean disk in squared-distance form. -/
@@ -257,14 +258,14 @@ theorem blend_ray_mem {p q c : Point} {a R scale t : ℝ}
     (hR : 0≤R) (hc : R<length c) (ha0 : 0≤a) (ha1 : a≤1) (hscale : 0<scale)
     (hrep : blend a p q=vsmul scale (boundaryPoint t))
     (hp : sqDist p c≤R^2) (hq : sqDist q c≤R^2) :
-    FiniteCircularCaps.PeriodicCap (center c) (width c R) t :=
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (center c) (width c R) t :=
   ray_mem_of_rep hR hc hscale hrep (blend_in_disk ha0 ha1 hp hq)
 
 /-- The footprint may be enlarged to any certified capacity width. -/
 theorem ray_mem_of_width_le {c : Point} {R scale t W : ℝ}
     (hR : 0≤R) (hc : R<length c) (hscale : 0<scale)
     (hd : sqDist (vsmul scale (boundaryPoint t)) c≤R^2)
-    (hw : width c R≤W) : FiniteCircularCaps.PeriodicCap (center c) W t :=
+    (hw : width c R≤W) : FiniteComplex.FiniteCircularCaps.PeriodicCap (center c) W t :=
   periodicCap_mono hw (ray_mem hR hc hscale hd)
 
 /-- A finite actual family of origin-avoiding disks meeting every positive
@@ -275,7 +276,7 @@ theorem one_le_sum_widths {ι : Type*} [Fintype ι]
     (hcover : ∀ t∈Set.Icc (0:ℝ) 1,∃ i,∃ scale : ℝ,0<scale ∧
       sqDist (vsmul scale (boundaryPoint t)) (c i)≤(R i)^2) :
     1≤∑ i,width (c i) (R i) := by
-  apply FiniteCircularCaps.one_le_sum_widths (fun i => center (c i))
+  apply FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun i => center (c i))
     (fun i => width (c i) (R i)) (fun i => center_mem (c i))
     (fun i => width_mem (hR i) (hc i))
   intro t ht
@@ -284,4 +285,4 @@ theorem one_le_sum_widths {ι : Type*} [Fintype ι]
 
 
 end
-end DiskCovering.DiskRayCone
+end DiskCovering.Geometry.CentralPatch.DiskRayCone

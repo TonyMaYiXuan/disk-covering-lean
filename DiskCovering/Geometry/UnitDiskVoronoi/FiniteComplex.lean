@@ -15,9 +15,10 @@ no boundary traversal, and no symmetry.  Their proofs factor the generic
 portion of the earlier finite-link implementation.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
-open DiskCovering.FiniteLinkEuler
+open FiniteComplex.FiniteLinkEuler
 
 noncomputable section
 
@@ -40,11 +41,11 @@ theorem sym2SiteSet_injective {m : ℕ} :
 theorem VoronoiFace.linkTriangle_vertices {m : ℕ} {centers : Fin m → Point}
     (f : VoronoiFace centers) : f.linkTriangle.vertices = f.val := by
   ext i
-  simp [linkTriangle, Triangle.vertices, f.mem_iff_labels]
+  simp [linkTriangle, FiniteComplex.FiniteLinkEuler.Triangle.vertices, f.mem_iff_labels]
 
 theorem VoronoiFace.linkTriangle_valid {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) : f.linkTriangle.Valid (actualLinkSkeleton centers) := by
   exact ⟨f.edge_is_voronoi_adjacent hnoThree 0 1 (by decide),
     f.edge_is_voronoi_adjacent hnoThree 1 2 (by decide),
@@ -57,7 +58,7 @@ theorem VoronoiFace.linkTriangle_edge {m : ℕ} {centers : Fin m → Point}
   have h01 : f.labels 0 ≠ f.labels 1 := f.labels.injective.ne (by decide)
   have h02 : f.labels 0 ≠ f.labels 2 := f.labels.injective.ne (by decide)
   have h12 : f.labels 1 ≠ f.labels 2 := f.labels.injective.ne (by decide)
-  simp only [linkTriangle, Triangle.edges, Finset.mem_insert, Finset.mem_singleton,
+  simp only [linkTriangle, FiniteComplex.FiniteLinkEuler.Triangle.edges, Finset.mem_insert, Finset.mem_singleton,
     Sym2.eq_iff, f.mem_iff_labels]
   aesop
 
@@ -66,7 +67,7 @@ same actual site pair supplied by the existing Voronoi theorem. -/
 theorem actualLink_faces_free {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -92,7 +93,7 @@ theorem actualLink_faces_free {m : ℕ} {centers : Fin m → Point}
 /-- Two different actual Voronoi faces cannot share two distinct edges. -/
 theorem actualLink_unique_face_of_two_edges {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f g : VoronoiFace centers) (e d : Sym2 (Fin m)) (hfg : f ≠ g) (hed : e ≠ d)
     (hfe : e ∈ f.linkTriangle.edges) (hge : e ∈ g.linkTriangle.edges)
     (hfd : d ∈ f.linkTriangle.edges) (hgd : d ∈ g.linkTriangle.edges) : False := by
@@ -120,7 +121,7 @@ theorem VoronoiFace.local_edge_card {m : ℕ} {centers : Fin m → Point}
     have h12 : f.labels 1 ≠ f.labels 2 := f.labels.injective.ne (by decide)
     rcases (f.mem_iff_labels v).mp hv with rfl | rfl | rfl
     all_goals right
-    all_goals simp [linkTriangle, Triangle.edges, Finset.filter_insert,
+    all_goals simp [linkTriangle, FiniteComplex.FiniteLinkEuler.Triangle.edges, Finset.filter_insert,
       Finset.filter_singleton, Sym2.mem_iff, 
       h01, h02, h12, Ne.symm h01, Ne.symm h02, Ne.symm h12]
   · left
@@ -197,4 +198,4 @@ theorem actualLink_face_card {m : ℕ} (centers : Fin m → Point) :
 
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

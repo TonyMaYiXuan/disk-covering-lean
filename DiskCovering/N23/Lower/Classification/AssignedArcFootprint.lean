@@ -17,9 +17,12 @@ gives the radial quadratic for the full sum of its original owner arcs.
 The owner set need not be consecutive. No omitted tip disk is moved or
 included in the shallow disk; its original assigned arc stays outside.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi FiniteCircularCaps
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -27,10 +30,10 @@ variable (D : StrictVoronoiCover)
 private theorem assigned_arc_midpoint_cap (o : Fin D.B) {t : ℝ}
     (ht : t∈Set.Icc (D.boundary.turns o.castSucc) (D.boundary.turns o.succ)) :
     PeriodicCap
-      (DiskRayCone.normalizeCenter
+      (DiskCovering.Geometry.CentralPatch.DiskRayCone.normalizeCenter
         ((D.boundary.turns o.castSucc+D.boundary.turns o.succ)/2))
-      (D.arc o) t := by
-  apply (DiskRayCone.periodicCap_normalize_iff _ _ _).mpr
+      ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) t := by
+  apply (DiskCovering.Geometry.CentralPatch.DiskRayCone.periodicCap_normalize_iff _ _ _).mpr
   refine ⟨0,?_⟩
   simp only [Int.cast_zero,sub_zero]
   change |t-(D.boundary.turns o.castSucc+D.boundary.turns o.succ)/2|≤
@@ -46,26 +49,26 @@ theorem assigned_arc_mass_le_cap_width (K : Finset (Fin D.B)) (c w : ℝ)
     (hc : c∈Set.Icc (0 : ℝ) 1) (hw : w∈Set.Icc (0 : ℝ) 1)
     (hK : ∀ o∈K,∀ t∈Set.Icc (D.boundary.turns o.castSucc) (D.boundary.turns o.succ),
       PeriodicCap c w t) :
-    (∑ o∈K,D.arc o)≤w := by
+    (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤w := by
   let remaining := (Finset.univ : Finset (Fin D.B))\K
   let J := Fin 1 ⊕ {o // o∈remaining}
   let center : J→ℝ := Sum.elim (fun _=>c)
-    (fun o=>DiskRayCone.normalizeCenter
+    (fun o=>DiskCovering.Geometry.CentralPatch.DiskRayCone.normalizeCenter
       ((D.boundary.turns o.val.castSucc+D.boundary.turns o.val.succ)/2))
-  let width : J→ℝ := Sum.elim (fun _=>w) (fun o=>D.arc o.val)
+  let width : J→ℝ := Sum.elim (fun _=>w) (fun o=>(Energy.Analytic.RadialStrictVoronoiCover.arc D) o.val)
   have hcenter (j : J) : center j∈Set.Icc (0 : ℝ) 1 := by
     cases j with
     | inl j => exact hc
-    | inr j => exact DiskRayCone.normalizeCenter_mem _
+    | inr j => exact DiskCovering.Geometry.CentralPatch.DiskRayCone.normalizeCenter_mem _
   have hwidth (j : J) : width j∈Set.Icc (0 : ℝ) 1 := by
     cases j with
     | inl j => exact hw
     | inr j =>
-      exact ⟨(D.arc_pos j.val).le,
+      exact ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) j.val).le,
         (D.arc_lt_gapCap j.val).le.trans (by norm_num [gapCap])⟩
   have hcover (t : ℝ) (_ht : t∈Set.Icc (0 : ℝ) 1) :
       ∃ j : J,PeriodicCap (center j) (width j) t := by
-    obtain ⟨z,hlo,hhi⟩ := Geometry.PeriodicCapShortArcFill.shifted_into_period
+    obtain ⟨z,hlo,hhi⟩ := DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill.shifted_into_period
       (D.boundary.turns 0) t
     have hlast : t+(z : ℝ)≤D.boundary.turns (Fin.last D.B) := by
       rw [D.boundary.period]
@@ -76,22 +79,22 @@ theorem assigned_arc_mass_le_cap_width (K : Finset (Fin D.B)) (c w : ℝ)
     by_cases ho : o∈K
     · refine ⟨Sum.inl 0,?_⟩
       change PeriodicCap c w t
-      exact (Geometry.PeriodicCapShortArcFill.add_int_iff c w t z).mp
+      exact (DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill.add_int_iff c w t z).mp
         (hK o ho _ hu)
     · refine ⟨Sum.inr ⟨o,Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,ho⟩⟩,?_⟩
       change PeriodicCap
-        (DiskRayCone.normalizeCenter
+        (DiskCovering.Geometry.CentralPatch.DiskRayCone.normalizeCenter
           ((D.boundary.turns o.castSucc+D.boundary.turns o.succ)/2))
-        (D.arc o) t
-      exact (Geometry.PeriodicCapShortArcFill.add_int_iff _ _ t z).mp
+        ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) t
+      exact (DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill.add_int_iff _ _ t z).mp
         (D.assigned_arc_midpoint_cap o hu)
-  have hh := FiniteCircularCaps.one_le_sum_widths center width hcenter hwidth hcover
-  have hsum : 1≤w+∑ o∈remaining,D.arc o := by
+  have hh := DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths center width hcenter hwidth hcover
+  have hsum : 1≤w+∑ o∈remaining,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
     simpa only [J,width,Fintype.sum_sum_type,Sum.elim_inl,Sum.elim_inr,
       Fin.sum_univ_one,Finset.sum_coe_sort] using hh
-  have hremaining : (∑ o∈remaining,D.arc o)=1-∑ o∈K,D.arc o := by
+  have hremaining : (∑ o∈remaining,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=1-∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
     dsimp only [remaining]
-    rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ K),D.arc_sum]
+    rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ K),(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
   linarith only [hsum,hremaining]
 
 /-- The complete assigned interval of each original fan owner lies
@@ -120,23 +123,23 @@ theorem fan_assigned_arc_shallow_rod (hq : D.outsideCentral.card=0)
 
 theorem fan_arc_mass_le_exact_footprint (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) :
-    (∑ o∈D.fanOwners hq i,D.arc o)≤CircleDiskCapacity.width 1 (3*D.rho)
+    (∑ o∈D.fanOwners hq i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (3*D.rho)
       (length (D.center (D.centralBoundary.vertex i))) := by
   have hp : 0<length (D.center (D.centralBoundary.vertex i)) := by
-    have hh := CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
+    have hh := DiskCovering.Geometry.CentralPatch.CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
     linarith [D.rho_quarter]
   apply D.assigned_arc_mass_le_cap_width (D.fanOwners hq i)
-    (DiskRayCone.center (D.center (D.centralBoundary.vertex i)))
-    (CircleDiskCapacity.width 1 (3*D.rho)
+    (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (D.center (D.centralBoundary.vertex i)))
+    (DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (3*D.rho)
       (length (D.center (D.centralBoundary.vertex i))))
-    (DiskRayCone.center_mem _) (CircleDiskCapacity.width_mem _ _ _)
+    (DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem _) (DiskCovering.Geometry.Circle.CircleDiskCapacity.width_mem _ _ _)
   intro o ho t ht
-  apply CircleDiskCapacity.disk_footprint (by norm_num) hp
+  apply DiskCovering.Geometry.Circle.CircleDiskCapacity.disk_footprint (by norm_num) hp
   simpa only [vsmul,one_mul] using D.fan_assigned_arc_shallow_rod hq i o ho ht
 
 theorem quadratic_of_width_bound {R d δ : ℝ}
     (hR0 : 0≤R) (hR1 : R<1) (hd : 0<d) (hδ : 0<δ)
-    (hwidth : δ≤CircleDiskCapacity.width 1 R d) :
+    (hwidth : δ≤DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 R d) :
     1+d^2-2*d*Real.cos (Real.pi*δ)≤R^2 := by
   let x := (d^2+1-R^2)/(2*d)
   have hRsq : R^2<1 := by
@@ -145,7 +148,7 @@ theorem quadratic_of_width_bound {R d δ : ℝ}
   have hx0 : 0<x := div_pos
     (by nlinarith only [hRsq,sq_nonneg d]) (by positivity)
   have hw : δ≤Real.arccos x/Real.pi := by
-    simpa only [CircleDiskCapacity.width,one_pow,mul_one] using hwidth
+    simpa only [DiskCovering.Geometry.Circle.CircleDiskCapacity.width,one_pow,mul_one] using hwidth
   have hx1 : x<1 := by
     by_contra hn
     have hzero := Real.arccos_eq_zero.mpr (le_of_not_gt hn)
@@ -169,14 +172,14 @@ theorem fan_arc_mass_shallow_quadratic (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) :
     1+(length (D.center (D.centralBoundary.vertex i)))^2-
       2*length (D.center (D.centralBoundary.vertex i))*
-        Real.cos (Real.pi*(∑ o∈D.fanOwners hq i,D.arc o))≤(3*D.rho)^2 := by
+        Real.cos (Real.pi*(∑ o∈D.fanOwners hq i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o))≤(3*D.rho)^2 := by
   have hp : 0<length (D.center (D.centralBoundary.vertex i)) := by
-    have hh := CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
+    have hh := DiskCovering.Geometry.CentralPatch.CentralBarrier.shell_far D.covering (Finset.mem_inter.mp (D.centralBoundary.vertex_mem i)).2
     linarith [D.rho_quarter]
-  have hδ : 0<(∑ o∈D.fanOwners hq i,D.arc o) := by
+  have hδ : 0<(∑ o∈D.fanOwners hq i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     apply Finset.sum_pos
     · intro o _
-      exact D.arc_pos o
+      exact (Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) o
     · exact ⟨_,Finset.mem_image.mpr ⟨0,Finset.mem_univ _,rfl⟩⟩
   exact quadratic_of_width_bound (mul_nonneg (by norm_num) D.radius_nonneg)
     (by linarith [D.rho_quarter]) hp hδ (D.fan_arc_mass_le_exact_footprint hq i)
@@ -185,7 +188,7 @@ theorem fan_arc_mass_shallow_quadratic_upper (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) :
     1+(length (D.center (D.centralBoundary.vertex i)))^2-
       2*length (D.center (D.centralBoundary.vertex i))*
-        Real.cos (Real.pi*(∑ o∈D.fanOwners hq i,D.arc o))≤(3*U)^2 := by
+        Real.cos (Real.pi*(∑ o∈D.fanOwners hq i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o))≤(3*U)^2 := by
   have hh := D.fan_arc_mass_shallow_quadratic hq i
   have hr : (3*D.rho)^2≤(3*U)^2 :=
     (sq_le_sq₀ (mul_nonneg (by norm_num) D.radius_nonneg)
@@ -194,4 +197,4 @@ theorem fan_arc_mass_shallow_quadratic_upper (hq : D.outsideCentral.card=0)
   exact hh.trans hr
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

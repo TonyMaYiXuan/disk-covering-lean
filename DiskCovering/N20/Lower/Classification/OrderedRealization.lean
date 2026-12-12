@@ -9,9 +9,9 @@ This is continuous geometric data. In particular it contains no accepted
 forest domain or force inequality; those are derived from these angles and
 the same realization by AngularDomain. -/
 
-namespace DiskCovering.N20.Classification
+namespace DiskCovering.N20.Lower.Classification
 
-open UnitDiskVoronoi LiteralTransport AngularGeometry Forest
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.LiteralTransport DiskCovering.N20.Lower.Classification.AngularGeometry Residual.Forest
 
 structure OrderedRealization {n F : ℕ} (G : Network 20 (n+1) F) (r : ℝ) where
   realization : Realization G r
@@ -31,4 +31,4 @@ theorem anchor_succ (i : Fin n) :
   simpa [fullAngle] using x.anchors i.succ
 
 end OrderedRealization
-end DiskCovering.N20.Classification
+end DiskCovering.N20.Lower.Classification

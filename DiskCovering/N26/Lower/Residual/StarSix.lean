@@ -5,14 +5,17 @@ public import DiskCovering.N26.Lower.Residual.StarSixData
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Six
+namespace DiskCovering.N26.Lower.Residual.Star.Six
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (length length_nonneg length_sq)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle ShellTurns Envelope
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.Envelope
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 private theorem limit_sum (r : Row) {z : Fin D.m} {m : Finset (Fin C.cycle.length)}
     (bind : m.image C.cycle.vertex=neighbors D.center z) (six : m.card=6)
@@ -119,4 +122,4 @@ theorem six_distinct_impossible (hm : D.m=26) (hb : D.B=17) {z : Fin D.m}
   nlinarith only [fund,sum,un,os,total,final]
 
 end
-end DiskCovering.N26.Residual.Star.Six
+end DiskCovering.N26.Lower.Residual.Star.Six

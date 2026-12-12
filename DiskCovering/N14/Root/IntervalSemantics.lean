@@ -7,11 +7,11 @@ public import DiskCovering.Exact.Interval.IntervalPolynomial
 @[expose] public section
 
 namespace DiskCovering.N14.Root.PolynomialSemantics
-open DiskCovering.Interval
+open Exact.Interval
 
 /-- An exact interval interpretation of the same division-free program. -/
 def Expr.enclose (box : Bounds) : Expr → Bounds
-  | .atom p => IntervalPolynomial.enclose (p.map pointBounds) box
+  | .atom p => Exact.Interval.IntervalPolynomial.enclose (p.map pointBounds) box
   | .const q => pointBounds q
   | .add a b => addBounds (a.enclose box) (b.enclose box)
   | .neg a => negBounds (a.enclose box)
@@ -24,14 +24,14 @@ private theorem pointList_sound (p : List ℚ) :
   | cons c cs ih => exact List.Forall₂.cons (pointBounds_contains c) ih
 
 private theorem evaluate_real_map (p : List ℚ) (x : ℝ) :
-    IntervalPolynomial.evaluate (p.map (fun c => (c : ℝ))) x = evaluate p x := by
-  simp [IntervalPolynomial.evaluate, evaluate]
+    Exact.Interval.IntervalPolynomial.evaluate (p.map (fun c => (c : ℝ))) x = evaluate p x := by
+  simp [Exact.Interval.IntervalPolynomial.evaluate, evaluate]
 
 theorem Expr.enclose_sound (e : Expr) {box : Bounds} {x : ℝ} (hx : Contains box x) :
     Contains (e.enclose box) (e.eval x) := by
   induction e with
   | atom p =>
-    have h := IntervalPolynomial.enclose_sound (pointList_sound p) hx
+    have h := Exact.Interval.IntervalPolynomial.enclose_sound (pointList_sound p) hx
     rw [evaluate_real_map] at h
     exact h
   | const q => exact pointBounds_contains q

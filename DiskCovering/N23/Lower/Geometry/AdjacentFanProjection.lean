@@ -9,9 +9,11 @@ public import DiskCovering.Geometry.Basic.EndpointMidpoint
 /-! The two original end anchors and the same central face witness give
 one coupled projection. All calculations keep the small radius U; no
 inverse-radius parameter or independent midpoint is introduced. -/
-namespace DiskCovering.N23.Geometry.AdjacentFanProjection
+namespace DiskCovering.N23.Lower.Geometry.AdjacentFanProjection
+open Root (U U_lt_quarter U_pos)
+open DiskCovering.Geometry.Basic (blend dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsmul vsub)
 
-open UnitDiskVoronoi SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 def halfChord (p q : Point) : Point := vsmul (1/2) (vsub q p)
@@ -59,11 +61,11 @@ theorem boundary_midpoint_length {lo hi : ℝ}
   have hc : 0 ≤ Real.cos (Real.pi*(hi-lo)) := Real.cos_nonneg_of_mem_Icc
     ⟨by nlinarith [Real.pi_pos,hspan.1],by nlinarith [Real.pi_pos,hspan.2]⟩
   have he : edgeMidpoint (boundaryPoint lo) (boundaryPoint hi) =
-      EndpointMidpoint.midpoint lo hi := by
-    apply Prod.ext <;> unfold edgeMidpoint EndpointMidpoint.midpoint blend <;> ring
-  rw [he,EndpointMidpoint.midpoint_polar]
+      DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint lo hi := by
+    apply Prod.ext <;> unfold edgeMidpoint DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint blend <;> ring
+  rw [he,DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint_polar]
   unfold length
-  rw [PolarChordDistance.sqNorm_polarPoint,Real.sqrt_sq_eq_abs,abs_of_nonneg hc]
+  rw [DiskCovering.Geometry.Wheel.PolarChordDistance.sqNorm_polarPoint,Real.sqrt_sq_eq_abs,abs_of_nonneg hc]
 
 theorem witness_midpoint {p : ℝ} {S₀ S₁ W : Point}
     (hp : p ∈ Set.Icc (0 : ℝ) (1/2))
@@ -165,4 +167,4 @@ theorem projection {lo hi p l : ℝ} {S₀ S₁ W : Point}
   nlinarith only [hscaled,hfour]
 
 end
-end DiskCovering.N23.Geometry.AdjacentFanProjection
+end DiskCovering.N23.Lower.Geometry.AdjacentFanProjection

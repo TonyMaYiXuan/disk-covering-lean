@@ -13,7 +13,7 @@ Bernstein sign certificates leave one tiny rational radial box, whose value
 is bounded by exact cosine checks.  No concavity premise, numerical maximum,
 or external scalar acceptance is assumed. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.RootedLines
+namespace DiskCovering.N20.Lower.Classification.NormalForms.RootedLines
 
 def alphaArg {K : Type*} [Field K] (U r : K) : K := (1+r^2-U^2)/(2*r)
 def deltaArg {K : Type*} [Field K] (U r : K) : K := (r^2-3*U^2)/(2*U*r)
@@ -115,8 +115,8 @@ def check (c : Certificate) : Bool := decide (
   (∀ i : Fin 5, 0 ≤ bernstein radiusUpperQ c.slope ((1-radiusUpperQ)^2) (c.lo^2) i) ∧
   (∀ i : Fin 5, bernstein radiusUpperQ c.slope (c.hi^2) (9*radiusUpperQ^2) i ≤ 0) ∧
   0 ≤ c.alphaUpper ∧ c.alphaUpper ≤ 1 ∧ 0 ≤ c.deltaUpper ∧ c.deltaUpper ≤ 1 ∧
-  (RationalTrig.cosTurnBounds (c.alphaUpper/2)).2 ≤ alphaArg radiusUpperQ c.hi ∧
-  (RationalTrig.cosTurnBounds (c.deltaUpper/2)).2 ≤ deltaArg radiusUpperQ c.lo ∧
+  (Exact.Interval.RationalTrig.cosTurnBounds (c.alphaUpper/2)).2 ≤ alphaArg radiusUpperQ c.hi ∧
+  (Exact.Interval.RationalTrig.cosTurnBounds (c.deltaUpper/2)).2 ≤ deltaArg radiusUpperQ c.lo ∧
   (c.slope+1)*c.alphaUpper+c.deltaUpper ≤ c.price)
 
 noncomputable section
@@ -331,9 +331,9 @@ theorem delta_antitone : AntitoneOn delta (Set.Icc (1-U) (3*U)) := by
   nlinarith [mul_nonneg parameter_facts.1.le hp]
 
 private theorem acos_upper (a : ℚ) (ha : 0 ≤ a ∧ a ≤ 1) (z : ℝ)
-    (hz : ((RationalTrig.cosTurnBounds (a/2)).2 : ℝ) ≤ z) :
+    (hz : ((Exact.Interval.RationalTrig.cosTurnBounds (a/2)).2 : ℝ) ≤ z) :
     Real.arccos z ≤ Real.pi*(a : ℝ) := by
-  have hcos := (RationalTrig.cosTurn_enclosed (a/2) ⟨by linarith,by linarith⟩).2
+  have hcos := (Exact.Interval.RationalTrig.cosTurn_enclosed (a/2) ⟨by linarith,by linarith⟩).2
   have he : 2*Real.pi*((a/2 : ℚ) : ℝ) = Real.pi*(a : ℝ) := by push_cast; ring
   rw [he] at hcos
   have h := Real.arccos_le_arccos (hcos.trans hz)
@@ -401,12 +401,12 @@ theorem check_sound (c : Certificate) (hc : check c = true) :
     exact (weightedDerivative_sign hQR ⟨by linarith [h.1],h.2⟩).2 (hPH ⟨h.1.le,h.2.le⟩)
   have hAlpha : alpha (c.hi : ℝ) ≤ Real.pi*c.alphaUpper := by
     apply acos_upper c.alphaUpper ⟨ha0,ha1⟩
-    have h : ((RationalTrig.cosTurnBounds (c.alphaUpper/2)).2 : ℝ) ≤
+    have h : ((Exact.Interval.RationalTrig.cosTurnBounds (c.alphaUpper/2)).2 : ℝ) ≤
         ((alphaArg radiusUpperQ c.hi : ℚ) : ℝ) := Rat.cast_le (K := ℝ).mpr hca
     simpa [alphaArg,U,radiusUpper] using h
   have hDelta : delta (c.lo : ℝ) ≤ Real.pi*c.deltaUpper := by
     apply acos_upper c.deltaUpper ⟨hd0,hd1⟩
-    have h : ((RationalTrig.cosTurnBounds (c.deltaUpper/2)).2 : ℝ) ≤
+    have h : ((Exact.Interval.RationalTrig.cosTurnBounds (c.deltaUpper/2)).2 : ℝ) ≤
         ((deltaArg radiusUpperQ c.lo : ℚ) : ℝ) := Rat.cast_le (K := ℝ).mpr hcd
     simpa [deltaArg,U,radiusUpper] using h
   have hcritical {r : ℝ} (hr : r ∈ Set.Icc (c.lo : ℝ) (c.hi : ℝ)) :
@@ -428,4 +428,4 @@ theorem check_sound (c : Certificate) (hc : check c = true) :
     · exact hcritical ⟨(lt_of_not_ge hl).le,(lt_of_not_ge hh).le⟩
 
 end
-end DiskCovering.N20.Classification.NormalForms.RootedLines
+end DiskCovering.N20.Lower.Classification.NormalForms.RootedLines

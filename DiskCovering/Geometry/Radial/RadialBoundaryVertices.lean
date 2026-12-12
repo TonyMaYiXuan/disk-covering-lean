@@ -19,10 +19,13 @@ This does not yet prove the cyclic ordering or angle sums required by
 FiniteWheelArea.WheelGeometry.  Those are separate remaining obligations.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.UnitDiskVoronoi (boundary_pair_tie_lies_on_nontrivial_shared_edge pairNormal shared_pair_cell_projection_extrema shared_pair_max_projection_has_boundary_or_third_owner shared_pair_min_projection_has_boundary_or_third_owner triple_voronoi_tie_is_trivalent_interior)
+open DiskCovering.Geometry.Basic (PerturbationCurve circumcenter cross dot sqNorm unitDisk_iff vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
 
 noncomputable section
 
@@ -154,7 +157,7 @@ theorem boundary_switch_has_unique_central_vertex
       le_antisymm (hqc.2 j) (hqj.2 central)⟩
   refine ⟨q, ⟨hqc, hqi, hqj⟩, ?_⟩
   intro x hx
-  exact PerturbationCurve.equidistant_center_unique harea
+  exact Basic.PerturbationCurve.equidistant_center_unique harea
     ⟨le_antisymm (hx.1.2 i) (hx.2.1.2 central),
       le_antisymm (hx.1.2 j) (hx.2.2.2 central)⟩ hqEquidistant
 
@@ -182,10 +185,10 @@ theorem central_vertex_eq_circumcenter
   have harea : cross (vsub (centers i) (centers central))
       (vsub (centers j) (centers central)) ≠ 0 :=
     h.no_three_collinear central i j hci hij hcj
-  exact PerturbationCurve.equidistant_center_unique harea
+  exact Basic.PerturbationCurve.equidistant_center_unique harea
     ⟨le_antisymm (hqc.2 i) (hqi.2 central),
       le_antisymm (hqc.2 j) (hqj.2 central)⟩
-    (PerturbationCurve.circum_equidistant _ _ _ harea)
+    (Basic.PerturbationCurve.circum_equidistant _ _ _ harea)
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices

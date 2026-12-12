@@ -6,22 +6,23 @@ public import DiskCovering.N12.Lower.Classification.RootCounts
 public import DiskCovering.N12.Lower.Classification.OrbitCertificates.Block000
 public import DiskCovering.N12.Lower.Classification.OrbitCertificates.Block001
 public import DiskCovering.N12.Lower.Classification.OrbitCertificates.Block003
-public import DiskCovering.N12.Lower.Metric.Catalog9_1.Inputs
-public import DiskCovering.N12.Lower.Metric.Catalog9_2.Inputs
-public import DiskCovering.N12.Lower.Metric.Catalog10_1.Inputs
+public import DiskCovering.N12.Lower.Energy.Inputs.Catalog9_1
+public import DiskCovering.N12.Lower.Energy.Inputs.Catalog9_2
+public import DiskCovering.N12.Lower.Energy.Inputs.Catalog10_1
 meta import DiskCovering.N12.Lower.Classification.ActionChecks
 meta import DiskCovering.N12.Lower.Classification.OrbitLegal
 meta import DiskCovering.N12.Lower.Classification.RootCounts
 meta import DiskCovering.N12.Lower.Classification.OrbitCertificates.Block000
 meta import DiskCovering.N12.Lower.Classification.OrbitCertificates.Block001
 meta import DiskCovering.N12.Lower.Classification.OrbitCertificates.Block003
-meta import DiskCovering.N12.Lower.Metric.Catalog9_1.Inputs
-meta import DiskCovering.N12.Lower.Metric.Catalog9_2.Inputs
-meta import DiskCovering.N12.Lower.Metric.Catalog10_1.Inputs
+meta import DiskCovering.N12.Lower.Energy.Inputs.Catalog9_1
+meta import DiskCovering.N12.Lower.Energy.Inputs.Catalog9_2
+meta import DiskCovering.N12.Lower.Energy.Inputs.Catalog10_1
 
 @[expose] public section
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Classification.OrbitCertificates (catalog10_1_count_matches catalog10_1_disjoint catalog10_1_legal catalog9_1_count_matches catalog9_1_disjoint catalog9_1_legal catalog9_2_count_matches catalog9_2_disjoint catalog9_2_legal)
+open DiskCovering.N12.Lower.Energy.Inputs.Metric DiskCovering.N12.Lower.Energy.Metric
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
@@ -1865,4 +1866,4 @@ theorem smallWitness9_2_disjoint : disjointOrbitCheck 9 2 smallWitness9_2 = true
 
 theorem smallWitness9_2_count : orbitTotal 9 2 smallWitness9_2 = rootedCount 9 2 := catalog9_2_count_matches
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

@@ -19,9 +19,10 @@ not merely a count of zero fans or of selected origin-star charges.
 Producing a zero fan from an arbitrary collision is a separate actual
 collar theorem, and is not silently assumed here.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U gapCap)
 
-open UnitDiskVoronoi VoronoiAnnulusLink SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -108,7 +109,7 @@ theorem b15_single_zero_arc_resource (hB : D.B=15)
     (hr : D.centralAngularCycle.repeatedOwners.card=1)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=0) :
     1-9*(gapCap : ℝ)≤
-      ∑ j∈D.zeroFanCollapsedRim i,D.arc (D.supportOwner j) := by
+      ∑ j∈D.zeroFanCollapsedRim i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner j) := by
   have hq := (D.fifteen_owner_central_counts hB).2.2
   have hinj := D.zeroFanCollapsedRim_support_injOn hq hr i hi
   let I := D.zeroFanCollapsedRim i
@@ -119,7 +120,7 @@ theorem b15_single_zero_arc_resource (hB : D.B=15)
   simp only [hB,hK] at h
   norm_num only [Finset.card_empty,Finset.sum_empty,Nat.cast_ofNat,
     Nat.cast_zero,sub_zero] at h
-  have hsum : (∑ o∈K,D.arc o)=∑ j∈I,D.arc (D.supportOwner j) := by
+  have hsum : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=∑ j∈I,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner j) := by
     dsimp only [K]
     rw [Finset.sum_image]
     exact fun _ hj _ hk he=>hinj hj hk he
@@ -134,10 +135,10 @@ theorem zeroFanCollapsedRim_envelope_demand
     (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=0) :
     1≤(∑ j∈D.zeroFanCollapsedRim i,
-      pricedEnvelope .E U 0 (D.arc (D.supportOwner j)))+1/15 := by
+      pricedEnvelope .E U 0 ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner j)))+1/15 := by
   let I := D.zeroFanCollapsedRim i
   let F : Fin D.centralBoundary.size→ℝ :=
-    fun j=>pricedEnvelope .E U 0 (D.arc (D.supportOwner j))
+    fun j=>pricedEnvelope .E U 0 ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner j))
   have hiI : i∈I := Finset.mem_erase.mpr
     ⟨(D.previous_ne_self i).symm,Finset.mem_univ _⟩
   have htotal := Finset.sum_erase_add
@@ -151,7 +152,7 @@ theorem zeroFanCollapsedRim_envelope_demand
   have hrest := Finset.sum_le_sum (s:=I.erase i)
     (fun j _=>D.centralRimTurn_le_normal j)
   have hpair := (D.zero_fan_rim_pair_bound hq i hi).trans
-    (Geometry.RepeatedOwnerNormalComparison.zero_repeated_le_normal
+    (DiskCovering.N23.Lower.Geometry.RepeatedOwnerNormalComparison.zero_repeated_le_normal
       (D.physical_arc (D.supportOwner i)))
   change (∑ j∈I,F j)+1/15≥1
   change (∑ j∈I.erase i,D.centralRimTurn j)≤∑ j∈I.erase i,F j at hrest
@@ -163,11 +164,11 @@ theorem b15_one_repeat_zero_fan_impossible (hB : D.B=15)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=0) : False := by
   have hq := (D.fifteen_owner_central_counts hB).2.2
   have hd := D.zeroFanCollapsedRim_envelope_demand hq i hi
-  have hp := Geometry.SixOwnerOneRepeatPrice.finset_strict
+  have hp := DiskCovering.N23.Lower.Geometry.SixOwnerOneRepeatPrice.finset_strict
     (D.zeroFanCollapsedRim i) (D.b15_zeroFanCollapsedRim_card hB i)
-    (fun j=>D.arc (D.supportOwner j)) (fun j _=>D.physical_arc (D.supportOwner j))
+    (fun j=>(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner j)) (fun j _=>D.physical_arc (D.supportOwner j))
     (D.b15_single_zero_arc_resource hB hr i hi)
   exact (not_lt_of_ge hd) hp
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

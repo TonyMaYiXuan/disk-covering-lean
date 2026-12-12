@@ -15,11 +15,11 @@ boundary then identifies this pair with one actual shell edge. The mixed
 face is exactly that edge's original outside face, not an auxiliary face
 with the same short rods.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
-open CentralBarrier TwoLayerBoundaryCount CentralPatchIncidence
-open VoronoiFaceOrientation
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
@@ -78,7 +78,7 @@ theorem boundaryFace_injective : Function.Injective (boundaryFace C) := by
     intro v
     simpa only [Sym2.mem_iff,Finset.mem_insert,Finset.mem_singleton] using
       (Finset.ext_iff.mp hp v)
-  apply FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three
   rcases Sym2.eq_iff.mp he with ⟨h₀,h₁⟩|⟨h₀,h₁⟩
   · exact Sym2.eq_iff.mpr (Or.inl ⟨C.actualBoundary.vertex.injective h₀,
       C.actualBoundary.vertex.injective h₁⟩)
@@ -90,8 +90,8 @@ theorem mixed_pair_is_rim (ha : C.outsideBlock.card=0)
     (f : C.Face) {a b o : Fin C.siteCount} (hab : a≠b)
     (haf : a∈f.val) (hbf : b∈f.val) (hof : o∈f.val)
     (hao : a∉C.owners) (hbo : b∉C.owners) (ho : o∈C.owners) :
-    (a,b)∈CentralPatchBoundary.rim C.centers C.block ∨
-      (b,a)∈CentralPatchBoundary.rim C.centers C.block := by
+    (a,b)∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block ∨
+      (b,a)∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block := by
   have haB := nonowner_mem_block C ha hao
   have hbB := nonowner_mem_block C ha hbo
   have hadj := C.face_adjacency f haf hbf hab
@@ -128,7 +128,7 @@ theorem face_eq_outside (i : Fin C.actualBoundary.size)
   let b := D.vertex (finRotate D.size i)
   let g := D.insideFace i
   let h := D.outsideFace i
-  have hab : a≠b := CentralPatchBoundary.Data.consecutive_ne C.prepared.normalizedCover D i
+  have hab : a≠b := DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data.consecutive_ne C.prepared.normalizedCover D i
   obtain ⟨_, _, hag, hbg, _⟩ := directed_edge_owners C.prepared.normalizedCover g (D.inside_edge i)
   have hah : a∈h.val := by dsimp [h,a]; rw [D.outside_vertices]; simp
   have hbh : b∈h.val := by dsimp [h,b]; rw [D.outside_vertices]; simp
@@ -172,4 +172,4 @@ theorem two_nonowners_are_boundary (ha : C.outsideBlock.card=0)
   · exact face_eq_outside C i f ho hof hbf haf
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

@@ -11,13 +11,15 @@ public import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
+open Geometry.Basic (length length_nonneg length_sq length_vsub_swap sqNorm vsub)
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators RealInnerProductSpace
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -139,13 +141,13 @@ theorem pointComplex_ne_zero {p : Point} (hp : p ≠ (0, 0)) : pointComplex p �
   · simpa [pointComplex] using congrArg Complex.im h
 
 theorem smallCycle_radius_le (k : ℕ) (s : SmallCycleInput k) : s.ρ ≤ 5/16 := by
-  have h := DiskCovering.N16.exactRoot.radius_lt_force_upper
+  have h := Root.exactRoot.radius_lt_force_upper
   have hf : (30821980189863 : ℝ)/10^14 < 5/16 := by norm_num
   exact le_of_lt (s.radius_lt.trans (h.trans hf))
 
 theorem smallCycle_radius_le_sharp (k : ℕ) (s : SmallCycleInput k) :
     s.ρ ≤ 37/120 := by
-  have h := DiskCovering.N16.exactRoot.radius_lt_force_upper
+  have h := Root.exactRoot.radius_lt_force_upper
   have hf : (30821980189863 : ℝ)/10^14 < 37/120 := by norm_num
   exact le_of_lt (s.radius_lt.trans (h.trans hf))
 
@@ -534,4 +536,4 @@ theorem threeCycleGoal (s : SmallCycleInput 3) :
   exact lt_of_le_of_lt (Finset.abs_sum_le_sum_abs _ _) hbound
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

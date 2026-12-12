@@ -19,12 +19,12 @@ sine/cosine enclosures.  The rational upper-triangular matrices are witnesses;
 the Lean checker verifies all their interval congruences and strict dominance.
 -/
 
-namespace DiskCovering.N21.Candidate.Hessian
+namespace DiskCovering.N21.Lower.Candidate.Hessian
 
 open scoped BigOperators
-open DiskCovering.Interval IntervalMatrixPositive GramDomination
+open Exact.Interval Energy.Graph.IntervalMatrixPositive Energy.Graph.GramDomination
 
-abbrev pairs := HessianData.pairs
+abbrev pairs := DiskCovering.N21.Lower.Candidate.HessianData.pairs
 
 def gapSet (e : Fin 78) : Finset (Fin 13) :=
   let p := pairs e
@@ -35,7 +35,7 @@ def gapSet (e : Fin 78) : Finset (Fin 13) :=
 def separation (e : Fin 78) : ℕ := (gapSet e).card
 
 def spanQ (v : Fin 156) (e : Fin 78) : ℚ :=
-  ∑ i ∈ gapSet e, AngleDomain.pointQ v i
+  ∑ i ∈ gapSet e, DiskCovering.N21.Lower.Candidate.AngleDomain.pointQ v i
 
 noncomputable def span (x : Fin 13 → ℝ) (e : Fin 78) : ℝ := ∑ i ∈ gapSet e, x i
 
@@ -44,12 +44,12 @@ def vector (e : Fin 78) (i : Fin 12) : ℚ :=
   (if (pairs e).2.val = i.val + 1 then 1 else 0)
 
 noncomputable def lower (k : ℕ) (x : ℝ) : ℝ :=
-  if k ≤ 2 then Real.cos x else if k = 3 then CosineEnvelope.clippedCos x
-  else CosineEnvelope.tangent (2 * Real.pi * k / 13) x
+  if k ≤ 2 then Real.cos x else if k = 3 then DiskCovering.N21.Lower.Candidate.CosineEnvelope.clippedCos x
+  else DiskCovering.N21.Lower.Candidate.CosineEnvelope.tangent (2 * Real.pi * k / 13) x
 
 noncomputable def matrix (x : Fin 13 → ℝ) (i j : Fin 12) : ℝ :=
   ∑ e : Fin 78,
-    (2 * Response.conductance (pairs e).1 (pairs e).2 *
+    (2 * DiskCovering.N21.Lower.Candidate.Response.conductance (pairs e).1 (pairs e).2 *
       lower (separation e) (2 * Real.pi * span x e)) *
       (vector e i : ℝ) * (vector e j : ℝ)
 
@@ -66,17 +66,17 @@ theorem piBox_contains : Contains piBox Real.pi := by
     linarith
 
 def cosBox (u : ℚ) : Bounds :=
-  ⟨(RationalTrig.cosTurnBounds u).1, (RationalTrig.cosTurnBounds u).2⟩
+  ⟨(Exact.Interval.RationalTrig.cosTurnBounds u).1, (Exact.Interval.RationalTrig.cosTurnBounds u).2⟩
 def sinBox (u : ℚ) : Bounds :=
-  ⟨(RationalTrig.sinTurnBounds u).1, (RationalTrig.sinTurnBounds u).2⟩
+  ⟨(Exact.Interval.RationalTrig.sinTurnBounds u).1, (Exact.Interval.RationalTrig.sinTurnBounds u).2⟩
 
 theorem cosBox_contains (u : ℚ) (hu : 0 ≤ u ∧ u ≤ 1) :
     Contains (cosBox u) (Real.cos (2 * Real.pi * (u : ℝ))) :=
-  RationalTrig.cosTurn_enclosed u hu
+  Exact.Interval.RationalTrig.cosTurn_enclosed u hu
 
 theorem sinBox_contains (u : ℚ) (hu : 0 ≤ u ∧ u ≤ 1) :
     Contains (sinBox u) (Real.sin (2 * Real.pi * (u : ℝ))) :=
-  RationalTrig.sinTurn_enclosed u hu
+  Exact.Interval.RationalTrig.sinTurn_enclosed u hu
 
 def lowerBox (k : ℕ) (u : ℚ) : Bounds :=
   if k ≤ 2 then cosBox u else if k = 3 then
@@ -98,7 +98,7 @@ theorem lowerBox_contains (k : ℕ) (hk : 1 ≤ k ∧ k ≤ 6)
         have hx : 2 * Real.pi * (u : ℝ) ≤ Real.pi / 2 := by
           nlinarith [mul_le_mul_of_nonneg_left huR (by positivity : 0 ≤ 2*Real.pi)]
         simp only [lowerBox, lower, ite_eq_right hk2, ite_eq_left hk3, ite_eq_left hu4,
-          CosineEnvelope.clippedCos, ite_eq_left hx]
+          DiskCovering.N21.Lower.Candidate.CosineEnvelope.clippedCos, ite_eq_left hx]
         exact cosBox_contains u hu
       · have huQ : (1/4 : ℚ) < u := lt_of_not_ge hu4
         have huR : ((1/4 : ℚ) : ℝ) < (u : ℝ) := by exact_mod_cast huQ
@@ -107,7 +107,7 @@ theorem lowerBox_contains (k : ℕ) (hk : 1 ≤ k ∧ k ≤ 6)
           have h := mul_lt_mul_of_pos_left huR (by positivity : 0 < 2*Real.pi)
           nlinarith
         simp only [lowerBox, lower, ite_eq_right hk2, ite_eq_left hk3, ite_eq_right hu4,
-          CosineEnvelope.clippedCos, ite_eq_right hx]
+          DiskCovering.N21.Lower.Candidate.CosineEnvelope.clippedCos, ite_eq_right hx]
         have he : Real.pi * ((1/2 - 2*u : ℚ) : ℝ) =
             Real.pi / 2 - 2 * Real.pi * (u : ℝ) := by push_cast; ring
         rw [← he]
@@ -133,11 +133,11 @@ theorem lowerBox_contains (k : ℕ) (hk : 1 ≤ k ∧ k ≤ 6)
           push_cast
           ring
         simp only [lower, ite_eq_right hk2, ite_eq_right hk3, hangle,
-          CosineEnvelope.tangent, hdiff]
+          DiskCovering.N21.Lower.Candidate.CosineEnvelope.tangent, hdiff]
 
 def coefficientBox (v : Fin 156) (e : Fin 78) : Bounds :=
-  Response.outward (mulBounds
-    (scaleBounds (Response.result (Data.anchorNode (pairs e).1) (Data.anchorNode (pairs e).2)) 2)
+  DiskCovering.N21.Lower.Candidate.Response.outward (mulBounds
+    (scaleBounds (DiskCovering.N21.Lower.Candidate.Response.result (DiskCovering.N21.Lower.Candidate.Data.anchorNode (pairs e).1) (DiskCovering.N21.Lower.Candidate.Data.anchorNode (pairs e).2)) 2)
     (lowerBox (separation e) (spanQ v e)))
 
 def coefficientData (v : Fin 156) : Array Bounds := Array.ofFn (coefficientBox v)
@@ -170,8 +170,8 @@ def dataCheck : Bool := decide (
 
 def vertexCheck (v : Fin 156) : Bool :=
   let a := matrixBoxData v
-  triangularCheck (HessianData.transform v) &&
-    dominanceCheckArray (HessianData.transform v)
+  triangularCheck (DiskCovering.N21.Lower.Candidate.HessianData.transform v) &&
+    dominanceCheckArray (DiskCovering.N21.Lower.Candidate.HessianData.transform v)
       (matrixRead ⟨0, 0⟩ a : Fin 12 → Fin 12 → Bounds)
 
 private def allVerticesCheck {n : ℕ} (check : Fin n → Bool) : Bool :=
@@ -187,8 +187,8 @@ private theorem allVerticesCheck_sound {n : ℕ} (check : Fin n → Bool)
 
 theorem vertexCheck_eq (v : Fin 156) :
     vertexCheck v =
-      (triangularCheck (HessianData.transform v) &&
-        dominanceCheck (congruenceBounds (HessianData.transform v) (matrixBox v))) := by
+      (triangularCheck (DiskCovering.N21.Lower.Candidate.HessianData.transform v) &&
+        dominanceCheck (congruenceBounds (DiskCovering.N21.Lower.Candidate.HessianData.transform v) (matrixBox v))) := by
   simp only [vertexCheck, dominanceCheckArray_eq, matrixBox]
 
 theorem actual_dataCheck : dataCheck = true := by native_decide
@@ -221,31 +221,31 @@ theorem pair_distinct (e : Fin 78) : (pairs e).1 ≠ (pairs e).2 :=
   ne_of_lt (pair_lt e)
 
 theorem spanQ_cast (v : Fin 156) (e : Fin 78) :
-    (spanQ v e : ℝ) = span (AngleDomain.point v) e := by
-  simp [spanQ, span, Rat.cast_sum, AngleDomain.cast_pointQ]
+    (spanQ v e : ℝ) = span (DiskCovering.N21.Lower.Candidate.AngleDomain.point v) e := by
+  simp [spanQ, span, Rat.cast_sum, DiskCovering.N21.Lower.Candidate.AngleDomain.cast_pointQ]
 
 theorem matrixBox_contains (v : Fin 156) (i j : Fin 12) :
-    Contains (matrixBox v i j) (matrix (AngleDomain.point v) i j) := by
+    Contains (matrixBox v i j) (matrix (DiskCovering.N21.Lower.Candidate.AngleDomain.point v) i j) := by
   rw [matrixBox_eq]
   unfold matrix
   apply sumBounds_contains
   intro e
-  have hc := Response.result_contains (Data.anchorNode (pairs e).1) (Data.anchorNode (pairs e).2)
+  have hc := DiskCovering.N21.Lower.Candidate.Response.result_contains (DiskCovering.N21.Lower.Candidate.Data.anchorNode (pairs e).1) (DiskCovering.N21.Lower.Candidate.Data.anchorNode (pairs e).2)
   have hd := of_decide_eq_true actual_dataCheck
   have ht := lowerBox_contains (separation e) (separation_bounds e) (spanQ v e) (hd.2 v e)
   rw [spanQ_cast] at ht
-  have hw := Response.outward_contains (mulBounds_contains (scaleBounds_contains hc 2) ht)
+  have hw := DiskCovering.N21.Lower.Candidate.Response.outward_contains (mulBounds_contains (scaleBounds_contains hc 2) ht)
   have hb := scaleBounds_contains (scaleBounds_contains hw (vector e i)) (vector e j)
-  simpa [coefficientBox, Response.conductance,
+  simpa [coefficientBox, DiskCovering.N21.Lower.Candidate.Response.conductance,
     mul_comm (2 : ℝ)] using hb
 
 /-- Every one of the 156 actual matrices is strictly positive on all nonzero
 12-dimensional angle variations. -/
 theorem vertex_positive (v : Fin 156) (u : Fin 12 → ℝ) (hu : u ≠ 0) :
-    0 < quad (matrix (AngleDomain.point v)) u := by
+    0 < quad (matrix (DiskCovering.N21.Lower.Candidate.AngleDomain.point v)) u := by
   have hv := allVerticesCheck_sound vertexCheck actual_positiveCheck v
   rw [vertexCheck_eq, Bool.and_eq_true] at hv
-  exact congruence_positive (HessianData.transform v) (matrixBox v) hv.1 hv.2
-    (matrix (AngleDomain.point v)) (matrixBox_contains v) u hu
+  exact congruence_positive (DiskCovering.N21.Lower.Candidate.HessianData.transform v) (matrixBox v) hv.1 hv.2
+    (matrix (DiskCovering.N21.Lower.Candidate.AngleDomain.point v)) (matrixBox_contains v) u hu
 
-end DiskCovering.N21.Candidate.Hessian
+end DiskCovering.N21.Lower.Candidate.Hessian

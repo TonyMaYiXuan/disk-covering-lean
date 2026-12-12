@@ -10,17 +10,19 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteIncidenceCycle
 The opposite endpoints are original site labels, and the two faces at
 each spoke are the two original Voronoi faces. No cyclic ear pattern is
 supplied as an input. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.EarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.EarStar
+open Root (U)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation VoronoiStarBudget FiniteBoundaryIntegral
-open SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 
 variable (D : StrictVoronoiCover)
 
-abbrev Spoke := VoronoiInteriorLink.Neighbor D.center D.centralRoot.val
+abbrev Spoke := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor D.center D.centralRoot.val
 abbrev Port := Face D × Fin 2
 
 def endpoint (f : Face D) (j : Fin 2) : Spoke D :=
@@ -52,7 +54,7 @@ theorem endpoint_incident (f : Face D) (j : Fin 2) :
     endpoint D f j ∈ spokeIncidence D f :=
   Finset.mem_image.mpr ⟨j,Finset.mem_univ _,rfl⟩
 
-def spokeSystem : FiniteTwoIncidence.System (Face D) (Spoke D) where
+def spokeSystem : DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence.System (Face D) (Spoke D) where
   incident := spokeIncidence D
   face_two := by
     intro f
@@ -67,7 +69,7 @@ def spokeSystem : FiniteTwoIncidence.System (Face D) (Spoke D) where
         left_inv := by intro f; rfl
         right_inv := by intro f; rfl }
     have hc := Fintype.card_congr eqv
-    have hh := VoronoiInteriorLink.interior_pair_faces_card D.normalizedCover
+    have hh := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.interior_pair_faces_card D.normalizedCover
       (mem_interiorSites.mp D.centralRoot.property) e.property
     have hc' : (Finset.univ.filter fun f : Face D => e ∈ spokeIncidence D f).card =
         (Finset.univ.filter fun f : D.Face => D.centralRoot.val ∈ f.val ∧ e.val ∈ f.val).card := by
@@ -86,9 +88,9 @@ def spokeSystem : FiniteTwoIncidence.System (Face D) (Spoke D) where
     exact hfg (Subtype.ext (Subtype.ext (hf.trans hg.symm)))
 
 theorem spokeSystem_transpose : (spokeSystem D).transpose.graph =
-    VoronoiInteriorLink.activeLink D.center D.centralRoot.val := by
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink D.center D.centralRoot.val := by
   ext e d
-  rw [FiniteTwoIncidence.System.transpose_adj,VoronoiInteriorLink.activeLink_adj_iff]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence.System.transpose_adj,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_adj_iff]
   constructor
   · rintro ⟨hne,f,hef,hdf⟩
     exact ⟨hne,f.val,f.property,(mem_spokeIncidence D f e).mp hef,
@@ -100,12 +102,12 @@ theorem spokeSystem_transpose : (spokeSystem D).transpose.graph =
 theorem spokeSystem_connected : (spokeSystem D).graph.Connected := by
   have hc : (spokeSystem D).transpose.graph.Connected := by
     rw [spokeSystem_transpose]
-    exact VoronoiInteriorLink.activeLink_connected D.normalizedCover
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_connected D.normalizedCover
       (mem_interiorSites.mp D.centralRoot.property)
   have ht := (spokeSystem D).transpose.transpose_connected hc
   have he : (spokeSystem D).transpose.transpose.graph = (spokeSystem D).graph := by
     ext f g
-    simp only [FiniteTwoIncidence.System.graph,FiniteTwoIncidence.System.transpose,
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence.System.graph,DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence.System.transpose,
       Finset.mem_filter,Finset.mem_univ,true_and]
   exact he ▸ ht
 
@@ -192,20 +194,20 @@ theorem normal_portEdge (hz : D.centralDeep.card = 1)
       rw [hp,← normalIndex_face D f hf]
       exact (normal_spokes D hn).2
     have hfwd : ¬ forward D f j := fun h =>
-      CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val hr h
+      DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val hr h
     have hi : endpointIndex D hz f j = finRotate D.centralBoundary.size (normalIndex D f hf) :=
       D.centralBoundary.vertex.injective ((endpointIndex_eq D hz f j).trans hp)
     simp only [portEdge,ite_eq_right hfwd,hi,Equiv.symm_apply_apply]
 
 def portArc (hz : D.centralDeep.card = 1) (p : Port D) : ℝ :=
-  D.arc (D.supportOwner (portEdge D hz p.1 p.2))
+  (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D hz p.1 p.2))
 
 theorem portArc_mem (hz : D.centralDeep.card = 1) (p : Port D) :
     portArc D hz p ∈ physicalDomain U := D.physical_arc _
 
 theorem normal_portArc (hz : D.centralDeep.card = 1) (f : Face D)
     (hf : normal D f) (j : Fin 2) :
-    portArc D hz (f,j) = D.arc (D.supportOwner (normalIndex D f hf)) := by
+    portArc D hz (f,j) = (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (normalIndex D f hf)) := by
   unfold portArc
   rw [normal_portEdge D hz f hf j]
 
@@ -218,7 +220,7 @@ def pairedArc (hz : D.centralDeep.card = 1) (p : Port D) : ℝ :=
 
 theorem pairedArc_mem (hz : D.centralDeep.card = 1) (p : Port D) :
     pairedArc D hz p ∈ physicalDomain U :=
-  Geometry.EarMixedPriceCertificate.max_physical (portArc_mem D hz p)
+  DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical (portArc_mem D hz p)
     (portArc_mem D hz (mate D p))
 
 theorem paired_radius (hz : D.centralDeep.card = 1) (p : Port D) :
@@ -238,20 +240,20 @@ theorem paired_patch_capacity (hz : D.centralDeep.card = 1) (f : Face D) :
     have hh := D.face_edge_length f.val (other_mem f 0) (other_mem f 1)
     change length (vsub _ _) ≤ _
     linarith [D.rho_lt]
-  exact viewShare_le_J (Geometry.EarCurvature.closed_radial (pairedArc_mem D hz (f,0))).2.2.1
-    (Geometry.EarCurvature.closed_radial (pairedArc_mem D hz (f,1))).2.2.1 hl
+  exact viewShare_le_J (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial (pairedArc_mem D hz (f,0))).2.2.1
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial (pairedArc_mem D hz (f,1))).2.2.1 hl
     (paired_radius D hz (f,0)) (paired_radius D hz (f,1))
 
 theorem forward_other (f : Face D) : forward D f 1 ↔ ¬ forward D f 0 := by
   constructor
   · intro h₁ h₀
-    have hr := (VoronoiOrientedStarPath.following_edges
+    have hr := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
       (positiveTriangle_valid D.normalizedCover f.val) h₀
       (by simpa only [positiveTriangle_vertices] using other_mem f 1)
       (other_ne f 1) (other_distinct f).symm).2
-    exact CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val hr h₁
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val hr h₁
   · intro h₀
-    exact (VoronoiOrientedStarPath.following_edges
+    exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
       (positiveTriangle_valid D.normalizedCover f.val) (reverse_of_not_forward D f 0 h₀)
       (by simpa only [positiveTriangle_vertices] using other_mem f 1)
       (other_distinct f).symm (other_ne f 1)).1
@@ -290,17 +292,17 @@ theorem portSign_ne (p : Port D) : portSign D p ≠ 0 := by
   split_ifs <;> norm_num
 
 theorem mixed_nonempty (hn : Nonempty (NormalFace D)) (hp : Nonempty (PatchFace D)) :
-    (Geometry.EarPortPrice.mixed (mate D) (normal D)).Nonempty := by
+    (DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed (mate D) (normal D)).Nonempty := by
   obtain ⟨f⟩ := hn
   obtain ⟨g⟩ := hp
   by_contra hempty
-  have he : Geometry.EarPortPrice.mixed (mate D) (normal D) = ∅ :=
+  have he : DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed (mate D) (normal D) = ∅ :=
     Finset.not_nonempty_iff_eq_empty.mp hempty
   have closed {a b : Face D} (hab : (spokeSystem D).graph.Adj a b)
       (ha : normal D a) : normal D b := by
     obtain ⟨j,hj⟩ := (spokeSystem_adj D a b).mp hab
     by_contra hb
-    have hmem : (a,j) ∈ Geometry.EarPortPrice.mixed (mate D) (normal D) := by
+    have hmem : (a,j) ∈ DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed (mate D) (normal D) := by
       apply Finset.mem_filter.mpr
       exact ⟨Finset.mem_univ _,ha,by simpa only [hj] using hb⟩
     rw [he] at hmem
@@ -315,9 +317,9 @@ theorem mixed_nonempty (hn : Nonempty (NormalFace D)) (hp : Nonempty (PatchFace 
   exact g.property (walk_closed w f.property)
 
 theorem mixed_count_two (hn : Nonempty (NormalFace D)) (hp : Nonempty (PatchFace D)) :
-    2 ≤ (Geometry.EarPortPrice.mixed (mate D) (normal D)).card :=
-  Geometry.EarPortPrice.two_le_mixed (mate D) (mate_involutive D) (normal D)
+    2 ≤ (DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed (mate D) (normal D)).card :=
+  DiskCovering.N23.Lower.Geometry.EarPortPrice.two_le_mixed (mate D) (mate_involutive D) (normal D)
     (portSign D) (portSign_face D) (portSign_flip D) (portSign_ne D) (mixed_nonempty D hn hp)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.EarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.EarStar

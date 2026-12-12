@@ -6,17 +6,20 @@ meta import DiskCovering.N24.Lower.B16.PathExclusion
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PathExclusion
-open Kernels.RodWindows UnitDiskVoronoi Exact.IntegerDifferenceClosure
+namespace DiskCovering.N24.Lower.B16.PathExclusion
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length_le_of_sq_le sqNorm vsub)
+open DiskCovering.N24.Lower.Exact.Kernels.RodWindows DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Exact.Root.IntegerDifferenceClosure
 noncomputable section
 
-private theorem cap_check : RationalTrig.checkSinTurn ((9861/125000)/2) (245301652/1000000000) 1 = true := by native_decide
+private theorem cap_check : DiskCovering.Exact.Interval.RationalTrig.checkSinTurn ((9861/125000)/2) (245301652/1000000000) 1 = true := by native_decide
 
 theorem original_gap_cap {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
-    (hu : D.rho ≤ comparisonRadius) (i : Fin D.B) : D.arc i ≤ (9861/125000:ℝ) := by
+    (hu : D.rho ≤ comparisonRadius) (i : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) i ≤ (9861/125000:ℝ) := by
   apply le_of_lt
-  apply D.arc_lt_of_radius_lt_sin (by norm_num) _ i
-  have h := lt_of_le_of_lt hu (RadialStrictVoronoiCover.radius_lt_sin_of_check cap_check
+  apply (Energy.Analytic.RadialStrictVoronoiCover.arc_lt_of_radius_lt_sin D) (by norm_num) _ i
+  have h := lt_of_le_of_lt hu (Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check cap_check
     (by norm_num [comparisonQ] : comparisonQ < 245301652/1000000000))
   simpa only [Rat.cast_div,Rat.cast_ofNat] using h
 
@@ -41,17 +44,17 @@ theorem switch_order {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb 
 
 theorem adjacent_switch_arc {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hb : D.B=16) (i j : I) (h : (i.val+1)%16=j.val) :
-    switchTurn D hb j-switchTurn D hb i+(if j.val=0 then 1 else 0)=D.arc (port D hb j) := by
+    switchTurn D hb j-switchTurn D hb i+(if j.val=0 then 1 else 0)=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (port D hb j) := by
   have p := D.boundary.period
   change D.boundary.turns (Fin.last D.B)=D.boundary.turns 0+1 at p
   by_cases hj : j.val=0
   · have hi : i.val=15 := by omega
     have ie : (port D hb i).succ=Fin.last D.B := Fin.ext (by change i.val+1=D.B; omega)
     have je : (port D hb j).castSucc=0 := Fin.ext hj
-    simp only [hj,ite_true,switchTurn,RadialStrictVoronoiCover.arc,ie,je,p]
+    simp only [hj,ite_true,switchTurn,Energy.Analytic.RadialStrictVoronoiCover.arc,ie,je,p]
     ring
   · have ij : (port D hb i).succ=(port D hb j).castSucc := Fin.ext (by change i.val+1=j.val; omega)
-    simp [hj,switchTurn,RadialStrictVoronoiCover.arc,ij]
+    simp [hj,switchTurn,Energy.Analytic.RadialStrictVoronoiCover.arc,ij]
 
 theorem switch_base {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb : D.B=16)
     (hu : D.rho≤comparisonRadius) : Bounds (fun i => (unit:ℝ)*switchTurn D hb i) base := by
@@ -59,7 +62,7 @@ theorem switch_base {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb :
   have p := D.boundary.period
   change D.boundary.turns (Fin.last D.B)=D.boundary.turns 0+1 at p
   intro i j
-  rw [Kernels.RodWindows.read, base, matrixOfFn_get]
+  rw [DiskCovering.N24.Lower.Exact.Kernels.RodWindows.read, base, matrixOfFn_get]
   by_cases e : i=j
   · simp [e]
   simp only [e,ite_false]
@@ -71,7 +74,7 @@ theorem switch_base {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb :
   simp only [f,ite_false]
   by_cases g : (j.val+1)%16=i.val
   · have eq := adjacent_switch_arc D hb j i g
-    have lo := D.arc_pos (port D hb i)
+    have lo := (Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) (port D hb i)
     simp only [g,ite_true]
     by_cases w : i.val=0 <;> simp [w,unit] at eq ⊢ <;> linarith
   simp only [g,ite_false]
@@ -84,7 +87,7 @@ theorem switch_base {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb :
 /-- Every accepted empty-window terminal contradicts its original cover as soon as
 the listed label incidences are read on that cover. -/
 theorem refutes_original {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb : D.B=16)
-    (hu : D.rho≤comparisonRadius) (r : Row) (hr : r.check=true) (z : B16.StressPacket.V → Point)
+    (hu : D.rho≤comparisonRadius) (r : Row) (hr : r.check=true) (z : DiskCovering.N24.Lower.B16.StressPacket.V → Point)
     (hpin : ∀ i, z (pin i)=D.boundary.switch (port D hb i))
     (hrod : ∀ e∈r.rods, sqDist (z e.1) (z e.2)≤D.rho^2) : False := by
   apply r.sound hr (switchTurn D hb) z (switch_order D hb) (switch_base D hb hu) hpin
@@ -94,4 +97,4 @@ theorem refutes_original {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) 
   exact (length_le_of_sq_le D.radius_nonneg sq).trans hu
 
 end
-end DiskCovering.N24.B16.PathExclusion
+end DiskCovering.N24.Lower.B16.PathExclusion

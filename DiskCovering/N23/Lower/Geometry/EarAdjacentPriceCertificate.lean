@@ -9,36 +9,37 @@ public import DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate
 patch faces.  The two patches share their middle endpoint and each keeps its
 own single chord phase.  Only the seven coefficients of one supporting plane
 are rounded; this is not a subdivision of the configuration space. -/
-namespace DiskCovering.N23.Geometry.EarAdjacentPriceCertificate
-open SupportCapacity DiskCovering.Interval EarJointEnvelope
+namespace DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate
+open Root (U gapCap)
+open Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 open scoped BigOperators
 
 structure Certificate where
-  normal : EarPriceCertificate.Certificate
-  common : EarJointPriceCertificate.Certificate
+  normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  common : DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.Certificate
   theta : ℚ
   price : ℚ
   intercept : ℚ
   deriving DecidableEq, Repr
 
-def valueE (d : EarPriceCertificate.Certificate) : ℚ :=
-  d.value-d.eta*d.phase+(EarPriceCertificate.phaseError d).hi
+def valueE (d : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ :=
+  d.value-d.eta*d.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError d).hi
 
 def coefficients (d : Certificate) : Fin 7 → ℚ := ![
-  (EarPriceCertificate.negativeSlope d.normal).lo,
-  (EarPriceCertificate.negativeSlope d.common.left).lo+d.theta*(EarJointPriceCertificate.negativeLeft d.common).lo,
-  (EarPriceCertificate.negativeSlope d.common.left).lo+d.theta*(EarJointPriceCertificate.negativeLeft d.common).lo,
-  (1-d.theta)*(EarJointPriceCertificate.negativeLeft d.common).lo,
-  (1-d.theta)*(EarJointPriceCertificate.negativeLeft d.common).lo,
-  (EarJointPriceCertificate.negativeRight d.common).lo,
-  (EarJointPriceCertificate.negativeRight d.common).lo]
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.normal).lo,
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).lo+d.theta*(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo,
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).lo+d.theta*(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo,
+  (1-d.theta)*(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo,
+  (1-d.theta)*(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo,
+  (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.common).lo,
+  (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.common).lo]
 
 def constantTerm (d : Certificate) : ℚ :=
-  valueE d.normal+2*valueE d.common.left+2*EarJointPriceCertificate.upperValue d.common+
-  (EarPriceCertificate.negativeSlope d.normal).hi*d.normal.anchor+
-  2*((EarPriceCertificate.negativeSlope d.common.left).hi+
-    (EarJointPriceCertificate.negativeLeft d.common).hi)*d.common.left.anchor+
-  2*(EarJointPriceCertificate.negativeRight d.common).hi*d.common.right.anchor
+  valueE d.normal+2*valueE d.common.left+2*DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.upperValue d.common+
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.normal).hi*d.normal.anchor+
+  2*((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).hi+
+    (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).hi)*d.common.left.anchor+
+  2*(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.common).hi*d.common.right.anchor
 
 def roundingLoss (d : Certificate) : ℚ :=
   ∑ i : Fin 7, max 0 (d.price-coefficients d i)*gapCap
@@ -46,18 +47,18 @@ def roundingLoss (d : Certificate) : ℚ :=
 def Facts (d : Certificate) : Prop :=
   d.normal.kind=.E ∧ d.common.left.kind=.E ∧ d.normal.eta=d.common.left.eta ∧
   0≤d.theta ∧ d.theta≤1 ∧ 0≤d.price ∧
-  0≤(EarJointPriceCertificate.negativeLeft d.common).lo ∧
-  0≤(EarJointPriceCertificate.negativeRight d.common).lo ∧
+  0≤(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo ∧
+  0≤(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.common).lo ∧
   constantTerm d+roundingLoss d≤d.intercept ∧
   d.intercept-d.price*(1-7*gapCap)+2*d.normal.eta<1
 
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts; infer_instance
 
 def check (d : Certificate) : Bool :=
-  EarPriceCertificate.check d.normal && EarJointPriceCertificate.check d.common && decide (Facts d)
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.normal && DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.common && decide (Facts d)
 
 theorem check_facts {d : Certificate} (h : check d = true) :
-    EarPriceCertificate.check d.normal = true ∧ EarJointPriceCertificate.check d.common = true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.normal = true ∧ DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check d.common = true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1,h.1.2,of_decide_eq_true h.2⟩
@@ -81,20 +82,20 @@ theorem supporting_plane {d : Certificate} (h : check d = true) {a : Fin 7 → �
     (ha : ∀ i, a i ∈ physicalDomain U) :
     capacity d.normal.eta a ≤ (constantTerm d : ℝ)-∑ i : Fin 7,(coefficients d i : ℝ)*a i := by
   obtain ⟨hn,hc,hkn,hkx,hη,hθ₀,hθ₁,hq,hK,hL,_⟩ := check_facts h
-  have hx := (EarJointPriceCertificate.check_facts hc).1
-  have ht := EarPriceCertificate.linear_envelope hn (ha 0)
-  have h₁ := EarPriceCertificate.linear_envelope hx (ha 1)
-  have h₂ := EarPriceCertificate.linear_envelope hx (ha 2)
-  have hp := EarJointPriceCertificate.linear_joint hc
-    (EarMixedPriceCertificate.max_physical (ha 2) (ha 3))
-    (EarMixedPriceCertificate.max_physical (ha 5) (ha 6))
-  have hq' := EarJointPriceCertificate.linear_joint hc
-    (EarMixedPriceCertificate.max_physical (ha 1) (ha 4))
-    (EarMixedPriceCertificate.max_physical (ha 5) (ha 6))
+  have hx := (DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.check_facts hc).1
+  have ht := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hn (ha 0)
+  have h₁ := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hx (ha 1)
+  have h₂ := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hx (ha 2)
+  have hp := DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.linear_joint hc
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical (ha 2) (ha 3))
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical (ha 5) (ha 6))
+  have hq' := DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.linear_joint hc
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical (ha 1) (ha 4))
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical (ha 5) (ha 6))
   have hθ₀R : (0 : ℝ)≤d.theta := by exact_mod_cast hθ₀
   have hθ₁R : (d.theta : ℝ)≤1 := by exact_mod_cast hθ₁
-  have hKR : (0 : ℝ)≤(EarJointPriceCertificate.negativeLeft d.common).lo := by exact_mod_cast hK
-  have hLR : (0 : ℝ)≤(EarJointPriceCertificate.negativeRight d.common).lo := by exact_mod_cast hL
+  have hKR : (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo := by exact_mod_cast hK
+  have hLR : (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeRight d.common).lo := by exact_mod_cast hL
   have hm₁ := mul_le_mul_of_nonneg_left (max_combo (x := a 2) (y := a 3) hθ₀R hθ₁R) hKR
   have hm₂ := mul_le_mul_of_nonneg_left (max_combo (x := a 1) (y := a 4) hθ₀R hθ₁R) hKR
   have hm₃ := mul_le_mul_of_nonneg_left (le_max_left (a 5) (a 6)) hLR
@@ -108,21 +109,21 @@ theorem supporting_plane {d : Certificate} (h : check d = true) {a : Fin 7 → �
   simp only [Fin.reduceSucc,add_zero] at *
   rw [← hη]
   have hid₁ :
-      2*(↑(EarPriceCertificate.negativeSlope d.common.left).hi+
-          ↑(EarJointPriceCertificate.negativeLeft d.common).hi)*(d.common.left.anchor : ℝ) =
-      2*(↑(EarPriceCertificate.negativeSlope d.common.left).hi*(d.common.left.anchor : ℝ))+
-        2*(↑(EarJointPriceCertificate.negativeLeft d.common).hi*(d.common.left.anchor : ℝ)) := by ring
+      2*(↑(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).hi+
+          ↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).hi)*(d.common.left.anchor : ℝ) =
+      2*(↑(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).hi*(d.common.left.anchor : ℝ))+
+        2*(↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).hi*(d.common.left.anchor : ℝ)) := by ring
   have hid₂ :
-      (↑(EarPriceCertificate.negativeSlope d.common.left).lo+
-          ↑d.theta*↑(EarJointPriceCertificate.negativeLeft d.common).lo)*a 1+
-      ((↑(EarPriceCertificate.negativeSlope d.common.left).lo+
-          ↑d.theta*↑(EarJointPriceCertificate.negativeLeft d.common).lo)*a 2+
-        ((1-↑d.theta)*↑(EarJointPriceCertificate.negativeLeft d.common).lo*a 3+
-          (1-↑d.theta)*↑(EarJointPriceCertificate.negativeLeft d.common).lo*a 4)) =
-      ↑(EarPriceCertificate.negativeSlope d.common.left).lo*a 1+
-      ↑(EarPriceCertificate.negativeSlope d.common.left).lo*a 2+
-      ↑(EarJointPriceCertificate.negativeLeft d.common).lo*(↑d.theta*a 2+(1-↑d.theta)*a 3)+
-      ↑(EarJointPriceCertificate.negativeLeft d.common).lo*(↑d.theta*a 1+(1-↑d.theta)*a 4) := by ring
+      (↑(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).lo+
+          ↑d.theta*↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo)*a 1+
+      ((↑(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).lo+
+          ↑d.theta*↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo)*a 2+
+        ((1-↑d.theta)*↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo*a 3+
+          (1-↑d.theta)*↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo*a 4)) =
+      ↑(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).lo*a 1+
+      ↑(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope d.common.left).lo*a 2+
+      ↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo*(↑d.theta*a 2+(1-↑d.theta)*a 3)+
+      ↑(DiskCovering.N23.Lower.Geometry.EarJointPriceCertificate.negativeLeft d.common).lo*(↑d.theta*a 1+(1-↑d.theta)*a 4) := by ring
   linarith only [ht,h₁,h₂,hp,hq',hm₁,hm₂,hm₃,hm₄,hid₁,hid₂]
 
 theorem sound {d : Certificate} (h : check d = true)
@@ -158,7 +159,7 @@ theorem budget_strict {d : Certificate} (h : check d = true)
   obtain ⟨hn,hc,hkn,hkx,hη,hθ₀,hθ₁,hq,hK,hL,hfinal,hstrict⟩ := check_facts h
   have hp := sound h hA ha
   have hqR : (0 : ℝ)≤d.price := by exact_mod_cast hq
-  have hηR := (EarPriceCertificate.eta_mem hn).1
+  have hηR := (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.eta_mem hn).1
   have hs := mul_le_mul_of_nonneg_left harcs hqR
   have hl := mul_le_mul_of_nonneg_left hlen hηR
   have hstrictR : (d.intercept : ℝ)-(d.price : ℝ)*(1-7*(gapCap : ℝ))+2*(d.normal.eta : ℝ)<1 := by
@@ -166,4 +167,4 @@ theorem budget_strict {d : Certificate} (h : check d = true)
   linarith only [hp,hs,hl,hstrictR]
 
 end
-end DiskCovering.N23.Geometry.EarAdjacentPriceCertificate
+end DiskCovering.N23.Lower.Geometry.EarAdjacentPriceCertificate

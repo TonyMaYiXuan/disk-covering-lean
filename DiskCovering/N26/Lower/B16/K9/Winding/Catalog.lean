@@ -6,10 +6,13 @@ public import DiskCovering.N26.Lower.B16.K9.Winding.Blocks.Block002
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineWinding
-open B16Nine Classification Classification.ActualCentral CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.K9.Winding.Residual.B16NineWinding
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Blocks.Residual.B16NineWinding (code000 code001 code002 code003 code004 code005 code006 code007 code008 code009 code010 code011 code012 code013 code014 code015 code016 code017 code018 code019 code020 code021 code022 code023 code024 code025 code026 code027 code028 code029 code030 code031 code032 code033 code034 code035 code036 code037 code038 code039 code040 code041 code042 code043 code044 code045 code046 code047 code048 code049 code050 code051 code052 code053 code054 code055 code056 code057 code058 code059 code060 code061 code062 code063 code064 code065 code066 code067 code068 code069 code070 code071 code072 code073 code074 code075 code076 code077 code078 code079 code080 code081 code082 code083 code084 code085 code086 code087 code088 code089 code090 code091 code092 code093 code094 code095 code096 code097 code098 code099 code100 code101 code102 code103 code104 code105 code106 code107 code108 code109 code110 code111 code112 code113 code114 code115 code116 code117 code118 code119 code120 code121 code122 code123 code124 code125 code126 code127 code128 code129 code130 code131 code132 code133 code134 code135 code136 code137 code138 code139 code140 code141 code142 code143 code144 code145 code146 code147 code148 code149 code150 code151 code152 code153 code154 code155 code156 code157 code158 code159 code160 code161 code162 code163 code164 code165 code166 code167 code168 ok000 ok001 ok002 ok003 ok004 ok005 ok006 ok007 ok008 ok009 ok010 ok011 ok012 ok013 ok014 ok015 ok016 ok017 ok018 ok019 ok020 ok021 ok022 ok023 ok024 ok025 ok026 ok027 ok028 ok029 ok030 ok031 ok032 ok033 ok034 ok035 ok036 ok037 ok038 ok039 ok040 ok041 ok042 ok043 ok044 ok045 ok046 ok047 ok048 ok049 ok050 ok051 ok052 ok053 ok054 ok055 ok056 ok057 ok058 ok059 ok060 ok061 ok062 ok063 ok064 ok065 ok066 ok067 ok068 ok069 ok070 ok071 ok072 ok073 ok074 ok075 ok076 ok077 ok078 ok079 ok080 ok081 ok082 ok083 ok084 ok085 ok086 ok087 ok088 ok089 ok090 ok091 ok092 ok093 ok094 ok095 ok096 ok097 ok098 ok099 ok100 ok101 ok102 ok103 ok104 ok105 ok106 ok107 ok108 ok109 ok110 ok111 ok112 ok113 ok114 ok115 ok116 ok117 ok118 ok119 ok120 ok121 ok122 ok123 ok124 ok125 ok126 ok127 ok128 ok129 ok130 ok131 ok132 ok133 ok134 ok135 ok136 ok137 ok138 ok139 ok140 ok141 ok142 ok143 ok144 ok145 ok146 ok147 ok148 ok149 ok150 ok151 ok152 ok153 ok154 ok155 ok156 ok157 ok158 ok159 ok160 ok161 ok162 ok163 ok164 ok165 ok166 ok167 ok168)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.CentralPatch.CentralRootBlock
 
-def parts : List WindingLinear.Part := [
+def parts : List DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.Part := [
   ⟨code000,ok000⟩,
   ⟨code001,ok001⟩,
   ⟨code002,ok002⟩,
@@ -180,13 +183,13 @@ def parts : List WindingLinear.Part := [
   ⟨code167,ok167⟩,
   ⟨code168,ok168⟩]
 
-def packets := parts.flatMap fun p => WindingLinear.fromData p.data
+def packets := parts.flatMap fun p => DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.fromData p.data
 
 theorem actual_absent {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (s9 : A.rim.size=9) (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16)
     (ten : (originalBlock A.root).card=10) : ∀p∈packets,¬p.role.fits A s9 := by
   intro p mem fit
   obtain ⟨b,_,inc⟩ := List.mem_flatMap.mp mem
-  exact WindingLinear.excludes A s9 cap hm hb ten p (b.sound inc) fit
+  exact DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear.excludes A s9 cap hm hb ten p (b.sound inc) fit
 
-end DiskCovering.N26.Residual.B16NineWinding
+end DiskCovering.N26.Lower.B16.K9.Winding.Residual.B16NineWinding

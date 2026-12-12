@@ -11,9 +11,11 @@ public import DiskCovering.N23.Lower.Geometry.BoundaryClusterBudget
 The two fans share precisely that edge's real supporting owner, by the
 no-separating-triangle theorem. A cap tip next to this owner gives one
 additional real disk in the same radial cluster. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (boundary_face_witness_radial no_radial_cluster)
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -32,7 +34,7 @@ theorem support_mem_right_fan (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) :
     D.supportOwner i∈D.fanOwners hq (finRotate D.centralBoundary.size i) := by
   refine Finset.mem_image.mpr ⟨0,Finset.mem_univ _,?_⟩
-  rw [D.fanOwner_first,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply]
+  rw [D.fanOwner_first,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply]
 
 theorem adjacent_fan_intersection (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) :
@@ -76,7 +78,7 @@ def adjacentFanWitness (i : Fin D.centralBoundary.size) : Point :=
 
 theorem adjacentFanWitness_radial (i : Fin D.centralBoundary.size) :
     1-2*D.rho≤length (D.adjacentFanWitness i) := by
-  apply D.boundary_face_witness_radial (D.centralBoundary.outsideFace i) (D.supportOwner i)
+  apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.boundary_face_witness_radial D) (D.centralBoundary.outsideFace i) (D.supportOwner i)
   rw [D.support_face_vertices]
   simp
 
@@ -112,7 +114,7 @@ theorem b15_adjacent_fan_sum_le_six (hB : D.B=15)
     D.fanLength i+D.fanLength (finRotate D.centralBoundary.size i)≤6 := by
   by_contra h
   have hcard:=D.adjacentFanOwners_card hq i
-  exact D.no_radial_cluster (D.adjacentFanOwners hq i) (by omega)
+  exact (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.no_radial_cluster D) (D.adjacentFanOwners hq i) (by omega)
     (D.adjacentFanWitness i) (D.adjacentFanWitness_radial i)
     (D.adjacentFanOwners_close hq i)
 
@@ -166,7 +168,7 @@ theorem endpoint_support_fan_sum_le_five (hq : D.outsideCentral.card=0)
     dsimp only [K]
     rw [Finset.card_insert_of_notMem (P.tip_not_in_adjacentFanOwners hq i),
       D.adjacentFanOwners_card]
-  apply D.no_radial_cluster K (by have hb := P.boundary; omega)
+  apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.no_radial_cluster D) K (by have hb := P.boundary; omega)
     (D.adjacentFanWitness i) (D.adjacentFanWitness_radial i)
   intro o ho
   rcases Finset.mem_insert.mp ho with h | h
@@ -176,4 +178,4 @@ theorem endpoint_support_fan_sum_le_five (hq : D.outsideCentral.card=0)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -11,7 +11,7 @@ Boundary indices are forward offsets from the left anchor of owner zero.
 The two windows use the right anchor of the first owner and the left
 anchor of the second, with a full turn allowed at the seam. -/
 
-namespace DiskCovering.N16.Classification.OuterEar
+namespace DiskCovering.N16.Lower.Classification.OuterEar
 
 structure Layout where
   key : FanKey
@@ -104,4 +104,4 @@ theorem layout_of_row (row : FanRow) (hrow : row ∈ fanCertificateRows)
   rcases Bool.and_eq_true_iff.mp hw with ⟨hk, hv⟩
   exact ⟨w, of_decide_eq_true hk, of_decide_eq_true hv⟩
 
-end DiskCovering.N16.Classification.OuterEar
+end DiskCovering.N16.Lower.Classification.OuterEar

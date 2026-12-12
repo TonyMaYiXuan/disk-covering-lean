@@ -11,8 +11,8 @@ public import DiskCovering.N14.Lower.Classification.TenModels
 same original diagram: its one inner face, three guarded faces, every
 actual isolated ear, and each genuine boundary or ear-bridge BBI face.
 The actual face count turns this injection into the complete bijection. -/
-namespace DiskCovering.N14.Classification.NormalizedB11
-open UnitDiskVoronoi SmallCore ModelTransport ModelInput TableIdentification
+namespace DiskCovering.N14.Lower.Classification.NormalizedB11
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore DiskCovering.N14.Lower.Classification.ModelTransport DiskCovering.N14.Lower.Classification.ModelInput DiskCovering.N14.Lower.Classification.TableIdentification
 noncomputable section
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} (N : NormalizedB11 D)
@@ -38,15 +38,15 @@ theorem face_from_members (F : D.prepared.toPreparedCover.Face)
 
 theorem inner_face : ∃F : D.prepared.toPreparedCover.Face,
     F.val=({11,12,13} : Finset ℕ).image (siteAt N.site) := by
-  refine ⟨B11Faces.innerFace N.small N.boundary_eq,?_⟩
-  rw [B11Faces.innerFace_val N.core N.small N.boundary_eq]
+  refine ⟨DiskCovering.N14.Lower.Classification.B11Faces.innerFace N.small N.boundary_eq,?_⟩
+  rw [DiskCovering.N14.Lower.Classification.B11Faces.innerFace_val N.core N.small N.boundary_eq]
   have h0 : siteAt N.site 11=N.inner 0 := N.siteAt_inner 0
   have h1 : siteAt N.site 12=N.inner 1 := N.siteAt_inner 1
   have h2 : siteAt N.site 13=N.inner 2 := N.siteAt_inner 2
   simp only [Finset.image_insert,Finset.image_singleton,h0,h1,h2]
   have hperm : ∀ c : Fin 3,
-      ({Normalization344.rotate c 0,Normalization344.rotate c 1,
-        Normalization344.rotate c 2} : Finset (Fin 3))={0,1,2} := by decide +kernel
+      ({DiskCovering.N14.Lower.Classification.Normalization344.rotate c 0,DiskCovering.N14.Lower.Classification.Normalization344.rotate c 1,
+        DiskCovering.N14.Lower.Classification.Normalization344.rotate c 2} : Finset (Fin 3))={0,1,2} := by decide +kernel
   have hset := congrArg (fun S : Finset (Fin 3) => S.image N.core.label) (hperm N.cut)
   simpa only [Finset.image_insert,Finset.image_singleton,inner] using hset.symm
 
@@ -55,7 +55,7 @@ theorem ear_face (e : Fin 11) (he : e∈N.frame.ears) :
       F.val=({(e.val+10)%11,e.val,(e.val+1)%11} : Finset ℕ).image (siteAt N.site) := by
   have hreal := (N.frame.mem_ears e).1 he
   refine ⟨D.earFace N.small N.boundary_eq (N.frame.index e) hreal,?_⟩
-  change _=({(EarPatterns.previous e).val,e.val,(EarPatterns.next e).val} : Finset ℕ).image _
+  change _=({(DiskCovering.N14.Lower.Classification.EarPatterns.previous e).val,e.val,(DiskCovering.N14.Lower.Classification.EarPatterns.next e).val} : Finset ℕ).image _
   simp only [Finset.image_insert,Finset.image_singleton,N.siteAt_outer]
   rw [D.earFace_val,N.frame.index_previous,N.frame.index_next]
   cases hr : N.frame.reversed <;>
@@ -66,59 +66,59 @@ theorem ear_face (e : Fin 11) (he : e∈N.frame.ears) :
 
 theorem guarded_face (j : Fin 3) :
     ∃F : D.prepared.toPreparedCover.Face,
-      F.val=({EarSchema.guard j,11+(j.val+2)%3,11+j.val} : Finset ℕ).image (siteAt N.site) := by
+      F.val=({DiskCovering.N14.Lower.Classification.EarSchema.guard j,11+(j.val+2)%3,11+j.val} : Finset ℕ).image (siteAt N.site) := by
   let p : Fin 3 := ⟨(j.val+2)%3,by omega⟩
   have hleft : N.core.label (N.guardPermutation j)=N.inner p := by
     rw [N.guardPermutation_apply]
     rfl
-  have hnext : B11Faces.next (N.guardPermutation j)=Normalization344.rotate N.cut j := by
+  have hnext : DiskCovering.N14.Lower.Classification.B11Faces.next (N.guardPermutation j)=DiskCovering.N14.Lower.Classification.Normalization344.rotate N.cut j := by
     apply Fin.ext
     have hj := j.isLt
     have hc := N.cut.isLt
-    simp only [guardPermutation,Equiv.trans_apply,Normalization344.rotateEquiv,
-      Equiv.coe_fn_mk,Normalization344.rotate,B11Faces.next,SmallCore.next]
+    simp only [guardPermutation,Equiv.trans_apply,DiskCovering.N14.Lower.Classification.Normalization344.rotateEquiv,
+      Equiv.coe_fn_mk,DiskCovering.N14.Lower.Classification.Normalization344.rotate,DiskCovering.N14.Lower.Classification.B11Faces.next,DiskCovering.N14.Lower.Classification.SmallCore.next]
     omega
-  have hright : N.core.label (B11Faces.next (N.guardPermutation j))=N.inner j := by
+  have hright : N.core.label (DiskCovering.N14.Lower.Classification.B11Faces.next (N.guardPermutation j))=N.inner j := by
     rw [hnext]
     rfl
-  refine ⟨B11Faces.guardFace N.core (N.guardPermutation j),?_⟩
+  refine ⟨DiskCovering.N14.Lower.Classification.B11Faces.guardFace N.core (N.guardPermutation j),?_⟩
   have hguard := N.guardBinding.at_guard j
-  change (N.core.edge (N.guardPermutation j)).guard=N.frame.index (ElevenOwnerFrame.guardIndex j)
+  change (N.core.edge (N.guardPermutation j)).guard=N.frame.index (DiskCovering.N14.Lower.Classification.ElevenOwnerFrame.guardIndex j)
     at hguard
-  rw [B11Faces.guardFace_val,hleft,hright,hguard]
-  change _=({(ElevenOwnerFrame.guardIndex j).val,11+p.val,11+j.val} : Finset ℕ).image _
+  rw [DiskCovering.N14.Lower.Classification.B11Faces.guardFace_val,hleft,hright,hguard]
+  change _=({(DiskCovering.N14.Lower.Classification.ElevenOwnerFrame.guardIndex j).val,11+p.val,11+j.val} : Finset ℕ).image _
   simp only [Finset.image_insert,Finset.image_singleton,N.siteAt_outer,N.siteAt_inner]
   ext v
   simp only [Finset.mem_insert,Finset.mem_singleton]
   tauto
 
 theorem adjacent_bbi (j : Fin 3) (u : Fin 11)
-    (hstart : EarSchema.guard j ≤ u.val) (hstop : u.val+1 ≤ EarSchema.guard j+EarSchema.count j)
-    (hu : u∉N.frame.ears) (hv : EarPatterns.next u∉N.frame.ears) :
+    (hstart : DiskCovering.N14.Lower.Classification.EarSchema.guard j ≤ u.val) (hstop : u.val+1 ≤ DiskCovering.N14.Lower.Classification.EarSchema.guard j+DiskCovering.N14.Lower.Classification.EarSchema.count j)
+    (hu : u∉N.frame.ears) (hv : DiskCovering.N14.Lower.Classification.EarPatterns.next u∉N.frame.ears) :
     ∃F : D.prepared.toPreparedCover.Face,
       F.val=({u.val,(u.val+1)%11,11+j.val} : Finset ℕ).image (siteAt N.site) := by
   let F := D.ringFace N.small N.boundary_eq (N.frame.edgeIndex u)
   have hni : ¬D.IsEar (N.frame.index u) := fun h => hu ((N.frame.mem_ears u).2 h)
-  have hnj : ¬D.IsEar (N.frame.index (EarPatterns.next u)) :=
+  have hnj : ¬D.IsEar (N.frame.index (DiskCovering.N14.Lower.Classification.EarPatterns.next u)) :=
     fun h => hv ((N.frame.mem_ears _).2 h)
   have hend := N.frame.ringFace_endpoints N.small u hni hnj
   have hw := N.word_on_block j u ⟨hstart,by omega⟩
   have hinner := D.ringInner_mem N.small N.boundary_eq (N.frame.edgeIndex u)
   rw [hw] at hinner
-  have hne : u ≠ EarPatterns.next u := by
+  have hne : u ≠ DiskCovering.N14.Lower.Classification.EarPatterns.next u := by
     intro h
     have he := congrArg Fin.val h
     have hu := u.isLt
-    dsimp only [EarPatterns.next] at he
+    dsimp only [DiskCovering.N14.Lower.Classification.EarPatterns.next] at he
     omega
-  exact ⟨F,N.face_from_members F u (EarPatterns.next u) j hne hend.1 hend.2 hinner⟩
+  exact ⟨F,N.face_from_members F u (DiskCovering.N14.Lower.Classification.EarPatterns.next u) j hne hend.1 hend.2 hinner⟩
 
 theorem skipped_bbi (j : Fin 3) (u : Fin 11)
-    (hstart : EarSchema.guard j ≤ u.val) (hstop : u.val+2 ≤ EarSchema.guard j+EarSchema.count j)
-    (hmid : EarPatterns.next u∈N.frame.ears) :
+    (hstart : DiskCovering.N14.Lower.Classification.EarSchema.guard j ≤ u.val) (hstop : u.val+2 ≤ DiskCovering.N14.Lower.Classification.EarSchema.guard j+DiskCovering.N14.Lower.Classification.EarSchema.count j)
+    (hmid : DiskCovering.N14.Lower.Classification.EarPatterns.next u∈N.frame.ears) :
     ∃F : D.prepared.toPreparedCover.Face,
       F.val=({u.val,(u.val+2)%11,11+j.val} : Finset ℕ).image (siteAt N.site) := by
-  let e := N.frame.index (EarPatterns.next u)
+  let e := N.frame.index (DiskCovering.N14.Lower.Classification.EarPatterns.next u)
   have he : D.IsEar e := (N.frame.mem_ears _).1 hmid
   let F := D.bridgeFace N.small N.boundary_eq e he
   have hring := N.frame.ringFace_across_ear N.small u he
@@ -126,27 +126,27 @@ theorem skipped_bbi (j : Fin 3) (u : Fin 11)
   have hw := N.word_on_block j u ⟨hstart,by omega⟩
   have hinner := D.ringInner_mem N.small N.boundary_eq (N.frame.edgeIndex u)
   rw [hw,hring] at hinner
-  have hne : u ≠ EarPatterns.next (EarPatterns.next u) := by
+  have hne : u ≠ DiskCovering.N14.Lower.Classification.EarPatterns.next (DiskCovering.N14.Lower.Classification.EarPatterns.next u) := by
     intro h
     have he := congrArg Fin.val h
     have hu := u.isLt
-    dsimp only [EarPatterns.next] at he
+    dsimp only [DiskCovering.N14.Lower.Classification.EarPatterns.next] at he
     omega
-  have hv : (EarPatterns.next (EarPatterns.next u)).val=(u.val+2)%11 := by
+  have hv : (DiskCovering.N14.Lower.Classification.EarPatterns.next (DiskCovering.N14.Lower.Classification.EarPatterns.next u)).val=(u.val+2)%11 := by
     have hu := u.isLt
-    dsimp only [EarPatterns.next]
+    dsimp only [DiskCovering.N14.Lower.Classification.EarPatterns.next]
     omega
-  have hf := N.face_from_members F u (EarPatterns.next (EarPatterns.next u)) j hne
+  have hf := N.face_from_members F u (DiskCovering.N14.Lower.Classification.EarPatterns.next (DiskCovering.N14.Lower.Classification.EarPatterns.next u)) j hne
     hend.1 hend.2 hinner
   exact ⟨F,by simpa only [hv] using hf⟩
 
 variable (key : List ℕ) (hkey : ∀v : Fin 11,v∈N.frame.ears ↔ v.val∈key)
-variable (M : Model 11 15) (hcheck : EarSchema.check M key=true)
+variable (M : Model 11 15) (hcheck : DiskCovering.N14.Lower.Classification.EarSchema.check M key=true)
 
 include hkey hcheck in
 theorem actual_rows (i : Fin 15) :
     ∃F : D.prepared.toPreparedCover.Face,F.val=rowImage M N.site i := by
-  have hs := (EarSchema.sound hcheck).2.2.2.1 i
+  have hs := (DiskCovering.N14.Lower.Classification.EarSchema.sound hcheck).2.2.2.1 i
   rcases hs with hs|hs|hs|hs|hs
   · obtain ⟨F,hF⟩ := N.inner_face
     exact ⟨F,by simpa only [rowImage,hs] using hF⟩
@@ -158,18 +158,18 @@ theorem actual_rows (i : Fin 15) :
     exact ⟨F,by simpa only [rowImage,hrow] using hF⟩
   · obtain ⟨j,u,hstart,hstop,hu,hv,hrow⟩ := hs
     have hnu : u∉N.frame.ears := fun h => hu ((hkey u).1 h)
-    have hnv : EarPatterns.next u∉N.frame.ears := fun h => hv ((hkey _).1 h)
+    have hnv : DiskCovering.N14.Lower.Classification.EarPatterns.next u∉N.frame.ears := fun h => hv ((hkey _).1 h)
     obtain ⟨F,hF⟩ := N.adjacent_bbi j u hstart hstop hnu hnv
     exact ⟨F,by simpa only [rowImage,hrow] using hF⟩
   · obtain ⟨j,u,hstart,hstop,_,_,hm,hrow⟩ := hs
-    have hmid : EarPatterns.next u∈N.frame.ears := (hkey _).2 hm
+    have hmid : DiskCovering.N14.Lower.Classification.EarPatterns.next u∈N.frame.ears := (hkey _).2 hm
     obtain ⟨F,hF⟩ := N.skipped_bbi j u hstart hstop hmid
     exact ⟨F,by simpa only [rowImage,hrow] using hF⟩
 
-def rows : TableIdentification.Rows (D := D) M where
-  valid := (EarSchema.sound hcheck).1
+def rows : DiskCovering.N14.Lower.Classification.TableIdentification.Rows (D := D) M where
+  valid := (DiskCovering.N14.Lower.Classification.EarSchema.sound hcheck).1
   site := N.site
-  distinct := (EarSchema.sound hcheck).2.2.2.2
+  distinct := (DiskCovering.N14.Lower.Classification.EarSchema.sound hcheck).2.2.2.2
   face_card := D.face_card_eleven N.small N.boundary_eq
   actual := N.actual_rows key hkey M hcheck
 
@@ -180,10 +180,10 @@ def identification : OrientedModelIdentification D M :=
 def realization : FullModelRealization D M := (N.identification key hkey M hcheck).realization N.small
 
 end
-end DiskCovering.N14.Classification.NormalizedB11
+end DiskCovering.N14.Lower.Classification.NormalizedB11
 
-namespace DiskCovering.N14.Classification
-open ModelInput
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.N14.Lower.Classification.ModelInput
 noncomputable section
 
 /-- Every actual eleven-owner competitor gives one original B11 full
@@ -200,4 +200,4 @@ theorem classified_eleven {ρ : ℝ} (D : ActualBoundaryData ρ)
   exact TenModels.of_ear_row row hrow (R.transport row.transport htransport)
 
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

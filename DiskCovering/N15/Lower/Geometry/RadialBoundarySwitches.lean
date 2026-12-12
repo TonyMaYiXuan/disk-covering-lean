@@ -5,7 +5,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 /-! The boundary-cycle successor agrees with the finite rotation used by the N15 census. -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+namespace DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle (next)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle (BoundaryCycle)
 
 variable {n : ℕ} {centers : Fin n → Point} (C : BoundaryCycle centers)
 
@@ -13,6 +15,6 @@ variable {n : ℕ} {centers : Fin n → Point} (C : BoundaryCycle centers)
 
 theorem next_eq_finRotate (i : Fin C.count) : C.next i = finRotate C.count i := by
   apply Fin.ext
-  exact (DiskCovering.FiniteDirectedCycles.finRotate_val i).symm
+  exact (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+end DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle

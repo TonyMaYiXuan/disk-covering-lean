@@ -2,21 +2,6 @@ module
 
 public import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
 
 @[expose] public section
 
@@ -24,9 +9,9 @@ meta import DiskCovering.N22.Lower.Residual.ScalarBudget
 The proposed intervals are checked in Lean; the export consumes the same
 reference, price, and intercept as the source row. -/
 
-namespace DiskCovering.N22.Residual.ScalarLines
+namespace DiskCovering.N22.Lower.Residual.ScalarLines
 
-open ScalarPointCertificate
+open DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 
 def top13_F_certificate : Certificate :=
   { repeated := false
@@ -232,4 +217,4 @@ theorem mark14_F_check : check mark14_F_certificate = true := by native_decide
 theorem mark14_F : CapacityLine .single (9 / 5) (2690821 / 10000000) := by
   simpa [mark14_F_certificate] using check_sound mark14_F_certificate mark14_F_check
 
-end DiskCovering.N22.Residual.ScalarLines
+end DiskCovering.N22.Lower.Residual.ScalarLines

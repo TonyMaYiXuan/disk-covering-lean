@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-! Concavity on the actual nonnegative arccos branch, including its
 continuous endpoint at 1. The endpoint follows by continuity. -/
 
-namespace DiskCovering.ArccosConcavity
+namespace DiskCovering.Energy.Analytic.ArccosConcavity
 
 noncomputable section
 
@@ -50,4 +50,4 @@ theorem comp_convex {S : Set ℝ} {g : ℝ → ℝ}
 
 
 end
-end DiskCovering.ArccosConcavity
+end DiskCovering.Energy.Analytic.ArccosConcavity

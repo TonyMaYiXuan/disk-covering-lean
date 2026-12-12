@@ -8,9 +8,10 @@ public import DiskCovering.N12.Lower.Classification.BoundaryLabels
 of its two surviving sides. Consequently each nonempty actual component
 has connected face adjacency. This argument keeps every original face ID. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -33,6 +34,7 @@ private theorem delete_vertex_reaches_neighbor {V : Type*} (G : SimpleGraph V)
       exact ⟨b,hb,hpath.trans hedge.reachable⟩
 
 namespace BoundaryRoot
+open DiskCovering.Geometry.Basic (length)
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
 
 abbrev RemainingFace := {f : Fin fs.length // f ≠ r.face}
@@ -44,8 +46,8 @@ def sideFaceGraph (side : Bool) : SimpleGraph (r.SideFace side) :=
 theorem root_triangle_edges : (D.triangle r.face).edges =
     {s(D.rootLeft,r.vertex),s(r.vertex,D.rootRight),s(D.rootRight,D.rootLeft)} := by
   have ht : D.triangle r.face = ⟨D.rootLeft,r.vertex,D.rootRight⟩ := by
-    change Triangle.mk _ _ _ = Triangle.mk _ _ _
-    rw [Triangle.mk.injEq]
+    change DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.mk _ _ _ = DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.mk _ _ _
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.mk.injEq]
     exact ⟨Fin.ext (congrArg Face.a r.face_eq),
       Fin.ext (congrArg Face.b r.face_eq),Fin.ext (congrArg Face.c r.face_eq)⟩
   rw [ht]
@@ -56,7 +58,7 @@ possibilities are the literal left and right root-face sides. -/
 theorem root_neighbor_pair (f : Fin fs.length) (hf : (faceGraph fs).Adj r.face f) :
     (containsVertex fs f D.rootLeft.val ∧ containsVertex fs f r.vertex.val) ∨
     (containsVertex fs f r.vertex.val ∧ containsVertex fs f D.rootRight.val) := by
-  have hf' : (DiskCovering.FiniteLinkGraph.faceGraph
+  have hf' : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f e => e ∈ (D.triangle f).edges)).Adj r.face f := by
     rw [← D.faceGraph_eq_edgeGraph]
     exact hf
@@ -125,7 +127,7 @@ theorem root_neighbors_same_side_unique (f g : Fin fs.length)
 
 theorem remaining_adj_side {f g : r.RemainingFace}
     (hfg : r.remainingFaceGraph.Adj f g) : r.faceSide f.val=r.faceSide g.val := by
-  have hg : (DiskCovering.FiniteLinkGraph.faceGraph
+  have hg : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f e => e ∈ (D.triangle f).edges)).Adj f.val g.val := by
     rw [← D.faceGraph_eq_edgeGraph]
     exact hfg
@@ -196,4 +198,4 @@ theorem side_faces_connected (side : Bool) (hne : Nonempty (r.SideFace side)) :
 
 end BoundaryRoot
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

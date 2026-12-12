@@ -10,9 +10,9 @@ rotation and reflection of the labels.  A materialized array avoids
 recomputing a template for every edge; only unordered pairs are checked.
 The final theorem is stated using the original triangle-set definition. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
 
-open DiskCovering.FiniteTriangleFan
+open Geometry.FiniteComplex.FiniteTriangleFan
 open scoped BigOperators Classical
 
 def templateState (kind : Fin 3) (shift : Fin 6) (reflected : Bool) :
@@ -57,4 +57,4 @@ theorem templateMultiplicity6_one :
     rw [hm, or_comm]
     exact sorted v u hvu
 
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

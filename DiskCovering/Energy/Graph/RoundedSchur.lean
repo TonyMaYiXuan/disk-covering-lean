@@ -18,7 +18,7 @@ carries explicit arrays between stages; its binding theorem proves equality
 to the logical reduction. A zero pivot is rejected.
 -/
 
-namespace DiskCovering.Energy.RoundedSchur
+namespace DiskCovering.Energy.Graph.RoundedSchur
 
 open scoped BigOperators
 
@@ -260,4 +260,4 @@ theorem runIndicesTable_sound {n : Nat} (ps : List Nat) (input out : Table)
   rw [← runIndicesTable_binding, h]
   rfl
 
-end DiskCovering.Energy.RoundedSchur
+end DiskCovering.Energy.Graph.RoundedSchur

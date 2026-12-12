@@ -69,7 +69,7 @@ meta import DiskCovering.N25.Lower.B15.K9.Core.Block032
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineCore
+namespace DiskCovering.N25.Lower.B15.K9.Core.NineCore
 
 private theorem everyHub (k : Fin 33) : checkHub (hub k) (name k) = true := by
   fin_cases k
@@ -132,4 +132,4 @@ theorem catalog {M : Finset Edge} {N : Finset Nat} (hm : M ⊆ chordPool)
       (graph r.source).2.image (Frame.turn r.relative) = hub c := of_decide_eq_true hr
   exact ⟨r.source,p,r.relative,hr'.1.symm.trans hr'.2.1.symm,hHub.trans hr'.2.2.symm⟩
 
-end DiskCovering.N25.B15.NineCore
+end DiskCovering.N25.Lower.B15.K9.Core.NineCore

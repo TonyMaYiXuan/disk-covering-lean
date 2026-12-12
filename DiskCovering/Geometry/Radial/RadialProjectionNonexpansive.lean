@@ -11,7 +11,8 @@ needs to move BOTH the point on the barrier and its covering center.
 All norms and distances below are the Euclidean quantities from `Plane`.
 -/
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Radial
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq radialProjection radialProjection_distance_le sqNorm sqNorm_scale unitDisk_iff vsmul)
 
 noncomputable section
 
@@ -145,4 +146,4 @@ theorem radialProjectionAt_ray {L t : ℝ} {u : Point}
 
 
 end
-end DiskCovering
+end DiskCovering.Geometry.Radial

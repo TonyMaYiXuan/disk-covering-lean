@@ -10,10 +10,12 @@ the same paired support owners and the same chord phase as the existing
 origin-ear budget.  A second interface accepts any proved stronger
 radial lower bounds at those original endpoints, including a common
 shallow-site bound obtained from an original cap cluster. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_vsub_swap)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
-open Geometry.EarJointEnvelope Geometry.EarChordDistance
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.EarJointEnvelope DiskCovering.N23.Lower.Geometry.EarChordDistance
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -34,7 +36,7 @@ theorem edgeView_reorder (f : Face D S) (j k : Fin 2) (hjk : j≠k) :
   · exact (hjk rfl).elim
   · rfl
   · exact congrArg (fun θ : ℝ => θ/(2*Real.pi))
-      (VectorAngle.angle_symm (D.center (other f 0)) (D.center (other f 1)))
+      (DiskCovering.Geometry.Basic.VectorAngle.angle_symm (D.center (other f 0)) (D.center (other f 1)))
   · exact (hjk rfl).elim
 
 theorem chord_phase_reorder (f : Face D S) (j k : Fin 2) (hjk : j≠k) :
@@ -117,4 +119,4 @@ theorem full_patch_capacity_reorder (hz : ShellNeighbors D S) (f : Face D S)
   · exact (hjk rfl).elim
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

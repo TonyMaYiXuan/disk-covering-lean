@@ -4,14 +4,17 @@ public import DiskCovering.N26.Lower.Residual.StarSixCells
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Six
+namespace DiskCovering.N26.Lower.Residual.Star.Six
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle HarmonicCircleMass Envelope
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass DiskCovering.N26.Lower.Residual.Star.Envelope
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def Row.mass (r : Row) (z i : Fin D.m) : ℝ :=
   if i∈neighbors D.center z then capMass (r.β:ℝ) (r.γ:ℝ) (length (scaledSite D.center i))
@@ -100,4 +103,4 @@ theorem all_lower (r : Row) (hp : r.positive) {z : Fin D.m} (hz : deepSites D.ce
   linarith only [own,star,rings]
 
 end
-end DiskCovering.N26.Residual.Star.Six
+end DiskCovering.N26.Lower.Residual.Star.Six

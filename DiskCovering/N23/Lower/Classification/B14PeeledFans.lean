@@ -11,9 +11,11 @@ meta import DiskCovering.N23.Lower.Geometry.SharedEdgeBridge
 /-! The actual exterior star paths advance on the peeled thirteen-cycle,
 while retaining the fourteen original circle owners.  The skipped tip is
 excluded from each path by its proved original one-face star. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.B14Ear
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (shared_edge_bridge)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 variable {D : StrictVoronoiCover} (P : D.B14Ear)
@@ -21,7 +23,7 @@ variable {D : StrictVoronoiCover} (P : D.B14Ear)
 theorem original_range {a : Fin D.m} (ha : a∈D.boundaryOwners) :
     ∃ i : Fin 14,P.original i=a := by
   obtain ⟨j,hj⟩:=(D.owner_iff a).mp ha
-  obtain ⟨i,hi⟩:=PeeledFourteen.advance_surjective P.start (Fin.cast P.boundary j)
+  obtain ⟨i,hi⟩:=DiskCovering.N23.Lower.Classification.PeeledFourteen.advance_surjective P.start (Fin.cast P.boundary j)
   refine ⟨i,?_⟩
   have hidx : P.index i=j := by
     apply Fin.ext
@@ -36,12 +38,12 @@ theorem owner_range (a : Fin D.m) :
   · rintro ⟨ha,ht⟩
     obtain ⟨j,hj⟩:=P.original_range ha
     have hj1 : j≠1 := by intro he;subst j;exact ht hj.symm
-    obtain ⟨i,hi⟩:=(PeeledFourteen.gamma_range j).mp hj1
+    obtain ⟨i,hi⟩:=(DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma_range j).mp hj1
     exact ⟨i,(congrArg P.original hi).trans hj⟩
   · rintro ⟨i,rfl⟩
     refine ⟨P.owner_boundary i,?_⟩
     intro he
-    exact PeeledFourteen.gamma_ne_tip i (P.original_injective he)
+    exact DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma_ne_tip i (P.original_injective he)
 
 theorem fan_owner_not_tip (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (k : Fin (D.fanLength i+1)) :
@@ -60,7 +62,7 @@ theorem fan_owner_not_tip (hq : D.outsideCentral.card=0)
       (D.boundary.owner (D.fanOwner hq i k)) :=
     ⟨hne',D.witness f,D.witness_nearest f hs,D.witness_nearest f ho'⟩
   rw [he] at hadj
-  exact P.tip_no_inner_neighbor (TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner i))
+  exact P.tip_no_inner_neighbor (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner i))
     (voronoiDualGraph_symmetric D.center hadj)
 
 def fanOwner (hq : D.outsideCentral.card=0)
@@ -118,7 +120,7 @@ theorem third_centralShell (hq : D.outsideCentral.card=0) (b : Fin 13) :
     P.third b∈D.centralShell := by
   have hi:=P.third_inner b
   have hQ:=D.interior_in_central_of_no_outside hq hi
-  have hs : P.third b∈CentralBarrier.shellSites D.center := by
+  have hs : P.third b∈DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites D.center := by
     apply Finset.mem_filter.mpr
     refine ⟨hi,P.owner b,P.owner_boundary b,?_⟩
     exact ⟨(P.third_spec b).2.1,D.witness (P.face b),
@@ -195,7 +197,7 @@ theorem fanPosition_surjective (hq : D.outsideCentral.card=0) :
     Function.Surjective (P.fanPosition hq) := by
   intro b
   have hv:=P.third_centralShell hq b
-  change P.third b ∈ D.centralBlock ∩ CentralBarrier.shellSites D.center at hv
+  change P.third b ∈ D.centralBlock ∩ DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites D.center at hv
   rw [← D.centralBoundary.vertex_image] at hv
   obtain ⟨i,_,hi⟩:=Finset.mem_image.mp hv
   have hm : D.centralBoundary.vertex i∈(P.face b).val := by
@@ -226,22 +228,22 @@ theorem fanOwner_iterate (hq : D.outsideCentral.card=0)
 
 theorem fanOwner_first_previous_last (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) : P.fanOwner hq i 0=
-      P.fanOwner hq (VoronoiAnnulusLink.previous D.centralBoundary i)
-        (Fin.last (D.fanLength (VoronoiAnnulusLink.previous D.centralBoundary i))) := by
+      P.fanOwner hq (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i)
+        (Fin.last (D.fanLength (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i))) := by
   apply P.owner_injective
   rw [P.fanOwner_label,P.fanOwner_label,D.fanOwner_first,D.fanOwner_last]
 
 theorem original_fanOwner (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (k : Fin (D.fanLength i+1)) :
-    D.fanOwner hq i k=P.index (PeeledFourteen.gamma (P.fanOwner hq i k)) := by
+    D.fanOwner hq i k=P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (P.fanOwner hq i k)) := by
   apply D.owner_injective
   exact (P.fanOwner_label hq i k).symm
 
 private theorem base_three_step_span : ∀ s : Fin 14,∀ j : Fin 13,∀ k : Fin 3,
     (finRotate 13)^[k.val] j=0 →
-    BoundaryPathSpan.cyclicSpan
-      (PeeledFourteen.advance s (PeeledFourteen.gamma j))
-      (PeeledFourteen.advance s (PeeledFourteen.gamma ((finRotate 13)^[3] j)))=4 := by
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan
+      (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance s (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma j))
+      (DiskCovering.N23.Lower.Classification.PeeledFourteen.advance s (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma ((finRotate 13)^[3] j)))=4 := by
   native_decide
 
 /-- A three-edge fan through the peeled base would span four original
@@ -266,11 +268,11 @@ theorem base_fanLength_le_two (hq : D.outsideCentral.card=0)
   have hlast:=P.fanOwner_iterate hq i (Fin.last (D.fanLength i))
   rw [P.original_fanOwner hq i 0,
     P.original_fanOwner hq i (Fin.last (D.fanLength i)),hlast,Fin.val_last] at hspan
-  have he : BoundaryPathSpan.cyclicSpan
-      (P.index (PeeledFourteen.gamma (P.fanOwner hq i 0)))
-      (P.index (PeeledFourteen.gamma
+  have he : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan
+      (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (P.fanOwner hq i 0)))
+      (P.index (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma
         ((finRotate 13)^[D.fanLength i] (P.fanOwner hq i 0))))=4 := by
-    simpa only [index,BoundaryPathSpan.cyclicSpan,Fin.val_cast,P.boundary,hf] using hfinite
+    simpa only [index,DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan,Fin.val_cast,P.boundary,hf] using hfinite
   rw [he,P.boundary] at hspan
   omega
 
@@ -288,7 +290,7 @@ theorem base_shared_edge_bridge :
     length (vsub (D.center (P.original 1)) (D.center (P.third 0)))≤2*D.rho+
       2*Real.sqrt (D.rho^2-
         (length (vsub (D.center (P.original 0)) (D.center (P.original 2)))/2)^2) := by
-  apply D.shared_edge_bridge P.cap (P.face 0)
+  apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.shared_edge_bridge D) P.cap (P.face 0)
   · rw [P.cap_vertices];simp
   · rw [P.cap_vertices];simp
   · rw [P.cap_vertices];simp
@@ -297,4 +299,4 @@ theorem base_shared_edge_bridge :
   · exact (P.third_spec 0).1
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.B14Ear
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear

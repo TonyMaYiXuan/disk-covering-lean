@@ -2,19 +2,18 @@ module
 
 public import DiskCovering.N16.Lower.Candidate.QuinticData
 meta import DiskCovering.N16.Lower.Candidate.QuinticData
-public import DiskCovering.N16.Lower.Candidate.QuinticStateChecks
-meta import DiskCovering.N16.Lower.Candidate.QuinticStateChecks
+public import DiskCovering.Exact.Matrix.FiniteMatrixCertificate
+meta import DiskCovering.Exact.Matrix.FiniteMatrixCertificate
 
 @[expose] public section
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticMatrixFastBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
 
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticState
-open DiskCovering.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open Exact.Matrix.FiniteMatrixCertificate
 
 /-! The same integer matrix formula as `QuinticMatrixBinding`, evaluated by
     bounded Array loops.  This is only an execution adapter: the semantic
@@ -93,9 +92,4 @@ def fastMatrixWords : Array Int :=
     termination_by 4368-b
   loop 0 (Array.replicate (4368*121) 0)
 
-def matrixWordsBindingCheck : Bool :=
-  let words := fastMatrixWords
-  allFin (fun p : Fin 4368 × (Fin 11 × Fin 11) =>
-    words[p.1.val*121 + (p.2.1.val*11 + p.2.2.val)]! = matrixWord p.1 p.2.1 p.2.2)
-
-end DiskCovering.N16.Candidate.QuinticMatrixFastBinding
+end DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding

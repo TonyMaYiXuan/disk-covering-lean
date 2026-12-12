@@ -9,9 +9,12 @@ public import DiskCovering.Geometry.Circle.UnitCircleCover
 The groups need not be consecutive, and may overlap: their union is removed
 only once.  This is a geometric replacement on the original unit circle,
 not a replacement of the original Voronoi diagram or its face witnesses. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap gapCap_pos)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm unitDisk_iff vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le closest_cell_exists unitBoundaryCells)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -72,7 +75,7 @@ theorem cluster_budget {k : ℕ} (S : Fin k → Finset (Fin D.B))
       have hh := hclose i j hi
       nlinarith [hR0 i]
     · refine ⟨Sum.inr ⟨j, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hmem⟩⟩, hj⟩
-  have h := UnitCircleCover.one_le_sum_arcsin c r hr0 hr1 hcover
+  have h := DiskCovering.Geometry.Circle.UnitCircleCover.one_le_sum_arcsin c r hr0 hr1 hcover
   have hcard : remaining.card = D.B - (D.clusterUnion S).card := by
     dsimp only [remaining]
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
@@ -199,4 +202,4 @@ theorem b15_no_disjoint_five_clusters (hB : D.B = 15)
   linarith
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

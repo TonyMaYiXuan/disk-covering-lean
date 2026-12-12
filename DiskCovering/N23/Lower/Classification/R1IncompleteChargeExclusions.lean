@@ -10,9 +10,10 @@ only the exact owner-fiber deficit bookkeeping differs from the old
 distinct-owner argument. The all-normal proof merges the real NN pair.
 No new numerical point record or independent patch geometry is used.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -27,29 +28,29 @@ theorem r1_at_most_six_charge_at_most_one_patch_impossible
     (hp : Fintype.card (PatchFace D S)≤1) : False := by
   let hsn:=single_deep_shell_neighbors D S hz
   have h := selected_no_pair_budget_with_repeat D S hsn
-    (η:=(Geometry.EarSevenPriceInput.eta1 : ℝ))
-    (c:=(Geometry.EarSevenPriceInput.cost1 : ℝ))
-    (q:=(Geometry.EarSevenPriceInput.price1 : ℝ))
-    (δ:=Geometry.EarSevenPrice.delta1)
-    (show (Geometry.EarSevenPriceInput.eta1 : ℝ)∈Set.Icc (0 : ℝ) (3/10) by
-      norm_num [Geometry.EarSevenPriceInput.eta1])
-    (show (0 : ℝ)≤(Geometry.EarSevenPriceInput.price1 : ℝ) by
-      norm_num [Geometry.EarSevenPriceInput.price1])
+    (η:=(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1 : ℝ))
+    (c:=(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost1 : ℝ))
+    (q:=(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1 : ℝ))
+    (δ:=DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta1)
+    (show (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1 : ℝ)∈Set.Icc (0 : ℝ) (3/10) by
+      norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1])
+    (show (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1 : ℝ) by
+      norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1])
     (noPatchPairs_of_card_le_one D S hp) (by
       intro f hf
-      have h:=Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hsn (f,0))
+      have h:=DiskCovering.N23.Lower.Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hsn (f,0))
         (fun j=>portArc D S hsn (mate D S (f,j))) (fun j=>portArc_mem D S hsn _)
         (patchEnds D S f) (patchEnds_card_le_one D S hp f)
-      simpa only [Geometry.EarSevenPrice.E1,Geometry.EarSevenPrice.J1,
-        Geometry.EarSevenPrice.line1,Finset.sum_div] using h)
+      simpa only [DiskCovering.N23.Lower.Geometry.EarSevenPrice.E1,DiskCovering.N23.Lower.Geometry.EarSevenPrice.J1,
+        DiskCovering.N23.Lower.Geometry.EarSevenPrice.line1,Finset.sum_div] using h)
   have hd:=b14_selected_repeat_deficit_le_gap D S hB hs hq hsn
   have hcR : (Fintype.card (Charge D S) : ℝ)≤6 := by exact_mod_cast hc
   have hpR : (Fintype.card (PatchFace D S) : ℝ)≤1 := by exact_mod_cast hp
   rw [hB] at h
-  norm_num [-Fintype.card_subtype_compl,Geometry.EarSevenPriceInput.eta1,
-    Geometry.EarSevenPriceInput.price1,
-    Geometry.EarSevenPriceInput.cost1,Geometry.EarSevenPriceInput.npCost1,
-    Geometry.EarSevenPrice.delta1,gapCap] at h hd hcR
+  norm_num [-Fintype.card_subtype_compl,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost1,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.npCost1,
+    DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta1,gapCap] at h hd hcR
   nlinarith only [h,hd,hcR,hpR]
 
 /-- An all-normal star with at most seven charges is also impossible.
@@ -91,13 +92,13 @@ theorem r1_incomplete_no_patch_impossible
   simp only [Finset.card_empty,Finset.sum_empty,Nat.cast_zero,sub_zero] at harc
   have hbudget : 1≤G.baseCost-1+
       ((D.B : ℝ)-(G.usedOwners.card : ℝ))*(gapCap : ℝ)+
-      2*(Geometry.RepeatedNormalPriceInput.eta : ℝ) := by
+      2*(DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.eta : ℝ) := by
     linarith only [hlow,hupper,harc]
   simp only [hB,hu] at hbudget
   simp only [NormalOwnerGrouping.Data.baseCost,hpairs,Nat.cast_add,Nat.cast_one,
     one_mul] at hbudget
-  norm_num [Geometry.RepeatedNormalPriceInput.CE,Geometry.RepeatedNormalPriceInput.CH,
-    Geometry.RepeatedNormalPriceInput.eta,gapCap] at hbudget
+  norm_num [DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CE,DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CH,
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.eta,gapCap] at hbudget
   change ((Fintype.card ↥G.singleOwners) : ℝ)≤5 at hs5
   rw [Fintype.card_coe] at hs5
   nlinarith only [hbudget,hs5]
@@ -131,4 +132,4 @@ theorem r1_incomplete_charge_face_counts
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

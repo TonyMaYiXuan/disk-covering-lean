@@ -12,10 +12,10 @@ has exactly two BI edges and every such edge has its two actual incident
 faces, so the graph is two-regular.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteLinkEuler InnerDiskChains
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -23,7 +23,7 @@ variable {R : ℝ} (P : StrictInput R)
 
 theorem inner_iff_not_outer (v : Vertex P) :
     v∈P.innerSites ↔ v∉P.diagram.toPreparedCover.boundaryOwners := by
-  simp [StrictInput.innerSites]
+  simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites]
 
 theorem inner_outer_ne {v b : Vertex P} (hv : v∈P.innerSites)
     (hb : b∈P.diagram.toPreparedCover.boundaryOwners) : v≠b := by
@@ -44,7 +44,7 @@ def IsBII (f : Face P) : Prop :=
 abbrev MixedFace := {f : Face P // IsMixed P f}
 
 def mixedGraph : SimpleGraph (MixedFace P) :=
-  FiniteLinkIncidence.localFaceGraph (IsBI P)
+  Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph (IsBI P)
     (fun (f : MixedFace P) e => incident P f.val e)
 
 theorem IsBI_pair (u v : Vertex P) : IsBI P s(u,v) ↔
@@ -125,7 +125,7 @@ theorem mixed_BII_outer_unique (f : MixedFace P) (hf : IsBII P f.val) :
   obtain ⟨b,hbf,hbo⟩ := f.property.2
   have huf := inner_outer_ne P hui hbo
   have hvf := inner_outer_ne P hvi hbo
-  have hface := UnitDiskVoronoi.VoronoiFace.eq_three_members f.val huv huf hvf hu hv hbf
+  have hface := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f.val huv huf hvf hu hv hbf
   refine ⟨b,⟨hbf,hbo⟩,?_⟩
   intro q hq
   rw [hface] at hq
@@ -219,9 +219,9 @@ theorem mixed_BI_edges_card (f : MixedFace P) :
     by_cases h1 : f.val.labels 1∈P.diagram.toPreparedCover.boundaryOwners <;>
     by_cases h2 : f.val.labels 2∈P.diagram.toPreparedCover.boundaryOwners
   all_goals first | exact False.elim (by tauto) |
-    simp [triangle,UnitDiskVoronoi.VoronoiFace.linkTriangle,Triangle.edges,
+    simp [triangle,Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle,Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,
       Finset.filter_insert,Finset.filter_singleton,
-      IsBI_pair,StrictInput.innerSites,h0,h1,h2,
+      IsBI_pair,DiskCovering.N18.Lower.Classification.StrictInput.innerSites,h0,h1,h2,
       h01,h02,h12,Ne.symm h01,Ne.symm h02]
 
 theorem mixed_degree_two (f : MixedFace P) : (mixedGraph P).degree f=2 := by
@@ -234,7 +234,7 @@ theorem mixed_degree_two (f : MixedFace P) : (mixedGraph P).degree f=2 := by
       rw [hset]
       simp
     simpa only [Finset.mem_filter,Finset.mem_univ,true_and] using h
-  have hneigh := FiniteLinkIncidence.degree_add_two_eq_incidence_counts
+  have hneigh := Geometry.FiniteComplex.FiniteLinkIncidence.degree_add_two_eq_incidence_counts
     (IsBI P) (fun (f : MixedFace P) e => incident P f.val e) f e d hlocal
     (by
       intro g hgf hge hgd
@@ -260,4 +260,4 @@ theorem mixed_shared_edge_unique {f g : MixedFace P}
     (fun h => hne (Subtype.ext h)) hde hd.2.1 hd.2.2 hfe hge
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

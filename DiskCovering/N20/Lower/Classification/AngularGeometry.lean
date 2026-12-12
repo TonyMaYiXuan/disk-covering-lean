@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.ActualEntrance
-public import DiskCovering.N20.Lower.Forest.Transport
+public import DiskCovering.N20.Lower.Residual.Transport
 public import DiskCovering.Geometry.Wheel.PolarChordDistance
 
 @[expose] public section
@@ -11,9 +11,10 @@ paths.  Every path uses the same centers and the same face witnesses of a
 single network realization.  Rational angle constants are outward bounds
 proved by the existing exact sine certificates. -/
 
-namespace DiskCovering.N20.Classification.AngularGeometry
+namespace DiskCovering.N20.Lower.Classification.AngularGeometry
+open Geometry.Basic (Rotation length length_le_of_sq_le length_nonneg length_sq vsub)
 
-open UnitDiskVoronoi Forest LiteralTransport RadialNormalization
+open Geometry.UnitDiskVoronoi Residual.Forest DiskCovering.N20.Lower.Classification.LiteralTransport Geometry.Radial.RadialNormalization
 
 def denominator : ℤ := 10000000
 def oneArc : ℤ := 873043
@@ -32,10 +33,10 @@ theorem cap_bounds (k : ℕ) : 0 < cap k ∧ cap k < 1/2 := by
 theorem cap_sine_margin {k : ℕ} (hk : k ≤ 2) :
     (k+1 : ℕ) * radiusUpper < Real.sin (Real.pi * cap k) := by
   have h := Bool.and_eq_true_iff.mp actual_angleChecks
-  have h4 := (RationalTrig.sinTurnBounds_sound
+  have h4 := (Exact.Interval.RationalTrig.sinTurnBounds_sound
     (fourRodUpperQ/2) (5416967/10^7) (5416969/10^7)
     (Bool.and_eq_true_iff.mp h.1).2).1
-  have h6 := (RationalTrig.sinTurnBounds_sound
+  have h6 := (Exact.Interval.RationalTrig.sinTurnBounds_sound
     (sixRodUpperQ/2) (8125447/10^7) (8125449/10^7) h.2).1
   have h4arg : 2*Real.pi*((fourRodUpperQ/2 : ℚ) : ℝ) =
       Real.pi * cap 1 := by
@@ -124,7 +125,7 @@ include h in
 theorem next_gap (i : Fin (n+1)) :
     fullAngle u (finRotate (n+1) i) - fullAngle u i ≤
       arcUpper - (if (finRotate (n+1) i).val = 0 then 1 else 0) := by
-  have hv := FiniteDirectedCycles.finRotate_val i
+  have hv := Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i
   by_cases hi : i.val < n
   · have hnext : finRotate (n+1) i = (⟨i.val,hi⟩ : Fin n).succ := by
       apply Fin.ext
@@ -149,7 +150,7 @@ include h in
 theorem next_reverse (i : Fin (n+1)) :
     fullAngle u i - fullAngle u (finRotate (n+1) i) ≤
       (if (finRotate (n+1) i).val = 0 then 1 else 0) := by
-  have hv := FiniteDirectedCycles.finRotate_val i
+  have hv := Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i
   by_cases hi : i.val < n
   · have hval : (finRotate (n+1) i).val = i.val+1 := by
       rw [hv, Nat.mod_eq_of_lt (by omega)]
@@ -206,13 +207,13 @@ theorem ordered_of_turns {n : ℕ} (t : Fin (n+2) → ℝ)
     rw [hzero] at h
     linarith
 
-open UnitDiskVoronoi.RadialBoundaryCycle in
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle in
 noncomputable def cycleTurns {m : ℕ} {center : Fin m → Point}
     (C : BoundaryCycle center) (n : ℕ) (hcount : C.count = n+1) :
     Fin (n+2) → ℝ :=
   fun i => C.turns (Fin.cast (by omega) i)
 
-open UnitDiskVoronoi.RadialBoundaryCycle in
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle in
 /-- The arc hypotheses above are derived from the actual prepared covering
 and its actual cyclic responsibility decomposition. -/
 theorem actual_cycle_ordered {m n : ℕ} {center : Fin m → Point} {r : ℝ}
@@ -248,7 +249,7 @@ noncomputable def turnRotation (a : ℝ) : Rotation :=
 theorem turnRotation_boundaryPoint (a b : ℝ) :
     (turnRotation a).apply (boundaryPoint b) = boundaryPoint (b-a) := by
   have harg : 2*Real.pi*(b-a) = 2*Real.pi*b-2*Real.pi*a := by ring
-  ext <;> simp [turnRotation,Rotation.apply,boundaryPoint,harg,
+  ext <;> simp [turnRotation,Geometry.Basic.Rotation.apply,boundaryPoint,harg,
     Real.cos_sub,Real.sin_sub] <;> ring
 
 theorem normalized_turns {n : ℕ} (t : Fin (n+2) → ℝ) (i : Fin (n+1)) :
@@ -309,7 +310,7 @@ theorem short_chord {a b r : ℝ} {k : ℕ} (hk : k ≤ 2)
     push Not at hnot
     exact hnot
   have hc := cap_bounds k
-  have hs := PolarChordDistance.sin_half_lower
+  have hs := Geometry.Wheel.PolarChordDistance.sin_half_lower
     (v := 2*Real.pi*cap k) (eta := 2*Real.pi*(b-a))
     (by have := hc.1; positivity) (by nlinarith [Real.pi_pos,hc.2])
     ⟨by nlinarith [Real.pi_pos], by nlinarith [Real.pi_pos]⟩
@@ -361,4 +362,4 @@ theorem full_anchor_angles {n F : ℕ} {G : Network 20 (n+1) F} {r : ℝ}
   · simpa [fullAngle,boundaryPoint] using hbase
   · simpa [fullAngle] using hangle j
 
-end DiskCovering.N20.Classification.AngularGeometry
+end DiskCovering.N20.Lower.Classification.AngularGeometry

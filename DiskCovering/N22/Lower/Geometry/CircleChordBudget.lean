@@ -8,9 +8,10 @@ public import DiskCovering.Geometry.Circle.ThreeNeighborDisks
 Three equal distances are retained. An arbitrary common containing disk
 does not supply the sine law and is not substituted for this input. -/
 
-namespace DiskCovering.CircleChordBudget
+namespace DiskCovering.N22.Lower.Geometry.CircleChordBudget
+open DiskCovering.Geometry.Basic (cross length length_nonneg length_vsub_swap vsub)
 
-open VectorAngle ThreeNeighborDisks
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Circle.ThreeNeighborDisks
 noncomputable section
 
 def chordTurn (R : ℝ) (a b : Point) : ℝ :=
@@ -63,4 +64,4 @@ theorem chordTurn_mem {a b : Point} {R : ℝ} (hR : 0<R) :
   linarith
 
 end
-end DiskCovering.CircleChordBudget
+end DiskCovering.N22.Lower.Geometry.CircleChordBudget

@@ -9,9 +9,11 @@ public import DiskCovering.N23.Lower.Classification.B15ShortCapOwners
 /-! The original radial/outer cluster exclusion, separated from the
 historical single-cap consumers. Only actual owner sets and witnesses
 enter these general geometric results. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub)
 
-open UnitDiskVoronoi B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -48,7 +50,7 @@ theorem radial_outer_cluster_budget (K T : Finset (Fin D.B)) (w q : Point)
       · exact arcsin_width_mem (by linarith [D.radius_nonneg] : 0≤2*D.rho)
     | inr i => exact arcsin_width_mem D.radius_nonneg
   have hcover : ∀ t∈Set.Icc (0 : ℝ) 1,
-      ∃ j,FiniteCircularCaps.PeriodicCap (DiskRayCone.center (centers j)) (widths j) t := by
+      ∃ j,DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (centers j)) (widths j) t := by
     intro t _
     obtain ⟨o,ho⟩:=D.unit_circle_owner (boundaryPoint t) (boundaryPoint_sqNorm t)
     by_cases hoK : o∈K
@@ -69,7 +71,7 @@ theorem radial_outer_cluster_budget (K T : Finset (Fin D.B)) (w q : Point)
           rw [←hsquare]
           exact (sq_le_sq₀ hnorm (by linarith [D.radius_nonneg] : 0≤2*D.rho)).mpr
             (by linarith only [hnear,htriangle,hrod])
-        exact UnitCircleCover.disk_footprint_cap
+        exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap
           (by linarith [D.radius_nonneg] : 0≤2*D.rho)
           (by linarith [D.rho_quarter] : 2*D.rho<1) hsq
       · have hremaining : o∈remaining := by
@@ -79,11 +81,11 @@ theorem radial_outer_cluster_budget (K T : Finset (Fin D.B)) (w q : Point)
           · exact hoK h
           · exact hoT h
         refine ⟨Sum.inr ⟨o,hremaining⟩,?_⟩
-        exact UnitCircleCover.disk_footprint_cap D.radius_nonneg
+        exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap D.radius_nonneg
           (by linarith [D.rho_quarter]) ho
-  have h:=FiniteCircularCaps.one_le_sum_widths
-    (fun j=>DiskRayCone.center (centers j)) widths
-    (fun j=>DiskRayCone.center_mem (centers j)) hwidth hcover
+  have h:=DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths
+    (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center (centers j)) widths
+    (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem (centers j)) hwidth hcover
   have hcard : remaining.card=D.B-(K∪T).card := by
     dsimp only [remaining]
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),
@@ -174,4 +176,4 @@ theorem b15_adjacent_six_short_ear_single_endpoint (hB : D.B=15)
   · exact Or.inr ⟨fun h=>hnotboth h hoK,hoK⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -5,7 +5,7 @@ public import DiskCovering.N16.Lower.Classification.TargetIndices
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 def removedFanTargets : List ℕ :=
   [123, 126, 151] ++ [132, 133]
@@ -38,4 +38,4 @@ theorem retained_fan_models_of_boundary11 (key : FanKey) (hb : key.boundary = 11
     Nat.not_lt.mpr (removed_fan_target_boundary12 _ hremoved)
   simp [fanRowCheck, hmodel, fanMapCheck, hboundary, hcase] at hcheck
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -6,11 +6,13 @@ meta import DiskCovering.N26.Lower.B15.Macro.Original
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Macro
+namespace DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Candidate Classification Classification.ActualCentral UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle FiniteDirectedCycles Minimality.FullRim
-open TwoLayerBoundaryCount CentralRootBlock
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped BigOperators
 
 def balancedWord : List Nat := [1,2,2,2,2,2,2,2]
@@ -53,7 +55,7 @@ def ringOrder {k : Nat} (hk : k=8) (b : Fin k) : Fin 8 ≃ Fin k :=
 private theorem ring_next {k : Nat} (hk : k=8) (b : Fin k) (i : Fin 8) :
     ringOrder hk b (finRotate 8 i)=finRotate k (ringOrder hk b i) := by
   change rotateAt b (finCongr hk.symm (finRotate 8 i))=_
-  rw [FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next]
   rfl
 
 private theorem extend_with {R : ℝ} {D : RadialStrictVoronoiCover 26 R}
@@ -89,7 +91,7 @@ theorem balanced_from_chart {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : F
     have n₁' : c≠finRotate 8 a := by intro h; apply n₁; rw [←hc,h,ring_next,ha]
     have n₂' : a≠finRotate 8 c := by intro h; apply n₂; rw [←ha,h,ring_next,hc]
     obtain ⟨T,hl,_⟩ := get (A.rim.vertex i)
-    obtain ⟨f,hf⟩ := D.boundary.edge_has_face D.normalizedCover D.rho_half
+    obtain ⟨f,hf⟩ := (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.edge_has_face D.boundary) D.normalizedCover D.rho_half
       {A.rim.vertex i,A.rim.vertex j} ((pair_mem_voronoiEdges_iff _ _ _).mpr adj)
     have hA : T.label (centerOf (15+a.val))∈f.val := by rw [hl,ha]; exact hf (by simp)
     have hC : T.label (centerOf (15+c.val))∈f.val := by rw [hl,hc]; exact hf (by simp)
@@ -137,11 +139,11 @@ theorem balanced_from_chart {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : F
         · exact Or.inr (Or.inl (Fin.ext et))
         · exact Or.inr (Or.inr (Fin.ext et)))
       have edge := A.rim.inside_edge (e v)
-      obtain ⟨_,_,left,right,_,_,_,_⟩ := VoronoiFaceOrientation.directed_edge_owners D.normalizedCover _ edge
+      obtain ⟨_,_,left,right,_,_,_,_⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover _ edge
       have first : T.label (centerOf (15+t))=A.rim.vertex (e v) := hl v
       have next : T.label (centerOf (15+(t+1)%8))=A.rim.vertex (finRotate A.rim.size (e v)) := by
         have h := hl (finRotate 8 v)
-        have nextIndex : (finRotate 8 v).val=(t+1)%8 := FiniteDirectedCycles.finRotate_val v
+        have nextIndex : (finRotate 8 v).val=(t+1)%8 := DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val v
         have nextSite : e (finRotate 8 v)=finRotate A.rim.size (e v) := ring_next h8 b v
         rw [nextIndex,nextSite] at h
         exact h
@@ -168,4 +170,4 @@ theorem balanced_excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Fra
   · rw [hT,lab_deep D A hb _ b z h8]
 
 end
-end DiskCovering.N26.Residual.B15Macro
+end DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro

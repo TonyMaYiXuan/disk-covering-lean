@@ -9,26 +9,26 @@ public import DiskCovering.N16.Lower.Candidate.QuinticDirectModeBinding
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticFourierCompleteBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticFourierCompleteBinding
 
 open DiskCovering.N16.Root
 
 noncomputable section
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.IntegerCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticPhaseSemantics
-open DiskCovering.N16.Candidate.QuinticCoefficientFast
-open DiskCovering.N16.Candidate.QuinticFourierBinding
-open DiskCovering.N16.Candidate.QuinticQuarticGrouping
-open DiskCovering.N16.Candidate.QuinticIndexedFourier
-open DiskCovering.N16.Candidate.QuinticModeIndexBinding
-open DiskCovering.N16.Candidate.QuinticDirectModeBinding
-open DiskCovering.N16.Candidate.QuinticFourierScale
-open DiskCovering.N16.Candidate.QuinticFourierSemantics
-open DiskCovering.N16.Candidate.QuinticModeApproxIndexed
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
+open DiskCovering.N16.Lower.Candidate.QuinticFourierBinding
+open DiskCovering.N16.Lower.Candidate.QuinticQuarticGrouping
+open DiskCovering.N16.Lower.Candidate.QuinticIndexedFourier
+open DiskCovering.N16.Lower.Candidate.QuinticModeIndexBinding
+open DiskCovering.N16.Lower.Candidate.QuinticDirectModeBinding
+open DiskCovering.N16.Lower.Candidate.QuinticFourierScale
+open DiskCovering.N16.Lower.Candidate.QuinticFourierSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticModeApproxIndexed
 
 abbrev ModeIndex := Fin 2278
 abbrev AnchorIndex := Fin 12
@@ -259,14 +259,14 @@ theorem indexed_coefficient_eq_slow (m : ModeIndex) :
       _ = (7/10 : ℚ) * ((pairGrouped m : ℚ) / (scaleInt : ℚ)^3) := by ring
       _ = _ := by rw [pair_grouped_scale]
   have hqterm :
-      (3/20 : ℚ) / ((Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
+      (3/20 : ℚ) / ((DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
           (foldSum quarticContributions m.val : ℚ) / (scaleInt : ℚ)^5 =
-        (3/20 : ℚ) / ((Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
+        (3/20 : ℚ) / ((DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
           (∑ i : AnchorIndex, ∑ j : AnchorIndex, ∑ k : AnchorIndex, ∑ l : AnchorIndex,
             if quarticFrequency i j k l = (modes m).frequency then
               rationalQuarticWork i j k l else 0) := by
     calc
-      _ = (3/20 : ℚ) / ((Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
+      _ = (3/20 : ℚ) / ((DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
           ((foldSum quarticContributions m.val : ℚ) / (scaleInt : ℚ)^5) := by ring
       _ = _ := by rw [quartic_fold_scale]
   rw [hpterm, hqterm]
@@ -278,15 +278,15 @@ theorem slow_mode_coefficient_approx (m : ModeIndex) :
           Real.cos (modePhase m)| ≤
       (modeCoefficientError : ℝ) +
         |slowFourierCoefficient m| *
-          (DiskCovering.RationalTrig.radianError : ℝ) ∧
+          (Exact.Interval.RationalTrig.radianError : ℝ) ∧
     |((modes m).v : ℝ) / (modeCoefficientScale : ℝ) -
         slowFourierCoefficient m * (modeParitySign m : ℝ) *
           Real.sin (modePhase m)| ≤
       (modeCoefficientError : ℝ) +
         |slowFourierCoefficient m| *
-          (DiskCovering.RationalTrig.radianError : ℝ) := by
+          (Exact.Interval.RationalTrig.radianError : ℝ) := by
   rw [← indexed_coefficient_eq_slow m]
   exact mode_coefficient_approx_indexed m
 
 end
-end DiskCovering.N16.Candidate.QuinticFourierCompleteBinding
+end DiskCovering.N16.Lower.Candidate.QuinticFourierCompleteBinding

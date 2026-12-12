@@ -12,7 +12,8 @@ curvature now uses 3,504 D8 representatives with checked gauge transport;
 the legacy 54,264-matrix acceptance module is outside this import closure.
 The remaining arguments describe a competing realization of the original graph. -/
 
-namespace DiskCovering.N25.Candidate
+namespace DiskCovering.N25.Lower.Candidate
+open Root (radius)
 
 noncomputable section
 
@@ -27,4 +28,4 @@ theorem candidate_lower (θ : Angle) (z : Vertex → Point) (ρ : ℝ)
 
 
 end
-end DiskCovering.N25.Candidate
+end DiskCovering.N25.Lower.Candidate

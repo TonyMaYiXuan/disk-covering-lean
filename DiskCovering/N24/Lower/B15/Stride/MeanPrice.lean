@@ -5,8 +5,9 @@ public import DiskCovering.N24.Lower.B15.Stride.ActualCell
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.MeanPrice
-open Cells Polar Rings
+namespace DiskCovering.N24.Lower.B15.Stride.MeanPrice
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Stride.Cells DiskCovering.N24.Lower.B15.Stride.Polar DiskCovering.N24.Lower.B15.Rings
 open scoped BigOperators
 noncomputable section
 
@@ -51,12 +52,12 @@ private theorem dual {k : ℕ} (G need : ℝ) (q s g extra : Fin k→ℝ) (hg : 
   rw [eq]
   exact add_le_add (mul_le_mul_of_nonneg_left mass hg) (by simpa only [mul_div_assoc] using step)
 
-def w (c : Cell) (p : Pair) : ℝ := (stiffness (cellModel c) p:ℝ)/Circle.massScale
+def w (c : Cell) (p : Pair) : ℝ := (stiffness (cellModel c) p:ℝ)/DiskCovering.N24.Lower.B15.Circle.massScale
 def first (c : Cell) (p : Pair) := pairIndex c (ends (cellModel c) p).1
 def last (c : Cell) (p : Pair) := pairIndex c (ends (cellModel c) p).2
 
-variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : B14.CentralGeometry D} {H : ActualLayer D C}
-variable {hb : D.B=15} {a : Circle.Action} {L : Circle.CoreLabels.Labels D C} {g : Circle.Core} {c : Cell}
+variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : DiskCovering.N24.Lower.B14.CentralGeometry D} {H : ActualLayer D C}
+variable {hb : D.B=15} {a : DiskCovering.N24.Lower.B15.Circle.Action} {L : Circle.CoreLabels.Labels D C} {g : DiskCovering.N24.Lower.B15.Circle.Core} {c : Cell}
 
 /-- Integrate all sample inequalities with the same barycentric coordinates,
 then charge each two-ended price once to each true incident guard. -/
@@ -69,19 +70,19 @@ theorem excludes (F : Frame D C H hb a L g c) {d : ℕ}
     (cert : ∀ b,1<
        (∑ p,w c p*(F.r (first c p)^2+F.r (last c p)^2-2*(F.r (first c p)*F.r (last c p))*co b p))-
        (∑ i,(G+(q ((finRotate (m c)).symm i)+q i)/2)*F.s i)+
-       (G*(1-(15-(m c:ℝ))*StrideGeometry.arcMax)+
-         ∑ i,q i*(gap b i-((steps c i.val-1:ℕ):ℝ)*StrideGeometry.arcMax))) : False := by
+       (G*(1-(15-(m c:ℝ))*Rings.StrideGeometry.arcMax)+
+         ∑ i,q i*(gap b i-((steps c i.val-1:ℕ):ℝ)*Rings.StrideGeometry.arcMax))) : False := by
   let E (b : Fin d→Fin (m c)):=∑ p,w c p*(F.r (first c p)^2+F.r (last c p)^2-
     2*(F.r (first c p)*F.r (last c p))*co b p)
-  let extra (i : Fin (m c)):=((steps c i.val-1:ℕ):ℝ)*StrideGeometry.arcMax
+  let extra (i : Fin (m c)):=((steps c i.val-1:ℕ):ℝ)*Rings.StrideGeometry.arcMax
   let charge:=∑ i,(G+(q ((finRotate (m c)).symm i)+q i)/2)*F.s i
-  let need:=(1-(15-(m c:ℝ))*StrideGeometry.arcMax)
+  let need:=(1-(15-(m c:ℝ))*Rings.StrideGeometry.arcMax)
   have weighted : (∑ p,w c p*sqDist (F.pin (first c p)) (F.pin (last c p)))≤1 := by
     have eq : (∑ p,w c p*sqDist (F.pin (first c p)) (F.pin (last c p)))=
-        (∑ p,(stiffness (cellModel c) p:ℝ)*sqDist (F.pin (first c p)) (F.pin (last c p)))/Circle.massScale := by
+        (∑ p,(stiffness (cellModel c) p:ℝ)*sqDist (F.pin (first c p)) (F.pin (last c p)))/DiskCovering.N24.Lower.B15.Circle.massScale := by
       rw [Finset.sum_div];apply Finset.sum_congr rfl;intro p _;dsimp [w];ring
     rw [eq]
-    apply (div_le_one (by norm_num [Circle.massScale] : (0:ℝ)<Circle.massScale)).mpr
+    apply (div_le_one (by norm_num [DiskCovering.N24.Lower.B15.Circle.massScale] : (0:ℝ)<DiskCovering.N24.Lower.B15.Circle.massScale)).mpr
     exact F.energy
   have paid : average x E≤1 := by
     unfold E
@@ -107,4 +108,4 @@ theorem excludes (F : Frame D C H hb a L g c) {d : ℕ}
   linarith only [scored,credit,paid]
 
 end
-end DiskCovering.N24.B15.Stride.MeanPrice
+end DiskCovering.N24.Lower.B15.Stride.MeanPrice

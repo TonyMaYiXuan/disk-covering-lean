@@ -8,7 +8,8 @@ public import DiskCovering.N23.Lower.Classification.OriginEarBudget
 specified original cap-owner sets. The original cap tips remain in the
 owner set. These lemmas are independent of any old six-charge closure. -/
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
 open scoped BigOperators Classical
 noncomputable section
@@ -18,23 +19,23 @@ theorem shadow_subset_disjoint_deficit (hz : ShellNeighbors D S)
     (hinj : Function.Injective D.supportOwner)
     (T : Finset (Charge D S)) (K : Finset (Fin D.B))
     (hdis : Disjoint (T.image (chargeOwner D S hz)) K) :
-    (∑ c ∈ T,((gapCap : ℝ)-D.arc (chargeOwner D S hz c))) ≤
-      ((D.B : ℝ)-(K.card : ℝ))*(gapCap : ℝ)-1+(∑ o ∈ K,D.arc o) := by
+    (∑ c ∈ T,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))) ≤
+      ((D.B : ℝ)-(K.card : ℝ))*(gapCap : ℝ)-1+(∑ o ∈ K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
   have hi : Function.Injective (chargeOwner D S hz) :=
     hinj.comp (chargeEdge_injective D S hz)
-  have hsum : (∑ o ∈ T.image (chargeOwner D S hz),((gapCap : ℝ)-D.arc o)) =
-      ∑ c ∈ T,((gapCap : ℝ)-D.arc (chargeOwner D S hz c)) := by
+  have hsum : (∑ o ∈ T.image (chargeOwner D S hz),((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)) =
+      ∑ c ∈ T,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)) := by
     rw [Finset.sum_image]
     exact fun _ _ _ _ h => hi h
   have hall := Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.subset_univ (T.image (chargeOwner D S hz)∪K))
     (fun o _ _ => sub_nonneg.mpr (D.arc_lt_gapCap o).le)
-  have htotal : (∑ o : Fin D.B,((gapCap : ℝ)-D.arc o)) =
+  have htotal : (∑ o : Fin D.B,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)) =
       (D.B : ℝ)*(gapCap : ℝ)-1 := by
     simp only [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,
-      Fintype.card_fin,nsmul_eq_mul,D.arc_sum]
-  have hK : (∑ o ∈ K,((gapCap : ℝ)-D.arc o)) =
-      (K.card : ℝ)*(gapCap : ℝ)-(∑ o ∈ K,D.arc o) := by
+      Fintype.card_fin,nsmul_eq_mul,(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
+  have hK : (∑ o ∈ K,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)) =
+      (K.card : ℝ)*(gapCap : ℝ)-(∑ o ∈ K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     simp only [Finset.sum_sub_distrib,Finset.sum_const,nsmul_eq_mul]
   rw [Finset.sum_union hdis,hsum,htotal,hK] at hall
   linarith only [hall]
@@ -44,7 +45,7 @@ theorem shadow_subset_arc_resource (hz : ShellNeighbors D S)
     (T : Finset (Charge D S)) (K : Finset (Fin D.B))
     (hdis : Disjoint (T.image (chargeOwner D S hz)) K) :
     1-((D.B : ℝ)-(T.card : ℝ)-(K.card : ℝ))*(gapCap : ℝ) ≤
-      (∑ c ∈ T,D.arc (chargeOwner D S hz c))+(∑ o ∈ K,D.arc o) := by
+      (∑ c ∈ T,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))+(∑ o ∈ K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
   have h := shadow_subset_disjoint_deficit D S hz hinj T K hdis
   simp only [Finset.sum_sub_distrib,Finset.sum_const,nsmul_eq_mul] at h
   linarith only [h]
@@ -99,14 +100,14 @@ theorem shadow_mapped_resource (hz : ShellNeighbors D S)
     (hinj : Function.Injective D.supportOwner) (K : Finset (Fin D.B))
     (resource : Charge D S → ℝ)
     (hout : ∀ c ∈ shadowOutsideCharges D S hz K,
-      resource c = D.arc (chargeOwner D S hz c))
-    (hcap : (∑ o ∈ K,D.arc o) ≤ ∑ c ∈ shadowCapCharges D S hz K,resource c) :
+      resource c = (Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))
+    (hcap : (∑ o ∈ K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) ≤ ∑ c ∈ shadowCapCharges D S hz K,resource c) :
     1-((D.B : ℝ)-((shadowOutsideCharges D S hz K).card : ℝ)-(K.card : ℝ))*(gapCap : ℝ) ≤
       ∑ c : Charge D S,resource c := by
   have ha := shadow_subset_arc_resource D S hz hinj
     (shadowOutsideCharges D S hz K) K (shadow_outside_disjoint D S hz K)
   have ho : (∑ c ∈ shadowOutsideCharges D S hz K,resource c) =
-      ∑ c ∈ shadowOutsideCharges D S hz K,D.arc (chargeOwner D S hz c) :=
+      ∑ c ∈ shadowOutsideCharges D S hz K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c) :=
     Finset.sum_congr rfl hout
   have hs : (∑ c ∈ shadowOutsideCharges D S hz K,resource c)+
       (∑ c ∈ shadowCapCharges D S hz K,resource c) =
@@ -121,10 +122,10 @@ theorem shadow_resource_budget (hz : ShellNeighbors D S)
     (hdis : Disjoint (T.image (chargeOwner D S hz)) K)
     (v cost : Charge D S → ℝ) {price remainder : ℝ}
     (hp : 0 ≤ price) (hd : 1 ≤ (∑ c : Charge D S,v c)+remainder)
-    (hc : ∀ c ∈ T,v c+price*D.arc (chargeOwner D S hz c) ≤ cost c) :
+    (hc : ∀ c ∈ T,v c+price*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c) ≤ cost c) :
     1 ≤ (∑ c ∈ T,cost c)+(∑ c ∈ Finset.univ\T,v c)-price+
       price*((D.B : ℝ)-(T.card : ℝ)-(K.card : ℝ))*(gapCap : ℝ)+
-      price*(∑ o ∈ K,D.arc o)+remainder := by
+      price*(∑ o ∈ K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+remainder := by
   have hsplit : T∪(Finset.univ\T) = (Finset.univ : Finset (Charge D S)) := by
     ext c
     simp only [Finset.mem_union,Finset.mem_sdiff,Finset.mem_univ,true_and,iff_true]
@@ -145,4 +146,4 @@ theorem shadow_resource_budget (hz : ShellNeighbors D S)
   nlinarith only [hd,hcost,ha]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

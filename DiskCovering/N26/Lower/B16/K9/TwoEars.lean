@@ -9,11 +9,15 @@ meta import DiskCovering.N26.Lower.Minimality.CapLedger
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine.TwoEars
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.TwoEars
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (edge price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open Classification UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open Minimality Minimality.AnnulusFaces Minimality.BoundaryCaps26
-open InteriorVoronoiDegree VoronoiFaceOrientation VoronoiStarArea TwoLayerBoundaryCount
+open DiskCovering.N26.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.N26.Lower.Minimality Minimality.AnnulusFaces Minimality.BoundaryCaps26
+open DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -66,13 +70,13 @@ structure Ear (a : Fin D.B) where
     directedEdges (positiveTriangle back)
 
 theorem actualEar (hb : D.B=16) {a : Fin D.B} (ha : a∈earStarts D.boundary) : Nonempty (Ear D a) := by
-  obtain ⟨f,g,fg,hf,hg⟩ := OriginalOwnerEar.exists_faces D.boundary D.normalizedCover D.rho_half
+  obtain ⟨f,g,fg,hf,hg⟩ := DiskCovering.Geometry.UnitDiskVoronoi.OriginalOwnerEar.exists_faces D.boundary D.normalizedCover D.rho_half
     D.normalizedCover D.prepared.private_points (by change 4≤D.B; omega) a (Finset.mem_filter.mp ha).2
   exact ⟨⟨f,g,fg,hf,hg⟩⟩
 
 theorem front_marks {a : Fin D.B} (e : Ear D a) : marks D e.front=triple a := by
   ext i
-  simp only [mem_marks,e.shape,triple,D.boundary.next_eq_finRotate,Finset.mem_insert,Finset.mem_singleton,
+  simp only [mem_marks,e.shape,triple,(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),Finset.mem_insert,Finset.mem_singleton,
     D.boundary.owner_injective.eq_iff]
 
 theorem front_pure {a : Fin D.B} (e : Ear D a) : e.front.val⊆unitBoundaryCells D.center := by
@@ -87,13 +91,13 @@ theorem back_chord {a : Fin D.B} (e : Ear D a) : chord a⊆marks D e.back := by
   simp only [chord,Finset.mem_insert,Finset.mem_singleton] at hi
   rcases hi with rfl|rfl
   · exact (mem_marks D _ _).2 ha
-  · exact (mem_marks D _ _).2 (by simpa only [D.boundary.next_eq_finRotate] using hb)
+  · exact (mem_marks D _ _).2 (by simpa only [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] using hb)
 
 theorem front_dart {a i : Fin D.B} (e : Ear D a) (hi : i∈sides a) :
     (D.boundary.owner i,D.boundary.owner (D.boundary.next i))∈directedEdges (positiveTriangle e.front) := by
-  simp only [sides,Finset.mem_insert,Finset.mem_singleton,←D.boundary.next_eq_finRotate] at hi
+  simp only [sides,Finset.mem_insert,Finset.mem_singleton,←(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] at hi
   rcases hi with rfl|rfl <;>
-    apply BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half _ e.front <;>
+    apply DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half _ e.front <;>
     rw [e.shape] <;> simp
 
 theorem marks_small {f : D.Face} (notAll : ¬f.val⊆unitBoundaryCells D.center) :
@@ -160,8 +164,8 @@ private theorem charged {a b : Fin D.B} (hb : D.B=16) (ab : a≠b)
       intro j hj
       apply (mem_marks D _ _).2
       apply paired D i
-      simpa only [sides,BoundaryCycle.boundaryEdge,Finset.mem_insert,Finset.mem_singleton,
-        D.boundary.next_eq_finRotate,D.boundary.owner_injective.eq_iff] using hj
+      simpa only [sides,DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge,Finset.mem_insert,Finset.mem_singleton,
+        (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),D.boundary.owner_injective.eq_iff] using hj
     have no (k : Fin D.B) (p : Ear D k) (hi : i∉sides k) : row D i≠p.front := by
       intro eq
       rw [eq,front_marks] at sub
@@ -176,7 +180,7 @@ private theorem charged {a b : Fin D.B} (hb : D.B=16) (ab : a≠b)
       exact (Finset.mem_insert.mp hit).elim left (fun mem => right (Finset.mem_singleton.mp mem))
     exact (pure_cases h).elim (no a e (notSide ha han)) (no b g (notSide hbe hbn))
 
-open Minimality.EarRows CentralBarrier
+open Minimality.EarRows DiskCovering.Geometry.CentralPatch.CentralBarrier
 
 private theorem boundary_cost (cap : R≤workingUpper) (hb : D.B=16) {a b : Fin D.B}
     (e : Ear D a) (g : Ear D b) (off : Disjoint (sides a) (sides b)) :
@@ -188,7 +192,7 @@ private theorem boundary_cost (cap : R≤workingUpper) (hb : D.B=16) {a b : Fin 
   have sn (i : Fin D.B) : i≠finRotate D.B i := by
     intro eq
     apply D.boundary.neighbor_labels_ne (by change 2≤D.B; omega) i
-    exact congrArg D.boundary.owner (by simpa only [D.boundary.next_eq_finRotate] using eq)
+    exact congrArg D.boundary.owner (by simpa only [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] using eq)
   have sep (i j : Fin D.B) (hi : i∈sides a) (hj : j∈sides b) : i≠j := by
     intro eq
     exact Finset.disjoint_left.mp off hi (eq.symm ▸ hj)
@@ -199,15 +203,15 @@ private theorem boundary_cost (cap : R≤workingUpper) (hb : D.B=16) {a b : Fin 
   have slots (i : Fin D.B) : ∑ j∈sides i,x j=x i+x (finRotate D.B i) := by
     rw [sides,Finset.sum_insert (by simpa using sn i : i∉({finRotate _ i}:Finset _)),Finset.sum_singleton]
   have sa : -548/100 ≤ ∑ i∈sides a,x i := by
-    have price := CapBack.paid_at D cap (Or.inr hb) e.front e.back a e.shape e.edge
-    rw [D.boundary.next_eq_finRotate] at price
+    have price := Minimality.CapBack.paid_at D cap (Or.inr hb) e.front e.back a e.shape e.edge
+    rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] at price
     rw [slots]
     dsimp only [x]
     simp only [F,chooseAt,ite_true,ite_eq_right (sn a).symm]
     linarith only [price]
   have sb : -548/100 ≤ ∑ i∈sides b,x i := by
-    have price := CapBack.paid_at D cap (Or.inr hb) g.front g.back b g.shape g.edge
-    rw [D.boundary.next_eq_finRotate] at price
+    have price := Minimality.CapBack.paid_at D cap (Or.inr hb) g.front g.back b g.shape g.edge
+    rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)] at price
     rw [slots]
     dsimp only [x]
     simp only [F,chooseAt,ite_true,ite_eq_right ab.symm,ite_eq_right anb.symm,ite_eq_right nab.symm,
@@ -221,8 +225,8 @@ private theorem boundary_cost (cap : R≤workingUpper) (hb : D.B=16) {a b : Fin 
   have reg := Finset.sum_le_sum (s:=T) (f:=fun _ => -(3517/1000 : ℝ)) (g:=x) (fun i hi => by
     have out := (Finset.mem_sdiff.mp hi).2
     simp only [Finset.mem_union,sides,Finset.mem_insert,Finset.mem_singleton,not_or] at out
-    have p := AnnulusTwelve.price_row D cap i
-    norm_num only [AnnulusTwelve.intercept,Rat.cast_div,Rat.cast_neg,Rat.cast_ofNat,Nat.cast_ofNat] at p
+    have p := Minimality.AnnulusTwelve.price_row D cap i
+    norm_num only [Minimality.AnnulusTwelve.intercept,Rat.cast_div,Rat.cast_neg,Rat.cast_ofNat,Nat.cast_ofNat] at p
     dsimp only [x]
     simp only [F,chooseAt,ite_eq_right out.1.1,ite_eq_right out.1.2,ite_eq_right out.2.1,ite_eq_right out.2.2]
     linarith only [p])
@@ -232,16 +236,16 @@ private theorem boundary_cost (cap : R≤workingUpper) (hb : D.B=16) {a b : Fin 
   rw [Finset.sum_union off] at split
   have complete : (∑ i,x i) = (∑ i,W D.boundary i)-(∑ i,scale D (F i))-24*Real.pi := by
     simp only [x,Finset.sum_sub_distrib,←Finset.mul_sum,
-      RawRows.angle_total D.boundary D.normalizedCover (D.rho_lt.le.trans cap)]
+      Minimality.RawRows.angle_total D.boundary D.normalizedCover (D.rho_lt.le.trans cap)]
     ring
   change _ ≤ (∑ i,W D.boundary i)-(∑ i,scale D (F i))
   linarith only [sa,sb,reg,split,complete]
 
 private theorem small_marks_of_paired {z : Fin D.m} (hz : z∈deepSites D.center) {f : D.Face}
-    (hf : f∈Star.pairedFaces D.normalizedCover D.prepared.private_points hz) : (marks D f).card≤1 := by
+    (hf : f∈DiskCovering.N26.Lower.Residual.Star.pairedFaces D.normalizedCover D.prepared.private_points hz) : (marks D f).card≤1 := by
   by_contra! bad
   obtain ⟨i,hi,j,hj,ij⟩ := Finset.one_lt_card.mp bad
-  obtain ⟨x,hx,y,hy,xy,nx,ny⟩ := Star.two_interior D.normalizedCover D.prepared.private_points hz hf
+  obtain ⟨x,hx,y,hy,xy,nx,ny⟩ := DiskCovering.N26.Lower.Residual.Star.two_interior D.normalizedCover D.prepared.private_points hz hf
   have neq {u : Fin D.m} (nu : u∉unitBoundaryCells D.center) (k : Fin D.B) : u≠D.boundary.owner k := by
     rintro rfl
     exact nu (D.boundary.owner_boundary k)
@@ -267,7 +271,7 @@ theorem excludes (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16)
   obtain ⟨g⟩ := actualEar D hb gb
   let F := chooseAt a b e.front e.back g.front g.back (row D)
   let G := Finset.univ.image F
-  let p := Star.pairedFaces D.normalizedCover D.prepared.private_points hz
+  let p := DiskCovering.N26.Lower.Residual.Star.pairedFaces D.normalizedCover D.prepared.private_points hz
   obtain ⟨off,hkey⟩ := charged D hb ab e g pure
   have inj : Function.Injective F := by
     intro i j eq
@@ -288,12 +292,12 @@ theorem excludes (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16)
     have big := signature_size hb a b i
     omega
   have rho := D.rho_lt.le.trans cap
-  have total := RawRows.shoelace D.boundary D.normalizedCover rho
+  have total := Minimality.RawRows.shoelace D.boundary D.normalizedCover rho
   change (∑ i,W D.boundary i)=∑ f,scale D f at total
-  have card := RawRows.count_faces D.boundary D.normalizedCover rho
+  have card := Minimality.RawRows.count_faces D.boundary D.normalizedCover rho
   change Fintype.card D.Face+D.B+2=2*D.m at card
   have pc : p.card=2*(neighbors D.center z).card :=
-    Star.paired_card D.normalizedCover D.prepared.private_points hz
+    DiskCovering.N26.Lower.Residual.Star.paired_card D.normalizedCover D.prepared.private_points hz
   let T := Finset.univ \ (G∪p)
   have tc : T.card+p.card=18 := by
     dsimp only [T]
@@ -301,8 +305,8 @@ theorem excludes (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16)
     have sub := Finset.card_le_card (Finset.subset_univ (G∪p))
     rw [Finset.card_union_of_disjoint dis,Finset.card_univ,gc] at sub
     omega
-  have rem := Finset.sum_le_sum (s:=T) (fun f _ => RawRows.face_cost D.normalizedCover rho f)
-  change (∑ f∈T,scale D f)≤∑ _∈T,VoronoiStarArea.A at rem
+  have rem := Finset.sum_le_sum (s:=T) (fun f _ => Minimality.RawRows.face_cost D.normalizedCover rho f)
+  change (∑ f∈T,scale D f)≤∑ _∈T,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A at rem
   rw [Finset.sum_const,nsmul_eq_mul] at rem
   have split := Finset.sum_sdiff (f:=scale D) (Finset.subset_univ (G∪p))
   change (∑ f∈T,scale D f)+(∑ f∈G∪p,scale D f)=∑ f,scale D f at split
@@ -310,16 +314,16 @@ theorem excludes (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16)
   have gsum : (∑ f∈G,scale D f)=∑ i,scale D (F i) := Finset.sum_image (fun i _ j _ eq => inj eq)
   have lower := boundary_cost D cap hb e g off
   change _ ≤ (∑ i,W D.boundary i)-(∑ i,scale D (F i)) at lower
-  have res : 24*Real.pi-12*(3517/1000)-2*(548/100)≤(∑ f∈p,scale D f)+(T.card:ℝ)*VoronoiStarArea.A := by
+  have res : 24*Real.pi-12*(3517/1000)-2*(548/100)≤(∑ f∈p,scale D f)+(T.card:ℝ)*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A := by
     linarith only [split,total,gsum,lower,rem]
   simp only [scale,←Finset.sum_div] at res
   rcases degree with four|eight
-  · have stars := Star.paired_four D.normalizedCover D.prepared.private_points hz rho four
+  · have stars := DiskCovering.N26.Lower.Residual.Star.paired_four D.normalizedCover D.prepared.private_points hz rho four
     change (∑ f∈p,area f)/workingUpper^2≤4*(4301/2000) at stars
     rw [show T.card=10 by omega] at res
     simp only [Nat.cast_ofNat] at res
-    linarith only [stars,res,Minimality.area_bounds.2,Real.pi_gt_d20]
-  · have stars := Star.paired_eight D.normalizedCover D.prepared.private_points hz rho eight
+    linarith only [stars,res,DiskCovering.N26.Lower.Minimality.area_bounds.2,Real.pi_gt_d20]
+  · have stars := DiskCovering.N26.Lower.Residual.Star.paired_eight D.normalizedCover D.prepared.private_points hz rho eight
     change (∑ f∈p,area f)/workingUpper^2≤8*(1+Real.sqrt 2) at stars
     have root : Real.sqrt 2≤1415/1000 := by
       by_contra! bad
@@ -327,9 +331,9 @@ theorem excludes (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16)
       nlinarith only [hh,Real.sq_sqrt (by norm_num : (0:ℝ)≤2)]
     rw [show T.card=2 by omega] at res
     simp only [Nat.cast_ofNat] at res
-    linarith only [stars,res,Minimality.area_bounds.2,Real.pi_gt_d20,root]
+    linarith only [stars,res,DiskCovering.N26.Lower.Minimality.area_bounds.2,Real.pi_gt_d20,root]
 
-open Classification.ActualCentral CentralRootBlock
+open Classification.ActualCentral DiskCovering.Geometry.CentralPatch.CentralRootBlock
 
 /-- Positions in the positive original nine-shell ordering with a genuine spoke. -/
 def spokeIndices (m : Fin 512) : Finset Shell := Finset.univ.filter (fun i => m.val.testBit i.val)
@@ -350,7 +354,7 @@ theorem actual_spokes (ten : (originalBlock C.root).card=10)
     have adj := mem_neighbors.mp hv
     have inQ : v∈Finset.univ.image (label C nine) := by
       rw [label_range C nine ten,full]
-      exact CentralRootBlock.deep_neighbor_interior C.root.property C.rootDeep adj
+      exact DiskCovering.Geometry.CentralPatch.CentralRootBlock.deep_neighbor_interior C.root.property C.rootDeep adj
     obtain ⟨k,_,hk⟩ := Finset.mem_image.mp inQ
     by_cases shell : k.val<9
     · let i : Shell := ⟨k.val,shell⟩
@@ -371,7 +375,7 @@ theorem actual_mask_excludes (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16
     (two : 2≤(earStarts D.boundary).card) :
     let h := (spokeIndices (neighborMask (actualFaces C nine))).card
     ¬(h=4 ∨ h=8) := by
-  have count := D.boundary_add_interior
+  have count := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at count
   have full : originalBlock C.root=interiorSites D.center :=
     Finset.eq_of_subset_of_card_le (originalBlock_subset C.root) (by omega)
@@ -380,4 +384,4 @@ theorem actual_mask_excludes (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16
   exact excludes D cap hm hb pure two (Finset.mem_sdiff.mpr ⟨C.root.property,C.rootDeep⟩)
 
 end
-end DiskCovering.N26.Residual.B16Nine.TwoEars
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.TwoEars

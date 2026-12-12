@@ -12,19 +12,20 @@ all other selected owners retain their common slope-one price. This
 handles normal and repeated-normal owners separately and is independent
 of the boundary size, normal-face count and number of repeated owners.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 theorem disjoint_arc_lower (T K : Finset (Fin D.B)) (hdis : Disjoint T K) :
     1-((D.B : ℝ)-(T.card : ℝ)-(K.card : ℝ))*(gapCap : ℝ)-
-        (∑ o∈K,D.arc o)≤∑ o∈T,D.arc o := by
+        (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤∑ o∈T,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
   have htotal : (∑ o : Fin D.B,ownerDeficit D o)=(D.B : ℝ)*(gapCap : ℝ)-1 := by
     simp only [ownerDeficit,Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,
-      Fintype.card_fin,nsmul_eq_mul,D.arc_sum]
+      Fintype.card_fin,nsmul_eq_mul,(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
   have h:=Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ (T∪K))
     (fun o _ _=>ownerDeficit_nonneg D o)
   rw [Finset.sum_union hdis,htotal] at h
@@ -73,7 +74,7 @@ theorem ownerCost_sum : (∑ o∈G.usedOwners,G.ownerCost o)=G.baseCost := by
   exact h.symm
 
 theorem owner_net_price (o : Fin D.B) (ho : o∈G.usedOwners) :
-    G.ownerNet (eta : ℝ) o≤G.ownerCost o-D.arc o := by
+    G.ownerNet (eta : ℝ) o≤G.ownerCost o-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
   by_cases hr : o∈G.repeatedOwners
   · let p : G.PairOwner:=⟨o,hr⟩
     rw [show G.ownerNet (eta : ℝ) o=G.pairNet (eta : ℝ) p from G.ownerNet_pair _ p]
@@ -85,8 +86,8 @@ theorem owner_net_price (o : Fin D.B) (ho : o∈G.usedOwners) :
 theorem single_zero_price (o : G.SingleOwner) : G.singleNet (eta : ℝ) o≤21/200 := by
   have ht:=edgeTurn_le_edgeView D S (G.single o).val
   have hc:=normal_capacity D S (G.single o)
-  let a:=D.arc (D.supportOwner (normalIndex D S (G.single o).val (G.single o).property))
-  have hz:=Geometry.NNZeroArcPrice.ordinary_zero_arc_bound
+  let a:=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (normalIndex D S (G.single o).val (G.single o).property))
+  have hz:=DiskCovering.N23.Lower.Geometry.NNZeroArcPrice.ordinary_zero_arc_bound
     (D.physical_arc (D.supportOwner (normalIndex D S (G.single o).val (G.single o).property)))
     (edgePhase_mem D S (G.single o).val)
   change edgeView D S (G.single o).val≤E U a (edgePhase D S (G.single o).val) at hc
@@ -99,7 +100,7 @@ theorem single_zero_price (o : G.SingleOwner) : G.singleNet (eta : ℝ) o≤21/2
 theorem pair_zero_price (o : G.PairOwner) : G.pairNet (eta : ℝ) o≤137/1000 := by
   have hg:=(G.pair o).geometric_net_bound
     (show (0 : ℝ)≤(eta : ℝ) by norm_num [eta])
-  have hz:=Geometry.NNZeroArcPrice.repeated_zero_arc_bound
+  have hz:=DiskCovering.N23.Lower.Geometry.NNZeroArcPrice.repeated_zero_arc_bound
     (G.pair o).physical_arc (G.pair o).delta_mem
   unfold pairNet
   norm_num only [eta,Rat.cast_div,Rat.cast_ofNat] at *
@@ -115,12 +116,12 @@ def pairCapBudget (β : ℝ) : ℝ:=G.baseCost-(CH : ℝ)+137/1000-1+
   ((D.B : ℝ)-(G.usedOwners.card : ℝ)-2)*(gapCap : ℝ)+β+2*(eta : ℝ)
 
 theorem empty_cap_budget (K : Finset (Fin D.B)) (hk : K.card=3)
-    (hdis : Disjoint G.usedOwners K) {β : ℝ} (hβ : (∑ o∈K,D.arc o)≤β) :
+    (hdis : Disjoint G.usedOwners K) {β : ℝ} (hβ : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤β) :
     1≤G.emptyCapBudget β := by
   have hn:=G.owner_net_lower
   have hp:=Finset.sum_le_sum (fun o ho=>G.owner_net_price o ho)
   change (∑ o∈G.usedOwners,G.ownerNet (eta : ℝ) o)≤
-    ∑ o∈G.usedOwners,(G.ownerCost o-D.arc o) at hp
+    ∑ o∈G.usedOwners,(G.ownerCost o-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) at hp
   rw [Finset.sum_sub_distrib,G.ownerCost_sum] at hp
   have ha:=disjoint_arc_lower D G.usedOwners K hdis
   rw [hk] at ha
@@ -130,7 +131,7 @@ theorem empty_cap_budget (K : Finset (Fin D.B)) (hk : K.card=3)
 
 theorem selected_cap_budget (K : Finset (Fin D.B)) (hk : K.card=3)
     {o : Fin D.B} (ho : o∈G.usedOwners) (hinter : G.usedOwners∩K={o})
-    {β c₀ : ℝ} (hβ : (∑ a∈K,D.arc a)≤β)
+    {β c₀ : ℝ} (hβ : (∑ a∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) a)≤β)
     (hzero : G.ownerNet (eta : ℝ) o≤c₀) :
     1≤G.baseCost-G.ownerCost o+c₀-1+
       ((D.B : ℝ)-(G.usedOwners.card : ℝ)-2)*(gapCap : ℝ)+β+2*(eta : ℝ) := by
@@ -160,7 +161,7 @@ theorem selected_cap_budget (K : Finset (Fin D.B)) (hk : K.card=3)
 cap, if any, is selected. No intersection assumption is dropped. -/
 theorem cap_budget_cases (K : Finset (Fin D.B)) (hk : K.card=3)
     (hinter : (G.usedOwners∩K).card≤1)
-    {β : ℝ} (hβ : (∑ o∈K,D.arc o)≤β) :
+    {β : ℝ} (hβ : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤β) :
     1≤G.emptyCapBudget β ∨ 1≤G.singleCapBudget β ∨ 1≤G.pairCapBudget β := by
   by_cases hzero : (G.usedOwners∩K).card=0
   · left
@@ -189,4 +190,4 @@ theorem cap_budget_cases (K : Finset (Fin D.B)) (hk : K.card=3)
 end Data
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping

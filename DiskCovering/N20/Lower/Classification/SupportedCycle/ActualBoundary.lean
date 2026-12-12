@@ -19,10 +19,12 @@ at actual Voronoi triples, and all incidence and connectivity statements
 refer to the complete actual face set.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi RadialNormalization FiniteLinkEuler
-open UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 noncomputable section
 
 structure BoundaryModel (m : ℕ) (r : ℝ) (centers : Fin m → Point) where
@@ -31,6 +33,8 @@ structure BoundaryModel (m : ℕ) (r : ℝ) (centers : Fin m → Point) where
   radius_lt_half : r < 1/2
 
 namespace BoundaryModel
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 variable {m : ℕ} {r : ℝ} {centers : Fin m → Point}
   (model : BoundaryModel m r centers)
@@ -62,7 +66,7 @@ theorem boundary_step_edge (i : Fin model.cycle.count) :
 theorem next_eq_finRotate (i : Fin model.cycle.count) :
     model.cycle.next i=finRotate model.cycle.count i := by
   apply Fin.ext
-  simpa [BoundaryCycle.next] using (FiniteDirectedCycles.finRotate_val i).symm
+  simpa [Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] using (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
 
 /-- An actual pair is on the outer owner cycle exactly when the two
 clipped cells meet at an actual unit point. -/
@@ -80,7 +84,7 @@ of the boundary Voronoi segment is a triple, and every incident face has
 that same endpoint as its canonical circumcenter witness. -/
 theorem boundary_pair_faces_eq_one
     (_hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (_hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (_hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -88,13 +92,13 @@ theorem boundary_pair_faces_eq_one
     {i j : Fin m} (hij : i ≠ j) {p : Point} (hp : sqNorm p=1)
     (hi : VoronoiCell centers i p) (hj : VoronoiCell centers j p) :
     (voronoiPairFaces centers i j).card=1 :=
-  RadialBoundaryCycle.boundary_pair_faces_eq_one model.normalized model.radius_lt_half hij hp hi
+  Geometry.UnitDiskVoronoi.RadialBoundaryCycle.boundary_pair_faces_eq_one model.normalized model.radius_lt_half hij hp hi
     hj
 
 end BoundaryModel
 
 /-- The adapter retains the prepared cover's original circle and sites. -/
-def _root_.DiskCovering.N20.Classification.Data.boundaryModel
+def _root_.DiskCovering.N20.Lower.Classification.Data.boundaryModel
     {R : ℝ} (D : Data R) (hRU : R ≤ radiusUpper) :
     BoundaryModel D.prepared.m D.workingRadius D.prepared.center :=
   ⟨D.prepared.normalizedCover,D.cycle,(D.below_ceiling.trans_le hRU).trans radiusUpper_lt_half⟩
@@ -105,7 +109,7 @@ theorem BoundaryModel.actualLink_edge_has_face
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -113,7 +117,7 @@ theorem BoundaryModel.actualLink_edge_has_face
     (i j : Fin m) (hadj : (actualLinkSkeleton centers).Adj i j) :
     ∃ f : ActualFace centers,
       i ∈ f.linkTriangle.vertices ∧ j ∈ f.linkTriangle.vertices :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_edge_has_face m r centers model.radialDiagram
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_edge_has_face m r centers model.radialDiagram
     hnoThree hnoFour hnoBoundary i j hadj
 
 /-- The generic incidence count is one precisely on the real owner boundary
@@ -122,7 +126,7 @@ theorem BoundaryModel.actualLink_pair_incidence
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -130,7 +134,7 @@ theorem BoundaryModel.actualLink_pair_incidence
     (i j : Fin m) (hadj : (actualLinkSkeleton centers).Adj i j) :
     (Finset.univ.filter (fun f : ActualFace centers => s(i,j) ∈ f.linkTriangle.edges)).card =
       if ({i,j} : Finset (Fin m)) ∈ model.boundaryEdges then 1 else 2 :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_pair_incidence m r centers model.radialDiagram
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_pair_incidence m r centers model.radialDiagram
     hnoThree hnoFour hnoBoundary i j hadj
 
 /-- At a real boundary owner, the only boundary edges are its two adjacent
@@ -144,7 +148,7 @@ theorem BoundaryModel.actualLink_boundary_edges_at_owner
         model.cycle.owner (model.cycle.next i)) ∨
       e = s(model.cycle.owner
         ((finRotate model.cycle.count).symm i), model.cycle.owner i) :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_boundary_edges_at_owner m r centers
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_boundary_edges_at_owner m r centers
     model.radialDiagram i e
 
 /-- The two actual faces on the boundary edges adjacent to one boundary
@@ -153,7 +157,7 @@ theorem BoundaryModel.actualLink_boundary_faces_reachable
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -164,9 +168,9 @@ theorem BoundaryModel.actualLink_boundary_faces_reachable
       model.cycle.owner i) ∈ f.linkTriangle.edges)
     (hg : s(model.cycle.owner i,
       model.cycle.owner (model.cycle.next i)) ∈ g.linkTriangle.edges) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : ActualFace centers => fun e => e ∈ f.linkTriangle.edges)).Reachable f g :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_boundary_faces_reachable m r centers
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_boundary_faces_reachable m r centers
     model.radialDiagram hnoThree hnoFour hnoBoundary i f g hf hg
 
 /-- Every original owner-cycle edge has exactly one actual face. -/
@@ -174,7 +178,7 @@ theorem BoundaryModel.actualLink_boundary_face_unique
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -183,27 +187,27 @@ theorem BoundaryModel.actualLink_boundary_face_unique
     ∃! f : ActualFace centers,
       s(model.cycle.owner i,
         model.cycle.owner (model.cycle.next i)) ∈ f.linkTriangle.edges :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_boundary_face_unique m r centers model.radialDiagram
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_boundary_face_unique m r centers model.radialDiagram
     hnoThree hnoFour hnoBoundary i
 
 noncomputable def BoundaryModel.actualLink_boundaryFace
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     (i : Fin model.cycle.count) : ActualFace centers :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_boundaryFace m r centers model.radialDiagram
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_boundaryFace m r centers model.radialDiagram
     hnoThree hnoFour hnoBoundary i
 
 theorem BoundaryModel.actualLink_boundaryFace_incident
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -212,7 +216,7 @@ theorem BoundaryModel.actualLink_boundaryFace_incident
     s(model.cycle.owner i,
       model.cycle.owner (model.cycle.next i)) ∈
         (model.actualLink_boundaryFace hnoThree hnoFour hnoBoundary i).linkTriangle.edges :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_boundaryFace_incident m r centers
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_boundaryFace_incident m r centers
     model.radialDiagram hnoThree hnoFour hnoBoundary i
 
 /-- All real faces are connected by shared real edges.  First the boundary
@@ -222,14 +226,14 @@ theorem BoundaryModel.actualLink_faces_connected
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : ActualFace centers => fun e => e ∈ f.linkTriangle.edges)).Connected :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_faces_connected m r centers model.radialDiagram
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_faces_connected m r centers model.radialDiagram
     hnoThree hnoFour hnoBoundary
 
 /-- Every actual site belongs to a real face once there are at least two
@@ -239,24 +243,24 @@ theorem BoundaryModel.actualLink_vertex_has_face
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers) (hm : 2 ≤ m)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     (i : Fin m) : ∃ f : ActualFace centers, i ∈ f.linkTriangle.vertices :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_vertex_has_face m r centers model.radialDiagram hm
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_vertex_has_face m r centers model.radialDiagram hm
     hnoThree hnoFour hnoBoundary i
 
 /-- The generic graph's unordered-edge count is the existing actual Voronoi
 edge count; converting a pair to a finite set is injective. -/
 theorem actualLink_skeleton_edge_card {m : ℕ} (centers : Fin m → Point) :
     Nat.card (actualLinkSkeleton centers).edgeSet = (voronoiEdges centers).card :=
-  @UnitDiskVoronoi.actualLink_skeleton_edge_card m centers
+  @Geometry.UnitDiskVoronoi.actualLink_skeleton_edge_card m centers
 
 theorem actualLink_face_card {m : ℕ} (centers : Fin m → Point) :
     Fintype.card (ActualFace centers) = (voronoiFaces centers).card :=
-  @UnitDiskVoronoi.actualLink_face_card m centers
+  @Geometry.UnitDiskVoronoi.actualLink_face_card m centers
 
 theorem BoundaryModel.actualLink_euler
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
@@ -265,7 +269,7 @@ theorem BoundaryModel.actualLink_euler
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l)) :
     Fintype.card (Fin m) + Fintype.card (ActualFace centers) =
       Nat.card (actualLinkSkeleton centers).edgeSet + 1 :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_euler m r centers model.radialDiagram hnoFour
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_euler m r centers model.radialDiagram hnoFour
 
 /-- Once the genuine actual face adjacency graph is connected, the generic
 split argument gives the link connectivity of every actual site. -/
@@ -273,17 +277,17 @@ theorem BoundaryModel.actualLink_connected_of_faceGraph
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
-    (hfaces : (DiskCovering.FiniteLinkGraph.faceGraph
+    (hfaces : (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : ActualFace centers => fun e => e ∈ f.linkTriangle.edges)).Connected)
     (v : Fin m) :
     ∀ a b, (actualLinkSkeleton centers).Adj v a → (actualLinkSkeleton centers).Adj v b →
       (triangleLinkGraph (fun f : ActualFace centers => f.linkTriangle) v).Reachable a b :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_connected_of_faceGraph m r centers
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_connected_of_faceGraph m r centers
     model.radialDiagram hnoThree hnoFour hnoBoundary hfaces v
 
 /-- Each actual site's Voronoi-neighbor link is connected. -/
@@ -291,7 +295,7 @@ theorem BoundaryModel.actualLink_connected
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : BoundaryModel m r centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -299,7 +303,7 @@ theorem BoundaryModel.actualLink_connected
     (v : Fin m) :
     ∀ a b, (actualLinkSkeleton centers).Adj v a → (actualLinkSkeleton centers).Adj v b →
       (triangleLinkGraph (fun f : ActualFace centers => f.linkTriangle) v).Reachable a b :=
-  @UnitDiskVoronoi.RadialDiagram.actualLink_connected m r centers model.radialDiagram hnoThree
+  @Geometry.UnitDiskVoronoi.RadialDiagram.actualLink_connected m r centers model.radialDiagram hnoThree
     hnoFour hnoBoundary v
 
 /-- Public form with all general-position facts supplied by the actual
@@ -322,4 +326,4 @@ theorem BoundaryModel.boundary_face_unique
 
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

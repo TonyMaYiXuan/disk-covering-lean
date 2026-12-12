@@ -11,9 +11,9 @@ retains its precise local boundary at that site, which is used to prove
 the block's neighbor links by parity.
 -/
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
 
-open UnitDiskVoronoi ActualFaceGeometry FiniteCycleFilling CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -77,14 +77,14 @@ theorem pairIndicator_owner_zero {i j : Fin C.siteCount}
   intro hm
   change o ∈ s(i,j) at hm
   rcases Sym2.mem_iff.mp hm with rfl | rfl
-  · exact (TwoLayerBoundaryCount.mem_interiorSites.mp hi) ho
-  · exact (TwoLayerBoundaryCount.mem_interiorSites.mp hj) ho
+  · exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp hi) ho
+  · exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp hj) ho
 
 /-- The edge chain of a path, with repetitions canceled in F₂.  Its end
 boundary and both kinds of excluded sites are proved inductively from the
 actual deletion path. -/
 theorem avoidingPathChain (v a b : InteriorVertex C.centers)
-    (hp : Relation.ReflTransGen (RootBlock.edgeWithout (adj C.centers) v) a b) :
+    (hp : Relation.ReflTransGen (Combinatorics.RootBlock.edgeWithout (adj C.centers) v) a b) :
     ∃ chain : ActualEdge C.centers → ZMod 2,
       C.edgeBoundary chain = C.vertexIndicator a.val + C.vertexIndicator b.val ∧
       (∀ (e : ActualEdge C.centers) (o : Fin C.siteCount),
@@ -129,7 +129,7 @@ of exactly the two named edges, with no implicit edge reconstruction. -/
 theorem filling_of_avoidingPath (v a b : InteriorVertex C.centers)
     (hva : (actualLinkSkeleton C.centers).Adj v.val a.val)
     (hvb : (actualLinkSkeleton C.centers).Adj v.val b.val)
-    (hp : Relation.ReflTransGen (RootBlock.edgeWithout (adj C.centers) v) a b) :
+    (hp : Relation.ReflTransGen (Combinatorics.RootBlock.edgeWithout (adj C.centers) v) a b) :
     ∃ F : NonownerFilling C, ∀ e : ActualEdge C.centers, v.val ∈ e.val →
       F.chain e = C.edgeIndicator (C.actualPairEdge v.val a.val hva) e +
         C.edgeIndicator (C.actualPairEdge v.val b.val hvb) e := by
@@ -163,4 +163,4 @@ theorem filling_of_avoidingPath (v a b : InteriorVertex C.centers)
 
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

@@ -5,9 +5,12 @@ public import DiskCovering.N24.Lower.B13.OriginalTriangle
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.MultiStar
-open UnitDiskVoronoi RadialNormalization InteriorVoronoiDegree VoronoiStarArea VoronoiStarBudget
-open OriginalTriangle FiniteCycleFilling
+namespace DiskCovering.N24.Lower.B13.MultiStar
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open DiskCovering.N24.Lower.B13.OriginalTriangle Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -21,12 +24,12 @@ private theorem height_bound (h : NormalizedCover d R) (hr : 0<R)
   rw [corner,dite_eq_left hi]
   apply (div_le_iff₀ (sq_pos_of_pos hr)).mpr
   simpa only [height,mul_comm (R^2)] using
-    (VoronoiStarArea.area_at_site h v).trans (VoronoiStarArea.one_triangle h v)
+    (Geometry.UnitDiskVoronoi.VoronoiStarArea.area_at_site h v).trans (Geometry.UnitDiskVoronoi.VoronoiStarArea.one_triangle h v)
 
 private theorem base (h : NormalizedCover d R) (hr : 0<R) (f : VoronoiFace d) :
     area f/R^2≤A₀ := (div_le_iff₀ (sq_pos_of_pos hr)).mpr
-    ((B14.original_face_area_le h f).trans (mul_le_mul_of_nonneg_right
-      (B14.coarse_A.trans (by norm_num [A₀])) (sq_nonneg R)))
+    ((DiskCovering.N24.Lower.B14.original_face_area_le h f).trans (mul_le_mul_of_nonneg_right
+      (DiskCovering.N24.Lower.B14.coarse_A.trans (by norm_num [A₀])) (sq_nonneg R)))
 
 def flag (s : Finset (Fin n)) (i : Fin n) : ℝ := if i∈s then 1 else 0
 
@@ -49,9 +52,9 @@ theorem charged_with_saving (h : NormalizedCover d R) (hr : 0<R) (s : Finset (Fi
     simpa only [Finset.mem_insert,Finset.mem_singleton] using f.mem_iff_labels i
   have H := sum_angles h faces ab ac bc
   have pos (i : Fin n) (hi : i∈f.val) : area f/R^2+corner f i/2 ≤1873268/1000000 := by
-    linarith only [height_bound h hr f hi,Degree.positive_height (corner_mem f i)]
+    linarith only [height_bound h hr f hi,DiskCovering.N24.Lower.B13.Degree.positive_height (corner_mem f i)]
   have neg (i : Fin n) (hi : i∈f.val) : area f/R^2-corner f i/2 ≤822291/1000000 := by
-    linarith only [height_bound h hr f hi,Degree.negative_height (corner_mem f i)]
+    linarith only [height_bound h hr f hi,DiskCovering.N24.Lower.B13.Degree.negative_height (corner_mem f i)]
   have p₁ := pos a (f.labels_mem 0)
   have p₂ := pos b (f.labels_mem 1)
   have p₃ := pos c (f.labels_mem 2)
@@ -114,7 +117,7 @@ theorem at_most_two {m : ℕ} {T : ℝ} (D : RadialStrictVoronoiCover m T)
     (hR : T≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (s : Finset (Fin D.m))
     (hi : ∀ i∈s,i∉unitBoundaryCells D.center) (hd : ∀ i∈s,(neighbors D.center i).card=5) :
     s.card≤2 := by
-  have hf := BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  have hf := Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   change (voronoiFaces D.center).card+D.B+2=2*D.m at hf
   have hsize : Fintype.card (VoronoiFace D.center)=33 := by rw [Fintype.card_coe]; omega
   let i : Fin D.B := ⟨0,D.boundary.count_pos⟩
@@ -162,7 +165,7 @@ theorem nonadjacent {m : ℕ} {T : ℝ} (D : RadialStrictVoronoiCover m T)
     have e : (2:ℝ)*(544/10000) = 544/10000 + 544/10000 := by ring
     rw [e]
     simpa [saved,gf,two f fi fj,two g gi gj] using H
-  have hf := BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  have hf := Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   change (voronoiFaces D.center).card+D.B+2=2*D.m at hf
   have hsize : Fintype.card (VoronoiFace D.center)=33 := by rw [Fintype.card_coe]; omega
   let v : Fin D.B := ⟨0,D.boundary.count_pos⟩
@@ -178,4 +181,4 @@ theorem nonadjacent {m : ℕ} {T : ℝ} (D : RadialStrictVoronoiCover m T)
   linarith only [sharp,H,bonus,Real.pi_gt_d20]
 
 end
-end DiskCovering.N24.B13.MultiStar
+end DiskCovering.N24.Lower.B13.MultiStar

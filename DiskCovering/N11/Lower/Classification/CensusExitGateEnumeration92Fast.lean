@@ -2,21 +2,22 @@ module
 
 public import DiskCovering.N11.Lower.Classification.CensusExitSparseRuntime
 public import DiskCovering.N11.Lower.Classification.CensusExitEnumerationSplit
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch00
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch01
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch02
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch03
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch04
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch05
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch06
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch07
-public import DiskCovering.N11.Lower.Classification.CensusExitGateEnumeration92Branch08
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch00
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch01
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch02
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch03
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch04
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch05
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch06
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch07
+public import DiskCovering.N11.Lower.Classification.CensusExitGate92.Branch08
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
+open DiskCovering.N11.Lower.Classification.CensusExitGate92.ProofTasks
 
-open DiskCovering.N11.Frontier11
+open DiskCovering.N11.Lower.Classification.Frontier11 Frontier.Frontier11
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -34,4 +35,4 @@ theorem enumeration92Fast_true :
     enumeration92Branch06_11, enumeration92Branch07_11,
     enumeration92Branch08_11]
 
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

@@ -9,9 +9,10 @@ public import DiskCovering.N23.Lower.Geometry.SharedShadowRepeatedPrice
 /-! Shared-ear phase pricing with one actual repeated normal pair.
 The pair retains its original signed turn and both original root phases.
 Its common owner is counted once by the exact repeated-deficit identity. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,7 +21,7 @@ variable (D : StrictVoronoiCover) (S : OriginStar D)
 def sharedPhaseCost (hz : ShellNeighbors D S) (normal port price : ℝ)
     (c : Charge D S) : ℝ :=
   (match c with | .inl _ => normal | .inr _ => port) -
-    price*D.arc (chargeOwner D S hz c)
+    price*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)
 
 private theorem sum_drop_pair {α : Type*} [Fintype α] [DecidableEq α]
     (v b : α → ℝ) (i j : α) (hij : i ≠ j) {ε : ℝ}
@@ -42,9 +43,9 @@ theorem shared_normal_pair_phase_demand (hz : ShellNeighbors D S)
     (P : NormalPair D S) (hshort : ∀ f : PatchFace D S, ShortPatch D S hz f)
     {η arcPrice normal port merged : ℝ} (hη : η ∈ Set.Icc (0 : ℝ) (3/10))
     (hN : ∀ a ∈ physicalDomain U, pricedEnvelope .E U η a ≤ normal-arcPrice*a)
-    (hP : ∀ a ∈ physicalDomain U, Geometry.SharedEarShadow.port a ≤ port-arcPrice*a)
+    (hP : ∀ a ∈ physicalDomain U, DiskCovering.N23.Lower.Geometry.SharedEarShadow.port a ≤ port-arcPrice*a)
     (hH : ∀ a ∈ physicalDomain U,
-      Geometry.RepeatedNormalEnvelope.value η a ≤ merged-arcPrice*a) :
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value η a ≤ merged-arcPrice*a) :
     1 ≤ (∑ c : Charge D S, sharedPhaseCost D S hz normal port arcPrice c) -
       sharedPhaseCost D S hz normal port arcPrice (.inl P.right) + merged-normal +
       (2-(Fintype.card (PatchFace D S) : ℝ)/2)*η +
@@ -55,10 +56,10 @@ theorem shared_normal_pair_phase_demand (hz : ShellNeighbors D S)
     let o := D.supportOwner (normalIndex D S n.val n.property)
     have h₀ := normal_phase_shadow_at D S n (D.physical_arc o)
       (D.owner_radius_lower o) hη
-    have h₁ := hN (D.arc o) (D.physical_arc o)
+    have h₁ := hN ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o) (D.physical_arc o)
     have h₂ := edgeTurn_le_edgeView D S n.val
     change edgeTurn D S n.val-η*edgePhase D S n.val ≤
-      normal-arcPrice*D.arc (D.supportOwner (normalIndex D S n.val n.property))
+      normal-arcPrice*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (normalIndex D S n.val n.property))
     linarith only [h₀, h₁, h₂]
   have hpair :
       (edgeTurn D S P.left.val-η*edgePhase D S P.left.val) +
@@ -68,7 +69,7 @@ theorem shared_normal_pair_phase_demand (hz : ShellNeighbors D S)
     have h₁ := hH P.arc P.physical_arc
     change edgeTurn D S P.left.val+edgeTurn D S P.right.val-
       η*(edgePhase D S P.left.val+edgePhase D S P.right.val) ≤
-        Geometry.RepeatedNormalEnvelope.value η P.arc at h₀
+        DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value η P.arc at h₀
     change (edgeTurn D S P.left.val-η*edgePhase D S P.left.val) +
       (edgeTurn D S P.right.val-η*edgePhase D S P.right.val) ≤
         normal-arcPrice*P.arc+(merged-normal)
@@ -89,8 +90,8 @@ theorem shared_normal_pair_phase_demand (hz : ShellNeighbors D S)
       have h₃ := edgeTurn_le_edgeView D S f.val
       simp only [Fin.sum_univ_two]
       change edgeTurn D S f.val-η*edgePhase D S f.val ≤
-        (port-arcPrice*D.arc (D.supportOwner (portEdge D S hz f.val 0))) +
-        (port-arcPrice*D.arc (D.supportOwner (portEdge D S hz f.val 1))) -
+        (port-arcPrice*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D S hz f.val 0))) +
+        (port-arcPrice*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D S hz f.val 1))) -
         η/2+η^2/(16*(8/125 : ℝ))
       linarith only [h₀, h₁, h₂, h₃])
   have hd := edgeTurn_sum D S hz
@@ -107,9 +108,9 @@ theorem b14_shared_normal_pair_phase_budget
     (P : NormalPair D S) (hshort : ∀ f : PatchFace D S, ShortPatch D S hz f)
     {η arcPrice normal port merged : ℝ} (hη : η ∈ Set.Icc (0 : ℝ) (3/10)) (hprice : 0 ≤ arcPrice)
     (hN : ∀ a ∈ physicalDomain U, pricedEnvelope .E U η a ≤ normal-arcPrice*a)
-    (hP : ∀ a ∈ physicalDomain U, Geometry.SharedEarShadow.port a ≤ port-arcPrice*a)
+    (hP : ∀ a ∈ physicalDomain U, DiskCovering.N23.Lower.Geometry.SharedEarShadow.port a ≤ port-arcPrice*a)
     (hH : ∀ a ∈ physicalDomain U,
-      Geometry.RepeatedNormalEnvelope.value η a ≤ merged-arcPrice*a) :
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value η a ≤ merged-arcPrice*a) :
     1 ≤ ((Fintype.card (NormalFace D S) : ℝ)-2)*normal +
       2*(Fintype.card (PatchFace D S) : ℝ)*port+merged +
       (2-(Fintype.card (PatchFace D S) : ℝ)/2)*η +
@@ -151,9 +152,9 @@ theorem r1_seven_root_normal_pair_excludes
     (r1_all_patches_short D S hB hs hz hq)
     (by norm_num : (19/200 : ℝ) ∈ Set.Icc (0 : ℝ) (3/10))
     (by norm_num : (0 : ℝ) ≤ 99/100)
-    (fun _ ha => Geometry.SharedShadowRepeatedPrice.normal_bound ha)
-    (fun _ ha => Geometry.SharedShadowRepeatedPrice.port_bound ha)
-    (fun _ ha => Geometry.SharedShadowRepeatedPrice.repeated_bound ha)
+    (fun _ ha => DiskCovering.N23.Lower.Geometry.SharedShadowRepeatedPrice.normal_bound ha)
+    (fun _ ha => DiskCovering.N23.Lower.Geometry.SharedShadowRepeatedPrice.port_bound ha)
+    (fun _ ha => DiskCovering.N23.Lower.Geometry.SharedShadowRepeatedPrice.repeated_bound ha)
   rw [hc, hp1, hn6] at hb
   norm_num only [Nat.cast_ofNat, sub_self, sub_zero, one_mul, mul_one] at hb
   norm_num [gapCap] at hb
@@ -196,4 +197,4 @@ theorem r1_seven_zero_three_roots_excludes
   exact r1_seven_root_normal_pair_excludes D S hB hs hz hq hd P
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

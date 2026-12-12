@@ -6,7 +6,7 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 
 /-! Reciprocal intervals for an input with a positive lower endpoint. -/
 
-namespace DiskCovering.Interval
+namespace DiskCovering.Exact.Interval
 
 def positiveInvBounds (a : Bounds) : Bounds := ⟨a.hi⁻¹, a.lo⁻¹⟩
 
@@ -15,4 +15,4 @@ theorem positiveInvBounds_contains {a : Bounds} {x : ℝ}
     Contains (positiveInvBounds a) x⁻¹ :=
   inv ⟨Or.inl ha, le_rfl, le_rfl⟩ hx
 
-end DiskCovering.Interval
+end DiskCovering.Exact.Interval

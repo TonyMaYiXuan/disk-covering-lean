@@ -12,14 +12,16 @@ cycle through the F/G budget.  It is useful for excluding a BII chord of the
 Hamiltonian inner ring: the chord splits the nonzero ring into shorter walks.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (blend)
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles PolarChordDistance
+open Geometry.UnitDiskVoronoi Geometry.Radial.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Wheel.PolarChordDistance
 
 noncomputable section
 
 namespace ActualBoundaryData
+open Geometry.Basic (blend)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -66,11 +68,11 @@ theorem short_supported_walk_weight_zero (hρ : ρ < radiusMajorant)
     {k : ℕ} (hk3 : 3 ≤ k) (hkI : k < D.innerCount)
     (v : Fin k → Fin D.prepared.m)
     (hs : ∀ i, D.HasBoundarySupport (v i) (v (finRotate k i))) :
-    (∑ i : Fin k, SignedAngle.weight (D.prepared.center (v i))
+    (∑ i : Fin k, DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (v i))
       (D.prepared.center (v (finRotate k i)))) = 0 := by
   by_contra hw
   let E := D.supportedWalk v hs
-  have hrays := SignedAngle.nonzero_cycle_meets_every_ray
+  have hrays := DiskCovering.N15.Lower.Classification.SignedAngle.nonzero_cycle_meets_every_ray
     (fun i => D.prepared.center (v i))
     (by
       intro i s hs0 hs1
@@ -100,4 +102,4 @@ theorem HamiltonianInnerRing.edge_hasBoundarySupport {k : ℕ}
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

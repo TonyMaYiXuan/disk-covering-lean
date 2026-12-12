@@ -6,7 +6,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Harmonic
+open DiskCovering.Energy.Graph (divergence force_work_identity weightedEnergy weightedForce)
+open Geometry.Basic (dot vsmul vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -100,4 +102,4 @@ theorem targetVarianceGap_deriv_of_contacts_zero
   simp [hwork]
 
 end
-end DiskCovering
+end DiskCovering.Energy.Harmonic

@@ -5,9 +5,13 @@ public import DiskCovering.Geometry.CentralPatch.CentralBarrier
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover length_vsmul_nonneg)
+open Geometry.Basic (dot length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqDist_eq sqNorm sqNorm_scale unitDisk_iff vsmul)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount RelativeBoundaryAngle PolarChordDistance
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.PolarChordDistance
 open scoped Classical BigOperators
 noncomputable section
 
@@ -26,11 +30,11 @@ theorem covered_test_circle {n : ℕ} {s : ℝ} (D : RadialStrictVoronoiCover n 
     (hc : ∀ θ, ∃ i∈T,sqDist (polarPoint (workingUpper*R) θ) (D.center i)≤D.rho^2) :
     Real.pi≤∑ i∈T,testAperture R (length (scaledSite D.center i)) := by
   let S := scaledSite D.center
-  let p := fun i => DiskRayCone.phase (S i)
+  let p := fun i => Geometry.CentralPatch.DiskRayCone.phase (S i)
   let a := fun i => testAperture R (length (S i))
   have hp (i : Fin D.m) : p i∈Set.Icc (0:ℝ) (2*Real.pi) :=
-    ⟨(DiskRayCone.phase_mem _).1,(DiskRayCone.phase_mem _).2.le⟩
-  apply FiniteIntervalCover.pi_le_sum_of_circle_cover T p a (fun i _ => hp i)
+    ⟨(Geometry.CentralPatch.DiskRayCone.phase_mem _).1,(Geometry.CentralPatch.DiskRayCone.phase_mem _).2.le⟩
+  apply Geometry.FiniteComplex.FiniteIntervalCover.pi_le_sum_of_circle_cover T p a (fun i _ => hp i)
   · intro i _
     dsimp [a,testAperture]
     split_ifs <;> first | exact ⟨Real.arccos_nonneg _,Real.arccos_le_pi _⟩ | exact ⟨le_rfl,Real.pi_pos.le⟩
@@ -59,13 +63,13 @@ theorem covered_test_circle {n : ℕ} {s : ℝ} (D : RadialStrictVoronoiCover n 
     change sqNorm (polarPoint R θ)≤1 at normalized
     rw [sqNorm_polarPoint] at normalized
     nlinarith only [normalized,mul_self_lt_mul_self (by norm_num : (0:ℝ)≤1) hR]
-  have rep := DiskRayCone.phase_rep (S i) pos
+  have rep := Geometry.CentralPatch.DiskRayCone.phase_rep (S i) pos
   have wid : (R^2+(length (S i))^2-1)/(2*R*length (S i))≤Real.cos (θ-p i) := by
     apply (div_le_iff₀ (by positivity)).2
     rw [sqDist_eq,sqNorm_polarPoint,←length_sq (S i)] at normalized
     have dotp : dot (polarPoint R θ) (S i)=R*length (S i)*Real.cos (θ-p i) := by
       conv_lhs => rw [rep,dot_polarPoint]
-      rw [show DiskRayCone.phase (S i)-θ= -(θ-p i) by dsimp [p]; ring,Real.cos_neg]
+      rw [show Geometry.CentralPatch.DiskRayCone.phase (S i)-θ= -(θ-p i) by dsimp [p]; ring,Real.cos_neg]
     rw [dotp] at normalized
     linarith
   obtain ⟨k,hk⟩ := periodic_arccos ⟨ht0.le,ht1.le⟩ (hp i)
@@ -153,4 +157,4 @@ theorem deep_radius {n : ℕ} {s : ℝ} (D : RadialStrictVoronoiCover n s)
   linarith only [le,r]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

@@ -14,17 +14,20 @@ owner can repeat only in the first and last gaps.  Joining these two gaps
 produces one cyclic arc per actual boundary cell.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryDistanceDifference boundaryPoint boundaryPoint_period_one boundaryPoint_sqNorm boundaryTiePoints boundary_tie_has_exactly_two_owners exists_positive_side_of_boundary_tie same_owner_gaps_form_cyclic_interval)
+open DiskCovering.Geometry.Basic (length unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition
 
 open scoped BigOperators
 
 noncomputable section
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.closed_gap_owner
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.closed_gap_owner
     {n : ℕ} {centers : Fin n → Point} (P : BoundaryPartition centers)
     (k : Fin (P.cuts.length-1)) (hk : k.val+1 < P.cuts.length)
     {u : ℝ}
@@ -53,7 +56,7 @@ private theorem boundary_tie_has_other_owner
 
 /-- Every interior cut is a genuine change of owner.  A tangential touch
 by a second cell is excluded from the real center geometry, not assumed. -/
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.adjacent_owners_ne
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.adjacent_owners_ne
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (P : BoundaryPartition centers) (h : NormalizedCover centers R)
     (k : ℕ) (hk : k+2 < P.cuts.length) :
@@ -119,7 +122,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPart
 
 /-- A repeated owner can occur only on the two pieces split by the
 artificial parameter seam at zero. -/
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.owner_repeat_only_at_seam
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.owner_repeat_only_at_seam
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (P : BoundaryPartition centers) (h : NormalizedCover centers R)
     (k l : ℕ) (hk : k+1 < P.cuts.length) (hl : l+1 < P.cuts.length)
@@ -168,7 +171,7 @@ theorem owned_interval_span_lt_one_sixth
   rw [heq, Real.sin_pi_div_six] at hsin
   linarith
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.gap_span_lt_one_sixth
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.gap_span_lt_one_sixth
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (P : BoundaryPartition centers) (h : NormalizedCover centers R) (hR : R < 1/2)
     (k : Fin (P.cuts.length-1)) (hk : k.val+1 < P.cuts.length) :
@@ -193,7 +196,7 @@ structure BoundaryCycle {n : ℕ} (centers : Fin n → Point) where
   owns_arc : ∀ k u, u ∈ Set.Icc (turns k.castSucc) (turns k.succ) →
     VoronoiCell centers (owner k) (boundaryPoint u)
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.gapOwner_mem_boundary
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.gapOwner_mem_boundary
     {n : ℕ} {centers : Fin n → Point} (P : BoundaryPartition centers)
     (k : Fin (P.cuts.length-1)) : P.gapOwner k ∈ unitBoundaryCells centers := by
   classical
@@ -202,7 +205,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPart
   exact ⟨boundaryPoint (P.cuts.get ⟨k.val, by omega⟩), boundaryPoint_sqNorm _,
     (P.gap_endpoints k hk).1⟩
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.owner_injective_of_seam_ne
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.owner_injective_of_seam_ne
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (P : BoundaryPartition centers) (h : NormalizedCover centers R)
     (hseam : P.gapOwner ⟨0, by have := P.cuts_lower; omega⟩ ≠
@@ -225,7 +228,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPart
   · exact False.elim (ordered hji heq.symm)
   exact Fin.ext (by omega)
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.owner_injective_on_positive_indices
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.owner_injective_on_positive_indices
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (P : BoundaryPartition centers) (h : NormalizedCover centers R)
     {i j : Fin (P.cuts.length-1)} (hi : 0 < i.val) (hj : 0 < j.val)
@@ -241,7 +244,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPart
   exact Fin.ext (by omega)
 
 /-- A real normalized cover cannot have a single whole-circle owner gap. -/
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.three_le_cuts
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition.BoundaryPartition.three_le_cuts
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (P : BoundaryPartition centers) (h : NormalizedCover centers R) (hR : R < 1/2) :
     3 ≤ P.cuts.length := by
@@ -579,4 +582,4 @@ theorem BoundaryCycle.open_arcs_point_disjoint
     exact Ne.symm (ordered hgt hv hu)
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle

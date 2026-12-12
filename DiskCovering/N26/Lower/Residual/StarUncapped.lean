@@ -4,10 +4,13 @@ public import DiskCovering.N26.Lower.Residual.StarPrices
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
-open N26.Minimality N26.Minimality.EarRows N26.Classification N26.Classification.ActualCentral
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization VoronoiFaceOrientation
-open VoronoiStarArea CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N26.Lower.Minimality Minimality.EarRows DiskCovering.N26.Lower.Classification Classification.ActualCentral
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -15,7 +18,7 @@ variable {n : ℕ} {c : Fin n → Point} {r : ℝ} {C : BoundaryCycle c}
 
 theorem pool_exact (A : Frame c r C) :
     (pool A).card+2=2*(originalBlock A.root).card := by
-  let P := Finset.univ.image (fun f : CentralPatchEuler.PatchFace c (originalBlock A.root) => f.val)
+  let P := Finset.univ.image (fun f : Geometry.CentralPatch.CentralPatchEuler.PatchFace c (originalBlock A.root) => f.val)
   let K := Finset.univ.image A.rim.outsideFace
   have off : Disjoint P K := by
     apply Finset.disjoint_left.mpr
@@ -30,7 +33,7 @@ theorem pool_exact (A : Frame c r C) :
   dsimp [P,K]
   rw [Finset.card_image_of_injective _ Subtype.val_injective,Finset.card_univ,
     Finset.card_image_of_injective _ A.rimFace_injective,Finset.card_univ,Fintype.card_fin,
-    CentralPatchEuler.face_card]
+    Geometry.CentralPatch.CentralPatchEuler.face_card]
   exact A.faces
 
 private theorem boundary_off_pool (A : Frame c r C) (hr : r<1/2) (i : Fin C.count) :
@@ -58,8 +61,8 @@ theorem uncapped_excludes_four_eight {R : ℝ} (D : RadialStrictVoronoiCover 26 
     (hR : R ≤ workingUpper) (hm : D.m=26) (hb : D.B=17)
     (uncapped : ∀ f : VoronoiFace D.center, ∃ p∈f.val, p∉unitBoundaryCells D.center)
     {z : Fin D.m} (hz : z∈deepSites D.center)
-    (hd : (InteriorVoronoiDegree.neighbors D.center z).card=4 ∨
-      (InteriorVoronoiDegree.neighbors D.center z).card=8) : False := by
+    (hd : (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center z).card=4 ∨
+      (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center z).card=8) : False := by
   obtain ⟨A⟩ := frame_of_competitor D hR
   let B := D.boundary
   let σ := D.rho
@@ -70,9 +73,9 @@ theorem uncapped_excludes_four_eight {R : ℝ} (D : RadialStrictVoronoiCover 26 
     dsimp [rim]; rw [Finset.card_image_of_injective _ ir,Finset.card_univ,Fintype.card_fin]; exact hb
   have hc := pool_exact A
   rw [full_at_seventeen D A hb hm] at hc
-  have hmI := D.boundary_add_interior
+  have hmI := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at hmI
-  have cf := BoundaryFaceOrientation.face_count B h D.rho_half
+  have cf := Geometry.Radial.BoundaryFaceOrientation.face_count B h D.rho_half
   change (voronoiFaces D.center).card+D.B+2=2*D.m at cf
   have cf' : (Finset.univ : Finset (VoronoiFace D.center)).card=(voronoiFaces D.center).card := by simp
   have heq : pool A=Finset.univ \ rim := by
@@ -88,7 +91,7 @@ theorem uncapped_excludes_four_eight {R : ℝ} (D : RadialStrictVoronoiCover 26 
   have lower := Finset.sum_le_sum (s:=Finset.univ) (fun i _ =>
     boundary_face_support B h hρ D.rho_half i)
   simp only [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,
-    nsmul_eq_mul,←Finset.mul_sum,RawRows.angle_total B h hρ,RawRows.shoelace B h hρ] at lower
+    nsmul_eq_mul,←Finset.mul_sum,Minimality.RawRows.angle_total B h hρ,Minimality.RawRows.shoelace B h hρ] at lower
   have count : B.count=17 := hb
   rw [show (B.count:ℝ)=17 by exact_mod_cast count] at lower
   have outer_sum : (∑ f ∈ rim, area f/workingUpper^2) =
@@ -105,4 +108,4 @@ theorem uncapped_excludes_four_eight {R : ℝ} (D : RadialStrictVoronoiCover 26 
   · linarith only [lower,split,high,lt_of_le_of_lt (le_max_right _ _) maxb]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

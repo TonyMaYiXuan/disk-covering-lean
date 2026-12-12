@@ -12,9 +12,10 @@ public import DiskCovering.N20.Lower.Classification.SupportedCycle.OwnerFirstLab
 The cap starts from a true BB chord, uses the original cyclic owner path,
 and contains the full unique actual F₂ filling of that short outer ring. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.ActualCaps
+namespace DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi SupportedCycle CoreEnumeration ActualOuterChords
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.CoreEnumeration DiskCovering.N20.Lower.Classification.NormalForms.ActualOuterChords
 open scoped BigOperators Classical
 noncomputable section
 
@@ -94,6 +95,7 @@ theorem arcSite_adjacent (hRU : R ≤ radiusUpper) (p : Fin D.cycle.count) (t : 
   exact h
 
 namespace ShortRoot
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {f : BBIFace D} (s : ShortRoot f)
 
@@ -162,14 +164,14 @@ def ring (hRU : R ≤ radiusUpper) (hspan : 2 ≤ s.span) : ActualRing D.prepare
     have hi := i.isLt
     by_cases hlast : i.val=s.span
     · have hn : (finRotate (s.span+1) i).val=0 := by
-        rw [FiniteDirectedCycles.finRotate_val,hlast]
+        rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hlast]
         simp
       change VoronoiAdjacent D.prepared.center (arcSite s.start i.val)
         (arcSite s.start (finRotate (s.span+1) i).val)
       rw [hlast,hn]
       exact adjacent_symm s.root_adjacency
     · have hn : (finRotate (s.span+1) i).val=i.val+1 := by
-        rw [FiniteDirectedCycles.finRotate_val]
+        rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
         exact Nat.mod_eq_of_lt (by omega)
       change VoronoiAdjacent D.prepared.center (arcSite s.start i.val)
         (arcSite s.start (finRotate (s.span+1) i).val)
@@ -190,7 +192,7 @@ def capFaces (hRU : R ≤ radiusUpper) : Finset (ActualFace D.prepared.center) :
   if h : 2 ≤ s.span then (s.ring hRU h).filling else ∅
 
 def localCap (hRU : R ≤ radiusUpper) : Cap :=
-  if h : 2 ≤ s.span then SmallCapFilling.cap (s.ring hRU h) else SmallCapFilling.emptyCap
+  if h : 2 ≤ s.span then DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.cap (s.ring hRU h) else DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.emptyCap
 
 theorem cap_vertices (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
     {g : ActualFace D.prepared.center} (hg : g ∈ s.capFaces hRU) :
@@ -198,7 +200,7 @@ theorem cap_vertices (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
   by_cases h : 2 ≤ s.span
   · simp only [capFaces,dite_eq_left h] at hg
     intro v hv
-    exact ShortOuterRing.filling_vertices E hRU (s.ring hRU h)
+    exact DiskCovering.N20.Lower.Classification.NormalForms.ShortOuterRing.filling_vertices E hRU (s.ring hRU h)
       (s.ring_small hRU h) (s.ring_outer hRU h) hg hv
   · simp [capFaces,h] at hg
 
@@ -212,10 +214,10 @@ theorem cap_all_outer (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
 
 theorem localCap_removed (hRU : R ≤ radiusUpper) : (s.localCap hRU).removed=s.span-1 := by
   by_cases h : 2 ≤ s.span
-  · simp only [localCap,dite_eq_left h,SmallCapFilling.cap,ring]
+  · simp only [localCap,dite_eq_left h,DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.cap,ring]
     omega
   · have hs : s.span=1 := by have := s.span_pos; omega
-    simp [localCap,SmallCapFilling.emptyCap,hs]
+    simp [localCap,DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.emptyCap,hs]
 
 theorem localCap_presented (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     CapPresented (D.cycle.count-12) (s.localCap hRU) := by
@@ -227,11 +229,11 @@ theorem localCap_presented (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     omega
   refine ⟨hremoved,?_⟩
   by_cases h : 2 ≤ s.span
-  · have hp := (SmallCapFilling.actual_cap_presented E hRU (s.ring hRU h)
+  · have hp := (DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.actual_cap_presented E hRU (s.ring hRU h)
       (s.ring_small hRU h) (s.ring_outer hRU h)).1.2
     simpa only [localCap,dite_eq_left h] using hp
   · simpa only [localCap,dite_eq_right h] using
-      (SmallCapFilling.emptyCap_presented (D.cycle.count-12)).2
+      (DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.emptyCap_presented (D.cycle.count-12)).2
 
 theorem localCap_options (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     s.localCap hRU ∈ capOptions (D.cycle.count-12) :=
@@ -247,31 +249,31 @@ theorem localCap_binding (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
   · let A := s.ring hRU h
     have hv : ∀ g ∈ A.filling,∀ v ∈ g.val,∃ i,A.vertex i=v := by
       intro g hg v hvg
-      exact ShortOuterRing.filling_vertices E hRU A (s.ring_small hRU h)
+      exact DiskCovering.N20.Lower.Classification.NormalForms.ShortOuterRing.filling_vertices E hRU A (s.ring_small hRU h)
         (s.ring_outer hRU h) hg hvg
     have hface (g : ActualFace D.prepared.center) (hg : g ∈ A.filling) :
-        (SmallCapFilling.relabelFace A g).image (arcSite s.start)=g.val := by
-      unfold SmallCapFilling.relabelFace
+        (DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.relabelFace A g).image (arcSite s.start)=g.val := by
+      unfold DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.relabelFace
       rw [Finset.image_image]
       apply Finset.Subset.antisymm
       · intro v hvm
         obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hvm
-        have he := SmallCapFilling.vertex_ringIndex A (hv g hg w hw)
-        change arcSite s.start (SmallCapFilling.ringIndex A w).val=w at he
-        change arcSite s.start (SmallCapFilling.ringIndex A w).val∈g.val
+        have he := DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.vertex_ringIndex A (hv g hg w hw)
+        change arcSite s.start (DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.ringIndex A w).val=w at he
+        change arcSite s.start (DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.ringIndex A w).val∈g.val
         rwa [he]
       · intro v hvf
         apply Finset.mem_image.mpr
         refine ⟨v,hvf,?_⟩
-        exact SmallCapFilling.vertex_ringIndex A (hv g hg v hvf)
-    change ((if h' : 2 ≤ s.span then SmallCapFilling.cap (s.ring hRU h')
-      else SmallCapFilling.emptyCap).filling.image (fun t => t.image (arcSite s.start)))=_
-    simp only [dite_eq_left h,SmallCapFilling.cap,SmallCapFilling.fillingComplex,capFaces]
+        exact DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.vertex_ringIndex A (hv g hg v hvf)
+    change ((if h' : 2 ≤ s.span then DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.cap (s.ring hRU h')
+      else DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.emptyCap).filling.image (fun t => t.image (arcSite s.start)))=_
+    simp only [dite_eq_left h,DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.cap,DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.fillingComplex,capFaces]
     rw [Finset.image_image]
     apply Finset.image_congr
     intro g hg
     exact hface g hg
-  · simp [localCap,capFaces,h,SmallCapFilling.emptyCap]
+  · simp [localCap,capFaces,h,DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.emptyCap]
 
 theorem cap_disjoint_root (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     f.val ∉ s.capFaces hRU := by
@@ -283,15 +285,15 @@ end ShortRoot
 
 /-- Original owner order is retained; inner labels are the supported
 cycle labels followed by the possible unique deep label. -/
-def labelFace (E : GuardedCycle D) (f : ActualFace D.prepared.center) : CoreEnumeration.Face :=
+def labelFace (E : GuardedCycle D) (f : ActualFace D.prepared.center) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Face :=
   f.val.image E.ownerFirstNat
 
 theorem labelFace_injective (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     Function.Injective (labelFace E) :=
-  OrientedState.faceImage_injective E.ownerFirstNat (E.ownerFirstNat_injective hRU)
+  SupportedCycle.OrientedState.faceImage_injective E.ownerFirstNat (E.ownerFirstNat_injective hRU)
 
 def record (E : GuardedCycle D) (hRU : R ≤ radiusUpper) (f : BBIFace D) :
-    CapCompatibility.Record D.cycle.count where
+    DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility.Record D.cycle.count where
   position := (shortRoot E hRU f).start
   owner := E.ownerFirstLabels hRU (shortRoot E hRU f).inner
   owner_inner := by
@@ -312,11 +314,11 @@ theorem record_root (E : GuardedCycle D) (hRU : R ≤ radiusUpper) (f : BBIFace 
     (record E hRU f).root=labelFace E f.val := by
   let s := shortRoot E hRU f
   have hremoved := record_removed E hRU f
-  change CoreEnumeration.triangle s.start.val
+  change DiskCovering.N20.Lower.Classification.CoreEnumeration.triangle s.start.val
     ((s.start.val+(record E hRU f).cap.removed+1)%D.cycle.count)
       (E.ownerFirstLabels hRU s.inner).val=f.val.val.image E.ownerFirstNat
   rw [Nat.add_assoc,hremoved,←s.finish_eq,s.face_eq]
-  simp [CoreEnumeration.triangle,E.ownerFirstNat_owner]
+  simp [DiskCovering.N20.Lower.Classification.CoreEnumeration.triangle,E.ownerFirstNat_owner]
 
 theorem record_outerCap (E : GuardedCycle D) (hRU : R ≤ radiusUpper) (f : BBIFace D) :
     outerCap D.cycle.count (record E hRU f).position.val (record E hRU f).cap=
@@ -337,7 +339,7 @@ theorem record_patch (E : GuardedCycle D) (hRU : R ≤ radiusUpper) (f : BBIFace
   rw [record_outerCap,record_root]
 
 theorem record_patch_subset (E : GuardedCycle D) (hRU : R ≤ radiusUpper) (f : BBIFace D) :
-    (record E hRU f).patch ⊆ ActualModel.faces D (E.ownerFirstLabels hRU) := by
+    (record E hRU f).patch ⊆ DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.faces D (E.ownerFirstLabels hRU) := by
   intro t ht
   rw [record_patch] at ht
   rcases Finset.mem_union.mp ht with ht | ht
@@ -354,15 +356,15 @@ theorem record_root_injective (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
   exact Subtype.ext (labelFace_injective E hRU h)
 
 theorem actual_incidence_bounds (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
-    CapCompatibility.IncidenceBounds D.cycle.count
-      (ActualModel.faces D (E.ownerFirstLabels hRU)) := by
-  apply CapCompatibility.incidenceBounds_of_global (fun _ h => h)
-  · exact ActualModel.pair_count_le_two D (E.ownerFirstLabels hRU) hRU
+    DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility.IncidenceBounds D.cycle.count
+      (DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.faces D (E.ownerFirstLabels hRU)) := by
+  apply DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility.incidenceBounds_of_global (fun _ h => h)
+  · exact DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.pair_count_le_two D (E.ownerFirstLabels hRU) hRU
   · intro i hi
-    have h := ActualModel.boundary_pair_count_eq_one D (E.ownerFirstLabels hRU)
+    have h := DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.boundary_pair_count_eq_one D (E.ownerFirstLabels hRU)
       hRU (⟨i,hi⟩ : Fin D.cycle.count)
-    simp only [ActualModel.label,E.ownerFirstLabels_owner] at h
-    change ((ActualModel.faces D (E.ownerFirstLabels hRU)).filter
+    simp only [DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.label,E.ownerFirstLabels_owner] at h
+    change ((DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.faces D (E.ownerFirstLabels hRU)).filter
       (fun f => i ∈ f ∧ (i+1)%D.cycle.count ∈ f)).card=1 at h
     exact h.le
 
@@ -372,8 +374,8 @@ incidence counts; no maximal-cap premise is needed. -/
 theorem record_steps_disjoint (E : GuardedCycle D) (hRU : R ≤ radiusUpper) :
     Pairwise (fun f g : BBIFace D =>
       Disjoint (record E hRU f).steps (record E hRU g).steps) :=
-  CapCompatibility.family_steps_disjoint ⟨D.owners_lower,D.owners_upper⟩
-    (record E hRU) (ActualModel.faces D (E.ownerFirstLabels hRU))
+  DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility.family_steps_disjoint ⟨D.owners_lower,D.owners_upper⟩
+    (record E hRU) (DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.faces D (E.ownerFirstLabels hRU))
     (actual_incidence_bounds E hRU) (record_patch_subset E hRU)
     (record_root_injective E hRU)
 
@@ -394,4 +396,4 @@ theorem mem_record_steps (E : GuardedCycle D) (hRU : R ≤ radiusUpper)
     exact Finset.mem_image.mpr ⟨t.val,Finset.mem_range.mpr t.isLt,congrArg Fin.val ht⟩
 
 end
-end DiskCovering.N20.Classification.NormalForms.ActualCaps
+end DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps

@@ -4,9 +4,12 @@ public import DiskCovering.N26.Lower.Minimality.FoldChart
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.LocalStars
-open Classification.ActualCentral RootBlock CentralRootBlock TwoLayerBoundaryCount UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle FoldChart AttachmentGraph InteriorVoronoiDegree
+namespace DiskCovering.N26.Lower.Minimality.LocalStars
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral Combinatorics.RootBlock DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.N26.Lower.Minimality.FoldChart DiskCovering.N26.Lower.Minimality.AttachmentGraph DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical
 noncomputable section
 
@@ -95,4 +98,4 @@ theorem triangle_of_nonfull (A : Frame D.center D.rho D.boundary) (hm : D.m=26)
   omega
 
 end
-end DiskCovering.N26.Minimality.LocalStars
+end DiskCovering.N26.Lower.Minimality.LocalStars

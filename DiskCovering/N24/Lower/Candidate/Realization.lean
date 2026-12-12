@@ -5,7 +5,8 @@ public import DiskCovering.N24.Lower.Candidate.GapChart
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
+open Geometry.Basic (length vsub)
 open scoped BigOperators
 noncomputable section
 
@@ -38,4 +39,4 @@ theorem Physical.simplex {ρ : ℝ} (z : Physical ρ) (h : ρ ≤ 245301651/1000
   · exact GapChart.sum_of_angleLift z.turn z.period
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

@@ -1,8 +1,6 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.CoreEnumeration
-
-meta import DiskCovering.Exact.Certificate.FinsetCheck
 meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 @[expose] public section
@@ -16,11 +14,11 @@ The five-branch restriction remains a continuous geometric obligation.
 This file proves completeness within each stated full presentation family.
 -/
 
-namespace DiskCovering.N20.Classification.CoreData
+namespace DiskCovering.N20.Lower.Classification.CoreData
 
-open CoreEnumeration
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 
-def ofRows (rows : List (ℕ × ℕ × ℕ)) : CoreEnumeration.Complex :=
+def ofRows (rows : List (ℕ × ℕ × ℕ)) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex :=
   (rows.map fun row => triangle row.1 row.2.1 row.2.2).toFinset
 
 def branch0 : Catalogue where
@@ -130,18 +128,18 @@ theorem actual_labelled_count :
 
 /-- Every face of every honest presentation is carried to one of the
 actual representatives by a single dihedral relabeling. -/
-theorem complete (i : Fin 5) {F : CoreEnumeration.Complex}
+theorem complete (i : Fin 5) {F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hF : CorePresentation (actual i).circle (actual i).deep F) :
     (∀ f ∈ F, f.card = 3 ∧ ∀ v ∈ f,
       v < (actual i).circle + if (actual i).deep then 1 else 0) ∧
     ∃ G ∈ (actual i).representatives,
       ∃ shift : Fin (actual i).circle, ∃ reflected : Bool,
         mapComplex (actual i).circle shift.val reflected F = G :=
-  CoreEnumeration.sound (actual_check i) hF
+  DiskCovering.N20.Lower.Classification.CoreEnumeration.sound (actual_check i) hF
 
 /-- The representatives themselves are realized by full combinatorial
 presentations; no unattested representative is admitted as a table row. -/
-theorem representative_presentation (i : Fin 5) {G : CoreEnumeration.Complex}
+theorem representative_presentation (i : Fin 5) {G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hG : G ∈ (actual i).representatives) :
     CorePresentation (actual i).circle (actual i).deep G := by
   have hc := actual_check i
@@ -150,4 +148,4 @@ theorem representative_presentation (i : Fin 5) {G : CoreEnumeration.Complex}
   have hrows := (Bool.and_eq_true_iff.mp hright).1
   exact cores_sound (of_decide_eq_true (List.all_eq_true.mp hrows G hG))
 
-end DiskCovering.N20.Classification.CoreData
+end DiskCovering.N20.Lower.Classification.CoreData

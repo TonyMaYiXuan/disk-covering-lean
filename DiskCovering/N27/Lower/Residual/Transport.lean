@@ -7,7 +7,7 @@ public import DiskCovering.N27.Lower.Residual.PhysicalPositions
 /-! Pure finite maps into one physical network. Triangle records carry one
 actual common witness; edges use a shared midpoint. This checker never
 replaces an actual face by three unrelated pairwise contact points. -/
-namespace DiskCovering.N27.Residual
+namespace DiskCovering.N27.Lower.Residual
 
 /-- Finite actual owner, edge, and common-witness incidence. The theorem
 `ActualPremises` below supplies its geometric meaning. -/
@@ -80,26 +80,26 @@ private theorem armCheck_sound {B T actualCount : ℕ} (m : PhysicalMap B T actu
         m.center v = g.owner (m.anchor i) 1 := by
       simpa only [armCheck, decide_eq_true_eq] using h
     rcases hm with hm | hm
-    · simpa only [placement, Placement.position_roles, hm] using hactual.1 (m.anchor i) 0
-    · simpa only [placement, Placement.position_roles, hm] using hactual.1 (m.anchor i) 1
+    · simpa only [placement, DiskCovering.N27.Lower.Residual.Placement.position_roles, hm] using hactual.1 (m.anchor i) 0
+    · simpa only [placement, DiskCovering.N27.Lower.Residual.Placement.position_roles, hm] using hactual.1 (m.anchor i) 1
   | face f =>
     cases hface : m.face f with
     | point a =>
       have hm : m.center v = a := by
         simpa only [armCheck, hface, decide_eq_true_eq] using h
-      simpa [placement, Placement.position_roles, hface, hm, sqDist] using sq_nonneg s
+      simpa [placement, DiskCovering.N27.Lower.Residual.Placement.position_roles, hface, hm, sqDist] using sq_nonneg s
     | midpoint a b =>
       have hm : g.edge a b = true ∧ (m.center v = a ∨ m.center v = b) := by
         simpa only [armCheck, hface, Bool.and_eq_true, decide_eq_true_eq] using h
       have hp := midpoint_rods (hactual.2.1 a b hm.1)
       rcases hm.2 with hv | hv
-      · simpa only [placement, Placement.position_roles, hface, hv] using hp.1
-      · simpa only [placement, Placement.position_roles, hface, hv] using hp.2
+      · simpa only [placement, DiskCovering.N27.Lower.Residual.Placement.position_roles, hface, hv] using hp.1
+      · simpa only [placement, DiskCovering.N27.Lower.Residual.Placement.position_roles, hface, hv] using hp.2
     | triangle t =>
       have hm : ∃ j : Fin 3, m.center v = g.face t j := by
         simpa only [armCheck, hface, decide_eq_true_eq] using h
       rcases hm with ⟨j, hj⟩
-      simpa only [placement, Placement.position_roles, hface, hj] using hactual.2.2 t j
+      simpa only [placement, DiskCovering.N27.Lower.Residual.Placement.position_roles, hface, hj] using hactual.2.2 t j
 
 /-- A checked discrete map constructs one actual placement satisfying
 all the source's required rods. No certificate stores a continuous energy
@@ -120,9 +120,9 @@ theorem transported_energy_le {B T actualCount : ℕ} (m : PhysicalMap B T actua
     (C : Fin actualCount → Point) (q : Fin B → Point) (W : Fin T → Point) (s : ℝ)
     (hactual : g.ActualPremises C q W s) :
     (m.placement C q W).energy d C ≤ s^2 :=
-  Placement.energy_le_sq hd (check_sound m g d hcheck C q W s hactual)
+  DiskCovering.N27.Lower.Residual.Placement.energy_le_sq hd (check_sound m g d hcheck C q W s hactual)
 
 end PhysicalMap
 
 
-end DiskCovering.N27.Residual
+end DiskCovering.N27.Lower.Residual

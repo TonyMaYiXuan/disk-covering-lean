@@ -5,10 +5,13 @@ public import DiskCovering.N26.Lower.Minimality.PhysicalFans
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FanAddress
-open Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle FiniteDirectedCycles
-open CentralRootBlock TwoLayerBoundaryCount VoronoiFaceOrientation OwnerCuts FullRim FanDomain
-open Residual.B15Macro Residual.FanTopology PhysicalFans LocalStars
+namespace DiskCovering.N26.Lower.Minimality.FanAddress
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N26.Lower.Minimality.OwnerCuts DiskCovering.N26.Lower.Minimality.FullRim DiskCovering.N26.Lower.Minimality.FanDomain
+open B15.Macro.Residual.B15Macro Residual.FanTopology DiskCovering.N26.Lower.Minimality.PhysicalFans DiskCovering.N26.Lower.Minimality.LocalStars
 open scoped Classical BigOperators
 noncomputable section
 
@@ -27,7 +30,7 @@ def outside (fans : List (List Nat)) : Faces := (List.finRange fans.length).flat
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
   (hb : D.B=15) (full : originalBlock A.root=interiorSites D.center) (b : Fin A.rim.size)
 
-def first := A.supportOwner (VoronoiAnnulusLink.previous A.rim b)
+def first := A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim b)
 def origin := labels D A hb (first D A b) b A.root.val
 def relative (j : Nat) := origin D A hb b (centerOf j)
 
@@ -41,7 +44,7 @@ private theorem move (a : Fin 15) (n : Nat) :
     finCongr hb.symm ((finRotate 15)^[n] a)=D.boundary.next^[n] (finCongr hb.symm a) := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [Function.iterate_succ_apply',Function.iterate_succ_apply',OwnerCuts.next D hb,ih]
+  | succ n ih => rw [Function.iterate_succ_apply',Function.iterate_succ_apply',DiskCovering.N26.Lower.Minimality.OwnerCuts.next D hb,ih]
 
 theorem past (hR : R≤workingUpper) (i j : Nat) (hi : i<A.rim.size) (hj : j≤A.advance (sector A b i)) :
     let pos := advanceBefore ((fans D A hb full b).map List.sum) i
@@ -49,36 +52,36 @@ theorem past (hR : R≤workingUpper) (i j : Nat) (hi : i<A.rim.size) (hj : j≤A
     let w := steps D A hb full s
     D.boundary.next^[pos+advanceBefore w j] (first D A b)=A.ownerAt full s ⟨j,by exact Nat.lt_succ_of_le hj⟩ := by
   let s := sector A b i
-  have head := support_address D A (EightSteps.step D A hb) (EightSteps.owner_transport D A hb) b i hi.le
-  have address := congrArg (finCongr hb.symm) (FanDomain.«prefix» D A hb full s j hj)
+  have head := support_address D A (DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb) (DiskCovering.N26.Lower.Minimality.EightSteps.owner_transport D A hb) b i hi.le
+  have address := congrArg (finCongr hb.symm) (DiskCovering.N26.Lower.Minimality.FanDomain.«prefix» D A hb full s j hj)
   rw [move D hb] at address
   have exact : A.ownerAt full s ⟨j,Nat.lt_succ_of_le hj⟩ =
-      D.boundary.next^[advanceBefore (steps D A hb full s) j] (A.supportOwner (VoronoiAnnulusLink.previous A.rim s)) := by
+      D.boundary.next^[advanceBefore (steps D A hb full s) j] (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim s)) := by
     have cancel (u : Fin D.B) : finCongr hb.symm (finCongr hb u)=u :=
       (finCongr hb).symm_apply_apply u
     exact (cancel _).symm.trans (address.trans (congrArg _ (cancel _)))
   change _=A.ownerAt full s _
-  rw [exact,FanDomain.«macro» D A hb full hR]
-  rw [Nat.add_comm (advanceBefore (NineRings.word D A hb b) i),Function.iterate_add_apply]
+  rw [exact,DiskCovering.N26.Lower.Minimality.FanDomain.«macro» D A hb full hR]
+  rw [Nat.add_comm (advanceBefore (DiskCovering.N26.Lower.Minimality.NineRings.word D A hb b) i),Function.iterate_add_apply]
   exact congrArg _ head.symm
 
 theorem source_row (hR : R≤workingUpper) (hsize : A.rim.size≤10) (i : Nat) (hi : i<A.rim.size)
     {t : Face} (mem : t∈outerAt A.rim.size (advanceBefore ((fans D A hb full b).map List.sum) i) i
       (steps D A hb full (sector A b i))) : trueRow D (relative D A hb b) t := by
   let s := sector A b i
-  let prev := VoronoiAnnulusLink.previous A.rim s
+  let prev := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim s
   let pos := advanceBefore ((fans D A hb full b).map List.sum) i
   let ws := steps D A hb full s
   let real := relative D A hb b
   rcases List.mem_cons.mp mem with join|body
   · subst t
-    have head := support_address D A (EightSteps.step D A hb) (EightSteps.owner_transport D A hb) b i hi.le
+    have head := support_address D A (DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb) (DiskCovering.N26.Lower.Minimality.EightSteps.owner_transport D A hb) b i hi.le
     have p : real (pos%15)=D.boundary.owner (A.supportOwner prev) := by
       calc
         _=D.boundary.owner (D.boundary.next^[pos] (first D A b)) := at_owner D A hb b pos
         _=_ := by
           dsimp only [pos]
-          rw [FanDomain.«macro» D A hb full hR]
+          rw [DiskCovering.N26.Lower.Minimality.FanDomain.«macro» D A hb full hR]
           exact congrArg _ head.symm
     have curr : real (15+i)=A.rim.vertex s := at_shell D A hb b hsize i hi
     have nonempty : 0<A.rim.size := by omega
@@ -99,7 +102,7 @@ theorem source_row (hR : R≤workingUpper) (hsize : A.rim.size≤10) (i : Nat) (
     have jlt : j.val<ws.length := j.isLt
     let idx : Fin (A.advance s) := ⟨j.val,len ▸ jlt⟩
     let x := pos+advanceBefore ws j.val
-    have d : ws[j]=NineFans.width D A hb full s idx := by
+    have d : ws[j]=DiskCovering.N26.Lower.Minimality.NineFans.width D A hb full s idx := by
       unfold ws steps
       exact List.getElem_ofFn _
     have left : real (x%15)=D.boundary.owner (A.ownerAt full s idx.castSucc) :=
@@ -114,10 +117,10 @@ theorem source_row (hR : R≤workingUpper) (hsize : A.rim.size≤10) (i : Nat) (
     · subst t
       change TrueFace D (real (x%15)) (real ((x+ws[j])%15)) (real (15+i))
       rw [left,right,show real (15+i)=A.rim.vertex s from at_shell D A hb b hsize _ hi]
-      exact NineFans.physical_face D A hb full s idx
+      exact DiskCovering.N26.Lower.Minimality.NineFans.physical_face D A hb full s idx
     · split at cap <;> rename_i hz
       · obtain rfl := List.mem_singleton.mp cap
-        have ear := NineFans.ear D A hb full hR s idx (d.symm.trans hz)
+        have ear := DiskCovering.N26.Lower.Minimality.NineFans.ear D A hb full hR s idx (d.symm.trans hz)
         change TrueFace D (real (x%15)) (real ((x+1)%15)) (real ((x+2)%15))
         have arrow := past D A hb full b hR i j.val hi idx.isLt.le
         rw [left,show real ((x+1)%15)=_ from at_owner D A hb b (x+1),
@@ -146,4 +149,4 @@ theorem outside_sound (hR : R≤workingUpper) (hsize : A.rim.size≤10) {t : Fac
     i.val (steps D A hb full (sector A b i.val))) k) ▸ hi
 
 end
-end DiskCovering.N26.Minimality.FanAddress
+end DiskCovering.N26.Lower.Minimality.FanAddress

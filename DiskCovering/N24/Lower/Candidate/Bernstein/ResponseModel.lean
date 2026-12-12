@@ -2,14 +2,14 @@ module
 
 public import DiskCovering.N24.Lower.Candidate.ResponseComparison
 public import DiskCovering.N24.Lower.Candidate.Fourier
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
 open scoped BigOperators
-open DiskCovering.Interval HarmonicFourier HarmonicTensorBounds
+open Exact.Interval DiskCovering.Energy.Harmonic.HarmonicFourier DiskCovering.Energy.Harmonic.HarmonicTensorBounds
 
 /-- The barrier has 43 small integer values. High-precision trial responses are
 checked by the original ninety-edge residual instead of an inverse matrix. -/
@@ -44,12 +44,12 @@ def Proposal.wbox (p : Proposal) (e : Rod) : Bounds :=
   ⟨p.weightMid e-1/2^118,p.weightMid e+1/2^118⟩
 
 def Proposal.residual (p : Proposal) (f : Vertex → ℚ) (v : Vertex) : Bounds :=
-  IntervalMatrixPositive.sumBounds (fun e : Rod => scaleBounds (p.wbox e)
+  DiskCovering.Energy.Graph.IntervalMatrixPositive.sumBounds (fun e : Rod => scaleBounds (p.wbox e)
     ((if (edges e).1=v then f v-f (edges e).2 else 0) +
      (if (edges e).2=v then f v-f (edges e).1 else 0)))
 
 def Proposal.rootCheck (p : Proposal) : Bool := decide (∀ e : Rod,
-  (p.wbox e).lo ≤ (WeightExpr.rod e).bounds.lo ∧ (WeightExpr.rod e).bounds.hi ≤ (p.wbox e).hi)
+  (p.wbox e).lo ≤ (DiskCovering.N24.Lower.Candidate.WeightExpr.rod e).bounds.lo ∧ (DiskCovering.N24.Lower.Candidate.WeightExpr.rod e).bounds.hi ≤ (p.wbox e).hi)
 
 def Proposal.check (p : Proposal) : Bool :=
   p.rootCheck && decide ((∀ i : Fin 43, 1 ≤ (p.residual p.wall (Fin.natAdd 15 i)).lo ∧
@@ -67,15 +67,15 @@ noncomputable section
 private theorem wbox_sound {p : Proposal} (h : p.rootCheck=true) (e : Rod) :
     Contains (p.wbox e) (criticalWeight e) := by
   unfold Proposal.rootCheck at h
-  have boxes : ∀ e : Rod, (p.wbox e).lo ≤ (WeightExpr.rod e).bounds.lo ∧
-    (WeightExpr.rod e).bounds.hi ≤ (p.wbox e).hi := of_decide_eq_true h
+  have boxes : ∀ e : Rod, (p.wbox e).lo ≤ (DiskCovering.N24.Lower.Candidate.WeightExpr.rod e).bounds.lo ∧
+    (DiskCovering.N24.Lower.Candidate.WeightExpr.rod e).bounds.hi ≤ (p.wbox e).hi := of_decide_eq_true h
   obtain ⟨lo, hi⟩ := boxes e
   exact ⟨((Rat.cast_le (K := ℝ)).mpr lo).trans (weight_contains e).1,
     (weight_contains e).2.trans ((Rat.cast_le (K := ℝ)).mpr hi)⟩
 
 private theorem residual_contains (p : Proposal) (ok : p.rootCheck=true) (f : Vertex → ℚ) (v : Vertex) :
     Contains (p.residual f v) (flux (fun j => (f j : ℝ)) v) := by
-  apply IntervalMatrixPositive.sumBounds_contains
+  apply DiskCovering.Energy.Graph.IntervalMatrixPositive.sumBounds_contains
   intro e
   have h := scaleBounds_contains (wbox_sound ok e)
     (((if (edges e).1=v then f v-f (edges e).2 else 0) +
@@ -88,7 +88,7 @@ theorem model_response (p : Proposal) (ok : p.check=true) (a : Anchor) (v : Vert
   have bounds := of_decide_eq_true cert
   have z := response_error a (fun i => (p.column a i : ℝ)) (fun i => (p.wall i : ℝ)) (1/10^28)
     (by norm_num) (fun i => by
-      simp only [Proposal.column, Fin.addCases_left, responseColumn, DirichletResponse.fullResponse]
+      simp only [Proposal.column, Fin.addCases_left, responseColumn, DiskCovering.Energy.Harmonic.DirichletResponse.fullResponse]
       split_ifs <;> norm_num)
     (fun i => by simp [Proposal.wall]) (fun i => ?_) (fun i => ?_) v
   · have hwall : (p.wall v : ℝ) ≤ 2000 := by
@@ -107,7 +107,7 @@ theorem model_response (p : Proposal) (ok : p.check=true) (a : Anchor) (v : Vert
     push_cast at l u
     exact abs_lt.mpr ⟨l.trans_le hl, hu.trans_lt u⟩
 
-def trueRow := difference edges (DirichletResponse.fullResponse exactResponse)
+def trueRow := difference edges (DiskCovering.Energy.Harmonic.DirichletResponse.fullResponse exactResponse)
 
 theorem model_row (p : Proposal) (ok : p.check=true) (e : Rod) :
     mass (trueRow e - fun a => (p.dyadic e a : ℝ)) ≤ 1/10^12 ∧
@@ -160,7 +160,7 @@ theorem model_target (p : Proposal) (ok : p.check=true) :
   obtain ⟨_,hc⟩ := Bool.and_eq_true_iff.mp ok
   have h := (of_decide_eq_true hc).2.2.2
   have t := Upper.coordinate_mem 23
-  rw [radius_sq]
+  rw [DiskCovering.N24.Root.radius_sq]
   have lower := (Rat.cast_le (K := ℝ)).mpr h.2.1
   have target := (Rat.cast_le (K := ℝ)).mpr h.1
   push_cast at lower target
@@ -172,4 +172,4 @@ theorem model_target (p : Proposal) (ok : p.check=true) :
   exact abs_le.mpr ⟨by linarith [t.1],by linarith [t.2]⟩
 
 end
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N19.Lower.Scalar.BasicBounds
+public import DiskCovering.N19.Lower.Energy.Scalar.BasicBounds
 public import DiskCovering.Geometry.Basic.PreparedCover
 public import DiskCovering.Energy.SupportCapacity.BoundaryArcResource
 public import DiskCovering.Geometry.Circle.UnitCircleCover
@@ -22,11 +22,14 @@ it is deliberately not confused with the oriented integer filling required
 by `FilledCircle.inner_chain`.
 -/
 
-namespace DiskCovering.N19.Classification.PreparedGeometry
+namespace DiskCovering.N19.Lower.Classification.PreparedGeometry
+open Root (radius radius_pos radius_sq)
+open Geometry.Basic (PreparedCover PreparedRadialCover length length_le_of_sq_le prepare_strict_radial_cover sqNorm unitDisk_iff)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.N19.Model UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle
-open TwoLayerBoundaryCount
+open DiskCovering.N19.Lower.Classification.Model Geometry.UnitDiskVoronoi
+open DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
@@ -55,7 +58,7 @@ theorem five_le_of_cover_lt_two_thirds {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have hnonneg : 0 ≤ Real.arcsin r / Real.pi := by
     apply div_nonneg _ Real.pi_pos.le
     simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin hc.1
-  have hcap := UnitCircleCover.one_le_sum_arcsin c (fun _ => r)
+  have hcap := Geometry.Circle.UnitCircleCover.one_le_sum_arcsin c (fun _ => r)
     (fun _ => hc.1) (fun _ => by linarith)
     (fun q hq => hc.2 q ((unitDisk_iff q).mpr hq.le))
   have hcap' : 1 ≤ (n : ℝ) * (Real.arcsin r / Real.pi) := by
@@ -87,7 +90,7 @@ theorem central_disk_covered_by_interior {n : ℕ} {c : Fin n → Point} {ρ : �
     simpa only [sqDist, sqNorm, sub_zero] using hp
   have hpLen : length p ≤ radius := length_le_of_sq_le radius_pos.le hpNorm
   obtain ⟨i, hi, hd⟩ := central_point_has_interior_owner hc
-    Scalar.BasicBounds.radius_lt_one.le
+    DiskCovering.N19.Lower.Energy.Scalar.BasicBounds.radius_lt_one.le
     (show radius + 2 * ρ < 1 by linarith [radius_lt_one_third]) hpLen
   exact ⟨i, mem_interiorSites.mpr hi, hd⟩
 
@@ -104,11 +107,11 @@ theorem boundary_cycle_count_eq {n : ℕ} {c : Fin n → Point}
 
 theorem boundary_cycle_arc_lt {n : ℕ} {ρ : ℝ}
     (C : PreparedRadialCover n ρ) (hρ : ρ < radius)
-    (P : BoundaryCycle C.center) (i : Fin P.count) : P.arcShare i < A := by
+    (P : BoundaryCycle C.center) (i : Fin P.count) : (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare P) i < A := by
   have hhalf : ρ < 1 / 2 := by linarith [radius_lt_one_third]
-  have hphysical := P.arcShare_physical C.normalizedCover hhalf C.cover i
+  have hphysical := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical P) C.normalizedCover hhalf C.cover i
   have ha := Real.arcsin_lt_arcsin (by linarith [C.cover.1] : -1 ≤ ρ)
-    hρ Scalar.BasicBounds.radius_lt_one.le
+    hρ DiskCovering.N19.Lower.Energy.Scalar.BasicBounds.radius_lt_one.le
   exact hphysical.2.trans_lt (div_lt_div_of_pos_right ha Real.pi_pos)
 
 theorem boundary_count_lower {n : ℕ} {ρ : ℝ}
@@ -116,20 +119,20 @@ theorem boundary_count_lower {n : ℕ} {ρ : ℝ}
     12 ≤ (unitBoundaryCells C.center).card := by
   classical
   let P := C.boundaryCycle (by linarith [radius_lt_one_third])
-  have hsum : (∑ i : Fin P.count, P.arcShare i) < ∑ _i : Fin P.count, A := by
+  have hsum : (∑ i : Fin P.count, (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare P) i) < ∑ _i : Fin P.count, A := by
     apply Finset.sum_lt_sum
     · intro i _hi
       exact (boundary_cycle_arc_lt C hρ P i).le
     · exact ⟨⟨0, P.count_pos⟩, Finset.mem_univ _, boundary_cycle_arc_lt C hρ P _⟩
   have hcapacity : 1 < (P.count : ℝ) * A := by
-    simpa only [P.arcShare_sum, Finset.sum_const, Finset.card_univ,
+    simpa only [(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_sum P), Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul] using hsum
   have hcount : 12 ≤ P.count := by
     by_contra hnot
     have hle : P.count ≤ 11 := by omega
     have hleR : (P.count : ℝ) ≤ 11 := by exact_mod_cast hle
-    have hprod := mul_le_mul_of_nonneg_right hleR Scalar.BasicBounds.A_pos.le
-    nlinarith [Scalar.BasicBounds.A_lt]
+    have hprod := mul_le_mul_of_nonneg_right hleR DiskCovering.N19.Lower.Energy.Scalar.BasicBounds.A_pos.le
+    nlinarith [DiskCovering.N19.Lower.Energy.Scalar.BasicBounds.A_lt]
   rwa [boundary_cycle_count_eq P] at hcount
 
 theorem boundary_count_upper {ρ : ℝ} (C : PreparedRadialCover 19 ρ)
@@ -159,7 +162,7 @@ theorem prepare {centers : Fin 19 → Point} {r : ℝ}
         5 ≤ (interiorSites C.center).card ∧
         (unitBoundaryCells C.center).card + (interiorSites C.center).card = C.m := by
   obtain ⟨ρ, hrρ, hρ, ⟨C⟩⟩ :=
-    prepare_strict_radial_cover hc hsmall Scalar.BasicBounds.radius_lt_one
+    prepare_strict_radial_cover hc hsmall DiskCovering.N19.Lower.Energy.Scalar.BasicBounds.radius_lt_one
   have hρpos : 0 < ρ := hc.1.trans_lt hrρ
   exact ⟨ρ, hrρ, hρ, C, hρpos, centers_strictly_inside C hρpos,
     boundary_count_lower C hρ, boundary_count_upper C hρ,
@@ -208,28 +211,28 @@ theorem faceWitness_nearestTriple {n : ℕ} {ρ : ℝ}
 F₂ face filling.  This binds the common theorem to the prepared centers;
 it does not assert that the support of the filling is exactly the III faces. -/
 theorem actual_cycle_filling {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
-    (cycle : VoronoiCycleFilling.Edge C.center → ZMod 2)
-    (hcycle : (FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src
-      VoronoiCycleFilling.Edge.dst).mulVecLin cycle = 0) :
+    (cycle : Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.center → ZMod 2)
+    (hcycle : (Geometry.FiniteComplex.FiniteCycleFilling.incidence Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src
+      Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin cycle = 0) :
     ∃! coeff : VoronoiFace C.center → ZMod 2,
-      (∑ f, coeff f • VoronoiCycleFilling.faceBoundary f) = cycle := by
-  exact VoronoiCycleFilling.existsUnique_actual_filling C.normalizedCover cycle hcycle
+      (∑ f, coeff f • Geometry.UnitDiskVoronoi.VoronoiCycleFilling.faceBoundary f) = cycle := by
+  exact Geometry.UnitDiskVoronoi.VoronoiCycleFilling.existsUnique_actual_filling C.normalizedCover cycle hcycle
 
 /-- An actual chain supported only on interior sites is filled by actual
 III faces.  Boundary-site coefficient propagation supplies the support
 conclusion; no separately asserted interior-disk topology is needed. -/
 theorem actual_inner_cycle_filling {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
-    (cycle : VoronoiCycleFilling.Edge C.center → ZMod 2)
-    (hcycle : (FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src
-      VoronoiCycleFilling.Edge.dst).mulVecLin cycle = 0)
-    (hsupport : ∀ e : VoronoiCycleFilling.Edge C.center,
+    (cycle : Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.center → ZMod 2)
+    (hcycle : (Geometry.FiniteComplex.FiniteCycleFilling.incidence Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src
+      Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin cycle = 0)
+    (hsupport : ∀ e : Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.center,
       ¬ e.val ⊆ interiorSites C.center → cycle e = 0) :
     ∃ coeff : VoronoiFace C.center → ZMod 2,
-      (∑ f, coeff f • VoronoiCycleFilling.faceBoundary f) = cycle ∧
+      (∑ f, coeff f • Geometry.UnitDiskVoronoi.VoronoiCycleFilling.faceBoundary f) = cycle ∧
       ∀ f : VoronoiFace C.center, ¬ f.val ⊆ interiorSites C.center → coeff f = 0 := by
-  apply VoronoiFaceCoefficients.exists_patch_filling C.normalizedCover
+  apply Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients.exists_patch_filling C.normalizedCover
     (interiorSites C.center) (Finset.Subset.refl _) ?_ cycle hcycle hsupport
   exact Finset.sdiff_subset
 
 end
-end DiskCovering.N19.Classification.PreparedGeometry
+end DiskCovering.N19.Lower.Classification.PreparedGeometry

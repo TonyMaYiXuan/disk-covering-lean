@@ -7,9 +7,10 @@ public import DiskCovering.N23.Lower.Geometry.EarPriceCertificate
 /-! Exact endpoint gates for a prescribed fan-radius band. The optional
 internal lens gate is bypassed only when two individual original arc caps
 already imply its stated internal span. No points or bands are searched. -/
-namespace DiskCovering.N23.Geometry.FanBandCertificate
+namespace DiskCovering.N23.Lower.Geometry.FanBandCertificate
+open Root (gapCap upperRadiusQ)
 
-open SupportCapacity DiskCovering.Interval SupportCapacity.TangentCertificate
+open Energy.SupportCapacity Exact.Interval Energy.SupportCapacity.TangentCertificate
 
 structure Certificate where
   lower : ℚ
@@ -20,7 +21,7 @@ structure Certificate where
   ratioSin : Bounds
   spanSin : Bounds
   spanCos : Bounds
-  internalPoint : EarPriceCertificate.Certificate
+  internalPoint : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   internalSin : Bounds
   lensRoot : Bounds
   deriving DecidableEq, Repr
@@ -28,7 +29,7 @@ structure Certificate where
 def sqrtThreeLower : ℚ := 1732050807568877/1000000000000000
 
 def productBounds (d : Certificate) : Bounds :=
-  mulBounds (EarPriceCertificate.radial d.internalPoint) d.internalSin
+  mulBounds (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial d.internalPoint) d.internalSin
 
 def lensRadicand (d : Certificate) : Bounds :=
   subBounds (pointBounds 1) (nonnegativePowBounds (productBounds d) 2)
@@ -54,7 +55,7 @@ instance (d : Certificate) : Decidable (InternalFacts d) := by
 
 def internalCheck (d : Certificate) : Bool :=
   decide (2*gapCap ≤ d.inside) ||
-    (EarPriceCertificate.check d.internalPoint &&
+    (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.internalPoint &&
       (decide (InternalFacts d) && checkSinPi (d.inside-gapCap) d.internalSin))
 
 def check (d : Certificate) : Bool :=
@@ -65,4 +66,4 @@ theorem facts {d : Certificate} (h : check d = true) : Facts d := by
   rw [check,Bool.and_eq_true_iff] at h
   exact of_decide_eq_true h.1
 
-end DiskCovering.N23.Geometry.FanBandCertificate
+end DiskCovering.N23.Lower.Geometry.FanBandCertificate

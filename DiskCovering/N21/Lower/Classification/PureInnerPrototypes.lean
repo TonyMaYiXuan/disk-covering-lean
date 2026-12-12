@@ -16,9 +16,10 @@ case retains all five physical faces; the eight-site case supplies the one
 real separator face selected by the original three source prototypes.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink CentralPatchIncidence CentralPatchBoundary
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.CentralPatch.CentralPatchIncidence Geometry.CentralPatch.CentralPatchBoundary
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
@@ -52,7 +53,7 @@ namespace InnerLabeling
 variable {C} {n : ℕ} (L : C.InnerLabeling n)
 
 theorem actual_faces_image :
-    L.faceFamily.image (fun T=>T.image L.label)=D.IIIfaces.image Subtype.val := by
+    L.faceFamily.image (fun T=>T.image L.label)=(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).image Subtype.val := by
   classical
   ext s
   constructor
@@ -96,7 +97,7 @@ theorem pure_boundary_incidence [NeZero n] (hn : n=7 ∨ n=8)
     exact ⟨i.isLt,(cyclic_index_gate hn i (i+1)).mp rfl⟩
   have hmem := (L.boundary_dir_iff i (i+1)).mpr hdir
   have hadj : L.graph i (i+1)=true := (L.graph_iff _ _).mpr
-    (D.IIIboundary_actual_edge _ (C.cycle.edges_subset hmem))
+    ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edges_subset hmem))
   rw [L.pair_faces_incidence hR hB i (i+1) hadj,ite_eq_left (Or.inl hdir)]
 
 theorem pure_internal_incidence [NeZero n] (hn : n=7 ∨ n=8)
@@ -119,14 +120,14 @@ theorem pure_internal_incidence [NeZero n] (hn : n=7 ∨ n=8)
 
 theorem seven_compatible (hk : C.cycle.length=7)
     (L : C.InnerLabeling 7) (hR : R≤(upperRadius : ℝ))
-    (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) : SevenShapes.Compatible L.faceFamily := by
+    (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) : DiskCovering.N21.Lower.Classification.SevenShapes.Compatible L.faceFamily := by
   constructor
   · exact L.pure_boundary_incidence (Or.inl rfl) hk hR hB
   · exact L.pure_internal_incidence (Or.inl rfl) hk hR hB
 
 theorem octagon_compatible (hk : C.cycle.length=8)
     (L : C.InnerLabeling 8) (hR : R≤(upperRadius : ℝ))
-    (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) : OctagonSeparator.Compatible L.faceFamily := by
+    (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) : DiskCovering.N21.Lower.Classification.OctagonSeparator.Compatible L.faceFamily := by
   constructor
   · exact L.pure_boundary_incidence (Or.inr rfl) hk hR hB
   · intro i j hij
@@ -140,10 +141,10 @@ already been proved from the actual strict competitor. -/
 theorem b14_actual_seven_kernel (hR : R≤(upperRadius : ℝ))
     (hB : D.B=14) (hk : C.cycle.length=7) :
     ∃ g : Fin 4,∃ offset : Fin 7,∃ reversed : Bool,
-      D.IIIfaces.image Subtype.val=
-        (SevenShapes.originalKernel g).image (fun T=>T.image
+      (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).image Subtype.val=
+        (DiskCovering.N21.Lower.Classification.SevenShapes.originalKernel g).image (fun T=>T.image
           (fun i=>C.cycle.vertex ((finCongr hk).symm
-            (SevenShapes.relabel offset reversed i)))) := by
+            (DiskCovering.N21.Lower.Classification.SevenShapes.relabel offset reversed i)))) := by
   classical
   have hI := (C.b14_exact_counts hR hB).1
   let L := C.pureInnerLabeling hk hI
@@ -154,18 +155,18 @@ theorem b14_actual_seven_kernel (hR : R≤(upperRadius : ℝ))
     omega
   have htri : ∀ T∈L.faceFamily,T.card=3 :=
     fun T hT=>((L.mem_faceFamily T).mp hT).1
-  obtain ⟨g,offset,reversed,he⟩ := SevenShapes.classify_original
+  obtain ⟨g,offset,reversed,he⟩ := DiskCovering.N21.Lower.Classification.SevenShapes.classify_original
     L.faceFamily hfc htri (InnerLabeling.seven_compatible hk L hR hB')
   refine ⟨g,offset,reversed,?_⟩
   calc
-    D.IIIfaces.image Subtype.val =
+    (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).image Subtype.val =
         L.faceFamily.image (fun T=>T.image L.label) := L.actual_faces_image.symm
-    _ = (SevenShapes.relabelFamily (SevenShapes.originalKernel g) offset reversed).image
+    _ = (DiskCovering.N21.Lower.Classification.SevenShapes.relabelFamily (DiskCovering.N21.Lower.Classification.SevenShapes.originalKernel g) offset reversed).image
         (fun T=>T.image L.label) :=
       congrArg (fun faces : Finset (Finset (Fin 7))=>
         faces.image (fun T=>T.image L.label)) he
     _ = _ := by
-      rw [SevenShapes.relabelFamily,Finset.image_image]
+      rw [DiskCovering.N21.Lower.Classification.SevenShapes.relabelFamily,Finset.image_image]
       apply Finset.image_congr
       intro T _
       exact Finset.image_image
@@ -175,9 +176,9 @@ through one and the same relabeling of the physical cycle. -/
 theorem b14_actual_seven_source_faces (hR : R≤(upperRadius : ℝ))
     (hB : D.B=14) (hk : C.cycle.length=7) :
     ∃ g : Fin 4,∃ offset : Fin 7,∃ reversed : Bool,
-      ∀ f : Fin 5,∃ F : D.Face,F∈D.IIIfaces ∧
+      ∀ f : Fin 5,∃ F : D.Face,F∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) ∧
         F.val=Finset.univ.image (fun h : Fin 3=>
-          C.cycle.vertex ((finCongr hk).symm (SevenShapes.relabel offset reversed
+          C.cycle.vertex ((finCongr hk).symm (DiskCovering.N21.Lower.Classification.SevenShapes.relabel offset reversed
             (Residual.B14K7Data.innerVertex g f.val h.val)))) := by
   classical
   obtain ⟨g,offset,reversed,he⟩ := C.b14_actual_seven_kernel hR hB hk
@@ -185,10 +186,10 @@ theorem b14_actual_seven_source_faces (hR : R≤(upperRadius : ℝ))
   intro f
   let T : Finset (Fin 7) := Finset.univ.image
     (fun h : Fin 3=>Residual.B14K7Data.innerVertex g f.val h.val)
-  have hT : T∈SevenShapes.originalKernel g :=
+  have hT : T∈DiskCovering.N21.Lower.Classification.SevenShapes.originalKernel g :=
     Finset.mem_image.mpr ⟨f,Finset.mem_univ _,rfl⟩
   have hs : T.image (fun i=>C.cycle.vertex ((finCongr hk).symm
-      (SevenShapes.relabel offset reversed i)))∈D.IIIfaces.image Subtype.val := by
+      (DiskCovering.N21.Lower.Classification.SevenShapes.relabel offset reversed i)))∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).image Subtype.val := by
     rw [he]
     exact Finset.mem_image.mpr ⟨T,hT,rfl⟩
   obtain ⟨F,hF,hval⟩ := Finset.mem_image.mp hs
@@ -199,9 +200,9 @@ actual member of the same covering's face family. -/
 theorem b13_actual_octagon_separator (hR : R≤(upperRadius : ℝ))
     (hB : D.B=13) (hk : C.cycle.length=8) :
     ∃ g : Fin 3,∃ offset : Fin 8,∃ reversed : Bool,
-      ∃ F : D.Face,F∈D.IIIfaces ∧
-        F.val=(OctagonSeparator.originalSeed g).image (fun i=>
-          C.cycle.vertex ((finCongr hk).symm (OctagonSeparator.relabel offset reversed i))) := by
+      ∃ F : D.Face,F∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) ∧
+        F.val=(DiskCovering.N21.Lower.Classification.OctagonSeparator.originalSeed g).image (fun i=>
+          C.cycle.vertex ((finCongr hk).symm (DiskCovering.N21.Lower.Classification.OctagonSeparator.relabel offset reversed i))) := by
   classical
   have hI := (C.b13_exact_counts hR hB).1
   let L := C.pureInnerLabeling hk hI
@@ -212,7 +213,7 @@ theorem b13_actual_octagon_separator (hR : R≤(upperRadius : ℝ))
     omega
   have htri : ∀ T∈L.faceFamily,T.card=3 :=
     fun T hT=>((L.mem_faceFamily T).mp hT).1
-  obtain ⟨g,offset,reversed,hsep⟩ := OctagonSeparator.classify_original
+  obtain ⟨g,offset,reversed,hsep⟩ := DiskCovering.N21.Lower.Classification.OctagonSeparator.classify_original
     L.faceFamily hfc htri (InnerLabeling.octagon_compatible hk L hR hB')
   obtain ⟨F,hF,hval⟩ := L.face_of_mem hsep
   refine ⟨g,offset,reversed,F,hF,?_⟩
@@ -221,4 +222,4 @@ theorem b13_actual_octagon_separator (hR : R≤(upperRadius : ℝ))
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

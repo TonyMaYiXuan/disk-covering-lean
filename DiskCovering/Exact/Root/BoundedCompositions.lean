@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 prefixes whose remaining sum is feasible are generated.  Completeness
 is proved for arbitrary lengths and totals, before any actual catalogue
 is checked. -/
-namespace DiskCovering.Exact.BoundedCompositions
+namespace DiskCovering.Exact.Root.BoundedCompositions
 open scoped BigOperators
 
 def words (cap : ℕ) : (length : ℕ) → ℕ → Finset (Fin length → ℕ)
@@ -107,4 +107,4 @@ theorem checkAllWords_eq (cap n total : ℕ) (p : (Fin n → ℕ) → Bool) :
       exact (ih (total-first) _).mpr fun tail htail =>
         h (Fin.cons first tail) ⟨first,hfirst,tail,htail,rfl⟩
 
-end DiskCovering.Exact.BoundedCompositions
+end DiskCovering.Exact.Root.BoundedCompositions

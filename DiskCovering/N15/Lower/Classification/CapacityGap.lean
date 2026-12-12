@@ -17,14 +17,14 @@ This proves the required 1/12-turn correction on the complete physical
 interval.  It does not use a sampled maximum or a restriction T<3.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 private theorem quarter_lt_sin_pi_div_twelve :
     (1 / 4 : ℝ) < Real.sin (Real.pi / 12) := by
-  have hc : RationalTrig.checkSinTurn (1 / 24)
+  have hc : Exact.Interval.RationalTrig.checkSinTurn (1 / 24)
       (258819045102 / 10^12) (258819045103 / 10^12) = true := by
     native_decide
-  have hs := (RationalTrig.sinTurnBounds_sound _ _ _ hc).1
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hc).1
   have he : 2 * Real.pi * ((1 / 24 : ℚ) : ℝ) = Real.pi / 12 := by
     norm_num; ring
   rw [he] at hs
@@ -150,4 +150,4 @@ theorem mergedCapacity_gap {a : ℝ} (ha : PhysicalResponsibility a) :
   · apply (div_lt_iff₀ Real.pi_pos).mpr
     nlinarith [hg.2]
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

@@ -4,8 +4,8 @@ public import DiskCovering.N24.Lower.B15.Radial.DirectSound
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.DirectPrice
-open SevenResponseData SevenHessian
+namespace DiskCovering.N24.Lower.B15.Radial.DirectPrice
+open DiskCovering.N24.Lower.B15.Radial.SevenResponseData DiskCovering.N24.Lower.B15.Radial.SevenHessian
 open scoped BigOperators
 noncomputable section
 
@@ -46,4 +46,4 @@ theorem direct_lower (x r a : Port → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i
   linarith [mean_energy x r hx hs (fun i => (hr i).1)]
 
 end
-end DiskCovering.N24.B15.Radial.DirectPrice
+end DiskCovering.N24.Lower.B15.Radial.DirectPrice

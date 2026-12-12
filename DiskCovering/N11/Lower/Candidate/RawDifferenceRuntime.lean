@@ -8,25 +8,25 @@ meta import DiskCovering.N11.Lower.Candidate.SixthSchema
 /-! Runtime evaluation uses the existing array-backed witness graph and an
 arithmetic node split. The original source graph and response remain the
 semantic specification, connected by the exact theorems below. -/
-namespace DiskCovering.N11.CandidateRawDifferenceRuntime11
-open Candidate CandidateSixthSchema11
+namespace DiskCovering.N11.Lower.Candidate.CandidateRawDifferenceRuntime11
+open DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11
 set_option maxHeartbeats 0
 
 def response (v : Node) (j : Anchor) : ℤ :=
   if h : v.val < 9 then
-    if v.val = j.val then CandidateResponse11.q else 0
-  else CandidateWitness11.response ⟨v.val - 9, by have hv := v.isLt; omega⟩ j
+    if v.val = j.val then DiskCovering.N11.Lower.Candidate.CandidateResponse11.q else 0
+  else DiskCovering.N11.Lower.Candidate.CandidateWitness11.response ⟨v.val - 9, by have hv := v.isLt; omega⟩ j
 
 theorem response_binding (v : Node) (j : Anchor) :
     response v j = integerResponse v j := by
   fin_cases v <;> simp [response, integerResponse, Fin.addCases, Fin.ext_iff,
-    CandidateResponse11.actual]
+    DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual]
 
-theorem graph_binding (e : Edge) : CandidateWitness11.graph e = edges e := by
+theorem graph_binding (e : Edge) : DiskCovering.N11.Lower.Candidate.CandidateWitness11.graph e = edges e := by
   fin_cases e <;> rfl
 
 def difference (e : Edge) (j : Anchor) : ℤ :=
-  response (CandidateWitness11.graph e).1 j - response (CandidateWitness11.graph e).2 j
+  response (DiskCovering.N11.Lower.Candidate.CandidateWitness11.graph e).1 j - response (DiskCovering.N11.Lower.Candidate.CandidateWitness11.graph e).2 j
 
 theorem difference_binding (e : Edge) (j : Anchor) :
     difference e j = integerDifference e j := by
@@ -97,4 +97,4 @@ theorem table_get (e : Edge) (j : Anchor) :
   convert difference_binding e j using 1
   congr 1
 
-end DiskCovering.N11.CandidateRawDifferenceRuntime11
+end DiskCovering.N11.Lower.Candidate.CandidateRawDifferenceRuntime11

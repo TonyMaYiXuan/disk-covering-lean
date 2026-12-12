@@ -12,7 +12,7 @@ An indexed cell can occur in several strips, but always denotes the same
 original rectangle.  Closed boundaries are retained on both sides.
 -/
 
-namespace DiskCovering.RationalCover
+namespace DiskCovering.Exact.Root.RationalCover
 
 structure Interval where
   lower : ℚ
@@ -117,4 +117,4 @@ theorem sweep_sound {ι : Type*} (rectangles : ι → Rectangle)
   exact ⟨i, hxyi⟩
 
 
-end DiskCovering.RationalCover
+end DiskCovering.Exact.Root.RationalCover

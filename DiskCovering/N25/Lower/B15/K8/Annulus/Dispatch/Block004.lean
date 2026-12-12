@@ -6,9 +6,10 @@ meta import DiskCovering.N25.Lower.B15.K8.Annulus.Headers.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus.Dispatch.Block004
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.Dispatch.EightAnnulus.Block004
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus (check)
 
-open Routing
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Routing
 
 private def row00 : Spelling := ⟨24083,.window [.linked 0 6 2 3, .rise 6, .same 7 11 5, .same 11 0 7]⟩
 private def row01 : Spelling := ⟨24087,.source ⟨30, ⟨⟨1,true⟩,#[0, 0, 0, 0, 20, 19, 18, 17, 0, 0]⟩⟩⟩
@@ -77,9 +78,9 @@ private def row63 : Spelling := ⟨25987,.window [.rise 14, .same 0 4 2, .linked
 
 @[no_expose] def rows : List Spelling := [row00, row01, row02, row03, row04, row05, row06, row07, row08, row09, row10, row11, row12, row13, row14, row15, row16, row17, row18, row19, row20, row21, row22, row23, row24, row25, row26, row27, row28, row29, row30, row31, row32, row33, row34, row35, row36, row37, row38, row39, row40, row41, row42, row43, row44, row45, row46, row47, row48, row49, row50, row51, row52, row53, row54, row55, row56, row57, row58, row59, row60, row61, row62, row63]
 
-theorem actual_check : (fun l : List Routing.Spelling => l.all (Routing.Spelling.check Headers.bank)) (rows) = true := by
+theorem actual_check : (fun l : List DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Routing.Spelling => l.all (DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Routing.Spelling.check Headers.EightAnnulus.bank)) (rows) = true := by
   native_decide
 
 attribute [irreducible] rows
 
-end DiskCovering.N25.B15.EightAnnulus.Dispatch.Block004
+end DiskCovering.N25.Lower.B15.K8.Annulus.Dispatch.EightAnnulus.Block004

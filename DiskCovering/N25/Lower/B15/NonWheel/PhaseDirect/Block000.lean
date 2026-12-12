@@ -16,41 +16,30 @@ meta import DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Codec
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.PhaseDirect.Block000
+namespace DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Block000
+open DiskCovering.Geometry.Basic (length)
 
 open _root_.DiskCovering
 
-abbrev Row := PhaseDirect.Data
-abbrev accept : Row → Bool := PhaseDirect.Data.check
+abbrev Row := DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Data
+abbrev accept : Row → Bool := DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Data.check
 abbrev blockSize : Nat := 84
 
-private def banks : Array Codec.SourceBank := #[
+private def banks : Array DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Codec.SourceBank := #[
   .extra PhaseExtra.Wide.Block000.signatures,
   .extra PhaseExtra.Block000.signatures,
   .extra PhaseExtra.Block001.signatures,
   .extra PhaseExtra.Wide.Block001.signatures]
 
-private def payload : CompactData.Payload := ⟨2035,
-    "2c 7 7 0 7 8 0 7 9 2 3 4 2 4 9 4 5 9 5 6 9 6 7 9 0 0 0 g 4 3 @h,c 1 0 h 7 0 1 2 0 2 9 @1d,6 @q,b 1 h 6 0 1 @n,i 2 h 5 0 3 9 @1x,d 0 1 i @1x,d 2 3 \
-      @1a,9 3 i @1a,h 1 4 i @4e,n 1 5 @20,4 9 1 2 3 1 @2q,g 2 i 5 0 8 @e,7 7 8 9 3 9 @k,3 3 i 5 1 2 3 3 4 5 3 @14,a 4 i 4 @b,7 9 9 2 @11,4 5 j 3 0 1 \
-      @25,7 0 1 6 j 2 @b,7 0 6 l @5p,4 0 2 3 0 3 9 0 8 @33,d 7 8 @r,3 7 @w,4 @t,7 @2v,5 @w,f 8 l 5 @7w,h 9 @k,3 8 @14,e 0 7 m 1 3 4 @s,3 a o 7 0 6 \
-      @3,3 @84,4 2 @67,b 0 1 b o @22,h 0 8 p @1a,o c p @ci,e 0 9 q @5l,6 9 @1d,n d @w,4 @t,a 1 2 @bk,4 @w,b e q @b3,o f @q,3 8 @n,g @5x,5 a r @8t,u g \
-      @w,7 @44,o h r 6 @w,4 @8w,g i r 5 @hf,6 1 2 @17,9 j r @di,6 @14,c k r @49,o b t 0 0 1 l u 4 @eu,e c v @h,f d w @h,f e 11 @jm,g @fn,8 m @q,9 \
-      @36,4 @n,7 @30,5 f 12 5 @q,3 @4a,e n 13 2 @11,6 0 1 o 14 4 0 7 8 @6t,b p 15 @i3,4 @ao,6 0 1 q 15 @pa,4 16 @ct,f h 17 @49,e 1 r @h,4 @y,c i 1a \
-      @aj,f @1a,a @aj,5 s @w,7 @5m,9 @85,6 6 4 @29,7 t @w,g @1v,d 0 1 u 1a @p0,4 @t,6 @4s,6 @q,8 v @q,e @2c,a 2 0 1a @c8,4 @qg,9 @k,5 1 1a @pq,h 2 2 \
-      @3g,9 @ce,a @1x,7 @9e,5 j @w,d @64,h 0 k @3m,4 @w,4 @yg,h l @1m,4 @q3,6 @2i,l m @w,d @2i,i n @64,5 @1p,b @2i,9 o @64,3 @we,g p 1a 3 @di,6 @e,5 q \
-      1b @2k,5 @8i,a @1u,e 2 3 1b 7 @bw,m 2 4 @q,3 @bq,l 2 5 @q,3 @8a,e @4q,8 r 1b @mz,k 0 s @3p,4 @es,5 @3s,7 @mr,e 0 t @29,4 @t,a 1 @d3,9 0 u @5b,6 \
-      @yu,5 @cg,5 @7v,f v @1m,6 @9n,b @q,7 3 0 1c @11q,8 2 6 1d @ie,b @2t,5 @3j,c a 0 2 0 0 2 1 0 3 0 0 3 1 0 6 0 0 6 @6,3 2 0 8 0 0 8 1 0 8 2 3 1 \
-      @1q,t @gx,4 @1q,a 5 0 0 5 1 @1n,a 2 @1n,1d @3j,8 3 3 @1n,c @xx,i 3 4 1d 7 @9f,6 @99,g 3 5 1e @99,n 2 7 1e @1f9,a 1 2 @n,9 8 @n,3 @e8,i 3 6 1e 5 \
-      @2h,d 9 @k,3 7 1e @1c2,e 3 8 1g @31,g @o3,8 9 1g @vh,8 3 9"⟩
+private def payload : Exact.Certificate.CompactStream.Payload := ⟨2035, r"00C1&0RRv41q1?EGeZXkQUG)[YCiyWR9[EeXnkqE,7w9/IL+fsC^_gypb$L@rn!w%1@a%e*~kot7CvhjQyXLeV2Dlmf*~t4I2N9=]0m86c!6mQrfGpXPHcf3-9)20MTjGo#qyvU1j)Zms1REO?)UEAm4*PEn=^cNkP-S~1tZh6W];vB1RTlSTZ%9W7GQvRfeG[%pl$:f/4e5H0l.KK9_F3VDXojpOq/l/0&*,svUa;zTDhSE07fgE2pW=O/A.[?=JTUlT7GO/nYn8KR&8M5UjYGAPy++Zz.@+)pDj26u0VVt0r/,v?ka[%ix3$-Q0IVH.94ir1n_@zP#+-#P$bWrC9[%l0t2yOJF:D4kTP,/)&ihH5P416,KC%:;O,MkwX-jMDhQDtf%_(45I)^3EA]9I2tgooNDd?HI1HAvfUrQ~^7HzhAR$?zv/bnN2=6j5q48#rco0k:Up8sL+6bbGXh4Jzzp7tW%qn.Lg13#)fxA2jv-,jlASzt)1*HqnS&&MQCe#Pc1dw3KP*5SoBY/GEe@5*pa1ie.L.+G$89!JCS?,SJ$ZgA/F-3jHrOz@~@FCR?gbnE65M7E0%K[Fr2_,-+1Owp&-wms6!2!uyh)e@qYLE*jvVDO0ZI[G3$sl+b8)hqlCKzgh@0O9i0MNk=TQ7Z75(LCBz5Q$iP#UxO0s^yAp/1~vATm:B1B3[jbtoBx4Cwpc1R/@jLxw@O)rMp!90(K+kVc;=FOOCM]2:^-,4US%9_o?tdjcpR1Ov.+=v.Of=Ies8ARs]sva6teyg)YkSddUYzAFy-/^zYbgFvb)z&$/.Jp:nq#dIH#4uN84fOLJF;/U^X.Xr*Lm~R#aA=E_GBLM*5[A[l5DTn0rGJb5RV$+8,1&Fr+Xdqz(JNWwrlnVfYpPvX.X8@V1JXrvNW?gtd*=CDbGBz4K0TU"⟩
 
-@[no_expose] def decoded : Option (Array Row) := Codec.decodeBlock banks payload
+@[no_expose] def decoded : Option (Array Row) := DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Codec.decodeBlock banks payload
 
-theorem checked : IndexedBlocks.checkArrayBlock accept blockSize decoded = true := by
+theorem checked : DiskCovering.Exact.Certificate.IndexedBlocks.checkArrayBlock accept blockSize decoded = true := by
   native_decide
 
-opaque checkedBlock : IndexedBlocks.CheckedArrayBlock accept blockSize :=
-  IndexedBlocks.CheckedArrayBlock.ofDecoded decoded checked
+opaque checkedBlock : DiskCovering.Exact.Certificate.IndexedBlocks.CheckedArrayBlock accept blockSize :=
+  DiskCovering.Exact.Certificate.IndexedBlocks.CheckedArrayBlock.ofDecoded decoded checked
 
 def rows : List Row := checkedBlock.rows.toList
 
@@ -67,35 +56,35 @@ def checkedRows : {data : List Row // data.all accept = true} :=
 theorem row_checked (i : Fin blockSize) : accept (checkedBlock.get i) = true :=
   checkedBlock.get_check i
 
-def tickets : List PhaseDirect.Ticket := PhaseDirect.bindAll rows rows_checked
+def tickets : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.bindAll rows rows_checked
 
-def word007 : List PhaseDirect.Ticket := (tickets.drop 0).take 1
-def word016 : List PhaseDirect.Ticket := (tickets.drop 1).take 1
-def word017 : List PhaseDirect.Ticket := (tickets.drop 2).take 3
-def word018 : List PhaseDirect.Ticket := (tickets.drop 5).take 7
-def word019 : List PhaseDirect.Ticket := (tickets.drop 12).take 2
-def word021 : List PhaseDirect.Ticket := (tickets.drop 14).take 4
-def word022 : List PhaseDirect.Ticket := (tickets.drop 18).take 1
-def word024 : List PhaseDirect.Ticket := (tickets.drop 19).take 2
-def word025 : List PhaseDirect.Ticket := (tickets.drop 21).take 2
-def word026 : List PhaseDirect.Ticket := (tickets.drop 23).take 4
-def word027 : List PhaseDirect.Ticket := (tickets.drop 27).take 6
-def word029 : List PhaseDirect.Ticket := (tickets.drop 33).take 1
-def word030 : List PhaseDirect.Ticket := (tickets.drop 34).take 1
-def word031 : List PhaseDirect.Ticket := (tickets.drop 35).take 1
-def word032 : List PhaseDirect.Ticket := (tickets.drop 36).take 1
-def word037 : List PhaseDirect.Ticket := (tickets.drop 37).take 2
-def word038 : List PhaseDirect.Ticket := (tickets.drop 39).take 1
-def word039 : List PhaseDirect.Ticket := (tickets.drop 40).take 1
-def word040 : List PhaseDirect.Ticket := (tickets.drop 41).take 1
-def word041 : List PhaseDirect.Ticket := (tickets.drop 42).take 2
-def word042 : List PhaseDirect.Ticket := (tickets.drop 44).take 1
-def word043 : List PhaseDirect.Ticket := (tickets.drop 45).take 2
-def word046 : List PhaseDirect.Ticket := (tickets.drop 47).take 15
-def word047 : List PhaseDirect.Ticket := (tickets.drop 62).take 9
-def word048 : List PhaseDirect.Ticket := (tickets.drop 71).take 1
-def word049 : List PhaseDirect.Ticket := (tickets.drop 72).take 5
-def word050 : List PhaseDirect.Ticket := (tickets.drop 77).take 5
-def word052 : List PhaseDirect.Ticket := (tickets.drop 82).take 2
+def word007 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 0).take 1
+def word016 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 1).take 1
+def word017 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 2).take 3
+def word018 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 5).take 7
+def word019 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 12).take 2
+def word021 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 14).take 4
+def word022 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 18).take 1
+def word024 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 19).take 2
+def word025 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 21).take 2
+def word026 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 23).take 4
+def word027 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 27).take 6
+def word029 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 33).take 1
+def word030 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 34).take 1
+def word031 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 35).take 1
+def word032 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 36).take 1
+def word037 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 37).take 2
+def word038 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 39).take 1
+def word039 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 40).take 1
+def word040 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 41).take 1
+def word041 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 42).take 2
+def word042 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 44).take 1
+def word043 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 45).take 2
+def word046 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 47).take 15
+def word047 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 62).take 9
+def word048 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 71).take 1
+def word049 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 72).take 5
+def word050 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 77).take 5
+def word052 : List DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Ticket := (tickets.drop 82).take 2
 
-end DiskCovering.N25.B15.NonWheel.PhaseDirect.Block000
+end DiskCovering.N25.Lower.B15.NonWheel.PhaseDirect.Block000

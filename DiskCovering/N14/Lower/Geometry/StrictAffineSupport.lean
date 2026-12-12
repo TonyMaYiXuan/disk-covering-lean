@@ -7,13 +7,13 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.FaceSides
 @[expose] public section
 
 /-! Strict affine support and common-face intersection, for every finite
-actual center family. The generic algebra is extracted from the supplied N18
-reference; the consumer below uses arbitrary PreparedCover, with no N18 data. -/
+actual center family. The generic algebra holds for any arbitrary `PreparedCover`. -/
 
-namespace DiskCovering.StrictAffineSupport
+namespace DiskCovering.N14.Lower.Geometry.StrictAffineSupport
+open DiskCovering.Geometry.Basic (PreparedCover dot sqNorm)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 section AffineSupport
@@ -236,4 +236,4 @@ theorem actual_site_in_face_iff {budget : ℕ} {ρ : ℝ}
     simpa only [Finset.mem_singleton] using fun h : j = i => hj (h ▸ hi)
 
 end
-end DiskCovering.StrictAffineSupport
+end DiskCovering.N14.Lower.Geometry.StrictAffineSupport

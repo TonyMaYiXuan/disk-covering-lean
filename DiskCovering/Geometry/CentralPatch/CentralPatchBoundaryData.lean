@@ -15,10 +15,11 @@ all actual faces contained in the block.  Signed winding is proved
 separately from the actual exterior face family.
 -/
 
-namespace DiskCovering.CentralPatchBoundary
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
-open VoronoiFaceOrientation FiniteBoundaryIntegral
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount
+open UnitDiskVoronoi.VoronoiFaceOrientation FiniteComplex.FiniteBoundaryIntegral
 open scoped Classical
 noncomputable section
 
@@ -59,7 +60,7 @@ theorem Data.size_eq_shell_card {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin
   simp
 
 theorem Data.consecutive_ne {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
-    {r : ℝ} (h : RadialNormalization.NormalizedCover c r)
+    {r : ℝ} (h : Radial.RadialNormalization.NormalizedCover c r)
     (D : Data c Q) (i : Fin D.size) :
     D.vertex i ≠ D.vertex (finRotate D.size i) := by
   obtain ⟨_, _, _, _, hne, _⟩ := directed_edge_owners h (D.insideFace i) (D.inside_edge i)
@@ -75,4 +76,4 @@ theorem Data.outside_not_subset {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin
   exact (mem_interiorSites.mp (hQI (hs hm))) (D.support_outer i)
 
 end
-end DiskCovering.CentralPatchBoundary
+end DiskCovering.Geometry.CentralPatch.CentralPatchBoundary

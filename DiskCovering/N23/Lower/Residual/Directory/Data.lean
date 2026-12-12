@@ -6,7 +6,7 @@ public import DiskCovering.N23.Lower.Residual.Source
 
 /-! Light source identities only: no weights, matrices, DBM closures or
 certificate checks are imported. These are not topology completeness data. -/
-namespace DiskCovering.N23.Residual.Directory
+namespace DiskCovering.N23.Lower.Residual.Directory
 
 def areaBlock000 : List Source := [
   ⟨0, 4, 14, 21, [1, 1, 2, 2, 3, 2, 3], 0, []⟩,
@@ -904,4 +904,4 @@ theorem sources_head : sources = blocks.flatten := rfl
 
 attribute [irreducible] areaBlock000 areaBlock001 areaBlock002 areaBlock003 areaBlock004 areaBlock005 areaBlock006 areaBlock007 areaBlock008 areaBlock009 areaBlock010 areaBlock011 areaBlock012 areaBlock013 areaBlock014 areaBlock015 areaBlock016 areaBlock017 areaBlock018 areaBlock019 areaBlock020 areaBlock021 areaBlock022 areaBlock023 areaBlock024 areaBlock025 areaBlock026 areaBlock027 areaBlock028 areaBlock029 areaBlock030 areaBlock031 areaBlock032 areaBlock033 areaBlock034 areaBlock035 areaBlock036 areaBlock037 areaBlock038 areaBlock039 areaBlock040 areaBlock041 areaBlock042 areaBlock043 areaBlock044 areaBlock045 areaBlock046 areaBlock047 areaBlock048 areaBlock049 areaBlock050 areaBlock051 areaBlock052 areaBlock053 areaBlock054 areaBlock055 areaBlock056 areaBlock057 areaBlock058 areaBlock059 areaBlock060 areaBlock061 areaBlock062 areaBlock063 dBMBlock000 dBMBlock001 dBMBlock002 dBMBlock003 dBMBlock004 dBMBlock005 dBMBlock006 dBMBlock007 dBMBlock008 dBMBlock009 dBMBlock010 dBMBlock011 dBMBlock012 dBMBlock013 dBMBlock014 dBMBlock015 dBMBlock016 dBMBlock017 dBMBlock018 dBMBlock019 dBMBlock020 dBMBlock021 dBMBlock022 dBMBlock023 dBMBlock024 reusedAreaBlock000 blocks sources
 
-end DiskCovering.N23.Residual.Directory
+end DiskCovering.N23.Lower.Residual.Directory

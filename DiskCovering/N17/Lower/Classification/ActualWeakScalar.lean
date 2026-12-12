@@ -12,9 +12,9 @@ collar routes, and the common-neighbour footprint budget. Zero fans are
 retained: `same` prices the net angle of a whole same-owner chain.
 -/
 
-namespace DiskCovering.N17.Classification.WeakScalar
+namespace DiskCovering.N17.Lower.Classification.WeakScalar
 
-open DirectCertificate ActualScalar CollarChains
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.ActualScalar DiskCovering.N17.Lower.Classification.CollarChains
 
 inductive Primitive where
   | f (i : ℕ) (p : ℚ)
@@ -232,4 +232,4 @@ theorem Certificate.excludes_algebra (w : Word) (c : Certificate) (hc : c.check 
   linarith
 
 end
-end DiskCovering.N17.Classification.WeakScalar
+end DiskCovering.N17.Lower.Classification.WeakScalar

@@ -18,7 +18,7 @@ origin mark, or plane embedding is an input.  Its output retains a dihedral
 relabeling and identifies the weak dual as the four-vertex star or path.
 -/
 
-namespace DiskCovering.HexagonFourFaces
+namespace DiskCovering.N19.Lower.Geometry.HexagonFourFaces
 
 abbrev Vertex := Fin 6
 abbrev Triangle := Finset Vertex
@@ -299,4 +299,4 @@ theorem other_endpoints (kind : Shape) (start : Vertex) (reverse : Bool)
     decide +kernel
   exact h kind start reverse hk
 
-end DiskCovering.HexagonFourFaces
+end DiskCovering.N19.Lower.Geometry.HexagonFourFaces

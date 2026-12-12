@@ -5,10 +5,13 @@ public import DiskCovering.N24.Lower.B13.CoreExtension
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CoreLabels
-open UnitDiskVoronoi CentralPatchBoundary CentralRootBlock CentralBarrier TwoLayerBoundaryCount
-open VoronoiFaceOrientation FiniteBoundaryIntegral B13.CoreExtension
-open B13
+namespace DiskCovering.N24.Lower.B16.CoreLabels
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral B13.CoreExtension
+
 def shellEdge (i : Fin 7) : Edge (Fin 8) := (Fin.castAdd 1 i,Fin.castAdd 1 (finRotate 7 i))
 def sevenRim : Finset (Edge (Fin 8)) := Finset.univ.image shellEdge
 
@@ -58,7 +61,7 @@ theorem labels (_hu : R≤comparisonRadius) (hb : D.B=16) (hm : D.m=24) : Nonemp
       · intro k; have h : t k∈interiorSites D.center := (Finset.mem_sdiff.mp (deep k)).1
         rw [←Q] at h
         simpa [emb,atSite] using h
-    · have H:=D.boundary_add_interior
+    · have H:=(Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
       change D.B+(interiorSites D.center).card=D.m at H
       rw [Q,Finset.card_image_of_injective _ emb.injective,Finset.card_univ,Fintype.card_fin]
       omega
@@ -80,7 +83,7 @@ def code (e : Fin D.m×Fin D.m) := (index D C L e.1,index D C L e.2)
 def decode (e : Fin 8×Fin 8) := (L.site e.1,L.site e.2)
 def directed (f : VoronoiFace D.center) := directedEdges (positiveTriangle f)
 def encoded (f : VoronoiFace D.center) := (directed D f).image (code D C L)
-def original : Finset (VoronoiFace D.center) := CentralPatchBoundary.faces D.center (originalBlock C.root)
+def original : Finset (VoronoiFace D.center) := DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.faces D.center (originalBlock C.root)
 def family : Family (Fin 8) := (original D C).image (encoded D C L)
 
 private theorem ends {f : VoronoiFace D.center} (hf : f∈original D C) {e : Fin D.m×Fin D.m}
@@ -117,7 +120,7 @@ theorem family_card (_hu : R≤comparisonRadius) (_hb : D.B=16) (_hm : D.m=24) :
     (family D C L).card=7 := by
   have G:=C.face_count
   rw [family,Finset.card_image_of_injOn (injOn D C L)]
-  have e : (original D C).image Subtype.val=CentralPatchEuler.faceSets D.center (originalBlock C.root) := by
+  have e : (original D C).image Subtype.val=DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (originalBlock C.root) := by
     ext t
     constructor
     · intro ht
@@ -156,7 +159,7 @@ def realization : Realization (List.finRange 8) (family D C L) where
     let b:=index D C L s.b
     let c:=index D C L s.c
     have shape : encoded D C L f={(a,b),(b,c),(c,a)} := by
-      simp [encoded,directed,s,code,VoronoiFaceOrientation.directedEdges,a,b,c]
+      simp [encoded,directed,s,code,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directedEdges,a,b,c]
     have real := positiveTriangle_valid D.normalizedCover f
     have build (i j : Fin D.m) (hi : i∈f.val) (hj : j∈f.val) (ne : i≠j) :
         index D C L i≠index D C L j := by
@@ -164,8 +167,8 @@ def realization : Realization (List.finRange 8) (family D C L) where
       have hp:=(Finset.mem_filter.mp hf).2
       exact ne ((recover D C L (hp hi)).symm.trans ((congrArg L.site eq).trans (recover D C L (hp hj))))
     have va : s.a∈f.val := by rw [←positiveTriangle_vertices f]; exact Finset.mem_insert_self _ _
-    have vb : s.b∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,FiniteLinkEuler.Triangle.vertices]
-    have vc : s.c∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,FiniteLinkEuler.Triangle.vertices]
+    have vb : s.b∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+    have vc : s.c∈f.val := by rw [←positiveTriangle_vertices f]; simp [s,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
     have ab : a≠b := build _ _ va vb real.1.1
     have bc : b≠c := build _ _ vb vc real.2.1.1
     have ca : c≠a := build _ _ vc va real.2.2.1
@@ -187,8 +190,8 @@ theorem edges_iff (z : Edge (Fin 8)) : z∈edges (family D C L) ↔
     obtain ⟨f,hf,he⟩:=Finset.mem_biUnion.mp h
     exact Finset.mem_biUnion.mpr ⟨_,Finset.mem_image_of_mem _ hf,(encoded_iff D C L hf z).mpr he⟩
 
-theorem rim_iff (z : Edge (Fin 8)) : z∈CoreExtension.rim (family D C L) ↔
-    decode D C L z∈CentralPatchBoundary.rim D.center (originalBlock C.root) := by
+theorem rim_iff (z : Edge (Fin 8)) : z∈B13.CoreExtension.rim (family D C L) ↔
+    decode D C L z∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim D.center (originalBlock C.root) := by
   change (z∈(edges (family D C L)).filter _) ↔ (_∈(allEdges (original D C) (directed D)).filter _)
   simp only [Finset.mem_filter]
   have es := edges_iff D C L z
@@ -203,10 +206,10 @@ theorem shell_cast (seven : C.rim.size=7) (i : Fin 7) :
 theorem transport_step (seven : C.rim.size=7) (i : Fin 7) :
     Fin.cast seven.symm (finRotate 7 i)=finRotate C.rim.size (Fin.cast seven.symm i) := by
   apply Fin.ext
-  simp only [Fin.val_cast,FiniteDirectedCycles.finRotate_val,seven]
+  simp only [Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,seven]
 
 theorem rim_eq (_hu : R≤comparisonRadius) (_hb : D.B=16) (_hm : D.m=24) :
-    CoreExtension.rim (family D C L)=sevenRim := by
+    B13.CoreExtension.rim (family D C L)=sevenRim := by
   have seven := C.size
   have step (i : Fin 7) : decode D C L (shellEdge i) =
       (C.rim.vertex (Fin.cast seven.symm i),C.rim.vertex (finRotate C.rim.size (Fin.cast seven.symm i))) := by
@@ -227,4 +230,4 @@ theorem rim_eq (_hu : R≤comparisonRadius) (_hb : D.B=16) (_hm : D.m=24) :
     exact Finset.mem_image.mpr ⟨_,Finset.mem_univ _,(step i).symm⟩
 
 end
-end DiskCovering.N24.B16.CoreLabels
+end DiskCovering.N24.Lower.B16.CoreLabels

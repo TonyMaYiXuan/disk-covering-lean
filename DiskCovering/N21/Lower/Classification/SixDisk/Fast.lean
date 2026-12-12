@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.Certificate.Interval.CosineBoxCertificate
+public import DiskCovering.Energy.Analytic.CosineBoxCertificate
 public import DiskCovering.Exact.Certificate.FiniteBucketCheck
 
 @[expose] public section
@@ -10,17 +10,17 @@ shared `CosineBoxCertificate.Lookup` direct trigonometric table index.
 No actual matrix or angle domain is unfolded in the frontier proofs; Fan,
 Path and Ears consume the same lookup theorem and the same frontier theorem. -/
 
-namespace DiskCovering.N21.SixDisk.Fast
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Fast
 
 open scoped BigOperators
-open DiskCovering.Exact
-open DiskCovering.Exact.CosineBoxCertificate
-open GapAngleBox
+open DiskCovering.Exact Exact.Certificate Exact.Interval
+open Energy.Analytic.Exact.CosineBoxCertificate
+open Exact.Interval.GapAngleBox
 
-abbrev Lookup := CosineBoxCertificate.Lookup
+abbrev Lookup := Energy.Analytic.Exact.CosineBoxCertificate.Lookup
 
 abbrev makeLookup (rows : Array TrigRow) (scale limit : Nat) : Lookup :=
-  CosineBoxCertificate.makeLookup rows scale limit
+  Energy.Analytic.Exact.CosineBoxCertificate.makeLookup rows scale limit
 
 abbrev envelope (lookup : Lookup) {n : ℕ} (t : Term)
     (b : GapAngleBox n) (sumLo sumHi : ℚ) : Envelope :=
@@ -29,7 +29,7 @@ abbrev envelope (lookup : Lookup) {n : ℕ} (t : Term)
 theorem envelope_eq (lookup : Lookup) (hc : lookup.check = true)
     {n : ℕ} (t : Term) (b : GapAngleBox n) (sumLo sumHi : ℚ) :
     envelope lookup t b sumLo sumHi =
-      CosineBoxCertificate.envelope lookup.rows.toList t b sumLo sumHi :=
+      Energy.Analytic.Exact.CosineBoxCertificate.envelope lookup.rows.toList t b sumLo sumHi :=
   lookup.envelope_eq hc t b sumLo sumHi
 
 abbrev leafCheck (lookup : Lookup) {n m : ℕ} (terms : Fin m → Term)
@@ -86,15 +86,15 @@ theorem frontier_all (lookup : Lookup) {n m : ℕ} (terms : Fin m → Term)
       | leaf => simp [frontier,acceptTask]
       | split i l r =>
           cases ht : tightenOnce? b sumLo sumHi with
-          | none => simp [frontier,treeCheck,Lookup.treeCheck,ht]
-          | some tight => simp [frontier,treeCheck,Lookup.treeCheck,ht,List.all_append,ih]
+          | none => simp [frontier,treeCheck,Energy.Analytic.Exact.CosineBoxCertificate.Lookup.treeCheck,ht]
+          | some tight => simp [frontier,treeCheck,Energy.Analytic.Exact.CosineBoxCertificate.Lookup.treeCheck,ht,List.all_append,ih]
 
 def bucket {n : ℕ} (task : Task n × Nat) : Fin 8 :=
   ⟨task.2 % 8,Nat.mod_lt _ (by decide)⟩
 
 def blockCheck (lookup : Lookup) {n m : ℕ} (terms : Fin m → Term)
     (sumLo sumHi target : ℚ) (tree : Tree n) (b : GapAngleBox n) : Fin 8 → Bool :=
-  FiniteBucketCheck.check ((frontier sumLo sumHi 14 tree b).zipIdx) bucket
+  Exact.Certificate.FiniteBucketCheck.check ((frontier sumLo sumHi 14 tree b).zipIdx) bucket
     (fun task => acceptTask lookup terms sumLo sumHi target task.1)
 
 theorem check_of_blocks (lookup : Lookup) {n m : ℕ} (terms : Fin m → Term)
@@ -107,7 +107,7 @@ theorem check_of_blocks (lookup : Lookup) {n m : ℕ} (terms : Fin m → Term)
     intro i _
     exact h i
   unfold blockCheck at hall
-  rw [FiniteBucketCheck.check_all] at hall
+  rw [Exact.Certificate.FiniteBucketCheck.check_all] at hall
   have heq : (((frontier sumLo sumHi 14 tree b).zipIdx).all
       (fun task => acceptTask lookup terms sumLo sumHi target task.1)) =
       (frontier sumLo sumHi 14 tree b).all
@@ -118,4 +118,4 @@ theorem check_of_blocks (lookup : Lookup) {n m : ℕ} (terms : Fin m → Term)
   rw [heq,frontier_all] at hall
   exact hall
 
-end DiskCovering.N21.SixDisk.Fast
+end DiskCovering.N21.Lower.Classification.SixDisk.Fast

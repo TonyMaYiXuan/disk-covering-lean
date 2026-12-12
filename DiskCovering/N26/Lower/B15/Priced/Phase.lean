@@ -7,8 +7,11 @@ meta import DiskCovering.Exact.Root.IntegerDifferenceClosure
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Priced
-open B15Macro B15Macro.Paths B15Macro.Angles Candidate Exact.IntegerDifferenceClosure
+namespace DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Macro.Residual.B15Macro Macro.Residual.B15Macro.Paths Macro.Residual.B15Macro.Angles DiskCovering.N26.Lower.Candidate DiskCovering.Exact.Root.IntegerDifferenceClosure
 open scoped BigOperators
 
 def scale : Int := 10^11
@@ -38,7 +41,7 @@ theorem cap15 : ∀ i j : Pin,
     (arc (relative i j)).hi-(if j < i then 1 else 0) ≤ (base i j:ℚ)/10^11 := by native_decide
 
 private theorem normalized (r : Road) : r.cost = (weight r:ℚ)/10^11 := by
-  unfold Road.cost weight limit scale
+  unfold Macro.Residual.B15Macro.Paths.Road.cost weight limit scale
   by_cases wrap : r.stop < r.start <;> simp only [wrap,ite_true,ite_false]
   all_goals split <;> split <;> first | contradiction | omega | norm_num
 
@@ -102,4 +105,4 @@ theorem centered (roads : List Road) (i : Pin) :
   constructor <;> linarith only [upper,lower]
 
 end
-end DiskCovering.N26.Residual.B15Priced
+end DiskCovering.N26.Lower.B15.Priced.Residual.B15Priced

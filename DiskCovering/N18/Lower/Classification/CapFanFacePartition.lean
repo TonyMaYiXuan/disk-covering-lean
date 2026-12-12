@@ -10,10 +10,11 @@ public import DiskCovering.N18.Lower.Classification.PhysicalSiteLabeling
 original actual face vertex sets; the later labeling step only applies a
 single site bijection to this identity. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -118,8 +119,8 @@ theorem physical_face_partition (L : RawInnerLabeling P) :
 whole III table, transported by the same inner-site labels. -/
 theorem physical_III_labeled (L : RawInnerLabeling P) (O : Fin L.branch.B ≃ Fin P.boundary.count) :
     (physicalIIIFaces P).image (fun f => f.image (fun v => ((L.siteLabel O).symm v).val))=
-      (Census.tableSets (L.core P)).image (fun f => f.image (fun v => L.branch.B+v)) := by
-  rw [RawInnerLabeling.core,Census.tableSets_finiteFaceTable]
+      (DiskCovering.N18.Lower.Classification.Census.tableSets (L.core P)).image (fun f => f.image (fun v => L.branch.B+v)) := by
+  rw [RawInnerLabeling.core,DiskCovering.N18.Lower.Classification.Census.tableSets_finiteFaceTable]
   simp only [physicalIIIFaces,actualInnerFaceSets,Finset.image_image]
   apply Finset.image_congr
   intro f hf
@@ -144,4 +145,4 @@ theorem physical_III_labeled (L : RawInnerLabeling P) (O : Fin L.branch.B ≃ Fi
   simp only [innerLabelValue,dite_eq_left hi,j]
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

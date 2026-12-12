@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.Energy.Graph.GraphSchurElimination
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
 public import DiskCovering.Exact.Certificate.FastFin
 
 @[expose] public section
@@ -16,10 +16,11 @@ in the certificate.  Isolated vertices are harmless: a nonpositive pivot is
 left unchanged, and the final comparison still has to be checked.
 -/
 
-namespace DiskCovering.N21.Residual.Network
+namespace DiskCovering.N21.Lower.Residual.Network
+open Energy.Graph (edgeNetwork weightedEnergy weightedEnergy_le)
 
 open scoped BigOperators
-open DiskCovering.Energy
+open DiskCovering.Energy Energy.Graph
 
 abbrev Mat (n : ℕ) := Fin n → Fin n → ℚ
 
@@ -60,38 +61,38 @@ def stepData {n : ℕ} (W : Mat n) (p : Fin n) : Array (Array ℚ) :=
   if 0 < d then
     let column := Array.ofFn (fun i => W i p)
     let row := Array.ofFn (fun j => W p j / d)
-    IntervalMatrixPositive.matrixData fun i j =>
+    Energy.Graph.IntervalMatrixPositive.matrixData fun i j =>
       if i = p ∨ j = p ∨ i = j then 0
       else W i j + column.getD i.val 0 * row.getD j.val 0
-  else IntervalMatrixPositive.matrixData W
+  else Energy.Graph.IntervalMatrixPositive.matrixData W
 
 /-- The computational state is an array, rather than a matrix-shaped
 function which can replay all earlier eliminations on every lookup. -/
 def replayArray {n : ℕ} : List (Fin n) → Array (Array ℚ) → Array (Array ℚ)
   | [], a => a
   | p :: ps, a => replayArray ps
-      (stepData (IntervalMatrixPositive.matrixRead 0 a) p)
+      (stepData (Energy.Graph.IntervalMatrixPositive.matrixRead 0 a) p)
 
 theorem read_matrixData {n : ℕ} (W : Mat n) :
-    (IntervalMatrixPositive.matrixRead 0
-      (IntervalMatrixPositive.matrixData W) : Mat n) = W := by
+    (Energy.Graph.IntervalMatrixPositive.matrixRead 0
+      (Energy.Graph.IntervalMatrixPositive.matrixData W) : Mat n) = W := by
   funext i j
-  exact IntervalMatrixPositive.matrixRead_matrixData 0 W i j
+  exact Energy.Graph.IntervalMatrixPositive.matrixRead_matrixData 0 W i j
 
 theorem read_stepData {n : ℕ} (W : Mat n) (p : Fin n) :
-    (IntervalMatrixPositive.matrixRead 0 (stepData W p) : Mat n) = step W p := by
+    (Energy.Graph.IntervalMatrixPositive.matrixRead 0 (stepData W p) : Mat n) = step W p := by
   funext i j
   by_cases hp : 0 < total W p
   · simp [stepData, step, hp, rawStep,
-      IntervalMatrixPositive.matrixRead_matrixData, mul_div_assoc]
-  · simp [stepData, step, hp, IntervalMatrixPositive.matrixRead_matrixData]
+      Energy.Graph.IntervalMatrixPositive.matrixRead_matrixData, mul_div_assoc]
+  · simp [stepData, step, hp, Energy.Graph.IntervalMatrixPositive.matrixRead_matrixData]
 
 /-- Every intermediate array denotes the original rational Schur replay.
 This is uniform in the input matrix and the elimination order. -/
 theorem replayArray_read {n : ℕ} (ps : List (Fin n))
     (a : Array (Array ℚ)) :
-    (IntervalMatrixPositive.matrixRead 0 (replayArray ps a) : Mat n) =
-      replay ps (IntervalMatrixPositive.matrixRead 0 a) := by
+    (Energy.Graph.IntervalMatrixPositive.matrixRead 0 (replayArray ps a) : Mat n) =
+      replay ps (Energy.Graph.IntervalMatrixPositive.matrixRead 0 a) := by
   induction ps generalizing a with
   | nil => rfl
   | cons p ps ih =>
@@ -104,9 +105,9 @@ noncomputable def castMat {n : ℕ} (W : Mat n) : Fin n → Fin n → ℝ :=
 theorem edgeMatrix_cast {n e : ℕ} (edges : Fin e → Fin n × Fin n)
     (weight : Fin e → ℚ) :
     castMat (edgeMatrix edges weight) =
-      DiskCovering.edgeNetwork edges (fun k => (weight k : ℝ)) := by
+      Energy.Graph.edgeNetwork edges (fun k => (weight k : ℝ)) := by
   funext i j
-  simp only [castMat, edgeMatrix, DiskCovering.edgeNetwork, Rat.cast_sum]
+  simp only [castMat, edgeMatrix, Energy.Graph.edgeNetwork, Rat.cast_sum]
   apply Finset.sum_congr rfl
   intro k _
   split_ifs <;> simp
@@ -202,12 +203,12 @@ structure Certificate (n e : ℕ) where
 def check {n e : ℕ} (c : Certificate n e) : Bool :=
   let weights := Array.ofFn c.weight
   let weight : Fin e → ℚ := fun k => weights.getD k.val 0
-  let a := IntervalMatrixPositive.matrixData (edgeMatrix c.edges weight)
-  let W : Mat n := IntervalMatrixPositive.matrixRead 0 a
+  let a := Energy.Graph.IntervalMatrixPositive.matrixData (edgeMatrix c.edges weight)
+  let W : Mat n := Energy.Graph.IntervalMatrixPositive.matrixRead 0 a
   let result := replayArray c.order a
-  let R : Mat n := IntervalMatrixPositive.matrixRead 0 result
-  let lowerData := IntervalMatrixPositive.matrixData c.lower
-  let L : Mat n := IntervalMatrixPositive.matrixRead 0 lowerData
+  let R : Mat n := Energy.Graph.IntervalMatrixPositive.matrixRead 0 result
+  let lowerData := Energy.Graph.IntervalMatrixPositive.matrixData c.lower
+  let L : Mat n := Energy.Graph.IntervalMatrixPositive.matrixRead 0 lowerData
   decide ((∀ k, 0 ≤ weight k) ∧ (∑ k, weight k = 1) ∧
     Good W ∧
     (∀ i j, 0 ≤ L i j) ∧
@@ -238,9 +239,9 @@ theorem sound {n e : ℕ} (c : Certificate n e) (hc : check c = true)
         exact_mod_cast hl i j) z
     _ ≤ networkEnergy (castMat (edgeMatrix c.edges c.weight)) z :=
       replay_energy_le c.order hG z
-    _ = DiskCovering.weightedEnergy c.edges (fun k => (c.weight k : ℝ)) z := by
+    _ = Energy.Graph.weightedEnergy c.edges (fun k => (c.weight k : ℝ)) z := by
       rw [edgeMatrix_cast, networkEnergy_edgeNetwork]
-    _ ≤ t := DiskCovering.weightedEnergy_le c.edges (fun k => (c.weight k : ℝ)) z t
+    _ ≤ t := Energy.Graph.weightedEnergy_le c.edges (fun k => (c.weight k : ℝ)) z t
       (fun k => by exact_mod_cast hw k) (by exact_mod_cast hs) hrods
 
 /-- Equal rational edge matrices give the same energy on every placement.
@@ -350,4 +351,4 @@ theorem reconstruct_of_pairs {n p : ℕ} (pairs : Fin p → Fin n × Fin n)
         rw [absent i i (lt_irrefl i), zero_add, hdiag]
       · rw [absent i j (not_lt_of_ge hij.le), forward j i hij, zero_add, hsym]
 
-end DiskCovering.N21.Residual.Network
+end DiskCovering.N21.Lower.Residual.Network

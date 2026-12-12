@@ -11,12 +11,12 @@ theorem centralData_size : centralData.size = 22 := by decide +kernel
 def central (i : Fin 22) : CenterPatch :=
   actual.central i
 
-def patchFace (i : Fin 46) : MeshCertificate.Face := actual.patchFace i
+def patchFace (i : Fin 46) : Geometry.Rod.MeshCertificate.Face := actual.patchFace i
 
 def Certificate.bodyCheck (c : Certificate) : Bool :=
   (List.finRange 22).all (fun i => (c.central i).check) &&
   c.rewrites.all stepCheck &&
-  decide (MeshCertificate.run c.rewrites initialFaces = c.terminal.map Prod.fst) &&
+  decide (Geometry.Rod.MeshCertificate.run c.rewrites initialFaces = c.terminal.map Prod.fst) &&
   c.terminal.all (fun row => decide (row.1 = (c.patchFace row.2).normalize)) &&
   (List.finRange 10).all (fun i => decide (0 < (orientBounds 0 (i.val+1) (i.val+2)).lo)) &&
   (List.finRange 12).all arcCheck
@@ -31,7 +31,7 @@ theorem actual_check : check actual = true := by native_decide
 theorem check_sound (h : check actual = true) :
     (∀ i : Fin 22, (central i).check = true) ∧
     (∀ s ∈ steps, stepCheck s = true) ∧
-    MeshCertificate.run steps initialFaces = finalRows.map Prod.fst ∧
+    Geometry.Rod.MeshCertificate.run steps initialFaces = finalRows.map Prod.fst ∧
     (∀ row ∈ finalRows, row.1 = (patchFace row.2).normalize) ∧
     (∀ i : Fin 10, 0 < (orientBounds 0 (i.val+1) (i.val+2)).lo) ∧
     (∀ i : Fin 12, arcCheck i = true) := by

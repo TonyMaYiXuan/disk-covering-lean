@@ -5,9 +5,12 @@ public import DiskCovering.N24.Lower.B14.SupportWords
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.ShellFans
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount VoronoiAnnulusLink
-open B14 B14.OwnerFan
+namespace DiskCovering.N24.Lower.B16.ShellFans
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
+open DiskCovering.N24.Lower.B14 B14.OwnerFan
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (A : ActualAnnulus D)
 
@@ -23,7 +26,7 @@ def geom (hb : D.B=16) : CentralGeometry D where
   upper:=by rw [A.size]; decide
   patchRange:=by
     rw [A.all_interior]
-    have n:=D.boundary_add_interior
+    have n:=(Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at n
     have m:=A.all_centers
     omega
@@ -48,7 +51,7 @@ theorem long (hb : D.B=16) (i : Fin A.rim.size) : 4≤(star D (geom D A hb) i).l
     intro he
     apply distinct
     apply A.distinct_guards
-    change D.boundary.ownerIndex _=D.boundary.ownerIndex _
+    change (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex D.boundary) _=(Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex D.boundary) _
     congr 1
     exact Subtype.ext he
   by_contra! h
@@ -112,10 +115,10 @@ theorem original_faces (hb : D.B=16) (f : D.Face) :
   have vQ : v∈originalBlock A.root := A.all_interior.symm ▸ mem_interiorSites.mpr internal
   have shell : v∈shellSites D.center := by
     by_contra hn
-    exact inside (CentralPatchLink.deep_face_subset D.normalizedCover A.root vQ hn f mem)
+    exact inside (DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover A.root vQ hn f mem)
   have img : v∈Finset.univ.image A.rim.vertex := A.rim.vertex_image.symm ▸ Finset.mem_inter.mpr ⟨vQ,shell⟩
   obtain ⟨i,_,ei⟩:=Finset.mem_image.mp img
   exact ⟨i,(star D (geom D A hb) i).face_complete f inside (ei.symm ▸ mem)⟩
 
 end
-end DiskCovering.N24.B16.ShellFans
+end DiskCovering.N24.Lower.B16.ShellFans

@@ -15,9 +15,10 @@ geometric interface has determinant signs and separation of genuine positive
 cones, not supplied angles, an angle sum, a winding assertion, or an area bound.
 -/
 
-namespace DiskCovering.WheelAngleTransport
+namespace DiskCovering.Geometry.Wheel.WheelAngleTransport
+open DiskCovering.Geometry.Basic (blend cross sqNorm vadd vsmul vsub)
 
-open VectorAngle FiniteSectorPacking FiniteWheelArea WheelTriangleGeometry
+open Basic.VectorAngle FiniteComplex.FiniteSectorPacking DiskCovering.Geometry.Wheel.FiniteWheelArea DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 open scoped BigOperators
 noncomputable section
 
@@ -170,4 +171,4 @@ theorem positiveCones_disjoint_of_open_edge_rays
   exact hsep a b s t ha hb hs ht (hw.symm.trans hw')
 
 end
-end DiskCovering.WheelAngleTransport
+end DiskCovering.Geometry.Wheel.WheelAngleTransport

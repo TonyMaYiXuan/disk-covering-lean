@@ -12,8 +12,8 @@ fixed rational Taylor enclosures.  Variable angles are never sampled.  In
 particular the endpoint sin(πa)=U, where the square root vanishes, is
 included throughout.  The actual geometric consumers use these physical
 ratios directly, so no replacement of a witness or owner is implicit. -/
-namespace DiskCovering.N14.Classification.CapacityScalar
-open CapacityPolynomial
+namespace DiskCovering.N14.Lower.Classification.CapacityScalar
+open DiskCovering.N14.Lower.Classification.CapacityPolynomial
 noncomputable section
 
 def Physical (U a : ℝ) : Prop := 0 ≤ a ∧ a ≤ Real.arcsin U / Real.pi
@@ -257,11 +257,11 @@ theorem ratio_le_enlarged {U s c : ℝ} (hU : 0 < U ∧ U ≤ R)
   nlinarith only [hscaled,hcUR]
 
 def fixedTrigCheck : Bool :=
-  ((((RationalTrig.checkSinTurn (27/100) (991/1000) 1 &&
-  RationalTrig.checkCosTurn (27/100) (-126/1000) (-1251/10000)) &&
-  RationalTrig.checkSinTurn (1/24) (258/1000) (259/1000)) &&
-  RationalTrig.checkSinTurn (9/40) (987/1000) (989/1000)) &&
-  RationalTrig.checkSinTurn (3/20) (809/1000) (810/1000))
+  ((((Exact.Interval.RationalTrig.checkSinTurn (27/100) (991/1000) 1 &&
+  Exact.Interval.RationalTrig.checkCosTurn (27/100) (-126/1000) (-1251/10000)) &&
+  Exact.Interval.RationalTrig.checkSinTurn (1/24) (258/1000) (259/1000)) &&
+  Exact.Interval.RationalTrig.checkSinTurn (9/40) (987/1000) (989/1000)) &&
+  Exact.Interval.RationalTrig.checkSinTurn (3/20) (809/1000) (810/1000))
 
 theorem fixedTrigCheck_true : fixedTrigCheck = true := by native_decide
 
@@ -273,11 +273,11 @@ theorem fixed_trig :
     (809/1000 : ℝ) ≤ Real.sin (3*Real.pi/10) := by
   have h := fixedTrigCheck_true
   simp only [fixedTrigCheck,Bool.and_eq_true] at h
-  have h1 := (RationalTrig.sinTurnBounds_sound _ _ _ h.1.1.1.1).1
-  have h2 := (RationalTrig.cosTurnBounds_sound _ _ _ h.1.1.1.2).2
-  have h3 := (RationalTrig.sinTurnBounds_sound _ _ _ h.1.1.2).1
-  have h4 := (RationalTrig.sinTurnBounds_sound _ _ _ h.1.2).1
-  have h5 := (RationalTrig.sinTurnBounds_sound _ _ _ h.2).1
+  have h1 := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.1.1.1.1).1
+  have h2 := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ h.1.1.1.2).2
+  have h3 := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.1.1.2).1
+  have h4 := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.1.2).1
+  have h5 := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.2).1
   have hs1 : (991/1000 : ℝ) ≤ Real.sin (27*Real.pi/50) := by
     convert h1 using 1 <;> norm_num; ring
   have hs2 : Real.cos (27*Real.pi/50) ≤ (-1251/10000 : ℝ) := by
@@ -568,4 +568,4 @@ theorem F_lt_nine_twentieths {a : ℝ} (ha : Physical radiusMajorant a) :
   nlinarith only [harc]
 
 end
-end DiskCovering.N14.Classification.CapacityScalar
+end DiskCovering.N14.Lower.Classification.CapacityScalar

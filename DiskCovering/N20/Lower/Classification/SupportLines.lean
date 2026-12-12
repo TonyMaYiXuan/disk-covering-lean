@@ -12,13 +12,13 @@ radial branch.  Consecutive closed cells cover the entire physical interval.
 The J checker rejects the nonphysical T>3 tail with a radial witness.
 -/
 
-namespace DiskCovering.N20.Classification.SupportLines
+namespace DiskCovering.N20.Lower.Classification.SupportLines
 
-open CapacityPoints RationalTrig
+open DiskCovering.N20.Lower.Classification.CapacityPoints Exact.Interval.RationalTrig
 
 noncomputable def J (U a : ℝ) : ℝ :=
-  (Real.arcsin (1/(RepeatGap.radialT U a-1)) +
-    Real.arccos ((RepeatGap.radialT U a-1)/2))/(2*Real.pi)
+  (Real.arcsin (1/(DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)) +
+    Real.arccos ((DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)/2))/(2*Real.pi)
 
 theorem physical_trig {U a : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
     (ha0 : 0 ≤ a) (ha : a ≤ Real.arcsin U/Real.pi) :
@@ -45,7 +45,7 @@ theorem physical_trig {U a : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
 including both endpoints of the physical interval. -/
 theorem radialT_monotone {U a b : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
     (ha0 : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ Real.arcsin U/Real.pi) :
-    RepeatGap.radialT U a ≤ RepeatGap.radialT U b := by
+    DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a ≤ DiskCovering.N20.Lower.Classification.RepeatGap.radialT U b := by
   have ha := physical_trig hU0 hU ha0 (hab.trans hb)
   have hb' := physical_trig hU0 hU (ha0.trans hab) hb
   have hangle : Real.pi*a ≤ Real.pi*b := mul_le_mul_of_nonneg_left hab Real.pi_pos.le
@@ -89,24 +89,24 @@ theorem F_antitone {U a b : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
     (ha0 : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ Real.arcsin U/Real.pi) :
     F U b ≤ F U a := by
   have hm := radialT_monotone hU0 hU ha0 hab hb
-  have hTa := RepeatGap.radialT_gt_two hU0 hU ha0 (hab.trans hb)
-  have hTb := RepeatGap.radialT_gt_two hU0 hU (ha0.trans hab) hb
+  have hTa := DiskCovering.N20.Lower.Classification.RepeatGap.radialT_gt_two hU0 hU ha0 (hab.trans hb)
+  have hTb := DiskCovering.N20.Lower.Classification.RepeatGap.radialT_gt_two hU0 hU (ha0.trans hab) hb
   apply div_le_div_of_nonneg_right _ Real.pi_pos.le
   apply Real.arcsin_le_arcsin
-  apply (div_le_div_iff₀ (by linarith : 0 < RepeatGap.radialT U b-1)
-    (by linarith : 0 < RepeatGap.radialT U a-1)).2
+  apply (div_le_div_iff₀ (by linarith : 0 < DiskCovering.N20.Lower.Classification.RepeatGap.radialT U b-1)
+    (by linarith : 0 < DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)).2
   simpa using hm
 
 theorem G_antitone {U a b : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
     (ha0 : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ Real.arcsin U/Real.pi) :
     G U b ≤ G U a := by
   have hm := radialT_monotone hU0 hU ha0 hab hb
-  have hTa := RepeatGap.radialT_gt_two hU0 hU ha0 (hab.trans hb)
-  have hTb := RepeatGap.radialT_gt_two hU0 hU (ha0.trans hab) hb
+  have hTa := DiskCovering.N20.Lower.Classification.RepeatGap.radialT_gt_two hU0 hU ha0 (hab.trans hb)
+  have hTb := DiskCovering.N20.Lower.Classification.RepeatGap.radialT_gt_two hU0 hU (ha0.trans hab) hb
   apply div_le_div_of_nonneg_right _ Real.pi_pos.le
   apply Real.arcsin_le_arcsin
-  apply (div_le_div_iff₀ (by linarith : 0 < RepeatGap.radialT U b)
-    (by linarith : 0 < RepeatGap.radialT U a)).2
+  apply (div_le_div_iff₀ (by linarith : 0 < DiskCovering.N20.Lower.Classification.RepeatGap.radialT U b)
+    (by linarith : 0 < DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a)).2
   nlinarith
 
 structure Cell where
@@ -134,7 +134,7 @@ def checkCell (isJ : Bool) (U price intercept lo : ℚ) (c : Cell) : Bool :=
 
 theorem radialWitness_le {isJ : Bool} {U price intercept lo : ℚ} {c : Cell}
     (hc : checkPoint U (point isJ U price intercept lo c) = true) :
-    (radialWitness U lo c : ℝ) ≤ (U : ℝ)*RepeatGap.radialT U lo := by
+    (radialWitness U lo c : ℝ) ≤ (U : ℝ)*DiskCovering.N20.Lower.Classification.RepeatGap.radialT U lo := by
   unfold checkPoint at hc
   have hh := of_decide_eq_true hc
   obtain ⟨hU0,hU,hlo0,hlo1,hs,hf0,hf1,hbranch⟩ := hh
@@ -172,7 +172,7 @@ theorem cell_sound {isJ : Bool} {U price intercept lo : ℚ} {c : Cell}
     (hp : 0 ≤ price) (hc : checkCell isJ U price intercept lo c = true)
     (a : ℝ) (ha0 : 0 ≤ a) (ha : a ≤ Real.arcsin (U : ℝ)/Real.pi)
     (hlo : (lo : ℝ) ≤ a) (hhi : a ≤ (c.hi : ℝ))
-    (hJ : isJ = true → RepeatGap.radialT U a ≤ 3) :
+    (hJ : isJ = true → DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a ≤ 3) :
     value isJ U a + (price : ℝ)*a < (intercept : ℝ) := by
   unfold checkCell at hc
   obtain ⟨hpoint,hextra⟩ := Bool.and_eq_true_iff.mp hc
@@ -195,11 +195,11 @@ theorem cell_sound {isJ : Bool} {U price intercept lo : ℚ} {c : Cell}
     change F U a + (price : ℝ)*a < (intercept : ℝ)
     linarith
   | true =>
-    have hTa : RepeatGap.radialT U a ≤ 3 := hJ rfl
-    have hTgt := RepeatGap.radialT_gt_two hU0 hU ha0 ha
+    have hTa : DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a ≤ 3 := hJ rfl
+    have hTgt := DiskCovering.N20.Lower.Classification.RepeatGap.radialT_gt_two hU0 hU ha0 ha
     have hrad := radialWitness_le hpoint
     have hmonoT := radialT_monotone hU0 hU hpointR.1 hlo ha
-    have hradA : (radialWitness U lo c : ℝ) ≤ (U : ℝ)*RepeatGap.radialT U a :=
+    have hradA : (radialWitness U lo c : ℝ) ≤ (U : ℝ)*DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a :=
       hrad.trans (mul_le_mul_of_nonneg_left hmonoT hU0.le)
     by_cases hout : c.outside = true
     · have hs : 3*U < radialWitness U lo c := by
@@ -214,26 +214,26 @@ theorem cell_sound {isJ : Bool} {U price intercept lo : ℚ} {c : Cell}
       have hg0 : (0 : ℝ) < c.cosUpper := by exact_mod_cast hs.1
       have hg1 : (c.cosUpper : ℝ) < 1 := by exact_mod_cast hs.2.1
       have hcos : Real.cos (Real.pi*(c.cosUpper : ℝ)) <
-          (RepeatGap.radialT U a-1)/2 := by
+          (DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)/2 := by
         have hb : ((cosTurnBounds (c.cosUpper/2)).2 : ℝ) <
             ((radialWitness U lo c : ℝ)-(U : ℝ))/(2*(U : ℝ)) := by
           exact_mod_cast hs.2.2.1
         have hd : ((radialWitness U lo c : ℝ)-(U : ℝ))/(2*(U : ℝ)) ≤
-            (RepeatGap.radialT U a-1)/2 := by
+            (DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)/2 := by
           apply (div_le_iff₀ (show 0 < 2*(U : ℝ) by positivity)).2
           nlinarith only [hradA]
         exact ((cos_pi_enclosed c.cosUpper hs.1.le (by linarith)).2.trans_lt hb).trans_le hd
       have hac := Real.arccos_lt_arccos (Real.neg_one_le_cos _)
-        hcos (by linarith : (RepeatGap.radialT U a-1)/2 ≤ 1)
+        hcos (by linarith : (DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)/2 ≤ 1)
       rw [Real.arccos_cos (by positivity : 0 ≤ Real.pi*(c.cosUpper : ℝ))
         (by nlinarith [Real.pi_pos] : Real.pi*(c.cosUpper : ℝ) ≤ Real.pi)] at hac
-      have hac' : Real.arccos ((RepeatGap.radialT U a-1)/2)/Real.pi <
+      have hac' : Real.arccos ((DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)/2)/Real.pi <
           (c.cosUpper : ℝ) := (div_lt_iff₀ Real.pi_pos).2 (by nlinarith only [hac])
       have hf : F U a < (c.fUpper : ℝ) := hmono.trans_lt hpointR.2.2
       have hbound : ((c.fUpper : ℝ)+(c.cosUpper : ℝ))/2+
           (price : ℝ)*(c.hi : ℝ) < (intercept : ℝ) := by exact_mod_cast hs.2.2.2
       have hJvalue : J U a = (F U a+
-          Real.arccos ((RepeatGap.radialT U a-1)/2)/Real.pi)/2 := by
+          Real.arccos ((DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a-1)/2)/Real.pi)/2 := by
         unfold J F
         field_simp [Real.pi_ne_zero]
       change J U a + (price : ℝ)*a < (intercept : ℝ)
@@ -249,7 +249,7 @@ theorem cells_sound {isJ : Bool} {U price intercept stop lo : ℚ} {cells : List
     (hp : 0 ≤ price) (hc : checkCells isJ U price intercept stop lo cells = true)
     (a : ℝ) (ha0 : 0 ≤ a) (ha : a ≤ Real.arcsin (U : ℝ)/Real.pi)
     (hlo : (lo : ℝ) ≤ a) (hstop : a ≤ (stop : ℝ))
-    (hJ : isJ = true → RepeatGap.radialT U a ≤ 3) :
+    (hJ : isJ = true → DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a ≤ 3) :
     value isJ U a+(price : ℝ)*a < (intercept : ℝ) := by
   induction cells generalizing lo with
   | nil => simp [checkCells] at hc
@@ -279,11 +279,11 @@ def check (U stop : ℚ) (line : Line) : Bool :=
 theorem check_sound {U stop : ℚ} {line : Line}
     (hc : check U stop line = true) (a : ℝ) (ha0 : 0 ≤ a)
     (ha : a ≤ Real.arcsin (U : ℝ)/Real.pi) (hstop : a ≤ (stop : ℝ))
-    (hJ : line.isJ = true → RepeatGap.radialT U a ≤ 3) :
+    (hJ : line.isJ = true → DiskCovering.N20.Lower.Classification.RepeatGap.radialT U a ≤ 3) :
     value line.isJ U a+(line.price : ℝ)*a < (line.intercept : ℝ) := by
   unfold check at hc
   obtain ⟨hp,hcells⟩ := Bool.and_eq_true_iff.mp hc
   exact cells_sound (of_decide_eq_true hp) hcells a ha0 ha
     (by simpa using ha0) hstop hJ
 
-end DiskCovering.N20.Classification.SupportLines
+end DiskCovering.N20.Lower.Classification.SupportLines

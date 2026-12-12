@@ -16,9 +16,10 @@ The argument is finite and works for arbitrary centers; it does not assume
 an ordered irredundant arc cover or a Delaunay structure after projection.
 -/
 
-namespace DiskCovering.ProjectedNeighborCount
+namespace DiskCovering.N25.Lower.Geometry.ProjectedNeighborCount
+open DiskCovering.Geometry.Basic (Rotation length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqDist_eq sqNorm vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 set_option maxHeartbeats 0
@@ -34,9 +35,9 @@ instance (i j : Sample) : Decidable (far i j) := by unfold far; infer_instance
 
 def check : Bool :=
   (List.finRange 5).all (fun i =>
-    RationalTrig.checkCosTurn (turn i) (-1001/1000) (-577/1000)) &&
+    Exact.Interval.RationalTrig.checkCosTurn (turn i) (-1001/1000) (-577/1000)) &&
   (List.finRange 5).all (fun i => (List.finRange 5).all (fun j =>
-    if far i j then RationalTrig.checkCosTurn |turn i-turn j| (-1) (579/1000)
+    if far i j then Exact.Interval.RationalTrig.checkCosTurn |turn i-turn j| (-1) (579/1000)
     else true))
 
 theorem actual_check : check=true := by native_decide
@@ -53,15 +54,15 @@ theorem point_unit (i : Sample) : sqNorm (point i)=1 := boundaryPoint_sqNorm _
 
 theorem point_first_le (i : Sample) : (point i).1 ≤ -577/1000 := by
   have hc := List.all_eq_true.mp (Bool.and_eq_true_iff.mp actual_check).1 i (by simp)
-  simpa [point, boundaryPoint] using (RationalTrig.cosTurnBounds_sound _ _ _ hc).2
+  simpa [point, boundaryPoint] using (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc).2
 
 theorem far_distance {i j : Sample} (hij : far i j) :
     (421/500 : ℝ) ≤ sqDist (point i) (point j) := by
   have hi := List.all_eq_true.mp (Bool.and_eq_true_iff.mp actual_check).2 i (by simp)
   have hj := List.all_eq_true.mp hi j (by simp)
-  have hc : RationalTrig.checkCosTurn |turn i-turn j| (-1) (579/1000)=true := by
+  have hc : Exact.Interval.RationalTrig.checkCosTurn |turn i-turn j| (-1) (579/1000)=true := by
     simpa only [ite_eq_left hij] using hj
-  have hb := (RationalTrig.cosTurnBounds_sound _ _ _ hc).2
+  have hb := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc).2
   have he : 2*Real.pi*|((turn i : ℝ)-(turn j : ℝ))| =
       |2*Real.pi*((turn i : ℝ)-(turn j : ℝ))| := by
     rw [abs_mul,abs_of_pos (by positivity : 0<2*Real.pi)]
@@ -101,13 +102,13 @@ theorem served_card_le_two (q : Rotation) (c : Point) {σ : ℝ}
   have hj' := (Finset.mem_filter.mp hj).2
   have hk' := (Finset.mem_filter.mp hk).2
   rcases three_have_far i j k hij hik hjk with h | h | h
-  · have hd := CircleSampleCount.same_disk_distance hi' hj'
+  · have hd := DiskCovering.Geometry.Circle.CircleSampleCount.same_disk_distance hi' hj'
     rw [q.inverse.sqDist_apply] at hd
     linarith [far_distance h,hσ.2.2.1]
-  · have hd := CircleSampleCount.same_disk_distance hi' hk'
+  · have hd := DiskCovering.Geometry.Circle.CircleSampleCount.same_disk_distance hi' hk'
     rw [q.inverse.sqDist_apply] at hd
     linarith [far_distance h,hσ.2.2.1]
-  · have hd := CircleSampleCount.same_disk_distance hj' hk'
+  · have hd := DiskCovering.Geometry.Circle.CircleSampleCount.same_disk_distance hj' hk'
     rw [q.inverse.sqDist_apply] at hd
     linarith [far_distance h,hσ.2.2.1]
 
@@ -139,8 +140,8 @@ theorem three_remote {ι : Type*} [DecidableEq ι]
   classical
   have hp0 : 0<length p := lt_of_lt_of_le (by linarith [hσ.2.1]) hp
   have hpn : 0<sqNorm p := by nlinarith [length_sq p]
-  let q := Rotation.align p hpn
-  have haxis : q.apply p=(length p,0) := Rotation.align_axis p hpn
+  let q := DiskCovering.Geometry.Basic.Rotation.align p hpn
+  have haxis : q.apply p=(length p,0) := DiskCovering.Geometry.Basic.Rotation.align_axis p hpn
   have hpoint (j : Sample) :
       9*σ^2 < sqDist (q.inverse.apply (point j)) p := by
     have he := q.sqDist_apply (q.inverse.apply (point j)) p
@@ -209,4 +210,4 @@ theorem neighbor_quota {ι : Type*} [DecidableEq ι]
   omega
 
 end
-end DiskCovering.ProjectedNeighborCount
+end DiskCovering.N25.Lower.Geometry.ProjectedNeighborCount

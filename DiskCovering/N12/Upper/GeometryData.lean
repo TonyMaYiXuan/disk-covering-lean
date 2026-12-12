@@ -11,8 +11,9 @@ following arithmetic node is rounded outwards to 90 binary fractional bits.
 -/
 
 namespace DiskCovering.N12.Upper.GeometryBounds
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+open Root (Params kktBounds)
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 noncomputable section
 
 arithmetic_dag f (x : Params) := [

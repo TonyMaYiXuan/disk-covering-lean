@@ -12,9 +12,9 @@ concavity assertion, a numerical optimizer, or an unproved derivative sign.
 The real functions remain exactly the original F and G.
 -/
 
-namespace DiskCovering.N18.Classification.GuardCapacity
+namespace DiskCovering.N18.Lower.Classification.GuardCapacity
 
-open Capacity DiskCovering.Interval
+open DiskCovering.N18.Lower.Classification.Capacity Exact.Interval
 
 noncomputable def radialF (T : ℝ) : ℝ := Real.arcsin ((T-1)⁻¹)/Real.pi
 noncomputable def radialG (T : ℝ) : ℝ := Real.arcsin (2/T)/Real.pi
@@ -172,4 +172,4 @@ theorem tail_sound (b : Bounds) (hc : tailCheck b=true) (T : ℝ) (hT : 10≤T) 
   rw [heq] at hlo
   linarith [hg.2]
 
-end DiskCovering.N18.Classification.GuardCapacity
+end DiskCovering.N18.Lower.Classification.GuardCapacity

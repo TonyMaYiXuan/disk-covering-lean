@@ -9,7 +9,7 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
 namespace DiskCovering.N27.Upper.Circuit
-open scoped DiskCovering.ArithmeticDAG
+open scoped Exact.Interval.ArithmeticDAG
 
 
 arithmetic_dag u (z : Root.Vector) := [

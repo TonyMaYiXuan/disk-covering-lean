@@ -7,9 +7,9 @@ public import DiskCovering.N25.Lower.Classification.CentralSeven
 /-! The actual B16 layer and central-block interfaces.  These identities
 refer to the same prepared cover and its actual original site labels. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 
 theorem Prepared25.b16_layer_counts {ρ : ℝ} (C : Prepared25 ρ)
@@ -56,4 +56,4 @@ theorem Prepared25.central_parameter_sum {ρ : ℝ} (C : Prepared25 ρ) :
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

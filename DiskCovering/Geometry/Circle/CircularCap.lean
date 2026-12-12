@@ -4,7 +4,8 @@ public import DiskCovering.Geometry.Basic.Planar
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Circle
+open DiskCovering.Geometry.Basic (blend dot dot_comm orthogonal_decomposition orthogonal_energy orthogonal_inner sqDist_eq sqDist_pos sqNorm sqNorm_nonneg sqNorm_pos unitDisk_iff vadd vsmul vsub)
 
 /-- The short circular cap bounded by the chord joining two unit points. -/
 def CircularCap (a b x : Point) : Prop :=
@@ -176,4 +177,4 @@ theorem exists_blend_of_chord {a b x : Point}
   rw [hhalf]
   apply Prod.ext <;> dsimp [vadd, vsmul, blend, n, v, vsub, t] <;> ring
 
-end DiskCovering
+end DiskCovering.Geometry.Circle

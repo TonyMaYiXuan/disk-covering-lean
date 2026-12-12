@@ -13,9 +13,9 @@ public import DiskCovering.Exact.Matrix.RationalLDL
 in full. The second branch checks an entire homogeneous copositive matrix,
 represented as a nonnegative-pivot Gram matrix plus an entrywise remainder.
 No stationarity, symmetry, local neighborhood, or numerical zero is assumed. -/
-namespace DiskCovering.N27.Residual.OrdinaryEnergy
+namespace DiskCovering.N27.Lower.Residual.OrdinaryEnergy
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 abbrev Vec (n : ℕ) := Fin n → ℚ
 abbrev RVec (n : ℕ) := Fin n → ℝ
@@ -25,7 +25,7 @@ noncomputable def dot {n : ℕ} (a : Vec n) (x : RVec n) : ℝ :=
   ∑ i, (a i : ℝ)*x i
 
 structure Model (n e rows : ℕ) where
-  system : AffineBound.System n rows
+  system : Exact.Interval.AffineBound.System n rows
   frequency : Fin e → Vec n
   constant : Vec e
   reference : Vec e
@@ -35,11 +35,12 @@ structure Model (n e rows : ℕ) where
   sine : Fin e → Bounds
   shift : Fin e → Bounds
   coefficient : Vec e
-  lower : Fin e → AffineBound.Certificate n rows
-  upper : Fin e → AffineBound.Certificate n rows
-  scalar : Fin e → Option ScalarRemainder.Certificate := fun _ => none
+  lower : Fin e → Exact.Interval.AffineBound.Certificate n rows
+  upper : Fin e → Exact.Interval.AffineBound.Certificate n rows
+  scalar : Fin e → Option DiskCovering.N27.Lower.Residual.ScalarRemainder.Certificate := fun _ => none
 
 namespace Model
+open Geometry.Basic (dot)
 
 def offset {n e rows : ℕ} (d : Model n e rows) (j : Fin e) : ℚ :=
   d.constant j-d.reference j
@@ -61,13 +62,13 @@ def remainderCheck {n e rows : ℕ} (d : Model n e rows) (j : Fin e) : Bool :=
 
 def check {n e rows : ℕ} (d : Model n e rows) : Bool := decide (∀ j,
   0 ≤ d.weight j ∧ (d.weightBounds j).lo ≤ d.weight j ∧ d.weight j ≤ (d.weightBounds j).hi ∧
-  RationalTrig.checkCosRadian (d.reference j) (d.cosine j).lo (d.cosine j).hi = true ∧
-  RationalTrig.checkSinRadian (d.reference j) (d.sine j).lo (d.sine j).hi = true ∧
+  Exact.Interval.RationalTrig.checkCosRadian (d.reference j) (d.cosine j).lo (d.cosine j).hi = true ∧
+  Exact.Interval.RationalTrig.checkSinRadian (d.reference j) (d.sine j).lo (d.sine j).hi = true ∧
   (d.shift j).lo ≤ 0 ∧ 0 ≤ (d.shift j).hi ∧
-  AffineBound.check d.system (fun i => pointBounds (d.frequency j i)) (d.lower j) = true ∧
-  AffineBound.check d.system (fun i => pointBounds (-d.frequency j i)) (d.upper j) = true ∧
-  (d.shift j).lo ≤ d.offset j+AffineBound.value d.system (d.lower j) ∧
-  -(d.shift j).hi ≤ -d.offset j+AffineBound.value d.system (d.upper j) ∧
+  Exact.Interval.AffineBound.check d.system (fun i => pointBounds (d.frequency j i)) (d.lower j) = true ∧
+  Exact.Interval.AffineBound.check d.system (fun i => pointBounds (-d.frequency j i)) (d.upper j) = true ∧
+  (d.shift j).lo ≤ d.offset j+Exact.Interval.AffineBound.value d.system (d.lower j) ∧
+  -(d.shift j).hi ≤ -d.offset j+Exact.Interval.AffineBound.value d.system (d.upper j) ∧
   d.coefficient j ≤ (scaleBounds (d.weightBounds j) (d.minorant j)).lo ∧ d.remainderCheck j = true)
 
 noncomputable def phase {n e rows : ℕ} (d : Model n e rows) (j : Fin e) (x : RVec n) : ℝ :=
@@ -88,10 +89,10 @@ def pairBaseBounds {n e rows : ℕ} (d : Model n e rows) (j : Fin e) : Bounds :=
     (scaleBounds (d.slopeBounds j) (d.offset j))
 
 def baseBounds {n e rows : ℕ} (d : Model n e rows) : Bounds :=
-  PhaseLeaf.sumBounds d.pairBaseBounds
+  DiskCovering.N27.Lower.Residual.PhaseLeaf.sumBounds d.pairBaseBounds
 
 def linearBounds {n e rows : ℕ} (d : Model n e rows) (i : Fin n) : Bounds :=
-  PhaseLeaf.sumBounds fun j => scaleBounds (d.slopeBounds j) (d.frequency j i)
+  DiskCovering.N27.Lower.Residual.PhaseLeaf.sumBounds fun j => scaleBounds (d.slopeBounds j) (d.frequency j i)
 
 def negativePayment {n e rows : ℕ} (d : Model n e rows) : ℚ :=
   ∑ j, min (d.coefficient j) 0*(absUpper (d.shift j))^2
@@ -107,13 +108,13 @@ noncomputable def linear {n e rows : ℕ} (d : Model n e rows) (i : Fin n) : ℝ
 
 theorem checked {n e rows : ℕ} (d : Model n e rows) (h : d.check = true) (j : Fin e) :
   0 ≤ d.weight j ∧ (d.weightBounds j).lo ≤ d.weight j ∧ d.weight j ≤ (d.weightBounds j).hi ∧
-  RationalTrig.checkCosRadian (d.reference j) (d.cosine j).lo (d.cosine j).hi = true ∧
-  RationalTrig.checkSinRadian (d.reference j) (d.sine j).lo (d.sine j).hi = true ∧
+  Exact.Interval.RationalTrig.checkCosRadian (d.reference j) (d.cosine j).lo (d.cosine j).hi = true ∧
+  Exact.Interval.RationalTrig.checkSinRadian (d.reference j) (d.sine j).lo (d.sine j).hi = true ∧
   (d.shift j).lo ≤ 0 ∧ 0 ≤ (d.shift j).hi ∧
-  AffineBound.check d.system (fun i => pointBounds (d.frequency j i)) (d.lower j) = true ∧
-  AffineBound.check d.system (fun i => pointBounds (-d.frequency j i)) (d.upper j) = true ∧
-  (d.shift j).lo ≤ d.offset j+AffineBound.value d.system (d.lower j) ∧
-  -(d.shift j).hi ≤ -d.offset j+AffineBound.value d.system (d.upper j) ∧
+  Exact.Interval.AffineBound.check d.system (fun i => pointBounds (d.frequency j i)) (d.lower j) = true ∧
+  Exact.Interval.AffineBound.check d.system (fun i => pointBounds (-d.frequency j i)) (d.upper j) = true ∧
+  (d.shift j).lo ≤ d.offset j+Exact.Interval.AffineBound.value d.system (d.lower j) ∧
+  -(d.shift j).hi ≤ -d.offset j+Exact.Interval.AffineBound.value d.system (d.upper j) ∧
   d.coefficient j ≤ (scaleBounds (d.weightBounds j) (d.minorant j)).lo ∧ d.remainderCheck j = true := by
   simp only [check, decide_eq_true_eq] at h
   exact h j
@@ -125,29 +126,29 @@ theorem weight_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = tru
 
 theorem cosine_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = true) (j : Fin e) :
     Contains (d.cosine j) (Real.cos (d.reference j)) :=
-  RationalTrig.cosRadianBounds_sound _ _ _ (d.checked h j).2.2.2.1
+  Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ (d.checked h j).2.2.2.1
 
 theorem sine_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = true) (j : Fin e) :
     Contains (d.sine j) (Real.sin (d.reference j)) :=
-  RationalTrig.sinRadianBounds_sound _ _ _ (d.checked h j).2.2.2.2.1
+  Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ (d.checked h j).2.2.2.2.1
 
 theorem shift_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = true)
     (x : RVec n) (hx : d.system.Holds x) (j : Fin e) :
     Contains (d.shift j) (d.displacement j x) := by
   rcases d.checked h j with ⟨_,_,_,_,_,_,_,hl,hu,hlo,hhi,_,_⟩
-  have a := AffineBound.check_sound d.system _ (d.lower j) hl
+  have a := Exact.Interval.AffineBound.check_sound d.system _ (d.lower j) hl
     (fun i => (d.frequency j i : ℝ)) x (fun i => pointBounds_contains _) hx
-  have b := AffineBound.check_sound d.system _ (d.upper j) hu
+  have b := Exact.Interval.AffineBound.check_sound d.system _ (d.upper j) hu
     (fun i => ((-d.frequency j i : ℚ) : ℝ)) x (fun i => pointBounds_contains _) hx
-  have hneg : AffineBound.dot (fun i => ((-d.frequency j i : ℚ) : ℝ)) x =
+  have hneg : Exact.Interval.AffineBound.dot (fun i => ((-d.frequency j i : ℚ) : ℝ)) x =
       -dot (d.frequency j) x := by
-    simp only [AffineBound.dot, dot, Rat.cast_neg, neg_mul, Finset.sum_neg_distrib]
+    simp only [Exact.Interval.AffineBound.dot, dot, Rat.cast_neg, neg_mul, Finset.sum_neg_distrib]
   rw [hneg] at b
-  have hloR : ((d.shift j).lo : ℝ) ≤ (d.offset j : ℝ)+AffineBound.value d.system (d.lower j) := by exact_mod_cast hlo
-  have hhiR : -((d.shift j).hi : ℝ) ≤ -(d.offset j : ℝ)+AffineBound.value d.system (d.upper j) := by exact_mod_cast hhi
+  have hloR : ((d.shift j).lo : ℝ) ≤ (d.offset j : ℝ)+Exact.Interval.AffineBound.value d.system (d.lower j) := by exact_mod_cast hlo
+  have hhiR : -((d.shift j).hi : ℝ) ≤ -(d.offset j : ℝ)+Exact.Interval.AffineBound.value d.system (d.upper j) := by exact_mod_cast hhi
   change (d.shift j).lo ≤ (d.offset j : ℝ)+dot (d.frequency j) x ∧
     (d.offset j : ℝ)+dot (d.frequency j) x ≤ (d.shift j).hi
-  change (AffineBound.value d.system (d.lower j) : ℝ) ≤ dot (d.frequency j) x at a
+  change (Exact.Interval.AffineBound.value d.system (d.lower j) : ℝ) ≤ dot (d.frequency j) x at a
   constructor <;> linarith
 
 theorem pair_lower {n e rows : ℕ} (d : Model n e rows) (h : d.check = true)
@@ -163,13 +164,13 @@ theorem pair_lower {n e rows : ℕ} (d : Model n e rows) (h : d.check = true)
   have hl0R : ((d.shift j).lo : ℝ) ≤ 0 := by exact_mod_cast hl0
   have hh0R : (0 : ℝ) ≤ (d.shift j).hi := by exact_mod_cast hh0
   have hm : (d.minorant j : ℝ)*(d.displacement j x)^2 ≤
-      AnchoredTaylor.remainder (d.reference j) (d.displacement j x) := by
+      Energy.Analytic.AnchoredTaylor.remainder (d.reference j) (d.displacement j x) := by
     cases hcase : d.scalar j with
     | none =>
-      have hbound : d.minorant j ≤ ScalarRemainder.elementary (d.cosine j) (d.sine j)
+      have hbound : d.minorant j ≤ DiskCovering.N27.Lower.Residual.ScalarRemainder.elementary (d.cosine j) (d.sine j)
           (d.shift j).lo (d.shift j).hi := by
-        simp only [minorant, hcase, elementaryMinorant, ScalarRemainder.elementary, absUpper, le_refl]
-      exact ScalarRemainder.elementary_sound (d.cosine j) (d.sine j)
+        simp only [minorant, hcase, elementaryMinorant, DiskCovering.N27.Lower.Residual.ScalarRemainder.elementary, absUpper, le_refl]
+      exact DiskCovering.N27.Lower.Residual.ScalarRemainder.elementary_sound (d.cosine j) (d.sine j)
         (d.shift j).lo (d.shift j).hi (d.minorant j) (d.reference j) hc hs hl0 hh0
         hbound (d.displacement j x) ht
     | some cert =>
@@ -186,7 +187,7 @@ theorem pair_lower {n e rows : ℕ} (d : Model n e rows) (h : d.check = true)
   have harg : (d.reference j : ℝ)+d.displacement j x=d.phase j x := by
     simp only [displacement, phase, offset, Rat.cast_sub]
     ring
-  unfold AnchoredTaylor.remainder at hw
+  unfold Energy.Analytic.AnchoredTaylor.remainder at hw
   rw [harg] at hw
   dsimp [slope]
   nlinarith
@@ -199,7 +200,7 @@ theorem slope_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = true
 theorem base_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = true) :
     Contains d.baseBounds d.base := by
   unfold baseBounds base
-  apply PhaseLeaf.sumBounds_sound
+  apply DiskCovering.N27.Lower.Residual.PhaseLeaf.sumBounds_sound
   intro j
   have hh := addBounds_contains
     (scaleBounds_contains (mulBounds_contains (d.weight_enclosed h j)
@@ -209,15 +210,15 @@ theorem base_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = true)
 
 theorem linear_enclosed {n e rows : ℕ} (d : Model n e rows) (h : d.check = true) (i : Fin n) :
     Contains (d.linearBounds i) (d.linear i) :=
-  PhaseLeaf.sumBounds_sound _ _ (fun j => scaleBounds_contains (d.slope_enclosed h j) (d.frequency j i))
+  DiskCovering.N27.Lower.Residual.PhaseLeaf.sumBounds_sound _ _ (fun j => scaleBounds_contains (d.slope_enclosed h j) (d.frequency j i))
 
 theorem summed_lower {n e rows : ℕ} (d : Model n e rows) (h : d.check = true)
     (x : RVec n) (hx : d.system.Holds x) :
-    d.base+AffineBound.dot d.linear x+
+    d.base+Exact.Interval.AffineBound.dot d.linear x+
       (∑ j, (d.coefficient j : ℝ)*(d.displacement j x)^2) ≤ d.energy x := by
   have hp := Finset.sum_le_sum (fun j (_ : j ∈ (Finset.univ : Finset (Fin e))) => d.pair_lower h x hx j)
-  have hlin : AffineBound.dot d.linear x = ∑ j, d.slope j*dot (d.frequency j) x := by
-    simp only [AffineBound.dot, linear, dot, Finset.sum_mul, Finset.mul_sum]
+  have hlin : Exact.Interval.AffineBound.dot d.linear x = ∑ j, d.slope j*dot (d.frequency j) x := by
+    simp only [Exact.Interval.AffineBound.dot, linear, dot, Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro j _
@@ -269,14 +270,14 @@ def matrix {n e rows : ℕ} (d : Model n e rows) (i k : Fin n) : ℚ :=
 theorem quadratic_lower {n e rows : ℕ} (d : Model n e rows) (h : d.check = true)
     (x : RVec n) (hx : d.system.Holds x) (hx0 : ∀ i, 0 ≤ x i) :
     (d.fullBase : ℝ)+dot d.fullLinear x+
-      GramDomination.quad (fun i k => (d.matrix i k : ℝ)) x ≤ d.energy x := by
+      Energy.Graph.GramDomination.quad (fun i k => (d.matrix i k : ℝ)) x ≤ d.energy x := by
   have hl := d.summed_lower h x hx
   have hb := (d.base_enclosed h).1
-  have hg : dot (fun i => (d.linearBounds i).lo) x ≤ AffineBound.dot d.linear x := by
+  have hg : dot (fun i => (d.linearBounds i).lo) x ≤ Exact.Interval.AffineBound.dot d.linear x := by
     exact Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_right (d.linear_enclosed h i).1 (hx0 i))
-  have hM : GramDomination.quad (fun i k => (d.matrix i k : ℝ)) x =
+  have hM : Energy.Graph.GramDomination.quad (fun i k => (d.matrix i k : ℝ)) x =
       ∑ j, (d.coefficient j : ℝ)*(dot (d.frequency j) x)^2 := by
-    apply GramDomination.quad_gram_identity
+    apply Energy.Graph.GramDomination.quad_gram_identity
     intro i k
     simp only [matrix, Rat.cast_sum, Rat.cast_mul]
   have hcross : dot d.fullLinear x = dot (fun i => (d.linearBounds i).lo) x+
@@ -291,7 +292,7 @@ theorem quadratic_lower {n e rows : ℕ} (d : Model n e rows) (h : d.check = tru
     apply Finset.sum_congr rfl
     intro i _
     ring
-  have he : (d.fullBase : ℝ)+dot d.fullLinear x+GramDomination.quad (fun i k => (d.matrix i k : ℝ)) x =
+  have he : (d.fullBase : ℝ)+dot d.fullLinear x+Energy.Graph.GramDomination.quad (fun i k => (d.matrix i k : ℝ)) x =
       (d.baseBounds.lo : ℝ)+dot (fun i => (d.linearBounds i).lo) x+
         ∑ j, (d.coefficient j : ℝ)*(d.displacement j x)^2 := by
     rw [hM, hcross]
@@ -326,10 +327,10 @@ private theorem matrixTerm_eq {n e rows : ℕ} (d : Model n e rows) (i k : Fin n
     by_cases h3 : d.frequency j k = 0 <;> simp [matrixTerm, h1, h2, h3]
 
 @[noinline] def fastMatrix {n e rows : ℕ} (d : Model n e rows) :
-    FiniteTable.FiniteMatrix ℚ n n :=
+    Exact.Certificate.FiniteTable.FiniteMatrix ℚ n n :=
   let coeff := Vector.ofFn d.coefficient
-  let freq := FiniteTable.materialize d.frequency
-  FiniteTable.materialize (fun i k =>
+  let freq := Exact.Certificate.FiniteTable.materialize d.frequency
+  Exact.Certificate.FiniteTable.materialize (fun i k =>
     ((List.finRange e).map (fun j =>
       let cj := coeff.get j
       if cj = 0 then 0
@@ -345,11 +346,11 @@ theorem fastMatrix_get {n e rows : ℕ} (d : Model n e rows) :
     (fastMatrix d).get = d.matrix := by
   unfold fastMatrix matrix
   dsimp only
-  rw [FiniteTable.materialize_get]
+  rw [Exact.Certificate.FiniteTable.materialize_get]
   funext i k
-  have hc : (Vector.ofFn d.coefficient).get = d.coefficient := FiniteTable.vector_get_ofFn _
-  have hf : (FiniteTable.materialize d.frequency).get = d.frequency :=
-    FiniteTable.materialize_get _
+  have hc : (Vector.ofFn d.coefficient).get = d.coefficient := Exact.Certificate.FiniteTable.vector_get_ofFn _
+  have hf : (Exact.Certificate.FiniteTable.materialize d.frequency).get = d.frequency :=
+    Exact.Certificate.FiniteTable.materialize_get _
   simp only [hc, hf, ← Fin.sum_univ_def]
   apply Finset.sum_congr rfl
   intro j _
@@ -358,25 +359,25 @@ theorem fastMatrix_get {n e rows : ℕ} (d : Model n e rows) :
 end Model
 
 structure SimplexCertificate (n rows : ℕ) where
-  dual : AffineBound.Certificate n rows
+  dual : Exact.Interval.AffineBound.Certificate n rows
 
 def SimplexCertificate.check {n e rows : ℕ} (c : SimplexCertificate n rows)
     (d : Model n e rows) (target : ℚ) : Bool :=
-  d.check && AffineBound.check d.system d.linearBounds c.dual &&
-    decide (target < d.baseBounds.lo+AffineBound.value d.system c.dual+d.negativePayment)
+  d.check && Exact.Interval.AffineBound.check d.system d.linearBounds c.dual &&
+    decide (target < d.baseBounds.lo+Exact.Interval.AffineBound.value d.system c.dual+d.negativePayment)
 
 def SimplexCertificate.checkFast {n e rows : ℕ} (c : SimplexCertificate n rows)
     (d : Model n e rows) (target : ℚ) : Bool :=
   let linear := Vector.ofFn d.linearBounds
-  d.check && AffineBound.check d.system linear.get c.dual &&
-    decide (target < d.baseBounds.lo+AffineBound.value d.system c.dual+d.negativePayment)
+  d.check && Exact.Interval.AffineBound.check d.system linear.get c.dual &&
+    decide (target < d.baseBounds.lo+Exact.Interval.AffineBound.value d.system c.dual+d.negativePayment)
 
 theorem SimplexCertificate.checkFast_eq {n e rows : ℕ} (c : SimplexCertificate n rows)
     (d : Model n e rows) (target : ℚ) :
     c.checkFast d target = c.check d target := by
   unfold SimplexCertificate.checkFast SimplexCertificate.check
   dsimp only
-  rw [FiniteTable.vector_get_ofFn]
+  rw [Exact.Certificate.FiniteTable.vector_get_ofFn]
 
 @[csimp] theorem SimplexCertificate.check_eq_fast :
     @SimplexCertificate.check = @SimplexCertificate.checkFast := by
@@ -386,19 +387,19 @@ theorem SimplexCertificate.checkFast_eq {n e rows : ℕ} (c : SimplexCertificate
 theorem SimplexCertificate.sound {n e rows : ℕ} (c : SimplexCertificate n rows)
     (d : Model n e rows) (target : ℚ) (h : c.check d target = true)
     (x : RVec n) (hx : d.system.Holds x) : (target : ℝ) < d.energy x := by
-  have hh : d.check = true ∧ AffineBound.check d.system d.linearBounds c.dual = true ∧
-      target < d.baseBounds.lo+AffineBound.value d.system c.dual+d.negativePayment := by
+  have hh : d.check = true ∧ Exact.Interval.AffineBound.check d.system d.linearBounds c.dual = true ∧
+      target < d.baseBounds.lo+Exact.Interval.AffineBound.value d.system c.dual+d.negativePayment := by
     simpa only [SimplexCertificate.check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
   have hl := d.summed_lower hh.1 x hx
   have hb := (d.base_enclosed hh.1).1
-  have hd := AffineBound.check_sound d.system d.linearBounds c.dual hh.2.1 d.linear x
+  have hd := Exact.Interval.AffineBound.check_sound d.system d.linearBounds c.dual hh.2.1 d.linear x
     (d.linear_enclosed hh.1) hx
   have hq := d.negativePayment_le hh.1 x hx
-  have ht : (target : ℝ) < (d.baseBounds.lo : ℝ)+AffineBound.value d.system c.dual+d.negativePayment := by exact_mod_cast hh.2.2
+  have ht : (target : ℝ) < (d.baseBounds.lo : ℝ)+Exact.Interval.AffineBound.value d.system c.dual+d.negativePayment := by exact_mod_cast hh.2.2
   linarith
 
 /-! The homogeneous branch follows in `OrdinaryHomogeneous`. -/
 
 
 
-end DiskCovering.N27.Residual.OrdinaryEnergy
+end DiskCovering.N27.Lower.Residual.OrdinaryEnergy

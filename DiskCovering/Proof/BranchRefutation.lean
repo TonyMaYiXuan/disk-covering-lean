@@ -4,7 +4,7 @@ public import DiskCovering.Proof.CaseCover
 
 @[expose] public section
 
-namespace DiskCovering.BranchRefutation
+namespace DiskCovering.Proof.BranchRefutation
 
 abbrev Domain (Case : Type*) (Model : ℝ → Type*) := ∀ ρ, Case → Model ρ → Prop
 
@@ -79,4 +79,4 @@ theorem excludes_of_checked {R : ℝ} {realizes domain : Domain Case Model}
     (checked : check cert = true) : Excludes R realizes domain :=
   excludes_of_checked_then source sound checked (fun _ _ _ _ _ _ h => h)
 
-end DiskCovering.BranchRefutation
+end DiskCovering.Proof.BranchRefutation

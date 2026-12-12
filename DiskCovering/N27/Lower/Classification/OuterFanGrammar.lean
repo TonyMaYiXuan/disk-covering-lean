@@ -25,7 +25,8 @@ generator. It is not a claim that all actual OO edges must be retained.
 
 All new finite evaluations await the user's fixed local Lean toolchain.
 -/
-namespace DiskCovering.N27.Classification.OuterFanGrammar
+namespace DiskCovering.N27.Lower.Classification.OuterFanGrammar
+open DiskCovering.Geometry.Basic (length)
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -214,4 +215,4 @@ theorem all_shell_edges_retained {n : ℕ} (hsmall : 3 ≤ n) (hlarge : n ≤ 7)
 
 
 
-end DiskCovering.N27.Classification.OuterFanGrammar
+end DiskCovering.N27.Lower.Classification.OuterFanGrammar

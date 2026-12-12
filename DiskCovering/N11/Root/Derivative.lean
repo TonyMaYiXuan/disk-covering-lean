@@ -8,9 +8,9 @@ set_option maxRecDepth 4096
 
 set_option maxHeartbeats 2000000
 
-namespace DiskCovering.N11
+namespace DiskCovering.N11.Root
 
-open IntervalHorner
+open Exact.Interval.IntervalHorner
 
 def derivativeBound : Bounds := ⟨(-1737449575903628413123477065572810628570500513136265713074157049694761903739093116224264983687004788226103514404267), (-1737449575903628413123477065572810628570500513136265713074157048363319360423273541801896860145681896661945706111373)⟩
 
@@ -225,4 +225,4 @@ theorem derivative_sign : derivativeBound.upper < 0 := by decide +kernel
 
 
 
-end DiskCovering.N11
+end DiskCovering.N11.Root

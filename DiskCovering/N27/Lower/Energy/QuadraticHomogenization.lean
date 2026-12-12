@@ -5,7 +5,7 @@ public import DiskCovering.Energy.Graph.GramDomination
 @[expose] public section
 
 /-! Exact homogenization using one nonzero total mass. -/
-namespace DiskCovering.QuadraticHomogenization
+namespace DiskCovering.N27.Lower.Energy.QuadraticHomogenization
 open scoped BigOperators
 
 theorem double_product {n : ℕ} (u v : Fin n → ℝ) :
@@ -16,9 +16,9 @@ theorem double_product {n : ℕ} (u v : Fin n → ℝ) :
 theorem homogenization {n : ℕ} (H : Fin n → Fin n → ℝ)
     (l x : Fin n → ℝ) (constant target D : ℝ)
     (hD : D ≠ 0) (hm : ∑ i, x i = D) :
-    GramDomination.quad
+    DiskCovering.Energy.Graph.GramDomination.quad
       (fun i j => H i j+(l i+l j)/2*D⁻¹+(constant-target)*(D⁻¹*D⁻¹)) x =
-      GramDomination.quad H x+(∑ i, l i*x i)+constant-target := by
+      DiskCovering.Energy.Graph.GramDomination.quad H x+(∑ i, l i*x i)+constant-target := by
   have hlinear : (∑ i, ∑ j, ((l i+l j)/2*D⁻¹)*x i*x j) = ∑ i, l i*x i := by
     have he : (∑ i, ∑ j, ((l i+l j)/2*D⁻¹)*x i*x j) =
         (D⁻¹/2)*((∑ i, ∑ j, (l i*x i)*x j)+(∑ i, ∑ j, x i*(l j*x j))) := by
@@ -41,8 +41,8 @@ theorem homogenization {n : ℕ} (H : Fin n → Fin n → ℝ)
       simp only [Finset.mul_sum, mul_assoc]
     rw [he,double_product,hm]
     field_simp [hD]
-  simp only [GramDomination.quad, add_mul, Finset.sum_add_distrib]
+  simp only [DiskCovering.Energy.Graph.GramDomination.quad, add_mul, Finset.sum_add_distrib]
   rw [hlinear,hconstant]
   ring
 
-end DiskCovering.QuadraticHomogenization
+end DiskCovering.N27.Lower.Energy.QuadraticHomogenization

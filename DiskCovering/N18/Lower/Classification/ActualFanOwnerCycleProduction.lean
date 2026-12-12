@@ -4,10 +4,11 @@ public import DiskCovering.N18.Lower.Classification.ActualFanOwnerCycle
 
 @[expose] public section
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open DiskCovering.Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles FiniteWalkRows
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N18.Lower.Geometry.FiniteWalkRows DiskCovering.Geometry.FiniteComplex.FiniteWalkRows
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -42,12 +43,12 @@ def allSteps : List (BBIWalkStep P) := prefixSteps P L L.branch.k
 
 theorem row_length (i : Fin L.branch.k) :
     (row P L i.val).length=((actualMixedFan P L i).bbi P).length := by
-  rw [row,natIndex_nat,ActualMixedFan.ownerSteps_length]
+  rw [row,natIndex_nat,DiskCovering.N18.Lower.Classification.ActualDisk.ActualMixedFan.ownerSteps_length]
 
 theorem row_faces (n : Nat) :
-    (row P L n).map BBIWalkStep.face=actualBBIRun P L (natIndex P L n) := by
-  simp [row,ActualMixedFan.ownerSteps,actualBBIRun,List.map_ofFn,
-    Function.comp_def,ActualMixedFan.ownerStep]
+    (row P L n).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face=actualBBIRun P L (natIndex P L n) := by
+  simp [row,DiskCovering.N18.Lower.Classification.ActualDisk.ActualMixedFan.ownerSteps,actualBBIRun,List.map_ofFn,
+    Function.comp_def,DiskCovering.N18.Lower.Classification.ActualDisk.ActualMixedFan.ownerStep]
 
 theorem prefixSize_succ (i : Fin L.branch.k) :
     prefixSize P L (i.val+1)=prefixSize P L i.val+((actualMixedFan P L i).bbi P).length := by
@@ -55,10 +56,10 @@ theorem prefixSize_succ (i : Fin L.branch.k) :
   rw [row_length]
 
 theorem row_walk (n : Nat) :
-    Walk BBIWalkStep.source BBIWalkStep.target (cursor P L n)
+    Walk DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.source DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.target (cursor P L n)
       (row P L n) (cursor P L (n+1)) := by
   let A := actualMixedFan P L (natIndex P L n)
-  have h := Walk.ofFn (source := BBIWalkStep.source) (target := BBIWalkStep.target)
+  have h := DiskCovering.Geometry.FiniteComplex.FiniteWalkRows.Walk.ofFn (source := DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.source) (target := DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.target)
     (A.ownerPath P) (A.ownerStep P) (fun _ => rfl) (fun _ => rfl)
   rw [A.ownerPath_first P,A.ownerPath_last P] at h
   have hcursor : cursor P L (n+1) = L.supportGuard P (natIndex P L n) := by
@@ -66,27 +67,27 @@ theorem row_walk (n : Nat) :
     rw [natIndex_succ]
     exact congrArg (L.supportGuard P) ((finRotate L.branch.k).symm_apply_apply _)
   rw [hcursor]
-  simpa only [row,ActualMixedFan.ownerSteps,cursor,RawInnerLabeling.supportGuard,A] using h
+  simpa only [row,DiskCovering.N18.Lower.Classification.ActualDisk.ActualMixedFan.ownerSteps,cursor,DiskCovering.N18.Lower.Classification.ActualDisk.RawInnerLabeling.supportGuard,A] using h
 
 theorem prefix_walk (n : Nat) :
-    Walk BBIWalkStep.source BBIWalkStep.target (cursor P L 0)
+    Walk DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.source DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.target (cursor P L 0)
       (prefixSteps P L n) (cursor P L n) := by
   induction n with
   | zero => exact .nil _
   | succ n ih => exact ih.append (row_walk P L n)
 
-theorem all_walk : Walk BBIWalkStep.source BBIWalkStep.target
+theorem all_walk : Walk DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.source DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.target
     (cursor P L 0) (allSteps P L) (cursor P L 0) := by
   have h := prefix_walk P L L.branch.k
   simpa only [allSteps,cursor,natIndex,Nat.mod_self,Nat.zero_mod] using h
 
-theorem row_faces_nodup (n : Nat) : ((row P L n).map BBIWalkStep.face).Nodup := by
+theorem row_faces_nodup (n : Nat) : ((row P L n).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face).Nodup := by
   rw [row_faces]
   exact actualBBIRun_nodup P L _
 
 theorem rows_faces_disjoint {m n : Nat} (hm : m<L.branch.k) (hn : n<L.branch.k)
-    (hmn : m≠n) : List.Disjoint ((row P L m).map BBIWalkStep.face)
-      ((row P L n).map BBIWalkStep.face) := by
+    (hmn : m≠n) : List.Disjoint ((row P L m).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face)
+      ((row P L n).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face) := by
   intro f hfm hfn
   rw [row_faces] at hfm hfn
   have hm' := (actualBBIRun_mem_iff P L _ f).1 hfm
@@ -98,7 +99,7 @@ theorem rows_faces_disjoint {m n : Nat} (hm : m<L.branch.k) (hn : n<L.branch.k)
   exact hmn hv
 
 theorem prefix_faces_nodup (n : Nat) (hn : n≤L.branch.k) :
-    ((prefixSteps P L n).map BBIWalkStep.face).Nodup := by
+    ((prefixSteps P L n).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face).Nodup := by
   induction n with
   | zero => simp [prefixSteps,appendRows]
   | succ n ih =>
@@ -108,13 +109,13 @@ theorem prefix_faces_nodup (n : Nat) (hn : n≤L.branch.k) :
       subst g
       obtain ⟨s,hs,hface⟩ := List.mem_map.mp hf
       obtain ⟨m,hm,hsm⟩ := (appendRows_mem (row P L) n s).1 hs
-      have hfm : f∈(row P L m).map BBIWalkStep.face := List.mem_map.mpr ⟨s,hsm,hface⟩
+      have hfm : f∈(row P L m).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face := List.mem_map.mpr ⟨s,hsm,hface⟩
       exact rows_faces_disjoint P L (m := m) (n := n) (by omega) (by omega) (by omega) hfm hg
 
-theorem all_faces_complete (f : BBIFace P) : f∈(allSteps P L).map BBIWalkStep.face := by
+theorem all_faces_complete (f : BBIFace P) : f∈(allSteps P L).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face := by
   obtain ⟨i,hi,_⟩ := L.BBI_unique_fan P f.val f.property
   have hrun : f∈actualBBIRun P L i := (actualBBIRun_mem_iff P L i f).2 hi
-  have hrow : f∈(row P L i.val).map BBIWalkStep.face := by
+  have hrow : f∈(row P L i.val).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face := by
     rw [row_faces,natIndex_nat]
     exact hrun
   obtain ⟨s,hs,hf⟩ := List.mem_map.mp hrow
@@ -174,7 +175,7 @@ theorem segment_get (i : Fin L.branch.k)
   simp only [List.get_eq_getElem]
   rw [List.getElem_of_eq (show row P L i.val = (actualMixedFan P L i).ownerSteps P by
     rw [row,natIndex_nat])]
-  simp [ActualMixedFan.ownerSteps,jr]
+  simp [DiskCovering.N18.Lower.Classification.ActualDisk.ActualMixedFan.ownerSteps,jr]
 
 def globalIndex (i : Fin L.branch.k)
     (j : Fin ((actualMixedFan P L i).bbi P).length) : Fin (allSteps P L).length :=
@@ -190,13 +191,13 @@ theorem face_index_bijective : Function.Bijective
   have hnodup := prefix_faces_nodup P L L.branch.k le_rfl
   constructor
   · intro i j hij
-    have hget : ((allSteps P L).map BBIWalkStep.face).get
+    have hget : ((allSteps P L).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face).get
         ⟨i.val,by simpa only [List.length_map] using i.isLt⟩=
-        ((allSteps P L).map BBIWalkStep.face).get
+        ((allSteps P L).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face).get
           ⟨j.val,by simpa only [List.length_map] using j.isLt⟩ := by
       simpa only [List.get_eq_getElem,List.getElem_map] using hij
     have h := List.nodup_iff_injective_get.mp hnodup hget
-    exact Fin.ext (congrArg (fun x : Fin ((allSteps P L).map BBIWalkStep.face).length => x.val) h)
+    exact Fin.ext (congrArg (fun x : Fin ((allSteps P L).map DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.face).length => x.val) h)
   · intro f
     obtain ⟨j,hj⟩ := (List.exists_mem_iff_get
       (p := fun q : BBIFace P => q=f)).mp ⟨f,all_faces_complete P L f,rfl⟩
@@ -209,13 +210,13 @@ theorem source_at_prefix (i : Fin L.branch.k) :
       (actualMixedFan P L i).ownerPath P ⟨0,by omega⟩ := by
   obtain ⟨ys,hy⟩ := appendRows_prefix (row P L) i.isLt.le
   change allSteps P L = prefixSteps P L i.val++ys at hy
-  have hw : Walk BBIWalkStep.source BBIWalkStep.target (cursor P L 0)
+  have hw : Walk DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.source DiskCovering.N18.Lower.Classification.ActualDisk.BBIWalkStep.target (cursor P L 0)
       (prefixSteps P L i.val++ys) (cursor P L 0) := by
     rw [← hy]
     exact all_walk P L
   have hp : 0<(prefixSteps P L i.val++ys).length := by rw [← hy]; exact allSteps_pos P L
-  have h := hw.source_at_prefix (prefix_walk P L i.val) hp
-  rw [ActualMixedFan.ownerPath_first]
+  have h := (DiskCovering.N18.Lower.Geometry.FiniteWalkRows.Walk.source_at_prefix hw) (prefix_walk P L i.val) hp
+  rw [DiskCovering.N18.Lower.Classification.ActualDisk.ActualMixedFan.ownerPath_first]
   have hc : cursor P L i.val=
       (L.circleSupportDatum P ((finRotate L.branch.k).symm i)).guard := by
     unfold cursor
@@ -253,7 +254,7 @@ theorem actualBBIOwnerCycle_exists (L : RawInnerLabeling P) :
   · intro j
     change (steps.get j).face.root P=_
     rw [(steps.get j).root_eq]
-    have h := (OwnerWordProduction.all_walk P L).cyclic
+    have h := (DiskCovering.N18.Lower.Geometry.FiniteWalkRows.Walk.cyclic (OwnerWordProduction.all_walk P L))
       (OwnerWordProduction.allSteps_pos P L) j
     rw [h]
   · intro i j
@@ -313,4 +314,4 @@ theorem owner_local (i : Fin L.branch.k)
 end ActualBBIOwnerCycle
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

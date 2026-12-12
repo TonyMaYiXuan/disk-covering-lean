@@ -11,14 +11,15 @@ point prices all six owners; the analytic H-F comparison costs 1/15.
 The total six-owner arc resource is supplied by the actual consumer.
 No new certificate row or native gate is introduced.
 -/
-namespace DiskCovering.N23.Geometry.SixOwnerOneRepeatPrice
+namespace DiskCovering.N23.Lower.Geometry.SixOwnerOneRepeatPrice
+open Root (U gapCap)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators
 
-abbrev Certificate := EarPriceCertificate.Certificate
-def slope (d : Certificate) : ℚ := FiveChargeCapPriceCertificate.slope d
-def intercept (d : Certificate) : ℚ := FiveChargeCapPriceCertificate.intercept d
+abbrev Certificate := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+def slope (d : Certificate) : ℚ := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.slope d
+def intercept (d : Certificate) : ℚ := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.intercept d
 def budget (d : Certificate) : ℚ := 6*intercept d-slope d*(1-9*gapCap)+1/15
 def limit : ℚ := 199/200
 
@@ -27,39 +28,39 @@ def Facts (d : Certificate) : Prop :=
 
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts;infer_instance
 
-def check (d : Certificate) : Bool := EarPriceCertificate.check d && decide (Facts d)
+def check (d : Certificate) : Bool := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    EarPriceCertificate.check d=true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1,of_decide_eq_true h.2⟩
 
-theorem facts_checked : Facts FiveChargeCapPriceInput.normal48 := by decide +kernel
+theorem facts_checked : Facts DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48 := by decide +kernel
 
-theorem checked : check FiveChargeCapPriceInput.normal48=true := by
-  have hr := (FiveChargeCapPriceCertificate.pair_parts
-    (FiveChargeCapPriceCertificate.check_parts FiveChargeCapPriceInput.checked).1).2.1
-  change EarPriceCertificate.check FiveChargeCapPriceInput.normal48=true at hr
+theorem checked : check DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48=true := by
+  have hr := (DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pair_parts
+    (DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.check_parts DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.checked).1).2.1
+  change DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48=true at hr
   simp only [check,hr,Bool.true_and,decide_eq_true_eq]
   exact facts_checked
 
 theorem rejects_wrong_kind :
-    check {FiveChargeCapPriceInput.normal48 with kind:=.J}=false := by
-  have hf : ¬Facts {FiveChargeCapPriceInput.normal48 with kind:=.J} := by
+    check {DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48 with kind:=.J}=false := by
+  have hf : ¬Facts {DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48 with kind:=.J} := by
     intro h
     cases h.1
-  have hd : decide (Facts {FiveChargeCapPriceInput.normal48 with kind:=.J})=false := by
+  have hd : decide (Facts {DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48 with kind:=.J})=false := by
     simp [hf]
   simp only [check,hd,Bool.and_false]
 
 theorem rejects_wrong_phase_price :
-    check {FiveChargeCapPriceInput.normal48 with eta:=1/100}=false := by
-  have hf : ¬Facts {FiveChargeCapPriceInput.normal48 with eta:=1/100} := by
+    check {DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48 with eta:=1/100}=false := by
+  have hf : ¬Facts {DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48 with eta:=1/100} := by
     intro h
     have hh : (1/100 : ℚ)=0 := h.2.1
     norm_num at hh
-  have hd : decide (Facts {FiveChargeCapPriceInput.normal48 with eta:=1/100})=false :=
+  have hd : decide (Facts {DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceInput.normal48 with eta:=1/100})=false :=
     decide_eq_false hf
   simp only [check,hd,Bool.and_false]
 
@@ -69,7 +70,7 @@ theorem line_bound {d : Certificate} (h : check d=true) {a : ℝ}
     (ha : a∈physicalDomain U) :
     pricedEnvelope .E U 0 a≤(intercept d : ℝ)-(slope d : ℝ)*a := by
   obtain ⟨hr,hk,hη,_⟩ := check_parts h
-  have hl := FiveChargeCapPriceCertificate.row_line hr ha
+  have hl := DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.row_line hr ha
   simpa only [hk,hη,Rat.cast_zero,intercept,slope] using hl
 
 theorem sound {d : Certificate} (h : check d=true)
@@ -103,4 +104,4 @@ theorem finset_strict {ι : Type*} [DecidableEq ι]
   (finset_bound I hc a ha hresource).trans_lt (by norm_num [limit])
 
 end
-end DiskCovering.N23.Geometry.SixOwnerOneRepeatPrice
+end DiskCovering.N23.Lower.Geometry.SixOwnerOneRepeatPrice

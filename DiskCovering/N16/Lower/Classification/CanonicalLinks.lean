@@ -11,11 +11,13 @@ public import DiskCovering.N16.Lower.Classification.AlignedBoundaryNeighbors
 /-! The genuine raw Voronoi links, transported to the same aligned site
 labels and canonical face list used by `TwoCoreInput`. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -49,7 +51,7 @@ private structure RawOrderedLink {r : ℝ} {centers : Fin 16 → Point}
   inner_length : model.ownerEntrySequence.length ≤ v.val → 3 ≤ xs.length
   all_neighbors : ∀ x, x ∈ xs
   faces_eq : (voronoiFaces centers).filter (fun s => e v ∈ s) =
-    ((if model.ownerEntrySequence.length ≤ v.val then FiniteLinkOrder.cyclePairs xs
+    ((if model.ownerEntrySequence.length ≤ v.val then Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs
       else xs.zip xs.tail).map (fun ab => ({e v,ab.1.val,ab.2.val} : Finset (Fin 16)))).toFinset
   head : ∀ hv : v.val < model.ownerEntrySequence.length,
     xs.head?.map Subtype.val = some (e ⟨(v.val+model.ownerEntrySequence.length-1)%
@@ -207,4 +209,4 @@ theorem CyclicBoundaryOwnerWalk.canonical_links
         Equiv.symm_apply_apply] using h
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

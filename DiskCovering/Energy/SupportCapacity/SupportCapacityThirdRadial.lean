@@ -8,7 +8,7 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityThirdAlgebra
 /-! The *same* normalized radial function on 0 < r < 1/3.  The physical
 right endpoint remains in every closed-domain statement.  Derivatives are
 only used before that endpoint.  These are not new capacity definitions. -/
-namespace DiskCovering.SupportCapacity.ThirdRadius
+namespace DiskCovering.Energy.SupportCapacity.ThirdRadius
 
 open Set
 
@@ -196,4 +196,4 @@ theorem owner_above_radial {r a t : ℝ} (hr : 0 < r) (hr3 : r < 1/3)
   nlinarith
 
 end
-end DiskCovering.SupportCapacity.ThirdRadius
+end DiskCovering.Energy.SupportCapacity.ThirdRadius

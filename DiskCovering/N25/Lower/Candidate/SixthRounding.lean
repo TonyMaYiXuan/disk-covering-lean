@@ -7,7 +7,8 @@ public import DiskCovering.N25.Lower.Candidate.SixthIntervals
 /-! Explicit roundoff accounting. Two scalar coefficients and two table
 entries are rounded independently. Their four errors are charged before
 the seventh-order Taylor remainder is subtracted. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
+open Root (radius)
 
 open scoped BigOperators
 noncomputable section
@@ -48,7 +49,7 @@ theorem polar_rounding (c : Certificate) (f : FourierCertificate)
     (hphase : checkPhase c f = true) (htrig : checkTrig c = true)
     (htables : checkTables c = true) (hrounded : checkRounded c f = true)
     (hbudget : checkBudget c f = true) (m : Mode) (t : Fin 6 → Anchor) :
-    |-coefficient f m*TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
+    |-coefficient f m*Energy.Analytic.TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
       (((roundedCos c m : ℝ)*
           (table c (radiusClass c m) (positiveCount c m (tupleIndex t))
             (negativeCount c m (tupleIndex t))).1 +
@@ -92,7 +93,7 @@ theorem polar_rounding (c : Certificate) (f : FourierCertificate)
         field_simp [hU.ne',hT.ne']
         ring
   have hid :
-      -coefficient f m*TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
+      -coefficient f m*Energy.Analytic.TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
         (u*tc+v*ts)/(matrixScale : ℝ) =
       (-coefficient f m*Real.cos (center c m))*evenPolynomial (radius c m) p n +
         (coefficient f m*Real.sin (center c m))*oddPolynomial (radius c m) p n -
@@ -101,7 +102,7 @@ theorem polar_rounding (c : Certificate) (f : FourierCertificate)
     dsimp [p,n]
     field_simp [hU.ne',hT.ne']
     ring
-  change |-coefficient f m*TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
+  change |-coefficient f m*Energy.Analytic.TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
     (u*tc+v*ts)/(matrixScale : ℝ)| ≤ _
   rw [hid]
   exact hprod.trans hbound
@@ -114,7 +115,7 @@ theorem coefficient_lower (c : Certificate) (f : FourierCertificate)
     (hbudget : checkBudget c f = true) (m : Mode) (t : Fin 6 → Anchor) :
     (coefficientNumerator c m (tupleIndex t) : ℝ)/(matrixScale : ℝ)-
       (roundingError c m : ℝ) ≤
-    -coefficient f m*TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
+    -coefficient f m*Energy.Analytic.TrigonometricSixth.polar (vertexOffset c m) (center c m) t -
       |coefficient f m| * (radius c m)^7/5040 := by
   have hp := (_root_.abs_le.mp
     (polar_rounding c f hphase htrig htables hrounded hbudget m t)).1
@@ -136,4 +137,4 @@ theorem coefficient_lower (c : Certificate) (f : FourierCertificate)
   linarith
 
 end
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

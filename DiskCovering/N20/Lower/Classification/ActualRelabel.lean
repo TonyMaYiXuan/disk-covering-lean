@@ -10,9 +10,11 @@ produce the literal network binding. The face map and all three slot maps
 are identities because every original actual face is still present.
 -/
 
-namespace DiskCovering.N20.Classification.LiteralTransport.Actual
+namespace DiskCovering.N20.Lower.Classification.LiteralTransport.Actual
+open Geometry.Basic (Rotation length length_le_of_sq_le sqNorm)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi AngularGeometry NormalForms TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.AngularGeometry DiskCovering.N20.Lower.Classification.NormalForms Geometry.Rod.TwoLayerBoundaryCount
 open NormalForms.WindowGeometry
 noncomputable section
 
@@ -64,29 +66,29 @@ theorem relabeledNetwork_owner {n : ℕ} (hB : D.cycle.count=n+1)
 theorem relabeledNetwork_face {n : ℕ} (hB : D.cycle.count=n+1)
     (labels : Fin D.prepared.m ≃ Fin 20)
     (f : Fin D.prepared.toPreparedCover.faces.card) :
-    NormalForms.networkFace (relabeledNetwork D hB labels) f=
-      (faceIndex D f).val.image (ActualModel.label D labels) := by
+    DiskCovering.N20.Lower.Classification.NormalForms.networkFace (relabeledNetwork D hB labels) f=
+      (faceIndex D f).val.image (NormalForms.ActualModel.label D labels) := by
   let g := faceIndex D f
-  change (Finset.univ.image (fun j : Fin 3 => ActualModel.label D labels (g.labels j)))=
-    g.val.image (ActualModel.label D labels)
+  change (Finset.univ.image (fun j : Fin 3 => NormalForms.ActualModel.label D labels (g.labels j)))=
+    g.val.image (NormalForms.ActualModel.label D labels)
   calc
-    Finset.univ.image (fun j : Fin 3 => ActualModel.label D labels (g.labels j))=
-        (Finset.univ.image g.labels).image (ActualModel.label D labels) := by
+    Finset.univ.image (fun j : Fin 3 => NormalForms.ActualModel.label D labels (g.labels j))=
+        (Finset.univ.image g.labels).image (NormalForms.ActualModel.label D labels) := by
           rw [Finset.image_image]
           rfl
-    _=g.val.image (ActualModel.label D labels) := by
+    _=g.val.image (NormalForms.ActualModel.label D labels) := by
       congr 1
-      unfold VoronoiFace.labels
+      unfold Geometry.UnitDiskVoronoi.VoronoiFace.labels
       rw [Finset.image_orderEmbOfFin_univ]
 
 theorem relabeledNetwork_faces {n : ℕ} (hB : D.cycle.count=n+1)
     (labels : Fin D.prepared.m ≃ Fin 20) :
-    networkFaces (relabeledNetwork D hB labels)=ActualModel.faces D labels := by
+    networkFaces (relabeledNetwork D hB labels)=NormalForms.ActualModel.faces D labels := by
   ext f
   constructor
   · intro hf
     obtain ⟨g,_,hg⟩ := Finset.mem_image.mp hf
-    have he : (faceIndex D g).val.image (ActualModel.label D labels)=f := by
+    have he : (faceIndex D g).val.image (NormalForms.ActualModel.label D labels)=f := by
       rw [← relabeledNetwork_face D hB labels g]
       exact hg
     exact Finset.mem_image.mpr ⟨faceIndex D g,Finset.mem_univ _,he⟩
@@ -95,7 +97,7 @@ theorem relabeledNetwork_faces {n : ℕ} (hB : D.cycle.count=n+1)
     obtain ⟨i,hi⟩ := (faceIndex_bijective D).2 g
     apply Finset.mem_image.mpr
     refine ⟨i,Finset.mem_univ _,?_⟩
-    change NormalForms.networkFace (relabeledNetwork D hB labels) i=f
+    change DiskCovering.N20.Lower.Classification.NormalForms.networkFace (relabeledNetwork D hB labels) i=f
     rw [relabeledNetwork_face,hi,hg]
 
 def relabeledOrderedRealization {n : ℕ} (hRU : R ≤ radiusUpper)
@@ -132,7 +134,7 @@ theorem relabeledOrderedRealization_origin_distance {n : ℕ} (hRU : R ≤ radiu
   rw [e.transportOrdered_center_length,hi,orderedRealizationAt_center]
   have hback : Fin.cast h20.symm (Fin.cast h20 v)=v := by apply Fin.ext; rfl
   rw [hback]
-  simp [length,Rotation.sqNorm_apply]
+  simp [length,Geometry.Basic.Rotation.sqNorm_apply]
 
 theorem relabeled_boundary_iff {n : ℕ} (hB : D.cycle.count=n+1)
     (labels : Fin D.prepared.m ≃ Fin 20) (β : Fin (n+1) ≃ Fin (n+1))
@@ -168,7 +170,7 @@ theorem relabeled_boundary_pair_count {n : ℕ} (hRU : R ≤ radiusUpper)
       β (finRotate (n+1) i)=(finRotate (n+1)).symm (β i)
       else β (finRotate (n+1) i)=finRotate (n+1) (β i))
     (p : Fin (n+1)) :
-    ((ActualModel.faces D labels).filter
+    ((NormalForms.ActualModel.faces D labels).filter
       (fun f => p.val ∈ f ∧ (p.val+1)%(n+1) ∈ f)).card=1 := by
   classical
   cases hr : reflected with
@@ -177,30 +179,30 @@ theorem relabeled_boundary_pair_count {n : ℕ} (hRU : R ≤ radiusUpper)
       let q := ownerIndex D hB j
       have hs : β (finRotate (n+1) j)=finRotate (n+1) (β j) := by
         simpa only [hr,Bool.false_eq_true,ite_false] using hcycle j
-      have hl : ActualModel.label D labels (D.cycle.owner q)=p.val := by
+      have hl : NormalForms.ActualModel.label D labels (D.cycle.owner q)=p.val := by
         change (labels (D.cycle.owner (ownerIndex D hB j))).val=p.val
         rw [howner]
         simp [j]
-      have hh : ActualModel.label D labels (D.cycle.owner (D.cycle.next q))=
+      have hh : NormalForms.ActualModel.label D labels (D.cycle.owner (D.cycle.next q))=
           (p.val+1)%(n+1) := by
         change (labels (D.cycle.owner (D.cycle.next (ownerIndex D hB j)))).val=_
         rw [← ownerIndex_next D hB j,howner,hs]
-        simp only [j,Equiv.apply_symm_apply,FiniteDirectedCycles.finRotate_val]
-      simpa only [hl,hh] using ActualModel.boundary_pair_count_eq_one D labels hRU q
+        simp only [j,Equiv.apply_symm_apply,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
+      simpa only [hl,hh] using NormalForms.ActualModel.boundary_pair_count_eq_one D labels hRU q
   | true =>
       let j := β.symm (finRotate (n+1) p)
       let q := ownerIndex D hB j
       have hs : β (finRotate (n+1) j)=(finRotate (n+1)).symm (β j) := by
         simpa only [hr,ite_true] using hcycle j
-      have hl : ActualModel.label D labels (D.cycle.owner q)=(p.val+1)%(n+1) := by
+      have hl : NormalForms.ActualModel.label D labels (D.cycle.owner q)=(p.val+1)%(n+1) := by
         change (labels (D.cycle.owner (ownerIndex D hB j))).val=_
         rw [howner]
-        simp only [j,Equiv.apply_symm_apply,FiniteDirectedCycles.finRotate_val]
-      have hh : ActualModel.label D labels (D.cycle.owner (D.cycle.next q))=p.val := by
+        simp only [j,Equiv.apply_symm_apply,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
+      have hh : NormalForms.ActualModel.label D labels (D.cycle.owner (D.cycle.next q))=p.val := by
         change (labels (D.cycle.owner (D.cycle.next (ownerIndex D hB j)))).val=_
         rw [← ownerIndex_next D hB j,howner,hs]
         simp only [j,Equiv.apply_symm_apply,Equiv.symm_apply_apply]
-      simpa only [hl,hh,and_comm] using ActualModel.boundary_pair_count_eq_one D labels hRU q
+      simpa only [hl,hh,and_comm] using NormalForms.ActualModel.boundary_pair_count_eq_one D labels hRU q
 
 theorem relabeled_boundary_pair_le_one {n : ℕ} (hRU : R ≤ radiusUpper)
     (hB : D.cycle.count=n+1) (labels : Fin D.prepared.m ≃ Fin 20)
@@ -210,16 +212,16 @@ theorem relabeled_boundary_pair_le_one {n : ℕ} (hRU : R ≤ radiusUpper)
       β (finRotate (n+1) i)=(finRotate (n+1)).symm (β i)
       else β (finRotate (n+1) i)=finRotate (n+1) (β i))
     (p : ℕ) (hp : p<n+1) :
-    ((ActualModel.faces D labels).filter (fun f => p ∈ f ∧ (p+1)%(n+1) ∈ f)).card ≤ 1 :=
+    ((NormalForms.ActualModel.faces D labels).filter (fun f => p ∈ f ∧ (p+1)%(n+1) ∈ f)).card ≤ 1 :=
   le_of_eq (relabeled_boundary_pair_count D hRU hB labels β reflected howner hcycle ⟨p,hp⟩)
 
 theorem original_origin_inner (hRU : R ≤ radiusUpper) :
-    ∃ v ∈ TwoLayerBoundaryCount.interiorSites D.prepared.center,
+    ∃ v ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.prepared.center,
       length (D.prepared.center v) ≤ D.workingRadius := by
   obtain ⟨v,hv⟩ := D.prepared.cover.2 (0,0) (by norm_num [inUnitDisk,sqDist])
   have hs : sqNorm (D.prepared.center v) ≤ D.workingRadius^2 := by simpa [sqNorm,sqDist] using hv
   have hlen := length_le_of_sq_le D.workingRadius_pos.le hs
-  refine ⟨v,TwoLayerBoundaryCount.mem_interiorSites.mpr ?_,hlen⟩
+  refine ⟨v,Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr ?_,hlen⟩
   intro houter
   have hfar := boundary_center_far D.prepared.cover houter
   have hsmall := (D.below_ceiling.trans_le hRU).trans radiusUpper_lt_half
@@ -238,7 +240,7 @@ theorem relabeled_origin_vertex {n k : ℕ} (hRU : R ≤ radiusUpper)
       (relabeledOrderedRealization D hRU h20 hB labels β reflected howner hcycle).realization.center
         ((n+1)+j)) ≤ D.workingRadius := by
   obtain ⟨v,hv,hlen⟩ := original_origin_inner D hRU
-  have hnouter := TwoLayerBoundaryCount.mem_interiorSites.mp hv
+  have hnouter := Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp hv
   have hlarge : n+1 ≤ (labels v).val := by
     by_contra h
     exact hnouter ((relabeled_boundary_iff D hB labels β howner v).2 (by omega))
@@ -250,27 +252,27 @@ theorem relabeled_origin_vertex {n k : ℕ} (hRU : R ≤ radiusUpper)
     relabeledOrderedRealization_origin_distance D hRU h20 hB labels β reflected howner hcycle]
   exact hlen
 
-theorem nondeep_total (branch : Fin 5) (h : (CoreData.actual branch).deep=false) :
-    (CoreData.actual branch).boundary+(CoreData.actual branch).circle=20 := by
+theorem nondeep_total (branch : Fin 5) (h : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep=false) :
+    (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary+(DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle=20 := by
   fin_cases branch <;> first
     | rfl
-    | norm_num [CoreData.actual,CoreData.branch0,CoreData.branch1,CoreData.branch2,
-        CoreData.branch3,CoreData.branch4] at h
+    | norm_num [DiskCovering.N20.Lower.Classification.CoreData.actual,DiskCovering.N20.Lower.Classification.CoreData.branch0,DiskCovering.N20.Lower.Classification.CoreData.branch1,DiskCovering.N20.Lower.Classification.CoreData.branch2,
+        DiskCovering.N20.Lower.Classification.CoreData.branch3,DiskCovering.N20.Lower.Classification.CoreData.branch4] at h
 
 theorem relabeled_origin_filter_alternative {n : ℕ} (hRU : R ≤ radiusUpper)
     (h20 : D.prepared.m=20) (hB : D.cycle.count=n+1)
-    (branch : Fin 5) (p : NormalForms.Parameter) (hp : NormalForms.Presentation branch p)
-    (hbranch : (CoreData.actual branch).boundary=n+1)
+    (branch : Fin 5) (p : DiskCovering.N20.Lower.Classification.NormalForms.Parameter) (hp : DiskCovering.N20.Lower.Classification.NormalForms.Presentation branch p)
+    (hbranch : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary=n+1)
     (labels : Fin D.prepared.m ≃ Fin 20) (β : Fin (n+1) ≃ Fin (n+1)) (reflected : Bool)
     (howner : ∀ i,(labels (D.cycle.owner (ownerIndex D hB i))).val=(β i).val)
     (hcycle : ∀ i,if reflected then
       β (finRotate (n+1) i)=(finRotate (n+1)).symm (β i)
       else β (finRotate (n+1) i)=finRotate (n+1) (β i)) :
-    (CoreData.actual branch).deep=true ∨
+    (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep=true ∨
       ∃ j,j<p.fans.length ∧ length (extendCenters
         (relabeledOrderedRealization D hRU h20 hB labels β reflected howner hcycle).realization.center
           ((n+1)+j)) ≤ D.workingRadius := by
-  cases hdeep : (CoreData.actual branch).deep with
+  cases hdeep : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep with
   | true => exact Or.inl rfl
   | false =>
       right
@@ -280,4 +282,4 @@ theorem relabeled_origin_filter_alternative {n : ℕ} (hRU : R ≤ radiusUpper)
       exact relabeled_origin_vertex D hRU h20 hB ht labels β reflected howner hcycle
 
 end
-end DiskCovering.N20.Classification.LiteralTransport.Actual
+end DiskCovering.N20.Lower.Classification.LiteralTransport.Actual

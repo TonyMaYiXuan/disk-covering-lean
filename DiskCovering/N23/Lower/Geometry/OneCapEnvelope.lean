@@ -12,9 +12,10 @@ The 3U term is kept as a function of the endpoint's actual footprint.
 No second endpoint is independently maximized. The resulting scalar
 function has a complete-domain tangent theorem; no stationary point,
 numerical concavity sample, or new geometric premise is used. -/
-namespace DiskCovering.N23.Geometry.OneCapEnvelope
+namespace DiskCovering.N23.Lower.Geometry.OneCapEnvelope
+open Root (U U_lt_quarter U_pos upperRadiusQ)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 def radiusDomain : Set ℝ := Set.Icc (1-U) 1
@@ -39,7 +40,7 @@ theorem distance_eq (a : ℝ) : distance a=outerRadius U a := by
   field_simp [U_pos.ne']
 
 theorem distance_mem {a : ℝ} (ha : a∈physicalDomain U) : distance a∈radiusDomain := by
-  have hlow:=(EarCurvature.closed_radial ha).1
+  have hlow:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).1
   have hmul:=mul_le_mul_of_nonneg_left hlow U_pos.le
   have hlo : 1-U≤distance a := by
     have he : U*(1/U-1)=1-U := by field_simp [U_pos.ne']
@@ -173,7 +174,7 @@ theorem concaveOn_profile : ConcaveOn ℝ radiusDomain profile := by
 
 theorem profile_le_tangent {d₀ d : ℝ} (h₀ : d₀∈radiusDomain) (hd : d∈radiusDomain) :
     profile d≤profile d₀+profileFirst d₀*(d-d₀) :=
-  ConcaveSupportCertificate.le_tangent concaveOn_profile h₀ hd (hasDerivAt_profile h₀)
+  Energy.Analytic.ConcaveSupportCertificate.le_tangent concaveOn_profile h₀ hd (hasDerivAt_profile h₀)
 
 theorem profile_antitone {d e : ℝ} (hd : d∈radiusDomain) (he : e∈radiusDomain)
     (hde : d≤e) : profile e≤profile d := by
@@ -183,18 +184,18 @@ theorem profile_antitone {d e : ℝ} (hd : d∈radiusDomain) (he : e∈radiusDom
 
 theorem distance_hasDerivAt {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
     HasDerivAt distance (U*radialFirst U a) a :=
-  (SupportCapacity.hasDerivAt_radialT U_pos.ne' (EarCurvature.radicand_pos ha)).const_mul U
+  (Energy.SupportCapacity.hasDerivAt_radialT U_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)).const_mul U
 
 theorem distance_le_tangent {a₀ a : ℝ}
     (ha₀ : a₀∈Set.Ico 0 (maxArc U)) (ha : a∈physicalDomain U) :
     distance a₀+U*radialFirst U a₀*(a-a₀)≤distance a := by
   have hcont : ContinuousOn (fun x=>-distance x) (physicalDomain U) :=
-    ((continuous_const.mul (SupportCapacity.continuous_radialT U)).neg).continuousOn
+    ((continuous_const.mul (Energy.SupportCapacity.continuous_radialT U)).neg).continuousOn
   have hderiv (x : ℝ) (hx : x∈Set.Ico 0 (maxArc U)) :
       HasDerivAt (fun y=>-distance y) (-(U*radialFirst U x)) x := (distance_hasDerivAt hx).neg
   have hsecond (x : ℝ) (hx : x∈Set.Ico 0 (maxArc U)) :
       HasDerivAt (fun y=>-(U*radialFirst U y)) (-(U*radialSecond U x)) x :=
-    ((SupportCapacity.hasDerivAt_radialFirst U_pos.ne' (EarCurvature.radicand_pos hx)).const_mul U).neg
+    ((Energy.SupportCapacity.hasDerivAt_radialFirst U_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos hx)).const_mul U).neg
   have hconc : ConcaveOn ℝ (physicalDomain U) (fun x=>-distance x) := by
     apply concaveOn_of_hasDerivWithinAt2_nonpos (convex_Icc _ _) hcont
       (fun x hx=>(hderiv x (by
@@ -205,19 +206,19 @@ theorem distance_le_tangent {a₀ a : ℝ}
         exact ⟨hi.1.le,hi.2⟩)).hasDerivWithinAt)
     intro x hx
     have hi : x∈Set.Ioo 0 (maxArc U):=by simpa only [physicalDomain,interior_Icc] using hx
-    have hc:=(EarCurvature.closed_trig ⟨hi.1.le,hi.2.le⟩).2.2
-    have hT:=(EarCurvature.closed_radial ⟨hi.1.le,hi.2.le⟩).2.2.1
-    have hq : 0<radialRoot U x:=Real.sqrt_pos.mpr (EarCurvature.radicand_pos ⟨hi.1.le,hi.2⟩)
+    have hc:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_trig ⟨hi.1.le,hi.2.le⟩).2.2
+    have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨hi.1.le,hi.2.le⟩).2.2.1
+    have hq : 0<radialRoot U x:=Real.sqrt_pos.mpr (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ⟨hi.1.le,hi.2⟩)
     have hs : 0≤radialSecond U x := by unfold radialSecond;positivity
     exact neg_nonpos.mpr (mul_nonneg U_pos.le hs)
-  have ht:=ConcaveSupportCertificate.le_tangent hconc ⟨ha₀.1,ha₀.2.le⟩ ha
+  have ht:=Energy.Analytic.ConcaveSupportCertificate.le_tangent hconc ⟨ha₀.1,ha₀.2.le⟩ ha
     (hderiv a₀ ha₀)
   linarith only [ht]
 
 theorem value_le_tangent {a₀ a : ℝ}
     (ha₀ : a₀∈Set.Ico 0 (maxArc U)) (ha : a∈physicalDomain U) :
     value a≤value a₀+first a₀*(a-a₀) := by
-  have hE:=EarCurvature.pricedEnvelope_le_tangent .E
+  have hE:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_le_tangent .E
     (show (1/8 : ℝ)∈Set.Icc (0 : ℝ) (3/10) by norm_num) ha₀ ha
   have h₀:=distance_mem ⟨ha₀.1,ha₀.2.le⟩
   have hP:=profile_le_tangent h₀ (distance_mem ha)
@@ -230,7 +231,7 @@ theorem value_le_tangent {a₀ a : ℝ}
 
 theorem maximum {a u : ℝ} (ha : a∈physicalDomain U)
     (hu : u∈Set.Icc (0 : ℝ) (1/2)) : E U a u-(1/8 : ℝ)*u+allowance a≤value a := by
-  exact add_le_add_left (EarCurvature.pricedEnvelope_maximum .E ha
+  exact add_le_add_left (DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha
     (by norm_num : (1/8 : ℝ)∈Set.Icc (0 : ℝ) (3/10)) hu) _
 
 /-- The factor pi in the radial derivative cancels the profile's 2*pi.
@@ -241,10 +242,10 @@ theorem first_eq {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
       (4*radialRoot U a*(distance a)^2*profileRoot (distance a)) := by
   have hd:=(radius_pos (distance_mem ⟨ha.1,ha.2.le⟩)).ne'
   have hz:=(root_pos (distance_mem ⟨ha.1,ha.2.le⟩)).ne'
-  have hq : radialRoot U a≠0:=(Real.sqrt_pos.mpr (EarCurvature.radicand_pos ha)).ne'
+  have hq : radialRoot U a≠0:=(Real.sqrt_pos.mpr (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)).ne'
   unfold first profileFirst argumentFirst radialFirst
   field_simp [hd,hz,hq,Real.pi_ne_zero]
   ring
 
 end
-end DiskCovering.N23.Geometry.OneCapEnvelope
+end DiskCovering.N23.Lower.Geometry.OneCapEnvelope

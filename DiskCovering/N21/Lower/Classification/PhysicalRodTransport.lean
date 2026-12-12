@@ -10,9 +10,10 @@ common point of an actual face.  Rod inequalities are proved from incidence
 and the original prepared cover.  No independent rod-length field is stored.
 The subsequent classification must still produce these actual incidences. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length length_le_of_sq_le sqNorm vsub)
 
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -34,7 +35,7 @@ theorem anchor_left_rod (i : Fin D.B) :
 theorem anchor_right_rod (i : Fin D.B) :
     sqDist (D.anchor (D.boundary.next i))
       (D.center (D.boundary.owner i)) ≤ D.rho ^ 2 := by
-  have h := (D.boundary.switch_rods D.covering i).1
+  have h := ((Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods D.boundary) D.covering i).1
   rwa [D.boundary.switch_eq_next_start i] at h
 
 end StrictVoronoiCover
@@ -73,7 +74,7 @@ theorem Rod.length_bound {a b : PhysicalVertex D} (h : Rod a b) :
   induction h with
   | anchor_left k => exact D.anchor_left_rod k
   | anchor_right k => exact D.anchor_right_rod k
-  | face_site f i hi => exact f.witness_rod D.covering D.prepared.general_position.no_three hi
+  | face_site f i hi => exact (Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) D.covering D.prepared.general_position.no_three hi
   | symm h ih => rw [sqDist_swap]; exact ih
 
 theorem Rod.strict_length_bound {a b : PhysicalVertex D} (h : Rod a b) :
@@ -104,4 +105,4 @@ theorem face_three_rods (f : D.Face) (sites : Fin 3 → Fin D.m)
 
 end PhysicalVertex
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

@@ -10,8 +10,9 @@ meta import DiskCovering.N24.Lower.Energy.CircleTangentSeventh
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CapIntervals
-open OriginalFacePrice ChordSupport
+namespace DiskCovering.N24.Lower.B16.CapIntervals
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.N24.Lower.B16.OriginalFacePrice DiskCovering.N24.Lower.B16.ChordSupport
 
 def precision : ℚ := 10000000000
 def down (x : ℚ) : ℚ := ((x*precision).floor:ℚ)/precision
@@ -38,13 +39,13 @@ theorem trig {x : ℚ} (xl : 0≤x) (xh : x≤2/3) :
     (sl x:ℝ)≤Real.sin x ∧ (cl x:ℝ)≤Real.cos x ∧ Real.cos x≤(ch x:ℝ) := by
   have x0 : 0≤(x:ℝ) := by exact_mod_cast xl
   have x1 : (x:ℝ)≤2/3 := cast_upper (a := 2) (b := 3) xh
-  have hc:=TrigonometricQuartic.seventh_error 0 (x:ℝ)
-  simp only [zero_add,TrigonometricQuartic.cosineSeventh,Real.cos_zero,Real.sin_zero,
+  have hc:=DiskCovering.Energy.Analytic.TrigonometricQuartic.seventh_error 0 (x:ℝ)
+  simp only [zero_add,DiskCovering.Energy.Analytic.TrigonometricQuartic.cosineSeventh,Real.cos_zero,Real.sin_zero,
     one_mul,zero_mul,sub_zero,abs_of_nonneg x0] at hc
-  have hs:=TrigonometricQuartic.seventh_error (Real.pi/2) (-(x:ℝ))
+  have hs:=DiskCovering.Energy.Analytic.TrigonometricQuartic.seventh_error (Real.pi/2) (-(x:ℝ))
   have eq : Real.cos (Real.pi/2+ -(x:ℝ))=Real.sin x := by rw [Real.cos_add];simp
-  have ps : TrigonometricQuartic.cosineSeventh (Real.pi/2) (-(x:ℝ))=(sp x:ℝ) := by
-    simp [TrigonometricQuartic.cosineSeventh,sp]
+  have ps : DiskCovering.Energy.Analytic.TrigonometricQuartic.cosineSeventh (Real.pi/2) (-(x:ℝ))=(sp x:ℝ) := by
+    simp [DiskCovering.Energy.Analytic.TrigonometricQuartic.cosineSeventh,sp]
     ring
   rw [eq,ps,abs_neg,abs_of_nonneg x0] at hs
   have s : (sp x:ℝ)-(err x:ℝ)≤Real.sin x := by
@@ -68,7 +69,7 @@ structure Ref where
 def eps : ℚ := 1/precision
 def Ref.valid (r : Ref) : Bool :=
   decide (0<r.u ∧ r.u≤3/2 ∧ 0<r.s ∧ 0<r.c) &&
-    (RationalTrig.checkSinRadian r.u r.s (r.s+eps) && RationalTrig.checkCosRadian r.u r.c (r.c+eps))
+    (DiskCovering.Exact.Interval.RationalTrig.checkSinRadian r.u r.s (r.s+eps) && DiskCovering.Exact.Interval.RationalTrig.checkCosRadian r.u r.c (r.c+eps))
 
 def refs : List Ref := [
   ⟨523598776/10^9,5000000003/10^10,8660254035/10^10⟩,
@@ -89,7 +90,7 @@ def Ref.a (r : Ref) (h : ℚ) :=
 
 theorem Ref.bounds (r : Ref) (vr : r.valid=true) {h : ℚ} (hp : -1≤h ∧ h≤1) :
     (r.u:ℝ)∈Set.Ioo (0:ℝ) (Real.pi/2) ∧
-    ChordSupport.slope h r.u≤(r.b h:ℝ) ∧ offset h r.u≤(r.a h:ℝ) := by
+    DiskCovering.N24.Lower.B16.ChordSupport.slope h r.u≤(r.b h:ℝ) ∧ offset h r.u≤(r.a h:ℝ) := by
   obtain ⟨test,sc⟩:=Bool.and_eq_true_iff.mp vr
   obtain ⟨u0,u1,s0,c0⟩:=of_decide_eq_true test
   have U0 : 0<(r.u:ℝ) := by exact_mod_cast u0
@@ -102,8 +103,8 @@ theorem Ref.bounds (r : Ref) (vr : r.valid=true) {h : ℚ} (hp : -1≤h ∧ h≤
   have H2 : 0≤(1-(h:ℝ))/8 := by
     have h':(h:ℝ)≤1:=by exact_mod_cast hp.2
     linarith only [h']
-  have S:=RationalTrig.sinRadianBounds_sound _ _ _ (Bool.and_eq_true_iff.mp sc).1
-  have C:=RationalTrig.cosRadianBounds_sound _ _ _ (Bool.and_eq_true_iff.mp sc).2
+  have S:=DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ (Bool.and_eq_true_iff.mp sc).1
+  have C:=DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ (Bool.and_eq_true_iff.mp sc).2
   push_cast at S C
   have s:=S0.trans_le S.1
   have c:=C0.trans_le C.1
@@ -117,11 +118,11 @@ theorem Ref.bounds (r : Ref) (vr : r.valid=true) {h : ℚ} (hp : -1≤h ∧ h≤
     (mul_le_mul_of_nonneg_left S.2 (by norm_num : (0:ℝ)≤8))
   have invH:=div_le_div_of_nonneg_left (zero_le_one: (0:ℝ)≤1) (show 0<8*(r.s:ℝ) by positivity)
     (mul_le_mul_of_nonneg_left S.1 (by norm_num : (0:ℝ)≤8))
-  have lo : (r.lo h:ℝ)≤ChordSupport.slope h r.u := by
-    dsimp only [lo,ChordSupport.slope];push_cast
+  have lo : (r.lo h:ℝ)≤DiskCovering.N24.Lower.B16.ChordSupport.slope h r.u := by
+    dsimp only [lo,DiskCovering.N24.Lower.B16.ChordSupport.slope];push_cast
     exact sub_le_sub (add_le_add invL (mul_le_mul_of_nonneg_left cotL H1)) (mul_le_mul_of_nonneg_left tanH H2)
-  have hi : ChordSupport.slope h r.u≤(r.hi h:ℝ) := by
-    dsimp only [hi,ChordSupport.slope];push_cast
+  have hi : DiskCovering.N24.Lower.B16.ChordSupport.slope h r.u≤(r.hi h:ℝ) := by
+    dsimp only [hi,DiskCovering.N24.Lower.B16.ChordSupport.slope];push_cast
     exact sub_le_sub (add_le_add invH (mul_le_mul_of_nonneg_left cotH H1)) (mul_le_mul_of_nonneg_left tanL H2)
   refine ⟨⟨U0,by linarith only [U1,Real.pi_gt_three]⟩,hi.trans (by exact_mod_cast le_up (r.hi h)),?_⟩
   have rounded : (((r.s+eps)*(1+r.c+eps)+h*r.u-
@@ -244,16 +245,16 @@ private theorem foot_box (mode : Mode) {l u : ℚ} {x : ℝ}
     exact ⟨by linarith only [box.1],by linarith only [box.2]⟩
 
 private theorem sine_upper (x : ℚ) (hx : 0≤x) : Real.sin x≤(sinUpper x:ℝ) := by
-  have H:=Energy.CircleTangentSeventh.sine_le_upper (by exact_mod_cast hx : 0≤(x:ℝ))
+  have H:=DiskCovering.N24.Lower.Energy.CircleTangentSeventh.sine_le_upper (by exact_mod_cast hx : 0≤(x:ℝ))
   change _≤(up (sp x+err x):ℝ)
   have hUp : ((sp x + err x : ℚ) : ℝ) ≤ (up (sp x+err x) : ℝ) := by
     exact_mod_cast le_up (sp x+err x)
   apply le_trans _ hUp
-  simpa [Energy.CircleTangentSeventh.sineUpper,sp,err] using H
+  simpa [DiskCovering.N24.Lower.Energy.CircleTangentSeventh.sineUpper,sp,err] using H
 
 private theorem fee_sound {h l u : ℚ} (ok : feeCheck l u=true) (h0 : 0≤(h:ℝ))
     {z : ℝ} (Z : z∈Set.Icc (l:ℝ) (u:ℝ)) :
-    ObtusePolygon.fee h z≤(feeUpper h l u:ℝ) := by
+    DiskCovering.N24.Lower.B16.ObtusePolygon.fee h z≤(feeUpper h l u:ℝ) := by
   obtain ⟨lo,_,hi,ru,ru2,ml,msq,ta,tb,su,sq⟩:=of_decide_eq_true ok
   let a:=angleSearch l 19 0 (3/2)
   let m:=lowRoot (l*(4-u))
@@ -299,7 +300,7 @@ private theorem fee_sound {h l u : ℚ} (ok : feeCheck l u=true) (h0 : 0≤(h:�
     convert Real.pi_lt_d20.le using 1
     norm_num [piHi]
   have charge:=mul_le_mul_of_nonneg_left (sub_le_sub pi A) h0
-  unfold ObtusePolygon.fee obtuse feeUpper
+  unfold DiskCovering.N24.Lower.B16.ObtusePolygon.fee obtuse feeUpper
   push_cast
   rw [root]
   change _≤(rootOffer u:ℝ)/2-(m:ℝ)/4+(h:ℝ)*((piHi:ℝ)-(a:ℝ))
@@ -309,15 +310,15 @@ private theorem bottom_sound {h line s lq uq p v : ℚ}
     (ok : bottomCheck h line s lq uq p v=true) (h0 : 0≤(h:ℝ))
     (pos : 0≤(p:ℝ)+9/4*(v:ℝ)) {q S : ℝ}
     (qlb : (lq:ℝ)≤q) (qhb : q≤(uq:ℝ)) (sin : (s:ℝ)≤S)
-    (existsZ : ObtusePolygon.floorZ p q v≤4) :
-    (line:ℝ)≤((p:ℝ)+9/4*(v:ℝ))*S/2-ObtusePolygon.fee h (ObtusePolygon.floorZ p q v) := by
+    (existsZ : DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q v≤4) :
+    (line:ℝ)≤((p:ℝ)+9/4*(v:ℝ))*S/2-DiskCovering.N24.Lower.B16.ObtusePolygon.fee h (DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q v) := by
   let V:=p+9/4*v
   let l:=v+V*lq
   let u:=min 4 (v+V*uq)
-  have F : ObtusePolygon.floorZ p q v=(v:ℝ)+((p:ℝ)+9/4*(v:ℝ))*q := by unfold ObtusePolygon.floorZ;ring
-  have lo : (l:ℝ)≤ObtusePolygon.floorZ p q v := by
+  have F : DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q v=(v:ℝ)+((p:ℝ)+9/4*(v:ℝ))*q := by unfold DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ;ring
+  have lo : (l:ℝ)≤DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q v := by
     rw [F];dsimp only [l,V];push_cast;exact add_le_add_right (mul_le_mul_of_nonneg_left qlb pos) _
-  have hi : ObtusePolygon.floorZ p q v≤(u:ℝ) := by
+  have hi : DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q v≤(u:ℝ) := by
     dsimp only [u,V];push_cast
     apply le_min existsZ
     rw [F];exact add_le_add_right (mul_le_mul_of_nonneg_left qhb pos) _
@@ -335,7 +336,7 @@ private theorem bottom_sound {h line s lq uq p v : ℚ}
   exact lhs.trans (sub_le_sub (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left sin pos) (by norm_num)) bound)
 
 private theorem vertex_sound {h line s lq uq p u : ℚ} (good : verticesCheck h line s lq uq p u=true)
-    {P v z δ γ w : ℝ} (dom : Domain P v z δ γ) (radial : (p:ℝ)≤(OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
+    {P v z δ γ w : ℝ} (dom : Domain P v z δ γ) (radial : (p:ℝ)≤(DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2)
     (hp : (h:ℝ)∈Set.Icc (0:ℝ) 1) (hw : w∈Set.Icc (0:ℝ) 1) (square : 4*w^2=z)
     (pp : 0≤(p:ℝ)) (q0 : 0≤(lq:ℝ)) (qlb : (lq:ℝ)≤2*(1-Real.cos δ)) (qhb : 2*(1-Real.cos δ)≤(uq:ℝ))
     (s0 : 0≤(s:ℝ)) (sin : (s:ℝ)≤Real.sin δ) (δ0 : 0≤δ) (δu : δ≤(u:ℝ)) (u1 : u≤2/3) :
@@ -348,38 +349,38 @@ private theorem vertex_sound {h line s lq uq p u : ℚ} (good : verticesCheck h 
   have chord : z=v+P*q := by rw [dom.chord];dsimp [q];ring
   have Pbound : (p:ℝ)+9/4*v≤P := by linarith only [dom.product_bound,radial]
   have pq4 : (p:ℝ)*q≤4 := (spread_clip dom radial pp qp le_rfl).1
-  have zeroZ : ObtusePolygon.floorZ p q (0:ℝ)=(p:ℝ)*q:=by simp [ObtusePolygon.floorZ]
+  have zeroZ : DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q (0:ℝ)=(p:ℝ)*q:=by simp [DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ]
   have firstPay:=bottom_sound (v := 0) (q := q) first hp.1 (by push_cast;linarith only [pp])
     qlb qhb sin (by simpa only [Rat.cast_zero,zeroZ] using pq4)
   have wz : Real.sqrt z/2=w := by
     apply (sq_eq_sq₀ (by positivity) hw.1).mp
     linarith only [square,Real.sq_sqrt dom.chord_bounds.1]
-  have fee : ObtusePolygon.fee h z=obtuse w h := by rw [ObtusePolygon.fee,wz]
+  have fee : DiskCovering.N24.Lower.B16.ObtusePolygon.fee h z=obtuse w h := by rw [DiskCovering.N24.Lower.B16.ObtusePolygon.fee,wz]
   rw [←fee]
-  apply ObtusePolygon.bounds (q:=q) hp qp (s0.trans sin) pp dom.spread_bounds Pbound dom.chord_bounds.2 chord
+  apply DiskCovering.N24.Lower.B16.ObtusePolygon.bounds (q:=q) hp qp (s0.trans sin) pp dom.spread_bounds Pbound dom.chord_bounds.2 chord
   · simpa only [Rat.cast_zero,zeroZ,mul_zero,add_zero] using firstPay
   · intro cut
     have hcast : ((4 / 5 : ℚ) : ℝ) = 4 / 5 := by norm_num
-    have cut' : ObtusePolygon.floorZ p q ((4 / 5 : ℚ) : ℝ) ≤ 4 := by
+    have cut' : DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q ((4 / 5 : ℚ) : ℝ) ≤ 4 := by
       rw [hcast]
       exact cut
     have paid := bottom_sound (v := 4 / 5) (q := q) last hp.1 (by push_cast; linarith only [pp])
       qlb qhb sin cut'
     simpa only [hcast] using paid
   · intro positive
-    let T:=ObtusePolygon.limit (p:ℝ) q
+    let T:=DiskCovering.N24.Lower.B16.ObtusePolygon.limit (p:ℝ) q
     have den : 0<1+9/4*q:=by positivity
     have T0 : 0≤T:=le_min (by norm_num) (div_nonneg (sub_nonneg.mpr pq4) den.le)
-    have Tf : ObtusePolygon.floorZ (p:ℝ) q T≤4 := by
+    have Tf : DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ (p:ℝ) q T≤4 := by
       have L:=(le_div_iff₀ den).mp (show T≤(4-(p:ℝ)*q)/(1+9/4*q) from min_le_right _ _)
-      unfold ObtusePolygon.floorZ;linarith only [L]
+      unfold DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ;linarith only [L]
     have Tl : T≤(vMax p lq:ℝ) := by
       unfold vMax;push_cast
       apply le_min (min_le_left _ _)
       apply (le_div_iff₀ (by positivity : 0<1+9/4*(lq:ℝ))).mpr
       have a:=mul_le_mul_of_nonneg_left qlb (show 0≤(p:ℝ)+9/4*T by positivity)
-      have lower : (p : ℝ) * (lq : ℝ) + (1+9/4*(lq:ℝ))*T ≤ ObtusePolygon.floorZ p q T := by
-        unfold ObtusePolygon.floorZ
+      have lower : (p : ℝ) * (lq : ℝ) + (1+9/4*(lq:ℝ))*T ≤ DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ p q T := by
+        unfold DiskCovering.N24.Lower.B16.ObtusePolygon.floorZ
         linarith only [a]
       have h := lower.trans Tf
       change T * (1 + 9 / 4 * (lq : ℝ)) ≤ _
@@ -423,8 +424,8 @@ private theorem vertex_sound {h line s lq uq p u : ℚ} (good : verticesCheck h 
       norm_num [piHi]
     have productLower := mul_le_mul (sub_le_sub_left Tl 4) ratio (div_nonneg cpos (by positivity))
       (by linarith only [Tl,Tu] : 0≤4-T)
-    have fee4 : ObtusePolygon.fee h 4=1+(h:ℝ)*Real.pi/2 := by
-      norm_num [ObtusePolygon.fee,obtuse,Real.arcsin_one]
+    have fee4 : DiskCovering.N24.Lower.B16.ObtusePolygon.fee h 4=1+(h:ℝ)*Real.pi/2 := by
+      norm_num [DiskCovering.N24.Lower.B16.ObtusePolygon.fee,obtuse,Real.arcsin_one]
       ring
     rw [fee4,mul_div_assoc,alt]
     change _≤(4-T)*(Real.cos (δ/2)/(4*Real.sin (δ/2)))-(1+(h:ℝ)*Real.pi/2)
@@ -459,11 +460,11 @@ private theorem leaf_sound {bank : List Ref} (bv : bank.all Ref.valid=true) {mod
       (Real.sqrt (comparisonRadius^2-(Real.sin (foot mode δ))^2))^2≤_ by
     rw [rem]
     exact (sub_le_sub_left (pow_le_pow_left₀ fsp fsin 2) _).trans cap2)
-  have radial : (p:ℝ)≤(OriginalRadialProduct.root comparisonRadius (foot mode δ)/comparisonRadius)^2 := by
+  have radial : (p:ℝ)≤(DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius (foot mode δ)/comparisonRadius)^2 := by
     have R0 : 0≤(r:ℝ) := by exact_mod_cast r0
-    have Rb : (r:ℝ)≤OriginalRadialProduct.root comparisonRadius (foot mode δ)/comparisonRadius := by
+    have Rb : (r:ℝ)≤DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius (foot mode δ)/comparisonRadius := by
       apply (le_div_iff₀ Dq).mpr
-      unfold OriginalRadialProduct.root
+      unfold DiskCovering.N24.Lower.B16.OriginalRadialProduct.root
       linarith only [rootCap,fcos]
     simpa only [p,Rat.cast_pow] using pow_le_pow_left₀ R0 Rb 2
   have pp : 0≤(p:ℝ) := by dsimp only [p];push_cast;positivity
@@ -607,4 +608,4 @@ theorem checked_caps :
     tree refs .ear (19/50) (499/100) (-203/100) 18 0 (2/3)=true ∧
     tree refs .long (19/50) (499/100) (-21/10) 18 0 (2/3)=true := by native_decide
 
-end DiskCovering.N24.B16.CapIntervals
+end DiskCovering.N24.Lower.B16.CapIntervals

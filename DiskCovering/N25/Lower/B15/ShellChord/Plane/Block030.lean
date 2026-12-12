@@ -5,14 +5,15 @@ public import DiskCovering.N25.Lower.B15.ShellChord.Plane.Angles
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.ShellChord.Plane.Block030
+namespace DiskCovering.N25.Lower.B15.ShellChord.Plane.Block030
+open DiskCovering.Geometry.Basic (dot sqNorm vsub)
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
 section
@@ -124,4 +125,4 @@ theorem row1112 : (-49572243/50000000)*((point P domain 11).1) + (-13052619/1000
 
 end
 
-end DiskCovering.N25.B15.ShellChord.Plane.Block030
+end DiskCovering.N25.Lower.B15.ShellChord.Plane.Block030

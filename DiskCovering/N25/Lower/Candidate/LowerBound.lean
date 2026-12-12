@@ -14,7 +14,12 @@ lower bound on the whole angle domain.  The final theorem consumes the same
 73 vertices and 128 rods as `Input.Realization`; no symmetry of a competing
 realization is assumed. -/
 
-namespace DiskCovering.N25.Candidate
+namespace DiskCovering.N25.Lower.Candidate
+open Root (radius radius_nonneg radius_pos)
+open Energy.Analytic (weightedRodLength_pos_of_variance_gap)
+open Energy.Harmonic (harmonic_variance_lower_bound targetVarianceGap targetVarianceGap_zero_of_contacts weightedRodLength)
+open Energy.Graph (divergence weightedForce)
+open Geometry.Basic (length length_nonneg length_sq vsub)
 
 open scoped BigOperators
 noncomputable section
@@ -119,4 +124,4 @@ theorem varianceGapFor_zero_of_contact_angles (c : ResponseCertificate)
     radius (1/10) (response_weight_sum c hc) (contact_rods c hc)
 
 end
-end DiskCovering.N25.Candidate
+end DiskCovering.N25.Lower.Candidate

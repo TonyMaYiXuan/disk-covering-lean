@@ -9,22 +9,23 @@ public import DiskCovering.N27.Lower.Classification.SupportWordBounds
 owner interval. The interval uses exactly the global support lift and its
 single reflection. This is a consequence of the actual F₂ cut equations;
 it is not an assumed compatible outer order. -/
-namespace DiskCovering.N27.Classification.ActualOuterArc
+namespace DiskCovering.N27.Lower.Classification.ActualOuterArc
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi CentralBarrier CentralPatchBoundary VoronoiInteriorLink
-open AnnularCutFilling SupportRunOrder SupportAccounting ActualShellOuterLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open DiskCovering.N27.Lower.Classification.AnnularCutFilling DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.N27.Lower.Classification.ActualShellOuterLink
 open scoped Classical
 noncomputable section
 
 theorem position_previous {n : ℕ} (hn : 2 ≤ n) (j : Fin n) :
-    ShellArcData.position j ((finRotate n).symm j) = n-1 := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position j ((finRotate n).symm j) = n-1 := by
   let p := (finRotate n).symm j
   have he : (p.val+1)%n = j.val := by
-    simpa only [FiniteDirectedCycles.finRotate_val] using
+    simpa only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] using
       congrArg Fin.val ((finRotate n).apply_symm_apply j)
   have hp := p.isLt
   have hj := j.isLt
-  change ShellArcData.position j p = n-1
+  change DiskCovering.N27.Lower.Classification.ShellArcData.position j p = n-1
   rw [position_linear]
   by_cases h : p.val+1 < n
   · rw [Nat.mod_eq_of_lt h] at he
@@ -39,9 +40,9 @@ theorem position_previous {n : ℕ} (hn : 2 ≤ n) (j : Fin n) :
 edges are on different sides, including the cyclic seam. -/
 theorem endpoint_edges_separated {n : ℕ} (hn : 3 ≤ n)
     (a b j : Fin n) (hab : a ≠ b) (hj : j = a ∨ j = b) :
-    ¬(ShellArcData.position a j < ShellArcData.position a b ↔
-      ShellArcData.position a ((finRotate n).symm j) < ShellArcData.position a b) := by
-  have hpos : 0 < ShellArcData.position a b := by
+    ¬(DiskCovering.N27.Lower.Classification.ShellArcData.position a j < DiskCovering.N27.Lower.Classification.ShellArcData.position a b ↔
+      DiskCovering.N27.Lower.Classification.ShellArcData.position a ((finRotate n).symm j) < DiskCovering.N27.Lower.Classification.ShellArcData.position a b) := by
+  have hpos : 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position a b := by
     have hh := position_zero_iff a b
     omega
   have hlt := position_lt a b
@@ -49,7 +50,7 @@ theorem endpoint_edges_separated {n : ℕ} (hn : 3 ≤ n)
   · rw [position_self,position_previous (by omega : 2 ≤ n)]
     omega
   · rw [hjb]
-    have hba : 0 < ShellArcData.position b a := by
+    have hba : 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position b a := by
       have hh := position_zero_iff b a
       have hne := hab.symm
       omega
@@ -63,14 +64,14 @@ theorem endpoint_edges_separated {n : ℕ} (hn : 3 ≤ n)
 /-- A point distinct from both endpoints of a complementary closed arc
 lies in the strict complementary arc. -/
 theorem strict_complement {m : ℕ} (left right v : Fin m)
-    (hbound : ShellArcData.position right v ≤ m-ShellArcData.position left right)
+    (hbound : DiskCovering.N27.Lower.Classification.ShellArcData.position right v ≤ m-DiskCovering.N27.Lower.Classification.ShellArcData.position left right)
     (hleft : v ≠ left) (hright : v ≠ right) :
-    ShellArcData.position left right < ShellArcData.position left v := by
-  have hv : 0 < ShellArcData.position left v := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position left right < DiskCovering.N27.Lower.Classification.ShellArcData.position left v := by
+  have hv : 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position left v := by
     have hh := position_zero_iff left v
     have hn := hleft.symm
     omega
-  have hrv : 0 < ShellArcData.position right v := by
+  have hrv : 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position right v := by
     have hh := position_zero_iff right v
     have hn := hright.symm
     omega
@@ -96,21 +97,21 @@ theorem third_value {n m : ℕ} (s : Fin n → Fin m)
 variable {R : ℝ} (C : ActualCompetitor R) (D : Data C.centers C.block)
 local instance : NeZero D.size := ⟨by have := D.size_ge_three; omega⟩
 
-theorem used_ge_six (hp : SupportPatternBounds.Parent C.owners.card D.size) :
+theorem used_ge_six (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size) :
     6 ≤ (used (C.supportCycleIndex D)).card := by
-  have hh := SupportPatternBounds.actual_cycle_counts C D hp
-  unfold SupportPatternBounds.Allowed at hh
+  have hh := DiskCovering.N27.Lower.Classification.SupportPatternBounds.actual_cycle_counts C D hp
+  unfold DiskCovering.N27.Lower.Classification.SupportPatternBounds.Allowed at hh
   split_ifs at hh <;> omega
 
 theorem owner_walk_avoids_label (a b v : Fin C.ownerCycle.count)
-    (havoid : ShellArcData.position a b < ShellArcData.position a v) :
+    (havoid : DiskCovering.N27.Lower.Classification.ShellArcData.position a b < DiskCovering.N27.Lower.Classification.ShellArcData.position a v) :
     C.ownerCycle.owner v ∉
-      (ownerWalk C a (ShellArcData.position a b)).support := by
+      (ownerWalk C a (DiskCovering.N27.Lower.Classification.ShellArcData.position a b)).support := by
   intro hv
-  obtain ⟨t,ht,he⟩ := ownerWalk_support C a (ShellArcData.position a b) _ hv
+  obtain ⟨t,ht,he⟩ := ownerWalk_support C a (DiskCovering.N27.Lower.Classification.ShellArcData.position a b) _ hv
   have htN : t < C.ownerCycle.count := lt_of_le_of_lt ht (position_lt a b)
-  have hlabel : v = ShellArcData.point a t := C.ownerCycle.owner_injective he
-  have hp : ShellArcData.position a (ShellArcData.point a t) = t :=
+  have hlabel : v = DiskCovering.N27.Lower.Classification.ShellArcData.point a t := C.ownerCycle.owner_injective he
+  have hp : DiskCovering.N27.Lower.Classification.ShellArcData.position a (DiskCovering.N27.Lower.Classification.ShellArcData.point a t) = t :=
     owner_position_point C a ⟨t,htN⟩
   rw [←hlabel] at hp
   omega
@@ -123,21 +124,21 @@ theorem endpoint_arc_cannot_avoid (hdeep : deepSites C.centers ⊆ C.block)
     (x y : Fin C.ownerCycle.count)
     (hx : VoronoiAdjacent C.centers (D.vertex a) (C.ownerCycle.owner x))
     (hy : VoronoiAdjacent C.centers (D.vertex b) (C.ownerCycle.owner y))
-    (hleft : ShellArcData.position x y <
-      ShellArcData.position x (C.supportCycleIndex D (previous D j)))
-    (hright : ShellArcData.position x y <
-      ShellArcData.position x (C.supportCycleIndex D j)) : False := by
-  let length := ShellArcData.endpoint a b
-  let p := ownerWalk C x (ShellArcData.position x y)
-  have hend : ShellArcData.point a length.val = b :=
-    ShellArcData.endpoint_point (ShellChordFilling.shell_size_le_twelve C D)
+    (hleft : DiskCovering.N27.Lower.Classification.ShellArcData.position x y <
+      DiskCovering.N27.Lower.Classification.ShellArcData.position x (C.supportCycleIndex D (previous D j)))
+    (hright : DiskCovering.N27.Lower.Classification.ShellArcData.position x y <
+      DiskCovering.N27.Lower.Classification.ShellArcData.position x (C.supportCycleIndex D j)) : False := by
+  let length := DiskCovering.N27.Lower.Classification.ShellArcData.endpoint a b
+  let p := ownerWalk C x (DiskCovering.N27.Lower.Classification.ShellArcData.position x y)
+  have hend : DiskCovering.N27.Lower.Classification.ShellArcData.point a length.val = b :=
+    DiskCovering.N27.Lower.Classification.ShellArcData.endpoint_point (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C D)
       D.size_ge_three a b
-  have hx' : VoronoiAdjacent C.centers (ShellChordFilling.site D a 0)
+  have hx' : VoronoiAdjacent C.centers (DiskCovering.N27.Lower.Classification.ShellChordFilling.site D a 0)
       (ownerPoint C x 0) := by
-    simpa only [ShellChordFilling.site,ownerPoint,ShellArcData.point_zero] using hx
-  have hy' : VoronoiAdjacent C.centers (ShellChordFilling.site D a length.val)
-      (ownerPoint C x (ShellArcData.position x y)) := by
-    simpa only [ShellChordFilling.site,ownerPoint,hend,owner_point_position] using hy
+    simpa only [DiskCovering.N27.Lower.Classification.ShellChordFilling.site,ownerPoint,DiskCovering.N27.Lower.Classification.ShellArcData.point_zero] using hx
+  have hy' : VoronoiAdjacent C.centers (DiskCovering.N27.Lower.Classification.ShellChordFilling.site D a length.val)
+      (ownerPoint C x (DiskCovering.N27.Lower.Classification.ShellArcData.position x y)) := by
+    simpa only [DiskCovering.N27.Lower.Classification.ShellChordFilling.site,ownerPoint,hend,owner_point_position] using hy
   have hL : D.support (previous D j) ∉ p.support := by
     rw [←C.supportCycleIndex_label D (previous D j)]
     exact owner_walk_avoids_label C x y _ hleft
@@ -157,14 +158,14 @@ def sectorEnd (L : ActualSupportLift C D) (j : Fin D.size) : Fin C.ownerCycle.co
   else C.supportCycleIndex D j
 
 theorem sector_length (L : ActualSupportLift C D) (j : Fin D.size) :
-    ShellArcData.position (sectorStart C D L j) (sectorEnd C D L j) =
+    DiskCovering.N27.Lower.Classification.ShellArcData.position (sectorStart C D L j) (sectorEnd C D L j) =
       L.increment (previous D j) := by
   have hh := L.increment_position (actual_support_nonconstant C D) (previous D j)
   cases hr : L.reverse <;>
     simpa only [sectorStart,sectorEnd,hr,Bool.false_eq_true,ite_true,ite_false,next_previous] using hh
 
 theorem supports_in_complement (L : ActualSupportLift C D) (j a : Fin D.size) :
-    ShellArcData.position (sectorEnd C D L j) (C.supportCycleIndex D a) ≤
+    DiskCovering.N27.Lower.Classification.ShellArcData.position (sectorEnd C D L j) (C.supportCycleIndex D a) ≤
       C.ownerCycle.count-L.increment (previous D j) := by
   have hh := L.complement_arc_bound (previous D j) a
   cases hr : L.reverse <;>
@@ -175,24 +176,24 @@ labels are unchanged, and the reflection is precisely L.reverse. No
 selected face table, compatible outer order, or attachment-free link is
 assumed in this implication. -/
 theorem owner_neighbor_in_closed_arc
-    (hp : SupportPatternBounds.Parent C.owners.card D.size)
+    (hp : DiskCovering.N27.Lower.Classification.SupportPatternBounds.Parent C.owners.card D.size)
     (hdeep : deepSites C.centers ⊆ C.block) (L : ActualSupportLift C D)
     (j : Fin D.size) (o : Fin C.ownerCycle.count)
     (ho : VoronoiAdjacent C.centers (D.vertex j) (C.ownerCycle.owner o)) :
-    ShellArcData.position (sectorStart C D L j) o ≤ L.increment (previous D j) := by
+    DiskCovering.N27.Lower.Classification.ShellArcData.position (sectorStart C D L j) o ≤ L.increment (previous D j) := by
   by_contra hbad
   let left := sectorStart C D L j
   let right := sectorEnd C D L j
-  have hlen : ShellArcData.position left right = L.increment (previous D j) :=
+  have hlen : DiskCovering.N27.Lower.Classification.ShellArcData.position left right = L.increment (previous D j) :=
     sector_length C D L j
-  have ho' : ShellArcData.position left right < ShellArcData.position left o := by
-    have hlt : L.increment (previous D j) < ShellArcData.position left o := by
+  have ho' : DiskCovering.N27.Lower.Classification.ShellArcData.position left right < DiskCovering.N27.Lower.Classification.ShellArcData.position left o := by
+    have hlt : L.increment (previous D j) < DiskCovering.N27.Lower.Classification.ShellArcData.position left o := by
       simpa only [left] using lt_of_not_ge hbad
     simpa only [hlen] using hlt
   obtain ⟨a,haL,haR⟩ := third_value (C.supportCycleIndex D)
     (by have := used_ge_six C D hp; omega) left right
-  have ha : ShellArcData.position left right <
-      ShellArcData.position left (C.supportCycleIndex D a) := by
+  have ha : DiskCovering.N27.Lower.Classification.ShellArcData.position left right <
+      DiskCovering.N27.Lower.Classification.ShellArcData.position left (C.supportCycleIndex D a) := by
     apply strict_complement left right _ _ haL haR
     rw [hlen]
     exact supports_in_complement C D L j a
@@ -207,14 +208,14 @@ theorem owner_neighbor_in_closed_arc
     rw [C.supportCycleIndex_label]
     exact (C.central_support_left_adj D a).symm
   have avoid (x y : Fin C.ownerCycle.count)
-      (hx : ShellArcData.position left right < ShellArcData.position left x)
-      (hy : ShellArcData.position left x ≤ ShellArcData.position left y) :
-      ShellArcData.position x y < ShellArcData.position x left ∧
-      ShellArcData.position x y < ShellArcData.position x right := by
+      (hx : DiskCovering.N27.Lower.Classification.ShellArcData.position left right < DiskCovering.N27.Lower.Classification.ShellArcData.position left x)
+      (hy : DiskCovering.N27.Lower.Classification.ShellArcData.position left x ≤ DiskCovering.N27.Lower.Classification.ShellArcData.position left y) :
+      DiskCovering.N27.Lower.Classification.ShellArcData.position x y < DiskCovering.N27.Lower.Classification.ShellArcData.position x left ∧
+      DiskCovering.N27.Lower.Classification.ShellArcData.position x y < DiskCovering.N27.Lower.Classification.ShellArcData.position x right := by
     exact ⟨relative_base_outside left x y (by omega) hy,
       relative_outside left x y right (by omega) hy (Or.inl hx)⟩
-  by_cases horder : ShellArcData.position left o ≤
-      ShellArcData.position left (C.supportCycleIndex D a)
+  by_cases horder : DiskCovering.N27.Lower.Classification.ShellArcData.position left o ≤
+      DiskCovering.N27.Lower.Classification.ShellArcData.position left (C.supportCycleIndex D a)
   · have hav := avoid o (C.supportCycleIndex D a) ho' horder
     apply endpoint_arc_cannot_avoid C D hdeep j a j haj.symm (Or.inl rfl)
       o (C.supportCycleIndex D a) ho haAdj
@@ -239,4 +240,4 @@ theorem owner_neighbor_in_closed_arc
 
 
 end
-end DiskCovering.N27.Classification.ActualOuterArc
+end DiskCovering.N27.Lower.Classification.ActualOuterArc

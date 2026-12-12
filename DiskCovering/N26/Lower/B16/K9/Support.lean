@@ -7,10 +7,14 @@ meta import DiskCovering.N26.Lower.B16.Uniform.Uncapped
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine
-open B16Uniform B16Uniform.Census Classification Classification.Uniform Classification.ActualCentral Candidate
-open Candidate.Response UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount
-open UnitDiskVoronoi.RadialBoundaryCycle
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral DiskCovering.N26.Lower.Candidate
+open Candidate.Response DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
 open scoped Classical BigOperators
 
 def guards (p : Shell → Anchor) (i : Shell) : Finset Anchor := {p i,p (finRotate 9 i)}
@@ -19,8 +23,8 @@ def pins (p : Shell → Anchor) (i : Shell) : Finset Anchor :=
 
 def long (i j : Anchor) := 7≤(relative i j).val ∧ (relative i j).val≤9
 
-private theorem sample_pair : RationalTrig.checkSinTurn (31/200) (3/4) 1=true ∧
-    RationalTrig.checkSinTurn (39/200) (94/100) 1=true := by native_decide
+private theorem sample_pair : DiskCovering.Exact.Interval.RationalTrig.checkSinTurn (31/200) (3/4) 1=true ∧
+    DiskCovering.Exact.Interval.RationalTrig.checkSinTurn (39/200) (94/100) 1=true := by native_decide
 
 private theorem phase_bounds : ∀k : Anchor,
     (7≤k.val ∧ k.val≤9 → 31/100≤(arc k).1 ∧ (arc k).2≤1-31/100) ∧
@@ -29,10 +33,10 @@ private theorem phase_bounds : ∀k : Anchor,
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Frame D.center D.rho D.boundary) (s9 : A.rim.size=9)
 
-def startOwner := A.supportOwner (VoronoiAnnulusLink.previous A.rim (Fin.cast s9.symm 0))
+def startOwner := A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (Fin.cast s9.symm 0))
 def pinMap (hb : D.B=16) := arcOf D hb (startOwner A s9)
 def position (hb : D.B=16) (i : Shell) : Anchor :=
-  (pinMap A s9 hb).symm (A.supportOwner (VoronoiAnnulusLink.previous A.rim (Fin.cast s9.symm i)))
+  (pinMap A s9 hb).symm (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (Fin.cast s9.symm i)))
 
 def outerSite (hb : D.B=16) (j : Anchor) := D.boundary.owner (pinMap A s9 hb j)
 def physicalSite (i : Shell) := A.rim.vertex (Fin.cast s9.symm i)
@@ -48,21 +52,21 @@ theorem pinMap_forward (hb : D.B=16) (j : Anchor) :
     pinMap A s9 hb (finRotate 16 j)=D.boundary.next (pinMap A s9 hb j) := arc_next _ _ _ _
 
 private theorem sector_next (i : Shell) : Fin.cast s9.symm (finRotate 9 i)=finRotate A.rim.size (Fin.cast s9.symm i) :=
-  FiniteCyclicRecurrence.finCongr_rotate s9.symm i
+  DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate s9.symm i
 
 theorem endpoint (hb : D.B=16) (i : Shell) {j : Anchor} (h : j∈guards (position A s9 hb) i) :
     ∃t : D.Face, outerSite A s9 hb j∈t.val ∧ physicalSite A s9 i∈t.val := by
   let k := Fin.cast s9.symm i
   rcases Finset.mem_insert.mp h with rfl|h
-  · let p := VoronoiAnnulusLink.previous A.rim k
+  · let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim k
     have eq : outerSite A s9 hb (position A s9 hb i)=A.rim.support p := by
       simp only [outerSite,position,Equiv.apply_symm_apply]; exact A.supportOwner_eq p
     exact ⟨A.rim.outsideFace p,by rw [eq,A.rim.outside_vertices]; simp,
-      by rw [A.rim.outside_vertices,VoronoiAnnulusLink.next_previous]; simp [physicalSite,k]⟩
+      by rw [A.rim.outside_vertices,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous]; simp [physicalSite,k]⟩
   · obtain rfl := Finset.mem_singleton.mp h
     have eq : outerSite A s9 hb (position A s9 hb (finRotate 9 i))=A.rim.support k := by
       simp only [outerSite,position,Equiv.apply_symm_apply]
-      rw [sector_next (A:=A) (s9:=s9) i,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply]
+      rw [sector_next (A:=A) (s9:=s9) i,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply]
       exact A.supportOwner_eq k
     exact ⟨A.rim.outsideFace k,by rw [eq,A.rim.outside_vertices]; simp,
       by rw [A.rim.outside_vertices]; simp [physicalSite,k]⟩
@@ -76,7 +80,7 @@ theorem pin_by_face (hb : D.B=16) (i : Shell) (j k : Anchor) (ho : k=j ∨ k=fin
     · exact owners.1
     · simpa only [outerSite,actualPin,pinMap_forward] using owners.2
   have short := length_le_radius_of_sqDist_le D.radius_nonneg (cell_distance_le D.covering hit)
-  have chord := SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
+  have chord := Energy.SupportCapacity.SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
     (D.witness_rods f fo) (D.witness_rods f fs)
   have h := length_vsub_triangle (actualPin A s9 hb j) (D.center (outerSite A s9 hb k)) (D.center (physicalSite A s9 i))
   change length (vsub _ _) ≤ 2*D.rho at chord
@@ -120,14 +124,14 @@ private theorem distance_long {θ : Anchor → ℝ} (hθ : PhysicalGaps θ) (i j
   have target : (if eight then 8 else 6)*workingUpper < 2*Real.sin (Real.pi*(p:ℝ)) := by
     cases eight
     · have sn : (3:ℝ)/4≤Real.sin (Real.pi*(31/100:ℝ)) := by
-        have sineBound := (RationalTrig.sinTurnBounds_sound _ _ _ sample_pair.1).1
+        have sineBound := (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sample_pair.1).1
         norm_num at sineBound
         rwa [show 2*Real.pi*(31/200:ℝ)=Real.pi*(31/100:ℝ) from by ring] at sineBound
       dsimp [p]
       norm_num [workingUpper] at sn ⊢
       linarith only [sn]
     · have sn : (94:ℝ)/100≤Real.sin (Real.pi*(39/100:ℝ)) := by
-        have sineBound := (RationalTrig.sinTurnBounds_sound _ _ _ sample_pair.2).1
+        have sineBound := (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sample_pair.2).1
         norm_num at sineBound
         rw [show 2*Real.pi*(39/200:ℝ)=Real.pi*(39/100:ℝ) from by ring] at sineBound
         norm_num
@@ -181,7 +185,7 @@ theorem two_shell_cut_of_dist (hb : D.B=16) (cap : R≤workingUpper) (i j : Shel
   rw [←pts,←pts] at strict
   rw [length_vsub_swap] at db
   obtain ⟨_,x,hx,hy⟩ := ij
-  have center := SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
+  have center := Energy.SupportCapacity.SupportCapacityGeometry.edgeLength_le_of_common_disk D.radius_nonneg
     (cell_distance_le D.covering hx) (cell_distance_le D.covering hy)
   change length (vsub _ _) ≤ 2*D.rho at center
   let s := D.center (physicalSite A s9 i)
@@ -199,4 +203,4 @@ theorem two_shell_cut (hb : D.B=16) (cap : R≤workingUpper) (i j : Shell) (a b 
   two_shell_cut_of_dist A s9 hb cap i j a b (near_pin A s9 hb i ha) (near_pin A s9 hb j hb') ij
 
 end
-end DiskCovering.N26.Residual.B16Nine
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine

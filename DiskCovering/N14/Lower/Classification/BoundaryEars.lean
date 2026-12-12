@@ -12,10 +12,12 @@ three owners lie in a strict halfplane avoiding zero.  The unique actual
 inner face contains zero, and the local origin-core barrier makes the ear
 triangle empty.  S5 is connected to the clipped diagram through the two
 actual faces of the nonboundary chord. -/
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (InTriangle length sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 open scoped BigOperators
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open BoundaryPhase SmallCarrierRadial StrictAffineSupport
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.Geometry.Radial.SmallCarrierRadial DiskCovering.N14.Lower.Geometry.StrictAffineSupport
 noncomputable section
 
 private theorem linear_positive_triangle {a b c p : Point} (A B : ℝ)
@@ -49,6 +51,8 @@ private theorem linear_positive_triangle {a b c p : Point} (A B : ℝ)
   exact hm.trans_le hle
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (InTriangle length sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 /-- At B11 all three inner labels constitute one actual face. Its same
@@ -59,8 +63,8 @@ theorem inner_face_eleven (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) :
       (∀ v, v∉D.prepared.toPreparedCover.boundaryOwners ↔ v∈f.val) ∧
       Hull D.prepared.center f.val (0,0) := by
   classical
-  let I := TwoLayerBoundaryCount.interiorSites D.prepared.center
-  have hsplit := TwoLayerBoundaryCount.boundary_card_add_interior_card D.prepared.center
+  let I := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.prepared.center
+  have hsplit := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_card_add_interior_card D.prepared.center
   have hbound := D.boundaryCount_eq_actual_owners
   change D.boundaryCount=(unitBoundaryCells D.prepared.center).card at hbound
   change (unitBoundaryCells D.prepared.center).card+I.card=D.prepared.m at hsplit
@@ -70,12 +74,12 @@ theorem inner_face_eleven (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11) :
   have hI : I.card=3 := by omega
   obtain ⟨f,hzero,hf⟩ := D.closed_core_carrier hρ (0,0)
     (by simpa [length,sqNorm] using coreRadius_pos.le)
-  have hsub : f.val⊆I := fun v hv => TwoLayerBoundaryCount.mem_interiorSites.mpr (hf v hv)
+  have hsub : f.val⊆I := fun v hv => DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (hf v hv)
   have heq : f.val=I := Finset.eq_of_subset_of_card_le hsub (by rw [hI,f.card])
   refine ⟨f,hf,?_,hull_of_mem_convexHull hzero⟩
   intro v
   rw [heq]
-  exact TwoLayerBoundaryCount.mem_interiorSites.symm
+  exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.symm
 
 def earLabel (start : Fin D.boundaryCount) (k : Fin 3) : Fin D.prepared.m :=
   D.cycle.owner (D.cyclicIndex start k.val)
@@ -87,13 +91,13 @@ def earFrame (start : Fin D.boundaryCount) (p : Point) : Point :=
 theorem earFrame_sqDist (start : Fin D.boundaryCount) (p q : Point) :
     sqDist (D.earFrame start p) (D.earFrame start q)=sqDist p q := by
   unfold earFrame
-  rw [BoundaryPhase.sqDist_rotatePoint,(D.cyclicMap start).frame_sqDist]
+  rw [DiskCovering.Geometry.Radial.BoundaryPhase.sqDist_rotatePoint,(D.cyclicMap start).frame_sqDist]
 
 theorem earFrame_anchor (start : Fin D.boundaryCount) (k : ℕ) :
     D.earFrame start (boundaryPoint (D.cycle.turns (D.cyclicIndex start k).castSucc))=
       boundaryPoint (D.cyclicTurn start k-D.cyclicTurn start 3/2) := by
   unfold earFrame
-  rw [D.cyclic_anchor,BoundaryPhase.rotate_to_origin]
+  rw [D.cyclic_anchor,DiskCovering.Geometry.Radial.BoundaryPhase.rotate_to_origin]
 
 private theorem ear_turn_bounds (hρ : ρ<radiusMajorant)
     (start : Fin D.boundaryCount) :
@@ -177,7 +181,7 @@ theorem ear_avoids_origin (hρ : ρ<radiusMajorant) (start : Fin D.boundaryCount
   let A := Real.cos α*Real.cos β-Real.sin α*Real.sin β
   let B := -Real.cos α*Real.sin β-Real.sin α*Real.cos β
   have hform (p : Point) : (D.earFrame start p).1=A*p.1+B*p.2 := by
-    dsimp [earFrame,cyclicMap,CyclicMap.frame,rotatePoint,α,β,A,B]
+    dsimp [earFrame,cyclicMap,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.frame,rotatePoint,α,β,A,B]
     ring
   intro hp
   have hpos := linear_positive_triangle A B hp
@@ -200,7 +204,7 @@ theorem ear_pair_not_switch (hB : D.boundaryCount=11)
     have h0 := congrArg Fin.val (D.cycle.owner_injective h.1)
     have h1 := congrArg Fin.val (D.cycle.owner_injective h.2)
     change _=_ at h0 h1
-    simp only [cyclicIndex,BoundaryCycle.next] at h0 h1
+    simp only [cyclicIndex,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next] at h0 h1
     simp only [hB] at h0 h1 hs hk
     omega
 
@@ -247,10 +251,10 @@ theorem ear_of_span_two (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
   obtain ⟨core,hcore,hfull,hzero⟩ := D.inner_face_eleven hρ hB
   have houter (k : Fin 3) : D.earLabel start k∈D.prepared.toPreparedCover.boundaryOwners :=
     D.cycle.owner_boundary _
-  have hempty := OriginCoreBarrier.empty_outer_triangle D.prepared.toPreparedCover core
+  have hempty := DiskCovering.N14.Lower.Geometry.OriginCoreBarrier.empty_outer_triangle D.prepared.toPreparedCover core
     hcore (fun v hv => (hfull v).mp hv) hzero (houter 0) (houter 2) (houter 1)
     hchord h01 h21 (D.ear_avoids_origin hρ start)
-  obtain ⟨f,hf⟩ := EmptyTriangleSupport.actual_empty_triangle_of_no_boundary_pair
+  obtain ⟨f,hf⟩ := DiskCovering.N14.Lower.Geometry.EmptyTriangleSupport.actual_empty_triangle_of_no_boundary_pair
     D.prepared.toPreparedCover hchord h01 h21 hboundary hempty
   exact ⟨f,by simpa only [Finset.insert_comm,Finset.pair_comm] using hf⟩
 
@@ -278,4 +282,4 @@ theorem ear_of_next_next (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

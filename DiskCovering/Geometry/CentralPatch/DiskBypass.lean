@@ -15,7 +15,8 @@ uses a segment on the safe side.  No Jordan curve or generic-position path
 perturbation is needed for the cut-branch replacement argument.
 -/
 
-namespace DiskCovering.DiskBypass
+namespace DiskCovering.Geometry.CentralPatch.DiskBypass
+open DiskCovering.Geometry.Basic (Rotation blend blend_sqNorm length length_nonneg length_sq sqNorm vsub)
 
 noncomputable section
 
@@ -145,15 +146,15 @@ theorem to_origin {R r : ℝ} {c x : Point}
     (hr : 0≤r) (hc : r<length c) (hx : x∈region R r c) :
     JoinedIn (region R r c) x (0,0) := by
   have hc0 : 0<sqNorm c := by nlinarith [length_sq c]
-  let q := Rotation.align c hc0
-  have haxis : q.apply c=(length c,0) := Rotation.align_axis c hc0
+  let q := Basic.Rotation.align c hc0
+  have haxis : q.apply c=(length c,0) := Basic.Rotation.align_axis c hc0
   have hmem : q.apply x∈region R r (length c,0) := by
     constructor
     · simpa [q.sqNorm_apply] using hx.1
     · rw [← haxis,q.sqDist_apply]
       exact hx.2
   have hj := axis_to_origin hr hc hmem
-  have hm := hj.map (f := q.inverse.apply) (by fun_prop [Rotation.apply])
+  have hm := hj.map (f := q.inverse.apply) (by fun_prop [Basic.Rotation.apply])
   have hsub : q.inverse.apply '' region R r (length c,0) ⊆ region R r c := by
     rintro z ⟨y,hy,rfl⟩
     constructor
@@ -164,7 +165,7 @@ theorem to_origin {R r : ℝ} {c x : Point}
       exact hy.2
   have hfinal := hm.mono hsub
   rw [q.inverse_apply] at hfinal
-  simpa [Rotation.apply] using hfinal
+  simpa [Basic.Rotation.apply] using hfinal
 
 theorem path_connected {R r : ℝ} {c : Point} (hr : 0≤r) (hc : r<length c) :
     IsPathConnected (region R r c) := by
@@ -180,4 +181,4 @@ theorem path_connected {R r : ℝ} {c : Point} (hr : 0≤r) (hc : r<length c) :
 
 
 end
-end DiskCovering.DiskBypass
+end DiskCovering.Geometry.CentralPatch.DiskBypass

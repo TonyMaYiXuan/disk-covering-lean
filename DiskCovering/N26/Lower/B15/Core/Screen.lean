@@ -5,20 +5,22 @@ public import DiskCovering.Exact.Certificate.FinsetCheck
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Core
-open Classification Classification.ActualCentral Minimality PhysicalFans UnitDiskVoronoi CentralRootBlock
-open TwoLayerBoundaryCount B15Macro
-open FanTopology (Faces)
+namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Minimality Minimality.PhysicalFans DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount Macro.Residual.B15Macro
+open DiskCovering.N26.Lower.Residual.FanTopology (Faces)
 open scoped Classical
 
 def touches (k : Nat) (front : Faces) (a : Pin) (v : Label) : Bool :=
-  decide (v.val<k) && front.any fun t => decide (a.val∈FoldChart.ids t ∧ 15+v.val∈FoldChart.ids t)
+  decide (v.val<k) && front.any fun t => decide (a.val∈Minimality.FoldChart.ids t ∧ 15+v.val∈Minimality.FoldChart.ids t)
 
 def nearby (k : Nat) (front : Faces) (f : Face) : Finset Pin :=
   Finset.univ.filter fun a => (triple f).checkAny (touches k front a)
 
 def fitsWindow (points : Finset Pin) : Bool := (List.finRange 15).any fun start =>
-  points.checkAll fun a => decide ((Angles.relative start a).val<6)
+  points.checkAll fun a => decide ((Macro.Residual.B15Macro.Angles.relative start a).val<6)
 
 def admissible (k : Nat) (front : Faces) (code : Nat) : Bool :=
   (List.finRange 165).all fun f => !code.testBit f.val || fitsWindow (nearby k front f)
@@ -35,16 +37,16 @@ theorem touch_actual {a : Pin} {v : Label} (h : touches A.rim.size (rows D A hb 
   obtain ⟨ao,vo⟩ := of_decide_eq_true used
   let p := place D A hb
   obtain ⟨face,members,dir⟩ := row_sound D A hb full cap ht
-  have same : (FoldChart.ids t).image p=face.val := by rw [members]; simp [FoldChart.ids,p]
+  have same : (Minimality.FoldChart.ids t).image p=face.val := by rw [members]; simp [Minimality.FoldChart.ids,p]
   have owner : p a.val=D.boundary.owner (OwnerWindow.arcMap D hb a) := place_owner D A hb a
   have size : v.val<A.rim.size := of_decide_eq_true small
-  have shell : p (15+v.val)=label D A hb v := (CoreCode.site_shallow D A hb (by omega)).symm
+  have shell : p (15+v.val)=label D A hb v := (Minimality.CoreCode.site_shallow D A hb (by omega)).symm
   have distinct : p a.val≠p (15+v.val) := fun eq => by
     have bad := place_injective D A hb (j:=a.val) (k:=15+v.val) (by have := a.isLt; omega) (by omega) eq
     have n := a.isLt
     omega
   rw [←owner,←shell]
-  exact VoronoiFourStar.face_edge D.normalizedCover face distinct
+  exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover face distinct
     (same ▸ Finset.mem_image_of_mem p ao) (same ▸ Finset.mem_image_of_mem p vo)
 
 set_option maxRecDepth 4096 in
@@ -70,4 +72,4 @@ theorem actual_screen : admissible A.rim.size (rows D A hb full) (faceCode (orig
   · left; simp [present]
 
 end
-end DiskCovering.N26.Residual.B15Core
+end DiskCovering.N26.Lower.B15.Core.Residual.B15Core

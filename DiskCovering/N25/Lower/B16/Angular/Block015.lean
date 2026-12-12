@@ -5,17 +5,17 @@ public import DiskCovering.N25.Lower.B16.LensEnvelope.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Angular.Block015
+namespace DiskCovering.N25.Lower.B16.Angular.Block015
 
 theorem actual_check : (fun q : ℚ => decide (q<1)) ((123269182031007/125000000000000) : ℚ) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 open scoped BigOperators
 
 /-- The certificate is valid whenever these original ears and this actual support
 mask occur, independently of all other interior or peripheral faces. -/
-theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n}
+theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n}
     (P : CatalogPlacement C hB frame) (domain : P.Profile [6] (some 2)) : False := by
   classical
   have ear6 : P.Ear 6 := domain.1 6 (by decide)
@@ -49,11 +49,11 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.cou
     exact P.dual_price 34 2 marked true rfl
   rw [sameArc] at q11
   have q12 : (P.X 6+P.Y 6+(P.X 7+P.Y 7))+((1 : ℚ) : ℝ)/2*(P.arc 5+P.arc 0)+((3 : ℚ) : ℝ)/2*(P.Y 5+P.X 0) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 6 ear6 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 6 ear6 true false
   have q13 : (P.X 6+P.Y 6+(P.X 7+P.Y 7))+((1 : ℚ) : ℝ)/2*(P.arc 5+P.arc 0)+((4 : ℚ) : ℝ)/2*(P.Y 5+P.X 0) ≤ (((511531/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 2 6 ear6 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 2 6 ear6 true false
   have q14 : (P.X 6+P.Y 6+(P.X 7+P.Y 7))+(((5/2) : ℚ) : ℝ)/2*(P.arc 6+P.arc 7)+((1 : ℚ) : ℝ)/2*(P.X 6+P.Y 7) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 6 ear6 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 6 ear6 false true
   have box16 : P.arc 0 ≤ (192169/2500000) := by linarith only [(P.arc_box 0).2]
   have box20 : P.arc 5 ≤ (192169/2500000) := by linarith only [(P.arc_box 5).2]
   have total := (add_le_add (add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left q0 (by norm_num : (0 : ℝ) ≤ (21/50)))
@@ -81,4 +81,4 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.cou
   have ub : (1 : ℝ)≤(123269182031007/125000000000000) := by linarith only [total,hw]
   exact (not_lt_of_ge ub) strict
 
-end DiskCovering.N25.B16.Angular.Block015
+end DiskCovering.N25.Lower.B16.Angular.Block015

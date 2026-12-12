@@ -10,19 +10,19 @@ public import DiskCovering.N14.Lower.Classification.TenModels
 /-! Complete physical identification of the B10 semantic fan table.
 Every site and every actual face occurs exactly once; the one selected
 orientation acts on the original cover, its anchors and all witnesses. -/
-namespace DiskCovering.N14.Classification.B10Identification
-open UnitDiskVoronoi SmallCore B10Faces B10Fans ModelTransport ModelInput
+namespace DiskCovering.N14.Lower.Classification.B10Identification
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore DiskCovering.N14.Lower.Classification.B10Faces DiskCovering.N14.Lower.Classification.B10Fans DiskCovering.N14.Lower.Classification.ModelTransport DiskCovering.N14.Lower.Classification.ModelInput
 noncomputable section
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 variable (K : QuadrilateralCore D) (hρ : ρ < radiusMajorant) (hB : D.boundaryCount=10)
 
 def siteMap (k : ℕ) : Fin D.prepared.m :=
-  if hk : k < 10 then D.cycle.owner (B10Fans.ownerIndex K (B10Fans.reversed K hρ) k)
+  if hk : k < 10 then D.cycle.owner (DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K (DiskCovering.N14.Lower.Classification.B10Fans.reversed K hρ) k)
   else if hk' : k < 14 then K.label ⟨k-10,by omega⟩ else K.label 0
 
 theorem siteMap_outer (i : Fin 10) : siteMap K hρ i.val=
-    D.cycle.owner (B10Fans.ownerIndex K (B10Fans.reversed K hρ) i.val) := by
+    D.cycle.owner (DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K (DiskCovering.N14.Lower.Classification.B10Fans.reversed K hρ) i.val) := by
   simp only [siteMap,dite_eq_left i.isLt]
 
 theorem siteMap_inner (j : Fin 4) : siteMap K hρ (10+j.val)=K.label j := by
@@ -32,11 +32,11 @@ theorem siteMap_inner (j : Fin 4) : siteMap K hρ (10+j.val)=K.label j := by
 
 include hB in
 theorem ownerIndex_injective (rev : Bool) (i j : ℕ) (hi : i < 10) (hj : j < 10)
-    (he : B10Fans.ownerIndex K rev i=B10Fans.ownerIndex K rev j) : i=j := by
-  have hs := (B10Fans.start K).isLt
+    (he : DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K rev i=DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K rev j) : i=j := by
+  have hs := (DiskCovering.N14.Lower.Classification.B10Fans.start K).isLt
   have hv := congrArg Fin.val he
   simp only [hB] at hs
-  cases rev <;> simp only [B10Fans.ownerIndex,hB,
+  cases rev <;> simp only [DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex,hB,
     Bool.false_eq_true,ite_false,ite_true] at hv <;> omega
 
 include hB in
@@ -96,30 +96,30 @@ theorem site_outer_exact (i : Fin 14) :
 
 include hB in
 theorem siteMap_outer_mod (i : ℕ) (hi : i ≤ 10) :
-    siteMap K hρ (i%10)=D.cycle.owner (B10Fans.ownerIndex K (B10Fans.reversed K hρ) i) := by
+    siteMap K hρ (i%10)=D.cycle.owner (DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K (DiskCovering.N14.Lower.Classification.B10Fans.reversed K hρ) i) := by
   have hm : i%10 < 10 := Nat.mod_lt _ (by decide)
   rw [siteMap,dite_eq_left hm]
   by_cases hlt : i < 10
   · rw [Nat.mod_eq_of_lt hlt]
   · have he : i=10 := by omega
     subst i
-    rw [Nat.mod_self,B10Fans.ownerIndex_zero,B10Fans.ownerIndex_period K hB]
+    rw [Nat.mod_self,DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex_zero,DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex_period K hB]
 
 theorem guard_at_stop (j : Fin 4) :
-    B10Fans.ownerIndex K (B10Fans.reversed K hρ) ((B10Fans.data K hρ hB).stop j)=
+    DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K (DiskCovering.N14.Lower.Classification.B10Fans.reversed K hρ) ((DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).stop j)=
       (K.edge j).guard := by
   fin_cases j
-  · exact B10Fans.index_position K hB _ 0
-  · exact B10Fans.index_position K hB _ 1
-  · exact B10Fans.index_position K hB _ 2
-  · exact B10Fans.ownerIndex_period K hB _
+  · exact DiskCovering.N14.Lower.Classification.B10Fans.index_position K hB _ 0
+  · exact DiskCovering.N14.Lower.Classification.B10Fans.index_position K hB _ 1
+  · exact DiskCovering.N14.Lower.Classification.B10Fans.index_position K hB _ 2
+  · exact DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex_period K hB _
 
-theorem bbi_face (j : Fin 4) (s : ℕ) (hs : s < (B10Fans.data K hρ hB).count j) :
+theorem bbi_face (j : Fin 4) (s : ℕ) (hs : s < (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).count j) :
     ∃ f : D.prepared.toPreparedCover.Face,
-      f.val=({((B10Fans.data K hρ hB).start j+s)%10,
-        ((B10Fans.data K hρ hB).start j+s+1)%10,10+j.val} : Finset ℕ).image (siteMap K hρ) := by
-  let T := B10Fans.data K hρ hB
-  let rev := B10Fans.reversed K hρ
+      f.val=({((DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).start j+s)%10,
+        ((DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).start j+s+1)%10,10+j.val} : Finset ℕ).image (siteMap K hρ) := by
+  let T := DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB
+  let rev := DiskCovering.N14.Lower.Classification.B10Fans.reversed K hρ
   let k := T.start j+s
   change s < T.count j at hs
   have hb := T.bounds j
@@ -128,46 +128,46 @@ theorem bbi_face (j : Fin 4) (s : ℕ) (hs : s < (B10Fans.data K hρ hB).count j
     omega
   have hk10 : k < 10 := hk.2.trans_le hb.2
   have hw := T.block_constant j k hk
-  change D.outerInner hρ (B10Fans.edgeIndex K rev k)=K.label j at hw
-  refine ⟨D.outerFace hρ (B10Fans.edgeIndex K rev k),?_⟩
-  change (D.outerFace hρ (B10Fans.edgeIndex K rev k)).val=
+  change D.outerInner hρ (DiskCovering.N14.Lower.Classification.B10Fans.edgeIndex K rev k)=K.label j at hw
+  refine ⟨D.outerFace hρ (DiskCovering.N14.Lower.Classification.B10Fans.edgeIndex K rev k),?_⟩
+  change (D.outerFace hρ (DiskCovering.N14.Lower.Classification.B10Fans.edgeIndex K rev k)).val=
     ({k%10,(k+1)%10,10+j.val} : Finset ℕ).image (siteMap K hρ)
   rw [D.outerFace_val,hw]
   simp only [Finset.image_insert,Finset.image_singleton,
     siteMap_outer_mod K hρ hB k hk10.le,
     siteMap_outer_mod K hρ hB (k+1) (by omega),siteMap_inner]
-  change {D.cycle.owner (B10Fans.edgeIndex K rev k),
-    D.cycle.owner (D.cycle.next (B10Fans.edgeIndex K rev k)),K.label j}=
-    {D.cycle.owner (B10Fans.ownerIndex K rev k),
-    D.cycle.owner (B10Fans.ownerIndex K rev (k+1)),K.label j}
+  change {D.cycle.owner (DiskCovering.N14.Lower.Classification.B10Fans.edgeIndex K rev k),
+    D.cycle.owner (D.cycle.next (DiskCovering.N14.Lower.Classification.B10Fans.edgeIndex K rev k)),K.label j}=
+    {D.cycle.owner (DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K rev k),
+    D.cycle.owner (DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K rev (k+1)),K.label j}
   cases hr : rev
-  · simp only [B10Fans.edgeIndex,Bool.false_eq_true,ite_false]
-    rw [B10Fans.ownerIndex_succ K hB false k hk10]
+  · simp only [DiskCovering.N14.Lower.Classification.B10Fans.edgeIndex,Bool.false_eq_true,ite_false]
+    rw [DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex_succ K hB false k hk10]
     rfl
-  · simp only [B10Fans.edgeIndex,ite_true]
-    have he : D.cycle.next (B10Fans.ownerIndex K true (k+1))=B10Fans.ownerIndex K true k := by
-      simp only [B10Fans.ownerIndex_succ K hB true k hk10,ite_true,D.next_previous]
+  · simp only [DiskCovering.N14.Lower.Classification.B10Fans.edgeIndex,ite_true]
+    have he : D.cycle.next (DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K true (k+1))=DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex K true k := by
+      simp only [DiskCovering.N14.Lower.Classification.B10Fans.ownerIndex_succ K hB true k hk10,ite_true,D.next_previous]
     rw [he]
     exact Finset.insert_comm _ _ _
 
 theorem bii_face (j : Fin 4) :
     ∃ f : D.prepared.toPreparedCover.Face,
-      f.val=({(B10Fans.data K hρ hB).stop j%10,10+j.val,10+(j.val+1)%4} : Finset ℕ).image
+      f.val=({(DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).stop j%10,10+j.val,10+(j.val+1)%4} : Finset ℕ).image
         (siteMap K hρ) := by
   refine ⟨guardFace K j,?_⟩
   rw [guardFace_val]
   simp only [Finset.image_insert,Finset.image_singleton,
-    siteMap_outer_mod K hρ hB _ ((B10Fans.data K hρ hB).bounds j).2,
+    siteMap_outer_mod K hρ hB _ ((DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).bounds j).2,
     guard_at_stop K hρ hB,siteMap_inner K hρ j]
-  have hn : siteMap K hρ (10+(j.val+1)%4)=K.label (B10Faces.next j) :=
-    siteMap_inner K hρ (B10Faces.next j)
+  have hn : siteMap K hρ (10+(j.val+1)%4)=K.label (DiskCovering.N14.Lower.Classification.B10Faces.next j) :=
+    siteMap_inner K hρ (DiskCovering.N14.Lower.Classification.B10Faces.next j)
   rw [hn]
   ext v
   simp only [Finset.mem_insert,Finset.mem_singleton]
   tauto
 
 variable (M : Model 10 16)
-variable (hcheck : FanSchema.check M (B10Fans.data K hρ hB).lengths=true)
+variable (hcheck : DiskCovering.N14.Lower.Classification.FanSchema.check M (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).lengths=true)
 
 def faceImage (i : Fin 16) : Finset (Fin D.prepared.m) :=
   (M.face i).toFinset.image (siteMap K hρ)
@@ -175,7 +175,7 @@ def faceImage (i : Fin 16) : Finset (Fin D.prepared.m) :=
 include hB hcheck in
 theorem face_exists (i : Fin 16) :
     ∃ f : D.prepared.toPreparedCover.Face,f.val=faceImage K hρ M i := by
-  have hs := (FanSchema.sound hcheck).2.2.1 i
+  have hs := (DiskCovering.N14.Lower.Classification.FanSchema.sound hcheck).2.2.1 i
   rcases hs with hs|hs|hs|hs
   · refine ⟨innerFace K 0,?_⟩
     rw [innerFace_zero,faceImage,hs]
@@ -190,18 +190,18 @@ theorem face_exists (i : Fin 16) :
       show siteMap K hρ 12=K.label 2 from siteMap_inner K hρ 2,
       show siteMap K hρ 13=K.label 3 from siteMap_inner K hρ 3]
   · obtain ⟨j,s,hs,hrow⟩ := hs
-    have hlen : labelAt (B10Fans.data K hρ hB).lengths j.val=(B10Fans.data K hρ hB).count j :=
-      (B10Fans.data K hρ hB).lengths_at j
-    have hprefix : FanSchema.blockPrefix (B10Fans.data K hρ hB).lengths j.val=
-        (B10Fans.data K hρ hB).start j := (B10Fans.data K hρ hB).prefix_start j
+    have hlen : labelAt (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).lengths j.val=(DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).count j :=
+      (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).lengths_at j
+    have hprefix : DiskCovering.N14.Lower.Classification.FanSchema.blockPrefix (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).lengths j.val=
+        (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).start j := (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).prefix_start j
     rw [hlen] at hs
     obtain ⟨f,hf⟩ := bbi_face K hρ hB j s.val hs
     refine ⟨f,?_⟩
     rw [faceImage,hrow,hprefix]
     exact hf
   · obtain ⟨j,hrow⟩ := hs
-    have hprefix : FanSchema.blockPrefix (B10Fans.data K hρ hB).lengths (j.val+1)=
-        (B10Fans.data K hρ hB).stop j := (B10Fans.data K hρ hB).prefix_stop j
+    have hprefix : DiskCovering.N14.Lower.Classification.FanSchema.blockPrefix (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).lengths (j.val+1)=
+        (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).stop j := (DiskCovering.N14.Lower.Classification.B10Fans.data K hρ hB).prefix_stop j
     obtain ⟨f,hf⟩ := bii_face K hρ hB j
     refine ⟨f,?_⟩
     rw [faceImage,hrow,hprefix]
@@ -217,7 +217,7 @@ theorem actualFace_val (i : Fin 16) :
 include hcheck in
 theorem label_lt (i : Fin 16) {v : ℕ} (hv : v∈M.face i) : v < 14 :=
   of_decide_eq_true (List.all_eq_true.mp
-    ((FanSchema.sound hcheck).1.2.2.2 i).2.2 v hv)
+    ((DiskCovering.N14.Lower.Classification.FanSchema.sound hcheck).1.2.2.2 i).2.2 v hv)
 
 include hB hcheck in
 theorem mem_faceImage (i : Fin 16) {v : ℕ} (hv : v < 14) :
@@ -234,7 +234,7 @@ theorem mem_faceImage (i : Fin 16) {v : ℕ} (hv : v < 14) :
 
 theorem actualFace_injective : Function.Injective (actualFace K hρ hB M hcheck) := by
   intro i j hij
-  apply (FanSchema.sound hcheck).2.2.2 i j
+  apply (DiskCovering.N14.Lower.Classification.FanSchema.sound hcheck).2.2.2 i j
   have he := congrArg Subtype.val hij
   rw [actualFace_val,actualFace_val] at he
   ext v
@@ -273,13 +273,13 @@ def faceEquiv : Fin 16≃D.prepared.toPreparedCover.Face := Equiv.ofBijective
   ⟨actualFace_injective K hρ hB M hcheck,actualFace_surjective K hρ hB M hcheck⟩
 
 def identification : OrientedModelIdentification D M where
-  valid := (FanSchema.sound hcheck).1
+  valid := (DiskCovering.N14.Lower.Classification.FanSchema.sound hcheck).1
   size := Or.inl rfl
   boundary_eq := hB
   site := siteEquiv K hρ hB
   face := faceEquiv K hρ hB M hcheck
-  start := B10Fans.start K
-  reversed := B10Fans.reversed K hρ
+  start := DiskCovering.N14.Lower.Classification.B10Fans.start K
+  reversed := DiskCovering.N14.Lower.Classification.B10Fans.reversed K hρ
   owner i := siteMap_outer K hρ i
   incidence i v := by
     change v.val∈M.face i ↔ siteMap K hρ v.val∈(actualFace K hρ hB M hcheck i).val
@@ -291,10 +291,10 @@ def realization : FullModelRealization D M :=
   (identification K hρ hB M hcheck).realization hρ
 
 end
-end DiskCovering.N14.Classification.B10Identification
+end DiskCovering.N14.Lower.Classification.B10Identification
 
-namespace DiskCovering.N14.Classification
-open ModelInput
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.N14.Lower.Classification.ModelInput
 noncomputable section
 
 /-- Every actual ten-owner competitor supplies one of the original five
@@ -314,4 +314,4 @@ theorem classified_ten {ρ : ℝ} (D : ActualBoundaryData ρ)
   exact TenModels.of_fan_row row hrow (R.transport row.transport htransport)
 
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

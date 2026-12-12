@@ -4,6 +4,10 @@ public import DiskCovering.N14.Root.Isolation
 import Mathlib.Tactic.NormNum
 
 namespace DiskCovering.N14
+open Root (radius)
+
+/-- Positivity of the optimal covering radius. -/
+public theorem radius_pos : 0 < radius := Root.radius_pos
 
 /-- Closed bounds for the optimal radius with the exact atlas endpoints. -/
 public theorem radius_bounds :

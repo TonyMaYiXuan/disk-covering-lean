@@ -9,7 +9,8 @@ positive/full required centers in original arm order and repeat the first
 required center only to complete the existing triple representation. The
 original source-map checker still proves that this one common face witness
 realizes all required arms. No face or center is selected afresh per rod. -/
-namespace DiskCovering.N27.Residual.CompactSourceMapImages
+namespace DiskCovering.N27.Lower.Residual.CompactSourceMapImages
+open DiskCovering.Geometry.Basic (length)
 
 def label (n : Nat) : Fin 27 := ⟨n%27,Nat.mod_lt _ (by decide)⟩
 
@@ -36,4 +37,4 @@ def requiredPairs (d : Data) (center : Fin 27 → Fin 27) : List (Fin 27 × Fin 
     | _ => vertices.flatMap (fun a => vertices.filterMap
         (fun b => if a < b then some (a,b) else none))).map toLex).toFinset.sort (· ≤ ·)).map ofLex
 
-end DiskCovering.N27.Residual.CompactSourceMapImages
+end DiskCovering.N27.Lower.Residual.CompactSourceMapImages

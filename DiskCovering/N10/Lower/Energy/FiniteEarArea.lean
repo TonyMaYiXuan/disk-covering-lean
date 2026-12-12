@@ -18,11 +18,12 @@ extraction is implemented in N10/ActualEarGeometry and consumed by its lower
 bound; this common module retains only the parameterized finite-area theorem.
 -/
 
-namespace DiskCovering.FiniteEarArea
+namespace DiskCovering.N10.Lower.Energy.FiniteEarArea
+open DiskCovering.Geometry.Basic (cross dot length sqNorm vadd vsmul vsub)
 
 open scoped BigOperators
-open WheelTriangleGeometry EarAreaGeometry
-open FiniteWheelArea
+open DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.N10.Lower.Geometry.EarAreaGeometry
+open DiskCovering.Geometry.Wheel.FiniteWheelArea
 noncomputable section
 
 structure EarData (q : ℕ) where
@@ -41,7 +42,7 @@ structure EarData (q : ℕ) where
 namespace EarData
 
 def polygon {q : ℕ} (D : EarData q) (hq : 0 < q) (i : Fin q) : ℝ :=
-  PentagonArea.signedArea (D.right i) (D.ring i) (D.inner i)
+  DiskCovering.Geometry.Basic.PentagonArea.signedArea (D.right i) (D.ring i) (D.inner i)
     (D.ring (nextIndex hq i)) (D.left (nextIndex hq i))
 
 def innerArea {q : ℕ} (D : EarData q) (hq : 0 < q) : ℝ :=
@@ -53,10 +54,10 @@ def sharedArea {q : ℕ} (D : EarData q) (hq : 0 < q) : ℝ :=
 def polygonArea {q : ℕ} (D : EarData q) (hq : 0 < q) : ℝ := ∑ i, |D.polygon hq i|
 
 def curvedArea {q : ℕ} (D : EarData q) : ℝ :=
-  ∑ i, WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i)
+  ∑ i, DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i)
 
 def gapArea {q : ℕ} (D : EarData q) : ℝ :=
-  ∑ i, WheelArcCalculus.segment (D.gapHalfArc i)
+  ∑ i, DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (D.gapHalfArc i)
 
 def totalArea {q : ℕ} (D : EarData q) (hq : 0 < q) : ℝ :=
   D.innerArea hq + D.sharedArea hq + D.polygonArea hq + D.gapArea + D.curvedArea
@@ -65,8 +66,8 @@ def signedTotalArea {q : ℕ} (D : EarData q) (hq : 0 < q) : ℝ :=
   ∑ i, (-signedTriangleArea D.central (D.inner i) (D.inner (nextIndex hq i)) +
     signedTriangleArea (D.ring (nextIndex hq i)) (D.inner i) (D.inner (nextIndex hq i)) +
     D.polygon hq i +
-    WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i) +
-    WheelArcCalculus.segment (D.gapHalfArc i))
+    DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i) +
+    DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (D.gapHalfArc i))
 
 def earIndicator {q : ℕ} (D : EarData q) (i : Fin q) : ℝ :=
   if i ∈ D.ears then 1 else 0
@@ -142,8 +143,8 @@ theorem signedTotalArea_le_totalArea {q : ℕ} (D : EarData q) (hq : 0 < q) :
     _ ≤ ∑ i, (triangleArea D.central (D.inner i) (D.inner (nextIndex hq i)) +
         triangleArea (D.ring (nextIndex hq i)) (D.inner i) (D.inner (nextIndex hq i)) +
         |D.polygon hq i| +
-        WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i) +
-        WheelArcCalculus.segment (D.gapHalfArc i)) := by
+        DiskCovering.Geometry.Wheel.WheelTriangleGeometry.arcContribution (D.arcMid i) (D.halfArc i) (D.ring i) +
+        DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (D.gapHalfArc i)) := by
       apply Finset.sum_le_sum
       intro i _
       have hi := neg_signedTriangleArea_le D.central (D.inner i) (D.inner (nextIndex hq i))
@@ -216,7 +217,7 @@ theorem inner_pair_area_le {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
 theorem polygon_term_le {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (G : EarGeometry D hq r e) (i : Fin q) :
     |D.polygon hq i| ≤ r ^ 2 +
-      (PentagonArea.areaBound - 1) * r ^ 2 * D.earIndicator i := by
+      (DiskCovering.Geometry.Basic.PentagonArea.areaBound - 1) * r ^ 2 * D.earIndicator i := by
   classical
   have hpc : sqDist (D.inner i) (D.ring i) ≤ r ^ 2 := by
     rw [← G.shared_left i]
@@ -228,15 +229,15 @@ theorem polygon_term_le {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
   · have hlong : sqDist (D.left (nextIndex hq i)) (D.right i) ≤ 4 * r ^ 2 := by
       rw [G.gap_right i, G.gap_left i]
       exact arc_chord_sq_le (G.gapMid_unit i) hr0 hr1 (G.gapHalfArc_mem i)
-    have h := PentagonArea.absoluteArea_le_of_edge_bounds
+    have h := DiskCovering.Geometry.Basic.PentagonArea.absoluteArea_le_of_edge_bounds
       (D.right i) (D.ring i) (D.inner i) (D.ring (nextIndex hq i))
       (D.left (nextIndex hq i)) r (G.right_ring i)
       (by rw [sqDist_reverse]; exact hpc) hpd
       (by rw [sqDist_reverse]; exact G.left_ring (nextIndex hq i)) hlong
-    change |D.polygon hq i| ≤ PentagonArea.areaBound * r ^ 2 at h
+    change |D.polygon hq i| ≤ DiskCovering.Geometry.Basic.PentagonArea.areaBound * r ^ 2 at h
     simpa only [EarData.earIndicator, ite_eq_left hi] using
-      h.trans_eq (by ring : PentagonArea.areaBound * r ^ 2 =
-        r ^ 2 + (PentagonArea.areaBound - 1) * r ^ 2 * 1)
+      h.trans_eq (by ring : DiskCovering.Geometry.Basic.PentagonArea.areaBound * r ^ 2 =
+        r ^ 2 + (DiskCovering.Geometry.Basic.PentagonArea.areaBound - 1) * r ^ 2 * 1)
   · have hzero := G.gap_zero i hi
     have hsame : D.left (nextIndex hq i) = D.right i := by
       rw [G.gap_right i, G.gap_left i, hzero]
@@ -245,19 +246,19 @@ theorem polygon_term_le {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
       rw [← hsame]
       exact G.left_ring (nextIndex hq i)
     have h := zero_gap_polygon_le hpc (G.right_ring i) hpd hRd
-    change |PentagonArea.signedArea (D.right i) (D.ring i) (D.inner i)
+    change |DiskCovering.Geometry.Basic.PentagonArea.signedArea (D.right i) (D.ring i) (D.inner i)
       (D.ring (nextIndex hq i)) (D.right i)| ≤ r ^ 2 at h
     simpa only [EarData.polygon, hsame, EarData.earIndicator, ite_eq_right hi,
       mul_zero, add_zero] using h
 
 theorem polygonArea_le {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (G : EarGeometry D hq r e) :
-    D.polygonArea hq ≤ (e : ℝ) * PentagonArea.areaBound * r ^ 2 +
+    D.polygonArea hq ≤ (e : ℝ) * DiskCovering.Geometry.Basic.PentagonArea.areaBound * r ^ 2 +
       ((q : ℝ) - (e : ℝ)) * r ^ 2 := by
   calc
-    _ ≤ ∑ i, (r ^ 2 + (PentagonArea.areaBound - 1) * r ^ 2 * D.earIndicator i) :=
+    _ ≤ ∑ i, (r ^ 2 + (DiskCovering.Geometry.Basic.PentagonArea.areaBound - 1) * r ^ 2 * D.earIndicator i) :=
       Finset.sum_le_sum (fun i _ => polygon_term_le hr0 hr1 G i)
-    _ = (q : ℝ) * r ^ 2 + (PentagonArea.areaBound - 1) * r ^ 2 * (e : ℝ) := by
+    _ = (q : ℝ) * r ^ 2 + (DiskCovering.Geometry.Basic.PentagonArea.areaBound - 1) * r ^ 2 * (e : ℝ) := by
       rw [Finset.sum_add_distrib, ← Finset.mul_sum, EarData.sum_earIndicator, G.ear_count]
       simp
     _ = _ := by ring
@@ -284,25 +285,25 @@ theorem own_arc_budget {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
 
 theorem gapArea_le {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
     (G : EarGeometry D hq r e) :
-    D.gapArea ≤ (e : ℝ) * WheelArcCalculus.segment (Real.arcsin r) := by
+    D.gapArea ≤ (e : ℝ) * DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (Real.arcsin r) := by
   classical
-  have hmono : Monotone WheelArcCalculus.segment := by
+  have hmono : Monotone DiskCovering.Geometry.Wheel.WheelArcCalculus.segment := by
     simpa only [zero_mul, sub_zero] using
-      WheelArcCalculus.pricedSegment_monotone (mu := 0) (by norm_num)
+      DiskCovering.Geometry.Wheel.WheelArcCalculus.pricedSegment_monotone (mu := 0) (by norm_num)
   calc
-    _ ≤ ∑ i, WheelArcCalculus.segment (Real.arcsin r) * D.earIndicator i := by
+    _ ≤ ∑ i, DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (Real.arcsin r) * D.earIndicator i := by
       apply Finset.sum_le_sum
       intro i _
       by_cases hi : i ∈ D.ears
       · simpa [EarData.earIndicator, hi] using hmono (G.gapHalfArc_mem i).2
-      · simp [EarData.earIndicator, hi, G.gap_zero i hi, WheelArcCalculus.segment]
-    _ = (e : ℝ) * WheelArcCalculus.segment (Real.arcsin r) := by
+      · simp [EarData.earIndicator, hi, G.gap_zero i hi, DiskCovering.Geometry.Wheel.WheelArcCalculus.segment]
+    _ = (e : ℝ) * DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (Real.arcsin r) := by
       rw [← Finset.mul_sum, EarData.sum_earIndicator, G.ear_count]
       ring
 
 theorem curvedArea_le_sum {q e : ℕ} {D : EarData q} {hq : 0 < q} {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (G : EarGeometry D hq r e) :
-    D.curvedArea ≤ ∑ i, DirectArcArea.arcArea r (D.halfArc i) := by
+    D.curvedArea ≤ ∑ i, DiskCovering.Geometry.Wheel.DirectArcArea.arcArea r (D.halfArc i) := by
   apply Finset.sum_le_sum
   intro i _
   exact arcContribution_le_arcArea (G.arcMid_unit i)
@@ -316,8 +317,8 @@ theorem totalArea_le_with_arc_bound {q e : ℕ} {D : EarData q} {hq : 0 < q} {r 
     (hq2 : 4 ≤ q) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (G : EarGeometry D hq r e)
     (hcurve : D.curvedArea ≤ B) :
     D.totalArea hq ≤ (q : ℝ) * r ^ 2 * Real.sin (2 * Real.pi / (q : ℝ)) +
-      (e : ℝ) * PentagonArea.areaBound * r ^ 2 + ((q : ℝ) - (e : ℝ)) * r ^ 2 +
-      (e : ℝ) * WheelArcCalculus.segment (Real.arcsin r) + B := by
+      (e : ℝ) * DiskCovering.Geometry.Basic.PentagonArea.areaBound * r ^ 2 + ((q : ℝ) - (e : ℝ)) * r ^ 2 +
+      (e : ℝ) * DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (Real.arcsin r) + B := by
   have hi := inner_pair_area_le hq2 hr0 G
   have hp := polygonArea_le hr0 hr1 G
   have hg := gapArea_le G
@@ -329,14 +330,14 @@ boundary-angle budget produce q*G(a), with no mean-angle upper assumption. -/
 theorem totalArea_le_tangent {q e : ℕ} {D : EarData q} {hq : 0 < q} {r a : ℝ}
     (hq2 : 4 ≤ q) (hr0 : 0 ≤ r) (hrhalf : r ≤ 1 / 2) (G : EarGeometry D hq r e)
     (ha : a ∈ Set.Ioo (0 : ℝ) (Real.arcsin r))
-    (hslope : DirectArcArea.arcAreaFirst r a ≤ 0)
+    (hslope : DiskCovering.Geometry.Wheel.DirectArcArea.arcAreaFirst r a ≤ 0)
     (hbase : (q : ℝ) * a ≤ Real.pi - (e : ℝ) * Real.arcsin r) :
     D.totalArea hq ≤ (q : ℝ) * r ^ 2 * Real.sin (2 * Real.pi / (q : ℝ)) +
-      (e : ℝ) * PentagonArea.areaBound * r ^ 2 + ((q : ℝ) - (e : ℝ)) * r ^ 2 +
-      (e : ℝ) * WheelArcCalculus.segment (Real.arcsin r) +
-      (q : ℝ) * DirectArcArea.arcArea r a := by
+      (e : ℝ) * DiskCovering.Geometry.Basic.PentagonArea.areaBound * r ^ 2 + ((q : ℝ) - (e : ℝ)) * r ^ 2 +
+      (e : ℝ) * DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (Real.arcsin r) +
+      (q : ℝ) * DiskCovering.Geometry.Wheel.DirectArcArea.arcArea r a := by
   have hbudget : (q : ℝ) * a ≤ ∑ i, D.halfArc i := hbase.trans (own_arc_budget G)
-  have hsum := DirectArcArea.sum_arcArea_le_of_budget D.halfArc hr0 hrhalf
+  have hsum := DiskCovering.Geometry.Wheel.DirectArcArea.sum_arcArea_le_of_budget D.halfArc hr0 hrhalf
     ha hslope G.halfArc_mem hbudget
   exact totalArea_le_with_arc_bound hq2 hr0 (by linarith) G
     ((curvedArea_le_sum hr0 (by linarith) G).trans hsum)
@@ -345,15 +346,15 @@ theorem totalArea_le_tangent {q e : ℕ} {D : EarData q} {hq : 0 < q} {r a : ℝ
 Its scalar premise is proved from an actual tangent certificate in N10. -/
 theorem totalArea_le_uniform {q e : ℕ} {D : EarData q} {hq : 0 < q} {r B : ℝ}
     (hq2 : 4 ≤ q) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (G : EarGeometry D hq r e)
-    (hglobal : ∀ u ∈ Set.Icc (0 : ℝ) (Real.arcsin r), DirectArcArea.arcArea r u ≤ B) :
+    (hglobal : ∀ u ∈ Set.Icc (0 : ℝ) (Real.arcsin r), DiskCovering.Geometry.Wheel.DirectArcArea.arcArea r u ≤ B) :
     D.totalArea hq ≤ (q : ℝ) * r ^ 2 * Real.sin (2 * Real.pi / (q : ℝ)) +
-      (e : ℝ) * PentagonArea.areaBound * r ^ 2 + ((q : ℝ) - (e : ℝ)) * r ^ 2 +
-      (e : ℝ) * WheelArcCalculus.segment (Real.arcsin r) + (q : ℝ) * B := by
-  have hsum : (∑ i, DirectArcArea.arcArea r (D.halfArc i)) ≤ (q : ℝ) * B := by
+      (e : ℝ) * DiskCovering.Geometry.Basic.PentagonArea.areaBound * r ^ 2 + ((q : ℝ) - (e : ℝ)) * r ^ 2 +
+      (e : ℝ) * DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (Real.arcsin r) + (q : ℝ) * B := by
+  have hsum : (∑ i, DiskCovering.Geometry.Wheel.DirectArcArea.arcArea r (D.halfArc i)) ≤ (q : ℝ) * B := by
     calc
       _ ≤ ∑ _i : Fin q, B := Finset.sum_le_sum (fun i _ => hglobal _ (G.halfArc_mem i))
       _ = _ := by simp
   exact totalArea_le_with_arc_bound hq2 hr0 hr1 G ((curvedArea_le_sum hr0 hr1 G).trans hsum)
 
 end
-end DiskCovering.FiniteEarArea
+end DiskCovering.N10.Lower.Energy.FiniteEarArea

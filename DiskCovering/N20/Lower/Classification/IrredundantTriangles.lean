@@ -16,9 +16,12 @@ The argument does not assume the three surrounding sites already form a
 Voronoi face, and does not require the surrounded point to be adjacent to
 all three surrounding sites. -/
 
-namespace DiskCovering.N20.Classification.IrredundantTriangles
+namespace DiskCovering.N20.Lower.Classification.IrredundantTriangles
+open Geometry.Basic (InTriangle PerturbationCurve PreparedCover blend circumcenter cross dot length length_nonneg length_sq orthogonal_decomposition sqNorm sqNorm_pos vadd vsmul vsub)
+open Geometry.Rod (orient orient_cyclic orient_sum triangle_of_halfplanes)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi ThreeNeighborDisks VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Circle.ThreeNeighborDisks Geometry.Basic.VectorAngle
 
 noncomputable section
 
@@ -31,7 +34,7 @@ def EmptyEdge (p a b : Point) (r : ℝ) : Prop :=
 theorem EmptyEdge.diameter {p a b : Point} {r : ℝ} (h : EmptyEdge p a b r) :
     sqDist a b ≤ 4*r^2 := by
   obtain ⟨q,he,hr,_⟩ := h
-  apply TwoDiskFiveCycle.same_disk_sqDist_le (c := q)
+  apply Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le (c := q)
   · rwa [sqDist_comm a q]
   · rw [sqDist_comm b q,← he]
     exact hr
@@ -163,20 +166,20 @@ theorem common_point_of_empty_edges {p a b c : Point} {r : ℝ}
         let R := length (vsub q a)
         have hR0 : 0 ≤ R := length_nonneg _
         have hRsq : R^2 = sqDist q a := length_sq (vsub q a)
-        have heq := PerturbationCurve.circum_equidistant a b c harea.ne'
+        have heq := Geometry.Basic.PerturbationCurve.circum_equidistant a b c harea.ne'
         have hqa : sqDist a q=R^2 := (sqDist_comm a q).trans hRsq.symm
         have hqb : sqDist b q=R^2 := (sqDist_comm b q).trans (heq.1.symm.trans hRsq.symm)
         have hqc : sqDist c q=R^2 := (sqDist_comm c q).trans (heq.2.symm.trans hRsq.symm)
         have hRle : R ≤ r := by
           by_contra hn
           have hRgt : r < R := lt_of_not_ge hn
-          have hLA := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqa hqb hqc
+          have hLA := Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqa hqb hqc
             (lengths_pos_of_cross_pos harea).1 (lengths_pos_of_cross_pos harea).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg harea.le)
-          have hLB := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqb hqc hqa
+          have hLB := Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqb hqc hqa
             (lengths_pos_of_cross_pos hareaB).1 (lengths_pos_of_cross_pos hareaB).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg hareaB.le)
-          have hLC := CircleTriangleSine.chord_eq_two_radius_sine hR0 hqc hqa hqb
+          have hLC := Geometry.Circle.CircleTriangleSine.chord_eq_two_radius_sine hR0 hqc hqa hqb
             (lengths_pos_of_cross_pos hareaC).1 (lengths_pos_of_cross_pos hareaC).2
             (angle_mem_Icc _ _) (cross_eq_of_nonneg hareaC.le)
           have hvAB := empty_edge_view_lt hr hRgt hC hab hLC hAB
@@ -265,7 +268,7 @@ theorem point_in_empty_triangle_is_vertex {a b c p q : Point}
 
 theorem actual_face_contains_site_only_at_vertex {budget : ℕ} {r : ℝ}
     (C : PreparedCover budget r) (f : C.Face) (p : Fin C.m)
-    (hp : C.center p ∈ SupportedCycle.faceRegion f) : p ∈ f.val := by
+    (hp : C.center p ∈ DiskCovering.N20.Lower.Classification.SupportedCycle.faceRegion f) : p ∈ f.val := by
   have hlabels := f.positive_labels
   have h0 := f.witness_mem C.general_position.no_three _ hlabels.2.2.2.1
   have h1 := f.witness_mem C.general_position.no_three _ hlabels.2.2.2.2.1
@@ -474,10 +477,10 @@ theorem triangleInside_empty_of_no_boundary {budget : ℕ} {r : ℝ}
   obtain ⟨u,hua,hub,huc⟩ := actual_triangle_common_point C p a b c hab hbc hca
     (by simpa only [hid] using hh.1) (by simpa only [hid] using hh.2.1)
     (by simpa only [hid] using hh.2.2)
-  apply StarBoundaryCover.private_cellUnion_frontier_not_covered C.private_points
+  apply Geometry.CentralPatch.StarBoundaryCover.private_cellUnion_frontier_not_covered C.private_points
     (triangleInside C.center a b c) {a,b,c} p hp
     (triangleInside_not_boundary_vertex hp) u ?_
-    (StarBoundaryCover.cellUnion_frontier_cover_of_adjacency_cut C.cover _ _ hinterior
+    (Geometry.CentralPatch.StarBoundaryCover.cellUnion_frontier_cover_of_adjacency_cut C.cover _ _ hinterior
       (actual_triangle_adjacency_cut C a b c hab hbc hca))
   intro j hj
   simp only [Finset.mem_insert,Finset.mem_singleton] at hj
@@ -487,4 +490,4 @@ theorem triangleInside_empty_of_no_boundary {budget : ℕ} {r : ℝ}
   · exact huc
 
 end
-end DiskCovering.N20.Classification.IrredundantTriangles
+end DiskCovering.N20.Lower.Classification.IrredundantTriangles

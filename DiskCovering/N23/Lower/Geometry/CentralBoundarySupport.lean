@@ -8,10 +8,12 @@ public import DiskCovering.Geometry.CentralPatch.CentralPatchBoundaryData
 supporter.  The assertion concerns an actual Voronoi face.  Its positive
 orientation either agrees with the inside face, which cannot contain an
 outer site, or agrees with the stored outside face. -/
-namespace DiskCovering.CentralPatchBoundary
+namespace DiskCovering.N23.Lower.Geometry.CentralPatchBoundary
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary (Data)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount
-open VoronoiFaceOrientation VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped Classical
 noncomputable section
 
@@ -50,4 +52,4 @@ theorem Data.support_eq_of_outer_face {n : Nat} {c : Fin n → Point}
 
 
 end
-end DiskCovering.CentralPatchBoundary
+end DiskCovering.N23.Lower.Geometry.CentralPatchBoundary

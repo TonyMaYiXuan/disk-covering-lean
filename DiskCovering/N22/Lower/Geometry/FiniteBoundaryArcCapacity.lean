@@ -9,9 +9,10 @@ Each arc is moved by its own polar lift of the same center.  Equality of
 the physical center makes these translations compatible on the circle,
 so the finite interval packing theorem applies to the original arc lengths. -/
 
-namespace DiskCovering.FiniteBoundaryArcCapacity
+namespace DiskCovering.N22.Lower.Geometry.FiniteBoundaryArcCapacity
+open DiskCovering.Geometry.Basic (length)
 
-open PolarChordDistance RelativeBoundaryAngle BoundaryArcCapacity
+open DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Radial.BoundaryArcCapacity
 open scoped BigOperators
 noncomputable section
 
@@ -47,7 +48,7 @@ theorem arc_lengths_le_of_endpoint_window {ι : Type*}
     (∑ i ∈ S, (hi i-lo i))≤2*β := by
   let l : ι → ℝ := fun i => lo i-phi i
   let h : ι → ℝ := fun i => hi i-phi i
-  have hpacked := FiniteIntervalPacking.sum_lengths_le S l h
+  have hpacked := DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking.sum_lengths_le S l h
     (show -β≤β by linarith)
     (fun i hiS => ⟨(hwindow i hiS).1,by dsimp [l,h]; linarith [horder i hiS],
       (hwindow i hiS).2⟩) (by
@@ -126,4 +127,4 @@ theorem finite_arc_lengths_le_of_cos {ι : Type*} (S : Finset ι) (lo hi : ι �
   · exact hdisjoint
 
 end
-end DiskCovering.FiniteBoundaryArcCapacity
+end DiskCovering.N22.Lower.Geometry.FiniteBoundaryArcCapacity

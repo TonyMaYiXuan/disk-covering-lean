@@ -13,13 +13,14 @@ two successive rods per anchor, followed by three rods per face row.
 Every row of this finite graph is discharged by the same actual geometry.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.Exact.GapAngleBox
+open Exact.Interval.GapAngleBox
 
-def graphVertexCount (B I : ℕ) (fs : List Metric.Face) : ℕ := B+(B+I)+fs.length
+def graphVertexCount (B I : ℕ) (fs : List DiskCovering.N12.Lower.Energy.Metric.Face) : ℕ := B+(B+I)+fs.length
 
-def graphEdges (B I : ℕ) (fs : List Metric.Face) : List (ℕ × ℕ) :=
+def graphEdges (B I : ℕ) (fs : List DiskCovering.N12.Lower.Energy.Metric.Face) : List (ℕ × ℕ) :=
   (List.ofFn (fun i : Fin B =>
     [(i.val,B+i.val), (i.val,B+(i.val+1)%B)])).flatten ++
   (List.ofFn (fun k : Fin fs.length =>
@@ -27,19 +28,19 @@ def graphEdges (B I : ℕ) (fs : List Metric.Face) : List (ℕ × ℕ) :=
     let f := fs.get k
     [(p,B+f.a), (p,B+f.b), (p,B+f.c)])).flatten
 
-def anchorVertex (B I : ℕ) (fs : List Metric.Face) (i : Fin B) :
+def anchorVertex (B I : ℕ) (fs : List DiskCovering.N12.Lower.Energy.Metric.Face) (i : Fin B) :
     Fin (graphVertexCount B I fs) :=
   ⟨i.val, by have h := i.isLt; unfold graphVertexCount; omega⟩
 
-def centerVertex (B I : ℕ) (fs : List Metric.Face) (i : Fin (B+I)) :
+def centerVertex (B I : ℕ) (fs : List DiskCovering.N12.Lower.Energy.Metric.Face) (i : Fin (B+I)) :
     Fin (graphVertexCount B I fs) :=
   ⟨B+i.val, by have h := i.isLt; unfold graphVertexCount; omega⟩
 
-def faceVertex (B I : ℕ) (fs : List Metric.Face) (i : Fin fs.length) :
+def faceVertex (B I : ℕ) (fs : List DiskCovering.N12.Lower.Energy.Metric.Face) (i : Fin fs.length) :
     Fin (graphVertexCount B I fs) :=
   ⟨B+(B+I)+i.val, by have h := i.isLt; unfold graphVertexCount; omega⟩
 
-theorem graphEdges_bounds (B I : ℕ) (fs : List Metric.Face)
+theorem graphEdges_bounds (B I : ℕ) (fs : List DiskCovering.N12.Lower.Energy.Metric.Face)
     (hs : ∀ f ∈ fs, f.a < f.b ∧ f.b < f.c ∧ f.c < B+I)
     (e : ℕ × ℕ) (he : e ∈ graphEdges B I fs) :
     e.1 < graphVertexCount B I fs ∧ e.2 < graphVertexCount B I fs := by
@@ -59,6 +60,7 @@ theorem graphEdges_bounds (B I : ℕ) (fs : List Metric.Face)
 noncomputable section
 
 namespace ActualCoverData
+open Geometry.Basic (length)
 
 variable {target arcCap : ℝ} (D : ActualCoverData target arcCap)
 
@@ -172,4 +174,4 @@ end ActualCoverData
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

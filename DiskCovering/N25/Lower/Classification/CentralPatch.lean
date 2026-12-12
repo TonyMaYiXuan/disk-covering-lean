@@ -11,10 +11,14 @@ public import DiskCovering.N25.Lower.Classification.OuterQuota
 `CutData` is an explicit graph object; this adapter does not assume that
 an arbitrary face table is the canonical central block. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
+open Root (radius_lt_quarter radius_lt_upper)
+open DiskCovering.Geometry.Basic (length sqNorm vsmul)
+open DiskCovering.Geometry.Radial (radialProjectionAt radialProjectionAt_rescale)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
-open CutBranchReplacement CentralPatchBarrier
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CutBranchReplacement DiskCovering.Geometry.CentralPatch.CentralPatchBarrier
 open scoped Classical
 noncomputable section
 
@@ -50,7 +54,7 @@ theorem Prepared25.central_branch_replacement {ρ : ℝ} (C : Prepared25 ρ)
     (hz₀ : z₀∈interiorSites C.center)
     (hzCell : VoronoiCell C.center z₀ (0,0))
     (hseparate : ¬Relation.ReflTransGen (edgeWithout C.center s) start z₀)
-    {x : Point} (hx : x∈StarBoundaryCover.cellUnion C.center (branch C.center s start))
+    {x : Point} (hx : x∈DiskCovering.Geometry.CentralPatch.StarBoundaryCover.cellUnion C.center (branch C.center s start))
     (hxL : length x≤(centralRadius : ℝ)) : sqDist x (C.center s)≤ρ^2 := by
   let : NeZero C.m := ⟨ne_of_gt C.positive⟩
   exact branch_replacement C.cover
@@ -95,7 +99,7 @@ theorem Prepared25.block_projected_cover {ρ : ℝ} (C : Prepared25 ρ)
 theorem Prepared25.block_shell_neighbor_quota {ρ : ℝ} (C : Prepared25 ρ)
     (D : CutData C.center) {i : Fin C.m} (hi : i∈D.blockShell) :
     (D.blockShell.filter (VoronoiAdjacent C.center i)).card+4≤D.blockShell.card := by
-  apply ProjectedNeighborCount.neighbor_quota D.blockShell (projectedSite C)
+  apply DiskCovering.N25.Lower.Geometry.ProjectedNeighborCount.neighbor_quota D.blockShell (projectedSite C)
     (VoronoiAdjacent C.center) central_ratio_conditions (C.block_projected_cover D)
     (fun j hj => hj.1 rfl)
     (fun j _ k _ hjk => C.projected_adjacent_close hjk) hi
@@ -107,7 +111,7 @@ theorem Prepared25.block_outer_neighbor_quota {ρ : ℝ} (C : Prepared25 ρ)
   C.outer_quota_of_circle_cover D.blockShell (C.block_projected_cover D) ho
 
 def Prepared25.originSite {ρ : ℝ} (C : Prepared25 ρ) :
-    CentralRootBlock.InteriorVertex C.center :=
+    DiskCovering.Geometry.CentralPatch.CentralRootBlock.InteriorVertex C.center :=
   ⟨Classical.choose C.deep_origin,
     (Finset.mem_sdiff.mp (Classical.choose_spec C.deep_origin).1).1⟩
 
@@ -121,8 +125,8 @@ theorem Prepared25.originSite_deep {ρ : ℝ} (C : Prepared25 ρ) :
 /-- The block and every separator are constructed from the actual cover.
 No supplied CutData or bypass hypothesis remains at this interface. -/
 def Prepared25.centralCutData {ρ : ℝ} (C : Prepared25 ρ) : CutData C.center :=
-  CentralRootBlock.cutData C.originSite C.originSite_cell
-    (CentralRootBlock.deep_bypass C.normalizedCover)
+  DiskCovering.Geometry.CentralPatch.CentralRootBlock.cutData C.originSite C.originSite_cell
+    (DiskCovering.Geometry.CentralPatch.CentralRootBlock.deep_bypass C.normalizedCover)
 
 def Prepared25.centralBlock {ρ : ℝ} (C : Prepared25 ρ) : Finset (Fin C.m) :=
   C.centralCutData.block
@@ -154,4 +158,4 @@ theorem Prepared25.central_block_at_most_eleven {ρ : ℝ} (C : Prepared25 ρ) :
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

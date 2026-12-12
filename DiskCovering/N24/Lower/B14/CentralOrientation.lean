@@ -4,7 +4,8 @@ public import DiskCovering.N24.Lower.B14.CentralIncidence
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.CentralOrientation
+namespace DiskCovering.N24.Lower.B14.CentralOrientation
+open DiskCovering.Geometry.Basic (cross)
 
 open B13.CoreExtension
 open scoped BigOperators
@@ -60,8 +61,8 @@ theorem same_vertices {F : Family V} (H : Realization (List.finRange 10) F) (f :
   · simp [Finset.not_nonempty_iff_eq_empty.mp emp,flip]
 
 theorem incidence_flip {F : Family V} (H : Realization (List.finRange 10) F) (v : V) :
-    (CentralIncidence.incident (flipAll F) v).card=(CentralIncidence.incident F v).card := by
-  have E : CentralIncidence.incident (flipAll F) v=(CentralIncidence.incident F v).image flip := by
+    (DiskCovering.N24.Lower.B14.CentralIncidence.incident (flipAll F) v).card=(DiskCovering.N24.Lower.B14.CentralIncidence.incident F v).card := by
+  have E : DiskCovering.N24.Lower.B14.CentralIncidence.incident (flipAll F) v=(DiskCovering.N24.Lower.B14.CentralIncidence.incident F v).image flip := by
     ext t
     constructor
     · intro h
@@ -76,16 +77,16 @@ theorem incidence_flip {F : Family V} (H : Realization (List.finRange 10) F) (v 
 
 noncomputable def reflected {F : Family V} (H : Realization (List.finRange 10) F) :
     Realization (List.finRange 10) (flipAll F) where
-  point i := PlacedStress.view true (H.point i)
+  point i := DiskCovering.N24.Lower.B14.PlacedStress.view true (H.point i)
   positive := by
     intro t mem
     obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp mem
     rw [flip,Finset.sum_image (by
       intro x _ y _ eq
       simpa using congrArg Prod.swap eq)]
-    have h (e : Edge V) : cross (PlacedStress.view true (H.point e.swap.1))
-        (PlacedStress.view true (H.point e.swap.2))=cross (H.point e.1) (H.point e.2) := by
-      simp [PlacedStress.view,cross]; ring
+    have h (e : Edge V) : cross (DiskCovering.N24.Lower.B14.PlacedStress.view true (H.point e.swap.1))
+        (DiskCovering.N24.Lower.B14.PlacedStress.view true (H.point e.swap.2))=cross (H.point e.1) (H.point e.2) := by
+      simp [DiskCovering.N24.Lower.B14.PlacedStress.view,cross]; ring
     simpa only [h] using H.positive f hf
   unique := by
     rintro t mt u mu e ht hu
@@ -118,7 +119,7 @@ theorem card {F : Family V} (b : Bool) : (orient b F).card=F.card := by
   · exact family_card F
 
 theorem degree {F : Family V} (H : Realization (List.finRange 10) F) (b : Bool) (v : V) :
-    (CentralIncidence.incident (orient b F) v).card=(CentralIncidence.incident F v).card := by
+    (DiskCovering.N24.Lower.B14.CentralIncidence.incident (orient b F) v).card=(DiskCovering.N24.Lower.B14.CentralIncidence.incident F v).card := by
   cases b
   · rfl
   · exact incidence_flip H v
@@ -130,4 +131,4 @@ theorem vertices {F : Family V} (H : Realization (List.finRange 10) F) (b : Bool
   · obtain ⟨f,h,rfl⟩ := Finset.mem_image.mp mem
     exact ⟨f,h,(same_vertices H f h).symm⟩
 
-end DiskCovering.N24.B14.CentralOrientation
+end DiskCovering.N24.Lower.B14.CentralOrientation

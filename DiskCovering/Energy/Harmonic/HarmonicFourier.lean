@@ -9,7 +9,9 @@ public import DiskCovering.Energy.Harmonic.HarmonicFlow
 All coefficients below are defined by finite tensor sums. The representation
 of the real geometric function is proved, rather than supplied as a premise. -/
 
-namespace DiskCovering.HarmonicFourier
+namespace DiskCovering.Energy.Harmonic.HarmonicFourier
+open DiskCovering.Energy.Graph (weightedEnergy)
+open Geometry.Basic (sqNorm vsub)
 open scoped BigOperators
 noncomputable section
 variable {I : Type*} [Fintype I]
@@ -124,4 +126,4 @@ theorem targetVariance_expansion (edges : E → V × V) (w : E → ℝ)
   ring
 
 end
-end DiskCovering.HarmonicFourier
+end DiskCovering.Energy.Harmonic.HarmonicFourier

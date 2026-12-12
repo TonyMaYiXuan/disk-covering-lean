@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
 
 /-! General-position tie geometry for finitely many labelled sites in the closed unit disk. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve sqNorm unitDisk_iff)
 
 noncomputable section
 
@@ -52,7 +53,7 @@ owners, and their centers form a nondegenerate triangle. -/
 theorem triple_voronoi_tie_is_trivalent_interior
     {m : ℕ} (centers : Fin m → Point)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -62,7 +63,7 @@ theorem triple_voronoi_tie_is_trivalent_interior
     (hi : VoronoiCell centers i p) (hj : VoronoiCell centers j p)
     (hk : VoronoiCell centers k p) :
     sqNorm p < 1 ∧
-    PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0 ∧
+    Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0 ∧
     ∀ l, VoronoiCell centers l p → l = i ∨ l = j ∨ l = k := by
   have hijDist : sqDist p (centers i) = sqDist p (centers j) :=
     le_antisymm (hi.2 j) (hj.2 i)
@@ -90,4 +91,4 @@ theorem triple_voronoi_tie_is_trivalent_interior
       hij hik hil hjk hjl hkl hi hj hk hl)
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

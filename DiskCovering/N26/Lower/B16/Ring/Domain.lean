@@ -7,9 +7,12 @@ meta import DiskCovering.N26.Lower.B16.Ring.Winding
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
-open Candidate Classification Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open B16Uniform.Census B15Macro FiniteDirectedCycles Minimality.FullRim Minimality.RimCounts
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open Uniform.Residual.B16Uniform.Census B15.Macro.Residual.B15Macro DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim Minimality.RimCounts
 open scoped Classical BigOperators
 
 def weakWords : Nat → Nat → List (List Nat)
@@ -38,7 +41,7 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho
 theorem transport : SupportSteps D A (Winding.step D A hb) := by
   intro i
   let w := Winding.step D A hb i
-  let a := Order.mark D hb A (VoronoiAnnulusLink.previous A.rim i)
+  let a := Order.mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)
   let b := Order.mark D hb A i
   have move (n : Nat) :
       finCongr hb.symm ((finRotate 16)^[n] a)=D.boundary.next^[n] (finCongr hb.symm a) := by
@@ -74,4 +77,4 @@ theorem actual_word (cap : R≤workingUpper) (hm : D.m=26) (cut : Fin A.rim.size
   exact ⟨by simpa only [hk,total] using words_complete w,pins_eq D A hb cut⟩
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

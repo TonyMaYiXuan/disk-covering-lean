@@ -34,9 +34,9 @@ theorem eq_exactRoot (root : RootGoal) (r : ℝ) (hr : IsRadius r) : r = exactRo
 end
 end DiskCovering.N14.Root
 
-namespace DiskCovering.N14
+namespace DiskCovering.N14.Root
 
 /-- The sole public small-disk radius, selected from the actual root predicate. -/
 noncomputable def radius : ℝ := Root.exactRoot
 
-end DiskCovering.N14
+end DiskCovering.N14.Root

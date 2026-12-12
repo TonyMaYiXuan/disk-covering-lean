@@ -5,8 +5,9 @@ public import DiskCovering.N14.Lower.Classification.ModelRealization
 
 @[expose] public section
 
-namespace DiskCovering.N14.Residual.UnitFan
-open Classification ModelTransport BoundaryPhase UnitDiskVoronoi
+namespace DiskCovering.N14.Lower.Residual.UnitFan
+open Geometry.Basic (length length_vsub_swap vsub)
+open DiskCovering.N14.Lower.Classification Classification.ModelTransport Geometry.Radial.BoundaryPhase Geometry.Rod.BoundaryPhase Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi
 
 /-- The two full models use the very same 35-rod certificate. These data
 select its original shared sites and its five original common-face nodes. -/
@@ -70,4 +71,4 @@ theorem excludes_model (M : Model 10 16) (B : Binding) (hB : checkBinding M B=tr
       exact R.rods _ h
 
 end
-end DiskCovering.N14.Residual.UnitFan
+end DiskCovering.N14.Lower.Residual.UnitFan

@@ -12,7 +12,7 @@ therefore proves equality for *all* real inputs.  Monomials are sorted lists
 of variable indices; repeated indices represent repeated factors.
 -/
 
-namespace DiskCovering.N21.Candidate.CenterStationarityPolynomial
+namespace DiskCovering.N21.Lower.Candidate.CenterStationarityPolynomial
 
 open Root
 
@@ -166,4 +166,4 @@ theorem equalCheck_sound {p q : Expr n} (h : equalCheck p q = true)
   change (0 : ℝ) = p.eval z + -q.eval z at hv
   linarith
 
-end DiskCovering.N21.Candidate.CenterStationarityPolynomial
+end DiskCovering.N21.Lower.Candidate.CenterStationarityPolynomial

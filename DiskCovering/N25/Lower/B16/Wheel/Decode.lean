@@ -5,11 +5,11 @@ public import DiskCovering.Exact.Certificate.PackedData
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Wheel.Energy
+namespace DiskCovering.N25.Lower.B16.Wheel.Energy
 
-open CompactData B15.DoubleFan
+open Exact.Certificate.CompactData B15.DoubleFan
 
-abbrev Code := CompactData.Payload × CompactData.Payload
+abbrev Code := Exact.Certificate.CompactData.Payload × Exact.Certificate.CompactData.Payload
 
 private def readPair : Reader (Nat × Nat) := fun c => do
   let (i,c) ← readNat c
@@ -42,13 +42,13 @@ private def readCell : Reader PhasePair := fun c => do
   else none
 
 private def readTerm : Reader Term := fun c => do
-  let (p,c) ← Exact.SparseGram.readRational c
-  let (a,c) ← readList Exact.SparseGram.readPhaseEntry c
-  let (b,c) ← readList Exact.SparseGram.readPhaseEntry c
+  let (p,c) ← DiskCovering.Energy.Graph.Exact.SparseGram.readRational c
+  let (a,c) ← readList DiskCovering.Energy.Graph.Exact.SparseGram.readPhaseEntry c
+  let (b,c) ← readList DiskCovering.Energy.Graph.Exact.SparseGram.readPhaseEntry c
   return (⟨p,a,b⟩,c)
 
 private def readCut : Reader (Array ℚ × List Term) := fun c => do
-  let (v,c) ← readArray Exact.SparseGram.readRational c
+  let (v,c) ← readArray DiskCovering.Energy.Graph.Exact.SparseGram.readRational c
   let (ts,c) ← readList readTerm c
   if v.size=16 then return ((v,ts),c) else none
 
@@ -66,11 +66,11 @@ private def attach : List Header → List (Header → Model) → Option (List Mo
   | _,_ => none
 
 /-- The source identity is set here, independently of the arithmetic body. -/
-def parseHeaders (p : Code) : Option (List Header) := PackedData.parse p.1 (readList readHeader)
+def parseHeaders (p : Code) : Option (List Header) := Exact.Certificate.PackedData.parse p.1 (readList readHeader)
 
 @[no_expose] def parseFull (p : Code) : Option (List Model) := do
   let heads ← parseHeaders p
-  let bodies ← PackedData.parse p.2 (readList readBody)
+  let bodies ← Exact.Certificate.PackedData.parse p.2 (readList readBody)
   let rows ← attach heads bodies
   if rows.map Model.header=heads then return rows else none
 
@@ -79,7 +79,7 @@ theorem parse_compatible (p : Code) (valid : (parseFull p).isSome=true) :
   cases hh : parseHeaders p with
   | none => simp [parseFull,hh] at valid
   | some heads =>
-    cases hb : PackedData.parse p.2 (readList readBody) with
+    cases hb : Exact.Certificate.PackedData.parse p.2 (readList readBody) with
     | none => simp [parseFull,hh,hb] at valid
     | some bodies =>
       cases ha : attach heads bodies with
@@ -89,4 +89,4 @@ theorem parse_compatible (p : Code) (valid : (parseFull p).isSome=true) :
         · simp [parseFull,hh,hb,ha,eqn]
         · simp [parseFull,hh,hb,ha,eqn] at valid
 
-end DiskCovering.N25.B16.Wheel.Energy
+end DiskCovering.N25.Lower.B16.Wheel.Energy

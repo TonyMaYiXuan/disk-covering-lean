@@ -14,15 +14,18 @@ same geometric argument only needs the already proved one-fifth-turn bound.
 No cyclic order or face classification is assumed in the first theorem.
 -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
+open DiskCovering.Geometry.Basic (dot sqNorm unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
+open DiskCovering.Geometry.Circle (CircularCap)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence
 
 noncomputable section
 
@@ -176,4 +179,4 @@ theorem cycle_edge_has_unique_actual_face
     (C.switch_cells i).1 (C.switch_cells i).2 g f hg.1 hg.2 hfi hfj
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

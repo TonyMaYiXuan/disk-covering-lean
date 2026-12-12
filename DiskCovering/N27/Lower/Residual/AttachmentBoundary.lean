@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.MixedCycle
-public import DiskCovering.N27.Lower.Geometry.FiniteTwoIncidenceComponent
+public import DiskCovering.N27.Lower.Geometry.Bundle00
 
 @[expose] public section
 
@@ -11,12 +11,13 @@ shell cycle.  A possible attachment edge cannot survive in that boundary:
 the outside label has at most one block neighbor, while the boundary is
 balanced and contains no opposite pair.  No connectedness of the whole
 nonowner graph, or of all mixed faces, is assumed. -/
-namespace DiskCovering.N27.Residual.AttachmentBoundary
+namespace DiskCovering.N27.Lower.Residual.AttachmentBoundary
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
-open CentralBarrier TwoLayerBoundaryCount CentralPatchIncidence
-open VoronoiFaceOrientation FiniteBoundaryIntegral FiniteDirectedCycles
-open MixedIncidence
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N27.Lower.Residual.MixedIncidence
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -52,8 +53,8 @@ outside vertices elsewhere in the cover are irrelevant. -/
 theorem mixed_pair_is_rim_of_block (f : C.Face) {a b o : Fin C.siteCount}
     (hab : a≠b) (haf : a∈f.val) (hbf : b∈f.val) (hof : o∈f.val)
     (haB : a∈C.block) (hbB : b∈C.block) (ho : o∈C.owners) :
-    (a,b)∈CentralPatchBoundary.rim C.centers C.block ∨
-      (b,a)∈CentralPatchBoundary.rim C.centers C.block := by
+    (a,b)∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block ∨
+      (b,a)∈DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.rim C.centers C.block := by
   have hadj := C.face_adjacency f haf hbf hab
   obtain ⟨g,hgB,hag,hbg⟩ := C.blockEdge_has_blockFace haB hbB hadj
   let S := pairFaces C.centers C.block a b
@@ -91,13 +92,13 @@ theorem two_block_are_boundary (f : C.Face) {a b o : Fin C.siteCount}
   · exact face_eq_outside C i f ho hof haf hbf
   · exact face_eq_outside C i f ho hof hbf haf
 
-theorem componentBoundary_no_reverse (root : MixedIncidence.Face C)
+theorem componentBoundary_no_reverse (root : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C)
     {a b : Fin C.siteCount} (he : (a,b)∈componentBoundary C root) :
     (b,a)∉componentBoundary C root := by
   intro hr
   exact (Finset.mem_filter.mp he).2 (Finset.mem_filter.mp hr).1
 
-theorem innerBoundary_adjacent (root : MixedIncidence.Face C)
+theorem innerBoundary_adjacent (root : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C)
     {a b : Fin C.siteCount} (he : (a,b)∈innerBoundary C root) :
     VoronoiAdjacent C.centers a b := by
   have hb := (Finset.mem_filter.mp he).1
@@ -106,7 +107,7 @@ theorem innerBoundary_adjacent (root : MixedIncidence.Face C)
   exact C.face_adjacency f haf hbf hab
 
 theorem outside_boundary_no_outgoing (ha : C.outsideBlock.card=1)
-    (root : MixedIncidence.Face C) (b : Fin C.siteCount) :
+    (root : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C) (b : Fin C.siteCount) :
     (outside C ha,b)∉innerBoundary C root := by
   intro he
   have hbI := (Finset.mem_filter.mp he).2.2
@@ -139,7 +140,7 @@ theorem outside_boundary_no_outgoing (ha : C.outsideBlock.card=1)
   exact componentBoundary_no_reverse C root (Finset.mem_filter.mp he).1 hreverse
 
 theorem outside_boundary_no_incoming (ha : C.outsideBlock.card=1)
-    (root : MixedIncidence.Face C) (a : Fin C.siteCount) :
+    (root : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C) (a : Fin C.siteCount) :
     (a,outside C ha)∉innerBoundary C root := by
   intro he
   have hi : (incoming (innerBoundary C root) (outside C ha)).Nonempty :=
@@ -154,7 +155,7 @@ theorem outside_boundary_no_incoming (ha : C.outsideBlock.card=1)
     (by simpa only [hv] using (Finset.mem_filter.mp hvw).1)
 
 theorem innerBoundary_block (ha : C.outsideBlock.card=1)
-    (root : MixedIncidence.Face C) {a b : Fin C.siteCount}
+    (root : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C) {a b : Fin C.siteCount}
     (he : (a,b)∈innerBoundary C root) : a∈C.block ∧ b∈C.block := by
   have hI := (Finset.mem_filter.mp he).2
   constructor
@@ -166,7 +167,7 @@ theorem innerBoundary_block (ha : C.outsideBlock.card=1)
     · exact False.elim (outside_boundary_no_incoming C ha root a (h ▸ he))
 
 theorem innerBoundary_support (ha : C.outsideBlock.card=1)
-    (root : MixedIncidence.Face C) {a b : Fin C.siteCount}
+    (root : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C) {a b : Fin C.siteCount}
     (he : (a,b)∈innerBoundary C root) :
     ∃ i : Fin C.actualBoundary.size,
       a=C.actualBoundary.vertex (finRotate C.actualBoundary.size i) ∧
@@ -187,7 +188,7 @@ theorem innerBoundary_support (ha : C.outsideBlock.card=1)
   · exact ⟨i,ha,hb⟩
 
 def base : Fin C.actualBoundary.size := ⟨0,by have := C.actualBoundary.size_ge_three;omega⟩
-def root : MixedIncidence.Face C := boundaryFace C (base C)
+def root : DiskCovering.N27.Lower.Residual.MixedIncidence.Face C := boundaryFace C (base C)
 
 /-- Every actual OII shell face lies in the one selected original mixed
 component.  Other components, if present, remain separate objects. -/
@@ -203,30 +204,30 @@ theorem all_boundary_reachable (ha : C.outsideBlock.card=1)
     (fun a b he => innerBoundary_support C ha (root C) he) hne
   exact (innerBoundary_shell_edge_iff C (root C) i).mp (hfull i)
 
-abbrev Face := (system C).ComponentFace (root C)
-abbrev Edge := (system C).ComponentEdge (root C)
-def system := (MixedIncidence.system C).componentSystem (root C)
-def cycle := (MixedIncidence.system C).componentCycle (root C)
-def cycleFace := (MixedIncidence.system C).componentFaceEquiv (root C)
+abbrev Face := (DiskCovering.N27.Lower.Geometry.FiniteTwoIncidence.System.ComponentFace (system C)) (root C)
+abbrev Edge := (DiskCovering.N27.Lower.Geometry.FiniteTwoIncidence.System.ComponentEdge (system C)) (root C)
+def system := (DiskCovering.N27.Lower.Geometry.FiniteTwoIncidence.System.componentSystem (DiskCovering.N27.Lower.Residual.MixedIncidence.system C)) (root C)
+def cycle := (DiskCovering.N27.Lower.Geometry.FiniteTwoIncidence.System.componentCycle (DiskCovering.N27.Lower.Residual.MixedIncidence.system C)) (root C)
+def cycleFace := (DiskCovering.N27.Lower.Geometry.FiniteTwoIncidence.System.componentFaceEquiv (DiskCovering.N27.Lower.Residual.MixedIncidence.system C)) (root C)
 
 theorem cycleFace_injective : Function.Injective (cycleFace C) := (cycleFace C).injective
 theorem cycleFace_surjective : Function.Surjective (cycleFace C) := (cycleFace C).surjective
 
 def boundaryFace (ha : C.outsideBlock.card=1) (i : Fin C.actualBoundary.size) : Face C :=
-  ⟨MixedIncidence.boundaryFace C i,all_boundary_reachable C ha i⟩
+  ⟨DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace C i,all_boundary_reachable C ha i⟩
 
 theorem boundaryFace_injective (ha : C.outsideBlock.card=1) :
     Function.Injective (boundaryFace C ha) := by
   intro i j h
-  exact MixedIncidence.boundaryFace_injective C (congrArg Subtype.val h)
+  exact DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace_injective C (congrArg Subtype.val h)
 
 theorem transition_incident (i : Fin (cycle C).length) :
-    ((cycle C).vertex i).val∈MixedIncidence.incident C (cycleFace C i).val ∧
+    ((cycle C).vertex i).val∈DiskCovering.N27.Lower.Residual.MixedIncidence.incident C (cycleFace C i).val ∧
       ((cycle C).vertex (finRotate (cycle C).length i)).val∈
-        MixedIncidence.incident C (cycleFace C i).val := by
+        DiskCovering.N27.Lower.Residual.MixedIncidence.incident C (cycleFace C i).val := by
   have h := (system C).transitionFace_incident (cycle C) i
-  exact ⟨((MixedIncidence.system C).mem_componentIncident (root C) _ _).mp h.1,
-    ((MixedIncidence.system C).mem_componentIncident (root C) _ _).mp h.2⟩
+  exact ⟨((DiskCovering.N27.Lower.Geometry.FiniteTwoIncidence.System.mem_componentIncident (DiskCovering.N27.Lower.Residual.MixedIncidence.system C)) (root C) _ _).mp h.1,
+    ((DiskCovering.N27.Lower.Geometry.FiniteTwoIncidence.System.mem_componentIncident (DiskCovering.N27.Lower.Residual.MixedIncidence.system C)) (root C) _ _).mp h.2⟩
 
 end
-end DiskCovering.N27.Residual.AttachmentBoundary
+end DiskCovering.N27.Lower.Residual.AttachmentBoundary

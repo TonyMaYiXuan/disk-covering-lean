@@ -14,10 +14,12 @@ and the singleton Voronoi region contradicts its private covering witness.
 This removes the need to classify arbitrary nonfacial triangles.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (cross vsub)
+open Geometry.Rod (orient)
 noncomputable section
 open scoped Classical
-open UnitDiskVoronoi EmptyTriangleCommonPoint
+open Geometry.UnitDiskVoronoi Geometry.Circle.EmptyTriangleCommonPoint
 
 variable {R : ℝ} (P : StrictInput R)
 
@@ -94,7 +96,7 @@ theorem inner_degree_ne_three (v : Vertex P)
     apply Finset.card_pos.mp
     rw [SimpleGraph.card_neighborFinset_eq_degree, hd]
     norm_num
-  apply CensusIrredundant.no_common_witness_separator P.diagram.cover P.diagram.private_points
+  apply DiskCovering.N18.Lower.Classification.CensusIrredundant.no_common_witness_separator P.diagram.cover P.diagram.private_points
     {v} ((graph P).neighborFinset v) (Finset.singleton_nonempty v) hnonempty
     _ _ _ q hq
   · apply Finset.disjoint_left.mpr
@@ -120,4 +122,4 @@ theorem inner_degree_ge_four (v : Vertex P)
 
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

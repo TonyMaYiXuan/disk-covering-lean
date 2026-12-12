@@ -11,10 +11,11 @@ F₂ zero coefficient around the real convex-cell frontier.  It uses the
 computed complete III boundary, not a Jordan or picture premise.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiCycleFilling VoronoiFaceCoefficients
-open CentralPatchBoundary CentralPatchIncidence CentralBarrier
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiCycleFilling Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
+open Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralPatchIncidence Geometry.CentralPatch.CentralBarrier
 open scoped BigOperators
 noncomputable section
 
@@ -25,21 +26,21 @@ variable {R : ℝ} (D : StrictVoronoiCover R)
 local instance (e : Edge D.center) : DecidablePred (fun f : D.Face => touch f e) :=
   fun _ => Classical.propDecidable _
 
-def innerCoefficient (f : D.Face) : ZMod 2 := if f∈D.IIIfaces then 1 else 0
+def innerCoefficient (f : D.Face) : ZMod 2 := if f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) then 1 else 0
 
 theorem inner_edge_coefficient (e : Edge D.center) :
     edgeCoefficient D.innerCoefficient e=
-      ((D.IIIfaces.filter (fun f=>touch f e)).card : ZMod 2) := by
+      (((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).filter (fun f=>touch f e)).card : ZMod 2) := by
   classical
   calc
     edgeCoefficient D.innerCoefficient e=
-        ∑ f∈D.IIIfaces,D.innerCoefficient f*faceBoundary f e := by
+        ∑ f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D),D.innerCoefficient f*faceBoundary f e := by
       unfold edgeCoefficient
       symm
-      apply Finset.sum_subset (Finset.subset_univ D.IIIfaces)
+      apply Finset.sum_subset (Finset.subset_univ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D))
       intro f hf hfnot
       simp [innerCoefficient,hfnot]
-    _ = ∑ f∈D.IIIfaces,if touch f e then (1 : ZMod 2) else 0 := by
+    _ = ∑ f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D),if touch f e then (1 : ZMod 2) else 0 := by
       apply Finset.sum_congr rfl
       intro f hf
       simp [innerCoefficient,hf,faceBoundary]
@@ -52,7 +53,7 @@ variable {D : StrictVoronoiCover R} (C : D.ActualAngularCycle)
 
 include C hR hB in
 theorem actual_inner_site_has_face {v : Fin D.m} (hv : v∈D.interiorSites) :
-    ∃ f : D.Face, f∈D.IIIfaces ∧ v∈f.val := by
+    ∃ f : D.Face, f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) ∧ v∈f.val := by
   obtain ⟨hsize,⟨S⟩⟩ := C.inner_skeleton_exists hR hB
   by_cases hcycle : v∈C.vertices
   · obtain ⟨i,rfl⟩ := (C.mem_vertices v).mp hcycle
@@ -105,13 +106,13 @@ theorem off_cycle_incident_coefficient_zero {v : Fin D.m}
       · exact hoff hends.2
     have htwo := pair_card D.normalizedCover e.src_ne_dst hne
     rw [ite_eq_right hnot] at htwo
-    have hfilter : D.IIIfaces.filter (fun f=>touch f e)=
+    have hfilter : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).filter (fun f=>touch f e)=
         pairFaces D.center D.interiorSites e.src e.dst := by
       ext f
       simp only [Finset.mem_filter,D.mem_IIIfaces_iff_subset,touch_iff,mem_pairFaces]
     rw [hfilter,htwo]
     exact ZMod.natCast_self 2
-  · have hempty : D.IIIfaces.filter (fun f=>touch f e)=∅ := by
+  · have hempty : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).filter (fun f=>touch f e)=∅ := by
       ext f
       simp only [Finset.mem_filter]
       constructor
@@ -128,11 +129,11 @@ theorem off_cycle_no_boundary_neighbor {v o : Fin D.m}
     (hv : v∈D.interiorSites) (hoff : v∉C.vertices) (ho : o∈D.boundaryOwners) :
     ¬VoronoiAdjacent D.center v o := by
   intro hvo
-  obtain ⟨g,hvg,hog⟩ := InteriorVoronoiDegree.neighbor_has_face D.normalizedCover
-    (Finset.mem_sdiff.mp hv).2 (InteriorVoronoiDegree.mem_neighbors.mpr hvo)
-  have hgnot : g∉D.IIIfaces := by
+  obtain ⟨g,hvg,hog⟩ := Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face D.normalizedCover
+    (Finset.mem_sdiff.mp hv).2 (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hvo)
+  have hgnot : g∉(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) := by
     intro hg
-    exact (D.mem_IIIfaces g).mp hg o hog ho
+    exact ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) g).mp hg o hog ho
   have hg0 : D.innerCoefficient g=0 := by simp [innerCoefficient,hgnot]
   have hall := incident_faces_zero_of_one_zero D.normalizedCover D.innerCoefficient v
     (C.off_cycle_incident_coefficient_zero hR hB hoff) g hvg hg0
@@ -156,4 +157,4 @@ theorem off_cycle_deep {v : Fin D.m}
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

@@ -9,9 +9,10 @@ supported cycle order and the possible unique deep site.  This bijection
 is constructed before any cap or fan normal form is assumed.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 
 variable {R : ℝ} {D : Data R} (E : GuardedCycle D)
@@ -138,4 +139,4 @@ theorem ownerFirstLabels_boundary_iff (hRU : R ≤ radiusUpper) (v : Fin D.prepa
     omega
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle

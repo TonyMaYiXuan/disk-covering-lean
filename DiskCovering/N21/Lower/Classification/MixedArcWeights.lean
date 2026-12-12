@@ -12,9 +12,10 @@ Both the integral owner count and the actual responsibility-arc measure
 are proved by telescoping the original order embedding.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -153,33 +154,33 @@ variable {R : ℝ} (D : StrictVoronoiCover R)
 
 /-- Number of original owner intervals across one active outer edge. -/
 def activeStep (i : Fin D.activeCount) : ℕ :=
-  OuterCapGeometry.cyclicStep (D.activeOrder i)
+  DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep (D.activeOrder i)
     (D.activeOrder (finRotate D.activeCount i))
 
 theorem activeStep_sum (h : 2≤D.activeCount) : (∑ i,D.activeStep i)=D.B :=
-  OuterCapGeometry.embedding_step_sum D.activeOrder h
+  DiskCovering.N21.Lower.Classification.OuterCapGeometry.embedding_step_sum D.activeOrder h
 
 /-- Arc measure from the left pin of i to the left pin of j, in the
 forward original orientation, with its actual seam correction. -/
-def rootGap (i j : Fin D.B) : ℝ := D.outerArc i j-D.arc j
+def rootGap (i j : Fin D.B) : ℝ := D.outerArc i j-(Energy.Analytic.RadialStrictVoronoiCover.arc D) j
 
 theorem rootGap_telescope (i j : Fin D.B) :
     D.rootGap i j=D.boundary.turns j.castSucc-D.boundary.turns i.castSucc+
       (if i.val≤j.val then 0 else 1) := by
   rw [rootGap,D.outerArc_telescope]
-  unfold RadialStrictVoronoiCover.arc
+  unfold Energy.Analytic.RadialStrictVoronoiCover.arc
   ring
 
 theorem rootGap_nonneg (i j : Fin D.B) : 0≤D.rootGap i j := by
-  have hle : D.arc j≤D.outerArc i j := by
-    exact Finset.single_le_sum (fun k _=>(D.arc_pos k).le)
-      (OuterCapGeometry.right_mem i j)
+  have hle : (Energy.Analytic.RadialStrictVoronoiCover.arc D) j≤D.outerArc i j := by
+    exact Finset.single_le_sum (fun k _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) k).le)
+      (DiskCovering.N21.Lower.Classification.OuterCapGeometry.right_mem i j)
   exact sub_nonneg.mpr hle
 
 theorem activeGap_sum (h : 2≤D.activeCount) :
     (∑ i,D.rootGap (D.activeOrder i) (D.activeOrder (finRotate D.activeCount i)))=1 := by
   simp_rw [D.rootGap_telescope]
-  exact OuterCapGeometry.embedding_turn_sum D.activeOrder h
+  exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.embedding_turn_sum D.activeOrder h
     (fun o=>D.boundary.turns o.castSucc)
 
 namespace RootCap
@@ -187,8 +188,8 @@ namespace RootCap
 variable {D} {i j : Fin D.B} (E : D.RootCap i j)
 
 theorem step_eq_cyclicStep_of_lt (hstep : E.step<D.B) :
-    E.step=OuterCapGeometry.cyclicStep i j := by
-  apply (OuterCapGeometry.cyclicStep_small i j E.step
+    E.step=DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep i j := by
+  apply (DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep_small i j E.step
     hstep ?_).symm
   have he : (D.boundary.next : Fin D.B→Fin D.B)=finRotate D.B := funext D.next_eq_rotate
   have hj := congrArg Fin.val E.last_eq
@@ -196,7 +197,7 @@ theorem step_eq_cyclicStep_of_lt (hstep : E.step<D.B) :
   exact hj.symm
 
 theorem step_eq_cyclicStep (hB : D.B=13 ∨ D.B=14) :
-    E.step=OuterCapGeometry.cyclicStep i j :=
+    E.step=DiskCovering.N21.Lower.Classification.OuterCapGeometry.cyclicStep i j :=
   E.step_eq_cyclicStep_of_lt (by have hs:=E.step_bounds;omega)
 
 theorem step_eq_activeStep (hB : D.B=13 ∨ D.B=14)
@@ -211,8 +212,8 @@ theorem step_eq_activeStep (hB : D.B=13 ∨ D.B=14)
 theorem rootGap_le (hR : R≤(upperRadius : ℝ))
     (hB : D.B=13 ∨ D.B=14) :
     D.rootGap i j≤(E.step : ℝ)*(boundaryArcCap : ℝ) := by
-  have hj : j∈D.outerBlock i j := OuterCapGeometry.right_mem i j
-  have hsum : D.rootGap i j=∑ o∈(D.outerBlock i j).erase j,D.arc o := by
+  have hj : j∈D.outerBlock i j := DiskCovering.N21.Lower.Classification.OuterCapGeometry.right_mem i j
+  have hsum : D.rootGap i j=∑ o∈(D.outerBlock i j).erase j,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
     unfold rootGap outerArc
     rw [Finset.sum_erase_eq_sub hj]
   rw [hsum]
@@ -226,4 +227,4 @@ theorem rootGap_le (hR : R≤(upperRadius : ℝ))
 end RootCap
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

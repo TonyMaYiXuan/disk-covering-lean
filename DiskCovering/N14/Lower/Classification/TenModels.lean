@@ -9,8 +9,8 @@ meta import DiskCovering.N14.Lower.Classification.ModelRealization
 /-! The ten outcomes retain one full physical realization of the original
 prepared cover. Each realization carries all sites, all faces, one frame,
 the complete closed angle domain and every original model rod. -/
-namespace DiskCovering.N14.Classification
-open ModelInput
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.N14.Lower.Classification.ModelInput
 
 def TenModels {ρ : ℝ} (D : ActualBoundaryData ρ) : Prop :=
   Nonempty (FullModelRealization D model440746) ∨
@@ -79,4 +79,4 @@ theorem TenModels.of_ear_row {ρ : ℝ} {D : ActualBoundaryData ρ}
     TenModels D :=
   TenModels.of_B11 (of_decide_eq_true (List.all_eq_true.mp ear_target_check row hr)) R
 
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

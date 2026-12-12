@@ -4,6 +4,7 @@ public import DiskCovering.N4.Configuration
 import DiskCovering.Geometry.Basic.Planar
 
 namespace DiskCovering.N4
+open Geometry.Basic (unitDisk_iff)
 
 open Root
 
@@ -15,7 +16,7 @@ private theorem quadrant_covered {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
 
 /-- The stated centers cover the unit disk at the optimal radius. -/
 public theorem covers_optimal : covers 4 centers radius := by
-  refine ⟨by unfold radius; positivity, ?_⟩
+  refine ⟨by unfold radius Root.radius; positivity, ?_⟩
   rintro ⟨x, y⟩ hp
   have hunit : x ^ 2 + y ^ 2 ≤ 1 := (unitDisk_iff (x, y)).1 hp
   rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy

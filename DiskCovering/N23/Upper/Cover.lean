@@ -1,27 +1,13 @@
 module
 
-public import DiskCovering.N23.Upper.MeshValidity
-public import DiskCovering.N23.Upper.Regions
-public import DiskCovering.N23.Upper.TerminalCoverage
+public import DiskCovering.N23.Configuration
+import DiskCovering.N23.Upper.Actual
 
-@[expose] public section
+/-! Unified upper-bound cover entrypoint for 23 disks. -/
+namespace DiskCovering.N23
 
-open DiskCovering.N23.Internal (radius centers)
+/-- The stated centers cover the unit disk at the optimal radius. -/
+public theorem covers_optimal : covers 23 centers radius :=
+  Upper.covers_exactRoot
 
-/-! The fixed 59-triangle, 15-cap cover is assembled on the same exactRoot
-as the radius and candidate contact graph. -/
-
-namespace DiskCovering.N23.Upper
-
-theorem covers_exactRoot : covers 23 centers radius := by
-  apply MeshCertificate.covers_of_regions
-    (steps := Input.steps) (v := actualPoint) (faces := Input.initialFaces)
-    (cap := fun i : Fin 15 => CircularCap (boundary i) (boundary (nextIndex i)))
-    radius_pos.le disk_regions
-    (mesh_steps_valid Root.exactRoot Root.exactRoot_isRoot.1)
-  · intro f hf p hp
-    rw [Input.mesh_replay] at hf
-    exact terminal_face_covered f hf p hp
-  · exact cap_covered
-
-end DiskCovering.N23.Upper
+end DiskCovering.N23

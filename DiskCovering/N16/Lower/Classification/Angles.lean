@@ -6,7 +6,8 @@ public import DiskCovering.N16.Lower.Classification.RodTable
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length sqNorm vsub)
 
 open DiskCovering.N16.Root
 
@@ -14,28 +15,28 @@ noncomputable section
 
 /-- Rotation by `2*pi*turn` about the origin. -/
 noncomputable abbrev rotatePoint (turn : ℝ) (p : Point) : Point :=
-  DiskCovering.UnitDiskVoronoi.rotatePoint (turn := turn) (p := p)
+  Geometry.UnitDiskVoronoi.rotatePoint (turn := turn) (p := p)
 
 theorem sqNorm_rotatePoint (turn : ℝ) (p : Point) :
     sqNorm (rotatePoint turn p)=sqNorm p := by
-  exact DiskCovering.UnitDiskVoronoi.sqNorm_rotatePoint
+  exact Geometry.UnitDiskVoronoi.sqNorm_rotatePoint
      (turn := turn) (p := p)
 
 theorem rotatePoint_vsub (turn : ℝ) (p q : Point) :
     vsub (rotatePoint turn p) (rotatePoint turn q)=
       rotatePoint turn (vsub p q) := by
-  exact DiskCovering.UnitDiskVoronoi.rotatePoint_vsub
+  exact Geometry.UnitDiskVoronoi.rotatePoint_vsub
      (turn := turn) (p := p) (q := q)
 
 theorem length_vsub_rotatePoint (turn : ℝ) (p q : Point) :
     length (vsub (rotatePoint turn p) (rotatePoint turn q))=
       length (vsub p q) := by
-  exact DiskCovering.UnitDiskVoronoi.length_vsub_rotatePoint
+  exact Geometry.UnitDiskVoronoi.length_vsub_rotatePoint
      (turn := turn) (p := p) (q := q)
 
 theorem rotatePoint_boundaryPoint (turn u : ℝ) :
     rotatePoint turn (boundaryPoint u)=boundaryPoint (u+turn) := by
-  exact DiskCovering.UnitDiskVoronoi.rotatePoint_boundaryPoint
+  exact Geometry.UnitDiskVoronoi.rotatePoint_boundaryPoint
      (turn := turn) (u := u)
 
 /-- Rotate the centers so the first boundary tie in the canonical owner order
@@ -386,4 +387,4 @@ theorem CyclicBoundaryOwnerWalk.boundaryCycleEmbedding_auxiliary_outer_rods
 
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

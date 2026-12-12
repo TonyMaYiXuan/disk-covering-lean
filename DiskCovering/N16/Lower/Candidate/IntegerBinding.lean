@@ -11,12 +11,12 @@ meta import DiskCovering.Exact.Matrix.FiniteMatrixCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N16
-namespace Candidate.IntegerBinding
+namespace DiskCovering.N16.Lower.Candidate
+namespace IntegerBinding
 
-open Candidate.Input
-open Candidate.IntegerInput
-open DiskCovering.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.Input
+open DiskCovering.N16.Lower.Candidate.IntegerInput
+open Exact.Matrix.FiniteMatrixCertificate
 
 def scaleNat : Nat := 2^120
 
@@ -28,12 +28,12 @@ corresponding source rational value.  They are kept out of the runtime checker
 so that the finite check does not evaluate the large rational literals.
 -/
 
-private def rtWeights := compiledBody% Candidate.IntegerInput.weights
-private def rtProposedWeights := compiledBody% Candidate.Input.proposedWeights
-private def rtInverse := compiledBody% Candidate.IntegerInput.inverse
-private def rtInverseProposal := compiledBody% Candidate.Input.inverseProposal
-private def rtResponse := compiledBody% Candidate.IntegerInput.response
-private def rtResponseProposal := compiledBody% Candidate.Input.responseProposal
+private def rtWeights := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.weights
+private def rtProposedWeights := compiledBody% DiskCovering.N16.Lower.Candidate.Input.proposedWeights
+private def rtInverse := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.inverse
+private def rtInverseProposal := compiledBody% DiskCovering.N16.Lower.Candidate.Input.inverseProposal
+private def rtResponse := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.response
+private def rtResponseProposal := compiledBody% DiskCovering.N16.Lower.Candidate.Input.responseProposal
 
 theorem scale_eq : scaleNat = 1329227995784915872903807060280344576 := by
   decide +kernel
@@ -47,8 +47,8 @@ private theorem weightsValueCheck_true : weightsValueCheck = true := by
 
 theorem weights_value_binding :
     ∀ e : Fin 54,
-      ((Candidate.IntegerInput.weights e : ℚ) / (scaleNat : ℚ)) =
-        Candidate.Input.proposedWeights e := by
+      ((DiskCovering.N16.Lower.Candidate.IntegerInput.weights e : ℚ) / (scaleNat : ℚ)) =
+        DiskCovering.N16.Lower.Candidate.Input.proposedWeights e := by
   have h := (allFin_eq_true_iff
     (P := fun e : Fin 54 =>
       ((rtWeights e : ℚ) / (scaleNat : ℚ)) = rtProposedWeights e)).mp
@@ -57,9 +57,9 @@ theorem weights_value_binding :
   exact h e
 
 theorem target_value_binding :
-    ((Candidate.IntegerInput.target : ℚ) / (scaleNat : ℚ)) =
-      Candidate.Input.proposedRadiusSquared := by
-  norm_num [Candidate.IntegerInput.target, Candidate.Input.proposedRadiusSquared,
+    ((DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) / (scaleNat : ℚ)) =
+      DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared := by
+  norm_num [DiskCovering.N16.Lower.Candidate.IntegerInput.target, DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared,
     scaleNat]
 
 private def inverseValueCheck : Bool :=
@@ -71,8 +71,8 @@ private theorem inverseValueCheck_true : inverseValueCheck = true := by
 
 theorem inverse_value_binding :
     ∀ i j : Fin 26,
-      ((Candidate.IntegerInput.inverse i j : ℚ) / (scaleNat : ℚ)) =
-        Candidate.Input.inverseProposal i j := by
+      ((DiskCovering.N16.Lower.Candidate.IntegerInput.inverse i j : ℚ) / (scaleNat : ℚ)) =
+        DiskCovering.N16.Lower.Candidate.Input.inverseProposal i j := by
   have h := (allFin_eq_true_iff
     (P := fun p : Fin 26 × Fin 26 =>
       ((rtInverse p.1 p.2 : ℚ) / (scaleNat : ℚ)) = rtInverseProposal p.1 p.2)).mp
@@ -89,8 +89,8 @@ private theorem responseValueCheck_true : responseValueCheck = true := by
 
 theorem response_value_binding :
     ∀ i j,
-      ((Candidate.IntegerInput.response i j : ℚ) / (scaleNat : ℚ)) =
-        Candidate.Input.responseProposal i j := by
+      ((DiskCovering.N16.Lower.Candidate.IntegerInput.response i j : ℚ) / (scaleNat : ℚ)) =
+        DiskCovering.N16.Lower.Candidate.Input.responseProposal i j := by
   have h := (allFin_eq_true_iff
     (P := fun p : Fin 26 × Fin 12 =>
       ((rtResponse p.1 p.2 : ℚ) / (scaleNat : ℚ)) = rtResponseProposal p.1 p.2)).mp
@@ -98,5 +98,5 @@ theorem response_value_binding :
   intro i j
   exact h (i, j)
 
-end Candidate.IntegerBinding
-end DiskCovering.N16
+end IntegerBinding
+end DiskCovering.N16.Lower.Candidate

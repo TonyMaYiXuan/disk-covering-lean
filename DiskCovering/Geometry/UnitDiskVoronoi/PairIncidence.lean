@@ -6,7 +6,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.TripleEdge
 
 /-! Actual shared Voronoi segments and the face witnesses at their ends. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve blend blend_sqNorm dot sqDist_pos sqNorm unitDisk_iff)
 
 structure PairExtrema {m : ℕ} (centers : Fin m → Point) (i j : Fin m) where
   minimum : Point
@@ -32,7 +33,7 @@ theorem actual_pair_has_extrema {m : ℕ}
     (centers : Fin m → Point) (hinj : Function.Injective centers)
     (hcenters : ∀ i, inUnitDisk (centers i))
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -89,7 +90,7 @@ theorem PairExtrema.face_witness_at_endpoint {m : ℕ}
     {centers : Fin m → Point} {i j : Fin m}
     (e : PairExtrema centers i j) (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hij : i ≠ j) (f : VoronoiFace centers)
     (hif : i ∈ f.val) (hjf : j ∈ f.val) :
     f.witness = e.minimum ∨ f.witness = e.maximum := by
@@ -125,7 +126,7 @@ theorem PairExtrema.face_witness_at_endpoint {m : ℕ}
 /-- The witness of every extracted face is strictly inside the unit disk. -/
 theorem VoronoiFace.witness_interior {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -185,7 +186,7 @@ theorem pair_faces_eq_two_of_no_boundary {m : ℕ}
     (centers : Fin m → Point) (hinj : Function.Injective centers)
     (hcenters : ∀ i, inUnitDisk (centers i))
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -227,7 +228,7 @@ theorem pair_faces_le_one_of_boundary {m : ℕ}
     (centers : Fin m → Point) (hinj : Function.Injective centers)
     (hcenters : ∀ i, inUnitDisk (centers i))
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -279,4 +280,4 @@ theorem pair_faces_le_one_of_boundary {m : ℕ}
   have hfg := VoronoiFace.witness_injective hnoThree hnoFour hnoBoundary heq
   exact congrArg Subtype.val hfg
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

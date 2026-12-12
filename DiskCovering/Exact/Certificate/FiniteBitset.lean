@@ -11,7 +11,7 @@ public import Mathlib.Tactic
 /-! Finite bitsets with explicit range and coverage semantics.
 Masks are only a representation of subsets of the ORIGINAL `Fin count`.
 Every partition gate checks the whole bounded domain. -/
-namespace DiskCovering.Exact.FiniteBitset
+namespace DiskCovering.Exact.Certificate.FiniteBitset
 
 def mem (mask index : Nat) : Bool := mask.testBit index
 
@@ -131,4 +131,4 @@ theorem checkFull_sound {count mask : Nat} (h : checkFull count mask=true)
     (i : Fin count) : i ∈ members count mask :=
   mem_members.mpr (List.all_eq_true.mp h i (List.mem_finRange i))
 
-end DiskCovering.Exact.FiniteBitset
+end DiskCovering.Exact.Certificate.FiniteBitset

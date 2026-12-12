@@ -9,10 +9,12 @@ public import DiskCovering.N18.Lower.Classification.GuardCapacityCircle
 competitor.  The same circle, actual supporting BII faces, guards, filling,
 and origin face are kept together. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Root (thresholdU thresholdU_pos)
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -39,7 +41,7 @@ def SupportedExtraction.toSupportedCircle (S : SupportedExtraction P) :
     intro i j
     refine ⟨S.circle.length-i.val+j.val, ?_⟩
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_iterate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     have hi : i.val ≤ S.circle.length := i.isLt.le
     have heq : i.val + (S.circle.length-i.val+j.val) = S.circle.length+j.val := by omega
     rw [heq, Nat.add_mod_left, Nat.mod_eq_of_lt j.isLt]
@@ -50,7 +52,7 @@ def SupportedExtraction.toSupportedCircle (S : SupportedExtraction P) :
   owner_mem := fun i => (S.support P i).owner_mem
   inner := fun i => (innerBoundary_endpoints P _ (S.circle.edge_mem i)).1
   covers_directions := by
-    exact GuardCapacityCircle.ray_cover_shadow_sum_of_witness
+    exact DiskCovering.N18.Lower.Classification.GuardCapacityCircle.ray_cover_shadow_sum_of_witness
       (fun i => P.diagram.center (S.circle.vertex i))
       (fun i => P.diagram.center (S.circle.vertex (finRotate S.circle.length i)))
       (fun i => P.facePoint (S.support P i).face)
@@ -85,4 +87,4 @@ theorem SupportedExtraction.actual_eighteen (S : SupportedExtraction P) :
   (S.toSupportedCircle P).actual_eighteen (S.toSupportedCircle_rayCover P) S.origin
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

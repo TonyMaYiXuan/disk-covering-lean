@@ -11,9 +11,10 @@ The four rods are made from the two true responsibility endpoints and one
 common original Voronoi face witness. No cap or fan presentation is assumed.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms.ActualOuterChords
+namespace DiskCovering.N20.Lower.Classification.NormalForms.ActualOuterChords
+open Geometry.Basic (length length_le_of_sq_le sqNorm vsub)
 
-open UnitDiskVoronoi LiteralTransport AngularGeometry WindowGeometry Forest SupportedCycle
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.LiteralTransport DiskCovering.N20.Lower.Classification.AngularGeometry DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry Residual.Forest DiskCovering.N20.Lower.Classification.SupportedCycle
 noncomputable section
 
 theorem network_chord_four_rods {n F : ℕ} {G : Network 20 (n+1) F} {r : ℝ}
@@ -27,7 +28,7 @@ theorem network_chord_four_rods {n F : ℕ} {G : Network 20 (n+1) F} {r : ℝ}
     residue_lt hn ((i.val : ℤ)-1)⟩
   have hp : finRotate (n+1) previous=i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     have hi := i.isLt
     change ((((i.val : ℤ)-1)%(n+1 : ℕ)).toNat+1)%(n+1)=i.val
     rcases hn with ⟨hl,hh⟩
@@ -85,11 +86,11 @@ theorem actual_network_chord_face {R : ℝ} (D : Data R) (hRU : R ≤ radiusUppe
     {n : ℕ} (h20 : D.prepared.m=20) (hB : D.cycle.count=n+1)
     (i j : Fin (n+1))
     (hadj : VoronoiAdjacent D.prepared.center
-      (D.cycle.owner (Actual.ownerIndex D hB i))
-      (D.cycle.owner (Actual.ownerIndex D hB j))) :
+      (D.cycle.owner (LiteralTransport.Actual.ownerIndex D hB i))
+      (D.cycle.owner (LiteralTransport.Actual.ownerIndex D hB j))) :
     ∃ f : Fin D.prepared.toPreparedCover.faces.card,∃ s t : Fin 3,
-      (Actual.networkAt D h20 hB).face f s=(Actual.networkAt D h20 hB).owner i ∧
-      (Actual.networkAt D h20 hB).face f t=(Actual.networkAt D h20 hB).owner j := by
+      (LiteralTransport.Actual.networkAt D h20 hB).face f s=(LiteralTransport.Actual.networkAt D h20 hB).owner i ∧
+      (LiteralTransport.Actual.networkAt D h20 hB).face f t=(LiteralTransport.Actual.networkAt D h20 hB).owner j := by
   let M := D.boundaryModel hRU
   obtain ⟨q,hiq,hjq⟩ := M.actualLink_edge_has_face
     D.prepared.general_position.no_three D.prepared.general_position.no_four
@@ -97,13 +98,13 @@ theorem actual_network_chord_face {R : ℝ} (D : Data R) (hRU : R ≤ radiusUppe
   rw [q.linkTriangle_vertices] at hiq hjq
   obtain ⟨s,hs⟩ := exists_slot q _ hiq
   obtain ⟨t,ht⟩ := exists_slot q _ hjq
-  obtain ⟨f,hf⟩ := (Actual.faceIndex_bijective D).2 q
+  obtain ⟨f,hf⟩ := (LiteralTransport.Actual.faceIndex_bijective D).2 q
   refine ⟨f,s,t,?_,?_⟩
-  · change Fin.cast h20 ((Actual.faceIndex D f).labels s)=
-      Fin.cast h20 (D.cycle.owner (Actual.ownerIndex D hB i))
+  · change Fin.cast h20 ((LiteralTransport.Actual.faceIndex D f).labels s)=
+      Fin.cast h20 (D.cycle.owner (LiteralTransport.Actual.ownerIndex D hB i))
     rw [hf,hs]
-  · change Fin.cast h20 ((Actual.faceIndex D f).labels t)=
-      Fin.cast h20 (D.cycle.owner (Actual.ownerIndex D hB j))
+  · change Fin.cast h20 ((LiteralTransport.Actual.faceIndex D f).labels t)=
+      Fin.cast h20 (D.cycle.owner (LiteralTransport.Actual.ownerIndex D hB j))
     rw [hf,ht]
 
 /-- The needed cap bound for the literal actual boundary owner labels. -/
@@ -122,12 +123,12 @@ theorem actual_outer_chord_span {R : ℝ} {D : Data R} (E : GuardedCycle D)
   have h20 : D.prepared.m=20 := (E.count_twenty hRU).1
   let i' : Fin (n+1) := Fin.cast hB i
   let j' : Fin (n+1) := Fin.cast hB j
-  have hiCast : Actual.ownerIndex D hB i'=i := Fin.ext rfl
-  have hjCast : Actual.ownerIndex D hB j'=j := Fin.ext rfl
+  have hiCast : LiteralTransport.Actual.ownerIndex D hB i'=i := Fin.ext rfl
+  have hjCast : LiteralTransport.Actual.ownerIndex D hB j'=j := Fin.ext rfl
   have ha : VoronoiAdjacent D.prepared.center
-      (D.cycle.owner (Actual.ownerIndex D hB i'))
-      (D.cycle.owner (Actual.ownerIndex D hB j')) := by rwa [hiCast,hjCast]
-  let x := Actual.orderedRealizationAt D hRU h20 hB
+      (D.cycle.owner (LiteralTransport.Actual.ownerIndex D hB i'))
+      (D.cycle.owner (LiteralTransport.Actual.ownerIndex D hB j')) := by rwa [hiCast,hjCast]
+  let x := LiteralTransport.Actual.orderedRealizationAt D hRU h20 hB
   have hface := actual_network_chord_face D hRU h20 hB i' j' ha
   have hspan := network_chord_span x hn D.workingRadius_pos.le
     (D.below_ceiling.trans_le hRU).le i' j' d (by simpa [i',j',hB] using hj)
@@ -170,4 +171,4 @@ theorem actual_outer_chord_short {R : ℝ} {D : Data R} (E : GuardedCycle D)
   exact ⟨p,q,d,hpq,hd,actual_outer_chord_span E hRU p q ha d hq hhalf,hq⟩
 
 end
-end DiskCovering.N20.Classification.NormalForms.ActualOuterChords
+end DiskCovering.N20.Lower.Classification.NormalForms.ActualOuterChords

@@ -6,8 +6,9 @@ meta import DiskCovering.N24.Lower.B15.Radial.DirectData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.DirectPrice
-open SupportCapacity SevenGapData
+namespace DiskCovering.N24.Lower.B15.Radial.DirectPrice
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open Energy.SupportCapacity DiskCovering.N24.Lower.B15.Radial.SevenGapData
 open scoped BigOperators
 noncomputable section
 
@@ -63,7 +64,7 @@ theorem grid_floor {a : ℝ} (ha : a∈physicalDomain comparisonRadius) (k : Bin
     dsimp [xhi]; push_cast
     exact mul_le_mul piHi hit.2 ha.1 (by norm_num)
   have u0 : 0<comparisonRadius := by norm_num [comparisonRadius,comparisonQ]
-  obtain ⟨s0,_,_⟩ := ThirdRadius.trig_bounds u0 (by norm_num [comparisonRadius,comparisonQ]) ha
+  obtain ⟨s0,_,_⟩ := Energy.SupportCapacity.ThirdRadius.trig_bounds u0 (by norm_num [comparisonRadius,comparisonQ]) ha
   have s : (smin k:ℝ)≤Real.sin (Real.pi*a) := by
     rw [smin,Rat.cast_max]
     apply max_le (by simpa using s0)
@@ -89,4 +90,4 @@ theorem grid_floor {a : ℝ} (ha : a∈physicalDomain comparisonRadius) (k : Bin
   linarith
 
 end
-end DiskCovering.N24.B15.Radial.DirectPrice
+end DiskCovering.N24.Lower.B15.Radial.DirectPrice

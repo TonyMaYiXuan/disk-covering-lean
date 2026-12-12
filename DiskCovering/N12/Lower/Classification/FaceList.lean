@@ -16,11 +16,12 @@ applied.  The inverse face bijection is retained for geometry and energy:
 it identifies the single physical witness belonging to each finite row.
 -/
 
-namespace DiskCovering.N12.Classification.ActualCoverData
+namespace DiskCovering.N12.Lower.Classification.ActualCoverData
+open Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.FiniteLinkEuler
+open Geometry.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.FiniteComplex.FiniteLinkEuler
 
 noncomputable section
 
@@ -52,7 +53,7 @@ theorem mem_iff_faceLabels (f : D.Face) (i : Fin (D.B+D.I)) :
   · intro hi
     rcases hi with rfl | rfl | rfl <;> exact D.faceLabels_mem f _
 
-def faceRow (f : D.Face) : Metric.Face :=
+def faceRow (f : D.Face) : DiskCovering.N12.Lower.Energy.Metric.Face :=
   ⟨(D.faceLabels f 0).val, (D.faceLabels f 1).val, (D.faceLabels f 2).val⟩
 
 theorem faceRow_sorted (f : D.Face) :
@@ -81,7 +82,7 @@ theorem faceRow_card (f : D.Face) : (faceVertices (D.faceRow f)).card = 3 := by
   have h02 := ne_of_lt (h.1.trans h.2.1)
   simp [faceVertices, h01, h02, h12]
 
-def faceRows : List Metric.Face := List.ofFn (fun i : Fin D.F => D.faceRow (D.faceEnum i))
+def faceRows : List DiskCovering.N12.Lower.Energy.Metric.Face := List.ofFn (fun i : Fin D.F => D.faceRow (D.faceEnum i))
 
 theorem faceRows_length : D.faceRows.length = D.F := by simp [faceRows]
 
@@ -129,7 +130,7 @@ def diagram (ht : target ≤ 4/11) : RadialDiagram D.prepared.center D.ρ :=
 
 theorem faceRows_euler (ht : target ≤ 4/11) :
     D.faceRows.length+D.B+2 = 2*(D.B+D.I) := by
-  have h := D.cycle.face_count D.prepared.normalizedCover
+  have h := (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.face_count D.cycle) D.prepared.normalizedCover
     (D.diagram ht).radius_lt_half
   rw [D.faceRows_length, D.boundary_add_interior]
   exact h
@@ -145,4 +146,4 @@ theorem rowWitness_rods (i : Fin D.faceRows.length) {v : Fin (D.B+D.I)}
 
 
 end
-end DiskCovering.N12.Classification.ActualCoverData
+end DiskCovering.N12.Lower.Classification.ActualCoverData

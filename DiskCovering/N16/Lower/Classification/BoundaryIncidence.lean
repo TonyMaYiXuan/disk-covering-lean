@@ -7,7 +7,7 @@ public import DiskCovering.N16.Lower.Classification.Graph
 
 /-! The simple owner cycle binds boundary ties to unique unordered edges. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -74,4 +74,4 @@ theorem cyclic_owner_edge_unique {B : ℕ} {α : Type*} [DecidableEq α]
     · have hnext : cyclicSuccessor (by omega) a = a := (hinj hnb).trans hi.symm
       exact False.elim (cyclicSuccessor_ne_self hB a hnext)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

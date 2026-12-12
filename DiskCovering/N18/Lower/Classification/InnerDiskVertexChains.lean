@@ -19,7 +19,7 @@ strict local maximum principle for an interior site.  It is substantially
 weaker than a disk, cap, fan, or normal-form existence statement.
 -/
 
-namespace DiskCovering.N18.Classification.InnerDiskChains
+namespace DiskCovering.N18.Lower.Classification.InnerDiskChains
 
 open scoped BigOperators Classical
 open SimpleGraph
@@ -48,7 +48,7 @@ theorem selected_star_of_uncut_vertex
     (hcount : ∀ e, (incidentFaces incident e).card ≤ 2)
     (hzero : ∀ e, near v e → boundary incident coeff e = 0)
     (hlink : ∀ f g, v ∈ vertices f → v ∈ vertices g →
-      (FiniteLinkIncidence.localFaceGraph (near v) incident).Reachable f g)
+      (Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph (near v) incident).Reachable f g)
     (hv : v ∈ fillingVertices vertices coeff) :
     ∀ f, v ∈ vertices f → coeff f ≠ 0 := by
   obtain ⟨g,hg,hvg⟩ := (mem_fillingVertices vertices coeff v).1 hv
@@ -92,7 +92,7 @@ theorem filling_halfplane_of_local_maximum
     (hzero : ∀ v, v ∉ boundaryVertices → ∀ e, near v e →
       boundary incident coeff e = 0)
     (hlink : ∀ v f g, v ∈ vertices f → v ∈ vertices g →
-      (FiniteLinkIncidence.localFaceGraph (near v) incident).Reachable f g)
+      (Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph (near v) incident).Reachable f g)
     (hedge : ∀ v w, G.Adj v w → ∃ f, v ∈ vertices f ∧ w ∈ vertices f)
     (hlocal : ∀ v ∈ fillingVertices vertices coeff, v ∉ boundaryVertices →
       ∃ w, G.Adj v w ∧ value w < value v)
@@ -157,9 +157,10 @@ theorem coefficients_equal_on_connected_inner_graph
     p f g ((hmem u f).2 hf) ((hmem v g).2 hg)
 
 end
-end DiskCovering.N18.Classification.InnerDiskChains
+end DiskCovering.N18.Lower.Classification.InnerDiskChains
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (dot)
 
 open scoped BigOperators Classical
 
@@ -209,4 +210,4 @@ theorem hull_avoids_zero_of_dot_pos {c : V → Point} {s : Finset V} (d : Point)
   simp [dot] at h
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

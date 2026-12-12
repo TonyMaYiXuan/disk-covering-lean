@@ -12,7 +12,7 @@ the edge has nonzero total filling boundary, contradicting its separation
 from the boundary component.
 -/
 
-namespace DiskCovering.N18.Classification.InnerDiskChains
+namespace DiskCovering.N18.Lower.Classification.InnerDiskChains
 
 open scoped BigOperators Classical
 open SimpleGraph
@@ -80,12 +80,12 @@ theorem filling_vertices_reachable
     (hface g hgcoeff _ (hendpoint g e hge) _ (hanchor g)))
 
 end
-end DiskCovering.N18.Classification.InnerDiskChains
+end DiskCovering.N18.Lower.Classification.InnerDiskChains
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -134,12 +134,12 @@ theorem filling_skeleton_reachable (coeff : Face P → ZMod 2)
     ∀ v ∈ fillingVertices (fun f : Face P => f.val) coeff,
       (selectedGraph P coeff).Reachable root v := by
   have hboundary' : ∀ e : Edge P,
-      InnerDiskChains.boundary (fun f e => incident P f e.val) coeff e≠0 →
+      DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary (fun f e => incident P f e.val) coeff e≠0 →
       (selectedGraph P coeff).Reachable root (src P e) := by
     intro e he
-    have hvalue : InnerDiskChains.boundary (fun f e => incident P f e.val) coeff e=c e := by
+    have hvalue : DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary (fun f e => incident P f e.val) coeff e=c e := by
       have h := congrFun hfill e
-      simpa only [InnerDiskChains.boundary,Finset.sum_apply,Pi.smul_apply,
+      simpa only [DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary,Finset.sum_apply,Pi.smul_apply,
         smul_eq_mul,faceBoundary,mul_ite,mul_one,mul_zero] using h
     exact hboundary e (hvalue ▸ he)
   have hall := filling_vertices_reachable
@@ -152,4 +152,4 @@ theorem filling_skeleton_reachable (coeff : Face P → ZMod 2)
   exact hall f hf v hvf
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

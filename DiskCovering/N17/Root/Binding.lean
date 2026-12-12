@@ -23,15 +23,15 @@ theorem actual_center_binding (i : Fin 81) :
     (Actual.center i : ℝ) = (centerNumerator i : ℝ) / centerDenominator := by
   simp only [Actual.center, Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast]
 
-theorem actual_radius_binding :
-    (Actual.radius : ℝ) = (boxNumerator : ℝ) / boxDenominator := by
-  simp only [Actual.radius, Rat.cast_div, Rat.cast_natCast]
+theorem actual_boxRadius_binding :
+    (Actual.boxRadius : ℝ) = (boxNumerator : ℝ) / boxDenominator := by
+  simp only [Actual.boxRadius, Rat.cast_div, Rat.cast_natCast]
 
 theorem actual_spec_iff (z : Fin 81 → ℝ) :
     ((∀ i, |z i - (Actual.actual.center i : ℝ)| ≤ (Actual.actual.radius : ℝ)) ∧
       ∀ i, eval (Actual.actual.rows i) z = 0) ↔ RootSpec z := by
-  change ((∀ i, |z i - (Actual.center i : ℝ)| ≤ (Actual.radius : ℝ)) ∧
+  change ((∀ i, |z i - (Actual.center i : ℝ)| ≤ (Actual.boxRadius : ℝ)) ∧
     ∀ i, eval (Actual.rows i) z = 0) ↔ RootSpec z
-  simp only [actual_center_binding, actual_radius_binding, actual_rows_binding, RootSpec]
+  simp only [actual_center_binding, actual_boxRadius_binding, actual_rows_binding, RootSpec]
 
 end DiskCovering.N17.Root

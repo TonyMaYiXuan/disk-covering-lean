@@ -13,9 +13,10 @@ The scalar row retains the same two endpoints, witness and principal chord
 phase.  Its rational direction and tangent are checked over the whole
 closed phase interval; the tangent is not a restriction of that interval.
 -/
-namespace DiskCovering.MidpointLensPlane
+namespace DiskCovering.N25.Lower.Geometry.MidpointLensPlane
+open DiskCovering.Geometry.Basic (cross dot length length_nonneg length_sq sqNorm sqNorm_nonneg)
 
-open SupportCapacity SupportCapacityGeometry _root_.DiskCovering.Interval
+open DiskCovering.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry Exact.Interval
 
 def offset (w p q : Point) : Point :=
   (2*w.1-p.1-q.1,2*w.2-p.2-q.2)
@@ -31,7 +32,7 @@ structure Certificate where
 instance : Inhabited Certificate := ⟨⟨0,0,0,⟨0,0⟩,⟨0,0⟩⟩⟩
 
 def derivativeBox (c : Certificate) : Bounds :=
-  scaleBounds (mulBounds HighPrecisionTrig.piBounds c.sinAnchor) 2
+  scaleBounds (mulBounds Exact.Interval.HighPrecisionTrig.piBounds c.sinAnchor) 2
 
 def errorBox (c : Certificate) : Bounds :=
   mulBounds (subBounds (pointBounds c.slope) (derivativeBox c))
@@ -40,14 +41,14 @@ def errorBox (c : Certificate) : Bounds :=
 def check (c : Certificate) : Bool :=
   (decide (0≤c.anchor ∧ c.anchor≤1/2 ∧
     2*c.cosAnchor.hi+c.slope*c.anchor+(errorBox c).hi≤c.upper) &&
-    HighPrecisionTrig.checkSinPi c.anchor c.sinAnchor) &&
-    HighPrecisionTrig.checkCosPi c.anchor c.cosAnchor
+    Exact.Interval.HighPrecisionTrig.checkSinPi c.anchor c.sinAnchor) &&
+    Exact.Interval.HighPrecisionTrig.checkCosPi c.anchor c.cosAnchor
 
 theorem check_parts {c : Certificate} (h:check c=true) :
     (0≤c.anchor ∧ c.anchor≤1/2 ∧
       2*c.cosAnchor.hi+c.slope*c.anchor+(errorBox c).hi≤c.upper) ∧
-    HighPrecisionTrig.checkSinPi c.anchor c.sinAnchor=true ∧
-    HighPrecisionTrig.checkCosPi c.anchor c.cosAnchor=true := by
+    Exact.Interval.HighPrecisionTrig.checkSinPi c.anchor c.sinAnchor=true ∧
+    Exact.Interval.HighPrecisionTrig.checkCosPi c.anchor c.cosAnchor=true := by
   obtain ⟨ha,hcos⟩:=Bool.and_eq_true_iff.mp h
   obtain ⟨hf,hsin⟩:=Bool.and_eq_true_iff.mp ha
   exact ⟨of_decide_eq_true hf,hsin,hcos⟩
@@ -74,7 +75,7 @@ theorem offset_lens {w p q : Point}
     exact mul_nonneg (by norm_num) (Real.sqrt_nonneg _)) hsq
 
 theorem unit_projection_le {e z : Point} (he:sqNorm e≤1) : dot e z≤length z := by
-  have hid:=WheelTriangleGeometry.cross_sq_add_dot_sq e z
+  have hid:=DiskCovering.Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq e z
   have hm:=mul_le_mul_of_nonneg_right he (sqNorm_nonneg z)
   have hz:=length_sq z
   have hn:=length_nonneg z
@@ -83,27 +84,27 @@ theorem unit_projection_le {e z : Point} (he:sqNorm e≤1) : dot e z≤length z 
 theorem cosine_lens {w p q e : Point}
     (he:sqNorm e≤1) (hp:sqDist w p≤1) (hq:sqDist w q≤1) :
     dot e (offset w p q)≤
-      2*Real.cos (Real.pi*ChordPhaseCertificate.value (edgeLength p q)) := by
+      2*Real.cos (Real.pi*DiskCovering.Energy.Analytic.ChordPhaseCertificate.value (edgeLength p q)) := by
   have hl:=offset_lens hp hq
-  have harg:Real.pi*ChordPhaseCertificate.value (edgeLength p q)=
+  have harg:Real.pi*DiskCovering.Energy.Analytic.ChordPhaseCertificate.value (edgeLength p q)=
       Real.arcsin (edgeLength p q/2):=by
-    unfold ChordPhaseCertificate.value
+    unfold DiskCovering.Energy.Analytic.ChordPhaseCertificate.value
     field_simp [Real.pi_ne_zero]
   rw [harg,Real.cos_arcsin]
   exact (unit_projection_le he).trans hl
 
 theorem derivative_contains {c : Certificate} (h:check c=true) :
     Contains (derivativeBox c) (2*Real.pi*Real.sin (Real.pi*(c.anchor:ℝ))) := by
-  have hs:=HighPrecisionTrig.checkSinPi_sound (check_parts h).2.1
+  have hs:=Exact.Interval.HighPrecisionTrig.checkSinPi_sound (check_parts h).2.1
   have hh:=scaleBounds_contains
-    (mulBounds_contains HighPrecisionTrig.piBounds_contains hs) (2:ℚ)
+    (mulBounds_contains Exact.Interval.HighPrecisionTrig.piBounds_contains hs) (2:ℚ)
   simpa [derivativeBox,mul_assoc,mul_comm,mul_left_comm] using hh
 
 theorem cosine_tangent {a u : ℝ}
     (ha:a∈Set.Icc (0:ℝ) (1/2)) (hu:u∈Set.Icc (0:ℝ) (1/2)) :
     2*Real.cos (Real.pi*u)≤2*Real.cos (Real.pi*a)-
       (2*Real.pi*Real.sin (Real.pi*a))*(u-a) := by
-  have hh:=PolarEnvelope.cosine_tangent_upper
+  have hh:=DiskCovering.Energy.Analytic.PolarEnvelope.cosine_tangent_upper
     (l:=0) (h:=1/4) (φ:=0) (a:=a/2) (x:=u/2)
     (by norm_num) (by norm_num)
     ⟨by linarith [ha.1],by linarith [ha.2]⟩
@@ -119,7 +120,7 @@ theorem tangent_sound {c : Certificate} (hc:check c=true) {u : ℝ}
   have ha:(c.anchor:ℝ)∈Set.Icc (0:ℝ) (1/2):=
     ⟨by exact_mod_cast hshape.1,by simpa using (Rat.cast_le (K := ℝ)).mpr hshape.2.1⟩
   have ht:=cosine_tangent ha hu
-  have hc₀:=HighPrecisionTrig.checkCosPi_sound hcos
+  have hc₀:=Exact.Interval.HighPrecisionTrig.checkCosPi_sound hcos
   have hdiff:Contains (⟨-c.anchor,1/2-c.anchor⟩:Bounds) (u-(c.anchor:ℝ)):=by
     constructor <;> push_cast <;> linarith [hu.1,hu.2]
   have herr:((c.slope:ℝ)-2*Real.pi*Real.sin (Real.pi*(c.anchor:ℝ)))*
@@ -134,7 +135,7 @@ theorem sound {c : Certificate} (hc:check c=true) {w p q : Point}
     {x y : ℚ} (hxy:x*x+y*y≤1)
     (hp:sqDist w p≤1) (hq:sqDist w q≤1) :
     (x:ℝ)*(2*w.1-p.1-q.1)+(y:ℝ)*(2*w.2-p.2-q.2)+
-      (c.slope:ℝ)*ChordPhaseCertificate.value (edgeLength p q)≤(c.upper:ℝ) := by
+      (c.slope:ℝ)*DiskCovering.Energy.Analytic.ChordPhaseCertificate.value (edgeLength p q)≤(c.upper:ℝ) := by
   have he:sqNorm ((x:ℝ),(y:ℝ))≤1:=by
     simp only [sqNorm,pow_two]
     exact_mod_cast hxy
@@ -142,9 +143,9 @@ theorem sound {c : Certificate} (hc:check c=true) {w p q : Point}
   have hℓ:edgeLength p q∈Set.Icc (0:ℝ) 2 := by
     simpa [normalizedLength] using normalizedLength_mem (r:=1) (by norm_num)
       (by simpa using hp) (by simpa using hq)
-  have ht:=tangent_sound hc (ChordSinePlane.phase_mem hℓ)
+  have ht:=tangent_sound hc (DiskCovering.N25.Lower.Energy.ChordSinePlane.phase_mem hℓ)
   dsimp [dot,offset] at hl
   linarith
 
 end
-end DiskCovering.MidpointLensPlane
+end DiskCovering.N25.Lower.Geometry.MidpointLensPlane

@@ -15,10 +15,12 @@ All seven remaining owner arcs are the original arcs.  The selected
 deficit identity removes exactly one duplicated arc, including every
 original cap owner in the complement.  No cap pattern is assumed.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq vsub)
 
-open VoronoiAnnulusLink
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry Geometry FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -44,13 +46,13 @@ turns.  It is used directly, without the coarser E plus 1/15 bound.
 theorem repeated_rim_turn_H_bound (i : Fin D.centralBoundary.size)
     (he : D.supportOwner i=D.supportOwner (finRotate D.centralBoundary.size i)) :
     rimTurn D i+rimTurn D (finRotate D.centralBoundary.size i)≤
-      RepeatedNormalEnvelope.value 0 (D.arc (D.supportOwner i)) := by
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)) := by
   let p:=D.center (D.centralBoundary.vertex i)
   let s:=D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i))
   let q:=D.center (D.centralBoundary.vertex
     (finRotate D.centralBoundary.size (finRotate D.centralBoundary.size i)))
   let o:=D.center (D.boundary.owner (D.supportOwner i))
-  let a:=D.arc (D.supportOwner i)
+  let a:=(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)
   have hp : sqDist o p≤(2*U)^2 := by
     apply original_owner_two_radius
     rw [D.support_face_vertices]
@@ -68,11 +70,11 @@ theorem repeated_rim_turn_H_bound (i : Fin D.centralBoundary.size)
     exact hh
   have hT : 3<radialT U a:=D.owner_radius_gt_three (D.supportOwner i)
   have ho : U*radialT U a≤length o:=D.owner_radius_lower (D.supportOwner i)
-  have hg:=NNGeometry.two_turn_bound U_pos hT hp hs hq ho
-  have hphase:=NNGeometry.phase_mem (show 0<2*U by linarith [U_pos]) p q
-  have hmax:=NNEnvelope.H_maximum (T:=radialT U a) (η:=0)
+  have hg:=DiskCovering.N23.Lower.Geometry.NNGeometry.two_turn_bound U_pos hT hp hs hq ho
+  have hphase:=DiskCovering.N23.Lower.Geometry.NNGeometry.phase_mem (show 0<2*U by linarith [U_pos]) p q
+  have hmax:=DiskCovering.N23.Lower.Geometry.NNEnvelope.H_maximum (T:=radialT U a) (η:=0)
     (by linarith : 2<radialT U a) (by norm_num) (by simp)
-    (NNGeometry.mergedPhase U p q) hphase
+    (DiskCovering.N23.Lower.Geometry.NNGeometry.mergedPhase U p q) hphase
   simp only [mul_zero,zero_mul,sub_zero] at hmax
   exact hg.trans hmax
 
@@ -96,7 +98,7 @@ theorem remainingArc_mem (j : Fin 6) : C.remainingArc j∈physicalDomain U := by
   · exact C.incomingArc_mem 3
 
 theorem repeated_H_bound (hq : D.outsideCentral.card=0) :
-    C.rimIn 0+C.rimOut 3≤RepeatedNormalEnvelope.value 0 (C.incomingArc 0) := by
+    C.rimIn 0+C.rimOut 3≤DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 (C.incomingArc 0) := by
   have he:=(D.fan_zero_iff_support_repeat hq i).mp C.zero_fan
   have hn : finRotate D.centralBoundary.size (previous D.centralBoundary i)=i := by
     simp only [previous,Equiv.apply_symm_apply]
@@ -105,8 +107,8 @@ theorem repeated_H_bound (hq : D.outsideCentral.card=0) :
   rw [hn,he] at h
   change rimTurn D (portEdge D S hz (C.face 0) (C.incoming 0))+
     rimTurn D (portEdge D S hz (C.face 3) (C.outgoing 3))≤
-      RepeatedNormalEnvelope.value 0
-        (D.arc (D.supportOwner (portEdge D S hz (C.face 0) (C.incoming 0))))
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0
+        ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D S hz (C.face 0) (C.incoming 0))))
   rw [C.zero_incoming_edge,C.zero_outgoing_edge]
   linarith only [h]
 
@@ -117,7 +119,7 @@ previous inequality.
 -/
 theorem repeated_capacity_demand (hq : D.outsideCentral.card=0)
     (hshort : ∀ f : PatchFace D S,ShortPatch D S hz f) :
-    3≤FourPatchRepeatedPrice.capacitySum (C.incomingArc 0) C.remainingArc := by
+    3≤DiskCovering.N23.Lower.Geometry.FourPatchRepeatedPrice.capacitySum (C.incomingArc 0) C.remainingArc := by
   have hout0:=C.outgoing_bound 0
   have hin3:=C.incoming_bound 3
   have hin1:=C.incoming_bound 1
@@ -126,20 +128,20 @@ theorem repeated_capacity_demand (hq : D.outsideCentral.card=0)
   have hin2:=C.incoming_bound 2
   have he:=C.raw_zero_eq_last hq
   change C.incomingArc 0=C.outgoingArc 3 at he
-  change C.turn 0+C.rimIn 1≤RimPatchTurnGeometry.capacity (C.incomingArc 1)
+  change C.turn 0+C.rimIn 1≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.incomingArc 1)
     (max (C.incomingArc 0) (C.outgoingArc 3)) at hout0
-  change C.turn 3+C.rimOut 2≤RimPatchTurnGeometry.capacity (C.outgoingArc 2)
+  change C.turn 3+C.rimOut 2≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc 2)
     (max (C.outgoingArc 3) (C.incomingArc 0)) at hin3
   rw [←he,max_self] at hout0 hin3
-  change C.turn 1+C.rimOut 0≤RimPatchTurnGeometry.capacity (C.outgoingArc 0)
+  change C.turn 1+C.rimOut 0≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc 0)
     (max (C.outgoingArc 1) (C.incomingArc 2)) at hin1
-  change C.turn 2+C.rimIn 3≤RimPatchTurnGeometry.capacity (C.incomingArc 3)
+  change C.turn 2+C.rimIn 3≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.incomingArc 3)
     (max (C.incomingArc 2) (C.outgoingArc 1)) at hout2
   rw [max_comm (C.incomingArc 2) (C.outgoingArc 1)] at hout2
-  change C.turn 1+C.rimIn 2≤RimPatchTurnGeometry.capacity (C.incomingArc 2)
+  change C.turn 1+C.rimIn 2≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.incomingArc 2)
     (max (C.incomingArc 1) (C.outgoingArc 0)) at hout1
   rw [max_comm (C.incomingArc 1) (C.outgoingArc 0)] at hout1
-  change C.turn 2+C.rimOut 1≤RimPatchTurnGeometry.capacity (C.outgoingArc 1)
+  change C.turn 2+C.rimOut 1≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc 1)
     (max (C.outgoingArc 2) (C.incomingArc 3)) at hin2
   have hH:=C.repeated_H_bound hq
   have hE0:=rimTurn_le_normal_envelope D S
@@ -153,17 +155,17 @@ theorem repeated_capacity_demand (hq : D.outsideCentral.card=0)
   have h1:=C.short_turn hshort 1
   have h2:=C.short_turn hshort 2
   have h3:=C.short_turn hshort 3
-  change 3≤RimPatchTurnGeometry.capacity (C.incomingArc 1) (C.incomingArc 0)+
-    RimPatchTurnGeometry.capacity (C.outgoingArc 2) (C.incomingArc 0)+
-    RimPatchTurnGeometry.capacity (C.outgoingArc 0)
+  change 3≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.incomingArc 1) (C.incomingArc 0)+
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc 2) (C.incomingArc 0)+
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc 0)
       (max (C.outgoingArc 1) (C.incomingArc 2))+
-    RimPatchTurnGeometry.capacity (C.incomingArc 3)
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.incomingArc 3)
       (max (C.outgoingArc 1) (C.incomingArc 2))+
-    RimPatchTurnGeometry.capacity (C.incomingArc 2)
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.incomingArc 2)
       (max (C.outgoingArc 0) (C.incomingArc 1))+
-    RimPatchTurnGeometry.capacity (C.outgoingArc 1)
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc 1)
       (max (C.outgoingArc 2) (C.incomingArc 3))+
-    2*RepeatedNormalEnvelope.value 0 (C.incomingArc 0)+
+    2*DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 (C.incomingArc 0)+
     pricedEnvelope .E U 0 (C.outgoingArc 0)+pricedEnvelope .E U 0 (C.incomingArc 3)
   linarith only [hout0,hin3,hin1,hout2,hout1,hin2,hH,hE0,hE3,ht,h0,h1,h2,h3]
 
@@ -189,14 +191,14 @@ theorem seven_arc_resource (hB : D.B=14) (hs : D.centralShell.card=8)
     exact (D.fan_zero_iff_support_repeat hq i).mp C.zero_fan
   have hr:=selectedRepeatDeficit_eq_of_collision D S hz
     (b14_selected_repeat_count_le_one D S hB hs hq hz) c d hcd howner
-  have hsum : (∑ c : Charge D S,D.arc (chargeOwner D S hz c))=
+  have hsum : (∑ c : Charge D S,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))=
       ∑ j : Fin 8,C.rawArc j := by
     calc
-      _=∑ p : PatchFace D S×Fin 2,D.arc (chargeOwner D S hz (.inr p)):=
-        AllPatchPorts.charge_sum D S C.normal_card (fun c=>D.arc (chargeOwner D S hz c))
+      _=∑ p : PatchFace D S×Fin 2,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inr p)):=
+        DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.AllPatchPorts.charge_sum D S C.normal_card (fun c=>(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))
       _=∑ p : Port D S,portArc D S hz p := by
         change (∑ p : PatchFace D S×Fin 2,portArc D S hz (p.1.val,p.2))=_
-        exact Equiv.sum_comp (AllPatchPorts.portEquiv D S C.normal_card) (portArc D S hz)
+        exact Equiv.sum_comp (DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.AllPatchPorts.portEquiv D S C.normal_card) (portArc D S hz)
       _=_:=C.raw_sum.symm
   have hraw : (∑ j : Fin 8,C.rawArc j)=
       2*C.incomingArc 0+∑ j : Fin 6,C.remainingArc j := by
@@ -213,7 +215,7 @@ theorem seven_arc_resource (hB : D.B=14) (hs : D.centralShell.card=8)
   rw [hB,hr] at h
   simp only [ownerDeficit,Finset.sum_sub_distrib,Finset.sum_const,
     Finset.card_univ,hc,nsmul_eq_mul,Nat.cast_ofNat] at h
-  change 8*(gapCap : ℝ)-(∑ c : Charge D S,D.arc (chargeOwner D S hz c))≤
+  change 8*(gapCap : ℝ)-(∑ c : Charge D S,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c))≤
     14*(gapCap : ℝ)-1+((gapCap : ℝ)-C.incomingArc 0) at h
   rw [hsum,hraw] at h
   linarith only [h]
@@ -223,7 +225,7 @@ theorem impossible (hB : D.B=14) (hs : D.centralShell.card=8)
     (hq : D.outsideCentral.card=0) (hc : Fintype.card (Charge D S)=8)
     (hshort : ∀ f : PatchFace D S,ShortPatch D S hz f) : False := by
   have hdemand:=C.repeated_capacity_demand hq hshort
-  have hbound:=FourPatchRepeatedPriceInput.strict C.remainingArc
+  have hbound:=DiskCovering.N23.Lower.Geometry.FourPatchRepeatedPriceInput.strict C.remainingArc
     (C.incomingArc_mem 0) C.remainingArc_mem (C.seven_arc_resource hB hs hq hc)
   exact (not_lt_of_ge hdemand) hbound
 
@@ -281,4 +283,4 @@ theorem r1_root_degree_ge_five
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

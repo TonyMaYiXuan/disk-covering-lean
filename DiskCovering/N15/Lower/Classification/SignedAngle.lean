@@ -18,9 +18,12 @@ The latter includes zero on an edge or at a vertex, so no unstated generic
 position condition relative to the prescribed origin is required.
 -/
 
-namespace DiskCovering.N15.Classification.SignedAngle
+namespace DiskCovering.N15.Lower.Classification.SignedAngle
+open Geometry.Radial (length_vsmul_nonneg)
+open Geometry.Rod (orient)
+open Geometry.Basic (InTriangle cross dot vsmul vsub)
 
-open VectorAngle
+open Geometry.Basic.VectorAngle
 noncomputable section
 
 def weight (u v : Point) : ℝ :=
@@ -210,7 +213,7 @@ edge contributes the positive vertex angle. -/
 theorem triangleWeight_pos_of_origin {a b c : Point}
     (harea : 0 < cross (vsub b a) (vsub c a))
     (hzero : InTriangle a b c (0,0)) : 0 < triangleWeight a b c := by
-  have hh := hzero.halfplanes harea
+  have hh := (Geometry.Rod.InTriangle.halfplanes (hp := hzero)) harea
   have horient (u v : Point) : orient u v (0,0) = cross u v := by
     unfold orient cross vsub
     ring
@@ -254,4 +257,4 @@ theorem inTriangle_swap_last {a b c p : Point}
     linarith
 
 end
-end DiskCovering.N15.Classification.SignedAngle
+end DiskCovering.N15.Lower.Classification.SignedAngle

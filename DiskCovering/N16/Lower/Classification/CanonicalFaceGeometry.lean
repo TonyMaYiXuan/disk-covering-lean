@@ -6,11 +6,12 @@ public import DiskCovering.N16.Lower.Classification.CanonicalFaceBinding
 
 /-! Shared-edge orientation for the canonical actual-face rows. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular cross vsub)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -70,4 +71,4 @@ theorem canonicalFaces_shared_edge_opposite {centers : Fin 16 → Point}
     (hgm b (by rw [hg]; simp)) (hgm d (by rw [hg]; simp))
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

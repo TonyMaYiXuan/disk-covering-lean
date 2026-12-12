@@ -12,7 +12,7 @@ the actual supported core, the complete mixed-face cycle and all thirteen
 responsibility arcs; it imposes no symmetry on the covering centers.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
 
 noncomputable section
 
@@ -26,4 +26,4 @@ theorem outerEdgesAreBoundary_thirteen (_S : SupportedCycle G)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

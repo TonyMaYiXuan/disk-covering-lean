@@ -4,9 +4,11 @@ public import DiskCovering.N26.Lower.Minimality.FanTransport
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FanRefinements
-open Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle FiniteDirectedCycles
-open CentralRootBlock TwoLayerBoundaryCount FullRim FanDomain Residual.B15Macro
+namespace DiskCovering.N26.Lower.Minimality.FanRefinements
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Minimality.FullRim DiskCovering.N26.Lower.Minimality.FanDomain B15.Macro.Residual.B15Macro
 open scoped Classical BigOperators
 noncomputable section
 
@@ -54,21 +56,21 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho
 
 theorem exact_count (b : Fin A.rim.size) : capCount (fans D A hb full b)=(skipped D A hb full).card := by
   let score := fun i : Fin A.rim.size =>
-    ∑ j : Fin (A.advance i), if NineFans.width D A hb full i j=2 then 1 else 0
+    ∑ j : Fin (A.advance i), if DiskCovering.N26.Lower.Minimality.NineFans.width D A hb full i j=2 then 1 else 0
   have eq : capCount (fans D A hb full b)=∑ i : Fin A.rim.size, score (rotateAt b i) := by
     simp only [capCount,fans,steps,List.map_ofFn,List.sum_ofFn,flags,Function.comp_apply,score,sector,rotateAt]
   have rearrange : (∑ i,score (rotateAt b i))=∑ i,score i :=
     (Equiv.ofBijective (rotateAt b) (rotateAt_bijective b)).sum_comp score
   rw [eq,rearrange,skipped,Finset.card_filter]
-  change (∑ i,∑ j,if NineFans.width D A hb full i j=2 then 1 else 0)=
-    ∑ u : Steps A, if NineFans.width D A hb full u.1 u.2=2 then 1 else 0
-  exact (Fintype.sum_sigma (fun u : Steps A => if NineFans.width D A hb full u.1 u.2=2 then 1 else 0)).symm
+  change (∑ i,∑ j,if DiskCovering.N26.Lower.Minimality.NineFans.width D A hb full i j=2 then 1 else 0)=
+    ∑ u : Steps A, if DiskCovering.N26.Lower.Minimality.NineFans.width D A hb full u.1 u.2=2 then 1 else 0
+  exact (Fintype.sum_sigma (fun u : Steps A => if DiskCovering.N26.Lower.Minimality.NineFans.width D A hb full u.1 u.2=2 then 1 else 0)).symm
 
 /-- All refinements of an actual macro can now be enumerated in integers.
 The distinct original two-step chord bound is applied after all two-step
 occurrences have been counted in the same ring. -/
 theorem contains (hR : R≤workingUpper) (hm : D.m=26) (b : Fin A.rim.size) :
-    fans D A hb full b∈refinements (NineRings.word D A hb b) := by
+    fans D A hb full b∈refinements (DiskCovering.N26.Lower.Minimality.NineRings.word D A hb b) := by
   obtain ⟨_,_,rows⟩ := budget D A hb full hR hm b
   have prod := complete_product (fans D A hb full b) (fun w hw => (rows w hw).2)
   rw [«macro» D A hb full hR b] at prod
@@ -76,4 +78,4 @@ theorem contains (hR : R≤workingUpper) (hm : D.m=26) (b : Fin A.rim.size) :
   exact ⟨prod,decide_eq_true ((exact_count D A hb full b).symm ▸ skipped_count D A hb full hR)⟩
 
 end
-end DiskCovering.N26.Minimality.FanRefinements
+end DiskCovering.N26.Lower.Minimality.FanRefinements

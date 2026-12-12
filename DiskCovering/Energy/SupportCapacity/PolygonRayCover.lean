@@ -13,9 +13,10 @@ Consequently repeated edge owners may be grouped in one physical disk before
 applying the finite circular-cap measure inequality.
 -/
 
-namespace DiskCovering.PolygonRayCover
+namespace DiskCovering.Energy.SupportCapacity.PolygonRayCover
+open Geometry.Basic (Rotation blend cross length sqNorm vsmul)
 
-open AngleIncrement PolarChordDistance FiniteSectorPacking UnitDiskVoronoi
+open DiskCovering.Energy.SupportCapacity.AngleIncrement Geometry.Basic.AngleIncrement Geometry.Wheel.PolarChordDistance Geometry.FiniteComplex.FiniteSectorPacking Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -40,7 +41,7 @@ theorem lift_rep (p : ℕ → Point) (a : ℝ) (n : ℕ)
   | succ i ih =>
       intro hi
       rw [lift_succ]
-      exact AngleIncrement.second_endpoint_phase (hp i (by omega))
+      exact DiskCovering.Energy.SupportCapacity.AngleIncrement.second_endpoint_phase (hp i (by omega))
         (hp (i + 1) hi) (ih (by omega))
 
 theorem upcross (v : ℕ → ℝ) (x : ℝ) (n : ℕ)
@@ -58,7 +59,7 @@ theorem positive_cross_of_increment {p q : Point}
     (hp : 0 < length p) (hq : 0 < length q)
     (hδ : 0 < signedIncrement p q) (hπ : signedIncrement p q < Real.pi) :
     0 < cross p q := by
-  have h := SignedAngle.cross_value p q
+  have h := Geometry.Basic.SignedAngle.cross_value p q
   rw [signed_value_eq_increment hp hq] at h
   rw [h]
   exact mul_pos (mul_pos hp hq) (Real.sin_pos_of_pos_of_lt_pi hδ hπ)
@@ -107,7 +108,7 @@ theorem axis_ray_cover (p c : ℕ → Point) (R : ℕ → ℝ) (n : ℕ) (hn : 0
     · have hxhi' : 2 * Real.pi * t < lift p 0 (i + 1) := lt_of_le_of_ne hxhi heq
       have hstep := lift_succ p 0 i
       have hδ : 0 < signedIncrement (p i) (p (i + 1)) := by linarith
-      have hangle : VectorAngle.angle (p i) (p (i + 1)) =
+      have hangle : Geometry.Basic.VectorAngle.angle (p i) (p (i + 1)) =
           signedIncrement (p i) (p (i + 1)) := by
         rw [← abs_signedIncrement (hp i (by omega)) (hp (i + 1) (by omega)),
           abs_of_pos hδ]
@@ -115,7 +116,7 @@ theorem axis_ray_cover (p c : ℕ → Point) (R : ℕ → ℝ) (n : ℕ) (hn : 0
         (hp (i + 1) (by omega)) hδ (hshort i hi)
       have hcone := unit_mem_positiveCone hcross (hrep i (by omega))
         (show 2 * Real.pi * t ∈ Set.Ioo (lift p 0 i)
-          (lift p 0 i + VectorAngle.angle (p i) (p (i + 1))) from
+          (lift p 0 i + Geometry.Basic.VectorAngle.angle (p i) (p (i + 1))) from
           ⟨hxlo, by rw [hangle, ← hstep]; exact hxhi'⟩)
       obtain ⟨b, s, hb, hs, he⟩ := positiveCone_as_open_segment hcone
       have hblend : blend b (p i) (p (i + 1)) =
@@ -128,7 +129,7 @@ theorem axis_ray_cover (p c : ℕ → Point) (R : ℕ → ℝ) (n : ℕ) (hn : 0
         apply Prod.ext <;> simp only [vsmul] <;> field_simp [hs.ne']
       refine ⟨i, hi, 1 / s, by positivity, ?_⟩
       rw [← hblend]
-      exact DiskRayCone.blend_in_disk hb.1.le hb.2.le (hleft i hi) (hright i hi)
+      exact Geometry.CentralPatch.DiskRayCone.blend_in_disk hb.1.le hb.2.le (hleft i hi) (hright i hi)
 
 theorem increment_rotation (rot : Rotation) {p q : Point}
     (hp : 0 < length p) (hq : 0 < length q) :
@@ -137,7 +138,7 @@ theorem increment_rotation (rot : Rotation) {p q : Point}
     simpa only [length, rot.sqNorm_apply] using hp
   have hq' : 0 < length (rot.apply q) := by
     simpa only [length, rot.sqNorm_apply] using hq
-  rw [← signed_value_eq_increment hp' hq', SignedAngle.rotation_value,
+  rw [← signed_value_eq_increment hp' hq', Geometry.Basic.SignedAngle.rotation_value,
     signed_value_eq_increment hp hq]
 
 /-- Shared disk-cap estimate for any positive-winding finite polygon.
@@ -152,11 +153,11 @@ theorem one_le_sum_widths {ι : Type*} [Fintype ι]
     (hR : ∀ o, 0 ≤ R o) (hc : ∀ o, R o < length (c o))
     (hleft : ∀ i < n, sqDist (p i) (c (owner i)) ≤ (R (owner i)) ^ 2)
     (hright : ∀ i < n, sqDist (p (i + 1)) (c (owner i)) ≤ (R (owner i)) ^ 2) :
-    1 ≤ ∑ o, DiskRayCone.width (c o) (R o) := by
+    1 ≤ ∑ o, Geometry.CentralPatch.DiskRayCone.width (c o) (R o) := by
   have hp0 : 0 < sqNorm (p 0) := by
     have h := hp 0 (by omega)
     exact Real.sqrt_pos.mp h
-  let rot := Rotation.align (p 0) hp0
+  let rot := Geometry.Basic.Rotation.align (p 0) hp0
   let q : ℕ → Point := fun i => rot.apply (p i)
   have hlen (x : Point) : length (rot.apply x) = length x := by
     simp only [length, rot.sqNorm_apply]
@@ -165,7 +166,7 @@ theorem one_le_sum_widths {ι : Type*} [Fintype ι]
     simpa only [q, hlen] using hp i hi
   have hstart : q 0 = polarPoint (length (q 0)) 0 := by
     have hq0 : q 0 = (length (p 0), 0) := by
-      simpa only [q, rot, length] using Rotation.align_axis (p 0) hp0
+      simpa only [q, rot, length] using Geometry.Basic.Rotation.align_axis (p 0) hp0
     rw [show length (q 0) = length (p 0) from hlen (p 0), hq0]
     simp only [polarPoint, Real.cos_zero, Real.sin_zero, mul_one, mul_zero]
   have hincrement (i : ℕ) (hi : i < n) :
@@ -185,13 +186,13 @@ theorem one_le_sum_widths {ι : Type*} [Fintype ι]
     (fun i => R (owner i)) n hn hq hstart hqturn hqshort
     (fun i hi => by simpa only [q, rot.sqDist_apply] using hleft i hi)
     (fun i hi => by simpa only [q, rot.sqDist_apply] using hright i hi)
-  have h := DiskRayCone.one_le_sum_widths (fun o => rot.apply (c o)) R hR
+  have h := Geometry.CentralPatch.DiskRayCone.one_le_sum_widths (fun o => rot.apply (c o)) R hR
     (fun o => by simpa only [hlen] using hc o) (by
       intro t ht
       obtain ⟨i, _hi, s, hs, hd⟩ := hcover t ht
       exact ⟨owner i, s, hs, hd⟩)
-  simpa only [DiskRayCone.width, hlen] using h
+  simpa only [Geometry.CentralPatch.DiskRayCone.width, hlen] using h
 
 
 end
-end DiskCovering.PolygonRayCover
+end DiskCovering.Energy.SupportCapacity.PolygonRayCover

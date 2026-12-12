@@ -4,7 +4,7 @@ public import DiskCovering.N25.Lower.B16.LensEnvelope.Model
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.LensEnvelope
+namespace DiskCovering.N25.Lower.B16.LensEnvelope
 
 def entry : Fin 7 → Source := ![
   ⟨1, (11/5), (197173/500000), (10298553/50000000), [
@@ -52,4 +52,4 @@ def entry : Fin 7 → Source := ![
   ]⟩
 ]
 
-end DiskCovering.N25.B16.LensEnvelope
+end DiskCovering.N25.Lower.B16.LensEnvelope

@@ -13,14 +13,18 @@ positive owner orientation after interchanging the endpoints when needed.
 A common shell vertex sees every intervening owner. Each unit step is one
 positively oriented original Voronoi face. -/
 
-namespace DiskCovering.N25.Classification.B14AnnularWord
+namespace DiskCovering.N25.Lower.Classification.B14AnnularWord
+open Root (radius_lt_quarter)
+open DiskCovering.Geometry.Basic (cross vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Rod (orient)
 
-open B15.NineExterior.SupportOrder CentralPatchBoundary UnitDiskVoronoi TwoLayerBoundaryCount
+open B15.K9.Exterior.SupportOrder.NineExterior DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock) [NeZero D.size]
-abbrev Lifted := Lift.CyclicLift (C.centralSupporter D)
+abbrev Lifted := B15.K9.Exterior.SupportOrder.NineExterior.Lift.CyclicLift (C.centralSupporter D)
 
 def first (L : Lifted C D) (j : Fin D.size) : Fin C.boundary.count :=
   if L.reverse then C.centralSupporter D (finRotate D.size j) else C.centralSupporter D j
@@ -29,13 +33,13 @@ def last (L : Lifted C D) (j : Fin D.size) : Fin C.boundary.count :=
   if L.reverse then C.centralSupporter D j else C.centralSupporter D (finRotate D.size j)
 
 theorem ends (L : Lifted C D) (j : Fin D.size) :
-    Annulus.Endpoints C D (finRotate D.size j) (first C D L j) (last C D L j) := by
+    DiskCovering.N25.Lower.Classification.Annulus.Endpoints C D (finRotate D.size j) (first C D L j) (last C D L j) := by
   cases h : L.reverse <;>
-    simp [Annulus.Endpoints,first,last,h,VoronoiAnnulusLink.previous]
+    simp [DiskCovering.N25.Lower.Classification.Annulus.Endpoints,first,last,h,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous]
 
 theorem gap (L : Lifted C D) (j : Fin D.size) :
-    L.increment j=Arc.position (first C D L j) (last C D L j) := by
-  rw [L.increment_eq_position (Lift.nonconstant C D)]
+    L.increment j=B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (first C D L j) (last C D L j) := by
+  rw [L.increment_eq_position (B15.K9.Exterior.SupportOrder.NineExterior.Lift.nonconstant C D)]
   cases h : L.reverse <;> simp only [first,last,h,Bool.false_eq_true,ite_false,ite_true]
 
 theorem gap_bound (hB : C.boundary.count=14) (L : Lifted C D) (j : Fin D.size) :
@@ -46,95 +50,95 @@ theorem gap_bound (hB : C.boundary.count=14) (L : Lifted C D) (j : Fin D.size) :
     apply outside_four_steps C D q
     intro i
     have c := L.complement_arc_bound j i
-    have cq : Arc.position q (C.centralSupporter D i)≤C.boundary.count-L.increment j := by
+    have cq : B15.K9.Exterior.SupportOrder.NineExterior.Arc.position q (C.centralSupporter D i)≤C.boundary.count-L.increment j := by
       cases hr : L.reverse <;> simpa only [q,hr,Bool.false_eq_true,ite_false,ite_true] using c
     omega
-  have hh := Annulus.endpoints_on C D (finRotate D.size j) (ends C D L j)
-  have span := Annulus.common_span C D (finRotate D.size j) hh.1 hh.2
+  have hh := DiskCovering.N25.Lower.Classification.Annulus.endpoints_on C D (finRotate D.size j) (ends C D L j)
+  have span := DiskCovering.N25.Lower.Classification.Annulus.common_span C D (finRotate D.size j) hh.1 hh.2
   let a := first C D L j
   let b := last C D L j
   have ha := a.isLt
   have hb := b.isLt
-  have hg : L.increment j=Arc.position a b := gap C D L j
+  have hg : L.increment j=B15.K9.Exterior.SupportOrder.NineExterior.Arc.position a b := gap C D L j
   change min ((a.val-b.val)+(b.val-a.val)) (C.boundary.count-((a.val-b.val)+(b.val-a.val))) ≤ C.boundary.count-11 at span
-  rw [Lift.position_linear] at hg
+  rw [B15.K9.Exterior.SupportOrder.NineExterior.Lift.position_linear] at hg
   split_ifs at hg <;> omega
 
 private theorem coord (hB : C.boundary.count=14) (a : Fin C.boundary.count) {d : Nat} (hd : d≤3) :
-    Annulus.coordinate a (Arc.point a d)=(d:ℤ) := by
+    DiskCovering.N25.Lower.Classification.Annulus.coordinate a (B15.K9.Exterior.SupportOrder.NineExterior.Arc.point a d)=(d:ℤ) := by
   have ha := a.isLt
   simp only [hB] at ha
-  simp only [Annulus.coordinate,Arc.point,Fin.val_mk,hB]
+  simp only [DiskCovering.N25.Lower.Classification.Annulus.coordinate,B15.K9.Exterior.SupportOrder.NineExterior.Arc.point,Fin.val_mk,hB]
   split_ifs <;> omega
 
-private theorem span_of_adj (hB : C.boundary.count=14) (noChord : B14FaceBudget.NoChord C)
+private theorem span_of_adj (hB : C.boundary.count=14) (noChord : DiskCovering.N25.Lower.Classification.B14FaceBudget.NoChord C)
     (a b : Fin C.boundary.count) (h : VoronoiAdjacent C.center (C.boundary.owner a) (C.boundary.owner b)) :
-    BoundaryPathSpan.cyclicSpan a b≤1 := by
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a b≤1 := by
   have ha := a.isLt
   have hb := b.isLt
   rcases noChord a b h with h | h
   all_goals
     have he := congrArg Fin.val h
-    simp only [RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hB] at he
-    simp only [BoundaryPathSpan.cyclicSpan,hB]
+    simp only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,hB] at he
+    simp only [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan,hB]
     omega
 
 theorem on_run (hB : C.boundary.count=14) (full : C.centralBlock=interiorSites C.center)
-    (noChord : B14FaceBudget.NoChord C) (L : Lifted C D) (j : Fin D.size) (t : Nat)
+    (noChord : DiskCovering.N25.Lower.Classification.B14FaceBudget.NoChord C) (L : Lifted C D) (j : Fin D.size) (t : Nat)
     (ht : t≤L.increment j) :
-    Annulus.OnFan C D (finRotate D.size j) (Arc.point (first C D L j) t) := by
+    DiskCovering.N25.Lower.Classification.Annulus.OnFan C D (finRotate D.size j) (B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) t) := by
   have ep := ends C D L j
-  have both := Annulus.endpoints_on C D (finRotate D.size j) ep
+  have both := DiskCovering.N25.Lower.Classification.Annulus.endpoints_on C D (finRotate D.size j) ep
   have hg := gap_bound C D hB L j
-  have endAt : Arc.point (first C D L j) (L.increment j)=last C D L j := by
-    rw [gap C D L j,Arc.point_position]
+  have endAt : B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) (L.increment j)=last C D L j := by
+    rw [gap C D L j,B15.K9.Exterior.SupportOrder.NineExterior.Arc.point_position]
   by_cases h0 : t=0
-  · simpa only [h0,Arc.point_zero] using both.1
+  · simpa only [h0,B15.K9.Exterior.SupportOrder.NineExterior.Arc.point_zero] using both.1
   by_cases he : t=L.increment j
   · simpa only [he,endAt] using both.2
-  apply Annulus.intermediate C D (finRotate D.size j) full (by omega) (by omega) ep
+  apply DiskCovering.N25.Lower.Classification.Annulus.intermediate C D (finRotate D.size j) full (by omega) (by omega) ep
   · rw [coord C hB _ (by omega)]; omega
   · rw [coord C hB _ (by omega),←endAt,coord C hB _ hg]; omega
   · intro a b _ _ hab
     exact span_of_adj C hB noChord a b hab
 
 theorem original_face (hB : C.boundary.count=14) (full : C.centralBlock=interiorSites C.center)
-    (noChord : B14FaceBudget.NoChord C) (L : Lifted C D) (j : Fin D.size) (t : Nat)
+    (noChord : DiskCovering.N25.Lower.Classification.B14FaceBudget.NoChord C) (L : Lifted C D) (j : Fin D.size) (t : Nat)
     (ht : t<L.increment j) :
-    let a := Arc.point (first C D L j) t
-    let b := Arc.point (first C D L j) (t+1)
+    let a := B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) t
+    let b := B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) (t+1)
     let shell := D.vertex (finRotate D.size j)
     ({C.boundary.owner a,C.boundary.owner b,shell} : Finset (Fin C.m))∈voronoiFaces C.center ∧
       0<orient (C.center (C.boundary.owner a)) (C.center (C.boundary.owner b)) (C.center shell) := by
-  let a := Arc.point (first C D L j) t
-  let b := Arc.point (first C D L j) (t+1)
+  let a := B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) t
+  let b := B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) (t+1)
   let shell := D.vertex (finRotate D.size j)
-  have nb : C.boundary.next a=b := by rw [C.boundary_next_eq_rotate]; exact (Arc.point_succ _ _).symm
+  have nb : C.boundary.next a=b := by rw [C.boundary_next_eq_rotate]; exact (B15.K9.Exterior.SupportOrder.NineExterior.Arc.point_succ _ _).symm
   have oo := C.boundary_step_adjacent a
   rw [nb] at oo
   have sa := on_run C D hB full noChord L j t ht.le
   have sb := on_run C D hB full noChord L j (t+1) (by omega)
-  have hm := VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
+  have hm := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
     C.normalizedCover C.private_points oo sb sa.symm
   have hr : ρ < 1/2 := C.radius_lt.trans (radius_lt_quarter.trans (by norm_num))
   let f : VoronoiFace C.center := ⟨_,hm⟩
   have firstM : C.boundary.owner a ∈ f.val := by simp [f]
   have lastM : C.boundary.owner (C.boundary.next a)∈f.val := by rw [nb]; simp [f]
-  have h := BoundaryFaceOrientation.boundary_face_third_left C.boundary C.normalizedCover hr a f
+  have h := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_third_left C.boundary C.normalizedCover hr a f
     firstM lastM (show shell∈f.val by simp [f,shell]) sa.1.symm (by rw [nb]; exact sb.1.symm)
   exact ⟨hm,by simpa only [nb] using h⟩
 
 omit [NeZero D.size] in
 private theorem rim_orientation (j : Fin D.size) :
     0<orient (C.center (D.vertex j)) (C.center (D.support j)) (C.center (D.vertex (finRotate D.size j))) := by
-  obtain ⟨v,hv,_,_,_,ha,hb,hp⟩ := VoronoiFaceOrientation.directed_edge_owners
+  obtain ⟨v,hv,_,_,_,ha,hb,hp⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners
     C.normalizedCover (D.outsideFace j) (D.outside_edge j)
   rw [D.outside_vertices] at hv
   simp only [Finset.mem_insert,Finset.mem_singleton] at hv
   have eq : v=D.support j := hv.elim (fun h => False.elim (ha h.symm))
     (fun h => h.elim (fun t => False.elim (hb t.symm)) id)
   rw [eq] at hp
-  rw [VoronoiFaceOrientation.orient_rotate (C.center (D.vertex (finRotate D.size j)))
+  rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.orient_rotate (C.center (D.vertex (finRotate D.size j)))
     (C.center (D.vertex j)) (C.center (D.support j))]
   exact hp
 
@@ -150,7 +154,7 @@ theorem owner_ne_vertex (i : Fin C.boundary.count) (j : Fin D.size) : C.boundary
 same oriented shell-to-owner halfedge. This rules out reflection of the
 physical outer polygon independently of any numerical certificate. -/
 theorem forward (hB : C.boundary.count=14) (full : C.centralBlock=interiorSites C.center)
-    (noChord : B14FaceBudget.NoChord C) (L : Lifted C D) : L.reverse=false := by
+    (noChord : DiskCovering.N25.Lower.Classification.B14FaceBudget.NoChord C) (L : Lifted C D) : L.reverse=false := by
   by_contra h
   have rev : L.reverse=true := by cases he : L.reverse <;> simp [he] at *
   obtain ⟨j,hj⟩ : ∃ j,0<L.increment j := by
@@ -167,10 +171,10 @@ theorem forward (hB : C.boundary.count=14) (full : C.centralBlock=interiorSites 
   let u := C.boundary.owner s
   let v := C.boundary.owner n
   let k := D.vertex j₂
-  have point0 : Arc.point (first C D L j) 0 = s := by
-    simp only [Arc.point_zero, first, rev, ite_true, s, j₁]
-  have point1 : Arc.point (first C D L j) (0+1)=n := by
-    rw [Arc.point_succ,Arc.point_zero]
+  have point0 : B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) 0 = s := by
+    simp only [B15.K9.Exterior.SupportOrder.NineExterior.Arc.point_zero, first, rev, ite_true, s, j₁]
+  have point1 : B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (first C D L j) (0+1)=n := by
+    rw [B15.K9.Exterior.SupportOrder.NineExterior.Arc.point_succ,B15.K9.Exterior.SupportOrder.NineExterior.Arc.point_zero]
     simp only [first,rev,ite_true,n,s,j₁,C.boundary_next_eq_rotate]
   have p := original_face C D hB full noChord L j 0 hj
   dsimp only at p
@@ -196,8 +200,8 @@ theorem forward (hB : C.boundary.count=14) (full : C.centralBlock=interiorSites 
   have huk : u≠k := owner_ne_vertex C D s j₂
   have hvk : v≠k := owner_ne_vertex C D n j₂
   have p₀ : 0<orient (C.center x) (C.center u) (C.center v) := by
-    rw [←VoronoiFaceOrientation.orient_rotate]; exact pos
-  have contra := VoronoiFourStar.orient_other_face C.normalizedCover hux.symm hvx.symm huv hxk huk hvk
+    rw [←DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.orient_rotate]; exact pos
+  have contra := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.orient_other_face C.normalizedCover hux.symm hvx.symm huv hxk huk hvk
     (by
       convert face using 1
       ext a
@@ -213,8 +217,8 @@ structure Physical (L : Lifted C D) : Prop where
   total : (∑ j,L.increment j)=14
   small : ∀ j,L.increment j≤3
   face : ∀ j t,t<L.increment j →
-    let a := Arc.point (C.centralSupporter D j) t
-    let b := Arc.point (C.centralSupporter D j) (t+1)
+    let a := B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (C.centralSupporter D j) t
+    let b := B15.K9.Exterior.SupportOrder.NineExterior.Arc.point (C.centralSupporter D j) (t+1)
     let x := D.vertex (finRotate D.size j)
     ({C.boundary.owner a,C.boundary.owner b,x} : Finset (Fin C.m))∈voronoiFaces C.center ∧
       0<orient (C.center (C.boundary.owner a)) (C.center (C.boundary.owner b)) (C.center x)
@@ -223,8 +227,8 @@ structure Physical (L : Lifted C D) : Prop where
       (C.center (D.vertex (finRotate D.size j)))
 
 theorem physical (hB : C.boundary.count=14) (full : C.centralBlock=interiorSites C.center)
-    (noChord : B14FaceBudget.NoChord C) : ∃ L : Lifted C D,Physical C D L := by
-  obtain ⟨L⟩ := Lift.actual_lift C D
+    (noChord : DiskCovering.N25.Lower.Classification.B14FaceBudget.NoChord C) : ∃ L : Lifted C D,Physical C D L := by
+  obtain ⟨L⟩ := B15.K9.Exterior.SupportOrder.NineExterior.Lift.actual_lift C D
   have hrev := forward C D hB full noChord L
   refine ⟨L,hrev,L.increment_sum.trans hB,gap_bound C D hB L,?_,?_⟩
   · intro j t ht
@@ -239,4 +243,4 @@ theorem physical (hB : C.boundary.count=14) (full : C.centralBlock=interiorSites
     tauto
 
 end
-end DiskCovering.N25.Classification.B14AnnularWord
+end DiskCovering.N25.Lower.Classification.B14AnnularWord

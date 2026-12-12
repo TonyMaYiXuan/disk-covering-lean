@@ -17,13 +17,17 @@ the next central vertex. Their successive rays from the actual outer center
 have positive cross products.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialOuterOrientation
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialOuterOrientation
+open DiskCovering.Geometry.Basic (blend blend_inUnitDisk blend_linear cross dot sqDist_eq sqDist_pos sqNorm sqNorm_nonneg unitDisk_iff vadd vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryPoint)
+open DiskCovering.Geometry.Circle (CircularCap unit_pair_chord_level unit_pair_norm_sum)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le center_strict_nearest positive_small_blend strict_cell_blend unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
-open DiskCovering.UnitDiskVoronoi.RadialCentralCycle
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralCycle
 
 noncomputable section
 
@@ -56,7 +60,7 @@ theorem bisector_center_orientation_of_seed {c d A B X : Point}
     (hX : gap c d X<0) (hseed : 0≤cross (vsub B A) (vsub X A)) :
     0<cross (vsub A c) (vsub B c) := by
   have hc := gap_at_center_neg hcd
-  have hne := VectorAngle.cross_ne_of_shared_equidistance (sqDist_pos hcd) hAB hA hB
+  have hne := Basic.VectorAngle.cross_ne_of_shared_equidistance (sqDist_pos hcd) hAB hA hB
   have hcrossId : cross (vsub B A) (vsub c A)=cross (vsub A c) (vsub B c) := by
     unfold cross vsub
     ring
@@ -142,7 +146,7 @@ theorem center_strictly_below_chord {B C c : Point} {R : ℝ}
     (hwall : sqNorm c<1-R^2)
     (hBc : sqDist B c≤R^2) (hCc : sqDist C c≤R^2) :
     dot (vadd B C) c < dot (vadd B C) B := by
-  have hdiam := TwoDiskFiveCycle.same_disk_sqDist_le hBc hCc
+  have hdiam := Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hBc hCc
   have hsum := unit_pair_norm_sum hB hC
   have hnormal : 0<sqNorm (vadd B C) := by
     change sqDist B C≤4*R^2 at hdiam
@@ -152,7 +156,7 @@ theorem center_strictly_below_chord {B C c : Point} {R : ℝ}
     change sqNorm (vadd B C)+sqDist B C=4 at hsum
     nlinarith
   have hprod := mul_lt_mul_of_pos_left hsmall hnormal
-  have hcauchy := WheelTriangleGeometry.cross_sq_add_dot_sq (vadd B C) c
+  have hcauchy := Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq (vadd B C) c
   rw [unit_pair_chord_level hB hC]
   by_contra hnot
   have hminus : 0≤dot (vadd B C) c-sqNorm (vadd B C)/2 := by linarith
@@ -171,7 +175,7 @@ theorem chord_center_orientation_positive {B C c : Point}
   rw [hdiff] at hbase
   have hnonzero : cross (vsub B c) (vsub C c)≠0 := by
     intro hz
-    have hcircle := WheelTriangleGeometry.cross_sq_add_dot_sq B C
+    have hcircle := Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq B C
     rw [hB,hC] at hcircle
     have hdot : 0<1-dot B C := by
       nlinarith [sq_pos_of_pos hBC,sq_nonneg (dot B C-1)]
@@ -190,7 +194,7 @@ theorem chord_center_orientation_positive {B C c : Point}
     linarith
   exact lt_of_le_of_ne hbase (Ne.symm hnonzero)
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_cross_positive
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_cross_positive
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R) (hR : R<1/2)
     (i : Fin C.count) : 0<cross (C.switch i) (C.switch (C.next i)) := by
@@ -201,10 +205,10 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.sw
     rw [mul_sub,Real.sin_sub]
     unfold cross boundaryPoint
     ring
-  rw [BoundaryCycle.switch,hid]
+  rw [RadialBoundaryCycle.BoundaryCycle.switch,hid]
   have hpos := C.arc_span_pos (C.next i)
   have hshort := C.halfArc_lt_pi_div_six h hR (C.next i)
-  dsimp [BoundaryCycle.halfArc] at hshort
+  dsimp [RadialBoundaryCycle.BoundaryCycle.halfArc] at hshort
   apply Real.sin_pos_of_pos_of_lt_pi
   · exact mul_pos (by positivity) hpos
   · nlinarith [Real.pi_pos]
@@ -360,4 +364,4 @@ theorem actual_outer_four_rays_positive
     (gap_neg_of_cell_not_cell hB.2 hBnotCentral)
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialOuterOrientation
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialOuterOrientation

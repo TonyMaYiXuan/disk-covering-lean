@@ -16,6 +16,8 @@ theorem rootIdentity : RootIdentityGoal := by
   intro w hw
   exact hu w ((actual_spec_iff w).mpr hw)
 
+public theorem root_exists_unique : ∃! z, RootSpec z := rootIdentity
+
 theorem exactRoot_specification : RootSpec exactRoot :=
   exactRoot_spec rootIdentity.exists
 

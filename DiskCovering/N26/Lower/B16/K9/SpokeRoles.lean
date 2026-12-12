@@ -5,10 +5,12 @@ meta import DiskCovering.N26.Lower.B16.K9.Screen
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open B16Uniform.Census Classification Classification.ActualCentral Candidate
-open UnitDiskVoronoi CentralRootBlock
+open Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Candidate
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 
 /-- The root has the two end spokes of a two-step pocket and has no
 spoke to the intervening shell vertex. -/
@@ -28,7 +30,7 @@ private theorem step_faces {i : Shell} {c : Nat}
     (hit : ((stepFaces.get i).any (fun f => c.testBit f.val))=true) :
     shellEdge c i (finRotate 9 (finRotate 9 i))=true := by
   obtain ⟨f,hf, bit⟩ := List.any_eq_true.mp hit
-  rw [stepFaces,FiniteTable.vector_get_ofFn] at hf
+  rw [stepFaces,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn] at hf
   obtain ⟨inRange, pair⟩ := List.mem_filter.mp hf
   exact List.any_eq_true.mpr ⟨f,inRange,Bool.and_eq_true_iff.mpr ⟨bit,pair⟩⟩
 
@@ -76,4 +78,4 @@ theorem actual_bypass_free {R : ℝ} {D : RadialStrictVoronoiCover 26 R}
     (p (finRotate 9 i)) onLeft onRight
   exact adj.elim (distinct_steps i).2.1 (distinct_steps i).2.2
 
-end DiskCovering.N26.Residual.B16Nine
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine

@@ -91,8 +91,11 @@ meta import DiskCovering.N21.Lower.Residual.B13WheelActual.Coefficients.Block009
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B13WheelActual
-open B13WheelData
+namespace DiskCovering.N21.Lower.Residual.B13WheelActual
+open DiskCovering.N21.Lower.Residual.B13WheelActual.Network (networkBlock0_checked networkBlock10_checked networkBlock11_checked networkBlock12_checked networkBlock13_checked networkBlock14_checked networkBlock15_checked networkBlock16_checked networkBlock17_checked networkBlock18_checked networkBlock19_checked networkBlock1_checked networkBlock2_checked networkBlock3_checked networkBlock4_checked networkBlock5_checked networkBlock6_checked networkBlock7_checked networkBlock8_checked networkBlock9_checked)
+open DiskCovering.N21.Lower.Residual.B13WheelActual.Shape (shapeBlock0_checked shapeBlock10_checked shapeBlock11_checked shapeBlock12_checked shapeBlock1_checked shapeBlock2_checked shapeBlock3_checked shapeBlock4_checked shapeBlock5_checked shapeBlock6_checked shapeBlock7_checked shapeBlock8_checked shapeBlock9_checked)
+open DiskCovering.N21.Lower.Residual.B13WheelActual.Coefficients (coefficientsBlock0_checked coefficientsBlock1_checked coefficientsBlock2_checked coefficientsBlock3_checked coefficientsBlock4_checked coefficientsBlock5_checked coefficientsBlock6_checked coefficientsBlock7_checked coefficientsBlock8_checked coefficientsBlock9_checked)
+open DiskCovering.N21.Lower.Residual.B13WheelData DiskCovering.N21.Lower.Residual.B13WheelActual.B13WheelData
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -154,18 +157,18 @@ theorem coefficients_blocks_checked : ∀ s, coefficientsBlock s = true := by
   · exact coefficientsBlock9_checked
 
 theorem network_checked (j : Fin 399) : networkCheck j = true :=
-  FiniteBucketCheck.item_of_blocks (bucket := networkBucket) network_blocks_checked (List.mem_finRange j)
+  Exact.Certificate.FiniteBucketCheck.item_of_blocks (bucket := networkBucket) network_blocks_checked (List.mem_finRange j)
 
 theorem shape_checked (r : Fin 98) : shapeCheck r = true :=
-  FiniteBucketCheck.item_of_blocks (bucket := shapeBucket) shape_blocks_checked (List.mem_finRange r)
+  Exact.Certificate.FiniteBucketCheck.item_of_blocks (bucket := shapeBucket) shape_blocks_checked (List.mem_finRange r)
 
 theorem coefficients_checked (g : Fin 191) : coefficientsCheck g = true :=
-  FiniteBucketCheck.item_of_blocks (bucket := coefficientsBucket) coefficients_blocks_checked
+  Exact.Certificate.FiniteBucketCheck.item_of_blocks (bucket := coefficientsBucket) coefficients_blocks_checked
     (List.mem_finRange g)
 
-private theorem checkShape_with_weights {n a e : ℕ} (d : AngleEnergy.Data n a e)
+private theorem checkShape_with_weights {n a e : ℕ} (d : DiskCovering.N21.Lower.Residual.AngleEnergy.Data n a e)
     (w : Fin e → ℚ) :
-    AngleEnergy.checkShape { d with weights := w } = AngleEnergy.checkShape d := by
+    DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape { d with weights := w } = DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape d := by
   cases d
   rfl
 
@@ -173,27 +176,27 @@ private theorem checkShape_with_weights {n a e : ℕ} (d : AngleEnergy.Data n a 
 instantiating the decoded reference and response arrays. -/
 private theorem angle_check_of_parts (r : Fin 98) (conductance : Fin 78 → ℚ)
     (hshape : shapeCheck r = true)
-    (hcoefficients : AngleEnergy.checkCoefficients (mkAngles r.val conductance) = true) :
-    AngleEnergy.check (mkAngles r.val conductance) = true := by
+    (hcoefficients : DiskCovering.N21.Lower.Residual.AngleEnergy.checkCoefficients (mkAngles r.val conductance) = true) :
+    DiskCovering.N21.Lower.Residual.AngleEnergy.check (mkAngles r.val conductance) = true := by
   have hdata : mkAngles r.val conductance =
       { mkAngles r.val (fun _ => 0) with weights := conductance } := rfl
-  have hs := (congrArg AngleEnergy.checkShape hdata).trans
+  have hs := (congrArg DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape hdata).trans
     ((checkShape_with_weights (mkAngles r.val (fun _ => 0)) conductance).trans hshape)
-  exact AngleEnergy.check_of_parts (mkAngles r.val conductance) hs hcoefficients
+  exact DiskCovering.N21.Lower.Residual.AngleEnergy.check_of_parts (mkAngles r.val conductance) hs hcoefficients
 
-theorem shared_angle_check (g : Fin 191) : AngleEnergy.check (sharedAngles g) = true :=
+theorem shared_angle_check (g : Fin 191) : DiskCovering.N21.Lower.Residual.AngleEnergy.check (sharedAngles g) = true :=
   angle_check_of_parts (sharedReferences.getD g.val 0) (sharedResponse g)
     (shape_checked _) (coefficientsCheck_sound g (coefficients_checked g))
 
 theorem bigfan_network_check (j : Fin 396) :
-    Network.check (networkCertificate (Bigfan.actual j)) = true := by
+    DiskCovering.N21.Lower.Residual.Network.check (networkCertificate (DiskCovering.N21.Lower.Residual.B13WheelData.Bigfan.actual j)) = true := by
   have h := network_checked ⟨j.val,by omega⟩
   simpa only [networkCheck, dite_eq_left j.isLt] using h
 
 theorem ear_network_check (j : Fin 3) :
-    Network.check (networkCertificate (OuterEar.actual j)) = true := by
+    DiskCovering.N21.Lower.Residual.Network.check (networkCertificate (DiskCovering.N21.Lower.Residual.B13WheelData.OuterEar.actual j)) = true := by
   have h := network_checked ⟨396+j.val,by omega⟩
   have hj : ¬396+j.val < 396 := by omega
   simpa only [networkCheck, dite_eq_right hj, Nat.add_sub_cancel_left] using h
 
-end DiskCovering.N21.Residual.B13WheelActual
+end DiskCovering.N21.Lower.Residual.B13WheelActual

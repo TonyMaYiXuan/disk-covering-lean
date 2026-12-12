@@ -5,8 +5,10 @@ public import DiskCovering.N18.Root.Geometry
 
 @[expose] public section
 
-namespace DiskCovering.N18.Candidate
-open Forest
+namespace DiskCovering.N18.Lower.Candidate
+open Root (radius)
+open Geometry.Basic (length sqNorm vsub)
+open Residual.Forest
 open scoped BigOperators
 
 /-- The actual 22-face candidate, before selecting its 16 active witnesses. -/
@@ -86,4 +88,4 @@ theorem local_excludes_full (hlocal : LocalLowerBound) {r : ℝ}
     (pullback_rods R)
   simpa only [pullback_anchor_distance] using hnear
 
-end DiskCovering.N18.Candidate
+end DiskCovering.N18.Lower.Candidate

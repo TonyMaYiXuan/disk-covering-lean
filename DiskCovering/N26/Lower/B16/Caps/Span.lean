@@ -1,15 +1,20 @@
 module
 
 public import DiskCovering.N26.Lower.B16.Caps.Pocket
-public import DiskCovering.N26.Lower.Minimality.BoundaryCaps26
+public import DiskCovering.N26.Lower.Minimality.BoundaryCaps
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Caps
+namespace DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.Geometry.Basic (cross length length_nonneg length_sq)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open Minimality EndpointPrices EarRows UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open UnitDiskVoronoi.RadialBoundaryVertices VoronoiStarArea FiniteDirectedCycles
-open PolarChordDistance SupportCapacityGeometry WheelTriangleGeometry RadialNormalization
+open DiskCovering.N26.Lower.Minimality Minimality.EndpointPrices Minimality.EarRows DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open DiskCovering.Geometry.Wheel.PolarChordDistance Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.Geometry.Radial.RadialNormalization
 open scoped Classical BigOperators
 noncomputable section
 
@@ -17,7 +22,7 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
 
 include cap in
 private theorem ordinary16 (i : Fin D.B) : -4+16*θ D.boundary i≤W D.boundary i := by
-  have h := RawRows.edge_price D.boundary D.normalizedCover (D.rho_lt.trans_le cap).le i
+  have h := Minimality.RawRows.edge_price D.boundary D.normalizedCover (D.rho_lt.trans_le cap).le i
     (price:=16) (L:=-4) (b:=0) (by norm_num) (by norm_num)
     (fun hy hz => by simpa using (extended_raw_prices hy hz).1)
   simpa only [Rat.cast_neg,Rat.cast_ofNat,zero_mul,zero_div,sub_zero] using h
@@ -37,14 +42,14 @@ private theorem cross_chain (i : Fin D.B) {k : Nat} (hk : k≤D.B) :
     cross (D.center (D.boundary.owner i)) (D.center (D.boundary.owner (shift i k)))/(2*workingUpper^2)=
       r D.boundary i*r D.boundary (shift i k)*Real.sin (∑ j∈segment i k,θ D.boundary j)/2 := by
   let p := fun t => D.center (D.boundary.owner (shift i t))
-  let L := PrincipalAngleLift.actual (n:=k) p (fun t _ => positive D cap (shift i t))
+  let L := DiskCovering.Geometry.Basic.PrincipalAngleLift.actual (n:=k) p (fun t _ => positive D cap (shift i t))
   have phase : 2*Real.pi*(L.angle k-L.angle 0)=∑ j∈segment i k,θ D.boundary j := by
     rw [L.total,segment_sum _ _ _ hk]
-    unfold PrincipalAngleLift.«prefix»
+    unfold DiskCovering.Geometry.Basic.PrincipalAngleLift.«prefix»
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j _
-    dsimp [p,SignedAngle.turn,θ]
+    dsimp [p,DiskCovering.Geometry.Basic.SignedAngle.turn,θ]
     rw [shift_succ D.boundary]
     field_simp [Real.pi_ne_zero]
   have polar (u v s t : ℝ) :
@@ -64,16 +69,16 @@ private theorem angles_small (hm : D.m=26) (hb : D.B=16) (S : Finset (Fin D.B))
   let T := Finset.univ \ S
   have rho := (D.rho_lt.trans_le cap).le
   have term (i) (hi : i∈S) := (Finset.single_le_sum
-    (fun j (_ : j∈S) => RawRows.nonnegative_angle D.boundary D.normalizedCover rho j) hi).trans sh
-  have small := Finset.sum_le_sum (s:=S) (fun i hi => RawRows.short_area D.boundary D.normalizedCover rho i (term i hi))
+    (fun j (_ : j∈S) => Minimality.RawRows.nonnegative_angle D.boundary D.normalizedCover rho j) hi).trans sh
+  have small := Finset.sum_le_sum (s:=S) (fun i hi => Minimality.RawRows.short_area D.boundary D.normalizedCover rho i (term i hi))
   have normal := Finset.sum_le_sum (s:=T) (fun i _ => ordinary16 D cap i)
   rw [←Finset.mul_sum] at small
   rw [Finset.sum_add_distrib,Finset.sum_const,nsmul_eq_mul,←Finset.mul_sum] at normal
   have angles := (Finset.sum_sdiff (f:=θ D.boundary) (Finset.subset_univ S)).trans
-    (RawRows.angle_total D.boundary D.normalizedCover rho)
+    (Minimality.RawRows.angle_total D.boundary D.normalizedCover rho)
   have costs := (Finset.sum_sdiff (f:=W D.boundary) (Finset.subset_univ S)).trans_le
-    (RawRows.total_cost D.boundary D.normalizedCover rho)
-  have total := RawRows.count_faces D.boundary D.normalizedCover rho
+    (Minimality.RawRows.total_cost D.boundary D.normalizedCover rho)
+  have total := Minimality.RawRows.count_faces D.boundary D.normalizedCover rho
   change Fintype.card D.Face+D.B+2=2*D.m at total
   have fc : (Fintype.card D.Face:ℝ)=34 := by exact_mod_cast (show Fintype.card D.Face=34 by omega)
   have tc : (T.card:ℝ)≤12 := by
@@ -98,28 +103,28 @@ private theorem no_short_triple (hm : D.m=26) (hb : D.B=16) (i : Fin D.B)
       show shift i 2=b.next (shift i 1) from shift_succ b i 1,
       show shift i 1=b.next (shift i 0) from shift_succ b i 0]
     rfl
-  have zero : 0≤delta := Finset.sum_nonneg (fun j _ => RawRows.nonnegative_angle b D.normalizedCover rho j)
-  have hlow := short_sector (RawRows.radii b D.normalizedCover rho i).1
-    (RawRows.radii b D.normalizedCover rho (shift i 3)).1 ⟨zero,sh⟩
+  have zero : 0≤delta := Finset.sum_nonneg (fun j _ => Minimality.RawRows.nonnegative_angle b D.normalizedCover rho j)
+  have hlow := short_sector (Minimality.RawRows.radii b D.normalizedCover rho i).1
+    (Minimality.RawRows.radii b D.normalizedCover rho (shift i 3)).1 ⟨zero,sh⟩
   let chord := cross (D.center (b.owner i)) (D.center (b.owner (shift i 3)))/(2*workingUpper^2)
   have floor : 495/100*delta≤chord := by exact hlow.trans_eq (cross_chain D cap i (by omega)).symm
   obtain ⟨P,two,patch⟩ := pocket D hb i (three ▸ adj)
   let areaU := fun f : D.Face => area f/workingUpper^2
   have cut : (∑ j∈S,W b j)-(∑ f∈P,areaU f)=chord := by
     obtain ⟨split,h₀,h₁,h₂⟩ := initial hb i
-    have step (j : Fin D.B) : finRotate D.B j=b.next j := (b.next_eq_finRotate j).symm
+    have step (j : Fin D.B) : finRotate D.B j=b.next j := ((DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate b) j).symm
     change S={i,finRotate D.B i,finRotate D.B (finRotate D.B i)} at split
     simp only [step] at split h₀ h₁ h₂
     dsimp only [areaU]
     rw [split,←Finset.sum_div,patch]
     simp [W,chord,three,h₀,h₁,h₂]
     ring
-  have angles := (Finset.sum_sdiff (f:=θ b) (Finset.subset_univ S)).trans (RawRows.angle_total b D.normalizedCover rho)
-  have costs := (Finset.sum_sdiff (f:=W b) (Finset.subset_univ S)).trans (RawRows.shoelace b D.normalizedCover rho)
+  have angles := (Finset.sum_sdiff (f:=θ b) (Finset.subset_univ S)).trans (Minimality.RawRows.angle_total b D.normalizedCover rho)
+  have costs := (Finset.sum_sdiff (f:=W b) (Finset.subset_univ S)).trans (Minimality.RawRows.shoelace b D.normalizedCover rho)
   have split := Finset.sum_sdiff (f:=areaU) (Finset.subset_univ P)
   have normal := Finset.sum_le_sum (s:=T) (fun j _ => ordinary16 D cap j)
-  have max := Finset.sum_le_sum (s:=Finset.univ \ P) (fun f _ => RawRows.face_cost D.normalizedCover rho f)
-  have full := RawRows.count_faces b D.normalizedCover rho
+  have max := Finset.sum_le_sum (s:=Finset.univ \ P) (fun f _ => Minimality.RawRows.face_cost D.normalizedCover rho f)
+  have full := Minimality.RawRows.count_faces b D.normalizedCover rho
   change Fintype.card D.Face+D.B+2=2*D.m at full
   have nt : T.card=13 := by
     dsimp only [T,S]
@@ -157,7 +162,7 @@ theorem span (hm : D.m=26) (hb : D.B=16) {i j : Fin D.B}
   let η := ∑ k∈segment j (width j i),θ D.boundary k
   have one : η+δ=2*Real.pi := by
     dsimp [η,δ]; rw [back]
-    exact (Finset.sum_sdiff (Finset.subset_univ _)).trans (RawRows.angle_total D.boundary D.normalizedCover rho)
+    exact (Finset.sum_sdiff (Finset.subset_univ _)).trans (Minimality.RawRows.angle_total D.boundary D.normalizedCover rho)
   have short {a b : Fin D.B} (link : VoronoiAdjacent D.center (D.boundary.owner a) (D.boundary.owner b))
       (t : (∑ k∈segment a (width a b),θ D.boundary k)≤Real.pi) : width a b≤2 := by
     have hpos := D.boundary.count_pos
@@ -178,9 +183,9 @@ theorem span (hm : D.m=26) (hb : D.B=16) {i j : Fin D.B}
       change edgeLength (D.center (D.boundary.owner a)) (D.center (D.boundary.owner b))*
         edgeLength (D.center (D.boundary.owner a)) (D.center (D.boundary.owner b))≤_ at hsq
       nlinarith only [hsq,id]
-    have small := chord_short_span (RawRows.radii D.boundary D.normalizedCover rho a).1
-      (RawRows.radii D.boundary D.normalizedCover rho b).1
-      ⟨Finset.sum_nonneg (fun k _ => RawRows.nonnegative_angle D.boundary D.normalizedCover rho k),t⟩ bound
+    have small := chord_short_span (Minimality.RawRows.radii D.boundary D.normalizedCover rho a).1
+      (Minimality.RawRows.radii D.boundary D.normalizedCover rho b).1
+      ⟨Finset.sum_nonneg (fun k _ => Minimality.RawRows.nonnegative_angle D.boundary D.normalizedCover rho k),t⟩ bound
     have three := angles_small D cap hm hb _ small
     rw [segment_card a _ wb] at three
     by_contra! big
@@ -203,4 +208,4 @@ theorem shape (hm : D.m=26) (hb : D.B=16) (f : D.Face) (all : f.val⊆unitBounda
       f.witness_mem D.normalizedCover.no_three_collinear _ hj⟩
 
 end
-end DiskCovering.N26.Residual.B16Caps
+end DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps

@@ -10,7 +10,8 @@ meta import DiskCovering.N26.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census
+open DiskCovering.Geometry.Basic (length)
 
 abbrev Label := Fin 10
 abbrev Edge := Fin 45
@@ -75,7 +76,7 @@ theorem Shape.closed {s : Finset Face} (h : Shape s) : closed s=true := by
     Bool.and_eq_true_iff.mpr ⟨List.all_eq_true.mpr (fun f _ => ?_),
       decide_eq_true ⟨h.left,h.right⟩⟩⟩
   · have ce := h.incidence e
-    cases hb : rim e <;> simpa [hb,goodCount,counts,FiniteTable.vector_get_ofFn] using ce
+    cases hb : rim e <;> simpa [hb,goodCount,counts,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn] using ce
   · apply Bool.or_eq_true_iff.mpr
     by_cases hf : f∈s
     · exact Or.inr (decide_eq_true hf)
@@ -83,7 +84,7 @@ theorem Shape.closed {s : Finset Face} (h : Shape s) : closed s=true := by
       cases checked : (edges f).all (fun e => 0 < (counts s).get e)
       · rfl
       · exact False.elim (hf (h.triangles f (fun e he => by
-          simpa only [counts,FiniteTable.vector_get_ofFn,decide_eq_true_eq] using
+          simpa only [counts,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,decide_eq_true_eq] using
             List.all_eq_true.mp checked e he)))
 
 structure Action where
@@ -108,10 +109,10 @@ def actionAt (i : Fin 32) : Action := ⟨⟨i.val/4,by omega⟩,i.val.testBit 1,
 def number (g : Action) : Fin 32 :=
   ⟨4*g.shift.val+(if g.reverse then 2 else 0)+(if g.swap then 1 else 0),by
     have := g.shift.isLt; split_ifs <;> omega⟩
-def maskTables := FiniteTable.materialize (fun g : Fin 32 => bitFor (actionAt g))
+def maskTables := DiskCovering.Exact.Certificate.FiniteTable.materialize (fun g : Fin 32 => bitFor (actionAt g))
 def lookup (g : Action) := maskTables.rows.get (number g)
 def encoded (g : Action) (s : Finset Face) : Nat :=
-  Exact.FiniteBitset.foldUnion s (fun f => (lookup g).get f)
+  DiskCovering.Exact.Certificate.FiniteBitset.foldUnion s (fun f => (lookup g).get f)
 
 def listed (s : Finset Face) : Bool := actions.any (fun g => !g.reverse && decide (encoded g s∈coreOptions))
 
@@ -123,7 +124,7 @@ theorem at_moved (g : Action) (f j : Face) :
 
 theorem moved_faces (g : Action) (s : Finset Face) (j : Face) :
     (encoded g s).testBit j.val=true ↔ ∃ f∈s, triple j=moved g f := by
-  rw [encoded,Exact.FiniteBitset.foldUnion,Exact.FiniteBitset.testBit_fold_lor]
+  rw [encoded,DiskCovering.Exact.Certificate.FiniteBitset.foldUnion,DiskCovering.Exact.Certificate.FiniteBitset.testBit_fold_lor]
   simp_rw [at_moved]
 
 namespace Search
@@ -178,7 +179,7 @@ private theorem fits_of_mem {s t : Finset Face} (st : s⊆t) (ht : ∀ e, Good r
   change count (insert f s) e ≤ count t e at hsub
   rw [inc_insert _ _ _ he hs] at hsub
   have hh := capacity_le ht e
-  simp only [counts,FiniteTable.vector_get_ofFn,decide_eq_true_eq]
+  simp only [counts,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,decide_eq_true_eq]
   omega
 
 private theorem missing {α : Type*} [DecidableEq α] {s t : Finset α} (h : s.card<t.card) :
@@ -192,7 +193,7 @@ private theorem extra {s t : Finset Face} (st : s⊆t) (ht : ∀ e, Good r t e) 
     have hle := Finset.card_le_card (inc_mono st e)
     change count s e≤count t e at hle
     have h := ht e
-    cases hr : r e <;> simp [need,counts,FiniteTable.vector_get_ofFn,Good,hr] at h hn <;> omega
+    cases hr : r e <;> simp [need,counts,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,Good,hr] at h hn <;> omega
   obtain ⟨f,hf₁,hf₂⟩ := missing hlt
   obtain ⟨htf,he⟩ := Finset.mem_filter.mp hf₁
   exact ⟨f,htf,fun hs => hf₂ (Finset.mem_filter.mpr ⟨hs,he⟩),he⟩
@@ -272,7 +273,7 @@ private def maskArr : Array (Array Nat) :=
 private def coreOpts : Array Nat := coreOptions.toArray
 
 private def RepSet (lo hi : UInt64) (s : Finset Face) : Prop :=
-  ∀ f : Face, N26.NativeKernel.censusHasBit lo hi f.val = decide (f ∈ s)
+  ∀ f : Face, DiskCovering.N26.Lower.NativeKernel.censusHasBit lo hi f.val = decide (f ∈ s)
 
 private def RepCnt (cnt : Array Nat) (s : Finset Face) : Prop :=
   cnt.size = 45 ∧ ∀ e : Edge, cnt.getD e.val 0 = count s e
@@ -313,10 +314,10 @@ private theorem u64_shl_testBit (a b : Nat) (ha : a < 64) :
   exact decide_eq_decide.mpr eq_comm
 
 private theorem censusHasBit_setBit (lo hi : UInt64) (f g : Face) :
-    N26.NativeKernel.censusHasBit (N26.NativeKernel.censusSetBit lo hi f.val).1
-      (N26.NativeKernel.censusSetBit lo hi f.val).2 g.val =
-      (decide (g = f) || N26.NativeKernel.censusHasBit lo hi g.val) := by
-  unfold N26.NativeKernel.censusSetBit N26.NativeKernel.censusHasBit
+    DiskCovering.N26.Lower.NativeKernel.censusHasBit (DiskCovering.N26.Lower.NativeKernel.censusSetBit lo hi f.val).1
+      (DiskCovering.N26.Lower.NativeKernel.censusSetBit lo hi f.val).2 g.val =
+      (decide (g = f) || DiskCovering.N26.Lower.NativeKernel.censusHasBit lo hi g.val) := by
+  unfold DiskCovering.N26.Lower.NativeKernel.censusSetBit DiskCovering.N26.Lower.NativeKernel.censusHasBit
   by_cases hf : f.val < 64 <;> by_cases hg : g.val < 64
   · simp only [hf, hg, ↓reduceIte, u64_bit_eq _ _ hg, UInt64.toNat_or, Nat.testBit_or,
       u64_shl_testBit _ _ hf, Bool.or_comm]
@@ -334,13 +335,13 @@ private theorem censusHasBit_setBit (lo hi : UInt64) (f g : Face) :
     exact decide_eq_decide.mpr ⟨fun h => Fin.ext (by omega), fun h => by subst h; rfl⟩
 
 private theorem repSet_empty : RepSet 0 0 ∅ := by
-  have h : ∀ f : Face, N26.NativeKernel.censusHasBit 0 0 f.val = false := by decide
+  have h : ∀ f : Face, DiskCovering.N26.Lower.NativeKernel.censusHasBit 0 0 f.val = false := by decide
   intro f
   simp [h f]
 
 private theorem repSet_insert {lo hi : UInt64} {s : Finset Face} (hs : RepSet lo hi s) (f : Face) :
-    RepSet (N26.NativeKernel.censusSetBit lo hi f.val).1
-      (N26.NativeKernel.censusSetBit lo hi f.val).2 (insert f s) := by
+    RepSet (DiskCovering.N26.Lower.NativeKernel.censusSetBit lo hi f.val).1
+      (DiskCovering.N26.Lower.NativeKernel.censusSetBit lo hi f.val).2 (insert f s) := by
   intro g
   rw [censusHasBit_setBit, hs g]
   simp only [Finset.mem_insert]
@@ -352,15 +353,15 @@ private theorem repCnt_empty : RepCnt (Array.replicate 45 0) ∅ := by
 
 private theorem edges_nodup (f : Face) : (edges f).Nodup := by
   unfold edges edgesVec
-  rw [FiniteTable.vector_get_ofFn]
+  rw [DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
   exact List.Nodup.filter _ (List.nodup_finRange 45)
 
 private theorem censusIncEdges_spec (es : List Edge) (hnd : es.Nodup) (cnt : Array Nat) (hsz : cnt.size = 45) :
-    let cnt' := N26.NativeKernel.censusIncEdges cnt (es.map Fin.val)
+    let cnt' := DiskCovering.N26.Lower.NativeKernel.censusIncEdges cnt (es.map Fin.val)
     cnt'.size = 45 ∧ ∀ e : Edge, cnt'.getD e.val 0 = cnt.getD e.val 0 + (if e ∈ es then 1 else 0) := by
   induction es generalizing cnt with
   | nil =>
-    exact ⟨hsz, fun e => by simp [N26.NativeKernel.censusIncEdges]⟩
+    exact ⟨hsz, fun e => by simp [DiskCovering.N26.Lower.NativeKernel.censusIncEdges]⟩
   | cons a rest ih =>
     obtain ⟨ha_not, hnd'⟩ := List.nodup_cons.mp hnd
     have ha_lt : a.val < cnt.size := hsz.symm ▸ a.isLt
@@ -368,7 +369,7 @@ private theorem censusIncEdges_spec (es : List Edge) (hnd : es.Nodup) (cnt : Arr
     have hsz1 : cnt1.size = 45 := by simp [cnt1, hsz]
     have hnext := ih hnd' cnt1 hsz1
     refine ⟨hnext.1, fun e => ?_⟩
-    change (N26.NativeKernel.censusIncEdges cnt1 (rest.map Fin.val)).getD e.val 0 = _
+    change (DiskCovering.N26.Lower.NativeKernel.censusIncEdges cnt1 (rest.map Fin.val)).getD e.val 0 = _
     rw [hnext.2 e]
     have he_lt0 : e.val < cnt.size := hsz.symm ▸ e.isLt
     have hget1 : cnt1.getD e.val 0 = cnt.getD e.val 0 + (if e = a then 1 else 0) := by
@@ -412,7 +413,7 @@ private theorem facesArr_getD (e : Edge) : facesArr.getD e.val [] = (faces e).ma
 
 private theorem repCnt_insert {cnt : Array Nat} {s : Finset Face} (hc : RepCnt cnt s)
     {f : Face} (hf : f ∉ s) :
-    RepCnt (N26.NativeKernel.censusIncEdges cnt (edgesArr.getD f.val [])) (insert f s) := by
+    RepCnt (DiskCovering.N26.Lower.NativeKernel.censusIncEdges cnt (edgesArr.getD f.val [])) (insert f s) := by
   rw [edgesArr_getD]
   have h := censusIncEdges_spec (edges f) (edges_nodup f) cnt hc.1
   refine ⟨h.1, fun e => ?_⟩
@@ -442,8 +443,8 @@ private theorem finRange_drop_cons (N r : Nat) (hr : r + 1 ≤ N) :
 
 private theorem censusFits_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset Face}
     (hs : RepSet lo hi s) (hc : RepCnt cnt s) (f : Face) :
-    N26.NativeKernel.censusFits rimArr edgesArr lo hi cnt f.val = Search.fits rim s (counts s) f := by
-  unfold N26.NativeKernel.censusFits Search.fits Search.capAt
+    DiskCovering.N26.Lower.NativeKernel.censusFits rimArr edgesArr lo hi cnt f.val = Search.fits rim s (counts s) f := by
+  unfold DiskCovering.N26.Lower.NativeKernel.censusFits Search.fits Search.capAt
   rw [hs f, edgesArr_getD, List.all_map]
   apply congrArg₂ Bool.and
   · cases h : decide (f ∈ s)
@@ -453,67 +454,67 @@ private theorem censusFits_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset Fac
       simp [hmem]
   · apply list_all_congr
     intro e _
-    simp only [Function.comp_apply, hc.2 e, rimArr_getD, counts, FiniteTable.vector_get_ofFn]
+    simp only [Function.comp_apply, hc.2 e, rimArr_getD, counts, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
 
 private theorem censusNeed_eq {cnt : Array Nat} {s : Finset Face} (hc : RepCnt cnt s) (e : Edge) :
-    N26.NativeKernel.censusNeed rimArr cnt e.val = Search.need rim (counts s) e := by
-  unfold N26.NativeKernel.censusNeed Search.need
-  simp only [rimArr_getD, hc.2 e, counts, FiniteTable.vector_get_ofFn]
+    DiskCovering.N26.Lower.NativeKernel.censusNeed rimArr cnt e.val = Search.need rim (counts s) e := by
+  unfold DiskCovering.N26.Lower.NativeKernel.censusNeed Search.need
+  simp only [rimArr_getD, hc.2 e, counts, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
 
 private theorem censusNeedEdgesAux_eq {cnt : Array Nat} {s : Finset Face} (hc : RepCnt cnt s)
     (r : Nat) (hr : r ≤ 45) :
-    N26.NativeKernel.censusNeedEdgesAux rimArr cnt r =
+    DiskCovering.N26.Lower.NativeKernel.censusNeedEdgesAux rimArr cnt r =
       (((List.finRange 45).drop (45 - r)).filter (Search.need rim (counts s))).map Fin.val := by
   induction r with
   | zero =>
     have hnil : (List.finRange 45).drop 45 = [] := List.drop_eq_nil_of_le (by simp)
-    simp [N26.NativeKernel.censusNeedEdgesAux, hnil]
+    simp [DiskCovering.N26.Lower.NativeKernel.censusNeedEdgesAux, hnil]
   | succ r ih =>
-    rw [N26.NativeKernel.censusNeedEdgesAux, finRange_drop_cons 45 r hr, List.filter_cons,
+    rw [DiskCovering.N26.Lower.NativeKernel.censusNeedEdgesAux, finRange_drop_cons 45 r hr, List.filter_cons,
       censusNeed_eq hc ⟨45 - (r + 1), by omega⟩, ih (by omega)]
     cases Search.need rim (counts s) ⟨45 - (r + 1), by omega⟩ <;> simp
 
 private theorem censusAllFacesFitAux_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset Face}
     (hs : RepSet lo hi s) (hc : RepCnt cnt s) (r : Nat) (hr : r ≤ 120) :
-    N26.NativeKernel.censusAllFacesFitAux rimArr edgesArr lo hi cnt r =
+    DiskCovering.N26.Lower.NativeKernel.censusAllFacesFitAux rimArr edgesArr lo hi cnt r =
       (((List.finRange 120).drop (120 - r)).filter (Search.fits rim s (counts s))).map Fin.val := by
   induction r with
   | zero =>
     have hnil : (List.finRange 120).drop 120 = [] := List.drop_eq_nil_of_le (by simp)
-    simp [N26.NativeKernel.censusAllFacesFitAux, hnil]
+    simp [DiskCovering.N26.Lower.NativeKernel.censusAllFacesFitAux, hnil]
   | succ r ih =>
-    rw [N26.NativeKernel.censusAllFacesFitAux, finRange_drop_cons 120 r hr, List.filter_cons,
+    rw [DiskCovering.N26.Lower.NativeKernel.censusAllFacesFitAux, finRange_drop_cons 120 r hr, List.filter_cons,
       censusFits_eq hs hc ⟨120 - (r + 1), by omega⟩, ih (by omega)]
     cases Search.fits rim s (counts s) ⟨120 - (r + 1), by omega⟩ <;> simp
 
 private theorem foldl_smaller_map (ls : List (List Face)) (init : List Face) :
-    (ls.map (List.map Fin.val)).foldl N26.NativeKernel.censusSmaller (init.map Fin.val) =
+    (ls.map (List.map Fin.val)).foldl DiskCovering.N26.Lower.NativeKernel.censusSmaller (init.map Fin.val) =
       (ls.foldl Search.smaller init).map Fin.val := by
   induction ls generalizing init with
   | nil => rfl
   | cons a rest ih =>
     simp only [List.map_cons, List.foldl_cons]
-    have hstep : N26.NativeKernel.censusSmaller (init.map Fin.val) (a.map Fin.val) =
+    have hstep : DiskCovering.N26.Lower.NativeKernel.censusSmaller (init.map Fin.val) (a.map Fin.val) =
         (Search.smaller init a).map Fin.val := by
-      unfold N26.NativeKernel.censusSmaller Search.smaller
+      unfold DiskCovering.N26.Lower.NativeKernel.censusSmaller Search.smaller
       simp only [List.length_map]
       split_ifs <;> rfl
     rw [hstep, ih]
 
 private theorem censusChoices_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset Face}
     (hs : RepSet lo hi s) (hc : RepCnt cnt s) (es : List Edge) :
-    N26.NativeKernel.censusChoices rimArr edgesArr facesArr lo hi cnt (es.map Fin.val) =
+    DiskCovering.N26.Lower.NativeKernel.censusChoices rimArr edgesArr facesArr lo hi cnt (es.map Fin.val) =
       (Search.choices rim s (counts s) es).map Fin.val := by
   cases es with
   | nil =>
     simp only [List.map_nil]
-    unfold N26.NativeKernel.censusChoices Search.choices
+    unfold DiskCovering.N26.Lower.NativeKernel.censusChoices Search.choices
     have h := censusAllFacesFitAux_eq hs hc 120 (le_refl 120)
     simpa only [Nat.sub_self, List.drop_zero] using h
   | cons e es =>
-    simp only [List.map_cons, N26.NativeKernel.censusChoices, Search.choices]
+    simp only [List.map_cons, DiskCovering.N26.Lower.NativeKernel.censusChoices, Search.choices]
     have hopts (v : Edge) :
-        (facesArr.getD v.val []).filter (N26.NativeKernel.censusFits rimArr edgesArr lo hi cnt) =
+        (facesArr.getD v.val []).filter (DiskCovering.N26.Lower.NativeKernel.censusFits rimArr edgesArr lo hi cnt) =
           ((faces v).filter (Search.fits rim s (counts s))).map Fin.val := by
       rw [facesArr_getD, List.filter_map]
       apply congrArg (List.map Fin.val)
@@ -521,7 +522,7 @@ private theorem censusChoices_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset 
       intro f _
       exact censusFits_eq hs hc f
     have hmap : (es.map Fin.val).map (fun v =>
-          (facesArr.getD v []).filter (N26.NativeKernel.censusFits rimArr edgesArr lo hi cnt)) =
+          (facesArr.getD v []).filter (DiskCovering.N26.Lower.NativeKernel.censusFits rimArr edgesArr lo hi cnt)) =
         (es.map (fun v => (faces v).filter (Search.fits rim s (counts s)))).map (List.map Fin.val) := by
       rw [List.map_map, List.map_map]
       apply List.map_congr_left
@@ -556,53 +557,53 @@ private theorem choices_fits (s : Finset Face) (es : List Edge) {f : Face}
 
 private theorem censusCheckIncidenceAux_eq {cnt : Array Nat} {s : Finset Face} (hc : RepCnt cnt s)
     (r : Nat) (hr : r ≤ 45) :
-    N26.NativeKernel.censusCheckIncidenceAux rimArr cnt r =
+    DiskCovering.N26.Lower.NativeKernel.censusCheckIncidenceAux rimArr cnt r =
       ((List.finRange 45).drop (45 - r)).all (fun e =>
         if rim e then (counts s).get e == 1 else (counts s).get e == 0 || (counts s).get e == 2) := by
   induction r with
   | zero =>
     have hnil : (List.finRange 45).drop 45 = [] := List.drop_eq_nil_of_le (by simp)
-    simp [N26.NativeKernel.censusCheckIncidenceAux, hnil]
+    simp [DiskCovering.N26.Lower.NativeKernel.censusCheckIncidenceAux, hnil]
   | succ r ih =>
-    rw [N26.NativeKernel.censusCheckIncidenceAux, finRange_drop_cons 45 r hr, List.all_cons, ih (by omega)]
+    rw [DiskCovering.N26.Lower.NativeKernel.censusCheckIncidenceAux, finRange_drop_cons 45 r hr, List.all_cons, ih (by omega)]
     congr 1
     set e : Edge := ⟨45 - (r + 1), by omega⟩
     change (if rimArr.getD e.val false then cnt.getD e.val 0 == 1 else cnt.getD e.val 0 == 0 || cnt.getD e.val 0 == 2) = _
-    simp only [rimArr_getD, hc.2 e, counts, FiniteTable.vector_get_ofFn]
+    simp only [rimArr_getD, hc.2 e, counts, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
 
 private theorem censusCheckTrianglesAux_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset Face}
     (hs : RepSet lo hi s) (hc : RepCnt cnt s) (r : Nat) (hr : r ≤ 120) :
-    N26.NativeKernel.censusCheckTrianglesAux edgesArr lo hi cnt r =
+    DiskCovering.N26.Lower.NativeKernel.censusCheckTrianglesAux edgesArr lo hi cnt r =
       ((List.finRange 120).drop (120 - r)).all (fun f =>
         !((edges f).all (fun e => 0 < (counts s).get e)) || decide (f ∈ s)) := by
   induction r with
   | zero =>
     have hnil : (List.finRange 120).drop 120 = [] := List.drop_eq_nil_of_le (by simp)
-    simp [N26.NativeKernel.censusCheckTrianglesAux, hnil]
+    simp [DiskCovering.N26.Lower.NativeKernel.censusCheckTrianglesAux, hnil]
   | succ r ih =>
-    rw [N26.NativeKernel.censusCheckTrianglesAux, finRange_drop_cons 120 r hr, List.all_cons, ih (by omega)]
+    rw [DiskCovering.N26.Lower.NativeKernel.censusCheckTrianglesAux, finRange_drop_cons 120 r hr, List.all_cons, ih (by omega)]
     congr 1
     set f : Face := ⟨120 - (r + 1), by omega⟩
     change (!((edgesArr.getD f.val []).all fun e => decide (0 < cnt.getD e 0)) ||
-      N26.NativeKernel.censusHasBit lo hi f.val) = _
+      DiskCovering.N26.Lower.NativeKernel.censusHasBit lo hi f.val) = _
     rw [hs f, edgesArr_getD, List.all_map]
     apply congrArg (· || decide (f ∈ s))
     apply congrArg (!·)
     apply list_all_congr
     intro e _
-    simp only [Function.comp_apply, hc.2 e, counts, FiniteTable.vector_get_ofFn]
+    simp only [Function.comp_apply, hc.2 e, counts, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
 
 private theorem censusDegreeAux_eq (pairHas : Array Bool) (v : Label)
     (hph : ∀ e : Edge, pairHas.getD e.val false = decide (v ∈ pair e))
     {cnt : Array Nat} {s : Finset Face} (hc : RepCnt cnt s) (r : Nat) (hr : r ≤ 45) (acc : Nat) :
-    N26.NativeKernel.censusDegreeAux pairHas cnt r acc =
+    DiskCovering.N26.Lower.NativeKernel.censusDegreeAux pairHas cnt r acc =
       acc + (((List.finRange 45).drop (45 - r)).filter fun e => decide (v ∈ pair e ∧ 0 < count s e)).length := by
   induction r generalizing acc with
   | zero =>
     have hnil : (List.finRange 45).drop 45 = [] := List.drop_eq_nil_of_le (by simp)
-    simp [N26.NativeKernel.censusDegreeAux, hnil]
+    simp [DiskCovering.N26.Lower.NativeKernel.censusDegreeAux, hnil]
   | succ r ih =>
-    rw [N26.NativeKernel.censusDegreeAux, finRange_drop_cons 45 r hr, List.filter_cons, ih (by omega)]
+    rw [DiskCovering.N26.Lower.NativeKernel.censusDegreeAux, finRange_drop_cons 45 r hr, List.filter_cons, ih (by omega)]
     set e : Edge := ⟨45 - (r + 1), by omega⟩
     have hcond : (pairHas.getD e.val false && decide (0 < cnt.getD e.val 0)) =
         decide (v ∈ pair e ∧ 0 < count s e) := by
@@ -616,17 +617,17 @@ private theorem censusDegreeAux_eq (pairHas : Array Bool) (v : Label)
 
 private theorem censusClosed_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset Face}
     (hs : RepSet lo hi s) (hc : RepCnt cnt s) :
-    N26.NativeKernel.censusClosed rimArr pairHas8 pairHas9 edgesArr lo hi cnt = closed s := by
-  unfold N26.NativeKernel.censusClosed closed
+    DiskCovering.N26.Lower.NativeKernel.censusClosed rimArr pairHas8 pairHas9 edgesArr lo hi cnt = closed s := by
+  unfold DiskCovering.N26.Lower.NativeKernel.censusClosed closed
   have h1 := censusCheckIncidenceAux_eq hc 45 (le_refl 45)
   have h2 := censusCheckTrianglesAux_eq hs hc 120 (le_refl 120)
   have h8 := censusDegreeAux_eq pairHas8 8 pairHas8_getD hc 45 (le_refl 45) 0
   have h9 := censusDegreeAux_eq pairHas9 9 pairHas9_getD hc 45 (le_refl 45) 0
   simp only [Nat.sub_self, List.drop_zero, zero_add] at h1 h2 h8 h9
-  change (N26.NativeKernel.censusCheckIncidenceAux rimArr cnt 45 &&
-    N26.NativeKernel.censusCheckTrianglesAux edgesArr lo hi cnt 120 &&
-    decide (decide (4 ≤ N26.NativeKernel.censusDegreeAux pairHas8 cnt 45 0) &&
-      decide (4 ≤ N26.NativeKernel.censusDegreeAux pairHas9 cnt 45 0) = true)) = _
+  change (DiskCovering.N26.Lower.NativeKernel.censusCheckIncidenceAux rimArr cnt 45 &&
+    DiskCovering.N26.Lower.NativeKernel.censusCheckTrianglesAux edgesArr lo hi cnt 120 &&
+    decide (decide (4 ≤ DiskCovering.N26.Lower.NativeKernel.censusDegreeAux pairHas8 cnt 45 0) &&
+      decide (4 ≤ DiskCovering.N26.Lower.NativeKernel.censusDegreeAux pairHas9 cnt 45 0) = true)) = _
   rw [h1, h2, h8, h9, Bool.and_assoc]
   apply congrArg₂ Bool.and rfl
   apply congrArg₂ Bool.and rfl
@@ -637,19 +638,19 @@ private theorem censusClosed_eq {lo hi : UInt64} {cnt : Array Nat} {s : Finset F
 
 private theorem censusEncodeActionAux_testBit (g : Action) {lo hi : UInt64} {s : Finset Face}
     (hs : RepSet lo hi s) (r : Nat) (hr : r ≤ 120) (acc j : Nat) :
-    (N26.NativeKernel.censusEncodeActionAux (Array.ofFn fun f : Face => (lookup g).get f) lo hi r acc).testBit j =
+    (DiskCovering.N26.Lower.NativeKernel.censusEncodeActionAux (Array.ofFn fun f : Face => (lookup g).get f) lo hi r acc).testBit j =
       (acc.testBit j || ((List.finRange 120).drop (120 - r)).any fun f =>
         decide (f ∈ s) && ((lookup g).get f).testBit j) := by
   induction r generalizing acc with
   | zero =>
     have hnil : (List.finRange 120).drop 120 = [] := List.drop_eq_nil_of_le (by simp)
-    simp [N26.NativeKernel.censusEncodeActionAux, hnil]
+    simp [DiskCovering.N26.Lower.NativeKernel.censusEncodeActionAux, hnil]
   | succ r ih =>
-    rw [N26.NativeKernel.censusEncodeActionAux, finRange_drop_cons 120 r hr, List.any_cons, ih (by omega)]
+    rw [DiskCovering.N26.Lower.NativeKernel.censusEncodeActionAux, finRange_drop_cons 120 r hr, List.any_cons, ih (by omega)]
     set f : Face := ⟨120 - (r + 1), by omega⟩
     have hget : (Array.ofFn fun x : Face => (lookup g).get x).getD f.val 0 = (lookup g).get f :=
       array_ofFn_getD (fun x : Face => (lookup g).get x) 0 f
-    change ((if N26.NativeKernel.censusHasBit lo hi f.val then
+    change ((if DiskCovering.N26.Lower.NativeKernel.censusHasBit lo hi f.val then
       acc ||| (Array.ofFn fun x : Face => (lookup g).get x).getD f.val 0 else acc).testBit j || _) = _
     rw [hs f, hget]
     cases decide (f ∈ s)
@@ -658,14 +659,14 @@ private theorem censusEncodeActionAux_testBit (g : Action) {lo hi : UInt64} {s :
 
 private theorem censusEncodeAction_eq (g : Action) {lo hi : UInt64} {s : Finset Face}
     (hs : RepSet lo hi s) :
-    N26.NativeKernel.censusEncodeActionAux (Array.ofFn fun f : Face => (lookup g).get f) lo hi 120 0 =
+    DiskCovering.N26.Lower.NativeKernel.censusEncodeActionAux (Array.ofFn fun f : Face => (lookup g).get f) lo hi 120 0 =
       encoded g s := by
   apply Nat.eq_of_testBit_eq
   intro j
   rw [censusEncodeActionAux_testBit g hs 120 (le_refl 120) 0 j]
   simp only [Nat.sub_self, List.drop_zero, Nat.zero_testBit, Bool.false_or]
-  rw [Bool.eq_iff_iff, List.any_eq_true, encoded, Exact.FiniteBitset.foldUnion,
-    Exact.FiniteBitset.testBit_fold_lor]
+  rw [Bool.eq_iff_iff, List.any_eq_true, encoded, DiskCovering.Exact.Certificate.FiniteBitset.foldUnion,
+    DiskCovering.Exact.Certificate.FiniteBitset.testBit_fold_lor]
   constructor
   · rintro ⟨f, _, h⟩
     obtain ⟨hf, hb⟩ := Bool.and_eq_true_iff.mp h
@@ -678,12 +679,12 @@ private theorem maskArr_size : maskArr.size = directActions.length := by
 
 private theorem censusListedAux_eq {lo hi : UInt64} {s : Finset Face} (hs : RepSet lo hi s)
     (r : Nat) (hr : r ≤ maskArr.size) :
-    N26.NativeKernel.censusListedAux maskArr coreOpts lo hi r =
+    DiskCovering.N26.Lower.NativeKernel.censusListedAux maskArr coreOpts lo hi r =
       (directActions.drop (directActions.length - r)).any (fun g => decide (encoded g s ∈ coreOptions)) := by
   induction r with
   | zero =>
     have hnil : directActions.drop directActions.length = [] := List.drop_eq_nil_of_le (le_refl _)
-    simp only [N26.NativeKernel.censusListedAux, Nat.sub_zero, hnil, List.any_nil]
+    simp only [DiskCovering.N26.Lower.NativeKernel.censusListedAux, Nat.sub_zero, hnil, List.any_nil]
   | succ r ih =>
     have hhr : r + 1 ≤ directActions.length := maskArr_size ▸ hr
     have hlt : directActions.length - (r + 1) < directActions.length := by omega
@@ -699,7 +700,7 @@ private theorem censusListedAux_eq {lo hi : UInt64} {s : Finset Face} (hs : RepS
       rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hlt', Option.getD_some]
       simp only [maskArr, Array.getElem_map, List.getElem_toArray]
     have hfirst : coreOpts.any (· ==
-        N26.NativeKernel.censusEncodeActionAux (maskArr.getD (maskArr.size - (r + 1)) #[]) lo hi 120 0) =
+        DiskCovering.N26.Lower.NativeKernel.censusEncodeActionAux (maskArr.getD (maskArr.size - (r + 1)) #[]) lo hi 120 0) =
         decide (encoded directActions[directActions.length - (r + 1)] s ∈ coreOptions) := by
       rw [hrow, censusEncodeAction_eq _ hs]
       rw [Bool.eq_iff_iff, coreOpts, Array.any_eq_true, decide_eq_true_eq]
@@ -714,11 +715,11 @@ private theorem censusListedAux_eq {lo hi : UInt64} {s : Finset Face} (hs : RepS
         obtain ⟨i, hi, heq⟩ := List.mem_iff_getElem.mp hmem
         exact ⟨i, by simpa only [List.size_toArray] using hi,
           beq_iff_eq.mpr (by simpa only [List.getElem_toArray] using heq)⟩
-    rw [N26.NativeKernel.censusListedAux, hdrop, List.any_cons]
+    rw [DiskCovering.N26.Lower.NativeKernel.censusListedAux, hdrop, List.any_cons]
     exact congrArg₂ Bool.or hfirst (ih (by omega))
 
 private theorem censusListed_eq {lo hi : UInt64} {s : Finset Face} (hs : RepSet lo hi s) :
-    N26.NativeKernel.censusListedAux maskArr coreOpts lo hi maskArr.size = listed s := by
+    DiskCovering.N26.Lower.NativeKernel.censusListedAux maskArr coreOpts lo hi maskArr.size = listed s := by
   rw [censusListedAux_eq hs maskArr.size (le_refl _)]
   rw [maskArr_size, Nat.sub_self, List.drop_zero, directActions, listed]
   rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
@@ -733,16 +734,16 @@ private theorem censusListed_eq {lo hi : UInt64} {s : Finset Face} (hs : RepSet 
 private theorem censusTestAux_eq (fuel : Nat) :
     ∀ {lo hi : UInt64} {cnt : Array Nat} {s : Finset Face},
       RepSet lo hi s → RepCnt cnt s →
-      N26.NativeKernel.censusTestAux rimArr pairHas8 pairHas9 edgesArr facesArr maskArr coreOpts
+      DiskCovering.N26.Lower.NativeKernel.censusTestAux rimArr pairHas8 pairHas9 edgesArr facesArr maskArr coreOpts
         fuel lo hi cnt = test fuel s := by
   induction fuel with
   | zero =>
     intro lo hi cnt s hs hc
-    unfold N26.NativeKernel.censusTestAux test Search.test
+    unfold DiskCovering.N26.Lower.NativeKernel.censusTestAux test Search.test
     rw [censusClosed_eq hs hc, censusListed_eq hs]
   | succ fuel ih =>
     intro lo hi cnt s hs hc
-    unfold N26.NativeKernel.censusTestAux test Search.test
+    unfold DiskCovering.N26.Lower.NativeKernel.censusTestAux test Search.test
     simp only []
     have hneed := censusNeedEdgesAux_eq hc 45 (le_refl 45)
     simp only [Nat.sub_self, List.drop_zero] at hneed
@@ -758,13 +759,13 @@ private theorem censusTestAux_eq (fuel : Nat) :
       exact ih (repSet_insert hs f) (repCnt_insert hc hfnot)
 
 private theorem censusTest_eq :
-    N26.NativeKernel.censusTest rimArr pairHas8 pairHas9 edgesArr facesArr maskArr coreOpts =
+    DiskCovering.N26.Lower.NativeKernel.censusTest rimArr pairHas8 pairHas9 edgesArr facesArr maskArr coreOpts =
       test 10 ∅ :=
   censusTestAux_eq 10 repSet_empty repCnt_empty
 
 set_option maxRecDepth 100000 in
 private theorem censusTest_ok :
-    N26.NativeKernel.censusTest rimArr pairHas8 pairHas9 edgesArr facesArr maskArr coreOpts = true := by
+    DiskCovering.N26.Lower.NativeKernel.censusTest rimArr pairHas8 pairHas9 edgesArr facesArr maskArr coreOpts = true := by
   native_decide
 
 theorem all_shapes_checked : test 10 ∅=true :=
@@ -776,4 +777,4 @@ theorem orbit_of_shape {s : Finset Face} (h : Shape s) :
   obtain ⟨hs,member⟩ := Bool.and_eq_true_iff.mp he
   exact ⟨g,hg,by simpa using hs,of_decide_eq_true member⟩
 
-end DiskCovering.N26.Residual.B16Uniform.Census
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census

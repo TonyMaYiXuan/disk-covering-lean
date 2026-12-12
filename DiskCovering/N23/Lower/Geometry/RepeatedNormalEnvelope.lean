@@ -12,36 +12,37 @@ whereas the original radial ratio is strictly greater than two.  No
 Bernstein table, angular grid, weight search or E/J domain extension is
 assumed. Both endpoints of the original physical interval are included. -/
 
-namespace DiskCovering.N23.Geometry.RepeatedNormalEnvelope
-open SupportCapacity
+namespace DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope
+open Root (U)
+open Energy.SupportCapacity
 open scoped BigOperators
 noncomputable section
 
-def value (η a : ℝ) : ℝ := NNEnvelope.H η (radialT U a)
-def first (η a : ℝ) : ℝ := NNEnvelope.HFirst η (radialT U a)*radialFirst U a
+def value (η a : ℝ) : ℝ := DiskCovering.N23.Lower.Geometry.NNEnvelope.H η (radialT U a)
+def first (η a : ℝ) : ℝ := DiskCovering.N23.Lower.Geometry.NNEnvelope.HFirst η (radialT U a)*radialFirst U a
 def second (η a : ℝ) : ℝ :=
-  NNEnvelope.HSecond η (radialT U a)*(radialFirst U a)^2+
-    NNEnvelope.HFirst η (radialT U a)*radialSecond U a
+  DiskCovering.N23.Lower.Geometry.NNEnvelope.HSecond η (radialT U a)*(radialFirst U a)^2+
+    DiskCovering.N23.Lower.Geometry.NNEnvelope.HFirst η (radialT U a)*radialSecond U a
 
 theorem price_bounds {η T : ℝ} (hT : 3<T) (hT4 : T<4)
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) :
-    1≤NNEnvelope.Q η T ∧ η*(T-2)<1 := by
+    1≤DiskCovering.N23.Lower.Geometry.NNEnvelope.Q η T ∧ η*(T-2)<1 := by
   have hT2 : T^2≤16 := by nlinarith
   have hrest:=mul_nonneg (sq_nonneg η) (sub_nonneg.mpr hT2)
   have hsmall:=mul_nonneg (show 0≤4*η by linarith [hη.1])
     (show 0≤1-3*η by linarith [hη.2])
   have hprod:=mul_nonneg hη.1 (show 0≤4-T by linarith)
   constructor
-  · unfold NNEnvelope.Q
+  · unfold DiskCovering.N23.Lower.Geometry.NNEnvelope.Q
     nlinarith only [hrest,hsmall]
   · nlinarith only [hprod,hη.2]
 
 theorem ratio_le {η T : ℝ} (hT : 3<T) (hT4 : T<4)
-    (hη : η∈Set.Icc (0 : ℝ) (3/10)) : NNEnvelope.ratio η T≤97/75 := by
+    (hη : η∈Set.Icc (0 : ℝ) (3/10)) : DiskCovering.N23.Lower.Geometry.NNEnvelope.ratio η T≤97/75 := by
   have hT0 : 0<T := by linarith
   have hden : 0<T^2-4 := by nlinarith
   have hQ:=(price_bounds hT hT4 hη).1
-  have hQ0 : 0<NNEnvelope.Q η T := by linarith
+  have hQ0 : 0<DiskCovering.N23.Lower.Geometry.NNEnvelope.Q η T := by linarith
   have h1 : (1 : ℝ)/T≤1/3 := one_div_le_one_div_of_le (by norm_num) hT.le
   have h2 : T/(T^2-4)≤3/5 := by
     apply (div_le_iff₀ hden).2
@@ -50,10 +51,10 @@ theorem ratio_le {η T : ℝ} (hT : 3<T) (hT4 : T<4)
   have hn : T*η^2≤9/25 := by
     have hh:=mul_nonneg (show 0≤4-T by linarith) (sq_nonneg η)
     nlinarith only [hh,hη2]
-  have h3 : T*η^2/NNEnvelope.Q η T≤9/25 := by
+  have h3 : T*η^2/DiskCovering.N23.Lower.Geometry.NNEnvelope.Q η T≤9/25 := by
     apply (div_le_iff₀ hQ0).2
     nlinarith only [hQ,hn]
-  unfold NNEnvelope.ratio
+  unfold DiskCovering.N23.Lower.Geometry.NNEnvelope.ratio
   linarith only [h1,h2,h3]
 
 theorem radialRatio_gt_two {T k : ℝ} (hT : 0<T) (hk0 : 0<k) (hk1 : k<1) :
@@ -69,45 +70,45 @@ theorem radialRatio_gt_two {T k : ℝ} (hT : 0<T) (hk0 : 0<k) (hk1 : k<1) :
 
 theorem comparison {η a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U))
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) :
-    NNEnvelope.ratio η (radialT U a)<radialRatio (radialT U a) (radialK U a) := by
-  have hb:=EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
+    DiskCovering.N23.Lower.Geometry.NNEnvelope.ratio η (radialT U a)<radialRatio (radialT U a) (radialK U a) := by
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
   have hT:=hb.2.2.1
-  have hk:=EarCurvature.radial_interior ha
+  have hk:=DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha
   have hlow:=ratio_le hT (by linarith [hb.2.1]) hη
   have hhigh:=radialRatio_gt_two (by linarith only [hT] : 0<radialT U a) hk.1 hk.2.1
   linarith only [hlow,hhigh]
 
 theorem hasDerivAt_value {η a : ℝ} (ha : a∈Set.Ico 0 (maxArc U))
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) : HasDerivAt (value η) (first η a) a := by
-  have hb:=EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
   have hp:=(price_bounds hb.2.2.1 (by linarith [hb.2.1]) hη).2
-  exact (NNEnvelope.hasDerivAt_H (by linarith [hb.2.2.1]) hη.1 hp).comp a
-    (SupportCapacity.hasDerivAt_radialT EarCurvature.upper_pos.ne' (EarCurvature.radicand_pos ha))
+  exact (DiskCovering.N23.Lower.Geometry.NNEnvelope.hasDerivAt_H (by linarith [hb.2.2.1]) hη.1 hp).comp a
+    (Energy.SupportCapacity.hasDerivAt_radialT DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha))
 
 theorem hasDerivAt_first {η a : ℝ} (ha : a∈Set.Ico 0 (maxArc U))
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) : HasDerivAt (first η) (second η a) a := by
-  have hb:=EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
   have hp:=(price_bounds hb.2.2.1 (by linarith [hb.2.1]) hη).2
-  have h₁:=(NNEnvelope.hasDerivAt_HFirst (by linarith [hb.2.2.1]) hη.1 hp).comp a
-    (SupportCapacity.hasDerivAt_radialT EarCurvature.upper_pos.ne' (EarCurvature.radicand_pos ha))
-  have h₂:=SupportCapacity.hasDerivAt_radialFirst EarCurvature.upper_pos.ne'
-    (EarCurvature.radicand_pos ha)
+  have h₁:=(DiskCovering.N23.Lower.Geometry.NNEnvelope.hasDerivAt_HFirst (by linarith [hb.2.2.1]) hη.1 hp).comp a
+    (Energy.SupportCapacity.hasDerivAt_radialT DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos.ne' (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha))
+  have h₂:=Energy.SupportCapacity.hasDerivAt_radialFirst DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos.ne'
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
   convert h₁.mul h₂ using 1 <;>
     first | rfl | (simp only [Function.comp_apply];unfold second;ring)
 
 theorem second_neg {η a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U))
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) : second η a<0 := by
-  have hb:=EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩
   have hQ:=(price_bounds hb.2.2.1 (by linarith [hb.2.1]) hη).1
-  have hp:=NNEnvelope.HFirst_neg (by linarith [hb.2.2.1]) (by linarith : 0<NNEnvelope.Q η (radialT U a))
+  have hp:=DiskCovering.N23.Lower.Geometry.NNEnvelope.HFirst_neg (by linarith [hb.2.2.1]) (by linarith : 0<DiskCovering.N23.Lower.Geometry.NNEnvelope.Q η (radialT U a))
   have hc:=comparison ha hη
-  have hfirst:=(EarCurvature.radial_interior ha).2.2
-  have hid : second η a=NNEnvelope.HFirst η (radialT U a)*
-      (radialRatio (radialT U a) (radialK U a)-NNEnvelope.ratio η (radialT U a))*
+  have hfirst:=(DiskCovering.N23.Lower.Geometry.EarCurvature.radial_interior ha).2.2
+  have hid : second η a=DiskCovering.N23.Lower.Geometry.NNEnvelope.HFirst η (radialT U a)*
+      (radialRatio (radialT U a) (radialK U a)-DiskCovering.N23.Lower.Geometry.NNEnvelope.ratio η (radialT U a))*
         (radialFirst U a)^2 := by
     unfold second
-    rw [NNEnvelope.HSecond_eq (by linarith [hb.2.2.1]) (by linarith : 0<NNEnvelope.Q η (radialT U a)),
-      EarCurvature.radialSecond_eq_ratio ha]
+    rw [DiskCovering.N23.Lower.Geometry.NNEnvelope.HSecond_eq (by linarith [hb.2.2.1]) (by linarith : 0<DiskCovering.N23.Lower.Geometry.NNEnvelope.Q η (radialT U a)),
+      DiskCovering.N23.Lower.Geometry.EarCurvature.radialSecond_eq_ratio ha]
     ring
   rw [hid]
   exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hp (sub_pos.mpr hc)) (sq_pos_of_pos hfirst)
@@ -115,8 +116,8 @@ theorem second_neg {η a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U))
 theorem continuousOn_value {η : ℝ} (hη : 0≤η) :
     ContinuousOn (value η) (physicalDomain U) := by
   intro a ha
-  have hT:=(EarCurvature.closed_radial ha).2.2.1
-  exact ((NNEnvelope.H_continuousAt (by linarith : 2<radialT U a) hη).comp
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
+  exact ((DiskCovering.N23.Lower.Geometry.NNEnvelope.H_continuousAt (by linarith : 2<radialT U a) hη).comp
     (continuous_radialT U).continuousAt).continuousWithinAt
 
 theorem concaveOn_value {η : ℝ} (hη : η∈Set.Icc (0 : ℝ) (3/10)) :
@@ -155,16 +156,16 @@ theorem value_le_tangent {η a₀ a : ℝ} (hη : η∈Set.Icc (0 : ℝ) (3/10))
 theorem maximum {η a u : ℝ} (ha : a∈physicalDomain U)
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
     Ecore (radialT U a/2) (Real.pi*u)-2*η*u≤value η a := by
-  have hb:=EarCurvature.closed_radial ha
-  exact NNEnvelope.H_maximum (by linarith [hb.2.2.1]) hη.1
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
+  exact DiskCovering.N23.Lower.Geometry.NNEnvelope.H_maximum (by linarith [hb.2.2.1]) hη.1
     (price_bounds hb.2.2.1 (by linarith [hb.2.1]) hη).2.le u hu
 
 theorem first_nonpos {η a : ℝ} (ha : a∈Set.Ico 0 (maxArc U))
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) : first η a≤0 := by
-  have hb:=EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
+  have hb:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩
   have hQ:=(price_bounds hb.2.2.1 (by linarith [hb.2.1]) hη).1
-  have hp:=NNEnvelope.HFirst_neg (by linarith [hb.2.2.1]) (by linarith : 0<NNEnvelope.Q η (radialT U a))
-  have hs:=(EarCurvature.closed_trig ⟨ha.1,ha.2.le⟩).1
+  have hp:=DiskCovering.N23.Lower.Geometry.NNEnvelope.HFirst_neg (by linarith [hb.2.2.1]) (by linarith : 0<DiskCovering.N23.Lower.Geometry.NNEnvelope.Q η (radialT U a))
+  have hs:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_trig ⟨ha.1,ha.2.le⟩).1
   have hT0 : 0<radialT U a := by linarith [hb.2.2.1]
   have hroot : 0≤radialRoot U a := Real.sqrt_nonneg _
   have hd : 0≤radialFirst U a := by unfold radialFirst;positivity
@@ -192,4 +193,4 @@ theorem common_slope_bound {η a₀ a A v ε : ℝ}
     nlinarith only [ht,hv,hm,hn]
 
 end
-end DiskCovering.N23.Geometry.RepeatedNormalEnvelope
+end DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope

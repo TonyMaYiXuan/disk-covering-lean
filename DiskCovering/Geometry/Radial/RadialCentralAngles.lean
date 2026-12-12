@@ -14,14 +14,16 @@ uniqueness of the supporting point on a positive ray separates their cones;
 finite sector packing then gives the sufficient bound sum epsilon <= 2*pi.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialCentralAngles
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralAngles
+open DiskCovering.Geometry.Basic (cross dot length vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialCentralCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.VectorAngle DiskCovering.FiniteSectorPacking
-open DiskCovering.WheelAngleTransport
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Basic.VectorAngle FiniteComplex.FiniteSectorPacking
+open Wheel.WheelAngleTransport
 open scoped BigOperators
 noncomputable section
 
@@ -48,7 +50,7 @@ theorem central_cross_ne
       ((centralVertex_injective C h hR central hlabels hnoTriple heq).symm)
   have heq := central_edge_equidistant C h hR central hlabels hnoTriple i
   exact cross_ne_of_shared_equidistance
-    (DiskCovering.RadialCapCore.sqDist_pos_of_ne hcd) hpq heq.1 heq.2
+    (DiskCovering.Geometry.Radial.RadialCapCore.sqDist_pos_of_ne hcd) hpq heq.1 heq.2
 
 theorem central_positiveCones_disjoint
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
@@ -96,4 +98,4 @@ theorem centralAngle_gram {n : ℕ} {centers : Fin n → Point}
           Real.cos (centralAngle C central i) := gram _ _
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialCentralAngles
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralAngles

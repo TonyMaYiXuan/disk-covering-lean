@@ -5,7 +5,8 @@ public import DiskCovering.N21.Lower.Classification.AllBranches
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open DiskCovering.Proof (NoStrictCover lower_bound_of_no_strict_cover)
 
 noncomputable section
 
@@ -30,4 +31,4 @@ theorem lower_bound : ∀ s : ℝ, feasible 21 s → radius ≤ s :=
   fun _ hs => lower_bound_of_no_strict_cover no_strict_cover hs
 
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

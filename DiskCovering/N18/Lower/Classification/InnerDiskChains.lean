@@ -17,7 +17,7 @@ edge would project a closed chain to a path with two odd endpoints.
 Neither result enumerates graphs or assumes the desired normal form.
 -/
 
-namespace DiskCovering.N18.Classification.InnerDiskChains
+namespace DiskCovering.N18.Lower.Classification.InnerDiskChains
 
 open scoped BigOperators
 open SimpleGraph
@@ -102,7 +102,7 @@ theorem coefficients_equal_on_local_path
     (hcount : ∀ e, (incidentFaces incident e).card ≤ 2)
     (hzero : ∀ e, near e → boundary incident coeff e = 0)
     {f g : F}
-    (hpath : (FiniteLinkIncidence.localFaceGraph near incident).Reachable f g) :
+    (hpath : (Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph near incident).Reachable f g) :
     coeff f = coeff g := by
   obtain ⟨p⟩ := hpath
   induction p with
@@ -124,7 +124,7 @@ theorem coefficients_zero_on_outer_link
     (e₀ : E) (f₀ : F) (hnear : near e₀)
     (hboundary : incidentFaces incident e₀ = {f₀})
     {f : F}
-    (hpath : (FiniteLinkIncidence.localFaceGraph near incident).Reachable f₀ f) :
+    (hpath : (Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph near incident).Reachable f₀ f) :
     coeff f = 0 := by
   have hstart : coeff f₀ = 0 := by
     rw [← boundary_single incident coeff hboundary]
@@ -146,7 +146,7 @@ theorem filling_uses_only_inner_faces
     (hlinks : ∀ v ∈ outer, ∃ e₀ f₀,
       near v e₀ ∧ incidentFaces incident e₀ = {f₀} ∧
       ∀ f, v ∈ vertices f →
-        (FiniteLinkIncidence.localFaceGraph (near v) incident).Reachable f₀ f) :
+        (Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph (near v) incident).Reachable f₀ f) :
     ∀ f, coeff f ≠ 0 → Disjoint (vertices f) outer := by
   intro f hf
   apply Finset.disjoint_left.mpr
@@ -205,11 +205,11 @@ def edgeGraph (part : E → Prop) (src dst : E → V) : SimpleGraph V where
 omit [Fintype V] in
 theorem incidence_edgeUnit (src dst : E → V) (hne : ∀ e, src e ≠ dst e)
     (e : E) :
-    (FiniteCycleFilling.incidence src dst).mulVecLin (edgeUnit e) =
+    (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin (edgeUnit e) =
       vertexUnit (src e) + vertexUnit (dst e) := by
   funext v
   simp only [Matrix.mulVecLin_apply,Matrix.mulVec,dotProduct,
-    FiniteCycleFilling.incidence,edgeUnit,mul_ite,mul_one,mul_zero,
+    Geometry.FiniteComplex.FiniteCycleFilling.incidence,edgeUnit,mul_ite,mul_one,mul_zero,
     Finset.sum_ite_eq',Finset.mem_univ,ite_true,Pi.add_apply]
   by_cases hs : v=src e <;> by_cases ht : v=dst e
   · exact False.elim ((hne e) (hs.symm.trans ht))
@@ -229,7 +229,7 @@ theorem walk_chain (part : E → Prop) (src dst : E → V)
     (p : (edgeGraph part src dst).Walk u v) :
     ∃ c : E → ZMod 2,
       (∀ e, ¬part e → c e=0) ∧
-      (FiniteCycleFilling.incidence src dst).mulVecLin c =
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin c =
         vertexUnit u + vertexUnit v := by
   induction p with
   | nil =>
@@ -239,7 +239,7 @@ theorem walk_chain (part : E → Prop) (src dst : E → V)
       obtain ⟨_,e,he,horientation⟩ := h
       obtain ⟨c,hc,hboundary⟩ := ih
       have heBoundary :
-          (FiniteCycleFilling.incidence src dst).mulVecLin (edgeUnit e) =
+          (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin (edgeUnit e) =
             vertexUnit u + vertexUnit v := by
         rw [incidence_edgeUnit src dst hne]
         rcases horientation with ⟨hs,ht⟩ | ⟨hs,ht⟩
@@ -262,14 +262,14 @@ theorem edge_saturation (part : E → Prop) [DecidablePred part]
     (src dst : E → V) (hne : ∀ e, src e ≠ dst e)
     (hconnected : (edgeGraph part src dst).Connected)
     (hcycles : ∀ c : E → ZMod 2,
-      (FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
-      (FiniteCycleFilling.incidence src dst).mulVecLin (project part c)=0) :
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin (project part c)=0) :
     ∀ e, part e := by
   intro e
   by_contra he
   obtain ⟨p⟩ := hconnected.preconnected (src e) (dst e)
   obtain ⟨c,hc,hboundary⟩ := walk_chain part src dst hne p
-  have hcycle : (FiniteCycleFilling.incidence src dst).mulVecLin (edgeUnit e+c)=0 := by
+  have hcycle : (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin (edgeUnit e+c)=0 := by
     rw [LinearMap.map_add,incidence_edgeUnit src dst hne,hboundary]
     funext v
     exact f2_add_self _
@@ -287,13 +287,13 @@ theorem projection_preserves_cycles_of_filling
     (part : E → Prop) [DecidablePred part] (src dst : E → V)
     (faces : F → E → ZMod 2)
     (hfill : ∀ c : E → ZMod 2,
-      (FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
       ∃ coeff : F → ZMod 2, (∑ f, coeff f • faces f)=c)
     (hfaces : ∀ f,
-      (FiniteCycleFilling.incidence src dst).mulVecLin (project part (faces f))=0) :
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin (project part (faces f))=0) :
     ∀ c : E → ZMod 2,
-      (FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
-      (FiniteCycleFilling.incidence src dst).mulVecLin (project part c)=0 := by
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin (project part c)=0 := by
   intro c hc
   obtain ⟨coeff,hcoeff⟩ := hfill c hc
   rw [← hcoeff]
@@ -308,9 +308,9 @@ does not use any of its edges. -/
 theorem all_edges_of_connected_filled_subdisk
     (part : E → Prop) [DecidablePred part] (src dst : E → V)
     (hne : ∀ e, src e ≠ dst e) (faces : F → E → ZMod 2)
-    (hclosed : ∀ f, (FiniteCycleFilling.incidence src dst).mulVecLin (faces f)=0)
+    (hclosed : ∀ f, (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin (faces f)=0)
     (hfill : ∀ c : E → ZMod 2,
-      (FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence src dst).mulVecLin c=0 →
       ∃ coeff : F → ZMod 2, (∑ f, coeff f • faces f)=c)
     (hface_parts : ∀ f, project part (faces f)=faces f ∨ project part (faces f)=0)
     (hconnected : (edgeGraph part src dst).Connected) : ∀ e, part e := by
@@ -323,4 +323,4 @@ theorem all_edges_of_connected_filled_subdisk
   · rw [h,LinearMap.map_zero]
 
 end
-end DiskCovering.N18.Classification.InnerDiskChains
+end DiskCovering.N18.Lower.Classification.InnerDiskChains

@@ -13,9 +13,11 @@ endpoints and one actual common face witness.  These statements need T>2
 by the midpoint/chord-length route.  No other radius or witness is chosen.
 -/
 
-namespace DiskCovering.SupportCapacityWitness
+namespace DiskCovering.N19.Lower.Geometry.SupportCapacityWitness
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_sq length_vsub_triangle sqNorm vsub)
 
-open SupportCapacity SupportCapacityGeometry WheelTriangleGeometry
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Wheel.WheelTriangleGeometry
 noncomputable section
 
 theorem witness_lower {e c w : Point} {r a : ℝ}
@@ -48,17 +50,17 @@ theorem single {e c w p q : Point} {r a : ℝ}
   have hwr : r < length w := by
     have hh := mul_pos hr (show 0 < radialT r a - 2 by linarith)
     nlinarith
-  have hang := AngularWitness.common_witness_angle hr.le hwr
+  have hang := DiskCovering.Geometry.Rod.AngularWitness.common_witness_angle hr.le hwr
     (by simpa only [sqDist_swap] using hp)
     (by simpa only [sqDist_swap] using hq)
   have hmono := Real.arcsin_le_arcsin (ratio_le hr (by linarith) hfar)
-  have hcap : VectorAngle.angle p q ≤ 2 * Real.arcsin (1 / (radialT r a - 1)) := by
+  have hcap : DiskCovering.Geometry.Basic.VectorAngle.angle p q ≤ 2 * Real.arcsin (1 / (radialT r a - 1)) := by
     linarith
   calc
     viewShare p q ≤ (2 * Real.arcsin (1 / (radialT r a - 1))) / (2 * Real.pi) :=
       div_le_div_of_nonneg_right hcap (by positivity)
     _ = F r a := by
-      simp only [F, basicCapacity, profile, BasicKind.shift, BasicKind.span, Nat.cast_one]
+      simp only [F, basicCapacity, profile, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span, Nat.cast_one]
       field_simp [Real.pi_ne_zero]
 
 /-- If p is the actual origin-covering endpoint, the same witness gives
@@ -91,7 +93,7 @@ theorem origin_endpoint {e c w p q : Point} {r a : ℝ}
     have hh : r * (radialT r a - 1) ≤ r * 2 := by linarith
     have hh' := (mul_le_mul_iff_right₀ hr).mp hh
     linarith
-  have hang := AngularWitness.origin_witness_angle hr hwr hwupper hdeep hpo
+  have hang := DiskCovering.Geometry.Rod.AngularWitness.origin_witness_angle hr hwr hwupper hdeep hpo
     (by simpa only [sqDist_swap] using hp)
     (by simpa only [sqDist_swap] using hq)
   have hratio := Real.arcsin_le_arcsin (ratio_le hr (by linarith) hfar)
@@ -100,7 +102,7 @@ theorem origin_endpoint {e c w p q : Point} {r a : ℝ}
     nlinarith
   have hcos := Real.arccos_le_arccos hproj
   refine ⟨hT3, ?_⟩
-  have hcap : VectorAngle.angle p q ≤
+  have hcap : DiskCovering.Geometry.Basic.VectorAngle.angle p q ≤
       Real.arccos ((radialT r a - 1) / 2) + Real.arcsin (1 / (radialT r a - 1)) := by
     linarith
   calc
@@ -109,8 +111,8 @@ theorem origin_endpoint {e c w p q : Point} {r a : ℝ}
           Real.arcsin (1 / (radialT r a - 1))) / (2 * Real.pi) :=
       div_le_div_of_nonneg_right hcap (by positivity)
     _ = _ := by
-      simp only [F, basicCapacity, profile, BasicKind.shift, BasicKind.span, Nat.cast_one]
+      simp only [F, basicCapacity, profile, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span, Nat.cast_one]
       field_simp [Real.pi_ne_zero]; ring
 
 end
-end DiskCovering.SupportCapacityWitness
+end DiskCovering.N19.Lower.Geometry.SupportCapacityWitness

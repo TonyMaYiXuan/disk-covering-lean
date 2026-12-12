@@ -19,16 +19,18 @@ face's canonical circumcenter.  The same real radius is used on every
 anchor and witness rod.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap sqNorm unitDisk_iff vsub)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteBoundaryShift
-open DirectCertificate
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N17.Lower.Geometry.FiniteBoundaryShift DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 open scoped Classical
 
 noncomputable section
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap sqNorm unitDisk_iff vsub)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -38,12 +40,13 @@ structure ActualTable (faces : List (List ℕ)) where
   start : Fin G.boundary.count
   outer_site : ∀ i : Fin G.boundary.count,
     site ⟨i.val,lt_trans i.isLt G.boundary_count_lt_seventeen⟩ =
-      G.boundary.owner (FiniteBoundaryShift.owner start i.val)
+      G.boundary.owner (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner start i.val)
   face : Fin faces.length → G.Face
   face_members : ∀ h : Fin faces.length,∀ v ∈ faces[h],
     ∃ hv : v < 17,site ⟨v,hv⟩ ∈ (face h).val
 
 namespace ActualTable
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap sqNorm unitDisk_iff vsub)
 
 variable {G} {faces : List (List ℕ)} (T : G.ActualTable faces)
 
@@ -84,17 +87,17 @@ theorem face_labels_exact (h : Fin faces.length)
 
 def node (i : ℕ) : Point :=
   if _ha : i<G.boundary.count then
-    G.anchor (FiniteBoundaryShift.owner T.start i)
+    G.anchor (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner T.start i)
   else if hs : i-G.boundary.count<17 then
     G.centers (T.site ⟨i-G.boundary.count,hs⟩)
   else if hf : i-(G.boundary.count+17)<faces.length then
     (T.face ⟨i-(G.boundary.count+17),hf⟩).witness
   else (0,0)
 
-def turn : ℕ → ℝ := FiniteBoundaryShift.anchorTurn T.start G.ownerTurn
+def turn : ℕ → ℝ := DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.anchorTurn T.start G.ownerTurn
 
 theorem node_anchor (i : ℕ) (hi : i<G.boundary.count) :
-    T.node i=G.anchor (FiniteBoundaryShift.owner T.start i) := by
+    T.node i=G.anchor (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner T.start i) := by
   simp only [node,dite_eq_left hi]
 
 theorem node_site (i : ℕ) (hi : i<17) :
@@ -135,29 +138,29 @@ theorem node_norm (i : ℕ) : sqNorm (T.node i)≤1 := by
 theorem anchor (i : ℕ) (hi : i<G.boundary.count) :
     T.node i=boundaryPoint (T.turn i) := by
   rw [T.node_anchor i hi]
-  change boundaryPoint (G.boundary.turns (FiniteBoundaryShift.owner T.start i).succ) =
-    boundaryPoint (FiniteBoundaryShift.anchorTurn T.start G.ownerTurn i)
-  rw [FiniteBoundaryShift.anchorTurn_point T.start G.ownerTurn i hi]
-  exact congrArg boundaryPoint (G.ownerTurn_at (FiniteBoundaryShift.owner T.start i).succ).symm
+  change boundaryPoint (G.boundary.turns (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner T.start i).succ) =
+    boundaryPoint (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.anchorTurn T.start G.ownerTurn i)
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.anchorTurn_point T.start G.ownerTurn i hi]
+  exact congrArg boundaryPoint (G.ownerTurn_at (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner T.start i).succ).symm
 
 theorem period : T.turn G.boundary.count=T.turn 0+1 :=
-  FiniteBoundaryShift.anchorTurn_period T.start G.ownerTurn
+  DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.anchorTurn_period T.start G.ownerTurn
 
 theorem ordered : ∀ i j,i≤j → j≤G.boundary.count → T.turn i≤T.turn j :=
-  FiniteBoundaryShift.anchorTurn_ordered T.start G.ownerTurn G.ownerTurn_period
+  DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.anchorTurn_ordered T.start G.ownerTurn G.ownerTurn_period
     (fun _ _ hij hj => G.ownerTurn_ordered hij hj)
 
 theorem arc_upper (i : ℕ) (hi : i<G.boundary.count) :
     T.turn (i+1)-T.turn i≤arcTurnCap := by
-  rw [turn,FiniteBoundaryShift.anchorTurn_step T.start G.ownerTurn G.ownerTurn_period ⟨i,hi⟩]
-  exact (G.ownerTurn_gap _ (FiniteBoundaryShift.owner T.start (i+1)).isLt).le
+  rw [turn,DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.anchorTurn_step T.start G.ownerTurn G.ownerTurn_period ⟨i,hi⟩]
+  exact (G.ownerTurn_gap _ (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner T.start (i+1)).isLt).le
 
 theorem anchor_site_left (i : ℕ) (hi : i<G.boundary.count) :
     length (vsub (T.node i) (T.node (G.boundary.count+i)))≤ρ := by
   rw [T.node_anchor i hi,T.node_site i (lt_trans hi G.boundary_count_lt_seventeen)]
   rw [T.outer_site ⟨i,hi⟩]
   exact length_le_of_sq_le G.radius_nonneg
-    (G.boundary.switch_rods G.covering (FiniteBoundaryShift.owner T.start i)).1
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods G.boundary) G.covering (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner T.start i)).1
 
 theorem anchor_site_right (i : ℕ) (hi : i<G.boundary.count) :
     length (vsub (T.node i)
@@ -165,9 +168,9 @@ theorem anchor_site_right (i : ℕ) (hi : i<G.boundary.count) :
   have hj : (i+1)%G.boundary.count<G.boundary.count := Nat.mod_lt _ G.boundary.count_pos
   rw [T.node_anchor i hi,T.node_site _ (lt_trans hj G.boundary_count_lt_seventeen)]
   rw [T.outer_site ⟨(i+1)%G.boundary.count,hj⟩,
-    FiniteBoundaryShift.owner_mod,FiniteBoundaryShift.owner_next,← G.next_eq_finRotate]
+    DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner_mod,DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner_next,← G.next_eq_finRotate]
   exact length_le_of_sq_le G.radius_nonneg
-    (G.boundary.switch_rods G.covering (FiniteBoundaryShift.owner T.start i)).2
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods G.boundary) G.covering (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner T.start i)).2
 
 theorem face_site_rod (h : Fin faces.length) (v : ℕ) (hv : v∈faces[h]) :
     length (vsub (T.node (G.boundary.count+v))
@@ -175,15 +178,15 @@ theorem face_site_rod (h : Fin faces.length) (v : ℕ) (hv : v∈faces[h]) :
   obtain ⟨hbound,hmem⟩ := T.face_members h v hv
   rw [T.node_site v hbound,T.node_face h,length_vsub_swap]
   exact length_le_of_sq_le G.radius_nonneg
-    ((T.face h).witness_rod G.covering G.normalized.no_three_collinear hmem)
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod (T.face h)) G.covering G.normalized.no_three_collinear hmem)
 
 /-- Every literal anchor or face rod in the finite table is an original
 distance inequality of this same real cover. -/
-theorem rod (e : Edge) (he : e∈BareRoles.rods G.boundary.count faces) :
+theorem rod (e : Edge) (he : e∈DiskCovering.N17.Lower.Classification.BareRoles.rods G.boundary.count faces) :
     length (vsub (T.node e.1) (T.node e.2))≤ρ := by
-  refine IndexedRodTable.length_le G.boundary.count 17 faces id sortedEdge T.node ρ
+  refine DiskCovering.Geometry.Rod.IndexedRodTable.length_le G.boundary.count 17 faces id sortedEdge T.node ρ
     (sorted_rod_length T.node) (fun i => T.anchor_site_left i i.isLt)
-    (fun i => T.anchor_site_right i i.isLt) ?_ (BareRoles.mem_rods.mp he)
+    (fun i => T.anchor_site_right i i.isLt) ?_ (DiskCovering.N17.Lower.Classification.BareRoles.mem_rods.mp he)
   intro i v hv
   rw [length_vsub_swap]
   exact T.face_site_rod i v hv
@@ -197,13 +200,13 @@ theorem direct_rods_table (faces : List Face) :
     (DirectCertificate.rods faces).toFinset =
       (BareRoles.rods 12 (faces.map faceVertices)).toFinset := by
   classical
-  have hfaces : IndexedRodTable.faceEdges 12 17 (faces.map faceVertices) id sortedEdge =
-      IndexedRodTable.faceEdges 12 17 faces faceVertices sortedEdge := by
-    simp only [IndexedRodTable.faceEdges, List.zipIdx_map, List.flatMap_map]
+  have hfaces : DiskCovering.Geometry.Rod.IndexedRodTable.faceEdges 12 17 (faces.map faceVertices) id sortedEdge =
+      DiskCovering.Geometry.Rod.IndexedRodTable.faceEdges 12 17 faces faceVertices sortedEdge := by
+    simp only [DiskCovering.Geometry.Rod.IndexedRodTable.faceEdges, List.zipIdx_map, List.flatMap_map]
     rfl
   ext e
-  simp only [List.mem_toFinset, DirectCertificate.rods, IndexedRodTable.mem_orderedEdges,
+  simp only [List.mem_toFinset, DirectCertificate.rods, DiskCovering.Geometry.Rod.IndexedRodTable.mem_orderedEdges,
     BareRoles.mem_rods, hfaces]
 
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

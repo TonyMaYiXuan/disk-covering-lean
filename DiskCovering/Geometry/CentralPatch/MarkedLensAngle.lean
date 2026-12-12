@@ -10,9 +10,10 @@ The radius-zero seam and the degenerate d=3 lens endpoint are included by
 the algebraic theorem in MarkedLensCone; no limiting premise is added here.
 -/
 
-namespace DiskCovering.MarkedLensCone
+namespace DiskCovering.Geometry.CentralPatch.MarkedLensCone
+open DiskCovering.Geometry.Basic (cross dot length length_sq sqNorm vsmul)
 
-open PolarChordDistance RelativeBoundaryAngle DiskRayCone UnitDiskVoronoi
+open Wheel.PolarChordDistance Wheel.RelativeBoundaryAngle DiskCovering.Geometry.CentralPatch.DiskRayCone DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 def intersectionX (d : ℝ) : ℝ := (d^2+3)/(2*d)
@@ -154,7 +155,7 @@ theorem lens_ray_cap {d : ℝ} {w p : Point} {scale t : ℝ}
     (hw0 : sqNorm w ≤ 4) (hwO : sqDist w (d,0) ≤ 1)
     (hpw : sqDist p w ≤ 1)
     (hscale : 0 < scale) (hray : p=vsmul scale (boundaryPoint t)) :
-    FiniteCircularCaps.PeriodicCap 0 (aperture d) t := by
+    FiniteComplex.FiniteCircularCaps.PeriodicCap 0 (aperture d) t := by
   obtain ⟨ha,hb,hcircle,hi⟩ := canonical_parameters hd hd'
   obtain ⟨hpx,hwedge⟩ := lens_direction_wedge hd hd' ha hb hcircle hi hw0 hwO hpw
   have htrig := halfAngle_trig hd hd'
@@ -169,4 +170,4 @@ theorem lens_ray_cap {d : ℝ} {w p : Point} {scale t : ℝ}
   simpa using periodicCap_of_phase (angleLift_represents hproj) hray hscale hwindow'
 
 end
-end DiskCovering.MarkedLensCone
+end DiskCovering.Geometry.CentralPatch.MarkedLensCone

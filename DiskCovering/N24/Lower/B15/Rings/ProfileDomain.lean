@@ -6,8 +6,9 @@ public import DiskCovering.N24.Lower.B15.SharpPacket
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open CompactData Exact.BoundedCompositions
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.Geometry.Basic (length)
+open Exact.Certificate.CompactStream DiskCovering.Exact.Root.BoundedCompositions
 
 open scoped BigOperators
 
@@ -19,7 +20,7 @@ def site8 (a : Fin 16) (i : Fin 8) : Fin 8 :=
   ⟨(a.val%8+(if a.val<8 then i.val else 8-i.val))%8,by omega⟩
 def moved (a : Fin 16) (w : Word) := w ∘ site8 a
 
-def inventory := (IndexedBlocks.flattenCheckedLists Batch.check Prices.blocks)
+def inventory := (DiskCovering.Exact.Certificate.IndexedBlocks.flattenCheckedLists Batch.check Prices.blocks)
 def batch (g : Fin 39) (p : ℕ) := inventory.val.find? fun b=>
   b.group==g && b.rows[0]?.any (fun k => decide (k/2048≤p)) &&
     (b.rows.back?).any (fun k => decide (p≤k/2048))
@@ -63,7 +64,7 @@ structure Shadow where
   deriving Inhabited
 
 def readShadow : Reader Shadow := fun r=>do
-  let (g,r) ← SharpPacket.readFin 39 r
+  let (g,r) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 39 r
   let (ds,r) ← readArray readNat r
   let (_,rows) := ds.foldl (fun (a : ℕ×Array ℕ) d=>
     let k:=a.1+d/16
@@ -104,4 +105,4 @@ theorem route_of_checked {ss : List Shadow} {g : Fin 39} {t y : Word} {e : Fin 3
   obtain ⟨row,bind⟩:=Option.isSome_iff_exists.mp existsRow
   exact ⟨_,row,of_decide_eq_true keep,bind⟩
 
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

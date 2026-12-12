@@ -10,7 +10,7 @@ Every endpoint, slope and required output bound comes from the N17 input.
 Critical brackets are expressed using the common closed-chain checker.
 No external acceptance receipt is imported. -/
 
-namespace DiskCovering.N17.Residual.CosineEnvelope.Actual
+namespace DiskCovering.N17.Lower.Residual.CosineEnvelope.Actual
 
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
@@ -988,4 +988,4 @@ theorem actual_sound (i : Fin 849) {x : ℝ}
     Real.cos (2*Real.pi*x) - ((certificate i).p : ℝ)*x ≤ ((certificate i).upper : ℝ) :=
   (certificate i).sound (actual_checks i) hx
 
-end DiskCovering.N17.Residual.CosineEnvelope.Actual
+end DiskCovering.N17.Lower.Residual.CosineEnvelope.Actual

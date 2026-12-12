@@ -12,9 +12,9 @@ fan, and any two distinct caps share exactly one original owner.
 These restrictions do not assert that the remaining unit-fan geometry
 is impossible and do not supply B15OuterCapsGoal.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open B15ShortEars
+open DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -133,4 +133,4 @@ theorem b15_single_cap_seven_wheel_longer_fan_exists
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

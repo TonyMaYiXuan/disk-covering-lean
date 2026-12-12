@@ -12,9 +12,9 @@ windows by the already proved three-ear chain.  The new positional
 argument is modular arithmetic on positions zero through six; it adds
 no finite catalogue or native gate.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -83,7 +83,7 @@ private theorem advance_seven_injective (hB : D.B = 15) (a : Fin D.B) :
   intro i j hij
   apply Fin.ext
   have hval := congrArg Fin.val hij
-  simp only [advance, FiniteDirectedCycles.finRotate_iterate_val, hB] at hval
+  simp only [advance, DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val, hB] at hval
   have hi := i.isLt
   have hj := j.isLt
   have ha := a.isLt
@@ -96,7 +96,7 @@ theorem b15_short_chain_end_windows_disjoint (hB : D.B = 15) (a : Fin D.B) :
     Disjoint (window a) (window (advance a 4)) := by
   apply Finset.disjoint_left.mpr
   intro o ho hp
-  rw [←B15Caps.short_window_eq] at ho hp
+  rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq] at ho hp
   obtain ⟨i, _, hi⟩ := Finset.mem_image.mp ho
   obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hp
   have hjoin : advance (advance a 4) j.val = advance a (j.val + 4) := by
@@ -145,4 +145,4 @@ theorem b15_three_cap_no_long_disjoint_short_pair (hB : D.B = 15)
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

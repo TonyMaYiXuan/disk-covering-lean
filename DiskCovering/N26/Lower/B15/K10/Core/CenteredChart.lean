@@ -5,8 +5,11 @@ public import DiskCovering.N26.Lower.B15.K10.Core.PinEnvelope
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15TenCore.CenteredChart
-open UnitDiskVoronoi B15RimLast B15Macro.Angles FanTopology Candidate
+namespace DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore.CenteredChart
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi RimLast.Residual.B15RimLast Macro.Residual.B15Macro.Angles DiskCovering.N26.Lower.Residual.FanTopology DiskCovering.N26.Lower.Candidate
 open scoped BigOperators
 noncomputable section
 
@@ -36,19 +39,19 @@ theorem center_bounds (x : Fin 15 → ℝ) (M : Fin 15 → Fin 15 → ℚ)
 
 /-- Rotation applied to every witness, site and pin of the same physical chart. -/
 def point {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces}
-    (T : B15Physical.Chart D fs) (k : Nat) (θ : Fin 15 → ℝ) (v : Nat) : Point :=
-  rotatePoint (offset (fun i => θ i/(2*Real.pi))) (ChartPath.point T k v)
+    (T : DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.Chart D fs) (k : Nat) (θ : Fin 15 → ℝ) (v : Nat) : Point :=
+  rotatePoint (offset (fun i => θ i/(2*Real.pi))) (RimLast.Residual.B15RimLast.ChartPath.point T k v)
 
 theorem actual {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces}
-    (T : B15Physical.Chart D fs) (k : Nat) (cap : R≤workingUpper) :
+    (T : DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.Chart D fs) (k : Nat) (cap : R≤workingUpper) :
     ∃ θ : Fin 15 → ℝ, PhysicalGaps θ ∧ (∀ i,chartPin T i=unitAt (θ i)) ∧
       (∀ i : Fin 15, point T k θ i.val=unitAt (2*Real.pi*centered (fun a => θ a/(2*Real.pi)) i)) ∧
-      (∀ a b, B15Physical.allowed fs (ChartPath.label k a) (ChartPath.label k b)=true →
+      (∀ a b, DiskCovering.N26.Lower.B15.Physical.Residual.B15Physical.allowed fs (RimLast.Residual.B15RimLast.ChartPath.label k a) (RimLast.Residual.B15RimLast.ChartPath.label k b)=true →
         length (vsub (point T k θ a) (point T k θ b))≤workingUpper) := by
   obtain ⟨θ,geom,pins⟩ := chart_angles T cap
   refine ⟨θ,geom,pins,?_,?_⟩
   · intro i
-    rw [point,ChartPath.at_pin,pins]
+    rw [point,RimLast.Residual.B15RimLast.ChartPath.at_pin,pins]
     let shift := offset (fun a => θ a/(2*Real.pi))
     have angle : 2*Real.pi*centered (fun a => θ a/(2*Real.pi)) i=2*Real.pi*shift+θ i := by
       dsimp only [centered,shift]
@@ -57,9 +60,9 @@ theorem actual {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces}
     rw [angle]
     ext <;> simp [rotatePoint,unitAt,shift,Real.cos_add,Real.sin_add]
   · intro a b ok
-    have rod := ChartPath.edge T k a b cap ok
+    have rod := RimLast.Residual.B15RimLast.ChartPath.edge T k a b cap ok
     simp only [point,length,rotatePoint_vsub,sqNorm_rotatePoint]
     exact rod
 
 end
-end DiskCovering.N26.Residual.B15TenCore.CenteredChart
+end DiskCovering.N26.Lower.B15.K10.Core.Residual.B15TenCore.CenteredChart

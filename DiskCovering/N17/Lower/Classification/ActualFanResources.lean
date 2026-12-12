@@ -15,18 +15,20 @@ This theorem is valid before positive fan lengths or an ear count have
 been established.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.AngleIncrement
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
-open DiskCovering.BoundaryArcCapacity DiskCovering.RelativeBoundaryAngle
-open DiskCovering.BoundaryDirectionCap
-open DiskCovering.PolarChordDistance
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.AngleIncrement
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open DiskCovering.Geometry.Radial.BoundaryArcCapacity DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
+open DiskCovering.Geometry.Radial.BoundaryDirectionCap
+open DiskCovering.Geometry.Wheel.PolarChordDistance
 open scoped BigOperators
 
 noncomputable section
 
 namespace ActualFanResources
+open DiskCovering.Geometry.Basic (length)
 
 private theorem unitPoint_eq_of_polar_eq {p : Point} {R φ ψ : ℝ}
     (hR : R ≠ 0) (hp : p = polarPoint R φ) (hq : p = polarPoint R ψ) :
@@ -82,7 +84,7 @@ theorem finite_arc_half_lengths_le {ι : Type*} (S : Finset ι) {p : Point} {r :
     exact ⟨hL, by dsimp [l, h]; linarith [hord i hiS], hH⟩
   have horder (i : ι) (hiS : i ∈ S) (j : ι) (hjS : j ∈ S) (hij : i ≠ j) :
       h i ≤ l j ∨ h j ≤ l i := by
-    apply DiskCovering.FiniteIntervalPacking.interval_order_of_disjoint
+    apply DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking.interval_order_of_disjoint
       (hcap i hiS).2.1 (hcap j hjS).2.1
     intro x hxi hxj
     have heq := unitPoint_eq_of_polar_eq (ne_of_gt hR) (hrep i hiS) (hrep j hjS)
@@ -92,7 +94,7 @@ theorem finite_arc_half_lengths_le {ι : Type*} (S : Finset ι) {p : Point} {r :
       constructor <;> dsimp [l, h] at hL hH <;> linarith
     · rcases hxj with ⟨hL, hH⟩
       constructor <;> dsimp [l, h] at hL hH <;> linarith
-  have hpacked := DiskCovering.FiniteIntervalPacking.sum_positive_lengths_le S l h
+  have hpacked := DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking.sum_positive_lengths_le S l h
     (show -Real.arcsin (2 * r) ≤ Real.arcsin (2 * r) by linarith) hcap horder
   have he : (∑ i ∈ S, (h i - l i)) = ∑ i ∈ S, (hi i - lo i) := by
     apply Finset.sum_congr rfl
@@ -132,7 +134,7 @@ theorem finite_arc_half_lengths_le_nonneg {ι : Type*} (S : Finset ι)
 theorem three_radius_arcsin_lt {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ structuralUpper) :
     Real.arcsin (3 * ρ) < Real.pi * (3533 / 10000 : ℝ) := by
   have hsin : 3 * structuralUpper < Real.sin (Real.pi * (3533 / 10000 : ℝ)) := by
-    have h := DirectCertificate.six_sine_margin
+    have h := DiskCovering.N17.Lower.Classification.DirectCertificate.six_sine_margin
     norm_num at h ⊢
     linarith
   have hdom : 3 * ρ ∈ Set.Icc (-1 : ℝ) 1 := by
@@ -146,9 +148,10 @@ theorem three_radius_arcsin_lt {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ struct
 end ActualFanResources
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
 
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
-open ActualFanResources
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open DiskCovering.N17.Lower.Classification.ActualFanResources
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -253,4 +256,4 @@ theorem common_neighbor_card_le_five (hB : G.boundary.count = 12)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

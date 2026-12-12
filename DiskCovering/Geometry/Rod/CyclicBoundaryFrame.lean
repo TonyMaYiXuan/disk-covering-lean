@@ -5,9 +5,11 @@ public import DiskCovering.Geometry.Basic.UnitReflection
 
 @[expose] public section
 
-namespace DiskCovering.BoundaryPhase
+namespace DiskCovering.Geometry.Rod.BoundaryPhase
+open Radial.BoundaryPhase (length_vsub_eq_of_sqDist_eq rotate_to_origin sqDist_rotatePoint)
+open DiskCovering.Geometry.Basic (length sqNorm vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -28,7 +30,7 @@ def CyclicMap.turn {b : Nat} (m : CyclicMap b) (t : Nat → ℝ) (j : Nat) : ℝ
   else t (m.index j)-t m.shift.val+if b≤m.shift.val+j then 1 else 0
 
 def CyclicMap.frame {b : Nat} (m : CyclicMap b) (t : Nat → ℝ) (p : Point) : Point :=
-  if m.reversed then UnitReflection.apply (boundaryPoint (t m.shift.val)) p
+  if m.reversed then Basic.UnitReflection.apply (boundaryPoint (t m.shift.val)) p
   else rotatePoint (-t m.shift.val) p
 
 theorem CyclicMap.index_lt {b : Nat} (m : CyclicMap b) (j : Nat) : m.index j<b := by
@@ -117,13 +119,13 @@ theorem CyclicMap.frame_point {b : Nat} (m : CyclicMap b) (t : Nat → ℝ) (i :
     m.frame t (boundaryPoint (t (m.index i)))=boundaryPoint (m.turn t i) := by
   cases hr : m.reversed
   · simp only [frame,hr,Bool.false_eq_true,ite_false]
-    rw [BoundaryPhase.rotate_to_origin]
+    rw [Radial.BoundaryPhase.rotate_to_origin]
     simp only [turn,hr,Bool.false_eq_true,ite_false]
     split_ifs <;> simp only [boundaryPoint_period_one,add_zero]
   · simp only [frame,hr,ite_true]
-    change UnitReflection.apply (CirclePhaseBall.point (t m.shift.val))
-      (CirclePhaseBall.point (t (m.index i)))=boundaryPoint _
-    rw [UnitReflection.phase_formula]
+    change Basic.UnitReflection.apply (Circle.CirclePhaseBall.point (t m.shift.val))
+      (Circle.CirclePhaseBall.point (t (m.index i)))=boundaryPoint _
+    rw [Basic.UnitReflection.phase_formula]
     change boundaryPoint (t m.shift.val-t (m.index i))=boundaryPoint _
     simp only [turn,hr,ite_true]
     split_ifs <;> simp only [boundaryPoint_period_one,add_zero]
@@ -132,19 +134,19 @@ theorem CyclicMap.frame_norm {b : Nat} (m : CyclicMap b) (t : Nat → ℝ) (p : 
     sqNorm (m.frame t p)=sqNorm p := by
   cases hr : m.reversed
   · simp only [frame,hr,Bool.false_eq_true,ite_false,sqNorm_rotatePoint]
-  · simpa only [frame,hr,ite_true] using UnitReflection.sqNorm_apply
+  · simpa only [frame,hr,ite_true] using Basic.UnitReflection.sqNorm_apply
       (boundaryPoint (t m.shift.val)) p (boundaryPoint_sqNorm _)
 
 theorem CyclicMap.frame_sqDist {b : Nat} (m : CyclicMap b) (t : Nat → ℝ) (p q : Point) :
     sqDist (m.frame t p) (m.frame t q)=sqDist p q := by
   cases hr : m.reversed
-  · simp only [frame,hr,Bool.false_eq_true,ite_false,BoundaryPhase.sqDist_rotatePoint]
-  · simpa only [frame,hr,ite_true] using UnitReflection.sqDist_apply
+  · simp only [frame,hr,Bool.false_eq_true,ite_false,Radial.BoundaryPhase.sqDist_rotatePoint]
+  · simpa only [frame,hr,ite_true] using Basic.UnitReflection.sqDist_apply
       (boundaryPoint (t m.shift.val)) p q (boundaryPoint_sqNorm _)
 
 theorem CyclicMap.frame_length {b : Nat} (m : CyclicMap b) (t : Nat → ℝ) (p q : Point) :
     length (vsub (m.frame t p) (m.frame t q))=length (vsub p q) :=
-  BoundaryPhase.length_vsub_eq_of_sqDist_eq (m.frame_sqDist t p q)
+  Radial.BoundaryPhase.length_vsub_eq_of_sqDist_eq (m.frame_sqDist t p q)
 
 end
-end DiskCovering.BoundaryPhase
+end DiskCovering.Geometry.Rod.BoundaryPhase

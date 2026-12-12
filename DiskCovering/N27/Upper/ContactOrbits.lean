@@ -5,8 +5,9 @@ public import DiskCovering.N27.Upper.Contacts
 @[expose] public section
 
 namespace DiskCovering.N27.Upper
+open Geometry.Basic (sqNorm)
 noncomputable section
-open Configuration Chart
+open DiskCovering.N27.Upper.Configuration Root.Chart
 
 theorem G_as_unit (z : Root.Vector) : G z = (1-F z)/2+(unit (z 1)).1 := rfl
 
@@ -19,7 +20,7 @@ theorem pWitness_contact19 (z : Root.Vector) :
   calc
     _ = (z 4)^2*weightedNorm (unit (z 2)) := by
       simp only [pWitness,weightedCenters,P,j,weightedDist,weightedNorm,weightedDot,
-        Matrix.cons_val]
+]
       ring
     _ = _ := by rw [unit_norm]; ring
 
@@ -29,7 +30,7 @@ theorem pWitness_contact18 {z : Root.Vector} (hz : Root.IsRoot z) :
   calc
     _ = (z 4)^2*(weightedNorm (unit (z 2))+f1 z) := by
       simp only [pWitness,weightedCenters,P,g,h,f1,weightedDist,weightedNorm,weightedDot,
-        Matrix.cons_val]
+]
       ring
     _ = _ := by rw [unit_norm,hf]; ring
 
@@ -39,7 +40,7 @@ theorem pWitness_contact0 {z : Root.Vector} (hz : Root.IsRoot z) :
   calc
     _ = f2 z+(z 4)^2*weightedNorm (unit (z 3)) := by
       simp only [pWitness,weightedCenters,a,b,f2,weightedDist,weightedNorm,weightedDot,
-        Matrix.cons_val]
+]
       ring
     _ = _ := by rw [unit_norm,hf]; ring
 
@@ -77,7 +78,7 @@ theorem q14_contact14 {z : Root.Vector} (hz : Root.IsRoot z) :
     _ = weightedDist (pWitness z) (weightedCenters z 18) := by
       rw [q14_coordinates]
       simp only [weightedCenters,pWitness,c,d,g,h,P,weightedDist,
-        Matrix.cons_val]
+]
       ring
     _ = _ := pWitness_contact18 hz
 

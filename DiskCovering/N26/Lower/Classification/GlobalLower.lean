@@ -5,7 +5,10 @@ public import DiskCovering.N26.Lower.Classification.CaseCover
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Proof (NoStrictCover)
 
 /-- Each branch receives the same honest normalized diagram as the
     classification. The non-candidate sixteen-owner case keeps the complement
@@ -33,4 +36,4 @@ theorem no_strict_cover_of_branches {R : ℝ} (hR : R ≤ workingUpper)
       · exact bounds.sixteenResidual D hm hk h
   | seventeen => exact bounds.seventeen D hm hk
 
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

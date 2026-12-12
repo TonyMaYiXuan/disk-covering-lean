@@ -1,18 +1,19 @@
 module
 
 public import DiskCovering.N18.Lower.Candidate.DataTree
-meta import DiskCovering.N18.Lower.Candidate.DataTree
 public import DiskCovering.N18.Lower.Candidate.Embedding
-meta import DiskCovering.N18.Lower.Candidate.Embedding
 public import DiskCovering.N18.Lower.Candidate.PhysicalIsolation
-meta import DiskCovering.N18.Lower.Candidate.PhysicalIsolation
 public import DiskCovering.N18.Lower.Classification.DataCensus
+meta import DiskCovering.N18.Lower.Candidate.DataTree
+meta import DiskCovering.N18.Lower.Candidate.PhysicalIsolation
 meta import DiskCovering.N18.Lower.Classification.DataCensus
 
 @[expose] public section
 
-namespace DiskCovering.N18.Candidate
-open Forest
+namespace DiskCovering.N18.Lower.Candidate
+open Root (radius radius_lt_U)
+open Geometry.Basic (length_nonneg)
+open Residual.Forest
 
 theorem actualTree_graph : Data.actualTree.graph = fullGraph := by native_decide
 
@@ -46,4 +47,4 @@ theorem excludes {r : ℝ}
     (hm : Data.actualTree.matrix.Contains R.theta) : False :=
   excludes_of_local localLowerBound R hr hm
 
-end DiskCovering.N18.Candidate
+end DiskCovering.N18.Lower.Candidate

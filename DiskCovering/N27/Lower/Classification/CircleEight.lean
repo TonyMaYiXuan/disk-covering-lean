@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.CentralBlock
-meta import DiskCovering.N27.Lower.Classification.CentralBlock
+public import DiskCovering.N27.Lower.Classification.Bundle00
+meta import DiskCovering.N27.Lower.Classification.Bundle00
 public import DiskCovering.Geometry.Circle.CircleSampleCount
 meta import DiskCovering.Geometry.Circle.CircleSampleCount
 public import DiskCovering.Exact.Interval.ScalarTrigInterval
@@ -19,10 +19,13 @@ uses a signed cyclic offset and a genuine integer interval, so it does not
 enumerate twelve-tuples or assume that the served samples are consecutive.
 -/
 
-namespace DiskCovering.N27.Classification
+namespace DiskCovering.N27.Lower.Classification
+open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius)
+open Geometry.Basic (restrictCenters sqDist_eq sqNorm vsmul)
+open Geometry.Radial (radialProjectionAt)
 namespace CircleEight
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 abbrev Sample := Fin 78
@@ -96,7 +99,7 @@ def turn (i : Sample) : ℚ := (i.val : ℚ) / 78
 
 def check : Bool := (List.finRange 78).all fun i =>
   (List.finRange 78).all fun j =>
-    if far i j then RationalTrig.checkCosTurn |turn i - turn j| (-2) (12649 / 20000)
+    if far i j then Exact.Interval.RationalTrig.checkCosTurn |turn i - turn j| (-2) (12649 / 20000)
     else true
 
 theorem actual_check : check = true := by native_decide
@@ -110,9 +113,9 @@ theorem far_distance {i j : Sample} (hij : far i j) :
   have hi := List.all_eq_true.mp actual_check i (List.mem_finRange i)
   have hj := List.all_eq_true.mp hi j (List.mem_finRange j)
   have hcheck :
-      RationalTrig.checkCosTurn |turn i - turn j| (-2) (12649 / 20000) = true := by
+      Exact.Interval.RationalTrig.checkCosTurn |turn i - turn j| (-2) (12649 / 20000) = true := by
     simpa only [ite_eq_left hij] using hj
-  have hbound := (RationalTrig.cosTurnBounds_sound _ _ _ hcheck).2
+  have hbound := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcheck).2
   have hcos :
       Real.cos (2 * Real.pi * ((turn i : ℝ) - (turn j : ℝ))) ≤ 12649 / 20000 := by
     have habs : 2 * Real.pi * |((turn i : ℝ) - (turn j : ℝ))| =
@@ -137,7 +140,7 @@ theorem served_card_le_eleven (c : Point) {r : ℝ}
   have hdi : sqDist (point i) c ≤ r ^ 2 := (Finset.mem_filter.mp hi).2
   have hdj : sqDist (point j) c ≤ r ^ 2 := (Finset.mem_filter.mp hj).2
   have hlow := far_distance hij
-  have hupp := CircleSampleCount.same_disk_distance hdi hdj
+  have hupp := Geometry.Circle.CircleSampleCount.same_disk_distance hdi hdj
   linarith
 
 theorem eight_le_of_circle_cover {n : ℕ} (c : Fin n → Point) {r : ℝ}
@@ -169,7 +172,7 @@ end CircleEight
 
 namespace ActualCompetitor
 
-open CentralBarrier CentralPatchBarrier
+open Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralPatchBarrier
 
 /-- Eight labels in the actual block interface.  Only their original disks,
 the common radial projection, and 78 true circle points are used. -/
@@ -186,9 +189,9 @@ theorem interfaceShell_ge_eight {R : ℝ} (C : ActualCompetitor R) :
     div_nonneg upperRadius_pos.le centralRadius_pos.le
   have hrU : C.coveringRadius / centralRadius < upperRadius / centralRadius :=
     div_lt_div_of_pos_right C.below_upper centralRadius_pos
-  apply CircleEight.eight_le_of_circle_cover centers
+  apply DiskCovering.N27.Lower.Classification.CircleEight.eight_le_of_circle_cover centers
     (show 4 * (C.coveringRadius / centralRadius) ^ 2 < 7351 / 10000 from by
-      nlinarith [CircleEight.upper_ratio_squared])
+      nlinarith [DiskCovering.N27.Lower.Classification.CircleEight.upper_ratio_squared])
   intro u hu
   obtain ⟨i, hi, hui⟩ := projected_circle_cover C.cutData C.prepared.cover
     centralRadius_pos centralRadius_le_one C.central_margin C.shell_farther_than_radius u hu
@@ -200,4 +203,4 @@ end ActualCompetitor
 
 
 
-end DiskCovering.N27.Classification
+end DiskCovering.N27.Lower.Classification

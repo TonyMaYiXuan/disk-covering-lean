@@ -11,9 +11,12 @@ import Mathlib.Tactic
 
 /-! Chord distances and first variation for the same five angular anchors. -/
 
-namespace DiskCovering.N5.EnergyConvexity
+namespace DiskCovering.N5.Lower.Energy.EnergyConvexity
+open DiskCovering.N5.Lower.Candidate (candidateAnchors candidateAnchors_polar candidateAngles)
+open Root (halfChord halfChord_in_branch_box radius radius_in_branch_box)
+open Geometry.Basic (sqDist_eq vadd vsub)
 
-open Network RelativeBoundaryAngle PolarChordDistance
+open DiskCovering.N5.Lower.Energy.Network Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.PolarChordDistance
 open scoped BigOperators
 
 noncomputable section
@@ -87,10 +90,10 @@ theorem reducedEnergy_directional_difference (S : Stress) (a b : Fin 5 → ℝ) 
 motion of the five boundary anchors. This follows from their tangential balances. -/
 theorem candidate_rod_energy_directional_difference (θ : Fin 5 → ℝ) :
     let S : Stress := ⟨stressW, stressT, stressV, stressS, stressE⟩
-    let rightCenter := Construction.right radius halfChord
-    let leftCenter := Construction.left radius halfChord
-    let mirrorCenter := Construction.reflect rightCenter
-    let innerPoint := Construction.inner halfChord
+    let rightCenter := Root.Construction.right radius halfChord
+    let leftCenter := Root.Construction.left radius halfChord
+    let mirrorCenter := Root.Construction.reflect rightCenter
+    let innerPoint := Root.Construction.inner halfChord
     rodEnergy S (fun i => vadd (candidateAnchors i) (angularStep candidateAngles θ i))
         rightCenter leftCenter mirrorCenter innerPoint -
       rodEnergy S (fun i => vsub (candidateAnchors i) (angularStep candidateAngles θ i))
@@ -105,29 +108,29 @@ theorem candidate_rod_energy_directional_difference (θ : Fin 5 → ℝ) :
   have hu0 : 0 ≤ u := by linarith only [halfChord_in_branch_box.1]
   have hur : u ≤ r := by linarith only [halfChord_in_branch_box.2, radius_in_branch_box.1]
   have hu1 : u < 1 := by linarith only [halfChord_in_branch_box.2]
-  have hunit := Construction.join2_unit hu0 hur hu1
-  change (Construction.x2 r u) ^ 2 + (Construction.y2 r u) ^ 2 = 1 at hunit
-  have hcross : Construction.x2 r u * Construction.y3 r u -
-      Construction.y2 r u * Construction.x3 r u = Construction.ss r := by
-    unfold Construction.x3 Construction.y3
-    linear_combination Construction.ss r * hunit
+  have hunit := Root.Construction.join2_unit hu0 hur hu1
+  change (Root.Construction.x2 r u) ^ 2 + (Root.Construction.y2 r u) ^ 2 = 1 at hunit
+  have hcross : Root.Construction.x2 r u * Root.Construction.y3 r u -
+      Root.Construction.y2 r u * Root.Construction.x3 r u = Root.Construction.ss r := by
+    unfold Root.Construction.x3 Root.Construction.y3
+    linear_combination Root.Construction.ss r * hunit
   obtain ⟨_, _, _, _, hright, hleft, hear⟩ := stress_balance
-  change Construction.a u * Construction.y2 r u -
-      Construction.b r u * Construction.x2 r u = Construction.b r u at hright
-  change stressV * Construction.q r u * Construction.y3 r u =
-      stressW * Construction.b r u at hleft
-  change stressE * Construction.ss r = stressW * Construction.b r u at hear
-  let rightSlope := Construction.a u * Construction.y2 r u -
-    Construction.b r u * Construction.x2 r u
-  let leftSlope := Construction.q r u * Construction.y3 r u
-  let earSlope := Construction.x2 r u * Construction.y3 r u -
-    Construction.y2 r u * Construction.x3 r u
+  change Root.Construction.a u * Root.Construction.y2 r u -
+      Root.Construction.b r u * Root.Construction.x2 r u = Root.Construction.b r u at hright
+  change stressV * Root.Construction.q r u * Root.Construction.y3 r u =
+      stressW * Root.Construction.b r u at hleft
+  change stressE * Root.Construction.ss r = stressW * Root.Construction.b r u at hear
+  let rightSlope := Root.Construction.a u * Root.Construction.y2 r u -
+    Root.Construction.b r u * Root.Construction.x2 r u
+  let leftSlope := Root.Construction.q r u * Root.Construction.y3 r u
+  let earSlope := Root.Construction.x2 r u * Root.Construction.y3 r u -
+    Root.Construction.y2 r u * Root.Construction.x3 r u
   calc
     _ = 4 * (stressW * rightSlope * (δ 1 - δ 4) +
         stressV * leftSlope * (δ 3 - δ 2) +
         stressE * earSlope * (δ 2 - δ 1 + δ 4 - δ 3)) := by
-      simp only [rodEnergy, hstep, candidateAnchors, Construction.join2, Construction.join3,
-        Construction.right, Construction.left, Construction.reflect, sqDist, vadd, vsub]
+      simp only [rodEnergy, hstep, candidateAnchors, Root.Construction.join2, Root.Construction.join3,
+        Root.Construction.right, Root.Construction.left, Root.Construction.reflect, sqDist, vadd, vsub]
       simp [rightSlope, leftSlope, earSlope, r, u]
       ring
     _ = 0 := by
@@ -136,4 +139,4 @@ theorem candidate_rod_energy_directional_difference (θ : Fin 5 → ℝ) :
       ring
 
 end
-end DiskCovering.N5.EnergyConvexity
+end DiskCovering.N5.Lower.Energy.EnergyConvexity

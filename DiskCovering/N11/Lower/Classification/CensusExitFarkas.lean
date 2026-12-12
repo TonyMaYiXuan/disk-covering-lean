@@ -4,12 +4,13 @@ public import DiskCovering.N11.Lower.Classification.CensusFarkasBridge
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
+open Root (upper)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.Classification
-open DiskCovering.N11.ResidualGeometry
+open Root
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+open Residual.ResidualGeometry
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -26,14 +27,14 @@ theorem checkFarkasForState_unpack11
   have h := of_decide_eq_true hcheck
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2⟩
 
-theorem eliminateFarkas92 {ρ : ℝ} {θ : ResidualGeometry.Angle}
+theorem eliminateFarkas92 {ρ : ℝ} {θ : Residual.ResidualGeometry.Angle}
     {z : ℕ → Point}
     (row : CensusState11) (r : FarkasRow11)
     (hlookup : lookupFarkasByDistance actualCensus11.farkas92
       (graphAnchorDistanceMatrix row) = some r)
     (hcheck : checkFarkasForState r row = true)
     (hshape : checkShape (rowCaseData11 row) = true)
-    (hreal : ResidualGeometry.Realization (rowCaseData11 row) θ z ρ)
+    (hreal : Residual.ResidualGeometry.Realization (rowCaseData11 row) θ z ρ)
     (hupper : ρ ≤ upper) : False := by
   obtain ⟨hB, hdim, harith, hdistance⟩ :=
     checkFarkasForState_unpack11 r row hcheck
@@ -47,14 +48,14 @@ theorem eliminateFarkas92 {ρ : ℝ} {θ : ResidualGeometry.Angle}
     hB hshape hreal hupper hdim hdistance hactive
   exact farkas_gap_excludes r ⟨hdim, harith⟩ (by rcases hBr with h9 | h10 <;> omega) _ hgap
 
-theorem eliminateFarkas101 {ρ : ℝ} {θ : ResidualGeometry.Angle}
+theorem eliminateFarkas101 {ρ : ℝ} {θ : Residual.ResidualGeometry.Angle}
     {z : ℕ → Point}
     (row : CensusState11) (r : FarkasRow11)
     (hlookup : lookupFarkasByDistance actualCensus11.farkas101
       (graphAnchorDistanceMatrix row) = some r)
     (hcheck : checkFarkasForState r row = true)
     (hshape : checkShape (rowCaseData11 row) = true)
-    (hreal : ResidualGeometry.Realization (rowCaseData11 row) θ z ρ)
+    (hreal : Residual.ResidualGeometry.Realization (rowCaseData11 row) θ z ρ)
     (hupper : ρ ≤ upper) : False := by
   obtain ⟨hB, hdim, harith, hdistance⟩ :=
     checkFarkasForState_unpack11 r row hcheck
@@ -69,4 +70,4 @@ theorem eliminateFarkas101 {ρ : ℝ} {θ : ResidualGeometry.Angle}
   exact farkas_gap_excludes r ⟨hdim, harith⟩ (by rcases hBr with h9 | h10 <;> omega) _ hgap
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

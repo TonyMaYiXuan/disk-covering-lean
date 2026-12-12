@@ -1,18 +1,19 @@
 module
 
 public import DiskCovering.N25.Lower.B15.K9.Exterior.Data
+public import DiskCovering.Exact.Certificate.CompactStream
 public import DiskCovering.N25.Lower.B15.K9.Exterior.SparseFaces
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior
 
-open Classification
+open DiskCovering.N25.Lower.Classification
 
 structure Route where
   word : Word
   source : Fin sourceCount
-  owners : BoundaryPhase.CyclicMap 15
+  owners : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15
   innerSites : Fin 10 → Fin 25
   choice : Array Kind
 
@@ -50,14 +51,14 @@ def Route.exteriorCheck (r : Route) : Bool := r.check && r.onlyExterior
 /-- The target's ordered outer centers use the same switch cut as the
 source rod diagram, allowing either orientation of responsibility arcs. -/
 def Route.Aligned {ρ : ℝ} {C : Prepared25 ρ} (r : Route) (T : SparseOriginal C r.word)
-    (hB : C.boundary.count = 15) (m : BoundaryPhase.CyclicMap 15) : Prop :=
+    (hB : C.boundary.count = 15) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) : Prop :=
   ∀ i u, (u = r.outer i ∨ u = r.outer (nextOuter i)) →
     T.site (out u) = C.boundary.owner (originalIndex C hB m i) ∨
     T.site (out u) = C.boundary.owner (C.boundary.next (originalIndex C hB m i))
 
 theorem Route.realize {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count = 15}
     (r : Route) (ok : r.check = true) (T : SparseOriginal C r.word)
-    (m : BoundaryPhase.CyclicMap 15) (frame : r.Aligned T hB m)
+    (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (frame : r.Aligned T hB m)
     (stars : ∀ f : Fin (entry r.source).stars, T.Available r.choice[f.val]!) :
     Occurs C hB (entry r.source).stress := by
   obtain ⟨hseam,hrows⟩ := Bool.and_eq_true_iff.mp ok
@@ -95,11 +96,11 @@ theorem Route.realize {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count = 15
 
 /-- Compose the two center numberings, then move to the preceding switch if
 the composed center order is reversed. The normalization always starts at a switch. -/
-def switchFrame (a b : BoundaryPhase.CyclicMap 15) : BoundaryPhase.CyclicMap 15 :=
+def switchFrame (a b : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15 :=
   let rev := if a.reversed then !b.reversed else b.reversed
   ⟨⟨(a.index b.shift.val + (if rev then 14 else 0))%15,by omega⟩,rev⟩
 
-theorem switch_incidence (a b : BoundaryPhase.CyclicMap 15) (i j : Fin 15)
+theorem switch_incidence (a b : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (i j : Fin 15)
     (hj : j=i ∨ j=nextOuter i) :
     a.index (b.index j.val) = (switchFrame a b).index i.val ∨
     a.index (b.index j.val) = ((switchFrame a b).index i.val+1)%15 := by
@@ -107,7 +108,7 @@ theorem switch_incidence (a b : BoundaryPhase.CyclicMap 15) (i j : Fin 15)
   have := b.shift.isLt
   have := i.isLt
   rcases hj with rfl | rfl <;> cases ha : a.reversed <;> cases hb : b.reversed <;>
-    simp [switchFrame,BoundaryPhase.CyclicMap.index,nextOuter,ha,hb] <;> omega
+    simp [switchFrame,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,nextOuter,ha,hb] <;> omega
 
 theorem Route.exists_aligned {ρ : ℝ} {C : Prepared25 ρ} (r : Route) (T : SparseOriginal C r.word)
     (hB : C.boundary.count = 15) : ∃ m, r.Aligned T hB m := by
@@ -135,12 +136,12 @@ theorem Route.exists_aligned {ρ : ℝ} {C : Prepared25 ρ} (r : Route) (T : Spa
       _ = (m.index i.val + 1) % C.boundary.count :=
         congrArg (fun count => (m.index i.val + 1) % count) hB.symm
 
-private def readFin (n : Nat) : CompactData.Reader (Fin n) := fun c => do
-  let (v, c) ← CompactData.readNat c
+private def readFin (n : Nat) : Exact.Certificate.CompactStream.Reader (Fin n) := fun c => do
+  let (v, c) ← Exact.Certificate.CompactStream.readNat c
   if h : v < n then some (⟨v, h⟩, c) else none
 
-private def readKind : CompactData.Reader Kind := fun c => do
-  let (tag, c) ← CompactData.readNat c
+private def readKind : Exact.Certificate.CompactStream.Reader Kind := fun c => do
+  let (tag, c) ← Exact.Certificate.CompactStream.readNat c
   match tag with
   | 0 => let (v, c) ← readFin 25 c; return (.isolated v, c)
   | 1 => let (i, c) ← readFin 15 c; return (.adjacentOwners i, c)
@@ -158,20 +159,20 @@ private def readKind : CompactData.Reader Kind := fun c => do
       return (.central a b d, c)
   | _ => none
 
-@[no_expose] def readRoute : CompactData.Reader Route := fun c => do
-  let (word, c) ← CompactData.readMany CompactData.readNat 9 c
+@[no_expose] def readRoute : Exact.Certificate.CompactStream.Reader Route := fun c => do
+  let (word, c) ← Exact.Certificate.CompactStream.readMany Exact.Certificate.CompactStream.readNat 9 c
   let (source, c) ← readFin sourceCount c
-  let (own, c) ← CompactData.readNat c
+  let (own, c) ← Exact.Certificate.CompactStream.readNat c
   if hown : own / 2 < 15 then
-    let (inner, c) ← CompactData.readMany (readFin 25) 10 c
-    let (choice, c) ← CompactData.readArray readKind c
+    let (inner, c) ← Exact.Certificate.CompactStream.readMany (readFin 25) 10 c
+    let (choice, c) ← Exact.Certificate.CompactStream.readArray readKind c
     let wArr := word.toArray
     let iArr := inner.toArray
     return (⟨fun i => wArr[i.val]!, source, ⟨⟨own / 2, hown⟩, own % 2 == 1⟩,
       fun i => iArr[i.val]!, choice⟩, c)
   else none
 
-@[no_expose] def decodeRoutes (p : CompactData.Payload) : Option (List Route) :=
-  CompactData.parse p (CompactData.readList readRoute)
+@[no_expose] def decodeRoutes (p : Exact.Certificate.CompactStream.Payload) : Option (List Route) :=
+  Exact.Certificate.CompactStream.parse p (Exact.Certificate.CompactStream.readList readRoute)
 
-end DiskCovering.N25.B15.NineExterior
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior

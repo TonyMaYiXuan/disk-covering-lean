@@ -7,12 +7,12 @@ public import DiskCovering.N16.Lower.Classification.SmallCycleWinding
 
 /-! A repeated nonadjacent support on the actual five-site cycle. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators RealInnerProductSpace
-open DiskCovering DiskCovering.N16.Classification.Model
+open DiskCovering DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -111,4 +111,4 @@ theorem fiveCycle_nonadjacent_support_ne (s : SmallCycleInput 5)
     (fiveCycle_of_nonadjacent_shared s i hs)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -12,8 +12,8 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
 namespace DiskCovering.N16.Root.Circuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag n (p : Point) := [
   input p.1, input p.2, mul 0 0, constant (1 : ℚ),

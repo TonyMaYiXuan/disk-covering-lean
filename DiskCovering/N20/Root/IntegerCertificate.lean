@@ -17,7 +17,7 @@ block's two out-of-range positions are ignored by the bounded checker. -/
 namespace DiskCovering.N20.Root.IntegerRuntime
 
 private theorem block_checked (block : Fin 8) :
-    FiniteRangeCheck.check checkAt (block.val * 25) 25 = true := by
+    Exact.Certificate.FiniteRangeCheck.check checkAt (block.val * 25) 25 = true := by
   fin_cases block
   · exact IntegerCertificate.Block000.checked
   · exact IntegerCertificate.Block001.checked
@@ -29,7 +29,7 @@ private theorem block_checked (block : Fin 8) :
   · exact IntegerCertificate.Block007.checked
 
 theorem actual_check (i : Fin 198) : checkAt i = true :=
-  FiniteRangeCheck.all_of_blocks checkAt 25 8 (by decide) (by decide) block_checked i
+  Exact.Certificate.FiniteRangeCheck.all_of_blocks checkAt 25 8 (by decide) (by decide) block_checked i
 
 theorem actualIntegerCheck : checkInteger = true :=
   checkInteger_of_rows actual_check

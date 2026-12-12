@@ -12,29 +12,29 @@ meta import DiskCovering.Exact.Certificate.FinsetCheck
 module checks only literal face incidence.  Their matrix certificates are
 imported later, through `Directory.all_sources_certified`.  In particular,
 the source format check is never used as a geometric exclusion theorem. -/
-namespace DiskCovering.N23.Residual.B14UniformSources
-open B14AnnulusCatalogue
+namespace DiskCovering.N23.Lower.Residual.B14UniformSources
+open DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue
 open scoped Classical
 
 def uniformFan : Fan := fun _ => 2
 
 def centralVertices (t : Finset (Fin 9)) : Finset ℕ := t.image (fun v => 14+v.val)
 
-def matchCheck (q : B14CentralCatalogue.Diagram) (s : Source) : Bool :=
+def matchCheck (q : DiskCovering.N23.Lower.Residual.B14CentralCatalogue.Diagram) (s : Source) : Bool :=
   decide (s.section=1 ∧ s.boundary=14 ∧ s.centers=23 ∧
     s.fans=[2,2,2,2,2,2,2]) &&
   s.faces.all (fun t => decide (t.1<23 ∧ t.2.1<23 ∧ t.2.2<23) &&
     ((roles uniformFan).any (fun r => decide (vertices t=vertices (r.face uniformFan))) ||
       decide (∃ u∈q,vertices t=centralVertices u)))
 
-structure Matching (q : B14CentralCatalogue.Diagram) (s : Source) : Prop where
+structure Matching (q : DiskCovering.N23.Lower.Residual.B14CentralCatalogue.Diagram) (s : Source) : Prop where
   boundary : s.boundary=14
   centers : s.centers=23
   face : ∀ t∈s.faces, t.1<23 ∧ t.2.1<23 ∧ t.2.2<23 ∧
     ((∃ r∈roles uniformFan, vertices t=vertices (r.face uniformFan)) ∨
       ∃ u∈q,vertices t=centralVertices u)
 
-theorem matchCheck_sound {q : B14CentralCatalogue.Diagram} {s : Source}
+theorem matchCheck_sound {q : DiskCovering.N23.Lower.Residual.B14CentralCatalogue.Diagram} {s : Source}
     (h : matchCheck q s=true) : Matching q s := by
   rw [matchCheck,Bool.and_eq_true_iff] at h
   obtain ⟨_,hb,hc,_⟩:=of_decide_eq_true h.1
@@ -50,13 +50,13 @@ theorem matchCheck_sound {q : B14CentralCatalogue.Diagram} {s : Source}
   · exact Or.inr (of_decide_eq_true hu)
 
 def sourceCheck : Bool :=
-  B14CentralCatalogue.representatives.checkAll fun q => Directory.sources.any (matchCheck q)
+  DiskCovering.N23.Lower.Residual.B14CentralCatalogue.representatives.checkAll fun q => DiskCovering.N23.Lower.Residual.Directory.sources.any (matchCheck q)
 
 theorem source_checked : sourceCheck=true := by native_decide
 
-theorem matched (q : B14CentralCatalogue.Diagram)
-    (hq : q∈B14CentralCatalogue.representatives) :
-    ∃ s∈Directory.sources,Matching q s := by
+theorem matched (q : DiskCovering.N23.Lower.Residual.B14CentralCatalogue.Diagram)
+    (hq : q∈DiskCovering.N23.Lower.Residual.B14CentralCatalogue.representatives) :
+    ∃ s∈DiskCovering.N23.Lower.Residual.Directory.sources,Matching q s := by
   have checked := source_checked
   unfold sourceCheck at checked
   have h := (Finset.checkAll_eq_true _ _).mp checked q hq
@@ -68,14 +68,14 @@ never consumed: `Matching.face` supplies the original bound for every
 source face, and source centers themselves have type `Fin 23`. -/
 def label (a : Symmetry) (swap : Bool) (v : ℕ) : ℕ :=
   if v<14 then a.label uniformFan v
-  else 14+(B14CentralCatalogue.label a.shift a.reversed swap
+  else 14+(DiskCovering.N23.Lower.Residual.B14CentralCatalogue.label a.shift a.reversed swap
     ⟨(v-14)%9,Nat.mod_lt _ (by decide)⟩).val
 
 theorem label_outer (a : Symmetry) (swap : Bool) {v : ℕ} (hv : v<14) :
     label a swap v=a.label uniformFan v := by simp only [label,ite_eq_left hv]
 
 theorem label_central (a : Symmetry) (swap : Bool) (v : Fin 9) :
-    label a swap (14+v.val)=14+(B14CentralCatalogue.label a.shift a.reversed swap v).val := by
+    label a swap (14+v.val)=14+(DiskCovering.N23.Lower.Residual.B14CentralCatalogue.label a.shift a.reversed swap v).val := by
   simp only [label,ite_eq_right (show ¬14+v.val<14 by omega),Nat.add_sub_cancel_left,
     Nat.mod_eq_of_lt v.isLt]
 
@@ -96,4 +96,4 @@ theorem role_transport (a : Symmetry) (swap : Bool) {r : Role}
 theorem bad_central_face_rejected :
     matchCheck ∅ ⟨1,0,14,23,[2,2,2,2,2,2,2],0,[(0,7,8)]⟩=false := by native_decide
 
-end DiskCovering.N23.Residual.B14UniformSources
+end DiskCovering.N23.Lower.Residual.B14UniformSources

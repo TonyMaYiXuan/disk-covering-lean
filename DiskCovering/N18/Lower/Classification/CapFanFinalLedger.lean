@@ -8,10 +8,11 @@ public import DiskCovering.N18.Lower.Classification.CapFanPhysicalRows
 zero fans adjacent to the cyclic seam, are handled by the proved prefix
 image theorem. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -21,14 +22,14 @@ namespace RawInnerLabeling
 
 variable (L : RawInnerLabeling P)
 
-theorem placed_guard_count (fans : Census.Fans)
-    (hlen : fans.length=L.branch.k) (htotal : Census.totalWeight fans=L.branch.B)
+theorem placed_guard_count (fans : DiskCovering.N18.Lower.Classification.Census.Fans)
+    (hlen : fans.length=L.branch.k) (htotal : DiskCovering.N18.Lower.Classification.Census.totalWeight fans=L.branch.B)
     (start : Fin P.boundary.count) (reverse : Bool)
     (hstart : ∀ i : Fin L.branch.k,
       (actualMixedFan P L i).ownerPath P ⟨0,by omega⟩=
         P.ownerIndex (ownerPosition P start reverse
           (Census.CapFanGuardCount.fanPrefix fans i.val))) :
-    Census.minimumGuards L.branch≤Census.guardCount fans := by
+    DiskCovering.N18.Lower.Classification.Census.minimumGuards L.branch≤DiskCovering.N18.Lower.Classification.Census.guardCount fans := by
   have hB : 0<L.branch.B := by rw [← L.boundary_count]; exact P.boundary.count_pos
   let O := L.capOwnerOrder P start reverse
   let guard : Fin fans.length→Fin L.branch.B :=
@@ -59,13 +60,13 @@ theorem placed_guard_count (fans : Census.Fans)
   have hc := L.incoming_guard_minimum P
   rw [himage,Finset.card_image_of_injective _ O.injective] at hc
   have hg := Census.CapFanGuardCount.prefix_guard_fin_card hB fans htotal
-  change (Finset.univ.image guard).card=Census.guardCount fans at hg
+  change (Finset.univ.image guard).card=DiskCovering.N18.Lower.Classification.Census.guardCount fans at hg
   rwa [hg] at hc
 
-theorem placed_positive (fans : Census.Fans) (hlen : fans.length=L.branch.k)
+theorem placed_positive (fans : DiskCovering.N18.Lower.Classification.Census.Fans) (hlen : fans.length=L.branch.k)
     (hrun : ∀ i : Fin L.branch.k,
       (fans.getD i.val []).length=((actualMixedFan P L i).bbi P).length)
-    (hp : Census.positiveBranch L.branch=true) : ∀ fan∈fans, fan≠[] := by
+    (hp : DiskCovering.N18.Lower.Classification.Census.positiveBranch L.branch=true) : ∀ fan∈fans, fan≠[] := by
   intro fan hf hempty
   obtain ⟨n,hn,hget⟩ := List.getElem_of_mem hf
   let i : Fin L.branch.k := ⟨n,by omega⟩
@@ -78,4 +79,4 @@ theorem placed_positive (fans : Census.Fans) (hlen : fans.length=L.branch.k)
 
 end RawInnerLabeling
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

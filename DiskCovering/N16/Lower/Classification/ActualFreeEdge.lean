@@ -7,7 +7,8 @@ public import DiskCovering.N16.Lower.Classification.OrientedFaces
 /-! The positive-area free-edge theorem instantiated on the real Voronoi
 faces, with their genuine site labels and circumcenter witnesses. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular cross vsub)
 
 open DiskCovering.N16.Root
 
@@ -119,16 +120,16 @@ theorem actual_faces_have_free_edge {m : ℕ} {centers : Fin m → Point}
       e ∈ f.positiveEdges → e ∈ g.positiveEdges → f = g := by
     intro f hf g hg e he1 he2
     exact positive_actual_edge_unique hinj hnoThree hnoFour hnoBoundary f g e he1 he2
-  obtain ⟨e, he, hcount⟩ := FiniteOrientedBoundary.exists_free_edge
+  obtain ⟨e, he, hcount⟩ := Geometry.FiniteComplex.FiniteOrientedBoundary.exists_free_edge
     faces VoronoiFace.positiveEdges centers hne hpositive hunique
   obtain ⟨f, hf, hef⟩ := Finset.mem_biUnion.mp he
   have hdist := (f.positive_edge_side hnoThree e hef).1
   refine ⟨e.1, e.2, hdist, ?_⟩
-  have heq : FiniteOrientedBoundary.incidentFaces faces VoronoiFace.positiveEdges e =
+  have heq : Geometry.FiniteComplex.FiniteOrientedBoundary.incidentFaces faces VoronoiFace.positiveEdges e =
       faces.filter (fun f => e.1 ∈ f.val ∧ e.2 ∈ f.val) := by
     ext g
-    simp only [FiniteOrientedBoundary.incidentFaces, Finset.mem_filter]
+    simp only [Geometry.FiniteComplex.FiniteOrientedBoundary.incidentFaces, Finset.mem_filter]
     rw [g.positive_edge_iff_pair e hdist]
   simpa [heq] using hcount
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

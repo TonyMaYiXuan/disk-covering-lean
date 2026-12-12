@@ -12,9 +12,10 @@ The central star uses the same origin-covering site as the physical parent
 classification. Its face witnesses are the actual equidistant Voronoi
 vertices; angle packing is derived from their empty-circle inequalities. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length vsub)
 
-open CircleChordBudget ThreeNeighborDisks VectorAngle
+open DiskCovering.N22.Lower.Geometry.CircleChordBudget DiskCovering.Geometry.Circle.ThreeNeighborDisks DiskCovering.Geometry.Basic.VectorAngle
 open scoped BigOperators
 noncomputable section
 
@@ -25,9 +26,9 @@ variable (D : StrictVoronoiCover)
 theorem actual_face_chord_budget {q : ℕ} (hq : 0<q)
     (x : Fin D.m) (face : Fin q → D.Face) (a b : Fin q → Fin D.m)
     (hface : ∀ i, (face i).val={x,a i,b i}) (hinj : Function.Injective face) :
-    (∑ i : Fin q, chordTurn Residual.U (D.center (a i)) (D.center (b i)))≤2 := by
-  have hu : 0<Residual.U := by norm_num [Residual.U]
-  have hterm (i : Fin q) : chordTurn Residual.U (D.center (a i)) (D.center (b i))≤
+    (∑ i : Fin q, chordTurn DiskCovering.N22.Lower.Residual.U (D.center (a i)) (D.center (b i)))≤2 := by
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
+  have hterm (i : Fin q) : chordTurn DiskCovering.N22.Lower.Residual.U (D.center (a i)) (D.center (b i))≤
       angle (vsub (D.center (a i)) (D.center x))
         (vsub (D.center (b i)) (D.center x))/Real.pi := by
     have hd := D.actual_triangle_distinct (face i) (hface i)
@@ -77,9 +78,9 @@ theorem fullWheelFace_injective (h : C.FullWheel)
   · exact C.cycle.vertex_injective he
   · rcases hnext with hn | hn
     · have hreverse :
-          (C.cycle.vertex (finRotate C.cycle.length i),C.cycle.vertex i)∈D.IIIboundary := by
+          (C.cycle.vertex (finRotate C.cycle.length i),C.cycle.vertex i)∈(DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D) := by
         simpa only [he,hn] using C.cycle.edge_mem j
-      exact False.elim (D.IIIboundary_simple.2 _ (C.cycle.edge_mem i) hreverse)
+      exact False.elim ((DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).2 _ (C.cycle.edge_mem i) hreverse)
     · exact (finRotate C.cycle.length).injective (C.cycle.vertex_injective hn)
 
 /-- The complete-star curvature resource at the fixed exact upper radius.
@@ -87,19 +88,19 @@ The hypothesis is only presence of the corresponding true Voronoi faces.
 -/
 theorem full_wheel_chord_budget (h : C.FullWheel)
     (hoff : D.originSite∉C.cycleVertices) :
-    (∑ i : Fin C.cycle.length, chordTurn Residual.U (C.edgeStart i) (C.edgeEnd i))≤2 :=
+    (∑ i : Fin C.cycle.length, chordTurn DiskCovering.N22.Lower.Residual.U (C.edgeStart i) (C.edgeEnd i))≤2 :=
   D.actual_face_chord_budget C.cycle.length_pos D.originSite (C.fullWheelFace h)
     C.cycle.vertex (fun i => C.cycle.vertex (finRotate C.cycle.length i))
     (C.fullWheelFace_eq h) (C.fullWheelFace_injective h hoff)
 
 theorem d1_full_wheel_chord_budget (hB : D.B=13) (hk : C.cycle.length=8)
     (h : C.FullWheel) :
-    (∑ i : Fin C.cycle.length, chordTurn Residual.U (C.edgeStart i) (C.edgeEnd i))≤2 :=
+    (∑ i : Fin C.cycle.length, chordTurn DiskCovering.N22.Lower.Residual.U (C.edgeStart i) (C.edgeEnd i))≤2 :=
   C.full_wheel_chord_budget h (C.thirteen_eight_origin_off hB hk)
 
 theorem d3_full_wheel_chord_budget (hB : D.B=14) (hk : C.cycle.length=7)
     (h : C.FullWheel) :
-    (∑ i : Fin C.cycle.length, chordTurn Residual.U (C.edgeStart i) (C.edgeEnd i))≤2 :=
+    (∑ i : Fin C.cycle.length, chordTurn DiskCovering.N22.Lower.Residual.U (C.edgeStart i) (C.edgeEnd i))≤2 :=
   C.full_wheel_chord_budget h (C.fourteen_seven_origin_off hB hk)
 
 end ActualAngularCycle
@@ -107,4 +108,4 @@ end StrictVoronoiCover
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

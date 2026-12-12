@@ -8,7 +8,7 @@ public import DiskCovering.N18.Lower.Classification.CensusTypes
 annulus model. The independently defined finite generator and its checks
 are in `Kernels.lean`. No external PASS output is used as a theorem. -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 def branches : List Branch :=
   [⟨11, 7, 0⟩, ⟨11, 6, 1⟩, ⟨12, 6, 0⟩, ⟨12, 5, 1⟩, ⟨13, 5, 0⟩]
@@ -31,4 +31,4 @@ def kernels : List Kernel := [
   ⟨⟨13, 5, 0⟩, [[0, 1, 2], [0, 2, 3], [0, 3, 4]]⟩
 ]
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

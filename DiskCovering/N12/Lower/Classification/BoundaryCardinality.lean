@@ -10,8 +10,8 @@ retains the boundary root label, the selected original interior labels,
 and both complete child states. A deterministic recovery expression proves
 injectivity; no claim of surjectivity of arbitrary gluing is needed. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -48,7 +48,7 @@ variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D
 def splitChildren : SplitChildren B I :=
   let k : Fin (B-2) := ⟨r.vertex.val-1,by have h := r.boundary; omega⟩
   let j : Fin (I+1) := ⟨r.interiorPartition.card,by
-    have h := PartitionLabels.card_le r.interiorPartition
+    have h := DiskCovering.N12.Lower.Classification.PartitionLabels.card_le r.interiorPartition
     omega⟩
   let S : LabelSubset I j.val := ⟨r.interiorPartition,
     Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _,rfl⟩⟩
@@ -115,4 +115,4 @@ theorem boundary_states_card_le {B I : ℕ} (hB : 3 ≤ B) :
   Fintype.card_le_of_injective (boundaryDelete hB) (boundaryDelete_injective hB)
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

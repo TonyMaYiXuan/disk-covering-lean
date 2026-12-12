@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 system. It uses the original selected 38 rows and eight verified left-null
 vectors. Thus the last eight equations are proved by an eight-dimensional
 linear identity, never inferred from a tiny floating residual. -/
-namespace DiskCovering.N23.Candidate.KKTLinear
+namespace DiskCovering.N23.Lower.Candidate.KKTLinear
 open scoped BigOperators Matrix
 
 variable {S O V : Type*} [Fintype S] [Fintype O] [Fintype V]
@@ -118,4 +118,4 @@ theorem odd_target_zero (N : Matrix O V ℝ) (D : Matrix V V ℝ) (b : V → ℝ
     (hb : D.mulVec b = b) : (N-N*D).mulVec b = 0 := by
   rw [Matrix.sub_mulVec,← Matrix.mulVec_mulVec,hb,sub_self]
 
-end DiskCovering.N23.Candidate.KKTLinear
+end DiskCovering.N23.Lower.Candidate.KKTLinear

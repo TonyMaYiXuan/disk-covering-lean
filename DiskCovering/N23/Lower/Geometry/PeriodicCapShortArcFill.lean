@@ -11,9 +11,9 @@ complement, so the proof retains the original orientation and rules
 out a change of integer lift. This says nothing about the full disk
 footprint of an owner whose assigned interval is being filled.
 -/
-namespace DiskCovering.N23.Geometry.PeriodicCapShortArcFill
+namespace DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill
 
-open FiniteCircularCaps
+open DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps
 noncomputable section
 
 theorem add_int_iff (c w t : ℝ) (j : ℤ) :
@@ -79,4 +79,4 @@ theorem shifted_into_period (a t : ℝ) :
   refine ⟨k,?_,?_⟩ <;> rw [hk] <;> linarith only [hlo,hhi]
 
 end
-end DiskCovering.N23.Geometry.PeriodicCapShortArcFill
+end DiskCovering.N23.Lower.Geometry.PeriodicCapShortArcFill

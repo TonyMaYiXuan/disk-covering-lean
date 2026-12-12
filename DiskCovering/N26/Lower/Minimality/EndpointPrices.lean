@@ -1,16 +1,16 @@
 module
 
-public import DiskCovering.N26.Lower.Threshold
+public import DiskCovering.N26.Lower.Exact.Threshold
 public import DiskCovering.Exact.Interval.RationalTrigBounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-meta import DiskCovering.N26.Lower.Threshold
+meta import DiskCovering.N26.Lower.Exact.Threshold
 meta import DiskCovering.Exact.Interval.RationalTrigBounds
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.EndpointPrices
+namespace DiskCovering.N26.Lower.Minimality.EndpointPrices
 
-open RationalTrig
+open Exact.Interval.RationalTrig
 noncomputable section
 
 abbrev q : ℚ := 1000000000 / 234700091
@@ -369,4 +369,4 @@ theorem extended_raw_prices {y z : ℝ} (hy : y∈Set.Icc (0:ℝ) (3/2)) (hz : z
   constructor <;> linarith
 
 end
-end DiskCovering.N26.Minimality.EndpointPrices
+end DiskCovering.N26.Lower.Minimality.EndpointPrices

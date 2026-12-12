@@ -12,7 +12,7 @@ function stationary at the left endpoint has its minimum at an endpoint.
 Thus the endpoint Taylor remainder gives a bound on the whole interval;
 no sampling or unproved monotonicity of a divided difference is used. -/
 
-namespace DiskCovering.N21.Residual.WholeArc
+namespace DiskCovering.N21.Lower.Residual.WholeArc
 
 open Set
 
@@ -34,7 +34,7 @@ theorem min_of_concave_derivative {f g : ℝ → ℝ} {a b x : ℝ}
       · simpa [hyx] using hsign
       have hay : a < y := lt_of_le_of_ne hy.1 (Ne.symm hya)
       have hyx' : y < x := lt_of_le_of_ne hy.2 hyx
-      have ht := ConcaveSecantSupport.three_point hg ha ⟨hx.1,hx.2⟩ hay hyx'
+      have ht := Energy.Analytic.ConcaveSecantSupport.three_point hg ha ⟨hx.1,hx.2⟩ hay hyx'
       rw [hga] at ht
       have hp := mul_nonneg (sub_nonneg.mpr hy.1) hsign
       have hden : 0 < x - a := sub_pos.mpr hax
@@ -49,7 +49,7 @@ theorem min_of_concave_derivative {f g : ℝ → ℝ} {a b x : ℝ}
       by_cases hyx : y = x
       · simpa [hyx] using hnegative.le
       have hxy : x < y := lt_of_le_of_ne hy.1 (Ne.symm hyx)
-      have ht := ConcaveSecantSupport.three_point hg ha
+      have ht := Energy.Analytic.ConcaveSecantSupport.three_point hg ha
         ⟨hx.1.trans hy.1,hy.2⟩ hax hxy
       rw [hga] at ht
       have hp := mul_nonpos_of_nonneg_of_nonpos
@@ -93,7 +93,7 @@ theorem lower_of_endpoint {a b x m : ℝ}
     1 - Real.cos a + Real.sin a * (x - a) +
       (m / 2) * (x - a)^2 ≤ 1 - Real.cos x := by
   by_cases hxa : x ≤ a
-  · apply Energy.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
+  · apply Energy.Analytic.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
       (lo := 0) (hi := a) ha le_rfl hx.1 hxa
     intro y hy
     exact hm.trans (Real.cos_le_cos_of_nonneg_of_le_pi hy.1
@@ -122,10 +122,10 @@ theorem lower_of_endpoint {a b x m : ℝ}
 theorem universal {a x m : ℝ} (hm : m ≤ -1) :
     1 - Real.cos a + Real.sin a * (x - a) +
       (m / 2) * (x - a)^2 ≤ 1 - Real.cos x := by
-  apply Energy.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
+  apply Energy.Analytic.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
     (lo := min a x) (hi := max a x)
     (min_le_left _ _) (le_max_left _ _) (min_le_right _ _) (le_max_right _ _)
   intro y _
   exact hm.trans (Real.neg_one_le_cos y)
 
-end DiskCovering.N21.Residual.WholeArc
+end DiskCovering.N21.Lower.Residual.WholeArc

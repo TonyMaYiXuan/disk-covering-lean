@@ -8,9 +8,10 @@ public import DiskCovering.N22.Lower.Classification.FillingGraphs
 cycle.  The second lemma supplies nonemptiness of an actual face boundary
 from its proved free-edge property. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -87,11 +88,11 @@ theorem balanced_subcycle_eq {V : Type*} [Fintype V] [DecidableEq V]
   exact (hconstant i).symm ▸ hzero
 
 theorem ActualFace.positiveEdges_no_reverse {m : ℕ} {centers : Fin m → Point}
-    (f : ActualFace centers) (e : Fin m×Fin m) (he : e∈VoronoiFace.positiveEdges f) :
-    e.swap∉VoronoiFace.positiveEdges f := by
+    (f : ActualFace centers) (e : Fin m×Fin m) (he : e∈Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f) :
+    e.swap∉Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges f := by
   rcases e with ⟨x,y⟩
-  have hd := VoronoiFace.positive_labels f
-  simp only [VoronoiFace.positiveEdges,Finset.mem_insert,Finset.mem_singleton,
+  have hd := Geometry.UnitDiskVoronoi.VoronoiFace.positive_labels f
+  simp only [Geometry.UnitDiskVoronoi.VoronoiFace.positiveEdges,Finset.mem_insert,Finset.mem_singleton,
     Prod.mk.injEq,Prod.swap_prod_mk] at he ⊢
   aesop
 
@@ -122,11 +123,11 @@ theorem actual_boundary_nonempty (F : Finset D.Face) (hF : F.Nonempty) :
       · exact ⟨hb ▸ h1,ha ▸ h2⟩
     have hgf : g=f := hunique g (Finset.mem_filter.mpr ⟨hg,hpairg⟩)
     subst g
-    exact ActualFace.positiveEdges_no_reverse f e he hge
+    exact DiskCovering.N22.Lower.Classification.ActualFace.positiveEdges_no_reverse f e he hge
   rcases (f.positive_edge_iff_pair (i,j) hij).mpr ⟨hif,hjf⟩ with h | h
   · exact ⟨(i,j),hmake (i,j) h rfl⟩
   · exact ⟨(j,i),hmake (j,i) h (by simp only [Sym2.eq_swap])⟩
 
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

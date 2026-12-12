@@ -17,7 +17,7 @@ closed fold over the entire real-valued graph. Range and derivative batches can
 live in separate modules without changing the graph or duplicating its rules.
 -/
 
-namespace DiskCovering.ArithmeticDAG
+namespace DiskCovering.Exact.Interval.ArithmeticDAG
 
 meta section
 open Lean Elab Command Parser.Term
@@ -68,10 +68,23 @@ private def derivative (base : Ident) (i k : Nat) : Ident :=
   mkIdent (base.getId.appendAfter s!"{i}_{k}")
 
 private def lookup (base : Ident) : CommandElabM (Array Node) := do
-  let name := (← getCurrNamespace) ++ base.getId
-  match (graphs.getState (← getEnv)).find? name with
-  | some graph => pure graph
-  | none => throwErrorAt base "unknown arithmetic DAG {name}"
+  let state := graphs.getState (← getEnv)
+  let id := base.getId
+  let curNs ← getCurrNamespace
+  let mut cands : Array Name := #[curNs ++ id]
+  let mut p := curNs
+  while !p.isAnonymous do
+    p := p.getPrefix
+    cands := cands.push (p ++ id)
+  for od in ← getOpenDecls do
+    if let .simple ns except := od then
+      if !(id ∈ except) then
+        cands := cands.push (ns ++ id)
+  cands := cands.push id
+  for name in cands do
+    if let some graph := state.find? name then
+      return graph
+  throwErrorAt base "unknown arithmetic DAG {curNs ++ id}"
 
 private def parseNode (s : TSyntax `arithmeticNode) : CommandElabM Node := do
   match s with
@@ -141,20 +154,20 @@ private def references : Node → Array Nat
           throwErrorAt index "missing input range proof for DAG node {i}"
         pure proof
       | .constant q =>
-        `(Interval.subset (by decide +kernel : Interval.CheckSubset ⟨$q,$q⟩ $b)
-          (Interval.constant $q))
-      | .add a c => `(Interval.add (by decide +kernel : Interval.CheckAdd
+        `(DiskCovering.Exact.Interval.subset (by decide +kernel : DiskCovering.Exact.Interval.CheckSubset ⟨$q,$q⟩ $b)
+          (DiskCovering.Exact.Interval.constant $q))
+      | .add a c => `(DiskCovering.Exact.Interval.add (by decide +kernel : DiskCovering.Exact.Interval.CheckAdd
           $(bound a) $(bound c) $b) $(← applied a) $(← applied c))
-      | .neg a => `(Interval.neg (by decide +kernel : Interval.CheckNeg
+      | .neg a => `(DiskCovering.Exact.Interval.neg (by decide +kernel : DiskCovering.Exact.Interval.CheckNeg
           $(bound a) $b) $(← applied a))
-      | .mul a c => `(Interval.mul (by decide +kernel : Interval.CheckMul
+      | .mul a c => `(DiskCovering.Exact.Interval.mul (by decide +kernel : DiskCovering.Exact.Interval.CheckMul
           $(bound a) $(bound c) $b) $(← applied a) $(← applied c))
-      | .inv a => `(Interval.inv (by decide +kernel : Interval.CheckInv
+      | .inv a => `(DiskCovering.Exact.Interval.inv (by decide +kernel : DiskCovering.Exact.Interval.CheckInv
           $(bound a) $b) $(← applied a))
-      | .sqrt a => `(Interval.sqrt (by decide +kernel : Interval.CheckSqrt
+      | .sqrt a => `(DiskCovering.Exact.Interval.sqrt (by decide +kernel : DiskCovering.Exact.Interval.CheckSqrt
           $(bound a) $b) $(← applied a))
     elabCommand (← `(command| theorem $(prior i):ident $binders:bracketedBinder* :
-      Interval.Contains $b ($(indexed base i) $point) := $proof))
+      DiskCovering.Exact.Interval.Contains $b ($(indexed base i) $point) := $proof))
 
 @[command_elab dagDerivatives, no_expose] def elabDerivatives : CommandElab := fun stx => do
   let `(arithmetic_dag_derivatives $base:ident $derivs:ident $ranges:ident $bounds:ident
@@ -190,12 +203,12 @@ private def references : Node → Array Nat
       | .inv a | .sqrt a => do
         let range := indexed ranges a
         let b := indexed bounds a
-        let nonzero ← `(Interval.ne_zero
-          (by decide +kernel : 0 < Interval.Bounds.lo $b ∨ Interval.Bounds.hi $b < 0) ($range $args*))
+        let nonzero ← `(DiskCovering.Exact.Interval.ne_zero
+          (by decide +kernel : 0 < DiskCovering.Exact.Interval.Bounds.lo $b ∨ DiskCovering.Exact.Interval.Bounds.hi $b < 0) ($range $args*))
         match node with
         | .inv _ => `(deriv_inv_form $(← applied a) $nonzero)
         | _ => `(deriv_sqrt_form $(← applied a) $nonzero)
     elabCommand (← `(command| theorem $(derivative derivs i k):ident $binders:bracketedBinder* : HasDerivAt (fun $u => $fn $along) ($target $point) $x := $proof))
 
 end
-end DiskCovering.ArithmeticDAG
+end DiskCovering.Exact.Interval.ArithmeticDAG

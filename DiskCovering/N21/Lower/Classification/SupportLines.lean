@@ -9,9 +9,9 @@ meta import DiskCovering.N21.Lower.Classification.ScalarPointCertificate
 outward rational enclosures replayed by the pure point checker.  Each check
 is consumed by the proved full-domain concave tangent theorem. -/
 
-namespace DiskCovering.N21.Classification.Capacity.SupportLines
+namespace DiskCovering.N21.Lower.Classification.Capacity.SupportLines
 
-open ScalarPointCertificate
+open DiskCovering.N21.Lower.Classification.Capacity.ScalarPointCertificate
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
 
@@ -123,4 +123,4 @@ theorem b14G_line : CapacityLine .repeated
     (63/100 : ℝ) (26831/100000 : ℝ) := by
   simpa [b14G] using check_sound b14G b14G_checked
 
-end DiskCovering.N21.Classification.Capacity.SupportLines
+end DiskCovering.N21.Lower.Classification.Capacity.SupportLines

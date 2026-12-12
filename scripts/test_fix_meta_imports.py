@@ -10,6 +10,7 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
+import check_public_style as style
 import fix_meta_imports as fix
 
 
@@ -77,6 +78,45 @@ class FixMetaImportsTests(unittest.TestCase):
                 self.write("DiskCovering/N1/Consumer.lean", f"module\nimport {module}\n")
                 with self.assertRaisesRegex(ValueError, error):
                     list(fix.needed_imports(self.root, {1}))
+
+
+class PublicStyleTests(unittest.TestCase):
+    def test_import_all_is_distinguished_from_ordinary_and_meta_imports(self):
+        code = style.mask_trivia(
+            "module\n/- import all Hidden -/\nimport all Init.Data.Array.BinSearch\n"
+            "public import DiskCovering.Basic\nmeta import DiskCovering.Basic\n"
+        )
+        imports, _ = style.imports(code)
+        self.assertEqual([name for _, _, all_import, name in imports if all_import],
+                         ["Init.Data.Array.BinSearch"])
+
+    def test_foreign_namespaces_and_native_placement(self):
+        path = Path("DiskCovering/N30/Lower/NativeKernel.lean")
+        code = (
+            "namespace DiskCovering.N30.Lower.Classification.NativeKernel\n"
+            "namespace N29Sixteen\nend N29Sixteen\n"
+            "namespace N001\nend N001\n"
+            "end DiskCovering.N30.Lower.Classification.NativeKernel\n"
+        )
+        issues = []
+        style.check_case_namespace(path, code, 30, lambda _, message, *args: issues.append(message))
+        self.assertEqual(len(issues), 2)
+        self.assertIn("must open exactly", issues[0])
+        self.assertIn("N29Sixteen", issues[1])
+
+    def test_completion_checks_apply_to_small_cases(self):
+        path = Path("DiskCovering/N1/Completion.lean")
+        code = (
+            "namespace DiskCovering.N1\n"
+            "public theorem covers_optimal : True := trivial\n"
+            "end DiskCovering.N1\n"
+        )
+        issues = []
+        style.check_case_contract(path, code, 1, lambda _, message: issues.append(message))
+        self.assertEqual(issues, [
+            "missing public contract theorem `optimalRadius_1`",
+            "`covers_optimal` belongs in Upper/Cover.lean",
+        ])
 
 
 if __name__ == "__main__":

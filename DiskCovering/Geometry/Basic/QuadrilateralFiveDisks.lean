@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.Rod.MeshCertificate
 /-! The algebraic five-disk filling. All triangle membership is closed
 barycentric membership. No orientation, Jordan curve, actual adjacency,
 Voronoi responsibility, or minimality is needed. -/
-namespace DiskCovering.QuadrilateralFiveDisks
+namespace DiskCovering.Geometry.Basic.QuadrilateralFiveDisks
 open scoped BigOperators
 noncomputable section
 
@@ -110,10 +110,10 @@ theorem five_disks_cover_diagonal_triangles {a b c d p : Point} {r : ℝ}
   rcases hp with hp | hp
   · have h := triangle_plus_midpoint hab hbc hp
     aesop
-  · have hp' : InTriangle c d a p := MeshCertificate.triangle_cycle.mp hp
+  · have hp' : InTriangle c d a p := Rod.MeshCertificate.triangle_cycle.mp hp
     have h := triangle_plus_midpoint hcd hda hp'
     rw [mid_comm c a] at h
     aesop
 
 end
-end DiskCovering.QuadrilateralFiveDisks
+end DiskCovering.Geometry.Basic.QuadrilateralFiveDisks

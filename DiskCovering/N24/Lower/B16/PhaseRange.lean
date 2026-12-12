@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B16.PhaseTaylor
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhaseRange
-open PhaseAffine PhaseCurvature PhaseTaylor PhaseDomain PhaseNetwork
+namespace DiskCovering.N24.Lower.B16.PhaseRange
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B16.PhaseAffine DiskCovering.N24.Lower.B16.PhaseCurvature DiskCovering.N24.Lower.B16.PhaseTaylor DiskCovering.N24.Lower.B16.PhaseDomain DiskCovering.N24.Lower.B16.PhaseNetwork
 noncomputable section
 
 def point (y : Axis → ℝ) (k : ℕ) := if k=0 then 0 else if h : k<16 then y ⟨k-1,by omega⟩ else 1
@@ -86,14 +88,14 @@ theorem original {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb : D.
   apply in_range
   intro k
   rw [original_gap]
-  refine ⟨(D.arc_pos _).le, ?_⟩
+  refine ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le, ?_⟩
   norm_num [cap]
-  exact PathExclusion.original_gap_cap D hu _
+  exact DiskCovering.N24.Lower.B16.PathExclusion.original_gap_cap D hu _
 
 theorem network_energy {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb : D.B=16) (net : Net) :
-    E net (x D hb)=boundaryEnergy net (PathExclusion.switchTurn D hb) := by
+    E net (x D hb)=boundaryEnergy net (DiskCovering.N24.Lower.B16.PathExclusion.switchTurn D hb) := by
   rw [E_boundary]
-  have eq (k : Port) : θ (x D hb) k = PathExclusion.switchTurn D hb k - PathExclusion.switchTurn D hb 0 := by
+  have eq (k : Port) : θ (x D hb) k = DiskCovering.N24.Lower.B16.PathExclusion.switchTurn D hb k - DiskCovering.N24.Lower.B16.PathExclusion.switchTurn D hb 0 := by
     cases k using Fin.cases <;> simp [θ,x]
   unfold boundaryEnergy
   congr 1
@@ -102,4 +104,4 @@ theorem network_energy {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (h
   simp only [eq,sub_sub_sub_cancel_right]
 
 end
-end DiskCovering.N24.B16.PhaseRange
+end DiskCovering.N24.Lower.B16.PhaseRange

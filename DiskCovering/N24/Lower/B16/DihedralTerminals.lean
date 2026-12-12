@@ -5,8 +5,12 @@ public import DiskCovering.N24.Lower.B16.CyclicClock
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.DihedralTerminals
-open UnitDiskVoronoi OriginalRodLabels PathExclusion Kernels Kernels.SignedBudget CyclicClock
+namespace DiskCovering.N24.Lower.B16.DihedralTerminals
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le sqNorm vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B16.OriginalRodLabels DiskCovering.N24.Lower.B16.PathExclusion DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget DiskCovering.N24.Lower.B16.CyclicClock
 
 variable {N : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover N R) (hb : D.B=16)
 
@@ -41,7 +45,7 @@ theorem pin_turn (i : Port) :
 
 def common (w : V) : ℝ :=
   if h : w.val<40 then
-    let i:=StressRodWindows.asPort w
+    let i:=DiskCovering.N24.Lower.B16.StressRodWindows.asPort w
     sqDist (physicalPin D hb s rev i) (D.center (D.boundary.owner (port D hb (owner s rev i))))
   else
     let f:=X.faces ⟨w.val-40,by have:=w.isLt;omega⟩
@@ -51,7 +55,7 @@ theorem cost_le (w : V) : X.common w≤D.rho^2 := by
   unfold common
   split
   · exact cell_distance_le D.covering (pin_cells D hb s rev _).1
-  · exact D.witness_rods _ (VoronoiFace.labels_mem _ _)
+  · exact D.witness_rods _ (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.labels_mem _ _)
 
 theorem rod_eq (es_ok : es.all legal=true) (e : V×V) (m : e∈es) :
     sqDist (X.z e.1) (X.z e.2)=X.common e.1 := by
@@ -59,18 +63,18 @@ theorem rod_eq (es_ok : es.all legal=true) (e : V×V) (m : e∈es) :
   obtain ⟨low,hi,cap⟩ := of_decide_eq_true hl
   let j : Site:=⟨e.2.val,hi⟩
   have ej : e.2=siteNode j := Fin.ext rfl
-  simp only [z,pose,BoundaryPhase.CyclicMap.frame_sqDist,ej,X.at_site]
+  simp only [z,pose,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.frame_sqDist,ej,X.at_site]
   by_cases sw : e.1.val<40
   · let k : Port:=⟨e.1.val-24,by omega⟩
     have ek : e.1=pin k := Fin.ext (by change e.1.val=24+(e.1.val-24);omega)
-    have hp : StressRodWindows.asPort e.1=k := Fin.ext (Nat.mod_eq_of_lt k.isLt)
+    have hp : DiskCovering.N24.Lower.B16.StressRodWindows.asPort e.1=k := Fin.ext (Nat.mod_eq_of_lt k.isLt)
     rw [common,dite_eq_left sw,hp,ek,X.at_pin]
     rcases cap sw with h|h
     · have he : j=ownerNode k := Fin.ext h
       rw [he,X.owners]
     · have he : j=ownerNode (finRotate 16 k) := Fin.ext (by
         change e.2.val=(finRotate 16 k).val
-        rw [FiniteDirectedCycles.finRotate_val]; exact h)
+        rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]; exact h)
       rw [he,X.owners]
       obtain ⟨a,b⟩ := pin_cells D hb s rev k
       exact le_antisymm (b.2 _) (a.2 _)
@@ -99,25 +103,25 @@ theorem path (hu : D.rho≤comparisonRadius) (i : Fin Paths.Block000.rows.length
   let r := Paths.Block000.rows.get i
   let C := physical D hb hu s rev
   have ok := List.all_eq_true.mp Paths.Block000.accepted _ (List.get_mem _ i)
-  have legalR := List.all_eq_true.mp OriginalTerminals.path_shapes _ (List.get_mem _ i)
+  have legalR := List.all_eq_true.mp DiskCovering.N24.Lower.B16.OriginalTerminals.path_shapes _ (List.get_mem _ i)
   exact r.sound ok C.θ X.z C.order C.base_bounds X.pin_turn (X.lengths hu legalR)
 
 theorem stress (D : RadialStrictVoronoiCover 24 R) (hb : D.B=16)
     (hu : D.rho≤comparisonRadius) (S : ActualAnnulus D)
-    (i : Fin Stresses.checkedRows.val.size) {s : Port} {rev : Bool}
-    (X : Match D hb (rodList (Stresses.checkedRows.val.get i)) s rev)
+    (i : Fin DiskCovering.N24.Lower.B16.Stresses.checkedRows.val.size) {s : Port} {rev : Bool}
+    (X : Match D hb (rodList (DiskCovering.N24.Lower.B16.Stresses.checkedRows.val.get i)) s rev)
     (deep : X.sites 23=S.root.val) : False := by
-  let r := Stresses.checkedRows.val.get i
+  let r := DiskCovering.N24.Lower.B16.Stresses.checkedRows.val.get i
   let C := physical D hb hu s rev
-  obtain ⟨ax,schur⟩ := StressPacket.checked (Stresses.checkedRows.property i)
-  have sh := OriginalTerminals.stress_shape i
-  simp only [OriginalTerminals.shape,Bool.and_eq_true] at sh
+  obtain ⟨ax,schur⟩ := DiskCovering.N24.Lower.B16.StressPacket.checked (DiskCovering.N24.Lower.B16.Stresses.checkedRows.property i)
+  have sh := DiskCovering.N24.Lower.B16.OriginalTerminals.stress_shape i
+  simp only [DiskCovering.N24.Lower.B16.OriginalTerminals.shape,Bool.and_eq_true] at sh
   obtain ⟨⟨⟨legalR,_⟩,units⟩,wins⟩ := sh
-  obtain ⟨m,hm,pay⟩ := StressRodWindows.bounds_at r C.θ X.z C.order X.pin_turn
+  obtain ⟨m,hm,pay⟩ := DiskCovering.N24.Lower.B16.StressRodWindows.bounds_at r C.θ X.z C.order X.pin_turn
     (X.lengths hu legalR) C.base_bounds wins
   have u : D.rho^2≤(comparisonQ:ℝ)^2 :=
     (sq_le_sq₀ D.radius_nonneg (by norm_num [comparisonQ])).mpr hu
-  apply SignedBudget.sound r.stress schur X.z
+  apply DiskCovering.N24.Lower.Exact.Kernels.SignedBudget.sound r.stress schur X.z
   · intro g hg
     refine ⟨X.common g.witness,(X.cost_le _).trans u,?_⟩
     intro j p hp
@@ -139,8 +143,8 @@ theorem stress (D : RadialStrictVoronoiCover 24 R) (hb : D.B=16)
     ring
   · intro span h
     obtain ⟨v,hv,rfl⟩:=List.mem_map.mp (show span∈r.axes.map StressPacket.Axis.span from h)
-    exact StressRodWindows.projected_at C.θ X.z X.pin_turn hm v (ax v hv) (pay v hv)
+    exact DiskCovering.N24.Lower.B16.StressRodWindows.projected_at C.θ X.z X.pin_turn hm v (ax v hv) (pay v hv)
   · exact C.edge_floor X.z X.pin_turn
 
 end
-end DiskCovering.N24.B16.DihedralTerminals
+end DiskCovering.N24.Lower.B16.DihedralTerminals

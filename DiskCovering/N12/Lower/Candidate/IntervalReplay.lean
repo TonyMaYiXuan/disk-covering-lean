@@ -10,9 +10,10 @@ public import DiskCovering.N12.Lower.Residual.Kron
 states checked locally. Fixed-point rounding is confined to data generation;
 the checker verifies every outward inclusion with exact rational arithmetic. -/
 
-namespace DiskCovering.N12.Candidate
+namespace DiskCovering.N12.Lower.Candidate
+open Energy.Graph (edgeNetwork)
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 abbrev BoundNetwork (n : ℕ) := Fin n → Fin n → Bounds
 
@@ -40,7 +41,7 @@ def intervalStepCheck {n : ℕ} (B C : BoundNetwork n) (p : Fin n) : Bool :=
 theorem totalBounds_contains {n : ℕ} (B : BoundNetwork n)
     (W : Fin n → Fin n → ℝ) (p : Fin n)
     (h : ∀ i j, Contains (B i j) (W i j)) :
-    Contains (totalBounds B p) (Energy.networkTotal W p) := by
+    Contains (totalBounds B p) (Energy.Graph.networkTotal W p) := by
   constructor
   · change ((∑ i, (B p i).lo : ℚ) : ℝ) ≤ ∑ i, W p i
     rw [Rat.cast_sum]
@@ -53,7 +54,7 @@ theorem intervalStepCheck_sound {n : ℕ} (B C : BoundNetwork n) (p : Fin n)
     (W : Fin n → Fin n → ℝ)
     (hcheck : intervalStepCheck B C p = true)
     (h : ∀ i j, Contains (B i j) (W i j)) :
-    ∀ i j, Contains (C i j) (Energy.schurEliminate W p i j) := by
+    ∀ i j, Contains (C i j) (Energy.Graph.schurEliminate W p i j) := by
   let : DecidablePred (fun i : Fin n =>
       ∀ j : Fin n, CheckSubset (schurBounds B p i j) (C i j)) :=
     fun _ => Fintype.decidableForallFintype
@@ -63,15 +64,15 @@ theorem intervalStepCheck_sound {n : ℕ} (B C : BoundNetwork n) (p : Fin n)
     exact of_decide_eq_true hcheck
   have ht := totalBounds_contains B W p h
   have hinv : Contains (inverseBounds (totalBounds B p))
-      (Energy.networkTotal W p)⁻¹ :=
-    Interval.inv ⟨Or.inl hc.1,le_rfl,le_rfl⟩ ht
+      (Energy.Graph.networkTotal W p)⁻¹ :=
+    Exact.Interval.inv ⟨Or.inl hc.1,le_rfl,le_rfl⟩ ht
   intro i j
-  apply Interval.subset (hc.2 i j)
+  apply Exact.Interval.subset (hc.2 i j)
   by_cases hz : i = p ∨ j = p ∨ i = j
-  · simpa [schurBounds, Energy.schurEliminate, hz] using
+  · simpa [schurBounds, Energy.Graph.schurEliminate, hz] using
       (show Contains (pointBounds 0) (0 : ℝ) by
         simpa only [Rat.cast_zero] using pointBounds_contains 0)
-  · simpa [schurBounds, Energy.schurEliminate, hz, div_eq_mul_inv] using
+  · simpa [schurBounds, Energy.Graph.schurEliminate, hz, div_eq_mul_inv] using
       addBounds_contains (h i j) (mulBounds_contains
         (mulBounds_contains (h i p) (h p j)) hinv)
 
@@ -88,7 +89,7 @@ def finalBounds {n : ℕ} (B : BoundNetwork n) :
 noncomputable def realReplay {n : ℕ} (W : Fin n → Fin n → ℝ) :
     List (Fin n) → Fin n → Fin n → ℝ
   | [] => W
-  | p::rest => realReplay (Energy.schurEliminate W p) rest
+  | p::rest => realReplay (Energy.Graph.schurEliminate W p) rest
 
 theorem intervalChainCheck_sound {n : ℕ} (B : BoundNetwork n)
     (chain : List (Fin n × BoundNetwork n)) (W : Fin n → Fin n → ℝ)
@@ -102,19 +103,19 @@ theorem intervalChainCheck_sound {n : ℕ} (B : BoundNetwork n)
       rcases node with ⟨p,C⟩
       have hc : intervalStepCheck B C p = true ∧ intervalChainCheck C rest = true :=
         Bool.and_eq_true_iff.mp hcheck
-      exact ih C (Energy.schurEliminate W p) hc.2
+      exact ih C (Energy.Graph.schurEliminate W p) hc.2
         (intervalStepCheck_sound B C p W hc.1 h)
 
 def edgeBounds {n e : ℕ} (edges : Fin e → Fin n × Fin n)
     (bounds : Fin e → Bounds) : BoundNetwork n := fun i j =>
-  ⟨Residual.edgeNetworkQ edges (fun k => (bounds k).lo) i j,
-   Residual.edgeNetworkQ edges (fun k => (bounds k).hi) i j⟩
+  ⟨DiskCovering.N12.Lower.Residual.edgeNetworkQ edges (fun k => (bounds k).lo) i j,
+   DiskCovering.N12.Lower.Residual.edgeNetworkQ edges (fun k => (bounds k).hi) i j⟩
 
 private theorem edgeNetwork_mono {n e : ℕ} (edges : Fin e → Fin n × Fin n)
     (a b : Fin e → ℝ) (h : ∀ k, a k ≤ b k) :
-    ∀ i j, DiskCovering.edgeNetwork edges a i j ≤ DiskCovering.edgeNetwork edges b i j := by
+    ∀ i j, Energy.Graph.edgeNetwork edges a i j ≤ Energy.Graph.edgeNetwork edges b i j := by
   intro i j
-  unfold DiskCovering.edgeNetwork
+  unfold Energy.Graph.edgeNetwork
   apply Finset.sum_le_sum
   intro k _
   split_ifs <;> linarith [h k]
@@ -123,16 +124,16 @@ theorem edgeBounds_contains {n e : ℕ} (edges : Fin e → Fin n × Fin n)
     (bounds : Fin e → Bounds) (weights : Fin e → ℝ)
     (h : ∀ k, Contains (bounds k) (weights k)) :
     ∀ i j, Contains (edgeBounds edges bounds i j)
-      (DiskCovering.edgeNetwork edges weights i j) := by
+      (Energy.Graph.edgeNetwork edges weights i j) := by
   have hl := edgeNetwork_mono edges (fun k => ((bounds k).lo : ℝ)) weights
     (fun k => (h k).1)
   have hu := edgeNetwork_mono edges weights (fun k => ((bounds k).hi : ℝ))
     (fun k => (h k).2)
   intro i j
   constructor
-  · simpa only [edgeBounds, ← Residual.realNetwork_edgeNetworkQ,
-      Residual.realNetwork] using hl i j
-  · simpa only [edgeBounds, ← Residual.realNetwork_edgeNetworkQ,
-      Residual.realNetwork] using hu i j
+  · simpa only [edgeBounds, ← DiskCovering.N12.Lower.Residual.realNetwork_edgeNetworkQ,
+      DiskCovering.N12.Lower.Residual.realNetwork] using hl i j
+  · simpa only [edgeBounds, ← DiskCovering.N12.Lower.Residual.realNetwork_edgeNetworkQ,
+      DiskCovering.N12.Lower.Residual.realNetwork] using hu i j
 
-end DiskCovering.N12.Candidate
+end DiskCovering.N12.Lower.Candidate

@@ -4,7 +4,8 @@ public import DiskCovering.Energy.Graph.Force
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Graph
+open Geometry.Basic (dot vsmul vsub)
 open scoped BigOperators
 
 def weightedEnergy {E V : Type*} [Fintype E]
@@ -236,4 +237,4 @@ theorem star_mesh_elimination {ι : Type*} (s : Finset ι)
   · have htpos : 0 < total := lt_of_le_of_ne htotal (Ne.symm ht)
     exact star_mesh_elimination_signed s w a p c total htpos hsum hx hy
 
-end DiskCovering
+end DiskCovering.Energy.Graph

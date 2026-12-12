@@ -13,12 +13,12 @@ meta import DiskCovering.N16.Lower.Classification.WeightedAnchor
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -156,9 +156,9 @@ theorem wCell_sound (c : WCell) (h : wCellCheck c = true) :
     push_cast at h'
     norm_num at h' ⊢
     exact h'
-  · exact (RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
-  · exact (RationalTrig.sinTurnBounds_sound _ _ _ hsinG).1
-  · exact (RationalTrig.sinTurnBounds_sound _ _ _ hsinD).1
+  · exact (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
+  · exact (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsinG).1
+  · exact (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsinD).1
 
 /-- The checked weighted anchor cell supplies the actual two-cone W price. -/
 theorem wCell_cones (c : WCell) (hc : wCellCheck c = true)
@@ -278,4 +278,4 @@ theorem near_far_cones_W (r θ₀ θ₁ a : ℝ) (b x y : ℂ)
       hr0 hr ha0 haCap hlo hhi hθ hnear hfar hxb hyb
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

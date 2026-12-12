@@ -6,7 +6,7 @@ public import Mathlib.Algebra.BigOperators.Group.List.Basic
 @[expose] public section
 
 /-! Semantics of sparse integer contributions accumulated in a flat array. -/
-namespace DiskCovering.SparseAccum
+namespace DiskCovering.Exact.Matrix.SparseAccum
 
 def sparseAdd (values : Array ℤ) (j : ℕ) (v : ℤ) : Array ℤ :=
   if j < values.size then values.set! j (values.getD j 0 + v) else values
@@ -57,4 +57,4 @@ theorem sparseFold_read (a : Array ℤ) (terms : List (ℕ × ℤ)) (j : ℕ)
       simp only [sparseProjection, List.map_cons, List.sum_cons]
       simp only [add_assoc]
 
-end DiskCovering.SparseAccum
+end DiskCovering.Exact.Matrix.SparseAccum

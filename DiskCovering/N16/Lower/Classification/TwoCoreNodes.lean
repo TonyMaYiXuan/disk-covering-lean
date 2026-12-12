@@ -6,13 +6,14 @@ public import DiskCovering.N16.Lower.Classification.Model
 
 /-! Actual anchors, sites and face witnesses in the auxiliary rod layout. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -91,4 +92,4 @@ theorem twoCoreNode_face_rod (ρ : ℝ) (s : TwoCoreInput ρ)
   exact s.witness_rods h v hv
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

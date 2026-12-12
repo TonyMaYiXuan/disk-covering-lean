@@ -14,18 +14,19 @@ certificate is needed. The cap retains all three original owners.
 The conclusion is a necessary unit-base condition. It does not assert
 that the remaining common-root unit-base geometry is impossible.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
 
 namespace NormalOwnerGrouping.Data
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 theorem eight_zero_repeat_ordinary_price (hr : G.repeatCount=0)
     (o : Fin D.B) (ho : o∈G.usedOwners) :
-    G.ownerNet (eta : ℝ) o+D.arc o≤(CE : ℝ) := by
+    G.ownerNet (eta : ℝ) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) o≤(CE : ℝ) := by
   have he : G.repeatedOwners=∅:=Finset.card_eq_zero.mp hr
   have hn : o∉G.repeatedOwners := by rw [he];simp
   let p : G.SingleOwner:=⟨o,Finset.mem_sdiff.mpr ⟨ho,hn⟩⟩
@@ -59,7 +60,7 @@ theorem eight_one_cap_small_inter_impossible (C : D.B14Ear)
     have htip:=b14_tip_not_selected D S C G.shell_neighbors hq
     have hends : o=C.index 0 ∨ o=C.index 2 := by
       rcases (show o=C.index 0 ∨ o=C.index 1 ∨ o=C.index 2 by
-        simpa only [B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] using hoc)
+        simpa only [DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B14Ear.capIndices,Finset.mem_insert,Finset.mem_singleton] using hoc)
         with h0 | h1 | h2
       · exact Or.inl h0
       · subst o
@@ -75,7 +76,7 @@ theorem eight_one_cap_small_inter_impossible (C : D.B14Ear)
       rw [howner]
       exact hends
     have hgeom:=normal_eight_one_cap_joint_bound D S C (G.single p) hf
-    have hnet : G.ownerNet (eta : ℝ) o+(∑ j∈C.capIndices,D.arc j)≤24533/100000 := by
+    have hnet : G.ownerNet (eta : ℝ) o+(∑ j∈C.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤24533/100000 := by
       rw [show G.ownerNet (eta : ℝ) o=G.singleNet (eta : ℝ) p from G.ownerNet_single _ p]
       simpa only [singleNet,eta,Rat.cast_div,Rat.cast_ofNat] using hgeom
     rw [ho,Finset.card_singleton,Finset.sum_singleton,hu,C.capIndices_card] at hb
@@ -178,4 +179,4 @@ theorem r1_one_cap_eight_wheel_three_unit_fans (C : D.B14Ear)
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

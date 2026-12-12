@@ -11,7 +11,7 @@ The even part uses the midpoint of its range.  The odd part absorbs the
 third-degree Chebyshev term into its linear coefficient.  No subdivision
 or sampling of the phase interval is used. -/
 
-namespace DiskCovering.AffineCosineEnvelope
+namespace DiskCovering.Energy.Analytic.AffineCosineEnvelope
 open scoped BigOperators
 open Set
 noncomputable section
@@ -129,7 +129,7 @@ theorem lower_of_vertex_bounds {I : Type*} [Fintype I]
     (hL : ∀ i, L i ≤ -a*value c R (z i)-|a| *error c R) :
     (∑ i, x i*L i) ≤ -a*Real.cos (c+∑ i, x i*z i) := by
   have havg : |∑ i, x i*z i| ≤ R :=
-    DiskCovering.CubicSimplex.phase_abs_le x z hx hsum R hz
+    DiskCovering.Energy.Analytic.CubicSimplex.phase_abs_le x z hx hsum R hz
   have hb := bound (c := c) hR havg
   have hmul : |a*(Real.cos (c+∑ i, x i*z i)-
       value c R (∑ i, x i*z i))| ≤ |a| *error c R := by
@@ -152,4 +152,4 @@ theorem lower_of_vertex_bounds {I : Type*} [Fintype I]
   nlinarith only [hl, hu]
 
 end
-end DiskCovering.AffineCosineEnvelope
+end DiskCovering.Energy.Analytic.AffineCosineEnvelope

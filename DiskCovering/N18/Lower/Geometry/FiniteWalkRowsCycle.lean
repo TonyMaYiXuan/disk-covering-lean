@@ -7,9 +7,10 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 /-! Cyclic finite walks and indexed row concatenation. -/
 
-namespace DiskCovering.FiniteWalkRows
+namespace DiskCovering.N18.Lower.Geometry.FiniteWalkRows
+open DiskCovering.Geometry.FiniteComplex.FiniteWalkRows (Walk appendRows)
 
-open FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 variable {α β : Type*} {source target : α → β}
 
@@ -32,7 +33,7 @@ theorem Walk.drop_prefix {a b c : β} {xs ys : List α}
     (hp : Walk source target a xs b) : Walk source target b ys c := by
   induction hp with
   | nil => exact hfull
-  | cons s hp ih => exact ih hfull.tail
+  | cons s hp ih => exact ih (Walk.tail hfull)
 
 theorem Walk.consecutive {a b : β} {xs : List α} (h : Walk source target a xs b)
     (j : Nat) (hj : j+1<xs.length) :
@@ -45,7 +46,7 @@ theorem Walk.consecutive {a b : β} {xs : List α} (h : Walk source target a xs 
       | cons t ys =>
           cases j with
           | zero =>
-              simpa using ht.head.symm
+              simpa using (Walk.head ht).symm
           | succ j =>
               have hsmall : j+1<(t::ys).length := by
                 simp only [List.length_cons] at hj ⊢
@@ -59,7 +60,7 @@ theorem Walk.last {a b : β} {xs : List α} (h : Walk source target a xs b)
   | @cons s xs b ht ih =>
       by_cases hxs : xs=[]
       · subst xs
-        simpa using ht.nil_eq
+        simpa using (Walk.nil_eq ht)
       · have hxp : 0<xs.length := by
           cases xs with
           | nil => exact False.elim (hxs rfl)
@@ -86,13 +87,13 @@ theorem Walk.cyclic {a : β} {xs : List α} (h : Walk source target a xs a)
       apply Fin.ext
       rw [finRotate_val,Nat.mod_eq_of_lt hj]
     rw [hn]
-    exact h.consecutive j.val hj
+    exact (Walk.consecutive h) j.val hj
   · have hjlast : j.val=xs.length-1 := by have := j.isLt; omega
     have hn : finRotate xs.length j=⟨0,hp⟩ := by
       apply Fin.ext
       rw [finRotate_val,show j.val+1=xs.length by have := j.isLt; omega,Nat.mod_self]
     have hindex : j=⟨xs.length-1,by omega⟩ := Fin.ext hjlast
-    rw [hn,hindex,h.last hp,h.first hp]
+    rw [hn,hindex,(Walk.last h) hp,(Walk.first h) hp]
 
 theorem appendRows_prefix (row : Nat→List α) {m n : Nat} (hmn : m≤n) :
     ∃ ys, appendRows row n=appendRows row m++ys := by
@@ -149,12 +150,12 @@ theorem Walk.source_at_prefix {a b : β} {xs ys : List α}
     (hfull : Walk source target a (xs++ys) a)
     (hprefix : Walk source target a xs b) (hpos : 0<(xs++ys).length) :
     source ((xs++ys).get ⟨xs.length%(xs++ys).length,Nat.mod_lt _ hpos⟩)=b := by
-  have htail := hfull.drop_prefix hprefix
+  have htail := (Walk.drop_prefix hfull) hprefix
   cases ys with
   | nil =>
-      have hb := htail.nil_eq
+      have hb := (Walk.nil_eq htail)
       subst b
-      simpa only [List.append_nil,Nat.mod_self] using hfull.first hpos
+      simpa only [List.append_nil,Nat.mod_self] using (Walk.first hfull) hpos
   | cons s ys =>
       have hlt : xs.length<(xs++s::ys).length := by simp
       have hi : (⟨xs.length%(xs++s::ys).length,Nat.mod_lt _ hpos⟩ :
@@ -162,7 +163,7 @@ theorem Walk.source_at_prefix {a b : β} {xs ys : List α}
         Fin.ext (Nat.mod_eq_of_lt hlt)
       rw [hi]
       have hget := get_after_prefix xs (s::ys) (⟨0,by simp⟩ : Fin (s::ys).length)
-      simpa only [Nat.add_zero] using (congrArg source hget).trans htail.head
+      simpa only [Nat.add_zero] using (congrArg source hget).trans (Walk.head htail)
 
 
-end DiskCovering.FiniteWalkRows
+end DiskCovering.N18.Lower.Geometry.FiniteWalkRows

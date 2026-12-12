@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteLinkDegree
 /-! An ordered active-link edge list represents exactly the original
 incident triangular faces, in both directions. -/
 
-namespace DiskCovering.FiniteLinkEuler
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open SimpleGraph
 open scoped Classical
@@ -87,4 +87,4 @@ theorem incident_faces_eq_link_pairs (tri : F → Triangle V) (G : SimpleGraph V
     exact (tri f).vertices_eq_three G (hvalid f) hav.symm hbv.symm hne hvf haf hbf
 
 end
-end DiskCovering.FiniteLinkEuler
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler

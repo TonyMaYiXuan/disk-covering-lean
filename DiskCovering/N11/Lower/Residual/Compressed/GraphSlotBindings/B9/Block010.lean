@@ -4,13 +4,15 @@ public import DiskCovering.N11.Lower.Residual.Compressed.GraphSlotBindings.Input
 
 @[expose] public section
 
-namespace DiskCovering.N11.ResidualCompressed11.GraphSlotBindings.B9.Block010
+namespace DiskCovering.N11.Lower.Residual.Compressed.GraphSlotBindings.B9.ResidualCompressed11.Block010
+open DiskCovering.N11.Lower.Residual.Compressed.GraphSlotBindings.ResidualCompressed11 (bucket9)
+open DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11 (actualGraphBinding9At)
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-theorem checked : FiniteBucketCheck.check (List.finRange 33)
+theorem checked : Exact.Certificate.FiniteBucketCheck.check (List.finRange 33)
     bucket9 actualGraphBinding9At (10 : Fin 12) = true := by
   decide +kernel
 
-end DiskCovering.N11.ResidualCompressed11.GraphSlotBindings.B9.Block010
+end DiskCovering.N11.Lower.Residual.Compressed.GraphSlotBindings.B9.ResidualCompressed11.Block010

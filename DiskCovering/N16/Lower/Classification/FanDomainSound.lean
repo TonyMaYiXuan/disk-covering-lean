@@ -8,11 +8,12 @@ public import DiskCovering.N16.Lower.Classification.Model
 /-! Completeness of the finite parameter enumeration, for the actual
 positive fan lengths and ear position produced by geometry. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 
 theorem fanDomain_face_vertices_lt (key : FanKey) (hkey : key ∈ fanDomain)
     (f : Face) (hf : f ∈ fanFaces key) (v : ℕ) (hv : v ∈ faceVertices f) : v < 16 := by
@@ -91,4 +92,4 @@ theorem fanDomain_b12_ear_complete (fan : List ℕ) (guard : ℕ) (after : Bool)
   simp only [fanDomain,List.mem_append]
   exact Or.inr hm
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

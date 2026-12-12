@@ -5,9 +5,15 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Faces
 
 @[expose] public section
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.Rod.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiFace)
+open DiskCovering.Geometry.Basic (PerturbationCurve)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
 namespace RadialBoundaryCycle.BoundaryCycle
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle (next switch switch_cells)
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle (BoundaryCycle)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
 variable {n : ℕ} {centers : Fin n → Point} {r : ℝ}
 
@@ -20,16 +26,20 @@ theorem switch_rods (C : BoundaryCycle centers) (hc : covers n centers r) (i : F
 end RadialBoundaryCycle.BoundaryCycle
 
 namespace VoronoiFace
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiFace)
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace (witness witness_mem)
+open DiskCovering.Geometry.Basic (PerturbationCurve)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
 variable {n : ℕ} {centers : Fin n → Point} {r : ℝ}
 
 /-- Each incident site is within the covering radius of the same canonical witness. -/
 theorem witness_rod (f : VoronoiFace centers) (hc : covers n centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {i : Fin n} (hi : i ∈ f.val) :
     sqDist f.witness (centers i) ≤ r ^ 2 :=
   cell_distance_le hc (f.witness_mem hnoThree i hi)
 
 end VoronoiFace
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.Rod.UnitDiskVoronoi

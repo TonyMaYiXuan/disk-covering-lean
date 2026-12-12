@@ -13,9 +13,10 @@ condition, or forbidden-word restriction is part of the domain.  Negative
 rows are exact rational linear combinations of genuine anchor-gap and
 four/six-rod inequalities on the full target graph. -/
 
-namespace DiskCovering.N17.Classification.BareRoles
+namespace DiskCovering.N17.Lower.Classification.BareRoles
+open Geometry.Basic (length)
 
-open DirectCertificate
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 def graph (p : Parameter) : Residual.Roles.Graph where
   sourceId := "N17 complete weak bare collar"
@@ -76,8 +77,9 @@ theorem weakDomain_complete (p : Parameter)
 end BareRoles
 
 namespace WeakBareCertificate
+open Geometry.Basic (length)
 
-open BareRoles Residual.Roles
+open DiskCovering.N17.Lower.Classification.BareRoles Residual.Roles
 
 structure Negative where
   atoms : Array Atom
@@ -134,7 +136,7 @@ structure Row where
 
 def checkRoute (p : Parameter) : Route → Bool
   | .negative c => c.check p
-  | .role => decide (p∈BareRoles.domain)
+  | .role => decide (p∈DiskCovering.N17.Lower.Classification.BareRoles.domain)
   | .scalar seed shift reflected => scalarCheck p seed shift reflected
 
 def check (rows : List Row) : Bool :=
@@ -153,4 +155,4 @@ theorem check_sound (rows : List Row) (h : check rows=true) (p : Parameter)
   simpa only [hp'] using List.all_eq_true.mp hh.2 row hr
 
 end WeakBareCertificate
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

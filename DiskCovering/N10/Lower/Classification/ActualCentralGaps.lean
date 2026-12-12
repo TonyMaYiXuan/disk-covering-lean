@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N10.Lower.Classification.ActualOuterFaces
-public import DiskCovering.N10.Lower.Ear.EarGapIncidence
+public import DiskCovering.N10.Lower.Classification.Ear.EarGapIncidence
 public import DiskCovering.Geometry.Radial.RadialFaceExtension
 public import DiskCovering.Geometry.Radial.RadialBoundaryAdjacency
 
@@ -22,19 +22,22 @@ Every retained gap consequently has a real central triple point. The proof
 does not assume a triangulated disk, a central fan table, or face existence.
 -/
 
-namespace DiskCovering.N10.ActualCentralGaps
+namespace DiskCovering.N10.Lower.Classification.ActualCentralGaps
+open Root (radius radius_coarse_bounds)
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryAdjacency
-open DiskCovering.UnitDiskVoronoi.RadialFaceExtension
-open DiskCovering.N10.OuterFaceClassification
-open DiskCovering.N10.EarDeletion
-open DiskCovering.N10.EarGapIncidence
-open DiskCovering.N10.ActualOuterFaces
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension
+open DiskCovering.N10.Lower.Classification.OuterFaceClassification
+open Ear.EarDeletion
+open Ear.EarGapIncidence
+open DiskCovering.N10.Lower.Classification.ActualOuterFaces
 
 noncomputable section
 
@@ -193,4 +196,4 @@ theorem central_gap_vertex_exists {centers : Fin 10 → Point}
   · simpa only [skipNext,ite_eq_right he] using ordinary_gap_vertex_exists C hcount h central hlabels l hl he
 
 end
-end DiskCovering.N10.ActualCentralGaps
+end DiskCovering.N10.Lower.Classification.ActualCentralGaps

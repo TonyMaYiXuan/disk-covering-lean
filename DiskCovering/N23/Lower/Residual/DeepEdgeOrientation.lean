@@ -11,9 +11,9 @@ meta import DiskCovering.N23.Lower.Geometry.FiniteBoundaryMap
 proved at-most-two face incidence. Consequently a surviving directed
 edge cannot occur twice, and the computed boundary remains the same
 seven original shallow edges. -/
-namespace DiskCovering.N23.Residual.DeepEdgeOrientation
+namespace DiskCovering.N23.Lower.Residual.DeepEdgeOrientation
 
-open FiniteLinkEuler VoronoiFaceOrientation FiniteBoundaryIntegral
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N23.Lower.Geometry.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 open scoped BigOperators Classical
 noncomputable section
 
@@ -21,18 +21,18 @@ def weight {V : Type*} [DecidableEq V] (e d : V×V) : ℤ:=
   (if d=e then 1 else 0)-(if d=e.swap then 1 else 0)
 
 def mapped (t : Triangle (Fin 9)) : Triangle (Fin 8):=
-  ⟨DeepEdgeContraction.collapse t.a,DeepEdgeContraction.collapse t.b,
-    DeepEdgeContraction.collapse t.c⟩
+  ⟨DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse t.a,DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse t.b,
+    DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse t.c⟩
 
 private theorem basis_transport : ∀ (a b c : Fin 9) (e : Fin 8×Fin 8),
     a≠b → b≠c → c≠a →
     (∑ d∈directedEdges (⟨a,b,c⟩ : Triangle (Fin 9)),
-      weight e (pairMap DeepEdgeContraction.collapse d))=
+      weight e (pairMap DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse d))=
       ∑ d∈directedEdges (mapped ⟨a,b,c⟩),weight e d := by native_decide
 
 theorem transport (t : Triangle (Fin 9))
     (ht : t.a≠t.b ∧ t.b≠t.c ∧ t.c≠t.a) (e : Fin 8×Fin 8) :
-    (∑ d∈directedEdges t,weight e (pairMap DeepEdgeContraction.collapse d))=
+    (∑ d∈directedEdges t,weight e (pairMap DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse d))=
       ∑ d∈directedEdges (mapped t),weight e d :=
   basis_transport t.a t.b t.c e ht.1 ht.2.1 ht.2.2
 
@@ -153,4 +153,4 @@ theorem boundary_of_balance (R : Finset (V×V))
 end Counts
 
 end
-end DiskCovering.N23.Residual.DeepEdgeOrientation
+end DiskCovering.N23.Lower.Residual.DeepEdgeOrientation

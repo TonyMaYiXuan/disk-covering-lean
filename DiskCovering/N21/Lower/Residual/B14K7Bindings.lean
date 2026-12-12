@@ -7,8 +7,8 @@ meta import DiskCovering.N21.Lower.Residual.B14K7Transport
 
 /-! Actual input identities, independent of the role-network elimination
 blocks. The final network assembly consumes these same checked bindings. -/
-namespace DiskCovering.N21.Residual.B14K7Network
-open B14K7Data
+namespace DiskCovering.N21.Lower.Residual.B14K7Network
+open DiskCovering.N21.Lower.Residual.B14K7Data B14RoleChecks.B14K7Data
 
 set_option maxHeartbeats 0 in
 theorem payload_checked : payloadCheck = true := by native_decide
@@ -25,4 +25,4 @@ theorem weights_binding (j : Fin 19800) (k : Fin 50) :
     roleWeights (responseIndex j) k = weights j k :=
   congrFun (weights_eq_of_numerators j (funext (fun l => (bindings j l).2))) k
 
-end DiskCovering.N21.Residual.B14K7Network
+end DiskCovering.N21.Lower.Residual.B14K7Network

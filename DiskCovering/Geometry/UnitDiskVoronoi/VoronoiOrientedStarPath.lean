@@ -14,11 +14,12 @@ These orders determine the two copies of each endpoint when an annulus
 is cut along an actual outer-to-shell edge.
 -/
 
-namespace DiskCovering.VoronoiOrientedStarPath
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation FiniteLinkEuler
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation FiniteComplex.FiniteLinkEuler
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open CentralPatch.CentralRootBlock CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount CentralPatch.CentralPatchBoundary
 open scoped Classical
 noncomputable section
 
@@ -44,7 +45,7 @@ theorem following_edges {V : Type*} [DecidableEq V] {G : SimpleGraph V}
   simp only [directedEdges, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at he
   rcases he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   all_goals
-    simp only [Triangle.vertices, Finset.mem_insert, Finset.mem_singleton] at hb
+    simp only [FiniteComplex.FiniteLinkEuler.Triangle.vertices, Finset.mem_insert, Finset.mem_singleton] at hb
     rcases hb with rfl | rfl | rfl
   all_goals first | contradiction | simp [directedEdges]
 
@@ -70,7 +71,7 @@ theorem forward_or_reverse {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (haf : a ∈ f.val) (hbf : b ∈ f.val) :
     Forward c allowed v a b ∨ Forward c allowed v b a := by
   have hverts := face_vertices_of_three h f hva hvb hab hvf haf hbf
-  rcases (directed_or_swap_iff (VoronoiInteriorLink.siteGraph c) (positiveTriangle f)
+  rcases (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph c) (positiveTriangle f)
     (positiveTriangle_valid h f) v a).mpr
       ⟨hva, by simpa only [positiveTriangle_vertices] using hvf,
         by simpa only [positiveTriangle_vertices] using haf⟩ with he | he
@@ -122,7 +123,7 @@ section Constructor
 variable {n : ℕ} {c : Fin n → Point} {r : ℝ}
 variable (h : NormalizedCover c r) (allowed : VoronoiFace c → Prop) (v : Fin n)
 variable {N : Type*} (G : SimpleGraph N) (label : N ↪ Fin n)
-variable {a b : N} (P : FinitePathOrder.Data G a b)
+variable {a b : N} (P : FiniteComplex.FinitePathOrder.Data G a b)
 variable (hne : ∀ x, label x ≠ v)
 variable (hpair : ∀ x y, G.Adj x y ↔ x ≠ y ∧
   ∃ f : VoronoiFace c, allowed f ∧ v ∈ f.val ∧ label x ∈ f.val ∧ label y ∈ f.val)
@@ -177,11 +178,11 @@ include hcomplete in
 theorem rawFace_complete (f : VoronoiFace c) (hall : allowed f) (hvf : v ∈ f.val) :
     ∃ i, rawFace h allowed v G label P hne hpair hfirst i = f := by
   obtain ⟨x,y,hxy,hvx,hvy,hverts⟩ :=
-    (VoronoiInteriorLink.faceTriangle f).exists_other_two
-      (VoronoiInteriorLink.siteGraph c) (VoronoiInteriorLink.faceTriangle_valid h f) v
-      (by simpa only [VoronoiInteriorLink.faceTriangle_vertices] using hvf)
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.faceTriangle f).exists_other_two
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph c) (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.faceTriangle_valid h f) v
+      (by simpa only [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.faceTriangle_vertices] using hvf)
   have hfval : f.val = {v,x,y} := by
-    simpa only [VoronoiInteriorLink.faceTriangle_vertices] using hverts
+    simpa only [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.faceTriangle_vertices] using hverts
   have hxf : x ∈ f.val := by rw [hfval]; simp
   have hyf : y ∈ f.val := by rw [hfval]; simp
   obtain ⟨x',hx'⟩ := hcomplete f hall hvf x hxf hvx.1.symm
@@ -233,22 +234,22 @@ variable {n : ℕ} {c : Fin n → Point} {r : ℝ}
 variable (C : BoundaryCycle c) (h : NormalizedCover c r) (hr : r < 1/2)
 variable (i : Fin C.count)
 
-def outerPath : FinitePathOrder.Data (VoronoiInteriorLink.activeLink c (C.owner i))
-    (VoronoiBoundaryLink.nextNeighbor C h hr i) (VoronoiBoundaryLink.prevNeighbor C h hr i) := by
-  apply FinitePathOrder.of_endpoint_degrees _ _ _
-    (VoronoiBoundaryLink.prev_next_distinct C h hr i).symm
-    (VoronoiBoundaryLink.activeLink_connected C h hr i)
-  · rw [VoronoiBoundaryLink.link_degree h hr]
+def outerPath : FiniteComplex.FinitePathOrder.Data (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink c (C.owner i))
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.nextNeighbor C h hr i) (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prevNeighbor C h hr i) := by
+  apply FiniteComplex.FinitePathOrder.of_endpoint_degrees _ _ _
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev_next_distinct C h hr i).symm
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.activeLink_connected C h hr i)
+  · rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.link_degree h hr]
     apply ite_eq_left
-    exact (VoronoiBoundaryLink.boundaryTie_iff C h hr i _).mpr (Or.inr rfl)
-  · rw [VoronoiBoundaryLink.link_degree h hr]
+    exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.boundaryTie_iff C h hr i _).mpr (Or.inr rfl)
+  · rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.link_degree h hr]
     apply ite_eq_left
-    exact (VoronoiBoundaryLink.boundaryTie_iff C h hr i _).mpr (Or.inl rfl)
+    exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.boundaryTie_iff C h hr i _).mpr (Or.inl rfl)
   · intro x hx hy
-    rw [VoronoiBoundaryLink.link_degree h hr]
+    rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.link_degree h hr]
     apply ite_eq_right
     intro hb
-    rcases (VoronoiBoundaryLink.boundaryTie_iff C h hr i x).mp hb with he | he
+    rcases (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.boundaryTie_iff C h hr i x).mp hb with he | he
     · exact hy he
     · exact hx he
 
@@ -256,7 +257,7 @@ include h hr in
 theorem outer_no_incoming (f : VoronoiFace c) :
     (C.owner (C.next i), C.owner i) ∉ directedEdges (positiveTriangle f) := by
   have he : (C.owner i, C.owner (C.next i)) ∈ rim c Finset.univ := by
-    rw [BoundaryFaceOrientation.full_rim_eq_outer C h hr]
+    rw [Radial.BoundaryFaceOrientation.full_rim_eq_outer C h hr]
     exact Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩
   intro hf
   exact (Finset.mem_filter.mp he).2
@@ -265,14 +266,14 @@ theorem outer_no_incoming (f : VoronoiFace c) :
 /-- The actual outside boundary star with its positive order and exact
 original face numbering. -/
 def outer : Data c (fun _ => True) (C.owner i)
-    (C.owner (C.next i)) (C.owner (VoronoiBoundaryLink.prev C i)) := by
-  let label : VoronoiInteriorLink.Neighbor c (C.owner i) ↪ Fin n :=
+    (C.owner (C.next i)) (C.owner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev C i)) := by
+  let label : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c (C.owner i) ↪ Fin n :=
     ⟨Subtype.val, Subtype.val_injective⟩
   apply of_path h (fun _ => True) (C.owner i)
-    (VoronoiInteriorLink.activeLink c (C.owner i)) label (outerPath C h hr i)
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink c (C.owner i)) label (outerPath C h hr i)
   · exact fun x => x.property.1.symm
   · intro x y
-    simpa [true_and, label] using VoronoiInteriorLink.activeLink_adj_iff x y
+    simpa [true_and, label] using DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_adj_iff x y
   · intro f _ hvf x hxf hxv
     exact ⟨⟨x, hxv.symm, f.witness, f.witness_mem h.no_three_collinear _ hvf,
       f.witness_mem h.no_three_collinear _ hxf⟩, rfl⟩
@@ -287,25 +288,25 @@ variable {n : ℕ} {c : Fin n → Point} {r : ℝ}
 variable (h : NormalizedCover c r) (root : InteriorVertex c)
 variable (hroot : root.val ∉ shellSites c) (hdeep : deepSites c ⊆ originalBlock root)
 variable (hcard : 3 ≤ (originalBlock root).card)
-variable (D : CentralPatchBoundary.Data c (originalBlock root)) (i : Fin D.size)
+variable (D : CentralPatch.CentralPatchBoundary.Data c (originalBlock root)) (i : Fin D.size)
 
-def innerPath : FinitePathOrder.Data (VoronoiAnnulusLink.link c (originalBlock root) (D.vertex i))
-    (VoronoiAnnulusLink.previousNeighbor h root D i) (VoronoiAnnulusLink.nextNeighbor h root D i) :=
-  FinitePathOrder.of_endpoint_degrees _ _ _
-    (VoronoiAnnulusLink.endpoints_ne h root D i)
-    (VoronoiAnnulusLink.link_connected h root hroot hdeep hcard D i)
-    (VoronoiAnnulusLink.degree_previous h root D i)
-    (VoronoiAnnulusLink.degree_next h root D i)
-    (VoronoiAnnulusLink.degree_other h root hroot hdeep hcard D i)
+def innerPath : FiniteComplex.FinitePathOrder.Data (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.link c (originalBlock root) (D.vertex i))
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previousNeighbor h root D i) (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.nextNeighbor h root D i) :=
+  FiniteComplex.FinitePathOrder.of_endpoint_degrees _ _ _
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.endpoints_ne h root D i)
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.link_connected h root hroot hdeep hcard D i)
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.degree_previous h root D i)
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.degree_next h root D i)
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.degree_other h root hroot hdeep hcard D i)
 
 include h in
 theorem inner_no_incoming (f : VoronoiFace c) (hf : ¬ f.val ⊆ originalBlock root) :
-    (D.vertex (VoronoiAnnulusLink.previous D i), D.vertex i) ∉
+    (D.vertex (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i), D.vertex i) ∉
       directedEdges (positiveTriangle f) := by
   intro hedge
-  have he := D.inside_edge (VoronoiAnnulusLink.previous D i)
-  rw [VoronoiAnnulusLink.next_previous] at he
-  have hfi := directed_edge_unique h f (D.insideFace (VoronoiAnnulusLink.previous D i))
+  have he := D.inside_edge (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i)
+  rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous] at he
+  have hfi := directed_edge_unique h f (D.insideFace (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i))
     _ hedge he
   apply hf
   rw [hfi]
@@ -314,15 +315,15 @@ theorem inner_no_incoming (f : VoronoiFace c) (hf : ¬ f.val ⊆ originalBlock r
 /-- The actual central boundary star facing the annulus, positively
 ordered from the preceding rim vertex to the following rim vertex. -/
 def inner : Data c (fun f => ¬ f.val ⊆ originalBlock root) (D.vertex i)
-    (D.vertex (VoronoiAnnulusLink.previous D i)) (D.vertex (finRotate D.size i)) := by
-  let label : VoronoiAnnulusLink.Neighbor c (originalBlock root) (D.vertex i) ↪ Fin n :=
+    (D.vertex (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D i)) (D.vertex (finRotate D.size i)) := by
+  let label : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.Neighbor c (originalBlock root) (D.vertex i) ↪ Fin n :=
     ⟨Subtype.val, Subtype.val_injective⟩
   apply of_path h (fun f => ¬ f.val ⊆ originalBlock root) (D.vertex i)
-    (VoronoiAnnulusLink.link c (originalBlock root) (D.vertex i)) label
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.link c (originalBlock root) (D.vertex i)) label
     (innerPath h root hroot hdeep hcard D i)
   · exact fun x => x.property.1.symm
   · intro x y
-    simpa [label] using VoronoiAnnulusLink.link_adj_iff x y
+    simpa [label] using DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.link_adj_iff x y
   · intro f hf hvf x hxf hxv
     exact ⟨⟨x, hxv.symm, f, hf, hvf, hxf⟩, rfl⟩
   · exact inner_no_incoming h root D i
@@ -331,4 +332,4 @@ end ActualInner
 
 
 end
-end DiskCovering.VoronoiOrientedStarPath
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath

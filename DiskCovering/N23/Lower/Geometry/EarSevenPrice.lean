@@ -5,8 +5,9 @@ public import DiskCovering.N23.Lower.Classification.CapacityBounds
 
 @[expose] public section
 
-namespace DiskCovering.N23.Geometry.EarSevenPrice
-open SupportCapacity EarSevenPriceInput
+namespace DiskCovering.N23.Lower.Geometry.EarSevenPrice
+open Root (U gapCap)
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarSevenPriceInput
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,13 +21,13 @@ def line2 (a : ℝ) : ℝ := (cost2 : ℝ)+(price2 : ℝ)*((gapCap : ℝ)-a)
 def delta2 : ℝ := (3*(cost2 : ℝ)-(nppCost2 : ℝ))/2
 
 theorem normal1_bound {a : ℝ} (ha : a ∈ physicalDomain U) : E1 a ≤ line1 a := by
-  have h := EarPriceCertificate.envelope_sound normal1_checked
+  have h := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound normal1_checked
     Classification.CapacityBounds.maxArc_le_gapCap ha
   convert h using 1 <;> norm_num [E1,line1,normal1,cost1,price1,eta1,gapCap]; ring
 
 theorem one_end1 {c a : ℝ} (hc : c ∈ physicalDomain U) (ha : a ∈ physicalDomain U) :
     E1 c+J1 (max c a)/2 ≤ line1 c+line1 a-delta1 := by
-  have h := EarOneEndPriceCertificate.sound np1_checked
+  have h := DiskCovering.N23.Lower.Geometry.EarOneEndPriceCertificate.sound np1_checked
     Classification.CapacityBounds.maxArc_le_gapCap hc ha
   convert h using 1 <;>
     norm_num [E1,J1,line1,delta1,np1,npE1,cost1,npCost1,price1,eta1,gapCap]; ring
@@ -51,7 +52,7 @@ theorem normal_ends1 {c : ℝ} (hc : c ∈ physicalDomain U)
     simpa using one_end1 hc (ha j)
 
 theorem normal2_bound {a : ℝ} (ha : a ∈ physicalDomain U) : E2 a ≤ line2 a := by
-  have h := EarPriceCertificate.envelope_sound normal2_checked
+  have h := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound normal2_checked
     Classification.CapacityBounds.maxArc_le_gapCap ha
   convert h using 1 <;> norm_num [E2,line2,normal2,cost2,price2,eta2,gapCap]; ring
 
@@ -59,7 +60,7 @@ theorem two_ends2 {c a b : ℝ}
     (hc : c ∈ physicalDomain U) (ha : a ∈ physicalDomain U) (hb : b ∈ physicalDomain U) :
     E2 c+(J2 (max c a)+J2 (max c b))/2 ≤
       line2 c+line2 a+line2 b-2*delta2 := by
-  have h := EarMixedPriceCertificate.sound npp2_checked
+  have h := DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.sound npp2_checked
     Classification.CapacityBounds.maxArc_le_gapCap hc ha hb
   convert h using 1 <;>
     norm_num [E2,J2,line2,delta2,npp2,nppE2,cost2,nppCost2,price2,eta2,gapCap]; ring
@@ -102,9 +103,9 @@ theorem normal_ends2 {c : ℝ} (hc : c ∈ physicalDomain U)
 theorem normal3_bound {a u : ℝ} (ha : a ∈ physicalDomain U)
     (hu : u ∈ Set.Icc (0 : ℝ) (1/2)) :
     chordCapacity .E U a u ≤ (normalCost3 : ℝ)+(price3 : ℝ)*((gapCap : ℝ)-a) := by
-  have he := EarPriceCertificate.envelope_sound normal3_checked
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound normal3_checked
     Classification.CapacityBounds.maxArc_le_gapCap ha
-  have hm := EarCurvature.pricedEnvelope_maximum .E ha
+  have hm := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha
     (by norm_num : (0 : ℝ) ∈ Set.Icc (0 : ℝ) (3/10)) hu
   have he' : pricedEnvelope .E U 0 a ≤ (normalCost3 : ℝ)+(price3 : ℝ)*((gapCap : ℝ)-a) := by
     convert he using 1 <;> norm_num [normal3,normalCost3,price3,gapCap]; ring
@@ -113,9 +114,9 @@ theorem normal3_bound {a u : ℝ} (ha : a ∈ physicalDomain U)
 theorem patch3_bound {a u : ℝ} (ha : a ∈ physicalDomain U)
     (hu : u ∈ Set.Icc (0 : ℝ) (1/2)) :
     chordCapacity .J U a u/2 ≤ (patchCost3 : ℝ)+(price3 : ℝ)*((gapCap : ℝ)-a) := by
-  have he := EarPriceCertificate.envelope_sound patch3_checked
+  have he := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound patch3_checked
     Classification.CapacityBounds.maxArc_le_gapCap ha
-  have hm := EarCurvature.pricedEnvelope_maximum .J ha
+  have hm := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .J ha
     (by norm_num : (0 : ℝ) ∈ Set.Icc (0 : ℝ) (3/10)) hu
   have he' : pricedEnvelope .J U 0 a ≤ 2*((patchCost3 : ℝ)+(price3 : ℝ)*((gapCap : ℝ)-a)) := by
     convert he using 1 <;> norm_num [patch3,patchCost3,price3,gapCap]; ring
@@ -138,4 +139,4 @@ theorem three_patch_budget :
   norm_num [normalCost3,patchCost3,price3,gapCap]
 
 end
-end DiskCovering.N23.Geometry.EarSevenPrice
+end DiskCovering.N23.Lower.Geometry.EarSevenPrice

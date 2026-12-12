@@ -9,8 +9,8 @@ Decoding has no mathematical trust role: malformed inputs return `none`,
 and every decoded certificate still passes the full pure rational checker.
 Finite depth fuel is a representation limit, never a truncation accepted
 as a successful branch. -/
-namespace DiskCovering.N27.Classification.OneDeepEncoding
-open _root_.DiskCovering.Interval HarmonicCapTree OneDeepPriceChecker
+namespace DiskCovering.N27.Lower.Classification.OneDeepEncoding
+open DiskCovering.Exact.Interval DiskCovering.Geometry.Circle.HarmonicCapTree DiskCovering.N27.Lower.Classification.OneDeepPriceChecker
 
 abbrev Reader (α : Type) := List ℤ → Option (α × List ℤ)
 
@@ -71,7 +71,7 @@ def optionalStarTree : Reader (Option Tree) := fun xs => do
     some (some tree, xs)
   else none
 
-def starCertificate : Reader OneDeepStarChecker.Certificate := fun xs => do
+def starCertificate : Reader DiskCovering.N27.Lower.Classification.OneDeepStarChecker.Certificate := fun xs => do
   let (shell, xs) ← bounds xs
   let (bound, xs) ← rational xs
   let (a, xs) ← optionalStarTree xs
@@ -130,7 +130,7 @@ def outerTree : ℕ → Reader OuterTree
         some (.split a b, xs)
       else none
 
-def certificate : Reader OneDeepPriceChecker.Certificate := fun xs => do
+def certificate : Reader DiskCovering.N27.Lower.Classification.OneDeepPriceChecker.Certificate := fun xs => do
   let (count, xs) ← natural xs
   let (stars, xs) ← many starCertificate count xs
   let (single, xs) ← jointTree 128 xs
@@ -143,22 +143,22 @@ def certificate : Reader OneDeepPriceChecker.Certificate := fun xs => do
   let (outer, xs) ← outerTree 128 xs
   some (⟨stars.toArray, single, double, outer⟩, xs)
 
-def decode (text : String) : Option OneDeepPriceChecker.Certificate := do
+def decode (text : String) : Option DiskCovering.N27.Lower.Classification.OneDeepPriceChecker.Certificate := do
   let tokens ← (text.splitOn " ").mapM String.toInt?
   let (c, rest) ← certificate tokens
   if rest.isEmpty then some c else none
 
-def check (row : OneDeepPriceData.Row) (text : String) : Bool :=
+def check (row : DiskCovering.N27.Lower.Classification.OneDeepPriceData.Row) (text : String) : Bool :=
   match decode text with
   | none => false
   | some c => c.check row
 
-theorem sound {row : OneDeepPriceData.Row} {text : String}
+theorem sound {row : DiskCovering.N27.Lower.Classification.OneDeepPriceData.Row} {text : String}
     (h : check row text = true) :
-    ∃ c : OneDeepPriceChecker.Certificate, c.check row = true := by
+    ∃ c : DiskCovering.N27.Lower.Classification.OneDeepPriceChecker.Certificate, c.check row = true := by
   unfold check at h
   cases hc : decode text with
   | none => simp [hc] at h
   | some c => exact ⟨c, by simpa only [hc] using h⟩
 
-end DiskCovering.N27.Classification.OneDeepEncoding
+end DiskCovering.N27.Lower.Classification.OneDeepEncoding

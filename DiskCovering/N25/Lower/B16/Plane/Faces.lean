@@ -12,30 +12,34 @@ public import DiskCovering.N25.Lower.B16.Plane.Chord.Block000
 nonwheel frames. The extra label is the actual supporter of the first shell
 edge. It is used only when that owner also supports the last shell edge. -/
 
-namespace DiskCovering.N25.B16.Plane.Faces
+namespace DiskCovering.N25.Lower.B16.Plane.Faces
+open Root (radius)
+open DiskCovering.Geometry.Basic (Rotation length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm sqNorm_scale vsmul vsub)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi Classification Classification.B16CandidateSource
-open VoronoiStarBudget TriangleChordAngles
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.Basic.TriangleChordAngles
 
 def core (a : Fin 10) (h : a.val<9) : Fin 9 := ⟨a.val,h⟩
 
 def shellIndex (i : Fin 8) : Fin 10 := ⟨i.val,by have := i.isLt; omega⟩
 
-def Listed (r : Roles.Row) (rep : Bool) (a b c : Fin 10) : Prop :=
-  ({a.val,b.val,c.val} : Finset Nat)∈Roles.faces r ∨
+def Listed (r : DiskCovering.N25.Lower.B16.Roles.Row) (rep : Bool) (a b c : Fin 10) : Prop :=
+  ({a.val,b.val,c.val} : Finset Nat)∈DiskCovering.N25.Lower.B16.Roles.faces r ∨
   (rep=true ∧ ({a.val,b.val,c.val} : Finset Nat)∈({{7,0,9},{0,1,9}} : Finset (Finset Nat)))
 
-instance (r : Roles.Row) (d : Bool) (a b c : Fin 10) : Decidable (Listed r d a b c) := by
+instance (r : DiskCovering.N25.Lower.B16.Roles.Row) (d : Bool) (a b c : Fin 10) : Decidable (Listed r d a b c) := by
   dsimp only [Listed]
   infer_instance
 
-def Ring {k : Nat} (r : Roles.Row) (d : Bool) (z : Fin 10) (v : Fin k → Fin 10) : Prop :=
+def Ring {k : Nat} (r : DiskCovering.N25.Lower.B16.Roles.Row) (d : Bool) (z : Fin 10) (v : Fin k → Fin 10) : Prop :=
   z.val<9 ∧ Function.Injective v ∧
   (∀ i,v i≠z ∧ (finRotate k).symm i≠finRotate k i ∧ v i≠v (finRotate k i) ∧
     Listed r d z (v i) (v (finRotate k i))) ∧
   Function.Injective (fun i => ({v i,v (finRotate k i)} : Finset (Fin 10)))
 
-instance {k : Nat} (r : Roles.Row) (d : Bool) (z : Fin 10) (v : Fin k → Fin 10) :
+instance {k : Nat} (r : DiskCovering.N25.Lower.B16.Roles.Row) (d : Bool) (z : Fin 10) (v : Fin k → Fin 10) :
     Decidable (Ring r d z v) := by
   dsimp only [Ring,Function.Injective]
   infer_instance
@@ -43,7 +47,7 @@ instance {k : Nat} (r : Roles.Row) (d : Bool) (z : Fin 10) (v : Fin k → Fin 10
 open scoped Classical BigOperators
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n}
-    {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame)
+    {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame)
 
 noncomputable def label (a : Fin 10) : Fin C.m :=
   if h : a.val<9 then P.site (core a h) else C.boundary.owner (P.ownerIndex 0)
@@ -56,7 +60,7 @@ theorem site_inj : Function.Injective P.site := by
   have k := P.shift.isLt
   apply Fin.ext
   by_cases A : a.val<8 <;> by_cases B : b.val<8 <;> cases rev : P.reversed <;>
-    simp only [CatalogPlacement.imageVertex,B16CoreModel.turnVertex,A,B,rev,ite_eq_left,
+    simp only [Classification.B16CandidateSource.CatalogPlacement.imageVertex,Classification.B16CoreModel.turnVertex,A,B,rev,ite_eq_left,
       ite_false,Bool.false_eq_true,Fin.val_mk] at v <;> omega
 
 theorem label_inj : Function.Injective (label P) := by
@@ -75,9 +79,9 @@ theorem label_inj : Function.Injective (label P) := by
     have := b.isLt
     omega
 
-private theorem small_of_member {r : Roles.Row} {f : Finset Nat} {a : Nat}
-    (hf : f∈Roles.faces r) (ha : a∈f) : a<9 := by
-  have all : ∀ k : Roles.Row, ∀ t∈Roles.faces k,∀ v∈t,v<9 := by decide +kernel
+private theorem small_of_member {r : DiskCovering.N25.Lower.B16.Roles.Row} {f : Finset Nat} {a : Nat}
+    (hf : f∈DiskCovering.N25.Lower.B16.Roles.faces r) (ha : a∈f) : a<9 := by
+  have all : ∀ k : DiskCovering.N25.Lower.B16.Roles.Row, ∀ t∈DiskCovering.N25.Lower.B16.Roles.faces k,∀ v∈t,v<9 := by decide +kernel
   exact all r f hf a ha
 
 theorem physical_face {a b c : Fin 10} {d : Bool}
@@ -87,7 +91,7 @@ theorem physical_face {a b c : Fin 10} {d : Bool}
   have triangle (F : VoronoiFace C.center)
       (ha : label P a∈F.val) (hb : label P b∈F.val) (hc : label P c∈F.val) :
       ∃ f : VoronoiFace C.center,f.val={label P a,label P b,label P c} :=
-    ⟨F,VoronoiFaceOrientation.face_vertices_of_three C.normalizedCover F
+    ⟨F,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.face_vertices_of_three C.normalizedCover F
       ((label_inj P).ne hab) ((label_inj P).ne hac) ((label_inj P).ne hbc) ha hb hc⟩
   rcases listed with central | ⟨yes,outer⟩
   · obtain ⟨F,_,hm⟩ := P.originalFace _ central
@@ -134,7 +138,7 @@ noncomputable def point (a : Fin 10) : Point := C.center (label P a)
 
 noncomputable def chord (a b : Fin 10) : ℝ := length (vsub (point P a) (point P b))/(2*U)
 
-noncomputable def angle (a b : Fin 10) : ℝ := TriangleChordAngles.phase U (point P a) (point P b)
+noncomputable def angle (a b : Fin 10) : ℝ := DiskCovering.Geometry.Basic.TriangleChordAngles.phase U (point P a) (point P b)
 
 theorem shell_label (i : Fin 8) : label P (shellIndex i)=P.shell i := by
   have hi : (shellIndex i).val<9 := by change i.val<9; omega
@@ -146,30 +150,30 @@ theorem chord_swap (a b : Fin 10) : chord P a b=chord P b a := by
   rw [length_vsub_swap]
 
 theorem angle_swap (a b : Fin 10) : angle P a b=angle P b a :=
-  TriangleChordAngles.phase_symm _ _ _
+  DiskCovering.Geometry.Basic.TriangleChordAngles.phase_symm _ _ _
 
 theorem angle_box (a b : Fin 10) : angle P a b∈Set.Icc (0:ℝ) (1/2) :=
-  TriangleChordAngles.phase_mem Residual.Capacity.upper_pos _ _
+  DiskCovering.Geometry.Basic.TriangleChordAngles.phase_mem Residual.Capacity.upper_pos _ _
 
 theorem rim_eq (i : Fin 8) :
-    EdgeEnvelope.rimHalf P i=chord P (shellIndex i) (shellIndex (nextShell i)) := by
-  dsimp only [EdgeEnvelope.rimHalf,chord,point,SupportCapacityGeometry.normalizedLength,
-    SupportCapacityGeometry.edgeLength]
+    DiskCovering.N25.Lower.B16.EdgeEnvelope.rimHalf P i=chord P (shellIndex i) (shellIndex (nextShell i)) := by
+  dsimp only [DiskCovering.N25.Lower.B16.EdgeEnvelope.rimHalf,chord,point,DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.normalizedLength,
+    DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.edgeLength]
   rw [shell_label,shell_label]
   field_simp [ne_of_gt Residual.Capacity.upper_pos]
 
 theorem ear_eq (i : Fin 8) :
     P.earHalf i=chord P (shellIndex i) (shellIndex (nextShell (nextShell i))) := by
-  dsimp only [CatalogPlacement.earHalf,chord,point,SupportCapacityGeometry.normalizedLength,
-    SupportCapacityGeometry.edgeLength]
+  dsimp only [Classification.B16CandidateSource.CatalogPlacement.earHalf,chord,point,DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.normalizedLength,
+    DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.edgeLength]
   rw [shell_label,shell_label]
   field_simp [ne_of_gt Residual.Capacity.upper_pos]
 
 theorem sine_price (k : Fin 26) {a b : Fin 10} (hx : chord P a b∈Set.Icc (0:ℝ) 1) :
-    ((Chord.entry k).lengthPrice:ℝ)*chord P a b-((Chord.entry k).anglePrice:ℝ)*angle P a b≤
-      ((Chord.entry k).intercept:ℝ) := by
-  have h : ∀ k : Fin 26,(Chord.entry k).check=true := of_decide_eq_true Chord.Block000.actual_check
-  exact (Chord.entry k).sound (h k) hx
+    ((DiskCovering.N25.Lower.B16.Plane.Chord.entry k).lengthPrice:ℝ)*chord P a b-((DiskCovering.N25.Lower.B16.Plane.Chord.entry k).anglePrice:ℝ)*angle P a b≤
+      ((DiskCovering.N25.Lower.B16.Plane.Chord.entry k).intercept:ℝ) := by
+  have h : ∀ k : Fin 26,(DiskCovering.N25.Lower.B16.Plane.Chord.entry k).check=true := of_decide_eq_true Chord.Block000.actual_check
+  exact (DiskCovering.N25.Lower.B16.Plane.Chord.entry k).sound (h k) hx
 
 theorem triangle {a b c : Fin 10} {d : Bool}
     (hd : d=true → (0:Fin 8)∈P.repeats) (listed : Listed P.row d a b c)
@@ -187,7 +191,7 @@ theorem triangle {a b c : Fin 10} {d : Bool}
     have id : R^2=sqDist (point P a) f.witness := by rw [show R=length _ from rfl,length_sq]; rfl
     rw [id,sqDist_swap (point P v),sqDist_swap (point P a)]
     exact eq
-  have rod (v : Fin 10) (hv : v=a ∨ v=b ∨ v=c) := f.witness_rod (CapacityGeometry.cover_upper C)
+  have rod (v : Fin 10) (hv : v=a ∨ v=b ∨ v=c) := (DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod f) (Classification.CapacityGeometry.cover_upper C)
     C.general_position.no_three (mem v hv)
   have hR : R≤U := by
     have h := rod a (Or.inl rfl)
@@ -198,7 +202,7 @@ theorem triangle {a b c : Fin 10} {d : Bool}
       (eqdist a (Or.inl rfl)) (eqdist b (Or.inr (Or.inl rfl))) (eqdist c (Or.inr (Or.inr rfl)))
       (C.normalizedCover.no_three_collinear _ _ _ ((label_inj P).ne hab) ((label_inj P).ne hbc)
         ((label_inj P).ne hac)),?_⟩
-  have hlen := SupportCapacityGeometry.edgeLength_le_of_common_disk Residual.Capacity.upper_pos.le
+  have hlen := DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.edgeLength_le_of_common_disk Residual.Capacity.upper_pos.le
     (rod a (Or.inl rfl)) (rod b (Or.inr (Or.inl rfl)))
   exact ⟨div_nonneg (length_nonneg _) (by positivity : 0≤2*U),
     (div_le_one (by positivity : 0<2*U)).mpr hlen⟩
@@ -257,13 +261,13 @@ theorem ring_budgets {k : Nat} [NeZero k] (hk : 4≤k) {d : Bool} {z : Fin 10} {
   have interior : O∉unitBoundaryCells C.center := by
     have h := frame.label_mem (P.imageVertex (core z hz))
     change P.site (core z hz)∈C.centralBlock at h
-    exact TwoLayerBoundaryCount.mem_interiorSites.mp (C.centralCutData.interior (by
+    exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (C.centralCutData.interior (by
       change label P z∈C.centralBlock
       simpa only [label,dite_eq_left hz] using h))
-  have card := ClosedVoronoiStar.incident_face_card C.normalizedCover interior sites off
+  have card := DiskCovering.N25.Lower.Geometry.ClosedVoronoiStar.incident_face_card C.normalizedCover interior sites off
     (finRotate k) sep face order
   rw [Fintype.card_fin] at card
-  have sp := ClosedVoronoiStar.spoke_budget C.normalizedCover interior sites off (finRotate k) sep face order
+  have sp := DiskCovering.N25.Lower.Geometry.ClosedVoronoiStar.spoke_budget C.normalizedCover interior sites off (finRotate k) sep face order
     Residual.Capacity.upper_pos (C.radius_lt.trans Residual.Capacity.actual_radius_lt_upper).le
   have covered : Finset.univ.image incident=Finset.univ := by
     apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
@@ -273,14 +277,14 @@ theorem ring_budgets {k : Nat} [NeZero k] (hk : 4≤k) {d : Bool} {z : Fin 10} {
     have htarget : target∈Finset.univ.image incident := by rw [covered]; exact Finset.mem_univ _
     obtain ⟨i,_,hi⟩ := Finset.mem_image.mp htarget
     exact ⟨i,hi⟩⟩
-  have hr := VoronoiStarBudget.phase_budget C.normalizedCover Residual.Capacity.upper_pos
+  have hr := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget.phase_budget C.normalizedCover Residual.Capacity.upper_pos
     (C.radius_lt.trans Residual.Capacity.actual_radius_lt_upper).le O
-  have hp := VoronoiStarBudget.perimeter_budget C.normalizedCover Residual.Capacity.upper_pos
+  have hp := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget.perimeter_budget C.normalizedCover Residual.Capacity.upper_pos
     (C.radius_lt.trans Residual.Capacity.actual_radius_lt_upper).le O (by rwa [card])
   have exactSum (f : IncidentFace C.center O → ℝ) : (∑ i,f (incident i))=∑ j,f j := Equiv.sum_comp e f
   refine ⟨by simpa only [angle,point,O,sites,Function.Embedding.coeFn_mk,Fintype.card_fin] using sp,?_,?_⟩
   · rw [←exactSum (fun i => Real.arcsin (oppositeLength i/(2*U))/Real.pi)] at hr
-    simpa only [angle,TriangleChordAngles.phase,linked] using hr
+    simpa only [angle,DiskCovering.Geometry.Basic.TriangleChordAngles.phase,linked] using hr
   · rw [←exactSum oppositeLength,card] at hp
     simp only [linked] at hp
     have hu : 0<U := Residual.Capacity.upper_pos
@@ -308,7 +312,7 @@ theorem row20 (key : P.row=20) : Budgets P 8 hub20 ∧ (P.repeats={0} → Budget
 
 section RadialTest
 
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 private theorem opposite_disk {c : Point} {a r : ℝ} (_ha : 0≤a) (hr : 0≤r)
     (inside : ∀ p : Point,sqNorm p≤a^2 → sqDist p c≤r^2) : length c+a≤r := by
@@ -361,17 +365,17 @@ theorem shell_or_hub (h16 : C.boundary.count=16) {p : Point} (inside : length p�
   · exact (by linarith only [boundary_center_far C.cover ow,ti,near,inside,radius] : False).elim
   by_cases hs : i∈shellSites C.center
   · right
-    rw [←B16CoreActual.central_shell_eq C h16,←shell_image P] at hs
+    rw [←Classification.B16CoreActual.central_shell_eq C h16,←shell_image P] at hs
     obtain ⟨j,_,rfl⟩:=Finset.mem_image.mp hs
     exact ⟨j,hi⟩
   · have deep : i∈deepSites C.center := Finset.mem_sdiff.mpr ⟨mem_interiorSites.mpr ow,hs⟩
-    rw [B16CoreActual.deep_singleton C h16,Finset.mem_singleton] at deep
+    rw [Classification.B16CoreActual.deep_singleton C h16,Finset.mem_singleton] at deep
     left
-    rwa [Short.hub_site P,←deep]
+    rwa [DiskCovering.N25.Lower.B16.Plane.Short.hub_site P,←deep]
 
 theorem hub_eccentricity (h16 : C.boundary.count=16) : length (C.center (P.site 8))≤5*U-1 := by
   have hu : 0<U := Residual.Capacity.upper_pos
-  have inner : 0≤1-4*U := by norm_num [U,Residual.Capacity.upper,AngularCaps.upper]
+  have inner : 0≤1-4*U := by norm_num [U,Residual.Capacity.upper,Classification.AngularCaps.upper]
   have radius : ρ<U := C.radius_lt.trans Residual.Capacity.actual_radius_lt_upper
   have h := opposite_disk (c:=C.center (P.site 8)) inner C.cover.1 (by
     intro p hp
@@ -389,15 +393,15 @@ theorem hub_eccentricity (h16 : C.boundary.count=16) : length (C.center (P.site 
 
 theorem place_surj (t : ℝ) : Function.Surjective (place P t) := by
   intro q
-  let r:=PrincipalAngleLift.turnRotation t
-  let p:=OrthogonalPhase.reflected P.reversed (r.inverse.apply (vsmul U q))
+  let r:=DiskCovering.Geometry.Basic.PrincipalAngleLift.turnRotation t
+  let p:=DiskCovering.Geometry.Basic.OrthogonalPhase.reflected P.reversed (r.inverse.apply (vsmul U q))
   refine ⟨p,?_⟩
-  have inv (v : Point) : OrthogonalPhase.reflected P.reversed (OrthogonalPhase.reflected P.reversed v)=v := by
-    cases e : P.reversed <;> simp [OrthogonalPhase.reflected,OrthogonalPhase.reflect]
+  have inv (v : Point) : DiskCovering.Geometry.Basic.OrthogonalPhase.reflected P.reversed (DiskCovering.Geometry.Basic.OrthogonalPhase.reflected P.reversed v)=v := by
+    cases e : P.reversed <;> simp [DiskCovering.Geometry.Basic.OrthogonalPhase.reflected,DiskCovering.Geometry.Basic.OrthogonalPhase.reflect]
   have hu : U≠0 := ne_of_gt Residual.Capacity.upper_pos
-  change vsmul (1/U) (r.apply (OrthogonalPhase.reflected P.reversed
-    (OrthogonalPhase.reflected P.reversed (r.inverse.apply (vsmul U q)))))=q
-  rw [inv,Rotation.apply_inverse]
+  change vsmul (1/U) (r.apply (DiskCovering.Geometry.Basic.OrthogonalPhase.reflected P.reversed
+    (DiskCovering.Geometry.Basic.OrthogonalPhase.reflected P.reversed (r.inverse.apply (vsmul U q)))))=q
+  rw [inv,DiskCovering.Geometry.Basic.Rotation.apply_inverse]
   apply Prod.ext <;> dsimp only [vsmul] <;> field_simp [hu]
 
 /-- Every probe through radius 1/U−2 is served by one of these very nine
@@ -423,4 +427,4 @@ theorem normalized_test (h16 : C.boundary.count=16) (t : ℝ) (q : Point) (insid
 
 end RadialTest
 
-end DiskCovering.N25.B16.Plane.Faces
+end DiskCovering.N25.Lower.B16.Plane.Faces

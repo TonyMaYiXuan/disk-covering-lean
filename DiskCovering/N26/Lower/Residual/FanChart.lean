@@ -5,9 +5,11 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.FanTopology
+namespace DiskCovering.N26.Lower.Residual.FanTopology
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical
 noncomputable section
 
@@ -16,15 +18,15 @@ def darts {m : ℕ} (rev : Bool) (s : ℕ → Fin m) (t : Face) : List (Fin m ×
 
 def orientedTriangle {m : ℕ} {c : Fin m → Point} (rev : Bool) (s : ℕ → Fin m)
     (t : Face) (f : VoronoiFace c) : Prop :=
-  (darts rev s t).Perm (FiniteLabels.members (directedEdges (positiveTriangle f)))
+  (darts rev s t).Perm (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (directedEdges (positiveTriangle f)))
 
 private theorem triangle_from_edge {m : ℕ} {c : Fin m → Point} {ρ : ℝ}
-    (h : RadialNormalization.NormalizedCover c ρ) (f : VoronoiFace c) {a b z : Fin m}
+    (h : DiskCovering.Geometry.Radial.RadialNormalization.NormalizedCover c ρ) (f : VoronoiFace c) {a b z : Fin m}
     (ab : a≠b) (az : a≠z) (bz : b≠z) (hz : z∈f.val)
     (edge : (a,b) ∈ directedEdges (positiveTriangle f)) :
-    [(a,b),(b,z),(z,a)].Perm (FiniteLabels.members (directedEdges (positiveTriangle f))) := by
+    [(a,b),(b,z),(z,a)].Perm (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (directedEdges (positiveTriangle f))) := by
   let t := positiveTriangle f
-  obtain ⟨e₂,e₃⟩ := VoronoiOrientedStarPath.following_edges (positiveTriangle_valid h f) edge
+  obtain ⟨e₂,e₃⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid h f) edge
     ((positiveTriangle_vertices f).symm ▸ hz) az.symm bz.symm
   have ne₁ : (a,b)≠(b,z) := fun e => ab (congrArg Prod.fst e)
   have ne₂ : (a,b)≠(z,a) := fun e => az (congrArg Prod.fst e)
@@ -44,14 +46,14 @@ private theorem triangle_from_edge {m : ℕ} {c : Fin m → Point} {ρ : ℝ}
       _ ≤ ({(t.c,t.a)} : Finset _).card+1+1 := Nat.add_le_add_right (Finset.card_insert_le _ _) _
       _ = _ := by simp
   have eq := Finset.eq_of_subset_of_card_le sub (by omega)
-  apply (List.perm_ext_iff_of_nodup (by simp [ne₁,ne₂,ne₃]) (FiniteLabels.nodup_members _)).2
+  apply (List.perm_ext_iff_of_nodup (by simp [ne₁,ne₂,ne₃]) (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.nodup_members _)).2
   intro e
-  change _ ↔ e∈(FiniteLabels.members (directedEdges t))
+  change _ ↔ e∈(DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (directedEdges t))
   rw [←eq]
   simp [S]
 
 theorem oriented_of_edge {m : ℕ} {c : Fin m → Point} {ρ : ℝ}
-    (h : RadialNormalization.NormalizedCover c ρ) (rev : Bool) (site : ℕ → Fin m)
+    (h : DiskCovering.Geometry.Radial.RadialNormalization.NormalizedCover c ρ) (rev : Bool) (site : ℕ → Fin m)
     (t : Face) (f : VoronoiFace c) (ab : site t.a≠site t.b)
     (ac : site t.a≠site t.c) (bc : site t.b≠site t.c) (third : site t.c ∈ f.val)
     (edge : orientPair rev (site t.a,site t.b) ∈ directedEdges (positiveTriangle f)) :
@@ -113,7 +115,7 @@ private theorem ring_perm {α : Type*} (key : ℕ → Label)
     congr 1
     funext i
     change orientPair T.reverse (mapNode (key i.val),mapNode (key ((i.val+1)%14))) = _
-    rw [← FiniteDirectedCycles.finRotate_val,tag,tag]
+    rw [← DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,tag,tag]
     cases hr : T.reverse with
     | true =>
       have hx : ∀ i,D.boundary.next (arc (finRotate 14 i))=arc i := by simpa [hr] using fwd
@@ -136,25 +138,25 @@ private theorem mapped_pins : ((ring Label.pin).map (orientPair T.reverse ∘ en
   rw [show pinIndex i.val = i from Fin.ext (Nat.mod_eq_of_lt i.isLt)]
 
 private theorem mapped_owners : ((ring Label.site).map (orientPair T.reverse ∘ endpoints T.node)).Perm
-    (siteEdges D (BoundaryFaceOrientation.outerEdges D.boundary)) := by
+    (siteEdges D (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary)) := by
   let pair := fun j : Fin D.B => (D.boundary.owner j,D.boundary.owner (D.boundary.next j))
   let f := OriginalNode.ownerSite (D := D)
   have h := T.ring_perm Label.site T.node (f ∘ D.boundary.owner) T.arc (fun i => congrArg f (T.owner i)) T.cyclic
   have pinj : Function.Injective pair := fun _ _ eq => D.boundary.owner_injective (congrArg Prod.fst eq)
-  have hx : (List.ofFn pair).Perm (FiniteLabels.members (BoundaryFaceOrientation.outerEdges D.boundary)) := by
-    apply (List.perm_ext_iff_of_nodup (List.nodup_ofFn_ofInjective pinj) (FiniteLabels.nodup_members _)).2
+  have hx : (List.ofFn pair).Perm (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary)) := by
+    apply (List.perm_ext_iff_of_nodup (List.nodup_ofFn_ofInjective pinj) (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.nodup_members _)).2
     intro v
-    simp [List.mem_ofFn,BoundaryFaceOrientation.outerEdges,pair]
+    simp [List.mem_ofFn,DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges,pair]
   exact h.trans (by simpa only [List.map_ofFn,siteEdges,Function.comp_def,endpoints,pair,f] using hx.map (endpoints f))
 
 def used : Finset D.Face := Finset.univ.image T.face
 
-private theorem triangles : ((t.flatMap Face.edges).map (orientPair T.reverse ∘ endpoints T.node)).Perm
+private theorem triangles : ((t.flatMap DiskCovering.N26.Lower.Residual.FanTopology.Face.edges).map (orientPair T.reverse ∘ endpoints T.node)).Perm
     (faceEdges D T.used) := by
   let f := fun j : Fin t.length => T.face j
   let sourceEdges := fun j : Fin t.length => (t[j].edges.map (orientPair T.reverse ∘ endpoints T.node))
   let targetEdges := fun z : D.Face => siteEdges D (directedEdges (positiveTriangle z))
-  have eq₁ : (t.flatMap Face.edges).map (orientPair T.reverse ∘ endpoints T.node) =
+  have eq₁ : (t.flatMap DiskCovering.N26.Lower.Residual.FanTopology.Face.edges).map (orientPair T.reverse ∘ endpoints T.node) =
       (List.finRange t.length).flatMap sourceEdges := by
     rw [List.map_flatMap]
     calc
@@ -164,11 +166,11 @@ private theorem triangles : ((t.flatMap Face.edges).map (orientPair T.reverse �
       _ = _ := by simp only [List.ofFn_eq_map,List.flatMap_map,Function.comp_def,sourceEdges,Fin.getElem_fin]
   have each (j : Fin t.length) : (sourceEdges j).Perm (targetEdges (f j)) := by
     have hx := (T.oriented j).map (endpoints (OriginalNode.ownerSite (D := D)))
-    cases hr : T.reverse <;> simpa [sourceEdges,targetEdges,f,orientedTriangle,Face.edges,darts,orientPair,hr,
+    cases hr : T.reverse <;> simpa [sourceEdges,targetEdges,f,orientedTriangle,DiskCovering.N26.Lower.Residual.FanTopology.Face.edges,darts,orientPair,hr,
       endpoints,node,siteEdges] using hx
-  have allf : ((List.finRange t.length).map f).Perm (FiniteLabels.members T.used) := by
+  have allf : ((List.finRange t.length).map f).Perm (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members T.used) := by
     rw [← List.ofFn_eq_map]
-    apply (List.perm_ext_iff_of_nodup (List.nodup_ofFn_ofInjective T.distinct) (FiniteLabels.nodup_members _)).2
+    apply (List.perm_ext_iff_of_nodup (List.nodup_ofFn_ofInjective T.distinct) (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.nodup_members _)).2
     intro z
     simp [List.mem_ofFn,used]
   rw [eq₁]
@@ -176,14 +178,14 @@ private theorem triangles : ((t.flatMap Face.edges).map (orientPair T.reverse �
   simpa only [List.flatMap_map,faceEdges,targetEdges] using allf.flatMap_right targetEdges
 
 private theorem allowed_rods (a b : Label) (ok : allowed t a b=true) :
-    OriginalNode.Incidence D (T.node a) (T.node b) := by
+    DiskCovering.N26.Lower.Residual.OriginalNode.Incidence D (T.node a) (T.node b) := by
   cases a <;> cases b <;> try exact False.elim (Bool.noConfusion ok)
   case pin.site i j =>
     simp only [allowed] at ok
     obtain ⟨hi,jj⟩ := of_decide_eq_true ok
     let k : Fin 14 := ⟨i,hi⟩
     have hix : pinIndex i=k := Fin.ext (Nat.mod_eq_of_lt hi)
-    change OriginalNode.Incidence D (.pin (T.pin (pinIndex i))) (.ownerSite (T.site j))
+    change DiskCovering.N26.Lower.Residual.OriginalNode.Incidence D (.pin (T.pin (pinIndex i))) (.ownerSite (T.site j))
     rw [hix]
     cases hr : T.reverse with
     | false =>
@@ -191,17 +193,17 @@ private theorem allowed_rods (a b : Label) (ok : allowed t a b=true) :
       rcases jj with hj|hj
       · have owner : T.site i = D.boundary.owner (T.arc k) := T.owner k
         rw [hj,owner]
-        simpa [pin,hr] using OriginalNode.Incidence.left (D := D) (T.arc k)
-      · rw [hj,←show (finRotate 14 k).val=(i+1)%14 from FiniteDirectedCycles.finRotate_val k,T.owner,rot]
-        simpa [pin,hr] using OriginalNode.Incidence.right (D := D) (T.arc k)
+        simpa [pin,hr] using DiskCovering.N26.Lower.Residual.OriginalNode.Incidence.left (D := D) (T.arc k)
+      · rw [hj,←show (finRotate 14 k).val=(i+1)%14 from DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val k,T.owner,rot]
+        simpa [pin,hr] using DiskCovering.N26.Lower.Residual.OriginalNode.Incidence.right (D := D) (T.arc k)
     | true =>
       have rot : ∀ a,D.boundary.next (T.arc (finRotate 14 a))=T.arc a := by simpa [hr] using T.cyclic
       rcases jj with hj|hj
       · have owner : T.site i = D.boundary.owner (T.arc k) := T.owner k
         rw [hj,owner,←rot k]
-        simpa [pin,hr] using OriginalNode.Incidence.right (D := D) (T.arc (finRotate 14 k))
-      · rw [hj,←show (finRotate 14 k).val=(i+1)%14 from FiniteDirectedCycles.finRotate_val k,T.owner]
-        simpa [pin,hr] using OriginalNode.Incidence.left (D := D) (T.arc (finRotate 14 k))
+        simpa [pin,hr] using DiskCovering.N26.Lower.Residual.OriginalNode.Incidence.right (D := D) (T.arc (finRotate 14 k))
+      · rw [hj,←show (finRotate 14 k).val=(i+1)%14 from DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val k,T.owner]
+        simpa [pin,hr] using DiskCovering.N26.Lower.Residual.OriginalNode.Incidence.left (D := D) (T.arc (finRotate 14 k))
   case witness.site i j =>
     simp only [allowed] at ok
     cases hh : t[i]? with
@@ -216,7 +218,7 @@ private theorem allowed_rods (a b : Label) (ok : allowed t a b=true) :
           change (darts T.reverse T.site t[i]).Perm _ at perm
           rw [hq] at perm
           have transport {a b} (he : (a,b)∈darts T.reverse T.site q) :=
-            FiniteLabels.mem_members.mp (perm.mem_iff.mp he)
+            DiskCovering.N26.Lower.Combinatorics.FiniteLabels.mem_members.mp (perm.mem_iff.mp he)
           cases hr : T.reverse <;> simp only [List.mem_cons,List.not_mem_nil,or_false] at hk <;>
             rcases hk with rfl|rfl|rfl
           · exact ⟨T.site q.b,transport (by simp [darts,orientPair,hr])⟩
@@ -230,7 +232,7 @@ private theorem allowed_rods (a b : Label) (ok : allowed t a b=true) :
       have hj : j ∈ [q.a,q.b,q.c] := by
         simpa only [List.mem_cons,List.not_mem_nil,or_false] using (of_decide_eq_true ok)
       simpa only [node,hi,↓reduceDIte] using
-        (OriginalNode.Incidence.corner (D := D) (T.face ⟨i,hi⟩) (T.site j) (incl j hj))
+        (DiskCovering.N26.Lower.Residual.OriginalNode.Incidence.corner (D := D) (T.face ⟨i,hi⟩) (T.site j) (incl j hj))
 
 def realization : Realization D t where
   reverse := T.reverse
@@ -245,4 +247,4 @@ def realization : Realization D t where
 
 end Chart
 end
-end DiskCovering.N26.Residual.FanTopology
+end DiskCovering.N26.Lower.Residual.FanTopology

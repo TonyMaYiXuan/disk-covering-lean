@@ -1,20 +1,22 @@
 module
 
 public import DiskCovering.N13.Lower.Classification.Stellar
-public import DiskCovering.N13.Lower.Orbits.RootFace
+public import DiskCovering.N13.Lower.Combinatorics.RootFace
 public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink
 public import DiskCovering.Geometry.UnitDiskVoronoi.ActualLinks
 
 @[expose] public section
 
-namespace DiskCovering.N13.Reduction
+namespace DiskCovering.N13.Lower.Classification.Reduction
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi
 open scoped Classical
 
 def WitnessFace.vertices {m : ℕ} (f : WitnessFace m) : Finset (Fin m) := {f.a,f.b,f.c}
 
-def faceSets {m b : ℕ} {r : ℝ} (M : RodMesh m b r) : Orbit.RootFace.Complex (Fin m) :=
+def faceSets {m b : ℕ} {r : ℝ} (M : RodMesh m b r) : DiskCovering.N13.Lower.Combinatorics.Orbit.RootFace.Complex (Fin m) :=
   (M.faces.map WitnessFace.vertices).toFinset
 
 def WitnessFace.distinct {m : ℕ} (f : WitnessFace m) : Prop :=
@@ -52,10 +54,10 @@ theorem actual_faceSets {R : ℝ} (D : RadialStrictVoronoiCover 13 R) :
 
 theorem actual_regular_edge {R : ℝ} (D : RadialStrictVoronoiCover 13 R)
     {e : Finset (Fin D.m)} (he : e ∈ voronoiEdges D.center) :
-    (Orbit.RootFace.cofaces (faceSets (actualMesh D)) e).card =
-      if e ∈ D.boundary.boundaryEdges then 1 else 2 := by
+    (DiskCovering.N13.Lower.Combinatorics.Orbit.RootFace.cofaces (faceSets (actualMesh D)) e).card =
+      if e ∈ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary) then 1 else 2 := by
   rw [actual_faceSets]
-  exact D.boundary.face_incidence D.normalizedCover D.rho_half e he
+  exact (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.face_incidence D.boundary) D.normalizedCover D.rho_half e he
 
 theorem actual_euler {R : ℝ} (D : RadialStrictVoronoiCover 13 R) :
     D.m + (faceSets (actualMesh D)).card = (voronoiEdges D.center).card + 1 := by
@@ -115,22 +117,22 @@ theorem actual_link_connected {R : ℝ} (D : RadialStrictVoronoiCover 13 R)
 an interior site and linearly between the two original rim neighbors at an owner. -/
 theorem actual_interior_link {R : ℝ} (D : RadialStrictVoronoiCover 13 R)
     (v : Fin D.m) (hv : v ∉ D.boundaryOwners) :
-    ∃ xs : List (VoronoiInteriorLink.Neighbor D.center v), xs.Nodup ∧ 3 ≤ xs.length ∧
-      (∀ x, x ∈ xs) ∧ (∀ x y, (VoronoiInteriorLink.activeLink D.center v).Adj x y ↔
-        s(x,y) ∈ (FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2))) := by
+    ∃ xs : List (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor D.center v), xs.Nodup ∧ 3 ≤ xs.length ∧
+      (∀ x, x ∈ xs) ∧ (∀ x y, (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink D.center v).Adj x y ↔
+        s(x,y) ∈ (Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map (fun ab => s(ab.1,ab.2))) := by
   obtain ⟨xs, hn, hl, hall, hedge, _⟩ :=
-    VoronoiInteriorLink.exists_ordered_internal_link D.normalizedCover hv
+    Geometry.UnitDiskVoronoi.VoronoiInteriorLink.exists_ordered_internal_link D.normalizedCover hv
   exact ⟨xs,hn,hl,hall,hedge⟩
 
 theorem actual_boundary_link {R : ℝ} (D : RadialStrictVoronoiCover 13 R) (k : Fin D.B) :
-    ∃ xs : List (VoronoiInteriorLink.Neighbor D.center (D.boundary.owner k)),
+    ∃ xs : List (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor D.center (D.boundary.owner k)),
       xs.Nodup ∧ 2 ≤ xs.length ∧
-      xs.head? = some (VoronoiBoundaryLink.nextNeighbor D.boundary D.normalizedCover D.rho_half k) ∧
-      xs.getLast? = some (VoronoiBoundaryLink.prevNeighbor D.boundary D.normalizedCover D.rho_half k) ∧
-      (∀ x, x ∈ xs) ∧ (∀ x y, (VoronoiInteriorLink.activeLink D.center (D.boundary.owner k)).Adj x y ↔
+      xs.head? = some (Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.nextNeighbor D.boundary D.normalizedCover D.rho_half k) ∧
+      xs.getLast? = some (Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prevNeighbor D.boundary D.normalizedCover D.rho_half k) ∧
+      (∀ x, x ∈ xs) ∧ (∀ x y, (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink D.center (D.boundary.owner k)).Adj x y ↔
         s(x,y) ∈ (xs.zip xs.tail).map (fun ab => s(ab.1,ab.2))) := by
   obtain ⟨xs,hn,hl,hh,ht,ha,he,_⟩ :=
-    VoronoiBoundaryLink.exists_ordered_boundary_link D.boundary D.normalizedCover D.rho_half k
+    Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.exists_ordered_boundary_link D.boundary D.normalizedCover D.rho_half k
   exact ⟨xs,hn,hl,hh,ht,ha,he⟩
 
 theorem actual_distinct {R : ℝ} (D : RadialStrictVoronoiCover 13 R)
@@ -534,13 +536,13 @@ def rimPair {m b : ℕ} {r : ℝ} (M : RodMesh m b r) (x y : Fin m) : Prop :=
     (M.boundary k = y ∧ M.boundary (M.next k) = x)
 
 private theorem rim_actual {R : ℝ} (D : RadialStrictVoronoiCover 13 R) (x y : Fin D.m) :
-    ({x,y} : Finset (Fin D.m)) ∈ D.boundary.boundaryEdges ↔ rimPair (actualMesh D) x y := by
+    ({x,y} : Finset (Fin D.m)) ∈ (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary) ↔ rimPair (actualMesh D) x y := by
   constructor
   · intro he
     obtain ⟨k,_,hk⟩ := Finset.mem_image.mp he
     have heq : s(D.boundary.owner k,D.boundary.owner (D.boundary.next k)) = s(x,y) := by
       apply sym2SiteSet_injective
-      simpa only [Sym2.toFinset_mk_eq, RadialBoundaryCycle.BoundaryCycle.boundaryEdge] using hk
+      simpa only [Sym2.toFinset_mk_eq, Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge] using hk
     exact ⟨k,Sym2.eq_iff.mp heq⟩
   · rintro ⟨k,hk⟩
     refine Finset.mem_image.mpr ⟨k,Finset.mem_univ _,?_⟩
@@ -575,7 +577,7 @@ theorem actual_regular {R : ℝ} (D : RadialStrictVoronoiCover 13 R) : RegularEd
   rw [Equiv.sum_comp (Fintype.equivFin D.Face).symm t]
   rw [Finset.card_filter] at hc
   have hne : x ≠ y := hadj.1
-  simp only [model, VoronoiFace.linkTriangle_edge, rim_actual] at hc
+  simp only [model, Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_edge, rim_actual] at hc
   rw [← hc]
   apply Finset.sum_congr rfl
   intro f _
@@ -773,4 +775,4 @@ theorem history_rim_count {R : ℝ} {D : RadialStrictVoronoiCover 13 R} {m : ℕ
   rw [history_regular h _ _ (history_rim_adj h k),ite_eq_left]
   exact ⟨k,Or.inl ⟨rfl,rfl⟩⟩
 
-end DiskCovering.N13.Reduction
+end DiskCovering.N13.Lower.Classification.Reduction

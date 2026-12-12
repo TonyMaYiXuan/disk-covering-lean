@@ -10,9 +10,9 @@ meta import DiskCovering.N25.Lower.Classification.GeneralCentralCoreCodeTranspor
 /-! Recover the two shared DDS caps from a chordless original eight-shell
 patch. Local incidence is measured on the very same ten vertices. -/
 
-namespace DiskCovering.N25.B15.DoubleFan.Central
+namespace DiskCovering.N25.Lower.B15.DoubleFan.Central
 
-open Classification Classification.GeneralCentralCore UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification Classification.GeneralCentralCore DiskCovering.Geometry.UnitDiskVoronoi
 
 abbrev V := Fin 10
 abbrev S := Fin 8
@@ -379,35 +379,35 @@ theorem two_runs (P : Patch) : ∃ k : S, ∃ l : Fin 5, ∀ i : S,
 end Patch
 
 theorem parameters {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15)
-    (hd : (CentralBarrier.deepSites C.center).card=2) : GeneralCentralCoreActual.Parameters C 8 2 :=
+    (hd : (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=2) : Classification.GeneralCentralCoreActual.Parameters C 8 2 :=
   ⟨(C.b15_two_deep_full hB hd).2.2,hd⟩
 
-variable {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15) (hd : (CentralBarrier.deepSites C.center).card=2)
+variable {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15) (hd : (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=2)
 
 abbrev original (a b : V) : Prop :=
-  GeneralCentralCoreActual.graph C C.centralBoundary (parameters C hB hd) a b
+  Classification.GeneralCentralCoreActual.graph C C.centralBoundary (parameters C hB hd) a b
 
 def Chord : Prop := ∃ i j : S, original C hB hd (shell i) (shell j) ∧ ¬near i j
 
 def chordless (hn : ¬Chord C hB hd) : Patch where
   graph := original C hB hd
-  symm := GeneralCentralCoreActual.graph_symm C C.centralBoundary (parameters C hB hd)
-  loopless := GeneralCentralCoreActual.graph_loop C C.centralBoundary (parameters C hB hd)
+  symm := Classification.GeneralCentralCoreActual.graph_symm C C.centralBoundary (parameters C hB hd)
+  loopless := Classification.GeneralCentralCoreActual.graph_loop C C.centralBoundary (parameters C hB hd)
   shellEdges := by
     intro i j
     refine ⟨fun h => ?_,?_⟩
     · by_contra x
       exact hn ⟨i,j,h,x⟩
-    · exact GeneralCentralCoreActual.graph_rim C C.centralBoundary (parameters C hB hd) _ _
-  incidence := GeneralCentralCoreActual.graph_face_incidence C C.centralBoundary (parameters C hB hd)
-  degree := GeneralCentralCoreActual.graph_deep_degree C C.centralBoundary (parameters C hB hd)
+    · exact Classification.GeneralCentralCoreActual.graph_rim C C.centralBoundary (parameters C hB hd) _ _
+  incidence := Classification.GeneralCentralCoreActual.graph_face_incidence C C.centralBoundary (parameters C hB hd)
+  degree := Classification.GeneralCentralCoreActual.graph_deep_degree C C.centralBoundary (parameters C hB hd)
 
 theorem true_caps (hn : ¬Chord C hB hd) :
     original C hB hd 8 9 ∧ (chordless C hB hd hn).caps.card = 2 :=
   ⟨(chordless C hB hd hn).joint,(chordless C hB hd hn).caps_card⟩
 
 abbrev site : V ↪ Fin C.m :=
-  GeneralCentralCoreActual.label C C.centralBoundary (parameters C hB hd)
+  Classification.GeneralCentralCoreActual.label C C.centralBoundary (parameters C hB hd)
 
 def faceEnds (a b z : V) : Prop := ∃ f : VoronoiFace C.center,
   f.val = {site C hB hd a, site C hB hd b, site C hB hd z}
@@ -423,7 +423,7 @@ private theorem normalized_cuts : ∀ (j : S) (l : Fin 5),
 
 theorem physical_fan (hn : ¬Chord C hB hd) :
     ∃ (k : S) (l : Fin 5) (first : Bool), FaceRows C hB hd k l first ∧
-      (GeneralCentralCoreActual.actualFaces C C.centralBoundary (parameters C hB hd)).card=10 := by
+      (Classification.GeneralCentralCoreActual.actualFaces C C.centralBoundary (parameters C hB hd)).card=10 := by
   let P := chordless C hB hd hn
   obtain ⟨k,l,hr⟩ := P.two_runs
   let v := P.color k
@@ -439,7 +439,7 @@ theorem physical_fan (hn : ¬Chord C hB hd) :
       simp [h]
   have face (a b z : V) (hab : P.graph a b) (hbz : P.graph b z) (hza : P.graph z a) :
       faceEnds C hB hd a b z :=
-    VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face C.normalizedCover C.private_points
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face C.normalizedCover C.private_points
       hab hbz hza
   refine ⟨k,l,v,⟨?_,?_⟩,?_⟩
   · intro j
@@ -458,8 +458,8 @@ theorem physical_fan (hn : ¬Chord C hB hd) :
       simp at hp
     have hs := (P.shared_iff _).mpr hdif
     exact face _ _ _ hs.1 P.joint (P.symm _ _ hs.2)
-  · have hc := GeneralCentralCoreActual.actual_faces_count C C.centralBoundary (parameters C hB hd)
+  · have hc := Classification.GeneralCentralCoreActual.actual_faces_count C C.centralBoundary (parameters C hB hd)
     omega
 
 end
-end DiskCovering.N25.B15.DoubleFan.Central
+end DiskCovering.N25.Lower.B15.DoubleFan.Central

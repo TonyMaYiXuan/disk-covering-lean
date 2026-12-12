@@ -7,9 +7,12 @@ meta import DiskCovering.N26.Lower.Classification.CompetitorAngles
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open Classification Classification.Uniform Candidate Candidate.Response AreaPrice CompactData UnitDiskVoronoi
+open DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.N26.Lower.Candidate Candidate.Response DiskCovering.N26.Lower.Exact.Kernels.AreaPrice Exact.Certificate.CompactStream DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 structure Road where
@@ -83,8 +86,8 @@ def pathCheck (data : Payload) (core : Nat) (caps : List Nat) : Bool :=
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem sine_physical :
-    RationalTrig.checkSinTurn (76/2000) AreaPrice.u 1=true ∧
-    RationalTrig.checkSinTurn (389/2000) (4*AreaPrice.u) 1=true := by native_decide
+    DiskCovering.Exact.Interval.RationalTrig.checkSinTurn (76/2000) DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u 1=true ∧
+    DiskCovering.Exact.Interval.RationalTrig.checkSinTurn (389/2000) (4*DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u) 1=true := by native_decide
 
 noncomputable section
 open scoped Classical
@@ -93,18 +96,18 @@ variable {fs : List (Finset Center)} (T : RealizationOf D fs)
 
 theorem ordered (cap : R≤workingUpper) :
     ∃ θ, PhysicalGaps θ ∧ ∀ i, q T i=unitAt (θ i) := by
-  let d : Anchor → ℝ := fun i => D.arc (T.arc (finRotate 16 i))
-  have hs : ∑ i,d i=1 := (Equiv.sum_comp (finRotate 16) (fun i => D.arc (T.arc i))).trans
-    ((T.arc.sum_comp D.arc).trans D.arc_sum)
-  apply CandidateMap.lift_gaps (q T) d (D.boundary.turns (T.arc 0).succ) rfl _ _ hs
+  let d : Anchor → ℝ := fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (T.arc (finRotate 16 i))
+  have hs : ∑ i,d i=1 := (Equiv.sum_comp (finRotate 16) (fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (T.arc i))).trans
+    ((T.arc.sum_comp (Energy.Analytic.RadialStrictVoronoiCover.arc D)).trans (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D))
+  apply Classification.CandidateMap.lift_gaps (q T) d (D.boundary.turns (T.arc 0).succ) rfl _ _ hs
   · intro i
     change D.boundary.switch (T.arc (finRotate 16 i)) =
-      rotatePoint (D.arc (T.arc (finRotate 16 i))) (D.boundary.switch (T.arc i))
+      rotatePoint ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (T.arc (finRotate 16 i))) (D.boundary.switch (T.arc i))
     rw [D.boundary.switch_eq_next_start (T.arc i),←T.forward i,rotatePoint_boundaryPoint]
-    unfold UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch RadialStrictVoronoiCover.arc
+    unfold DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch Energy.Analytic.RadialStrictVoronoiCover.arc
     congr 1
     ring
-  · exact fun i => ⟨(D.arc_pos _).le,CandidateMap.physical_step_bound D cap _⟩
+  · exact fun i => ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le,Classification.CandidateMap.physical_step_bound D cap _⟩
 
 theorem road_length (p : Packet) (hf : present p fs=true) (cap : R≤workingUpper)
     (a b : Vertex) (walk : List (Bool × Paid)) (ok : follow p a b walk=true) :
@@ -125,12 +128,12 @@ theorem road_length (p : Packet) (hf : present p fs=true) (cap : R≤workingUppe
         cases r <;> simp [endpoints] at hd <;> cases hd <;> rfl
       have vc := charge_valid T p r h.2.1 hf cap
       rw [original] at vc
-      have upper : (AreaPrice.u:ℝ)=workingUpper := by norm_num [AreaPrice.u,workingUpper]
+      have upper : (DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u:ℝ)=workingUpper := by norm_num [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u,workingUpper]
       have bound : sqDist (placement T p e.1) (placement T p e.2)≤workingUpper^2 := by
-        simpa [AreaPrice.Source.row,Exact.HermitianSchur.eval,Exact.HermitianSchur.Atom.eval,upper] using vc
+        simpa [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.Source.row,Energy.Schur.Exact.HermitianSchur.eval,Energy.Schur.Exact.HermitianSchur.Atom.eval,upper] using vc
       have first : length (vsub (placement T p a) (placement T p f.2))≤workingUpper := by
         rw [h.1]
-        have le := TwoLayerBoundaryCount.length_le_radius_of_sqDist_le workingUpper_pos.le bound
+        have le := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le workingUpper_pos.le bound
         cases s <;> first | exact le | simpa [f,length_vsub_swap (placement T p e.2) (placement T p e.1)] using le
       have rest := ih f.2 h.2.2
       have tri := length_vsub_triangle (placement T p a) (placement T p f.2) (placement T p b)
@@ -138,16 +141,16 @@ theorem road_length (p : Packet) (hf : present p fs=true) (cap : R≤workingUppe
       linarith
 
 private theorem cap_data (k : Nat) (hk : k=2 ∨ k=8) :
-    0≤(limit k:ℝ) ∧ (limit k:ℝ)≤1/2 ∧ 8*(Response.cap:ℝ)<1-(limit k:ℝ) ∧
+    0≤(limit k:ℝ) ∧ (limit k:ℝ)≤1/2 ∧ 8*(Candidate.Response.cap:ℝ)<1-(limit k:ℝ) ∧
     (k:ℝ)*workingUpper ≤ 2*Real.sin (Real.pi*(limit k:ℝ)) := by
-  have h₂ := (RationalTrig.sinTurnBounds_sound _ _ _ sine_physical.1).1
-  have h₈ := (RationalTrig.sinTurnBounds_sound _ _ _ sine_physical.2).1
-  norm_num [AreaPrice.u] at h₂ h₈
+  have h₂ := (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sine_physical.1).1
+  have h₈ := (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sine_physical.2).1
+  norm_num [DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.u] at h₂ h₈
   rcases hk with rfl|rfl
-  · norm_num [limit,Response.cap,workingUpper]
+  · norm_num [limit,Candidate.Response.cap,workingUpper]
     rw [show 2*Real.pi*(19/500:ℝ)=Real.pi*(19/250:ℝ) from by ring] at h₂
     linarith only [h₂]
-  · norm_num [limit,Response.cap,workingUpper]
+  · norm_num [limit,Candidate.Response.cap,workingUpper]
     rw [show 2*Real.pi*(389/2000:ℝ)=Real.pi*(389/1000:ℝ) from by ring] at h₈
     linarith only [h₈]
 
@@ -189,12 +192,12 @@ private theorem step_bound (p : Packet) (hf : present p fs=true) (cap : R≤work
     have low := ht.1
     simp only [arc,Rat.cast_max,Rat.cast_zero] at low
     exact (le_max_left _ _).trans low
-  have bound : t≤8*(Response.cap:ℝ) := by
+  have bound : t≤8*(Candidate.Response.cap:ℝ) := by
     have h := ht.2
     dsimp only [arc] at h
     push_cast at h
     exact h.trans ((min_le_right _ _).trans (mul_le_mul_of_nonneg_right
-      (by exact_mod_cast span) (by norm_num [Response.cap])))
+      (by exact_mod_cast span) (by norm_num [Candidate.Response.cap])))
   obtain ⟨ha,hb,hsmall,hsine⟩ := cap_data r.links.length kind
   have shape := chord_arc (θ r.start) (θ r.stop) hc
   have sq := length_sq (vsub (unitAt (θ r.start)) (unitAt (θ r.stop)))
@@ -310,4 +313,4 @@ theorem Group.excludesOnly (g : Group) {R : ℝ} {D : RadialStrictVoronoiCover 2
           (p.roads.map Road.cost).sum<0 := by simpa [pathCheck,h,Bool.and_eq_true] using ok
       exact short_excludes T p hf cap verified.2.1 verified.2.2.1 verified.2.2.2
 
-end DiskCovering.N26.Residual.B16Uniform
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform

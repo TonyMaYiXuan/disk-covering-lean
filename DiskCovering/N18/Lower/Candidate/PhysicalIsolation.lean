@@ -17,10 +17,12 @@ Only the eleven moving boundary anchors are restricted to the small ball;
 the eighteen centers and sixteen active face witnesses remain arbitrary.
 -/
 
-namespace DiskCovering.N18.Candidate.PhysicalIsolation
+namespace DiskCovering.N18.Lower.Candidate.PhysicalIsolation
+open Root (radius radius_pos)
+open Geometry.Basic (dot length_nonneg length_sq sqNorm vsub)
 
 open scoped BigOperators Matrix
-open IsolationMatrix
+open DiskCovering.N18.Lower.Candidate.IsolationMatrix
 
 noncomputable section
 
@@ -89,11 +91,11 @@ def anchorIndex (i : Fin 11) : Constraint := ⟨72+i.val,by omega⟩
   simp [Root.constraint,anchorIndex,h]
 
 @[simp] theorem weight_rod (e : Fin 72) :
-    IsolationMatrix.weight (rodIndex e) = Root.weight e := rfl
+    DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight (rodIndex e) = Root.weight e := rfl
 
 @[simp] theorem weight_anchor (i : Fin 11) :
-    IsolationMatrix.weight (anchorIndex i) = Root.multiplier i := by
-  unfold IsolationMatrix.weight multiplierIndex anchorIndex Root.multiplier
+    DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight (anchorIndex i) = Root.multiplier i := by
+  unfold DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight multiplierIndex anchorIndex Root.multiplier
   apply congrArg Root.vector
   apply Fin.ext
   change 91+(72+i.val)=163+i.val
@@ -104,7 +106,7 @@ private def movingAnchor (i : Fin 11) : Fin 46 := ⟨i.val + 1, by omega⟩
 private theorem quadraticPart_rod (z : Fin 46 → Point) (hbase : z 0 = (1,0))
     (e : Fin 72) :
     (Root.constraint (rodIndex e)).quadraticPart (fullMove z) =
-      AnchorIsolation.rodVariation Root.rod (Root.node Root.vector) z e := by
+      Energy.Graph.AnchorIsolation.rodVariation Root.rod (Root.node Root.vector) z e := by
   rw [constraint_rod, Root.rod_quadraticPart, physical_displacement z hbase,
     physical_displacement z hbase]
   rfl
@@ -112,14 +114,14 @@ private theorem quadraticPart_rod (z : Fin 46 → Point) (hbase : z 0 = (1,0))
 private theorem quadraticPart_anchor (z : Fin 46 → Point) (hbase : z 0 = (1,0))
     (i : Fin 11) :
     (Root.constraint (anchorIndex i)).quadraticPart (fullMove z) =
-      AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i := by
+      Energy.Graph.AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i := by
   rw [constraint_anchor, Root.anchor_quadraticPart, physical_displacement z hbase]
   rfl
 
 private theorem directional_rod (z : Fin 46 → Point) (hbase : z 0 = (1,0))
     (e : Fin 72) :
     (Root.constraint (rodIndex e)).directional Root.vector (fullMove z) =
-      AnchorIsolation.rodLinear Root.rod (Root.node Root.vector) z e := by
+      Energy.Graph.AnchorIsolation.rodLinear Root.rod (Root.node Root.vector) z e := by
   rw [constraint_rod, Root.rod_directional, physical_displacement z hbase,
     physical_displacement z hbase, fullMove_zero_late z Root.radiusIndex (by decide),
     sub_zero]
@@ -135,16 +137,16 @@ private theorem directional_anchor (z : Fin 46 → Point) (hbase : z 0 = (1,0))
 
 private theorem physical_work (z : Fin 46 → Point) (hbase : z 0 = (1,0)) :
     (∑ e : Fin 72, Root.weight e *
-      AnchorIsolation.rodLinear Root.rod (Root.node Root.vector) z e) +
+      Energy.Graph.AnchorIsolation.rodLinear Root.rod (Root.node Root.vector) z e) +
     (∑ i : Fin 11, Root.multiplier i * (2 * dot (Root.node Root.vector (movingAnchor i))
       (vsub (z (movingAnchor i)) (Root.node Root.vector (movingAnchor i))))) = 0 := by
   have h := Root.weighted_directional_zero (fullMove z) (fullMove_zero_late z)
-  change (∑ k : Constraint, IsolationMatrix.weight k *
+  change (∑ k : Constraint, DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight k *
     (Root.constraint k).directional Root.vector (fullMove z)) = 0 at h
   rw [Fin.sum_univ_add (a := 72) (b := 11)] at h
-  change (∑ e : Fin 72, IsolationMatrix.weight (rodIndex e) *
+  change (∑ e : Fin 72, DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight (rodIndex e) *
       (Root.constraint (rodIndex e)).directional Root.vector (fullMove z)) +
-    (∑ i : Fin 11, IsolationMatrix.weight (anchorIndex i) *
+    (∑ i : Fin 11, DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight (anchorIndex i) *
       (Root.constraint (anchorIndex i)).directional Root.vector (fullMove z)) = 0 at h
   simpa only [weight_rod, weight_anchor, directional_rod z hbase,
     directional_anchor z hbase] using h
@@ -212,9 +214,9 @@ private theorem quadratic_list_action
       rw [single_quadratic_term,ih]
 
 theorem coefficient_quadraticPart (k : Constraint) (d : Coordinate → ℝ) :
-    DiagonalPositive.qform (fun i j => (quadraticCoefficient k i j : ℝ)) d =
+    DiskCovering.N18.Lower.Candidate.DiagonalPositive.qform (fun i j => (quadraticCoefficient k i j : ℝ)) d =
       (Root.constraint k).quadraticPart (lift d) := by
-  unfold DiagonalPositive.qform quadraticCoefficient Root.Polynomial.quadraticPart
+  unfold DiskCovering.N18.Lower.Candidate.DiagonalPositive.qform quadraticCoefficient Root.Polynomial.quadraticPart
   simp only [Rat.cast_list_sum,List.map_map,Function.comp_def,apply_ite,Rat.cast_zero]
   exact quadratic_list_action _ d
 
@@ -230,24 +232,24 @@ theorem matrix_action_directional (z : Fin 46 → Point) (k : Constraint) :
   rfl
 
 private theorem matrix_quadratic_physical (z : Fin 46 → Point) (hbase : z 0 = (1,0)) :
-    (∑ k : Constraint, IsolationMatrix.weight k *
-      DiagonalPositive.qform (fun i j => (quadraticCoefficient k i j : ℝ)) (move z)) =
+    (∑ k : Constraint, DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight k *
+      DiskCovering.N18.Lower.Candidate.DiagonalPositive.qform (fun i j => (quadraticCoefficient k i j : ℝ)) (move z)) =
       (∑ e : Fin 72, Root.weight e *
-        AnchorIsolation.rodVariation Root.rod (Root.node Root.vector) z e) +
+        Energy.Graph.AnchorIsolation.rodVariation Root.rod (Root.node Root.vector) z e) +
         ∑ i : Fin 11, Root.multiplier i *
-          AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i := by
+          Energy.Graph.AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i := by
   simp_rw [coefficient_quadraticPart,← fullMove_eq_lift]
   rw [Fin.sum_univ_add (a := 72) (b := 11)]
-  change (∑ e : Fin 72, IsolationMatrix.weight (rodIndex e) *
+  change (∑ e : Fin 72, DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight (rodIndex e) *
       (Root.constraint (rodIndex e)).quadraticPart (fullMove z)) +
-    (∑ i : Fin 11, IsolationMatrix.weight (anchorIndex i) *
+    (∑ i : Fin 11, DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight (anchorIndex i) *
       (Root.constraint (anchorIndex i)).quadraticPart (fullMove z)) = _
   simp only [weight_rod, weight_anchor, quadraticPart_rod z hbase, quadraticPart_anchor z hbase]
 
 private theorem matrix_jacobian_physical (z : Fin 46 → Point) (hbase : z 0 = (1,0)) :
     (∑ k : Constraint, gramWeight k * (∑ i : Coordinate, A k i * move z i)^2) =
       (∑ e : Fin 72, (Root.weight e *
-        AnchorIsolation.rodLinear Root.rod (Root.node Root.vector) z e)^2) +
+        Energy.Graph.AnchorIsolation.rodLinear Root.rod (Root.node Root.vector) z e)^2) +
         (7/625 : ℝ)^2 * ∑ i : Fin 11, (2 * dot (Root.node Root.vector (movingAnchor i))
           (vsub (z (movingAnchor i)) (Root.node Root.vector (movingAnchor i))))^2 := by
   simp_rw [matrix_action_directional]
@@ -257,7 +259,7 @@ private theorem matrix_jacobian_physical (z : Fin 46 → Point) (hbase : z 0 = (
     (∑ i : Fin 11, gramWeight (anchorIndex i) *
       ((Root.constraint (anchorIndex i)).directional Root.vector (fullMove z))^2) = _
   have hr (e : Fin 72) : gramWeight (rodIndex e) = (Root.weight e)^2 := by
-    simp [gramWeight,rodIndex,e.isLt,IsolationMatrix.weight,multiplierIndex,Root.weight]
+    simp [gramWeight,rodIndex,e.isLt,DiskCovering.N18.Lower.Candidate.IsolationMatrix.weight,multiplierIndex,Root.weight]
   have ha (i : Fin 11) : gramWeight (anchorIndex i) = (7/625 : ℝ)^2 := by
     simp [gramWeight,anchorIndex,show ¬72+i.val<72 by omega]
   simp_rw [hr, ha, directional_rod z hbase, directional_anchor z hbase]
@@ -270,15 +272,15 @@ private theorem matrix_jacobian_physical (z : Fin 46 → Point) (hbase : z 0 = (
 
 private theorem anchorVariation_coordinates (z : Fin 46 → Point) (hbase : z 0 = (1,0))
     (i : Fin 11) :
-    AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i =
+    Energy.Graph.AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i =
       (move z ⟨2*i.val,by omega⟩)^2 + (move z ⟨2*i.val+1,by omega⟩)^2 := by
-  unfold AnchorIsolation.anchorVariation
+  unfold Energy.Graph.AnchorIsolation.anchorVariation
   rw [← physical_displacement z hbase]
   simp [movingAnchor, Root.displacementNode, sqNorm, move, geometricIndex]
 
 private theorem matrix_anchor_physical (z : Fin 46 → Point) (hbase : z 0 = (1,0)) :
     (∑ i : Fin 22, (move z ⟨i.val,by omega⟩)^2) =
-      ∑ i : Fin 11, AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i := by
+      ∑ i : Fin 11, Energy.Graph.AnchorIsolation.anchorVariation movingAnchor (Root.node Root.vector) z i := by
   simp_rw [anchorVariation_coordinates z hbase]
   simp only [Fin.sum_univ_succ, Fin.val_succ, Fin.val_zero]
   norm_num
@@ -286,8 +288,8 @@ private theorem matrix_anchor_physical (z : Fin 46 → Point) (hbase : z 0 = (1,
 
 /-- The checked matrix represents the common augmented form on physical nodes. -/
 private theorem H_eq_augmented (z : Fin 46 → Point) (hbase : z 0 = (1,0)) :
-    DiagonalPositive.qform H (move z) =
-      AnchorIsolation.augmented Root.rod movingAnchor (Root.node Root.vector) z
+    DiskCovering.N18.Lower.Candidate.DiagonalPositive.qform H (move z) =
+      Energy.Graph.AnchorIsolation.augmented Root.rod movingAnchor (Root.node Root.vector) z
         Root.weight Root.multiplier 400 (7/625) (69/50000) := by
   rw [qform_H, matrix_quadratic_physical z hbase,
     matrix_jacobian_physical z hbase, matrix_anchor_physical z hbase]
@@ -313,19 +315,19 @@ theorem physical_uniqueness (z : Fin 46 → Point) (hbase : z 0 = (1,0))
     (hrods : ∀ e : Fin 72, sqDist (z (Root.rod e).1) (z (Root.rod e).2) ≤ radius^2)
     (hnear : (∑ i : Fin 11, sqDist (z ⟨i.val+1,by omega⟩) (referenceAnchor i)) ≤
       (7/60 : ℝ)^2) : ∀ n, z n = Root.node Root.vector n := by
-  have hz := AnchorIsolation.realization_eq_of_augmented_positive
+  have hz := Energy.Graph.AnchorIsolation.realization_eq_of_augmented_positive
     Root.rod movingAnchor (Root.node Root.vector) z Root.weight Root.multiplier
     (radius^2) 400 (7/625) (69/50000) ((7/60)^2)
     (fun e => (Root.weight_pos e).le) (fun i => (Root.multiplier_bounds i).1.le)
     (by norm_num) (by norm_num) Root.rod_sqDist hrods
     (fun i => Root.anchor_sqNorm i.succ) (fun i => hunit i.succ)
     (physical_work z hbase) (by
-      simpa only [AnchorIsolation.anchorVariation, sqDist, sqNorm, vsub, movingAnchor,
+      simpa only [Energy.Graph.AnchorIsolation.anchorVariation, sqDist, sqNorm, vsub, movingAnchor,
         referenceAnchor_eq, Root.anchor, Fin.val_succ] using hnear)
     (by norm_num) (by
       intro hne
       rw [← H_eq_augmented z hbase]
-      apply IsolationMatrix.positive
+      apply DiskCovering.N18.Lower.Candidate.IsolationMatrix.positive
       intro hmove
       exact hne (funext (nodes_eq_root_of_move_zero z hbase hmove)))
   exact congrFun hz
@@ -353,11 +355,11 @@ theorem localLowerBound : LocalLowerBound := by
   nlinarith [radius_pos]
 
 end
-end DiskCovering.N18.Candidate.PhysicalIsolation
+end DiskCovering.N18.Lower.Candidate.PhysicalIsolation
 
-namespace DiskCovering.N18.Candidate
+namespace DiskCovering.N18.Lower.Candidate
 
 /-- Public, premise-free local lower bound for the actual 46-node candidate. -/
 theorem localLowerBound : LocalLowerBound := PhysicalIsolation.localLowerBound
 
-end DiskCovering.N18.Candidate
+end DiskCovering.N18.Lower.Candidate

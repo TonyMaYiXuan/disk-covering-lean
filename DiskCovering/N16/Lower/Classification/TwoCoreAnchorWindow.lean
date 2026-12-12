@@ -6,11 +6,12 @@ public import DiskCovering.N16.Lower.Classification.BoundaryRodCap
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
 
 open DiskCovering.N16.Root
 
-open Classification.Model InnerProductGeometry
+open DiskCovering.N16.Lower.Classification.Model InnerProductGeometry
 
 noncomputable section
 
@@ -27,8 +28,8 @@ theorem twoCore_sharp_anchor_window (ρ : ℝ) (s : TwoCoreInput ρ)
   have hp0 : p ≠ 0 := pointComplex_ne_zero hv
   have hq0 : q ≠ 0 := norm_ne_zero_iff.mp (by rw [hq]; norm_num)
   have hρ := twoCore_radius_le_sharp ρ s
-  have hρ' : ρ < (Classification.Input.forceUpper : ℝ) := by
-    simpa [Classification.Input.forceUpper] using s.radius_lt.trans exactRoot.radius_lt_force_upper
+  have hρ' : ρ < (Input.forceUpper : ℝ) := by
+    simpa [Input.forceUpper] using s.radius_lt.trans exactRoot.radius_lt_force_upper
   have hs : 3*ρ < Real.sin δ := by
     have hm := sixRod_sine_margin
     dsimp [δ]
@@ -44,4 +45,4 @@ theorem twoCore_sharp_anchor_window (ρ : ℝ) (s : TwoCoreInput ρ)
   exact hang
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -6,12 +6,12 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreArc
 
 /-! One arc budget for every actual selected owner set. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -42,4 +42,4 @@ theorem twoCore_selected_arc_lower (ρ : ℝ) (s : TwoCoreInput ρ)
   linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -7,10 +7,11 @@ meta import DiskCovering.N15.Lower.Candidate.AnchorIsolation
 
 @[expose] public section
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
+open Geometry.Basic (dot sqNorm sqNorm_nonneg vsub)
 
 open scoped BigOperators
-open FiniteQuadraticForm
+open Exact.Matrix.FiniteQuadraticForm
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -282,4 +283,4 @@ theorem actual_anchor_isolation (z : Root.Vector) (hz : Root.RootSpec z)
     dsimp [vsub] at h
     linarith
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

@@ -6,9 +6,9 @@ public import DiskCovering.N26.Lower.Candidate.Hessian.Approximation
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open SimplexBernstein
+open Energy.Simplex.SimplexBernstein
 noncomputable section
 
 /-- All matrices share the gauge obtained by deleting anchor zero. -/
@@ -19,14 +19,14 @@ def originalMatrix (a : Array Int) : Matrix (Fin 15) (Fin 15) ℤ :=
   fun i j => a.getD (15*i.val+j.val) 0
 
 def directionValue (k : List Nat) (v : Fin 15 → ℝ) : ℝ :=
-  TwoCurrentParallelKernel.energy (originalMatrix (plainMatrix actual k)) v
+  Energy.Schur.TwoCurrentParallelKernel.energy (originalMatrix (plainMatrix actual k)) v
 
 theorem directionValue_eq (k : List Nat) (v : Fin 15 → ℝ) :
     directionValue k v=quadraticForm (realEntries (plainMatrix actual k)) v := by
-  have eq (a : Array Int) : TwoCurrentParallelKernel.castMatrix (originalMatrix a)=realEntries a := by
+  have eq (a : Array Int) : Energy.Schur.TwoCurrentParallelKernel.castMatrix (originalMatrix a)=realEntries a := by
     ext i j
-    simp [TwoCurrentParallelKernel.castMatrix,originalMatrix,realEntries,rationalEntries,Matrix.map_apply]
-  simp only [directionValue,TwoCurrentParallelKernel.energy,eq,quadraticForm]
+    simp [Energy.Schur.TwoCurrentParallelKernel.castMatrix,originalMatrix,realEntries,rationalEntries,Matrix.map_apply]
+  simp only [directionValue,Energy.Schur.TwoCurrentParallelKernel.energy,eq,quadraticForm]
 
 def ordinary := indices.filter fun k => !(inPair k 0 8 || inPair k 6 14)
 
@@ -110,4 +110,4 @@ theorem checkedQuartic_nonneg (x : Anchor → ℝ) (hx : ∀ i, 0 ≤ x i) (v : 
   · exact faceValue_nonneg _ _ (Or.inr ⟨rfl,rfl⟩) _ _ (hx 6) (hx 14) v
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

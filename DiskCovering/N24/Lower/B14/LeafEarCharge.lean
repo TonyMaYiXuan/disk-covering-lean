@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B14.LeafEarBill
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafEarBill
-open LeafBill LeafLayouts PlacedStress UnitDiskVoronoi TwoLayerBoundaryCount B13.OriginalTriangle
-open Minimality.B13OwnerArea VoronoiFaceOrientation
+namespace DiskCovering.N24.Lower.B14.LeafEarBill
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.N24.Lower.B14.LeafBill DiskCovering.N24.Lower.B14.LeafLayouts DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount B13.OriginalTriangle
+open Minimality.B13OwnerArea DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 
@@ -19,7 +22,7 @@ private theorem area_ear (i : Fin D.B) (f : D.Face)
     (Z : D.boundary.owner (D.boundary.next (D.boundary.next i))∈f.val) :
     normalizedEdge D i +normalizedEdge D (D.boundary.next i) =
     cross (p D i) (p D (D.boundary.next (D.boundary.next i)))/2/comparisonRadius^2+
-        VoronoiStarArea.area f/comparisonRadius^2 := by
+        DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/comparisonRadius^2 := by
   let j:=D.boundary.next i
   let k:=D.boundary.next j
   let a:=D.boundary.owner i
@@ -38,8 +41,8 @@ private theorem area_ear (i : Fin D.B) (f : D.Face)
     rw [modBase] at val
     omega
   let sides:=directedEdges (positiveTriangle f)
-  have pos : (a,b)∈sides:=BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half i f A B
-  have close:=(VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover f)
+  have pos : (a,b)∈sides:=DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half i f A B
+  have close:=(DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover f)
       pos (by rw [positiveTriangle_vertices]; exact Z) ac.symm bc.symm)
   have ds : sides={(a,b),(b,c),(c,a)} := by
     symm
@@ -68,16 +71,16 @@ private theorem owner_label (owners : ∀ i : Fin 14,site (ownerId i)=D.boundary
 
 private theorem earAmount (q : LeafRow) (mid : ℕ) (lo : 1≤mid) (hi : mid<14)
     (valid : (capTriangle mid).valid=true) (real : HasOriginalFace D site (capTriangle mid).id) :
-    charge D site hb q (capTriangle mid).id=VoronoiStarArea.area (face D site hb (capTriangle mid).id)/comparisonRadius^2 := by
+    charge D site hb q (capTriangle mid).id=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area (face D site hb (capTriangle mid).id)/comparisonRadius^2 := by
   let t:=capTriangle mid
   have F:=triangle D site hb t valid real
   obtain ⟨av,bv,cv,ab,ac,bc,_⟩:=of_decide_eq_true valid
   have inj {a b : ℕ} (ha : a<24) (hb : b<24) (ne : a≠b) : siteLabel a≠siteLabel b :=
     fun eq=>ne (by simpa [siteLabel,Nat.mod_eq_of_lt ha,Nat.mod_eq_of_lt hb] using congrArg Fin.val eq)
-  have zero (a : ℕ) (h : a<14) : LeafFaceCharge.weight q (siteLabel a)=0 := by
-    simp [LeafFaceCharge.weight,LeafFaceCharge.idx,siteLabel,Nat.mod_eq_of_lt (show a<24 by omega),Nat.not_le_of_gt h,SharedPacket.price]
+  have zero (a : ℕ) (h : a<14) : DiskCovering.N24.Lower.B14.LeafFaceCharge.weight q (siteLabel a)=0 := by
+    simp [DiskCovering.N24.Lower.B14.LeafFaceCharge.weight,DiskCovering.N24.Lower.B14.LeafFaceCharge.idx,siteLabel,Nat.mod_eq_of_lt (show a<24 by omega),Nat.not_le_of_gt h,DiskCovering.N24.Lower.B14.SharedPacket.price]
   have tlo : t.a<14 ∧ t.b<14 ∧ t.c<14 := ⟨by change mid-1<14;omega,hi,Nat.mod_lt _ (by decide)⟩
-  have cost:=LeafFaceCharge.original_amount D site q F (inj av bv ab) (inj av cv ac) (inj bv cv bc)
+  have cost:=DiskCovering.N24.Lower.B14.LeafFaceCharge.original_amount D site q F (inj av bv ab) (inj av cv ac) (inj bv cv bc)
   simpa only [charge,zero t.a tlo.1,zero t.b tlo.2.1,zero t.c tlo.2.2,zero_mul,add_zero] using cost
 
 private theorem signed {mid : ℕ} (lo : 1≤mid) (hi : mid<14)
@@ -90,8 +93,8 @@ private theorem signed {mid : ℕ} (lo : 1≤mid) (hi : mid<14)
   let x:=ringLabel (mid-1)
   let y:=ringLabel mid
   let z:=ringLabel ((mid+1)%14)
-  have xy : finRotate 14 x=y := Fin.ext (by dsimp [x,y,ringLabel];rw [FiniteDirectedCycles.finRotate_val];dsimp;omega)
-  have yz : finRotate 14 y=z := Fin.ext (by dsimp [y,z,ringLabel];rw [FiniteDirectedCycles.finRotate_val];dsimp;omega)
+  have xy : finRotate 14 x=y := Fin.ext (by dsimp [x,y,ringLabel];rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val];dsimp;omega)
+  have yz : finRotate 14 y=z := Fin.ext (by dsimp [y,z,ringLabel];rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val];dsimp;omega)
   have xx:=P.owner_next x
   have yy:=P.owner_next y
   rw [xy] at xx;rw [yz] at yy
@@ -101,13 +104,13 @@ private theorem signed {mid : ℕ} (lo : 1≤mid) (hi : mid<14)
   cases rev : P.rev
   · simp only [rev,Bool.false_eq_true,ite_false] at xx yy
     refine ⟨P.O x,?_,by rw [xx];exact b.symm,Or.inl ⟨a.symm,by rw [xx,yy];exact c.symm⟩⟩
-    intro h;simp [Placement.anchor,rev,xx,x,y]
+    intro h;simp [PlacedStress.Placement.anchor,rev,xx,x,y]
   · simp only [rev,ite_true] at xx yy
     refine ⟨P.O z,?_,by rw [yy];exact b.symm,Or.inr ⟨c.symm,by rw [yy,xx];exact a.symm⟩⟩
     intro h;change _=h (P.anchor x)+h (P.anchor y)
-    simp [Placement.anchor,rev,xy,yz,yy,add_comm]
+    simp [PlacedStress.Placement.anchor,rev,xy,yz,yy,add_comm]
 
-theorem one_cut (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Leaf.actual q=true)
+theorem one_cut (lines : DiskCovering.N24.Lower.B14.LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck DiskCovering.N24.Lower.B14.Leaf.actual q=true)
     (r sig left mid : ℕ) (lo : 1≤mid) (hi : mid<14)
     (valid : (cut r sig left mid).valid=true) (capValid : (capTriangle mid).valid=true)
     (small : 14≤(cut r sig left mid).c ∧ (cut r sig left mid).c<24 ∧ (cut r sig left mid).c≠22)
@@ -116,7 +119,7 @@ theorem one_cut (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Lea
     let t:=cut r sig left mid
     let x:=P.anchor (ringLabel (mid-1))
     let y:=P.anchor (ringLabel mid)
-    (Leaf.actual.cut q.slopeIndex (q.index (outerSite t)):ℝ)/10^12+LeafRounding.slope q*(gap D x+gap D y)≤
+    (DiskCovering.N24.Lower.B14.Leaf.actual.cut q.slopeIndex (q.index (outerSite t)):ℝ)/10^12+DiskCovering.N24.Lower.B14.LeafRounding.slope q*(gap D x+gap D y)≤
       normalizedEdge D x+normalizedEdge D y-charge D site hb q t.id-charge D site hb q (capTriangle mid).id := by
   let x:=P.anchor (ringLabel (mid-1))
   let y:=P.anchor (ringLabel mid)
@@ -129,10 +132,10 @@ theorem one_cut (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Lea
   have hf:=triangle D site hb t valid real
   have hg:=triangle D site hb (capTriangle mid) capValid ear
   have nz : c≠22 := by intro e;have n:=congrArg Fin.val e;change t.c%24=22 at n;omega
-  have ix : LeafFaceCharge.idx q c=q.index (outerSite t) := by
+  have ix : DiskCovering.N24.Lower.B14.LeafFaceCharge.idx q c=q.index (outerSite t) := by
     have value : c.val = t.c := Nat.mod_eq_of_lt chi
     have low : 14 ≤ c.val := value.symm ▸ clo
-    unfold LeafFaceCharge.idx
+    unfold DiskCovering.N24.Lower.B14.LeafFaceCharge.idx
     rw [dite_eq_left low]
     apply congrArg q.index
     apply Fin.ext
@@ -153,14 +156,14 @@ theorem one_cut (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Lea
   have ab : a≠b := by intro e;have n:=congrArg Fin.val e;change (mid-1)%24=((mid+1)%14)%24 at n;omega
   have ac : a≠c := fun e=>by rw [e] at av;omega
   have bc : b≠c := fun e=>by rw [e] at bv;omega
-  have out (n : Fin 24) (lt : n.val<14) : LeafFaceCharge.weight q n=0 := by
-    simp [LeafFaceCharge.weight,LeafFaceCharge.idx,Nat.not_le_of_gt lt,SharedPacket.price]
-  have price:=LeafFaceCharge.original_amount D site q F ab ac bc
-  rw [out a av,out b bv,zero_mul,zero_mul,add_zero,add_zero,LeafFaceCharge.weight,ix] at price
+  have out (n : Fin 24) (lt : n.val<14) : DiskCovering.N24.Lower.B14.LeafFaceCharge.weight q n=0 := by
+    simp [DiskCovering.N24.Lower.B14.LeafFaceCharge.weight,DiskCovering.N24.Lower.B14.LeafFaceCharge.idx,Nat.not_le_of_gt lt,DiskCovering.N24.Lower.B14.SharedPacket.price]
+  have price:=DiskCovering.N24.Lower.B14.LeafFaceCharge.original_amount D site q F ab ac bc
+  rw [out a av,out b bv,zero_mul,zero_mul,add_zero,add_zero,DiskCovering.N24.Lower.B14.LeafFaceCharge.weight,ix] at price
   have turnA:=sum (gap D)
   have edgeA:=sum (normalizedEdge D)
   let rate : Fin 6:=⟨q.slopeIndex,(of_decide_eq_true ok).1⟩
-  let w : Fin 11:=⟨q.index (outerSite t),ix ▸ LeafFaceCharge.index_shell ok c nz⟩
+  let w : Fin 11:=⟨q.index (outerSite t),ix ▸ DiskCovering.N24.Lower.B14.LeafFaceCharge.index_shell ok c nz⟩
   have points : D.boundary.owner i∈g.val ∧ D.boundary.owner j∈g.val ∧ D.boundary.owner k∈g.val ∧
       D.boundary.owner i∈f.val ∧ D.boundary.owner k∈f.val ∧ site c≠D.boundary.owner i ∧ site c≠D.boundary.owner k := by
     rcases dir with ⟨h₁,h₂⟩|⟨h₁,h₂⟩ <;>
@@ -172,20 +175,20 @@ theorem one_cut (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Lea
   obtain ⟨gi,gj,gk,fi,fk,ne₁,ne₂⟩:=points
   have geo:=area_ear D hb i g gi gj gk
   have line:=lines.ear i g f (site c) gi gj gk (by rw [F];simp) fi fk ne₁ ne₂ rate w
-  simp only [B16.CapIntervals.earIntercept,B16.CapIntervals.rate,B16.CapIntervals.price,LeafBoundary.cost,
+  simp only [B16.CapIntervals.earIntercept,B16.CapIntervals.rate,B16.CapIntervals.price,DiskCovering.N24.Lower.B14.LeafBoundary.cost,
     Rat.cast_div,Rat.cast_add,Rat.cast_intCast,Rat.cast_natCast,Rat.cast_ofNat,Rat.cast_pow] at line
-  change (Leaf.actual.cut q.slopeIndex (q.index (outerSite t)):ℝ)/10^12+
-      LeafRounding.slope q*(gap D x+gap D y) ≤
-    normalizedEdge D x+normalizedEdge D y-LeafFaceCharge.amount D site q f-
+  change (DiskCovering.N24.Lower.B14.Leaf.actual.cut q.slopeIndex (q.index (outerSite t)):ℝ)/10^12+
+      DiskCovering.N24.Lower.B14.LeafRounding.slope q*(gap D x+gap D y) ≤
+    normalizedEdge D x+normalizedEdge D y-DiskCovering.N24.Lower.B14.LeafFaceCharge.amount D site q f-
       charge D site hb q (capTriangle mid).id
   rw [←turnA,←edgeA,cost,price]
-  dsimp only [LeafRounding.slope,rate,w] at *
-  push_cast [SharedPacket.price] at *
+  dsimp only [DiskCovering.N24.Lower.B14.LeafRounding.slope,rate,w] at *
+  push_cast [DiskCovering.N24.Lower.B14.SharedPacket.price] at *
   change normalizedEdge D i + normalizedEdge D (D.boundary.next i) =
     cross (p D i) (p D (D.boundary.next (D.boundary.next i)))/2/comparisonRadius^2+
-      VoronoiStarArea.area (face D site hb (capTriangle mid).id)/comparisonRadius^2 at geo
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area (face D site hb (capTriangle mid).id)/comparisonRadius^2 at geo
   rw [sub_div] at line
   linarith only [line,geo]
 
 end
-end DiskCovering.N24.B14.LeafEarBill
+end DiskCovering.N24.Lower.B14.LeafEarBill

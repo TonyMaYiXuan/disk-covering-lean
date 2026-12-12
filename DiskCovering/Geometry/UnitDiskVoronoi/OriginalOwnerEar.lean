@@ -8,10 +8,10 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
 
 /-! Two-step chords on the actual owner boundary and the two original
 triangles on their sides. -/
-namespace DiskCovering.OriginalOwnerEar
+namespace DiskCovering.Geometry.UnitDiskVoronoi.OriginalOwnerEar
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open BoundaryFaceOrientation VoronoiFaceOrientation FiniteBoundaryIntegral
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle Radial.RadialNormalization
+open Radial.BoundaryFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation FiniteComplex.FiniteBoundaryIntegral
 open scoped Classical
 
 noncomputable section
@@ -49,7 +49,7 @@ theorem exists_faces {n : ℕ} {c : Fin n → Point} {r R : ℝ}
   let e := C.owner (C.next (C.next i))
   have step (j : Fin C.count) : VoronoiAdjacent c (C.owner j) (C.owner (C.next j)) :=
     ⟨C.neighbor_labels_ne (by omega) j,C.switch j,(C.switch_cells j).1,(C.switch_cells j).2⟩
-  obtain ⟨f,hf⟩ := VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face hs hp
+  obtain ⟨f,hf⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face hs hp
     (step i) (step (C.next i)) chord
   have hf' : f.val={a,b,e} := hf
   have ha : a∈f.val := by rw [hf']; simp
@@ -57,7 +57,7 @@ theorem exists_faces {n : ℕ} {c : Fin n → Point} {r R : ℝ}
   have he : e∈(positiveTriangle f).vertices := by rw [positiveTriangle_vertices,hf']; simp
   have hdir : (a,b)∈directedEdges (positiveTriangle f) := boundary_face_directed C h hR i f ha hb
   have hrev : (e,a)∈directedEdges (positiveTriangle f) :=
-    (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid h f) hdir he
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid h f) hdir he
       chord.1 (step (C.next i)).1.symm).2
   have houter : (e,a)∉outerEdges C := by
     intro hm
@@ -91,4 +91,4 @@ theorem exists_faces {n : ℕ} {c : Fin n → Point} {r R : ℝ}
   exact no_reverse hrev hg
 
 end
-end DiskCovering.OriginalOwnerEar
+end DiskCovering.Geometry.UnitDiskVoronoi.OriginalOwnerEar

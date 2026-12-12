@@ -9,7 +9,7 @@ When the directed edge sets are disjoint and every exposed edge of the
 first family has its reverse in the second, the second boundary is the
 disjoint union of the global boundary and the reversed first boundary. -/
 
-namespace DiskCovering.FiniteBoundaryIntegral
+namespace DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 
 variable {V F : Type*} [DecidableEq V] [DecidableEq F]
 
@@ -85,4 +85,4 @@ theorem boundary_partition (S T : Finset F) (E : F→Finset (V×V))
   rw [hT,hU,hS]
   exact unpaired_partition (allEdges S E) (allEdges T E) hd hr'
 
-end DiskCovering.FiniteBoundaryIntegral
+end DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral

@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B15.Rings.Phase.Taylor
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhaseRange
-open PhaseAffine PhaseCurvature PhaseTaylor PhaseDomain PhaseNetwork
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhaseRange
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor DiskCovering.N24.Lower.B15.Rings.Phase.PhaseDomain DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork
 noncomputable section
 
 def point (y : Axis → ℝ) (k : ℕ) := if k=0 then 0 else if h : k<15 then y ⟨k-1,by omega⟩ else 1
@@ -30,7 +32,7 @@ private theorem span_le (y : Axis → ℝ) (h : ∀ k : Fin 15,gap y k.val∈Set
     rw [←step] at s
     have h₀ := ih (by omega)
     change point y (i+k+1)-point y (i+k)≤_ at s
-    norm_num [PhaseCurvature.cap, Nat.add_assoc] at s h₀ ⊢
+    norm_num [DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature.cap, Nat.add_assoc] at s h₀ ⊢
     linarith only [s, h₀]
 
 private theorem span_ge (y : Axis → ℝ) (h : ∀ k : Fin 15,gap y k.val∈Set.Icc (0:ℝ) (cap:ℝ))
@@ -72,10 +74,10 @@ theorem in_range (y : Axis → ℝ) (h : ∀ k : Fin 15,gap y k.val∈Set.Icc (0
   · apply max_le a
     push_cast [Nat.cast_sub (by omega : j.val≤15)]
     push_cast [Nat.cast_sub (by omega : j.val≤15)] at b₁
-    norm_num [PhaseCurvature.cap] at b₀ b₁ ⊢
+    norm_num [DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature.cap] at b₀ b₁ ⊢
     linarith only [b₀,b₁]
   · apply le_min (by linarith only [a₀,a₁])
-    simpa only [PhaseCurvature.cap, Rat.cast_div, Rat.cast_ofNat] using b
+    simpa only [DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature.cap, Rat.cast_div, Rat.cast_ofNat] using b
 
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {hb : D.B=15} {fs : List ℕ} (P : Placed D hb fs)
 
@@ -84,11 +86,11 @@ theorem original (hu : D.rho≤comparisonRadius) : InRange (x P) := by
   intro k
   rw [original_gap]
   convert angle_bounds P hu k.val using 1
-  norm_num [PhaseCurvature.cap]
+  norm_num [DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature.cap]
 
-theorem network_energy (net : Net) : E net (x P)=boundaryEnergy net (fun k=>Rings.angle P k.val) := by
+theorem network_energy (net : Net) : E net (x P)=boundaryEnergy net (fun k=>DiskCovering.N24.Lower.B15.Rings.angle P k.val) := by
   rw [E_boundary]
-  have eq (k : Port) : θ (x P) k = Rings.angle P k.val-Rings.angle P 0 := by
+  have eq (k : Port) : θ (x P) k = DiskCovering.N24.Lower.B15.Rings.angle P k.val-DiskCovering.N24.Lower.B15.Rings.angle P 0 := by
     cases k using Fin.cases <;> simp [θ,x]
   unfold boundaryEnergy
   congr 1
@@ -97,4 +99,4 @@ theorem network_energy (net : Net) : E net (x P)=boundaryEnergy net (fun k=>Ring
   simp only [eq,sub_sub_sub_cancel_right]
 
 end
-end DiskCovering.N24.B15.Rings.Phase.PhaseRange
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhaseRange

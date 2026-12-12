@@ -70,30 +70,30 @@ theorem realJacobian_cast (a : Data n) (i j : Fin n) :
 
 theorem leftResidual_cast (a : Data n) (i j : Fin n) :
     ((1 - realInverse a * realJacobian a) i j) = (leftResidual a i j : ℝ) :=
-  RationalContractionBounds.residual_cast (realInverse a) (realJacobian a)
+  Exact.Root.RationalContractionBounds.residual_cast (realInverse a) (realJacobian a)
     a.inverse (jacobian a) (fun _ _ => rfl) (realJacobian_cast a) i j
 
 theorem rightResidual_cast (a : Data n) (i j : Fin n) :
     ((1 - realJacobian a * realInverse a) i j) = (rightResidual a i j : ℝ) :=
-  RationalContractionBounds.residual_cast (realJacobian a) (realInverse a)
+  Exact.Root.RationalContractionBounds.residual_cast (realJacobian a) (realInverse a)
     (jacobian a) a.inverse (realJacobian_cast a) (fun _ _ => rfl) i j
 
 theorem real_inverse_bound (a : Data n)
     (h : ∀ i, ∑ j, |a.inverse i j| ≤ 100) :
-    HarmonicResponse.rowNorm (realInverse a) ≤ 100 := by
-  simpa using RationalContractionBounds.row_norm_le (realInverse a) a.inverse
+    Exact.Matrix.HarmonicResponse.rowNorm (realInverse a) ≤ 100 := by
+  simpa using Exact.Root.RationalContractionBounds.row_norm_le (realInverse a) a.inverse
     (fun _ _ => rfl) 100 (by norm_num) h
 
 theorem real_left_bound (a : Data n)
     (h : ∀ i, ∑ j, |leftResidual a i j| ≤ 1 / 4) :
-    HarmonicResponse.rowNorm (1 - realInverse a * realJacobian a) ≤ (1 : ℝ) / 4 := by
-  simpa using RationalContractionBounds.row_norm_le _ _ (leftResidual_cast a)
+    Exact.Matrix.HarmonicResponse.rowNorm (1 - realInverse a * realJacobian a) ≤ (1 : ℝ) / 4 := by
+  simpa using Exact.Root.RationalContractionBounds.row_norm_le _ _ (leftResidual_cast a)
     (1 / 4) (by norm_num) h
 
 theorem real_right_bound (a : Data n)
     (h : ∀ i, ∑ j, |rightResidual a i j| ≤ 1 / 4) :
-    HarmonicResponse.rowNorm (1 - realJacobian a * realInverse a) ≤ (1 : ℝ) / 4 := by
-  simpa using RationalContractionBounds.row_norm_le _ _ (rightResidual_cast a)
+    Exact.Matrix.HarmonicResponse.rowNorm (1 - realJacobian a * realInverse a) ≤ (1 : ℝ) / 4 := by
+  simpa using Exact.Root.RationalContractionBounds.row_norm_le _ _ (rightResidual_cast a)
     (1 / 4) (by norm_num) h
 
 theorem real_seed_bound (a : Data n) (hρ : 0 ≤ a.radius)
@@ -101,11 +101,11 @@ theorem real_seed_bound (a : Data n) (hρ : 0 ≤ a.radius)
     (hF : ∀ i, |eval (a.rows i) a.center| ≤ a.radius / 200) :
     ‖realInverse a *ᵥ system a (realCenter a)‖ ≤ (a.radius : ℝ) / 2 := by
   have hFR : ‖system a (realCenter a)‖ ≤ (a.radius : ℝ) / 200 := by
-    simpa using RationalContractionBounds.vector_norm_le (system a (realCenter a))
+    simpa using Exact.Root.RationalContractionBounds.vector_norm_le (system a (realCenter a))
       (fun i => eval (a.rows i) a.center) (fun i => eval_cast (a.rows i) a.center)
       (a.radius / 200) (div_nonneg hρ (by norm_num)) hF
   calc
-    _ ≤ HarmonicResponse.rowNorm (realInverse a) * ‖system a (realCenter a)‖ :=
+    _ ≤ Exact.Matrix.HarmonicResponse.rowNorm (realInverse a) * ‖system a (realCenter a)‖ :=
       Matrix.linfty_opNorm_mulVec _ _
     _ ≤ 100 * ((a.radius : ℝ) / 200) :=
       mul_le_mul (real_inverse_bound a hY) hFR (norm_nonneg _) (by norm_num)
@@ -140,7 +140,7 @@ theorem sound (a : Data n) (h : check a = true) :
   have he : ∀ u, system a (realCenter a + u) = system a (realCenter a) +
       realJacobian a *ᵥ u + remainder a u :=
     system_expansion a.rows (realCenter a)
-  obtain ⟨x, hx, hu⟩ := PolynomialContraction.exists_unique_zero
+  obtain ⟨x, hx, hu⟩ := Exact.Root.PolynomialContraction.exists_unique_zero
     (system a) (remainder a) (realCenter a) (realJacobian a) (realInverse a)
     (a.radius : ℝ) 100 (2000 * (a.radius : ℝ)) hρR he
     (real_left_bound a hl) (real_right_bound a hr) (real_inverse_bound a hY)

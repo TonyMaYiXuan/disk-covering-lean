@@ -1,10 +1,10 @@
 module
 
-public import DiskCovering.N10.Lower.Ear.EarCaseCover
-public import DiskCovering.N10.Lower.Ear.EarLower
-public import DiskCovering.N10.Lower.Ear.ZeroEarLower
-
-@[expose] public section
+public import DiskCovering.N10.Configuration
+public import DiskCovering.Proof.StrictCompetitor
+import DiskCovering.N10.Lower.Classification.Ear.EarCaseCover
+import DiskCovering.N10.Lower.Classification.Ear.EarLower
+import DiskCovering.N10.Lower.Classification.Ear.ZeroEarLower
 
 /-!
 The 10-disk lower-bound assembly.
@@ -20,16 +20,19 @@ or analytic inequality is an extra hypothesis of `not_covers_of_lt`.
 
 -/
 
-namespace DiskCovering.N10
+namespace DiskCovering.N10.Lower
+open Classification.Ear (actual_case_cover zero_ear_impossible)
+open Root (radius)
+open DiskCovering.Proof (NoStrictCover)
 
-open DiskCovering.UnitDiskVoronoi.RadialWheelTransport
-open ActualOuterFaces OuterFaceClassification ActualEarGeometry
-open FiniteEarArea
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport
+open Classification.ActualOuterFaces Classification.OuterFaceClassification Classification.ActualEarGeometry
+open Energy.FiniteEarArea
 noncomputable section
 
 /-- Exhaustive numerical ear counts after the complete actual face-family
 classification. These are the already proved geometric area exclusions. -/
-theorem positive_ear_geometry_impossible {q e : ℕ} (hq : 0 < q)
+private theorem positive_ear_geometry_impossible {q e : ℕ} (hq : 0 < q)
     (hqe : q + e = 9) (he : 1 ≤ e) (he4 : e ≤ 4) (D : EarData q) :
     ¬ EarGeometry D hq radius e := by
   intro G
@@ -38,21 +41,21 @@ theorem positive_ear_geometry_impossible {q e : ℕ} (hq : 0 < q)
   · subst e
     have hq8 : q = 8 := by omega
     subst q
-    exact EarLower.one_ear_impossible D G
+    exact Classification.Ear.EarLower.one_ear_impossible D G
   · subst e
     have hq7 : q = 7 := by omega
     subst q
-    exact EarLower.two_ears_impossible D G
+    exact Classification.Ear.EarLower.two_ears_impossible D G
   · subst e
     have hq6 : q = 6 := by omega
     subst q
-    exact EarLower.three_ears_impossible D G
+    exact Classification.Ear.EarLower.three_ears_impossible D G
   · subst e
     have hq5 : q = 5 := by omega
     subst q
-    exact EarLower.four_ears_impossible D G
+    exact Classification.Ear.EarLower.four_ears_impossible D G
 
-theorem no_strict_cover : NoStrictCover 10 radius := by
+public theorem no_strict_cover : NoStrictCover 10 radius := by
   apply actual_case_cover.no_strict_cover
   intro σ k model hσ hbranch
   cases k with
@@ -68,17 +71,5 @@ theorem no_strict_cover : NoStrictCover 10 radius := by
         model.normalized model.central model.boundary_labels
       exact positive_ear_geometry_impossible hq hqe (Finset.card_pos.mpr hnonempty) he4 D hD
 
-theorem not_covers_of_lt {r : ℝ} (hr : r < radius) (centers : Fin 10 → Point) :
-    ¬ covers 10 centers r :=
-  fun hc => no_strict_cover centers r hc hr
-
-theorem radius_le_of_covers {centers : Fin 10 → Point} {r : ℝ}
-    (hc : covers 10 centers r) : radius ≤ r := by
-  by_contra! hr
-  exact not_covers_of_lt hr centers hc
-
-theorem radius_le_of_feasible {r : ℝ} (hr : feasible 10 r) : radius ≤ r := by
-  exact lower_bound_of_no_strict_cover no_strict_cover hr
-
 end
-end DiskCovering.N10
+end DiskCovering.N10.Lower

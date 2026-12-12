@@ -4,8 +4,9 @@ public import DiskCovering.N24.Lower.B14.M23Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.M23Edge
-open DiskCovering.Interval
+namespace DiskCovering.N24.Lower.B14.M23Edge
+open DiskCovering.Geometry.Basic (Rotation cross dot length sqNorm)
+open Exact.Interval
 
 def left (s : Bounds) : Bounds := ⟨s.lo,(s.lo+s.hi)/2⟩
 def right (s : Bounds) : Bounds := ⟨(s.lo+s.hi)/2,s.hi⟩
@@ -84,16 +85,16 @@ theorem dot_pos {a b : Point} (F : Frame (q0:ℝ) a b) : 0<dot a b := by
   nlinarith only [F.dot_eq,F.ball,pr,c]
 
 theorem signed_value {a b : Point} (F : Frame (q0:ℝ) a b) :
-    SignedAngle.value a b=Real.arctan (2*F.v*F.h/dot a b) := by
+    DiskCovering.Geometry.Basic.SignedAngle.value a b=Real.arctan (2*F.v*F.h/dot a b) := by
   have dp := dot_pos F
-  have hp := SignedAngle.norm_pos_of_dot_pos dp
+  have hp := DiskCovering.Geometry.Basic.SignedAngle.norm_pos_of_dot_pos dp
   have aa : 0<dot a a := by simpa [dot,sqNorm,pow_two] using hp
-  have H := SignedAngle.value_eq_halfPlane_sub aa dp
+  have H := DiskCovering.Geometry.Basic.SignedAngle.value_eq_halfPlane_sub aa dp
   dsimp only at H
-  rw [Rotation.align_axis] at H
-  have axis (hp : 0<sqNorm a) : ((Rotation.align a hp).apply b).2=cross a b/length a := by
-    dsimp [Rotation.align,Rotation.apply,cross,length]; ring
-  rw [SignedAngle.axisPhase,SignedAngle.axisPhase,SignedAngle.align_first,axis] at H
+  rw [DiskCovering.Geometry.Basic.Rotation.align_axis] at H
+  have axis (hp : 0<sqNorm a) : ((DiskCovering.Geometry.Basic.Rotation.align a hp).apply b).2=cross a b/length a := by
+    dsimp [DiskCovering.Geometry.Basic.Rotation.align,DiskCovering.Geometry.Basic.Rotation.apply,cross,length]; ring
+  rw [DiskCovering.Geometry.Basic.SignedAngle.axisPhase,DiskCovering.Geometry.Basic.SignedAngle.axisPhase,DiskCovering.Geometry.Basic.SignedAngle.align_first,axis] at H
   simp only [zero_div,Real.arctan_zero,sub_zero] at H
   rw [H]
   congr 1
@@ -102,4 +103,4 @@ theorem signed_value {a b : Point} (F : Frame (q0:ℝ) a b) :
   field_simp [len_ne, dp.ne']
 
 end
-end DiskCovering.N24.B14.M23Edge
+end DiskCovering.N24.Lower.B14.M23Edge

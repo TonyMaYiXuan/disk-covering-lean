@@ -14,10 +14,10 @@ It supplies the telescoping and phase identities needed by both new
 residual envelopes.
 -/
 
-namespace DiskCovering.N11.ResidualCompressed.OrderedGap11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed.OrderedGap11
 
 open scoped BigOperators
-open ResidualGeometry
+open DiskCovering.N11.Lower.Residual.ResidualGeometry
 noncomputable section
 
 variable (data : CaseData) (hB : data.boundaryCount ≤ 10) (θ : Angle)
@@ -49,8 +49,8 @@ theorem gaps_eq_difference (i : Fin data.boundaryCount) :
 
 theorem gaps_bounds (hθ : OrderedDomain data θ)
     (i : Fin data.boundaryCount) :
-    0 ≤ gaps data hB θ i ∧ gaps data hB θ i ≤ (GapSimplex.gapCap : ℝ) := by
-  simpa [gaps, GapSimplex.gapCap, CandidateInput.gapCap] using
+    0 ≤ gaps data hB θ i ∧ gaps data hB θ i ≤ (Energy.Analytic.GapSimplex.gapCap : ℝ) := by
+  simpa [gaps, Energy.Analytic.GapSimplex.gapCap, Candidate.CandidateInput.gapCap] using
     hθ.2 (index data hB i) i.isLt
 
 theorem gaps_sum (hBpos : 0 < data.boundaryCount)
@@ -72,56 +72,56 @@ theorem gaps_sum (hBpos : 0 < data.boundaryCount)
   rw [hconvert, Finset.sum_range_sub, hend, hz]
   ring
 
-def slack : ℝ := (data.boundaryCount : ℝ)*(GapSimplex.gapCap : ℝ)-2*Real.pi
+def slack : ℝ := (data.boundaryCount : ℝ)*(Energy.Analytic.GapSimplex.gapCap : ℝ)-2*Real.pi
 
 def coord (i : Fin data.boundaryCount) : ℝ :=
-  GapSimplex.coordinate (GapSimplex.gapCap : ℝ) (slack data) (gaps data hB θ) i
+  Energy.Analytic.GapSimplex.coordinate (Energy.Analytic.GapSimplex.gapCap : ℝ) (slack data) (gaps data hB θ) i
 
 def coordNat (i : ℕ) : ℝ :=
-  ((GapSimplex.gapCap : ℝ)-
+  ((Energy.Analytic.GapSimplex.gapCap : ℝ)-
     (angleLine data hB θ (i+1)-angleLine data hB θ i))/(slack data)
 
 theorem coordNat_index (i : Fin data.boundaryCount) :
     coordNat data hB θ i.val = coord data hB θ i := by
-  simp only [coordNat, coord, GapSimplex.coordinate, gaps_eq_difference]
+  simp only [coordNat, coord, Energy.Analytic.GapSimplex.coordinate, gaps_eq_difference]
 
 theorem coord_nonneg (hfamily : data.boundaryCount = 9 ∨ data.boundaryCount = 10)
     (hθ : OrderedDomain data θ) (i : Fin data.boundaryCount) :
     0 ≤ coord data hB θ i := by
-  apply GapSimplex.coordinate_nonneg
-  · exact GapSimplex.slack_pos _ hfamily
+  apply Energy.Analytic.GapSimplex.coordinate_nonneg
+  · exact Energy.Analytic.GapSimplex.slack_pos _ hfamily
   · intro j
     exact (gaps_bounds data hB θ hθ j).2
 
 theorem coord_sum (hfamily : data.boundaryCount = 9 ∨ data.boundaryCount = 10)
     (hθ : OrderedDomain data θ) : ∑ i, coord data hB θ i = 1 := by
   have hBpos : 0 < data.boundaryCount := by omega
-  exact GapSimplex.coordinate_sum _ (2*Real.pi) _ _
-    (GapSimplex.slack_pos _ hfamily) rfl (gaps_sum data hB θ hBpos hθ)
+  exact Energy.Analytic.GapSimplex.coordinate_sum _ (2*Real.pi) _ _
+    (Energy.Analytic.GapSimplex.slack_pos _ hfamily) rfl (gaps_sum data hB θ hBpos hθ)
 
 def rationalCap (B : ℕ) : ℚ :=
-  GapSimplex.gapCap/((B : ℚ)*GapSimplex.gapCap-2*GapSimplex.piUpper)
+  Energy.Analytic.GapSimplex.gapCap/((B : ℚ)*Energy.Analytic.GapSimplex.gapCap-2*Energy.Analytic.GapSimplex.piUpper)
 
 theorem coord_cap (hfamily : data.boundaryCount = 9 ∨ data.boundaryCount = 10)
     (hθ : OrderedDomain data θ) (i : Fin data.boundaryCount) :
     coord data hB θ i ≤ (rationalCap data.boundaryCount : ℝ) := by
-  have hslack : 0 < slack data := GapSimplex.slack_pos _ hfamily
-  have hlo : 0 < (data.boundaryCount : ℝ)*(GapSimplex.gapCap : ℝ)-
-      2*(GapSimplex.piUpper : ℝ) := by
+  have hslack : 0 < slack data := Energy.Analytic.GapSimplex.slack_pos _ hfamily
+  have hlo : 0 < (data.boundaryCount : ℝ)*(Energy.Analytic.GapSimplex.gapCap : ℝ)-
+      2*(Energy.Analytic.GapSimplex.piUpper : ℝ) := by
     rcases hfamily with h | h <;> rw [h] <;>
-      norm_num [GapSimplex.gapCap, GapSimplex.piUpper]
-  have hcap : 0 ≤ (GapSimplex.gapCap : ℝ) := by
-    norm_num [GapSimplex.gapCap]
-  have hden : (data.boundaryCount : ℝ)*(GapSimplex.gapCap : ℝ)-
-      2*(GapSimplex.piUpper : ℝ) ≤ slack data := by
+      norm_num [Energy.Analytic.GapSimplex.gapCap, Energy.Analytic.GapSimplex.piUpper]
+  have hcap : 0 ≤ (Energy.Analytic.GapSimplex.gapCap : ℝ) := by
+    norm_num [Energy.Analytic.GapSimplex.gapCap]
+  have hden : (data.boundaryCount : ℝ)*(Energy.Analytic.GapSimplex.gapCap : ℝ)-
+      2*(Energy.Analytic.GapSimplex.piUpper : ℝ) ≤ slack data := by
     dsimp [slack]
-    linarith [GapSimplex.pi_bounds.2]
-  have hrat : (GapSimplex.gapCap : ℝ)/slack data ≤
+    linarith [Energy.Analytic.GapSimplex.pi_bounds.2]
+  have hrat : (Energy.Analytic.GapSimplex.gapCap : ℝ)/slack data ≤
       (rationalCap data.boundaryCount : ℝ) := by
     simp only [rationalCap, Rat.cast_div, Rat.cast_sub, Rat.cast_mul,
       Rat.cast_natCast, Rat.cast_ofNat]
     exact div_le_div_of_nonneg_left hcap hlo hden
-  exact GapSimplex.rational_cap_weaken _ _ _ _ hslack
+  exact Energy.Analytic.GapSimplex.rational_cap_weaken _ _ _ _ hslack
     (fun j => (gaps_bounds data hB θ hθ j).1) hrat i
 
 private theorem segment_sum {B : ℕ} (f : ℕ → ℝ) (i j : ℕ)
@@ -146,7 +146,7 @@ def segmentMass (i j : Fin data.boundaryCount) : ℝ :=
 theorem angle_difference (hslack : 0 < slack data)
     (i j : Fin data.boundaryCount) (hij : i.val ≤ j.val) :
     angle data hB θ j-angle data hB θ i =
-      ((j.val-i.val : ℕ) : ℝ)*(GapSimplex.gapCap : ℝ)-
+      ((j.val-i.val : ℕ) : ℝ)*(Energy.Analytic.GapSimplex.gapCap : ℝ)-
         slack data*segmentMass data hB θ i j := by
   have hmass : segmentMass data hB θ i j =
       ∑ h ∈ Finset.Ico i.val j.val, coordNat data hB θ h := by
@@ -159,8 +159,8 @@ theorem angle_difference (hslack : 0 < slack data)
           angleLine data hB θ j.val-angleLine data hB θ i.val := by
     rw [← Finset.sum_sub_distrib, Finset.sum_Ico_sub _ hij]
   have hcap_sum :
-      (∑ h ∈ Finset.Ico i.val j.val, (GapSimplex.gapCap : ℝ)) =
-        ((j.val-i.val : ℕ) : ℝ)*(GapSimplex.gapCap : ℝ) := by
+      (∑ h ∈ Finset.Ico i.val j.val, (Energy.Analytic.GapSimplex.gapCap : ℝ)) =
+        ((j.val-i.val : ℕ) : ℝ)*(Energy.Analytic.GapSimplex.gapCap : ℝ) := by
     simp only [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
   rw [hmass]
   simp only [coordNat, ← Finset.sum_div, Finset.sum_sub_distrib]
@@ -187,7 +187,7 @@ theorem signed_mass (hfamily : data.boundaryCount = 9 ∨ data.boundaryCount = 1
 
 def phaseCenter (i j : Fin data.boundaryCount) : ℝ :=
   Real.pi+(((j.val-i.val : ℕ) : ℝ)-(data.boundaryCount : ℝ)/2)*
-    (GapSimplex.gapCap : ℝ)
+    (Energy.Analytic.GapSimplex.gapCap : ℝ)
 
 def phaseVertex (i j h : Fin data.boundaryCount) : ℝ :=
   (slack data/2)*sign data i j h
@@ -199,7 +199,7 @@ theorem phase_identity
     angle data hB θ j-angle data hB θ i = phaseCenter data i j+
       ∑ h, coord data hB θ h*phaseVertex data i j h := by
   have hs := signed_mass data hB θ hfamily hθ i j
-  have hd := angle_difference data hB θ (GapSimplex.slack_pos _ hfamily) i j hij
+  have hd := angle_difference data hB θ (Energy.Analytic.GapSimplex.slack_pos _ hfamily) i j hij
   have hsum : (∑ h, coord data hB θ h*phaseVertex data i j h) =
       (slack data/2)*(1-2*segmentMass data hB θ i j) := by
     unfold phaseVertex
@@ -216,13 +216,13 @@ theorem phase_abs_le
     (hfamily : data.boundaryCount = 9 ∨ data.boundaryCount = 10)
     (hθ : OrderedDomain data θ) (i j : Fin data.boundaryCount) :
     |∑ h, coord data hB θ h*phaseVertex data i j h| ≤ slack data/2 := by
-  apply QuarticSimplex.phase_abs_le _ _
+  apply Energy.Simplex.QuarticSimplex.phase_abs_le _ _
     (coord_nonneg data hB θ hfamily hθ) (coord_sum data hB θ hfamily hθ)
   intro h
-  have hR : 0 ≤ slack data/2 := (div_pos (GapSimplex.slack_pos _ hfamily) (by norm_num)).le
+  have hR : 0 ≤ slack data/2 := (div_pos (Energy.Analytic.GapSimplex.slack_pos _ hfamily) (by norm_num)).le
   unfold phaseVertex sign
   split_ifs <;> simp [abs_of_nonneg hR]
 
 
 end
-end DiskCovering.N11.ResidualCompressed.OrderedGap11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed.OrderedGap11

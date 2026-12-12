@@ -10,7 +10,8 @@ public import DiskCovering.N12.Root.SameRoot
 Identification of this radius with the separately defined degree-37 root is
 handled by the same-root bridge; it is not assumed in the coverage proof. -/
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Upper
+open Root (kktRoot kktRoot_equations kktRoot_in_box kktRoot_radius)
 
 theorem actual_kkt_cover : covers 12 centers (kktRoot 0) :=
   Upper.upper_cover_of_kkt_box kktRoot kktRoot_equations kktRoot_in_box
@@ -27,4 +28,4 @@ theorem actual_feasible : feasible 12 radius :=
 theorem optimalRadius_le_radius : optimalRadius 12 ≤ radius :=
   csInf_le (feasible_bddBelow 12) actual_feasible
 
-end DiskCovering.N12
+end DiskCovering.N12.Upper

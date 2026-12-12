@@ -13,10 +13,10 @@ The proof permits overlap and repeated or disconnected geometric sources;
 it never adds a noncontinuous owner's net angle.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 open MeasureTheory
-open DiskCovering.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 open scoped BigOperators ENNReal
 
 noncomputable section
@@ -153,4 +153,4 @@ theorem circle_arc_cover_budget {ι : Type*} (s : Finset ι) (lo hi : ι → ℝ
   simpa only [ENNReal.toReal_one, ENNReal.toReal_ofReal hsum0] using hreal
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

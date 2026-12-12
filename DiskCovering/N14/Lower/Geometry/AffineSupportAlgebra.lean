@@ -10,7 +10,8 @@ ring normalizer, over the project's existing Point and sqDist definitions.
 Adapted from the supplied 2026-10-20 algebra proposal, without a second plane
 or radius definition. -/
 
-namespace DiskCovering.AffineSupportAlgebra
+namespace DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra
+open DiskCovering.Geometry.Basic (sqNorm)
 noncomputable section
 
 def mix3 (u v : ℝ) (a b c : Point) : Point :=
@@ -130,4 +131,4 @@ theorem star_reconstruction_y (la lb ma mb t : ℝ) (a b c : Point) :
   ring
 
 end
-end DiskCovering.AffineSupportAlgebra
+end DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra

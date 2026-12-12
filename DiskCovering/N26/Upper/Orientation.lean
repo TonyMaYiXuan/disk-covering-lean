@@ -6,7 +6,10 @@ public import DiskCovering.N26.Upper.Mesh
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
-open _root_.DiskCovering.Interval MeshCertificate
+open DiskCovering.N26.Root (reflectX reflectY antipode anchorsAt)
+open Geometry.Basic (cross vsub)
+open Geometry.Rod (orient)
+open Exact.Interval Geometry.Rod.MeshCertificate
 
 def orientBound (a b c : ℕ) : Bounds :=
   let p := vertexBounds a

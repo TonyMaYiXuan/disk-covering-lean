@@ -5,7 +5,7 @@ public import DiskCovering.Energy.Analytic.AnchoredTaylorSeventh
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open Set
 open scoped BigOperators
 noncomputable section
@@ -150,4 +150,4 @@ theorem sin_error16 (t : ℝ) : |Real.sin t - sinPoly16 t| ≤ |t|^17/3556874280
     (mul_le_of_le_one_left (by positivity) (Real.abs_cos_le_one z)) (by norm_num)
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

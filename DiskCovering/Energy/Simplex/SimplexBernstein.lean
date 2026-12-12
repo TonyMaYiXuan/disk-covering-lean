@@ -9,7 +9,8 @@ public import Mathlib.Data.Nat.Choose.Multinomial
 
 /-! Parameterized Bernstein lemmas for simplex estimates. -/
 
-namespace DiskCovering.SimplexBernstein
+namespace DiskCovering.Energy.Simplex.SimplexBernstein
+open Exact.Matrix (rational_ldl_posDef)
 open scoped BigOperators
 noncomputable section
 
@@ -348,4 +349,4 @@ theorem forall_simplexIndex_six_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
       simpa [List.ofFn_succ, List.ofFn_zero] using heq)]
     exact h a0 a1 a2 a3 a4 a5 hsort.1.1 hsort.2.1.1 hsort.2.2.1.1 hsort.2.2.2.1.1 hsort.2.2.2.2
 
-end DiskCovering.SimplexBernstein
+end DiskCovering.Energy.Simplex.SimplexBernstein

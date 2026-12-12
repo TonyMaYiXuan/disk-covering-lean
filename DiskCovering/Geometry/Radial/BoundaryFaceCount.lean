@@ -12,12 +12,13 @@ Every actual adjacency has an actual face; the resulting one/two-face
 incidence is then combined with the actual Voronoi Euler relation.
 -/
 
-namespace DiskCovering.BoundaryFaceOrientation
+namespace DiskCovering.Geometry.Radial.BoundaryFaceOrientation
+open DiskCovering.Geometry.Basic (unitDisk_iff)
 
-open UnitDiskVoronoi RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization
 open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
-open CentralPatchBoundary CentralPatchIncidence VoronoiCycleFilling
-open FiniteBoundaryIntegral VoronoiFaceOrientation
+open CentralPatch.CentralPatchBoundary CentralPatch.CentralPatchIncidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling
+open FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
@@ -45,7 +46,7 @@ theorem full_rim_eq_outer {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 theorem full_boundary_pairs_card {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (C : BoundaryCycle c) (h : NormalizedCover c r) (hr : r < 1/2) :
-    (CentralPatchEuler.boundaryPairs c Finset.univ).card = C.count := by
+    (CentralPatch.CentralPatchEuler.boundaryPairs c Finset.univ).card = C.count := by
   have he (i : Fin C.count) : (C.owner i, C.owner (C.next i)) ∈ rim c Finset.univ := by
     rw [full_rim_eq_outer C h hr]
     exact Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩
@@ -54,7 +55,7 @@ theorem full_boundary_pairs_card {n : ℕ} {c : Fin n → Point} {r : ℝ}
     intro i j hij
     exact C.owner_injective
       (rim_order_of_edge_eq h (he i) (he j) (Subtype.ext hij)).1
-  rw [CentralPatchEuler.boundaryPairs, full_rim_eq_outer C h hr,
+  rw [CentralPatch.CentralPatchEuler.boundaryPairs, full_rim_eq_outer C h hr,
     outerEdges, Finset.image_image]
   change (Finset.univ.image (fun i : Fin C.count =>
     ({C.owner i, C.owner (C.next i)} : Finset (Fin n)))).card = C.count
@@ -63,16 +64,16 @@ theorem full_boundary_pairs_card {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 theorem full_edge_incidence {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (hr : r < 1/2)
-    (e : Finset (Fin n)) (he : e ∈ CentralPatchEuler.edges c Finset.univ) :
-    ((CentralPatchEuler.faceSets c Finset.univ).filter (fun f => e ⊆ f)).card =
-      if e ∈ CentralPatchEuler.boundaryPairs c Finset.univ then 1 else 2 := by
+    (e : Finset (Fin n)) (he : e ∈ CentralPatch.CentralPatchEuler.edges c Finset.univ) :
+    ((CentralPatch.CentralPatchEuler.faceSets c Finset.univ).filter (fun f => e ⊆ f)).card =
+      if e ∈ CentralPatch.CentralPatchEuler.boundaryPairs c Finset.univ then 1 else 2 := by
   let E : Edge c := ⟨e, (Finset.mem_filter.mp he).1⟩
   obtain ⟨f, hfs, hft⟩ := edge_has_face h hr E
   have hne : (pairFaces c Finset.univ E.src E.dst).Nonempty :=
     ⟨f, mem_pairFaces.mpr ⟨Finset.subset_univ _, hfs, hft⟩⟩
-  have hc := (CentralPatchEuler.pair_count_eq Finset.univ E).trans
+  have hc := (CentralPatch.CentralPatchEuler.pair_count_eq Finset.univ E).trans
     (pair_card h E.src_ne_dst hne)
-  simpa only [← CentralPatchEuler.mem_boundaryPairs h Finset.univ E] using hc
+  simpa only [← CentralPatch.CentralPatchEuler.mem_boundaryPairs h Finset.univ E] using hc
 
 /-- The actual full face count, with the boundary counted by its original
 owner cycle rather than an external combinatorial boundary table. -/
@@ -85,20 +86,20 @@ theorem face_count {n : ℕ} {c : Fin n → Point} {r : ℝ}
     apply (unitDisk_iff _).mpr
     nlinarith [h.radial_wall j, sq_nonneg r]
   have hEuler := voronoi_dual_euler c hunit h.no_four_cocircular
-  have he : (n : ℤ) - ((CentralPatchEuler.edges c Finset.univ).card : ℤ) +
-      ((CentralPatchEuler.faceSets c Finset.univ).card : ℤ) = 1 := by
-    simpa [CentralPatchEuler.edges, CentralPatchEuler.faceSets] using hEuler
-  have hc := FiniteFaceCount.face_count_from_euler n
-    (CentralPatchEuler.edges c Finset.univ) (CentralPatchEuler.faceSets c Finset.univ)
-    (CentralPatchEuler.boundaryPairs c Finset.univ)
-    (fun _ he => CentralPatchEuler.edge_card_two he)
-    (fun _ hf => CentralPatchEuler.face_card_three hf)
-    (fun _ hf e hef hcard => CentralPatchEuler.face_pair_mem_edges hf e hef hcard)
-    (CentralPatchEuler.boundaryPairs_subset h Finset.univ)
+  have he : (n : ℤ) - ((CentralPatch.CentralPatchEuler.edges c Finset.univ).card : ℤ) +
+      ((CentralPatch.CentralPatchEuler.faceSets c Finset.univ).card : ℤ) = 1 := by
+    simpa [CentralPatch.CentralPatchEuler.edges, CentralPatch.CentralPatchEuler.faceSets] using hEuler
+  have hc := FiniteComplex.FiniteFaceCount.face_count_from_euler n
+    (CentralPatch.CentralPatchEuler.edges c Finset.univ) (CentralPatch.CentralPatchEuler.faceSets c Finset.univ)
+    (CentralPatch.CentralPatchEuler.boundaryPairs c Finset.univ)
+    (fun _ he => CentralPatch.CentralPatchEuler.edge_card_two he)
+    (fun _ hf => CentralPatch.CentralPatchEuler.face_card_three hf)
+    (fun _ hf e hef hcard => CentralPatch.CentralPatchEuler.face_pair_mem_edges hf e hef hcard)
+    (CentralPatch.CentralPatchEuler.boundaryPairs_subset h Finset.univ)
     (full_edge_incidence h hr) he
   rw [full_boundary_pairs_card C h hr] at hc
-  simpa [CentralPatchEuler.faceSets] using hc
+  simpa [CentralPatch.CentralPatchEuler.faceSets] using hc
 
 
 end
-end DiskCovering.BoundaryFaceOrientation
+end DiskCovering.Geometry.Radial.BoundaryFaceOrientation

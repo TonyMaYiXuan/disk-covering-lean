@@ -10,9 +10,10 @@ public import DiskCovering.N22.Lower.Geometry.ChordAngleCone
 covering resources needed when a physical owner occurs twice.  The two
 resources use the same owner fibers and the same physical arc variables. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (blend length vsmul)
 
-open VectorAngle UnitDiskVoronoi RelativeBoundaryAngle
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 open scoped BigOperators
 noncomputable section
 
@@ -24,11 +25,11 @@ def edgeAngularCapacity (i : Fin C.cycle.length) : ℝ :=
   angle (C.edgeStart i) (C.edgeEnd i)/(2*Real.pi)
 
 def edgeChordTurn (i : Fin C.cycle.length) : ℝ :=
-  CircleChordBudget.chordTurn Residual.U (C.edgeStart i) (C.edgeEnd i)
+  DiskCovering.N22.Lower.Geometry.CircleChordBudget.chordTurn DiskCovering.N22.Lower.Residual.U (C.edgeStart i) (C.edgeEnd i)
 
 def edgeCapCenter (i : Fin C.cycle.length) : ℝ :=
-  AngularSegment.segmentCapCenter (C.edgeStart i) (C.edgeEnd i)
-    (DiskRayCone.phase (C.outsideWitness i))
+  DiskCovering.Geometry.Rod.AngularSegment.segmentCapCenter (C.edgeStart i) (C.edgeEnd i)
+    (DiskCovering.Geometry.CentralPatch.DiskRayCone.phase (C.outsideWitness i))
 
 def ownerEdgeCapacity (j : Fin C.K) : ℝ :=
   ∑ i ∈ C.supportFiber j, C.edgeAngularCapacity i
@@ -44,17 +45,17 @@ theorem edgeAngularCapacity_mem (i : Fin C.cycle.length) :
 
 theorem edgeCapCenter_mem (i : Fin C.cycle.length) :
     C.edgeCapCenter i∈Set.Icc (0:ℝ) 1 :=
-  AngularSegment.segmentCapCenter_mem _ _ _
+  DiskCovering.Geometry.Rod.AngularSegment.segmentCapCenter_mem _ _ _
 
 theorem edge_ray_cap (i : Fin C.cycle.length) {t «λ» u : ℝ}
     (ht0 : 0≤t) (ht1 : t≤1) («hλ» : 0<«λ»)
     (hp : blend t (C.edgeStart i) (C.edgeEnd i)=vsmul «λ» (boundaryPoint u)) :
-    FiniteCircularCaps.PeriodicCap (C.edgeCapCenter i) (C.edgeAngularCapacity i) u := by
-  have hR : 0≤Residual.U := by norm_num [Residual.U]
+    DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (C.edgeCapCenter i) (C.edgeAngularCapacity i) u := by
+  have hR : 0≤DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hrods := C.outside_witness_rods i
-  apply ChordAngleCone.segment_cap_of_angle_le
-    (RelativeLiftAngle.projection_pos_of_disk hR (C.outside_witness_avoids_origin i) hrods.1)
-    (RelativeLiftAngle.projection_pos_of_disk hR (C.outside_witness_avoids_origin i) hrods.2.1)
+  apply DiskCovering.N22.Lower.Geometry.ChordAngleCone.segment_cap_of_angle_le
+    (DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hR (C.outside_witness_avoids_origin i) hrods.1)
+    (DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hR (C.outside_witness_avoids_origin i) hrods.2.1)
     ht0 ht1 «hλ» hp
   dsimp [edgeAngularCapacity]
   have he : 2*Real.pi*(angle (C.edgeStart i) (C.edgeEnd i)/(2*Real.pi))=
@@ -63,7 +64,7 @@ theorem edge_ray_cap (i : Fin C.cycle.length) {t «λ» u : ℝ}
 
 theorem one_le_sum_edgeAngularCapacity :
     1≤∑ i : Fin C.cycle.length, C.edgeAngularCapacity i := by
-  apply FiniteCircularCaps.one_le_sum_widths C.edgeCapCenter C.edgeAngularCapacity
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths C.edgeCapCenter C.edgeAngularCapacity
     C.edgeCapCenter_mem C.edgeAngularCapacity_mem
   intro u _hu
   obtain ⟨i,t,«λ»,ht0,ht1,«hλ»,hp⟩ :=
@@ -130,13 +131,13 @@ covered by one disk cone at its physical owner center. Every remaining
 owner contributes the exact angular width of its unique actual segment. -/
 theorem one_le_sum_mixedOwnerCapacity (j : Fin C.K)
     (hsingle : ∀ k : Fin C.K, k≠j → C.multiplicity k=1) :
-    1≤∑ k : Fin C.K, if k=j then Residual.capacity .repeated (C.arcPartition.usedArc k)
+    1≤∑ k : Fin C.K, if k=j then DiskCovering.N22.Lower.Residual.capacity .repeated (C.arcPartition.usedArc k)
       else C.ownerEdgeCapacity k := by
   classical
   obtain ⟨a,ha,hw,hcap⟩ := C.repeated_owner_cap j
   let centers : Fin C.K → ℝ := fun k => if k=j then a else C.edgeCapCenter (C.representativeEdge k)
   let widths : Fin C.K → ℝ := fun k =>
-    if k=j then Residual.capacity .repeated (C.arcPartition.usedArc k)
+    if k=j then DiskCovering.N22.Lower.Residual.capacity .repeated (C.arcPartition.usedArc k)
     else C.ownerEdgeCapacity k
   have hcenter (k : Fin C.K) : centers k∈Set.Icc (0:ℝ) 1 := by
     by_cases hk : k=j
@@ -148,7 +149,7 @@ theorem one_le_sum_mixedOwnerCapacity (j : Fin C.K)
       simpa [widths] using hw
     · simpa [widths,hk,C.ownerEdgeCapacity_single (hsingle k hk)] using
         C.edgeAngularCapacity_mem (C.representativeEdge k)
-  apply FiniteCircularCaps.one_le_sum_widths centers widths hcenter hwidth
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths centers widths hcenter hwidth
   intro u _hu
   obtain ⟨i,t,«λ»,ht0,ht1,«hλ»,hp⟩ :=
     C.covers_every_direction (boundaryPoint u) (boundaryPoint_sqNorm u)
@@ -166,17 +167,17 @@ theorem one_le_sum_weightedOwnerCapacity (j : Fin C.K)
     (hsingle : ∀ k : Fin C.K, k≠j → C.multiplicity k=1) :
     1≤∑ k : Fin C.K, if k=j then
       (3/10:ℝ)*C.ownerEdgeCapacity k+
-        (7/10:ℝ)*Residual.capacity .repeated (C.arcPartition.usedArc k)
+        (7/10:ℝ)*DiskCovering.N22.Lower.Residual.capacity .repeated (C.arcPartition.usedArc k)
       else C.ownerEdgeCapacity k := by
   have hE := C.one_le_sum_ownerEdgeCapacity
   have hG := C.one_le_sum_mixedOwnerCapacity j hsingle
   have heq : (∑ k : Fin C.K, if k=j then
       (3/10:ℝ)*C.ownerEdgeCapacity k+
-        (7/10:ℝ)*Residual.capacity .repeated (C.arcPartition.usedArc k)
+        (7/10:ℝ)*DiskCovering.N22.Lower.Residual.capacity .repeated (C.arcPartition.usedArc k)
       else C.ownerEdgeCapacity k)=
       (3/10:ℝ)*(∑ k : Fin C.K,C.ownerEdgeCapacity k)+
       (7/10:ℝ)*(∑ k : Fin C.K,if k=j then
-        Residual.capacity .repeated (C.arcPartition.usedArc k) else C.ownerEdgeCapacity k) := by
+        DiskCovering.N22.Lower.Residual.capacity .repeated (C.arcPartition.usedArc k) else C.ownerEdgeCapacity k) := by
     rw [Finset.mul_sum,Finset.mul_sum,← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro k _
@@ -189,4 +190,4 @@ end StrictVoronoiCover.ActualAngularCycle
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

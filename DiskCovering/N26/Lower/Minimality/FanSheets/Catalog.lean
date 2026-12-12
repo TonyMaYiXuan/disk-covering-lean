@@ -1,13 +1,15 @@
 module
 
-public import DiskCovering.N26.Lower.Minimality.FanSheets.Blocks.Block000
+public import DiskCovering.N26.Lower.Minimality.FanSheets.Blocks
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FanSheets
+namespace DiskCovering.N26.Lower.Minimality.FanSheets
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
 structure CheckedBlock where
-  data : CompactData.Payload
+  data : Exact.Certificate.CompactStream.Payload
   verified : accepted data=true
 
 def blocks : List CheckedBlock := [
@@ -112,11 +114,11 @@ def words := blocks.flatMap fun blk => (packets blk.data).map Sheet.word
 
 theorem covered_word {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
-    (hb : D.B=15) (full : CentralRootBlock.originalBlock A.root=TwoLayerBoundaryCount.interiorSites D.center)
+    (hb : D.B=15) (full : DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center)
     (b : Fin A.rim.size) (cap : R≤workingUpper) (hm : D.m=26) (bound : A.rim.size≤10)
-    (mem : NineRings.word D A hb b∈words) : False := by
+    (mem : DiskCovering.N26.Lower.Minimality.NineRings.word D A hb b∈words) : False := by
   obtain ⟨block,_,stored⟩ := List.mem_flatMap.mp mem
   obtain ⟨s,hs,eq⟩ := List.mem_map.mp stored
   exact excludes D A hb full b cap hm bound block.verified hs eq
 
-end DiskCovering.N26.Minimality.FanSheets
+end DiskCovering.N26.Lower.Minimality.FanSheets

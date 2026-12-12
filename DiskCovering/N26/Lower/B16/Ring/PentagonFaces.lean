@@ -4,9 +4,13 @@ public import DiskCovering.N26.Lower.B16.Ring.PentagonBudget
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.PentagonBudget
-open Classification Classification.ActualCentral UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount _root_.DiskCovering.N26.Residual.Star
-open VoronoiFaceOrientation FiniteLinkEuler VoronoiStarArea VoronoiStarBudget
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.PentagonBudget
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (cross vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Rod (orient)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralRootBlock Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Residual.Star
+open Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.FiniteComplex.FiniteLinkEuler Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped Classical BigOperators
 noncomputable section
 
@@ -20,7 +24,7 @@ def outerSite (i : Fin 5) : Fin 7 := ⟨i.val,by omega⟩
 def vertices {n : Nat} (v : Fin 7 → Fin n) (t : Mark) : Finset (Fin n) := {v t.1,v t.2.1,v t.2.2}
 
 private theorem triangle_upper {n : ℕ} {c : Fin n→Point} {r : ℝ}
-    (h : RadialNormalization.NormalizedCover c r) (f : VoronoiFace c) (a b d : Fin n)
+    (h : Geometry.Radial.RadialNormalization.NormalizedCover c r) (f : VoronoiFace c) (a b d : Fin n)
     (eq : f.val={a,b,d}) : area f≤|orient (c a) (c b) (c d)|/2 := by
   let T := positiveTriangle f
   have valid := positiveTriangle_valid h f
@@ -42,8 +46,8 @@ private theorem triangle_upper {n : ℕ} {c : Fin n→Point} {r : ℝ}
   change (∑ e∈directedEdges T,cross (c e.1) (c e.2))≤_
   simp only [directedEdges,Finset.sum_insert,Finset.mem_insert,Finset.mem_singleton,ab,ac,bc,
     not_false_eq_true,or_self,Finset.sum_singleton]
-  simpa only [add_assoc] using cap T.a T.b T.c (by simp [Triangle.vertices])
-    (by simp [Triangle.vertices]) (by simp [Triangle.vertices])
+  simpa only [add_assoc] using cap T.a T.b T.c (by simp [Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])
+    (by simp [Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]) (by simp [Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices])
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
 
@@ -70,9 +74,9 @@ private theorem transfer (a b x y : Fin 7) (distinct : a≠b ∧ a≠x ∧ b≠x
     0<orient (P.point a) (P.point b) (P.point x) ↔ 0<orient (P.point b) (P.point a) (P.point y) := by
   obtain ⟨ab,ax,bx,ay,bev,xy⟩ := distinct
   constructor
-  · exact VoronoiFourStar.orient_other_face D.normalizedCover (P.injective.ne ab) (P.injective.ne ax)
+  · exact Geometry.UnitDiskVoronoi.VoronoiFourStar.orient_other_face D.normalizedCover (P.injective.ne ab) (P.injective.ne ax)
       (P.injective.ne bx) (P.injective.ne ay) (P.injective.ne bev) (P.injective.ne xy) left right
-  · apply VoronoiFourStar.orient_other_face D.normalizedCover (P.injective.ne ab.symm) (P.injective.ne bev)
+  · apply Geometry.UnitDiskVoronoi.VoronoiFourStar.orient_other_face D.normalizedCover (P.injective.ne ab.symm) (P.injective.ne bev)
       (P.injective.ne ay) (P.injective.ne bx) (P.injective.ne ax) (P.injective.ne xy.symm)
       (by simpa only [Finset.insert_comm] using right) (by simpa only [Finset.insert_comm] using left)
 
@@ -151,7 +155,7 @@ private theorem sameSigns (i : Fin 7) : 0<P.det 0 ↔ 0<P.det i := by
 private theorem central_bound :
     (∑ i : Fin 7,area (P.face (Fin.castAdd 5 i)))≤|signed P.rim| := by
   have sum_eq : (∑ i : Fin 7,P.det i)=2*signed P.rim := by
-    norm_num [Patch.det,Patch.rim,outerSite,tri,Fin.sum_univ_succ,signed,PentagonArea.signedArea,orient,cross,vsub]
+    norm_num [Patch.det,Patch.rim,outerSite,tri,Fin.sum_univ_succ,signed,Geometry.Basic.PentagonArea.signedArea,orient,cross,vsub]
     ring
   have each (i : Fin 7) : area (P.face (Fin.castAdd 5 i))≤|P.det i|/2 :=
     triangle_upper D.normalizedCover _ _ _ _ (P.core i)
@@ -186,7 +190,7 @@ theorem Patch.excludes (cap : R≤workingUpper) (hb : D.B=16) (ten : (originalBl
       rintro eq; rw [eq,Finset.insert_comm (P.apex i) x,Finset.pair_eq_singleton] at card
       have := two x (P.apex i); omega
     have xy : x≠y := by rintro eq; rw [eq,Finset.pair_eq_singleton] at card; have := two (P.apex i) y; omega
-    exact (Minimality.opposite_sq_of_labels (outside i) ax ay xy (P.opposite i)).symm
+    exact (DiskCovering.N26.Lower.Minimality.opposite_sq_of_labels (outside i) ax ay xy (P.opposite i)).symm
   have subset : selected⊆pool A := by
     rintro _ hit
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hit
@@ -202,4 +206,4 @@ theorem Patch.excludes (cap : R≤workingUpper) (hb : D.B=16) (ten : (originalBl
   exact add_le_add_left (div_le_div_of_nonneg_right (central_bound P) (sq_nonneg workingUpper)) _
 
 end
-end DiskCovering.N26.Residual.B16Ring.PentagonBudget
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.PentagonBudget

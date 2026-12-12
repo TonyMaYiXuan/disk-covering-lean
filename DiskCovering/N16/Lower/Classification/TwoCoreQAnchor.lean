@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreAnchorCap
 /-! Q on either actual endpoint of the same short BB chord. The checked
 Q cells are shared; no reflected copy of the configuration is introduced. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -92,4 +93,4 @@ theorem twoCore_price_Q_outer_anchors_right (ρ : ℝ) (s : TwoCoreInput ρ)
   exact twoCore_price_Q_from_anchor ρ s ic v w h hi hv hw a _ _ ha0 hcap hnear hfar hangle'
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

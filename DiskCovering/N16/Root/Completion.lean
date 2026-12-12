@@ -5,7 +5,7 @@ public import DiskCovering.N16.Root.Stress
 @[expose] public section
 
 /-! The fixed-root geometry and one high-precision residual certificate supply
-both original root facts. The public exit matches the N11 root interface. -/
+both original root facts for the sixteen-disk stationary root. -/
 
 namespace DiskCovering.N16.Root
 

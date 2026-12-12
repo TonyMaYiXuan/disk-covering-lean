@@ -5,7 +5,7 @@ meta import DiskCovering.N21.Lower.Classification.B13EnvelopePoint
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification.B13EnvelopePoint.Data
+namespace DiskCovering.N21.Lower.Classification.B13EnvelopePoint.Data
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
 
@@ -55,13 +55,13 @@ theorem zero_upper : closedValue 0 ≤ (upper atZero : ℝ) := by
   simpa only [reference_zero,Rat.cast_zero] using (sound atZero atZero_checked).value_le
 theorem b_upper : closedValue (b : ℝ) ≤ (upper atB : ℝ) := by
   simpa only [reference_b] using (sound atB atB_checked).value_le
-theorem b_physical : (b : ℝ) ∈ Set.Icc 0 (Real.arcsin Capacity.U/Real.pi) := by
+theorem b_physical : (b : ℝ) ∈ Set.Icc 0 (Real.arcsin DiskCovering.N21.Lower.Classification.Capacity.U/Real.pi) := by
   simpa only [reference_b] using point_physical atB atB_checked
 theorem entire_budget : upper atZero+6*upper atB+2*eta < 1 := by native_decide
 theorem reference_b12 : atB12.reference = b12 := by norm_num [atB12,b12,A]
 theorem b12_upper : closedValue (b12 : ℝ) ≤ (upper atB12 : ℝ) := by
   simpa only [reference_b12] using (sound atB12 atB12_checked).value_le
-theorem b12_interior : (b12 : ℝ) ∈ interior (Set.Icc 0 (Real.arcsin Capacity.U/Real.pi)) := by
+theorem b12_interior : (b12 : ℝ) ∈ interior (Set.Icc 0 (Real.arcsin DiskCovering.N21.Lower.Classification.Capacity.U/Real.pi)) := by
   have h := atB12_checked
   simp only [check,Bool.and_eq_true,decide_eq_true_eq,and_assoc] at h
   have hs := (Capacity.ScalarPointCertificate.sin_pi_contains
@@ -73,4 +73,4 @@ theorem b12_interior : (b12 : ℝ) ∈ interior (Set.Icc 0 (Real.arcsin Capacity
       norm_num [atB12,Capacity.ScalarPointCertificate.rationalU]) hs
   simpa only [reference_b12] using href
 theorem b12_budget : 8*upper atB12+2*eta < 1 := by native_decide
-end DiskCovering.N21.Classification.B13EnvelopePoint.Data
+end DiskCovering.N21.Lower.Classification.B13EnvelopePoint.Data

@@ -13,7 +13,7 @@ recovers the first site set.  Three-vertex faces cannot migrate to the
 other side, whose intersection with it has only two vertices.
 -/
 
-namespace DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 
 open scoped Classical
 
@@ -218,4 +218,4 @@ theorem SameFaces.image_eq [Fintype F] [Fintype G]
 
 
 end
-end DiskCovering.FiniteComplexGlue
+end DiskCovering.N12.Lower.Geometry.FiniteComplexGlue

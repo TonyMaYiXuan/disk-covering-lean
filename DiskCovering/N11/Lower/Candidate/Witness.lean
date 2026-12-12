@@ -8,7 +8,7 @@ public import Mathlib.Data.Rat.Defs
 /-! The fixed 120-bit proposal used by the eleven-disk candidate proof.
 This is finite integer data, not an assertion of its acceptance or of any
 continuous property. Regenerate with the offline certificate generator. -/
-namespace DiskCovering.N11.CandidateWitness11
+namespace DiskCovering.N11.Lower.Candidate.CandidateWitness11
 
 def scale : ℤ := 2^120
 
@@ -27,4 +27,4 @@ def weights (i : Fin 45) : ℤ := weightsData.get i
 def inverse (i j : Fin 20) : ℤ := (inverseData.get i).get j
 def response (i : Fin 20) (j : Fin 9) : ℤ := (responseData.get i).get j
 
-end DiskCovering.N11.CandidateWitness11
+end DiskCovering.N11.Lower.Candidate.CandidateWitness11

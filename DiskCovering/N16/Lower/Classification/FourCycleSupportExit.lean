@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.SmallCycleWinding
 /-! A real four-cycle of nonzero winding has four distinct support owners.
 The repeated-support bound itself is independent of the boundary count. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -50,4 +50,4 @@ theorem fourCycle_support_injective (s : SmallCycleInput 4)
     (fourCycle_of_repeated_support s hrep)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

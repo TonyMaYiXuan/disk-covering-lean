@@ -7,15 +7,17 @@ meta import DiskCovering.N26.Lower.B16.HardPairs.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16PentagonWords
-open Classification Classification.ActualCentral Classification.Uniform CentralRootBlock TwoLayerBoundaryCount
-open B16Ring B16UncappedWords
+namespace DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open Ring.Residual.B16Ring UncappedWords.Residual.B16UncappedWords
 
-def explicitWords := B16UncappedWords.closedWords ++ words
+def explicitWords := UncappedWords.Residual.B16UncappedWords.closedWords ++ words
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
-private theorem hard_faces : hardPairs.all (fun p => B16HardPairs.covers (model p.1 p.2))=true := by
+private theorem hard_faces : hardPairs.all (fun p => HardPairs.Residual.B16HardPairs.covers (model p.1 p.2))=true := by
   native_decide
 
 /-- Every one of the 49 named nonuniform ordinary eight-shell words is
@@ -28,7 +30,7 @@ theorem actual_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (cap : R≤workingUpper) : word D A hb cut∉explicitWords := by
   intro mem
   rcases List.mem_append.mp mem with simple|nontrivial
-  · exact B16UncappedWords.actual_excluded D A hb cut s8 ten full uncap cap simple
+  · exact UncappedWords.Residual.B16UncappedWords.actual_excluded D A hb cut s8 ten full uncap cap simple
   have pair := tabled D A hb cut s8 ten full uncap cap nontrivial
   have hit := List.all_eq_true.mp hard_faces _ pair
   let fs := model (word D A hb cut) (centralCode D A hb cut)
@@ -38,6 +40,6 @@ theorem actual_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     · exact List.mem_append_left _ (by simpa only [pins_eq] using inner)
     · exact List.mem_append_right _ (ordinary_real D A hb full uncap cut f outer)
   obtain ⟨T⟩ := full_face_realization D A hb full cut (by omega) net
-  exact B16HardPairs.excludes hm cap T hit
+  exact HardPairs.Residual.B16HardPairs.excludes hm cap T hit
 
-end DiskCovering.N26.Residual.B16PentagonWords
+end DiskCovering.N26.Lower.B16.PentagonWords.Residual.B16PentagonWords

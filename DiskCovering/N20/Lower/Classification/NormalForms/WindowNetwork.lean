@@ -9,11 +9,12 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.WindowShape
 model.  A face-set equality binds all generated model faces to actual shared
 witnesses.  No computed window or matrix condition is assumed. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.WindowGeometry
+namespace DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
+open Geometry.Basic (length_le_of_sq_le)
 
-open UnitDiskVoronoi Forest AngularGeometry CoreEnumeration LiteralTransport
+open Geometry.UnitDiskVoronoi Residual.Forest DiskCovering.N20.Lower.Classification.AngularGeometry DiskCovering.N20.Lower.Classification.CoreEnumeration DiskCovering.N20.Lower.Classification.LiteralTransport
 
-def networkFaces {B F : ℕ} (G : Network 20 B F) : CoreEnumeration.Complex :=
+def networkFaces {B F : ℕ} (G : Network 20 B F) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex :=
   Finset.univ.image (fun f : Fin F =>
     Finset.univ.image (fun j : Fin 3 => (G.face f j).val))
 
@@ -48,7 +49,7 @@ noncomputable def modelOfNetwork {n k F : ℕ} {p : Parameter} {u : Fin n → �
     let i : Fin (n+1) := ⟨(a%(n+1 : ℕ)).toNat,residue_lt hn a⟩
     have hi : i.val = (a%(n+1 : ℕ)).toNat := rfl
     have hnext : (finRotate (n+1) i).val = ((a+1)%(n+1 : ℕ)).toNat := by
-      rw [FiniteDirectedCycles.finRotate_val,hi]
+      rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hi]
       have hmod (m : ℕ) (hm : 11 ≤ m ∧ m ≤ 13) (z : ℤ) :
           ((z%(m+1 : ℕ)).toNat+1)%(m+1) = ((z+1)%(m+1 : ℕ)).toNat := by
         rcases hm with ⟨hl,hh⟩
@@ -86,19 +87,19 @@ theorem realized_of_network {n k F : ℕ} {p : Parameter} {u : Fin n → ℝ} {r
 
 theorem windows_of_network {branch : Fin 5} {p : Parameter}
     (hp : Presentation branch p) {n F : ℕ}
-    (hB : (CoreData.actual branch).boundary = n+1)
+    (hB : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary = n+1)
     {u : Fin n → ℝ} {r : ℝ} (G : Network 20 (n+1) F)
     (x : Realization G r) (hr : 0 ≤ r) (hrU : r ≤ radiusUpper)
     (howner : ∀ i, (G.owner i).val = i.val)
     (hangle : ∀ i, x.anchor i = boundaryPoint (fullAngle u i))
     (hu : OrderedAngles u)
-    (hfaces : model (n+1) (CoreData.actual branch).circle p ⊆ networkFaces G) :
-    ∃ M, Windows.run (CoreData.actual branch).boundary p.fans = some M ∧
-      OriginLens.Realizes (CoreData.actual branch).boundary M (phase u) ∧
-      M.size = (CoreData.actual branch).boundary := by
+    (hfaces : model (n+1) (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p ⊆ networkFaces G) :
+    ∃ M, DiskCovering.N20.Lower.Classification.NormalForms.Windows.run (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans = some M ∧
+      DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.Realizes (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary M (phase u) ∧
+      M.size = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary := by
   have hb := branch_boundaries branch
   have hn : 11 ≤ n ∧ n ≤ 13 := by omega
   obtain ⟨y⟩ := realized_of_network hn G x hr howner hangle hfaces
   exact presentation_windows hp hB y hu hr hrU
 
-end DiskCovering.N20.Classification.NormalForms.WindowGeometry
+end DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry

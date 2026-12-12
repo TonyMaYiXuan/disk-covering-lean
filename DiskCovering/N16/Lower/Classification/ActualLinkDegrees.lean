@@ -8,11 +8,12 @@ public import DiskCovering.N16.Lower.Classification.ActualLinks
 /-! Bind each actual Voronoi link degree to the number of actual faces on
 its corresponding original skeleton edge. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteLinkEuler
 open scoped Classical
 
 noncomputable section
@@ -144,7 +145,7 @@ theorem CyclicBoundaryOwnerWalk.actualLink_boundary_neighbors
   have hnext (j : Fin n) : model.nextEntryIndex j = finRotate n j := by
     apply Fin.ext
     simpa [CyclicBoundaryOwnerWalk.nextEntryIndex, n] using
-      (DiskCovering.FiniteDirectedCycles.finRotate_val j).symm
+      (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val j).symm
   have hprev : (finRotate n).symm i = prev := by
     apply (finRotate n).injective
     rw [(finRotate n).apply_symm_apply, ← hnext, model.nextEntryIndex_previousEntryIndex]
@@ -207,4 +208,4 @@ theorem CyclicBoundaryOwnerWalk.actualLink_previous_ne_following
   exact hprevEdge.ne (congrArg owner hindices).symm
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

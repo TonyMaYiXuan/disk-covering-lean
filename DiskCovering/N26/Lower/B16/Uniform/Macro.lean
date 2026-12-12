@@ -7,9 +7,11 @@ meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census.Macro
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census.Macro
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.Uniform Candidate UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators
 
 abbrev Site := Fin 24
@@ -59,7 +61,7 @@ private theorem finite_marks :
   · intro i j ne eq
     simpa [ne,eq] using options i j (hm j)
 
-private theorem compatible {V : Type*} [DecidableEq V] (t : FiniteLinkEuler.Triangle V)
+private theorem compatible {V : Type*} [DecidableEq V] (t : DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle V)
     {a b c d : V} (hb : (a,b)∈directedEdges t) (hd : (c,d)∈directedEdges t)
     (n : (a,b)≠(c,d)) : b=c ∨ d=a := by
   simp only [directedEdges,Finset.mem_insert,Finset.mem_singleton,Prod.mk.injEq] at hb hd
@@ -154,7 +156,7 @@ theorem first_options (i : Sector) :
 /-- A boundary site whose two true boundary sides occur in a single
 triangle cannot have another original Voronoi neighbour. -/
 theorem ear_only {n : ℕ} {c : Fin n → Point} {v first last : Fin n}
-    (P : VoronoiOrientedStarPath.Data c (fun _ => True) v first last)
+    (P : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.Data c (fun _ => True) v first last)
     (f : VoronoiFace c) (hf : v∈f.val) (ha : first∈f.val) (hb : last∈f.val)
     (w : Fin n) (hw : w≠v) (t : VoronoiFace c) (ht : v∈t.val) (wt : w∈t.val) :
     w=first ∨ w=last := by
@@ -178,10 +180,10 @@ theorem ear_only {n : ℕ} {c : Fin n → Point} {v first last : Fin n}
       dsimp only [a,b,l,r] at e e'
       have := P.length_ge_two
       omega
-  obtain ⟨z,hz⟩ := VoronoiStarCut.vertex_index P t trivial ht wt hw
+  obtain ⟨z,hz⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarCut.vertex_index P t trivial ht wt hw
   rcases (show z=l ∨ z=r by by_cases h : z.val=0; exact Or.inl (Fin.ext h); right; apply Fin.ext; dsimp [r]; have := z.isLt; omega) with ee|ee
   · rw [←hz,ee]; exact Or.inl P.first_eq
   · rw [←hz,ee]; exact Or.inr P.last_eq
 
 end
-end DiskCovering.N26.Residual.B16Uniform.Census.Macro
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census.Macro

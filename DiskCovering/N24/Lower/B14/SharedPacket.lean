@@ -6,9 +6,9 @@ public import DiskCovering.Exact.Certificate.IndexedListBlocks
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.SharedPacket
-open SharedEdge CompactData DiskCovering.Interval Kernels.TrianglePrice IndexedBlocks B13.OriginalTriangle
-open UnitDiskVoronoi RadialNormalization
+namespace DiskCovering.N24.Lower.B14.SharedPacket
+open DiskCovering.N24.Lower.B14.SharedEdge Exact.Certificate.CompactStream DiskCovering.Exact.Interval DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice DiskCovering.Exact.Certificate.IndexedBlocks B13.OriginalTriangle
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization
 
 inductive Mode where
   | separate (first second : Certificate)
@@ -71,7 +71,7 @@ def Row.methodCheck (r : Row) : Bool :=
     x.check && m.check && «matches» x p q (u/2) &&
       decide (p≤q ∧ |u|^2≤3 ∧ 2*x.upper≤r.ceiling ∧ mixedCap p q u 0 (m.cap |u|)≤r.ceiling)
 def Row.check (r : Row) : Bool :=
-  decide (r.a≤r.b ∧ r.b<11 ∧ r.c<14 ∧ Leaf.actual.shared r.a r.b r.c=r.target) && r.methodCheck
+  decide (r.a≤r.b ∧ r.b<11 ∧ r.c<14 ∧ DiskCovering.N24.Lower.B14.Leaf.actual.shared r.a r.b r.c=r.target) && r.methodCheck
 
 def atKey (t : Block Row) (a b : Fin 11) (c : Fin 14) : Bool :=
   let j := sharedIndex a b c
@@ -94,16 +94,16 @@ theorem separate_one {n : ℕ} {d : Fin n→Point} {r U : ℝ}
     {f : VoronoiFace d} {a b c : Fin n} (hf : f.val={a,b,c})
     (ab : a≠b) (ac : a≠c) (bc : b≠c)
     {C : Certificate} (ok : C.check=true) {p q u : ℚ} (prices : «matches» C p q u=true) :
-    VoronoiStarArea.area f/U^2+(p:ℝ)*corner f a+(q:ℝ)*corner f b+(u:ℝ)*corner f c ≤ (C.upper:ℝ) := by
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/U^2+(p:ℝ)*corner f a+(q:ℝ)*corner f b+(u:ℝ)*corner f c ≤ (C.upper:ℝ) := by
   obtain ⟨za,zb,zc⟩ := of_decide_eq_true prices
   have H := certificate_sound C ok (corner_mem f a).1 (corner_mem f b).1 (corner_mem f c).1
     (sum_angles h hf ab ac bc)
   rw [za,zb,zc] at H
   have non (i : Fin n) := Real.sin_nonneg_of_nonneg_of_le_pi (corner_mem f i).1 (corner_mem f i).2
-  have area0 : 0≤Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c) :=
+  have area0 : 0≤DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c) :=
     mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (non a)) (non b)) (non c)
   have co := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hr.le hU 2) area0
-  have A : VoronoiStarArea.area f/U^2≤Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c) := by
+  have A : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/U^2≤DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area (corner f a) (corner f b) (corner f c) := by
     apply (div_le_iff₀ (sq_pos_of_pos hu)).mpr
     simpa [mul_comm (U^2)] using (area_le h hr hf).trans co
   linarith only [H,A]
@@ -113,9 +113,9 @@ theorem Row.sound {r : Row} (accept : r.check=true) {n : ℕ} {d : Fin n→Point
     (h : NormalizedCover d ρ) (hr : 0<ρ) (hu : 0<U) (hU : ρ≤U)
     {f g : VoronoiFace d} {a b c e : Fin n} (F : f.val={a,b,c}) (G : g.val={a,b,e})
     (ab : a≠b) (ac : a≠c) (bc : b≠c) (ae : a≠e) (be : b≠e) :
-    VoronoiStarArea.area f/U^2 + (price r.a:ℝ)*corner f a + (price r.b:ℝ)*corner f b + (price r.c:ℝ)*corner f c +
-    (VoronoiStarArea.area g/U^2 + (price r.a:ℝ)*corner g a + (price r.b:ℝ)*corner g b) ≤
-    (Leaf.actual.shared r.a r.b r.c:ℝ)/10^12 := by
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/U^2 + (price r.a:ℝ)*corner f a + (price r.b:ℝ)*corner f b + (price r.c:ℝ)*corner f c +
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area g/U^2 + (price r.a:ℝ)*corner g a + (price r.b:ℝ)*corner g b) ≤
+    (DiskCovering.N24.Lower.B14.Leaf.actual.shared r.a r.b r.c:ℝ)/10^12 := by
   obtain ⟨key,mode⟩ := Bool.and_eq_true_iff.mp accept
   obtain ⟨_,_,_,eq⟩ := of_decide_eq_true key
   rw [eq]
@@ -139,4 +139,4 @@ theorem Row.sound {r : Row} (accept : r.check=true) {n : ℕ} {d : Fin n→Point
     simpa using J
 
 end
-end DiskCovering.N24.B14.SharedPacket
+end DiskCovering.N24.Lower.B14.SharedPacket

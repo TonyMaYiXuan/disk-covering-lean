@@ -5,8 +5,11 @@ meta import DiskCovering.N24.Lower.B16.PhaseOriginal
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhaseIncidence
-open PhaseFrameBindings PhaseNetwork UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B16.PhaseIncidence
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.N24.Lower.B16.PhaseFrameBindings DiskCovering.N24.Lower.B16.PhaseNetwork DiskCovering.Geometry.UnitDiskVoronoi
 
 abbrev Site := Fin 24
 abbrev Face := Fin 30
@@ -32,7 +35,7 @@ variable {N : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover N R) (hb : D.B=16)
 noncomputable def place (s : Site → Fin D.m) (g : Face → D.Face) (v : V) : Point :=
   if h : v.val<24 then D.center (s ⟨v.val,h⟩)
   else if t : v.val<54 then D.witness (g ⟨v.val-24,by omega⟩)
-  else D.boundary.switch (PathExclusion.port D hb ⟨v.val-54,by omega⟩)
+  else D.boundary.switch (DiskCovering.N24.Lower.B16.PathExclusion.port D hb ⟨v.val-54,by omega⟩)
 
 theorem at_site (s) (g) (j : Site) : place D hb s g (siteNode j)=D.center (s j) := by
   simp [place,siteNode,j.isLt]
@@ -42,12 +45,12 @@ theorem at_face (s) (g) (f : Face) : place D hb s g (faceNode f)=D.witness (g f)
   simp [place,faceNode,h]
 
 theorem at_port (s) (g) (k : Port) :
-    place D hb s g (port k)=D.boundary.switch (PathExclusion.port D hb k) := by
+    place D hb s g (port k)=D.boundary.switch (DiskCovering.N24.Lower.B16.PathExclusion.port D hb k) := by
   have h : ¬ (54 + k.val < 24) := by omega
   simp [place,port,h]
 
 theorem next_port (k : Port) :
-    PathExclusion.port D hb (next k)=D.boundary.next (PathExclusion.port D hb k) := by
+    DiskCovering.N24.Lower.B16.PathExclusion.port D hb (next k)=D.boundary.next (DiskCovering.N24.Lower.B16.PathExclusion.port D hb k) := by
   apply Fin.ext
   change (k.val+1)%16=(k.val+1)%D.B
   rw [hb]
@@ -56,11 +59,11 @@ theorem next_port (k : Port) :
 hypothesis is required of the labels. The second endpoint of a switch rod is
 the owner of the following boundary arc, including the wrap at 16. -/
 theorem excludes {i : Fin 5} (hu : D.rho≤comparisonRadius) (s : Site → Fin D.m)
-    (outer : ∀ k,s (ownerNode k)=D.boundary.owner (PathExclusion.port D hb k))
+    (outer : ∀ k,s (ownerNode k)=D.boundary.owner (DiskCovering.N24.Lower.B16.PathExclusion.port D hb k))
     (faces : ∀ f,∃ g : D.Face,∀ j,incident (net i) f j → s j∈g.val) : False := by
   classical
   choose g gon using faces
-  apply PhaseOriginal.excludes D hb hu i (place D hb s g)
+  apply DiskCovering.N24.Lower.B16.PhaseOriginal.excludes D hb hu i (place D hb s g)
   · intro k
     exact at_port D hb s g k
   · intro t
@@ -74,7 +77,7 @@ theorem excludes {i : Fin 5} (hu : D.rho≤comparisonRadius) (s : Site → Fin D
     · let k : Port := ⟨p.1.val-54,by have h:=p.1.isLt; omega⟩
       have ek : p.1=port k := Fin.ext (by change p.1.val=54+(p.1.val-54); omega)
       rw [ek,at_port]
-      have b:=D.boundary.switch_cells (PathExclusion.port D hb k)
+      have b:=D.boundary.switch_cells (DiskCovering.N24.Lower.B16.PathExclusion.port D hb k)
       rcases hcap cap with h|h
       · have e : j=ownerNode k := Fin.ext h
         rw [e,outer]
@@ -89,4 +92,4 @@ theorem excludes {i : Fin 5} (hu : D.rho≤comparisonRadius) (s : Site → Fin D
       rw [ef,at_face]
       exact D.witness_rods (g f) (gon f j mem)
 
-end DiskCovering.N24.B16.PhaseIncidence
+end DiskCovering.N24.Lower.B16.PhaseIncidence

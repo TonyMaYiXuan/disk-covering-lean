@@ -7,15 +7,16 @@ public import DiskCovering.N16.Root.Functions
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N16.Root.Circuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+namespace DiskCovering.N16.Root.Ranges.Circuit
+open DiskCovering.N16.Root.Circuit
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_ranges n range b (p : Point) (hp : InRootBox p.1 p.2)
   at p inputs [
-    (Interval.subset (by decide +kernel : CheckSubset ⟨tCenter-boxRadius,tCenter+boxRadius⟩ b0)
+    (Exact.Interval.subset (by decide +kernel : CheckSubset ⟨tCenter-boxRadius,tCenter+boxRadius⟩ b0)
       (show Contains ⟨tCenter-boxRadius,tCenter+boxRadius⟩ p.1 from ⟨hp.1,hp.2.1⟩)),
-    (Interval.subset (by decide +kernel : CheckSubset ⟨RCenter-boxRadius,RCenter+boxRadius⟩ b1)
+    (Exact.Interval.subset (by decide +kernel : CheckSubset ⟨RCenter-boxRadius,RCenter+boxRadius⟩ b1)
       (show Contains ⟨RCenter-boxRadius,RCenter+boxRadius⟩ p.2 from ⟨hp.2.2.1,hp.2.2.2⟩))
   ] nodes [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
@@ -37,4 +38,4 @@ arithmetic_dag_ranges n range b (p : Point) (hp : InRootBox p.1 p.2)
     192, 193, 194, 195, 196, 197, 198, 199
   ]
 
-end DiskCovering.N16.Root.Circuit
+end DiskCovering.N16.Root.Ranges.Circuit

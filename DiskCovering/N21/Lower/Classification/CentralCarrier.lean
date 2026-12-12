@@ -20,9 +20,10 @@ a three-site vertex.  Consequently a whole positive-radius disk is carried
 by the III faces, even when the origin lies on a site or an internal edge.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -37,22 +38,22 @@ theorem rho_third : D.rho < 1 / 3 := by
   exact (D.rho_lt.trans_le hR).trans hu
 
 include hR in
-theorem coreRadius_pos : 0 < D.coreRadius :=
-  D.coreRadius_pos_of_third (D.rho_third hR)
+theorem coreRadius_pos : 0 < (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.coreRadius D) :=
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.coreRadius_pos_of_third D) (D.rho_third hR)
 
 include hR in
-theorem core_carrier (x : Point) (hx : length x ≤ D.coreRadius) :
-    ∃ f : D.Face, f ∈ D.IIIfaces ∧ x ∈ D.faceCarrier f :=
-  D.core_carrier_of_third (D.rho_third hR) x hx
+theorem core_carrier (x : Point) (hx : length x ≤ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.coreRadius D)) :
+    ∃ f : D.Face, f ∈ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) ∧ x ∈ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.faceCarrier D) f :=
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.core_carrier_of_third D) (D.rho_third hR) x hx
 
 include hR in
-theorem IIIfaces_nonempty : D.IIIfaces.Nonempty :=
-  D.IIIfaces_nonempty_of_third (D.rho_third hR)
+theorem IIIfaces_nonempty : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).Nonempty :=
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces_nonempty_of_third D) (D.rho_third hR)
 
 include hR in
 theorem actual_supported_cycle_exists : Nonempty D.ActualSupportedCycle :=
-  D.actual_supported_cycle_exists_of_third (D.rho_third hR)
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.actual_supported_cycle_exists_of_third D) (D.rho_third hR)
 
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

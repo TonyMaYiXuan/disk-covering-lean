@@ -8,15 +8,16 @@ public import DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate
 Every point is reused: 71/1000, 3/40, 31/600, and the existing J row
 at 6/125. Each actual consumer retains the original four paired maxima.
 -/
-namespace DiskCovering.N23.Geometry.OuterNormalCapPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.OuterNormalCapPriceCertificate
+open Root (U gapCap)
 
-open SupportCapacity FiveChargeCapPriceCertificate
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate
 open scoped BigOperators
 
 structure PriceCertificate where
-  low : FiveChargeCapPriceCertificate.Pair
-  high : FiveChargeCapPriceCertificate.Pair
-  cap : FiveChargeCapPriceCertificate.Pair
+  low : DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.Pair
+  high : DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.Pair
+  cap : DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.Pair
   price : ℚ
   npCap : ℚ
   capCap : ℚ
@@ -71,7 +72,7 @@ theorem price_parts {d : PriceCertificate} (h : checkPrices d=true) :
   exact ⟨h.1.1.1,h.1.1.2,h.1.2,of_decide_eq_true h.2⟩
 
 structure Certificate where
-  npp : EarMixedPriceCertificate.Certificate
+  npp : DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.Certificate
   prices : PriceCertificate
   deriving DecidableEq, Repr
 
@@ -85,17 +86,17 @@ instance (d : Certificate) : Decidable (Facts d) := by
   infer_instance
 
 def check (d : Certificate) : Bool :=
-  EarMixedPriceCertificate.check d.npp && checkPrices d.prices && decide (Facts d)
+  DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.check d.npp && checkPrices d.prices && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    EarMixedPriceCertificate.check d.npp=true ∧ checkPrices d.prices=true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.check d.npp=true ∧ checkPrices d.prices=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1,h.1.2,of_decide_eq_true h.2⟩
 
 structure MiddleCertificate where
   prices : PriceCertificate
-  extraPatch : EarPriceCertificate.Certificate
+  extraPatch : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   deriving DecidableEq, Repr
 
 def MiddleFacts (d : MiddleCertificate) : Prop :=
@@ -110,10 +111,10 @@ instance (d : MiddleCertificate) : Decidable (MiddleFacts d) := by
   infer_instance
 
 def checkMiddle (d : MiddleCertificate) : Bool :=
-  checkPrices d.prices && EarPriceCertificate.check d.extraPatch && decide (MiddleFacts d)
+  checkPrices d.prices && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.extraPatch && decide (MiddleFacts d)
 
 theorem middle_parts {d : MiddleCertificate} (h : checkMiddle d=true) :
-    checkPrices d.prices=true ∧ EarPriceCertificate.check d.extraPatch=true ∧ MiddleFacts d := by
+    checkPrices d.prices=true ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.extraPatch=true ∧ MiddleFacts d := by
   unfold checkMiddle at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1,h.1.2,of_decide_eq_true h.2⟩
@@ -129,9 +130,9 @@ theorem np_bound {d : PriceCertificate} (h : checkPrices d=true) {c a : ℝ}
       (d.npCap : ℝ)-(d.price : ℝ)*(c+a) := by
   obtain ⟨hl,hh,_,hq,hθ,_,hcap⟩ := price_parts h
   have hEl := normal_line hl hc
-  have hJl := patch_line hl (EarMixedPriceCertificate.max_physical hc ha)
+  have hJl := patch_line hl (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hc ha)
   have hEh := normal_line hh hc
-  have hJh := patch_line hh (EarMixedPriceCertificate.max_physical hc ha)
+  have hJh := patch_line hh (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hc ha)
   have hlow : pricedEnvelope .E U 0 c+pricedEnvelope .J U 0 (max c a)/2≤
       (bIntercept d.low : ℝ)-(slope d.low.normal : ℝ)*c-
         (slope d.low.patch : ℝ)/2*max c a := by
@@ -170,7 +171,7 @@ theorem cap_bound {d : PriceCertificate} (h : checkPrices d=true) {c z γ : ℝ}
       (d.price : ℝ)*(c+z+γ)≤(d.capCap : ℝ)+(d.price : ℝ)*(27/100) := by
   obtain ⟨_,_,hc0,_,_,hs,hfinal⟩ := price_parts h
   have he := normal_line hc0 hc
-  have hj := patch_line hc0 (EarMixedPriceCertificate.max_physical hc hz)
+  have hj := patch_line hc0 (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hc hz)
   have hm := weighted_max_lower (x:=c) (y:=z)
     (show (0 : ℝ)≤(slope d.cap.normal : ℝ) by exact_mod_cast hs.1)
     (show (slope d.cap.normal : ℝ)≤(slope d.cap.patch : ℝ)/2 by exact_mod_cast hs.2.1)
@@ -201,7 +202,7 @@ theorem npp_bound {d : Certificate} (h : check d=true)
       (pricedEnvelope .J U 0 (max c w)+pricedEnvelope .J U 0 (max c a))/2≤
         (outerNppCap : ℝ)-(d.prices.price : ℝ)*(c+w+a) := by
   obtain ⟨hnpp,_,hn,_⟩ := check_parts h
-  have he := EarMixedPriceCertificate.sound hnpp hA hc hw ha
+  have he := DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.sound hnpp hA hc hw ha
   simpa only [hn.2.2.1,hn.2.2.2.1,hn.2.2.2.2,Rat.cast_zero] using he
 
 /-- Exterior cap: NPP(c1,w,a21), NP(c3,a23), cap NP(c4,z,gamma). -/
@@ -210,7 +211,7 @@ theorem paired_sound {d : Certificate} (h : check d=true)
     (ha : ∀i,a i∈physicalDomain U) (hw : w∈physicalDomain U) (hz : z∈physicalDomain U)
     (hresource : (resource : ℝ)≤(∑i,a i)+w+z+γ)
     (hcap : a 2+z+γ≤27/100) (hγ : γ≤1/6) :
-    FiveChargeCapPriceCertificate.pairedCapacity a w z≤(outerLimit : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairedCapacity a w z≤(outerLimit : ℝ) := by
   obtain ⟨_,hp,_,hf⟩ := check_parts h
   have hnpp := npp_bound h hA (ha 0) hw (ha 3)
   have hnp := np_bound hp (ha 1) (ha 4)
@@ -224,7 +225,7 @@ theorem paired_sound {d : Certificate} (h : check d=true)
   have hbudget : (outerNppCap : ℝ)+(outerNPCap : ℝ)+(capBound : ℝ)+
       (outerPrice : ℝ)*(27/100)-(outerPrice : ℝ)*(resource : ℝ)≤(outerLimit : ℝ) := by
     norm_num [outerNppCap,outerNPCap,capBound,outerPrice,resource,outerLimit,gapCap]
-  unfold FiveChargeCapPriceCertificate.pairedCapacity
+  unfold DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairedCapacity
   nlinarith only [hnpp,hnp,hcp,hr,hbudget]
 
 theorem extra_patch_bound {d : MiddleCertificate} (h : checkMiddle d=true) {c a : ℝ}
@@ -232,7 +233,7 @@ theorem extra_patch_bound {d : MiddleCertificate} (h : checkMiddle d=true) {c a 
     pricedEnvelope .J U 0 (max c a)/2≤
       (intercept d.extraPatch : ℝ)/2-(d.prices.price : ℝ)*a := by
   obtain ⟨hp,hJ,htag,hq,_⟩ := middle_parts h
-  have hj := row_line hJ (EarMixedPriceCertificate.max_physical hc ha)
+  have hj := row_line hJ (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical hc ha)
   rw [htag.1,htag.2.1] at hj
   norm_num only [Rat.cast_zero] at hj
   have hq0 : (0 : ℝ)≤(d.prices.price : ℝ) := by
@@ -250,7 +251,7 @@ theorem paired_middle_sound {d : MiddleCertificate} (h : checkMiddle d=true)
     (ha : ∀i,a i∈physicalDomain U) (hw : w∈physicalDomain U) (hz : z∈physicalDomain U)
     (hresource : (resource : ℝ)≤(∑i,a i)+w+z+γ)
     (hcap : a 0+w+γ≤27/100) (hγ : γ≤1/6) :
-    FiveChargeCapPriceCertificate.pairedCapacity a w z≤(middleLimit : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairedCapacity a w z≤(middleLimit : ℝ) := by
   obtain ⟨hp,_,_,_,hf⟩ := middle_parts h
   have hcp := cap_bound hp (ha 0) hw hcap hγ
   have he := extra_patch_bound h (ha 0) (ha 3)
@@ -266,8 +267,8 @@ theorem paired_middle_sound {d : MiddleCertificate} (h : checkMiddle d=true)
     norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_sub, Rat.cast_add,
       Rat.cast_mul] at hcast
     exact hcast
-  unfold FiveChargeCapPriceCertificate.pairedCapacity
+  unfold DiskCovering.N23.Lower.Geometry.FiveChargeCapPriceCertificate.pairedCapacity
   nlinarith only [hcp,he,hn1,hn2,hr,hb]
 
 end
-end DiskCovering.N23.Geometry.OuterNormalCapPriceCertificate
+end DiskCovering.N23.Lower.Geometry.OuterNormalCapPriceCertificate

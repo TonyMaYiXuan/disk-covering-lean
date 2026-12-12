@@ -21,10 +21,11 @@ is charged once, with its original physical boundary arc.
 
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (blend length vsmul)
 
 open scoped BigOperators
-open UnitDiskVoronoi RelativeBoundaryAngle DiskRayCone
+open Geometry.UnitDiskVoronoi Geometry.Wheel.RelativeBoundaryAngle Geometry.CentralPatch.DiskRayCone
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
@@ -34,23 +35,23 @@ variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 /-- One genuine cap covers all actual edges in this physical owner's fiber.
 The definition is independent of multiplicity and is also used by the M
 construction for two incident edges sharing one owner. -/
-def HasOwnerCap (j : Fin C.K) (kind : Residual.CapacityKind) : Prop :=
+def HasOwnerCap (j : Fin C.K) (kind : DiskCovering.N22.Lower.Residual.CapacityKind) : Prop :=
   ∃ a : ℝ, a∈Set.Icc (0:ℝ) 1 ∧
-    Residual.capacity kind (C.arcPartition.usedArc j)∈Set.Icc (0:ℝ) 1 ∧
+    DiskCovering.N22.Lower.Residual.capacity kind (C.arcPartition.usedArc j)∈Set.Icc (0:ℝ) 1 ∧
     ∀ i : Fin C.cycle.length, (C.support i).owner=C.usedOwner j →
       ∀ t scale u : ℝ, 0≤t → t≤1 → 0<scale →
         blend t (C.edgeStart i) (C.edgeEnd i)=vsmul scale (boundaryPoint u) →
-        FiniteCircularCaps.PeriodicCap a
-          (Residual.capacity kind (C.arcPartition.usedArc j)) u
+        Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap a
+          (DiskCovering.N22.Lower.Residual.capacity kind (C.arcPartition.usedArc j)) u
 
-theorem capacity_of_owner_caps (kind : Fin C.K → Residual.CapacityKind)
+theorem capacity_of_owner_caps (kind : Fin C.K → DiskCovering.N22.Lower.Residual.CapacityKind)
     (hcap : ∀ j, C.HasOwnerCap j (kind j)) :
-    1≤∑ j : Fin C.K, Residual.capacity (kind j) (C.arcPartition.usedArc j) := by
+    1≤∑ j : Fin C.K, DiskCovering.N22.Lower.Residual.capacity (kind j) (C.arcPartition.usedArc j) := by
   classical
   let a : Fin C.K → ℝ := fun j => Classical.choose (hcap j)
   have ha (j : Fin C.K) := Classical.choose_spec (hcap j)
-  apply FiniteCircularCaps.one_le_sum_widths a
-    (fun j => Residual.capacity (kind j) (C.arcPartition.usedArc j))
+  apply Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths a
+    (fun j => DiskCovering.N22.Lower.Residual.capacity (kind j) (C.arcPartition.usedArc j))
     (fun j => (ha j).1) (fun j => (ha j).2.1)
   intro u _hu
   obtain ⟨i,t,scale,ht0,ht1,hscale,hpoint⟩ :=
@@ -59,11 +60,11 @@ theorem capacity_of_owner_caps (kind : Fin C.K → Residual.CapacityKind)
   exact ⟨j,(ha j).2.2 i hj.symm t scale u ht0 ht1 hscale hpoint⟩
 
 theorem ordinary_capacity_mem (_C : D.ActualAngularCycle) (o : Fin D.B) (single : Bool) :
-    Residual.capacity (if single then .single else .repeated) (D.arc o) ∈
+    DiskCovering.N22.Lower.Residual.capacity (if single then .single else .repeated) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) ∈
       Set.Icc (0:ℝ) 1 := by
   have hT := D.ownerDistance_ge_five_halves o
-  have hT0 : 0<Residual.ownerDistance (D.arc o) := by linarith
-  have hTm : 0<Residual.ownerDistance (D.arc o)-1 := by linarith
+  have hT0 : 0<DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by linarith
+  have hTm : 0<DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-1 := by linarith
   have hasin (z : ℝ) (hz : 0≤z) : Real.arcsin z/Real.pi∈Set.Icc (0:ℝ) 1 := by
     have ha : 0≤Real.arcsin z := by
       simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin hz
@@ -75,45 +76,45 @@ theorem ordinary_capacity_mem (_C : D.ActualAngularCycle) (o : Fin D.B) (single 
   · exact hasin _ (div_nonneg (by norm_num) hTm.le)
 
 theorem marked_single_capacity_mem (_C : D.ActualAngularCycle) (o : Fin D.B) :
-    Residual.capacity .markedSingle (D.arc o)∈Set.Icc (0:ℝ) 1 := by
+    DiskCovering.N22.Lower.Residual.capacity .markedSingle ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)∈Set.Icc (0:ℝ) 1 := by
   have hT := D.ownerDistance_ge_five_halves o
-  have hratio : 0≤1/(Residual.ownerDistance (D.arc o)-1) :=
+  have hratio : 0≤1/(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-1) :=
     div_nonneg (by norm_num) (by linarith)
-  have ha : 0≤Real.arcsin (1/(Residual.ownerDistance (D.arc o)-1)) := by
+  have ha : 0≤Real.arcsin (1/(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-1)) := by
     simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin hratio
-  have hc := Real.arccos_nonneg ((Residual.ownerDistance (D.arc o)-1)/2)
+  have hc := Real.arccos_nonneg ((DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-1)/2)
   constructor
   · exact div_nonneg (add_nonneg ha hc) (by positivity)
   · apply (div_le_one (by positivity : 0<2*Real.pi)).mpr
-    have ha' := (Real.arcsin_mem_Icc (1/(Residual.ownerDistance (D.arc o)-1))).2
-    have hc' := Real.arccos_le_pi ((Residual.ownerDistance (D.arc o)-1)/2)
+    have ha' := (Real.arcsin_mem_Icc (1/(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-1))).2
+    have hc' := Real.arccos_le_pi ((DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-1)/2)
     linarith [Real.pi_pos]
 
 theorem single_owner_cap (j : Fin C.K) (hj : C.multiplicity j=1) :
     C.HasOwnerCap j .single := by
-  refine ⟨DiskRayCone.center (C.outsideWitness (C.representativeEdge j)),
-    DiskRayCone.center_mem _, C.ordinary_capacity_mem (C.usedOwner j) true, ?_⟩
+  refine ⟨Geometry.CentralPatch.DiskRayCone.center (C.outsideWitness (C.representativeEdge j)),
+    Geometry.CentralPatch.DiskRayCone.center_mem _, C.ordinary_capacity_mem (C.usedOwner j) true, ?_⟩
   intro i hi t scale u ht0 ht1 hscale hpoint
   have he := C.edge_eq_representative_of_single hj hi
   rw [he] at hpoint
   have hrods := C.outside_witness_rods (C.representativeEdge j)
   have hwidth := C.single_width_le_capacity (C.representativeEdge j)
   rw [C.representativeEdge_owner] at hwidth
-  apply DiskRayCone.periodicCap_mono hwidth
-  exact DiskRayCone.blend_ray_mem (by norm_num [Residual.U])
+  apply Geometry.CentralPatch.DiskRayCone.periodicCap_mono hwidth
+  exact Geometry.CentralPatch.DiskRayCone.blend_ray_mem (by norm_num [DiskCovering.N22.Lower.Residual.U])
     (C.outside_witness_avoids_origin _) ht0 ht1 hscale hpoint hrods.1 hrods.2.1
 
 theorem repeated_owner_cap (j : Fin C.K) : C.HasOwnerCap j .repeated := by
-  refine ⟨DiskRayCone.center (D.center (D.boundary.owner (C.usedOwner j))),
-    DiskRayCone.center_mem _, C.ordinary_capacity_mem (C.usedOwner j) false, ?_⟩
+  refine ⟨Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner (C.usedOwner j))),
+    Geometry.CentralPatch.DiskRayCone.center_mem _, C.ordinary_capacity_mem (C.usedOwner j) false, ?_⟩
   intro i hi t scale u ht0 ht1 hscale hpoint
   have hrods := C.edge_in_owner_disk i
   have hp : C.supportOwnerPoint i=D.center (D.boundary.owner (C.usedOwner j)) := by
     unfold supportOwnerPoint
     rw [hi]
   rw [hp] at hrods
-  apply DiskRayCone.periodicCap_mono (C.repeated_width_le_capacity (C.usedOwner j))
-  exact DiskRayCone.blend_ray_mem (by norm_num [Residual.U])
+  apply Geometry.CentralPatch.DiskRayCone.periodicCap_mono (C.repeated_width_le_capacity (C.usedOwner j))
+  exact Geometry.CentralPatch.DiskRayCone.blend_ray_mem (by norm_num [DiskCovering.N22.Lower.Residual.U])
     (D.owner_length_gt_two_U _) ht0 ht1 hscale hpoint hrods.1 hrods.2
 
 private theorem sqDist_swap (p q : Point) : sqDist p q=sqDist q p := by
@@ -121,8 +122,8 @@ private theorem sqDist_swap (p q : Point) : sqDist p q=sqDist q p := by
   ring
 
 theorem outside_witness_normalized_lower (i : Fin C.cycle.length) :
-    7/4≤length (C.outsideWitness i)/Residual.U := by
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+    7/4≤length (C.outsideWitness i)/DiskCovering.N22.Lower.Residual.U := by
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have ht := D.ownerDistance_ge_eleven_quarters (C.support i).owner
   have hw := C.outside_witness_length_lower i
   have hm := mul_le_mul_of_nonneg_left ht hu.le
@@ -131,32 +132,32 @@ theorem outside_witness_normalized_lower (i : Fin C.cycle.length) :
 
 /-- The free endpoint estimate uses its own actual disk contact. -/
 theorem outside_endpoint_free_angle (i : Fin C.cycle.length) {p : Point}
-    (hp : sqDist p (C.outsideWitness i)≤Residual.U^2) :
-    |angleLift p (DiskRayCone.phase (C.outsideWitness i))-
-      DiskRayCone.phase (C.outsideWitness i)| ≤
-      Real.arcsin (1/(Residual.ownerDistance (D.arc (C.support i).owner)-1)) := by
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+    (hp : sqDist p (C.outsideWitness i)≤DiskCovering.N22.Lower.Residual.U^2) :
+    |angleLift p (Geometry.CentralPatch.DiskRayCone.phase (C.outsideWitness i))-
+      Geometry.CentralPatch.DiskRayCone.phase (C.outsideWitness i)| ≤
+      Real.arcsin (1/(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1)) := by
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hw := C.outside_witness_avoids_origin i
-  have hproj := RelativeLiftAngle.projection_pos_of_disk hu.le hw hp
+  have hproj := Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hu.le hw hp
   have hp0 := length_pos_of_projection hproj
   have hW : 0<length (C.outsideWitness i) := hu.trans hw
-  have hratio0 : 0≤Residual.U/length (C.outsideWitness i) := div_nonneg hu.le hW.le
-  have hratio1 : Residual.U/length (C.outsideWitness i)≤1 :=
+  have hratio0 : 0≤DiskCovering.N22.Lower.Residual.U/length (C.outsideWitness i) := div_nonneg hu.le hW.le
+  have hratio1 : DiskCovering.N22.Lower.Residual.U/length (C.outsideWitness i)≤1 :=
     ((div_lt_one hW).mpr hw).le
-  have htheta : 0≤Real.arcsin (Residual.U/length (C.outsideWitness i)) := by
+  have htheta : 0≤Real.arcsin (DiskCovering.N22.Lower.Residual.U/length (C.outsideWitness i)) := by
     simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin hratio0
-  have hsin : Residual.U ≤ length (C.outsideWitness i)*
-      Real.sin (Real.arcsin (Residual.U/length (C.outsideWitness i))) := by
+  have hsin : DiskCovering.N22.Lower.Residual.U ≤ length (C.outsideWitness i)*
+      Real.sin (Real.arcsin (DiskCovering.N22.Lower.Residual.U/length (C.outsideWitness i))) := by
     rw [Real.sin_arcsin (by linarith) hratio1]
     field_simp [hW.ne']
     norm_num
   have hangle := Residual.BallEndpoint.endpoint_angle_le_sine hu.le hw le_rfl hp0
     (by simpa only [sqDist_swap] using hp)
     ⟨htheta,(Real.arcsin_mem_Icc _).2⟩ hsin
-  rw [RelativeLiftAngle.angle_eq_abs_lift hW hproj] at hangle
+  rw [Geometry.Wheel.RelativeLiftAngle.angle_eq_abs_lift hW hproj] at hangle
   have hwidth := C.single_width_le_capacity i
-  change Real.arcsin (Residual.U/length (C.outsideWitness i))/Real.pi ≤
-    Real.arcsin (1/(Residual.ownerDistance (D.arc (C.support i).owner)-1))/Real.pi at hwidth
+  change Real.arcsin (DiskCovering.N22.Lower.Residual.U/length (C.outsideWitness i))/Real.pi ≤
+    Real.arcsin (1/(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1))/Real.pi at hwidth
   have hangle' := (div_le_div_iff_of_pos_right Real.pi_pos).mp hwidth
   exact hangle.trans hangle'
 
@@ -164,48 +165,48 @@ theorem outside_endpoint_free_angle (i : Fin C.cycle.length) {p : Point}
 length is at most one and its true contact with the same witness remains.
 -/
 theorem outside_endpoint_origin_angle (i : Fin C.cycle.length) {p : Point}
-    (hp : sqDist p (C.outsideWitness i)≤Residual.U^2)
-    (hpU : length p≤Residual.U) :
-    |angleLift p (DiskRayCone.phase (C.outsideWitness i))-
-      DiskRayCone.phase (C.outsideWitness i)| ≤
-      Real.arccos ((Residual.ownerDistance (D.arc (C.support i).owner)-1)/2) := by
-  have hu : 0<Residual.U := by norm_num [Residual.U]
+    (hp : sqDist p (C.outsideWitness i)≤DiskCovering.N22.Lower.Residual.U^2)
+    (hpU : length p≤DiskCovering.N22.Lower.Residual.U) :
+    |angleLift p (Geometry.CentralPatch.DiskRayCone.phase (C.outsideWitness i))-
+      Geometry.CentralPatch.DiskRayCone.phase (C.outsideWitness i)| ≤
+      Real.arccos ((DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1)/2) := by
+  have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hw := C.outside_witness_avoids_origin i
   have hW : 0<length (C.outsideWitness i) := hu.trans hw
-  have hproj := RelativeLiftAngle.projection_pos_of_disk hu.le hw hp
+  have hproj := Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hu.le hw hp
   have hp0 := length_pos_of_projection hproj
-  let w := vsmul (1/Residual.U) (C.outsideWitness i)
-  let x := vsmul (1/Residual.U) p
-  have hscale : 0<1/Residual.U := one_div_pos.mpr hu
-  have hwlen : length w=length (C.outsideWitness i)/Residual.U := by
+  let w := vsmul (1/DiskCovering.N22.Lower.Residual.U) (C.outsideWitness i)
+  let x := vsmul (1/DiskCovering.N22.Lower.Residual.U) p
+  have hscale : 0<1/DiskCovering.N22.Lower.Residual.U := one_div_pos.mpr hu
+  have hwlen : length w=length (C.outsideWitness i)/DiskCovering.N22.Lower.Residual.U := by
     dsimp only [w]
-    rw [RelativeLiftAngle.length_smul hscale.le]
+    rw [Geometry.Wheel.RelativeLiftAngle.length_smul hscale.le]
     ring
-  have hxlen : length x=length p/Residual.U := by
+  have hxlen : length x=length p/DiskCovering.N22.Lower.Residual.U := by
     dsimp only [x]
-    rw [RelativeLiftAngle.length_smul hscale.le]
+    rw [Geometry.Wheel.RelativeLiftAngle.length_smul hscale.le]
     ring
   have hw2 : 2≤length w^2 := by
     rw [hwlen]
     nlinarith [C.outside_witness_normalized_lower i,
-      sq_nonneg (length (C.outsideWitness i)/Residual.U-7/4)]
+      sq_nonneg (length (C.outsideWitness i)/DiskCovering.N22.Lower.Residual.U-7/4)]
   have hx0 : 0<length x := by rw [hxlen]; exact div_pos hp0 hu
   have hx1 : length x≤1 := by rw [hxlen]; exact (div_le_one hu).mpr hpU
   have hcontact : sqDist w x≤1 := by
-    change sqDist (vsmul (1/Residual.U) (C.outsideWitness i))
-      (vsmul (1/Residual.U) p)≤1
-    rw [DiskRayCone.sqDist_smul]
+    change sqDist (vsmul (1/DiskCovering.N22.Lower.Residual.U) (C.outsideWitness i))
+      (vsmul (1/DiskCovering.N22.Lower.Residual.U) p)≤1
+    rw [Geometry.CentralPatch.DiskRayCone.sqDist_smul]
     have hmul := mul_le_mul_of_nonneg_left
-      (show sqDist (C.outsideWitness i) p≤Residual.U^2 by
-        simpa only [sqDist_swap] using hp) (sq_nonneg (1/Residual.U))
-    have hid : (1/Residual.U)^2*Residual.U^2=1 := by field_simp [hu.ne']
+      (show sqDist (C.outsideWitness i) p≤DiskCovering.N22.Lower.Residual.U^2 by
+        simpa only [sqDist_swap] using hp) (sq_nonneg (1/DiskCovering.N22.Lower.Residual.U))
+    have hid : (1/DiskCovering.N22.Lower.Residual.U)^2*DiskCovering.N22.Lower.Residual.U^2=1 := by field_simp [hu.ne']
     exact hmul.trans_eq hid
   have hangle := Residual.BallEndpoint.origin_endpoint_angle_le hw2 hx0 hx1 hcontact
-  have hsame : VectorAngle.angle w x=VectorAngle.angle (C.outsideWitness i) p :=
-    RelativeLiftAngle.angle_smul hscale hscale hW hp0
-  rw [hsame, RelativeLiftAngle.angle_eq_abs_lift hW hproj, hwlen] at hangle
-  have hlower : Residual.ownerDistance (D.arc (C.support i).owner)-1 ≤
-      length (C.outsideWitness i)/Residual.U := by
+  have hsame : Geometry.Basic.VectorAngle.angle w x=Geometry.Basic.VectorAngle.angle (C.outsideWitness i) p :=
+    Geometry.Wheel.RelativeLiftAngle.angle_smul hscale hscale hW hp0
+  rw [hsame, Geometry.Wheel.RelativeLiftAngle.angle_eq_abs_lift hW hproj, hwlen] at hangle
+  have hlower : DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1 ≤
+      length (C.outsideWitness i)/DiskCovering.N22.Lower.Residual.U := by
     apply (le_div_iff₀ hu).mpr
     simpa only [mul_comm] using C.outside_witness_length_lower i
   exact hangle.trans (Real.arccos_le_arccos (by linarith))
@@ -214,33 +215,33 @@ theorem marked_edge_cap (i : Fin C.cycle.length)
     (horigin : C.edgeStart i=D.center D.originSite ∨ C.edgeEnd i=D.center D.originSite)
     {t scale u : ℝ} (ht0 : 0≤t) (ht1 : t≤1) (hscale : 0<scale)
     (hpoint : blend t (C.edgeStart i) (C.edgeEnd i)=vsmul scale (boundaryPoint u)) :
-    FiniteCircularCaps.PeriodicCap
-      (AngularSegment.segmentCapCenter (C.edgeStart i) (C.edgeEnd i)
-        (DiskRayCone.phase (C.outsideWitness i)))
-      (Residual.capacity .markedSingle (D.arc (C.support i).owner)) u := by
-  have hu : 0≤Residual.U := by norm_num [Residual.U]
+    Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap
+      (Geometry.Rod.AngularSegment.segmentCapCenter (C.edgeStart i) (C.edgeEnd i)
+        (Geometry.CentralPatch.DiskRayCone.phase (C.outsideWitness i)))
+      (DiskCovering.N22.Lower.Residual.capacity .markedSingle ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)) u := by
+  have hu : 0≤DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hrods := C.outside_witness_rods i
-  have hp := RelativeLiftAngle.projection_pos_of_disk hu (C.outside_witness_avoids_origin i)
+  have hp := Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hu (C.outside_witness_avoids_origin i)
     hrods.1
-  have hq := RelativeLiftAngle.projection_pos_of_disk hu (C.outside_witness_avoids_origin i)
+  have hq := Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hu (C.outside_witness_avoids_origin i)
     hrods.2.1
-  have horiginU : length (D.center D.originSite)≤Residual.U :=
+  have horiginU : length (D.center D.originSite)≤DiskCovering.N22.Lower.Residual.U :=
     D.originSite_length.trans D.rho_lt_U.le
   have hwidth :
-      Real.arcsin (1/(Residual.ownerDistance (D.arc (C.support i).owner)-1)) +
-        Real.arccos ((Residual.ownerDistance (D.arc (C.support i).owner)-1)/2) =
-      2*Real.pi*Residual.capacity .markedSingle (D.arc (C.support i).owner) := by
-    dsimp [Residual.capacity]
+      Real.arcsin (1/(DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1)) +
+        Real.arccos ((DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1)/2) =
+      2*Real.pi*DiskCovering.N22.Lower.Residual.capacity .markedSingle ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) := by
+    dsimp [DiskCovering.N22.Lower.Residual.capacity]
     field_simp [Real.pi_ne_zero]
   rcases horigin with hleft | hright
   · have hmark := C.outside_endpoint_origin_angle i hrods.1
       (by rw [hleft]; exact horiginU)
     have hfree := C.outside_endpoint_free_angle i hrods.2.1
-    exact AngularSegment.segment_cap hp hq ht0 ht1 hscale hpoint hmark hfree (by linarith)
+    exact Geometry.Rod.AngularSegment.segment_cap hp hq ht0 ht1 hscale hpoint hmark hfree (by linarith)
   · have hfree := C.outside_endpoint_free_angle i hrods.1
     have hmark := C.outside_endpoint_origin_angle i hrods.2.1
       (by rw [hright]; exact horiginU)
-    exact AngularSegment.segment_cap hp hq ht0 ht1 hscale hpoint hfree hmark hwidth.le
+    exact Geometry.Rod.AngularSegment.segment_cap hp hq ht0 ht1 hscale hpoint hfree hmark hwidth.le
 
 theorem representative_incident (j : Fin C.K) (hj : C.multiplicity j=1)
     (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.originSite)
@@ -261,10 +262,10 @@ theorem marked_single_owner_cap (j : Fin C.K) (hj : C.multiplicity j=1)
     (hmarked : C.edgeStart (C.representativeEdge j)=D.center D.originSite ∨
       C.edgeEnd (C.representativeEdge j)=D.center D.originSite) :
     C.HasOwnerCap j .markedSingle := by
-  refine ⟨AngularSegment.segmentCapCenter (C.edgeStart (C.representativeEdge j))
+  refine ⟨Geometry.Rod.AngularSegment.segmentCapCenter (C.edgeStart (C.representativeEdge j))
       (C.edgeEnd (C.representativeEdge j))
-      (DiskRayCone.phase (C.outsideWitness (C.representativeEdge j))),
-    AngularSegment.segmentCapCenter_mem _ _ _,
+      (Geometry.CentralPatch.DiskRayCone.phase (C.outsideWitness (C.representativeEdge j))),
+    Geometry.Rod.AngularSegment.segmentCapCenter_mem _ _ _,
     C.marked_single_capacity_mem (C.usedOwner j), ?_⟩
   intro i hi t scale u ht0 ht1 hscale hpoint
   have he := C.edge_eq_representative_of_single hj hi
@@ -288,11 +289,11 @@ theorem marked_double_owner_cap (j : Fin C.K)
     simp
   have hT := D.ownerDistance_le_three_of_origin_face (C.usedOwner j)
     (C.support e).outside D.originSite ho hmark D.originSite_sq
-  have hwidth := MarkedLensCone.aperture_mem
+  have hwidth := Geometry.CentralPatch.MarkedLensCone.aperture_mem
     (D.ownerDistance_ge_eleven_quarters (C.usedOwner j)) hT
-  rw [StrictVoronoiCover.markedDouble_aperture] at hwidth
-  refine ⟨DiskRayCone.center (D.center (D.boundary.owner (C.usedOwner j))),
-    DiskRayCone.center_mem _, hwidth, ?_⟩
+  rw [DiskCovering.N22.Lower.Classification.StrictVoronoiCover.markedDouble_aperture] at hwidth
+  refine ⟨Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner (C.usedOwner j))),
+    Geometry.CentralPatch.DiskRayCone.center_mem _, hwidth, ?_⟩
   intro i hi t scale u ht0 ht1 hscale hpoint
   simpa only [hi, C.arcPartition_used] using
     C.marked_edge_ray_cap i (hmarked i hi) ht0 ht1 hscale hpoint
@@ -337,30 +338,30 @@ theorem marked_double_owner_cap_of_incident (j : Fin C.K) (hj : C.multiplicity j
     (hsame : C.previousOwner i=C.nextOwner i) : C.HasOwnerCap j .markedDouble :=
   C.marked_double_owner_cap j (C.same_double_fiber_marked j hj i hi howner hsame)
 
-private theorem single_domain (o : Fin D.B) : Residual.capacityDomain .single (D.arc o) :=
+private theorem single_domain (o : Fin D.B) : DiskCovering.N22.Lower.Residual.capacityDomain .single ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) :=
   ⟨(D.physical_capacity_domain o).1,(D.physical_capacity_domain o).2,by simp⟩
 
-private theorem repeated_domain (o : Fin D.B) : Residual.capacityDomain .repeated (D.arc o) :=
+private theorem repeated_domain (o : Fin D.B) : DiskCovering.N22.Lower.Residual.capacityDomain .repeated ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) :=
   ⟨(D.physical_capacity_domain o).1,(D.physical_capacity_domain o).2,by simp⟩
 
 private theorem marked_single_domain (o : Fin D.B)
-    (hT : Residual.ownerDistance (D.arc o)≤3) :
-    Residual.capacityDomain .markedSingle (D.arc o) :=
+    (hT : DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤3) :
+    DiskCovering.N22.Lower.Residual.capacityDomain .markedSingle ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) :=
   ⟨(D.physical_capacity_domain o).1,(D.physical_capacity_domain o).2,fun _ => hT⟩
 
 private theorem marked_double_domain (o : Fin D.B)
-    (hT : Residual.ownerDistance (D.arc o)≤3) :
-    Residual.capacityDomain .markedDouble (D.arc o) :=
+    (hT : DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤3) :
+    DiskCovering.N22.Lower.Residual.capacityDomain .markedDouble ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) :=
   ⟨(D.physical_capacity_domain o).1,(D.physical_capacity_domain o).2,fun _ => hT⟩
 
 /-- Two actual distinct incident owners carry J in the all-single case. -/
 theorem all_single_marked_capacity (hcount : C.cycle.length=C.K)
     (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.originSite) :
     ∃ j l : Fin C.K, j≠l ∧
-      (∀ q : Fin C.K, Residual.capacityDomain
+      (∀ q : Fin C.K, DiskCovering.N22.Lower.Residual.capacityDomain
         (Residual.RoleConsumers.twoMarked j l .markedSingle .markedSingle q)
         (C.arcPartition.usedArc q)) ∧
-      1≤∑ q : Fin C.K, Residual.capacity
+      1≤∑ q : Fin C.K, DiskCovering.N22.Lower.Residual.capacity
         (Residual.RoleConsumers.twoMarked j l .markedSingle .markedSingle q)
         (C.arcPartition.usedArc q) := by
   classical
@@ -399,9 +400,9 @@ theorem same_double_marked_capacity (hcount : C.cycle.length=C.K+1)
     (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.originSite)
     (hsame : C.previousOwner i=C.nextOwner i) :
     ∃ j : Fin C.K,
-      (∀ q : Fin C.K, Residual.capacityDomain
+      (∀ q : Fin C.K, DiskCovering.N22.Lower.Residual.capacityDomain
         (Residual.RoleConsumers.oneMarked j .markedDouble q) (C.arcPartition.usedArc q)) ∧
-      1≤∑ q : Fin C.K, Residual.capacity
+      1≤∑ q : Fin C.K, DiskCovering.N22.Lower.Residual.capacity
         (Residual.RoleConsumers.oneMarked j .markedDouble q) (C.arcPartition.usedArc q) := by
   classical
   obtain ⟨j,hj,howner,hT,hones⟩ := C.same_double_marked_roles hcount i hi hsame
@@ -429,10 +430,10 @@ theorem different_double_marked_capacity (hcount : C.cycle.length=C.K+1)
     (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.originSite)
     (hdiff : C.previousOwner i≠C.nextOwner i) :
     ∃ repeated marked : Fin C.K, repeated≠marked ∧
-      (∀ q : Fin C.K, Residual.capacityDomain
+      (∀ q : Fin C.K, DiskCovering.N22.Lower.Residual.capacityDomain
         (Residual.RoleConsumers.twoMarked repeated marked .repeated .markedSingle q)
         (C.arcPartition.usedArc q)) ∧
-      1≤∑ q : Fin C.K, Residual.capacity
+      1≤∑ q : Fin C.K, DiskCovering.N22.Lower.Residual.capacity
         (Residual.RoleConsumers.twoMarked repeated marked .repeated .markedSingle q)
         (C.arcPartition.usedArc q) := by
   classical
@@ -465,11 +466,11 @@ theorem different_double_marked_capacity (hcount : C.cycle.length=C.K+1)
       · simpa only [Residual.RoleConsumers.twoMarked, ite_eq_right hqr, ite_eq_right hqm] using
           C.single_owner_cap q (hones q hqr)
 
-private theorem seven_role_excluded {B K : ℕ} (a : Residual.ArcPartition B K)
+private theorem seven_role_excluded {B K : ℕ} (a : DiskCovering.N22.Lower.Residual.ArcPartition B K)
     (hB : B=14 ∨ B=15) (hK : K=7) (j l : Fin K) (hne : j≠l)
-    (hdomain : ∀ q, Residual.capacityDomain
+    (hdomain : ∀ q, DiskCovering.N22.Lower.Residual.capacityDomain
       (Residual.RoleConsumers.twoMarked j l .markedSingle .markedSingle q) (a.usedArc q))
-    (hcycle : 1≤∑ q, Residual.capacity
+    (hcycle : 1≤∑ q, DiskCovering.N22.Lower.Residual.capacity
       (Residual.RoleConsumers.twoMarked j l .markedSingle .markedSingle q) (a.usedArc q)) :
     False := by
   subst K
@@ -477,43 +478,43 @@ private theorem seven_role_excluded {B K : ℕ} (a : Residual.ArcPartition B K)
   · exact Residual.RoleConsumers.b14_seven_excluded_at a j l hne hdomain hcycle
   · exact Residual.RoleConsumers.b15_seven_excluded_at a j l hne hdomain hcycle
 
-private theorem eight_role_excluded {B K : ℕ} (a : Residual.ArcPartition B K)
+private theorem eight_role_excluded {B K : ℕ} (a : DiskCovering.N22.Lower.Residual.ArcPartition B K)
     (hB : B=14) (hK : K=8) (j l : Fin K) (hne : j≠l)
-    (hdomain : ∀ q, Residual.capacityDomain
+    (hdomain : ∀ q, DiskCovering.N22.Lower.Residual.capacityDomain
       (Residual.RoleConsumers.twoMarked j l .markedSingle .markedSingle q) (a.usedArc q))
-    (hcycle : 1≤∑ q, Residual.capacity
+    (hcycle : 1≤∑ q, DiskCovering.N22.Lower.Residual.capacity
       (Residual.RoleConsumers.twoMarked j l .markedSingle .markedSingle q) (a.usedArc q)) :
     False := by
   subst B
   subst K
   exact Residual.RoleConsumers.b14_eight_excluded_at a j l hne hdomain hcycle
 
-private theorem same_fifteen_role_excluded {B K : ℕ} (a : Residual.ArcPartition B K)
+private theorem same_fifteen_role_excluded {B K : ℕ} (a : DiskCovering.N22.Lower.Residual.ArcPartition B K)
     (hB : B=15) (hK : K=6) (j : Fin K)
-    (hdomain : ∀ q, Residual.capacityDomain
+    (hdomain : ∀ q, DiskCovering.N22.Lower.Residual.capacityDomain
       (Residual.RoleConsumers.oneMarked j .markedDouble q) (a.usedArc q))
-    (hcycle : 1≤∑ q, Residual.capacity
+    (hcycle : 1≤∑ q, DiskCovering.N22.Lower.Residual.capacity
       (Residual.RoleConsumers.oneMarked j .markedDouble q) (a.usedArc q)) : False := by
   subst B
   subst K
   exact Residual.RoleConsumers.b15_same_excluded_at a j hdomain hcycle
 
-private theorem different_fifteen_role_excluded {B K : ℕ} (a : Residual.ArcPartition B K)
+private theorem different_fifteen_role_excluded {B K : ℕ} (a : DiskCovering.N22.Lower.Residual.ArcPartition B K)
     (hB : B=15) (hK : K=6) (j l : Fin K) (hne : j≠l)
-    (hdomain : ∀ q, Residual.capacityDomain
+    (hdomain : ∀ q, DiskCovering.N22.Lower.Residual.capacityDomain
       (Residual.RoleConsumers.twoMarked j l .repeated .markedSingle q) (a.usedArc q))
-    (hcycle : 1≤∑ q, Residual.capacity
+    (hcycle : 1≤∑ q, DiskCovering.N22.Lower.Residual.capacity
       (Residual.RoleConsumers.twoMarked j l .repeated .markedSingle q) (a.usedArc q)) :
     False := by
   subst B
   subst K
   exact Residual.RoleConsumers.b15_different_excluded_at a j l hne hdomain hcycle
 
-private theorem same_thirteen_role_excluded {B K : ℕ} (a : Residual.ArcPartition B K)
+private theorem same_thirteen_role_excluded {B K : ℕ} (a : DiskCovering.N22.Lower.Residual.ArcPartition B K)
     (hB : B=13) (hK : K=7) (j : Fin K)
-    (hdomain : ∀ q, Residual.capacityDomain
+    (hdomain : ∀ q, DiskCovering.N22.Lower.Residual.capacityDomain
       (Residual.RoleConsumers.oneMarked j .markedDouble q) (a.usedArc q))
-    (hcycle : 1≤∑ q, Residual.capacity
+    (hcycle : 1≤∑ q, DiskCovering.N22.Lower.Residual.capacity
       (Residual.RoleConsumers.oneMarked j .markedDouble q) (a.usedArc q)) : False := by
   subst B
   subst K
@@ -642,4 +643,4 @@ theorem four_parent_counts :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

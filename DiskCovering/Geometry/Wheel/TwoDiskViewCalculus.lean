@@ -15,7 +15,7 @@ convexity includes both endpoints by continuity. Attaching this function to
 an actual circle configuration remains a separate geometric statement.
 -/
 
-namespace DiskCovering.TwoDiskViewCalculus
+namespace DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
 noncomputable section
 
 def view (r x : ℝ) : ℝ := Real.arcsin (Real.sin (x / 2) / r)
@@ -178,4 +178,4 @@ theorem view_midpoint_le {r x y : ℝ} (hr0 : 0 < r) (hrhalf : r < 1 / 2)
   linarith
 
 end
-end DiskCovering.TwoDiskViewCalculus
+end DiskCovering.Geometry.Wheel.TwoDiskViewCalculus

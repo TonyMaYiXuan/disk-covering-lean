@@ -20,9 +20,10 @@ measure decomposition; actual Voronoi extraction remains a separate task.
 
 -/
 
-namespace DiskCovering.WheelPriceSupport
+namespace DiskCovering.Geometry.Wheel.WheelPriceSupport
+open DiskCovering.Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq sqNorm vsub)
 
-open WheelScalarAlgebra WheelAreaCalculus WheelArcCalculus
+open DiskCovering.Geometry.Wheel.WheelScalarAlgebra DiskCovering.Geometry.Wheel.WheelAreaCalculus DiskCovering.Geometry.Wheel.WheelArcCalculus
 noncomputable section
 
 def priceLambda (r : ℝ) : ℝ := (r ^ 2 + 2 * r - 1) / 4
@@ -133,14 +134,14 @@ theorem pricedSector_le_anchor {r mu lam a0 a : ℝ}
 
 theorem curvedSector_eq_segment {r a : ℝ}
     (hr0 : 0 ≤ r) (hrhalf : r ≤ 1 / 2) :
-    curvedSector r a = WheelArcCalculus.segment (arcAngle r a / 2) + r ^ 2 * Real.sin a / 2 := by
+    curvedSector r a = DiskCovering.Geometry.Wheel.WheelArcCalculus.segment (arcAngle r a / 2) + r ^ 2 * Real.sin a / 2 := by
   have hslo := Real.neg_one_le_sin (a / 2)
   have hshi := Real.sin_le_one (a / 2)
   have hlo := mul_le_mul_of_nonneg_left hslo hr0
   have hhi := mul_le_mul_of_nonneg_left hshi hr0
   have hxlo : -1 ≤ r * Real.sin (a / 2) := by nlinarith [hlo, hrhalf]
   have hxhi : r * Real.sin (a / 2) ≤ 1 := by nlinarith [hhi, hrhalf]
-  unfold curvedSector WheelArcCalculus.segment arcAngle
+  unfold curvedSector DiskCovering.Geometry.Wheel.WheelArcCalculus.segment arcAngle
   rw [show 2 * Real.arcsin (r * Real.sin (a / 2)) / 2 =
     Real.arcsin (r * Real.sin (a / 2)) by ring]
   rw [Real.sin_arcsin hxlo hxhi, Real.cos_arcsin]
@@ -176,7 +177,7 @@ theorem arcContribution_le_triangle_envelope {r alpha u : ℝ} {center : Point}
         (vsub (Real.cos u, -Real.sin u) center) =
       length (vsub (Real.cos u, Real.sin u) center) *
         length (vsub (Real.cos u, -Real.sin u) center) * Real.cos alpha) :
-    DirectArcArea.arcContribution u center ≤ WheelArcCalculus.segment u + r ^ 2 * Real.sin alpha / 2 := by
+    DiskCovering.Geometry.Wheel.DirectArcArea.arcContribution u center ≤ DiskCovering.Geometry.Wheel.WheelArcCalculus.segment u + r ^ 2 * Real.sin alpha / 2 := by
   let p := vsub (Real.cos u, Real.sin u) center
   let q := vsub (Real.cos u, -Real.sin u) center
   let a := length p
@@ -212,7 +213,7 @@ theorem arcContribution_le_triangle_envelope {r alpha u : ℝ} {center : Point}
       _ ≤ r * r := mul_le_mul_of_nonneg_left hbr hr
       _ = r ^ 2 := by ring
   have hprod := mul_le_mul_of_nonneg_right hab hsa0
-  unfold DirectArcArea.arcContribution WheelArcCalculus.segment
+  unfold DiskCovering.Geometry.Wheel.DirectArcArea.arcContribution DiskCovering.Geometry.Wheel.WheelArcCalculus.segment
   nlinarith [hdetEq, hprod]
 
 /-- The repaired pointwise support bound for actual normalized endpoint data.
@@ -228,25 +229,25 @@ theorem arcContribution_le_clipped_support {r alpha u mu : ℝ} {center : Point}
         (vsub (Real.cos u, -Real.sin u) center) =
       length (vsub (Real.cos u, Real.sin u) center) *
         length (vsub (Real.cos u, -Real.sin u) center) * Real.cos alpha) :
-    DirectArcArea.arcContribution u center - priceLambda r * alpha - mu * u ≤
+    DiskCovering.Geometry.Wheel.DirectArcArea.arcContribution u center - priceLambda r * alpha - mu * u ≤
       pricedSector r (priceLambda r) mu (max alpha (Real.pi / 3)) := by
   let A := max alpha (Real.pi / 3)
   have hbehind := normalized_center_behind_chord hu0 huhalf hnorm hp hm
   have harea := arcContribution_le_triangle_envelope hr0 ha0 hapi hu0 huhalf
     hbehind hp hm hGram
   have hu : u ≤ arcAngle r A / 2 := by
-    have h := ClippedChord.boundary_halfarc_le_clipped hr0 ha0 hapi hu0 huhalf hp hm hGram
+    have h := Circle.ClippedChord.boundary_halfarc_le_clipped hr0 ha0 hapi hu0 huhalf hp hm hGram
     simpa [arcAngle, A] using h
   have hseg := pricedSegment_monotone hmu hu
   have hshort := shortAnglePart_le_clipped hrhalf ha0
   have hF := curvedSector_eq_segment (a := A) hr0 hrhalf
   change shortAnglePart r alpha ≤ shortAnglePart r A at hshort
   unfold shortAnglePart at hshort
-  change DirectArcArea.arcContribution u center - priceLambda r * alpha - mu * u ≤
+  change DiskCovering.Geometry.Wheel.DirectArcArea.arcContribution u center - priceLambda r * alpha - mu * u ≤
     pricedSector r (priceLambda r) mu A
   unfold pricedSector
   rw [hF]
   linarith [harea, hseg, hshort]
 
 end
-end DiskCovering.WheelPriceSupport
+end DiskCovering.Geometry.Wheel.WheelPriceSupport

@@ -15,25 +15,26 @@ Free-edge independence and the actual Euler equation give the unique filling
 of every closed chain, without a planar-region or supplied mesh hypothesis.
 -/
 
-namespace DiskCovering.N27.Classification.ActualFaceGeometry
+namespace DiskCovering.N27.Lower.Classification.ActualFaceGeometry
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
-open UnitDiskVoronoi FiniteLinkEuler FiniteCycleFilling
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
 
 abbrev Face.linkTriangle {m : ℕ} {centers : Fin m → Point}
     (f : Face centers) : Triangle (Fin m) :=
-  VoronoiFace.linkTriangle f
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle f
 
 theorem Face.linkTriangle_vertices {m : ℕ} {centers : Fin m → Point}
     (f : Face centers) : f.linkTriangle.vertices = f.val :=
-  VoronoiFace.linkTriangle_vertices f
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_vertices f
 
 theorem Face.linkTriangle_edge {m : ℕ} {centers : Fin m → Point}
     (f : Face centers) (i j : Fin m) :
     s(i,j) ∈ f.linkTriangle.edges ↔ i ≠ j ∧ i ∈ f.val ∧ j ∈ f.val :=
-  VoronoiFace.linkTriangle_edge f i j
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle_edge f i j
 
 /-- A real triangular face contributes either zero or exactly two edges at
 a chosen actual site. -/
@@ -53,7 +54,7 @@ theorem Face.local_edge_card {m : ℕ} {centers : Fin m → Point}
     have h12 : f.labels 1 ≠ f.labels 2 := f.labels.injective.ne (by decide)
     rcases (f.mem_iff_labels v).mp hv with rfl | rfl | rfl
     all_goals right
-    all_goals simp [VoronoiFace.linkTriangle, Triangle.edges, Finset.filter_insert,
+    all_goals simp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle, DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges, Finset.filter_insert,
       Finset.filter_singleton, Sym2.mem_iff, 
       h01, h02, h12, Ne.symm h01, Ne.symm h02, Ne.symm h12]
   · left
@@ -102,14 +103,14 @@ their identities as actual unordered site pairs. -/
 theorem actualFaceBoundary_independent {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
     LinearIndependent (ZMod 2) (@actualEdgeFaceBoundary m centers) := by
   classical
-  apply DiskCovering.FiniteBoundaryIndependence.boundaries_linearIndependent
+  apply DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIndependence.boundaries_linearIndependent
     (fun f : Face centers => fun e : ActualEdge centers =>
       e.val ∈ f.linkTriangle.edges)
   intro faces hne
@@ -127,7 +128,7 @@ theorem actualFaceBoundary_independent {m : ℕ} {centers : Fin m → Point}
 same local count, because every triangle edge is an actual skeleton edge. -/
 theorem actualFace_local_edge_card {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : Face centers) (v : Fin m) :
     (Finset.univ.filter (fun e : ActualEdge centers =>
       v ∈ e.val ∧ e.val ∈ f.linkTriangle.edges)).card = 0 ∨
@@ -158,7 +159,7 @@ theorem actualFace_local_edge_card {m : ℕ} {centers : Fin m → Point}
 edges, hence its F₂ boundary is a closed edge chain. -/
 theorem actualFaceBoundary_closed {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : Face centers) :
     (incidence (@actualEdgeSrc m centers) (@actualEdgeDst m centers)).mulVecLin
       (actualEdgeFaceBoundary f) = 0 := by
@@ -174,11 +175,12 @@ theorem actualFaceBoundary_closed {m : ℕ} {centers : Fin m → Point}
   · simpa only [h] using ZMod.natCast_self 2
 
 end
-end DiskCovering.N27.Classification.ActualFaceGeometry
+end DiskCovering.N27.Lower.Classification.ActualFaceGeometry
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi ActualFaceGeometry FiniteCycleFilling
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -210,7 +212,7 @@ theorem actualEdge_euler :
   have hEuler := C.actual_euler
   simp only [Nat.card_eq_fintype_card] at he
   simp only [Fintype.card_fin]
-  change Fintype.card (ActualFaceGeometry.Face C.centers) + C.siteCount =
+  change Fintype.card (DiskCovering.N27.Lower.Classification.ActualFaceGeometry.Face C.centers) + C.siteCount =
     Fintype.card (actualLinkSkeleton C.centers).edgeSet + 1
   rw [he, hf]
   omega
@@ -296,4 +298,4 @@ theorem blockCycle_unique_actual_filling :
 
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

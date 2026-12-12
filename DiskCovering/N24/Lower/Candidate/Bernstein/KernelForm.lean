@@ -7,9 +7,10 @@ public import DiskCovering.Energy.Analytic.CosineComparison
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
+open Geometry.Basic (length)
 open scoped BigOperators
-open CosinePolynomial QuinticSimplex
+open DiskCovering.Energy.Analytic.CosinePolynomial DiskCovering.Energy.Simplex.QuinticSimplex
 noncomputable section
 
 private theorem sparse_fold {α : Type*} (xs : List (α × Nat)) (f k : α → Int) (v : Array Int)
@@ -98,14 +99,14 @@ private theorem projected_coord (m : HessianMode) (i : Direction) :
 
 private theorem proj_phase (m : HessianMode) (h : Anchor → ℝ) (hz : h 0=0) :
     modePhase m h=∑ i : Direction, (projected m i:ℝ)*h i.succ := by
-  unfold modePhase CosinePolynomial.phase
+  unfold modePhase DiskCovering.Energy.Analytic.CosinePolynomial.phase
   rw [Fin.sum_univ_succ]
   simp only [hz,mul_zero,zero_add,projected_coord]
 
 theorem mode_power (m : HessianMode) (h : Anchor → ℝ) (hz : h 0=0) :
     (modePhase m h)^2 ≤ (frequencyNorm m:ℝ) * ∑ i, h i^2 := by
   rw [proj_phase m h hz]
-  have t := CosineComparison.phase_sq_le (fun i : Direction => (projected m i:ℝ)) (fun i => h i.succ)
+  have t := DiskCovering.Energy.Analytic.CosineComparison.phase_sq_le (fun i : Direction => (projected m i:ℝ)) (fun i => h i.succ)
     (frequencyNorm m:ℝ) (by simp [frequencyNorm])
   have he : (∑ i : Anchor,h i^2)=∑ i : Direction,h i.succ^2 := by
     rw [Fin.sum_univ_succ]; simp [hz]
@@ -196,4 +197,4 @@ theorem rank_upper (v : Index) (e : Rod) :
   norm_num [rodLimit]
 
 end
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

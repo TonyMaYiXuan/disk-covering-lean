@@ -4,14 +4,17 @@ public import DiskCovering.N23.Upper.LocalCoverage
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! A finite sector argument for this reflected fifteen-anchor polygon.
 It uses signs of cross products and the negative x-coordinate of the final
 upper anchor.  There is no floating-angle ordering or unstated winding claim. -/
 
 namespace DiskCovering.N23.Upper
-open MeshCertificate
+open Root (actualPoint boundary origin_point)
+open Geometry.Basic (InTriangle cross sector_triangle_or_cap)
+open Geometry.Circle (CircularCap mirror)
+open Geometry.Rod.MeshCertificate
 
 private theorem upper_half_sector (q : RawChart) (hx : (q.w 6).1 ≤ 0)
     (p : Point) (hp : 0 ≤ p.2) :
@@ -68,9 +71,9 @@ theorem boundary_sectors (p : Point) :
       0 ≤ cross p (boundary (nextIndex i)) := by
   have hx : ((rawAt Root.exactRoot).w 6).1 ≤ 0 := by
     change Root.Program.node55 Root.exactRoot ≤ 0
-    have hu : (Root.Program.bound55.hi : ℝ) < 0 := by
-      exact_mod_cast (show Root.Program.bound55.hi < 0 by decide +kernel)
-    exact ((Root.Program.range55 Root.exactRoot Root.exactRoot_isRoot.1).2.trans_lt hu).le
+    have hu : (Root.Bounds.Program.bound55.hi : ℝ) < 0 := by
+      exact_mod_cast (show Root.Bounds.Program.bound55.hi < 0 by decide +kernel)
+    exact ((Root.RangeBlocks.Program.range55 Root.exactRoot Root.exactRoot_isRoot.1).2.trans_lt hu).le
   obtain ⟨i,ha,hb⟩ := reflected_sectors (rawAt Root.exactRoot) hx p
   rw [raw_boundary_binding] at ha hb
   exact ⟨i,ha,hb⟩
@@ -82,9 +85,9 @@ theorem disk_regions (p : Point) (hp : inUnitDisk p) :
   obtain ht | hc := sector_triangle_or_cap (boundary_unit i) (boundary_unit (nextIndex i))
     hp (boundary_adjacent_cross_positive i) ha hb
   · left
-    refine ⟨(Face.mk 61 (46+i.val) (46+(nextIndex i).val)).normalize,?_,?_⟩
+    refine ⟨(Geometry.Rod.MeshCertificate.Face.mk 61 (46+i.val) (46+(nextIndex i).val)).normalize,?_,?_⟩
     · fin_cases i <;> decide +kernel
-    · rw [Face.contains_normalize]
+    · rw [Geometry.Rod.MeshCertificate.Face.contains_normalize]
       change InTriangle (actualPoint 61) (actualPoint (46+i.val))
         (actualPoint (46+(nextIndex i).val)) p
       rw [show actualPoint 61 = (0,0) from origin_point Root.exactRoot,

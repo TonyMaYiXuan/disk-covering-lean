@@ -11,7 +11,8 @@ finite line avoidance selects a segment from an interior open set to any
 putative exterior open set, missing all exceptional vertices.
 -/
 
-namespace DiskCovering.PlaneTriangleTopology
+namespace DiskCovering.Geometry.Basic.PlaneTriangleTopology
+open DiskCovering.Geometry.Rod (orient orient_first orient_second)
 
 open scoped Classical
 noncomputable section
@@ -51,13 +52,13 @@ theorem lineThrough_contains_iff (a b p : Point) (hab : a ≠ b) :
 theorem exists_point_not_sites_in_open {ι : Type*} [Fintype ι]
     (sites : ι → Point) {V : Set Point} (hV : IsOpen V) (hne : V.Nonempty) :
     ∃ p ∈ V, ∀ i, p ≠ sites i := by
-  let curves := Finset.univ.image (fun i => PerturbationCurve.circle (sites i) 0)
+  let curves := Finset.univ.image (fun i => DiskCovering.Geometry.Basic.PerturbationCurve.circle (sites i) 0)
   obtain ⟨p,hp,havoid⟩ := exists_avoiding_curves_in_open curves hV hne
   refine ⟨p,hp,?_⟩
   intro i he
-  apply havoid (PerturbationCurve.circle (sites i) 0)
+  apply havoid (DiskCovering.Geometry.Basic.PerturbationCurve.circle (sites i) 0)
     (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)
-  simp [PerturbationCurve.contains,he]
+  simp [DiskCovering.Geometry.Basic.PerturbationCurve.contains,he]
 
 theorem exists_point_avoiding_site_lines {ι : Type*} [Fintype ι]
     (sites : ι → Point) (y : Point) (hy : ∀ i, y ≠ sites i)
@@ -144,4 +145,4 @@ theorem disk_subset_of_frontier_barrier {ι : Type*} [Fintype ι]
   exact fun p hp hn hsmall => not_lt_of_ge (hfront p hp hn) hsmall
 
 end
-end DiskCovering.PlaneTriangleTopology
+end DiskCovering.Geometry.Basic.PlaneTriangleTopology

@@ -5,12 +5,14 @@ meta import DiskCovering.N24.Lower.B15.Circle.SixGuardRods
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixGuardMultiplicity
-open B14.SupportCircle Minimality.OriginalCapacity Minimality.SupportPrices
+namespace DiskCovering.N24.Lower.B15.Circle.SixGuardMultiplicity
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open B14.SupportCircle Minimality.OriginalCapacity Minimality.SupportPrices Minimality.TangentData.SupportPrices
 open scoped BigOperators Classical
 noncomputable section
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
 
 private theorem price : ∃ i : Fin 68, (capacityRow i).B=15 ∧
     (capacityRow i).shells=7 ∧ (capacityRow i).groups=6 := by native_decide
@@ -61,4 +63,4 @@ theorem actual (H : ActualLayer D C) (hb : D.B=15) (hu : D.rho≤comparisonRadiu
   omega
 
 end
-end DiskCovering.N24.B15.Circle.SixGuardMultiplicity
+end DiskCovering.N24.Lower.B15.Circle.SixGuardMultiplicity

@@ -9,7 +9,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 Each path keeps its original first and last vertex.  Its oriented edge
 sum telescopes, including the one-vertex path with no edge. -/
 
-namespace DiskCovering.N21.Classification.AnnulusPathBoundary
+namespace DiskCovering.N21.Lower.Classification.AnnulusPathBoundary
 
 open scoped BigOperators
 noncomputable section
@@ -30,13 +30,13 @@ def edges (xs : List α) : Finset (α×α) := (xs.zip xs.tail).toFinset
 
 theorem endpoints_mem {xs : List α} {a b : α} (hab : (a,b)∈edges xs) :
     a∈xs ∧ b∈xs := by
-  obtain ⟨k,hk,hka,hkb⟩ := FinitePathInner.index_of_consecutive_pair xs a b
+  obtain ⟨k,hk,hka,hkb⟩ := Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs a b
     ((mem_edges xs a b).mp hab)
   exact ⟨hka ▸ List.getElem_mem (by omega),hkb ▸ List.getElem_mem hk⟩
 
 theorem edge_ne {xs : List α} (hnd : xs.Nodup) {a b : α}
     (hab : (a,b)∈edges xs) : a≠b := by
-  obtain ⟨k,hk,hka,hkb⟩ := FinitePathInner.index_of_consecutive_pair xs a b
+  obtain ⟨k,hk,hka,hkb⟩ := Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs a b
     ((mem_edges xs a b).mp hab)
   intro he
   have hh : k=k+1 := hnd.getElem_inj_iff.mp (hka.trans (he.trans hkb.symm))
@@ -45,9 +45,9 @@ theorem edge_ne {xs : List α} (hnd : xs.Nodup) {a b : α}
 theorem no_reverse {xs : List α} (hnd : xs.Nodup) {a b : α}
     (hab : (a,b)∈edges xs) : (b,a)∉edges xs := by
   intro hba
-  obtain ⟨p,hp,hpa,hpb⟩ := FinitePathInner.index_of_consecutive_pair xs a b
+  obtain ⟨p,hp,hpa,hpb⟩ := Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs a b
     ((mem_edges xs a b).mp hab)
-  obtain ⟨q,hq,hqb,hqa⟩ := FinitePathInner.index_of_consecutive_pair xs b a
+  obtain ⟨q,hq,hqb,hqa⟩ := Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs b a
     ((mem_edges xs b a).mp hba)
   have h0 : p=q+1 := hnd.getElem_inj_iff.mp (hpa.trans hqa.symm)
   have h1 : p+1=q := hnd.getElem_inj_iff.mp (hpb.trans hqb.symm)
@@ -113,17 +113,17 @@ theorem flux {W : Type*} [AddCommGroup W] (f : α→W)
 the finite incoming and outgoing edge counts. -/
 theorem balanced_of_flux [Fintype α] (E : Finset (α×α))
     (hflux : ∀ f : α→ℤ,(∑ e∈E, (f e.1-f e.2))=0) :
-    FiniteDirectedCycles.Balanced E := by
+    Geometry.FiniteComplex.FiniteDirectedCycles.Balanced E := by
   intro v
   have hh := hflux (fun x=>if x=v then 1 else 0)
   have hout : (∑ e∈E,if e.1=v then (1 : ℤ) else 0)=
-      ((FiniteDirectedCycles.outgoing E v).card : ℤ) := by
-    simp [FiniteDirectedCycles.outgoing]
+      ((Geometry.FiniteComplex.FiniteDirectedCycles.outgoing E v).card : ℤ) := by
+    simp [Geometry.FiniteComplex.FiniteDirectedCycles.outgoing]
   have hin : (∑ e∈E,if e.2=v then (1 : ℤ) else 0)=
-      ((FiniteDirectedCycles.incoming E v).card : ℤ) := by
-    simp [FiniteDirectedCycles.incoming]
+      ((Geometry.FiniteComplex.FiniteDirectedCycles.incoming E v).card : ℤ) := by
+    simp [Geometry.FiniteComplex.FiniteDirectedCycles.incoming]
   rw [Finset.sum_sub_distrib,hout,hin] at hh
   exact_mod_cast sub_eq_zero.mp hh
 
 end
-end DiskCovering.N21.Classification.AnnulusPathBoundary
+end DiskCovering.N21.Lower.Classification.AnnulusPathBoundary

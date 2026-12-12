@@ -13,9 +13,9 @@ faces, neighbours, arc endpoints and budgets belong to the original
 fifteen-owner diagram. The result does not identify a peeled polygon with
 a cover by fewer disks.
 -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
 
-open UnitDiskVoronoi B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 
@@ -23,17 +23,17 @@ namespace B15Caps
 
 theorem shape_classification_check : ∀ b : Fin 16, b.val=15 →
     ∀ x y z : Fin b.val, x≠y → x≠z → y≠z →
-      BoundaryPathSpan.cyclicSpan x y≤3 → BoundaryPathSpan.cyclicSpan x z≤3 →
-      BoundaryPathSpan.cyclicSpan y z≤3 →
+      DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan x y≤3 → DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan x z≤3 →
+      DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan y z≤3 →
       ∃ a, ({x,y,z} : Finset (Fin b.val))=window a ∨
-        ∃ t : Fin 2, ({x,y,z} : Finset (Fin b.val))=B15LongCaps.shape a t 1 := by
+        ∃ t : Fin 2, ({x,y,z} : Finset (Fin b.val))=DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1 := by
   native_decide
 
 theorem shape_unique_check : ∀ b : Fin 16, b.val=15 →
     (∀ a c : Fin b.val, window a=window c→a=c) ∧
     (∀ a c : Fin b.val, ∀ t u : Fin 2,
-      B15LongCaps.shape a t 1=B15LongCaps.shape c u 1→a=c) ∧
-    (∀ a c : Fin b.val, ∀ t : Fin 2, window a≠B15LongCaps.shape c t 1) := by
+      DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1=DiskCovering.N23.Lower.Classification.B15LongCaps.shape c u 1→a=c) ∧
+    (∀ a c : Fin b.val, ∀ t : Fin 2, window a≠DiskCovering.N23.Lower.Classification.B15LongCaps.shape c t 1) := by
   native_decide
 
 theorem three_step_nontrivial_check : ∀ b : Fin 16, b.val=15 →
@@ -49,13 +49,13 @@ theorem disjoint_ear_check : ∀ b : Fin 16, b.val=15 →
       a≠advance i 1 → a≠advance i 3 → a≠advance i 5 →
       advance a 3≠advance i 1 → advance a 3≠advance i 3 →
       advance a 3≠advance i 5 →
-      Disjoint (B15ArcBlocks.window a 4) (window i) ∨
-      Disjoint (B15ArcBlocks.window a 4) (window (advance i 2)) ∨
-      Disjoint (B15ArcBlocks.window a 4) (window (advance i 4)) := by native_decide
+      Disjoint (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4) (window i) ∨
+      Disjoint (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4) (window (advance i 2)) ∨
+      Disjoint (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4) (window (advance i 4)) := by native_decide
 
-theorem short_window_eq {b : ℕ} (a : Fin b) : B15ArcBlocks.window a 3=window a := by
+theorem short_window_eq {b : ℕ} (a : Fin b) : DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 3=window a := by
   ext j
-  simp only [B15ArcBlocks.window,Finset.mem_image,Finset.mem_univ,true_and]
+  simp only [DiskCovering.N23.Lower.Classification.B15ArcBlocks.window,Finset.mem_image,Finset.mem_univ,true_and]
   constructor
   · rintro ⟨i,rfl⟩
     fin_cases i <;> simp [window,advance,Function.iterate_succ_apply']
@@ -73,7 +73,7 @@ variable (D : StrictVoronoiCover)
 
 theorem b15_outer_face_kind (hB : D.B=15) (f : D.Face) (hf : f∈D.outerFaces) :
     ∃ a, D.outerIndices f=window a ∨ ∃ t : Fin 2,
-      D.outerIndices f=B15LongCaps.shape a t 1 := by
+      D.outerIndices f=DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1 := by
   have hout := (D.mem_outerFaces f).mp hf
   obtain ⟨a,ha⟩ := (D.owner_iff (f.labels 0)).mp (hout (f.labels_mem 0))
   obtain ⟨b,hb⟩ := (D.owner_iff (f.labels 1)).mp (hout (f.labels_mem 1))
@@ -92,18 +92,18 @@ theorem b15_outer_face_kind (hB : D.B=15) (f : D.Face) (hf : f∈D.outerFaces) :
       (hb.symm.trans ((congrArg D.boundary.owner he).trans hc))
   have hadj (i j : Fin 3) (hij : i≠j) : VoronoiAdjacent D.center (f.labels i) (f.labels j) :=
     f.edge_is_voronoi_adjacent D.normalizedCover.no_three_collinear i j hij
-  have h₁ : BoundaryPathSpan.cyclicSpan a b≤3 := by
+  have h₁ : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a b≤3 := by
     simpa only [hB] using D.owner_one_edge_span (by rw [ha,hb];exact hadj 0 1 (by decide))
-  have h₂ : BoundaryPathSpan.cyclicSpan a c≤3 := by
+  have h₂ : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a c≤3 := by
     simpa only [hB] using D.owner_one_edge_span (by rw [ha,hc];exact hadj 0 2 (by decide))
-  have h₃ : BoundaryPathSpan.cyclicSpan b c≤3 := by
+  have h₃ : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan b c≤3 := by
     simpa only [hB] using D.owner_one_edge_span (by rw [hb,hc];exact hadj 1 2 (by decide))
   have hindices : D.outerIndices f={a,b,c} := by
     ext j
     simp only [D.mem_outerIndices,f.mem_iff_labels,←ha,←hb,←hc,
       D.owner_injective.eq_iff,Finset.mem_insert,Finset.mem_singleton]
   rw [hindices]
-  exact B15Caps.shape_classification_check
+  exact DiskCovering.N23.Lower.Classification.B15Caps.shape_classification_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a b c hab hac hbc h₁ h₂ h₃
 
 def shortEarRepresentative (i : {i // i∈D.shortEarStarts}) : D.Face :=
@@ -122,21 +122,21 @@ def longFaceRepresentative (hB : D.B=15) (i : {i // i∈D.longChordStarts}) : D.
 theorem longFaceRepresentative_spec (hB : D.B=15) (i : {i // i∈D.longChordStarts}) :
     D.longFaceRepresentative hB i∈D.outerFaces ∧
       D.outerIndices (D.longFaceRepresentative hB i)=
-        B15LongCaps.shape i.val (D.longCapRepresentative hB i).diagonal 1 :=
+        DiskCovering.N23.Lower.Classification.B15LongCaps.shape i.val (D.longCapRepresentative hB i).diagonal 1 :=
   ⟨(D.longCapRepresentative hB i).face_outer 1,(D.longCapRepresentative hB i).face_indices 1⟩
 
 theorem long_shape_chord (hB : D.B=15) (f : D.Face) {a : Fin D.B} {t : Fin 2}
-    (hf : D.outerIndices f=B15LongCaps.shape a t 1) : a∈D.longChordStarts := by
+    (hf : D.outerIndices f=DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1) : a∈D.longChordStarts := by
   apply (D.mem_longChordStarts a).mpr
-  have hne := B15Caps.three_step_nontrivial_check
+  have hne := DiskCovering.N23.Lower.Classification.B15Caps.three_step_nontrivial_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a
   apply D.face_adjacent_members f (D.owner_injective.ne hne)
   · apply (D.mem_outerIndices f a).mp
     rw [hf]
-    fin_cases t <;> simp [B15LongCaps.shape]
+    fin_cases t <;> simp [DiskCovering.N23.Lower.Classification.B15LongCaps.shape]
   · apply (D.mem_outerIndices f (advance a 3)).mp
     rw [hf]
-    fin_cases t <;> simp [B15LongCaps.shape]
+    fin_cases t <;> simp [DiskCovering.N23.Lower.Classification.B15LongCaps.shape]
 
 theorem outerFaces_eq_ears_union_long (hB : D.B=15) :
     D.outerFaces=(Finset.univ.image D.shortEarRepresentative)∪
@@ -153,7 +153,7 @@ theorem outerFaces_eq_ears_union_long (hB : D.B=15) :
           ←D.outerIndices_image f hf,(D.shortEarRepresentative_spec i).2,ha]
       exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,he⟩)
     · let i : {i // i∈D.longChordStarts} := ⟨a,D.long_shape_chord hB f ht⟩
-      have hfval : f.val=(B15LongCaps.shape a t 1).image D.boundary.owner := by
+      have hfval : f.val=(DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1).image D.boundary.owner := by
         rw [←D.outerIndices_image f hf,ht]
       obtain ⟨P,hP,_⟩ := D.long_cap_from_face hB a t f hfval
       have he : D.longFaceRepresentative hB i=f :=
@@ -170,7 +170,7 @@ theorem outerFaces_eq_ears_union_long (hB : D.B=15) :
 chord, besides its short ear. This is an equality for original faces. -/
 theorem b15_cap_count_eq (hB : D.B=15) :
     D.capCount=D.shortEarStarts.card+D.longChordStarts.card := by
-  have hfinite := B15Caps.shape_unique_check
+  have hfinite := DiskCovering.N23.Lower.Classification.B15Caps.shape_unique_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB
   have hshort : Function.Injective D.shortEarRepresentative := by
     intro i j he
@@ -212,7 +212,7 @@ theorem long_chord_avoids_ear_tip (hB : D.B=15) {i a : Fin D.B}
   have hf' : f.val={D.boundary.owner i,D.boundary.owner (finRotate D.B i),
       D.boundary.owner (finRotate D.B (finRotate D.B i))} := by
     simpa only [advance,Function.iterate_succ_apply',Function.iterate_zero_apply] using hf
-  have hcheck := B15Caps.tip_three_step_check
+  have hcheck := DiskCovering.N23.Lower.Classification.B15Caps.tip_three_step_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a i
   have hadj := (D.mem_longChordStarts a).mp ha
   constructor
@@ -235,13 +235,13 @@ theorem long_chord_avoids_ear_tip (hB : D.B=15) {i a : Fin D.B}
     · exact (hcheck.2 he).2 (D.owner_injective hv)
 
 theorem short_ear_block_short (hB : D.B=15) {i : Fin D.B} (hi : i∈D.shortEarStarts) :
-    (∑ j∈window i,D.arc j)<1/6 := by
+    (∑ j∈window i,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)<1/6 := by
   obtain ⟨f,hf⟩ := D.short_ear_vertices hi
-  have hne : i≠advance i 2 := (B15LongCaps.middle_distinct_check
+  have hne : i≠advance i 2 := (DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB i).1
   have hadj := D.face_adjacent_members f (D.owner_injective.ne hne)
     (by rw [hf];simp) (by rw [hf];simp)
-  simpa only [B15Caps.short_window_eq] using D.b15_owner_block_short hB i 3 (Or.inl rfl) hadj
+  simpa only [DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq] using D.b15_owner_block_short hB i 3 (Or.inl rfl) hadj
 
 theorem no_long_chord_with_three_ears (hB : D.B=15) {a : Fin D.B}
     (ha : a∈D.longChordStarts) (hc : 3≤D.shortEarStarts.card) : False := by
@@ -267,15 +267,15 @@ theorem no_long_chord_with_three_ears (hB : D.B=15) {a : Fin D.B}
     simp only [advance,Function.iterate_succ_apply',Function.iterate_zero_apply]
   rw [he3] at h2
   rw [he5] at h4
-  have hdis := B15Caps.disjoint_ear_check
+  have hdis := DiskCovering.N23.Lower.Classification.B15Caps.disjoint_ear_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a i
     h0.1 h2.1 h4.1 h0.2 h2.2 h4.2
   have hlong := D.b15_owner_block_short hB a 4 (Or.inr rfl) ((D.mem_longChordStarts a).mp ha)
   have bad (j : Fin D.B) (hj : j∈D.shortEarStarts)
-      (hd : Disjoint (B15ArcBlocks.window a 4) (window j)) : False := by
+      (hd : Disjoint (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4) (window j)) : False := by
     have hjcard : (window j).card=3 := by
-      rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB j 3 (by omega)]
-    have hu : 7≤(B15ArcBlocks.window a 4∪window j).card := by
+      rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB j 3 (by omega)]
+    have hu : 7≤(DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4∪window j).card := by
       rw [Finset.card_union_of_disjoint hd,D.ownerArcBlock_card hB a 4 (by omega),hjcard]
     exact D.b15_no_seven_owner_blocks hB _ _ hu hlong (D.short_ear_block_short hB hj)
   rcases hdis with hd|hd|hd
@@ -303,11 +303,11 @@ theorem long_chord_has_short_ear (hB : D.B=15) {a : Fin D.B} (ha : a∈D.longCho
   rcases htwo P.diagonal with h|h
   · refine ⟨a,(D.mem_shortEarStarts a).mpr ⟨P.ear,P.face_outer 0,?_⟩⟩
     have hh := P.face_indices 0
-    rw [h,B15LongCaps.shape_zero_zero] at hh
+    rw [h,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_zero] at hh
     exact hh
   · refine ⟨advance a 1,(D.mem_shortEarStarts _).mpr ⟨P.ear,P.face_outer 0,?_⟩⟩
     have hh := P.face_indices 0
-    rw [h,B15LongCaps.shape_one_zero] at hh
+    rw [h,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_zero] at hh
     exact hh
 
 /-- A single outer face is necessarily an actual consecutive short ear. -/
@@ -327,4 +327,4 @@ theorem b15_positive_cap_cases (hB : D.B=15) (hc : 0<D.capCount) :
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

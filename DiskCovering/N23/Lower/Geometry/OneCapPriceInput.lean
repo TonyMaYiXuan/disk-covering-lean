@@ -9,10 +9,11 @@ meta import DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate
 No phase sample is asserted to be stationary. Each angular tangent error
 is paid; the two physical-arc tangents are combined with fixed weights.
 The new Lean declarations have not been compiled in this environment. -/
-namespace DiskCovering.N23.Geometry.OneCapPriceInput
-open SupportCapacity
+namespace DiskCovering.N23.Lower.Geometry.OneCapPriceInput
+open Root (U)
+open Energy.SupportCapacity
 
-def ordinary0 : EarPriceCertificate.Certificate where
+def ordinary0 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 8)
   anchor := (1 / 16)
@@ -31,7 +32,7 @@ def ordinary0 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(108768602130487477 / 100000000000000000), (108768602130487479 / 100000000000000000)⟩
   chordRoot := ⟨(216107256003986631 / 100000000000000000), (216107256003986649 / 100000000000000000)⟩
 
-def ordinary1 : EarPriceCertificate.Certificate where
+def ordinary1 : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 8)
   anchor := (31 / 480)
@@ -50,7 +51,7 @@ def ordinary1 : EarPriceCertificate.Certificate where
   priceRoot := ⟨(108674624946614323 / 100000000000000000), (4346984997864573 / 4000000000000000)⟩
   chordRoot := ⟨(8762303090089897 / 4000000000000000), (219057577252247443 / 100000000000000000)⟩
 
-def cap0Normal : EarPriceCertificate.Certificate where
+def cap0Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 8)
   anchor := (7 / 192)
@@ -69,13 +70,13 @@ def cap0Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(27359732774420981 / 25000000000000000), (4377557243907357 / 4000000000000000)⟩
   chordRoot := ⟨(12115563062300189 / 6250000000000000), (193849008996803039 / 100000000000000000)⟩
 
-def cap0 : OneCapPriceCertificate.CapPoint where
+def cap0 : DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate.CapPoint where
   normal := cap0Normal
   beta := (133280475953 / 1000000000000)
   cosBeta := ⟨(16734434432453507 / 25000000000000000), (66937737729814029 / 100000000000000000)⟩
   betaRoot := ⟨(74292255770873409 / 100000000000000000), (9286531971359177 / 12500000000000000)⟩
 
-def cap1Normal : EarPriceCertificate.Certificate where
+def cap1Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1 / 8)
   anchor := (1 / 24)
@@ -94,18 +95,18 @@ def cap1Normal : EarPriceCertificate.Certificate where
   priceRoot := ⟨(109353435120541151 / 100000000000000000), (3417294847516911 / 3125000000000000)⟩
   chordRoot := ⟨(98408162353231297 / 50000000000000000), (12301020294153913 / 6250000000000000)⟩
 
-def cap1 : OneCapPriceCertificate.CapPoint where
+def cap1 : DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate.CapPoint where
   normal := cap1Normal
   beta := (133073716147 / 1000000000000)
   cosBeta := ⟨(67034195043100679 / 100000000000000000), (1675854876077517 / 2500000000000000)⟩
   betaRoot := ⟨(74205233608009817 / 100000000000000000), (74205233608009823 / 100000000000000000)⟩
 
-def certificate : OneCapPriceCertificate.Certificate :=
+def certificate : DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate.Certificate :=
   ⟨ordinary0,ordinary1,cap0,cap1⟩
 
-theorem checked : OneCapPriceCertificate.check certificate=true := by native_decide
+theorem checked : DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate.check certificate=true := by native_decide
 
-theorem rejects_wrong_phase_price : OneCapPriceCertificate.check
+theorem rejects_wrong_phase_price : DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate.check
     { certificate with ordinary0:={ ordinary0 with eta:=23/100 } }=false := by native_decide
 
 noncomputable section
@@ -113,17 +114,17 @@ noncomputable section
 theorem ordinary_bound {a u : ℝ} (ha : a∈physicalDomain U)
     (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
     E U a u-(1/8 : ℝ)*u+a≤3317/20000 := by
-  exact OneCapPriceCertificate.ordinary_bound checked ha hu
+  exact DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate.ordinary_bound checked ha hu
 
 theorem one_cap_bound {a u : ℝ} (ha : a∈physicalDomain U)
     (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
-    E U a u-(1/8 : ℝ)*u+OneCapEnvelope.allowance a≤27223/100000 := by
-  exact OneCapPriceCertificate.one_cap_bound checked ha hu
+    E U a u-(1/8 : ℝ)*u+DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance a≤27223/100000 := by
+  exact DiskCovering.N23.Lower.Geometry.OneCapPriceCertificate.one_cap_bound checked ha hu
 
 theorem joint_bound {a u : ℝ} (ha : a∈physicalDomain U)
     (hu : u∈Set.Icc (0 : ℝ) (1/2)) :
-    E U a u-(1/8 : ℝ)*u+OneCapEnvelope.allowance a≤27223/100000 :=
+    E U a u-(1/8 : ℝ)*u+DiskCovering.N23.Lower.Geometry.OneCapEnvelope.allowance a≤27223/100000 :=
   one_cap_bound ha hu
 
 end
-end DiskCovering.N23.Geometry.OneCapPriceInput
+end DiskCovering.N23.Lower.Geometry.OneCapPriceInput

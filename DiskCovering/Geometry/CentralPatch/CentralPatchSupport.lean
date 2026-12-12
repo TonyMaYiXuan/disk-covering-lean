@@ -6,14 +6,14 @@ public import DiskCovering.Geometry.CentralPatch.CentralPatchBoundaryData
 
 /-! Adjacency of each actual rim endpoint to its outside-face supporter. -/
 
-namespace DiskCovering.CentralPatchBoundary
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 
-open UnitDiskVoronoi TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi Rod.TwoLayerBoundaryCount
 noncomputable section
 
 variable {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)} {r : ℝ}
 
-theorem Data.support_left_adj (h : RadialNormalization.NormalizedCover c r)
+theorem Data.support_left_adj (h : Radial.RadialNormalization.NormalizedCover c r)
     (hQI : Q ⊆ interiorSites c) (D : Data c Q) (i : Fin D.size) :
     VoronoiAdjacent c (D.support i) (D.vertex i) := by
   have hs : D.support i ∈ (D.outsideFace i).val := by
@@ -29,7 +29,7 @@ theorem Data.support_left_adj (h : RadialNormalization.NormalizedCover c r)
   have hi := hQI (Finset.mem_inter.mp (D.vertex_mem i)).1
   exact (mem_interiorSites.mp hi) (he ▸ D.support_outer i)
 
-theorem Data.support_right_adj (h : RadialNormalization.NormalizedCover c r)
+theorem Data.support_right_adj (h : Radial.RadialNormalization.NormalizedCover c r)
     (hQI : Q ⊆ interiorSites c) (D : Data c Q) (i : Fin D.size) :
     VoronoiAdjacent c (D.support i) (D.vertex (finRotate D.size i)) := by
   have hs : D.support i ∈ (D.outsideFace i).val := by
@@ -46,4 +46,4 @@ theorem Data.support_right_adj (h : RadialNormalization.NormalizedCover c r)
   exact (mem_interiorSites.mp hi) (he ▸ D.support_outer i)
 
 end
-end DiskCovering.CentralPatchBoundary
+end DiskCovering.Geometry.CentralPatch.CentralPatchBoundary

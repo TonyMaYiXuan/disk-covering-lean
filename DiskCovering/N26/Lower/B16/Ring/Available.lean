@@ -4,9 +4,11 @@ public import DiskCovering.N26.Lower.B16.Ring.Fans
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
-open Candidate Classification Classification.Uniform Classification.ActualCentral Minimality.FullRim
-open B16Uniform.Census UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral Minimality.FullRim
+open Uniform.Residual.B16Uniform.Census DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
@@ -14,10 +16,10 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho
 
 def outerTriples : List (Finset Center) := (List.finRange 16).flatMap fun i =>
   (List.finRange 16).flatMap fun j => (List.finRange 16).filterMap fun k =>
-    if i<j ∧ j<k then some (Uniform.triple i.val j.val k.val) else none
+    if i<j ∧ j<k then some (Classification.Uniform.triple i.val j.val k.val) else none
 
 def capTriangles : List (Finset Center) := outerTriples.filter fun s =>
-  decide (s.image (label D A hb cut)∈CentralPatchEuler.faceSets D.center (unitBoundaryCells D.center))
+  decide (s.image (label D A hb cut)∈DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (unitBoundaryCells D.center))
 
 def allFaces (full : originalBlock A.root=interiorSites D.center) :=
   centralNet (positions D A hb cut) (centralCode D A hb cut) ++
@@ -36,7 +38,7 @@ theorem all_faces_real (small : A.rim.size≤10) (full : originalBlock A.root=in
       refine ⟨A.middleFace _ j,?_⟩
       rw [lab]
       exact fanFace_real D A hb full cut small i j
-  · have known : f.image (label D A hb cut)∈CentralPatchEuler.faceSets D.center (unitBoundaryCells D.center) :=
+  · have known : f.image (label D A hb cut)∈DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (unitBoundaryCells D.center) :=
       of_decide_eq_true (List.mem_filter.mp ear).2
     let t : D.Face := ⟨_,(Finset.mem_filter.mp known).1⟩
     refine ⟨t,?_⟩
@@ -44,4 +46,4 @@ theorem all_faces_real (small : A.rim.size≤10) (full : originalBlock A.root=in
     exact fun v hv => Finset.mem_image_of_mem _ hv
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

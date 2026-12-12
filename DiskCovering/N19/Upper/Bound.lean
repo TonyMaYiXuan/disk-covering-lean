@@ -5,7 +5,9 @@ public import DiskCovering.N19.Upper.Cells
 
 @[expose] public section
 
-namespace DiskCovering.N19
+namespace DiskCovering.N19.Upper
+open Root (anchor0_distance anchors anchors_unit frame frame_distance frame_norm frame_preimage radius_eq_def radius_pos radius_sq unframe)
+open Geometry.Basic (sqNorm)
 noncomputable section
 
 /-- Continuous coverage of the entire closed unit disk by the actual 19 centers.
@@ -39,6 +41,7 @@ theorem centers_cover_iff (r : ℝ) : covers 19 centers r ↔ radius ≤ r := by
       simpa [inUnitDisk, sqDist, sqNorm] using le_of_eq (anchors_unit 0)
     obtain ⟨i, hi⟩ := hc.2 (anchors 0) ha
     have hd := anchor0_distance i
+    have hi' : sqDist (anchors 0) (Root.centers i) ≤ r ^ 2 := hi
     have hr := hc.1
     have hp := radius_pos
     nlinarith
@@ -58,8 +61,8 @@ theorem optimalRadius_le : optimalRadius 19 ≤ radius :=
   csInf_le (feasible_bddBelow 19) radius_feasible
 
 theorem optimalRadius_le_inverse_sqrt : optimalRadius 19 ≤ 1/Real.sqrt 13 := by
-  rw [← radius_eq]
+  rw [← radius_eq_def]
   exact optimalRadius_le
 
 end
-end DiskCovering.N19
+end DiskCovering.N19.Upper

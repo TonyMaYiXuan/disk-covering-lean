@@ -9,10 +9,11 @@ public import DiskCovering.N21.Lower.Candidate.AngleEnergy
 its response energy, so a competitor may have any common rotation, reflection,
 or nonsymmetric placement of its centres and interior witnesses. -/
 
-namespace DiskCovering.N21.Candidate
+namespace DiskCovering.N21.Lower.Candidate
+open Energy.Graph (weightedEnergy)
 
 open scoped BigOperators
-open Energy
+open DiskCovering.Energy Energy.Graph
 
 /-- The exact response of the competitor depends only on the same 78
 anchor distances; all free positions disappear through proved zero rows. -/
@@ -146,4 +147,4 @@ theorem lower_bound_for_responsibility_wheel
     (Bridge.boundary_pairs_of_responsibility c a ρ hprev hnext) hface
 
 
-end DiskCovering.N21.Candidate
+end DiskCovering.N21.Lower.Candidate

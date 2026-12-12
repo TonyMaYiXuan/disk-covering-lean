@@ -6,7 +6,9 @@ public import DiskCovering.Exact.Matrix.HarmonicResponse
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.StationaryLift
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Geometry.Basic (vsmul vsub)
 open scoped BigOperators Matrix
 noncomputable section
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
@@ -45,14 +47,14 @@ def rhs : Orbit → ℝ := ![0,0,0,0,0,0,0,0,1]
 def orbitWeights (z : Root.Variables) : Orbit → ℝ := (frame z)⁻¹ *ᵥ rhs
 
 theorem solve_of_residual {z : Root.Variables} (Y : Matrix Orbit Orbit ℝ)
-    (h : HarmonicResponse.rowNorm (1 - Y * frame z) ≤ 1/2) :
+    (h : Exact.Matrix.HarmonicResponse.rowNorm (1 - Y * frame z) ≤ 1/2) :
     frame z *ᵥ orbitWeights z = rhs := by
-  have hu := HarmonicResponse.isUnit_of_inverse_residual (frame z) Y h (by norm_num : (1/2 : ℝ)<1)
+  have hu := Exact.Matrix.HarmonicResponse.isUnit_of_inverse_residual (frame z) Y h (by norm_num : (1/2 : ℝ)<1)
   rw [orbitWeights,Matrix.mulVec_mulVec,Matrix.mul_nonsing_inv _
     ((Matrix.isUnit_iff_isUnit_det _).mp hu),Matrix.one_mulVec]
 
 theorem bounded_solution {z : Root.Variables} (Y : Matrix Orbit Orbit ℝ) (m : Orbit → ℝ)
-    (h : HarmonicResponse.rowNorm (1 - Y * frame z) ≤ 1/2)
+    (h : Exact.Matrix.HarmonicResponse.rowNorm (1 - Y * frame z) ≤ 1/2)
     (hr : ‖Y *ᵥ (frame z *ᵥ m - rhs)‖ ≤ 1/10^33) :
     ‖orbitWeights z - m‖ ≤ 2/10^33 := by
   let u := orbitWeights z
@@ -71,4 +73,4 @@ theorem bounded_solution {z : Root.Variables} (Y : Matrix Orbit Orbit ℝ) (m : 
   linarith
 
 end
-end DiskCovering.N26.Candidate.StationaryLift
+end DiskCovering.N26.Lower.Candidate.StationaryLift

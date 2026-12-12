@@ -5,8 +5,8 @@ public import DiskCovering.N24.Lower.B14.PositiveTerminal
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafLayouts
-open CompactData
+namespace DiskCovering.N24.Lower.B14.LeafLayouts
+open Exact.Certificate.CompactStream
 
 def tri (a b c : ℕ) : ℕ :=
   let first := min a (min b c)
@@ -118,7 +118,7 @@ def chunk (s : ℕ) := (Finset.range 4).image fun k=>ringLabel (s+k)
 def markSet (ms : List Mark) := (ms.map (fun m=>ringLabel m.owner)).toFinset
 
 def check (core : Fin 40 → List ℕ) (rows : Array (List ℕ)) (l : Layout) : Bool :=
-  let fs := core l.group ++ outer (LeafRoutes.root l.group) l.sig l.left
+  let fs := core l.group ++ outer (DiskCovering.N24.Lower.B14.LeafRoutes.root l.group) l.sig l.left
   decide (l.sig<16777216 ∧ l.left<2) && (match l.result with
   | .twoCenters a i b j =>
     (Mark.mk a i 3 0).check fs && (Mark.mk b j 3 0).check fs &&
@@ -132,19 +132,19 @@ def check (core : Fin 40 → List ℕ) (rows : Array (List ℕ)) (l : Layout) : 
 
 def key (g : Fin 40) (sig left : ℕ) := (g.val*16777216+sig)*2+left
 
-def layoutKeys (g : Fin 40) := (LeafRoutes.missed g).flatMap fun sig =>
-  (List.range (fan sig (LeafRoutes.root g)+1)).map (key g sig)
+def layoutKeys (g : Fin 40) := (DiskCovering.N24.Lower.B14.LeafRoutes.missed g).flatMap fun sig =>
+  (List.range (fan sig (DiskCovering.N24.Lower.B14.LeafRoutes.root g)+1)).map (key g sig)
 
 def actualKeys (rows : List Layout) := rows.map (fun l=>key l.group l.sig l.left)
 
 def refFaces : Array (List ℕ) :=
   Array.ofFn fun i : Fin 573 =>
-    if h : i.val<Positive.checkedRows.val.size then (Positive.checkedRows.val.get ⟨i,h⟩).faces else []
+    if h : i.val<DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size then (DiskCovering.N24.Lower.B14.Positive.checkedRows.val.get ⟨i,h⟩).faces else []
 
-theorem refFaces_get (i : Fin 573) (h : i.val<Positive.checkedRows.val.size) :
-    refFaces[i.val]?=some (Positive.checkedRows.val.get ⟨i.val,h⟩).faces := by
+theorem refFaces_get (i : Fin 573) (h : i.val<DiskCovering.N24.Lower.B14.Positive.checkedRows.val.size) :
+    refFaces[i.val]?=some (DiskCovering.N24.Lower.B14.Positive.checkedRows.val.get ⟨i.val,h⟩).faces := by
   simp only [refFaces,Array.getElem?_ofFn,dite_eq_left i.isLt,dite_eq_left h]
 
 attribute [irreducible] refFaces
 
-end DiskCovering.N24.B14.LeafLayouts
+end DiskCovering.N24.Lower.B14.LeafLayouts

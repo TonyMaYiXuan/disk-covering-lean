@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.AngularGeometry
-public import DiskCovering.N20.Lower.Forest.RecordChecks
+public import DiskCovering.N20.Lower.Residual.RecordChecks
 
 @[expose] public section
 
@@ -11,9 +11,10 @@ each resulting inequality, its endpoints, its integer value, its actual
 face path, and equality with the original matrix.  The semantic proof is
 therefore independent of all imperative loops in both producers. -/
 
-namespace DiskCovering.N20.Classification.AngularDomain
+namespace DiskCovering.N20.Lower.Classification.AngularDomain
+open Geometry.Basic (length)
 
-open AngularGeometry Forest LiteralTransport UnitDiskVoronoi
+open DiskCovering.N20.Lower.Classification.AngularGeometry Residual.Forest DiskCovering.N20.Lower.Classification.LiteralTransport Geometry.UnitDiskVoronoi
 
 noncomputable def realBound (z : ℤ) : ℝ := (z : ℝ) / 10000000
 
@@ -55,6 +56,7 @@ inductive Derivation (n F : ℕ) where
   deriving Repr
 
 namespace Derivation
+open Geometry.Basic (length)
 
 def source {n F : ℕ} : Derivation n F → Fin (n+1)
   | .wide i _ => i
@@ -307,4 +309,4 @@ theorem rowCheckAt_sound (n : ℕ) (row : RawRecord) (h : row.ValidAt n)
   check_sound (networkAt n row h) row (by simpa [rowCheckAt,h] using hc)
     x u hr hrU hu hbase hangle
 
-end DiskCovering.N20.Classification.AngularDomain
+end DiskCovering.N20.Lower.Classification.AngularDomain

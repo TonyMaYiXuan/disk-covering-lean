@@ -8,7 +8,9 @@ public import DiskCovering.N6.Upper.Input
 premise is a finite orientation, endpoint, or explicit witness inequality. -/
 
 namespace DiskCovering.N6.Upper
-open MeshCertificate UpperInput
+open Root (a actualCenters actual_contacts b point1 point2 point5 pointA pointB pointC pointD)
+open Geometry.Basic (InTriangle common_witness_covers cross disk_contains_barycentric switching_triangle_covered)
+open Geometry.Rod.MeshCertificate DiskCovering.N6.Upper.UpperInput
 noncomputable section
 
 structure Facts : Prop where
@@ -56,7 +58,7 @@ private theorem centerD {p : Point} (h : sqDist p (pointD a radius) ≤ radius^2
   refine ⟨3, ?_⟩; simpa [centers,actualCenters] using h
 
 theorem final_regions_cover (h : Facts) {p : Point}
-    (hp : MeshCertificate.Contains vertices final p) :
+    (hp : Geometry.Rod.MeshCertificate.Contains vertices final p) :
     ∃ i, sqDist p (centers i) ≤ radius^2 := by
   rcases actual_contacts with ⟨hp1, hp2, hp5, h1A, h1D, h2B, h2C,
     h3A, h3B, h3C, h5D, h5C⟩
@@ -64,46 +66,46 @@ theorem final_regions_cover (h : Facts) {p : Point}
   simp only [final,List.mem_cons,List.not_mem_nil,or_false] at hf
   rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · apply centerB
-    apply one_triangle ?_ h2B.le ?_ (by simpa [Face.Contains,vertices] using hp)
+    apply one_triangle ?_ h2B.le ?_ (by simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp)
     · simpa [anchors,arcCenters,centers,actualCenters] using (h.boundary 0).1
     · simp [sqDist]; exact sq_nonneg radius
   · apply centerA
-    apply one_triangle h1A.le ?_ ?_ (by simpa [Face.Contains,vertices] using hp)
+    apply one_triangle h1A.le ?_ ?_ (by simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp)
     · simpa [anchors,arcCenters,centers,actualCenters] using (h.boundary 3).2
     · simp [sqDist]; exact sq_nonneg radius
   · apply centerC
-    apply one_triangle h2C.le h5C.le ?_ (by simpa [Face.Contains,vertices] using hp)
+    apply one_triangle h2C.le h5C.le ?_ (by simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp)
     simp [sqDist]; exact sq_nonneg radius
   · have ht : InTriangle (pointC a b radius) (pointB b) (point2 b radius) p :=
-      triangle_cycle.mp (by simpa [Face.Contains,vertices] using hp)
+      triangle_cycle.mp (by simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp)
     rcases switching_triangle_covered h2C.le h2B.le ht with hc | hb
     · exact centerC hc
     · exact centerB hb
   · have ht : InTriangle (pointD a radius) (pointC a b radius) (point5 a radius) p :=
-      triangle_cycle.mp (by simpa [Face.Contains,vertices] using hp)
+      triangle_cycle.mp (by simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp)
     rcases switching_triangle_covered h5D.le h5C.le ht with hd | hc
     · exact centerD hd
     · exact centerC hc
   · have ht : InTriangle (pointA a) (pointD a radius) (point1 a radius) p :=
-      triangle_cycle.mp (by simpa [Face.Contains,vertices] using hp)
+      triangle_cycle.mp (by simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp)
     rcases switching_triangle_covered h1A.le h1D.le ht with ha | hd
     · exact centerA ha
     · exact centerD hd
   · have ht : InTriangle (pointA a) (pointC a b radius) (pointD a radius) p := by
-      simpa [Face.Contains,vertices] using hp
+      simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp
     rcases common_triangle h.slackA h.slackC h.slackD ht with ha | hc | hd
     · exact centerA ha
     · exact centerC hc
     · exact centerD hd
   · have ht : InTriangle (pointA a) (pointB b) (pointC a b radius) p := by
-      simpa [Face.Contains,vertices] using hp
+      simpa [Geometry.Rod.MeshCertificate.Face.Contains,vertices] using hp
     rcases common_triangle h3A.le h3B.le h3C.le ht with ha | hb | hc
     · exact centerA ha
     · exact centerB hb
     · exact centerC hc
 
 theorem initial_regions_cover (h : Facts) {p : Point}
-    (hp : MeshCertificate.Contains vertices initial p) :
+    (hp : Geometry.Rod.MeshCertificate.Contains vertices initial p) :
     ∃ i, sqDist p (centers i) ≤ radius^2 := by
   have hf := run_sound steps vertices h.mesh initial hp
   rw [trace_endpoint] at hf

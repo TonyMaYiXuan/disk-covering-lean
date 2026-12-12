@@ -6,43 +6,44 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 @[expose] public section
 
 namespace DiskCovering.N16.Root
+open Geometry.Basic (cross dot length sqNorm vsmul vsub)
 
 open scoped BigOperators
 noncomputable section
 
-theorem star_anchor_unit (h : ImportRegular exactRoot) (i : Candidate.Anchor) :
-    sqNorm (Candidate.starAnchor i) = 1 :=
-  Candidate.starAnchor_sqNorm h i
+theorem star_anchor_unit (h : ImportRegular exactRoot) (i : Lower.Candidate.Anchor) :
+    sqNorm (Lower.Candidate.starAnchor i) = 1 :=
+  Lower.Candidate.starAnchor_sqNorm h i
 
 theorem star_boundary_rods (h : ImportRegular exactRoot) :
-    ∀ e : Fin 24, sqDist (Candidate.star (Candidate.Input.edges ⟨e.val, by omega⟩).1)
-      (Candidate.star (Candidate.Input.edges ⟨e.val, by omega⟩).2) = radius^2 :=
-  Candidate.boundary_rods_contact h
+    ∀ e : Fin 24, sqDist (Lower.Candidate.star (Lower.Candidate.Input.edges ⟨e.val, by omega⟩).1)
+      (Lower.Candidate.star (Lower.Candidate.Input.edges ⟨e.val, by omega⟩).2) = radius^2 :=
+  Lower.Candidate.boundary_rods_contact h
 
 theorem star_core_rods_contact (h : ImportRegular exactRoot) :
-    ∀ e : Candidate.Edge, sqDist (Candidate.star (Candidate.Input.edges e).1)
-      (Candidate.star (Candidate.Input.edges e).2) = radius^2 :=
-  Candidate.core_rods_contact h
+    ∀ e : Lower.Candidate.Edge, sqDist (Lower.Candidate.star (Lower.Candidate.Input.edges e).1)
+      (Lower.Candidate.star (Lower.Candidate.Input.edges e).2) = radius^2 :=
+  Lower.Candidate.core_rods_contact h
 
 theorem star_core_rods_length (h : ImportRegular exactRoot) :
-    ∀ e : Candidate.Edge, length (vsub (Candidate.star (Candidate.Input.edges e).1)
-      (Candidate.star (Candidate.Input.edges e).2)) = radius :=
-  Candidate.core_rods_length h
+    ∀ e : Lower.Candidate.Edge, length (vsub (Lower.Candidate.star (Lower.Candidate.Input.edges e).1)
+      (Lower.Candidate.star (Lower.Candidate.Input.edges e).2)) = radius :=
+  Lower.Candidate.core_rods_length h
 
 theorem star_contact_part (h : ImportRegular exactRoot) :
-    (∀ i : Candidate.Anchor, sqNorm (Candidate.starAnchor i) = 1) ∧
-    (∀ e : Candidate.Edge, sqDist (Candidate.star (Candidate.Input.edges e).1)
-      (Candidate.star (Candidate.Input.edges e).2) = radius^2) :=
-  ⟨fun i => Candidate.starAnchor_sqNorm h i, Candidate.core_rods_contact h⟩
+    (∀ i : Lower.Candidate.Anchor, sqNorm (Lower.Candidate.starAnchor i) = 1) ∧
+    (∀ e : Lower.Candidate.Edge, sqDist (Lower.Candidate.star (Lower.Candidate.Input.edges e).1)
+      (Lower.Candidate.star (Lower.Candidate.Input.edges e).2) = radius^2) :=
+  ⟨fun i => Lower.Candidate.starAnchor_sqNorm h i, Lower.Candidate.core_rods_contact h⟩
 
-theorem circlePoint_dot_sub (θ : Candidate.Angle) (i j : Candidate.Anchor) :
-    dot (Candidate.circlePoint θ i) (Candidate.circlePoint θ j) =
+theorem circlePoint_dot_sub (θ : Lower.Candidate.Angle) (i j : Lower.Candidate.Anchor) :
+    dot (Lower.Candidate.circlePoint θ i) (Lower.Candidate.circlePoint θ j) =
       Real.cos (θ i - θ j) := by
-  dsimp [Candidate.circlePoint, dot]
+  dsimp [Lower.Candidate.circlePoint, dot]
   rw [Real.cos_sub]
 
 theorem ordered_star_angles (h : GeometryFiniteFacts) :
-    Candidate.OrderedDomain Candidate.starAngles := by
+    Lower.Candidate.OrderedDomain Lower.Candidate.starAngles := by
   have hvx := h.quadrant.1
   have hvy := h.quadrant.2.1
   have hwx := h.quadrant.2.2.1
@@ -55,8 +56,8 @@ theorem ordered_star_angles (h : GeometryFiniteFacts) :
       (pointV exactRoot).2 <
       (pointW exactRoot).1 / (pointW exactRoot).2 := by
     apply (div_lt_div_iff₀ hvy hwy).2
-    have hc := h.successive_cross (⟨1, by decide⟩ : Candidate.Anchor)
-    dsimp [Candidate.starAnchor, vsmul, cross] at hc
+    have hc := h.successive_cross (⟨1, by decide⟩ : Lower.Candidate.Anchor)
+    dsimp [Lower.Candidate.starAnchor, vsmul, cross] at hc
     have hc' : 0 < radius^2 *
         ((pointV exactRoot).2*(pointW exactRoot).1 -
           (pointV exactRoot).1*(pointW exactRoot).2) := by
@@ -89,23 +90,23 @@ theorem ordered_star_angles (h : GeometryFiniteFacts) :
     le_of_lt (div_pos hvx hvy)
   have hwratio0 : 0 ≤ (pointW exactRoot).1 / (pointW exactRoot).2 :=
     le_of_lt (div_pos hwx hwy)
-  have hangle := Candidate.star_angles_circlePoint h.regular hvx hvy hwx hwy
-  let next (i : Candidate.Anchor) : Candidate.Anchor :=
+  have hangle := Lower.Candidate.star_angles_circlePoint h.regular hvx hvy hwx hwy
+  let next (i : Lower.Candidate.Anchor) : Lower.Candidate.Anchor :=
     ⟨(i.val+1)%12, Nat.mod_lt _ (by decide)⟩
-  have hcos : ∀ i : Candidate.Anchor,
-      Real.cos (Candidate.starAngles i - Candidate.starAngles (next i)) =
-        Real.cos (Candidate.gap Candidate.starAngles i) := by
+  have hcos : ∀ i : Lower.Candidate.Anchor,
+      Real.cos (Lower.Candidate.starAngles i - Lower.Candidate.starAngles (next i)) =
+        Real.cos (Lower.Candidate.gap Lower.Candidate.starAngles i) := by
     intro i
     by_cases hi : i.val+1 < 12
-    · have hnext : Candidate.extendedAngle Candidate.starAngles (i.val+1) =
-          Candidate.starAngles (next i) := by
+    · have hnext : Lower.Candidate.extendedAngle Lower.Candidate.starAngles (i.val+1) =
+          Lower.Candidate.starAngles (next i) := by
         have hmod : (i.val+1)%12 = i.val+1 := Nat.mod_eq_of_lt hi
-        simp [Candidate.extendedAngle, next, hi, hmod]
-      have harg : Candidate.starAngles i - Candidate.starAngles (next i) =
-          -Candidate.gap Candidate.starAngles i := by
-        have hcur : Candidate.extendedAngle Candidate.starAngles i.val =
-            Candidate.starAngles i := by simp [Candidate.extendedAngle]
-        simp [Candidate.gap, hnext, hcur]
+        simp [Lower.Candidate.extendedAngle, next, hi, hmod]
+      have harg : Lower.Candidate.starAngles i - Lower.Candidate.starAngles (next i) =
+          -Lower.Candidate.gap Lower.Candidate.starAngles i := by
+        have hcur : Lower.Candidate.extendedAngle Lower.Candidate.starAngles i.val =
+            Lower.Candidate.starAngles i := by simp [Lower.Candidate.extendedAngle]
+        simp [Lower.Candidate.gap, hnext, hcur]
       rw [harg, Real.cos_neg]
     · have hilast : i = ⟨11, by decide⟩ := by
         have hilt := i.isLt
@@ -113,13 +114,13 @@ theorem ordered_star_angles (h : GeometryFiniteFacts) :
         have hval : i.val = 11 := by omega
         exact Fin.ext hval
       subst i
-      simp [next, Candidate.gap, Candidate.extendedAngle, Candidate.starAngles,
+      simp [next, Lower.Candidate.gap, Lower.Candidate.extendedAngle, Lower.Candidate.starAngles,
         Real.cos_two_pi_sub]
-  have hdot : ∀ i : Candidate.Anchor,
-      Real.cos (Candidate.Input.cap : ℝ) <
-        Real.cos (Candidate.gap Candidate.starAngles i) := by
+  have hdot : ∀ i : Lower.Candidate.Anchor,
+      Real.cos (Lower.Candidate.Input.cap : ℝ) <
+        Real.cos (Lower.Candidate.gap Lower.Candidate.starAngles i) := by
     intro i
-    let j : Candidate.Anchor := next i
+    let j : Lower.Candidate.Anchor := next i
     have hs := h.short_gap_dot i
     have hi := hangle i
     have hj := hangle j
@@ -128,36 +129,36 @@ theorem ordered_star_angles (h : GeometryFiniteFacts) :
     rw [hcos i] at hs
     exact hs
   refine ⟨?_, ?_⟩
-  · simp [Candidate.starAngles]
+  · simp [Lower.Candidate.starAngles]
   · intro i
-    have hnonneg : 0 ≤ Candidate.gap Candidate.starAngles i := by
+    have hnonneg : 0 ≤ Lower.Candidate.gap Lower.Candidate.starAngles i := by
       fin_cases i <;>
-        simp [Candidate.gap, Candidate.extendedAngle, Candidate.starAngles] <;>
+        simp [Lower.Candidate.gap, Lower.Candidate.extendedAngle, Lower.Candidate.starAngles] <;>
         nlinarith [hvratio0, hwratio0, hav0, haw0, havpi, hawpi, havw, Real.pi_pos]
-    have hpi : Candidate.gap Candidate.starAngles i ≤ Real.pi := by
+    have hpi : Lower.Candidate.gap Lower.Candidate.starAngles i ≤ Real.pi := by
       fin_cases i <;>
-        simp [Candidate.gap, Candidate.extendedAngle, Candidate.starAngles] <;>
+        simp [Lower.Candidate.gap, Lower.Candidate.extendedAngle, Lower.Candidate.starAngles] <;>
         nlinarith [hvratio0, hwratio0, hav0, haw0, havpi, hawpi, havw, Real.pi_pos]
-    have hcap0 : 0 ≤ (Candidate.Input.cap : ℝ) := h.cap_range.1.le
-    have hle : Candidate.gap Candidate.starAngles i ≤
-        (Candidate.Input.cap : ℝ) := by
+    have hcap0 : 0 ≤ (Lower.Candidate.Input.cap : ℝ) := h.cap_range.1.le
+    have hle : Lower.Candidate.gap Lower.Candidate.starAngles i ≤
+        (Lower.Candidate.Input.cap : ℝ) := by
       by_contra hnot
-      have hcaple : (Candidate.Input.cap : ℝ) ≤
-          Candidate.gap Candidate.starAngles i := le_of_lt (lt_of_not_ge hnot)
+      have hcaple : (Lower.Candidate.Input.cap : ℝ) ≤
+          Lower.Candidate.gap Lower.Candidate.starAngles i := le_of_lt (lt_of_not_ge hnot)
       have hcos := Real.cos_le_cos_of_nonneg_of_le_pi hcap0 hpi hcaple
       exact (not_lt_of_ge hcos) (hdot i)
     exact ⟨hnonneg, hle⟩
 
 theorem star_geometry_fixed_part (h : GeometryFiniteFacts) :
-    (∀ i : Candidate.Anchor, sqNorm (Candidate.starAnchor i) = 1) ∧
-    (∀ e : Candidate.Edge, sqDist (Candidate.star (Candidate.Input.edges e).1)
-      (Candidate.star (Candidate.Input.edges e).2) = radius^2) ∧
-    (∀ i : Candidate.Anchor,
-      Candidate.circlePoint Candidate.starAngles i = Candidate.starAnchor i) := by
+    (∀ i : Lower.Candidate.Anchor, sqNorm (Lower.Candidate.starAnchor i) = 1) ∧
+    (∀ e : Lower.Candidate.Edge, sqDist (Lower.Candidate.star (Lower.Candidate.Input.edges e).1)
+      (Lower.Candidate.star (Lower.Candidate.Input.edges e).2) = radius^2) ∧
+    (∀ i : Lower.Candidate.Anchor,
+      Lower.Candidate.circlePoint Lower.Candidate.starAngles i = Lower.Candidate.starAnchor i) := by
   refine ⟨?_, ?_, ?_⟩
-  · exact fun i => Candidate.starAnchor_sqNorm h.regular i
-  · exact Candidate.core_rods_contact h.regular
-  · exact Candidate.star_angles_circlePoint h.regular h.quadrant.1 h.quadrant.2.1
+  · exact fun i => Lower.Candidate.starAnchor_sqNorm h.regular i
+  · exact Lower.Candidate.core_rods_contact h.regular
+  · exact Lower.Candidate.star_angles_circlePoint h.regular h.quadrant.1 h.quadrant.2.1
       h.quadrant.2.2.1 h.quadrant.2.2.2
 
 theorem star_geometry_of_facts (h : GeometryFiniteFacts) : StarGeometryGoal := by

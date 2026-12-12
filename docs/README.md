@@ -3,7 +3,7 @@
 `disk-covering-lean.pdf` is generated directly from:
 
 - `../data/radii.json` and `../data/configurations/nXX.json` (filtered strictly to cases with `lean_status.status == "verified"`, aligned with `../DiskCovering/Results.lean` and `../DiskCovering/N<n>/Root/RadiusBounds.lean`),
-- `../data/build_times.json` (per-case single-pass build timings),
+- `../data/build_times.json` (per-case timings from one consecutive clean build),
 - live module and proof/certificate statistics collected by `../scripts/repo_stats.py`.
 
 ## Build

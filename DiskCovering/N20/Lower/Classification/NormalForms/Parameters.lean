@@ -1,10 +1,7 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.CoreData
-
-meta import DiskCovering.Exact.Certificate.FinsetCheck
 meta import DiskCovering.N20.Lower.Classification.CoreData
-meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 @[expose] public section
 
@@ -16,12 +13,12 @@ is supplied by `CoreData`.  The geometric construction of these presentations
 and their cyclic relabeling remains separate from this finite theorem.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms
-open CoreEnumeration
+namespace DiskCovering.N20.Lower.Classification.NormalForms
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 structure Cap where
   removed : ℕ
-  filling : CoreEnumeration.Complex
+  filling : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex
   deriving DecidableEq
 
 abbrev Fan := List Cap
@@ -135,85 +132,85 @@ recursive finite-set generator. The list order has no geometric meaning. -/
 def branchFans (branch : Fin 5) : List Fan :=
   ![[
       [],
-      [⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩]],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩]],
     [
-      [⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩]],
-    [
-      [],
-      [⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩]],
-    [
-      [⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩]],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩]],
     [
       [],
-      [⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
-      [⟨0, CoreData.ofRows []⟩, ⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
-      [⟨1, CoreData.ofRows [(0,1,2)]⟩, ⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
-      [⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
-      [⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨2, CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩],
-      [⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
-      [⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨0, CoreData.ofRows []⟩, ⟨0, CoreData.ofRows []⟩],
-      [⟨2, CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨1, CoreData.ofRows [(0,1,2)]⟩]]] branch
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩]],
+    [
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩]],
+    [
+      [],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
+      [⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
+      [⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩, ⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2), (0,2,3)]⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩, ⟨0, DiskCovering.N20.Lower.Classification.CoreData.ofRows []⟩],
+      [⟨2, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,3), (1,2,3)]⟩, ⟨1, DiskCovering.N20.Lower.Classification.CoreData.ofRows [(0,1,2)]⟩]]] branch
 
 theorem branchFans_spec (branch : Fin 5) :
-    (branchFans branch).toFinset = fanOptions ((CoreData.actual branch).boundary-12)
-      ((CoreData.actual branch).boundary-9) (CoreData.actual branch).deep ∧
+    (branchFans branch).toFinset = fanOptions ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-12)
+      ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-9) (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep ∧
     (branchFans branch).Nodup := by
   revert branch; native_decide
 
 @[simp] theorem mem_branchFans {branch : Fin 5} {f : Fan} :
-    f ∈ branchFans branch ↔ f ∈ fanOptions ((CoreData.actual branch).boundary-12)
-      ((CoreData.actual branch).boundary-9) (CoreData.actual branch).deep := by
+    f ∈ branchFans branch ↔ f ∈ fanOptions ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-12)
+      ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-9) (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep := by
   rw [← (branchFans_spec branch).1, List.mem_toFinset]
 
 def rows (options : Finset Fan) : ℕ → ℕ → Finset FanRow
@@ -267,23 +264,23 @@ theorem rows_sound {options : Finset Fan} {slots remaining : ℕ} {row : FanRow}
         · exact hall f hf
     · simp [hw] at hrest
 
-def coreNeighbors (core : CoreEnumeration.Complex) (v : ℕ) : Finset ℕ :=
+def coreNeighbors (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (v : ℕ) : Finset ℕ :=
   ((core.filter (fun f => v ∈ f)).biUnion id).erase v
 
-def degreeOK (core : CoreEnumeration.Complex) (row : FanRow) : Prop :=
+def degreeOK (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (row : FanRow) : Prop :=
   ∀ i : Fin row.length, 4 ≤ (coreNeighbors core i.val).card + (row.get i).length + 1
 
-instance (core : CoreEnumeration.Complex) (row : FanRow) : Decidable (degreeOK core row) := by
+instance (core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (row : FanRow) : Decidable (degreeOK core row) := by
   unfold degreeOK
   infer_instance
 
 structure Parameter where
-  core : CoreEnumeration.Complex
+  core : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex
   fans : FanRow
   deriving DecidableEq
 
 def parameters (branch : Fin 5) : Finset Parameter :=
-  let c := CoreData.actual branch
+  let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
   let options := fanOptions (c.boundary-12) (c.boundary-9) c.deep
   c.representatives.toFinset.biUnion (fun core =>
     ((rows options c.circle c.boundary).filter (fun fans =>
@@ -293,14 +290,14 @@ def parameters (branch : Fin 5) : Finset Parameter :=
 The representative choice comes from CoreData's independent orbit theorem;
 no membership in `parameters` is a field of this presentation. -/
 structure Presentation (branch : Fin 5) (p : Parameter) : Prop where
-  core : p.core ∈ (CoreData.actual branch).representatives
-  count : p.fans.length = (CoreData.actual branch).circle
-  fullCycle : rowWeight p.fans = (CoreData.actual branch).boundary
+  core : p.core ∈ (DiskCovering.N20.Lower.Classification.CoreData.actual branch).representatives
+  count : p.fans.length = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle
+  fullCycle : rowWeight p.fans = (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
   fans : ∀ fan ∈ p.fans,
-    FanPresented ((CoreData.actual branch).boundary-12) fan ∧
-    weight fan ≤ (CoreData.actual branch).boundary-9 ∧
-    ((CoreData.actual branch).deep = true → fan ≠ [])
-  guards : (CoreData.actual branch).minimumGuards ≤ NormalForms.guards p.fans
+    FanPresented ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-12) fan ∧
+    weight fan ≤ (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-9 ∧
+    ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true → fan ≠ [])
+  guards : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).minimumGuards ≤ NormalForms.guards p.fans
   degree : degreeOK p.core p.fans
 
 theorem parameters_complete {branch : Fin 5} {p : Parameter}
@@ -321,4 +318,4 @@ theorem parameters_sound {branch : Fin 5} {p : Parameter}
   exact ⟨by simpa using hcore,hlen,hweight,
     fun f hf => fanOptions_iff.mp (hall f hf),hguards,hdegree⟩
 
-end DiskCovering.N20.Classification.NormalForms
+end DiskCovering.N20.Lower.Classification.NormalForms

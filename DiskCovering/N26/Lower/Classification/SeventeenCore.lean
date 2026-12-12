@@ -6,9 +6,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFullStar
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi CentralBarrier CentralRootBlock TwoLayerBoundaryCount InteriorVoronoiDegree
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralRootBlock Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical BigOperators
 noncomputable section
 
@@ -16,7 +19,7 @@ noncomputable section
 one of the eight specified shell sites. The resulting rim mask can be used
 with the degree-specific marked-disk certificate tables. -/
 theorem seventeen_deep_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (z : Fin D.m)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (z : Fin D.m)
     (h8 : C.cycle.length=8) (deep : deepSites D.center={z})
     (shell : Finset.univ.image C.cycle.vertex=shellSites D.center) :
     ∃ mask : Finset (Fin C.cycle.length),
@@ -58,12 +61,12 @@ theorem seventeen_deep_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap :
 /-- In the same diagram, the central root block is all nine interior sites,
 with eight rim vertices, one deep site and exactly eight central faces. -/
 theorem seventeen_frame_size {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (A : ActualCentral.Frame D.center D.rho D.boundary) (C : (atCap D cap).ActualAngularCycle)
+    (A : ActualCentral.Frame D.center D.rho D.boundary) (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap)))
     (hm : D.m=26) (hb : D.B=17) :
     (originalBlock A.root).card=9 ∧ A.rim.size=8 ∧
-    (CentralPatchEuler.faceSets D.center (originalBlock A.root)).card=8 := by
+    (Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (originalBlock A.root)).card=8 := by
   have hQ := ActualCentral.full_at_seventeen D A hb hm
-  have hi := D.boundary_add_interior
+  have hi := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at hi
   have nine : (originalBlock A.root).card=9 := by rw [hQ]; omega
   obtain ⟨z,hz,_,hc⟩ := seventeen_deep C hm hb
@@ -75,4 +78,4 @@ theorem seventeen_frame_size {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap 
   exact ⟨nine,eq,by have := A.faces; omega⟩
 
 end
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

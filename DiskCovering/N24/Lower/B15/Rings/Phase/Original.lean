@@ -7,8 +7,11 @@ public import DiskCovering.N24.Lower.B15.Rings.Transport
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase
-open CompactData
+namespace DiskCovering.N24.Lower.B15.Rings.Phase
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (dot)
+open Exact.Certificate.CompactStream
 
 structure CellRow where
   cell : PhaseAffine.Cell
@@ -35,12 +38,12 @@ def readCellRow : Reader CellRow := fun c=>do
     return (⟨cell,some ⟨x.toArray,slopes.toArray⟩⟩,c)
 
 def readRecord : Reader Record := fun c=>do
-  let (g,c) ← SharpPacket.readFin 2463 c
+  let (g,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 2463 c
   let (k,c) ← readNat c
   let (i,c) ← readNat c
-  let (s,c) ← SharpPacket.readFin 2 c
-  let (o,c) ← SharpPacket.readFin 15 c
-  let (t,c) ← SharpPacket.readFin 8 c
+  let (s,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 2 c
+  let (o,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 15 c
+  let (t,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 8 c
   let (faces,c) ← readMany readNat 31 c
   let (net,c) ← PhaseNetwork.readNet c
   let (m,c) ← PhaseCurvature.read c
@@ -48,13 +51,13 @@ def readRecord : Reader Record := fun c=>do
   let (cells,c) ← readList readCellRow c
   return (⟨g,k,i,⟨s.val==1,o,t⟩,faces,net,m,grid,cells⟩,c)
 
-def verifiedRow (r : Record) (W : Energy.RoundedSchur.Table) (z : CellRow) :=
+def verifiedRow (r : Record) (W : DiskCovering.Energy.Graph.RoundedSchur.Table) (z : CellRow) :=
   PhaseAffine.check z.cell && match z.witness with
     | none => z.cell.empty
     | some f => PhaseTransfer.checkAt W r.modes z.cell f
 
 def check (r : Record) := Id.run do
-  let g:=Targets.index r.graph
+  let g:=DiskCovering.N24.Lower.B15.Rings.Targets.index r.graph
   let W:=PhaseSamples.response r.net
   return decide (g.kind=r.kind ∧ g.index=r.index ∧ r.net.word=g.word ∧
       r.net.index=r.graph.val ∧ r.grid.word=g.word ∧ r.grid.index=r.graph.val) &&
@@ -62,11 +65,11 @@ def check (r : Record) := Id.run do
     r.net.rods.all (edgesCheck r.faces) && PhaseCurvature.check r.net r.modes &&
     PhaseGrid.check r.grid (r.cells.map CellRow.cell) && r.cells.all (verifiedRow r W)
 
-private def checkWith (r : Record) (A : SchurReplay.Rows 70)
-    (out : Option (SchurReplay.Rows 70)) : Bool :=
-  let g := Targets.index r.graph
-  let W := (out.map SchurReplay.view).getD (fun _ _ => 0)
-  let ports := Energy.RoundedSchur.tableOfMatrix (fun i j : PhaseNetwork.Port =>
+private def checkWith (r : Record) (A : DiskCovering.N24.Lower.B15.SchurReplay.Rows 70)
+    (out : Option (DiskCovering.N24.Lower.B15.SchurReplay.Rows 70)) : Bool :=
+  let g := DiskCovering.N24.Lower.B15.Rings.Targets.index r.graph
+  let W := (out.map DiskCovering.N24.Lower.B15.SchurReplay.view).getD (fun _ _ => 0)
+  let ports := DiskCovering.Energy.Graph.RoundedSchur.tableOfMatrix (fun i j : PhaseNetwork.Port =>
     W (PhaseNetwork.port i) (PhaseNetwork.port j))
   decide (g.kind=r.kind ∧ g.index=r.index ∧ r.net.word=g.word ∧
       r.net.index=r.graph.val ∧ r.grid.word=g.word ∧ r.grid.index=r.graph.val) &&
@@ -76,7 +79,7 @@ private def checkWith (r : Record) (A : SchurReplay.Rows 70)
 
 @[no_expose] def checkFast (r : Record) : Bool :=
   let A := PhaseNetwork.initialRows r.net
-  checkWith r A (SchurReplay.run r.net.order A)
+  checkWith r A (DiskCovering.N24.Lower.B15.SchurReplay.run r.net.order A)
 
 @[csimp] theorem check_eq_fast : check = checkFast := by
   funext r
@@ -84,10 +87,10 @@ private def checkWith (r : Record) (A : SchurReplay.Rows 70)
   rfl
 
 def recognizes (rows : List Record) (j : Fin 2463) :=
-  if (Targets.index j).kind=2 ∨ (Targets.index j).kind=3 then rows.any (fun r=>r.graph==j) else true
+  if (DiskCovering.N24.Lower.B15.Rings.Targets.index j).kind=2 ∨ (DiskCovering.N24.Lower.B15.Rings.Targets.index j).kind=3 then rows.any (fun r=>r.graph==j) else true
 
 theorem excluded (r : Record) (valid : check r=true) {R : ℝ} {D : RadialStrictVoronoiCover 24 R}
-    {hb : D.B=15} (P : Placed D hb (Targets.index r.graph).faces) (hu : D.rho≤comparisonRadius) : False := by
+    {hb : D.B=15} (P : Placed D hb (DiskCovering.N24.Lower.B15.Rings.Targets.index r.graph).faces) (hu : D.rho≤comparisonRadius) : False := by
   obtain ⟨h,rows⟩:=Bool.and_eq_true_iff.mp valid
   obtain ⟨h,grid⟩:=Bool.and_eq_true_iff.mp h
   obtain ⟨h,curved⟩:=Bool.and_eq_true_iff.mp h
@@ -98,12 +101,12 @@ theorem excluded (r : Record) (valid : check r=true) {R : ℝ} {D : RadialStrict
   have base : (PhaseAffine.sys PhaseGrid.baseCell).Holds (PhaseDomain.x Q) := by
     apply PhaseDomain.physical_system Q _ hu
     intro k
-    simp [PhaseGrid.baseCell,PhaseAffine.channel,AffineBound.dot]
+    simp [PhaseGrid.baseCell,PhaseAffine.channel,DiskCovering.Exact.Interval.AffineBound.dot]
   obtain ⟨c,cm,_,_,projection⟩:=PhaseGrid.cover _ _ grid _ base
   obtain ⟨z,zm,rfl⟩:=List.mem_map.mp cm
   obtain ⟨affine,tangent⟩:=Bool.and_eq_true_iff.mp (List.all_eq_true.mp rows z zm)
   have within:=PhaseDomain.physical_system Q z.cell hu projection
-  have lower : (comparisonQ:ℝ)^2 < PhaseNetwork.boundaryEnergy r.net (fun i=>Rings.angle Q i.val) := by
+  have lower : (comparisonQ:ℝ)^2 < PhaseNetwork.boundaryEnergy r.net (fun i=>DiskCovering.N24.Lower.B15.Rings.angle Q i.val) := by
     apply PhaseAffine.sound z.cell affine within
     intro h
     cases frame : z.witness with
@@ -116,4 +119,4 @@ theorem excluded (r : Record) (valid : check r=true) {R : ℝ} {D : RadialStrict
   have rr : D.rho^2≤(comparisonQ:ℝ)^2 := (sq_le_sq₀ D.radius_nonneg (by norm_num [comparisonQ])).mpr hu
   exact (not_lt_of_ge (eu.trans rr)) lower
 
-end DiskCovering.N24.B15.Rings.Phase
+end DiskCovering.N24.Lower.B15.Rings.Phase

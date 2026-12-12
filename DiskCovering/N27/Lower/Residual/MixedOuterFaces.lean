@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.MixedOuterOrder
-public import DiskCovering.N27.Lower.Geometry.FiniteRingColors
+public import DiskCovering.N27.Lower.Geometry.Bundle00
 
 @[expose] public section
 
@@ -14,15 +14,16 @@ edge exactly once.  Its corresponding face has the two original owners
 and one original shell vertex.  Together with all original OII faces,
 these faces exhaust the mixed actual complex, without repetitions.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical BigOperators
 noncomputable section
 set_option maxHeartbeats 0
 variable {R : ℝ} (C : ActualCompetitor R)
 
-theorem active_card_ge_three (hcount : 6≤(OwnerArcFilling.supporters C).card) :
+theorem active_card_ge_three (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card) :
     3≤(active C).card := by
   have h := supporters_card_le_active C
   omega
@@ -62,7 +63,7 @@ theorem transition_changes (ha : C.outsideBlock.card=0)
   exact (system C).transition_vertices_ne K i (Subtype.ext (Prod.ext ho hv))
 
 variable (ha : C.outsideBlock.card=0)
-variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(OwnerArcFilling.supporters C).card)
+variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card)
 include ha hB hcount
 
 theorem outer_steps_cover (a : Fin (active C).card) :
@@ -90,9 +91,9 @@ theorem outerPosition_nonstationary (a : Fin (active C).card) :
   have hp := outerPosition_pair C ha hB hcount a
   rw [he] at hp
   rcases Sym2.eq_iff.mp hp with ⟨h₀,h₁⟩|⟨h₀,h₁⟩
-  · exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a
+  · exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a
       (h₁.symm.trans h₀)
-  · exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a
+  · exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a
       (h₀.symm.trans h₁)
 
 def outerFace (a : Fin (active C).card) : Face C :=
@@ -129,20 +130,20 @@ theorem outerFace_vertices (a : Fin (active C).card) :
   have hbO : C.ownerCycle.owner (activeOrder C (finRotate (active C).card a))∈C.owners :=
     (C.ownerCycle_exact _).mpr ⟨_,rfl⟩
   have hvO : C.actualBoundary.vertex (outerShell C ha hB hcount a)∉C.owners :=
-    TwoLayerBoundaryCount.mem_interiorSites.mp
+    DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp
       (C.block_subset_nonowners (Finset.mem_inter.mp (C.actualBoundary.vertex_mem _)).1)
   have hab : C.ownerCycle.owner (activeOrder C a)≠
       C.ownerCycle.owner (activeOrder C (finRotate (active C).card a)) := by
     intro heq
     have hidx := (activeOrder C).injective (C.ownerCycle.owner_injective heq)
-    exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a hidx.symm
+    exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a hidx.symm
   exact f.val.eq_three_members hab (fun h => hvO (h ▸ haO))
     (fun h => hvO (h ▸ hbO)) hoa hob hv
 
 theorem outerFace_injective : Function.Injective (outerFace C ha hB hcount) := by
   intro a b he
   have hp := cycleFace_injective C ha he
-  apply FiniteCyclicList.pair_index_injective (active_card_ge_three C hcount)
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective (active_card_ge_three C hcount)
   dsimp only
   rw [← outerPosition_pair C ha hB hcount a,← outerPosition_pair C ha hB hcount b,hp]
 
@@ -156,7 +157,7 @@ theorem outerFace_ne_boundaryFace (a : Fin (active C).card) (j : Fin C.actualBou
   have h₀ := boundaryFace_owner C j ((C.ownerCycle_exact _).mpr ⟨_,rfl⟩) hoa
   have h₁ := boundaryFace_owner C j ((C.ownerCycle_exact _).mpr ⟨_,rfl⟩) hob
   have hidx := (activeOrder C).injective (C.ownerCycle.owner_injective (h₀.trans h₁.symm))
-  exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a hidx.symm
+  exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a hidx.symm
 
 theorem face_is_outer_or_boundary (f : Face C) :
     (∃ a,outerFace C ha hB hcount a=f) ∨ (∃ j,boundaryFace C j=f) := by
@@ -209,4 +210,4 @@ theorem sum_mixed_faces {A : Type*} [AddCommMonoid A] (w : Face C → A) :
 
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

@@ -12,9 +12,10 @@ F lines.  The relatively loose rational lines already leave strict slack;
 no additional floating point evaluation or Jensen premise is necessary.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open Residual
+open DiskCovering.N22.Lower.Residual
 open scoped BigOperators
 noncomputable section
 
@@ -25,12 +26,12 @@ variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 theorem all_single_capacity (hcount : C.cycle.length=C.K) :
     1≤∑ j : Fin C.K,capacity .single (C.arcPartition.usedArc j) := by
   have h := C.actual_capacity
-  simpa only [C.multiplicity_one_of_equal_count hcount,ScalarReduction.groupKind,ite_true] using h
+  simpa only [C.multiplicity_one_of_equal_count hcount,Residual.ScalarReduction.groupKind,ite_true] using h
 
 theorem actual_single_line {p b : ℝ} (hline : CapacityLine .single p b) (j : Fin C.K) :
     capacity .single (C.arcPartition.usedArc j)+p*C.arcPartition.usedArc j≤b := by
   apply hline
-  exact ⟨(D.arc_pos _).le,D.arc_le_arcsin_U _,by simp⟩
+  exact ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le,D.arc_le_arcsin_U _,by simp⟩
 
 theorem selected_single_budget (S : Finset (Fin C.K)) {c₀ c₁ p : ℝ}
     (h0 : ∀ j∈S,capacity .single (C.arcPartition.usedArc j)≤c₀)
@@ -66,7 +67,7 @@ theorem d3_ear_all_unused_impossible (hB : D.B=14)
   rw [hempty] at hout
   simp only [Finset.card_empty,Finset.sdiff_empty] at hout
   have hsum := Finset.sum_le_sum (s:=Finset.univ)
-    (fun j _ => C.actual_single_line ScalarLines.top13_F j)
+    (fun j _ => C.actual_single_line Residual.ScalarLines.top13_F j)
   rw [Finset.sum_add_distrib,← Finset.mul_sum] at hsum
   norm_num [hB,hK,hS,arcCap,chordArcCap] at hsum hout harc
   linarith
@@ -86,10 +87,10 @@ theorem d3_three_gap_fan_impossible (hB : D.B=14)
     (c₀:=1868873/10000000) (c₁:=444319/1000000) (p:=4)
     (by
       intro j _
-      have h := C.actual_single_line ScalarLines.top15_F j
+      have h := C.actual_single_line Residual.ScalarLines.top15_F j
       have ha := C.arcPartition.used_nonneg j
       linarith)
-    (fun j _ => C.actual_single_line ScalarLines.mark13_F j)
+    (fun j _ => C.actual_single_line Residual.ScalarLines.mark13_F j)
   norm_num [hB,hK,hS,hsel,arcCap,fanArcCap] at harc hout hbudget
   linarith
 
@@ -121,4 +122,4 @@ end StrictVoronoiCover
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

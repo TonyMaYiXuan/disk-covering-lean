@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 The real function is monotone on `[0,3/7]` by the polynomial sign proof
 in `ThreeArcsinAlgebra`. Only three endpoint sine inequalities are finite
 obligations. Their rational constants are not values sampled along a grid. -/
-namespace DiskCovering.ThreeArcsinComparison
+namespace DiskCovering.Energy.Analytic.ThreeArcsinComparison
 
 noncomputable section
 
@@ -86,9 +86,9 @@ theorem monotone_value : MonotoneOn value (Set.Icc 0 (3/7)) := by
 
 set_option maxRecDepth 100000 in
 theorem endpoint_sine_checks :
-    RationalTrig.checkSinTurn ((1639/5000)/2) (6/7) 2=true ∧
-    RationalTrig.checkSinTurn ((141/1000)/2) (3/7) 2=true ∧
-    RationalTrig.checkSinTurn ((2699/10000)/2) (-2) (3/4)=true := by
+    Exact.Interval.RationalTrig.checkSinTurn ((1639/5000)/2) (6/7) 2=true ∧
+    Exact.Interval.RationalTrig.checkSinTurn ((141/1000)/2) (3/7) 2=true ∧
+    Exact.Interval.RationalTrig.checkSinTurn ((2699/10000)/2) (-2) (3/4)=true := by
   native_decide
 
 private theorem argument_eq (a : ℚ) :
@@ -106,9 +106,9 @@ private theorem arcsin_lower {x a : ℝ} (ha0 : 0≤a) (ha1 : a≤1/2)
 
 /-- The endpoint has a rational normalized margin 11/10000 below 1/5. -/
 theorem endpoint_bound : value (3/7)≤(1989/10000)*Real.pi := by
-  have hG := (RationalTrig.sinTurnBounds_sound _ _ _ endpoint_sine_checks.1).1
-  have hD := (RationalTrig.sinTurnBounds_sound _ _ _ endpoint_sine_checks.2.1).1
-  have hF := (RationalTrig.sinTurnBounds_sound _ _ _ endpoint_sine_checks.2.2).2
+  have hG := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ endpoint_sine_checks.1).1
+  have hD := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ endpoint_sine_checks.2.1).1
+  have hF := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ endpoint_sine_checks.2.2).2
   rw [argument_eq] at hG hD hF
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hG hD hF
   have hGu := arcsin_upper (by norm_num : (0:ℝ)≤1639/5000) (by norm_num) hG
@@ -156,4 +156,4 @@ theorem radial {U r : ℝ} (hU : 0≤U) (hU3 : U≤3/10) (hr : 1-U≤r) :
 
 
 end
-end DiskCovering.ThreeArcsinComparison
+end DiskCovering.Energy.Analytic.ThreeArcsinComparison

@@ -1,34 +1,34 @@
 module
 
 public import DiskCovering.N18.Lower.Candidate.DataMatrix
-meta import DiskCovering.N18.Lower.Candidate.DataMatrix
 public import DiskCovering.N18.Lower.Candidate.DiagonalPositive
+meta import DiskCovering.N18.Lower.Candidate.DataMatrix
 meta import DiskCovering.N18.Lower.Candidate.DiagonalPositive
 
 @[expose] public section
 
-namespace DiskCovering.N18.Candidate.IsolationMatrix
+namespace DiskCovering.N18.Lower.Candidate.IsolationMatrix
 open scoped BigOperators Matrix
 
 def RQ : Matrix Coordinate Coordinate ℚ := fun i j =>
-  (((Data.Rnum.getD i.val []).getD j.val 0 : ℤ) : ℚ)/10^12
+  (((DataMatrix.IsolationMatrix.Data.Rnum.getD i.val []).getD j.val 0 : ℤ) : ℚ)/10^12
 
 def R : Matrix Coordinate Coordinate ℝ := fun i j => (RQ i j : ℝ)
 
-def getBox (data : List (List Interval.Bounds)) (i j : Coordinate) : Interval.Bounds :=
-  (data.getD i.val []).getD j.val (Interval.pointBounds 0)
+def getBox (data : List (List Exact.Interval.Bounds)) (i j : Coordinate) : Exact.Interval.Bounds :=
+  (data.getD i.val []).getD j.val (Exact.Interval.pointBounds 0)
 
-def HBox := getBox Data.Hbounds
-def HRBox := getBox Data.HRbounds
-def CBox := getBox Data.Cbounds
+def HBox := getBox DataMatrix.IsolationMatrix.Data.Hbounds
+def HRBox := getBox DataMatrix.IsolationMatrix.Data.HRbounds
+def CBox := getBox DataMatrix.IsolationMatrix.Data.Cbounds
 
-def HRFormula (i j : Coordinate) : Interval.Bounds :=
-  sumBounds fun k : Coordinate => Interval.scaleBounds (HBox i k) (RQ k j)
+def HRFormula (i j : Coordinate) : Exact.Interval.Bounds :=
+  sumBounds fun k : Coordinate => Exact.Interval.scaleBounds (HBox i k) (RQ k j)
 
-def CFormula (i j : Coordinate) : Interval.Bounds :=
-  sumBounds fun k : Coordinate => Interval.scaleBounds (HRBox k j) (RQ k i)
+def CFormula (i j : Coordinate) : Exact.Interval.Bounds :=
+  sumBounds fun k : Coordinate => Exact.Interval.scaleBounds (HRBox k j) (RQ k i)
 
-def offUpper (i j : Coordinate) : ℚ := if i=j then 0 else Interval.absUpper (CBox i j)
+def offUpper (i j : Coordinate) : ℚ := if i=j then 0 else Exact.Interval.absUpper (CBox i j)
 
 def shapeCheck : Bool :=
   (List.finRange 90).all (fun i => (List.finRange 90).all (fun j =>
@@ -36,8 +36,8 @@ def shapeCheck : Bool :=
   (List.finRange 90).all (fun i => decide (RQ i i ≠ 0))
 
 private def rowsCheck (rows : List Coordinate)
-    (computed advertised : Coordinate → Coordinate → Interval.Bounds) : Bool :=
-  rows.all fun i => decide (∀ j, Interval.CheckSubset (computed i j) (advertised i j))
+    (computed advertised : Coordinate → Coordinate → Exact.Interval.Bounds) : Bool :=
+  rows.all fun i => decide (∀ j, Exact.Interval.CheckSubset (computed i j) (advertised i j))
 
 @[no_expose] def hCheck : Bool := rowsCheck (List.finRange 90) HFormula HBox
 @[no_expose] def hrCheck : Bool := rowsCheck (List.finRange 90) HRFormula HRBox
@@ -61,21 +61,21 @@ private def hRowsPrepared (rows : List Coordinate) : Bool :=
   let derivatives := Array.ofFn fun (k : Constraint) => Array.ofFn (ABox k)
   let polynomials := Array.ofFn Root.constraint
   let savedH := Array.ofFn fun (i : Coordinate) => Array.ofFn (HBox i)
-  let zero := Interval.pointBounds 0
+  let zero := Exact.Interval.pointBounds 0
   let empty : Root.Polynomial := ⟨0, [], []⟩
   let entry := fun (i j : Coordinate) =>
-    Interval.subBounds
-      (Interval.addBounds
+    Exact.Interval.subBounds
+      (Exact.Interval.addBounds
         (sumBounds fun k : Constraint =>
-          Interval.scaleBounds (weights.getD k.val zero)
+          Exact.Interval.scaleBounds (weights.getD k.val zero)
             (((polynomials.getD k.val empty).quadratic.map fun t =>
               if t.1 = geometricIndex i ∧ t.2.1 = geometricIndex j then t.2.2 else 0).sum))
-        (Interval.scaleBounds (sumBounds fun k : Constraint =>
-          Interval.mulBounds
-            (Interval.mulBounds (grams.getD k.val zero)
+        (Exact.Interval.scaleBounds (sumBounds fun k : Constraint =>
+          Exact.Interval.mulBounds
+            (Exact.Interval.mulBounds (grams.getD k.val zero)
               ((derivatives.getD k.val #[]).getD i.val zero))
             ((derivatives.getD k.val #[]).getD j.val zero)) 400))
-      (Interval.pointBounds (anchorPenalty i j))
+      (Exact.Interval.pointBounds (anchorPenalty i j))
   rowsCheck rows entry (fun i j => (savedH.getD i.val #[]).getD j.val zero)
 
 private theorem hRowsPrepared_eq (rows : List Coordinate) :
@@ -87,9 +87,9 @@ private theorem hRowsPrepared_eq (rows : List Coordinate) :
   · funext i j
     simp only [getD_ofFn]
 
-private theorem rowsCheck_sound (computed advertised : Coordinate → Coordinate → Interval.Bounds)
+private theorem rowsCheck_sound (computed advertised : Coordinate → Coordinate → Exact.Interval.Bounds)
     (h : rowsCheck (List.finRange 90) computed advertised = true) (i j : Coordinate) :
-    Interval.CheckSubset (computed i j) (advertised i j) := by
+    Exact.Interval.CheckSubset (computed i j) (advertised i j) := by
   unfold rowsCheck at h
   have hrow := List.all_eq_true.mp h i (List.mem_finRange i)
   exact (of_decide_eq_true hrow) j
@@ -103,9 +103,9 @@ private def hrRowsPrepared (rows : List Coordinate) : Bool :=
   let r := Array.ofFn fun (i : Coordinate) => Array.ofFn (RQ i)
   let h := Array.ofFn fun (i : Coordinate) => Array.ofFn (HBox i)
   let hr := Array.ofFn fun (i : Coordinate) => Array.ofFn (HRBox i)
-  let zero := Interval.pointBounds 0
+  let zero := Exact.Interval.pointBounds 0
   rowsCheck rows
-    (fun i j => sumBounds fun k : Coordinate => Interval.scaleBounds
+    (fun i j => sumBounds fun k : Coordinate => Exact.Interval.scaleBounds
       ((h.getD i.val #[]).getD k.val zero) ((r.getD k.val #[]).getD j.val 0))
     (fun i j => (hr.getD i.val #[]).getD j.val zero)
 
@@ -122,9 +122,9 @@ private def cRowsPrepared (rows : List Coordinate) : Bool :=
   let r := Array.ofFn fun (i : Coordinate) => Array.ofFn (RQ i)
   let hr := Array.ofFn fun (i : Coordinate) => Array.ofFn (HRBox i)
   let c := Array.ofFn fun (i : Coordinate) => Array.ofFn (CBox i)
-  let zero := Interval.pointBounds 0
+  let zero := Exact.Interval.pointBounds 0
   rowsCheck rows
-    (fun i j => sumBounds fun k : Coordinate => Interval.scaleBounds
+    (fun i j => sumBounds fun k : Coordinate => Exact.Interval.scaleBounds
       ((hr.getD k.val #[]).getD j.val zero) ((r.getD k.val #[]).getD i.val 0))
     (fun i j => (c.getD i.val #[]).getD j.val zero)
 
@@ -173,37 +173,37 @@ theorem checks :
   obtain ⟨hshape, hh⟩ := Bool.and_eq_true_iff.mp h
   exact ⟨hshape, hh, hhr, hc, hd⟩
 
-theorem HBox_contains (i j : Coordinate) : Interval.Contains (HBox i j) (H i j) := by
+theorem HBox_contains (i j : Coordinate) : Exact.Interval.Contains (HBox i j) (H i j) := by
   have h := checks.2.1
   unfold hCheck at h
   have hentry := rowsCheck_sound HFormula HBox h i j
-  exact Interval.subset hentry (HFormula_contains i j)
+  exact Exact.Interval.subset hentry (HFormula_contains i j)
 
 theorem HRBox_contains (i j : Coordinate) :
-    Interval.Contains (HRBox i j) ((H*R) i j) := by
+    Exact.Interval.Contains (HRBox i j) ((H*R) i j) := by
   have h := checks.2.2.1
   unfold hrCheck at h
   have hentry := rowsCheck_sound HRFormula HRBox h i j
-  apply Interval.subset hentry
-  exact sumBounds_contains (fun k => Interval.scaleBounds_contains (HBox_contains i k) (RQ k j))
+  apply Exact.Interval.subset hentry
+  exact sumBounds_contains (fun k => Exact.Interval.scaleBounds_contains (HBox_contains i k) (RQ k j))
 
 theorem CBox_contains (i j : Coordinate) :
-    Interval.Contains (CBox i j) ((R.transpose*H*R) i j) := by
+    Exact.Interval.Contains (CBox i j) ((R.transpose*H*R) i j) := by
   have h := checks.2.2.2.1
   unfold cCheck at h
   have hentry := rowsCheck_sound CFormula CBox h i j
-  apply Interval.subset hentry
+  apply Exact.Interval.subset hentry
   rw [Matrix.mul_assoc]
-  change Interval.Contains (CFormula i j) (∑ k, (RQ k i : ℝ) * ((H*R) k j))
+  change Exact.Interval.Contains (CFormula i j) (∑ k, (RQ k i : ℝ) * ((H*R) k j))
   apply sumBounds_contains
   intro k
-  simpa only [mul_comm] using Interval.scaleBounds_contains (HRBox_contains k j) (RQ k i)
+  simpa only [mul_comm] using Exact.Interval.scaleBounds_contains (HRBox_contains k j) (RQ k i)
 
 theorem R_isUnit : IsUnit R := by
   have h := checks.1
   unfold shapeCheck at h
   obtain ⟨htri, hdiag⟩ := Bool.and_eq_true_iff.mp h
-  apply DiagonalPositive.upperTriangular_isUnit R
+  apply DiskCovering.N18.Lower.Candidate.DiagonalPositive.upperTriangular_isUnit R
   · intro i j hij
     have hi := List.all_eq_true.mp htri i (List.mem_finRange i)
     have hij' := List.all_eq_true.mp hi j (List.mem_finRange j)
@@ -224,17 +224,17 @@ theorem congruence_symmetric (i j : Coordinate) :
   exact (congrFun (congrFun hc i) j).symm
 
 theorem congruence_dominant (i : Coordinate) :
-    (∑ j, DiagonalPositive.offAbs (R.transpose*H*R) i j) <
+    (∑ j, DiskCovering.N18.Lower.Candidate.DiagonalPositive.offAbs (R.transpose*H*R) i j) <
       (R.transpose*H*R) i i := by
   have h := checks.2.2.2.2
   unfold diagonalCheck at h
   have hdiag := of_decide_eq_true (List.all_eq_true.mp h i (List.mem_finRange i))
   have hpoint (j : Coordinate) :
-      DiagonalPositive.offAbs (R.transpose*H*R) i j ≤ (offUpper i j : ℝ) := by
+      DiskCovering.N18.Lower.Candidate.DiagonalPositive.offAbs (R.transpose*H*R) i j ≤ (offUpper i j : ℝ) := by
     by_cases hij : i=j
-    · simp [DiagonalPositive.offAbs,offUpper,hij]
-    · simpa only [DiagonalPositive.offAbs,offUpper,ite_eq_right hij] using
-        Interval.absUpper_sound (CBox_contains i j)
+    · simp [DiskCovering.N18.Lower.Candidate.DiagonalPositive.offAbs,offUpper,hij]
+    · simpa only [DiskCovering.N18.Lower.Candidate.DiagonalPositive.offAbs,offUpper,ite_eq_right hij] using
+        Exact.Interval.absUpper_sound (CBox_contains i j)
   have hsum := Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) => hpoint j)
   have hstrict : (∑ j, (offUpper i j : ℝ)) < ((CBox i i).lo : ℝ) := by
     exact_mod_cast hdiag
@@ -244,8 +244,8 @@ theorem congruence_dominant (i : Coordinate) :
 on every nonzero displacement, including arbitrary unbounded free-node
 displacements.  Only the later scalar argument limits anchor motion. -/
 theorem positive (d : Coordinate → ℝ) (hd : d ≠ 0) :
-    0 < DiagonalPositive.qform H d :=
-  DiagonalPositive.congruence_positive H R R_isUnit
+    0 < DiskCovering.N18.Lower.Candidate.DiagonalPositive.qform H d :=
+  DiskCovering.N18.Lower.Candidate.DiagonalPositive.congruence_positive H R R_isUnit
     congruence_symmetric congruence_dominant d hd
 
-end DiskCovering.N18.Candidate.IsolationMatrix
+end DiskCovering.N18.Lower.Candidate.IsolationMatrix

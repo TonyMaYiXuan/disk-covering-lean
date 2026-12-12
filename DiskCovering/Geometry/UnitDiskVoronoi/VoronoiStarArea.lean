@@ -11,10 +11,11 @@ its original Voronoi witness. An affine bound in the angle can be summed
 using the full turn at the same interior site.
 -/
 
-namespace DiskCovering.VoronoiStarArea
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea
+open DiskCovering.Geometry.Basic (cross dot length length_sq sqNorm vsub)
 
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation
-open VoronoiStarBudget VoronoiPositiveStar VectorAngle
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPositiveStar Basic.VectorAngle
 open scoped BigOperators Classical
 noncomputable section
 
@@ -128,13 +129,13 @@ theorem area_at_site {n : ℕ} {d : Fin n → Point} {r : ℝ} (hn : NormalizedC
   change (∑ e ∈ directedEdges t,cross (d e.1) (d e.2))≤_
   simp only [directedEdges,Finset.sum_insert,Finset.mem_insert,Finset.mem_singleton,ab,ac,bc,
     or_self,not_false_eq_true,Finset.sum_singleton]
-  simpa only [add_assoc] using perm t.a t.b t.c (by simp [FiniteLinkEuler.Triangle.vertices])
-    (by simp [FiniteLinkEuler.Triangle.vertices]) (by simp [FiniteLinkEuler.Triangle.vertices])
+  simpa only [add_assoc] using perm t.a t.b t.c (by simp [FiniteComplex.FiniteLinkEuler.Triangle.vertices])
+    (by simp [FiniteComplex.FiniteLinkEuler.Triangle.vertices]) (by simp [FiniteComplex.FiniteLinkEuler.Triangle.vertices])
 
 theorem sum_affine {n : Nat} {d : Fin n → Point} {r : ℝ} (hn : NormalizedCover d r)
     {z : Fin n} (hz : z∉unitBoundaryCells d) (p b : ℝ)
     (h : ∀ t∈Set.Icc (0:ℝ) Real.pi,height t≤b+p*t) :
-    ((InteriorVoronoiDegree.neighbors d z).card*(A-b)-p*(2*Real.pi))*r^2 ≤
+    ((DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors d z).card*(A-b)-p*(2*Real.pi))*r^2 ≤
       ∑ f : IncidentFace d z,(A*r^2-area f.val) := by
   have step (f : IncidentFace d z) : area f.val≤r^2*(b+p*faceAngle f) :=
     ((area_at_site hn f).trans (one_triangle hn f)).trans
@@ -150,7 +151,7 @@ theorem sum_affine {n : Nat} {d : Fin n → Point} {r : ℝ} (hn : NormalizedCov
 equilateral-face area budget, in units of the squared covering radius. -/
 theorem eight_le_loss {n : Nat} {d : Fin n → Point} {r : ℝ} (hn : NormalizedCover d r)
     {z : Fin n} (hz : z ∉ unitBoundaryCells d)
-    (hdeg : 8 ≤ (InteriorVoronoiDegree.neighbors d z).card) :
+    (hdeg : 8 ≤ (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors d z).card) :
     (7354/10000 : ℝ) * r^2 ≤ ∑ f : IncidentFace d z, (A * r^2 - area f.val) := by
   let a : ℝ := Real.pi / 4
   let p := slope a
@@ -178,11 +179,11 @@ theorem eight_le_loss {n : Nat} {d : Fin n → Point} {r : ℝ} (hn : Normalized
     dsimp only [b]
     have hp : 0 ≤ p := by rw [hc]; positivity
     linarith only [hbase, mul_nonneg hp ha.1]
-  have hdeg' : (8 : ℝ) ≤ (InteriorVoronoiDegree.neighbors d z).card := by exact_mod_cast hdeg
+  have hdeg' : (8 : ℝ) ≤ (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors d z).card := by exact_mod_cast hdeg
   have hmin := mul_le_mul_of_nonneg_right hdeg' hcoef
   have hturn : 8 * a = 2 * Real.pi := by dsimp [a]; ring
   have hbudget : (7354/10000 : ℝ) ≤
-      (InteriorVoronoiDegree.neighbors d z).card * (A - b) - p * (2 * Real.pi) := by
+      (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors d z).card * (A - b) - p * (2 * Real.pi) := by
     calc
       _ ≤ 8 * (A - height a) := hbase
       _ = 8 * (A - b) - p * (2 * Real.pi) := by rw [← hturn]; dsimp only [b]; ring
@@ -191,4 +192,4 @@ theorem eight_le_loss {n : Nat} {d : Fin n → Point} {r : ℝ} (hn : Normalized
     (sum_affine hn hz p b (fun t ht => by dsimp only [b, p]; linarith only [supporting ha ht]))
 
 end
-end DiskCovering.VoronoiStarArea
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea

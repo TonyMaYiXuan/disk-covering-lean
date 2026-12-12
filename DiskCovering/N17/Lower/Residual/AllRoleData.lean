@@ -12,11 +12,11 @@ meta import DiskCovering.N17.Lower.Residual.AllDescriptions
 /-! Exact original graph paths and affine phase witnesses. The pure
 checker recomputes path incidence, signs, coefficients and budgets. -/
 
-namespace DiskCovering.N17.Residual.Roles.Actual
+namespace DiskCovering.N17.Lower.Residual.Roles.Actual
 
-open DiskCovering.Exact.SparseGram
+open Energy.Graph.Exact.SparseGram
 
-def payloads : Array CompactData.Payload := #[
+def payloads : Array Exact.Certificate.CompactData.Payload := #[
   ⟨7607, "19 b h 3 0 b c 3 0 1 c 3 1 2 c 3 2 c d 3 2 3 d 3 3 4 d 3 4 d e 3 4 5 e 3 5 6 e 3 6 e f 3 6 7 f 3 7 8 f 3 8 f g 3 8 9 g 3 9 a g 3 a 0 g 3 0 g b 21 0 b 0 c 1 c 1 d 2 d 2 e 3 e 3 f 4 f 4 g 5 g 5 h 6 h 6 i 7 i 7 j 8 j 8 k 9 k 9 l a b a l b s b t b 17 b 18 c t c u d u d v d w e w e x f x f y f z g z g 10 h 10 h 11 h 12 i 12 i 13 j 13 j 14 j 15 k 15 k 16 l 16 l 17 m s m 18 n s n t n u n v o v o w o x o y p y p z p 10 p 11 q 11 q 12 q 13 q 14 r 14 r 15 r 16 r 17 r 18 0 1k 0 0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 a 1 0 1 1 1 2 1 3 1 4 1 5 1 6 1 7 1 8 1 9 1 a 2 0 1 1 3 0 c 1 2 0 2 1 5 0 @5l,4 @1l,4 7 @a,5 e 3 2 @1d,5 d 2 @1j,4 5 @i,7 4 0 7 @s,5 f 4 2 2 3 1 3 @12,4 2 4 1 5 @i,7 5 0 7 @s,5 g 5 2 3 4 1 3 @12,4 3 5 1 5 @i,7 6 0 7 @s,5 h 6 2 4 5 1 3 @12,4 4 6 1 5 @i,7 7 0 7 @s,5 i 7 2 5 6 1 3 @12,4 5 7 1 5 @i,7 8 0 7 @s,5 j 8 2 6 7 1 3 @12,4 6 8 1 5 @i,7 9 0 7 @s,5 k 9 2 7 0 0 7 7 j 14 r 17 b 0 2 7 8 1 3 @1e,4 7 9 1 5 @u,7 a @u,4 8 @b7,4 2 8 0 0 7 8 @16,7 8 9 1 3 @1q,4 8 a 1 5 @u,6 9 0 1 5 @c9,4 0 2 9 1 0 7 @a,5 c 1 2 9 a 1 3 @1o,4 a 0 1 3 @s,4 a 1 1 5 @q,6 a 2 0 7 @10,5 d 2 1e b 1 1 0 @2,j 5d 1jk 1k @l,i @g,4 @1b,m @g,1y b 0 1 -1 @n,j 0 1 1k @3c,2m @g,k b @6j,m @7s,p @7u,2k b @j,4 @bs,i @3w,r @bs,2i @3w,5 @bs,k @fk,7 @bs,30 @3w,7 @jm,g @7s,t @jm,2g @7s,7 @ix,g @3w,v @fq,2e @3w,9 @nk,g @r8,b @bs,2w @3w,b @jm,c @7s,x @jm,2c @7s,b @ix,c @3w,z @fq,2a @3w,d @zc,c @v4,f @bs,2s @3w,f @jm,8 @7s,11 @jm,28 @7s,f @ix,8 @3w,13 @fq,26 @3w,h @1b4,8 @v4,j @bs,2o @3w,j @jm,4 @7s,15 @jm,24 @7s,j @1iy,6 @r8,l @jm,2m @3w,l 1 @7s,18 @jm,22 b @1q6,m -7 5k @v4,p @1,c @u,i @g,w @ks,s b -1 1 @2,4 @p,g -1l 6y @r8,t @3w,2f @2d,m g3 @1ig,o @3o,1k @g,10 @21w,5 @21y,i -7b @3w,q @6,6 @44,1k @bo,t @e9,6 @p,g 5d rs @fk,t @m,i @g,1w @1ek,5 @1xy,i @jg,p @7i,6 @1,8 @w,i @g,w @7s,v @bq,k @bo,r @bq,c @u,g @g,y @3w,x @6b,i @bo,r @bq,2i @7s,9 @vc,e @r8,p @7i,a @7s,2j @a9,e @r8,p @g,4 @1b,i @c,1y @1ek,7 @z4,g @fk,t @dw,6 @40,1i @7s,x @a9,i @fk,t @bk,1k @g,w @1ek,9 @1aw,e @r8,t @55,6 @40,1i @7s,z @132,g @bo,v @bq,8 @u,g @g,y @3w,11 @6f,e @bo,v @bq,2e @bo,9 @1aw,e @7s,x @3u,1k @bo,11 @7u,e @7s,x @7u,2c @7s,b @1aw,c @jg,x @8,4 @u,i @g,y @7s,13 @1aw,c @bo,z @gv,6 @a,a @4,1s -1 @7s,e @2f,a @bo,z @bq,2a @7s,h @1iq,6 @1ao,t @5,8 @i,a @10,e @e,1i @7s,j @ef,6 @1ao,t @g,8 @1b,a @4,1y @jg,d @z6,a @fk,11 @fm,a @12,g @g,1g @fk,f @fm,a @fk,11 @fm,28 @7s,j @1iq,4 @fk,11 @fm,a @10,e @e,1i @7s,l @fm,4 @fk,11 @fm,28 @fk,f @v8,4 @n,4 @z0,11 @8,4 @fk,2j @rc,8 @bo,13 @fi,24 @3w,j @2v,6 @bo,13 @bq,26 @bo,h @rc,6 @r8,13 @8,4 @10,i @g,1i @bo,j @jk,6 @r8,13 @g,4 @40,22 @3ck,l @7s,r @7u,2i -1 @38o,4 @n,i @7s,r @1b,m @k,i @g,1g"⟩,
   ⟨8167, "19 b h 3 0 b c 3 0 1 c 3 1 2 c 3 2 c d 3 2 3 d 3 3 4 d 3 4 d e 3 4 5 e 3 5 6 e 3 6 e f 3 6 7 f 3 7 8 f 3 8 9 f 3 9 f g 3 9 a g 3 a 0 g 3 0 g b 21 0 b 0 c 1 c 1 d 2 d 2 e 3 e 3 f 4 f 4 g 5 g 5 h 6 h 6 i 7 i 7 j 8 j 8 k 9 k 9 l a b a l b s b t b 17 b 18 c t c u d u d v d w e w e x f x f y f z g z g 10 h 10 h 11 h 12 i 12 i 13 j 13 j 14 k 14 k 15 k 16 l 16 l 17 m s m 18 n s n t n u n v o v o w o x o y p y p z p 10 p 11 q 11 q 12 q 13 q 14 q 15 r 15 r 16 r 17 r 18 0 1k 0 0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 a 1 0 1 1 1 2 1 3 1 4 1 5 1 6 1 7 1 8 1 9 1 a 2 0 1 1 3 0 c 1 2 0 2 1 5 0 @5l,4 @1l,4 7 @a,5 e 3 2 @1d,5 d 2 @1j,4 5 @i,7 4 0 7 @s,5 f 4 2 2 3 1 3 @12,4 2 4 1 5 @i,7 5 0 7 @s,5 g 5 2 3 4 1 3 @12,4 3 5 1 5 @i,7 6 0 7 @s,5 h 6 2 4 5 1 3 @12,4 4 6 1 5 @i,7 7 0 7 @s,5 i 7 2 5 6 1 3 @12,4 5 7 1 5 @i,7 8 0 7 @s,5 j 8 2 5 9 @c,4 11 q 14 k 9 2 6 7 1 3 @1e,4 6 8 1 5 @u,6 6 9 0 7 6 @u,7 7 8 1 3 @1e,4 7 9 1 5 7 @az,4 2 7 a 0 7 @a,5 l a 2 8 0 0 7 @a,5 b 0 2 8 9 1 3 @w,4 8 a 1 5 @u,6 9 0 1 5 @s,6 9 1 0 7 @12,5 c 1 2 9 a 1 3 @1o,4 a 0 1 3 @1k,4 a 1 1 5 @q,6 a 2 0 7 @10,5 d 2 1i b 1 1 0 @2,j 5d 1jk 1k @l,i @g,4 @1b,m @g,1y b 0 1 -1 @n,j 0 1 1k @3c,2m @g,k b @6j,m @7s,p @7u,2k b @j,4 @bs,i @3w,r @bs,2i @3w,5 @bs,k @fk,7 @bs,30 @3w,7 @jm,g @7s,t @jm,2g @7s,7 @ix,g @3w,v @fq,2e @3w,9 @nk,g @r8,b @bs,2w @3w,b @jm,c @7s,x @jm,2c @7s,b @ve,e @z0,d @jm,2u @3w,d @jm,a @7s,z @jm,2a @7s,d @138,c @v4,f @fo,2s @3w,f @m7,8 @7s,11 @k6,28 @7s,f @1b2,a @v4,h @fo,2q @3w,h @m7,6 @7s,13 @k6,26 @7s,h @jm,6 @3w,15 @jm,24 @3w,j @1mu,6 @v4,l @jm,2m @3w,l 1 @7s,18 @jm,22 b @1u2,m -7 5k @v4,p @1,8 @g,c @w,c @c,o @gq,w -1 @3w,4 @2,4 @r,g -1l 6y @r8,t @3w,2f @6c,5 @r,h g3 @1mc,o @1b,m @g,1y @25s,5 @1u2,i -7b @3w,q @6,6 @7s,2d @9x,m 5d rs @fk,t @m,i @g,1w @1ek,5 @jk,i @jg,p @7m,6 @7g,c @4c,14 @7s,11 @bq,k @bo,r @b6,6 @3w,2h @63,i @bo,r @7e,16 @g,1c @7s,9 @vc,e @r8,p @7a,i @7s,2b @a1,e @r8,p @g,4 @1b,i @c,1y @1ek,7 @z4,g @fk,t @e2,e @48,14 @7s,13 @aj,i @fk,t @bc,16 @g,1a @7s,b @1ay,c @fk,t @e2,8 @1,a @10,e @e,1i @7s,d @eb,c @fk,t @bu,k @c,1w @fk,7 @v8,4 @n,c @z0,t @3s,e @46,14 @d2,w @fk,9 @ji,g @jg,v @fi,6 @1,a @12,g @g,1g @3w,b @2b,e @jg,v @7i,16 @g,18 @bo,9 @rc,e @7s,x @7u,e @12,g @g,1g @bo,b @e1,e @7s,x @7u,2c @7s,f @1iq,8 @r8,v @3s,a @c,c @6,1q @7s,h @fo,8 @r8,v @g,4 @3q,22 @g,8 @fk,b @ng,c @fk,z @fm,c @12,g @g,1g @fk,d @fm,c @fk,z @fm,2a @7s,h @1mk,6 @fk,z @fm,c @10,e @e,1i @7s,j @fm,6 @fk,z @fm,2a @fk,d @v8,a @fk,11 @fm,a @12,g @g,1g @fk,f @fm,a @fk,11 @fm,28 @7s,f @ng,8 @7s,13 @7u,8 @12,g @g,1g @7s,h @ab,8 @7s,13 @7u,26 @7s,h @va,4 @1mc,z @f8,c @fk,12 @cu,w @7s,j @re,6 @1ek,13 @4,18 @3w,1h @33,4 @bo,15 @bq,24 @3gg,j @1es,4 @3ck,r @1,8 @q,i @g,u @bo,z @dp,i @6h,4 @3ck,r @i,i @7s,2j @rc,4 @30w,p @7s,i @bm,14 @7s,1h @av,4 @30w,p @1b,m @k,i @g,1g"⟩,
   ⟨7887, "19 b h 3 0 b c 3 0 1 c 3 1 2 c 3 2 c d 3 2 3 d 3 3 4 d 3 4 d e 3 4 5 e 3 5 6 e 3 6 7 e 3 7 e f 3 7 8 f 3 8 9 f 3 9 f g 3 9 a g 3 a 0 g 3 0 g b 21 0 b 0 c 1 c 1 d 2 d 2 e 3 e 3 f 4 f 4 g 5 g 5 h 6 h 6 i 7 i 7 j 8 j 8 k 9 k 9 l a b a l b s b t b 17 b 18 c t c u d u d v d w e w e x f x f y f z g z g 10 h 10 h 11 i 11 i 12 i 13 j 13 j 14 k 14 k 15 k 16 l 16 l 17 m s m 18 n s n t n u n v o v o w o x o y p y p z p 10 p 11 p 12 q 12 q 13 q 14 q 15 r 15 r 16 r 17 r 18 0 1k 0 0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 a 1 0 1 1 1 2 1 3 1 4 1 5 1 6 1 7 1 8 1 9 1 a 2 0 1 1 3 0 c 1 2 0 2 1 5 0 @5l,4 @1l,4 7 @a,5 e 3 2 @1d,5 d 2 @1j,4 5 @i,7 4 0 7 @s,5 f 4 2 2 3 1 3 @12,4 2 4 1 5 @i,7 5 0 7 @s,5 g 5 2 3 4 1 3 @12,4 3 5 1 5 @i,7 6 0 7 @s,5 h 6 2 3 7 @c,4 y p 11 i 7 2 4 5 1 3 @1e,4 4 6 1 5 @u,6 4 7 0 7 4 @u,7 5 6 1 3 @1e,4 5 7 1 5 5 @9j,4 2 5 8 0 7 @a,5 j 8 2 6 7 1 3 @k,4 6 8 1 5 @i,7 9 0 7 @s,5 k 9 2 7 8 1 3 @12,4 7 9 1 5 @i,7 a 0 7 @s,5 l a 2 8 0 0 7 @a,5 b 0 2 8 9 1 3 @1e,4 8 a 1 5 @u,6 9 0 1 5 @s,6 9 1 0 7 @12,5 c 1 2 9 a 1 3 @1o,4 a 0 1 3 @1k,4 a 1 1 5 @q,6 a 2 0 7 @10,5 d 2 1g b 1 1 0 @2,j 5d 1jk 1k @l,i @g,4 @1b,m @g,1y b 0 1 -1 @n,j 0 1 1k @3c,2m @g,k b @6j,m @7s,p @7u,2k b @j,4 @bs,i @3w,r @bs,2i @3w,5 @bs,k @fk,7 @bs,30 @3w,7 @jm,g @7s,t @jm,2g @7s,7 @jm,i @nc,9 @jm,2y @3w,9 @jm,e @7s,v @jm,2e @7s,9 @rg,g @v4,b @fo,2w @3w,b @m7,c @7s,x @k6,2c @7s,b @za,e @v4,d @fo,2u @3w,d @m7,a @7s,z @k6,2a @7s,d @jm,a @3w,11 @jm,28 @3w,f @1b2,a @v4,h @jm,2q @3w,h @jm,6 @7s,13 @jm,26 @7s,h @ix,6 @3w,15 @fq,24 @3w,j @1mu,6 @r8,l @bs,2m @3w,l 1 @7s,18 @jm,22 b @1u2,m -7 5k @r8,p @1,4 @c,c @g,c @8,g @ge,18 -1 @3w,4 @1y0,k -7b @1ig,s @3w,2h @5z,m 5d rs @v4,n @3e,s @g,1s @7s,5 @1u2,i -1l 6y @r8,11 @1,8 @q,i @g,6 @7s,1f @d3,i g3 @1mc,o @3g,u @g,1q @2dk,5 @jk,i @fk,p @f0,e @1,8 @k,c @c,c @7s,1b @eb,m @fk,p @fm,2k @1mc,5 @rc,i @r8,p @7a,e @1,8 @w,a @a,e @7s,1d @bq,k @bo,r @bq,6 @1,e @12,g @g,1g @3w,7 @27,i @bo,r @bq,2i @1mc,7 @z6,g @7s,t @7u,i @12,g @g,1g @bo,7 @7u,i @7s,t @7u,2g @7s,b @1ay,c @z0,p @7c,c @1,a @10,e @e,1i @7s,d @fo,c @z0,p @g,6 @3m,22 @g,c @1mc,9 @170,e @7s,v @7u,g @10,e @e,1i @fk,9 @7u,g @7s,v @7u,2e @7s,9 @va,e @nc,v @3s,8 @c,c @4,1s @7s,b @fo,6 @r,8 @nc,v @g,4 @3o,20 @g,a @7s,b @va,c @7s,z @7u,c @12,g @g,1g @7s,d @7u,c @7s,z @7u,2a @7s,d @vc,4 @n,6 @1ek,t @f4,c @g,g @a,e @cm,18 @7s,f @jk,a @16s,z @i,c @g,c @c,c @3w,1p @6d,8 @bo,11 @bq,28 @7s,j @1mo,4 @16s,11 @k,a @g,e @e,a @7s,1t @ar,4 @z0,x @g,6 @4a,k @e,1m @jg,f @rc,8 @fk,13 @cx,6 @7s,2f @7u,6 @fk,15 @1b,8 @2,1y @7s,h @rc,6 @r8,13 @55,6 @7s,2h @rc,6 @bo,15 @au,u @3w,1t @6l,4 @bo,15 @40,y @g,16 @38o,j @1qg,4 @2x0,r @7s,2j @cz,i @7s,4 @2x0,r @i,i @7s,2j @rc,4 @2x0,p @7s,i @bm,s @7s,1t @aj,4 @2x0,p @1b,m @k,i @g,1g"⟩,
@@ -82,23 +82,23 @@ def payloads : Array CompactData.Payload := #[
 ]
 
 def decodedEntries : Array (Option Bundle) :=
-  (payloads.zip AllData.sourceIds).map (fun p => decodeBundle p.2 p.1)
+  (payloads.zip DiskCovering.N17.Lower.Residual.AllData.sourceIds).map (fun p => decodeBundle p.2 p.1)
 def decoded (i : Fin 62) : Option Bundle := decodedEntries.getD i.val none
-def bundles : Array Bundle := decodedEntries.map (fun d => d.getD Bundle.empty)
-def bundle (i : Fin 62) : Bundle := bundles.getD i.val Bundle.empty
-def originalInput (i : Fin 62) : Input := AllData.input i
+def bundles : Array Bundle := decodedEntries.map (fun d => d.getD DiskCovering.N17.Lower.Residual.Roles.Bundle.empty)
+def bundle (i : Fin 62) : Bundle := bundles.getD i.val DiskCovering.N17.Lower.Residual.Roles.Bundle.empty
+def originalInput (i : Fin 62) : Input := DiskCovering.N17.Lower.Residual.AllData.input i
 def physicalInput (i : Fin 62) : Input :=
   (originalInput i).withDimensions (bundle i).graph.n (bundle i).graph.b
 
 theorem all_formats : payloads.size = 62 ∧ ∀ i : Fin 62,
     (decoded i).isSome = true ∧
-    (bundle i).graph.sourceId = AllData.sourceId i ∧
-    (bundle i).graph.faces = AllData.faces i ∧
+    (bundle i).graph.sourceId = DiskCovering.N17.Lower.Residual.AllData.sourceId i ∧
+    (bundle i).graph.faces = DiskCovering.N17.Lower.Residual.AllData.faces i ∧
     (originalInput i).n = (bundle i).graph.n ∧
     (originalInput i).b = (bundle i).graph.b := by native_decide
 
 theorem physicalInput_eq (i : Fin 62) : physicalInput i = originalInput i :=
-  Input.withDimensions_eq _ _ _ (all_formats.2 i).2.2.2.1 (all_formats.2 i).2.2.2.2
+  Energy.Graph.Exact.SparseGram.Input.withDimensions_eq _ _ _ (all_formats.2 i).2.2.2.1 (all_formats.2 i).2.2.2.2
 
 theorem all_bundle_checks : ∀ i : Fin 62,
     (bundle i).check (originalInput i) = true := by native_decide
@@ -108,12 +108,12 @@ theorem all_origin_nodes_empty : ∀ i : Fin 62,
 
 theorem physicalInput_check (i : Fin 62) : checkInput (physicalInput i) = true := by
   rw [physicalInput_eq]
-  exact AllChecks.actual_checks i
+  exact DiskCovering.N17.Lower.Residual.AllChecks.actual_checks i
 
-def descriptions (i : Fin 62) : RowDescriptions := AllDescriptions.descriptions i
+def descriptions (i : Fin 62) : RowDescriptions := DiskCovering.N17.Lower.Residual.AllDescriptions.descriptions i
 theorem description_check (i : Fin 62) :
     (descriptions i).check (physicalInput i) = true := by
   rw [physicalInput_eq]
-  exact AllDescriptions.description_check i
+  exact DiskCovering.N17.Lower.Residual.AllDescriptions.description_check i
 
-end DiskCovering.N17.Residual.Roles.Actual
+end DiskCovering.N17.Lower.Residual.Roles.Actual

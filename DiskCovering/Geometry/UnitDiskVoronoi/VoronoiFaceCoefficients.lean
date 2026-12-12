@@ -14,10 +14,11 @@ meets the unit circle.  This is the concrete no-leak mechanism for induced
 interior patches; no outer-link or planar-complex assumption is used.
 -/
 
-namespace DiskCovering.VoronoiFaceCoefficients
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
+open DiskCovering.Geometry.Basic (sqNorm unitDisk_iff vsmul)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiCycleFilling
-open TwoLayerBoundaryCount CentralBarrier
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling
+open Rod.TwoLayerBoundaryCount CentralPatch.CentralBarrier
 open scoped Classical BigOperators
 noncomputable section
 
@@ -93,7 +94,7 @@ theorem boundary_edge_face_zero {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have hfunique (g : VoronoiFace c) (hg : touch g e) : g=f := by
     have hfm := (touch_iff f e).mp hf
     have hgm := (touch_iff g e).mp hg
-    exact BoundaryFaceIncidence.boundary_pair_face_unique h e.src_ne_dst hp hps hpd
+    exact Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique h e.src_ne_dst hp hps hpd
       g f hgm.1 hgm.2 hfm.1 hfm.2
   have hT : Finset.univ.filter (fun g : VoronoiFace c=>touch g e)={f} := by
     ext g
@@ -122,7 +123,7 @@ theorem unit_cell_frontier {n : ℕ} {c : Fin n → Point} {v : Fin n} {p : Poin
     have hU : IsOpen U := isOpen_interior.preimage hray
     have h0 : (0 : ℝ)∈U := by simpa [U,ray,vsmul] using hint
     obtain ⟨t,ht,_,htU⟩ :=
-      CircleArcConvexity.exists_right_mem_open hU h0 (by norm_num : (0 : ℝ)<1)
+      Circle.CircleArcConvexity.exists_right_mem_open hU h0 (by norm_num : (0 : ℝ)<1)
     have htInt : ray t ∈ interior {q : Point | VoronoiCell c v q} := htU
     have htcell : ray t ∈ {q : Point | VoronoiCell c v q} := interior_subset htInt
     have htle := (unitDisk_iff _).mp htcell.1
@@ -173,9 +174,9 @@ theorem incident_faces_zero_of_frontier_seed {n : ℕ} {c : Fin n → Point} {r 
   have hcover : frontier {q : Point | VoronoiCell c v q}⊆A∪B := by
     intro p hp
     have hpv := hcell hp
-    rcases InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
+    rcases DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
     · exact Or.inr (Or.inl ⟨hpv,hu⟩)
-    · let j' : Neighbor c v := ⟨j,InteriorVoronoiDegree.mem_neighbors.mp hj⟩
+    · let j' : Neighbor c v := ⟨j,DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj⟩
       by_cases hr : redNeighbor a v j'
       · exact Or.inl (Set.mem_iUnion.mpr ⟨j',by simp [hr,Piece,j',hpv,hpj]⟩)
       · exact Or.inr (Or.inr
@@ -306,8 +307,8 @@ theorem filling_does_not_leave_patch {n : ℕ} {c : Fin n → Point} {r : ℝ}
       by_contra hvnot
       exact hvout (hdeep (Finset.mem_sdiff.mpr ⟨hvI,hvnot⟩))
     obtain ⟨o,ho,hvo⟩ := (Finset.mem_filter.mp hvS).2
-    obtain ⟨g,hvg,hog⟩ := InteriorVoronoiDegree.neighbor_has_face h hvO
-      (InteriorVoronoiDegree.mem_neighbors.mpr hvo)
+    obtain ⟨g,hvg,hog⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face h hvO
+      (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hvo)
     have hg0 := hboundary o ho g hog
     exact incident_faces_zero_of_one_zero h a v (hzero v hvout) g hvg hg0 f hvf
 
@@ -317,7 +318,7 @@ theorem exists_patch_filling {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (Q : Finset (Fin n))
     (hQI : Q⊆interiorSites c) (hdeep : deepSites c⊆Q)
     (cycle : Edge c → ZMod 2)
-    (hcycle : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin cycle=0)
+    (hcycle : (FiniteComplex.FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src VoronoiCycleFilling.Edge.dst).mulVecLin cycle=0)
     (hsupport : ∀ e : Edge c, ¬e.val⊆Q → cycle e=0) :
     ∃ a : VoronoiFace c → ZMod 2,
       (∑ f, a f • faceBoundary f)=cycle ∧
@@ -327,4 +328,4 @@ theorem exists_patch_filling {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.VoronoiFaceCoefficients
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients

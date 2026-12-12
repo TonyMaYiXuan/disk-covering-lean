@@ -7,18 +7,19 @@ public import DiskCovering.N25.Lower.B15.DoubleFan.BalancedRing
 /-! Original center adjacency suffices to recover all 23 annular faces.
 For each two-step fan the sole additional edge is its middle owner-shell edge. -/
 
-namespace DiskCovering.N25.B15.DoubleFan.Balanced
+namespace DiskCovering.N25.Lower.B15.DoubleFan.Balanced
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open Classification UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 open scoped Classical
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15) (hd : (deepSites C.center).card=2)
 
-def Adjacent (m : BoundaryPhase.CyclicMap 15) (b : Shell) (a c : Site) : Prop :=
+def Adjacent (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (b : Shell) (a c : Site) : Prop :=
   VoronoiAdjacent C.center (siteRaw C hB hd m b true a) (siteRaw C hB hd m b true c)
 
-structure FanNeighbors (m : BoundaryPhase.CyclicMap 15) (b : Shell) : Prop where
+structure FanNeighbors (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (b : Shell) : Prop where
   support : ∀ i : Shell, let o := outer (ownerStart i+fanSize i)
     Adjacent C hB hd m b o (shell i) ∧ Adjacent C hB hd m b o (shell (i+1))
   middle : ∀ i : Shell, fanSize i=2 →
@@ -27,7 +28,7 @@ structure FanNeighbors (m : BoundaryPhase.CyclicMap 15) (b : Shell) : Prop where
 theorem previous_end : ∀ i : Shell,
     outer (ownerStart (i-1)+fanSize (i-1)) = outer (ownerStart i) := by decide +kernel
 
-private theorem side_neighbor (m : BoundaryPhase.CyclicMap 15) (b : Shell)
+private theorem side_neighbor (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (b : Shell)
     (P : FanNeighbors C hB hd m b) (i : Shell) (t : Nat) (ht : t ≤ fanSize i) :
     Adjacent C hB hd m b (outer (ownerStart i+t)) (shell i) := by
   by_cases h : t=0
@@ -41,7 +42,7 @@ private theorem side_neighbor (m : BoundaryPhase.CyclicMap 15) (b : Shell)
   rw [ht1]
   exact P.middle i (by omega)
 
-private theorem next_owner (m : BoundaryPhase.CyclicMap 15) (b : Shell) (n : Nat) :
+private theorem next_owner (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (b : Shell) (n : Nat) :
     Adjacent C hB hd m b (outer n) (outer (n+1)) := by
   let a : Anchor := Fin.ofNat 15 n
   have ha : outer a.val = outer n := Fin.ext (by simp [a, outer])
@@ -64,13 +65,13 @@ private theorem next_owner (m : BoundaryPhase.CyclicMap 15) (b : Shell) (n : Nat
   change n%15=(n+1)%15 at hh
   omega
 
-theorem ring_of_neighbors (m : BoundaryPhase.CyclicMap 15) (b : Shell)
+theorem ring_of_neighbors (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (b : Shell)
     (P : FanNeighbors C hB hd m b) : RingSource C hB hd m b := by
   let site := siteRaw C hB hd m b true
   have face (a c d : Site) (hac : Adjacent C hB hd m b a c) (hcd : Adjacent C hB hd m b c d)
       (hda : Adjacent C hB hd m b d a) :
       ∃ f : VoronoiFace C.center, ∀ z ∈ ({a,c,d} : Face), site z ∈ f.val := by
-    obtain ⟨f,hf⟩ := VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
+    obtain ⟨f,hf⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
       C.normalizedCover C.private_points hac hcd hda
     refine ⟨f,?_⟩
     intro z hz
@@ -78,10 +79,10 @@ theorem ring_of_neighbors (m : BoundaryPhase.CyclicMap 15) (b : Shell)
     rcases hz with rfl | rfl | rfl <;> rw [hf] <;> simp [site]
   have rim (i : Shell) : Adjacent C hB hd m b (shell i) (shell (i+1)) := by
     have he : ∀ (u j : Shell), Classification.GeneralCentralCore.rimEdge 8
-        (Central.shell (u+j)) (Central.shell (u+(j+1))) := by decide +kernel
+        (DiskCovering.N25.Lower.B15.DoubleFan.Central.shell (u+j)) (DiskCovering.N25.Lower.B15.DoubleFan.Central.shell (u+(j+1))) := by decide +kernel
     change VoronoiAdjacent C.center (siteRaw _ _ _ _ _ _ _) (siteRaw _ _ _ _ _ _ _)
     rw [site_shell,site_shell]
-    exact GeneralCentralCoreActual.graph_rim C C.centralBoundary (Central.parameters C hB hd) _ _ (he b i)
+    exact Classification.GeneralCentralCoreActual.graph_rim C C.centralBoundary (DiskCovering.N25.Lower.B15.DoubleFan.Central.parameters C hB hd) _ _ (he b i)
   intro t ht
   obtain ⟨i,_,hi⟩ := List.mem_flatMap.mp ht
   rcases List.mem_append.mp hi with ho | ho
@@ -93,9 +94,9 @@ theorem ring_of_neighbors (m : BoundaryPhase.CyclicMap 15) (b : Shell)
       (side_neighbor C hB hd m b P i (j+1) (by omega))
       (side_neighbor C hB hd m b P i j (by omega)).symm
 
-theorem neighbors_impossible (hn : ¬ Central.Chord C hB hd) (m : BoundaryPhase.CyclicMap 15)
+theorem neighbors_impossible (hn : ¬ DiskCovering.N25.Lower.B15.DoubleFan.Central.Chord C hB hd) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15)
     (b : Shell) (P : FanNeighbors C hB hd m b) : False :=
   ring_impossible C hB hd hn m b (ring_of_neighbors C hB hd m b P)
 
 end
-end DiskCovering.N25.B15.DoubleFan.Balanced
+end DiskCovering.N25.Lower.B15.DoubleFan.Balanced

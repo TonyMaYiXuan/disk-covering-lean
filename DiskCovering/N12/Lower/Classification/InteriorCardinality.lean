@@ -6,8 +6,8 @@ public import DiskCovering.N12.Lower.Classification.InteriorRecovery
 
 @[expose] public section
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 local instance (p : Prop) : Decidable p := Classical.propDecidable p
 
@@ -137,4 +137,4 @@ theorem legal_card_le_of_boundary_injection {B I : ℕ}
     (interior_states_card_le B I)
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

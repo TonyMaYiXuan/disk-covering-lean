@@ -14,9 +14,10 @@ explicit input; choosing compatible representatives around the entire circle
 remains a global transport task.
 -/
 
-namespace DiskCovering.BoundaryDirectionCap
+namespace DiskCovering.Geometry.Radial.BoundaryDirectionCap
+open DiskCovering.Geometry.Basic (sqDist_eq)
 
-open PolarChordDistance
+open Wheel.PolarChordDistance
 noncomputable section
 
 private theorem cos_abs (x : ℝ) : Real.cos |x| = Real.cos x := by
@@ -86,7 +87,7 @@ theorem angle_abs_le_of_same_disk {p q c : Point} {R u v eta r : ℝ}
     (hpc : sqDist p c ≤ r ^ 2) (hqc : sqDist q c ≤ r ^ 2) :
     |eta| ≤ Real.arcsin (2*r) :=
   angle_abs_le_arcsin_two_mul hp hq hcos hR hr0 hrhalf heta
-    (TwoDiskFiveCycle.same_disk_sqDist_le hpc hqc)
+    (Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpc hqc)
 
 end
-end DiskCovering.BoundaryDirectionCap
+end DiskCovering.Geometry.Radial.BoundaryDirectionCap

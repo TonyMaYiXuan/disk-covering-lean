@@ -8,7 +8,7 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreCapGuardBudget
 inputs are prices on the same actual supported edges, including a net price
 for a two-edge block. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
@@ -130,4 +130,4 @@ theorem four_core_two_guard_ear_price_contradiction
   nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

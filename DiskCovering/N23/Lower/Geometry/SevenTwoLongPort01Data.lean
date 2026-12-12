@@ -5,10 +5,10 @@ public import DiskCovering.N23.Lower.Geometry.PortSecantCertificate
 @[expose] public section
 
 /-! Generated from the twelve prescribed seven-root radial bands. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongPort01Data
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongPort01Data
+open Energy.SupportCapacity Exact.Interval
 
-def node00WideBase : TangentCertificate.Certificate where
+def node00WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (6103933107883 / 81920000000000)
   value := (259886847 / 2000000000)
@@ -20,7 +20,7 @@ def node00WideBase : TangentCertificate.Certificate where
   root := ⟨(291071990075713 / 3125000000000000), (9314303682422819 / 100000000000000000)⟩
   radialProfileRoot := ⟨(56445092987811 / 24414062500000), (1849592807024591 / 800000000000000)⟩
 
-def node00Wide : VariableShadowCertificate.Certificate where
+def node00Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node00WideBase
   span := (100000000000000001 / 100000000000000000)
   value := (64971711699 / 500000000000)
@@ -29,7 +29,7 @@ def node00Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(4962309525879679 / 12500000000000000), (39698476207037433 / 100000000000000000)⟩
   profileRoot := ⟨(56445092987811 / 24414062500000), (115599550439036937 / 50000000000000000)⟩
 
-def node00NarrowBase : TangentCertificate.Certificate where
+def node00NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (6103933107883 / 81920000000000)
   value := (259886847 / 2000000000)
@@ -41,7 +41,7 @@ def node00NarrowBase : TangentCertificate.Certificate where
   root := ⟨(291071990075713 / 3125000000000000), (9314303682422819 / 100000000000000000)⟩
   radialProfileRoot := ⟨(56445092987811 / 24414062500000), (1849592807024591 / 800000000000000)⟩
 
-def node00Narrow : VariableShadowCertificate.Certificate where
+def node00Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node00NarrowBase
   span := 1
   value := (64971711699 / 500000000000)
@@ -50,10 +50,10 @@ def node00Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(4962309525879679 / 12500000000000000), (39698476207037433 / 100000000000000000)⟩
   profileRoot := ⟨(56445092987811 / 24414062500000), (1849592807024591 / 800000000000000)⟩
 
-def node00 : PortSecantCertificate.Node :=
+def node00 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node00Wide,node00Narrow,⟨(-1 / 100000000000000000), (1 / 100000000000000000)⟩,(7564524157 / 62500000000)⟩
 
-def node01WideBase : TangentCertificate.Certificate where
+def node01WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (11933247527097 / 163840000000000)
   value := (661590351 / 5000000000)
@@ -65,7 +65,7 @@ def node01WideBase : TangentCertificate.Certificate where
   root := ⟨(5250477783161517 / 50000000000000000), (10500955566323037 / 100000000000000000)⟩
   radialProfileRoot := ⟨(226545572788384771 / 100000000000000000), (226545572788384789 / 100000000000000000)⟩
 
-def node01Wide : VariableShadowCertificate.Certificate where
+def node01Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node01WideBase
   span := (119509032201612827 / 100000000000000000)
   value := (40077085521 / 250000000000)
@@ -74,7 +74,7 @@ def node01Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(24130115663812243 / 50000000000000000), (48260231327624487 / 100000000000000000)⟩
   profileRoot := ⟨(216888191869108473 / 100000000000000000), (54222047967277123 / 25000000000000000)⟩
 
-def node01NarrowBase : TangentCertificate.Certificate where
+def node01NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (11933247527097 / 163840000000000)
   value := (661590351 / 5000000000)
@@ -86,7 +86,7 @@ def node01NarrowBase : TangentCertificate.Certificate where
   root := ⟨(5250477783161517 / 50000000000000000), (10500955566323037 / 100000000000000000)⟩
   radialProfileRoot := ⟨(226545572788384771 / 100000000000000000), (226545572788384789 / 100000000000000000)⟩
 
-def node01Narrow : VariableShadowCertificate.Certificate where
+def node01Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node01NarrowBase
   span := 1
   value := (66159035043 / 500000000000)
@@ -95,10 +95,10 @@ def node01Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(40382078608325173 / 100000000000000000), (20191039304162587 / 50000000000000000)⟩
   profileRoot := ⟨(226545572788384771 / 100000000000000000), (226545572788384789 / 100000000000000000)⟩
 
-def node01 : PortSecantCertificate.Node :=
+def node01 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node01Wide,node01Narrow,⟨(9754516100806413 / 50000000000000000), (19509032201612827 / 100000000000000000)⟩,(25591264019 / 200000000000)⟩
 
-def node02WideBase : TangentCertificate.Certificate where
+def node02WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (5791117090629 / 81920000000000)
   value := (1350156893 / 10000000000)
@@ -110,7 +110,7 @@ def node02WideBase : TangentCertificate.Certificate where
   root := ⟨(11815260467797501 / 100000000000000000), (23076680601167 / 195312500000000)⟩
   radialProfileRoot := ⟨(110723173605373681 / 50000000000000000), (221446347210747381 / 100000000000000000)⟩
 
-def node02Wide : VariableShadowCertificate.Certificate where
+def node02Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node02WideBase
   span := (69134171618254489 / 50000000000000000)
   value := (6021603779 / 31250000000)
@@ -119,7 +119,7 @@ def node02Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(11381123961594461 / 20000000000000000), (28452809903986153 / 50000000000000000)⟩
   profileRoot := ⟨(99900387826591817 / 50000000000000000), (39960155130636731 / 20000000000000000)⟩
 
-def node02NarrowBase : TangentCertificate.Certificate where
+def node02NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (5791117090629 / 81920000000000)
   value := (1350156893 / 10000000000)
@@ -131,7 +131,7 @@ def node02NarrowBase : TangentCertificate.Certificate where
   root := ⟨(11815260467797501 / 100000000000000000), (23076680601167 / 195312500000000)⟩
   radialProfileRoot := ⟨(110723173605373681 / 50000000000000000), (221446347210747381 / 100000000000000000)⟩
 
-def node02Narrow : VariableShadowCertificate.Certificate where
+def node02Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node02NarrowBase
   span := 1
   value := (135015689133 / 1000000000000)
@@ -140,10 +140,10 @@ def node02Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(41155928013826463 / 100000000000000000), (1286122750432077 / 3125000000000000)⟩
   profileRoot := ⟨(110723173605373681 / 50000000000000000), (221446347210747381 / 100000000000000000)⟩
 
-def node02 : PortSecantCertificate.Node :=
+def node02 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node02Wide,node02Narrow,⟨(38268343236508977 / 100000000000000000), (19134171618254489 / 50000000000000000)⟩,(135114564407 / 1000000000000)⟩
 
-def node03WideBase : TangentCertificate.Certificate where
+def node03WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (2782775906703 / 40960000000000)
   value := (345218109 / 2500000000)
@@ -155,7 +155,7 @@ def node03WideBase : TangentCertificate.Certificate where
   root := ⟨(13270052005170729 / 100000000000000000), (13270052005170731 / 100000000000000000)⟩
   radialProfileRoot := ⟨(53967101408664577 / 25000000000000000), (107934202817329161 / 50000000000000000)⟩
 
-def node03Wide : VariableShadowCertificate.Certificate where
+def node03Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node03WideBase
   span := (155557023301960223 / 100000000000000000)
   value := (113425683193 / 500000000000)
@@ -164,7 +164,7 @@ def node03Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(8173246766448759 / 12500000000000000), (65385974131590073 / 100000000000000000)⟩
   profileRoot := ⟨(22500410083999991 / 12500000000000000), (36000656134399989 / 20000000000000000)⟩
 
-def node03NarrowBase : TangentCertificate.Certificate where
+def node03NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (2782775906703 / 40960000000000)
   value := (345218109 / 2500000000)
@@ -176,7 +176,7 @@ def node03NarrowBase : TangentCertificate.Certificate where
   root := ⟨(13270052005170729 / 100000000000000000), (13270052005170731 / 100000000000000000)⟩
   radialProfileRoot := ⟨(53967101408664577 / 25000000000000000), (107934202817329161 / 50000000000000000)⟩
 
-def node03Narrow : VariableShadowCertificate.Certificate where
+def node03Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node03NarrowBase
   span := 1
   value := (69043621731 / 500000000000)
@@ -185,10 +185,10 @@ def node03Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(8406688781278883 / 20000000000000000), (2627090244149651 / 6250000000000000)⟩
   profileRoot := ⟨(53967101408664577 / 25000000000000000), (107934202817329161 / 50000000000000000)⟩
 
-def node03 : PortSecantCertificate.Node :=
+def node03 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node03Wide,node03Narrow,⟨(27778511650980111 / 50000000000000000), (55557023301960223 / 100000000000000000)⟩,(71175249791 / 500000000000)⟩
 
-def node04WideBase : TangentCertificate.Certificate where
+def node04WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (21088544073207 / 327680000000000)
   value := (1416035441 / 10000000000)
@@ -200,7 +200,7 @@ def node04WideBase : TangentCertificate.Certificate where
   root := ⟨(14883733728102429 / 100000000000000000), (465116679003201 / 3125000000000000)⟩
   radialProfileRoot := ⟨(41952280051592279 / 20000000000000000), (104880700128980707 / 50000000000000000)⟩
 
-def node04Wide : VariableShadowCertificate.Certificate where
+def node04Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node04WideBase
   span := (170710678118654753 / 100000000000000000)
   value := (8207527213 / 31250000000)
@@ -209,7 +209,7 @@ def node04Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(14692456934077001 / 20000000000000000), (36731142335192503 / 50000000000000000)⟩
   profileRoot := ⟨(157663278585882947 / 100000000000000000), (39415819646470743 / 25000000000000000)⟩
 
-def node04NarrowBase : TangentCertificate.Certificate where
+def node04NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (21088544073207 / 327680000000000)
   value := (1416035441 / 10000000000)
@@ -221,7 +221,7 @@ def node04NarrowBase : TangentCertificate.Certificate where
   root := ⟨(14883733728102429 / 100000000000000000), (465116679003201 / 3125000000000000)⟩
   radialProfileRoot := ⟨(41952280051592279 / 20000000000000000), (104880700128980707 / 50000000000000000)⟩
 
-def node04Narrow : VariableShadowCertificate.Certificate where
+def node04Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node04NarrowBase
   span := 1
   value := (17700442993 / 125000000000)
@@ -230,10 +230,10 @@ def node04Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(21516605018688971 / 50000000000000000), (43033210037377943 / 100000000000000000)⟩
   profileRoot := ⟨(41952280051592279 / 20000000000000000), (104880700128980707 / 50000000000000000)⟩
 
-def node04 : PortSecantCertificate.Node :=
+def node04 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node04Wide,node04Narrow,⟨(2209708691207961 / 3125000000000000), (70710678118654753 / 100000000000000000)⟩,(74741155771 / 500000000000)⟩
 
-def node05WideBase : TangentCertificate.Certificate where
+def node05WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (1953692837837 / 32768000000000)
   value := (1456442101 / 10000000000)
@@ -245,7 +245,7 @@ def node05WideBase : TangentCertificate.Certificate where
   root := ⟨(8336817155081591 / 50000000000000000), (1042102144385199 / 6250000000000000)⟩
   radialProfileRoot := ⟨(25385504204542519 / 12500000000000000), (101542016818170083 / 50000000000000000)⟩
 
-def node05Wide : VariableShadowCertificate.Certificate where
+def node05Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node05WideBase
   span := (45786740307563631 / 25000000000000000)
   value := (300024486011 / 1000000000000)
@@ -254,7 +254,7 @@ def node05Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(5056638796276569 / 6250000000000000), (16181244148085021 / 20000000000000000)⟩
   profileRoot := ⟨(13304253195925649 / 10000000000000000), (133042531959256511 / 100000000000000000)⟩
 
-def node05NarrowBase : TangentCertificate.Certificate where
+def node05NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (1953692837837 / 32768000000000)
   value := (1456442101 / 10000000000)
@@ -266,7 +266,7 @@ def node05NarrowBase : TangentCertificate.Certificate where
   root := ⟨(8336817155081591 / 50000000000000000), (1042102144385199 / 6250000000000000)⟩
   radialProfileRoot := ⟨(25385504204542519 / 12500000000000000), (101542016818170083 / 50000000000000000)⟩
 
-def node05Narrow : VariableShadowCertificate.Certificate where
+def node05Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node05NarrowBase
   span := 1
   value := (145644209951 / 1000000000000)
@@ -275,10 +275,10 @@ def node05Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(44175573647424199 / 100000000000000000), (220877868237121 / 500000000000000)⟩
   profileRoot := ⟨(25385504204542519 / 12500000000000000), (101542016818170083 / 50000000000000000)⟩
 
-def node05 : PortSecantCertificate.Node :=
+def node05 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node05Wide,node05Narrow,⟨(83146961230254523 / 100000000000000000), (20786740307563631 / 25000000000000000)⟩,(156275917029 / 1000000000000)⟩
 
-def node06WideBase : TangentCertificate.Certificate where
+def node06WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (2180464346489 / 40960000000000)
   value := (375691393 / 2500000000)
@@ -290,7 +290,7 @@ def node06WideBase : TangentCertificate.Certificate where
   root := ⟨(9323038520067739 / 50000000000000000), (466151926003387 / 2500000000000000)⟩
   radialProfileRoot := ⟨(7833609033107981 / 4000000000000000), (9792011291384977 / 5000000000000000)⟩
 
-def node06Wide : VariableShadowCertificate.Certificate where
+def node06Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node06WideBase
   span := (48096988312782169 / 25000000000000000)
   value := (339080928667 / 1000000000000)
@@ -299,7 +299,7 @@ def node06Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(4374560194032427 / 5000000000000000), (87491203880648541 / 100000000000000000)⟩
   profileRoot := ⟨(106490701453628689 / 100000000000000000), (21298140290725743 / 20000000000000000)⟩
 
-def node06NarrowBase : TangentCertificate.Certificate where
+def node06NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (2180464346489 / 40960000000000)
   value := (375691393 / 2500000000)
@@ -311,7 +311,7 @@ def node06NarrowBase : TangentCertificate.Certificate where
   root := ⟨(9323038520067739 / 50000000000000000), (466151926003387 / 2500000000000000)⟩
   radialProfileRoot := ⟨(7833609033107981 / 4000000000000000), (9792011291384977 / 5000000000000000)⟩
 
-def node06Narrow : VariableShadowCertificate.Certificate where
+def node06Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node06NarrowBase
   span := 1
   value := (75138278519 / 500000000000)
@@ -320,10 +320,10 @@ def node06Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(45476446109680807 / 100000000000000000), (5684555763710101 / 12500000000000000)⟩
   profileRoot := ⟨(7833609033107981 / 4000000000000000), (9792011291384977 / 5000000000000000)⟩
 
-def node06 : PortSecantCertificate.Node :=
+def node06 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node06Wide,node06Narrow,⟨(3695518130045147 / 4000000000000000), (23096988312782169 / 25000000000000000)⟩,(162391981127 / 1000000000000)⟩
 
-def node07WideBase : TangentCertificate.Certificate where
+def node07WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (7306143765453 / 163840000000000)
   value := (388475431 / 2500000000)
@@ -335,7 +335,7 @@ def node07WideBase : TangentCertificate.Certificate where
   root := ⟨(20731316341149359 / 100000000000000000), (20731316341149361 / 100000000000000000)⟩
   radialProfileRoot := ⟨(47077152874842719 / 25000000000000000), (188308611499370891 / 100000000000000000)⟩
 
-def node07Wide : VariableShadowCertificate.Certificate where
+def node07Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node07WideBase
   span := (39615705608064609 / 20000000000000000)
   value := (379342021609 / 1000000000000)
@@ -344,7 +344,7 @@ def node07Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(92901354971654487 / 100000000000000000), (11612669371456811 / 12500000000000000)⟩
   profileRoot := ⟨(15779771727372929 / 20000000000000000), (39449429318432339 / 50000000000000000)⟩
 
-def node07NarrowBase : TangentCertificate.Certificate where
+def node07NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (7306143765453 / 163840000000000)
   value := (388475431 / 2500000000)
@@ -356,7 +356,7 @@ def node07NarrowBase : TangentCertificate.Certificate where
   root := ⟨(20731316341149359 / 100000000000000000), (20731316341149361 / 100000000000000000)⟩
   radialProfileRoot := ⟨(47077152874842719 / 25000000000000000), (188308611499370891 / 100000000000000000)⟩
 
-def node07Narrow : VariableShadowCertificate.Certificate where
+def node07Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node07NarrowBase
   span := 1
   value := (77695086137 / 500000000000)
@@ -365,10 +365,10 @@ def node07Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(46901274909389359 / 100000000000000000), (586265936367367 / 1250000000000000)⟩
   profileRoot := ⟨(47077152874842719 / 25000000000000000), (188308611499370891 / 100000000000000000)⟩
 
-def node07 : PortSecantCertificate.Node :=
+def node07 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node07Wide,node07Narrow,⟨(24519632010080761 / 25000000000000000), (19615705608064609 / 20000000000000000)⟩,(167234214307 / 1000000000000)⟩
 
-def node08WideBase : TangentCertificate.Certificate where
+def node08WideBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (2431360483721 / 65536000000000)
   value := (1589400017 / 10000000000)
@@ -380,7 +380,7 @@ def node08WideBase : TangentCertificate.Certificate where
   root := ⟨(22125539369954573 / 100000000000000000), (885021574798183 / 4000000000000000)⟩
   radialProfileRoot := ⟨(183342919702939973 / 100000000000000000), (45835729925734997 / 25000000000000000)⟩
 
-def node08Wide : VariableShadowCertificate.Certificate where
+def node08Wide : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node08WideBase
   span := 2
   value := (203524331127 / 500000000000)
@@ -389,7 +389,7 @@ def node08Wide : VariableShadowCertificate.Certificate where
   sinValue := ⟨(95766566779135731 / 100000000000000000), (23941641694783933 / 25000000000000000)⟩
   profileRoot := ⟨(30060880747238157 / 50000000000000000), (60121761494476357 / 100000000000000000)⟩
 
-def node08NarrowBase : TangentCertificate.Certificate where
+def node08NarrowBase : Energy.SupportCapacity.TangentCertificate.Certificate where
   kind := .F
   anchor := (2431360483721 / 65536000000000)
   value := (1589400017 / 10000000000)
@@ -401,7 +401,7 @@ def node08NarrowBase : TangentCertificate.Certificate where
   root := ⟨(22125539369954573 / 100000000000000000), (885021574798183 / 4000000000000000)⟩
   radialProfileRoot := ⟨(183342919702939973 / 100000000000000000), (45835729925734997 / 25000000000000000)⟩
 
-def node08Narrow : VariableShadowCertificate.Certificate where
+def node08Narrow : DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.Certificate where
   base := node08NarrowBase
   span := 1
   value := (31788000301 / 200000000000)
@@ -410,66 +410,66 @@ def node08Narrow : VariableShadowCertificate.Certificate where
   sinValue := ⟨(11970820847545803 / 25000000000000000), (47883283390183213 / 100000000000000000)⟩
   profileRoot := ⟨(183342919702939973 / 100000000000000000), (45835729925734997 / 25000000000000000)⟩
 
-def node08 : PortSecantCertificate.Node :=
+def node08 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Node :=
   ⟨node08Wide,node08Narrow,⟨(99999999999999999 / 100000000000000000), (100000000000000001 / 100000000000000000)⟩,(84705092581 / 500000000000)⟩
 
-def segment00 : PortSecantCertificate.Segment where
+def segment00 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (27695734332000 / 780361288064513)
   intercept := (2361224725900657752100149983 / 19509032201612825000000000000)
   anchor := (1023 / 16384)
   sine := ⟨(19490225520867651 / 100000000000000000), (4872556380216913 / 25000000000000000)⟩
   cosine := ⟨(49041133523670003 / 50000000000000000), (98082267047340007 / 100000000000000000)⟩
 
-def segment01 : PortSecantCertificate.Segment where
+def segment01 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (14316488624000 / 375186220697923)
   intercept := (1130360994376508817771194269 / 9379655517448075000000000000)
   anchor := (2047 / 16384)
   sine := ⟨(1530025094597753 / 4000000000000000), (19125313682471913 / 50000000000000000)⟩
   cosine := ⟨(46197644707788433 / 50000000000000000), (92395289415576867 / 100000000000000000)⟩
 
-def segment02 : PortSecantCertificate.Segment where
+def segment02 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (180898379375000 / 4322170016362811)
   intercept := (2059045225301400432078706333 / 17288680065451244000000000000)
   anchor := (3071 / 16384)
   sine := ⟨(6942634881323021 / 12500000000000000), (55541079050584169 / 100000000000000000)⟩
   cosine := ⟨(5197350789215523 / 6250000000000000), (83157612627448369 / 100000000000000000)⟩
 
-def segment03 : PortSecantCertificate.Segment where
+def segment03 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (713181196000000 / 15153654816694529)
   intercept := (880454045201364117166165879 / 7576827408347264500000000000)
   anchor := (4095 / 16384)
   sine := ⟨(35348559108053269 / 50000000000000000), (70697118216106539 / 100000000000000000)⟩
   cosine := ⟨(8840529427671683 / 12500000000000000), (14144847084274693 / 20000000000000000)⟩
 
-def segment04 : PortSecantCertificate.Segment where
+def segment04 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (67936054870000 / 1243628311159977)
   intercept := (114885324638023851075810093 / 1036356925966647500000000000)
   anchor := (5119 / 16384)
   sine := ⟨(83136306775984597 / 100000000000000000), (41568153387992299 / 50000000000000000)⟩
   cosine := ⟨(55572965510663343 / 100000000000000000), (3473310344416459 / 6250000000000000)⟩
 
-def segment05 : PortSecantCertificate.Segment where
+def segment05 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (611606409800000 / 9240992020874151)
   intercept := (7484898863052978065635217 / 73927936166993208000000000)
   anchor := (5857 / 16384)
   sine := ⟨(11267898439689837 / 12500000000000000), (90143187517518697 / 100000000000000000)⟩
   cosine := ⟨(43292097941558127 / 100000000000000000), (2705756121347383 / 6250000000000000)⟩
 
-def segment06 : PortSecantCertificate.Segment where
+def segment06 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (3782994671875 / 44457615540581)
   intercept := (119184925275932417314064059 / 1422643697298592000000000000)
   anchor := (6401 / 16384)
   sine := ⟨(94160864569402519 / 100000000000000000), (2354021614235063 / 2500000000000000)⟩
   cosine := ⟨(33670930838672061 / 100000000000000000), (16835465419336031 / 50000000000000000)⟩
 
-def segment07 : PortSecantCertificate.Segment where
+def segment07 : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Segment where
   slope := (108798542750000 / 960735979838477)
   intercept := (53959917486231889598049129 / 960735979838477000000000000)
   anchor := (7 / 16)
   sine := ⟨(24519632010080761 / 25000000000000000), (19615705608064609 / 20000000000000000)⟩
   cosine := ⟨(9754516100806413 / 50000000000000000), (19509032201612827 / 100000000000000000)⟩
 
-def value : PortSecantCertificate.Certificate where
+def value : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.Certificate where
   coefficient := 1
   narrow := 1
   constant := 0
@@ -480,4 +480,4 @@ def value : PortSecantCertificate.Certificate where
   nodes := ![node00, node01, node02, node03, node04, node05, node06, node07, node08]
   segments := ![segment00, segment01, segment02, segment03, segment04, segment05, segment06, segment07]
 
-end DiskCovering.N23.Geometry.SevenTwoLongPort01Data
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongPort01Data

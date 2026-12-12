@@ -1,11 +1,11 @@
 module
 
-public import DiskCovering.N26.Root.Actual
+public import DiskCovering.N26.Root.Isolation
 
 @[expose] public section
 
 namespace DiskCovering.N26.Root.Tape
-open _root_.DiskCovering.Interval
+open Exact.Interval
 noncomputable section
 
 def refinedWidth : ℝ := 1/10^50
@@ -44,11 +44,11 @@ private theorem nine_derivatives : ∀ i j (z : Variables), z ∈ box →
     simpa only [Rat.cast_div,Rat.cast_one,Rat.cast_ofNat] using
       (bounded_abs (m := 1/100) (xe2117 z hz) (by decide +kernel) (by decide +kernel))
 
-private theorem refined_sub {x : Variables} (hx : x ∈ BoxContraction.box midpoint refinedWidth) :
+private theorem refined_sub {x : Variables} (hx : x ∈ Exact.Root.BoxContraction.box midpoint refinedWidth) :
     x ∈ box := fun i => (hx i).trans (by norm_num [refinedWidth,halfWidth])
 
-theorem coordinates_refined : coordinates ∈ BoxContraction.box midpoint refinedWidth := by
-  obtain ⟨x,hx,hzero,_⟩ := BoxContraction.exists_zero_and_unique model preconditioner
+theorem coordinates_refined : coordinates ∈ Exact.Root.BoxContraction.box midpoint refinedWidth := by
+  obtain ⟨x,hx,hzero,_⟩ := Exact.Root.BoxContraction.exists_zero_and_unique model preconditioner
     midpoint refinedWidth (1/(10:ℝ)^55) (3/100)
     (by norm_num [refinedWidth]) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [refinedWidth]) preconditioner_injective

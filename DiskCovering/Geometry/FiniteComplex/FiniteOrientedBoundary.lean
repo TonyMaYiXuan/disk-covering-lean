@@ -8,7 +8,8 @@ public import DiskCovering.Geometry.Basic.Planar
 family.  The assumptions explicitly require that the same directed edge
 cannot occur in two different faces. -/
 
-namespace DiskCovering.FiniteOrientedBoundary
+namespace DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
+open DiskCovering.Geometry.Basic (cross)
 
 open scoped BigOperators
 
@@ -78,4 +79,4 @@ theorem exists_free_edge {α β : Type*} [DecidableEq α] [DecidableEq β]
   rw [hzero] at hsumpos
   exact (lt_irrefl _) hsumpos
 
-end DiskCovering.FiniteOrientedBoundary
+end DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary

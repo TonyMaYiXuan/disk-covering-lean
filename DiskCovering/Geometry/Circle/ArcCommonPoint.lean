@@ -9,9 +9,10 @@ The projection inequality uses one physical center, both endpoints of its
 actual circular arc, and the same common point. The radius is arbitrary
 and nonnegative. -/
 
-namespace DiskCovering.ArcCommonPoint
+namespace DiskCovering.Geometry.Circle.ArcCommonPoint
+open DiskCovering.Geometry.Basic (dot sqNorm)
 
-open DiskCovering.WheelTriangleGeometry
+open Wheel.WheelTriangleGeometry
 
 noncomputable section
 
@@ -53,4 +54,4 @@ theorem common_point_projection
   linarith
 
 end
-end DiskCovering.ArcCommonPoint
+end DiskCovering.Geometry.Circle.ArcCommonPoint

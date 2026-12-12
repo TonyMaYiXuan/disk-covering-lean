@@ -11,9 +11,11 @@ origin. Its own common witness supplies an origin-serving vertex, so in
 the short case the one omitted inner label belongs to this same filling.
 Consequently the filling uses every actual inner label. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle
+open Geometry.Basic (blend common_witness_covers length length_le_of_sq_le sqNorm vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi AngularStep TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
@@ -241,10 +243,10 @@ def fillingNeighbors (v : Fin D.prepared.m) : Finset (Fin D.prepared.m) := by
 theorem off_cycle_neighbors_eq (hRU : R ≤ radiusUpper)
     (v : Fin D.prepared.m) (hv : v ∈ interiorSites D.prepared.center)
     (hoff : ∀ i : Fin E.k,E.vertex i ≠ v) :
-    E.fillingNeighbors v=InteriorVoronoiDegree.neighbors D.prepared.center v := by
+    E.fillingNeighbors v=Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.prepared.center v := by
   classical
   ext b
-  simp only [fillingNeighbors,InteriorVoronoiDegree.neighbors,Finset.mem_filter,
+  simp only [fillingNeighbors,Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors,Finset.mem_filter,
     Finset.mem_univ,true_and]
   constructor
   · rintro ⟨hvb,f,hf,hvf,hbf⟩
@@ -264,4 +266,4 @@ theorem off_cycle_degree_ge_four (hRU : R ≤ radiusUpper)
   exact D.inner_degree (mem_interiorSites.mp hv)
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle

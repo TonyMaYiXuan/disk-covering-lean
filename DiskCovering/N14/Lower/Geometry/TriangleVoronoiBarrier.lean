@@ -10,10 +10,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Graph
 strict triangular interior. The three dual corners are real circumcenters;
 the proof does not assume their independence or invent a Voronoi vertex. -/
 
-namespace DiskCovering.TriangleVoronoiBarrier
+namespace DiskCovering.N14.Lower.Geometry.TriangleVoronoiBarrier
+open DiskCovering.Geometry.Basic (PerturbationCurve PreparedCover circumcenter cross dot sqDist_pos sqNorm unitDisk_iff vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 private theorem distance_difference_affine {ι : Type*} [Fintype ι]
@@ -39,7 +41,7 @@ private theorem distance_difference_affine {ι : Type*} [Fintype ι]
   ring
 
 private theorem point_eq_of_three_differences (a b c z p q : Point)
-    (harea : AffineSupportAlgebra.orient2 a b c ≠ 0)
+    (harea : DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c ≠ 0)
     (h0 : sqDist p a - sqDist p z = sqDist q a - sqDist q z)
     (h1 : sqDist p b - sqDist p z = sqDist q b - sqDist q z)
     (h2 : sqDist p c - sqDist p z = sqDist q c - sqDist q z) : p = q := by
@@ -49,11 +51,11 @@ private theorem point_eq_of_three_differences (a b c z p q : Point)
   have hv : dot (vsub p q) (vsub c a) = 0 := by
     dsimp [sqDist, dot, vsub] at h0 h2 ⊢
     linear_combination (1 / 2 : ℝ) * h0 - (1 / 2 : ℝ) * h2
-  have hx : (p.1 - q.1) * AffineSupportAlgebra.orient2 a b c = 0 := by
-    dsimp [dot, vsub, AffineSupportAlgebra.orient2] at hu hv ⊢
+  have hx : (p.1 - q.1) * DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c = 0 := by
+    dsimp [dot, vsub, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2] at hu hv ⊢
     linear_combination (c.2 - a.2) * hu - (b.2 - a.2) * hv
-  have hy : (p.2 - q.2) * AffineSupportAlgebra.orient2 a b c = 0 := by
-    dsimp [dot, vsub, AffineSupportAlgebra.orient2] at hu hv ⊢
+  have hy : (p.2 - q.2) * DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c = 0 := by
+    dsimp [dot, vsub, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2] at hu hv ⊢
     linear_combination (b.1 - a.1) * hv - (c.1 - a.1) * hu
   exact Prod.ext (sub_eq_zero.mp ((mul_eq_zero.mp hx).resolve_right harea))
     (sub_eq_zero.mp ((mul_eq_zero.mp hy).resolve_right harea))
@@ -64,17 +66,17 @@ two vertices over z; no common radius or equidistance of these witnesses is
 silently added. -/
 theorem triangle_barrier (a b c : Point) (u v : ℝ)
     (hu : 0 < u) (hv : 0 < v) (huv : u + v < 1)
-    (harea : AffineSupportAlgebra.orient2 a b c ≠ 0)
+    (harea : DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c ≠ 0)
     (w : Fin 3 → Point)
     (hw : ∀ k i : Fin 3, i ≠ k →
       sqDist (w k) (![a, b, c] i) ≤
-        sqDist (w k) (AffineSupportAlgebra.mix3 u v a b c))
+        sqDist (w k) (DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3 u v a b c))
     (p : Point)
     (hp : ∀ i : Fin 3,
-      sqDist p (AffineSupportAlgebra.mix3 u v a b c) ≤ sqDist p (![a, b, c] i)) :
+      sqDist p (DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3 u v a b c) ≤ sqDist p (![a, b, c] i)) :
     p ∈ convexHull ℝ (↑(Finset.univ.image w) : Set Point) := by
   classical
-  let z := AffineSupportAlgebra.mix3 u v a b c
+  let z := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3 u v a b c
   let vertex : Fin 3 → Point := ![a, b, c]
   let lam : Fin 3 → ℝ := ![1 - u - v, u, v]
   let D : ℝ := (1 - u - v) * sqNorm a + u * sqNorm b + v * sqNorm c - sqNorm z
@@ -86,18 +88,18 @@ theorem triangle_barrier (a b c : Point) (u v : ℝ)
     · exact hv
   have hza : a ≠ z := by
     intro he
-    have hid : AffineSupportAlgebra.orient2 a b z =
-        v * AffineSupportAlgebra.orient2 a b c := by
-      dsimp [z, AffineSupportAlgebra.mix3, AffineSupportAlgebra.orient2]
+    have hid : DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b z =
+        v * DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c := by
+      dsimp [z, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2]
       ring
     rw [← he] at hid
-    have hz : AffineSupportAlgebra.orient2 a b a = 0 := by
-      dsimp [AffineSupportAlgebra.orient2]
+    have hz : DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b a = 0 := by
+      dsimp [DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2]
       ring
     rw [hz] at hid
     exact (mul_ne_zero hv.ne' harea) hid.symm
   have hD : 0 < D := by
-    have hid := AffineSupportAlgebra.variance_height_defect u v a b c
+    have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.variance_height_defect u v a b c
     have ha := mul_pos (show 0 < 1 - u - v by linarith) (sqDist_pos hza)
     have hb := mul_nonneg hu.le (show 0 ≤ sqDist b z by unfold sqDist; positivity)
     have hc := mul_nonneg hv.le (show 0 ≤ sqDist c z by unfold sqDist; positivity)
@@ -106,7 +108,7 @@ theorem triangle_barrier (a b c : Point) (u v : ℝ)
   let dual : Point → Fin 3 → ℝ := fun x i =>
     lam i / D * (sqDist x (vertex i) - sqDist x z)
   have hdual_sum (x : Point) : (∑ i, dual x i) = 1 := by
-    have hid := AffineSupportAlgebra.dual_normalization_without_division u v a b c x
+    have hid := DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.dual_normalization_without_division u v a b c x
     change (1 - u - v) * (sqDist x a - sqDist x z) +
       u * (sqDist x b - sqDist x z) + v * (sqDist x c - sqDist x z) = D at hid
     simp only [Fin.sum_univ_succ, dual, lam, vertex, Matrix.cons_val_zero,
@@ -115,30 +117,30 @@ theorem triangle_barrier (a b c : Point) (u v : ℝ)
     nlinarith only [hid]
   have harea0 : cross (vsub b z) (vsub c z) ≠ 0 := by
     have hid : cross (vsub b z) (vsub c z) =
-        (1 - u - v) * AffineSupportAlgebra.orient2 a b c := by
-      dsimp [cross, vsub, z, AffineSupportAlgebra.mix3, AffineSupportAlgebra.orient2]
+        (1 - u - v) * DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c := by
+      dsimp [cross, vsub, z, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2]
       ring
     rw [hid]
     exact mul_ne_zero (by linarith) harea
   have harea1 : cross (vsub a z) (vsub c z) ≠ 0 := by
     have hid : cross (vsub a z) (vsub c z) =
-        -u * AffineSupportAlgebra.orient2 a b c := by
-      dsimp [cross, vsub, z, AffineSupportAlgebra.mix3, AffineSupportAlgebra.orient2]
+        -u * DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c := by
+      dsimp [cross, vsub, z, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2]
       ring
     rw [hid]
     exact mul_ne_zero (neg_ne_zero.mpr hu.ne') harea
   have harea2 : cross (vsub a z) (vsub b z) ≠ 0 := by
     have hid : cross (vsub a z) (vsub b z) =
-        v * AffineSupportAlgebra.orient2 a b c := by
-      dsimp [cross, vsub, z, AffineSupportAlgebra.mix3, AffineSupportAlgebra.orient2]
+        v * DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 a b c := by
+      dsimp [cross, vsub, z, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3, DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2]
       ring
     rw [hid]
     exact mul_ne_zero hv.ne' harea
   let corner : Fin 3 → Point :=
     ![circumcenter z b c, circumcenter z a c, circumcenter z a b]
-  have hcorner0 := PerturbationCurve.circum_equidistant z b c harea0
-  have hcorner1 := PerturbationCurve.circum_equidistant z a c harea1
-  have hcorner2 := PerturbationCurve.circum_equidistant z a b harea2
+  have hcorner0 := DiskCovering.Geometry.Basic.PerturbationCurve.circum_equidistant z b c harea0
+  have hcorner1 := DiskCovering.Geometry.Basic.PerturbationCurve.circum_equidistant z a c harea1
+  have hcorner2 := DiskCovering.Geometry.Basic.PerturbationCurve.circum_equidistant z a b harea2
   have hz01 : dual (corner 0) 1 = 0 := by
     dsimp [dual, corner, vertex, lam]
     rw [← hcorner0.1]
@@ -206,7 +208,7 @@ theorem triangle_barrier (a b c : Point) (u v : ℝ)
     · intro i
       exact Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩
     · exact hreconstruct p
-  apply AffineCornerHull.enclosing corner w (fun k i => dual (w k) i)
+  apply DiskCovering.N14.Lower.Geometry.AffineCornerHull.enclosing corner w (fun k i => dual (w k) i)
     (fun k => hdual_sum (w k)) (fun k => (hreconstruct (w k)).symm) ?_ hcorner_mem
   intro k i hik
   exact mul_nonpos_of_nonneg_of_nonpos (div_nonneg (hlam i).le hD.le)
@@ -246,22 +248,22 @@ theorem no_outer_inside_actual_triangle {budget : ℕ} {ρ : ℝ}
     (hjk : VoronoiAdjacent C.center j k)
     (hki : VoronoiAdjacent C.center k i)
     (u v : ℝ) (hu : 0 < u) (hv : 0 < v) (huv : u + v < 1)
-    (hz : C.center z = AffineSupportAlgebra.mix3 u v (C.center i) (C.center j) (C.center k)) :
+    (hz : C.center z = DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3 u v (C.center i) (C.center j) (C.center k)) :
     z ∉ C.boundaryOwners := by
   obtain ⟨w0, hw0, hw0j, hw0k⟩ := adjacent_has_interior_witness C hjk
   obtain ⟨w1, hw1, hw1k, hw1i⟩ := adjacent_has_interior_witness C hki
   obtain ⟨w2, hw2, hw2i, hw2j⟩ := adjacent_has_interior_witness C hij
-  have harea : AffineSupportAlgebra.orient2 (C.center i) (C.center j) (C.center k) ≠ 0 := by
-    simpa [AffineSupportAlgebra.orient2, PerturbationCurve.orientation, cross, vsub]
+  have harea : DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2 (C.center i) (C.center j) (C.center k) ≠ 0 := by
+    simpa [DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.orient2, DiskCovering.Geometry.Basic.PerturbationCurve.orientation, cross, vsub]
       using C.general_position.no_three i j k hij.1 hjk.1 (Ne.symm hki.1)
   intro hzboundary
   obtain ⟨p, hpunit, hpz⟩ : ∃ p, sqNorm p = 1 ∧ VoronoiCell C.center z p := by
-    simpa only [PreparedCover.boundaryOwners, unitBoundaryCells, Finset.mem_filter,
+    simpa only [DiskCovering.Geometry.Basic.PreparedCover.boundaryOwners, unitBoundaryCells, Finset.mem_filter,
       Finset.mem_univ, true_and] using hzboundary
   let w : Fin 3 → Point := ![w0, w1, w2]
   have hw : ∀ a b : Fin 3, b ≠ a →
       sqDist (w a) (![C.center i, C.center j, C.center k] b) ≤
-        sqDist (w a) (AffineSupportAlgebra.mix3 u v (C.center i) (C.center j) (C.center k)) := by
+        sqDist (w a) (DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3 u v (C.center i) (C.center j) (C.center k)) := by
     intro a b hba
     rw [← hz]
     fin_cases a <;> fin_cases b
@@ -275,7 +277,7 @@ theorem no_outer_inside_actual_triangle {budget : ℕ} {ρ : ℝ}
     · exact hw2j.2 z
     · exact (hba rfl).elim
   have hp : ∀ a : Fin 3,
-      sqDist p (AffineSupportAlgebra.mix3 u v (C.center i) (C.center j) (C.center k)) ≤
+      sqDist p (DiskCovering.N14.Lower.Geometry.AffineSupportAlgebra.mix3 u v (C.center i) (C.center j) (C.center k)) ≤
         sqDist p (![C.center i, C.center j, C.center k] a) := by
     intro a
     rw [← hz]
@@ -285,7 +287,7 @@ theorem no_outer_inside_actual_triangle {budget : ℕ} {ρ : ℝ}
     · exact hpz.2 k
   have hphull := triangle_barrier (C.center i) (C.center j) (C.center k)
     u v hu hv huv harea w hw p hp
-  have hstrict : sqNorm p < 1 := AffineCornerHull.hull_strictly_inside
+  have hstrict : sqNorm p < 1 := DiskCovering.N14.Lower.Geometry.AffineCornerHull.hull_strictly_inside
     (Finset.univ.image w) (by
       intro x hx
       obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hx
@@ -296,4 +298,4 @@ theorem no_outer_inside_actual_triangle {budget : ℕ} {ρ : ℝ}
   linarith
 
 end
-end DiskCovering.TriangleVoronoiBarrier
+end DiskCovering.N14.Lower.Geometry.TriangleVoronoiBarrier

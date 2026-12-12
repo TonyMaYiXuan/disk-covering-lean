@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.CapFanOrientation
-meta import DiskCovering.N18.Lower.Classification.CapFanOrientation
 public import DiskCovering.N18.Lower.Classification.CapFanGuardCount
+meta import DiskCovering.N18.Lower.Classification.CapFanOrientation
 meta import DiskCovering.N18.Lower.Classification.CapFanGuardCount
 
 @[expose] public section
@@ -10,7 +10,8 @@ meta import DiskCovering.N18.Lower.Classification.CapFanGuardCount
 /-! Prefixes and literal attachment tables.  These identities are general
 list algebra; the physical extraction supplies their actual cap letters. -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
+open Geometry.Basic (length)
 
 open scoped BigOperators
 
@@ -258,4 +259,4 @@ theorem list_nodup_of_toFinset_card {α : Type*} [DecidableEq α] (xs : List α)
     (hcard : xs.toFinset.card=xs.length) : xs.Nodup := by
   exact (Multiset.toFinset_card_eq_card_iff_nodup (m := (xs : Multiset α))).mp hcard
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

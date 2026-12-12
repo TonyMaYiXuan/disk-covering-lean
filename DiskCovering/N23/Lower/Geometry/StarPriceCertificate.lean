@@ -5,7 +5,7 @@ public import DiskCovering.N23.Lower.Geometry.TrianglePriceCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N23.StarPrice
+namespace DiskCovering.N23.Lower.Geometry.StarPrice
 
 open scoped BigOperators
 
@@ -25,15 +25,15 @@ def Cert.phase (D : Cert) (i : Fin 2) : ℚ := if i=0 then D.turn else 2*D.turn
 def Cert.slope (D : Cert) : ℚ :=
   max |D.cosLo 0+D.cosLo 1+D.eta| |D.cosHi 0+D.cosHi 1+D.eta|
 
-def Cert.piBound (D : Cert) : ℚ := if D.eta<0 then piLower else TrianglePrice.piUpper
+def Cert.piBound (D : Cert) : ℚ := if D.eta<0 then piLower else DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper
 
 def Cert.acuteUpper (D : Cert) : ℚ :=
-  D.sinHi 0+D.sinHi 1/2+2*D.piBound*D.eta*D.turn+TrianglePrice.piUpper/2*D.slope
+  D.sinHi 0+D.sinHi 1/2+2*D.piBound*D.eta*D.turn+DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper/2*D.slope
 
 def Cert.check (D : Cert) : Bool :=
   decide (D.eta≤3/5 ∧ 0<D.turn ∧ D.turn<1/4) &&
-  decide (∀ i,RationalTrig.checkSinTurn (D.phase i) (D.sinLo i) (D.sinHi i)=true ∧
-    RationalTrig.checkCosTurn (D.phase i) (D.cosLo i) (D.cosHi i)=true) &&
+  decide (∀ i,Exact.Interval.RationalTrig.checkSinTurn (D.phase i) (D.sinLo i) (D.sinHi i)=true ∧
+    Exact.Interval.RationalTrig.checkCosTurn (D.phase i) (D.cosLo i) (D.cosHi i)=true) &&
   decide (D.acuteUpper≤D.ceiling ∧ 1+D.eta*D.piBound/2≤D.ceiling)
 
 noncomputable section
@@ -41,13 +41,13 @@ noncomputable section
 theorem Cert.sound (D : Cert) (checked : D.check=true) :
     ∀ theta∈Set.Icc (0 : ℝ) Real.pi,F theta+(D.eta : ℝ)*theta≤(D.ceiling : ℝ) := by
   have h : (D.eta≤3/5 ∧ 0<D.turn ∧ D.turn<1/4) ∧
-      (∀ i,RationalTrig.checkSinTurn (D.phase i) (D.sinLo i) (D.sinHi i)=true ∧
-        RationalTrig.checkCosTurn (D.phase i) (D.cosLo i) (D.cosHi i)=true) ∧
+      (∀ i,Exact.Interval.RationalTrig.checkSinTurn (D.phase i) (D.sinLo i) (D.sinHi i)=true ∧
+        Exact.Interval.RationalTrig.checkCosTurn (D.phase i) (D.cosLo i) (D.cosHi i)=true) ∧
       (D.acuteUpper≤D.ceiling ∧ 1+D.eta*D.piBound/2≤D.ceiling) := by
     simpa only [Cert.check,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using checked
   have hpiLo : (piLower : ℝ)≤Real.pi := by norm_num [piLower];linarith [Real.pi_gt_d20]
-  have hpiHi : Real.pi≤(TrianglePrice.piUpper : ℝ) := by
-    norm_num [TrianglePrice.piUpper];linarith [Real.pi_lt_d20]
+  have hpiHi : Real.pi≤(DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper : ℝ) := by
+    norm_num [DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper];linarith [Real.pi_lt_d20]
   have hpricedPi : (D.eta : ℝ)*Real.pi≤(D.eta : ℝ)*(D.piBound : ℝ) := by
     by_cases hneg : D.eta<0
     · have hr : (D.eta : ℝ)≤0 := by exact_mod_cast hneg.le
@@ -59,10 +59,10 @@ theorem Cert.sound (D : Cert) (checked : D.check=true) :
   have ht1 : (D.turn : ℝ)<1/4 := by simpa using (Rat.cast_lt (K := ℝ)).mpr h.1.2.2
   have ha : a∈Set.Icc (0 : ℝ) (Real.pi/2) := by
     constructor <;> dsimp [a] <;> nlinarith [Real.pi_pos]
-  have hs0 := RationalTrig.sinTurnBounds_sound (D.phase 0) (D.sinLo 0) (D.sinHi 0) (h.2.1 0).1
-  have hs1 := RationalTrig.sinTurnBounds_sound (D.phase 1) (D.sinLo 1) (D.sinHi 1) (h.2.1 1).1
-  have hc0 := RationalTrig.cosTurnBounds_sound (D.phase 0) (D.cosLo 0) (D.cosHi 0) (h.2.1 0).2
-  have hc1 := RationalTrig.cosTurnBounds_sound (D.phase 1) (D.cosLo 1) (D.cosHi 1) (h.2.1 1).2
+  have hs0 := Exact.Interval.RationalTrig.sinTurnBounds_sound (D.phase 0) (D.sinLo 0) (D.sinHi 0) (h.2.1 0).1
+  have hs1 := Exact.Interval.RationalTrig.sinTurnBounds_sound (D.phase 1) (D.sinLo 1) (D.sinHi 1) (h.2.1 1).1
+  have hc0 := Exact.Interval.RationalTrig.cosTurnBounds_sound (D.phase 0) (D.cosLo 0) (D.cosHi 0) (h.2.1 0).2
+  have hc1 := Exact.Interval.RationalTrig.cosTurnBounds_sound (D.phase 1) (D.cosLo 1) (D.cosHi 1) (h.2.1 1).2
   have he0 : 2*Real.pi*(D.phase 0 : ℝ)=a := by simp [Cert.phase,a]
   have he1 : 2*Real.pi*(D.phase 1 : ℝ)=2*a := by
     norm_num [Cert.phase,a]
@@ -101,4 +101,4 @@ theorem Cert.sound (D : Cert) (checked : D.check=true) :
   exact all_angles htheta ha heta (hacute.trans hbudget) hobtuse
 
 end
-end DiskCovering.N23.StarPrice
+end DiskCovering.N23.Lower.Geometry.StarPrice

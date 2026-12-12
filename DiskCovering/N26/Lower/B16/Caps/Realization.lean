@@ -5,18 +5,21 @@ public import DiskCovering.N26.Lower.B16.K9.Prices.Model
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Caps.Fans
+namespace DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps.Fans
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.Uniform Classification.ActualCentral Candidate UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle CentralRootBlock TwoLayerBoundaryCount B16Uniform.Census
-open Minimality Minimality.LocalStars Minimality.FullRim B16Ring B15Macro FiniteDirectedCycles
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount Uniform.Residual.B16Uniform.Census
+open DiskCovering.N26.Lower.Minimality Minimality.LocalStars Minimality.FullRim Ring.Residual.B16Ring B15.Macro.Residual.B15Macro DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical BigOperators
 
 def sectorFaces (i offset : Nat) (ds : List Nat) := (List.finRange ds.length).flatMap fun j =>
   let x := offset+advanceBefore ds j.val
   let w := ds[j.val]
-  Uniform.triple (x%16) ((x+w)%16) (16+i) ::
-    (if w=2 then [Uniform.triple (x%16) ((x+1)%16) ((x+2)%16)] else [])
+  Classification.Uniform.triple (x%16) ((x+w)%16) (16+i) ::
+    (if w=2 then [Classification.Uniform.triple (x%16) ((x+1)%16) ((x+2)%16)] else [])
 
 def outerFaces (fs : List (List Nat)) := (List.finRange fs.length).flatMap fun i =>
   sectorFaces i.val (advanceBefore (fs.map List.sum) i.val) fs[i.val]
@@ -33,7 +36,7 @@ private theorem move (a : Fin 16) (n : Nat) :
     finCongr hb.symm ((finRotate 16)^[n] a)=D.boundary.next^[n] (finCongr hb.symm a) := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [Function.iterate_succ_apply',Function.iterate_succ_apply',Cuts.next D hb,ih]
+  | succ n ih => rw [Function.iterate_succ_apply',Function.iterate_succ_apply',Ring.Residual.B16Ring.Cuts.next D hb,ih]
 
 include cap hm in
 theorem address (i j : Nat) (hi : i<A.rim.size) (hj : j≤A.advance (sector A cut i)) :
@@ -42,13 +45,13 @@ theorem address (i j : Nat) (hi : i<A.rim.size) (hj : j≤A.advance (sector A cu
     let ds := hops D hb A full s
     D.boundary.next^[p+advanceBefore ds j] (firstOwner (D:=D) A cut)=A.ownerAt full s ⟨j,Nat.lt_succ_of_le hj⟩ := by
   let s := sector A cut i
-  have head := support_address D A (Winding.step D A hb) (transport D A hb) cut i hi.le
+  have head := support_address D A (Ring.Residual.B16Ring.Winding.step D A hb) (transport D A hb) cut i hi.le
   have addr := congrArg (finCongr hb.symm) (advance_address D hb A full s j hj)
   rw [move D hb] at addr
   have cancel (q : Fin D.B) : finCongr hb.symm (finCongr hb q)=q := (finCongr hb).symm_apply_apply q
   have shifted : A.ownerAt full s ⟨j,Nat.lt_succ_of_le hj⟩=
-      D.boundary.next^[advanceBefore (hops D hb A full s) j] (A.supportOwner (VoronoiAnnulusLink.previous A.rim s)) := by
-    simpa only [Order.mark,cancel] using addr
+      D.boundary.next^[advanceBefore (hops D hb A full s) j] (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim s)) := by
+    simpa only [Ring.Residual.B16Ring.Order.mark,cancel] using addr
   dsimp only
   rw [shifted,fan_sums D hb cap hm A full,
     Nat.add_comm (advanceBefore (word D A hb cut) i),Function.iterate_add_apply]
@@ -60,11 +63,11 @@ theorem labelled_owner (n : Nat) :
 
 private theorem true_subset {u v z : Nat} (h : TrueFace D (label D A hb cut (modCenter u))
     (label D A hb cut (modCenter v)) (label D A hb cut (modCenter z))) :
-    ∃f : D.Face, ∀j∈Uniform.triple u v z,label D A hb cut j∈f.val := by
+    ∃f : D.Face, ∀j∈Classification.Uniform.triple u v z,label D A hb cut j∈f.val := by
   obtain ⟨f,shape,_⟩ := h
   refine ⟨f,?_⟩
   intro j hj
-  simp only [Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hj
+  simp only [Classification.Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hj
   rcases hj with rfl|rfl|rfl <;> rw [shape] <;> simp
 
 include cap hm in
@@ -103,7 +106,7 @@ private theorem sector_real (small : A.rim.size≤10) (i : Nat) (hi : i<A.rim.si
   · split at tip <;> rename_i jump
     · obtain rfl := List.mem_singleton.mp tip
       have doubled : amount D hb A full slot=2 := hop.symm.trans jump
-      have ear := B16Nine.TwoEars.actualEar D hb (earStart D hb A full slot (Finset.mem_filter.mpr ⟨Finset.mem_univ _,doubled⟩))
+      have ear := K9.Residual.B16Nine.TwoEars.actualEar D hb (earStart D hb A full slot (Finset.mem_filter.mpr ⟨Finset.mem_univ _,doubled⟩))
       obtain ⟨e⟩ := ear
       apply true_subset
       change TrueFace D (lbl (modCenter (x%16))) (lbl (modCenter ((x+1)%16))) (lbl (modCenter ((x+2)%16)))
@@ -116,7 +119,7 @@ private theorem sector_real (small : A.rim.size≤10) (i : Nat) (hi : i<A.rim.si
       have shape : e.front.val={D.boundary.owner a,D.boundary.owner (D.boundary.next a),
           D.boundary.owner (D.boundary.next (D.boundary.next a))} := e.shape
       refine ⟨e.front,shape,?_⟩
-      apply BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half a e.front
+      apply DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half a e.front
       · rw [shape]; exact Finset.mem_insert_self _ _
       · rw [shape]; exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
     · exact (List.not_mem_nil tip).elim
@@ -143,16 +146,16 @@ theorem realization (small : A.rim.size≤10) :
 include cap hm in
 /-- Original annular consumers may select any cap-indexed frozen packet
 that has all its claimed physical faces in this very fan and filled core. -/
-theorem priced (small : A.rim.size≤10) (entry : B16NinePrices.Entry) (ok : entry.check=true)
+theorem priced (small : A.rim.size≤10) (entry : K9.Prices.Residual.B16NinePrices.Entry) (ok : entry.check=true)
     (m : Nat) (member : m∈entry.caps) (s : entry.central=centralCode D A hb cut)
     (wordEq : entry.word=word D A hb cut)
-    (rows : ∀ f∈B16NinePrices.capFaces entry.word m, f∈outerFaces (fan D hb A full cut)) : False := by
+    (rows : ∀ f∈K9.Prices.Residual.B16NinePrices.capFaces entry.word m, f∈outerFaces (fan D hb A full cut)) : False := by
   obtain ⟨T,_⟩ := realization D A hb full cut cap hm small
-  apply B16NinePrices.excludes entry ok member T _ cap
+  apply K9.Prices.Residual.B16NinePrices.excludes entry ok member T _ cap
   intro f h
   rcases List.mem_append.mp h with core|ring
   · exact List.mem_append_left _ (by simpa only [fan_sums D hb cap hm A full,←wordEq,←s] using core)
   · exact List.mem_append_right _ (rows f ring)
 
 end
-end DiskCovering.N26.Residual.B16Caps.Fans
+end DiskCovering.N26.Lower.B16.Caps.Residual.B16Caps.Fans

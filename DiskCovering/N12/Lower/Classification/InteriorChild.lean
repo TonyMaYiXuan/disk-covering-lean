@@ -13,10 +13,11 @@ the same site permutation to each face and sorting its three labels.
 Every `LegalDisk` field is transported from the proved literal deletion.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.FiniteGraphDeletion
-open DiskCovering.FiniteLinkEuler
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open scoped Classical
 
@@ -40,11 +41,12 @@ private theorem three_inter_card_two {s t : Finset ℕ}
   omega
 
 namespace InteriorRoot
+open DiskCovering.Geometry.Basic (length)
 
-variable {B I : ℕ} {fs : List Metric.Face} {h : LegalDisk B I fs}
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {h : LegalDisk B I fs}
   (r : InteriorRoot h)
 
-def childRow (k : r.RemainingFace) : Metric.Face :=
+def childRow (k : r.RemainingFace) : DiskCovering.N12.Lower.Energy.Metric.Face :=
   let t := h.triangle k.val
   sortedFace (r.newLabels.symm t.a).val (r.newLabels.symm t.b).val
     (r.newLabels.symm t.c).val
@@ -74,7 +76,7 @@ theorem childRow_contains (k : r.RemainingFace) (x : Fin ((B+1)+(I-1))) :
     · intro hx
       rw [← hx,Equiv.symm_apply_apply]
   rw [← h.triangle_mem]
-  simp only [childRow,sortedFace_members,Triangle.vertices,Finset.mem_insert,
+  simp only [childRow,sortedFace_members,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,
     Finset.mem_singleton,heq]
 
 theorem childRow_injective : Function.Injective r.childRow := by
@@ -89,7 +91,7 @@ theorem childRow_injective : Function.Injective r.childRow := by
 def childEnum : Fin (Fintype.card r.RemainingFace) ≃ r.RemainingFace :=
   (Fintype.equivFin r.RemainingFace).symm
 
-def childFaces : List Metric.Face :=
+def childFaces : List DiskCovering.N12.Lower.Energy.Metric.Face :=
   List.ofFn (fun k : Fin (Fintype.card r.RemainingFace) => r.childRow (r.childEnum k))
 
 theorem childFaces_length : r.childFaces.length = Fintype.card r.RemainingFace := by
@@ -284,4 +286,4 @@ end InteriorRoot
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

@@ -6,7 +6,7 @@ public import DiskCovering.Energy.Analytic.CosineGrouping
 
 /-! Signed-frequency grouping with real coefficients. -/
 
-namespace DiskCovering.CosinePolynomial
+namespace DiskCovering.Energy.Analytic.CosinePolynomial
 open scoped BigOperators
 noncomputable section
 variable {I M T : Type*} [Fintype I] [Fintype M] [Fintype T] [DecidableEq M]
@@ -68,4 +68,4 @@ theorem second_grouped_real
   simp [ite_mul]
 
 end
-end DiskCovering.CosinePolynomial
+end DiskCovering.Energy.Analytic.CosinePolynomial

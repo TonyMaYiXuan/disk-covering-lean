@@ -10,11 +10,13 @@ public import DiskCovering.N16.Lower.Classification.ActualFreeEdge
 /-! The generic finite-link construction instantiated with the actual
 Voronoi faces and actual site-adjacency relation. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteLinkEuler
 
 noncomputable section
 
@@ -37,7 +39,7 @@ theorem sym2SiteSet_injective {m : ℕ} :
 theorem VoronoiFace.linkTriangle_vertices {m : ℕ} {centers : Fin m → Point}
     (f : VoronoiFace centers) : f.linkTriangle.vertices = f.val := by
   ext i
-  simp [linkTriangle, Triangle.vertices, f.mem_iff_labels]
+  simp [linkTriangle, Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices, f.mem_iff_labels]
 
 theorem VoronoiFace.linkTriangle_valid {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -54,7 +56,7 @@ theorem VoronoiFace.linkTriangle_edge {m : ℕ} {centers : Fin m → Point}
   have h01 : f.labels 0 ≠ f.labels 1 := f.labels.injective.ne (by decide)
   have h02 : f.labels 0 ≠ f.labels 2 := f.labels.injective.ne (by decide)
   have h12 : f.labels 1 ≠ f.labels 2 := f.labels.injective.ne (by decide)
-  simp only [linkTriangle, Triangle.edges, Finset.mem_insert, Finset.mem_singleton,
+  simp only [linkTriangle, Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges, Finset.mem_insert, Finset.mem_singleton,
     Sym2.eq_iff, f.mem_iff_labels]
   aesop
 
@@ -117,7 +119,7 @@ theorem VoronoiFace.local_edge_card {m : ℕ} {centers : Fin m → Point}
     have h12 : f.labels 1 ≠ f.labels 2 := f.labels.injective.ne (by decide)
     rcases (f.mem_iff_labels v).mp hv with rfl | rfl | rfl
     all_goals right
-    all_goals simp [linkTriangle, Triangle.edges, Finset.filter_insert,
+    all_goals simp [linkTriangle, Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges, Finset.filter_insert,
       Finset.filter_singleton, Sym2.mem_iff,
       h01, h02, h12, Ne.symm h01, Ne.symm h02, Ne.symm h12]
   · left
@@ -192,7 +194,7 @@ theorem CyclicBoundaryOwnerWalk.actualLink_edge_has_face
     rcases hcard with h | h <;> omega)
   obtain ⟨s, hs⟩ := hne
   have hs' : s ∈ voronoiFaces centers ∧ i ∈ s ∧ j ∈ s := by
-    simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hs
+    simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hs
   let f : VoronoiFace centers := ⟨s, hs'.1⟩
   refine ⟨f, ?_, ?_⟩ <;> rw [f.linkTriangle_vertices]
   · exact hs'.2.1
@@ -248,7 +250,7 @@ theorem CyclicBoundaryOwnerWalk.actualLink_boundary_edges_at_owner
   have hnext (j : Fin n) : model.nextEntryIndex j = finRotate n j := by
     apply Fin.ext
     simpa [CyclicBoundaryOwnerWalk.nextEntryIndex, n] using
-      (DiskCovering.FiniteDirectedCycles.finRotate_val j).symm
+      (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val j).symm
   have hprev : model.nextEntryIndex prev = i := by
     rw [hnext]
     exact (finRotate n).apply_symm_apply i
@@ -303,7 +305,7 @@ theorem CyclicBoundaryOwnerWalk.actualLink_boundary_faces_reachable
       model.boundaryCycleSiteIndex i) ∈ f.linkTriangle.edges)
     (hg : s(model.boundaryCycleSiteIndex i,
       model.boundaryCycleSiteIndex (model.nextEntryIndex i)) ∈ g.linkTriangle.edges) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)).Reachable f g := by
   classical
   let n := model.ownerEntrySequence.length
@@ -364,7 +366,7 @@ theorem CyclicBoundaryOwnerWalk.actualLink_boundary_faces_reachable
       have hbound := (model.actualLink_boundary_edges_at_owner i e).mpr (by
         simpa [e₀, e₁, prev, n, owner] using howner)
       exact hboundaryCount e hbound.1
-  have hlocal := DiskCovering.FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
+  have hlocal := Geometry.FiniteComplex.FiniteLinkIncidence.two_boundary_faces_reachable near inc e₀ e₁ f g
     (by simp [near,e₀]) (by simp [near,e₁]) hf hg
     (fun h => h.local_edge_card (owner i))
     (by
@@ -375,8 +377,8 @@ theorem CyclicBoundaryOwnerWalk.actualLink_boundary_faces_reachable
       · exact Or.inr (by simpa [hb] using hh))
     hboundary
     (actualLink_unique_face_of_two_edges hnoThree)
-  have hle : DiskCovering.FiniteLinkIncidence.localFaceGraph near inc ≤
-      DiskCovering.FiniteLinkGraph.faceGraph inc := by
+  have hle : Geometry.FiniteComplex.FiniteLinkIncidence.localFaceGraph near inc ≤
+      Geometry.FiniteComplex.FiniteLinkGraph.faceGraph inc := by
     intro a b hab
     obtain ⟨hne,e,_,ha,hb⟩ := hab
     exact ⟨hne,e,ha,hb⟩
@@ -446,19 +448,19 @@ theorem CyclicBoundaryOwnerWalk.actualLink_faces_connected
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
-    (DiskCovering.FiniteLinkGraph.faceGraph
+    (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)).Connected := by
   classical
   let n := model.ownerEntrySequence.length
   let owner := model.boundaryCycleSiteIndex
   let face := model.actualLink_boundaryFace hnoThree hnoFour hnoBoundary
-  let H := DiskCovering.FiniteLinkGraph.faceGraph
+  let H := Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
     (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)
   let zero : Fin n := ⟨0, by have h := model.ownerEntrySequence_length_ge_eleven; omega⟩
   have hnext (i : Fin n) : model.nextEntryIndex i = finRotate n i := by
     apply Fin.ext
     simpa [CyclicBoundaryOwnerWalk.nextEntryIndex, n] using
-      (DiskCovering.FiniteDirectedCycles.finRotate_val i).symm
+      (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
   have hstep (i : Fin n) : H.Reachable (face i) (face (finRotate n i)) := by
     let j := finRotate n i
     have hprev : (finRotate n).symm j = i := (finRotate n).symm_apply_apply i
@@ -481,10 +483,10 @@ theorem CyclicBoundaryOwnerWalk.actualLink_faces_connected
   have hreach (i : Fin n) : H.Reachable (face zero) (face i) := by
     have hi : (finRotate n)^[i.val] zero = i := by
       apply Fin.ext
-      rw [DiskCovering.FiniteDirectedCycles.finRotate_iterate_val]
+      rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
       simp [zero, Nat.mod_eq_of_lt i.isLt]
     simpa only [hi] using hseq i.val
-  apply DiskCovering.FiniteLinkGraph.faceGraph_connected_of_free_edges
+  apply Geometry.FiniteComplex.FiniteLinkGraph.faceGraph_connected_of_free_edges
     (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges) (face zero)
   · exact actualLink_faces_free model.centers_injective hnoThree hnoFour hnoBoundary
   · intro e f hcount hfe
@@ -575,7 +577,7 @@ theorem actualLink_skeleton_edge_card {m : ℕ} (centers : Fin m → Point) :
 theorem actualLink_face_card {m : ℕ} (centers : Fin m → Point) :
     Fintype.card (VoronoiFace centers) = (voronoiFaces centers).card := by
   classical
-  simp [VoronoiFace, DiskCovering.UnitDiskVoronoi.VoronoiFace]
+  simp [VoronoiFace, Geometry.UnitDiskVoronoi.VoronoiFace]
 
 theorem CyclicBoundaryOwnerWalk.actualLink_euler
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
@@ -603,7 +605,7 @@ theorem CyclicBoundaryOwnerWalk.actualLink_connected_of_faceGraph
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
-    (hfaces : (DiskCovering.FiniteLinkGraph.faceGraph
+    (hfaces : (Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f : VoronoiFace centers => fun e => e ∈ f.linkTriangle.edges)).Connected)
     (v : Fin m) :
     ∀ a b, (actualLinkSkeleton centers).Adj v a → (actualLinkSkeleton centers).Adj v b →
@@ -641,4 +643,4 @@ theorem CyclicBoundaryOwnerWalk.actualLink_connected
     (model.actualLink_faces_connected hnoThree hnoFour hnoBoundary) v
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

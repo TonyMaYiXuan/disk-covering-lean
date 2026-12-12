@@ -14,11 +14,11 @@ block.  The shell labels are the unchanged ordered central boundary.  No
 claim that the central block contains every interior site is needed: its
 actual complement is left untouched throughout.
 -/
-namespace DiskCovering.N25.Classification.GeneralCentralCoreActual
+namespace DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open CentralPatchBoundary CentralPatchIncidence VoronoiFaceOrientation
-open GeneralCentralCore
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralPatchIncidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.N25.Lower.Classification.GeneralCentralCore
 open scoped Classical
 noncomputable section
 
@@ -43,12 +43,12 @@ theorem boundary_size {ρ : ℝ} {k d : Nat} (C : Prepared25 ρ)
 
 theorem central_edges_card {ρ : ℝ} {k d : Nat} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (P : Parameters C k d) :
-    (CentralPatchEuler.edges C.center C.centralBlock).card+k+3=3*(k+d) := by
+    (DiskCovering.Geometry.CentralPatch.CentralPatchEuler.edges C.center C.centralBlock).card+k+3=3*(k+d) := by
   simpa only [boundary_size C D P,central_card C P] using C.central_edge_count D
 
 theorem central_faces_card {ρ : ℝ} {k d : Nat} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (P : Parameters C k d) :
-    (CentralPatchEuler.faceSets C.center C.centralBlock).card+k+2=2*(k+d) := by
+    (DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets C.center C.centralBlock).card+k+2=2*(k+d) := by
   simpa only [boundary_size C D P,central_card C P] using C.central_face_count D
 
 variable {ρ : ℝ} {k d : Nat} (C : Prepared25 ρ)
@@ -191,7 +191,7 @@ theorem shellLabel_rotate (v : (Fin k)) :
       D.vertex (finRotate D.size (Fin.cast (boundary_size C D P).symm v)) := by
   apply congrArg D.vertex
   apply Fin.ext
-  simp only [Fin.val_cast,FiniteDirectedCycles.finRotate_val,boundary_size C D P]
+  simp only [Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,boundary_size C D P]
 
 theorem consecutive_graph (v : (Fin k)) :
     graph C D P (shellVertex v) (shellVertex (finRotate k v)) := by
@@ -213,11 +213,11 @@ theorem graph_rim (a b : (Fin (k+d))) (hab : rimEdge k a b) : graph C D P a b :=
   rcases hstep with hab | hba
   · have he : finRotate k va=vb := by
       apply Fin.ext
-      simpa only [FiniteDirectedCycles.finRotate_val,va,vb] using hab
+      simpa only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,va,vb] using hab
     simpa only [he,ha',hb'] using consecutive_graph C D P va
   · have he : finRotate k vb=va := by
       apply Fin.ext
-      simpa only [FiniteDirectedCycles.finRotate_val,va,vb] using hba
+      simpa only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,va,vb] using hba
     exact graph_symm C D P b a
       (by simpa only [he,ha',hb'] using consecutive_graph C D P vb)
 
@@ -262,22 +262,22 @@ theorem graph_deep_degree (z : Fin d) :
     4≤(Finset.univ.filter (fun v : (Fin (k+d))=>graph C D P (deepVertex z) v)).card := by
   let N:=Finset.univ.filter (fun v : (Fin (k+d))=>graph C D P (deepVertex z) v)
   have he : N.image (label C D P)=
-      InteriorVoronoiDegree.neighbors C.center (deepLabel C P z) := by
+      DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors C.center (deepLabel C P z) := by
     ext j
     constructor
     · intro hj
       obtain ⟨v,hv,rfl⟩:=Finset.mem_image.mp hj
-      apply InteriorVoronoiDegree.mem_neighbors.mpr
+      apply DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr
       simpa only [graph,label_deep] using (Finset.mem_filter.mp hv).2
     · intro hj
-      have hadj:=InteriorVoronoiDegree.mem_neighbors.mp hj
+      have hadj:=DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj
       have hQ:=deep_neighbors_central C P z hadj
       rw [←label_image C D P] at hQ
       obtain ⟨v,hv,hvj⟩:=Finset.mem_image.mp hQ
       apply Finset.mem_image.mpr
       refine ⟨v,Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩,hvj⟩
       simpa only [graph,label_deep,hvj] using hadj
-  have hq:=InteriorVoronoiDegree.interior_degree_at_least_four
+  have hq:=DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_degree_at_least_four
     C.normalizedCover C.private_points (deepLabel C P z)
     (mem_interiorSites.mp (Finset.mem_sdiff.mp (deepLabel_mem C P z)).1)
   rw [←he,Finset.card_image_of_injective _ (label C D P).injective] at hq
@@ -301,21 +301,21 @@ theorem pullback_rim (a b : (Fin (k+d))) :
   · rintro ⟨i,(⟨ha,hb⟩ | ⟨hb,ha⟩)⟩
     · rw [idx a i ha,idx b (finRotate D.size i) hb]
       unfold rimEdge boundaryIndex shellVertex
-      simp only [Fin.val_cast,FiniteDirectedCycles.finRotate_val]
+      simp only [Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       have hi:=i.isLt
       have hn:=boundary_size C D P
       refine ⟨by omega,?_,Or.inl ?_⟩
       · have hh:=(finRotate D.size i).isLt
-        simpa only [FiniteDirectedCycles.finRotate_val,hn] using hh
+        simpa only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hn] using hh
       · exact congrArg ((i.val+1)%·) hn.symm
     · rw [idx b i hb,idx a (finRotate D.size i) ha]
       unfold rimEdge boundaryIndex shellVertex
-      simp only [Fin.val_cast,FiniteDirectedCycles.finRotate_val]
+      simp only [Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       have hi:=i.isLt
       have hn:=boundary_size C D P
       refine ⟨?_,by omega,Or.inr ?_⟩
       · have hh:=(finRotate D.size i).isLt
-        simpa only [FiniteDirectedCycles.finRotate_val,hn] using hh
+        simpa only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,hn] using hh
       · exact congrArg ((i.val+1)%·) hn.symm
   · intro hab
     obtain ⟨ha,hb,hstep⟩:=hab
@@ -328,7 +328,7 @@ theorem pullback_rim (a b : (Fin (k+d))) :
       have hbi : b=boundaryIndex C D P (finRotate D.size i) := by
         apply Fin.ext
         simp only [boundaryIndex,shellVertex,Fin.val_mk,Fin.val_cast,
-          FiniteDirectedCycles.finRotate_val,i,boundary_size C D P]
+          DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,i,boundary_size C D P]
         exact hstep.symm
       exact ⟨i,by rw [hai,label_boundaryIndex],by rw [hbi,label_boundaryIndex]⟩
     rcases hstep with hab | hba
@@ -340,7 +340,7 @@ theorem pullback_rim (a b : (Fin (k+d))) :
 theorem graph_face_incidence (a b : (Fin (k+d))) (hab : graph C D P a b) :
     (Finset.univ.filter (fun v : (Fin (k+d))=>graph C D P a v ∧ graph C D P b v)).card=
       if rimEdge k a b then 1 else 2 := by
-  have hcount:=InducedTriangleIncidence.common_neighbors_card
+  have hcount:=DiskCovering.Geometry.Rod.InducedTriangleIncidence.common_neighbors_card
     C.normalizedCover C.private_points C.centralBlock (label C D P)
     (label_image C D P) hab
   change (Finset.univ.filter (fun v : (Fin (k+d))=>graph C D P a v ∧ graph C D P b v)).card=
@@ -349,7 +349,7 @@ theorem graph_face_incidence (a b : (Fin (k+d))) (hab : graph C D P a b) :
   rw [hcount]
   have hne : (pairFaces C.center C.centralBlock (label C D P a)
       (label C D P b)).Nonempty := by
-    obtain ⟨f,hfa,hfb,hfQ⟩:=CentralPatchLink.original_edge_has_face
+    obtain ⟨f,hfa,hfb,hfQ⟩:=DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face
       C.normalizedCover C.originSite (Finset.mem_sdiff.mp C.originSite_deep).2
       C.deep_in_centralBlock
       (by have h8 := C.central_block_eight
@@ -357,7 +357,7 @@ theorem graph_face_incidence (a b : (Fin (k+d))) (hab : graph C D P a b) :
           omega)
       (label_mem C D P a) (label_mem C D P b) hab
     exact ⟨f,mem_pairFaces.mpr ⟨hfQ,hfa,hfb⟩⟩
-  rw [CentralPatchIncidence.pair_card C.normalizedCover hab.1 hne]
+  rw [DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pair_card C.normalizedCover hab.1 hne]
   simp only [pullback_rim C D P a b]
 
 /-- All set transport uses the same original injective site labeling. -/
@@ -447,7 +447,7 @@ theorem transport_triple (a b c : (Fin (k+d))) :
 /-- This table is extracted from ALL original Q faces, before consulting
 the finite catalog. -/
 def actualFaces : Finset (Finset Nat) :=
-  (CentralPatchEuler.faceSets C.center C.centralBlock).image (pullSet C D P)
+  (DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets C.center C.centralBlock).image (pullSet C D P)
 
 theorem actual_face_subset {s : Finset Nat} (hs : s∈actualFaces C D P) :
     s⊆Finset.range (k+d) := by
@@ -455,12 +455,12 @@ theorem actual_face_subset {s : Finset Nat} (hs : s∈actualFaces C D P) :
   exact pullSet_subset C D P f
 
 theorem actual_face_transport {s : Finset Nat} (hs : s∈actualFaces C D P) :
-    transport C D P s∈CentralPatchEuler.faceSets C.center C.centralBlock := by
+    transport C D P s∈DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets C.center C.centralBlock := by
   obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp hs
   rwa [transport_pullSet C D P (Finset.mem_filter.mp hf).2]
 
 theorem actual_face_card {s : Finset Nat} (hs : s∈actualFaces C D P) : s.card=3 := by
-  have hc := CentralPatchEuler.face_card_three (actual_face_transport C D P hs)
+  have hc := DiskCovering.Geometry.CentralPatch.CentralPatchEuler.face_card_three (actual_face_transport C D P hs)
   rwa [transport_card C D P (actual_face_subset C D P hs)] at hc
 
 theorem actual_face_adjacency {s : Finset Nat} (hs : s∈actualFaces C D P)
@@ -476,7 +476,7 @@ theorem actual_face_adjacency {s : Finset Nat} (hs : s∈actualFaces C D P)
 the same original three sites. -/
 theorem actual_faces_transport :
     (actualFaces C D P).image (transport C D P)=
-      CentralPatchEuler.faceSets C.center C.centralBlock := by
+      DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets C.center C.centralBlock := by
   ext f
   constructor
   · intro hf
@@ -501,11 +501,11 @@ theorem actual_triangle (a b c : Fin (k+d))
     (hab : graph C D P a b) (hbc : graph C D P b c) (hca : graph C D P c a) :
     ({a.val,b.val,c.val} : Finset Nat)∈actualFaces C D P := by
   have hf : transport C D P {a.val,b.val,c.val}∈
-      CentralPatchEuler.faceSets C.center C.centralBlock := by
+      DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets C.center C.centralBlock := by
     apply Finset.mem_filter.mpr
     refine ⟨?_,transport_subset C D P _⟩
     rw [transport_triple]
-    exact VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
       C.normalizedCover C.private_points hab hbc hca
   refine Finset.mem_image.mpr ⟨transport C D P {a.val,b.val,c.val},hf,?_⟩
   apply pullSet_transport C D P
@@ -515,4 +515,4 @@ theorem actual_triangle (a b c : Fin (k+d))
 
 
 end
-end DiskCovering.N25.Classification.GeneralCentralCoreActual
+end DiskCovering.N25.Lower.Classification.GeneralCentralCoreActual

@@ -17,16 +17,17 @@ degree-one endpoint.  These are conclusions from `LegalDisk`, not extra
 deletion hypotheses.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteGraphDeletion
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 
 open scoped Classical
 
 noncomputable section
 
-private theorem face_eq_of_sorted_vertices {f g : Metric.Face}
+private theorem face_eq_of_sorted_vertices {f g : DiskCovering.N12.Lower.Energy.Metric.Face}
     (hf : f.a < f.b ∧ f.b < f.c) (hg : g.a < g.b ∧ g.b < g.c)
     (heq : faceVertices f = faceVertices g) : f = g := by
   have hfa : f.a ∈ faceVertices g := by rw [← heq]; simp [faceVertices]
@@ -41,12 +42,13 @@ private theorem face_eq_of_sorted_vertices {f g : Metric.Face}
   have hc : f.c = g.c := by omega
   cases f
   cases g
-  simp only [Metric.Face.mk.injEq]
+  simp only [DiskCovering.N12.Lower.Energy.Metric.Face.mk.injEq]
   exact ⟨ha,hb,hc⟩
 
 namespace LegalDisk
+open DiskCovering.Geometry.Basic (length)
 
-variable {B I : ℕ} {fs : List Metric.Face} (h : LegalDisk B I fs)
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} (h : LegalDisk B I fs)
 include h
 
 def triangle (k : Fin fs.length) : Triangle (Fin (B+I)) :=
@@ -56,7 +58,7 @@ def triangle (k : Fin fs.length) : Triangle (Fin (B+I)) :=
 
 theorem triangle_mem (k : Fin fs.length) (v : Fin (B+I)) :
     v ∈ (h.triangle k).vertices ↔ containsVertex fs k v.val := by
-  simp [triangle,Triangle.vertices,containsVertex,faceVertices,Fin.ext_iff]
+  simp [triangle,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,containsVertex,faceVertices,Fin.ext_iff]
 
 theorem triangle_valid (k : Fin fs.length) : (h.triangle k).Valid (siteGraph (B+I) fs) := by
   have hk := h.sorted_faces (fs.get k) (List.get_mem fs k)
@@ -241,7 +243,7 @@ end LegalDisk
 
 /-- A concrete root face with an interior third site.  The fields describe
 the input face, rather than assuming any property of the deletion result. -/
-structure InteriorRoot {B I : ℕ} {fs : List Metric.Face} (h : LegalDisk B I fs) where
+structure InteriorRoot {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} (h : LegalDisk B I fs) where
   vertex : Fin (B+I)
   interior : B ≤ vertex.val
   face : Fin fs.length
@@ -249,7 +251,7 @@ structure InteriorRoot {B I : ℕ} {fs : List Metric.Face} (h : LegalDisk B I fs
 
 namespace InteriorRoot
 
-variable {B I : ℕ} {fs : List Metric.Face} {h : LegalDisk B I fs}
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {h : LegalDisk B I fs}
   (r : InteriorRoot h)
 
 theorem vertex_ne_left : r.vertex ≠ h.rootLeft := by
@@ -276,12 +278,12 @@ theorem root_contains_vertex : containsVertex fs r.face r.vertex.val := by
 theorem root_contains_left : containsVertex fs r.face h.rootLeft.val := by
   unfold containsVertex
   rw [r.face_eq]
-  simp [faceVertices,LegalDisk.rootLeft]
+  simp [faceVertices,DiskCovering.N12.Lower.Classification.LegalDisk.rootLeft]
 
 theorem root_contains_right : containsVertex fs r.face h.rootRight.val := by
   unfold containsVertex
   rw [r.face_eq]
-  simp [faceVertices,LegalDisk.rootRight]
+  simp [faceVertices,DiskCovering.N12.Lower.Classification.LegalDisk.rootRight]
 
 def leftAtVertex : {u : Fin (B+I) // siteAdj (B+I) fs r.vertex u} :=
   ⟨h.rootLeft,r.vertex_ne_left,r.face,r.root_contains_vertex,r.root_contains_left⟩
@@ -355,4 +357,4 @@ end InteriorRoot
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

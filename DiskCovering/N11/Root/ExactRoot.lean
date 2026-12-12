@@ -6,8 +6,8 @@ public import DiskCovering.N11.Root.Derivative
 
 @[expose] public section
 
-namespace DiskCovering.N11
-open IntervalHorner
+namespace DiskCovering.N11.Root
+open Exact.Interval.IntervalHorner
 
 noncomputable def lower : ℝ := (lowerNumerator : ℝ) / (denominator : ℝ)
 noncomputable def upper : ℝ := (upperNumerator : ℝ) / (denominator : ℝ)
@@ -96,4 +96,4 @@ theorem radius_is_simple : eval (derivativeCoeffs radiusCoeffs) radius ≠ 0 :=
   (derivative_value_neg radius_in_interval).ne
 
 
-end DiskCovering.N11
+end DiskCovering.N11.Root

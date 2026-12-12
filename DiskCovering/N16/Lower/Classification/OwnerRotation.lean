@@ -4,9 +4,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
-open DiskCovering.FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 theorem owner_rotation_injective {n : ℕ} (i : Fin n)
     {a b : ℕ} (ha : a < n) (hb : b < n)
@@ -21,4 +21,4 @@ theorem owner_rotation_injective {n : ℕ} (i : Fin n)
   have hab : a' = b' := add_left_cancel (ha'.trans (h.trans hb'.symm))
   exact congrArg Fin.val hab
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

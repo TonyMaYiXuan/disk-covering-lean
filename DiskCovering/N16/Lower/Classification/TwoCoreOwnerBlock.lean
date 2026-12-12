@@ -7,11 +7,11 @@ public import DiskCovering.N16.Lower.Classification.OwnerRotation
 
 /-! Consecutive owner widths in the actual cyclic boundary lift. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model DiskCovering.FiniteDirectedCycles
+open DiskCovering.N16.Lower.Classification.Model Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -109,4 +109,4 @@ theorem twoCoreOwnerBlock_forward (ρ : ℝ) (s : TwoCoreInput ρ) (i : Fin s.B)
     (twoCoreBoundaryTurn_last ρ s)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

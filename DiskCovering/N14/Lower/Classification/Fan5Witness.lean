@@ -12,8 +12,9 @@ public import DiskCovering.Energy.Analytic.DirectResidual
 The same midpoint and half-edge are retained in both anchor constraints.
 No symmetric realization, independent optimization of edges, positive
 root slack, or winding number is assumed. -/
-namespace DiskCovering.N14.Classification.Fan5Witness
-open Fan5Scalar SmallCarrierRadial
+namespace DiskCovering.N14.Lower.Classification.Fan5Witness
+open Geometry.Basic (InTriangle blend blend_sqNorm dot dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm sqNorm_nonneg sqNorm_pos vadd vsmul vsub)
+open DiskCovering.N14.Lower.Classification.Fan5Scalar Geometry.Radial.SmallCarrierRadial
 open scoped BigOperators
 noncomputable section
 
@@ -156,7 +157,7 @@ theorem triangle_of_radial_disks (w : Fin 3 → Point) (r : ℝ)
       field_simp [hdlen.ne']
       nlinarith only [h]
     obtain ⟨i,t,ht,hrod⟩ := hcover e he
-    have hpositive := DiskRadialShadow.ray_dot_positive he hr (hout i) ht hrod
+    have hpositive := Geometry.Radial.DiskRadialShadow.ray_dot_positive he hr (hout i) ht hrod
     have hedot : dot e (w i)= -(f (w i)/length d) := by
       calc
         dot e (w i)=(length d)⁻¹*dot d (w i) := by dsimp [e,dot,vsmul]; ring
@@ -273,7 +274,7 @@ theorem third_le_normal_distance {m v w n : Point} {α scale L U k : ℝ}
     have he : vsub w z=vsmul (-(scale+1)) z := by
       rw [hw]
       apply Prod.ext <;> dsimp [z,vsub,vadd,vsmul] <;> ring
-    rw [he,DirectResidual.length_vsmul,hw,DirectResidual.length_vsmul,
+    rw [he,Energy.Analytic.DirectResidual.length_vsmul,hw,Energy.Analytic.DirectResidual.length_vsmul,
       abs_neg,abs_of_nonneg (show 0 ≤ scale+1 by linarith),abs_neg,abs_of_nonneg hscale]
     change (scale+1)*length z=scale*length z+length z
     ring
@@ -296,7 +297,7 @@ theorem third_le_normal_distance {m v w n : Point} {α scale L U k : ℝ}
     nlinarith only [hp,hm,hvariance,hnlen,hL]
   have hbound := nonneg_square_le (add_nonneg (length_nonneg _) (length_nonneg _))
     (length_nonneg _) hsq
-  have htriangle := DirectResidual.length_add (vsub (vsmul L n) m) z
+  have htriangle := Energy.Analytic.DirectResidual.length_add (vsub (vsmul L n) m) z
   have he : vadd (vsub (vsmul L n) m) z=vadd (vsmul L n) (vsmul α v) := by
     apply Prod.ext <;> dsimp [z,vadd,vsub,vsmul] <;> ring
   rw [he] at htriangle
@@ -425,84 +426,84 @@ outer anchors at (cos πH,±sin πH).  The common rotation preserves all
 input witnesses and distances.  The physical opposite responsibility arc
 is consumed directly by the whole-domain scalar theorem. -/
 theorem excludes {p q w : Point} {H a : ℝ}
-    (hH : Fan5Scalar.Domain H) (ha : CapacityScalar.Physical radiusMajorant a)
+    (hH : DiskCovering.N14.Lower.Classification.Fan5Scalar.Domain H) (ha : DiskCovering.N14.Lower.Classification.CapacityScalar.Physical radiusMajorant a)
     (hbudget : 1-H-4*responsibilityCap ≤ a)
     (hp : radiusMajorant^2 < sqNorm p) (hq : radiusMajorant^2 < sqNorm q)
     (hw : 0 < sqNorm w) (htri : InTriangle p q w (0,0))
     (hpq : sqDist p q ≤ 4*radiusMajorant^2)
     (hwp : sqDist w p ≤ 4*radiusMajorant^2)
     (hwq : sqDist w q ≤ 4*radiusMajorant^2)
-    (hap : sqDist p (Fan5Scalar.C H,Fan5Scalar.S H) ≤ 4*radiusMajorant^2)
-    (haq : sqDist q (Fan5Scalar.C H,-Fan5Scalar.S H) ≤ 4*radiusMajorant^2)
-    (hlower : CapacityScalar.t radiusMajorant a-radiusMajorant ≤ length w) : False := by
-  have he := Fan5Scalar.domain_enclosures hH
+    (hap : sqDist p (DiskCovering.N14.Lower.Classification.Fan5Scalar.C H,DiskCovering.N14.Lower.Classification.Fan5Scalar.S H) ≤ 4*radiusMajorant^2)
+    (haq : sqDist q (DiskCovering.N14.Lower.Classification.Fan5Scalar.C H,-DiskCovering.N14.Lower.Classification.Fan5Scalar.S H) ≤ 4*radiusMajorant^2)
+    (hlower : DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant a-radiusMajorant ≤ length w) : False := by
+  have he := DiskCovering.N14.Lower.Classification.Fan5Scalar.domain_enclosures hH
   have hupper := three_witness_upper ⟨he.2.1,he.2.2.1⟩
-    ⟨by linarith [he.2.2.2.1],he.2.2.2.2⟩ (Fan5Scalar.unit H)
+    ⟨by linarith [he.2.2.2.1],he.2.2.2.2⟩ (DiskCovering.N14.Lower.Classification.Fan5Scalar.unit H)
     hp hq hw htri hpq hwp hwq hap haq
-  exact Fan5Scalar.excludes hH ha hbudget hupper hlower
+  exact DiskCovering.N14.Lower.Classification.Fan5Scalar.excludes hH ha hbudget hupper hlower
 
 theorem triangle_rotate {p q w : Point} (θ : ℝ)
     (h : InTriangle p q w (0,0)) :
-    InTriangle (UnitDiskVoronoi.rotatePoint θ p) (UnitDiskVoronoi.rotatePoint θ q)
-      (UnitDiskVoronoi.rotatePoint θ w) (0,0) := by
+    InTriangle (Geometry.UnitDiskVoronoi.rotatePoint θ p) (Geometry.UnitDiskVoronoi.rotatePoint θ q)
+      (Geometry.UnitDiskVoronoi.rotatePoint θ w) (0,0) := by
   obtain ⟨b,hb,hs,hx,hy⟩ := h
   refine ⟨b,hb,hs,?_,?_⟩
   · simp [Fin.sum_univ_succ] at hx hy ⊢
-    dsimp [UnitDiskVoronoi.rotatePoint]
+    dsimp [Geometry.UnitDiskVoronoi.rotatePoint]
     linear_combination Real.cos (2*Real.pi*θ)*hx-Real.sin (2*Real.pi*θ)*hy
   · simp [Fin.sum_univ_succ] at hx hy ⊢
-    dsimp [UnitDiskVoronoi.rotatePoint]
+    dsimp [Geometry.UnitDiskVoronoi.rotatePoint]
     linear_combination Real.sin (2*Real.pi*θ)*hx+Real.cos (2*Real.pi*θ)*hy
 
 theorem excludes_rotated {p q w : Point} {H a β : ℝ}
-    (hH : Fan5Scalar.Domain H) (ha : CapacityScalar.Physical radiusMajorant a)
+    (hH : DiskCovering.N14.Lower.Classification.Fan5Scalar.Domain H) (ha : DiskCovering.N14.Lower.Classification.CapacityScalar.Physical radiusMajorant a)
     (hbudget : 1-H-4*responsibilityCap ≤ a)
     (hp : radiusMajorant^2 < sqNorm p) (hq : radiusMajorant^2 < sqNorm q)
     (hw : 0 < sqNorm w) (htri : InTriangle p q w (0,0))
     (hpq : sqDist p q ≤ 4*radiusMajorant^2)
     (hwp : sqDist w p ≤ 4*radiusMajorant^2)
     (hwq : sqDist w q ≤ 4*radiusMajorant^2)
-    (hap : sqDist p (UnitDiskVoronoi.boundaryPoint (β+H/2)) ≤ 4*radiusMajorant^2)
-    (haq : sqDist q (UnitDiskVoronoi.boundaryPoint (β-H/2)) ≤ 4*radiusMajorant^2)
-    (hlower : CapacityScalar.t radiusMajorant a-radiusMajorant ≤ length w) : False := by
-  let rot := UnitDiskVoronoi.rotatePoint (-β)
-  have hplus : rot (UnitDiskVoronoi.boundaryPoint (β+H/2))=
-      (Fan5Scalar.C H,Fan5Scalar.S H) := by
+    (hap : sqDist p (Geometry.UnitDiskVoronoi.boundaryPoint (β+H/2)) ≤ 4*radiusMajorant^2)
+    (haq : sqDist q (Geometry.UnitDiskVoronoi.boundaryPoint (β-H/2)) ≤ 4*radiusMajorant^2)
+    (hlower : DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant a-radiusMajorant ≤ length w) : False := by
+  let rot := Geometry.UnitDiskVoronoi.rotatePoint (-β)
+  have hplus : rot (Geometry.UnitDiskVoronoi.boundaryPoint (β+H/2))=
+      (DiskCovering.N14.Lower.Classification.Fan5Scalar.C H,DiskCovering.N14.Lower.Classification.Fan5Scalar.S H) := by
     dsimp only [rot]
-    rw [UnitDiskVoronoi.rotatePoint_boundaryPoint]
+    rw [Geometry.UnitDiskVoronoi.rotatePoint_boundaryPoint]
     have he : β+H/2+(-β)=H/2 := by ring
     rw [he]
-    apply Prod.ext <;> dsimp [UnitDiskVoronoi.boundaryPoint,Fan5Scalar.C,Fan5Scalar.S]
+    apply Prod.ext <;> dsimp [Geometry.UnitDiskVoronoi.boundaryPoint,DiskCovering.N14.Lower.Classification.Fan5Scalar.C,DiskCovering.N14.Lower.Classification.Fan5Scalar.S]
     all_goals congr 1; ring
-  have hminus : rot (UnitDiskVoronoi.boundaryPoint (β-H/2))=
-      (Fan5Scalar.C H,-Fan5Scalar.S H) := by
+  have hminus : rot (Geometry.UnitDiskVoronoi.boundaryPoint (β-H/2))=
+      (DiskCovering.N14.Lower.Classification.Fan5Scalar.C H,-DiskCovering.N14.Lower.Classification.Fan5Scalar.S H) := by
     dsimp only [rot]
-    rw [UnitDiskVoronoi.rotatePoint_boundaryPoint]
+    rw [Geometry.UnitDiskVoronoi.rotatePoint_boundaryPoint]
     have he : β-H/2+(-β)= -(H/2) := by ring
     rw [he]
     have he' : 2*Real.pi* -(H/2)= -(Real.pi*H) := by ring
-    simp [UnitDiskVoronoi.boundaryPoint,Fan5Scalar.C,Fan5Scalar.S,he']
+    simp [Geometry.UnitDiskVoronoi.boundaryPoint,DiskCovering.N14.Lower.Classification.Fan5Scalar.C,DiskCovering.N14.Lower.Classification.Fan5Scalar.S,he']
   apply excludes hH ha hbudget
     (p := rot p) (q := rot q) (w := rot w)
-  · simpa [rot,UnitDiskVoronoi.sqNorm_rotatePoint] using hp
-  · simpa [rot,UnitDiskVoronoi.sqNorm_rotatePoint] using hq
-  · simpa [rot,UnitDiskVoronoi.sqNorm_rotatePoint] using hw
+  · simpa [rot,Geometry.UnitDiskVoronoi.sqNorm_rotatePoint] using hp
+  · simpa [rot,Geometry.UnitDiskVoronoi.sqNorm_rotatePoint] using hq
+  · simpa [rot,Geometry.UnitDiskVoronoi.sqNorm_rotatePoint] using hw
   · exact triangle_rotate (-β) htri
-  · simpa [rot,BoundaryPhase.sqDist_rotatePoint] using hpq
-  · simpa [rot,BoundaryPhase.sqDist_rotatePoint] using hwp
-  · simpa [rot,BoundaryPhase.sqDist_rotatePoint] using hwq
+  · simpa [rot,Geometry.Radial.BoundaryPhase.sqDist_rotatePoint] using hpq
+  · simpa [rot,Geometry.Radial.BoundaryPhase.sqDist_rotatePoint] using hwp
+  · simpa [rot,Geometry.Radial.BoundaryPhase.sqDist_rotatePoint] using hwq
   · rw [← hplus]
-    simpa [rot,BoundaryPhase.sqDist_rotatePoint] using hap
+    simpa [rot,Geometry.Radial.BoundaryPhase.sqDist_rotatePoint] using hap
   · rw [← hminus]
-    simpa [rot,BoundaryPhase.sqDist_rotatePoint] using haq
-  · simpa [rot,length,UnitDiskVoronoi.sqNorm_rotatePoint] using hlower
+    simpa [rot,Geometry.Radial.BoundaryPhase.sqDist_rotatePoint] using haq
+  · simpa [rot,length,Geometry.UnitDiskVoronoi.sqNorm_rotatePoint] using hlower
 
 /-- Fully geometric consumer: radial coverage comes from the original
 three BII disks and the endpoint rods use their original witnesses.
 Neither origin-in-triangle nor an asymmetric scalar bound is an input. -/
 theorem excludes_of_radial {w : Fin 3 → Point} {ρ H a β : ℝ}
     (hρ0 : 0 ≤ ρ) (hρ : ρ < radiusMajorant)
-    (hH : Fan5Scalar.Domain H) (ha : CapacityScalar.Physical radiusMajorant a)
+    (hH : DiskCovering.N14.Lower.Classification.Fan5Scalar.Domain H) (ha : DiskCovering.N14.Lower.Classification.CapacityScalar.Physical radiusMajorant a)
     (hbudget : 1-H-4*responsibilityCap ≤ a)
     (hout : ∀ i, radiusMajorant^2 < sqNorm (w i))
     (hcover : ∀ e : Point, sqNorm e=1 →
@@ -510,9 +511,9 @@ theorem excludes_of_radial {w : Fin 3 → Point} {ρ H a β : ℝ}
     (hpq : sqDist (w 0) (w 1) ≤ 4*radiusMajorant^2)
     (hwp : sqDist (w 2) (w 0) ≤ 4*radiusMajorant^2)
     (hwq : sqDist (w 2) (w 1) ≤ 4*radiusMajorant^2)
-    (hap : sqDist (w 0) (UnitDiskVoronoi.boundaryPoint (β+H/2)) ≤ 4*radiusMajorant^2)
-    (haq : sqDist (w 1) (UnitDiskVoronoi.boundaryPoint (β-H/2)) ≤ 4*radiusMajorant^2)
-    (hlower : CapacityScalar.t radiusMajorant a-radiusMajorant ≤ length (w 2)) : False := by
+    (hap : sqDist (w 0) (Geometry.UnitDiskVoronoi.boundaryPoint (β+H/2)) ≤ 4*radiusMajorant^2)
+    (haq : sqDist (w 1) (Geometry.UnitDiskVoronoi.boundaryPoint (β-H/2)) ≤ 4*radiusMajorant^2)
+    (hlower : DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant a-radiusMajorant ≤ length (w 2)) : False := by
   have houtside (i : Fin 3) : ρ < length (w i) := by
     have hU : radiusMajorant < length (w i) := by
       by_contra hn
@@ -526,4 +527,4 @@ theorem excludes_of_radial {w : Fin 3 → Point} {ρ H a β : ℝ}
     hpq hwp hwq hap haq hlower
 
 end
-end DiskCovering.N14.Classification.Fan5Witness
+end DiskCovering.N14.Lower.Classification.Fan5Witness

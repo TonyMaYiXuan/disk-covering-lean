@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.CellIncidence
-public import DiskCovering.N27.Lower.Classification.CliqueFaces
+public import DiskCovering.N27.Lower.Classification.Bundle00
 public import DiskCovering.N27.Lower.Residual.PhysicalPositions
 
 @[expose] public section
@@ -19,8 +19,9 @@ Unlike the earlier WitnessTransport, this certificate can introduce the true
 common face of an empty three-cycle. It does not infer a common ball from
 three merely short edges.
 -/
-namespace DiskCovering.N27.Residual.ActualAugmentation
-open Classification UnitDiskVoronoi CompetitorGeometry
+namespace DiskCovering.N27.Lower.Residual.ActualAugmentation
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Residual.CompetitorGeometry
 noncomputable section
 variable {R : ℝ} {n : ℕ} {C : ActualCompetitor R}
     {hcount : C.ownerCycle.count=n+1} {d : Data}
@@ -219,7 +220,7 @@ theorem check_sound_cells (t : Certificate d a) (hc : t.check=true)
       change sqDist (I.placement.position C.centers (.inl (d.geometry.rods.get (t.oldRod e)).1))
         (I.placement.position C.centers (.inr (d.geometry.rods.get (t.oldRod e)).2)) ≤ _ at h
       rw [hh'.2] at h
-      simpa only [placementCells, Placement.position_roles, CellIncidence.center, Prod.fst, Prod.snd] using h
+      simpa only [placementCells, DiskCovering.N27.Lower.Residual.Placement.position_roles, CompetitorGeometry.CellIncidence.center, Prod.fst, Prod.snd] using h
   | face f =>
       cases hrecipe : t.recipe f with
       | original h =>
@@ -230,12 +231,12 @@ theorem check_sound_cells (t : Certificate d a) (hc : t.check=true)
           change sqDist (I.placement.position C.centers (.inl (d.geometry.rods.get (t.oldRod e)).1))
             (I.placement.position C.centers (.inr (d.geometry.rods.get (t.oldRod e)).2)) ≤ _ at hbound
           rw [hh'.2] at hbound
-          simpa only [placementCells, Placement.position_roles, hrecipe, Recipe.point,
-            CellIncidence.center, Prod.fst, Prod.snd] using hbound
+          simpa only [placementCells, DiskCovering.N27.Lower.Residual.Placement.position_roles, hrecipe, DiskCovering.N27.Lower.Residual.ActualAugmentation.Recipe.point,
+            CompetitorGeometry.CellIncidence.center, Prod.fst, Prod.snd] using hbound
       | clique q =>
           have hh' : q.check=true ∧ (v=q.a ∨ v=q.b ∨ v=q.c) := by
             simpa only [hrecipe] using hh
-          simpa only [placementCells, Placement.position_roles, hrecipe, Recipe.point] using
+          simpa only [placementCells, DiskCovering.N27.Lower.Residual.Placement.position_roles, hrecipe, DiskCovering.N27.Lower.Residual.ActualAugmentation.Recipe.point] using
             q.point_rods I hh'.1 hh'.2
 
 
@@ -259,4 +260,4 @@ end Certificate
 
 
 
-end DiskCovering.N27.Residual.ActualAugmentation
+end DiskCovering.N27.Lower.Residual.ActualAugmentation

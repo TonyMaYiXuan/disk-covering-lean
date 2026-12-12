@@ -6,9 +6,10 @@ meta import DiskCovering.N25.Lower.B15.K8.Annulus.RouteModel
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus.Headers.Block000
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.Headers.EightAnnulus.Block000
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus (check)
 
-open Transport
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Transport
 
 private def row00 : Header := ⟨1,#[.empty, .empty, .empty, .empty, .empty, .empty, .edge 6 20, .triangle 9 20 21, .triangle 12 21 22, .edge 0 22]⟩
 private def row01 : Header := ⟨9,#[.empty, .empty, .empty, .edge 2 17, .triangle 4 17 18, .triangle 6 18 19, .triangle 9 19 20, .triangle 11 20 21, .empty, .triangle 12 21 22, .edge 0 22]⟩
@@ -49,9 +50,9 @@ private def row35 : Header := ⟨112,#[.empty, .empty, .empty, .edge 2 17, .tria
 
 @[no_expose] def rows : List Header := [row00, row01, row02, row03, row04, row05, row06, row07, row08, row09, row10, row11, row12, row13, row14, row15, row16, row17, row18, row19, row20, row21, row22, row23, row24, row25, row26, row27, row28, row29, row30, row31, row32, row33, row34, row35]
 
-theorem actual_check : (fun l : List Transport.Header => l.all Transport.Header.check) (rows) = true := by
+theorem actual_check : (fun l : List DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Transport.Header => l.all DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Transport.Header.check) (rows) = true := by
   native_decide
 
 attribute [irreducible] rows
 
-end DiskCovering.N25.B15.EightAnnulus.Headers.Block000
+end DiskCovering.N25.Lower.B15.K8.Annulus.Headers.EightAnnulus.Block000

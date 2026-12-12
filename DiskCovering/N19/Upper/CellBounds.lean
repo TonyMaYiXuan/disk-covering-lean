@@ -9,7 +9,7 @@ triangular lattice. Coordinates `(x,y)` have squared norm `3*x^2+y^2`.
 The outer cells are intersected with the disk of squared radius 13.
 All inequalities are closed, so ties and boundary points are included. -/
 
-namespace DiskCovering.N19
+namespace DiskCovering.N19.Upper
 
 theorem hexagon_cell_bound (x y : ℝ)
     (hx0 : -(1/2 : ℝ) ≤ x) (hx1 : x ≤ 1/2)
@@ -66,4 +66,4 @@ theorem side_cell_bound (x y : ℝ) (hunit : 3*x^2+y^2 ≤ 13)
     (by linarith) (by linarith) (by linarith) (by linarith)
   nlinarith only [h]
 
-end DiskCovering.N19
+end DiskCovering.N19.Upper

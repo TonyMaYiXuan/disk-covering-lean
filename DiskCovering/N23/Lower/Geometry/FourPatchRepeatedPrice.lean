@@ -15,11 +15,12 @@ The paired maxima retain their actual incidences; the two opposite arcs
 use their genuine upper bound gapCap to pay a smaller common price.
 No independent maximization of the six capacities or arc subdivision.
 -/
-namespace DiskCovering.N23.Geometry.FourPatchRepeatedPrice
+namespace DiskCovering.N23.Lower.Geometry.FourPatchRepeatedPrice
+open Root (U gapCap)
 
-open SupportCapacity DiskCovering.Interval
-open RimPatchTurnMajorant (arcNorm)
-open RimPatch169Majorant
+open Energy.SupportCapacity Exact.Interval
+open DiskCovering.N23.Lower.Geometry.RimPatchTurnMajorant (arcNorm)
+open DiskCovering.N23.Lower.Geometry.RimPatch169Majorant
 
 structure NormCertificate where
   left : ℚ
@@ -31,7 +32,7 @@ structure NormCertificate where
 def sincScale : ℚ:=9973/20000
 def normSquare (n : NormCertificate) : ℚ:=n.left^2+n.right^2
 def scaleBox (n : NormCertificate) : Bounds:=
-  scaleBounds (mulBounds ScalarTrigInterval.piBounds n.coefficientRoot) sincScale
+  scaleBounds (mulBounds Exact.Interval.ScalarTrigInterval.piBounds n.coefficientRoot) sincScale
 def phaseBox (n : NormCertificate) : Bounds:=mulBounds (scaleBox n) n.root
 def polyBox (n : NormCertificate) : Bounds:=
   addBounds (addBounds (phaseBox n)
@@ -42,8 +43,8 @@ def polySlopeBox (n : NormCertificate) : Bounds:=
     (scaleBounds (nonnegativePowBounds (phaseBox n) 2) (1/2)))
       (scaleBounds (nonnegativePowBounds (phaseBox n) 4) (3/8))
 def lossBox (n : NormCertificate) : Bounds:=
-  mulBounds (polyBox n) (positiveInvBounds ScalarTrigInterval.piBounds)
-def normDen (n : NormCertificate) : Bounds:=mulBounds ScalarTrigInterval.piBounds n.root
+  mulBounds (polyBox n) (positiveInvBounds Exact.Interval.ScalarTrigInterval.piBounds)
+def normDen (n : NormCertificate) : Bounds:=mulBounds Exact.Interval.ScalarTrigInterval.piBounds n.root
 def normPriceBox (n : NormCertificate) : Bounds:=
   mulBounds (mulBounds (scaleBox n) (polySlopeBox n)) (positiveInvBounds (normDen n))
 def normIntercept (n : NormCertificate) : ℚ:=
@@ -60,9 +61,9 @@ instance (n : NormCertificate) : Decidable (NormFacts n):=by unfold NormFacts;in
 def checkNorm (n : NormCertificate) : Bool:=decide (NormFacts n)
 
 structure Certificate where
-  side : EarPriceCertificate.Certificate
-  opposite : EarPriceCertificate.Certificate
-  repeated : RepeatedNormalPointCertificate.Certificate
+  side : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  opposite : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  repeated : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate
   near : NormCertificate
   across : NormCertificate
   deriving DecidableEq,Repr
@@ -74,15 +75,15 @@ def price : ℚ:=3853/1000
 def weight : ℚ:=129/500
 def limit : ℚ:=2999/1000
 
-def arcIntercept (e : EarPriceCertificate.Certificate) : ℚ:=
-  e.value-e.eta*e.phase+(EarPriceCertificate.phaseError e).hi+
-    (EarPriceCertificate.negativeSlope e).hi*e.anchor
-def arcPrice (e : EarPriceCertificate.Certificate) : ℚ:=
-  (EarPriceCertificate.negativeSlope e).lo
-def repeatedIntercept (e : RepeatedNormalPointCertificate.Certificate) : ℚ:=
-  e.bound+(RepeatedNormalPriceCertificate.negativeSlope e).hi*e.anchor
-def repeatedPrice (e : RepeatedNormalPointCertificate.Certificate) : ℚ:=
-  (RepeatedNormalPriceCertificate.negativeSlope e).lo
+def arcIntercept (e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ:=
+  e.value-e.eta*e.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError e).hi+
+    (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope e).hi*e.anchor
+def arcPrice (e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate) : ℚ:=
+  (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope e).lo
+def repeatedIntercept (e : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate) : ℚ:=
+  e.bound+(DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceCertificate.negativeSlope e).hi*e.anchor
+def repeatedPrice (e : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate) : ℚ:=
+  (DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceCertificate.negativeSlope e).lo
 
 def sharedPrice (d : Certificate) : ℚ:=
   2*repeatedPrice d.repeated+2*normRight d.near
@@ -109,13 +110,13 @@ def Facts (d : Certificate) : Prop:=
 instance (d : Certificate) : Decidable (Facts d):=by unfold Facts;infer_instance
 
 def check (d : Certificate) : Bool:=
-  EarPriceCertificate.check d.side && EarPriceCertificate.check d.opposite &&
-    RepeatedNormalPointCertificate.check d.repeated &&
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.side && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.opposite &&
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.check d.repeated &&
     checkNorm d.near && checkNorm d.across && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    EarPriceCertificate.check d.side=true ∧ EarPriceCertificate.check d.opposite=true ∧
-    RepeatedNormalPointCertificate.check d.repeated=true ∧
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.side=true ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.opposite=true ∧
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.check d.repeated=true ∧
     checkNorm d.near=true ∧ checkNorm d.across=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
@@ -130,16 +131,16 @@ private theorem normRoot_sound {n : NormCertificate} (h : checkNorm n=true) :
     Contains n.root (arcNorm n.left n.right) := by
   have hp:=pointBounds_contains (normSquare n)
   simp only [normSquare,Rat.cast_add,Rat.cast_pow] at hp
-  exact Interval.sqrt (norm_facts h).2.2.1 hp
+  exact Exact.Interval.sqrt (norm_facts h).2.2.1 hp
 
 private theorem scale_sound {n : NormCertificate} (h : checkNorm n=true) :
     Contains (scaleBox n) phaseScale := by
-  have hs:=Interval.sqrt (norm_facts h).2.2.2.2.1 (pointBounds_contains (169/10))
-  have hm:=scaleBounds_contains (mulBounds_contains ScalarTrigInterval.pi_contains hs) sincScale
+  have hs:=Exact.Interval.sqrt (norm_facts h).2.2.2.2.1 (pointBounds_contains (169/10))
+  have hm:=scaleBounds_contains (mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains hs) sincScale
   convert hm using 1
   all_goals first
     | rfl
-    | norm_num only [phaseScale,RadialHalfArc.scale,sincScale,
+    | norm_num only [phaseScale,DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale,sincScale,
     Rat.cast_div,Rat.cast_ofNat]
       ring
 
@@ -148,8 +149,8 @@ private theorem phase_sound {n : NormCertificate} (h : checkNorm n=true) :
   mulBounds_contains (scale_sound h) (normRoot_sound h)
 
 private theorem polynomial_sound {n : NormCertificate} (h : checkNorm n=true) :
-    Contains (polyBox n) (ArcsinFifthLower.poly (phaseScale*arcNorm n.left n.right)) ∧
-    Contains (polySlopeBox n) (ArcsinFifthLower.slope (phaseScale*arcNorm n.left n.right)) := by
+    Contains (polyBox n) (DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly (phaseScale*arcNorm n.left n.right)) ∧
+    Contains (polySlopeBox n) (DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.slope (phaseScale*arcNorm n.left n.right)) := by
   have hp:=(norm_facts h).2.2.2.2.2.1
   have h2:=nonnegativePowBounds_contains hp (phase_sound h) 2
   have h3:=nonnegativePowBounds_contains hp (phase_sound h) 3
@@ -159,23 +160,23 @@ private theorem polynomial_sound {n : NormCertificate} (h : checkNorm n=true) :
   · have hh:=addBounds_contains
       (addBounds_contains (phase_sound h) (scaleBounds_contains h3 (1/6)))
         (scaleBounds_contains h5 (3/40))
-    convert hh using 1 <;> first | rfl | (norm_num only [ArcsinFifthLower.poly,
+    convert hh using 1 <;> first | rfl | (norm_num only [DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly,
       Rat.cast_div,Rat.cast_one,Rat.cast_ofNat]; ring)
   · have hh:=addBounds_contains
       (addBounds_contains (pointBounds_contains 1) (scaleBounds_contains h2 (1/2)))
         (scaleBounds_contains h4 (3/8))
-    convert hh using 1 <;> first | rfl | (norm_num only [ArcsinFifthLower.slope,
+    convert hh using 1 <;> first | rfl | (norm_num only [DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.slope,
       Rat.cast_div,Rat.cast_one,Rat.cast_ofNat]; ring)
 
 private theorem norm_loss_sound {n : NormCertificate} (h : checkNorm n=true) :
     Contains (lossBox n) (loss n.left n.right) ∧
       Contains (normPriceBox n) (lossPrice n.left n.right) := by
   have hd:=(norm_facts h).2.2.2.2.2.2
-  have hpi : 0<ScalarTrigInterval.piBounds.lo:=by norm_num [ScalarTrigInterval.piBounds]
-  have hden:=mulBounds_contains ScalarTrigInterval.pi_contains (normRoot_sound h)
+  have hpi : 0<Exact.Interval.ScalarTrigInterval.piBounds.lo:=by norm_num [Exact.Interval.ScalarTrigInterval.piBounds]
+  have hden:=mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains (normRoot_sound h)
   constructor
   · have hh:=mulBounds_contains (polynomial_sound h).1
-      (positiveInvBounds_contains hpi ScalarTrigInterval.pi_contains)
+      (positiveInvBounds_contains hpi Exact.Interval.ScalarTrigInterval.pi_contains)
     simpa only [lossBox,loss,div_eq_mul_inv] using! hh
   · have hh:=mulBounds_contains (mulBounds_contains (scale_sound h) (polynomial_sound h).2)
       (positiveInvBounds_contains hd hden)
@@ -199,25 +200,25 @@ theorem loss_plane {n : NormCertificate} (h : checkNorm n=true)
     Rat.cast_sub,Rat.cast_add,Rat.cast_pow]
   nlinarith only [ht,hs.1.1,hl,hc]
 
-theorem normal_line {e : EarPriceCertificate.Certificate}
-    (h : EarPriceCertificate.check e=true) (hk : e.kind=.E) (hη : e.eta=0)
+theorem normal_line {e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check e=true) (hk : e.kind=.E) (hη : e.eta=0)
     {a : ℝ} (ha : a∈physicalDomain U) :
     pricedEnvelope .E U 0 a≤(arcIntercept e : ℝ)-(arcPrice e : ℝ)*a := by
-  have hh:=EarPriceCertificate.linear_envelope h ha
+  have hh:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope h ha
   rw [hk,hη] at hh
   simpa only [arcIntercept,arcPrice,hη,zero_mul,sub_zero,Rat.cast_add,Rat.cast_sub,
     Rat.cast_mul,Rat.cast_zero] using hh
 
-theorem repeated_line {e : RepeatedNormalPointCertificate.Certificate}
-    (h : RepeatedNormalPointCertificate.check e=true) (hη : e.eta=0)
+theorem repeated_line {e : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate}
+    (h : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.check e=true) (hη : e.eta=0)
     {a : ℝ} (ha : a∈physicalDomain U) :
-    RepeatedNormalEnvelope.value 0 a≤
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 a≤
       (repeatedIntercept e : ℝ)-(repeatedPrice e : ℝ)*a := by
-  have hanchor:=RepeatedNormalPointCertificate.anchor_mem h
-  have ht:=RepeatedNormalEnvelope.value_le_tangent
-    (RepeatedNormalPointCertificate.eta_mem h) hanchor ha
-  have hs:=RepeatedNormalPointCertificate.negativeSlope_sound h
-  have hv:=RepeatedNormalPointCertificate.envelope_upper h
+  have hanchor:=DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.anchor_mem h
+  have ht:=DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value_le_tangent
+    (DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.eta_mem h) hanchor ha
+  have hs:=DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.negativeSlope_sound h
+  have hv:=DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.envelope_upper h
   have hl:=mul_le_mul_of_nonneg_right hs.1 ha.1
   have hc:=mul_le_mul_of_nonneg_right hs.2 hanchor.1
   rw [hη] at ht hs hv hl hc
@@ -227,16 +228,16 @@ theorem repeated_line {e : RepeatedNormalPointCertificate.Certificate}
 
 private theorem half_E {a : ℝ} (ha : a∈physicalDomain U) :
     Real.arcsin (1/(radialT U a-1))/(2*Real.pi)=pricedEnvelope .E U 0 a/2 := by
-  have he:=R1ClusterCoupledConcavity.F0_eq_profile ha
+  have he:=DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0_eq_profile ha
   change pricedEnvelope .E U 0 a=Real.arcsin (1/(radialT U a-1))/Real.pi at he
   rw [he]
   ring
 
-theorem capacity_plane {e : EarPriceCertificate.Certificate} {n : NormCertificate}
-    (hE : EarPriceCertificate.check e=true) (hk : e.kind=.E) (hη : e.eta=0)
+theorem capacity_plane {e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate} {n : NormCertificate}
+    (hE : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check e=true) (hk : e.kind=.E) (hη : e.eta=0)
     (hN : checkNorm n=true) {a b : ℝ}
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
-    RimPatchTurnGeometry.capacity a b≤
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity a b≤
       (arcIntercept e : ℝ)/2+1/2+(normIntercept n : ℝ)-
         ((arcPrice e : ℝ)/2+(normLeft n : ℝ))*a-(normRight n : ℝ)*b := by
   have hE':=normal_line hE hk hη ha
@@ -245,17 +246,17 @@ theorem capacity_plane {e : EarPriceCertificate.Certificate} {n : NormCertificat
   rw [majorant,half_E ha] at hm
   nlinarith only [hE',hN',hm]
 
-theorem capacity_plane_reversed {e : EarPriceCertificate.Certificate} {n : NormCertificate}
-    (hE : EarPriceCertificate.check e=true) (hk : e.kind=.E) (hη : e.eta=0)
+theorem capacity_plane_reversed {e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate} {n : NormCertificate}
+    (hE : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check e=true) (hk : e.kind=.E) (hη : e.eta=0)
     (hN : checkNorm n=true) {a b : ℝ}
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
-    RimPatchTurnGeometry.capacity a b≤
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity a b≤
       (arcIntercept e : ℝ)/2+1/2+(normIntercept n : ℝ)-
         ((arcPrice e : ℝ)/2+(normRight n : ℝ))*a-(normLeft n : ℝ)*b := by
   have hE':=normal_line hE hk hη ha
   have hN':=loss_plane hN hb.1 ha.1
   have he : loss b a=loss a b := by
-    simp only [loss,RimPatchTurnMajorant.arcNorm,add_comm]
+    simp only [loss,DiskCovering.N23.Lower.Geometry.RimPatchTurnMajorant.arcNorm,add_comm]
   rw [he] at hN'
   have hm:=capacity_le_majorant ha hb
   rw [majorant,half_E ha] at hm
@@ -265,12 +266,12 @@ theorem capacity_plane_reversed {e : EarPriceCertificate.Certificate} {n : NormC
 owner z, in their actual four-face port order.
 -/
 def capacitySum (z : ℝ) (a : Fin 6→ℝ) : ℝ:=
-  RimPatchTurnGeometry.capacity (a 1) z+RimPatchTurnGeometry.capacity (a 4) z+
-  RimPatchTurnGeometry.capacity (a 0) (max (a 2) (a 3))+
-  RimPatchTurnGeometry.capacity (a 5) (max (a 2) (a 3))+
-  RimPatchTurnGeometry.capacity (a 3) (max (a 0) (a 1))+
-  RimPatchTurnGeometry.capacity (a 2) (max (a 4) (a 5))+
-  2*RepeatedNormalEnvelope.value 0 z+pricedEnvelope .E U 0 (a 0)+
+  DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (a 1) z+DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (a 4) z+
+  DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (a 0) (max (a 2) (a 3))+
+  DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (a 5) (max (a 2) (a 3))+
+  DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (a 3) (max (a 0) (a 1))+
+  DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (a 2) (max (a 4) (a 5))+
+  2*DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 z+pricedEnvelope .E U 0 (a 0)+
     pricedEnvelope .E U 0 (a 5)
 
 theorem capacitySum_plane {d : Certificate} (h : check d=true)
@@ -328,7 +329,7 @@ theorem bound {d : Certificate} (h : check d=true)
   have h1:=mul_le_mul_of_nonneg_right hps (add_nonneg (ha 0).1 (ha 5).1)
   have h2:=mul_le_mul_of_nonneg_right hpn (add_nonneg (ha 1).1 (ha 4).1)
   have hhi : a 2+a 3≤2*(gapCap : ℝ) := by
-    have hmax:=CapEndpointEnvelope.maxArc_le_gapCap
+    have hmax:=DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap
     linarith only [(ha 2).2,(ha 3).2,hmax]
   have h3:=mul_le_mul_of_nonneg_left hhi hpo
   have h4:=mul_le_mul_of_nonneg_left hr
@@ -341,4 +342,4 @@ theorem bound {d : Certificate} (h : check d=true)
   linarith only [hp,h0,h1,h2,h3,h4,hB]
 
 end
-end DiskCovering.N23.Geometry.FourPatchRepeatedPrice
+end DiskCovering.N23.Lower.Geometry.FourPatchRepeatedPrice

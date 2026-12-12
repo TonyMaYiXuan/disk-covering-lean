@@ -9,9 +9,10 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck
 wide-minus-narrow profile is proved decreasing in its actual radial
 argument, then bounded at the single endpoint 31/8. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPhase
+open Root (U)
 
-open SupportCapacity SupportCapacity.TangentCertificate SharedEarShadow
+open Energy.SupportCapacity Energy.SupportCapacity.TangentCertificate DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 def profileDifference (T : ℝ) : ℝ := profile 1 2 T-profile 1 1 T
@@ -56,35 +57,35 @@ theorem profileDifference_strictAnti : StrictAntiOn profileDifference (Set.Ioi (
 
 theorem normal_lower {a : ℝ} (ha : a ∈ physicalDomain U) :
     (14 : ℝ)/125 ≤ normal a := by
-  obtain ⟨_,hupper,hT,_⟩ := EarCurvature.closed_radial ha
+  obtain ⟨_,hupper,hT,_⟩ := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
   have hL : 0 < radialT U a-1 := by linarith only [hT]
   have hr : (8 : ℝ)/23 ≤ 1/(radialT U a-1) :=
     (le_div_iff₀ hL).mpr (by nlinarith only [hupper])
-  have hs := checkSinPi_sound SharedEarPhaseCheck.normalFloor_checked
-  have hsR : (SharedEarPhaseData.normalFloor.hi : ℝ) ≤ (8 : ℝ)/23 := by
+  have hs := checkSinPi_sound DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.normalFloor_checked
+  have hsR : (DiskCovering.N23.Lower.Geometry.SharedEarPhaseData.normalFloor.hi : ℝ) ≤ (8 : ℝ)/23 := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
-      (Rat.cast_le (K := ℝ)).mpr SharedEarPhaseCheck.normalFloor_comparison.le
+      (Rat.cast_le (K := ℝ)).mpr DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.normalFloor_comparison.le
   have h := Real.arcsin_le_arcsin ((hs.2.trans hsR).trans hr)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at h
   rw [Real.arcsin_sin (by nlinarith only [Real.pi_pos])
     (by nlinarith only [Real.pi_pos])] at h
-  simp only [normal, basicCapacity, BasicKind.shift, BasicKind.span, Nat.cast_one, profile]
+  simp only [normal, basicCapacity, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span, Nat.cast_one, profile]
   apply (le_div_iff₀ Real.pi_pos).mpr
   nlinarith only [h]
 
 theorem difference_at_upper : (128 : ℝ)/1000 ≤ profileDifference (31/8) := by
-  have hsW := checkSinPi_sound SharedEarPhaseCheck.wideFloor_checked
-  have hsWR : (SharedEarPhaseData.wideFloor.hi : ℝ) ≤ (16 : ℝ)/23 := by
+  have hsW := checkSinPi_sound DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.wideFloor_checked
+  have hsWR : (DiskCovering.N23.Lower.Geometry.SharedEarPhaseData.wideFloor.hi : ℝ) ≤ (16 : ℝ)/23 := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
-      (Rat.cast_le (K := ℝ)).mpr SharedEarPhaseCheck.wideFloor_comparison.le
+      (Rat.cast_le (K := ℝ)).mpr DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.wideFloor_comparison.le
   have hW := Real.arcsin_le_arcsin (hsW.2.trans hsWR)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hW
   rw [Real.arcsin_sin (by nlinarith only [Real.pi_pos])
     (by nlinarith only [Real.pi_pos])] at hW
-  have hsN := checkSinPi_sound SharedEarPhaseCheck.normalCeiling_checked
-  have hsNR : (8 : ℝ)/23 ≤ (SharedEarPhaseData.normalCeiling.lo : ℝ) := by
+  have hsN := checkSinPi_sound DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.normalCeiling_checked
+  have hsNR : (8 : ℝ)/23 ≤ (DiskCovering.N23.Lower.Geometry.SharedEarPhaseData.normalCeiling.lo : ℝ) := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
-      (Rat.cast_le (K := ℝ)).mpr SharedEarPhaseCheck.normalCeiling_comparison.le
+      (Rat.cast_le (K := ℝ)).mpr DiskCovering.N23.Lower.Geometry.SharedEarPhaseCheck.normalCeiling_comparison.le
   have hN := Real.arcsin_le_arcsin (hsNR.trans hsN.1)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hN
   rw [Real.arcsin_sin (by nlinarith only [Real.pi_pos])
@@ -97,11 +98,11 @@ theorem difference_at_upper : (128 : ℝ)/1000 ≤ profileDifference (31/8) := b
 
 theorem loss_lower {a : ℝ} (ha : a ∈ physicalDomain U) :
     (4 : ℝ)/125 ≤ loss a := by
-  obtain ⟨_,hupper,hT,_⟩ := EarCurvature.closed_radial ha
+  obtain ⟨_,hupper,hT,_⟩ := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
   have hm := profileDifference_strictAnti hT
     (by norm_num : (31/8 : ℝ) ∈ Set.Ioi 3) hupper
   have hl := difference_at_upper.trans hm.le
-  simp only [loss, wide, normal, basicCapacity, BasicKind.shift, BasicKind.span,
+  simp only [loss, wide, normal, basicCapacity, Energy.SupportCapacity.BasicKind.shift, Energy.SupportCapacity.BasicKind.span,
     Nat.cast_one, Nat.cast_ofNat]
   change (128 : ℝ)/1000 ≤ profile 1 2 (radialT U a)-profile 1 1 (radialT U a) at hl
   linarith only [hl]
@@ -115,4 +116,4 @@ theorem uniform_phase_price {a b p v η : ℝ}
     (by linarith only [loss_lower ha,loss_lower hb])
 
 end
-end DiskCovering.N23.Geometry.SharedEarPhase
+end DiskCovering.N23.Lower.Geometry.SharedEarPhase

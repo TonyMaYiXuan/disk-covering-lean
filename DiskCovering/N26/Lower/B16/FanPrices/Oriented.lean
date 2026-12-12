@@ -5,31 +5,36 @@ public import DiskCovering.N26.Lower.B16.FanPrices.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Caps.Fans
-open Classification Classification.Uniform Classification.ActualCentral Candidate UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle CentralRootBlock TwoLayerBoundaryCount B16Uniform.Census
-open Minimality Minimality.LocalStars Minimality.FullRim B16Ring B15Macro FiniteDirectedCycles FanTopology
-open VoronoiFaceOrientation
+namespace DiskCovering.N26.Lower.B16.FanPrices.Residual.B16Caps.Fans
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Caps.Residual.B16Caps.Fans (amount earStart fan fan_sums finish hops labelled_owner start trueFace)
+open Caps.Residual.B16Caps (shape)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount Uniform.Residual.B16Uniform.Census
+open DiskCovering.N26.Lower.Minimality Minimality.LocalStars Minimality.FullRim Ring.Residual.B16Ring B15.Macro.Residual.B15Macro DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N26.Lower.Residual.FanTopology
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 
-def positiveSector (i offset : Nat) (ds : List Nat) : FanTopology.Faces :=
+def positiveSector (i offset : Nat) (ds : List Nat) : DiskCovering.N26.Lower.Residual.FanTopology.Faces :=
   (List.finRange ds.length).flatMap fun j =>
     let x := offset+advanceBefore ds j.val
     let w := ds[j.val]
     ⟨x%16,(x+w)%16,16+i⟩ :: (if w=2 then [⟨x%16,(x+1)%16,(x+2)%16⟩] else [])
 
-def positiveRows (rs : List (List Nat)) : FanTopology.Faces :=
+def positiveRows (rs : List (List Nat)) : DiskCovering.N26.Lower.Residual.FanTopology.Faces :=
   (List.finRange rs.length).flatMap fun i =>
     let offset := advanceBefore (rs.map List.sum) i.val
     let left := (i.val+rs.length-1)%rs.length
     ⟨offset%16,16+i.val,16+left⟩ :: positiveSector i.val offset rs[i.val]
 
-def rootRows (rs : List (List Nat)) (c : Nat) : FanTopology.Faces :=
+def rootRows (rs : List (List Nat)) (c : Nat) : DiskCovering.N26.Lower.Residual.FanTopology.Faces :=
   (List.finRange rs.length).filterMap fun i =>
     let j := (i.val+1)%rs.length
-    if Uniform.triple (16+i.val) (16+j) 25 ∈ coreFaces c then some ⟨16+i.val,16+j,25⟩ else none
+    if Classification.Uniform.triple (16+i.val) (16+j) 25 ∈ coreFaces c then some ⟨16+i.val,16+j,25⟩ else none
 
-def rowTrue {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (place : Nat → Fin D.m) (q : FanTopology.Face) :=
+def rowTrue {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (place : Nat → Fin D.m) (q : DiskCovering.N26.Lower.Residual.FanTopology.Face) :=
   TrueFace D (place q.a) (place q.b) (place q.c)
 
 noncomputable section
@@ -38,7 +43,7 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho
   (cap : R≤workingUpper) (hm : D.m=26)
 
 include cap hm in
-theorem positiveSector_real (small : A.rim.size≤10) (i : Nat) (hi : i<A.rim.size) {face : FanTopology.Face}
+theorem positiveSector_real (small : A.rim.size≤10) (i : Nat) (hi : i<A.rim.size) {face : DiskCovering.N26.Lower.Residual.FanTopology.Face}
     (hit : face∈positiveSector i (advanceBefore ((fan D hb A full cut).map List.sum) i)
       (hops D hb A full (sector A cut i))) :
     rowTrue D (fun n => label D A hb cut (modCenter n)) face := by
@@ -52,12 +57,12 @@ theorem positiveSector_real (small : A.rim.size≤10) (i : Nat) (hi : i<A.rim.si
   have hop : ds[j.val]=amount D hb A full slot := by simp [ds,hops,slot,idx]
   let lbl := label D A hb cut
   have left : lbl (modCenter (x%16))=D.boundary.owner (start D A full slot) :=
-    (labelled_owner D A hb cut x).trans (congrArg _ (address D A hb full cut cap hm i j.val hi idx.isLt.le))
+    (labelled_owner D A hb cut x).trans (congrArg _ (Caps.Residual.B16Caps.Fans.address D A hb full cut cap hm i j.val hi idx.isLt.le))
   have right : lbl (modCenter ((x+ds[j.val])%16))=D.boundary.owner (finish D A full slot) := by
     dsimp only [lbl]
     rw [labelled_owner]
     apply congrArg _
-    have addr := address D A hb full cut cap hm i (j.val+1) hi idx.isLt
+    have addr := Caps.Residual.B16Caps.Fans.address D A hb full cut cap hm i (j.val+1) hi idx.isLt
     change D.boundary.next^[p+advanceBefore ds (j.val+1)] (firstOwner (D:=D) A cut)=
       finish D A full slot at addr
     have bound : j.val<ds.length := j.isLt
@@ -72,19 +77,19 @@ theorem positiveSector_real (small : A.rim.size≤10) (i : Nat) (hi : i<A.rim.si
   · split at tip <;> rename_i jump
     · obtain rfl := List.mem_singleton.mp tip
       have doubled : amount D hb A full slot=2 := hop.symm.trans jump
-      have ear := B16Nine.TwoEars.actualEar D hb (earStart D hb A full slot (Finset.mem_filter.mpr ⟨Finset.mem_univ _,doubled⟩))
+      have ear := K9.Residual.B16Nine.TwoEars.actualEar D hb (earStart D hb A full slot (Finset.mem_filter.mpr ⟨Finset.mem_univ _,doubled⟩))
       obtain ⟨e⟩ := ear
       change TrueFace D (lbl (modCenter (x%16))) (lbl (modCenter ((x+1)%16))) (lbl (modCenter ((x+2)%16)))
       let a := start D A full slot
       have before : D.boundary.next^[x] (firstOwner (D:=D) A cut)=a :=
-        address D A hb full cut cap hm i j.val hi idx.isLt.le
+        Caps.Residual.B16Caps.Fans.address D A hb full cut cap hm i j.val hi idx.isLt.le
       rw [left,show lbl (modCenter ((x+1)%16))=_ from labelled_owner D A hb cut (x+1),
         show lbl (modCenter ((x+2)%16))=_ from labelled_owner D A hb cut (x+2)]
       simp only [show x+2=(x+1)+1 by omega,Function.iterate_succ_apply',before]
       have shape : e.front.val={D.boundary.owner a,D.boundary.owner (D.boundary.next a),
           D.boundary.owner (D.boundary.next (D.boundary.next a))} := e.shape
       refine ⟨e.front,shape,?_⟩
-      apply BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half a e.front
+      apply DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half a e.front
       · rw [shape]; exact Finset.mem_insert_self _ _
       · rw [shape]; exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
     · exact (List.not_mem_nil tip).elim
@@ -99,17 +104,17 @@ theorem all_positive (small : A.rim.size≤10) :
   have len : rs.length=A.rim.size := by simp [rs,fan]
   have hi : i.val<A.rim.size := len ▸ i.isLt
   let v := sector A cut i.val
-  let p := VoronoiAnnulusLink.previous A.rim v
+  let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim v
   rcases List.mem_cons.mp mem with root|fanMem
   · subst q
     let o := D.boundary.owner (A.supportOwner p)
     have ol : label D A hb cut (modCenter ((advanceBefore (rs.map List.sum) i.val)%16))=o := by
       rw [labelled_owner,fan_sums D hb cap hm A full]
-      exact congrArg _ (support_address D A (Winding.step D A hb) (transport D A hb) cut i.val hi.le).symm
+      exact congrArg _ (support_address D A (Ring.Residual.B16Ring.Winding.step D A hb) (transport D A hb) cut i.val hi.le).symm
     have sl : label D A hb cut (modCenter (16+i.val))=A.rim.vertex v := lab_shell D A hb cut small i.val hi
     have tl : label D A hb cut (modCenter (16+(i.val+rs.length-1)%rs.length))=A.rim.vertex p := by
       rw [congrArg (fun n => (i.val+n-1)%n) len,
-        lab_shell D A hb cut small _ (Nat.mod_lt _ (by have := A.seven; omega)),←B16Ring.previous_sector]
+        lab_shell D A hb cut small _ (Nat.mod_lt _ (by have := A.seven; omega)),←Ring.Residual.B16Ring.previous_sector]
     have e := join_triangle A p
     have nv : finRotate A.rim.size p=v := (finRotate A.rim.size).apply_symm_apply v
     dsimp only at e
@@ -152,7 +157,7 @@ theorem deep_positive (s9 : A.rim.size=9) :
     have y : place (16+j)=A.rim.vertex v := (lab_shell D A hb cut (by omega) j hj).trans (congrArg _ sv)
     have z : place 25=A.root.val := by simp [place,label,modCenter,s9]
     obtain ⟨T,lab⟩ := labelled_central D A hb (by omega) cut
-    let t := Uniform.triple (16+i.val) (16+j) 25
+    let t := Classification.Uniform.triple (16+i.val) (16+j) 25
     obtain ⟨g,gt⟩ := T.faces t (List.mem_append_right _ row)
     have a : A.rim.vertex u∈g.val := by rw [←x]; simpa only [place,←lab] using gt _ (Finset.mem_insert_self _ _)
     have b : A.rim.vertex v∈g.val := by rw [←y]; simpa only [place,←lab] using gt _ (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
@@ -168,7 +173,7 @@ theorem deep_positive (s9 : A.rim.size=9) :
       symm; apply Finset.eq_of_subset_of_card_le
       · simpa only [Finset.insert_subset_iff,Finset.singleton_subset_iff] using And.intro a (And.intro b c)
       · simp [three,d,dc,ac]
-    have dirs := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph D.center) (positiveTriangle g)
+    have dirs := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center) (positiveTriangle g)
       (positiveTriangle_valid D.normalizedCover g) (A.rim.vertex u) (A.rim.vertex v)).mpr
       ⟨d,by rwa [positiveTriangle_vertices],by rwa [positiveTriangle_vertices]⟩
     change TrueFace D (place (16+i.val)) (place (16+j)) (place 25)
@@ -185,4 +190,4 @@ theorem deep_positive (s9 : A.rim.size=9) :
   · contradiction
 
 end
-end DiskCovering.N26.Residual.B16Caps.Fans
+end DiskCovering.N26.Lower.B16.FanPrices.Residual.B16Caps.Fans

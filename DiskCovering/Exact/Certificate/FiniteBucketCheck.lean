@@ -5,7 +5,7 @@ public import Mathlib.Data.List.FinRange
 @[expose] public section
 
 /-! A finite Boolean check can be checked in independent, exhaustive blocks. -/
-namespace DiskCovering.FiniteBucketCheck
+namespace DiskCovering.Exact.Certificate.FiniteBucketCheck
 
 def check {α : Type} {n : ℕ} (items : List α) (bucket : α → Fin n)
     (accept : α → Bool) (block : Fin n) : Bool :=
@@ -37,4 +37,4 @@ theorem item_of_blocks {α : Type} {n : ℕ} {items : List α} {bucket : α → 
     {item : α} (mem : item ∈ items) : accept item = true :=
   List.all_eq_true.mp (all_of_blocks checked) item mem
 
-end DiskCovering.FiniteBucketCheck
+end DiskCovering.Exact.Certificate.FiniteBucketCheck

@@ -7,7 +7,7 @@ public import Mathlib.Tactic
 
 /-! The same gap coordinates work for every retained residual. -/
 
-namespace DiskCovering.GapSimplex
+namespace DiskCovering.Energy.Analytic.GapSimplex
 open scoped BigOperators
 
 noncomputable def coordinate {n : ℕ} (cap σ : ℝ) (g : Fin n → ℝ) (i : Fin n) : ℝ :=
@@ -76,4 +76,4 @@ theorem gap_simplex_radius_bounds (n : ℕ) (hn : n = 9 ∨ n = 10) :
     linarith [hp.1]
 
 
-end DiskCovering.GapSimplex
+end DiskCovering.Energy.Analytic.GapSimplex

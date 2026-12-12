@@ -4,26 +4,6 @@ public import DiskCovering.N22.Lower.Residual.MarkedLines
 public import DiskCovering.N22.Lower.Residual.MarkedRepeated
 meta import DiskCovering.N22.Lower.Residual.MarkedLines
 meta import DiskCovering.N22.Lower.Residual.MarkedRepeated
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.N22.Lower.Residual.IncidentOwnerBound
-meta import DiskCovering.N22.Lower.Residual.MarkedPointCertificate
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 
 @[expose] public section
 
@@ -31,9 +11,9 @@ meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 The intercepts are slightly enlarged outward rational bounds, verified by
 the same pure point checker. The final budgets below use these exact values. -/
 
-namespace DiskCovering.N22.Residual.D2D4Lines
+namespace DiskCovering.N22.Lower.Residual.D2D4Lines
 
-def d2_p4_F_certificate : ScalarPointCertificate.Certificate :=
+def d2_p4_F_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (4036110115013 / 50000000000000)
     price := 4
@@ -45,13 +25,13 @@ def d2_p4_F_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (1214301382034581 / 10000000000000000)
     sinValue := ⟨(930745566839429 / 2500000000000000), (3722982267357719 / 10000000000000000)⟩ }
 
-theorem d2_p4_F_check : ScalarPointCertificate.check d2_p4_F_certificate = true := by native_decide
+theorem d2_p4_F_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d2_p4_F_certificate = true := by native_decide
 
 theorem d2_p4_F : CapacityLine .single 4 (444318949 / 1000000000) := by
   simpa [d2_p4_F_certificate] using
-    ScalarPointCertificate.check_sound d2_p4_F_certificate d2_p4_F_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d2_p4_F_certificate d2_p4_F_check
 
-def d2_p4_G_certificate : ScalarPointCertificate.Certificate :=
+def d2_p4_G_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := true
     reference := (8041555508613 / 100000000000000)
     price := 4
@@ -63,13 +43,13 @@ def d2_p4_G_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (367761512061083 / 2000000000000000)
     sinValue := ⟨(2730402785078563 / 5000000000000000), (5460805570157129 / 10000000000000000)⟩ }
 
-theorem d2_p4_G_check : ScalarPointCertificate.check d2_p4_G_certificate = true := by native_decide
+theorem d2_p4_G_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d2_p4_G_certificate = true := by native_decide
 
 theorem d2_p4_G : CapacityLine .repeated 4 (505542981 / 1000000000) := by
   simpa [d2_p4_G_certificate] using
-    ScalarPointCertificate.check_sound d2_p4_G_certificate d2_p4_G_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d2_p4_G_certificate d2_p4_G_check
 
-def d2_p4_M_base : ScalarPointCertificate.Certificate :=
+def d2_p4_M_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (688356113629 / 25000000000000)
     price := 0
@@ -81,7 +61,7 @@ def d2_p4_M_base : ScalarPointCertificate.Certificate :=
     valueHi := (836160977225913 / 5000000000000000)
     sinValue := ⟨(5015378436680173 / 10000000000000000), (313461152292511 / 625000000000000)⟩ }
 
-def d2_p4_M_certificate : MarkedPointCertificate.Certificate :=
+def d2_p4_M_certificate : DiskCovering.N22.Lower.Residual.MarkedPointCertificate.Certificate :=
   { double := true
     base := d2_p4_M_base
     price := 4
@@ -90,13 +70,13 @@ def d2_p4_M_certificate : MarkedPointCertificate.Certificate :=
     cosValue := ⟨(624361850814787 / 625000000000000), (1997957922607319 / 2000000000000000)⟩
     acosRoot := ⟨(56472267424711 / 1250000000000000), (90355627879579 / 2000000000000000)⟩ }
 
-theorem d2_p4_M_check : MarkedPointCertificate.check d2_p4_M_certificate = true := by native_decide
+theorem d2_p4_M_check : DiskCovering.N22.Lower.Residual.MarkedPointCertificate.check d2_p4_M_certificate = true := by native_decide
 
 theorem d2_p4_M : CapacityLine .markedDouble 4 (58237819 / 200000000) := by
   simpa [d2_p4_M_certificate] using
-    MarkedPointCertificate.check_sound d2_p4_M_certificate d2_p4_M_check
+    DiskCovering.N22.Lower.Residual.MarkedPointCertificate.check_sound d2_p4_M_certificate d2_p4_M_check
 
-def d2_p3_F_certificate : ScalarPointCertificate.Certificate :=
+def d2_p3_F_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (8006379791959 / 100000000000000)
     price := 3
@@ -108,13 +88,13 @@ def d2_p3_F_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (1236847400326623 / 10000000000000000)
     sinValue := ⟨(236789184949307 / 625000000000000), (757725391837783 / 2000000000000000)⟩ }
 
-theorem d2_p3_F_check : ScalarPointCertificate.check d2_p3_F_certificate = true := by native_decide
+theorem d2_p3_F_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d2_p3_F_certificate = true := by native_decide
 
 theorem d2_p3_F : CapacityLine .single 3 (363876137 / 1000000000) := by
   simpa [d2_p3_F_certificate] using
-    ScalarPointCertificate.check_sound d2_p3_F_certificate d2_p3_F_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d2_p3_F_certificate d2_p3_F_check
 
-def d2_p3_G_certificate : ScalarPointCertificate.Certificate :=
+def d2_p3_G_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := true
     reference := (99404066377 / 1250000000000)
     price := 3
@@ -126,13 +106,13 @@ def d2_p3_G_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (1869379485935817 / 10000000000000000)
     sinValue := ⟨(692626514245549 / 1250000000000000), (1108202422792879 / 2000000000000000)⟩ }
 
-theorem d2_p3_G_check : ScalarPointCertificate.check d2_p3_G_certificate = true := by native_decide
+theorem d2_p3_G_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d2_p3_G_certificate = true := by native_decide
 
 theorem d2_p3_G : CapacityLine .repeated 3 (42550771 / 100000000) := by
   simpa [d2_p3_G_certificate] using
-    ScalarPointCertificate.check_sound d2_p3_G_certificate d2_p3_G_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d2_p3_G_certificate d2_p3_G_check
 
-def d4_p1_F_certificate : ScalarPointCertificate.Certificate :=
+def d4_p1_F_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (666161006039 / 10000000000000)
     price := 1
@@ -144,13 +124,13 @@ def d4_p1_F_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (719017280854783 / 5000000000000000)
     sinValue := ⟨(4365603360086241 / 10000000000000000), (1091400840021561 / 2500000000000000)⟩ }
 
-theorem d4_p1_F_check : ScalarPointCertificate.check d4_p1_F_certificate = true := by native_decide
+theorem d4_p1_F_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d4_p1_F_certificate = true := by native_decide
 
 theorem d4_p1_F : CapacityLine .single 1 (105209779 / 500000000) := by
   simpa [d4_p1_F_certificate] using
-    ScalarPointCertificate.check_sound d4_p1_F_certificate d4_p1_F_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d4_p1_F_certificate d4_p1_F_check
 
-def d4_p1_G_certificate : ScalarPointCertificate.Certificate :=
+def d4_p1_G_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := true
     reference := (3201264324899 / 50000000000000)
     price := 1
@@ -162,13 +142,13 @@ def d4_p1_G_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (2106555430129251 / 10000000000000000)
     sinValue := ⟨(3072665183860849 / 5000000000000000), (6145330367721701 / 10000000000000000)⟩ }
 
-theorem d4_p1_G_check : ScalarPointCertificate.check d4_p1_G_certificate = true := by native_decide
+theorem d4_p1_G_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d4_p1_G_certificate = true := by native_decide
 
 theorem d4_p1_G : CapacityLine .repeated 1 (274680831 / 1000000000) := by
   simpa [d4_p1_G_certificate] using
-    ScalarPointCertificate.check_sound d4_p1_G_certificate d4_p1_G_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d4_p1_G_certificate d4_p1_G_check
 
-def d4_p1_M_base : ScalarPointCertificate.Certificate :=
+def d4_p1_M_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (53598178657 / 3125000000000)
     price := 0
@@ -180,7 +160,7 @@ def d4_p1_M_base : ScalarPointCertificate.Certificate :=
     valueHi := (33974893216107 / 200000000000000)
     sinValue := ⟨(635877399746509 / 1250000000000000), (203480767918883 / 400000000000000)⟩ }
 
-def d4_p1_M_certificate : MarkedPointCertificate.Certificate :=
+def d4_p1_M_certificate : DiskCovering.N22.Lower.Residual.MarkedPointCertificate.Certificate :=
   { double := true
     base := d4_p1_M_base
     price := 1
@@ -189,13 +169,13 @@ def d4_p1_M_certificate : MarkedPointCertificate.Certificate :=
     cosValue := ⟨(2485827114794703 / 2500000000000000), (1988661691835763 / 2000000000000000)⟩
     acosRoot := ⟨(1063304700241861 / 10000000000000000), (21266094004839 / 200000000000000)⟩ }
 
-theorem d4_p1_M_check : MarkedPointCertificate.check d4_p1_M_certificate = true := by native_decide
+theorem d4_p1_M_check : DiskCovering.N22.Lower.Residual.MarkedPointCertificate.check d4_p1_M_certificate = true := by native_decide
 
 theorem d4_p1_M : CapacityLine .markedDouble 1 (217728231 / 1000000000) := by
   simpa [d4_p1_M_certificate] using
-    MarkedPointCertificate.check_sound d4_p1_M_certificate d4_p1_M_check
+    DiskCovering.N22.Lower.Residual.MarkedPointCertificate.check_sound d4_p1_M_certificate d4_p1_M_check
 
-def d4_p15_F_certificate : ScalarPointCertificate.Certificate :=
+def d4_p15_F_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (7504391592253 / 100000000000000)
     price := (3 / 2)
@@ -207,13 +187,13 @@ def d4_p15_F_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (1336568521191713 / 10000000000000000)
     sinValue := ⟨(2038324638864089 / 5000000000000000), (4076649277728181 / 10000000000000000)⟩ }
 
-theorem d4_p15_F_check : ScalarPointCertificate.check d4_p15_F_certificate = true := by native_decide
+theorem d4_p15_F_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d4_p15_F_certificate = true := by native_decide
 
 theorem d4_p15_F : CapacityLine .single (3 / 2) (246222733 / 1000000000) := by
   simpa [d4_p15_F_certificate] using
-    ScalarPointCertificate.check_sound d4_p15_F_certificate d4_p15_F_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d4_p15_F_certificate d4_p15_F_check
 
-def d4_p15_G_certificate : ScalarPointCertificate.Certificate :=
+def d4_p15_G_certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := true
     reference := (7323895221877 / 100000000000000)
     price := (3 / 2)
@@ -225,13 +205,13 @@ def d4_p15_G_certificate : ScalarPointCertificate.Certificate :=
     valueHi := (1995118996499439 / 10000000000000000)
     sinValue := ⟨(1466360012456031 / 2500000000000000), (5865440049824127 / 10000000000000000)⟩ }
 
-theorem d4_p15_G_check : ScalarPointCertificate.check d4_p15_G_certificate = true := by native_decide
+theorem d4_p15_G_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check d4_p15_G_certificate = true := by native_decide
 
 theorem d4_p15_G : CapacityLine .repeated (3 / 2) (154685167 / 500000000) := by
   simpa [d4_p15_G_certificate] using
-    ScalarPointCertificate.check_sound d4_p15_G_certificate d4_p15_G_check
+    DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check_sound d4_p15_G_certificate d4_p15_G_check
 
-def d4_p15_J_base : ScalarPointCertificate.Certificate :=
+def d4_p15_J_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (273082587691 / 12500000000000)
     price := 0
@@ -243,7 +223,7 @@ def d4_p15_J_base : ScalarPointCertificate.Certificate :=
     valueHi := (10552258286123 / 62500000000000)
     sinValue := ⟨(1264727012894013 / 2500000000000000), (1011781610315211 / 2000000000000000)⟩ }
 
-def d4_p15_J_certificate : MarkedPointCertificate.Certificate :=
+def d4_p15_J_certificate : DiskCovering.N22.Lower.Residual.MarkedPointCertificate.Certificate :=
   { double := false
     base := d4_p15_J_base
     price := (3 / 2)
@@ -252,10 +232,10 @@ def d4_p15_J_certificate : MarkedPointCertificate.Certificate :=
     cosValue := ⟨(4941777898559219 / 5000000000000000), (9883555797118441 / 10000000000000000)⟩
     acosRoot := ⟨(1521619139322229 / 10000000000000000), (760809569661161 / 5000000000000000)⟩ }
 
-theorem d4_p15_J_check : MarkedPointCertificate.check d4_p15_J_certificate = true := by native_decide
+theorem d4_p15_J_check : DiskCovering.N22.Lower.Residual.MarkedPointCertificate.check d4_p15_J_certificate = true := by native_decide
 
 theorem d4_p15_J : CapacityLine .markedSingle (3 / 2) (70749869 / 500000000) := by
   simpa [d4_p15_J_certificate] using
-    MarkedPointCertificate.check_sound d4_p15_J_certificate d4_p15_J_check
+    DiskCovering.N22.Lower.Residual.MarkedPointCertificate.check_sound d4_p15_J_certificate d4_p15_J_check
 
-end DiskCovering.N22.Residual.D2D4Lines
+end DiskCovering.N22.Lower.Residual.D2D4Lines

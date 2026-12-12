@@ -7,10 +7,11 @@ meta import DiskCovering.N26.Lower.Residual.StarPool
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
-open N26.Minimality N26.Minimality.EndpointPrices N26.Minimality.EarRows
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open VoronoiStarBudget VoronoiStarArea VoronoiFaceOrientation
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.N26.Lower.Minimality Minimality.EndpointPrices Minimality.EarRows
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
@@ -59,7 +60,7 @@ theorem boundary_edge_support {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : Bo
     (taxA:ℝ)-(taxT:ℝ)+(circlePrice:ℝ)*θ C i ≤
       W C i-(taxB:ℝ)*sqDist (c (C.owner i)) (c (C.owner (C.next i)))/workingUpper^2 := by
   let L : ℚ := taxA-taxT
-  have result := RawRows.edge_price C h hρ i (price:=circlePrice) (L:=L) (b:=(taxB:ℝ))
+  have result := Minimality.RawRows.edge_price C h hρ i (price:=circlePrice) (L:=L) (b:=(taxB:ℝ))
     (by norm_num [taxB]) (by norm_num [L,taxA,taxT,taxB])
     (by
       intro y z hy hz
@@ -86,4 +87,4 @@ theorem boundary_face_support {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : Bo
   linarith only [own,H]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

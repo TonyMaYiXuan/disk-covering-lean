@@ -10,8 +10,8 @@ The same `Formula.check` is run outside the kernel and occurs in `check_sound`.
 There is no second verifier implementation or success axiom. Inputs are fixed
 by the importing model and must already have proved rational enclosures.
 -/
-namespace DiskCovering.FiniteChecks
-open DiskCovering.Interval
+namespace DiskCovering.Exact.Certificate.FiniteChecks
+open DiskCovering.Exact.Interval
 
 def addHull (a b : Bounds) : Bounds := ⟨a.lo + b.lo, a.hi + b.hi⟩
 def negHull (a : Bounds) : Bounds := ⟨-a.hi, -a.lo⟩
@@ -21,15 +21,15 @@ def mulHull (a b : Bounds) : Bounds :=
 
 theorem addHull_sound {a b : Bounds} {x y : ℝ}
     (hx : Contains a x) (hy : Contains b y) : Contains (addHull a b) (x+y) :=
-  Interval.add ⟨le_rfl, le_rfl⟩ hx hy
+  DiskCovering.Exact.Interval.add ⟨le_rfl, le_rfl⟩ hx hy
 
 theorem negHull_sound {a : Bounds} {x : ℝ}
     (hx : Contains a x) : Contains (negHull a) (-x) :=
-  Interval.neg ⟨le_rfl, le_rfl⟩ hx
+  DiskCovering.Exact.Interval.neg ⟨le_rfl, le_rfl⟩ hx
 
 theorem mulHull_sound {a b : Bounds} {x y : ℝ}
     (hx : Contains a x) (hy : Contains b y) : Contains (mulHull a b) (x*y) := by
-  apply Interval.mul ?_ hx hy
+  apply DiskCovering.Exact.Interval.mul ?_ hx hy
   simp [CheckMul, mulHull]
 
 inductive Expr (n : ℕ) where
@@ -98,7 +98,7 @@ theorem enclosure_sound (e : Expr n) (bounds : Fin n → Bounds) (v : Fin n → 
     (hb : e.enclosure bounds = some b) : Contains b (e.eval v) := by
   induction e generalizing b with
   | input i => cases hb; exact hv i
-  | rational q => cases hb; exact Interval.constant q
+  | rational q => cases hb; exact DiskCovering.Exact.Interval.constant q
   | add a c ha hc =>
     cases h₁ : a.enclosure bounds with
     | none => simp [enclosure,h₁] at hb
@@ -133,7 +133,7 @@ theorem enclosure_sound (e : Expr n) (bounds : Fin n → Bounds) (v : Fin n → 
       by_cases hx : 0 < x.lo ∨ x.hi < 0
       · simp [enclosure,h₁,hx] at hb
         subst b
-        exact Interval.inv ⟨hx,le_rfl,le_rfl⟩ (ha h₁)
+        exact DiskCovering.Exact.Interval.inv ⟨hx,le_rfl,le_rfl⟩ (ha h₁)
       · simp [enclosure,h₁,hx] at hb
 end Expr
 
@@ -162,7 +162,7 @@ theorem Relation.accept_sound (r : Relation) {b : Bounds} {x : ℝ}
   | nonnegative =>
     have hq : 0 ≤ b.lo := by simpa [accept] using h
     exact (Rat.cast_nonneg.mpr hq).trans hb.1
-  | nonzero => exact Interval.ne_zero (by simpa [accept] using h) hb
+  | nonzero => exact DiskCovering.Exact.Interval.ne_zero (by simpa [accept] using h) hb
   | zero =>
     have hq : b.lo = 0 ∧ b.hi = 0 := by simpa [accept] using h
     have hh : 0 ≤ x ∧ x ≤ 0 := by simpa [Contains,hq.1,hq.2] using hb
@@ -189,4 +189,4 @@ theorem Formula.check_sound (f : Formula n) (bounds : Fin n → Bounds) (v : Fin
     exact f.relation.accept_sound (f.expression.enclosure_sound bounds v hv hb)
       (by simpa [check,hb] using h)
 
-end DiskCovering.FiniteChecks
+end DiskCovering.Exact.Certificate.FiniteChecks

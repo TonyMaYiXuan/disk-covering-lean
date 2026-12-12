@@ -1,21 +1,22 @@
 module
 
-public import DiskCovering.N27.Lower.B14.Area.Group00
-public import DiskCovering.N27.Lower.B14.Area.Group01
-public import DiskCovering.N27.Lower.B14.Area.Group02
+public import DiskCovering.N27.Lower.B14.Area.Part00
+public import DiskCovering.N27.Lower.B14.Area.Part01
 
 @[expose] public section
 
-namespace DiskCovering.N27.Area.B14
+namespace DiskCovering.N27.Lower.B14.Area
+open DiskCovering.N27.Lower.B14.Area.B14Part (Block Excluded join)
 
 def certified : Block := join [
-  DiskCovering.N27.Area.B14.Group00.certified,
-  DiskCovering.N27.Area.B14.Group01.certified,
-  DiskCovering.N27.Area.B14.Group02.certified
+  Block000.certified,
+  Block001.certified,
+  Block002.certified,
+  Block003.certified
 ]
 
 theorem excludes (key : Fin 1463) (strip : Bool) (word : List Nat)
-    (h : (key.val,strip,word) ∈ certified.val) : Excluded strip word :=
+    (h : (key.val, strip, word) ∈ certified.val) : Excluded strip word :=
   certified.property _ h
 
-end DiskCovering.N27.Area.B14
+end DiskCovering.N27.Lower.B14.Area

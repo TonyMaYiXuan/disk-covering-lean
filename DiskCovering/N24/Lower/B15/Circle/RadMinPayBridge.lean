@@ -1,6 +1,6 @@
 module
 
-import all Init.Data.Array.BinSearch
+import DiskCovering.N24.Lower.Exact.SortedArraySearch
 public import DiskCovering.N24.Lower.B15.Circle.RadialCheck
 public import DiskCovering.N24.Lower.NativeKernel
 meta import DiskCovering.N24.Lower.B15.Circle.RadialCheck
@@ -8,8 +8,8 @@ meta import DiskCovering.N24.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.RadMinPayBridge
-open DiskCovering.N24.NativeKernel
+namespace DiskCovering.N24.Lower.B15.Circle.RadMinPayBridge
+open DiskCovering.N24.Lower.NativeKernel
 open scoped BigOperators
 
 /-! ### Exact rational operation bridges -/
@@ -105,37 +105,37 @@ theorem rank5_eq (a b c d e : Nat) :
 
 /-! ### Exact `radMinPay` bridge via discrete convexity of `RadiusPrice.lo` -/
 
-def loTable : Array Rat := Array.ofFn (n := 512) fun k => RadiusPrice.lo k
-def hiTable : Array Rat := Array.ofFn (n := 512) fun k => RadiusPrice.hi k
+def loTable : Array Rat := Array.ofFn (n := 512) fun k => DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo k
+def hiTable : Array Rat := Array.ofFn (n := 512) fun k => DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi k
 
 private theorem getD_ofFn {α : Type*} {n : Nat} (f : Fin n → α) (k : Fin n) (d : α) :
     (Array.ofFn f).getD k.val d = f k := by
   rw [Array.getD_eq_getD_getElem?, Array.getElem?_ofFn]
   simp [k.isLt]
 
-private theorem loTable_getD (k : RadiusPrice.Bin) :
-    loTable.getD k.val 0 = RadiusPrice.lo k :=
-  getD_ofFn (n := 512) (fun k => RadiusPrice.lo k) k 0
+private theorem loTable_getD (k : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin) :
+    loTable.getD k.val 0 = DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo k :=
+  getD_ofFn (n := 512) (fun k => DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo k) k 0
 
-private theorem hiTable_getD (k : RadiusPrice.Bin) :
-    hiTable.getD k.val 0 = RadiusPrice.hi k :=
-  getD_ofFn (n := 512) (fun k => RadiusPrice.hi k) k 0
+private theorem hiTable_getD (k : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin) :
+    hiTable.getD k.val 0 = DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi k :=
+  getD_ofFn (n := 512) (fun k => DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi k) k 0
 
-theorem radCost_eq (q h : ℚ) (k : RadiusPrice.Bin) :
-    radCost loTable hiTable q h k.val = RadiusPrice.cost q h k := by
-  unfold radCost RadiusPrice.cost
+theorem radCost_eq (q h : ℚ) (k : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin) :
+    radCost loTable hiTable q h k.val = DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h k := by
+  unfold radCost DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost
   rw [ratLe_eq, loTable_getD, hiTable_getD]
   by_cases h0 : 0 ≤ h <;> simp [h0]
 
 private theorem lo_slope_mono_adj :
     ∀ k : Fin 510,
-      RadiusPrice.lo ⟨k.val + 1, by omega⟩ - RadiusPrice.lo ⟨k.val, by omega⟩ ≤
-        RadiusPrice.lo ⟨k.val + 2, by omega⟩ - RadiusPrice.lo ⟨k.val + 1, by omega⟩ := by
+      DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨k.val + 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨k.val, by omega⟩ ≤
+        DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨k.val + 2, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨k.val + 1, by omega⟩ := by
   native_decide
 
 private theorem lo_slope_mono {a b : Nat} (hab : a ≤ b) (hb : b + 1 < 512) :
-    RadiusPrice.lo ⟨a + 1, by omega⟩ - RadiusPrice.lo ⟨a, by omega⟩ ≤
-      RadiusPrice.lo ⟨b + 1, by omega⟩ - RadiusPrice.lo ⟨b, by omega⟩ := by
+    DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨a + 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨a, by omega⟩ ≤
+      DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨b + 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨b, by omega⟩ := by
   induction b with
   | zero =>
       have ha : a = 0 := by omega
@@ -147,8 +147,8 @@ private theorem lo_slope_mono {a b : Nat} (hab : a ≤ b) (hb : b + 1 < 512) :
 
 private theorem lo_convex_right {i j : Nat} (hij : i ≤ j) (hj : j < 512) :
     ((j - i : Nat) : ℚ) *
-      (RadiusPrice.lo ⟨min 511 (i + 1), by omega⟩ - RadiusPrice.lo ⟨i, by omega⟩) ≤
-        RadiusPrice.lo ⟨j, hj⟩ - RadiusPrice.lo ⟨i, by omega⟩ := by
+      (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨min 511 (i + 1), by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i, by omega⟩) ≤
+        DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨j, hj⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i, by omega⟩ := by
   induction j with
   | zero =>
       have hi : i = 0 := by omega
@@ -160,8 +160,8 @@ private theorem lo_convex_right {i j : Nat} (hij : i ≤ j) (hj : j < 512) :
         have hstep := ih hle (by omega)
         have hmin : min 511 (i + 1) = i + 1 := by omega
         have hslope :
-            RadiusPrice.lo ⟨i + 1, by omega⟩ - RadiusPrice.lo ⟨i, by omega⟩ ≤
-              RadiusPrice.lo ⟨j + 1, hj⟩ - RadiusPrice.lo ⟨j, by omega⟩ :=
+            DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i + 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i, by omega⟩ ≤
+              DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨j + 1, hj⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨j, by omega⟩ :=
           lo_slope_mono hle hj
         have hcast : (((j + 1 - i : Nat) : ℚ)) = ((j - i : Nat) : ℚ) + 1 := by
           have : j + 1 - i = (j - i) + 1 := by omega
@@ -172,8 +172,8 @@ private theorem lo_convex_right {i j : Nat} (hij : i ≤ j) (hj : j < 512) :
 
 private theorem lo_convex_left {i j : Nat} (hji : j ≤ i) (hi : i < 512) :
     ((i - j : Nat) : ℚ) *
-      (RadiusPrice.lo ⟨i - 1, by omega⟩ - RadiusPrice.lo ⟨i, hi⟩) ≤
-        RadiusPrice.lo ⟨j, by omega⟩ - RadiusPrice.lo ⟨i, hi⟩ := by
+      (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i - 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i, hi⟩) ≤
+        DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨j, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i, hi⟩ := by
   induction hd : i - j generalizing j with
   | zero =>
       have heq : j = i := by omega
@@ -182,23 +182,23 @@ private theorem lo_convex_left {i j : Nat} (hji : j ≤ i) (hi : i < 512) :
       have hjlt : j < i := by omega
       have hstep := ih (j := j + 1) (by omega) (by omega)
       have hslope :
-          RadiusPrice.lo ⟨j + 1, by omega⟩ - RadiusPrice.lo ⟨j, by omega⟩ ≤
-            RadiusPrice.lo ⟨i, hi⟩ - RadiusPrice.lo ⟨i - 1, by omega⟩ := by
+          DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨j + 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨j, by omega⟩ ≤
+            DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i, hi⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo ⟨i - 1, by omega⟩ := by
         have h := lo_slope_mono (a := j) (b := i - 1) (by omega) (by omega)
-        have hiEq : (⟨i - 1 + 1, by omega⟩ : RadiusPrice.Bin) = ⟨i, hi⟩ := by
+        have hiEq : (⟨i - 1 + 1, by omega⟩ : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin) = ⟨i, hi⟩ := by
           apply Fin.ext; dsimp; omega
         rwa [hiEq] at h
       have hcast : ((d + 1 : Nat) : ℚ) = (d : ℚ) + 1 := by push_cast; ring
       rw [hcast]
       linarith
 
-private theorem hi_linear (i j : RadiusPrice.Bin) :
+private theorem hi_linear (i j : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin) :
     (if i ≤ j then ((j.val - i.val : Nat) : ℚ) *
-        (RadiusPrice.hi ⟨min 511 (i.val + 1), by omega⟩ - RadiusPrice.hi i)
+        (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi ⟨min 511 (i.val + 1), by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi i)
       else ((i.val - j.val : Nat) : ℚ) *
-        (RadiusPrice.hi ⟨i.val - 1, by omega⟩ - RadiusPrice.hi i)) =
-      RadiusPrice.hi j - RadiusPrice.hi i := by
-  unfold RadiusPrice.hi
+        (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi ⟨i.val - 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi i)) =
+      DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi j - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi i := by
+  unfold DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi
   split
   · next hle =>
       by_cases heq : i.val = j.val
@@ -235,16 +235,16 @@ private theorem radBestBin_lt (q h : ℚ) :
       · exact ih a ((a + b) / 2) ha (by omega)
       · exact ih (min 511 ((a + b) / 2 + 1)) b (by omega) hb
 
-private theorem radLocalMin_global {q h : ℚ} {i : RadiusPrice.Bin}
-    (hloc : radLocalMin loTable hiTable q h i.val = true) (j : RadiusPrice.Bin) :
-    RadiusPrice.cost q h i ≤ RadiusPrice.cost q h j := by
+private theorem radLocalMin_global {q h : ℚ} {i : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin}
+    (hloc : radLocalMin loTable hiTable q h i.val = true) (j : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin) :
+    DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h i ≤ DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h j := by
   unfold radLocalMin at hloc
   dsimp only at hloc
   simp only [Bool.and_eq_true, ratLe_eq, decide_eq_true_eq] at hloc
-  have hR : RadiusPrice.cost q h i ≤ RadiusPrice.cost q h ⟨min 511 (i.val + 1), by omega⟩ := by
+  have hR : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h i ≤ DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h ⟨min 511 (i.val + 1), by omega⟩ := by
     have := hloc.1
     rwa [radCost_eq q h i, radCost_eq q h ⟨min 511 (i.val + 1), by omega⟩] at this
-  have hL : RadiusPrice.cost q h i ≤ RadiusPrice.cost q h ⟨i.val - 1, by omega⟩ := by
+  have hL : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h i ≤ DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h ⟨i.val - 1, by omega⟩ := by
     have := hloc.2
     rwa [radCost_eq q h i, radCost_eq q h ⟨i.val - 1, by omega⟩] at this
   have hlin := hi_linear i j
@@ -252,34 +252,34 @@ private theorem radLocalMin_global {q h : ℚ} {i : RadiusPrice.Bin}
   · simp only [hij, ↓reduceIte] at hlin
     have hstep : 0 ≤ ((j.val - i.val : Nat) : ℚ) := Nat.cast_nonneg _
     have hnear : 0 ≤ ((j.val - i.val : Nat) : ℚ) *
-        (RadiusPrice.cost q h ⟨min 511 (i.val + 1), by omega⟩ - RadiusPrice.cost q h i) :=
+        (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h ⟨min 511 (i.val + 1), by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h i) :=
       mul_nonneg hstep (sub_nonneg.mpr hR)
     have hlo := lo_convex_right (Fin.le_iff_val_le_val.mp hij) j.isLt
     by_cases h0 : 0 ≤ h
-    · simp only [RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
+    · simp only [DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
       have hw := mul_nonneg (show (0 : ℚ) ≤ 2 * h by linarith) (sub_nonneg.mpr hlo)
       linarith [congrArg (q * ·) hlin]
-    · simp only [RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
+    · simp only [DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
       linarith [congrArg (q * ·) hlin]
   · simp only [hij, ↓reduceIte] at hlin
     have hji : j.val ≤ i.val := Nat.le_of_lt (Nat.lt_of_not_ge (fun h => hij (Fin.le_iff_val_le_val.mpr h)))
     have hstep : 0 ≤ ((i.val - j.val : Nat) : ℚ) := Nat.cast_nonneg _
     have hnear : 0 ≤ ((i.val - j.val : Nat) : ℚ) *
-        (RadiusPrice.cost q h ⟨i.val - 1, by omega⟩ - RadiusPrice.cost q h i) :=
+        (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h ⟨i.val - 1, by omega⟩ - DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h i) :=
       mul_nonneg hstep (sub_nonneg.mpr hL)
     have hlo := lo_convex_left hji i.isLt
     by_cases h0 : 0 ≤ h
-    · simp only [RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
+    · simp only [DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
       have hw := mul_nonneg (show (0 : ℚ) ≤ 2 * h by linarith) (sub_nonneg.mpr hlo)
       linarith [congrArg (q * ·) hlin]
-    · simp only [RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
+    · simp only [DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost, h0, ↓reduceIte] at hnear ⊢
       linarith [congrArg (q * ·) hlin]
 
 private theorem radFoldMinAux_le (q h : ℚ) :
     ∀ r ≤ 512, ∀ acc : ℚ,
       radFoldMinAux loTable hiTable q h r acc ≤ acc ∧
-      ∀ k : RadiusPrice.Bin, k.val < r →
-        radFoldMinAux loTable hiTable q h r acc ≤ RadiusPrice.cost q h k := by
+      ∀ k : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin, k.val < r →
+        radFoldMinAux loTable hiTable q h r acc ≤ DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h k := by
   intro r hr
   induction r with
   | zero =>
@@ -301,7 +301,7 @@ private theorem radFoldMinAux_le (q h : ℚ) :
       · exact hprev k (by omega)
 
 private theorem le_radFoldMinAux (q h : ℚ) (x : ℚ)
-    (hx : ∀ k : RadiusPrice.Bin, x ≤ RadiusPrice.cost q h k) :
+    (hx : ∀ k : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin, x ≤ DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h k) :
     ∀ r ≤ 512, ∀ acc : ℚ, x ≤ acc → x ≤ radFoldMinAux loTable hiTable q h r acc := by
   intro r hr
   induction r with
@@ -316,8 +316,8 @@ private theorem le_radFoldMinAux (q h : ℚ) (x : ℚ)
       rw [radCost_eq q h ⟨r, by omega⟩]
       exact hx ⟨r, by omega⟩
 
-private theorem radMinPay_le_cost (q h : ℚ) (j : RadiusPrice.Bin) :
-    radMinPay loTable hiTable q h ≤ RadiusPrice.cost q h j := by
+private theorem radMinPay_le_cost (q h : ℚ) (j : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin) :
+    radMinPay loTable hiTable q h ≤ DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h j := by
   unfold radMinPay
   dsimp only
   have hi0 : radBestBin loTable hiTable q h 9 0 511 < 512 :=
@@ -339,13 +339,13 @@ private theorem le_foldr_min {α : Type*} (f : α → ℚ) (x c : ℚ) (l : List
       exact le_min (hl a (List.mem_cons_self ..)) (ih fun b hb => hl b (List.mem_cons_of_mem a hb))
 
 theorem radMinPay_eq (q h : ℚ) :
-    radMinPay loTable hiTable q h = RadiusPrice.minPay q h := by
+    radMinPay loTable hiTable q h = DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay q h := by
   apply le_antisymm
-  · unfold RadiusPrice.minPay
+  · unfold DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay
     dsimp only
     split
     · exact radMinPay_le_cost q h _
-    · exact le_foldr_min (RadiusPrice.cost q h) _ _ (List.finRange 512)
+    · exact le_foldr_min (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h) _ _ (List.finRange 512)
         (radMinPay_le_cost q h 0) (fun k _ => radMinPay_le_cost q h k)
   · unfold radMinPay
     dsimp only
@@ -355,14 +355,14 @@ theorem radMinPay_eq (q h : ℚ) :
     split
     · have hrc := radCost_eq q h ⟨i, hi0⟩
       rw [hrc]
-      exact RadiusPrice.minPay_le q h ⟨i, hi0⟩
-    · apply le_radFoldMinAux q h (RadiusPrice.minPay q h) (RadiusPrice.minPay_le q h) 512 (le_refl _)
+      exact DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay_le q h ⟨i, hi0⟩
+    · apply le_radFoldMinAux q h (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay q h) (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay_le q h) 512 (le_refl _)
       have hrc := radCost_eq q h 0
-      change RadiusPrice.minPay q h ≤ radCost loTable hiTable q h (0 : RadiusPrice.Bin).val
+      change DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay q h ≤ radCost loTable hiTable q h (0 : DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin).val
       rw [hrc]
-      exact RadiusPrice.minPay_le q h 0
+      exact DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay_le q h 0
 
-/-! ### Generic strictly-sorted `Array.binSearch` equivalence -/
+/-! ### Generic strictly-sorted `DiskCovering.N24.Lower.Exact.SortedArraySearch.search` equivalence -/
 
 theorem strict_sorted_of_adj (arr : Array Int) (div : Nat)
     (hadj : (List.range (arr.size - 1)).all (fun i =>
@@ -389,11 +389,11 @@ private theorem array_binSearchAux_eq_some_of_mem {α : Type} (keyOf : α → Na
     (idx : Nat) (hidx : idx < as.size) (hKey : keyOf as[idx] = keyOf target)
     (lo : Fin (as.size + 1)) (hi : Fin as.size) (hle : lo.val ≤ hi.val)
     (hLo : lo.val ≤ idx) (hHi : idx ≤ hi.val) :
-    Array.binSearchAux (fun x y => decide (keyOf x < keyOf y)) id as target lo hi hle =
+    DiskCovering.N24.Lower.Exact.SortedArraySearch.searchRange (fun x y => decide (keyOf x < keyOf y)) as target lo hi hle =
       some as[idx] := by
   induction hd : hi.val - lo.val using Nat.strong_induction_on generalizing lo hi with
   | _ d ih =>
-      rw [Array.binSearchAux.eq_1]
+      rw [DiskCovering.N24.Lower.Exact.SortedArraySearch.searchRange.eq_1]
       split
       · next hltD =>
           have hlt : keyOf as[(lo.val + hi.val) / 2] < keyOf target := of_decide_eq_true hltD
@@ -438,7 +438,6 @@ private theorem array_binSearchAux_eq_some_of_mem {α : Type} (keyOf : α → Na
                 · exact False.elim (Nat.ne_of_lt (hStrict _ idx hlt' hidx) hEqKey)
                 · exact heq
                 · exact False.elim (Nat.ne_of_gt (hStrict idx _ hgt' hm_lt) hEqKey)
-              dsimp only [id_eq]
               congr 1
               simp only [hEqIdx]
 
@@ -446,10 +445,10 @@ private theorem array_binSearchAux_eq_none_of_not_mem {α : Type} (keyOf : α �
     (as : Array α) (target : α)
     (lo : Fin (as.size + 1)) (hi : Fin as.size) (hle : lo.val ≤ hi.val)
     (hNo : ∀ idx, (hidx : idx < as.size) → lo.val ≤ idx → idx ≤ hi.val → keyOf as[idx] ≠ keyOf target) :
-    Array.binSearchAux (fun x y => decide (keyOf x < keyOf y)) id as target lo hi hle = none := by
+    DiskCovering.N24.Lower.Exact.SortedArraySearch.searchRange (fun x y => decide (keyOf x < keyOf y)) as target lo hi hle = none := by
   induction hd : hi.val - lo.val using Nat.strong_induction_on generalizing lo hi with
   | _ d ih =>
-      rw [Array.binSearchAux.eq_1]
+      rw [DiskCovering.N24.Lower.Exact.SortedArraySearch.searchRange.eq_1]
       split
       · next _ =>
           split
@@ -479,12 +478,11 @@ private theorem array_binSearch_eq_some_of_mem (arr : Array Int) (div key : Nat)
     (hStrict : ∀ i j, (hij : i < j) → (hj : j < arr.size) →
       (arr[i]'(by omega)).toNat / div < arr[j].toNat / div)
     (idx : Nat) (hidx : idx < arr.size) (hKey : arr[idx].toNat / div = key) :
-    arr.binSearch (Int.ofNat (key * div)) (fun a b => decide (a.toNat / div < b.toNat / div)) =
+    DiskCovering.N24.Lower.Exact.SortedArraySearch.search arr (Int.ofNat (key * div)) (fun a b => decide (a.toNat / div < b.toNat / div)) =
       some arr[idx] := by
-  unfold Array.binSearch
+  unfold DiskCovering.N24.Lower.Exact.SortedArraySearch.search
   have hpos : 0 < arr.size := by omega
-  have hhi : arr.size - 1 < arr.size := by omega
-  simp only [hpos, hhi, ↓reduceDIte, ↓reduceIte, Nat.zero_le]
+  simp only [hpos, ↓reduceDIte]
   have hkeyEq : arr[idx].toNat / div = (Int.ofNat (key * div)).toNat / div := by
     rw [hKey]
     change key = (key * div) / div
@@ -495,12 +493,11 @@ private theorem array_binSearch_eq_some_of_mem (arr : Array Int) (div key : Nat)
 
 private theorem array_binSearch_eq_none_of_not_mem (arr : Array Int) (div key : Nat) (hdiv : 0 < div)
     (hNo : ∀ idx, (hidx : idx < arr.size) → arr[idx].toNat / div ≠ key) :
-    arr.binSearch (Int.ofNat (key * div)) (fun a b => decide (a.toNat / div < b.toNat / div)) =
+    DiskCovering.N24.Lower.Exact.SortedArraySearch.search arr (Int.ofNat (key * div)) (fun a b => decide (a.toNat / div < b.toNat / div)) =
       none := by
-  unfold Array.binSearch
+  unfold DiskCovering.N24.Lower.Exact.SortedArraySearch.search
   by_cases hpos : 0 < arr.size
-  · have hhi : arr.size - 1 < arr.size := by omega
-    simp only [hpos, hhi, ↓reduceDIte, ↓reduceIte, Nat.zero_le]
+  · simp only [hpos, ↓reduceDIte]
     apply array_binSearchAux_eq_none_of_not_mem (fun x : Int => x.toNat / div)
     intro idx hidx _ _
     have hkeyEq : (Int.ofNat (key * div)).toNat / div = key := by
@@ -607,7 +604,7 @@ theorem sixEnvBinSearch_eq_binSearch (arr : Array Int) (key : Nat)
       (arr[i]'(by omega)).toNat / 200000 < arr[j].toNat / 200000)
     (hSize : arr.size < 2 ^ 30) :
     sixEnvBinSearch arr key =
-      arr.binSearch (Int.ofNat (key * 200000))
+      DiskCovering.N24.Lower.Exact.SortedArraySearch.search arr (Int.ofNat (key * 200000))
         (fun a b => decide (a.toNat / 200000 < b.toNat / 200000)) := by
   unfold sixEnvBinSearch
   by_cases h0 : arr.size = 0
@@ -725,7 +722,7 @@ theorem splitSeedBinSearch_eq_binSearch (arr : Array Int) (key : Nat)
       (arr[i]'(by omega)).toNat / splitDigits < arr[j].toNat / splitDigits)
     (hSize : arr.size < 2 ^ 20) :
     splitSeedBinSearch arr key =
-      arr.binSearch (Int.ofNat (key * splitDigits))
+      DiskCovering.N24.Lower.Exact.SortedArraySearch.search arr (Int.ofNat (key * splitDigits))
         (fun a b => decide (a.toNat / splitDigits < b.toNat / splitDigits)) := by
   have hdivPos : 0 < splitDigits := by unfold splitDigits; positivity
   unfold splitSeedBinSearch
@@ -747,4 +744,4 @@ theorem splitSeedBinSearch_eq_binSearch (arr : Array Int) (key : Nat)
       rw [hspec.2 (fun idx hidx _ _ => hNo idx hidx),
         array_binSearch_eq_none_of_not_mem arr splitDigits key hdivPos hNo]
 
-end DiskCovering.N24.B15.Circle.RadMinPayBridge
+end DiskCovering.N24.Lower.B15.Circle.RadMinPayBridge

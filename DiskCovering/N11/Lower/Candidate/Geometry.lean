@@ -6,7 +6,11 @@ public import DiskCovering.Energy.Harmonic.HarmonicFlow
 
 @[expose] public section
 
-namespace DiskCovering.N11.Candidate
+namespace DiskCovering.N11.Lower.Candidate
+open Root (radius_positive sourceEdges)
+open Energy.Harmonic (harmonic_variance_lower_bound targetVarianceGap weightedRodLength)
+open Geometry.Basic (length length_nonneg vsub)
+open Energy.Graph (divergence weightedForce)
 open scoped BigOperators
 noncomputable section
 
@@ -150,4 +154,4 @@ theorem candidate_lower_of_exact_facts
   candidate_lower_of_harmonic_certificate h
 
 end
-end DiskCovering.N11.Candidate
+end DiskCovering.N11.Lower.Candidate

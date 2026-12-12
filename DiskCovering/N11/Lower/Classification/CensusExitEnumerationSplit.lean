@@ -10,9 +10,9 @@ meta import DiskCovering.N11.Lower.Classification.CensusExitFrontierAcceptFast92
 /-! Exact first-level decomposition of the unchanged 92-family search.
 Each completed child can be checked and cached independently. The join is a
 kernel theorem; evaluating the join never replays any child's search tree. -/
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
-open DiskCovering.N11.Frontier11
+open DiskCovering.N11.Lower.Classification.Frontier11 Frontier.Frontier11
 
 set_option maxRecDepth 100000
 
@@ -43,4 +43,4 @@ theorem enumeration92Fast_of_branches
   simpa only [enumeration92BranchCheck, searchFuelSparse_eq, searchFuelBytes_eq,
     advanceFast_eq] using h f (List.mem_range.mp hf)
 
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

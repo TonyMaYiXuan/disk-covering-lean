@@ -8,10 +8,10 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticScalarFastBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding
 
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
 
 /-! A one-pass integer evaluator for the 4,368 by 54 scalar bounds.  The
     mode and index records are read from the materialized input array; no
@@ -53,4 +53,4 @@ def allScalarBoundsCheckFast : Bool :=
     termination_by 4368-b
   loopB 0
 
-end DiskCovering.N16.Candidate.QuinticScalarFastBinding
+end DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding

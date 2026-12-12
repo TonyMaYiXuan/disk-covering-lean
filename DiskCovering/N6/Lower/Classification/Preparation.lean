@@ -11,13 +11,16 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 per boundary owner. The critical radius here is above one half, so this uses
 the parameterized arc theorem instead of the smaller-radius wheel regime. -/
 
-namespace DiskCovering.N6
+namespace DiskCovering.N6.Lower.Classification
+open Root (boxRadius exactRoot_mem rCenter radius radius_lt_one)
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
-open RootCircuit
+open Geometry.Radial.RadialNormalization
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open Root.RootCircuit Root.Derivatives.RootCircuit Root.Ranges.RootCircuit
 noncomputable section
 
 theorem radius_lt_fourteen_twentyfifths : radius < (14 / 25 : ℝ) := by
@@ -60,4 +63,4 @@ theorem strict_cover_has_single_boundary_arcs
 
 
 end
-end DiskCovering.N6
+end DiskCovering.N6.Lower.Classification

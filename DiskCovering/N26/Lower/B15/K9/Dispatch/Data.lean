@@ -5,7 +5,7 @@ meta import DiskCovering.N26.Lower.B15.K9.Dispatch.Model
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15NineDispatch
+namespace DiskCovering.N26.Lower.B15.K9.Dispatch.Residual.B15NineDispatch
 
 def remaining : List Fan := [[[],[1,1],[1],[1,1],[1],[1,1,1],[1,1],[1,1],[2]],
  [[],[1,1],[1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1]],
@@ -195,4 +195,4 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem domain_checked : modeWords.all (fun w => (sheets.map Sheet.word).contains w)=true := by native_decide
 
-end DiskCovering.N26.Residual.B15NineDispatch
+end DiskCovering.N26.Lower.B15.K9.Dispatch.Residual.B15NineDispatch

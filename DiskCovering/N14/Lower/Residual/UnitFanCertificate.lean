@@ -5,9 +5,11 @@ public import DiskCovering.Geometry.Circle.RationalArcSupport
 
 @[expose] public section
 
-namespace DiskCovering.N14.Residual.UnitFan
+namespace DiskCovering.N14.Lower.Residual.UnitFan
+open Energy.Graph (divergence force_work_upper scalarDivergence)
+open Geometry.Basic (dot length length_le_of_sq_le vsub)
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 /-- The fixed interface has ten anchors, thirteen participating centers,
 and five common face witnesses. It does not contain an inner diagonal. -/
@@ -15,7 +17,7 @@ structure Certificate where
   edges : Fin 35 → Fin 28 × Fin 28
   force : Fin 35 → ℚ × ℚ
   normUpper : Fin 35 → ℚ
-  support : Fin 9 → RationalArcSupport.Certificate
+  support : Fin 9 → Geometry.Circle.RationalArcSupport.Certificate
   weight : Fin 9 → ℚ
 
 def anchorIndex (i : Fin 9) : Fin 28 := ⟨i.val+1, by omega⟩
@@ -45,7 +47,7 @@ def numericalCheck (c : Certificate) : Bool := decide (
   upper * (∑ e, c.normUpper e) < ∑ v, lower c v)
 
 def check (c : Certificate) : Bool :=
-  numericalCheck c && decide (∀ i, RationalArcSupport.check (c.support i) = true)
+  numericalCheck c && decide (∀ i, Geometry.Circle.RationalArcSupport.check (c.support i) = true)
 
 noncomputable def forceReal (c : Certificate) (e : Fin 35) : Point :=
   ((c.force e).1, (c.force e).2)
@@ -97,7 +99,7 @@ theorem sound (c : Certificate) (hc : check c = true)
         have hbal := hbalance i
         rw [hv] at hbal
         rw [hbal]
-        have hsup := RationalArcSupport.sound (c.support i) (harcs i)
+        have hsup := Geometry.Circle.RationalArcSupport.sound (c.support i) (harcs i)
           (theta i) (hangles i)
         have hlam : (0 : ℝ) ≤ (c.weight i : ℝ) := by exact_mod_cast hweight i
         have hm := mul_le_mul_of_nonneg_left hsup hlam
@@ -106,7 +108,7 @@ theorem sound (c : Certificate) (hc : check c = true)
           exact hanchors i
         simp only [lower, hb, ite_false, ha, dite_eq_left]
         rw [hpoint]
-        simpa [i, dot, RationalArcSupport.normal, Rat.cast_mul, mul_add,
+        simpa [i, dot, Geometry.Circle.RationalArcSupport.normal, Rat.cast_mul, mul_add,
           mul_assoc] using hm
       · rw [hfree v (by omega)]
         simp [lower, hb, ha, dot]
@@ -129,4 +131,4 @@ theorem sound (c : Certificate) (hc : check c = true)
       ∑ v, (lower c v : ℝ) := by exact_mod_cast hgap
   exact (not_lt_of_ge hsumUpper) hgapR
 
-end DiskCovering.N14.Residual.UnitFan
+end DiskCovering.N14.Lower.Residual.UnitFan

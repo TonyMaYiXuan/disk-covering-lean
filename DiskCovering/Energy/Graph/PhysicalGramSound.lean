@@ -6,9 +6,10 @@ public import DiskCovering.Energy.Analytic.CircleAnchorArea
 
 @[expose] public section
 
-namespace DiskCovering.Physical
+namespace DiskCovering.Energy.Graph.Physical
+open Geometry.Basic (cross sqNorm)
 
-open IntegerGram
+open DiskCovering.Energy.Graph.IntegerGram
 
 noncomputable section
 
@@ -94,4 +95,4 @@ theorem budget {n : Nat} (s : System n) (scaleSq : Int) (cols : List (Vector (n+
   linarith
 
 end
-end DiskCovering.Physical
+end DiskCovering.Energy.Graph.Physical

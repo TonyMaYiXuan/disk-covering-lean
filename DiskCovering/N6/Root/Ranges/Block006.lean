@@ -7,9 +7,10 @@ public import DiskCovering.N6.Root.Ranges.Block005
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N6.RootCircuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+namespace DiskCovering.N6.Root.Ranges.RootCircuit
+open DiskCovering.N6.Root.RootCircuit
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_ranges n range b (p : Point3) (hp : InRootBox p) at p inputs [
 ] nodes [
@@ -30,4 +31,4 @@ arithmetic_dag_ranges n range b (p : Point3) (hp : InRootBox p) at p inputs [
   1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376, 1377, 1378
 ]
 
-end DiskCovering.N6.RootCircuit
+end DiskCovering.N6.Root.Ranges.RootCircuit

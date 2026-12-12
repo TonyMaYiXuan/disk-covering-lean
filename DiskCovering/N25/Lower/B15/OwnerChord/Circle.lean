@@ -5,9 +5,10 @@ public import DiskCovering.N25.Lower.Classification.BoundaryArcBounds
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.OwnerChord
+namespace DiskCovering.N25.Lower.B15.OwnerChord
+open DiskCovering.Geometry.Basic (cross dot sqNorm)
 
-open UnitDiskVoronoi Classification
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N25.Lower.Classification
 open scoped BigOperators
 noncomputable section
 
@@ -38,7 +39,7 @@ theorem step_energy (x : Point) (h : sqNorm x=1) (d : ℝ) :
 
 theorem winding_floor (z : I → Point) (g : I → ℝ) (unit : ∀ i, sqNorm (z i)=1)
     (move : ∀ i, z (i+1)=rotatePoint (g i) (z i))
-    (gap : ∀ i, 0≤g i ∧ g i≤(Candidate.gapCap:ℝ)) (total : ∑ i,g i=1) :
+    (gap : ∀ i, 0≤g i ∧ g i≤(DiskCovering.N25.Lower.Candidate.gapCap:ℝ)) (total : ∑ i,g i=1) :
     355/100 < ∑ i : I, (cross (z i) (z (i+1))/2 + sqDist (z i) (z (i+1))/5) := by
   let a := fun i => 2*Real.pi*g i
   have ht : ∑ i,a i=2*Real.pi := by simp only [a,←Finset.mul_sum,total,mul_one]
@@ -46,10 +47,10 @@ theorem winding_floor (z : I → Point) (g : I → ℝ) (unit : ∀ i, sqNorm (z
     have h := mul_le_mul_of_nonneg_left (gap i).2 (show 0≤2*Real.pi by positivity)
     dsimp only [a]; constructor
     · exact mul_nonneg (by positivity) (gap i).1
-    · norm_num [Candidate.gapCap] at h
+    · norm_num [DiskCovering.N25.Lower.Candidate.gapCap] at h
       linarith [Real.pi_lt_d20]
   have sum := Finset.sum_le_sum (s:=(Finset.univ : Finset I))
-    (fun i _ => B14Budget.arc_energy_lower (bounds i).1 (bounds i).2)
+    (fun i _ => Classification.B14Budget.arc_energy_lower (bounds i).1 (bounds i).2)
   have variance := Finset.sum_nonneg (s:=(Finset.univ : Finset I))
     (fun i _ => sq_nonneg (a i-2*Real.pi/15))
   have ident (i : I) : (a i-2*Real.pi/15)^2=(a i)^2-(4*Real.pi/15)*a i+(2*Real.pi/15)^2 := by ring
@@ -69,8 +70,8 @@ private def fourIndices : Finset I := {0,1,2,3}
 
 theorem four_phase (z : I → Point) (g : I → ℝ) (unit : ∀ i,sqNorm (z i)=1)
     (move : ∀ i,z (i+1)=rotatePoint (g i) (z i))
-    (gap : ∀ i, 0≤g i ∧ g i≤(Candidate.gapCap:ℝ)) (total : ∑ i,g i=1)
-    (hc : RationalArcSupport.check arc=true) (i : I) :
+    (gap : ∀ i, 0≤g i ∧ g i≤(DiskCovering.N25.Lower.Candidate.gapCap:ℝ)) (total : ∑ i,g i=1)
+    (hc : DiskCovering.Geometry.Circle.RationalArcSupport.check arc=true) (i : I) :
     (arc.offset:ℝ) ≤ (arc.normalX:ℝ)*dot (z i) (z (i+4)) + (arc.normalY:ℝ)*cross (z i) (z (i+4)) := by
   let p := fun j : I => g (i+j)
   let d := ∑ j ∈ fourIndices,p j
@@ -79,9 +80,9 @@ theorem four_phase (z : I → Point) (g : I → ℝ) (unit : ∀ i,sqNorm (z i)=
   have shift : Function.Injective (fun j : I => i+j) := fun _ _ h => add_left_cancel h
   have sum : ∑ j,p j=1 :=
     (Equiv.sum_comp (Equiv.ofBijective (fun j : I => i+j) ⟨shift,Finite.surjective_of_injective shift⟩) g).trans total
-  have bound (s : Finset I) : ∑ j ∈ s,p j ≤ (s.card:ℝ)*(Candidate.gapCap:ℝ) := by
+  have bound (s : Finset I) : ∑ j ∈ s,p j ≤ (s.card:ℝ)*(DiskCovering.N25.Lower.Candidate.gapCap:ℝ) := by
     calc
-      _ ≤ ∑ _j ∈ s,(Candidate.gapCap:ℝ) := Finset.sum_le_sum (fun _ _ => (gap _).2)
+      _ ≤ ∑ _j ∈ s,(DiskCovering.N25.Lower.Candidate.gapCap:ℝ) := Finset.sum_le_sum (fun _ _ => (gap _).2)
       _ = _ := by simp
   have part : (∑ j ∈ Finset.univ \ fourIndices,p j) = (∑ j,p j)-(∑ j ∈ fourIndices,p j) :=
     Finset.sum_sdiff_eq_sub (Finset.subset_univ fourIndices)
@@ -92,7 +93,7 @@ theorem four_phase (z : I → Point) (g : I → ℝ) (unit : ∀ i,sqNorm (z i)=
   rw [sum] at part
   have hPhysical : |d-(arc.midpoint:ℝ)|≤(arc.halfwidth:ℝ) := by
     change |(∑ j ∈ fourIndices,p j)-(arc.midpoint:ℝ)|≤(arc.halfwidth:ℝ)
-    norm_num [arc,Candidate.gapCap] at low high ⊢
+    norm_num [arc,DiskCovering.N25.Lower.Candidate.gapCap] at low high ⊢
     exact abs_le.mpr ⟨by linarith,by linarith⟩
   have val : d=g i+g (i+1)+g (i+2)+g (i+3) := by
     dsimp only [d, p, fourIndices]
@@ -127,7 +128,7 @@ theorem four_phase (z : I → Point) (g : I → ℝ) (unit : ∀ i,sqNorm (z i)=
       _ = Real.sin (2*Real.pi*d)*sqNorm (z i) := by dsimp [cross,rotatePoint,sqNorm]; ring
       _ = _ := by rw [unit,mul_one]
   rw [dots,turns]
-  exact RationalArcSupport.sound arc hc d hPhysical
+  exact DiskCovering.Geometry.Circle.RationalArcSupport.sound arc hc d hPhysical
 
 end
-end DiskCovering.N25.B15.OwnerChord
+end DiskCovering.N25.Lower.B15.OwnerChord

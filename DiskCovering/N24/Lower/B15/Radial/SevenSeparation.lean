@@ -6,9 +6,13 @@ meta import DiskCovering.N24.Lower.B15.Radial.OriginalPatch
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial
-open CentralBarrier TwoLayerBoundaryCount UnitDiskVoronoi CentralRootBlock CentralPatchBoundary PolarChordDistance SignedAngle
-open SupportCapacityGeometry
+namespace DiskCovering.N24.Lower.B15.Radial
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length length_nonneg length_sq vsmul)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
+open Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralPatchBoundary Geometry.Wheel.PolarChordDistance Geometry.Basic.SignedAngle
+open Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,7 +24,7 @@ using its real principal signed edge angles. -/
 theorem lift_shell (S : Fin 7 → Point) (hp : ∀ i,0<length (S i))
     (g : Fin 7 → ℝ) (hg : ∀ i,g i=value (S i) (S (finRotate 7 i))) :
     ∃ a, ∀ i,S i=polarPoint (length (S i)) (phases a g i) := by
-  obtain ⟨φ,_,hφ⟩ := DiskRadialShadow.polar_turn (hp 0)
+  obtain ⟨φ,_,hφ⟩ := Geometry.Radial.DiskRadialShadow.polar_turn (hp 0)
   let a := 2*Real.pi*φ
   have h0 : S 0=polarPoint (length (S 0)) (phases a g 0) := by
     simpa only [a,phases,polarPoint,boundaryPoint,vsmul,Matrix.cons_val_zero] using hφ
@@ -106,8 +110,8 @@ theorem seven_chordless {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     rw [← Finset.sum_div,div_eq_iff (by positivity : 2*Real.pi≠0)] at heq
     simpa using heq
   have ss : (67/100:ℝ) ≤ Real.sin (92/125) := by
-    have h : RationalTrig.checkSinRadian (92/125) (67/100) 1=true := by native_decide
-    simpa only [Rat.cast_div, Rat.cast_ofNat] using (RationalTrig.sinRadianBounds_sound _ _ _ h).1
+    have h : Exact.Interval.RationalTrig.checkSinRadian (92/125) (67/100) 1=true := by native_decide
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using (Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ h).1
   have ordered (i j : Fin 7) (hij : i<j) (hn : j≠finRotate 7 i) (hn' : i≠finRotate 7 j)
       (had : VoronoiAdjacent D.center (P.vertex (e i)) (P.vertex (e j))) : False := by
     obtain ⟨_,w,hi,hj⟩ := had
@@ -145,4 +149,4 @@ theorem seven_chordless {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   · exact ordered y x gt hn2 hn1 (by simpa only [hx,hy] using had.symm)
 
 end
-end DiskCovering.N24.B15.Radial
+end DiskCovering.N24.Lower.B15.Radial

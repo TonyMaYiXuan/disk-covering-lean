@@ -15,11 +15,11 @@ Voronoi arcs supplied by `RadialBoundaryCycle`; it does not count a grid or
 assume that a proposed list of arcs covers the circle.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
+open Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
 
 noncomputable def structuralUpper : ℝ := 14927 / 50000
 noncomputable def arcTurnCap : ℝ := 193 / 2000
@@ -36,13 +36,13 @@ theorem structuralUpper_lt_third : structuralUpper < 1 / 3 := by
 /-- `193/4000` turns is the angle `pi * (193/2000)`.  The interval is
 strictly above `14927/50000`, including the outward Taylor/π error. -/
 private theorem actual_boundary_sine_check :
-    RationalTrig.checkSinTurn (193 / 4000)
+    Exact.Interval.RationalTrig.checkSinTurn (193 / 4000)
       (2985411 / 10000000) (2985412 / 10000000) = true := by
   native_decide
 
 theorem structuralUpper_lt_sin_arcTurnCap :
     structuralUpper < Real.sin (Real.pi * arcTurnCap) := by
-  have hs := (RationalTrig.sinTurnBounds_sound (193 / 4000)
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound (193 / 4000)
     (2985411 / 10000000) (2985412 / 10000000)
     actual_boundary_sine_check).1
   have harg :
@@ -115,4 +115,4 @@ theorem three_branch_counts {B I : ℕ}
       omega
     · omega
 
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

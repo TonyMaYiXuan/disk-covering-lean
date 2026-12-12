@@ -9,9 +9,10 @@ public import DiskCovering.N23.Lower.Classification.EarSelectedBudget
 selected normal faces and patch ports. Unselected supports receive
 their original one-owner deficit and impose no injectivity premise. -/
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -25,11 +26,11 @@ theorem selected_shared_shadow_budget (hz : ShellNeighbors D S)
         2*(Fintype.card (PatchFace D S) : ℝ))*(gapCap : ℝ) := by
   have hn := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset (NormalFace D S))) =>
     (shared_normal_shadow D S f).trans
-      (Geometry.SharedEarShadow.normal_affine (D.physical_arc _)))
+      (DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal_affine (D.physical_arc _)))
   have hp := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset (PatchFace D S))) =>
     (shared_short_patch_shadow D S hz f (hshort f)).trans
-      (add_le_add (Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,0)))
-        (Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,1)))))
+      (add_le_add (DiskCovering.N23.Lower.Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,0)))
+        (DiskCovering.N23.Lower.Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,1)))))
   have hd := edgeView_demand D S hz
   rw [sum_faces D S] at hd
   have ha := charged_deficit_selected D S hz hinj
@@ -40,4 +41,4 @@ theorem selected_shared_shadow_budget (hz : ShellNeighbors D S)
   nlinarith only [hn,hp,hd,ha]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -16,7 +16,7 @@ chord section, then transports the section by an explicit orthonormal frame
 to obtain the radial cap cell theorem.
 -/
 
-namespace DiskCovering.RadialCapCore
+namespace DiskCovering.Geometry.Radial.RadialCapCore
 
 noncomputable section
 
@@ -575,4 +575,4 @@ theorem radial_cap_cell {n : ℕ}
     (by positivity) hAunit hCunit hAC hALine hCLine hcenters' hA hC hx hcap'
 
 end
-end DiskCovering.RadialCapCore
+end DiskCovering.Geometry.Radial.RadialCapCore

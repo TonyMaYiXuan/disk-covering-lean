@@ -12,14 +12,14 @@ restriction is the congruence of their sum along the supplied trial columns.
 A positive rationally scaled integer diagonal margin is certified by the
 same Schur kernel as the full-shell fallback.
 -/
-namespace DiskCovering.TwoCurrentParallelKernel
+namespace DiskCovering.Energy.Schur.TwoCurrentParallelKernel
 
 open scoped Matrix BigOperators
 open Matrix
 
-def decodeMatrix (r c : ℕ) (p : CompactData.Payload) :
+def decodeMatrix (r c : ℕ) (p : DiskCovering.Exact.Certificate.CompactData.Payload) :
     Option (Matrix (Fin r) (Fin c) ℤ) := do
-  let values ← CompactData.parse p (CompactData.readMany CompactData.readInt (r*c))
+  let values ← DiskCovering.Exact.Certificate.CompactData.parse p (DiskCovering.Exact.Certificate.CompactData.readMany DiskCovering.Exact.Certificate.CompactData.readInt (r*c))
   let entries := values.toArray
   return fun i j => entries.getD (i.val*c+j.val) 0
 
@@ -32,13 +32,13 @@ noncomputable def energy {n : ℕ} (a : Matrix (Fin n) (Fin n) ℤ) (v : Fin n �
 noncomputable def normSquared {n : ℕ} (v : Fin n → ℝ) : ℝ := v ⬝ᵥ v
 
 def positiveCheck {n : ℕ} (a : Matrix (Fin n) (Fin n) ℤ) (margin : ℤ) : Bool :=
-  decide (0 < margin) && Exact.HermitianSchur.checkSymmetricInt
+  decide (0 < margin) && DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt
     (a - Matrix.diagonal fun _ => margin)
 
 theorem positive_sound {n : ℕ} {a : Matrix (Fin n) (Fin n) ℤ} {margin : ℤ}
     (h : positiveCheck a margin = true) (v : Fin n → ℝ) :
     (margin : ℝ) * normSquared v ≤ energy a v := by
-  have hraw := Exact.HermitianSchur.checkSymmetricInt_sound _
+  have hraw := DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt_sound _
     (Bool.and_eq_true_iff.mp h).2 v
   have hform (m : Matrix (Fin n) (Fin n) ℤ) :
       energy m v = ∑ i, ∑ j, (m i j : ℝ) * v i * v j := by
@@ -160,4 +160,4 @@ example : check trial = true := by decide +kernel
 example : positiveCheck (!![5,1;1,5] : Matrix (Fin 2) (Fin 2) ℤ) 1 = true := by
   decide +kernel
 
-end DiskCovering.TwoCurrentParallelKernel
+end DiskCovering.Energy.Schur.TwoCurrentParallelKernel

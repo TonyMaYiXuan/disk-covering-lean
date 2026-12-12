@@ -9,7 +9,7 @@ public import DiskCovering.N18.Lower.Classification.KernelPhysicalLabeling
 original owner position, so it can be attached directly to an actual BBI
 fan.  Empty caps are included at genuine original boundary edges. -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 theorem list_toFinset_map {α β : Type*} [DecidableEq α] [DecidableEq β]
     (f : α → β) (xs : List α) : (xs.map f).toFinset = xs.toFinset.image f := by
@@ -20,18 +20,19 @@ theorem tableSets_finFaceTable {n : Nat} (fs : Finset (Finset (Fin n))) :
     tableSets (finFaceTable fs)=fs.image (fun f => f.image Fin.val) := by
   exact tableSets_finiteFaceTable _
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Root (arcCapA fourRodCap)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
 
-def capActualFaces (z : ℤ) (c : Census.Cap) : Finset (Finset (Vertex P)) :=
-  (Census.tableSets c.faces).image (fun f =>
+def capActualFaces (z : ℤ) (c : DiskCovering.N18.Lower.Classification.Census.Cap) : Finset (Finset (Vertex P)) :=
+  (DiskCovering.N18.Lower.Classification.Census.tableSets c.faces).image (fun f =>
     f.image (fun j : Nat => P.boundary.owner (P.ownerIndex (z+(j : ℤ)))))
 
 theorem OwnerChordCap.literal_faces {z : ℤ} {d : Nat} {hd hspan hchord}
@@ -40,8 +41,8 @@ theorem OwnerChordCap.literal_faces {z : ℤ} {d : Nat} {hd hspan hchord}
       capActualFaces P z (C.cap P) := by
   let ring := ownerRing P z d hd hspan hchord
   have hvertices := ring.BBB_filling_supported_vertices P C.coeff C.fill C.onlyBBB
-  change _=(Census.tableSets (Census.finFaceTable (ring.codedFaces P C.coeff))).image _
-  rw [Census.tableSets_finFaceTable,Finset.image_image]
+  change _=(DiskCovering.N18.Lower.Classification.Census.tableSets (DiskCovering.N18.Lower.Classification.Census.finFaceTable (ring.codedFaces P C.coeff))).image _
+  rw [DiskCovering.N18.Lower.Classification.Census.tableSets_finFaceTable,Finset.image_image]
   change (Finset.univ.filter (fun f : Face P => C.coeff f≠0)).image (fun f => f.val) =
     (ring.codedFaces P C.coeff).image (fun s =>
       (s.image Fin.val).image (fun j : Nat => P.boundary.owner (P.ownerIndex (z+(j : ℤ)))))
@@ -68,15 +69,15 @@ outer rotation/direction. The first position is in the original owner ring.
 -/
 structure DecoratedRootCap (f : BBIFace P) extends RootFilling P f where
   first : Fin P.boundary.count
-  cap : Census.Cap
-  admissible : Census.CapDissection (P.boundary.count-11) cap
+  cap : DiskCovering.N18.Lower.Classification.Census.Cap
+  admissible : DiskCovering.N18.Lower.Classification.Census.CapDissection (P.boundary.count-11) cap
   root_eq : f.root P=s(P.boundary.owner (P.ownerIndex (first.val : ℤ)),
-    P.boundary.owner (P.ownerIndex ((first.val : ℤ)+(Census.capWeight cap : ℤ))))
+    P.boundary.owner (P.ownerIndex ((first.val : ℤ)+(DiskCovering.N18.Lower.Classification.Census.capWeight cap : ℤ))))
   literal_faces :
     (Finset.univ.filter (fun g : Face P => coeff g≠0)).image (fun g => g.val)=
       capActualFaces P (first.val : ℤ) cap
   responsibility_span :
-    P.ownerTurn ((first.val : ℤ)+((Census.capWeight cap+1 : Nat) : ℤ))-
+    P.ownerTurn ((first.val : ℤ)+((DiskCovering.N18.Lower.Classification.Census.capWeight cap+1 : Nat) : ℤ))-
       P.ownerTurn (first.val : ℤ)<(fourRodCap : ℝ)
 
 theorem decoratedRootCap_exists (L : RawInnerLabeling P) (f : BBIFace P) :
@@ -112,14 +113,14 @@ theorem decoratedRootCap_exists (L : RawInnerLabeling P) (f : BBIFace P) :
     · intro g hg
       exact False.elim (hg rfl)
     · intro e he
-      exact False.elim (he (by simp [coeff,rawBoundary,InnerDiskChains.boundary]))
+      exact False.elim (he (by simp [coeff,rawBoundary,DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary]))
     · intro hn
       exact False.elim (hn hboundary)
     · refine ⟨Nat.zero_le _,?_⟩
-      exact Census.PolygonDissection.degenerate (by norm_num)
-    · simpa only [Census.capWeight,Nat.zero_add,Nat.cast_one] using hroot
-    · simp [coeff,capActualFaces,Census.tableSets]
-    · simpa only [Census.capWeight,Nat.zero_add,show (1+1 : Nat)=2 by omega,
+      exact DiskCovering.N18.Lower.Classification.Census.PolygonDissection.degenerate (by norm_num)
+    · simpa only [DiskCovering.N18.Lower.Classification.Census.capWeight,Nat.zero_add,Nat.cast_one] using hroot
+    · simp [coeff,capActualFaces,DiskCovering.N18.Lower.Classification.Census.tableSets]
+    · simpa only [DiskCovering.N18.Lower.Classification.Census.capWeight,Nat.zero_add,show (1+1 : Nat)=2 by omega,
         Nat.cast_ofNat] using hspan
   · obtain ⟨first,d,hd,hshort,hroot⟩ := BBI_short_root_path P L f
     have hd2 : 2≤d := by
@@ -134,7 +135,7 @@ theorem decoratedRootCap_exists (L : RawInnerLabeling P) (f : BBIFace P) :
       rw [hroot] at he
       simpa only [SimpleGraph.mem_edgeSet] using he
     obtain ⟨C⟩ := actual_owner_chord_cap P L (first.val : ℤ) d hd2 hshort hadj
-    have hw : Census.capWeight (C.cap P)=d := by
+    have hw : DiskCovering.N18.Lower.Classification.Census.capWeight (C.cap P)=d := by
       change d-1+1=d
       omega
     have hspan := (actual_BB_short_chord_bound P (first.val : ℤ) d hd2 hB hshort hadj).1
@@ -153,21 +154,21 @@ def actualDecoratedRootCap (L : RawInnerLabeling P) (f : BBIFace P) : DecoratedR
   Classical.choice (decoratedRootCap_exists P L f)
 
 def DecoratedRootCap.positioned {f : BBIFace P} (C : DecoratedRootCap P f) :
-    Census.PositionedCap := ⟨C.first.val,C.cap⟩
+    DiskCovering.N18.Lower.Classification.Census.PositionedCap := ⟨C.first.val,C.cap⟩
 
 theorem DecoratedRootCap.positioned_mem {f : BBIFace P} (C : DecoratedRootCap P f) :
-    C.positioned P∈Census.positionedCaps P.boundary.count :=
-  Census.positioned_cap_mem C.first.isLt C.admissible
+    C.positioned P∈DiskCovering.N18.Lower.Classification.Census.positionedCaps P.boundary.count :=
+  DiskCovering.N18.Lower.Classification.Census.positioned_cap_mem C.first.isLt C.admissible
 
 theorem DecoratedRootCap.weight_pos {f : BBIFace P} (C : DecoratedRootCap P f) :
-    0<Census.capWeight C.cap := by unfold Census.capWeight; omega
+    0<DiskCovering.N18.Lower.Classification.Census.capWeight C.cap := by unfold DiskCovering.N18.Lower.Classification.Census.capWeight; omega
 
 theorem DecoratedRootCap.weight_le_three {f : BBIFace P} (L : RawInnerLabeling P)
-    (C : DecoratedRootCap P f) : Census.capWeight C.cap≤3 := by
+    (C : DecoratedRootCap P f) : DiskCovering.N18.Lower.Classification.Census.capWeight C.cap≤3 := by
   have hb := L.boundary_branches P
   have he := C.admissible.1
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hb
-  unfold Census.capWeight
+  unfold DiskCovering.N18.Lower.Classification.Census.capWeight
   omega
 
 theorem decorated_caps_cover_BBB (L : RawInnerLabeling P) :
@@ -178,4 +179,4 @@ theorem decorated_caps_cover_BBB (L : RawInnerLabeling P) :
     (fun f => (actualDecoratedRootCap P L f).toRootFilling) D
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

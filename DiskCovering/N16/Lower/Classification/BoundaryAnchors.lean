@@ -9,7 +9,8 @@ public import DiskCovering.N16.Lower.Classification.Model
 /-! The actual cyclic owner contacts, rotated to start at a tie, provide
 the boundary anchors consumed by the small-cycle interface. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length)
 
 open DiskCovering.N16.Root
 
@@ -65,10 +66,10 @@ theorem CyclicBoundaryOwnerWalk.anchorTurn_gap_le_cap
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
     (i : Fin model.ownerEntrySequence.length) :
     model.anchorTurn ⟨i.val + 1, by omega⟩ -
-      model.anchorTurn ⟨i.val, by omega⟩ ≤ (Classification.Input.gapCapTurns : ℝ) := by
+      model.anchorTurn ⟨i.val, by omega⟩ ≤ (Input.gapCapTurns : ℝ) := by
   have hB := model.ownerEntrySequence_length_ge_eleven
-  have hcap : (boundaryArcTurns : ℝ) = (Classification.Input.gapCapTurns : ℝ) := by
-    norm_num [boundaryArcTurns, Classification.Input.gapCapTurns]
+  have hcap : (boundaryArcTurns : ℝ) = (Input.gapCapTurns : ℝ) := by
+    norm_num [boundaryArcTurns, Input.gapCapTurns]
   by_cases hnext : i.val + 1 < model.ownerEntrySequence.length
   · have hm := model.normalizedEntryTurn_adjacent_gap_lt_cap hnoBoundary
         ⟨i.val, by omega⟩
@@ -92,7 +93,7 @@ theorem CyclicBoundaryOwnerWalk.anchorPoint_right
     {m : ℕ} {r : ℝ} {centers : Fin m → Point}
     (model : CyclicBoundaryOwnerWalk m r centers)
     (i : Fin model.ownerEntrySequence.length) :
-    Classification.Model.circlePoint (2 * Real.pi *
+    Model.circlePoint (2 * Real.pi *
         model.anchorTurn ⟨i.val + 1, by omega⟩) =
       boundaryPoint (model.normalizedEntryTurn (model.nextEntryIndex i)) := by
   have hB := model.ownerEntrySequence_length_ge_eleven
@@ -101,7 +102,7 @@ theorem CyclicBoundaryOwnerWalk.anchorPoint_right
       apply Fin.ext
       simp [CyclicBoundaryOwnerWalk.nextEntryIndex, Nat.mod_eq_of_lt hnext]
     rw [hindex]
-    simp [anchorTurn, hnext, Classification.Model.circlePoint, boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint]
+    simp [anchorTurn, hnext, Model.circlePoint, boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint]
   · have hlast : i.val + 1 = model.ownerEntrySequence.length := by
       have := i.isLt
       omega
@@ -110,9 +111,9 @@ theorem CyclicBoundaryOwnerWalk.anchorPoint_right
       simp [CyclicBoundaryOwnerWalk.nextEntryIndex, hlast]
     rw [hindex, model.normalizedEntryTurn_first_zero]
     calc
-      Classification.Model.circlePoint (2 * Real.pi * model.anchorTurn ⟨i.val + 1, by omega⟩) =
+      Model.circlePoint (2 * Real.pi * model.anchorTurn ⟨i.val + 1, by omega⟩) =
           boundaryPoint 1 := by
-            simp [anchorTurn, hnext, Classification.Model.circlePoint, boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint]
+            simp [anchorTurn, hnext, Model.circlePoint, boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint]
       _ = boundaryPoint 0 := by simpa using boundaryPoint_period_one 0
 
 /-- Exact physical anchors and radius rods from the real boundary-owner
@@ -122,7 +123,7 @@ def CyclicBoundaryOwnerWalk.boundaryAnchors
     (model : CyclicBoundaryOwnerWalk m r centers)
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
-    Classification.Model.BoundaryAnchors model.ownerEntrySequence.length
+    Model.BoundaryAnchors model.ownerEntrySequence.length
       model.anchorOwner r := by
   have hB := model.ownerEntrySequence_length_ge_eleven
   have hpi : 0 < 2 * Real.pi := by positivity
@@ -147,7 +148,7 @@ def CyclicBoundaryOwnerWalk.boundaryAnchors
     nlinarith
   · intro i
     have h := (model.normalizedEntryTurn_boundaryCycle_rods_le_radius hnoBoundary i).2
-    simpa [anchorOwner, anchorTurn, i.isLt, Classification.Model.circlePoint, boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint] using h
+    simpa [anchorOwner, anchorTurn, i.isLt, Model.circlePoint, boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint] using h
   · intro i
     rw [model.anchorPoint_right i]
     exact (model.normalizedEntryTurn_boundaryCycle_rods_le_radius
@@ -158,9 +159,9 @@ theorem CyclicBoundaryOwnerWalk.actual_boundary_anchors
     (model : CyclicBoundaryOwnerWalk m r centers)
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k)) :
-    Nonempty (Classification.Model.BoundaryAnchors model.ownerEntrySequence.length
+    Nonempty (Model.BoundaryAnchors model.ownerEntrySequence.length
       model.anchorOwner r) :=
   ⟨model.boundaryAnchors hnoBoundary⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

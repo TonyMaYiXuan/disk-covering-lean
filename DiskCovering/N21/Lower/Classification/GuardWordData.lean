@@ -5,7 +5,7 @@ public import DiskCovering.N21.Lower.Residual.B13EarData
 public import DiskCovering.N21.Lower.Residual.B14K7Data
 
 @[expose] public section
-namespace DiskCovering.N21.Classification.GuardWords.Data
+namespace DiskCovering.N21.Lower.Classification.GuardWords.Data
 
 /-- Rebuild the cheap inverse from the unique original code array.
 The result is an untrusted proposal; GuardWords.check verifies every
@@ -21,4 +21,4 @@ def earIndex : Array ℕ := inverse 16384 Residual.B13EarData.codes
 
 def b14sevenIndex : Array ℕ := inverse 78125 Residual.B14K7Data.wordCodes
 
-end DiskCovering.N21.Classification.GuardWords.Data
+end DiskCovering.N21.Lower.Classification.GuardWords.Data

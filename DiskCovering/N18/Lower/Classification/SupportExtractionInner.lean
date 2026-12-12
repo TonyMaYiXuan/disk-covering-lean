@@ -15,10 +15,11 @@ selected filling.  Free-edge connectivity and the II projection argument
 then recover every actual II edge and every actual III face.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length sqNorm)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles InnerDiskChains
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -39,7 +40,7 @@ theorem InnerCycle.vertices_inner (C : InnerCycle P) : C.vertices P ⊆ P.innerS
   intro v hv
   obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hv
   have h := (innerBoundary_endpoints P _ (C.edge_mem i)).1
-  simp [StrictInput.innerSites,h]
+  simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,h]
 
 theorem InnerCycle.edge_injective (C : InnerCycle P) :
     Function.Injective (C.edge P) := by
@@ -164,7 +165,7 @@ theorem fillingVertices_subset_inner :
 the weaker assertion that some original disk covers zero. -/
 theorem selected_origin_site : ∃ v : Vertex P,
     v∈S.origin.face.val ∧ sqNorm (P.diagram.center v)≤P.rho^2 := by
-  exact Origin.vertex_covers_origin S.origin.face.val P.diagram.center
+  exact DiskCovering.N18.Lower.Classification.Origin.vertex_covers_origin S.origin.face.val P.diagram.center
     S.origin.weight (P.facePoint S.origin.face) P.rho S.origin.nonnegative
     S.origin.mass S.origin.barycenter_x S.origin.barycenter_y
     (fun v hv => P.face_rods S.origin.face hv)
@@ -265,11 +266,11 @@ theorem chain_has_actual_support : ∀ e : Edge P, S.circle.chain P e≠0 →
 
 theorem all_II_edges_retained : ∀ e : Edge P,
     (∀ v, v∈e.val → v∈P.innerSites) → retainedEdge P S.coeff e :=
-  ActualDisk.all_II_edges_retained P S.coeff (S.circle.chain P) S.fill_eq
+  DiskCovering.N18.Lower.Classification.ActualDisk.all_II_edges_retained P S.coeff (S.circle.chain P) S.fill_eq
     (S.circle.chain_II P) (S.chain_has_actual_support P) (S.selected_connected P)
 
 theorem all_III_faces_selected : ∀ f : Face P, III P f → S.coeff f≠0 :=
-  ActualDisk.all_III_faces_selected P S.coeff (S.circle.chain P) S.fill_eq
+  DiskCovering.N18.Lower.Classification.ActualDisk.all_III_faces_selected P S.coeff (S.circle.chain P) S.fill_eq
     (S.circle.chain_II P) (S.chain_has_actual_support P) (S.selected_connected P)
 
 theorem coeff_nonzero_iff (f : Face P) : S.coeff f≠0 ↔ III P f :=
@@ -319,7 +320,7 @@ theorem innerIncident_card_le_two (e : Edge P) : (S.innerIncident P e).card≤2 
 theorem innerIncident_cast_chain (e : Edge P) :
     ((S.innerIncident P e).card : ZMod 2)=S.circle.chain P e := by
   have hraw : rawBoundary P S.coeff e.val=((S.innerIncident P e).card : ZMod 2) := by
-    unfold rawBoundary InnerDiskChains.boundary
+    unfold rawBoundary DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary
     simp_rw [S.coeff_indicator P]
     calc
       _ = ∑ f ∈ S.innerIncident P e, (1 : ZMod 2) := by
@@ -382,4 +383,4 @@ theorem inner_boundary_exact (e : Edge P) :
 end SupportedExtraction
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

@@ -14,8 +14,8 @@ meta import DiskCovering.Exact.Certificate.FastFin
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
-open Data
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
+open DiskCovering.N24.Lower.Candidate.Bernstein.Data
 open scoped BigOperators
 
 def assembled := sourceFromBlocks trigTable scalarModes [
@@ -57,21 +57,21 @@ private def centerExpressionAt : Fin 24 → Root.Expr 42 × Root.Expr 42 := comp
 
 @[local csimp] private theorem centerExpressionAt_eq : Root.centerExpr = centerExpressionAt := rfl
 
-private def centerWithLookup : Fin 24 → WeightExpr.XY := compiledBody% WeightExpr.center
+private def centerWithLookup : Fin 24 → DiskCovering.N24.Lower.Candidate.WeightExpr.XY := compiledBody% DiskCovering.N24.Lower.Candidate.WeightExpr.center
 
-@[local csimp] private theorem centerWithLookup_eq : WeightExpr.center = centerWithLookup := rfl
+@[local csimp] private theorem centerWithLookup_eq : DiskCovering.N24.Lower.Candidate.WeightExpr.center = centerWithLookup := rfl
 
-private def firstShareWithLookup : Contact → WeightExpr := compiledBody% WeightExpr.firstShare
+private def firstShareWithLookup : Contact → WeightExpr := compiledBody% DiskCovering.N24.Lower.Candidate.WeightExpr.firstShare
 
-@[local csimp] private theorem firstShareWithLookup_eq : WeightExpr.firstShare = firstShareWithLookup := rfl
+@[local csimp] private theorem firstShareWithLookup_eq : DiskCovering.N24.Lower.Candidate.WeightExpr.firstShare = firstShareWithLookup := rfl
 
-private def secondShareWithLookup : Contact → WeightExpr := compiledBody% WeightExpr.secondShare
+private def secondShareWithLookup : Contact → WeightExpr := compiledBody% DiskCovering.N24.Lower.Candidate.WeightExpr.secondShare
 
-@[local csimp] private theorem secondShareWithLookup_eq : WeightExpr.secondShare = secondShareWithLookup := rfl
+@[local csimp] private theorem secondShareWithLookup_eq : DiskCovering.N24.Lower.Candidate.WeightExpr.secondShare = secondShareWithLookup := rfl
 
-private def rodWithLookup : Rod → WeightExpr := compiledBody% WeightExpr.rod
+private def rodWithLookup : Rod → WeightExpr := compiledBody% DiskCovering.N24.Lower.Candidate.WeightExpr.rod
 
-@[local csimp] private theorem rodWithLookup_eq : WeightExpr.rod = rodWithLookup := rfl
+@[local csimp] private theorem rodWithLookup_eq : DiskCovering.N24.Lower.Candidate.WeightExpr.rod = rodWithLookup := rfl
 
 private def edgeAt : Rod → Vertex × Vertex := compiledBody% edges
 
@@ -81,7 +81,7 @@ private def responseRod : Proposal → Rod → Anchor → ℚ := compiledBody% P
 
 @[local csimp] private theorem responseRod_eq : Proposal.rod = responseRod := rfl
 
-private def responseResidual : Proposal → (Vertex → ℚ) → Vertex → DiskCovering.Interval.Bounds := compiledBody% Proposal.residual
+private def responseResidual : Proposal → (Vertex → ℚ) → Vertex → Exact.Interval.Bounds := compiledBody% Proposal.residual
 
 @[local csimp] private theorem responseResidual_eq : Proposal.residual = responseResidual := rfl
 
@@ -101,9 +101,9 @@ theorem true_response_bound (a : Anchor) (v : Vertex) :
   model_response proposal model_checked a v
 
 theorem true_curvature_error (θ h : Anchor → ℝ) :
-    |CosinePolynomial.second HarmonicFourier.rawFrequencyReal
+    |DiskCovering.Energy.Analytic.CosinePolynomial.second DiskCovering.Energy.Harmonic.HarmonicFourier.rawFrequencyReal
       (trueCoefficients criticalWeight exactResponse radius) θ h -
-      CosinePolynomial.second HarmonicFourier.rawFrequencyReal (modelCoefficients proposal) θ h| ≤
+      DiskCovering.Energy.Analytic.CosinePolynomial.second DiskCovering.Energy.Harmonic.HarmonicFourier.rawFrequencyReal (modelCoefficients proposal) θ h| ≤
       (1/10000000)*∑ i, h i^2 := actual_second_error proposal model_checked θ h
 
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

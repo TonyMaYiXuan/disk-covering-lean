@@ -6,8 +6,8 @@ public import DiskCovering.N24.Lower.B13.DecorationData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.DecorationChecks
-open CoreDirectory
+namespace DiskCovering.N24.Lower.B13.DecorationChecks
+open DiskCovering.N24.Lower.B13.CoreDirectory
 open scoped BigOperators
 
 abbrev Shape := Finset (Finset (Fin 11))
@@ -54,8 +54,8 @@ theorem shell_injective (t : Fin 36) : Function.Injective (shellAct t) := by
   exact Fin.ext h
 
 def «matches» (G : Shape) (a b : Fin 11) (r : Fin 14) (t : Fin 36) : Prop :=
-  G=(DualShapes.central r).image (fun f=>f.image (act t)) ∧
-    ∀ i : Fin 9,guess G a b (shellAct t i)=DualShapes.fan r i
+  G=(DiskCovering.N24.Lower.B13.DualShapes.central r).image (fun f=>f.image (act t)) ∧
+    ∀ i : Fin 9,guess G a b (shellAct t i)=DiskCovering.N24.Lower.B13.DualShapes.fan r i
 
 instance (G : Shape) (a b : Fin 11) (r : Fin 14) (t : Fin 36) : Decidable («matches» G a b r t) := by
   unfold «matches»; infer_instance
@@ -81,7 +81,7 @@ private theorem matchRoute_sound (routes : Array Int) (id : ℕ) (G : Shape) (a 
     · contradiction
 
 def atPair (k : Fin 1728) (G : Shape) (a b : Fin 11) : Bool :=
-  if feasible G a b then matchRoute DecorationData.routes ((11 * k.val + a.val) * 11 + b.val) G a b
+  if feasible G a b then matchRoute DiskCovering.N24.Lower.B13.DecorationData.routes ((11 * k.val + a.val) * 11 + b.val) G a b
   else true
 
 def tested (k : Fin 1728) : Bool :=
@@ -97,4 +97,4 @@ theorem sound {k : Fin 1728} (test : tested k=true) (a b : Fin 11)
   unfold atPair at checked
   rw [ite_eq_left ok] at checked
   exact matchRoute_sound _ _ _ _ _ checked
-end DiskCovering.N24.B13.DecorationChecks
+end DiskCovering.N24.Lower.B13.DecorationChecks

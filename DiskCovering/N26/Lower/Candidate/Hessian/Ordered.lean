@@ -5,7 +5,8 @@ meta import DiskCovering.N26.Lower.Candidate.Hessian.Assembly
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
+open Geometry.Basic (length)
 open scoped BigOperators
 
 abbrev Tuple := Fin 4 → Anchor
@@ -62,8 +63,8 @@ def monomial (x : Anchor → ℝ) (k : List Nat) : ℝ :=
   (k.map fun j => if h : j<16 then x ⟨j,h⟩ else 0).prod
 
 private theorem monomial_word (x : Anchor → ℝ) (t : Tuple) :
-    monomial x (word t)=QuarticSimplex.weight x t := by
-  simp [monomial,word,QuarticSimplex.weight,Fin.prod_univ_succ,Fin.eta]
+    monomial x (word t)=Energy.Simplex.QuarticSimplex.weight x t := by
+  simp [monomial,word,Energy.Simplex.QuarticSimplex.weight,Fin.prod_univ_succ,Fin.eta]
 
 private theorem fold_total (m : Mode) (k : List Nat) (n : Nat) :
     k.foldl (fun count i => count+(if m.positive.testBit i then 5 else 0)+(if m.negative.testBit i then 1 else 0)) n =
@@ -132,7 +133,7 @@ private theorem cat_sums (x : Anchor → ℝ) (v : Fin 15 → ℝ) :
 /-- Enumerating the 24 permutations inside each occupied coefficient family
     gives all 16⁴ ordered polarization tuples exactly once. -/
 theorem checked_ordered (x : Anchor → ℝ) (v : Fin 15 → ℝ) :
-    checkedQuartic x v=QuarticSimplex.average x (fun t => directionValue (word t) v) := by
+    checkedQuartic x v=Energy.Simplex.QuarticSimplex.average x (fun t => directionValue (word t) v) := by
   let term := fun n => monomial x (word (decodeTuple n))*directionValue (word (decodeTuple n)) v
   have hperm : codes.Perm ((List.finRange 65536).map Fin.val) := by
     rw [←catalogue_sorted]
@@ -147,8 +148,8 @@ theorem checked_ordered (x : Anchor → ℝ) (v : Fin 15 → ℝ) :
   rw [hinner,cat_sums] at hor
   rw [hor]
   simp only [List.finRange,List.map_ofFn,List.sum_ofFn,Function.comp_apply,term,
-    monomial_word,QuarticSimplex.average]
-  exact Equiv.sum_comp fourDigits (fun t => QuarticSimplex.weight x t*directionValue (word t) v)
+    monomial_word,Energy.Simplex.QuarticSimplex.average]
+  exact Equiv.sum_comp fourDigits (fun t => Energy.Simplex.QuarticSimplex.weight x t*directionValue (word t) v)
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

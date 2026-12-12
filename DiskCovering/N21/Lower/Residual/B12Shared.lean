@@ -17,31 +17,31 @@ meta import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block004
 
 /-! The five role networks and the one whole-angle Taylor domain are
 accepted independently of the 38 response-dependent matrix gates. -/
-namespace DiskCovering.N21.Residual.B12Shared
+namespace DiskCovering.N21.Lower.Residual.B12Shared
 
-open B12Data
+open DiskCovering.N21.Lower.Residual.B12Data
 
-theorem role_network_check (s : Fin 5) : Network.check (roleCertificate s) = true := by
+theorem role_network_check (s : Fin 5) : DiskCovering.N21.Lower.Residual.Network.check (roleCertificate s) = true := by
   fin_cases s
-  · exact B12Actual.network0_checked
-  · exact B12Actual.network1_checked
-  · exact B12Actual.network2_checked
-  · exact B12Actual.network3_checked
-  · exact B12Actual.network4_checked
+  · exact B12Actual.Network.network0_checked
+  · exact B12Actual.Network.network1_checked
+  · exact B12Actual.Network.network2_checked
+  · exact B12Actual.Network.network3_checked
+  · exact B12Actual.Network.network4_checked
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem shape_check : AngleEnergy.checkShape (angles 0) = true := by native_decide
+theorem shape_check : DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape (angles 0) = true := by native_decide
 
-private theorem checkShape_with_weights {n a e : ℕ} (d : AngleEnergy.Data n a e)
+private theorem checkShape_with_weights {n a e : ℕ} (d : DiskCovering.N21.Lower.Residual.AngleEnergy.Data n a e)
     (w : Fin e → ℚ) :
-    AngleEnergy.checkShape { d with weights := w } = AngleEnergy.checkShape d := by
+    DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape { d with weights := w } = DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape d := by
   cases d
   rfl
 
-theorem shape_check_all (j : Fin 38) : AngleEnergy.checkShape (angles j) = true := by
+theorem shape_check_all (j : Fin 38) : DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape (angles j) = true := by
   have hdata : angles j = { angles 0 with weights := response j } := rfl
-  exact (congrArg AngleEnergy.checkShape hdata).trans
+  exact (congrArg DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape hdata).trans
     ((checkShape_with_weights (angles 0) _).trans shape_check)
 
 set_option maxRecDepth 100000 in
@@ -53,4 +53,4 @@ theorem pairs_spec : (∀ k : Fin 66, (pairs k).1 < (pairs k).2) ∧
       ∃ k : Fin 66, pairs k = (i,j) ∧ ∀ l : Fin 66, pairs l = (i,j) → l = k)
   native_decide
 
-end DiskCovering.N21.Residual.B12Shared
+end DiskCovering.N21.Lower.Residual.B12Shared

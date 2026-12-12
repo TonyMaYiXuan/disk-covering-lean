@@ -6,9 +6,9 @@ public import DiskCovering.Geometry.Radial.BoundaryEarCount
 @[expose] public section
 
 /-! The retained active owners and actual mixed BB edges for B12. -/
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
 
-open DiskCovering.UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 open scoped Classical
 noncomputable section
 
@@ -18,7 +18,7 @@ def earMiddles : Finset (Fin G.boundary.count) := Finset.univ.filter G.EarMiddle
 def activeOwners : Finset (Fin G.boundary.count) := Finset.univ.filter G.ActiveOwner
 
 theorem activeOwners_card_ge_six (hB : G.boundary.count = 12) : 6 ≤ G.activeOwners.card := by
-  have h := BoundaryEarCount.twice_card_le_of_no_adjacent G.earMiddles G.next
+  have h := Geometry.Radial.BoundaryEarCount.twice_card_le_of_no_adjacent G.earMiddles G.next
     G.next_injective (by
       intro i hi hni
       exact G.earMiddles_not_adjacent hB i (Finset.mem_filter.mp hi).2
@@ -111,4 +111,4 @@ theorem mixed_BB_edge_active (hB : G.boundary.count = 12)
     exact Or.inr (by simp only [activeNext, hear, ite_true, he])
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

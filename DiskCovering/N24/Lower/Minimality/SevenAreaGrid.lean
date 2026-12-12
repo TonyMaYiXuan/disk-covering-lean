@@ -5,7 +5,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.SevenAreaGrid
+namespace DiskCovering.N24.Lower.Minimality.SevenAreaGrid
 
 structure Box where
   al : ℚ
@@ -169,4 +169,4 @@ theorem tree_sound {k g b} (h : tree k g b=true) {a δ w z : ℝ} (hI : Inside b
         · exact ih hl ⟨a₁,a₂,d₁,hmid⟩
         · exact ih hr ⟨a₁,a₂,le_of_not_ge hmid,d₂⟩
 
-end DiskCovering.N24.Minimality.SevenAreaGrid
+end DiskCovering.N24.Lower.Minimality.SevenAreaGrid

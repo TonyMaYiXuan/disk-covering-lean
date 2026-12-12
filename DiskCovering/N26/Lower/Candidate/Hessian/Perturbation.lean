@@ -4,10 +4,10 @@ public import DiskCovering.N26.Lower.Candidate.Hessian.Domain
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open HarmonicTensorBounds
-open HarmonicFourier (RawMode rawFrequencyReal raw_second_error)
+open Energy.Harmonic.HarmonicTensorBounds
+open Energy.Harmonic.HarmonicFourier (RawMode rawFrequencyReal raw_second_error)
 noncomputable section
 
 /-- A single edge response is rounded in row ℓ¹. The fourth-tensor
@@ -94,38 +94,38 @@ private theorem fourth_direction_bound (h : Anchor → ℝ) (i j k l : Anchor) :
     sq_nonneg ((h i-h j)-(h k-h l))]
 
 private def test (θ h : Anchor → ℝ) (m : RawMode 16) : ℝ :=
-  -Real.cos (CosinePolynomial.phase (rawFrequencyReal m) θ) *
-    (CosinePolynomial.phase (rawFrequencyReal m) h)^2
+  -Real.cos (Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal m) θ) *
+    (Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal m) h)^2
 
 private theorem termBound (θ h : Anchor → ℝ) (m : RawMode 16) :
     |test θ h m| ≤ match m with
       | .inl _ => 2*(∑ a, h a^2)
       | .inr _ => 8*(∑ a, h a^2) := by
   unfold test
-  rw [abs_mul,abs_neg,abs_of_nonneg (sq_nonneg (CosinePolynomial.phase (rawFrequencyReal m) h))]
+  rw [abs_mul,abs_neg,abs_of_nonneg (sq_nonneg (Energy.Analytic.CosinePolynomial.phase (rawFrequencyReal m) h))]
   apply le_trans (mul_le_of_le_one_left (sq_nonneg _) (Real.abs_cos_le_one _))
   rcases m with p|p
-  · rw [HarmonicFourier.raw_phase_pair]
+  · rw [Energy.Harmonic.HarmonicFourier.raw_phase_pair]
     exact pair_direction_bound _ _ _
-  · rw [HarmonicFourier.raw_phase_fourth]
+  · rw [Energy.Harmonic.HarmonicFourier.raw_phase_fourth]
     exact fourth_direction_bound _ _ _ _ _
 
 /-- Transfers arbitrary true and rounded tensors at the actual coefficient
     1/7; the proposal radius t enters only through its own multiplier. -/
 theorem secondError (w p : Rod → ℝ) (D Q : Rod → Anchor → ℝ) (s t : ℝ)
     (θ h : Anchor → ℝ) :
-    |CosinePolynomial.second rawFrequencyReal (moments w D s) θ h -
-      CosinePolynomial.second rawFrequencyReal (moments p Q t) θ h| ≤
+    |Energy.Analytic.CosinePolynomial.second rawFrequencyReal (moments w D s) θ h -
+      Energy.Analytic.CosinePolynomial.second rawFrequencyReal (moments p Q t) θ h| ≤
       (2*(5/7 : ℝ)*mass (quadraticMoment w D-quadraticMoment p Q) +
         8*mass (((1/7 : ℝ)/s) • quarticMoment w D-((1/7 : ℝ)/t) • quarticMoment p Q))*
         (∑ j, h j^2) := by
   let F := quadraticMoment w D-quadraticMoment p Q
   let G := ((1/7 : ℝ)/s) • quarticMoment w D-((1/7 : ℝ)/t) • quarticMoment p Q
   let u := ∑ j, h j^2
-  have id : CosinePolynomial.second rawFrequencyReal (moments w D s) θ h -
-      CosinePolynomial.second rawFrequencyReal (moments p Q t) θ h =
+  have id : Energy.Analytic.CosinePolynomial.second rawFrequencyReal (moments w D s) θ h -
+      Energy.Analytic.CosinePolynomial.second rawFrequencyReal (moments p Q t) θ h =
       (5/7 : ℝ)*(∑ j, F j * test θ h (.inl j)) + (∑ j, G j * test θ h (.inr j)) := by
-    unfold CosinePolynomial.second
+    unfold Energy.Analytic.CosinePolynomial.second
     rw [← Finset.sum_sub_distrib,Fintype.sum_sum_type,Finset.mul_sum]
     apply congrArg₂ (·+·) <;> apply Finset.sum_congr rfl <;> intro j _ <;>
       dsimp [F,G,test,moments] <;> ring
@@ -140,4 +140,4 @@ theorem secondError (w p : Rod → ℝ) (D Q : Rod → Anchor → ℝ) (s t : �
     _ = _ := by change _=(2*(5/7 : ℝ)*mass F+8*mass G)*u; ring
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

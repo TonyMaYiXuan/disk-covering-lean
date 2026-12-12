@@ -4,23 +4,25 @@ public import DiskCovering.N26.Lower.Minimality.PhysicalChart
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.OriginalAreaLedger
-open Classification Classification.ActualCentral UnitDiskVoronoi
-open CentralRootBlock CentralBarrier CentralPatchBoundary TwoLayerBoundaryCount
-open VoronoiFaceOrientation VoronoiStarArea FiniteBoundaryIntegral
+namespace DiskCovering.N26.Lower.Minimality.OriginalAreaLedger
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 open scoped Classical BigOperators
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
 
-def core := CentralPatchBoundary.faces D.center (originalBlock A.root)
+def core := DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.faces D.center (originalBlock A.root)
 def exterior := Finset.univ.image A.rim.outsideFace
 def rimArea := ∑ i : Fin A.rim.size, cross (D.center (A.rim.vertex i))
   (D.center (A.rim.vertex (finRotate A.rim.size i)))/2
 def exteriorArea := ∑ i : Fin A.rim.size,area (A.rim.outsideFace i)
 
 theorem core_euler : (core D A).card+A.rim.size+2=2*(originalBlock A.root).card := by
-  have eq : (core D A).image Subtype.val=CentralPatchEuler.faceSets D.center (originalBlock A.root) := by
+  have eq : (core D A).image Subtype.val=DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (originalBlock A.root) := by
     ext f
     constructor
     · intro h
@@ -64,7 +66,7 @@ theorem outer_injective : Function.Injective A.rim.outsideFace := by
       have other := A.rim.outside_edge j
       rw [←rev,←eq] at other
       rw [←back] at dir
-      exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover _ dir other).elim
+      exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover _ dir other).elim
 
 theorem disjoint : Disjoint (core D A) (exterior D A) := by
   apply Finset.disjoint_left.mpr
@@ -98,12 +100,12 @@ be combined before substituting the certified upper/lower endpoints. -/
 theorem cost (hm : D.m=26) (hb : D.B=15) (useCore useExterior : Bool) :
     ownerArea D-(if useCore then rimArea D A else 0)-(if useExterior then exteriorArea D A else 0) ≤
       ((35-((if useCore then (core D A).card else 0)+(if useExterior then A.rim.size else 0)) : ℕ):ℝ)*
-        VoronoiStarArea.A*D.rho^2 := by
+        DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A*D.rho^2 := by
   let F := selected D A useCore useExterior
   have H := Finset.sum_le_sum (s:=Finset.univ \ F) (fun f _ => face_area_le D f)
   have total : ownerArea D=∑ f : D.Face,area f := owner_shoelace_eq_faces D.boundary D.normalizedCover D.rho_half
   have split := Finset.sum_sdiff (f:=area) (Finset.subset_univ F)
-  have ct := BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  have ct := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   change (voronoiFaces D.center).card+D.B+2=2*D.m at ct
   have card : Fintype.card D.Face=35 := by
     change Fintype.card {f // f∈voronoiFaces D.center} = 35
@@ -117,7 +119,7 @@ theorem cost (hm : D.m=26) (hb : D.B=15) (useCore useExterior : Bool) :
   rw [total]
   linarith only [H,split]
 
-theorem shell_area_cost : rimArea D A≤((core D A).card:ℝ)*VoronoiStarArea.A*D.rho^2 := by
+theorem shell_area_cost : rimArea D A≤((core D A).card:ℝ)*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A*D.rho^2 := by
   have h := Finset.sum_le_sum (s:=core D A) (fun f _ => face_area_le D f)
   rw [core_area,Finset.sum_const,nsmul_eq_mul] at h
   simpa only [mul_assoc] using h
@@ -127,12 +129,12 @@ faces with two deep sites, nine original faces in the one-leaf case. -/
 theorem nine_core_card (hm : D.m=26) (hb : D.B=15) (h9 : A.rim.size=9) :
     (core D A).card=if originalBlock A.root=interiorSites D.center then 11 else 9 := by
   have e := core_euler D A
-  have ct := D.boundary_add_interior
+  have ct := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at ct
   split_ifs with full
   · have cardEq : (originalBlock A.root).card=(interiorSites D.center).card := congrArg Finset.card full
     omega
-  · rcases NineRings.block_cases D A hb hm h9 with no|⟨_,_,ten,_⟩
+  · rcases DiskCovering.N26.Lower.Minimality.NineRings.block_cases D A hb hm h9 with no|⟨_,_,ten,_⟩
     · exact (full no.1).elim
     · omega
 
@@ -140,7 +142,7 @@ theorem nine_core_card (hm : D.m=26) (hb : D.B=15) (h9 : A.rim.size=9) :
 core faces. -/
 theorem ten_core_card (hm : D.m=26) (hb : D.B=15) (h10 : A.rim.size=10) :
     originalBlock A.root=interiorSites D.center ∧ (core D A).card=10 := by
-  have ct := D.boundary_add_interior
+  have ct := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at ct
   have low := A.root_off_rim
   have sub := originalBlock_subset A.root
@@ -149,4 +151,4 @@ theorem ten_core_card (hm : D.m=26) (hb : D.B=15) (h10 : A.rim.size=10) :
   exact ⟨Finset.eq_of_subset_of_card_le sub (by omega),by omega⟩
 
 end
-end DiskCovering.N26.Minimality.OriginalAreaLedger
+end DiskCovering.N26.Lower.Minimality.OriginalAreaLedger

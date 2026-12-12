@@ -18,10 +18,10 @@ public import DiskCovering.N25.Lower.B15.NonWheel.FaceCuts.Block014
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.FaceCuts
-open NineExterior FaceCircuit
+namespace DiskCovering.N25.Lower.B15.NonWheel.FaceCuts
+open K9.Exterior.NineExterior DiskCovering.N25.Lower.B15.NonWheel.FaceCircuit
 
-def tables : List {v : List RowEntry // v.all RowEntry.checked=true} := [
+def tables : List {v : List RowEntry // v.all FaceCircuit.RowEntry.checked=true} := [
   ⟨Block000.rows,Block000.actual_check⟩,
   ⟨Block001.rows,Block001.actual_check⟩,
   ⟨Block002.rows,Block002.actual_check⟩,
@@ -41,8 +41,8 @@ def tables : List {v : List RowEntry // v.all RowEntry.checked=true} := [
 def blocked (i : Fin 674) (t : Core) : Bool :=
   tables.any (fun b=>b.val.any (fun e=>e.blocks i t))
 
-theorem allowed {ρ : ℝ} {C : Classification.Prepared25 ρ} {D : CentralPatchBoundary.Data C.center C.centralBlock}
-    {P : NineCore.Actual.Parameters C} {hB : C.boundary.count=15} (s : Source C D P hB) :
+theorem allowed {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ} {D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock}
+    {P : K9.Core.NineCore.Actual.Parameters C} {hB : C.boundary.count=15} (s : Source C D P hB) :
     blocked s.key s.core=false := by
   cases bad : blocked s.key s.core
   · rfl
@@ -50,4 +50,4 @@ theorem allowed {ρ : ℝ} {C : Classification.Prepared25 ρ} {D : CentralPatchB
   obtain ⟨e,member,excluded⟩ := List.any_eq_true.mp hit
   exact (e.sound s.feasible s.key s.word_eq (List.all_eq_true.mp b.property e member) excluded).elim
 
-end DiskCovering.N25.B15.NonWheel.FaceCuts
+end DiskCovering.N25.Lower.B15.NonWheel.FaceCuts

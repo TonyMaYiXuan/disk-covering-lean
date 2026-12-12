@@ -8,8 +8,8 @@ public import DiskCovering.N11.Lower.Residual.Compressed.ActualWheelPolynomial
 
 @[expose] public section
 
-namespace DiskCovering.N11.ResidualCompressed11
-open DiskCovering.N11.ResidualCompressedData11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
+open DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressedData11 GraphData.ResidualCompressedData11 PolynomialData.ResidualCompressedData11
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
@@ -25,4 +25,4 @@ theorem actualPolynomialGate : checkActualPolynomials actual = true := by
   simp [checkActualPolynomials, actualTable9Gate, actualTable10Gate, actualWheelTableGate,
     h9b, h10b, actualWheelPolynomialGate]
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

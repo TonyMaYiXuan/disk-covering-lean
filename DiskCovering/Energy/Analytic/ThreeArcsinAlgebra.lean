@@ -11,7 +11,7 @@ public import Mathlib.Tactic
 The positive polynomial is in a Bernstein basis after `x=3y/7`.
 No subdivision, sampled value, or assumed sign of a squared expression
 is used. The intermediate bridge may have either sign. -/
-namespace DiskCovering.ThreeArcsinComparison
+namespace DiskCovering.Energy.Analytic.ThreeArcsinComparison
 
 noncomputable section
 
@@ -118,4 +118,4 @@ theorem reciprocal_bound {x : ℝ} (hx0 : 0≤x) (hx1 : x≤3/7) :
       field_simp [hA.ne',hB.ne']
 
 end
-end DiskCovering.ThreeArcsinComparison
+end DiskCovering.Energy.Analytic.ThreeArcsinComparison

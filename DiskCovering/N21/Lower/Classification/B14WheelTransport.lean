@@ -15,9 +15,9 @@ with any retained point. Every retained owner is looked up in the original
 One actual Voronoi witness supplies each three-rod face block.
 -/
 
-namespace DiskCovering.N21.Classification.B14WheelTransport
+namespace DiskCovering.N21.Lower.Classification.B14WheelTransport
 
-open Residual B14WheelData
+open DiskCovering.N21.Lower.Residual Residual.B14WheelData
 open scoped BigOperators
 
 def ownerIndex (j : Fin 12) (s : ℕ) : Fin 14 :=
@@ -39,7 +39,7 @@ theorem source_shape : ∀ j : Fin 12,
   native_decide
 
 def vertex (j : Fin 12) (v : Fin (source j).nodes) :
-    OwnerFaceNetwork.Vertex 14 7 (source j).faces.size :=
+    DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Vertex 14 7 (source j).faces.size :=
   if hv : v.val < 14 then .anchor ⟨v.val,hv⟩
   else if hw : v.val < 14 + (source j).centers then
     .center (centerIndex j (v.val - 14))
@@ -52,7 +52,7 @@ def faceSite (j : Fin 12) (q : Fin (source j).faces.size) (h : Fin 3) : Fin 21 :
   centerIndex j (((source j).faces.getD q.val #[]).getD h.val 0)
 
 abbrev layout (j : Fin 12) :
-    OwnerFaceNetwork.Data 14 7 (source j).faces.size (source j).nodes (source j).rodCount where
+    DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.Data 14 7 (source j).faces.size (source j).nodes (source j).rodCount where
   vertex := vertex j
   faceSite := faceSite j
   rods := (source j).rods
@@ -61,7 +61,7 @@ abbrev layout (j : Fin 12) :
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem layout_check_all : ∀ j : Fin 12,
-    OwnerFaceNetwork.check (layout j) = true := by
+    DiskCovering.N21.Lower.Classification.OwnerFaceNetwork.check (layout j) = true := by
   native_decide
 
-end DiskCovering.N21.Classification.B14WheelTransport
+end DiskCovering.N21.Lower.Classification.B14WheelTransport

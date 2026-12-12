@@ -15,11 +15,15 @@ edge family contains a positive simple cycle.  The source edges and their
 outside BII faces retain the original site and face labels throughout.
 -/
 
-namespace DiskCovering.N19.Classification.PositiveCycle
+namespace DiskCovering.N19.Lower.Classification.PositiveCycle
+open Root (radius)
+open Geometry.Basic (PreparedRadialCover cross length sqNorm sqNorm_pos vsub)
+open Geometry.Radial (sqDist_swap)
+open Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open DiskCovering.N19.Model UnitDiskVoronoi TwoLayerBoundaryCount
-open VoronoiFaceOrientation FiniteBoundaryIntegral FiniteDirectedCycles
-open CentralPatchBoundary
+open DiskCovering.N19.Lower.Classification.Model Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.FiniteComplex.FiniteBoundaryIntegral Geometry.FiniteComplex.FiniteDirectedCycles
+open Geometry.CentralPatch.CentralPatchBoundary
 open scoped BigOperators
 noncomputable section
 
@@ -44,7 +48,7 @@ theorem exists_positive_weight_cycle {V : Type*} [Fintype V] [DecidableEq V]
           w (c.vertex i) (c.vertex (finRotate c.length i))
       · exact ⟨c, hc⟩
       · have hnonpos : (∑ e ∈ c.edges, w e.1 e.2) ≤ 0 := by
-          rw [SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
+          rw [Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle.edges, Finset.sum_image c.edge_map_injective.injOn]
           exact le_of_not_gt hc
         have hrest : 0 < ∑ e ∈ E \ c.edges, w e.1 e.2 := by
           rw [Finset.sum_sdiff_eq_sub c.edges_subset]
@@ -62,14 +66,14 @@ private theorem site_length_pos {n : ℕ} {c : Fin n → Point}
 theorem turn_antisymm_of_origin_generic {n : ℕ} {c : Fin n → Point}
     (hline : ∀ i j, i ≠ j → orientation (0, 0) (c i) (c j) ≠ 0)
     {i j : Fin n} (hij : i ≠ j) :
-    SignedAngle.turn (c i) (c j) + SignedAngle.turn (c j) (c i) = 0 := by
+    Geometry.Basic.SignedAngle.turn (c i) (c j) + Geometry.Basic.SignedAngle.turn (c j) (c i) = 0 := by
   have hcross : cross (c i) (c j) ≠ 0 := by
     simpa only [orientation, cross, sub_zero] using hline i j hij
   have hswap : cross (c j) (c i) = -cross (c i) (c j) := by
     dsimp [cross]
     ring
-  unfold SignedAngle.turn SignedAngle.value
-  rw [hswap, VectorAngle.angle_symm (c j) (c i)]
+  unfold Geometry.Basic.SignedAngle.turn Geometry.Basic.SignedAngle.value
+  rw [hswap, Geometry.Basic.VectorAngle.angle_symm (c j) (c i)]
   by_cases h : 0 ≤ cross (c i) (c j)
   · have hn : ¬ 0 ≤ -cross (c i) (c j) := by
       have hp : 0 < cross (c i) (c j) := by
@@ -88,7 +92,7 @@ theorem mixed_face_turn_zero {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
     (hρ : ρ < radius) (hzero : ∀ i, C.center i ≠ (0, 0))
     (f : VoronoiFace C.center) (hnot : ¬ f.val ⊆ interiorSites C.center) :
     (∑ e ∈ directedEdges (positiveTriangle f),
-      SignedAngle.turn (C.center e.1) (C.center e.2)) = 0 := by
+      Geometry.Basic.SignedAngle.turn (C.center e.1) (C.center e.2)) = 0 := by
   classical
   obtain ⟨i, hif, hiout⟩ := Finset.not_subset.mp hnot
   have hiB : i ∈ unitBoundaryCells C.center := by
@@ -100,8 +104,8 @@ theorem mixed_face_turn_zero {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
   have hwb : length (vsub f.witness (C.center i)) ≤ ρ :=
     length_le_radius_of_sqDist_le C.cover.1 (C.toPreparedCover.faceWitness_rods f hif)
   have hw : ρ ^ 2 < sqNorm f.witness :=
-    AngleIncrement.boundary_supported_witness_far hq C.cover.1
-      (by linarith [PreparedGeometry.radius_lt_one_third]) hqb hwb
+    Geometry.Basic.AngleIncrement.boundary_supported_witness_far hq C.cover.1
+      (by linarith [DiskCovering.N19.Lower.Classification.PreparedGeometry.radius_lt_one_third]) hqb hwb
   let t := positiveTriangle f
   have ht := positiveTriangle_valid C.normalizedCover f
   have hab : t.a ≠ t.b := ht.1.1
@@ -109,29 +113,29 @@ theorem mixed_face_turn_zero {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
   have hca : t.c ≠ t.a := ht.2.2.1
   have ha : t.a ∈ f.val := by
     rw [← positiveTriangle_vertices f]
-    simp [t, FiniteLinkEuler.Triangle.vertices]
+    simp [t, Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   have hb : t.b ∈ f.val := by
     rw [← positiveTriangle_vertices f]
-    simp [t, FiniteLinkEuler.Triangle.vertices]
+    simp [t, Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   have hc : t.c ∈ f.val := by
     rw [← positiveTriangle_vertices f]
-    simp [t, FiniteLinkEuler.Triangle.vertices]
+    simp [t, Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   have hrod (j : Fin C.m) (hj : j ∈ f.val) :
       sqDist (C.center j) f.witness ≤ ρ ^ 2 := by
     rw [sqDist_swap]
     exact C.toPreparedCover.faceWitness_rods f hj
-  have hsum := AngleIncrement.triangle_signedIncrement_zero hw
+  have hsum := Geometry.Basic.AngleIncrement.triangle_signedIncrement_zero hw
     (hrod t.a ha) (hrod t.b hb) (hrod t.c hc)
-  have hturn (a b : Fin C.m) : SignedAngle.turn (C.center a) (C.center b) =
-      AngleIncrement.signedIncrement (C.center a) (C.center b) / (2 * Real.pi) := by
-    rw [SignedAngle.turn, AngleIncrement.signed_value_eq_increment
+  have hturn (a b : Fin C.m) : Geometry.Basic.SignedAngle.turn (C.center a) (C.center b) =
+      Geometry.Basic.AngleIncrement.signedIncrement (C.center a) (C.center b) / (2 * Real.pi) := by
+    rw [Geometry.Basic.SignedAngle.turn, DiskCovering.Energy.SupportCapacity.AngleIncrement.signed_value_eq_increment
       (site_length_pos hzero a) (site_length_pos hzero b)]
-  have hsum' : SignedAngle.turn (C.center t.a) (C.center t.b) +
-      SignedAngle.turn (C.center t.b) (C.center t.c) +
-      SignedAngle.turn (C.center t.c) (C.center t.a) = 0 := by
+  have hsum' : Geometry.Basic.SignedAngle.turn (C.center t.a) (C.center t.b) +
+      Geometry.Basic.SignedAngle.turn (C.center t.b) (C.center t.c) +
+      Geometry.Basic.SignedAngle.turn (C.center t.c) (C.center t.a) = 0 := by
     simp only [hturn, ← add_div, hsum, zero_div]
   change (∑ e ∈ directedEdges t,
-    SignedAngle.turn (C.center e.1) (C.center e.2)) = 0
+    Geometry.Basic.SignedAngle.turn (C.center e.1) (C.center e.2)) = 0
   simpa [directedEdges, hab, hbc, hca, Ne.symm hab, Ne.symm hbc, Ne.symm hca,
     Prod.mk.injEq, add_assoc] using hsum'
 
@@ -141,11 +145,11 @@ theorem inner_rim_turn_one {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
     (hρ : ρ < radius) (hzero : ∀ i, C.center i ≠ (0, 0))
     (hline : ∀ i j, i ≠ j → orientation (0, 0) (C.center i) (C.center j) ≠ 0) :
     (∑ e ∈ rim C.center (interiorSites C.center),
-      SignedAngle.turn (C.center e.1) (C.center e.2)) = 1 := by
+      Geometry.Basic.SignedAngle.turn (C.center e.1) (C.center e.2)) = 1 := by
   classical
-  let P := C.boundaryCycle (by linarith [PreparedGeometry.radius_lt_one_third])
+  let P := C.boundaryCycle (by linarith [DiskCovering.N19.Lower.Classification.PreparedGeometry.radius_lt_one_third])
   let weight : Fin C.m × Fin C.m → ℝ := fun e =>
-    SignedAngle.turn (C.center e.1) (C.center e.2)
+    Geometry.Basic.SignedAngle.turn (C.center e.1) (C.center e.2)
   let edges := fun f : VoronoiFace C.center => directedEdges (positiveTriangle f)
   have hanti (F : Finset (VoronoiFace C.center))
       (e : Fin C.m × Fin C.m) (he : e ∈ allEdges F edges) :
@@ -159,10 +163,10 @@ theorem inner_rim_turn_one {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
     exact directed_edge_unique C.normalizedCover f g e hf hg
   have hfull : (∑ f : VoronoiFace C.center, ∑ e ∈ edges f, weight e) = 1 := by
     rw [sum_faces_eq_boundary Finset.univ edges weight (hunique _) (hanti _)]
-    rw [BoundaryFaceOrientation.full_boundary_eq_outer P C.normalizedCover
-      (by linarith [PreparedGeometry.radius_lt_one_third])]
-    exact BoundaryFaceOrientation.outer_turn_one P C.normalizedCover
-      (by linarith [PreparedGeometry.radius_lt_one_third])
+    rw [Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer P C.normalizedCover
+      (by linarith [DiskCovering.N19.Lower.Classification.PreparedGeometry.radius_lt_one_third])]
+    exact Geometry.Radial.BoundaryFaceOrientation.outer_turn_one P C.normalizedCover
+      (by linarith [DiskCovering.N19.Lower.Classification.PreparedGeometry.radius_lt_one_third])
   have hretain : (∑ f ∈ faces C.center (interiorSites C.center),
       ∑ e ∈ edges f, weight e) =
       ∑ f : VoronoiFace C.center, ∑ e ∈ edges f, weight e := by
@@ -187,10 +191,10 @@ theorem inner_rim_support {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
   obtain ⟨haI, _hbI, _habAdj⟩ := rim_endpoints C.normalizedCover he
   obtain ⟨f, _hfI, hfe⟩ := rim_inside_face he
   obtain ⟨_, _, haf, hbf, hab, _⟩ := directed_edge_owners C.normalizedCover f hfe
-  obtain ⟨g, hgf, hag, hbg⟩ := InteriorVoronoiDegree.interior_edge_second_face
+  obtain ⟨g, hgf, hag, hbg⟩ := Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face
     C.normalizedCover (mem_interiorSites.mp haI) f haf hbf hab
   have hge : (b, a) ∈ directedEdges (positiveTriangle g) := by
-    rcases (directed_or_swap_iff (VoronoiInteriorLink.siteGraph C.center)
+    rcases (directed_or_swap_iff (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center)
       (positiveTriangle g) (positiveTriangle_valid C.normalizedCover g) a b).mpr
       ⟨hab, by simpa only [positiveTriangle_vertices] using hag,
         by simpa only [positiveTriangle_vertices] using hbg⟩ with hg | hg
@@ -200,7 +204,7 @@ theorem inner_rim_support {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
     intro hgI
     exact (Finset.mem_filter.mp he).2 (Finset.mem_biUnion.mpr
       ⟨g, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgI⟩, hge⟩)
-  obtain ⟨o, hog, hoa, hob⟩ := UnitDiskVoronoi.face_exists_third_label g a b
+  obtain ⟨o, hog, hoa, hob⟩ := Geometry.UnitDiskVoronoi.face_exists_third_label g a b
   have hgval : g.val = {a, b, o} :=
     face_vertices_of_three C.normalizedCover g hab hoa.symm hob.symm hag hbg hog
   have hoB : o ∈ unitBoundaryCells C.center := by
@@ -214,20 +218,20 @@ theorem inner_rim_support {n : ℕ} {ρ : ℝ} (C : PreparedRadialCover n ρ)
 
 theorem positive_integral_winding {n k : ℕ} {c : Fin n → Point}
     (v : Fin k → Fin n) (hzero : ∀ i, c i ≠ (0, 0))
-    (hpos : 0 < ∑ j : Fin k, SignedAngle.turn (c (v j)) (c (v (finRotate k j)))) :
+    (hpos : 0 < ∑ j : Fin k, Geometry.Basic.SignedAngle.turn (c (v j)) (c (v (finRotate k j)))) :
     ∃ w : ℕ, 0 < w ∧
-      (∑ j : Fin k, AngleIncrement.signedIncrement (c (v j))
+      (∑ j : Fin k, Geometry.Basic.AngleIncrement.signedIncrement (c (v j))
         (c (v (finRotate k j)))) = 2 * Real.pi * (w : ℝ) := by
-  have hturn (i j : Fin n) : SignedAngle.turn (c i) (c j) =
-      AngleIncrement.signedIncrement (c i) (c j) / (2 * Real.pi) := by
-    rw [SignedAngle.turn, AngleIncrement.signed_value_eq_increment
+  have hturn (i j : Fin n) : Geometry.Basic.SignedAngle.turn (c i) (c j) =
+      Geometry.Basic.AngleIncrement.signedIncrement (c i) (c j) / (2 * Real.pi) := by
+    rw [Geometry.Basic.SignedAngle.turn, DiskCovering.Energy.SupportCapacity.AngleIncrement.signed_value_eq_increment
       (site_length_pos hzero i) (site_length_pos hzero j)]
   simp_rw [hturn] at hpos
   rw [← Finset.sum_div] at hpos
   have hpi : 0 < 2 * Real.pi := by positivity
   have hpositive := (div_pos_iff_of_pos_right hpi).mp hpos
   obtain ⟨w, hw⟩ := Real.Angle.coe_eq_zero_iff.mp
-    (AngleIncrement.cycle_sum_coe_eq_zero (finRotate k) (fun j => c (v j))
+    (Geometry.Basic.AngleIncrement.cycle_sum_coe_eq_zero (finRotate k) (fun j => c (v j))
       (fun j => hzero (v j)))
   rw [zsmul_eq_mul] at hw
   have hwprod : 0 < (w : ℝ) * (2 * Real.pi) := by rw [hw]; exact hpositive
@@ -249,7 +253,7 @@ theorem exists_supported_positive_cycle {n : ℕ} {ρ : ℝ}
     ∃ d : SimpleCycle (rim C.center (interiorSites C.center)),
       3 ≤ d.length ∧ d.length ≤ (interiorSites C.center).card ∧
       (∃ w : ℕ, 0 < w ∧
-        (∑ j : Fin d.length, AngleIncrement.signedIncrement (C.center (d.vertex j))
+        (∑ j : Fin d.length, Geometry.Basic.AngleIncrement.signedIncrement (C.center (d.vertex j))
           (C.center (d.vertex (finRotate d.length j)))) = 2 * Real.pi * (w : ℝ)) ∧
       ∀ j : Fin d.length, ∃ g : VoronoiFace C.center, ∃ o : Fin C.m,
         o ∈ unitBoundaryCells C.center ∧
@@ -259,7 +263,7 @@ theorem exists_supported_positive_cycle {n : ℕ} {ρ : ℝ}
   have htotal := inner_rim_turn_one C hρ hzero hline
   obtain ⟨d, hpositive⟩ := exists_positive_weight_cycle
     (rim C.center (interiorSites C.center))
-    (fun a b => SignedAngle.turn (C.center a) (C.center b))
+    (fun a b => Geometry.Basic.SignedAngle.turn (C.center a) (C.center b))
     (rim_balanced C.normalizedCover _) (by rw [htotal]; norm_num)
   have hthree : 3 ≤ d.length := d.length_ge_three
     (rim_no_self C.center _) (fun _ _ he => rim_no_reverse he)
@@ -276,4 +280,4 @@ theorem exists_supported_positive_cycle {n : ℕ} {ρ : ℝ}
   exact inner_rim_support C (d.edge_mem j)
 
 end
-end DiskCovering.N19.Classification.PositiveCycle
+end DiskCovering.N19.Lower.Classification.PositiveCycle

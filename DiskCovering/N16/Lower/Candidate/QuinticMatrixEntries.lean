@@ -1,8 +1,23 @@
 module
 
 public import DiskCovering.N16.Lower.Candidate.QuinticMatrixWordsCheck
+meta import DiskCovering.N16.Lower.Candidate.QuinticMatrixWordsCheck
 
 @[expose] public section
+
+namespace DiskCovering.N16.Lower.Candidate.QuinticState
+
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
+
+def blockCount : Nat := 4368
+
+def matrixWord (b : Fin blockCount) (i j : Fin 11) : Int :=
+  (fastBlock b.val)[i.val * 11 + j.val]!
+
+def matrixAt (b : Fin blockCount) : Matrix (Fin 11) (Fin 11) ℚ :=
+  fun i j => (matrixWord b i j : ℚ)
+
+end DiskCovering.N16.Lower.Candidate.QuinticState
 
 /-! Relate each decoded matrix entry to the corresponding fast block.
 The copying loop preserves the original bounded row and column indices. -/
@@ -10,11 +25,11 @@ The copying loop preserves the original bounded row and column indices. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticMatrixEntries
+namespace DiskCovering.N16.Lower.Candidate.QuinticMatrixEntries
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
-open DiskCovering.N16.Candidate.QuinticState
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticState
 
 def copyLoop (b : Nat) (block : Array Int) (k : Nat) (acc : Array Int) : Array Int :=
   if hk : k < 121 then
@@ -279,17 +294,12 @@ theorem fastMatrixWords_entry (q : Fin 4368) (k : Fin 121) :
 
 theorem matrixAt_fastBlock (b : Fin 4368) (i j : Fin 11) :
     matrixAt b i j =
-      ((fastBlock b.val)[i.val*11+j.val]! : ℚ) := by
-  let k : Fin 121 := ⟨i.val*11+j.val, by omega⟩
-  have hw := (allFin_eq_true_iff
-    (fun p : Fin 4368 × (Fin 11 × Fin 11) =>
-      fastMatrixWords[p.1.val*121 + (p.2.1.val*11 + p.2.2.val)]! =
-        matrixWord p.1 p.2.1 p.2.2)).mp
-    matrixWordsBindingCheck_true (b, (i, j))
-  have hf := fastMatrixWords_entry b k
-  have hword : matrixWord b i j = (fastBlock b.val)[i.val*11+j.val]! :=
-    hw.symm.trans (by simpa only [k] using hf)
-  change (matrixWord b i j : ℚ) = _
-  exact_mod_cast hword
+      ((fastBlock b.val)[i.val*11+j.val]! : ℚ) := rfl
 
-end DiskCovering.N16.Candidate.QuinticMatrixEntries
+theorem fastMatrixWordsNative_entry (b : Fin 4368) (i j : Fin 11) :
+    (DiskCovering.N16.Lower.NativeKernel.fastMatrixWordsNative DiskCovering.N16.Lower.Candidate.QuinticData.words)[
+      b.val * 121 + (i.val * 11 + j.val)]! = matrixWord b i j := by
+  rw [fastMatrixWordsNative_eq]
+  exact fastMatrixWords_entry b ⟨i.val * 11 + j.val, by omega⟩
+
+end DiskCovering.N16.Lower.Candidate.QuinticMatrixEntries

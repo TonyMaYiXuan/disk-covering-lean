@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.FanB12Retained
 
 /-! Restore the explicit B12 face formula into the original indexed rows. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -254,4 +255,4 @@ theorem b12_fan_source (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12) :
     b12_retained_fan_models ρ s hB key a site houter hfaces⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

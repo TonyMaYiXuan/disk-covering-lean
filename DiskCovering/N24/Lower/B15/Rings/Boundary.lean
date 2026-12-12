@@ -4,8 +4,11 @@ public import DiskCovering.N24.Lower.B15.Rings.OriginalRods
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open SharpMap B14.PlacedStress Kernels.SignedBudget UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.N24.Lower.B15.SharpMap B14.PlacedStress DiskCovering.N24.Lower.Exact.Kernels.SignedBudget DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi
 open scoped BigOperators
 
 def pin15 (i : Fin 15) : Fin 80 := ⟨24+i.val,by have :=i.isLt;omega⟩
@@ -13,7 +16,7 @@ def ring15 : List (Fin 80×Fin 80) := List.ofFn (fun i : Fin 15=>(pin15 i,pin15 
 
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {hb : D.B=15} {fs : List ℕ}
-variable (P : Placed D hb fs) (r : Packet.Row)
+variable (P : Placed D hb fs) (r : DiskCovering.N24.Lower.B15.Packet.Row)
 
 theorem coords_pin (i : Fin 15) : coords P r (pin15 i)=D.boundary.switch (seam P i) := by
   have h := i.isLt
@@ -81,11 +84,11 @@ theorem polygon_floor (hR : D.rho≤comparisonRadius) :
   apply (arc_floor D hR hb).trans_eq
   apply Finset.sum_congr rfl
   intro i _
-  change B16.arcEnergy (2*D.halfArc i)=cross (boundaryPoint _) (boundaryPoint (D.boundary.turns i.succ))/2+
+  change DiskCovering.N24.Lower.B16.arcEnergy (2*D.halfArc i)=cross (boundaryPoint _) (boundaryPoint (D.boundary.turns i.succ))/2+
     sqDist (boundaryPoint _) (boundaryPoint (D.boundary.turns i.succ))/5
-  rw [B16.consecutive_energy,D.halfArc_eq_pi_mul]
-  unfold RadialStrictVoronoiCover.arc
+  rw [DiskCovering.N24.Lower.B16.consecutive_energy,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.halfArc_eq_pi_mul D)]
+  unfold DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc
   ring_nf
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

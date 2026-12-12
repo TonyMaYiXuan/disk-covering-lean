@@ -13,14 +13,14 @@ distance.  The additional arccosine and derivative factors use that distance;
 in particular no marked owner or origin vertex gets a second free radius.
 -/
 
-namespace DiskCovering.SupportCapacity.MarkedPointCertificate
+namespace DiskCovering.Energy.SupportCapacity.MarkedPointCertificate
 
-open DiskCovering.Interval
-open RadialCalculus CapacityCalculus MarkedCalculus
+open Exact.Interval
+open DiskCovering.Energy.SupportCapacity.RadialCalculus DiskCovering.Energy.SupportCapacity.CapacityCalculus DiskCovering.Energy.SupportCapacity.MarkedCalculus
 
 structure Certificate where
   double : Bool
-  base : ScalarPointCertificate.Certificate
+  base : DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.Certificate
   price : ℚ
   intercept : ℚ
   acosHi : ℚ
@@ -29,10 +29,10 @@ structure Certificate where
 
 def argument (r : ℚ) (c : Certificate) : Bounds :=
   if c.double then
-    addBounds (scaleBounds (ScalarPointCertificate.distance r c.base) (1 / 4))
-      (scaleBounds (ScalarPointCertificate.reciprocal
-        (ScalarPointCertificate.distance r c.base)) (3 / 4))
-  else scaleBounds (subBounds (ScalarPointCertificate.distance r c.base)
+    addBounds (scaleBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base) (1 / 4))
+      (scaleBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal
+        (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base)) (3 / 4))
+  else scaleBounds (subBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base)
     (pointBounds 1)) (1 / 2)
 
 def argumentRadicand (r : ℚ) (c : Certificate) : Bounds :=
@@ -41,32 +41,32 @@ def argumentRadicand (r : ℚ) (c : Certificate) : Bounds :=
 def innerFirst (r : ℚ) (c : Certificate) : Bounds :=
   if c.double then
     scaleBounds (subBounds (pointBounds 1)
-      (scaleBounds (ScalarPointCertificate.reciprocal
-        (mulBounds (ScalarPointCertificate.distance r c.base)
-          (ScalarPointCertificate.distance r c.base))) 3)) (1 / 4)
+      (scaleBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal
+        (mulBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base)
+          (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base))) 3)) (1 / 4)
   else pointBounds (1 / 2)
 
 def radialFirstBounds (r : ℚ) (c : Certificate) : Bounds :=
-  mulBounds (mulBounds (mulBounds ScalarTrigInterval.piBounds c.base.sinRef)
-    (ScalarPointCertificate.distance r c.base))
-    (ScalarPointCertificate.reciprocal c.base.rootRadial)
+  mulBounds (mulBounds (mulBounds Exact.Interval.ScalarTrigInterval.piBounds c.base.sinRef)
+    (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base))
+    (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal c.base.rootRadial)
 
 def acosFirstBounds (c : Certificate) : Bounds :=
-  negBounds (ScalarPointCertificate.reciprocal c.acosRoot)
+  negBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal c.acosRoot)
 
 def extraDerivative (r : ℚ) (c : Certificate) : Bounds :=
   mulBounds (mulBounds (mulBounds (acosFirstBounds c) (innerFirst r c))
-    (radialFirstBounds r c)) (ScalarPointCertificate.reciprocal ScalarTrigInterval.piBounds)
+    (radialFirstBounds r c)) (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal Exact.Interval.ScalarTrigInterval.piBounds)
 
 def derivative (r : ℚ) (c : Certificate) : Bounds :=
   if c.double then extraDerivative r c
-  else scaleBounds (addBounds (ScalarPointCertificate.derivativeBounds r c.base)
+  else scaleBounds (addBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.derivativeBounds r c.base)
     (extraDerivative r c)) (1 / 2)
 
 def valueHi (c : Certificate) : ℚ :=
   if c.double then c.acosHi + 1 / 6 else (c.base.valueHi + c.acosHi) / 2
 
-def tangent (r cap : ℚ) (c : Certificate) : TangentSupport.Certificate :=
+def tangent (r cap : ℚ) (c : Certificate) : DiskCovering.Energy.SupportCapacity.TangentSupport.Certificate :=
   { reference := c.base.reference
     price := c.price
     valueHi := valueHi c
@@ -75,29 +75,29 @@ def tangent (r cap : ℚ) (c : Certificate) : TangentSupport.Certificate :=
     intercept := c.intercept }
 
 def check (r cap : ℚ) (c : Certificate) : Bool :=
-  ScalarPointCertificate.check r cap c.base &&
-  RationalTrig.checkCosTurn (c.acosHi / 2) c.cosValue.lo c.cosValue.hi &&
+  DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.check r cap c.base &&
+  Exact.Interval.RationalTrig.checkCosTurn (c.acosHi / 2) c.cosValue.lo c.cosValue.hi &&
   decide (c.base.repeated = false ∧
-    0 < (ScalarPointCertificate.distance r c.base).lo ∧
-    (ScalarPointCertificate.distance r c.base).hi < 3 ∧
+    0 < (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base).lo ∧
+    (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base).hi < 3 ∧
     0 < c.base.rootRadial.lo ∧
-    0 < (mulBounds (ScalarPointCertificate.distance r c.base)
-      (ScalarPointCertificate.distance r c.base)).lo ∧
+    0 < (mulBounds (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base)
+      (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base)).lo ∧
     0 ≤ (argument r c).lo ∧ (argument r c).hi ≤ 1 ∧
     CheckSqrt (argumentRadicand r c) c.acosRoot ∧ 0 < c.acosRoot.lo ∧
     0 ≤ c.acosHi ∧ c.acosHi ≤ 1 / 2 ∧ c.cosValue.hi ≤ (argument r c).lo) &&
-  TangentSupport.check (tangent r cap c)
+  DiskCovering.Energy.SupportCapacity.TangentSupport.check (tangent r cap c)
 
 theorem base_checked {r cap : ℚ} {c : Certificate} (h : check r cap c = true) :
-    ScalarPointCertificate.check r cap c.base = true :=
+    DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.check r cap c.base = true :=
   (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).1).1
 
 private theorem acos_turn_upper {x : ℝ} {v : ℚ} (c : Bounds)
-    (hc : RationalTrig.checkCosTurn (v / 2) c.lo c.hi = true)
+    (hc : Exact.Interval.RationalTrig.checkCosTurn (v / 2) c.lo c.hi = true)
     (hv0 : 0 ≤ v) (_hv1 : v ≤ 1 / 2)
     (hx : x ∈ Set.Icc (-1 : ℝ) 1) (hcos : (c.hi : ℝ) ≤ x) :
     Real.arccos x / Real.pi ≤ (v : ℝ) := by
-  have hcos' := (ScalarPointCertificate.cos_pi_contains v c hc).2.trans hcos
+  have hcos' := (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.cos_pi_contains v c hc).2.trans hcos
   have hv0R : (0 : ℝ) ≤ v := by exact_mod_cast hv0
   have htheta0 : 0 ≤ Real.pi * (v : ℝ) := mul_nonneg Real.pi_pos.le hv0R
   have harc : Real.arccos x ≤ Real.pi * (v : ℝ) := by
@@ -119,19 +119,19 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hh
   rcases hh with ⟨hbase, hcos, hsingle, htpos, htHi, hqpos, htsqpos,
     harglo, harghi, hroot, hrootpos, hv0, hv1, hcosarg, htangent⟩
-  have hf := ScalarPointCertificate.point_sound hr hr' c.base hbase
+  have hf := DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.point_sound hr hr' c.base hbase
   let a : ℝ := c.base.reference
   let t : ℝ := radial (r : ℝ) a
   let arg : ℝ := if c.double then lensInner t else (t - 1) / 2
   let iFirst : ℝ := if c.double then lensInnerFirst t else 1 / 2
-  have ht : Contains (ScalarPointCertificate.distance r c.base) t := hf.radial_mem
+  have ht : Contains (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base) t := hf.radial_mem
   have harg : Contains (argument r c) arg := by
     cases hd : c.double
     · have hp := scaleBounds_contains
         (subBounds_contains ht (pointBounds_contains 1)) (1 / 2)
       simpa [argument, arg, hd, div_eq_mul_inv] using hp
     · have hp := addBounds_contains (scaleBounds_contains ht (1 / 4))
-        (scaleBounds_contains (ScalarPointCertificate.reciprocal_contains htpos ht) (3 / 4))
+        (scaleBounds_contains (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal_contains htpos ht) (3 / 4))
       convert hp using 1
       · simp [argument, hd]
       · dsimp [arg, lensInner]
@@ -142,7 +142,7 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
     · simpa [innerFirst, iFirst, hd] using pointBounds_contains (1 / 2)
     · have hp := scaleBounds_contains
         (subBounds_contains (pointBounds_contains 1)
-          (scaleBounds_contains (ScalarPointCertificate.reciprocal_contains htsqpos
+          (scaleBounds_contains (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal_contains htsqpos
             (mulBounds_contains ht ht)) 3)) (1 / 4)
       convert hp using 1
       · simp [innerFirst, hd]
@@ -150,32 +150,32 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
         simp only [hd, ite_true]
         ring
   have hrootMem : Contains c.acosRoot (Real.sqrt (1 - arg ^ 2)) := by
-    apply Interval.sqrt hroot
+    apply Exact.Interval.sqrt hroot
     simpa [argumentRadicand, pow_two] using subBounds_contains
       (pointBounds_contains 1) (mulBounds_contains harg harg)
   have hAFirst : Contains (acosFirstBounds c) (acosFirst arg) := by
-    have hp := negBounds_contains (ScalarPointCertificate.reciprocal_contains hrootpos hrootMem)
+    have hp := negBounds_contains (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal_contains hrootpos hrootMem)
     simpa [acosFirstBounds, acosFirst, div_eq_mul_inv] using hp
   have hTFirst : Contains (radialFirstBounds r c) (radialFirst (r : ℝ) a) := by
     have hp := mulBounds_contains
-      (mulBounds_contains (mulBounds_contains ScalarTrigInterval.pi_contains hf.sin_mem) ht)
-      (ScalarPointCertificate.reciprocal_contains hqpos hf.radial_root_mem)
+      (mulBounds_contains (mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains hf.sin_mem) ht)
+      (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal_contains hqpos hf.radial_root_mem)
     change Contains (radialFirstBounds r c)
-      (Real.pi * Real.sin (Real.pi * a) * t / SupportCapacity.radialRoot (r : ℝ) a)
-    simpa only [radialFirstBounds, SupportCapacity.radialRoot, div_eq_mul_inv] using hp
+      (Real.pi * Real.sin (Real.pi * a) * t / DiskCovering.Energy.SupportCapacity.radialRoot (r : ℝ) a)
+    simpa only [radialFirstBounds, DiskCovering.Energy.SupportCapacity.radialRoot, div_eq_mul_inv] using hp
   have hextra : Contains (extraDerivative r c)
       (acosFirst arg * iFirst * radialFirst (r : ℝ) a / Real.pi) := by
-    have hpi : 0 < ScalarTrigInterval.piBounds.lo := by norm_num [ScalarTrigInterval.piBounds]
+    have hpi : 0 < Exact.Interval.ScalarTrigInterval.piBounds.lo := by norm_num [Exact.Interval.ScalarTrigInterval.piBounds]
     have hp := mulBounds_contains (mulBounds_contains
       (mulBounds_contains hAFirst hiFirst) hTFirst)
-      (ScalarPointCertificate.reciprocal_contains hpi ScalarTrigInterval.pi_contains)
+      (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.reciprocal_contains hpi Exact.Interval.ScalarTrigInterval.pi_contains)
     simpa [extraDerivative, div_eq_mul_inv] using hp
   have hFvalue : single (r : ℝ) a ≤ (c.base.valueHi : ℝ) := by
-    simpa [single, ScalarPointCertificate.numerator, ScalarPointCertificate.offset,
+    simpa [single, DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.numerator, DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.offset,
       hsingle, a] using hf.value_le
-  have hFderivative : Contains (ScalarPointCertificate.derivativeBounds r c.base)
+  have hFderivative : Contains (DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.derivativeBounds r c.base)
       (singleFirst (r : ℝ) a) := by
-    simpa [singleFirst, ScalarPointCertificate.numerator, ScalarPointCertificate.offset,
+    simpa [singleFirst, DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.numerator, DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.offset,
       hsingle, a] using hf.derivative_mem
   have hAvalue : Real.arccos arg / Real.pi ≤ (c.acosHi : ℝ) := by
     have hlo : (0 : ℝ) ≤ (argument r c).lo := by exact_mod_cast harglo
@@ -184,7 +184,7 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
     exact acos_turn_upper c.cosValue hcos hv0 hv1
       ⟨by linarith [harg.1], harg.2.trans hhi⟩ (hcosargR.trans harg.1)
   have hT : radial (r : ℝ) a < 3 := by
-    have hT' : ((ScalarPointCertificate.distance r c.base).hi : ℝ) < 3 := by exact_mod_cast htHi
+    have hT' : ((DiskCovering.Energy.SupportCapacity.ScalarPointCertificate.distance r c.base).hi : ℝ) < 3 := by exact_mod_cast htHi
     exact ht.2.trans_lt hT'
   cases hdouble : c.double
   · have hd : Contains (derivative r c) (markedSingleFirst (r : ℝ) a) := by
@@ -201,7 +201,7 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
       have hA := hAvalue
       simp only [arg, hdouble, Bool.false_eq_true, ite_false] at hA
       linarith
-    have hout := MarkedSupport.single_line_of_point hr hr' (tangent r cap c) htangent hcap
+    have hout := DiskCovering.Energy.SupportCapacity.MarkedSupport.single_line_of_point hr hr' (tangent r cap c) htangent hcap
       hf.reference_mem hT hv hd x hx
     simpa [tangent, hdouble] using hout
   · have hd : Contains (derivative r c) (markedDoubleFirst (r : ℝ) a) := by
@@ -213,8 +213,8 @@ theorem check_sound {r cap : ℚ} (hr : 0 < (r : ℝ)) (hr' : (r : ℝ) ≤ 2 / 
       have hA := hAvalue
       simp only [arg, hdouble, ite_true] at hA
       linarith
-    have hout := MarkedSupport.double_line_of_point hr hr' (tangent r cap c) htangent hcap
+    have hout := DiskCovering.Energy.SupportCapacity.MarkedSupport.double_line_of_point hr hr' (tangent r cap c) htangent hcap
       hf.reference_mem hT hv hd x hx
     simpa [tangent, hdouble] using hout
 
-end DiskCovering.SupportCapacity.MarkedPointCertificate
+end DiskCovering.Energy.SupportCapacity.MarkedPointCertificate

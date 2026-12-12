@@ -4,7 +4,7 @@ public import DiskCovering.Exact.Root.ClosedBox
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Exact.Root
 
 /-- Finite numerical conditions for tightening a box under difference bounds.
 Every new endpoint is justified by an old endpoint or one difference bound.
@@ -33,4 +33,4 @@ theorem ClosedBox.contains_of_differenceRefines {n : ℕ}
     · exact (difference_upper hx hm i j).trans hu
 
 
-end DiskCovering
+end DiskCovering.Exact.Root

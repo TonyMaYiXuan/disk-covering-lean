@@ -3,7 +3,7 @@ module
 public import DiskCovering.N22.Lower.Classification.FullWheelExclusion
 public import DiskCovering.N22.Lower.Classification.OwnerSelection
 public import DiskCovering.N22.Lower.Classification.BoundaryChordCapacity
-public import DiskCovering.N22.Lower.Compact.Certificates.D3WheelChordRectangles
+public import DiskCovering.N22.Lower.Residual.Compact.Certificates.D3WheelChordRectangles
 
 @[expose] public section
 
@@ -12,10 +12,11 @@ radius.  Each line is an actual chord inequality accepted over its whole
 arc/chord domain. The selected owner sets retain their original arcs.
 The concluding interfaces use actual faces and actual common-vertex fans. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open Residual Residual.ChordRectangleCertificate
-open Certificates.D3WheelChordRectangles
+open DiskCovering.N22.Lower.Residual Residual.Compact.ChordRectangleCertificate
+open Residual.Compact.Certificates.D3WheelChordRectangles
 open scoped BigOperators
 noncomputable section
 
@@ -84,7 +85,7 @@ theorem d3_wheel_deficit_lower (hB : D.B=14) (hk : C.cycle.length=7)
 
 theorem d3_seven_owner_count (hB : D.B=14) (hk : C.cycle.length=7) : C.K=7 := by
   have h := C.actual_scalar_census
-  unfold CountClassification.Survives at h
+  unfold Residual.CountClassification.Survives at h
   omega
 
 theorem wheel_two_class_budget (T : Finset (Fin C.K)) {c₀ c₁ p : ℝ}
@@ -109,7 +110,7 @@ owners once the actual central seven-wheel is present. -/
 theorem d3_wheel_sparse_ear_resource_impossible (hB : D.B=14) (hk : C.cycle.length=7)
     (hWheel : C.FullWheel) (S : Finset (Fin D.B)) (hS : S.card=3)
     (hused : (S∩C.supportOwners).card≤1)
-    (harc : (∑ o∈S,D.arc o)≤(chordArcCap:ℝ)) : False := by
+    (harc : (∑ o∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(chordArcCap:ℝ)) : False := by
   have hK := C.d3_seven_owner_count hB hk
   have hcount : C.cycle.length=C.K := by omega
   have hsel : (C.ownerSelection S).card≤1 := by rw [C.ownerSelection_card S]; exact hused
@@ -141,7 +142,7 @@ theorem d3_wheel_ear_has_two_supports (hB : D.B=14) (hk : C.cycle.length=7)
 theorem d3_wheel_double_ear_resource_impossible (hB : D.B=14) (hk : C.cycle.length=7)
     (hWheel : C.FullWheel) (S : Finset (Fin D.B)) (hS : S.card=5)
     (hused : (S∩C.supportOwners).card=3)
-    (harc : (∑ o∈S,D.arc o)≤(fanArcCap:ℝ)) : False := by
+    (harc : (∑ o∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(fanArcCap:ℝ)) : False := by
   have hK := C.d3_seven_owner_count hB hk
   have hcount : C.cycle.length=C.K := by omega
   have hsel : (C.ownerSelection S).card=3 := by rw [C.ownerSelection_card S]; exact hused
@@ -191,8 +192,8 @@ theorem d3_wheel_ear_far_fan_resources_impossible (hB : D.B=14) (hk : C.cycle.le
     (hWheel : C.FullWheel) (S T : Finset (Fin D.B))
     (hS : S.card=3) (hT : T.card=4) (hdis : Disjoint S T)
     (hsused : (S∩C.supportOwners).card=2) (htused : (T∩C.supportOwners).card=2)
-    (hsarc : (∑ o∈S,D.arc o)≤(chordArcCap:ℝ))
-    (htarc : (∑ o∈T,D.arc o)≤(fanArcCap:ℝ)) : False := by
+    (hsarc : (∑ o∈S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(chordArcCap:ℝ))
+    (htarc : (∑ o∈T,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤(fanArcCap:ℝ)) : False := by
   have hK := C.d3_seven_owner_count hB hk
   have hcount : C.cycle.length=C.K := by omega
   have hSc : (C.ownerSelection S).card=2 := by rw [C.ownerSelection_card S]; exact hsused
@@ -234,4 +235,4 @@ end StrictVoronoiCover.ActualAngularCycle
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

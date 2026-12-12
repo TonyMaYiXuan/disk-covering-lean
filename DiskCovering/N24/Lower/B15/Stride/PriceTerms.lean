@@ -8,16 +8,16 @@ public import DiskCovering.Energy.Schur.HermitianSchur
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.RadialCost
-open Cells
+namespace DiskCovering.N24.Lower.B15.Stride.RadialCost
+open DiskCovering.N24.Lower.B15.Stride.Cells
 open scoped BigOperators
 abbrev Port (c : Cell) := Fin (m c)
 abbrev cosUnit : Int := 10^9
-abbrev matrixScale : Int := (Circle.massScale:ℤ)*cosUnit
+abbrev matrixScale : Int := (DiskCovering.N24.Lower.B15.Circle.massScale:ℤ)*cosUnit
 
 def lft (c : Cell) (p : Pair) := pairIndex c (ends (cellModel c) p).1
 def rgt (c : Cell) (p : Pair) := pairIndex c (ends (cellModel c) p).2
-def weight (c : Cell) (p : Pair) : ℚ := (stiffness (cellModel c) p:ℚ)/Circle.massScale
+def weight (c : Cell) (p : Pair) : ℚ := (stiffness (cellModel c) p:ℚ)/DiskCovering.N24.Lower.B15.Circle.massScale
 def expanded (c : Cell) := cellWord c 3 == 1
 def priceDen (c : Cell) := if expanded c then tariff c 0 else tariff c 1
 def globalPrice (c : Cell) : ℚ := ((if expanded c then tariff c 1 else tariff c 0):ℚ)/priceDen c
@@ -91,6 +91,6 @@ theorem quadratic_gram (c : Cell) (β : List ℕ) (r : Port c→ℝ) :
     2*ticks c β p*r (lft c p)*r (rgt c p))=_
   unfold weight co Template.upper ticks
   push_cast
-  norm_num [Circle.massScale,matrixScale,cosUnit];ring
+  norm_num [DiskCovering.N24.Lower.B15.Circle.massScale,matrixScale,cosUnit];ring
 
-end DiskCovering.N24.B15.Stride.RadialCost
+end DiskCovering.N24.Lower.B15.Stride.RadialCost

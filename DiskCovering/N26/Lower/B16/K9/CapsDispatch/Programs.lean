@@ -4,9 +4,13 @@ public import DiskCovering.N26.Lower.B16.K9.CapsDispatch.Model
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineCapsDispatch
-open CompactData Classification Classification.ActualCentral B16Ring B16Caps.Fans
-open CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Residual.B16NineCapsDispatch
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (index)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Exact.Certificate.CompactStream DiskCovering.N26.Lower.Classification Classification.ActualCentral Ring.Residual.B16Ring Caps.Residual.B16Caps.Fans FanPrices.Residual.B16Caps.Fans
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 structure Hint where
   terminal : Terminal
@@ -120,7 +124,7 @@ theorem valid {data : Payload} (ok : checked data=true) {g : Group} (mem : g∈g
 theorem excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=16) (cut : Fin A.rim.size) (s9 : A.rim.size=9)
     (ten : (originalBlock A.root).card=10) (full : originalBlock A.root=interiorSites D.center)
-    (single : CentralBarrier.deepSites D.center={A.root.val}) (cap : R≤workingUpper)
+    (single : DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={A.root.val}) (cap : R≤workingUpper)
     (g : Group) (ok : g.paid=true) (eq : g.word=word D A hb cut)
     (p : Plan) (inc : p∈g.plans) (matchCore : p.core=centralCode D A hb cut) : False := by
   let r := fan D hb A full cut
@@ -141,4 +145,4 @@ theorem excludes {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.cent
     rw [eq,matchCore] at hit
     exact check_absent D A hm hb cut s9 ten full single cap _ _ hit
 
-end DiskCovering.N26.Residual.B16NineCapsDispatch
+end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Residual.B16NineCapsDispatch

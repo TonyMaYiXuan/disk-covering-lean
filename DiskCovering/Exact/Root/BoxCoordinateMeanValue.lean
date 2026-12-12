@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Normed.Group.Constructions
 @[expose] public section
 
 /-! Coordinatewise mean value estimate on a closed product of real intervals. -/
-namespace DiskCovering.BoxCoordinateMeanValue
+namespace DiskCovering.Exact.Root.BoxCoordinateMeanValue
 
 abbrev InBox {n : ℕ} (lo hi x : Fin n → ℝ) : Prop :=
   ∀ i, x i ∈ Set.Icc (lo i) (hi i)
@@ -77,4 +77,4 @@ theorem abs_sub_le {n : ℕ} {lo hi : Fin n → ℝ}
   have hn : walk n = q := by funext i; simp [walk, i.isLt]
   simpa only [h0, hn] using hsum n le_rfl
 
-end DiskCovering.BoxCoordinateMeanValue
+end DiskCovering.Exact.Root.BoxCoordinateMeanValue

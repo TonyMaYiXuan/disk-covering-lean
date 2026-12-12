@@ -3,20 +3,22 @@ module
 public import DiskCovering.N23.Lower.Candidate.GeometryBounds
 public import DiskCovering.N23.Lower.Candidate.ContactMechanics
 public import DiskCovering.Exact.Interval.IntervalRounded
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
 meta import DiskCovering.N23.Lower.Candidate.GeometryBounds
 meta import DiskCovering.N23.Lower.Candidate.ContactMechanics
 meta import DiskCovering.Exact.Interval.IntervalRounded
-meta import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+meta import DiskCovering.Energy.Graph.IntervalMatrixPositive
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! Small exact interval gates for the physical barycentric forces. All
 coordinate intervals come from the same four-variable root DAG. -/
-namespace DiskCovering.N23.Candidate.ContactBounds
-open DiskCovering.Interval GeometryBounds ContactMechanics
+namespace DiskCovering.N23.Lower.Candidate.ContactBounds
+open Root (boundaryAt centersAt faceWitnessAt)
+open Geometry.Basic (cross dot vsub)
+open Exact.Interval DiskCovering.N23.Lower.Candidate.GeometryBounds DiskCovering.N23.Lower.Candidate.ContactMechanics
 open scoped BigOperators
 
 def subPoint (a b : PointBox) : PointBox := (subBounds a.1 b.1,subBounds a.2 b.2)
@@ -40,11 +42,11 @@ theorem dotBox_contains {a b : PointBox} {p q : Point}
     Contains (dotBox a b) (dot p q) :=
   addBounds_contains (mulBounds_contains hp.1 hq.1) (mulBounds_contains hp.2 hq.2)
 theorem tangentBox_contains {a : PointBox} {p : Point} (hp : ContainsPoint a p) :
-    ContainsPoint (tangentBox a) (Stationarity.tangent p) :=
+    ContainsPoint (tangentBox a) (Energy.Graph.Stationarity.tangent p) :=
   ⟨negBounds_contains hp.2,hp.1⟩
 theorem inverseBox_contains {a : Bounds} {x : ℝ}
     (ha : 0 < a.lo ∨ a.hi < 0) (hx : Contains a x) :
-    Contains (inverseBox a) x⁻¹ := Interval.inv ⟨ha,le_rfl,le_rfl⟩ hx
+    Contains (inverseBox a) x⁻¹ := Exact.Interval.inv ⟨ha,le_rfl,le_rfl⟩ hx
 
 def faceDen (f : Fin 23) : Bounds :=
   crossBox (subPoint (centerBox (faceOwner f 1)) (centerBox (faceOwner f 0)))
@@ -70,7 +72,7 @@ theorem faceDen_contains (z : Root.Vector) (hz : z ∈ Root.RootBox) (f : Fin 23
 theorem outerDen_contains (z : Root.Vector) (hz : z ∈ Root.RootBox) (b : Fin 15) :
     Contains (outerDen b)
       (dot (vsub (centersAt z (boundaryOwner b 0)) (centersAt z (boundaryOwner b 1)))
-        (Stationarity.tangent (boundaryAt z b))) :=
+        (Energy.Graph.Stationarity.tangent (boundaryAt z b))) :=
   dotBox_contains
     (subPoint_contains (centerBox_contains z hz _) (centerBox_contains z hz _))
     (tangentBox_contains (boundaryBox_contains z hz _))
@@ -78,12 +80,12 @@ theorem outerDen_contains (z : Root.Vector) (hz : z ∈ Root.RootBox) (b : Fin 1
 theorem face_nonzero (z : Root.Vector) (hz : z ∈ Root.RootBox) (f : Fin 23) :
     cross (vsub (centersAt z (faceOwner f 1)) (centersAt z (faceOwner f 0)))
       (vsub (centersAt z (faceOwner f 2)) (centersAt z (faceOwner f 0))) ≠ 0 :=
-  Interval.ne_zero ((of_decide_eq_true nonzero_checked).1 f) (faceDen_contains z hz f)
+  Exact.Interval.ne_zero ((of_decide_eq_true nonzero_checked).1 f) (faceDen_contains z hz f)
 
 theorem outer_nonzero (z : Root.Vector) (hz : z ∈ Root.RootBox) (b : Fin 15) :
     dot (vsub (centersAt z (boundaryOwner b 0)) (centersAt z (boundaryOwner b 1)))
-      (Stationarity.tangent (boundaryAt z b)) ≠ 0 :=
-  Interval.ne_zero ((of_decide_eq_true nonzero_checked).2 b) (outerDen_contains z hz b)
+      (Energy.Graph.Stationarity.tangent (boundaryAt z b)) ≠ 0 :=
+  Exact.Interval.ne_zero ((of_decide_eq_true nonzero_checked).2 b) (outerDen_contains z hz b)
 
 def faceBeta (f : Fin 23) : Bounds :=
   mulBounds (crossBox (subPoint (faceWitnessBox f) (centerBox (faceOwner f 0)))
@@ -156,9 +158,9 @@ theorem outerPrice_positive (z : Root.Vector) (hz : z ∈ Root.RootBox)
 
 def starGradientBox {J : Type*} [Fintype J]
     (owner : J → Fin 23) (prices : J → Bounds) (q : PointBox) (i : Fin 23) : PointBox :=
-  (IntervalMatrixPositive.sumBounds fun j => if owner j = i then
+  (Energy.Graph.IntervalMatrixPositive.sumBounds fun j => if owner j = i then
       mulBounds (scaleBounds (prices j) 2) (subBounds (centerBox i).1 q.1) else pointBounds 0,
-   IntervalMatrixPositive.sumBounds fun j => if owner j = i then
+   Energy.Graph.IntervalMatrixPositive.sumBounds fun j => if owner j = i then
       mulBounds (scaleBounds (prices j) 2) (subBounds (centerBox i).2 q.2) else pointBounds 0)
 
 theorem starGradientBox_contains {J : Type*} [Fintype J]
@@ -169,7 +171,7 @@ theorem starGradientBox_contains {J : Type*} [Fintype J]
       (∑ j, if owner j = i then 2*α j*(centersAt z i).1-2*α j*Q.1 else 0,
        ∑ j, if owner j = i then 2*α j*(centersAt z i).2-2*α j*Q.2 else 0) := by
   constructor
-  · apply IntervalMatrixPositive.sumBounds_contains
+  · apply Energy.Graph.IntervalMatrixPositive.sumBounds_contains
     intro j
     by_cases hj : owner j = i
     · simp only [hj,ite_true]
@@ -178,7 +180,7 @@ theorem starGradientBox_contains {J : Type*} [Fintype J]
       convert h using 1; push_cast; ring
     · simp only [hj,ite_false]
       simpa only [Rat.cast_zero] using (pointBounds_contains 0)
-  · apply IntervalMatrixPositive.sumBounds_contains
+  · apply Energy.Graph.IntervalMatrixPositive.sumBounds_contains
     intro j
     by_cases hj : owner j = i
     · simp only [hj,ite_true]
@@ -208,13 +210,13 @@ theorem gradientBox_contains (z : Root.Vector) (hz : z ∈ Root.RootBox)
       (boundaryBox_contains z hz ⟨k.val-23,by omega⟩) i
 
 def flattenBox (b : Fin 23 → PointBox) (j : Fin 45) : Bounds :=
-  let k := Constraints.sourceCoordinate j
+  let k := DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate j
   if k.val % 2 = 0 then (b ⟨k.val/2,by omega⟩).1 else (b ⟨k.val/2,by omega⟩).2
 
 theorem flattenBox_contains (b : Fin 23 → PointBox) (p : Fin 23 → Point)
     (hp : ∀ i, ContainsPoint (b i) (p i)) (j : Fin 45) :
-    Contains (flattenBox b j) (Constraints.flatten p j) := by
-  dsimp only [flattenBox, Constraints.flatten]
+    Contains (flattenBox b j) (DiskCovering.N23.Lower.Candidate.Constraints.flatten p j) := by
+  dsimp only [flattenBox, DiskCovering.N23.Lower.Candidate.Constraints.flatten]
   split_ifs
   · exact (hp _).1
   · exact (hp _).2
@@ -222,7 +224,7 @@ theorem flattenBox_contains (b : Fin 23 → PointBox) (p : Fin 23 → Point)
 /-- Checked outward rounding keeps all matrix endpoints on one small
 denominator, avoiding denominator growth in the 38-by-38 residual. -/
 def augmentedBox (i : Fin 46) (k : Fin 38) : Bounds :=
-  if h : i.val < 45 then Rounded.outward (10^60)
+  if h : i.val < 45 then Exact.Interval.Rounded.outward (10^60)
     (flattenBox (gradientBox k) ⟨i.val,h⟩) else pointBounds 1
 
 theorem augmentedBox_contains (z : Root.Vector) (hz : z ∈ Root.RootBox)
@@ -230,8 +232,8 @@ theorem augmentedBox_contains (z : Root.Vector) (hz : z ∈ Root.RootBox)
     Contains (augmentedBox i k) (augmented (centersAt z) (faceWitnessAt z) (boundaryAt z) i k) := by
   unfold augmentedBox augmented
   split_ifs with hi
-  · exact Rounded.outward_contains _ _
+  · exact Exact.Interval.Rounded.outward_contains _ _
       (flattenBox_contains _ _ (gradientBox_contains z hz k) ⟨i.val,hi⟩)
   · simpa only [Rat.cast_one] using (pointBounds_contains 1)
 
-end DiskCovering.N23.Candidate.ContactBounds
+end DiskCovering.N23.Lower.Candidate.ContactBounds

@@ -11,15 +11,18 @@ strict gain comes from the actual ρ<1/4, without a decimal price.
 Two such original clusters together with at most two remaining owners
 cannot cover the whole unit circle.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover (rho_quarter unit_circle_owner)
+open DiskCovering.N23.Lower.Classification (StrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle vsmul vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 theorem sharp_radial_cluster_width {w : Point} (hw : 1-2*D.rho≤length w) :
-    CircleDiskCapacity.width 1 (4*D.rho) (length w)<
+    DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length w)<
       1/2-Real.arcsin D.rho/Real.pi := by
   let d:=length w
   let c:=(d^2+1^2-(4*D.rho)^2)/(2*d*1)
@@ -55,8 +58,8 @@ private theorem radial_owner_footprint (K : Finset (Fin D.B)) (w : Point)
     (hK : ∀ j∈K,length (vsub (D.center (D.boundary.owner j)) w)≤3*D.rho)
     {j : Fin D.B} (hj : j∈K) {t : ℝ}
     (ht : sqDist (boundaryPoint t) (D.center (D.boundary.owner j))≤D.rho^2) :
-    FiniteCircularCaps.PeriodicCap (DiskRayCone.center w)
-      (CircleDiskCapacity.width 1 (4*D.rho) (length w)) t := by
+    DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center w)
+      (DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length w)) t := by
   have hlen : length (vsub (boundaryPoint t) (D.center (D.boundary.owner j)))≤D.rho := by
     apply length_le_of_sq_le (p:=vsub (boundaryPoint t) (D.center (D.boundary.owner j)))
       D.radius_nonneg
@@ -71,28 +74,28 @@ private theorem radial_owner_footprint (K : Finset (Fin D.B)) (w : Point)
     nlinarith [D.radius_nonneg]
   have hdist' : sqDist (vsmul 1 (boundaryPoint t)) w≤(4*D.rho)^2 := by
     simpa only [vsmul,one_mul] using hdist
-  exact CircleDiskCapacity.disk_footprint (by norm_num)
+  exact DiskCovering.Geometry.Circle.CircleDiskCapacity.disk_footprint (by norm_num)
     (by linarith [D.rho_quarter] : 0<length w) hdist'
 
 theorem two_radial_clusters_budget (S T : Finset (Fin D.B)) (w p : Point)
     (hw : 1-2*D.rho≤length w) (hp : 1-2*D.rho≤length p)
     (hS : ∀ j∈S,length (vsub (D.center (D.boundary.owner j)) w)≤3*D.rho)
     (hT : ∀ j∈T,length (vsub (D.center (D.boundary.owner j)) p)≤3*D.rho) :
-    1≤CircleDiskCapacity.width 1 (4*D.rho) (length w)+
-      CircleDiskCapacity.width 1 (4*D.rho) (length p)+
+    1≤DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length w)+
+      DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length p)+
       ((D.B-(S∪T).card : ℕ) : ℝ)*(Real.arcsin D.rho/Real.pi) := by
   let remaining := (Finset.univ : Finset (Fin D.B))\(S∪T)
   let J := Fin 2 ⊕ {j // j∈remaining}
   let c : J→Point := Sum.elim ![w,p] (fun j=>D.center (D.boundary.owner j.val))
   let cost : J→ℝ := Sum.elim
-    ![CircleDiskCapacity.width 1 (4*D.rho) (length w),
-      CircleDiskCapacity.width 1 (4*D.rho) (length p)]
+    ![DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length w),
+      DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length p)]
     (fun _=>Real.arcsin D.rho/Real.pi)
   have hcost : ∀ j,cost j∈Set.Icc (0 : ℝ) 1 := by
     intro j
     cases j with
     | inl i =>
-      fin_cases i <;> exact CircleDiskCapacity.width_mem _ _ _
+      fin_cases i <;> exact DiskCovering.Geometry.Circle.CircleDiskCapacity.width_mem _ _ _
     | inr i =>
       have h0 : 0≤Real.arcsin D.rho := by
         simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin D.radius_nonneg
@@ -100,21 +103,21 @@ theorem two_radial_clusters_budget (S T : Finset (Fin D.B)) (w p : Point)
       apply (div_le_iff₀ Real.pi_pos).2
       linarith [Real.arcsin_le_pi_div_two D.rho,Real.pi_pos]
   have hcover : ∀ t∈Set.Icc (0 : ℝ) 1,
-      ∃ j,FiniteCircularCaps.PeriodicCap (DiskRayCone.center (c j)) (cost j) t := by
+      ∃ j,DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (c j)) (cost j) t := by
     intro t _
     obtain ⟨j,hj⟩:=D.unit_circle_owner (boundaryPoint t) (boundaryPoint_sqNorm t)
     by_cases hs : j∈S
-    · exact ⟨Sum.inl 0,D.radial_owner_footprint S w hw hS hs hj⟩
+    · exact ⟨Sum.inl 0,(radial_owner_footprint D) S w hw hS hs hj⟩
     · by_cases ht : j∈T
-      · exact ⟨Sum.inl 1,D.radial_owner_footprint T p hp hT ht hj⟩
+      · exact ⟨Sum.inl 1,(radial_owner_footprint D) T p hp hT ht hj⟩
       · have hremaining : j∈remaining := by
           apply Finset.mem_sdiff.mpr
           exact ⟨Finset.mem_univ _,by simpa only [Finset.mem_union,not_or] using And.intro hs ht⟩
         refine ⟨Sum.inr ⟨j,hremaining⟩,?_⟩
-        exact UnitCircleCover.disk_footprint_cap D.radius_nonneg
+        exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap D.radius_nonneg
           (by linarith [D.rho_quarter]) hj
-  have h:=FiniteCircularCaps.one_le_sum_widths (fun j=>DiskRayCone.center (c j)) cost
-    (fun j=>DiskRayCone.center_mem (c j)) hcost hcover
+  have h:=DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center (c j)) cost
+    (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem (c j)) hcost hcover
   have hc : remaining.card=D.B-(S∪T).card := by
     dsimp only [remaining]
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),
@@ -131,9 +134,9 @@ theorem no_two_radial_clusters (S T : Finset (Fin D.B))
     (hw : 1-2*D.rho≤length w) (hp : 1-2*D.rho≤length p)
     (hS : ∀ j∈S,length (vsub (D.center (D.boundary.owner j)) w)≤3*D.rho)
     (hT : ∀ j∈T,length (vsub (D.center (D.boundary.owner j)) p)≤3*D.rho) : False := by
-  have h:=D.two_radial_clusters_budget S T w p hw hp hS hT
-  have hs:=D.sharp_radial_cluster_width hw
-  have ht:=D.sharp_radial_cluster_width hp
+  have h:=(two_radial_clusters_budget D) S T w p hw hp hS hT
+  have hs:=(sharp_radial_cluster_width D) hw
+  have ht:=(sharp_radial_cluster_width D) hp
   have hn : D.B-(S∪T).card≤2 := by omega
   have hnR : ((D.B-(S∪T).card : ℕ) : ℝ)≤2 := by exact_mod_cast hn
   have h0 : 0≤Real.arcsin D.rho/Real.pi := by
@@ -151,21 +154,21 @@ theorem radial_footprint_pair_budget (S T : Finset (Fin D.B))
     (hβ : β∈Set.Icc (0 : ℝ) 1)
     (hT : ∀ j∈T,∀ t : ℝ,
       sqDist (boundaryPoint t) (D.center (D.boundary.owner j))≤D.rho^2 →
-      FiniteCircularCaps.PeriodicCap (DiskRayCone.center p) β t) :
-    1≤CircleDiskCapacity.width 1 (4*D.rho) (length w)+β+
+      DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center p) β t) :
+    1≤DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length w)+β+
       ((D.B-(S∪T).card : ℕ) : ℝ)*(Real.arcsin D.rho/Real.pi) := by
   let remaining := (Finset.univ : Finset (Fin D.B))\(S∪T)
   let J := Fin 2 ⊕ {j // j∈remaining}
   let c : J→Point := Sum.elim ![w,p] (fun j=>D.center (D.boundary.owner j.val))
   let cost : J→ℝ := Sum.elim
-    ![CircleDiskCapacity.width 1 (4*D.rho) (length w),β]
+    ![DiskCovering.Geometry.Circle.CircleDiskCapacity.width 1 (4*D.rho) (length w),β]
     (fun _=>Real.arcsin D.rho/Real.pi)
   have hcost : ∀ j,cost j∈Set.Icc (0 : ℝ) 1 := by
     intro j
     cases j with
     | inl i =>
       fin_cases i
-      · exact CircleDiskCapacity.width_mem _ _ _
+      · exact DiskCovering.Geometry.Circle.CircleDiskCapacity.width_mem _ _ _
       · exact hβ
     | inr i =>
       have h0 : 0≤Real.arcsin D.rho := by
@@ -174,21 +177,21 @@ theorem radial_footprint_pair_budget (S T : Finset (Fin D.B))
       apply (div_le_iff₀ Real.pi_pos).2
       linarith [Real.arcsin_le_pi_div_two D.rho,Real.pi_pos]
   have hcover : ∀ t∈Set.Icc (0 : ℝ) 1,
-      ∃ j,FiniteCircularCaps.PeriodicCap (DiskRayCone.center (c j)) (cost j) t := by
+      ∃ j,DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (c j)) (cost j) t := by
     intro t _
     obtain ⟨j,hj⟩:=D.unit_circle_owner (boundaryPoint t) (boundaryPoint_sqNorm t)
     by_cases hs : j∈S
-    · exact ⟨Sum.inl 0,D.radial_owner_footprint S w hw hS hs hj⟩
+    · exact ⟨Sum.inl 0,(radial_owner_footprint D) S w hw hS hs hj⟩
     · by_cases ht : j∈T
       · exact ⟨Sum.inl 1,hT j ht t hj⟩
       · have hremaining : j∈remaining := by
           apply Finset.mem_sdiff.mpr
           exact ⟨Finset.mem_univ _,by simpa only [Finset.mem_union,not_or] using And.intro hs ht⟩
         refine ⟨Sum.inr ⟨j,hremaining⟩,?_⟩
-        exact UnitCircleCover.disk_footprint_cap D.radius_nonneg
+        exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap D.radius_nonneg
           (by linarith [D.rho_quarter]) hj
-  have h:=FiniteCircularCaps.one_le_sum_widths (fun j=>DiskRayCone.center (c j)) cost
-    (fun j=>DiskRayCone.center_mem (c j)) hcost hcover
+  have h:=DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center (c j)) cost
+    (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem (c j)) hcost hcover
   have hc : remaining.card=D.B-(S∪T).card := by
     dsimp only [remaining]
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),
@@ -221,7 +224,7 @@ theorem no_radial_face_cluster (S T : Finset (Fin D.B))
       (show 0≤4*D.rho by linarith [D.radius_nonneg])
   have hfoot (j : Fin D.B) (hj : j∈T) (t : ℝ)
       (ht : sqDist (boundaryPoint t) (D.center (D.boundary.owner j))≤D.rho^2) :
-      FiniteCircularCaps.PeriodicCap (DiskRayCone.center p)
+      DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center p)
         (Real.arcsin (4*D.rho)/Real.pi) t := by
     have hlen : length (vsub (boundaryPoint t) (D.center (D.boundary.owner j)))≤D.rho := by
       apply length_le_of_sq_le (p:=vsub (boundaryPoint t) (D.center (D.boundary.owner j)))
@@ -235,13 +238,13 @@ theorem no_radial_face_cluster (S T : Finset (Fin D.B))
     have hnear:=hT j hj
     have hdist : sqDist (boundaryPoint t) p≤(4*D.rho)^2 := by
       nlinarith [D.radius_nonneg]
-    exact UnitCircleCover.disk_footprint_cap
+    exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap
       (by linarith [D.radius_nonneg] : 0≤4*D.rho)
       (by linarith [D.rho_quarter]) hdist
-  have h:=D.radial_footprint_pair_budget S T w p (Real.arcsin (4*D.rho)/Real.pi)
-    hw hS ⟨hfour0,(D.arcsin_four_radius_lt_half).le.trans (by norm_num)⟩ hfoot
-  have hs:=D.sharp_radial_cluster_width hw
-  have ht:=D.arcsin_four_radius_lt_half
+  have h:=(radial_footprint_pair_budget D) S T w p (Real.arcsin (4*D.rho)/Real.pi)
+    hw hS ⟨hfour0,((arcsin_four_radius_lt_half D)).le.trans (by norm_num)⟩ hfoot
+  have hs:=(sharp_radial_cluster_width D) hw
+  have ht:=(arcsin_four_radius_lt_half D)
   have hn : D.B-(S∪T).card≤1 := by omega
   have hnR : ((D.B-(S∪T).card : ℕ) : ℝ)≤1 := by exact_mod_cast hn
   have h0 : 0≤Real.arcsin D.rho/Real.pi := by
@@ -251,4 +254,4 @@ theorem no_radial_face_cluster (S T : Finset (Fin D.B))
   linarith only [h,hs,ht,hm]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover

@@ -19,33 +19,33 @@ private def evalRat : List ℤ → ℚ → ℚ
   | a :: cs, x => (a : ℚ) + x * evalRat cs x
 
 private theorem evalRat_cast (cs : List ℤ) (x : ℚ) :
-    (evalRat cs x : ℝ) = IntervalHorner.eval cs (x : ℝ) := by
+    (evalRat cs x : ℝ) = Exact.Interval.IntervalHorner.eval cs (x : ℝ) := by
   induction cs with
-  | nil => simp [evalRat, IntervalHorner.eval]
+  | nil => simp [evalRat, Exact.Interval.IntervalHorner.eval]
   | cons a cs ih =>
     simp only [evalRat, Rat.cast_add, Rat.cast_mul, Rat.cast_intCast,
-      IntervalHorner.eval, ih]
+      Exact.Interval.IntervalHorner.eval, ih]
 
 private theorem evaluate_map_int (cs : List ℤ) (x : ℝ) :
     evaluate (cs.map (fun c : ℤ => (c : ℚ))) x =
-      IntervalHorner.eval cs x := by
+      Exact.Interval.IntervalHorner.eval cs x := by
   induction cs with
-  | nil => simp [evaluate, IntervalHorner.eval]
+  | nil => simp [evaluate, Exact.Interval.IntervalHorner.eval]
   | cons a cs ih =>
-    simpa [evaluate, IntervalHorner.eval] using congrArg (fun t : ℝ => (a : ℝ) + x*t) ih
+    simpa [evaluate, Exact.Interval.IntervalHorner.eval] using congrArg (fun t : ℝ => (a : ℝ) + x*t) ih
 
 private theorem coefficient_binding :
     Input.radiusPolynomial = coefficients.map (fun c : ℤ => (c : ℚ)) := by
   decide +kernel
 
 theorem evaluate_binding (x : ℝ) :
-    evaluate Input.radiusPolynomial x = IntervalHorner.eval coefficients x := by
+    evaluate Input.radiusPolynomial x = Exact.Interval.IntervalHorner.eval coefficients x := by
   rw [coefficient_binding]
   exact evaluate_map_int coefficients x
 
 structure Certificate where
-  bounds : IntervalHorner.Bounds
-  rest : List IntervalHorner.Bounds
+  bounds : Exact.Interval.IntervalHorner.Bounds
+  rest : List Exact.Interval.IntervalHorner.Bounds
   deriving Repr
 
 /-- The trace is tied to the original P and both original endpoints. -/
@@ -56,8 +56,8 @@ structure Certificate where
     Input.radiusLo < Input.radiusHi ∧
     0 < evalRat coefficients Input.radiusLo ∧
     evalRat coefficients Input.radiusHi < 0 ∧ c.bounds.upper < 0) &&
-  IntervalHorner.check denominator lowerNumerator upperNumerator
-    (IntervalHorner.derivativeCoeffs coefficients) c.bounds c.rest
+  Exact.Interval.IntervalHorner.check denominator lowerNumerator upperNumerator
+    (Exact.Interval.IntervalHorner.derivativeCoeffs coefficients) c.bounds c.rest
 
 def actual : Certificate := ⟨derivativeBounds, derivativeRest⟩
 
@@ -72,8 +72,8 @@ theorem sound (c : Certificate) (hc : check c = true) : RootGoal := by
       Input.radiusLo < Input.radiusHi ∧
       0 < evalRat coefficients Input.radiusLo ∧
       evalRat coefficients Input.radiusHi < 0 ∧ c.bounds.upper < 0) ∧
-      IntervalHorner.check denominator lowerNumerator upperNumerator
-        (IntervalHorner.derivativeCoeffs coefficients) c.bounds c.rest = true := by
+      Exact.Interval.IntervalHorner.check denominator lowerNumerator upperNumerator
+        (Exact.Interval.IntervalHorner.derivativeCoeffs coefficients) c.bounds c.rest = true := by
     simpa only [check, Bool.and_eq_true, decide_eq_true_eq] using hc
   obtain ⟨⟨hD, hL, hU, hLU, hPL, hPU, hnegative⟩, htrace⟩ := h
   have hDR : (0 : ℝ) < denominator := by exact_mod_cast hD
@@ -83,39 +83,39 @@ theorem sound (c : Certificate) (hc : check c = true) : RootGoal := by
     exact_mod_cast hU
   have hLUR : (Input.radiusLo : ℝ) < (Input.radiusHi : ℝ) := by
     exact_mod_cast hLU
-  have hPLR : 0 < IntervalHorner.eval coefficients (Input.radiusLo : ℝ) := by
+  have hPLR : 0 < Exact.Interval.IntervalHorner.eval coefficients (Input.radiusLo : ℝ) := by
     rw [← evalRat_cast]
     exact_mod_cast hPL
-  have hPUR : IntervalHorner.eval coefficients (Input.radiusHi : ℝ) < 0 := by
+  have hPUR : Exact.Interval.IntervalHorner.eval coefficients (Input.radiusHi : ℝ) < 0 := by
     rw [← evalRat_cast]
     exact_mod_cast hPU
   have hderivative (x : ℝ)
       (hx : x ∈ Set.Icc (Input.radiusLo : ℝ) (Input.radiusHi : ℝ)) :
-      IntervalHorner.eval (IntervalHorner.derivativeCoeffs coefficients) x < 0 := by
+      Exact.Interval.IntervalHorner.eval (Exact.Interval.IntervalHorner.derivativeCoeffs coefficients) x < 0 := by
     have hx' : (lowerNumerator : ℝ) ≤ (denominator : ℝ)*x ∧
         (denominator : ℝ)*x ≤ (upperNumerator : ℝ) := by
       rw [hLR, hUR]
       exact ⟨mul_le_mul_of_nonneg_left hx.1 hDR.le,
         mul_le_mul_of_nonneg_left hx.2 hDR.le⟩
-    have hb := IntervalHorner.check_sound hD _ c.bounds c.rest htrace hx'
+    have hb := Exact.Interval.IntervalHorner.check_sound hD _ c.bounds c.rest htrace hx'
     have hn : (c.bounds.upper : ℝ) < 0 := by exact_mod_cast hnegative
     have hm : (denominator : ℝ) *
-        IntervalHorner.eval (IntervalHorner.derivativeCoeffs coefficients) x < 0 :=
+        Exact.Interval.IntervalHorner.eval (Exact.Interval.IntervalHorner.derivativeCoeffs coefficients) x < 0 :=
       hb.2.trans_lt hn
     by_contra! hnonneg
     have hprod := mul_nonneg hDR.le hnonneg
     linarith
-  have hmono : StrictAntiOn (IntervalHorner.eval coefficients)
+  have hmono : StrictAntiOn (Exact.Interval.IntervalHorner.eval coefficients)
       (Set.Icc (Input.radiusLo : ℝ) (Input.radiusHi : ℝ)) := by
-    apply strictAntiOn_of_deriv_neg (convex_Icc _ _) (IntervalHorner.continuous_eval _).continuousOn
+    apply strictAntiOn_of_deriv_neg (convex_Icc _ _) (Exact.Interval.IntervalHorner.continuous_eval _).continuousOn
     intro x hx
-    rw [(IntervalHorner.hasDerivAt_eval coefficients x).deriv]
+    rw [(Exact.Interval.IntervalHorner.hasDerivAt_eval coefficients x).deriv]
     exact hderivative x (interior_subset hx)
   obtain ⟨r, hrI, hrZero⟩ :=
-    intermediate_value_Icc' hLUR.le (IntervalHorner.continuous_eval coefficients).continuousOn
+    intermediate_value_Icc' hLUR.le (Exact.Interval.IntervalHorner.continuous_eval coefficients).continuousOn
       (show (0 : ℝ) ∈ Set.Icc
-        (IntervalHorner.eval coefficients (Input.radiusHi : ℝ))
-        (IntervalHorner.eval coefficients (Input.radiusLo : ℝ)) from ⟨hPUR.le, hPLR.le⟩)
+        (Exact.Interval.IntervalHorner.eval coefficients (Input.radiusHi : ℝ))
+        (Exact.Interval.IntervalHorner.eval coefficients (Input.radiusLo : ℝ)) from ⟨hPUR.le, hPLR.le⟩)
   have hrL : (Input.radiusLo : ℝ) < r := by
     by_contra! hle
     have he : r = (Input.radiusLo : ℝ) := le_antisymm hle hrI.1
@@ -142,14 +142,17 @@ namespace DiskCovering.N14.Root
 /-- Unconditional existence and uniqueness for the public root definition. -/
 theorem rootGoal : RootGoal := Isolation.sound Isolation.actual Isolation.actual_check
 
-theorem radius_isRadius : IsRadius N14.radius := exactRoot_spec rootGoal
+theorem radius_isRadius : IsRadius Root.radius := exactRoot_spec rootGoal
 
-theorem radius_pos : 0 < N14.radius := by
+theorem radius_pos : 0 < Root.radius := by
   have hl : (0 : ℝ) < Input.radiusLo := by norm_num [Input.radiusLo]
   exact hl.trans radius_isRadius.1
 
-theorem radius_lt_one_third : N14.radius < (1 : ℝ)/3 := by
+theorem radius_lt_one_third : Root.radius < (1 : ℝ)/3 := by
   have hu : (Input.radiusHi : ℝ) < (1 : ℝ)/3 := by norm_num [Input.radiusHi]
   exact radius_isRadius.2.1.trans hu
+
+/-- Existence and uniqueness of the optimal covering radius. -/
+public theorem root_exists_unique : ∃! r : ℝ, IsRadius r := rootGoal
 
 end DiskCovering.N14.Root

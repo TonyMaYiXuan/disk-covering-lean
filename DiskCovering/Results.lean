@@ -27,6 +27,9 @@ public import DiskCovering.N24
 public import DiskCovering.N25
 public import DiskCovering.N26
 public import DiskCovering.N27
+public import DiskCovering.N28
+public import DiskCovering.N29
+public import DiskCovering.N30
 
 /-!
 # Registered optimal radii and attaining covers
@@ -425,5 +428,44 @@ public theorem optimalRadius_27_attained : optimalRadius 27 = N27.radius :=
 
 public theorem covers_27_optimal : covers 27 N27.centers N27.radius :=
   N27.covers_optimal
+
+/-! ### 28 disks -/
+
+public theorem optimalRadius_28_bounds :
+    0.22572499119034885346 ≤ optimalRadius 28 ∧
+      optimalRadius 28 ≤ 0.22572499119034885347 :=
+  N28.optimalRadius_28 ▸ N28.radius_bounds
+
+public theorem optimalRadius_28_attained : optimalRadius 28 = N28.radius :=
+  N28.optimalRadius_28
+
+public theorem covers_28_optimal : covers 28 N28.centers N28.radius :=
+  N28.covers_optimal
+
+/-! ### 29 disks -/
+
+public theorem optimalRadius_29_bounds :
+    0.22166769535578411439 ≤ optimalRadius 29 ∧
+      optimalRadius 29 ≤ 0.22166769535578411440 :=
+  N29.optimalRadius_29 ▸ N29.radius_bounds
+
+public theorem optimalRadius_29_attained : optimalRadius 29 = N29.radius :=
+  N29.optimalRadius_29
+
+public theorem covers_29_optimal : covers 29 N29.centers N29.radius :=
+  N29.covers_optimal
+
+/-! ### 30 disks -/
+
+public theorem optimalRadius_30_bounds :
+    0.21803943134179367854 ≤ optimalRadius 30 ∧
+      optimalRadius 30 ≤ 0.21803943134179367855 :=
+  N30.optimalRadius_30 ▸ N30.radius_bounds
+
+public theorem optimalRadius_30_attained : optimalRadius 30 = N30.radius :=
+  N30.optimalRadius_30
+
+public theorem covers_30_optimal : covers 30 N30.centers N30.radius :=
+  N30.covers_optimal
 
 end DiskCovering

@@ -5,8 +5,8 @@ meta import DiskCovering.N24.Lower.B15.Stride.RadiusBins
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.RadialCost
-open RadiusData
+namespace DiskCovering.N24.Lower.B15.Stride.RadialCost
+open DiskCovering.N24.Lower.B15.Stride.RadialCost.RadiusData
 
 abbrev Corner := Fin nhull
 def knot (j : Corner) := data.2.getD j.val default
@@ -113,4 +113,4 @@ theorem paid (h q : ℚ) (nonneg : 0≤q) (check : ticket h q=true)
     exact b'.trans (sub_le_sub (mul_le_mul_of_nonneg_left rl (by exact_mod_cast le_of_not_gt neg))
       (mul_le_mul_of_nonneg_left au qr))
 end
-end DiskCovering.N24.B15.Stride.RadialCost
+end DiskCovering.N24.Lower.B15.Stride.RadialCost

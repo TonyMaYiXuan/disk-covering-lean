@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 their entire domain, including all cut hyperplanes and zero arcs.
 This is a real-variable case split, not a finite sample argument. -/
 
-namespace DiskCovering.N22.Certificates.AngleCells
+namespace DiskCovering.N22.Lower.Certificates.AngleCells
 
 structure Bound (n : ℕ) where
   index : Fin n
@@ -62,4 +62,4 @@ theorem twoFanCells_cover (distance : ℕ) (hd : distance=1 ∨ distance=2 ∨ d
       exact ⟨⟨(lt_of_not_ge h4).le, (hx 4).2⟩,
         ⟨(hx 11).1, h11'⟩, ⟨(hx 15).1, h15'⟩⟩
 
-end DiskCovering.N22.Certificates.AngleCells
+end DiskCovering.N22.Lower.Certificates.AngleCells

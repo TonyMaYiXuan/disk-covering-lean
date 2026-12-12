@@ -4,7 +4,7 @@ public import DiskCovering.N16.Root.Definition
 
 @[expose] public section
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Root
 
 open DiskCovering.N16.Root
 open Root
@@ -13,7 +13,7 @@ noncomputable section
 /-- The small-disk radius of the actual imported stationary root. -/
 def radius : ℝ := exactRoot.radius
 
-namespace Root
+section
 
 theorem radius_positive : 0 < radius := exactRoot.radius_positive
 
@@ -26,6 +26,6 @@ theorem ExactRoot.radius_lt_one (root : ExactRoot) : root.radius < 1 :=
 
 theorem radius_lt_one : radius < 1 := exactRoot.radius_lt_one
 
-end Root
 end
-end DiskCovering.N16
+end
+end DiskCovering.N16.Root

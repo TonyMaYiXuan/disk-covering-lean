@@ -14,10 +14,11 @@ public import DiskCovering.N21.Lower.Classification.SixDisk.Actual.Block007
 
 @[expose] public section
 
-namespace DiskCovering.N21.SixDisk
+namespace DiskCovering.N21.Lower.Classification.SixDisk
+open DiskCovering.N21.Lower.Classification.SixDisk.Actual (ears_network_check fan_network_check path_network_check)
 
 open scoped BigOperators
-open DiskCovering.Exact.CosineBoxCertificate
+open Energy.Analytic.Exact.CosineBoxCertificate
 
 private theorem all_blocks : ∀ i, Checks.blockCheck i = true := by
   intro i
@@ -93,4 +94,4 @@ theorem ears_not_realizable (d : Fin 5 → ℝ) (hd : ∀ i, 0 ≤ d i)
     ears_network_check Data.lookup.rows.toList Data.Ears.tree ears_angle_check d hd hs z ρ hρ hsmall
     hanchor hrods
 
-end DiskCovering.N21.SixDisk
+end DiskCovering.N21.Lower.Classification.SixDisk

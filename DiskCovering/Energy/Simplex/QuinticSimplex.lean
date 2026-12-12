@@ -15,7 +15,7 @@ keeps the polarization identity transparent and leaves the finite table
 adapter free to use its canonical unordered indices.
 -/
 
-namespace DiskCovering.QuinticSimplex
+namespace DiskCovering.Energy.Simplex.QuinticSimplex
 
 open scoped BigOperators
 open Set
@@ -290,9 +290,9 @@ variable {M D : Type*} [Fintype M] [Fintype D]
 def rankOne (v : D → ℝ) : Matrix D D ℝ := fun i j => v i * v j
 
 theorem quadraticForm_rankOne (v h : D → ℝ) :
-    SimplexBernstein.quadraticForm (rankOne v) h =
+    DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm (rankOne v) h =
       (∑ i, v i * h i)^2 := by
-  simp only [SimplexBernstein.quadraticForm, rankOne, dotProduct,
+  simp only [DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm, rankOne, dotProduct,
     Matrix.mulVec, pow_two, Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
@@ -313,13 +313,13 @@ def quinticCoefficientMatrix (freq : M → D → ℚ)
 
 theorem quadraticForm_sum_smul_rankOne
     (q : M → ℝ) (v : M → D → ℝ) (h : D → ℝ) :
-    SimplexBernstein.quadraticForm
+    DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm
         (∑ m, q m • rankOne (v m)) h =
       ∑ m, q m * (∑ i, v m i * h i)^2 := by
-  simp only [SimplexBernstein.quadraticForm, Matrix.sum_mulVec,
+  simp only [DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm, Matrix.sum_mulVec,
     Matrix.smul_mulVec, dotProduct_sum, dotProduct_smul, smul_eq_mul]
   change (∑ m, q m *
-      SimplexBernstein.quadraticForm (rankOne (v m)) h) = _
+      DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm (rankOne (v m)) h) = _
   simp only [quadraticForm_rankOne]
 
 omit [Fintype I] in
@@ -327,7 +327,7 @@ theorem quinticCoefficientMatrix_quadratic
     (freq : M → D → ℚ)
     (rounded : M → I → I → I → I → I → ℚ)
     (remainder : M → ℚ) (i j k l m : I) (h : D → ℝ) :
-    SimplexBernstein.quadraticForm
+    DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm
         ((quinticCoefficientMatrix freq rounded remainder i j k l m).map
           ((↑) : ℚ → ℝ)) h =
       ∑ u, ((rounded u i j k l m : ℝ) - (remainder u : ℝ)) *
@@ -362,11 +362,11 @@ theorem quintic_quadratic_lower
     (hremainder : ∀ m, |a m| * (R m)^6/720 ≤ (remainder m : ℝ))
     (hcoeff : ∀ i j k l q,
       γ * ∑ d, h d^2 ≤
-        SimplexBernstein.quadraticForm
+        DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm
           ((quinticCoefficientMatrix freq rounded remainder i j k l q).map
             ((↑) : ℚ → ℝ)) h) :
     (γ - ∑ m, δ m * ∑ d, (freq m d : ℝ)^2) * ∑ d, h d^2 ≤
-      SimplexBernstein.quadraticForm
+      DiskCovering.Energy.Simplex.SimplexBernstein.quadraticForm
         (quinticCosineMatrix freq a center vertex x) h := by
   let power : M → ℝ := fun m =>
     (∑ d, (freq m d : ℝ) * h d)^2
@@ -508,4 +508,4 @@ theorem quintic_scalar_upper
       simpa [add_comm, add_left_comm, add_assoc] using h
 
 end
-end DiskCovering.QuinticSimplex
+end DiskCovering.Energy.Simplex.QuinticSimplex

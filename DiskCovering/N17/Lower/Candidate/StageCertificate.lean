@@ -6,10 +6,10 @@ public import DiskCovering.N17.Lower.Candidate.LocalizationData
 
 @[expose] public section
 
-namespace DiskCovering.N17.Candidate.Stages
+namespace DiskCovering.N17.Lower.Candidate.Stages
 
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 structure State where
   phase : Fin 12 → Bounds
@@ -18,7 +18,7 @@ structure State where
 
 noncomputable def State.Holds (s : State) (u : Fin 12 → ℝ) : Prop :=
   (∀ i, Contains (s.phase i) (u i)) ∧
-    (s.useCentered = true → ∀ i, Contains (s.centered i) (Reflection.centered u i))
+    (s.useCentered = true → ∀ i, Contains (s.centered i) (DiskCovering.N17.Lower.Candidate.Reflection.centered u i))
 
 structure Claim where
   centeredIndex : Option (Fin 10)
@@ -29,7 +29,7 @@ structure Claim where
 noncomputable def Claim.value (c : Claim) (u : Fin 12 → ℝ) : ℝ :=
   let v := match c.centeredIndex with
     | none => u 11
-    | some i => Reflection.centered u i
+    | some i => DiskCovering.N17.Lower.Candidate.Reflection.centered u i
   if c.upper then v else -v
 
 noncomputable def Claim.Holds (c : Claim) (u : Fin 12 → ℝ) : Prop :=
@@ -44,17 +44,17 @@ def Claim.coefficient (c : Claim) (j : ℕ) : ℚ :=
 
 set_option maxHeartbeats 1000000 in
 theorem Claim.value_phase (c : Claim) (a : Fin 12 → ℝ) :
-    c.value (Candidate.phase a) =
+    c.value (DiskCovering.N17.Lower.Candidate.phase a) =
       ∑ j : Fin 12, (c.coefficient j.val : ℝ) * a j := by
   rcases c with ⟨i,s,b⟩
   cases i with
   | none =>
-      cases s <;> simp [Claim.value,Claim.coefficient,Candidate.phase,
+      cases s <;> simp [Claim.value,Claim.coefficient,DiskCovering.N17.Lower.Candidate.phase,
         Fin.sum_univ_succ, Fin.succ]
       ring
   | some i =>
       fin_cases i <;> cases s <;>
-        norm_num [Claim.value,Claim.coefficient,Reflection.centered,Candidate.phase,
+        norm_num [Claim.value,Claim.coefficient,DiskCovering.N17.Lower.Candidate.Reflection.centered,DiskCovering.N17.Lower.Candidate.phase,
           Fin.sum_univ_succ, Fin.succ] <;> ring
 
 /-- A checked state reconstructs its ordinary phases from independent
@@ -68,7 +68,7 @@ def State.transportCheck (s : State) : Bool := decide (
 theorem State.holds_of_centered (s : State) (hcheck : s.transportCheck = true)
     (u : Fin 12 → ℝ) (hzero : u 0 = 0)
     (hspan : Contains (s.phase 11) (u 11))
-    (hc : ∀ i, Contains (s.centered i) (Reflection.centered u i)) : s.Holds u := by
+    (hc : ∀ i, Contains (s.centered i) (DiskCovering.N17.Lower.Candidate.Reflection.centered u i)) : s.Holds u := by
   have ht : (s.phase 0).lo = 0 ∧ (s.phase 0).hi = 0 ∧
       ∀ i : Fin 10,
       (s.phase ⟨i.val+1,by omega⟩).lo = (s.centered i).lo+(s.phase 11).lo/2 ∧
@@ -101,7 +101,7 @@ theorem State.holds_of_centered (s : State) (hcheck : s.transportCheck = true)
   have hhi := (ht.2.2 j).2
   rw [hj] at hlo hhi
   have hcj := hc j
-  dsimp [Contains,Reflection.centered] at hcj
+  dsimp [Contains,DiskCovering.N17.Lower.Candidate.Reflection.centered] at hcj
   rw [hj] at hcj
   dsimp [Contains] at hspan ⊢
   rw [hlo,hhi]
@@ -109,34 +109,34 @@ theorem State.holds_of_centered (s : State) (hcheck : s.transportCheck = true)
   constructor <;> linarith [hcj.1,hcj.2,hspan.1,hspan.2]
 
 def State.reflectionCheck (s : State) : Bool := decide (
-  ∀ i, (s.centered (Reflection.opposite i)).lo = -(s.centered i).hi ∧
-    (s.centered (Reflection.opposite i)).hi = -(s.centered i).lo)
+  ∀ i, (s.centered (DiskCovering.N17.Lower.Candidate.Reflection.opposite i)).lo = -(s.centered i).hi ∧
+    (s.centered (DiskCovering.N17.Lower.Candidate.Reflection.opposite i)).hi = -(s.centered i).lo)
 
 /-- Five universal bounds imply ten independent interval bounds by applying
 the five bounds to the reflected second realization. -/
 theorem State.centered_of_first_five (s : State) (hs : s.reflectionCheck = true)
     (hfirst : ∀ X : PhysicalRealization, ∀ i : Fin 5,
       Contains (s.centered ⟨i.val,by omega⟩)
-        (Reflection.centered (Candidate.phase X.gap) ⟨i.val,by omega⟩)) :
+        (DiskCovering.N17.Lower.Candidate.Reflection.centered (DiskCovering.N17.Lower.Candidate.phase X.gap) ⟨i.val,by omega⟩)) :
     ∀ X : PhysicalRealization, ∀ i : Fin 10,
-      Contains (s.centered i) (Reflection.centered (Candidate.phase X.gap) i) := by
-  have hm : ∀ i, (s.centered (Reflection.opposite i)).lo = -(s.centered i).hi ∧
-      (s.centered (Reflection.opposite i)).hi = -(s.centered i).lo := by
+      Contains (s.centered i) (DiskCovering.N17.Lower.Candidate.Reflection.centered (DiskCovering.N17.Lower.Candidate.phase X.gap) i) := by
+  have hm : ∀ i, (s.centered (DiskCovering.N17.Lower.Candidate.Reflection.opposite i)).lo = -(s.centered i).hi ∧
+      (s.centered (DiskCovering.N17.Lower.Candidate.Reflection.opposite i)).hi = -(s.centered i).lo := by
     simpa only [reflectionCheck,decide_eq_true_eq] using hs
   intro X i
   by_cases hi : i.val < 5
   · exact hfirst X ⟨i.val,hi⟩
   · let j : Fin 5 := ⟨9-i.val,by have := i.isLt; omega⟩
     let k : Fin 10 := ⟨j.val,by omega⟩
-    have hop : Reflection.opposite k = i := by
+    have hop : DiskCovering.N17.Lower.Candidate.Reflection.opposite k = i := by
       apply Fin.ext
-      dsimp [Reflection.opposite,k,j]
+      dsimp [DiskCovering.N17.Lower.Candidate.Reflection.opposite,k,j]
       have := i.isLt
       omega
     have h := hfirst X.reflect j
-    rw [X.reflect_phase,Reflection.centered_formula _ (Candidate.phase_zero X.gap)] at h
+    rw [X.reflect_phase,DiskCovering.N17.Lower.Candidate.Reflection.centered_formula _ (DiskCovering.N17.Lower.Candidate.phase_zero X.gap)] at h
     change Contains (s.centered k)
-      (-Reflection.centered (Candidate.phase X.gap) (Reflection.opposite k)) at h
+      (-DiskCovering.N17.Lower.Candidate.Reflection.centered (DiskCovering.N17.Lower.Candidate.phase X.gap) (DiskCovering.N17.Lower.Candidate.Reflection.opposite k)) at h
     rw [hop] at h
     have hb := hm k
     rw [hop] at hb
@@ -145,4 +145,4 @@ theorem State.centered_of_first_five (s : State) (hs : s.reflectionCheck = true)
     push_cast
     constructor <;> linarith [h.1,h.2]
 
-end DiskCovering.N17.Candidate.Stages
+end DiskCovering.N17.Lower.Candidate.Stages

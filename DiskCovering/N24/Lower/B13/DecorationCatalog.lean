@@ -5,8 +5,8 @@ meta import DiskCovering.N24.Lower.B13.DecorationChecks
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.Decorations.Block000
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block000
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 0
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -15,10 +15,10 @@ theorem allCases (j : Fin 1728) (lo : 0≤j.val) (hi : j.val<48) : tested j=true
   have eq : 0+(j.val-0)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block000
+end DiskCovering.N24.Lower.B13.Decorations.Block000
 
-namespace DiskCovering.N24.B13.Decorations.Block001
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block001
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 48
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -27,10 +27,10 @@ theorem allCases (j : Fin 1728) (lo : 48≤j.val) (hi : j.val<96) : tested j=tru
   have eq : 48+(j.val-48)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block001
+end DiskCovering.N24.Lower.B13.Decorations.Block001
 
-namespace DiskCovering.N24.B13.Decorations.Block002
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block002
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 96
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -39,10 +39,10 @@ theorem allCases (j : Fin 1728) (lo : 96≤j.val) (hi : j.val<144) : tested j=tr
   have eq : 96+(j.val-96)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block002
+end DiskCovering.N24.Lower.B13.Decorations.Block002
 
-namespace DiskCovering.N24.B13.Decorations.Block003
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block003
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 144
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -51,10 +51,10 @@ theorem allCases (j : Fin 1728) (lo : 144≤j.val) (hi : j.val<192) : tested j=t
   have eq : 144+(j.val-144)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block003
+end DiskCovering.N24.Lower.B13.Decorations.Block003
 
-namespace DiskCovering.N24.B13.Decorations.Block004
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block004
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 192
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -63,10 +63,10 @@ theorem allCases (j : Fin 1728) (lo : 192≤j.val) (hi : j.val<240) : tested j=t
   have eq : 192+(j.val-192)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block004
+end DiskCovering.N24.Lower.B13.Decorations.Block004
 
-namespace DiskCovering.N24.B13.Decorations.Block005
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block005
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 240
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -75,10 +75,10 @@ theorem allCases (j : Fin 1728) (lo : 240≤j.val) (hi : j.val<288) : tested j=t
   have eq : 240+(j.val-240)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block005
+end DiskCovering.N24.Lower.B13.Decorations.Block005
 
-namespace DiskCovering.N24.B13.Decorations.Block006
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block006
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 288
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -87,10 +87,10 @@ theorem allCases (j : Fin 1728) (lo : 288≤j.val) (hi : j.val<336) : tested j=t
   have eq : 288+(j.val-288)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block006
+end DiskCovering.N24.Lower.B13.Decorations.Block006
 
-namespace DiskCovering.N24.B13.Decorations.Block007
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block007
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 336
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -99,10 +99,10 @@ theorem allCases (j : Fin 1728) (lo : 336≤j.val) (hi : j.val<384) : tested j=t
   have eq : 336+(j.val-336)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block007
+end DiskCovering.N24.Lower.B13.Decorations.Block007
 
-namespace DiskCovering.N24.B13.Decorations.Block008
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block008
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 384
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -111,10 +111,10 @@ theorem allCases (j : Fin 1728) (lo : 384≤j.val) (hi : j.val<432) : tested j=t
   have eq : 384+(j.val-384)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block008
+end DiskCovering.N24.Lower.B13.Decorations.Block008
 
-namespace DiskCovering.N24.B13.Decorations.Block009
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block009
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 432
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -123,10 +123,10 @@ theorem allCases (j : Fin 1728) (lo : 432≤j.val) (hi : j.val<480) : tested j=t
   have eq : 432+(j.val-432)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block009
+end DiskCovering.N24.Lower.B13.Decorations.Block009
 
-namespace DiskCovering.N24.B13.Decorations.Block010
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block010
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 480
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -135,10 +135,10 @@ theorem allCases (j : Fin 1728) (lo : 480≤j.val) (hi : j.val<528) : tested j=t
   have eq : 480+(j.val-480)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block010
+end DiskCovering.N24.Lower.B13.Decorations.Block010
 
-namespace DiskCovering.N24.B13.Decorations.Block011
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block011
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 528
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -147,10 +147,10 @@ theorem allCases (j : Fin 1728) (lo : 528≤j.val) (hi : j.val<576) : tested j=t
   have eq : 528+(j.val-528)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block011
+end DiskCovering.N24.Lower.B13.Decorations.Block011
 
-namespace DiskCovering.N24.B13.Decorations.Block012
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block012
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 576
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -159,10 +159,10 @@ theorem allCases (j : Fin 1728) (lo : 576≤j.val) (hi : j.val<624) : tested j=t
   have eq : 576+(j.val-576)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block012
+end DiskCovering.N24.Lower.B13.Decorations.Block012
 
-namespace DiskCovering.N24.B13.Decorations.Block013
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block013
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 624
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -171,10 +171,10 @@ theorem allCases (j : Fin 1728) (lo : 624≤j.val) (hi : j.val<672) : tested j=t
   have eq : 624+(j.val-624)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block013
+end DiskCovering.N24.Lower.B13.Decorations.Block013
 
-namespace DiskCovering.N24.B13.Decorations.Block014
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block014
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 672
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -183,10 +183,10 @@ theorem allCases (j : Fin 1728) (lo : 672≤j.val) (hi : j.val<720) : tested j=t
   have eq : 672+(j.val-672)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block014
+end DiskCovering.N24.Lower.B13.Decorations.Block014
 
-namespace DiskCovering.N24.B13.Decorations.Block015
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block015
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 720
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -195,10 +195,10 @@ theorem allCases (j : Fin 1728) (lo : 720≤j.val) (hi : j.val<768) : tested j=t
   have eq : 720+(j.val-720)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block015
+end DiskCovering.N24.Lower.B13.Decorations.Block015
 
-namespace DiskCovering.N24.B13.Decorations.Block016
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block016
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 768
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -207,10 +207,10 @@ theorem allCases (j : Fin 1728) (lo : 768≤j.val) (hi : j.val<816) : tested j=t
   have eq : 768+(j.val-768)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block016
+end DiskCovering.N24.Lower.B13.Decorations.Block016
 
-namespace DiskCovering.N24.B13.Decorations.Block017
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block017
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 816
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -219,10 +219,10 @@ theorem allCases (j : Fin 1728) (lo : 816≤j.val) (hi : j.val<864) : tested j=t
   have eq : 816+(j.val-816)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block017
+end DiskCovering.N24.Lower.B13.Decorations.Block017
 
-namespace DiskCovering.N24.B13.Decorations.Block018
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block018
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 864
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -231,10 +231,10 @@ theorem allCases (j : Fin 1728) (lo : 864≤j.val) (hi : j.val<912) : tested j=t
   have eq : 864+(j.val-864)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block018
+end DiskCovering.N24.Lower.B13.Decorations.Block018
 
-namespace DiskCovering.N24.B13.Decorations.Block019
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block019
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 912
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -243,10 +243,10 @@ theorem allCases (j : Fin 1728) (lo : 912≤j.val) (hi : j.val<960) : tested j=t
   have eq : 912+(j.val-912)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block019
+end DiskCovering.N24.Lower.B13.Decorations.Block019
 
-namespace DiskCovering.N24.B13.Decorations.Block020
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block020
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 960
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -255,10 +255,10 @@ theorem allCases (j : Fin 1728) (lo : 960≤j.val) (hi : j.val<1008) : tested j=
   have eq : 960+(j.val-960)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block020
+end DiskCovering.N24.Lower.B13.Decorations.Block020
 
-namespace DiskCovering.N24.B13.Decorations.Block021
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block021
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1008
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -267,10 +267,10 @@ theorem allCases (j : Fin 1728) (lo : 1008≤j.val) (hi : j.val<1056) : tested j
   have eq : 1008+(j.val-1008)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block021
+end DiskCovering.N24.Lower.B13.Decorations.Block021
 
-namespace DiskCovering.N24.B13.Decorations.Block022
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block022
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1056
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -279,10 +279,10 @@ theorem allCases (j : Fin 1728) (lo : 1056≤j.val) (hi : j.val<1104) : tested j
   have eq : 1056+(j.val-1056)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block022
+end DiskCovering.N24.Lower.B13.Decorations.Block022
 
-namespace DiskCovering.N24.B13.Decorations.Block023
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block023
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1104
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -291,10 +291,10 @@ theorem allCases (j : Fin 1728) (lo : 1104≤j.val) (hi : j.val<1152) : tested j
   have eq : 1104+(j.val-1104)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block023
+end DiskCovering.N24.Lower.B13.Decorations.Block023
 
-namespace DiskCovering.N24.B13.Decorations.Block024
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block024
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1152
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -303,10 +303,10 @@ theorem allCases (j : Fin 1728) (lo : 1152≤j.val) (hi : j.val<1200) : tested j
   have eq : 1152+(j.val-1152)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block024
+end DiskCovering.N24.Lower.B13.Decorations.Block024
 
-namespace DiskCovering.N24.B13.Decorations.Block025
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block025
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1200
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -315,10 +315,10 @@ theorem allCases (j : Fin 1728) (lo : 1200≤j.val) (hi : j.val<1248) : tested j
   have eq : 1200+(j.val-1200)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block025
+end DiskCovering.N24.Lower.B13.Decorations.Block025
 
-namespace DiskCovering.N24.B13.Decorations.Block026
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block026
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1248
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -327,10 +327,10 @@ theorem allCases (j : Fin 1728) (lo : 1248≤j.val) (hi : j.val<1296) : tested j
   have eq : 1248+(j.val-1248)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block026
+end DiskCovering.N24.Lower.B13.Decorations.Block026
 
-namespace DiskCovering.N24.B13.Decorations.Block027
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block027
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1296
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -339,10 +339,10 @@ theorem allCases (j : Fin 1728) (lo : 1296≤j.val) (hi : j.val<1344) : tested j
   have eq : 1296+(j.val-1296)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block027
+end DiskCovering.N24.Lower.B13.Decorations.Block027
 
-namespace DiskCovering.N24.B13.Decorations.Block028
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block028
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1344
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -351,10 +351,10 @@ theorem allCases (j : Fin 1728) (lo : 1344≤j.val) (hi : j.val<1392) : tested j
   have eq : 1344+(j.val-1344)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block028
+end DiskCovering.N24.Lower.B13.Decorations.Block028
 
-namespace DiskCovering.N24.B13.Decorations.Block029
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block029
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1392
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -363,10 +363,10 @@ theorem allCases (j : Fin 1728) (lo : 1392≤j.val) (hi : j.val<1440) : tested j
   have eq : 1392+(j.val-1392)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block029
+end DiskCovering.N24.Lower.B13.Decorations.Block029
 
-namespace DiskCovering.N24.B13.Decorations.Block030
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block030
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1440
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -375,10 +375,10 @@ theorem allCases (j : Fin 1728) (lo : 1440≤j.val) (hi : j.val<1488) : tested j
   have eq : 1440+(j.val-1440)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block030
+end DiskCovering.N24.Lower.B13.Decorations.Block030
 
-namespace DiskCovering.N24.B13.Decorations.Block031
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block031
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1488
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -387,10 +387,10 @@ theorem allCases (j : Fin 1728) (lo : 1488≤j.val) (hi : j.val<1536) : tested j
   have eq : 1488+(j.val-1488)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block031
+end DiskCovering.N24.Lower.B13.Decorations.Block031
 
-namespace DiskCovering.N24.B13.Decorations.Block032
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block032
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1536
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -399,10 +399,10 @@ theorem allCases (j : Fin 1728) (lo : 1536≤j.val) (hi : j.val<1584) : tested j
   have eq : 1536+(j.val-1536)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block032
+end DiskCovering.N24.Lower.B13.Decorations.Block032
 
-namespace DiskCovering.N24.B13.Decorations.Block033
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block033
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1584
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -411,10 +411,10 @@ theorem allCases (j : Fin 1728) (lo : 1584≤j.val) (hi : j.val<1632) : tested j
   have eq : 1584+(j.val-1584)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block033
+end DiskCovering.N24.Lower.B13.Decorations.Block033
 
-namespace DiskCovering.N24.B13.Decorations.Block034
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block034
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1632
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -423,10 +423,10 @@ theorem allCases (j : Fin 1728) (lo : 1632≤j.val) (hi : j.val<1680) : tested j
   have eq : 1632+(j.val-1632)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block034
+end DiskCovering.N24.Lower.B13.Decorations.Block034
 
-namespace DiskCovering.N24.B13.Decorations.Block035
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations.Block035
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 def start : Nat := 1680
 theorem accepted : (List.range 48).all (fun j=>testedAt (start+j))=true := by native_decide
@@ -435,10 +435,10 @@ theorem allCases (j : Fin 1728) (lo : 1680≤j.val) (_hi : j.val<1728) : tested 
   have eq : 1680+(j.val-1680)=j.val := by omega
   simpa only [start,eq,testedAt,dite_eq_left j.isLt] using h
 attribute [irreducible] start
-end DiskCovering.N24.B13.Decorations.Block035
+end DiskCovering.N24.Lower.B13.Decorations.Block035
 
-namespace DiskCovering.N24.B13.Decorations
-open DecorationChecks
+namespace DiskCovering.N24.Lower.B13.Decorations
+open DiskCovering.N24.Lower.B13.DecorationChecks
 
 theorem accepted (k : Fin 1728) : tested k=true := by
   by_cases h0 : k.val<48
@@ -513,4 +513,4 @@ theorem accepted (k : Fin 1728) : tested k=true := by
   · exact Block034.allCases k (by omega) h34
   exact Block035.allCases k (by omega) k.isLt
 
-end DiskCovering.N24.B13.Decorations
+end DiskCovering.N24.Lower.B13.Decorations

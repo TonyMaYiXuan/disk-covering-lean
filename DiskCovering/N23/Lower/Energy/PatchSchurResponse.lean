@@ -20,10 +20,11 @@ rod length bounds remain explicit geometric premises.  No collection of
 template names is asserted to exhaust a geometric family here.
 -/
 
-namespace DiskCovering.Energy.PatchSchurResponse
+namespace DiskCovering.N23.Lower.Energy.PatchSchurResponse
+open DiskCovering.Energy.Graph (networkEnergy)
 
 open scoped BigOperators
-open RoundedSchur
+open DiskCovering.Energy.Graph.RoundedSchur
 
 /-- `cost` is an upper bound for the sum of original undirected weights.
 All four matrices refer to the same original local vertex set. -/
@@ -143,18 +144,18 @@ theorem sum_checked_responses_le {P V : Type*} [Fintype P]
 to the original nonnegative rods.  The lower conductances may have either
 sign; the rod budget is imposed only on `upper`. -/
 structure GramCertificate (n : Nat) where
-  upper : BoundaryGramResponse.QMatrix n
-  lower : BoundaryGramResponse.QMatrix n
-  gram : BoundaryGramResponse.Certificate
+  upper : DiskCovering.Energy.Graph.BoundaryGramResponse.QMatrix n
+  lower : DiskCovering.Energy.Graph.BoundaryGramResponse.QMatrix n
+  gram : DiskCovering.Energy.Graph.BoundaryGramResponse.Certificate
   cost : ℚ
 
 def gramCheck {n : Nat} (c : GramCertificate n) : Bool :=
-  BoundaryGramResponse.check c.upper c.lower c.gram &&
+  DiskCovering.Energy.Graph.BoundaryGramResponse.check c.upper c.lower c.gram &&
     decide ((∀ i j, 0 ≤ c.upper i j) ∧
       (∑ i, ∑ j, c.upper i j) ≤ 2 * c.cost)
 
 theorem rational_input_energy_le {n : Nat}
-    (W : BoundaryGramResponse.QMatrix n) (cost : ℚ)
+    (W : DiskCovering.Energy.Graph.BoundaryGramResponse.QMatrix n) (cost : ℚ)
     (z : Fin n → Point) (r : ℝ)
     (hnonneg : ∀ i j, 0 ≤ W i j)
     (hbudget : (∑ i, ∑ j, W i j) ≤ 2 * cost)
@@ -192,7 +193,7 @@ theorem gramCheck_sound {n : Nat} (c : GramCertificate n)
   obtain ⟨hgram, hbudget⟩ := Bool.and_eq_true_iff.mp hcheck
   have hfinite : (∀ i j, 0 ≤ c.upper i j) ∧
       (∑ i, ∑ j, c.upper i j) ≤ 2 * c.cost := of_decide_eq_true hbudget
-  exact (BoundaryGramResponse.check_sound c.upper c.lower c.gram hgram z).trans
+  exact (DiskCovering.Energy.Graph.BoundaryGramResponse.check_sound c.upper c.lower c.gram hgram z).trans
     (rational_input_energy_le c.upper c.cost z r hfinite.1 hfinite.2 hrod)
 
 /-- Signed common patch responses still add on one global point assignment.
@@ -213,4 +214,4 @@ theorem sum_gram_responses_le {P V : Type*} [Fintype P]
       exact gramCheck_sound (cert p) (hcheck p) (fun i => z (vertex p i)) r (hrod p)
     _ = _ := by rw [Finset.sum_mul]
 
-end DiskCovering.Energy.PatchSchurResponse
+end DiskCovering.N23.Lower.Energy.PatchSchurResponse

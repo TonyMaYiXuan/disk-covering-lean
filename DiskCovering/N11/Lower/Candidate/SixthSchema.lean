@@ -22,17 +22,17 @@ from the existing actual Witness11 via CandidateSemantics11. No caller
 supplies a different graph, radius, weight or response object.
 -/
 
-namespace DiskCovering.N11.CandidateSixthSchema11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11
 
 open scoped BigOperators
-open Candidate CandidateSemantics11
-open DiskCovering.Interval
+open DiskCovering.N11.Lower.Candidate.CandidateSemantics11
+open Exact.Interval
 
 abbrev Mode := Fin 703
 abbrev RodMode := Fin 37
 abbrev PairSlot := Fin 45
 abbrev TrigSlot := Fin 23
-abbrev Raw := HarmonicFourier.RawMode 9
+abbrev Raw := Energy.Harmonic.HarmonicFourier.RawMode 9
 
 structure Certificate where
   frequency : Vector (Vector ℤ 9) 703
@@ -86,12 +86,12 @@ def rodPairMode (cert : Certificate) (p : Anchor × Anchor) : RodMode :=
 
 def checkRawBinding (cert : Certificate) : Bool :=
   decide (∀ r : Raw,
-    frequency cert (rawMode cert r) = HarmonicFourier.canonical (HarmonicFourier.rawFrequency r)) &&
+    frequency cert (rawMode cert r) = Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.rawFrequency r)) &&
   decide (∀ m : Mode, cert.coefficient.get m =
     ∑ r : Raw, if rawMode cert r = m then rawCoefficient r else 0) &&
   decide (∀ p : Anchor × Anchor,
     frequency cert (cert.rodMode.get (rodPairMode cert p)) =
-      HarmonicFourier.canonical (HarmonicFourier.pairFrequency p.1 p.2)) &&
+      Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.pairFrequency p.1 p.2)) &&
   decide (∀ m : RodMode, ∀ e : Edge, (cert.rodCoefficient.get m).get e =
     ∑ p : Anchor × Anchor, if rodPairMode cert p = m then rodPairCoefficient e p else 0)
 
@@ -100,22 +100,22 @@ scale as the free rows. These definitions read Witness11 through the
 existing CandidateResponse11.actual; no new response is supplied. -/
 def integerResponse (v : Node) (j : Anchor) : ℤ :=
   Fin.addCases (m := 9) (n := 20)
-    (fun i => if i = j then CandidateResponse11.q else 0)
-    (fun i => CandidateResponse11.actual.response i j) v
+    (fun i => if i = j then DiskCovering.N11.Lower.Candidate.CandidateResponse11.q else 0)
+    (fun i => DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.response i j) v
 
 def integerDifference (e : Edge) (i : Anchor) : ℤ :=
   integerResponse (edges e).1 i-integerResponse (edges e).2 i
 
 def rawDenominator : ℤ :=
-  6*CandidateWitness11.target*CandidateResponse11.q^4
+  6*DiskCovering.N11.Lower.Candidate.CandidateWitness11.target*DiskCovering.N11.Lower.Candidate.CandidateResponse11.q^4
 
-def rodDenominator : ℤ := CandidateResponse11.q^2
+def rodDenominator : ℤ := DiskCovering.N11.Lower.Candidate.CandidateResponse11.q^2
 
 def rawNumerator : Raw → ℤ
-  | Sum.inl p => 4*CandidateWitness11.target*CandidateResponse11.q *
-      ∑ e : Edge, CandidateResponse11.actual.weights e*
+  | Sum.inl p => 4*DiskCovering.N11.Lower.Candidate.CandidateWitness11.target*DiskCovering.N11.Lower.Candidate.CandidateResponse11.q *
+      ∑ e : Edge, DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights e*
         integerDifference e p.1*integerDifference e p.2
-  | Sum.inr p => ∑ e : Edge, CandidateResponse11.actual.weights e*
+  | Sum.inr p => ∑ e : Edge, DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual.weights e*
       integerDifference e p.1.1*integerDifference e p.1.2*
         integerDifference e p.2.1*integerDifference e p.2.2
 
@@ -129,12 +129,12 @@ specification. SixthRawInteger11 proves the implication to that definition.
 -/
 def checkRawBindingInt (cert : Certificate) : Bool :=
   decide (∀ r : Raw,
-    frequency cert (rawMode cert r) = HarmonicFourier.canonical (HarmonicFourier.rawFrequency r)) &&
+    frequency cert (rawMode cert r) = Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.rawFrequency r)) &&
   decide (∀ m : Mode, cert.coefficient.get m*(rawDenominator : ℚ) =
     ((∑ r : Raw, if rawMode cert r = m then rawNumerator r else 0 : ℤ) : ℚ)) &&
   decide (∀ p : Anchor × Anchor,
     frequency cert (cert.rodMode.get (rodPairMode cert p)) =
-      HarmonicFourier.canonical (HarmonicFourier.pairFrequency p.1 p.2)) &&
+      Energy.Harmonic.HarmonicFourier.canonical (Energy.Harmonic.HarmonicFourier.pairFrequency p.1 p.2)) &&
   decide (∀ m : RodMode, ∀ e : Edge,
     (cert.rodCoefficient.get m).get e*(rodDenominator : ℚ) =
       ((∑ p : Anchor × Anchor,
@@ -156,13 +156,13 @@ def tail (cert : Certificate) (m : Mode) (i : Anchor) : ℤ :=
   ∑ j : Anchor, if i.val < j.val then frequency cert m j else 0
 
 def residue (cert : Certificate) (m : Mode) : ℚ :=
-  CandidateInput.gapCap *
+  DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap *
     ((∑ j : Anchor, (frequency cert m j : ℚ)*(j.val : ℚ)) -
       9*(centerTwice cert m : ℚ)/2)
 
 def radiusBounds (cert : Certificate) (m : Mode) : Bounds :=
-  ⟨((cert.radiusClass.get m).val : ℚ)*(9*CandidateInput.gapCap-2*piUpper)/2,
-   ((cert.radiusClass.get m).val : ℚ)*(9*CandidateInput.gapCap-2*piLower)/2⟩
+  ⟨((cert.radiusClass.get m).val : ℚ)*(9*DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap-2*piUpper)/2,
+   ((cert.radiusClass.get m).val : ℚ)*(9*DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap-2*piLower)/2⟩
 
 def cosineBounds (cert : Certificate) (m : Mode) : Bounds :=
   scaleBounds (cert.cosineRadian.get (cert.trigRef.get m)) (paritySign cert m)
@@ -175,9 +175,9 @@ def code (cert : Certificate) (m : Mode) (i : Anchor) : ℚ :=
 
 def checkTrig (cert : Certificate) : Bool :=
   decide (∀ k : TrigSlot,
-    RationalTrig.checkCosRadian (cert.radianArgument.get k)
+    Exact.Interval.RationalTrig.checkCosRadian (cert.radianArgument.get k)
       (cert.cosineRadian.get k).lo (cert.cosineRadian.get k).hi = true ∧
-    RationalTrig.checkSinRadian (cert.radianArgument.get k)
+    Exact.Interval.RationalTrig.checkSinRadian (cert.radianArgument.get k)
       (cert.sineRadian.get k).lo (cert.sineRadian.get k).hi = true)
 
 /-- The midpoint/radius data need not be produced by a min/max algorithm.
@@ -220,12 +220,12 @@ def checkModeLowers (cert : Certificate) : Bool :=
 def lowerMatrix (cert : Certificate) (p : PairSlot) (u v : Fin 8) : ℚ :=
   ∑ m : Mode, modeLower cert p m*(frequency cert m u.succ : ℚ)*(frequency cert m v.succ : ℚ)
 
-def gram (cert : Certificate) (p : PairSlot) : GramDomination.Certificate 8 8 where
+def gram (cert : Certificate) (p : PairSlot) : Energy.Graph.GramDomination.Certificate 8 8 where
   factor := fun k u => ((cert.gramLower.get p).get u).get k
   pivot := fun k => (cert.gramPivot.get p).get k
 
 def checkGrams (cert : Certificate) : Bool :=
-  decide (∀ p : PairSlot, GramDomination.check
+  decide (∀ p : PairSlot, Energy.Graph.GramDomination.check
     (fun u v => lowerMatrix cert p u v - if u = v then gamma else 0) (gram cert p) = true)
 
 def affineBounds (cert : Certificate) (m : Mode) (i : Anchor) : Bounds :=
@@ -244,14 +244,14 @@ def checkRods (cert : Certificate) : Bool :=
     (cert.rodUpper.get i).get e ≤ 2*proposalSquaredRadius-rodMargin)
 
 def checkParameters : Bool :=
-  decide (CandidateInput.varianceCoefficient = 1/6 ∧
-    CandidateInput.rodSquaredFactor = 2 ∧
-    CandidateInput.gapCap = 19489/25000 ∧
-    CandidateInput.hessianLowerBound = 1/20000 ∧
+  decide (DiskCovering.N11.Lower.Candidate.CandidateInput.varianceCoefficient = 1/6 ∧
+    DiskCovering.N11.Lower.Candidate.CandidateInput.rodSquaredFactor = 2 ∧
+    DiskCovering.N11.Lower.Candidate.CandidateInput.gapCap = 19489/25000 ∧
+    DiskCovering.N11.Lower.Candidate.CandidateInput.hessianLowerBound = 1/20000 ∧
     (1/8 : ℚ) < proposalSquaredRadius)
 
 def checkSixth11 (cert : Certificate) : Bool :=
   checkParameters && checkRawBindingInt cert && checkTrig cert && checkPhase cert &&
     checkModeLowers cert && checkGrams cert && checkRods cert
 
-end DiskCovering.N11.CandidateSixthSchema11
+end DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11

@@ -17,7 +17,8 @@ The five finite prefix checks identify positive steps with the number
 of distinct physical support owners only after these facts are proved.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -31,14 +32,14 @@ theorem five_domain_properties {k B : ℕ} [NeZero k] (hB : 0<B)
     (hshape : (k=8 ∧ B=12) ∨ (k=7 ∧ B=13) ∨ (k=8 ∧ B=13) ∨
       (k=6 ∧ B=14) ∨ (k=7 ∧ B=14))
     (hbound : ∀ i,s i+10≤B) (hsum : (∑ i,s i)=B) :
-    GuardWordGeometry.Properties B hB s := by
+    DiskCovering.N21.Lower.Classification.GuardWordGeometry.Properties B hB s := by
   rcases hshape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ |
       ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · exact GuardWordGeometry.b12 s (fun i=>by have := hbound i;omega) hsum
-  · exact GuardWordGeometry.b13_seven s (fun i=>by have := hbound i;omega) hsum
-  · exact GuardWordGeometry.b13_eight s (fun i=>by have := hbound i;omega) hsum
-  · exact GuardWordGeometry.b14_six s (fun i=>by have := hbound i;omega) hsum
-  · exact GuardWordGeometry.b14_seven s (fun i=>by have := hbound i;omega) hsum
+  · exact DiskCovering.N21.Lower.Classification.GuardWordGeometry.b12 s (fun i=>by have := hbound i;omega) hsum
+  · exact DiskCovering.N21.Lower.Classification.GuardWordGeometry.b13_seven s (fun i=>by have := hbound i;omega) hsum
+  · exact DiskCovering.N21.Lower.Classification.GuardWordGeometry.b13_eight s (fun i=>by have := hbound i;omega) hsum
+  · exact DiskCovering.N21.Lower.Classification.GuardWordGeometry.b14_six s (fun i=>by have := hbound i;omega) hsum
+  · exact DiskCovering.N21.Lower.Classification.GuardWordGeometry.b14_seven s (fun i=>by have := hbound i;omega) hsum
 
 end AnnulusPrefix
 
@@ -52,7 +53,7 @@ namespace AnnulusDirection
 variable {C} (A : C.AnnulusDirection hR hB)
 
 theorem actual_prefix_properties :
-    GuardWordGeometry.Properties D.B D.boundary_count_positive A.step := by
+    DiskCovering.N21.Lower.Classification.GuardWordGeometry.Properties D.B D.boundary_count_positive A.step := by
   have hshape : (C.cycle.length=8 ∧ D.B=12) ∨
       (C.cycle.length=7 ∧ D.B=13) ∨ (C.cycle.length=8 ∧ D.B=13) ∨
       (C.cycle.length=6 ∧ D.B=14) ∨ (C.cycle.length=7 ∧ D.B=14) := by
@@ -66,10 +67,10 @@ theorem actual_prefix_properties :
       rcases hh with ⟨hk,_⟩ | ⟨hk,_⟩
       · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hk,h14⟩)))
       · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hk,h14⟩)))
-  exact AnnulusPrefix.five_domain_properties D.boundary_count_positive A.step hshape
+  exact DiskCovering.N21.Lower.Classification.AnnulusPrefix.five_domain_properties D.boundary_count_positive A.step hshape
     A.step_bound A.step_sum
 
-theorem positive_count_eq_K : GuardWordGeometry.positiveCount A.step=C.K :=
+theorem positive_count_eq_K : DiskCovering.N21.Lower.Classification.GuardWordGeometry.positiveCount A.step=C.K :=
   (A.support_count_eq_marks.trans A.actual_prefix_properties.1).symm
 
 end AnnulusDirection
@@ -106,4 +107,4 @@ theorem actual_mixed_annulus_exists (hR : R≤(upperRadius : ℝ))
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

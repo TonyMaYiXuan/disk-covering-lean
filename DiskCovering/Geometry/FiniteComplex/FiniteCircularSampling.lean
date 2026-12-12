@@ -14,7 +14,7 @@ has value equal to the j-th iterate of that permutation at the initial
 value.  This is the finite subsequence fact used to extract an actual
 annular support word from its complete mixed-face circle.
 -/
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 open Function
 open scoped Classical
@@ -157,4 +157,4 @@ theorem sample_changes {m q : ℕ} {A : Type*} (hm : 0<m) (word : Fin m → A)
   rw [word_lift_before hm word step hstep,before_orderEmb]
 
 end
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles

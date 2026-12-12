@@ -13,9 +13,10 @@ its extra successor in the reflected case.  The integer lift keeps the
 cyclic cut and every responsibility gap consistent.
 -/
 
-namespace DiskCovering.N20.Classification.LiteralTransport.Binding
+namespace DiskCovering.N20.Lower.Classification.LiteralTransport.Binding
+open Geometry.Basic (Rotation length)
 
-open UnitDiskVoronoi AngularGeometry Forest
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.AngularGeometry Residual.Forest
 open NormalForms.WindowGeometry
 noncomputable section
 
@@ -53,7 +54,7 @@ theorem cut_lt : e.cut<n+1 := (e.anchor.symm (0 : Fin (n+1))).isLt
 
 private theorem previous_val (hn : 11 ≤ n ∧ n ≤ 13) (i : Fin (n+1)) :
     ((finRotate (n+1)).symm i).val=(i.val+(n+1)-1)%(n+1) := by
-  have h := FiniteDirectedCycles.finRotate_val ((finRotate (n+1)).symm i)
+  have h := Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val ((finRotate (n+1)).symm i)
   rw [Equiv.apply_symm_apply] at h
   have hi := i.isLt
   have hp := ((finRotate (n+1)).symm i).isLt
@@ -68,11 +69,11 @@ theorem inverse_anchor_val_forward (hn : 11 ≤ n ∧ n ≤ 13)
     simp only [Nat.add_zero,Nat.mod_eq_of_lt e.cut_lt]
   · have hnext : finRotate (n+1) i.castSucc=i.succ := by
       apply Fin.ext
-      rw [FiniteDirectedCycles.finRotate_val,Fin.val_castSucc,Fin.val_succ,
+      rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Fin.val_castSucc,Fin.val_succ,
         Nat.mod_eq_of_lt (Nat.succ_lt_succ i.isLt)]
     have hstep : (e.anchor.symm i.succ).val=
         ((e.anchor.symm i.castSucc).val+1)%(n+1) := by
-      rw [← hnext,e.inverse_anchor_next_forward he,FiniteDirectedCycles.finRotate_val]
+      rw [← hnext,e.inverse_anchor_next_forward he,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     rw [hstep,ih]
     simp only [Fin.val_castSucc,Fin.val_succ]
     rcases hn with ⟨hl,hu⟩
@@ -88,7 +89,7 @@ theorem inverse_anchor_val_reflected (hn : 11 ≤ n ∧ n ≤ 13)
     interval_cases n <;> omega
   · have hnext : finRotate (n+1) i.castSucc=i.succ := by
       apply Fin.ext
-      rw [FiniteDirectedCycles.finRotate_val,Fin.val_castSucc,Fin.val_succ,
+      rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Fin.val_castSucc,Fin.val_succ,
         Nat.mod_eq_of_lt (Nat.succ_lt_succ i.isLt)]
     have hstep : (e.anchor.symm i.succ).val=
         ((e.anchor.symm i.castSucc).val+(n+1)-1)%(n+1) := by
@@ -252,8 +253,8 @@ theorem transportOrdered_center_length (hn : 11 ≤ n ∧ n ≤ 13) {r : ℝ}
     length ((e.transportOrdered hn x).realization.center j)=
       length (x.realization.center (e.center.symm j)) := by
   cases he : e.reflected <;>
-    simp [transportOrdered,transportedRealization,he,Realization.rotate,Realization.reflect,
-      transport,length,Rotation.sqNorm_apply,mirror_sqNorm]
+    simp [transportOrdered,transportedRealization,he,DiskCovering.N20.Lower.Classification.LiteralTransport.Realization.rotate,DiskCovering.N20.Lower.Classification.LiteralTransport.Realization.reflect,
+      transport,length,Geometry.Basic.Rotation.sqNorm_apply,mirror_sqNorm]
 
 include e in
 theorem transportOrdered_nonempty (hn : 11 ≤ n ∧ n ≤ 13) {r : ℝ}
@@ -261,4 +262,4 @@ theorem transportOrdered_nonempty (hn : 11 ≤ n ∧ n ≤ 13) {r : ℝ}
   ⟨e.transportOrdered hn x⟩
 
 end
-end DiskCovering.N20.Classification.LiteralTransport.Binding
+end DiskCovering.N20.Lower.Classification.LiteralTransport.Binding

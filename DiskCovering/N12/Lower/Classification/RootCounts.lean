@@ -9,7 +9,7 @@ counting input.  This file verifies its arithmetic; the geometric deletion
 bijection is a separate obligation and is not silently identified with this
 recursive definition. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 
 open scoped BigOperators
 
@@ -39,4 +39,4 @@ theorem rootedCount_six_total : rootedCount 9 1 + rootedCount 9 2 + rootedCount 
   simp only [List.cons.injEq] at h
   omega
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

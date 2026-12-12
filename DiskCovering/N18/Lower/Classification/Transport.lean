@@ -11,12 +11,13 @@ public import DiskCovering.N18.Lower.Classification.FaceSorting
 /-! Literal transport of the physical auxiliary graph. In particular a
 reflected owner cycle transports q_i to q_{p(i+1)}, not to q_{p(i)}. The same
 center map and face map are used for all rods and every subsequent force leaf. -/
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
+open Geometry.Basic (length)
 
 abbrev Rod := Nat × Nat
 
 def auxiliaryRods (B : Nat) (fs : Faces) : List Rod :=
-  IndexedRodTable.orderedEdges B 18 fs id Prod.mk
+  Geometry.Rod.IndexedRodTable.orderedEdges B 18 fs id Prod.mk
 
 structure LiteralTransport where
   B : Nat
@@ -74,7 +75,7 @@ instance (t : LiteralTransport) (e f : Rod) : Decidable (mappedEndpoints t e f) 
   infer_instance
 
 def LiteralTransport.rodCheck (t : LiteralTransport) : Bool :=
-  UndirectedEdgeSet.check t.vertex (auxiliaryRods t.B t.source) (auxiliaryRods t.B t.target)
+  DiskCovering.N18.Lower.Exact.UndirectedEdgeSet.check t.vertex (auxiliaryRods t.B t.source) (auxiliaryRods t.B t.target)
 
 def LiteralTransport.boundCheck (t : LiteralTransport) : Bool :=
   (auxiliaryRods t.B t.source).all (fun e => decide (e.1 < 52 ∧ e.2 < 52)) &&
@@ -133,13 +134,13 @@ theorem LiteralTransport.valid_of_check {t : LiteralTransport} (h : t.check = tr
       (∀ f ∈ auxiliaryRods t.B t.target,
         ∃ e ∈ auxiliaryRods t.B t.source, mappedEndpoints t e f) := by
     have hs : (∀ e ∈ auxiliaryRods t.B t.source,
-        ∃ f ∈ auxiliaryRods t.B t.target, UndirectedEdgeSet.Matches t.vertex e f) ∧
+        ∃ f ∈ auxiliaryRods t.B t.target, DiskCovering.N18.Lower.Exact.UndirectedEdgeSet.Matches t.vertex e f) ∧
         (∀ f ∈ auxiliaryRods t.B t.target,
-        ∃ e ∈ auxiliaryRods t.B t.source, UndirectedEdgeSet.Matches t.vertex e f) := by
-      simpa only [LiteralTransport.rodCheck, UndirectedEdgeSet.check,
+        ∃ e ∈ auxiliaryRods t.B t.source, DiskCovering.N18.Lower.Exact.UndirectedEdgeSet.Matches t.vertex e f) := by
+      simpa only [LiteralTransport.rodCheck, DiskCovering.N18.Lower.Exact.UndirectedEdgeSet.check,
         Bool.and_eq_true, List.all_eq_true,
         List.any_eq_true, decide_eq_true_eq] using hr
-    simpa only [mappedEndpoints, UndirectedEdgeSet.Matches] using hs
+    simpa only [mappedEndpoints, DiskCovering.N18.Lower.Exact.UndirectedEdgeSet.Matches] using hs
   exact ⟨hb, hcenter.1.1, hcenter.1.2,
     fun i hi => hcenter.2 i (List.mem_range.mpr hi), hface.1.1.1.1, hface.1.1.1.2,
     facesWellFormed_of_check hface.1.2, facesWellFormed_of_check hface.2,
@@ -260,4 +261,4 @@ theorem reflected_anchor_rule (t : LiteralTransport) (h : t.reflected = true)
     (i : Nat) : t.anchor i = t.center ((i + 1) % t.B) := by
   simp [LiteralTransport.anchor, h]
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

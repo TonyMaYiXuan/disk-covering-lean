@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.OneDeepMass
+public import DiskCovering.N27.Lower.Classification.Bundle04
 public import DiskCovering.Exact.Interval.ScalarTrigInterval
 
 @[expose] public section
@@ -9,8 +9,9 @@ public import DiskCovering.Exact.Interval.ScalarTrigInterval
 These gates check density, nonnegative charges, the common eccentricity
 band and strict final budget.  Continuous pointwise cells are checked by
 the separate pointwise checker and are not asserted by these metadata. -/
-namespace DiskCovering.N27.Classification.OneDeepPriceData
-open HarmonicCircleMass
+namespace DiskCovering.N27.Lower.Classification.OneDeepPriceData
+open DiskCovering.N27.Root (upperRadiusQ upperRadius)
+open DiskCovering.Geometry.Circle.HarmonicCircleMass
 
 def upper : ℚ := upperRadiusQ
 def eccentricity : ℚ := 5 - 1 / upper
@@ -72,14 +73,14 @@ theorem Row.radial_sound {r : Row} (h : r.check = true) (z : ℚ × ℚ)
   obtain ⟨hl, hu, hw⟩ := r.radial_full_sound h z hz
   exact ⟨by linarith [(r.check_sound h).2.2.1, hl], hu, hw⟩
 
-theorem eccentricity_cast : (eccentricity : ℝ) = OneDeepMass.eccentricity := by
-  norm_num [eccentricity, upper, OneDeepMass.eccentricity, OneDeepMass.outerRadius,
+theorem eccentricity_cast : (eccentricity : ℝ) = DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity := by
+  norm_num [eccentricity, upper, DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity, DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius,
     upperRadius, upperRadiusQ]
 
 theorem Row.densityMargin_cast (r : Row) :
     (r.densityMargin : ℝ) = densityMinimum r.linear r.quadratic r.high := by
   simp only [Row.densityMargin, Row.minimumPoint, densityMinimum,
-    HarmonicCircleMass.minimumPoint, Rat.cast_add, Rat.cast_sub, Rat.cast_mul,
+    DiskCovering.Geometry.Circle.HarmonicCircleMass.minimumPoint, Rat.cast_add, Rat.cast_sub, Rat.cast_mul,
     Rat.cast_div, Rat.cast_neg, Rat.cast_pow, Rat.cast_max, Rat.cast_min,
     Rat.cast_one, Rat.cast_ofNat]
 
@@ -102,4 +103,4 @@ theorem Row.strict_budget {r : Row} (h : r.check = true) :
     exact_mod_cast hbudget
   exact hb.trans (mul_lt_mul_of_pos_right piLower_lt hm)
 
-end DiskCovering.N27.Classification.OneDeepPriceData
+end DiskCovering.N27.Lower.Classification.OneDeepPriceData

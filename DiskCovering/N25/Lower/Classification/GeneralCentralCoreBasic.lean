@@ -11,7 +11,7 @@ The shell occupies the first `s` labels and the actual deep sites the next
 `d` labels.  Nat labels are range checked, never reduced modulo a vertex
 count.  Only the cyclic shell successor uses a modulus. -/
 
-namespace DiskCovering.N25.Classification.GeneralCentralCore
+namespace DiskCovering.N25.Lower.Classification.GeneralCentralCore
 
 abbrev Edge := Nat × Nat
 abbrev Face := Nat × Nat × Nat
@@ -99,4 +99,4 @@ theorem pair_code_injective {e f : Edge}
   apply Prod.ext <;> rcases h1 with h1 | h1 <;>
     rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3 <;> omega
 
-end DiskCovering.N25.Classification.GeneralCentralCore
+end DiskCovering.N25.Lower.Classification.GeneralCentralCore

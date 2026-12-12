@@ -9,7 +9,7 @@ harmonic tensors. These estimates do not assume that the true response has
 nonnegative rows: a row-norm enclosure suffices. Grouping equal or opposite
 Fourier modes can only decrease the resulting coefficient error. -/
 
-namespace DiskCovering.HarmonicTensorBounds
+namespace DiskCovering.Energy.Harmonic.HarmonicTensorBounds
 open scoped BigOperators
 noncomputable section
 variable {I J E : Type*} [Fintype I] [Fintype J] [Fintype E]
@@ -168,4 +168,4 @@ theorem pairing_bound (f b : I → ℝ) (B : ℝ) (hb : ∀ i, |b i| ≤ B) :
     _ = _ := by rw [← Finset.sum_mul]; rfl
 
 end
-end DiskCovering.HarmonicTensorBounds
+end DiskCovering.Energy.Harmonic.HarmonicTensorBounds

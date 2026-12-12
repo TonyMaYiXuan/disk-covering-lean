@@ -11,18 +11,19 @@ public import DiskCovering.N23.Lower.Classification.B15SevenWheelCaps
 selected endpoint.  The sole selected ordinary packet is coupled to all
 three original cap arcs by the same endpoint's 1U and 3U reaches.  No cap
 tip is deleted and no new diagonal or circumcentre is postulated. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity B15ShortEars
-open OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Classification.B15ShortEars
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 
 namespace OriginEarStar.NormalOwnerGrouping.Data
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 theorem one_cap_ordinary_price (hr : G.repeatCount=0) (o : Fin D.B)
-    (ho : o∈G.usedOwners) : G.ownerNet (1/8 : ℝ) o+D.arc o≤3317/20000 := by
+    (ho : o∈G.usedOwners) : G.ownerNet (1/8 : ℝ) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) o≤3317/20000 := by
   let p : G.SingleOwner:=⟨o,Finset.mem_sdiff.mpr ⟨ho,G.seven_no_repeated_owner hr o⟩⟩
   rw [show G.ownerNet (1/8 : ℝ) o=G.singleNet (1/8 : ℝ) p from G.ownerNet_single _ p]
   have ht:=edgeTurn_le_edgeView D S (G.single p).val
@@ -30,9 +31,9 @@ theorem one_cap_ordinary_price (hr : G.repeatCount=0) (o : Fin D.B)
   have ho' : D.supportOwner (normalIndex D S (G.single p).val (G.single p).property)=o :=
     G.single_owner p
   rw [ho'] at hc
-  have hp:=Geometry.OneCapPriceInput.ordinary_bound
+  have hp:=DiskCovering.N23.Lower.Geometry.OneCapPriceInput.ordinary_bound
     (D.physical_arc o) (edgePhase_mem D S (G.single p).val)
-  change edgeView D S (G.single p).val≤E U (D.arc o)
+  change edgeView D S (G.single p).val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
     (edgePhase D S (G.single p).val) at hc
   unfold singleNet
   linarith only [ht,hc,hp]
@@ -48,7 +49,7 @@ theorem one_cap_small_inter_impossible (hB : D.B=15)
     rw [hn,hr] at h
     omega
   have hk : (window a).card=3 := by
-    rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
+    rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
   have hb:=G.ordinary_resource_budget (η:=(1/8 : ℝ)) (C:=(3317/20000 : ℝ))
     (by norm_num) (fun o ho=>G.one_cap_ordinary_price hr o ho) (window a)
   by_cases hzero : (G.exceptionalOwners (window a)).card=0
@@ -73,7 +74,7 @@ theorem one_cap_small_inter_impossible (hB : D.B=15)
       rw [howner]
       exact hends
     have hgeom:=normal_one_cap_joint_bound D S hB ha (G.single p) hf
-    have hnet : G.ownerNet (1/8 : ℝ) o+(∑ j∈window a,D.arc j)≤27223/100000 := by
+    have hnet : G.ownerNet (1/8 : ℝ) o+(∑ j∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤27223/100000 := by
       rw [show G.ownerNet (1/8 : ℝ) o=G.singleNet (1/8 : ℝ) p from G.ownerNet_single _ p]
       unfold singleNet
       exact hgeom
@@ -107,7 +108,7 @@ theorem b15_zero_repeat_short_cap_unit_fan
       (D.fifteen_owner_central_counts hB).1]
   have hrepeat : G.repeatCount=0 := by
     change (selectedRepeatedOwners D S G.shell_neighbors).card=0
-    rw [NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
+    rw [OriginEarStar.NormalOwnerGrouping.complete_repeated_card D S G.shell_neighbors hfull,hr]
   have hselected : ∀ o∈G.usedOwners,∃ j,D.supportOwner j=o := by
     intro o ho
     obtain ⟨c,_,hc⟩:=Finset.mem_image.mp ho
@@ -165,4 +166,4 @@ theorem b15_single_cap_seven_wheel_all_two_impossible
   exact P.seven_wheel_all_two_impossible hd hf
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

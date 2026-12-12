@@ -9,9 +9,11 @@ public import DiskCovering.N23.Lower.Classification.SharedEarPhase
 have the same owner. The mate fixes their common shallow vertex. All
 points and all three witnesses below remain those of the given cover;
 the two root-face phases and their signed turns are preserved. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -74,13 +76,13 @@ def nearWitness : Point := D.witness (D.centralBoundary.outsideFace
   (portEdge D S hz P.patch.val P.sharedPort))
 def farWitness : Point := D.witness (D.centralBoundary.outsideFace
   (portEdge D S hz P.patch.val P.farPort))
-def arc : ℝ := D.arc P.owner
-def farArc : ℝ := D.arc P.farOwner
+def arc : ℝ := (Energy.Analytic.RadialStrictVoronoiCover.arc D) P.owner
+def farArc : ℝ := (Energy.Analytic.RadialStrictVoronoiCover.arc D) P.farOwner
 
 theorem shared_owner : P.owner=D.supportOwner (portEdge D S hz P.patch.val P.sharedPort) :=
   P.repeated
 
-theorem shared_arc : P.arc=portArc D S hz (P.patch.val,P.sharedPort) := congrArg D.arc P.shared_owner
+theorem shared_arc : P.arc=portArc D S hz (P.patch.val,P.sharedPort) := congrArg (Energy.Analytic.RadialStrictVoronoiCover.arc D) P.shared_owner
 
 theorem physical_arc : P.arc∈physicalDomain U := D.physical_arc _
 theorem physical_far : P.farArc∈physicalDomain U := D.physical_arc _
@@ -114,21 +116,21 @@ private theorem point_index_backward (hf : ¬forward D S P.patch.val P.sharedPor
     ((port_forward_iff D S hz p.1 p.2).mp hp)
 
 theorem normal_end_in_owner : sqDist P.outer P.normalEnd≤(2*U)^2 := by
-  apply SharedEarSource.owner_edge
+  apply DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.owner_edge
   rw [D.support_face_vertices]
   by_cases hf : forward D S P.patch.val P.sharedPort
   · simp [hf,normalEdge]
   · simp [hf,normalEdge]
 
 theorem point_in_owner : sqDist P.outer P.point≤(2*U)^2 := by
-  have h := SharedEarSource.owner_edge D
-    (SharedEarSource.other_mem_outside D S hz P.patch P.sharedPort)
+  have h := DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.owner_edge D
+    (DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.other_mem_outside D S hz P.patch P.sharedPort)
   rw [←P.shared_owner] at h
   exact h
 
 theorem tip_in_owner (hf : ShortPatch D S hz P.patch) : sqDist P.outer P.tip≤(2*U)^2 := by
-  have h := SharedEarSource.owner_edge D
-    (SharedEarSource.ear_mem_outside D S hz P.patch hf P.sharedPort)
+  have h := DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.owner_edge D
+    (DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.ear_mem_outside D S hz P.patch hf P.sharedPort)
   rw [←P.shared_owner] at h
   exact h
 
@@ -163,20 +165,20 @@ theorem near_witness_owner : sqDist P.nearWitness P.outer≤U^2 := by
   exact h
 
 theorem near_witness_point : sqDist P.nearWitness P.point≤U^2 :=
-  D.witness_rod_upper _ (SharedEarSource.other_mem_outside D S hz P.patch P.sharedPort)
+  D.witness_rod_upper _ (DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.other_mem_outside D S hz P.patch P.sharedPort)
 
 theorem near_witness_tip (hf : ShortPatch D S hz P.patch) : sqDist P.nearWitness P.tip≤U^2 :=
-  D.witness_rod_upper _ (SharedEarSource.ear_mem_outside D S hz P.patch hf P.sharedPort)
+  D.witness_rod_upper _ (DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.ear_mem_outside D S hz P.patch hf P.sharedPort)
 
 theorem far_witness_tip (hf : ShortPatch D S hz P.patch) : sqDist P.farWitness P.tip≤U^2 :=
-  D.witness_rod_upper _ (SharedEarSource.ear_mem_outside D S hz P.patch hf P.farPort)
+  D.witness_rod_upper _ (DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.ear_mem_outside D S hz P.patch hf P.farPort)
 
 theorem far_witness_end : sqDist P.farWitness P.farEnd≤U^2 :=
-  D.witness_rod_upper _ (SharedEarSource.other_mem_outside D S hz P.patch P.farPort)
+  D.witness_rod_upper _ (DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.other_mem_outside D S hz P.patch P.farPort)
 
-theorem ear_turn : SignedAngle.turn P.point P.tip+SignedAngle.turn P.tip P.farEnd=
-    SignedAngle.turn P.point P.farEnd :=
-  SharedEarSource.short_ear_turn D S P.patch P.sharedPort P.farPort
+theorem ear_turn : DiskCovering.Geometry.Basic.SignedAngle.turn P.point P.tip+DiskCovering.Geometry.Basic.SignedAngle.turn P.tip P.farEnd=
+    DiskCovering.Geometry.Basic.SignedAngle.turn P.point P.farEnd :=
+  DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SharedEarSource.short_ear_turn D S P.patch P.sharedPort P.farPort
 
 theorem chord_phase : edgeLength P.point P.farEnd≤2*U*Real.sin (Real.pi*edgePhase D S P.patch.val) := by
   rw [chord_phase_reorder D S P.patch.val P.sharedPort P.farPort (otherPort_ne _)]
@@ -190,11 +192,11 @@ theorem normal_view : edgeView D S P.normal.val=viewShare P.normalEnd P.point :=
   · simp only [normalEnd,point,ite_eq_left hf,P.point_index_forward hf,normalEdge]
   · simp only [normalEnd,point,ite_eq_right hf,P.point_index_backward hf,normalEdge]
     unfold viewShare
-    rw [VectorAngle.angle_symm]
+    rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
 
 theorem normal_capacity : viewShare P.normalEnd P.point≤E U P.arc (edgePhase D S P.normal.val) := by
   rw [←P.normal_view]
-  exact OriginEarStar.normal_capacity D S P.normal
+  exact DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.normal_capacity D S P.normal
 
 theorem normal_capacity_at {a : ℝ} (ha : a∈physicalDomain U)
     (hrad : U*radialT U a≤length P.outer) :
@@ -208,36 +210,36 @@ theorem normal_capacity_at {a : ℝ} (ha : a∈physicalDomain U)
     apply D.witness_rod_upper
     rw [D.support_face_vertices]
     simp
-  have h := viewShare_le_E (Geometry.EarCurvature.closed_radial ha).2.2.1 hA hB
+  have h := viewShare_le_E (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1 hA hB
     (D.support_witness_shadow_radius_at P.normalEdge hrad)
   rw [←P.normal_view,edgeView_opposite,edgePhase_opposite,
     normal_opposite D S P.normal.val P.normal.property]
   exact h
 
 theorem turns_le_abs : edgeTurn D S P.normal.val+edgeTurn D S P.patch.val≤
-    |SignedAngle.turn P.normalEnd P.point+SignedAngle.turn P.point P.farEnd| := by
+    |DiskCovering.Geometry.Basic.SignedAngle.turn P.normalEnd P.point+DiskCovering.Geometry.Basic.SignedAngle.turn P.point P.farEnd| := by
   have hp := patch_edgeTurn_signed_port D S P.patch P.sharedPort P.farPort (otherPort_ne _)
   rw [normal_edgeTurn_eq_rimTurn]
   change rimTurn D P.normalEdge+edgeTurn D S P.patch.val≤_
   by_cases hf : forward D S P.patch.val P.sharedPort
   · simp only [portSign,ite_eq_left hf,one_mul] at hp
     rw [hp]
-    have hn : rimTurn D P.normalEdge=SignedAngle.turn P.normalEnd P.point := by
+    have hn : rimTurn D P.normalEdge=DiskCovering.Geometry.Basic.SignedAngle.turn P.normalEnd P.point := by
       simp only [rimTurn,normalEnd,point,ite_eq_left hf,P.point_index_forward hf]
     rw [hn]
     exact le_abs_self _
   · simp only [portSign,ite_eq_right hf,neg_one_mul] at hp
     rw [hp]
     have hdots := D.mixedCarrier_endpoint_dots ∅ P.normalEdge
-    have hanti := SignedAngle.turn_antisymm_of_halfPlane hdots.2 hdots.1
-    have hn : rimTurn D P.normalEdge= -SignedAngle.turn P.normalEnd P.point := by
+    have hanti := DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_halfPlane hdots.2 hdots.1
+    have hn : rimTurn D P.normalEdge= -DiskCovering.Geometry.Basic.SignedAngle.turn P.normalEnd P.point := by
       simp only [rimTurn,normalEnd,point,ite_eq_right hf,P.point_index_backward hf]
       linarith only [hanti]
     rw [hn]
-    have h := neg_le_abs (SignedAngle.turn P.normalEnd P.point+SignedAngle.turn P.point P.farEnd)
-    change -SignedAngle.turn P.normalEnd P.point- SignedAngle.turn P.point P.farEnd≤_
+    have h := neg_le_abs (DiskCovering.Geometry.Basic.SignedAngle.turn P.normalEnd P.point+DiskCovering.Geometry.Basic.SignedAngle.turn P.point P.farEnd)
+    change -DiskCovering.Geometry.Basic.SignedAngle.turn P.normalEnd P.point- DiskCovering.Geometry.Basic.SignedAngle.turn P.point P.farEnd≤_
     linarith only [h]
 
 end SharedNormalPatch
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

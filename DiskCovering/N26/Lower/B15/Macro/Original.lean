@@ -6,11 +6,14 @@ public import DiskCovering.N26.Lower.Minimality.RimCoordinates
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Macro
+namespace DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Candidate Classification Classification.ActualCentral UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle TwoLayerBoundaryCount CentralRootBlock
-open FiniteDirectedCycles Minimality.FullRim
+open DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim
 open scoped Classical BigOperators
 noncomputable section
 
@@ -45,13 +48,13 @@ def arcOf (hb : D.B=15) (b : Fin D.B) : Pin ≃ Fin D.B :=
 theorem arc_next (hb : D.B=15) (b : Fin D.B) (i : Pin) :
     arcOf D hb b (finRotate 15 i)=D.boundary.next (arcOf D hb b i) := by
   change rotateAt b (finCongr hb.symm (finRotate 15 i))=D.boundary.next (rotateAt b (finCongr hb.symm i))
-  rw [FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next,D.boundary.next_eq_finRotate]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next,(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)]
 
 def pinOf (i : Nat) : Pin := ⟨i%15,by omega⟩
 
 theorem arc_prefix (hb : D.B=15) (b : Fin D.B) (i : Nat) :
     arcOf D hb b (pinOf i)=D.boundary.next^[i] b := by
-  rw [show D.boundary.next=finRotate D.B by funext j; exact D.boundary.next_eq_finRotate j]
+  rw [show D.boundary.next=finRotate D.B by funext j; exact (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary) j]
   apply Fin.ext
   change ((finRotate D.B)^[i%15] b).val=_
   rw [finRotate_iterate_val,finRotate_iterate_val]
@@ -76,7 +79,7 @@ theorem lab_shell (hb : D.B=15) (first : Fin D.B) (b : Fin A.rim.size) (z : Fin 
   simp [labels,centerOf,Nat.mod_eq_of_lt h₁,h₂]
 
 theorem previous_sector (b : Fin A.rim.size) (i : Nat) :
-    VoronoiAnnulusLink.previous A.rim (sector A b i)=sector A b ((i+A.rim.size-1)%A.rim.size) := by
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (sector A b i)=sector A b ((i+A.rim.size-1)%A.rim.size) := by
   let k := A.rim.size
   have hk : 0<k := by dsimp [k]; have := A.seven; omega
   apply (finRotate A.rim.size).injective
@@ -93,7 +96,7 @@ faces. No isometry, face assignment, pin assignment, or Schur inequality
 is passed to the caller. -/
 theorem labelled_ring_at (hRim : A.rim.size≤10) (hb : D.B=15)
     (w : List Nat) (hk : w.length=A.rim.size) (b : Fin A.rim.size) (first : Fin D.B) (z : Fin D.m)
-    (address : ∀ i<A.rim.size, A.supportOwner (VoronoiAnnulusLink.previous A.rim (sector A b i))=
+    (address : ∀ i<A.rim.size, A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (sector A b i))=
       D.boundary.next^[advanceBefore w i] first) :
     ∃ T : Realization D ⟨w,0,[]⟩, T.label=labels D A hb first b z := by
   let lab := labels D A hb first b z
@@ -105,7 +108,7 @@ theorem labelled_ring_at (hRim : A.rim.size≤10) (hb : D.B=15)
     obtain ⟨i,mem,rfl⟩ := List.mem_map.mp hf
     have hi : i<A.rim.size := by simpa [hk] using List.mem_range.mp mem
     let s := sector A b i
-    let prev := VoronoiAnnulusLink.previous A.rim s
+    let prev := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim s
     have hp : A.supportOwner prev=D.boundary.next^[advanceBefore w i] first := address i hi
     have hn : finRotate A.rim.size prev=s := (finRotate A.rim.size).apply_symm_apply s
     have bridge := (join_triangle A prev).1
@@ -144,13 +147,13 @@ theorem lab_deep (hb : D.B=15) (first : Fin D.B) (b : Fin A.rim.size) (z : Fin D
     (h8 : A.rim.size=8) : labels D A hb first b z (centerOf 23)=z := by
   simp [labels,centerOf,h8]
 
-def refuted := patterns ++ Winding.patterns
+def refuted := patterns ++ Winding.Residual.B15Macro.patterns
 
 theorem refuted_sound {D' : RadialStrictVoronoiCover 26 R} {p : Pattern} (T : Realization D' p)
     (h : p∈refuted) (cap : R≤workingUpper) : False := by
   rcases List.mem_append.mp h with hx|hx
   · exact excludes T hx cap
-  · exact Winding.excludes T hx cap
+  · exact Winding.Residual.B15Macro.excludes T hx cap
 
 theorem actual_ring_excluded (hRim : A.rim.size≤10) (hb : D.B=15)
     (full : originalBlock A.root=interiorSites D.center) (ho : IsEmpty (OwnerFace D.center))
@@ -159,4 +162,4 @@ theorem actual_ring_excluded (hRim : A.rim.size≤10) (hb : D.B=15)
   exact refuted_sound T hs cap
 
 end
-end DiskCovering.N26.Residual.B15Macro
+end DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro

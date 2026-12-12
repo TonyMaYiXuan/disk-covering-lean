@@ -8,10 +8,10 @@ public import DiskCovering.N25.Lower.B16.Wheel.Refined
 is read from the opposite end. The ear digit is computed from that one
 actual potential spoke in the original diagram. -/
 
-namespace DiskCovering.N25.B16.Wheel.UniformEars
+namespace DiskCovering.N25.Lower.B16.Wheel.UniformEars
 
-open Classification Classification.B16CandidateSource _root_.DiskCovering.N25.B16.Wheel.Frame Shapes UnitDiskVoronoi
-open BoundaryPhase
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Wheel.Frame DiskCovering.N25.Lower.B16.Wheel.Shapes DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi
+open DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase
 open scoped Classical
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=16) (A : Ordered C hB)
@@ -25,7 +25,7 @@ noncomputable def digit (i : Fin 8) : Nat :=
 theorem digit_lt (i : Fin 8) : digit C hB A i<2 := by
   rw [digit]; split <;> decide
 
-theorem all_flat (m : CyclicMap 8) (h : Dispatch.hard 5=step m A.steps) : ∀ i,A.steps i=2 := by
+theorem all_flat (m : CyclicMap 8) (h : DiskCovering.N25.Lower.B16.Wheel.Dispatch.hard 5=step m A.steps) : ∀ i,A.steps i=2 := by
   have inj : Function.Injective (rim m) := by
     intro a b e
     have ev := congrArg Fin.val e
@@ -33,11 +33,11 @@ theorem all_flat (m : CyclicMap 8) (h : Dispatch.hard 5=step m A.steps) : ∀ i,
     have := a.isLt
     have := b.isLt
     apply Fin.ext
-    cases rev : m.reversed <;> simp [rim,CyclicMap.index,rev] at ev <;> omega
+    cases rev : m.reversed <;> simp [rim,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,rev] at ev <;> omega
   intro i
   obtain ⟨v,rfl⟩ := (Finite.surjective_of_injective inj) i
   have ev := (congrFun h v).symm
-  change A.steps (rim m v)=Dispatch.hard 5 v at ev
+  change A.steps (rim m v)=DiskCovering.N25.Lower.B16.Wheel.Dispatch.hard 5 v at ev
   exact ev.trans (by fin_cases v <;> rfl)
 
 theorem midpoint (flat : ∀ i,A.steps i=2) (m : CyclicMap 8) (i : Fin 8) :
@@ -46,7 +46,7 @@ theorem midpoint (flat : ∀ i,A.steps i=2) (m : CyclicMap 8) (i : Fin 8) :
   let p := «prefix» (step m A.steps) i.val
   let rev := orientation m A.reverse
   let o := initial C hB m
-  change label C hB A m (Energy.first (p+1))=_
+  change label C hB A m (DiskCovering.N25.Lower.B16.Wheel.Energy.first (p+1))=_
   rw [label_number]
   have first : ownerAt rev o p=support C hB (edge m (previousShell i)) := by
     have e := prefix_label C hB A m i.val
@@ -69,7 +69,7 @@ theorem midpoint (flat : ∀ i,A.steps i=2) (m : CyclicMap 8) (i : Fin 8) :
     omega
   · have mapEnd : edge m (previousShell i)=j := by simp [edge,mr,next_prev,j]
     rw [mapEnd]
-    have advance := Frame.raw C hB A j
+    have advance := DiskCovering.N25.Lower.B16.Wheel.Frame.raw C hB A j
     rw [flat] at advance
     have val := congrArg Fin.val advance
     have := (support C hB j).isLt
@@ -78,10 +78,10 @@ theorem midpoint (flat : ∀ i,A.steps i=2) (m : CyclicMap 8) (i : Fin 8) :
     cases ar : A.reverse <;> simp [rev,orientation,mr,ar,ownerAt,moveOwner] at val ⊢ <;> omega
 
 theorem measured (T : CatalogPlacement C hB) (flat : ∀ i,A.steps i=2) (m : CyclicMap 8) :
-    Realizes C hB A m (Frame.step m (digit C hB A)) := by
-  obtain ⟨s,real,spoke⟩ := Shapes.measured C hB A m T
-  have width (i : Fin 8) : Frame.step m A.steps i=2 := flat _
-  have eqn : Frame.step m (digit C hB A)=s := by
+    Realizes C hB A m (DiskCovering.N25.Lower.B16.Wheel.Frame.step m (digit C hB A)) := by
+  obtain ⟨s,real,spoke⟩ := DiskCovering.N25.Lower.B16.Wheel.Shapes.measured C hB A m T
+  have width (i : Fin 8) : DiskCovering.N25.Lower.B16.Wheel.Frame.step m A.steps i=2 := flat _
+  have eqn : DiskCovering.N25.Lower.B16.Wheel.Frame.step m (digit C hB A)=s := by
     funext i
     have bound := real.1 i
     rw [width] at bound
@@ -108,4 +108,4 @@ theorem candidate (T : CatalogPlacement C hB) (wheel : T.row=21) (flat : ∀ i,A
   · exact there.symm
   · simp [digit,there] at h
 
-end DiskCovering.N25.B16.Wheel.UniformEars
+end DiskCovering.N25.Lower.B16.Wheel.UniformEars

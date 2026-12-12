@@ -9,8 +9,8 @@ coefficients at c = 1/6. The argument uses finite tensor sums before
 Fourier grouping. The target parameter denotes a local squared radius,
 not an independently defined root. -/
 
-namespace DiskCovering.N14.Candidate.CoefficientBounds
-open DiskCovering.HarmonicTensorBounds
+namespace DiskCovering.N14.Lower.Candidate.CoefficientBounds
+open Energy.Harmonic.HarmonicTensorBounds
 open scoped BigOperators
 noncomputable section
 variable {I E : Type*} [Fintype I] [Fintype E]
@@ -146,4 +146,4 @@ theorem strengthened_coefficient_error (w wbar : E → ℝ) (D Dbar : E → I �
   nlinarith
 
 end
-end DiskCovering.N14.Candidate.CoefficientBounds
+end DiskCovering.N14.Lower.Candidate.CoefficientBounds

@@ -9,7 +9,7 @@ public import DiskCovering.Energy.Analytic.CosinePolynomial
 polarization. The polynomial is degree six even when the underlying
 geometric objective is quartic in unit-circle coordinates. -/
 
-namespace DiskCovering.TrigonometricSixth
+namespace DiskCovering.Energy.Analytic.TrigonometricSixth
 
 open Set
 open scoped BigOperators
@@ -66,12 +66,12 @@ def coefficients (c : ℝ) : Fin 7 → ℝ := ![
 variable {I : Type*} [Fintype I]
 
 def polar (z : I → ℝ) (c : ℝ) (t : Fin 6 → I) : ℝ :=
-  QuarticSimplex.polar z (coefficients c) t
+  Simplex.QuarticSimplex.polar z (coefficients c) t
 
 theorem representation (x z : I → ℝ) (hx : ∑ i, x i = 1) (c : ℝ) :
-    QuarticSimplex.average x (polar z c) = cosine c (∑ i, x i*z i) := by
+    Simplex.QuarticSimplex.average x (polar z c) = cosine c (∑ i, x i*z i) := by
   unfold polar
-  rw [QuarticSimplex.polar_representation x z hx]
+  rw [Simplex.QuarticSimplex.polar_representation x z hx]
   simp [Fin.sum_univ_succ, coefficients, cosine]
   ring
 
@@ -80,11 +80,11 @@ coefficient. The statement quantifies every tuple, not only stored orbit
 representatives; consumers must prove that their finite gate covers them. -/
 theorem weighted_lower (x z : I → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hsum : ∑ i, x i = 1) (a c R : ℝ) (hz : ∀ i, |z i| ≤ R) :
-    QuarticSimplex.average x
+    Simplex.QuarticSimplex.average x
       (fun t : Fin 6 → I => -a*polar z c t - |a| * R^7/5040) ≤
         -a*Real.cos (c+∑ i, x i*z i) := by
   have he := error_on_interval c R (∑ i, x i*z i)
-    (QuarticSimplex.phase_abs_le x z hx hsum R hz)
+    (Simplex.QuarticSimplex.phase_abs_le x z hx hsum R hz)
   have ha : |a*(Real.cos (c+∑ i, x i*z i)-cosine c (∑ i, x i*z i))| ≤
       |a| * R^7/5040 := by
     rw [abs_mul]
@@ -92,8 +92,8 @@ theorem weighted_lower (x z : I → ℝ) (hx : ∀ i, 0 ≤ x i)
       _ ≤ |a| * (R^7/5040) := mul_le_mul_of_nonneg_left he (abs_nonneg _)
       _ = _ := by ring
   have h := (abs_le.mp ha).2
-  rw [QuarticSimplex.average_sub, QuarticSimplex.average_smul,
-    representation x z hsum, QuarticSimplex.average_const x hsum]
+  rw [Simplex.QuarticSimplex.average_sub, Simplex.QuarticSimplex.average_smul,
+    representation x z hsum, Simplex.QuarticSimplex.average_const x hsum]
   linarith
 
 variable {M J : Type*} [Fintype M] [Fintype J]
@@ -107,27 +107,27 @@ theorem second_lower (x : I → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hcoeff : ∀ t : Fin 6 → I,
       γ*(∑ j, h j^2) ≤
         ∑ m, (-a m*polar (z m) (c m) t - |a m| * (R m)^7/5040) *
-          (CosinePolynomial.phase (frequency m) h)^2) :
+          (DiskCovering.Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2) :
     γ*(∑ j, h j^2) ≤
       ∑ m, -a m*Real.cos (c m+∑ i, x i*z m i) *
-        (CosinePolynomial.phase (frequency m) h)^2 := by
-  have hp := QuarticSimplex.average_mono x hx
+        (DiskCovering.Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2 := by
+  have hp := Simplex.QuarticSimplex.average_mono x hx
     (fun _ : Fin 6 → I => γ*(∑ j, h j^2))
     (fun t => ∑ m,
       (-a m*polar (z m) (c m) t - |a m| * (R m)^7/5040) *
-        (CosinePolynomial.phase (frequency m) h)^2) hcoeff
-  rw [QuarticSimplex.average_const x hsum, QuarticSimplex.average_sum] at hp
+        (DiskCovering.Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2) hcoeff
+  rw [Simplex.QuarticSimplex.average_const x hsum, Simplex.QuarticSimplex.average_sum] at hp
   have hb (m : M) :
-      QuarticSimplex.average x (fun t : Fin 6 → I =>
+      Simplex.QuarticSimplex.average x (fun t : Fin 6 → I =>
         (-a m*polar (z m) (c m) t - |a m| * (R m)^7/5040) *
-          (CosinePolynomial.phase (frequency m) h)^2) ≤
+          (DiskCovering.Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2) ≤
       -a m*Real.cos (c m+∑ i, x i*z m i)*
-        (CosinePolynomial.phase (frequency m) h)^2 := by
+        (DiskCovering.Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2 := by
     have hmul := mul_le_mul_of_nonneg_right
       (weighted_lower x (z m) hx hsum (a m) (c m) (R m) (hz m))
-      (sq_nonneg (CosinePolynomial.phase (frequency m) h))
-    simpa [QuarticSimplex.average, Finset.sum_mul, mul_assoc] using hmul
+      (sq_nonneg (DiskCovering.Energy.Analytic.CosinePolynomial.phase (frequency m) h))
+    simpa [Simplex.QuarticSimplex.average, Finset.sum_mul, mul_assoc] using hmul
   exact hp.trans (Finset.sum_le_sum (fun m _ => hb m))
 
 end
-end DiskCovering.TrigonometricSixth
+end DiskCovering.Energy.Analytic.TrigonometricSixth

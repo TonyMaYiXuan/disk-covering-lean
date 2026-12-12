@@ -26,7 +26,7 @@
       "lean_theorem": "DiskCovering.N1.optimalRadius_1",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -47,11 +47,11 @@
         "group": "Cs",
         "status": "proved"
       },
-      "structure_summary": "A concentric disk covers the target, with a slack disk on the horizontal axis.",
+      "structure_summary": "A concentric disk covers the unit disk on its own, with a redundant disk on the horizontal axis.",
       "lean_theorem": "DiskCovering.N2.optimalRadius_2",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -72,11 +72,11 @@
         "group": "D3",
         "status": "proved"
       },
-      "structure_summary": "Three centers form an equilateral triangle with three joins on the target boundary.",
+      "structure_summary": "The centers form an equilateral triangle, and each pair of disks shares a boundary point on the unit circle.",
       "lean_theorem": "DiskCovering.N3.optimalRadius_3",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -97,11 +97,11 @@
         "group": "D4",
         "status": "proved"
       },
-      "structure_summary": "The four disks are centered at the corners of a square and share a boundary point at the origin.",
+      "structure_summary": "The centers form a square, and all four disk boundaries pass through the origin.",
       "lean_theorem": "DiskCovering.N4.optimalRadius_4",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -126,7 +126,7 @@
       "lean_theorem": "DiskCovering.N5.optimalRadius_5",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -147,11 +147,11 @@
         "group": "Cs",
         "status": "proved"
       },
-      "structure_summary": "Two axial centers and two reflected pairs form the outer ring.",
+      "structure_summary": "All six disks cover arcs of the unit circle, with two centers on the reflection axis and two reflected pairs.",
       "lean_theorem": "DiskCovering.N6.optimalRadius_6",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -176,7 +176,7 @@
       "lean_theorem": "DiskCovering.N7.optimalRadius_7",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -201,7 +201,7 @@
       "lean_theorem": "DiskCovering.N8.optimalRadius_8",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -226,7 +226,7 @@
       "lean_theorem": "DiskCovering.N9.optimalRadius_9",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -251,7 +251,7 @@
       "lean_theorem": "DiskCovering.N10.optimalRadius_10",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -276,7 +276,7 @@
       "lean_theorem": "DiskCovering.N11.optimalRadius_11",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -301,7 +301,7 @@
       "lean_theorem": "DiskCovering.N12.optimalRadius_12",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -326,7 +326,7 @@
       "lean_theorem": "DiskCovering.N13.optimalRadius_13",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -351,7 +351,7 @@
       "lean_theorem": "DiskCovering.N14.optimalRadius_14",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -376,7 +376,7 @@
       "lean_theorem": "DiskCovering.N15.optimalRadius_15",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -401,7 +401,7 @@
       "lean_theorem": "DiskCovering.N16.optimalRadius_16",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -426,7 +426,7 @@
       "lean_theorem": "DiskCovering.N17.optimalRadius_17",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -451,7 +451,7 @@
       "lean_theorem": "DiskCovering.N18.optimalRadius_18",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -476,7 +476,7 @@
       "lean_theorem": "DiskCovering.N19.optimalRadius_19",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -497,11 +497,11 @@
         "group": "Cs",
         "status": "proved"
       },
-      "structure_summary": "Thirteen outer centers surround a ring of six interior centers and one near the origin.",
+      "structure_summary": "A reflection-symmetric outer ring of thirteen centers encloses a ring of six interior centers and one near the origin.",
       "lean_theorem": "DiskCovering.N20.optimalRadius_20",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -526,7 +526,7 @@
       "lean_theorem": "DiskCovering.N21.optimalRadius_21",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -547,11 +547,11 @@
         "group": "D7",
         "status": "proved"
       },
-      "structure_summary": "Three regular heptagons surround a central disk, with two heptagons forming the outer layer.",
+      "structure_summary": "Two staggered outer heptagons surround an inner heptagon and a central disk.",
       "lean_theorem": "DiskCovering.N22.optimalRadius_22",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -572,11 +572,11 @@
         "group": "Cs",
         "status": "proved"
       },
-      "structure_summary": "Fifteen outer centers surround a ring of seven interior centers and one near the origin.",
+      "structure_summary": "A reflection-symmetric outer ring of fifteen centers encloses a ring of seven interior centers and one near the origin.",
       "lean_theorem": "DiskCovering.N23.optimalRadius_23",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -601,7 +601,7 @@
       "lean_theorem": "DiskCovering.N24.optimalRadius_24",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -626,7 +626,7 @@
       "lean_theorem": "DiskCovering.N25.optimalRadius_25",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -647,11 +647,11 @@
         "group": "D2",
         "status": "proved"
       },
-      "structure_summary": "Sixteen outer centers enclose an eight-center ring and two near-central disks.",
+      "structure_summary": "Sixteen outer centers enclose an eight-center ring and two near-central centers, symmetric across two reflection axes.",
       "lean_theorem": "DiskCovering.N26.optimalRadius_26",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     },
@@ -672,11 +672,86 @@
         "group": "D3",
         "status": "proved"
       },
-      "structure_summary": "Three congruent sectors comprise fifteen outer, nine middle and three near-central centers.",
+      "structure_summary": "Three congruent sectors each contain five outer, three middle, and one near-central center.",
       "lean_theorem": "DiskCovering.N27.optimalRadius_27",
       "lean_status": {
         "status": "verified",
-        "label": "Verified (Lean 4.36)"
+        "label": "Verified (Lean 4.36.0)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 28,
+      "construction_id": "n28",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.22572499119034885346",
+        "upper": "0.22572499119034885347"
+      },
+      "radius_decimal": "0.22572499119034885346",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.42664960614072589018",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of sixteen centers encloses nine middle and three near-central centers.",
+      "lean_theorem": "DiskCovering.N28.optimalRadius_28",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36.0)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 29,
+      "construction_id": "n29",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.22166769535578411439",
+        "upper": "0.22166769535578411440"
+      },
+      "radius_decimal": "0.22166769535578411440",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.42496044776599671294",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of seventeen centers encloses nine middle and three near-central centers.",
+      "lean_theorem": "DiskCovering.N29.optimalRadius_29",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36.0)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 30,
+      "construction_id": "n30",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.21803943134179367854",
+        "upper": "0.21803943134179367855"
+      },
+      "radius_decimal": "0.21803943134179367854",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.42623580859558278486",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D2",
+        "status": "proved"
+      },
+      "structure_summary": "Sixteen outer centers enclose ten middle and four near-central centers, symmetric across two reflection axes.",
+      "lean_theorem": "DiskCovering.N30.optimalRadius_30",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36.0)"
       },
       "optimality_status": "proved"
     }

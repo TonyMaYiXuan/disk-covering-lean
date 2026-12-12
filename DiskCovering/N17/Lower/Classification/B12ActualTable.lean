@@ -15,20 +15,22 @@ original face of the same cover.  Its actual circumcenter is subsequently
 used by `ActualTable.toDirect`; no independent Gram realization is chosen.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteIndexList
-open DirectCertificate DirectTableRows
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N17.Lower.Geometry.FiniteIndexList
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.DirectTableRows
 open scoped Classical
 
 noncomputable section
 
 namespace B12Word
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G}
   (R : G.ActiveOuterRing) (hB : G.boundary.count=12)
-  {N : S.NormalizedMixedWord (PreparedCover.ActiveOuterRing.toRingData G R hB)}
+  {N : S.NormalizedMixedWord (DiskCovering.N17.Lower.Classification.PreparedCover.ActiveOuterRing.toRingData G R hB)}
   (D : N.Reindexed)
 
 theorem prefix_binding (i : ℕ) (hi : i≤5) :
@@ -45,14 +47,14 @@ theorem site_cast_inner (i : Fin 5) :
   site_inner R hB D ((finCongr (inner_length R hB D)).symm i)
 
 def CoreRealized : Prop := ∀ k : Fin 3,∃ f : G.Face,
-  f.val=(KernelWordIndices.fan5 k).image
+  f.val=(DiskCovering.N17.Lower.Classification.KernelWordIndices.fan5 k).image
     (fun i => D.innerSite ((finCongr (inner_length R hB D)).symm i))
 
 theorem ear_row_realized {e : ℕ} (he : e∈(parameter R hB D).ears) :
     ∃ f : G.Face,∀ v∈faceVertices (rowFace (parameter R hB D) (.ear e)),
       site R hB D v∈f.val := by
   let p := parameter R hB D
-  obtain ⟨he0,heE⟩ := FiniteIndexList.mem_indices.mp he
+  obtain ⟨he0,heE⟩ := DiskCovering.N17.Lower.Geometry.FiniteIndexList.mem_indices.mp he
   have ha : active p e<12 := active_lt R hB D e he0
   have hm : active p e+1<12 := ear_middle_lt R hB D he
   have hc : active p ((e+1)%R.count)<12 :=
@@ -107,7 +109,7 @@ theorem bii_row_realized {i : ℕ} (hi : i<5) :
   let p := parameter R hB D
   let j : Fin S.cycle.length := ⟨i,by rw [inner_length R hB D]; exact hi⟩
   have hguard : guard p i=active p ((«prefix» p (i+1))%R.count) := by
-    simp only [DirectCertificate.guard,Nat.mod_eq_of_lt hi,activeCount,
+    simp only [DiskCovering.N17.Lower.Classification.DirectCertificate.guard,Nat.mod_eq_of_lt hi,activeCount,
       show p.fan.sum = R.count from parameter_fan_sum R hB D]
   have hg : guard p i<12 := by
     rw [hguard]
@@ -138,7 +140,7 @@ theorem core_row_realized (hcore : CoreRealized R hB D) {i : ℕ} (hi : i<3) :
   obtain ⟨f,hf⟩ := hcore ⟨i,hi⟩
   have hface : f.val={site R hB D 12,site R hB D (13+i),site R hB D (14+i)} := by
     rw [hf]
-    simp only [KernelWordIndices.fan5,Finset.image_insert,Finset.image_singleton]
+    simp only [DiskCovering.N17.Lower.Classification.KernelWordIndices.fan5,Finset.image_insert,Finset.image_singleton]
     rw [show (12:ℕ)=12+(0:Fin 5).val by rfl,site_cast_inner R hB D 0,
       show 13+i=12+(⟨i+1,by omega⟩ : Fin 5).val by
         change 13 + i = 12 + (i + 1)
@@ -155,7 +157,7 @@ theorem core_row_realized (hcore : CoreRealized R hB D) {i : ℕ} (hi : i<3) :
   rcases (sorted_members (by norm_num) (by omega) (by omega)).mp hv with rfl | rfl | rfl
     <;> simp
 
-theorem row_realized (hcore : CoreRealized R hB D) (r : DirectTableRows.Row)
+theorem row_realized (hcore : CoreRealized R hB D) (r : DiskCovering.N17.Lower.Classification.DirectTableRows.Row)
     (hr : r∈rows (parameter R hB D)) :
     ∃ f : G.Face,∀ v∈faceVertices (rowFace (parameter R hB D) r),site R hB D v∈f.val := by
   simp only [rows,List.mem_append,List.mem_map,List.mem_flatMap] at hr
@@ -174,17 +176,17 @@ used to identify two in-range certificate labels. -/
 theorem actual_site_injective :
     Function.Injective (fun v : Fin 17 => site R hB D v.val) := by
   let o : Fin G.boundary.count → Fin 17 := fun i =>
-    G.boundary.owner (FiniteBoundaryShift.owner (start R hB D) i.val)
+    G.boundary.owner (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner (start R hB D) i.val)
   have hsize : G.boundary.count + S.cycle.length = 17 := by
     rw [hB,inner_length R hB D]
-  apply FinitePartitionRelabel.injective_of_blocks hsize
+  apply DiskCovering.N17.Lower.Geometry.FinitePartitionRelabel.injective_of_blocks hsize
     (fun v : Fin 17 => site R hB D v.val) o D.innerSite
-  · exact G.boundary.owner_injective.comp (FiniteBoundaryShift.owner_injective _)
+  · exact G.boundary.owner_injective.comp (DiskCovering.N17.Lower.Geometry.FiniteBoundaryShift.owner_injective _)
   · exact D.innerSite_injective
   · intro i j he
     have hj : G.InnerSite (D.innerSite j) := S.vertex_inner (D.innerLabel j)
-    apply G.outer_owner_not_inner (FiniteBoundaryShift.owner (start R hB D) i.val)
-    change G.boundary.owner (FiniteBoundaryShift.owner (start R hB D) i.val) = D.innerSite j at he
+    apply G.outer_owner_not_inner (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner (start R hB D) i.val)
+    change G.boundary.owner (DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift.owner (start R hB D) i.val) = D.innerSite j at he
     rw [← he] at hj
     exact hj
   · intro i
@@ -197,19 +199,19 @@ face table.  All center labels and all rows use the same chosen cut. -/
 def actualTable (hcore : CoreRealized R hB D) :
     G.ActualTable ((fullFaces (parameter R hB D)).map faceVertices) := by
   let p := parameter R hB D
-  have hp : p∈ExpandedDomain.physicalDomain := parameter_mem R hB D
+  have hp : p∈DiskCovering.N17.Lower.Classification.ExpandedDomain.physicalDomain := parameter_mem R hB D
   have hrow (h : Fin ((fullFaces p).map faceVertices).length) :
       (∀ v∈((fullFaces p).map faceVertices)[h],v<17) ∧
       ∃ f : G.Face,∀ v∈((fullFaces p).map faceVertices)[h],site R hB D v∈f.val := by
     have hh : h.val<(fullFaces p).length := by simpa only [List.length_map] using h.isLt
     let f := (fullFaces p)[h.val]'hh
     have hmem : f∈fullFaces p := List.getElem_mem hh
-    obtain ⟨hwell,r,hr,he⟩ := DirectTableRows.face_constructor hp hmem
+    obtain ⟨hwell,r,hr,he⟩ := DiskCovering.N17.Lower.Classification.DirectTableRows.face_constructor hp hmem
     obtain ⟨g,hg⟩ := row_realized R hB D hcore r hr
     refine ⟨?_,g,?_⟩
     · intro v hv
       simp only [Fin.getElem_fin,List.getElem_map] at hv
-      exact DirectTableRows.vertices_lt hwell hv
+      exact DiskCovering.N17.Lower.Classification.DirectTableRows.vertices_lt hwell hv
     · intro v hv
       apply hg v
       rw [he]
@@ -230,6 +232,7 @@ def actualTable (hcore : CoreRealized R hB D) :
 end B12Word
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -237,7 +240,7 @@ variable {ρ : ℝ} (G : PreparedCover ρ)
 14,415 input domain and the exact original anchors/sites/face witnesses.
 No symmetry, price inequality, or classification conclusion is an input. -/
 theorem actual_b12_table (S : SupportedCycle G) (hB : G.boundary.count=12) :
-    ∃ p : DirectCertificate.Parameter,p∈ExpandedDomain.physicalDomain ∧
+    ∃ p : DiskCovering.N17.Lower.Classification.DirectCertificate.Parameter,p∈DiskCovering.N17.Lower.Classification.ExpandedDomain.physicalDomain ∧
       Nonempty (G.ActualTable ((fullFaces p).map faceVertices)) := by
   let zero : Fin S.cycle.length := ⟨0,by have := S.length_ge_three; omega⟩
   have hactive : G.ActiveOwner (S.support zero) :=
@@ -245,18 +248,18 @@ theorem actual_b12_table (S : SupportedCycle G) (hB : G.boundary.count=12) :
       ⟨S.cycle.vertex zero,S.first_mem zero,S.vertex_inner zero⟩
       (S.support zero) (S.owner_mem zero)
   let R := G.activeOuterRing hB (S.support zero) hactive
-  let N := S.normalizedMixedWord (PreparedCover.ActiveOuterRing.toRingData G R hB)
+  let N := S.normalizedMixedWord (ActiveOuterRing.toRingData G R hB)
   have hi : S.cycle.length=5 := by
     have h := S.length_eq_inner
     change S.cycle.length=17-G.boundary.count at h
     simpa only [hB] using h
   obtain ⟨pivot,hfaces⟩ := N.pentagonal_kernel_aligned hi
   let D := N.atInnerPivot pivot
-  have hcore : B12Word.CoreRealized R hB D := hfaces
-  exact ⟨B12Word.parameter R hB D,B12Word.parameter_mem R hB D,
-    ⟨B12Word.actualTable R hB D hcore⟩⟩
+  have hcore : DiskCovering.N17.Lower.Classification.B12Word.CoreRealized R hB D := hfaces
+  exact ⟨DiskCovering.N17.Lower.Classification.B12Word.parameter R hB D,DiskCovering.N17.Lower.Classification.B12Word.parameter_mem R hB D,
+    ⟨DiskCovering.N17.Lower.Classification.B12Word.actualTable R hB D hcore⟩⟩
 
 end PreparedCover
 
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

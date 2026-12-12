@@ -5,14 +5,57 @@ public import DiskCovering.N26.Upper.Main
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
-open _root_.DiskCovering.Interval
+namespace DiskCovering.N26.Lower.Candidate
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Geometry.Basic (PerturbationCurve cross)
+open Geometry.Rod (orient)
+open Exact.Interval
 noncomputable section
 
 def seedOfTriple : Interior → Fin 9 :=
-  ![0,1,2,3,2,3,0,1,0,1,2,3,2,3,0,1,4,4,4,4]
+  (fun k => match k.val with
+  | 0 => 0
+  | 1 => 1
+  | 2 => 2
+  | 3 => 3
+  | 4 => 2
+  | 5 => 3
+  | 6 => 0
+  | 7 => 1
+  | 8 => 0
+  | 9 => 1
+  | 10 => 2
+  | 11 => 3
+  | 12 => 2
+  | 13 => 3
+  | 14 => 0
+  | 15 => 1
+  | 16 => 4
+  | 17 => 4
+  | 18 => 4
+  | _ => 4)
 def symmetryOfTriple : Interior → Fin 4 :=
-  ![0,0,0,0,2,2,2,2,3,3,3,3,1,1,1,1,0,2,3,1]
+  (fun k => match k.val with
+  | 0 => 0
+  | 1 => 0
+  | 2 => 0
+  | 3 => 0
+  | 4 => 2
+  | 5 => 2
+  | 6 => 2
+  | 7 => 2
+  | 8 => 3
+  | 9 => 3
+  | 10 => 3
+  | 11 => 3
+  | 12 => 1
+  | 13 => 1
+  | 14 => 1
+  | 15 => 1
+  | 16 => 0
+  | 17 => 2
+  | 18 => 3
+  | _ => 1)
 
 private theorem seed_small : ∀ j, (seedOfTriple j).val < 8 := by decide +kernel
 private theorem tight_incidence : ∀ j k,
@@ -61,9 +104,9 @@ theorem triple_squared (x : Root.Variables) (hx : Root.IsRoot x) (j : Interior) 
     rw [← hh.1, Upper.perm_center, Upper.act_dist]
     exact Upper.seed_tight x hx.1 (Root.residual_eq_zero hx) _ (seed_small j) i hh.2
   have hn := triple_nondegenerate x hx.1 j
-  have eqs := PerturbationCurve.circum_equidistant _ _ _ hn
+  have eqs := Geometry.Basic.PerturbationCurve.circum_equidistant _ _ _ hn
   have hw : innerAt x j = w :=
-    PerturbationCurve.equidistant_center_unique hn eqs
+    Geometry.Basic.PerturbationCurve.equidistant_center_unique hn eqs
       ⟨(each 0).trans (each 1).symm,(each 0).trans (each 2).symm⟩
   have hr := circum_radius (tripleCenters x j 0) (tripleCenters x j 1) (tripleCenters x j 2) hn
   change sqDist (innerAt x j) (tripleCenters x j 0) = _ at hr
@@ -75,4 +118,4 @@ theorem all_contacts (x : Root.Variables) (hx : Root.IsRoot x) (e : Rod) :
   root_contacts x (all_pairs x hx) (triple_nondegenerate x hx.1) (triple_squared x hx) e
 
 end
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

@@ -11,7 +11,10 @@ meta import DiskCovering.Exact.Interval.ScalarTrigInterval
 /-! A real ordered lift of the original exact candidate anchors, and its
 stationary zero for the same harmonic target-variance function. -/
 
-namespace DiskCovering.N25.Candidate
+namespace DiskCovering.N25.Lower.Candidate
+open Root (radius)
+open Energy.Harmonic (targetVarianceGap_deriv_of_contacts_zero targetVarianceGap_zero_of_contacts)
+open Geometry.Basic (dot vsmul)
 
 open scoped BigOperators
 
@@ -27,8 +30,8 @@ def octantPointQ : Fin 8 → QPoint := ![
 def contactAnglePointQ (i : Anchor) : QPoint :=
   let q := octantPointQ ⟨i.val / 2, by omega⟩
   if i.val % 2 = 0 then q else
-    (QuadraticPair.mul 2 q.1 (2/3,1/6) - QuadraticPair.mul 2 q.2 (2/3,-1/6),
-     QuadraticPair.mul 2 q.2 (2/3,1/6) + QuadraticPair.mul 2 q.1 (2/3,-1/6))
+    (Upper.QuadraticPair.mul 2 q.1 (2/3,1/6) - Upper.QuadraticPair.mul 2 q.2 (2/3,-1/6),
+     Upper.QuadraticPair.mul 2 q.2 (2/3,1/6) + Upper.QuadraticPair.mul 2 q.1 (2/3,-1/6))
 
 def checkContactAngleRows : Bool :=
   decide (∀ i : Anchor,
@@ -46,23 +49,23 @@ noncomputable section
 def contactAlpha : ℝ := Real.arcsin (2/3-Real.sqrt 2/6)
 
 theorem contactAlpha_bounds : (2/5 : ℝ) ≤ contactAlpha ∧ contactAlpha ≤ 9/20 := by
-  have hs := QuadraticPair.sqrtTwo_mem
-  have hy : Interval.Contains ⟨43/100,54/125⟩ (2/3-Real.sqrt 2/6) := by
+  have hs := Upper.QuadraticPair.sqrtTwo_mem
+  have hy : Exact.Interval.Contains ⟨43/100,54/125⟩ (2/3-Real.sqrt 2/6) := by
     constructor <;>
-      norm_num [Interval.Contains, QuadraticPair.sqrtTwoBounds] at hs ⊢ <;>
+      norm_num [Exact.Interval.Contains, Upper.QuadraticPair.sqrtTwoBounds] at hs ⊢ <;>
       linarith [hs.1,hs.2]
-  have h := ScalarTrigInterval.arcsin_contains
+  have h := Exact.Interval.ScalarTrigInterval.arcsin_contains
     (a := ⟨43/100,54/125⟩) (b := ⟨2/5,9/20⟩)
     (389/1000) (39/100) (217/500) (109/250)
     (by native_decide) (by native_decide) (by norm_num) hy
-  norm_num [Interval.Contains, contactAlpha] at h ⊢
+  norm_num [Exact.Interval.Contains, contactAlpha] at h ⊢
   exact h
 
 theorem contactAlpha_sin : Real.sin contactAlpha = 2/3-Real.sqrt 2/6 := by
-  have hs := QuadraticPair.sqrtTwo_mem
+  have hs := Upper.QuadraticPair.sqrtTwo_mem
   unfold contactAlpha
   apply Real.sin_arcsin <;>
-    norm_num [Interval.Contains, QuadraticPair.sqrtTwoBounds] at hs ⊢ <;>
+    norm_num [Exact.Interval.Contains, Upper.QuadraticPair.sqrtTwoBounds] at hs ⊢ <;>
     linarith [hs.1,hs.2]
 
 theorem contactAlpha_cos : Real.cos contactAlpha = 2/3+Real.sqrt 2/6 := by
@@ -74,15 +77,23 @@ theorem contactAlpha_cos : Real.cos contactAlpha = 2/3+Real.sqrt 2/6 := by
   nlinarith
 
 /-- The original order has alternating gaps α and π/4−α. -/
-def contactAngles : Angle := ![
-  0, contactAlpha,
-  Real.pi/4, Real.pi/4+contactAlpha,
-  Real.pi/2, Real.pi/2+contactAlpha,
-  Real.pi-Real.pi/4, Real.pi-Real.pi/4+contactAlpha,
-  Real.pi, Real.pi+contactAlpha,
-  Real.pi+Real.pi/4, Real.pi+Real.pi/4+contactAlpha,
-  Real.pi+Real.pi/2, Real.pi+Real.pi/2+contactAlpha,
-  2*Real.pi-Real.pi/4, 2*Real.pi-Real.pi/4+contactAlpha]
+def contactAngles : Angle := (fun k => match k.val with
+  | 0 => 0
+  | 1 => contactAlpha
+  | 2 => Real.pi/4
+  | 3 => Real.pi/4+contactAlpha
+  | 4 => Real.pi/2
+  | 5 => Real.pi/2+contactAlpha
+  | 6 => Real.pi-Real.pi/4
+  | 7 => Real.pi-Real.pi/4+contactAlpha
+  | 8 => Real.pi
+  | 9 => Real.pi+contactAlpha
+  | 10 => Real.pi+Real.pi/4
+  | 11 => Real.pi+Real.pi/4+contactAlpha
+  | 12 => Real.pi+Real.pi/2
+  | 13 => Real.pi+Real.pi/2+contactAlpha
+  | 14 => 2*Real.pi-Real.pi/4
+  | _ => 2*Real.pi-Real.pi/4+contactAlpha)
 
 theorem contactAngles_ordered : OrderedDomain contactAngles := by
   constructor
@@ -105,7 +116,7 @@ theorem contactAngles_anchor (i : Anchor) :
   rw [contactAngleRows_identity]
   fin_cases i <;> apply Prod.ext <;>
     norm_num [circlePoint,contactAngles,pointValue,contactAnglePointQ,octantPointQ,
-      QuadraticPair.mul,QuadraticPair.real,QuadraticPair.value,
+      Upper.QuadraticPair.mul,Upper.QuadraticPair.real,Upper.QuadraticPair.value,
       Real.cos_add,Real.sin_add,Real.cos_sub,Real.sin_sub,
       Real.cos_pi,Real.sin_pi,Real.cos_two_pi,Real.sin_two_pi,
       Real.cos_pi_div_two,Real.sin_pi_div_two,
@@ -135,7 +146,7 @@ theorem harmonic_line_deriv_x (h : Angle) (v : Vertex) :
         (response actualResponse v i * (-Real.sin (contactAngles i)*h i)) 0 := by
     convert ((((hasDerivAt_id (0 : ℝ)).mul_const (h i)).const_add (contactAngles i)).cos).const_mul
       (response actualResponse v i) using 1 <;> (first | rfl | simp)
-  simpa [harmonic, HarmonicFourier.realization,HarmonicFourier.point,harmonicVelocity] using
+  simpa [harmonic, Energy.Harmonic.HarmonicFourier.realization,Energy.Harmonic.HarmonicFourier.point,harmonicVelocity] using
     HasDerivAt.fun_sum (fun i (_ : i ∈ (Finset.univ : Finset Anchor)) => hterm i)
 
 theorem harmonic_line_deriv_y (h : Angle) (v : Vertex) :
@@ -147,7 +158,7 @@ theorem harmonic_line_deriv_y (h : Angle) (v : Vertex) :
         (response actualResponse v i * (Real.cos (contactAngles i)*h i)) 0 := by
     convert ((((hasDerivAt_id (0 : ℝ)).mul_const (h i)).const_add (contactAngles i)).sin).const_mul
       (response actualResponse v i) using 1 <;> (first | rfl | simp)
-  simpa [harmonic, HarmonicFourier.realization,HarmonicFourier.point,harmonicVelocity] using
+  simpa [harmonic, Energy.Harmonic.HarmonicFourier.realization,Energy.Harmonic.HarmonicFourier.point,harmonicVelocity] using
     HasDerivAt.fun_sum (fun i (_ : i ∈ (Finset.univ : Finset Anchor)) => hterm i)
 
 theorem harmonicVelocity_anchor (h : Angle) (i : Anchor) :
@@ -179,4 +190,4 @@ theorem varianceGap_contact_stationary (h : Angle) :
     · simp [dot]
 
 end
-end DiskCovering.N25.Candidate
+end DiskCovering.N25.Lower.Candidate

@@ -5,11 +5,11 @@ meta import DiskCovering.N21.Lower.Residual.B12Data
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B12Actual
+namespace DiskCovering.N21.Lower.Residual.B12Actual.Network
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem network3_checked : Network.check (B12Data.roleCertificate 3) = true := by
+theorem network3_checked : DiskCovering.N21.Lower.Residual.Network.check (DiskCovering.N21.Lower.Residual.B12Data.roleCertificate 3) = true := by
   native_decide
 
-end DiskCovering.N21.Residual.B12Actual
+end DiskCovering.N21.Lower.Residual.B12Actual.Network

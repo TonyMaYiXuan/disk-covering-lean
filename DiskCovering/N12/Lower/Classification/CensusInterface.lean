@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N12.Lower.Classification.OrbitCheck
-public import DiskCovering.N12.Lower.Metric.FamilyTable
+public import DiskCovering.N12.Lower.Energy.FamilyTable
 public import DiskCovering.N12.Root.Radius
 
 @[expose] public section
@@ -20,8 +20,8 @@ The exhaustive table-membership statement below is consumed by
 their original table representatives.
 -/
 
-namespace DiskCovering.N12.Classification
-open Classification DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Energy.Metric DiskCovering.N12.Lower.Energy.Inputs.Metric
 
 def CensusGoal : Prop :=
   ∀ (f : Family) (fs : List Face), LegalDisk f.boundary f.interior fs →
@@ -29,4 +29,4 @@ def CensusGoal : Prop :=
       stateCode f.boundary f.interior fs ∈ orbitCodes f.boundary f.interior e.faces
 
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

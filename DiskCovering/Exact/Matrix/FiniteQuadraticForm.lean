@@ -15,7 +15,7 @@ All matrices and row families are parameters.  In particular the Gram
 identity does not assume that the weights are positive: positivity belongs
 to the consumer that certifies the actual quadratic form.
 -/
-namespace DiskCovering.FiniteQuadraticForm
+namespace DiskCovering.Exact.Matrix.FiniteQuadraticForm
 
 open scoped BigOperators
 
@@ -89,4 +89,4 @@ theorem upper_mulVec_surjective : ∀ {n : Nat} (R : Fin n → Fin n → ℝ),
       simpa only [x, Fin.cons_succ, Matrix.mulVec, dotProduct, T] using
         congrFun hy k
 
-end DiskCovering.FiniteQuadraticForm
+end DiskCovering.Exact.Matrix.FiniteQuadraticForm

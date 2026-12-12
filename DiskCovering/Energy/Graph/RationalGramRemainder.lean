@@ -14,12 +14,13 @@ The semantic result is a scalar quadratic inequality for every real vector.
 No Matrix.PosSemidef API, eigensolver, or external certificate verdict is used.
 -/
 
-namespace DiskCovering.Energy.RationalGramRemainder
+namespace DiskCovering.Energy.Graph.RationalGramRemainder
+open Geometry.Basic (dot)
 
 open scoped BigOperators
 
-abbrev QMatrix (n : Nat) := JointQuadraticForm.QMatrix n
-abbrev GramRow := BoundaryGramResponse.GramRow
+abbrev QMatrix (n : Nat) := DiskCovering.Energy.Graph.JointQuadraticForm.QMatrix n
+abbrev GramRow := DiskCovering.Energy.Graph.BoundaryGramResponse.GramRow
 
 structure Certificate where
   positive : Array GramRow
@@ -62,10 +63,10 @@ theorem gram_symmetric {n : Nat} (rows : Array GramRow) (i j : Fin n) :
 noncomputable section
 
 abbrev scalarQuad {n : Nat} (A : QMatrix n) (x : Fin n → ℝ) : ℝ :=
-  JointQuadraticForm.qEval A x
+  DiskCovering.Energy.Graph.JointQuadraticForm.qEval A x
 
 abbrev rowDot {n : Nat} (r : GramRow) (x : Fin n → ℝ) : ℝ :=
-  JointQuadraticForm.dot r.at x
+  DiskCovering.Energy.Graph.JointQuadraticForm.dot r.at x
 
 def realQuad {n : Nat} (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
   ∑ i, ∑ j, A i j*x i*x j
@@ -73,17 +74,17 @@ def realQuad {n : Nat} (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) : ℝ :
 theorem gram_eval {n : Nat} (rows : Array GramRow) (x : Fin n → ℝ) :
     scalarQuad (gram rows) x =
       ∑ k : Fin rows.size, (rows[k].weight : ℝ)*(rowDot rows[k] x)^2 := by
-  change JointQuadraticForm.qEval (gram rows) x = _
+  change DiskCovering.Energy.Graph.JointQuadraticForm.qEval (gram rows) x = _
   unfold gram
-  rw [JointQuadraticForm.eval_sum]
+  rw [DiskCovering.Energy.Graph.JointQuadraticForm.eval_sum]
   apply Finset.sum_congr rfl
   intro k _
   have hm : (fun i j : Fin n => rows[k].weight*rows[k].at i*rows[k].at j) =
-      (fun i j => rows[k].weight*JointQuadraticForm.outer rows[k].at rows[k].at i j) := by
+      (fun i j => rows[k].weight*DiskCovering.Energy.Graph.JointQuadraticForm.outer rows[k].at rows[k].at i j) := by
     funext i j
-    dsimp [JointQuadraticForm.outer]
+    dsimp [DiskCovering.Energy.Graph.JointQuadraticForm.outer]
     ring
-  rw [hm,JointQuadraticForm.eval_smul,JointQuadraticForm.eval_outer_self]
+  rw [hm,DiskCovering.Energy.Graph.JointQuadraticForm.eval_smul,DiskCovering.Energy.Graph.JointQuadraticForm.eval_outer_self]
 
 theorem gram_nonneg {n : Nat} (rows : Array GramRow)
     (hw : ∀ k : Fin rows.size, 0 ≤ rows[k].weight) (x : Fin n → ℝ) :
@@ -195,7 +196,7 @@ theorem check_sound {n : Nat} (A : QMatrix n) (c : Certificate)
   obtain ⟨_heta,hpositive,_hnegative,hs,hd⟩ := conditions_of_check A c hc
   have hrem := rational_dd_nonneg (remainder A c) hs hd x
   have hpos := gram_nonneg c.positive (fun k => (hpositive k).1) x
-  have hid := JointQuadraticForm.eval_sub (shifted A c) (gram c.positive) x
+  have hid := DiskCovering.Energy.Graph.JointQuadraticForm.eval_sub (shifted A c) (gram c.positive) x
   change scalarQuad (remainder A c) x =
     scalarQuad (shifted A c) x-scalarQuad (gram c.positive) x at hid
   linarith
@@ -212,14 +213,14 @@ theorem shifted_eval {n : Nat} (A : QMatrix n) (c : Certificate) (x : Fin n → 
     scalarQuad (shifted A c) x = scalarQuad A x +
       (∑ k : Fin c.negative.size, (c.negative[k].weight : ℝ)*(rowDot c.negative[k] x)^2) +
       (c.eta : ℝ)*(∑ i, x i^2) := by
-  change JointQuadraticForm.qEval (shifted A c) x = _
+  change DiskCovering.Energy.Graph.JointQuadraticForm.qEval (shifted A c) x = _
   unfold shifted
-  rw [JointQuadraticForm.eval_add, JointQuadraticForm.eval_add]
+  rw [DiskCovering.Energy.Graph.JointQuadraticForm.eval_add, DiskCovering.Energy.Graph.JointQuadraticForm.eval_add]
   change scalarQuad A x + scalarQuad (gram c.negative) x +
     scalarQuad (fun i j : Fin n => if i = j then c.eta else 0) x = _
   have hdiag : scalarQuad (fun i j : Fin n => if i=j then c.eta else 0) x =
       (c.eta : ℝ)*(∑ i, x i^2) := by
-    unfold scalarQuad JointQuadraticForm.qEval
+    unfold scalarQuad DiskCovering.Energy.Graph.JointQuadraticForm.qEval
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
@@ -241,4 +242,4 @@ theorem check_lower {n : Nat} (A : QMatrix n) (c : Certificate)
   linarith
 
 end
-end DiskCovering.Energy.RationalGramRemainder
+end DiskCovering.Energy.Graph.RationalGramRemainder

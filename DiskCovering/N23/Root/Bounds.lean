@@ -1,21 +1,26 @@
 module
 
 public import DiskCovering.N23.Root.Program
-public import DiskCovering.N23.Root.Bounds.Block00
-public import DiskCovering.N23.Root.Bounds.Block01
-public import DiskCovering.N23.Root.Bounds.Block02
-public import DiskCovering.N23.Root.Bounds.Block03
-public import DiskCovering.N23.Root.Bounds.Block04
-public import DiskCovering.N23.Root.Bounds.Block05
-public import DiskCovering.N23.Root.Bounds.Block06
-public import DiskCovering.N23.Root.Bounds.Block07
-public import DiskCovering.N23.Root.Bounds.Block08
-public import DiskCovering.N23.Root.Bounds.Block09
-public import DiskCovering.N23.Root.Bounds.Block10
-public import DiskCovering.N23.Root.Bounds.Block11
-public import DiskCovering.N23.Root.Bounds.Block12
-public import DiskCovering.N23.Root.Bounds.Block13
-public import DiskCovering.N23.Root.Bounds.Block14
-public import DiskCovering.N23.Root.Bounds.Block15
+public import DiskCovering.N23.Root.Bounds.Block000
+public import DiskCovering.N23.Root.Bounds.Block001
+public import DiskCovering.N23.Root.Bounds.Block002
+public import DiskCovering.N23.Root.Bounds.Block003
+public import DiskCovering.N23.Root.Bounds.Block004
+public import DiskCovering.N23.Root.Bounds.Block005
+public import DiskCovering.N23.Root.Bounds.Block006
+public import DiskCovering.N23.Root.Bounds.Block007
+public import DiskCovering.N23.Root.Bounds.Block008
+public import DiskCovering.N23.Root.Bounds.Block009
+public import DiskCovering.N23.Root.Bounds.Block010
+public import DiskCovering.N23.Root.Bounds.Block011
+public import DiskCovering.N23.Root.Bounds.Block012
+public import DiskCovering.N23.Root.Bounds.Block013
+public import DiskCovering.N23.Root.Bounds.Block014
+public import DiskCovering.N23.Root.Bounds.Block015
+
+namespace DiskCovering.N23.Root
+
 
 /-! Original root interval endpoints, grouped into independent data blocks. -/
+
+end DiskCovering.N23.Root

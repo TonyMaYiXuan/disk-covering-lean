@@ -4,9 +4,10 @@ public import DiskCovering.N26.Lower.Minimality.NineAttached
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15TenDomain
+namespace DiskCovering.N26.Lower.B15.K10.Domain.Residual.B15TenDomain
+open DiskCovering.Geometry.Basic (length)
 
-open Minimality B15Macro CompactData Classification
+open DiskCovering.N26.Lower.Minimality Macro.Residual.B15Macro Exact.Certificate.CompactStream DiskCovering.N26.Lower.Classification
 
 def bounded : Nat → Nat → List (List Nat)
   | 0,s => if s=0 then [[]] else []
@@ -23,10 +24,10 @@ theorem bounded_mem (ws : List Nat) (h : ∀ x∈ws,x≤4) : ws∈bounded ws.len
     exact List.mem_map.mpr ⟨tail,ih (fun x hx => h x (.tail _ hx)),rfl⟩
 
 def group (d : Nat) : List (List Nat) :=
-  ((bounded 9 (15-d)).map (d::·)).filter WordDomain.admitted
+  ((bounded 9 (15-d)).map (d::·)).filter Minimality.WordDomain.admitted
 
-def macroTable := (refuted.filter fun p => decide (p.word.length=10 ∧ p.kind=0 ∧ p.indices=[])).map Pattern.word
-def zeroPackets := B15Priced.Prices.packets.filter fun p => decide (p.spec.k=10 ∧ p.spec.mode=0)
+def macroTable := (refuted.filter fun p => decide (p.word.length=10 ∧ p.kind=0 ∧ p.indices=[])).map Macro.Residual.B15Macro.Pattern.word
+def zeroPackets := Priced.Prices.Residual.B15Priced.packets.filter fun p => decide (p.spec.k=10 ∧ p.spec.mode=0)
 def priceTable := zeroPackets.map fun p => p.spec.chart.word
 
 def target (extra : List (List Nat)) (x : Nat) :=
@@ -95,4 +96,4 @@ theorem selected {d : Nat} {w : List Nat} {extra : List (List Nat)} {data : Payl
   | none => simp [checkGroup,eq] at ok
   | some xs => exact serves (by simpa only [checkGroup,eq] using ok) mem
 
-end DiskCovering.N26.Residual.B15TenDomain
+end DiskCovering.N26.Lower.B15.K10.Domain.Residual.B15TenDomain

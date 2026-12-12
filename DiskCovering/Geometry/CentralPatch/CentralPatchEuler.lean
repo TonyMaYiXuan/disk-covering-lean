@@ -14,11 +14,11 @@ and the proved fact that every closed block chain fills inside the same
 block.  No triangulation, Euler equation or enumeration table is an input.
 -/
 
-namespace DiskCovering.CentralPatchEuler
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchEuler
 
-open UnitDiskVoronoi RadialNormalization CentralBarrier CentralRootBlock
-open VoronoiInteriorLink VoronoiFaceOrientation CentralPatchBoundary
-open VoronoiCycleFilling VoronoiFaceCoefficients CentralPatchIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open UnitDiskVoronoi.VoronoiInteriorLink UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open UnitDiskVoronoi.VoronoiCycleFilling UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
 open scoped Classical BigOperators
 noncomputable section
 
@@ -30,7 +30,7 @@ def faceSets {n : ℕ} (c : Fin n → Point) (Q : Finset (Fin n)) :
 
 abbrev Vertex {n : ℕ} (Q : Finset (Fin n)) := ↥Q
 abbrev PatchEdge {n : ℕ} (c : Fin n → Point) (Q : Finset (Fin n)) :=
-  {e : VoronoiCycleFilling.Edge c // e.val ⊆ Q}
+  {e : UnitDiskVoronoi.VoronoiCycleFilling.Edge c // e.val ⊆ Q}
 abbrev PatchFace {n : ℕ} (c : Fin n → Point) (Q : Finset (Fin n)) :=
   {f : VoronoiFace c // f.val ⊆ Q}
 
@@ -48,11 +48,11 @@ theorem src_ne_dst {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
   exact e.val.src_ne_dst (congrArg (fun a : Vertex Q => a.val) he)
 
 theorem label_connected {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c) :
-    FiniteCycleFilling.LabelConnected
+    FiniteComplex.FiniteCycleFilling.LabelConnected
       (src (c := c) (Q := originalBlock root)) dst := by
   intro x hx u v
   have hstep {a b : Vertex (originalBlock root)}
-      (hab : (CentralBlockGraph.graph c (originalBlock root)).Adj a b) : x a = x b := by
+      (hab : (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.graph c (originalBlock root)).Adj a b) : x a = x b := by
     let e : PatchEdge c (originalBlock root) :=
       ⟨edgeOfAdjacent hab, by
         simp [edgeOfAdjacent, Finset.insert_subset_iff, Finset.singleton_subset_iff]
@@ -75,8 +75,8 @@ theorem label_connected {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c
     · have ha' : a = dst e := Subtype.ext ha
       have hb' : b = dst e := Subtype.ext hb
       rw [ha', hb']
-  obtain ⟨p⟩ := (CentralBlockGraph.connected root).preconnected u v
-  have hp := RootBlock.walk_rtc _ p
+  obtain ⟨p⟩ := (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.connected root).preconnected u v
+  have hp := Combinatorics.RootBlock.walk_rtc _ p
   clear p
   induction hp with
   | refl => rfl
@@ -116,14 +116,14 @@ theorem euler_card {n : ℕ} {c : Fin n → Point} {r : ℝ}
   let hends : ∀ e : Edge c, e.val ⊆ originalBlock root →
       e.src ∈ originalBlock root ∧ e.dst ∈ originalBlock root :=
     fun e he => ⟨he (e.labels_mem 0),he (e.labels_mem 1)⟩
-  have hconn : FiniteCycleFilling.LabelConnected
-      (FiniteCycleFilling.restrictedSrc Edge.src Edge.dst
+  have hconn : FiniteComplex.FiniteCycleFilling.LabelConnected
+      (FiniteComplex.FiniteCycleFilling.restrictedSrc UnitDiskVoronoi.VoronoiCycleFilling.Edge.src UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst
         (fun v => v ∈ originalBlock root) (fun e : Edge c => e.val ⊆ originalBlock root) hends)
-      (FiniteCycleFilling.restrictedDst Edge.src Edge.dst
+      (FiniteComplex.FiniteCycleFilling.restrictedDst UnitDiskVoronoi.VoronoiCycleFilling.Edge.src UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst
         (fun v => v ∈ originalBlock root) (fun e : Edge c => e.val ⊆ originalBlock root) hends) := by
-    change FiniteCycleFilling.LabelConnected (src (c := c) (Q := originalBlock root)) dst
+    change FiniteComplex.FiniteCycleFilling.LabelConnected (src (c := c) (Q := originalBlock root)) dst
     exact label_connected root
-  have he := FiniteCycleFilling.restricted_euler Edge.src Edge.dst
+  have he := FiniteComplex.FiniteCycleFilling.restricted_euler UnitDiskVoronoi.VoronoiCycleFilling.Edge.src UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst
     (fun e : Edge c => e.src_ne_dst) faceBoundary (faceBoundary_linearIndependent h)
     (faceBoundary_closed h) (fun v => v ∈ originalBlock root)
     (fun e : Edge c => e.val ⊆ originalBlock root)
@@ -235,7 +235,7 @@ theorem original_edge_incidence {n : ℕ} {c : Fin n → Point} {r : ℝ}
       if e ∈ boundaryPairs c (originalBlock root) then 1 else 2 := by
   let E : Edge c := ⟨e, (Finset.mem_filter.mp he).1⟩
   have heQ := (Finset.mem_filter.mp he).2
-  obtain ⟨f, hsf, htf, hfQ⟩ := CentralPatchLink.original_edge_has_face h root hroot hdeep hcard
+  obtain ⟨f, hsf, htf, hfQ⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face h root hroot hdeep hcard
     (heQ (E.labels_mem 0)) (heQ (E.labels_mem 1)) E.adjacent
   have hne : (pairFaces c (originalBlock root) E.src E.dst).Nonempty :=
     ⟨f, mem_pairFaces.mpr ⟨hfQ, hsf, htf⟩⟩
@@ -255,7 +255,7 @@ theorem face_count {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have heZ : ((faceSets c (originalBlock root)).card : ℤ) +
       ((originalBlock root).card : ℤ) = ((edges c (originalBlock root)).card : ℤ) + 1 := by
     exact_mod_cast heN
-  have hc := FiniteFaceCount.face_count_from_euler (originalBlock root).card
+  have hc := FiniteComplex.FiniteFaceCount.face_count_from_euler (originalBlock root).card
     (edges c (originalBlock root)) (faceSets c (originalBlock root))
     (boundaryPairs c (originalBlock root))
     (fun _ he => edge_card_two he) (fun _ hf => face_card_three hf)
@@ -276,4 +276,4 @@ theorem edge_count {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralPatchEuler
+end DiskCovering.Geometry.CentralPatch.CentralPatchEuler

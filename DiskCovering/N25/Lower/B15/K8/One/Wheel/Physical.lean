@@ -9,16 +9,17 @@ public import DiskCovering.N25.Lower.B16.Plane.Short.Model
 hub. The sum of their chord phases is bounded by the budget of that
 same physical star, including when the central patch is not the entire interior. -/
 
-namespace DiskCovering.N25.B15.EightOne.Wheel
+namespace DiskCovering.N25.Lower.B15.K8.One.Wheel.EightOne
+open DiskCovering.Geometry.Basic (length length_vsub_swap vsub)
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi
-open SupportCapacity SupportCapacityGeometry VoronoiStarBudget
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi
+open DiskCovering.N25.Lower.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity DiskCovering.N25.Lower.Geometry.SupportCapacityGeometry DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 
 noncomputable section
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
-    {frame : EightHub.Source C 15} (P : CatalogPlacement C hB frame)
+    {frame : Classification.EightHub.Source C 15} (P : CatalogPlacement C hB frame)
 
 private theorem hub_ne (i : Fin 8) : P.site 8 ≠ P.shell i := by
   have hh : P.site 8=C.originSite.val := B16.Plane.Short.hub_site P
@@ -39,17 +40,17 @@ private theorem consecutiveFace (key : P.row=21) (i : Fin 8) :
     ∃ F : IncidentFace C.center (P.site 8),
       F.val.val={P.site 8,P.shell i,P.shell (nextShell i)} := by
   let row : Finset Nat := {8,i.val,(nextShell i).val}
-  have listed : row∈B16CoreModel.catalogFaces B16CoreData.actual P.row := by
+  have listed : row∈Classification.B16CoreModel.catalogFaces Classification.B16CoreData.actual P.row := by
     rw [key]
     fin_cases i <;> decide +kernel
   obtain ⟨F,_,hm⟩ := P.originalFace row listed
   have hhub : P.site 8∈F.val := hm 8 (by simp [row])
   have h₁ : P.shell i∈F.val := by
     rw [←P.site_shell i]
-    exact hm _ (by simp [row,B16CoreModel.shellVertex])
+    exact hm _ (by simp [row,Classification.B16CoreModel.shellVertex])
   have h₂ : P.shell (nextShell i)∈F.val := by
     rw [←P.site_shell (nextShell i)]
-    exact hm _ (by simp [row,B16CoreModel.shellVertex])
+    exact hm _ (by simp [row,Classification.B16CoreModel.shellVertex])
   refine ⟨⟨F,hhub⟩,?_⟩
   apply (Finset.eq_of_subset_of_card_le ?_ ?_).symm
   · intro v hv
@@ -125,8 +126,8 @@ private theorem winding_le (key : P.row=21) :
   apply Finset.sum_le_sum
   intro i _
   let U:=Residual.Capacity.upper
-  have phys:=boundary_face_capacity C.boundary C.normalizedCover (CapacityGeometry.radius_lt_half C)
-    (CapacityGeometry.cover_upper C) Residual.Capacity.upper_pos Residual.Capacity.upper_sq
+  have phys:=boundary_face_capacity C.boundary C.normalizedCover (Classification.CapacityGeometry.radius_lt_half C)
+    (Classification.CapacityGeometry.cover_upper C) Residual.Capacity.upper_pos Residual.Capacity.upper_sq
     (P.ownerIndex i) (P.outside i) (by rw [P.outside_vertices]; simp)
     (P.shell i) (P.shell (nextShell i)) (by rw [P.outside_vertices]; simp)
     (by rw [P.outside_vertices]; simp) .E
@@ -136,20 +137,20 @@ private theorem winding_le (key : P.row=21) :
   dsimp only [normalizedLength] at phys
   rw [lengthCapacity_eq_chord .E _ len] at phys
   have angle : P.X i+P.Y i ≤ viewShare (C.center (P.shell i)) (C.center (P.shell (nextShell i))) := by
-    dsimp only [CatalogPlacement.X,CatalogPlacement.Y]
+    dsimp only [Classification.B16CandidateSource.CatalogPlacement.X,Classification.B16CandidateSource.CatalogPlacement.Y]
     rw [←mul_add,show P.A i+P.B i=_ from P.halfsteps_eq i]
     cases h : P.reversed
-    · simpa only [CatalogPlacement.orientation,h,Bool.false_eq_true,ite_false,one_mul,SignedAngle.abs_turn,viewShare]
-        using le_abs_self (SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))))
-    · simpa only [CatalogPlacement.orientation,h,ite_true,neg_one_mul,SignedAngle.abs_turn,viewShare]
-        using neg_le_abs (SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))))
+    · simpa only [Classification.B16CandidateSource.CatalogPlacement.orientation,h,Bool.false_eq_true,ite_false,one_mul,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,viewShare]
+        using le_abs_self (DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))))
+    · simpa only [Classification.B16CandidateSource.CatalogPlacement.orientation,h,ite_true,neg_one_mul,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,viewShare]
+        using neg_le_abs (DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))))
   apply angle.trans
   dsimp only [phase,chordCapacity]
   rw [length_on_rim P key i]
-  simpa only [CatalogPlacement.arc,normalizedLength,div_div,mul_comm] using phys
+  simpa only [Classification.B16CandidateSource.CatalogPlacement.arc,normalizedLength,div_div,mul_comm] using phys
 
 theorem distinct_impossible (key : P.row=21) (distinct : P.repeats=∅) : False := by
-  apply WheelCertificate.sound Block000.actual_check Residual.Capacity.upper_sq P.arc (phase P key)
+  apply DiskCovering.N25.Lower.Energy.SupportCapacity.WheelCertificate.sound Block000.actual_check Residual.Capacity.upper_sq P.arc (phase P key)
     (fun i => P.arc_physical i) (fun i => phase_mem C.normalizedCover Residual.Capacity.upper_pos
       (C.radius_lt.trans Residual.Capacity.actual_radius_lt_upper).le (triangle P key i))
   · have budget:=P.original_all_budget distinct
@@ -160,4 +161,4 @@ theorem distinct_impossible (key : P.row=21) (distinct : P.repeats=∅) : False 
   · exact winding_le P key
 
 end
-end DiskCovering.N25.B15.EightOne.Wheel
+end DiskCovering.N25.Lower.B15.K8.One.Wheel.EightOne

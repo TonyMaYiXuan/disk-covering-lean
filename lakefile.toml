@@ -1,5 +1,5 @@
 name = "disk-covering-lean"
-version = "1.0.0"
+version = "1.1.0"
 keywords = ["math"]
 defaultTargets = ["DiskCovering"]
 requiresModuleSystem = true
@@ -18,6 +18,18 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "DiskCovering"
+
+[[lean_lib]]
+name = "SharedNative"
+roots = [
+  "DiskCovering.Exact.Certificate.CompactStream",
+  "DiskCovering.Energy.Schur.HermitianSchurNative",
+]
+globs = [
+  "DiskCovering.Exact.Certificate.CompactStream",
+  "DiskCovering.Energy.Schur.HermitianSchurNative",
+]
+precompileModules = true
 
 [[lean_lib]]
 name = "N16Native"
@@ -73,4 +85,25 @@ name = "N27Native"
 roots = ["DiskCovering.N27.Lower.NativeKernel"]
 globs = ["DiskCovering.N27.Lower.NativeKernel"]
 libName = "disk_x2dcovering_x2dlean_DiskCovering_N27_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N28Native"
+roots = ["DiskCovering.N28.Lower.NativeKernel"]
+globs = ["DiskCovering.N28.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N28_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N29Native"
+roots = ["DiskCovering.N29.Lower.NativeKernel"]
+globs = ["DiskCovering.N29.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N29_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N30Native"
+roots = ["DiskCovering.N30.Lower.NativeKernel"]
+globs = ["DiskCovering.N30.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N30_Lower_NativeKernel"
 precompileModules = true

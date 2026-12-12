@@ -7,11 +7,13 @@ public import DiskCovering.N16.Lower.Classification.Model
 /-! The canonical sorted list of actual 16-center Voronoi faces.  This is a
 semantic enumeration: membership is the actual geometric face predicate. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -142,4 +144,4 @@ theorem canonicalFaceWitness_rods {centers : Fin 16 → Point} {r : ℝ}
   nlinarith [length_nonneg (vsub (canonicalFaceWitness centers h) (centers i)), hcover.1]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

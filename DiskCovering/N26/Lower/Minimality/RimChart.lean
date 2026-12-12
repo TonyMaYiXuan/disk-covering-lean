@@ -5,11 +5,14 @@ meta import DiskCovering.N26.Lower.Minimality.RimSource
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FullRim
+namespace DiskCovering.N26.Lower.Minimality.FullRim
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
-open CentralRootBlock TwoLayerBoundaryCount VoronoiFaceOrientation
-open Residual FanTopology WindowWords RimSelection
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.N26.Lower.Residual Residual.FanTopology Residual.WindowWords DiskCovering.N26.Lower.Minimality.RimSelection
 open scoped Classical
 noncomputable section
 
@@ -58,7 +61,7 @@ def fromPlacement {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     have hsmall (j : Fin 14) : sourceSite A full hb inn j.val=D.boundary.owner (can j) := by
       simp [sourceSite,can,j.isLt,idx14,Nat.mod_eq_of_lt j.isLt]
     change site (p.rename w job.key i.val)=_
-    simp only [Placement.rename,ite_eq_left small]
+    simp only [RimSelection.Placement.rename,ite_eq_left small]
     dsimp only [site]
     rw [hsmall,arc_eval,show idx14 i.val=i from Fin.ext (Nat.mod_eq_of_lt small)]
   · intro j k eq
@@ -74,14 +77,14 @@ def fromPlacement {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
 
 def firstThree : Faces := List.ofFn (fun j : Fin 3 => ⟨j.val,j.val+1,14⟩)
 
-theorem firstThree_eq : firstThree=B14.Block000.physicalFaces := by native_decide
+theorem firstThree_eq : firstThree=B14.Residual.Block000.physicalFaces := by native_decide
 
 /-- The first three ordinary triangles of a possibly longer fan, all selected
 at their original shell site, realize the first window of the catalog. -/
 def long_chart {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Frame D.center D.rho D.boundary) (full : originalBlock A.root=interiorSites D.center)
     (ho : IsEmpty (OwnerFace D.center)) (hb : D.B=14) (i : Fin A.rim.size) (long : 3≤A.advance i) :
-    Chart D B14.Block000.physicalFaces := by
+    Chart D B14.Residual.Block000.physicalFaces := by
   rw [←firstThree_eq]
   let arc := ownerArc D.boundary hb (A.ownerAt full i 0)
   let site := fun a : ℕ => if a<14 then D.boundary.owner (arc (idx14 a)) else A.rim.vertex i
@@ -117,7 +120,7 @@ theorem excludes_full {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤wo
   have ho := no_owner_face D hR hb
   by_cases hl : ∃ i,3≤A.advance i
   · obtain ⟨i,hi⟩ := hl
-    exact B14.Block000.excludes (long_chart D A full ho hb i hi).realization hm hb hR
+    exact B14.Residual.Block000.excludes (long_chart D A full ho hb i hi).realization hm hb hR
   · have bound : ∀ a∈word A,a≤2 := by
       intro a ha
       obtain ⟨j,rfl⟩ : ∃ j,A.advance j=a := by simpa only [word,List.mem_ofFn] using ha
@@ -125,8 +128,8 @@ theorem excludes_full {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤wo
       exact hl ⟨j,by omega⟩
     have size := rim_size D hR hm hb A full
     have lengths : 9≤(word A).length ∧ (word A).length≤11 := by simpa [word] using size
-    obtain ⟨job,_,p,ok⟩ := RimSelection.choose (word A) lengths ((word_total A full ho).trans hb) bound
+    obtain ⟨job,_,p,ok⟩ := DiskCovering.N26.Lower.Minimality.RimSelection.choose (word A) lengths ((word_total A full ho).trans hb) bound
     exact job.excludes (fromPlacement D A full ho hb job p ok).realization hm hb hR
 
 end
-end DiskCovering.N26.Minimality.FullRim
+end DiskCovering.N26.Lower.Minimality.FullRim

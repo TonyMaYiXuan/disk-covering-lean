@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreNeighborSpan
 
 /-! Restore the original B11 rods from the five positive runs. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -383,4 +384,4 @@ theorem twoCore_B11_fan_source (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 11) 
     exact Or.inr hadj
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

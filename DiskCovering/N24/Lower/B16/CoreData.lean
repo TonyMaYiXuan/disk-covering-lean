@@ -1,12 +1,12 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CoreData
-open CompactData
-def patterns : Payload := ⟨84, "7 d p 41 5d 4w 68 7 d 21 48 5k @7,4 3t 2p 4h 48 4w 7 d 3t 5d 1k 4o @e,4 5d 48 34 5s @7,5 4w 68 7 l 41 5d s 4w 68 7 3p 2p 4h s 44 4w @7,4 3w 48 4w 7 3p 5d 3w @16,4 3p 5d 3w 48 4w 68 3n 5d 3q @7,4"⟩
-def routes : Payload := ⟨120, "3weleloljb 3welgku05z 3x36dwlnur 3xvfg49wcy 3xwzohyrdn s5fktnb6ep s6wev5wh7k 1fd1lt4oenz 1feifun9ph8 1gu1sl66plv 1gvimmos0fi 1h3ej727tql 1h4vd8kt4ju 1mju1yqvf2t 1mju1z10jkj 1mjxkdfvxu0 1mlaw09gpvo 1mlb40tqct4 cbvm5q30wmk cbvm5rbw9pk m7o691k59ph m956ftlnko7 m9ej6fhoos5 oq077rwg00x oq0aq6bbeb6 166vo426c9bt 166vo426dyyr 16i1vw7fpraa 16ib8mtbqveo 174qsfz50q3g 174qsfz50r3o 175iunst43nn 176zuukumels 17797l6qniq9 18ywwo5qi6nx 18yx06k5dkxs 19m4ip57vewf 19m4m7jmqt5w 19nuvmj5etzf 19nuz4xka89a 1ekvz7hdf3o9 1ekvz7hdvy85 1ekw2pvsrcie 1ekw9qk6dekp 1ekw9qxhtwr8 ay6lonpv02ki ay6lonr3vfoa ay6m2ssxxslt ay6mvmkzcpqu ay6mwm3jaw3x jpjs1yobmzhb jpjsvryx0307 jpl925gd5agr jpl9vyqyidz9 jpliew296ekp jplj8pcuji37 lwfgfq5v9q99 lwfh9jggmtrd 118hr68ywv2uj 118hr68ywwsh3 118sxe1468ktg 118t6qrq29oxg 119fmakvvjjnc 119fmakvvjkn6 119gecspjmx6n 119hvczhl585e 119i4pq3h6c9c 13fn4rltod0me 13gacdmt5q8vc 13gc2qk739nxy 17tzsjqjaa2ib 17tzsjqwlqko2 20egicf8slkox 20egicf8snac9 20egicf9d8ljk 20egicfaizmtx 20egicfam3ymk 20jdz18k1un1a 20jdz18laq052 20je8dz5xvr60 20je8dz76r49e 20t98vunqwqp6 20t98vunqwrom 20ta0y2hf048j 20tbhy99gif7i 20tbrazvcjjbj 21d3lrwzr64u8 21d3lrwzr65ug 21d3lrwzr6xvz 21d3lrwzr8eac 21d3lrwzr8nij 21d98fxi173uv 21d98fxi18tht 21dkenpnaklte 21dko0g96lpxq 21e73k9ezvkna 21e73k9ezvln4 21e7vmh8nyy6l 21e9cmo0ph958 21e9lzemlid96 22q86et9jz2uy 22q86etasufyc 2303yywl13fxf 2305pbtyymv0h 23k36grlnafj1 23k36grlnc56d 23kem1acsp1ms 23l1tnbca29v5 23l3k08q7loya 27dtf50b5n9kx 27dtf50oh3rr2 27y2bugozpg6d 27y2buh2b5ycw 27yr9tf2em3in 27yr9tffq2los 2gq0mlvdfnz7y 2gq0mlvdfo07e 2gq0mlwhe1ize 2gq0mlykuz1nb 2gq0mlyy6fjt2"⟩
+namespace DiskCovering.N24.Lower.B16.CoreData
+open Exact.Certificate.CompactStream
+def patterns : Payload := ⟨84, "00C1&1Oot62nPlQMMO]t00IC3o73+A3kC]BlKOr80B0dELc-MP0L@A7p~vt,7$N_HXF.W]#0Jv.mx7U2=Sy,@qnAR$2mzY_6d+Q=3RuPpi4X/z%oG;v1yK("⟩
+def routes : Payload := ⟨120, "0^8S*5)1)&A^D(WMMWqk1prl41P(C(0tEq_6dD[/3:nAZ]]Q]_Fd#8w=Bj~h]]RxW2!pu)0s$Yq2L/[Z^Ns4ma3BueA=~CE92?*Y:-M1uz(5E)caQiB/x_gm!C(Ln-4cLLgD2nLJahqr%MXA7kUszB^9_3c-NZvs1K/Bg^AM0b0uUg7(B2R%8&UoTAs:JL][:$0/s*Mi@-;68Czt:K^MKu)-m@~;03HY6:mT6Yf8YR#C.sCT7K8qN3Mg/ZJRlu73-+N8[FJq-/lB2r?6:z1fS/F*!IWULKmY&ZfP.&M^NsAoF9vOR]]R2~-93qs]uTfM00Ew]1E2=~a6jLORPP6Z](b=uo!_3?[_jCA5QhW(]aDzr1Q:_I2Y[G4^Amj3h/LdY+CS6x!*=Tx10(PN^NjAj1O^7100i(Gf9/.b0EB/43(K$q!a)E59tYrnLB-;8!^(#Y0^Gq10C*pQD+USx]]Iia93Tk=zXPxQGSmP3^9SWzfQQHb3-gg;P(c7LKss-u^Nr/S=MF]$=Bjbu-sD^gKcD~QC]b^%^NqB:2R(j&^NjpGSqAd^!;YYB]0x8t@.%aIhv)zO=DOky5C8x3-o$+#1OONxyl+4t5WoNX]tmp*d:#bJcFqP1R,pU-;ZV)M0O^hrp5Ni]A0&WW[~R1NrjmaF2uI)m^1SUmun7SFJQ+U/?Z).-cnCUcm-e9x?6+4]FYo]V-2/Q)06rh_xp+K55]guB4i]UN^Nb5bityq42nS9A^Ns9FUJOEl]r~?^yg(drC,eXO01$n?]^?BN]@+3+bPyo]44;zUf[tS8[^tn^-Q$Z+/ingYo*)1J!9aosz[Q?22R/:%^NlP,4xWJj^Nnj.9kd@$^NQ&_K;_qG1@t.O=CX5b^Ni^NhJgexf/GY/=UiCrh&uoO.p2Np0Lkzd03XBQfglV3.pJR?/--6dn1BDp0N"⟩
 attribute [irreducible] patterns routes
-end DiskCovering.N24.B16.CoreData
+end DiskCovering.N24.Lower.B16.CoreData

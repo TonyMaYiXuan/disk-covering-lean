@@ -15,11 +15,12 @@ has zero winding about any other actual site, so the positive filling sum
 forces a face incident to the original origin-covering site.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (PerturbationCurve blend cross length sqDist_pos sqNorm sqNorm_nonneg vsmul vsub)
 
-open AngularHolonomy
+open Geometry.Rod.AngularHolonomy
 
-open UnitDiskVoronoi VectorAngle FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Basic.VectorAngle Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical Topology
 noncomputable section
 
@@ -94,7 +95,7 @@ private theorem no_positive_face_turn_at_nonmember (f : D.Face) (x : Fin D.m)
 site.  All angular branches come from the actual coordinates. -/
 theorem face_angular_zero_at_nonmember (f : D.Face) (x : Fin D.m)
     (hx : x∉f.val) :
-    (∑ e∈f.positiveEdges,D.edgeAngle (D.center x) e.1 e.2)=0 := by
+    (∑ e∈f.positiveEdges,(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.edgeAngle D) (D.center x) e.1 e.2)=0 := by
   let u := vsub (D.center (f.labels 0)) (D.center x)
   let v := vsub (D.center f.positiveSecond) (D.center x)
   let w := vsub (D.center f.positiveThird) (D.center x)
@@ -159,12 +160,12 @@ theorem originSite_segment_avoids_cycle (hoff : D.originSite∉C.cycleVertices)
       simpa [hsone,vsmul] using hhit
     have hcross := D.prepared.general_position.no_three
       (C.cycle.vertex i) (C.cycle.vertex (finRotate C.cycle.length i)) D.originSite
-      (D.IIIboundary_simple.1 _ (C.cycle.edge_mem i))
+      ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 _ (C.cycle.edge_mem i))
       (C.cycle_site_ne_originSite hoff _) (C.cycle_site_ne_originSite hoff i)
     apply hcross
-    change PerturbationCurve.orientation (C.edgeStart i) (C.edgeEnd i) (D.center D.originSite) = 0
+    change Geometry.Basic.PerturbationCurve.orientation (C.edgeStart i) (C.edgeEnd i) (D.center D.originSite) = 0
     rw [← heq]
-    dsimp [edgeStart,edgeEnd,PerturbationCurve.orientation,vsub,blend,cross]
+    dsimp [edgeStart,edgeEnd,Geometry.Basic.PerturbationCurve.orientation,vsub,blend,cross]
     ring
   · have hslt : s<1 := lt_of_le_of_ne hs.2 hsone
     let f := (C.support i).outside
@@ -177,14 +178,14 @@ theorem originSite_segment_avoids_cycle (hoff : D.originSite∉C.cycleVertices)
     have hrods : sqDist (C.edgeEnd i) w=R2 := by
       simpa only [f,w,R2,edgeStart,edgeEnd,outsideWitness,hsymm] using
         D.witness_equal_distance f hright hleft
-    have hR2 : R2≤Residual.U^2 := (C.outside_witness_rods i).1
-    have hX2 : sqNorm (D.center D.originSite)≤Residual.U^2 := by
-      have hu : 0<Residual.U := by norm_num [Residual.U]
+    have hR2 : R2≤DiskCovering.N22.Lower.Residual.U^2 := (C.outside_witness_rods i).1
+    have hX2 : sqNorm (D.center D.originSite)≤DiskCovering.N22.Lower.Residual.U^2 := by
+      have hu : 0<DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
       have hρ := D.rho_lt_U
       nlinarith [D.originSite_sq,D.radius_nonneg]
     have hpower : sqNorm (D.center D.originSite)<sqNorm w-R2 := by
       have hw := C.outside_witness_norm_gt_two_U_sq i
-      change 2*Residual.U^2<sqNorm w at hw
+      change 2*DiskCovering.N22.Lower.Residual.U^2<sqNorm w at hw
       linarith
     have hXoutside : R2≤sqDist (D.center D.originSite) w := by
       simpa only [R2,w,edgeStart,outsideWitness,hsymm] using
@@ -207,20 +208,20 @@ theorem originSite_segment_avoids_cycle (hoff : D.originSite∉C.cycleVertices)
     exact not_lt_of_ge hsegment hstrict
 
 theorem originSite_angular_positive (hoff : D.originSite∉C.cycleVertices) :
-    0<D.cycleAngularSum C.cycle (D.center D.originSite) := by
+    0<(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycleAngularSum D) C.cycle (D.center D.originSite) := by
   let vertex := fun i => D.center (C.cycle.vertex i)
   let path : ℝ → Point := fun s => vsmul s (D.center D.originSite)
   have hstart : path 0 = (0, 0) := by simp [path, vsmul]
   have hend : path 1 = D.center D.originSite := by
     apply Prod.ext <;> simp [path, vsmul]
-  have positive : 0 < CycleWindingTransport.angleSum vertex (path 0) := by
+  have positive : 0 < Geometry.Rod.CycleWindingTransport.angleSum vertex (path 0) := by
     rw [hstart]
-    change 0 < D.cycleAngularSum C.cycle (0, 0)
+    change 0 < (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycleAngularSum D) C.cycle (0, 0)
     exact (by linarith [Real.pi_pos] : (0 : ℝ) < 2 * Real.pi).trans_le C.origin_angular_lower
   have hcont : Continuous path := by
     unfold path vsmul
     fun_prop
-  have bound := CycleWindingTransport.two_pi_le_along_path (vertex := vertex)
+  have bound := Geometry.Rod.CycleWindingTransport.two_pi_le_along_path (vertex := vertex)
     (path := path) hcont
     (fun _ hs i => C.originSite_segment_avoids_cycle hoff hs i) positive
   rw [hend] at bound
@@ -232,21 +233,21 @@ theorem originSite_incident_filling (hoff : D.originSite∉C.cycleVertices) :
     ∃ f∈C.fillingFaces,D.originSite∈f.val := by
   by_contra! hnone
   have hsum : (∑ f∈C.fillingFaces,
-      ∑ e∈f.positiveEdges,D.edgeAngle (D.center D.originSite) e.1 e.2)=0 := by
+      ∑ e∈f.positiveEdges,(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.edgeAngle D) (D.center D.originSite) e.1 e.2)=0 := by
     apply Finset.sum_eq_zero
     intro f hf
     exact D.face_angular_zero_at_nonmember f D.originSite (hnone f hf)
   have hboundary := actualDirectedBoundary_sum D.distinct
     D.prepared.general_position.no_three D.prepared.general_position.no_four
     D.prepared.general_position.no_boundary_three C.fillingFaces
-    (fun e => D.edgeAngle (D.center D.originSite) e.1 e.2)
-    (fun e => D.edgeAngle_swap _ e.1 e.2)
+    (fun e => (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.edgeAngle D) (D.center D.originSite) e.1 e.2)
+    (fun e => (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.edgeAngle_swap D) _ e.1 e.2)
   rw [C.filling_boundary_eq_cycle,hsum] at hboundary
-  rw [SimpleCycle.edges,Finset.sum_image C.cycle.edge_map_injective.injOn] at hboundary
-  change D.cycleAngularSum C.cycle (D.center D.originSite) = 0 at hboundary
+  rw [Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle.edges,Finset.sum_image C.cycle.edge_map_injective.injOn] at hboundary
+  change (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycleAngularSum D) C.cycle (D.center D.originSite) = 0 at hboundary
   exact (ne_of_gt (C.originSite_angular_positive hoff)) hboundary
 
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

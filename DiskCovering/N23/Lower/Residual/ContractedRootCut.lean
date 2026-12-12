@@ -10,10 +10,10 @@ has a genuine root/rim face. The proof counts the seven original boundary
 edges: a pure-shallow triangle contains at most two of them, while at most
 three pure-shallow faces remain. No choice of a new triangulation enters.
 -/
-namespace DiskCovering.N23.Residual.ContractedRootCut
+namespace DiskCovering.N23.Lower.Residual.ContractedRootCut
 
 open Candidate.CentralCatalogue Candidate.CentralCut
-open FiniteLinkEuler VoronoiFaceOrientation FiniteBoundaryIntegral
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N23.Lower.Geometry.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 open scoped BigOperators Classical
 noncomputable section
 variable {F : Type*} [Fintype F] [DecidableEq F] (C : Candidate.CentralCut.Data F)
@@ -116,7 +116,7 @@ theorem outgoing_iff_neighbor (v : Fin 8) :
     have hv : root≠v ∧ root∈(C.tri f).vertices ∧ v∈(C.tri f).vertices := by
       simp only [directedEdges,Finset.mem_insert,Finset.mem_singleton,Prod.mk.injEq] at hf
       rcases hf with ⟨h1,h2⟩ | ⟨h1,h2⟩ | ⟨h1,h2⟩ <;>
-        simp_all [Triangle.vertices]
+        simp_all [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
     exact ⟨hv.1,(C.tri f).vertices,Finset.mem_image.mpr ⟨f,Finset.mem_univ _,rfl⟩,hv.2⟩
   · rintro ⟨hne,t,ht,hr,hv⟩
     obtain ⟨f,_,rfl⟩:=Finset.mem_image.mp ht
@@ -172,4 +172,4 @@ theorem mem_catalogue (hroot : 4≤(rootFaces C).card) : C.faces∈Candidate.Cen
   exact C.mem_catalogue i f hf he (by rw [root_degree_eq_faces C];exact hroot)
 
 end
-end DiskCovering.N23.Residual.ContractedRootCut
+end DiskCovering.N23.Lower.Residual.ContractedRootCut

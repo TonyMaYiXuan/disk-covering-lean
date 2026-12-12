@@ -6,8 +6,10 @@ public import DiskCovering.Energy.Analytic.CosineCurvature
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhaseAffine
-open AffineBound Exact.AffineReplay CompactData
+namespace DiskCovering.N24.Lower.B16.PhaseAffine
+open DiskCovering.N24.Lower.Minimality (comparisonQ)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Exact.Interval.AffineBound DiskCovering.N24.Lower.Exact.AffineReplay Exact.Certificate.CompactStream
 open scoped BigOperators
 
 abbrev Axis := Fin 15
@@ -55,8 +57,8 @@ def price (c : Cell) (j : Constraint) : ℚ :=
   ((c.dual.toList.filter (fun p => p.1=j.val)).map Prod.snd).sum
 
 def code (c : Cell) : PriceCode 15 36 := .explicit (price c)
-def boxCoeff (c : Cell) (i : Axis) := Interval.pointBounds (coeff c i)
-def paid (c : Cell) := AffineBound.value (sys c) (propose (sys c) (boxCoeff c) (code c))
+def boxCoeff (c : Cell) (i : Axis) := DiskCovering.Exact.Interval.pointBounds (coeff c i)
+def paid (c : Cell) := DiskCovering.Exact.Interval.AffineBound.value (sys c) (propose (sys c) (boxCoeff c) (code c))
 
 abbrev roundingPayment : ℚ := 1/10^11
 
@@ -67,20 +69,20 @@ def check (c : Cell) := decide (c.word.length=7 ∧ c.index.length=2 ∧ c.chann
    else c.gradient.size=15 ∧ comparisonQ^2<c.constant-roundingPayment+paid c))
 
 noncomputable def support (c : Cell) (x : Axis → ℝ) : ℝ :=
-  (c.constant:ℝ)-(roundingPayment:ℝ)+AffineBound.dot (fun i => (coeff c i:ℝ)) x
+  (c.constant:ℝ)-(roundingPayment:ℝ)+DiskCovering.Exact.Interval.AffineBound.dot (fun i => (coeff c i:ℝ)) x
 
 /-- All affine residuals are charged at the endpoints of the same coordinate box. -/
 theorem sound (c : Cell) (ok : check c=true) {x : Axis → ℝ} (hx : (sys c).Holds x)
     {E : ℝ} (tangent : c.empty=false → support c x≤E) : (comparisonQ:ℝ)^2<E := by
   obtain ⟨_,_,_,_,_,h⟩ := of_decide_eq_true ok
   have lower := propose_sound (sys c) (boxCoeff c) (code c)
-    (fun i => (coeff c i:ℝ)) x (fun i => Interval.pointBounds_contains _) hx
-  change (paid c:ℝ) ≤ AffineBound.dot (fun i => (coeff c i:ℝ)) x at lower
+    (fun i => (coeff c i:ℝ)) x (fun i => DiskCovering.Exact.Interval.pointBounds_contains _) hx
+  change (paid c:ℝ) ≤ DiskCovering.Exact.Interval.AffineBound.dot (fun i => (coeff c i:ℝ)) x at lower
   cases he : c.empty with
   | true =>
     simp only [he, ite_true] at h
-    have zero : AffineBound.dot (fun i => (coeff c i:ℝ)) x = 0 := by
-      simp [AffineBound.dot, coeff, he]
+    have zero : DiskCovering.Exact.Interval.AffineBound.dot (fun i => (coeff c i:ℝ)) x = 0 := by
+      simp [DiskCovering.Exact.Interval.AffineBound.dot, coeff, he]
     rw [zero] at lower
     have hp : (0:ℝ)<paid c := by exact_mod_cast h.2
     linarith
@@ -102,7 +104,7 @@ structure PairPlane where
 
 /-- Common-phase supporting quadratics, summed before any curvature payment. -/
 theorem pair_support {n : ℕ} (p : Fin n → PairPlane)
-    (checked : ∀ i, CosineCurvature.check (p i).lo (p i).hi (p i).curvature=true)
+    (checked : ∀ i, Energy.Analytic.CosineCurvature.check (p i).lo (p i).hi (p i).curvature=true)
     (hw : ∀ i, 0≤(p i).weight)
     (ha : ∀ i, (p i).anchor∈Set.Icc ((p i).lo:ℝ) ((p i).hi:ℝ))
     (ht : ∀ i, (p i).angle∈Set.Icc ((p i).lo:ℝ) ((p i).hi:ℝ)) :
@@ -112,17 +114,17 @@ theorem pair_support {n : ℕ} (p : Fin n → PairPlane)
       ≤ ∑ i, 2*(p i).weight*(1-Real.cos (2*Real.pi*(p i).angle)) := by
   apply Finset.sum_le_sum
   intro i _
-  exact CosineCurvature.pair_tangent _ _ _ (checked i) _ _ _ (hw i) (ha i) (ht i)
+  exact Energy.Analytic.CosineCurvature.pair_tangent _ _ _ (checked i) _ _ _ (hw i) (ha i) (ht i)
 
 def readChannel : Reader Channel := fun c => do
-  let (a,c) ← readMany StressPacket.readRat 15 c
-  let (l,c) ← StressPacket.readRat c
-  let (u,c) ← StressPacket.readRat c
+  let (a,c) ← readMany DiskCovering.N24.Lower.B16.StressPacket.readRat 15 c
+  let (l,c) ← DiskCovering.N24.Lower.B16.StressPacket.readRat c
+  let (u,c) ← DiskCovering.N24.Lower.B16.StressPacket.readRat c
   return (⟨a.toArray,l,u⟩,c)
 
 def readDual : Reader (ℕ × ℚ) := fun c => do
   let (j,c) ← readNat c
-  let (w,c) ← StressPacket.readRat c
+  let (w,c) ← DiskCovering.N24.Lower.B16.StressPacket.readRat c
   return ((j,w),c)
 
 def readCell : Reader Cell := fun c => do
@@ -132,9 +134,9 @@ def readCell : Reader Cell := fun c => do
   let (channels,c) ← readMany readChannel 2 c
   let (tag,c) ← readNat c
   if tag>1 then none else
-    let (k,c) ← StressPacket.readRat c
-    let (g,c) ← readList StressPacket.readRat c
+    let (k,c) ← DiskCovering.N24.Lower.B16.StressPacket.readRat c
+    let (g,c) ← readList DiskCovering.N24.Lower.B16.StressPacket.readRat c
     let (d,c) ← readList readDual c
     return (⟨word,source,index,channels.toArray,tag=1,k,g.toArray,d.toArray⟩,c)
 
-end DiskCovering.N24.B16.PhaseAffine
+end DiskCovering.N24.Lower.B16.PhaseAffine

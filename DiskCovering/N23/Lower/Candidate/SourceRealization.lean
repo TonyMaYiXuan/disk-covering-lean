@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N23.Lower.AreaCertificate.PhysicalSource
+public import DiskCovering.N23.Lower.Certificates.PhysicalSource
 public import DiskCovering.N23.Lower.Residual.Certificate
 
 @[expose] public section
@@ -11,15 +11,16 @@ center is nevertheless an original cover center, each face witness is an
 original face witness, and the same physical frame acts on all of them.
 ActualWheelDiagram constructs every field from its finite checked map; no
 binding record is a premise of the public seven-wheel lower theorem. -/
-namespace DiskCovering.N23.Candidate
-open Classification UnitDiskVoronoi
+namespace DiskCovering.N23.Lower.Candidate
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N23.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi
 open scoped Classical
 noncomputable section
 
-structure PhysicalSourceBinding (D : StrictVoronoiCover) (s : Residual.Source) where
+structure PhysicalSourceBinding (D : StrictVoronoiCover) (s : DiskCovering.N23.Lower.Residual.Source) where
   boundary_eq : s.boundary = D.B
   boundary_le_centers : s.boundary ≤ s.centers
-  frame : BoundaryPhase.CyclicMap D.B
+  frame : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap D.B
   centerLabel : Fin s.centers → Fin D.m
   owner_label : ∀ i : Fin s.boundary,
     centerLabel ⟨i.val, lt_of_lt_of_le i.isLt boundary_le_centers⟩ =
@@ -31,12 +32,12 @@ structure PhysicalSourceBinding (D : StrictVoronoiCover) (s : Residual.Source) w
 
 namespace PhysicalSourceBinding
 
-variable {D : StrictVoronoiCover} {s : Residual.Source} (P : PhysicalSourceBinding D s)
+variable {D : StrictVoronoiCover} {s : DiskCovering.N23.Lower.Residual.Source} (P : PhysicalSourceBinding D s)
 
 /-- The area view uses the residual source's own ordered faces. Its node
 and rod definitions therefore coincide with the residual source's. -/
 def areaBinding :
-    AreaCertificate.PhysicalSourceBinding D ⟨s.boundary, s.centers, s.faces⟩ where
+    Certificates.AreaCertificate.PhysicalSourceBinding D ⟨s.boundary, s.centers, s.faces⟩ where
   boundary_eq := P.boundary_eq
   boundary_le_centers := P.boundary_le_centers
   frame := P.frame
@@ -62,4 +63,4 @@ def geometry : Residual.DBM.Geometry s D.rho :=
 end PhysicalSourceBinding
 
 end
-end DiskCovering.N23.Candidate
+end DiskCovering.N23.Lower.Candidate

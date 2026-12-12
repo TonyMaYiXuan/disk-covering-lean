@@ -6,8 +6,8 @@ meta import DiskCovering.N14.Lower.Residual.UnitFanConsumer
 meta import DiskCovering.N14.Lower.Classification.ModelInput
 
 @[expose] public section
-namespace DiskCovering.N14.Residual.UnitFan.Model444052
-open Classification ModelInput
+namespace DiskCovering.N14.Lower.Residual.UnitFan.Model444052
+open DiskCovering.N14.Lower.Classification Classification.ModelInput
 
 -- Composed from the original semantic fan-to-model transport and the
 -- original common 28-node interface. All 35 rods retain shared endpoints.
@@ -22,4 +22,4 @@ theorem impossible {rho : ℝ} {D : ActualBoundaryData rho}
     (R : FullModelRealization D model444052) (hrho : rho<radiusMajorant) : False :=
   excludes_model model444052 binding binding_check R hrho
 
-end DiskCovering.N14.Residual.UnitFan.Model444052
+end DiskCovering.N14.Lower.Residual.UnitFan.Model444052

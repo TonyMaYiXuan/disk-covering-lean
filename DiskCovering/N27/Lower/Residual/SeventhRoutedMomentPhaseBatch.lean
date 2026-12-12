@@ -11,30 +11,31 @@ original RoutedMomentPhaseBatch declarations, not reconstructed paths.
 Source and auxiliary networks share one literal physical center map and
 one actual owner/anchor frame. No angular or polynomial lower bound is
 assumed by framed_competitor_excluded. -/
-namespace DiskCovering.N27.Residual.SeventhRoutedMomentPhaseBatch
-open DiskCovering.N27.Residual.CompetitorGeometry
+namespace DiskCovering.N27.Lower.Residual.SeventhRoutedMomentPhaseBatch
+open DiskCovering.N27.Root (upperRadiusQ upperRadius)
+open DiskCovering.N27.Lower.Residual.CompetitorGeometry
 open scoped BigOperators
-open PhaseLeaf B17PrefixTransport SourcePathDomain PathDomain RelativeBoundaryAngle
+open DiskCovering.N27.Lower.Residual.PhaseLeaf PhaseClosure.B17PrefixTransport DiskCovering.N27.Lower.Residual.SourcePathDomain DiskCovering.N27.Lower.Residual.PathDomain DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 
 structure Certificate (n free rods pairs paths rows active : ℕ) where
-  physical : SeventhEnergyPhysicalPhaseBatch.Certificate n free rods pairs 0
-  moment : MomentPhaseBatch.Certificate (n+1) paths rows
+  physical : DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate n free rods pairs 0
+  moment : DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Certificate (n+1) paths rows
   auxiliary : Data
-  bound : Fin active → RoutedMomentPhaseBatch.Bound (n+1) auxiliary paths
+  bound : Fin active → DiskCovering.N27.Lower.Residual.RoutedMomentPhaseBatch.Bound (n+1) auxiliary paths
 
 namespace Certificate
 variable {n f e k p r a : ℕ}
 
 def Bindings (c : Certificate n f e k p r a) : Prop :=
-  Cyclic.check (n+1)=true ∧ c.moment.cap=c.physical.normalizedCap ∧
+  SourcePathDomain.Cyclic.check (n+1)=true ∧ c.moment.cap=c.physical.normalizedCap ∧
   c.physical.elementary.cap=radianGapCap ∧
   (∀ i j, c.moment.matrix i j=c.physical.matrix i j) ∧
   (∀ i, (c.bound i).path.check=true ∧ 0 ≤ (c.bound i).mass ∧
-    (c.bound i).mass*(DeficitPhaseBatch.budgetBounds (n+1) radianGapCap).hi ≤
+    (c.bound i).mass*(DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n+1) radianGapCap).hi ≤
       ((c.bound i).path.arcGapCount : ℚ)*radianGapCap-radianPathCap (c.bound i).path.centerEdges ∧
     (c.moment.path (c.bound i).index).constant= -(c.bound i).mass ∧
     ∀ j, (c.moment.path (c.bound i).index).linear j=
-      Cyclic.select (c.bound i).path.left (c.bound i).path.right j) ∧
+      SourcePathDomain.Cyclic.select (c.bound i).path.left (c.bound i).path.right j) ∧
   (∀ i, c.moment.ActivePath i → ∃ j, (c.bound j).index=i)
 
 instance (c : Certificate n f e k p r a) : Decidable c.Bindings := by
@@ -50,21 +51,21 @@ theorem actual_moment_domain (hn : 0<n) (c : Certificate n f e k p r a) (hc : c.
     {m : ℕ} (centers : Fin m → Point) (aux : Placement m) (radius : ℝ)
     (hr : 0 ≤ radius) (hrU : radius ≤ upperRadius)
     (haux : aux.Premises c.auxiliary centers radius)
-    (turn : Fin (n+1) → ℝ) (hturn : Cyclic.Domain turn)
+    (turn : Fin (n+1) → ℝ) (hturn : SourcePathDomain.Cyclic.Domain turn)
     (hanchor : ∀ i : Fin (n+1), aux.anchors i.val=unitPoint (2*Real.pi*turn i)) :
-    c.moment.Domain (DeficitPhaseBatch.normalized c.physical.elementary.cap turn) := by
+    c.moment.Domain (DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.normalized c.physical.elementary.cap turn) := by
   have hv : c.physical.analyticCheck (upperRadiusQ^2)=true ∧ c.moment.check=true ∧ c.Bindings := by
     simpa only [check,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using hc
   rcases hv.2.2 with ⟨hcyclic,hH,hcap,_hA,hbound,hcover⟩
-  have hh : c.physical.data.check=true ∧ RationalHarmonicCertificate.check c.physical.harmonic=true ∧
+  have hh : c.physical.data.check=true ∧ Energy.Harmonic.RationalHarmonicCertificate.check c.physical.harmonic=true ∧
       c.physical.elementary.check=true ∧ (c.physical.homogeneous (upperRadiusQ^2)).check=true ∧
-      DeficitPhaseBatch.check (n+1) c.physical.elementary.cap c.physical.normalizedCap=true ∧
+      DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.check (n+1) c.physical.elementary.cap c.physical.normalizedCap=true ∧
       c.physical.Binding := by
     simpa only [SeventhEnergyPhysicalPhaseBatch.Certificate.analyticCheck,Bool.and_eq_true,
       decide_eq_true_eq,and_assoc] using hv.1
-  have hd := DeficitPhaseBatch.check_sound hn c.physical.elementary.cap
+  have hd := DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.check_sound hn c.physical.elementary.cap
     c.physical.normalizedCap hh.2.2.2.2.1 turn hturn
-  have hD : 0 < DeficitPhaseBatch.budget (n+1) radianGapCap := by
+  have hD : 0 < DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budget (n+1) radianGapCap := by
     simpa only [hcap] using hd.2.1
   refine ⟨?_,hd.2.2.2,?_⟩
   · simpa only [hH] using hd.2.2.1
@@ -73,16 +74,16 @@ theorem actual_moment_domain (hn : 0<n) (c : Certificate n f e k p r a) (hc : c.
     rw [← hi]
     rcases hbound i with ⟨hcheck,hm0,hm,hconst,hlin⟩
     have hcount : (c.bound i).path.arcGapCount=
-        Cyclic.steps (c.bound i).path.left (c.bound i).path.right :=
+        SourcePathDomain.Cyclic.steps (c.bound i).path.left (c.bound i).path.right :=
       (of_decide_eq_true hcheck).2.2.2.2.1
     have hspan := (c.bound i).path.actual_span hcheck hcyclic aux centers radius hr hrU haux
       turn hturn hanchor
-    have hp := RadianPathsPhaseBatch.normalized_row_of_span hcyclic
+    have hp := DiskCovering.N27.Lower.Residual.RadianPathsPhaseBatch.normalized_row_of_span hcyclic
       (c.bound i).path.left (c.bound i).path.right (c.bound i).path.centerEdges
       (c.bound i).mass hm0 (by simpa only [hcount] using hm) hD turn hspan
     have heq (y : Fin (n+1) → ℝ) : (c.moment.path (c.bound i).index).eval y=
         (MomentPhaseBatch.Affine.mk (-(c.bound i).mass)
-          (Cyclic.select (c.bound i).path.left (c.bound i).path.right)).eval y := by
+          (SourcePathDomain.Cyclic.select (c.bound i).path.left (c.bound i).path.right)).eval y := by
       simp only [MomentPhaseBatch.Affine.eval,hconst]
       simp_rw [hlin]
     rw [heq,hcap]
@@ -96,20 +97,20 @@ theorem same_placement_excluded (hn : 0<n) (c : Certificate n f e k p r a) (hc :
     (hr : 0 ≤ radius) (hrU : radius ≤ upperRadius)
     (hplace : place.Premises c.physical.data centers radius)
     (haux : aux.Premises c.auxiliary centers radius)
-    (x : RVec n) (hturn : Cyclic.Domain (SourcePhysical.turns x))
-    (hplaceAnchor : ∀ i : Fin (n+1), place.anchors i.val=unitPoint (2*Real.pi*SourcePhysical.turns x i))
-    (hauxAnchor : ∀ i : Fin (n+1), aux.anchors i.val=unitPoint (2*Real.pi*SourcePhysical.turns x i)) : False := by
+    (x : RVec n) (hturn : SourcePathDomain.Cyclic.Domain (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x))
+    (hplaceAnchor : ∀ i : Fin (n+1), place.anchors i.val=unitPoint (2*Real.pi*DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i))
+    (hauxAnchor : ∀ i : Fin (n+1), aux.anchors i.val=unitPoint (2*Real.pi*DiskCovering.N27.Lower.Residual.SourcePhysical.turns x i)) : False := by
   have hv : c.physical.analyticCheck (upperRadiusQ^2)=true ∧ c.moment.check=true ∧ c.Bindings := by
     simpa only [check,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using hc
   have hdomain := actual_moment_domain hn c hc centers aux radius hr hrU haux
-    (SourcePhysical.turns x) hturn hauxAnchor
+    (DiskCovering.N27.Lower.Residual.SourcePhysical.turns x) hturn hauxAnchor
   have hpositive := c.moment.check_sound hv.2.1 _ hdomain
   have hmatrix := hv.2.2.2.2.2.1
   simp_rw [hmatrix] at hpositive
   apply SeventhEnergyPhysicalPhaseBatch.Certificate.analytic_point_excluded
     hn c.physical (upperRadiusQ^2) hv.1 centers place radius x hplace
   · intro i
-    simpa only [unitPoint,PolarChordDistance.polarPoint,one_mul] using hplaceAnchor i
+    simpa only [unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,one_mul] using hplaceAnchor i
   · exact hturn
   · simpa only [pow_two,upperRadius,Rat.cast_mul] using mul_self_le_mul_self hr hrU
   · exact hpositive
@@ -117,20 +118,20 @@ theorem same_placement_excluded (hn : 0<n) (c : Certificate n f e k p r a) (hc :
 /-- The same actual competitor, frame and global center map realize both
 networks. Normalization preserves that center map definitionally. -/
 theorem framed_competitor_excluded (hn : 0<n) (c : Certificate n f e k p r a) (hc : c.check=true)
-    {R : ℝ} (C : Classification.ActualCompetitor R)
-    (hcount : C.ownerCycle.count=n+1) (frame : Exact.CyclicAngleTransport.Data (n+1))
+    {R : ℝ} (C : DiskCovering.N27.Lower.Classification.ActualCompetitor R)
+    (hcount : C.ownerCycle.count=n+1) (frame : Energy.Graph.Exact.CyclicAngleTransport.Data (n+1))
     (hframe : frame.check=true)
     (source : FramedIncidence C hcount c.physical.data frame)
     (paths : FramedIncidence C hcount c.auxiliary frame)
     (same : source.placement.centerMap=paths.placement.centerMap) : False := by
-  exact same_placement_excluded hn c hc (FramedIncidence.centers C hcount frame)
+  exact same_placement_excluded hn c hc (CompetitorGeometry.FramedIncidence.centers C hcount frame)
     source.normalizedPlacement paths.normalizedPlacement C.coveringRadius same
     C.radius_nonneg C.below_upper.le source.normalizedPremises paths.normalizedPremises
-    (FramedIncidence.coordinates C hcount frame)
-    (FramedIncidence.normalizedDomain (C:=C) (hcount:=hcount) hframe)
+    (CompetitorGeometry.FramedIncidence.coordinates C hcount frame)
+    (CompetitorGeometry.FramedIncidence.normalizedDomain (C:=C) (hcount:=hcount) hframe)
     (source.normalizedAnchor hframe) (paths.normalizedAnchor hframe)
 
 
 
 end Certificate
-end DiskCovering.N27.Residual.SeventhRoutedMomentPhaseBatch
+end DiskCovering.N27.Lower.Residual.SeventhRoutedMomentPhaseBatch

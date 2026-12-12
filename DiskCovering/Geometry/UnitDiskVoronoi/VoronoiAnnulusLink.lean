@@ -19,11 +19,12 @@ joined pair while transporting paths in the full, already constructed,
 interior link.
 -/
 
-namespace DiskCovering.VoronoiAnnulusLink
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
-open CentralPatchIncidence FiniteLinkEuler
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open CentralPatch.CentralRootBlock CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount CentralPatch.CentralPatchBoundary
+open CentralPatch.CentralPatchIncidence FiniteComplex.FiniteLinkEuler
 open scoped Classical
 noncomputable section
 
@@ -50,16 +51,16 @@ theorem adjacent_original {n : ℕ} {c : Fin n → Point} {r : ℝ}
     f.witness_mem h.no_three_collinear _ hbf⟩
 
 def triangle {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)} (f : Face c Q) :
-    Triangle (Fin n) := VoronoiInteriorLink.faceTriangle f.val
+    Triangle (Fin n) := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.faceTriangle f.val
 
 @[simp] theorem triangle_vertices {n : ℕ} {c : Fin n → Point}
     {Q : Finset (Fin n)} (f : Face c Q) : (triangle f).vertices = f.val.val :=
-  VoronoiInteriorLink.faceTriangle_vertices f.val
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.faceTriangle_vertices f.val
 
 theorem triangle_valid {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (Q : Finset (Fin n)) (f : Face c Q) :
     (triangle f).Valid (graph c Q) := by
-  have ht := VoronoiInteriorLink.faceTriangle_valid h f.val
+  have ht := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.faceTriangle_valid h f.val
   exact ⟨⟨ht.1.1, f.val, f.property, f.val.labels_mem 0, f.val.labels_mem 1⟩,
     ⟨ht.2.1.1, f.val, f.property, f.val.labels_mem 1, f.val.labels_mem 2⟩,
     ⟨ht.2.2.1, f.val, f.property, f.val.labels_mem 2, f.val.labels_mem 0⟩⟩
@@ -126,7 +127,7 @@ theorem link_degree {n : ℕ} {c : Fin n → Point} {r : ℝ}
 theorem pair_card_add_inside {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (Q : Finset (Fin n)) {v a : Fin n}
     (hv : v ∉ unitBoundaryCells c) (hva : VoronoiAdjacent c v a) :
-    (pairFaces c Q v a).card + (CentralPatchIncidence.pairFaces c Q v a).card = 2 := by
+    (pairFaces c Q v a).card + (CentralPatch.CentralPatchIncidence.pairFaces c Q v a).card = 2 := by
   let S : Finset (VoronoiFace c) :=
     Finset.univ.filter (fun f => v ∈ f.val ∧ a ∈ f.val)
   have he := Finset.card_filter_add_card_filter_not (s := S) (fun f => ¬ f.val ⊆ Q)
@@ -134,11 +135,11 @@ theorem pair_card_add_inside {n : ℕ} {c : Fin n → Point} {r : ℝ}
     ext f
     simp [S, pairFaces, and_comm]
   have hsecond : S.filter (fun f => ¬¬ f.val ⊆ Q) =
-      CentralPatchIncidence.pairFaces c Q v a := by
+      CentralPatch.CentralPatchIncidence.pairFaces c Q v a := by
     ext f
-    simp [S, CentralPatchIncidence.mem_pairFaces, and_comm]
+    simp [S, CentralPatch.CentralPatchIncidence.mem_pairFaces, and_comm]
   rw [hfirst, hsecond] at he
-  exact he.trans (VoronoiInteriorLink.interior_pair_faces_card h hv hva)
+  exact he.trans (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.interior_pair_faces_card h hv hva)
 
 def previous {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
     (D : Data c Q) (i : Fin D.size) : Fin D.size := (finRotate D.size).symm i
@@ -178,7 +179,7 @@ theorem previous_ne_next {n : ℕ} {c : Fin n → Point} {Q : Finset (Fin n)}
   intro he
   have hp := cycle_edge_mem D (previous D i)
   rw [next_previous, he] at hp
-  exact CentralPatchBoundary.rim_no_reverse (cycle_edge_mem D i) hp
+  exact CentralPatch.CentralPatchBoundary.rim_no_reverse (cycle_edge_mem D i) hp
 
 section Actual
 
@@ -195,10 +196,10 @@ theorem vertex_internal : D.vertex i ∉ unitBoundaryCells c :=
 include h hroot hdeep hcard in
 theorem inside_pair_nonempty {a : Fin n} (ha : a ∈ originalBlock root)
     (hva : VoronoiAdjacent c (D.vertex i) a) :
-    (CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i) a).Nonempty := by
-  obtain ⟨f, hvf, haf, hfQ⟩ := CentralPatchLink.original_edge_has_face
+    (CentralPatch.CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i) a).Nonempty := by
+  obtain ⟨f, hvf, haf, hfQ⟩ := CentralPatch.CentralPatchLink.original_edge_has_face
     h root hroot hdeep hcard (Finset.mem_inter.mp (D.vertex_mem i)).1 ha hva
-  exact ⟨f, CentralPatchIncidence.mem_pairFaces.mpr ⟨hfQ, hvf, haf⟩⟩
+  exact ⟨f, CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr ⟨hfQ, hvf, haf⟩⟩
 
 include h hroot hdeep hcard in
 /-- Only the two actual rim neighbours can occur in both the central
@@ -208,7 +209,7 @@ theorem inner_exterior_neighbor {a : Fin n} (ha : a ∈ originalBlock root)
     a = D.vertex (previous D i) ∨ a = D.vertex (finRotate D.size i) := by
   have hadj := adjacent_original h hva
   have hin := inside_pair_nonempty h root hroot hdeep hcard D i ha hadj
-  have hp := CentralPatchIncidence.pair_card h hva.1 hin
+  have hp := CentralPatch.CentralPatchIncidence.pair_card h hva.1 hin
   have hsum := pair_card_add_inside h (originalBlock root) (vertex_internal root D i) hadj
   have hpositive : 0 < (pairFaces c (originalBlock root) (D.vertex i) a).card := by
     obtain ⟨_, f, hf, hvf, haf⟩ := hva
@@ -243,29 +244,29 @@ theorem degree_previous :
   rw [link_degree h]
   have he := cycle_edge_mem D (previous D i)
   rw [next_previous] at he
-  have hc := CentralPatchIncidence.pair_card_one_of_rim h he
-  rw [CentralPatchIncidence.pairFaces_swap] at hc
+  have hc := CentralPatch.CentralPatchIncidence.pair_card_one_of_rim h he
+  rw [CentralPatch.CentralPatchIncidence.pairFaces_swap] at hc
   have hs := pair_card_add_inside h (originalBlock root) (vertex_internal root D i)
     (adjacent_original h (previousNeighbor h root D i).property)
   change (pairFaces c (originalBlock root) (D.vertex i)
     (D.vertex (previous D i))).card = 1
   change (pairFaces c (originalBlock root) (D.vertex i)
     (D.vertex (previous D i))).card +
-    (CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i)
+    (CentralPatch.CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i)
       (D.vertex (previous D i))).card = 2 at hs
   omega
 
 theorem degree_next :
     (link c (originalBlock root) (D.vertex i)).degree (nextNeighbor h root D i) = 1 := by
   rw [link_degree h]
-  have hc := CentralPatchIncidence.pair_card_one_of_rim h (cycle_edge_mem D i)
+  have hc := CentralPatch.CentralPatchIncidence.pair_card_one_of_rim h (cycle_edge_mem D i)
   have hs := pair_card_add_inside h (originalBlock root) (vertex_internal root D i)
     (adjacent_original h (nextNeighbor h root D i).property)
   change (pairFaces c (originalBlock root) (D.vertex i)
     (D.vertex (finRotate D.size i))).card = 1
   change (pairFaces c (originalBlock root) (D.vertex i)
     (D.vertex (finRotate D.size i))).card +
-    (CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i)
+    (CentralPatch.CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i)
       (D.vertex (finRotate D.size i))).card = 2 at hs
   omega
 
@@ -279,10 +280,10 @@ theorem degree_other (a : Neighbor c (originalBlock root) (D.vertex i))
     rcases inner_exterior_neighbor h root hroot hdeep hcard D i haQ a.property with he | he
     · exact ha (Subtype.ext he)
     · exact hb (Subtype.ext he)
-  have hz : CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i) a.val = ∅ := by
+  have hz : CentralPatch.CentralPatchIncidence.pairFaces c (originalBlock root) (D.vertex i) a.val = ∅ := by
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro f hf
-    have hh := CentralPatchIncidence.mem_pairFaces.mp hf
+    have hh := CentralPatch.CentralPatchIncidence.mem_pairFaces.mp hf
     exact haQ (hh.1 hh.2.2)
   have hs := pair_card_add_inside h (originalBlock root) (vertex_internal root D i)
     (adjacent_original h a.property)
@@ -294,7 +295,7 @@ theorem link_connected : (link c (originalBlock root) (D.vertex i)).Connected :=
   let b := nextNeighbor h root D i
   let G := link c (originalBlock root) (D.vertex i)
   have hab : G.Reachable a b := by
-    apply FiniteLinkGraph.reachable_of_only_two_odd G a b
+    apply FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd G a b
       (by rw [degree_previous h root D i]; decide)
     intro x hx
     by_cases hxa : x = a
@@ -305,12 +306,12 @@ theorem link_connected : (link c (originalBlock root) (D.vertex i)).Connected :=
     change Odd ((link c (originalBlock root) (D.vertex i)).degree x) at hx
     rw [hd] at hx
     norm_num at hx
-  let collapse : VoronoiInteriorLink.Neighbor c (D.vertex i) → Neighbor c (originalBlock root) (D.vertex i) :=
+  let collapse : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c (D.vertex i) → Neighbor c (originalBlock root) (D.vertex i) :=
     fun x => if hx : Adjacent c (originalBlock root) (D.vertex i) x.val then ⟨x.val, hx⟩ else a
   have copy (x : Neighbor c (originalBlock root) (D.vertex i)) :
       collapse ⟨x.val, adjacent_original h x.property⟩ = x := by
     simp only [collapse, dite_eq_left x.property]
-  have central_copy (x : VoronoiInteriorLink.Neighbor c (D.vertex i))
+  have central_copy (x : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c (D.vertex i))
       (hxQ : x.val ∈ originalBlock root) : collapse x = a ∨ collapse x = b := by
     by_cases hx : Adjacent c (originalBlock root) (D.vertex i) x.val
     · rcases inner_exterior_neighbor h root hroot hdeep hcard D i hxQ hx with he | he
@@ -324,10 +325,10 @@ theorem link_connected : (link c (originalBlock root) (D.vertex i)).Connected :=
     · exact hab
     · exact hab.symm
     · exact SimpleGraph.Reachable.rfl
-  have step {x y : VoronoiInteriorLink.Neighbor c (D.vertex i)}
-      (hxy : (VoronoiInteriorLink.activeLink c (D.vertex i)).Adj x y) :
+  have step {x y : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c (D.vertex i)}
+      (hxy : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink c (D.vertex i)).Adj x y) :
       G.Reachable (collapse x) (collapse y) := by
-    obtain ⟨hne, f, hvf, hxf, hyf⟩ := (VoronoiInteriorLink.activeLink_adj_iff x y).mp hxy
+    obtain ⟨hne, f, hvf, hxf, hyf⟩ := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_adj_iff x y).mp hxy
     by_cases hfQ : f.val ⊆ originalBlock root
     · exact endpoint_reach (central_copy x (hfQ hxf)) (central_copy y (hfQ hyf))
     · have hx : Adjacent c (originalBlock root) (D.vertex i) x.val :=
@@ -340,8 +341,8 @@ theorem link_connected : (link c (originalBlock root) (D.vertex i)).Connected :=
         exact ⟨fun he => hne (Subtype.ext (congrArg (Subtype.val : Neighbor c (originalBlock root) (D.vertex i) → Fin n) he)),
           f, hfQ, hvf, hxf, hyf⟩
       exact hedge.reachable
-  have transport {x y : VoronoiInteriorLink.Neighbor c (D.vertex i)}
-      (p : (VoronoiInteriorLink.activeLink c (D.vertex i)).Walk x y) :
+  have transport {x y : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c (D.vertex i)}
+      (p : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink c (D.vertex i)).Walk x y) :
       G.Reachable (collapse x) (collapse y) := by
     induction p with
     | nil => exact SimpleGraph.Reachable.rfl
@@ -349,7 +350,7 @@ theorem link_connected : (link c (originalBlock root) (D.vertex i)).Connected :=
   let : Nonempty (Neighbor c (originalBlock root) (D.vertex i)) := ⟨a⟩
   refine ⟨?_⟩
   intro x y
-  obtain ⟨p⟩ := (VoronoiInteriorLink.activeLink_connected h
+  obtain ⟨p⟩ := (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_connected h
     (vertex_internal root D i)).preconnected
     ⟨x.val, adjacent_original h x.property⟩ ⟨y.val, adjacent_original h y.property⟩
   simpa only [copy] using transport p
@@ -370,7 +371,7 @@ theorem exists_ordered_external_link :
         ((xs.zip xs.tail).map
           (fun ab => ({D.vertex i,ab.1.val,ab.2.val} : Finset (Fin n)))).toFinset := by
   obtain ⟨xs, hn, hl, hh, ht, hf, he⟩ :=
-    FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
+    FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
       (link c (originalBlock root) (D.vertex i))
       (previousNeighbor h root D i) (nextNeighbor h root D i)
       (endpoints_ne h root D i) (link_connected h root hroot hdeep hcard D i)
@@ -400,4 +401,4 @@ end Actual
 
 
 end
-end DiskCovering.VoronoiAnnulusLink
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink

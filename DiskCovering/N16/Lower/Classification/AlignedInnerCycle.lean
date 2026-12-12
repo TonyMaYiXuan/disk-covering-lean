@@ -8,11 +8,13 @@ public import DiskCovering.N16.Lower.Classification.AlignedSites
 /-! Bind the actual nonzero III cycle to the inner slots of the same
 anchor-aligned site bijection, retaining its cyclic order and pivot. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -42,7 +44,7 @@ theorem CyclicBoundaryOwnerWalk.innerCycle_aligned_order
     (hB : model.ownerEntrySequence.length ≤ 16)
     (hfirst : ∀ i : Fin model.ownerEntrySequence.length,
       normalizedCoverCenters model (e ⟨i.val, lt_of_lt_of_le i.isLt hB⟩) = model.anchorOwner i)
-    (c : FiniteDirectedCycles.SimpleCycle
+    (c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle
       (actualDirectedBoundary (innerVoronoiFaces centers)))
     (hsize : model.ownerEntrySequence.length + c.length = 16)
     (hinner : ∀ i, ¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers (c.vertex i) q)
@@ -85,4 +87,4 @@ theorem CyclicBoundaryOwnerWalk.innerCycle_aligned_order
   exact ⟨order, fun _ => rfl⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

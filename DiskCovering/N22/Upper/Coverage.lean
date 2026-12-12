@@ -8,14 +8,16 @@ public import DiskCovering.Geometry.Wheel.RegularWheelUpper
 /-! Complete coverage of the unit disk by the actual twenty-two centers. -/
 
 namespace DiskCovering.N22.Upper
+open Root (angleRotation anchorOwners anchors bCenter bCenter_wrap bIndex centers_bIndex centers_mIndex centers_zero cosHalf cosHalf_pos cosHalf_sq_gt faceLabels_binding faces halfAngle halfAngle_unit mIndex nextSector orbit orbit_anchorAfter orbit_local_present radius_pos radius_sq_lt_one radius_sq_mul_denominator sectorIndex sectorIndex_binding sinHalf sinHalf_pos)
+open Geometry.Basic (Rotation length length_sq sqNorm sqNorm_pos sqNorm_scale vsmul)
 noncomputable section
-open Construction UnitDiskVoronoi
+open DiskCovering.N22.Root.Construction Geometry.UnitDiskVoronoi
 
 private theorem polar_inverse_rotation (t u θ : ℝ) :
     (angleRotation θ).inverse.apply (vsmul t (boundaryPoint u))=
       (t*Real.cos (2*Real.pi*u-θ),t*Real.sin (2*Real.pi*u-θ)) := by
   apply Prod.ext <;>
-    simp [angleRotation,Rotation.inverse,Rotation.apply,vsmul,boundaryPoint,
+    simp [angleRotation,Geometry.Basic.Rotation.inverse,Geometry.Basic.Rotation.apply,vsmul,boundaryPoint,
       Real.cos_sub,Real.sin_sub] <;> ring
 
 /-- A regular seven-way partition is only used on the fixed target disk;
@@ -25,7 +27,7 @@ theorem covers22 : covers 22 centers radius := by
   intro p hp
   by_cases hp0 : p=(0,0)
   · refine ⟨0,?_⟩
-    rw [hp0,centers_zero]
+    rw [hp0, show centers 0 = (0,0) from centers_zero]
     simpa [sqDist] using sq_nonneg radius
   · let t : ℝ := length p
     have ht : 0<t := by
@@ -41,7 +43,7 @@ theorem covers22 : covers 22 centers radius := by
     have hpolar : p=vsmul t (boundaryPoint v) := by
       rw [hvu]
       apply Prod.ext <;> dsimp [u,vsmul] <;> field_simp [ht.ne']
-    obtain ⟨j,hj0,hj1⟩ := RegularWheel.exists_turn_cell (by norm_num : 0<7) hv.1 hv.2
+    obtain ⟨j,hj0,hj1⟩ := Geometry.Wheel.RegularWheel.exists_turn_cell (by norm_num : 0<7) hv.1 hv.2
     let θ : ℝ := 2*(j.val:ℝ)*halfAngle
     let δ : ℝ := 2*Real.pi*v-θ
     let q : Point := (angleRotation θ).inverse.apply p
@@ -81,7 +83,7 @@ theorem covers22 : covers 22 centers radius := by
       cosHalf_sq_gt radius_sq_mul_denominator radius_sq_lt_one hqunit hqy hwedge
     obtain ⟨i,hi⟩ := orbit_local_present j k
     refine ⟨i,?_⟩
-    rw [hi]
+    rw [DiskCovering.N22.centers, hi]
     have hd := (angleRotation θ).sqDist_apply q (localCenters cosHalf sinHalf radius k)
     have hback : (angleRotation θ).apply q=p := (angleRotation θ).apply_inverse p
     rw [hback] at hd
@@ -104,12 +106,12 @@ theorem faceWitness_exact (f : Fin 28) (k : Fin 3) :
   let t : Fin 4 := ⟨f.val%4,Nat.mod_lt _ (by norm_num)⟩
   change sqDist (orbit j.val (witness cosHalf sinHalf radius t))
     (centers (sectorIndex j (localFace t k)))=radius^2
-  rw [sectorIndex_binding]
+  rw [DiskCovering.N22.centers, sectorIndex_binding]
   change sqDist ((angleRotation (2*(j.val:ℝ)*halfAngle)).apply
       (witness cosHalf sinHalf radius t))
     ((angleRotation (2*(j.val:ℝ)*halfAngle)).apply
       (localCenters cosHalf sinHalf radius (localFace t k)))=radius^2
-  rw [Rotation.sqDist_apply]
+  rw [Geometry.Basic.Rotation.sqDist_apply]
   exact localFace_witness halfAngle_unit radius t k
 
 /-- The actual fourteen anchors all lie on the target unit circle. -/
@@ -117,10 +119,10 @@ theorem anchors_unit (e : Fin 14) : sqNorm (anchors e)=1 := by
   unfold anchors
   split_ifs
   · change sqNorm ((angleRotation _).apply (anchor cosHalf sinHalf radius))=1
-    rw [Rotation.sqNorm_apply]
+    rw [Geometry.Basic.Rotation.sqNorm_apply]
     exact anchor_norm halfAngle_unit radius_sq_mul_denominator
   · change sqNorm ((angleRotation _).apply (anchorBefore cosHalf sinHalf radius))=1
-    rw [Rotation.sqNorm_apply]
+    rw [Geometry.Basic.Rotation.sqNorm_apply]
     exact anchorBefore_norm halfAngle_unit radius_sq_mul_denominator
 
 /-- Each actual anchor belongs to the two centers named by its boundary edge.
@@ -134,33 +136,33 @@ theorem anchors_touch (e : Fin 14) :
       simp [anchors,he,j]
     have ho : anchorOwners e=(bIndex j,mIndex j) := by simp [anchorOwners,he,j]
     rw [ha,ho]
-    simp only [centers_bIndex,centers_mIndex]
+    simp only [DiskCovering.N22.centers, centers_bIndex, centers_mIndex]
     constructor
     · change sqDist ((angleRotation _).apply (anchor cosHalf sinHalf radius))
         ((angleRotation _).apply (b0 cosHalf radius))=radius^2
-      rw [Rotation.sqDist_apply]
+      rw [Geometry.Basic.Rotation.sqDist_apply]
       exact anchor_dist_b halfAngle_unit radius
     · change sqDist ((angleRotation _).apply (anchor cosHalf sinHalf radius))
         ((angleRotation _).apply (mid cosHalf sinHalf radius))=radius^2
-      rw [Rotation.sqDist_apply]
+      rw [Geometry.Basic.Rotation.sqDist_apply]
       exact anchor_dist_m halfAngle_unit radius
   · have ha : anchors e=orbit (j.val+1) (anchorBefore cosHalf sinHalf radius) := by
       simp [anchors,he,j]
     have ho : anchorOwners e=(mIndex j,bIndex (nextSector j)) := by simp [anchorOwners,he,j]
     rw [ha,ho]
-    simp only [centers_bIndex,centers_mIndex]
+    simp only [DiskCovering.N22.centers, centers_bIndex, centers_mIndex]
     constructor
     · rw [←orbit_anchorAfter]
       change sqDist ((angleRotation _).apply (anchorAfter cosHalf sinHalf radius))
         ((angleRotation _).apply (mid cosHalf sinHalf radius))=radius^2
-      rw [Rotation.sqDist_apply]
+      rw [Geometry.Basic.Rotation.sqDist_apply]
       exact anchorAfter_dist_m halfAngle_unit radius
     · have hb : bCenter (nextSector j).val=bCenter (j.val+1) :=
         bCenter_wrap (j.val+1) (by omega)
       rw [hb]
       change sqDist ((angleRotation _).apply (anchorBefore cosHalf sinHalf radius))
         ((angleRotation _).apply (b0 cosHalf radius))=radius^2
-      rw [Rotation.sqDist_apply]
+      rw [Geometry.Basic.Rotation.sqDist_apply]
       exact anchorBefore_dist_b halfAngle_unit radius
 
 end

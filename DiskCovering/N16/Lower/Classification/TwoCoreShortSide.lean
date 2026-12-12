@@ -6,13 +6,15 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreInnerWinding
 
 /-! A zero-winding real side cannot contain all of the actual inner faces. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -54,4 +56,4 @@ theorem twoCore_zero_boundary_side_omits_inner_face (ρ : ℝ) (s : TwoCoreInput
   rw [←hsum,hzero]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

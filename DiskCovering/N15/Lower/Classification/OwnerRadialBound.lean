@@ -11,10 +11,12 @@ endpoints of its own responsibility arc.  These are the same endpoints
 and the same owner already supplied by the real boundary-cycle theorem.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (dot dot_comm dot_le_length_mul length length_le_of_sq_le length_sq length_vsub_swap length_vsub_triangle sqDist_eq sqNorm vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open RelativeBoundaryAngle CircleArcConvexity PolarChordDistance
-open DiskCovering.UnitDiskVoronoi
+open Geometry.Wheel.RelativeBoundaryAngle Geometry.Circle.CircleArcConvexity Geometry.Wheel.PolarChordDistance
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -65,6 +67,8 @@ theorem radial_lower_of_two_anchors {p : Point} {θ a : ℝ}
   exact hlower
 
 namespace ActualBoundaryData
+open Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -127,4 +131,4 @@ theorem supported_witness_radial (hρ : ρ < radiusMajorant)
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

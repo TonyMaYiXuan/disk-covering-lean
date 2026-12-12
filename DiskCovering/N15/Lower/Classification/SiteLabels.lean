@@ -16,12 +16,12 @@ The remaining labels are an injective enumeration of all and only the real
 inner sites. Disjointness and surjectivity follow from the actual owner
 range and inner-site predicate, not from cardinalities of a proposed graph.
 -/
-namespace DiskCovering.N15.Classification.SiteLabels
+namespace DiskCovering.N15.Lower.Classification.SiteLabels
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 
 theorem shiftIndex_eq_dihedral {B : Nat} (s b : Fin B) :
-    Annulus.shiftIndex s b = dihedralIndex B s false b := by
+    DiskCovering.N15.Lower.Classification.Annulus.shiftIndex s b = dihedralIndex B s false b := by
   apply Fin.ext
   rfl
 
@@ -138,7 +138,7 @@ theorem siteMap_surjective
   · obtain ⟨j,hj⟩ := (hrange x).mp hx
     exact ⟨innerSlot D hB j,(siteMap_inner D hB s v j).trans hj⟩
   · have hb : x ∈ D.prepared.toPreparedCover.boundaryOwners := by
-      simpa only [ActualBoundaryData.IsInner,not_not] using hx
+      simpa only [DiskCovering.N15.Lower.Classification.ActualBoundaryData.IsInner,not_not] using hx
     obtain ⟨i,hi⟩ := (D.cycle.owner_range x).mp hb
     obtain ⟨j,hj⟩ := (shift_bijective hB s).2 i
     refine ⟨outerSlot D hB j,?_⟩
@@ -169,7 +169,7 @@ theorem extend_outer (i : Fin D.boundaryCount) :
 
 theorem extend_outer_shift (i : Fin D.boundaryCount) :
     extendLabels (labels D hB s v hv hrange) i.val =
-      D.cycle.owner (Annulus.shiftIndex s i) := by
+      D.cycle.owner (DiskCovering.N15.Lower.Classification.Annulus.shiftIndex s i) := by
   rw [shiftIndex_eq_dihedral]
   exact extend_outer D hB s v hv hrange i
 
@@ -181,7 +181,7 @@ theorem extend_inner (j : Fin (15-D.boundaryCount)) :
 
 theorem labelFace_triple {m : Nat} (l : Fin 15 ≃ Fin m) (a b c : Nat) :
     labelFace l (a,b,c) = {extendLabels l a,extendLabels l b,extendLabels l c} := by
-  simp only [labelFace,Face.vertexSet,Finset.image_insert,Finset.image_singleton]
+  simp only [labelFace,DiskCovering.N15.Lower.Classification.Face.vertexSet,Finset.image_insert,Finset.image_singleton]
 
 theorem labelFace_outer_inner_inner (i : Fin D.boundaryCount)
     (j k : Fin (15-D.boundaryCount)) :
@@ -216,14 +216,14 @@ theorem labelFace_inner_inner_inner (i j k : Fin (15-D.boundaryCount)) :
 one common site labeling. No order of a face's three entries is assumed. -/
 theorem map_faces_of_vertexSets_eq {m : Nat} (l : Fin 15 ≃ Fin m)
     {fs gs : List Face}
-    (h : (fs.map Face.vertexSet).toFinset = (gs.map Face.vertexSet).toFinset) :
+    (h : (fs.map DiskCovering.N15.Lower.Classification.Face.vertexSet).toFinset = (gs.map DiskCovering.N15.Lower.Classification.Face.vertexSet).toFinset) :
     (fs.map (labelFace l)).toFinset = (gs.map (labelFace l)).toFinset := by
   have hforward (xs ys : List Face)
-      (he : (xs.map Face.vertexSet).toFinset = (ys.map Face.vertexSet).toFinset) :
+      (he : (xs.map DiskCovering.N15.Lower.Classification.Face.vertexSet).toFinset = (ys.map DiskCovering.N15.Lower.Classification.Face.vertexSet).toFinset) :
       (xs.map (labelFace l)).toFinset ⊆ (ys.map (labelFace l)).toFinset := by
     intro t ht
     obtain ⟨f,hf,hft⟩ := List.mem_map.mp (List.mem_toFinset.mp ht)
-    have hm : f.vertexSet ∈ (xs.map Face.vertexSet).toFinset :=
+    have hm : f.vertexSet ∈ (xs.map DiskCovering.N15.Lower.Classification.Face.vertexSet).toFinset :=
       List.mem_toFinset.mpr (List.mem_map.mpr ⟨f,hf,rfl⟩)
     rw [he] at hm
     obtain ⟨g,hg,hgf⟩ := List.mem_map.mp (List.mem_toFinset.mp hm)
@@ -236,18 +236,18 @@ theorem map_faces_of_vertexSets_eq {m : Nat} (l : Fin 15 ≃ Fin m)
   exact Finset.Subset.antisymm (hforward fs gs h) (hforward gs fs h.symm)
 
 theorem labelFace_sortFace {m : Nat} (l : Fin 15 ≃ Fin m) (f : Face) :
-    labelFace l (Census.sortFace f) = labelFace l f := by
+    labelFace l (DiskCovering.N15.Lower.Classification.Census.sortFace f) = labelFace l f := by
   unfold labelFace
-  rw [Census.sortFace_vertices]
+  rw [DiskCovering.N15.Lower.Classification.Census.sortFace_vertices]
 
 theorem map_sortFaces {m : Nat} (l : Fin 15 ≃ Fin m) (fs : List Face) :
-    ((Census.sortFaces fs).map (labelFace l)).toFinset =
+    ((DiskCovering.N15.Lower.Classification.Census.sortFaces fs).map (labelFace l)).toFinset =
       (fs.map (labelFace l)).toFinset := by
   ext t
   constructor
   · intro ht
     obtain ⟨g,hg,hgt⟩ := List.mem_map.mp (List.mem_toFinset.mp ht)
-    obtain ⟨f,hf,hfg⟩ := (Census.mem_sortFaces g fs).mp hg
+    obtain ⟨f,hf,hfg⟩ := (DiskCovering.N15.Lower.Classification.Census.mem_sortFaces g fs).mp hg
     apply List.mem_toFinset.mpr
     apply List.mem_map.mpr
     refine ⟨f,hf,?_⟩
@@ -257,19 +257,19 @@ theorem map_sortFaces {m : Nat} (l : Fin 15 ≃ Fin m) (fs : List Face) :
     obtain ⟨f,hf,hft⟩ := List.mem_map.mp (List.mem_toFinset.mp ht)
     apply List.mem_toFinset.mpr
     apply List.mem_map.mpr
-    refine ⟨Census.sortFace f,(Census.mem_sortFaces _ fs).mpr ⟨f,hf,rfl⟩,?_⟩
+    refine ⟨DiskCovering.N15.Lower.Classification.Census.sortFace f,(DiskCovering.N15.Lower.Classification.Census.mem_sortFaces _ fs).mpr ⟨f,hf,rfl⟩,?_⟩
     exact (labelFace_sortFace l f).trans hft
 
 /-- The normalized model preserves exactly the union of its full III fan
 and complete BII/BBI/BBB annulus face families. -/
-theorem model_faces {m : Nat} (l : Fin 15 ≃ Fin m) (B : Nat) (p : Census.Parameters) :
-    ((Census.model B p).faces.map (labelFace l)).toFinset =
-      ((Census.coreFaces B).map (labelFace l)).toFinset ∪
-        ((Census.annulusFaces B (15-B) 0 0 p).map (labelFace l)).toFinset := by
-  change ((Census.sortFaces (Census.coreFaces B ++ Census.annulusFaces B (15-B) 0 0 p)).map
+theorem model_faces {m : Nat} (l : Fin 15 ≃ Fin m) (B : Nat) (p : DiskCovering.N15.Lower.Classification.Census.Parameters) :
+    ((DiskCovering.N15.Lower.Classification.Census.model B p).faces.map (labelFace l)).toFinset =
+      ((DiskCovering.N15.Lower.Classification.Census.coreFaces B).map (labelFace l)).toFinset ∪
+        ((DiskCovering.N15.Lower.Classification.Census.annulusFaces B (15-B) 0 0 p).map (labelFace l)).toFinset := by
+  change ((DiskCovering.N15.Lower.Classification.Census.sortFaces (DiskCovering.N15.Lower.Classification.Census.coreFaces B ++ DiskCovering.N15.Lower.Classification.Census.annulusFaces B (15-B) 0 0 p)).map
     (labelFace l)).toFinset = _
   rw [map_sortFaces]
   simp only [List.map_append,List.toFinset_append]
 
 end
-end DiskCovering.N15.Classification.SiteLabels
+end DiskCovering.N15.Lower.Classification.SiteLabels

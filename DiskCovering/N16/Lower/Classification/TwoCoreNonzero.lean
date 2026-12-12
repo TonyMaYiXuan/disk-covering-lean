@@ -6,12 +6,13 @@ public import DiskCovering.N16.Lower.Classification.CommonAnchor
 
 /-! Sites in a face incident to a boundary owner are actually nonzero. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -31,4 +32,4 @@ theorem twoCore_face_site_nonzero (ρ : ℝ) (s : TwoCoreInput ρ)
   nlinarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

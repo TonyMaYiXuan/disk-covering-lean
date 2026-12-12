@@ -5,9 +5,9 @@ public import DiskCovering.Energy.Harmonic.HarmonicTensorBounds
 
 @[expose] public section
 
-namespace DiskCovering.CosineComparison
+namespace DiskCovering.Energy.Analytic.CosineComparison
 open scoped BigOperators
-open DiskCovering.CosinePolynomial
+open DiskCovering.Energy.Analytic.CosinePolynomial
 noncomputable section
 variable {I M N : Type*} [Fintype I] [Fintype M] [Fintype N]
 
@@ -42,7 +42,7 @@ theorem phase_sq_le (a h : I → ℝ) (B : ℝ) (hB : ∑ i, (a i)^2 ≤ B) :
 theorem second_error (a : M → I → ℝ) (c d : M → ℝ) (θ h : I → ℝ)
     (B : ℝ) (hB : ∀ m, ∑ i, (a m i)^2 ≤ B) :
     |second a c θ h-second a d θ h| ≤
-      HarmonicTensorBounds.mass (c-d)*(B*(∑ i, (h i)^2)) := by
+      Harmonic.HarmonicTensorBounds.mass (c-d)*(B*(∑ i, (h i)^2)) := by
   have hid : second a c θ h-second a d θ h =
       ∑ m, (c m-d m)*(-Real.cos (phase (a m) θ)*(phase (a m) h)^2) := by
     unfold second
@@ -51,7 +51,7 @@ theorem second_error (a : M → I → ℝ) (c d : M → ℝ) (θ h : I → ℝ)
     intro m _
     ring
   rw [hid]
-  apply HarmonicTensorBounds.pairing_bound
+  apply Harmonic.HarmonicTensorBounds.pairing_bound
   intro m
   rw [abs_mul,abs_neg,abs_of_nonneg (sq_nonneg (phase (a m) h))]
   calc
@@ -59,4 +59,4 @@ theorem second_error (a : M → I → ℝ) (c d : M → ℝ) (θ h : I → ℝ)
     _ ≤ _ := phase_sq_le (a m) h B (hB m)
 
 end
-end DiskCovering.CosineComparison
+end DiskCovering.Energy.Analytic.CosineComparison

@@ -10,7 +10,8 @@ All trigonometric equalities are derived from the actual principal angles
 and their [0,π] ranges.  No equality is inferred from a numerical enclosure.
 -/
 
-namespace DiskCovering.TriangleCapacity
+namespace DiskCovering.N19.Lower.Energy.TriangleCapacity
+open DiskCovering.Energy.Analytic.TriangleCapacity (Physical b cap cosine cosine_mem delta delta_nonneg delta_pos e eFirst e_eq_cap_at_contact root_normalize)
 
 noncomputable section
 
@@ -117,7 +118,7 @@ theorem lens_value_at_contact {u D : ℝ}
 
 theorem lens_first_at_contact {u D : ℝ}
     (hu : 2 < u) (_hD : 1 < D) (hcontact : u ^ 2 = D ^ 2 + 3) :
-    eFirst u D = SupportCapacity.profileFirst 0 2 u := by
+    eFirst u D = DiskCovering.Energy.SupportCapacity.profileFirst 0 2 u := by
   have hu0 : 0 < u := by linarith
   have hb : b u D = 2 := by unfold b; linarith
   have hq : 0 < Real.sqrt (u ^ 2 - 4) := Real.sqrt_pos.mpr (by nlinarith)
@@ -128,8 +129,8 @@ theorem lens_first_at_contact {u D : ℝ}
     nlinarith
   have hroot : Real.sqrt (delta u D) = 2 * Real.sqrt (u ^ 2 - 4) := by
     rw [hΔ, Real.sqrt_sq (by positivity : 0 ≤ 2 * Real.sqrt (u ^ 2 - 4))]
-  simp only [eFirst, hb, hroot, SupportCapacity.profileFirst,
-    SupportCapacity.profileRoot, sub_zero]
+  simp only [eFirst, hb, hroot, DiskCovering.Energy.SupportCapacity.profileFirst,
+    DiskCovering.Energy.SupportCapacity.profileRoot, sub_zero]
   norm_num only [show (2 : ℝ) + 2 = 4 by norm_num, show (2 : ℝ) ^ 2 = 4 by norm_num]
   field_simp [hu0.ne', hq.ne', Real.pi_ne_zero]; ring
 
@@ -142,7 +143,7 @@ theorem transfer_tangent_left_of_line {U : Set ℝ} {g : ℝ → ℝ}
     (hleft : y ≤ g seam + seamSlope * (x - seam))
     (hgd : HasDerivAt g seamSlope seam) (had : HasDerivAt g anchorSlope anchor) :
     y ≤ g anchor + anchorSlope * (x - anchor) := by
-  have hgline := ConcaveSupportCertificate.le_tangent hg hga hgs had
+  have hgline := DiskCovering.Energy.Analytic.ConcaveSupportCertificate.le_tangent hg hga hgs had
   have hds : anchorSlope ≤ seamSlope :=
     (hg.le_slope_of_hasDerivAt hgs hga hsa had).trans
       (hg.slope_le_of_hasDerivAt hgs hga hsa hgd)
@@ -150,4 +151,4 @@ theorem transfer_tangent_left_of_line {U : Set ℝ} {g : ℝ → ℝ}
   nlinarith
 
 end
-end DiskCovering.TriangleCapacity
+end DiskCovering.N19.Lower.Energy.TriangleCapacity

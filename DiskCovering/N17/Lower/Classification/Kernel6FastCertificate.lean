@@ -9,9 +9,9 @@ boundary edges each have exactly one of four incident triangles.  Their
 positions are encoded once and the other twelve triangle bits stay independent.
 The completeness proof and the original checker bind this representation. -/
 
-namespace DiskCovering.N17.Classification.Kernel6Certificate
+namespace DiskCovering.N17.Lower.Classification.Kernel6Certificate
 
-open DiskCovering.FiniteTriangleFan
+open Geometry.FiniteComplex.FiniteTriangleFan
 
 def frontPattern (front j : Fin 4) : Fin 2 :=
   if j = front then 1 else 0
@@ -109,4 +109,4 @@ theorem fast_check_iff : fastCheck = true ↔ check = true := by
     · exact decide_eq_true ((check_iff.mp hc) _)
     · rfl
 
-end DiskCovering.N17.Classification.Kernel6Certificate
+end DiskCovering.N17.Lower.Classification.Kernel6Certificate

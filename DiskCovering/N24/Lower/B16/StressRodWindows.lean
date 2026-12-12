@@ -5,11 +5,14 @@ public import DiskCovering.Geometry.Basic.CoverStability
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.StressRodWindows
-open UnitDiskVoronoi OriginalRodLabels PathExclusion Kernels
-open Kernels.RodWindows
+namespace DiskCovering.N24.Lower.B16.StressRodWindows
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap sqNorm vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B16.OriginalRodLabels DiskCovering.N24.Lower.B16.PathExclusion DiskCovering.N24.Lower.Exact.Kernels
+open DiskCovering.N24.Lower.Exact.Kernels.RodWindows
 
-abbrev Visit := OriginalRodLabels.V × List OriginalRodLabels.V
+abbrev Visit := DiskCovering.N24.Lower.B16.OriginalRodLabels.V × List DiskCovering.N24.Lower.B16.OriginalRodLabels.V
 def neighbors (es : List (V×V)) (v : V) : List V :=
   es.filterMap (fun p => if p.1=v then some p.2 else if p.2=v then some p.1 else none)
 
@@ -41,7 +44,7 @@ def walks (es : List (V×V)) : List Path :=
 def asPort (v : V) : Port := ⟨(v.val-24)%16,by omega⟩
 def wrap (i j : Port) : ℤ := if j < i then unit else 0
 
-def bounded (m : Table) (a : StressPacket.Axis) : Bool :=
+def bounded (m : Table) (a : DiskCovering.N24.Lower.B16.StressPacket.Axis) : Bool :=
   let i:=asPort a.span.left
   let j:=asPort a.span.right
   decide (a.span.left=pin i ∧ a.span.right=pin j ∧ i≠j ∧
@@ -49,14 +52,14 @@ def bounded (m : Table) (a : StressPacket.Axis) : Bool :=
     ((read m i j)+wrap i j:ℤ)≤a.bounds.hi*(unit:ℚ))
 
 def plain : Table := rounds ([] : List (Pair 16)) 0 base
-def refined (ps : List Path) := rounds (ps.map Path.cap) 1 base
+def refined (ps : List Path) := rounds (ps.map PathExclusion.Path.cap) 1 base
 
 /-- Empty and universal-window rows do not need graph searches. Eight original
 forms require one round of short-walk disjunctions between the two closures. -/
-def check (r : StressPacket.Row) : Bool :=
+def check (r : DiskCovering.N24.Lower.B16.StressPacket.Row) : Bool :=
   if r.axes.isEmpty then true else if r.axes.all (bounded plain) then true else
     let ps:=walks (rodList r)
-    ps.all (Path.check (rodList r)) && r.axes.all (bounded (refined ps))
+    ps.all (PathExclusion.Path.check (rodList r)) && r.axes.all (bounded (refined ps))
 
 noncomputable section
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hb : D.B=16)
@@ -93,7 +96,7 @@ private theorem alternative {es : List (V×V)} (t : Port → ℝ) (z : V → Poi
   · left;dsimp [turnCap] at a;push_cast at a;norm_num [unit] at a ⊢;linarith
   · right;dsimp [turnCap] at a;push_cast at a ⊢;norm_num [unit] at a ⊢;linarith
 
-theorem bounds_at (r : StressPacket.Row) (t : Port → ℝ) (z : V → Point)
+theorem bounds_at (r : DiskCovering.N24.Lower.B16.StressPacket.Row) (t : Port → ℝ) (z : V → Point)
     (order : ∀ i j,i<j → t j-t i∈Set.Icc (0:ℝ) 1)
     (pins : ∀ k,z (pin k)=boundaryPoint (t k))
     (rods : ∀ e∈rodList r,length (vsub (z e.1) (z e.2))≤(comparisonQ:ℝ))
@@ -112,7 +115,7 @@ theorem bounds_at (r : StressPacket.Row) (t : Port → ℝ) (z : V → Point)
   obtain ⟨p,hp,rfl⟩ := List.mem_map.mp h
   exact alternative t z order pins rods p (List.all_eq_true.mp hc.1 p hp)
 
-theorem bounds (r : StressPacket.Row) (X : Match D hb (rodList r))
+theorem bounds (r : DiskCovering.N24.Lower.B16.StressPacket.Row) (X : Match D hb (rodList r))
     (hu : D.rho≤comparisonRadius) (hg : (rodList r).all legal=true) (hc : check r=true) :
     ∃ m : Table, Bounds (fun i => (unit:ℝ)*switchTurn D hb i) m ∧
       ∀ a∈r.axes,bounded m a=true :=
@@ -125,9 +128,9 @@ theorem bounds (r : StressPacket.Row) (X : Match D hb (rodList r))
 
 theorem projected_at (t : Port → ℝ) (z : V → Point)
     (pins : ∀ k,z (pin k)=boundaryPoint (t k)) {m : Table}
-    (hm : Bounds (fun i => (unit:ℝ)*t i) m) (a : StressPacket.Axis)
+    (hm : Bounds (fun i => (unit:ℝ)*t i) m) (a : DiskCovering.N24.Lower.B16.StressPacket.Axis)
     (hr : a.check=true) (h : bounded m a=true) :
-    (a.span.lower:ℝ)≤SignedBudget.projection z a.span := by
+    (a.span.lower:ℝ)≤DiskCovering.N24.Lower.Exact.Kernels.SignedBudget.projection z a.span := by
   let i:=asPort a.span.left
   let j:=asPort a.span.right
   obtain ⟨hl,hj,_,low,high⟩ := of_decide_eq_true h
@@ -146,15 +149,15 @@ theorem projected_at (t : Port → ℝ) (z : V → Point)
       constructor <;> linarith
   have circle : boundaryPoint v=boundaryPoint (t j) := by
     by_cases seam : j < i <;> simp [v,d,seam,boundaryPoint_period_one]
-  have H := DirectedSpan.on_boundary a.bounds ht interval
+  have H := DiskCovering.N24.Lower.Exact.Kernels.DirectedSpan.on_boundary a.bounds ht interval
   rw [circle] at H
-  simpa only [SignedBudget.projection,hl,hj,pins,hx,hy,hb'] using H
+  simpa only [DiskCovering.N24.Lower.Exact.Kernels.SignedBudget.projection,hl,hj,pins,hx,hy,hb'] using H
 
 theorem projected {es : List (V×V)} (X : Match D hb es) {m : Table}
-    (hm : Bounds (fun i => (unit:ℝ)*switchTurn D hb i) m) (a : StressPacket.Axis)
+    (hm : Bounds (fun i => (unit:ℝ)*switchTurn D hb i) m) (a : DiskCovering.N24.Lower.B16.StressPacket.Axis)
     (hr : a.check=true) (h : bounded m a=true) :
-    (a.span.lower:ℝ)≤SignedBudget.projection X.place a.span :=
+    (a.span.lower:ℝ)≤DiskCovering.N24.Lower.Exact.Kernels.SignedBudget.projection X.place a.span :=
   projected_at (switchTurn D hb) X.place X.at_pin hm a hr h
 
 end
-end DiskCovering.N24.B16.StressRodWindows
+end DiskCovering.N24.Lower.B16.StressRodWindows

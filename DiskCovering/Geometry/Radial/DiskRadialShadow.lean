@@ -10,9 +10,10 @@ public import DiskCovering.Geometry.Radial.SmallCarrierRadial
 /-! The actual radial shadow of a disk avoiding the origin lies in one
 short direction arc. This is a pointwise Euclidean theorem, followed by a
 finite circle-cover budget; it supplies the geometric content of F and G. -/
-namespace DiskCovering.DiskRadialShadow
+namespace DiskCovering.Geometry.Radial.DiskRadialShadow
+open DiskCovering.Geometry.Basic (blend cross dot length length_sq sqNorm sqNorm_nonneg vsmul vsub)
 open scoped BigOperators
-open UnitDiskVoronoi RelativeBoundaryAngle PolarChordDistance
+open DiskCovering.Geometry.UnitDiskVoronoi Wheel.RelativeBoundaryAngle Wheel.PolarChordDistance
 noncomputable section
 
 theorem ray_dot_positive {p e : Point} {R t : ℝ}
@@ -33,7 +34,7 @@ theorem ray_dot_positive {p e : Point} {R t : ℝ}
 theorem ray_cross_bound {p e : Point} {R t : ℝ}
     (he : sqNorm e=1) (hR : 0 ≤ R)
     (hd : sqDist (vsmul t e) p ≤ R^2) : |cross e p| ≤ R := by
-  have hframe := WheelTriangleGeometry.cross_sq_add_dot_sq e p
+  have hframe := Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq e p
   rw [he,one_mul] at hframe
   have hid : sqDist (vsmul t e) p=(t-dot e p)^2+(cross e p)^2 := by
     have he' : e.1^2+e.2^2=1 := he
@@ -139,7 +140,7 @@ theorem direction_budget {ι : Type*} [Fintype ι]
   classical
   choose φ hφ harc using fun i => exists_arc (p i) (R i) (hR i) (houtside i)
   let w : ι → ℝ := fun i => Real.arcsin (R i/length (p i))/(2*Real.pi)
-  have hbudget := FiniteIntervalCover.circle_length_budget
+  have hbudget := DiskCovering.Geometry.Radial.FiniteIntervalCover.circle_length_budget
     (fun i => φ i-w i) (fun i => φ i+w i)
     (fun i => by
       have hw := halfwidth_range (p i) (R i) (hR i) (houtside i)
@@ -177,7 +178,7 @@ the disk avoids zero. This handles repeated guards without an assumed
 origin-in-polygon or a winding statement. -/
 theorem one_disk_impossible (edges : List (Point × Point)) (p : Point) (R : ℝ)
     (hR : 0≤R) (houtside : R<length p)
-    (hcover : SmallCarrierRadial.RadialCover edges)
+    (hcover : DiskCovering.Geometry.Radial.SmallCarrierRadial.RadialCover edges)
     (hends : ∀ e ∈ edges, sqDist e.1 p≤R^2 ∧ sqDist e.2 p≤R^2) : False := by
   have hb := direction_budget (fun _ : Fin 1 => p) (fun _ => R)
     (fun _ => hR) (fun _ => houtside) (by
@@ -194,4 +195,4 @@ theorem one_disk_impossible (edges : List (Point × Point)) (p : Point) (R : ℝ
   linarith
 
 end
-end DiskCovering.DiskRadialShadow
+end DiskCovering.Geometry.Radial.DiskRadialShadow

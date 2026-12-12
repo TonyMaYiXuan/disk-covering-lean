@@ -4,9 +4,12 @@ public import DiskCovering.N26.Lower.B16.K9.Linked.Expressions
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineLinked
-open B16Nine B16Nine.OriginalWinding B16Nine.WindingLinear Classification Classification.ActualCentral
-open UnitDiskVoronoi CentralRootBlock Candidate
+namespace DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.OriginalWinding DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear DiskCovering.N26.Lower.Classification Classification.ActualCentral
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.N26.Lower.Candidate
 open scoped BigOperators Classical
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Frame D.center D.rho D.boundary)
@@ -31,7 +34,7 @@ theorem map_coord {w : List Nat} {full} (geo : Window A s9 hb w full) (j : V) :
   · let i : Shell := ⟨j.val-18,by omega⟩
     have own := owner_label A s9 hb geo i
     simp only [moved,h,ite_false,atArc,coord,coords]
-    exact congrArg D.boundary.arcShare own
+    exact congrArg (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare D.boundary) own
 
 theorem half_sum (w : List Nat) (n : Nat) (hn : n≤18) :
     value (halfSum n) (placement A s9 hb w)=prefixHalf A s9 n := by
@@ -71,7 +74,7 @@ private theorem one_turn {w : List Nat} {full} (geo : Window A s9 hb w full) :
   have last : mark w 9=16 := by rw [mark,←geo.1,List.take_length,geo.2.1]
   have addone (p : Point) (a : ℝ) : localPhase p (a+1)=localPhase p a+1 := by
     unfold localPhase
-    rw [mul_add,mul_one,RelativeBoundaryAngle.angleLift_add_two_pi]
+    rw [mul_add,mul_one,DiskCovering.Geometry.Wheel.RelativeBoundaryAngle.angleLift_add_two_pi]
     field_simp [Real.pi_ne_zero]
   have phase : shellPhase A s9 hb w 9=shellPhase A s9 hb w 0+1 := by
     have initial : mark w 0=0 := by simp [mark]
@@ -125,17 +128,17 @@ theorem valid {w : List Nat} {full} (geo : Window A s9 hb w full)
     let s := arc A s9 hb (at16 a)
     let z := witnessPhase A s9 hb w i.val-alpha A s9 hb a
     have own := owner_label A s9 hb geo i
-    have shareEq : s=share A s9 i := congrArg D.boundary.arcShare own
+    have shareEq : s=share A s9 i := congrArg (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare D.boundary) own
     have price := real_line A s9 cap i .D k
-    change SupportCapacity.D workingUpper (share A s9 i)+((SupportTangents.linesD k).price:ℝ)*_≤
-      ((SupportTangents.linesD k).intercept:ℝ) at price
+    change Energy.SupportCapacity.D workingUpper (share A s9 i)+((Classification.SupportTangents.linesD k).price:ℝ)*_≤
+      ((Classification.SupportTangents.linesD k).intercept:ℝ) at price
     rw [←shareEq] at price
     have mid := midpoint_row A s9 hb cap geo i
     have step : alpha A s9 hb (a+1)=alpha A s9 hb a+s := by simp [s,alpha,Finset.sum_range_succ,add_assoc]
     change |witnessPhase A s9 hb w i.val-(alpha A s9 hb a+alpha A s9 hb (a+1))/2|≤
-      ((SupportTangents.arcCap:ℝ)-s)/2+SupportCapacity.D workingUpper s/2 at mid
+      ((Classification.SupportTangents.arcCap:ℝ)-s)/2+Energy.SupportCapacity.D workingUpper s/2 at mid
     rw [step] at mid
-    have bh : |z-s/2|≤((SupportTangents.arcCap:ℝ)-s)/2+SupportCapacity.D workingUpper s/2 := by
+    have bh : |z-s/2|≤((Classification.SupportTangents.arcCap:ℝ)-s)/2+Energy.SupportCapacity.D workingUpper s/2 := by
       have recenter : z-s/2=
           witnessPhase A s9 hb w i.val-(alpha A s9 hb a+(alpha A s9 hb a+s))/2 := by
         dsimp [z]
@@ -145,7 +148,7 @@ theorem valid {w : List Nat} {full} (geo : Window A s9 hb w full)
     rw [Constraint.form,add_real,mul_real,mul_real,unit_real,atArc,
       disp A s9 hb w _ _ (by have := i.isLt;omega),witness_prefix A s9 hb cap geo i]
     change (sg neg:ℝ)*(witnessPhase A s9 hb w i.val-origin A s9 hb-(alpha A s9 hb a-origin A s9 hb))+
-      (((1-sg neg+(SupportTangents.linesD k).price)/2:ℚ):ℝ)*s≤_
+      (((1-sg neg+(Classification.SupportTangents.linesD k).price)/2:ℚ):ℝ)*s≤_
     simp only [Constraint.cost]
     push_cast
     dsimp only [z] at h
@@ -169,4 +172,4 @@ theorem target (w : List Nat) (hm : D.m=26) :
   simpa only [sameIndex] using signed_winding A s9 cap hm hb
 
 end
-end DiskCovering.N26.Residual.B16NineLinked
+end DiskCovering.N26.Lower.B16.K9.Linked.Residual.B16NineLinked

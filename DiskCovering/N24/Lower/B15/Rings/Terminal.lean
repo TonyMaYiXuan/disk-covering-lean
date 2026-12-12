@@ -6,8 +6,9 @@ public import DiskCovering.N24.Lower.B14.CentralWire
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open Candidate SharpMap B14.CentralWire
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.Candidate Candidate.CenterBalance DiskCovering.N24.Lower.B15.SharpMap B14.CentralWire
 
 abbrev RingFace := Fin 24 × Fin 24 × Fin 24
 def faceCode (a b c : Fin 24) := B14.AnnularPacket.code a.val b.val c.val
@@ -37,15 +38,15 @@ structure Graph where
   fills : List ℕ
   deriving Inhabited
 
-def readGraph : CompactData.Reader Graph := fun c=>do
-  let (w,c) ← CompactData.readMany CompactData.readNat 8 c
-  let (g,c) ← CompactData.readMany CompactData.readNat 31 c
-  let (k,c) ← CompactData.readNat c
-  let (i,c) ← CompactData.readNat c
-  let (sg,c) ← CompactData.readNat c
-  let (o,c) ← SharpPacket.readFin 15 c
-  let (s,c) ← SharpPacket.readFin 8 c
-  let (fills,c) ← CompactData.readList CompactData.readNat c
+def readGraph : Exact.Certificate.CompactStream.Reader Graph := fun c=>do
+  let (w,c) ← Exact.Certificate.CompactStream.readMany Exact.Certificate.CompactStream.readNat 8 c
+  let (g,c) ← Exact.Certificate.CompactStream.readMany Exact.Certificate.CompactStream.readNat 31 c
+  let (k,c) ← Exact.Certificate.CompactStream.readNat c
+  let (i,c) ← Exact.Certificate.CompactStream.readNat c
+  let (sg,c) ← Exact.Certificate.CompactStream.readNat c
+  let (o,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 15 c
+  let (s,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 8 c
+  let (fills,c) ← Exact.Certificate.CompactStream.readList Exact.Certificate.CompactStream.readNat c
   if sg≤1 then return (⟨w,g,k,i,⟨sg==1,o,s⟩,fills⟩,c) else none
 
 /-- A common labeling of the original 31-face annulus, with one physical
@@ -61,7 +62,7 @@ structure Placed {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     ∃ f : D.Face,site a∈f.val ∧ site b∈f.val ∧ site c∈f.val
 
 def sharpOK (g : Graph) (i : Fin 10) :=
-  (SharpOriginal.faces i).all fun fs =>
+  (DiskCovering.N24.Lower.B15.SharpOriginal.faces i).all fun fs =>
     match fs with
     | [a,b,c] => g.faces.contains (faceCode (g.frame.site a) (g.frame.site b) (g.frame.site c))
     | _ => false
@@ -84,13 +85,13 @@ theorem Placed.move_owner {fs : List ℕ} (P : Placed D hb fs) (m : Move) :
   have b:=m.ownerCut.isLt
   have c:=j.isLt
   cases r : P.reversed <;> cases s : m.negative <;>
-    simp only [cut,SharpMap.port,label15,Move.owner,r,s,Bool.false_eq_true,ite_false,ite_true,
+    simp only [cut,DiskCovering.N24.Lower.B15.SharpMap.port,label15,Move.owner,r,s,Bool.false_eq_true,ite_false,ite_true,
       Bool.false_xor,Bool.true_xor,Bool.not_true,Bool.not_false] <;> omega
 
 theorem Placed.sharp (g : Graph) (i : Fin 10) (P : Placed D hb g.faces)
     (ok : sharpOK g i=true) : radius≤D.rho := by
   obtain ⟨cut,rev,owner⟩:=P.move_owner g.frame
-  apply SharpOriginal.radius_le_of_table D hb i
+  apply DiskCovering.N24.Lower.B15.SharpOriginal.radius_le_of_table D hb i
   refine ⟨fun j=>P.site (g.frame.site j),cut,rev,owner,?_⟩
   intro fs mem
   have z := List.all_eq_true.mp ok fs mem
@@ -105,4 +106,4 @@ theorem Placed.sharp (g : Graph) (i : Fin 10) (P : Placed D hb g.faces)
     rcases hj with rfl|rfl|rfl <;> assumption
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

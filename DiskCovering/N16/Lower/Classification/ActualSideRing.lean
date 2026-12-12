@@ -8,13 +8,14 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 /-! A real side whose mod-two boundary is one simple ring has that same
 ring as its positively oriented boundary, forward or backward. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.FiniteDirectedCycles
+open Root
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open Function
 open scoped BigOperators
 
@@ -113,4 +114,4 @@ theorem actualSide_mod_ring_is_directed_ring {m n : ℕ} {centers : Fin m → Po
       simpa only [hi] using hr i
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -5,24 +5,29 @@ meta import DiskCovering.N26.Lower.Minimality.Fourteen
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.EightSupport
-open Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
-open VoronoiFaceOrientation FiniteBoundaryIntegral FiniteDirectedCycles
+namespace DiskCovering.N26.Lower.Minimality.EightSupport
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Rod (orient orient_cyclic)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
 private theorem support_check : ∀ k v : Fin 9,
-    Classification.supported 15 8 k.val v.val=true → k.val=8 ∧ v.val=0 := by native_decide
+    DiskCovering.N26.Lower.Classification.supported 15 8 k.val v.val=true → k.val=8 ∧ v.val=0 := by native_decide
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R≤workingUpper) (hm : D.m=26)
   (hb : D.B=15) (A : Frame D.center D.rho D.boundary)
-  (X : (Classification.atCap D hR).ActualAngularCycle)
+  (X : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (DiskCovering.N26.Lower.Classification.atCap D hR)))
 
 include hm hb
 
 theorem circle_in_block (j : Fin X.cycle.length) : X.cycle.vertex j∈originalBlock A.root :=
-  BlockCycle.actual_subset_mid D hR hm (Or.inr (Or.inl hb)) A X j
+  DiskCovering.N26.Lower.Minimality.BlockCycle.actual_subset_mid D hR hm (Or.inr (Or.inl hb)) A X j
 
 omit hb in
 /-- Both faces are the original faces on the two sides. The III inside
@@ -37,31 +42,31 @@ theorem edge_identified_mid (branches : D.B=14 ∨ D.B=15 ∨ D.B=16 ∨ D.B=17)
   let b := X.cycle.vertex (finRotate X.cycle.length i)
   let z := T.innerThird
   let o := D.boundary.owner T.owner
-  have aQ : a∈originalBlock A.root := BlockCycle.actual_subset_mid D hR hm branches A X i
-  have bQ : b∈originalBlock A.root := BlockCycle.actual_subset_mid D hR hm branches A X _
+  have aQ : a∈originalBlock A.root := DiskCovering.N26.Lower.Minimality.BlockCycle.actual_subset_mid D hR hm branches A X i
+  have bQ : b∈originalBlock A.root := DiskCovering.N26.Lower.Minimality.BlockCycle.actual_subset_mid D hR hm branches A X _
   have ain : a∈T.inside.val := by rw [T.inside_eq]; simp [a]
   have bin : b∈T.inside.val := by rw [T.inside_eq]; simp [b]
   have zin : z∈T.inside.val := by rw [T.inside_eq]; simp [z]
-  have zI := mem_interiorSites.mpr (((Classification.atCap D hR).mem_IIIfaces T.inside).mp T.insideIII z zin)
-  have pair := FullRim.triple_ne T.inside T.inside_eq
+  have zI := mem_interiorSites.mpr (((DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces (DiskCovering.N26.Lower.Classification.atCap D hR)) T.inside).mp T.insideIII z zin)
+  have pair := DiskCovering.N26.Lower.Minimality.FullRim.triple_ne T.inside T.inside_eq
   have near {v : Fin D.m} (hz : v≠z) (hv : v∈T.inside.val) : VoronoiAdjacent D.center v z :=
     ⟨hz,T.inside.witness,T.inside.witness_mem D.normalizedCover.no_three_collinear v hv,
       T.inside.witness_mem D.normalizedCover.no_three_collinear z zin⟩
-  have zQ := AttachmentGraph.two_entries A.root ⟨z,zI⟩ ⟨a,originalBlock_subset A.root aQ⟩
+  have zQ := DiskCovering.N26.Lower.Minimality.AttachmentGraph.two_entries A.root ⟨z,zI⟩ ⟨a,originalBlock_subset A.root aQ⟩
     ⟨b,originalBlock_subset A.root bQ⟩ aQ bQ (fun e => T.edge_ne (congrArg Subtype.val e))
     (near pair.2.1 ain) (near pair.2.2 bin)
   have so : o∈unitBoundaryCells D.center := D.boundary.owner_boundary T.owner
   have oQ : o∉originalBlock A.root := fun mem => mem_interiorSites.mp (originalBlock_subset A.root mem) so
   have ing : (a,b)∈directedEdges (positiveTriangle T.inside) :=
-    BoundaryFaceOrientation.directed_edge_of_third_left D.normalizedCover T.inside pair.1 pair.2.1 pair.2.2
+    DiskCovering.Geometry.Radial.BoundaryFaceOrientation.directed_edge_of_third_left D.normalizedCover T.inside pair.1 pair.2.1 pair.2.2
       ain bin zin T.inner_side_positive
   have outside : T.outside.val={a,b,o} := T.outside_eq
   have aout : a∈T.outside.val := by rw [outside]; simp
   have bout : b∈T.outside.val := by rw [outside]; simp
   have oout : o∈T.outside.val := by rw [outside]; simp
-  have trio := FullRim.triple_ne T.outside T.outside_eq
+  have trio := DiskCovering.N26.Lower.Minimality.FullRim.triple_ne T.outside T.outside_eq
   have back : (b,a)∈directedEdges (positiveTriangle T.outside) := by
-    apply BoundaryFaceOrientation.directed_edge_of_third_left D.normalizedCover T.outside trio.1.symm
+    apply DiskCovering.Geometry.Radial.BoundaryFaceOrientation.directed_edge_of_third_left D.normalizedCover T.outside trio.1.symm
       trio.2.2 trio.2.1 bout aout oout
     change 0<orient (D.center b) (D.center a) (D.center o)
     rw [orient_swap,←orient_cyclic (D.center a) (D.center b) (D.center o)]
@@ -114,23 +119,23 @@ theorem support_injective (h8 : A.rim.size=8) : Function.Injective A.supportOwne
     intro i j eq
     exact X.cycle.vertex_injective ((corr i).1.symm.trans ((congrArg A.rim.vertex eq).trans (corr j).1))
   have upper := Fintype.card_le_of_injective id inj
-  have lo := ((Classification.shell_cases X hm).2.1 hb).1
+  have lo := ((DiskCovering.N26.Lower.Classification.shell_cases X hm).2.1 hb).1
   simp only [Fintype.card_fin] at upper
   have nx : X.cycle.length=8 := by omega
   have on := (Fintype.bijective_iff_injective_and_card id).mpr
     ⟨inj,by simp only [Fintype.card_fin,nx,h8]⟩
-  have K := Classification.repeat_budget (C:=X)
+  have K := DiskCovering.N26.Lower.Classification.repeat_budget (C:=X)
   have V := Finset.card_le_card (Finset.filter_subset (fun o => ¬soleSupport X o) (usedOwners X))
-  change (Classification.repeatedOwners (C:=X)).card≤(usedOwners X).card at V
-  have all := Classification.actual_supported (D:=Classification.atCap D hR) (C:=X)
-  change Classification.supported D.B X.cycle.length (usedOwners X).card
-    (Classification.repeatedOwners (C:=X)).card=true at all
+  change (DiskCovering.N26.Lower.Classification.repeatedOwners (C:=X)).card≤(usedOwners X).card at V
+  have all := DiskCovering.N26.Lower.Classification.actual_supported (D:=DiskCovering.N26.Lower.Classification.atCap D hR) (C:=X)
+  change DiskCovering.N26.Lower.Classification.supported D.B X.cycle.length (usedOwners X).card
+    (DiskCovering.N26.Lower.Classification.repeatedOwners (C:=X)).card=true at all
   rw [hb,nx] at all
-  have check := support_check ⟨(usedOwners X).card,by omega⟩ ⟨(Classification.repeatedOwners (C:=X)).card,by omega⟩ all
-  have none : Classification.repeatedOwners (C:=X)=∅ := Finset.card_eq_zero.mp check.2
+  have check := support_check ⟨(usedOwners X).card,by omega⟩ ⟨(DiskCovering.N26.Lower.Classification.repeatedOwners (C:=X)).card,by omega⟩ all
+  have none : DiskCovering.N26.Lower.Classification.repeatedOwners (C:=X)=∅ := Finset.card_eq_zero.mp check.2
   have sole (i : Fin X.cycle.length) : soleSupport X (X.support i).owner := by
     by_contra h
-    have mem : (X.support i).owner∈Classification.repeatedOwners (C:=X) := Finset.mem_filter.mpr
+    have mem : (X.support i).owner∈DiskCovering.N26.Lower.Classification.repeatedOwners (C:=X) := Finset.mem_filter.mpr
       ⟨Finset.mem_image_of_mem _ (Finset.mem_univ i),h⟩
     simp only [none,Finset.notMem_empty] at mem
   intro i j eq
@@ -141,8 +146,8 @@ theorem support_injective (h8 : A.rim.size=8) : Function.Injective A.supportOwne
 
 include hR in
 theorem eight_distinct (h8 : A.rim.size=8) : (Finset.univ.image A.supportOwner).card=8 := by
-  obtain ⟨X⟩ := Classification.original_cycle D hR
+  obtain ⟨X⟩ := DiskCovering.N26.Lower.Classification.original_cycle D hR
   rw [Finset.card_image_of_injective _ (support_injective D hR hm hb A X h8),Finset.card_univ,Fintype.card_fin,h8]
 
 end
-end DiskCovering.N26.Minimality.EightSupport
+end DiskCovering.N26.Lower.Minimality.EightSupport

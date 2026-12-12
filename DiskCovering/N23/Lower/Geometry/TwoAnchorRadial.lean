@@ -9,9 +9,10 @@ disk about the same point.  The mean-square identity keeps that common
 point and its midpoint projection.  The threshold theorem uses only a
 fixed cosine upper bound and a quadratic inequality, with no inverse
 radius, square-root branch, extremizer, or numerical search. -/
-namespace DiskCovering.N23.Geometry.TwoAnchorRadial
+namespace DiskCovering.N23.Lower.Geometry.TwoAnchorRadial
+open DiskCovering.Geometry.Basic (dot dot_comm dot_le_length_mul length length_nonneg length_sq sqDist_eq vadd vsmul vsub)
 
-open UnitDiskVoronoi RelativeBoundaryAngle CircleArcConvexity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Circle.CircleArcConvexity
 noncomputable section
 
 theorem unit_anchor_quadratic {p : Point} {lo hi r : ℝ}
@@ -43,7 +44,7 @@ theorem unit_anchor_quadratic {p : Point} {lo hi r : ℝ}
 
 private theorem boundary_unitPoint (t : ℝ) :
     unitPoint (2*Real.pi*t)=boundaryPoint t := by
-  simp only [unitPoint,PolarChordDistance.polarPoint,boundaryPoint,one_mul]
+  simp only [unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,boundaryPoint,one_mul]
 
 /-- The original lift parameters are in turns; their difference is the
 complete original interval span.  No smaller subarc is substituted. -/
@@ -108,4 +109,4 @@ theorem two_anchor_radius_gt {p : Point} {lo hi r b C : ℝ}
   radius_gt_of_quadratic (two_anchor_quadratic hspan hlo hhi) hb hbC hcos hgate
 
 end
-end DiskCovering.N23.Geometry.TwoAnchorRadial
+end DiskCovering.N23.Lower.Geometry.TwoAnchorRadial

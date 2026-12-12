@@ -11,12 +11,14 @@ public import DiskCovering.N16.Lower.Classification.ActualChordCycles
 inner sites has no filled face meeting a boundary owner: coefficients agree
 along its real link and vanish on an actual boundary edge. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteCycleFilling
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -203,4 +205,4 @@ theorem twoCore_inner_edge_has_III (ρ : ℝ) (s : TwoCoreInput ρ)
   norm_num at hsum
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

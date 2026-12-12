@@ -11,10 +11,10 @@ below use its literal edge and face subtypes: the only boundary edges
 are the consecutive original owners, each occurring once.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteLinkEuler
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler
 
 noncomputable section
 set_option maxHeartbeats 0
@@ -26,7 +26,7 @@ theorem boundary_next_two_ne (i : Fin P.boundary.count) :
   intro h
   have hv : (i.val+2)%P.boundary.count=i.val := by
     have hh := congrArg Fin.val h
-    simpa only [next,FiniteDirectedCycles.finRotate_val,Nat.mod_add_mod,
+    simpa only [next,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Nat.mod_add_mod,
       Nat.add_assoc,show (1 : Nat)+1=2 by omega] using hh
   have hB := P.boundary_count_ge_eleven
   have hi := i.isLt
@@ -99,7 +99,7 @@ theorem actual_face_edge_count (f : Face P) :
   have hbc := hv.2.1.ne
   have hca := hv.2.2.ne
   have hthree : (triangle P f).edges.card=3 := by
-    simp [Triangle.edges,hab,hbc,hca,Ne.symm hab,Ne.symm hca]
+    simp [Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,hab,hbc,hca,Ne.symm hab,Ne.symm hca]
   change T.card=3
   omega
 
@@ -114,7 +114,7 @@ theorem actual_edge_face_count (e : Edge P) :
 theorem actual_face_count_general :
     Fintype.card (Face P)+P.boundary.count+2=2*P.diagram.m ∧
       Fintype.card (Face P)=2*P.diagram.m-P.boundary.count-2 := by
-  have hinc := InnerChainEuler.triangular_incidence_count
+  have hinc := DiskCovering.N18.Lower.Classification.InnerChainEuler.triangular_incidence_count
     (fun f : Face P => fun e : Edge P => incident P f e.val)
     (actualBoundaryEdges P) (actual_face_edge_count P) (actual_edge_face_count P)
   rw [actualBoundaryEdges_card P] at hinc
@@ -133,4 +133,4 @@ theorem actual_total_face_count (L : RawInnerLabeling P) :
 
 end RawInnerLabeling
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

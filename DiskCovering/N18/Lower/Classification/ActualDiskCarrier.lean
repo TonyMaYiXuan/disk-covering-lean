@@ -17,10 +17,14 @@ excluded by the opposite-side theorem.  A real boundary switch excludes
 the remaining boundary edge for every point in the central margin.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Root (thresholdU)
+open Geometry.Basic (blend cross dot length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm sqNorm_nonneg sqNorm_pos unitDisk_iff vsmul vsub weighted_sqDist_identity)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
+open Geometry.Rod (orient)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -300,7 +304,7 @@ theorem omitted_minimum_boundary (x q : Point) (hxq : q ≠ x)
     have hboundary : boundaryEdge P s(i,j) := by
       by_contra hnot
       obtain ⟨g, hgf, hgi, hgj⟩ : ∃ g : Face P, g ≠ f ∧ i ∈ g.val ∧ j ∈ g.val := by
-        rcases UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
+        rcases Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
           P.diagram.normalizedCover f him hjm hji.symm with hunit | hother
         · exact (hnot ((boundary_pair_iff P i j hji.symm).2 hunit)).elim
         · exact hother
@@ -310,8 +314,8 @@ theorem omitted_minimum_boundary (x q : Point) (hxq : q ≠ x)
         exact hsupport k (fun hki => hk (hki ▸ hgi)) (fun hkj => hk (hkj ▸ hgj))
       obtain ⟨k, hk, hki, hkj⟩ := face_exists_third_label f i j
       obtain ⟨l, hl, hli, hlj⟩ := face_exists_third_label g i j
-      have hfset := UnitDiskVoronoi.VoronoiFace.eq_three_members f hji.symm hki.symm hkj.symm him hjm hk
-      have hgset := UnitDiskVoronoi.VoronoiFace.eq_three_members g hji.symm hli.symm hlj.symm hgi hgj hl
+      have hfset := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f hji.symm hki.symm hkj.symm him hjm hk
+      have hgset := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members g hji.symm hli.symm hlj.symm hgi hgj hl
       have hkl : k ≠ l := by
         intro hkl
         apply hgf
@@ -432,10 +436,10 @@ theorem originFace_exists : Nonempty P.OriginFace := by
             barycenter_x := ?_
             barycenter_y := ?_ }⟩
   · intro i hi
-    simp [StrictInput.innerSites, hf i hi]
+    simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites, hf i hi]
   · simpa using (hsum (fun _ => 1)).trans (by simpa using b.mass)
   · exact (hsum (fun i => (P.diagram.center i).1)).trans b.first
   · exact (hsum (fun i => (P.diagram.center i).2)).trans b.second
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

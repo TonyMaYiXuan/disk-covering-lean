@@ -11,9 +11,10 @@ meta import DiskCovering.N17.Lower.Classification.DirectChecks
 and all their checked rotations/reflections. The unknown geometry itself
 is arbitrary and is never restricted to a symmetric configuration. -/
 
-namespace DiskCovering.N17.Classification.ActualScalar
+namespace DiskCovering.N17.Lower.Classification.ActualScalar
+open DiskCovering.Geometry.Basic (length)
 
-open DirectCertificate
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 def isScalarRow (r : Row) : Bool :=
   match r.route with
@@ -49,4 +50,4 @@ theorem actual_scalar_row_excludes {ρ : ℝ} (row : Row)
   have hall : actual.rows.all (rowCheck actual) = true := (Bool.and_eq_true_iff.mp h).2
   exact checked_scalar_row_excludes row G (List.all_eq_true.mp hall row hrow) hs
 
-end DiskCovering.N17.Classification.ActualScalar
+end DiskCovering.N17.Lower.Classification.ActualScalar

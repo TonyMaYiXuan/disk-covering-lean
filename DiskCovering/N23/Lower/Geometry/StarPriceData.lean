@@ -5,7 +5,7 @@ meta import DiskCovering.N23.Lower.Geometry.StarPriceCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N23.StarPrice
+namespace DiskCovering.N23.Lower.Geometry.StarPrice
 
 def etaPlusCert : Cert where
   eta := (12 / 25)
@@ -51,4 +51,4 @@ def halfMinusCert : Cert where
 
 theorem halfMinus_checked : halfMinusCert.check=true := by native_decide
 
-end DiskCovering.N23.StarPrice
+end DiskCovering.N23.Lower.Geometry.StarPrice

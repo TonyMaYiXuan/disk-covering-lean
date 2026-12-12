@@ -1,0 +1,9 @@
+module
+
+public import DiskCovering.N29.Lower.Classification.SharpShellRefined
+
+@[expose] public section
+
+namespace DiskCovering.N29.Lower.B15.Classification.FifteenDouble
+def coupons : Vector Nat 64 := #v[3281,3258,3235,3211,3187,3163,3139,3114,3090,3065,3040,3014,2989,2963,2937,2911,2885,2858,2831,2804,2777,2750,2722,2694,2666,2638,2610,2581,2552,2523,2494,2464,2435,2405,2375,2345,2314,2283,2253,2222,2190,2159,2127,2095,2063,2031,1999,1966,1933,1900,1867,1834,1800,1766,1732,1698,1664,1629,1594,1559,1524,1489,1453,1418]
+end DiskCovering.N29.Lower.B15.Classification.FifteenDouble

@@ -11,9 +11,9 @@ triangles.  The proof uses actual triangle incidence counts and the public
 two-odd-vertices theorem, allowing disconnected extra cycle components.
 -/
 
-namespace DiskCovering.N27.Classification
+namespace DiskCovering.N27.Lower.Classification
 
-open UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -49,7 +49,7 @@ theorem link_degree_card (v a : Fin C.siteCount) (hva : v ≠ a) :
       intro f g hfg
       apply Subtype.ext
       apply Subtype.ext
-      simpa only [Face.linkTriangle_vertices] using hfg)
+      simpa only [ActualFaceGeometry.Face.linkTriangle_vertices] using hfg)
   let S : Finset ↥F.faces := Finset.univ.filter
     (fun f => v ∈ f.val.linkTriangle.vertices ∧ a ∈ f.val.linkTriangle.vertices)
   have himage : S.image Subtype.val = F.faces.filter (fun f => v ∈ f.val ∧ a ∈ f.val) := by
@@ -59,13 +59,13 @@ theorem link_degree_card (v a : Fin C.siteCount) (hva : v ≠ a) :
       obtain ⟨g,hg,rfl⟩ := Finset.mem_image.mp hf
       have h := (Finset.mem_filter.mp hg).2
       exact Finset.mem_filter.mpr ⟨g.property,
-        by simpa only [Face.linkTriangle_vertices] using h⟩
+        by simpa only [ActualFaceGeometry.Face.linkTriangle_vertices] using h⟩
     · intro hf
       have h := Finset.mem_filter.mp hf
       let g : ↥F.faces := ⟨f,h.1⟩
       refine Finset.mem_image.mpr ⟨g,?_,rfl⟩
       apply Finset.mem_filter.mpr
-      exact ⟨Finset.mem_univ _,by simpa only [Face.linkTriangle_vertices] using h.2⟩
+      exact ⟨Finset.mem_univ _,by simpa only [ActualFaceGeometry.Face.linkTriangle_vertices] using h.2⟩
   have hcard := Finset.card_image_of_injective S (@Subtype.val_injective _ _)
   rw [himage] at hcard
   exact hd.trans hcard.symm
@@ -102,7 +102,7 @@ theorem link_degree_parity (v a : Fin C.siteCount)
   have hset : F.faces.filter (fun f => v ∈ f.val ∧ a ∈ f.val) =
       F.faces.filter (fun f => (C.actualPairEdge v a hva).val ∈ f.linkTriangle.edges) := by
     ext f
-    simp only [Finset.mem_filter,ActualCompetitor.actualPairEdge,Face.linkTriangle_edge]
+    simp only [Finset.mem_filter,DiskCovering.N27.Lower.Classification.ActualCompetitor.actualPairEdge,ActualFaceGeometry.Face.linkTriangle_edge]
     exact ⟨fun ⟨hf,hv,ha⟩ => ⟨hf,hva.1,hv,ha⟩,
       fun ⟨hf,_,hv,ha⟩ => ⟨hf,hv,ha⟩⟩
   rw [hset]
@@ -121,8 +121,8 @@ theorem link_reachable_of_local_boundary (v a b : Fin C.siteCount)
   let eb := C.actualPairEdge v b hvb
   have heab : ea ≠ eb := fun he => hab (C.actualPairEdge_right_injective hva hvb he)
   have hca : F.chain ea = 1 := by
-    have h := hlocal ea (by simp [ea,ActualCompetitor.actualPairEdge])
-    simpa [ActualCompetitor.edgeIndicator,ea,eb,heab,Ne.symm heab] using h
+    have h := hlocal ea (by simp [ea,DiskCovering.N27.Lower.Classification.ActualCompetitor.actualPairEdge])
+    simpa [DiskCovering.N27.Lower.Classification.ActualCompetitor.edgeIndicator,ea,eb,heab,Ne.symm heab] using h
   have hda : (F.link v).degree a = 1 := by
     have hp := F.link_degree_parity v a hva
     rw [hca] at hp
@@ -135,7 +135,7 @@ theorem link_reachable_of_local_boundary (v a b : Fin C.siteCount)
     · have htwo : ((2 : ℕ) : ZMod 2) = 0 := by decide
       rw [h,htwo] at hp
       exact zero_ne_one hp
-  apply FiniteLinkGraph.reachable_of_only_two_odd (F.link v) a b
+  apply DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd (F.link v) a b
   · rw [hda]
     exact ⟨0,by norm_num⟩
   · intro x hx
@@ -162,13 +162,13 @@ theorem link_reachable_of_local_boundary (v a b : Fin C.siteCount)
     by_cases hxb : ex = eb
     · exact Or.inr (C.actualPairEdge_right_injective hvxAdj hvb hxb)
     have hzero : F.chain ex = 0 := by
-      have h := hlocal ex (by simp [ex,ActualCompetitor.actualPairEdge])
+      have h := hlocal ex (by simp [ex,DiskCovering.N27.Lower.Classification.ActualCompetitor.actualPairEdge])
       change F.chain ex = C.edgeIndicator ea ex + C.edgeIndicator eb ex at h
-      simpa only [ActualCompetitor.edgeIndicator,Ne.symm hxa,Ne.symm hxb,
+      simpa only [DiskCovering.N27.Lower.Classification.ActualCompetitor.edgeIndicator,Ne.symm hxa,Ne.symm hxb,
         ite_false,add_zero] using h
     exact False.elim (one_ne_zero (hpx.trans hzero))
 
 
 end NonownerFilling
 end
-end DiskCovering.N27.Classification
+end DiskCovering.N27.Lower.Classification

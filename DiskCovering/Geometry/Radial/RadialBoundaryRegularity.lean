@@ -13,10 +13,14 @@ positive-area condition, or combinatorial diagram is an input.  The strict
 radius witness may be smaller than the fixed normalization radius.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryDistanceDifference boundaryPoint boundaryPoint_chord_sq boundaryPoint_short_arc_cap boundaryPoint_sqNorm boundary_contact_pair_at_most_two exists_strict_side_of_boundary_tie)
+open DiskCovering.Geometry.Basic (sqNorm sqNorm_nonneg unitDisk_iff vadd vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
+open DiskCovering.Geometry.Circle (CircularCap)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
 open scoped Topology
 
 noncomputable section
@@ -310,4 +314,4 @@ theorem boundary_pair_contact_unique
   exact hup.symm.trans ((congrArg boundaryPoint heq).trans hvq)
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity

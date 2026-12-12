@@ -10,7 +10,9 @@ public import DiskCovering.Geometry.Rod.RodAngleCertificate
 is reconstructed from the original fan and central-face fields before rods
 or weights are consumed.  This module does not assert a topology census. -/
 
-namespace DiskCovering.N23.Residual
+namespace DiskCovering.N23.Lower.Residual
+open Root (gapCap)
+open Geometry.Basic (length)
 
 abbrev Face := ℕ × ℕ × ℕ
 
@@ -113,14 +115,14 @@ def capNumerator (steps : ℕ) : ℕ :=
   if steps = 6 then 2698798198 else
   if steps = 8 then 4938788813 else 0
 
-def WindowData.toWindow (w : WindowData) : RodAngleCertificate.Window where
+def WindowData.toWindow (w : WindowData) : Geometry.Rod.RodAngleCertificate.Window where
   start := (w.source : ℤ)
   span := w.span
   steps := w.steps
   path := w.path
   cap := (w.capNumerator : ℚ) / angleDenominator
 
-def WindowData.toEdge (w : WindowData) : Exact.IntegerDifferenceClosure.Edge where
+def WindowData.toEdge (w : WindowData) : Exact.Root.IntegerDifferenceClosure.Edge where
   source := w.source
   target := w.target
   weight := (w.capNumerator : ℤ) - (w.wrap : ℤ) * angleDenominator
@@ -131,7 +133,7 @@ def WindowData.check (s : Source) (w : WindowData) : Bool :=
     w.source + w.span = w.target + w.wrap * s.boundary ∧
     (w.steps = 2 ∨ w.steps = 4 ∨ w.steps = 6 ∨ w.steps = 8) ∧
     w.capNumerator = Residual.capNumerator w.steps) &&
-  RodAngleCertificate.pathCheck s.rods w.steps w.source w.target w.path &&
+  Geometry.Rod.RodAngleCertificate.pathCheck s.rods w.steps w.source w.target w.path &&
   decide ((w.span : ℚ) * gapCap < 1 - (w.capNumerator : ℚ) / angleDenominator)
 
 structure Record where
@@ -144,7 +146,7 @@ structure Record where
 
 namespace Decode
 
-open CompactData
+open Exact.Certificate.CompactData
 
 def face : Reader Face := fun c => do
   let (a, c) ← readNat c
@@ -195,8 +197,8 @@ def record : Reader Record := fun c => do
     return (⟨s, false, ⟨1, [], [], 0⟩, ws⟩, c)
   else none
 
-def rows (p : CompactData.Payload) : Option (List Record) :=
-  CompactData.parse p (CompactData.readList record)
+def rows (p : Exact.Certificate.CompactData.Payload) : Option (List Record) :=
+  Exact.Certificate.CompactData.parse p (Exact.Certificate.CompactData.readList record)
 
 end Decode
-end DiskCovering.N23.Residual
+end DiskCovering.N23.Lower.Residual

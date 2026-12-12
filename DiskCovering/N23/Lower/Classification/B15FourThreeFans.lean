@@ -17,9 +17,11 @@ two-radial-cluster budget. A run of three consecutive three-fans is
 excluded by the close-witness budget. The possible 2+1+1 arrangement of
 four three-fans is deliberately not identified with either subdomain.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (b15_no_close_radial_clusters no_two_radial_clusters)
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -129,12 +131,12 @@ theorem next_previous (i : Fin D.centralBoundary.size) :
 
 include F in
 theorem next_ne (i : Fin D.centralBoundary.size) : finRotate D.centralBoundary.size i≠i :=
-  FiniteCyclicList.rotate_ne (by rw [F.rim_size];decide) i
+  DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by rw [F.rim_size];decide) i
 
 include F in
 theorem next_next_ne (i : Fin D.centralBoundary.size) :
     finRotate D.centralBoundary.size (finRotate D.centralBoundary.size i)≠i :=
-  FiniteCyclicList.rotate_twice_ne (by rw [F.rim_size];decide) i
+  DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne (by rw [F.rim_size];decide) i
 
 include F in
 private theorem next_three_ne (i : Fin D.centralBoundary.size) :
@@ -362,7 +364,7 @@ theorem two_pairs_false (a b : Fin D.centralBoundary.size)
   have hunion : F.selectedOwners=D.adjacentFanOwners F.outside a∪D.adjacentFanOwners F.outside b := by
     ext o
     simp only [selectedOwners,hselected,Finset.mem_biUnion,Finset.mem_insert,
-      Finset.mem_singleton,StrictVoronoiCover.adjacentFanOwners,Finset.mem_union]
+      Finset.mem_singleton,DiskCovering.N23.Lower.Classification.StrictVoronoiCover.adjacentFanOwners,Finset.mem_union]
     constructor
     · rintro ⟨i,hi,ho⟩
       rcases hi with rfl | rfl | rfl | rfl <;> tauto
@@ -373,7 +375,7 @@ theorem two_pairs_false (a b : Fin D.centralBoundary.size)
       · exact ⟨_,Or.inr (Or.inr (Or.inr rfl)),ho⟩
   have hcard:=F.selectedOwners_card
   rw [hunion] at hcard
-  apply D.no_two_radial_clusters _ _ ?_
+  apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.no_two_radial_clusters D) _ _ ?_
     (D.adjacentFanWitness a) (D.adjacentFanWitness b)
     (D.adjacentFanWitness_radial a) (D.adjacentFanWitness_radial b)
     (D.adjacentFanOwners_close F.outside a) (D.adjacentFanOwners_close F.outside b)
@@ -391,7 +393,7 @@ theorem three_run_false (a b : Fin D.centralBoundary.size)
   have hunion : F.selectedOwners=(A∪N)∪C := by
     ext o
     simp only [selectedOwners,hselected,Finset.mem_biUnion,Finset.mem_insert,
-      Finset.mem_singleton,A,N,C,n,StrictVoronoiCover.adjacentFanOwners,Finset.mem_union]
+      Finset.mem_singleton,A,N,C,n,DiskCovering.N23.Lower.Classification.StrictVoronoiCover.adjacentFanOwners,Finset.mem_union]
     constructor
     · rintro ⟨i,hi,ho⟩
       rcases hi with rfl | rfl | rfl | rfl <;> tauto
@@ -435,7 +437,7 @@ theorem three_run_false (a b : Fin D.centralBoundary.size)
     have h:=length_vsub_triangle (D.adjacentFanWitness a)
       (D.center (D.centralBoundary.vertex n)) (D.adjacentFanWitness n)
     linarith only [h,hleft,hright]
-  exact D.b15_no_close_radial_clusters F.boundary A N hten
+  exact (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b15_no_close_radial_clusters D) F.boundary A N hten
     (D.adjacentFanWitness a) (D.adjacentFanWitness n)
     (D.adjacentFanWitness_radial a) (D.adjacentFanWitness_radial n) hclose
     (D.adjacentFanOwners_close F.outside a) (D.adjacentFanOwners_close F.outside n)
@@ -471,4 +473,4 @@ theorem b15_two_caps_no_three_run (hB : D.B=15) (hc : D.capCount=2)
   exact F.three_run_false a b rfl
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -6,7 +6,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteLink
 
 /-! Incidence counts give the degrees of a triangular-complex link. -/
 
-namespace DiskCovering.FiniteLinkEuler
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 
 open SimpleGraph
 open scoped Classical
@@ -167,4 +167,4 @@ theorem activeLinkGraph_degree (tri : F → Triangle V) (G : SimpleGraph V)
   exact (triangleLink_adj_active tri G hvalid v a.val x hx).2
 
 end
-end DiskCovering.FiniteLinkEuler
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler

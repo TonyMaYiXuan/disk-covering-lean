@@ -8,10 +8,10 @@ public import DiskCovering.N21.Lower.Classification.OuterCapEar
 quadrilateral triangulations.  The faces are extracted from the unique
 actual F₂ filling, with no convex-quadrilateral hypothesis. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiCycleFilling
-open VoronoiFaceCoefficients VoronoiWalkChains
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiCycleFilling
+open Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients Geometry.UnitDiskVoronoi.VoronoiWalkChains
 open scoped BigOperators
 noncomputable section
 
@@ -94,16 +94,16 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
     tauto
   obtain ⟨z,hfill,hz,_⟩ := C.exists_outer_four_label_filling hR hB Q hQ (by omega) p hp
   let eab : Edge D.center := edgeOfAdjacent habE
-  have hab_bc : eab≠edgeOfAdjacent hbcE := OuterCapGeometry.edge_ne_of_member _ _ a
+  have hab_bc : eab≠edgeOfAdjacent hbcE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ a
     (by simp [eab,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hab,hac])
-  have hab_cd : eab≠edgeOfAdjacent hcdE := OuterCapGeometry.edge_ne_of_member _ _ a
+  have hab_cd : eab≠edgeOfAdjacent hcdE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ a
     (by simp [eab,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hac,had])
-  have hab_da : eab≠edgeOfAdjacent hdaE := OuterCapGeometry.edge_ne_of_member _ _ b
+  have hab_da : eab≠edgeOfAdjacent hdaE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ b
     (by simp [eab,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hab.symm,hbd])
   have heab : edgeCoefficient z eab=1 := by
     rw [edgeCoefficient_of_filling z (walkChain p) hfill]
     simp [p,walkChain,atom,eab,hab_bc,hab_cd,hab_da]
-  obtain ⟨f,hfe,hfn⟩ := OuterCapGeometry.nonzero_edge_has_face z eab (by rw [heab]; norm_num)
+  obtain ⟨f,hfe,hfn⟩ := DiskCovering.N21.Lower.Classification.OuterCapGeometry.nonzero_edge_has_face z eab (by rw [heab]; norm_num)
   have haf : a∈f.val := hfe (by simp [eab,edgeOfAdjacent])
   have hbf : b∈f.val := hfe (by simp [eab,edgeOfAdjacent])
   obtain ⟨x,hxf,hxa,hxb⟩ := face_exists_third_label f a b
@@ -117,17 +117,17 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
     · exact Or.inr he
   rcases hx with hxc | hxd
   · subst x
-    have hf : f.val={a,b,c} := ActualFace.eq_three_members f hab hac hbc haf hbf hxf
+    have hf : f.val={a,b,c} := DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members f hab hac hbc haf hbf hxf
     have hacE : VoronoiAdjacent D.center a c :=
       ⟨hac,D.witness f,D.witness_nearest f haf,D.witness_nearest f hxf⟩
     let eac : Edge D.center := edgeOfAdjacent hacE
-    have hac_ab : eac≠edgeOfAdjacent habE := OuterCapGeometry.edge_ne_of_member _ _ c
+    have hac_ab : eac≠edgeOfAdjacent habE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ c
       (by simp [eac,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hac.symm,hbc.symm])
-    have hac_bc : eac≠edgeOfAdjacent hbcE := OuterCapGeometry.edge_ne_of_member _ _ a
+    have hac_bc : eac≠edgeOfAdjacent hbcE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ a
       (by simp [eac,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hab,hac])
-    have hac_cd : eac≠edgeOfAdjacent hcdE := OuterCapGeometry.edge_ne_of_member _ _ a
+    have hac_cd : eac≠edgeOfAdjacent hcdE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ a
       (by simp [eac,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hac,had])
-    have hac_da : eac≠edgeOfAdjacent hdaE := OuterCapGeometry.edge_ne_of_member _ _ c
+    have hac_da : eac≠edgeOfAdjacent hdaE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ c
       (by simp [eac,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hac.symm,hcd])
     have heac : edgeCoefficient z eac=0 := by
       rw [edgeCoefficient_of_filling z (walkChain p) hfill]
@@ -135,7 +135,7 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
     have hfac : touch f eac := by
       simp [touch,eac,edgeOfAdjacent,Finset.insert_subset_iff,
         Finset.singleton_subset_iff,haf,hxf]
-    obtain ⟨g,hgf,hge,hgn⟩ := OuterCapGeometry.zero_edge_has_second_nonzero z eac heac f hfac hfn
+    obtain ⟨g,hgf,hge,hgn⟩ := DiskCovering.N21.Lower.Classification.OuterCapGeometry.zero_edge_has_second_nonzero z eac heac f hfac hfn
     have hag : a∈g.val := hge (by simp [eac,edgeOfAdjacent])
     have hcg : c∈g.val := hge (by simp [eac,edgeOfAdjacent])
     obtain ⟨y,hyg,hya,hyc⟩ := face_exists_third_label g a c
@@ -146,7 +146,7 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
     rcases hy with hyb | hyd
     · subst y
       have hg : g.val={a,c,b} :=
-        ActualFace.eq_three_members g hac hab hbc.symm hag hcg hyg
+        DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members g hac hab hbc.symm hag hcg hyg
       exfalso
       apply hgf
       apply Subtype.ext
@@ -155,19 +155,19 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
       simp only [Finset.mem_insert,Finset.mem_singleton]
       exact or_congr Iff.rfl or_comm
     · subst y
-      exact Or.inl ⟨f,g,hf,ActualFace.eq_three_members g hac had hcd hag hcg hyg⟩
+      exact Or.inl ⟨f,g,hf,DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members g hac had hcd hag hcg hyg⟩
   · subst x
-    have hf : f.val={a,b,d} := ActualFace.eq_three_members f hab had hbd haf hbf hxf
+    have hf : f.val={a,b,d} := DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members f hab had hbd haf hbf hxf
     have hbdE : VoronoiAdjacent D.center b d :=
       ⟨hbd,D.witness f,D.witness_nearest f hbf,D.witness_nearest f hxf⟩
     let ebd : Edge D.center := edgeOfAdjacent hbdE
-    have hbd_ab : ebd≠edgeOfAdjacent habE := OuterCapGeometry.edge_ne_of_member _ _ d
+    have hbd_ab : ebd≠edgeOfAdjacent habE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ d
       (by simp [ebd,edgeOfAdjacent]) (by simp [edgeOfAdjacent,had.symm,hbd.symm])
-    have hbd_bc : ebd≠edgeOfAdjacent hbcE := OuterCapGeometry.edge_ne_of_member _ _ d
+    have hbd_bc : ebd≠edgeOfAdjacent hbcE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ d
       (by simp [ebd,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hbd.symm,hcd.symm])
-    have hbd_cd : ebd≠edgeOfAdjacent hcdE := OuterCapGeometry.edge_ne_of_member _ _ b
+    have hbd_cd : ebd≠edgeOfAdjacent hcdE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ b
       (by simp [ebd,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hbc,hbd])
-    have hbd_da : ebd≠edgeOfAdjacent hdaE := OuterCapGeometry.edge_ne_of_member _ _ b
+    have hbd_da : ebd≠edgeOfAdjacent hdaE := DiskCovering.N21.Lower.Classification.OuterCapGeometry.edge_ne_of_member _ _ b
       (by simp [ebd,edgeOfAdjacent]) (by simp [edgeOfAdjacent,hab.symm,hbd])
     have hebd : edgeCoefficient z ebd=0 := by
       rw [edgeCoefficient_of_filling z (walkChain p) hfill]
@@ -175,7 +175,7 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
     have hfbd : touch f ebd := by
       simp [touch,ebd,edgeOfAdjacent,Finset.insert_subset_iff,
         Finset.singleton_subset_iff,hbf,hxf]
-    obtain ⟨g,hgf,hge,hgn⟩ := OuterCapGeometry.zero_edge_has_second_nonzero z ebd hebd f hfbd hfn
+    obtain ⟨g,hgf,hge,hgn⟩ := DiskCovering.N21.Lower.Classification.OuterCapGeometry.zero_edge_has_second_nonzero z ebd hebd f hfbd hfn
     have hbg : b∈g.val := hge (by simp [ebd,edgeOfAdjacent])
     have hdg : d∈g.val := hge (by simp [ebd,edgeOfAdjacent])
     obtain ⟨y,hyg,hyb,hyd⟩ := face_exists_third_label g b d
@@ -186,7 +186,7 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
     rcases hy with hya | hyc
     · subst y
       have hg : g.val={b,d,a} :=
-        ActualFace.eq_three_members g hbd hab.symm had.symm hbg hdg hyg
+        DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members g hbd hab.symm had.symm hbg hdg hyg
       exfalso
       apply hgf
       apply Subtype.ext
@@ -196,9 +196,9 @@ theorem actual_outer_quadrilateral (hR : R≤(upperRadius : ℝ))
       tauto
     · subst y
       have hg : g.val={b,c,d} :=
-        ActualFace.eq_three_members g hbc hbd hcd hbg hyg hdg
+        DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members g hbc hbd hcd hbg hyg hdg
       exact Or.inr ⟨f,g,hf,hg⟩
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

@@ -11,10 +11,12 @@ restriction or pre-existing enumeration is assumed.  Fewer than 25 actual
 sites remain explicitly possible in this record; excluding or padding those
 cases is a separate obligation of the subsequent geometric reduction. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
+open Root (radius radius_lt_quarter)
+open Geometry.Basic (PreparedRadialCover prepare_strict_radial_cover)
 
-open UnitDiskVoronoi.RadialBoundaryCycle
-open UnitDiskVoronoi.RadialArcCapacity
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
 
 noncomputable section
 
@@ -23,7 +25,7 @@ structure Prepared25 (ρ : ℝ) extends PreparedRadialCover 25 ρ where
   boundary : BoundaryCycle center
   boundary_lower : 14 ≤ boundary.count
   boundary_upper : boundary.count ≤ 17
-  interior_lower : 8 ≤ (TwoLayerBoundaryCount.interiorSites center).card
+  interior_lower : 8 ≤ (Geometry.Rod.TwoLayerBoundaryCount.interiorSites center).card
 
 /-- Construct the 25-disk boundary data on the given radial cover. -/
 def Prepared25.ofRadial {ρ : ℝ} (C : PreparedRadialCover 25 ρ) (hρr : ρ < radius) :
@@ -35,14 +37,14 @@ def Prepared25.ofRadial {ρ : ℝ} (C : PreparedRadialCover 25 ρ) (hρr : ρ < 
     have h := boundary_count_gt cycle C.normalizedCover hρhalf 13
       (AngularCaps.thirteen_arcsin_lt_pi C.cover.1 hρr)
     omega
-  have hbudget := TwoLayerBoundaryCount.boundary_add_eight_le C.cover hρr
+  have hbudget := Geometry.Rod.TwoLayerBoundaryCount.boundary_add_eight_le C.cover hρr
     radius_lt_quarter
   have hhigh : cycle.count ≤ 17 := by
     rw [cycle.count_eq_boundary_card]
     have hm := C.within_budget
     omega
-  have hinter : 8 ≤ (TwoLayerBoundaryCount.interiorSites C.center).card := by
-    have hcount := TwoLayerBoundaryCount.boundary_card_add_interior_card C.center
+  have hinter : 8 ≤ (Geometry.Rod.TwoLayerBoundaryCount.interiorSites C.center).card := by
+    have hcount := Geometry.Rod.TwoLayerBoundaryCount.boundary_card_add_interior_card C.center
     omega
   exact {
     toPreparedRadialCover := C
@@ -70,7 +72,7 @@ theorem Prepared25.boundary_parent {ρ : ℝ} (C : Prepared25 ρ) :
   omega
 
 theorem Prepared25.actual_sites_lower {ρ : ℝ} (C : Prepared25 ρ) : 22 ≤ C.m := by
-  have hcount := TwoLayerBoundaryCount.boundary_card_add_interior_card C.center
+  have hcount := Geometry.Rod.TwoLayerBoundaryCount.boundary_card_add_interior_card C.center
   have hboundary := C.boundary.count_eq_boundary_card
   have hl := C.boundary_lower
   have hi := C.interior_lower
@@ -81,14 +83,14 @@ that the candidate accepts.  The comparison is with actual owner endpoints. -/
 theorem Prepared25.gap_lt_cap {ρ : ℝ} (C : Prepared25 ρ)
     (i : Fin C.boundary.count) :
     C.boundary.turns i.succ - C.boundary.turns i.castSucc <
-      (Candidate.gapCap : ℝ) := by
+      (DiskCovering.N25.Lower.Candidate.gapCap : ℝ) := by
   have hρhalf : ρ < 1/2 :=
     C.radius_lt.trans (lt_trans radius_lt_quarter (by norm_num))
   have hhalf := C.boundary.halfArc_le_arcsin C.normalizedCover hρhalf i
   have hcap := AngularCaps.arcsin_lt_cap C.cover.1 C.radius_lt
   rw [AngularCaps.candidate_cap_binding]
-  dsimp [BoundaryCycle.halfArc] at hhalf
+  dsimp [Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc] at hhalf
   nlinarith [Real.pi_pos]
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

@@ -8,14 +8,15 @@ public import DiskCovering.N12.Lower.Classification.ComplexTable
 /-! A permutation preserving the fixed boundary cycle transports a
 complete legal disk, including all its actual faces and links. -/
 
-namespace DiskCovering.N12.Classification.LegalDisk
+namespace DiskCovering.N12.Lower.Classification.LegalDisk
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.FiniteComplexGlue
+open DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 open scoped Classical
 
 noncomputable section
 
-variable {B I : ℕ} {fs : List Metric.Face} (h : LegalDisk B I fs)
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} (h : LegalDisk B I fs)
 
 def permutedSystem (e : Equiv.Perm (Fin (B+I))) :
     Fin fs.length → Finset (Fin (B+I)) := mappedFaces e.toEmbedding h.faceSystem
@@ -24,18 +25,18 @@ theorem permutedCard (e : Equiv.Perm (Fin (B+I))) (f : Fin fs.length) :
     (h.permutedSystem e f).card = 3 := by
   exact (mapped_card e.toEmbedding h.faceSystem f).trans (h.faceSystem_card f)
 
-def permutedFaces (e : Equiv.Perm (Fin (B+I))) : List Metric.Face :=
-  ComplexTable.rows (h.permutedSystem e) (h.permutedCard e)
+def permutedFaces (e : Equiv.Perm (Fin (B+I))) : List DiskCovering.N12.Lower.Energy.Metric.Face :=
+  DiskCovering.N12.Lower.Classification.ComplexTable.rows (h.permutedSystem e) (h.permutedCard e)
 
 def permutedSlot (e : Equiv.Perm (Fin (B+I))) :
     Fin (h.permutedFaces e).length ≃ Fin fs.length :=
-  ComplexTable.slot (h.permutedSystem e) (h.permutedCard e)
+  DiskCovering.N12.Lower.Classification.ComplexTable.slot (h.permutedSystem e) (h.permutedCard e)
 
 theorem permuted_contains_iff (e : Equiv.Perm (Fin (B+I)))
     (k : Fin (h.permutedFaces e).length) (v : Fin (B+I)) :
     containsVertex (h.permutedFaces e) k v.val ↔
       containsVertex fs (h.permutedSlot e k) (e.symm v).val := by
-  have hc := ComplexTable.contains_iff (h.permutedSystem e) (h.permutedCard e) k v
+  have hc := DiskCovering.N12.Lower.Classification.ComplexTable.contains_iff (h.permutedSystem e) (h.permutedCard e) k v
   have hm : v ∈ h.permutedSystem e (h.permutedSlot e k) ↔
       e.symm v ∈ h.faceSystem (h.permutedSlot e k) := by
     have hm := mapped_mem_apply e.toEmbedding h.faceSystem (h.permutedSlot e k) (e.symm v)
@@ -44,13 +45,13 @@ theorem permuted_contains_iff (e : Equiv.Perm (Fin (B+I)))
 
 theorem permutedSiteAdj (e : Equiv.Perm (Fin (B+I))) (u v : Fin (B+I)) :
     siteAdj (B+I) (h.permutedFaces e) (e u) (e v) ↔ siteAdj (B+I) fs u v := by
-  exact (ComplexTable.rows_siteAdj (h.permutedSystem e) (h.permutedCard e) (e u) (e v)).trans
+  exact (DiskCovering.N12.Lower.Classification.ComplexTable.rows_siteAdj (h.permutedSystem e) (h.permutedCard e) (e u) (e v)).trans
     ((mapped_siteAdj e.toEmbedding h.faceSystem u v).trans (h.faceSystem_siteAdj u v))
 
 theorem permutedLegal (e : Equiv.Perm (Fin (B+I)))
     (hboundary : ∀ u v, boundaryPair B (e u).val (e v).val ↔ boundaryPair B u.val v.val) :
     LegalDisk B I (h.permutedFaces e) := by
-  apply ComplexTable.legal (h.permutedSystem e) (h.permutedCard e)
+  apply DiskCovering.N12.Lower.Classification.ComplexTable.legal (h.permutedSystem e) (h.permutedCard e)
     h.boundary_ge_three (mapped_injective _ _ h.faceSystem_injective)
   · intro v
     exact (mapped_occurs e.toEmbedding h.faceSystem v).2
@@ -83,4 +84,4 @@ theorem permuted_source_face (e : Equiv.Perm (Fin (B+I))) (k : Fin fs.length)
 
 
 end
-end DiskCovering.N12.Classification.LegalDisk
+end DiskCovering.N12.Lower.Classification.LegalDisk

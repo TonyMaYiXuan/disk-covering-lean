@@ -10,9 +10,10 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.WordCircuit
 one strictly smaller physical dihedral image, one surviving word, or a
 placement of a certified negative circuit. -/
 
-namespace DiskCovering.N25.B15.NineExterior.WordTest
-open Classification BoundaryPhase WordCircuit
-open LinearCertificate.IntegerPartition CompactData
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordTest
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordCircuit
+open DiskCovering.N25.Lower.Exact.LinearCertificate.IntegerPartition DiskCovering.Exact.Certificate.CompactData
 open scoped BigOperators
 
 def digits (key : Nat) : Word := fun i => key / 5^(8-i.val)%5
@@ -48,7 +49,7 @@ structure Table where
 
 def check (T : Table) (cuts : Array Cut) (v : List Nat) (k : Nat) : Bool :=
   let w := raw v
-  if k<18 then decide (CanonicalWord.code (CanonicalWord.atShell (shellFrame k) w)<CanonicalWord.code w)
+  if k<18 then decide (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.code (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.atShell (shellFrame k) w)<DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.code w)
   else if h : k-18<T.words.size then
     (List.finRange 9).all (fun i => decide (digits T.words[k-18] i=w i))
   else
@@ -70,21 +71,21 @@ def candidates (a b : Nat) : List (List Nat) :=
   ((compositions 7 (15-a-b)).map (fun t => a::b::t)).filter (fun v => v.all (fun x=>decide (x≤4)))
 
 def gate (T : Table) (a b : Nat) (p : Payload) : Bool :=
-  match PackedData.parse p readBlock with
+  match DiskCovering.Exact.Certificate.PackedData.parse p readBlock with
   | none => false
   | some (cuts,hints) => matchRows T cuts (candidates a b) hints
 
 def Survives (T : Table) (w : Word) : Prop := ∃i : Fin T.words.size,w=digits T.words[i]
 
 def Covers (T : Table) (a b : Nat) : Prop := ∀v∈candidates a b,
-  CanonicalWord.Minimal (raw v) → ∀x, Realizes (raw v) x → Survives T (raw v)
+  DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.Minimal (raw v) → ∀x, Realizes (raw v) x → Survives T (raw v)
 
 theorem fitted (T : Table) (patterns : T.patterns.all valid=true)
     (cuts : Array Cut) (v : List Nat) (k : Nat) (fit : check T cuts v k=true)
-    (mini : CanonicalWord.Minimal (raw v)) (x : Fin 15→ℝ) (pay : Realizes (raw v) x) :
+    (mini : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.Minimal (raw v)) (x : Fin 15→ℝ) (pay : Realizes (raw v) x) :
     Survives T (raw v) := by
   by_cases hint : k<18
-  · have smaller : CanonicalWord.code (CanonicalWord.atShell (shellFrame k) (raw v))<CanonicalWord.code (raw v) :=
+  · have smaller : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.code (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.atShell (shellFrame k) (raw v))<DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.code (raw v) :=
       of_decide_eq_true (by simpa only [check,ite_eq_left hint] using fit)
     exact (not_lt_of_ge (mini (shellFrame k)) smaller).elim
   by_cases h : k-18<T.words.size
@@ -104,7 +105,7 @@ theorem fitted (T : Table) (patterns : T.patterns.all valid=true)
           (packedLegs T.patterns[cut.pattern].size cut.legs)=true := by
         dsimp only [cut,idx]
         simpa only [dite_eq_left hp] using fit
-      exact (WordCircuit.impossible _ (Array.all_eq_true.mp patterns cut.pattern hp) pay _ _ place).elim
+      exact (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordCircuit.impossible _ (Array.all_eq_true.mp patterns cut.pattern hp) pay _ _ place).elim
     · dsimp only [cut,idx] at hp
       simp only [dite_eq_right hp] at fit
       contradiction
@@ -127,7 +128,7 @@ theorem gate_sound (T : Table) (patterns : T.patterns.all valid=true)
         rcases List.mem_cons.mp hw with rfl|hw
         · exact ⟨k,head⟩
         · exact ih ks tail _ hw
-  cases d : PackedData.parse p readBlock with
+  cases d : DiskCovering.Exact.Certificate.PackedData.parse p readBlock with
   | none => simp [gate,d] at checked
   | some info =>
     obtain ⟨ps,hints⟩ := info
@@ -143,10 +144,10 @@ theorem values_word (w : Word) : raw (values w)=w := by
   funext i
   fin_cases i <;> rfl
 
-theorem membership {w : Word} (adm : w∈CanonicalWord.admissible) :
+theorem membership {w : Word} (adm : w∈DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.admissible) :
     values w∈candidates (w 0) (w 1) := by
-  unfold CanonicalWord.admissible at adm
-  rw [Exact.BoundedCompositions.mem_words] at adm
+  unfold DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.admissible at adm
+  rw [DiskCovering.Exact.Root.BoundedCompositions.mem_words] at adm
   obtain ⟨bounds,total⟩ := adm
   have t := total
   rw [Fin.sum_univ_succ,Fin.sum_univ_eight] at t
@@ -167,14 +168,14 @@ theorem membership {w : Word} (adm : w∈CanonicalWord.admissible) :
   rcases hz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> exact decide_eq_true (bounds _)
 
 theorem reduction (T : Table) (all : ∀a b : Fin 5,Covers T a.val b.val)
-    {w : Word} (member : w∈CanonicalWord.admissible) (minimal : CanonicalWord.Minimal w)
+    {w : Word} (member : w∈DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.admissible) (minimal : DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.Minimal w)
     (x : Fin 15→ℝ) (realized : Realizes w x) : Survives T w := by
   have mem' := member
-  unfold CanonicalWord.admissible at mem'
-  rw [Exact.BoundedCompositions.mem_words] at mem'
+  unfold DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.admissible at mem'
+  rw [DiskCovering.Exact.Root.BoundedCompositions.mem_words] at mem'
   have bh := mem'.1
   have bound := all ⟨w 0,by have := bh 0; omega⟩ ⟨w 1,by have := bh 1; omega⟩ (values w) (membership member)
   rw [values_word] at bound
   exact bound minimal x realized
 
-end DiskCovering.N25.B15.NineExterior.WordTest
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WordTest

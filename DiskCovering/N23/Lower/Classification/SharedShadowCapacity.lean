@@ -7,17 +7,19 @@ public import DiskCovering.N23.Lower.Classification.SharedEarPhase
 /-! The unpriced N/P demand for arbitrary real arcs of the same actual
 owners. In particular a selected cap endpoint may use its full original
 disk footprint while the other owners keep their responsibility arcs. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity SupportCapacityGeometry VoronoiStarBudget
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
 
 def shadowValue (hz : ShellNeighbors D S) (a : Fin D.B → ℝ) (c : Charge D S) : ℝ :=
   match c with
-  | .inl _ => Geometry.SharedEarShadow.normal (a (chargeOwner D S hz c))
-  | .inr _ => Geometry.SharedEarShadow.port (a (chargeOwner D S hz c))
+  | .inl _ => DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal (a (chargeOwner D S hz c))
+  | .inr _ => DiskCovering.N23.Lower.Geometry.SharedEarShadow.port (a (chargeOwner D S hz c))
 
 def shadowCost (c : Charge D S) : ℝ :=
   match c with
@@ -28,9 +30,9 @@ theorem normal_shadow_at (f : NormalFace D S) {a : ℝ}
     (ha : a ∈ physicalDomain U)
     (hrad : U*radialT U a ≤ length (D.center
       (D.boundary.owner (D.supportOwner (normalIndex D S f.val f.property))))) :
-    edgeView D S f.val ≤ Geometry.SharedEarShadow.normal a := by
+    edgeView D S f.val ≤ DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal a := by
   rw [edgeView_opposite,normal_opposite D S f.val f.property]
-  apply Geometry.SharedEarShadow.normal_bound ha
+  apply DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal_bound ha
     (D.support_witness_shadow_radius_at _ hrad)
   · apply D.witness_rod_upper
     rw [D.support_face_vertices]
@@ -46,7 +48,7 @@ theorem short_patch_shadow_at (hz : ShellNeighbors D S)
       (D.boundary.owner (D.supportOwner (portEdge D S hz f.val 0)))))
     (hrad₁ : U*radialT U b ≤ length (D.center
       (D.boundary.owner (D.supportOwner (portEdge D S hz f.val 1))))) :
-    edgeView D S f.val ≤ Geometry.SharedEarShadow.port a+Geometry.SharedEarShadow.port b := by
+    edgeView D S f.val ≤ DiskCovering.N23.Lower.Geometry.SharedEarShadow.port a+DiskCovering.N23.Lower.Geometry.SharedEarShadow.port b := by
   let g := fun j : Fin 2 => D.centralBoundary.outsideFace (portEdge D S hz f.val j)
   have hend (j : Fin 2) : other f.val j ∈ (g j).val := by
     dsimp only [g]
@@ -65,7 +67,7 @@ theorem short_patch_shadow_at (hz : ShellNeighbors D S)
     have h := D.face_edge_length f.val.val (other_mem f.val 0) (other_mem f.val 1)
     change edgeLength (D.center (other f.val 0)) (D.center (other f.val 1)) ≤ 2*D.rho at h
     linarith only [h,D.rho_lt]
-  exact Geometry.SharedEarShadow.short_ear_bound ha hb
+  exact DiskCovering.N23.Lower.Geometry.SharedEarShadow.short_ear_bound ha hb
     (D.support_witness_shadow_radius_at _ hrad₀) (D.support_witness_shadow_radius_at _ hrad₁)
     (D.witness_rod_upper (g 0) (hend 0)) (D.witness_rod_upper (g 0) (hear 0))
     (D.witness_rod_upper (g 1) (hear 1)) (D.witness_rod_upper (g 1) (hend 1)) hrod
@@ -90,12 +92,12 @@ theorem shadow_value_affine (hz : ShellNeighbors D S) (a : Fin D.B → ℝ)
     shadowValue D S hz a c+a (chargeOwner D S hz c) ≤ shadowCost D S c := by
   cases c with
   | inl f =>
-    have h := Geometry.SharedEarShadow.normal_affine (ha (chargeOwner D S hz (.inl f)))
-    change Geometry.SharedEarShadow.normal _+_ ≤ 2063/10000
+    have h := DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal_affine (ha (chargeOwner D S hz (.inl f)))
+    change DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal _+_ ≤ 2063/10000
     linarith only [h]
   | inr p =>
-    have h := Geometry.SharedEarShadow.port_affine (ha (chargeOwner D S hz (.inr p)))
-    change Geometry.SharedEarShadow.port _+_ ≤ 73/400
+    have h := DiskCovering.N23.Lower.Geometry.SharedEarShadow.port_affine (ha (chargeOwner D S hz (.inr p)))
+    change DiskCovering.N23.Lower.Geometry.SharedEarShadow.port _+_ ≤ 73/400
     linarith only [h]
 
 theorem shadow_cost_sum :
@@ -107,4 +109,4 @@ theorem shadow_cost_sum :
   ring
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

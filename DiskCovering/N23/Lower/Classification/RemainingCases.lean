@@ -8,13 +8,13 @@ public import DiskCovering.N23.Lower.Residual.B14DoubleDeep
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! The remaining actual branches, after B13, the B14 seven-rim star
 argument and all B15 cap-free cases. This is a statement about the same prepared
 strict covering. Missing finite-catalogue and geometric work is not
 replaced by a claim that the checked certificate directory is complete. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
 open scoped Classical
 noncomputable section
@@ -49,8 +49,7 @@ theorem fourteen_central_cases (hB : D.B=14) :
     exact ⟨by omega,by omega,by omega⟩
 
 /-- Every prepared competitor below U uses all 23 original disks.
-This follows from the actual central cases, with no imported N22 theorem
-and no assumed irredundant 23-label realization. -/
+This follows from the actual central cases without assuming an irredundant 23-label realization. -/
 theorem full_budget : D.m=23 := by
   rcases D.boundary_fourteen_or_fifteen with hB | hB
   · have hI:=D.interior_split
@@ -70,14 +69,14 @@ def Remaining : Prop :=
 theorem remaining_of_strict (hρ : D.rho<radius) : D.Remaining := by
   rcases D.boundary_fourteen_or_fifteen with hB | hB
   · rcases D.fourteen_central_cases hB with ⟨hs,hz,hq⟩ | ⟨hs,hz,hq⟩
-    · exact (Residual.b14_double_deep_excludes D hB hs hz hq).elim
+    · exact (DiskCovering.N23.Lower.Residual.b14_double_deep_excludes D hB hs hz hq).elim
     · exact Or.inl ⟨hB,D.b14_capCount_le_one hB,hs,hz,hq⟩
   · have counts:=D.fifteen_owner_central_counts hB
     right
     refine ⟨hB,counts.1,counts.2.1,counts.2.2,?_,D.b15_capCount_le_three hB⟩
     apply Nat.pos_of_ne_zero
     intro hc
-    exact (not_le_of_gt hρ) (Candidate.radius_le_of_b15_h0 D hB hc)
+    exact (not_le_of_gt hρ) (DiskCovering.N23.Lower.Candidate.radius_le_of_b15_h0 D hB hc)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

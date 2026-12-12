@@ -1,9 +1,13 @@
 module
 
 public import DiskCovering.N17.Configuration
+public import DiskCovering.N17.Root.Isolation
 import Mathlib.Tactic.NormNum
 
 namespace DiskCovering.N17
+
+/-- Positivity of the optimal radius for 17 disks. -/
+public theorem radius_pos : 0 < radius := Root.radius_positive
 
 /-- Closed bounds for the optimal radius with the exact atlas endpoints. -/
 public theorem radius_bounds :

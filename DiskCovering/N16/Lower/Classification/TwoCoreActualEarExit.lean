@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreThreeChordBudget
 /-! Assemble the actual 11/12-owner three-step exclusions into the
 unconditional real BB-chord-to-ear conclusion. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -40,4 +41,4 @@ theorem twoCore_actual_BB_chord_is_ear_unconditional (ρ : ℝ) (s : TwoCoreInpu
     a b hedge hboundary
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -12,10 +12,11 @@ into the complete target collar, including a genuine III witness when the
 source asks for only a long diagonal's two rods.
 -/
 
-namespace DiskCovering.N17.Classification.BareRoles
+namespace DiskCovering.N17.Lower.Classification.BareRoles
+open Geometry.Basic (length)
 
-open DirectCertificate
-open DiskCovering.N17.Residual
+open DiskCovering.N17.Lower.Classification.DirectCertificate
+open DiskCovering.N17.Lower.Residual
 
 structure Parameter where
   b : Nat
@@ -71,17 +72,17 @@ def faces (p : Parameter) : List (List Nat) := stripFaces p ++ coreFaces p
 
 def rods (b : Nat) (fs : List (List Nat)) : List Edge :=
   (List.range b).flatMap (fun i => [sortedEdge i (b+i),sortedEdge i (b+(i+1)%b)]) ++
-  IndexedRodTable.faceEdges b 17 fs id (fun a v => sortedEdge v a)
+  Geometry.Rod.IndexedRodTable.faceEdges b 17 fs id (fun a v => sortedEdge v a)
 
 theorem mem_rods {b : ℕ} {faces : List (List ℕ)} {e : Edge} :
     e ∈ rods b faces ↔
       (∃ i : Fin b, e = sortedEdge i (b + i) ∨ e = sortedEdge i (b + (i + 1) % b)) ∨
-        e ∈ IndexedRodTable.faceEdges b 17 faces id sortedEdge := by
+        e ∈ Geometry.Rod.IndexedRodTable.faceEdges b 17 faces id sortedEdge := by
   rw [rods, List.mem_append]
   apply or_congr
   · simp only [List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil, or_false]
     exact ⟨fun ⟨i, hi, he⟩ => ⟨⟨i, hi⟩, he⟩, fun ⟨i, he⟩ => ⟨i, i.isLt, he⟩⟩
-  · simp only [IndexedRodTable.faceEdges, sortedEdge, min_comm, max_comm]
+  · simp only [Geometry.Rod.IndexedRodTable.faceEdges, sortedEdge, min_comm, max_comm]
 
 structure Row where
   parameter : Parameter
@@ -134,4 +135,4 @@ theorem check_sound (rows : List Row) (h : check rows=true) (p : Parameter) (hp 
   obtain ⟨r,hr,heq⟩ := List.mem_map.mp hm
   exact ⟨r,hr,heq,(List.all_eq_true.mp h.2) r hr⟩
 
-end DiskCovering.N17.Classification.BareRoles
+end DiskCovering.N17.Lower.Classification.BareRoles

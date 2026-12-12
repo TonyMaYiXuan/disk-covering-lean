@@ -12,7 +12,7 @@ Zero pivots and rectangular factors
 are allowed.  No inverse, triangularity or strict positivity is required.
 -/
 
-namespace DiskCovering.GramDomination
+namespace DiskCovering.Energy.Graph.GramDomination
 
 open scoped BigOperators
 
@@ -99,7 +99,7 @@ theorem check_sound {n rank : ℕ} (A : Fin n → Fin n → ℚ)
   · intro k
     exact Rat.cast_nonneg.mpr (hf.2 k)
 
-open DiskCovering.FiniteTable
+open Exact.Certificate.FiniteTable
 
 @[noinline] def cacheCertificate {n rank : ℕ} (cert : Certificate n rank) :
     Certificate n rank :=
@@ -157,4 +157,4 @@ theorem checkCached_eq {n rank : ℕ} (A : Fin n → Fin n → ℚ)
   funext n rank A cert
   exact (checkCached_eq A cert).symm
 
-end DiskCovering.GramDomination
+end DiskCovering.Energy.Graph.GramDomination

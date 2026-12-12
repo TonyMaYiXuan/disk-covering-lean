@@ -7,9 +7,9 @@ public import DiskCovering.Combinatorics.RootBlockPaths
 
 /-! Paths in the actual central root block, retaining the original labels. -/
 
-namespace DiskCovering.CentralBlockGraph
+namespace DiskCovering.Geometry.CentralPatch.CentralBlockGraph
 
-open UnitDiskVoronoi RadialNormalization CentralRootBlock VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization DiskCovering.Geometry.CentralPatch.CentralRootBlock UnitDiskVoronoi.VoronoiInteriorLink
 open Relation
 open scoped Classical
 noncomputable section
@@ -23,12 +23,12 @@ def graph {n : ℕ} (c : Fin n → Point) (Q : Finset (Fin n)) : SimpleGraph ↥
   (siteGraph c).induce (↑Q : Set (Fin n))
 
 def lift {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c)
-    (x : ↥(originalBlock root)) : RootBlock.Vertex (interiorGraph c) root :=
+    (x : ↥(originalBlock root)) : Combinatorics.RootBlock.Vertex (interiorGraph c) root :=
   ⟨⟨x.val, originalBlock_subset root x.property⟩,
     (mem_originalBlock root ⟨x.val, originalBlock_subset root x.property⟩).mp x.property⟩
 
 def lower {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c)
-    (x : RootBlock.Vertex (interiorGraph c) root) : ↥(originalBlock root) :=
+    (x : Combinatorics.RootBlock.Vertex (interiorGraph c) root) : ↥(originalBlock root) :=
   ⟨x.val.val, (mem_originalBlock root x.val).mpr x.property⟩
 
 @[simp] theorem lower_lift {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c)
@@ -41,32 +41,32 @@ theorem connected {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c) :
   let : Nonempty ↥(originalBlock root) := ⟨⟨root.val, origin_mem root⟩⟩
   refine ⟨?_⟩
   intro x y
-  obtain ⟨p⟩ := (RootBlock.inducedGraph_connected (interiorGraph c) root).preconnected
+  obtain ⟨p⟩ := (Combinatorics.RootBlock.inducedGraph_connected (interiorGraph c) root).preconnected
     (lift root x) (lift root y)
-  have hp := RootBlock.walk_rtc _ p
-  have hm := RootBlock.reachable_map
-    (RootBlock.inducedGraph (interiorGraph c) root).Adj
+  have hp := Combinatorics.RootBlock.walk_rtc _ p
+  have hm := Combinatorics.RootBlock.reachable_map
+    (Combinatorics.RootBlock.inducedGraph (interiorGraph c) root).Adj
     (graph c (originalBlock root)).Adj (lower root)
     (fun _ _ hh => hh) hp
   simp only [lower_lift] at hm
-  exact RootBlock.exists_walk_of_rtc _ hm
+  exact Combinatorics.RootBlock.exists_walk_of_rtc _ hm
 
 theorem avoid {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (root : InteriorVertex c)
-    (hroot : root.val ∉ CentralBarrier.shellSites c)
+    (hroot : root.val ∉ DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites c)
     (s x y : ↥(originalBlock root)) (hx : x ≠ s) (hy : y ≠ s) :
-    RootBlock.Avoid (graph c (originalBlock root)).Adj s x y := by
+    Combinatorics.RootBlock.Avoid (graph c (originalBlock root)).Adj s x y := by
   have hxs : lift root x ≠ lift root s := by
     intro he
     exact hx (by simpa using congrArg (lower root) he)
   have hys : lift root y ≠ lift root s := by
     intro he
     exact hy (by simpa using congrArg (lower root) he)
-  have ha := RootBlock.inducedGraph_avoid (interiorGraph c) root
+  have ha := Combinatorics.RootBlock.inducedGraph_avoid (interiorGraph c) root
     (deep_bypass h root hroot) (lift root s) (lift root x) (lift root y) hxs hys
-  have hm := RootBlock.reachable_map
-    (RootBlock.edgeWithout (RootBlock.inducedGraph (interiorGraph c) root).Adj (lift root s))
-    (RootBlock.edgeWithout (graph c (originalBlock root)).Adj s) (lower root)
+  have hm := Combinatorics.RootBlock.reachable_map
+    (Combinatorics.RootBlock.edgeWithout (Combinatorics.RootBlock.inducedGraph (interiorGraph c) root).Adj (lift root s))
+    (Combinatorics.RootBlock.edgeWithout (graph c (originalBlock root)).Adj s) (lower root)
     (fun a b hab => by
       refine ⟨?_, ?_, hab.2.2⟩
       · intro he
@@ -101,7 +101,7 @@ theorem lift_walk {n : ℕ} {c : Fin n → Point} (Q : Finset (Fin n))
 
 theorem exists_avoiding_original_walk {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (root : InteriorVertex c)
-    (hroot : root.val ∉ CentralBarrier.shellSites c)
+    (hroot : root.val ∉ DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites c)
     {s x y : Fin n} (hs : s ∈ originalBlock root)
     (hx : x ∈ originalBlock root) (hy : y ∈ originalBlock root)
     (hxs : x ≠ s) (hys : y ≠ s) :
@@ -110,7 +110,7 @@ theorem exists_avoiding_original_walk {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have ha := avoid h root hroot ⟨s, hs⟩ ⟨x, hx⟩ ⟨y, hy⟩
     (fun he => hxs (congrArg Subtype.val he))
     (fun he => hys (congrArg Subtype.val he))
-  obtain ⟨p, hp⟩ := RootBlock.exists_walk_of_avoid _ ha
+  obtain ⟨p, hp⟩ := Combinatorics.RootBlock.exists_walk_of_avoid _ ha
   obtain ⟨q, hq⟩ := lift_walk (originalBlock root) p
   refine ⟨q, ?_, ?_⟩
   · intro z hz
@@ -123,4 +123,4 @@ theorem exists_avoiding_original_walk {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralBlockGraph
+end DiskCovering.Geometry.CentralPatch.CentralBlockGraph

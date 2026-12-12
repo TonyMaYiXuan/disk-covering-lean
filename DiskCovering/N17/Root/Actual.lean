@@ -109,9 +109,9 @@ def inverse (i j : Fin 81) : ℚ :=
 def center (i : Fin 81) : ℚ :=
   (Root.centerNumerator i : ℚ) / Root.centerDenominator
 
-def radius : ℚ := (Root.boxNumerator : ℚ) / Root.boxDenominator
+def boxRadius : ℚ := (Root.boxNumerator : ℚ) / Root.boxDenominator
 
-def actual : Certificate.Data 81 := ⟨rows, center, inverse, radius⟩
+def actual : Certificate.Data 81 := ⟨rows, center, inverse, boxRadius⟩
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in

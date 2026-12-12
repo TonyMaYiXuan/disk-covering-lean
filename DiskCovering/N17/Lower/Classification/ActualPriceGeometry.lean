@@ -13,9 +13,9 @@ endpoints of an ear; G uses the full U-footprint of that same owner.
 The finite price certificates do not impose symmetry on these points.
 -/
 
-namespace DiskCovering.N17.Classification.ActualPrice
+namespace DiskCovering.N17.Lower.Classification.ActualPrice
 
-open DirectCertificate DiskCovering.AngleIncrement
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.Geometry.Basic.AngleIncrement
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -400,4 +400,4 @@ theorem q_primitive_of_cos {p : Price} (hp : p ∈ actualPrices) (hkind : p.kind
   linarith
 
 end
-end DiskCovering.N17.Classification.ActualPrice
+end DiskCovering.N17.Lower.Classification.ActualPrice

@@ -15,17 +15,19 @@ three actual outer disks with a common point.  No grid, pairwise angular
 diameter surrogate, or supplied scalar arc budget replaces those transports.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialArcCapacity
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryPoint)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le exists_voronoi_cell_missing_unit_boundary unitBoundaryCells unitBoundaryCells_card_lt)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.BoundaryArcCapacity
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.BoundaryArcCapacity
 open scoped BigOperators
 
 noncomputable section
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc_le_arcsin
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc_le_arcsin
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R) (hR : R < 1/2)
     (i : Fin C.count) : C.halfArc i ≤ Real.arcsin R := by
@@ -114,15 +116,15 @@ theorem exists_unique_interior_label
   simp
 
 theorem unitPoint_two_pi_turn (t : ℝ) :
-    RelativeBoundaryAngle.unitPoint (2*Real.pi*t) = boundaryPoint t := by
-  simp [RelativeBoundaryAngle.unitPoint, PolarChordDistance.polarPoint, boundaryPoint]
+    Wheel.RelativeBoundaryAngle.unitPoint (2*Real.pi*t) = boundaryPoint t := by
+  simp [Wheel.RelativeBoundaryAngle.unitPoint, Wheel.PolarChordDistance.polarPoint, boundaryPoint]
 
 theorem boundaryPoint_div_two_pi (t : ℝ) :
-    boundaryPoint (t/(2*Real.pi)) = RelativeBoundaryAngle.unitPoint t := by
+    boundaryPoint (t/(2*Real.pi)) = Wheel.RelativeBoundaryAngle.unitPoint t := by
   have hne : 2*Real.pi ≠ 0 := by positivity
   have heq : 2*Real.pi*(t/(2*Real.pi)) = t := by field_simp [hne]
-  simp only [boundaryPoint, RelativeBoundaryAngle.unitPoint,
-    PolarChordDistance.polarPoint, one_mul, heq]
+  simp only [boundaryPoint, Wheel.RelativeBoundaryAngle.unitPoint,
+    Wheel.PolarChordDistance.polarPoint, one_mul, heq]
 
 /-- Three chosen actual outer arcs inherit the common-point cap bound.
 Their lengths and their disjointness refer to the same boundary cycle. -/
@@ -144,14 +146,14 @@ theorem actual_three_arc_cluster_bound
   have hshort : ∀ i, hi i-lo i ≤ Real.pi/3 := by
     intro i
     have hs := C.halfArc_lt_pi_div_six h hR (pick i)
-    dsimp [hi, lo, BoundaryCycle.halfArc] at hs ⊢
+    dsimp [hi, lo, RadialBoundaryCycle.BoundaryCycle.halfArc] at hs ⊢
     nlinarith
-  have hlow : ∀ i, sqDist (RelativeBoundaryAngle.unitPoint (lo i)) (selected i) ≤ R^2 := by
+  have hlow : ∀ i, sqDist (Wheel.RelativeBoundaryAngle.unitPoint (lo i)) (selected i) ≤ R^2 := by
     intro i
     dsimp [lo, selected]
     rw [unitPoint_two_pi_turn]
     exact cell_distance_le h.covering (C.arc_endpoints (pick i)).1
-  have hhigh : ∀ i, sqDist (RelativeBoundaryAngle.unitPoint (hi i)) (selected i) ≤ R^2 := by
+  have hhigh : ∀ i, sqDist (Wheel.RelativeBoundaryAngle.unitPoint (hi i)) (selected i) ≤ R^2 := by
     intro i
     dsimp [hi, selected]
     rw [unitPoint_two_pi_turn]
@@ -178,7 +180,7 @@ theorem actual_three_arc_cluster_bound
     h.covering.1 hR hord hshort hp hlow hhigh hdisjoint
   have hid : ((hi 0-lo 0)+(hi 1-lo 1)+(hi 2-lo 2))/2 =
       C.halfArc (pick 0)+C.halfArc (pick 1)+C.halfArc (pick 2) := by
-    dsimp [hi, lo, BoundaryCycle.halfArc]
+    dsimp [hi, lo, RadialBoundaryCycle.BoundaryCycle.halfArc]
     ring
   rwa [hid] at hpacked
 
@@ -281,4 +283,4 @@ theorem strict_cover_normalized_wheel_class
   exact ⟨σ, moved, C, central, hrσ, hσR, hcover, hnorm, hcount, hlabels, htriple⟩
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialArcCapacity
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity

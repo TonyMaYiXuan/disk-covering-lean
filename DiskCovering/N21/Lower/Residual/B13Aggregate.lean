@@ -7,7 +7,8 @@ meta import DiskCovering.N21.Lower.Residual.B13AggregateCore
 
 /-! Generated once for both B13 families.  This is an addition circuit for
 interval contributions, not a table of per-key coefficient matrices. -/
-namespace DiskCovering.N21.Residual.B13Aggregate
+namespace DiskCovering.N21.Lower.Residual.B13Aggregate
+open Geometry.Basic (length)
 open scoped BigOperators
 
 def program : List Op := [
@@ -819,8 +820,8 @@ def values (nums : Fin 78 → ℕ) : Array ℤ :=
 set_option maxRecDepth 4096 in
 theorem values_read (nums : Fin 78 → ℕ) (i j : Fin 13) :
     (values nums).getD (matrixRef i j) 0 =
-      IntegerResponse.matrixNumerator nums coefficient i j := by
+      DiskCovering.N21.Lower.Residual.IntegerResponse.matrixNumerator nums coefficient i j := by
   rw [values, run_linear]
-  simp only [basis_eq, IntegerResponse.matrixNumerator]
+  simp only [basis_eq, DiskCovering.N21.Lower.Residual.IntegerResponse.matrixNumerator]
 
-end DiskCovering.N21.Residual.B13Aggregate
+end DiskCovering.N21.Lower.Residual.B13Aggregate

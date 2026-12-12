@@ -12,9 +12,11 @@ identity is polynomial in the same four sites.  Its sign follows from
 the original face's empty circumcircle, before introducing coordinates
 on a chord or replacing a witness by a variable.  The two radius gates
 below are likewise consequences of original face witnesses. -/
-namespace DiskCovering.N23.CapDualOrder
+namespace DiskCovering.N23.Lower.Geometry.CapDualOrder
+open DiskCovering.Geometry.Basic (cross dot vsub)
+open DiskCovering.Geometry.Rod (orient)
 
-open SupportCapacityGeometry
+open Energy.SupportCapacity.SupportCapacityGeometry
 
 /-- A division-free version of the order of the two circumcenters along
 the perpendicular bisector.  The denominator 4 is a fixed rational. -/
@@ -105,11 +107,13 @@ theorem good_face_polynomial {a b s w : Point} {r : ℝ}
   have hh:=mul_le_mul_of_nonneg_right hr (sq_nonneg (orient a b s))
   nlinarith only [hh]
 
-end DiskCovering.N23.CapDualOrder
+end DiskCovering.N23.Lower.Geometry.CapDualOrder
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Classification (StrictVoronoiCover)
+open DiskCovering.Geometry.Rod (orient)
 
-open UnitDiskVoronoi VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -120,7 +124,7 @@ theorem face_third_orientation (f : D.Face) {a b s : Fin D.m}
     0<orient (D.center a) (D.center b) (D.center s) := by
   obtain ⟨d,hd,ha,hb,hab,hbd,had,hpos⟩:=
     directed_edge_owners D.normalizedCover f he
-  have hf:=VoronoiFace.eq_three_members f hab hsa.symm hsb.symm ha hb hs
+  have hf:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f hab hsa.symm hsb.symm ha hb hs
   have hds : d=s := by
     rw [hf] at hd
     rcases (show d=a ∨ d=b ∨ d=s by simpa using hd) with hd | hd | hd
@@ -138,7 +142,7 @@ theorem face_radius_polynomial (f : D.Face) {a b s : Fin D.m}
   have hwa:=D.witness_nearest f ha
   have hwb:=D.witness_nearest f hb
   have hws:=D.witness_nearest f hs
-  exact CapDualOrder.good_face_polynomial
+  exact DiskCovering.N23.Lower.Geometry.CapDualOrder.good_face_polynomial
     (le_antisymm (hwa.2 b) (hwb.2 a))
     (le_antisymm (hwa.2 s) (hws.2 a)) (D.witness_rods f ha)
 
@@ -147,21 +151,21 @@ inequality of this face. The fourth site need not be an invented cap tip. -/
 theorem face_dual_balance_nonneg (f : D.Face) {a b s : Fin D.m}
     (he : (a,b)∈directedEdges (positiveTriangle f))
     (hs : s∈f.val) (hsa : s≠a) (hsb : s≠b) (t : Fin D.m) :
-    0≤CapDualOrder.balance (D.center a) (D.center b) (D.center s) (D.center t) := by
+    0≤DiskCovering.N23.Lower.Geometry.CapDualOrder.balance (D.center a) (D.center b) (D.center s) (D.center t) := by
   obtain ⟨_,_,ha,hb,_,_,_,_⟩:=directed_edge_owners D.normalizedCover f he
   have hwa:=D.witness_nearest f ha
   have hwb:=D.witness_nearest f hb
   have hws:=D.witness_nearest f hs
-  exact CapDualOrder.balance_nonneg_of_nearest
+  exact DiskCovering.N23.Lower.Geometry.CapDualOrder.balance_nonneg_of_nearest
     (le_antisymm (hwa.2 b) (hwb.2 a))
     (le_antisymm (hwa.2 s) (hws.2 a))
-    (D.face_third_orientation f he hs hsa hsb).le (hwa.2 t)
+    ((face_third_orientation D) f he hs hsa hsb).le (hwa.2 t)
 
 /-- General position makes the same actual Delaunay condition strict. -/
 theorem face_dual_balance_pos (f : D.Face) {a b s t : Fin D.m}
     (he : (a,b)∈directedEdges (positiveTriangle f))
     (hs : s∈f.val) (hsa : s≠a) (hsb : s≠b) (ht : t∉f.val) :
-    0<CapDualOrder.balance (D.center a) (D.center b) (D.center s) (D.center t) := by
+    0<DiskCovering.N23.Lower.Geometry.CapDualOrder.balance (D.center a) (D.center b) (D.center s) (D.center t) := by
   obtain ⟨_,_,ha,hb,hab,_,_,_⟩:=directed_edge_owners D.normalizedCover f he
   have hat : a≠t := by intro h;exact ht (h ▸ ha)
   have hbt : b≠t := by intro h;exact ht (h ▸ hb)
@@ -171,10 +175,10 @@ theorem face_dual_balance_pos (f : D.Face) {a b s t : Fin D.m}
   have hwa:=D.witness_nearest f ha
   have hwb:=D.witness_nearest f hb
   have hws:=D.witness_nearest f hs
-  exact CapDualOrder.balance_pos_of_farther
+  exact DiskCovering.N23.Lower.Geometry.CapDualOrder.balance_pos_of_farther
     (le_antisymm (hwa.2 b) (hwb.2 a))
     (le_antisymm (hwa.2 s) (hws.2 a))
-    (D.face_third_orientation f he hs hsa hsb) hfar
+    ((face_third_orientation D) f he hs hsa hsb) hfar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover

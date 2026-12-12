@@ -8,21 +8,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 namespace DiskCovering.N24.Root
 
-export DiskCovering.PolynomialExpr (Expr)
+export Exact.Root.PolynomialExpr (Expr)
 
 namespace Expr
 
-export DiskCovering.PolynomialExpr.Expr (
-  const
-  var
-  add
-  neg
-  mul
-  eval
-  partialDerivative
-  sq
-  eval_cast
-)
+export Exact.Root.PolynomialExpr.Expr (const var add neg mul eval partialDerivative sq eval_cast)
 
 variable {n : ℕ}
 

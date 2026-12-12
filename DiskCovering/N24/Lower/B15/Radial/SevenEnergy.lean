@@ -5,9 +5,11 @@ public import DiskCovering.N24.Lower.B15.Radial.SevenResponseData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial
-open CentralRootBlock CentralPatchBoundary UnitDiskVoronoi
-open Energy Energy.RoundedSchur SevenResponseData
+namespace DiskCovering.N24.Lower.B15.Radial
+open Energy.Graph (edgeNetwork weightedEnergy)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover radialProjectionAt radialProjectionAt_nonexpansive)
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur DiskCovering.N24.Lower.B15.Radial.SevenResponseData
 open scoped BigOperators Classical
 noncomputable section
 
@@ -51,9 +53,25 @@ variable {root : InteriorVertex D.center} (P : Data D.center (originalBlock root
 def SevenRods.position (Z : SevenRods D P) : V → Point :=
   let s := fun i => shell D P (Z.rim i)
   let w := fun i => witness D P (Z.rim i)
-  ![s 0,s 1,s 2,s 3,s 4,s 5,s 6,D.center Z.owner,
-    (P.insideFace (Z.rim 6)).witness,(P.insideFace (Z.rim 2)).witness,
-    w 0,w 1,w 2,w 3,w 4,w 5,w 6]
+  (
+  _root_.Matrix.vecCons (s 0) <|
+  _root_.Matrix.vecCons (s 1) <|
+  _root_.Matrix.vecCons (s 2) <|
+  _root_.Matrix.vecCons (s 3) <|
+  _root_.Matrix.vecCons (s 4) <|
+  _root_.Matrix.vecCons (s 5) <|
+  _root_.Matrix.vecCons (s 6) <|
+  _root_.Matrix.vecCons (D.center Z.owner) <|
+  _root_.Matrix.vecCons ((P.insideFace (Z.rim 6)).witness) <|
+  _root_.Matrix.vecCons ((P.insideFace (Z.rim 2)).witness) <|
+  _root_.Matrix.vecCons (w 0) <|
+  _root_.Matrix.vecCons (w 1) <|
+  _root_.Matrix.vecCons (w 2) <|
+  _root_.Matrix.vecCons (w 3) <|
+  _root_.Matrix.vecCons (w 4) <|
+  _root_.Matrix.vecCons (w 5) <|
+  _root_.Matrix.vecCons (w 6) <|
+  _root_.Matrix.vecEmpty)
 
 theorem SevenRods.position_anchor (Z : SevenRods D P) (i : Port) :
     Z.position D P (anchor i)=witness D P (Z.rim i) := by fin_cases i <;> rfl
@@ -97,4 +115,4 @@ theorem SevenRods.projected_energy (Z : SevenRods D P) (L : ℝ) (hL : 0<L) :
   simpa only [Z.position_anchor D P] using response_le (fun i => radialProjectionAt L (Z.position D P i)) rods
 
 end
-end DiskCovering.N24.B15.Radial
+end DiskCovering.N24.Lower.B15.Radial

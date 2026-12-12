@@ -10,10 +10,10 @@ finite-cardinality arguments now consume #Charge = #centralShell, so
 the same original-face bijections apply to the seven-shell B15 residue.
 No new abstract ear model, no-patch premise, or catalogue is introduced.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation VoronoiStarBudget InteriorVoronoiDegree
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -139,7 +139,7 @@ theorem full_charge_ear_neighbors (hz : D.centralDeep.card=1)
     VoronoiAdjacent D.center (earVertex D S f) y ↔ y=other f.val 0 ∨ y=other f.val 1 := by
   constructor
   · intro hxy
-    obtain ⟨g,hxg,hyg,hgQ⟩ := CentralPatchLink.original_edge_has_face
+    obtain ⟨g,hxg,hyg,hgQ⟩ := DiskCovering.Geometry.CentralPatch.CentralPatchLink.original_edge_has_face
       D.normalizedCover D.centralRoot D.centralRoot_not_shell D.all_deep_in_centralBlock
       D.three_le_originalBlock
       (Finset.mem_inter.mp (earVertex_shell D S hz f)).1 hy hxy
@@ -181,7 +181,7 @@ theorem full_charge_ear_endpoints_rim (hz : D.centralDeep.card=1)
     have hh : finRotate D.centralBoundary.size (finRotate D.centralBoundary.size i)=i := by
       change finRotate D.centralBoundary.size n=i
       rw [←he',hp]
-    exact FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three i hh
+    exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three i hh
   have hadjp : VoronoiAdjacent D.center (earVertex D S f) (D.centralBoundary.vertex p) := by
     have h := voronoiDualGraph_symmetric D.center (D.centralRim_adjacent p)
     rw [hp,earIndex_eq] at h
@@ -199,4 +199,4 @@ theorem full_charge_ear_endpoints_rim (hz : D.centralDeep.card=1)
   exact (Finset.eq_of_subset_of_card_le hsub (by simp [hpn])).symm
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

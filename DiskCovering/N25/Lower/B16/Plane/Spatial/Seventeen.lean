@@ -5,9 +5,9 @@ public import DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block001
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Spatial
+namespace DiskCovering.N25.Lower.B16.Plane.Spatial
 
-open Classification Classification.B16CandidateSource Contraction Entrance
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Contraction DiskCovering.N25.Lower.B16.Plane.Entrance
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     {P : CatalogPlacement C hB}
@@ -32,7 +32,7 @@ theorem seventeen (H : Chart P .seventeen) : False := by
     · exact H.inside 13
     · exact H.inside 14
     · exact H.inside 15
-  have w1 := Proof.Block000.advance H w0
-  exact Proof.Block001.close H w1
+  have w1 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block000.advance H w0
+  exact DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block001.close H w1
 
-end DiskCovering.N25.B16.Plane.Spatial
+end DiskCovering.N25.Lower.B16.Plane.Spatial

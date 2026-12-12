@@ -12,11 +12,11 @@ its entire link; a shell vertex loses a genuine outer neighbour.  Its
 connected restricted link is consequently a path with exactly two ends.
 -/
 
-namespace DiskCovering.CentralPatchLink
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchLink
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiFaceOrientation
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount CentralPatchIncidence
-open FiniteLinkEuler
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization UnitDiskVoronoi.VoronoiInteriorLink UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open FiniteComplex.FiniteLinkEuler
 open scoped Classical
 noncomputable section
 
@@ -82,7 +82,7 @@ theorem original_neighbor_exists {n : ℕ} {c : Fin n → Point}
     simp only [Finset.card_singleton] at hc
     omega
   obtain ⟨w, hw, hwv⟩ := hex
-  obtain ⟨p⟩ := (CentralBlockGraph.connected root).preconnected ⟨v, hv⟩ ⟨w, hw⟩
+  obtain ⟨p⟩ := (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.connected root).preconnected ⟨v, hv⟩ ⟨w, hw⟩
   obtain ⟨t, hvt, q, hp⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne
     (fun he => hwv (congrArg Subtype.val he).symm) p
   exact ⟨t.val, t.property, hvt⟩
@@ -105,7 +105,7 @@ theorem original_restricted_degree_pos {n : ℕ} {c : Fin n → Point} {r : ℝ}
     0 < (restrictedLink c (originalBlock root) v).degree a := by
   obtain ⟨b, hb, hba, hvb⟩ := another_original_neighbor h root hroot hcard
     hv a.property.2 a.property.1
-  exact FiniteLinkMaxDegree.degree_pos_of_connected _
+  exact FiniteComplex.FiniteLinkMaxDegree.degree_pos_of_connected _
     (original_restricted_link_connected h root hroot hdeep (by omega) hv)
     a ⟨b, hvb, hb⟩ (fun he => hba (congrArg Subtype.val he).symm)
 
@@ -120,15 +120,15 @@ theorem shell_restricted_endpoint {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have hvI := originalBlock_subset root hv
   obtain ⟨o, ho, hvo⟩ := (Finset.mem_filter.mp hvS).2
   obtain ⟨a, ha, hva⟩ := original_neighbor_exists root (by omega) hv
-  let S : Finset (VoronoiInteriorLink.Neighbor c v) :=
+  let S : Finset (UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c v) :=
     Finset.univ.filter (fun j => j.val ∈ Q)
-  have haS : (⟨a, hva⟩ : VoronoiInteriorLink.Neighbor c v) ∈ S := by
+  have haS : (⟨a, hva⟩ : UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c v) ∈ S := by
     simpa [S, Q] using ha
-  have hoS : (⟨o, hvo⟩ : VoronoiInteriorLink.Neighbor c v) ∉ S := by
+  have hoS : (⟨o, hvo⟩ : UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c v) ∉ S := by
     intro hh
     have hoQ : o ∈ Q := (Finset.mem_filter.mp hh).2
     exact (mem_interiorSites.mp (originalBlock_subset root hoQ)) ho
-  obtain ⟨x, hxS, y, hyS, hxy⟩ := FiniteLinkMaxDegree.exists_cross_edge
+  obtain ⟨x, hxS, y, hyS, hxy⟩ := FiniteComplex.FiniteLinkMaxDegree.exists_cross_edge
     (activeLink c v) (activeLink_connected h (mem_interiorSites.mp hvI)) S haS hoS
   have hxQ : x.val ∈ Q := (Finset.mem_filter.mp hxS).2
   have hyQ : y.val ∉ Q := by simpa [S] using hyS
@@ -164,7 +164,7 @@ theorem shell_endpoint_card_two {n : ℕ} {c : Fin n → Point} {r : ℝ}
     {v : Fin n} (hv : v ∈ originalBlock root) (hvS : v ∈ shellSites c) :
     (Finset.univ.filter (fun a : Neighbor c (originalBlock root) v =>
       (restrictedLink c (originalBlock root) v).degree a = 1)).card = 2 :=
-  FiniteLinkMaxDegree.endpoint_card_two _
+  FiniteComplex.FiniteLinkMaxDegree.endpoint_card_two _
     (original_restricted_link_connected h root hroot hdeep (by omega) hv)
     (restricted_degree_le_two h (originalBlock root) v)
     (shell_restricted_endpoint h root hroot hdeep hcard hv hvS)
@@ -200,4 +200,4 @@ theorem deep_restricted_degree_two {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralPatchLink
+end DiskCovering.Geometry.CentralPatch.CentralPatchLink

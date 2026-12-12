@@ -15,9 +15,10 @@ result transports an arbitrary placement and its *whole* angle domain.  It
 does not assert that an arbitrary cover has one of the semantic fan forms.
 -/
 
-namespace DiskCovering.N14.Classification.ModelTransport
+namespace DiskCovering.N14.Lower.Classification.ModelTransport
+open Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi BoundaryPhase
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.Radial.BoundaryPhase Geometry.Rod.BoundaryPhase
 
 def labelAt (xs : List ℕ) (i : ℕ) : ℕ := xs[i]?.getD 0
 
@@ -51,7 +52,7 @@ def Model.face {b f : ℕ} (M : Model b f) (i : ℕ) : List ℕ :=
   M.faces[i]?.getD []
 
 def Model.edges {b f : ℕ} (M : Model b f) : List (ℕ × ℕ) :=
-  IndexedRodTable.orderedEdges b 14 M.faces id Prod.mk
+  Geometry.Rod.IndexedRodTable.orderedEdges b 14 M.faces id Prod.mk
 
 def Model.Valid {b f : ℕ} (M : Model b f) : Prop :=
   0 < b ∧ b ≤ 14 ∧ M.faces.length = f ∧
@@ -173,7 +174,7 @@ theorem placement_rods {b f : ℕ} {S T : Model b f} {P : Transport}
     have hs :
         length (vsub (point (labelAt P.node.backward e.1)) (point (labelAt P.node.backward e.2))) =
         length (vsub (point (labelAt P.node.backward e.2)) (point (labelAt P.node.backward e.1))) :=
-      BoundaryPhase.length_vsub_eq_of_sqDist_eq (by unfold sqDist; ring)
+      Geometry.Radial.BoundaryPhase.length_vsub_eq_of_sqDist_eq (by unfold sqDist; ring)
     exact hs.le.trans hd
 
 theorem placement_anchors {b f : ℕ} {S T : Model b f} {P : Transport}
@@ -214,4 +215,4 @@ theorem placement_angle_domain {b f : ℕ} {S T : Model b f} {P : Transport}
     normalized_turn_bounds ((frame h).turn turn) responsibilityCap hperiod
       (fun j hj => (hgap ⟨j, hj⟩).2) i.val i.isLt.le
 
-end DiskCovering.N14.Classification.ModelTransport
+end DiskCovering.N14.Lower.Classification.ModelTransport

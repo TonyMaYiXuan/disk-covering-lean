@@ -1,14 +1,17 @@
 module
 
-public import DiskCovering.N26.Lower.B15.Macro.Winding.Blocks.Block000
+public import DiskCovering.N26.Lower.B15.Macro.Winding.Blocks
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Macro.Winding
+namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro (Pattern Realization)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
 structure Group where
-  data : CompactData.Payload
-  checked : Paths.passed data=true
+  data : Exact.Certificate.CompactStream.Payload
+  checked : DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro.Paths.passed data=true
 
 def catalogue : List Group := [
   ⟨Block000.code,Block000.checked⟩,
@@ -236,11 +239,11 @@ def catalogue : List Group := [
   ⟨Block222.code,Block222.checked⟩,
   ⟨Block223.code,Block223.checked⟩]
 
-def patterns : List Pattern := catalogue.flatMap fun g => Paths.pathNames g.data
+def patterns : List Pattern := catalogue.flatMap fun g => DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro.Paths.pathNames g.data
 
 theorem excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {s : Pattern}
     (T : Realization D s) (hs : s∈patterns) (cap : R≤workingUpper) : False := by
   obtain ⟨g,_,h⟩ := List.mem_flatMap.mp hs
-  exact Paths.block_excludes T g.data g.checked h cap
+  exact DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro.Paths.block_excludes T g.data g.checked h cap
 
-end DiskCovering.N26.Residual.B15Macro.Winding
+end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro

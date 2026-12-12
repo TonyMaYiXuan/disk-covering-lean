@@ -7,11 +7,16 @@ public import DiskCovering.N12.Upper.GeometryRanges.Block007
 
 set_option maxHeartbeats 1000000
 
-namespace DiskCovering.N12.Upper.GeometryBounds
-open DiskCovering.Interval
+namespace DiskCovering.N12.Upper.GeometrySigns.GeometryBounds
+open GeometryRanges.GeometryBounds (range104 range105 range145 range149 range164 range167 range177 range184 range202 range212 range218 range220 range225 range226 range237 range241 range243 range245 range251 range254 range54 range70 range74 range80)
+open Root (Params RootBox activeWitnesses anchors centersAt)
+open DiskCovering.N12.Upper.GeometryBounds (b104 b105 b145 b149 b164 b167 b177 b184 b202 b212 b218 b220 b225 b226 b237 b241 b243 b245 b251 b254 b54 b70 b74 b80 f1 f10 f100 f101 f102 f103 f104 f105 f106 f107 f108 f109 f11 f110 f111 f112 f113 f114 f115 f116 f117 f118 f119 f12 f120 f121 f122 f123 f124 f125 f126 f127 f128 f129 f13 f130 f131 f132 f133 f134 f135 f136 f137 f138 f139 f14 f140 f141 f142 f143 f144 f145 f146 f147 f148 f149 f15 f150 f151 f152 f153 f154 f155 f156 f157 f158 f159 f16 f160 f161 f162 f163 f164 f165 f166 f167 f168 f169 f17 f170 f171 f172 f173 f174 f175 f176 f177 f178 f179 f18 f180 f181 f182 f183 f184 f185 f186 f187 f188 f189 f19 f190 f191 f192 f193 f194 f195 f196 f197 f198 f199 f2 f20 f200 f201 f202 f203 f204 f205 f206 f207 f208 f209 f21 f210 f211 f212 f213 f214 f215 f216 f217 f218 f219 f22 f220 f221 f222 f223 f224 f225 f226 f227 f228 f229 f23 f230 f231 f232 f233 f234 f235 f236 f237 f238 f239 f24 f240 f241 f242 f243 f244 f245 f246 f247 f248 f249 f25 f250 f251 f252 f253 f254 f26 f27 f28 f29 f3 f30 f31 f32 f33 f34 f35 f36 f37 f38 f39 f4 f40 f41 f42 f43 f44 f45 f46 f47 f48 f49 f5 f50 f51 f52 f53 f54 f55 f56 f57 f58 f59 f6 f60 f61 f62 f63 f64 f65 f66 f67 f68 f69 f7 f70 f71 f72 f73 f74 f75 f76 f77 f78 f79 f8 f80 f81 f82 f83 f84 f85 f86 f87 f88 f89 f9 f90 f91 f92 f93 f94 f95 f96 f97 f98 f99)
+open Geometry.Rod (orient)
+open Geometry.Basic (cross vsub)
+open Exact.Interval
 noncomputable section
 
-attribute [local simp] Exact.vecCons_eq_fastVecCons Exact.fastVecCons
+attribute [local simp] Exact.Certificate.vecCons_eq_fastVecCons Exact.Certificate.fastVecCons
 
 theorem mesh_0_0 (x : Params) (hx : RootBox x) :
     0 < orient (vertices x 12) (vertices x 21) (vertices x 20) := by
@@ -493,4 +498,4 @@ theorem mesh_12_2 (x : Params) (hx : RootBox x) :
     norm_num [vertices, centersAt, anchors, coreWitnesses, activeWitnesses, orient, cross, vsub, sqDist]; ring
   simpa only [he] using h
 end
-end DiskCovering.N12.Upper.GeometryBounds
+end DiskCovering.N12.Upper.GeometrySigns.GeometryBounds

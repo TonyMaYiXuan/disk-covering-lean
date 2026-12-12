@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 /-! Four distinct changes, each using one edge of a labelled four-cycle,
 force one complete ordered tour of that cycle. This finite word lemma is
 independent of geometric embedding, face enumeration or numerical data. -/
-namespace DiskCovering.N14.Classification.FourCycleWord
+namespace DiskCovering.N14.Lower.Classification.FourCycleWord
 
 def next (i : Fin 4) : Fin 4 := ⟨(i.val+1)%4, by omega⟩
 
@@ -222,4 +222,4 @@ theorem prefix_stop (j : Fin 4) : (T.lengths.take (j.val+1)).sum = T.stop j := b
   rcases index_cases j with rfl | rfl | rfl | rfl <;> norm_num [lengths, count, start, stop] <;> omega
 
 end Data
-end DiskCovering.N14.Classification.FourCycleWord
+end DiskCovering.N14.Lower.Classification.FourCycleWord

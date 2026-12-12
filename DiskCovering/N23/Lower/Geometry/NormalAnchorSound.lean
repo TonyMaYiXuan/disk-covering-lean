@@ -7,9 +7,11 @@ public import DiskCovering.N23.Lower.Geometry.NormalHomogeneousActual
 
 /-! A fixed rational point gate feeds the full homogeneous normal-face
 theorem, with its original endpoint and chord phase. -/
-namespace DiskCovering.N23.Geometry.NormalAnchor
+namespace DiskCovering.N23.Lower.Geometry.NormalAnchor
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_nonneg)
 
-open DiskCovering.Interval SupportCapacity SupportCapacityGeometry SupportCapacity.TangentCertificate
+open Exact.Interval Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry Energy.SupportCapacity.TangentCertificate
 noncomputable section
 
 def realDenominator (d : Certificate) : ℝ :=
@@ -18,8 +20,8 @@ def realDenominator (d : Certificate) : ℝ :=
 
 theorem bounds {d : Certificate} (h : check d = true) :
     2*Real.sin (Real.pi*(d.q : ℝ))*Real.sin (Real.pi*(d.y : ℝ)) ≤ Real.sin (Real.pi/3) ∧
-    NormalHomogeneous.beta (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) ≤ (d.betaUpper : ℝ) ∧
-    NormalHomogeneous.gamma (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) ≤ (d.gammaUpper : ℝ) := by
+    DiskCovering.N23.Lower.Geometry.NormalHomogeneous.beta (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) ≤ (d.betaUpper : ℝ) ∧
+    DiskCovering.N23.Lower.Geometry.NormalHomogeneous.gamma (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) ≤ (d.gammaUpper : ℝ) := by
   obtain ⟨hq0,hq1,hy0,hy1,hqs,hys,hden,hprod,hbeta,hgamma⟩ := facts h
   have hc := h
   unfold check at hc
@@ -40,20 +42,20 @@ theorem bounds {d : Certificate} (h : check d = true) :
     ring
   have hdpos : 0 < realDenominator d :=
     (show (0 : ℝ) < ((denominator d).lo : ℝ) by exact_mod_cast hden).trans_le hd.1
-  have hdenEq : NormalHomogeneous.phaseDenominator (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) =
+  have hdenEq : DiskCovering.N23.Lower.Geometry.NormalHomogeneous.phaseDenominator (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) =
       (Real.pi/6)*realDenominator d := by
-    unfold NormalHomogeneous.phaseDenominator NormalHomogeneous.elastic realDenominator
+    unfold DiskCovering.N23.Lower.Geometry.NormalHomogeneous.phaseDenominator DiskCovering.N23.Lower.Geometry.NormalHomogeneous.elastic realDenominator
     ring
   have hb := (mulBounds_contains hctq (positiveInvBounds_contains hden hd)).2
   have hg := (mulBounds_contains hcty (positiveInvBounds_contains hden hd)).2
-  have hbeq : NormalHomogeneous.beta (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) =
+  have hbeq : DiskCovering.N23.Lower.Geometry.NormalHomogeneous.beta (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) =
       (Real.cos (Real.pi*(d.q : ℝ))/Real.sin (Real.pi*(d.q : ℝ)))*(realDenominator d)⁻¹ := by
-    unfold NormalHomogeneous.beta
+    unfold DiskCovering.N23.Lower.Geometry.NormalHomogeneous.beta
     rw [hdenEq]
     field_simp [Real.pi_ne_zero,hdpos.ne']
-  have hgeq : NormalHomogeneous.gamma (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) =
+  have hgeq : DiskCovering.N23.Lower.Geometry.NormalHomogeneous.gamma (Real.pi*(d.q : ℝ)) (Real.pi*(d.y : ℝ)) =
       (Real.cos (Real.pi*(d.y : ℝ))/Real.sin (Real.pi*(d.y : ℝ)))*(realDenominator d)⁻¹ := by
-    unfold NormalHomogeneous.gamma
+    unfold DiskCovering.N23.Lower.Geometry.NormalHomogeneous.gamma
     rw [hdenEq]
     field_simp [Real.pi_ne_zero,hdpos.ne']
   have hp := (scaleBounds_contains (mulBounds_contains hsq hsy) 2).2
@@ -91,7 +93,7 @@ theorem actual {d : Certificate} (h : check d = true) {A B : Point} {a p : ℝ}
   have hy : Real.pi*(d.y : ℝ) ∈ Set.Ioo (0 : ℝ) (Real.pi/2) := by
     constructor <;> nlinarith only [Real.pi_pos,hy0R,hy1R]
   obtain ⟨hproduct,hb,hg⟩ := bounds h
-  have hn := NormalHomogeneous.actual_normal ha hp hA hE hphase hq hy hproduct
+  have hn := DiskCovering.N23.Lower.Geometry.NormalHomogeneous.actual_normal ha hp hA hE hphase hq hy hproduct
   have hx : 0 ≤ Real.arcsin (U/length A)/Real.pi := by
     apply div_nonneg _ Real.pi_pos.le
     have hr : 0 ≤ U/length A := div_nonneg U_pos.le (length_nonneg A)
@@ -101,4 +103,4 @@ theorem actual {d : Certificate} (h : check d = true) {A B : Point} {a p : ℝ}
   linarith only [hn,hb',hg']
 
 end
-end DiskCovering.N23.Geometry.NormalAnchor
+end DiskCovering.N23.Lower.Geometry.NormalAnchor

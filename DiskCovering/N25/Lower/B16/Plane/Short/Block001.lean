@@ -5,12 +5,12 @@ public import DiskCovering.N25.Lower.B16.Plane.Actual
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Short.Block001
+namespace DiskCovering.N25.Lower.B16.Plane.Short.Block001
 
 theorem actual_check : ((fun l : List (ℚ × ℚ) => l.all (fun b => decide (b.1<b.2 ∧ b.2-b.1<1/8)))) ([((1413/100000),(4773/100000)), ((1639/25000),(2779/25000)), ((2481/20000),(18489/100000)), ((9843/50000),(24591/100000)), ((24147/100000),(27153/100000)), ((283/1000),(31889/100000)), ((15563/50000),(38909/100000)), ((4763/12500),(41781/100000)), ((45151/100000),(48251/100000)), ((1047/2000),(27483/50000)), ((2947/5000),(62341/100000)), ((16547/25000),(34563/50000)), ((72853/100000),(38213/50000)), ((10017/12500),(41587/50000)), ((86843/100000),(90401/100000)), ((589/625),(97399/100000))]) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 open scoped BigOperators
 
 theorem t0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
@@ -245,10 +245,10 @@ private theorem bound0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -370,13 +370,13 @@ private theorem bound1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
   rw [sameArc] at q275
   push_cast at q275
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q436 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   push_cast at q436
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -501,16 +501,16 @@ private theorem bound2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     exact P.short_price 20 0 ear0 true false true rfl
   push_cast at q345
   have q417 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 true true
   push_cast at q417
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -636,10 +636,10 @@ private theorem bound3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
   rw [sameArc] at q275
   push_cast at q275
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -749,13 +749,13 @@ private theorem bound4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -871,10 +871,10 @@ private theorem bound5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q423 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 true true
   push_cast at q423
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -981,16 +981,16 @@ private theorem bound6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
   rw [sameArc] at q275
   push_cast at q275
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1249,10 +1249,10 @@ private theorem bound8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q422 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 true true
   push_cast at q422
   have q436 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   push_cast at q436
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1374,13 +1374,13 @@ private theorem bound9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q417 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 true true
   push_cast at q417
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q441 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false false
   push_cast at q441
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1514,10 +1514,10 @@ private theorem bound10 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q275
   push_cast at q275
   have q422 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 true true
   push_cast at q422
   have q436 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   push_cast at q436
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1637,16 +1637,16 @@ private theorem bound11 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q261
   push_cast at q261
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q436 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   push_cast at q436
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1769,7 +1769,7 @@ private theorem bound12 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q436 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   push_cast at q436
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -1876,19 +1876,19 @@ private theorem bound13 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q259
   push_cast at q259
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2021,10 +2021,10 @@ private theorem bound14 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q422 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 true true
   push_cast at q422
   have q436 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   push_cast at q436
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2140,16 +2140,16 @@ private theorem bound15 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q275
   push_cast at q275
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q425 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 2)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.X 2) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true false
   push_cast at q425
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2274,10 +2274,10 @@ private theorem bound16 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q442 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 false false
   push_cast at q442
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2398,13 +2398,13 @@ private theorem bound17 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 20 0 ear0 true false true rfl
   push_cast at q345
   have q417 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 true true
   push_cast at q417
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q441 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false false
   push_cast at q441
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2535,10 +2535,10 @@ private theorem bound18 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q442 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 false false
   push_cast at q442
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2666,13 +2666,13 @@ private theorem bound19 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q275
   push_cast at q275
   have q417 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 true true
   push_cast at q417
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q441 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false false
   push_cast at q441
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2795,10 +2795,10 @@ private theorem bound20 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q442 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 false false
   push_cast at q442
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -2930,13 +2930,13 @@ private theorem bound21 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q275
   push_cast at q275
   have q417 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 true true
   push_cast at q417
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q441 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false false
   push_cast at q441
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3062,10 +3062,10 @@ private theorem bound22 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q438 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 false false
   push_cast at q438
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3185,13 +3185,13 @@ private theorem bound23 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q417 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 true true
   push_cast at q417
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3315,7 +3315,7 @@ private theorem bound24 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 21 0 ear0 true false true rfl
   push_cast at q347
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3437,10 +3437,10 @@ private theorem bound25 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q275
   push_cast at q275
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3566,10 +3566,10 @@ private theorem bound26 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 20 0 ear0 true false true rfl
   push_cast at q345
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q438 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 false false
   push_cast at q438
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3686,13 +3686,13 @@ private theorem bound27 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q275
   push_cast at q275
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3819,10 +3819,10 @@ private theorem bound28 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 20 0 ear0 true false true rfl
   push_cast at q345
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q438 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 0+P.arc 2)+(((11/5) : ℚ) : ℝ)/2*(P.X 0+P.X 2) ≤ (((197173/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 0 0 ear0 false false
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 0 0 ear0 false false
   push_cast at q438
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -3942,10 +3942,10 @@ private theorem bound29 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 22 0 ear0 true false true rfl
   push_cast at q349
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q437 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((429767/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 6 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 6 0 ear0 false true
   push_cast at q437
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -4080,10 +4080,10 @@ private theorem bound30 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
     exact P.short_price 20 0 ear0 true false true rfl
   push_cast at q345
   have q420 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 true true
   push_cast at q420
   have q434 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+(((8/5) : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((193643/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 3 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 3 0 ear0 false true
   push_cast at q434
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -4195,13 +4195,13 @@ private theorem bound31 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16
   rw [sameArc] at q275
   push_cast at q275
   have q418 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((1 : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+((3 : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((443269/1000000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 1 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 1 0 ear0 true true
   push_cast at q418
   have q421 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((17/10) : ℚ) : ℝ)/2*(P.arc 7+P.arc 1)+(((11/5) : ℚ) : ℝ)/2*(P.Y 7+P.Y 1) ≤ (((209363/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 4 0 ear0 true true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 4 0 ear0 true true
   push_cast at q421
   have q436 : (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((5/2) : ℚ) : ℝ)/2*(P.arc 0+P.arc 1)+((1 : ℚ) : ℝ)/2*(P.X 0+P.Y 1) ≤ (((202081/500000) : ℚ) : ℝ) := by
-    exact LensEnvelope.ear_price P 5 0 ear0 false true
+    exact DiskCovering.N25.Lower.B16.LensEnvelope.ear_price P 5 0 ear0 false true
   push_cast at q436
   have q446 : -1*(P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7)≤-1 := by
     linarith only [hw]
@@ -4282,4 +4282,4 @@ theorem bounds
     (589/625)≤theta P Finset.univ 15 ∧ theta P Finset.univ 15≤(97399/100000) :=
   ⟨bound0 P domain, bound1 P domain, bound2 P domain, bound3 P domain, bound4 P domain, bound5 P domain, bound6 P domain, bound7 P domain, bound8 P domain, bound9 P domain, bound10 P domain, bound11 P domain, bound12 P domain, bound13 P domain, bound14 P domain, bound15 P domain, bound16 P domain, bound17 P domain, bound18 P domain, bound19 P domain, bound20 P domain, bound21 P domain, bound22 P domain, bound23 P domain, bound24 P domain, bound25 P domain, bound26 P domain, bound27 P domain, bound28 P domain, bound29 P domain, bound30 P domain, bound31 P domain⟩
 
-end DiskCovering.N25.B16.Plane.Short.Block001
+end DiskCovering.N25.Lower.B16.Plane.Short.Block001

@@ -6,7 +6,7 @@ public import DiskCovering.Geometry.Rod.MeshCertificate
 
 /-! Generated 42-step cover certificate, exact zero quotients and original root16 face witnesses. -/
 namespace DiskCovering.N14.Upper.Input
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 def steps : List Step := [
   .edge 9 0 32 10,

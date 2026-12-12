@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreAnchorCap
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -91,4 +92,4 @@ theorem twoCore_unit_fan_W_price (ρ : ℝ) (s : TwoCoreInput ρ)
   linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

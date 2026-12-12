@@ -8,20 +8,20 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord
 shift makes its BI letter at index i exactly the old BI letter at rev i.
 No face, site, or witness is replaced. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.MixedWord.Order
+namespace DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order
 
-open UnitDiskVoronoi SupportedCycle FiniteDirectedCycles ForwardWord
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord
 noncomputable section
 
-variable {R : ℝ} {D : Classification.Data R} (W : MixedWord.Order (D:=D))
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R} (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D))
 
-def reversed : MixedWord.Order (D:=D) where
+def reversed : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D) where
   count := W.count
   lower := W.lower
   face := ((reversal W.count).trans W.next).trans W.face
   adjacent := by
     intro i
-    change (MixedFaces.graph D.prepared.center).Adj
+    change (DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.graph D.prepared.center).Adj
       (W.face (W.next (reversal W.count i)))
       (W.face (W.next (reversal W.count (W.next i))))
     rw [reversal_step]
@@ -49,7 +49,7 @@ theorem reversed_edge (i : Fin W.count) : W.reversed.edge i=W.edge (reversal W.c
       (W.face (W.next (reversal W.count (W.next i)))).val.linkTriangle.edges
     rw [reversal_step]
     exact (W.edge_spec (reversal W.count i)).2.1
-  exact UnitDiskVoronoi.actualLink_unique_face_of_two_edges D.prepared.general_position.no_three
+  exact Geometry.UnitDiskVoronoi.actualLink_unique_face_of_two_edges D.prepared.general_position.no_three
     f g (W.reversed.edge i) (W.edge (reversal W.count i)) hfg hne
     h₁f h₁g h₂f h₂g
 
@@ -103,4 +103,4 @@ theorem reversal_previous (i : Fin W.count) :
     (congrArg W.inner (W.reversal_previous i))
 
 end
-end DiskCovering.N20.Classification.NormalForms.MixedWord.Order
+end DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order

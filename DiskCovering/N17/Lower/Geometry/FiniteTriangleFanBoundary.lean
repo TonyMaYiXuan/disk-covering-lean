@@ -9,7 +9,8 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 classification.  The computation depends only on the finite triangle
 slots, so consumers retain their own actual-face correspondence. -/
 
-namespace DiskCovering.FiniteTriangleFan
+namespace DiskCovering.N17.Lower.Geometry.FiniteTriangleFan
+open DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan (Triangle triangles4 triangles5 vertices)
 
 open scoped BigOperators
 
@@ -27,4 +28,4 @@ theorem fanMultiplicity5_one : ∀ pivot u v : Fin 5, u ≠ v →
     (fanMultiplicity triangles5 pivot u v = 1 ↔
       u = finRotate 5 v ∨ v = finRotate 5 u) := by native_decide
 
-end DiskCovering.FiniteTriangleFan
+end DiskCovering.N17.Lower.Geometry.FiniteTriangleFan

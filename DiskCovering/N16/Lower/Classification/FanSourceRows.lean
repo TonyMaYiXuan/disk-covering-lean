@@ -10,12 +10,13 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 /-! The two core sizes share one face-to-rod transport. The outer site
 rotation names the actual anchor at the right end of each owner arc. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -94,4 +95,4 @@ theorem fan_source_from_actual_rows (ρ : ℝ) (s : TwoCoreInput ρ)
       (by simpa [Face.sites, faceVertices, witness] using hw v hv')
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

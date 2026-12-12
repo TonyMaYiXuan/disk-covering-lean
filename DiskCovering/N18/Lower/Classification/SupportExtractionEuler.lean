@@ -15,10 +15,11 @@ face-boundary independence descend to this subcomplex. Connectivity and the
 boundary incidence counts are those of the same selected supported circle.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles FiniteCycleFilling InnerDiskChains
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.FiniteComplex.FiniteCycleFilling DiskCovering.N18.Lower.Classification.InnerDiskChains
 
 noncomputable section
 set_option maxHeartbeats 0
@@ -338,7 +339,7 @@ theorem inner_face_edge_count (f : InnerFace P) :
   have hbc := hv.2.1.ne
   have hca := hv.2.2.ne
   have hthree : (triangle P f.val).edges.card=3 := by
-    simp [FiniteLinkEuler.Triangle.edges,hab,hbc,hca,
+    simp [Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,hab,hbc,hca,
       Ne.symm hab,Ne.symm hca]
   change T.card=3
   omega
@@ -347,7 +348,7 @@ theorem inner_euler (S : SupportedExtraction P) :
     P.innerSites.card+(innerFaces P).card=(innerEdges P).card+1 := by
   obtain ⟨v,hv,_⟩ := S.origin.actual_origin_site
   have : Nonempty (InnerChainVertex P) := ⟨⟨v,hv⟩⟩
-  have h := InnerChainEuler.euler_of_cycle_filling (innerSrc P) (innerDst P)
+  have h := DiskCovering.N18.Lower.Classification.InnerChainEuler.euler_of_cycle_filling (innerSrc P) (innerDst P)
     (innerSrc_ne_dst P) (S.inner_labelConnected P) (innerFaceBoundary P)
     (innerFaceBoundary_independent P) (innerFaceBoundary_closed P) (inner_cycle_filling P)
   simpa only [InnerChainVertex,InnerFace,InnerEdge,Fintype.card_coe] using h
@@ -357,15 +358,15 @@ No faces or edges have been added, deleted or supplied independently. -/
 theorem inner_face_count :
     (innerFaces P).card+S.circle.length+2=2*P.innerSites.card ∧
       (innerFaces P).card=2*P.innerSites.card-S.circle.length-2 := by
-  have hinc := InnerChainEuler.triangular_incidence_count
+  have hinc := DiskCovering.N18.Lower.Classification.InnerChainEuler.triangular_incidence_count
     (fun f : InnerFace P => fun e : InnerEdge P => incident P f.val e.val.val)
     (S.innerBoundarySet P) (inner_face_edge_count P) (S.inner_incidence_count P)
   have hinc' : 3*(innerFaces P).card+S.circle.length=2*(innerEdges P).card := by
     simpa only [InnerFace,InnerEdge,Fintype.card_coe,S.innerBoundarySet_card P] using hinc
-  exact ⟨InnerChainEuler.triangular_disk_equation (S.inner_euler P) hinc',
-    InnerChainEuler.triangular_disk_faces (S.inner_euler P) hinc'⟩
+  exact ⟨DiskCovering.N18.Lower.Classification.InnerChainEuler.triangular_disk_equation (S.inner_euler P) hinc',
+    DiskCovering.N18.Lower.Classification.InnerChainEuler.triangular_disk_faces (S.inner_euler P) hinc'⟩
 
 end SupportedExtraction
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

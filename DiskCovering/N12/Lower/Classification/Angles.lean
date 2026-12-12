@@ -19,11 +19,12 @@ the indexing and gauge choices before any metric or energy certificate is
 applied.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (Rotation)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.RelativeBoundaryAngle
-open DiskCovering.Exact.GapAngleBox
+open Geometry.UnitDiskVoronoi
+open Geometry.Wheel.RelativeBoundaryAngle
+open Exact.Interval.GapAngleBox
 open scoped BigOperators
 
 noncomputable section
@@ -74,6 +75,7 @@ theorem segmentSum_of_differences {n : ℕ} (a : Fin (n+1) → ℝ)
   ring
 
 namespace ActualCoverData
+open Geometry.Basic (Rotation)
 
 variable {target arcCap : ℝ} (D : ActualCoverData target arcCap)
 
@@ -153,8 +155,8 @@ theorem metricAnchor_eq (i : Fin D.B) :
     D.metricAnchor i = unitPoint (D.metricAngle i.castSucc) := by
   rw [D.metricAngle_start]
   apply Prod.ext <;>
-    simp only [metricAnchor, metricRotation, Rotation.apply, switchAnchor, anchorLift,
-      unitPoint, PolarChordDistance.polarPoint, one_mul, Real.cos_sub, Real.sin_sub]
+    simp only [metricAnchor, metricRotation, Geometry.Basic.Rotation.apply, switchAnchor, anchorLift,
+      unitPoint, Geometry.Wheel.PolarChordDistance.polarPoint, one_mul, Real.cos_sub, Real.sin_sub]
   · ring
   · ring
 
@@ -164,14 +166,14 @@ theorem metricAnchor_rods (i : Fin D.B) :
       (D.metricCenter (D.boundaryLabel (D.cycle.next i))) ≤ D.ρ^2 := by
   change sqDist (D.metricRotation.apply _) (D.metricRotation.apply _) ≤ D.ρ^2 ∧
     sqDist (D.metricRotation.apply _) (D.metricRotation.apply _) ≤ D.ρ^2
-  simp only [Rotation.sqDist_apply]
+  simp only [Geometry.Basic.Rotation.sqDist_apply]
   exact D.switchAnchor_rods i
 
 theorem metricWitness_rods (f : D.Face) {i : Fin (D.B+D.I)}
     (hi : i ∈ D.labeledFace f) :
     sqDist (D.metricWitness f) (D.metricCenter i) ≤ D.ρ^2 := by
   change sqDist (D.metricRotation.apply _) (D.metricRotation.apply _) ≤ D.ρ^2
-  rw [Rotation.sqDist_apply]
+  rw [Geometry.Basic.Rotation.sqDist_apply]
   exact D.labeled_face_rods f hi
 
 theorem metric_cover : covers (D.B+D.I) D.metricCenter D.ρ :=
@@ -184,7 +186,7 @@ theorem metric_chord (i j : Fin D.B) (hij : i ≤ j) :
   change segmentSumR D.metricGap i.val j.val =
     D.metricAngle j.castSucc - D.metricAngle i.castSucc at hseg
   rw [hseg, D.metricAnchor_eq, D.metricAnchor_eq, Real.cos_sub]
-  simp only [unitPoint, PolarChordDistance.polarPoint, one_mul, sqDist]
+  simp only [unitPoint, Geometry.Wheel.PolarChordDistance.polarPoint, one_mul, sqDist]
   nlinarith [Real.sin_sq_add_cos_sq (D.metricAngle i.castSucc),
     Real.sin_sq_add_cos_sq (D.metricAngle j.castSucc)]
 
@@ -200,4 +202,4 @@ end ActualCoverData
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

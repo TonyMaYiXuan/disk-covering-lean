@@ -7,9 +7,9 @@ meta import DiskCovering.N26.Lower.Candidate.Hessian.Ordered
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open QuarticSimplex HarmonicFourier
+open Energy.Simplex.QuarticSimplex Energy.Harmonic.HarmonicFourier
 
 private theorem mode_list : actual.modes=List.ofFn record := by native_decide
 
@@ -117,4 +117,4 @@ theorem full_phase_bound (x : Anchor → ℝ) (hx : ∀ i, 0≤x i) (hS : ∑ i,
   linarith [paid v]
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

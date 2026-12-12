@@ -2,24 +2,6 @@ module
 
 public import DiskCovering.N22.Lower.Residual.MarkedPointCertificate
 meta import DiskCovering.N22.Lower.Residual.MarkedPointCertificate
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 
 @[expose] public section
 
@@ -27,11 +9,11 @@ meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 The embedded F record is used only for the same-reference radial and
 arcsine enclosures; its auxiliary intercept 1 is itself checked. -/
 
-namespace DiskCovering.N22.Residual.MarkedLines
+namespace DiskCovering.N22.Lower.Residual.MarkedLines
 
-open MarkedPointCertificate
+open DiskCovering.N22.Lower.Residual.MarkedPointCertificate
 
-def mark7_J_base : ScalarPointCertificate.Certificate :=
+def mark7_J_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (16262781 / 1000000000)
     price := 0
@@ -57,7 +39,7 @@ theorem mark7_J_check : check mark7_J_certificate = true := by native_decide
 theorem mark7_J : CapacityLine .markedSingle (9 / 10) (64943 / 500000) := by
   simpa [mark7_J_certificate] using check_sound mark7_J_certificate mark7_J_check
 
-def mark6same_M_base : ScalarPointCertificate.Certificate :=
+def mark6same_M_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (12415999 / 1000000000)
     price := 0
@@ -83,7 +65,7 @@ theorem mark6same_M_check : check mark6same_M_certificate = true := by native_de
 theorem mark6same_M : CapacityLine .markedDouble (16 / 25) (1061777 / 5000000) := by
   simpa [mark6same_M_certificate] using check_sound mark6same_M_certificate mark6same_M_check
 
-def mark6different_J_base : ScalarPointCertificate.Certificate :=
+def mark6different_J_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (14225599 / 1000000000)
     price := 0
@@ -109,7 +91,7 @@ theorem mark6different_J_check : check mark6different_J_certificate = true := by
 theorem mark6different_J : CapacityLine .markedSingle (3 / 4) (318989 / 2500000) := by
   simpa [mark6different_J_certificate] using check_sound mark6different_J_certificate mark6different_J_check
 
-def mark13_M_base : ScalarPointCertificate.Certificate :=
+def mark13_M_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (5507 / 200000)
     price := 0
@@ -135,7 +117,7 @@ theorem mark13_M_check : check mark13_M_certificate = true := by native_decide
 theorem mark13_M : CapacityLine .markedDouble 4 (2912159 / 10000000) := by
   simpa [mark13_M_certificate] using check_sound mark13_M_certificate mark13_M_check
 
-def mark14_J_base : ScalarPointCertificate.Certificate :=
+def mark14_J_base : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (23525503 / 1000000000)
     price := 0
@@ -161,4 +143,4 @@ theorem mark14_J_check : check mark14_J_certificate = true := by native_decide
 theorem mark14_J : CapacityLine .markedSingle (9 / 5) (741597 / 5000000) := by
   simpa [mark14_J_certificate] using check_sound mark14_J_certificate mark14_J_check
 
-end DiskCovering.N22.Residual.MarkedLines
+end DiskCovering.N22.Lower.Residual.MarkedLines

@@ -10,9 +10,9 @@ public import DiskCovering.N27.Lower.Classification.NativeKernelBridge
 All pairs use one actual gap vector and its one deficit vector. References
 need not form a closed reference circle: the complete linear term is kept.
 The original physical weights will be bound by the physical consumer. -/
-namespace DiskCovering.N27.Residual.ElementaryPhaseBatch
+namespace DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch
 open scoped BigOperators
-open DiskCovering.Interval Exact MomentPhaseBatch
+open DiskCovering.Exact.Interval DiskCovering.Exact DiskCovering.N27.Lower.Exact DiskCovering.Exact.Certificate DiskCovering.N27.Lower.Residual.MomentPhaseBatch
 
 def gapBox (B : ℕ) (cap : ℚ) : GapAngleBox B := ⟨fun _ => 0, fun _ => cap⟩
 
@@ -29,15 +29,15 @@ structure Pair (B : ℕ) where
 namespace Pair
 def width {B : ℕ} (p : Pair B) : ℚ := max (-p.shift.lo) p.shift.hi
 def segmentBounds {B : ℕ} (p : Pair B) (cap : ℚ) : ℚ × ℚ :=
-  GapAngleBox.pairSegmentBounds (gapBox B cap)
-    (2*ScalarTrigInterval.piBounds.lo) (2*ScalarTrigInterval.piBounds.hi) p.left.val p.right.val
+  DiskCovering.Exact.Interval.GapAngleBox.pairSegmentBounds (gapBox B cap)
+    (2*DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds.lo) (2*DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds.hi) p.left.val p.right.val
 def inSegment {B : ℕ} (p : Pair B) (i : Fin B) : Prop :=
   p.left.val ≤ i.val ∧ i.val < p.right.val
 instance {B : ℕ} (p : Pair B) (i : Fin B) : Decidable (p.inSegment i) := by
   unfold inSegment
   infer_instance
 def constant {B : ℕ} (p : Pair B) (cap : ℚ) : ℚ :=
-  GapAngleBox.segmentSumQ (fun _ : Fin B => cap) p.left.val p.right.val-p.reference
+  DiskCovering.Exact.Interval.GapAngleBox.segmentSumQ (fun _ : Fin B => cap) p.left.val p.right.val-p.reference
 def energyBounds {B : ℕ} (p : Pair B) : Bounds :=
   scaleBounds (subBounds (pointBounds 1) p.cosine) (2*p.weight)
 def linearBounds {B : ℕ} (p : Pair B) : Bounds := scaleBounds p.sine (2*p.weight)
@@ -60,34 +60,34 @@ def Valid {B : ℕ} (p : Pair B) (cap : ℚ) : Prop :=
   p.left < p.right ∧ 0 ≤ p.weight ∧ p.shift.lo ≤ 0 ∧ 0 ≤ p.shift.hi ∧
     p.shift.lo ≤ (p.segmentBounds cap).1-p.reference ∧
     (p.segmentBounds cap).2-p.reference ≤ p.shift.hi ∧
-    RationalTrig.checkCosRadian p.reference p.cosine.lo p.cosine.hi=true ∧
-    RationalTrig.checkSinRadian p.reference p.sine.lo p.sine.hi=true
+    DiskCovering.Exact.Interval.RationalTrig.checkCosRadian p.reference p.cosine.lo p.cosine.hi=true ∧
+    DiskCovering.Exact.Interval.RationalTrig.checkSinRadian p.reference p.sine.lo p.sine.hi=true
 instance {B : ℕ} (p : Pair B) (cap : ℚ) : Decidable (p.Valid cap) := by
   unfold Valid
   infer_instance
 
 noncomputable def displacement {B : ℕ} (p : Pair B) (g : Fin B → ℝ) : ℝ :=
-  GapAngleBox.segmentSumR g p.left.val p.right.val-(p.reference : ℝ)
+  DiskCovering.Exact.Interval.GapAngleBox.segmentSumR g p.left.val p.right.val-(p.reference : ℝ)
 noncomputable def segmentDeficit {B : ℕ} (p : Pair B) (x : Fin B → ℝ) : ℝ :=
   ∑ i, if p.inSegment i then x i else 0
 noncomputable def energy {B : ℕ} (p : Pair B) (g : Fin B → ℝ) : ℝ :=
-  2*(p.weight : ℝ)*(1-Real.cos (GapAngleBox.segmentSumR g p.left.val p.right.val))
+  2*(p.weight : ℝ)*(1-Real.cos (DiskCovering.Exact.Interval.GapAngleBox.segmentSumR g p.left.val p.right.val))
 
 theorem displacement_bounds {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
-    (g : Fin B → ℝ) (hg : DeficitPhaseBatch.Domain cap g) :
+    (g : Fin B → ℝ) (hg : DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.Domain cap g) :
     Contains p.shift (p.displacement g) := by
   have hb : (gapBox B cap).Contains g := by
-    simpa [GapAngleBox.contains_iff, gapBox] using hg.1
-  have hlo : ((2*ScalarTrigInterval.piBounds.lo : ℚ) : ℝ) ≤ ∑ i, g i := by
+    simpa [DiskCovering.Exact.Interval.GapAngleBox.contains_iff, gapBox] using hg.1
+  have hlo : ((2*DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds.lo : ℚ) : ℝ) ≤ ∑ i, g i := by
     rw [hg.2]
     push_cast
-    linarith [ScalarTrigInterval.pi_contains.1]
-  have hhi : (∑ i, g i) ≤ ((2*ScalarTrigInterval.piBounds.hi : ℚ) : ℝ) := by
+    linarith [DiskCovering.Exact.Interval.ScalarTrigInterval.pi_contains.1]
+  have hhi : (∑ i, g i) ≤ ((2*DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds.hi : ℚ) : ℝ) := by
     rw [hg.2]
     push_cast
-    linarith [ScalarTrigInterval.pi_contains.2]
-  have hs := GapAngleBox.segment_bounds_of_box_sum (gapBox B cap)
-    (2*ScalarTrigInterval.piBounds.lo) (2*ScalarTrigInterval.piBounds.hi)
+    linarith [DiskCovering.Exact.Interval.ScalarTrigInterval.pi_contains.2]
+  have hs := DiskCovering.Exact.Interval.GapAngleBox.segment_bounds_of_box_sum (gapBox B cap)
+    (2*DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds.lo) (2*DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds.hi)
     g p.left.val p.right.val hb hlo hhi
   have hl : (p.shift.lo : ℝ) ≤ ((p.segmentBounds cap).1 : ℝ)-(p.reference : ℝ) := by
     exact_mod_cast hp.2.2.2.2.1
@@ -101,15 +101,15 @@ theorem displacement_abs {B : ℕ} (p : Pair B) {t : ℝ} (ht : Contains p.shift
   have hl : -p.width ≤ p.shift.lo := by
     dsimp [width]
     linarith [le_max_left (-p.shift.lo) p.shift.hi]
-  exact Interval.abs_le ht (by exact_mod_cast hl) (by exact_mod_cast le_max_right (-p.shift.lo) p.shift.hi)
+  exact DiskCovering.Exact.Interval.abs_le ht (by exact_mod_cast hl) (by exact_mod_cast le_max_right (-p.shift.lo) p.shift.hi)
 
 theorem remainder_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
     {t : ℝ} (ht : Contains p.shift t) :
-    (p.minorant : ℝ)*t^2 ≤ AnchoredTaylor.remainder p.reference t := by
-  have hc := RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
-  have hs := RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
+    (p.minorant : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder p.reference t := by
+  have hc := DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
+  have hs := DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
   have hT := p.displacement_abs ht
-  have hcos := AnchoredTaylor.cosine_scaled_lower hc.1 hc.2 hT
+  have hcos := Energy.Analytic.AnchoredTaylor.cosine_scaled_lower hc.1 hc.2 hT
   have hlo : (p.shift.lo : ℝ) ≤ 0 := by exact_mod_cast hp.2.2.1
   have hhi : (0 : ℝ) ≤ p.shift.hi := by exact_mod_cast hp.2.2.2.1
   have hsin : (p.sineCoefficient : ℝ)*t^2 ≤ Real.sin (p.reference : ℝ)*(2*(Real.sin t-t)) := by
@@ -118,14 +118,14 @@ theorem remainder_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
     · have hs0 : 0 ≤ Real.sin (p.reference : ℝ) :=
         (by exact_mod_cast hpos : (0 : ℝ) ≤ p.sine.lo).trans hs.1
       simpa only [Rat.cast_neg, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, neg_mul] using
-        AnchoredTaylor.sine_scaled_lower_nonneg hs0 hs.2 ht.1 ht.2 hlo hhi
+        Energy.Analytic.AnchoredTaylor.sine_scaled_lower_nonneg hs0 hs.2 ht.1 ht.2 hlo hhi
     · have hs0 : Real.sin (p.reference : ℝ) ≤ 0 :=
         hs.2.trans (by exact_mod_cast hneg : (p.sine.hi : ℝ) ≤ 0)
       simpa only [Rat.cast_neg, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, neg_mul] using
-        AnchoredTaylor.sine_scaled_lower_nonpos hs0 hs.1 ht.1 ht.2 hlo hhi
-    · have h := B14Angle.symmetric_sine_support hT (absUpper_sound hs)
+        Energy.Analytic.AnchoredTaylor.sine_scaled_lower_nonpos hs0 hs.1 ht.1 ht.2 hlo hhi
+    · have h := DiskCovering.N27.Lower.Residual.B14Angle.symmetric_sine_support hT (absUpper_sound hs)
       simpa only [Rat.cast_neg, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, neg_mul] using h
-  rw [AnchoredTaylor.remainder_identity]
+  rw [Energy.Analytic.AnchoredTaylor.remainder_identity]
   have hmax : ((max p.cosine.hi 0 : ℚ) : ℝ) = max (p.cosine.hi : ℝ) 0 := by
     by_cases h : p.cosine.hi ≤ 0
     · rw [max_eq_right h, max_eq_right (by exact_mod_cast h)]
@@ -159,7 +159,7 @@ theorem polynomial_eval {B : ℕ} (p : Pair B) (cap : ℚ) (x : Fin B → ℝ) :
 
 theorem displacement_deficit {B : ℕ} (p : Pair B) (cap : ℚ) (g : Fin B → ℝ) :
     p.displacement g = (p.constant cap : ℝ)-p.segmentDeficit (fun i => (cap : ℝ)-g i) := by
-  unfold displacement constant GapAngleBox.segmentSumQ GapAngleBox.segmentSumR segmentDeficit
+  unfold displacement constant DiskCovering.Exact.Interval.GapAngleBox.segmentSumQ DiskCovering.Exact.Interval.GapAngleBox.segmentSumR segmentDeficit
   push_cast
   simp only [apply_ite, Rat.cast_zero]
   have hid : (∑ i : Fin B, if p.inSegment i then (cap : ℝ) else 0)-
@@ -176,7 +176,7 @@ theorem displacement_deficit {B : ℕ} (p : Pair B) (cap : ℚ) (g : Fin B → �
 
 /-- Full quadratic lower bound, including every linear residual. -/
 theorem polynomial_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
-    (g : Fin B → ℝ) (hg : DeficitPhaseBatch.Domain cap g) :
+    (g : Fin B → ℝ) (hg : DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.Domain cap g) :
     (p.polynomial cap).eval (fun i => (cap : ℝ)-g i) ≤ p.energy g := by
   let x : Fin B → ℝ := fun i => (cap : ℝ)-g i
   have hu : 0 ≤ p.segmentDeficit x := by
@@ -185,8 +185,8 @@ theorem polynomial_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
     by_cases hi : p.inSegment i
     · simpa only [ite_eq_left hi] using sub_nonneg.mpr (hg.1 i).2
     · simp only [ite_eq_right hi, le_refl]
-  have hc := RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
-  have hs := RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
+  have hc := DiskCovering.Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.1
+  have hs := DiskCovering.Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ hp.2.2.2.2.2.2.2
   have he0 : (p.energyBounds.lo : ℝ) ≤
       2*(p.weight : ℝ)*(1-Real.cos (p.reference : ℝ)) := by
     have h := (scaleBounds_contains (subBounds_contains (pointBounds_contains 1) hc) (2*p.weight)).1
@@ -202,8 +202,8 @@ theorem polynomial_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
     (p.remainder_lower cap hp (p.displacement_bounds cap hp g hg))
     (by exact_mod_cast hp.2.1 : (0 : ℝ) ≤ p.weight)
   have harg : (p.reference : ℝ)+p.displacement g =
-      GapAngleBox.segmentSumR g p.left.val p.right.val := by unfold displacement; ring
-  rw [AnchoredTaylor.remainder, harg, p.displacement_deficit cap g] at hm
+      DiskCovering.Exact.Interval.GapAngleBox.segmentSumR g p.left.val p.right.val := by unfold displacement; ring
+  rw [Energy.Analytic.AnchoredTaylor.remainder, harg, p.displacement_deficit cap g] at hm
   rw [p.polynomial_eval]
   dsimp only [x] at hu hLu
   simp only [constantLower, linearLower, quadratic, energy, Rat.cast_add,
@@ -214,8 +214,8 @@ theorem polynomial_lower {B : ℕ} (p : Pair B) (cap : ℚ) (hp : p.Valid cap)
   decide (p.left < p.right ∧ 0 ≤ p.weight ∧ p.shift.lo ≤ 0 ∧ 0 ≤ p.shift.hi ∧
     p.shift.lo ≤ (p.segmentBounds cap).1 - p.reference ∧
     (p.segmentBounds cap).2 - p.reference ≤ p.shift.hi) &&
-  Classification.NativeKernel.checkCosRadian p.reference p.cosine.lo p.cosine.hi &&
-  Classification.NativeKernel.checkSinRadian p.reference p.sine.lo p.sine.hi
+  DiskCovering.N27.Lower.NativeKernel.checkCosRadian p.reference p.cosine.lo p.cosine.hi &&
+  DiskCovering.N27.Lower.NativeKernel.checkSinRadian p.reference p.sine.lo p.sine.hi
 
 theorem validCheckFast_eq {B : ℕ} (p : Pair B) (cap : ℚ) :
     p.validCheckFast cap = decide (p.Valid cap) := by
@@ -235,7 +235,7 @@ structure Certificate (B pairs : ℕ) where
 
 namespace Certificate
 def pairPolynomial {B e : ℕ} (c : Certificate B e) : Polynomial B :=
-  Polynomial.weightedSum (fun _ => 1) (fun i => (c.pair i).polynomial c.cap)
+  MomentPhaseBatch.Polynomial.weightedSum (fun _ => 1) (fun i => (c.pair i).polynomial c.cap)
 def gapPenalty {B e : ℕ} (c : Certificate B e) : Polynomial B :=
   ⟨∑ i, c.gapLowerPrice i*c.cap, fun i => c.gapUpperPrice i-c.gapLowerPrice i, fun _ _ => 0⟩
 def polynomial {B e : ℕ} (c : Certificate B e) : Polynomial B := c.pairPolynomial.sub c.gapPenalty
@@ -246,7 +246,7 @@ noncomputable def energy {B e : ℕ} (c : Certificate B e) (g : Fin B → ℝ) :
   ∑ i, (c.pair i).energy g
 
 theorem check_sound {B e : ℕ} (c : Certificate B e) (hc : c.check=true)
-    (g : Fin B → ℝ) (hg : DeficitPhaseBatch.Domain c.cap g) :
+    (g : Fin B → ℝ) (hg : DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.Domain c.cap g) :
     c.polynomial.eval (fun i => (c.cap : ℝ)-g i) ≤ c.energy g := by
   have hv : (∀ i, (c.pair i).Valid c.cap) ∧
       (∀ i, 0 ≤ c.gapLowerPrice i ∧ 0 ≤ c.gapUpperPrice i) := of_decide_eq_true hc
@@ -268,7 +268,7 @@ theorem check_sound {B e : ℕ} (c : Certificate B e) (hc : c.check=true)
       (mul_nonneg (Rat.cast_nonneg.mpr (hv.2 i).2) (sub_nonneg.mpr (hg.1 i).2)))
   have heq : c.pairPolynomial.eval (fun i => (c.cap : ℝ)-g i) =
       ∑ i, ((c.pair i).polynomial c.cap).eval (fun j => (c.cap : ℝ)-g j) := by
-    simp only [pairPolynomial, Polynomial.eval_weightedSum, Rat.cast_one, one_mul]
+    simp only [pairPolynomial, MomentPhaseBatch.Polynomial.eval_weightedSum, Rat.cast_one, one_mul]
   rw [← heq] at hp
   rw [polynomial, MomentPhaseBatch.Polynomial.eval_sub]
   exact (sub_le_self _ hpenalty).trans hp
@@ -279,7 +279,7 @@ theorem check_sound {B e : ℕ} (c : Certificate B e) (hc : c.check=true)
 
 theorem checkFast_eq {B e : ℕ} (c : Certificate B e) : c.checkFast = c.check := by
   unfold checkFast check
-  simp only [Pair.validCheckFast_eq, decide_eq_true_eq]
+  simp only [DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch.Pair.validCheckFast_eq, decide_eq_true_eq]
 
 @[csimp] theorem check_csimp : @check = @checkFast := by
   funext B e c
@@ -287,4 +287,4 @@ theorem checkFast_eq {B e : ℕ} (c : Certificate B e) : c.checkFast = c.check :
 
 end Certificate
 
-end DiskCovering.N27.Residual.ElementaryPhaseBatch
+end DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch

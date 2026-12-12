@@ -2,53 +2,22 @@ module
 
 public import DiskCovering.N25.Lower.B16.Plane.Contraction.Advance
 public import DiskCovering.N25.Lower.B16.Plane.Spatial.Frame.Block009
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block119
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block120
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block121
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block122
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block123
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block124
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block125
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block126
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block127
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block128
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block129
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block130
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block131
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block132
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block133
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block134
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block135
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block136
-public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block137
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block119
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block120
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block121
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block122
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block123
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block124
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block125
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block126
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block127
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block128
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block129
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block130
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block131
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block132
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block133
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block134
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block135
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block136
-meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block137
+public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block011
+public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block012
+public import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block013
+meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block011
+meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block012
+meta import DiskCovering.N25.Lower.B16.Plane.Spatial.Rows.Block013
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Spatial.Proof.Block009
+namespace DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block009
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.B16CandidateSource Contraction Entrance
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Contraction DiskCovering.N25.Lower.B16.Plane.Entrance
 open scoped BigOperators
 
-def view : Replay.View where
+def view : Contraction.Replay.View where
   lower := Frame.Block009.lower
   upper := Frame.Block009.upper
   rows := Rows.Block119.data ++
@@ -72,37 +41,37 @@ def view : Replay.View where
     Rows.Block137.data
   cuts := Frame.Block009.targets
 
-theorem actual_check : (fun v : Replay.View => v.check (schedule4.stage ⟨3, by decide⟩).stage) (view) = true := by
+theorem actual_check : (fun v : Contraction.Replay.View => v.check (schedule4.stage ⟨3, by decide⟩).stage) (view) = true := by
   native_decide
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     {P : CatalogPlacement C hB} (H : Chart P .paired)
 
 private theorem paid (prior : Ready H Frame.Block009.before) :
-    Replay.pays (coordinates H Frame.Block009.cols) view.rows := by
+    Contraction.Replay.pays (coordinates H Frame.Block009.cols) view.rows := by
   simp only [view, List.append_assoc]
-  apply Replay.pays_append Rows.Block119.data _ (Rows.Block119.sound H prior)
-  apply Replay.pays_append Rows.Block120.data _ (Rows.Block120.sound H prior)
-  apply Replay.pays_append Rows.Block121.data _ (Rows.Block121.sound H prior)
-  apply Replay.pays_append Rows.Block122.data _ (Rows.Block122.sound H prior)
-  apply Replay.pays_append Rows.Block123.data _ (Rows.Block123.sound H prior)
-  apply Replay.pays_append Rows.Block124.data _ (Rows.Block124.sound H prior)
-  apply Replay.pays_append Rows.Block125.data _ (Rows.Block125.sound H prior)
-  apply Replay.pays_append Rows.Block126.data _ (Rows.Block126.sound H prior)
-  apply Replay.pays_append Rows.Block127.data _ (Rows.Block127.sound H prior)
-  apply Replay.pays_append Rows.Block128.data _ (Rows.Block128.sound H prior)
-  apply Replay.pays_append Rows.Block129.data _ (Rows.Block129.sound H prior)
-  apply Replay.pays_append Rows.Block130.data _ (Rows.Block130.sound H prior)
-  apply Replay.pays_append Rows.Block131.data _ (Rows.Block131.sound H prior)
-  apply Replay.pays_append Rows.Block132.data _ (Rows.Block132.sound H prior)
-  apply Replay.pays_append Rows.Block133.data _ (Rows.Block133.sound H prior)
-  apply Replay.pays_append Rows.Block134.data _ (Rows.Block134.sound H prior)
-  apply Replay.pays_append Rows.Block135.data _ (Rows.Block135.sound H prior)
-  apply Replay.pays_append Rows.Block136.data _ (Rows.Block136.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block119.data _ (Rows.Block119.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block120.data _ (Rows.Block120.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block121.data _ (Rows.Block121.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block122.data _ (Rows.Block122.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block123.data _ (Rows.Block123.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block124.data _ (Rows.Block124.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block125.data _ (Rows.Block125.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block126.data _ (Rows.Block126.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block127.data _ (Rows.Block127.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block128.data _ (Rows.Block128.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block129.data _ (Rows.Block129.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block130.data _ (Rows.Block130.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block131.data _ (Rows.Block131.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block132.data _ (Rows.Block132.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block133.data _ (Rows.Block133.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block134.data _ (Rows.Block134.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block135.data _ (Rows.Block135.sound H prior)
+  apply Contraction.Replay.pays_append Rows.Block136.data _ (Rows.Block136.sound H prior)
   exact Rows.Block137.sound H prior
 
 private def Result : Prop := ∀ i : Fin Frame.Block009.targets.length,
-  Replay.paid (coordinates H Frame.Block009.cols) (Frame.Block009.targets.get i)
+  Contraction.Replay.paid (coordinates H Frame.Block009.cols) (Frame.Block009.targets.get i)
 
 section
 set_option maxRecDepth 2048
@@ -110,1045 +79,1045 @@ set_option maxRecDepth 2048
 private theorem bound0 (cuts : Result H) :
     (Frame.Block009.after[0]).contains H := by
   have lowerPaid := cuts ⟨0,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((6/7) : ℚ) : ℝ)*P.X 0+((((6/7) : ℚ) : ℝ)*P.Y 0+((((6/7) : ℚ) : ℝ)*P.X 1+((((6/7) : ℚ) : ℝ)*P.Y 1+((((5/7) : ℚ) : ℝ)*P.X 2+((((5/7) : ℚ) : ℝ)*P.Y 2+((((4/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((67479/140000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨1,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((-6/7) : ℚ) : ℝ)*P.X 0+((((-6/7) : ℚ) : ℝ)*P.Y 0+((((-6/7) : ℚ) : ℝ)*P.X 1+((((-6/7) : ℚ) : ℝ)*P.Y 1+((((-5/7) : ℚ) : ℝ)*P.X 2+((((-5/7) : ℚ) : ℝ)*P.Y 2+((((-4/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-309073/700000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t0 H
-  change (((3/20000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 0 ∧ theta P (Family.gauge .paired) 0 ≤ (((4061/100000) : ℚ) : ℝ)
+  change (((3/20000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 0 ∧ theta P (Entrance.Family.gauge .paired) 0 ≤ (((4061/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound1 (cuts : Result H) :
     (Frame.Block009.after[1]).contains H := by
   have lowerPaid := cuts ⟨2,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((6/7) : ℚ) : ℝ)*P.Y 0+((((6/7) : ℚ) : ℝ)*P.X 1+((((6/7) : ℚ) : ℝ)*P.Y 1+((((5/7) : ℚ) : ℝ)*P.X 2+((((5/7) : ℚ) : ℝ)*P.Y 2+((((4/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((164347/350000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨3,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((-6/7) : ℚ) : ℝ)*P.Y 0+((((-6/7) : ℚ) : ℝ)*P.X 1+((((-6/7) : ℚ) : ℝ)*P.Y 1+((((-5/7) : ℚ) : ℝ)*P.X 2+((((-5/7) : ℚ) : ℝ)*P.Y 2+((((-4/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-59499/140000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t1 H
-  change (((629/50000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 1 ∧ theta P (Family.gauge .paired) 1 ≤ (((1143/20000) : ℚ) : ℝ)
+  change (((629/50000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 1 ∧ theta P (Entrance.Family.gauge .paired) 1 ≤ (((1143/20000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound2 (cuts : Result H) :
     (Frame.Block009.after[2]).contains H := by
   have lowerPaid := cuts ⟨4,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((6/7) : ℚ) : ℝ)*P.X 1+((((6/7) : ℚ) : ℝ)*P.Y 1+((((5/7) : ℚ) : ℝ)*P.X 2+((((5/7) : ℚ) : ℝ)*P.Y 2+((((4/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((278371/700000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨5,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((-6/7) : ℚ) : ℝ)*P.X 1+((((-6/7) : ℚ) : ℝ)*P.Y 1+((((-5/7) : ℚ) : ℝ)*P.X 2+((((-5/7) : ℚ) : ℝ)*P.Y 2+((((-4/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-254851/700000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t2 H
-  change (((8447/100000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 2 ∧ theta P (Family.gauge .paired) 2 ≤ (((11807/100000) : ℚ) : ℝ)
+  change (((8447/100000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 2 ∧ theta P (Entrance.Family.gauge .paired) 2 ≤ (((11807/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound3 (cuts : Result H) :
     (Frame.Block009.after[3]).contains H := by
   have lowerPaid := cuts ⟨6,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((6/7) : ℚ) : ℝ)*P.Y 1+((((5/7) : ℚ) : ℝ)*P.X 2+((((5/7) : ℚ) : ℝ)*P.Y 2+((((4/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((57299/175000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨7,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((-6/7) : ℚ) : ℝ)*P.Y 1+((((-5/7) : ℚ) : ℝ)*P.X 2+((((-5/7) : ℚ) : ℝ)*P.Y 2+((((-4/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-104483/350000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t3 H
-  change (((967/6250) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 3 ∧ theta P (Family.gauge .paired) 3 ≤ (((9181/50000) : ℚ) : ℝ)
+  change (((967/6250) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 3 ∧ theta P (Entrance.Family.gauge .paired) 3 ≤ (((9181/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound4 (cuts : Result H) :
     (Frame.Block009.after[4]).contains H := by
   have lowerPaid := cuts ⟨8,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((5/7) : ℚ) : ℝ)*P.X 2+((((5/7) : ℚ) : ℝ)*P.Y 2+((((4/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((96363/350000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨9,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((-5/7) : ℚ) : ℝ)*P.X 2+((((-5/7) : ℚ) : ℝ)*P.Y 2+((((-4/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-85681/350000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t4 H
-  change (((10341/50000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 4 ∧ theta P (Family.gauge .paired) 4 ≤ (((11867/50000) : ℚ) : ℝ)
+  change (((10341/50000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 4 ∧ theta P (Entrance.Family.gauge .paired) 4 ≤ (((11867/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound5 (cuts : Result H) :
     (Frame.Block009.after[5]).contains H := by
   have lowerPaid := cuts ⟨10,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((5/7) : ℚ) : ℝ)*P.Y 2+((((4/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((144433/700000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨11,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((-5/7) : ℚ) : ℝ)*P.Y 2+((((-4/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-127661/700000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t5 H
-  change (((27581/100000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 5 ∧ theta P (Family.gauge .paired) 5 ≤ (((29977/100000) : ℚ) : ℝ)
+  change (((27581/100000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 5 ∧ theta P (Entrance.Family.gauge .paired) 5 ≤ (((29977/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound6 (cuts : Result H) :
     (Frame.Block009.after[6]).contains H := by
   have lowerPaid := cuts ⟨12,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((4/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((97183/700000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨13,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((-4/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-76393/700000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t6 H
-  change (((34331/100000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 6 ∧ theta P (Family.gauge .paired) 6 ≤ (((37301/100000) : ℚ) : ℝ)
+  change (((34331/100000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 6 ∧ theta P (Entrance.Family.gauge .paired) 6 ≤ (((37301/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound7 (cuts : Result H) :
     (Frame.Block009.after[7]).contains H := by
   have lowerPaid := cuts ⟨14,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((4/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((48197/700000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨15,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((-4/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-639/14000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t7 H
-  change (((41329/100000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 7 ∧ theta P (Family.gauge .paired) 7 ≤ (((873/2000) : ℚ) : ℝ)
+  change (((41329/100000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 7 ∧ theta P (Entrance.Family.gauge .paired) 7 ≤ (((873/2000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound8 (cuts : Result H) :
     (Frame.Block009.after[8]).contains H := by
   have lowerPaid := cuts ⟨16,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((3/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((97/17500) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨17,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((-3/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((7993/350000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t8 H
-  change (((2383/5000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 8 ∧ theta P (Family.gauge .paired) 8 ≤ (((25249/50000) : ℚ) : ℝ)
+  change (((2383/5000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 8 ∧ theta P (Entrance.Family.gauge .paired) 8 ≤ (((25249/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound9 (cuts : Result H) :
     (Frame.Block009.after[9]).contains H := by
   have lowerPaid := cuts ⟨18,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((-4/7) : ℚ) : ℝ)*P.X 4+((((3/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-447/7000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨19,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((4/7) : ℚ) : ℝ)*P.X 4+((((-3/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((7593/87500) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t9 H
-  change (((273/500) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 9 ∧ theta P (Family.gauge .paired) 9 ≤ (((14223/25000) : ℚ) : ℝ)
+  change (((273/500) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 9 ∧ theta P (Entrance.Family.gauge .paired) 9 ≤ (((14223/25000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound10 (cuts : Result H) :
     (Frame.Block009.after[10]).contains H := by
   have lowerPaid := cuts ⟨20,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((-4/7) : ℚ) : ℝ)*P.X 4+((((-4/7) : ℚ) : ℝ)*P.Y 4+((((2/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-45527/350000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨21,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((4/7) : ℚ) : ℝ)*P.X 4+((((4/7) : ℚ) : ℝ)*P.Y 4+((((-2/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((55033/350000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t10 H
-  change (((30611/50000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 10 ∧ theta P (Family.gauge .paired) 10 ≤ (((31969/50000) : ℚ) : ℝ)
+  change (((30611/50000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 10 ∧ theta P (Entrance.Family.gauge .paired) 10 ≤ (((31969/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound11 (cuts : Result H) :
     (Frame.Block009.after[11]).contains H := by
   have lowerPaid := cuts ⟨22,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((-4/7) : ℚ) : ℝ)*P.X 4+((((-4/7) : ℚ) : ℝ)*P.Y 4+((((-5/7) : ℚ) : ℝ)*P.X 5+((((2/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-4399/21875) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨23,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((4/7) : ℚ) : ℝ)*P.X 4+((((4/7) : ℚ) : ℝ)*P.Y 4+((((5/7) : ℚ) : ℝ)*P.X 5+((((-2/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((39231/175000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t11 H
-  change (((17081/25000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 11 ∧ theta P (Family.gauge .paired) 11 ≤ (((8829/12500) : ℚ) : ℝ)
+  change (((17081/25000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 11 ∧ theta P (Entrance.Family.gauge .paired) 11 ≤ (((8829/12500) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound12 (cuts : Result H) :
     (Frame.Block009.after[12]).contains H := by
   have lowerPaid := cuts ⟨24,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((-4/7) : ℚ) : ℝ)*P.X 4+((((-4/7) : ℚ) : ℝ)*P.Y 4+((((-5/7) : ℚ) : ℝ)*P.X 5+((((-5/7) : ℚ) : ℝ)*P.Y 5+((((1/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-37129/140000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨25,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((4/7) : ℚ) : ℝ)*P.X 4+((((4/7) : ℚ) : ℝ)*P.Y 4+((((5/7) : ℚ) : ℝ)*P.X 5+((((5/7) : ℚ) : ℝ)*P.Y 5+((((-1/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((205357/700000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t12 H
-  change (((14947/20000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 12 ∧ theta P (Family.gauge .paired) 12 ≤ (((77551/100000) : ℚ) : ℝ)
+  change (((14947/20000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 12 ∧ theta P (Entrance.Family.gauge .paired) 12 ≤ (((77551/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound13 (cuts : Result H) :
     (Frame.Block009.after[13]).contains H := by
   have lowerPaid := cuts ⟨26,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((-4/7) : ℚ) : ℝ)*P.X 4+((((-4/7) : ℚ) : ℝ)*P.Y 4+((((-5/7) : ℚ) : ℝ)*P.X 5+((((-5/7) : ℚ) : ℝ)*P.Y 5+((((-6/7) : ℚ) : ℝ)*P.X 6+(((1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-58481/175000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨27,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((4/7) : ℚ) : ℝ)*P.X 4+((((4/7) : ℚ) : ℝ)*P.Y 4+((((5/7) : ℚ) : ℝ)*P.X 5+((((5/7) : ℚ) : ℝ)*P.Y 5+((((6/7) : ℚ) : ℝ)*P.X 6+(((-1/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((250451/700000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t13 H
-  change (((2551/3125) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 13 ∧ theta P (Family.gauge .paired) 13 ≤ (((83993/100000) : ℚ) : ℝ)
+  change (((2551/3125) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 13 ∧ theta P (Entrance.Family.gauge .paired) 13 ≤ (((83993/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound14 (cuts : Result H) :
     (Frame.Block009.after[14]).contains H := by
   have lowerPaid := cuts ⟨28,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((-4/7) : ℚ) : ℝ)*P.X 4+((((-4/7) : ℚ) : ℝ)*P.Y 4+((((-5/7) : ℚ) : ℝ)*P.X 5+((((-5/7) : ℚ) : ℝ)*P.Y 5+((((-6/7) : ℚ) : ℝ)*P.X 6+(((-6/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((-279053/700000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨29,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((4/7) : ℚ) : ℝ)*P.X 4+((((4/7) : ℚ) : ℝ)*P.Y 4+((((5/7) : ℚ) : ℝ)*P.X 5+((((5/7) : ℚ) : ℝ)*P.Y 5+((((6/7) : ℚ) : ℝ)*P.X 6+(((6/7) : ℚ) : ℝ)*P.Y 6))))))))))))) ≤ (((7477/17500) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t14 H
-  change (((88079/100000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 14 ∧ theta P (Family.gauge .paired) 14 ≤ (((4547/5000) : ℚ) : ℝ)
+  change (((88079/100000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 14 ∧ theta P (Entrance.Family.gauge .paired) 14 ≤ (((4547/5000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound15 (cuts : Result H) :
     (Frame.Block009.after[15]).contains H := by
   have lowerPaid := cuts ⟨30,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change ((((-1/7) : ℚ) : ℝ)*P.X 0+((((-1/7) : ℚ) : ℝ)*P.Y 0+((((-1/7) : ℚ) : ℝ)*P.X 1+((((-1/7) : ℚ) : ℝ)*P.Y 1+((((-2/7) : ℚ) : ℝ)*P.X 2+((((-2/7) : ℚ) : ℝ)*P.Y 2+((((-3/7) : ℚ) : ℝ)*P.X 3+((((-3/7) : ℚ) : ℝ)*P.Y 3+((((-4/7) : ℚ) : ℝ)*P.X 4+((((-4/7) : ℚ) : ℝ)*P.Y 4+((((-5/7) : ℚ) : ℝ)*P.X 5+((((-5/7) : ℚ) : ℝ)*P.Y 5+((((-6/7) : ℚ) : ℝ)*P.X 6+((((-6/7) : ℚ) : ℝ)*P.Y 6+((-1 : ℚ) : ℝ)*P.X 7)))))))))))))) ≤ (((-330517/700000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨31,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change ((((1/7) : ℚ) : ℝ)*P.X 0+((((1/7) : ℚ) : ℝ)*P.Y 0+((((1/7) : ℚ) : ℝ)*P.X 1+((((1/7) : ℚ) : ℝ)*P.Y 1+((((2/7) : ℚ) : ℝ)*P.X 2+((((2/7) : ℚ) : ℝ)*P.Y 2+((((3/7) : ℚ) : ℝ)*P.X 3+((((3/7) : ℚ) : ℝ)*P.Y 3+((((4/7) : ℚ) : ℝ)*P.X 4+((((4/7) : ℚ) : ℝ)*P.Y 4+((((5/7) : ℚ) : ℝ)*P.X 5+((((5/7) : ℚ) : ℝ)*P.Y 5+((((6/7) : ℚ) : ℝ)*P.X 6+((((6/7) : ℚ) : ℝ)*P.Y 6+((1 : ℚ) : ℝ)*P.X 7)))))))))))))) ≤ (((173823/350000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
   have phase := Frame.Block009.t15 H
-  change (((95431/100000) : ℚ) : ℝ) ≤ theta P (Family.gauge .paired) 15 ∧ theta P (Family.gauge .paired) 15 ≤ (((48939/50000) : ℚ) : ℝ)
+  change (((95431/100000) : ℚ) : ℝ) ≤ theta P (Entrance.Family.gauge .paired) 15 ∧ theta P (Entrance.Family.gauge .paired) 15 ≤ (((48939/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, phase]
 
 private theorem bound16 (cuts : Result H) :
     (Frame.Block009.after[16]).contains H := by
   have lowerPaid := cuts ⟨32,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 0)) ≤ (((-16623/12500) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 0)) ≤ (((-16623/12500) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨33,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 0)) ≤ (((7051/4000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 0)) ≤ (((7051/4000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((16623/12500) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 0)) ∧ (Ray.rad (P:=P) (.inner 0)) ≤ (((7051/4000) : ℚ) : ℝ)
+  change (((16623/12500) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 0)) ∧ (Contraction.Ray.rad (P:=P) (.inner 0)) ≤ (((7051/4000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound17 (cuts : Result H) :
     (Frame.Block009.after[17]).contains H := by
   have lowerPaid := cuts ⟨34,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 1)) ≤ (((-109077/50000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 1)) ≤ (((-109077/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨35,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 1)) ≤ (((277377/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 1)) ≤ (((277377/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((109077/50000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 1)) ∧ (Ray.rad (P:=P) (.inner 1)) ≤ (((277377/100000) : ℚ) : ℝ)
+  change (((109077/50000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 1)) ∧ (Contraction.Ray.rad (P:=P) (.inner 1)) ≤ (((277377/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound18 (cuts : Result H) :
     (Frame.Block009.after[18]).contains H := by
   have lowerPaid := cuts ⟨36,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 2)) ≤ (((-82369/50000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 2)) ≤ (((-82369/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨37,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 2)) ≤ (((284597/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 2)) ≤ (((284597/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((82369/50000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 2)) ∧ (Ray.rad (P:=P) (.inner 2)) ≤ (((284597/100000) : ℚ) : ℝ)
+  change (((82369/50000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 2)) ∧ (Contraction.Ray.rad (P:=P) (.inner 2)) ≤ (((284597/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound19 (cuts : Result H) :
     (Frame.Block009.after[19]).contains H := by
   have lowerPaid := cuts ⟨38,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 3)) ≤ (((-11169/5000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 3)) ≤ (((-11169/5000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨39,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 3)) ≤ (((268399/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 3)) ≤ (((268399/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((11169/5000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 3)) ∧ (Ray.rad (P:=P) (.inner 3)) ≤ (((268399/100000) : ℚ) : ℝ)
+  change (((11169/5000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 3)) ∧ (Contraction.Ray.rad (P:=P) (.inner 3)) ≤ (((268399/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound20 (cuts : Result H) :
     (Frame.Block009.after[20]).contains H := by
   have lowerPaid := cuts ⟨40,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 4)) ≤ (((-75641/50000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 4)) ≤ (((-75641/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨41,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 4)) ≤ (((189181/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 4)) ≤ (((189181/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((75641/50000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 4)) ∧ (Ray.rad (P:=P) (.inner 4)) ≤ (((189181/100000) : ℚ) : ℝ)
+  change (((75641/50000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 4)) ∧ (Contraction.Ray.rad (P:=P) (.inner 4)) ≤ (((189181/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound21 (cuts : Result H) :
     (Frame.Block009.after[21]).contains H := by
   have lowerPaid := cuts ⟨42,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 5)) ≤ (((-109631/50000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 5)) ≤ (((-109631/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨43,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 5)) ≤ (((246653/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 5)) ≤ (((246653/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((109631/50000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 5)) ∧ (Ray.rad (P:=P) (.inner 5)) ≤ (((246653/100000) : ℚ) : ℝ)
+  change (((109631/50000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 5)) ∧ (Contraction.Ray.rad (P:=P) (.inner 5)) ≤ (((246653/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound22 (cuts : Result H) :
     (Frame.Block009.after[22]).contains H := by
   have lowerPaid := cuts ⟨44,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 6)) ≤ (((-83371/50000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 6)) ≤ (((-83371/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨45,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 6)) ≤ (((209481/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 6)) ≤ (((209481/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((83371/50000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 6)) ∧ (Ray.rad (P:=P) (.inner 6)) ≤ (((209481/100000) : ℚ) : ℝ)
+  change (((83371/50000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 6)) ∧ (Contraction.Ray.rad (P:=P) (.inner 6)) ≤ (((209481/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound23 (cuts : Result H) :
     (Frame.Block009.after[23]).contains H := by
   have lowerPaid := cuts ⟨46,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 7)) ≤ (((-221449/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 7)) ≤ (((-221449/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨47,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 7)) ≤ (((64143/25000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 7)) ≤ (((64143/25000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((221449/100000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 7)) ∧ (Ray.rad (P:=P) (.inner 7)) ≤ (((64143/25000) : ℚ) : ℝ)
+  change (((221449/100000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 7)) ∧ (Contraction.Ray.rad (P:=P) (.inner 7)) ≤ (((64143/25000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound24 (cuts : Result H) :
     (Frame.Block009.after[24]).contains H := by
   have lowerPaid := cuts ⟨48,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 8)) ≤ (((-164263/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 8)) ≤ (((-164263/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨49,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 8)) ≤ (((103659/50000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 8)) ≤ (((103659/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((164263/100000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 8)) ∧ (Ray.rad (P:=P) (.inner 8)) ≤ (((103659/50000) : ℚ) : ℝ)
+  change (((164263/100000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 8)) ∧ (Contraction.Ray.rad (P:=P) (.inner 8)) ≤ (((103659/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound25 (cuts : Result H) :
     (Frame.Block009.after[25]).contains H := by
   have lowerPaid := cuts ⟨50,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 9)) ≤ (((-22099/10000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 9)) ≤ (((-22099/10000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨51,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 9)) ≤ (((255391/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 9)) ≤ (((255391/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((22099/10000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 9)) ∧ (Ray.rad (P:=P) (.inner 9)) ≤ (((255391/100000) : ℚ) : ℝ)
+  change (((22099/10000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 9)) ∧ (Contraction.Ray.rad (P:=P) (.inner 9)) ≤ (((255391/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound26 (cuts : Result H) :
     (Frame.Block009.after[26]).contains H := by
   have lowerPaid := cuts ⟨52,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 10)) ≤ (((-42183/25000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 10)) ≤ (((-42183/25000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨53,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 10)) ≤ (((21353/10000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 10)) ≤ (((21353/10000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((42183/25000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 10)) ∧ (Ray.rad (P:=P) (.inner 10)) ≤ (((21353/10000) : ℚ) : ℝ)
+  change (((42183/25000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 10)) ∧ (Contraction.Ray.rad (P:=P) (.inner 10)) ≤ (((21353/10000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound27 (cuts : Result H) :
     (Frame.Block009.after[27]).contains H := by
   have lowerPaid := cuts ⟨54,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 11)) ≤ (((-27611/12500) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 11)) ≤ (((-27611/12500) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨55,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 11)) ≤ (((63741/25000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 11)) ≤ (((63741/25000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((27611/12500) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 11)) ∧ (Ray.rad (P:=P) (.inner 11)) ≤ (((63741/25000) : ℚ) : ℝ)
+  change (((27611/12500) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 11)) ∧ (Contraction.Ray.rad (P:=P) (.inner 11)) ≤ (((63741/25000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound28 (cuts : Result H) :
     (Frame.Block009.after[28]).contains H := by
   have lowerPaid := cuts ⟨56,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 12)) ≤ (((-163153/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 12)) ≤ (((-163153/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨57,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 12)) ≤ (((102417/50000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 12)) ≤ (((102417/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((163153/100000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 12)) ∧ (Ray.rad (P:=P) (.inner 12)) ≤ (((102417/50000) : ℚ) : ℝ)
+  change (((163153/100000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 12)) ∧ (Contraction.Ray.rad (P:=P) (.inner 12)) ≤ (((102417/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound29 (cuts : Result H) :
     (Frame.Block009.after[29]).contains H := by
   have lowerPaid := cuts ⟨58,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 13)) ≤ (((-221097/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 13)) ≤ (((-221097/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨59,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 13)) ≤ (((127437/50000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 13)) ≤ (((127437/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((221097/100000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 13)) ∧ (Ray.rad (P:=P) (.inner 13)) ≤ (((127437/50000) : ℚ) : ℝ)
+  change (((221097/100000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 13)) ∧ (Contraction.Ray.rad (P:=P) (.inner 13)) ≤ (((127437/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound30 (cuts : Result H) :
     (Frame.Block009.after[30]).contains H := by
   have lowerPaid := cuts ⟨60,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 14)) ≤ (((-164987/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 14)) ≤ (((-164987/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨61,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 14)) ≤ (((10399/5000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 14)) ≤ (((10399/5000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((164987/100000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 14)) ∧ (Ray.rad (P:=P) (.inner 14)) ≤ (((10399/5000) : ℚ) : ℝ)
+  change (((164987/100000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 14)) ∧ (Contraction.Ray.rad (P:=P) (.inner 14)) ≤ (((10399/5000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound31 (cuts : Result H) :
     (Frame.Block009.after[31]).contains H := by
   have lowerPaid := cuts ⟨62,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 15)) ≤ (((-109077/50000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 15)) ≤ (((-109077/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨63,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*(Ray.rad (P:=P) (.inner 15)) ≤ (((30333/12500) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*(Contraction.Ray.rad (P:=P) (.inner 15)) ≤ (((30333/12500) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((109077/50000) : ℚ) : ℝ) ≤ (Ray.rad (P:=P) (.inner 15)) ∧ (Ray.rad (P:=P) (.inner 15)) ≤ (((30333/12500) : ℚ) : ℝ)
+  change (((109077/50000) : ℚ) : ℝ) ≤ (Contraction.Ray.rad (P:=P) (.inner 15)) ∧ (Contraction.Ray.rad (P:=P) (.inner 15)) ≤ (((30333/12500) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound32 (cuts : Result H) :
     (Frame.Block009.after[32]).contains H := by
   have lowerPaid := cuts ⟨64,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 0 1 ≤ (((-883/2500) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 1 ≤ (((-883/2500) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨65,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 0 1 ≤ (((41697/50000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 1 ≤ (((41697/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((883/2500) : ℚ) : ℝ) ≤ Faces.chord P 0 1 ∧ Faces.chord P 0 1 ≤ (((41697/50000) : ℚ) : ℝ)
+  change (((883/2500) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 1 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 1 ≤ (((41697/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound33 (cuts : Result H) :
     (Frame.Block009.after[33]).contains H := by
   have lowerPaid := cuts ⟨66,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 0 2 ≤ (((-5299/6250) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 ≤ (((-5299/6250) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨67,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 0 2 ≤ (((99011/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 ≤ (((99011/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((5299/6250) : ℚ) : ℝ) ≤ Faces.chord P 0 2 ∧ Faces.chord P 0 2 ≤ (((99011/100000) : ℚ) : ℝ)
+  change (((5299/6250) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 ≤ (((99011/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound34 (cuts : Result H) :
     (Frame.Block009.after[34]).contains H := by
   have lowerPaid := cuts ⟨68,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 0 7 ≤ (((-52601/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 ≤ (((-52601/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨69,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 0 7 ≤ (((80027/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 ≤ (((80027/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((52601/100000) : ℚ) : ℝ) ≤ Faces.chord P 0 7 ∧ Faces.chord P 0 7 ≤ (((80027/100000) : ℚ) : ℝ)
+  change (((52601/100000) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 ≤ (((80027/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound35 (cuts : Result H) :
     (Frame.Block009.after[35]).contains H := by
   have lowerPaid := cuts ⟨70,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 1 2 ≤ (((-11197/20000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 1 2 ≤ (((-11197/20000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨71,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 1 2 ≤ (((93513/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 1 2 ≤ (((93513/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((11197/20000) : ℚ) : ℝ) ≤ Faces.chord P 1 2 ∧ Faces.chord P 1 2 ≤ (((93513/100000) : ℚ) : ℝ)
+  change (((11197/20000) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 1 2 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 1 2 ≤ (((93513/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound36 (cuts : Result H) :
     (Frame.Block009.after[36]).contains H := by
   have lowerPaid := cuts ⟨72,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 2 3 ≤ (((-12191/20000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 ≤ (((-12191/20000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨73,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 2 3 ≤ (((5247/6250) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 ≤ (((5247/6250) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((12191/20000) : ℚ) : ℝ) ≤ Faces.chord P 2 3 ∧ Faces.chord P 2 3 ≤ (((5247/6250) : ℚ) : ℝ)
+  change (((12191/20000) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 ≤ (((5247/6250) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound37 (cuts : Result H) :
     (Frame.Block009.after[37]).contains H := by
   have lowerPaid := cuts ⟨74,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 3 4 ≤ (((-64247/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 ≤ (((-64247/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨75,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 3 4 ≤ (((84593/100000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 ≤ (((84593/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((64247/100000) : ℚ) : ℝ) ≤ Faces.chord P 3 4 ∧ Faces.chord P 3 4 ≤ (((84593/100000) : ℚ) : ℝ)
+  change (((64247/100000) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 ≤ (((84593/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound38 (cuts : Result H) :
     (Frame.Block009.after[38]).contains H := by
   have lowerPaid := cuts ⟨76,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 4 5 ≤ (((-32623/50000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 ≤ (((-32623/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨77,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 4 5 ≤ (((10767/12500) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 ≤ (((10767/12500) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((32623/50000) : ℚ) : ℝ) ≤ Faces.chord P 4 5 ∧ Faces.chord P 4 5 ≤ (((10767/12500) : ℚ) : ℝ)
+  change (((32623/50000) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 ≤ (((10767/12500) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound39 (cuts : Result H) :
     (Frame.Block009.after[39]).contains H := by
   have lowerPaid := cuts ⟨78,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 5 6 ≤ (((-65331/100000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 ≤ (((-65331/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨79,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 5 6 ≤ (((21417/25000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 ≤ (((21417/25000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((65331/100000) : ℚ) : ℝ) ≤ Faces.chord P 5 6 ∧ Faces.chord P 5 6 ≤ (((21417/25000) : ℚ) : ℝ)
+  change (((65331/100000) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 ≤ (((21417/25000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound40 (cuts : Result H) :
     (Frame.Block009.after[40]).contains H := by
   have lowerPaid := cuts ⟨80,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
-  change ((-1 : ℚ) : ℝ)*Faces.chord P 6 7 ≤ (((-12673/20000) : ℚ) : ℝ) at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
+  change ((-1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 ≤ (((-12673/20000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨81,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
-  change ((1 : ℚ) : ℝ)*Faces.chord P 6 7 ≤ (((41997/50000) : ℚ) : ℝ) at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
+  change ((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 ≤ (((41997/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  change (((12673/20000) : ℚ) : ℝ) ≤ Faces.chord P 6 7 ∧ Faces.chord P 6 7 ≤ (((41997/50000) : ℚ) : ℝ)
+  change (((12673/20000) : ℚ) : ℝ) ≤ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 ≤ (((41997/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid]
 
 private theorem bound41 (cuts : Result H) :
     (Frame.Block009.after[41]).contains H := by
   have lowerPaid := cuts ⟨82,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 0+((-1 : ℚ) : ℝ)*P.Y 0) ≤ (((-6111/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨83,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 0+((1 : ℚ) : ℝ)*P.Y 0) ≤ (((10969/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 0 1) = (P.X 0 + P.Y 0) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((6111/100000) : ℚ) : ℝ) ≤ (Diameter.path P 0 1) ∧ (Diameter.path P 0 1) ≤ (((10969/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 0 1) = (P.X 0 + P.Y 0) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((6111/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 0 1) ∧ (Contraction.Diameter.path P 0 1) ≤ (((10969/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound42 (cuts : Result H) :
     (Frame.Block009.after[42]).contains H := by
   have lowerPaid := cuts ⟨84,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 0+(((-1 : ℚ) : ℝ)*P.Y 0+(((-1 : ℚ) : ℝ)*P.X 1+((-1 : ℚ) : ℝ)*P.Y 1))) ≤ (((-697/4000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨85,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 0+(((1 : ℚ) : ℝ)*P.Y 0+(((1 : ℚ) : ℝ)*P.X 1+((1 : ℚ) : ℝ)*P.Y 1))) ≤ (((457/2000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 0 2) = (P.X 0 + P.Y 0 + P.X 1 + P.Y 1) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((697/4000) : ℚ) : ℝ) ≤ (Diameter.path P 0 2) ∧ (Diameter.path P 0 2) ≤ (((457/2000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 0 2) = (P.X 0 + P.Y 0 + P.X 1 + P.Y 1) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((697/4000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 0 2) ∧ (Contraction.Diameter.path P 0 2) ≤ (((457/2000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound43 (cuts : Result H) :
     (Frame.Block009.after[43]).contains H := by
   have lowerPaid := cuts ⟨86,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 0+(((-1 : ℚ) : ℝ)*P.Y 0+(((-1 : ℚ) : ℝ)*P.X 1+(((-1 : ℚ) : ℝ)*P.Y 1+(((-1 : ℚ) : ℝ)*P.X 2+((-1 : ℚ) : ℝ)*P.Y 2))))) ≤ (((-30703/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨87,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 0+(((1 : ℚ) : ℝ)*P.Y 0+(((1 : ℚ) : ℝ)*P.X 1+(((1 : ℚ) : ℝ)*P.Y 1+(((1 : ℚ) : ℝ)*P.X 2+((1 : ℚ) : ℝ)*P.Y 2))))) ≤ (((9149/25000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 0 3) = (P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((30703/100000) : ℚ) : ℝ) ≤ (Diameter.path P 0 3) ∧ (Diameter.path P 0 3) ≤ (((9149/25000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 0 3) = (P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((30703/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 0 3) ∧ (Contraction.Diameter.path P 0 3) ≤ (((9149/25000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound44 (cuts : Result H) :
     (Frame.Block009.after[44]).contains H := by
   have lowerPaid := cuts ⟨88,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 0+(((-1 : ℚ) : ℝ)*P.Y 0+(((-1 : ℚ) : ℝ)*P.X 1+(((-1 : ℚ) : ℝ)*P.Y 1+(((-1 : ℚ) : ℝ)*P.X 2+(((-1 : ℚ) : ℝ)*P.Y 2+(((-1 : ℚ) : ℝ)*P.X 3+((-1 : ℚ) : ℝ)*P.Y 3))))))) ≤ (((-21961/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨89,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 0+(((1 : ℚ) : ℝ)*P.Y 0+(((1 : ℚ) : ℝ)*P.X 1+(((1 : ℚ) : ℝ)*P.Y 1+(((1 : ℚ) : ℝ)*P.X 2+(((1 : ℚ) : ℝ)*P.Y 2+(((1 : ℚ) : ℝ)*P.X 3+((1 : ℚ) : ℝ)*P.Y 3))))))) ≤ (((12529/25000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 0 4) = (P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((21961/50000) : ℚ) : ℝ) ≤ (Diameter.path P 0 4) ∧ (Diameter.path P 0 4) ≤ (((12529/25000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 0 4) = (P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((21961/50000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 0 4) ∧ (Contraction.Diameter.path P 0 4) ≤ (((12529/25000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound45 (cuts : Result H) :
     (Frame.Block009.after[45]).contains H := by
   have lowerPaid := cuts ⟨90,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 5+(((-1 : ℚ) : ℝ)*P.Y 5+(((-1 : ℚ) : ℝ)*P.X 6+(((-1 : ℚ) : ℝ)*P.Y 6+(((-1 : ℚ) : ℝ)*P.X 7+((-1 : ℚ) : ℝ)*P.Y 7))))) ≤ (((-1138/3125) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨91,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 5+(((1 : ℚ) : ℝ)*P.Y 5+(((1 : ℚ) : ℝ)*P.X 6+(((1 : ℚ) : ℝ)*P.Y 6+(((1 : ℚ) : ℝ)*P.X 7+((1 : ℚ) : ℝ)*P.Y 7))))) ≤ (((529/1250) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 5 3) = (P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((1138/3125) : ℚ) : ℝ) ≤ (Diameter.path P 5 3) ∧ (Diameter.path P 5 3) ≤ (((529/1250) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 5 3) = (P.X 5 + P.Y 5 + P.X 6 + P.Y 6 + P.X 7 + P.Y 7) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((1138/3125) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 5 3) ∧ (Contraction.Diameter.path P 5 3) ≤ (((529/1250) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound46 (cuts : Result H) :
     (Frame.Block009.after[46]).contains H := by
   have lowerPaid := cuts ⟨92,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 6+(((-1 : ℚ) : ℝ)*P.Y 6+(((-1 : ℚ) : ℝ)*P.X 7+((-1 : ℚ) : ℝ)*P.Y 7))) ≤ (((-23011/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨93,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 6+(((1 : ℚ) : ℝ)*P.Y 6+(((1 : ℚ) : ℝ)*P.X 7+((1 : ℚ) : ℝ)*P.Y 7))) ≤ (((28439/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 6 2) = (P.X 6 + P.Y 6 + P.X 7 + P.Y 7) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((23011/100000) : ℚ) : ℝ) ≤ (Diameter.path P 6 2) ∧ (Diameter.path P 6 2) ≤ (((28439/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 6 2) = (P.X 6 + P.Y 6 + P.X 7 + P.Y 7) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((23011/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 6 2) ∧ (Contraction.Diameter.path P 6 2) ≤ (((28439/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound47 (cuts : Result H) :
     (Frame.Block009.after[47]).contains H := by
   have lowerPaid := cuts ⟨94,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 7+((-1 : ℚ) : ℝ)*P.Y 7) ≤ (((-9953/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨95,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 7+((1 : ℚ) : ℝ)*P.Y 7) ≤ (((2879/20000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 7 1) = (P.X 7 + P.Y 7) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((9953/100000) : ℚ) : ℝ) ≤ (Diameter.path P 7 1) ∧ (Diameter.path P 7 1) ≤ (((2879/20000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 7 1) = (P.X 7 + P.Y 7) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((9953/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 7 1) ∧ (Contraction.Diameter.path P 7 1) ≤ (((2879/20000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound48 (cuts : Result H) :
     (Frame.Block009.after[48]).contains H := by
   have lowerPaid := cuts ⟨96,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 1+((-1 : ℚ) : ℝ)*P.Y 1) ≤ (((-49/500) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨97,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 1+((1 : ℚ) : ℝ)*P.Y 1) ≤ (((883/6250) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 1 1) = (P.X 1 + P.Y 1) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((49/500) : ℚ) : ℝ) ≤ (Diameter.path P 1 1) ∧ (Diameter.path P 1 1) ≤ (((883/6250) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 1 1) = (P.X 1 + P.Y 1) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((49/500) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 1 1) ∧ (Contraction.Diameter.path P 1 1) ≤ (((883/6250) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound49 (cuts : Result H) :
     (Frame.Block009.after[49]).contains H := by
   have lowerPaid := cuts ⟨98,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 1+(((-1 : ℚ) : ℝ)*P.Y 1+(((-1 : ℚ) : ℝ)*P.X 2+((-1 : ℚ) : ℝ)*P.Y 2))) ≤ (((-5771/25000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨99,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 1+(((1 : ℚ) : ℝ)*P.Y 1+(((1 : ℚ) : ℝ)*P.X 2+((1 : ℚ) : ℝ)*P.Y 2))) ≤ (((14013/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 1 2) = (P.X 1 + P.Y 1 + P.X 2 + P.Y 2) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((5771/25000) : ℚ) : ℝ) ≤ (Diameter.path P 1 2) ∧ (Diameter.path P 1 2) ≤ (((14013/50000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 1 2) = (P.X 1 + P.Y 1 + P.X 2 + P.Y 2) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((5771/25000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 1 2) ∧ (Contraction.Diameter.path P 1 2) ≤ (((14013/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound50 (cuts : Result H) :
     (Frame.Block009.after[50]).contains H := by
   have lowerPaid := cuts ⟨100,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 1+(((-1 : ℚ) : ℝ)*P.Y 1+(((-1 : ℚ) : ℝ)*P.X 2+(((-1 : ℚ) : ℝ)*P.Y 2+(((-1 : ℚ) : ℝ)*P.X 3+((-1 : ℚ) : ℝ)*P.Y 3))))) ≤ (((-2273/6250) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨101,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 1+(((1 : ℚ) : ℝ)*P.Y 1+(((1 : ℚ) : ℝ)*P.X 2+(((1 : ℚ) : ℝ)*P.Y 2+(((1 : ℚ) : ℝ)*P.X 3+((1 : ℚ) : ℝ)*P.Y 3))))) ≤ (((2079/5000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 1 3) = (P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((2273/6250) : ℚ) : ℝ) ≤ (Diameter.path P 1 3) ∧ (Diameter.path P 1 3) ≤ (((2079/5000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 1 3) = (P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((2273/6250) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 1 3) ∧ (Contraction.Diameter.path P 1 3) ≤ (((2079/5000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound51 (cuts : Result H) :
     (Frame.Block009.after[51]).contains H := by
   have lowerPaid := cuts ⟨102,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 1+(((-1 : ℚ) : ℝ)*P.Y 1+(((-1 : ℚ) : ℝ)*P.X 2+(((-1 : ℚ) : ℝ)*P.Y 2+(((-1 : ℚ) : ℝ)*P.X 3+(((-1 : ℚ) : ℝ)*P.Y 3+(((-1 : ℚ) : ℝ)*P.X 4+((-1 : ℚ) : ℝ)*P.Y 4))))))) ≤ (((-12533/25000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨103,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 1+(((1 : ℚ) : ℝ)*P.Y 1+(((1 : ℚ) : ℝ)*P.X 2+(((1 : ℚ) : ℝ)*P.Y 2+(((1 : ℚ) : ℝ)*P.X 3+(((1 : ℚ) : ℝ)*P.Y 3+(((1 : ℚ) : ℝ)*P.X 4+((1 : ℚ) : ℝ)*P.Y 4))))))) ≤ (((13767/25000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 1 4) = (P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((12533/25000) : ℚ) : ℝ) ≤ (Diameter.path P 1 4) ∧ (Diameter.path P 1 4) ≤ (((13767/25000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 1 4) = (P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((12533/25000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 1 4) ∧ (Contraction.Diameter.path P 1 4) ≤ (((13767/25000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound52 (cuts : Result H) :
     (Frame.Block009.after[52]).contains H := by
   have lowerPaid := cuts ⟨104,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 0+(((-1 : ℚ) : ℝ)*P.Y 0+(((-1 : ℚ) : ℝ)*P.X 6+(((-1 : ℚ) : ℝ)*P.Y 6+(((-1 : ℚ) : ℝ)*P.X 7+((-1 : ℚ) : ℝ)*P.Y 7))))) ≤ (((-31501/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨105,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 0+(((1 : ℚ) : ℝ)*P.Y 0+(((1 : ℚ) : ℝ)*P.X 6+(((1 : ℚ) : ℝ)*P.Y 6+(((1 : ℚ) : ℝ)*P.X 7+((1 : ℚ) : ℝ)*P.Y 7))))) ≤ (((35929/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 6 3) = (P.X 6 + P.Y 6 + P.X 7 + P.Y 7 + P.X 0 + P.Y 0) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((31501/100000) : ℚ) : ℝ) ≤ (Diameter.path P 6 3) ∧ (Diameter.path P 6 3) ≤ (((35929/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 6 3) = (P.X 6 + P.Y 6 + P.X 7 + P.Y 7 + P.X 0 + P.Y 0) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((31501/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 6 3) ∧ (Contraction.Diameter.path P 6 3) ≤ (((35929/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound53 (cuts : Result H) :
     (Frame.Block009.after[53]).contains H := by
   have lowerPaid := cuts ⟨106,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 0+(((-1 : ℚ) : ℝ)*P.Y 0+(((-1 : ℚ) : ℝ)*P.X 7+((-1 : ℚ) : ℝ)*P.Y 7))) ≤ (((-18663/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨107,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 0+(((1 : ℚ) : ℝ)*P.Y 0+(((1 : ℚ) : ℝ)*P.X 7+((1 : ℚ) : ℝ)*P.Y 7))) ≤ (((10819/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 7 2) = (P.X 7 + P.Y 7 + P.X 0 + P.Y 0) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((18663/100000) : ℚ) : ℝ) ≤ (Diameter.path P 7 2) ∧ (Diameter.path P 7 2) ≤ (((10819/50000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 7 2) = (P.X 7 + P.Y 7 + P.X 0 + P.Y 0) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((18663/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 7 2) ∧ (Contraction.Diameter.path P 7 2) ≤ (((10819/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound54 (cuts : Result H) :
     (Frame.Block009.after[54]).contains H := by
   have lowerPaid := cuts ⟨108,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 2+((-1 : ℚ) : ℝ)*P.Y 2) ≤ (((-5759/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨109,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 2+((1 : ℚ) : ℝ)*P.Y 2) ≤ (((7377/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 2 1) = (P.X 2 + P.Y 2) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((5759/50000) : ℚ) : ℝ) ≤ (Diameter.path P 2 1) ∧ (Diameter.path P 2 1) ≤ (((7377/50000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 2 1) = (P.X 2 + P.Y 2) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((5759/50000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 2 1) ∧ (Contraction.Diameter.path P 2 1) ≤ (((7377/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound55 (cuts : Result H) :
     (Frame.Block009.after[55]).contains H := by
   have lowerPaid := cuts ⟨110,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 2+(((-1 : ℚ) : ℝ)*P.Y 2+(((-1 : ℚ) : ℝ)*P.X 3+((-1 : ℚ) : ℝ)*P.Y 3))) ≤ (((-24387/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨111,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 2+(((1 : ℚ) : ℝ)*P.Y 2+(((1 : ℚ) : ℝ)*P.X 3+((1 : ℚ) : ℝ)*P.Y 3))) ≤ (((28853/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 2 2) = (P.X 2 + P.Y 2 + P.X 3 + P.Y 3) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((24387/100000) : ℚ) : ℝ) ≤ (Diameter.path P 2 2) ∧ (Diameter.path P 2 2) ≤ (((28853/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 2 2) = (P.X 2 + P.Y 2 + P.X 3 + P.Y 3) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((24387/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 2 2) ∧ (Contraction.Diameter.path P 2 2) ≤ (((28853/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound56 (cuts : Result H) :
     (Frame.Block009.after[56]).contains H := by
   have lowerPaid := cuts ⟨112,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 2+(((-1 : ℚ) : ℝ)*P.Y 2+(((-1 : ℚ) : ℝ)*P.X 3+(((-1 : ℚ) : ℝ)*P.Y 3+(((-1 : ℚ) : ℝ)*P.X 4+((-1 : ℚ) : ℝ)*P.Y 4))))) ≤ (((-18951/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨113,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 2+(((1 : ℚ) : ℝ)*P.Y 2+(((1 : ℚ) : ℝ)*P.X 3+(((1 : ℚ) : ℝ)*P.Y 3+(((1 : ℚ) : ℝ)*P.X 4+((1 : ℚ) : ℝ)*P.Y 4))))) ≤ (((21353/50000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 2 3) = (P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((18951/50000) : ℚ) : ℝ) ≤ (Diameter.path P 2 3) ∧ (Diameter.path P 2 3) ≤ (((21353/50000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 2 3) = (P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((18951/50000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 2 3) ∧ (Contraction.Diameter.path P 2 3) ≤ (((21353/50000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound57 (cuts : Result H) :
     (Frame.Block009.after[57]).contains H := by
   have lowerPaid := cuts ⟨114,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 2+(((-1 : ℚ) : ℝ)*P.Y 2+(((-1 : ℚ) : ℝ)*P.X 3+(((-1 : ℚ) : ℝ)*P.Y 3+(((-1 : ℚ) : ℝ)*P.X 4+(((-1 : ℚ) : ℝ)*P.Y 4+(((-1 : ℚ) : ℝ)*P.X 5+((-1 : ℚ) : ℝ)*P.Y 5))))))) ≤ (((-10319/20000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨115,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 2+(((1 : ℚ) : ℝ)*P.Y 2+(((1 : ℚ) : ℝ)*P.X 3+(((1 : ℚ) : ℝ)*P.Y 3+(((1 : ℚ) : ℝ)*P.X 4+(((1 : ℚ) : ℝ)*P.Y 4+(((1 : ℚ) : ℝ)*P.X 5+((1 : ℚ) : ℝ)*P.Y 5))))))) ≤ (((7053/12500) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 2 4) = (P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((10319/20000) : ℚ) : ℝ) ≤ (Diameter.path P 2 4) ∧ (Diameter.path P 2 4) ≤ (((7053/12500) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 2 4) = (P.X 2 + P.Y 2 + P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((10319/20000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 2 4) ∧ (Contraction.Diameter.path P 2 4) ≤ (((7053/12500) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound58 (cuts : Result H) :
     (Frame.Block009.after[58]).contains H := by
   have lowerPaid := cuts ⟨116,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 0+(((-1 : ℚ) : ℝ)*P.Y 0+(((-1 : ℚ) : ℝ)*P.X 1+(((-1 : ℚ) : ℝ)*P.Y 1+(((-1 : ℚ) : ℝ)*P.X 7+((-1 : ℚ) : ℝ)*P.Y 7))))) ≤ (((-30289/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨117,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 0+(((1 : ℚ) : ℝ)*P.Y 0+(((1 : ℚ) : ℝ)*P.X 1+(((1 : ℚ) : ℝ)*P.Y 1+(((1 : ℚ) : ℝ)*P.X 7+((1 : ℚ) : ℝ)*P.Y 7))))) ≤ (((34793/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 7 3) = (P.X 7 + P.Y 7 + P.X 0 + P.Y 0 + P.X 1 + P.Y 1) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((30289/100000) : ℚ) : ℝ) ≤ (Diameter.path P 7 3) ∧ (Diameter.path P 7 3) ≤ (((34793/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 7 3) = (P.X 7 + P.Y 7 + P.X 0 + P.Y 0 + P.X 1 + P.Y 1) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((30289/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 7 3) ∧ (Contraction.Diameter.path P 7 3) ≤ (((34793/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound59 (cuts : Result H) :
     (Frame.Block009.after[59]).contains H := by
   have lowerPaid := cuts ⟨118,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 3+((-1 : ℚ) : ℝ)*P.Y 3) ≤ (((-2831/25000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨119,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 3+((1 : ℚ) : ℝ)*P.Y 3) ≤ (((14719/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 3 1) = (P.X 3 + P.Y 3) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((2831/25000) : ℚ) : ℝ) ≤ (Diameter.path P 3 1) ∧ (Diameter.path P 3 1) ≤ (((14719/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 3 1) = (P.X 3 + P.Y 3) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((2831/25000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 3 1) ∧ (Contraction.Diameter.path P 3 1) ≤ (((14719/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound60 (cuts : Result H) :
     (Frame.Block009.after[60]).contains H := by
   have lowerPaid := cuts ⟨120,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 3+(((-1 : ℚ) : ℝ)*P.Y 3+(((-1 : ℚ) : ℝ)*P.X 4+((-1 : ℚ) : ℝ)*P.Y 4))) ≤ (((-12239/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨121,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 3+(((1 : ℚ) : ℝ)*P.Y 3+(((1 : ℚ) : ℝ)*P.X 4+((1 : ℚ) : ℝ)*P.Y 4))) ≤ (((1441/5000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 3 2) = (P.X 3 + P.Y 3 + P.X 4 + P.Y 4) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((12239/50000) : ℚ) : ℝ) ≤ (Diameter.path P 3 2) ∧ (Diameter.path P 3 2) ≤ (((1441/5000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 3 2) = (P.X 3 + P.Y 3 + P.X 4 + P.Y 4) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((12239/50000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 3 2) ∧ (Contraction.Diameter.path P 3 2) ≤ (((1441/5000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound61 (cuts : Result H) :
     (Frame.Block009.after[61]).contains H := by
   have lowerPaid := cuts ⟨122,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 3+(((-1 : ℚ) : ℝ)*P.Y 3+(((-1 : ℚ) : ℝ)*P.X 4+(((-1 : ℚ) : ℝ)*P.Y 4+(((-1 : ℚ) : ℝ)*P.X 5+((-1 : ℚ) : ℝ)*P.Y 5))))) ≤ (((-37891/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨123,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 3+(((1 : ℚ) : ℝ)*P.Y 3+(((1 : ℚ) : ℝ)*P.X 4+(((1 : ℚ) : ℝ)*P.Y 4+(((1 : ℚ) : ℝ)*P.X 5+((1 : ℚ) : ℝ)*P.Y 5))))) ≤ (((42649/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 3 3) = (P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((37891/100000) : ℚ) : ℝ) ≤ (Diameter.path P 3 3) ∧ (Diameter.path P 3 3) ≤ (((42649/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 3 3) = (P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((37891/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 3 3) ∧ (Contraction.Diameter.path P 3 3) ≤ (((42649/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound62 (cuts : Result H) :
     (Frame.Block009.after[62]).contains H := by
   have lowerPaid := cuts ⟨124,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 3+(((-1 : ℚ) : ℝ)*P.Y 3+(((-1 : ℚ) : ℝ)*P.X 4+(((-1 : ℚ) : ℝ)*P.Y 4+(((-1 : ℚ) : ℝ)*P.X 5+(((-1 : ℚ) : ℝ)*P.Y 5+(((-1 : ℚ) : ℝ)*P.X 6+((-1 : ℚ) : ℝ)*P.Y 6))))))) ≤ (((-25691/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨125,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 3+(((1 : ℚ) : ℝ)*P.Y 3+(((1 : ℚ) : ℝ)*P.X 4+(((1 : ℚ) : ℝ)*P.Y 4+(((1 : ℚ) : ℝ)*P.X 5+(((1 : ℚ) : ℝ)*P.Y 5+(((1 : ℚ) : ℝ)*P.X 6+((1 : ℚ) : ℝ)*P.Y 6))))))) ≤ (((56229/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 3 4) = (P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((25691/50000) : ℚ) : ℝ) ≤ (Diameter.path P 3 4) ∧ (Diameter.path P 3 4) ≤ (((56229/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 3 4) = (P.X 3 + P.Y 3 + P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((25691/50000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 3 4) ∧ (Contraction.Diameter.path P 3 4) ≤ (((56229/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound63 (cuts : Result H) :
     (Frame.Block009.after[63]).contains H := by
   have lowerPaid := cuts ⟨126,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 4+((-1 : ℚ) : ℝ)*P.Y 4) ≤ (((-5837/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨127,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 4+((1 : ℚ) : ℝ)*P.Y 4) ≤ (((1481/10000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 4 1) = (P.X 4 + P.Y 4) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((5837/50000) : ℚ) : ℝ) ≤ (Diameter.path P 4 1) ∧ (Diameter.path P 4 1) ≤ (((1481/10000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 4 1) = (P.X 4 + P.Y 4) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((5837/50000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 4 1) ∧ (Contraction.Diameter.path P 4 1) ≤ (((1481/10000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound64 (cuts : Result H) :
     (Frame.Block009.after[64]).contains H := by
   have lowerPaid := cuts ⟨128,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 4+(((-1 : ℚ) : ℝ)*P.Y 4+(((-1 : ℚ) : ℝ)*P.X 5+((-1 : ℚ) : ℝ)*P.Y 5))) ≤ (((-12377/50000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨129,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 4+(((1 : ℚ) : ℝ)*P.Y 4+(((1 : ℚ) : ℝ)*P.X 5+((1 : ℚ) : ℝ)*P.Y 5))) ≤ (((29027/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 4 2) = (P.X 4 + P.Y 4 + P.X 5 + P.Y 5) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((12377/50000) : ℚ) : ℝ) ≤ (Diameter.path P 4 2) ∧ (Diameter.path P 4 2) ≤ (((29027/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 4 2) = (P.X 4 + P.Y 4 + P.X 5 + P.Y 5) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((12377/50000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 4 2) ∧ (Contraction.Diameter.path P 4 2) ≤ (((29027/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound65 (cuts : Result H) :
     (Frame.Block009.after[65]).contains H := by
   have lowerPaid := cuts ⟨130,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 4+(((-1 : ℚ) : ℝ)*P.Y 4+(((-1 : ℚ) : ℝ)*P.X 5+(((-1 : ℚ) : ℝ)*P.Y 5+(((-1 : ℚ) : ℝ)*P.X 6+((-1 : ℚ) : ℝ)*P.Y 6))))) ≤ (((-37947/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨131,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 4+(((1 : ℚ) : ℝ)*P.Y 4+(((1 : ℚ) : ℝ)*P.X 5+(((1 : ℚ) : ℝ)*P.Y 5+(((1 : ℚ) : ℝ)*P.X 6+((1 : ℚ) : ℝ)*P.Y 6))))) ≤ (((42693/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 4 3) = (P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((37947/100000) : ℚ) : ℝ) ≤ (Diameter.path P 4 3) ∧ (Diameter.path P 4 3) ≤ (((42693/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 4 3) = (P.X 4 + P.Y 4 + P.X 5 + P.Y 5 + P.X 6 + P.Y 6) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((37947/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 4 3) ∧ (Contraction.Diameter.path P 4 3) ≤ (((42693/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound66 (cuts : Result H) :
     (Frame.Block009.after[66]).contains H := by
   have lowerPaid := cuts ⟨132,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 5+((-1 : ℚ) : ℝ)*P.Y 5) ≤ (((-1169/10000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨133,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 5+((1 : ℚ) : ℝ)*P.Y 5) ≤ (((14803/100000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 5 1) = (P.X 5 + P.Y 5) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((1169/10000) : ℚ) : ℝ) ≤ (Diameter.path P 5 1) ∧ (Diameter.path P 5 1) ≤ (((14803/100000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 5 1) = (P.X 5 + P.Y 5) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((1169/10000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 5 1) ∧ (Contraction.Diameter.path P 5 1) ≤ (((14803/100000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound67 (cuts : Result H) :
     (Frame.Block009.after[67]).contains H := by
   have lowerPaid := cuts ⟨134,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 5+(((-1 : ℚ) : ℝ)*P.Y 5+(((-1 : ℚ) : ℝ)*P.X 6+((-1 : ℚ) : ℝ)*P.Y 6))) ≤ (((-24611/100000) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨135,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 5+(((1 : ℚ) : ℝ)*P.Y 5+(((1 : ℚ) : ℝ)*P.X 6+((1 : ℚ) : ℝ)*P.Y 6))) ≤ (((1443/5000) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 5 2) = (P.X 5 + P.Y 5 + P.X 6 + P.Y 6) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((24611/100000) : ℚ) : ℝ) ≤ (Diameter.path P 5 2) ∧ (Diameter.path P 5 2) ≤ (((1443/5000) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 5 2) = (P.X 5 + P.Y 5 + P.X 6 + P.Y 6) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((24611/100000) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 5 2) ∧ (Contraction.Diameter.path P 5 2) ≤ (((1443/5000) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 private theorem bound68 (cuts : Result H) :
     (Frame.Block009.after[68]).contains H := by
   have lowerPaid := cuts ⟨136,by decide +kernel⟩
-  rw [Advance.paid_iff] at lowerPaid
+  rw [Contraction.Advance.paid_iff] at lowerPaid
   change (((-1 : ℚ) : ℝ)*P.X 6+((-1 : ℚ) : ℝ)*P.Y 6) ≤ (((-356/3125) : ℚ) : ℝ) at lowerPaid
   push_cast at lowerPaid
   have upperPaid := cuts ⟨137,by decide +kernel⟩
-  rw [Advance.paid_iff] at upperPaid
+  rw [Contraction.Advance.paid_iff] at upperPaid
   change (((1 : ℚ) : ℝ)*P.X 6+((1 : ℚ) : ℝ)*P.Y 6) ≤ (((921/6250) : ℚ) : ℝ) at upperPaid
   push_cast at upperPaid
-  have pathSum : (Diameter.path P 6 1) = (P.X 6 + P.Y 6) := by
-    norm_num [Diameter.path,Finset.sum_range_succ,Plane.half,shellSlot]
-  change (((356/3125) : ℚ) : ℝ) ≤ (Diameter.path P 6 1) ∧ (Diameter.path P 6 1) ≤ (((921/6250) : ℚ) : ℝ)
+  have pathSum : (Contraction.Diameter.path P 6 1) = (P.X 6 + P.Y 6) := by
+    norm_num [Contraction.Diameter.path,Finset.sum_range_succ,DiskCovering.N25.Lower.B16.Plane.half,shellSlot]
+  change (((356/3125) : ℚ) : ℝ) ≤ (Contraction.Diameter.path P 6 1) ∧ (Contraction.Diameter.path P 6 1) ≤ (((921/6250) : ℚ) : ℝ)
   push_cast
   constructor <;> linarith only [lowerPaid, upperPaid, pathSum]
 
 end
 
 theorem advance (prior : Ready H Frame.Block009.before) : Ready H Frame.Block009.after := by
-  have cuts : Result H := Advance.cut (schedule4.stage ⟨3, by decide⟩) view actual_check _
+  have cuts : Result H := Contraction.Advance.cut (schedule4.stage ⟨3, by decide⟩) view actual_check _
     (Frame.Block009.box H prior) (paid H prior)
   intro j
   fin_cases j
@@ -1222,4 +1191,4 @@ theorem advance (prior : Ready H Frame.Block009.before) : Ready H Frame.Block009
   · exact bound67 H cuts
   · exact bound68 H cuts
 
-end DiskCovering.N25.B16.Plane.Spatial.Proof.Block009
+end DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block009

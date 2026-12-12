@@ -9,7 +9,7 @@ boundary is the old boundary with its root edge replaced by two spokes.
 The incidence formula is derived from the old formula and literal face
 deletion; it is not an additional disk assumption. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 
 open scoped Classical
 
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace InteriorRoot
 
-variable {B I : ℕ} {fs : List Metric.Face} {h : LegalDisk B I fs}
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {h : LegalDisk B I fs}
   (r : InteriorRoot h)
 
 def RootSpoke (u v : Fin (B+I)) : Prop :=
@@ -128,4 +128,4 @@ end InteriorRoot
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

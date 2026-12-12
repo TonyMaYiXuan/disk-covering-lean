@@ -21,8 +21,9 @@ The 24 small-family tables used in the subtraction term are only witnesses
 for lower bounds.  Their discovery procedure is not assumed exhaustive.
 -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Classification.OrbitCertificates (catalog10_1_count_matches catalog10_1_disjoint catalog10_2_count_matches catalog10_2_disjoint catalog11_1_count_matches catalog11_1_disjoint catalog9_1_count_matches catalog9_1_disjoint catalog9_2_count_matches catalog9_2_disjoint catalog9_3_count_matches catalog9_3_disjoint)
+open DiskCovering.N12.Lower.Energy.Metric DiskCovering.N12.Lower.Energy.Inputs.Metric
 
 theorem familyTable_orbits_legal (f : Family) :
     (familyTable f).all
@@ -62,4 +63,4 @@ theorem six_family_complete : Classification.CensusGoal :=
   six_family_complete_of_checks small_lower familyTable_orbits_legal
     familyTable_orbits_disjoint familyTable_count_matches
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

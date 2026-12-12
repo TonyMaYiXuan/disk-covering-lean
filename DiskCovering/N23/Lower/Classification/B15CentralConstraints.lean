@@ -12,10 +12,11 @@ middle vertices of the constructed exterior star path; a zero fan and
 the alleged opposite central chord would give a forbidden four-clique.
 Neither conclusion is supplied as a catalogue assumption.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open InteriorVoronoiDegree
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -114,10 +115,10 @@ private theorem face_adjacent {a b : Fin D.m} (f : D.Face) (hne : a≠b)
 theorem zero_fan_no_central_chord (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=0) :
     ¬VoronoiAdjacent D.center
-      (D.centralBoundary.vertex (VoronoiAnnulusLink.previous D.centralBoundary i))
+      (D.centralBoundary.vertex (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i))
       (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)) := by
   intro hchord
-  let p := VoronoiAnnulusLink.previous D.centralBoundary i
+  let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i
   let n := finRotate D.centralBoundary.size i
   let o := D.boundary.owner (D.supportOwner i)
   have hs := (D.fan_zero_iff_support_repeat hq i).mp hi
@@ -147,8 +148,8 @@ theorem zero_fan_no_central_chord (hq : D.outsideCentral.card=0)
   have hno : VoronoiAdjacent D.center (D.centralBoundary.vertex n) o :=
     D.face_adjacent (D.centralBoundary.outsideFace i) (hne n)
       (by rw [hnext]; simp) (by rw [hnext]; simp)
-  exact VoronoiNoFourClique.not_four_adjacent D.normalizedCover D.prepared.private_points
+  exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique.not_four_adjacent D.normalizedCover D.prepared.private_points
     hpi hin hio hchord hpo hno
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

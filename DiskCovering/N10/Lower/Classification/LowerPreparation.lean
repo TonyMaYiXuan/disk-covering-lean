@@ -17,15 +17,18 @@ The pair-arc lower bound and subsequent five-cycle separation remain a
 separate geometric transport.
 -/
 
-namespace DiskCovering.N10
+namespace DiskCovering.N10.Lower.Classification
+open Root (radius radius_coarse_bounds)
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
-open DiskCovering.UnitDiskVoronoi.RadialPhysicalIntersections
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.N10.Lower.Geometry.UnitDiskVoronoi.RadialPhysicalIntersections
 
 noncomputable section
 
@@ -82,4 +85,4 @@ theorem nine_boundary_unique_interior
   exists_unique_interior_label (by norm_num : 2≤10) C h radius_coarse_bounds.2 hcount
 
 end
-end DiskCovering.N10
+end DiskCovering.N10.Lower.Classification

@@ -4,9 +4,9 @@ public import DiskCovering.N26.Lower.Residual.StarFive
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Six
+namespace DiskCovering.N26.Lower.Residual.Star.Six
 
-open _root_.DiskCovering.Interval Radical Envelope HarmonicCapEnvelope HarmonicCircleMass
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical DiskCovering.N26.Lower.Residual.Star.Envelope Geometry.Circle.HarmonicCapEnvelope Geometry.Circle.HarmonicCircleMass
 noncomputable section
 
 /-- A shell endpoint is tested against the same eccentricity slice on both
@@ -128,4 +128,4 @@ theorem starCheck_sound {β γ xlo xhi v : ℚ} {t : Bounds}
   · exact (upperAt_sound β γ ht hs sp (.fixed xhi)).trans (by exact_mod_cast hhigh)
 
 end
-end DiskCovering.N26.Residual.Star.Six
+end DiskCovering.N26.Lower.Residual.Star.Six

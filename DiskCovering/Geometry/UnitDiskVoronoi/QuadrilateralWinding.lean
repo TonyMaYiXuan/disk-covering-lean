@@ -8,9 +8,11 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 /-! Signed turns of a quadrilateral with a chosen interior diagonal.
 The two oriented closed triangles suffice, including for a concave boundary. -/
-namespace DiskCovering.QuadrilateralWinding
+namespace DiskCovering.Geometry.UnitDiskVoronoi.QuadrilateralWinding
+open DiskCovering.Geometry.Rod (orient orient_cyclic orient_first orient_reverse orient_second triangle_of_halfplanes)
+open DiskCovering.Geometry.Basic (InTriangle blend cross dot vsub)
 
-open SignedAngle VoronoiEdgeScreen
+open Basic.SignedAngle DiskCovering.Geometry.UnitDiskVoronoi.VoronoiEdgeScreen
 noncomputable section
 
 private theorem crossing_parameter {u v : ℝ} (h : u * v < 0) :
@@ -135,9 +137,9 @@ private theorem edgeTurn_pos {a b x : Point} (h : 0 < orient a b x) :
   unfold edgeTurn turn value
   rw [ite_eq_left hc.le]
   apply div_pos _ (by positivity)
-  apply lt_of_le_of_ne (VectorAngle.angle_mem_Icc _ _).1
+  apply lt_of_le_of_ne (Basic.VectorAngle.angle_mem_Icc _ _).1
   intro he
-  have hz := VectorAngle.cross_eq_of_nonneg hc.le
+  have hz := Basic.VectorAngle.cross_eq_of_nonneg hc.le
   rw [← he, Real.sin_zero, mul_zero] at hz
   exact hc.ne' hz
 
@@ -169,7 +171,7 @@ private theorem triangle_turn_pos {a b c x : Point} (habc : 0 < orient a b c)
     (hx : InTriangle a b c x) (hab : orient a b x ≠ 0)
     (hbc : orient b c x ≠ 0) (hca : orient c a x ≠ 0) :
     0 < edgeTurn x a b + edgeTurn x b c + edgeTurn x c a := by
-  obtain ⟨hab', hbc', hca'⟩ := hx.halfplanes habc
+  obtain ⟨hab', hbc', hca'⟩ := (Rod.InTriangle.halfplanes (hp := hx)) habc
   exact add_pos (add_pos (edgeTurn_pos (lt_of_le_of_ne hab' hab.symm))
     (edgeTurn_pos (lt_of_le_of_ne hbc' hbc.symm))) (edgeTurn_pos (lt_of_le_of_ne hca' hca.symm))
 
@@ -210,8 +212,8 @@ theorem turn_pos_inside {a b c d x : Point}
   rcases hx with hx | hx
   · have houtside : ¬ InTriangle a c d x := by
       intro hin
-      have hleft := (hin.halfplanes hacd).1
-      have hright := (hx.halfplanes habc).2.2
+      have hleft := ((Rod.InTriangle.halfplanes (hp := hin)) hacd).1
+      have hright := ((Rod.InTriangle.halfplanes (hp := hx)) habc).2.2
       rw [orient_reverse] at hright
       exact hac (by linarith only [hleft, hright])
     obtain ⟨w, ha, hc, hd⟩ := outside_triangle_halfPlane hacd houtside
@@ -220,8 +222,8 @@ theorem turn_pos_inside {a b c d x : Point}
     linarith only [hpos, turn_add_of_halfPlane hc hd ha]
   · have houtside : ¬ InTriangle a b c x := by
       intro hin
-      have hleft := (hx.halfplanes hacd).1
-      have hright := (hin.halfplanes habc).2.2
+      have hleft := ((Rod.InTriangle.halfplanes (hp := hx)) hacd).1
+      have hright := ((Rod.InTriangle.halfplanes (hp := hin)) habc).2.2
       rw [orient_reverse] at hright
       exact hac (by linarith only [hleft, hright])
     obtain ⟨w, ha, hb, hc⟩ := outside_triangle_halfPlane habc houtside
@@ -230,4 +232,4 @@ theorem turn_pos_inside {a b c d x : Point}
     linarith only [hpos, turn_add_of_halfPlane ha hb hc]
 
 end
-end DiskCovering.QuadrilateralWinding
+end DiskCovering.Geometry.UnitDiskVoronoi.QuadrilateralWinding

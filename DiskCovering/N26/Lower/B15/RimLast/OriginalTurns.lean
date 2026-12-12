@@ -4,7 +4,7 @@ public import DiskCovering.N26.Lower.B15.RimLast.ArcBudget
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15RimLast.ArcBudget
+namespace DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ArcBudget
 
 theorem share_le_cap {a : ℝ} (ha : 0≤a) (small : a≤1/2)
     (physical : Real.sin (Real.pi*a) ≤ 234700091/10^9) : a ≤ (arcCap:ℝ) := by
@@ -109,5 +109,5 @@ theorem reflected_inputs (angle : ℤ → ℝ) (cut : ℤ)
     rw [show cut-(j+1)+1=cut-j by omega] at h
     dsimp [reflected]; constructor <;> linarith [h.1,h.2]
 
-end DiskCovering.N26.Residual.B15RimLast.ArcBudget
+end DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ArcBudget
 

@@ -9,9 +9,12 @@ public import Mathlib.Analysis.Convex.Jensen
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.OriginalFacePrice
-open UnitDiskVoronoi VoronoiStarBudget VoronoiStarArea
-open B14.M23Edge B13.OriginalTriangle Minimality.B13OwnerArea SupportCapacityGeometry
+namespace DiskCovering.N24.Lower.B16.OriginalFacePrice
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (cross dot length length_nonneg length_sq sqDist_eq sqDist_pos sqNorm sqNorm_nonneg vsmul vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea
+open B14.M23Edge B13.OriginalTriangle Minimality.B13OwnerArea Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 def acute (v h : ℝ) := v*(1+Real.sqrt (1-v^2))+h*Real.arcsin v
@@ -113,7 +116,7 @@ theorem actual {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (hu : D.rh
     (f : D.Face) (j a b : Fin D.m) (hj : j∈f.val) (ha : a∈f.val) (hb : b∈f.val)
     (ja : j≠a) (jb : j≠b) (ab : a≠b) (h : ℝ) :
     let v:=Real.sqrt (sqDist (D.center a) (D.center b))/(2*comparisonRadius)
-    VoronoiStarArea.area f/comparisonRadius^2+h*corner f j ≤ max (acute v h) (obtuse v h) := by
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/comparisonRadius^2+h*corner f j ≤ max (acute v h) (obtuse v h) := by
   let s : IncidentFace D.center j := ⟨f,hj⟩
   have equal:=opposite_sq D f j a b hj ha hb ja jb ab
   change (oppositeLength s)^2=_ at equal
@@ -141,7 +144,7 @@ variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 def product (i j : Fin D.B) := length (p D i)*length (p D j)/comparisonRadius^2
 def spread (i j : Fin D.B) := ((length (p D i)-length (p D j))/comparisonRadius)^2
 def distance (i j : Fin D.B) := sqDist (p D i) (p D j)/comparisonRadius^2
-def polar (i j : Fin D.B) := SignedAngle.value (p D i) (p D j)
+def polar (i j : Fin D.B) := DiskCovering.Geometry.Basic.SignedAngle.value (p D i) (p D j)
 
 private theorem spread_cap (hu : D.rho≤comparisonRadius) (i j : Fin D.B) : spread D i j≤4/5 := by
   let U:=comparisonRadius
@@ -149,7 +152,7 @@ private theorem spread_cap (hu : D.rho≤comparisonRadius) (i j : Fin D.B) : spr
   have u1 : U<1/4 := by norm_num [U,comparisonRadius,comparisonQ]
   have rpos:=D.radius_nonneg
   have lower (k : Fin D.B) : 1-D.rho≤length (p D k) :=
-    TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
+    DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
   have upper (k : Fin D.B) : length (p D k)≤1-D.rho^2/2 := by
     have sq := (sq_le_sq₀ rpos u0.le).mpr hu
     have unu : U^2<1/16 := by norm_num [U,comparisonRadius,comparisonQ]
@@ -175,7 +178,7 @@ structure Domain (P V z δ γ : ℝ) : Prop where
   chord_bounds : z∈Set.Icc (0:ℝ) 4
   chord : z=V+2*P*(1-Real.cos δ)
   radial : 0≤comparisonRadius^2-(Real.sin γ)^2
-  product_bound : (OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2+9/4*V≤P
+  product_bound : (DiskCovering.N24.Lower.B16.OriginalRadialProduct.root comparisonRadius γ/comparisonRadius)^2+9/4*V≤P
 
 theorem domain (hR : R≤comparisonRadius) (i j : Fin D.B) (f : D.Face)
     (fi : D.boundary.owner i∈f.val) (fj : D.boundary.owner j∈f.val)
@@ -188,12 +191,12 @@ theorem domain (hR : R≤comparisonRadius) (i j : Fin D.B) (f : D.Face)
   have sq:=(sq_le_sq₀ (length_nonneg _) (by positivity : 0≤2*comparisonRadius)).mpr len
   rw [length_sq] at sq
   change sqDist (p D i) (p D j)≤_ at sq
-  obtain ⟨rad,P⟩:=OriginalRadialProduct.actual D hR i j ang
+  obtain ⟨rad,P⟩:=DiskCovering.N24.Lower.B16.OriginalRadialProduct.actual D hR i j ang
   refine ⟨⟨sq_nonneg _,spread_cap D hu i j⟩,⟨div_nonneg (sqNorm_nonneg (vsub _ _)) (sq_nonneg _),?_⟩,?_,rad,?_⟩
   · exact (div_le_iff₀ (sq_pos_of_pos u)).mpr (by nlinarith only [sq])
-  · have dot := SignedAngle.gram_value (p D i) (p D j)
-    have eq : sqDist (p D i) (p D j)=(length (p D i))^2+(length (p D j))^2-2*DiskCovering.dot (p D i) (p D j) := by
-      rw [length_sq,length_sq];dsimp [sqNorm,sqDist,DiskCovering.dot];ring
+  · have dot := DiskCovering.Geometry.Basic.SignedAngle.gram_value (p D i) (p D j)
+    have eq : sqDist (p D i) (p D j)=(length (p D i))^2+(length (p D j))^2-2*DiskCovering.Geometry.Basic.dot (p D i) (p D j) := by
+      rw [length_sq,length_sq];dsimp [sqNorm,sqDist,DiskCovering.Geometry.Basic.dot];ring
     dsimp [distance,spread,product,polar]
     rw [eq,dot]
     field_simp [u.ne']
@@ -212,8 +215,8 @@ theorem positive_gap (hu : D.rho≤comparisonRadius) (i : Fin D.B) : 0≤gap D i
   change cross (vsmul scale (p D i)) (vsmul scale (p D (D.boundary.next i)))=_ at c
   rw [E] at c
   have pos := pos_of_mul_pos_right (show 0<scale^2*cross (p D i) (p D (D.boundary.next i)) by rw [c];exact w) (sq_nonneg scale)
-  rw [gap,SignedAngle.value,ite_eq_left pos.le]
-  exact (VectorAngle.angle_mem_Icc _ _).1
+  rw [gap,DiskCovering.Geometry.Basic.SignedAngle.value,ite_eq_left pos.le]
+  exact (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc _ _).1
 
 theorem ordinary (hR : R≤comparisonRadius) (i : Fin D.B) (f : D.Face)
     (a₀ : D.boundary.owner i∈f.val) (a₁ : D.boundary.owner (D.boundary.next i)∈f.val) :
@@ -223,8 +226,8 @@ theorem ordinary (hR : R≤comparisonRadius) (i : Fin D.B) (f : D.Face)
     by linarith only [gap_bound D i]⟩
 
 private theorem facing (hR : R≤comparisonRadius) (k : Fin D.B) (f : D.Face)
-    (hk : D.boundary.owner k∈f.val) : 0<DiskCovering.dot (D.witness f) (p D k) := by
-  have fl:=TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
+    (hk : D.boundary.owner k∈f.val) : 0<DiskCovering.Geometry.Basic.dot (D.witness f) (p D k) := by
+  have fl:=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
   have b : D.rho<length (p D k) := by
     have uu : comparisonRadius<1/4 := by norm_num [comparisonRadius,comparisonQ]
     linarith only [fl,D.rho_lt.le.trans hR,uu]
@@ -237,7 +240,7 @@ theorem ear_angle (hR : R≤comparisonRadius) (i : Fin D.B) (f : D.Face)
     (fi : D.boundary.owner i∈f.val) (fj : D.boundary.owner (D.boundary.next i)∈f.val)
     (fk : D.boundary.owner (D.boundary.next (D.boundary.next i))∈f.val) :
     gap D i+gap D (D.boundary.next i)=polar D i (D.boundary.next (D.boundary.next i)) :=
-  SignedAngle.value_add_of_halfPlane (facing D hR _ f fi) (facing D hR _ f fj) (facing D hR _ f fk)
+  DiskCovering.Geometry.Basic.SignedAngle.value_add_of_halfPlane (facing D hR _ f fi) (facing D hR _ f fj) (facing D hR _ f fk)
 
 /-- In an actual three-owner ear, the two arcs add before imposing the
 two-step footprint. The facing half-plane resolves the winding at the seam. -/
@@ -253,7 +256,7 @@ theorem ear (hR : R≤comparisonRadius) (i : Fin D.B) (f : D.Face)
   let k:=D.boundary.next j
   let δ:=gap D i+gap D j
   have hu:=D.rho_lt.le.trans hR
-  have angleId : δ=polar D i k := SignedAngle.value_add_of_halfPlane
+  have angleId : δ=polar D i k := DiskCovering.Geometry.Basic.SignedAngle.value_add_of_halfPlane
     (facing D hR i f a₀) (facing D hR j f a₁) (facing D hR k f a₂)
   have low : 0≤δ := add_nonneg (positive_gap D hu _) (positive_gap D hu _)
   have up:=B14.M23Ear.two_step D hR i f a₀ a₁ a₂
@@ -282,7 +285,7 @@ structure Reading (i j : Fin D.B) (f : D.Face) (q : Fin D.m) (δ γ : ℝ) : Pro
   wedge : (cross (p D i) (p D j)/2)/comparisonRadius^2=product D i j*Real.sin δ/2
   charged : ∀ h : ℝ,
     product D i j*Real.sin δ/2-max (acute (halfChord D i j) h) (obtuse (halfChord D i j) h) ≤
-    (cross (p D i) (p D j)/2-VoronoiStarArea.area f)/comparisonRadius^2-h*corner f q
+    (cross (p D i) (p D j)/2-DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f)/comparisonRadius^2-h*corner f q
 
 theorem reading (hR : R≤comparisonRadius) (i j : Fin D.B) (f : D.Face) (q : Fin D.m)
     (fq : q∈f.val) (fi : D.boundary.owner i∈f.val) (fj : D.boundary.owner j∈f.val)
@@ -294,7 +297,7 @@ theorem reading (hR : R≤comparisonRadius) (i j : Fin D.B) (f : D.Face) (q : Fi
   have u : 0<comparisonRadius := by norm_num [comparisonRadius,comparisonQ]
   have sp : 0<sqDist (p D i) (p D j) := sqDist_pos (D.distinct.ne ij)
   have W : (cross (p D i) (p D j)/2)/comparisonRadius^2=product D i j*Real.sin δ/2 := by
-    rw [angle,SignedAngle.cross_value]
+    rw [angle,DiskCovering.Geometry.Basic.SignedAngle.cross_value]
     dsimp [product,polar]
     ring
   refine ⟨dom,div_pos (Real.sqrt_pos.mpr sp) (by positivity),?_,W,?_⟩
@@ -304,7 +307,7 @@ theorem reading (hR : R≤comparisonRadius) (i j : Fin D.B) (f : D.Face) (q : Fi
     ring
   · intro h
     have H:=actual D (D.rho_lt.le.trans hR) f q _ _ fq fi fj qi qj ij h
-    change VoronoiStarArea.area f/comparisonRadius^2+h*corner f q≤
+    change DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f/comparisonRadius^2+h*corner f q≤
       max (acute (halfChord D i j) h) (obtuse (halfChord D i j) h) at H
     rw [←W,sub_div]
     linarith only [H]
@@ -332,9 +335,9 @@ theorem ear_read (hR : R≤comparisonRadius) (i : Fin D.B) (f : D.Face)
       Reading D i k f (D.boundary.owner j) δ (max 0 (δ/2-31/125)) := by
   obtain ⟨bound,dom⟩:=ear D hR i f fi fj fk
   refine ⟨bound,reading D hR _ _ f _ fj fi fk ji jk ik ?_ dom⟩
-  exact SignedAngle.value_add_of_halfPlane (facing D hR _ f fi) (facing D hR _ f fj) (facing D hR _ f fk)
+  exact DiskCovering.Geometry.Basic.SignedAngle.value_add_of_halfPlane (facing D hR _ f fi) (facing D hR _ f fj) (facing D hR _ f fk)
 
 end Owners
 
 end
-end DiskCovering.N24.B16.OriginalFacePrice
+end DiskCovering.N24.Lower.B16.OriginalFacePrice

@@ -6,23 +6,23 @@ public import DiskCovering.N16.Lower.Candidate.IntegerTopologyInput
 
 @[expose] public section
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Lower.Candidate
 
-open DiskCovering.N16.Classification
-namespace Candidate.IntegerTopologyBinding
+
+namespace IntegerTopologyBinding
 
 theorem topology_binding :
-    (∀ i, Candidate.IntegerTopologyInput.centerOrder i =
-      Candidate.Input.centerOrder i) ∧
-    (∀ i, Candidate.IntegerTopologyInput.activeFaces i =
-      Candidate.Input.activeFaces i) ∧
-    (∀ e, Candidate.IntegerTopologyInput.edges e = Candidate.Input.edges e) ∧
-    Candidate.IntegerTopologyInput.caseBoundary =
+    (∀ i, DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.centerOrder i =
+      DiskCovering.N16.Lower.Candidate.Input.centerOrder i) ∧
+    (∀ i, DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.activeFaces i =
+      DiskCovering.N16.Lower.Candidate.Input.activeFaces i) ∧
+    (∀ e, DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.edges e = DiskCovering.N16.Lower.Candidate.Input.edges e) ∧
+    DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.caseBoundary =
       Classification.Input.caseBoundary Classification.Input.candidateCase ∧
-    Candidate.IntegerTopologyInput.caseFaces =
+    DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.caseFaces =
       Classification.Input.caseFaces Classification.Input.candidateCase := by
   decide +kernel
 
 
-end Candidate.IntegerTopologyBinding
-end DiskCovering.N16
+end IntegerTopologyBinding
+end DiskCovering.N16.Lower.Candidate

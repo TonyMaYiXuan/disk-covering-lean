@@ -10,9 +10,13 @@ once, even if the clusters overlap. This permits a seven-owner adjacent
 fan cluster to be used with a separate cap or a five-owner fan, without
 pretending that either group alone covers a prescribed responsibility arc.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover (arcsin_radius_lt_cap arcsin_three_radius_lt arcsin_two_radius_lt rho_quarter unit_circle_owner)
+open DiskCovering.N23.Lower.Classification (StrictVoronoiCover)
+open Root (gapCap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -47,7 +51,7 @@ theorem radial_small_cluster_budget (S T : Finset (Fin D.B))
       · exact ratio_mem hR0
     | inr i => exact ratio_mem D.radius_nonneg
   have hcover : ∀ t∈Set.Icc (0 : ℝ) 1,
-      ∃ j,FiniteCircularCaps.PeriodicCap (DiskRayCone.center (c j)) (cost j) t := by
+      ∃ j,DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (c j)) (cost j) t := by
     intro t _
     obtain ⟨j,hj⟩:=D.unit_circle_owner (boundaryPoint t) (boundaryPoint_sqNorm t)
     have hjlen : length (vsub (boundaryPoint t) (D.center (D.boundary.owner j)))≤D.rho := by
@@ -56,7 +60,7 @@ theorem radial_small_cluster_budget (S T : Finset (Fin D.B))
       change sqDist (boundaryPoint t) (D.center (D.boundary.owner j))≤D.rho^2
       exact hj
     by_cases hs : j∈S
-    · refine ⟨Sum.inl 0,D.radial_cluster_footprint hw ?_⟩
+    · refine ⟨Sum.inl 0,(radial_cluster_footprint D) hw ?_⟩
       have ht:=length_vsub_triangle (boundaryPoint t) (D.center (D.boundary.owner j)) w
       have he:=length_sq (vsub (boundaryPoint t) w)
       change (length (vsub (boundaryPoint t) w))^2=sqDist (boundaryPoint t) w at he
@@ -72,15 +76,15 @@ theorem radial_small_cluster_budget (S T : Finset (Fin D.B))
         have hn:=length_nonneg (vsub (boundaryPoint t) p)
         have hh:=hT j ht
         have hdist : sqDist (boundaryPoint t) p≤R^2 := by nlinarith
-        exact UnitCircleCover.disk_footprint_cap hR0 hR1 hdist
+        exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap hR0 hR1 hdist
       · have hremaining : j∈remaining := by
           apply Finset.mem_sdiff.mpr
           exact ⟨Finset.mem_univ _,by simpa only [Finset.mem_union,not_or] using And.intro hs ht⟩
         refine ⟨Sum.inr ⟨j,hremaining⟩,?_⟩
-        exact UnitCircleCover.disk_footprint_cap D.radius_nonneg
+        exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap D.radius_nonneg
           (by linarith [D.rho_quarter]) hj
-  have h:=FiniteCircularCaps.one_le_sum_widths (fun j=>DiskRayCone.center (c j)) cost
-    (fun j=>DiskRayCone.center_mem (c j)) hcost hcover
+  have h:=DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center (c j)) cost
+    (fun j=>DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem (c j)) hcost hcover
   have hc : remaining.card=D.B-(S∪T).card := by
     dsimp only [remaining]
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),
@@ -97,7 +101,7 @@ theorem b15_no_radial_cap_cluster (hB : D.B=15)
     (w p : Point) (hw : 1-2*D.rho≤length w)
     (hS : ∀ j∈S,length (vsub (D.center (D.boundary.owner j)) w)≤3*D.rho)
     (hT : ∀ j∈T,length (vsub (D.center (D.boundary.owner j)) p)≤D.rho) : False := by
-  have h:=D.radial_small_cluster_budget S T w p (2*D.rho) hw hS
+  have h:=(radial_small_cluster_budget D) S T w p (2*D.rho) hw hS
     (by linarith [D.radius_nonneg]) (by linarith [D.rho_quarter])
     (by intro j hj;linarith [hT j hj])
   have hn : D.B-(S∪T).card≤5 := by omega
@@ -119,7 +123,7 @@ theorem b15_no_radial_five_cluster (hB : D.B=15)
     (w p : Point) (hw : 1-2*D.rho≤length w)
     (hS : ∀ j∈S,length (vsub (D.center (D.boundary.owner j)) w)≤3*D.rho)
     (hT : ∀ j∈T,length (vsub (D.center (D.boundary.owner j)) p)≤2*D.rho) : False := by
-  have h:=D.radial_small_cluster_budget S T w p (3*D.rho) hw hS
+  have h:=(radial_small_cluster_budget D) S T w p (3*D.rho) hw hS
     (by linarith [D.radius_nonneg]) (by linarith [D.rho_quarter])
     (by intro j hj;linarith [hT j hj])
   have hn : D.B-(S∪T).card≤3 := by omega
@@ -142,4 +146,4 @@ theorem radial_five_budget_exact :
       (43/100 : ℚ)+27/100+3*gapCap<1 := by norm_num [gapCap]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover

@@ -13,14 +13,16 @@ public import DiskCovering.N16.Lower.Classification.CaseAngleSound
 
 /-! Recover the retained original case using its actual rods and anchors. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
+open Geometry.Basic (length length_vsub_swap vsub)
 
-open DiskCovering.N16.Root DiskCovering.N16.Residual.Forest
+open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.N16.Classification
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+
 
 noncomputable section
 
@@ -30,25 +32,25 @@ theorem fan_actual_case_with_angle (ρ : ℝ) (s : TwoCoreInput ρ)
     (hretained : (⟨m.caseIndex, hi⟩ : Fin 176) ∈ actual34)
     (fanSourceNode : ℕ → ℕ) (T : Point → Point) (u : ℕ → ℝ)
     (hisometry : ∀ p q, length (vsub (T p) (T q)) = length (vsub p q))
-    (hanchor : ∀ i < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩,
+    (hanchor : ∀ i < Input.caseBoundary ⟨m.caseIndex,hi⟩,
       T (twoCoreNode ρ s (fanSourceNode (fanInverseNode row.key m i))) = boundaryPoint (u i))
     (hsource : ∀ e ∈ auxiliary row.key.boundary (fanFaces row.key),
       (fanSourceNode e.1, fanSourceNode e.2) ∈ auxiliary s.B s.faces ∨
       (fanSourceNode e.2, fanSourceNode e.1) ∈ auxiliary s.B s.faces)
-    (hu0 : ∀ i < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩, 0 ≤ u i)
-    (hu1 : ∀ i < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩, u i ≤ 1)
-    (horder : ∀ i j, i < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩ →
-      j < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩ → i ≤ j → u i ≤ u j)
-    (hB : 0 < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩) (hfirst : u 0 = 0)
-    (hclose : u (Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩) = u 0+1)
-    (hlinear : ∀ i < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩,
+    (hu0 : ∀ i < Input.caseBoundary ⟨m.caseIndex,hi⟩, 0 ≤ u i)
+    (hu1 : ∀ i < Input.caseBoundary ⟨m.caseIndex,hi⟩, u i ≤ 1)
+    (horder : ∀ i j, i < Input.caseBoundary ⟨m.caseIndex,hi⟩ →
+      j < Input.caseBoundary ⟨m.caseIndex,hi⟩ → i ≤ j → u i ≤ u j)
+    (hB : 0 < Input.caseBoundary ⟨m.caseIndex,hi⟩) (hfirst : u 0 = 0)
+    (hclose : u (Input.caseBoundary ⟨m.caseIndex,hi⟩) = u 0+1)
+    (hlinear : ∀ i < Input.caseBoundary ⟨m.caseIndex,hi⟩,
       u (i+1)-u i ≤ 9974/100000) :
     ∃ (u' : Fin 16 → ℝ) (z : ℕ → Point), CaseRealization ⟨m.caseIndex,hi⟩ u' z ρ := by
   let k : Fin 176 := ⟨m.caseIndex,hi⟩
   let z := fun i => twoCoreNode ρ s (fanSourceNode (fanInverseNode row.key m i))
   have hrodMap := fanRodMap_of_row row m hrow hmodel
   have hcheck : caseAngleCheck k = true := caseAngle_of_actual34 k hretained
-  have hrods : ∀ e ∈ auxiliary (Classification.Input.caseBoundary k) (Classification.Input.caseFaces k),
+  have hrods : ∀ e ∈ auxiliary (Input.caseBoundary k) (Input.caseFaces k),
       length (vsub (z e.2) (z e.1)) ≤ ρ := by
     intro e he
     have hmodelRods := fanRodMapCheck_sound row.key m hi hrodMap e he
@@ -64,17 +66,17 @@ theorem fan_actual_case_with_angle (ρ : ℝ) (s : TwoCoreInput ρ)
       rw [length_vsub_swap]
       exact twoCoreAuxiliary_rods ρ s _ hf
     · exact twoCoreAuxiliary_rods ρ s _ hr
-  have hrUpper : ρ ≤ (Classification.Input.forceUpper : ℝ) := by
+  have hrUpper : ρ ≤ (Input.forceUpper : ℝ) := by
     have hh := s.radius_lt.trans exactRoot.radius_lt_force_upper
-    simpa [Classification.Input.forceUpper] using le_of_lt hh
+    simpa [Input.forceUpper] using le_of_lt hh
   have hangular : CaseAngularDomain k (fun i => u i.val) :=
     caseAngleCheck_domain k ρ z T u hcheck s.radius_nonneg hrUpper hrods hisometry hanchor
       hu0 hu1 horder hB hfirst hclose hlinear
-  have hanchor' : ∀ i : Fin 16, i.val < Classification.Input.caseBoundary k →
+  have hanchor' : ∀ i : Fin 16, i.val < Input.caseBoundary k →
       T (z i.val) = (Real.cos (2*Real.pi*u i.val), Real.sin (2*Real.pi*u i.val)) := by
     intro i hi'
     have hh := hanchor i.val hi'
-    simpa [boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint] using hh
+    simpa [boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint] using hh
   refine ⟨fun i => u i.val,fun i => T (z i),?_⟩
   exact twoCore_case_of_fan_map ρ s row.key m hi hrodMap fanSourceNode T
     (fun i => u i.val) hangular hisometry hanchor' hsource
@@ -97,7 +99,7 @@ theorem fan_actual_case_from_source_boundary (ρ : ℝ) (s : TwoCoreInput ρ)
   simp only [fanRodMapCheck, Bool.and_eq_true, decide_eq_true_eq] at hmap
   rcases hmap with ⟨⟨⟨htarget,hbound⟩,_⟩,_⟩
   obtain ⟨_,_,htargetBoundary⟩ := fanTarget_binding m.caseIndex htarget
-  have hcaseB : Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩ = s.B := by
+  have hcaseB : Input.caseBoundary ⟨m.caseIndex,hi⟩ = s.B := by
     rw [←htargetBoundary,←hbound,hkey]
   have hpre := fanAnchorPreimage_of_row row m hrow hmodel
   have hrot : m.rotation < s.B := by simpa [hkey] using hpre.1
@@ -129,7 +131,7 @@ theorem fan_actual_case_from_source_boundary (ρ : ℝ) (s : TwoCoreInput ρ)
     (∀ i j, i < s.B → j < s.B → i ≤ j → u i ≤ u j) ∧
     (∀ i < s.B, u (i+1)-u i ≤ 9974/100000) at hu
   rcases hu with ⟨hfirst,hlast,hbox,horder,hlinear⟩
-  have hanchor : ∀ i < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩,
+  have hanchor : ∀ i < Input.caseBoundary ⟨m.caseIndex,hi⟩,
       T (twoCoreNode ρ s (fanSourceNode (fanInverseNode row.key m i))) =
         boundaryPoint (u i) := by
     intro i hi'
@@ -138,10 +140,10 @@ theorem fan_actual_case_from_source_boundary (ρ : ℝ) (s : TwoCoreInput ρ)
     exact twoCore_cyclic_anchor ρ s newStart i hnewStart hi'' newReverse
   have hisometry : ∀ p q, length (vsub (T p) (T q)) = length (vsub p q) :=
     cyclicFrame_preserves_length s.B newStart hnewStart newReverse a
-  have hpositive : 0 < Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩ := by
+  have hpositive : 0 < Input.caseBoundary ⟨m.caseIndex,hi⟩ := by
     rw [hcaseB]
     exact hpos
-  have hclose : u (Classification.Input.caseBoundary ⟨m.caseIndex,hi⟩) = u 0+1 := by
+  have hclose : u (Input.caseBoundary ⟨m.caseIndex,hi⟩) = u 0+1 := by
     rw [hcaseB,hlast,hfirst]
     norm_num
   apply fan_actual_case_with_angle ρ s row m hi hrow hmodel hretained fanSourceNode T u
@@ -226,4 +228,4 @@ theorem fan_domain_target_case (ρ : ℝ) (s : TwoCoreInput ρ)
       exact ⟨⟨m.caseIndex,hi⟩,u,z,hactual,hcase⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -13,7 +13,8 @@ The theorem below separates the universal scalar argument from the actual
 coercivity and balance premises are explicit mathematical obligations.
 -/
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
+open Geometry.Basic (dot sqNorm vsub)
 
 open scoped BigOperators
 
@@ -118,4 +119,4 @@ theorem unit_anchor_displacement_identity (a z : Point)
   dsimp [dot,vsub,sqNorm] at *
   nlinarith
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

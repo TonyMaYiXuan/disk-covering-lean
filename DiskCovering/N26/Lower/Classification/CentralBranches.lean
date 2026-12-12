@@ -5,9 +5,12 @@ public import DiskCovering.N26.Lower.Classification.FaceBudgets
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary CentralRootBlock
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralRootBlock
 open scoped BigOperators Classical
 noncomputable section
 
@@ -17,13 +20,13 @@ abbrev atCap {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (h : R ≤ w
     RadialStrictVoronoiCover n workingUpper := ⟨D.rho,D.rho_lt.trans_le h,D.rho_half,D.prepared⟩
 
 theorem original_cycle {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (h : R ≤ workingUpper) :
-    Nonempty (atCap D h).ActualAngularCycle :=
-  (atCap D h).actual_angular_cycle_exists_of_third ((D.rho_lt.trans_le h).trans (by norm_num [workingUpper]))
+    Nonempty (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D h)) :=
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.actual_angular_cycle_exists_of_third (atCap D h)) ((D.rho_lt.trans_le h).trans (by norm_num [workingUpper]))
 
 /-- At B17 the winding shell is the entire eight-element shell set, and the
     unique deep site is one of the actual sites that covers the origin. -/
 theorem seventeen_deep {D : RadialStrictVoronoiCover 26 workingUpper}
-    (C : D.ActualAngularCycle) (hm : D.m=26) (hb : D.B=17) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (hm : D.m=26) (hb : D.B=17) :
     ∃ z : Fin D.m, deepSites D.center = {z} ∧ VoronoiCell D.center z (0,0) ∧
       (Finset.univ.image C.cycle.vertex) = shellSites D.center := by
   obtain ⟨h8,_⟩ := (shell_cases C hm).2.2.2 hb
@@ -66,7 +69,7 @@ theorem fifteen_eight_chord_or_shared {R : ℝ} (D : RadialStrictVoronoiCover 26
     by_contra! hn
     exact chord ⟨i,j,e,hn.1,hn.2⟩
   have each (i : Fin C.size) : ∃ z ∈ deepSites D.center, z ∈ (C.insideFace i).val := by
-    have h := EightShellCore.no_shell_face C D.normalizedCover short h8 (C.insideFace i) (C.inside_subset i)
+    have h := Geometry.CentralPatch.EightShellCore.no_shell_face C D.normalizedCover short h8 (C.insideFace i) (C.inside_subset i)
     rw [Finset.not_subset] at h
     obtain ⟨z,hz,hn⟩ := h
     exact ⟨z,Finset.mem_sdiff.mpr ⟨originalBlock_subset _ (C.inside_subset i hz),hn⟩,hz⟩
@@ -99,4 +102,4 @@ theorem fifteen_eight_chord_or_shared {R : ℝ} (D : RadialStrictVoronoiCover 26
   omega
 
 end
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

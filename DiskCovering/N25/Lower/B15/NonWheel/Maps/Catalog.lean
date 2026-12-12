@@ -19,9 +19,9 @@ public import DiskCovering.N25.Lower.B15.NonWheel.Maps.Block015
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.OldMaps
-open PriceModel
-def catalog : List {xs : List (Ticket 335) // xs.all (Ticket.checked OldHeaders.bank)=true} := [
+namespace DiskCovering.N25.Lower.B15.NonWheel.Maps.OldMaps
+open DiskCovering.N25.Lower.B15.NonWheel.PriceModel
+def catalog : List {xs : List (Ticket 335) // xs.all (PriceModel.Ticket.checked Headers.OldHeaders.bank)=true} := [
   ⟨Block000.rows,Block000.actual_check⟩,
   ⟨Block001.rows,Block001.actual_check⟩,
   ⟨Block002.rows,Block002.actual_check⟩,
@@ -42,13 +42,13 @@ def catalog : List {xs : List (Ticket 335) // xs.all (Ticket.checked OldHeaders.
 def fires (i : Fin 674) (t : Core) (tip : Tip) : Bool :=
   catalog.any (fun b=>b.val.any (fun q=>q.fires i t tip))
 
-theorem allowed {ρ : ℝ} {C : Classification.Prepared25 ρ} {D : CentralPatchBoundary.Data C.center C.centralBlock}
-    {P : NineCore.Actual.Parameters C} {hB : C.boundary.count=15} (s : Source C D P hB) :
+theorem allowed {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ} {D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock}
+    {P : K9.Core.NineCore.Actual.Parameters C} {hB : C.boundary.count=15} (s : Source C D P hB) :
     fires s.key s.core s.book.mark=false := by
   cases bad : fires s.key s.core s.book.mark
   · rfl
   obtain ⟨b,_,hit⟩ := List.any_eq_true.mp bad
   obtain ⟨q,mem,used⟩ := List.any_eq_true.mp hit
-  exact (q.rejects OldHeaders.bank (List.all_eq_true.mp b.property q mem) s used).elim
+  exact (q.rejects Headers.OldHeaders.bank (List.all_eq_true.mp b.property q mem) s used).elim
 
-end DiskCovering.N25.B15.NonWheel.OldMaps
+end DiskCovering.N25.Lower.B15.NonWheel.Maps.OldMaps

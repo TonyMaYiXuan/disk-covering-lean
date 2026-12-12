@@ -5,10 +5,13 @@ public import DiskCovering.N24.Lower.B16.PathExclusion
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Windows
-open UnitDiskVoronoi Kernels Kernels.SignedBudget Kernels.RodWindows Exact.IntegerDifferenceClosure
+namespace DiskCovering.N24.Lower.B15.Rings.Windows
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget DiskCovering.N24.Lower.Exact.Kernels.RodWindows DiskCovering.Exact.Root.IntegerDifferenceClosure
 open B16.StressPacket (V Axis)
-open CompactData
+open Exact.Certificate.CompactStream
 
 structure Path where
   cap : Pair 15
@@ -19,10 +22,10 @@ structure Window where
   iterations : ℕ
 
 def readPath : Reader Path := fun c=>do
-  let (i,c) ← SharpPacket.readFin 15 c
-  let (j,c) ← SharpPacket.readFin 15 c
-  let (k,c) ← SharpPacket.readFin 9 c
-  let (w,c) ← readList (SharpPacket.readFin 80) c
+  let (i,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 15 c
+  let (j,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 15 c
+  let (k,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 9 c
+  let (w,c) ← readList (DiskCovering.N24.Lower.B15.SharpPacket.readFin 80) c
   return (⟨⟨i,j,k⟩,w⟩,c)
 def readWindow : Reader (ℕ×Window) := fun c=>do
   let (idx,c) ← readNat c
@@ -34,8 +37,8 @@ def base : Table := matrixOfFn fun i j : Fin 15 =>
   if i=j then 0 else if (i.val+1)%15=j.val then 788880-(if j.val=0 then unit else 0)
   else if (j.val+1)%15=i.val then (if i.val=0 then unit else 0) else top
 
-def rods (r : Packet.Row) := r.base.rods.flatMap fun g=>g.prices.map (fun p=>(g.witness,p.1))
-def Path.check (r : Packet.Row) (p : Path) :=
+def rods (r : DiskCovering.N24.Lower.B15.Packet.Row) := r.base.rods.flatMap fun g=>g.prices.map (fun p=>(g.witness,p.1))
+def Path.check (r : DiskCovering.N24.Lower.B15.Packet.Row) (p : Path) :=
   decide (p.cap.i<p.cap.j ∧ p.cap.k.val≠0 ∧ p.walk.length=p.cap.k.val) &&
     B16.PathExclusion.walkCheck (rods r) (pin15 p.cap.i) p.walk (pin15 p.cap.j)
 
@@ -49,7 +52,7 @@ def axisOK (m : Table) (a : Axis) :=
   let j := label15 (a.span.right.val-24)
   decide (a.span.left=pin15 i ∧ a.span.right=pin15 j ∧ a.bounds.lo≤lower m i j ∧ upper m i j≤a.bounds.hi)
 
-def Window.check (w : Window) (r : Packet.Row) :=
+def Window.check (w : Window) (r : DiskCovering.N24.Lower.B15.Packet.Row) :=
   w.paths.all (Path.check r) && r.axes.all (axisOK w.bounds)
 
 noncomputable section
@@ -67,7 +70,7 @@ private theorem step (i j : Fin 15) (h : (i.val+1)%15=j.val) :
 theorem base_bounds (hu : D.rho≤comparisonRadius) :
     Bounds (fun i : Fin 15=>(unit:ℝ)*angle P i.val) base := by
   intro i j
-  unfold RodWindows.read base
+  unfold DiskCovering.N24.Lower.Exact.Kernels.RodWindows.read base
   rw [matrixOfFn_get]
   by_cases same : i=j
   · simp [same]
@@ -90,14 +93,14 @@ theorem base_bounds (hu : D.rho≤comparisonRadius) :
   norm_num [top,unit]
   linarith only [low,hi]
 
-theorem walk_bounds (r : Packet.Row) (w : Window) (ok : w.check r=true)
+theorem walk_bounds (r : DiskCovering.N24.Lower.B15.Packet.Row) (w : Window) (ok : w.check r=true)
     (hu : D.rho≤comparisonRadius) (named : pinsOK r fs=true) :
     Bounds (fun i : Fin 15=>(unit:ℝ)*angle P i.val) w.bounds := by
   let Z:=fun i=>B14.PlacedStress.view P.reversed (coords P r i)
   have lengths (e) (he : e∈rods r) : length (vsub (Z e.1) (Z e.2))≤(comparisonQ:ℝ) := by
     obtain ⟨g,hg,mem⟩:=List.mem_flatMap.mp he
     obtain ⟨⟨j,p⟩,hp,rfl⟩:=List.mem_map.mp mem
-    obtain ⟨t,lim,rod⟩:=B16.pins_have_one_radius D _ g (pins P r named g hg)
+    obtain ⟨t,lim,rod⟩:=DiskCovering.N24.Lower.B16.pins_have_one_radius D _ g (pins P r named g hg)
     apply le_trans _ hu
     apply length_le_of_sq_le D.radius_nonneg
     change sqDist (B14.PlacedStress.view _ _) (B14.PlacedStress.view _ _)≤_
@@ -117,7 +120,7 @@ theorem walk_bounds (r : Packet.Row) (w : Window) (ok : w.check r=true)
     by unfold length;congr 1;dsimp [sqNorm,vsub];ring
   rw [swap] at walk
   have A:=chord_alternative nonzero (turn_range P _ _ order) walk
-  dsimp [RodWindows.Alternative]
+  dsimp [DiskCovering.N24.Lower.Exact.Kernels.RodWindows.Alternative]
   rcases A with a|b
   · left;unfold turnCap at a;push_cast at a;norm_num [unit] at a ⊢;linarith
   · right;unfold turnCap at b;push_cast at b ⊢;norm_num [unit] at b ⊢;linarith
@@ -151,4 +154,4 @@ theorem axes {g : Graph} (P : Placed D hb g.faces) (i : Fin 970) (w : Window)
   · exact ⟨le_trans (by exact_mod_cast lo) A.1,le_trans A.2 (by exact_mod_cast hi)⟩
 
 end
-end DiskCovering.N24.B15.Rings.Windows
+end DiskCovering.N24.Lower.B15.Rings.Windows

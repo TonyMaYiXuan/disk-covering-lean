@@ -7,9 +7,9 @@ public import DiskCovering.N23.Lower.Classification.B15Fans
 /-! Positive cap-free fans overlap only at neighboring support owners.
 Every last owner is represented as the first edge owner of the next fan;
 the original fanPosition injection supplies all separation. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -34,7 +34,7 @@ theorem positive_fan_owner_position (hq : D.outsideCentral.card=0)
     have hz : z.castSucc=(0 : Fin (D.fanLength j+1)) := Fin.ext rfl
     rw [hz,D.fanOwner_first]
     rw [hlast,D.fanOwner_last] at hk
-    simpa only [j,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using hk
+    simpa only [j,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using hk
 
 theorem positive_fans_intersection_indices (hq : D.outsideCentral.card=0)
     (hc : D.capCount=0) (hpos : ∀ i,0<D.fanLength i)
@@ -66,4 +66,4 @@ theorem positive_nonadjacent_fans_disjoint (hq : D.outsideCentral.card=0)
   · exact hji h
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

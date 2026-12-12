@@ -2,94 +2,8 @@ module
 
 public import DiskCovering.N20.Lower.Classification.NormalForms.Parameters
 public import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensPropagation
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Certificate.FinsetCheck
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N20.Lower.Classification.ActualEntrance
-meta import DiskCovering.N20.Lower.Classification.CentralSix
-meta import DiskCovering.N20.Lower.Classification.CoreData
-meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
-meta import DiskCovering.N20.Lower.Classification.LiteralTransport
-meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
-meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensPropagation
 meta import DiskCovering.N20.Lower.Classification.NormalForms.Parameters
-meta import DiskCovering.N20.Lower.Forest.ArcCaps
-meta import DiskCovering.N20.Lower.Forest.Domain
-meta import DiskCovering.N20.Lower.Forest.ForceBuilder
-meta import DiskCovering.N20.Lower.Forest.ForceCertificate
-meta import DiskCovering.N20.Lower.Forest.ForceSoundness
-meta import DiskCovering.N20.Lower.Forest.Network
-meta import DiskCovering.N20.Lower.Forest.RawData
-meta import DiskCovering.N20.Lower.Forest.RawTreeAdapter
-meta import DiskCovering.N20.Lower.Forest.Transport
-meta import DiskCovering.N20.Lower.Forest.Tree
-meta import DiskCovering.N20.Lower.Forest.WeightedForce
+meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLensPropagation
 
 @[expose] public section
 
@@ -99,8 +13,8 @@ is a necessary-domain filter; the real-geometry interpretation of its three
 window families is a separate explicitly named semantic obligation.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms.Windows
-open Forest
+namespace DiskCovering.N20.Lower.Classification.NormalForms.Windows
+open Residual.Forest
 
 def D : ℤ := 10000000
 def A : ℤ := 873043
@@ -108,7 +22,7 @@ def C4 : ℤ := 1822179
 def C6 : ℤ := 3019184
 
 def closedEdge (M : RawMatrix) (i j : ℕ) (weight : ℤ) : Option RawMatrix :=
-  OriginLens.closedEdge M.size M i j weight
+  DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.closedEdge M.size M i j weight
 
 def base (B : ℕ) : Option RawMatrix :=
   if (B : ℤ)*A < D then none else
@@ -201,4 +115,4 @@ def constantsCheck (B : ℕ) : Bool :=
 theorem actual_constants : constantsCheck 12 = true ∧ constantsCheck 13 = true ∧
     constantsCheck 14 = true := by native_decide
 
-end DiskCovering.N20.Classification.NormalForms.Windows
+end DiskCovering.N20.Lower.Classification.NormalForms.Windows

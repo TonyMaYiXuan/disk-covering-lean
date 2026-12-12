@@ -10,12 +10,16 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteRodArc
 endpoints are the first owner's left endpoint and the last owner's right
 endpoint.  The lifted arc and its complement are both controlled by all
 the actual responsibility gaps, including the cut in the cyclic order. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open BoundaryPhase FiniteRodArc
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.Geometry.FiniteComplex.FiniteRodArc
 noncomputable section
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 def cyclicIndex (start : Fin D.boundaryCount) (k : ℕ) : Fin D.boundaryCount :=
@@ -260,4 +264,4 @@ theorem boundary_pair_span_eleven (hρ : ρ<radiusMajorant) (hB : D.boundaryCoun
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

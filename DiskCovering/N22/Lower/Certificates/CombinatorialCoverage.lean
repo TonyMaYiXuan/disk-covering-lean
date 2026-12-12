@@ -15,7 +15,7 @@ rotations and reflections below are permutations, never identifications of
 different physical vertices.  No Lean process was run while authoring.
 -/
 
-namespace DiskCovering.N22.Certificates.CombinatorialCoverage
+namespace DiskCovering.N22.Lower.Certificates.CombinatorialCoverage
 
 open scoped BigOperators
 
@@ -220,4 +220,4 @@ theorem ear_adjacent_fan_complete : ∀ g : Fin 7 → Fin 3,
   · subst i
     exact ⟨true, hzero, hi⟩
 
-end DiskCovering.N22.Certificates.CombinatorialCoverage
+end DiskCovering.N22.Lower.Certificates.CombinatorialCoverage

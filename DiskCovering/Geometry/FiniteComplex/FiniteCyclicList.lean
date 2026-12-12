@@ -10,9 +10,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 last-to-first edge is kept, so a subsequent annular-word cut cannot lose
 the closing face or an ear crossing that cut. -/
 
-namespace DiskCovering.FiniteCyclicList
+namespace DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 
-open DiskCovering.FiniteLinkOrder DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open SimpleGraph
 
 variable {V : Type*}
@@ -64,7 +64,7 @@ theorem cyclePairs_mem_iff (xs : List V) (hn : 0 < xs.length) (a b : V) :
       simpa only [cyclePairs,closingPair,hhead,hlast,List.mem_append,List.mem_singleton] using h
     rcases h' with hzip | hclose
     · obtain ⟨k,hk,h₀,h₁⟩ :=
-        DiskCovering.FinitePathInner.index_of_consecutive_pair xs a b hzip
+        DiskCovering.Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs a b hzip
       let i : Fin xs.length := ⟨k,by omega⟩
       have hnext : finRotate xs.length i = ⟨k+1,hk⟩ := by
         apply Fin.ext
@@ -87,7 +87,7 @@ theorem cyclePairs_mem_iff (xs : List V) (hn : 0 < xs.length) (a b : V) :
         rw [finRotate_val,Nat.mod_eq_of_lt hi]
       rw [hnext]
       exact List.mem_append.mpr (Or.inl
-        (DiskCovering.FinitePathInner.consecutive_pair_at_index xs i.val hi))
+        (DiskCovering.Geometry.FiniteComplex.FinitePathInner.consecutive_pair_at_index xs i.val hi))
     · have hi' : i.val=xs.length-1 := by have := i.isLt; omega
       have hnext : finRotate xs.length i = ⟨0,hn⟩ := by
         apply Fin.ext
@@ -156,4 +156,4 @@ theorem enumeration_of_list (G : SimpleGraph V) (xs : List V)
     exact List.mem_map.mpr ⟨(vertex i,vertex (finRotate xs.length i)),
       (cyclePairs_mem_iff xs (by omega) _ _).mpr ⟨i,rfl,rfl⟩,hi⟩
 
-end DiskCovering.FiniteCyclicList
+end DiskCovering.Geometry.FiniteComplex.FiniteCyclicList

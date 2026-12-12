@@ -3,7 +3,7 @@ module
 public import DiskCovering.N12.Lower.Classification.CensusInterface
 public import DiskCovering.N12.Lower.Classification.OrbitRealization
 public import DiskCovering.N12.Lower.Classification.LegalTransport
-public import DiskCovering.N12.Lower.Actual
+public import DiskCovering.N12.Lower.Classification.Actual
 public import DiskCovering.Proof.CaseCover
 
 @[expose] public section
@@ -11,9 +11,11 @@ public import DiskCovering.Proof.CaseCover
 /-! From an actual competing cover to its original table row and its
 transported placement at the same prepared radius. -/
 
-namespace DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification.Metric
+open DiskCovering.N12.Lower.Energy.Metric (CatalogEntry Face familyTable)
+open Geometry.Basic (length)
 
-open Classification
+
 
 /-- The original six tables carry their actual representative-legality checks. -/
 def TablesLegal : Prop :=
@@ -50,11 +52,13 @@ theorem realization_in_table_orbit_of_checked (hl : TablesLegal) (f : Family) {f
   obtain ⟨R'⟩ := realization_of_orbit f R hentry.sorted_faces hlen ho
   exact ⟨k, ⟨f,e,R'⟩, rfl, he⟩
 
-end DiskCovering.N12.Metric
+end DiskCovering.N12.Lower.Classification.Metric
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Lower.Classification
+open Root (radius radius_lt_four_elevenths)
+open DiskCovering.Proof (StrictCaseCover)
 
-open Classification DiskCovering.N12.Metric
+open DiskCovering.N12.Lower.Energy.Metric DiskCovering.N12.Lower.Energy.Inputs.Metric DiskCovering.N12.Lower.Classification.Metric
 
 theorem actual_competitor_table_realization_of_checked (hl : TablesLegal) (complete : Classification.CensusGoal)
     (D : ActualCompetitor) :
@@ -75,4 +79,4 @@ theorem actual_case_cover_of_census_of_checked (hl : TablesLegal) (complete : Cl
   obtain ⟨k, model, hmodel⟩ := actual_competitor_table_realization_of_checked hl complete D
   exact ⟨D.ρ, (D.family,k), model, hrD, D.below_target, hmodel⟩
 
-end DiskCovering.N12
+end DiskCovering.N12.Lower.Classification

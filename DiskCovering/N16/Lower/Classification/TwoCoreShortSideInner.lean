@@ -10,13 +10,15 @@ public import DiskCovering.N16.Lower.Classification.ActualSidePropagation
 /-! A zero-winding actual chord side contains no actual inner site.  The
 common III-fan pivot replaces a second dual-connectivity construction. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -84,4 +86,4 @@ theorem twoCore_zero_side_has_no_inner_site (ρ : ℝ) (s : TwoCoreInput ρ)
   exact heq.symm.trans (hall g hg)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

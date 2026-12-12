@@ -7,9 +7,11 @@ public import Mathlib.Data.Fintype.EquivFin
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification.ActualCentral
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount VoronoiFaceOrientation
+namespace DiskCovering.N26.Lower.Classification.ActualCentral
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 variable {n : ℕ} {d : Fin n → Point} {σ : ℝ} {C : BoundaryCycle d} (A : Frame d σ C)
@@ -18,21 +20,21 @@ abbrev Steps := Σ i : Fin A.rim.size, Fin (A.advance i)
 
 include A in
 theorem exists_outer_face (a : Fin C.count) :
-    ∃ f : VoronoiFace d, C.boundaryEdge a ⊆ f.val := by
-  apply C.edge_has_face A.diagram.normalized A.diagram.radius_lt_half
+    ∃ f : VoronoiFace d, (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a ⊆ f.val := by
+  apply (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.edge_has_face C) A.diagram.normalized A.diagram.radius_lt_half
   exact (pair_mem_voronoiEdges_iff d _ _).mpr
-    (C.boundaryEdge_adjacent (by have := C.seven_le_count A.diagram.normalized A.diagram.radius_lt_half; omega) a)
+    ((Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge_adjacent C) (by have := C.seven_le_count A.diagram.normalized A.diagram.radius_lt_half; omega) a)
 
 def ordinary (a : Fin C.count) := (exists_outer_face A a).choose
 
-theorem ordinary_pair (a : Fin C.count) : C.boundaryEdge a ⊆ (ordinary A a).val :=
+theorem ordinary_pair (a : Fin C.count) : (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a ⊆ (ordinary A a).val :=
   (exists_outer_face A a).choose_spec
 
 include A in
 theorem face_owner_pair (ho : IsEmpty (OwnerFace d)) {a : Fin C.count}
-    {f : VoronoiFace d} (h : C.boundaryEdge a ⊆ f.val) :
-    f.val ∩ unitBoundaryCells d = C.boundaryEdge a := by
-  have h2 : (C.boundaryEdge a).card=2 := Finset.card_pair (C.neighbor_labels_ne
+    {f : VoronoiFace d} (h : (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a ⊆ f.val) :
+    f.val ∩ unitBoundaryCells d = (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a := by
+  have h2 : ((Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a).card=2 := Finset.card_pair (C.neighbor_labels_ne
     (by have := C.seven_le_count A.diagram.normalized A.diagram.radius_lt_half; omega) a)
   have hcard : (f.val ∩ unitBoundaryCells d).card < 3 := by
     rw [← f.card]
@@ -52,7 +54,7 @@ theorem face_owner_pair (ho : IsEmpty (OwnerFace d)) {a : Fin C.count}
 
 theorem ordinary_inj (ho : IsEmpty (OwnerFace d)) : Function.Injective (ordinary A) := by
   intro a b he
-  apply C.boundaryEdge_injective (by have := C.seven_le_count A.diagram.normalized A.diagram.radius_lt_half; omega)
+  apply (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge_injective C) (by have := C.seven_le_count A.diagram.normalized A.diagram.radius_lt_half; omega)
   rw [←face_owner_pair A ho (ordinary_pair A a),he,face_owner_pair A ho (ordinary_pair A b)]
 
 theorem rim_has_one_owner (i : Fin A.rim.size) :
@@ -73,7 +75,7 @@ private theorem ordinary_middle (hQ : originalBlock A.root = interiorSites d)
     (ho : IsEmpty (OwnerFace d)) (a : Fin C.count) :
     ∃ p : Steps A, A.middleFace p.1 p.2 = ordinary A a := by
   have h := ordinary_pair A a
-  have howner : C.owner a ∈ (ordinary A a).val := h (by simp [BoundaryCycle.boundaryEdge])
+  have howner : C.owner a ∈ (ordinary A a).val := h (by simp [Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
   have houtside : ¬ (ordinary A a).val ⊆ originalBlock A.root := fun hsub =>
     (mem_interiorSites.mp (originalBlock_subset A.root (hsub howner))) (C.owner_boundary a)
   rcases A.exterior_cases hQ _ houtside with hall|⟨i,hi⟩|⟨i,j,hj⟩
@@ -83,14 +85,14 @@ private theorem ordinary_middle (hQ : originalBlock A.root = interiorSites d)
     have hcard := congrArg Finset.card h2
     have hne := C.neighbor_labels_ne
       (by have := C.seven_le_count A.diagram.normalized A.diagram.radius_lt_half; omega) a
-    simp [BoundaryCycle.boundaryEdge,hne] at hcard
+    simp [Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge,hne] at hcard
   · exact ⟨⟨i,j⟩,hj⟩
 
 /-- Every original outer boundary edge is bought by one advancing shell
 slot. Euler shows that every such slot occurs, including at a cyclic seam. -/
 theorem Frame.step_bijection (hQ : originalBlock A.root = interiorSites d)
     (ho : IsEmpty (OwnerFace d)) :
-    ∃ e : Fin C.count ≃ Steps A, ∀ a, C.boundaryEdge a ⊆ (A.middleFace (e a).1 (e a).2).val := by
+    ∃ e : Fin C.count ≃ Steps A, ∀ a, (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a ⊆ (A.middleFace (e a).1 (e a).2).val := by
   let select := fun a => (ordinary_middle A hQ ho a).choose
   have hs (a) : A.middleFace (select a).1 (select a).2 = ordinary A a :=
     (ordinary_middle A hQ ho a).choose_spec
@@ -105,7 +107,7 @@ theorem Frame.step_bijection (hQ : originalBlock A.root = interiorSites d)
     omega
   refine ⟨Equiv.ofBijective select ((Fintype.bijective_iff_injective_and_card select).mpr ⟨hinj,hb⟩),?_⟩
   intro a
-  change C.boundaryEdge a ⊆ (A.middleFace (select a).1 (select a).2).val
+  change (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a ⊆ (A.middleFace (select a).1 (select a).2).val
   rw [hs]
   exact ordinary_pair A a
 
@@ -169,7 +171,7 @@ private theorem support_of_mem (i : Fin A.rim.size) (a : Fin C.count)
     (rim_not_owner A _ a)).trans (A.supportOwner_eq i).symm)
 
 theorem Frame.ownerAt_first (hQ : originalBlock A.root=interiorSites d) (i : Fin A.rim.size) :
-    A.ownerAt hQ i 0=A.supportOwner (VoronoiAnnulusLink.previous A.rim i) := by
+    A.ownerAt hQ i 0=A.supportOwner (Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i) := by
   let P := A.star i
   let k : Fin (P.length-1) := ⟨0,by have := A.star_three i; change 0<(A.star i).length-1; omega⟩
   apply support_of_mem
@@ -195,7 +197,7 @@ theorem Frame.ownerAt_last (hQ : originalBlock A.root=interiorSites d) (i : Fin 
 of the two owners in an advancing face. -/
 theorem Frame.ownerAt_next_of_edge (hQ : originalBlock A.root = interiorSites d)
     (i : Fin A.rim.size) (j : Fin (A.advance i)) (a : Fin C.count)
-    (he : C.boundaryEdge a ⊆ (A.middleFace i j).val) :
+    (he : (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a ⊆ (A.middleFace i j).val) :
     A.ownerAt hQ i j.succ = C.next (A.ownerAt hQ i j.castSucc) := by
   let P := A.star i
   let k : Fin (P.length - 1) := ⟨j.val + 1, by
@@ -217,12 +219,12 @@ theorem Frame.ownerAt_next_of_edge (hQ : originalBlock A.root = interiorSites d)
     omega
   have hpositive : (P.vertex l,P.vertex r) ∈
       directedEdges (positiveTriangle (A.middleFace i j)) :=
-    (VoronoiOrientedStarPath.following_edges
+    (Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
       (positiveTriangle_valid A.diagram.normalized _) (P.face_direction k) hright
       (P.vertex_ne r) hrl).1
-  have ha : C.owner a ∈ (A.middleFace i j).val := he (by simp [BoundaryCycle.boundaryEdge])
-  have hb : C.owner (C.next a) ∈ (A.middleFace i j).val := he (by simp [BoundaryCycle.boundaryEdge])
-  have hboundary := BoundaryFaceOrientation.boundary_face_directed C A.diagram.normalized
+  have ha : C.owner a ∈ (A.middleFace i j).val := he (by simp [Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
+  have hb : C.owner (C.next a) ∈ (A.middleFace i j).val := he (by simp [Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
+  have hboundary := Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed C A.diagram.normalized
     A.diagram.radius_lt_half a (A.middleFace i j) ha hb
   rw [htri] at ha hb
   have hOwner (b : Fin C.count) (hm : C.owner b ∈
@@ -239,7 +241,7 @@ theorem Frame.ownerAt_next_of_edge (hQ : originalBlock A.root = interiorSites d)
       C.owner_injective (hbr.trans (A.ownerAt_eq hQ i j.succ).symm)
     simpa [left] using right.symm
   · rw [har,hbl] at hboundary
-    exact (CentralPatchIncidence.positive_no_reverse A.diagram.normalized _ hpositive hboundary).elim
+    exact (Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse A.diagram.normalized _ hpositive hboundary).elim
   · exact (hne (har.trans hbr.symm)).elim
 
 theorem Frame.ownerAt_next (hQ : originalBlock A.root=interiorSites d) (ho : IsEmpty (OwnerFace d))
@@ -248,21 +250,21 @@ theorem Frame.ownerAt_next (hQ : originalBlock A.root=interiorSites d) (ho : IsE
   obtain ⟨e,he⟩ := A.step_bijection hQ ho
   obtain ⟨a,ha⟩ := e.surjective ⟨i,j⟩
   exact A.ownerAt_next_of_edge hQ i j a
-    ((congrArg (fun p : Steps A => C.boundaryEdge a ⊆ (A.middleFace p.1 p.2).val) ha).mp (he a))
+    ((congrArg (fun p : Steps A => (Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge C) a ⊆ (A.middleFace p.1 p.2).val) ha).mp (he a))
 
 theorem Frame.ownerAt_iterate (hQ : originalBlock A.root=interiorSites d) (ho : IsEmpty (OwnerFace d))
     (i : Fin A.rim.size) (j : Fin (A.advance i+1)) :
-    A.ownerAt hQ i j=C.next^[j.val] (A.supportOwner (VoronoiAnnulusLink.previous A.rim i)) := by
+    A.ownerAt hQ i j=C.next^[j.val] (A.supportOwner (Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) := by
   induction j using Fin.induction with
   | zero => exact A.ownerAt_first hQ i
   | succ j ih => rw [A.ownerAt_next hQ ho i j,ih]; exact (Function.iterate_succ_apply' _ _ _).symm
 
 theorem Frame.support_advance (hQ : originalBlock A.root=interiorSites d) (ho : IsEmpty (OwnerFace d))
     (i : Fin A.rim.size) :
-    A.supportOwner i=C.next^[A.advance i] (A.supportOwner (VoronoiAnnulusLink.previous A.rim i)) := by
+    A.supportOwner i=C.next^[A.advance i] (A.supportOwner (Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) := by
   rw [←A.ownerAt_last hQ i]
   exact A.ownerAt_iterate hQ ho i (Fin.last (A.advance i))
 
 
 end
-end DiskCovering.N26.Classification.ActualCentral
+end DiskCovering.N26.Lower.Classification.ActualCentral

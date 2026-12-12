@@ -13,11 +13,12 @@ and at most two exceptional selected endpoints. With no repetition,
 two selected endpoints use their joint angle bound plus all four arcs.
 Every original owner and every original phase is paid exactly once.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi B15ShortEars
-open OriginEarStar OriginEarStar.NormalOwnerGrouping
-open Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
 
@@ -81,14 +82,14 @@ end OriginEarStar
 namespace LongCap
 variable {D : StrictVoronoiCover} {a : Fin D.B}
 
-def longOwners (_P : D.LongCap a) : Finset (Fin D.B):=B15ArcBlocks.window a 4
+def longOwners (_P : D.LongCap a) : Finset (Fin D.B):=DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4
 
 variable (P : D.LongCap a)
 
 theorem longOwners_card (hB : D.B=15) : P.longOwners.card=4 :=
   D.ownerArcBlock_card hB a 4 (by omega)
 
-theorem longOwners_arc (hB : D.B=15) : (∑ o∈P.longOwners,D.arc o)<1/6 := by
+theorem longOwners_arc (hB : D.B=15) : (∑ o∈P.longOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<1/6 := by
   apply D.b15_owner_block_short hB a 4 (Or.inr rfl)
   exact (D.mem_longChordStarts a).mp (D.long_shape_chord hB P.outer (P.face_indices 1))
 
@@ -136,7 +137,7 @@ theorem selected_inter_card_le_two (hB : D.B=15) (hq : D.outsideCentral.card=0)
     (T : Finset (Fin D.B)) (hT : ∀ o∈T,∃ i,D.supportOwner i=o) :
     (T∩P.longOwners).card≤2 := by
   have h:=(Finset.card_le_card (P.selected_inter_subset_endpoints hB hq T hT))
-  have hn:=B15Caps.three_step_nontrivial_check
+  have hn:=DiskCovering.N23.Lower.Classification.B15Caps.three_step_nontrivial_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a
   rwa [Finset.card_pair hn] at h
 
@@ -167,7 +168,7 @@ theorem b15_long_cap_one_repeat_false (hB : D.B=15) (hd : D.rootDegree=7)
   have hsumR : ((G.exceptionalSingles P.longOwners).card : ℝ)+
       ((G.exceptionalPairs P.longOwners).card : ℝ)≤2 := by exact_mod_cast hsum
   have hpairR : ((G.exceptionalPairs P.longOwners).card : ℝ)≤1 := by exact_mod_cast hpair
-  have hprice:=B15LongCapBudget.one_repeat_bound hsumR hpairR
+  have hprice:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B15LongCapBudget.one_repeat_bound hsumR hpairR
   obtain ⟨hs,hp,hu⟩:=b15_seven_wheel_group_one_counts D S G hB hd hr
   have hbudget:=G.exceptional_zero_budget P.longOwners (P.longOwners_arc hB).le
   simp only [hB,hs,hp,hu,P.longOwners_card hB] at hbudget
@@ -197,13 +198,13 @@ theorem b15_long_cap_zero_repeat_false (hB : D.B=15) (hd : D.rootDegree=7)
       rw [hpair] at h
       omega
     have hnR : ((G.exceptionalSingles P.longOwners).card : ℝ)≤1 := by exact_mod_cast hn
-    have hprice:=B15LongCapBudget.zero_repeat_small_bound hnR
+    have hprice:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B15LongCapBudget.zero_repeat_small_bound hnR
     have hbudget:=G.exceptional_zero_budget P.longOwners (P.longOwners_arc hB).le
     simp only [hB,hs,hp,hu,P.longOwners_card hB,hpair] at hbudget
     norm_num at hbudget
     nlinarith only [hbudget,hprice]
   · have hcard : (G.exceptionalOwners P.longOwners).card=2 := by omega
-    have hab : a≠advance a 3:=B15Caps.three_step_nontrivial_check
+    have hab : a≠advance a 3:=DiskCovering.N23.Lower.Classification.B15Caps.three_step_nontrivial_check
       ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a
     have hJ : G.exceptionalOwners P.longOwners={a,advance a 3} := by
       apply Finset.eq_of_subset_of_card_le
@@ -226,9 +227,9 @@ theorem b15_long_cap_zero_repeat_false (hB : D.B=15) (hd : D.rootDegree=7)
     have hnetp : G.ownerNet (eta : ℝ) a=G.singleNet (eta : ℝ) p:=G.ownerNet_single _ p
     have hnetq : G.ownerNet (eta : ℝ) (advance a 3)=G.singleNet (eta : ℝ) q:=G.ownerNet_single _ q
     have hjoint : (∑ o∈G.exceptionalOwners P.longOwners,G.ownerNet (eta : ℝ) o)+
-        (∑ o∈P.longOwners,D.arc o)<1/3 := by
+        (∑ o∈P.longOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<1/3 := by
       rw [hJ,Finset.sum_pair hab,hnetp,hnetq]
-      dsimp only [NormalOwnerGrouping.Data.singleNet,LongCap.longOwners]
+      dsimp only [NormalOwnerGrouping.Data.singleNet,DiskCovering.N23.Lower.Classification.StrictVoronoiCover.LongCap.longOwners]
       norm_num only [eta,Rat.cast_div,Rat.cast_ofNat]
       nlinarith only [hphysical]
     have hn : (G.exceptionalSingles P.longOwners).card=2 := by
@@ -242,7 +243,7 @@ theorem b15_long_cap_zero_repeat_false (hB : D.B=15) (hd : D.rootDegree=7)
     dsimp only [NormalOwnerGrouping.Data.baseCost] at hbudget
     simp only [hB,hs,hp,hu,P.longOwners_card hB,hcard,hcost] at hbudget
     norm_num only [Nat.cast_ofNat,zero_mul,add_zero] at hbudget
-    have hprice:=B15LongCapBudget.zero_repeat_joint_bound
+    have hprice:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.B15LongCapBudget.zero_repeat_joint_bound
     nlinarith only [hbudget,hprice]
 
 end OriginEarStar
@@ -278,4 +279,4 @@ theorem b15_seven_wheel_no_long (hB : D.B=15) (hd : D.rootDegree=7) :
   exact P.full_seven_wheel_false hB hd
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -6,9 +6,9 @@ public import DiskCovering.Exact.Interval.ScalarTrigInterval
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
-open _root_.DiskCovering.Interval
+open DiskCovering.Exact.Interval
 
 def taylorWeight (s : Bool) (k : Nat) : ℚ :=
   if (k%2==1)=s then (-1:ℚ)^(k/2)/(k.factorial:ℚ) else 0
@@ -17,7 +17,7 @@ def pw (k j : Nat) : ℚ :=
   if 2*j≤k then (k.choose j:ℚ)/2^k*(if k=2*j then 1 else 2) else 0
 
 def R (r : Nat) : ℚ :=
-  ScalarTrigInterval.piBounds.lo*(16*(37705402307/500000000000:ℚ)-1)*r
+  DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds.lo*(16*(37705402307/500000000000:ℚ)-1)*r
 
 def chebCoeff (s : Bool) (r b : Nat) : ℚ :=
   ∑ k : Fin 17, ∑ j : Fin 9, if k.val-2*j.val=b then
@@ -70,10 +70,10 @@ private theorem quartic_value (s : Bool) (r : Nat) (y : ℝ) :
 
 private theorem radius_gap (r : Nat) (hr : r=1 ∨ r=2) :
     |Real.pi*surplus*r-(R r:ℝ)|≤1/10^18 ∧ 0≤(R r:ℝ) := by
-  have hp := ScalarTrigInterval.pi_contains
+  have hp := DiskCovering.Exact.Interval.ScalarTrigInterval.pi_contains
   obtain ⟨hlo,hhi⟩ := hp
-  norm_num [ScalarTrigInterval.piBounds] at hlo hhi
-  rcases hr with rfl|rfl <;> norm_num [surplus,gapCap,R,ScalarTrigInterval.piBounds] <;>
+  norm_num [DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds] at hlo hhi
+  rcases hr with rfl|rfl <;> norm_num [surplus,gapCap,R,DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds] <;>
     apply _root_.abs_le.mpr <;> constructor <;> linarith
 
 private theorem tailBound_real (s : Bool) (r : Nat) :
@@ -118,4 +118,4 @@ theorem universal_error (s : Bool) (r : Nat) (hr : r=1 ∨ r=2) (y : ℝ) (hy : 
   exact (e.trans (add_le_add hs (d.trans (add_le_add ht hc)))).trans_eq (by ac_rfl)
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

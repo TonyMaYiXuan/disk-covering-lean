@@ -11,13 +11,15 @@ boundary owners, and classify that same family.  The three finite types are
 necessary structural conditions, not geometric lower-bound exclusions.
 -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
-open DiskCovering.SixDisk
+open DiskCovering.Geometry.SixDisk
 
 noncomputable section
 
@@ -34,17 +36,17 @@ theorem cycleFaces_triangles {centers : Fin 6 → Point} (C : BoundaryCycle cent
 
 theorem cycleFaces_pairDegree {centers : Fin 6 → Point} (C : BoundaryCycle centers)
     (hcount : C.count = 6) (i j : Fin 6) :
-    FiniteShapes.pairDegree (cycleFaces C hcount) i j =
+    DiskCovering.Geometry.SixDisk.FiniteShapes.pairDegree (cycleFaces C hcount) i j =
       (voronoiPairFaces centers (cycleLabelEquiv C hcount i)
         (cycleLabelEquiv C hcount j)).card := by
   classical
-  simp only [FiniteShapes.pairDegree, cycleFaces, Finset.filter_map, Finset.card_map,
+  simp only [DiskCovering.Geometry.SixDisk.FiniteShapes.pairDegree, cycleFaces, Finset.filter_map, Finset.card_map,
     Function.comp_def, Equiv.toEmbedding_apply, Equiv.finsetCongr_apply,
     Finset.mem_map_equiv, Equiv.symm_symm, voronoiPairFaces]
 
 theorem cycleFaces_compatible {centers : Fin 6 → Point}
     (h : NormalizedCover centers threshold) (C : BoundaryCycle centers)
-    (hcount : C.count = 6) : FiniteShapes.Compatible (cycleFaces C hcount) := by
+    (hcount : C.count = 6) : DiskCovering.Geometry.SixDisk.FiniteShapes.Compatible (cycleFaces C hcount) := by
   classical
   have htwo : 2 ≤ C.count := by omega
   constructor
@@ -87,9 +89,9 @@ theorem cycleFaces_compatible {centers : Fin 6 → Point}
 is one of the three four-triangle types up to rotation and reversal. -/
 theorem actual_faces_three_types {centers : Fin 6 → Point}
     (h : NormalizedCover centers threshold) (C : BoundaryCycle centers)
-    (hcount : C.count = 6) : FiniteShapes.ThreeTypes (cycleFaces C hcount) :=
-  FiniteShapes.classify _ (cycleFaces_card h C hcount)
+    (hcount : C.count = 6) : DiskCovering.Geometry.SixDisk.FiniteShapes.ThreeTypes (cycleFaces C hcount) :=
+  DiskCovering.Geometry.SixDisk.FiniteShapes.classify _ (cycleFaces_card h C hcount)
     (cycleFaces_triangles C hcount) (cycleFaces_compatible h C hcount)
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

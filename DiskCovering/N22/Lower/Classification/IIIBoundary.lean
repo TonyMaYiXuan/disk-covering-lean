@@ -18,18 +18,20 @@ actual III family is nonempty.  It does not assert that this cycle encloses
 the origin: that additional location theorem is a separate obligation.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Root (radius)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
-export DiskCovering.FiniteDirectedCycles (exists_positive_weight_cycle)
+export Geometry.Rod.FiniteDirectedCycles (exists_positive_weight_cycle)
 
 namespace StrictVoronoiCover
 
 abbrev ActualSupportedCycle (D : StrictVoronoiCover) :=
-  @RadialStrictVoronoiCover.ActualSupportedCycle 22 radius D
+  @Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualSupportedCycle 22 radius D
 
 namespace ActualSupportedCycle
 
@@ -37,4 +39,4 @@ end ActualSupportedCycle
 
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

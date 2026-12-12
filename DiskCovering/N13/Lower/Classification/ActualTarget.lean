@@ -1,23 +1,24 @@
 module
 
 public import DiskCovering.N13.Lower.Classification.ActualChart
-public import DiskCovering.N13.Lower.Search.FacetSearch
-public import DiskCovering.N13.Lower.Orbits.ImageIndex
-meta import DiskCovering.N13.Lower.Search.FacetSearch
-meta import DiskCovering.N13.Lower.Metric.Physical
-meta import DiskCovering.N13.Lower.Orbits.Checker
-meta import DiskCovering.N13.Lower.Metric.Partition
+public import DiskCovering.N13.Lower.Residual.Search.FacetSearch
+public import DiskCovering.N13.Lower.Combinatorics.ImageIndex
+meta import DiskCovering.N13.Lower.Residual.Search.FacetSearch
+meta import DiskCovering.N13.Lower.Energy.Physical
+meta import DiskCovering.N13.Lower.Combinatorics.Checker
+meta import DiskCovering.N13.Lower.Energy.Partition
 meta import DiskCovering.N13.Lower.Classification.ActualChart
-meta import DiskCovering.N13.Lower.Orbits.ImageIndex
+meta import DiskCovering.N13.Lower.Combinatorics.ImageIndex
 
 @[expose] public section
 
-namespace DiskCovering.N13.ActualTarget
+namespace DiskCovering.N13.Lower.Classification.ActualTarget
+open Geometry.Basic (length)
 
-open ActualChart DiskCovering.N13.Metric FacetSearch
+open DiskCovering.N13.Lower.Classification.ActualChart DiskCovering.N13.Lower.Energy.Metric Residual.Search.FacetSearch
 open scoped Classical
 
-def decode (n : Nat) : Triple := Orbit.triples.getD n (13,13,13)
+def decode (n : Nat) : Triple := DiskCovering.N13.Lower.Combinatorics.Orbit.triples.getD n (13,13,13)
 
 def encode (f : Triple) : Nat :=
   ((List.range 286).find? (fun i => decode i == f)).getD 286
@@ -86,10 +87,10 @@ private theorem facets_card (fs : List Triple) (hd : fs.Nodup) (h : ∀ f ∈ fs
     rw [Finset.card_insert_of_notMem hf,ih ht htail]
 
 private theorem multiplicity_eq (fs : List Triple) (hd : fs.Nodup) (h : ∀ f ∈ fs, Good f)
-    (x y : Fin 13) (hne : x ≠ y) : FacetSearch.multiplicity (facets fs) (edgeCode x.val y.val) =
+    (x y : Fin 13) (hne : x ≠ y) : Residual.Search.FacetSearch.multiplicity (facets fs) (edgeCode x.val y.val) =
       cofaceCount fs x.val y.val := by
   induction fs with
-  | nil => simp [facets,FacetSearch.multiplicity,meeting,cofaceCount]
+  | nil => simp [facets,Residual.Search.FacetSearch.multiplicity,meeting,cofaceCount]
   | cons f fs ih =>
     obtain ⟨hn,ht⟩ := List.nodup_cons.mp hd
     have htail (z : Triple) (hz : z ∈ fs) := h z (List.mem_cons_of_mem _ hz)
@@ -102,8 +103,8 @@ private theorem multiplicity_eq (fs : List Triple) (hd : fs.Nodup) (h : ∀ f �
         (fun i => edgeCode x.val y.val ∈ facetEdges i) :=
       fun he => fresh (Finset.mem_filter.mp he).1
     have tailEq := ih ht htail
-    unfold FacetSearch.multiplicity meeting at tailEq
-    simp only [FacetSearch.multiplicity,meeting,facets,List.map_cons,List.toFinset_cons,
+    unfold Residual.Search.FacetSearch.multiplicity meeting at tailEq
+    simp only [Residual.Search.FacetSearch.multiplicity,meeting,facets,List.map_cons,List.toFinset_cons,
       cofaceCount,List.sum_cons]
     change ((insert (encode f) (facets fs)).filter
       (fun i => edgeCode x.val y.val ∈ facetEdges i)).card =
@@ -163,12 +164,12 @@ theorem full_target {b : Nat} {fs : List Triple} (hlo : 2 ≤ b) (hhi : b ≤ 13
     have hverts := (edge_dictionary ⟨n,horig.1⟩ x y hxy).mp (he.symm ▸ hed)
     have ha : adjacent fs x y := ⟨hxy,decode n,horig.2,hverts⟩
     have hnr : ¬ rim b x y := fun h => hr (he ▸ (boundary_iff b hhi x y).mpr h)
-    change FacetSearch.multiplicity _ t = if boundaryEdge b t then 1 else 2
+    change Residual.Search.FacetSearch.multiplicity _ t = if boundaryEdge b t then 1 else 2
     rw [ite_eq_right hr,← he,multiplicity_eq fs S.nodup hg x y hxy,S.regular x y ha,
       ite_eq_right hnr]
 
 theorem same_faces {b : Nat} {fs : List Triple} (S : StandardComplex b fs) (f : Triple) :
-    f ∈ ImageIndex.faces (ids (facets fs)) ↔ f ∈ fs := by
+    f ∈ DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids (facets fs)) ↔ f ∈ fs := by
   change f ∈ ((List.range 286).filter (fun i => decide (i ∈ facets fs))).map decode ↔ f ∈ fs
   simp only [List.mem_map,List.mem_filter,List.mem_range,decide_eq_true_eq]
   constructor
@@ -179,7 +180,7 @@ theorem same_faces {b : Nat} {fs : List Triple} (S : StandardComplex b fs) (f : 
     exact ⟨encode f,⟨h.1,mem_facets.mpr ⟨f,hf,rfl⟩⟩,h.2⟩
 
 def canonicalPhysical {b : Nat} {fs : List Triple} (S : StandardComplex b fs) (P : Physical b fs) :
-    Physical b (ImageIndex.faces (ids (facets fs))) where
+    Physical b (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids (facets fs))) where
   rho := P.rho
   small := P.small
   turn := P.turn
@@ -193,7 +194,7 @@ def canonicalPhysical {b : Nat} {fs : List Triple} (S : StandardComplex b fs) (P
   witnessRod := fun f h => P.witnessRod f ((same_faces S f).mp h)
 
 theorem actual_target {r : ℝ} {c : Fin 13 → Point} (hc : covers 13 c r) (hr : r < radius) :
-    ∃ (b : Nat) (s : Facets) (P : Physical b (ImageIndex.faces (ids s))),
+    ∃ (b : Nat) (s : Facets) (P : Physical b (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids s))),
       (b = 9 ∨ b = 10 ∨ b = 11 ∨ b = 12) ∧ s.card = 24-b ∧
       Target b (fun _ => true) s ∧
       (∀ v : Fin 13, ∃ n ∈ s, v.val ∈ vertices (decode n)) ∧
@@ -208,16 +209,16 @@ theorem actual_target {r : ℝ} {c : Fin 13 → Point} (hc : covers 13 c r) (hr 
 /-- These list-based predicates refer to the very same ascending dictionary
 IDs passed to the recursive search. -/
 structure Topology (s : Facets) : Prop where
-  uses : ∀ v : Fin 13, ∃ f ∈ ImageIndex.faces (ids s), v.val ∈ vertices f
-  links : ∀ v x y, adjacent (ImageIndex.faces (ids s)) v x →
-    adjacent (ImageIndex.faces (ids s)) v y →
-    Relation.ReflTransGen (linkEdge (ImageIndex.faces (ids s)) v) x y
-  connected : ∀ x y, Relation.ReflTransGen (adjacent (ImageIndex.faces (ids s))) x y
+  uses : ∀ v : Fin 13, ∃ f ∈ DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids s), v.val ∈ vertices f
+  links : ∀ v x y, adjacent (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids s)) v x →
+    adjacent (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids s)) v y →
+    Relation.ReflTransGen (linkEdge (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids s)) v) x y
+  connected : ∀ x y, Relation.ReflTransGen (adjacent (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids s))) x y
 
 theorem topology {b : Nat} {fs : List Triple} (S : StandardComplex b fs) : Topology (facets fs) := by
-  have adj (x y : Fin 13) : adjacent (ImageIndex.faces (ids (facets fs))) x y ↔ adjacent fs x y := by
+  have adj (x y : Fin 13) : adjacent (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids (facets fs))) x y ↔ adjacent fs x y := by
     simp only [adjacent,same_faces S]
-  have edge (v x y : Fin 13) : linkEdge (ImageIndex.faces (ids (facets fs))) v x y ↔
+  have edge (v x y : Fin 13) : linkEdge (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids (facets fs))) v x y ↔
       linkEdge fs v x y := by simp only [linkEdge,same_faces S]
   refine ⟨?_,?_,?_⟩
   · intro v
@@ -236,7 +237,7 @@ theorem topology {b : Nat} {fs : List Triple} (S : StandardComplex b fs) : Topol
     | tail _ h ih => exact ih.tail ((adj _ _).mpr h)
 
 theorem actual_target_topology {r : ℝ} {c : Fin 13 → Point} (hc : covers 13 c r) (hr : r < radius) :
-    ∃ (b : Nat) (s : Facets) (P : Physical b (ImageIndex.faces (ids s))),
+    ∃ (b : Nat) (s : Facets) (P : Physical b (DiskCovering.N13.Lower.Combinatorics.ImageIndex.faces (ids s))),
       (b = 9 ∨ b = 10 ∨ b = 11 ∨ b = 12) ∧ s.card = 24-b ∧
       Target b (fun _ => true) s ∧ Topology s ∧ r < P.rho ∧ P.rho < radius := by
   obtain ⟨b,fs,P,hl,hu,hb,S⟩ := actual_standard_chart hc hr
@@ -244,4 +245,4 @@ theorem actual_target_topology {r : ℝ} {c : Fin 13 → Point} (hc : covers 13 
     (facets_card fs S.nodup (fun _ h => good S h)).trans S.faceCount,
     full_target (by omega) (by omega) S,topology S,hl,hu⟩
 
-end DiskCovering.N13.ActualTarget
+end DiskCovering.N13.Lower.Classification.ActualTarget

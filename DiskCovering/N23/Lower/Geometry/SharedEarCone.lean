@@ -10,9 +10,10 @@ public import DiskCovering.Geometry.Circle.CirclePairInnerPoint
 small aperture may exceed the witness radius; the precise condition is
 that their sum is smaller than the witness's distance from the origin. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarCone
+namespace DiskCovering.N23.Lower.Geometry.SharedEarCone
+open DiskCovering.Geometry.Basic (blend dot length length_le_of_sq_le length_nonneg length_sq sqDist_eq sqNorm_nonneg)
 
-open VectorAngle SupportCapacityGeometry
+open DiskCovering.Geometry.Basic.VectorAngle Energy.SupportCapacity.SupportCapacityGeometry
 noncomputable section
 
 theorem angle_add_aperture_le {w p : Point} {r t : ℝ}
@@ -37,7 +38,7 @@ theorem angle_add_aperture_le {w p : Point} {r t : ℝ}
   have hsinθ : Real.sin θ = t/s :=
     Real.sin_arcsin (by linarith only [hx0]) hx1.le
   have hgram : sqDist w p = L^2+s^2-2*L*s*Real.cos α := by
-    rw [sqDist_eq,← length_sq w,← length_sq p,VectorAngle.gram]
+    rw [sqDist_eq,← length_sq w,← length_sq p,DiskCovering.Geometry.Basic.VectorAngle.gram]
     dsimp only [L,s,α]
     ring
   have hprojection : t < s*Real.cos α := by
@@ -123,7 +124,7 @@ theorem chord_split_angle {A B : Point} {p q : ℝ}
   have hangleB : angle M B ≤ Real.arcsin (q/length B) := by
     rw [angle_symm M B]
     exact (div_le_div_iff_of_pos_right (by positivity : 0 < 2*Real.pi)).mp hviewB
-  exact (DiskConeInclusion.angle_triangle A B M).trans (add_le_add hangleA hangleB)
+  exact (DiskCovering.N23.Lower.Geometry.DiskConeInclusion.angle_triangle A B M).trans (add_le_add hangleA hangleB)
 
 theorem disk_halfPlane {w p : Point} {r : ℝ}
     (hr : 0 ≤ r) (hw : r < length w) (hp : sqDist w p ≤ r^2) :
@@ -138,9 +139,9 @@ theorem disk_halfPlane {w p : Point} {r : ℝ}
 theorem merge_turns {O A S H : Point} {r : ℝ}
     (hr : 0 ≤ r) (hO : r < length O)
     (hA : sqDist O A ≤ r^2) (hS : sqDist O S ≤ r^2) (hH : sqDist O H ≤ r^2) :
-    SignedAngle.turn A S+SignedAngle.turn S H = SignedAngle.turn A H :=
-  SignedAngle.turn_add_of_halfPlane (disk_halfPlane hr hO hA)
+    DiskCovering.Geometry.Basic.SignedAngle.turn A S+DiskCovering.Geometry.Basic.SignedAngle.turn S H = DiskCovering.Geometry.Basic.SignedAngle.turn A H :=
+  DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane (disk_halfPlane hr hO hA)
     (disk_halfPlane hr hO hS) (disk_halfPlane hr hO hH)
 
 end
-end DiskCovering.N23.Geometry.SharedEarCone
+end DiskCovering.N23.Lower.Geometry.SharedEarCone

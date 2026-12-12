@@ -13,11 +13,12 @@ have empty origin-node lists, as checked from their complete original rows.
 No harmonicity, reflection equality or candidate stationarity is assumed.
 -/
 
-namespace DiskCovering.N17.Residual.Roles
+namespace DiskCovering.N17.Lower.Residual.Roles
+open Geometry.Basic (length length_vsub_swap sqNorm vsub)
 
 open scoped BigOperators
-open DiskCovering.Exact.SparseGram
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteRodArc
+open Energy.Graph.Exact.SparseGram
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteRodArc
 
 def U : ℚ := 14927/50000
 def A : ℚ := 193/2000
@@ -134,10 +135,10 @@ theorem RodArc.sine_margin (e : RodArc) :
     (e.steps : ℝ)*(U : ℝ) < 2*Real.sin (Real.pi*(e.cap : ℝ)) := by
   cases h : e.four
   · have hs := Classification.RodBounds.six_sine_margin
-    norm_num [steps,cap,h,U,Classification.structuralUpper] at hs ⊢
+    norm_num [steps,cap,h,U,DiskCovering.N17.Lower.Classification.structuralUpper] at hs ⊢
     exact hs
   · have hs := Classification.RodBounds.four_sine_margin
-    norm_num [steps,cap,h,U,Classification.structuralUpper] at hs ⊢
+    norm_num [steps,cap,h,U,DiskCovering.N17.Lower.Classification.structuralUpper] at hs ⊢
     exact hs
 
 theorem RodArc.sound {g : Graph} (e : RodArc) (hc : e.check g=true)
@@ -216,4 +217,4 @@ theorem RodArc.sound {g : Graph} (e : RodArc) (hc : e.check g=true)
   by_cases hw : e.target < e.source <;> simp only [hw,ite_true,ite_false] at hs ⊢ <;>
     push_cast <;> linarith
 
-end DiskCovering.N17.Residual.Roles
+end DiskCovering.N17.Lower.Residual.Roles

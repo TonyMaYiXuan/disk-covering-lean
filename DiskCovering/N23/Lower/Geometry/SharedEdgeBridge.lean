@@ -9,9 +9,10 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
 physical endpoints. The resulting third-vertex bound is uniform on the
 whole chord interval, and does not choose the two witnesses independently
 after discarding their common edge. -/
-namespace DiskCovering.N23.SharedEdgeBridge
+namespace DiskCovering.N23.Lower.Geometry.SharedEdgeBridge
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open SupportCapacityGeometry
+open Energy.SupportCapacity.SupportCapacityGeometry
 
 theorem midpoint_bound {a b w : Point} {r : ℝ}
     (ha : sqDist w a≤r^2) (hb : sqDist w b≤r^2) :
@@ -92,9 +93,11 @@ theorem bridge_direction_price {s t e : Point} {r p : ℝ}
   have hpc:=bridge_cost_price (d := length (vsub s t)) (r := r) hp
   linarith
 
-end DiskCovering.N23.SharedEdgeBridge
+end DiskCovering.N23.Lower.Geometry.SharedEdgeBridge
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Classification (StrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length vsub)
 
 variable (D : StrictVoronoiCover)
 
@@ -105,7 +108,7 @@ theorem shared_edge_bridge (f g : D.Face) {a b s t : Fin D.m}
     (hga : a∈g.val) (hgb : b∈g.val) (hgt : t∈g.val) :
     length (vsub (D.center s) (D.center t))≤2*D.rho+
       2*Real.sqrt (D.rho^2-(length (vsub (D.center a) (D.center b))/2)^2) :=
-  SharedEdgeBridge.third_vertices D.radius_nonneg
+  DiskCovering.N23.Lower.Geometry.SharedEdgeBridge.third_vertices D.radius_nonneg
     (D.witness_rods f hfa) (D.witness_rods f hfb) (D.witness_rods f hfs)
     (D.witness_rods g hga) (D.witness_rods g hgb) (D.witness_rods g hgt)
 
@@ -114,8 +117,8 @@ theorem shared_edge_energy (f g : D.Face) {a b s t : Fin D.m}
     (hga : a∈g.val) (hgb : b∈g.val) (hgt : t∈g.val) :
     sqDist (D.center a) (D.center b)+
       (max (length (vsub (D.center s) (D.center t))-2*D.rho) 0)^2≤4*D.rho^2 :=
-  SharedEdgeBridge.third_vertices_energy D.radius_nonneg
+  DiskCovering.N23.Lower.Geometry.SharedEdgeBridge.third_vertices_energy D.radius_nonneg
     (D.witness_rods f hfa) (D.witness_rods f hfb) (D.witness_rods f hfs)
     (D.witness_rods g hga) (D.witness_rods g hgb) (D.witness_rods g hgt)
 
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover

@@ -5,21 +5,23 @@ public import DiskCovering.N24.Lower.B14.AnnularWindows
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open B14.PlacedStress UnitDiskVoronoi Kernels Kernels.SignedBudget
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open B14.PlacedStress DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.Exact.Kernels DiskCovering.N24.Lower.Exact.Kernels.SignedBudget
 open scoped BigOperators
 
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {hb : D.B=15} {fs : List ℕ}
 variable (P : Placed D hb fs)
 
-def angleSum (k : ℕ) := ∑ j∈Finset.range k,D.arc (edgeOwner P (label15 j))
+def angleSum (k : ℕ) := ∑ j∈Finset.range k,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (edgeOwner P (label15 j))
 def turnStart := if P.reversed then -(D.boundary.turns (seam P 0).succ) else D.boundary.turns (seam P 0).succ
 def angle (k : ℕ) := turnStart P+angleSum P k
 
 theorem zero_angle : angle P 0=turnStart P := by simp [angle,angleSum]
 
-theorem angle_step (k : ℕ) : angle P (k+1)=angle P k+D.arc (edgeOwner P (label15 k)) := by
+theorem angle_step (k : ℕ) : angle P (k+1)=angle P k+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (edgeOwner P (label15 k)) := by
   simp [angle,angleSum,Finset.sum_range_succ,add_assoc]
 
 theorem complete_turn : angle P 15=angle P 0+1 := by
@@ -32,18 +34,18 @@ theorem complete_turn : angle P 15=angle P 0+1 := by
   let e := (Equiv.ofBijective f (Finite.injective_iff_bijective.mp inj)).trans (finCongr hb.symm)
   have same : ∀ i : Fin 15,edgeOwner P (label15 i.val)=e i := fun i=>
     congrArg (edgeOwner P) (Fin.ext (Nat.mod_eq_of_lt i.isLt))
-  have eq:=Fin.sum_univ_eq_sum_range (fun k=>D.arc (edgeOwner P (label15 k))) 15
-  have sum : angleSum P 15=1 := by unfold angleSum; rw [←eq]; simpa only [same] using (e.sum_comp D.arc).trans D.arc_sum
+  have eq:=Fin.sum_univ_eq_sum_range (fun k=>(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (edgeOwner P (label15 k))) 15
+  have sum : angleSum P 15=1 := by unfold angleSum; rw [←eq]; simpa only [same] using (e.sum_comp (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D)).trans (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)
   rw [angle,zero_angle,sum]
 
 theorem angle_bounds (hu : D.rho≤comparisonRadius) (i : ℕ) :
     angle P (i+1)-angle P i∈Set.Icc (0:ℝ) (788880/10^7) := by
   rw [angle_step];simp only [add_sub_cancel_left]
   have small := B14.AnnularWindows.arc_cap hu (edgeOwner P (label15 i))
-  exact ⟨(D.arc_pos _).le,small.trans (by norm_num [B14.AnnularWindows.cap])⟩
+  exact ⟨((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le,small.trans (by norm_num [B14.AnnularWindows.cap])⟩
 
 theorem monotone_turn : Monotone (angle P) := monotone_nat_of_le_succ fun i => by
-  rw [angle_step];linarith [(D.arc_pos (edgeOwner P (label15 i)))]
+  rw [angle_step];linarith [((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) (edgeOwner P (label15 i)))]
 
 theorem turn_range (i j : Fin 15) (lt : i<j) :
     angle P j.val-angle P i.val∈Set.Icc (0:ℝ) 1 := by
@@ -78,8 +80,8 @@ theorem angle_at (k : ℕ) : view P.reversed (D.boundary.switch (seam P (label15
       rw [n] at h
       rw [e]
       have eq : boundaryPoint (D.boundary.turns a.castSucc)=boundaryPoint (angle P k) := h.symm.trans ih
-      change boundaryPoint (D.boundary.turns a.succ)=boundaryPoint (angle P k+D.arc a)
-      rw [show D.boundary.turns a.succ=D.boundary.turns a.castSucc+D.arc a by dsimp [RadialStrictVoronoiCover.arc];ring]
+      change boundaryPoint (D.boundary.turns a.succ)=boundaryPoint (angle P k+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) a)
+      rw [show D.boundary.turns a.succ=D.boundary.turns a.castSucc+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) a by dsimp [DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc];ring]
       exact shift eq _
     | true =>
       simp only [hr,ite_true] at n e ih ⊢
@@ -91,12 +93,12 @@ theorem angle_at (k : ℕ) : view P.reversed (D.boundary.switch (seam P (label15
       change view true (boundaryPoint (D.boundary.turns a.succ))=boundaryPoint _ at ih
       rw [neg] at ih
       rw [h,neg]
-      change boundaryPoint (-(D.boundary.turns a.castSucc))=boundaryPoint (angle P k+D.arc a)
-      rw [show -(D.boundary.turns a.castSucc)=-(D.boundary.turns a.succ)+D.arc a by
-        dsimp [RadialStrictVoronoiCover.arc];ring]
+      change boundaryPoint (-(D.boundary.turns a.castSucc))=boundaryPoint (angle P k+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) a)
+      rw [show -(D.boundary.turns a.castSucc)=-(D.boundary.turns a.succ)+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) a by
+        dsimp [DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc];ring]
       exact shift ih _
 
-theorem point_at (r : Packet.Row) (i : Fin 15) :
+theorem point_at (r : DiskCovering.N24.Lower.B15.Packet.Row) (i : Fin 15) :
     view P.reversed (coords P r (pin15 i))=boundaryPoint (angle P i.val) := by
   rw [coords_pin]
   have read := angle_at P i.val
@@ -104,4 +106,4 @@ theorem point_at (r : Packet.Row) (i : Fin 15) :
   exact read
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

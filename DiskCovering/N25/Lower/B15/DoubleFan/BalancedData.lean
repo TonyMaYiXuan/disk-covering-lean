@@ -4,7 +4,7 @@ public import DiskCovering.N25.Lower.B15.DoubleFan.BalancedModel
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.DoubleFan.Balanced
+namespace DiskCovering.N25.Lower.B15.DoubleFan.Balanced
 
 def proposed : Array Route := #[
   ⟨2,false,false⟩,
@@ -54,4 +54,4 @@ def transportCheck (_ : Unit) : Bool := (List.finRange 8).all fun s =>
   (List.finRange 5).all fun l => routeCheck s l (route s l)
 
 attribute [irreducible] proposed
-end DiskCovering.N25.B15.DoubleFan.Balanced
+end DiskCovering.N25.Lower.B15.DoubleFan.Balanced

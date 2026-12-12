@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 Zero steps retain their identical physical owner; closing steps use the
 same original total owner count, including the seam. -/
 
-namespace DiskCovering.N21.Classification.GuardWordGeometry
+namespace DiskCovering.N21.Lower.Classification.GuardWordGeometry
 
 open scoped BigOperators
 
@@ -73,5 +73,5 @@ theorem b14_seven (s : Fin 7 → ℕ) (hrange : ∀ i,s i<5)
     (hsum : (∑ i,s i)=14) : Properties 14 (by decide) s :=
   check_sound (by decide) b14_seven_check s hrange hsum
 
-end DiskCovering.N21.Classification.GuardWordGeometry
+end DiskCovering.N21.Lower.Classification.GuardWordGeometry
 

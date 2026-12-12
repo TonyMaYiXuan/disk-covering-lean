@@ -10,8 +10,11 @@ meta import DiskCovering.Energy.Analytic.CircleAnchorArea
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16
-open UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B16
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -54,15 +57,15 @@ theorem energy_tangent {m x : ℝ} (hm : m ∈ Set.Icc 0 (1/2:ℝ))
 
 def energyFloor : ℚ := 2217899031777/625000000000
 
-private theorem sin_sixteenth : RationalTrig.checkSinTurn (1/16)
+private theorem sin_sixteenth : Exact.Interval.RationalTrig.checkSinTurn (1/16)
     (76536686473/200000000000) 1 = true := by native_decide
 
-private theorem cos_sixteenth : RationalTrig.checkCosTurn (1/16)
+private theorem cos_sixteenth : Exact.Interval.RationalTrig.checkCosTurn (1/16)
     0 (28871235391/31250000000) = true := by native_decide
 
 theorem energy_at_mean : (energyFloor : ℝ) ≤ 16*arcEnergy (Real.pi/8) := by
-  have hs := (RationalTrig.sinTurnBounds_sound _ _ _ sin_sixteenth).1
-  have hc := (RationalTrig.cosTurnBounds_sound _ _ _ cos_sixteenth).2
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sin_sixteenth).1
+  have hc := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ cos_sixteenth).2
   have he : 2*Real.pi*((1/16 : ℚ) : ℝ) = Real.pi/8 := by push_cast; ring
   rw [he] at hs hc
   unfold arcEnergy energyFloor
@@ -75,7 +78,7 @@ theorem energy_sum_actual {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (energyFloor : ℝ) ≤ ∑ i, arcEnergy (2*D.halfArc i) := by
   have ha : Real.arcsin D.rho ≤ 1/4 := by
     simpa only [Rat.cast_div,Rat.cast_one,Rat.cast_ofNat] using
-      InverseTrigUpper.asin_sound Minimality.asin_comparison_check hρ
+      Exact.Interval.InverseTrigUpper.asin_sound DiskCovering.N24.Lower.Minimality.asin_comparison_check hρ
   have hx (i : Fin D.B) : 2*D.halfArc i ∈ Set.Icc 0 (1/2 : ℝ) := by
     have he := D.boundary.halfArc_le_arcsin D.normalizedCover D.rho_half i
     change D.halfArc i ≤ Real.arcsin D.rho at he
@@ -107,9 +110,9 @@ theorem original_polygon_floor {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover
   apply Finset.sum_congr rfl
   intro i _
   rw [show D.boundary.switch i = boundaryPoint (D.boundary.turns i.succ) by rfl, consecutive_energy]
-  rw [D.halfArc_eq_pi_mul]
-  unfold RadialStrictVoronoiCover.arc
+  rw [(Energy.Analytic.RadialStrictVoronoiCover.halfArc_eq_pi_mul D)]
+  unfold Energy.Analytic.RadialStrictVoronoiCover.arc
   ring_nf
 
 end
-end DiskCovering.N24.B16
+end DiskCovering.N24.Lower.B16

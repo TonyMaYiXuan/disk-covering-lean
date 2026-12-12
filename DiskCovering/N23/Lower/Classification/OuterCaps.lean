@@ -10,9 +10,10 @@ meta import DiskCovering.N23.Lower.Classification.ClusterBudget
 The finite checks below contain only fourteen cyclic positions and triples
 of positions.  Real face uniqueness and circle coverage then bound the
 number of ears; no list of guessed Voronoi diagrams is used. -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_vsub_swap vsub)
 
-open UnitDiskVoronoi BoundaryPathSpan
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.BoundaryPathSpan
 open scoped BigOperators Classical
 noncomputable section
 
@@ -164,4 +165,4 @@ theorem b14_capCount_le_one (hB : D.B = 14) : D.capCount ≤ 1 := by
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

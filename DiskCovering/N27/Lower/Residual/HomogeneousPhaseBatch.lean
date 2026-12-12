@@ -10,10 +10,10 @@ public import DiskCovering.N27.Lower.NativeKernel
 The constant and every linear coefficient are retained. Entrywise downward
 bounds are used only on nonnegative deficit products. This is a semantic
 bridge, not a stored energy-lower-bound premise in a certificate. -/
-namespace DiskCovering.N27.Residual.HomogeneousPhaseBatch
+namespace DiskCovering.N27.Lower.Residual.HomogeneousPhaseBatch
 open scoped BigOperators
-open _root_.DiskCovering.Interval
-open MomentPhaseBatch
+open DiskCovering.Exact.Interval
+open DiskCovering.N27.Lower.Residual.MomentPhaseBatch
 
 structure Certificate (n : ℕ) where
   polynomial : Polynomial n
@@ -42,7 +42,7 @@ theorem coefficient_lower {n : ℕ} (c : Certificate n) (hc : c.check=true)
   have hv : 0 < c.mass.lo ∧ 0 ≤ c.inverse.lo ∧
       ∀ i j, c.matrix i j ≤ (c.coefficientBounds i j).lo := of_decide_eq_true hc
   have hinv : Contains c.inverse D⁻¹ :=
-    Interval.inv ⟨Or.inl hv.1, le_rfl, le_rfl⟩ hD
+    DiskCovering.Exact.Interval.inv ⟨Or.inl hv.1, le_rfl, le_rfl⟩ hD
   have hpow := nonnegativePowBounds_contains hv.2.1 hinv 2
   have hcoef := addBounds_contains (pointBounds_contains (c.polynomial.quadratic i j))
     (addBounds_contains (scaleBounds_contains hinv ((c.polynomial.linear i+c.polynomial.linear j)/2))
@@ -54,9 +54,9 @@ theorem coefficient_lower {n : ℕ} (c : Certificate n) (hc : c.check=true)
     Rat.cast_ofNat, Rat.cast_sub] using hcoef.1
 
 private theorem quad_outer {n : ℕ} (a b y : Fin n → ℝ) :
-    GramDomination.quad (fun i j => a i*b j) y =
+    Energy.Graph.GramDomination.quad (fun i j => a i*b j) y =
       (∑ i, a i*y i)*(∑ j, b j*y j) := by
-  unfold GramDomination.quad
+  unfold Energy.Graph.GramDomination.quad
   rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -67,30 +67,30 @@ private theorem quad_outer {n : ℕ} (a b y : Fin n → ℝ) :
 
 private theorem quad_affine {n : ℕ} (M : Fin n → Fin n → ℝ)
     (ell y : Fin n → ℝ) (constant : ℝ) :
-    GramDomination.quad (fun i j => M i j+ell i+ell j+constant) y =
-      GramDomination.quad M y+2*(∑ i, ell i*y i)*(∑ i, y i)+constant*(∑ i, y i)^2 := by
-  have hleft : GramDomination.quad (fun i _ => ell i) y =
+    Energy.Graph.GramDomination.quad (fun i j => M i j+ell i+ell j+constant) y =
+      Energy.Graph.GramDomination.quad M y+2*(∑ i, ell i*y i)*(∑ i, y i)+constant*(∑ i, y i)^2 := by
+  have hleft : Energy.Graph.GramDomination.quad (fun i _ => ell i) y =
       (∑ i, ell i*y i)*(∑ i, y i) := by
     simpa only [mul_one, one_mul] using quad_outer ell (fun _ => 1) y
-  have hright : GramDomination.quad (fun _ j => ell j) y =
+  have hright : Energy.Graph.GramDomination.quad (fun _ j => ell j) y =
       (∑ i, y i)*(∑ i, ell i*y i) := by
     simpa only [one_mul] using quad_outer (fun _ => 1) ell y
-  have hconstant : GramDomination.quad (fun _ _ => constant) y =
+  have hconstant : Energy.Graph.GramDomination.quad (fun _ _ => constant) y =
       constant*(∑ i, y i)^2 := by
     have h := quad_outer (fun _ => constant) (fun _ => 1) y
     simp only [mul_one, one_mul, ← Finset.mul_sum] at h
     rw [h]
     ring
-  have hsplit : GramDomination.quad (fun i j => M i j+ell i+ell j+constant) y =
-      GramDomination.quad M y+GramDomination.quad (fun i _ => ell i) y+
-      GramDomination.quad (fun _ j => ell j) y+GramDomination.quad (fun _ _ => constant) y := by
-    simp only [GramDomination.quad, add_mul, Finset.sum_add_distrib]
+  have hsplit : Energy.Graph.GramDomination.quad (fun i j => M i j+ell i+ell j+constant) y =
+      Energy.Graph.GramDomination.quad M y+Energy.Graph.GramDomination.quad (fun i _ => ell i) y+
+      Energy.Graph.GramDomination.quad (fun _ j => ell j) y+Energy.Graph.GramDomination.quad (fun _ _ => constant) y := by
+    simp only [Energy.Graph.GramDomination.quad, add_mul, Finset.sum_add_distrib]
   rw [hsplit, hleft, hright, hconstant]
   ring
 
 private theorem polynomial_scale {n : ℕ} (p : Polynomial n) (D : ℝ) (y : Fin n → ℝ) :
     p.eval (fun i => D*y i) = (p.constant : ℝ)+
-      D*(∑ i, (p.linear i : ℝ)*y i)+D^2*GramDomination.quad (fun i j => (p.quadratic i j : ℝ)) y := by
+      D*(∑ i, (p.linear i : ℝ)*y i)+D^2*Energy.Graph.GramDomination.quad (fun i j => (p.quadratic i j : ℝ)) y := by
   have hlin : (∑ i, (p.linear i : ℝ)*(D*y i)) = D*(∑ i, (p.linear i : ℝ)*y i) := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
@@ -110,7 +110,7 @@ private theorem polynomial_scale {n : ℕ} (p : Polynomial n) (D : ℝ) (y : Fin
 term or stationarity hypothesis is used. -/
 theorem identity {n : ℕ} (c : Certificate n) (D : ℝ) (hD : D ≠ 0)
     (y : Fin n → ℝ) (hmass : ∑ i, y i=1) :
-    D^2*GramDomination.quad (c.actualMatrix D) y =
+    D^2*Energy.Graph.GramDomination.quad (c.actualMatrix D) y =
       c.polynomial.eval (fun i => D*y i)-(c.target : ℝ) := by
   have hmatrix : c.actualMatrix D = fun i j =>
       (c.polynomial.quadratic i j : ℝ)+
@@ -131,12 +131,12 @@ polynomial at the SAME normalized deficits. All boundaries are closed. -/
 theorem check_sound {n : ℕ} (c : Certificate n) (hc : c.check=true)
     (D : ℝ) (hD : Contains c.mass D) (y : Fin n → ℝ)
     (hy : ∀ i, 0 ≤ y i) (hmass : ∑ i, y i=1) :
-    D^2*GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
+    D^2*Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
       c.polynomial.eval (fun i => D*y i)-(c.target : ℝ) := by
   have hpositive : 0 < D :=
     (Rat.cast_pos.mpr (of_decide_eq_true hc).1).trans_le hD.1
-  have hquad : GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
-      GramDomination.quad (c.actualMatrix D) y := by
+  have hquad : Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
+      Energy.Graph.GramDomination.quad (c.actualMatrix D) y := by
     apply Finset.sum_le_sum
     intro i _
     apply Finset.sum_le_sum
@@ -148,8 +148,8 @@ theorem check_sound {n : ℕ} (c : Certificate n) (hc : c.check=true)
 
 /-! ## Soundness bridge to `NativeKernel.homogeneousCheckCore` -/
 
-private theorem rle_eq (a b : ℚ) : Classification.NativeKernel.rle a b = decide (a ≤ b) := by
-  unfold Classification.NativeKernel.rle
+private theorem rle_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rle a b = decide (a ≤ b) := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rle
   by_cases h : b < a
   · have h1 : ¬(a ≤ b) := not_le.mpr h
     have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
@@ -158,16 +158,16 @@ private theorem rle_eq (a b : ℚ) : Classification.NativeKernel.rle a b = decid
     have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h1, h2]
 
-private theorem rmin_eq (a b : ℚ) : Classification.NativeKernel.rmin a b = min a b := by
-  unfold Classification.NativeKernel.rmin
+private theorem rmin_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rmin a b = min a b := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rmin
   by_cases h : b < a
   · have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
     simp [h2, min_eq_right h.le]
   · have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h2, min_eq_left (not_lt.mp h)]
 
-private theorem rmax_eq (a b : ℚ) : Classification.NativeKernel.rmax a b = max a b := by
-  unfold Classification.NativeKernel.rmax
+private theorem rmax_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rmax a b = max a b := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rmax
   by_cases h : b < a
   · have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
     simp [h2, max_eq_left h.le]
@@ -175,15 +175,15 @@ private theorem rmax_eq (a b : ℚ) : Classification.NativeKernel.rmax a b = max
     simp [h2, max_eq_right (not_lt.mp h)]
 
 private theorem rbScale_lo (a : Bounds) (q : ℚ) :
-    (Classification.NativeKernel.rbScale ⟨a.lo, a.hi⟩ q).lo = (scaleBounds a q).lo := by
-  simp only [Classification.NativeKernel.rbScale, Classification.NativeKernel.rbMul,
-    Classification.NativeKernel.rbPoint, scaleBounds, mulBounds, pointBounds, rmin_eq]
+    (DiskCovering.N27.Lower.NativeKernel.rbScale ⟨a.lo, a.hi⟩ q).lo = (scaleBounds a q).lo := by
+  simp only [DiskCovering.N27.Lower.NativeKernel.rbScale, DiskCovering.N27.Lower.NativeKernel.rbMul,
+    DiskCovering.N27.Lower.NativeKernel.rbPoint, scaleBounds, mulBounds, pointBounds, rmin_eq]
   rfl
 
 private theorem rbPow2_eq (a : Bounds) :
-    Classification.NativeKernel.rbPow ⟨a.lo, a.hi⟩ 2 =
+    DiskCovering.N27.Lower.NativeKernel.rbPow ⟨a.lo, a.hi⟩ 2 =
       ⟨(nonnegativePowBounds a 2).lo, (nonnegativePowBounds a 2).hi⟩ := by
-  simp only [Classification.NativeKernel.rbPow, Classification.NativeKernel.rpow,
+  simp only [DiskCovering.N27.Lower.NativeKernel.rbPow, DiskCovering.N27.Lower.NativeKernel.rpow,
     nonnegativePowBounds]
   congr 1
   · change (1 * a.lo) * a.lo = a.lo ^ 2; ring
@@ -212,16 +212,16 @@ private theorem flatMatrix_get {n : ℕ} (M : Fin n → Fin n → ℚ) (i j : Fi
   congr 1 <;> apply Fin.ext <;> assumption
 
 private theorem homogeneousCheckRow_iff {n : ℕ} (c : Certificate n) (i : Fin n) (j : Nat) :
-    Classification.NativeKernel.homogeneousCheckRow n (c.polynomial.linear i)
-      (Classification.NativeKernel.rbScale
-        (Classification.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
+    DiskCovering.N27.Lower.NativeKernel.homogeneousCheckRow n (c.polynomial.linear i)
+      (DiskCovering.N27.Lower.NativeKernel.rbScale
+        (DiskCovering.N27.Lower.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
         (Rat.sub c.polynomial.constant c.target)).lo
       ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩
       (Array.ofFn c.polynomial.linear)
       (flatMatrix c.polynomial.quadratic)
       (flatMatrix c.matrix) (i.val * n) j = true ↔
     ∀ k : Fin n, j ≤ k.val → c.matrix i k ≤ (c.coefficientBounds i k).lo := by
-  unfold Classification.NativeKernel.homogeneousCheckRow
+  unfold DiskCovering.N27.Lower.NativeKernel.homogeneousCheckRow
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
@@ -232,11 +232,11 @@ private theorem homogeneousCheckRow_iff {n : ℕ} (c : Certificate n) (i : Fin n
     have hm : (flatMatrix c.matrix)[i.val * n + j]! = c.matrix i jf :=
       flatMatrix_get c.matrix i jf
     have hbound : Rat.add (c.polynomial.quadratic i jf)
-        (Rat.add (Classification.NativeKernel.rbScale ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩
+        (Rat.add (DiskCovering.N27.Lower.NativeKernel.rbScale ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩
             (Rat.div (Rat.add (c.polynomial.linear i) (c.polynomial.linear jf))
-              (Classification.NativeKernel.rnat 2))).lo
-          (Classification.NativeKernel.rbScale
-            (Classification.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
+              (DiskCovering.N27.Lower.NativeKernel.rnat 2))).lo
+          (DiskCovering.N27.Lower.NativeKernel.rbScale
+            (DiskCovering.N27.Lower.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
             (Rat.sub c.polynomial.constant c.target)).lo) =
         (c.coefficientBounds i jf).lo := by
       have h1 := rbScale_lo c.inverse ((c.polynomial.linear i + c.polynomial.linear jf) / 2)
@@ -247,9 +247,9 @@ private theorem homogeneousCheckRow_iff {n : ℕ} (c : Certificate n) (i : Fin n
       dsimp only at h1 h2 h3 ⊢
       rw [h2]
       change c.polynomial.quadratic i jf +
-        ((Classification.NativeKernel.rbScale ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩
+        ((DiskCovering.N27.Lower.NativeKernel.rbScale ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩
           ((c.polynomial.linear i + c.polynomial.linear jf) / 2)).lo +
-         (Classification.NativeKernel.rbScale
+         (DiskCovering.N27.Lower.NativeKernel.rbScale
           ⟨(nonnegativePowBounds ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2).lo,
            (nonnegativePowBounds ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2).hi⟩
           (c.polynomial.constant - c.target)).lo) = _
@@ -278,16 +278,16 @@ private theorem homogeneousCheckRow_iff {n : ℕ} (c : Certificate n) (i : Fin n
 termination_by n - j
 
 private theorem homogeneousCheckLoop_iff {n : ℕ} (c : Certificate n) (i : Nat) :
-    Classification.NativeKernel.homogeneousCheckLoop n
-      (Classification.NativeKernel.rbScale
-        (Classification.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
+    DiskCovering.N27.Lower.NativeKernel.homogeneousCheckLoop n
+      (DiskCovering.N27.Lower.NativeKernel.rbScale
+        (DiskCovering.N27.Lower.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
         (Rat.sub c.polynomial.constant c.target)).lo
       ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩
       (Array.ofFn c.polynomial.linear)
       (flatMatrix c.polynomial.quadratic)
       (flatMatrix c.matrix) i = true ↔
     ∀ a : Fin n, i ≤ a.val → ∀ b : Fin n, c.matrix a b ≤ (c.coefficientBounds a b).lo := by
-  unfold Classification.NativeKernel.homogeneousCheckLoop
+  unfold DiskCovering.N27.Lower.NativeKernel.homogeneousCheckLoop
   split
   · rename_i hi
     let af : Fin n := ⟨i, hi⟩
@@ -316,7 +316,7 @@ private theorem homogeneousCheckLoop_iff {n : ℕ} (c : Certificate n) (i : Nat)
 termination_by n - i
 
 @[no_expose, noinline] def checkFast {n : ℕ} (c : Certificate n) : Bool :=
-  Classification.NativeKernel.homogeneousCheckCore n c.polynomial.constant
+  DiskCovering.N27.Lower.NativeKernel.homogeneousCheckCore n c.polynomial.constant
     (Array.ofFn c.polynomial.linear)
     (flatMatrix c.polynomial.quadratic)
     c.target c.mass.lo c.mass.hi
@@ -324,12 +324,12 @@ termination_by n - i
 
 theorem checkFast_eq {n : ℕ} (c : Certificate n) : c.checkFast = c.check := by
   rw [Bool.eq_iff_iff]
-  unfold checkFast Classification.NativeKernel.homogeneousCheckCore check
+  unfold checkFast DiskCovering.N27.Lower.NativeKernel.homogeneousCheckCore check
   rw [decide_eq_true_eq]
-  change (if !(decide (0 < c.mass.lo) && Classification.NativeKernel.rle 0 c.inverse.lo) then false
-    else Classification.NativeKernel.homogeneousCheckLoop n
-      (Classification.NativeKernel.rbScale
-        (Classification.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
+  change (if !(decide (0 < c.mass.lo) && DiskCovering.N27.Lower.NativeKernel.rle 0 c.inverse.lo) then false
+    else DiskCovering.N27.Lower.NativeKernel.homogeneousCheckLoop n
+      (DiskCovering.N27.Lower.NativeKernel.rbScale
+        (DiskCovering.N27.Lower.NativeKernel.rbPow ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩ 2)
         (Rat.sub c.polynomial.constant c.target)).lo
       ⟨c.mass.hi⁻¹, c.mass.lo⁻¹⟩
       (Array.ofFn c.polynomial.linear)
@@ -358,4 +358,4 @@ theorem checkFast_eq {n : ℕ} (c : Certificate n) : c.checkFast = c.check := by
 
 end Certificate
 
-end DiskCovering.N27.Residual.HomogeneousPhaseBatch
+end DiskCovering.N27.Lower.Residual.HomogeneousPhaseBatch

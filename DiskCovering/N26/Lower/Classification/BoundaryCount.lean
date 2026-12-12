@@ -4,7 +4,10 @@ public import DiskCovering.N26.Lower.Minimality.Central
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper noStrictCover_of_le_count)
+open DiskCovering.Proof (NoStrictCover)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
 open DiskCovering
 
@@ -12,9 +15,9 @@ open DiskCovering
 theorem fourteen_le_boundary {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hR : R ≤ workingUpper) : 14 ≤ D.B := by
   have hr := D.rho_lt.trans_le hR
-  have ha := D.arc_lt_of_radius_lt_sin (cap := (1 / 13 : ℝ)) (by norm_num)
-    (hr.trans Minimality.cap_lt_sin_thirteenth)
-  have hc : 13 < D.B := D.boundary_count_gt (k := 13) (by norm_num : (0 : ℝ) ≤ 1 / 13)
+  have ha := (Energy.Analytic.RadialStrictVoronoiCover.arc_lt_of_radius_lt_sin D (cap := (1 / 13 : ℝ))) (by norm_num)
+    (hr.trans DiskCovering.N26.Lower.Minimality.cap_lt_sin_thirteenth)
+  have hc : 13 < D.B := (Energy.Analytic.RadialStrictVoronoiCover.boundary_count_gt D (k := 13)) (by norm_num : (0 : ℝ) ≤ 1 / 13)
     ha (by norm_num)
   omega
 
@@ -26,4 +29,4 @@ theorem sites_eq_twentySix {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
   have hm : D.m ≤ 25 := by omega
   exact noStrictCover_of_le_count hm small D.center D.rho D.covering (D.rho_lt.trans_le hR)
 
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

@@ -12,29 +12,29 @@ sampled assertion and does not require a derivative oracle.  The factor π is
 retained because the owner arc variable is measured in turns.
 -/
 
-namespace DiskCovering.SupportCapacity.RadialCalculus
+namespace DiskCovering.Energy.SupportCapacity.RadialCalculus
 
 noncomputable section
 
 /-- Compatibility names for the unique common radial definitions. -/
-abbrev radial := SupportCapacity.radialT
-abbrev radialFirst := SupportCapacity.radialFirst
-abbrev radialSecond := SupportCapacity.radialSecond
+abbrev radial := DiskCovering.Energy.SupportCapacity.radialT
+abbrev radialFirst := DiskCovering.Energy.SupportCapacity.radialFirst
+abbrev radialSecond := DiskCovering.Energy.SupportCapacity.radialSecond
 
-theorem radial_eq_radialT (r a : ℝ) : radial r a = SupportCapacity.radialT r a := rfl
+theorem radial_eq_radialT (r a : ℝ) : radial r a = DiskCovering.Energy.SupportCapacity.radialT r a := rfl
 
 theorem continuous_radial (r : ℝ) : Continuous (radial r) :=
-  SupportCapacity.continuous_radialT r
+  DiskCovering.Energy.SupportCapacity.continuous_radialT r
 
 theorem hasDerivAt_radial {r a : ℝ} (hr : r ≠ 0)
     (hrad : Real.sin (Real.pi * a) ^ 2 < r ^ 2) :
     HasDerivAt (radial r) (radialFirst r a) a :=
-  SupportCapacity.hasDerivAt_radialT hr (sub_pos.mpr hrad)
+  DiskCovering.Energy.SupportCapacity.hasDerivAt_radialT hr (sub_pos.mpr hrad)
 
 theorem hasDerivAt_radialFirst {r a : ℝ} (hr : r ≠ 0)
     (hrad : Real.sin (Real.pi * a) ^ 2 < r ^ 2) :
     HasDerivAt (radialFirst r) (radialSecond r a) a :=
-  SupportCapacity.hasDerivAt_radialFirst hr (sub_pos.mpr hrad)
+  DiskCovering.Energy.SupportCapacity.hasDerivAt_radialFirst hr (sub_pos.mpr hrad)
 
 theorem interior_bounds {r a : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7)
     (ha : a ∈ interior (Set.Icc (0 : ℝ) (Real.arcsin r / Real.pi))) :
@@ -112,8 +112,8 @@ theorem radialSecond_gt_twice_square {r a : ℝ}
   have ht : 0 < t := lt_of_lt_of_le (by norm_num)
     (radial_lower hr hr' hc.le hrad.le)
   have hcv : c = r * (t + v) := by
-    dsimp [t, v, radial, SupportCapacity.radialT, SupportCapacity.outerRadius,
-      SupportCapacity.radialRoot, c, q, s]
+    dsimp [t, v, radial, DiskCovering.Energy.SupportCapacity.radialT, DiskCovering.Energy.SupportCapacity.outerRadius,
+      DiskCovering.Energy.SupportCapacity.radialRoot, c, q, s]
     field_simp [hrne]
     ring
   have hqv : q = r * v := by dsimp [v]; field_simp [hrne]
@@ -135,8 +135,8 @@ theorem radialSecond_gt_twice_square {r a : ℝ}
   have hdiff : radialSecond r a - 2 * radialFirst r a ^ 2 =
       Real.pi ^ 2 * t / q ^ 3 *
         (c * r ^ 2 + s ^ 2 * q - 2 * s ^ 2 * t * q) := by
-    dsimp [radialSecond, radialFirst, SupportCapacity.radialSecond,
-      SupportCapacity.radialFirst, SupportCapacity.radialRoot]
+    dsimp [radialSecond, radialFirst, DiskCovering.Energy.SupportCapacity.radialSecond,
+      DiskCovering.Energy.SupportCapacity.radialFirst, DiskCovering.Energy.SupportCapacity.radialRoot]
     change Real.pi ^ 2 * t * (c * r ^ 2 + s ^ 2 * q) / q ^ 3 -
       2 * (Real.pi * s * t / q) ^ 2 = _
     field_simp [hq]
@@ -148,4 +148,4 @@ theorem radialSecond_gt_twice_square {r a : ℝ}
 
 end
 
-end DiskCovering.SupportCapacity.RadialCalculus
+end DiskCovering.Energy.SupportCapacity.RadialCalculus

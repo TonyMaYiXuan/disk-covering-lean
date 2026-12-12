@@ -13,9 +13,9 @@ arc interval.  Convexity of that sublevel set is proved from the actual radial
 convexity.  The arccosine endpoint is included by continuity.
 -/
 
-namespace DiskCovering.SupportCapacity.MarkedCalculus
+namespace DiskCovering.Energy.SupportCapacity.MarkedCalculus
 
-open RadialCalculus CapacityCalculus
+open DiskCovering.Energy.SupportCapacity.RadialCalculus DiskCovering.Energy.SupportCapacity.CapacityCalculus
 
 noncomputable section
 
@@ -28,7 +28,7 @@ theorem radial_convexOn {r : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7) :
     (continuous_radial r).continuousOn
     (fun a ha => (hasDerivAt_radial (ne_of_gt hr)
       (interior_bounds hr hr' ha).2.2).hasDerivWithinAt)
-    (fun a ha => (RadialCalculus.hasDerivAt_radialFirst (ne_of_gt hr)
+    (fun a ha => (DiskCovering.Energy.SupportCapacity.RadialCalculus.hasDerivAt_radialFirst (ne_of_gt hr)
       (interior_bounds hr hr' ha).2.2).hasDerivWithinAt)
   intro a ha
   have hh := radialSecond_gt_twice_square hr hr' ha
@@ -180,7 +180,7 @@ theorem markedSingle_concaveOn {r : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7) :
     intro a ha
     have ht := closed_radial_lower hr hr' ha.1
     constructor <;> linarith [ha.2]
-  have hac := ArccosConcavity.comp_convex hinner hmap
+  have hac := Analytic.ArccosConcavity.comp_convex hinner hmap
   refine ⟨hdom, ?_⟩
   intro x hx y hy a b ha hb hab
   have hF := (single_concaveOn hr hr').2 hx.1 hy.1 ha hb hab
@@ -208,7 +208,7 @@ theorem markedDouble_concaveOn {r : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7) :
     lensInner_convexOn lensInner_monotoneOn hmapT
   have hmap : Set.MapsTo (fun a => lensInner (radial r a))
       (markedDomain r) (Set.Icc (0 : ℝ) 1) := fun _ ha => lensInner_range (hmapT ha)
-  have hac := ArccosConcavity.comp_convex hinner hmap
+  have hac := Analytic.ArccosConcavity.comp_convex hinner hmap
   refine ⟨hdom, ?_⟩
   intro x hx y hy a b ha hb hab
   have hA := hac.2 hx hy ha hb hab
@@ -268,4 +268,4 @@ theorem hasDerivAt_markedDouble {r a : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7)
 
 end
 
-end DiskCovering.SupportCapacity.MarkedCalculus
+end DiskCovering.Energy.SupportCapacity.MarkedCalculus

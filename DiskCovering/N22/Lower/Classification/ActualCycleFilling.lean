@@ -11,15 +11,14 @@ unique filling by actual faces.  This is obtained from the proved Euler
 count and the proved free-edge property; the filling is not certificate data.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteLinkEuler FiniteCycleFilling FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
-export UnitDiskVoronoi (ActualEdge actualEdgeSrc actualEdgeDst actualEdge_endpoints
-  actualEdge_adj actualEdge_ne actualEdge_mem actualEdgeFaceBoundary
-  actualFaceBoundary_independent actualFace_local_edge_card actualFaceBoundary_closed)
+export Geometry.UnitDiskVoronoi (ActualEdge actualEdgeSrc actualEdgeDst actualEdge_endpoints actualEdge_adj actualEdge_ne actualEdge_mem actualEdgeFaceBoundary actualFaceBoundary_independent actualFace_local_edge_card actualFaceBoundary_closed)
 
 namespace StrictVoronoiCover
 
@@ -67,7 +66,7 @@ def skeletonEdge (i : Fin C.cycle.length) : ActualEdge D.center :=
   ⟨s(C.cycle.vertex i,C.cycle.vertex (finRotate C.cycle.length i)),
     by
       rw [SimpleGraph.mem_edgeSet]
-      exact D.IIIboundary_actual_edge _ (C.cycle.edge_mem i)⟩
+      exact (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem i)⟩
 
 def edgeUnitChain (i : Fin C.cycle.length) : ActualEdge D.center → ZMod 2 :=
   fun e => if e=C.skeletonEdge i then 1 else 0
@@ -88,7 +87,7 @@ theorem edgeUnitChain_incidence (i : Fin C.cycle.length) (v : Fin D.m) :
       change v ∈ s(C.cycle.vertex i,C.cycle.vertex (finRotate C.cycle.length i)) ↔ _
       exact Sym2.mem_iff
     simp only [hmem]
-    have hne := (D.IIIboundary_simple.1 _ (C.cycle.edge_mem i))
+    have hne := ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 _ (C.cycle.edge_mem i))
     by_cases hleft : v=C.cycle.vertex i
     · have hright : v≠C.cycle.vertex (finRotate C.cycle.length i) := by
         intro h
@@ -161,4 +160,4 @@ theorem fillingFaces_boundary :
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

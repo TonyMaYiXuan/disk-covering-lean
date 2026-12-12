@@ -5,12 +5,12 @@ public import DiskCovering.N25.Lower.B16.Plane.Chord.Block000
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Entrance.Block001
+namespace DiskCovering.N25.Lower.B16.Plane.Entrance.Block001
 
 theorem actual_check : ((fun l : List (ℚ × ℚ) => l.all (fun b => decide (b.1<b.2 ∧ b.2-b.1<1/4)))) ([((-59/3125),(173/3125)), ((-201/100000),(2407/20000)), ((5663/100000),(19337/100000)), ((2593/20000),(25201/100000)), ((2433/12500),(3361/12500)), ((26091/100000),(15911/50000)), ((32747/100000),(243/625)), ((9887/25000),(11357/25000)), ((46117/100000),(2089/4000)), ((52899/100000),(58761/100000)), ((59411/100000),(65589/100000)), ((66239/100000),(72101/100000)), ((2911/4000),(78883/100000)), ((19893/25000),(21363/25000)), ((2153/2500),(92253/100000)), ((46589/50000),(98909/100000))]) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 open scoped BigOperators
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
@@ -20,9 +20,9 @@ include key mark in
 private theorem profile : P.Profile [0] none := by
   refine ⟨?_,mark⟩
   intro i hi
-  change Roles.ear P.row i
+  change DiskCovering.N25.Lower.B16.Roles.ear P.row i
   rw [key]
-  fin_cases i <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hi <;> first | contradiction | (dsimp only [Roles.ear, Roles.faces]; decide +kernel)
+  fin_cases i <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hi <;> first | contradiction | (dsimp only [DiskCovering.N25.Lower.B16.Roles.ear, DiskCovering.N25.Lower.B16.Roles.faces]; decide +kernel)
 
 include key mark in
 private theorem ear_mem_0 : P.Ear 0 := (profile P key mark).1 0 (by decide)
@@ -32,57 +32,57 @@ private theorem hw_sum : P.X 0 + P.Y 0 + P.X 1 + P.Y 1 + P.X 2 + P.Y 2 + P.X 3 +
   simp only [Fin.sum_univ_eight] at hw
   linarith only [hw]
 
-private theorem tri_mem_0_1 : Faces.Listed 20 false 0 1 2 := by decide +kernel
+private theorem tri_mem_0_1 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 0 1 2 := by decide +kernel
 include key in
-private theorem tri_0_1 : TriangleChordAngles.Constraints U (Faces.point P 0) (Faces.point P 1) (Faces.point P 2) ∧ Faces.chord P 0 1 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=0) (b:=1) (c:=2) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_0_1) (by decide) (by decide) (by decide)
+private theorem tri_0_1 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 0) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 1) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 2) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 1 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=0) (b:=1) (c:=2) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_0_1) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_0_2 : Faces.Listed 20 false 0 2 1 := by decide +kernel
+private theorem tri_mem_0_2 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 0 2 1 := by decide +kernel
 include key in
-private theorem tri_0_2 : TriangleChordAngles.Constraints U (Faces.point P 0) (Faces.point P 2) (Faces.point P 1) ∧ Faces.chord P 0 2 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=0) (b:=2) (c:=1) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_0_2) (by decide) (by decide) (by decide)
+private theorem tri_0_2 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 0) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 2) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 1) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=0) (b:=2) (c:=1) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_0_2) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_0_7 : Faces.Listed 20 false 0 7 8 := by decide +kernel
+private theorem tri_mem_0_7 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 0 7 8 := by decide +kernel
 include key in
-private theorem tri_0_7 : TriangleChordAngles.Constraints U (Faces.point P 0) (Faces.point P 7) (Faces.point P 8) ∧ Faces.chord P 0 7 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=0) (b:=7) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_0_7) (by decide) (by decide) (by decide)
+private theorem tri_0_7 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 0) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 7) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 8) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=0) (b:=7) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_0_7) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_1_2 : Faces.Listed 20 false 1 2 0 := by decide +kernel
+private theorem tri_mem_1_2 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 1 2 0 := by decide +kernel
 include key in
-private theorem tri_1_2 : TriangleChordAngles.Constraints U (Faces.point P 1) (Faces.point P 2) (Faces.point P 0) ∧ Faces.chord P 1 2 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=1) (b:=2) (c:=0) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_1_2) (by decide) (by decide) (by decide)
+private theorem tri_1_2 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 1) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 2) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 0) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 1 2 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=1) (b:=2) (c:=0) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_1_2) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_2_3 : Faces.Listed 20 false 2 3 8 := by decide +kernel
+private theorem tri_mem_2_3 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 2 3 8 := by decide +kernel
 include key in
-private theorem tri_2_3 : TriangleChordAngles.Constraints U (Faces.point P 2) (Faces.point P 3) (Faces.point P 8) ∧ Faces.chord P 2 3 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=2) (b:=3) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_2_3) (by decide) (by decide) (by decide)
+private theorem tri_2_3 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 2) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 3) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 8) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=2) (b:=3) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_2_3) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_3_4 : Faces.Listed 20 false 3 4 8 := by decide +kernel
+private theorem tri_mem_3_4 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 3 4 8 := by decide +kernel
 include key in
-private theorem tri_3_4 : TriangleChordAngles.Constraints U (Faces.point P 3) (Faces.point P 4) (Faces.point P 8) ∧ Faces.chord P 3 4 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=3) (b:=4) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_3_4) (by decide) (by decide) (by decide)
+private theorem tri_3_4 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 3) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 4) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 8) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=3) (b:=4) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_3_4) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_4_5 : Faces.Listed 20 false 4 5 8 := by decide +kernel
+private theorem tri_mem_4_5 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 4 5 8 := by decide +kernel
 include key in
-private theorem tri_4_5 : TriangleChordAngles.Constraints U (Faces.point P 4) (Faces.point P 5) (Faces.point P 8) ∧ Faces.chord P 4 5 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=4) (b:=5) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_4_5) (by decide) (by decide) (by decide)
+private theorem tri_4_5 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 4) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 5) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 8) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=4) (b:=5) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_4_5) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_5_6 : Faces.Listed 20 false 5 6 8 := by decide +kernel
+private theorem tri_mem_5_6 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 5 6 8 := by decide +kernel
 include key in
-private theorem tri_5_6 : TriangleChordAngles.Constraints U (Faces.point P 5) (Faces.point P 6) (Faces.point P 8) ∧ Faces.chord P 5 6 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=5) (b:=6) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_5_6) (by decide) (by decide) (by decide)
+private theorem tri_5_6 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 5) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 6) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 8) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=5) (b:=6) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_5_6) (by decide) (by decide) (by decide)
 
-private theorem tri_mem_6_7 : Faces.Listed 20 false 6 7 8 := by decide +kernel
+private theorem tri_mem_6_7 : DiskCovering.N25.Lower.B16.Plane.Faces.Listed 20 false 6 7 8 := by decide +kernel
 include key in
-private theorem tri_6_7 : TriangleChordAngles.Constraints U (Faces.point P 6) (Faces.point P 7) (Faces.point P 8) ∧ Faces.chord P 6 7 ∈ Set.Icc (0:ℝ) 1 :=
-  Faces.triangle P (a:=6) (b:=7) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_6_7) (by decide) (by decide) (by decide)
+private theorem tri_6_7 : DiskCovering.Geometry.Basic.TriangleChordAngles.Constraints U (DiskCovering.N25.Lower.B16.Plane.Faces.point P 6) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 7) (DiskCovering.N25.Lower.B16.Plane.Faces.point P 8) ∧ DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 ∈ Set.Icc (0:ℝ) 1 :=
+  DiskCovering.N25.Lower.B16.Plane.Faces.triangle P (a:=6) (b:=7) (c:=8) (d:=false) (fun h => False.elim (Bool.false_ne_true h)) (by rw [key]; exact tri_mem_6_7) (by decide) (by decide) (by decide)
 
 include key in
-private theorem rim_bound : Faces.angle P 0 2+Faces.angle P 2 3+Faces.angle P 3 4+Faces.angle P 4 5+Faces.angle P 5 6+Faces.angle P 6 7+Faces.angle P 0 7 ≤ 2 := by
-  have rim := (Faces.row20 P key).1.rim
+private theorem rim_bound : DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2+DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3+DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4+DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5+DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6+DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7+DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7 ≤ 2 := by
+  have rim := (DiskCovering.N25.Lower.B16.Plane.Faces.row20 P key).1.rim
   simp only [Fin.sum_univ_seven] at rim
-  rw [show Faces.hub20 (finRotate 7 0) = (2 : Fin 10) by decide, show Faces.hub20 (finRotate 7 1) = (3 : Fin 10) by decide, show Faces.hub20 (finRotate 7 2) = (4 : Fin 10) by decide, show Faces.hub20 (finRotate 7 3) = (5 : Fin 10) by decide, show Faces.hub20 (finRotate 7 4) = (6 : Fin 10) by decide, show Faces.hub20 (finRotate 7 5) = (7 : Fin 10) by decide, show Faces.hub20 (finRotate 7 6) = (0 : Fin 10) by decide, show Faces.hub20 0 = (0 : Fin 10) by decide, show Faces.hub20 1 = (2 : Fin 10) by decide, show Faces.hub20 2 = (3 : Fin 10) by decide, show Faces.hub20 3 = (4 : Fin 10) by decide, show Faces.hub20 4 = (5 : Fin 10) by decide, show Faces.hub20 5 = (6 : Fin 10) by decide, show Faces.hub20 6 = (7 : Fin 10) by decide] at rim
-  rw [Faces.angle_swap P 7 0] at rim
+  rw [show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 (finRotate 7 0) = (2 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 (finRotate 7 1) = (3 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 (finRotate 7 2) = (4 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 (finRotate 7 3) = (5 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 (finRotate 7 4) = (6 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 (finRotate 7 5) = (7 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 (finRotate 7 6) = (0 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 0 = (0 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 1 = (2 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 2 = (3 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 3 = (4 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 4 = (5 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 5 = (6 : Fin 10) by decide, show DiskCovering.N25.Lower.B16.Plane.Faces.hub20 6 = (7 : Fin 10) by decide] at rim
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.angle_swap P 7 0] at rim
   linarith only [rim]
 
 include key mark in
@@ -331,708 +331,708 @@ private theorem q315 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + 1*P.X 2 + 1*P.Y 
   linarith only [h]
 
 include key in
-private theorem q395 : ((132629/250000)*Faces.chord P 0 2 + -1*Faces.angle P 0 2) ≤ (64623/500000) := by
+private theorem q395 : ((132629/250000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2) ≤ (64623/500000) := by
   have tr02 := tri_0_2 P key
-  have h := Faces.sine_price P 3 tr02.2
-  change (((132629/250000) : ℚ) : ℝ)*Faces.chord P 0 2-((1 : ℚ) : ℝ)*Faces.angle P 0 2≤(((64623/500000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 3 tr02.2
+  change (((132629/250000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2≤(((64623/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q396 : ((145959/200000)*Faces.chord P 0 2 + -1*Faces.angle P 0 2) ≤ (30039/100000) := by
+private theorem q396 : ((145959/200000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2) ≤ (30039/100000) := by
   have tr02 := tri_0_2 P key
-  have h := Faces.sine_price P 4 tr02.2
-  change (((145959/200000) : ℚ) : ℝ)*Faces.chord P 0 2-((1 : ℚ) : ℝ)*Faces.angle P 0 2≤(((30039/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 4 tr02.2
+  change (((145959/200000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2≤(((30039/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q397 : ((125257/125000)*Faces.chord P 0 2 + -1*Faces.angle P 0 2) ≤ (553271/1000000) := by
+private theorem q397 : ((125257/125000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2) ≤ (553271/1000000) := by
   have tr02 := tri_0_2 P key
-  have h := Faces.sine_price P 5 tr02.2
-  change (((125257/125000) : ℚ) : ℝ)*Faces.chord P 0 2-((1 : ℚ) : ℝ)*Faces.angle P 0 2≤(((553271/1000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 5 tr02.2
+  change (((125257/125000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2≤(((553271/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q398 : ((55393/40000)*Faces.chord P 0 2 + -1*Faces.angle P 0 2) ≤ (7387/8000) := by
+private theorem q398 : ((55393/40000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2) ≤ (7387/8000) := by
   have tr02 := tri_0_2 P key
-  have h := Faces.sine_price P 6 tr02.2
-  change (((55393/40000) : ℚ) : ℝ)*Faces.chord P 0 2-((1 : ℚ) : ℝ)*Faces.angle P 0 2≤(((7387/8000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 6 tr02.2
+  change (((55393/40000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2≤(((7387/8000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q400 : ((5743/15625)*Faces.chord P 0 7 + -1*Faces.angle P 0 7) ≤ (1711/100000) := by
+private theorem q400 : ((5743/15625)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7) ≤ (1711/100000) := by
   have tr07 := tri_0_7 P key
-  have h := Faces.sine_price P 1 tr07.2
-  change (((5743/15625) : ℚ) : ℝ)*Faces.chord P 0 7-((1 : ℚ) : ℝ)*Faces.angle P 0 7≤(((1711/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 1 tr07.2
+  change (((5743/15625) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7≤(((1711/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q401 : ((222861/500000)*Faces.chord P 0 7 + -1*Faces.angle P 0 7) ≤ (6519/100000) := by
+private theorem q401 : ((222861/500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7) ≤ (6519/100000) := by
   have tr07 := tri_0_7 P key
-  have h := Faces.sine_price P 2 tr07.2
-  change (((222861/500000) : ℚ) : ℝ)*Faces.chord P 0 7-((1 : ℚ) : ℝ)*Faces.angle P 0 7≤(((6519/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 2 tr07.2
+  change (((222861/500000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7≤(((6519/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q402 : ((132629/250000)*Faces.chord P 0 7 + -1*Faces.angle P 0 7) ≤ (64623/500000) := by
+private theorem q402 : ((132629/250000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7) ≤ (64623/500000) := by
   have tr07 := tri_0_7 P key
-  have h := Faces.sine_price P 3 tr07.2
-  change (((132629/250000) : ℚ) : ℝ)*Faces.chord P 0 7-((1 : ℚ) : ℝ)*Faces.angle P 0 7≤(((64623/500000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 3 tr07.2
+  change (((132629/250000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7≤(((64623/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q414 : ((5743/15625)*Faces.chord P 2 3 + -1*Faces.angle P 2 3) ≤ (1711/100000) := by
+private theorem q414 : ((5743/15625)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3) ≤ (1711/100000) := by
   have tr23 := tri_2_3 P key
-  have h := Faces.sine_price P 1 tr23.2
-  change (((5743/15625) : ℚ) : ℝ)*Faces.chord P 2 3-((1 : ℚ) : ℝ)*Faces.angle P 2 3≤(((1711/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 1 tr23.2
+  change (((5743/15625) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3≤(((1711/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q415 : ((222861/500000)*Faces.chord P 2 3 + -1*Faces.angle P 2 3) ≤ (6519/100000) := by
+private theorem q415 : ((222861/500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3) ≤ (6519/100000) := by
   have tr23 := tri_2_3 P key
-  have h := Faces.sine_price P 2 tr23.2
-  change (((222861/500000) : ℚ) : ℝ)*Faces.chord P 2 3-((1 : ℚ) : ℝ)*Faces.angle P 2 3≤(((6519/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 2 tr23.2
+  change (((222861/500000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3≤(((6519/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q416 : ((132629/250000)*Faces.chord P 2 3 + -1*Faces.angle P 2 3) ≤ (64623/500000) := by
+private theorem q416 : ((132629/250000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3) ≤ (64623/500000) := by
   have tr23 := tri_2_3 P key
-  have h := Faces.sine_price P 3 tr23.2
-  change (((132629/250000) : ℚ) : ℝ)*Faces.chord P 2 3-((1 : ℚ) : ℝ)*Faces.angle P 2 3≤(((64623/500000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 3 tr23.2
+  change (((132629/250000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3≤(((64623/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q421 : ((5743/15625)*Faces.chord P 3 4 + -1*Faces.angle P 3 4) ≤ (1711/100000) := by
+private theorem q421 : ((5743/15625)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4) ≤ (1711/100000) := by
   have tr34 := tri_3_4 P key
-  have h := Faces.sine_price P 1 tr34.2
-  change (((5743/15625) : ℚ) : ℝ)*Faces.chord P 3 4-((1 : ℚ) : ℝ)*Faces.angle P 3 4≤(((1711/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 1 tr34.2
+  change (((5743/15625) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4≤(((1711/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q422 : ((222861/500000)*Faces.chord P 3 4 + -1*Faces.angle P 3 4) ≤ (6519/100000) := by
+private theorem q422 : ((222861/500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4) ≤ (6519/100000) := by
   have tr34 := tri_3_4 P key
-  have h := Faces.sine_price P 2 tr34.2
-  change (((222861/500000) : ℚ) : ℝ)*Faces.chord P 3 4-((1 : ℚ) : ℝ)*Faces.angle P 3 4≤(((6519/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 2 tr34.2
+  change (((222861/500000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4≤(((6519/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q423 : ((132629/250000)*Faces.chord P 3 4 + -1*Faces.angle P 3 4) ≤ (64623/500000) := by
+private theorem q423 : ((132629/250000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4) ≤ (64623/500000) := by
   have tr34 := tri_3_4 P key
-  have h := Faces.sine_price P 3 tr34.2
-  change (((132629/250000) : ℚ) : ℝ)*Faces.chord P 3 4-((1 : ℚ) : ℝ)*Faces.angle P 3 4≤(((64623/500000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 3 tr34.2
+  change (((132629/250000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4≤(((64623/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q428 : ((5743/15625)*Faces.chord P 4 5 + -1*Faces.angle P 4 5) ≤ (1711/100000) := by
+private theorem q428 : ((5743/15625)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5) ≤ (1711/100000) := by
   have tr45 := tri_4_5 P key
-  have h := Faces.sine_price P 1 tr45.2
-  change (((5743/15625) : ℚ) : ℝ)*Faces.chord P 4 5-((1 : ℚ) : ℝ)*Faces.angle P 4 5≤(((1711/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 1 tr45.2
+  change (((5743/15625) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5≤(((1711/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q429 : ((222861/500000)*Faces.chord P 4 5 + -1*Faces.angle P 4 5) ≤ (6519/100000) := by
+private theorem q429 : ((222861/500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5) ≤ (6519/100000) := by
   have tr45 := tri_4_5 P key
-  have h := Faces.sine_price P 2 tr45.2
-  change (((222861/500000) : ℚ) : ℝ)*Faces.chord P 4 5-((1 : ℚ) : ℝ)*Faces.angle P 4 5≤(((6519/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 2 tr45.2
+  change (((222861/500000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5≤(((6519/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q430 : ((132629/250000)*Faces.chord P 4 5 + -1*Faces.angle P 4 5) ≤ (64623/500000) := by
+private theorem q430 : ((132629/250000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5) ≤ (64623/500000) := by
   have tr45 := tri_4_5 P key
-  have h := Faces.sine_price P 3 tr45.2
-  change (((132629/250000) : ℚ) : ℝ)*Faces.chord P 4 5-((1 : ℚ) : ℝ)*Faces.angle P 4 5≤(((64623/500000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 3 tr45.2
+  change (((132629/250000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5≤(((64623/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q435 : ((5743/15625)*Faces.chord P 5 6 + -1*Faces.angle P 5 6) ≤ (1711/100000) := by
+private theorem q435 : ((5743/15625)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6) ≤ (1711/100000) := by
   have tr56 := tri_5_6 P key
-  have h := Faces.sine_price P 1 tr56.2
-  change (((5743/15625) : ℚ) : ℝ)*Faces.chord P 5 6-((1 : ℚ) : ℝ)*Faces.angle P 5 6≤(((1711/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 1 tr56.2
+  change (((5743/15625) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6≤(((1711/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q436 : ((222861/500000)*Faces.chord P 5 6 + -1*Faces.angle P 5 6) ≤ (6519/100000) := by
+private theorem q436 : ((222861/500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6) ≤ (6519/100000) := by
   have tr56 := tri_5_6 P key
-  have h := Faces.sine_price P 2 tr56.2
-  change (((222861/500000) : ℚ) : ℝ)*Faces.chord P 5 6-((1 : ℚ) : ℝ)*Faces.angle P 5 6≤(((6519/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 2 tr56.2
+  change (((222861/500000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6≤(((6519/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q437 : ((132629/250000)*Faces.chord P 5 6 + -1*Faces.angle P 5 6) ≤ (64623/500000) := by
+private theorem q437 : ((132629/250000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6) ≤ (64623/500000) := by
   have tr56 := tri_5_6 P key
-  have h := Faces.sine_price P 3 tr56.2
-  change (((132629/250000) : ℚ) : ℝ)*Faces.chord P 5 6-((1 : ℚ) : ℝ)*Faces.angle P 5 6≤(((64623/500000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 3 tr56.2
+  change (((132629/250000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6≤(((64623/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q442 : ((5743/15625)*Faces.chord P 6 7 + -1*Faces.angle P 6 7) ≤ (1711/100000) := by
+private theorem q442 : ((5743/15625)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7) ≤ (1711/100000) := by
   have tr67 := tri_6_7 P key
-  have h := Faces.sine_price P 1 tr67.2
-  change (((5743/15625) : ℚ) : ℝ)*Faces.chord P 6 7-((1 : ℚ) : ℝ)*Faces.angle P 6 7≤(((1711/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 1 tr67.2
+  change (((5743/15625) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7≤(((1711/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q443 : ((222861/500000)*Faces.chord P 6 7 + -1*Faces.angle P 6 7) ≤ (6519/100000) := by
+private theorem q443 : ((222861/500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7) ≤ (6519/100000) := by
   have tr67 := tri_6_7 P key
-  have h := Faces.sine_price P 2 tr67.2
-  change (((222861/500000) : ℚ) : ℝ)*Faces.chord P 6 7-((1 : ℚ) : ℝ)*Faces.angle P 6 7≤(((6519/100000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 2 tr67.2
+  change (((222861/500000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7≤(((6519/100000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q444 : ((132629/250000)*Faces.chord P 6 7 + -1*Faces.angle P 6 7) ≤ (64623/500000) := by
+private theorem q444 : ((132629/250000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7 + -1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7) ≤ (64623/500000) := by
   have tr67 := tri_6_7 P key
-  have h := Faces.sine_price P 3 tr67.2
-  change (((132629/250000) : ℚ) : ℝ)*Faces.chord P 6 7-((1 : ℚ) : ℝ)*Faces.angle P 6 7≤(((64623/500000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Faces.sine_price P 3 tr67.2
+  change (((132629/250000) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7-((1 : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7≤(((64623/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key in
-private theorem q449 : (1*Faces.angle P 0 2 + 1*Faces.angle P 0 7 + 1*Faces.angle P 2 3 + 1*Faces.angle P 3 4 + 1*Faces.angle P 4 5 + 1*Faces.angle P 5 6 + 1*Faces.angle P 6 7) ≤ 2 := by
+private theorem q449 : (1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2 + 1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7 + 1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3 + 1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 3 4 + 1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 4 5 + 1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 5 6 + 1*DiskCovering.N25.Lower.B16.Plane.Faces.angle P 6 7) ≤ 2 := by
   have rim := rim_bound P key
   linarith only [rim]
 
-private theorem q572 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-3/100)*Faces.chord P 2 3) ≤ (129893/1000000) := by
-  have h := EdgeEnvelope.price P 3 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((3/100) : ℚ) : ℝ)*Faces.chord P 2 3≤(((129893/1000000) : ℚ) : ℝ) at h
+private theorem q572 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (129893/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 3 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((129893/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q573 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-3/50)*Faces.chord P 2 3) ≤ (105431/1000000) := by
-  have h := EdgeEnvelope.price P 4 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((3/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((105431/1000000) : ℚ) : ℝ) at h
+private theorem q573 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (105431/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 4 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((105431/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q574 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-1/10)*Faces.chord P 2 3) ≤ (38031/500000) := by
-  have h := EdgeEnvelope.price P 5 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*Faces.chord P 2 3≤(((38031/500000) : ℚ) : ℝ) at h
+private theorem q574 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (38031/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 5 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((38031/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q575 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-7/50)*Faces.chord P 2 3) ≤ (25531/500000) := by
-  have h := EdgeEnvelope.price P 6 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((25531/500000) : ℚ) : ℝ) at h
+private theorem q575 : (1*P.X 2 + 1*P.Y 2 + (1/4)*P.arc 2 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (25531/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 6 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/4) : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((25531/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q581 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-3/50)*Faces.chord P 2 3) ≤ (56863/500000) := by
-  have h := EdgeEnvelope.price P 9 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((3/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((56863/500000) : ℚ) : ℝ) at h
+private theorem q581 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (56863/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 9 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((56863/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q582 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-1/10)*Faces.chord P 2 3) ≤ (84169/1000000) := by
-  have h := EdgeEnvelope.price P 10 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*Faces.chord P 2 3≤(((84169/1000000) : ℚ) : ℝ) at h
+private theorem q582 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (84169/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 10 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((84169/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q583 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-7/50)*Faces.chord P 2 3) ≤ (1483/25000) := by
-  have h := EdgeEnvelope.price P 11 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((1483/25000) : ℚ) : ℝ) at h
+private theorem q583 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (1483/25000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 11 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((1483/25000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q584 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-9/50)*Faces.chord P 2 3) ≤ (10029/250000) := by
-  have h := EdgeEnvelope.price P 12 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((9/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((10029/250000) : ℚ) : ℝ) at h
+private theorem q584 : (1*P.X 2 + 1*P.Y 2 + (1/2)*P.arc 2 + (-9/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (10029/250000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 12 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((1/2) : ℚ) : ℝ)*P.arc 2-(((9/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((10029/250000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q589 : (1*P.X 2 + 1*P.Y 2 + (3/4)*P.arc 2 + (-3/50)*Faces.chord P 2 3) ≤ (63141/500000) := by
-  have h := EdgeEnvelope.price P 14 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((3/4) : ℚ) : ℝ)*P.arc 2-(((3/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((63141/500000) : ℚ) : ℝ) at h
+private theorem q589 : (1*P.X 2 + 1*P.Y 2 + (3/4)*P.arc 2 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (63141/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 14 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((3/4) : ℚ) : ℝ)*P.arc 2-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((63141/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q590 : (1*P.X 2 + 1*P.Y 2 + (3/4)*P.arc 2 + (-1/10)*Faces.chord P 2 3) ≤ (3017/31250) := by
-  have h := EdgeEnvelope.price P 15 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((3/4) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*Faces.chord P 2 3≤(((3017/31250) : ℚ) : ℝ) at h
+private theorem q590 : (1*P.X 2 + 1*P.Y 2 + (3/4)*P.arc 2 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (3017/31250) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 15 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((3/4) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((3017/31250) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q591 : (1*P.X 2 + 1*P.Y 2 + (3/4)*P.arc 2 + (-7/50)*Faces.chord P 2 3) ≤ (72139/1000000) := by
-  have h := EdgeEnvelope.price P 16 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((3/4) : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((72139/1000000) : ℚ) : ℝ) at h
+private theorem q591 : (1*P.X 2 + 1*P.Y 2 + (3/4)*P.arc 2 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (72139/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 16 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((3/4) : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((72139/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q598 : (1*P.X 2 + 1*P.Y 2 + 1*P.arc 2 + (-1/10)*Faces.chord P 2 3) ≤ (111709/1000000) := by
-  have h := EdgeEnvelope.price P 19 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+((1 : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*Faces.chord P 2 3≤(((111709/1000000) : ℚ) : ℝ) at h
+private theorem q598 : (1*P.X 2 + 1*P.Y 2 + 1*P.arc 2 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (111709/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 19 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+((1 : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((111709/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q599 : (1*P.X 2 + 1*P.Y 2 + 1*P.arc 2 + (-7/50)*Faces.chord P 2 3) ≤ (87879/1000000) := by
-  have h := EdgeEnvelope.price P 20 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+((1 : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*Faces.chord P 2 3≤(((87879/1000000) : ℚ) : ℝ) at h
+private theorem q599 : (1*P.X 2 + 1*P.Y 2 + 1*P.arc 2 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (87879/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 20 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+((1 : ℚ) : ℝ)*P.arc 2-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((87879/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q606 : (1*P.X 2 + 1*P.Y 2 + (3/2)*P.arc 2 + (-1/10)*Faces.chord P 2 3) ≤ (73129/500000) := by
-  have h := EdgeEnvelope.price P 23 2
-  rw [Faces.rim_eq] at h
-  change P.X 2+P.Y 2+(((3/2) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*Faces.chord P 2 3≤(((73129/500000) : ℚ) : ℝ) at h
+private theorem q606 : (1*P.X 2 + 1*P.Y 2 + (3/2)*P.arc 2 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3) ≤ (73129/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 23 2
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 2+P.Y 2+(((3/2) : ℚ) : ℝ)*P.arc 2-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤(((73129/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q628 : (1*P.X 3 + 1*P.Y 3 + (1/4)*P.arc 3 + (-3/100)*Faces.chord P 3 4) ≤ (129893/1000000) := by
-  have h := EdgeEnvelope.price P 3 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((1/4) : ℚ) : ℝ)*P.arc 3-(((3/100) : ℚ) : ℝ)*Faces.chord P 3 4≤(((129893/1000000) : ℚ) : ℝ) at h
+private theorem q628 : (1*P.X 3 + 1*P.Y 3 + (1/4)*P.arc 3 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (129893/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 3 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((1/4) : ℚ) : ℝ)*P.arc 3-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((129893/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q636 : (1*P.X 3 + 1*P.Y 3 + (1/2)*P.arc 3 + (-3/100)*Faces.chord P 3 4) ≤ (138473/1000000) := by
-  have h := EdgeEnvelope.price P 8 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((1/2) : ℚ) : ℝ)*P.arc 3-(((3/100) : ℚ) : ℝ)*Faces.chord P 3 4≤(((138473/1000000) : ℚ) : ℝ) at h
+private theorem q636 : (1*P.X 3 + 1*P.Y 3 + (1/2)*P.arc 3 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (138473/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 8 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((1/2) : ℚ) : ℝ)*P.arc 3-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((138473/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q637 : (1*P.X 3 + 1*P.Y 3 + (1/2)*P.arc 3 + (-3/50)*Faces.chord P 3 4) ≤ (56863/500000) := by
-  have h := EdgeEnvelope.price P 9 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((1/2) : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*Faces.chord P 3 4≤(((56863/500000) : ℚ) : ℝ) at h
+private theorem q637 : (1*P.X 3 + 1*P.Y 3 + (1/2)*P.arc 3 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (56863/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 9 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((1/2) : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((56863/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q639 : (1*P.X 3 + 1*P.Y 3 + (1/2)*P.arc 3 + (-7/50)*Faces.chord P 3 4) ≤ (1483/25000) := by
-  have h := EdgeEnvelope.price P 11 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((1/2) : ℚ) : ℝ)*P.arc 3-(((7/50) : ℚ) : ℝ)*Faces.chord P 3 4≤(((1483/25000) : ℚ) : ℝ) at h
+private theorem q639 : (1*P.X 3 + 1*P.Y 3 + (1/2)*P.arc 3 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (1483/25000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 11 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((1/2) : ℚ) : ℝ)*P.arc 3-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((1483/25000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q645 : (1*P.X 3 + 1*P.Y 3 + (3/4)*P.arc 3 + (-3/50)*Faces.chord P 3 4) ≤ (63141/500000) := by
-  have h := EdgeEnvelope.price P 14 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((3/4) : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*Faces.chord P 3 4≤(((63141/500000) : ℚ) : ℝ) at h
+private theorem q645 : (1*P.X 3 + 1*P.Y 3 + (3/4)*P.arc 3 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (63141/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 14 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((3/4) : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((63141/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q646 : (1*P.X 3 + 1*P.Y 3 + (3/4)*P.arc 3 + (-1/10)*Faces.chord P 3 4) ≤ (3017/31250) := by
-  have h := EdgeEnvelope.price P 15 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((3/4) : ℚ) : ℝ)*P.arc 3-(((1/10) : ℚ) : ℝ)*Faces.chord P 3 4≤(((3017/31250) : ℚ) : ℝ) at h
+private theorem q646 : (1*P.X 3 + 1*P.Y 3 + (3/4)*P.arc 3 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (3017/31250) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 15 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((3/4) : ℚ) : ℝ)*P.arc 3-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((3017/31250) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q653 : (1*P.X 3 + 1*P.Y 3 + 1*P.arc 3 + (-3/50)*Faces.chord P 3 4) ≤ (141577/1000000) := by
-  have h := EdgeEnvelope.price P 18 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+((1 : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*Faces.chord P 3 4≤(((141577/1000000) : ℚ) : ℝ) at h
+private theorem q653 : (1*P.X 3 + 1*P.Y 3 + 1*P.arc 3 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (141577/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 18 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+((1 : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((141577/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q654 : (1*P.X 3 + 1*P.Y 3 + 1*P.arc 3 + (-1/10)*Faces.chord P 3 4) ≤ (111709/1000000) := by
-  have h := EdgeEnvelope.price P 19 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+((1 : ℚ) : ℝ)*P.arc 3-(((1/10) : ℚ) : ℝ)*Faces.chord P 3 4≤(((111709/1000000) : ℚ) : ℝ) at h
+private theorem q654 : (1*P.X 3 + 1*P.Y 3 + 1*P.arc 3 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (111709/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 19 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+((1 : ℚ) : ℝ)*P.arc 3-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((111709/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q655 : (1*P.X 3 + 1*P.Y 3 + 1*P.arc 3 + (-7/50)*Faces.chord P 3 4) ≤ (87879/1000000) := by
-  have h := EdgeEnvelope.price P 20 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+((1 : ℚ) : ℝ)*P.arc 3-(((7/50) : ℚ) : ℝ)*Faces.chord P 3 4≤(((87879/1000000) : ℚ) : ℝ) at h
+private theorem q655 : (1*P.X 3 + 1*P.Y 3 + 1*P.arc 3 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (87879/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 20 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+((1 : ℚ) : ℝ)*P.arc 3-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((87879/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q661 : (1*P.X 3 + 1*P.Y 3 + (3/2)*P.arc 3 + (-3/50)*Faces.chord P 3 4) ≤ (176077/1000000) := by
-  have h := EdgeEnvelope.price P 22 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((3/2) : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*Faces.chord P 3 4≤(((176077/1000000) : ℚ) : ℝ) at h
+private theorem q661 : (1*P.X 3 + 1*P.Y 3 + (3/2)*P.arc 3 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (176077/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 22 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((3/2) : ℚ) : ℝ)*P.arc 3-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((176077/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q662 : (1*P.X 3 + 1*P.Y 3 + (3/2)*P.arc 3 + (-1/10)*Faces.chord P 3 4) ≤ (73129/500000) := by
-  have h := EdgeEnvelope.price P 23 3
-  rw [Faces.rim_eq] at h
-  change P.X 3+P.Y 3+(((3/2) : ℚ) : ℝ)*P.arc 3-(((1/10) : ℚ) : ℝ)*Faces.chord P 3 4≤(((73129/500000) : ℚ) : ℝ) at h
+private theorem q662 : (1*P.X 3 + 1*P.Y 3 + (3/2)*P.arc 3 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4) ≤ (73129/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 23 3
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 3+P.Y 3+(((3/2) : ℚ) : ℝ)*P.arc 3-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤(((73129/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q684 : (1*P.X 4 + 1*P.Y 4 + (1/4)*P.arc 4 + (-3/100)*Faces.chord P 4 5) ≤ (129893/1000000) := by
-  have h := EdgeEnvelope.price P 3 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((1/4) : ℚ) : ℝ)*P.arc 4-(((3/100) : ℚ) : ℝ)*Faces.chord P 4 5≤(((129893/1000000) : ℚ) : ℝ) at h
+private theorem q684 : (1*P.X 4 + 1*P.Y 4 + (1/4)*P.arc 4 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (129893/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 3 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((1/4) : ℚ) : ℝ)*P.arc 4-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((129893/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q692 : (1*P.X 4 + 1*P.Y 4 + (1/2)*P.arc 4 + (-3/100)*Faces.chord P 4 5) ≤ (138473/1000000) := by
-  have h := EdgeEnvelope.price P 8 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((1/2) : ℚ) : ℝ)*P.arc 4-(((3/100) : ℚ) : ℝ)*Faces.chord P 4 5≤(((138473/1000000) : ℚ) : ℝ) at h
+private theorem q692 : (1*P.X 4 + 1*P.Y 4 + (1/2)*P.arc 4 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (138473/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 8 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((1/2) : ℚ) : ℝ)*P.arc 4-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((138473/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q693 : (1*P.X 4 + 1*P.Y 4 + (1/2)*P.arc 4 + (-3/50)*Faces.chord P 4 5) ≤ (56863/500000) := by
-  have h := EdgeEnvelope.price P 9 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((1/2) : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*Faces.chord P 4 5≤(((56863/500000) : ℚ) : ℝ) at h
+private theorem q693 : (1*P.X 4 + 1*P.Y 4 + (1/2)*P.arc 4 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (56863/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 9 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((1/2) : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((56863/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q695 : (1*P.X 4 + 1*P.Y 4 + (1/2)*P.arc 4 + (-7/50)*Faces.chord P 4 5) ≤ (1483/25000) := by
-  have h := EdgeEnvelope.price P 11 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((1/2) : ℚ) : ℝ)*P.arc 4-(((7/50) : ℚ) : ℝ)*Faces.chord P 4 5≤(((1483/25000) : ℚ) : ℝ) at h
+private theorem q695 : (1*P.X 4 + 1*P.Y 4 + (1/2)*P.arc 4 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (1483/25000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 11 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((1/2) : ℚ) : ℝ)*P.arc 4-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((1483/25000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q701 : (1*P.X 4 + 1*P.Y 4 + (3/4)*P.arc 4 + (-3/50)*Faces.chord P 4 5) ≤ (63141/500000) := by
-  have h := EdgeEnvelope.price P 14 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((3/4) : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*Faces.chord P 4 5≤(((63141/500000) : ℚ) : ℝ) at h
+private theorem q701 : (1*P.X 4 + 1*P.Y 4 + (3/4)*P.arc 4 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (63141/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 14 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((3/4) : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((63141/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q702 : (1*P.X 4 + 1*P.Y 4 + (3/4)*P.arc 4 + (-1/10)*Faces.chord P 4 5) ≤ (3017/31250) := by
-  have h := EdgeEnvelope.price P 15 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((3/4) : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*Faces.chord P 4 5≤(((3017/31250) : ℚ) : ℝ) at h
+private theorem q702 : (1*P.X 4 + 1*P.Y 4 + (3/4)*P.arc 4 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (3017/31250) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 15 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((3/4) : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((3017/31250) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q709 : (1*P.X 4 + 1*P.Y 4 + 1*P.arc 4 + (-3/50)*Faces.chord P 4 5) ≤ (141577/1000000) := by
-  have h := EdgeEnvelope.price P 18 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+((1 : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*Faces.chord P 4 5≤(((141577/1000000) : ℚ) : ℝ) at h
+private theorem q709 : (1*P.X 4 + 1*P.Y 4 + 1*P.arc 4 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (141577/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 18 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+((1 : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((141577/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q710 : (1*P.X 4 + 1*P.Y 4 + 1*P.arc 4 + (-1/10)*Faces.chord P 4 5) ≤ (111709/1000000) := by
-  have h := EdgeEnvelope.price P 19 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+((1 : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*Faces.chord P 4 5≤(((111709/1000000) : ℚ) : ℝ) at h
+private theorem q710 : (1*P.X 4 + 1*P.Y 4 + 1*P.arc 4 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (111709/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 19 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+((1 : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((111709/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q717 : (1*P.X 4 + 1*P.Y 4 + (3/2)*P.arc 4 + (-3/50)*Faces.chord P 4 5) ≤ (176077/1000000) := by
-  have h := EdgeEnvelope.price P 22 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((3/2) : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*Faces.chord P 4 5≤(((176077/1000000) : ℚ) : ℝ) at h
+private theorem q717 : (1*P.X 4 + 1*P.Y 4 + (3/2)*P.arc 4 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (176077/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 22 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((3/2) : ℚ) : ℝ)*P.arc 4-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((176077/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q718 : (1*P.X 4 + 1*P.Y 4 + (3/2)*P.arc 4 + (-1/10)*Faces.chord P 4 5) ≤ (73129/500000) := by
-  have h := EdgeEnvelope.price P 23 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((3/2) : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*Faces.chord P 4 5≤(((73129/500000) : ℚ) : ℝ) at h
+private theorem q718 : (1*P.X 4 + 1*P.Y 4 + (3/2)*P.arc 4 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (73129/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 23 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((3/2) : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((73129/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q726 : (1*P.X 4 + 1*P.Y 4 + (11/5)*P.arc 4 + (-1/10)*Faces.chord P 4 5) ≤ (197879/1000000) := by
-  have h := EdgeEnvelope.price P 25 4
-  rw [Faces.rim_eq] at h
-  change P.X 4+P.Y 4+(((11/5) : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*Faces.chord P 4 5≤(((197879/1000000) : ℚ) : ℝ) at h
+private theorem q726 : (1*P.X 4 + 1*P.Y 4 + (11/5)*P.arc 4 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5) ≤ (197879/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 25 4
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 4+P.Y 4+(((11/5) : ℚ) : ℝ)*P.arc 4-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤(((197879/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q740 : (1*P.X 5 + 1*P.Y 5 + (1/4)*P.arc 5 + (-3/100)*Faces.chord P 5 6) ≤ (129893/1000000) := by
-  have h := EdgeEnvelope.price P 3 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((1/4) : ℚ) : ℝ)*P.arc 5-(((3/100) : ℚ) : ℝ)*Faces.chord P 5 6≤(((129893/1000000) : ℚ) : ℝ) at h
+private theorem q740 : (1*P.X 5 + 1*P.Y 5 + (1/4)*P.arc 5 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (129893/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 3 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((1/4) : ℚ) : ℝ)*P.arc 5-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((129893/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q748 : (1*P.X 5 + 1*P.Y 5 + (1/2)*P.arc 5 + (-3/100)*Faces.chord P 5 6) ≤ (138473/1000000) := by
-  have h := EdgeEnvelope.price P 8 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((1/2) : ℚ) : ℝ)*P.arc 5-(((3/100) : ℚ) : ℝ)*Faces.chord P 5 6≤(((138473/1000000) : ℚ) : ℝ) at h
+private theorem q748 : (1*P.X 5 + 1*P.Y 5 + (1/2)*P.arc 5 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (138473/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 8 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((1/2) : ℚ) : ℝ)*P.arc 5-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((138473/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q749 : (1*P.X 5 + 1*P.Y 5 + (1/2)*P.arc 5 + (-3/50)*Faces.chord P 5 6) ≤ (56863/500000) := by
-  have h := EdgeEnvelope.price P 9 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((1/2) : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*Faces.chord P 5 6≤(((56863/500000) : ℚ) : ℝ) at h
+private theorem q749 : (1*P.X 5 + 1*P.Y 5 + (1/2)*P.arc 5 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (56863/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 9 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((1/2) : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((56863/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q751 : (1*P.X 5 + 1*P.Y 5 + (1/2)*P.arc 5 + (-7/50)*Faces.chord P 5 6) ≤ (1483/25000) := by
-  have h := EdgeEnvelope.price P 11 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((1/2) : ℚ) : ℝ)*P.arc 5-(((7/50) : ℚ) : ℝ)*Faces.chord P 5 6≤(((1483/25000) : ℚ) : ℝ) at h
+private theorem q751 : (1*P.X 5 + 1*P.Y 5 + (1/2)*P.arc 5 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (1483/25000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 11 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((1/2) : ℚ) : ℝ)*P.arc 5-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((1483/25000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q757 : (1*P.X 5 + 1*P.Y 5 + (3/4)*P.arc 5 + (-3/50)*Faces.chord P 5 6) ≤ (63141/500000) := by
-  have h := EdgeEnvelope.price P 14 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((3/4) : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*Faces.chord P 5 6≤(((63141/500000) : ℚ) : ℝ) at h
+private theorem q757 : (1*P.X 5 + 1*P.Y 5 + (3/4)*P.arc 5 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (63141/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 14 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((3/4) : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((63141/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q758 : (1*P.X 5 + 1*P.Y 5 + (3/4)*P.arc 5 + (-1/10)*Faces.chord P 5 6) ≤ (3017/31250) := by
-  have h := EdgeEnvelope.price P 15 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((3/4) : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*Faces.chord P 5 6≤(((3017/31250) : ℚ) : ℝ) at h
+private theorem q758 : (1*P.X 5 + 1*P.Y 5 + (3/4)*P.arc 5 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (3017/31250) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 15 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((3/4) : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((3017/31250) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q765 : (1*P.X 5 + 1*P.Y 5 + 1*P.arc 5 + (-3/50)*Faces.chord P 5 6) ≤ (141577/1000000) := by
-  have h := EdgeEnvelope.price P 18 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+((1 : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*Faces.chord P 5 6≤(((141577/1000000) : ℚ) : ℝ) at h
+private theorem q765 : (1*P.X 5 + 1*P.Y 5 + 1*P.arc 5 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (141577/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 18 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+((1 : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((141577/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q766 : (1*P.X 5 + 1*P.Y 5 + 1*P.arc 5 + (-1/10)*Faces.chord P 5 6) ≤ (111709/1000000) := by
-  have h := EdgeEnvelope.price P 19 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+((1 : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*Faces.chord P 5 6≤(((111709/1000000) : ℚ) : ℝ) at h
+private theorem q766 : (1*P.X 5 + 1*P.Y 5 + 1*P.arc 5 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (111709/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 19 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+((1 : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((111709/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q773 : (1*P.X 5 + 1*P.Y 5 + (3/2)*P.arc 5 + (-3/50)*Faces.chord P 5 6) ≤ (176077/1000000) := by
-  have h := EdgeEnvelope.price P 22 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((3/2) : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*Faces.chord P 5 6≤(((176077/1000000) : ℚ) : ℝ) at h
+private theorem q773 : (1*P.X 5 + 1*P.Y 5 + (3/2)*P.arc 5 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (176077/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 22 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((3/2) : ℚ) : ℝ)*P.arc 5-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((176077/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q774 : (1*P.X 5 + 1*P.Y 5 + (3/2)*P.arc 5 + (-1/10)*Faces.chord P 5 6) ≤ (73129/500000) := by
-  have h := EdgeEnvelope.price P 23 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((3/2) : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*Faces.chord P 5 6≤(((73129/500000) : ℚ) : ℝ) at h
+private theorem q774 : (1*P.X 5 + 1*P.Y 5 + (3/2)*P.arc 5 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (73129/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 23 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((3/2) : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((73129/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q782 : (1*P.X 5 + 1*P.Y 5 + (11/5)*P.arc 5 + (-1/10)*Faces.chord P 5 6) ≤ (197879/1000000) := by
-  have h := EdgeEnvelope.price P 25 5
-  rw [Faces.rim_eq] at h
-  change P.X 5+P.Y 5+(((11/5) : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*Faces.chord P 5 6≤(((197879/1000000) : ℚ) : ℝ) at h
+private theorem q782 : (1*P.X 5 + 1*P.Y 5 + (11/5)*P.arc 5 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6) ≤ (197879/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 25 5
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 5+P.Y 5+(((11/5) : ℚ) : ℝ)*P.arc 5-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤(((197879/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q796 : (1*P.X 6 + 1*P.Y 6 + (1/4)*P.arc 6 + (-3/100)*Faces.chord P 6 7) ≤ (129893/1000000) := by
-  have h := EdgeEnvelope.price P 3 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((1/4) : ℚ) : ℝ)*P.arc 6-(((3/100) : ℚ) : ℝ)*Faces.chord P 6 7≤(((129893/1000000) : ℚ) : ℝ) at h
+private theorem q796 : (1*P.X 6 + 1*P.Y 6 + (1/4)*P.arc 6 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (129893/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 3 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((1/4) : ℚ) : ℝ)*P.arc 6-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((129893/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q804 : (1*P.X 6 + 1*P.Y 6 + (1/2)*P.arc 6 + (-3/100)*Faces.chord P 6 7) ≤ (138473/1000000) := by
-  have h := EdgeEnvelope.price P 8 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((1/2) : ℚ) : ℝ)*P.arc 6-(((3/100) : ℚ) : ℝ)*Faces.chord P 6 7≤(((138473/1000000) : ℚ) : ℝ) at h
+private theorem q804 : (1*P.X 6 + 1*P.Y 6 + (1/2)*P.arc 6 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (138473/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 8 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((1/2) : ℚ) : ℝ)*P.arc 6-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((138473/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q805 : (1*P.X 6 + 1*P.Y 6 + (1/2)*P.arc 6 + (-3/50)*Faces.chord P 6 7) ≤ (56863/500000) := by
-  have h := EdgeEnvelope.price P 9 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((1/2) : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*Faces.chord P 6 7≤(((56863/500000) : ℚ) : ℝ) at h
+private theorem q805 : (1*P.X 6 + 1*P.Y 6 + (1/2)*P.arc 6 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (56863/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 9 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((1/2) : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((56863/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q807 : (1*P.X 6 + 1*P.Y 6 + (1/2)*P.arc 6 + (-7/50)*Faces.chord P 6 7) ≤ (1483/25000) := by
-  have h := EdgeEnvelope.price P 11 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((1/2) : ℚ) : ℝ)*P.arc 6-(((7/50) : ℚ) : ℝ)*Faces.chord P 6 7≤(((1483/25000) : ℚ) : ℝ) at h
+private theorem q807 : (1*P.X 6 + 1*P.Y 6 + (1/2)*P.arc 6 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (1483/25000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 11 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((1/2) : ℚ) : ℝ)*P.arc 6-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((1483/25000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q813 : (1*P.X 6 + 1*P.Y 6 + (3/4)*P.arc 6 + (-3/50)*Faces.chord P 6 7) ≤ (63141/500000) := by
-  have h := EdgeEnvelope.price P 14 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((3/4) : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*Faces.chord P 6 7≤(((63141/500000) : ℚ) : ℝ) at h
+private theorem q813 : (1*P.X 6 + 1*P.Y 6 + (3/4)*P.arc 6 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (63141/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 14 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((3/4) : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((63141/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q814 : (1*P.X 6 + 1*P.Y 6 + (3/4)*P.arc 6 + (-1/10)*Faces.chord P 6 7) ≤ (3017/31250) := by
-  have h := EdgeEnvelope.price P 15 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((3/4) : ℚ) : ℝ)*P.arc 6-(((1/10) : ℚ) : ℝ)*Faces.chord P 6 7≤(((3017/31250) : ℚ) : ℝ) at h
+private theorem q814 : (1*P.X 6 + 1*P.Y 6 + (3/4)*P.arc 6 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (3017/31250) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 15 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((3/4) : ℚ) : ℝ)*P.arc 6-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((3017/31250) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q821 : (1*P.X 6 + 1*P.Y 6 + 1*P.arc 6 + (-3/50)*Faces.chord P 6 7) ≤ (141577/1000000) := by
-  have h := EdgeEnvelope.price P 18 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+((1 : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*Faces.chord P 6 7≤(((141577/1000000) : ℚ) : ℝ) at h
+private theorem q821 : (1*P.X 6 + 1*P.Y 6 + 1*P.arc 6 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (141577/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 18 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+((1 : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((141577/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q822 : (1*P.X 6 + 1*P.Y 6 + 1*P.arc 6 + (-1/10)*Faces.chord P 6 7) ≤ (111709/1000000) := by
-  have h := EdgeEnvelope.price P 19 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+((1 : ℚ) : ℝ)*P.arc 6-(((1/10) : ℚ) : ℝ)*Faces.chord P 6 7≤(((111709/1000000) : ℚ) : ℝ) at h
+private theorem q822 : (1*P.X 6 + 1*P.Y 6 + 1*P.arc 6 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (111709/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 19 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+((1 : ℚ) : ℝ)*P.arc 6-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((111709/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q823 : (1*P.X 6 + 1*P.Y 6 + 1*P.arc 6 + (-7/50)*Faces.chord P 6 7) ≤ (87879/1000000) := by
-  have h := EdgeEnvelope.price P 20 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+((1 : ℚ) : ℝ)*P.arc 6-(((7/50) : ℚ) : ℝ)*Faces.chord P 6 7≤(((87879/1000000) : ℚ) : ℝ) at h
+private theorem q823 : (1*P.X 6 + 1*P.Y 6 + 1*P.arc 6 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (87879/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 20 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+((1 : ℚ) : ℝ)*P.arc 6-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((87879/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q829 : (1*P.X 6 + 1*P.Y 6 + (3/2)*P.arc 6 + (-3/50)*Faces.chord P 6 7) ≤ (176077/1000000) := by
-  have h := EdgeEnvelope.price P 22 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((3/2) : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*Faces.chord P 6 7≤(((176077/1000000) : ℚ) : ℝ) at h
+private theorem q829 : (1*P.X 6 + 1*P.Y 6 + (3/2)*P.arc 6 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (176077/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 22 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((3/2) : ℚ) : ℝ)*P.arc 6-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((176077/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q830 : (1*P.X 6 + 1*P.Y 6 + (3/2)*P.arc 6 + (-1/10)*Faces.chord P 6 7) ≤ (73129/500000) := by
-  have h := EdgeEnvelope.price P 23 6
-  rw [Faces.rim_eq] at h
-  change P.X 6+P.Y 6+(((3/2) : ℚ) : ℝ)*P.arc 6-(((1/10) : ℚ) : ℝ)*Faces.chord P 6 7≤(((73129/500000) : ℚ) : ℝ) at h
+private theorem q830 : (1*P.X 6 + 1*P.Y 6 + (3/2)*P.arc 6 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7) ≤ (73129/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 23 6
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 6+P.Y 6+(((3/2) : ℚ) : ℝ)*P.arc 6-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤(((73129/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
-private theorem q852 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-3/100)*Faces.chord P 0 7) ≤ (129893/1000000) := by
-  have h := EdgeEnvelope.price P 3 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((3/100) : ℚ) : ℝ)*Faces.chord P 7 0≤(((129893/1000000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q852 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-3/100)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (129893/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 3 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((3/100) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((129893/1000000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q853 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-3/50)*Faces.chord P 0 7) ≤ (105431/1000000) := by
-  have h := EdgeEnvelope.price P 4 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((3/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((105431/1000000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q853 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (105431/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 4 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((105431/1000000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q854 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-1/10)*Faces.chord P 0 7) ≤ (38031/500000) := by
-  have h := EdgeEnvelope.price P 5 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*Faces.chord P 7 0≤(((38031/500000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q854 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (38031/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 5 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((38031/500000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q855 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-7/50)*Faces.chord P 0 7) ≤ (25531/500000) := by
-  have h := EdgeEnvelope.price P 6 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((25531/500000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q855 : (1*P.X 7 + 1*P.Y 7 + (1/4)*P.arc 7 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (25531/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 6 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/4) : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((25531/500000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q861 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-3/50)*Faces.chord P 0 7) ≤ (56863/500000) := by
-  have h := EdgeEnvelope.price P 9 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((3/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((56863/500000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q861 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (56863/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 9 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((56863/500000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q862 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-1/10)*Faces.chord P 0 7) ≤ (84169/1000000) := by
-  have h := EdgeEnvelope.price P 10 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*Faces.chord P 7 0≤(((84169/1000000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q862 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (84169/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 10 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((84169/1000000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q863 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-7/50)*Faces.chord P 0 7) ≤ (1483/25000) := by
-  have h := EdgeEnvelope.price P 11 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((1483/25000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q863 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (1483/25000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 11 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((1483/25000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q864 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-9/50)*Faces.chord P 0 7) ≤ (10029/250000) := by
-  have h := EdgeEnvelope.price P 12 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((9/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((10029/250000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q864 : (1*P.X 7 + 1*P.Y 7 + (1/2)*P.arc 7 + (-9/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (10029/250000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 12 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((1/2) : ℚ) : ℝ)*P.arc 7-(((9/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((10029/250000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q869 : (1*P.X 7 + 1*P.Y 7 + (3/4)*P.arc 7 + (-3/50)*Faces.chord P 0 7) ≤ (63141/500000) := by
-  have h := EdgeEnvelope.price P 14 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((3/4) : ℚ) : ℝ)*P.arc 7-(((3/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((63141/500000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q869 : (1*P.X 7 + 1*P.Y 7 + (3/4)*P.arc 7 + (-3/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (63141/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 14 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((3/4) : ℚ) : ℝ)*P.arc 7-(((3/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((63141/500000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q870 : (1*P.X 7 + 1*P.Y 7 + (3/4)*P.arc 7 + (-1/10)*Faces.chord P 0 7) ≤ (3017/31250) := by
-  have h := EdgeEnvelope.price P 15 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((3/4) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*Faces.chord P 7 0≤(((3017/31250) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q870 : (1*P.X 7 + 1*P.Y 7 + (3/4)*P.arc 7 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (3017/31250) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 15 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((3/4) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((3017/31250) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q871 : (1*P.X 7 + 1*P.Y 7 + (3/4)*P.arc 7 + (-7/50)*Faces.chord P 0 7) ≤ (72139/1000000) := by
-  have h := EdgeEnvelope.price P 16 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((3/4) : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((72139/1000000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q871 : (1*P.X 7 + 1*P.Y 7 + (3/4)*P.arc 7 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (72139/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 16 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((3/4) : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((72139/1000000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q878 : (1*P.X 7 + 1*P.Y 7 + 1*P.arc 7 + (-1/10)*Faces.chord P 0 7) ≤ (111709/1000000) := by
-  have h := EdgeEnvelope.price P 19 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+((1 : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*Faces.chord P 7 0≤(((111709/1000000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q878 : (1*P.X 7 + 1*P.Y 7 + 1*P.arc 7 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (111709/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 19 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+((1 : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((111709/1000000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q879 : (1*P.X 7 + 1*P.Y 7 + 1*P.arc 7 + (-7/50)*Faces.chord P 0 7) ≤ (87879/1000000) := by
-  have h := EdgeEnvelope.price P 20 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+((1 : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*Faces.chord P 7 0≤(((87879/1000000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q879 : (1*P.X 7 + 1*P.Y 7 + 1*P.arc 7 + (-7/50)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (87879/1000000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 20 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+((1 : ℚ) : ℝ)*P.arc 7-(((7/50) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((87879/1000000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
-private theorem q886 : (1*P.X 7 + 1*P.Y 7 + (3/2)*P.arc 7 + (-1/10)*Faces.chord P 0 7) ≤ (73129/500000) := by
-  have h := EdgeEnvelope.price P 23 7
-  rw [Faces.rim_eq] at h
-  change P.X 7+P.Y 7+(((3/2) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*Faces.chord P 7 0≤(((73129/500000) : ℚ) : ℝ) at h
-  rw [Faces.chord_swap P 7 0] at h
+private theorem q886 : (1*P.X 7 + 1*P.Y 7 + (3/2)*P.arc 7 + (-1/10)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7) ≤ (73129/500000) := by
+  have h := DiskCovering.N25.Lower.B16.EdgeEnvelope.price P 23 7
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.rim_eq] at h
+  change P.X 7+P.Y 7+(((3/2) : ℚ) : ℝ)*P.arc 7-(((1/10) : ℚ) : ℝ)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 7 0≤(((73129/500000) : ℚ) : ℝ) at h
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.chord_swap P 7 0] at h
   push_cast at h
   linarith only [h]
 
 include key mark in
 private theorem q1035 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (17/20)*P.arc 0 + (17/20)*P.arc 1) ≤ (193643/500000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.joint P (Endpoint.Selector.original 3) 0 ear0 false true
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.joint P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 3) 0 ear0 false true
   change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((17/10) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2≤(((193643/500000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
@@ -1040,170 +1040,170 @@ private theorem q1035 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (17/20)
 include key mark in
 private theorem q1041 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (5/4)*P.arc 0 + (5/4)*P.arc 1) ≤ (429767/1000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.joint P (Endpoint.Selector.original 6) 0 ear0 false true
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.joint P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 6) 0 ear0 false true
   change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2≤(((429767/1000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1119 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (4/5)*P.Y 7 + (17/20)*P.arc 1 + (17/20)*P.arc 7 + (-832517/5000000)*Faces.chord P 0 2) ≤ (1103913/5000000) := by
+private theorem q1119 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (4/5)*P.Y 7 + (17/20)*P.arc 1 + (17/20)*P.arc 7 + (-832517/5000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (1103913/5000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1120 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (21/10)*P.Y 1 + (11/10)*P.Y 7 + (17/20)*P.arc 1 + (17/20)*P.arc 7 + (-8207651/50000000)*Faces.chord P 0 2) ≤ (12728649/50000000) := by
+private theorem q1120 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (21/10)*P.Y 1 + (11/10)*P.Y 7 + (17/20)*P.arc 1 + (17/20)*P.arc 7 + (-8207651/50000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (12728649/50000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 4) 5 (12728649/50000000) (209363/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((11/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 1+(((11/5) : ℚ) : ℝ)*P.Y 1))/2+((((12728649/50000000) : ℚ) : ℝ)-(((209363/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((12728649/50000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 4) 5 (12728649/50000000) (209363/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((11/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 1+(((11/5) : ℚ) : ℝ)*P.Y 1))/2+((((12728649/50000000) : ℚ) : ℝ)-(((209363/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((12728649/50000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1124 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (3/2)*P.Y 1 + (1/2)*P.Y 7 + (5/4)*P.arc 1 + (5/4)*P.arc 7 + (-7857933/50000000)*Faces.chord P 0 2) ≤ (12350167/50000000) := by
+private theorem q1124 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (3/2)*P.Y 1 + (1/2)*P.Y 7 + (5/4)*P.arc 1 + (5/4)*P.arc 7 + (-7857933/50000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (12350167/50000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 5) 7 (12350167/50000000) (202081/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 7+((1 : ℚ) : ℝ)*P.Y 7)+((((5/2) : ℚ) : ℝ)*P.arc 1+((1 : ℚ) : ℝ)*P.Y 1))/2+((((12350167/50000000) : ℚ) : ℝ)-(((202081/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((12350167/50000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 5) 7 (12350167/50000000) (202081/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 7+((1 : ℚ) : ℝ)*P.Y 7)+((((5/2) : ℚ) : ℝ)*P.arc 1+((1 : ℚ) : ℝ)*P.Y 1))/2+((((12350167/50000000) : ℚ) : ℝ)-(((202081/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((12350167/50000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1125 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (4/5)*P.Y 7 + (5/4)*P.arc 1 + (5/4)*P.arc 7 + (-9313911/62500000)*Faces.chord P 0 2) ≤ (35093053/125000000) := by
+private theorem q1125 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (4/5)*P.Y 7 + (5/4)*P.arc 1 + (5/4)*P.arc 7 + (-9313911/62500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (35093053/125000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((5/2) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 true true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((5/2) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1157 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (3/2)*P.X 2 + (3/2)*P.Y 7 + (1/2)*P.arc 2 + (1/2)*P.arc 7 + (-18439881/100000000)*Faces.chord P 0 2) ≤ (25887019/100000000) := by
+private theorem q1157 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (3/2)*P.X 2 + (3/2)*P.Y 7 + (1/2)*P.arc 2 + (1/2)*P.arc 7 + (-18439881/100000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (25887019/100000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 1) 3 (25887019/100000000) (443269/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((((1 : ℚ) : ℝ)*P.arc 7+((3 : ℚ) : ℝ)*P.Y 7)+(((1 : ℚ) : ℝ)*P.arc 2+((3 : ℚ) : ℝ)*P.X 2))/2+((((25887019/100000000) : ℚ) : ℝ)-(((443269/1000000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((25887019/100000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 1) 3 (25887019/100000000) (443269/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+((((1 : ℚ) : ℝ)*P.arc 7+((3 : ℚ) : ℝ)*P.Y 7)+(((1 : ℚ) : ℝ)*P.arc 2+((3 : ℚ) : ℝ)*P.X 2))/2+((((25887019/100000000) : ℚ) : ℝ)-(((443269/1000000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((25887019/100000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1161 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (4/5)*P.Y 7 + (17/20)*P.arc 2 + (17/20)*P.arc 7 + (-832517/5000000)*Faces.chord P 0 2) ≤ (1103913/5000000) := by
+private theorem q1161 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (4/5)*P.Y 7 + (17/20)*P.arc 2 + (17/20)*P.arc 7 + (-832517/5000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (1103913/5000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1162 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (11/10)*P.X 2 + (11/10)*P.Y 7 + (17/20)*P.arc 2 + (17/20)*P.arc 7 + (-8207651/50000000)*Faces.chord P 0 2) ≤ (12728649/50000000) := by
+private theorem q1162 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (11/10)*P.X 2 + (11/10)*P.Y 7 + (17/20)*P.arc 2 + (17/20)*P.arc 7 + (-8207651/50000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (12728649/50000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 4) 5 (12728649/50000000) (209363/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((11/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((11/5) : ℚ) : ℝ)*P.X 2))/2+((((12728649/50000000) : ℚ) : ℝ)-(((209363/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((12728649/50000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 4) 5 (12728649/50000000) (209363/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+(((11/5) : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((11/5) : ℚ) : ℝ)*P.X 2))/2+((((12728649/50000000) : ℚ) : ℝ)-(((209363/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((12728649/50000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1163 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (3/2)*P.X 2 + (3/2)*P.Y 7 + (17/20)*P.arc 2 + (17/20)*P.arc 7 + (-4081637/25000000)*Faces.chord P 0 2) ≤ (7615913/25000000) := by
+private theorem q1163 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (3/2)*P.X 2 + (3/2)*P.Y 7 + (17/20)*P.arc 2 + (17/20)*P.arc 7 + (-4081637/25000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (7615913/25000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.nine 1) 4 (7615913/25000000) (233951/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+((3 : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 2+((3 : ℚ) : ℝ)*P.X 2))/2+((((7615913/25000000) : ℚ) : ℝ)-(((233951/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((7615913/25000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.nine 1) 4 (7615913/25000000) (233951/500000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 7+((3 : ℚ) : ℝ)*P.Y 7)+((((17/10) : ℚ) : ℝ)*P.arc 2+((3 : ℚ) : ℝ)*P.X 2))/2+((((7615913/25000000) : ℚ) : ℝ)-(((233951/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((7615913/25000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1167 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (4/5)*P.Y 7 + (5/4)*P.arc 2 + (5/4)*P.arc 7 + (-9313911/62500000)*Faces.chord P 0 2) ≤ (35093053/125000000) := by
+private theorem q1167 : (1*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (4/5)*P.Y 7 + (5/4)*P.arc 2 + (5/4)*P.arc 7 + (-9313911/62500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (35093053/125000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((5/2) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 true false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 7+(((8/5) : ℚ) : ℝ)*P.Y 7)+((((5/2) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1203 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (17/20)*P.arc 0 + (17/20)*P.arc 1 + (-832517/5000000)*Faces.chord P 0 2) ≤ (1103913/5000000) := by
+private theorem q1203 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (17/20)*P.arc 0 + (17/20)*P.arc 1 + (-832517/5000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (1103913/5000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((17/10) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((17/10) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1207 : ((5/4)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (5/4)*P.Y 1 + (5/4)*P.arc 0 + (5/4)*P.arc 1 + (-17135083/100000000)*Faces.chord P 0 2) ≤ (21958617/100000000) := by
+private theorem q1207 : ((5/4)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (5/4)*P.Y 1 + (5/4)*P.arc 0 + (5/4)*P.arc 1 + (-17135083/100000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (21958617/100000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.four 2) 7 (21958617/100000000) (390937/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+(((1/2) : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 1+(((1/2) : ℚ) : ℝ)*P.Y 1))/2+((((21958617/100000000) : ℚ) : ℝ)-(((390937/1000000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((21958617/100000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.four 2) 7 (21958617/100000000) (390937/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+(((1/2) : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 1+(((1/2) : ℚ) : ℝ)*P.Y 1))/2+((((21958617/100000000) : ℚ) : ℝ)-(((390937/1000000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((21958617/100000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1208 : ((3/2)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (3/2)*P.Y 1 + (5/4)*P.arc 0 + (5/4)*P.arc 1 + (-7857933/50000000)*Faces.chord P 0 2) ≤ (12350167/50000000) := by
+private theorem q1208 : ((3/2)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (3/2)*P.Y 1 + (5/4)*P.arc 0 + (5/4)*P.arc 1 + (-7857933/50000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (12350167/50000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 5) 7 (12350167/50000000) (202081/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+((1 : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 1+((1 : ℚ) : ℝ)*P.Y 1))/2+((((12350167/50000000) : ℚ) : ℝ)-(((202081/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((12350167/50000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 5) 7 (12350167/50000000) (202081/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+((1 : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 1+((1 : ℚ) : ℝ)*P.Y 1))/2+((((12350167/50000000) : ℚ) : ℝ)-(((202081/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((12350167/50000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1209 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (5/4)*P.arc 0 + (5/4)*P.arc 1 + (-9313911/62500000)*Faces.chord P 0 2) ≤ (35093053/125000000) := by
+private theorem q1209 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (9/5)*P.Y 1 + (5/4)*P.arc 0 + (5/4)*P.arc 1 + (-9313911/62500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (35093053/125000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 1+(((8/5) : ℚ) : ℝ)*P.Y 1))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1213 : ((5/4)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (5/4)*P.Y 1 + (33/20)*P.arc 0 + (33/20)*P.arc 1 + (-643907/4000000)*Faces.chord P 0 2) ≤ (1124321/4000000) := by
+private theorem q1213 : ((5/4)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + (5/4)*P.Y 1 + (33/20)*P.arc 0 + (33/20)*P.arc 1 + (-643907/4000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (1124321/4000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.four 3) 7 (1124321/4000000) (442057/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((33/10) : ℚ) : ℝ)*P.arc 0+(((1/2) : ℚ) : ℝ)*P.X 0)+((((33/10) : ℚ) : ℝ)*P.arc 1+(((1/2) : ℚ) : ℝ)*P.Y 1))/2+((((1124321/4000000) : ℚ) : ℝ)-(((442057/1000000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((1124321/4000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.four 3) 7 (1124321/4000000) (442057/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false true
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((33/10) : ℚ) : ℝ)*P.arc 0+(((1/2) : ℚ) : ℝ)*P.X 0)+((((33/10) : ℚ) : ℝ)*P.arc 1+(((1/2) : ℚ) : ℝ)*P.Y 1))/2+((((1124321/4000000) : ℚ) : ℝ)-(((442057/1000000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((1124321/4000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1245 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (17/20)*P.arc 0 + (17/20)*P.arc 2 + (-832517/5000000)*Faces.chord P 0 2) ≤ (1103913/5000000) := by
+private theorem q1245 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (17/20)*P.arc 0 + (17/20)*P.arc 2 + (-832517/5000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (1103913/5000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 3) 5 (1103913/5000000) (193643/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((1103913/5000000) : ℚ) : ℝ)-(((193643/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((1103913/5000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1246 : ((21/10)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (11/10)*P.X 2 + (17/20)*P.arc 0 + (17/20)*P.arc 2 + (-8207651/50000000)*Faces.chord P 0 2) ≤ (12728649/50000000) := by
+private theorem q1246 : ((21/10)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (11/10)*P.X 2 + (17/20)*P.arc 0 + (17/20)*P.arc 2 + (-8207651/50000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (12728649/50000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 4) 5 (12728649/50000000) (209363/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 0+(((11/5) : ℚ) : ℝ)*P.X 0)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((11/5) : ℚ) : ℝ)*P.X 2))/2+((((12728649/50000000) : ℚ) : ℝ)-(((209363/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((12728649/50000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 4) 5 (12728649/50000000) (209363/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((17/10) : ℚ) : ℝ)*P.arc 0+(((11/5) : ℚ) : ℝ)*P.X 0)+((((17/10) : ℚ) : ℝ)*P.arc 2+(((11/5) : ℚ) : ℝ)*P.X 2))/2+((((12728649/50000000) : ℚ) : ℝ)-(((209363/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((12728649/50000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1250 : ((3/2)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (1/2)*P.X 2 + (5/4)*P.arc 0 + (5/4)*P.arc 2 + (-7857933/50000000)*Faces.chord P 0 2) ≤ (12350167/50000000) := by
+private theorem q1250 : ((3/2)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (1/2)*P.X 2 + (5/4)*P.arc 0 + (5/4)*P.arc 2 + (-7857933/50000000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (12350167/50000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 5) 7 (12350167/50000000) (202081/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+((1 : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 2+((1 : ℚ) : ℝ)*P.X 2))/2+((((12350167/50000000) : ℚ) : ℝ)-(((202081/500000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((12350167/50000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 5) 7 (12350167/50000000) (202081/500000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+((1 : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 2+((1 : ℚ) : ℝ)*P.X 2))/2+((((12350167/50000000) : ℚ) : ℝ)-(((202081/500000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((12350167/50000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
 include key mark in
-private theorem q1251 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (5/4)*P.arc 0 + (5/4)*P.arc 2 + (-9313911/62500000)*Faces.chord P 0 2) ≤ (35093053/125000000) := by
+private theorem q1251 : ((9/5)*P.X 0 + 1*P.Y 0 + 1*P.X 1 + 1*P.Y 1 + (4/5)*P.X 2 + (5/4)*P.arc 0 + (5/4)*P.arc 2 + (-9313911/62500000)*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2) ≤ (35093053/125000000) := by
   have ear0 := ear_mem_0 P key mark
-  have h := Endpoint.coupled P (Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
-  rw [Faces.ear_eq] at h
-  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
+  have h := DiskCovering.N25.Lower.B16.Plane.Endpoint.coupled P (DiskCovering.N25.Lower.B16.Plane.Endpoint.Selector.original 6) 6 (35093053/125000000) (429767/1000000) (by decide +kernel) (by decide +kernel) 0 ear0 false false
+  rw [DiskCovering.N25.Lower.B16.Plane.Faces.ear_eq] at h
+  change (P.X 0+P.Y 0+(P.X 1+P.Y 1))+(((((5/2) : ℚ) : ℝ)*P.arc 0+(((8/5) : ℚ) : ℝ)*P.X 0)+((((5/2) : ℚ) : ℝ)*P.arc 2+(((8/5) : ℚ) : ℝ)*P.X 2))/2+((((35093053/125000000) : ℚ) : ℝ)-(((429767/1000000) : ℚ) : ℝ))*DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤(((35093053/125000000) : ℚ) : ℝ) at h
   push_cast at h
   linarith only [h]
 
@@ -1407,27 +1407,27 @@ private theorem upper22 : P.arc 6≤(192169/2500000) := by linarith only [(P.arc
 private theorem upper23 : P.arc 7≤(192169/2500000) := by linarith only [(P.arc_box 7).2]
 
 include key in
-private theorem upper26 : Faces.chord P 0 2≤1 := by linarith only [(tri_0_2 P key).2.2]
+private theorem upper26 : DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤1 := by linarith only [(tri_0_2 P key).2.2]
 
 include key in
-private theorem upper28 : Faces.chord P 0 7≤1 := by linarith only [(tri_0_7 P key).2.2]
+private theorem upper28 : DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7≤1 := by linarith only [(tri_0_7 P key).2.2]
 
 include key in
-private theorem lower32 : -Faces.chord P 2 3≤0 := by linarith only [(tri_2_3 P key).2.1]
+private theorem lower32 : -DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤0 := by linarith only [(tri_2_3 P key).2.1]
 
-private theorem upper33 : Faces.angle P 2 3≤(1/2) := by linarith only [(Faces.angle_box P 2 3).2]
-
-include key in
-private theorem upper34 : Faces.chord P 3 4≤1 := by linarith only [(tri_3_4 P key).2.2]
+private theorem upper33 : DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3≤(1/2) := by linarith only [(DiskCovering.N25.Lower.B16.Plane.Faces.angle_box P 2 3).2]
 
 include key in
-private theorem upper36 : Faces.chord P 4 5≤1 := by linarith only [(tri_4_5 P key).2.2]
+private theorem upper34 : DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤1 := by linarith only [(tri_3_4 P key).2.2]
 
 include key in
-private theorem upper38 : Faces.chord P 5 6≤1 := by linarith only [(tri_5_6 P key).2.2]
+private theorem upper36 : DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤1 := by linarith only [(tri_4_5 P key).2.2]
 
 include key in
-private theorem upper40 : Faces.chord P 6 7≤1 := by linarith only [(tri_6_7 P key).2.2]
+private theorem upper38 : DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤1 := by linarith only [(tri_5_6 P key).2.2]
+
+include key in
+private theorem upper40 : DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤1 := by linarith only [(tri_6_7 P key).2.2]
 
 private theorem upper6 : P.X 3≤(1/12) := by linarith only [(P.half_box 3).2.1]
 
@@ -1444,7 +1444,7 @@ private theorem lower17 : -P.arc 1≤0 := by linarith only [(P.arc_box 1).1]
 private theorem upper19 : P.arc 3≤(192169/2500000) := by linarith only [(P.arc_box 3).2]
 
 include key in
-private theorem upper32 : Faces.chord P 2 3≤1 := by linarith only [(tri_2_3 P key).2.2]
+private theorem upper32 : DiskCovering.N25.Lower.B16.Plane.Faces.chord P 2 3≤1 := by linarith only [(tri_2_3 P key).2.2]
 
 private theorem lower0 : -P.X 0≤(1/12) := by linarith only [(P.half_box 0).1]
 
@@ -1471,22 +1471,22 @@ private theorem lower15 : -P.Y 7≤(1/12) := by linarith only [(P.half_box 7).2.
 private theorem lower20 : -P.arc 4≤0 := by linarith only [(P.arc_box 4).1]
 
 include key in
-private theorem lower26 : -Faces.chord P 0 2≤0 := by linarith only [(tri_0_2 P key).2.1]
+private theorem lower26 : -DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 2≤0 := by linarith only [(tri_0_2 P key).2.1]
 
 include key in
-private theorem lower28 : -Faces.chord P 0 7≤0 := by linarith only [(tri_0_7 P key).2.1]
+private theorem lower28 : -DiskCovering.N25.Lower.B16.Plane.Faces.chord P 0 7≤0 := by linarith only [(tri_0_7 P key).2.1]
 
 include key in
-private theorem lower34 : -Faces.chord P 3 4≤0 := by linarith only [(tri_3_4 P key).2.1]
+private theorem lower34 : -DiskCovering.N25.Lower.B16.Plane.Faces.chord P 3 4≤0 := by linarith only [(tri_3_4 P key).2.1]
 
 include key in
-private theorem lower36 : -Faces.chord P 4 5≤0 := by linarith only [(tri_4_5 P key).2.1]
+private theorem lower36 : -DiskCovering.N25.Lower.B16.Plane.Faces.chord P 4 5≤0 := by linarith only [(tri_4_5 P key).2.1]
 
 include key in
-private theorem lower38 : -Faces.chord P 5 6≤0 := by linarith only [(tri_5_6 P key).2.1]
+private theorem lower38 : -DiskCovering.N25.Lower.B16.Plane.Faces.chord P 5 6≤0 := by linarith only [(tri_5_6 P key).2.1]
 
 include key in
-private theorem lower40 : -Faces.chord P 6 7≤0 := by linarith only [(tri_6_7 P key).2.1]
+private theorem lower40 : -DiskCovering.N25.Lower.B16.Plane.Faces.chord P 6 7≤0 := by linarith only [(tri_6_7 P key).2.1]
 
 private theorem lower22 : -P.arc 6≤0 := by linarith only [(P.arc_box 6).1]
 
@@ -1498,13 +1498,13 @@ private theorem lower21 : -P.arc 5≤0 := by linarith only [(P.arc_box 5).1]
 
 private theorem lower23 : -P.arc 7≤0 := by linarith only [(P.arc_box 7).1]
 
-private theorem upper29 : Faces.angle P 0 7≤(1/2) := by linarith only [(Faces.angle_box P 0 7).2]
+private theorem upper29 : DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7≤(1/2) := by linarith only [(DiskCovering.N25.Lower.B16.Plane.Faces.angle_box P 0 7).2]
 
-private theorem lower33 : -Faces.angle P 2 3≤0 := by linarith only [(Faces.angle_box P 2 3).1]
+private theorem lower33 : -DiskCovering.N25.Lower.B16.Plane.Faces.angle P 2 3≤0 := by linarith only [(DiskCovering.N25.Lower.B16.Plane.Faces.angle_box P 2 3).1]
 
-private theorem lower27 : -Faces.angle P 0 2≤0 := by linarith only [(Faces.angle_box P 0 2).1]
+private theorem lower27 : -DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 2≤0 := by linarith only [(DiskCovering.N25.Lower.B16.Plane.Faces.angle_box P 0 2).1]
 
-private theorem lower29 : -Faces.angle P 0 7≤0 := by linarith only [(Faces.angle_box P 0 7).1]
+private theorem lower29 : -DiskCovering.N25.Lower.B16.Plane.Faces.angle P 0 7≤0 := by linarith only [(DiskCovering.N25.Lower.B16.Plane.Faces.angle_box P 0 7).1]
 
 include key mark in
 private theorem cap0 : (-59/3125)≤theta P marks 0 := by
@@ -3698,7 +3698,23 @@ theorem bounds :
     (46589/50000)≤theta P marks 15 ∧ theta P marks 15≤(98909/100000) :=
   ⟨cap0 P key mark, cap1 P key mark, cap2 P key mark, cap3 P key mark, cap4 P key mark, cap5 P key mark, cap6 P key mark, cap7 P key mark, cap8 P key mark, cap9 P key mark, cap10 P key mark, cap11 P key mark, cap12 P key mark, cap13 P key mark, cap14 P key mark, cap15 P key mark, cap16 P key mark, cap17 P key mark, cap18 P key mark, cap19 P key mark, cap20 P key mark, cap21 P key mark, cap22 P key mark, cap23 P key mark, cap24 P key mark, cap25 P key mark, cap26 P key mark, cap27 P key mark, cap28 P key mark, cap29 P key mark, cap30 P key mark, cap31 P key mark⟩
 
-def window : Fin 16 → ℚ × ℚ := ![((-59/3125),(173/3125)), ((-201/100000),(2407/20000)), ((5663/100000),(19337/100000)), ((2593/20000),(25201/100000)), ((2433/12500),(3361/12500)), ((26091/100000),(15911/50000)), ((32747/100000),(243/625)), ((9887/25000),(11357/25000)), ((46117/100000),(2089/4000)), ((52899/100000),(58761/100000)), ((59411/100000),(65589/100000)), ((66239/100000),(72101/100000)), ((2911/4000),(78883/100000)), ((19893/25000),(21363/25000)), ((2153/2500),(92253/100000)), ((46589/50000),(98909/100000))]
+def window : Fin 16 → ℚ × ℚ := (fun k => match k.val with
+  | 0 => ((-59/3125),(173/3125))
+  | 1 => ((-201/100000),(2407/20000))
+  | 2 => ((5663/100000),(19337/100000))
+  | 3 => ((2593/20000),(25201/100000))
+  | 4 => ((2433/12500),(3361/12500))
+  | 5 => ((26091/100000),(15911/50000))
+  | 6 => ((32747/100000),(243/625))
+  | 7 => ((9887/25000),(11357/25000))
+  | 8 => ((46117/100000),(2089/4000))
+  | 9 => ((52899/100000),(58761/100000))
+  | 10 => ((59411/100000),(65589/100000))
+  | 11 => ((66239/100000),(72101/100000))
+  | 12 => ((2911/4000),(78883/100000))
+  | 13 => ((19893/25000),(21363/25000))
+  | 14 => ((2153/2500),(92253/100000))
+  | _ => ((46589/50000),(98909/100000)))
 
 include key mark in
 theorem physical (h : Fin 16) :
@@ -3754,4 +3770,4 @@ theorem physical (h : Fin 16) :
     push_cast
     exact ⟨a30,a31⟩
 
-end DiskCovering.N25.B16.Plane.Entrance.Block001
+end DiskCovering.N25.Lower.B16.Plane.Entrance.Block001

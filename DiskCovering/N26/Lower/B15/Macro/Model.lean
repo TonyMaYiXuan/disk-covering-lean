@@ -3,15 +3,17 @@ module
 public import DiskCovering.N26.Lower.Classification.UniformTransport
 public import DiskCovering.N26.Lower.Classification.AnchorFunctional
 public import DiskCovering.N26.Lower.Candidate.ActualRootAngles
-public import DiskCovering.N26.Lower.Kernels.AreaPrice
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.N26.Lower.Exact.Kernels.AreaPrice
+public import DiskCovering.Exact.Certificate.CompactStream
 public import DiskCovering.Exact.Interval.RationalTrig50
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Macro
+namespace DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Candidate AreaPrice CompactData UnitDiskVoronoi
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Candidate DiskCovering.N26.Lower.Exact.Kernels.AreaPrice Exact.Certificate.CompactStream DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 abbrev Pin := Fin 15
@@ -81,7 +83,7 @@ def possible (s : Pattern) : Paid → Bool
 
 def Packet.verified (p : Packet) : Bool :=
   p.paid.all (fun x => possible p.pattern x.2) &&
-  AreaPrice.check source p.denominator (chord p.pricedChord) (floorPrice p.pricedChord) p.charges
+  DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.check source p.denominator (chord p.pricedChord) (floorPrice p.pricedChord) p.charges
 
 def index (n : Nat) : Reader (Fin n) := fun c => do
   let (i,c) ← readNat c
@@ -128,10 +130,10 @@ theorem pin_sum (c : Point → Point → ℝ) :
     ∑ i, c (startPin D i) (startPin D (D.boundary.next i)) := by
   have hq (i : Pin) : pinPoint T i=startPin D (D.boundary.next (T.arc i)) :=
     D.boundary.switch_eq_next_start _
-  simp_rw [hq,T.forward,D.boundary.next_eq_finRotate]
+  simp_rw [hq,T.forward,(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)]
   exact (T.arc.sum_comp (fun i => c (startPin D (finRotate D.B i))
     (startPin D (finRotate D.B (finRotate D.B i))))).trans
     (Equiv.sum_comp (finRotate D.B) (fun i => c (startPin D i) (startPin D (finRotate D.B i))))
 
 end
-end DiskCovering.N26.Residual.B15Macro
+end DiskCovering.N26.Lower.B15.Macro.Residual.B15Macro

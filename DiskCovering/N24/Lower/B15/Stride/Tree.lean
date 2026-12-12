@@ -9,12 +9,12 @@ meta import DiskCovering.N24.Lower.B15.Rings.LayoutData.Bank
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.Tree
-open Cells
+namespace DiskCovering.N24.Lower.B15.Stride.Tree
+open DiskCovering.N24.Lower.B15.Stride.Cells
 
 abbrev Key := Fin 2394
-def reg (k : Key) (p : ℕ) := (Branches.roots.getD (2*k.val+p) 0).toNat
-def val (i p : ℕ) := (Branches.nodes.getD (4*i+p) 0).toNat
+def reg (k : Key) (p : ℕ) := (DiskCovering.N24.Lower.B15.Stride.Branches.roots.getD (2*k.val+p) 0).toNat
+def val (i p : ℕ) := (DiskCovering.N24.Lower.B15.Stride.Branches.nodes.getD (4*i+p) 0).toNat
 def leaf (i : ℕ) : Cell := ⟨val i 1%2683,by omega⟩
 def first : ℕ→ℕ→Cell
   | 0,i=>leaf i
@@ -32,17 +32,17 @@ def forkOK (c : Cell) : ℕ→ℕ→List ℕ→Bool
         (forkOK c d (val i 2) (history++[2*e]) && forkOK c d (val i 3) (history++[2*e+1]))
 
 private theorem checked : ∀ k : Key,
-    Rings.Layout.Data.stride[k.val]?=some (reg k 0) ∧ reg k 0=strideKey (seed k) ∧
+    Rings.LayoutData.Layout.Data.stride[k.val]?=some (reg k 0) ∧ reg k 0=strideKey (seed k) ∧
     forkOK (seed k) 6 (reg k 1) []=true := by native_decide
-private theorem size : Rings.Layout.Data.stride.size=2394 := by native_decide
+private theorem size : Rings.LayoutData.Layout.Data.stride.size=2394 := by native_decide
 
-def lookup {n k : ℕ} (registered : Rings.Layout.Data.stride[n]?=some k) : Key :=
+def lookup {n k : ℕ} (registered : Rings.LayoutData.Layout.Data.stride[n]?=some k) : Key :=
   ⟨n,by rw [←size];by_contra! h;rw [getElem?_neg _ _ (by omega)] at registered;cases registered⟩
 
-theorem seed_key {n k : ℕ} (registered : Rings.Layout.Data.stride[n]?=some k) :
+theorem seed_key {n k : ℕ} (registered : Rings.LayoutData.Layout.Data.stride[n]?=some k) :
     strideKey (seed (lookup registered))=k := by
   obtain ⟨physical,eq,_⟩:=checked (lookup registered)
-  change Rings.Layout.Data.stride[n]?=some _ at physical
+  change Rings.LayoutData.Layout.Data.stride[n]?=some _ at physical
   rw [registered] at physical
   exact eq.symm.trans (Option.some.inj physical).symm
 
@@ -93,4 +93,4 @@ theorem select (k : Key) (y : ℕ→ℝ) (rootWitness : Realizes (m (seed k)) (r
   descend _ y 6 (reg k 1) [] (checked k).2.2 rootWitness
 
 end
-end DiskCovering.N24.B15.Stride.Tree
+end DiskCovering.N24.Lower.B15.Stride.Tree

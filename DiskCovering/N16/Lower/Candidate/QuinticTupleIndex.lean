@@ -1,28 +1,51 @@
 module
 
 public import DiskCovering.N16.Lower.Candidate.QuinticBernsteinIndex
-public import DiskCovering.N16.Lower.Candidate.BernsteinIndex
+public import DiskCovering.N16.Lower.Candidate.Semantics
+public import Mathlib.Data.Sym.Card
 public import DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
 
 @[expose] public section
+
+/-! Actual index cardinality for the quintic Bernstein coefficient table.
+This binds the mathematical index type to the 4,368 rows emitted by the
+candidate generator; it does not assert any coefficient values or matrix
+positivity. -/
+
+namespace DiskCovering.N16.Lower.Candidate
+
+open DiskCovering.N16.Root
+
+abbrev BernsteinIndex :=
+  Certificate.SimplexIndex (Fin 12) 5
+
+theorem bernstein_index_count_actual :
+    Fintype.card BernsteinIndex = 4368 := by
+  change Fintype.card (↥((Finset.univ : Finset (Fin 12)).sym 5)) = 4368
+  rw [Fintype.card_coe]
+  simp only [Finset.sym_univ, Finset.card_univ]
+  rw [Sym.card_sym_eq_choose]
+  norm_num [Nat.choose]
+
+end DiskCovering.N16.Lower.Candidate
 
 /-! Unordered five-tuple indexing and mask counts, independent of the
 2278-mode phase and Taylor analysis. Scalar rod bounds share these same
 4368 rows without importing the global curvature proof. -/
 
-namespace DiskCovering.N16.Candidate.QuinticBernsteinBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding
 
 open DiskCovering.N16.Root
 
 noncomputable section
 open scoped BigOperators
-open DiskCovering.N16.Candidate.QuinticBernsteinIndex
-open DiskCovering.N16.Candidate.QuinticMatrixBinding
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16
+open DiskCovering.N16.Lower.Candidate.QuinticBernsteinIndex
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open Root DiskCovering.N16.Lower.Classification
 
 abbrev TupleIndex := Fin 5
-abbrev BernsteinIndex := Candidate.BernsteinIndex
+abbrev BernsteinIndex := DiskCovering.N16.Lower.Candidate.BernsteinIndex
 
 def rowSym (row : TupleIndex → AnchorIndex) : Sym AnchorIndex 5 :=
   Sym.ofVector ⟨List.ofFn row, by simp⟩
@@ -87,7 +110,7 @@ theorem actualBernstein_surjective : Function.Surjective actualBernstein := by
     calc
       Fintype.card BlockIndex = 4368 := by simp
       _ = Fintype.card BernsteinIndex :=
-        Candidate.bernstein_index_count_actual.symm
+        DiskCovering.N16.Lower.Candidate.bernstein_index_count_actual.symm
   have hbij : Function.Bijective actualBernstein :=
     (Fintype.bijective_iff_injective_and_card actualBernstein).2
       ⟨actualBernstein_injective, hcard⟩
@@ -155,4 +178,4 @@ theorem blockOf_maskCount (mask : Nat) (row : TupleIndex → AnchorIndex) :
     _ = maskCount mask (fun t => (row t).val) := hmc
 
 end
-end DiskCovering.N16.Candidate.QuinticBernsteinBinding
+end DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding

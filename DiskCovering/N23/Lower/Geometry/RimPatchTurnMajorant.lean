@@ -15,16 +15,17 @@ Its global supporting line follows from Cauchy--Schwarz and an exact
 polynomial remainder, without assuming concavity of the original
 two-radius arccosine expression or searching a Hessian certificate.
 -/
-namespace DiskCovering.N23.Geometry.RimPatchTurnMajorant
+namespace DiskCovering.N23.Lower.Geometry.RimPatchTurnMajorant
+open Root (U)
 
-open SupportCapacity SupportCapacityGeometry EarChordDistance
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.EarChordDistance
 noncomputable section
 
 def arcNorm (a b : ℝ) : ℝ := Real.sqrt (a^2+b^2)
-def phaseScale : ℝ := RadialHalfArc.scale*Real.pi*Real.sqrt (3253/200 : ℝ)
-def loss (a b : ℝ) : ℝ := ArcsinFifthLower.poly (phaseScale*arcNorm a b)/Real.pi
+def phaseScale : ℝ := DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi*Real.sqrt (3253/200 : ℝ)
+def loss (a b : ℝ) : ℝ := DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly (phaseScale*arcNorm a b)/Real.pi
 def lossPrice (a b : ℝ) : ℝ :=
-  phaseScale*ArcsinFifthLower.slope (phaseScale*arcNorm a b)/(Real.pi*arcNorm a b)
+  phaseScale*DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.slope (phaseScale*arcNorm a b)/(Real.pi*arcNorm a b)
 def majorant (a b : ℝ) : ℝ :=
   Real.arcsin (1/(radialT U a-1))/(2*Real.pi)+1/2-loss a b
 
@@ -33,11 +34,11 @@ theorem arcNorm_sq (a b : ℝ) : (arcNorm a b)^2=a^2+b^2:=
   Real.sq_sqrt (add_nonneg (sq_nonneg a) (sq_nonneg b))
 
 theorem phaseScale_pos : 0<phaseScale := by
-  unfold phaseScale RadialHalfArc.scale
+  unfold phaseScale DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale
   positivity
 
 theorem phaseScale_sq : phaseScale^2=
-    (3253/200)*(RadialHalfArc.scale*Real.pi)^2 := by
+    (3253/200)*(DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi)^2 := by
   unfold phaseScale
   rw [mul_pow,Real.sq_sqrt (by norm_num : (0 : ℝ)≤3253/200)]
   ring
@@ -45,8 +46,8 @@ theorem phaseScale_sq : phaseScale^2=
 private theorem physical_cosine_branch {a b : ℝ}
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
     |(radialT U a-1)^2-(radialT U b-2)^2|≤(3 : ℝ)^2 := by
-  have ht:=EarCurvature.closed_radial ha
-  have hs:=EarCurvature.closed_radial hb
+  have ht:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
+  have hs:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb
   have hA0 : 0≤radialT U a-1:=by linarith only [ht.2.2.1]
   have hA3 : radialT U a-1≤3:=by linarith only [ht.2.1]
   have hB0 : 0≤radialT U b-2:=by linarith only [hs.2.2.1]
@@ -70,8 +71,8 @@ theorem radial_angle_bound {a b : ℝ}
   let c:=chordCosine (t-1) (s-2) 3
   let δ:=(Real.pi-Real.arccos c)/2
   let x:=phaseScale*arcNorm a b
-  have ht:=EarCurvature.closed_radial ha
-  have hs:=EarCurvature.closed_radial hb
+  have ht:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
+  have hs:=DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb
   have ht3 : 3≤t:=ht.2.2.1.le
   have hs3 : 3≤s:=hs.2.2.1.le
   have htHi : t≤31/8:=ht.2.1.le
@@ -100,30 +101,30 @@ theorem radial_angle_bound {a b : ℝ}
   have hhalf : (Real.sin δ)^2=(1+c)/2 := by
     rw [Real.cos_two_mul_eq_one_sub] at hcos
     linarith only [hcos]
-  have hpoly:=RimPatchRadialPolynomial.normalized_half_sine_enhanced_of_bounds
-    ht3 hs3 htHi hsHi (RadialHalfArc.half_sine_square_upper ha)
-      (RadialHalfArc.half_sine_square_upper hb)
-  have hcomp : RimPatchRadialPolynomial.complementaryHalfSine t s=(1+c)/2 := by
-    dsimp only [RimPatchRadialPolynomial.complementaryHalfSine,c,chordCosine]
+  have hpoly:=DiskCovering.N23.Lower.Geometry.RimPatchRadialPolynomial.normalized_half_sine_enhanced_of_bounds
+    ht3 hs3 htHi hsHi (DiskCovering.N23.Lower.Geometry.RadialHalfArc.half_sine_square_upper ha)
+      (DiskCovering.N23.Lower.Geometry.RadialHalfArc.half_sine_square_upper hb)
+  have hcomp : DiskCovering.N23.Lower.Geometry.RimPatchRadialPolynomial.complementaryHalfSine t s=(1+c)/2 := by
+    dsimp only [DiskCovering.N23.Lower.Geometry.RimPatchRadialPolynomial.complementaryHalfSine,c,chordCosine]
     norm_num
   rw [hcomp,←hhalf] at hpoly
-  have hscale : 0≤RadialHalfArc.scale:=by norm_num [RadialHalfArc.scale]
-  have ha0 : 0≤RadialHalfArc.scale*Real.pi*a:=
+  have hscale : 0≤DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale:=by norm_num [DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale]
+  have ha0 : 0≤DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi*a:=
     mul_nonneg (mul_nonneg hscale Real.pi_pos.le) ha.1
-  have hb0 : 0≤RadialHalfArc.scale*Real.pi*b:=
+  have hb0 : 0≤DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi*b:=
     mul_nonneg (mul_nonneg hscale Real.pi_pos.le) hb.1
-  have hsa:=RadialHalfArc.half_sine_lower ha
-  have hsb:=RadialHalfArc.half_sine_lower hb
-  have hsa2 : (RadialHalfArc.scale*Real.pi*a)^2≤(Real.sin (Real.pi*a/2))^2 :=
+  have hsa:=DiskCovering.N23.Lower.Geometry.RadialHalfArc.half_sine_lower ha
+  have hsb:=DiskCovering.N23.Lower.Geometry.RadialHalfArc.half_sine_lower hb
+  have hsa2 : (DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi*a)^2≤(Real.sin (Real.pi*a/2))^2 :=
     (sq_le_sq₀ ha0 (ha0.trans hsa)).mpr hsa
-  have hsb2 : (RadialHalfArc.scale*Real.pi*b)^2≤(Real.sin (Real.pi*b/2))^2 :=
+  have hsb2 : (DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi*b)^2≤(Real.sin (Real.pi*b/2))^2 :=
     (sq_le_sq₀ hb0 (hb0.trans hsb)).mpr hsb
-  have hsum : (RadialHalfArc.scale*Real.pi)^2*(a^2+b^2)≤
+  have hsum : (DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi)^2*(a^2+b^2)≤
       (Real.sin (Real.pi*a/2))^2+(Real.sin (Real.pi*b/2))^2 := by
     nlinarith only [hsa2,hsb2]
   have hpay:=mul_le_mul_of_nonneg_left hsum
     (by norm_num : (0 : ℝ)≤3253/200)
-  have hxsq : x^2=(3253/200)*((RadialHalfArc.scale*Real.pi)^2*(a^2+b^2)) := by
+  have hxsq : x^2=(3253/200)*((DiskCovering.N23.Lower.Geometry.RadialHalfArc.scale*Real.pi)^2*(a^2+b^2)) := by
     dsimp only [x]
     rw [mul_pow,phaseScale_sq,arcNorm_sq]
     ring
@@ -133,8 +134,8 @@ theorem radial_angle_bound {a b : ℝ}
   have hx1 : x≤1:=hxs.trans (Real.sin_le_one _)
   have hsin:=Real.arcsin_le_arcsin hxs
   rw [Real.arcsin_sin (by linarith only [hδ0,Real.pi_pos]) hδHi] at hsin
-  have hsmall : ArcsinFifthLower.poly x≤δ:=
-    (ArcsinFifthLower.poly_le_arcsin ⟨hx0,hx1⟩).trans hsin
+  have hsmall : DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly x≤δ:=
+    (DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly_le_arcsin ⟨hx0,hx1⟩).trans hsin
   have hdiv:=div_le_div_of_nonneg_right hsmall Real.pi_pos.le
   rw [radialChordAngle,ite_eq_left hgate]
   change Real.arccos c/(2*Real.pi)≤1/2-loss a b
@@ -143,14 +144,14 @@ theorem radial_angle_bound {a b : ℝ}
     field_simp [Real.pi_ne_zero]
     ring
   rw [hid]
-  change 1/2-δ/Real.pi≤1/2-ArcsinFifthLower.poly x/Real.pi
+  change 1/2-δ/Real.pi≤1/2-DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly x/Real.pi
   linarith only [hdiv]
 
 theorem capacity_le_majorant {a b : ℝ}
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
-    RimPatchTurnGeometry.capacity a b≤majorant a b := by
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity a b≤majorant a b := by
   have h:=radial_angle_bound ha hb
-  unfold RimPatchTurnGeometry.capacity majorant
+  unfold DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity majorant
   linarith only [h]
 
 theorem arcNorm_support (a₀ b₀ a b : ℝ) :
@@ -173,8 +174,8 @@ theorem loss_tangent (a₀ b₀ a b : ℝ) (h₀ : 0<arcNorm a₀ b₀) :
   let R₀:=arcNorm a₀ b₀
   let R:=arcNorm a b
   let d:=a₀*(a-a₀)+b₀*(b-b₀)
-  let m:=phaseScale*ArcsinFifthLower.slope (phaseScale*R₀)
-  have hm : 0≤m:=mul_nonneg phaseScale_pos.le (ArcsinFifthLower.slope_pos _).le
+  let m:=phaseScale*DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.slope (phaseScale*R₀)
+  have hm : 0≤m:=mul_nonneg phaseScale_pos.le (DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.slope_pos _).le
   have hnorm : d≤(R-R₀)*R₀ := by
     have h:=arcNorm_support a₀ b₀ a b
     have hs:=arcNorm_sq a₀ b₀
@@ -182,11 +183,11 @@ theorem loss_tangent (a₀ b₀ a b : ℝ) (h₀ : 0<arcNorm a₀ b₀) :
     nlinarith only [h,hs]
   have hnorm' : d/R₀≤R-R₀:=(div_le_iff₀ h₀).mpr hnorm
   have hpay:=mul_le_mul_of_nonneg_left hnorm' hm
-  have hpoly:=ArcsinFifthLower.poly_tangent
+  have hpoly:=DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly_tangent
     (mul_nonneg phaseScale_pos.le (arcNorm_nonneg a b))
     (mul_nonneg phaseScale_pos.le (arcNorm_nonneg a₀ b₀))
-  have hbound : ArcsinFifthLower.poly (phaseScale*R₀)+m*d/R₀≤
-      ArcsinFifthLower.poly (phaseScale*R) := by
+  have hbound : DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly (phaseScale*R₀)+m*d/R₀≤
+      DiskCovering.N23.Lower.Geometry.ArcsinFifthLower.poly (phaseScale*R) := by
     rw [mul_div_assoc]
     dsimp only [m,R,R₀] at hpay ⊢
     nlinarith only [hpay,hpoly]
@@ -195,4 +196,4 @@ theorem loss_tangent (a₀ b₀ a b : ℝ) (h₀ : 0<arcNorm a₀ b₀) :
     field_simp [Real.pi_ne_zero,h₀.ne']
 
 end
-end DiskCovering.N23.Geometry.RimPatchTurnMajorant
+end DiskCovering.N23.Lower.Geometry.RimPatchTurnMajorant

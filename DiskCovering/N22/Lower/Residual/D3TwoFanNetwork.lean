@@ -1,121 +1,8 @@
 module
 
 public import DiskCovering.N22.Lower.Residual.D3Shape
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.N22.Lower.Certificates.ActualNetworkTransport
-meta import DiskCovering.N22.Lower.Certificates.AngleCells
-meta import DiskCovering.N22.Lower.Certificates.AngleTransport
-meta import DiskCovering.N22.Lower.Certificates.ArcCatalog
-meta import DiskCovering.N22.Lower.Certificates.ArcCertificateTransport
-meta import DiskCovering.N22.Lower.Certificates.ArcSelections
-meta import DiskCovering.N22.Lower.Certificates.Catalog
-meta import DiskCovering.N22.Lower.Certificates.CombinatorialCoverage
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans1Cell0
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans2Cell0
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans2Cell1
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell0
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell1
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell2
-meta import DiskCovering.N22.Lower.Certificates.D3TwoFans3Cell3
 meta import DiskCovering.N22.Lower.Certificates.DataAccess
-meta import DiskCovering.N22.Lower.Certificates.FaceRodTransport
-meta import DiskCovering.N22.Lower.Certificates.NetworkData.Block000
-meta import DiskCovering.N22.Lower.Certificates.NetworkReader
 meta import DiskCovering.N22.Lower.Residual.D3Shape
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.Analytic.GapSimplex
-meta import DiskCovering.Energy.Analytic.QuadraticSimplex
-meta import DiskCovering.Energy.Analytic.TrigonometricQuadratic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Energy.Graph.GramDomination
-meta import DiskCovering.Energy.Graph.GraphEnergy
-meta import DiskCovering.Energy.Graph.GraphSchurElimination
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Circle.ArcOwnerRadius
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Proof.Obstruction.SixDiskObstruction
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N22.Lower.Certificates.BoundaryPinTransport
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct0
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct1
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct2
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct3
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct4
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct5
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct6
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct7
-meta import DiskCovering.N22.Lower.Certificates.D1Distinct8
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated0
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated1
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated2
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated3
-meta import DiskCovering.N22.Lower.Certificates.D1Repeated4
-meta import DiskCovering.N22.Lower.Certificates.D3Defect0
-meta import DiskCovering.N22.Lower.Certificates.D3Defect1
-meta import DiskCovering.N22.Lower.Certificates.D3Defect2
-meta import DiskCovering.N22.Lower.Certificates.D3Defect3
-meta import DiskCovering.N22.Lower.Certificates.D3Defect4
-meta import DiskCovering.N22.Lower.Certificates.D3EarFan
-meta import DiskCovering.N22.Lower.Certificates.EnergyInterface
-meta import DiskCovering.N22.Lower.Certificates.NetworkData.Block001
-meta import DiskCovering.N22.Lower.Classification.BoundaryBounds
-meta import DiskCovering.N22.Lower.Classification.RealVoronoi
-meta import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
-meta import DiskCovering.N22.Lower.Exact.CosineSimplexCertificate
-meta import DiskCovering.N22.Lower.Exact.PolyhedralGramCertificate
-meta import DiskCovering.N22.Lower.Exact.RationalSchurCertificate
-meta import DiskCovering.N22.Lower.Residual.IncidentOwnerBound
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
-meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
-meta import DiskCovering.N22.Root.Radius
 
 @[expose] public section
 
@@ -127,18 +14,19 @@ left in the five omitted intervals. Its endpoint chain uses the complete
 original fourteen-owner circle, including an outer-ear owner when present.
 -/
 
-namespace DiskCovering.N22.Residual.D3TwoFanNetwork
+namespace DiskCovering.N22.Lower.Residual.D3TwoFanNetwork
+open Geometry.Basic (length)
 
 open scoped BigOperators
-open Classification UnitDiskVoronoi
-open Certificates ActualNetworkTransport ArcCertificateTransport CombinatorialCoverage
-open D3Shape
+open DiskCovering.N22.Lower.Classification Geometry.UnitDiskVoronoi
+open DiskCovering.N22.Lower.Certificates Certificates.ActualNetworkTransport Certificates.ArcCertificateTransport Certificates.CombinatorialCoverage
+open DiskCovering.N22.Lower.Residual.D3Shape
 
 def catalogRow : Fin 3 → Fin 7 := ![0,1,3]
 
-def template (d : Fin 3) : CheckedInterface := Catalog.get (.d3TwoFans (catalogRow d))
+def template (d : Fin 3) : CheckedInterface := Certificates.Catalog.get (.d3TwoFans (catalogRow d))
 
-def scheme (d : Fin 3) : Scheme (template d) := ArcSelections.get (.d3TwoFans (catalogRow d))
+def scheme (d : Fin 3) : Scheme (template d) := Certificates.ArcSelections.get (.d3TwoFans (catalogRow d))
 
 theorem dimensions (d : Fin 3) :
     (template d).coordinates=16 ∧ (template d).pins=16 ∧
@@ -295,7 +183,7 @@ noncomputable section
 
 /-- The seven numerical angle cells are consumed automatically, with one
 fixed actual realization for all cells at each selected fan distance. -/
-theorem excludes {D : StrictVoronoiCover} (E : D3Shape.Physical D)
+theorem excludes {D : StrictVoronoiCover} (E : DiskCovering.N22.Lower.Residual.D3Shape.Physical D)
     (d : Fin 3) (offset : Fin 7) (reverse : Bool) (hs : Selected d E.gap offset reverse) : False := by
   have h := embeddingGood d E.base E.gap E.ear offset reverse E.valid hs
   let A := E.actualData (site d E.base E.gap E.ear offset reverse)
@@ -305,11 +193,11 @@ theorem excludes {D : StrictVoronoiCover} (E : D3Shape.Physical D)
     (site d E.base E.gap E.ear offset reverse) (pin d E.base E.gap E.ear offset reverse)
     (layout d E.base E.gap E.ear offset reverse) h
   fin_cases d
-  · exact ArcSelections.twoFans1_excludes A L hL
-  · exact ArcSelections.twoFans2_excludes A L hL
-  · exact ArcSelections.twoFans3_excludes A L hL
+  · exact Certificates.ArcSelections.twoFans1_excludes A L hL
+  · exact Certificates.ArcSelections.twoFans2_excludes A L hL
+  · exact Certificates.ArcSelections.twoFans3_excludes A L hL
 
-theorem excludes_two_gaps {D : StrictVoronoiCover} (E : D3Shape.Physical D)
+theorem excludes_two_gaps {D : StrictVoronoiCover} (E : DiskCovering.N22.Lower.Residual.D3Shape.Physical D)
     (i j : Fin 7) (hne : i≠j) (hi : E.gap i=2) (hj : E.gap j=2) : False := by
   obtain ⟨d,offset,reverse,h0,hd⟩ := two_fan_distances_complete i j hne
   apply excludes E d offset reverse
@@ -318,4 +206,4 @@ theorem excludes_two_gaps {D : StrictVoronoiCover} (E : D3Shape.Physical D)
   · simpa only [hd] using hj
 
 end
-end DiskCovering.N22.Residual.D3TwoFanNetwork
+end DiskCovering.N22.Lower.Residual.D3TwoFanNetwork

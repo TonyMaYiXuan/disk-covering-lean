@@ -5,9 +5,12 @@ meta import DiskCovering.N26.Lower.B15.RimLast.PriceModel
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15RimLast
+namespace DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi Minimality
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N26.Lower.Minimality
 
 def fan0 : List (List ℕ) := [[],[1,1],[1],[1,1],[1,1],[1,1],[1,1],[1],[1,1,1]]
 
@@ -265,11 +268,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row0_checked : row0.verified = true := by native_decide
 
-theorem row0_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan0) row0.faces = true := by decide +kernel
+theorem row0_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan0) row0.faces = true := by decide +kernel
 
-theorem row0_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan0.reverse) row0.faces = true := by decide +kernel
+theorem row0_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan0.reverse) row0.faces = true := by decide +kernel
 
 attribute [irreducible] row0
 
@@ -529,11 +532,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row1_checked : row1.verified = true := by native_decide
 
-theorem row1_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan1) row1.faces = true := by decide +kernel
+theorem row1_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan1) row1.faces = true := by decide +kernel
 
-theorem row1_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan1.reverse) row1.faces = true := by decide +kernel
+theorem row1_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan1.reverse) row1.faces = true := by decide +kernel
 
 attribute [irreducible] row1
 
@@ -793,11 +796,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row2_checked : row2.verified = true := by native_decide
 
-theorem row2_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan2) row2.faces = true := by decide +kernel
+theorem row2_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan2) row2.faces = true := by decide +kernel
 
-theorem row2_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan2.reverse) row2.faces = true := by decide +kernel
+theorem row2_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan2.reverse) row2.faces = true := by decide +kernel
 
 attribute [irreducible] row2
 
@@ -1057,11 +1060,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row3_checked : row3.verified = true := by native_decide
 
-theorem row3_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan3) row3.faces = true := by decide +kernel
+theorem row3_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan3) row3.faces = true := by decide +kernel
 
-theorem row3_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan3.reverse) row3.faces = true := by decide +kernel
+theorem row3_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan3.reverse) row3.faces = true := by decide +kernel
 
 attribute [irreducible] row3
 
@@ -1321,11 +1324,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row4_checked : row4.verified = true := by native_decide
 
-theorem row4_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan4) row4.faces = true := by decide +kernel
+theorem row4_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan4) row4.faces = true := by decide +kernel
 
-theorem row4_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan4.reverse) row4.faces = true := by decide +kernel
+theorem row4_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan4.reverse) row4.faces = true := by decide +kernel
 
 attribute [irreducible] row4
 
@@ -1585,11 +1588,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row5_checked : row5.verified = true := by native_decide
 
-theorem row5_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan5) row5.faces = true := by decide +kernel
+theorem row5_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan5) row5.faces = true := by decide +kernel
 
-theorem row5_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan5.reverse) row5.faces = true := by decide +kernel
+theorem row5_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan5.reverse) row5.faces = true := by decide +kernel
 
 attribute [irreducible] row5
 
@@ -1849,11 +1852,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row6_checked : row6.verified = true := by native_decide
 
-theorem row6_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan6) row6.faces = true := by decide +kernel
+theorem row6_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan6) row6.faces = true := by decide +kernel
 
-theorem row6_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan6.reverse) row6.faces = true := by decide +kernel
+theorem row6_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan6.reverse) row6.faces = true := by decide +kernel
 
 attribute [irreducible] row6
 
@@ -2113,11 +2116,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row7_checked : row7.verified = true := by native_decide
 
-theorem row7_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan7) row7.faces = true := by decide +kernel
+theorem row7_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan7) row7.faces = true := by decide +kernel
 
-theorem row7_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan7.reverse) row7.faces = true := by decide +kernel
+theorem row7_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan7.reverse) row7.faces = true := by decide +kernel
 
 attribute [irreducible] row7
 
@@ -2377,11 +2380,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row8_checked : row8.verified = true := by native_decide
 
-theorem row8_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan8) row8.faces = true := by decide +kernel
+theorem row8_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan8) row8.faces = true := by decide +kernel
 
-theorem row8_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan8.reverse) row8.faces = true := by decide +kernel
+theorem row8_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan8.reverse) row8.faces = true := by decide +kernel
 
 attribute [irreducible] row8
 
@@ -2641,11 +2644,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row9_checked : row9.verified = true := by native_decide
 
-theorem row9_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan9) row9.faces = true := by decide +kernel
+theorem row9_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan9) row9.faces = true := by decide +kernel
 
-theorem row9_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan9.reverse) row9.faces = true := by decide +kernel
+theorem row9_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan9.reverse) row9.faces = true := by decide +kernel
 
 attribute [irreducible] row9
 
@@ -2905,11 +2908,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row10_checked : row10.verified = true := by native_decide
 
-theorem row10_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan10) row10.faces = true := by decide +kernel
+theorem row10_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan10) row10.faces = true := by decide +kernel
 
-theorem row10_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan10.reverse) row10.faces = true := by decide +kernel
+theorem row10_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan10.reverse) row10.faces = true := by decide +kernel
 
 attribute [irreducible] row10
 
@@ -3169,11 +3172,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row11_checked : row11.verified = true := by native_decide
 
-theorem row11_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan11) row11.faces = true := by decide +kernel
+theorem row11_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan11) row11.faces = true := by decide +kernel
 
-theorem row11_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan11.reverse) row11.faces = true := by decide +kernel
+theorem row11_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan11.reverse) row11.faces = true := by decide +kernel
 
 attribute [irreducible] row11
 
@@ -3433,11 +3436,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row12_checked : row12.verified = true := by native_decide
 
-theorem row12_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan12) row12.faces = true := by decide +kernel
+theorem row12_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan12) row12.faces = true := by decide +kernel
 
-theorem row12_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan12.reverse) row12.faces = true := by decide +kernel
+theorem row12_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan12.reverse) row12.faces = true := by decide +kernel
 
 attribute [irreducible] row12
 
@@ -3697,11 +3700,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row13_checked : row13.verified = true := by native_decide
 
-theorem row13_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan13) row13.faces = true := by decide +kernel
+theorem row13_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan13) row13.faces = true := by decide +kernel
 
-theorem row13_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan13.reverse) row13.faces = true := by decide +kernel
+theorem row13_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan13.reverse) row13.faces = true := by decide +kernel
 
 attribute [irreducible] row13
 
@@ -3961,11 +3964,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row14_checked : row14.verified = true := by native_decide
 
-theorem row14_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan14) row14.faces = true := by decide +kernel
+theorem row14_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan14) row14.faces = true := by decide +kernel
 
-theorem row14_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan14.reverse) row14.faces = true := by decide +kernel
+theorem row14_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan14.reverse) row14.faces = true := by decide +kernel
 
 attribute [irreducible] row14
 
@@ -4225,11 +4228,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row15_checked : row15.verified = true := by native_decide
 
-theorem row15_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan15) row15.faces = true := by decide +kernel
+theorem row15_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan15) row15.faces = true := by decide +kernel
 
-theorem row15_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan15.reverse) row15.faces = true := by decide +kernel
+theorem row15_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan15.reverse) row15.faces = true := by decide +kernel
 
 attribute [irreducible] row15
 
@@ -4489,11 +4492,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row16_checked : row16.verified = true := by native_decide
 
-theorem row16_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan16) row16.faces = true := by decide +kernel
+theorem row16_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan16) row16.faces = true := by decide +kernel
 
-theorem row16_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan16.reverse) row16.faces = true := by decide +kernel
+theorem row16_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan16.reverse) row16.faces = true := by decide +kernel
 
 attribute [irreducible] row16
 
@@ -4753,11 +4756,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row17_checked : row17.verified = true := by native_decide
 
-theorem row17_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan17) row17.faces = true := by decide +kernel
+theorem row17_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan17) row17.faces = true := by decide +kernel
 
-theorem row17_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan17.reverse) row17.faces = true := by decide +kernel
+theorem row17_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan17.reverse) row17.faces = true := by decide +kernel
 
 attribute [irreducible] row17
 
@@ -5017,11 +5020,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row18_checked : row18.verified = true := by native_decide
 
-theorem row18_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan18) row18.faces = true := by decide +kernel
+theorem row18_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan18) row18.faces = true := by decide +kernel
 
-theorem row18_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan18.reverse) row18.faces = true := by decide +kernel
+theorem row18_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan18.reverse) row18.faces = true := by decide +kernel
 
 attribute [irreducible] row18
 
@@ -5281,11 +5284,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row19_checked : row19.verified = true := by native_decide
 
-theorem row19_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan19) row19.faces = true := by decide +kernel
+theorem row19_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan19) row19.faces = true := by decide +kernel
 
-theorem row19_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan19.reverse) row19.faces = true := by decide +kernel
+theorem row19_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan19.reverse) row19.faces = true := by decide +kernel
 
 attribute [irreducible] row19
 
@@ -5545,11 +5548,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row20_checked : row20.verified = true := by native_decide
 
-theorem row20_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan20) row20.faces = true := by decide +kernel
+theorem row20_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan20) row20.faces = true := by decide +kernel
 
-theorem row20_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan20.reverse) row20.faces = true := by decide +kernel
+theorem row20_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan20.reverse) row20.faces = true := by decide +kernel
 
 attribute [irreducible] row20
 
@@ -5809,11 +5812,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row21_checked : row21.verified = true := by native_decide
 
-theorem row21_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan21) row21.faces = true := by decide +kernel
+theorem row21_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan21) row21.faces = true := by decide +kernel
 
-theorem row21_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan21.reverse) row21.faces = true := by decide +kernel
+theorem row21_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan21.reverse) row21.faces = true := by decide +kernel
 
 attribute [irreducible] row21
 
@@ -6073,11 +6076,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row22_checked : row22.verified = true := by native_decide
 
-theorem row22_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan22) row22.faces = true := by decide +kernel
+theorem row22_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan22) row22.faces = true := by decide +kernel
 
-theorem row22_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan22.reverse) row22.faces = true := by decide +kernel
+theorem row22_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan22.reverse) row22.faces = true := by decide +kernel
 
 attribute [irreducible] row22
 
@@ -6337,11 +6340,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row23_checked : row23.verified = true := by native_decide
 
-theorem row23_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan23) row23.faces = true := by decide +kernel
+theorem row23_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan23) row23.faces = true := by decide +kernel
 
-theorem row23_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan23.reverse) row23.faces = true := by decide +kernel
+theorem row23_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan23.reverse) row23.faces = true := by decide +kernel
 
 attribute [irreducible] row23
 
@@ -6601,11 +6604,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row24_checked : row24.verified = true := by native_decide
 
-theorem row24_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan24) row24.faces = true := by decide +kernel
+theorem row24_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan24) row24.faces = true := by decide +kernel
 
-theorem row24_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan24.reverse) row24.faces = true := by decide +kernel
+theorem row24_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan24.reverse) row24.faces = true := by decide +kernel
 
 attribute [irreducible] row24
 
@@ -6865,11 +6868,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem row25_checked : row25.verified = true := by native_decide
 
-theorem row25_original : PhysicalChart.fits 9 ⟨0,0,false⟩
-    (FanAddress.outside fan25) row25.faces = true := by decide +kernel
+theorem row25_original : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩
+    (Minimality.FanAddress.outside fan25) row25.faces = true := by decide +kernel
 
-theorem row25_reflected : PhysicalChart.fits 9 ⟨0,8,true⟩
-    (FanAddress.outside fan25.reverse) row25.faces = true := by decide +kernel
+theorem row25_reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩
+    (Minimality.FanAddress.outside fan25.reverse) row25.faces = true := by decide +kernel
 
 attribute [irreducible] row25
 
@@ -6878,8 +6881,8 @@ structure Entry where
   fan : List (List ℕ)
   price : RingPrice
   paid : price.verified = true
-  direct : PhysicalChart.fits 9 ⟨0,0,false⟩ (FanAddress.outside fan) price.faces=true
-  reflected : PhysicalChart.fits 9 ⟨0,8,true⟩ (FanAddress.outside fan.reverse) price.faces=true
+  direct : Minimality.PhysicalChart.fits 9 ⟨0,0,false⟩ (Minimality.FanAddress.outside fan) price.faces=true
+  reflected : Minimality.PhysicalChart.fits 9 ⟨0,8,true⟩ (Minimality.FanAddress.outside fan.reverse) price.faces=true
 
 def entries : List Entry := [⟨fan0,row0,row0_checked,row0_original,row0_reflected⟩,
  ⟨fan1,row1,row1_checked,row1_original,row1_reflected⟩,
@@ -6919,10 +6922,10 @@ theorem absent {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=15) (hR : R≤workingUpper)
     (nine : A.rim.size=9)
-    (full : CentralRootBlock.originalBlock A.root=TwoLayerBoundaryCount.interiorSites D.center)
+    (full : DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center)
     (b : Fin A.rim.size) (p : RingPrice) (hp : p∈catalog) :
-    ∀ place, PhysicalChart.fits A.rim.size place
-      (FanAddress.outside (FanDomain.fans D A hb full b)) p.faces ≠ true :=
+    ∀ place, Minimality.PhysicalChart.fits A.rim.size place
+      (Minimality.FanAddress.outside (Minimality.FanDomain.fans D A hb full b)) p.faces ≠ true :=
   excludes_actual D A hm hb hR nine full b p (catalog_verified hp)
 
 /-- The input is an actual cut of the physical fan. -/
@@ -6930,9 +6933,9 @@ theorem original_ring_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=15) (hR : R≤workingUpper)
     (nine : A.rim.size=9)
-    (full : CentralRootBlock.originalBlock A.root=TwoLayerBoundaryCount.interiorSites D.center)
+    (full : DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center)
     (b : Fin A.rim.size) :
-    FanDomain.fans D A hb full b ∉ excludedFans := by
+    Minimality.FanDomain.fans D A hb full b ∉ excludedFans := by
   intro hit
   obtain ⟨e,mem,direction⟩ := List.mem_flatMap.mp hit
   have paid := absent D A hm hb hR nine full b e.price ((List.mem_map.mpr ⟨e,mem,rfl⟩))
@@ -6944,4 +6947,4 @@ theorem original_ring_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     rw [List.mem_singleton.mp bw,nine]
     exact e.reflected
 
-end DiskCovering.N26.Residual.B15RimLast
+end DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast

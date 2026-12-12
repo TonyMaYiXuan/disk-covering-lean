@@ -8,9 +8,9 @@ public import DiskCovering.Geometry.Radial.RadialFaceExtension
 /-! A strict pair witness for EVERY actual edge, including owner-owner
 edges. A triple witness can be moved along its pair edge; an existing
 strict pair witness needs no movement. No nonowner premise is necessary. -/
-namespace DiskCovering.VoronoiEdgeScreen
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiEdgeScreen
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 noncomputable section
 
 theorem exists_strict_pair_witness {n : ℕ} {c : Fin n → Point} {r : ℝ}
@@ -21,7 +21,7 @@ theorem exists_strict_pair_witness {n : ℕ} {c : Fin n → Point} {r : ℝ}
   obtain ⟨hne, p, hi, hj⟩ := hij
   by_cases ht : ∃ k, k ≠ i ∧ k ≠ j ∧ VoronoiCell c k p
   · obtain ⟨k, hki, hkj, hk⟩ := ht
-    obtain ⟨q, hqp, hqi, hqj⟩ := RadialFaceExtension.triple_pair_has_second_shared_point
+    obtain ⟨q, hqp, hqi, hqj⟩ := Radial.UnitDiskVoronoi.RadialFaceExtension.triple_pair_has_second_shared_point
       h hne hkj.symm hki.symm hi hj hk
     obtain ⟨hwi, hwj, htwo⟩ := pair_shared_edge_strict_interior_has_exactly_two_owners
       c h.no_three_collinear hne hqp.symm hi hj hqi hqj
@@ -44,4 +44,4 @@ theorem exists_strict_pair_witness {n : ℕ} {c : Fin n → Point} {r : ℝ}
     exact hi.2 l
 
 end
-end DiskCovering.VoronoiEdgeScreen
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiEdgeScreen

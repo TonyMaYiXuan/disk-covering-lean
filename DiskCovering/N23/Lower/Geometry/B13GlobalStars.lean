@@ -11,9 +11,12 @@ other original faces retain their equilateral circumradius bound.  This
 proves the area input of `Ring.low_degree_excludes` rather than assuming
 it.  The four branches only distinguish the marked/unmarked status of
 two physical sites; they do not enumerate triangulations. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover (TwoFan adjacent_five_star_union_card b13Ring b13Ring_area_eq b13_capCount_zero b13_eight_marked_count b13_four_or_two_five b13_full_face_count b13_nine_repeated_marked_count b13_no_outside centralBoundary centralShell centralVertex_inner degree faceArea markedOwner markedOwner_injective markedOwners markedOwners_card markedOwners_noAdjacent starFaces starFaces_card starFaces_inter_card supportOwner twoFanFace twoFanFace_injective twoFan_degree_ge_five twoFan_five_not_adjacent twoFan_price)
+open DiskCovering.N23.Lower.Classification (StrictVoronoiCover)
+open Root (U)
 
-open UnitDiskVoronoi B13StarLoss
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Geometry.B13StarLoss
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -33,14 +36,14 @@ def fanFacesOf (J : Finset D.TwoFan) : Finset D.Face :=
   (J ×ˢ (Finset.univ : Finset (Fin 2))).image (fun x => D.twoFanFace x.1 x.2)
 
 theorem fanFacesOf_card (hB : D.B=13) (J : Finset D.TwoFan) :
-    (D.fanFacesOf J).card=2*J.card := by
+    ((fanFacesOf D) J).card=2*J.card := by
   rw [fanFacesOf,Finset.card_image_of_injective _
     (D.twoFanFace_injective (D.b13_no_outside hB) (D.b13_capCount_zero hB)),
     Finset.card_product,Finset.card_univ,Fintype.card_fin]
   omega
 
 theorem fanFacesOf_price (hB : D.B=13) (J : Finset D.TwoFan) :
-    (∑ f ∈ D.fanFacesOf J,D.faceArea f) ≤
+    (∑ f ∈ (fanFacesOf D) J,D.faceArea f) ≤
       ∑ i ∈ J,(D.b13Ring hB).fanBudget (D.markedOwner hB i) := by
   rw [fanFacesOf,Finset.sum_image]
   · rw [Finset.sum_product]
@@ -62,7 +65,7 @@ theorem global_pair_replacement (hB : D.B=13) (S : Finset D.Face)
       (∑ i ∈ D.markedOwners hB,(D.b13Ring hB).fanBudget i)+
       (31-2*((D.markedOwners hB).card : ℝ))*equilateral*U^2-U^2/2 := by
   let K := (Finset.univ : Finset D.TwoFan) \ J
-  let P := D.fanFacesOf K
+  let P := (fanFacesOf D) K
   let R := (Finset.univ : Finset D.Face) \ (S ∪ P)
   have hSP : Disjoint S P := Finset.disjoint_left.mpr (by
     intro f hs hp
@@ -72,14 +75,14 @@ theorem global_pair_replacement (hB : D.B=13) (S : Finset D.Face)
     exact (Finset.mem_sdiff.mp hi).2 hin)
   have harea := sum_partition (S ∪ P) D.faceArea
   rw [Finset.sum_union hSP] at harea
-  have houtside := D.fanFacesOf_price hB K
-  have hgood := Finset.sum_le_sum (s:=R) (fun f _ => D.face_equilateral f)
+  have houtside := (fanFacesOf_price D) hB K
+  have hgood := Finset.sum_le_sum (s:=R) (fun f _ => (face_equilateral D) f)
   simp only [Finset.sum_const,nsmul_eq_mul] at hgood
   have hfaces := Finset.card_sdiff_add_card_eq_card
     (Finset.subset_univ (S ∪ P))
   rw [Finset.card_union_of_disjoint hSP,Finset.card_univ,
     D.b13_full_face_count hB] at hfaces
-  have hP : P.card=2*K.card := D.fanFacesOf_card hB K
+  have hP : P.card=2*K.card := (fanFacesOf_card D) hB K
   rw [hP] at hfaces
   have hcounts := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ J)
   rw [Finset.card_univ,Fintype.card_coe,← D.markedOwners_card hB] at hcounts
@@ -115,7 +118,7 @@ private theorem replacement_excludes (hB : D.B=13)
   apply (D.b13Ring hB).low_degree_excludes (D.markedOwners hB)
     (D.markedOwners_noAdjacent hB) hcount
   rw [D.b13Ring_area_eq]
-  exact (D.global_pair_replacement hB S J membership hlocal).le
+  exact ((global_pair_replacement D) hB S J membership hlocal).le
 
 theorem b13_four_excludes (hB : D.B=13)
     (hcount : (D.markedOwners hB).card=5 ∨ (D.markedOwners hB).card=6)
@@ -125,12 +128,12 @@ theorem b13_four_excludes (hB : D.B=13)
     have h := D.twoFan_degree_ge_five hB i
     rw [← he,hd] at h
     omega
-  apply D.replacement_excludes hB hcount (D.starFaces a) ∅
+  apply (replacement_excludes D) hB hcount (D.starFaces a) ∅
   · intro i k
-    rw [D.twoFanFace_mem_star_iff hB i k ha]
+    rw [(twoFanFace_mem_star_iff D) hB i k ha]
     simp only [Finset.notMem_empty,iff_false]
     exact hn i
-  · have h := D.four_star_loss ha hd
+  · have h := (four_star_loss D) ha hd
     rw [D.starFaces_card ha,hd]
     simp only [Finset.sum_empty,Finset.card_empty,Nat.cast_zero,Nat.cast_ofNat,
       mul_zero,sub_zero,zero_add]
@@ -142,20 +145,20 @@ private theorem two_ordinary_five_excludes (hB : D.B=13)
     (hab : a≠b) (hda : D.degree a=5) (hdb : D.degree b=5)
     (hna : ∀ i : D.TwoFan,a≠D.centralBoundary.vertex i.val)
     (hnb : ∀ i : D.TwoFan,b≠D.centralBoundary.vertex i.val) : False := by
-  apply D.replacement_excludes hB hcount (D.starFaces a ∪ D.starFaces b) ∅
+  apply (replacement_excludes D) hB hcount (D.starFaces a ∪ D.starFaces b) ∅
   · intro i k
-    rw [Finset.mem_union,D.twoFanFace_mem_star_iff hB i k ha,
-      D.twoFanFace_mem_star_iff hB i k hb]
+    rw [Finset.mem_union,(twoFanFace_mem_star_iff D) hB i k ha,
+      (twoFanFace_mem_star_iff D) hB i k hb]
     simp [hna i,hnb i]
   · simp only [Finset.sum_empty,Finset.card_empty,Nat.cast_zero,mul_zero,
       sub_zero,zero_add]
     by_cases hadj : VoronoiAdjacent D.center a b
-    · have h := D.adjacent_five_stars_loss ha hb hadj hda hdb
+    · have h := (adjacent_five_stars_loss D) ha hb hadj hda hdb
       rw [D.adjacent_five_star_union_card ha hb hadj hda hdb]
       norm_num
       nlinarith
-    · have h := D.nonadjacent_five_stars_loss ha hb hab hadj hda hdb
-      rw [D.nonadjacent_five_star_union_card ha hb hab hadj hda hdb]
+    · have h := (nonadjacent_five_stars_loss D) ha hb hab hadj hda hdb
+      rw [(nonadjacent_five_star_union_card D) ha hb hab hadj hda hdb]
       norm_num
       nlinarith
 
@@ -165,12 +168,12 @@ private theorem one_marked_five_excludes (hB : D.B=13)
     (hda : D.degree (D.centralBoundary.vertex i.val)=5) (hdb : D.degree b=5)
     (hnb : ∀ j : D.TwoFan,b≠D.centralBoundary.vertex j.val) : False := by
   let a := D.centralBoundary.vertex i.val
-  have ha : a∈D.interiorSites := TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner i.val)
+  have ha : a∈D.interiorSites := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner i.val)
   have hab : a≠b := (hnb i).symm
-  apply D.replacement_excludes hB hcount (D.starFaces a ∪ D.starFaces b) {i}
+  apply (replacement_excludes D) hB hcount (D.starFaces a ∪ D.starFaces b) {i}
   · intro j k
-    rw [Finset.mem_union,D.twoFanFace_mem_star_iff hB j k ha,
-      D.twoFanFace_mem_star_iff hB j k hb,Finset.mem_singleton]
+    rw [Finset.mem_union,(twoFanFace_mem_star_iff D) hB j k ha,
+      (twoFanFace_mem_star_iff D) hB j k hb,Finset.mem_singleton]
     have he : a=D.centralBoundary.vertex j.val ↔ j=i := by
       constructor
       · intro he
@@ -181,7 +184,7 @@ private theorem one_marked_five_excludes (hB : D.B=13)
     simp only [he,hnb j,or_false]
   · simp only [Finset.sum_singleton,Finset.card_singleton,Nat.cast_one,mul_one]
     by_cases hadj : VoronoiAdjacent D.center a b
-    · have h := D.twoFan_adjacent_star_loss hB i hb hadj hda hdb
+    · have h := (twoFan_adjacent_star_loss D) hB i hb hadj hda hdb
       rw [D.adjacent_five_star_union_card ha hb hadj hda hdb]
       norm_num
       nlinarith
@@ -190,9 +193,9 @@ private theorem one_marked_five_excludes (hB : D.B=13)
         rw [D.starFaces_inter_card ha hab,ite_eq_right hadj]
       have hdis := Finset.disjoint_iff_inter_eq_empty.mpr hinter
       rw [Finset.sum_union hdis,
-        D.nonadjacent_five_star_union_card ha hb hab hadj hda hdb]
-      have h₀ := D.twoFan_star_loss hB i hda
-      have h₁ := D.five_star_loss hb hdb
+        (nonadjacent_five_star_union_card D) ha hb hab hadj hda hdb]
+      have h₀ := (twoFan_star_loss D) hB i hda
+      have h₁ := (five_star_loss D) hb hdb
       norm_num
       nlinarith
 
@@ -203,14 +206,14 @@ private theorem two_marked_five_excludes (hB : D.B=13)
     (hdj : D.degree (D.centralBoundary.vertex j.val)=5) : False := by
   let a := D.centralBoundary.vertex i.val
   let b := D.centralBoundary.vertex j.val
-  have ha : a∈D.interiorSites := TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner i.val)
-  have hb : b∈D.interiorSites := TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner j.val)
+  have ha : a∈D.interiorSites := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner i.val)
+  have hb : b∈D.interiorSites := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr (D.centralVertex_inner j.val)
   have hab : a≠b := fun he => hij (Subtype.ext (D.centralBoundary.vertex.injective he))
   have hadj : ¬ VoronoiAdjacent D.center a b := D.twoFan_five_not_adjacent hB i j hij hdi hdj
-  apply D.replacement_excludes hB hcount (D.starFaces a ∪ D.starFaces b) {i,j}
+  apply (replacement_excludes D) hB hcount (D.starFaces a ∪ D.starFaces b) {i,j}
   · intro l k
-    rw [Finset.mem_union,D.twoFanFace_mem_star_iff hB l k ha,
-      D.twoFanFace_mem_star_iff hB l k hb]
+    rw [Finset.mem_union,(twoFanFace_mem_star_iff D) hB l k ha,
+      (twoFanFace_mem_star_iff D) hB l k hb]
     have ha' : a=D.centralBoundary.vertex l.val ↔ l=i := by
       constructor
       · intro he
@@ -229,11 +232,11 @@ private theorem two_marked_five_excludes (hB : D.B=13)
       rw [D.starFaces_inter_card ha hab,ite_eq_right hadj]
     have hdis := Finset.disjoint_iff_inter_eq_empty.mpr hinter
     rw [Finset.sum_union hdis,
-      D.nonadjacent_five_star_union_card ha hb hab hadj hdi hdj]
+      (nonadjacent_five_star_union_card D) ha hb hab hadj hdi hdj]
     have hpair : ({i,j} : Finset D.TwoFan).card=2 := by simp [hij]
     simp only [Finset.sum_pair hij,hpair,Nat.cast_ofNat]
-    have h₀ := D.twoFan_star_loss hB i hdi
-    have h₁ := D.twoFan_star_loss hB j hdj
+    have h₀ := (twoFan_star_loss D) hB i hdi
+    have h₁ := (twoFan_star_loss D) hB j hdj
     nlinarith
 
 /-- Any two distinct actual degree-five interior sites give the required
@@ -247,15 +250,15 @@ theorem b13_two_five_excludes (hB : D.B=13)
     by_cases hmb : ∃ j : D.TwoFan,b=D.centralBoundary.vertex j.val
     · obtain ⟨j,rfl⟩ := hmb
       have hij : i≠j := by intro he; subst j; exact hab rfl
-      exact D.two_marked_five_excludes hB hcount i j hij hda hdb
+      exact (two_marked_five_excludes D) hB hcount i j hij hda hdb
     · push Not at hmb
-      exact D.one_marked_five_excludes hB hcount i hb hda hdb hmb
+      exact (one_marked_five_excludes D) hB hcount i hb hda hdb hmb
   · push Not at hma
     by_cases hmb : ∃ j : D.TwoFan,b=D.centralBoundary.vertex j.val
     · obtain ⟨j,rfl⟩ := hmb
-      exact D.one_marked_five_excludes hB hcount j ha hdb hda hma
+      exact (one_marked_five_excludes D) hB hcount j ha hdb hda hma
     · push Not at hmb
-      exact D.two_ordinary_five_excludes hB hcount ha hb hab hda hdb hma hmb
+      exact (two_ordinary_five_excludes D) hB hcount ha hb hab hda hdb hma hmb
 
 /-- The complete low-degree branch, without an area or angle premise. -/
 theorem b13_low_degree_excludes (hB : D.B=13)
@@ -264,21 +267,21 @@ theorem b13_low_degree_excludes (hB : D.B=13)
       ∃ a∈D.interiorSites,∃ b∈D.interiorSites,
         a≠b ∧ D.degree a=5 ∧ D.degree b=5) : False := by
   rcases hlow with ⟨a,ha,hd⟩ | ⟨a,ha,b,hb,hab,hda,hdb⟩
-  · exact D.b13_four_excludes hB hcount ha hd
-  · exact D.b13_two_five_excludes hB hcount ha hb hab hda hdb
+  · exact (b13_four_excludes D) hB hcount ha hd
+  · exact (b13_two_five_excludes D) hB hcount ha hb hab hda hdb
 
 /-- Every repeated-support nine-rim branch is closed by its actual degree
 sum. No chosen low-degree site or face-area inequality is a premise. -/
 theorem b13_nine_repeated_excludes (hB : D.B=13)
     (hs : D.centralShell.card=9) (hn : ¬ Function.Injective D.supportOwner) : False := by
-  exact D.b13_low_degree_excludes hB (D.b13_nine_repeated_marked_count hB hs hn)
+  exact (b13_low_degree_excludes D) hB (D.b13_nine_repeated_marked_count hB hs hn)
     (D.b13_four_or_two_five hB (D.b13_no_outside hB) (by omega))
 
 theorem b13_eight_low_degree_excludes (hB : D.B=13) (hs : D.centralShell.card=8)
     (hlow : (∃ a∈D.interiorSites,D.degree a=4) ∨
       ∃ a∈D.interiorSites,∃ b∈D.interiorSites,
         a≠b ∧ D.degree a=5 ∧ D.degree b=5) : False := by
-  exact D.b13_low_degree_excludes hB (Or.inl (D.b13_eight_marked_count hB hs)) hlow
+  exact (b13_low_degree_excludes D) hB (Or.inl (D.b13_eight_marked_count hB hs)) hlow
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover

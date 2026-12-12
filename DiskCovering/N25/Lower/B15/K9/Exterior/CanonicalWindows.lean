@@ -8,86 +8,86 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.CanonicalWord
 physical relabeling that minimizes the word. No circular enumeration of
 physical positions is needed in any of the numerical certificates. -/
 
-namespace DiskCovering.N25.B15.NineExterior.CanonicalWindows
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWindows
 
-open Classification CentralPatchBoundary SwitchPaths WindowProgram WindowReplay CanonicalWord
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowProgram DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord
 open scoped BigOperators
 
-private theorem carries_rim (m : BoundaryPhase.CyclicMap 9) {i j : Fin 9}
-    (h : NineCore.rimEdge (NineCore.shellVertex i) (NineCore.shellVertex j)) :
-    NineCore.rimEdge (NineCore.shellVertex (Relabel.rim m i)) (NineCore.shellVertex (Relabel.rim m j)) := by
+private theorem carries_rim (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9) {i j : Fin 9}
+    (h : Core.NineCore.rimEdge (Core.NineCore.shellVertex i) (Core.NineCore.shellVertex j)) :
+    Core.NineCore.rimEdge (Core.NineCore.shellVertex (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m i)) (Core.NineCore.shellVertex (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m j)) := by
   have := i.isLt
   have := j.isLt
   have := m.shift.isLt
-  have hi := (Relabel.rim m i).isLt
-  have hj := (Relabel.rim m j).isLt
+  have hi := (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m i).isLt
+  have hj := (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m j).isLt
   refine ⟨hi,hj,?_⟩
   obtain h|h := h.2.2
   all_goals
     cases hr : m.reversed <;>
-      simp only [NineCore.shellVertex,Relabel.rim,BoundaryPhase.CyclicMap.index,Fin.val_mk,
+      simp only [Core.NineCore.shellVertex,DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,Fin.val_mk,
         hr,Bool.false_eq_true,ite_false,ite_true] at h ⊢ <;> omega
 
 noncomputable section
 variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
-    (P : NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
+    (P : Core.NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
 
-def edge (m : BoundaryPhase.CyclicMap 9) (j : Fin 9) := PhysicalWord.edge C D P (Relabel.rim m j)
+def edge (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9) (j : Fin 9) := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m j)
 
-theorem chart (m : BoundaryPhase.CyclicMap 9) (rev : Bool)
-    (short : ∀i,PhysicalWord.word (PhysicalWord.supporter C D P hB) rev i≤4) :
-    let a := Relabel.supports C D P hB m
+theorem chart (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9) (rev : Bool)
+    (short : ∀i,DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) rev i≤4) :
+    let a := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.supports C D P hB m
     let b := orientation m rev
-    AttachedAt C D (edge C D P m) (SectorWord.raw C D P hB rev short)
-      (SectorWord.layout (PhysicalWord.word a b) (PhysicalWord.order a b) ∅ ∅) := by
-  let s := PhysicalWord.supporter C D P hB
-  let a := Relabel.supports C D P hB m
+    AttachedAt C D (edge C D P m) (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.raw C D P hB rev short)
+      (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.layout (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word a b) (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.order a b) ∅ ∅) := by
+  let s := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB
+  let a := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.supports C D P hB m
   let b := orientation m rev
-  let w := PhysicalWord.word a b
-  let raw := SectorWord.raw C D P hB rev short
-  have transport := SectorWord.chart C D P hB rev short
+  let w := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word a b
+  let raw := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.raw C D P hB rev short
+  have transport := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.chart C D P hB rev short
   have actualFeet (z : Fin 9 → Fin 15) (r : Bool) :
-      SectorWord.endpoint (PhysicalWord.order z r) (PhysicalWord.word z r)=z := by
+      DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.endpoint (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.order z r) (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word z r)=z := by
     funext i
     apply Fin.ext
-    exact PhysicalWord.original_end z r i
+    exact DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.original_end z r i
   constructor
   · intro j
-    have left := transport.first (Relabel.rim m j)
-    simp only [SectorWord.layout,actualFeet] at left
-    simp only [SectorWord.layout,actualFeet]
-    change (SectorWord.first (fun i => s (Relabel.edgeLabel m i)) b j).val=_
+    have left := transport.first (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m j)
+    simp only [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.layout,actualFeet] at left
+    simp only [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.layout,actualFeet]
+    change (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SectorWord.first (fun i => s (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.edgeLabel m i)) b j).val=_
     rw [first_shift]
     exact left
   · intro j
-    have left := transport.width (Relabel.rim m j)
+    have left := transport.width (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m j)
     have word := congrFun (physical_shift s m rev) j
     exact word.trans left
   · intro i j ok
-    have h : NineCore.Adj ∅ ∅ (NineCore.shellVertex i) (NineCore.shellVertex j) := of_decide_eq_true ok
-    have hr : NineCore.rimEdge (NineCore.shellVertex i) (NineCore.shellVertex j) :=
-      (NineCore.rimEdge_iff _ _).mp (by simpa [NineCore.Adj,NineCore.edges] using h)
-    have ge := NineCore.Actual.graph_rim C D P _ _ (carries_rim m hr)
-    change UnitDiskVoronoi.VoronoiAdjacent C.center (NineCore.Actual.label C D P (NineCore.shellVertex (Relabel.rim m i)))
-      (NineCore.Actual.label C D P (NineCore.shellVertex (Relabel.rim m j))) at ge
-    simp only [NineCore.Actual.label_shell] at ge
+    have h : Core.NineCore.Adj ∅ ∅ (Core.NineCore.shellVertex i) (Core.NineCore.shellVertex j) := of_decide_eq_true ok
+    have hr : Core.NineCore.rimEdge (Core.NineCore.shellVertex i) (Core.NineCore.shellVertex j) :=
+      (Core.NineCore.rimEdge_iff _ _).mp (by simpa [Core.NineCore.Adj,Core.NineCore.edges] using h)
+    have ge := Core.NineCore.Actual.graph_rim C D P _ _ (carries_rim m hr)
+    change DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent C.center (Core.NineCore.Actual.label C D P (Core.NineCore.shellVertex (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m i)))
+      (Core.NineCore.Actual.label C D P (Core.NineCore.shellVertex (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m j))) at ge
+    simp only [Core.NineCore.Actual.label_shell] at ge
     exact ge
 
-theorem feasible (two : TwoSteps C) (m : BoundaryPhase.CyclicMap 9) (rev : Bool)
-    (short : ∀i,PhysicalWord.word (PhysicalWord.supporter C D P hB) rev i≤4) :
-    let w := Relabel.word C D P hB m (orientation m rev)
-    fails (program (NormalizedWindows.normalized w ∅ ∅))=false := by
-  let a := Relabel.supports C D P hB m
+theorem feasible (two : TwoSteps C) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9) (rev : Bool)
+    (short : ∀i,DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) rev i≤4) :
+    let w := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.word C D P hB m (orientation m rev)
+    fails (program (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅))=false := by
+  let a := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.supports C D P hB m
   let b := orientation m rev
-  let w := PhysicalWord.word a b
+  let w := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word a b
   have small (i : Fin 9) : w i≤4 := by
-    rw [show w=atShell m (PhysicalWord.word (PhysicalWord.supporter C D P hB) rev) from
-      physical_shift (PhysicalWord.supporter C D P hB) m rev]
+    rw [show w=atShell m (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.word (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) rev) from
+      physical_shift (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) m rev]
     exact short _
-  cases h : fails (program (NormalizedWindows.normalized w ∅ ∅))
+  cases h : fails (program (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅))
   · exact h
-  · exact (NormalizedWindows.excludes_at C D P hB two (chart C D P hB m rev short)
-    (PhysicalWord.seam a b) small h).elim
+  · exact (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.NormalizedWindows.excludes_at C D P hB two (chart C D P hB m rev short)
+    (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.seam a b) small h).elim
 
 end
-end DiskCovering.N25.B15.NineExterior.CanonicalWindows
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWindows

@@ -4,14 +4,18 @@ public import DiskCovering.N26.Lower.Residual.StarSources
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open N26.Residual.ShellTurns Classification Minimality UnitDiskVoronoi CentralBarrier
-open TwoLayerBoundaryCount InteriorVoronoiDegree VectorAngle HarmonicCircleMass Envelope
+open DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier
+open Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass DiskCovering.N26.Lower.Residual.Star.Envelope
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def deepCost (z i : Fin D.m) : ℝ :=
   if i∈neighbors D.center z then capMass (b:ℝ) 1 (length (scaledSite D.center i))
@@ -107,4 +111,4 @@ theorem all_prices_lower {z : Fin D.m} (hz : deepSites D.center={z})
     mul_le_mul_of_nonneg_left de (by norm_num [pStar] : 0≤(pStar:ℝ))]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

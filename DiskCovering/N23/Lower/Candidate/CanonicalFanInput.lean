@@ -7,9 +7,9 @@ public import DiskCovering.N23.Lower.Candidate.WheelCatalogue
 /-! The original 277 canonical fan words, isolated from the heavy area
 and DBM payloads. Their completeness is checked from the six bounded
 fan digits in `CentralPairs`, not assumed from this literal list. -/
-namespace DiskCovering.N23.Candidate.CanonicalFanInput
+namespace DiskCovering.N23.Lower.Candidate.CanonicalFanInput
 
-def words : List WheelCatalogue.Fan := [
+def words : List DiskCovering.N23.Lower.Candidate.WheelCatalogue.Fan := [
   ![0,1,1,3,3,3,4],
   ![0,1,1,3,3,4,3],
   ![0,1,1,3,4,3,3],
@@ -290,4 +290,4 @@ def words : List WheelCatalogue.Fan := [
 
 attribute [irreducible] words
 
-end DiskCovering.N23.Candidate.CanonicalFanInput
+end DiskCovering.N23.Lower.Candidate.CanonicalFanInput

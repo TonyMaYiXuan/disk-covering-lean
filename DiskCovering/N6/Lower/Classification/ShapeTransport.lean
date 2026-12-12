@@ -1,20 +1,22 @@
 module
 
 public import DiskCovering.N6.Lower.Classification.StrictReduction
-public import DiskCovering.N6.Lower.Path.AngleCap
+public import DiskCovering.N6.Lower.Classification.Path.AngleCap
 public import DiskCovering.Proof.CaseCover
-public import DiskCovering.N6.Lower.Star.StarCycle
+public import DiskCovering.N6.Lower.Classification.Star.StarCycle
 public import DiskCovering.Geometry.SixDisk.ShapeTransport
 
 @[expose] public section
 
-namespace DiskCovering.N6.Lower.ShapeTransport
+namespace DiskCovering.N6.Lower.Classification.ShapeTransport
+open Root (radius)
+open DiskCovering.Proof (StrictCaseCover)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.SixDisk
-open DiskCovering.SixDisk.FiniteShapes StarCycle
+open Geometry.Radial.RadialNormalization
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.SixDisk
+open Geometry.SixDisk.FiniteShapes Star.StarCycle
 noncomputable section
 
 /-- The final geometric input used by the two analytic exclusions.  Both
@@ -52,4 +54,4 @@ theorem actual_case_cover : StrictCaseCover 6 radius RodRealization := by
     exact ⟨σ, .path, .inr path, hrσ, hσ, ⟨path, rfl⟩⟩
 
 end
-end DiskCovering.N6.Lower.ShapeTransport
+end DiskCovering.N6.Lower.Classification.ShapeTransport

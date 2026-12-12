@@ -9,7 +9,7 @@ Every discarded branch violates an original edge count, even if all the
 remaining optional edges are inserted. The hub and the rim use different
 original incidence numbers. -/
 
-namespace DiskCovering.N25.B15.NineCore
+namespace DiskCovering.N25.Lower.B15.K9.Core.NineCore
 
 theorem edges_mono {L M : Finset Edge} (h : L ⊆ M) (N : Finset Nat) :
     edges L N ⊆ edges M N := by
@@ -131,4 +131,4 @@ theorem checkHub_sound {M : Finset Edge} {N : Finset Nat} {accept : Finset Edge 
     (Finset.mem_powersetCard.mpr ⟨hCand,by omega⟩)
   simpa only [hU,ite_eq_left (And.intro hd hg)] using he
 
-end DiskCovering.N25.B15.NineCore
+end DiskCovering.N25.Lower.B15.K9.Core.NineCore

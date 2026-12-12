@@ -4,7 +4,8 @@ public import DiskCovering.N14.Lower.Residual.UnitFanCertificate
 meta import DiskCovering.N14.Lower.Residual.UnitFanCertificate
 
 @[expose] public section
-namespace DiskCovering.N14.Residual.UnitFan
+namespace DiskCovering.N14.Lower.Residual.UnitFan
+open Geometry.Basic (length vsub)
 
 -- Generated from the original 35-rod certificate. Normals and forces retain
 -- their original exact values; offsets are weakened by 10^-12 to accommodate
@@ -32,7 +33,7 @@ splitting and without a symmetry premise on the competing placement. -/
 theorem excludes (point : Fin 28 → Point) (theta : Fin 9 → ℝ) (rho : ℝ)
     (hrho0 : 0 ≤ rho) (hrho : rho ≤ (upper : ℝ))
     (hbase : point 0 = (1, 0))
-    (hanchors : ∀ i, point (anchorIndex i) = UnitDiskVoronoi.boundaryPoint (theta i))
+    (hanchors : ∀ i, point (anchorIndex i) = Geometry.UnitDiskVoronoi.boundaryPoint (theta i))
     (hangle : ∀ i,
       ((i.val+1 : ℕ) : ℝ)*(2691/25000)-(191/2500) ≤ theta i ∧
       theta i ≤ ((i.val+1 : ℕ) : ℝ)*(2691/25000))
@@ -48,4 +49,4 @@ theorem excludes (point : Fin 28 → Point) (theta : Fin 9 → ℝ) (rho : ℝ)
     constructor <;> linarith [h.1, h.2]
   · exact hrods
 
-end DiskCovering.N14.Residual.UnitFan
+end DiskCovering.N14.Lower.Residual.UnitFan

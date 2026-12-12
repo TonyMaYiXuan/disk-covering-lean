@@ -7,11 +7,12 @@ public import DiskCovering.N17.Lower.Classification.ActualPriceConcavity
 /-! The 56 original prices retain their anchors, slopes and upper bounds.
 The Q certificates check three exact samples and a high-radius cutoff. -/
 
-namespace DiskCovering.N17.Classification.ActualPrice
+namespace DiskCovering.N17.Lower.Classification.ActualPriceInput.ActualPrice
+open DiskCovering.N17.Lower.Classification.ActualPrice (PriceEvidence)
 
-def qCutoffComplement : Interval.Bounds := ⟨(317908513857076897 / 1000000000000000000), (3179085138570769 / 10000000000000000)⟩
+def qCutoffComplement : Exact.Interval.Bounds := ⟨(317908513857076897 / 1000000000000000000), (3179085138570769 / 10000000000000000)⟩
 
-def tangent0 : Concavity.Tangent where
+def tangent0 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := 0
   value := (26562026225831 / 100000000000000)
@@ -26,7 +27,7 @@ def tangent0 : Concavity.Tangent where
 def evidence0 : PriceEvidence :=
   .tangent ⟨.f, 0, some 0, none, none, (26562027 / 100000000)⟩ tangent0
 
-def tangent1 : Concavity.Tangent where
+def tangent1 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (1625688161 / 40000000000)
   value := (24917522690641 / 100000000000000)
@@ -41,7 +42,7 @@ def tangent1 : Concavity.Tangent where
 def evidence1 : PriceEvidence :=
   .tangent ⟨.f, (4 / 5), some (1625688161 / 40000000000), none, none, (281689 / 1000000)⟩ tangent1
 
-def tangent2 : Concavity.Tangent where
+def tangent2 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (99701911 / 1953125000)
   value := (11990735597663 / 50000000000000)
@@ -56,7 +57,7 @@ def tangent2 : Concavity.Tangent where
 def evidence2 : PriceEvidence :=
   .tangent ⟨.f, 1, some (99701911 / 1953125000), none, none, (2908621 / 10000000)⟩ tangent2
 
-def tangent3 : Concavity.Tangent where
+def tangent3 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (60866492981 / 1000000000000)
   value := (4580592886397 / 20000000000000)
@@ -71,7 +72,7 @@ def tangent3 : Concavity.Tangent where
 def evidence3 : PriceEvidence :=
   .tangent ⟨.f, (6 / 5), some (60866492981 / 1000000000000), none, none, (943967 / 3125000)⟩ tangent3
 
-def tangent4 : Concavity.Tangent where
+def tangent4 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (69353130289 / 1000000000000)
   value := (2725310432569 / 12500000000000)
@@ -86,7 +87,7 @@ def tangent4 : Concavity.Tangent where
 def evidence4 : PriceEvidence :=
   .tangent ⟨.f, (7 / 5), some (69353130289 / 1000000000000), none, none, (15755961 / 50000000)⟩ tangent4
 
-def tangent5 : Concavity.Tangent where
+def tangent5 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (9502757397 / 125000000000)
   value := (10402641996489 / 50000000000000)
@@ -101,7 +102,7 @@ def tangent5 : Concavity.Tangent where
 def evidence5 : PriceEvidence :=
   .tangent ⟨.f, (8 / 5), some (9502757397 / 125000000000), none, none, (16484407 / 50000000)⟩ tangent5
 
-def tangent6 : Concavity.Tangent where
+def tangent6 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (80925192047 / 1000000000000)
   value := (19974425787809 / 100000000000000)
@@ -116,7 +117,7 @@ def tangent6 : Concavity.Tangent where
 def evidence6 : PriceEvidence :=
   .tangent ⟨.f, (9 / 5), some (80925192047 / 1000000000000), none, none, (34540961 / 100000000)⟩ tangent6
 
-def tangent7 : Concavity.Tangent where
+def tangent7 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (16887349087 / 200000000000)
   value := (603412346079 / 3125000000000)
@@ -131,7 +132,7 @@ def tangent7 : Concavity.Tangent where
 def evidence7 : PriceEvidence :=
   .tangent ⟨.f, 2, some (16887349087 / 200000000000), none, none, (7239309 / 20000000)⟩ tangent7
 
-def tangent8 : Concavity.Tangent where
+def tangent8 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (17759265247 / 200000000000)
   value := (9179600750141 / 50000000000000)
@@ -146,7 +147,7 @@ def tangent8 : Concavity.Tangent where
 def evidence8 : PriceEvidence :=
   .tangent ⟨.f, (12 / 5), some (17759265247 / 200000000000), none, none, (495879 / 1250000)⟩ tangent8
 
-def tangent9 : Concavity.Tangent where
+def tangent9 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (22541452831 / 250000000000)
   value := (281523076137 / 1562500000000)
@@ -161,7 +162,7 @@ def tangent9 : Concavity.Tangent where
 def evidence9 : PriceEvidence :=
   .tangent ⟨.f, (13 / 5), some (22541452831 / 250000000000), none, none, (4146059 / 10000000)⟩ tangent9
 
-def tangent10 : Concavity.Tangent where
+def tangent10 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (22801872683 / 250000000000)
   value := (8868339867891 / 50000000000000)
@@ -176,7 +177,7 @@ def tangent10 : Concavity.Tangent where
 def evidence10 : PriceEvidence :=
   .tangent ⟨.f, (14 / 5), some (22801872683 / 250000000000), none, none, (21637389 / 50000000)⟩ tangent10
 
-def tangent11 : Concavity.Tangent where
+def tangent11 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (92015649337 / 1000000000000)
   value := (35005284959 / 200000000000)
@@ -191,7 +192,7 @@ def tangent11 : Concavity.Tangent where
 def evidence11 : PriceEvidence :=
   .tangent ⟨.f, 3, some (92015649337 / 1000000000000), none, none, (45107339 / 100000000)⟩ tangent11
 
-def tangent12 : Concavity.Tangent where
+def tangent12 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (92653959313 / 1000000000000)
   value := (17305008102597 / 100000000000000)
@@ -206,7 +207,7 @@ def tangent12 : Concavity.Tangent where
 def evidence12 : PriceEvidence :=
   .tangent ⟨.f, (16 / 5), some (92653959313 / 1000000000000), none, none, (23477139 / 50000000)⟩ tangent12
 
-def tangent13 : Concavity.Tangent where
+def tangent13 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (2968383967 / 31250000000)
   value := (4103471094779 / 25000000000000)
@@ -221,7 +222,7 @@ def tangent13 : Concavity.Tangent where
 def evidence13 : PriceEvidence :=
   .tangent ⟨.f, (24 / 5), some (2968383967 / 31250000000), none, none, (62008263 / 100000000)⟩ tangent13
 
-def tangent14 : Concavity.Tangent where
+def tangent14 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (95120306629 / 1000000000000)
   value := (16349224837477 / 100000000000000)
@@ -236,7 +237,7 @@ def tangent14 : Concavity.Tangent where
 def evidence14 : PriceEvidence :=
   .tangent ⟨.f, 5, some (95120306629 / 1000000000000), none, none, (63909379 / 100000000)⟩ tangent14
 
-def tangent15 : Concavity.Tangent where
+def tangent15 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (47617890363 / 500000000000)
   value := (4072589560539 / 25000000000000)
@@ -251,7 +252,7 @@ def tangent15 : Concavity.Tangent where
 def evidence15 : PriceEvidence :=
   .tangent ⟨.f, (26 / 5), some (47617890363 / 500000000000), none, none, (13162593 / 20000000)⟩ tangent15
 
-def tangent16 : Concavity.Tangent where
+def tangent16 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (9542717731 / 100000000000)
   value := (16187160938157 / 100000000000000)
@@ -266,7 +267,7 @@ def tangent16 : Concavity.Tangent where
 def evidence16 : PriceEvidence :=
   .tangent ⟨.f, (28 / 5), some (9542717731 / 100000000000), none, none, (69626381 / 100000000)⟩ tangent16
 
-def tangent17 : Concavity.Tangent where
+def tangent17 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (47789105533 / 500000000000)
   value := (4024918954287 / 25000000000000)
@@ -281,7 +282,7 @@ def tangent17 : Concavity.Tangent where
 def evidence17 : PriceEvidence :=
   .tangent ⟨.f, 6, some (47789105533 / 500000000000), none, none, (73446603 / 100000000)⟩ tangent17
 
-def tangent18 : Concavity.Tangent where
+def tangent18 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (95751320903 / 1000000000000)
   value := (15990886343399 / 100000000000000)
@@ -296,7 +297,7 @@ def tangent18 : Concavity.Tangent where
 def evidence18 : PriceEvidence :=
   .tangent ⟨.f, (33 / 5), some (95751320903 / 1000000000000), none, none, (39593387 / 50000000)⟩ tangent18
 
-def tangent19 : Concavity.Tangent where
+def tangent19 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (19189605569 / 200000000000)
   value := (792598624787 / 5000000000000)
@@ -311,7 +312,7 @@ def tangent19 : Concavity.Tangent where
 def evidence19 : PriceEvidence :=
   .tangent ⟨.f, (38 / 5), some (19189605569 / 200000000000), none, none, (44386243 / 50000000)⟩ tangent19
 
-def tangent20 : Concavity.Tangent where
+def tangent20 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .F
   anchor := (12000690547 / 125000000000)
   value := (395178920549 / 2500000000000)
@@ -326,7 +327,7 @@ def tangent20 : Concavity.Tangent where
 def evidence20 : PriceEvidence :=
   .tangent ⟨.f, 8, some (12000690547 / 125000000000), none, none, (46305793 / 50000000)⟩ tangent20
 
-def tangent21 : Concavity.Tangent where
+def tangent21 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (57077802237 / 1000000000000)
   value := (29618985450563 / 100000000000000)
@@ -341,7 +342,7 @@ def tangent21 : Concavity.Tangent where
 def evidence21 : PriceEvidence :=
   .tangent ⟨.g, 1, some (57077802237 / 1000000000000), none, none, (35326767 / 100000000)⟩ tangent21
 
-def tangent22 : Concavity.Tangent where
+def tangent22 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (9139472857 / 125000000000)
   value := (6929789031853 / 25000000000000)
@@ -356,7 +357,7 @@ def tangent22 : Concavity.Tangent where
 def evidence22 : PriceEvidence :=
   .tangent ⟨.g, (7 / 5), some (9139472857 / 125000000000), none, none, (18977683 / 50000000)⟩ tangent22
 
-def tangent23 : Concavity.Tangent where
+def tangent23 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (41175924729 / 500000000000)
   value := (13130126675307 / 50000000000000)
@@ -371,7 +372,7 @@ def tangent23 : Concavity.Tangent where
 def evidence23 : PriceEvidence :=
   .tangent ⟨.g, (9 / 5), some (41175924729 / 500000000000), none, none, (41083587 / 100000000)⟩ tangent23
 
-def tangent24 : Concavity.Tangent where
+def tangent24 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (5459189929 / 62500000000)
   value := (25271117045537 / 100000000000000)
@@ -386,7 +387,7 @@ def tangent24 : Concavity.Tangent where
 def evidence24 : PriceEvidence :=
   .tangent ⟨.g, (11 / 5), some (5459189929 / 62500000000), none, none, (22243733 / 50000000)⟩ tangent24
 
-def tangent25 : Concavity.Tangent where
+def tangent25 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (90179828047 / 1000000000000)
   value := (24596236831981 / 100000000000000)
@@ -401,7 +402,7 @@ def tangent25 : Concavity.Tangent where
 def evidence25 : PriceEvidence :=
   .tangent ⟨.g, (13 / 5), some (90179828047 / 1000000000000), none, none, (48042993 / 100000000)⟩ tangent25
 
-def tangent26 : Concavity.Tangent where
+def tangent26 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (91900480263 / 1000000000000)
   value := (4823421410637 / 20000000000000)
@@ -416,7 +417,7 @@ def tangent26 : Concavity.Tangent where
 def evidence26 : PriceEvidence :=
   .tangent ⟨.g, 3, some (91900480263 / 1000000000000), none, none, (12921813 / 25000000)⟩ tangent26
 
-def tangent27 : Concavity.Tangent where
+def tangent27 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (9301241687 / 100000000000)
   value := (23762795707099 / 100000000000000)
@@ -431,7 +432,7 @@ def tangent27 : Concavity.Tangent where
 def evidence27 : PriceEvidence :=
   .tangent ⟨.g, (17 / 5), some (9301241687 / 100000000000), none, none, (27693509 / 50000000)⟩ tangent27
 
-def tangent28 : Concavity.Tangent where
+def tangent28 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (93768684071 / 1000000000000)
   value := (939658039631 / 4000000000000)
@@ -446,7 +447,7 @@ def tangent28 : Concavity.Tangent where
 def evidence28 : PriceEvidence :=
   .tangent ⟨.g, (19 / 5), some (93768684071 / 1000000000000), none, none, (59123551 / 100000000)⟩ tangent28
 
-def tangent29 : Concavity.Tangent where
+def tangent29 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (94995097309 / 1000000000000)
   value := (22962635737559 / 100000000000000)
@@ -461,7 +462,7 @@ def tangent29 : Concavity.Tangent where
 def evidence29 : PriceEvidence :=
   .tangent ⟨.g, 5, some (94995097309 / 1000000000000), none, none, (14092037 / 20000000)⟩ tangent29
 
-def tangent30 : Concavity.Tangent where
+def tangent30 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (95224439003 / 1000000000000)
   value := (22843566759481 / 100000000000000)
@@ -476,7 +477,7 @@ def tangent30 : Concavity.Tangent where
 def evidence30 : PriceEvidence :=
   .tangent ⟨.g, (27 / 5), some (95224439003 / 1000000000000), none, none, (14852953 / 20000000)⟩ tangent30
 
-def tangent31 : Concavity.Tangent where
+def tangent31 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (95405235199 / 1000000000000)
   value := (22742458523997 / 100000000000000)
@@ -491,7 +492,7 @@ def tangent31 : Concavity.Tangent where
 def evidence31 : PriceEvidence :=
   .tangent ⟨.g, (29 / 5), some (95405235199 / 1000000000000), none, none, (7807751 / 10000000)⟩ tangent31
 
-def tangent32 : Concavity.Tangent where
+def tangent32 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (9555023627 / 100000000000)
   value := (906222422247 / 4000000000000)
@@ -506,7 +507,7 @@ def tangent32 : Concavity.Tangent where
 def evidence32 : PriceEvidence :=
   .tangent ⟨.g, (31 / 5), some (9555023627 / 100000000000), none, none, (20474177 / 25000000)⟩ tangent32
 
-def tangent33 : Concavity.Tangent where
+def tangent33 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (47834141139 / 500000000000)
   value := (2258008924977 / 10000000000000)
@@ -521,7 +522,7 @@ def tangent33 : Concavity.Tangent where
 def evidence33 : PriceEvidence :=
   .tangent ⟨.g, (33 / 5), some (47834141139 / 500000000000), none, none, (21430289 / 25000000)⟩ tangent33
 
-def tangent34 : Concavity.Tangent where
+def tangent34 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (47882824359 / 500000000000)
   value := (11256970275721 / 50000000000000)
@@ -536,7 +537,7 @@ def tangent34 : Concavity.Tangent where
 def evidence34 : PriceEvidence :=
   .tangent ⟨.g, 7, some (47882824359 / 500000000000), none, none, (89549911 / 100000000)⟩ tangent34
 
-def tangent35 : Concavity.Tangent where
+def tangent35 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (3833875513 / 40000000000)
   value := (22455495933429 / 100000000000000)
@@ -551,7 +552,7 @@ def tangent35 : Concavity.Tangent where
 def evidence35 : PriceEvidence :=
   .tangent ⟨.g, (37 / 5), some (3833875513 / 40000000000), none, none, (46691097 / 50000000)⟩ tangent35
 
-def tangent36 : Concavity.Tangent where
+def tangent36 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (48095897681 / 500000000000)
   value := (22155316154343 / 100000000000000)
@@ -566,7 +567,7 @@ def tangent36 : Concavity.Tangent where
 def evidence36 : PriceEvidence :=
   .tangent ⟨.g, (53 / 5), some (48095897681 / 500000000000), none, none, (6205931 / 5000000)⟩ tangent36
 
-def tangent37 : Concavity.Tangent where
+def tangent37 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (96214571161 / 1000000000000)
   value := (11065363518711 / 50000000000000)
@@ -581,7 +582,7 @@ def tangent37 : Concavity.Tangent where
 def evidence37 : PriceEvidence :=
   .tangent ⟨.g, 11, some (96214571161 / 1000000000000), none, none, (31991689 / 25000000)⟩ tangent37
 
-def tangent38 : Concavity.Tangent where
+def tangent38 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (12029363909 / 125000000000)
   value := (11053976817909 / 50000000000000)
@@ -596,7 +597,7 @@ def tangent38 : Concavity.Tangent where
 def evidence38 : PriceEvidence :=
   .tangent ⟨.g, (57 / 5), some (12029363909 / 125000000000), none, none, (131815753 / 100000000)⟩ tangent38
 
-def tangent39 : Concavity.Tangent where
+def tangent39 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (3010037851 / 31250000000)
   value := (22000233298569 / 100000000000000)
@@ -611,7 +612,7 @@ def tangent39 : Concavity.Tangent where
 def evidence39 : PriceEvidence :=
   .tangent ⟨.g, (69 / 5), some (3010037851 / 31250000000), none, none, (30984701 / 20000000)⟩ tangent39
 
-def tangent40 : Concavity.Tangent where
+def tangent40 : DiskCovering.N17.Lower.Classification.ActualPrice.Concavity.Tangent where
   kind := .G
   anchor := (96331401877 / 1000000000000)
   value := (21985969390897 / 100000000000000)
@@ -626,7 +627,7 @@ def tangent40 : Concavity.Tangent where
 def evidence40 : PriceEvidence :=
   .tangent ⟨.g, (71 / 5), some (96331401877 / 1000000000000), none, none, (158776561 / 100000000)⟩ tangent40
 
-def qBracket41 : RadialArcPrice.Certificate where
+def qBracket41 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7025478029723 / 10000000000000), ⟨(966995148319181 / 100000000000000000), (9669951483191813 / 1000000000000000000)⟩, ⟨(336231856790609239 / 1000000000000000000), (168115928395304621 / 500000000000000000)⟩, ⟨(58830946239477543 / 250000000000000000), (9412951398316407 / 40000000000000000)⟩⟩
   middle := ⟨(7025478129723 / 10000000000000), ⟨(193399915674299 / 20000000000000000), (9669995783714953 / 1000000000000000000)⟩, ⟨(336231855695285779 / 1000000000000000000), (168115927847642891 / 500000000000000000)⟩, ⟨(58830948399732471 / 250000000000000000), (235323793598929887 / 1000000000000000000)⟩⟩
   right := ⟨(7025478229723 / 10000000000000), ⟨(193400801680649 / 20000000000000000), (9670040084032453 / 1000000000000000000)⟩, ⟨(67246370919992459 / 200000000000000000), (168115927299981149 / 500000000000000000)⟩, ⟨(235323802239948911 / 1000000000000000000), (117661901119974457 / 500000000000000000)⟩⟩
@@ -635,7 +636,7 @@ def qBracket41 : RadialArcPrice.Certificate where
 def evidence41 : PriceEvidence :=
   .bracket ⟨.q, (2 / 5), none, some (70254777 / 100000000), some (35127393 / 50000000), (16692833 / 50000000)⟩ qBracket41
 
-def qBracket42 : RadialArcPrice.Certificate where
+def qBracket42 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(1407733754497 / 2000000000000), ⟨(3588787980826887 / 250000000000000000), (14355151923307551 / 1000000000000000000)⟩, ⟨(13443487029073007 / 40000000000000000), (168043587863412589 / 500000000000000000)⟩, ⟨(236457677759825041 / 1000000000000000000), (59114419439956261 / 250000000000000000)⟩⟩
   middle := ⟨(1407733774497 / 2000000000000), ⟨(14355181526735847 / 1000000000000000000), (287103630534717 / 20000000000000000)⟩, ⟨(21005448414279687 / 62500000000000000), (67217434925694999 / 200000000000000000)⟩, ⟨(11822884315566969 / 50000000000000000), (236457686311339383 / 1000000000000000000)⟩⟩
   right := ⟨(1407733794497 / 2000000000000), ⟨(2871042226020259 / 200000000000000000), (7177605565050649 / 500000000000000000)⟩, ⟨(168043586765062393 / 500000000000000000), (336087173530124789 / 1000000000000000000)⟩, ⟨(29557211857856631 / 125000000000000000), (236457694862853051 / 1000000000000000000)⟩⟩
@@ -644,7 +645,7 @@ def qBracket42 : RadialArcPrice.Certificate where
 def evidence42 : PriceEvidence :=
   .bracket ⟨.q, (3 / 5), none, some (17596671 / 25000000), some (70386693 / 100000000), (3686751 / 10000000)⟩ qBracket42
 
-def qBracket43 : RadialArcPrice.Certificate where
+def qBracket43 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7107040169693 / 10000000000000), ⟨(27842142172049547 / 1000000000000000000), (556842843440991 / 20000000000000000)⟩, ⟨(20958181588876581 / 62500000000000000), (335330905422025299 / 1000000000000000000)⟩, ⟨(242152315203448743 / 1000000000000000000), (121076157601724373 / 500000000000000000)⟩⟩
   middle := ⟨(7107040269693 / 10000000000000), ⟨(6960539202057271 / 250000000000000000), (27842156808229087 / 1000000000000000000)⟩, ⟨(335330904308189843 / 1000000000000000000), (167665452154094923 / 500000000000000000)⟩, ⟨(15134520207303307 / 62500000000000000), (48430464663370583 / 200000000000000000)⟩⟩
   right := ⟨(7107040369693 / 10000000000000), ⟨(13921085722200011 / 500000000000000000), (1113686857776001 / 40000000000000000)⟩, ⟨(5239545362411787 / 15625000000000000), (335330903194354371 / 1000000000000000000)⟩, ⟨(242152331430256471 / 1000000000000000000), (121076165715128237 / 500000000000000000)⟩⟩
@@ -653,7 +654,7 @@ def qBracket43 : RadialArcPrice.Certificate where
 def evidence43 : PriceEvidence :=
   .bracket ⟨.q, (6 / 5), none, some (35535199 / 50000000), some (71070407 / 100000000), (47575159 / 100000000)⟩ qBracket43
 
-def qBracket44 : RadialArcPrice.Certificate where
+def qBracket44 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7138806792673 / 10000000000000), ⟨(2007361961873093 / 62500000000000000), (32117791389969491 / 1000000000000000000)⟩, ⟨(334975950837551603 / 1000000000000000000), (167487975418775803 / 500000000000000000)⟩, ⟨(122349639771241403 / 500000000000000000), (244699279542482809 / 1000000000000000000)⟩⟩
   middle := ⟨(7138806892673 / 10000000000000), ⟨(32117803830060383 / 1000000000000000000), (16058901915030193 / 500000000000000000)⟩, ⟨(418719937145793 / 1250000000000000), (334975949716634403 / 1000000000000000000)⟩, ⟨(122349643732951359 / 500000000000000000), (244699287465902721 / 1000000000000000000)⟩⟩
   right := ⟨(7138806992673 / 10000000000000), ⟨(16058908135072843 / 500000000000000000), (32117816270145689 / 1000000000000000000)⟩, ⟨(13399037943828687 / 40000000000000000), (167487974297858589 / 500000000000000000)⟩, ⟨(122349647694661023 / 500000000000000000), (244699295389322049 / 1000000000000000000)⟩⟩
@@ -662,7 +663,7 @@ def qBracket44 : RadialArcPrice.Certificate where
 def evidence44 : PriceEvidence :=
   .bracket ⟨.q, (7 / 5), none, some (2230877 / 3125000), some (71388073 / 100000000), (25613321 / 50000000)⟩ qBracket44
 
-def qBracket45 : RadialArcPrice.Certificate where
+def qBracket45 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7174581176847 / 10000000000000), ⟨(18126322901325273 / 500000000000000000), (36252645802650549 / 1000000000000000000)⟩, ⟨(167286767685799769 / 500000000000000000), (334573535371599541 / 1000000000000000000)⟩, ⟨(247496953120308159 / 1000000000000000000), (123748476560154081 / 500000000000000000)⟩⟩
   middle := ⟨(7174581276847 / 10000000000000), ⟨(3625265657999809 / 100000000000000000), (36252656579998093 / 1000000000000000000)⟩, ⟨(16728676712139521 / 50000000000000000), (334573534242790423 / 1000000000000000000)⟩, ⟨(123748480419568809 / 500000000000000000), (247496960839137621 / 1000000000000000000)⟩⟩
   right := ⟨(7174581376847 / 10000000000000), ⟨(4531583419667719 / 125000000000000000), (7250533471468351 / 200000000000000000)⟩, ⟨(334573533113981281 / 1000000000000000000), (83643383278495321 / 250000000000000000)⟩, ⟨(123748484278983259 / 500000000000000000), (247496968557966521 / 1000000000000000000)⟩⟩
@@ -671,7 +672,7 @@ def qBracket45 : RadialArcPrice.Certificate where
 def evidence45 : PriceEvidence :=
   .bracket ⟨.q, (8 / 5), none, some (71745809 / 100000000), some (35872909 / 50000000), (54916407 / 100000000)⟩ qBracket45
 
-def qBracket46 : RadialArcPrice.Certificate where
+def qBracket46 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(453511473593 / 625000000000), ⟨(4399700211315787 / 100000000000000000), (43997002113157873 / 1000000000000000000)⟩, ⟨(41705644474896653 / 125000000000000000), (333645155799173227 / 1000000000000000000)⟩, ⟨(253615984235907507 / 1000000000000000000), (25361598423590751 / 100000000000000000)⟩⟩
   middle := ⟨(453511479843 / 625000000000), ⟨(21998505272702579 / 500000000000000000), (43997010545405161 / 1000000000000000000)⟩, ⟨(83411288663170483 / 250000000000000000), (66729030930536387 / 200000000000000000)⟩, ⟨(50723198304332533 / 200000000000000000), (63403997880415667 / 250000000000000000)⟩⟩
   right := ⟨(453511486093 / 625000000000), ⟨(43997018977650289 / 1000000000000000000), (10999254744412573 / 250000000000000000)⟩, ⟨(166822576753095309 / 500000000000000000), (333645153506190621 / 1000000000000000000)⟩, ⟨(253615998807417319 / 1000000000000000000), (126807999403708661 / 500000000000000000)⟩⟩
@@ -680,7 +681,7 @@ def qBracket46 : RadialArcPrice.Certificate where
 def evidence46 : PriceEvidence :=
   .bracket ⟨.q, 2, none, some (9070229 / 12500000), some (72561841 / 100000000), (975041 / 1562500)⟩ qBracket46
 
-def qBracket47 : RadialArcPrice.Certificate where
+def qBracket47 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(739335047183 / 1000000000000), ⟨(5394004844886887 / 100000000000000000), (53940048448868873 / 1000000000000000000)⟩, ⟨(166026341394325229 / 500000000000000000), (332052682788650461 / 1000000000000000000)⟩, ⟨(52632042678220651 / 200000000000000000), (131580106695551629 / 500000000000000000)⟩⟩
   middle := ⟨(739335057183 / 1000000000000), ⟨(53940054737634191 / 1000000000000000000), (26970027368817097 / 500000000000000000)⟩, ⟨(66410536322676721 / 200000000000000000), (41506585201672951 / 125000000000000000)⟩, ⟨(65790055009662679 / 250000000000000000), (263160220038650719 / 1000000000000000000)⟩⟩
   right := ⟨(739335067183 / 1000000000000), ⟨(53940061026398361 / 1000000000000000000), (13485015256599591 / 250000000000000000)⟩, ⟨(332052680438116731 / 1000000000000000000), (166026340219058367 / 500000000000000000)⟩, ⟨(65790056671549437 / 250000000000000000), (263160226686197751 / 1000000000000000000)⟩⟩
@@ -689,7 +690,7 @@ def qBracket47 : RadialArcPrice.Certificate where
 def evidence47 : PriceEvidence :=
   .bracket ⟨.q, (13 / 5), none, some (73933501 / 100000000), some (7393351 / 10000000), (115411 / 156250)⟩ qBracket47
 
-def qBracket48 : RadialArcPrice.Certificate where
+def qBracket48 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(1506055171227 / 2000000000000), ⟨(15404717322661661 / 250000000000000000), (61618869290646647 / 1000000000000000000)⟩, ⟨(165212204383497417 / 500000000000000000), (330424408766994837 / 1000000000000000000)⟩, ⟨(135939668129365107 / 500000000000000000), (271879336258730217 / 1000000000000000000)⟩⟩
   middle := ⟨(1506055191227 / 2000000000000), ⟨(15404718576743589 / 250000000000000000), (61618874306974359 / 1000000000000000000)⟩, ⟨(66084881512819629 / 200000000000000000), (82606101891024537 / 250000000000000000)⟩, ⟨(33984917795027427 / 125000000000000000), (271879342360219419 / 1000000000000000000)⟩⟩
   right := ⟨(1506055211227 / 2000000000000), ⟨(962794989426583 / 15625000000000000), (12323775864660263 / 200000000000000000)⟩, ⟨(330424406361201437 / 1000000000000000000), (2065152539757509 / 6250000000000000)⟩, ⟨(33984918557713531 / 125000000000000000), (271879348461708251 / 1000000000000000000)⟩⟩
@@ -698,7 +699,7 @@ def qBracket48 : RadialArcPrice.Certificate where
 def evidence48 : PriceEvidence :=
   .bracket ⟨.q, (16 / 5), none, some (18825689 / 25000000), some (15060553 / 20000000), (85538997 / 100000000)⟩ qBracket48
 
-def qBracket49 : RadialArcPrice.Certificate where
+def qBracket49 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7573162337249 / 10000000000000), ⟨(63703126875900173 / 1000000000000000000), (3981445429743761 / 62500000000000000)⟩, ⟨(82476678635980381 / 250000000000000000), (329906714543921527 / 1000000000000000000)⟩, ⟨(54892497297160119 / 200000000000000000), (137231243242900299 / 500000000000000000)⟩⟩
   middle := ⟨(7573162437249 / 10000000000000), ⟨(63703131584951437 / 1000000000000000000), (796289144811893 / 12500000000000000)⟩, ⟨(65981342666516123 / 200000000000000000), (164953356666290309 / 500000000000000000)⟩, ⟨(274462492431907781 / 1000000000000000000), (34307811553988473 / 125000000000000000)⟩⟩
   right := ⟨(7573162537249 / 10000000000000), ⟨(63703136294002021 / 1000000000000000000), (7962892036750253 / 125000000000000000)⟩, ⟨(164953356060619843 / 500000000000000000), (329906712121239689 / 1000000000000000000)⟩, ⟨(68615624594503653 / 250000000000000000), (54892499675602923 / 200000000000000000)⟩⟩
@@ -707,7 +708,7 @@ def qBracket49 : RadialArcPrice.Certificate where
 def evidence49 : PriceEvidence :=
   .bracket ⟨.q, (17 / 5), none, some (3786581 / 5000000), some (75731629 / 100000000), (8946743 / 10000000)⟩ qBracket49
 
-def qBracket50 : RadialArcPrice.Certificate where
+def qBracket50 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7689815460063 / 10000000000000), ⟨(68772583738939847 / 1000000000000000000), (1375451674778797 / 20000000000000000)⟩, ⟨(164240230659331147 / 500000000000000000), (328480461318662297 / 1000000000000000000)⟩, ⟨(140583399926971131 / 500000000000000000), (56233359970788453 / 200000000000000000)⟩⟩
   middle := ⟨(7689815560063 / 10000000000000), ⟨(6877258775069173 / 100000000000000000), (68772587750691733 / 1000000000000000000)⟩, ⟨(328480460084826733 / 1000000000000000000), (20530028755301671 / 62500000000000000)⟩, ⟨(281166805409774517 / 1000000000000000000), (7029170135244363 / 25000000000000000)⟩⟩
   right := ⟨(7689815660063 / 10000000000000), ⟨(13754518352488617 / 200000000000000000), (4298286985152693 / 62500000000000000)⟩, ⟨(328480458850991153 / 1000000000000000000), (82120114712747789 / 250000000000000000)⟩, ⟨(35145851370700807 / 125000000000000000), (281166810965606459 / 1000000000000000000)⟩⟩
@@ -716,7 +717,7 @@ def qBracket50 : RadialArcPrice.Certificate where
 def evidence50 : PriceEvidence :=
   .bracket ⟨.q, 4, none, some (9612269 / 12500000), some (76898161 / 100000000), (20266787 / 20000000)⟩ qBracket50
 
-def qBracket51 : RadialArcPrice.Certificate where
+def qBracket51 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7787707356897 / 10000000000000), ⟨(72461726574798181 / 1000000000000000000), (9057715821849773 / 125000000000000000)⟩, ⟨(327263607901159439 / 1000000000000000000), (163631803950579721 / 500000000000000000)⟩, ⟨(143229384354182899 / 500000000000000000), (286458768708365801 / 1000000000000000000)⟩⟩
   middle := ⟨(7787707456897 / 10000000000000), ⟨(72461730114202929 / 1000000000000000000), (18115432528550733 / 250000000000000000)⟩, ⟨(327263606648952277 / 1000000000000000000), (8181590166223807 / 25000000000000000)⟩, ⟨(286458773968919861 / 1000000000000000000), (35807346746114983 / 125000000000000000)⟩⟩
   right := ⟨(7787707556897 / 10000000000000), ⟨(14492346730721447 / 200000000000000000), (36230866826803619 / 500000000000000000)⟩, ⟨(40907950674593137 / 125000000000000000), (327263605396745099 / 1000000000000000000)⟩, ⟨(57291755845894727 / 200000000000000000), (143229389614736819 / 500000000000000000)⟩⟩
@@ -725,7 +726,7 @@ def qBracket51 : RadialArcPrice.Certificate where
 def evidence51 : PriceEvidence :=
   .bracket ⟨.q, (23 / 5), none, some (7787707 / 10000000), some (77877079 / 100000000), (22658191 / 20000000)⟩ qBracket51
 
-def qBracket52 : RadialArcPrice.Certificate where
+def qBracket52 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(1954114009993 / 2500000000000), ⟨(36730643395718759 / 500000000000000000), (73461286791437521 / 1000000000000000000)⟩, ⟨(81725712583398507 / 250000000000000000), (326902850333594031 / 1000000000000000000)⟩, ⟨(7198982691557607 / 25000000000000000), (287959307662304283 / 1000000000000000000)⟩⟩
   middle := ⟨(1954114034993 / 2500000000000), ⟨(1836532255169901 / 25000000000000000), (73461290206796043 / 1000000000000000000)⟩, ⟨(81725712269018617 / 250000000000000000), (326902849076074471 / 1000000000000000000)⟩, ⟨(287959312841117401 / 1000000000000000000), (71989828210279351 / 250000000000000000)⟩⟩
   right := ⟨(1954114059993 / 2500000000000), ⟨(3673064681107707 / 50000000000000000), (73461293622154143 / 1000000000000000000)⟩, ⟨(32690284781855489 / 100000000000000000), (326902847818554893 / 1000000000000000000)⟩, ⟨(143979659009965121 / 500000000000000000), (57591863603986049 / 200000000000000000)⟩⟩
@@ -734,7 +735,7 @@ def qBracket52 : RadialArcPrice.Certificate where
 def evidence52 : PriceEvidence :=
   .bracket ⟨.q, (24 / 5), none, some (78164557 / 100000000), some (39082283 / 50000000), (117291467 / 100000000)⟩ qBracket52
 
-def qBracket53 : RadialArcPrice.Certificate where
+def qBracket53 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(7843440374151 / 10000000000000), ⟨(18591944130013441 / 250000000000000000), (74367776520053767 / 1000000000000000000)⟩, ⟨(40820356004728611 / 125000000000000000), (326562848037828891 / 1000000000000000000)⟩, ⟨(289346641681787289 / 1000000000000000000), (72336660420446823 / 250000000000000000)⟩⟩
   middle := ⟨(7843440474151 / 10000000000000), ⟨(37183889912064241 / 500000000000000000), (14873555964825697 / 200000000000000000)⟩, ⟨(163281423387678027 / 500000000000000000), (326562846775356057 / 1000000000000000000)⟩, ⟨(28934664678579161 / 100000000000000000), (289346646785791613 / 1000000000000000000)⟩⟩
   right := ⟨(7843440574151 / 10000000000000), ⟨(74367783128202797 / 1000000000000000000), (185919457820507 / 2500000000000000)⟩, ⟨(163281422756441601 / 500000000000000000), (65312569102576641 / 200000000000000000)⟩, ⟨(289346651889795657 / 1000000000000000000), (14467332594489783 / 50000000000000000)⟩⟩
@@ -743,7 +744,7 @@ def qBracket53 : RadialArcPrice.Certificate where
 def evidence53 : PriceEvidence :=
   .bracket ⟨.q, 5, none, some (98043 / 125000), some (78434409 / 100000000), (121297997 / 100000000)⟩ qBracket53
 
-def qBracket54 : RadialArcPrice.Certificate where
+def qBracket54 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(3946286566047 / 5000000000000), ⟨(3037745688496247 / 40000000000000000), (37971821106203089 / 500000000000000000)⟩, ⟨(32594036025876821 / 100000000000000000), (325940360258768213 / 1000000000000000000)⟩, ⟨(291821799934718053 / 1000000000000000000), (36477724991839757 / 125000000000000000)⟩⟩
   middle := ⟨(3946286616047 / 5000000000000), ⟨(4746477832839087 / 62500000000000000), (15188729065085079 / 200000000000000000)⟩, ⟨(325940358987356889 / 1000000000000000000), (81485089746839223 / 250000000000000000)⟩, ⟨(291821804907058971 / 1000000000000000000), (145910902453529487 / 500000000000000000)⟩⟩
   right := ⟨(3946286666047 / 5000000000000), ⟨(37971824219222117 / 500000000000000000), (75943648438444237 / 1000000000000000000)⟩, ⟨(6518807154318911 / 20000000000000000), (325940357715945553 / 1000000000000000000)⟩, ⟨(72955452469849907 / 250000000000000000), (291821809879399631 / 1000000000000000000)⟩⟩
@@ -752,7 +753,7 @@ def qBracket54 : RadialArcPrice.Certificate where
 def evidence54 : PriceEvidence :=
   .bracket ⟨.q, (27 / 5), none, some (2466429 / 3125000), some (78925737 / 100000000), (64663253 / 50000000)⟩ qBracket54
 
-def qBracket55 : RadialArcPrice.Certificate where
+def qBracket55 : DiskCovering.N17.Lower.Energy.RadialArcPrice.Certificate where
   left := ⟨(8067117883747 / 10000000000000), ⟨(80850079608821133 / 1000000000000000000), (5053129975551321 / 62500000000000000)⟩, ⟨(161846991823767763 / 500000000000000000), (323693983647535529 / 1000000000000000000)⟩, ⟨(300120675869779261 / 1000000000000000000), (4689385560465301 / 15625000000000000)⟩⟩
   middle := ⟨(8067117983747 / 10000000000000), ⟨(80850082140195601 / 1000000000000000000), (20212520535048901 / 250000000000000000)⟩, ⟨(32369398234516321 / 100000000000000000), (323693982345163213 / 1000000000000000000)⟩, ⟨(150060340208543377 / 500000000000000000), (300120680417086757 / 1000000000000000000)⟩⟩
   right := ⟨(8067118083747 / 10000000000000), ⟨(80850084671569773 / 1000000000000000000), (5053130291973111 / 62500000000000000)⟩, ⟨(2589551848342327 / 8000000000000000), (161846990521395439 / 500000000000000000)⟩, ⟨(300120684964394021 / 1000000000000000000), (37515085620549253 / 125000000000000000)⟩⟩
@@ -761,4 +762,4 @@ def qBracket55 : RadialArcPrice.Certificate where
 def evidence55 : PriceEvidence :=
   .bracket ⟨.q, (37 / 5), none, some (10083897 / 12500000), some (16134237 / 20000000), (4241731 / 2500000)⟩ qBracket55
 
-end DiskCovering.N17.Classification.ActualPrice
+end DiskCovering.N17.Lower.Classification.ActualPriceInput.ActualPrice

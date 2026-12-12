@@ -7,9 +7,11 @@ public import DiskCovering.Geometry.CentralPatch.CentralBarrier
 
 /-! Actual outer, shell, and deep layers before any graph classification. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
+open Root (radius_lt_quarter radius_lt_upper)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open CentralBarrier TwoLayerBoundaryCount
+open Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 
 def centralRadius : ℚ := 1-2*AngularCaps.upper
@@ -79,4 +81,4 @@ theorem Prepared25.b17_layer_counts {ρ : ℝ} (C : Prepared25 ρ)
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

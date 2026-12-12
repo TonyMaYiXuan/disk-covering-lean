@@ -4,10 +4,7 @@ public import DiskCovering.Exact.Certificate.FinsetCheck
 public import DiskCovering.N20.Lower.Classification.CoreData
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Sort
-
-meta import DiskCovering.Exact.Certificate.FinsetCheck
 meta import DiskCovering.N20.Lower.Classification.CoreData
-meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 @[expose] public section
 
@@ -26,9 +23,9 @@ not the desired polygonal face count.  The pure checker compares every
 complete output with the already independently generated full face sets.
 -/
 
-namespace DiskCovering.N20.Classification.FiniteCoreBridge
+namespace DiskCovering.N20.Lower.Classification.FiniteCoreBridge
 
-open CoreEnumeration
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 abbrev Edge := ℕ × ℕ
 abbrev Tri := ℕ × ℕ × ℕ
@@ -37,7 +34,7 @@ abbrev State := Finset Tri
 def sites (t : Tri) : Face := {t.1,t.2.1,t.2.2}
 def directedEdges (t : Tri) : Finset Edge :=
   {(t.1,t.2.1),(t.2.1,t.2.2),(t.2.2,t.1)}
-def faceSet (S : State) : CoreEnumeration.Complex := S.image sites
+def faceSet (S : State) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex := S.image sites
 
 def edgeList (n : ℕ) : List Edge :=
   (List.range n).flatMap fun a =>
@@ -308,7 +305,7 @@ def needed (n k : ℕ) (S : State) : Option Request :=
   | some t => some (.face (sites t))
   | none => (first (residualPositive k S) (edgeList n)).map Request.edge
 
-def search : ℕ → ℕ → ℕ → State → Finset CoreEnumeration.Complex
+def search : ℕ → ℕ → ℕ → State → Finset DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex
   | 0,n,k,S => if needed n k S=none then {faceSet S} else ∅
   | fuel+1,n,k,S =>
       match needed n k S with
@@ -465,11 +462,11 @@ theorem search_complete (fuel n k : ℕ) {T S : State}
 
 def vertexCount (k : ℕ) (deep : Bool) : ℕ := k+(if deep then 1 else 0)
 
-def generated (k : ℕ) (deep : Bool) : Finset CoreEnumeration.Complex :=
+def generated (k : ℕ) (deep : Bool) : Finset DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex :=
   let n := vertexCount k deep
   search («universe» n).card n k ∅
 
-def deepNeighbors (k : ℕ) (F : CoreEnumeration.Complex) : Finset ℕ :=
+def deepNeighbors (k : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Finset ℕ :=
   F.biUnion fun f => if k ∈ f then f.erase k else ∅
 
 def check (c : Catalogue) : Bool :=
@@ -479,7 +476,7 @@ def check (c : Catalogue) : Bool :=
 
 /-- These five checks exhaust the actual oriented-clique search.  Each
 leaf is compared as a complete face set, rather than by a count or hash. -/
-theorem actual_check (i : Fin 5) : check (CoreData.actual i)=true := by
+theorem actual_check (i : Fin 5) : check (DiskCovering.N20.Lower.Classification.CoreData.actual i)=true := by
   revert i
   native_decide
 
@@ -495,16 +492,16 @@ theorem generated_complete {k : ℕ} {deep : Bool} {T : State}
 /-- The resulting presentation is a theorem about the given actual full
 oriented face family. No presentation or membership premise is supplied. -/
 theorem actual_presentation (i : Fin 5) {T : State}
-    (hvalid : T ⊆ «universe» (vertexCount (CoreData.actual i).circle (CoreData.actual i).deep))
-    (hu : Unique (vertexCount (CoreData.actual i).circle (CoreData.actual i).deep) T)
-    (hr : NoReverse (CoreData.actual i).circle T)
-    (hf : Free (vertexCount (CoreData.actual i).circle (CoreData.actual i).deep) T)
-    (hflag : Flag (vertexCount (CoreData.actual i).circle (CoreData.actual i).deep) T)
-    (hb : Boundary (vertexCount (CoreData.actual i).circle (CoreData.actual i).deep)
-      (CoreData.actual i).circle T)
-    (hdegree : (CoreData.actual i).deep=true →
-      4 ≤ (deepNeighbors (CoreData.actual i).circle (faceSet T)).card) :
-    CorePresentation (CoreData.actual i).circle (CoreData.actual i).deep (faceSet T) := by
+    (hvalid : T ⊆ «universe» (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep))
+    (hu : Unique (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep) T)
+    (hr : NoReverse (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle T)
+    (hf : Free (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep) T)
+    (hflag : Flag (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep) T)
+    (hb : Boundary (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep)
+      (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle T)
+    (hdegree : (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep=true →
+      4 ≤ (deepNeighbors (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (faceSet T)).card) :
+    CorePresentation (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep (faceSet T) := by
   have h := actual_check i
   unfold check at h
   simp only [Finset.checkAll_eq_true, decide_eq_true_eq] at h
@@ -513,8 +510,8 @@ theorem actual_presentation (i : Fin 5) {T : State}
 /-! One-step extension rejection.  This identifies the complete III face
 family after a supported filling has been identified with a template. -/
 
-def edges (F : CoreEnumeration.Complex) : Finset Face := F.biUnion fun f => f.powersetCard 2
-def unorderedTriangles (n : ℕ) : CoreEnumeration.Complex := (Finset.range n).powersetCard 3
+def edges (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Finset Face := F.biUnion fun f => f.powersetCard 2
+def unorderedTriangles (n : ℕ) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex := (Finset.range n).powersetCard 3
 
 theorem count_pos_iff (T : State) (e : Edge) :
     0 < count T e ↔ ∃ t ∈ T,e ∈ directedEdges t := by
@@ -597,14 +594,14 @@ theorem unordered_flag {n : ℕ} {T : State} (hflag : Flag n T)
     exact Finset.insert_subset_iff.mpr ⟨hp.1, Finset.singleton_subset_iff.mpr hp.2⟩
   · simp [hvalid.2.2]
 
-def cliqueClosure (n : ℕ) (E : Finset Face) : CoreEnumeration.Complex :=
+def cliqueClosure (n : ℕ) (E : Finset Face) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex :=
   (unorderedTriangles n).filter fun f => ∀ e ∈ f.powersetCard 2, e ∈ E
 
-def extensionConflict (n : ℕ) (F : CoreEnumeration.Complex) (t : Face) : Prop :=
+def extensionConflict (n : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (t : Face) : Prop :=
   ∃ g ∈ cliqueClosure n (edges F ∪ t.powersetCard 2),
     g ∉ F ∧ ∃ e ∈ g.powersetCard 2, e ∈ edges F
 
-instance (n : ℕ) (F : CoreEnumeration.Complex) (t : Face) : Decidable (extensionConflict n F t) := by
+instance (n : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (t : Face) : Decidable (extensionConflict n F t) := by
   unfold extensionConflict
   infer_instance
 
@@ -614,10 +611,10 @@ def extensionCheck (c : Catalogue) : Bool :=
       Disjoint (t.powersetCard 2) (edges F) →
         extensionConflict (vertexCount c.circle c.deep) F t)
 
-theorem actual_extensionCheck (i : Fin 5) : extensionCheck (CoreData.actual i)=true := by
+theorem actual_extensionCheck (i : Fin 5) : extensionCheck (DiskCovering.N20.Lower.Classification.CoreData.actual i)=true := by
   revert i; native_decide
 
-theorem edges_mono {F G : CoreEnumeration.Complex} (h : F ⊆ G) : edges F ⊆ edges G := by
+theorem edges_mono {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex} (h : F ⊆ G) : edges F ⊆ edges G := by
   intro e he
   obtain ⟨f,hf,hef⟩ := Finset.mem_biUnion.mp he
   exact Finset.mem_biUnion.mpr ⟨f,h hf,hef⟩
@@ -625,13 +622,13 @@ theorem edges_mono {F G : CoreEnumeration.Complex} (h : F ⊆ G) : edges F ⊆ e
 /-- Any additional III face would be edge-disjoint from the filling by
 actual one/two-face incidence.  Its three-clique closure immediately forces
 a new face sharing an old edge, contradicting that same incidence fact. -/
-theorem no_extension (i : Fin 5) {F T : CoreEnumeration.Complex}
-    (hF : F ∈ cores (CoreData.actual i).circle (CoreData.actual i).deep)
+theorem no_extension (i : Fin 5) {F T : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
+    (hF : F ∈ cores (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep)
     (hsub : F ⊆ T)
     (hvalid : T ⊆ unorderedTriangles
-      (vertexCount (CoreData.actual i).circle (CoreData.actual i).deep))
+      (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep))
     (hflag : ∀ f ∈ unorderedTriangles
-      (vertexCount (CoreData.actual i).circle (CoreData.actual i).deep),
+      (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep),
       (∀ e ∈ f.powersetCard 2, e ∈ edges T) → f ∈ T)
     (hnew : ∀ f ∈ T, f ∉ F → Disjoint (f.powersetCard 2) (edges F)) : T=F := by
   apply Finset.Subset.antisymm _ hsub
@@ -653,13 +650,13 @@ theorem no_extension (i : Fin 5) {F T : CoreEnumeration.Complex}
 is an executable finite relation closure, with its own semantic induction;
 no decision procedure for an infinite walk type is used. -/
 
-def reached (F : CoreEnumeration.Complex) : ℕ → ℕ → Finset ℕ
+def reached (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : ℕ → ℕ → Finset ℕ
   | 0,a => {a}
   | fuel+1,a =>
       let S := reached F fuel a
       S ∪ F.biUnion (fun f => if ∃ v ∈ S,v ∈ f then f else ∅)
 
-theorem reached_sound {α : Type*} (F : CoreEnumeration.Complex) (p : ℕ → α) (r : α → α → Prop)
+theorem reached_sound {α : Type*} (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (p : ℕ → α) (r : α → α → Prop)
     (hr : ∀ a, r a a) (ht : ∀ ⦃a b c⦄, r a b → r b c → r a c)
     (he : ∀ f ∈ F,∀ a ∈ f,∀ b ∈ f,r (p a) (p b))
     (fuel a b : ℕ) (hb : b ∈ reached F fuel a) : r (p a) (p b) := by
@@ -684,17 +681,17 @@ def connectedCheck (c : Catalogue) : Bool :=
     (Finset.range n).checkAll fun a =>
       (Finset.range n).checkAll fun b => decide (b ∈ reached F n a)
 
-theorem actual_connectedCheck (i : Fin 5) : connectedCheck (CoreData.actual i)=true := by
+theorem actual_connectedCheck (i : Fin 5) : connectedCheck (DiskCovering.N20.Lower.Classification.CoreData.actual i)=true := by
   revert i; native_decide
 
-theorem connected_sound (i : Fin 5) {F : CoreEnumeration.Complex}
-    (hF : F ∈ cores (CoreData.actual i).circle (CoreData.actual i).deep)
+theorem connected_sound (i : Fin 5) {F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
+    (hF : F ∈ cores (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep)
     {α : Type*} (p : ℕ → α) (r : α → α → Prop)
     (hr : ∀ a, r a a) (ht : ∀ ⦃a b c⦄, r a b → r b c → r a c)
     (he : ∀ f ∈ F,∀ a ∈ f,∀ b ∈ f,r (p a) (p b))
     (a b : ℕ)
-    (ha : a < vertexCount (CoreData.actual i).circle (CoreData.actual i).deep)
-    (hb : b < vertexCount (CoreData.actual i).circle (CoreData.actual i).deep) :
+    (ha : a < vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep)
+    (hb : b < vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep) :
     r (p a) (p b) := by
   have hc := actual_connectedCheck i
   unfold connectedCheck at hc
@@ -702,5 +699,5 @@ theorem connected_sound (i : Fin 5) {F : CoreEnumeration.Complex}
   exact reached_sound F p r hr ht he _ a b
     (hc F hF a (Finset.mem_range.mpr ha) b (Finset.mem_range.mpr hb))
 
-end DiskCovering.N20.Classification.FiniteCoreBridge
+end DiskCovering.N20.Lower.Classification.FiniteCoreBridge
 

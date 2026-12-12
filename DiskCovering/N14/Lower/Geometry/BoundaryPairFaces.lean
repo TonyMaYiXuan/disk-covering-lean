@@ -9,9 +9,11 @@ public import DiskCovering.Geometry.Radial.RadialBoundaryVertices
 only occupy endpoints of the actual shared segment; a boundary endpoint
 cannot also be a triple witness. -/
 
-namespace DiskCovering.BoundaryPairFaces
+namespace DiskCovering.N14.Lower.Geometry.BoundaryPairFaces
+open DiskCovering.Geometry.Basic (PreparedCover PreparedRadialCover blend blend_sqNorm sqDist_pos sqNorm unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 theorem witness_inside {budget : ℕ} {ρ : ℝ} (C : PreparedCover budget ρ) (f : C.Face) :
@@ -61,7 +63,7 @@ theorem at_most_one_face_of_boundary_contact {budget : ℕ} {ρ : ℝ}
   obtain ⟨a, b, hai, haj, hbi, hbj, hsegment⟩ :=
     shared_pair_cell_is_segment C.center C.centers_injective hij ⟨p, hpi, hpj⟩
   obtain ⟨w, hw, hwi, hwj, _⟩ :=
-    ActualPairSupport.strict_pair_witness C ⟨hij, p, hpi, hpj⟩
+    DiskCovering.N14.Lower.Geometry.ActualPairSupport.strict_pair_witness C ⟨hij, p, hpi, hpj⟩
   have hab : a ≠ b := by
     intro he
     obtain ⟨s, _, _, hs⟩ := (hsegment p).1 ⟨hpi, hpj⟩
@@ -106,7 +108,7 @@ theorem at_most_one_face_of_boundary_contact {budget : ℕ} {ρ : ℝ}
     have hi := witness_inside C g
     rw [he, hp] at hi
     linarith
-  apply VoronoiFace.witness_injective C.general_position.no_three
+  apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective C.general_position.no_three
     C.general_position.no_four C.general_position.no_boundary_three
   rcases hpEnd with hpa | hpb
   · have hfb := hfEnd.resolve_left (fun he => hfp (he.trans hpa.symm))
@@ -126,7 +128,7 @@ theorem unique_face_of_boundary_contact {budget : ℕ} {ρ : ℝ}
     (hpi : VoronoiCell C.center i p) (hpj : VoronoiCell C.center j p) :
     ∃! f : C.toPreparedCover.Face, i ∈ f.val ∧ j ∈ f.val := by
   obtain ⟨q, k, _, hki, hkj, hqi, hqj, hqk⟩ :=
-    RadialBoundaryVertices.boundary_switch_has_inner_triple C.normalizedCover hρ
+    DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices.boundary_switch_has_inner_triple C.normalizedCover hρ
       hij hp hpi hpj
   obtain ⟨f, hf, _⟩ := triple_voronoi_tie_mem_faces C.center C.general_position.no_three
     hij hkj.symm hki.symm hqi hqj hqk
@@ -149,4 +151,4 @@ theorem all_faces_of_two {budget : ℕ} {ρ : ℝ} (C : PreparedCover budget ρ)
     f g h hif hjf hig hjg hih hjh hfg hn.1.symm hn.2.symm
 
 end
-end DiskCovering.BoundaryPairFaces
+end DiskCovering.N14.Lower.Geometry.BoundaryPairFaces

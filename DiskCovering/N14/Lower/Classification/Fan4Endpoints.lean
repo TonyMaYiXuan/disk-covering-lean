@@ -9,13 +9,15 @@ public import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
 /-! Actual producers for the Fan4 EndpointMidpoint.midpoint obstruction. The two endpoint
 owners each retain both of their own boundary anchors, and both owners are
 joined to the same actual inner label through actual Voronoi faces. -/
-namespace DiskCovering.N14.Classification.Fan4Endpoints
-open UnitDiskVoronoi EndpointMidpoint
+namespace DiskCovering.N14.Lower.Classification.Fan4Endpoints
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.EndpointMidpoint
 noncomputable section
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 def arcMidpoint (i : Fin D.boundaryCount) : Point :=
-  EndpointMidpoint.midpoint (D.cycle.turns i.castSucc) (D.cycle.turns i.succ)
+  DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint (D.cycle.turns i.castSucc) (D.cycle.turns i.succ)
 
 theorem owner_lens (hρ : ρ<radiusMajorant) (i : Fin D.boundaryCount) :
     length (vsub (arcMidpoint D i) (D.prepared.center (D.cycle.owner i)))≤
@@ -35,7 +37,7 @@ theorem owner_near_inner (i : Fin D.boundaryCount) (x : Fin D.prepared.m)
   have hx' : sqDist (D.prepared.center x)
       (D.prepared.toPreparedCover.faceWitness f)≤ρ^2 := by
     convert D.actual_face_rods f hx using 1; unfold sqDist; ring
-  have hdist := TwoDiskFiveCycle.same_disk_sqDist_le hi' hx'
+  have hdist := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hi' hx'
   apply length_le_of_sq_le (by have := D.prepared.cover.1; positivity)
   change sqDist _ _≤(2*ρ)^2
   nlinarith only [hdist]
@@ -71,13 +73,13 @@ theorem endpoint_lens_lifted (hρ : ρ<radiusMajorant)
     (hb₀ : boundaryPoint b₀=boundaryPoint (D.cycle.turns j.castSucc))
     (hb₁ : boundaryPoint b₁=boundaryPoint (D.cycle.turns j.succ))
     (ha : a₁-a₀=D.responsibility i) (hb : b₁-b₀=D.responsibility j) :
-    length (vsub (EndpointMidpoint.midpoint a₀ a₁) (EndpointMidpoint.midpoint b₀ b₁))≤
+    length (vsub (DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint a₀ a₁) (DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint b₀ b₁))≤
       4*radiusMajorant+slack radiusMajorant (a₁-a₀)+slack radiusMajorant (b₁-b₀) := by
   have h := endpoint_lens D hρ i j x f g hi hxf hj hxg
-  have hmA : EndpointMidpoint.midpoint a₀ a₁=arcMidpoint D i := by simp only [EndpointMidpoint.midpoint,arcMidpoint,ha₀,ha₁]
-  have hmB : EndpointMidpoint.midpoint b₀ b₁=arcMidpoint D j := by simp only [EndpointMidpoint.midpoint,arcMidpoint,hb₀,hb₁]
+  have hmA : DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint a₀ a₁=arcMidpoint D i := by simp only [DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint,arcMidpoint,ha₀,ha₁]
+  have hmB : DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint b₀ b₁=arcMidpoint D j := by simp only [DiskCovering.Geometry.Basic.EndpointMidpoint.midpoint,arcMidpoint,hb₀,hb₁]
   rw [hmA,hmB,ha,hb]
   linarith
 
 end
-end DiskCovering.N14.Classification.Fan4Endpoints
+end DiskCovering.N14.Lower.Classification.Fan4Endpoints

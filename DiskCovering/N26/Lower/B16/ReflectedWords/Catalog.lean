@@ -1,15 +1,18 @@
 module
 
-public import DiskCovering.N26.Lower.B16.ReflectedWords.Blocks.Block000
+public import DiskCovering.N26.Lower.B16.ReflectedWords.Blocks
 public import DiskCovering.N26.Lower.B16.PentagonWords.Complete
-meta import DiskCovering.N26.Lower.B16.ReflectedWords.Blocks.Block000
+meta import DiskCovering.N26.Lower.B16.ReflectedWords.Blocks
 meta import DiskCovering.N26.Lower.B16.PentagonWords.Complete
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16ReflectedWords
-open B16PentagonWords Classification Classification.ActualCentral TwoLayerBoundaryCount CentralRootBlock
-open B16Ring B16UncappedWords
+namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open PentagonWords.Residual.B16PentagonWords DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open Ring.Residual.B16Ring UncappedWords.Residual.B16UncappedWords
 
 def blocks : List (Subtype (fun s : Slice => s.check=true)) := [
   ⟨Block000.plan,Block000.checked⟩,
@@ -65,7 +68,7 @@ def words := blocks.map (fun s => s.val.word)
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
-private theorem hard : blocks.all (fun s => s.val.hard.all (fun c => B16HardPairs.covers (model s.val.word c)))=true := by
+private theorem hard : blocks.all (fun s => s.val.hard.all (fun c => HardPairs.Residual.B16HardPairs.covers (model s.val.word c)))=true := by
   native_decide
 
 theorem actual_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
@@ -74,7 +77,7 @@ theorem actual_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame
     (uncap : IsEmpty (OwnerFace D.center)) (cap : R≤workingUpper) : word D A hb cut∉words := by
   intro found
   obtain ⟨s,mem,name⟩ := List.mem_map.mp found
-  have hole := Slice.sound D A hb cut s8 ten full uncap cap s.val s.property name
+  have hole := PentagonWords.Residual.B16PentagonWords.Slice.sound D A hb cut s8 ten full uncap cap s.val s.property name
   have price := List.all_eq_true.mp (List.all_eq_true.mp hard s mem) _ hole
   rw [name] at price
   have net : ∀f∈model (word D A hb cut) (centralCode D A hb cut),
@@ -84,6 +87,6 @@ theorem actual_excluded {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame
     · exact List.mem_append_left _ (by simpa only [pins_eq] using inner)
     · exact List.mem_append_right _ (ordinary_real D A hb full uncap cut f outer)
   obtain ⟨T⟩ := full_face_realization D A hb full cut (by omega) net
-  exact B16HardPairs.excludes hm cap T price
+  exact HardPairs.Residual.B16HardPairs.excludes hm cap T price
 
-end DiskCovering.N26.Residual.B16ReflectedWords
+end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords

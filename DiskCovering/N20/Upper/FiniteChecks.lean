@@ -3,73 +3,9 @@ module
 public import DiskCovering.N20.Upper.Interval
 public import DiskCovering.N20.Upper.MeshData
 public import DiskCovering.N20.Upper.FaceData
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Exact.Matrix.HarmonicResponse
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Certificate.FastFin
-meta import DiskCovering.Exact.Certificate.FiniteRangeCheck
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Matrix.SparseAccum
-meta import DiskCovering.Exact.Root.BoxContraction
-meta import DiskCovering.Exact.Root.RootIsolation
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Rod.MeshCertificate
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.N20.Root.Certificate
-meta import DiskCovering.N20.Root.Checker
-meta import DiskCovering.N20.Root.CheckerCore
-meta import DiskCovering.N20.Root.Data
-meta import DiskCovering.N20.Root.DataSample
-meta import DiskCovering.N20.Root.Input
-meta import DiskCovering.N20.Root.IntegerArithmetic
-meta import DiskCovering.N20.Root.IntegerBlockAssembly
-meta import DiskCovering.N20.Root.IntegerBlockRuntime
-meta import DiskCovering.N20.Root.IntegerBlockSample
-meta import DiskCovering.N20.Root.IntegerBoth
-meta import DiskCovering.N20.Root.IntegerBounds
-meta import DiskCovering.N20.Root.IntegerCertificate
-meta import DiskCovering.N20.Root.IntegerCertificate.Block000
-meta import DiskCovering.N20.Root.IntegerCertificate.Block001
-meta import DiskCovering.N20.Root.IntegerCertificate.Block002
-meta import DiskCovering.N20.Root.IntegerCertificate.Block003
-meta import DiskCovering.N20.Root.IntegerCertificate.Block004
-meta import DiskCovering.N20.Root.IntegerCertificate.Block005
-meta import DiskCovering.N20.Root.IntegerCertificate.Block006
-meta import DiskCovering.N20.Root.IntegerCertificate.Block007
-meta import DiskCovering.N20.Root.IntegerCheckerBridge
-meta import DiskCovering.N20.Root.IntegerCurvature
-meta import DiskCovering.N20.Root.IntegerFoldRows
-meta import DiskCovering.N20.Root.IntegerLogicalRows
-meta import DiskCovering.N20.Root.IntegerRowValues
-meta import DiskCovering.N20.Root.IntegerRuntime
-meta import DiskCovering.N20.Root.IntegerSampleThree
-meta import DiskCovering.N20.Root.IntegerScaling
-meta import DiskCovering.N20.Root.IntegerSparse
-meta import DiskCovering.N20.Root.IntegralCoefficients
-meta import DiskCovering.N20.Root.Inverse.Block000
-meta import DiskCovering.N20.Root.Inverse.Block001
-meta import DiskCovering.N20.Root.Inverse.Block002
-meta import DiskCovering.N20.Root.Inverse.Block003
-meta import DiskCovering.N20.Root.Isolated
-meta import DiskCovering.N20.Root.PolynomialCoefficients
-meta import DiskCovering.N20.Root.PolynomialData
-meta import DiskCovering.N20.Root.PolynomialEquations
-meta import DiskCovering.N20.Root.PolynomialEvaluation
-meta import DiskCovering.N20.Root.PolynomialModel
-meta import DiskCovering.N20.Root.Quadratic
-meta import DiskCovering.N20.Root.QuadraticInput
-meta import DiskCovering.N20.Root.RadiusBounds
-meta import DiskCovering.N20.Root.System
-meta import DiskCovering.N20.Upper.FaceData
 meta import DiskCovering.N20.Upper.Interval
 meta import DiskCovering.N20.Upper.MeshData
+meta import DiskCovering.N20.Upper.FaceData
 
 @[expose] public section
 
@@ -79,8 +15,10 @@ own witness coordinates and exact rods; the other six use exact rational
 witnesses and a strict X80 interval inequality. -/
 
 namespace DiskCovering.N20.Upper.FiniteChecks
+open Geometry.Rod (orient)
+open Geometry.Basic (cross sqNorm)
 
-open DiskCovering.Interval
+open Exact.Interval
 open IntervalMesh
 open scoped BigOperators
 

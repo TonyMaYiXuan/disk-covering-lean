@@ -2,15 +2,18 @@ module
 
 public import DiskCovering.N26.Lower.Minimality.EightSupport
 public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
-public import DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.BoundaryLinks
+public import DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi
 meta import DiskCovering.N26.Lower.Minimality.EightSupport
-meta import DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.BoundaryLinks
+meta import DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.Cuts
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle VoronoiInteriorLink
-open VoronoiFaceCoefficients VoronoiCycleFilling VoronoiWalkChains
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Cuts
+open DiskCovering.N26.Lower.Residual (edge)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
 open scoped Classical BigOperators
 noncomputable section
 
@@ -34,11 +37,11 @@ def owner (i : Fin 16) := D.boundary.owner (finCongr hb.symm i)
 theorem owner_injective : Function.Injective (owner D hb) := D.boundary.owner_injective.comp (finCongr hb.symm).injective
 
 theorem next (i : Fin 16) : finCongr hb.symm (finRotate 16 i)=D.boundary.next (finCongr hb.symm i) := by
-  rw [D.boundary.next_eq_finRotate,FiniteCyclicRecurrence.finCongr_rotate]
+  rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate]
 
 theorem spoke (i : Fin 16) : VoronoiAdjacent D.center (owner D hb i) (owner D hb (finRotate 16 i)) := by
   simp only [owner,next D hb]
-  exact D.boundary.boundary_step_adjacent D.normalizedCover D.rho_half _
+  exact (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundary_step_adjacent D.boundary) D.normalizedCover D.rho_half _
 
 def rimEdge (i : Fin 16) : Edge D.center := edgeOfAdjacent (spoke D hb i)
 
@@ -52,18 +55,18 @@ theorem rim_inj : Function.Injective (rimEdge D hb) := by
   exact no_repeat i j (Finset.image_injective (owner_injective D hb) h)
 
 theorem on_rim (e : Edge D.center) :
-    e.val∈D.boundary.boundaryEdges ↔ ∃ i : Fin 16,rimEdge D hb i=e := by
+    e.val∈(DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary) ↔ ∃ i : Fin 16,rimEdge D hb i=e := by
   constructor
   · intro h
     obtain ⟨j,_,eq⟩ := Finset.mem_image.mp h
     obtain ⟨i,rfl⟩ := (finCongr hb.symm).surjective j
-    exact ⟨i,Subtype.ext (by rw [rim_val]; simpa only [BoundaryCycle.boundaryEdge,owner,next D hb] using eq)⟩
+    exact ⟨i,Subtype.ext (by rw [rim_val]; simpa only [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge,owner,next D hb] using eq)⟩
   · rintro ⟨i,rfl⟩
-    exact Finset.mem_image.mpr ⟨finCongr hb.symm i,Finset.mem_univ _,by simp only [BoundaryCycle.boundaryEdge,rim_val,owner,next D hb]⟩
+    exact Finset.mem_image.mpr ⟨finCongr hb.symm i,Finset.mem_univ _,by simp only [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge,rim_val,owner,next D hb]⟩
 
 theorem full_coefficient (e : Edge D.center) :
-    edgeCoefficient (fun _ : D.Face => (1:ZMod 2)) e=if e.val∈D.boundary.boundaryEdges then 1 else 0 := by
-  have count := D.boundary.actualLink_pair_incidence D.normalizedCover D.rho_half e.src e.dst e.adjacent
+    edgeCoefficient (fun _ : D.Face => (1:ZMod 2)) e=if e.val∈(DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary) then 1 else 0 := by
+  have count := (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.actualLink_pair_incidence D.boundary) D.normalizedCover D.rho_half e.src e.dst e.adjacent
   have he {f : D.Face} : s(e.src,e.dst)∈f.linkTriangle.edges ↔ touch f e := by
     rw [f.linkTriangle_edge,touch_iff]
     exact ⟨fun h => h.2,fun h => ⟨e.src_ne_dst,h⟩⟩
@@ -74,7 +77,7 @@ theorem full_coefficient (e : Edge D.center) :
 def arc (a b : Fin 16) : Edge D.center → ZMod 2 :=
   ∑ i∈Finset.univ.filter (before a b),atom (rimEdge D hb i)
 
-theorem arc_boundary (a b : Fin 16) : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (arc D hb a b)=
+theorem arc_boundary (a b : Fin 16) : (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (arc D hb a b)=
     endpoint (owner D hb a)+endpoint (owner D hb b) := by
   rw [arc,map_sum]
   funext v
@@ -90,7 +93,7 @@ theorem value_rim (a b j : Fin 16) :
     arc D hb a b (rimEdge D hb j)=if before a b j then 1 else 0 := by
   simp [arc,Finset.sum_apply,atom,(rim_inj D hb).eq_iff]
 
-theorem value_off (a b : Fin 16) (e : Edge D.center) (miss : e.val∉D.boundary.boundaryEdges) :
+theorem value_off (a b : Fin 16) (e : Edge D.center) (miss : e.val∉(DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary)) :
     arc D hb a b e=0 := by
   have neq (i : Fin 16) : e≠rimEdge D hb i := fun he => miss ((on_rim D hb e).mpr ⟨i,he.symm⟩)
   simp [arc,Finset.sum_apply,atom,neq]
@@ -104,7 +107,7 @@ variable {D hb} {a b : Fin 16} {z : Fin D.m} (P : Cut D hb a b z)
 
 def chain := arc D hb a b + atom (edgeOfAdjacent P.az) + atom (edgeOfAdjacent P.zb)
 
-theorem closed : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin P.chain=0 := by
+theorem closed : (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin P.chain=0 := by
   rw [chain,map_add,map_add,arc_boundary,incidence_atom,incidence_atom]
   funext v
   simp only [Pi.add_apply,Pi.zero_apply]
@@ -128,10 +131,10 @@ private theorem no_spokes {v : Fin D.m} (va : v≠owner D hb a) (vb : v≠owner 
 
 /-- At an original interior vertex disjoint from the crosscut, every incident
 edge has coefficient zero. -/
-theorem neutral {v : Fin D.m} (vi : v∈TwoLayerBoundaryCount.interiorSites D.center) (vz : v≠z)
+theorem neutral {v : Fin D.m} (vi : v∈DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center) (vz : v≠z)
     (e : Edge D.center) (mem : v∈e.val) : edgeCoefficient P.coeff e=0 := by
   have different (i : Fin 16) : v≠owner D hb i := fun eq =>
-    TwoLayerBoundaryCount.mem_interiorSites.mp vi (eq.symm ▸ D.boundary.owner_boundary _)
+    DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp vi (eq.symm ▸ D.boundary.owner_boundary _)
   rw [P.coefficient,P.no_spokes (different a) (different b) vz mem]
   apply value_off
   intro on
@@ -140,12 +143,12 @@ theorem neutral {v : Fin D.m} (vi : v∈TwoLayerBoundaryCount.interiorSites D.ce
 
 /-- Every face at a third boundary owner has the side of its position on the
 physical outer arc. The complemented filling is needed on the included arc. -/
-theorem at_owner (zI : z∈TwoLayerBoundaryCount.interiorSites D.center)
+theorem at_owner (zI : z∈DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center)
     {i : Fin 16} (ia : i≠a) (ib : i≠b) (f : D.Face) (fi : owner D hb i∈f.val) :
     P.coeff f=if before a b i then 1 else 0 := by
   let v := owner D hb i
   have outer : v∈unitBoundaryCells D.center := D.boundary.owner_boundary _
-  have vz : v≠z := fun h => TwoLayerBoundaryCount.mem_interiorSites.mp zI (h ▸ outer)
+  have vz : v≠z := fun h => DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp zI (h ▸ outer)
   let bit : ZMod 2 := if before a b i then 1 else 0
   let c := fun g : D.Face => P.coeff g+bit
   have all (e : Edge D.center) (ve : v∈e.val) : edgeCoefficient c e=0 := by
@@ -154,7 +157,7 @@ theorem at_owner (zI : z∈TwoLayerBoundaryCount.interiorSites D.center)
         bit*edgeCoefficient (fun _ : D.Face => 1) e := by
       simp only [c,edgeCoefficient,add_mul,Finset.sum_add_distrib,one_mul,Finset.mul_sum]
     rw [expansion,P.coefficient,C,full_coefficient D]
-    by_cases on : e.val∈D.boundary.boundaryEdges
+    by_cases on : e.val∈(DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary)
     · obtain ⟨j,rfl⟩ := (on_rim D hb _).mp on
       have choice : i=j ∨ i=finRotate 16 j := by
         simpa only [v,rim_val,Finset.mem_insert,Finset.mem_singleton,(owner_injective D hb).eq_iff] using ve
@@ -170,4 +173,4 @@ theorem at_owner (zI : z∈TwoLayerBoundaryCount.interiorSites D.center)
 
 end Cut
 end
-end DiskCovering.N26.Residual.B16Ring.Cuts
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.Cuts

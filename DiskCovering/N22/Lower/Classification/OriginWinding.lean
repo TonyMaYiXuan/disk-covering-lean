@@ -16,9 +16,10 @@ The capacity argument needs this lower bound; no unnecessary Jordan upper
 bound on the integer winding number is used here.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open AngularHolonomy VectorAngle FiniteDirectedCycles
+open Geometry.Rod.AngularHolonomy Geometry.Basic.VectorAngle Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -32,7 +33,7 @@ theorem anchor_inner : length C.anchor < 1-3*D.rho :=
   C.anchor_inner_of_third D.rho_third
 
 theorem origin_angular_lower :
-    2*Real.pi ≤ D.cycleAngularSum C.cycle (0,0) :=
+    2*Real.pi ≤ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.cycleAngularSum D) C.cycle (0,0) :=
   C.origin_angular_lower_of_third D.rho_third
 
 theorem origin_angular_lower_explicit :
@@ -45,4 +46,4 @@ end ActualAngularCycle
 
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

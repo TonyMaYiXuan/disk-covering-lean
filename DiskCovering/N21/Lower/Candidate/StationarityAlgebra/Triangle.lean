@@ -6,7 +6,8 @@ public import DiskCovering.N21.Root.Contacts
 
 /-! Local algebra on actual geometric inputs; no competitor assumptions. -/
 
-namespace DiskCovering.N21.Candidate.StationarityAlgebra
+namespace DiskCovering.N21.Lower.Candidate.StationarityAlgebra
+open Geometry.Basic (circumcenter cross sqNorm vsmul vsub)
 noncomputable section
 
 def triangleM (a b c : Point) : Point :=
@@ -14,14 +15,14 @@ def triangleM (a b c : Point) : Point :=
   let v := vsub c a
   (sqNorm u * v.2 - sqNorm v * u.2, u.1 * sqNorm v - v.1 * sqNorm u)
 
-def triangleD (a b c : Point) : ℝ := DiskCovering.cross (vsub b a) (vsub c a)
+def triangleD (a b c : Point) : ℝ := Geometry.Basic.cross (vsub b a) (vsub c a)
 
 def triangleB (a b c : Point) : Fin 3 → ℝ :=
   let u := vsub b a
   let v := vsub c a
   let m := triangleM a b c
-  let bb := DiskCovering.cross m v
-  let bc := DiskCovering.cross u m
+  let bb := Geometry.Basic.cross m v
+  let bc := Geometry.Basic.cross u m
   ![2 * (triangleD a b c)^2 - bb - bc, bb, bc]
 
 def triangleDGradient (a b c : Point) : Fin 3 → Point :=
@@ -46,10 +47,10 @@ theorem triangle_numerator_identity (a b c : Point) (r : ℝ) (j : Fin 3) :
     vsub (vsmul (4 * triangleD a b c * triangleB a b c j)
       (vsub (![a,b,c] j) a)) (vsmul (2 * triangleB a b c j) (triangleM a b c)) =
     vsub (vsmul (triangleD a b c) (triangleGradient a b c r j))
-      (vsmul (2 * Upper.trianglePolynomial a b c r) (triangleDGradient a b c j)) := by
+      (vsmul (2 * Root.Upper.trianglePolynomial a b c r) (triangleDGradient a b c j)) := by
   fin_cases j <;> apply Prod.ext <;>
     norm_num [triangleD, triangleB, triangleM, triangleGradient, triangleDGradient,
-      Upper.trianglePolynomial, vsub, vsmul, sqNorm, sqDist, DiskCovering.cross] <;> ring
+      Root.Upper.trianglePolynomial, vsub, vsmul, sqNorm, sqDist, Geometry.Basic.cross] <;> ring
 
 private theorem cancel_triangle {d B x a m g e t : ℝ}
     (hd : d ≠ 0) (he : e = 0)
@@ -62,7 +63,7 @@ private theorem cancel_triangle {d B x a m g e t : ℝ}
     _ = 4*d*(g/4) := by ring
 
 theorem triangle_force_identity (a b c : Point) (r : ℝ) (j : Fin 3)
-    (hd : triangleD a b c ≠ 0) (he : Upper.trianglePolynomial a b c r = 0) :
+    (hd : triangleD a b c ≠ 0) (he : Root.Upper.trianglePolynomial a b c r = 0) :
     vsmul (triangleB a b c j) (vsub (![a,b,c] j) (circumcenter a b c)) =
       vsmul (1/4) (triangleGradient a b c r j) := by
   have h := triangle_numerator_identity a b c r j
@@ -75,17 +76,17 @@ theorem triangle_force_identity (a b c : Point) (r : ℝ) (j : Fin 3)
       mul_comm, mul_left_comm, mul_assoc] using cancel_triangle hd he hy
 
 private theorem barycentric_balance (u v m : Point) (s : ℝ)
-    (hd : DiskCovering.cross u v ≠ 0) :
-    let d := DiskCovering.cross u v
-    let b := DiskCovering.cross m v
-    let c := DiskCovering.cross u m
+    (hd : Geometry.Basic.cross u v ≠ 0) :
+    let d := Geometry.Basic.cross u v
+    let b := Geometry.Basic.cross m v
+    let c := Geometry.Basic.cross u m
     let a := 2*d^2-b-c
     (s*a*(m.1/(2*d)) + s*b*(m.1/(2*d)-u.1) +
       s*c*(m.1/(2*d)-v.1) = 0) ∧
     (s*a*(m.2/(2*d)) + s*b*(m.2/(2*d)-u.2) +
       s*c*(m.2/(2*d)-v.2) = 0) := by
   dsimp only
-  constructor <;> dsimp [DiskCovering.cross] at hd ⊢ <;>
+  constructor <;> dsimp [Geometry.Basic.cross] at hd ⊢ <;>
     field_simp [hd] <;> ring
 
 /-- Barycentric balance at the actual circumcenter, independent of contact. -/
@@ -113,4 +114,4 @@ theorem triangle_endpoint_balance (a b c : Point) (jscale : ℝ)
 
 
 end
-end DiskCovering.N21.Candidate.StationarityAlgebra
+end DiskCovering.N21.Lower.Candidate.StationarityAlgebra

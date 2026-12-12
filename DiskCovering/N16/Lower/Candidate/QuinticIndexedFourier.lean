@@ -10,18 +10,19 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticFourierScale
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticIndexedFourier
+namespace DiskCovering.N16.Lower.Candidate.QuinticIndexedFourier
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.IntegerCertificate
-open DiskCovering.N16.Candidate.IntegerInput
-open DiskCovering.N16.Candidate.QuinticCoefficientFast
-open DiskCovering.N16.Candidate.QuinticQuarticGrouping
-open DiskCovering.N16.Candidate.QuinticFourierScale
-open DiskCovering.N16.Candidate.QuinticFourierBinding
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerInput
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
+open DiskCovering.N16.Lower.Candidate.QuinticQuarticGrouping
+open DiskCovering.N16.Lower.Candidate.QuinticFourierScale
+open DiskCovering.N16.Lower.Candidate.QuinticFourierBinding
 
 abbrev ModeIndex := Fin 2278
 
@@ -152,9 +153,9 @@ theorem fast_coefficient_indexed (m : ModeIndex) :
     fastCoefficient m =
       (7/10 : ℚ) * (pairGrouped m : ℚ) / (scaleInt : ℚ)^3 +
       (3/20 : ℚ) /
-          ((Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
+          ((DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)) *
         (foldSum quarticContributions m.val : ℚ) / (scaleInt : ℚ)^5 := by
   rw [fast_coefficient_scale m, pair_accumulator_binding m,
     quartic_grouped_fold m]
 
-end DiskCovering.N16.Candidate.QuinticIndexedFourier
+end DiskCovering.N16.Lower.Candidate.QuinticIndexedFourier

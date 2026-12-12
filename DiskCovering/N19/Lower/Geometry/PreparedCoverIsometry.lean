@@ -9,11 +9,14 @@ public import DiskCovering.Geometry.Basic.Rotation
 The actual nearest cells, general position and private witnesses are all
 transported.  No new covering sites or independent face rods are chosen. -/
 
-namespace DiskCovering
+namespace DiskCovering.N19.Lower.Geometry
+open DiskCovering.Geometry.Basic (PerturbationCurve PreparedRadialCover Rotation SiteGeneralPosition cross vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 noncomputable section
 
 namespace Rotation
+open DiskCovering.Geometry.Basic.Rotation (apply inverse inverse_apply sqDist_apply)
 
 /-- A turn parameter rotates every point about the same fixed origin. -/
 def ofTurn (t : ℝ) : Rotation :=
@@ -21,12 +24,12 @@ def ofTurn (t : ℝ) : Rotation :=
     Real.cos_sq_add_sin_sq _⟩
 
 theorem ofTurn_boundaryPoint (t u : ℝ) :
-    (ofTurn t).apply (UnitDiskVoronoi.boundaryPoint u) =
-      UnitDiskVoronoi.boundaryPoint (u + t) := by
-  exact UnitDiskVoronoi.rotatePoint_boundaryPoint t u
+    (ofTurn t).apply (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) =
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (u + t) := by
+  exact DiskCovering.Geometry.UnitDiskVoronoi.rotatePoint_boundaryPoint t u
 
 @[simp] theorem apply_zero (q : Rotation) : q.apply (0, 0) = (0, 0) := by
-  simp [Rotation.apply]
+  simp [DiskCovering.Geometry.Basic.Rotation.apply]
 
 theorem apply_injective (q : Rotation) : Function.Injective q.apply := by
   intro p v h
@@ -34,11 +37,11 @@ theorem apply_injective (q : Rotation) : Function.Injective q.apply := by
   simpa only [q.inverse_apply] using he
 
 theorem orientation_apply (q : Rotation) (a b c : Point) :
-    PerturbationCurve.orientation (q.apply a) (q.apply b) (q.apply c) =
-      PerturbationCurve.orientation a b c := by
+    DiskCovering.Geometry.Basic.PerturbationCurve.orientation (q.apply a) (q.apply b) (q.apply c) =
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation a b c := by
   calc
-    _ = (q.c ^ 2 + q.s ^ 2) * PerturbationCurve.orientation a b c := by
-      dsimp [PerturbationCurve.orientation, Rotation.apply, cross, vsub]
+    _ = (q.c ^ 2 + q.s ^ 2) * DiskCovering.Geometry.Basic.PerturbationCurve.orientation a b c := by
+      dsimp [DiskCovering.Geometry.Basic.PerturbationCurve.orientation, DiskCovering.Geometry.Basic.Rotation.apply, cross, vsub]
       ring
     _ = _ := by rw [q.unit, one_mul]
 
@@ -58,24 +61,24 @@ theorem covers_reindex {n m : ℕ} (c : Fin n → Point) (e : Fin m ≃ Fin n)
 theorem SiteGeneralPosition.rotate {n : ℕ} {c : Fin n → Point}
     (h : SiteGeneralPosition c) (q : Rotation) :
     SiteGeneralPosition (fun i => q.apply (c i)) := by
-  refine ⟨q.apply_injective.comp h.injective, ?_, ?_, ?_⟩
+  refine ⟨(DiskCovering.N19.Lower.Geometry.Rotation.apply_injective q).comp h.injective, ?_, ?_, ?_⟩
   · intro i j k hij hjk hik
-    rw [q.orientation_apply]
+    rw [(DiskCovering.N19.Lower.Geometry.Rotation.orientation_apply q)]
     exact h.no_three i j k hij hjk hik
   · intro i j k l hij hik hil hjk hjl hkl hbad
     obtain ⟨w, hw1, hw2, hw3⟩ := hbad
     apply h.no_four i j k l hij hik hil hjk hjl hkl
     refine ⟨q.inverse.apply w, ?_, ?_, ?_⟩
-    · simpa only [q.sqDist_inverse_left] using hw1
-    · simpa only [q.sqDist_inverse_left] using hw2
-    · simpa only [q.sqDist_inverse_left] using hw3
+    · simpa only [(DiskCovering.N19.Lower.Geometry.Rotation.sqDist_inverse_left q)] using hw1
+    · simpa only [(DiskCovering.N19.Lower.Geometry.Rotation.sqDist_inverse_left q)] using hw2
+    · simpa only [(DiskCovering.N19.Lower.Geometry.Rotation.sqDist_inverse_left q)] using hw3
   · intro i j k hij hjk hik hbad
     obtain ⟨w, hw, hw1, hw2⟩ := hbad
     apply h.no_boundary_three i j k hij hjk hik
     refine ⟨q.inverse.apply w, ?_, ?_, ?_⟩
     · simpa only [q.inverse.sqNorm_apply] using hw
-    · simpa only [q.sqDist_inverse_left] using hw1
-    · simpa only [q.sqDist_inverse_left] using hw2
+    · simpa only [(DiskCovering.N19.Lower.Geometry.Rotation.sqDist_inverse_left q)] using hw1
+    · simpa only [(DiskCovering.N19.Lower.Geometry.Rotation.sqDist_inverse_left q)] using hw2
 
 /-- The new label is mapped bijectively to the original finite site family. -/
 def PreparedRadialCover.isometric {n : ℕ} {ρ : ℝ}
@@ -91,7 +94,7 @@ def PreparedRadialCover.isometric {n : ℕ} {ρ : ℝ}
     cover := (q.covers_apply _ ρ).mpr (covers_reindex C.center e C.cover)
     private_points := ?_
     normalized := fun i => (q.inUnitDisk_apply _).mpr (C.normalized (e i))
-    general_position := (C.general_position.comp e e.injective).rotate q
+    general_position := (DiskCovering.N19.Lower.Geometry.SiteGeneralPosition.rotate (C.general_position.comp e e.injective)) q
     radial_wall := fun i => by rw [q.sqNorm_apply]; exact C.radial_wall (e i)
   }
   intro i
@@ -104,7 +107,7 @@ def PreparedRadialCover.isometric {n : ℕ} {ρ : ℝ}
 @[simp] theorem PreparedRadialCover.isometric_center {n : ℕ} {ρ : ℝ}
     (C : PreparedRadialCover n ρ) {m : ℕ} (e : Fin m ≃ Fin C.m)
     (q : Rotation) (i : Fin m) :
-    (C.isometric e q).center i = q.apply (C.center (e i)) := rfl
+    ((DiskCovering.N19.Lower.Geometry.PreparedRadialCover.isometric C) e q).center i = q.apply (C.center (e i)) := rfl
 
 theorem voronoiCell_isometry {n m : ℕ} (c : Fin n → Point)
     (e : Fin m ≃ Fin n) (q : Rotation) (i : Fin m) (p : Point) :
@@ -137,4 +140,4 @@ theorem boundaryCell_isometry {n m : ℕ} (c : Fin n → Point)
     simpa only [q.sqNorm_apply] using hp
 
 end
-end DiskCovering
+end DiskCovering.N19.Lower.Geometry

@@ -8,7 +8,8 @@ public import DiskCovering.Energy.Simplex.CubicSimplex
 The polynomial identity is supplied by CubicSimplex, so the hypotheses here
 are only the individual coefficient and vertex bounds. -/
 
-namespace DiskCovering.CubicSimplex
+namespace DiskCovering.Energy.Analytic.CubicSimplex
+open Simplex.CubicSimplex (average average_add average_mono average_separated cosine_representation polar)
 open scoped BigOperators
 noncomputable section
 variable {I : Type*} [Fintype I]
@@ -52,12 +53,12 @@ theorem cosine_envelope_error (x z : I → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hround : ∀ i j k, |rounded i j k -
       polar z (a*Real.cos c) (-a*Real.sin c) (-a*Real.cos c/2) (a*Real.sin c/6) i j k| ≤ δ) :
     |a * Real.cos (c + ∑ i, x i*z i) - average x rounded| ≤ |a| * R^4/24 + δ := by
-  have ht := TrigonometricCubic.weighted_cosine_error a c (∑ i, x i*z i) R
+  have ht := DiskCovering.Energy.Analytic.TrigonometricCubic.weighted_cosine_error a c (∑ i, x i*z i) R
     (phase_abs_le x z hx hsum R hz)
   have hr := average_error x hx hsum rounded
     (polar z (a*Real.cos c) (-a*Real.sin c) (-a*Real.cos c/2) (a*Real.sin c/6)) δ hround
   rw [cosine_representation x z hsum a c] at hr
-  have hr' : |a * TrigonometricCubic.cosine c (∑ i, x i*z i) - average x rounded| ≤ δ := by
+  have hr' : |a * DiskCovering.Energy.Analytic.TrigonometricCubic.cosine c (∑ i, x i*z i) - average x rounded| ≤ δ := by
     rwa [abs_sub_comm] at hr
   exact (abs_sub_le _ _ _).trans (add_le_add ht hr')
 
@@ -75,4 +76,4 @@ theorem cosine_upper (x z : I → ℝ) (hx : ∀ i, 0 ≤ x i)
   linarith
 
 end
-end DiskCovering.CubicSimplex
+end DiskCovering.Energy.Analytic.CubicSimplex

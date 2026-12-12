@@ -12,9 +12,10 @@ different marked single owners.  With one extra edge, the two possible
 incident-owner identities give the marked-double or marked-single role.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
-open FiniteDirectedCycles
+open Geometry.Rod.FiniteDirectedCycles Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -25,9 +26,9 @@ variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 theorem three_le_length : 3 ≤ C.cycle.length := by
   apply C.cycle.length_ge_three
   · intro i hi
-    exact D.IIIboundary_simple.1 (i,i) hi rfl
+    exact (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 (i,i) hi rfl
   · intro i j hij hji
-    exact D.IIIboundary_simple.2 (i,j) hij hji
+    exact (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).2 (i,j) hij hji
 
 theorem next_ne_self (i : Fin C.cycle.length) : finRotate C.cycle.length i ≠ i := by
   intro h
@@ -72,8 +73,8 @@ theorem all_single_marked_roles (hcount : C.cycle.length=C.K)
     (i : Fin C.cycle.length) (hi : C.cycle.vertex i=D.originSite) :
     ∃ j l : Fin C.K, j≠l ∧
       C.usedOwner j=C.previousOwner i ∧ C.usedOwner l=C.nextOwner i ∧
-      Residual.ownerDistance (C.arcPartition.usedArc j) ≤ 3 ∧
-      Residual.ownerDistance (C.arcPartition.usedArc l) ≤ 3 ∧
+      DiskCovering.N22.Lower.Residual.ownerDistance (C.arcPartition.usedArc j) ≤ 3 ∧
+      DiskCovering.N22.Lower.Residual.ownerDistance (C.arcPartition.usedArc l) ≤ 3 ∧
       ∀ q : Fin C.K, C.multiplicity q=1 := by
   obtain ⟨j,hj⟩ := C.support_owner_used (C.previous i)
   obtain ⟨l,hl⟩ := C.support_owner_used i
@@ -83,10 +84,10 @@ theorem all_single_marked_roles (hcount : C.cycle.length=C.K)
       hj.symm.trans ((congrArg C.usedOwner heq).trans hl)
     exact C.equal_count_incident_different hcount i howners
   refine ⟨j,l,hne,hj,hl,?_,?_,C.multiplicity_one_of_equal_count hcount⟩
-  · change Residual.ownerDistance (D.arc (C.usedOwner j)) ≤ 3
+  · change DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)) ≤ 3
     rw [hj]
     exact C.previousOwner_marked i hi
-  · change Residual.ownerDistance (D.arc (C.usedOwner l)) ≤ 3
+  · change DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner l)) ≤ 3
     rw [hl]
     exact C.nextOwner_marked i hi
 
@@ -96,7 +97,7 @@ theorem same_double_marked_roles (hcount : C.cycle.length=C.K+1)
     (hsame : C.previousOwner i=C.nextOwner i) :
     ∃ j : Fin C.K, C.multiplicity j=2 ∧
       C.usedOwner j=C.nextOwner i ∧
-      Residual.ownerDistance (C.arcPartition.usedArc j) ≤ 3 ∧
+      DiskCovering.N22.Lower.Residual.ownerDistance (C.arcPartition.usedArc j) ≤ 3 ∧
       ∀ q : Fin C.K, q≠j → C.multiplicity q=1 := by
   obtain ⟨j,hj2,hothers⟩ := C.unique_double_of_one_extra hcount
   obtain ⟨l,hl⟩ := C.support_owner_used i
@@ -107,7 +108,7 @@ theorem same_double_marked_roles (hcount : C.cycle.length=C.K+1)
     omega
   subst l
   refine ⟨j,hj2,hl,?_,hothers⟩
-  change Residual.ownerDistance (D.arc (C.usedOwner j)) ≤ 3
+  change DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)) ≤ 3
   rw [hl]
   exact C.nextOwner_marked i hi
 
@@ -118,7 +119,7 @@ theorem different_double_marked_roles (hcount : C.cycle.length=C.K+1)
     (hdiff : C.previousOwner i≠C.nextOwner i) :
     ∃ repeated marked : Fin C.K, repeated≠marked ∧
       C.multiplicity repeated=2 ∧ C.multiplicity marked=1 ∧
-      Residual.ownerDistance (C.arcPartition.usedArc marked) ≤ 3 ∧
+      DiskCovering.N22.Lower.Residual.ownerDistance (C.arcPartition.usedArc marked) ≤ 3 ∧
       (C.usedOwner marked=C.previousOwner i ∨ C.usedOwner marked=C.nextOwner i) ∧
       ∀ q : Fin C.K, q≠repeated → C.multiplicity q=1 := by
   obtain ⟨j,hj2,hothers⟩ := C.unique_double_of_one_extra hcount
@@ -130,11 +131,11 @@ theorem different_double_marked_roles (hcount : C.cycle.length=C.K+1)
       apply hdiff
       exact hl.symm.trans ((congrArg C.usedOwner (hlj.trans heq.symm)).trans hr)
     refine ⟨j,r,hrj.symm,hj2,hothers r hrj,?_,Or.inr hr,hothers⟩
-    change Residual.ownerDistance (D.arc (C.usedOwner r)) ≤ 3
+    change DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner r)) ≤ 3
     rw [hr]
     exact C.nextOwner_marked i hi
   · refine ⟨j,l,Ne.symm hlj,hj2,hothers l hlj,?_,Or.inl hl,hothers⟩
-    change Residual.ownerDistance (D.arc (C.usedOwner l)) ≤ 3
+    change DiskCovering.N22.Lower.Residual.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner l)) ≤ 3
     rw [hl]
     exact C.previousOwner_marked i hi
 
@@ -183,4 +184,4 @@ theorem thirteen_eight_single_complete_count
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

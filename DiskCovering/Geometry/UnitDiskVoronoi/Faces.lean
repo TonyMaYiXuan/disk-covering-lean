@@ -8,7 +8,8 @@ public import Mathlib.Data.Finset.Sort
 
 /-! Actual triple-owner faces, their canonical circumcenter witnesses, and finite site indexing. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve blend blend_distance_difference circumcenter cross length length_nonneg length_sq sqNorm vsub)
 
 noncomputable section
 
@@ -33,6 +34,7 @@ abbrev VoronoiFace {m : ℕ} (centers : Fin m → Point) :=
   ↥(voronoiFaces centers)
 
 namespace VoronoiFace
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve circumcenter cross vsub)
 
 variable {m : ℕ} {centers : Fin m → Point}
 
@@ -63,12 +65,12 @@ theorem mem_iff_labels (f : VoronoiFace centers) (i : Fin m) :
 
 /-- The free face point is the explicit circumcenter of the sorted triple. -/
 noncomputable def witness (f : VoronoiFace centers) : Point :=
-  DiskCovering.circumcenter (centers (f.labels 0))
+  DiskCovering.Geometry.Basic.circumcenter (centers (f.labels 0))
     (centers (f.labels 1)) (centers (f.labels 2))
 
 theorem unique_witness
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) {p : Point}
     (hp : ∀ i ∈ f.val, VoronoiCell centers i p) : p = f.witness := by
   have hi := hp _ (f.labels_mem 0)
@@ -80,13 +82,13 @@ theorem unique_witness
   have harea : cross (vsub (centers (f.labels 1)) (centers (f.labels 0)))
       (vsub (centers (f.labels 2)) (centers (f.labels 0))) ≠ 0 :=
     hnoThree _ _ _ hij hjk hik
-  exact PerturbationCurve.equidistant_center_unique harea
+  exact Basic.PerturbationCurve.equidistant_center_unique harea
     ⟨le_antisymm (hi.2 _) (hj.2 _), le_antisymm (hi.2 _) (hk.2 _)⟩
-    (PerturbationCurve.circum_equidistant _ _ _ harea)
+    (Basic.PerturbationCurve.circum_equidistant _ _ _ harea)
 
 theorem witness_mem
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) (i : Fin m) (hi : i ∈ f.val) :
     VoronoiCell centers i f.witness := by
   obtain ⟨p, hp⟩ := ((mem_voronoiFaces_iff centers f.val).mp f.prop).2
@@ -97,7 +99,7 @@ theorem witness_mem
 this interior vertex. Hence distinct rows cannot name the same vertex. -/
 theorem owners_iff
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -117,7 +119,7 @@ theorem owners_iff
 
 theorem witness_injective
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -136,7 +138,7 @@ same point as the explicitly computed face witness. -/
 theorem triple_voronoi_tie_mem_faces
     {m : ℕ} (centers : Fin m → Point)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     {p : Point} {i j k : Fin m}
     (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     (hi : VoronoiCell centers i p) (hj : VoronoiCell centers j p)
@@ -165,7 +167,7 @@ theorem triple_voronoi_face_witness_rods
     {m : ℕ} (centers : Fin m → Point) {r : ℝ}
     (hcover : covers m centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -246,7 +248,7 @@ theorem VoronoiFace.witness_rods
     {m : ℕ} {centers : Fin m → Point} {r : ℝ}
     (hcover : covers m centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -336,4 +338,4 @@ theorem exists_surjective_site_map
     simp [site,hnotBoundary,hbelowCenter,j,heq]
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Geometry.B13UniqueFive
 thirteen-owner ring.  Every radius, special chord and fan budget is
 transported from the same physical points.  Only the finite permutation
 and its successor identity are supplied. -/
-namespace DiskCovering.N23.B13RingPrice
+namespace DiskCovering.N23.Lower.Geometry.B13RingPrice
+open Root (U)
+open DiskCovering.Geometry.Basic (cross dot length sqNorm vsub)
 
-open VectorAngle WheelTriangleGeometry SeamTransport
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.WheelTriangleGeometry DiskCovering.N23.Lower.Geometry.SeamTransport
 open scoped BigOperators Classical
 noncomputable section
 
@@ -61,7 +63,7 @@ def Ring.reindex (R : Ring) (e : Equiv.Perm (Fin 13))
   right_rod := by intro i;rw [he];exact R.right_rod (e i)
   winding := by
     simp_rw [he]
-    rw [Equiv.sum_comp e (fun j => SignedAngle.value (R.center j) (R.center (R.next j)))]
+    rw [Equiv.sum_comp e (fun j => DiskCovering.Geometry.Basic.SignedAngle.value (R.center j) (R.center (R.next j)))]
     exact R.winding
 
 theorem Ring.reindex_previous (R : Ring) (e : Equiv.Perm (Fin 13))
@@ -94,7 +96,7 @@ theorem Ring.reflected_previous (R : Ring) (e : Equiv.Perm (Fin 13))
 
 theorem Ring.reflected_signed_angle (R : Ring) (e : Equiv.Perm (Fin 13))
     (he : ∀ i,e (finRotate 13 i)=R.next.symm (e i)) (i : Fin 13) :
-    SignedAngle.value (mirror (R.center (e i))) (mirror (R.center (e (finRotate 13 i))))=
+    DiskCovering.Geometry.Basic.SignedAngle.value (mirror (R.center (e i))) (mirror (R.center (e (finRotate 13 i))))=
       angle (R.center (R.next.symm (e i))) (R.center (R.next (R.next.symm (e i)))) := by
   have hp := R.cross_pos (R.next.symm (e i))
   rw [Equiv.apply_symm_apply] at hp
@@ -105,7 +107,7 @@ theorem Ring.reflected_signed_angle (R : Ring) (e : Equiv.Perm (Fin 13))
         cross (R.center (R.next.symm (e i))) (R.center (e i)) := by unfold cross;ring
     rw [hh]
     exact hp.le
-  rw [SignedAngle.value,ite_eq_left hc,mirror_angle,he,Equiv.apply_symm_apply,angle_symm]
+  rw [DiskCovering.Geometry.Basic.SignedAngle.value,ite_eq_left hc,mirror_angle,he,Equiv.apply_symm_apply,angle_symm]
 
 def Ring.reflectReindex (R : Ring) (e : Equiv.Perm (Fin 13))
     (he : ∀ i,e (finRotate 13 i)=R.next.symm (e i)) : Ring where
@@ -184,13 +186,13 @@ theorem UniquePosition.marked_card (p : UniquePosition) : p.marked.card=5 := by
 
 theorem Ring.unique_position_excludes (R : Ring) (p : UniquePosition)
     (hnext : R.next=finRotate 13)
-    (harea : R.area≤(∑ i∈p.marked,R.fanBudget i)+16*B13StarLoss.equilateral*U^2+
-      U^2*(FixedFiveStar.starConstant+
-        max (SeamSupport.H1 (actualBeta (R.center p.special) (R.center (R.next p.special))))
-          (FixedFiveStar.H2 (actualBeta (R.center p.special) (R.center (R.next p.special)))))) : False := by
+    (harea : R.area≤(∑ i∈p.marked,R.fanBudget i)+16*DiskCovering.N23.Lower.Geometry.B13StarLoss.equilateral*U^2+
+      U^2*(DiskCovering.N23.Lower.Geometry.FixedFiveStar.starConstant+
+        max (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 (actualBeta (R.center p.special) (R.center (R.next p.special))))
+          (DiskCovering.N23.Lower.Geometry.FixedFiveStar.H2 (actualBeta (R.center p.special) (R.center (R.next p.special)))))) : False := by
   cases p
   · exact R.unique_one_excludes hnext harea
   · exact R.unique_two_excludes hnext harea
 
 end
-end DiskCovering.N23.B13RingPrice
+end DiskCovering.N23.Lower.Geometry.B13RingPrice

@@ -4,8 +4,8 @@ public import DiskCovering.N24.Lower.B15.Circle.RadialCheck
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.RadiusPrice
-open QuinticSimplex
+namespace DiskCovering.N24.Lower.B15.Circle.RadiusPrice
+open Energy.Simplex.QuinticSimplex
 open scoped BigOperators
 namespace Tangent
 
@@ -120,4 +120,4 @@ theorem accepted (weight co : Pair → ℚ) (weight_nn : ∀ p,0≤(weight p:ℝ
 
 end Tangent
 end
-end DiskCovering.N24.B15.Circle.RadiusPrice
+end DiskCovering.N24.Lower.B15.Circle.RadiusPrice

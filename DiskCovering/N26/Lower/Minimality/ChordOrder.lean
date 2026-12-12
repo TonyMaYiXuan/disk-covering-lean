@@ -11,10 +11,13 @@ meta import DiskCovering.Geometry.FiniteComplex.FiniteCircularSampling
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq sqDist_eq)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open EndpointPrices EarRows FiniteDirectedCycles UnitDiskVoronoi RadialNormalization PolarChordDistance
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices SupportCapacityGeometry
+open DiskCovering.N26.Lower.Minimality.EndpointPrices DiskCovering.N26.Lower.Minimality.EarRows DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.Wheel.PolarChordDistance
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices Energy.SupportCapacity.SupportCapacityGeometry
 open scoped Classical BigOperators
 noncomputable section
 
@@ -39,7 +42,7 @@ theorem segment_sum {b : ℕ} (v : Fin b → ℝ) (i : Fin b) (k : ℕ) (hk : k�
 
 theorem shift_succ {n : ℕ} {d : Fin n → Point} (B : BoundaryCycle d) (i : Fin B.count) (k : ℕ) :
     shift i (k+1) = B.next (shift i k) := by
-  rw [B.next_eq_finRotate]
+  rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate B)]
   exact Function.iterate_succ_apply' _ _ _
 
 theorem normalized_chord_from_positive {n : ℕ} {d : Fin n → Point} (B : BoundaryCycle d)
@@ -49,15 +52,15 @@ theorem normalized_chord_from_positive {n : ℕ} {d : Fin n → Point} (B : Boun
       (r B i)^2+(r B (shift i k))^2 - 2*r B i*r B (shift i k)*Real.cos δ := by
   let p := fun t => d (B.owner (shift i t))
   have hp (t : ℕ) : 0 < length (p t) := positive (shift i t)
-  let L := PrincipalAngleLift.actual (n := k) p (fun t _ => hp t)
+  let L := DiskCovering.Geometry.Basic.PrincipalAngleLift.actual (n := k) p (fun t _ => hp t)
   have hsum := L.total
   have hδ : 2*Real.pi*(L.angle k-L.angle 0) = ∑ j ∈ segment i k, θ B j := by
     rw [hsum,segment_sum _ _ _ hk]
-    unfold PrincipalAngleLift.«prefix»
+    unfold DiskCovering.Geometry.Basic.PrincipalAngleLift.«prefix»
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j hj
-    dsimp [p,SignedAngle.turn,θ]
+    dsimp [p,DiskCovering.Geometry.Basic.SignedAngle.turn,θ]
     rw [shift_succ B]
     field_simp [Real.pi_ne_zero]
   let u := length (p 0)
@@ -79,7 +82,7 @@ theorem normalized_chord_eq {n : ℕ} {d : Fin n → Point} (B : BoundaryCycle d
   apply normalized_chord_from_positive B _ i hk
   intro t
   exact lt_of_lt_of_le (by norm_num [workingUpper])
-    (TwoLayerBoundaryCount.boundary_center_far h.covering ((B.owner_range _).2 ⟨t,rfl⟩))
+    (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far h.covering ((B.owner_range _).2 ⟨t,rfl⟩))
 
 theorem face_chord_le {n : ℕ} {d : Fin n → Point} (h : NormalizedCover d workingUpper)
     (f : VoronoiFace d) {i j : Fin n} (hi : i∈f.val) (hj : j∈f.val) :
@@ -139,7 +142,7 @@ theorem two_steps_of_segment_budget {n : ℕ} {d : Fin n → Point} (B : Boundar
     smallSegment i hk short
   intro j
   exact lt_of_lt_of_le (by norm_num [workingUpper])
-    (TwoLayerBoundaryCount.boundary_center_far h.covering ((B.owner_range _).2 ⟨j,rfl⟩))
+    (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far h.covering ((B.owner_range _).2 ⟨j,rfl⟩))
 
 /-- Any two original boundary labels that meet in an actual Voronoi triangle
 are separated by no more than two original edges in one cyclic direction. -/
@@ -221,7 +224,7 @@ theorem owner_face_is_single_ear_of_span {n : ℕ} {d : Fin n → Point} (B : Bo
     simpa only [Finset.mem_insert,Finset.mem_singleton] using f.mem_iff_labels z
   have outer := congrArg (Finset.image B.owner) rows
   simp only [Finset.image_insert,Finset.image_singleton] at outer
-  simpa only [B.next_eq_finRotate] using id.trans outer
+  simpa only [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate B)] using id.trans outer
 
 /-- Every remaining actual owner-only face is literally a single original
 three-consecutive-owner ear, even if other ears exist. -/
@@ -232,4 +235,4 @@ theorem owner_face_is_single_ear {n : ℕ} {d : Fin n → Point} (B : BoundaryCy
   exact owner_face_is_single_ear_of_span B (Or.inr hb) f hf (two_iff B h hn hb f)
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

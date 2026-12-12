@@ -8,12 +8,12 @@ public import DiskCovering.N16.Lower.Classification.SmallCyclePriceGeometry
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -91,4 +91,4 @@ theorem smallCycleGoal : SmallCycleGoal := by
 
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

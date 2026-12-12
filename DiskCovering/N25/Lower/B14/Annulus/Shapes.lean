@@ -4,7 +4,7 @@ public import DiskCovering.N25.Lower.Classification.B14AnnularForm
 
 @[expose] public section
 
-namespace DiskCovering.N25.B14.Annulus
+namespace DiskCovering.N25.Lower.B14.Annulus
 
 open Classification.B14AnnularForm (Shape)
 
@@ -368,4 +368,4 @@ def shapes : List Shape := ([
   Block010.shapes,
   Block011.shapes] : List (List Shape)).flatten
 
-end DiskCovering.N25.B14.Annulus
+end DiskCovering.N25.Lower.B14.Annulus

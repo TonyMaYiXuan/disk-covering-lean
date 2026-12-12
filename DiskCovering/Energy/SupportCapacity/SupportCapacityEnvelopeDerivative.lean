@@ -7,7 +7,7 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityOptimizer
 /-! Stationarity cancels the derivative of the actual optimal phase. The
 remaining expression is normalized by exact square identities, giving the
 same pricedFirst already differentiated in SupportCapacityPrice. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 noncomputable section
 
@@ -156,4 +156,4 @@ theorem envelopeProfile_continuousAt (kind : PricedKind) {T η : ℝ}
     exact hcore.sub ((hb.const_mul η).div_const Real.pi)
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

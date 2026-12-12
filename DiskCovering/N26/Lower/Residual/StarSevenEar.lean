@@ -9,15 +9,16 @@ meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.SevenEar
+namespace DiskCovering.N26.Lower.Residual.Star.SevenEar
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification UnitDiskVoronoi CentralBarrier CentralRootBlock CentralPatchEuler
-open VoronoiInteriorLink VoronoiStarBudget VoronoiPositiveStar InteriorVoronoiDegree
-open TwoLayerBoundaryCount VoronoiFaceOrientation
+open DiskCovering.N26.Lower.Classification Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralPatchEuler
+open Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiPositiveStar Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical BigOperators
 noncomputable section
 
-variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : ActualCentral.Frame D.center D.rho D.boundary)
+variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
 
 def central := faceSets D.center (originalBlock A.root)
 
@@ -31,7 +32,7 @@ theorem only_outer_face (total : (central A).card=8) (seven : (neighbors D.cente
     · rintro hf
       obtain ⟨t,_,rfl⟩ := Finset.mem_image.mp hf
       exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨t.val.prop,
-        CentralPatchLink.deep_face_subset D.normalizedCover A.root (origin_mem A.root) A.rootDeep t.val t.prop⟩,t.prop⟩
+        Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover A.root (origin_mem A.root) A.rootDeep t.val t.prop⟩,t.prop⟩
     · rintro hf
       obtain ⟨real,atZ⟩ := Finset.mem_filter.mp hf
       exact Finset.mem_image.mpr ⟨⟨⟨f,(Finset.mem_filter.mp real).1⟩,atZ⟩,Finset.mem_univ _,rfl⟩
@@ -116,7 +117,7 @@ theorem complete (size : A.rim.size=8) (total : (central A).card=8)
   obtain ⟨f,only⟩ := only_outer_face A total seven
   have inner (j : Fin A.rim.size) (atI : v i∈(A.rim.insideFace j).val) : (A.rim.insideFace j).val=f := by
     have no : z∉(A.rim.insideFace j).val := fun atZ => missing
-      (VoronoiFourStar.face_edge D.normalizedCover _ (rim_root A i) atZ atI)
+      (Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover _ (rim_root A i) atZ atI)
     have h : (A.rim.insideFace j).val∈(central A).filter (fun t => z∉t) := Finset.mem_filter.mpr
       ⟨Finset.mem_filter.mpr ⟨(A.rim.insideFace j).prop,A.rim.inside_subset j⟩,no⟩
     rwa [only,Finset.mem_singleton] at h
@@ -130,11 +131,11 @@ theorem complete (size : A.rim.size=8) (total : (central A).card=8)
   have first : v (r.symm i)∈(A.rim.insideFace i).val := right.symm ▸ left ▸ (ends A (r.symm i)).1
   have shape := face_vertices_of_three D.normalizedCover (A.rim.insideFace i)
     (v.injective.ne prev) (v.injective.ne apart) (v.injective.ne post) first (ends A i).1 (ends A i).2
-  have chord := VoronoiFourStar.face_edge D.normalizedCover _ (v.injective.ne apart) first (ends A i).2
+  have chord := Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover _ (v.injective.ne apart) first (ends A i).2
   have tri {a b : Fin A.rim.size} (ha : a≠i) (hb : b≠i) (ab : VoronoiAdjacent D.center (v a) (v b)) :
       ({z,v a,v b}:Finset (Fin D.m))∈central A := by
     have bz := adjacent b hb
-    have vertex := VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces D.normalizedCover
+    have vertex := Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces D.normalizedCover
       D.prepared.private_points (adjacent a ha) ab ⟨bz.1.symm,bz.2.choose,bz.2.choose_spec.2,bz.2.choose_spec.1⟩
     exact Finset.mem_filter.mpr ⟨vertex,by
       intro w hw; simp only [Finset.mem_insert,Finset.mem_singleton] at hw
@@ -145,8 +146,8 @@ theorem complete (size : A.rim.size=8) (total : (central A).card=8)
   refine ⟨i,missing,adjacent,?_,left.trans (right.symm.trans shape),shape,chord,tri prev post.symm chord,?_⟩
   · exact only.trans (congrArg (fun xs : Finset (Fin D.m) => ({xs}:Finset _)) (right.symm.trans shape))
   · intro j ja jb
-    exact tri ja jb (VoronoiFourStar.face_edge D.normalizedCover _ (v.injective.ne (rim_sizes size j).2.1)
+    exact tri ja jb (Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover _ (v.injective.ne (rim_sizes size j).2.1)
       (ends A j).1 (ends A j).2)
 
 end
-end DiskCovering.N26.Residual.Star.SevenEar
+end DiskCovering.N26.Lower.Residual.Star.SevenEar

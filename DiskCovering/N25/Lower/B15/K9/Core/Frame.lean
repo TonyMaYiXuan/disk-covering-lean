@@ -7,7 +7,7 @@ public import DiskCovering.N25.Lower.B15.K9.Core.Enumeration
 /-! The dihedral action is proved once on the ten original vertex labels and
 their unordered pairs. Incidence and degree are then transported for any graph. -/
 
-namespace DiskCovering.N25.B15.NineCore
+namespace DiskCovering.N25.Lower.B15.K9.Core.NineCore
 
 abbrev Frame := Fin 9 × Bool
 
@@ -175,4 +175,4 @@ theorem count (p : Frame) {M : Finset Edge} {N : Finset Nat} (hm : M ⊆ chordPo
 
 end Frame
 
-end DiskCovering.N25.B15.NineCore
+end DiskCovering.N25.Lower.B15.K9.Core.NineCore

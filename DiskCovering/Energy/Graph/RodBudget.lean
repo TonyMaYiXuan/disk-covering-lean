@@ -4,7 +4,7 @@ public import DiskCovering.Basic
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Graph
 
 open scoped BigOperators
 
@@ -23,4 +23,4 @@ theorem weighted_rod_budget {E : Type*} [Fintype E]
       mul_le_mul_of_nonneg_left (rods e) (nonneg e)
     _ = bound * (weight e * scale e) := mul_left_comm _ _ _
 
-end DiskCovering
+end DiskCovering.Energy.Graph

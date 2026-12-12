@@ -1,0 +1,23 @@
+module
+
+public import DiskCovering.N27.Lower.Residual.CompactGeneralOrdinary
+meta import DiskCovering.N27.Lower.Residual.CompactGeneralOrdinary
+
+@[expose] public section
+
+namespace DiskCovering.N27.Lower.B16.Elimination.AdditionalOrdinary.PathMoment.Residual.B16PathMoment.Sources
+open DiskCovering.N27.Lower.Residual (Data)
+open Geometry.Basic (length)
+set_option maxRecDepth 200000
+
+def code : String := String.join [
+  "B3NVArBBQFWFDQRADSTGDTUIDUVKDVQNvBoihr27kCAh3ur27kCA1ip3_9jBm7z3_9jB6892_9jB5n1ny9sB84rzvnZj76ny9sBw-t1xypCsvql0z0B2m61xypCppxq27kC5tpvwgmB8w8r27kCABBJAZl-45nstBgtynsnSAAnl3kljW2-r636SAAvrxk0z0BAAAAAA0ktvwgmBAAAAArr9pqqjdBZIBoCHA2CDDUVGDVWIDWXLDXQNDSTYDVWY4Bvnhjw9zBAnj9iw9zBpmgoujJ97i-5yI69imo2RA_6o9_wc5r_8_wcr5svy2Skg9j_jsBgl3_hrkB-m1u247Bx37ss2nB51o5xsvBop3ss2nBmtljw9zB8squ3qfno1nujJ79395yI2nslo2Ru3l6hlNzj-zg-V_5slo2R9w6iw9zBAAAAl6vi_ohB7g2mrxcAAAAjpuhzlhB_lp-r4OAAhoq0u8iBp817_jCAAAAz7o59rD20j2lusBAAgrnu3qfAAAAAA5kkqqqjdBZHB9CHAJBDUVHDVWJB9CHAfMDXSY1B8hw__sZAu0z__sZ4rjm-tzBA8-9l-tzBAjpki2tkBlgvi2tkBk-zh2tkBn_zu75qB2jp9y0X5uyu75qBjsswgu0Btz5-w6tBlpr9yiH85t__sZyukg17Zs1qm-tzB4vnm-tzBAm_y__sZ9iy5y5Xws120h3BABBJAM9ry-kqvBm9_7m1TAApz996sW3i9okgVAAmvthnvd-34y9zdv0kg17ZABBHADw5jqqqjdBaBzFIAFBDUVFBzFHApCKDXYMDYQNDTUZ4Bslvh_hoBA7mvh_hoBA-kvsjpd_8psjpd-31sjpdypk3tkwBr6uv3puB4tk3tkwB8im8u6frgzx6-gByvt8u6fo5sy3va9wq667V_g_x3va7877t5P-rkqonT0527t5Plwuh_hoB2gns6gd2rysjpd2_zsjpdA2zuh_hoBr84_sqiB5gn1xpSAAAAAAgrs5sqsB8pzvy6CAAAApo7g5gDg7mx92eAAvy51k2Okn2h4vRAAmug39pOvpvmg3V1x_r6gdAAAAAAkgkqqqjdBYBzFIA5BDDTUGDVWLDWQNDSTXDWRX1B68vzutbkil-i9Zwimnu7xBA8020o5vB_060o5vBl1i_j12BAqzi_j12BAtn6hxrzB35-hxrzBv6_3p-Uvi4zutb1zjjl9aAk7h61xrBr5j61xrBi1vvsivB2gh-i9Z3ym61xrB_jxstkxBAAAA5u70o5vBAAAAAAwhm_j12BABBHATx-15vwuBqmxi1rOAAs_x52lZ1jyr5qCAAAAspj5xzB9nkqqqjdBFABCDE"
+]
+def parsed := DiskCovering.N27.Lower.Residual.CompactGeneralOrdinary.decodeData 16 code
+def rows := parsed.getD []
+theorem format_checked : parsed.isSome = true := by native_decide
+theorem length_checked : rows.length = 5 := by native_decide
+def lookup (i : Nat) : Option Data := rows[i]?
+def data (i : Fin 5) : Data :=
+  rows.get ⟨i.val, by simpa only [length_checked] using i.isLt⟩
+end DiskCovering.N27.Lower.B16.Elimination.AdditionalOrdinary.PathMoment.Residual.B16PathMoment.Sources

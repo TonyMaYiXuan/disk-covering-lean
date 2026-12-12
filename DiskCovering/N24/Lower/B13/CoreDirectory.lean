@@ -1,13 +1,14 @@
 module
 
+public import DiskCovering.N24.Lower.Exact.SortedArraySearch
 public import DiskCovering.N24.Lower.B13.CoreBounds
 public import DiskCovering.N24.Lower.B13.CoreData
 public import Init.Data.Array.BinSearch
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.CoreDirectory
-open CoreExtension
+namespace DiskCovering.N24.Lower.B13.CoreDirectory
+open DiskCovering.N24.Lower.B13.CoreExtension
 open scoped BigOperators
 
 def vertices (f : Face (Fin 11)) := f.image Prod.fst
@@ -33,9 +34,9 @@ def act (code : Fin 36) (v : Fin 11) : Fin 11 :=
 def pattern (i : Fin 52) (a : Fin 36) : Finset (Finset (Fin 11)) :=
   (Finset.univ : Finset (Fin 11)).image (fun j=>
     ((Finset.univ : Finset (Fin 11)).filter (fun v=>
-      (CoreData.patterns.getD (i.val*11+j.val) 0).toNat.testBit v.val)).image (act a))
+      (DiskCovering.N24.Lower.B13.CoreData.patterns.getD (i.val*11+j.val) 0).toNat.testBit v.val)).image (act a))
 
-def route (k : Fin 1728) := (CoreData.routing.getD k.val 0).toNat
+def route (k : Fin 1728) := (DiskCovering.N24.Lower.B13.CoreData.routing.getD k.val 0).toNat
 def shapeAt (k : Fin 1728) := pattern ⟨route k/36%52,Nat.mod_lt _ (by decide)⟩
   ⟨route k%36,Nat.mod_lt _ (by decide)⟩
 
@@ -44,7 +45,7 @@ def matchRow (P : Family (Fin 11)) (row : ℤ) : Bool :=
   if hk : k<1728 then decide (P.image vertices=shapeAt ⟨k,hk⟩) else false
 
 def lookup (P : Family (Fin 11)) : Bool :=
-  match CoreData.directory.binSearch (Int.ofNat (4096*key P))
+  match DiskCovering.N24.Lower.Exact.SortedArraySearch.search DiskCovering.N24.Lower.B13.CoreData.directory (Int.ofNat (4096*key P))
       (fun x y=>decide (x.toNat/4096 < y.toNat/4096)) with
   | none => false
   | some row => matchRow P row
@@ -64,4 +65,4 @@ theorem lookup_sound {P : Family (Fin 11)} (h : lookup P=true) :
     ∃ i : Fin 52,∃ a : Fin 36,P.image vertices=pattern i a := by
   obtain ⟨k,hk⟩:=lookup_index h
   exact ⟨_,_,hk⟩
-end DiskCovering.N24.B13.CoreDirectory
+end DiskCovering.N24.Lower.B13.CoreDirectory

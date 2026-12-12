@@ -14,7 +14,7 @@ soundness theorem explicitly requires those inequalities for the same real
 vector.  Later derived bounds are proved sequentially, never assumed.
 -/
 
-namespace DiskCovering.LinearCertificate
+namespace DiskCovering.N25.Lower.Exact.LinearCertificate
 
 open scoped BigOperators
 
@@ -207,4 +207,4 @@ theorem program_excludes (p : Program) (hc : checkProgram p = true)
     have hn : (p.closing.claimed : ℝ) < 0 := by exact_mod_cast hshape.2
     linarith
 
-end DiskCovering.LinearCertificate
+end DiskCovering.N25.Lower.Exact.LinearCertificate

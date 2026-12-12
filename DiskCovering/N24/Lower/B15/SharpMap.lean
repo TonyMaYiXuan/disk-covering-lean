@@ -6,8 +6,11 @@ public import DiskCovering.N24.Lower.Geometry.RadialBoundarySwitches
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.SharpMap
-open Candidate UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.SharpMap
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length_le_of_sq_le)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open DiskCovering.N24.Lower.Candidate Candidate.CenterBalance DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 /-- All center images share the original site's coordinates, including when a
@@ -92,7 +95,7 @@ theorem sharp_exit {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R) (F : F
     (r : MapRow) (h : r.check=true) (hf : r.reading F) :
     radius ≤ D.rho := by
   obtain ⟨z⟩ := physical D F r h hf
-  exact Bernstein.physical_lower z
+  exact Candidate.Bernstein.physical_lower z
 
 end
-end DiskCovering.N24.B15.SharpMap
+end DiskCovering.N24.Lower.B15.SharpMap

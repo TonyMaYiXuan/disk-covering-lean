@@ -8,9 +8,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.B15SevenShell
-open UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount CentralBarrier CentralPatchBarrier
-open CentralRootBlock CentralPatchBoundary VoronoiPatchWinding
+namespace DiskCovering.N24.Lower.Minimality.B15SevenShell
+open Geometry.Basic (length sqNorm vsmul)
+open Geometry.Radial (RadialStrictVoronoiCover radialProjectionAt)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralPatchBarrier
+open Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralPatchBoundary Geometry.UnitDiskVoronoi.VoronoiPatchWinding
 open scoped BigOperators Classical
 noncomputable section
 
@@ -30,7 +33,7 @@ private theorem seven_in_block [NeZero D.m] (cut : CutData D.center) (hu : D.rho
     refine ⟨⟨i,hi⟩,?_⟩
     dsimp only [z]
     convert h using 1; ring
-  have hsum := UnitCircleCover.one_le_sum_arcsin z (fun _ => 2*D.rho)
+  have hsum := Geometry.Circle.UnitCircleCover.one_le_sum_arcsin z (fun _ => 2*D.rho)
     (fun _ => by linarith [D.radius_nonneg]) (fun _ => by linarith) hcov
   have hn : 1 ≤ (cut.blockShell.card : ℝ)*(Real.arcsin (2*D.rho)/Real.pi) := by
     simpa [nsmul_eq_mul] using hsum
@@ -56,8 +59,8 @@ structure Source where
   all_interior : originalBlock root = interiorSites D.center
   rim : Data D.center (originalBlock root)
   size : rim.size=7
-  face_count : (CentralPatchEuler.faceSets D.center (originalBlock root)).card=7
-  turn_sum : (∑ i : Fin rim.size, SignedAngle.turn (D.center (rim.vertex i))
+  face_count : (Geometry.CentralPatch.CentralPatchEuler.faceSets D.center (originalBlock root)).card=7
+  turn_sum : (∑ i : Fin rim.size, Geometry.Basic.SignedAngle.turn (D.center (rim.vertex i))
     (D.center (rim.vertex (finRotate rim.size i)))) = 1
 
 /-- Eight actual interior sites force a unique deep site. Its original block has
@@ -101,7 +104,7 @@ theorem source_of_eight (hu : R ≤ comparisonRadius) (hcard : (interiorSites D.
     have hsize := rim.size_eq_shell_card
     change rim.size = cut.blockShell.card at hsize
     omega
-  have hF := CentralPatchEuler.face_count D.normalizedCover root hr hdeep (by omega) rim
+  have hF := Geometry.CentralPatch.CentralPatchEuler.face_count D.normalizedCover root hr hdeep (by omega) rim
   refine ⟨⟨root,hcell,honly,all_interior,rim,he,by omega,?_⟩⟩
   apply central_boundary_turn_one D.normalizedCover D.rho_half D.boundary (originalBlock_subset root) rim
   intro f hf i hi
@@ -111,15 +114,15 @@ theorem source_of_eight (hu : R ≤ comparisonRadius) (hcard : (interiorSites D.
   · linarith [shell_far D.covering hs]
   have hv : i∈deepSites D.center := Finset.mem_sdiff.mpr ⟨mem_interiorSites.mpr ho,hs⟩
   exact False.elim ((Finset.mem_filter.mp hf).2
-    (CentralPatchLink.deep_face_subset D.normalizedCover root (hdeep hv) hs f hi))
+    (Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover root (hdeep hv) hs f hi))
 
 theorem source (hu : R ≤ comparisonRadius) (hb : D.B=15) (hm : D.m≤23) : Nonempty (Source D) := by
   have hcard : (interiorSites D.center).card = 8 := by
-    have h₁ := D.boundary_add_interior
+    have h₁ := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     have h₂ := eight_le_interior D (D.rho_lt.le.trans hu)
     change D.interiorSites.card = 8
     omega
   exact source_of_eight D hu hcard
 
 end
-end DiskCovering.N24.Minimality.B15SevenShell
+end DiskCovering.N24.Lower.Minimality.B15SevenShell

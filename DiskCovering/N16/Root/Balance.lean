@@ -15,10 +15,13 @@ public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N16
+namespace DiskCovering.N16.Root
+open Geometry.Basic (cross dot sqNorm sqNorm_eq_zero_iff sqNorm_pos vadd vsmul vsub)
+open Energy.Graph (divergence force_work_identity weightedEnergy weightedForce)
+open Geometry.Circle (sqDist_scale)
 
 open DiskCovering.N16.Root
-namespace Root.Balance
+namespace Balance
 
 open scoped BigOperators
 open Filter
@@ -74,19 +77,19 @@ def chartCenter (p : Point) (i : Fin 16) : Point :=
   Root.StressModel.centers (chartParameters p) i
 
 def tripleFirst (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.movingTriples i).1, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingTriples i).1, by fin_cases i <;> decide⟩
 
 def tripleSecond (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.movingTriples i).2.1, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingTriples i).2.1, by fin_cases i <;> decide⟩
 
 def tripleThird (i : Fin 10) : Fin 16 :=
-  ⟨(Candidate.Input.movingTriples i).2.2, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingTriples i).2.2, by fin_cases i <;> decide⟩
 
 def pairFirst (i : Fin 12) : Fin 16 :=
-  ⟨(Candidate.Input.movingPairs i).1, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingPairs i).1, by fin_cases i <;> decide⟩
 
 def pairSecond (i : Fin 12) : Fin 16 :=
-  ⟨(Candidate.Input.movingPairs i).2, by fin_cases i <;> decide⟩
+  ⟨(Lower.Candidate.Input.movingPairs i).2, by fin_cases i <;> decide⟩
 
 def chartTripleWitness (p : Point) : Fin 10 → Point :=
   let s := DiskCovering.N16.Root.s p.1
@@ -126,7 +129,7 @@ theorem chart_triple_contacts (p : Point) (hp : InRootBox p.1 p.2)
     (refine ⟨?_,?_,?_⟩ <;>
       dsimp [chartTripleWitness, tripleFirst, tripleSecond, tripleThird,
         chartCenter, chartParameters, Root.StressModel.centers,
-        Candidate.Input.movingTriples, sqDist, vsub] <;>
+        Lower.Candidate.Input.movingTriples, sqDist, vsub] <;>
       nlinarith [hi, hqp, hT, hS])
 
 theorem circum_eq_of_equal_contacts {a b c q : Point}
@@ -182,7 +185,7 @@ theorem chart_triple_det_ne (p : Point) (hp : InRootBox p.1 p.2) (i : Fin 10) :
         (vsub (chartCenter p (tripleThird 0)) (chartCenter p (tripleFirst 0))) =
         -2*s p.1*(1+DiskCovering.N16.Root.h p.1) := by
       simp [chartCenter, chartParameters, Root.StressModel.centers, tripleFirst,
-        tripleSecond, tripleThird, Candidate.Input.movingTriples, cross, vsub]
+        tripleSecond, tripleThird, Lower.Candidate.Input.movingTriples, cross, vsub]
       ring
     have hdetn : cross (vsub (chartCenter p (tripleSecond 0))
         (chartCenter p (tripleFirst 0)))
@@ -197,7 +200,7 @@ theorem chart_triple_det_ne (p : Point) (hp : InRootBox p.1 p.2) (i : Fin 10) :
         (vsub (chartCenter p (tripleThird 1)) (chartCenter p (tripleFirst 1))) =
         2*s p.1*(1+DiskCovering.N16.Root.h p.1) := by
       simp [chartCenter, chartParameters, Root.StressModel.centers, tripleFirst,
-        tripleSecond, tripleThird, Candidate.Input.movingTriples, cross, vsub]
+        tripleSecond, tripleThird, Lower.Candidate.Input.movingTriples, cross, vsub]
       ring
     have hdetn : cross (vsub (chartCenter p (tripleSecond 1))
         (chartCenter p (tripleFirst 1)))
@@ -212,7 +215,7 @@ theorem chart_triple_det_ne (p : Point) (hp : InRootBox p.1 p.2) (i : Fin 10) :
         (vsub (chartCenter p (tripleThird 9)) (chartCenter p (tripleFirst 9))) =
         2*f p.1 p.2*(g p.1 p.2-DiskCovering.N16.Root.h p.1-1) := by
       simp [chartCenter, chartParameters, Root.StressModel.centers, tripleFirst,
-        tripleSecond, tripleThird, Candidate.Input.movingTriples, cross, vsub]
+        tripleSecond, tripleThird, Lower.Candidate.Input.movingTriples, cross, vsub]
       ring
     have hdetn : cross (vsub (chartCenter p (tripleSecond 9))
         (chartCenter p (tripleFirst 9)))
@@ -223,7 +226,7 @@ theorem chart_triple_det_ne (p : Point) (hp : InRootBox p.1 p.2) (i : Fin 10) :
     simpa [tripleFirst, tripleSecond, tripleThird] using hdetn
   all_goals
     simp [chartCenter, chartParameters, Root.StressModel.centers,
-      tripleFirst, tripleSecond, tripleThird, Candidate.Input.movingTriples,
+      tripleFirst, tripleSecond, tripleThird, Lower.Candidate.Input.movingTriples,
       cross, vsub]
     by_contra hd
     nlinarith [hslo, hshi, hhlo, hhhi, hblo, hbhi, hclo, hchi,
@@ -247,9 +250,9 @@ theorem chart_face_constraint_zero (p : Point) (hp : InRootBox p.1 p.2)
   fin_cases i <;>
     (simp [chartCenter, chartParameters, Root.StressModel.centers,
       chartTripleWitness, tripleFirst, tripleSecond, tripleThird,
-      Candidate.Input.movingTriples] at hcirc hcontact;
+      Lower.Candidate.Input.movingTriples] at hcirc hcontact;
       simp [Root.StressModel.constraint, chartParameters, Root.StressModel.centers,
-        Candidate.Input.movingTriples, hcirc, hcontact])
+        Lower.Candidate.Input.movingTriples, hcirc, hcontact])
 
 theorem boundary_eq_of_contact {a b q : Point} {R : ℝ}
     (hnn : sqNorm (vsub b a) ≠ 0)
@@ -414,98 +417,98 @@ theorem chart_pair_contacts (p : Point) (hp : InRootBox p.1 p.2)
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,sqNorm] using hWnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs] using hWB
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs] using hWB
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs] using hWQ
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs] using hWQ
   case «1» =>
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,sqNorm] using hVnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs] using hVQ
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs] using hVQ
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs] using hVC
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs] using hVC
   case «2» =>
     refine ⟨?_,?_,?_⟩
     · simp [chartPairWitness,sqNorm]
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs] using hCaxisD
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs] using hCaxisD
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs] using hRC
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs] using hRC
   case «3» =>
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,mirrorX] using (sqNorm_mirrorX (V p.1 p.2)).trans hVnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorX] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorX] using
           (sqDist_mirrorX (V p.1 p.2) (f p.1 p.2,g p.1 p.2)).trans hVC
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorX] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorX] using
           (sqDist_mirrorX (V p.1 p.2) (Q p.1 p.2)).trans hVQ
   case «4» =>
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,mirrorX] using (sqNorm_mirrorX (W p.1 p.2)).trans hWnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorX] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorX] using
           (sqDist_mirrorX (W p.1 p.2) (Q p.1 p.2)).trans hWQ
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorX] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorX] using
           (sqDist_mirrorX (W p.1 p.2) (b p.1 p.2,c p.1 p.2)).trans hWB
   case «5» =>
     refine ⟨?_,?_,?_⟩
     · simp [chartPairWitness,sqNorm]
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorX] using hBaxisX
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorX] using hBaxisX
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,negatePoint] using hBaxisNeg
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,negatePoint] using hBaxisNeg
   case «6» =>
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,negatePoint] using (sqNorm_negate (W p.1 p.2)).trans hWnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,negatePoint] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,negatePoint] using
           (sqDist_negate (W p.1 p.2) (b p.1 p.2,c p.1 p.2)).trans hWB
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,negatePoint] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,negatePoint] using
           (sqDist_negate (W p.1 p.2) (Q p.1 p.2)).trans hWQ
   case «7» =>
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,negatePoint] using (sqNorm_negate (V p.1 p.2)).trans hVnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,negatePoint] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,negatePoint] using
           (sqDist_negate (V p.1 p.2) (Q p.1 p.2)).trans hVQ
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,negatePoint] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,negatePoint] using
           (sqDist_negate (V p.1 p.2) (f p.1 p.2,g p.1 p.2)).trans hVC
   case «8» =>
     refine ⟨?_,?_,?_⟩
     · simp [chartPairWitness,sqNorm]
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,negatePoint] using hCaxisNeg
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,negatePoint] using hCaxisNeg
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorY] using hCaxisY
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorY] using hCaxisY
   case «9» =>
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,mirrorY] using (sqNorm_mirrorY (V p.1 p.2)).trans hVnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorY] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorY] using
           (sqDist_mirrorY (V p.1 p.2) (f p.1 p.2,g p.1 p.2)).trans hVC
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorY] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorY] using
           (sqDist_mirrorY (V p.1 p.2) (Q p.1 p.2)).trans hVQ
   case «10» =>
     refine ⟨?_,?_,?_⟩
     · simpa [chartPairWitness,mirrorY] using (sqNorm_mirrorY (W p.1 p.2)).trans hWnorm
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorY] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorY] using
           (sqDist_mirrorY (W p.1 p.2) (Q p.1 p.2)).trans hWQ
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorY] using
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorY] using
           (sqDist_mirrorY (W p.1 p.2) (b p.1 p.2,c p.1 p.2)).trans hWB
   case «11» =>
     refine ⟨?_,?_,?_⟩
     · simp [chartPairWitness,sqNorm]
     · simpa [chartPairWitness,pairFirst,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs,mirrorY] using hRB
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs,mirrorY] using hRB
     · simpa [chartPairWitness,pairSecond,chartCenter,chartParameters,
-        Root.StressModel.centers,Candidate.Input.movingPairs] using hBaxisD
+        Root.StressModel.centers,Lower.Candidate.Input.movingPairs] using hBaxisD
 
 theorem chart_pair_orientation (p : Point) (hp : InRootBox p.1 p.2)
     (i : Fin 12) :
@@ -520,7 +523,7 @@ theorem chart_pair_orientation (p : Point) (hp : InRootBox p.1 p.2)
   have hRfpos : 0 < p.2*f p.1 p.2 := mul_pos hRpos hflo
   fin_cases i <;>
     simp [chartPairWitness, pairFirst, pairSecond, chartCenter, chartParameters,
-      Root.StressModel.centers, Candidate.Input.movingPairs, cross, vsub
+      Root.StressModel.centers, Lower.Candidate.Input.movingPairs, cross, vsub
 ] <;>
     first | positivity
           | nlinarith [hbase.1, hbase.2.1, hbase.2.2.1, hbase.2.2.2,
@@ -574,9 +577,9 @@ theorem chart_pair_constraint_zero (p : Point) (hp : InRootBox p.1 p.2)
   have hcontacts := chart_pair_contacts p hp hF i
   fin_cases i <;>
     (simp [chartCenter, chartParameters, Root.StressModel.centers,
-      chartPairWitness, pairFirst, pairSecond, Candidate.Input.movingPairs] at hbnd hcontacts;
+      chartPairWitness, pairFirst, pairSecond, Lower.Candidate.Input.movingPairs] at hbnd hcontacts;
       simp [Root.StressModel.constraint, chartParameters, Root.StressModel.centers,
-        Candidate.Input.movingPairs, hbnd, hcontacts])
+        Lower.Candidate.Input.movingPairs, hbnd, hcontacts])
 
 theorem chart_constraint_zero (p : Point) (hp : InRootBox p.1 p.2)
     (hF : F p.1 p.2 = 0) (i : Fin 22) :
@@ -888,35 +891,35 @@ lemma stressCircum_differentiableAt (i : Fin 10) :
     (stress_centers_differentiableAt _ _) (stress_centers_differentiableAt _ _) hdet'
 
 lemma triple_index_first (i : Fin 10) :
-    (⟨(Candidate.Input.movingTriples i).1 % 16,
+    (⟨(Lower.Candidate.Input.movingTriples i).1 % 16,
       Nat.mod_lt _ (by decide)⟩ : Fin 16) = tripleFirst i := by
   apply Fin.ext
   dsimp [tripleFirst]
   exact Nat.mod_eq_of_lt (tripleFirst i).isLt
 
 lemma triple_index_second (i : Fin 10) :
-    (⟨(Candidate.Input.movingTriples i).2.1 % 16,
+    (⟨(Lower.Candidate.Input.movingTriples i).2.1 % 16,
       Nat.mod_lt _ (by decide)⟩ : Fin 16) = tripleSecond i := by
   apply Fin.ext
   dsimp [tripleSecond]
   exact Nat.mod_eq_of_lt (tripleSecond i).isLt
 
 lemma triple_index_third (i : Fin 10) :
-    (⟨(Candidate.Input.movingTriples i).2.2 % 16,
+    (⟨(Lower.Candidate.Input.movingTriples i).2.2 % 16,
       Nat.mod_lt _ (by decide)⟩ : Fin 16) = tripleThird i := by
   apply Fin.ext
   dsimp [tripleThird]
   exact Nat.mod_eq_of_lt (tripleThird i).isLt
 
 lemma pair_index_first (i : Fin 12) :
-    (⟨(Candidate.Input.movingPairs i).1 % 16,
+    (⟨(Lower.Candidate.Input.movingPairs i).1 % 16,
       Nat.mod_lt _ (by decide)⟩ : Fin 16) = pairFirst i := by
   apply Fin.ext
   dsimp [pairFirst]
   exact Nat.mod_eq_of_lt (pairFirst i).isLt
 
 lemma pair_index_second (i : Fin 12) :
-    (⟨(Candidate.Input.movingPairs i).2 % 16,
+    (⟨(Lower.Candidate.Input.movingPairs i).2 % 16,
       Nat.mod_lt _ (by decide)⟩ : Fin 16) = pairSecond i := by
   apply Fin.ext
   dsimp [pairSecond]
@@ -990,7 +993,7 @@ theorem lagrangian_and_orbitSums_differentiable_at_root
     unfold Root.StressModel.orbitSum
     apply DifferentiableAt.fun_sum
     intro i hi
-    by_cases heq : Candidate.Input.movingOrbits i = k
+    by_cases heq : Lower.Candidate.Input.movingOrbits i = k
     · simp [heq]
       exact hconstraint i
     · simp [heq]
@@ -1296,7 +1299,7 @@ lemma root_constraint_scale (u : ℝ) (hu : u ≠ 0) :
 theorem lagrangian_scale_root (u : ℝ) (hu : u ≠ 0) :
     lagrangian (scaleZ u Root.StressModel.parameters) =
       (u^2-1) * (∑ i : Fin 22,
-        Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) := by
+        Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) := by
   have hzero : ∀ i : Fin 22, Root.StressModel.constraint Root.StressModel.parameters i = 0 := by
     intro i
     have hc := chart_constraint_zero (exactRoot.t,exactRoot.R)
@@ -1311,25 +1314,25 @@ theorem lagrangian_scale_root (u : ℝ) (hu : u ≠ 0) :
   unfold lagrangian Root.StressModel.orbitSum
   calc
     _ = ∑ k : Fin 8, Root.StressModel.multipliers k * ∑ i : Fin 22,
-          if Candidate.Input.movingOrbits i = k then (u^2-1) else 0 := by
+          if Lower.Candidate.Input.movingOrbits i = k then (u^2-1) else 0 := by
       apply Finset.sum_congr rfl
       intro k hk
       congr 1
       apply Finset.sum_congr rfl
       intro i hi
-      by_cases heq : Candidate.Input.movingOrbits i = k <;> simp [heq, hcs i]
+      by_cases heq : Lower.Candidate.Input.movingOrbits i = k <;> simp [heq, hcs i]
     _ = ∑ i : Fin 22, ∑ k : Fin 8,
           Root.StressModel.multipliers k *
-            (if Candidate.Input.movingOrbits i = k then (u^2-1) else 0) := by
+            (if Lower.Candidate.Input.movingOrbits i = k then (u^2-1) else 0) := by
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
     _ = ∑ i : Fin 22,
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits i)*(u^2-1) := by
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)*(u^2-1) := by
       apply Finset.sum_congr rfl
       intro i hi
       simp [mul_comm]
     _ = (u^2-1) * (∑ i : Fin 22,
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) := by
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) := by
       rw [← Finset.sum_mul]
       ring
 
@@ -1359,7 +1362,7 @@ theorem lagrangian_fderiv_parameter_value (h : Root.RootFiniteFacts) :
     _ = Root.StressModel.parameters 8 := by rw [hs, htail]; ring
 
 theorem lagrangian_scale_derivative (h : Root.RootFiniteFacts) :
-    2 * (∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) =
+    2 * (∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) =
       exactRoot.R := by
   let z := Root.StressModel.parameters
   let A : Root.StressModel.Parameters →L[ℝ] ℝ := fderiv ℝ lagrangian z
@@ -1377,7 +1380,7 @@ theorem lagrangian_scale_derivative (h : Root.RootFiniteFacts) :
     simpa [φ,A,z,Function.comp_def] using
       hL.comp_hasDerivAt_of_eq 1 hscale hAt
   let M : ℝ := ∑ i : Fin 22,
-      Root.StressModel.multipliers (Candidate.Input.movingOrbits i)
+      Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)
   have hpolyDiff : DifferentiableAt ℝ (fun u : ℝ => (u^2-1)*M) 1 := by fun_prop
   have hpolyDeriv : deriv (fun u : ℝ => (u^2-1)*M) 1 = 2*M := by simp
   have hpoly : HasDerivAt (fun u : ℝ => (u^2-1)*M) (2*M) 1 :=
@@ -1398,24 +1401,24 @@ theorem lagrangian_scale_derivative (h : Root.RootFiniteFacts) :
   simpa [M] using htotal
 
 theorem multiplier_orbit_count :
-    (∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) =
-      (∑ i : Fin 12, Root.StressModel.multipliers (Candidate.Input.boundaryOrbits i)) +
-      ∑ i : Fin 10, Root.StressModel.multipliers (Candidate.Input.faceOrbits i) := by
-  simp [Fin.sum_univ_succ, Candidate.Input.movingOrbits,
-    Candidate.Input.boundaryOrbits, Candidate.Input.faceOrbits]
+    (∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) =
+      (∑ i : Fin 12, Root.StressModel.multipliers (Lower.Candidate.Input.boundaryOrbits i)) +
+      ∑ i : Fin 10, Root.StressModel.multipliers (Lower.Candidate.Input.faceOrbits i) := by
+  simp [Fin.sum_univ_succ, Lower.Candidate.Input.movingOrbits,
+    Lower.Candidate.Input.boundaryOrbits, Lower.Candidate.Input.faceOrbits]
   ring_nf
 
 theorem root_balance_multiplier_sum (h : Root.RootFiniteFacts) :
     2*radius *
-      ((∑ i : Fin 12, Root.StressModel.multipliers (Candidate.Input.boundaryOrbits i)) +
-       ∑ i : Fin 10, Root.StressModel.multipliers (Candidate.Input.faceOrbits i)) = 1 := by
+      ((∑ i : Fin 12, Root.StressModel.multipliers (Lower.Candidate.Input.boundaryOrbits i)) +
+       ∑ i : Fin 10, Root.StressModel.multipliers (Lower.Candidate.Input.faceOrbits i)) = 1 := by
   rw [← multiplier_orbit_count]
   have hR := lagrangian_scale_derivative h
   have hr : radius*exactRoot.R = 1 := by
-    simpa only [radius] using exactRoot.radius_mul_R
+    simpa only [radius, DiskCovering.N16.Root.radius] using exactRoot.radius_mul_R
   calc
-    2*radius*(∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) =
-        radius*(2*(∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i))) := by ring
+    2*radius*(∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) =
+        radius*(2*(∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i))) := by ring
     _ = radius*exactRoot.R := by rw [hR]
     _ = 1 := hr
 
@@ -1535,65 +1538,65 @@ def stressFaceForWitness : Fin 10 → Fin 10 := ![8,3,7,4,9,5,6,2,0,1]
 def stressTripleCoord (i : Fin 10) (k : Fin 3) : Fin 16 :=
   if k.val=0 then tripleFirst i else if k.val=1 then tripleSecond i else tripleThird i
 def faceCandidateCoord (i : Fin 10) (k : Fin 3) : Fin 16 :=
-  ⟨(if k.val=0 then (Candidate.Input.activeFaces i).1
-    else if k.val=1 then (Candidate.Input.activeFaces i).2.1
-    else (Candidate.Input.activeFaces i).2.2) % 16, by omega⟩
+  ⟨(if k.val=0 then (Lower.Candidate.Input.activeFaces i).1
+    else if k.val=1 then (Lower.Candidate.Input.activeFaces i).2.1
+    else (Lower.Candidate.Input.activeFaces i).2.2) % 16, by omega⟩
 def faceVertexInStress : Fin 10 → Fin 3 → Fin 3 := ![
   ![1,2,0], ![2,1,0], ![1,2,0], ![2,0,1], ![1,2,0],
   ![2,1,0], ![2,1,0], ![2,1,0], ![2,1,0], ![1,2,0]]
 theorem pair_first_candidate_binding (i : Fin 12) :
-    Candidate.Input.centerOrder ⟨i.val, by omega⟩ = pairFirst (stressAnchorPair i) := by
+    Lower.Candidate.Input.centerOrder ⟨i.val, by omega⟩ = pairFirst (stressAnchorPair i) := by
   fin_cases i <;> decide
 theorem pair_second_candidate_binding (i : Fin 12) :
-    Candidate.Input.centerOrder ⟨(i.val+1)%12, by omega⟩ = pairSecond (stressAnchorPair i) := by
+    Lower.Candidate.Input.centerOrder ⟨(i.val+1)%12, by omega⟩ = pairSecond (stressAnchorPair i) := by
   fin_cases i <;> decide
 theorem boundary_orbit_binding (i : Fin 12) :
-    Candidate.Input.boundaryOrbits i =
-      Candidate.Input.movingOrbits ⟨10+(stressAnchorPair i).val, by omega⟩ := by
+    Lower.Candidate.Input.boundaryOrbits i =
+      Lower.Candidate.Input.movingOrbits ⟨10+(stressAnchorPair i).val, by omega⟩ := by
   fin_cases i <;> decide
 theorem face_orbit_binding (i : Fin 10) :
-    Candidate.Input.faceOrbits i =
-      Candidate.Input.movingOrbits ⟨(stressFaceForWitness i).val, by omega⟩ := by
+    Lower.Candidate.Input.faceOrbits i =
+      Lower.Candidate.Input.movingOrbits ⟨(stressFaceForWitness i).val, by omega⟩ := by
   fin_cases i <;> decide
 theorem face_center_binding (i : Fin 10) (k : Fin 3) :
-    Candidate.Input.centerOrder (faceCandidateCoord i k) =
+    Lower.Candidate.Input.centerOrder (faceCandidateCoord i k) =
       stressTripleCoord (stressFaceForWitness i) (faceVertexInStress i k) := by
   fin_cases i <;> fin_cases k <;> decide
 
-def stressGraphPoint (z : Root.StressModel.Parameters) (v : Candidate.Node) : Point :=
+def stressGraphPoint (z : Root.StressModel.Parameters) (v : Lower.Candidate.Node) : Point :=
   if h0 : v.val < 12 then
     let i : Fin 12 := ⟨v.val,h0⟩
     let j := stressAnchorPair i
-    vsmul radius (Candidate.rotateRight (Root.StressModel.boundary
+    vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.boundary
       (Root.StressModel.centers z (pairFirst j)) (Root.StressModel.centers z (pairSecond j)) (z 8)))
   else if h1 : v.val < 28 then
     let i : Fin 16 := ⟨v.val-12, by omega⟩
-    vsmul radius (Candidate.rotateRight
-      (Root.StressModel.centers z (Candidate.Input.centerOrder i)))
+    vsmul radius (Lower.Candidate.rotateRight
+      (Root.StressModel.centers z (Lower.Candidate.Input.centerOrder i)))
   else
     let i : Fin 10 := ⟨v.val-28, by omega⟩
     let j := stressFaceForWitness i
-    vsmul radius (Candidate.rotateRight (Root.StressModel.circum
+    vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.circum
       (Root.StressModel.centers z (tripleFirst j))
       (Root.StressModel.centers z (tripleSecond j))
       (Root.StressModel.centers z (tripleThird j))))
 
 theorem stressGraphPoint_anchor (z : Root.StressModel.Parameters) (i : Fin 12) :
-    stressGraphPoint z (Candidate.anchorNode i) =
-      vsmul radius (Candidate.rotateRight (Root.StressModel.boundary
+    stressGraphPoint z (Lower.Candidate.anchorNode i) =
+      vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.boundary
         (Root.StressModel.centers z (pairFirst (stressAnchorPair i)))
         (Root.StressModel.centers z (pairSecond (stressAnchorPair i))) (z 8))) := by
-  simp [stressGraphPoint, Candidate.anchorNode]
+  simp [stressGraphPoint, Lower.Candidate.anchorNode]
 theorem stressGraphPoint_center (z : Root.StressModel.Parameters) (i : Fin 16) :
     stressGraphPoint z ⟨12+i.val, by omega⟩ =
-      vsmul radius (Candidate.rotateRight
-        (Root.StressModel.centers z (Candidate.Input.centerOrder i))) := by
+      vsmul radius (Lower.Candidate.rotateRight
+        (Root.StressModel.centers z (Lower.Candidate.Input.centerOrder i))) := by
   have h0 : ¬ (12+i.val < 12) := by omega
   have h1 : 12+i.val < 28 := by omega
   simp [stressGraphPoint, h0, h1]
 theorem stressGraphPoint_witness (z : Root.StressModel.Parameters) (i : Fin 10) :
     stressGraphPoint z ⟨28+i.val, by omega⟩ =
-      vsmul radius (Candidate.rotateRight (Root.StressModel.circum
+      vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.circum
         (Root.StressModel.centers z (tripleFirst (stressFaceForWitness i)))
         (Root.StressModel.centers z (tripleSecond (stressFaceForWitness i)))
         (Root.StressModel.centers z (tripleThird (stressFaceForWitness i))))) := by
@@ -1602,44 +1605,44 @@ theorem stressGraphPoint_witness (z : Root.StressModel.Parameters) (i : Fin 10) 
   simp [stressGraphPoint, h0, h1]
 
 theorem sqDist_scale_rotate (r : ℝ) (a b : Point) :
-    sqDist (vsmul r (Candidate.rotateRight a))
-      (vsmul r (Candidate.rotateRight b)) = r^2*sqDist a b := by
-  dsimp [sqDist, vsub, vsmul, Candidate.rotateRight]
+    sqDist (vsmul r (Lower.Candidate.rotateRight a))
+      (vsmul r (Lower.Candidate.rotateRight b)) = r^2*sqDist a b := by
+  dsimp [sqDist, vsub, vsmul, Lower.Candidate.rotateRight]
   ring
 
 theorem boundary_pair_energy (z : Root.StressModel.Parameters) (i : Fin 12)
     (hn : sqNorm (vsub (Root.StressModel.centers z (pairSecond (stressAnchorPair i)))
       (Root.StressModel.centers z (pairFirst (stressAnchorPair i)))) ≠ 0) :
     Root.StressModel.weights (boundaryEdge0 i) * sqDist
-      (stressGraphPoint z (Candidate.Input.edges (boundaryEdge0 i)).1)
-      (stressGraphPoint z (Candidate.Input.edges (boundaryEdge0 i)).2) +
+      (stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge0 i)).1)
+      (stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge0 i)).2) +
     Root.StressModel.weights (boundaryEdge1 i) * sqDist
-      (stressGraphPoint z (Candidate.Input.edges (boundaryEdge1 i)).1)
-      (stressGraphPoint z (Candidate.Input.edges (boundaryEdge1 i)).2) =
+      (stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge1 i)).1)
+      (stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge1 i)).2) =
       2*radius^3*Root.StressModel.multipliers
-        (Candidate.Input.movingOrbits ⟨10+(stressAnchorPair i).val, by omega⟩) *
+        (Lower.Candidate.Input.movingOrbits ⟨10+(stressAnchorPair i).val, by omega⟩) *
         (Root.StressModel.constraint z ⟨10+(stressAnchorPair i).val, by omega⟩+1) := by
   let j := stressAnchorPair i
-  have hs0 : stressGraphPoint z (Candidate.Input.edges (boundaryEdge0 i)).1 =
-      vsmul radius (Candidate.rotateRight (Root.StressModel.boundary
+  have hs0 : stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge0 i)).1 =
+      vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.boundary
         (Root.StressModel.centers z (pairFirst j)) (Root.StressModel.centers z (pairSecond j)) (z 8))) := by
     rw [boundary_edge0_source]
     simpa [j] using stressGraphPoint_anchor z i
-  have ht0 : stressGraphPoint z (Candidate.Input.edges (boundaryEdge0 i)).2 =
-      vsmul radius (Candidate.rotateRight (Root.StressModel.centers z (pairFirst j))) := by
+  have ht0 : stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge0 i)).2 =
+      vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.centers z (pairFirst j))) := by
     rw [boundary_edge0_target]
-    change stressGraphPoint z (⟨12+i.val, by omega⟩ : Candidate.Node) = _
+    change stressGraphPoint z (⟨12+i.val, by omega⟩ : Lower.Candidate.Node) = _
     simpa [pair_first_candidate_binding i] using
       (stressGraphPoint_center z (⟨i.val, by omega⟩ : Fin 16))
-  have hs1 : stressGraphPoint z (Candidate.Input.edges (boundaryEdge1 i)).1 =
-      vsmul radius (Candidate.rotateRight (Root.StressModel.boundary
+  have hs1 : stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge1 i)).1 =
+      vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.boundary
         (Root.StressModel.centers z (pairFirst j)) (Root.StressModel.centers z (pairSecond j)) (z 8))) := by
     rw [boundary_edge1_source]
     simpa [j] using stressGraphPoint_anchor z i
-  have ht1 : stressGraphPoint z (Candidate.Input.edges (boundaryEdge1 i)).2 =
-      vsmul radius (Candidate.rotateRight (Root.StressModel.centers z (pairSecond j))) := by
+  have ht1 : stressGraphPoint z (Lower.Candidate.Input.edges (boundaryEdge1 i)).2 =
+      vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.centers z (pairSecond j))) := by
     rw [boundary_edge1_target]
-    change stressGraphPoint z (⟨12+(i.val+1)%12, by omega⟩ : Candidate.Node) = _
+    change stressGraphPoint z (⟨12+(i.val+1)%12, by omega⟩ : Lower.Candidate.Node) = _
     simpa [pair_second_candidate_binding i] using
       (stressGraphPoint_center z (⟨(i.val+1)%12, by omega⟩ : Fin 16))
   rw [boundary_edge0_weight, boundary_edge1_weight, hs0, ht0, hs1, ht1,
@@ -1653,28 +1656,28 @@ theorem boundary_pair_energy (z : Root.StressModel.Parameters) (i : Fin 12)
   ring
 
 theorem face_edge_target_binding (z : Root.StressModel.Parameters) (i : Fin 10) (k : Fin 3) :
-    stressGraphPoint z (Candidate.Input.edges (faceEdge i k)).2 =
-      vsmul radius (Candidate.rotateRight
+    stressGraphPoint z (Lower.Candidate.Input.edges (faceEdge i k)).2 =
+      vsmul radius (Lower.Candidate.rotateRight
         (Root.StressModel.centers z
           (stressTripleCoord (stressFaceForWitness i) (faceVertexInStress i k)))) := by
   fin_cases i <;> fin_cases k <;>
     simp [
-      stressGraphPoint, Candidate.Input.edges,
+      stressGraphPoint, Lower.Candidate.Input.edges,
       faceEdge, stressFaceForWitness, faceVertexInStress, stressTripleCoord,
       tripleFirst, tripleSecond, tripleThird, 
-      Candidate.Input.centerOrder, Candidate.Input.movingTriples]
+      Lower.Candidate.Input.centerOrder, Lower.Candidate.Input.movingTriples]
 
 theorem face_edge_source_binding (z : Root.StressModel.Parameters) (i : Fin 10) (k : Fin 3) :
-    stressGraphPoint z (Candidate.Input.edges (faceEdge i k)).1 =
-      vsmul radius (Candidate.rotateRight (Root.StressModel.circum
+    stressGraphPoint z (Lower.Candidate.Input.edges (faceEdge i k)).1 =
+      vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.circum
         (Root.StressModel.centers z (tripleFirst (stressFaceForWitness i)))
         (Root.StressModel.centers z (tripleSecond (stressFaceForWitness i)))
         (Root.StressModel.centers z (tripleThird (stressFaceForWitness i))))) := by
   rw [face_edge_source]
-  have hnode : Candidate.freeNode ⟨16+i.val, by omega⟩ =
-      (⟨28+i.val, by omega⟩ : Candidate.Node) := by
+  have hnode : Lower.Candidate.freeNode ⟨16+i.val, by omega⟩ =
+      (⟨28+i.val, by omega⟩ : Lower.Candidate.Node) := by
     apply Fin.ext
-    simp [Candidate.freeNode]
+    simp [Lower.Candidate.freeNode]
     omega
   rw [hnode]
   exact stressGraphPoint_witness z i
@@ -1685,10 +1688,10 @@ theorem face_energy_group (z : Root.StressModel.Parameters) (i : Fin 10)
       (vsub (Root.StressModel.centers z (tripleThird j))
         (Root.StressModel.centers z (tripleFirst j))) ≠ 0) :
     (∑ k : Fin 3, Root.StressModel.weights (faceEdge i k) * sqDist
-      (stressGraphPoint z (Candidate.Input.edges (faceEdge i k)).1)
-      (stressGraphPoint z (Candidate.Input.edges (faceEdge i k)).2)) =
+      (stressGraphPoint z (Lower.Candidate.Input.edges (faceEdge i k)).1)
+      (stressGraphPoint z (Lower.Candidate.Input.edges (faceEdge i k)).2)) =
       2*radius^3*Root.StressModel.multipliers
-        (Candidate.Input.movingOrbits ⟨(stressFaceForWitness i).val, by omega⟩) *
+        (Lower.Candidate.Input.movingOrbits ⟨(stressFaceForWitness i).val, by omega⟩) *
         (Root.StressModel.constraint z ⟨(stressFaceForWitness i).val, by omega⟩+1) := by
   let j := stressFaceForWitness i
   let q := Root.StressModel.circum
@@ -1707,31 +1710,31 @@ theorem face_energy_group (z : Root.StressModel.Parameters) (i : Fin 10)
     rcases heq with ⟨h12,h13⟩
     fin_cases i <;> fin_cases k <;>
       simp_all [q,j,stressFaceForWitness,faceVertexInStress,stressTripleCoord,
-        tripleFirst,tripleSecond,tripleThird,Candidate.Input.movingTriples]
+        tripleFirst,tripleSecond,tripleThird,Lower.Candidate.Input.movingTriples]
   have hsrc : ∀ k : Fin 3, stressGraphPoint z
-      (Candidate.Input.edges (faceEdge i k)).1 =
-        vsmul radius (Candidate.rotateRight q) := by
+      (Lower.Candidate.Input.edges (faceEdge i k)).1 =
+        vsmul radius (Lower.Candidate.rotateRight q) := by
     intro k
     simpa [q,j] using face_edge_source_binding z i k
   have htgt : ∀ k : Fin 3, stressGraphPoint z
-      (Candidate.Input.edges (faceEdge i k)).2 =
-        vsmul radius (Candidate.rotateRight
+      (Lower.Candidate.Input.edges (faceEdge i k)).2 =
+        vsmul radius (Lower.Candidate.rotateRight
           (Root.StressModel.centers z (stressTripleCoord j (faceVertexInStress i k)))) := by
     intro k
     simpa [j] using face_edge_target_binding z i k
   have hc := face_constraint_eq z j
   have hsum0 :
       (∑ k : Fin 3, Root.StressModel.weights (faceEdge i k) * sqDist
-        (stressGraphPoint z (Candidate.Input.edges (faceEdge i k)).1)
-        (stressGraphPoint z (Candidate.Input.edges (faceEdge i k)).2)) =
+        (stressGraphPoint z (Lower.Candidate.Input.edges (faceEdge i k)).1)
+        (stressGraphPoint z (Lower.Candidate.Input.edges (faceEdge i k)).2)) =
       ((2*radius*Root.StressModel.multipliers
-        (Candidate.Input.movingOrbits ⟨j.val, by omega⟩)) *
+        (Lower.Candidate.Input.movingOrbits ⟨j.val, by omega⟩)) *
         (radius^2*sqDist q (Root.StressModel.centers z (tripleFirst j)))) *
         (∑ k : Fin 3, Root.StressModel.faceAlpha i k) := by
     calc
       _ = ∑ k : Fin 3,
           ((2*radius*Root.StressModel.multipliers
-            (Candidate.Input.movingOrbits ⟨j.val, by omega⟩)) *
+            (Lower.Candidate.Input.movingOrbits ⟨j.val, by omega⟩)) *
             (radius^2*sqDist q (Root.StressModel.centers z (tripleFirst j)))) *
             Root.StressModel.faceAlpha i k := by
         apply Finset.sum_congr rfl
@@ -1742,16 +1745,16 @@ theorem face_energy_group (z : Root.StressModel.Parameters) (i : Fin 10)
       _ = _ := by rw [← Finset.mul_sum]
   calc
     _ = ((2*radius*Root.StressModel.multipliers
-        (Candidate.Input.movingOrbits ⟨j.val, by omega⟩)) *
+        (Lower.Candidate.Input.movingOrbits ⟨j.val, by omega⟩)) *
         (radius^2*sqDist q (Root.StressModel.centers z (tripleFirst j)))) *
         (∑ k : Fin 3, Root.StressModel.faceAlpha i k) := hsum0
     _ = 2*radius^3*Root.StressModel.multipliers
-        (Candidate.Input.movingOrbits ⟨j.val, by omega⟩) *
+        (Lower.Candidate.Input.movingOrbits ⟨j.val, by omega⟩) *
         sqDist q (Root.StressModel.centers z (tripleFirst j)) := by
       rw [face_alpha_sum]
       ring
     _ = 2*radius^3*Root.StressModel.multipliers
-        (Candidate.Input.movingOrbits ⟨j.val, by omega⟩) *
+        (Lower.Candidate.Input.movingOrbits ⟨j.val, by omega⟩) *
         (Root.StressModel.constraint z ⟨j.val, by omega⟩+1) := by
       rw [hc]
       dsimp [q]
@@ -1763,17 +1766,17 @@ def movingFaceIndex (i : Fin 10) : Fin 22 := ⟨i.val, by omega⟩
 
 theorem lagrangian_constraint_sum (z : Root.StressModel.Parameters) :
     lagrangian z = ∑ i : Fin 22,
-      Root.StressModel.multipliers (Candidate.Input.movingOrbits i) *
+      Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i) *
         Root.StressModel.constraint z i := by
   unfold lagrangian Root.StressModel.orbitSum
   calc
     _ = ∑ k : Fin 8, ∑ i : Fin 22,
         Root.StressModel.multipliers k *
-          (if Candidate.Input.movingOrbits i = k then Root.StressModel.constraint z i else 0) := by
+          (if Lower.Candidate.Input.movingOrbits i = k then Root.StressModel.constraint z i else 0) := by
       simp_rw [Finset.mul_sum]
     _ = ∑ i : Fin 22, ∑ k : Fin 8,
         Root.StressModel.multipliers k *
-          (if Candidate.Input.movingOrbits i = k then Root.StressModel.constraint z i else 0) := by
+          (if Lower.Candidate.Input.movingOrbits i = k then Root.StressModel.constraint z i else 0) := by
       rw [Finset.sum_comm]
     _ = _ := by
       apply Finset.sum_congr rfl
@@ -1782,8 +1785,8 @@ theorem lagrangian_constraint_sum (z : Root.StressModel.Parameters) :
 
 theorem lagrangian_plus_multiplier_total (z : Root.StressModel.Parameters) :
     lagrangian z + (∑ i : Fin 22,
-      Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) =
-      ∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i) *
+      Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) =
+      ∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i) *
         (Root.StressModel.constraint z i+1) := by
   rw [lagrangian_constraint_sum]
   rw [← Finset.sum_add_distrib]
@@ -1816,21 +1819,21 @@ theorem stressGraphEnergy_eq_lagrangian (z : Root.StressModel.Parameters)
     (hpair : ∀ i : Fin 12,
       sqNorm (vsub (Root.StressModel.centers z (pairSecond i))
         (Root.StressModel.centers z (pairFirst i))) ≠ 0) :
-    weightedEnergy Candidate.Input.edges Root.StressModel.weights (stressGraphPoint z) =
+    weightedEnergy Lower.Candidate.Input.edges Root.StressModel.weights (stressGraphPoint z) =
       2*radius^3*(lagrangian z +
-        ∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) := by
-  let edgeEnergy : Candidate.Edge → ℝ := fun e =>
-    Root.StressModel.weights e * sqDist (stressGraphPoint z (Candidate.Input.edges e).1)
-      (stressGraphPoint z (Candidate.Input.edges e).2)
+        ∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) := by
+  let edgeEnergy : Lower.Candidate.Edge → ℝ := fun e =>
+    Root.StressModel.weights e * sqDist (stressGraphPoint z (Lower.Candidate.Input.edges e).1)
+      (stressGraphPoint z (Lower.Candidate.Input.edges e).2)
   have hB :
       (∑ i : Fin 12, (edgeEnergy (boundaryEdge0 i) + edgeEnergy (boundaryEdge1 i))) =
       2*radius^3 * (∑ i : Fin 12,
-        Root.StressModel.multipliers (Candidate.Input.movingOrbits (movingPairIndex (stressAnchorPair i))) *
+        Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits (movingPairIndex (stressAnchorPair i))) *
           (Root.StressModel.constraint z (movingPairIndex (stressAnchorPair i))+1)) := by
     calc
       _ = ∑ i : Fin 12,
           (2*radius^3*Root.StressModel.multipliers
-            (Candidate.Input.movingOrbits (movingPairIndex (stressAnchorPair i))) *
+            (Lower.Candidate.Input.movingOrbits (movingPairIndex (stressAnchorPair i))) *
             (Root.StressModel.constraint z (movingPairIndex (stressAnchorPair i))+1)) := by
         apply Finset.sum_congr rfl
         intro i hi
@@ -1841,13 +1844,13 @@ theorem stressGraphEnergy_eq_lagrangian (z : Root.StressModel.Parameters)
   have hF :
       (∑ i : Fin 10, ∑ k : Fin 3, edgeEnergy (faceEdge i k)) =
       2*radius^3 * (∑ i : Fin 10,
-        Root.StressModel.multipliers (Candidate.Input.movingOrbits
+        Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits
           (movingFaceIndex (stressFaceForWitness i))) *
           (Root.StressModel.constraint z (movingFaceIndex (stressFaceForWitness i))+1)) := by
     calc
       _ = ∑ i : Fin 10,
           (2*radius^3*Root.StressModel.multipliers
-            (Candidate.Input.movingOrbits (movingFaceIndex (stressFaceForWitness i))) *
+            (Lower.Candidate.Input.movingOrbits (movingFaceIndex (stressFaceForWitness i))) *
             (Root.StressModel.constraint z (movingFaceIndex (stressFaceForWitness i))+1)) := by
         apply Finset.sum_congr rfl
         intro i hi
@@ -1862,57 +1865,57 @@ theorem stressGraphEnergy_eq_lagrangian (z : Root.StressModel.Parameters)
     _ = (∑ i : Fin 12, (edgeEnergy (boundaryEdge0 i) + edgeEnergy (boundaryEdge1 i))) +
         ∑ i : Fin 10, ∑ k : Fin 3, edgeEnergy (faceEdge i k) := by rfl
     _ = 2*radius^3 * (∑ i : Fin 12,
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits (movingPairIndex (stressAnchorPair i))) *
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits (movingPairIndex (stressAnchorPair i))) *
             (Root.StressModel.constraint z (movingPairIndex (stressAnchorPair i))+1)) +
         2*radius^3 * (∑ i : Fin 10,
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits
             (movingFaceIndex (stressFaceForWitness i))) *
             (Root.StressModel.constraint z (movingFaceIndex (stressFaceForWitness i))+1)) := by rw [hB,hF]
     _ = 2*radius^3 * ((∑ i : Fin 12,
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits (movingPairIndex i)) *
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits (movingPairIndex i)) *
             (Root.StressModel.constraint z (movingPairIndex i)+1)) +
         (∑ i : Fin 10,
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits (movingFaceIndex i)) *
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits (movingFaceIndex i)) *
             (Root.StressModel.constraint z (movingFaceIndex i)+1))) := by
       rw [sum_stressAnchorPair (fun i =>
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits (movingPairIndex i)) *
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits (movingPairIndex i)) *
             (Root.StressModel.constraint z (movingPairIndex i)+1))]
       rw [sum_stressFaceForWitness (fun i =>
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits (movingFaceIndex i)) *
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits (movingFaceIndex i)) *
             (Root.StressModel.constraint z (movingFaceIndex i)+1))]
       ring
     _ = 2*radius^3 * (∑ i : Fin 22,
-          Root.StressModel.multipliers (Candidate.Input.movingOrbits i) *
+          Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i) *
             (Root.StressModel.constraint z i+1)) := by
       rw [sum_fin22_split (fun i : Fin 22 =>
-        Root.StressModel.multipliers (Candidate.Input.movingOrbits i) *
+        Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i) *
           (Root.StressModel.constraint z i+1))]
       simp only [movingPairIndex, movingFaceIndex]
       ring
     _ = 2*radius^3 * (lagrangian z +
-        ∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i)) := by
+        ∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)) := by
       rw [lagrangian_plus_multiplier_total]
 
 
 theorem chartPairWitness_binding (i : Fin 12) :
-    vsmul radius (Candidate.rotateRight
+    vsmul radius (Lower.Candidate.rotateRight
       (chartPairWitness (exactRoot.t,exactRoot.R) (stressAnchorPair i))) =
-      Candidate.starAnchor i := by
+      Lower.Candidate.starAnchor i := by
   have hR : exactRoot.radius * exactRoot.R=1 := exactRoot.radius_mul_R
   fin_cases i <;>
-    simp [stressAnchorPair, chartPairWitness, Candidate.starAnchor,
-      pointV, pointW, W, V, Candidate.rotateRight, vsmul, radius, hR]
+    simp [stressAnchorPair, chartPairWitness, Lower.Candidate.starAnchor,
+      pointV, pointW, W, V, Lower.Candidate.rotateRight, vsmul, radius, DiskCovering.N16.Root.radius, hR]
 theorem chartTripleWitness_binding (i : Fin 10) :
-    vsmul radius (Candidate.rotateRight
+    vsmul radius (Lower.Candidate.rotateRight
       (chartTripleWitness (exactRoot.t,exactRoot.R) (stressFaceForWitness i))) =
-      Candidate.starWitness i := by
+      Lower.Candidate.starWitness i := by
   fin_cases i <;>
-    simp [stressFaceForWitness, chartTripleWitness, Candidate.starWitness,
-      Candidate.rotateRight, vsmul, radius] <;>
+    simp [stressFaceForWitness, chartTripleWitness, Lower.Candidate.starWitness,
+      Lower.Candidate.rotateRight, vsmul, radius, DiskCovering.N16.Root.radius] <;>
     first | (left; ring) | ring
 
 lemma stressGraphAnchor_root (i : Fin 12) :
-    stressGraphPoint Root.StressModel.parameters ⟨i.val,by omega⟩ = Candidate.starAnchor i := by
+    stressGraphPoint Root.StressModel.parameters ⟨i.val,by omega⟩ = Lower.Candidate.starAnchor i := by
   let j := stressAnchorPair i
   have hR8 : Root.StressModel.parameters 8 = exactRoot.R := by
     simp [Root.StressModel.parameters]
@@ -1932,23 +1935,23 @@ lemma rawCenter_import (i : Fin 16) :
   fin_cases i <;> simp [Root.StressModel.centers, Root.StressModel.parameters, rawCenters] <;> ring
 
 lemma stressGraphCenter_root (i : Fin 16) :
-    stressGraphPoint Root.StressModel.parameters ⟨12+i.val,by omega⟩ = Candidate.starCenter i := by
+    stressGraphPoint Root.StressModel.parameters ⟨12+i.val,by omega⟩ = Lower.Candidate.starCenter i := by
   have h0 : ¬ (12+i.val < 12) := by omega
   have h1 : 12+i.val < 28 := by omega
   simp only [stressGraphPoint, dite_eq_right h0, dite_eq_left h1]
   have hidx : (⟨12+i.val-12, by omega⟩ : Fin 16) = i := by
     apply Fin.ext
     simp
-  rw [congrArg Candidate.Input.centerOrder hidx]
-  change vsmul radius (Candidate.rotateRight
-      (Root.StressModel.centers Root.StressModel.parameters (Candidate.Input.centerOrder i))) =
-    Candidate.rotateRight (normalizedCenters exactRoot (Candidate.Input.centerOrder i))
+  rw [congrArg Lower.Candidate.Input.centerOrder hidx]
+  change vsmul radius (Lower.Candidate.rotateRight
+      (Root.StressModel.centers Root.StressModel.parameters (Lower.Candidate.Input.centerOrder i))) =
+    Lower.Candidate.rotateRight (normalizedCenters exactRoot (Lower.Candidate.Input.centerOrder i))
   rw [rawCenter_import]
-  simp only [normalizedCenters, radius]
-  rw [← Candidate.rotateRight_vsmul]
+  simp only [normalizedCenters, radius, DiskCovering.N16.Root.radius]
+  rw [← Lower.Candidate.rotateRight_vsmul]
 
 lemma stressGraphWitness_root (i : Fin 10) :
-    stressGraphPoint Root.StressModel.parameters ⟨28+i.val,by omega⟩ = Candidate.starWitness i := by
+    stressGraphPoint Root.StressModel.parameters ⟨28+i.val,by omega⟩ = Lower.Candidate.starWitness i := by
   let j := stressFaceForWitness i
   have hci : Root.StressModel.circum
       (Root.StressModel.centers Root.StressModel.parameters (tripleFirst j))
@@ -1965,11 +1968,11 @@ lemma stressGraphWitness_root (i : Fin 10) :
     apply Fin.ext
     simp
   rw [congrArg stressFaceForWitness hidx]
-  change vsmul radius (Candidate.rotateRight (Root.StressModel.circum
+  change vsmul radius (Lower.Candidate.rotateRight (Root.StressModel.circum
       (Root.StressModel.centers Root.StressModel.parameters (tripleFirst j))
       (Root.StressModel.centers Root.StressModel.parameters (tripleSecond j))
       (Root.StressModel.centers Root.StressModel.parameters (tripleThird j)))) =
-    Candidate.starWitness i
+    Lower.Candidate.starWitness i
   have hci' : Root.StressModel.circum
       (Root.StressModel.centers Root.StressModel.parameters
         (tripleFirst (stressFaceForWitness i)))
@@ -1982,44 +1985,44 @@ lemma stressGraphWitness_root (i : Fin 10) :
   rw [hci']
   exact chartTripleWitness_binding i
 
-theorem stressGraphPoint_root (v : Candidate.Node) :
-    stressGraphPoint Root.StressModel.parameters v = Candidate.star v := by
+theorem stressGraphPoint_root (v : Lower.Candidate.Node) :
+    stressGraphPoint Root.StressModel.parameters v = Lower.Candidate.star v := by
   by_cases h0 : v.val < 12
   · let i : Fin 12 := ⟨v.val,h0⟩
-    have hv : (⟨i.val,by omega⟩ : Candidate.Node) = v := by apply Fin.ext; rfl
+    have hv : (⟨i.val,by omega⟩ : Lower.Candidate.Node) = v := by apply Fin.ext; rfl
     rw [← hv]
-    simpa [Candidate.star] using stressGraphAnchor_root i
+    simpa [Lower.Candidate.star] using stressGraphAnchor_root i
   · by_cases h1 : v.val < 28
     · let i : Fin 16 := ⟨v.val-12, by omega⟩
-      have hv : (⟨12+i.val,by omega⟩ : Candidate.Node) = v := by
+      have hv : (⟨12+i.val,by omega⟩ : Lower.Candidate.Node) = v := by
         apply Fin.ext
         dsimp [i]
         omega
       rw [← hv]
       have hnot0 : ¬ (12+i.val < 12) := by omega
       have hlt1 : 12+i.val < 28 := by omega
-      have hstar : Candidate.star (⟨12+i.val,by omega⟩ : Candidate.Node) = Candidate.starCenter i := by
-        simp [Candidate.star, hnot0, hlt1]
+      have hstar : Lower.Candidate.star (⟨12+i.val,by omega⟩ : Lower.Candidate.Node) = Lower.Candidate.starCenter i := by
+        simp [Lower.Candidate.star, hnot0, hlt1]
       rw [hstar]
       exact stressGraphCenter_root i
     · let i : Fin 10 := ⟨v.val-28, by omega⟩
-      have hv : (⟨28+i.val,by omega⟩ : Candidate.Node) = v := by
+      have hv : (⟨28+i.val,by omega⟩ : Lower.Candidate.Node) = v := by
         apply Fin.ext
         dsimp [i]
         omega
       rw [← hv]
       have hnot0 : ¬ (28+i.val < 12) := by omega
       have hnot1 : ¬ (28+i.val < 28) := by omega
-      have hstar : Candidate.star (⟨28+i.val,by omega⟩ : Candidate.Node) = Candidate.starWitness i := by
-        simp [Candidate.star, hnot0, hnot1]
+      have hstar : Lower.Candidate.star (⟨28+i.val,by omega⟩ : Lower.Candidate.Node) = Lower.Candidate.starWitness i := by
+        simp [Lower.Candidate.star, hnot0, hnot1]
       rw [hstar]
       exact stressGraphWitness_root i
 
 
 private theorem graphPoint_linear_differentiableAt (q : Point) :
-    DifferentiableAt ℝ (fun p : Point => vsmul radius (Candidate.rotateRight p)) q := by
+    DifferentiableAt ℝ (fun p : Point => vsmul radius (Lower.Candidate.rotateRight p)) q := by
   apply DifferentiableAt.prodMk <;>
-    simp [Candidate.rotateRight]
+    simp [Lower.Candidate.rotateRight]
 
 lemma stressCenter_differentiableAt (i : Fin 16) :
     DifferentiableAt ℝ (fun z => Root.StressModel.centers z i)
@@ -2028,12 +2031,12 @@ lemma stressCenter_differentiableAt (i : Fin 16) :
     simp [Root.StressModel.centers] <;>
     apply DifferentiableAt.prodMk <;> fun_prop
 
-lemma stressGraphPoint_differentiableAt (_h : RootFiniteFacts) (v : Candidate.Node) :
+lemma stressGraphPoint_differentiableAt (_h : RootFiniteFacts) (v : Lower.Candidate.Node) :
     DifferentiableAt ℝ (fun z => stressGraphPoint z v) Root.StressModel.parameters := by
   rw [← chartParameters_exactRoot]
   by_cases h0 : v.val < 12
   · let i : Fin 12 := ⟨v.val,h0⟩
-    have hv : v = Candidate.anchorNode i := by
+    have hv : v = Lower.Candidate.anchorNode i := by
       apply Fin.ext
       rfl
     rw [hv]
@@ -2048,7 +2051,7 @@ lemma stressGraphPoint_differentiableAt (_h : RootFiniteFacts) (v : Candidate.No
     have hcomp := hlin.comp (chartParameters (exactRoot.t,exactRoot.R)) hb
     simp_rw [stressGraphPoint_anchor]
     change DifferentiableAt ℝ
-      ((fun p : Point => vsmul radius (Candidate.rotateRight p)) ∘
+      ((fun p : Point => vsmul radius (Lower.Candidate.rotateRight p)) ∘
         (fun z => Root.StressModel.boundary
           (Root.StressModel.centers z (pairFirst (stressAnchorPair i)))
           (Root.StressModel.centers z (pairSecond (stressAnchorPair i))) (z 8)))
@@ -2056,24 +2059,24 @@ lemma stressGraphPoint_differentiableAt (_h : RootFiniteFacts) (v : Candidate.No
     exact hcomp
   · by_cases h1 : v.val < 28
     · let i : Fin 16 := ⟨v.val-12, by omega⟩
-      have hv : v = (⟨12+i.val, by omega⟩ : Candidate.Node) := by
+      have hv : v = (⟨12+i.val, by omega⟩ : Lower.Candidate.Node) := by
         apply Fin.ext
         dsimp [i]
         omega
       rw [hv]
       simp_rw [stressGraphPoint_center]
       let q := Root.StressModel.centers (chartParameters (exactRoot.t,exactRoot.R))
-        (Candidate.Input.centerOrder i)
-      have hc := stressCenter_differentiableAt (Candidate.Input.centerOrder i)
+        (Lower.Candidate.Input.centerOrder i)
+      have hc := stressCenter_differentiableAt (Lower.Candidate.Input.centerOrder i)
       have hlin := graphPoint_linear_differentiableAt q
       have hcomp := hlin.comp (chartParameters (exactRoot.t,exactRoot.R)) hc
       change DifferentiableAt ℝ
-        ((fun p : Point => vsmul radius (Candidate.rotateRight p)) ∘
-          (fun z => Root.StressModel.centers z (Candidate.Input.centerOrder i)))
+        ((fun p : Point => vsmul radius (Lower.Candidate.rotateRight p)) ∘
+          (fun z => Root.StressModel.centers z (Lower.Candidate.Input.centerOrder i)))
         (chartParameters (exactRoot.t,exactRoot.R))
       exact hcomp
     · let i : Fin 10 := ⟨v.val-28, by omega⟩
-      have hv : v = (⟨28+i.val, by omega⟩ : Candidate.Node) := by
+      have hv : v = (⟨28+i.val, by omega⟩ : Lower.Candidate.Node) := by
         apply Fin.ext
         dsimp [i]
         omega
@@ -2088,7 +2091,7 @@ lemma stressGraphPoint_differentiableAt (_h : RootFiniteFacts) (v : Candidate.No
       have hlin := graphPoint_linear_differentiableAt q
       have hcomp := hlin.comp (chartParameters (exactRoot.t,exactRoot.R)) hc
       change DifferentiableAt ℝ
-        ((fun p : Point => vsmul radius (Candidate.rotateRight p)) ∘
+        ((fun p : Point => vsmul radius (Lower.Candidate.rotateRight p)) ∘
           (fun z => Root.StressModel.circum
             (Root.StressModel.centers z (tripleFirst j))
             (Root.StressModel.centers z (tripleSecond j))
@@ -2176,12 +2179,12 @@ theorem weightedEnergy_hasDerivAt_work {E V : Type*} [Fintype E] [Fintype V]
   rw [← hEq]
   exact hsum'
 
-noncomputable def stressPointVelocity (k : Fin 9) (v : Candidate.Node) : Point :=
+noncomputable def stressPointVelocity (k : Fin 9) (v : Lower.Candidate.Node) : Point :=
   (fderiv ℝ (fun z : Root.StressModel.Parameters => stressGraphPoint z v)
     Root.StressModel.parameters) (Pi.single k (1:ℝ))
 
 theorem stressGraphPoint_update_hasDerivAt (h : RootFiniteFacts)
-    (k : Fin 9) (v : Candidate.Node) :
+    (k : Fin 9) (v : Lower.Candidate.Node) :
     HasDerivAt (fun t => stressGraphPoint (Function.update Root.StressModel.parameters k t) v)
       (stressPointVelocity k v) (Root.StressModel.parameters k) := by
   let f : Root.StressModel.Parameters → Point := fun z => stressGraphPoint z v
@@ -2195,14 +2198,14 @@ theorem stressGraphPoint_update_hasDerivAt (h : RootFiniteFacts)
   simpa [f, Function.comp_def, stressPointVelocity] using hcomp
 
 theorem stressGraphPoint_update_fst_hasDerivAt (h : RootFiniteFacts)
-    (k : Fin 9) (v : Candidate.Node) :
+    (k : Fin 9) (v : Lower.Candidate.Node) :
     HasDerivAt (fun t => (stressGraphPoint (Function.update Root.StressModel.parameters k t) v).1)
       (stressPointVelocity k v).1 (Root.StressModel.parameters k) := by
   have hvec := stressGraphPoint_update_hasDerivAt h k v
   simpa [stressPointVelocity] using hvec.hasFDerivAt.fst.hasDerivAt
 
 theorem stressGraphPoint_update_snd_hasDerivAt (h : RootFiniteFacts)
-    (k : Fin 9) (v : Candidate.Node) :
+    (k : Fin 9) (v : Lower.Candidate.Node) :
     HasDerivAt (fun t => (stressGraphPoint (Function.update Root.StressModel.parameters k t) v).2)
       (stressPointVelocity k v).2 (Root.StressModel.parameters k) := by
   have hvec := stressGraphPoint_update_hasDerivAt h k v
@@ -2235,7 +2238,7 @@ theorem root_stress_geometry_eventually (k : Fin 9) :
         Root.StressModel.parameters := by
       fin_cases i <;>
         simp [faceDetAt, Root.StressModel.centers, tripleFirst, tripleSecond, tripleThird,
-          Candidate.Input.movingTriples, cross, vsub] <;> fun_prop
+          Lower.Candidate.Input.movingTriples, cross, vsub] <;> fun_prop
     have hbase : path (Root.StressModel.parameters k)=Root.StressModel.parameters := by
       funext j
       simp [path]
@@ -2263,7 +2266,7 @@ theorem root_stress_geometry_eventually (k : Fin 9) :
         Root.StressModel.parameters := by
       fin_cases i <;>
         simp [pairNormAt, Root.StressModel.centers, pairFirst, pairSecond,
-          Candidate.Input.movingPairs, sqNorm, vsub] <;> fun_prop
+          Lower.Candidate.Input.movingPairs, sqNorm, vsub] <;> fun_prop
     have hbase : path (Root.StressModel.parameters k)=Root.StressModel.parameters := by
       funext j
       simp [path]
@@ -2282,43 +2285,43 @@ theorem root_stress_geometry_eventually (k : Fin 9) :
 theorem root_shape_work_zero_of_lagrangian_deriv (h : RootFiniteFacts) (k : Fin 9)
     (hL : HasDerivAt (fun t => lagrangian (Function.update Root.StressModel.parameters k t))
       0 (Root.StressModel.parameters k)) :
-    2*∑ v : Candidate.Node,
-      dot (divergence (fun e => (Candidate.Input.edges e).1)
-        (fun e => (Candidate.Input.edges e).2)
-        (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star) v)
+    2*∑ v : Lower.Candidate.Node,
+      dot (divergence (fun e => (Lower.Candidate.Input.edges e).1)
+        (fun e => (Lower.Candidate.Input.edges e).2)
+        (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star) v)
         (stressPointVelocity k v) = 0 := by
   let path : ℝ → Root.StressModel.Parameters := fun t => Function.update Root.StressModel.parameters k t
-  let E : ℝ → ℝ := fun t => weightedEnergy Candidate.Input.edges Root.StressModel.weights
+  let E : ℝ → ℝ := fun t => weightedEnergy Lower.Candidate.Input.edges Root.StressModel.weights
       (fun v => stressGraphPoint (path t) v)
-  have hPath1 : ∀ v : Candidate.Node,
+  have hPath1 : ∀ v : Lower.Candidate.Node,
       HasDerivAt (fun t => (stressGraphPoint (path t) v).1)
         (stressPointVelocity k v).1 (Root.StressModel.parameters k) := by
     intro v
     simpa [path] using stressGraphPoint_update_fst_hasDerivAt h k v
-  have hPath2 : ∀ v : Candidate.Node,
+  have hPath2 : ∀ v : Lower.Candidate.Node,
       HasDerivAt (fun t => (stressGraphPoint (path t) v).2)
         (stressPointVelocity k v).2 (Root.StressModel.parameters k) := by
     intro v
     simpa [path] using stressGraphPoint_update_snd_hasDerivAt h k v
-  have hbase : ∀ v : Candidate.Node,
-      (fun v => stressGraphPoint (path (Root.StressModel.parameters k)) v) v = Candidate.star v := by
+  have hbase : ∀ v : Lower.Candidate.Node,
+      (fun v => stressGraphPoint (path (Root.StressModel.parameters k)) v) v = Lower.Candidate.star v := by
     intro v
     have hu : path (Root.StressModel.parameters k) = Root.StressModel.parameters := by
       funext j
       simp [path]
     rw [hu]
     exact stressGraphPoint_root v
-  have hE := weightedEnergy_hasDerivAt_work Candidate.Input.edges Root.StressModel.weights
-    Candidate.star (stressPointVelocity k) (fun t v => stressGraphPoint (path t) v)
+  have hE := weightedEnergy_hasDerivAt_work Lower.Candidate.Input.edges Root.StressModel.weights
+    Lower.Candidate.star (stressPointVelocity k) (fun t v => stressGraphPoint (path t) v)
     (Root.StressModel.parameters k) hPath1 hPath2 hbase
   have hvalid := root_stress_geometry_eventually k
   have hEqEvent : E =ᶠ[𝓝 (Root.StressModel.parameters k)]
       (fun t => 2*radius^3*(lagrangian (path t) +
-        ∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i))) := by
+        ∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i))) := by
     filter_upwards [hvalid] with t hv
     have hEq := stressGraphEnergy_eq_lagrangian (path t) hv.1 hv.2
     simpa [E,path] using hEq
-  let M : ℝ := ∑ i : Fin 22, Root.StressModel.multipliers (Candidate.Input.movingOrbits i)
+  let M : ℝ := ∑ i : Fin 22, Root.StressModel.multipliers (Lower.Candidate.Input.movingOrbits i)
   have hM : HasDerivAt (fun t : ℝ => M) 0 (Root.StressModel.parameters k) :=
     hasDerivAt_const _ _
   have hL' : HasDerivAt (fun t => lagrangian (path t)) 0
@@ -2540,10 +2543,10 @@ lemma pairHeightRadicand_pos_eventually (i : Fin 12) (k : Fin 9) :
   exact hradcont.eventually (isOpen_Ioi.mem_nhds hroot')
 
 lemma stress_anchor_circle_eventually (_h : Root.RootFiniteFacts) (k : Fin 9) (hk : k.val < 8)
-    (i : Candidate.Anchor) :
+    (i : Lower.Candidate.Anchor) :
     ∀ᶠ t in 𝓝 (Root.StressModel.parameters k),
       sqNorm (stressGraphPoint (Function.update Root.StressModel.parameters k t)
-        (Candidate.anchorNode i)) = 1 := by
+        (Lower.Candidate.anchorNode i)) = 1 := by
   let path : ℝ → Root.StressModel.Parameters := fun t => Function.update Root.StressModel.parameters k t
   have hgeom := root_stress_geometry_eventually k
   have hrad := pairHeightRadicand_pos_eventually (stressAnchorPair i) k
@@ -2568,15 +2571,15 @@ lemma stress_anchor_circle_eventually (_h : Root.RootFiniteFacts) (k : Fin 9) (h
   have hRval : Root.StressModel.parameters 8 = exactRoot.R := by simp [Root.StressModel.parameters]
   have hanchor := stressGraphPoint_anchor (path t) i
   rw [hanchor]
-  have hscale : ∀ q : Point, sqNorm (vsmul radius (Candidate.rotateRight q)) =
+  have hscale : ∀ q : Point, sqNorm (vsmul radius (Lower.Candidate.rotateRight q)) =
       radius^2*sqNorm q := by
     intro q
-    simp [sqNorm,vsmul,Candidate.rotateRight]
+    simp [sqNorm,vsmul,Lower.Candidate.rotateRight]
     ring
   rw [hscale, hbnd]
   rw [hR,hRval]
   have hmul := exactRoot.radius_mul_R
-  dsimp [radius] at hmul ⊢
+  dsimp [radius, DiskCovering.N16.Root.radius] at hmul ⊢
   nlinarith [hmul]
 
 lemma sqNorm_hasDerivAt {X : ℝ → Point} {dX : Point} {t : ℝ}
@@ -2599,16 +2602,16 @@ lemma sqNorm_hasDerivAt {X : ℝ → Point} {dX : Point} {t : ℝ}
   exact hsum.congr_deriv hder
 
 theorem stress_anchor_tangent (h : Root.RootFiniteFacts) (k : Fin 9) (hk : k.val < 8)
-    (i : Candidate.Anchor) :
-    dot (Candidate.starAnchor i) (stressPointVelocity k (Candidate.anchorNode i)) = 0 := by
+    (i : Lower.Candidate.Anchor) :
+    dot (Lower.Candidate.starAnchor i) (stressPointVelocity k (Lower.Candidate.anchorNode i)) = 0 := by
   let path : ℝ → Root.StressModel.Parameters := fun t => Function.update Root.StressModel.parameters k t
-  let X : ℝ → Point := fun t => stressGraphPoint (path t) (Candidate.anchorNode i)
+  let X : ℝ → Point := fun t => stressGraphPoint (path t) (Lower.Candidate.anchorNode i)
   have hX1 : HasDerivAt (fun t => (X t).1)
-      (stressPointVelocity k (Candidate.anchorNode i)).1 (Root.StressModel.parameters k) := by
-    simpa [X,path] using stressGraphPoint_update_fst_hasDerivAt h k (Candidate.anchorNode i)
+      (stressPointVelocity k (Lower.Candidate.anchorNode i)).1 (Root.StressModel.parameters k) := by
+    simpa [X,path] using stressGraphPoint_update_fst_hasDerivAt h k (Lower.Candidate.anchorNode i)
   have hX2 : HasDerivAt (fun t => (X t).2)
-      (stressPointVelocity k (Candidate.anchorNode i)).2 (Root.StressModel.parameters k) := by
-    simpa [X,path] using stressGraphPoint_update_snd_hasDerivAt h k (Candidate.anchorNode i)
+      (stressPointVelocity k (Lower.Candidate.anchorNode i)).2 (Root.StressModel.parameters k) := by
+    simpa [X,path] using stressGraphPoint_update_snd_hasDerivAt h k (Lower.Candidate.anchorNode i)
   have hSq := sqNorm_hasDerivAt hX1 hX2
   have hcircleEvent : ∀ᶠ t in 𝓝 (Root.StressModel.parameters k), sqNorm (X t)=1 := by
     simpa [X,path] using stress_anchor_circle_eventually h k hk i
@@ -2619,9 +2622,9 @@ theorem stress_anchor_tangent (h : Root.RootFiniteFacts) (k : Fin 9) (hk : k.val
     hasDerivAt_const _ _
   have hSqConst := hSq.congr_of_eventuallyEq hcircle.symm
   have heq := hSqConst.unique hconst
-  have hbase : X (Root.StressModel.parameters k) = Candidate.starAnchor i := by
-    simpa [X,path] using (stressGraphPoint_root (Candidate.anchorNode i)).trans
-      (Candidate.star_anchor_index i)
+  have hbase : X (Root.StressModel.parameters k) = Lower.Candidate.starAnchor i := by
+    simpa [X,path] using (stressGraphPoint_root (Lower.Candidate.anchorNode i)).trans
+      (Lower.Candidate.star_anchor_index i)
   rw [hbase] at heq
   nlinarith [heq]
 
@@ -2642,48 +2645,49 @@ private theorem dot_zero_of_cross_dot_zero {a b v : Point}
   nlinarith
 
 theorem root_anchor_force_work_zero_of_shape (h : Root.RootFiniteFacts)
-    (k : Fin 9) (hk : k.val < 8) (i : Candidate.Anchor) :
-    dot (divergence (fun e => (Candidate.Input.edges e).1)
-      (fun e => (Candidate.Input.edges e).2)
-      (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star)
-      (Candidate.anchorNode i))
-      (stressPointVelocity k (Candidate.anchorNode i)) = 0 := by
+    (k : Fin 9) (hk : k.val < 8) (i : Lower.Candidate.Anchor) :
+    dot (divergence (fun e => (Lower.Candidate.Input.edges e).1)
+      (fun e => (Lower.Candidate.Input.edges e).2)
+      (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star)
+      (Lower.Candidate.anchorNode i))
+      (stressPointVelocity k (Lower.Candidate.anchorNode i)) = 0 := by
   have ht := stress_anchor_tangent h k hk i
   have hr := Root.boundary_anchor_radial h i
-  have hn : sqNorm (Candidate.starAnchor i) ≠ 0 := by
-    rw [Candidate.starAnchor_sqNorm h.regular i]
+  have hn : sqNorm (Lower.Candidate.starAnchor i) ≠ 0 := by
+    rw [Lower.Candidate.starAnchor_sqNorm h.regular i]
     norm_num
   exact dot_zero_of_cross_dot_zero hn hr ht
 
-def mirrorXNode : Candidate.Node → Candidate.Node :=
-  ![6,5,4,3,2,1,0,11,10,9,8,7,19,18,17,16,15,14,13,12,23,22,21,20,26,25,24,27,32,31,30,29,28,35,34,33,37,36]
+def mirrorXNode : Lower.Candidate.Node → Lower.Candidate.Node :=
+  fun i => (#v[6,5,4,3,2,1,0,11,10,9,8,7,19,18,17,16,15,14,13,12,23,22,21,20,26,25,24,27,32,31,30,29,28,35,34,33,37,36] : Vector Lower.Candidate.Node 38)[i]
 def mirrorXEdge : Fin 54 → Fin 54 :=
-  ![18,17,16,15,14,13,12,23,22,21,20,19,6,5,4,3,2,1,0,11,10,9,8,7,37,36,38,33,35,34,31,30,32,27,29,28,25,24,26,45,46,47,43,42,44,39,40,41,52,51,53,49,48,50]
-def mirrorYNode : Candidate.Node → Candidate.Node :=
-  ![0,11,10,9,8,7,6,5,4,3,2,1,13,12,23,22,21,20,19,18,17,16,15,14,24,27,26,25,28,35,34,33,32,31,30,29,36,37]
+  fun i => (#v[18,17,16,15,14,13,12,23,22,21,20,19,6,5,4,3,2,1,0,11,10,9,8,7,37,36,38,33,35,34,31,30,32,27,29,28,25,24,26,45,46,47,43,42,44,39,40,41,52,51,53,49,48,50] : Vector (Fin 54) 54)[i]
+def mirrorYNode : Lower.Candidate.Node → Lower.Candidate.Node :=
+  fun i => (#v[0,11,10,9,8,7,6,5,4,3,2,1,13,12,23,22,21,20,19,18,17,16,15,14,24,27,26,25,28,35,34,33,32,31,30,29,36,37] : Vector Lower.Candidate.Node 38)[i]
 def mirrorYEdge : Fin 54 → Fin 54 :=
-  ![12,23,22,21,20,19,18,17,16,15,14,13,0,11,10,9,8,7,6,5,4,3,2,1,25,24,26,45,46,47,43,42,44,39,41,40,37,36,38,33,35,34,31,30,32,27,28,29,48,50,49,53,52,51]
+  fun i => (#v[12,23,22,21,20,19,18,17,16,15,14,13,0,11,10,9,8,7,6,5,4,3,2,1,25,24,26,45,46,47,43,42,44,39,41,40,37,36,38,33,35,34,31,30,32,27,28,29,48,50,49,53,52,51] : Vector (Fin 54) 54)[i]
 def mirrorXAnchor : Fin 12 → Fin 12 := ![6,5,4,3,2,1,0,11,10,9,8,7]
-def mirrorXCenter : Fin 16 → Fin 16 := ![7,6,5,4,3,2,1,0,11,10,9,8,14,13,12,15]
+def mirrorXCenter : Fin 16 → Fin 16 :=
+  fun i => (#v[7,6,5,4,3,2,1,0,11,10,9,8,14,13,12,15] : Vector (Fin 16) 16)[i]
 
-theorem mirrorXNode_involutive (v : Candidate.Node) : mirrorXNode (mirrorXNode v) = v := by
+theorem mirrorXNode_involutive (v : Lower.Candidate.Node) : mirrorXNode (mirrorXNode v) = v := by
   fin_cases v <;> decide
 theorem mirrorXEdge_involutive (e : Fin 54) : mirrorXEdge (mirrorXEdge e) = e := by
   fin_cases e <;> decide
 theorem mirrorXEdge_source (e : Fin 54) :
-    (Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode (Candidate.Input.edges e).1 := by
+    (Lower.Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode (Lower.Candidate.Input.edges e).1 := by
   fin_cases e <;> decide
 theorem mirrorXEdge_target (e : Fin 54) :
-    (Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode (Candidate.Input.edges e).2 := by
+    (Lower.Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode (Lower.Candidate.Input.edges e).2 := by
   fin_cases e <;> decide
 
-theorem candidate_star_mirrorX (v : Candidate.Node) :
-    Candidate.star (mirrorXNode v) = mirrorX (Candidate.star v) := by
+theorem candidate_star_mirrorX (v : Lower.Candidate.Node) :
+    Lower.Candidate.star (mirrorXNode v) = mirrorX (Lower.Candidate.star v) := by
   fin_cases v <;>
-    simp [Candidate.star, Candidate.starAnchor, Candidate.starCenter, Candidate.starWitness,
-      Candidate.Input.centerOrder, normalizedCenters, rawCenters, 
+    simp [Lower.Candidate.star, Lower.Candidate.starAnchor, Lower.Candidate.starCenter, Lower.Candidate.starWitness,
+      Lower.Candidate.Input.centerOrder, normalizedCenters, rawCenters, 
       pointV, pointW, 
-      mirrorX, Candidate.rotateRight, vsmul, radius, mirrorXNode]
+      mirrorX, Lower.Candidate.rotateRight, vsmul, radius, DiskCovering.N16.Root.radius, mirrorXNode]
   all_goals ring_nf
 
 theorem mirrorXAnchor_next (i : Fin 12) :
@@ -2696,25 +2700,25 @@ theorem mirrorXAnchor_current (i : Fin 12) :
   fin_cases i <;> decide
 
 theorem candidate_starCenter_mirrorX (i : Fin 16) :
-    Candidate.starCenter (mirrorXCenter i) = mirrorX (Candidate.starCenter i) := by
-  have hnode : mirrorXNode (⟨12+i.val, by omega⟩ : Candidate.Node) =
+    Lower.Candidate.starCenter (mirrorXCenter i) = mirrorX (Lower.Candidate.starCenter i) := by
+  have hnode : mirrorXNode (⟨12+i.val, by omega⟩ : Lower.Candidate.Node) =
       ⟨12+(mirrorXCenter i).val, by omega⟩ := by
     fin_cases i <;> decide
-  have hs := candidate_star_mirrorX (⟨12+i.val,by omega⟩ : Candidate.Node)
+  have hs := candidate_star_mirrorX (⟨12+i.val,by omega⟩ : Lower.Candidate.Node)
   rw [hnode] at hs
   have h0 : ¬ 12+i.val < 12 := by omega
   have h1 : 12+i.val < 28 := by omega
   have h0' : ¬ 12+(mirrorXCenter i).val < 12 := by omega
   have h1' : 12+(mirrorXCenter i).val < 28 := by omega
-  simpa [Candidate.star, Candidate.starCenter, h0, h1, h0', h1'] using hs
+  simpa [Lower.Candidate.star, Lower.Candidate.starCenter, h0, h1, h0', h1'] using hs
 
 theorem candidate_starAnchor_mirrorX (i : Fin 12) :
-    Candidate.starAnchor (mirrorXAnchor i) = mirrorX (Candidate.starAnchor i) := by
-  have hnode : mirrorXNode (Candidate.anchorNode i) = Candidate.anchorNode (mirrorXAnchor i) := by
+    Lower.Candidate.starAnchor (mirrorXAnchor i) = mirrorX (Lower.Candidate.starAnchor i) := by
+  have hnode : mirrorXNode (Lower.Candidate.anchorNode i) = Lower.Candidate.anchorNode (mirrorXAnchor i) := by
     fin_cases i <;> decide
-  have hs := candidate_star_mirrorX (Candidate.anchorNode i)
+  have hs := candidate_star_mirrorX (Lower.Candidate.anchorNode i)
   rw [hnode] at hs
-  simpa [Candidate.star, Candidate.anchorNode] using hs
+  simpa [Lower.Candidate.star, Lower.Candidate.anchorNode] using hs
 
 theorem cross_mirrorX_formula (a b : Point) :
     cross (mirrorX a) (mirrorX b) = -cross a b := by
@@ -2731,18 +2735,18 @@ lemma boundaryAlpha_mirrorX (h : Root.RootFiniteFacts) (i : Fin 12) :
   let nxt : Fin 16 := ⟨(i.val+1)%12, by omega⟩
   let cur' : Fin 16 := ⟨(mirrorXAnchor i).val, by omega⟩
   let nxt' : Fin 16 := ⟨((mirrorXAnchor i).val+1)%12, by omega⟩
-  have hA : Candidate.starAnchor (mirrorXAnchor i) = mirrorX (Candidate.starAnchor i) :=
+  have hA : Lower.Candidate.starAnchor (mirrorXAnchor i) = mirrorX (Lower.Candidate.starAnchor i) :=
     candidate_starAnchor_mirrorX i
-  have hN : Candidate.starCenter nxt' = mirrorX (Candidate.starCenter cur) := by
+  have hN : Lower.Candidate.starCenter nxt' = mirrorX (Lower.Candidate.starCenter cur) := by
     dsimp [nxt',cur]
     rw [mirrorXAnchor_next]
     exact candidate_starCenter_mirrorX cur
-  have hC : Candidate.starCenter cur' = mirrorX (Candidate.starCenter nxt) := by
+  have hC : Lower.Candidate.starCenter cur' = mirrorX (Lower.Candidate.starCenter nxt) := by
     dsimp [cur',nxt]
     rw [mirrorXAnchor_current]
     exact candidate_starCenter_mirrorX _
-  have hden : cross (Candidate.starAnchor i)
-      (vsub (Candidate.starCenter nxt) (Candidate.starCenter cur)) ≠ 0 := by
+  have hden : cross (Lower.Candidate.starAnchor i)
+      (vsub (Lower.Candidate.starCenter nxt) (Lower.Candidate.starCenter cur)) ≠ 0 := by
     intro hz
     have hzero : Root.StressModel.boundaryAlpha i = 0 := by
       dsimp [Root.StressModel.boundaryAlpha,cur,nxt]
@@ -2751,21 +2755,21 @@ lemma boundaryAlpha_mirrorX (h : Root.RootFiniteFacts) (i : Fin 12) :
     have hp := (h.boundary_positive i).1
     rw [hzero] at hp
     norm_num at hp
-  have hnum : cross (mirrorX (Candidate.starAnchor i)) (mirrorX (Candidate.starCenter cur)) =
-      -cross (Candidate.starAnchor i) (Candidate.starCenter cur) :=
+  have hnum : cross (mirrorX (Lower.Candidate.starAnchor i)) (mirrorX (Lower.Candidate.starCenter cur)) =
+      -cross (Lower.Candidate.starAnchor i) (Lower.Candidate.starCenter cur) :=
     cross_mirrorX_formula _ _
-  have hdenX : cross (mirrorX (Candidate.starAnchor i))
-      (vsub (mirrorX (Candidate.starCenter cur)) (mirrorX (Candidate.starCenter nxt))) =
-      cross (Candidate.starAnchor i)
-        (vsub (Candidate.starCenter nxt) (Candidate.starCenter cur)) := by
+  have hdenX : cross (mirrorX (Lower.Candidate.starAnchor i))
+      (vsub (mirrorX (Lower.Candidate.starCenter cur)) (mirrorX (Lower.Candidate.starCenter nxt))) =
+      cross (Lower.Candidate.starAnchor i)
+        (vsub (Lower.Candidate.starCenter nxt) (Lower.Candidate.starCenter cur)) := by
     rw [vsub_mirrorX_formula]
     rw [cross_mirrorX_formula]
     simp [vsub,cross]; ring
-  change cross (Candidate.starAnchor (mirrorXAnchor i)) (Candidate.starCenter nxt') /
-      cross (Candidate.starAnchor (mirrorXAnchor i))
-        (vsub (Candidate.starCenter nxt') (Candidate.starCenter cur')) =
-    1 - (cross (Candidate.starAnchor i) (Candidate.starCenter nxt) /
-      cross (Candidate.starAnchor i) (vsub (Candidate.starCenter nxt) (Candidate.starCenter cur)))
+  change cross (Lower.Candidate.starAnchor (mirrorXAnchor i)) (Lower.Candidate.starCenter nxt') /
+      cross (Lower.Candidate.starAnchor (mirrorXAnchor i))
+        (vsub (Lower.Candidate.starCenter nxt') (Lower.Candidate.starCenter cur')) =
+    1 - (cross (Lower.Candidate.starAnchor i) (Lower.Candidate.starCenter nxt) /
+      cross (Lower.Candidate.starAnchor i) (vsub (Lower.Candidate.starCenter nxt) (Lower.Candidate.starCenter cur)))
   rw [hA,hN,hC,hnum,hdenX]
   field_simp [hden]
   dsimp [cross,vsub]
@@ -2777,9 +2781,9 @@ def mirrorXFaceVertex : Fin 10 → Fin 3 → Fin 3 := ![
   ![0,1,2], ![1,0,2], ![0,1,2], ![1,0,2], ![1,0,2]]
 
 def activeFaceVertex (i : Fin 10) (k : Fin 3) : Fin 16 :=
-  if k.val=0 then ⟨(Candidate.Input.activeFaces i).1%16, by fin_cases i <;> decide⟩
-  else if k.val=1 then ⟨(Candidate.Input.activeFaces i).2.1%16, by fin_cases i <;> decide⟩
-  else ⟨(Candidate.Input.activeFaces i).2.2%16, by fin_cases i <;> decide⟩
+  if k.val=0 then ⟨(Lower.Candidate.Input.activeFaces i).1%16, by fin_cases i <;> decide⟩
+  else if k.val=1 then ⟨(Lower.Candidate.Input.activeFaces i).2.1%16, by fin_cases i <;> decide⟩
+  else ⟨(Lower.Candidate.Input.activeFaces i).2.2%16, by fin_cases i <;> decide⟩
 
 theorem mirrorXFace_vertex_binding (i : Fin 10) (k : Fin 3) :
     activeFaceVertex (mirrorXFace i) (mirrorXFaceVertex i k) =
@@ -2787,30 +2791,30 @@ theorem mirrorXFace_vertex_binding (i : Fin 10) (k : Fin 3) :
   fin_cases i <;> fin_cases k <;> decide
 
 theorem mirrorXWitness_node (i : Fin 10) :
-    mirrorXNode (⟨28+i.val, by omega⟩ : Candidate.Node) =
+    mirrorXNode (⟨28+i.val, by omega⟩ : Lower.Candidate.Node) =
       ⟨28+(mirrorXFace i).val, by omega⟩ := by
   fin_cases i <;> decide
 
 theorem candidate_starWitness_mirrorX (i : Fin 10) :
-    Candidate.starWitness (mirrorXFace i) = mirrorX (Candidate.starWitness i) := by
+    Lower.Candidate.starWitness (mirrorXFace i) = mirrorX (Lower.Candidate.starWitness i) := by
   have hnode := mirrorXWitness_node i
-  have hs := candidate_star_mirrorX (⟨28+i.val,by omega⟩ : Candidate.Node)
+  have hs := candidate_star_mirrorX (⟨28+i.val,by omega⟩ : Lower.Candidate.Node)
   rw [hnode] at hs
   have h0 : ¬(28+i.val < 12) := by omega
   have h1 : ¬(28+i.val < 28) := by omega
   have h0' : ¬(28+(mirrorXFace i).val < 12) := by omega
   have h1' : ¬(28+(mirrorXFace i).val < 28) := by omega
-  simpa [Candidate.star,h0,h1,h0',h1'] using hs
+  simpa [Lower.Candidate.star,h0,h1,h0',h1'] using hs
 
 lemma faceAlpha_den_ne (h : Root.RootFiniteFacts) (i : Fin 10) :
-    cross (vsub (Candidate.starCenter ⟨(Candidate.Input.activeFaces i).2.1%16, by omega⟩)
-      (Candidate.starCenter ⟨(Candidate.Input.activeFaces i).1%16, by omega⟩))
-      (vsub (Candidate.starCenter ⟨(Candidate.Input.activeFaces i).2.2%16, by omega⟩)
-        (Candidate.starCenter ⟨(Candidate.Input.activeFaces i).1%16, by omega⟩)) ≠ 0 := by
-  let f := Candidate.Input.activeFaces i
-  let a := Candidate.starCenter ⟨f.1%16, by omega⟩
-  let b := Candidate.starCenter ⟨f.2.1%16, by omega⟩
-  let c := Candidate.starCenter ⟨f.2.2%16, by omega⟩
+    cross (vsub (Lower.Candidate.starCenter ⟨(Lower.Candidate.Input.activeFaces i).2.1%16, by omega⟩)
+      (Lower.Candidate.starCenter ⟨(Lower.Candidate.Input.activeFaces i).1%16, by omega⟩))
+      (vsub (Lower.Candidate.starCenter ⟨(Lower.Candidate.Input.activeFaces i).2.2%16, by omega⟩)
+        (Lower.Candidate.starCenter ⟨(Lower.Candidate.Input.activeFaces i).1%16, by omega⟩)) ≠ 0 := by
+  let f := Lower.Candidate.Input.activeFaces i
+  let a := Lower.Candidate.starCenter ⟨f.1%16, by omega⟩
+  let b := Lower.Candidate.starCenter ⟨f.2.1%16, by omega⟩
+  let c := Lower.Candidate.starCenter ⟨f.2.2%16, by omega⟩
   intro hd
   have hp := h.face_positive i ⟨0,by decide⟩
   have ha : Root.StressModel.faceAlpha i ⟨0,by decide⟩ = 0 := by
@@ -2821,7 +2825,7 @@ lemma faceAlpha_den_ne (h : Root.RootFiniteFacts) (i : Fin 10) :
 def bary3 (a b c : Point) (α β γ : ℝ) : Point :=
   vadd (vadd (vsmul α a) (vsmul β b)) (vsmul γ c)
 noncomputable def faceVertexPoint (i : Fin 10) (k : Fin 3) : Point :=
-  Candidate.starCenter (activeFaceVertex i k)
+  Lower.Candidate.starCenter (activeFaceVertex i k)
 noncomputable def faceAlphaBary (i : Fin 10) : Point :=
   bary3 (faceVertexPoint i 0) (faceVertexPoint i 1) (faceVertexPoint i 2)
     (Root.StressModel.faceAlpha i 0) (Root.StressModel.faceAlpha i 1) (Root.StressModel.faceAlpha i 2)
@@ -2837,7 +2841,7 @@ theorem faceAlpha_reindex_bary (i : Fin 10) :
     faceAlphaReindexedBary i = faceAlphaBary (mirrorXFace i) := by
   fin_cases i <;>
     simp [faceAlphaReindexedBary, faceAlphaBary, faceVertexPoint, bary3,
-      mirrorXFaceVertex, mirrorXFace, activeFaceVertex, Candidate.Input.activeFaces,
+      mirrorXFaceVertex, mirrorXFace, activeFaceVertex, Lower.Candidate.Input.activeFaces,
       vadd, vsmul, Root.StressModel.faceAlpha] <;> ring <;> trivial
 
 private theorem mirrorX_vadd_formula (a b : Point) :
@@ -2902,15 +2906,15 @@ theorem faceAlpha_mirrorX (h : Root.RootFiniteFacts) (i : Fin 10) (k : Fin 3) :
   let α' := Root.StressModel.faceAlpha (mirrorXFace i) (mirrorXFaceVertex i 0)
   let β' := Root.StressModel.faceAlpha (mirrorXFace i) (mirrorXFaceVertex i 1)
   let γ' := Root.StressModel.faceAlpha (mirrorXFace i) (mirrorXFaceVertex i 2)
-  have hsrc : faceAlphaBary i = Candidate.starWitness i := by
+  have hsrc : faceAlphaBary i = Lower.Candidate.starWitness i := by
     simpa [faceAlphaBary, faceVertexPoint, activeFaceVertex, bary3] using
       Root.face_alpha_barycentric h i
   have hsum : α+β+γ=1 := by
     simpa [α,β,γ,Fin.sum_univ_succ,add_assoc] using Root.face_alpha_sum i
-  have htarget : faceAlphaBary (mirrorXFace i)=Candidate.starWitness (mirrorXFace i) := by
+  have htarget : faceAlphaBary (mirrorXFace i)=Lower.Candidate.starWitness (mirrorXFace i) := by
     simpa [faceAlphaBary, faceVertexPoint, activeFaceVertex, bary3] using
       Root.face_alpha_barycentric h (mirrorXFace i)
-  have htargetReorder : faceAlphaReindexedBary i=Candidate.starWitness (mirrorXFace i) := by
+  have htargetReorder : faceAlphaReindexedBary i=Lower.Candidate.starWitness (mirrorXFace i) := by
     rw [faceAlpha_reindex_bary]
     exact htarget
   rw [candidate_starWitness_mirrorX i] at htargetReorder
@@ -2920,9 +2924,9 @@ theorem faceAlpha_mirrorX (h : Root.RootFiniteFacts) (i : Fin 10) (k : Fin 3) :
     simp only [faceVertexPoint]
     rw [mirrorXFace_vertex_binding]
     exact candidate_starCenter_mirrorX _
-  have hpointB : bary3 (mirrorX a) (mirrorX b) (mirrorX c) α' β' γ' = mirrorX (Candidate.starWitness i) := by
+  have hpointB : bary3 (mirrorX a) (mirrorX b) (mirrorX c) α' β' γ' = mirrorX (Lower.Candidate.starWitness i) := by
     simpa [faceAlphaReindexedBary, a,b,c,α',β',γ',hvertices] using htargetReorder
-  have hpointA : bary3 (mirrorX a) (mirrorX b) (mirrorX c) α β γ = mirrorX (Candidate.starWitness i) := by
+  have hpointA : bary3 (mirrorX a) (mirrorX b) (mirrorX c) α β γ = mirrorX (Lower.Candidate.starWitness i) := by
     have hm := congrArg mirrorX hsrc
     simpa [faceAlphaBary,a,b,c,α,β,γ,mirrorX_bary3] using hm
   have hsum' : α'+β'+γ'=1 := by
@@ -2944,51 +2948,52 @@ theorem faceAlpha_mirrorX (h : Root.RootFiniteFacts) (i : Fin 10) (k : Fin 3) :
 
 
 def mirrorYAnchor : Fin 12 → Fin 12 := ![0,11,10,9,8,7,6,5,4,3,2,1]
-def mirrorYCenter : Fin 16 → Fin 16 := ![1,0,11,10,9,8,7,6,5,4,3,2,12,15,14,13]
+def mirrorYCenter : Fin 16 → Fin 16 :=
+  fun i => (#v[1,0,11,10,9,8,7,6,5,4,3,2,12,15,14,13] : Vector (Fin 16) 16)[i]
 def mirrorYFace : Fin 10 → Fin 10 := ![0,7,6,5,4,3,2,1,8,9]
 def mirrorYFaceVertex : Fin 10 → Fin 3 → Fin 3 := ![
   ![1,0,2], ![0,1,2], ![1,0,2], ![0,2,1], ![1,0,2],
   ![0,2,1], ![1,0,2], ![0,1,2], ![0,2,1], ![2,1,0]]
 
-theorem mirrorYNode_involutive (v : Candidate.Node) : mirrorYNode (mirrorYNode v) = v := by
+theorem mirrorYNode_involutive (v : Lower.Candidate.Node) : mirrorYNode (mirrorYNode v) = v := by
   fin_cases v <;> decide
 theorem mirrorYEdge_involutive (e : Fin 54) : mirrorYEdge (mirrorYEdge e) = e := by
   fin_cases e <;> decide
 theorem mirrorYEdge_source (e : Fin 54) :
-    (Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode (Candidate.Input.edges e).1 := by
+    (Lower.Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode (Lower.Candidate.Input.edges e).1 := by
   fin_cases e <;> decide
 theorem mirrorYEdge_target (e : Fin 54) :
-    (Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode (Candidate.Input.edges e).2 := by
+    (Lower.Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode (Lower.Candidate.Input.edges e).2 := by
   fin_cases e <;> decide
 
-theorem candidate_star_mirrorY (v : Candidate.Node) :
-    Candidate.star (mirrorYNode v) = mirrorY (Candidate.star v) := by
+theorem candidate_star_mirrorY (v : Lower.Candidate.Node) :
+    Lower.Candidate.star (mirrorYNode v) = mirrorY (Lower.Candidate.star v) := by
   fin_cases v <;>
-    simp [Candidate.star, Candidate.starAnchor, Candidate.starCenter, Candidate.starWitness,
-      Candidate.Input.centerOrder, normalizedCenters, rawCenters, 
+    simp [Lower.Candidate.star, Lower.Candidate.starAnchor, Lower.Candidate.starCenter, Lower.Candidate.starWitness,
+      Lower.Candidate.Input.centerOrder, normalizedCenters, rawCenters, 
       pointV, pointW, 
-      mirrorY, Candidate.rotateRight, vsmul, radius, mirrorYNode]
+      mirrorY, Lower.Candidate.rotateRight, vsmul, radius, DiskCovering.N16.Root.radius, mirrorYNode]
 
 theorem candidate_starCenter_mirrorY (i : Fin 16) :
-    Candidate.starCenter (mirrorYCenter i) = mirrorY (Candidate.starCenter i) := by
-  have hnode : mirrorYNode (⟨12+i.val, by omega⟩ : Candidate.Node) =
+    Lower.Candidate.starCenter (mirrorYCenter i) = mirrorY (Lower.Candidate.starCenter i) := by
+  have hnode : mirrorYNode (⟨12+i.val, by omega⟩ : Lower.Candidate.Node) =
       ⟨12+(mirrorYCenter i).val, by omega⟩ := by
     fin_cases i <;> decide
-  have hs := candidate_star_mirrorY (⟨12+i.val,by omega⟩ : Candidate.Node)
+  have hs := candidate_star_mirrorY (⟨12+i.val,by omega⟩ : Lower.Candidate.Node)
   rw [hnode] at hs
   have h0 : ¬ 12+i.val < 12 := by omega
   have h1 : 12+i.val < 28 := by omega
   have h0' : ¬ 12+(mirrorYCenter i).val < 12 := by omega
   have h1' : 12+(mirrorYCenter i).val < 28 := by omega
-  simpa [Candidate.star, Candidate.starCenter, h0, h1, h0', h1'] using hs
+  simpa [Lower.Candidate.star, Lower.Candidate.starCenter, h0, h1, h0', h1'] using hs
 
 theorem candidate_starAnchor_mirrorY (i : Fin 12) :
-    Candidate.starAnchor (mirrorYAnchor i) = mirrorY (Candidate.starAnchor i) := by
-  have hnode : mirrorYNode (Candidate.anchorNode i) = Candidate.anchorNode (mirrorYAnchor i) := by
+    Lower.Candidate.starAnchor (mirrorYAnchor i) = mirrorY (Lower.Candidate.starAnchor i) := by
+  have hnode : mirrorYNode (Lower.Candidate.anchorNode i) = Lower.Candidate.anchorNode (mirrorYAnchor i) := by
     fin_cases i <;> decide
-  have hs := candidate_star_mirrorY (Candidate.anchorNode i)
+  have hs := candidate_star_mirrorY (Lower.Candidate.anchorNode i)
   rw [hnode] at hs
-  simpa [Candidate.star, Candidate.anchorNode] using hs
+  simpa [Lower.Candidate.star, Lower.Candidate.anchorNode] using hs
 
 theorem cross_mirrorY_formula (a b : Point) :
     cross (mirrorY a) (mirrorY b) = -cross a b := by
@@ -3013,18 +3018,18 @@ lemma boundaryAlpha_mirrorY (h : Root.RootFiniteFacts) (i : Fin 12) :
   let nxt : Fin 16 := ⟨(i.val+1)%12, by omega⟩
   let cur' : Fin 16 := ⟨(mirrorYAnchor i).val, by omega⟩
   let nxt' : Fin 16 := ⟨((mirrorYAnchor i).val+1)%12, by omega⟩
-  have hA : Candidate.starAnchor (mirrorYAnchor i) = mirrorY (Candidate.starAnchor i) :=
+  have hA : Lower.Candidate.starAnchor (mirrorYAnchor i) = mirrorY (Lower.Candidate.starAnchor i) :=
     candidate_starAnchor_mirrorY i
-  have hN : Candidate.starCenter nxt' = mirrorY (Candidate.starCenter cur) := by
+  have hN : Lower.Candidate.starCenter nxt' = mirrorY (Lower.Candidate.starCenter cur) := by
     dsimp [nxt',cur]
     rw [mirrorYAnchor_next]
     exact candidate_starCenter_mirrorY cur
-  have hC : Candidate.starCenter cur' = mirrorY (Candidate.starCenter nxt) := by
+  have hC : Lower.Candidate.starCenter cur' = mirrorY (Lower.Candidate.starCenter nxt) := by
     dsimp [cur',nxt]
     rw [mirrorYAnchor_current]
     exact candidate_starCenter_mirrorY _
-  have hden : cross (Candidate.starAnchor i)
-      (vsub (Candidate.starCenter nxt) (Candidate.starCenter cur)) ≠ 0 := by
+  have hden : cross (Lower.Candidate.starAnchor i)
+      (vsub (Lower.Candidate.starCenter nxt) (Lower.Candidate.starCenter cur)) ≠ 0 := by
     intro hz
     have hzero : Root.StressModel.boundaryAlpha i = 0 := by
       dsimp [Root.StressModel.boundaryAlpha,cur,nxt]
@@ -3033,21 +3038,21 @@ lemma boundaryAlpha_mirrorY (h : Root.RootFiniteFacts) (i : Fin 12) :
     have hp := (h.boundary_positive i).1
     rw [hzero] at hp
     norm_num at hp
-  have hnum : cross (mirrorY (Candidate.starAnchor i)) (mirrorY (Candidate.starCenter cur)) =
-      -cross (Candidate.starAnchor i) (Candidate.starCenter cur) :=
+  have hnum : cross (mirrorY (Lower.Candidate.starAnchor i)) (mirrorY (Lower.Candidate.starCenter cur)) =
+      -cross (Lower.Candidate.starAnchor i) (Lower.Candidate.starCenter cur) :=
     cross_mirrorY_formula _ _
-  have hdenY : cross (mirrorY (Candidate.starAnchor i))
-      (vsub (mirrorY (Candidate.starCenter cur)) (mirrorY (Candidate.starCenter nxt))) =
-      cross (Candidate.starAnchor i)
-        (vsub (Candidate.starCenter nxt) (Candidate.starCenter cur)) := by
+  have hdenY : cross (mirrorY (Lower.Candidate.starAnchor i))
+      (vsub (mirrorY (Lower.Candidate.starCenter cur)) (mirrorY (Lower.Candidate.starCenter nxt))) =
+      cross (Lower.Candidate.starAnchor i)
+        (vsub (Lower.Candidate.starCenter nxt) (Lower.Candidate.starCenter cur)) := by
     rw [vsub_mirrorY_formula]
     rw [cross_mirrorY_formula]
     simp [vsub,cross]; ring
-  change cross (Candidate.starAnchor (mirrorYAnchor i)) (Candidate.starCenter nxt') /
-      cross (Candidate.starAnchor (mirrorYAnchor i))
-        (vsub (Candidate.starCenter nxt') (Candidate.starCenter cur')) =
-    1 - (cross (Candidate.starAnchor i) (Candidate.starCenter nxt) /
-      cross (Candidate.starAnchor i) (vsub (Candidate.starCenter nxt) (Candidate.starCenter cur)))
+  change cross (Lower.Candidate.starAnchor (mirrorYAnchor i)) (Lower.Candidate.starCenter nxt') /
+      cross (Lower.Candidate.starAnchor (mirrorYAnchor i))
+        (vsub (Lower.Candidate.starCenter nxt') (Lower.Candidate.starCenter cur')) =
+    1 - (cross (Lower.Candidate.starAnchor i) (Lower.Candidate.starCenter nxt) /
+      cross (Lower.Candidate.starAnchor i) (vsub (Lower.Candidate.starCenter nxt) (Lower.Candidate.starCenter cur)))
   rw [hA,hN,hC,hnum,hdenY]
   field_simp [hden]
   dsimp [cross,vsub]
@@ -3058,19 +3063,19 @@ theorem mirrorYFace_vertex_binding (i : Fin 10) (k : Fin 3) :
       mirrorYCenter (activeFaceVertex i k) := by
   fin_cases i <;> fin_cases k <;> decide
 theorem mirrorYWitness_node (i : Fin 10) :
-    mirrorYNode (⟨28+i.val, by omega⟩ : Candidate.Node) =
+    mirrorYNode (⟨28+i.val, by omega⟩ : Lower.Candidate.Node) =
       ⟨28+(mirrorYFace i).val, by omega⟩ := by
   fin_cases i <;> decide
 theorem candidate_starWitness_mirrorY (i : Fin 10) :
-    Candidate.starWitness (mirrorYFace i) = mirrorY (Candidate.starWitness i) := by
+    Lower.Candidate.starWitness (mirrorYFace i) = mirrorY (Lower.Candidate.starWitness i) := by
   have hnode := mirrorYWitness_node i
-  have hs := candidate_star_mirrorY (⟨28+i.val,by omega⟩ : Candidate.Node)
+  have hs := candidate_star_mirrorY (⟨28+i.val,by omega⟩ : Lower.Candidate.Node)
   rw [hnode] at hs
   have h0 : ¬(28+i.val < 12) := by omega
   have h1 : ¬(28+i.val < 28) := by omega
   have h0' : ¬(28+(mirrorYFace i).val < 12) := by omega
   have h1' : ¬(28+(mirrorYFace i).val < 28) := by omega
-  simpa [Candidate.star,h0,h1,h0',h1'] using hs
+  simpa [Lower.Candidate.star,h0,h1,h0',h1'] using hs
 
 noncomputable def faceAlphaYReindexedBary (i : Fin 10) : Point :=
   bary3 (faceVertexPoint (mirrorYFace i) (mirrorYFaceVertex i 0))
@@ -3083,7 +3088,7 @@ theorem faceAlphaY_reindex_bary (i : Fin 10) :
     faceAlphaYReindexedBary i=faceAlphaBary (mirrorYFace i) := by
   fin_cases i <;>
     simp [faceAlphaYReindexedBary,faceAlphaBary,faceVertexPoint,bary3,
-      mirrorYFaceVertex,mirrorYFace,activeFaceVertex,Candidate.Input.activeFaces,
+      mirrorYFaceVertex,mirrorYFace,activeFaceVertex,Lower.Candidate.Input.activeFaces,
       vadd,vsmul,Root.StressModel.faceAlpha] <;> ring <;> trivial
 
 private theorem mirrorY_vadd_formula (a b : Point) :
@@ -3108,15 +3113,15 @@ theorem faceAlpha_mirrorY (h : Root.RootFiniteFacts) (i : Fin 10) (k : Fin 3) :
   let α' := Root.StressModel.faceAlpha (mirrorYFace i) (mirrorYFaceVertex i 0)
   let β' := Root.StressModel.faceAlpha (mirrorYFace i) (mirrorYFaceVertex i 1)
   let γ' := Root.StressModel.faceAlpha (mirrorYFace i) (mirrorYFaceVertex i 2)
-  have hsrc : faceAlphaBary i=Candidate.starWitness i := by
+  have hsrc : faceAlphaBary i=Lower.Candidate.starWitness i := by
     simpa [faceAlphaBary,faceVertexPoint,activeFaceVertex,bary3] using
       Root.face_alpha_barycentric h i
   have hsum : α+β+γ=1 := by
     simpa [α,β,γ,Fin.sum_univ_succ,add_assoc] using Root.face_alpha_sum i
-  have htarget : faceAlphaBary (mirrorYFace i)=Candidate.starWitness (mirrorYFace i) := by
+  have htarget : faceAlphaBary (mirrorYFace i)=Lower.Candidate.starWitness (mirrorYFace i) := by
     simpa [faceAlphaBary,faceVertexPoint,activeFaceVertex,bary3] using
       Root.face_alpha_barycentric h (mirrorYFace i)
-  have htargetReorder : faceAlphaYReindexedBary i=Candidate.starWitness (mirrorYFace i) := by
+  have htargetReorder : faceAlphaYReindexedBary i=Lower.Candidate.starWitness (mirrorYFace i) := by
     rw [faceAlphaY_reindex_bary]
     exact htarget
   rw [candidate_starWitness_mirrorY i] at htargetReorder
@@ -3126,9 +3131,9 @@ theorem faceAlpha_mirrorY (h : Root.RootFiniteFacts) (i : Fin 10) (k : Fin 3) :
     simp only [faceVertexPoint]
     rw [mirrorYFace_vertex_binding]
     exact candidate_starCenter_mirrorY _
-  have hpointB : bary3 (mirrorY a) (mirrorY b) (mirrorY c) α' β' γ' = mirrorY (Candidate.starWitness i) := by
+  have hpointB : bary3 (mirrorY a) (mirrorY b) (mirrorY c) α' β' γ' = mirrorY (Lower.Candidate.starWitness i) := by
     simpa [faceAlphaYReindexedBary,a,b,c,α',β',γ',hvertices] using htargetReorder
-  have hpointA : bary3 (mirrorY a) (mirrorY b) (mirrorY c) α β γ = mirrorY (Candidate.starWitness i) := by
+  have hpointA : bary3 (mirrorY a) (mirrorY b) (mirrorY c) α β γ = mirrorY (Lower.Candidate.starWitness i) := by
     have hm := congrArg mirrorY hsrc
     simpa [faceAlphaBary,a,b,c,α,β,γ,mirrorY_bary3] using hm
   have hsum' : α'+β'+γ'=1 := by
@@ -3153,10 +3158,10 @@ theorem faceAlpha_mirrorY (h : Root.RootFiniteFacts) (i : Fin 10) (k : Fin 3) :
 theorem mirrorYAnchor_involutive (i : Fin 12) : mirrorYAnchor (mirrorYAnchor i)=i := by
   fin_cases i <;> decide
 theorem boundary_orbit_mirrorY (i : Fin 12) :
-    Candidate.Input.boundaryOrbits (mirrorYAnchor i)=Candidate.Input.boundaryOrbits i := by
+    Lower.Candidate.Input.boundaryOrbits (mirrorYAnchor i)=Lower.Candidate.Input.boundaryOrbits i := by
   fin_cases i <;> decide
 theorem face_orbit_mirrorY (i : Fin 10) :
-    Candidate.Input.faceOrbits (mirrorYFace i)=Candidate.Input.faceOrbits i := by
+    Lower.Candidate.Input.faceOrbits (mirrorYFace i)=Lower.Candidate.Input.faceOrbits i := by
   fin_cases i <;> decide
 theorem mirrorYEdge_boundary0 (i : Fin 12) :
     mirrorYEdge (Root.boundaryEdge0 i) =
@@ -3215,10 +3220,10 @@ theorem weights_mirrorY (h : Root.RootFiniteFacts) (e : Fin 54) :
 theorem mirrorXAnchor_involutive (i : Fin 12) : mirrorXAnchor (mirrorXAnchor i)=i := by
   fin_cases i <;> decide
 theorem boundary_orbit_mirrorX (i : Fin 12) :
-    Candidate.Input.boundaryOrbits (mirrorXAnchor i)=Candidate.Input.boundaryOrbits i := by
+    Lower.Candidate.Input.boundaryOrbits (mirrorXAnchor i)=Lower.Candidate.Input.boundaryOrbits i := by
   fin_cases i <;> decide
 theorem face_orbit_mirrorX (i : Fin 10) :
-    Candidate.Input.faceOrbits (mirrorXFace i)=Candidate.Input.faceOrbits i := by
+    Lower.Candidate.Input.faceOrbits (mirrorXFace i)=Lower.Candidate.Input.faceOrbits i := by
   fin_cases i <;> decide
 theorem mirrorXEdge_boundary0 (i : Fin 12) :
     mirrorXEdge (Root.boundaryEdge0 i) =
@@ -3276,25 +3281,25 @@ theorem weights_mirrorX (h : Root.RootFiniteFacts) (e : Fin 54) :
       exact face_weights_mirrorX h i j
 
 
-theorem weightedForce_mirrorX_root (h : Root.RootFiniteFacts) (e : Candidate.Edge) :
-    weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star (mirrorXEdge e) =
-      mirrorX (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e) := by
+theorem weightedForce_mirrorX_root (h : Root.RootFiniteFacts) (e : Lower.Candidate.Edge) :
+    weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star (mirrorXEdge e) =
+      mirrorX (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e) := by
   simp [weightedForce,mirrorXEdge_source,mirrorXEdge_target,weights_mirrorX h,
     candidate_star_mirrorX,vsmul,vsub,mirrorX]
   ring
 
-private noncomputable def sourceX (v : Candidate.Node) : ℝ :=
-  ∑ e : Candidate.Edge, if (Candidate.Input.edges e).1=v then
-    (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0
-private noncomputable def targetX (v : Candidate.Node) : ℝ :=
-  ∑ e : Candidate.Edge, if (Candidate.Input.edges e).2=v then
-    (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0
-private noncomputable def sourceY (v : Candidate.Node) : ℝ :=
-  ∑ e : Candidate.Edge, if (Candidate.Input.edges e).1=v then
-    (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0
-private noncomputable def targetY (v : Candidate.Node) : ℝ :=
-  ∑ e : Candidate.Edge, if (Candidate.Input.edges e).2=v then
-    (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0
+private noncomputable def sourceX (v : Lower.Candidate.Node) : ℝ :=
+  ∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).1=v then
+    (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0
+private noncomputable def targetX (v : Lower.Candidate.Node) : ℝ :=
+  ∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).2=v then
+    (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0
+private noncomputable def sourceY (v : Lower.Candidate.Node) : ℝ :=
+  ∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).1=v then
+    (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0
+private noncomputable def targetY (v : Lower.Candidate.Node) : ℝ :=
+  ∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).2=v then
+    (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0
 
 private theorem mirrorXEdge_bijective : Function.Bijective mirrorXEdge := by
   constructor
@@ -3305,9 +3310,9 @@ private theorem mirrorXEdge_bijective : Function.Bijective mirrorXEdge := by
   · intro b
     exact ⟨mirrorXEdge b,mirrorXEdge_involutive b⟩
 
-private theorem mirrorX_source_condition (v : Candidate.Node) (e : Candidate.Edge) :
-    (Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode v ↔
-    (Candidate.Input.edges e).1 = v := by
+private theorem mirrorX_source_condition (v : Lower.Candidate.Node) (e : Lower.Candidate.Edge) :
+    (Lower.Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode v ↔
+    (Lower.Candidate.Input.edges e).1 = v := by
   constructor
   · intro hh
     have hs := mirrorXEdge_source (mirrorXEdge e)
@@ -3317,9 +3322,9 @@ private theorem mirrorX_source_condition (v : Candidate.Node) (e : Candidate.Edg
   · intro hh
     rw [mirrorXEdge_source,hh]
 
-private theorem mirrorX_target_condition (v : Candidate.Node) (e : Candidate.Edge) :
-    (Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode v ↔
-    (Candidate.Input.edges e).2 = v := by
+private theorem mirrorX_target_condition (v : Lower.Candidate.Node) (e : Lower.Candidate.Edge) :
+    (Lower.Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode v ↔
+    (Lower.Candidate.Input.edges e).2 = v := by
   constructor
   · intro hh
     have ht := mirrorXEdge_target (mirrorXEdge e)
@@ -3329,123 +3334,123 @@ private theorem mirrorX_target_condition (v : Candidate.Node) (e : Candidate.Edg
   · intro hh
     rw [mirrorXEdge_target,hh]
 
-private theorem sourceX_mirrorX (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem sourceX_mirrorX (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     sourceX (mirrorXNode v) = -sourceX v := by
   unfold sourceX
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorXEdge e)).1 else 0 := by
       symm
       apply Finset.sum_bijective mirrorXEdge mirrorXEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).1 = v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).1 = v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       have hc := mirrorX_source_condition v e
       have hf := congrArg Prod.fst (weightedForce_mirrorX_root h e)
-      by_cases hh : (Candidate.Input.edges e).1=v
+      by_cases hh : (Lower.Candidate.Input.edges e).1=v
       · simp [hc,hh,hf,mirrorX]
       · simp [hc,hh]
     _ = -sourceX v := by
-      rw [show (∑ e : Candidate.Edge, if (Candidate.Input.edges e).1=v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0) =
-        ∑ e : Candidate.Edge, (-1)*(if (Candidate.Input.edges e).1=v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0) by
+      rw [show (∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).1=v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0) =
+        ∑ e : Lower.Candidate.Edge, (-1)*(if (Lower.Candidate.Input.edges e).1=v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0) by
         apply Finset.sum_congr rfl
         intro e he
-        by_cases hh : (Candidate.Input.edges e).1=v <;> simp [hh]]
+        by_cases hh : (Lower.Candidate.Input.edges e).1=v <;> simp [hh]]
       rw [← Finset.mul_sum]
       simp [sourceX]
 
-private theorem targetX_mirrorX (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem targetX_mirrorX (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     targetX (mirrorXNode v) = -targetX v := by
   unfold targetX
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorXEdge e)).1 else 0 := by
       symm
       apply Finset.sum_bijective mirrorXEdge mirrorXEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).2 = v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).2 = v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       have hc := mirrorX_target_condition v e
       have hf := congrArg Prod.fst (weightedForce_mirrorX_root h e)
-      by_cases hh : (Candidate.Input.edges e).2=v
+      by_cases hh : (Lower.Candidate.Input.edges e).2=v
       · simp [hc,hh,hf,mirrorX]
       · simp [hc,hh]
     _ = -targetX v := by
-      rw [show (∑ e : Candidate.Edge, if (Candidate.Input.edges e).2=v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0) =
-        ∑ e : Candidate.Edge, (-1)*(if (Candidate.Input.edges e).2=v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0) by
+      rw [show (∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).2=v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0) =
+        ∑ e : Lower.Candidate.Edge, (-1)*(if (Lower.Candidate.Input.edges e).2=v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0) by
         apply Finset.sum_congr rfl
         intro e he
-        by_cases hh : (Candidate.Input.edges e).2=v <;> simp [hh]]
+        by_cases hh : (Lower.Candidate.Input.edges e).2=v <;> simp [hh]]
       rw [← Finset.mul_sum]
       simp [targetX]
 
-private theorem sourceY_mirrorX (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem sourceY_mirrorX (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     sourceY (mirrorXNode v) = sourceY v := by
   unfold sourceY
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorXEdge e)).1 = mirrorXNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorXEdge e)).2 else 0 := by
       symm
       apply Finset.sum_bijective mirrorXEdge mirrorXEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).1 = v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).1 = v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       have hc := mirrorX_source_condition v e
       have hf := congrArg Prod.snd (weightedForce_mirrorX_root h e)
-      by_cases hh : (Candidate.Input.edges e).1=v
+      by_cases hh : (Lower.Candidate.Input.edges e).1=v
       · simp [hc,hh,hf,mirrorX]
       · simp [hc,hh]
 
-private theorem targetY_mirrorX (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem targetY_mirrorX (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     targetY (mirrorXNode v) = targetY v := by
   unfold targetY
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorXEdge e)).2 = mirrorXNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorXEdge e)).2 else 0 := by
       symm
       apply Finset.sum_bijective mirrorXEdge mirrorXEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).2 = v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).2 = v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       simp only [mirrorX_target_condition v e]
-      by_cases hh : (Candidate.Input.edges e).2=v
+      by_cases hh : (Lower.Candidate.Input.edges e).2=v
       · have hf := congrArg Prod.snd (weightedForce_mirrorX_root h e)
         simpa [hh,mirrorX] using hf
       · simp [hh]
 
-theorem divergence_mirrorX_root (h : Root.RootFiniteFacts) (v : Candidate.Node) :
-    divergence (fun e => (Candidate.Input.edges e).1) (fun e => (Candidate.Input.edges e).2)
-      (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star) (mirrorXNode v) =
-    mirrorX (divergence (fun e => (Candidate.Input.edges e).1) (fun e => (Candidate.Input.edges e).2)
-      (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star) v) := by
+theorem divergence_mirrorX_root (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
+    divergence (fun e => (Lower.Candidate.Input.edges e).1) (fun e => (Lower.Candidate.Input.edges e).2)
+      (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star) (mirrorXNode v) =
+    mirrorX (divergence (fun e => (Lower.Candidate.Input.edges e).1) (fun e => (Lower.Candidate.Input.edges e).2)
+      (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star) v) := by
   change (sourceX (mirrorXNode v)-targetX (mirrorXNode v),
       sourceY (mirrorXNode v)-targetY (mirrorXNode v)) =
     mirrorX (sourceX v-targetX v,sourceY v-targetY v)
@@ -3454,9 +3459,9 @@ theorem divergence_mirrorX_root (h : Root.RootFiniteFacts) (v : Candidate.Node) 
   ring
 
 
-theorem weightedForce_mirrorY_root (h : Root.RootFiniteFacts) (e : Candidate.Edge) :
-    weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star (mirrorYEdge e) =
-      mirrorY (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e) := by
+theorem weightedForce_mirrorY_root (h : Root.RootFiniteFacts) (e : Lower.Candidate.Edge) :
+    weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star (mirrorYEdge e) =
+      mirrorY (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e) := by
   simp [weightedForce,mirrorYEdge_source,mirrorYEdge_target,weights_mirrorY h,
     candidate_star_mirrorY,vsmul,vsub,mirrorY]; ring
 
@@ -3469,9 +3474,9 @@ private theorem mirrorYEdge_bijective : Function.Bijective mirrorYEdge := by
   · intro b
     exact ⟨mirrorYEdge b,mirrorYEdge_involutive b⟩
 
-private theorem mirrorY_source_condition (v : Candidate.Node) (e : Candidate.Edge) :
-    (Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode v ↔
-    (Candidate.Input.edges e).1 = v := by
+private theorem mirrorY_source_condition (v : Lower.Candidate.Node) (e : Lower.Candidate.Edge) :
+    (Lower.Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode v ↔
+    (Lower.Candidate.Input.edges e).1 = v := by
   constructor
   · intro hh
     have hs := mirrorYEdge_source (mirrorYEdge e)
@@ -3480,9 +3485,9 @@ private theorem mirrorY_source_condition (v : Candidate.Node) (e : Candidate.Edg
     exact hs
   · intro hh
     rw [mirrorYEdge_source,hh]
-private theorem mirrorY_target_condition (v : Candidate.Node) (e : Candidate.Edge) :
-    (Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode v ↔
-    (Candidate.Input.edges e).2 = v := by
+private theorem mirrorY_target_condition (v : Lower.Candidate.Node) (e : Lower.Candidate.Edge) :
+    (Lower.Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode v ↔
+    (Lower.Candidate.Input.edges e).2 = v := by
   constructor
   · intro hh
     have ht := mirrorYEdge_target (mirrorYEdge e)
@@ -3492,120 +3497,120 @@ private theorem mirrorY_target_condition (v : Candidate.Node) (e : Candidate.Edg
   · intro hh
     rw [mirrorYEdge_target,hh]
 
-private theorem sourceX_mirrorY (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem sourceX_mirrorY (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     sourceX (mirrorYNode v) = sourceX v := by
   unfold sourceX
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorYEdge e)).1 else 0 := by
       symm
       apply Finset.sum_bijective mirrorYEdge mirrorYEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).1 = v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).1 = v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       have hc := mirrorY_source_condition v e
       have hf := congrArg Prod.fst (weightedForce_mirrorY_root h e)
-      by_cases hh : (Candidate.Input.edges e).1=v
+      by_cases hh : (Lower.Candidate.Input.edges e).1=v
       · simp [hc,hh,hf,mirrorY]
       · simp [hc,hh]
-private theorem targetX_mirrorY (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem targetX_mirrorY (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     targetX (mirrorYNode v) = targetX v := by
   unfold targetX
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorYEdge e)).1 else 0 := by
       symm
       apply Finset.sum_bijective mirrorYEdge mirrorYEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).2 = v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).1 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).2 = v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).1 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       have hc := mirrorY_target_condition v e
       have hf := congrArg Prod.fst (weightedForce_mirrorY_root h e)
-      by_cases hh : (Candidate.Input.edges e).2=v
+      by_cases hh : (Lower.Candidate.Input.edges e).2=v
       · simp [hc,hh,hf,mirrorY]
       · simp [hc,hh]
-private theorem sourceY_mirrorY (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem sourceY_mirrorY (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     sourceY (mirrorYNode v) = -sourceY v := by
   unfold sourceY
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorYEdge e)).1 = mirrorYNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorYEdge e)).2 else 0 := by
       symm
       apply Finset.sum_bijective mirrorYEdge mirrorYEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).1 = v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).1 = v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       have hc := mirrorY_source_condition v e
       have hf := congrArg Prod.snd (weightedForce_mirrorY_root h e)
-      by_cases hh : (Candidate.Input.edges e).1=v
+      by_cases hh : (Lower.Candidate.Input.edges e).1=v
       · simp [hc,hh,hf,mirrorY]
       · simp [hc,hh]
     _ = -sourceY v := by
-      rw [show (∑ e : Candidate.Edge, if (Candidate.Input.edges e).1=v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0) =
-        ∑ e : Candidate.Edge, (-1)*(if (Candidate.Input.edges e).1=v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0) by
+      rw [show (∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).1=v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0) =
+        ∑ e : Lower.Candidate.Edge, (-1)*(if (Lower.Candidate.Input.edges e).1=v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0) by
         apply Finset.sum_congr rfl
         intro e he
-        by_cases hh : (Candidate.Input.edges e).1=v <;> simp [hh]]
+        by_cases hh : (Lower.Candidate.Input.edges e).1=v <;> simp [hh]]
       rw [← Finset.mul_sum]
       simp [sourceY]
-private theorem targetY_mirrorY (h : Root.RootFiniteFacts) (v : Candidate.Node) :
+private theorem targetY_mirrorY (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
     targetY (mirrorYNode v) = -targetY v := by
   unfold targetY
   calc
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges (mirrorYEdge e)).2 = mirrorYNode v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star
             (mirrorYEdge e)).2 else 0 := by
       symm
       apply Finset.sum_bijective mirrorYEdge mirrorYEdge_bijective (by simp)
       intro e he
       simp
-    _ = ∑ e : Candidate.Edge,
-        if (Candidate.Input.edges e).2 = v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0 := by
+    _ = ∑ e : Lower.Candidate.Edge,
+        if (Lower.Candidate.Input.edges e).2 = v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0 := by
       apply Finset.sum_congr rfl
       intro e he
       have hc := mirrorY_target_condition v e
       have hf := congrArg Prod.snd (weightedForce_mirrorY_root h e)
-      by_cases hh : (Candidate.Input.edges e).2=v
+      by_cases hh : (Lower.Candidate.Input.edges e).2=v
       · simp [hc,hh,hf,mirrorY]
       · simp [hc,hh]
     _ = -targetY v := by
-      rw [show (∑ e : Candidate.Edge, if (Candidate.Input.edges e).2=v then
-          -(weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0) =
-        ∑ e : Candidate.Edge, (-1)*(if (Candidate.Input.edges e).2=v then
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star e).2 else 0) by
+      rw [show (∑ e : Lower.Candidate.Edge, if (Lower.Candidate.Input.edges e).2=v then
+          -(weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0) =
+        ∑ e : Lower.Candidate.Edge, (-1)*(if (Lower.Candidate.Input.edges e).2=v then
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star e).2 else 0) by
         apply Finset.sum_congr rfl
         intro e he
-        by_cases hh : (Candidate.Input.edges e).2=v <;> simp [hh]]
+        by_cases hh : (Lower.Candidate.Input.edges e).2=v <;> simp [hh]]
       rw [← Finset.mul_sum]
       simp [targetY]
 
-theorem divergence_mirrorY_root (h : Root.RootFiniteFacts) (v : Candidate.Node) :
-    divergence (fun e => (Candidate.Input.edges e).1) (fun e => (Candidate.Input.edges e).2)
-      (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star) (mirrorYNode v) =
-    mirrorY (divergence (fun e => (Candidate.Input.edges e).1) (fun e => (Candidate.Input.edges e).2)
-      (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star) v) := by
+theorem divergence_mirrorY_root (h : Root.RootFiniteFacts) (v : Lower.Candidate.Node) :
+    divergence (fun e => (Lower.Candidate.Input.edges e).1) (fun e => (Lower.Candidate.Input.edges e).2)
+      (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star) (mirrorYNode v) =
+    mirrorY (divergence (fun e => (Lower.Candidate.Input.edges e).1) (fun e => (Lower.Candidate.Input.edges e).2)
+      (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star) v) := by
   change (sourceX (mirrorYNode v)-targetX (mirrorYNode v),
       sourceY (mirrorYNode v)-targetY (mirrorYNode v)) =
     mirrorY (sourceX v-targetX v,sourceY v-targetY v)
@@ -3619,16 +3624,16 @@ noncomputable def centerRawVelocity (k : Fin 9) (i : Fin 16) : Point :=
       (Root.StressModel.parameters k)),
    (deriv (fun t => (Root.StressModel.centers (Function.update Root.StressModel.parameters k t) i).2)
       (Root.StressModel.parameters k)))
-def centerRawVelocityTable : Fin 9 → Fin 16 → Point := ![
-  ![(1,0),(-1,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
-  ![(0,0),(0,0),(0,1),(0,-1),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
-  ![(0,0),(0,0),(0,0),(0,0),(1,0),(-1,0),(-1,0),(1,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
-  ![(0,0),(0,0),(0,0),(0,0),(0,1),(0,1),(0,-1),(0,-1),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
-  ![(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(1,0),(-1,0),(-1,0),(1,0),(0,0),(0,0),(0,0),(0,0)],
-  ![(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,1),(0,1),(0,-1),(0,-1),(0,0),(0,0),(0,0),(0,0)],
-  ![(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(1,0),(-1,0),(-1,0),(1,0)],
-  ![(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,1),(0,1),(0,-1),(0,-1)],
-  ![(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)]]
+def centerRawVelocityTable : Fin 9 → Fin 16 → Point := fun k i => (#v[
+  #v[(1,0),(-1,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
+  #v[(0,0),(0,0),(0,1),(0,-1),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
+  #v[(0,0),(0,0),(0,0),(0,0),(1,0),(-1,0),(-1,0),(1,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
+  #v[(0,0),(0,0),(0,0),(0,0),(0,1),(0,1),(0,-1),(0,-1),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)],
+  #v[(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(1,0),(-1,0),(-1,0),(1,0),(0,0),(0,0),(0,0),(0,0)],
+  #v[(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,1),(0,1),(0,-1),(0,-1),(0,0),(0,0),(0,0),(0,0)],
+  #v[(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(1,0),(-1,0),(-1,0),(1,0)],
+  #v[(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,1),(0,1),(0,-1),(0,-1)],
+  #v[(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0),(0,0)]] : Vector (Vector Point 16) 9)[k][i]
 theorem centerRawVelocity_eq (k : Fin 9) (i : Fin 16) :
     centerRawVelocity k i = centerRawVelocityTable k i := by
   fin_cases k <;> fin_cases i <;>
@@ -3637,44 +3642,44 @@ theorem centerRawVelocity_eq (k : Fin 9) (i : Fin 16) :
 
 theorem stressPointVelocity_center_eq (h : Root.RootFiniteFacts)
     (k : Fin 9) (i : Fin 16) :
-    stressPointVelocity k (⟨12+i.val,by omega⟩ : Candidate.Node) =
-      vsmul radius (Candidate.rotateRight
-        (centerRawVelocityTable k (Candidate.Input.centerOrder i))) := by
-  let v : Candidate.Node := ⟨12+i.val,by omega⟩
+    stressPointVelocity k (⟨12+i.val,by omega⟩ : Lower.Candidate.Node) =
+      vsmul radius (Lower.Candidate.rotateRight
+        (centerRawVelocityTable k (Lower.Candidate.Input.centerOrder i))) := by
+  let v : Lower.Candidate.Node := ⟨12+i.val,by omega⟩
   have hfun1 : (fun t => (stressGraphPoint (Function.update Root.StressModel.parameters k t) v).1) =
       (fun t => radius*(Root.StressModel.centers (Function.update Root.StressModel.parameters k t)
-        (Candidate.Input.centerOrder i)).2) := by
+        (Lower.Candidate.Input.centerOrder i)).2) := by
     funext t
-    simp [v,stressGraphPoint_center,Candidate.rotateRight,vsmul]
+    simp [v,stressGraphPoint_center,Lower.Candidate.rotateRight,vsmul]
   have hfun2 : (fun t => (stressGraphPoint (Function.update Root.StressModel.parameters k t) v).2) =
       (fun t => -radius*(Root.StressModel.centers (Function.update Root.StressModel.parameters k t)
-        (Candidate.Input.centerOrder i)).1) := by
+        (Lower.Candidate.Input.centerOrder i)).1) := by
     funext t
-    simp [v,stressGraphPoint_center,Candidate.rotateRight,vsmul]
+    simp [v,stressGraphPoint_center,Lower.Candidate.rotateRight,vsmul]
   apply Prod.ext
   · have hx := stressGraphPoint_update_fst_hasDerivAt h k v
     rw [hfun1] at hx
     have hx' := hx.deriv
     rw [deriv_const_mul_field] at hx'
-    have hr := centerRawVelocity_eq k (Candidate.Input.centerOrder i)
+    have hr := centerRawVelocity_eq k (Lower.Candidate.Input.centerOrder i)
     dsimp [centerRawVelocity] at hr
-    simp [stressPointVelocity,vsmul,Candidate.rotateRight] at hx' ⊢
+    simp [stressPointVelocity,vsmul,Lower.Candidate.rotateRight] at hx' ⊢
     rw [← congrArg Prod.snd hr]
     exact hx'.symm
   · have hy := stressGraphPoint_update_snd_hasDerivAt h k v
     rw [hfun2] at hy
     have hy' := hy.deriv
     rw [deriv_const_mul_field] at hy'
-    have hr := centerRawVelocity_eq k (Candidate.Input.centerOrder i)
+    have hr := centerRawVelocity_eq k (Lower.Candidate.Input.centerOrder i)
     dsimp [centerRawVelocity] at hr
-    simp [stressPointVelocity,vsmul,Candidate.rotateRight] at hy' ⊢
+    simp [stressPointVelocity,vsmul,Lower.Candidate.rotateRight] at hy' ⊢
     rw [← congrArg Prod.fst hr]
     exact hy'.symm
 
-def rootBalanceCenterNode (i : Fin 16) : Candidate.Node := Candidate.freeNode ⟨i.val,by omega⟩
-noncomputable def rootBalanceLoad (v : Candidate.Node) : Point :=
-  divergence (fun e => (Candidate.Input.edges e).1) (fun e => (Candidate.Input.edges e).2)
-    (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star) v
+def rootBalanceCenterNode (i : Fin 16) : Lower.Candidate.Node := Lower.Candidate.freeNode ⟨i.val,by omega⟩
+noncomputable def rootBalanceLoad (v : Lower.Candidate.Node) : Point :=
+  divergence (fun e => (Lower.Candidate.Input.edges e).1) (fun e => (Lower.Candidate.Input.edges e).2)
+    (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star) v
 
 theorem mirrorXNode_center (i : Fin 16) :
     mirrorXNode (rootBalanceCenterNode i)=rootBalanceCenterNode (mirrorXCenter i) := by
@@ -3696,8 +3701,8 @@ theorem centerLoad_mirrorY (h : Root.RootFiniteFacts) (i : Fin 16) :
 theorem stressPointVelocity_rootBalanceCenterNode_eq (h : Root.RootFiniteFacts)
     (k : Fin 9) (i : Fin 16) :
     stressPointVelocity k (rootBalanceCenterNode i) =
-      vsmul radius (Candidate.rotateRight (centerRawVelocityTable k (Candidate.Input.centerOrder i))) := by
-  simpa [rootBalanceCenterNode,Candidate.freeNode] using stressPointVelocity_center_eq h k i
+      vsmul radius (Lower.Candidate.rotateRight (centerRawVelocityTable k (Lower.Candidate.Input.centerOrder i))) := by
+  simpa [rootBalanceCenterNode,Lower.Candidate.freeNode] using stressPointVelocity_center_eq h k i
 
 noncomputable def rootBalanceCenterWorkTarget (_h : Root.RootFiniteFacts) (k : Fin 8) : ℝ :=
   if k.val=0 then -2*radius*(rootBalanceLoad (rootBalanceCenterNode 15)).2 else
@@ -3756,18 +3761,18 @@ private theorem center_work_formula (h : Root.RootFiniteFacts) (k : Fin 8) :
     linarith
   fin_cases k <;>
     simp [rootBalanceCenterWorkTarget,centerRawVelocityTable,
-      stressPointVelocity_rootBalanceCenterNode_eq h,Candidate.Input.centerOrder,
-      Candidate.rotateRight,vsmul,dot,mirrorX,mirrorY,Fin.sum_univ_succ,
+      stressPointVelocity_rootBalanceCenterNode_eq h,Lower.Candidate.Input.centerOrder,
+      Lower.Candidate.rotateRight,vsmul,dot,mirrorX,mirrorY,Fin.sum_univ_succ,
       h0,h1,h2,h3,h4,h5,h6,h8,h9,h12y,h13x,h14,h15] <;>
     ring
 
 
-theorem sum_fin38_split (f : Candidate.Node → ℝ) :
-    (∑ v : Candidate.Node, f v) =
-      (∑ i : Fin 12, f (Candidate.anchorNode i)) +
+theorem sum_fin38_split (f : Lower.Candidate.Node → ℝ) :
+    (∑ v : Lower.Candidate.Node, f v) =
+      (∑ i : Fin 12, f (Lower.Candidate.anchorNode i)) +
       (∑ i : Fin 16, f (rootBalanceCenterNode i)) +
-      (∑ i : Fin 10, f (Candidate.freeNode ⟨16+i.val,by omega⟩)) := by
-  simp [Fin.sum_univ_succ,rootBalanceCenterNode,Candidate.anchorNode,Candidate.freeNode]; ring
+      (∑ i : Fin 10, f (Lower.Candidate.freeNode ⟨16+i.val,by omega⟩)) := by
+  simp [Fin.sum_univ_succ,rootBalanceCenterNode,Lower.Candidate.anchorNode,Lower.Candidate.freeNode]; ring
 
 
 private theorem center_shape_work_zero (h : Root.RootFiniteFacts) (k : Fin 8) :
@@ -3775,34 +3780,34 @@ private theorem center_shape_work_zero (h : Root.RootFiniteFacts) (k : Fin 8) :
       (stressPointVelocity ⟨k.val,by omega⟩ (rootBalanceCenterNode i)) = 0 := by
   let k9 : Fin 9 := ⟨k.val,by omega⟩
   have hk9 : k9.val<8 := by simp [k9]
-  have htotal : ∑ v : Candidate.Node,
+  have htotal : ∑ v : Lower.Candidate.Node,
       dot (rootBalanceLoad v) (stressPointVelocity k9 v)=0 := by
     have hs := root_shape_work_zero_of_lagrangian_deriv h k9
       (lagrangian_shape_update_hasDerivAt h k9 hk9)
-    have hs0 : ∑ v : Candidate.Node,
-        dot (divergence (fun e => (Candidate.Input.edges e).1)
-          (fun e => (Candidate.Input.edges e).2)
-          (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star) v)
+    have hs0 : ∑ v : Lower.Candidate.Node,
+        dot (divergence (fun e => (Lower.Candidate.Input.edges e).1)
+          (fun e => (Lower.Candidate.Input.edges e).2)
+          (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star) v)
           (stressPointVelocity k9 v)=0 := by
       nlinarith [hs]
     simpa [rootBalanceLoad] using hs0
   rw [sum_fin38_split] at htotal
   have hanchors : ∑ i : Fin 12,
-      dot (rootBalanceLoad (Candidate.anchorNode i))
-        (stressPointVelocity k9 (Candidate.anchorNode i))=0 := by
+      dot (rootBalanceLoad (Lower.Candidate.anchorNode i))
+        (stressPointVelocity k9 (Lower.Candidate.anchorNode i))=0 := by
     apply Finset.sum_eq_zero
     intro i hi
     exact root_anchor_force_work_zero_of_shape h k9 hk9 i
   have hwitnesses : ∑ i : Fin 10,
-      dot (rootBalanceLoad (Candidate.freeNode ⟨16+i.val,by omega⟩))
-        (stressPointVelocity k9 (Candidate.freeNode ⟨16+i.val,by omega⟩))=0 := by
+      dot (rootBalanceLoad (Lower.Candidate.freeNode ⟨16+i.val,by omega⟩))
+        (stressPointVelocity k9 (Lower.Candidate.freeNode ⟨16+i.val,by omega⟩))=0 := by
     apply Finset.sum_eq_zero
     intro i hi
     have hf := Root.face_witness_balance h i
-    change dot (divergence (fun e => (Candidate.Input.edges e).1)
-      (fun e => (Candidate.Input.edges e).2)
-      (weightedForce Candidate.Input.edges Root.StressModel.weights Candidate.star)
-      (Candidate.freeNode ⟨16+i.val,by omega⟩)) _ = 0
+    change dot (divergence (fun e => (Lower.Candidate.Input.edges e).1)
+      (fun e => (Lower.Candidate.Input.edges e).2)
+      (weightedForce Lower.Candidate.Input.edges Root.StressModel.weights Lower.Candidate.star)
+      (Lower.Candidate.freeNode ⟨16+i.val,by omega⟩)) _ = 0
     rw [hf]
     simp [dot]
   rw [hanchors,hwitnesses] at htotal
@@ -3926,15 +3931,15 @@ theorem root_balance_facts (h : Root.RootFiniteFacts) :
   let i : Fin 16 := ⟨v.val-12, by omega⟩
   have hv : v = rootBalanceCenterNode i := by
     apply Fin.ext
-    simp [i,rootBalanceCenterNode,Candidate.freeNode]
+    simp [i,rootBalanceCenterNode,Lower.Candidate.freeNode]
     omega
   rw [hv]
-  simpa [rootBalanceLoad,rootBalanceCenterNode,Candidate.freeNode] using
+  simpa [rootBalanceLoad,rootBalanceCenterNode,Lower.Candidate.freeNode] using
     all_center_load_zero h i
 
 end
-end Root.Balance
-end DiskCovering.N16
+end Balance
+end DiskCovering.N16.Root
 
 /- The third-route deliverable is a kernel-checked theorem, not an
    external certificate or a success flag.  Keep its axiom audit next to the

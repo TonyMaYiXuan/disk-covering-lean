@@ -5,18 +5,18 @@ public import DiskCovering.Exact.Interval.RationalTrigBounds
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
 
-open VoronoiStarArea
+open Geometry.UnitDiskVoronoi.VoronoiStarArea
 noncomputable section
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem tangent_checks :
-    RationalTrig.checkCosRadian (861384/1000000) (65138798/100000000) (65138800/100000000) = true ∧
-    RationalTrig.checkSinRadian (861384/1000000) 0 (75874482/100000000) = true ∧
-    RationalTrig.checkCosRadian (922395/1000000) (60391295/100000000) (60391297/100000000) = true ∧
-    RationalTrig.checkSinRadian (922395/1000000) 0 (79705029/100000000) = true := by
+    Exact.Interval.RationalTrig.checkCosRadian (861384/1000000) (65138798/100000000) (65138800/100000000) = true ∧
+    Exact.Interval.RationalTrig.checkSinRadian (861384/1000000) 0 (75874482/100000000) = true ∧
+    Exact.Interval.RationalTrig.checkCosRadian (922395/1000000) (60391295/100000000) (60391297/100000000) = true ∧
+    Exact.Interval.RationalTrig.checkSinRadian (922395/1000000) 0 (79705029/100000000) = true := by
   decide +kernel
 
 private theorem sqrt_three_lower : (173205:ℝ)/100000 < Real.sqrt 3 := by
@@ -36,20 +36,20 @@ private theorem rational_tangent {m a x s lo hi y target : ℝ}
   have hc0 := hlo.trans hc.1
   have hlow := mul_self_le_mul_self hlo hc.1
   have hhigh := mul_self_le_mul_self hc0 hc.2
-  have hmlo : m*(2*lo^2+lo-1) ≤ m*VoronoiStarArea.slope a := by
+  have hmlo : m*(2*lo^2+lo-1) ≤ m*Geometry.UnitDiskVoronoi.VoronoiStarArea.slope a := by
     apply mul_le_mul_of_nonneg_left _ hm
-    dsimp [VoronoiStarArea.slope]
+    dsimp [Geometry.UnitDiskVoronoi.VoronoiStarArea.slope]
     nlinarith only [hc.1,hlow]
-  have hmhi : m*VoronoiStarArea.slope a ≤ m*(2*hi^2+hi-1) := by
+  have hmhi : m*Geometry.UnitDiskVoronoi.VoronoiStarArea.slope a ≤ m*(2*hi^2+hi-1) := by
     apply mul_le_mul_of_nonneg_left _ hm
-    dsimp [VoronoiStarArea.slope]
+    dsimp [Geometry.UnitDiskVoronoi.VoronoiStarArea.slope]
     nlinarith only [hc.2,hhigh]
   have hH : m*height a ≤ y := by
     apply le_trans _ htop
     apply mul_le_mul_of_nonneg_left _ hm
     exact mul_le_mul hs.2 (by linarith : 1+Real.cos a ≤ 1+hi) (by linarith) (hs.1.trans hs.2)
-  have hdelta : 0 ≤ m*VoronoiStarArea.slope a-1/2 := by linarith only [ht0,hmlo]
-  have hdelta' : m*VoronoiStarArea.slope a-1/2 ≤ 1/100000 := by linarith only [ht1,hmhi]
+  have hdelta : 0 ≤ m*Geometry.UnitDiskVoronoi.VoronoiStarArea.slope a-1/2 := by linarith only [ht0,hmlo]
+  have hdelta' : m*Geometry.UnitDiskVoronoi.VoronoiStarArea.slope a-1/2 ≤ 1/100000 := by linarith only [ht1,hmhi]
   have hx4 : x-a ≤ 4 := by linarith [hx.2,ha.1,Real.pi_lt_d20]
   have herr := mul_le_mul_of_nonneg_left hx4 hdelta
   have hstar := mul_le_mul_of_nonneg_left (supporting ha hx) hm
@@ -60,8 +60,8 @@ private theorem rational_tangent {m a x s lo hi y target : ℝ}
 /-- Full-domain price for an original OII corner. -/
 theorem single_inner_price {x : ℝ} (hx : x ∈ Set.Icc (0:ℝ) Real.pi) :
     (4766:ℝ)/10000 ≤ A-height x+x/2 := by
-  obtain hC := RationalTrig.cosRadianBounds_sound _ _ _ tangent_checks.1
-  obtain hS := RationalTrig.sinRadianBounds_sound _ _ _ tangent_checks.2.1
+  obtain hC := Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ tangent_checks.1
+  obtain hS := Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ tangent_checks.2.1
   push_cast at hC hS
   have hh := rational_tangent (m := (1:ℝ)) (a := 861384/1000000) (x := x)
     (y := 1252983/1000000) (target := 4766/10000) (by norm_num)
@@ -72,8 +72,8 @@ theorem single_inner_price {x : ℝ} (hx : x ∈ Set.Icc (0:ℝ) Real.pi) :
 /-- Price when two adjacent actual faces pay a full and a half angle deficit. -/
 theorem paired_inner_price {x : ℝ} (hx : x ∈ Set.Icc (0:ℝ) Real.pi) :
     (4920:ℝ)/10000 ≤ (3/2)*(A-height x)+x/2 := by
-  obtain hC := RationalTrig.cosRadianBounds_sound _ _ _ tangent_checks.2.2.1
-  obtain hS := RationalTrig.sinRadianBounds_sound _ _ _ tangent_checks.2.2.2
+  obtain hC := Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ tangent_checks.2.2.1
+  obtain hS := Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ tangent_checks.2.2.2
   push_cast at hC hS
   exact rational_tangent (m := (3:ℝ)/2) (a := 922395/1000000) (x := x)
     (y := 1917600/1000000) (target := 4920/10000) (by norm_num)
@@ -95,4 +95,4 @@ theorem fifteen_area_margins :
   constructor <;> linarith [Real.pi_gt_d20]
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

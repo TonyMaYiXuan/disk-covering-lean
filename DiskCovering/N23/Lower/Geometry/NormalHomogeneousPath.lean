@@ -8,7 +8,7 @@ public import DiskCovering.N23.Lower.Geometry.NormalHomogeneous
 pieces meet where the larger source angle reaches pi/2. The actual
 threshold is reached either before that point or on the constant-endpoint
 piece; there is no differentiability assumption across the join. -/
-namespace DiskCovering.N23.Geometry.NormalHomogeneous
+namespace DiskCovering.N23.Lower.Geometry.NormalHomogeneous
 
 noncomputable section
 
@@ -157,4 +157,4 @@ theorem saturated_scale_bound {t k L : ℝ} (ht : 0 < t) (hk : 0 < k)
   simpa only [pathRatio, pathSine, Real.sin_pi_div_two, mul_one] using h
 
 end
-end DiskCovering.N23.Geometry.NormalHomogeneous
+end DiskCovering.N23.Lower.Geometry.NormalHomogeneous

@@ -7,14 +7,15 @@ public import DiskCovering.N6.Root.Functions
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
-namespace DiskCovering.N6.RootCircuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+namespace DiskCovering.N6.Root.Ranges.RootCircuit
+open DiskCovering.N6.Root.RootCircuit
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 arithmetic_dag_ranges n range b (p : Point3) (hp : InRootBox p) at p inputs [
-  (Interval.subset (by decide +kernel : CheckSubset ⟨aCenter-boxRadius,aCenter+boxRadius⟩ b0) (show Contains ⟨aCenter-boxRadius,aCenter+boxRadius⟩ p.1.1 from ⟨hp.1,hp.2.1⟩)),
-  (Interval.subset (by decide +kernel : CheckSubset ⟨bCenter-boxRadius,bCenter+boxRadius⟩ b1) (show Contains ⟨bCenter-boxRadius,bCenter+boxRadius⟩ p.1.2 from ⟨hp.2.2.1,hp.2.2.2.1⟩)),
-  (Interval.subset (by decide +kernel : CheckSubset ⟨rCenter-boxRadius,rCenter+boxRadius⟩ b2) (show Contains ⟨rCenter-boxRadius,rCenter+boxRadius⟩ p.2 from ⟨hp.2.2.2.2.1,hp.2.2.2.2.2⟩))
+  (Exact.Interval.subset (by decide +kernel : CheckSubset ⟨aCenter-boxRadius,aCenter+boxRadius⟩ b0) (show Contains ⟨aCenter-boxRadius,aCenter+boxRadius⟩ p.1.1 from ⟨hp.1,hp.2.1⟩)),
+  (Exact.Interval.subset (by decide +kernel : CheckSubset ⟨bCenter-boxRadius,bCenter+boxRadius⟩ b1) (show Contains ⟨bCenter-boxRadius,bCenter+boxRadius⟩ p.1.2 from ⟨hp.2.2.1,hp.2.2.2.1⟩)),
+  (Exact.Interval.subset (by decide +kernel : CheckSubset ⟨rCenter-boxRadius,rCenter+boxRadius⟩ b2) (show Contains ⟨rCenter-boxRadius,rCenter+boxRadius⟩ p.2 from ⟨hp.2.2.2.2.1,hp.2.2.2.2.2⟩))
 ] nodes [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
   12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -35,4 +36,4 @@ arithmetic_dag_ranges n range b (p : Point3) (hp : InRootBox p) at p inputs [
   192, 193, 194, 195, 196, 197, 198, 199
 ]
 
-end DiskCovering.N6.RootCircuit
+end DiskCovering.N6.Root.Ranges.RootCircuit

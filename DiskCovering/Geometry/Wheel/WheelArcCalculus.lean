@@ -14,9 +14,9 @@ independent of the Voronoi topology and use no assumed derivative or concavity.
 
 -/
 
-namespace DiskCovering.WheelArcCalculus
+namespace DiskCovering.Geometry.Wheel.WheelArcCalculus
 
-open WheelScalarAlgebra
+open DiskCovering.Geometry.Wheel.WheelScalarAlgebra
 noncomputable section
 
 def arcAngle (r a : ℝ) : ℝ := 2 * Real.arcsin (r * Real.sin (a / 2))
@@ -156,4 +156,4 @@ theorem pricedSegment_monotone {mu : ℝ} (hmu : mu ≤ 0) :
   exact hm (Set.mem_univ _) (Set.mem_univ _) hxy
 
 end
-end DiskCovering.WheelArcCalculus
+end DiskCovering.Geometry.Wheel.WheelArcCalculus

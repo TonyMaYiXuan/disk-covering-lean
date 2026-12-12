@@ -7,12 +7,13 @@ meta import DiskCovering.N25.Lower.B15.K8.One.Plane.Block003
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightOne.Plane.Block007
+namespace DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block007
+open DiskCovering.Geometry.Basic (dot length sqNorm unitDisk_iff vsub)
 
 theorem actual_check : ((fun q : ℚ => decide (q<0))) ((-1042013699113/1000000000000000) : ℚ) = true := by
   decide +kernel
 
-open Classification Classification.B16CandidateSource B16 B16.Plane B16.Plane.Short UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource B16.Plane B16.Plane.Short DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi
 open scoped BigOperators
 
 def data : List Sector := [
@@ -36,34 +37,34 @@ theorem all_checked : data.all valid=true := by native_decide
 theorem row_checked (i : Fin data.length) : valid (data.get i)=true :=
   (List.all_eq_true.mp all_checked) _ (List.get_mem data i)
 
-private theorem face_mem_0 : {0,1,8}∈Roles.faces 21 := by decide +kernel
-private def f0 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{0,1,8},by rw [key]; exact face_mem_0⟩
-private theorem face_mem_1 : {0,7,8}∈Roles.faces 21 := by decide +kernel
-private def f1 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{0,7,8},by rw [key]; exact face_mem_1⟩
-private theorem face_mem_2 : {1,2,8}∈Roles.faces 21 := by decide +kernel
-private def f2 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{1,2,8},by rw [key]; exact face_mem_2⟩
-private theorem face_mem_3 : {2,3,8}∈Roles.faces 21 := by decide +kernel
-private def f3 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{2,3,8},by rw [key]; exact face_mem_3⟩
-private theorem face_mem_4 : {3,4,8}∈Roles.faces 21 := by decide +kernel
-private def f4 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{3,4,8},by rw [key]; exact face_mem_4⟩
-private theorem face_mem_5 : {4,5,8}∈Roles.faces 21 := by decide +kernel
-private def f5 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{4,5,8},by rw [key]; exact face_mem_5⟩
-private theorem face_mem_6 : {5,6,8}∈Roles.faces 21 := by decide +kernel
-private def f6 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{5,6,8},by rw [key]; exact face_mem_6⟩
-private theorem face_mem_7 : {6,7,8}∈Roles.faces 21 := by decide +kernel
-private def f7 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈Roles.faces P.row} := ⟨{6,7,8},by rw [key]; exact face_mem_7⟩
+private theorem face_mem_0 : {0,1,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f0 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{0,1,8},by rw [key]; exact face_mem_0⟩
+private theorem face_mem_1 : {0,7,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f1 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{0,7,8},by rw [key]; exact face_mem_1⟩
+private theorem face_mem_2 : {1,2,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f2 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{1,2,8},by rw [key]; exact face_mem_2⟩
+private theorem face_mem_3 : {2,3,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f3 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{2,3,8},by rw [key]; exact face_mem_3⟩
+private theorem face_mem_4 : {3,4,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f4 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{3,4,8},by rw [key]; exact face_mem_4⟩
+private theorem face_mem_5 : {4,5,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f5 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{4,5,8},by rw [key]; exact face_mem_5⟩
+private theorem face_mem_6 : {5,6,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f6 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{5,6,8},by rw [key]; exact face_mem_6⟩
+private theorem face_mem_7 : {6,7,8}∈B16.Roles.faces 21 := by decide +kernel
+private def f7 {ρ : ℝ} {C : Prepared25 ρ} {n : Nat} {hB : C.boundary.count=n} {frame : Classification.EightHub.Source C n} (P : CatalogPlacement C hB frame) (key : P.row=21) : {a // a∈B16.Roles.faces P.row} := ⟨{6,7,8},by rw [key]; exact face_mem_7⟩
 
-private theorem domain_of {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem domain_of {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) : P.Profile [] (some 0) := by
   refine ⟨?_,hm⟩
   intro i hi
-  change Roles.ear P.row i
+  change B16.Roles.ear P.row i
   rw [key]
   fin_cases i <;> simp only [List.not_mem_nil] at hi
 
-private theorem part0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((-53599/312500)*P.X 1 + (-53599/312500)*P.Y 1 + (-53599/312500)*P.X 2 + (-1021147/10000000)*P.Y 2 + (-53599/312500)*P.X 3 + (-1475331/10000000)*P.X 4 + (-53599/312500)*P.Y 4 + (-1021147/10000000)*P.X 5 + (-53599/312500)*P.Y 5 + (-53599/312500)*P.X 6 + (-53599/312500)*P.Y 6 + (-1365647/10000000)*P.arc 1 + (-45603607/400000000)*P.arc 2 + (-3430337/50000000)*P.arc 3 + (-25523997/200000000)*P.arc 4 + (-45603607/400000000)*P.arc 5 + (-1365647/10000000)*P.arc 6 + (-1253939/50000000)*P.arc 7 + (87676167397/100000000000000)*(place P t (node P 0)).1 + (34449999311/125000000000000)*(place P t (node P 2)).1 + (2983457503/6250000000000)*(place P t (node P 2)).2 + (34449999311/125000000000000)*(place P t (node P 14)).1 + (-2983457503/6250000000000)*(place P t (node P 14)).2 + (-44623381299/62500000000000)*(place P t (C.center (P.site 8))).1 + (-18483609669/62500000000000)*(place P t (C.center (P.site 8))).2 + (-6730689/1000000000000000)*(place P t (face P (f0 P key)).witness).1 + (-32158241/1000000000000000)*(place P t (face P (f0 P key)).witness).2 + (-713980831473/1000000000000000)*(place P t (face P (f1 P key)).witness).1 + (59153982589/200000000000000)*(place P t (face P (f1 P key)).witness).2) ≤ (-7578457516167/50000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -149,9 +150,9 @@ private theorem part0 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left q547 (by norm_num : (0 : ℝ) ≤ (689/1250000)))))))
   linarith only [chunk_sum]
 
-private theorem part1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((2436975400097/500000000000000)*(place P t (node P 2)).1 + (781373221211/500000000000000)*(place P t (node P 2)).2 + (58660030659/50000000000000)*(place P t (node P 4)).1 + (1113917939321/125000000000000)*(place P t (node P 4)).2 + (-305972631931/62500000000000)*(place P t (node P 6)).1 + (1245174658711/250000000000000)*(place P t (node P 6)).2 + (-93283925961/25000000000000)*(place P t (node P 8)).1 + (-2667453731/3906250000000)*(place P t (node P 10)).1 + (-79640583859/31250000000000)*(place P t (node P 10)).2 + (637143251431/250000000000000)*(place P t (C.center (P.site 8))).1 + (-157630284853/12500000000000)*(place P t (C.center (P.site 8))).2 + (44623381299/62500000000000)*(place P t (face P (f1 P key)).witness).1 + (-18483609669/62500000000000)*(place P t (face P (f1 P key)).witness).2 + (24232841/500000000000000)*(place P t (face P (f2 P key)).witness).1 + (-3235923/100000000000000)*(place P t (face P (f2 P key)).witness).2 + (6516109/250000000000000)*(place P t (face P (f3 P key)).witness).1 + (-24251543/250000000000000)*(place P t (face P (f3 P key)).witness).2 + (1781809/250000000000000)*(place P t (face P (f4 P key)).witness).1 + (51265541/1000000000000000)*(place P t (face P (f4 P key)).witness).2 + (1781809/250000000000000)*(place P t (face P (f5 P key)).witness).1 + (-51265541/1000000000000000)*(place P t (face P (f5 P key)).witness).2) ≤ (125187/2500000) := by
   have domain := domain_of P key hm
   classical
@@ -255,9 +256,9 @@ private theorem part1 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left q1183 (by norm_num : (0 : ℝ) ≤ (7357/2500000)))))))
   linarith only [chunk_sum]
 
-private theorem part2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((32439/1250000)*P.X 1 + (97317/10000000)*P.arc 1 + (125397/10000000)*P.arc 7 + (-6849999863/7812500000000)*(place P t (node P 0)).1 + (29221577/1000000000000000)*(place P t (node P 1)).1 + (-5118371/200000000000000)*(place P t (node P 1)).2 + (-188194260261/200000000000000)*(place P t (node P 2)).1 + (77952614691/200000000000000)*(place P t (node P 2)).2 + (-52658674447/12500000000000)*(place P t (node P 10)).1 + (-608049987839/250000000000000)*(place P t (node P 10)).2 + (58660030659/50000000000000)*(place P t (node P 12)).1 + (-1113917939321/125000000000000)*(place P t (node P 12)).2 + (3932979498889/1000000000000000)*(place P t (node P 14)).1 + (-1952509515877/1000000000000000)*(place P t (node P 14)).2 + (1379371292537/1000000000000000)*(place P t (node P 15)).1 + (-73913599453/200000000000000)*(place P t (node P 15)).2 + (-458632996933/250000000000000)*(place P t (C.center (P.site 8))).1 + (403317516967/31250000000000)*(place P t (C.center (P.site 8))).2 + (6516109/250000000000000)*(place P t (face P (f6 P key)).witness).1 + (24251543/250000000000000)*(place P t (face P (f6 P key)).witness).2 + (24232841/500000000000000)*(place P t (face P (f7 P key)).witness).1 + (3235923/100000000000000)*(place P t (face P (f7 P key)).witness).2 + (-1265569/25000000000000)*radiusAt P 1 + (-10813/10000000)*radiusAt P 2) ≤ (880680520559/25000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -265,7 +266,7 @@ private theorem part2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   have marked : (0 : Fin 8)∈P.repeats := by rw [domain.2]; decide
   have hw := P.xy_winding
   simp only [Fin.sum_univ_eight] at hw
-  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31⟩ := Block003.bounds P domain
+  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31⟩ := DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block003.bounds P domain
   let z0 := place P t (node P 0)
   let z1 := place P t (node P 1)
   let z2 := place P t (node P 2)
@@ -325,12 +326,12 @@ private theorem part2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   have q2251 := unit_projection z15 z0 ((49999999/100000000),(-4330127/5000000)) (by norm_num [sqNorm] : sqNorm ((49999999/100000000),(-4330127/5000000))≤1) rod2251
   dsimp only [dot,vsub] at q2251
   have q2352 : (920939/1000000)+9*P.arc 0+1≤radiusAt P 1 := by
-    have h := witness_plane P 0 _ (Radial.row_checked ⟨1,by decide⟩)
+    have h := witness_plane P 0 _ (B16.Plane.Short.Radial.row_checked ⟨1,by decide⟩)
     change (((920939/1000000) : ℚ) : ℝ)+((9 : ℚ) : ℝ)*P.arc 0+1≤radiusAt P 1 at h
     push_cast at h
     linarith only [h]
   rw [sameArc] at q2352
-  have q2358 := Sector.sound _ (row_checked ⟨0,by decide⟩)
+  have q2358 := B16.Plane.Short.Sector.sound _ (row_checked ⟨0,by decide⟩)
     (gauge (1:Fin 16)) (radiusAt_bounds P 1).1 (show (0:ℝ)≤radiusAt P 1 from (radiusAt_bounds P 1).1)
     (box_of_inUnitDisk P t _ (node_mem P 1))
     (show (((1649/100000) : ℚ) : ℝ)≤theta P Finset.univ 1 ∧ theta P Finset.univ 1≤(((1537/20000) : ℚ) : ℝ) by
@@ -340,7 +341,7 @@ private theorem part2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q2358
   norm_num at q2358
   have q2393 : (-260857/1000000)+9*P.arc 1+24*P.X 1≤radiusAt P 2 := by
-    have original := shell_plane P 1 false _ (Radial.row_checked ⟨5,by decide⟩) (by decide)
+    have original := shell_plane P 1 false _ (B16.Plane.Short.Radial.row_checked ⟨5,by decide⟩) (by decide)
     change (((-260857/1000000) : ℚ) : ℝ)+((9 : ℚ) : ℝ)*P.arc 1+((24 : ℚ) : ℝ)*P.X 1≤radiusAt P 2 at original
     push_cast at original
     linarith only [original]
@@ -360,9 +361,9 @@ private theorem part2 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left q2393 (by norm_num : (0 : ℝ) ≤ (10813/10000000)))))))
   linarith only [chunk_sum]
 
-private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((4549/31250)*P.X 1 + (42879/250000)*P.Y 1 + (857587/5000000)*P.X 2 + (25529/250000)*P.Y 2 + (42879/250000)*P.X 3 + (36883/250000)*P.X 4 + (42879/250000)*P.Y 4 + (25529/250000)*P.X 5 + (79271/625000)*P.arc 1 + (8907/78125)*P.arc 2 + (42879/625000)*P.arc 3 + (39881/312500)*P.arc 4 + (25529/625000)*P.arc 5 + (-210431181819/50000000000000)*(place P t (node P 2)).1 + (-2429849951403/1000000000000000)*(place P t (node P 2)).2 + (-586597750479/500000000000000)*(place P t (node P 4)).1 + (-2227826172663/250000000000000)*(place P t (node P 4)).2 + (2447766038073/500000000000000)*(place P t (node P 6)).1 + (-2490351394017/500000000000000)*(place P t (node P 6)).2 + (3731299962687/1000000000000000)*(place P t (node P 8)).1 + (8649719387/8000000000000)*radiusAt P 2 + (30114171/500000000000000)*radiusAt P 4 + (-3245673/250000000000000)*radiusAt P 6 + (19938873/1000000000000000)*radiusAt P 8 + (-8551/1250000)*radiusAt P 10) ≤ (5995516666143/125000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -370,17 +371,17 @@ private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   have marked : (0 : Fin 8)∈P.repeats := by rw [domain.2]; decide
   have hw := P.xy_winding
   simp only [Fin.sum_univ_eight] at hw
-  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31⟩ := Block003.bounds P domain
+  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31⟩ := DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block003.bounds P domain
   let z2 := place P t (node P 2)
   let z4 := place P t (node P 4)
   let z6 := place P t (node P 6)
   let z8 := place P t (node P 8)
   have q2400 : (-815121/500000)+16*P.arc 1+40*P.X 1≤radiusAt P 2 := by
-    have original := shell_plane P 1 false _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 1 false _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 1+((40 : ℚ) : ℝ)*P.X 1≤radiusAt P 2 at original
     push_cast at original
     linarith only [original]
-  have q2453 := Sector.sound _ (row_checked ⟨1,by decide⟩)
+  have q2453 := B16.Plane.Short.Sector.sound _ (row_checked ⟨1,by decide⟩)
     (gauge (2:Fin 16)) (radiusAt_bounds P 2).1 (show (0:ℝ)≤radiusAt P 2 from (radiusAt_bounds P 2).1)
     (box_of_inUnitDisk P t _ (node_mem P 2))
     (show (((491/6250) : ℚ) : ℝ)≤theta P Finset.univ 2 ∧ theta P Finset.univ 2≤(((12153/100000) : ℚ) : ℝ) by
@@ -390,21 +391,21 @@ private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q2453
   norm_num at q2453
   have q2521 : (18837/500000)+16*P.arc 2+14*P.X 2≤radiusAt P 4 := by
-    have original := shell_plane P 2 false _ (Radial.row_checked ⟨7,by decide⟩) (by decide)
+    have original := shell_plane P 2 false _ (B16.Plane.Short.Radial.row_checked ⟨7,by decide⟩) (by decide)
     change (((18837/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 2+((14 : ℚ) : ℝ)*P.X 2≤radiusAt P 4 at original
     push_cast at original
     linarith only [original]
   have q2523 : (-815121/500000)+16*P.arc 2+40*P.X 2≤radiusAt P 4 := by
-    have original := shell_plane P 2 false _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 2 false _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 2+((40 : ℚ) : ℝ)*P.X 2≤radiusAt P 4 at original
     push_cast at original
     linarith only [original]
   have q2559 : (-815121/500000)+16*P.arc 1+40*P.Y 1≤radiusAt P 4 := by
-    have original := shell_plane P 2 true _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 2 true _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 1+((40 : ℚ) : ℝ)*P.Y 1≤radiusAt P 4 at original
     push_cast at original
     linarith only [original]
-  have q2582 := Sector.sound _ (row_checked ⟨2,by decide⟩)
+  have q2582 := B16.Plane.Short.Sector.sound _ (row_checked ⟨2,by decide⟩)
     (gauge (4:Fin 16)) (radiusAt_bounds P 4).1 (show (0:ℝ)≤radiusAt P 4 from (radiusAt_bounds P 4).1)
     (box_of_inUnitDisk P t _ (node_mem P 4))
     (show (((10513/50000) : ℚ) : ℝ)≤theta P Finset.univ 4 ∧ theta P Finset.univ 4≤(((25601/100000) : ℚ) : ℝ) by
@@ -414,16 +415,16 @@ private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q2582
   norm_num at q2582
   have q2645 : (-815121/500000)+16*P.arc 3+40*P.X 3≤radiusAt P 6 := by
-    have original := shell_plane P 3 false _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 3 false _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 3+((40 : ℚ) : ℝ)*P.X 3≤radiusAt P 6 at original
     push_cast at original
     linarith only [original]
   have q2681 : (-815121/500000)+16*P.arc 2+40*P.Y 2≤radiusAt P 6 := by
-    have original := shell_plane P 3 true _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 3 true _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 2+((40 : ℚ) : ℝ)*P.Y 2≤radiusAt P 6 at original
     push_cast at original
     linarith only [original]
-  have q2704 := Sector.sound _ (row_checked ⟨3,by decide⟩)
+  have q2704 := B16.Plane.Short.Sector.sound _ (row_checked ⟨3,by decide⟩)
     (gauge (6:Fin 16)) (radiusAt_bounds P 6).1 (show (0:ℝ)≤radiusAt P 6 from (radiusAt_bounds P 6).1)
     (box_of_inUnitDisk P t _ (node_mem P 6))
     (show (((34259/100000) : ℚ) : ℝ)≤theta P Finset.univ 6 ∧ theta P Finset.univ 6≤(((19517/50000) : ℚ) : ℝ) by
@@ -432,7 +433,7 @@ private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   change -(((-30438071/50000000) : ℚ) : ℝ)*z6.1-(((39667667/50000000) : ℚ) : ℝ)*z6.2+(((24357051/25000000) : ℚ) : ℝ)*radiusAt P 6+0*((((99735573/100000000) : ℚ) : ℝ)+((((24357051/25000000) : ℚ) : ℝ)-(((99735573/100000000) : ℚ) : ℝ))/((((19517/50000) : ℚ) : ℝ)-(((34259/100000) : ℚ) : ℝ))*(theta P Finset.univ 6-(((34259/100000) : ℚ) : ℝ))-(((24357051/25000000) : ℚ) : ℝ))≤32/10^8 at q2704
   push_cast at q2704
   norm_num at q2704
-  have q2705 := Sector.sound _ (row_checked ⟨4,by decide⟩)
+  have q2705 := B16.Plane.Short.Sector.sound _ (row_checked ⟨4,by decide⟩)
     (gauge (6:Fin 16)) (radiusAt_bounds P 6).1 (show (0:ℝ)≤radiusAt P 6 from (radiusAt_bounds P 6).1)
     (box_of_inUnitDisk P t _ (node_mem P 6))
     (show (((34259/100000) : ℚ) : ℝ)≤theta P Finset.univ 6 ∧ theta P Finset.univ 6≤(((19517/50000) : ℚ) : ℝ) by
@@ -442,11 +443,11 @@ private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q2705
   norm_num at q2705
   have q2767 : (-815121/500000)+16*P.arc 4+40*P.X 4≤radiusAt P 8 := by
-    have original := shell_plane P 4 false _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 4 false _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 4+((40 : ℚ) : ℝ)*P.X 4≤radiusAt P 8 at original
     push_cast at original
     linarith only [original]
-  have q2826 := Sector.sound _ (row_checked ⟨5,by decide⟩)
+  have q2826 := B16.Plane.Short.Sector.sound _ (row_checked ⟨5,by decide⟩)
     (gauge (8:Fin 16)) (radiusAt_bounds P 8).1 (show (0:ℝ)≤radiusAt P 8 from (radiusAt_bounds P 8).1)
     (box_of_inUnitDisk P t _ (node_mem P 8))
     (show (((23791/50000) : ℚ) : ℝ)≤theta P Finset.univ 8 ∧ theta P Finset.univ 8≤(((26209/50000) : ℚ) : ℝ) by
@@ -456,12 +457,12 @@ private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q2826
   norm_num at q2826
   have q2888 : (-815121/500000)+16*P.arc 5+40*P.X 5≤radiusAt P 10 := by
-    have original := shell_plane P 5 false _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 5 false _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 5+((40 : ℚ) : ℝ)*P.X 5≤radiusAt P 10 at original
     push_cast at original
     linarith only [original]
   have q2924 : (-815121/500000)+16*P.arc 4+40*P.Y 4≤radiusAt P 10 := by
-    have original := shell_plane P 5 true _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 5 true _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 4+((40 : ℚ) : ℝ)*P.Y 4≤radiusAt P 10 at original
     push_cast at original
     linarith only [original]
@@ -481,9 +482,9 @@ private theorem part3 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left q2924 (by norm_num : (0 : ℝ) ≤ (42879/10000000)))))))
   linarith only [chunk_sum]
 
-private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((-3/1250000)*P.X 1 + (1/1250000)*P.Y 1 + (-3/5000000)*P.X 2 + (857587/5000000)*P.Y 5 + (42879/250000)*P.X 6 + (214399/1250000)*P.Y 6 + (45727/625000)*P.arc 5 + (1365653/10000000)*P.arc 6 + (125397/10000000)*P.arc 7 + (2447766038073/500000000000000)*(place P t (node P 10)).1 + (2490351394017/500000000000000)*(place P t (node P 10)).2 + (-586597750479/500000000000000)*(place P t (node P 12)).1 + (2227826172663/250000000000000)*(place P t (node P 12)).2 + (-210431181819/50000000000000)*(place P t (node P 14)).1 + (2429849951403/1000000000000000)*(place P t (node P 14)).2 + (-17241775887/12500000000000)*(place P t (node P 15)).1 + (577489983/1562500000000)*(place P t (node P 15)).2 + (1710196754327/250000000000000)*radiusAt P 10 + (30114171/500000000000000)*radiusAt P 12 + (-680613/8000000000000)*radiusAt P 14 + (-1265569/25000000000000)*radiusAt P 15) ≤ (6469848415633/375000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -491,12 +492,12 @@ private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   have marked : (0 : Fin 8)∈P.repeats := by rw [domain.2]; decide
   have hw := P.xy_winding
   simp only [Fin.sum_univ_eight] at hw
-  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31⟩ := Block003.bounds P domain
+  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31⟩ := DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block003.bounds P domain
   let z10 := place P t (node P 10)
   let z12 := place P t (node P 12)
   let z14 := place P t (node P 14)
   let z15 := place P t (node P 15)
-  have q2947 := Sector.sound _ (row_checked ⟨6,by decide⟩)
+  have q2947 := B16.Plane.Short.Sector.sound _ (row_checked ⟨6,by decide⟩)
     (gauge (10:Fin 16)) (radiusAt_bounds P 10).1 (show (0:ℝ)≤radiusAt P 10 from (radiusAt_bounds P 10).1)
     (box_of_inUnitDisk P t _ (node_mem P 10))
     (show (((30483/50000) : ℚ) : ℝ)≤theta P Finset.univ 10 ∧ theta P Finset.univ 10≤(((65741/100000) : ℚ) : ℝ) by
@@ -505,7 +506,7 @@ private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   change -(((-35355339/50000000) : ℚ) : ℝ)*z10.1-(((-35355339/50000000) : ℚ) : ℝ)*z10.2+(((24483433/25000000) : ℚ) : ℝ)*radiusAt P 10+0*((((19907173/20000000) : ℚ) : ℝ)+((((24483433/25000000) : ℚ) : ℝ)-(((19907173/20000000) : ℚ) : ℝ))/((((65741/100000) : ℚ) : ℝ)-(((30483/50000) : ℚ) : ℝ))*(theta P Finset.univ 10-(((30483/50000) : ℚ) : ℝ))-(((24483433/25000000) : ℚ) : ℝ))≤32/10^8 at q2947
   push_cast at q2947
   norm_num at q2947
-  have q2948 := Sector.sound _ (row_checked ⟨7,by decide⟩)
+  have q2948 := B16.Plane.Short.Sector.sound _ (row_checked ⟨7,by decide⟩)
     (gauge (10:Fin 16)) (radiusAt_bounds P 10).1 (show (0:ℝ)≤radiusAt P 10 from (radiusAt_bounds P 10).1)
     (box_of_inUnitDisk P t _ (node_mem P 10))
     (show (((30483/50000) : ℚ) : ℝ)≤theta P Finset.univ 10 ∧ theta P Finset.univ 10≤(((65741/100000) : ℚ) : ℝ) by
@@ -515,21 +516,21 @@ private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q2948
   norm_num at q2948
   have q3010 : (-815121/500000)+16*P.arc 6+40*P.X 6≤radiusAt P 12 := by
-    have original := shell_plane P 6 false _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 6 false _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 6+((40 : ℚ) : ℝ)*P.X 6≤radiusAt P 12 at original
     push_cast at original
     linarith only [original]
   have q3044 : (18837/500000)+16*P.arc 5+14*P.Y 5≤radiusAt P 12 := by
-    have original := shell_plane P 6 true _ (Radial.row_checked ⟨7,by decide⟩) (by decide)
+    have original := shell_plane P 6 true _ (B16.Plane.Short.Radial.row_checked ⟨7,by decide⟩) (by decide)
     change (((18837/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 5+((14 : ℚ) : ℝ)*P.Y 5≤radiusAt P 12 at original
     push_cast at original
     linarith only [original]
   have q3046 : (-815121/500000)+16*P.arc 5+40*P.Y 5≤radiusAt P 12 := by
-    have original := shell_plane P 6 true _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 6 true _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 5+((40 : ℚ) : ℝ)*P.Y 5≤radiusAt P 12 at original
     push_cast at original
     linarith only [original]
-  have q3070 := Sector.sound _ (row_checked ⟨8,by decide⟩)
+  have q3070 := B16.Plane.Short.Sector.sound _ (row_checked ⟨8,by decide⟩)
     (gauge (12:Fin 16)) (radiusAt_bounds P 12).1 (show (0:ℝ)≤radiusAt P 12 from (radiusAt_bounds P 12).1)
     (box_of_inUnitDisk P t _ (node_mem P 12))
     (show (((74399/100000) : ℚ) : ℝ)≤theta P Finset.univ 12 ∧ theta P Finset.univ 12≤(((39487/50000) : ℚ) : ℝ) by
@@ -539,16 +540,16 @@ private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q3070
   norm_num at q3070
   have q3162 : (-260857/1000000)+9*P.arc 6+24*P.Y 6≤radiusAt P 14 := by
-    have original := shell_plane P 7 true _ (Radial.row_checked ⟨5,by decide⟩) (by decide)
+    have original := shell_plane P 7 true _ (B16.Plane.Short.Radial.row_checked ⟨5,by decide⟩) (by decide)
     change (((-260857/1000000) : ℚ) : ℝ)+((9 : ℚ) : ℝ)*P.arc 6+((24 : ℚ) : ℝ)*P.Y 6≤radiusAt P 14 at original
     push_cast at original
     linarith only [original]
   have q3169 : (-815121/500000)+16*P.arc 6+40*P.Y 6≤radiusAt P 14 := by
-    have original := shell_plane P 7 true _ (Radial.row_checked ⟨8,by decide⟩) (by decide)
+    have original := shell_plane P 7 true _ (B16.Plane.Short.Radial.row_checked ⟨8,by decide⟩) (by decide)
     change (((-815121/500000) : ℚ) : ℝ)+((16 : ℚ) : ℝ)*P.arc 6+((40 : ℚ) : ℝ)*P.Y 6≤radiusAt P 14 at original
     push_cast at original
     linarith only [original]
-  have q3200 := Sector.sound _ (row_checked ⟨9,by decide⟩)
+  have q3200 := B16.Plane.Short.Sector.sound _ (row_checked ⟨9,by decide⟩)
     (gauge (14:Fin 16)) (radiusAt_bounds P 14).1 (show (0:ℝ)≤radiusAt P 14 from (radiusAt_bounds P 14).1)
     (box_of_inUnitDisk P t _ (node_mem P 14))
     (show (((87847/100000) : ℚ) : ℝ)≤theta P Finset.univ 14 ∧ theta P Finset.univ 14≤(((5759/6250) : ℚ) : ℝ) by
@@ -558,11 +559,11 @@ private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
   push_cast at q3200
   norm_num at q3200
   have q3206 : (920939/1000000)+9*P.arc 7+1≤radiusAt P 15 := by
-    have h := witness_plane P 7 _ (Radial.row_checked ⟨1,by decide⟩)
+    have h := witness_plane P 7 _ (B16.Plane.Short.Radial.row_checked ⟨1,by decide⟩)
     change (((920939/1000000) : ℚ) : ℝ)+((9 : ℚ) : ℝ)*P.arc 7+1≤radiusAt P 15 at h
     push_cast at h
     linarith only [h]
-  have q3229 := Sector.sound _ (row_checked ⟨10,by decide⟩)
+  have q3229 := B16.Plane.Short.Sector.sound _ (row_checked ⟨10,by decide⟩)
     (gauge (15:Fin 16)) (radiusAt_bounds P 15).1 (show (0:ℝ)≤radiusAt P 15 from (radiusAt_bounds P 15).1)
     (box_of_inUnitDisk P t _ (node_mem P 15))
     (show (((18463/20000) : ℚ) : ℝ)≤theta P Finset.univ 15 ∧ theta P Finset.univ 15≤(((98351/100000) : ℚ) : ℝ) by
@@ -590,9 +591,9 @@ private theorem part4 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left neg4 (by norm_num : (0 : ℝ) ≤ (3/5000000)))))))
   linarith only [chunk_sum]
 
-private theorem part5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((-13/10000000)*P.Y 2 + (1/1250000)*P.X 3 + (11/10000000)*P.X 4 + (1/1250000)*P.Y 4 + (-13/10000000)*P.X 5 + (-3/5000000)*P.Y 5 + (1/1250000)*P.X 6 + (-3/1250000)*P.Y 6 + (-3/5000000)*P.arc 1 + (-233/400000000)*P.arc 2 + (17/50000000)*P.arc 3 + (157/200000000)*P.arc 4 + (-233/400000000)*P.arc 5 + (-3/5000000)*P.arc 6) ≤ (50688563/60000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -630,9 +631,9 @@ private theorem part5 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left neg21 (by norm_num : (0 : ℝ) ≤ (3/5000000)))))))
   linarith only [chunk_sum]
 
-private theorem part6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((-31/50000000)*P.arc 7 + (19154247/500000000000000)*(place P t (node P 0)).1 + (-29221577/1000000000000000)*(place P t (node P 1)).1 + (5118371/200000000000000)*(place P t (node P 1)).2 + (44143003/1000000000000000)*(place P t (node P 2)).1 + (-6382477/500000000000000)*(place P t (node P 2)).2 + (-2556111/500000000000000)*(place P t (node P 4)).1 + (-9705979/250000000000000)*(place P t (node P 4)).2 + (120139/4000000000000)*(place P t (node P 6)).1 + (415319/100000000000000)*(place P t (node P 6)).2 + (57075753/1000000000000000)*(place P t (node P 8)).1 + (120139/4000000000000)*(place P t (node P 10)).1 + (-415319/100000000000000)*(place P t (node P 10)).2 + (-2556111/500000000000000)*(place P t (node P 12)).1) ≤ (81132469/50000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -678,9 +679,9 @@ private theorem part6 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left neg47 (by norm_num : (0 : ℝ) ≤ (2556111/500000000000000)))))))
   linarith only [chunk_sum]
 
-private theorem part7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((9705979/250000000000000)*(place P t (node P 12)).2 + (44143003/1000000000000000)*(place P t (node P 14)).1 + (6382477/500000000000000)*(place P t (node P 14)).2 + (-29221577/1000000000000000)*(place P t (node P 15)).1 + (-5118371/200000000000000)*(place P t (node P 15)).2 + (-8364651/125000000000000)*(place P t (C.center (P.site 8))).1 + (6730689/1000000000000000)*(place P t (face P (f0 P key)).witness).1 + (32158241/1000000000000000)*(place P t (face P (f0 P key)).witness).2 + (6730689/1000000000000000)*(place P t (face P (f1 P key)).witness).1 + (-32158241/1000000000000000)*(place P t (face P (f1 P key)).witness).2 + (-24232841/500000000000000)*(place P t (face P (f2 P key)).witness).1 + (3235923/100000000000000)*(place P t (face P (f2 P key)).witness).2 + (-6516109/250000000000000)*(place P t (face P (f3 P key)).witness).1 + (24251543/250000000000000)*(place P t (face P (f3 P key)).witness).2) ≤ (499135893/200000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -726,9 +727,9 @@ private theorem part7 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left pos64 (by norm_num : (0 : ℝ) ≤ (24251543/250000000000000)))))))
   linarith only [chunk_sum]
 
-private theorem part8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((-1781809/250000000000000)*(place P t (face P (f4 P key)).witness).1 + (-51265541/1000000000000000)*(place P t (face P (f4 P key)).witness).2 + (-1781809/250000000000000)*(place P t (face P (f5 P key)).witness).1 + (51265541/1000000000000000)*(place P t (face P (f5 P key)).witness).2 + (-6516109/250000000000000)*(place P t (face P (f6 P key)).witness).1 + (-24251543/250000000000000)*(place P t (face P (f6 P key)).witness).2 + (-24232841/500000000000000)*(place P t (face P (f7 P key)).witness).1 + (-3235923/100000000000000)*(place P t (face P (f7 P key)).witness).2 + (1265569/25000000000000)*radiusAt P 1 + (680613/8000000000000)*radiusAt P 2 + (-30114171/500000000000000)*radiusAt P 4 + (3245673/250000000000000)*radiusAt P 6 + (-19938873/1000000000000000)*radiusAt P 8 + (3245673/250000000000000)*radiusAt P 10) ≤ (482345843/200000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -770,9 +771,9 @@ private theorem part8 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left pos83 (by norm_num : (0 : ℝ) ≤ (3245673/250000000000000)))))))
   linarith only [chunk_sum]
 
-private theorem part9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+private theorem part9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) (t : ℝ)
-    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
+    (_gauge : ∀ h : Fin 16, place P t (node P h.val) = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length (node P h.val)/U) (2*Real.pi*theta P Finset.univ h.val)) :
     ((-30114171/500000000000000)*radiusAt P 12 + (680613/8000000000000)*radiusAt P 14 + (1265569/25000000000000)*radiusAt P 15) ≤ (27139877/40000000000000) := by
   have domain := domain_of P key hm
   classical
@@ -788,7 +789,7 @@ private theorem part9 {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} 
       (mul_le_mul_of_nonneg_left pos88 (by norm_num : (0 : ℝ) ≤ (1265569/25000000000000)))))
   linarith only [chunk_sum]
 
-theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : EightHub.Source C 15}
+theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {frame : Classification.EightHub.Source C 15}
     (P : CatalogPlacement C hB frame) (key : P.row=21) (hm : P.repeats={0}) : False := by
   obtain ⟨t,gauge⟩ := common_gauge P Finset.univ
   have h_part0 := part0 P key hm t gauge
@@ -813,4 +814,4 @@ theorem impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {fr
       h_part9))))
   linarith only [total]
 
-end DiskCovering.N25.B15.EightOne.Plane.Block007
+end DiskCovering.N25.Lower.B15.K8.One.Plane.EightOne.Block007

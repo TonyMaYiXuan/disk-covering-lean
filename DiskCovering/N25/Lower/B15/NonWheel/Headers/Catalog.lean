@@ -15,13 +15,14 @@ meta import DiskCovering.N25.Lower.B15.NonWheel.Headers.Block005
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NonWheel.OldHeaders
-open PriceModel
-def trusted (xs : List (Header oldCount)) (ok : xs.all (Header.checked old)=true) : List Price :=
+namespace DiskCovering.N25.Lower.B15.NonWheel.Headers.OldHeaders
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N25.Lower.B15.NonWheel.PriceModel
+def trusted (xs : List (Header oldCount)) (ok : xs.all (PriceModel.Header.checked old)=true) : List Price :=
   xs.attach.map (fun h=>h.val.price old (List.all_eq_true.mp ok h.val h.property))
 
 -- Take cardinalities before constructing any of the priced entries.
-private theorem trusted_length (xs : List (Header oldCount)) (ok : xs.all (Header.checked old)=true) :
+private theorem trusted_length (xs : List (Header oldCount)) (ok : xs.all (PriceModel.Header.checked old)=true) :
     (trusted xs ok).length = xs.length := by
   simp [trusted]
 
@@ -33,18 +34,18 @@ theorem size_eq : entries.size=335 := by
 
 def bank (i : Fin 335) : Price := entries[i.val]'(size_eq.symm ▸ i.isLt)
 
-private theorem trusted_stars (xs : List (Header oldCount)) (ok : xs.all (Header.checked old)=true) :
-    (trusted xs ok).map Price.stars = xs.map Header.stars := by
+private theorem trusted_stars (xs : List (Header oldCount)) (ok : xs.all (PriceModel.Header.checked old)=true) :
+    (trusted xs ok).map PriceModel.Price.stars = xs.map PriceModel.Header.stars := by
   simp only [trusted, List.map_map]
-  change xs.attach.map (fun h => Header.stars h.val) = _
+  change xs.attach.map (fun h => PriceModel.Header.stars h.val) = _
   exact List.attach_map_val
 
 /-- The map check only needs the stars, which are already stored in the headers. -/
-@[no_expose] def stars : Array (Array EightAnnulus.Star) :=
+@[no_expose] def stars : Array (Array K8.Annulus.EightAnnulus.Star) :=
   ([Block000.rows, Block001.rows, Block002.rows, Block003.rows, Block004.rows,
-    Block005.rows].flatten.map Header.stars).toArray
+    Block005.rows].flatten.map PriceModel.Header.stars).toArray
 
-private theorem stars_eq : entries.map Price.stars = stars := by
+private theorem stars_eq : entries.map PriceModel.Price.stars = stars := by
   simp [entries, stars, trusted_stars]
 
 private theorem bank_stars (i : Fin 335) : stars[i.val]?.getD #[] = (bank i).stars := by
@@ -56,7 +57,7 @@ private theorem bank_stars (i : Fin 335) : stars[i.val]?.getD #[] = (bank i).sta
   xs.all fun p => p.checkedStars (stars[p.head.val]?.getD #[])
 
 theorem checkTickets_eq (xs : List (Ticket 335)) :
-    checkTickets xs = xs.all (Ticket.checked bank) := by
+    checkTickets xs = xs.all (PriceModel.Ticket.checked bank) := by
   simp only [checkTickets, bank_stars]; rfl
 
-end DiskCovering.N25.B15.NonWheel.OldHeaders
+end DiskCovering.N25.Lower.B15.NonWheel.Headers.OldHeaders

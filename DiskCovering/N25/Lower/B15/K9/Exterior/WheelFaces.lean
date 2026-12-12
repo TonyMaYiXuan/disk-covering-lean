@@ -8,9 +8,10 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.CoreFaces
 /-! All additional triangles of a wheel with one omitted owner, in the
 same physical frame as its true shell and boundary vertices. -/
 
-namespace DiskCovering.N25.B15.NineExterior.WheelFaces
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelFaces
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open Classification FanBook UnitDiskVoronoi
+open DiskCovering.N25.Lower.Classification DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.FanBook DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi
 
 inductive Tag where
   | ordinary (i : Fin 9) (k : Nat)
@@ -39,13 +40,13 @@ def Tag.valid (w : Word) (tip : Option (Fin 15)) : Tag → Bool
 private theorem next_slot (w : Word) (i : Fin 9) (k : Nat) :
     nextOuter (slot w i k)=slot w i (k+1) := by
   apply Fin.ext
-  simp only [nextOuter,slot,SupportOrder.Arc.point,Fin.val_mk]
+  simp only [nextOuter,slot,SupportOrder.NineExterior.Arc.point,Fin.val_mk]
   omega
 
 private theorem prev_slot (w : Word) (i : Fin 9) (k : Nat) :
     prev (slot w i (k+1))=slot w i k := by
   apply Fin.ext
-  simp only [prev,slot,SupportOrder.Arc.point,Fin.val_mk]
+  simp only [prev,slot,SupportOrder.NineExterior.Arc.point,Fin.val_mk]
   omega
 
 private theorem next_ne (p : Fin 15) : nextOuter p≠p := by
@@ -92,7 +93,7 @@ theorem original (B : Book C T) (t : Tag) (spokes : t.rim=false → Spokes T) (o
     have b := B.kept i (k+1) (by omega) r
     have edge := T.owner_adj (slot w i k)
     rw [next_slot] at edge
-    simpa [Tag.sites] using Common.triangle edge b a.symm
+    simpa [Tag.sites] using DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Common.triangle edge b a.symm
   | chord i k =>
     obtain ⟨len,m⟩ := of_decide_eq_true ok
     have ab := next_ne (slot w i k)
@@ -104,13 +105,13 @@ theorem original (B : Book C T) (t : Tag) (spokes : t.rim=false → Spokes T) (o
     change VoronoiAdjacent C.center (T.site (out (prev (slot w i (k+1)))))
       (T.site (out (nextOuter (slot w i (k+1))))) at edge
     rw [prev_slot,next_slot] at edge
-    simpa [Tag.sites] using Common.triangle edge right left.symm
+    simpa [Tag.sites] using DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Common.triangle edge right left.symm
   | ear p =>
     have edge := B.skip p (of_decide_eq_true ok)
     have before := T.owner_adj (prev p)
     rw [prev_next] at before
-    simpa [Tag.sites,prev] using Common.triangle before (T.owner_adj p) edge.symm
-  | spoke i => simpa [Tag.sites] using Common.triangle (spokes rfl i) (shell_adj i) (spokes rfl (nextShell i)).symm
+    simpa [Tag.sites,prev] using DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Common.triangle before (T.owner_adj p) edge.symm
+  | spoke i => simpa [Tag.sites] using DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Common.triangle (spokes rfl i) (shell_adj i) (spokes rfl (nextShell i)).symm
 
 theorem rim_original (B : Book C T) (t : Tag) (rim : t.rim=true) (ok : t.valid w B.mark=true) :
     Common C ((t.sites w).image T.site) :=
@@ -137,8 +138,8 @@ def fitsMark (w : Word) (tip : Option (Fin 15)) : Kind → Bool
 theorem available (B : Book C T) (spokes : Spokes T) (k : Kind)
     (ok : fitsMark w B.mark k=true) : T.Available k := by
   cases k with
-  | physical a b c => simpa [SparseOriginal.Available] using supports B spokes {a,b,c} ok
-  | central a b c => simpa [SparseOriginal.Available] using supports B spokes {inner a,inner b,inner c} ok
+  | physical a b c => simpa [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SparseOriginal.Available] using supports B spokes {a,b,c} ok
+  | central a b c => simpa [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SparseOriginal.Available] using supports B spokes {inner a,inner b,inner c} ok
   | isolated _ => trivial
   | adjacentOwners _ => trivial
   | outside _ => trivial
@@ -168,13 +169,13 @@ theorem actualSupports (B : Book C T) (K : CoreLabels T) (v : Finset (Fin 25))
   · obtain ⟨f,hf,sub⟩ := (Finset.checkAny_eq_true _ _).mp central
     have h : v⊆centralSet f := of_decide_eq_true sub
     obtain ⟨face,belongs,rfl⟩ := Finset.mem_image.mp hf
-    let P := NineCore.Actual.coreParameters C K.params
-    apply (Common.central C T.boundary P belongs).of_subset
+    let P := Core.NineCore.Actual.coreParameters C K.params
+    apply (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Common.central C T.boundary P belongs).of_subset
     intro y hy
     obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hy
     obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp (h hx)
     rw [K.binding]
-    exact (GeneralCentralCoreActual.mem_transport C T.boundary P _ _).mpr
+    exact (Classification.GeneralCentralCoreActual.mem_transport C T.boundary P _ _).mpr
       ((K.mem_pull j face).mp (Finset.mem_filter.mp hj).2)
 
 def actualFit (w : Word) (tip : Option (Fin 15)) (cores : Finset (Finset Nat)) : Kind → Bool
@@ -185,34 +186,34 @@ def actualFit (w : Word) (tip : Option (Fin 15)) (cores : Finset (Finset Nat)) :
 theorem actualAvailable (B : Book C T) (K : CoreLabels T) (k : Kind)
     (ok : actualFit w B.mark K.faces k=true) : T.Available k := by
   cases k with
-  | physical a b c => simpa [SparseOriginal.Available] using actualSupports B K {a,b,c} ok
-  | central a b c => simpa [SparseOriginal.Available] using actualSupports B K {inner a,inner b,inner c} ok
+  | physical a b c => simpa [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SparseOriginal.Available] using actualSupports B K {a,b,c} ok
+  | central a b c => simpa [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SparseOriginal.Available] using actualSupports B K {inner a,inner b,inner c} ok
   | isolated _ => trivial
   | adjacentOwners _ => trivial
   | outside _ => trivial
   | unitStep _ => trivial
 
 theorem spokes_of_neighbors {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (P : NineCore.Actual.Parameters C)
-    (hB : C.boundary.count=15) (m : BoundaryPhase.CyclicMap 9) (rev : Bool)
-    (full : NineCore.Actual.neighbors C D P=Finset.range 9) :
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (P : Core.NineCore.Actual.Parameters C)
+    (hB : C.boundary.count=15) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9) (rev : Bool)
+    (full : Core.NineCore.Actual.neighbors C D P=Finset.range 9) :
     Spokes (actualBook C D P hB m rev) := by
   classical
   intro i
-  let j := Relabel.rim m i
-  have hm : j.val∈NineCore.Actual.neighbors C D P := by rw [full]; exact Finset.mem_range.mpr j.isLt
+  let j := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.rim m i
+  have hm : j.val∈Core.NineCore.Actual.neighbors C D P := by rw [full]; exact Finset.mem_range.mpr j.isLt
   obtain ⟨v,hv,hj⟩ := Finset.mem_image.mp hm
   have vj : v=j := Fin.ext hj
   subst v
-  have adj : NineCore.Actual.graph C D P 9 (NineCore.shellVertex j) := (Finset.mem_filter.mp hv).2
-  change VoronoiAdjacent C.center (NineCore.Actual.label C D P 9)
-    (NineCore.Actual.label C D P (NineCore.shellVertex j)) at adj
-  rw [NineCore.Actual.label_shell] at adj
-  let a := PhysicalWord.order (Relabel.supports C D P hB m) (CanonicalWord.orientation m rev)
+  have adj : Core.NineCore.Actual.graph C D P 9 (Core.NineCore.shellVertex j) := (Finset.mem_filter.mp hv).2
+  change VoronoiAdjacent C.center (Core.NineCore.Actual.label C D P 9)
+    (Core.NineCore.Actual.label C D P (Core.NineCore.shellVertex j)) at adj
+  rw [Core.NineCore.Actual.label_shell] at adj
+  let a := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.order (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.supports C D P hB m) (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.CanonicalWord.orientation m rev)
   change VoronoiAdjacent C.center
-    (PhysicalWord.site C D P hB a (Relabel.siteIndex m (inner 9)))
-    (PhysicalWord.site C D P hB a (Relabel.siteIndex m (shell i)))
-  rw [Relabel.inner_index,PhysicalWord.site_inner,Relabel.shell_index,PhysicalWord.site_shell]
+    (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.site C D P hB a (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.siteIndex m (inner 9)))
+    (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.site C D P hB a (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.siteIndex m (shell i)))
+  rw [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.inner_index,DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.site_inner,DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.Relabel.shell_index,DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.site_shell]
   exact adj
 
-end DiskCovering.N25.B15.NineExterior.WheelFaces
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WheelFaces

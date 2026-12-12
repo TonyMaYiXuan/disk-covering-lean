@@ -9,8 +9,9 @@ public import DiskCovering.Exact.Interval.RationalTrigBounds
 The finite checker certifies only rational trigonometric enclosures;
 the passage from the endpoints to every real angle is proved below. -/
 
-namespace DiskCovering.RationalArcSupport
-open UnitDiskVoronoi
+namespace DiskCovering.Geometry.Circle.RationalArcSupport
+open DiskCovering.Geometry.Basic (dot)
+open DiskCovering.Geometry.UnitDiskVoronoi
 
 structure Certificate where
   midpoint : ℚ
@@ -22,9 +23,9 @@ structure Certificate where
 
 def check (c : Certificate) : Bool :=
   decide (0 ≤ c.halfwidth ∧ c.halfwidth ≤ 1/2 ∧ 0 ≤ c.error) &&
-  RationalTrig.checkCosTurn c.midpoint (c.normalX-c.error) (c.normalX+c.error) &&
-  RationalTrig.checkSinTurn c.midpoint (c.normalY-c.error) (c.normalY+c.error) &&
-  RationalTrig.checkCosTurn c.halfwidth (c.offset+2*c.error) 1
+  Exact.Interval.RationalTrig.checkCosTurn c.midpoint (c.normalX-c.error) (c.normalX+c.error) &&
+  Exact.Interval.RationalTrig.checkSinTurn c.midpoint (c.normalY-c.error) (c.normalY+c.error) &&
+  Exact.Interval.RationalTrig.checkCosTurn c.halfwidth (c.offset+2*c.error) 1
 
 noncomputable def normal (c : Certificate) : Point :=
   ((c.normalX : ℝ), (c.normalY : ℝ))
@@ -41,9 +42,9 @@ theorem sound (c : Certificate) (hc : check c = true) (theta : ℝ)
     norm_num at h ⊢
     exact h
   have hepsR : (0 : ℝ) ≤ c.error := by exact_mod_cast heps0
-  have hx := RationalTrig.cosTurnBounds_sound _ _ _ hcos
-  have hy := RationalTrig.sinTurnBounds_sound _ _ _ hsin
-  have hw := (RationalTrig.cosTurnBounds_sound _ _ _ hwidth).1
+  have hx := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos
+  have hy := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin
+  have hw := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hwidth).1
   push_cast at hx hy hw
   have hex : |Real.cos (2*Real.pi*(c.midpoint : ℝ)) - (c.normalX : ℝ)| ≤
       (c.error : ℝ) := (abs_le).2 ⟨by linarith [hx.1], by linarith [hx.2]⟩
@@ -79,4 +80,4 @@ theorem sound (c : Certificate) (hc : check c = true) (theta : ℝ)
     nlinarith
   linarith
 
-end DiskCovering.RationalArcSupport
+end DiskCovering.Geometry.Circle.RationalArcSupport

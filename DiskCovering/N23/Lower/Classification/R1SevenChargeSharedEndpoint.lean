@@ -16,9 +16,10 @@ This is a geometric and resource reduction, with all input data produced
 from the original parent below. It does not assert a numerical capacity
 price or exclude C7 by itself.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -46,8 +47,8 @@ theorem originalPortCharge_edge (hz : ShellNeighbors D S) (p : Port D S) :
   · rfl
 
 theorem originalPortCharge_arc (hz : ShellNeighbors D S) (p : Port D S) :
-    D.arc (chargeOwner D S hz (originalPortCharge D S p))=portArc D S hz p := by
-  change D.arc (D.supportOwner (chargeEdge D S hz (originalPortCharge D S p)))=_
+    (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (originalPortCharge D S p))=portArc D S hz p := by
+  change (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (chargeEdge D S hz (originalPortCharge D S p)))=_
   rw [originalPortCharge_edge]
   rfl
 
@@ -83,7 +84,7 @@ def nearMate : Charge D S:=originalPortCharge D S (mate D S (P.patch.val,P.first
 def farMate : Charge D S:=originalPortCharge D S (mate D S (P.patch.val,P.last))
 def remaining : Finset (Charge D S):=
   (((Finset.univ : Finset (Charge D S)).erase P.nearCharge).erase P.farCharge).erase P.nearMate
-def arc (_P : SevenChargeSharedEndpoint D S hz) (c : Charge D S) : ℝ:=D.arc (chargeOwner D S hz c)
+def arc (_P : SevenChargeSharedEndpoint D S hz) (c : Charge D S) : ℝ:=(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)
 def nearArc : ℝ:=P.arc P.nearCharge
 def farArc : ℝ:=P.arc P.farCharge
 def mateArc : ℝ:=P.arc P.farMate
@@ -118,7 +119,7 @@ theorem farMate_mem_remaining : P.farMate∈P.remaining :=
   (P.mem_remaining _).mpr ⟨P.farMate_ne_nearMate,P.farMate_ne_far,P.farMate_ne_near⟩
 
 theorem nearMate_arc : P.arc P.nearMate=P.nearArc :=
-  (congrArg (fun o => D.arc o) P.repeated).symm
+  (congrArg (fun o => (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o) P.repeated).symm
 
 theorem paired_far : pairedArc D S hz (P.patch.val,P.last)=max P.farArc P.mateArc := by
   unfold pairedArc
@@ -241,12 +242,12 @@ theorem exact_signed_demand :
 short patch has already been split with its true signed orientation.
 -/
 theorem capacity_demand :
-    1≤Geometry.RimPatchTurnGeometry.capacity P.nearArc (max P.farArc P.mateArc)+
+    1≤DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity P.nearArc (max P.farArc P.mateArc)+
       ∑ c∈P.remaining,pricedEnvelope .E U 0 (P.arc c) := by
   have hp:=patch_mate_rim_turn_bound D S hz P.patch P.first P.last P.ports_ne
   rw [←originalPortCharge_edge D S hz,←originalPortCharge_arc D S hz,P.paired_far] at hp
   change edgeTurn D S P.patch.val+rimTurn D (chargeEdge D S hz P.nearMate)≤
-    Geometry.RimPatchTurnGeometry.capacity (P.arc P.nearMate) (max P.farArc P.mateArc) at hp
+    DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (P.arc P.nearMate) (max P.farArc P.mateArc) at hp
   rw [P.nearMate_arc] at hp
   have he:=Finset.sum_le_sum (s:=P.remaining)
     (fun c _=>rimTurn_le_normal_envelope D S (chargeEdge D S hz c))
@@ -309,4 +310,4 @@ theorem r1_seven_charge_shared_endpoint_exists
   exact ⟨⟨L,hL,hshort,j,k,hjk,hrepeat⟩⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

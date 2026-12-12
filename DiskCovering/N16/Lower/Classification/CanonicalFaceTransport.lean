@@ -9,11 +9,13 @@ public import DiskCovering.N16.Lower.Classification.BoundaryEdgeReindex
 /-! Connect the canonical face rows of the anchor-aligned sites to actual
 Euler and boundary incidence of the original Voronoi model. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -117,7 +119,7 @@ theorem CyclicBoundaryOwnerWalk.canonical_other_edge_zero_or_two
     · have hpositive : 0 < (voronoiPairFaces centers (e a) (e b)).card := Nat.pos_of_ne_zero hzero
       obtain ⟨s, hs⟩ := Finset.card_pos.mp hpositive
       have hs' : s ∈ voronoiFaces centers ∧ e a ∈ s ∧ e b ∈ s := by
-        simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hs
+        simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hs
       let f : VoronoiFace centers := ⟨s, hs'.1⟩
       have hcommon : ∃ p, VoronoiCell centers (e a) p ∧ VoronoiCell centers (e b) p :=
         ⟨f.witness, f.witness_mem hnoThree (e a) hs'.2.1,
@@ -137,4 +139,4 @@ theorem CyclicBoundaryOwnerWalk.canonical_other_edge_zero_or_two
     simp [edgeCount]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -13,7 +13,8 @@ ordinary unit circle.  Compact images of closed frontier pieces transport
 the closed-cover definition of connectedness; no inverse map is assumed.
 -/
 
-namespace DiskCovering.ConvexFrontierConnected
+namespace DiskCovering.Geometry.CentralPatch.ConvexFrontierConnected
+open DiskCovering.Geometry.Basic (blend length length_nonneg length_sq sqDist_pos sqNorm vadd vsmul vsub)
 noncomputable section
 
 def direction (u x : Point) : Point :=
@@ -86,7 +87,7 @@ theorem frontier_direction_surjective {K : Set Point} (hK : IsCompact K)
   have hT : IsOpen T := isOpen_interior.preimage hcont
   have h0 : (0 : ℝ) ∈ T := by simpa [T, ray, vadd, vsmul] using hu
   obtain ⟨delta, hd0, _, hdelta⟩ :=
-    CircleArcConvexity.exists_right_mem_open hT h0 (by norm_num : (0 : ℝ) < 1)
+    Circle.CircleArcConvexity.exists_right_mem_open hT h0 (by norm_num : (0 : ℝ) < 1)
   let z : Point := ray delta
   have hzK : z ∈ K := interior_subset hdelta
   have hzsq : sqDist z u = delta^2 := by
@@ -98,11 +99,11 @@ theorem frontier_direction_surjective {K : Set Point} (hK : IsCompact K)
     rw [he] at hzsq
     simp only [sqDist, sub_self] at hzsq
     nlinarith only [hzsq, sq_pos_of_pos hd0]
-  obtain ⟨t, ht, hfront⟩ := StarBoundaryCover.ray_frontier hK u z hzK hzu
+  obtain ⟨t, ht, hfront⟩ := DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray_frontier hK u z hzK hzu
   have ht0 : 0 < t := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) ht
-  have he : StarBoundaryCover.ray u z t = vadd u (vsmul (t*delta) d) := by
-    apply Prod.ext <;> dsimp [StarBoundaryCover.ray, z, ray, vadd, vsmul, vsub] <;> ring
-  refine ⟨StarBoundaryCover.ray u z t, hfront, ?_⟩
+  have he : DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray u z t = vadd u (vsmul (t*delta) d) := by
+    apply Prod.ext <;> dsimp [DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray, z, ray, vadd, vsmul, vsub] <;> ring
+  refine ⟨DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray u z t, hfront, ?_⟩
   rw [he]
   exact direction_on_ray hd (mul_pos ht0 hd0)
 
@@ -154,16 +155,16 @@ theorem frontier_direction_injective {K : Set Point} (hK : IsCompact K)
   · exact (hsmaller hy hx hdir.symm hgt).elim
 
 theorem unit_circle_isConnected : IsConnected {d : Point | sqNorm d = 1} := by
-  have he : Set.range UnitDiskVoronoi.boundaryPoint = {d : Point | sqNorm d = 1} := by
+  have he : Set.range DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint = {d : Point | sqNorm d = 1} := by
     ext d
     constructor
     · rintro ⟨t, rfl⟩
-      exact UnitDiskVoronoi.boundaryPoint_sqNorm t
+      exact DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm t
     · intro hd
-      obtain ⟨t, _, ht⟩ := UnitDiskVoronoi.exists_boundary_turn_param hd
+      obtain ⟨t, _, ht⟩ := DiskCovering.Geometry.UnitDiskVoronoi.exists_boundary_turn_param hd
       exact ⟨t, ht⟩
   rw [← he]
-  exact isConnected_range (by fun_prop [UnitDiskVoronoi.boundaryPoint])
+  exact isConnected_range (by fun_prop [DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint])
 
 /-- A complete planar convex-frontier connectedness theorem, with the
 interior point used only to construct the radial correspondence. -/
@@ -178,7 +179,7 @@ theorem frontier_isConnected {K : Set Point} (hK : IsCompact K)
   have huF : u ∉ frontier K := fun h => h.2 hu
   have hdir := direction_continuousOn u (frontier K) huF
   have hinj := frontier_direction_injective hK hconv hu
-  refine ⟨StarBoundaryCover.frontier_nonempty hK ⟨u, interior_subset hu⟩, ?_⟩
+  refine ⟨DiskCovering.Geometry.CentralPatch.StarBoundaryCover.frontier_nonempty hK ⟨u, interior_subset hu⟩, ?_⟩
   rw [isPreconnected_closed_iff]
   intro A B hA hB hcover hAnonempty hBnonempty
   let DA : Set Point := direction u '' (frontier K ∩ A)
@@ -211,4 +212,4 @@ theorem frontier_isConnected {K : Set Point} (hK : IsCompact K)
   exact ⟨x, hx.1, hx.2, hxy.symm ▸ hy.2⟩
 
 end
-end DiskCovering.ConvexFrontierConnected
+end DiskCovering.Geometry.CentralPatch.ConvexFrontierConnected

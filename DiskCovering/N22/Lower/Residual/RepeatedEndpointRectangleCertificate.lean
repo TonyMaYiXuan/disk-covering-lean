@@ -10,13 +10,14 @@ paired footprint and one half of the same middle footprint.  Closed
 rectangles cover the whole arc domain and an explicit infinite radial
 tail.  No concavity or external numerical verification is a premise. -/
 
-namespace DiskCovering.N22.Residual.RepeatedEndpointRectangleCertificate
+namespace DiskCovering.N22.Lower.Residual.RepeatedEndpointRectangleCertificate
+open DiskCovering.Geometry.Basic (length)
 
-open RectanglePrimitives RectangleGate MarkedCalculus RadialFootprint
+open Compact.RectanglePrimitives Compact.RectangleGate DiskCovering.N22.Lower.Residual.MarkedCalculus DiskCovering.N22.Lower.Residual.RadialFootprint
 noncomputable section
 
-abbrev Parameters := EndpointRectangleCertificate.Parameters
-abbrev parametersCheck := EndpointRectangleCertificate.parametersCheck
+abbrev Parameters := DiskCovering.N22.Lower.Residual.EndpointRectangleCertificate.Parameters
+abbrev parametersCheck := DiskCovering.N22.Lower.Residual.EndpointRectangleCertificate.parametersCheck
 
 structure Geometry (a d m : ℝ) where
   first : Point
@@ -29,7 +30,7 @@ structure Geometry (a d m : ℝ) where
   middle_lower : ownerDistance a-2≤m
 
 def Geometry.angle {a d m : ℝ} (g : Geometry a d m) : ℝ :=
-  VectorAngle.angle g.first g.second/Real.pi
+  DiskCovering.Geometry.Basic.VectorAngle.angle g.first g.second/Real.pi
 
 structure Leaf where
   radial : RadialLower
@@ -42,7 +43,7 @@ def middleFloor (c : Leaf) : ℚ := max 1 (c.radial.lower-2)
 
 def leafCheck (p : Parameters) (tail : Bool) (aLo aHi dLo dHi : ℚ) (c : Leaf) : Bool :=
   radialCheck aLo c.radial && decide
-    (0≤aLo ∧ aLo≤aHi ∧ aHi≤ScalarPointCertificate.rationalCap ∧
+    (0≤aLo ∧ aLo≤aHi ∧ aHi≤DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap ∧
       p.minimum≤dLo ∧ dLo≤dHi ∧ dHi≤21/10 ∧ 11/4≤c.radial.lower) &&
     if c.empty then decide (tail=false ∧ dHi<c.radial.lower-2)
     else ballCheck c.radial.lower 2 dHi c.angle &&
@@ -67,8 +68,8 @@ def checkTree (p : Parameters) (tail : Bool) (aLo aHi dLo dHi : ℚ) : Tree → 
       checkTree p tail aLo aHi dLo m l && checkTree p tail aLo aHi m dHi r
 
 def check (p : Parameters) (main tail : Tree) : Bool := parametersCheck p &&
-  checkTree p false 0 ScalarPointCertificate.rationalCap p.minimum (21/10) main &&
-  checkTree p true 0 ScalarPointCertificate.rationalCap (21/10) (21/10) tail
+  checkTree p false 0 DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap p.minimum (21/10) main &&
+  checkTree p true 0 DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap (21/10) (21/10) tail
 
 theorem leaf_sound (p : Parameters) (hp : parametersCheck p=true)
     (tail : Bool) (aLo aHi dLo dHi : ℚ) (c : Leaf)
@@ -129,7 +130,7 @@ theorem leaf_sound (p : Parameters) (hp : parametersCheck p=true)
       linarith
   · simp only [he,ite_true,decide_eq_true_eq] at hdata
     have hdh' := hdh hdata.1
-    have hlow := BallEndpoint.endpoint_radius_lower (by norm_num : (0:ℝ)≤2)
+    have hlow := DiskCovering.N22.Lower.Residual.BallEndpoint.endpoint_radius_lower (by norm_num : (0:ℝ)≤2)
       hfirst (by norm_num at ⊢; exact g.contact)
     rw [g.second_radius] at hlow
     have hempty : (dHi:ℝ)<(c.radial.lower:ℝ)-2 := by exact_mod_cast hdata.2
@@ -170,16 +171,16 @@ theorem check_sound (p : Parameters) (main tail : Tree) (hc : check p main tail=
   have hh := hc
   simp only [check,Bool.and_eq_true,and_assoc] at hh
   rcases hh with ⟨hp,hmain,htail⟩
-  have hah : a≤(ScalarPointCertificate.rationalCap:ℝ) := ha.2.trans
-    (by simpa [ScalarPointCertificate.rationalCap,arcCap] using ScalarPointCertificate.cap_bound)
+  have hah : a≤(DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap:ℝ) := ha.2.trans
+    (by simpa [DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap,arcCap] using DiskCovering.N22.Lower.Residual.ScalarPointCertificate.cap_bound)
   by_cases hdtail : (21/10:ℝ)≤d
-  · exact tree_sound p hp tail true 0 ScalarPointCertificate.rationalCap (21/10) (21/10)
+  · exact tree_sound p hp tail true 0 DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap (21/10) (21/10)
       htail a d m ha (by simpa using ha.1) hah (by simpa using hdtail)
       (by simp) (fun _ => hdtail) g
-  · exact tree_sound p hp main false 0 ScalarPointCertificate.rationalCap p.minimum (21/10)
+  · exact tree_sound p hp main false 0 DiskCovering.N22.Lower.Residual.ScalarPointCertificate.rationalCap p.minimum (21/10)
       hmain a d m ha (by simpa using ha.1) hah hd (fun _ => by norm_num at ⊢; exact (lt_of_not_ge hdtail).le)
       (by simp) g
 
 
 end
-end DiskCovering.N22.Residual.RepeatedEndpointRectangleCertificate
+end DiskCovering.N22.Lower.Residual.RepeatedEndpointRectangleCertificate

@@ -7,15 +7,16 @@ public import DiskCovering.N25.Lower.B15.PhaseArea.Model
 /-! Every cyclic interval bound below comes from the fifteen original
 nonnegative responsibility gaps, their cap and their sum. -/
 
-namespace DiskCovering.N25.B15.PhaseArea
+namespace DiskCovering.N25.Lower.B15.PhaseArea
+open DiskCovering.Geometry.Basic (cross dot sqNorm)
 
-open UnitDiskVoronoi Classification
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N25.Lower.Classification
 open scoped BigOperators
 
 abbrev A : ℚ := 768676/10^7
 
-def ArcValid (k : Fin 7) (a : RationalArcSupport.Certificate) : Bool :=
-  RationalArcSupport.check a && decide (
+def ArcValid (k : Fin 7) (a : DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) : Bool :=
+  DiskCovering.Geometry.Circle.RationalArcSupport.check a && decide (
     a.midpoint-a.halfwidth≤max 0 (1-(14-(k.val:ℚ))*A) ∧
     min 1 (((k.val:ℚ)+1)*A)≤a.midpoint+a.halfwidth)
 
@@ -67,7 +68,7 @@ theorem moved {z : I→Point} {g : I→ℝ} (hm : ∀ i,z (i+1)=rotatePoint (g i
 theorem arc_support {z : I→Point} {g : I→ℝ} (unit : ∀i,sqNorm (z i)=1)
     (move : ∀i,z (i+1)=rotatePoint (g i) (z i))
     (gap : ∀i,0≤g i ∧ g i≤(A:ℝ)) (total : ∑ i,g i=1)
-    (k : Fin 7) (a : RationalArcSupport.Certificate) (check : ArcValid k a=true) (i : I) :
+    (k : Fin 7) (a : DiskCovering.Geometry.Circle.RationalArcSupport.Certificate) (check : ArcValid k a=true) (i : I) :
     (a.offset:ℝ)≤(a.normalX:ℝ)*dot (z i) (z (i+step k))+(a.normalY:ℝ)*cross (z i) (z (i+step k)) := by
   have ck := Bool.and_eq_true_iff.mp check
   have sides := of_decide_eq_true ck.2
@@ -129,7 +130,7 @@ theorem arc_support {z : I→Point} {g : I→ℝ} (unit : ∀i,sqNorm (z i)=1)
       _=Real.sin (2*Real.pi*d)*sqNorm (z i) := by dsimp [cross,rotatePoint,sqNorm]; ring
       _=_ := by rw [unit,mul_one]
   rw [dx,dy]
-  exact RationalArcSupport.sound a ck.1 d spectrum
+  exact DiskCovering.Geometry.Circle.RationalArcSupport.sound a ck.1 d spectrum
 
 theorem floor_true {z : I→Point} {g : I→ℝ} (unit : ∀i,sqNorm (z i)=1)
     (move : ∀i,z (i+1)=rotatePoint (g i) (z i))
@@ -145,9 +146,9 @@ theorem floor_true {z : I→Point} {g : I→ℝ} (unit : ∀i,sqNorm (z i)=1)
     · norm_num [A] at cap
       linarith [Real.pi_lt_d20]
   have each (i : I) : cross (z i) (z (i+1))/2+sqDist (z i) (z (i+1))/5=
-    Real.sin (a i)/2+4/5*(Real.sin ((a i)/2))^2 := by rw [move]; exact OwnerChord.step_energy _ (unit i) _
+    Real.sin (a i)/2+4/5*(Real.sin ((a i)/2))^2 := by rw [move]; exact DiskCovering.N25.Lower.B15.OwnerChord.step_energy _ (unit i) _
   simp_rw [each]
-  exact B14Budget.ring_energy_lower_fifteen rfl a b ht
+  exact Classification.B14Budget.ring_energy_lower_fifteen rfl a b ht
 
 end
-end DiskCovering.N25.B15.PhaseArea
+end DiskCovering.N25.Lower.B15.PhaseArea

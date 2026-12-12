@@ -5,9 +5,12 @@ meta import DiskCovering.N24.Lower.B15.Radial.SevenPhysical
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial
-open CentralBarrier CentralRootBlock CentralPatchBoundary UnitDiskVoronoi SignedAngle
-open SupportCapacityGeometry AngularWitness VectorAngle
+namespace DiskCovering.N24.Lower.B15.Radial
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
+open DiskCovering.Geometry.Basic (dot_self length length_sq)
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.SignedAngle
+open Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Rod.AngularWitness DiskCovering.Geometry.Basic.VectorAngle
 open scoped BigOperators Classical
 noncomputable section
 
@@ -22,9 +25,9 @@ private theorem incident_aperture {x w : Point} (hd : sqDist x w≤comparisonRad
     a0 (Real.arcsin_le_pi_div_two _) (show (0:ℝ)≤0 by rfl) (by linarith [Real.pi_pos] : 0≤Real.pi/2)
     (rod_projection u.le hsep hd) (by rw [Real.cos_zero,mul_one,←sq,dot_self,length_sq])
   have rat : comparisonRadius/length w≤tau := div_le_div_of_nonneg_left u.le wall_pos hwall
-  have t : RationalTrig.checkSinRadian (201/400) (245301651/509396698) 1=true := by native_decide
+  have t : Exact.Interval.RationalTrig.checkSinRadian (201/400) (245301651/509396698) 1=true := by native_decide
   have sc : tau≤Real.sin (201/400) := by
-    convert (RationalTrig.sinRadianBounds_sound _ _ _ t).1 using 1 <;>
+    convert (Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ t).1 using 1 <;>
       norm_num [tau,wall,comparisonRadius,comparisonQ]
   have h := Real.arcsin_le_arcsin (rat.trans sc)
   rw [Real.arcsin_sin (by linarith [Real.pi_pos]) (by linarith [Real.pi_gt_three])] at h
@@ -94,4 +97,4 @@ theorem seven_angular_domain (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb
     simpa using ht
 
 end
-end DiskCovering.N24.B15.Radial
+end DiskCovering.N24.Lower.B15.Radial

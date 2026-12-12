@@ -5,8 +5,8 @@ meta import DiskCovering.N27.Lower.Classification.OneDeepFamily
 
 @[expose] public section
 
-namespace DiskCovering.N27.Classification.OneDeepFamilyData.Neighbor
-open OneDeepFamily
+namespace DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Neighbor
+open DiskCovering.N27.Lower.Classification.OneDeepFamily
 
 def families : Fin 2 → Family := ![
   { base := {
@@ -51,4 +51,4 @@ def families : Fin 2 → Family := ![
 theorem analytic_check : ∀ i : Fin 2, (families i).base.analyticCheck = true := by
   native_decide
 
-end DiskCovering.N27.Classification.OneDeepFamilyData.Neighbor
+end DiskCovering.N27.Lower.Classification.OneDeepFamilyData.Neighbor

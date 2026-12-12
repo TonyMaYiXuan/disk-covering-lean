@@ -16,7 +16,7 @@ box bounds as explicit rows.  This keeps every chronological scalar fact
 on the same original vector and prevents a leaf from changing a previously
 proved fact or silently tightening a continuous coordinate.
 -/
-namespace DiskCovering.LinearCertificate.IntegerPartition
+namespace DiskCovering.N25.Lower.Exact.LinearCertificate.IntegerPartition
 
 open scoped BigOperators
 
@@ -208,4 +208,4 @@ theorem excludes {p : Program} {firstUse slots : Array Nat} {total : Nat}
   linarith
 
 end
-end DiskCovering.LinearCertificate.IntegerPartition
+end DiskCovering.N25.Lower.Exact.LinearCertificate.IntegerPartition

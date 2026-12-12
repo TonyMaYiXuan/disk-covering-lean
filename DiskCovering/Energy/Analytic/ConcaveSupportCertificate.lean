@@ -15,7 +15,7 @@ corners of the slope-error rectangle.  It then proves the affine bound on
 the complete real interval, including both endpoints.
 -/
 
-namespace DiskCovering.ConcaveSupportCertificate
+namespace DiskCovering.Energy.Analytic.ConcaveSupportCertificate
 
 structure Certificate where
   anchor : ℚ
@@ -77,7 +77,7 @@ theorem sound {lower upper : ℚ} {c : Certificate}
   obtain ⟨_, _, _, hll, hlu, hul, huu, hcst⟩ := check_sound hc
   have hrect : (d + (c.price : ℝ)) * (x - (c.anchor : ℝ)) ≤
       (c.errorUpper : ℝ) := by
-    apply IntervalHorner.rectangle_upper
+    apply Exact.Interval.IntervalHorner.rectangle_upper
       (show (c.derivativeLower : ℝ) + c.price ≤ d + c.price ∧
         d + c.price ≤ (c.derivativeUpper : ℝ) + c.price from
         ⟨by linarith [hd.1], by linarith [hd.2]⟩)
@@ -93,4 +93,4 @@ theorem sound {lower upper : ℚ} {c : Certificate}
 
 
 end
-end DiskCovering.ConcaveSupportCertificate
+end DiskCovering.Energy.Analytic.ConcaveSupportCertificate

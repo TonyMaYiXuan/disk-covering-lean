@@ -10,8 +10,8 @@ that combined theorem does not apply to the repeated-normal parameter
 T/2+1.  This module proves the E branch directly, with its actual weaker
 domain, and then substitutes R=T/2 and the phase price 2η. -/
 
-namespace DiskCovering.N23.Geometry.NNEnvelope
-open SupportCapacity
+namespace DiskCovering.N23.Lower.Geometry.NNEnvelope
+open Energy.SupportCapacity
 noncomputable section
 
 def angular (R u : ℝ) : ℝ := Ecore R (Real.pi*u)
@@ -387,4 +387,4 @@ theorem HFirst_eq_G {η T : ℝ} (hT : 2<T) :
   field_simp [hT0.ne',hp.ne',Real.pi_ne_zero]
 
 end
-end DiskCovering.N23.Geometry.NNEnvelope
+end DiskCovering.N23.Lower.Geometry.NNEnvelope

@@ -16,7 +16,7 @@ concavity proof.  The certificate is purely rational; `affineCheck_sound`
 is the continuous soundness theorem.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 open scoped BigOperators
 
@@ -125,4 +125,4 @@ theorem sum_singleCapacity_lt (c : AffineCapacityCertificate)
   rw [he] at hsum
   linarith
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

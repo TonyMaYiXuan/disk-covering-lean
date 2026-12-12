@@ -4,15 +4,19 @@ public import DiskCovering.N24.Lower.B14.FanFaces
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.NoAttachment
-open UnitDiskVoronoi RadialNormalization OwnerFan Footprint VoronoiFaceOrientation BoundaryFaceOrientation
+namespace DiskCovering.N24.Lower.B14.NoAttachment
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.N24.Lower.B14.Footprint DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Radial.BoundaryFaceOrientation
 open scoped Classical
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D)
 
 theorem vertex_next (s : Fin C.rim.size) (a : ℕ) : vertex D C s (a+1)=D.boundary.next (vertex D C s a) := by
-  rw [D.boundary.next_eq_finRotate]
+  rw [(DiskCovering.N24.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)]
   exact Function.iterate_succ_apply' _ _ _
 
 theorem forbidden (_hb : D.B=14) (v : Fin D.m) (vo : v∉unitBoundaryCells D.center)
@@ -40,8 +44,8 @@ back triangle. All other owner steps retain their original SOO face. -/
 theorem exact_faces_of_ordered (hR : R≤comparisonRadius) (hb : D.B=14) (s : Fin C.rim.size)
     (o : Fin ((star D C s).length-2) → Fin D.B)
     (labels : ∀ j,D.boundary.owner (o j)=(star D C s).vertex (midIndex D C s j))
-    (ord : OrderedFan D C s o) {v : ℕ} (hv : v<OwnerFan.span D C s) :
-    (Ear D (vertex D C s v) → v+2≤OwnerFan.span D C s ∧ ActualStep D C s v (v+2)) ∧
+    (ord : OrderedFan D C s o) {v : ℕ} (hv : v<DiskCovering.N24.Lower.B14.OwnerFan.span D C s) :
+    (Ear D (vertex D C s v) → v+2≤DiskCovering.N24.Lower.B14.OwnerFan.span D C s ∧ ActualStep D C s v (v+2)) ∧
     ((¬Ear D (vertex D C s v)) →
       (∀ p : Fin D.B,D.boundary.next p=vertex D C s v → ¬Ear D p) → ActualStep D C s v (v+1)) := by
   have cases := all_edges_of_ordered D C hb s o labels ord hv
@@ -49,7 +53,7 @@ theorem exact_faces_of_ordered (hR : R≤comparisonRadius) (hb : D.B=14) (s : Fi
   · intro ear
     rcases cases with single|skip|back
     · obtain ⟨f,F⟩ := single
-      have trivial := forbidden D hb (C.rim.vertex s) (VoronoiAnnulusLink.vertex_internal C.root C.rim s)
+      have trivial := forbidden D hb (C.rim.vertex s) (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim s)
         _ ear f (by rw [F]; simp)
       apply False.elim
       apply trivial (Or.inl ?_)
@@ -67,11 +71,11 @@ theorem exact_faces_of_ordered (hR : R≤comparisonRadius) (hb : D.B=14) (s : Fi
     · exact False.elim ((pred (vertex D C s (v-1)) (by rw [←vertex_next,show v-1+1=v by omega])) back.2.2)
 
 theorem exact_faces (hR : R≤comparisonRadius) (hb : D.B=14) (ha : (outerNonowners C).card=0)
-    (s : Fin C.rim.size) {v : ℕ} (hv : v<OwnerFan.span D C s) :
-    (Ear D (vertex D C s v) → v+2≤OwnerFan.span D C s ∧ ActualStep D C s v (v+2)) ∧
+    (s : Fin C.rim.size) {v : ℕ} (hv : v<DiskCovering.N24.Lower.B14.OwnerFan.span D C s) :
+    (Ear D (vertex D C s v) → v+2≤DiskCovering.N24.Lower.B14.OwnerFan.span D C s ∧ ActualStep D C s v (v+2)) ∧
     ((¬Ear D (vertex D C s v)) →
       (∀ p : Fin D.B,D.boundary.next p=vertex D C s v → ¬Ear D p) → ActualStep D C s v (v+1)) :=
   exact_faces_of_ordered D C hR hb s _ (ownerAt_label D C s ha) (increasing_fan D hR hb C s ha) hv
 
 end
-end DiskCovering.N24.B14.NoAttachment
+end DiskCovering.N24.Lower.B14.NoAttachment

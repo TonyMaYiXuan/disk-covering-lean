@@ -10,11 +10,13 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 /-! The actual inner-face chain carries one nonzero turn.  Its value is
 derived from the owner cycle, not supplied as a geometric premise. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -41,9 +43,9 @@ theorem CyclicBoundaryOwnerWalk.actual_boundary_angle_sum
   have hb : Function.Injective b := model.boundaryCycleSiteIndex_injective
   have hnext (i : Fin B) : finRotate B i = next i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     rfl
-  have hbal : FiniteDirectedCycles.Balanced E := by
+  have hbal : Geometry.FiniteComplex.FiniteDirectedCycles.Balanced E := by
     intro v
     exact actualDirectedBoundary_balanced model.centers_injective hnoThree hnoFour
       hnoBoundary Finset.univ v
@@ -126,7 +128,7 @@ theorem CyclicBoundaryOwnerWalk.actual_boundary_angle_sum
         intro i _
         exact boundaryAngleWeight_swap centers (b i,b (next i))
       _ = -(2*Real.pi) := by rw [Finset.sum_neg_distrib, hforward_sum]
-  have horient := FiniteDirectedCycles.coherent_cycle_orientation hB b hb E hbal hrev hsupport hcover
+  have horient := Geometry.FiniteComplex.FiniteDirectedCycles.coherent_cycle_orientation hB b hb E hbal hrev hsupport hcover
   rcases horient with hf | hr
   · left
     have hE : E = Finset.univ.image (fun i : Fin B => (b i,b (next i))) := by
@@ -201,4 +203,4 @@ theorem CyclicBoundaryOwnerWalk.inner_boundary_angle_nonzero
   rcases hw with h | h <;> rw [heq] at h <;> rw [h] <;> nlinarith [Real.pi_pos]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

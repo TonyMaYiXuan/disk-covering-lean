@@ -12,7 +12,7 @@ original twelve anchors and seventeen centers, followed by the origin. -/
 
 namespace DiskCovering.N17.Upper.Input
 
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 def initial : List Face := [⟨0, 1, 29⟩, ⟨0, 29, 11⟩, ⟨1, 2, 29⟩, ⟨2, 3, 29⟩, ⟨3, 4, 29⟩, ⟨4, 5, 29⟩, ⟨5, 6, 29⟩, ⟨6, 7, 29⟩, ⟨7, 8, 29⟩, ⟨8, 9, 29⟩, ⟨9, 10, 29⟩, ⟨10, 11, 29⟩]
 
@@ -314,20 +314,20 @@ theorem prev_next (i : Fin 12) : prev (next i) = i := by
   fin_cases i <;> decide
 
 theorem trace_endpoint :
-    MeshCertificate.run steps initial = List.ofFn finalFace := by native_decide
+    Geometry.Rod.MeshCertificate.run steps initial = List.ofFn finalFace := by native_decide
 
 theorem fan_initial (i : Fin 12) :
-    (Face.mk 29 i.val (next i).val).normalize ∈ initial := by
+    (Geometry.Rod.MeshCertificate.Face.mk 29 i.val (next i).val).normalize ∈ initial := by
   fin_cases i <;> decide
 
 theorem single_face (i : Fin 12) :
     sourceFace ⟨2*i.val, by omega⟩ =
-      (Face.mk (prev i).val i.val (12+i.val)).normalize := by
+      (Geometry.Rod.MeshCertificate.Face.mk (prev i).val i.val (12+i.val)).normalize := by
   fin_cases i <;> decide
 
 theorem switching_face (i : Fin 12) :
     sourceFace ⟨2*i.val+1, by omega⟩ =
-      (Face.mk i.val (12+(next i).val) (12+i.val)).normalize := by
+      (Geometry.Rod.MeshCertificate.Face.mk i.val (12+(next i).val) (12+i.val)).normalize := by
   fin_cases i <;> decide
 
 theorem center_face_binding : ∀ (i : Fin 20) (j : Fin 3),
@@ -340,7 +340,7 @@ def activeEdgesCheck : Bool :=
       match witnessNode i with
       | none => true
       | some w => decide (∃ e : Fin 63,
-          OriginalData.edges e = (w, centerNode (centerFace i j)))
+          Root.OriginalData.edges e = (w, centerNode (centerFace i j)))
 
 theorem activeEdges_checked : activeEdgesCheck = true := by native_decide
 
@@ -348,7 +348,7 @@ theorem active_edges (i : Fin 20) (j : Fin 3) :
     match witnessNode i with
     | none => True
     | some w => ∃ e : Fin 63,
-        OriginalData.edges e = (w, centerNode (centerFace i j)) := by
+        Root.OriginalData.edges e = (w, centerNode (centerFace i j)) := by
   have h := List.all_eq_true.mp
     (List.all_eq_true.mp activeEdges_checked i (List.mem_finRange i)) j
       (List.mem_finRange j)
@@ -357,9 +357,9 @@ theorem active_edges (i : Fin 20) (j : Fin 3) :
   | some w => simpa [activeEdgesCheck, hw] using h
 
 theorem outer_contacts : ∀ i : Fin 12,
-    (∃ e : Fin 63, OriginalData.edges e =
+    (∃ e : Fin 63, Root.OriginalData.edges e =
       (⟨(prev i).val, by omega⟩, centerNode (outerCenter i))) ∧
-    (∃ e : Fin 63, OriginalData.edges e =
+    (∃ e : Fin 63, Root.OriginalData.edges e =
       (⟨i.val, by omega⟩, centerNode (outerCenter i))) := by native_decide
 
 end DiskCovering.N17.Upper.Input

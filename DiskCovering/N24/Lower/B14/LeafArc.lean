@@ -4,8 +4,11 @@ public import DiskCovering.N24.Lower.B14.LeafChart
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafArc
-open UnitDiskVoronoi OwnerFan VoronoiFaceOrientation TwoLayerBoundaryCount
+namespace DiskCovering.N24.Lower.B14.LeafArc
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
@@ -16,11 +19,11 @@ theorem middle_face (hb : D.B=14) {e : Fin D.B} (ear : Ear D e) :
       ∀ g : D.Face,D.boundary.owner (D.boundary.next e)∈g.val → g=f := by
   obtain ⟨f,shape⟩ := ear
   let m := D.boundary.next e
-  let P := VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half m
+  let P := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half m
   let z : Fin P.length := ⟨0,by have:=P.length_ge_two;omega⟩
   let l : Fin P.length := ⟨P.length-1,by have:=P.length_ge_two;omega⟩
-  have prev : VoronoiBoundaryLink.prev D.boundary m=e := by
-    apply D.boundary.next_injective;exact VoronoiBoundaryLink.next_prev _ _
+  have prev : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary m=e := by
+    apply D.boundary.next_injective;exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.next_prev _ _
   have pz : P.vertex z=D.boundary.owner (D.boundary.next m) := P.first_eq
   have pl : P.vertex l=D.boundary.owner e := P.last_eq.trans (congrArg D.boundary.owner prev)
   have ownZ : P.vertex z≠D.boundary.owner m := by
@@ -92,7 +95,7 @@ theorem ordinary_path (C : CentralGeometry D) (s : Fin C.rim.size)
     (o : Fin ((star D C s).length-2)→Fin D.B)
     (labels : ∀ j,D.boundary.owner (o j)=(star D C s).vertex (midIndex D C s j))
     (ord : OrderedFan D C s o) : Nonempty (Path D (C.rim.vertex s)
-      (guard D C (VoronoiAnnulusLink.previous C.rim s)) (guard D C s) ((star D C s).length-3)) := by
+      (guard D C (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim s)) (guard D C s) ((star D C s).length-3)) := by
   let P := star D C s
   let n := P.length-3
   have low := (end_supports D C s).1
@@ -136,4 +139,4 @@ theorem path_step (hR : R≤comparisonRadius) (hb : D.B=14) {e : Fin D.B} (ear :
     exact cut.1
 
 end
-end DiskCovering.N24.B14.LeafArc
+end DiskCovering.N24.Lower.B14.LeafArc

@@ -16,9 +16,11 @@ then covering the unit circumference implies coverage of the entire annulus
 r <= |p| <= 1. The central radius-r disk covers the remaining points.
 -/
 
-namespace DiskCovering.RegularWheel
+namespace DiskCovering.Geometry.Wheel.RegularWheel
+open DiskCovering.Geometry.Basic (dot dot_scale_right length length_nonneg length_sq sqDist_eq sqNorm sqNorm_scale unitDisk_iff vsmul)
+open DiskCovering.Geometry.Circle (CircularCap)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 /-- The elementary radial identity removes all interior-point checking. -/
@@ -199,7 +201,7 @@ theorem regularWheel_covers {k : ℕ} {r : ℝ}
     have hb := boundaryPoint_sqNorm (((i.val : ℝ) + 1) / k)
     have hleft := (outerCenters_left_endpoint hroot i).le
     have hright := (outerCenters_right_endpoint hroot i).le
-    have hd := CircularCap.distance_le ha hb hsmall hleft hright hcap
+    have hd := Circle.CircularCap.distance_le ha hb hsmall hleft hright hcap
     exact ⟨i, by simpa only [hup] using hd⟩
 
 theorem regularWheel_feasible {k : ℕ} {r : ℝ}
@@ -218,4 +220,4 @@ theorem optimalRadius_le_regularWheel {k : ℕ} {r : ℝ}
     (regularWheel_feasible hk hr hr1 hroot)
 
 end
-end DiskCovering.RegularWheel
+end DiskCovering.Geometry.Wheel.RegularWheel

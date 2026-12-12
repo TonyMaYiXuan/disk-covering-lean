@@ -11,15 +11,16 @@ meta import DiskCovering.Exact.Certificate.FiniteTable
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Shadows
+namespace DiskCovering.N24.Lower.B15.Rings.Shadows
+open DiskCovering.Geometry.Basic (length)
 
-def blocks : List (IndexedBlocks.DecodedBlock (fun c=>CompactData.parse c (CompactData.readList readShadow))) := [S000.block, S001.block]
-def tables := (blocks.map IndexedBlocks.DecodedBlock.rows).flatten
+def blocks : List (DiskCovering.Exact.Certificate.IndexedBlocks.DecodedBlock (fun c=>Exact.Certificate.CompactStream.parse c (Exact.Certificate.CompactStream.readList readShadow))) := [S000.block, S001.block]
+def tables := (blocks.map DiskCovering.Exact.Certificate.IndexedBlocks.DecodedBlock.rows).flatten
 
-open Exact.BoundedCompositions
+open DiskCovering.Exact.Root.BoundedCompositions
 
 private theorem cons_eq_fast {n : ℕ} (x : ℕ) (tail : Fin n → ℕ) :
-    Fin.cons x tail = Exact.fastVecCons x tail := by
+    Fin.cons x tail = DiskCovering.Exact.Certificate.fastVecCons x tail := by
   funext i
   refine Fin.cases ?_ (fun j => ?_) i
   · rfl
@@ -28,7 +29,7 @@ private theorem cons_eq_fast {n : ℕ} (x : ℕ) (tail : Fin n → ℕ) :
 private def wordList (cap : ℕ) : (n : ℕ) → ℕ → List (Fin n → ℕ)
   | 0, total => if total = 0 then [Fin.elim0] else []
   | n + 1, total => (List.range (min cap total + 1)).flatMap fun first =>
-      (wordList cap n (total - first)).map (Exact.fastVecCons first)
+      (wordList cap n (total - first)).map (DiskCovering.Exact.Certificate.fastVecCons first)
 
 private theorem wordList_all (cap n total : ℕ) (p : (Fin n → ℕ) → Bool) :
     (wordList cap n total).all p = checkAllWords cap n total p := by
@@ -63,7 +64,7 @@ private theorem allowed_eq (g : Fin 39) (t y : Word) :
     allowed g t y = (decide (6 ≤ (positivePositions t).length) &&
       shapeAllowed (positivePositions t) t y && zerosAllowed (zeroCounts Circle.CoreCatalogue.masks g) t) := by
   simp only [allowed, positivePositions, shapeAllowed, zerosAllowed, zeroCounts,
-    FiniteTable.vector_get_ofFn]
+    DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn]
   ac_rfl
 
 private def batchFrom (batches : List Batch) (p : ℕ) : Option Batch :=
@@ -84,7 +85,7 @@ private def routedFrom (ss : List Shadow) (batches : List Batch) (g : Fin 39)
 private theorem routedFrom_eq (ss : List Shadow) (g : Fin 39) (t y : Word) :
     routedFrom ss (inventory.val.filter (fun b => b.group == g)) g
       (Vector.ofFn (preserves g)) t y = routed ss g t y := by
-  simp only [routedFrom, routed, FiniteTable.vector_get_ofFn, batchFrom_eq]
+  simp only [routedFrom, routed, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn, batchFrom_eq]
   rfl
 
 /-- Group the admissible ear words by shell word. The shape restrictions are
@@ -109,14 +110,14 @@ private theorem verifyRows_eq (ss : List Shadow) (g : Fin 39) (e : Fin 3) :
           (Vector.ofFn (preserves g)) t.get y.get)
       else true) = verifyDomain ss g e := by
   simp only [shapeRows, List.all_map, Function.comp_def, verifyDomain, ← wordList_all,
-    FiniteTable.vector_get_ofFn, routedFrom_eq]
+    DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn, routedFrom_eq]
   apply List.all_congr rfl
   intro t
   by_cases zeros : zerosAllowed (zeroCounts Circle.CoreCatalogue.masks g) t = true
   · simp only [allowed_eq, zeros, Bool.and_true, ite_true]
     by_cases enough : 6 ≤ (positivePositions t).length
     · simp only [ite_eq_left enough, decide_eq_true enough, Bool.true_and, List.all_filter,
-        List.all_map, Function.comp_def, FiniteTable.vector_get_ofFn, guard_eq]
+        List.all_map, Function.comp_def, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn, guard_eq]
     · simp only [ite_eq_right enough, decide_eq_false enough, Bool.false_and, Bool.false_eq_true,
         ite_false, List.all_nil]
       exact (List.all_eq_true.mpr (fun _ _ => rfl)).symm
@@ -144,7 +145,7 @@ private theorem verifyCatalog_eq (ss : List Shadow) :
   intro g
   apply List.all_congr rfl
   intro e
-  simpa only [FiniteTable.vector_get_ofFn] using verifyRows_eq ss g e
+  simpa only [DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn] using verifyRows_eq ss g e
 
 set_option maxRecDepth 4096 in
 private theorem catalog_checked :
@@ -193,4 +194,4 @@ theorem coverage (k : Fin 39) (member : k∈coreIds) (e : Fin 3) : verifyDomain 
   · exact List.all_eq_true.mp checked37 e (List.mem_finRange _)
   · exact List.all_eq_true.mp checked38 e (List.mem_finRange _)
 
-end DiskCovering.N24.B15.Rings.Shadows
+end DiskCovering.N24.Lower.B15.Rings.Shadows

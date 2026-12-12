@@ -7,14 +7,16 @@ meta import DiskCovering.N11.Lower.Residual.Semantics
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
+open Root (denominator radius_in_interval radius_positive upper upperNumerator)
+open Geometry.Basic (dot dot_le_length_mul length length_nonneg length_sq sqNorm vadd vsub)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.Classification
-open DiskCovering.N11.Frontier11
-open DiskCovering.N11.ResidualGeometry
-open DiskCovering.N11.ResidualSemantics11
+open Root
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+open DiskCovering.N11.Lower.Classification.Frontier11 Frontier.Frontier11
+open Residual.ResidualGeometry
+open Residual.ResidualSemantics11
 open scoped BigOperators
 
 noncomputable section
@@ -29,7 +31,7 @@ lemma graphEdge_or_reverse11 (s : CensusState11) {e : Edge}
   simp [graphEdges] at he
   have h0 (a : ℕ) (ha : a < s.boundaryCount) :
       (a, s.boundaryCount + a) ∈ completeEdges (rowCaseData11 s) := by
-    unfold rowCaseData11 ResidualGeometry.completeEdges
+    unfold rowCaseData11 Residual.ResidualGeometry.completeEdges
     apply List.mem_append.mpr
     left
     apply List.mem_flatMap.mpr
@@ -37,7 +39,7 @@ lemma graphEdge_or_reverse11 (s : CensusState11) {e : Edge}
   have h1 (a : ℕ) (ha : a < s.boundaryCount) :
       (a, s.boundaryCount + (a + 1) % s.boundaryCount) ∈
         completeEdges (rowCaseData11 s) := by
-    unfold rowCaseData11 ResidualGeometry.completeEdges
+    unfold rowCaseData11 Residual.ResidualGeometry.completeEdges
     apply List.mem_append.mpr
     left
     apply List.mem_flatMap.mpr
@@ -45,7 +47,7 @@ lemma graphEdge_or_reverse11 (s : CensusState11) {e : Edge}
   have hf0 (f : Face) (k : ℕ) (hfk : (f, k) ∈ s.faces.zipIdx) :
       (2 * s.boundaryCount + s.interiorCount + k,
         s.boundaryCount + f.1) ∈ completeEdges (rowCaseData11 s) := by
-    unfold rowCaseData11 ResidualGeometry.completeEdges
+    unfold rowCaseData11 Residual.ResidualGeometry.completeEdges
     apply List.mem_append.mpr
     right
     apply List.mem_flatMap.mpr
@@ -53,7 +55,7 @@ lemma graphEdge_or_reverse11 (s : CensusState11) {e : Edge}
   have hf1 (f : Face) (k : ℕ) (hfk : (f, k) ∈ s.faces.zipIdx) :
       (2 * s.boundaryCount + s.interiorCount + k,
         s.boundaryCount + f.2.1) ∈ completeEdges (rowCaseData11 s) := by
-    unfold rowCaseData11 ResidualGeometry.completeEdges
+    unfold rowCaseData11 Residual.ResidualGeometry.completeEdges
     apply List.mem_append.mpr
     right
     apply List.mem_flatMap.mpr
@@ -61,7 +63,7 @@ lemma graphEdge_or_reverse11 (s : CensusState11) {e : Edge}
   have hf2 (f : Face) (k : ℕ) (hfk : (f, k) ∈ s.faces.zipIdx) :
       (2 * s.boundaryCount + s.interiorCount + k,
         s.boundaryCount + f.2.2) ∈ completeEdges (rowCaseData11 s) := by
-    unfold rowCaseData11 ResidualGeometry.completeEdges
+    unfold rowCaseData11 Residual.ResidualGeometry.completeEdges
     apply List.mem_append.mpr
     right
     apply List.mem_flatMap.mpr
@@ -251,7 +253,7 @@ lemma shortArcFinset_card_le_four11 {B : ℕ}
 
 lemma gapSegment_bounds11 {B : ℕ} (g : Fin B → ℝ)
     (hB : B = 9 ∨ B = 10)
-    (hgap : ∀ h, 0 ≤ g h ∧ g h ≤ (CandidateInput.gapCap : ℝ))
+    (hgap : ∀ h, 0 ≤ g h ∧ g h ≤ (Candidate.CandidateInput.gapCap : ℝ))
     {i j : ℕ} (hi : i < j) (hj : j < B)
     (hneq : 2 * (j - i) ≠ B) :
     0 ≤ gapSegment g i j ∧ gapSegment g i j < Real.pi := by
@@ -272,36 +274,36 @@ lemma gapSegment_bounds11 {B : ℕ} (g : Fin B → ℝ)
     exact shortArcFinset_card_le_four11 hB hi hj hneq
   have hnonneg : 0 ≤ ∑ h ∈ S, g h := by
     exact Finset.sum_nonneg (fun h hh => (hgap h).1)
-  have hupper : (∑ h ∈ S, g h) ≤ (4 : ℝ) * CandidateInput.gapCap := by
+  have hupper : (∑ h ∈ S, g h) ≤ (4 : ℝ) * Candidate.CandidateInput.gapCap := by
     calc
-      (∑ h ∈ S, g h) ≤ ∑ h ∈ S, (CandidateInput.gapCap : ℝ) :=
+      (∑ h ∈ S, g h) ≤ ∑ h ∈ S, (Candidate.CandidateInput.gapCap : ℝ) :=
         Finset.sum_le_sum (fun h hh => (hgap h).2)
-      _ = (S.card : ℝ) * CandidateInput.gapCap := by
+      _ = (S.card : ℝ) * Candidate.CandidateInput.gapCap := by
         rw [Finset.sum_const]
         simp [nsmul_eq_mul]
-      _ ≤ (4 : ℝ) * CandidateInput.gapCap := by
+      _ ≤ (4 : ℝ) * Candidate.CandidateInput.gapCap := by
         have hc : (S.card : ℝ) ≤ 4 := by exact_mod_cast hcard
-        have hcap0 : (0 : ℝ) ≤ CandidateInput.gapCap := by
-          norm_num [CandidateInput.gapCap]
+        have hcap0 : (0 : ℝ) ≤ Candidate.CandidateInput.gapCap := by
+          norm_num [Candidate.CandidateInput.gapCap]
         exact mul_le_mul_of_nonneg_right hc hcap0
   rw [hrewrite]
   constructor
   · exact hnonneg
-  · norm_num [CandidateInput.gapCap] at hupper ⊢
+  · norm_num [Candidate.CandidateInput.gapCap] at hupper ⊢
     nlinarith [Real.pi_gt_d20]
 
 lemma realization_pair_gapSegment11 (c : CaseData)
-    (θ : ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
+    (θ : Residual.ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
     (hB : c.boundaryCount ≤ 10)
     (hshape : checkShape c = true)
-    (hreal : ResidualGeometry.Realization c θ z ρ)
+    (hreal : Residual.ResidualGeometry.Realization c θ z ρ)
     (i j : Fin c.boundaryCount) (hij : i.val < j.val) :
     sqDist (z i.val) (z j.val) =
       2 * (1 - Real.cos (gapSegment (gapVector c θ hB) i.val j.val)) := by
   let g := gapVector c θ hB
   have hdist := realization_pair_distance c θ z ρ hB hreal i j hij
   have hsegEq : segmentSumR11 g i.val j.val =
-      DiskCovering.Exact.GapAngleBox.segmentSumR g i.val j.val := by
+      Exact.Interval.GapAngleBox.segmentSumR g i.val j.val := by
     rfl
   rw [← hsegEq] at hdist
   by_cases hshort : 2 * (j.val - i.val) < c.boundaryCount
@@ -328,16 +330,16 @@ lemma upperQ11_cast : (upperQ11 : ℝ) = upper := by
   norm_num [upperQ11, upper]
 
 lemma farkas_cosine_numeric11 {d : ℕ} (hd : d = 2 ∨ d = 4) :
-    (DiskCovering.RationalTrig.cosRadianBounds (alphaQ d)).2 <
+    (Exact.Interval.RationalTrig.cosRadianBounds (alphaQ d)).2 <
       1 - ((d : ℚ)^2 / 2) * upperQ11^2 := by
   rcases hd with rfl | rfl <;> native_decide
 
 lemma gapSegment_lt_alpha11 {s : CensusState11}
-    {θ : ResidualGeometry.Angle} {z : ℕ → Point} {ρ : ℝ}
+    {θ : Residual.ResidualGeometry.Angle} {z : ℕ → Point} {ρ : ℝ}
     {d : ℕ} (hshape : checkShape (rowCaseData11 s) = true)
     (hB : s.boundaryCount = 9 ∨ s.boundaryCount = 10)
     (hρupper : ρ ≤ upper)
-    (hreal : ResidualGeometry.Realization (rowCaseData11 s) θ z ρ)
+    (hreal : Residual.ResidualGeometry.Realization (rowCaseData11 s) θ z ρ)
     (i j : Fin s.boundaryCount) (hij : i.val < j.val)
     (hneq : 2 * (j.val - i.val) ≠ s.boundaryCount)
     (hd : d = 2 ∨ d = 4)
@@ -353,7 +355,7 @@ lemma gapSegment_lt_alpha11 {s : CensusState11}
     exact hs.1.1.2.1
   let g := gapVector (rowCaseData11 s) θ hBle
   change gapSegment g i.val j.val < (alphaQ d : ℝ)
-  have hgaps : ∀ h, 0 ≤ g h ∧ g h ≤ (CandidateInput.gapCap : ℝ) := by
+  have hgaps : ∀ h, 0 ≤ g h ∧ g h ≤ (Candidate.CandidateInput.gapCap : ℝ) := by
     intro h
     exact gapCoord_bounds (rowCaseData11 s) θ hBle hreal.2.1 h
   have hsegBounds := gapSegment_bounds11 g hB hgaps hij j.isLt hneq
@@ -388,10 +390,10 @@ lemma gapSegment_lt_alpha11 {s : CensusState11}
     have hd0 : 0 ≤ (d : ℝ)^2 / 2 := by positivity
     nlinarith
   have hnum := farkas_cosine_numeric11 hd
-  have hnumR : ((DiskCovering.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
+  have hnumR : ((Exact.Interval.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
       1 - ((d : ℝ)^2 / 2) * upper^2 := by
     have hnum' :
-        ((DiskCovering.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
+        ((Exact.Interval.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
           (1 - ((d : ℚ)^2 / 2) * upperQ11^2 : ℚ) := by
       exact_mod_cast hnum
     norm_num [Rat.cast_sub, Rat.cast_mul, Rat.cast_pow] at hnum'
@@ -401,11 +403,11 @@ lemma gapSegment_lt_alpha11 {s : CensusState11}
     rcases hd with rfl | rfl <;>
       norm_num [alphaQ, alphaNumerator, powAlphaDenom]
   have hcosAlpha :=
-    (DiskCovering.RationalTrig.cosRadian_enclosed (alphaQ d) harg).2
+    (Exact.Interval.RationalTrig.cosRadian_enclosed (alphaQ d) harg).2
   have hcosStrict : Real.cos (alphaQ d) <
       Real.cos (gapSegment g i.val j.val) := by
     have hcosAlpha' : Real.cos (alphaQ d) ≤
-        ((DiskCovering.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) := hcosAlpha
+        ((Exact.Interval.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) := hcosAlpha
     exact lt_of_le_of_lt hcosAlpha' (lt_of_lt_of_le hnumR hcosSeg')
   have halpha0 : 0 ≤ (alphaQ d : ℝ) := by
     rcases hd with rfl | rfl <;>
@@ -423,7 +425,7 @@ lemma gapSegment_lt_alpha11 {s : CensusState11}
 
 lemma segmentSumR11_eq_gapAngleBox {B : ℕ} (g : Fin B → ℝ) (i j : ℕ) :
     segmentSumR11 g i j =
-      DiskCovering.Exact.GapAngleBox.segmentSumR g i j := by
+      Exact.Interval.GapAngleBox.segmentSumR g i j := by
   rfl
 
 theorem rows92_caseShape11 :
@@ -454,7 +456,7 @@ theorem row101_caseShape_of_get11 (row : CensusState11) (i : ℕ)
 
 lemma segmentSumR_bounds11 {B : ℕ} (g : Fin B → ℝ)
     (hB : B = 9 ∨ B = 10)
-    (hgap : ∀ h, 0 ≤ g h ∧ g h ≤ (CandidateInput.gapCap : ℝ))
+    (hgap : ∀ h, 0 ≤ g h ∧ g h ≤ (Candidate.CandidateInput.gapCap : ℝ))
     {i j : ℕ} (_hi : i < j) (hj : j < B)
     (hshort : 2 * (j - i) < B) :
     0 ≤ segmentSumR11 g i j ∧ segmentSumR11 g i j < Real.pi := by
@@ -467,7 +469,7 @@ lemma segmentSumR_bounds11 {B : ℕ} (g : Fin B → ℝ)
     · norm_num
   have hsum_le : segmentSumR11 g i j ≤
       ∑ h : Fin B, if i ≤ h.val ∧ h.val < j then
-        (CandidateInput.gapCap : ℝ) else 0 := by
+        (Candidate.CandidateInput.gapCap : ℝ) else 0 := by
     unfold segmentSumR11
     apply Finset.sum_le_sum
     intro h hh
@@ -476,49 +478,49 @@ lemma segmentSumR_bounds11 {B : ℕ} (g : Fin B → ℝ)
     · norm_num
   have hcap_sum :
       (∑ h : Fin B, if i ≤ h.val ∧ h.val < j then
-        (CandidateInput.gapCap : ℝ) else 0) =
-        ((j - i : ℕ) : ℝ) * (CandidateInput.gapCap : ℝ) := by
+        (Candidate.CandidateInput.gapCap : ℝ) else 0) =
+        ((j - i : ℕ) : ℝ) * (Candidate.CandidateInput.gapCap : ℝ) := by
     let f : ℕ → ℝ := fun n =>
-      if i ≤ n ∧ n < j then (CandidateInput.gapCap : ℝ) else 0
+      if i ≤ n ∧ n < j then (Candidate.CandidateInput.gapCap : ℝ) else 0
     calc
       (∑ h : Fin B, if i ≤ h.val ∧ h.val < j then
-          (CandidateInput.gapCap : ℝ) else 0) =
+          (Candidate.CandidateInput.gapCap : ℝ) else 0) =
           ∑ n ∈ Finset.range B, f n := by
             simpa [f] using Fin.sum_univ_eq_sum_range f B
       _ = ∑ n ∈ (Finset.range B).filter (fun n => i ≤ n ∧ n < j),
-          (CandidateInput.gapCap : ℝ) := by
+          (Candidate.CandidateInput.gapCap : ℝ) := by
             rw [Finset.sum_filter]
-      _ = ∑ n ∈ Finset.Ico i j, (CandidateInput.gapCap : ℝ) := by
+      _ = ∑ n ∈ Finset.Ico i j, (Candidate.CandidateInput.gapCap : ℝ) := by
             have hset : (Finset.range B).filter (fun n => i ≤ n ∧ n < j) =
                 Finset.Ico i j := by
               ext n
               simp
               omega
             rw [hset]
-      _ = ((j - i : ℕ) : ℝ) * (CandidateInput.gapCap : ℝ) := by
+      _ = ((j - i : ℕ) : ℝ) * (Candidate.CandidateInput.gapCap : ℝ) := by
             rw [Finset.sum_const, Nat.card_Ico]
             simp [nsmul_eq_mul]
   have hcount : j - i ≤ 4 := by
     rcases hB with rfl | rfl <;> omega
   have hupper : segmentSumR11 g i j ≤
-      (4 : ℝ) * (CandidateInput.gapCap : ℝ) := by
+      (4 : ℝ) * (Candidate.CandidateInput.gapCap : ℝ) := by
     rw [hcap_sum] at hsum_le
     have hcount' : ((j - i : ℕ) : ℝ) ≤ 4 := by exact_mod_cast hcount
-    have hcap0 : (0 : ℝ) ≤ CandidateInput.gapCap := by
-      norm_num [CandidateInput.gapCap]
+    have hcap0 : (0 : ℝ) ≤ Candidate.CandidateInput.gapCap := by
+      norm_num [Candidate.CandidateInput.gapCap]
     have hm := mul_le_mul_of_nonneg_right hcount' hcap0
     nlinarith
   constructor
   · exact hnonneg
-  · norm_num [CandidateInput.gapCap] at hupper ⊢
+  · norm_num [Candidate.CandidateInput.gapCap] at hupper ⊢
     nlinarith [Real.pi_gt_d20]
 
 lemma segmentSumR_lt_alpha11 {s : CensusState11}
-    {θ : ResidualGeometry.Angle} {z : ℕ → Point} {ρ : ℝ}
+    {θ : Residual.ResidualGeometry.Angle} {z : ℕ → Point} {ρ : ℝ}
     {d : ℕ} (hshape : checkShape (rowCaseData11 s) = true)
     (hB : s.boundaryCount = 9 ∨ s.boundaryCount = 10)
     (hρupper : ρ ≤ upper)
-    (hreal : ResidualGeometry.Realization (rowCaseData11 s) θ z ρ)
+    (hreal : Residual.ResidualGeometry.Realization (rowCaseData11 s) θ z ρ)
     (i j : Fin s.boundaryCount) (hij : i.val < j.val)
     (hd : d = 2 ∨ d = 4)
     (hshort : 2 * (j.val - i.val) < s.boundaryCount)
@@ -534,7 +536,7 @@ lemma segmentSumR_lt_alpha11 {s : CensusState11}
     exact hs.1.1.2.1
   let g := gapVector (rowCaseData11 s) θ hBle
   change segmentSumR11 g i.val j.val < (alphaQ d : ℝ)
-  have hgaps : ∀ h, 0 ≤ g h ∧ g h ≤ (CandidateInput.gapCap : ℝ) := by
+  have hgaps : ∀ h, 0 ≤ g h ∧ g h ≤ (Candidate.CandidateInput.gapCap : ℝ) := by
     intro h
     exact gapCoord_bounds (rowCaseData11 s) θ hBle hreal.2.1 h
   have hsegBounds := segmentSumR_bounds11 g hB hgaps hij j.isLt hshort
@@ -555,7 +557,7 @@ lemma segmentSumR_lt_alpha11 {s : CensusState11}
     nlinarith [hlenSq']
   have hdist := realization_pair_distance (rowCaseData11 s) θ z ρ hBle hreal i j hij
   have hsegEq : segmentSumR11 g i.val j.val =
-      DiskCovering.Exact.GapAngleBox.segmentSumR g i.val j.val := by
+      Exact.Interval.GapAngleBox.segmentSumR g i.val j.val := by
     exact segmentSumR11_eq_gapAngleBox g i.val j.val
   rw [← hsegEq] at hdist
   have hcosSeg : 1 - ((d : ℝ)^2 / 2) * ρ^2 ≤
@@ -571,10 +573,10 @@ lemma segmentSumR_lt_alpha11 {s : CensusState11}
     have hd0 : 0 ≤ (d : ℝ)^2 / 2 := by positivity
     nlinarith
   have hnum := farkas_cosine_numeric11 hd
-  have hnumR : ((DiskCovering.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
+  have hnumR : ((Exact.Interval.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
       1 - ((d : ℝ)^2 / 2) * upper^2 := by
     have hnum' :
-        ((DiskCovering.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
+        ((Exact.Interval.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) <
           (1 - ((d : ℚ)^2 / 2) * upperQ11^2 : ℚ) := by
       exact_mod_cast hnum
     norm_num [Rat.cast_sub, Rat.cast_mul, Rat.cast_pow] at hnum'
@@ -584,11 +586,11 @@ lemma segmentSumR_lt_alpha11 {s : CensusState11}
     rcases hd with rfl | rfl <;>
       norm_num [alphaQ, alphaNumerator, powAlphaDenom]
   have hcosAlpha :=
-    (DiskCovering.RationalTrig.cosRadian_enclosed (alphaQ d) harg).2
+    (Exact.Interval.RationalTrig.cosRadian_enclosed (alphaQ d) harg).2
   have hcosStrict : Real.cos (alphaQ d) <
       Real.cos (segmentSumR11 g i.val j.val) := by
     have hcosAlpha' : Real.cos (alphaQ d) ≤
-        ((DiskCovering.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) := hcosAlpha
+        ((Exact.Interval.RationalTrig.cosRadianBounds (alphaQ d)).2 : ℝ) := hcosAlpha
     exact lt_of_le_of_lt hcosAlpha' (lt_of_lt_of_le hnumR hcosSeg')
   have halpha0 : 0 ≤ (alphaQ d : ℝ) := by
     rcases hd with rfl | rfl <;>
@@ -747,10 +749,10 @@ lemma activeSpec_of_dimensions11 (r : FarkasRow11)
 
 theorem farkasGapAssumptions_of_realization11
     {r : FarkasRow11} {s : CensusState11}
-    {θ : ResidualGeometry.Angle} {z : ℕ → Point} {ρ : ℝ}
+    {θ : Residual.ResidualGeometry.Angle} {z : ℕ → Point} {ρ : ℝ}
     (hB : r.boundaryCount = s.boundaryCount)
     (hshape : checkShape (rowCaseData11 s) = true)
-    (hreal : ResidualGeometry.Realization (rowCaseData11 s) θ z ρ)
+    (hreal : Residual.ResidualGeometry.Realization (rowCaseData11 s) θ z ρ)
     (hρupper : ρ ≤ upper)
     (_hdim : checkFarkasDimensions r = true)
     (hdistance : distanceMatrixCheck s r = true)
@@ -771,7 +773,7 @@ theorem farkasGapAssumptions_of_realization11
     (gapVector (rowCaseData11 s) θ hBle)
       ⟨h.val, by simpa [rowCaseData11, hB] using h.isLt⟩
   have hordered := hreal.2.1
-  have hgaps : ∀ h, 0 ≤ g h ∧ g h ≤ (CandidateInput.gapCap : ℝ) := by
+  have hgaps : ∀ h, 0 ≤ g h ∧ g h ≤ (Candidate.CandidateInput.gapCap : ℝ) := by
     intro h
     simpa [g, gapVector] using
       (gapCoord_bounds (rowCaseData11 s) θ hBle hordered ⟨h.val, by
@@ -953,4 +955,4 @@ lemma gapSegment_eq_total_sub_segmentSumR11 {B : ℕ} (g : Fin B → ℝ)
           rw [Finset.sum_sub_distrib]
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

@@ -9,8 +9,8 @@ meta import DiskCovering.N11.Lower.Residual.Compressed.ActualPolynomialArrayChec
 
 @[expose] public section
 
-namespace DiskCovering.N11.ResidualCompressed11
-open DiskCovering.N11.ResidualCompressedData11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
+open DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressedData11 GraphData.ResidualCompressedData11 PolynomialData.ResidualCompressedData11
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
@@ -22,4 +22,4 @@ theorem actualWheelPolynomialGate :
     checkPolynomial actual.wheelGraph actual.wheelTable actual.wheelPolynomial = true :=
   checkPolynomial_true_of_arrayAggregateCheck _ _ _ actualFlatWheelPolynomialGate
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

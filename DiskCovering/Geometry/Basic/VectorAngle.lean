@@ -14,7 +14,7 @@ sine. Three- and four-ray cyclic angle sums follow from exact dot/cross
 composition and the real trigonometric branches; no angle-sum premise occurs.
 -/
 
-namespace DiskCovering.VectorAngle
+namespace DiskCovering.Geometry.Basic.VectorAngle
 noncomputable section
 
 def angle (u v : Point) : ℝ := Real.arccos (dot u v / (length u * length v))
@@ -32,7 +32,7 @@ theorem gram (u v : Point) : dot u v = length u * length v * Real.cos (angle u v
   have hid : (cross u v) ^ 2 + (dot u v) ^ 2 = L ^ 2 := by
     dsimp [L]
     rw [mul_pow, length_sq, length_sq]
-    exact WheelTriangleGeometry.cross_sq_add_dot_sq u v
+    exact Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq u v
   have hbound : -L ≤ dot u v ∧ dot u v ≤ L := by
     constructor <;> nlinarith [sq_nonneg (cross u v)]
   by_cases hL : L = 0
@@ -54,7 +54,7 @@ theorem cross_eq_of_nonneg {u v : Point} (hcross : 0 ≤ cross u v) :
   have hL0 : 0 ≤ L := mul_nonneg (length_nonneg _) (length_nonneg _)
   have hs0 := Real.sin_nonneg_of_nonneg_of_le_pi
     (angle_mem_Icc u v).1 (angle_mem_Icc u v).2
-  have hid := WheelTriangleGeometry.cross_sq_add_dot_sq u v
+  have hid := Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq u v
   rw [gram u v, ← length_sq u, ← length_sq v] at hid
   have hcircle := congrArg (fun z : ℝ => L ^ 2 * z)
     (Real.sin_sq_add_cos_sq (angle u v))
@@ -323,4 +323,4 @@ theorem four_angles_eq_two_pi_of_cross_neg {u v w z : Point}
   linarith
 
 end
-end DiskCovering.VectorAngle
+end DiskCovering.Geometry.Basic.VectorAngle

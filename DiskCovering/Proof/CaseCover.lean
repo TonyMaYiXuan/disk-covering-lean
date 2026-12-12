@@ -4,7 +4,7 @@ public import DiskCovering.Proof.StrictCompetitor
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Proof
 
 /-- A strict covering supplies an actual realization in one classified branch.
 The model can depend on the prepared radius, which retains both strict
@@ -42,4 +42,4 @@ theorem no_strict_cover_of_candidate {Case : Type*} {Model : ℝ → Type*}
   · exact residual_excluded ρ k m hk hρ hrealizes
 
 end StrictCaseCover
-end DiskCovering
+end DiskCovering.Proof

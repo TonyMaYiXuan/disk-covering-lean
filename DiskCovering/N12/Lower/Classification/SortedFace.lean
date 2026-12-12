@@ -4,7 +4,7 @@ public import DiskCovering.N12.Lower.Classification.OrbitCheck
 
 @[expose] public section
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 
 theorem sortedFace_members (a b c v : ℕ) :
     v ∈ faceVertices (sortedFace a b c) ↔ v = a ∨ v = b ∨ v = c := by
@@ -20,4 +20,4 @@ theorem sortedFace_strict {a b c N : ℕ}
   simp only [sortedFace]
   omega
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

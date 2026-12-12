@@ -6,7 +6,9 @@ public import DiskCovering.N16.Lower.Classification.Graph
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses)
 
 open DiskCovering.N16.Root
 
@@ -78,4 +80,4 @@ theorem CyclicBoundaryOwnerWalk.normalized_general_position
     rotatePoint_noFour turn centers hnoFour,
     rotatePoint_noBoundary turn centers hnoBoundary⟩
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

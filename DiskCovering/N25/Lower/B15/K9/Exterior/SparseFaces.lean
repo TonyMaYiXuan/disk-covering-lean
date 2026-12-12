@@ -7,9 +7,9 @@ public import DiskCovering.Geometry.Rod.CyclicBoundaryFrame
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior
 
-open Classification UnitDiskVoronoi CentralPatchBoundary
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 open scoped Classical BigOperators
 
 abbrev Word := Fin 9 → Nat
@@ -62,7 +62,7 @@ structure SparseOriginal {ρ : ℝ} (C : Prepared25 ρ) (w : Word) where
   ownerIndex : Fin 15 → Fin C.boundary.count
   owner : ∀ i, C.boundary.owner (ownerIndex i) = site (out i)
   count : C.boundary.count = 15
-  order : ∃ m : BoundaryPhase.CyclicMap 15, ∀ i, (ownerIndex i).val = m.index i.val
+  order : ∃ m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15, ∀ i, (ownerIndex i).val = m.index i.val
 
 theorem SparseOriginal.owner_adj {ρ : ℝ} {C : Prepared25 ρ} {w : Word}
     (T : SparseOriginal C w) (i : Fin 15) :
@@ -83,14 +83,14 @@ theorem SparseOriginal.owner_adj {ρ : ℝ} {C : Prepared25 ρ} {w : Word}
       simp only [T.count,hm]
       have := i.isLt
       have := m.shift.isLt
-      simp [BoundaryPhase.CyclicMap.index,nextOuter,hr]; omega
+      simp [DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,nextOuter,hr]; omega
     · right
       apply Fin.ext
       change ((T.ownerIndex (nextOuter i)).val+1)%C.boundary.count = (T.ownerIndex i).val
       simp only [T.count,hm]
       have := i.isLt
       have := m.shift.isLt
-      simp [BoundaryPhase.CyclicMap.index,nextOuter,hr]; omega
+      simp [DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,nextOuter,hr]; omega
   exact hn.elim (step _ _) (fun h => (step _ _ h).symm)
 
 private theorem face_adj {ρ : ℝ} {C : Prepared25 ρ} (f : VoronoiFace C.center)
@@ -148,4 +148,4 @@ theorem SparseOriginal.realizes {ρ : ℝ} {C : Prepared25 ρ} {w : Word}
       simpa [members,hj] using Common.triangle boundary after before.symm
     · simpa [members,hj] using Common.empty C
 
-end DiskCovering.N25.B15.NineExterior
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior

@@ -35,7 +35,7 @@ public import DiskCovering.N25.Lower.B14.Routes.Block036
 
 @[expose] public section
 
-namespace DiskCovering.N25.B14.Routes
+namespace DiskCovering.N25.Lower.B14.Routes
 
 open Classification.B14WordCover Classification.B14FullDiagram
 open scoped BigOperators
@@ -93,9 +93,9 @@ private theorem allNine (w : Fin 9 → Nat) (ht : (∑ i,w i)=14) (hs : ∀i,w i
   · rw [ha,hb]
     exact Block020.covers t (fun i=>hs i.succ.succ) (by simpa only [ha,hb] using tail_total)
 
-theorem coverNine {ρ : ℝ} {C : Classification.Prepared25 ρ} (A : Actual C 9 2) :
+theorem coverNine {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ} (A : Actual C 9 2) :
     ∃ (s : Classification.B14AnnularForm.Shape) (m : Classification.B14Route.Map),
-      s∈B14.Annulus.shapes ∧ Classification.B14Route.Fits A.g A.graph m s :=
+      s∈DiskCovering.N25.Lower.B14.Annulus.shapes ∧ Classification.B14Route.Fits A.g A.graph m s :=
   checkRoute_sound families families_checked (k:=9) (d:=2) rfl A.g A.graph
     (Classification.B14GraphCover.fromActual A rfl) _ (allNine A.g A.total A.small)
 
@@ -152,10 +152,10 @@ private theorem allTen (w : Fin 10 → Nat) (ht : (∑ i,w i)=14) (hs : ∀i,w i
   · rw [ha,hb]
     exact Block036.covers t (fun i=>hs i.succ.succ) (by simpa only [ha,hb] using tail_total)
 
-theorem coverTen {ρ : ℝ} {C : Classification.Prepared25 ρ} (A : Actual C 10 1) :
+theorem coverTen {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ} (A : Actual C 10 1) :
     ∃ (s : Classification.B14AnnularForm.Shape) (m : Classification.B14Route.Map),
-      s∈B14.Annulus.shapes ∧ Classification.B14Route.Fits A.g A.graph m s :=
+      s∈DiskCovering.N25.Lower.B14.Annulus.shapes ∧ Classification.B14Route.Fits A.g A.graph m s :=
   checkRoute_sound families families_checked (k:=10) (d:=1) rfl A.g A.graph
     (Classification.B14GraphCover.fromActual A rfl) _ (allTen A.g A.total A.small)
 
-end DiskCovering.N25.B14.Routes
+end DiskCovering.N25.Lower.B14.Routes

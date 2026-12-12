@@ -12,13 +12,15 @@ kernel-pivot alignment for all four rotation classes of a hexagon and
 the unique rotation class of a quadrilateral or pentagon.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 namespace MixedWordReindex
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteAnnularWord
-open DiskCovering.FiniteCyclicList
-open MixedWordIndex
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
+open DiskCovering.N17.Lower.Classification.MixedWordIndex
 open scoped Classical
 
 noncomputable section
@@ -149,11 +151,12 @@ end
 end MixedWordReindex
 
 namespace SupportedCycle.NormalizedMixedWord
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteCyclicList
-open MixedWordIndex
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
+open DiskCovering.N17.Lower.Classification.MixedWordIndex
 
 noncomputable section
 
@@ -162,12 +165,13 @@ variable {ρ : ℝ} {G : PreparedCover ρ} {S : SupportedCycle G} {R : G.OuterRi
 /-- A cyclic reindexing of a normalized actual word.  All original face
 identities are transported by the same position equivalence. -/
 structure Reindexed (N : S.NormalizedMixedWord R) where
-  rotation : MixedWordReindex.Rotation N.word
+  rotation : DiskCovering.N17.Lower.Classification.MixedWordReindex.Rotation N.word
 
 def atInnerPivot (N : S.NormalizedMixedWord R) (pivot : Fin S.cycle.length) : N.Reindexed :=
-  ⟨MixedWordReindex.atPivot N.word pivot⟩
+  ⟨DiskCovering.N17.Lower.Classification.MixedWordReindex.atPivot N.word pivot⟩
 
 namespace Reindexed
+open DiskCovering.Geometry.Basic (length)
 
 variable {N : S.NormalizedMixedWord R} (D : N.Reindexed)
 
@@ -268,4 +272,4 @@ theorem atInnerPivot_innerLabel (N : S.NormalizedMixedWord R) (pivot : Fin S.cyc
 
 end
 end SupportedCycle.NormalizedMixedWord
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

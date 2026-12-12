@@ -5,7 +5,7 @@ public import Mathlib.Data.List.Sort
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SimplexSplit
+namespace DiskCovering.N24.Lower.B15.Circle.SimplexSplit
 open scoped BigOperators
 
 abbrev P := Fin 6
@@ -113,10 +113,10 @@ private theorem flat {α : Type} (x) (l : List α) (f : α→Poly) :
 
 theorem root_ev (lower : (Fin 5→P)→ℤ) (x : P→ℝ) (hs : ∑ i,x i=1) :
     value x (root lower)=Radial.DirectPrice.expect x (fun v=>(lower v:ℝ))-1 := by
-  have uv : (1:ℝ)=QuinticSimplex.average5 x (fun _ _ _ _ _=>1) := (QuinticSimplex.average5_const x hs 1).symm
+  have uv : (1:ℝ)=Energy.Simplex.QuinticSimplex.average5 x (fun _ _ _ _ _=>1) := (Energy.Simplex.QuinticSimplex.average5_const x hs 1).symm
   rw [root,pack_ev,Radial.DirectPrice.expect_five,uv]
   simp only [flat]
-  simp only [value, List.finRange, List.map_ofFn, List.sum_ofFn, QuinticSimplex.average5,
+  simp only [value, List.finRange, List.map_ofFn, List.sum_ofFn, Energy.Simplex.QuinticSimplex.average5,
     ← Finset.sum_sub_distrib]
   repeat' first | apply Finset.sum_congr rfl; intro _ _
   dsimp only [Function.comp_apply, ev, mon]
@@ -164,4 +164,4 @@ theorem sound (node) (fuel k) (p : Poly) (h : check node fuel k p=true)
       · obtain ⟨y,hy,eq⟩:=lift _ _ ok.1.1.symm x hx le
         simpa only [branch_ev,eq] using ih _ _ ok.2 y hy
 
-end DiskCovering.N24.B15.Circle.SimplexSplit
+end DiskCovering.N24.Lower.B15.Circle.SimplexSplit

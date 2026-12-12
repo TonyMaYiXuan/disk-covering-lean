@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N27.Lower.Residual.SourceChecker
 public import DiskCovering.N27.Lower.Residual.PhysicalPositions
-public import DiskCovering.Certificate.Matrix.RationalHarmonicCertificate
+public import DiskCovering.Energy.Harmonic.RationalHarmonicCertificate
 
 @[expose] public section
 
@@ -10,9 +10,10 @@ public import DiskCovering.Certificate.Matrix.RationalHarmonicCertificate
 center map to the complete continuous source checker. Zero-weight arms may
 be omitted by the harmonic certificate, but every retained arm must be a
 required arm of the source and must carry its exact original weight. -/
-namespace DiskCovering.N27.Residual.SourcePhysical
+namespace DiskCovering.N27.Lower.Residual.SourcePhysical
+open Energy.Graph (weightedEnergy)
 open scoped BigOperators
-open PhaseLeaf
+open DiskCovering.N27.Lower.Residual.PhaseLeaf
 
 def turns {n : ℕ} (x : RVec n) : Fin (n+1) → ℝ := Fin.cases 0 x
 
@@ -44,15 +45,15 @@ theorem frequency_dot {n : ℕ} (ab : Fin (n+1) × Fin (n+1)) (x : RVec n) :
 
 structure Certificate (n free rods pairs projections rank rows : ℕ) where
   data : Data
-  harmonic : RationalHarmonicCertificate.Certificate (n+1) free rods pairs
+  harmonic : Energy.Harmonic.RationalHarmonicCertificate.Certificate (n+1) free rods pairs
   rawRod : Fin rods → data.Rod
   vertex : Fin ((n+1)+free) → Hub ⊕ ℕ
-  phase : SourceChecker.Source n pairs projections rank rows
+  phase : DiskCovering.N27.Lower.Residual.SourceChecker.Source n pairs projections rank rows
 
 namespace Certificate
 
 def check {n f e k q r m : ℕ} (c : Certificate n f e k q r m) (target : ℚ) : Bool :=
-  c.data.check && RationalHarmonicCertificate.check c.harmonic && c.phase.check target &&
+  c.data.check && Energy.Harmonic.RationalHarmonicCertificate.check c.harmonic && c.phase.check target &&
   decide ((∀ e, (c.vertex (c.harmonic.edges e).1, c.vertex (c.harmonic.edges e).2) =
       c.data.geometry.endpoints (c.rawRod e) ∧ c.data.Required (c.rawRod e) ∧
       c.harmonic.weights e = (c.data.weightNat (c.rawRod e) : ℚ)/(c.data.denominator : ℚ)) ∧
@@ -74,13 +75,13 @@ private theorem pair_binding {n f e k q r m : ℕ} (c : Certificate n f e k q r 
       c.phase.model.weight e = c.harmonic.coefficients e) (x : RVec n) :
     weightedEnergy c.harmonic.pairs (fun e => (c.harmonic.coefficients e : ℝ))
       (fun i => (Real.cos (c.radians x i), Real.sin (c.radians x i))) = c.phase.model.energy x := by
-  unfold weightedEnergy CosineData.energy
+  unfold weightedEnergy PhaseLeaf.CosineData.energy
   apply Finset.sum_congr rfl
   intro e _
   rw [circle_chord]
   have hphase : c.phase.model.phase e x =
       turns x (c.harmonic.pairs e).2-turns x (c.harmonic.pairs e).1 := by
-    rw [CosineData.phase, (h e).1, frequency_dot]
+    rw [PhaseLeaf.CosineData.phase, (h e).1, frequency_dot]
   have harg : c.radians x (c.harmonic.pairs e).2-c.radians x (c.harmonic.pairs e).1 =
       2*Real.pi*c.phase.model.phase e x := by
     rw [hphase]
@@ -99,7 +100,7 @@ theorem check_sound_on_arms {n f e k q r m actualCount : ℕ}
     (hangle : ∀ i : Fin (n+1), p.anchors i.val =
       (Real.cos (c.radians x i), Real.sin (c.radians x i)))
     (hdomain : c.phase.system.Holds x) (hs : s^2 ≤ (target : ℝ)) : False := by
-  have hc : c.data.check = true ∧ RationalHarmonicCertificate.check c.harmonic = true ∧
+  have hc : c.data.check = true ∧ Energy.Harmonic.RationalHarmonicCertificate.check c.harmonic = true ∧
       c.phase.check target = true ∧
       ((∀ e, (c.vertex (c.harmonic.edges e).1, c.vertex (c.harmonic.edges e).2) =
         c.data.geometry.endpoints (c.rawRod e) ∧ c.data.Required (c.rawRod e) ∧
@@ -119,8 +120,8 @@ theorem check_sound_on_arms {n f e k q r m actualCount : ℕ}
     exact hp e hrow.2.1
   have hboundary (i : Fin (n+1)) : z (Fin.castAdd f i) =
       (Real.cos (c.radians x i), Real.sin (c.radians x i)) := by
-    simpa only [z, hc.2.2.2.2.1 i, Placement.position_roles] using hangle i
-  have hu := RationalHarmonicCertificate.sound c.harmonic hc.2.1 (c.radians x) z (s^2) hboundary hrods
+    simpa only [z, hc.2.2.2.2.1 i, DiskCovering.N27.Lower.Residual.Placement.position_roles] using hangle i
+  have hu := Energy.Harmonic.RationalHarmonicCertificate.sound c.harmonic hc.2.1 (c.radians x) z (s^2) hboundary hrods
   rw [pair_binding c hc.2.2.2.2.2 x] at hu
   have hl := SourceChecker.Source.check_sound c.phase target hc.2.2.1 x hdomain
   exact (not_lt_of_ge (hu.trans hs)) hl
@@ -138,4 +139,4 @@ theorem check_sound {n f e k q r m actualCount : ℕ}
 
 end Certificate
 
-end DiskCovering.N27.Residual.SourcePhysical
+end DiskCovering.N27.Lower.Residual.SourcePhysical

@@ -5,8 +5,11 @@ meta import DiskCovering.N26.Lower.B16.Uniform.Oriented
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census
-open Classification Classification.Uniform Candidate UnitDiskVoronoi CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N26.Lower.Classification Classification.Uniform DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped Classical BigOperators
 
 def onlyCommon : List (Finset Center) := (mixed 0).filter (fun f => decide (f∈mixed 255))
@@ -33,7 +36,7 @@ theorem weak_excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {c : Nat}
   exact g.excludesOnly T cap ok
 
 private theorem common_faces : onlyCommon=(List.finRange 8).map (fun i =>
-    Uniform.triple (2*i.val) (16+(i.val+7)%8) (16+i.val)) := by native_decide
+    Classification.Uniform.triple (2*i.val) (16+(i.val+7)%8) (16+i.val)) := by native_decide
 
 private theorem common_symmetry : ∀ (k : Fin 8) (b : Bool), onlyCommon.all (fun f =>
     decide (f.image (backSite ⟨k,false,b⟩)∈onlyCommon))=true := by native_decide
@@ -51,7 +54,7 @@ caps or reconstructing any advancing face. -/
 theorem actual_common (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=16)
     (ten : (originalBlock A.root).card=10) (s8 : A.rim.size=8)
     (arc : Anchor ≃ Fin D.B) (next : ∀i,arc (finRotate 16 i)=D.boundary.next (arc i))
-    (support : ∀ i : Fin 8, A.supportOwner (VoronoiAnnulusLink.previous A.rim (Fin.cast s8.symm i))=
+    (support : ∀ i : Fin 8, A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (Fin.cast s8.symm i))=
       arc ⟨2*i.val,by omega⟩) (cap : R≤workingUpper) :
     ∃ (l : Label → Fin D.m) (g : Action), Function.Injective l ∧ Finset.univ.image l=originalBlock A.root ∧
       (∀ i : Fin 8, l (innerIndex i)=A.rim.vertex (Fin.cast s8.symm i)) ∧
@@ -71,12 +74,12 @@ theorem actual_common (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : 
     rw [common_faces] at h
     obtain ⟨i,_,rfl⟩ := List.mem_map.mp h
     let j := Fin.cast s8.symm i
-    let p := VoronoiAnnulusLink.previous A.rim j
+    let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim j
     have perm : p=Fin.cast s8.symm (⟨(i.val+7)%8,by omega⟩ : Fin 8) := by
       apply (finRotate A.rim.size).injective
       rw [show finRotate A.rim.size p=j from (finRotate _).apply_symm_apply j]
       apply Fin.ext
-      simp only [FiniteDirectedCycles.finRotate_val,Fin.val_cast,j,s8]
+      simp only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Fin.val_cast,j,s8]
       omega
     have first := (A.supportOwner_eq p).symm.trans (congrArg D.boundary.owner (support i))
     have step : finRotate A.rim.size p=j := (finRotate _).apply_symm_apply j
@@ -85,7 +88,7 @@ theorem actual_common (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : 
       apply Fin.ext; simp [modCenter,add16,innerIndex,Nat.mod_eq_of_lt (show 16+z.val<26 by omega)]
     refine ⟨A.rim.outsideFace p,?_⟩
     intro v hv
-    simp only [Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
+    simp only [Classification.Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
     rw [A.rim.outside_vertices,step,first]
     rcases hv with rfl|rfl|rfl
     · rw [outerI,outerAt]; simp
@@ -126,4 +129,4 @@ theorem actual_common (A : Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : 
   exact ⟨l,g,il,hl,ho,rfl,weak_excludes T cap hc⟩
 
 end
-end DiskCovering.N26.Residual.B16Uniform.Census
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census

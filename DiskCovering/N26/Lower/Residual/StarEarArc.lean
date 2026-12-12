@@ -4,14 +4,18 @@ public import DiskCovering.N26.Lower.Residual.StarTerminalSum
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.EarArc
+namespace DiskCovering.N26.Lower.Residual.Star.EarArc
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length length_vsub_triangle)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
+open Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
 
-open Classification UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree
-open VectorAngle RadialEndpointCapacity Envelope ShellTurns RepeatArc AngleIncrement GroupCircle
+open DiskCovering.N26.Lower.Classification Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open Geometry.Basic.VectorAngle Energy.Analytic.RadialEndpointCapacity DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.RepeatArc Energy.SupportCapacity.AngleIncrement Geometry.Basic.AngleIncrement DiskCovering.N26.Lower.Residual.Star.GroupCircle
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 structure Chart (i : Fin C.cycle.length) where
   face : D.Face
@@ -19,25 +23,25 @@ structure Chart (i : Fin C.cycle.length) where
   mid : C.cycle.vertex i∈face.val
   right : C.cycle.vertex (finRotate _ i)∈face.val
 
-theorem actual (A : ActualCentral.Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=17)
+theorem actual (A : Classification.ActualCentral.Frame D.center D.rho D.boundary) (hm : D.m=26) (hb : D.B=17)
     {z : Fin D.m} (hz : deepSites D.center={z}) (h7 : (neighbors D.center z).card=7)
     (i : Fin C.cycle.length) (miss : nearFlag C z i=false) : Nonempty (Chart C i) := by
   have root : A.root.val=z := by
     have h : A.root.val∈deepSites D.center := Finset.mem_sdiff.mpr ⟨A.root.property,A.rootDeep⟩
     rwa [hz,Finset.mem_singleton] at h
   obtain ⟨_,_,total⟩ := seventeen_frame_size D le_rfl A C hm hb
-  obtain ⟨f,p,q,r⟩ := missing_face C A total (ActualCentral.full_at_seventeen D A hb hm)
+  obtain ⟨f,p,q,r⟩ := missing_face C A total (Classification.ActualCentral.full_at_seventeen D A hb hm)
     (root.symm ▸ h7) i (root.symm ▸ miss)
   exact ⟨⟨f,p,q,r⟩⟩
 
 variable {C} {i : Fin C.cycle.length} (T : Chart C i)
 
-def Chart.angle (j : Fin C.cycle.length) := VectorAngle.angle T.face.witness (site C j)
+def Chart.angle (j : Fin C.cycle.length) := Geometry.Basic.VectorAngle.angle T.face.witness (site C j)
 
 theorem Chart.rod (j : Fin C.cycle.length) (mem : C.cycle.vertex j∈T.face.val) :
     sqDist (site C j) T.face.witness≤workingUpper^2 := by
   rw [sqDist_swap]
-  apply cell_distance_le (RadialNormalization.covers_mono_radius D.covering D.rho_lt.le)
+  apply cell_distance_le (Geometry.Radial.RadialNormalization.covers_mono_radius D.covering D.rho_lt.le)
   exact T.face.witness_mem D.normalizedCover.no_three_collinear _ mem
 
 private theorem high (j : Fin C.cycle.length) : workingUpper<length (site C j) := by
@@ -70,7 +74,7 @@ private theorem Chart.pos : 0<length T.face.witness := by
 theorem Chart.cap (j : Fin C.cycle.length) (mem : C.cycle.vertex j∈T.face.val) :
     T.angle j≤Real.arcsin (1/shellRadius C j) := by
   have e := rod_angle_cap workingUpper_pos.le (high j) (sqDist_swap _ _ ▸ T.rod j mem)
-  change VectorAngle.angle T.face.witness (site C j)≤Real.arcsin (1/length (scaledSite D.center (C.cycle.vertex j)))
+  change Geometry.Basic.VectorAngle.angle T.face.witness (site C j)≤Real.arcsin (1/length (scaledSite D.center (C.cycle.vertex j)))
   rw [scaled_length,angle_symm]
   change _≤Real.arcsin (1/(length (site C j)/workingUpper))
   convert e using 1
@@ -120,7 +124,7 @@ theorem Chart.winding (di : (finRotate _).symm i≠i) :
   have b : |signedIncrement W (site C (r i))|=T.angle (r i) := abs_signedIncrement T.pos (shell_positive C _)
   have pair : δ p+δ i≤T.angle p+T.angle (r i) := by
     linarith only [l,m,a,b,neg_abs_le (signedIncrement W (site C p)),le_abs_self (signedIncrement W (site C (r i)))]
-  have wind := mul_le_mul_of_nonneg_right (ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
+  have wind := mul_le_mul_of_nonneg_right (DiskCovering.N26.Lower.Residual.ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
   rw [one_mul,Finset.sum_mul] at wind
   simp_rw [←physical_delta C] at wind
   change 2*Real.pi≤∑ j,δ j at wind
@@ -139,4 +143,4 @@ theorem Chart.winding (di : (finRotate _).symm i≠i) :
   linarith only [wind,dec,pair,rest]
 
 end
-end DiskCovering.N26.Residual.Star.EarArc
+end DiskCovering.N26.Lower.Residual.Star.EarArc

@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B14.GuardDispatch
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.GuardDispatch
+namespace DiskCovering.N24.Lower.B14.GuardDispatch
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open NoAttachment OwnerFan PlacedStress CanonicalGuard AnnularPacket VoronoiAnnulusLink
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.CanonicalGuard DiskCovering.N24.Lower.B14.AnnularPacket DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 
@@ -36,15 +39,15 @@ theorem marked_step (hR : R≤comparisonRadius) (hb : D.B=14) (ha : (outerNonown
   let v := P.S s
   have w := ch.width_eq s
   cases direction : P.rev
-  · simp only [direction,NoAttachment.orient,Bool.false_eq_true,ite_false] at e
+  · simp only [direction,DiskCovering.N24.Lower.B14.NoAttachment.orient,Bool.false_eq_true,ite_false] at e
     rw [vertex_next] at e
     have hi := D.boundary.next_injective e
     rw [hi] at ear
     exact ((exact_faces D C hR hb ha v (w ▸ lt)).1 ear).1.trans_eq w.symm
   · by_contra bad
     have endpt : width t s.val-(h+1)=0 := by omega
-    simp only [direction,NoAttachment.orient,ite_true,endpt] at e
-    have pos : 0<OwnerFan.span D C v := by change 0<OwnerFan.span D C (P.S s); omega
+    simp only [direction,DiskCovering.N24.Lower.B14.NoAttachment.orient,ite_true,endpt] at e
+    have pos : 0<DiskCovering.N24.Lower.B14.OwnerFan.span D C v := by change 0<DiskCovering.N24.Lower.B14.OwnerFan.span D C (P.S s); omega
     rcases all_edges D C hR hb ha v pos with single|skip|back
     · obtain ⟨f,F⟩ := single
       apply forbidden D hb (C.rim.vertex v) (vertex_internal C.root C.rim v) i ear f (by rw [F]; simp)
@@ -73,11 +76,11 @@ theorem actual_allows (hR : R≤comparisonRadius) (hb : D.B=14) (ha : (outerNono
     · simp [e,marker,a]
   have sum : t.word.sum=14 := by
     rw [word_at hR hb ha c hs hw,digits,List.sum_ofFn]
-    exact (P.S.sum_comp (OwnerFan.span D C)).trans (span_sum D hR hb C hk ha)
+    exact (P.S.sum_comp (DiskCovering.N24.Lower.B14.OwnerFan.span D C)).trans (span_sum D hR hb C hk ha)
   let x := (e+12)%14
   have xx : x<t.word.sum := by rw [sum]; exact Nat.mod_lt _ (by decide)
   obtain ⟨s,ss,h,h_lt,hit⟩ := locate t.word x xx
-  have is_lt : s<r.size := by simpa [Ticket.word,t] using ss
+  have is_lt : s<r.size := by simpa [AnnularPacket.Ticket.word,t] using ss
   let s' : Fin C.rim.size := ⟨s,hs ▸ is_lt⟩
   have mid : t.ear=(indexAt t s (h+1)).val+1 := by
     change e=((t.word.take s).sum+(h+1))%14+1
@@ -105,4 +108,4 @@ theorem remaining (hR : R≤comparisonRadius) (hb : D.B=14) (hm : D.m=24)
   exact ⟨c,hard_of_allows hR hb hm ha c j hs hw (actual_allows hR hb ha hk c _ hs hw)⟩
 
 end
-end DiskCovering.N24.B14.GuardDispatch
+end DiskCovering.N24.Lower.B14.GuardDispatch

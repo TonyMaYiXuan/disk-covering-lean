@@ -4,7 +4,8 @@ public import DiskCovering.N25.Lower.B16.Wheel.CircuitData
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Wheel.Circuit
+namespace DiskCovering.N25.Lower.B16.Wheel.Circuit
+open DiskCovering.Geometry.Basic (length)
 
 private def words00 : List (Array Nat) := [
   #[0, 1, 1, 1, 1, 2, 5, 5],
@@ -1659,4 +1660,4 @@ theorem digit_lookup (i : Fin 1608) : some (digits i)=words[i.val]? := by
 
 attribute [irreducible] words
 
-end DiskCovering.N25.B16.Wheel.Circuit
+end DiskCovering.N25.Lower.B16.Wheel.Circuit

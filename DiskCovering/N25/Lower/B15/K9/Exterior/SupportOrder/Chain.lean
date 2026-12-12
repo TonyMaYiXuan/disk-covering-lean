@@ -7,9 +7,11 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.SupportOrder
-open Classification UnitDiskVoronoi CentralPatchBoundary CentralPatchIncidence
-open VoronoiInteriorLink VoronoiCycleFilling VoronoiFaceCoefficients VoronoiWalkChains
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
 open scoped BigOperators Classical
 
 noncomputable section
@@ -20,7 +22,7 @@ structure FaceFilling (chain : Edge C.center → ZMod 2) where
   boundary : (∑ f, coeff f • faceBoundary f) = chain
 
 def FaceFilling.of_cycle (chain : Edge C.center → ZMod 2)
-    (hcycle : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin chain = 0) :
+    (hcycle : (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin chain = 0) :
     FaceFilling C chain := by
   let : NeZero C.m := ⟨ne_of_gt C.positive⟩
   let h := existsUnique_actual_filling C.normalizedCover chain hcycle
@@ -116,14 +118,14 @@ def pathChain (start : Index D) : ℕ → Edge C.center → ZMod 2
   | length+1 => pathChain start length + atom (stepEdge C D start length)
 
 theorem path_boundary (start : Index D) (length : ℕ) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (pathChain C D start length) =
+    (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (pathChain C D start length) =
       endpoint (site D start 0) + endpoint (site D start length) := by
   induction length with
   | zero =>
     funext v
     simp [pathChain]
   | succ length ih =>
-    change (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin
+    change (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin
       (pathChain C D start length + atom (stepEdge C D start length)) = _
     rw [map_add, ih, show stepEdge C D start length =
       edgeOfAdjacent (step_adjacent C D start length) from rfl, incidence_atom]
@@ -226,4 +228,4 @@ theorem path_eval (start u v : Index D) (length : ℕ) (e : Edge C.center)
     exact pair_indicator_eval C D _ _ u v (step_adjacent C D start length) e he
 
 end
-end DiskCovering.N25.B15.NineExterior.SupportOrder
+end DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.NineExterior

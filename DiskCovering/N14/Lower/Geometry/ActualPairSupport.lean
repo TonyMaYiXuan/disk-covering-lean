@@ -9,9 +9,11 @@ public import DiskCovering.N14.Lower.Geometry.TriangleVoronoiBarrier
 disk.  At a triple vertex a small displacement on the pair bisector drops
 the third owner, while the finitely many other strict margins persist. -/
 
-namespace DiskCovering.ActualPairSupport
+namespace DiskCovering.N14.Lower.Geometry.ActualPairSupport
+open DiskCovering.Geometry.Basic (PreparedCover cross sqNorm unitDisk_iff vadd vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi StrictAffineSupport
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N14.Lower.Geometry.StrictAffineSupport
 noncomputable section
 
 theorem strict_pair_witness {budget : ℕ} {ρ : ℝ} (C : PreparedCover budget ρ)
@@ -20,7 +22,7 @@ theorem strict_pair_witness {budget : ℕ} {ρ : ℝ} (C : PreparedCover budget 
       ∀ k, k ≠ i → k ≠ j → sqDist p (C.center i) < sqDist p (C.center k) := by
   classical
   obtain ⟨p, hpint, hip, hjp⟩ :=
-    TriangleVoronoiBarrier.adjacent_has_interior_witness C hij
+    DiskCovering.N14.Lower.Geometry.TriangleVoronoiBarrier.adjacent_has_interior_witness C hij
   by_cases hexact : ∀ k, VoronoiCell C.center k p → k = i ∨ k = j
   · refine ⟨p, hpint, hip, hjp, ?_⟩
     intro k hki hkj
@@ -225,7 +227,7 @@ theorem no_boundary_pair_of_inner {budget : ℕ} {ρ : ℝ}
   classical
   intro p hp hcells
   apply hi
-  simp only [PreparedCover.boundaryOwners, unitBoundaryCells,
+  simp only [DiskCovering.Geometry.Basic.PreparedCover.boundaryOwners, unitBoundaryCells,
     Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨p, hp, hcells.1⟩
 
@@ -245,4 +247,4 @@ theorem other_face_of_inner {budget : ℕ} {ρ : ℝ}
   · exact ⟨a, haf, hia, hja⟩
 
 end
-end DiskCovering.ActualPairSupport
+end DiskCovering.N14.Lower.Geometry.ActualPairSupport

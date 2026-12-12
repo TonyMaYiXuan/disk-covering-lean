@@ -6,8 +6,12 @@ public import DiskCovering.Geometry.Rod.MeshRegionCoverage
 @[expose] public section
 
 namespace DiskCovering.N27.Upper
+open Root (radiusAt radiusAt_pos)
+open Geometry.Basic (InTriangle cross dot sqNorm sqNorm_nonneg vadd vsub)
+open Geometry.Circle (CircularCap unit_pair_chord_level)
+open Geometry.Rod (orient orient_reverse triangle_of_halfplanes)
 noncomputable section
-open Configuration Chart
+open DiskCovering.N27.Upper.Configuration Root.Chart
 
 theorem cap_of_orient_nonpos {a b p : Point}
     (ha : sqNorm a = 1) (hb : sqNorm b = 1) (hab : 0 < cross a b)
@@ -159,7 +163,7 @@ theorem polygon_fan {z : Root.Vector} (facts : CoverFacts z) {p : Point}
 
 theorem disk_regions {z : Root.Vector} (facts : CoverFacts z) (hz : Root.IsRoot z)
     {p : Point} (hp : inUnitDisk p) :
-    MeshCertificate.Contains (vertices z) initial p ∨
+    Geometry.Rod.MeshCertificate.Contains (vertices z) initial p ∨
       ∃ i : Fin 15, CircularCap (anchorsAt z i) (anchorsAt z (next i)) p := by
   by_cases hleft : ∀ i : Fin 15, 0 ≤ orient (anchorsAt z i) (anchorsAt z (next i)) p
   · obtain ⟨i,hi⟩ := polygon_fan facts hleft
@@ -173,7 +177,7 @@ theorem boundary_cap_cover {z : Root.Vector} (hz : Root.IsRoot z) (i : Fin 15)
     {p : Point} (hp : CircularCap (anchorsAt z i) (anchorsAt z (next i)) p) :
     ∃ j : Fin 27, sqDist p (centersAt z j) ≤ (z 4)^2 := by
   refine ⟨boundaryIndex (next i),?_⟩
-  exact CircularCap.distance_le (anchors_unit hz i) (anchors_unit hz (next i))
+  exact Geometry.Circle.CircularCap.distance_le (anchors_unit hz i) (anchors_unit hz (next i))
     (radiusAt_sq_lt_one hz) (boundary_contacts_right hz i).le
     (boundary_contacts_left hz (next i)).le hp
 
@@ -182,7 +186,7 @@ rewrite validity, terminal faces and boundary caps at the same chart root. -/
 theorem covers_of_facts {z : Root.Vector} (hz : Root.IsRoot z) (facts : CoverFacts z) :
     covers 27 (centersAt z) (radiusAt z) := by
   refine ⟨(radiusAt_pos hz).le, fun p hp => ?_⟩
-  exact MeshCertificate.point_covered_of_regions
+  exact Geometry.Rod.MeshCertificate.point_covered_of_regions
     (steps := steps) (v := vertices z) (faces := initial)
     (cap := fun i : Fin 15 => CircularCap (anchorsAt z i) (anchorsAt z (next i)))
     (disk_regions facts hz hp) facts.mesh_valid

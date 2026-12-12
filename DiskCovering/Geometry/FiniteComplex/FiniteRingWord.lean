@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 /-! The nonstationary steps of a closed word that uses each unoriented ring
 edge exactly once all have one common direction. -/
 
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 open Function
 open scoped Classical
@@ -286,4 +286,4 @@ theorem orderedWord_at_run {m n : ℕ} {word : Fin m → Fin n}
     omega
 
 end
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles

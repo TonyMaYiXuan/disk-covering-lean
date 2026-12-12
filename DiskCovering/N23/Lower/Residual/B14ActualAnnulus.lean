@@ -22,9 +22,10 @@ meta import DiskCovering.N23.Lower.Classification.B15Fans
 No fan-word embedding or source-incidence premise occurs in `Data`.
 The finite checked source match is transported face by face through this
 diagram and one common physical boundary rotation or reflection. -/
-namespace DiskCovering.N23.Residual.B14ActualAnnulus
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open FiniteDirectedCycles B14AnnulusCatalogue
+namespace DiskCovering.N23.Lower.Residual.B14ActualAnnulus
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue
 open scoped BigOperators Classical
 noncomputable section
 
@@ -65,11 +66,11 @@ private theorem card_filter_cast {a b : ℕ} (h : a=b) (f : Fin b → ℕ) (v : 
   subst b
   rfl
 
-theorem fan_admissible : B14AnnulusCatalogue.Admissible P.fan := by
+theorem fan_admissible : DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue.Admissible P.fan := by
   refine ⟨P.fan_sum,?_⟩
   intro i
   have hs : D.centralShell.card=7 := D.centralBoundary_size.symm.trans P.rim
-  have hinj := OriginEarStar.b14_support_injective D P.boundary hs
+  have hinj := Classification.StrictVoronoiCover.OriginEarStar.b14_support_injective D P.boundary hs
   have hpos : D.fanLength (P.rimIndex i)≠0 := by
     intro hzero
     have he := (D.fan_zero_iff_support_repeat P.outside (P.rimIndex i)).mp hzero
@@ -92,7 +93,7 @@ theorem fan_start_next (i : Fin 6) :
     D.fanOwner P.outside (P.rimIndex i.succ) 0 =
       (finRotate D.B)^[P.fan i.castSucc]
         (D.fanOwner P.outside (P.rimIndex i.castSucc) 0) := by
-  rw [D.fanOwner_first,P.rimIndex_succ,VoronoiAnnulusLink.previous,
+  rw [D.fanOwner_first,P.rimIndex_succ,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,
     Equiv.symm_apply_apply,← D.fanOwner_last P.outside (P.rimIndex i.castSucc),
     Classification.StrictVoronoiCover.fanOwner_iterate D P.outside P.caps]
   rfl
@@ -149,28 +150,28 @@ theorem role_vertices (r : Role) (hr : r.Valid P.fan) :
   cases r with
   | fan i k =>
     rw [roleFace,D.fanFace_vertices P.outside,P.fan_owner_prefix,P.fan_owner_prefix]
-    simp only [Role.face,vertices,Finset.image_insert,Finset.image_singleton,
+    simp only [B14AnnulusCatalogue.Role.face,vertices,Finset.image_insert,Finset.image_singleton,
       P.label_shallow,P.label_outer_mod,Fin.val_castSucc,Fin.val_succ,Nat.add_assoc]
   | rim i =>
     rw [roleFace,D.support_face_vertices,P.rimIndex_next,P.support_prefix]
     have hn : (finRotate 7 i).val = (i.val+1)%7 := finRotate_val i
-    simp only [Role.face,vertices,Finset.image_insert,Finset.image_singleton,
+    simp only [B14AnnulusCatalogue.Role.face,vertices,Finset.image_insert,Finset.image_singleton,
       P.label_shallow,P.label_outer_mod,← hn]
 
-def frame (a : Symmetry) : BoundaryPhase.CyclicMap D.B :=
+def frame (a : Symmetry) : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap D.B :=
   let b := a.boundaryShift P.fan
   ⟨P.outer (if a.reversed then (b.val+13)%14 else b.val),a.reversed⟩
 
 private theorem frame_owner_index (first b j : Fin 14) (rev : Bool) :
-    PhysicalFrame.owner
-        (⟨B14AnnulusCatalogue.advance first (if rev then (b.val+13)%14 else b.val),rev⟩ :
-          BoundaryPhase.CyclicMap 14) j =
-      B14AnnulusCatalogue.advance first (outerMap b rev j.val) := by
+    Classification.PhysicalFrame.owner
+        (⟨DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue.advance first (if rev then (b.val+13)%14 else b.val),rev⟩ :
+          DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 14) j =
+      DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue.advance first (outerMap b rev j.val) := by
   have h : ∀ first b j : Fin 14, ∀ rev : Bool,
-      PhysicalFrame.owner
-          (⟨B14AnnulusCatalogue.advance first (if rev then (b.val+13)%14 else b.val),rev⟩ :
-            BoundaryPhase.CyclicMap 14) j =
-        B14AnnulusCatalogue.advance first (outerMap b rev j.val) := by native_decide
+      Classification.PhysicalFrame.owner
+          (⟨DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue.advance first (if rev then (b.val+13)%14 else b.val),rev⟩ :
+            DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 14) j =
+        DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue.advance first (outerMap b rev j.val) := by native_decide
   exact h first b j rev
 
 theorem frame_owner (a : Symmetry) (j : Fin 14) :
@@ -182,8 +183,8 @@ theorem frame_owner (a : Symmetry) (j : Fin 14) :
   have h := congrArg Fin.val (frame_owner_index first (a.boundaryShift P.fan) j a.reversed)
   have hb : D.boundary.count = 14 := P.boundary
   cases hr : a.reversed <;>
-    norm_num [StrictVoronoiCover.framedOwner,frame,outer,B14AnnulusCatalogue.advance,
-      PhysicalFrame.owner,PhysicalFrame.anchor,BoundaryPhase.CyclicMap.index,
+    norm_num [Classification.StrictVoronoiCover.framedOwner,frame,outer,DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue.advance,
+      Classification.PhysicalFrame.owner,Classification.PhysicalFrame.anchor,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,
       finRotate_val,Fin.val_add,first,P.boundary,hb,hr] at h ⊢ <;> exact h
 
 theorem label_source_owner (a : Symmetry) (j : Fin 14) :
@@ -192,9 +193,9 @@ theorem label_source_owner (a : Symmetry) (j : Fin 14) :
   have hsmall : outerMap (a.boundaryShift P.fan) a.reversed j.val < 14 := by
     unfold outerMap
     split_ifs <;> exact Nat.mod_lt _ (by decide)
-  rw [Symmetry.label,dite_eq_left j.isLt,P.label_outer hsmall,P.frame_owner]
+  rw [B14AnnulusCatalogue.Symmetry.label,dite_eq_left j.isLt,P.label_outer hsmall,P.frame_owner]
 
-variable {s : Residual.Source} {a : Symmetry} (M : Matching P.fan a s)
+variable {s : DiskCovering.N23.Lower.Residual.Source} {a : Symmetry} (M : Matching P.fan a s)
 
 def sourceCenter (i : Fin s.centers) : Fin D.m := P.label (a.label P.fan i.val)
 
@@ -237,11 +238,11 @@ theorem source_face_vertices (k : Fin s.faces.length) (v : ℕ)
   apply Finset.mem_image.mpr
   refine ⟨a.label P.fan v,?_,rfl⟩
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hv
-  rcases hv with rfl | rfl | rfl <;> simp [vertices,Symmetry.face]
+  rcases hv with rfl | rfl | rfl <;> simp [vertices,B14AnnulusCatalogue.Symmetry.face]
 
 /-- Every field is derived from the actual cover, the raw annulus formula,
 and the finite checked source match. No physical binding is a premise. -/
-def sourceBinding : Candidate.PhysicalSourceBinding D s where
+def sourceBinding : DiskCovering.N23.Lower.Candidate.PhysicalSourceBinding D s where
   boundary_eq := M.boundary.trans P.boundary.symm
   boundary_le_centers := by rw [M.boundary,M.centers]; omega
   frame := P.frame a
@@ -250,23 +251,23 @@ def sourceBinding : Candidate.PhysicalSourceBinding D s where
   faceLabel := P.sourceFace M
   face_vertices := P.source_face_vertices M
 
-def sourceGeometry : Residual.DBM.Geometry s D.rho := (P.sourceBinding M).geometry
+def sourceGeometry : DiskCovering.N23.Lower.Residual.DBM.Geometry s D.rho := (P.sourceBinding M).geometry
 
 /-- The literal certified rows are now consumed on the same original
 centers, face witnesses and shifted responsibility gaps. Only the uniform
 word and the fourteen audited unsafe DBM words remain. -/
 theorem remaining_word : (∀ i,P.fan i=2) ∨
     (selectSymmetry P.fan).word P.fan∈unclosedWords := by
-  rcases B14AnnulusCatalogue.classification P.fan P.fan_admissible with h | h | ⟨s,hs,M⟩
+  rcases DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue.classification P.fan P.fan_admissible with h | h | ⟨s,hs,M⟩
   · exact Or.inl h
   · exact Or.inr h
-  · obtain ⟨record,hcheck,hsource⟩ := Directory.all_sources_certified s hs
+  · obtain ⟨record,hcheck,hsource⟩ := DiskCovering.N23.Lower.Residual.Directory.all_sources_certified s hs
     have hfalse : False := by
-      apply Residual.excludes record hcheck D.radius_nonneg D.rho_lt.le
+      apply DiskCovering.N23.Lower.Residual.excludes record hcheck D.radius_nonneg D.rho_lt.le
       rw [hsource]
       exact P.sourceGeometry M
     exact hfalse.elim
 
 end Data
 end
-end DiskCovering.N23.Residual.B14ActualAnnulus
+end DiskCovering.N23.Lower.Residual.B14ActualAnnulus

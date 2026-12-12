@@ -14,9 +14,10 @@ is counted once in the five-arc resource and is the same endpoint of
 both whole common-chord bounds. The other two patch endpoints keep
 their actual normal mates and their original paired maxima.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi SupportCapacity Geometry.EarJointEnvelope
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -61,7 +62,7 @@ theorem repeated_pp_impossible
     (hc : Fintype.card (Charge D S)=6)
     (he : C.portOwner hz 0 (C.outgoing 0)=C.portOwner hz 1 (C.incoming 1)) :
     False := by
-  have ha : C.arcs hz 3=C.arcs hz 2:=(congrArg D.arc he).symm
+  have ha : C.arcs hz 3=C.arcs hz 2:=(congrArg (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) he).symm
   have hη : (0 : ℝ)∈Set.Icc (0 : ℝ) (3/10):=by norm_num
   have h0:=patch_joint_priced_reorder D S hz hη (C.face 0)
     (C.incoming 0) (C.outgoing 0) (C.ports_ne 0)
@@ -75,10 +76,10 @@ theorem repeated_pp_impossible
   have hresource' : 1-9*(gapCap : ℝ)≤C.arcs hz 1+C.arcs hz 0+
       C.arcs hz 4+C.arcs hz 5+C.arcs hz 2 := by
     linarith only [hresource]
-  have hb:=Geometry.SixChargeRepeatedPPPriceInput.envelope_strict
+  have hb:=DiskCovering.N23.Lower.Geometry.SixChargeRepeatedPPPriceInput.envelope_strict
     (C.arcs_mem hz 1) (C.arcs_mem hz 0)
     (C.arcs_mem hz 4) (C.arcs_mem hz 5) (C.arcs_mem hz 2) hresource'
-  simp only [Geometry.SixChargeRepeatedPPPrice.capacity] at hb
+  simp only [DiskCovering.N23.Lower.Geometry.SixChargeRepeatedPPPrice.capacity] at hb
   linarith only [hd,hb]
 
 end SixChargeAdjacentCycle
@@ -164,4 +165,4 @@ theorem r1_six_charge_normal_patch_repeat_exists
     exact (hne (congrArg Sum.inr hp)).elim
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

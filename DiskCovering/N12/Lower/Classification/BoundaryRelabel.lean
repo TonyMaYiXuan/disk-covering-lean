@@ -10,9 +10,9 @@ public import DiskCovering.N12.Lower.Classification.GlueLabels
 deletion.  Interior labels use the fixed enumerations of their actual
 reachability partition, so recovery retains the original labels. -/
 
-namespace DiskCovering.N12.Classification.BoundaryRoot
-open DiskCovering.FiniteLinkEuler
-open PartitionLabels DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification.BoundaryRoot
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Classification.PartitionLabels DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
@@ -306,7 +306,7 @@ theorem left_boundary_transport (hproper : 3 ≤ r.vertex.val+1)
     boundaryPair B (r.leftSite x).val (r.leftSite y).val ∨
       (containsVertex fs r.face (r.leftSite x).val ∧
         containsVertex fs r.face (r.leftSite y).val)
-  rw [BadGlueLabels.boundaryPair_linear hproper,BadGlueLabels.boundaryPair_linear hB]
+  rw [DiskCovering.N12.Lower.Classification.BadGlueLabels.boundaryPair_linear hproper,DiskCovering.N12.Lower.Classification.BadGlueLabels.boundaryPair_linear hB]
   simp only [containsVertex]
   rw [r.face_eq]
   simp only [faceVertices,Finset.mem_insert,Finset.mem_singleton]
@@ -326,7 +326,7 @@ theorem right_boundary_transport (hproper : 3 ≤ B-r.vertex.val)
       (containsVertex fs r.face (r.sideCollapse true (r.rightLabel x)).val ∧
         containsVertex fs r.face (r.sideCollapse true (r.rightLabel y)).val)
   rw [r.rightLabel_collapse,r.rightLabel_collapse,
-    BadGlueLabels.boundaryPair_linear hproper,BadGlueLabels.boundaryPair_linear hB]
+    DiskCovering.N12.Lower.Classification.BadGlueLabels.boundaryPair_linear hproper,DiskCovering.N12.Lower.Classification.BadGlueLabels.boundaryPair_linear hB]
   simp only [containsVertex]
   rw [r.face_eq]
   simp only [faceVertices,Finset.mem_insert,Finset.mem_singleton]
@@ -342,4 +342,4 @@ theorem side_boundary_transport (side : Bool) (hproper : 3 ≤ r.sideBoundaryCou
   · exact r.right_boundary_transport hproper x y hne
 
 end
-end DiskCovering.N12.Classification.BoundaryRoot
+end DiskCovering.N12.Lower.Classification.BoundaryRoot

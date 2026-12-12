@@ -20,11 +20,12 @@ classification.  The sharper angle cap used by the N12 certificates is
 transported separately in `ActualData`.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (PreparedRadialCover)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
 
 /-- The six families in the contract, in the stated order. -/
 inductive Family where
@@ -76,7 +77,7 @@ theorem family_unique {f g : Family}
 /-- Exact rational Taylor check: `sin(3/8)` is greater than `4/11`.
 Only a closed Boolean expression is evaluated by the Lean kernel. -/
 theorem sin_three_eighths_lower : (4 : ℝ)/11 ≤ Real.sin (3/8) := by
-  have h := (RationalTrig.sinRadianBounds_sound
+  have h := (Exact.Interval.RationalTrig.sinRadianBounds_sound
     (3/8) (4/11) (3/8) (by decide +kernel)).1
   norm_num at h ⊢
   exact h
@@ -114,4 +115,4 @@ theorem actual_six_families {R : ℝ}
   exact family_of_counts hB (by omega) hN
 
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

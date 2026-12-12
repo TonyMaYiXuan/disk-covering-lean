@@ -8,9 +8,9 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 The codomain can be any type; no geometric orientation or injectivity is
 assumed by this elementary uniqueness lemma. -/
 
-namespace DiskCovering.FiniteCyclicRecurrence
+namespace DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence
 
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 theorem unique {V : Type*} {n : ℕ} (hn : 0 < n) (f : V → V)
     (a b : Fin n → V)
@@ -36,4 +36,4 @@ theorem finCongr_rotate {n m : ℕ} (h : n = m) (i : Fin n) :
   subst m
   rfl
 
-end DiskCovering.FiniteCyclicRecurrence
+end DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence

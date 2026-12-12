@@ -4,10 +4,12 @@ public import DiskCovering.N26.Lower.Minimality.OwnerCuts
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.OwnerCuts.Cut
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle VoronoiInteriorLink
-open VoronoiFaceCoefficients VoronoiCycleFilling VoronoiFaceOrientation VoronoiWalkChains
-open TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.Minimality.OwnerCuts.Cut
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -26,7 +28,7 @@ private theorem radial_zero (zI : z∈interiorSites D.center) {w : Fin D.m}
   change edgeCoefficient _ e=0
   rw [P.coefficient]
   simp only [chain,Pi.add_apply,atom,ite_eq_right ea,ite_eq_right eb,add_zero]
-  by_cases h : e.val∈D.boundary.boundaryEdges
+  by_cases h : e.val∈(DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary)
   · obtain ⟨j,hj⟩ := (on_rim D hb e).mp h
     have phys := congrArg Subtype.val hj
     change (rimEdge D hb j).val={owner D hb b,w} at phys
@@ -54,7 +56,7 @@ theorem incoming_side_zero (zI : z∈interiorSites D.center) (f : D.Face)
     (dir : (z,owner D hb b)∈directedEdges (positiveTriangle f)) : P.coeff f=0 := by
   let t := finCongr hb.symm b
   let B := owner D hb b
-  let S := VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half t
+  let S := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half t
   let left := fun j : Fin (S.length-1) => (⟨j.val,by have := j.isLt; omega⟩ : Fin S.length)
   let right := fun j : Fin (S.length-1) => (⟨j.val+1,by have := j.isLt; omega⟩ : Fin S.length)
   have shape (j : Fin (S.length-1)) : (S.face j).val={B,S.vertex (left j),S.vertex (right j)} := S.face_vertices j
@@ -68,15 +70,15 @@ theorem incoming_side_zero (zI : z∈interiorSites D.center) (f : D.Face)
     intro eq
     have e : (B,S.vertex (left q))∈directedEdges (positiveTriangle (S.face q)) := S.face_direction q
     rw [hq,←eq] at e
-    exact CentralPatchIncidence.positive_no_reverse D.normalizedCover f dir e
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f dir e
   have zr : z=S.vertex (right q) := by
     rw [←hq,shape] at hzf
     simpa only [Finset.mem_insert,Finset.mem_singleton,bz,different,false_or] using hzf
-  have prev : D.boundary.owner (VoronoiBoundaryLink.prev D.boundary t)=
+  have prev : D.boundary.owner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary t)=
       owner D hb ((finRotate 15).symm b) := by
     apply congrArg D.boundary.owner
-    apply (VoronoiBoundaryLink.eq_prev_of_next D.boundary ?_).symm
-    rw [←OwnerCuts.next D hb ((finRotate 15).symm b),(finRotate _).apply_symm_apply]
+    apply (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.eq_prev_of_next D.boundary ?_).symm
+    rw [←DiskCovering.N26.Lower.Minimality.OwnerCuts.next D hb ((finRotate 15).symm b),(finRotate _).apply_symm_apply]
   have step_zero (j : Fin (S.length-1)) (jq : j.val≤q.val)
       (adj : VoronoiAdjacent D.center B (S.vertex (left j))) :
       edgeCoefficient P.coeff (edgeOfAdjacent adj)=0 := by
@@ -98,15 +100,15 @@ theorem incoming_side_zero (zI : z∈interiorSites D.center) (f : D.Face)
       have first : S.vertex (left j)=owner D hb (finRotate 15 b) := by
         rw [show left j=⟨0,by have := S.length_ge_two; omega⟩ from Fin.ext rfl,S.first_eq]
         change D.boundary.owner (D.boundary.next t)=D.boundary.owner (finCongr hb.symm (finRotate 15 b))
-        rw [OwnerCuts.next D hb b]
+        rw [DiskCovering.N26.Lower.Minimality.OwnerCuts.next D hb b]
       let edge := adjacent_in (S.face j) (S.vertex_ne (left j)).symm (center j) (lo j)
       let e := edgeOfAdjacent edge
       have ne : e=rimEdge D hb b := by
         apply Subtype.ext
         change {owner D hb b,S.vertex (left j)}=(rimEdge D hb b).val
         rw [first,rim_val]
-      have mark : e.val∈D.boundary.boundaryEdges := (on_rim D hb _).mpr ⟨b,ne.symm⟩
-      obtain ⟨p,hp,h₁,h₂⟩ := (D.boundary.pair_mem_boundaryEdges_iff D.normalizedCover D.rho_half e.src_ne_dst).mp
+      have mark : e.val∈(DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.boundary) := (on_rim D hb _).mpr ⟨b,ne.symm⟩
+      obtain ⟨p,hp,h₁,h₂⟩ := ((DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.pair_mem_boundaryEdges_iff D.boundary) D.normalizedCover D.rho_half e.src_ne_dst).mp
         (e.val_eq ▸ mark)
       apply boundary_edge_face_zero D.normalizedCover P.coeff e (step_zero j kq edge) hp h₁ h₂
       exact Finset.insert_subset_iff.mpr ⟨center j,Finset.singleton_subset_iff.mpr (lo j)⟩
@@ -126,4 +128,4 @@ theorem incoming_side_zero (zI : z∈interiorSites D.center) (f : D.Face)
   exact propagate q.val le_rfl q.isLt
 
 end
-end DiskCovering.N26.Minimality.OwnerCuts.Cut
+end DiskCovering.N26.Lower.Minimality.OwnerCuts.Cut

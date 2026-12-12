@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 /-! A balanced orientation of the edges of one finite simple ring is
 coherent: all edges run in the same cyclic direction. -/
 
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 open Function
 
@@ -79,4 +79,4 @@ theorem coherent_cycle_orientation {n : ℕ} (hn : 3 ≤ n)
       exact False.elim (hrev _ _ hzero hz)
     · exact hi
 
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles

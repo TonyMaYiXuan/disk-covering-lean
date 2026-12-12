@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreShortEars
 /-! Actual outer edges and their original mixed-face rows.  The explicit
 non-ear hypothesis is discharged by the separate ear exclusion. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 
 noncomputable section
@@ -200,4 +201,4 @@ theorem twoCore_ear_base_unique_BBI (ρ : ℝ) (s : TwoCoreInput ρ)
   exact (s.faces_nodup.get_inj_iff.mp hrows).symm
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

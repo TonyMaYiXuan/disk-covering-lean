@@ -4,7 +4,10 @@ public import DiskCovering.N24.Lower.Classification.CaseCover
 
 @[expose] public section
 
-namespace DiskCovering.N24.Classification
+namespace DiskCovering.N24.Lower.Classification
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Proof (NoStrictCover)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
 def Excluded (R : ℝ) (k : Layer) : Prop :=
   ∀ (ρ : ℝ) (D : RadialStrictVoronoiCover 24 R), ρ < R → Realizes R ρ k D → False
@@ -20,4 +23,4 @@ theorem no_strict_cover_of_layers {R : ℝ} (hR : R ≤ comparisonRadius)
   | b15 => exact h15 ρ D hρ h
   | b16 => exact h16 ρ D hρ h
 
-end DiskCovering.N24.Classification
+end DiskCovering.N24.Lower.Classification

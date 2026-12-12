@@ -13,9 +13,9 @@ orders its positions and identifies its two kinds of steps.  Transport
 from actual BBI/BII faces to these states belongs to the consumer.
 -/
 
-namespace DiskCovering.FiniteAnnularWord
+namespace DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord
 
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -391,4 +391,4 @@ theorem changing_step_lastIndex (t : Fin W.length)
 end OrderedWord
 
 end
-end DiskCovering.FiniteAnnularWord
+end DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord

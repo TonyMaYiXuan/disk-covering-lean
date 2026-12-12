@@ -4,7 +4,7 @@ public import DiskCovering.Basic
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Proof
 
 /-- Exclude every strict competitor for the original covering predicate. -/
 def NoStrictCover (n : ℕ) (R : ℝ) : Prop :=
@@ -15,4 +15,4 @@ theorem lower_bound_of_no_strict_cover {n : ℕ} {R : ℝ}
   obtain ⟨c, hc⟩ := hr
   exact le_of_not_gt (h c r hc)
 
-end DiskCovering
+end DiskCovering.Proof

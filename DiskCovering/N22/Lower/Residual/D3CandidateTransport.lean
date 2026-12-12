@@ -14,9 +14,9 @@ The finite binding record below contains only labels and face incidences.
 The circular lift and all distance inequalities are constructed here.
 -/
 
-namespace DiskCovering.N22.Residual.D3CandidateTransport
+namespace DiskCovering.N22.Lower.Residual.D3CandidateTransport
 
-open Classification UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.N22.Lower.Residual.Classification DiskCovering.N22.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -28,7 +28,7 @@ structure ActualData (D : StrictVoronoiCover) where
   base : Fin D.B
   site : Fin 22 → Fin D.m
   face : Fin 28 → D.Face
-  face_mem : ∀ f k,site (N22.faces f k)∈(face f).val
+  face_mem : ∀ f k,site (N22.Root.faces f k)∈(face f).val
   owner_before : ∀ e,site (Candidate.Joint.owner e 0)=
     D.boundary.owner (D.ownerPrevious (D.ownerAdvance base e.val))
   owner_after : ∀ e,site (Candidate.Joint.owner e 1)=
@@ -75,7 +75,7 @@ theorem fourteen_window_sum (hB : D.B=14) (base : Fin D.B) :
     exact hB.le
   have hs := D.ownerWindow_sum_eq (Or.inr hB) base (show 14≤D.B by omega)
   rw [hall] at hs
-  simpa only [D.arc_sum] using hs.symm
+  simpa only [(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)] using hs.symm
 
 def ActualData.lift (hB : D.B=14) (A : ActualData D) :
     Candidate.Joint.CyclicLift A.distances.anchor where
@@ -86,7 +86,7 @@ def ActualData.lift (hB : D.B=14) (A : ActualData D) :
     change 2*Real.pi*D.liftedBoundaryTurn A.base 14=
       2*Real.pi*D.liftedBoundaryTurn A.base 0+2*Real.pi
     rw [D.liftedBoundaryTurn_zero]
-    dsimp [StrictVoronoiCover.liftedBoundaryTurn]
+    dsimp [DiskCovering.N22.Lower.Classification.StrictVoronoiCover.liftedBoundaryTurn]
     rw [hs]
     ring
   gap_nonneg := by
@@ -95,7 +95,7 @@ def ActualData.lift (hB : D.B=14) (A : ActualData D) :
       2*Real.pi*D.liftedBoundaryTurn A.base i.val
     rw [D.liftedBoundaryTurn_succ]
     have hm := mul_nonneg (by positivity : 0≤2*Real.pi)
-      (D.arc_pos (D.ownerAdvance A.base i.val)).le
+      ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) (D.ownerAdvance A.base i.val)).le
     nlinarith
   gap_upper := by
     intro i
@@ -118,4 +118,4 @@ theorem ActualData.excludes (hB : D.B=14) (A : ActualData D) : False := by
   exact (not_le_of_gt D.rho_lt) h
 
 end
-end DiskCovering.N22.Residual.D3CandidateTransport
+end DiskCovering.N22.Lower.Residual.D3CandidateTransport

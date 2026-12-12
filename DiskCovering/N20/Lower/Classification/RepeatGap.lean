@@ -3,7 +3,6 @@ module
 public import DiskCovering.Exact.Interval.RationalTrigBounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Tactic
-
 meta import DiskCovering.Exact.Interval.RationalTrigBounds
 
 @[expose] public section
@@ -18,7 +17,7 @@ This file proves only the repeated-owner charge.  Existence of a genuine
 supported cycle and the F/J capacity semantics are separate obligations.
 -/
 
-namespace DiskCovering.N20.Classification.RepeatGap
+namespace DiskCovering.N20.Lower.Classification.RepeatGap
 
 structure Quartic where
   c0 : ℚ
@@ -206,9 +205,9 @@ theorem separationPolynomial_pos {T : ℝ} (hT : (51/25 : ℝ) ≤ T) :
     0 < separationPolynomial.eval T := sound actual actual_check hT
 
 theorem cosine_gate : Real.cos (Real.pi/15) < (1223/1250 : ℝ) := by
-  have hc : RationalTrig.checkCosTurn (1/30) (9781/10000) (4891/5000) = true :=
+  have hc : Exact.Interval.RationalTrig.checkCosTurn (1/30) (9781/10000) (4891/5000) = true :=
     by native_decide
-  have h := (RationalTrig.cosTurnBounds_sound (1/30) (9781/10000) (4891/5000) hc).2
+  have h := (Exact.Interval.RationalTrig.cosTurnBounds_sound (1/30) (9781/10000) (4891/5000) hc).2
   norm_num at h
   convert lt_of_le_of_lt h (by norm_num : (4891/5000 : ℝ) < 1223/1250) using 1
   congr 1
@@ -383,4 +382,4 @@ theorem physical_repeat_gap {U a : ℝ} (hU0 : 0 < U) (hU : U < 1/3)
       Real.arcsin (1/(radialT U a-1))/Real.pi < 1/15 :=
   repeat_gap (radialT_gt_two hU0 hU ha0 ha)
 
-end DiskCovering.N20.Classification.RepeatGap
+end DiskCovering.N20.Lower.Classification.RepeatGap

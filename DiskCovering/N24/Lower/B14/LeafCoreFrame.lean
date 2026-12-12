@@ -5,8 +5,8 @@ public import DiskCovering.N24.Lower.B14.LeafLayoutData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafCoreFrame
-open CompactData LeafCore
+namespace DiskCovering.N24.Lower.B14.LeafCoreFrame
+open Exact.Certificate.CompactStream DiskCovering.N24.Lower.B14.LeafCore
 open scoped BigOperators
 
 structure Frame where
@@ -26,12 +26,12 @@ def key (f g : Finset (Fin 8)) (r : Fin 8) :=
   ((min (mask f) (mask g))*256+(max (mask f) (mask g)))*8+r.val
 
 def decodedLabels (F : Frame) (t : ℕ) : Finset (Fin 8) :=
-  ((Finset.univ : Finset (Fin 8)).filter (fun i => LeafLayouts.has t (14+i.val))).image F.shell
+  ((Finset.univ : Finset (Fin 8)).filter (fun i => DiskCovering.N24.Lower.B14.LeafLayouts.has t (14+i.val))).image F.shell
 
 def binds (f g : Finset (Fin 8)) (r : Fin 8) (F : Frame) : Bool :=
   let grp := F.group false
-  decide (F.shell ⟨LeafRoutes.root grp%8,by omega⟩=r) &&
-    (LeafLayouts.core grp).all (fun t =>
+  decide (F.shell ⟨DiskCovering.N24.Lower.B14.LeafRoutes.root grp%8,by omega⟩=r) &&
+    (DiskCovering.N24.Lower.B14.LeafLayouts.core grp).all (fun t =>
       let p := decodedLabels F t
       decide (14≤t/576 ∧ t/576<t/24%24 ∧ t/24%24<t%24 ∧ t%24≤22) &&
         if t%24=22 then decide (p∈deepPairs f g) else decide (p=f ∨ p=g))
@@ -59,4 +59,4 @@ theorem has_frame {lookup : ℕ → Option Frame} (ok : coverage lookup=true)
   | none => simp [e] at hit
   | some F => exact ⟨F,by simpa [e] using hit⟩
 
-end DiskCovering.N24.B14.LeafCoreFrame
+end DiskCovering.N24.Lower.B14.LeafCoreFrame

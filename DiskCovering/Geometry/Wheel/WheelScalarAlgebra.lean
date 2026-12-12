@@ -16,7 +16,7 @@ No numerical test, opaque positivity oracle, or extra axiom is used here.
 
 -/
 
-namespace DiskCovering.WheelScalarAlgebra
+namespace DiskCovering.Geometry.Wheel.WheelScalarAlgebra
 noncomputable section
 
 /-- Eliminate the cosine parameter from the derivative at the regular wheel.
@@ -147,4 +147,4 @@ theorem sectorSecondFormula_nonpos {r alpha : ℝ}
   exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (by positivity)) (by positivity)
 
 end
-end DiskCovering.WheelScalarAlgebra
+end DiskCovering.Geometry.Wheel.WheelScalarAlgebra

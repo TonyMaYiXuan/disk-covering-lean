@@ -11,10 +11,12 @@ public import DiskCovering.N15.Lower.Classification.ActualLinks
 An arc is charged with its full original responsibility, even if its two
 endpoints reach the common inner center through two different actual faces.
 -/
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 open scoped BigOperators
-open UnitDiskVoronoi PolarChordDistance RelativeBoundaryAngle CircleArcConvexity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Circle.CircleArcConvexity
 
 noncomputable section
 
@@ -33,6 +35,8 @@ theorem arcsin_three_majorant_lt_cap :
   exact (not_lt_of_ge hs) three_radiusMajorant_lt_sin_sixRodCap
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -100,7 +104,7 @@ theorem responsibility_sum_le_of_three_rod_endpoints (hρ : ρ < radiusMajorant)
     constructor <;> nlinarith
   have hdis (i : Fin D.boundaryCount) (hiS : i ∈ owners)
       (j : Fin D.boundaryCount) (hjS : j ∈ owners) (hij : i ≠ j) :
-      BoundaryArcCapacity.CircleInteriorsDisjoint (lo i) (hi i) (lo j) (hi j) := by
+      DiskCovering.Geometry.Radial.BoundaryArcCapacity.CircleInteriorsDisjoint (lo i) (hi i) (lo j) (hi j) := by
     intro x hx y hy heq
     let u := x/(2*Real.pi)
     let v := y/(2*Real.pi)
@@ -129,7 +133,7 @@ theorem responsibility_sum_le_of_three_rod_endpoints (hρ : ρ < radiusMajorant)
     have hvPoint : unitPoint y = boundaryPoint v := by
       rw [unitPoint_eq_boundaryPoint]
     rwa [huPoint,hvPoint] at heq
-  have hbudget := FiniteArcCapacity.sum_arc_lengths_le owners lo hi hr0 hrhalf
+  have hbudget := DiskCovering.Geometry.Radial.FiniteArcCapacity.sum_arc_lengths_le owners lo hi hr0 hrhalf
     hord hshort (fun i hiS => (hends i hiS).1) (fun i hiS => (hends i hiS).2) hdis
   have hsum : (∑ i ∈ owners,(hi i-lo i)) =
       2*Real.pi*(∑ i ∈ owners,D.responsibility i) := by
@@ -207,4 +211,4 @@ theorem fan_steps_of_actual_faces (hρ : ρ < radiusMajorant)
 
 end ActualBoundaryData
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

@@ -6,9 +6,12 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CyclicClock
-open UnitDiskVoronoi BoundaryPhase OriginalRodLabels PathExclusion
-open Kernels.RodWindows Kernels.SignedBudget Exact.IntegerDifferenceClosure
+namespace DiskCovering.N24.Lower.B16.CyclicClock
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.BoundaryPhase DiskCovering.Geometry.Radial.BoundaryPhase DiskCovering.N24.Lower.B16.OriginalRodLabels DiskCovering.N24.Lower.B16.PathExclusion
+open DiskCovering.N24.Lower.Exact.Kernels.RodWindows DiskCovering.N24.Lower.Exact.Kernels.SignedBudget DiskCovering.Exact.Root.IntegerDifferenceClosure
 open scoped BigOperators
 noncomputable section
 
@@ -27,13 +30,13 @@ private theorem forward (s i : Port) :
     cut s false i=finRotate 16 (owner s false i) ∧
       owner s false (finRotate 16 i)=finRotate 16 (owner s false i) := by
   constructor <;> apply Fin.ext <;>
-    simp only [cut,indices,CyclicMap.index,owner,Bool.false_eq_true,ite_false,Fin.val_mk,
-      FiniteDirectedCycles.finRotate_val] <;> omega
+    simp only [cut,indices,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,owner,Bool.false_eq_true,ite_false,Fin.val_mk,
+      DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] <;> omega
 
 private theorem backward (s i : Port) :
     cut s true i=owner s true i ∧ finRotate 16 (owner s true (finRotate 16 i))=owner s true i := by
   constructor <;> apply Fin.ext <;>
-    simp only [cut,indices,CyclicMap.index,owner,ite_true,Fin.val_mk,FiniteDirectedCycles.finRotate_val]
+    simp only [cut,indices,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,owner,ite_true,Fin.val_mk,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   have hs := s.isLt
   have hi := i.isLt
   omega
@@ -48,12 +51,12 @@ theorem raw_period : raw D hb 16=raw D hb 0+1 := by
   simp only [raw,a,b,D.boundary.period]
   rfl
 
-theorem raw_step (i : Port) : raw D hb (i.val+1)-raw D hb i.val=D.arc (port D hb i) := by
+theorem raw_step (i : Port) : raw D hb (i.val+1)-raw D hb i.val=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (port D hb i) := by
   have a : (⟨min (i.val+1) 16,by omega⟩:Fin (D.B+1))=(port D hb i).succ :=
     Fin.ext (Nat.min_eq_left (by omega))
   have b : (⟨min i.val 16,by omega⟩:Fin (D.B+1))=(port D hb i).castSucc :=
     Fin.ext (Nat.min_eq_left i.isLt.le)
-  simp only [raw,a,b,RadialStrictVoronoiCover.arc]
+  simp only [raw,a,b,Energy.Analytic.RadialStrictVoronoiCover.arc]
 
 def turn (s : Port) (rev : Bool) := (indices s rev).turn (raw D hb)
 def pose (s : Port) (rev : Bool) := (indices s rev).frame (raw D hb)
@@ -74,14 +77,14 @@ theorem pin_cells (s : Port) (rev : Bool) (i : Port) :
   cases rev
   · obtain ⟨cutIndex,next⟩ := forward s i
     have p : physicalPin D hb s false i=D.boundary.switch (port D hb (owner s false i)) := by
-      rw [physicalPin,cutpoint,cutIndex,D.boundary.switch_eq_next_start,OriginalSwitchEnergy.next_port]
-    rw [p,next,←OriginalSwitchEnergy.next_port]
+      rw [physicalPin,cutpoint,cutIndex,D.boundary.switch_eq_next_start,DiskCovering.N24.Lower.B16.OriginalSwitchEnergy.next_port]
+    rw [p,next,←DiskCovering.N24.Lower.B16.OriginalSwitchEnergy.next_port]
     exact D.boundary.switch_cells _
   · obtain ⟨cutIndex,next⟩ := backward s i
     have p : physicalPin D hb s true i=D.boundary.switch (port D hb (owner s true (finRotate 16 i))) := by
-      rw [physicalPin,cutpoint,cutIndex,D.boundary.switch_eq_next_start,OriginalSwitchEnergy.next_port,next]
+      rw [physicalPin,cutpoint,cutIndex,D.boundary.switch_eq_next_start,DiskCovering.N24.Lower.B16.OriginalSwitchEnergy.next_port,next]
     obtain ⟨a,b⟩:=D.boundary.switch_cells (port D hb (owner s true (finRotate 16 i)))
-    rw [OriginalSwitchEnergy.next_port,next] at b
+    rw [DiskCovering.N24.Lower.B16.OriginalSwitchEnergy.next_port,next] at b
     rw [p]
     exact ⟨b,a⟩
 
@@ -100,7 +103,7 @@ def physical (hu : D.rho≤comparisonRadius) (s : Port) (rev : Bool) : Clock whe
     let j : Port := ⟨(indices s rev).gapIndex i,(indices s rev).gapIndex_lt i⟩
     change raw D hb (j.val+1)-raw D hb j.val ∈ _
     rw [raw_step]
-    exact ⟨(D.arc_pos _).le,original_gap_cap D hu _⟩
+    exact ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le,original_gap_cap D hu _⟩
 
 namespace Clock
 variable (C : Clock)
@@ -130,7 +133,7 @@ theorem step (i j : Port) (h : (i.val+1)%16=j.val) :
 
 theorem base_bounds : Bounds (fun i => (unit:ℝ)*C.θ i) base := by
   intro i j
-  rw [Kernels.RodWindows.read, base, matrixOfFn_get]
+  rw [DiskCovering.N24.Lower.Exact.Kernels.RodWindows.read, base, matrixOfFn_get]
   by_cases same : i=j
   · simp [same]
   simp only [same,ite_false]
@@ -151,11 +154,11 @@ theorem base_bounds : Bounds (fun i => (unit:ℝ)*C.θ i) base := by
   · have h := (C.order j i b).1;norm_num [top,unit];linarith
 
 theorem edge_floor (z : V → Point) (h : ∀ i,z (pin i)=boundaryPoint (C.θ i)) :
-    (energyFloor:ℝ)≤(StressPacket.edges.map (edgeEnergy z)).sum := by
+    (energyFloor:ℝ)≤(DiskCovering.N24.Lower.B16.StressPacket.edges.map (edgeEnergy z)).sum := by
   let g (i : Port) := 2*Real.pi*(C.t (i.val+1)-C.t i.val)
   have total : ∑ i : Port,g i=2*Real.pi := by
-    rw [show (∑ i : Port,g i)=2*Real.pi*(∑ i,BoundaryPhase.gap 16 C.t i) by rw [Finset.mul_sum];rfl,
-      BoundaryPhase.sum_gap_of_period C.period,mul_one]
+    rw [show (∑ i : Port,g i)=2*Real.pi*(∑ i,DiskCovering.Geometry.Radial.BoundaryPhase.gap 16 C.t i) by rw [Finset.mul_sum];rfl,
+      DiskCovering.Geometry.Radial.BoundaryPhase.sum_gap_of_period C.period,mul_one]
   have hj (i : Port) : g i∈Set.Icc (0:ℝ) (1/2) := by
     obtain ⟨lo,hi⟩ := C.gaps i
     have u := mul_le_mul_of_nonneg_left hi Real.pi_pos.le
@@ -168,7 +171,7 @@ theorem edge_floor (z : V → Point) (h : ∀ i,z (pin i)=boundaryPoint (C.θ i)
   simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,
     nsmul_eq_mul,← Finset.mul_sum,Finset.sum_sub_distrib,total] at H
   have low : (energyFloor:ℝ)≤∑ i,arcEnergy (g i) := by norm_num at H;nlinarith [energy_at_mean]
-  have es : StressPacket.edges=List.ofFn (fun i : Port => (pin i,pin (finRotate 16 i))) := by decide +kernel
+  have es : DiskCovering.N24.Lower.B16.StressPacket.edges=List.ofFn (fun i : Port => (pin i,pin (finRotate 16 i))) := by decide +kernel
   rw [es,List.map_ofFn,List.sum_ofFn]
   apply low.trans_eq
   refine Finset.sum_congr rfl ?_
@@ -178,12 +181,12 @@ theorem edge_floor (z : V → Point) (h : ∀ i,z (pin i)=boundaryPoint (C.θ i)
     by_cases hi : i.val+1<16
     · have hv : j.val=i.val+1 := by
         change (finRotate 16 i).val = _
-        rw [FiniteDirectedCycles.finRotate_val, Nat.mod_eq_of_lt hi]
+        rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val, Nat.mod_eq_of_lt hi]
       simp [θ,hv]
     · have hv : i.val+1=16 := by have := i.isLt;omega
       have hj : j.val=0 := by
         change (finRotate 16 i).val = _
-        rw [FiniteDirectedCycles.finRotate_val, hv]
+        rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val, hv]
       simp [θ,hj,hv,C.period,boundaryPoint_period_one]
   change arcEnergy (2*Real.pi*(C.t (i.val+1)-C.t i.val))=edgeEnergy z (pin i,pin j)
   rw [edgeEnergy,h,h,←e,consecutive_energy]
@@ -191,4 +194,4 @@ theorem edge_floor (z : V → Point) (h : ∀ i,z (pin i)=boundaryPoint (C.θ i)
 
 end Clock
 end
-end DiskCovering.N24.B16.CyclicClock
+end DiskCovering.N24.Lower.B16.CyclicClock

@@ -11,13 +11,15 @@ fed to the F/G geometry.  The face, both endpoints, and the boundary owner
 are chosen from the already proved real second-incidence theorem.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (blend length)
 
-open FiniteDirectedCycles PolarChordDistance
+open Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Wheel.PolarChordDistance
 
 noncomputable section
 
 namespace ActualBoundaryData
+open Geometry.Basic (blend length)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -71,4 +73,4 @@ theorem reducedInnerCycle_counts (hρ : ρ < radiusMajorant)
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

@@ -1,11 +1,11 @@
 module
 
-public import DiskCovering.N26.Lower.Candidate.Hessian.Blocks.Block000
-meta import DiskCovering.N26.Lower.Candidate.Hessian.Blocks.Block000
+public import DiskCovering.N26.Lower.Candidate.Hessian.Blocks
+meta import DiskCovering.N26.Lower.Candidate.Hessian.Blocks
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 
 abbrev actual := Block000.packet
 
@@ -88,4 +88,4 @@ theorem actual_job (j : Job) (hj : j ∈ jobs) :
   subst part
   exact block_sound actual (actual_blocks k) j hmem
 
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

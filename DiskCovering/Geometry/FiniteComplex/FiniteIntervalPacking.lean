@@ -14,7 +14,7 @@ It is the common length budget for boundary caps and disjoint central cones;
 no Lebesgue measure, integration or winding-number API is required.
 -/
 
-namespace DiskCovering.FiniteIntervalPacking
+namespace DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
 
 open scoped BigOperators
 
@@ -108,4 +108,4 @@ theorem sum_lengths_le {ι : Type*} (s : Finset ι) (lo hi : ι → ℝ)
   rw [hsum] at hp
   exact hp
 
-end DiskCovering.FiniteIntervalPacking
+end DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking

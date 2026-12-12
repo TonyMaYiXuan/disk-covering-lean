@@ -9,9 +9,10 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverage
 Guard counts come from original cumulative cap spans.  Empty runs do not
 create a new outer guard, including runs across the cyclic cut. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.ModelNecessity
+namespace DiskCovering.N20.Lower.Classification.NormalForms.ModelNecessity
+open Geometry.Basic (length)
 
-open CoreEnumeration
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 open scoped BigOperators
 noncomputable section
 
@@ -167,4 +168,4 @@ theorem all_fans_nonempty_of_guard_count (fans : FanRow)
     · exact ih htail f hf
 
 end
-end DiskCovering.N20.Classification.NormalForms.ModelNecessity
+end DiskCovering.N20.Lower.Classification.NormalForms.ModelNecessity

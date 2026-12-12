@@ -22,10 +22,12 @@ labels.  No planar-embedding, link-connectivity or annulus hypothesis is an
 input.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi VoronoiInteriorLink FiniteLinkEuler
-open VoronoiFaceCoefficients
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
 open scoped BigOperators
 noncomputable section
 
@@ -111,7 +113,7 @@ theorem unit_pair_face_count {i j : Fin D.m} (hij : i≠j)
     (Finset.univ.filter (fun f : D.Face=>i∈f.val ∧ j∈f.val)).card=1 := by
   classical
   obtain ⟨q,k,_,hki,hkj,hqi,hqj,hqk⟩ :=
-    RadialBoundaryVertices.boundary_switch_has_inner_triple
+    Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices.boundary_switch_has_inner_triple
       D.normalizedCover D.rho_half hij hp hi hj
   obtain ⟨f,hf,_⟩ := D.triple_tie_exhaustive
     hij hkj.symm hki.symm hqi hqj hqk
@@ -123,7 +125,7 @@ theorem unit_pair_face_count {i j : Fin D.m} (hij : i≠j)
   simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_singleton]
   constructor
   · rintro ⟨hgi,hgj⟩
-    exact BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
+    exact Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
       hij hp hi hj g f hgi hgj hfi hfj
   · rintro rfl
     exact ⟨hfi,hfj⟩
@@ -166,7 +168,7 @@ theorem nonunit_pair_face_count {i j : Fin D.m}
     · exact False.elim (hno pmin hbd ⟨hmini,hminj⟩)
     · exact hf
   obtain ⟨g,hgf,hgi,hgj⟩ : ∃ g : D.Face,g≠f ∧ i∈g.val ∧ j∈g.val := by
-    rcases RadialFaceExtension.face_pair_boundary_or_second D.normalizedCover
+    rcases Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second D.normalizedCover
         f hfi hfj hij.1 with ⟨p,hp,hpi,hpj⟩ | hg
     · exact False.elim (hno p hp ⟨hpi,hpj⟩)
     · exact hg
@@ -234,7 +236,7 @@ theorem ownerLink_endpoints_reachable (i : Fin D.B) :
     (activeLink D.center (D.boundary.owner i)).Reachable
       (D.previousOwnerNeighbor i) (D.nextOwnerNeighbor i) := by
   classical
-  apply FiniteLinkGraph.reachable_of_only_two_odd
+  apply Geometry.FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd
     (activeLink D.center (D.boundary.owner i))
     (D.previousOwnerNeighbor i) (D.nextOwnerNeighbor i)
   · rw [D.ownerLink_previous_degree]
@@ -292,10 +294,10 @@ theorem ownerLink_connected (i : Fin D.B) :
     have hpi : VoronoiCell D.center (D.boundary.owner i) p := by
       have hh := hp.1
       rwa [(voronoiCell_isClosed D.center (D.boundary.owner i)).closure_eq] at hh
-    rcases InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
+    rcases Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.frontier_unit_or_neighbor hp with hu | ⟨j,hj,hpj⟩
     · exact Or.inl (Or.inl ⟨hpi,hu⟩)
     · let v : Neighbor D.center (D.boundary.owner i) :=
-        ⟨j,InteriorVoronoiDegree.mem_neighbors.mp hj⟩
+        ⟨j,Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hj⟩
       by_cases hr : Reach v
       · exact Or.inl (Or.inr (Set.mem_iUnion.mpr
           ⟨v,by simp [hr,Piece,v,hpi,hpj]⟩))
@@ -347,7 +349,7 @@ theorem exists_ordered_owner_link (i : Fin D.B) :
           (fun ab=>({D.boundary.owner i,ab.1.val,ab.2.val} : Finset (Fin D.m)))).toFinset := by
   classical
   obtain ⟨xs,hnodup,hlen,hfirst,hlast,hall,hedges⟩ :=
-    FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
+    Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
       (activeLink D.center (D.boundary.owner i))
       (D.previousOwnerNeighbor i) (D.nextOwnerNeighbor i)
       (D.ownerLink_endpoints_ne i) (D.ownerLink_connected i)
@@ -361,4 +363,4 @@ theorem exists_ordered_owner_link (i : Fin D.B) :
 
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

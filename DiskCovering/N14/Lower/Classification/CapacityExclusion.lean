@@ -7,19 +7,19 @@ public import DiskCovering.N14.Lower.Classification.CycleGuards
 /-! The small-core exclusions consume complete physical radial covers and
 the same original boundary-owner responsibilities. No angular budget is a
 certificate premise, and repeated guards are treated as a single disk. -/
-namespace DiskCovering.N14.Classification.CapacityExclusion
+namespace DiskCovering.N14.Lower.Classification.CapacityExclusion
 open scoped BigOperators
-open SmallCarrierRadial RadialCapacity CycleGuards
+open DiskCovering.Geometry.Radial.SmallCarrierRadial DiskCovering.N14.Lower.Classification.RadialCapacity DiskCovering.N14.Lower.Classification.CycleGuards
 noncomputable section
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 
 theorem three_F_lt (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=10)
     (pick : Fin 3 → Fin D.boundaryCount) (hpick : Function.Injective pick) :
-    (∑ i, CapacityScalar.F radiusMajorant (D.responsibility (pick i))) < 9/10 := by
+    (∑ i, DiskCovering.N14.Lower.Classification.CapacityScalar.F radiusMajorant (D.responsibility (pick i))) < 9/10 := by
   have ha := three_responsibility_lower hρ hB pick hpick
-  have hf (i : Fin 3) := CapacityScalar.F_lt_line
+  have hf (i : Fin 3) := DiskCovering.N14.Lower.Classification.CapacityScalar.F_lt_line
     (D.responsibility_physical_domain hρ (pick i))
-  have hs : (∑ i, CapacityScalar.F radiusMajorant (D.responsibility (pick i))) <
+  have hs : (∑ i, DiskCovering.N14.Lower.Classification.CapacityScalar.F radiusMajorant (D.responsibility (pick i))) <
       ∑ i : Fin 3, (27/50-3*D.responsibility (pick i)) := by
     apply Finset.sum_lt_sum
     · exact fun i _ => (hf i).le
@@ -39,7 +39,7 @@ theorem triangle_impossible (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=10)
   have hinj := triangle_guards_injective hρ v E hleft hright hcover
   have hb := edge_budget hρ E hcover
   have hu : (∑ i, (Piece.edge (E i)).capacity)≤
-      ∑ i, CapacityScalar.F radiusMajorant (D.responsibility (E i).guard) :=
+      ∑ i, DiskCovering.N14.Lower.Classification.CapacityScalar.F radiusMajorant (D.responsibility (E i).guard) :=
     Finset.sum_le_sum fun i _ => edge_capacity_le_F hρ (E i)
   have hf := three_F_lt hρ hB (fun i => (E i).guard) hinj
   linarith
@@ -88,7 +88,7 @@ theorem quadrilateral_guards_injective (hρ : ρ<radiusMajorant)
     have hG := guard_capacity_le_G hρ (E i).guard
     have hF2 := edge_capacity_le_F hρ (E (shift4 i 2))
     have hF3 := edge_capacity_le_F hρ (E (shift4 i 3))
-    have hdiff := CapacityScalar.G_sub_F_lt
+    have hdiff := DiskCovering.N14.Lower.Classification.CapacityScalar.G_sub_F_lt
       (D.responsibility_physical_domain hρ (E i).guard)
     have hs := three_F_lt hρ hB pick hpick
     simp [P,Fin.sum_univ_succ] at hb
@@ -96,4 +96,4 @@ theorem quadrilateral_guards_injective (hρ : ρ<radiusMajorant)
     linarith
 
 end
-end DiskCovering.N14.Classification.CapacityExclusion
+end DiskCovering.N14.Lower.Classification.CapacityExclusion

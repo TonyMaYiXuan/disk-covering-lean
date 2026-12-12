@@ -4,7 +4,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
+open DiskCovering.Geometry.UnitDiskVoronoi (PrivateWitnesses)
 
 def CoversOn {n : ℕ} (c : Fin n → Point) (s : Finset (Fin n)) (r : ℝ) : Prop :=
   0 ≤ r ∧ ∀ p, inUnitDisk p → ∃ i ∈ s, sqDist p (c i) ≤ r^2
@@ -85,4 +86,4 @@ theorem private_restrict {n : ℕ} {c : Fin n → Point} {s : Finset (Fin n)} {r
   apply hki
   exact s.equivFin.symm.injective (Subtype.ext he)
 
-end DiskCovering
+end DiskCovering.Geometry.Basic

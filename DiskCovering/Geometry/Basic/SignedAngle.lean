@@ -15,9 +15,9 @@ witness, have EXACT zero total signed turn.  This does not assume a winding
 number or infer zero from separate absolute angle estimates.
 -/
 
-namespace DiskCovering.SignedAngle
+namespace DiskCovering.Geometry.Basic.SignedAngle
 
-open VectorAngle PolarChordDistance FiniteSectorPacking
+open DiskCovering.Geometry.Basic.VectorAngle Wheel.PolarChordDistance FiniteComplex.FiniteSectorPacking
 noncomputable section
 
 def value (p q : Point) : ℝ :=
@@ -81,13 +81,13 @@ theorem second_endpoint_phase {p q : Point} {a : ℝ}
 theorem rotation_dot (q : Rotation) (p v : Point) :
     dot (q.apply p) (q.apply v)=dot p v := by
   have hh := congrArg (fun z : ℝ => z*dot p v) q.unit
-  dsimp [Rotation.apply,dot] at *
+  dsimp [DiskCovering.Geometry.Basic.Rotation.apply,dot] at *
   nlinarith
 
 theorem rotation_cross (q : Rotation) (p v : Point) :
     cross (q.apply p) (q.apply v)=cross p v := by
   have hh := congrArg (fun z : ℝ => z*cross p v) q.unit
-  dsimp [Rotation.apply,cross] at *
+  dsimp [DiskCovering.Geometry.Basic.Rotation.apply,cross] at *
   nlinarith
 
 theorem rotation_angle (q : Rotation) (p v : Point) :
@@ -183,8 +183,8 @@ theorem value_eq_axisPhase_sub {p q : Point} (hp : 0<p.1) (hq : 0<q.1) :
   constructor <;> linarith
 
 theorem align_first {w p : Point} (hw : 0<sqNorm w) :
-    ((Rotation.align w hw).apply p).1=dot w p/length w := by
-  dsimp [Rotation.apply,Rotation.align,dot,length]
+    ((DiskCovering.Geometry.Basic.Rotation.align w hw).apply p).1=dot w p/length w := by
+  dsimp [DiskCovering.Geometry.Basic.Rotation.apply,DiskCovering.Geometry.Basic.Rotation.align,dot,length]
   ring
 
 theorem norm_pos_of_dot_pos {w p : Point} (h : 0<dot w p) : 0<sqNorm w := by
@@ -200,10 +200,10 @@ theorem norm_pos_of_dot_pos {w p : Point} (h : 0<dot w p) : 0<sqNorm w := by
 
 theorem value_eq_halfPlane_sub {w p q : Point}
     (hwp : 0<dot w p) (hwq : 0<dot w q) :
-    let rot := Rotation.align w (norm_pos_of_dot_pos hwp)
+    let rot := DiskCovering.Geometry.Basic.Rotation.align w (norm_pos_of_dot_pos hwp)
     value p q=axisPhase (rot.apply q)-axisPhase (rot.apply p) := by
   dsimp only
-  let rot := Rotation.align w (norm_pos_of_dot_pos hwp)
+  let rot := DiskCovering.Geometry.Basic.Rotation.align w (norm_pos_of_dot_pos hwp)
   have hl : 0<length w := Real.sqrt_pos.mpr (norm_pos_of_dot_pos hwp)
   have hp : 0<(rot.apply p).1 := by rw [align_first]; exact div_pos hwp hl
   have hq : 0<(rot.apply q).1 := by rw [align_first]; exact div_pos hwq hl
@@ -213,7 +213,7 @@ theorem value_eq_halfPlane_sub {w p q : Point}
 theorem triangle_zero_of_halfPlane {w p q t : Point}
     (hp : 0<dot w p) (hq : 0<dot w q) (ht : 0<dot w t) :
     value p q+value q t+value t p=0 := by
-  let rot := Rotation.align w (norm_pos_of_dot_pos hp)
+  let rot := DiskCovering.Geometry.Basic.Rotation.align w (norm_pos_of_dot_pos hp)
   have hw : 0<length w := Real.sqrt_pos.mpr (norm_pos_of_dot_pos hp)
   have hpx : 0<(rot.apply p).1 := by rw [align_first]; exact div_pos hp hw
   have hqx : 0<(rot.apply q).1 := by rw [align_first]; exact div_pos hq hw
@@ -227,7 +227,7 @@ theorem triangle_zero_of_halfPlane {w p q t : Point}
 /-- A common strict half-plane removes the antipodal ambiguity. -/
 theorem value_antisymm_of_halfPlane {w p q : Point}
     (hp : 0<dot w p) (hq : 0<dot w q) : value p q= -value q p := by
-  let rot := Rotation.align w (norm_pos_of_dot_pos hp)
+  let rot := DiskCovering.Geometry.Basic.Rotation.align w (norm_pos_of_dot_pos hp)
   have hw : 0<length w := Real.sqrt_pos.mpr (norm_pos_of_dot_pos hp)
   have hpx : 0<(rot.apply p).1 := by rw [align_first]; exact div_pos hp hw
   have hqx : 0<(rot.apply q).1 := by rw [align_first]; exact div_pos hq hw
@@ -281,7 +281,7 @@ theorem turn_antisymm_of_common_witness {w p q : Point} {r : ℝ}
     (hwp : sqDist w p≤r^2) (hwq : sqDist w q≤r^2) : turn p q= -turn q p := by
   have hp' := dot_pos_of_common_disk hr hp hwp
   have hq' := dot_pos_of_common_disk hr hq hwq
-  let rot := Rotation.align w (norm_pos_of_dot_pos hp')
+  let rot := DiskCovering.Geometry.Basic.Rotation.align w (norm_pos_of_dot_pos hp')
   have hw : 0<length w := Real.sqrt_pos.mpr (norm_pos_of_dot_pos hp')
   have hpx : 0<(rot.apply p).1 := by rw [align_first]; exact div_pos hp' hw
   have hqx : 0<(rot.apply q).1 := by rw [align_first]; exact div_pos hq' hw
@@ -294,4 +294,4 @@ theorem turn_antisymm_of_common_witness {w p q : Point} {r : ℝ}
 
 
 end
-end DiskCovering.SignedAngle
+end DiskCovering.Geometry.Basic.SignedAngle

@@ -11,22 +11,25 @@ The generic normalization and cap proofs have one common provider; this
 module retains the N11 API and its case-specific boundary-count consequence.
 -/
 
-namespace DiskCovering.N11.RadialGPAdapter11
+namespace DiskCovering.N11.Lower.Classification.RadialGPAdapter11
+open Geometry.Basic (sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells unitBoundaryCells_card_lt)
+open Geometry.Circle (CircularCap)
 
 open DiskCovering
-open DiskCovering.N11
-open DiskCovering.N11.Classification11
+open Root
+open DiskCovering.N11.Lower.Classification.Classification11
 open scoped Topology
 
 noncomputable section
 
 theorem core_covers_iff (centers : Fin 11 → Point) (r : ℝ) :
-    N11.RadialCapCore.Covers11 centers r ↔ covers 11 centers r :=
-  RadialNormalization.core_covers_iff centers r
+    DiskCovering.N11.Lower.Classification.RadialCapCore.Covers11 centers r ↔ covers 11 centers r :=
+  Geometry.Radial.RadialNormalization.core_covers_iff centers r
 
 theorem core_cell_iff {n : ℕ} (centers : Fin n → Point) (i : Fin n) (x : Point) :
-    N11.RadialCapCore.Cell centers i x ↔ VoronoiCell centers i x :=
-  RadialNormalization.core_cell_iff centers i x
+    DiskCovering.N11.Lower.Classification.RadialCapCore.Cell centers i x ↔ VoronoiCell centers i x :=
+  Geometry.Radial.RadialNormalization.core_cell_iff centers i x
 
 theorem radial_cell_contains_cap {n : ℕ}
     {centers : Fin n → Point} {ρ : ℝ}
@@ -35,14 +38,14 @@ theorem radial_cell_contains_cap {n : ℕ}
     (i : Fin n) {A C : Point} (hAunit : sqNorm A = 1) (hCunit : sqNorm C = 1)
     (hA : VoronoiCell centers i A) (hC : VoronoiCell centers i C)
     {x : Point} (hx : CircularCap A C x) : VoronoiCell centers i x :=
-  RadialNormalization.radial_cell_contains_cap hc hρ hwall i hAunit hCunit hA hC hx
+  Geometry.Radial.RadialNormalization.radial_cell_contains_cap hc hρ hwall i hAunit hCunit hA hC hx
 
 theorem interior_center_fullDimensional {n : ℕ}
     (centers : Fin n → Point) (hinj : Function.Injective centers)
     (hinside : ∀ j, sqNorm (centers j) < 1) (i : Fin n) :
     FullDimensionalCell centers i := by
   simpa only [FullDimensionalCell, VoronoiCellSet] using
-    RadialNormalization.interior_center_fullDimensional centers hinj hinside i
+    Geometry.Radial.RadialNormalization.interior_center_fullDimensional centers hinj hinside i
 
 theorem strict_cover_has_radially_normalized_gp_eleven
     {centers : Fin 11 → Point} {r : ℝ}
@@ -51,7 +54,7 @@ theorem strict_cover_has_radially_normalized_gp_eleven
       r < σ ∧ σ < radius ∧ covers 11 moved σ ∧
       (∀ i, sqNorm (moved i) < 1 - σ ^ 2) ∧ GeneralPosition11 moved := by
   obtain ⟨σ, moved, hrσ, hσradius, hnorm⟩ :=
-    RadialNormalization.strict_cover_has_radial_general_position hc hradius
+    Geometry.Radial.RadialNormalization.strict_cover_has_radial_general_position hc hradius
       (by linarith [radius_lt_half])
   exact ⟨σ, moved, hrσ, hσradius, hnorm.covering, hnorm.radial_wall,
     hnorm.distinct, hnorm.no_three_collinear, hnorm.no_four_cocircular,
@@ -86,4 +89,4 @@ theorem strict_cover_eleven_two_families
   · omega
 
 end
-end DiskCovering.N11.RadialGPAdapter11
+end DiskCovering.N11.Lower.Classification.RadialGPAdapter11

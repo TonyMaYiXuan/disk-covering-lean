@@ -20,10 +20,11 @@ B12 physical domain and the geometrically proved necessary bare domain.
 No condition is added to an arbitrary competing covering.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DirectCertificate
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 /-- This gate concerns finite face labels only. Its soundness obtains the
 real face count from the SAME actual cover's boundary and Euler theorem. -/
@@ -54,15 +55,17 @@ noncomputable section
 open scoped Classical
 
 namespace PreparedCover
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
 theorem actual_face_card : Fintype.card G.Face + G.boundary.count + 2 = 34 := by
   rw [show Fintype.card G.Face = (voronoiFaces G.centers).card from
     actualLink_face_card G.centers]
-  exact G.boundary.face_count G.normalized G.radius_lt_half
+  exact (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.face_count G.boundary) G.normalized G.radius_lt_half
 
 namespace ActualTable
+open DiskCovering.Geometry.Basic (length)
 
 variable {G} {rows : List (List ℕ)} (T : G.ActualTable rows)
 
@@ -117,7 +120,7 @@ end ActualTable
 all 20 original faces. The pivot is the same one used for every rod. -/
 theorem actual_b12_complete_table (S : SupportedCycle G)
     (hB : G.boundary.count=12) :
-    ∃ p : Parameter,p∈ExpandedDomain.physicalDomain ∧
+    ∃ p : Parameter,p∈DiskCovering.N17.Lower.Classification.ExpandedDomain.physicalDomain ∧
       ∃ T : G.ActualTable ((fullFaces p).map faceVertices),Function.Bijective T.face := by
   obtain ⟨p,hp,⟨T⟩⟩ := G.actual_b12_table S hB
   refine ⟨p,hp,T,T.complete_of_shape ?_⟩
@@ -129,8 +132,8 @@ the finite gate then certifies every face, not only the role subnetwork. -/
 theorem actual_bare_complete_table (S : SupportedCycle G)
     (hB : G.boundary.count=11 ∨ G.boundary.count=13)
     (hBB : G.OuterEdgesAreBoundary) :
-    ∃ p : BareRoles.Parameter,p.b=G.boundary.count ∧ p∈BareRoles.reducedDomain ∧
-      ∃ T : G.ActualTable (BareRoles.faces p),Function.Bijective T.face := by
+    ∃ p : DiskCovering.N17.Lower.Classification.BareRoles.Parameter,p.b=G.boundary.count ∧ p∈DiskCovering.N17.Lower.Classification.BareRoles.reducedDomain ∧
+      ∃ T : G.ActualTable (DiskCovering.N17.Lower.Classification.BareRoles.faces p),Function.Bijective T.face := by
   obtain ⟨p,hcount,hp,⟨T⟩⟩ := G.actual_bare_reduced_table S hB hBB
   refine ⟨p,hcount,hp,T,T.complete_of_shape ?_⟩
   rw [← hcount]
@@ -138,4 +141,4 @@ theorem actual_bare_complete_table (S : SupportedCycle G)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

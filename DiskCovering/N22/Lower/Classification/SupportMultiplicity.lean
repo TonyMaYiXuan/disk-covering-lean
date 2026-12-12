@@ -12,7 +12,8 @@ to its actual length.  The one-extra-edge case has precisely one double
 owner, with no assumed consecutivity of its two edges.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -154,9 +155,9 @@ theorem support_count_le_budget : C.cycle.length ≤ 22-D.B := by
   omega
 
 theorem ordinary_domains (j : Fin C.K) :
-    Residual.capacityDomain (Residual.ScalarReduction.groupKind (C.multiplicity j))
+    DiskCovering.N22.Lower.Residual.capacityDomain (Residual.ScalarReduction.groupKind (C.multiplicity j))
       (C.arcPartition.usedArc j) := by
-  refine ⟨(D.arc_pos _).le, D.arc_le_arcsin_U _, ?_⟩
+  refine ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le, D.arc_le_arcsin_U _, ?_⟩
   intro hmarked
   unfold Residual.ScalarReduction.groupKind at hmarked
   split_ifs at hmarked <;> simp at hmarked
@@ -167,7 +168,7 @@ All count and domain premises have been constructed from the actual cycle.
 -/
 theorem scalar_census
     (hcycle : 1 ≤ ∑ j : Fin C.K,
-      Residual.capacity (Residual.ScalarReduction.groupKind (C.multiplicity j))
+      DiskCovering.N22.Lower.Residual.capacity (Residual.ScalarReduction.groupKind (C.multiplicity j))
         (C.arcPartition.usedArc j)) :
     Residual.CountClassification.Survives D.B C.cycle.length C.K :=
   Residual.ScalarReduction.survives_of_groups C.arcPartition C.multiplicity
@@ -177,4 +178,4 @@ theorem scalar_census
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

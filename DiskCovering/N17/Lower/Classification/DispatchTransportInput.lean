@@ -9,7 +9,7 @@ meta import DiskCovering.N17.Lower.Classification.DispatchTransport
 inverse of the sole candidate graph isomorphism.  Each entry is checked
 against the original role's own witness order and all of its rods. -/
 
-namespace DiskCovering.N17.Classification.DispatchTransport
+namespace DiskCovering.N17.Lower.Classification.DispatchTransport
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -263,7 +263,7 @@ def actualTransports : List Entry := [
 ]
 
 theorem actual_transports_checked :
-    DirectCertificate.actual.rows.all (extraCheck actualTransports) = true := by
+    DiskCovering.N17.Lower.Classification.DirectCertificate.actual.rows.all (extraCheck actualTransports) = true := by
   native_decide
 
-end DiskCovering.N17.Classification.DispatchTransport
+end DiskCovering.N17.Lower.Classification.DispatchTransport

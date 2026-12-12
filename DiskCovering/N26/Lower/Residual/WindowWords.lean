@@ -4,7 +4,10 @@ public import DiskCovering.N26.Lower.Residual.FanTopology
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.WindowWords
+namespace DiskCovering.N26.Lower.Residual.WindowWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
 /-- An open window occupies consecutive fan steps, a closed or inward window
 occupies the whole walk. In the inward case the final natural is its rim edge. -/
@@ -21,10 +24,10 @@ structure Key where
 structure Job where
   key : Key
   size : ℕ
-  code : CompactData.Payload
+  code : Exact.Certificate.CompactStream.Payload
   checked : checkFan size code = true
-  faces : FanTopology.Faces
-  source_faces : FanTopology.boundTo size faces code = true
+  faces : DiskCovering.N26.Lower.Residual.FanTopology.Faces
+  source_faces : DiskCovering.N26.Lower.Residual.FanTopology.boundTo size faces code = true
 
 def rotateFrom (w : List ℕ) (i : ℕ) : List ℕ := w.drop i ++ w.take i
 
@@ -68,8 +71,8 @@ theorem words_complete (w : List ℕ) (small : ∀ a∈w,a≤2) : w ∈ words w.
 
 theorem read_hit (w : List ℕ) (jobs : List Job) (ok : jobs.any (hits w)=true) :
     ∃ j∈jobs, ∃ i<w.length, ∃ rev, matchAt j.key w rev i=true ∧
-      ∃ p, CompactData.parse j.code (readFan j.size)=some p ∧
-        AreaPrice.check p.source 100000000 1 (37304/10000) p.prices=true := by
+      ∃ p, Exact.Certificate.CompactStream.parse j.code (readFan j.size)=some p ∧
+        DiskCovering.N26.Lower.Exact.Kernels.AreaPrice.check p.source 100000000 1 (37304/10000) p.prices=true := by
   obtain ⟨j,hj,hmatch⟩ := List.any_eq_true.mp ok
   obtain ⟨i,hi,hh⟩ := List.any_eq_true.mp hmatch
   refine ⟨j,hj,i,List.mem_range.mp hi,?_⟩
@@ -80,7 +83,7 @@ theorem read_hit (w : List ℕ) (jobs : List Job) (ok : jobs.any (hits w)=true) 
 /-- The raw price rows and their original contact types have both been
 checked on the same payload; no arithmetic hypothesis is left to a caller. -/
 theorem Job.excludes {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (job : Job)
-    (T : FanTopology.Realization D job.faces) (hm : D.m=26) (hb : D.B=14) (hR : R≤workingUpper) : False :=
+    (T : DiskCovering.N26.Lower.Residual.FanTopology.Realization D job.faces) (hm : D.m=26) (hb : D.B=14) (hR : R≤workingUpper) : False :=
   T.excludes job.checked job.source_faces hm hb hR
 
-end DiskCovering.N26.Residual.WindowWords
+end DiskCovering.N26.Lower.Residual.WindowWords

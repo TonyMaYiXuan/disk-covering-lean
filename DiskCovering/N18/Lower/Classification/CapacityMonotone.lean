@@ -8,7 +8,8 @@ public import DiskCovering.N18.Lower.Classification.Capacity
 finite interval certificate to prove the four complete-domain support lines
 without making global concavity an additional premise of those lines. -/
 
-namespace DiskCovering.N18.Classification.Capacity
+namespace DiskCovering.N18.Lower.Classification.Capacity
+open Root (arcCapA_lt_sixth thresholdU thresholdU_pos)
 
 noncomputable section
 
@@ -103,4 +104,4 @@ theorem value_antitone (kind : Kind) : AntitoneOn (value kind) (domain kind) := 
     linarith
 
 end
-end DiskCovering.N18.Classification.Capacity
+end DiskCovering.N18.Lower.Classification.Capacity

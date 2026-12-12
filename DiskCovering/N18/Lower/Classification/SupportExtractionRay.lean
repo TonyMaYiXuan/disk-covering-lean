@@ -11,10 +11,11 @@ nearest-point argument used for the full carrier proves this directly.
 Consequently every positive ray from the origin meets a real circle edge.
 There is no Jordan-curve, winding-number, or origin-avoidance hypothesis. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (blend dot length length_le_of_sq_le sqDist_pos sqNorm sqNorm_nonneg sqNorm_pos unitDisk_iff vadd vsmul vsub)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi FiniteDirectedCycles InnerDiskChains TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -98,7 +99,7 @@ theorem filled_minimum_boundary (coeff : Face P → ZMod 2)
     refine ⟨i, j, hji.symm, ?_, ⟨bp⟩⟩
     intro hz
     obtain ⟨g, hgf, hgi, hgj⟩ : ∃ g : Face P, g ≠ f ∧ i ∈ g.val ∧ j ∈ g.val := by
-      rcases UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
+      rcases Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
         P.diagram.normalizedCover f him hjm hji.symm with hunit | hg
       · exact (inner_pair_not_boundary P hinner hji.symm
           ((boundary_pair_iff P i j hji.symm).2 hunit)).elim
@@ -115,8 +116,8 @@ theorem filled_minimum_boundary (coeff : Face P → ZMod 2)
       exact hsupport k (fun hki => hk (hki ▸ hgi)) (fun hkj => hk (hkj ▸ hgj))
     obtain ⟨k, hk, hki, hkj⟩ := face_exists_third_label f i j
     obtain ⟨l, hl, hli, hlj⟩ := face_exists_third_label g i j
-    have hfset := UnitDiskVoronoi.VoronoiFace.eq_three_members f hji.symm hki.symm hkj.symm him hjm hk
-    have hgset := UnitDiskVoronoi.VoronoiFace.eq_three_members g hji.symm hli.symm hlj.symm hgi hgj hl
+    have hfset := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f hji.symm hki.symm hkj.symm him hjm hk
+    have hgset := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members g hji.symm hli.symm hlj.symm hgi hgj hl
     have hkl : k ≠ l := by
       intro hkl
       apply hgf
@@ -152,7 +153,7 @@ theorem filled_minimum_boundary (coeff : Face P → ZMod 2)
           · subst v
             have hn : ∀ g : Face P, ¬ incident P g s(i,i) := by
               intro g; simp [pair_incident_iff]
-            simp [rawBoundary, InnerDiskChains.boundary, hn]
+            simp [rawBoundary, DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary, hn]
           · exact not_ne_iff.mp (fun hn => hcut ⟨v, hiv, hn⟩)
         · subst v
           change rawBoundary P coeff s(u,i) = 0
@@ -161,7 +162,7 @@ theorem filled_minimum_boundary (coeff : Face P → ZMod 2)
           · subst u
             have hn : ∀ g : Face P, ¬ incident P g s(i,i) := by
               intro g; simp [pair_incident_iff]
-            simp [rawBoundary, InnerDiskChains.boundary, hn]
+            simp [rawBoundary, DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary, hn]
           · exact not_ne_iff.mp (fun hn => hcut ⟨u, hiu, hn⟩)
       have hstar (g : Face P) (hig : i ∈ g.val) : coeff g ≠ 0 := by
         have heq := coefficients_equal_on_local_path (fun e : Sym2 (Vertex P) => i ∈ e)
@@ -347,7 +348,7 @@ theorem SupportedExtraction.ray_cover (S : SupportedExtraction P) :
     · intro hint
       let U : Set ℝ := (fun s : ℝ => vsmul s u) ⁻¹' interior (filledCarrier P S.coeff)
       have hU : IsOpen U := isOpen_interior.preimage hcont
-      obtain ⟨s, hts, hs2, hsU⟩ := CircleArcConvexity.exists_right_mem_open hU hint ht2
+      obtain ⟨s, hts, hs2, hsU⟩ := Geometry.Circle.CircleArcConvexity.exists_right_mem_open hU hint ht2
       change vsmul s u ∈ interior (filledCarrier P S.coeff) at hsU
       have hsCarrier : vsmul s u ∈ filledCarrier P S.coeff := interior_subset hsU
       have hsT : s ∈ T := ⟨⟨ht.1.1.trans hts.le, hs2.le⟩, hsCarrier⟩
@@ -364,4 +365,4 @@ theorem SupportedExtraction.ray_cover (S : SupportedExtraction P) :
   exact ⟨i, a, t, ha0, ha1, htpos, hai⟩
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

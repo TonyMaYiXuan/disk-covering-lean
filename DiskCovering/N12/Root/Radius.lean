@@ -14,9 +14,9 @@ negative derivative identity on `[9/25,4/11]`. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 
-open IntervalHorner
+open Exact.Interval.IntervalHorner
 
 noncomputable def radiusLower : ℝ := 9/25
 noncomputable def radiusUpper : ℝ := 4/11
@@ -38,7 +38,7 @@ theorem radius_polynomial_positive_before {x : ℝ}
 theorem radius_derivative_negative {x : ℝ} (hx : x ∈ Set.Icc radiusLower radiusUpper) :
     eval (derivativeCoeffs radiusCoeffs) x < 0 := by
   have hp := PositivePolynomial.check_sound
-    (PolynomialListCertificate.scale (-1) (derivativeCoeffs radiusCoeffs))
+    (Exact.Root.PolynomialListCertificate.scale (-1) (derivativeCoeffs radiusCoeffs))
     negativeDerivative negativeDerivative_checked (x := x) (by
       norm_num only [negativeDerivative, Int.cast_ofNat]
       dsimp [radiusLower, radiusUpper] at hx
@@ -136,4 +136,4 @@ theorem above_radius_of_negative {x : ℝ} (hx : x ∈ Set.Icc radiusLower radiu
   · rw [heq, radius_equation] at hp
     exact (lt_irrefl _ hp)
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

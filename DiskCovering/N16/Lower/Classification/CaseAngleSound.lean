@@ -11,13 +11,14 @@ public import DiskCovering.Geometry.Rod.RodAngleCertificate
 
 /-! Bind every original case matrix entry to the same real auxiliary rods. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length vsub)
 
-open DiskCovering.N16.Root DiskCovering.N16.Residual.Forest
+open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -27,24 +28,24 @@ boundary lift. It does not assume `CaseAngularDomain`. -/
 theorem caseAngleCheck_difference (k : Fin 176) (ρ : ℝ) (z : ℕ → Point)
     (T : Point → Point) (u : ℕ → ℝ)
     (hcheck : caseAngleCheck k = true)
-    (hr0 : 0 ≤ ρ) (hrUpper : ρ ≤ (Classification.Input.forceUpper : ℝ))
-    (hrods : ∀ e ∈ auxiliary (Classification.Input.caseBoundary k) (Classification.Input.caseFaces k),
+    (hr0 : 0 ≤ ρ) (hrUpper : ρ ≤ (Input.forceUpper : ℝ))
+    (hrods : ∀ e ∈ auxiliary (Input.caseBoundary k) (Input.caseFaces k),
       length (vsub (z e.2) (z e.1)) ≤ ρ)
     (hisometry : ∀ p q, length (vsub (T p) (T q)) = length (vsub p q))
-    (hanchor : ∀ i < Classification.Input.caseBoundary k,
+    (hanchor : ∀ i < Input.caseBoundary k,
       T (z i) = boundaryPoint (u i))
-    (hu0 : ∀ i < Classification.Input.caseBoundary k, 0 ≤ u i)
-    (hu1 : ∀ i < Classification.Input.caseBoundary k, u i ≤ 1)
-    (horder : ∀ i j, i < Classification.Input.caseBoundary k → j < Classification.Input.caseBoundary k →
+    (hu0 : ∀ i < Input.caseBoundary k, 0 ≤ u i)
+    (hu1 : ∀ i < Input.caseBoundary k, u i ≤ 1)
+    (horder : ∀ i j, i < Input.caseBoundary k → j < Input.caseBoundary k →
       i ≤ j → u i ≤ u j)
-    (hB : 0 < Classification.Input.caseBoundary k)
-    (hclose : u (Classification.Input.caseBoundary k) = u 0+1)
-    (hlinear : ∀ i < Classification.Input.caseBoundary k, u (i+1)-u i ≤ 9974/100000) :
-    ∀ i j : Fin (Classification.Input.caseBoundary k),
+    (hB : 0 < Input.caseBoundary k)
+    (hclose : u (Input.caseBoundary k) = u 0+1)
+    (hlinear : ∀ i < Input.caseBoundary k, u (i+1)-u i ≤ 9974/100000) :
+    ∀ i j : Fin (Input.caseBoundary k),
       u j.val-u i.val ≤
-        ((((Classification.Input.caseDifferenceNumerators k).getD i.val []).getD j.val 0 : ℤ) : ℝ)/100000 := by
-  let B := Classification.Input.caseBoundary k
-  let faces := Classification.Input.caseFaces k
+        ((((Input.caseDifferenceNumerators k).getD i.val []).getD j.val 0 : ℤ) : ℝ)/100000 := by
+  let B := Input.caseBoundary k
+  let faces := Input.caseFaces k
   have hb := (Residual.Forest.RuntimeInput.rowAt_binding k).1
   have hf := (Residual.Forest.RuntimeInput.rowAt_binding k).2.1
   cases hgen : caseAngleEdges B faces with
@@ -59,8 +60,8 @@ theorem caseAngleCheck_difference (k : Fin 176) (ρ : ℝ) (z : ℕ → Point)
         unfold caseAngleCheckRow at hraw
         rw [hb,hf] at hraw
         dsimp only at hraw
-        rw [show caseAngleEdges (Classification.Input.caseBoundary k)
-          (Classification.Input.caseFaces k) = some edges from hgen] at hraw
+        rw [show caseAngleEdges (Input.caseBoundary k)
+          (Input.caseFaces k) = some edges from hgen] at hraw
         simpa only [Bool.and_eq_true] using hraw
       have hgap (i : ℕ) (hi : i < B) :=
         fan_lift_cyclic_gap u B (9974/100000) hclose hlinear i hi
@@ -84,13 +85,13 @@ theorem caseAngleCheck_difference (k : Fin 176) (ρ : ℝ) (z : ℕ → Point)
         have hi := hu0 i.val i.isLt
         have hj := hu1 j.val j.isLt
         nlinarith
-      have comparison : RodAngleCertificate.matrixCheck 100000
+      have comparison : Geometry.Rod.RodAngleCertificate.matrixCheck 100000
           (edges.map fanClosureEdge) (fun i j : Fin B =>
-            (((Classification.Input.caseDifferenceNumerators k).getD i.val []).getD j.val 0)) = true := by
-        unfold RodAngleCertificate.matrixCheck
+            (((Input.caseDifferenceNumerators k).getD i.val []).getD j.val 0)) = true := by
+        unfold Geometry.Rod.RodAngleCertificate.matrixCheck
         simpa only [fanMatrixGet, fanFloydArray, caseAngleRuntime_difference] using hchecked.2
       intro i j
-      have bound := RodAngleCertificate.matrix_sound_of_checked_edges (fun i => 100000 * u i)
+      have bound := Geometry.Rod.RodAngleCertificate.matrix_sound_of_checked_edges (fun i => 100000 * u i)
         fanClosureEdge hchecked.1.2 comparison (by simpa using hbox)
         (by simpa [fanClosureEdge] using hedges) i j
       change u j.val - u i.val ≤ _ / 100000
@@ -101,46 +102,46 @@ constructs the original complete angular domain, including every matrix row. -/
 theorem caseAngleCheck_domain (k : Fin 176) (ρ : ℝ) (z : ℕ → Point)
     (T : Point → Point) (u : ℕ → ℝ)
     (hcheck : caseAngleCheck k = true)
-    (hr0 : 0 ≤ ρ) (hrUpper : ρ ≤ (Classification.Input.forceUpper : ℝ))
-    (hrods : ∀ e ∈ auxiliary (Classification.Input.caseBoundary k) (Classification.Input.caseFaces k),
+    (hr0 : 0 ≤ ρ) (hrUpper : ρ ≤ (Input.forceUpper : ℝ))
+    (hrods : ∀ e ∈ auxiliary (Input.caseBoundary k) (Input.caseFaces k),
       length (vsub (z e.2) (z e.1)) ≤ ρ)
     (hisometry : ∀ p q, length (vsub (T p) (T q)) = length (vsub p q))
-    (hanchor : ∀ i < Classification.Input.caseBoundary k,
+    (hanchor : ∀ i < Input.caseBoundary k,
       T (z i) = boundaryPoint (u i))
-    (hu0 : ∀ i < Classification.Input.caseBoundary k, 0 ≤ u i)
-    (hu1 : ∀ i < Classification.Input.caseBoundary k, u i ≤ 1)
-    (horder : ∀ i j, i < Classification.Input.caseBoundary k → j < Classification.Input.caseBoundary k →
+    (hu0 : ∀ i < Input.caseBoundary k, 0 ≤ u i)
+    (hu1 : ∀ i < Input.caseBoundary k, u i ≤ 1)
+    (horder : ∀ i j, i < Input.caseBoundary k → j < Input.caseBoundary k →
       i ≤ j → u i ≤ u j)
-    (hB : 0 < Classification.Input.caseBoundary k) (hfirst : u 0 = 0)
-    (hclose : u (Classification.Input.caseBoundary k) = u 0+1)
-    (hlinear : ∀ i < Classification.Input.caseBoundary k, u (i+1)-u i ≤ 9974/100000) :
+    (hB : 0 < Input.caseBoundary k) (hfirst : u 0 = 0)
+    (hclose : u (Input.caseBoundary k) = u 0+1)
+    (hlinear : ∀ i < Input.caseBoundary k, u (i+1)-u i ≤ 9974/100000) :
     Classification.CaseAngularDomain k (fun i => u i.val) := by
   have hdiff := caseAngleCheck_difference k ρ z T u hcheck hr0 hrUpper hrods
     hisometry hanchor hu0 hu1 horder hB hclose hlinear
   refine ⟨hfirst, ?_, ?_⟩
   · intro i hi
     refine ⟨hu0 i.val hi, hu1 i.val hi, ?_⟩
-    by_cases hnext : i.val+1 < Classification.Input.caseBoundary k
+    by_cases hnext : i.val+1 < Input.caseBoundary k
     · have hmon := horder i.val (i.val+1) hi hnext (by omega)
       have hupper := hlinear i.val hi
       constructor
       · simpa [Classification.caseGap,hnext] using sub_nonneg.mpr hmon
-      · norm_num [Classification.caseGap,hnext,Classification.Input.gapCapTurns] at hupper ⊢
+      · norm_num [Classification.caseGap,hnext,Input.gapCapTurns] at hupper ⊢
         exact hupper
-    · have he : i.val+1 = Classification.Input.caseBoundary k := by omega
+    · have he : i.val+1 = Input.caseBoundary k := by omega
       have hupper := hlinear i.val hi
       rw [he,hclose,hfirst] at hupper
       have hn := hu1 i.val hi
       constructor
       · simp [Classification.caseGap,hnext]
         linarith
-      · norm_num [Classification.caseGap,hnext,Classification.Input.gapCapTurns] at hupper ⊢
+      · norm_num [Classification.caseGap,hnext,Input.gapCapTurns] at hupper ⊢
         linarith
   · intro i j hi hj
-    let i' : Fin (Classification.Input.caseBoundary k) := ⟨i.val,hi⟩
-    let j' : Fin (Classification.Input.caseBoundary k) := ⟨j.val,hj⟩
+    let i' : Fin (Input.caseBoundary k) := ⟨i.val,hi⟩
+    let j' : Fin (Input.caseBoundary k) := ⟨j.val,hj⟩
     have h := hdiff i' j'
     simpa [Classification.caseDifference,i',j'] using h
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -13,10 +13,11 @@ triangle inequality, monotonicity of sine on the short branch, and
 telescoping along a finite path.
 -/
 
-namespace DiskCovering.FiniteRodArc
+namespace DiskCovering.Geometry.FiniteComplex.FiniteRodArc
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
 open scoped BigOperators
-open DiskCovering.UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -201,4 +202,4 @@ theorem lift_cyclic_gap (u : ℕ → ℝ) (B : ℕ) (A : ℝ)
     linarith
 
 end
-end DiskCovering.FiniteRodArc
+end DiskCovering.Geometry.FiniteComplex.FiniteRodArc

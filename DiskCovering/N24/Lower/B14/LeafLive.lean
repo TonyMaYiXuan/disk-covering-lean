@@ -5,29 +5,31 @@ public import DiskCovering.N24.Lower.B14.LeafEarBill
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafLive
-open LeafLayouts LeafArc PlacedStress UnitDiskVoronoi TwoLayerBoundaryCount OwnerFan
+namespace DiskCovering.N24.Lower.B14.LeafLive
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14.LeafLayouts DiskCovering.N24.Lower.B14.LeafArc DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N24.Lower.B14.OwnerFan
 noncomputable section
 open scoped Classical
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D} (P : Placement D C)
 
-def slot (mid n : ℕ) := ringLabel (LeafEarBill.liftOwner mid (n%13))
+def slot (mid n : ℕ) := ringLabel (DiskCovering.N24.Lower.B14.LeafEarBill.liftOwner mid (n%13))
 def live (mid n : ℕ) := P.O (slot mid n)
 
 theorem zero (mid : ℕ) (lo : 0<mid) : live P mid 0=P.O 0 := by
-  simp [live,slot,LeafEarBill.liftOwner,ringLabel,Nat.ne_of_gt lo]
+  simp [live,slot,DiskCovering.N24.Lower.B14.LeafEarBill.liftOwner,ringLabel,Nat.ne_of_gt lo]
 
 theorem not_middle (mid n : ℕ) (lo : 0<mid) (hi : mid<14) :
     slot mid n≠ringLabel mid := by
   intro e
   have h := congrArg Fin.val e
-  dsimp [slot,LeafEarBill.liftOwner,ringLabel] at h
+  dsimp [slot,DiskCovering.N24.Lower.B14.LeafEarBill.liftOwner,ringLabel] at h
   split_ifs at h <;> omega
 
 theorem live_inj_mod {mid a b : ℕ} (lo : 0<mid) (hi : mid<14) (e : live P mid a=live P mid b) :
     a%13=b%13 := by
   have h := congrArg Fin.val (P.O.injective e)
-  dsimp [slot,LeafEarBill.liftOwner,ringLabel] at h
+  dsimp [slot,DiskCovering.N24.Lower.B14.LeafEarBill.liftOwner,ringLabel] at h
   split_ifs at h <;> omega
 
 private def shift (rev : Bool) (i : Fin 14) : Fin 14 := ringLabel (if rev then i.val+13 else i.val+1)
@@ -36,10 +38,10 @@ private theorem move (i : Fin 14) : D.boundary.next (P.O i)=P.O (shift P.rev i) 
   cases hr : P.rev
   · have n := P.owner_next i
     simp only [hr,Bool.false_eq_true,ite_false] at n
-    exact n.trans (congrArg P.O (Fin.ext (by rw [FiniteDirectedCycles.finRotate_val];rfl)))
+    exact n.trans (congrArg P.O (Fin.ext (by rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val];rfl)))
   · let j := shift true i
     have e : finRotate 14 j=i := by
-      apply Fin.ext;rw [FiniteDirectedCycles.finRotate_val];dsimp [j,shift,ringLabel];have := i.isLt;omega
+      apply Fin.ext;rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val];dsimp [j,shift,ringLabel];have := i.isLt;omega
     have n := P.owner_next j
     simpa only [hr,ite_true,e] using n
 
@@ -62,7 +64,7 @@ theorem next (mid n : ℕ) (lo : 0<mid) (hi : mid<14) :
   have m (k : ℕ) : slot mid (k%13)=slot mid k := by simp only [slot,Nat.mod_mod]
   have succ : slot mid (n%13+1)=slot mid (n+1) := by
     unfold slot
-    exact congrArg (fun k => ringLabel (LeafEarBill.liftOwner mid k)) (Nat.mod_add_mod n 13 1)
+    exact congrArg (fun k => ringLabel (DiskCovering.N24.Lower.B14.LeafEarBill.liftOwner mid k)) (Nat.mod_add_mod n 13 1)
   have small := slotStep P.rev ⟨mid,hi⟩ ⟨n%13,Nat.mod_lt _ (by decide)⟩ lo
   change (if P.rev then skip P.rev mid (slot mid (n%13+1))=slot mid (n%13)
     else skip P.rev mid (slot mid (n%13))=slot mid (n%13+1)) at small
@@ -127,4 +129,4 @@ theorem scan {e : Fin D.B} (hR : R≤comparisonRadius) (hb : D.B=14) (ear : Ear 
     exact ⟨f,by rw [F,fst,eq,bind k (by omega)];ext x;simp [or_comm]⟩
 
 end
-end DiskCovering.N24.B14.LeafLive
+end DiskCovering.N24.Lower.B14.LeafLive

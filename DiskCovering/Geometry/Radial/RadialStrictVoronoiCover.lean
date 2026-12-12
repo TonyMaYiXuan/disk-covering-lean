@@ -6,10 +6,12 @@ public import DiskCovering.Geometry.Basic.PreparedCover
 
 /-! The actual clipped Voronoi diagram of a strict competitor at the
 original cardinality budget and below the supplied radius. -/
-namespace DiskCovering
+namespace DiskCovering.Geometry.Radial
+open DiskCovering.Geometry.Basic (PreparedCover PreparedRadialCover length length_nonneg length_sq prepare_strict_radial_cover sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 
 noncomputable section
 
@@ -31,6 +33,8 @@ theorem reduce_strict_radial_voronoi_cover {n : ℕ} {c : Fin n → Point} {r R 
   exact ⟨⟨rho, hsmall, hsmall.trans hR, C⟩, hrho⟩
 
 namespace RadialStrictVoronoiCover
+open DiskCovering.Geometry.Basic (PreparedCover length length_nonneg length_sq sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 
@@ -47,11 +51,11 @@ theorem distinct : Function.Injective D.center := D.prepared.general_position.in
 theorem radial_wall (i : Fin D.m) : sqNorm (D.center i) < 1 - D.rho ^ 2 :=
   D.prepared.radial_wall i
 
-theorem normalizedCover : RadialNormalization.NormalizedCover D.center D.rho :=
+theorem normalizedCover : DiskCovering.Geometry.Radial.RadialNormalization.NormalizedCover D.center D.rho :=
   D.prepared.normalizedCover
 
 /-- The canonical cyclic list consists exactly of the actual boundary owners. -/
-def boundary : RadialBoundaryCycle.BoundaryCycle D.center :=
+def boundary : UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle D.center :=
   D.prepared.boundaryCycle D.rho_half
 
 abbrev B : ℕ := D.boundary.count
@@ -167,7 +171,7 @@ theorem witness_owners_iff (f : D.Face) (i : Fin D.m) :
     D.prepared.general_position.no_boundary_three i
 
 theorem witness_injective : Function.Injective D.witness :=
-  VoronoiFace.witness_injective D.prepared.general_position.no_three
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective D.prepared.general_position.no_three
     D.prepared.general_position.no_four
     D.prepared.general_position.no_boundary_three
 
@@ -199,4 +203,4 @@ theorem actual_euler :
 
 end RadialStrictVoronoiCover
 end
-end DiskCovering
+end DiskCovering.Geometry.Radial

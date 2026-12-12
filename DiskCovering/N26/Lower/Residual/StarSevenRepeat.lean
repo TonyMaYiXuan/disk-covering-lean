@@ -9,14 +9,17 @@ meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.GroupCircle
+namespace DiskCovering.N26.Lower.Residual.Star.GroupCircle
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (length length_nonneg)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier CentralRootBlock
-open InteriorVoronoiDegree Envelope
+open DiskCovering.N26.Lower.Classification Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier Geometry.CentralPatch.CentralRootBlock
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.N26.Lower.Residual.Star.Envelope
 open scoped Classical
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 private theorem different {k : ℕ} (h : k=8) (i : Fin k) :
     (finRotate k).symm i≠i ∧ i≠finRotate k i ∧ (finRotate k).symm i≠finRotate k i := by
@@ -26,8 +29,8 @@ private theorem different {k : ℕ} (h : k=8) (i : Fin k) :
   exact q i
 
 /-- The physical ear face on the winding cycle, in its own original labels. -/
-theorem missing_face (A : ActualCentral.Frame D.center D.rho D.boundary)
-    (total : (SevenEar.central A).card=8) (full : originalBlock A.root=interiorSites D.center)
+theorem missing_face (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
+    (total : (DiskCovering.N26.Lower.Residual.Star.SevenEar.central A).card=8) (full : originalBlock A.root=interiorSites D.center)
     (h7 : (neighbors D.center A.root.val).card=7) (i : Fin C.cycle.length)
     (missing : nearFlag C A.root.val i=false) : ∃ F : D.Face,
       C.cycle.vertex ((finRotate _).symm i)∈F.val ∧ C.cycle.vertex i∈F.val ∧
@@ -44,16 +47,16 @@ theorem missing_face (A : ActualCentral.Frame D.center D.rho D.boundary)
     rw [(C.support j).inside_eq]
     simp [v,r]
   have root_ne : A.root.val≠v i := fun h => A.rootDeep (h.symm ▸ cycle_shell D C i)
-  obtain ⟨only,eq⟩ := SevenEar.only_outer_face A total h7
+  obtain ⟨only,eq⟩ := DiskCovering.N26.Lower.Residual.Star.SevenEar.only_outer_face A total h7
   have touching (j : Fin C.cycle.length) (h : v i∈(f j).val) : (f j).val=only := by
-    have original : (f j).val∈SevenEar.central A :=
+    have original : (f j).val∈DiskCovering.N26.Lower.Residual.Star.SevenEar.central A :=
       Finset.mem_filter.mpr ⟨(f j).prop,by
         rw [full]
         intro w hw
-        exact mem_interiorSites.mpr ((D.mem_IIIfaces _).mp (C.support j).insideIII w hw)⟩
+        exact mem_interiorSites.mpr (((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) _).mp (C.support j).insideIII w hw)⟩
     have away : A.root.val∉(f j).val := fun hz => n
-      (VoronoiFourStar.face_edge D.normalizedCover _ root_ne hz h)
-    have hmem : (f j).val∈(SevenEar.central A).filter (fun t => A.root.val∉t) :=
+      (Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover _ root_ne hz h)
+    have hmem : (f j).val∈(DiskCovering.N26.Lower.Residual.Star.SevenEar.central A).filter (fun t => A.root.val∉t) :=
       Finset.mem_filter.mpr ⟨original,away⟩
     rwa [eq,Finset.mem_singleton] at hmem
   have lr : (f p).val=(f i).val :=
@@ -64,9 +67,9 @@ theorem missing_face (A : ActualCentral.Frame D.center D.rho D.boundary)
 /-- The two angular supports meeting at the missing spoke cannot share
 their outside owner. Their two original inner triangles must be the same
 ear. A common outside owner would complete a four-clique on its vertices. -/
-theorem missing_changes_owner (A : ActualCentral.Frame D.center D.rho D.boundary)
+theorem missing_changes_owner (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
     (eight : C.cycle.length=8) (full : originalBlock A.root=interiorSites D.center)
-    (total : (SevenEar.central A).card=8) (seven : (neighbors D.center A.root.val).card=7)
+    (total : (DiskCovering.N26.Lower.Residual.Star.SevenEar.central A).card=8) (seven : (neighbors D.center A.root.val).card=7)
     (i : Fin C.cycle.length) (missing : nearFlag C A.root.val i=false) :
     ownerLabel C ((finRotate _).symm i)≠ownerLabel C i := by
   intro same
@@ -91,8 +94,8 @@ theorem missing_changes_owner (A : ActualCentral.Frame D.center D.rho D.boundary
     exact eq ▸ (outer p).2.2
   obtain ⟨before,after,apart⟩ := different eight i
   have e {F : D.Face} {a b : Fin D.m} (h : a≠b) (ha : a∈F.val) (hb : b∈F.val) :=
-    VoronoiFourStar.face_edge D.normalizedCover F h ha hb
-  exact VoronoiNoFourClique.not_four_adjacent D.normalizedCover D.prepared.private_points
+    Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge D.normalizedCover F h ha hb
+  exact Geometry.UnitDiskVoronoi.VoronoiNoFourClique.not_four_adjacent D.normalizedCover D.prepared.private_points
     (e (C.cycle.vertex_injective.ne before) atp atI)
     (e (C.cycle.vertex_injective.ne apart) atp atN)
     (e (ne p) (outer p).1 op)
@@ -114,7 +117,7 @@ private theorem discrete {k : ℕ} (h : k=8) (a b : Fin k → Bool)
 
 /-- A repeated support must run along two consecutive actual edges, meet
 at a deep neighbor, and have the sole missing deep spoke at one end. -/
-theorem repeated_meets_ear (A : ActualCentral.Frame D.center D.rho D.boundary)
+theorem repeated_meets_ear (A : Classification.ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=17) {z : Fin D.m} (hz : deepSites D.center={z})
     (shell : Finset.univ.image C.cycle.vertex=shellSites D.center)
     (h7 : (neighbors D.center z).card=7) (seven : (used (ownerLabel C)).card=7) :
@@ -151,10 +154,10 @@ theorem repeated_meets_ear (A : ActualCentral.Frame D.center D.rho D.boundary)
     cases h : n i with
     | true => rfl
     | false =>
-      have bad := missing_changes_owner C A eight (ActualCentral.full_at_seventeen D A hb hm) total
+      have bad := missing_changes_owner C A eight (Classification.ActualCentral.full_at_seventeen D A hb hm) total
         (root.symm ▸ h7) i (root.symm ▸ h)
       exact (bad (op.trans oi.symm)).elim
   exact ⟨o,i,m2,op,oi,center,far.elim Or.inl (fun h => h.elim (fun f => by simp [center] at f) Or.inr)⟩
 
 end
-end DiskCovering.N26.Residual.Star.GroupCircle
+end DiskCovering.N26.Lower.Residual.Star.GroupCircle

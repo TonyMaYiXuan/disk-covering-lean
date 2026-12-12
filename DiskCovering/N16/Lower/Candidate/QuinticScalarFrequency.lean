@@ -16,12 +16,12 @@ meta import DiskCovering.Exact.Interval.RationalTrigBounds
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticScalarFrequency
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.Input
-open DiskCovering.RationalTrig
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.Input
+open Exact.Interval.RationalTrig
 
 abbrev ScalarIndex := Fin 67
 abbrev AnchorIndex := Fin 12
@@ -54,7 +54,7 @@ def scalarTailCenter (m : ScalarIndex) : ℚ :=
   ((scalarTailMin m : ℚ) + (scalarTailMax m : ℚ)) / 2
 
 def scalarTablePhase (m : ScalarIndex) : ℚ :=
-  (Candidate.Input.cap : ℚ) *
+  (DiskCovering.N16.Lower.Candidate.Input.cap : ℚ) *
     (∑ i : AnchorIndex, (i.val : ℚ) * scalarFrequency m i -
       12 * scalarTailCenter m)
 
@@ -184,15 +184,15 @@ theorem pairFrequency_injective {i j k l : AnchorIndex}
     · simp [pairFrequency, hik, hil, hijne] at hi
 
 def runtimeResponseProposal : Matrix (Fin 26) (Fin 12) ℚ :=
-  compiledBody% Candidate.Input.responseProposal
+  compiledBody% DiskCovering.N16.Lower.Candidate.Input.responseProposal
 
 theorem runtimeResponseProposal_eq :
-    runtimeResponseProposal = Candidate.Input.responseProposal := rfl
+    runtimeResponseProposal = DiskCovering.N16.Lower.Candidate.Input.responseProposal := rfl
 
 def runtimeEdges : Fin 54 → Fin 38 × Fin 38 :=
-  compiledBody% Candidate.Input.edges
+  compiledBody% DiskCovering.N16.Lower.Candidate.Input.edges
 
-theorem runtimeEdges_eq : runtimeEdges = Candidate.Input.edges := rfl
+theorem runtimeEdges_eq : runtimeEdges = DiskCovering.N16.Lower.Candidate.Input.edges := rfl
 
 def scalarPair (m : ScalarIndex) : Option (AnchorIndex × AnchorIndex) :=
   if m.val = 0 then none else
@@ -370,4 +370,4 @@ theorem scalar_coefficient_approximation (m : ScalarIndex) (e : Fin 54) :
         (cosTaylor (scalarTablePhase m)) (sinTaylor (scalarTablePhase m)) = true)).mp
       hInner e
 
-end DiskCovering.N16.Candidate.QuinticScalarFrequency
+end DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency

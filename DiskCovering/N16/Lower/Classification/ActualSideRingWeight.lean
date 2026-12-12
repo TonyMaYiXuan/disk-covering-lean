@@ -8,14 +8,15 @@ public import DiskCovering.N16.Lower.Classification.BoundaryAngleWeight
 /-! The real face side has zero angle weight when its actual boundary is a
 zero-winding ring.  The result permits either orientation of that boundary. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -66,4 +67,4 @@ theorem actualSide_ring_weight_zero {m n : ℕ} {centers : Fin m → Point}
       _ = 0 := by rw [Finset.sum_neg_distrib, hsum, neg_zero]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

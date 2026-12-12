@@ -1,52 +1,53 @@
 module
 
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block000
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block001
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block002
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block003
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block004
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block005
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block006
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block007
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block008
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block009
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block010
-public import DiskCovering.N25.Lower.B15.DoubleFan.Block011
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block000
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block001
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block002
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block003
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block004
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block005
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block006
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block007
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block008
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block009
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block010
-meta import DiskCovering.N25.Lower.B15.DoubleFan.Block011
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block000
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block001
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block002
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block003
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block004
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block005
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block006
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block007
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block008
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block009
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block010
+public import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block011
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block000
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block001
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block002
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block003
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block004
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block005
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block006
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block007
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block008
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block009
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block010
+meta import DiskCovering.N25.Lower.B15.DoubleFan.Blocks.Block011
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.DoubleFan
+namespace DiskCovering.N25.Lower.B15.DoubleFan
+open Energy.Graph (weightedEnergy)
 
 open scoped BigOperators
 
 theorem canonical_checked (k : Fin 12) : canonicalCheck k = true := by
   fin_cases k
-  · exact Block000.actual_check
-  · exact Block001.actual_check
-  · exact Block002.actual_check
-  · exact Block003.actual_check
-  · exact Block004.actual_check
-  · exact Block005.actual_check
-  · exact Block006.actual_check
-  · exact Block007.actual_check
-  · exact Block008.actual_check
-  · exact Block009.actual_check
-  · exact Block010.actual_check
-  · exact Block011.actual_check
+  · exact Blocks.Block000.actual_check
+  · exact Blocks.Block001.actual_check
+  · exact Blocks.Block002.actual_check
+  · exact Blocks.Block003.actual_check
+  · exact Blocks.Block004.actual_check
+  · exact Blocks.Block005.actual_check
+  · exact Blocks.Block006.actual_check
+  · exact Blocks.Block007.actual_check
+  · exact Blocks.Block008.actual_check
+  · exact Blocks.Block009.actual_check
+  · exact Blocks.Block010.actual_check
+  · exact Blocks.Block011.actual_check
 
-theorem checked (k : Fin 12) : RationalHarmonicCertificate.check (certificate k) = true := by
+theorem checked (k : Fin 12) : Energy.Harmonic.RationalHarmonicCertificate.check (certificate k) = true := by
   have hcanonical := canonical_checked k
   simp only [canonicalCheck, Bool.and_eq_true_iff] at hcanonical
   exact hcanonical.1
@@ -66,11 +67,11 @@ theorem energy_le (k : Fin 12) (θ : Fin 15 → ℝ) (z : Fin (15+58) → Point)
     (rods : ∀ e, sqDist (z ((ends k e).1)) (z ((ends k e).2)) ≤ t) :
     weightedEnergy pair (fun j => ((certificate k).coefficients j : ℝ))
       (fun i => (Real.cos (θ i), Real.sin (θ i))) ≤ t :=
-  RationalHarmonicCertificate.sound (certificate k) (checked k) θ z t anchors rods
+  Energy.Harmonic.RationalHarmonicCertificate.sound (certificate k) (checked k) θ z t anchors rods
 
 /-- All 105 pair polynomials hold simultaneously on the original fifteen turn variables. -/
 theorem phase_energy_le (k : Fin 12) (u : Fin 15 → ℝ) (z : Fin (15+58) → Point) (t : ℝ)
-    (anchors : ∀ i, z (Fin.castAdd 58 i) = Energy.BoundaryResponse.circlePoint (u i))
+    (anchors : ∀ i, z (Fin.castAdd 58 i) = Energy.Graph.BoundaryResponse.circlePoint (u i))
     (rods : ∀ e, sqDist (z ((ends k e).1)) (z ((ends k e).2)) ≤ t)
     (domain : ∀ e, (lowerSpan e : ℝ) ≤ u (pair e).2 - u (pair e).1 ∧
         u (pair e).2 - u (pair e).1 ≤ (upperSpan e : ℝ)) :
@@ -78,12 +79,12 @@ theorem phase_energy_le (k : Fin 12) (u : Fin 15 → ℝ) (z : Fin (15+58) → P
   have h := energy_le k (fun i => 2*Real.pi*u i) z t anchors rods
   apply le_trans _ h
   change (∑ e, _) ≤ ∑ e, ((certificate k).coefficients e : ℝ) *
-    sqDist (Energy.BoundaryResponse.circlePoint (u (pair e).1))
-      (Energy.BoundaryResponse.circlePoint (u (pair e).2))
+    sqDist (Energy.Graph.BoundaryResponse.circlePoint (u (pair e).1))
+      (Energy.Graph.BoundaryResponse.circlePoint (u (pair e).2))
   apply Finset.sum_le_sum
   intro e _
   obtain ⟨hc,hl,hu⟩ := pair_checked k e
-  rw [Energy.BoundaryResponse.circle_chord]
+  rw [Energy.Graph.BoundaryResponse.circle_chord]
   apply PhasePair.sound _ _ hc
   exact ⟨(show ((phasePair k e).lower : ℝ) ≤ lowerSpan e by exact_mod_cast hl).trans
     (domain e).1, (domain e).2.trans
@@ -115,7 +116,7 @@ theorem spans_of_gaps (u : Fin 15 → ℝ)
 /-- Every realization of any canonical balanced double fan on the complete ordered
 gap simplex has squared rod budget at least the stated rational constant. -/
 theorem double_fan_lower (k : Fin 12) (u : Fin 15 → ℝ) (z : Fin (15+58) → Point) (t : ℝ)
-    (anchors : ∀ i, z (Fin.castAdd 58 i) = Energy.BoundaryResponse.circlePoint (u i))
+    (anchors : ∀ i, z (Fin.castAdd 58 i) = Energy.Graph.BoundaryResponse.circlePoint (u i))
     (rods : ∀ e, sqDist (z ((ends k e).1)) (z ((ends k e).2)) ≤ t)
     (hg : ∀ i, 0 ≤ PhaseGram.trueGap u i ∧ PhaseGram.trueGap u i ≤ (PhaseGram.cap : ℝ)) :
     (PhaseGram.floorSquared : ℝ) ≤ t := by
@@ -123,8 +124,8 @@ theorem double_fan_lower (k : Fin 12) (u : Fin 15 → ℝ) (z : Fin (15+58) → 
   simp only [canonicalCheck, Bool.and_eq_true_iff] at hcanonical
   have hc := hcanonical.2.2
   unfold sliceCheck at hc
-  simp only [FiniteTable.materialize_get] at hc
+  simp only [Exact.Certificate.FiniteTable.materialize_get] at hc
   exact (PhaseGram.matrix_lower pair (phasePair k) u (partition k) hc hg).trans
     (phase_energy_le k u z t anchors rods (spans_of_gaps u hg))
 
-end DiskCovering.N25.B15.DoubleFan
+end DiskCovering.N25.Lower.B15.DoubleFan

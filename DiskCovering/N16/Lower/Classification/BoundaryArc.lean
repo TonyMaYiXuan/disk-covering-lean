@@ -9,7 +9,9 @@ public import DiskCovering.N16.Lower.Classification.BoundaryOwner
 /-! Each interval of the concrete anchor record is an actual Voronoi owner
 arc of the same rotated covering. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter length)
+open Geometry.UnitDiskVoronoi (VoronoiCell irredundant_cell_contains_cap)
 
 open DiskCovering.N16.Root
 
@@ -51,9 +53,9 @@ theorem CyclicBoundaryOwnerWalk.anchor_owner_endpoints
     let owner := model.anchorCenterIndex i
     let anchors := model.boundaryAnchors hnoBoundary
     VoronoiCell (normalizedCoverCenters model) owner
-        (Classification.Model.circlePoint (anchors.angle ⟨i.val, by omega⟩)) ∧
+        (Model.circlePoint (anchors.angle ⟨i.val, by omega⟩)) ∧
       VoronoiCell (normalizedCoverCenters model) owner
-        (Classification.Model.circlePoint (anchors.angle ⟨i.val + 1, by omega⟩)) := by
+        (Model.circlePoint (anchors.angle ⟨i.val + 1, by omega⟩)) := by
   let turn := -(model.entryTurn ⟨0, by
     have h := model.ownerEntrySequence_length_ge_eleven; omega⟩)
   have hfirst := model.owner_cycle_tie hnoBoundary i
@@ -70,10 +72,10 @@ theorem CyclicBoundaryOwnerWalk.anchor_owner_endpoints
   rw [model.rotated_entry_point (model.nextEntryIndex i)] at hright
   constructor
   · change VoronoiCell (normalizedCoverCenters model) (model.anchorCenterIndex i)
-      (Classification.Model.circlePoint (2 * Real.pi * model.anchorTurn ⟨i.val, by omega⟩))
-    simpa [anchorTurn, i.isLt, Classification.Model.circlePoint, boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint] using hleft
+      (Model.circlePoint (2 * Real.pi * model.anchorTurn ⟨i.val, by omega⟩))
+    simpa [anchorTurn, i.isLt, Model.circlePoint, boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint] using hleft
   · change VoronoiCell (normalizedCoverCenters model) (model.anchorCenterIndex i)
-      (Classification.Model.circlePoint (2 * Real.pi * model.anchorTurn ⟨i.val + 1, by omega⟩))
+      (Model.circlePoint (2 * Real.pi * model.anchorTurn ⟨i.val + 1, by omega⟩))
     rw [model.anchorPoint_right i]
     exact hright
 
@@ -88,7 +90,7 @@ theorem CyclicBoundaryOwnerWalk.anchor_owner_arc
     (hlo : (model.boundaryAnchors hnoBoundary).angle ⟨i.val, by omega⟩ ≤ θ)
     (hhi : θ ≤ (model.boundaryAnchors hnoBoundary).angle ⟨i.val + 1, by omega⟩) :
     VoronoiCell (normalizedCoverCenters model) (model.anchorCenterIndex i)
-      (Classification.Model.circlePoint θ) := by
+      (Model.circlePoint θ) := by
   let : NeZero m := ⟨Nat.ne_of_gt model.count_positive⟩
   let u0 := model.anchorTurn ⟨i.val, by omega⟩
   let u1 := model.anchorTurn ⟨i.val + 1, by omega⟩
@@ -104,8 +106,8 @@ theorem CyclicBoundaryOwnerWalk.anchor_owner_arc
     nlinarith [hhi]
   have hspan : u1 - u0 ≤ 1/2 := by
     have hcap := model.anchorTurn_gap_le_cap hnoBoundary i
-    have hconst : (Classification.Input.gapCapTurns : ℝ) ≤ 1/2 := by
-      norm_num [Classification.Input.gapCapTurns]
+    have hconst : (Input.gapCapTurns : ℝ) ≤ 1/2 := by
+      norm_num [Input.gapCapTurns]
     exact hcap.trans hconst
   have hend := model.anchor_owner_endpoints hnoBoundary i
   have hleft : VoronoiCell (normalizedCoverCenters model) (model.anchorCenterIndex i)
@@ -126,9 +128,9 @@ theorem CyclicBoundaryOwnerWalk.anchor_owner_arc
   have hangle : 2 * Real.pi * u = θ := by
     dsimp [u]
     field_simp [ne_of_gt hpi]
-  have hpoint : boundaryPoint u = Classification.Model.circlePoint θ := by
-    simp [boundaryPoint, DiskCovering.UnitDiskVoronoi.boundaryPoint, Classification.Model.circlePoint, hangle]
+  have hpoint : boundaryPoint u = Model.circlePoint θ := by
+    simp [boundaryPoint, Geometry.UnitDiskVoronoi.boundaryPoint, Model.circlePoint, hangle]
   simpa [hpoint] using hcell
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

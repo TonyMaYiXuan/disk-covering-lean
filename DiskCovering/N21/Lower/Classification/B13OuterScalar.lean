@@ -4,10 +4,10 @@ public import DiskCovering.N21.Lower.Classification.B13OuterScalarData
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification.B13Outer
+namespace DiskCovering.N21.Lower.Classification.B13Outer
 
 open scoped BigOperators
-open Capacity
+open DiskCovering.N21.Lower.Classification.Capacity
 
 def kind (r i : Fin 6) : CapacityKind := if i=r then .repeated else .single
 
@@ -79,5 +79,5 @@ theorem exclude_K7_no_endpoint (a : Fin 7 → ℝ)
   have hc := mul_le_mul_of_nonneg_left hsum hp
   linarith only [hs, hc, hcover, hb]
 
-end DiskCovering.N21.Classification.B13Outer
+end DiskCovering.N21.Lower.Classification.B13Outer
 

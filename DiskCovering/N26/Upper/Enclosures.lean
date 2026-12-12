@@ -6,7 +6,8 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
-open _root_.DiskCovering.Interval
+open Geometry.Basic (cross dot length vsub)
+open Exact.Interval
 
 def ib (scale : ℕ) (a b : ℤ) : Bounds := ⟨(a : ℚ)/scale,(b : ℚ)/scale⟩
 

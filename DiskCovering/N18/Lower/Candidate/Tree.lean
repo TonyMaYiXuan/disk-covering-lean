@@ -1,12 +1,13 @@
 module
 
 public import DiskCovering.N18.Lower.Candidate.DataLocal
-public import DiskCovering.N18.Lower.Forest.CheckRuntime
+public import DiskCovering.N18.Lower.Residual.CheckRuntime
 
 @[expose] public section
 
-namespace DiskCovering.N18.Candidate
-open Forest RationalBoxTree
+namespace DiskCovering.N18.Lower.Candidate
+open Root (thresholdU)
+open Residual.Forest DiskCovering.N18.Lower.Exact.RationalBoxTree
 
 inductive CandidateLeaf where
   | dual (force : RawForce)
@@ -39,7 +40,7 @@ theorem CandidateRecord.excludes_of_local (d : CandidateRecord) (hc : d.check = 
       (∀ i, d.root.lo i ≤ -d.matrix i 0 ∧ d.matrix 0 i ≤ d.root.hi i)) ∧
       d.tree.check d.matrix d.leafCheck d.root = true := by
     simpa only [CandidateRecord.check,Bool.and_eq_true,decide_eq_true_eq] using hc
-  have hb := QDBM.box_contains_of_zero hm R.theta_zero hh.1.2
+  have hb := DiskCovering.N18.Lower.Exact.RationalBoxTree.QDBM.box_contains_of_zero hm R.theta_zero hh.1.2
   apply d.tree.excludes_of_check d.matrix d.leafCheck (fun x => x = R.theta)
     _ d.root hh.2 R.theta rfl hm hb
   intro b l _ hl x hx hbox
@@ -53,4 +54,4 @@ theorem CandidateRecord.excludes_of_local (d : CandidateRecord) (hc : d.check = 
       apply hlocal
       simpa only [anchorDistance,R.anchors] using hball
 
-end DiskCovering.N18.Candidate
+end DiskCovering.N18.Lower.Candidate

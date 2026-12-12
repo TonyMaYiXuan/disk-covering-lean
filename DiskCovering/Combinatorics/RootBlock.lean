@@ -14,7 +14,7 @@ reconstruction after a disk is removed.  A least root-side component gives
 an actual separator belonging to the root block itself.
 -/
 
-namespace DiskCovering.RootBlock
+namespace DiskCovering.Combinatorics.RootBlock
 
 open Relation
 open scoped Classical
@@ -233,4 +233,4 @@ theorem noncut_of_neighbor_paths
 
 
 end
-end DiskCovering.RootBlock
+end DiskCovering.Combinatorics.RootBlock

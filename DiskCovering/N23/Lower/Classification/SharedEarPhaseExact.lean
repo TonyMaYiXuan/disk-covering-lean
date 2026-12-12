@@ -9,9 +9,11 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPhaseExact
 The owner argument may be its responsibility arc or its own full
 footprint, provided its actual radial inequality has been established. -/
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity Geometry.SharedEarPhase
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SharedEarPhase
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -72,4 +74,4 @@ theorem uniform_exact_phase_demand (hz : ShellNeighbors D S)
   linarith only [h0,h1]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

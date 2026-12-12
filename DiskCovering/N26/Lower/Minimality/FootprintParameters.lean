@@ -7,17 +7,19 @@ public import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length length_nonneg length_sq sqNorm)
 
-open EndpointPrices UnitCircleFootprint UnitDiskVoronoi RadialNormalization
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.N26.Lower.Minimality.EndpointPrices Energy.SupportCapacity.UnitCircleFootprint Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 noncomputable section
 
 private theorem cap_inverse : (q:ℝ) = 1/workingUpper := by norm_num [q,workingUpper]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem parameter_cos_check : RationalTrig.checkCosRadian (27/20) 0 (22/100) = true := by
+private theorem parameter_cos_check : Exact.Interval.RationalTrig.checkCosRadian (27/20) 0 (22/100) = true := by
   decide +kernel
 
 /-- The aperture and the endpoint coordinates refer to the same actual site's norm. -/
@@ -96,7 +98,7 @@ theorem site_footprint_parameter {p : Point} (hfar : 1-workingUpper ≤ length p
     by_contra! hp
     nlinarith only [hs,mul_self_lt_mul_self (by norm_num : (0:ℝ)≤1) hp,sq_nonneg workingUpper]
   apply site_parameter_domain hfar hp1 ⟨by norm_num,by linarith [Real.pi_gt_three]⟩
-  have hc := (RationalTrig.cosRadianBounds_sound _ _ _ parameter_cos_check).2
+  have hc := (Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ parameter_cos_check).2
   push_cast at hc
   apply (le_div_iff₀ (by positivity : 0<2*workingUpper)).2
   have hfactor : 0 ≤ 2 * workingUpper := by positivity
@@ -114,8 +116,8 @@ theorem site_footprint_large {p : Point} (hfar : 1-workingUpper ≤ length p)
       (length p/workingUpper)*Real.cos (footprint y)=(q:ℝ)-Real.cos y ∧
       (length p/workingUpper)*Real.sin (footprint y)=Real.sin y := by
   apply site_parameter_domain hfar hp ⟨by norm_num,by linarith [Real.pi_gt_three]⟩
-  have check : RationalTrig.checkCosRadian (3/2) 0 (8/100)=true := by decide +kernel
-  have hc := (RationalTrig.cosRadianBounds_sound _ _ _ check).2
+  have check : Exact.Interval.RationalTrig.checkCosRadian (3/2) 0 (8/100)=true := by decide +kernel
+  have hc := (Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ check).2
   push_cast at hc
   apply (le_div_iff₀ (by positivity : 0<2*workingUpper)).2
   have hs := mul_self_le_mul_self (length_nonneg _) hp
@@ -127,7 +129,7 @@ theorem owner_footprint_parameter {n : ℕ} {c : Fin n → Point}
     ∃ y ∈ Set.Icc (0:ℝ) (27/20), footprint y = halfAngle workingUpper (c (C.owner i)) ∧
       (length (c (C.owner i)) / workingUpper) * Real.cos (footprint y) = (q:ℝ)-Real.cos y ∧
       (length (c (C.owner i)) / workingUpper) * Real.sin (footprint y) = Real.sin y :=
-  site_footprint_parameter (TwoLayerBoundaryCount.boundary_center_far h.covering
+  site_footprint_parameter (Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far h.covering
     ((C.owner_range (C.owner i)).2 ⟨i,rfl⟩)) (h.radial_wall _)
 
 /-- Endpoint shoelace and squared chord obtained when the two full footprints just meet. -/
@@ -161,4 +163,4 @@ theorem touching_endpoint_identities {u v y z : ℝ}
     nlinarith only [hu,hv,Real.sin_sq_add_cos_sq y,Real.sin_sq_add_cos_sq z]
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

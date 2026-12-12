@@ -11,7 +11,8 @@ The proof uses exact sine interpolation of the two endpoint directions.
 It also gives the actual planar side inequalities used by a sector secant.
 -/
 
-namespace DiskCovering.PolarSector
+namespace DiskCovering.N19.Lower.Geometry.PolarSector
+open DiskCovering.Geometry.Basic (cross dot length length_nonneg length_sq sqNorm vsmul)
 
 noncomputable section
 
@@ -55,9 +56,9 @@ theorem short_arc_dot {α θ β c : ℝ} {n : Point}
 theorem short_turn_dot {lo θ hi c : ℝ} {n : Point}
     (hlo : lo ≤ θ) (hhi : θ ≤ hi) (hwidth : hi - lo < 1 / 2)
     (hc : 0 ≤ c)
-    (hleft : c ≤ dot n (UnitDiskVoronoi.boundaryPoint lo))
-    (hright : c ≤ dot n (UnitDiskVoronoi.boundaryPoint hi)) :
-    c ≤ dot n (UnitDiskVoronoi.boundaryPoint θ) := by
+    (hleft : c ≤ dot n (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint lo))
+    (hright : c ≤ dot n (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint hi)) :
+    c ≤ dot n (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint θ) := by
   exact short_arc_dot
     (mul_le_mul_of_nonneg_left hlo (by positivity : 0 ≤ 2 * Real.pi))
     (mul_le_mul_of_nonneg_left hhi (by positivity : 0 ≤ 2 * Real.pi))
@@ -66,9 +67,9 @@ theorem short_turn_dot {lo θ hi c : ℝ} {n : Point}
 theorem cone_of_polar {lo θ hi c d : ℝ} {n v : Point}
     (hlo : lo ≤ θ) (hhi : θ ≤ hi) (hwidth : hi - lo < 1 / 2)
     (hc : 0 ≤ c) (hd : 0 ≤ d)
-    (hv : v = vsmul d (UnitDiskVoronoi.boundaryPoint θ))
-    (hleft : c ≤ dot n (UnitDiskVoronoi.boundaryPoint lo))
-    (hright : c ≤ dot n (UnitDiskVoronoi.boundaryPoint hi)) :
+    (hv : v = vsmul d (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint θ))
+    (hleft : c ≤ dot n (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint lo))
+    (hright : c ≤ dot n (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint hi)) :
     c * d ≤ dot n v := by
   have hh := mul_le_mul_of_nonneg_left (short_turn_dot hlo hhi hwidth hc hleft hright) hd
   rw [hv]
@@ -87,7 +88,7 @@ theorem cone_sides {n v : Point} {c t : ℝ}
   have hsq : c ^ 2 * sqNorm v ≤ dot n v ^ 2 := by
     have hh := (sq_le_sq₀ (mul_nonneg hc.le hv) hp).mpr hcone
     rwa [mul_pow, length_sq] at hh
-  have hgram := WheelTriangleGeometry.cross_sq_add_dot_sq n v
+  have hgram := DiskCovering.Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq n v
   rw [hn, one_mul] at hgram
   have hmul := mul_le_mul_of_nonneg_right htc (sq_nonneg (dot n v))
   have hbound : c ^ 2 * cross n v ^ 2 ≤ c ^ 2 * (t * dot n v) ^ 2 := by
@@ -98,4 +99,4 @@ theorem cone_sides {n v : Point} {c t : ℝ}
   exact ⟨by nlinarith, by nlinarith⟩
 
 end
-end DiskCovering.PolarSector
+end DiskCovering.N19.Lower.Geometry.PolarSector

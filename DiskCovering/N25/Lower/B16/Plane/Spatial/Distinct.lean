@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block006
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Spatial
+namespace DiskCovering.N25.Lower.B16.Plane.Spatial
 
-open Classification Classification.B16CandidateSource Contraction Entrance
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Contraction DiskCovering.N25.Lower.B16.Plane.Entrance
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     {P : CatalogPlacement C hB}
@@ -35,10 +35,10 @@ theorem distinct (H : Chart P .distinct) : False := by
     · exact H.inside 13
     · exact H.inside 14
     · exact H.inside 15
-  have w1 := Proof.Block002.advance H w0
-  have w2 := Proof.Block003.advance H w1
-  have w3 := Proof.Block004.advance H w2
-  have w4 := Proof.Block005.advance H w3
-  exact Proof.Block006.close H w4
+  have w1 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block002.advance H w0
+  have w2 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block003.advance H w1
+  have w3 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block004.advance H w2
+  have w4 := DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block005.advance H w3
+  exact DiskCovering.N25.Lower.B16.Plane.Spatial.Proof.Block006.close H w4
 
-end DiskCovering.N25.B16.Plane.Spatial
+end DiskCovering.N25.Lower.B16.Plane.Spatial

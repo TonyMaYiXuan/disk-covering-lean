@@ -17,10 +17,13 @@ containing zero.  The actual maximum principle puts the whole filling in
 the strict half-plane of its short boundary-owner block, a contradiction.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Root (fourRodCap)
+open Geometry.Basic (dot sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 
 noncomputable section
 
@@ -68,7 +71,7 @@ theorem bb_filling_only_BBB (coeff : Face P → ZMod 2)
   have hinner_not_owners (v : Vertex P) (hv : v∈P.innerSites) : v∉owners := by
     intro hvo
     have hvouter : v∉P.diagram.toPreparedCover.boundaryOwners := by
-      simpa only [StrictInput.innerSites,Finset.mem_sdiff,Finset.mem_univ,true_and]
+      simpa only [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,Finset.mem_sdiff,Finset.mem_univ,true_and]
         using hv
     exact hvouter (howners hvo)
   have hstar : ∀ v∈P.innerSites, ∀ f g : Face P,
@@ -85,7 +88,7 @@ theorem bb_filling_only_BBB (coeff : Face P → ZMod 2)
       by simpa only [vertices_eq] using hw⟩
   intro f hf v hv
   by_contra hvouter
-  have hvinner : v∈P.innerSites := by simp [StrictInput.innerSites,hvouter]
+  have hvinner : v∈P.innerSites := by simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,hvouter]
   let z : Vertex P := D.face.labels 0
   have hzf : z∈D.face.val := D.face.labels_mem 0
   have hzinner : z∈P.innerSites := D.inner z hzf
@@ -126,4 +129,4 @@ theorem short_bb_filling_only_BBB (coeff : Face P → ZMod 2)
     (cell_distance_le P.diagram.cover ht)
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

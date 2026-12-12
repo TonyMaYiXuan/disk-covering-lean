@@ -3,19 +3,20 @@ module
 public import DiskCovering.N23.Lower.Geometry.SeamSupport
 public import DiskCovering.N23.Lower.Geometry.StarPriceCertificate
 public import DiskCovering.Exact.Interval.IntervalPositiveInverse
-public import DiskCovering.Certificate.Matrix.IntervalMatrixPositive
+public import DiskCovering.Energy.Graph.IntervalMatrixPositive
 
 @[expose] public section
 
 /-! Fixed rational cuts for the B13 seam objectives. The certificate records
 only trigonometric enclosures and two inverse-angle endpoints. In particular
 it contains no assumed stationary equation and no stored real function. -/
-namespace DiskCovering.N23.SeamCertificate
+namespace DiskCovering.N23.Lower.Geometry.SeamCertificate
+open Root (U upperRadiusQ)
 
-open DiskCovering.Interval IntervalMatrixPositive
+open Exact.Interval Energy.Graph.IntervalMatrixPositive
 open scoped BigOperators
 
-def piBounds : Bounds := ⟨StarPrice.piLower,TrianglePrice.piUpper⟩
+def piBounds : Bounds := ⟨DiskCovering.N23.Lower.Geometry.StarPrice.piLower,DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper⟩
 def pQ : ℚ := 4412536/10^7
 def qQ : ℚ := 7230559/10^7
 def lambdaQ : ℚ := 23/20
@@ -26,8 +27,8 @@ structure Trig where
   cos : Bounds
 
 def Trig.check (T : Trig) : Bool :=
-  RationalTrig.checkSinTurn T.turn T.sin.lo T.sin.hi &&
-  RationalTrig.checkCosTurn T.turn T.cos.lo T.cos.hi
+  Exact.Interval.RationalTrig.checkSinTurn T.turn T.sin.lo T.sin.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn T.turn T.cos.lo T.cos.hi
 
 def Trig.angleBounds (T : Trig) : Bounds := scaleBounds piBounds (2*T.turn)
 
@@ -35,11 +36,11 @@ noncomputable def Trig.angle (T : Trig) : ℝ := 2*Real.pi*(T.turn : ℝ)
 
 theorem pi_contains : Contains piBounds Real.pi := by
   constructor
-  · change (StarPrice.piLower : ℝ)≤Real.pi
-    norm_num [StarPrice.piLower]
+  · change (DiskCovering.N23.Lower.Geometry.StarPrice.piLower : ℝ)≤Real.pi
+    norm_num [DiskCovering.N23.Lower.Geometry.StarPrice.piLower]
     linarith [Real.pi_gt_d20]
-  · change Real.pi≤(TrianglePrice.piUpper : ℝ)
-    norm_num [TrianglePrice.piUpper]
+  · change Real.pi≤(DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper : ℝ)
+    norm_num [DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper]
     linarith [Real.pi_lt_d20]
 
 theorem Trig.angle_contains (T : Trig) : Contains T.angleBounds T.angle := by
@@ -52,8 +53,8 @@ theorem Trig.angle_contains (T : Trig) : Contains T.angleBounds T.angle := by
 theorem Trig.sound (T : Trig) (ht : T.check=true) :
     Contains T.sin (Real.sin T.angle) ∧ Contains T.cos (Real.cos T.angle) := by
   have h := Bool.and_eq_true_iff.mp ht
-  exact ⟨RationalTrig.sinTurnBounds_sound T.turn T.sin.lo T.sin.hi h.1,
-    RationalTrig.cosTurnBounds_sound T.turn T.cos.lo T.cos.hi h.2⟩
+  exact ⟨Exact.Interval.RationalTrig.sinTurnBounds_sound T.turn T.sin.lo T.sin.hi h.1,
+    Exact.Interval.RationalTrig.cosTurnBounds_sound T.turn T.cos.lo T.cos.hi h.2⟩
 
 structure Point where
   theta : Trig
@@ -94,11 +95,11 @@ def Point.check (P : Point) : Bool :=
 noncomputable section
 
 theorem Point.sound (P : Point) (checked : P.check=true) :
-    P.theta.angle∈SeamSupport.domain ∧
+    P.theta.angle∈DiskCovering.N23.Lower.Geometry.SeamSupport.domain ∧
     Contains P.theta.sin (Real.sin P.theta.angle) ∧
     Contains P.theta.cos (Real.cos P.theta.angle) ∧
-    Contains P.phaseBounds (SeamSupport.angle P.theta.angle) ∧
-    Contains P.firstBounds (SeamSupport.angleFirst P.theta.angle) := by
+    Contains P.phaseBounds (DiskCovering.N23.Lower.Geometry.SeamSupport.angle P.theta.angle) ∧
+    Contains P.firstBounds (DiskCovering.N23.Lower.Geometry.SeamSupport.angleFirst P.theta.angle) := by
   have hc : P.theta.check=true ∧ P.phaseLo.check=true ∧ P.phaseHi.check=true ∧
       (0≤P.theta.turn ∧ P.theta.turn<1/4 ∧ upperRadiusQ/2≤P.theta.cos.lo ∧
        0≤P.phaseLo.turn ∧ P.phaseLo.turn≤P.phaseHi.turn ∧ P.phaseHi.turn<1/4 ∧
@@ -123,7 +124,7 @@ theorem Point.sound (P : Point) (checked : P.check=true) :
     have h0 : (0 : ℝ)≤P.phaseHi.turn := by exact_mod_cast hl0.trans hlh
     have h1 : (P.phaseHi.turn : ℝ)<1/4 := by simpa using (Rat.cast_lt (K := ℝ)).mpr hh1
     constructor <;> unfold Trig.angle <;> nlinarith [Real.pi_pos]
-  have domain : P.theta.angle∈SeamSupport.domain := by
+  have domain : P.theta.angle∈DiskCovering.N23.Lower.Geometry.SeamSupport.domain := by
     refine ⟨thetaRange.1,?_⟩
     have hcr : U/2≤Real.cos P.theta.angle := by
       have hq : U/2≤(P.theta.cos.lo : ℝ) := by simpa [U] using (Rat.cast_le (K := ℝ)).mpr hcos
@@ -137,11 +138,11 @@ theorem Point.sound (P : Point) (checked : P.check=true) :
     unfold U
     push_cast
     ring
-  have bigden : Contains P.bigDen (SeamSupport.denominator P.theta.angle) := by
+  have bigden : Contains P.bigDen (DiskCovering.N23.Lower.Geometry.SeamSupport.denominator P.theta.angle) := by
     unfold Point.bigDen
     convert subBounds_contains (pointBounds_contains (1+upperRadiusQ^2))
       (scaleBounds_contains ts.2 (2*upperRadiusQ)) using 1
-    unfold SeamSupport.denominator U
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.denominator U
     push_cast
     ring
   have num : Contains P.numerator (U*Real.sin P.theta.angle) := by
@@ -169,22 +170,22 @@ theorem Point.sound (P : Point) (checked : P.check=true) :
     exact hr.trans_le hs.2.1
   have lowerTan : Real.tan P.phaseLo.angle≤U*Real.sin P.theta.angle/(1-U*Real.cos P.theta.angle) := by
     rw [Real.tan_eq_sin_div_cos]
-    exact (div_le_div_iff₀ cosl (SeamSupport.angle_den_pos _)).mpr lowle
+    exact (div_le_div_iff₀ cosl (DiskCovering.N23.Lower.Geometry.SeamSupport.angle_den_pos _)).mpr lowle
   have upperTan : U*Real.sin P.theta.angle/(1-U*Real.cos P.theta.angle)≤Real.tan P.phaseHi.angle := by
     rw [Real.tan_eq_sin_div_cos]
-    exact (div_le_div_iff₀ (SeamSupport.angle_den_pos _) cosh).mpr highle
-  have phase : Contains P.phaseBounds (SeamSupport.angle P.theta.angle) := by
+    exact (div_le_div_iff₀ (DiskCovering.N23.Lower.Geometry.SeamSupport.angle_den_pos _) cosh).mpr highle
+  have phase : Contains P.phaseBounds (DiskCovering.N23.Lower.Geometry.SeamSupport.angle P.theta.angle) := by
     have hlow := Real.arctan_mono lowerTan
     have hhigh := Real.arctan_mono upperTan
     rw [Real.arctan_tan lowerRange.1 lowerRange.2] at hlow
     rw [Real.arctan_tan upperRange.1 upperRange.2] at hhigh
     exact ⟨P.phaseLo.angle_contains.1.trans hlow,hhigh.trans P.phaseHi.angle_contains.2⟩
-  have first : Contains P.firstBounds (SeamSupport.angleFirst P.theta.angle) := by
+  have first : Contains P.firstBounds (DiskCovering.N23.Lower.Geometry.SeamSupport.angleFirst P.theta.angle) := by
     have hinv := positiveInvBounds_contains hbig bigden
     have hn := subBounds_contains ts.2 (pointBounds_contains upperRadiusQ)
     unfold Point.firstBounds
     convert scaleBounds_contains (mulBounds_contains hn hinv) upperRadiusQ using 1
-    unfold SeamSupport.angleFirst U
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.angleFirst U
     ring
   exact ⟨domain,ts.1,ts.2,phase,first⟩
 
@@ -231,7 +232,7 @@ def specialBounds (A B : Point) (S H : Trig) : JetBounds :=
    subBounds L.right (scaleBounds F (upperRadiusQ^2/2))⟩
 
 structure EdgeCert (n : ℕ) where
-  edge : SeamSupport.Edge n
+  edge : DiskCovering.N23.Lower.Geometry.SeamSupport.Edge n
   sum : Trig
   half : Trig
 
@@ -252,22 +253,22 @@ def EdgeCert.bounds {n : ℕ} (E : EdgeCert n) (P : Fin n→Point) : JetBounds :
 noncomputable section
 
 private theorem h_contains (P : Point) (hp : P.check=true) (mu : ℚ) :
-    Contains (hBounds P mu) (SeamSupport.h (mu : ℝ) P.theta.angle) := by
+    Contains (hBounds P mu) (DiskCovering.N23.Lower.Geometry.SeamSupport.h (mu : ℝ) P.theta.angle) := by
   have hs := P.sound hp
   unfold hBounds
   convert subBounds_contains (scaleBounds_contains hs.2.1 (upperRadiusQ/2))
     (scaleBounds_contains hs.2.2.2.1 mu) using 1
-  unfold SeamSupport.h U
+  unfold DiskCovering.N23.Lower.Geometry.SeamSupport.h U
   push_cast
   ring
 
 private theorem hFirst_contains (P : Point) (hp : P.check=true) (mu : ℚ) :
-    Contains (hFirstBounds P mu) (SeamSupport.hFirst (mu : ℝ) P.theta.angle) := by
+    Contains (hFirstBounds P mu) (DiskCovering.N23.Lower.Geometry.SeamSupport.hFirst (mu : ℝ) P.theta.angle) := by
   have hs := P.sound hp
   unfold hFirstBounds
   convert subBounds_contains (scaleBounds_contains hs.2.2.1 (upperRadiusQ/2))
     (scaleBounds_contains hs.2.2.2.2 mu) using 1
-  unfold SeamSupport.hFirst U
+  unfold DiskCovering.N23.Lower.Geometry.SeamSupport.hFirst U
   push_cast
   ring
 
@@ -275,9 +276,9 @@ private theorem ml_contains (A B : Point) (S : Trig)
     (ha : A.check=true) (hb : B.check=true)
     (hs : Contains S.sin (Real.sin (A.theta.angle+B.theta.angle)))
     (hc : Contains S.cos (Real.cos (A.theta.angle+B.theta.angle))) :
-    Contains (mlBounds A B S).value (SeamSupport.ml A.theta.angle B.theta.angle) ∧
-    Contains (mlBounds A B S).left (SeamSupport.mlLeft A.theta.angle B.theta.angle) ∧
-    Contains (mlBounds A B S).right (SeamSupport.mlRight A.theta.angle B.theta.angle) := by
+    Contains (mlBounds A B S).value (DiskCovering.N23.Lower.Geometry.SeamSupport.ml A.theta.angle B.theta.angle) ∧
+    Contains (mlBounds A B S).left (DiskCovering.N23.Lower.Geometry.SeamSupport.mlLeft A.theta.angle B.theta.angle) ∧
+    Contains (mlBounds A B S).right (DiskCovering.N23.Lower.Geometry.SeamSupport.mlRight A.theta.angle B.theta.angle) := by
   have hv := addBounds_contains
     (addBounds_contains
       (subBounds_contains (addBounds_contains (h_contains A ha (lambdaQ+qQ*upperRadiusQ^2))
@@ -296,15 +297,15 @@ private theorem ml_contains (A B : Point) (S : Trig)
   unfold mlBounds
   refine ⟨?_,?_,?_⟩
   · convert hv using 1
-    unfold SeamSupport.ml SeamSupport.h SeamSupport.lambda B13FanPrice.p B13FanPrice.q U pQ qQ lambdaQ
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.ml DiskCovering.N23.Lower.Geometry.SeamSupport.h DiskCovering.N23.Lower.Geometry.SeamSupport.lambda DiskCovering.N23.Lower.Geometry.B13FanPrice.p DiskCovering.N23.Lower.Geometry.B13FanPrice.q U pQ qQ lambdaQ
     push_cast
     ring
   · convert hl using 1
-    unfold SeamSupport.mlLeft SeamSupport.hFirst SeamSupport.lambda B13FanPrice.p B13FanPrice.q U pQ qQ lambdaQ
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.mlLeft DiskCovering.N23.Lower.Geometry.SeamSupport.hFirst DiskCovering.N23.Lower.Geometry.SeamSupport.lambda DiskCovering.N23.Lower.Geometry.B13FanPrice.p DiskCovering.N23.Lower.Geometry.B13FanPrice.q U pQ qQ lambdaQ
     push_cast
     ring
   · convert hr using 1
-    unfold SeamSupport.mlRight SeamSupport.hFirst SeamSupport.lambda B13FanPrice.p B13FanPrice.q U pQ qQ lambdaQ
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.mlRight DiskCovering.N23.Lower.Geometry.SeamSupport.hFirst DiskCovering.N23.Lower.Geometry.SeamSupport.lambda DiskCovering.N23.Lower.Geometry.B13FanPrice.p DiskCovering.N23.Lower.Geometry.B13FanPrice.q U pQ qQ lambdaQ
     push_cast
     ring
 
@@ -312,9 +313,9 @@ private theorem ll_contains (A B : Point) (S : Trig)
     (ha : A.check=true) (hb : B.check=true)
     (hs : Contains S.sin (Real.sin (A.theta.angle+B.theta.angle)))
     (hc : Contains S.cos (Real.cos (A.theta.angle+B.theta.angle))) :
-    Contains (llBounds A B S).value (SeamSupport.ll A.theta.angle B.theta.angle) ∧
-    Contains (llBounds A B S).left (SeamSupport.llLeft A.theta.angle B.theta.angle) ∧
-    Contains (llBounds A B S).right (SeamSupport.llRight A.theta.angle B.theta.angle) := by
+    Contains (llBounds A B S).value (DiskCovering.N23.Lower.Geometry.SeamSupport.ll A.theta.angle B.theta.angle) ∧
+    Contains (llBounds A B S).left (DiskCovering.N23.Lower.Geometry.SeamSupport.llLeft A.theta.angle B.theta.angle) ∧
+    Contains (llBounds A B S).right (DiskCovering.N23.Lower.Geometry.SeamSupport.llRight A.theta.angle B.theta.angle) := by
   have hv := subBounds_contains (addBounds_contains (h_contains A ha lambdaQ) (h_contains B hb lambdaQ))
     (scaleBounds_contains hs (upperRadiusQ^2/2))
   have hl := subBounds_contains (hFirst_contains A ha lambdaQ) (scaleBounds_contains hc (upperRadiusQ^2/2))
@@ -322,26 +323,26 @@ private theorem ll_contains (A B : Point) (S : Trig)
   unfold llBounds
   refine ⟨?_,?_,?_⟩
   · convert hv using 1
-    unfold SeamSupport.ll SeamSupport.h SeamSupport.lambda U lambdaQ
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.ll DiskCovering.N23.Lower.Geometry.SeamSupport.h DiskCovering.N23.Lower.Geometry.SeamSupport.lambda U lambdaQ
     push_cast
     ring
   · convert hl using 1
-    unfold SeamSupport.llLeft SeamSupport.hFirst SeamSupport.lambda U lambdaQ
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.llLeft DiskCovering.N23.Lower.Geometry.SeamSupport.hFirst DiskCovering.N23.Lower.Geometry.SeamSupport.lambda U lambdaQ
     push_cast
     ring
   · convert hr using 1
-    unfold SeamSupport.llRight SeamSupport.hFirst SeamSupport.lambda U lambdaQ
+    unfold DiskCovering.N23.Lower.Geometry.SeamSupport.llRight DiskCovering.N23.Lower.Geometry.SeamSupport.hFirst DiskCovering.N23.Lower.Geometry.SeamSupport.lambda U lambdaQ
     push_cast
     ring
 
 theorem EdgeCert.sound {n : ℕ} (E : EdgeCert n) (P : Fin n→Point)
     (hp : ∀ i,(P i).check=true) (he : E.check P=true) :
     Contains (E.bounds P).value
-      (SeamSupport.value E.edge.kind (P E.edge.left).theta.angle (P E.edge.right).theta.angle) ∧
+      (DiskCovering.N23.Lower.Geometry.SeamSupport.value E.edge.kind (P E.edge.left).theta.angle (P E.edge.right).theta.angle) ∧
     Contains (E.bounds P).left
-      (SeamSupport.gradLeft E.edge.kind (P E.edge.left).theta.angle (P E.edge.right).theta.angle) ∧
+      (DiskCovering.N23.Lower.Geometry.SeamSupport.gradLeft E.edge.kind (P E.edge.left).theta.angle (P E.edge.right).theta.angle) ∧
     Contains (E.bounds P).right
-      (SeamSupport.gradRight E.edge.kind (P E.edge.left).theta.angle (P E.edge.right).theta.angle) := by
+      (DiskCovering.N23.Lower.Geometry.SeamSupport.gradRight E.edge.kind (P E.edge.left).theta.angle (P E.edge.right).theta.angle) := by
   have checked : E.sum.check=true ∧ E.half.check=true ∧
       (E.sum.turn=(P E.edge.left).theta.turn+(P E.edge.right).theta.turn ∧
        2*E.half.turn=E.sum.turn) := by
@@ -364,18 +365,18 @@ theorem EdgeCert.sound {n : ℕ} (E : EdgeCert n) (P : Fin n→Point)
   let B := P E.edge.right
   cases hk : E.edge.kind with
   | mlLeft =>
-    simpa only [EdgeCert.bounds,hk,SeamSupport.value,SeamSupport.gradLeft,SeamSupport.gradRight]
+    simpa only [EdgeCert.bounds,hk,DiskCovering.N23.Lower.Geometry.SeamSupport.value,DiskCovering.N23.Lower.Geometry.SeamSupport.gradLeft,DiskCovering.N23.Lower.Geometry.SeamSupport.gradRight]
       using ml_contains A B E.sum (hp _) (hp _) hs.1 hs.2
   | mlRight =>
     have hh := ml_contains B A E.sum (hp _) (hp _)
       (by simpa only [add_comm] using hs.1) (by simpa only [add_comm] using hs.2)
-    simpa only [EdgeCert.bounds,hk,SeamSupport.value,SeamSupport.gradLeft,SeamSupport.gradRight]
+    simpa only [EdgeCert.bounds,hk,DiskCovering.N23.Lower.Geometry.SeamSupport.value,DiskCovering.N23.Lower.Geometry.SeamSupport.gradLeft,DiskCovering.N23.Lower.Geometry.SeamSupport.gradRight]
       using And.intro hh.1 (And.intro hh.2.2 hh.2.1)
   | ll =>
-    simpa only [EdgeCert.bounds,hk,SeamSupport.value,SeamSupport.gradLeft,SeamSupport.gradRight]
+    simpa only [EdgeCert.bounds,hk,DiskCovering.N23.Lower.Geometry.SeamSupport.value,DiskCovering.N23.Lower.Geometry.SeamSupport.gradLeft,DiskCovering.N23.Lower.Geometry.SeamSupport.gradRight]
       using ll_contains A B E.sum (hp _) (hp _) hs.1 hs.2
   | special =>
-    simp only [EdgeCert.bounds,hk,SeamSupport.value,SeamSupport.gradLeft,SeamSupport.gradRight]
+    simp only [EdgeCert.bounds,hk,DiskCovering.N23.Lower.Geometry.SeamSupport.value,DiskCovering.N23.Lower.Geometry.SeamSupport.gradLeft,DiskCovering.N23.Lower.Geometry.SeamSupport.gradRight]
     have hl := ll_contains A B E.sum (hp _) (hp _) hs.1 hs.2
     have hh := E.half.sound checked.2.1
     have hb := E.half.angle_contains
@@ -386,41 +387,41 @@ theorem EdgeCert.sound {n : ℕ} (E : EdgeCert n) (P : Fin n→Point)
     have hv' : Contains
         (addBounds (addBounds E.half.sin (scaleBounds E.sum.sin (1/2)))
           (scaleBounds E.half.angleBounds (1/2)))
-        (SeamSupport.H1 ((A.theta.angle+B.theta.angle)/2)) := by
+        (DiskCovering.N23.Lower.Geometry.SeamSupport.H1 ((A.theta.angle+B.theta.angle)/2)) := by
       convert hv using 1
       dsimp only [A, B]
-      unfold SeamSupport.H1
-      rw [StarPrice.F_sine]
+      unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1
+      rw [DiskCovering.N23.Lower.Geometry.StarPrice.F_sine]
       norm_num
       ring
     have hf' : Contains (addBounds (addBounds E.half.cos E.sum.cos) (pointBounds (1/2)))
-        (SeamSupport.H1First ((A.theta.angle+B.theta.angle)/2)) := by
+        (DiskCovering.N23.Lower.Geometry.SeamSupport.H1First ((A.theta.angle+B.theta.angle)/2)) := by
       convert hf using 1
       dsimp only [A, B]
-      unfold SeamSupport.H1First
+      unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1First
       rw [show 2 * (((P E.edge.left).theta.angle + (P E.edge.right).theta.angle) / 2) =
         (P E.edge.left).theta.angle + (P E.edge.right).theta.angle by ring]
       norm_num
     dsimp only [specialBounds, A, B]
     refine ⟨?_,?_,?_⟩
     · have hc := subBounds_contains hl.1 (scaleBounds_contains hv' (upperRadiusQ^2))
-      rwa [show SeamSupport.ll (P E.edge.left).theta.angle (P E.edge.right).theta.angle -
-          SeamSupport.H1 (((P E.edge.left).theta.angle + (P E.edge.right).theta.angle) / 2) *
+      rwa [show DiskCovering.N23.Lower.Geometry.SeamSupport.ll (P E.edge.left).theta.angle (P E.edge.right).theta.angle -
+          DiskCovering.N23.Lower.Geometry.SeamSupport.H1 (((P E.edge.left).theta.angle + (P E.edge.right).theta.angle) / 2) *
             ↑(upperRadiusQ ^ 2) =
-          SeamSupport.special (P E.edge.left).theta.angle (P E.edge.right).theta.angle by
-        unfold SeamSupport.special U; push_cast; ring] at hc
+          DiskCovering.N23.Lower.Geometry.SeamSupport.special (P E.edge.left).theta.angle (P E.edge.right).theta.angle by
+        unfold DiskCovering.N23.Lower.Geometry.SeamSupport.special U; push_cast; ring] at hc
     · have hc := subBounds_contains hl.2.1 (scaleBounds_contains hf' (upperRadiusQ^2/2))
-      rwa [show SeamSupport.llLeft A.theta.angle B.theta.angle -
-          SeamSupport.H1First ((A.theta.angle + B.theta.angle) / 2) *
+      rwa [show DiskCovering.N23.Lower.Geometry.SeamSupport.llLeft A.theta.angle B.theta.angle -
+          DiskCovering.N23.Lower.Geometry.SeamSupport.H1First ((A.theta.angle + B.theta.angle) / 2) *
             ((upperRadiusQ ^ 2 / 2 : ℚ) : ℝ) =
-          SeamSupport.specialLeft A.theta.angle B.theta.angle by
-        unfold SeamSupport.specialLeft U; push_cast; ring] at hc
+          DiskCovering.N23.Lower.Geometry.SeamSupport.specialLeft A.theta.angle B.theta.angle by
+        unfold DiskCovering.N23.Lower.Geometry.SeamSupport.specialLeft U; push_cast; ring] at hc
     · have hc := subBounds_contains hl.2.2 (scaleBounds_contains hf' (upperRadiusQ^2/2))
-      rwa [show SeamSupport.llRight A.theta.angle B.theta.angle -
-          SeamSupport.H1First ((A.theta.angle + B.theta.angle) / 2) *
+      rwa [show DiskCovering.N23.Lower.Geometry.SeamSupport.llRight A.theta.angle B.theta.angle -
+          DiskCovering.N23.Lower.Geometry.SeamSupport.H1First ((A.theta.angle + B.theta.angle) / 2) *
             ((upperRadiusQ ^ 2 / 2 : ℚ) : ℝ) =
-          SeamSupport.specialRight A.theta.angle B.theta.angle by
-        unfold SeamSupport.specialRight U; push_cast; ring] at hc
+          DiskCovering.N23.Lower.Geometry.SeamSupport.specialRight A.theta.angle B.theta.angle by
+        unfold DiskCovering.N23.Lower.Geometry.SeamSupport.specialRight U; push_cast; ring] at hc
 
 end
 
@@ -429,7 +430,7 @@ structure Cert (n m : ℕ) where
   edge : Fin m→EdgeCert n
   floor : ℚ
 
-def Cert.edges {n m : ℕ} (D : Cert n m) : Fin m→SeamSupport.Edge n := fun e=>(D.edge e).edge
+def Cert.edges {n m : ℕ} (D : Cert n m) : Fin m→DiskCovering.N23.Lower.Geometry.SeamSupport.Edge n := fun e=>(D.edge e).edge
 
 def Cert.totalBounds {n m : ℕ} (D : Cert n m) : Bounds :=
   sumBounds (fun e=>((D.edge e).bounds D.point).value)
@@ -440,7 +441,7 @@ def Cert.gradientBounds {n m : ℕ} (D : Cert n m) (i : Fin n) : Bounds :=
     (if (D.edge e).edge.right=i then ((D.edge e).bounds D.point).right else pointBounds 0))
 
 def Cert.lower {n m : ℕ} (D : Cert n m) : ℚ :=
-  D.totalBounds.lo-TrianglePrice.piUpper/2*(∑ i,absUpper (D.gradientBounds i))
+  D.totalBounds.lo-DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper/2*(∑ i,absUpper (D.gradientBounds i))
 
 def Cert.check {n m : ℕ} (D : Cert n m) : Bool :=
   decide (∀ i,(D.point i).check=true) &&
@@ -451,17 +452,17 @@ noncomputable section
 /-- A finite successful gate entails the inequality on the entire real box,
 including nonstationary reference cuts and independently varying radii. -/
 theorem Cert.sound {n m : ℕ} (D : Cert n m) (checked : D.check=true)
-    (x : Fin n→ℝ) (hx : ∀ i,x i∈SeamSupport.domain) :
-    (D.floor : ℝ)≤SeamSupport.total D.edges x := by
+    (x : Fin n→ℝ) (hx : ∀ i,x i∈DiskCovering.N23.Lower.Geometry.SeamSupport.domain) :
+    (D.floor : ℝ)≤DiskCovering.N23.Lower.Geometry.SeamSupport.total D.edges x := by
   have h : (∀ i,(D.point i).check=true) ∧
       (∀ e,(D.edge e).check D.point=true) ∧ D.floor≤D.lower := by
     simpa only [Cert.check,Bool.and_eq_true,decide_eq_true_eq,and_assoc] using checked
   let a : Fin n→ℝ := fun i=>(D.point i).theta.angle
-  have ha : ∀ i,a i∈SeamSupport.domain := fun i=>((D.point i).sound (h.1 i)).1
+  have ha : ∀ i,a i∈DiskCovering.N23.Lower.Geometry.SeamSupport.domain := fun i=>((D.point i).sound (h.1 i)).1
   have hes := fun e=>(D.edge e).sound D.point h.1 (h.2.1 e)
-  have hv : Contains D.totalBounds (SeamSupport.total D.edges a) :=
+  have hv : Contains D.totalBounds (DiskCovering.N23.Lower.Geometry.SeamSupport.total D.edges a) :=
     sumBounds_contains (fun e=>(hes e).1)
-  have hg (i : Fin n) : Contains (D.gradientBounds i) (SeamSupport.gradient D.edges a i) := by
+  have hg (i : Fin n) : Contains (D.gradientBounds i) (DiskCovering.N23.Lower.Geometry.SeamSupport.gradient D.edges a i) := by
     apply sumBounds_contains
     intro e
     apply addBounds_contains
@@ -473,23 +474,23 @@ theorem Cert.sound {n m : ℕ} (D : Cert n m) (checked : D.check=true)
       · rw [ite_eq_left hright, ite_eq_left (show (D.edges e).right = i from hright)]; exact (hes e).2.2
       · rw [ite_eq_right hright, ite_eq_right (show (D.edges e).right ≠ i from hright)]
         simpa using pointBounds_contains 0
-  have habs : (∑ i,|SeamSupport.gradient D.edges a i|)≤
+  have habs : (∑ i,|DiskCovering.N23.Lower.Geometry.SeamSupport.gradient D.edges a i|)≤
       ((∑ i,absUpper (D.gradientBounds i) : ℚ) : ℝ) := by
     rw [Rat.cast_sum]
     exact Finset.sum_le_sum (fun i _=>absUpper_sound (hg i))
   have hsum0 : (0 : ℝ)≤((∑ i,absUpper (D.gradientBounds i) : ℚ) : ℝ) := by
     exact_mod_cast Finset.sum_nonneg (fun i _=>absUpper_nonneg (D.gradientBounds i))
   have hpi : Real.pi / 2 * ((∑ i,absUpper (D.gradientBounds i) : ℚ) : ℝ) ≤
-      (TrianglePrice.piUpper : ℝ) / 2 * ((∑ i,absUpper (D.gradientBounds i) : ℚ) : ℝ) :=
+      (DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper : ℝ) / 2 * ((∑ i,absUpper (D.gradientBounds i) : ℚ) : ℝ) :=
     mul_le_mul_of_nonneg_right
       (div_le_div_of_nonneg_right (by simpa only [piBounds] using pi_contains.2) (by norm_num))
       hsum0
   have hmul := mul_le_mul_of_nonneg_left habs (show (0 : ℝ)≤Real.pi/2 by positivity)
   have hf : (D.floor : ℝ)≤(D.totalBounds.lo : ℝ)-
-      (TrianglePrice.piUpper : ℝ)/2*((∑ i,absUpper (D.gradientBounds i) : ℚ) : ℝ) := by
+      (DiskCovering.N23.Lower.Geometry.TrianglePrice.piUpper : ℝ)/2*((∑ i,absUpper (D.gradientBounds i) : ℚ) : ℝ) := by
     exact_mod_cast h.2.2
-  have hbox := SeamSupport.whole_box_lower D.edges a x ha hx
+  have hbox := DiskCovering.N23.Lower.Geometry.SeamSupport.whole_box_lower D.edges a x ha hx
   linarith [hv.1,hmul,hpi]
 
 end
-end DiskCovering.N23.SeamCertificate
+end DiskCovering.N23.Lower.Geometry.SeamCertificate

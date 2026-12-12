@@ -11,10 +11,10 @@ of the original central block then connects the whole face family.
 The formulation works for any property stable across a shared real edge.
 -/
 
-namespace DiskCovering.CentralPatchFacePropagation
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchFacePropagation
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink CentralRootBlock
-open CentralBarrier CentralPatchLink
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchLink
 open scoped Classical
 noncomputable section
 
@@ -70,8 +70,8 @@ theorem all_faces {n : ℕ} {c : Fin n → Point} {r : ℝ}
   let Q := originalBlock root
   let x : ↥Q := ⟨f.labels 0, hfQ (f.labels_mem 0)⟩
   let y : ↥Q := ⟨g.labels 0, hgQ (g.labels_mem 0)⟩
-  obtain ⟨p⟩ := (CentralBlockGraph.connected root).preconnected x y
-  have along : ∀ {x y : ↥Q}, (CentralBlockGraph.graph c Q).Walk x y →
+  obtain ⟨p⟩ := (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.connected root).preconnected x y
+  have along : ∀ {x y : ↥Q}, (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.graph c Q).Walk x y →
       ∀ f : VoronoiFace c, f.val ⊆ Q → x.val ∈ f.val →
       ∀ g : VoronoiFace c, g.val ⊆ Q → y.val ∈ g.val → P f → P g := by
     intro x y q
@@ -91,4 +91,4 @@ theorem all_faces {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralPatchFacePropagation
+end DiskCovering.Geometry.CentralPatch.CentralPatchFacePropagation

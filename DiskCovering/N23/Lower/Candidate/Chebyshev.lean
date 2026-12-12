@@ -8,7 +8,7 @@ public import DiskCovering.Energy.Analytic.TrigonometricSixth
 coordinates and then truncated to degree six. It is intentionally different
 from the shared plain sixth-order Taylor bound. Only the final degree-six
 polynomial is polarized, so its coefficient family has 38,760 multisets. -/
-namespace DiskCovering.N23.Candidate.Chebyshev
+namespace DiskCovering.N23.Lower.Candidate.Chebyshev
 open Set
 open scoped BigOperators
 noncomputable section
@@ -202,26 +202,26 @@ theorem low_error (c : ℝ) {R u : ℝ} (hR : 0 ≤ R) (hu : |u| ≤ 1) :
 variable {I M J : Type*} [Fintype I] [Fintype M] [Fintype J]
 
 def polar (code : I → ℝ) (c R : ℝ) (t : Fin 6 → I) : ℝ :=
-  QuarticSimplex.polar code (coefficient c R) t
+  Energy.Simplex.QuarticSimplex.polar code (coefficient c R) t
 
 theorem representation (x code : I → ℝ) (hsum : ∑ i, x i = 1) (c R : ℝ) :
-    QuarticSimplex.average x (polar code c R) = low c R (∑ i, x i*code i) :=
-  QuarticSimplex.polar_representation x code hsum (coefficient c R)
+    Energy.Simplex.QuarticSimplex.average x (polar code c R) = low c R (∑ i, x i*code i) :=
+  Energy.Simplex.QuarticSimplex.polar_representation x code hsum (coefficient c R)
 
 theorem weighted_lower (x code : I → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hsum : ∑ i, x i = 1) (a c : ℝ) {R : ℝ} (hR : 0 ≤ R)
     (hcode : ∀ i, |code i| ≤ 1) :
-    QuarticSimplex.average x
+    Energy.Simplex.QuarticSimplex.average x
       (fun t : Fin 6 → I => -a*polar code c R t-|a| *error c R) ≤
         -a*Real.cos (c+R*(∑ i, x i*code i)) := by
-  have he := low_error c hR (QuarticSimplex.phase_abs_le x code hx hsum 1 hcode)
+  have he := low_error c hR (Energy.Simplex.QuarticSimplex.phase_abs_le x code hx hsum 1 hcode)
   have ha : |a*(Real.cos (c+R*(∑ i, x i*code i))-low c R (∑ i, x i*code i))| ≤
       |a| *error c R := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left he (abs_nonneg _)
   have h := (abs_le.mp ha).2
-  rw [QuarticSimplex.average_sub, QuarticSimplex.average_smul,
-    representation x code hsum, QuarticSimplex.average_const x hsum]
+  rw [Energy.Simplex.QuarticSimplex.average_sub, Energy.Simplex.QuarticSimplex.average_smul,
+    representation x code hsum, Energy.Simplex.QuarticSimplex.average_const x hsum]
   linarith
 
 /-- Finite coefficient positivity implies a Hessian bound over the whole
@@ -234,26 +234,26 @@ theorem second_lower (x : I → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hcoeff : ∀ t : Fin 6 → I,
       γ*(∑ j, h j^2) ≤
         ∑ m, (-a m*polar (code m) (c m) (R m) t-|a m| *error (c m) (R m))*
-          (CosinePolynomial.phase (frequency m) h)^2) :
+          (Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2) :
     γ*(∑ j, h j^2) ≤
       ∑ m, -a m*Real.cos (c m+R m*(∑ i, x i*code m i))*
-        (CosinePolynomial.phase (frequency m) h)^2 := by
-  have hp := QuarticSimplex.average_mono x hx
+        (Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2 := by
+  have hp := Energy.Simplex.QuarticSimplex.average_mono x hx
     (fun _ : Fin 6 → I => γ*(∑ j, h j^2))
     (fun t => ∑ m, (-a m*polar (code m) (c m) (R m) t-|a m| *error (c m) (R m))*
-      (CosinePolynomial.phase (frequency m) h)^2) hcoeff
-  rw [QuarticSimplex.average_const x hsum, QuarticSimplex.average_sum] at hp
+      (Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2) hcoeff
+  rw [Energy.Simplex.QuarticSimplex.average_const x hsum, Energy.Simplex.QuarticSimplex.average_sum] at hp
   have hb (m : M) :
-      QuarticSimplex.average x (fun t : Fin 6 → I =>
+      Energy.Simplex.QuarticSimplex.average x (fun t : Fin 6 → I =>
         (-a m*polar (code m) (c m) (R m) t-|a m| *error (c m) (R m))*
-          (CosinePolynomial.phase (frequency m) h)^2) ≤
+          (Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2) ≤
       -a m*Real.cos (c m+R m*(∑ i, x i*code m i))*
-        (CosinePolynomial.phase (frequency m) h)^2 := by
+        (Energy.Analytic.CosinePolynomial.phase (frequency m) h)^2 := by
     have hm := mul_le_mul_of_nonneg_right
       (weighted_lower x (code m) hx hsum (a m) (c m) (hR m) (hcode m))
-      (sq_nonneg (CosinePolynomial.phase (frequency m) h))
-    simpa [QuarticSimplex.average, Finset.sum_mul, mul_assoc] using hm
+      (sq_nonneg (Energy.Analytic.CosinePolynomial.phase (frequency m) h))
+    simpa [Energy.Simplex.QuarticSimplex.average, Finset.sum_mul, mul_assoc] using hm
   exact hp.trans (Finset.sum_le_sum (fun m _ => hb m))
 
 end
-end DiskCovering.N23.Candidate.Chebyshev
+end DiskCovering.N23.Lower.Candidate.Chebyshev

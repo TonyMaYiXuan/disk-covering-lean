@@ -9,7 +9,7 @@ All majorants are rational expressions computed from the original syntax.
 No differentiability claim, interval zero test, or external derivative is
 used to turn approximate data into a root. -/
 
-namespace DiskCovering.PolynomialExpr.Expr
+namespace DiskCovering.Exact.Root.PolynomialExpr.Expr
 open scoped BigOperators
 
 variable {n : ℕ}
@@ -268,4 +268,4 @@ theorem remainder_lipschitz (p : Expr n) (c h k : Fin n → ℝ) {ρ : ℝ}
             (mul_le_mul hqc hp (abs_nonneg _) (bound_nonneg q))) hprod
         _ = _ := by simp only [curve, Rat.cast_add, Rat.cast_mul, Rat.cast_ofNat]; ring
 
-end DiskCovering.PolynomialExpr.Expr
+end DiskCovering.Exact.Root.PolynomialExpr.Expr

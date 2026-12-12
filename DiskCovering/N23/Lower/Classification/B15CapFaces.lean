@@ -18,10 +18,10 @@ an inner third vertex, their coefficients would agree, contradicting the
 coefficient one on the chord. This is a cut argument in the original
 diagram; no covering disk is removed.
 -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
 
-open UnitDiskVoronoi VoronoiCycleFilling VoronoiFaceCoefficients
-open VoronoiWalkChains FiniteCycleFilling CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped BigOperators Classical
 noncomputable section
 
@@ -29,17 +29,17 @@ namespace B15CapFaces
 
 private theorem chord_ne_step_check : ∀ b : Fin 16, b.val=15 →
     ∀ a j : Fin b.val,
-      ({a,B15ShortEars.advance a 3} : Finset (Fin b.val))≠{j,finRotate b.val j} := by
+      ({a,DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3} : Finset (Fin b.val))≠{j,finRotate b.val j} := by
   native_decide
 
 private theorem third_check : ∀ b : Fin 16, b.val=15 →
-    ∀ a t : Fin b.val, t≠a → t≠B15ShortEars.advance a 3 →
-      BoundaryPathSpan.cyclicSpan a t≤3 →
-      BoundaryPathSpan.cyclicSpan (B15ShortEars.advance a 3) t≤3 →
-      t=B15ShortEars.advance a 1 ∨ t=B15ShortEars.advance a 2 := by native_decide
+    ∀ a t : Fin b.val, t≠a → t≠DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3 →
+      DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a t≤3 →
+      DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3) t≤3 →
+      t=DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 1 ∨ t=DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 2 := by native_decide
 
 private theorem nontrivial_check : ∀ b : Fin 16, b.val=15 →
-    ∀ a : Fin b.val, a≠B15ShortEars.advance a 3 := by native_decide
+    ∀ a : Fin b.val, a≠DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3 := by native_decide
 
 end B15CapFaces
 
@@ -49,7 +49,7 @@ variable (D : StrictVoronoiCover)
 theorem owner_next_adjacent (i : Fin D.B) :
     VoronoiAdjacent D.center (D.boundary.owner i)
       (D.boundary.owner (finRotate D.B i)) := by
-  obtain ⟨_,_,ha,hb,hab,_⟩ := VoronoiFaceOrientation.directed_edge_owners
+  obtain ⟨_,_,ha,hb,hab,_⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners
     D.normalizedCover (D.boundaryFace i) (D.boundaryFace_direction i)
   rw [D.boundary.next_eq_finRotate] at hb hab
   exact ⟨hab,(D.boundaryFace i).witness,
@@ -60,28 +60,28 @@ def ownerStepEdge (i : Fin D.B) : Edge D.center := edgeOfAdjacent (D.owner_next_
 
 def ownerArcChain (a : Fin D.B) : ℕ→Edge D.center→ZMod 2
   | 0=>0
-  | k+1=>ownerArcChain a k+atom (D.ownerStepEdge (B15ShortEars.advance a k))
+  | k+1=>ownerArcChain a k+atom (D.ownerStepEdge (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k))
 
 theorem ownerArcChain_boundary (a : Fin D.B) (k : ℕ) :
-    (incidence Edge.src Edge.dst).mulVecLin (D.ownerArcChain a k)=
-      endpoint (D.boundary.owner a)+endpoint (D.boundary.owner (B15ShortEars.advance a k)) := by
+    (incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (D.ownerArcChain a k)=
+      endpoint (D.boundary.owner a)+endpoint (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k)) := by
   induction k with
-  | zero=>funext v;simp [ownerArcChain,B15ShortEars.advance]
+  | zero=>funext v;simp [ownerArcChain,DiskCovering.N23.Lower.Classification.B15ShortEars.advance]
   | succ k ih=>
     rw [ownerArcChain,map_add,ih,ownerStepEdge,incidence_atom]
-    have he : B15ShortEars.advance a (k+1)=finRotate D.B (B15ShortEars.advance a k) :=
-      by simp only [B15ShortEars.advance,Function.iterate_succ_apply']
+    have he : DiskCovering.N23.Lower.Classification.B15ShortEars.advance a (k+1)=finRotate D.B (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k) :=
+      by simp only [DiskCovering.N23.Lower.Classification.B15ShortEars.advance,Function.iterate_succ_apply']
     rw [he]
     funext v
     change (endpoint (D.boundary.owner a) v+
-      endpoint (D.boundary.owner (B15ShortEars.advance a k)) v)+
-      (endpoint (D.boundary.owner (B15ShortEars.advance a k)) v+
-      endpoint (D.boundary.owner (finRotate D.B (B15ShortEars.advance a k))) v)=_
+      endpoint (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k)) v)+
+      (endpoint (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k)) v+
+      endpoint (D.boundary.owner (finRotate D.B (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k))) v)=_
     calc
       _=(endpoint (D.boundary.owner a) v+
-          endpoint (D.boundary.owner (finRotate D.B (B15ShortEars.advance a k))) v)+
-          (endpoint (D.boundary.owner (B15ShortEars.advance a k)) v+
-            endpoint (D.boundary.owner (B15ShortEars.advance a k)) v) := by ring
+          endpoint (D.boundary.owner (finRotate D.B (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k))) v)+
+          (endpoint (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k)) v+
+            endpoint (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k)) v) := by ring
       _=_ := by simp
 
 theorem ownerArcChain_support (a : Fin D.B) (k : ℕ) (e : Edge D.center)
@@ -89,7 +89,7 @@ theorem ownerArcChain_support (a : Fin D.B) (k : ℕ) (e : Edge D.center)
   induction k with
   | zero=>rfl
   | succ k ih=>
-    have hne : e≠D.ownerStepEdge (B15ShortEars.advance a k) := by
+    have hne : e≠D.ownerStepEdge (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k) := by
       intro hh
       apply he
       rw [hh]
@@ -104,8 +104,8 @@ def ownerChordCycle {a b : Fin D.B}
 
 theorem ownerChordCycle_closed {a b : Fin D.B}
     (hab : VoronoiAdjacent D.center (D.boundary.owner a) (D.boundary.owner b))
-    (k : ℕ) (hk : B15ShortEars.advance a k=b) :
-    (incidence Edge.src Edge.dst).mulVecLin (D.ownerChordCycle hab k)=0 := by
+    (k : ℕ) (hk : DiskCovering.N23.Lower.Classification.B15ShortEars.advance a k=b) :
+    (incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (D.ownerChordCycle hab k)=0 := by
   rw [ownerChordCycle,map_add,incidence_atom,D.ownerArcChain_boundary,hk]
   funext v
   change (endpoint (D.boundary.owner a) v+endpoint (D.boundary.owner b) v)+
@@ -127,22 +127,22 @@ theorem ownerChordCycle_support {a b : Fin D.B}
 
 theorem owner_three_chord_ne_step (hB : D.B=15) (a j : Fin D.B)
     (hadj : VoronoiAdjacent D.center (D.boundary.owner a)
-      (D.boundary.owner (B15ShortEars.advance a 3))) :
+      (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3))) :
     edgeOfAdjacent hadj≠D.ownerStepEdge j := by
   intro hh
   have he := congrArg Subtype.val hh
   have hmap :
-      ({a,B15ShortEars.advance a 3} : Finset (Fin D.B)).image D.boundary.owner=
+      ({a,DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3} : Finset (Fin D.B)).image D.boundary.owner=
         ({j,finRotate D.B j} : Finset (Fin D.B)).image D.boundary.owner := by
     simpa only [Finset.image_insert,Finset.image_singleton,edgeOfAdjacent,ownerStepEdge] using he
   have hinj : Function.Injective (Finset.image D.boundary.owner) :=
     Finset.image_injective D.owner_injective
-  exact B15CapFaces.chord_ne_step_check
+  exact DiskCovering.N23.Lower.Classification.B15CapFaces.chord_ne_step_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a j (hinj hmap)
 
 theorem owner_three_cycle_chord (hB : D.B=15) (a : Fin D.B)
     (hadj : VoronoiAdjacent D.center (D.boundary.owner a)
-      (D.boundary.owner (B15ShortEars.advance a 3))) :
+      (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3))) :
     D.ownerChordCycle hadj 3 (edgeOfAdjacent hadj)=1 := by
   have hz (k : ℕ) : D.ownerArcChain a k (edgeOfAdjacent hadj)=0 := by
     induction k with
@@ -155,10 +155,10 @@ theorem owner_three_cycle_chord (hB : D.B=15) (a : Fin D.B)
 theorem actual_nonboundary_touch_count (e : Edge D.center)
     (he : ∀ j, e≠D.ownerStepEdge j) :
     (Finset.univ.filter (fun f : D.Face=>touch f e)).card=2 := by
-  have hne : e.val∉CentralPatchEuler.boundaryPairs D.center Finset.univ := by
+  have hne : e.val∉DiskCovering.Geometry.CentralPatch.CentralPatchEuler.boundaryPairs D.center Finset.univ := by
     intro hb
-    rw [CentralPatchEuler.boundaryPairs,
-      BoundaryFaceOrientation.full_rim_eq_outer D.boundary D.normalizedCover D.rho_half]
+    rw [DiskCovering.Geometry.CentralPatch.CentralPatchEuler.boundaryPairs,
+      DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_rim_eq_outer D.boundary D.normalizedCover D.rho_half]
       at hb
     obtain ⟨⟨u,v⟩,huv,hpair⟩ := Finset.mem_image.mp hb
     obtain ⟨j,_,hj⟩ := Finset.mem_image.mp huv
@@ -166,12 +166,12 @@ theorem actual_nonboundary_touch_count (e : Edge D.center)
     apply he j
     apply Subtype.ext
     simpa only [ownerStepEdge,edgeOfAdjacent,D.boundary.next_eq_finRotate] using hpair.symm
-  have hed : e.val∈CentralPatchEuler.edges D.center Finset.univ := by
+  have hed : e.val∈DiskCovering.Geometry.CentralPatch.CentralPatchEuler.edges D.center Finset.univ := by
     exact Finset.mem_filter.mpr ⟨e.property,Finset.subset_univ _⟩
-  have h := BoundaryFaceOrientation.full_edge_incidence D.normalizedCover D.rho_half e.val hed
+  have h := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_edge_incidence D.normalizedCover D.rho_half e.val hed
   rw [ite_eq_right hne] at h
   have himage : (Finset.univ.filter (fun f : D.Face=>touch f e)).image Subtype.val=
-      (CentralPatchEuler.faceSets D.center Finset.univ).filter (fun f=>e.val⊆f) := by
+      (DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center Finset.univ).filter (fun f=>e.val⊆f) := by
     ext s
     constructor
     · rintro hs
@@ -196,24 +196,24 @@ theorem central_face_zero_propagates (cycle : Edge D.center→ZMod 2)
     rw [edgeCoefficient_of_filling coeff cycle hfill]
     apply hsupport e
     intro he
-    exact (TwoLayerBoundaryCount.mem_interiorSites.mp (D.centralBlock_interior hv)) (he hve)
+    exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (D.centralBlock_interior hv)) (he hve)
   have hsite (v : {v // v∈D.centralBlock}) (p : D.Face) (hvp : v.val∈p.val)
       (hp0 : coeff p=0) : ∀ q : D.Face, v.val∈q.val→coeff q=0 :=
     incident_faces_zero_of_one_zero D.normalizedCover coeff v.val
       (hz v.val v.property) p hvp hp0
   let x : {v // v∈D.centralBlock} := ⟨a,ha⟩
-  obtain ⟨p⟩ := (CentralBlockGraph.connected D.centralRoot).preconnected x ⟨b,hb⟩
-  have hp := RootBlock.walk_rtc _ p
+  obtain ⟨p⟩ := (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.connected D.centralRoot).preconnected x ⟨b,hb⟩
+  have hp := Combinatorics.RootBlock.walk_rtc _ p
   have hstart : ∀ q : D.Face,x.val∈q.val→coeff q=0 := hsite x f haf hf0
   have htransport : ∀ z : {v // v∈D.centralBlock},
-      Relation.ReflTransGen (CentralBlockGraph.graph D.center (originalBlock D.centralRoot)).Adj x z→
+      Relation.ReflTransGen (DiskCovering.Geometry.CentralPatch.CentralBlockGraph.graph D.center (originalBlock D.centralRoot)).Adj x z→
       ∀ q : D.Face,z.val∈q.val→coeff q=0 := by
     intro z hz'
     induction hz' with
     | refl=>exact hstart
     | @tail v w _ hvw ih=>
       let e : Edge D.center := edgeOfAdjacent hvw
-      obtain ⟨q,hqs,hqt⟩ := BoundaryFaceOrientation.edge_has_face D.normalizedCover D.rho_half e
+      obtain ⟨q,hqs,hqt⟩ := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.edge_has_face D.normalizedCover D.rho_half e
       have htouch : touch q e := (touch_iff q e).mpr ⟨hqs,hqt⟩
       have hvq : v.val∈q.val := htouch (by simp [e,edgeOfAdjacent])
       have hwq : w.val∈q.val := htouch (by simp [e,edgeOfAdjacent])
@@ -235,9 +235,9 @@ theorem central_face_coefficients_equal (cycle : Edge D.center→ZMod 2)
 only its original adjacency and the actual number of boundary owners. -/
 theorem b15_three_chord_outer_face (hB : D.B=15) (a : Fin D.B)
     (hadj : VoronoiAdjacent D.center (D.boundary.owner a)
-      (D.boundary.owner (B15ShortEars.advance a 3))) :
+      (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3))) :
     ∃ f : D.Face, f∈D.outerFaces ∧ D.boundary.owner a∈f.val ∧
-      D.boundary.owner (B15ShortEars.advance a 3)∈f.val := by
+      D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)∈f.val := by
   let e : Edge D.center := edgeOfAdjacent hadj
   let cycle := D.ownerChordCycle hadj 3
   obtain ⟨coeff,hfill,_⟩ := existsUnique_actual_filling D.normalizedCover cycle
@@ -273,47 +273,47 @@ theorem b15_three_chord_outer_face (hB : D.B=15) (a : Fin D.B)
 
 theorem b15_outer_chord_face_shape (hB : D.B=15) (a : Fin D.B)
     (hadj : VoronoiAdjacent D.center (D.boundary.owner a)
-      (D.boundary.owner (B15ShortEars.advance a 3)))
+      (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)))
     (f : D.Face) (hf : f∈D.outerFaces) (hfa : D.boundary.owner a∈f.val)
-    (hfb : D.boundary.owner (B15ShortEars.advance a 3)∈f.val) :
+    (hfb : D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)∈f.val) :
     f.val={D.boundary.owner a,
-        D.boundary.owner (B15ShortEars.advance a 1),D.boundary.owner (B15ShortEars.advance a 3)} ∨
-      f.val={D.boundary.owner a,D.boundary.owner (B15ShortEars.advance a 2),
-        D.boundary.owner (B15ShortEars.advance a 3)} := by
+        D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 1),D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)} ∨
+      f.val={D.boundary.owner a,D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 2),
+        D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)} := by
   obtain ⟨v,hvf,hva,hvb⟩ := face_exists_third_label f (D.boundary.owner a)
-    (D.boundary.owner (B15ShortEars.advance a 3))
+    (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3))
   obtain ⟨t,ht⟩ := (D.owner_iff v).mp ((D.mem_outerFaces f).mp hf hvf)
   have hat : VoronoiAdjacent D.center (D.boundary.owner a) (D.boundary.owner t) :=
     ⟨by rw [ht];exact hva.symm,f.witness,
       f.witness_mem D.normalizedCover.no_three_collinear _ hfa,
       by rw [ht];exact f.witness_mem D.normalizedCover.no_three_collinear _ hvf⟩
-  have hbt : VoronoiAdjacent D.center (D.boundary.owner (B15ShortEars.advance a 3))
+  have hbt : VoronoiAdjacent D.center (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3))
       (D.boundary.owner t) :=
     ⟨by rw [ht];exact hvb.symm,f.witness,
       f.witness_mem D.normalizedCover.no_three_collinear _ hfb,
       by rw [ht];exact f.witness_mem D.normalizedCover.no_three_collinear _ hvf⟩
-  have ht' := B15CapFaces.third_check
+  have ht' := DiskCovering.N23.Lower.Classification.B15CapFaces.third_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a t
     (fun he=>hva (ht.symm.trans (congrArg D.boundary.owner he)))
     (fun he=>hvb (ht.symm.trans (congrArg D.boundary.owner he)))
     (by simpa only [hB] using D.owner_one_edge_span hat)
     (by simpa only [hB] using D.owner_one_edge_span hbt)
   have hverts : f.val={D.boundary.owner a,D.boundary.owner t,
-      D.boundary.owner (B15ShortEars.advance a 3)} :=
+      D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)} :=
     f.eq_three_members hat.1 hadj.1 hbt.1.symm hfa (ht.symm ▸ hvf) hfb
   exact ht'.elim (fun h=>Or.inl (by rw [hverts,h]))
     (fun h=>Or.inr (by rw [hverts,h]))
 
 theorem b15_three_chord_face_shape (hB : D.B=15) (a : Fin D.B)
     (hadj : VoronoiAdjacent D.center (D.boundary.owner a)
-      (D.boundary.owner (B15ShortEars.advance a 3))) :
+      (D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3))) :
     ∃ f : D.Face, f.val={D.boundary.owner a,
-        D.boundary.owner (B15ShortEars.advance a 1),D.boundary.owner (B15ShortEars.advance a 3)} ∨
-      f.val={D.boundary.owner a,D.boundary.owner (B15ShortEars.advance a 2),
-        D.boundary.owner (B15ShortEars.advance a 3)} := by
+        D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 1),D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)} ∨
+      f.val={D.boundary.owner a,D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 2),
+        D.boundary.owner (DiskCovering.N23.Lower.Classification.B15ShortEars.advance a 3)} := by
   obtain ⟨f,hf,hfa,hfb⟩ := D.b15_three_chord_outer_face hB a hadj
   exact ⟨f,D.b15_outer_chord_face_shape hB a hadj f hf hfa hfb⟩
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

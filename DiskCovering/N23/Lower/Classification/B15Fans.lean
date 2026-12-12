@@ -17,8 +17,11 @@ Only a 15 by 15 modular-window identity is decided below. It expresses
 that two disjoint four-edge paths on the physical fifteen-cycle have at
 most one common endpoint. No fan vector or triangulation is enumerated.
 -/
-namespace DiskCovering.N23.Classification
-open UnitDiskVoronoi FiniteCircularCaps DiskRayCone FiniteDirectedCycles
+namespace DiskCovering.N23.Lower.Classification
+open Root (gapCap)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps DiskCovering.Geometry.CentralPatch.DiskRayCone DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -27,15 +30,15 @@ namespace B15Fans
 def sharedWidth : ℚ := 101/200
 
 theorem cone_sine_check :
-    RationalTrig.checkSinTurn (47/400) (67/100) (68/100) = true := by
+    Exact.Interval.RationalTrig.checkSinTurn (47/400) (67/100) (68/100) = true := by
   decide +kernel
 
 theorem arcsin_two_thirds_lt : Real.arcsin (2/3) / Real.pi < 47/200 := by
-  have hcheck : RationalTrig.checkSinTurn ((47/200 : ℚ)/2) (67/100) (68/100) = true := by
+  have hcheck : Exact.Interval.RationalTrig.checkSinTurn ((47/200 : ℚ)/2) (67/100) (68/100) = true := by
     rw [show (47/200 : ℚ)/2 = 47/400 by norm_num]
     exact cone_sine_check
   have hs : (2/3 : ℝ) < Real.sin (Real.pi * (47/200)) := by
-    have h0 := RadialStrictVoronoiCover.radius_lt_sin_of_check
+    have h0 := Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check
       (upper := 2/3) (cap := 47/200) hcheck (by norm_num)
     rwa [show ((2 / 3 : ℚ) : ℝ) = 2 / 3 by norm_num,
       show ((47 / 200 : ℚ) : ℝ) = 47 / 200 by norm_num] at h0
@@ -57,16 +60,16 @@ theorem periodicCap_compose {a b t u v : ℝ}
   linarith
 
 theorem point_ray (p : Point) (hp : 0 < length p) :
-    p = vsmul (length p) (boundaryPoint (DiskRayCone.center p)) := by
-  have hphase := DiskRayCone.phase_rep p hp
-  have harg : 2*Real.pi*DiskRayCone.center p = DiskRayCone.phase p := by
-    dsimp [DiskRayCone.center]
+    p = vsmul (length p) (boundaryPoint (DiskCovering.Geometry.CentralPatch.DiskRayCone.center p)) := by
+  have hphase := DiskCovering.Geometry.CentralPatch.DiskRayCone.phase_rep p hp
+  have harg : 2*Real.pi*DiskCovering.Geometry.CentralPatch.DiskRayCone.center p = DiskCovering.Geometry.CentralPatch.DiskRayCone.phase p := by
+    dsimp [DiskCovering.Geometry.CentralPatch.DiskRayCone.center]
     field_simp [Real.pi_ne_zero]
   calc
-    p = PolarChordDistance.polarPoint (length p) (DiskRayCone.phase p) := hphase
+    p = DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint (length p) (DiskCovering.Geometry.CentralPatch.DiskRayCone.phase p) := hphase
     _ = _ := by
       apply Prod.ext <;>
-        simp only [PolarChordDistance.polarPoint,vsmul,boundaryPoint,harg]
+        simp only [DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,vsmul,boundaryPoint,harg]
 
 def advance (a : Fin 15) (k : ℕ) : Fin 15 :=
   ⟨(a.val+k)%15,Nat.mod_lt _ (by decide)⟩
@@ -92,15 +95,15 @@ variable (D : StrictVoronoiCover)
 
 theorem shared_owner_radius_lower (o : Fin D.B) :
     1-D.rho ≤ length (D.center (D.boundary.owner o)) :=
-  TwoLayerBoundaryCount.boundary_center_far D.covering
+  DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering
     (D.boundary.owner_boundary o)
 
 /-- The direction of an actual hub within 2ρ of the shared physical owner
 is charged once at that owner's fixed polar direction. -/
 theorem shared_hub_cap (o : Fin D.B) (p : Point)
     (hp : length (vsub (D.center (D.boundary.owner o)) p) ≤ 2*D.rho) :
-    PeriodicCap (DiskRayCone.center (D.center (D.boundary.owner o)))
-      (47/200) (DiskRayCone.center p) := by
+    PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner o)))
+      (47/200) (DiskCovering.Geometry.CentralPatch.DiskRayCone.center p) := by
   let O := D.center (D.boundary.owner o)
   have hO := D.shared_owner_radius_lower o
   change 1-D.rho ≤ length O at hO
@@ -110,23 +113,23 @@ theorem shared_hub_cap (o : Fin D.B) (p : Point)
   have hOpos : 0 < length O := by linarith [D.radius_nonneg]
   have hp0 : 0 < length p := by
     have ht := length_vsub_triangle O p (0,0)
-    rw [TwoLayerBoundaryCount.length_vsub_zero,
-      TwoLayerBoundaryCount.length_vsub_zero] at ht
+    rw [DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
+      DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero] at ht
     linarith
   have hdist : sqDist p O ≤ (2*D.rho)^2 := by
     have he := length_sq (vsub O p)
     change _ = sqDist O p at he
     rw [sqDist_swap] at he
     nlinarith [length_nonneg (vsub O p),D.radius_nonneg]
-  have hraw := DiskRayCone.ray_mem_of_rep
+  have hraw := DiskCovering.Geometry.CentralPatch.DiskRayCone.ray_mem_of_rep
     (show 0 ≤ 2*D.rho by linarith [D.radius_nonneg]) hout hp0
-    (B15Fans.point_ray p hp0) hdist
-  apply DiskRayCone.periodicCap_mono (w := DiskRayCone.width O (2*D.rho)) ?_ hraw
+    (DiskCovering.N23.Lower.Classification.B15Fans.point_ray p hp0) hdist
+  apply DiskCovering.Geometry.CentralPatch.DiskRayCone.periodicCap_mono (w := DiskCovering.Geometry.CentralPatch.DiskRayCone.width O (2*D.rho)) ?_ hraw
   have hratio : 2*D.rho/length O ≤ 2/3 := by
     apply (div_le_iff₀ hOpos).2
     linarith [D.rho_quarter]
   have ha := div_le_div_of_nonneg_right (Real.arcsin_le_arcsin hratio) Real.pi_pos.le
-  exact ha.trans B15Fans.arcsin_two_thirds_lt.le
+  exact ha.trans DiskCovering.N23.Lower.Classification.B15Fans.arcsin_two_thirds_lt.le
 
 /-- Every point covered by one member of a shared five-owner group lies
 in the one combined cap; the argument has no independence assumption. -/
@@ -134,8 +137,8 @@ theorem shared_hub_footprint (o j : Fin D.B) (p : Point) (t : ℝ)
     (ho : length (vsub (D.center (D.boundary.owner o)) p) ≤ 2*D.rho)
     (hj : length (vsub (D.center (D.boundary.owner j)) p) ≤ 2*D.rho)
     (ht : sqDist (boundaryPoint t) (D.center (D.boundary.owner j)) ≤ D.rho^2) :
-    PeriodicCap (DiskRayCone.center (D.center (D.boundary.owner o)))
-      (B15Fans.sharedWidth : ℝ) t := by
+    PeriodicCap (DiskCovering.Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner o)))
+      (DiskCovering.N23.Lower.Classification.B15Fans.sharedWidth : ℝ) t := by
   have hlen := length_le_of_sq_le D.radius_nonneg
     (show sqNorm (vsub (boundaryPoint t) (D.center (D.boundary.owner j))) ≤ D.rho^2 from ht)
   have htri := length_vsub_triangle (boundaryPoint t)
@@ -144,35 +147,35 @@ theorem shared_hub_footprint (o j : Fin D.B) (p : Point) (t : ℝ)
     have he := length_sq (vsub (boundaryPoint t) p)
     change _ = sqDist (boundaryPoint t) p at he
     nlinarith [length_nonneg (vsub (boundaryPoint t) p),D.radius_nonneg]
-  have hfoot := UnitCircleCover.disk_footprint_cap
+  have hfoot := DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap
     (show 0 ≤ 3*D.rho by linarith [D.radius_nonneg])
     (show 3*D.rho < 1 by linarith [D.rho_quarter]) hdist
-  have hcompose := B15Fans.periodicCap_compose (D.shared_hub_cap o p ho) hfoot
-  apply DiskRayCone.periodicCap_mono ?_ hcompose
+  have hcompose := DiskCovering.N23.Lower.Classification.B15Fans.periodicCap_compose (D.shared_hub_cap o p ho) hfoot
+  apply DiskCovering.Geometry.CentralPatch.DiskRayCone.periodicCap_mono ?_ hcompose
   have hβ := D.arcsin_three_radius_lt
-  norm_num [B15Fans.sharedWidth]
+  norm_num [DiskCovering.N23.Lower.Classification.B15Fans.sharedWidth]
   linarith
 
 theorem shared_cluster_budget (S T : Finset (Fin D.B)) (o : Fin D.B)
     (hoS : o ∈ S) (hoT : o ∈ T) (p q : Point)
     (hp : ∀ j ∈ S, length (vsub (D.center (D.boundary.owner j)) p) ≤ 2*D.rho)
     (hq : ∀ j ∈ T, length (vsub (D.center (D.boundary.owner j)) q) ≤ 2*D.rho) :
-    1 ≤ (B15Fans.sharedWidth : ℝ) +
+    1 ≤ (DiskCovering.N23.Lower.Classification.B15Fans.sharedWidth : ℝ) +
       ((D.B-(S∪T).card : ℕ) : ℝ)*(Real.arcsin D.rho/Real.pi) := by
   let remaining := (Finset.univ : Finset (Fin D.B)) \ (S∪T)
   let J := Fin 1 ⊕ {j // j ∈ remaining}
   let center : J → ℝ := Sum.elim
-    (fun _ => DiskRayCone.center (D.center (D.boundary.owner o)))
-    (fun j => DiskRayCone.center (D.center (D.boundary.owner j.val)))
-  let width : J → ℝ := Sum.elim (fun _ => (B15Fans.sharedWidth : ℝ))
+    (fun _ => DiskCovering.Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner o)))
+    (fun j => DiskCovering.Geometry.CentralPatch.DiskRayCone.center (D.center (D.boundary.owner j.val)))
+  let width : J → ℝ := Sum.elim (fun _ => (DiskCovering.N23.Lower.Classification.B15Fans.sharedWidth : ℝ))
     (fun _ => Real.arcsin D.rho/Real.pi)
   have hcenter (i : J) : center i ∈ Set.Icc (0 : ℝ) 1 := by
     cases i with
-    | inl i => exact DiskRayCone.center_mem _
-    | inr i => exact DiskRayCone.center_mem _
+    | inl i => exact DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem _
+    | inr i => exact DiskCovering.Geometry.CentralPatch.DiskRayCone.center_mem _
   have hwidth (i : J) : width i ∈ Set.Icc (0 : ℝ) 1 := by
     cases i with
-    | inl i => norm_num [width,B15Fans.sharedWidth]
+    | inl i => norm_num [width,DiskCovering.N23.Lower.Classification.B15Fans.sharedWidth]
     | inr i =>
       have h0 : 0 ≤ Real.arcsin D.rho := by
         simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin D.radius_nonneg
@@ -187,9 +190,9 @@ theorem shared_cluster_budget (S T : Finset (Fin D.B)) (o : Fin D.B)
       · exact D.shared_hub_footprint o j p t (hp o hoS) (hp j hS) hj
       · exact D.shared_hub_footprint o j q t (hq o hoT) (hq j hT) hj
     · refine ⟨Sum.inr ⟨j,Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hjmem⟩⟩,?_⟩
-      exact UnitCircleCover.disk_footprint_cap D.radius_nonneg
+      exact DiskCovering.Geometry.Circle.UnitCircleCover.disk_footprint_cap D.radius_nonneg
         (by linarith [D.rho_quarter]) hj
-  have h := FiniteCircularCaps.one_le_sum_widths center width hcenter hwidth hcover
+  have h := DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths center width hcenter hwidth hcover
   have hcard : remaining.card = D.B-(S∪T).card := by
     dsimp only [remaining]
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),Finset.card_univ,
@@ -211,7 +214,7 @@ theorem b15_no_shared_nine_cluster (hB : D.B = 15)
     simpa only [Real.arcsin_zero] using Real.arcsin_le_arcsin D.radius_nonneg
   have hremain := mul_le_mul_of_nonneg_right hrR hα0
   have hα := D.arcsin_radius_lt_cap
-  norm_num [B15Fans.sharedWidth,gapCap] at hb hα
+  norm_num [DiskCovering.N23.Lower.Classification.B15Fans.sharedWidth,gapCap] at hb hα
   linarith
 
 def fanOwners (hq : D.outsideCentral.card = 0) (i : Fin D.centralBoundary.size) :
@@ -228,7 +231,7 @@ theorem fanOwners_close (hq : D.outsideCentral.card = 0) (i : Fin D.centralBound
       (D.center (D.centralBoundary.vertex i))) ≤ 2*D.rho := by
   obtain ⟨k,_,rfl⟩ := Finset.mem_image.mp hj
   rw [length_vsub_swap]
-  exact BoundaryPathSpan.edge_length D.covering
+  exact DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length D.covering
     (Finset.mem_filter.mp (D.fanOwner_neighbor hq i k)).2
 
 theorem fanOwner_iterate (hq : D.outsideCentral.card = 0) (hc : D.capCount = 0)
@@ -252,18 +255,18 @@ theorem fanOwner_cast (hB : D.B = 15) (hq : D.outsideCentral.card = 0)
     (hc : D.capCount = 0) (i : Fin D.centralBoundary.size)
     (k : Fin (D.fanLength i+1)) :
     Fin.cast hB (D.fanOwner hq i k) =
-      B15Fans.advance (Fin.cast hB (D.fanOwner hq i 0)) k.val := by
+      DiskCovering.N23.Lower.Classification.B15Fans.advance (Fin.cast hB (D.fanOwner hq i 0)) k.val := by
   rw [D.fanOwner_iterate hq hc]
   apply Fin.ext
-  simp only [Fin.val_cast,B15Fans.advance,finRotate_iterate_val,hB]
+  simp only [Fin.val_cast,DiskCovering.N23.Lower.Classification.B15Fans.advance,finRotate_iterate_val,hB]
 
 theorem four_fan_window (hB : D.B = 15) (hq : D.outsideCentral.card = 0)
     (hc : D.capCount = 0) (i : Fin D.centralBoundary.size) (hi : D.fanLength i = 4) :
     (D.fanOwners hq i).image (Fin.cast hB) =
-      B15Fans.window5 (Fin.cast hB (D.fanOwner hq i 0)) := by
+      DiskCovering.N23.Lower.Classification.B15Fans.window5 (Fin.cast hB (D.fanOwner hq i 0)) := by
   rw [fanOwners,Finset.image_image]
   ext j
-  simp only [B15Fans.window5,Finset.mem_image,Finset.mem_univ,true_and]
+  simp only [DiskCovering.N23.Lower.Classification.B15Fans.window5,Finset.mem_image,Finset.mem_univ,true_and]
   constructor
   · rintro ⟨k,hk⟩
     refine ⟨⟨k.val,by have h := k.isLt; omega⟩,?_⟩
@@ -275,8 +278,8 @@ theorem four_fan_window (hB : D.B = 15) (hq : D.outsideCentral.card = 0)
 theorem four_fan_edges_disjoint (hB : D.B = 15) (hq : D.outsideCentral.card = 0)
     (hc : D.capCount = 0) (i j : Fin D.centralBoundary.size) (hij : i ≠ j)
     (hi : D.fanLength i = 4) (hj : D.fanLength j = 4) :
-    Disjoint (B15Fans.window4 (Fin.cast hB (D.fanOwner hq i 0)))
-      (B15Fans.window4 (Fin.cast hB (D.fanOwner hq j 0))) := by
+    Disjoint (DiskCovering.N23.Lower.Classification.B15Fans.window4 (Fin.cast hB (D.fanOwner hq i 0)))
+      (DiskCovering.N23.Lower.Classification.B15Fans.window4 (Fin.cast hB (D.fanOwner hq j 0))) := by
   apply Finset.disjoint_left.mpr
   intro b hbi hbj
   obtain ⟨k,_,hk⟩ := Finset.mem_image.mp hbi
@@ -286,8 +289,8 @@ theorem four_fan_edges_disjoint (hB : D.B = 15) (hq : D.outsideCentral.card = 0)
   have he : Fin.cast hB (D.fanOwner hq i ki.castSucc) =
       Fin.cast hB (D.fanOwner hq j lj.castSucc) := by
     rw [D.fanOwner_cast hB hq hc i ki.castSucc,D.fanOwner_cast hB hq hc j lj.castSucc]
-    change B15Fans.advance (Fin.cast hB (D.fanOwner hq i 0)) k.val =
-      B15Fans.advance (Fin.cast hB (D.fanOwner hq j 0)) l.val
+    change DiskCovering.N23.Lower.Classification.B15Fans.advance (Fin.cast hB (D.fanOwner hq i 0)) k.val =
+      DiskCovering.N23.Lower.Classification.B15Fans.advance (Fin.cast hB (D.fanOwner hq j 0)) l.val
     exact hk.trans hl.symm
   have he' : D.fanPosition hq ⟨i,ki⟩ = D.fanPosition hq ⟨j,lj⟩ :=
     Fin.ext (congrArg (fun x : Fin 15 => x.val) he)
@@ -298,12 +301,12 @@ theorem four_fan_intersection (hB : D.B = 15) (hq : D.outsideCentral.card = 0)
     (hc : D.capCount = 0) (i j : Fin D.centralBoundary.size) (hij : i ≠ j)
     (hi : D.fanLength i = 4) (hj : D.fanLength j = 4) :
     ((D.fanOwners hq i) ∩ (D.fanOwners hq j)).card ≤ 1 := by
-  have hsmall := B15Fans.windows_intersection _ _
+  have hsmall := DiskCovering.N23.Lower.Classification.B15Fans.windows_intersection _ _
     (D.four_fan_edges_disjoint hB hq hc i j hij hi hj)
   have hmem (k : Fin D.B) (hk : k ∈ (D.fanOwners hq i) ∩ (D.fanOwners hq j)) :
       Fin.cast hB k ∈
-        (B15Fans.window5 (Fin.cast hB (D.fanOwner hq i 0))) ∩
-        (B15Fans.window5 (Fin.cast hB (D.fanOwner hq j 0))) := by
+        (DiskCovering.N23.Lower.Classification.B15Fans.window5 (Fin.cast hB (D.fanOwner hq i 0))) ∩
+        (DiskCovering.N23.Lower.Classification.B15Fans.window5 (Fin.cast hB (D.fanOwner hq j 0))) := by
     rw [← D.four_fan_window hB hq hc i hi,← D.four_fan_window hB hq hc j hj]
     exact Finset.mem_inter.mpr
       ⟨Finset.mem_image.mpr ⟨k,(Finset.mem_inter.mp hk).1,rfl⟩,
@@ -348,4 +351,4 @@ theorem b15_at_most_one_four_fan (hB : D.B = 15)
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

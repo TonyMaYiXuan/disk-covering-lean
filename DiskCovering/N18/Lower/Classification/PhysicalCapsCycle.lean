@@ -8,10 +8,11 @@ public import DiskCovering.N18.Lower.Classification.PhysicalOwnerTurns
 
 /-! Real short owner cycles and their complete cap triangulations. -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -62,7 +63,7 @@ theorem edge_injective : Function.Injective (C.edge P) := by
     exact False.elim (rotate_twice_ne C.three_le j htwice)
 
 theorem chain_closed :
-    (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (C.chain P)=0 := by
+    (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (C.chain P)=0 := by
   rw [chain,map_sum]
   simp_rw [incidence_edgeUnit (src P) (dst P) (fun e => (edge_adj P e).ne)]
   have hend (i : Fin C.length) :
@@ -213,7 +214,7 @@ theorem rawBoundary_selected_count (coeff : Face P → ZMod 2) (e : Sym2 (Vertex
     · rfl
     · rfl
     · exact False.elim (hx one_ne_zero)
-  unfold rawBoundary InnerDiskChains.boundary
+  unfold rawBoundary DiskCovering.N18.Lower.Classification.InnerDiskChains.boundary
   calc
     _ = ∑ f ∈ (selectedFaces P coeff).filter (fun f => incident P f e), (1 : ZMod 2) := by
       rw [selectedFaces,Finset.filter_filter,Finset.sum_filter]
@@ -229,9 +230,9 @@ theorem small_filling_dissection (coeff : Face P → ZMod 2)
     (hfill : (∑ f, coeff f • faceBoundary P f)=C.chain P)
     (hvertices : ∀ f, coeff f≠0 → f.val ⊆ C.vertices P)
     (hsmall : C.length≤4) :
-    Census.PolygonDissection (List.range C.length)
-      (Census.finFaceTable (C.codedFaces P coeff)) := by
-  apply Census.finite_cap_dissection (by have := C.three_le; omega)
+    DiskCovering.N18.Lower.Classification.Census.PolygonDissection (List.range C.length)
+      (DiskCovering.N18.Lower.Classification.Census.finFaceTable (C.codedFaces P coeff)) := by
+  apply DiskCovering.N18.Lower.Classification.Census.finite_cap_dissection (by have := C.three_le; omega)
   · intro q hq
     obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp hq
     exact C.codeFace_card P f (hvertices f (Finset.mem_filter.mp hf).2)
@@ -283,4 +284,4 @@ theorem BBB_filling_supported_vertices (coeff : Face P → ZMod 2)
 end ActualRing
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

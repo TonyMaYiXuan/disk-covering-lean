@@ -5,8 +5,10 @@ public import DiskCovering.N24.Lower.B14.M23Local
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14
-open UnitDiskVoronoi CentralRootBlock CentralPatchBoundary M23Ledger
+namespace DiskCovering.N24.Lower.B14
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N24.Lower.B14.M23Ledger
 
 /-- Every actual competitor with fourteen boundary owners uses at least 24
 centers. Its chosen original boundary faces either have a collision, which
@@ -35,4 +37,4 @@ theorem twenty_four_le {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
   · exact M23Ledger.ear D hR hb hc.2 outerInj
       (fun i => (M23Local.sectors D hR i).1) (fun i => (M23Local.sectors D hR i).2)
 
-end DiskCovering.N24.B14
+end DiskCovering.N24.Lower.B14

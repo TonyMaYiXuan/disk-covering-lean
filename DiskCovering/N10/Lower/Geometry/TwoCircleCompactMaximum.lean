@@ -19,9 +19,9 @@ cover both intervening arcs, so no unverified continuous-coverage field is
 hidden in Valid. All centers remain on the actual radius-r circle about p.
 -/
 
-namespace DiskCovering.TwoCircleCompactMaximum
+namespace DiskCovering.N10.Lower.Geometry.TwoCircleCompactMaximum
 
-open RelativeBoundaryAngle
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 noncomputable section
 
 structure Config where
@@ -117,7 +117,7 @@ theorem valid_closed (p : Point) (r : ℝ) :
     | exact isClosed_le continuous_const (by fun_prop [decode])
     | exact isClosed_le (by fun_prop [decode]) continuous_const
     | exact isClosed_le (by fun_prop [decode]) (by fun_prop [decode])
-    | exact isClosed_le (by fun_prop [decode,sqDist,unitPoint,PolarChordDistance.polarPoint]) continuous_const
+    | exact isClosed_le (by fun_prop [decode,sqDist,unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint]) continuous_const
 
 theorem feasible_compact (p : Point) (r : ℝ) : IsCompact (feasible p r) :=
   isCompact_Icc.inter_right (valid_closed p r)
@@ -140,4 +140,4 @@ theorem exists_maximum {p : Point} {r : ℝ} (hr : 0 ≤ r)
   simpa only [decode_encode] using h
 
 end
-end DiskCovering.TwoCircleCompactMaximum
+end DiskCovering.N10.Lower.Geometry.TwoCircleCompactMaximum

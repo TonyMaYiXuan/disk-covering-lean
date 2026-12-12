@@ -7,13 +7,18 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.DirectedBoundary
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (blend cross length vsub)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Rod.FiniteDirectedCycles FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
 namespace RadialStrictVoronoiCover
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Radial.RadialStrictVoronoiCover (B Face boundary boundaryOwners center distinct interiorSites m normalizedCover owner_iff owner_injective witness witness_nearest)
+open DiskCovering.Geometry.Basic (blend cross length vsub)
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 
@@ -22,30 +27,30 @@ def IIIfaces : Finset D.Face := by
   exact Finset.univ.filter (fun f => ∀ i ∈ f.val, i ∉ D.boundaryOwners)
 
 theorem mem_IIIfaces (f : D.Face) :
-    f ∈ D.IIIfaces ↔ ∀ i ∈ f.val, i ∉ D.boundaryOwners := by
+    f ∈ (IIIfaces D) ↔ ∀ i ∈ f.val, i ∉ D.boundaryOwners := by
   classical
   simp [IIIfaces]
 
-def IIIboundary : Finset (Fin D.m × Fin D.m) := actualDirectedBoundary D.IIIfaces
+def IIIboundary : Finset (Fin D.m × Fin D.m) := actualDirectedBoundary (IIIfaces D)
 
-theorem IIIboundary_balanced : Balanced D.IIIboundary := by
+theorem IIIboundary_balanced : Balanced (IIIboundary D) := by
   intro v
   exact actualDirectedBoundary_balanced D.distinct
     D.prepared.general_position.no_three D.prepared.general_position.no_four
-    D.prepared.general_position.no_boundary_three D.IIIfaces v
+    D.prepared.general_position.no_boundary_three (IIIfaces D) v
 
 theorem IIIboundary_simple :
-    (∀ e ∈ D.IIIboundary, e.1 ≠ e.2) ∧
-    (∀ e ∈ D.IIIboundary, e.swap ∉ D.IIIboundary) :=
-  actualDirectedBoundary_simple D.prepared.general_position.no_three D.IIIfaces
+    (∀ e ∈ (IIIboundary D), e.1 ≠ e.2) ∧
+    (∀ e ∈ (IIIboundary D), e.swap ∉ (IIIboundary D)) :=
+  actualDirectedBoundary_simple D.prepared.general_position.no_three (IIIfaces D)
 
-theorem IIIboundary_endpoints (e : Fin D.m × Fin D.m) (he : e ∈ D.IIIboundary) :
+theorem IIIboundary_endpoints (e : Fin D.m × Fin D.m) (he : e ∈ (IIIboundary D)) :
     e.1 ∉ D.boundaryOwners ∧ e.2 ∉ D.boundaryOwners := by
-  have hall : e ∈ actualDirectedEdges D.IIIfaces := (Finset.mem_filter.mp he).1
+  have hall : e ∈ actualDirectedEdges (IIIfaces D) := (Finset.mem_filter.mp he).1
   obtain ⟨f, hf, hef⟩ := Finset.mem_biUnion.mp hall
   obtain ⟨_, k, _, _, hi, hj, _, _⟩ :=
-    VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
-  exact ⟨(D.mem_IIIfaces f).mp hf e.1 hi, (D.mem_IIIfaces f).mp hf e.2 hj⟩
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
+  exact ⟨((mem_IIIfaces D) f).mp hf e.1 hi, ((mem_IIIfaces D) f).mp hf e.2 hj⟩
 
 /-- Positive orientation and actual nearest-point geometry on both sides of
 one surviving edge.  Both faces are members of the complete actual face set.
@@ -58,7 +63,7 @@ structure ActualIIISupport (e : Fin D.m × Fin D.m) where
   edge_ne : e.1 ≠ e.2
   inside_eq : inside.val = {e.1, e.2, innerThird}
   outside_eq : outside.val = {e.1, e.2, D.boundary.owner owner}
-  insideIII : inside ∈ D.IIIfaces
+  insideIII : inside ∈ (IIIfaces D)
   inner_side_positive :
     0 < cross (vsub (D.center e.2) (D.center e.1))
       (vsub (D.center innerThird) (D.center e.1))
@@ -70,33 +75,33 @@ structure ActualIIISupport (e : Fin D.m × Fin D.m) where
 The second actual face is supplied by the interior Voronoi edge theorem;
 its third vertex must be a true owner because reverse III edges were removed.
 -/
-theorem IIIboundary_support (e : Fin D.m × Fin D.m) (he : e ∈ D.IIIboundary) :
-    Nonempty (D.ActualIIISupport e) := by
+theorem IIIboundary_support (e : Fin D.m × Fin D.m) (he : e ∈ (IIIboundary D)) :
+    Nonempty ((ActualIIISupport D) e) := by
   classical
-  have hall : e ∈ actualDirectedEdges D.IIIfaces := (Finset.mem_filter.mp he).1
-  have hreverse : e.swap ∉ actualDirectedEdges D.IIIfaces :=
+  have hall : e ∈ actualDirectedEdges (IIIfaces D) := (Finset.mem_filter.mp he).1
+  have hreverse : e.swap ∉ actualDirectedEdges (IIIfaces D) :=
     (Finset.mem_filter.mp he).2
   obtain ⟨f, hfIII, hef⟩ := Finset.mem_biUnion.mp hall
   obtain ⟨hij, k, hik, hjk, hif, hjf, hkf, hleft⟩ :=
-    VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
-  have hiInner := (D.mem_IIIfaces f).mp hfIII e.1 hif
-  have hjInner := (D.mem_IIIfaces f).mp hfIII e.2 hjf
-  obtain ⟨g, hgf, hig, hjg⟩ := InteriorVoronoiDegree.interior_edge_second_face
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_side D.prepared.general_position.no_three f e hef
+  have hiInner := ((mem_IIIfaces D) f).mp hfIII e.1 hif
+  have hjInner := ((mem_IIIfaces D) f).mp hfIII e.2 hjf
+  obtain ⟨g, hgf, hig, hjg⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face
     D.normalizedCover hiInner f hif hjf hij
-  have hgNotIII : g ∉ D.IIIfaces := by
+  have hgNotIII : g ∉ (IIIfaces D) := by
     intro hgIII
-    rcases (VoronoiFace.positive_edge_iff_pair g e hij).mpr ⟨hig, hjg⟩ with hge | hgrev
+    rcases (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.positive_edge_iff_pair g e hij).mpr ⟨hig, hjg⟩ with hge | hgrev
     · exact hgf (positive_actual_edge_unique D.distinct
         D.prepared.general_position.no_three D.prepared.general_position.no_four
         D.prepared.general_position.no_boundary_three g f e hge hef)
     · exact hreverse (Finset.mem_biUnion.mpr ⟨g, hgIII, hgrev⟩)
   obtain ⟨l, hlg, hli, hlj⟩ := face_exists_third_label g e.1 e.2
   have hgval : g.val = {e.1, e.2, l} :=
-    VoronoiFace.eq_three_members g hij hli.symm hlj.symm hig hjg hlg
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members g hij hli.symm hlj.symm hig hjg hlg
   have hlOwner : l ∈ D.boundaryOwners := by
     by_contra hlInner
     apply hgNotIII
-    apply (D.mem_IIIfaces g).mpr
+    apply ((mem_IIIfaces D) g).mpr
     intro t ht
     rw [hgval] at ht
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
@@ -105,7 +110,7 @@ theorem IIIboundary_support (e : Fin D.m × Fin D.m) (he : e ∈ D.IIIboundary) 
     · exact hjInner
     · exact hlInner
   obtain ⟨o, ho⟩ := (D.owner_iff l).mp hlOwner
-  have hopposite := VoronoiFace.distinct_shared_pair_opposite D.distinct
+  have hopposite := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.distinct_shared_pair_opposite D.distinct
     D.prepared.general_position.no_three D.prepared.general_position.no_four
     D.prepared.general_position.no_boundary_three f g hgf.symm
     hij hik hjk hli.symm hlj.symm hif hjf hkf hig hjg hlg
@@ -120,7 +125,7 @@ theorem IIIboundary_support (e : Fin D.m × Fin D.m) (he : e ∈ D.IIIboundary) 
     innerThird := k
     owner := o
     edge_ne := hij
-    inside_eq := VoronoiFace.eq_three_members f hij hik hjk hif hjf hkf
+    inside_eq := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f hij hik hjk hif hjf hkf
     outside_eq := ?_
     insideIII := hfIII
     inner_side_positive := hleft
@@ -129,57 +134,60 @@ theorem IIIboundary_support (e : Fin D.m × Fin D.m) (he : e ∈ D.IIIboundary) 
   · simpa only [ho] using hright
 
 theorem IIIboundary_actual_edge (e : Fin D.m × Fin D.m)
-    (he : e ∈ D.IIIboundary) : voronoiDualGraph D.center e.1 e.2 := by
-  obtain ⟨S⟩ := D.IIIboundary_support e he
+    (he : e ∈ (IIIboundary D)) : voronoiDualGraph D.center e.1 e.2 := by
+  obtain ⟨S⟩ := (IIIboundary_support D) e he
   have hi : e.1 ∈ S.inside.val := by rw [S.inside_eq]; simp
   have hj : e.2 ∈ S.inside.val := by rw [S.inside_eq]; simp
   exact ⟨S.edge_ne, D.witness S.inside,
     D.witness_nearest S.inside hi, D.witness_nearest S.inside hj⟩
 
-theorem IIIboundary_positive_area (hIII : D.IIIfaces.Nonempty) :
-    0 < ∑ e ∈ D.IIIboundary, cross (D.center e.1) (D.center e.2) := by
-  change 0 < ∑ e ∈ actualDirectedBoundary D.IIIfaces,
+theorem IIIboundary_positive_area (hIII : (IIIfaces D).Nonempty) :
+    0 < ∑ e ∈ (IIIboundary D), cross (D.center e.1) (D.center e.2) := by
+  change 0 < ∑ e ∈ actualDirectedBoundary (IIIfaces D),
     cross (D.center e.1) (D.center e.2)
   rw [actualDirectedBoundary_sum D.distinct D.prepared.general_position.no_three
     D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three
-    D.IIIfaces (fun e => cross (D.center e.1) (D.center e.2))
+    (IIIfaces D) (fun e => cross (D.center e.1) (D.center e.2))
     (by intro e; dsimp [cross]; ring)]
   exact Finset.sum_pos (fun f _ =>
-    VoronoiFace.positive_edges_area D.prepared.general_position.no_three f) hIII
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.positive_edges_area D.prepared.general_position.no_three f) hIII
 
 /-- A physically supported simple cycle, with positive signed area.
 No assertion about the location of the origin is part of this type. -/
 structure ActualSupportedCycle where
-  cycle : SimpleCycle D.IIIboundary
+  cycle : SimpleCycle (IIIboundary D)
   positive_area : 0 < ∑ i : Fin cycle.length,
     cross (D.center (cycle.vertex i))
       (D.center (cycle.vertex (finRotate cycle.length i)))
 
-theorem supported_cycle_of_III_nonempty (hIII : D.IIIfaces.Nonempty) :
-    Nonempty D.ActualSupportedCycle := by
-  obtain ⟨c, hc⟩ := exists_positive_weight_cycle D.IIIboundary
+theorem supported_cycle_of_III_nonempty (hIII : (IIIfaces D).Nonempty) :
+    Nonempty (ActualSupportedCycle D) := by
+  obtain ⟨c, hc⟩ := exists_positive_weight_cycle (IIIboundary D)
     (fun i j => cross (D.center i) (D.center j))
-    D.IIIboundary_balanced (D.IIIboundary_positive_area hIII)
+    (IIIboundary_balanced D) ((IIIboundary_positive_area D) hIII)
   exact ⟨⟨c, hc⟩⟩
 
 namespace ActualSupportedCycle
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Radial.RadialStrictVoronoiCover (boundary boundaryOwners center distinct interiorSites owner_injective)
+open DiskCovering.Geometry.Basic (blend length)
 
-variable {D : RadialStrictVoronoiCover n R} (C : D.ActualSupportedCycle)
+variable {D : RadialStrictVoronoiCover n R} (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualSupportedCycle D))
 
 def support (i : Fin C.cycle.length) :
-    D.ActualIIISupport (C.cycle.vertex i, C.cycle.vertex (finRotate C.cycle.length i)) :=
-  Classical.choice (D.IIIboundary_support _ (C.cycle.edge_mem i))
+    (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualIIISupport D) (C.cycle.vertex i, C.cycle.vertex (finRotate C.cycle.length i)) :=
+  Classical.choice ((DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_support D) _ (C.cycle.edge_mem i))
 
 theorem three_le_length : 3 ≤ C.cycle.length := by
   apply C.cycle.length_ge_three
   · intro i hi
-    exact D.IIIboundary_simple.1 (i, i) hi rfl
+    exact (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).1 (i, i) hi rfl
   · intro i j hij hji
-    exact D.IIIboundary_simple.2 (i, j) hij hji
+    exact (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).2 (i, j) hij hji
 
 theorem vertex_is_interior (i : Fin C.cycle.length) :
     C.cycle.vertex i ∉ D.boundaryOwners :=
-  (D.IIIboundary_endpoints _ (C.cycle.edge_mem i)).1
+  ((DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_endpoints D) _ (C.cycle.edge_mem i)).1
 
 theorem length_le_interior_sites : C.cycle.length ≤ D.interiorSites.card := by
   classical
@@ -211,8 +219,8 @@ theorem nonadjacent_edges_do_not_cross {i j : Fin C.cycle.length}
     blend b (D.center (C.cycle.vertex j))
       (D.center (C.cycle.vertex (finRotate C.cycle.length j))) := by
   intro hcross
-  have hi := D.IIIboundary_actual_edge _ (C.cycle.edge_mem i)
-  have hj := D.IIIboundary_actual_edge _ (C.cycle.edge_mem j)
+  have hi := (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem i)
+  have hj := (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem j)
   rcases voronoiDualGraph_segment_intersection_shares_endpoint D.center D.distinct
       D.prepared.general_position.no_three D.prepared.general_position.no_four
       hi hj ha0 ha1 hb0 hb1 hcross with h | h | h | h
@@ -225,4 +233,4 @@ end ActualSupportedCycle
 end RadialStrictVoronoiCover
 
 end
-end DiskCovering
+end DiskCovering.Geometry.UnitDiskVoronoi

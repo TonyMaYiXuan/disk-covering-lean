@@ -9,10 +9,10 @@ theorems consume actual once-counted owner arcs and the actual footprint
 budget; proving that a geometric cap has that budget remains geometric.
 -/
 
-namespace DiskCovering.N21.Classification.B14Outer
+namespace DiskCovering.N21.Lower.Classification.B14Outer
 
 open scoped BigOperators
-open Capacity
+open DiskCovering.N21.Lower.Classification.Capacity
 
 theorem flat_F (a : ℝ) (ha : capacityDomain .single a) :
     capacity .single a ≤ (Data.flat.intercept : ℝ) := by
@@ -120,5 +120,5 @@ theorem large_fan_role : Data.insideCount 5 = 2 ∧
     Data.outsideRequired 5 = 1-Data.C6-5*Data.A := by
   norm_num [Data.insideCount,Data.outsideRequired,Data.C6,Data.A]
 
-end DiskCovering.N21.Classification.B14Outer
+end DiskCovering.N21.Lower.Classification.B14Outer
 

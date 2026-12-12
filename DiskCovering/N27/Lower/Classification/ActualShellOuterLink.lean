@@ -1,7 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.ActualChordFilters
-public import DiskCovering.N27.Lower.Classification.OneDeepActualStar
+public import DiskCovering.N27.Lower.Classification.Bundle01
 public import DiskCovering.Geometry.CentralPatch.CentralPatchLinkDegree
 public import DiskCovering.Geometry.FiniteComplex.FiniteLinkLists
 public import DiskCovering.Geometry.FiniteComplex.FiniteLink
@@ -19,10 +18,11 @@ input. The only parent restriction is a = 0, used to identify every site
 outside the actual central block with an owner. The central 1/2-incidence
 is the already constructed actual block incidence.
 -/
-namespace DiskCovering.N27.Classification.ActualShellOuterLink
+namespace DiskCovering.N27.Lower.Classification.ActualShellOuterLink
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink CentralPatchBoundary CentralPatchIncidence
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 
@@ -44,7 +44,7 @@ theorem outside_connected {V : Type*} [Fintype V] [DecidableEq V]
     by_cases he : a = b
     · subst b
       exact SimpleGraph.Reachable.rfl
-    apply FiniteLinkGraph.reachable_of_only_two_odd G a b
+    apply DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd G a b
     · have hd : G.degree a = 1 := by
         rw [hdegree a, ite_eq_left rfl, ite_eq_right he]
       rw [hd]
@@ -69,7 +69,7 @@ theorem outside_connected {V : Type*} [Fintype V] [DecidableEq V]
       obtain ⟨ha, hxa⟩ := (Finset.mem_filter.mp hm).2
       exact hx hxa.symm
     obtain ⟨u, hu, v, hv, huv⟩ :=
-      FiniteLinkMaxDegree.exists_cross_edge H hconn S hxS haS
+      DiskCovering.Geometry.FiniteComplex.FiniteLinkMaxDegree.exists_cross_edge H hconn S hxS haS
     obtain ⟨huP, hxu⟩ := (Finset.mem_filter.mp hu).2
     have hvP : ¬ P v := by
       intro hvP
@@ -104,7 +104,7 @@ private theorem shell_ne_owner (j : Fin D.size) {o : Fin C.siteCount}
 theorem outside_face_unique (j : Fin D.size) (f : C.Face)
     (ha : D.vertex j ∈ f.val) (hb : D.vertex (finRotate D.size j) ∈ f.val)
     (hout : ¬ f.val ⊆ C.block) : f = D.outsideFace j := by
-  obtain ⟨_, _, hia, hib, _, _, _, _⟩ := VoronoiFaceOrientation.directed_edge_owners
+  obtain ⟨_, _, hia, hib, _, _, _, _⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners
     C.prepared.normalizedCover (D.insideFace j) (D.inside_edge j)
   have hne : D.insideFace j ≠ D.outsideFace j := by
     intro he
@@ -143,14 +143,14 @@ theorem mixed_face_on_rim (hdeep : deepSites C.centers ⊆ C.block)
   have hon := owner_not_block C ho
   have hao : a ≠ o := fun he => hon (he ▸ ha)
   have hov : o ≠ v := fun he => hon (he.symm ▸ hv)
-  have hadj := VoronoiFourStar.face_edge C.prepared.normalizedCover f hao haf hof
-  have hovi := VoronoiFourStar.face_edge C.prepared.normalizedCover f hov hof hvf
+  have hadj := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f hao haf hof
+  have hovi := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f hov hof hvf
   have hrim : (v,a) ∈ rim C.centers C.block ∨ (a,v) ∈ rim C.centers C.block := by
     by_contra hnot
-    obtain ⟨iv, hiv⟩ := CentralBlockLabels.exists_site C D hv
-    obtain ⟨ia, hia⟩ := CentralBlockLabels.exists_site C D ha
-    have he : ia ∈ CentralBlockLabels.blockNeighbors C D iv :=
-      (CentralBlockLabels.mem_blockNeighbors C D).mpr (by simpa only [hiv, hia] using hva)
+    obtain ⟨iv, hiv⟩ := DiskCovering.N27.Lower.Classification.CentralBlockLabels.exists_site C D hv
+    obtain ⟨ia, hia⟩ := DiskCovering.N27.Lower.Classification.CentralBlockLabels.exists_site C D ha
+    have he : ia ∈ DiskCovering.N27.Lower.Classification.CentralBlockLabels.blockNeighbors C D iv :=
+      (DiskCovering.N27.Lower.Classification.CentralBlockLabels.mem_blockNeighbors C D).mpr (by simpa only [hiv, hia] using hva)
     exact hon (C.nonrim_common_neighbor_mem_block D hdeep he
       (by simpa only [hiv, hia] using hnot)
       (by simpa only [hia] using hadj) (by simpa only [hiv] using hovi))
@@ -169,7 +169,7 @@ theorem mixed_face_on_rim (hdeep : deepSites C.centers ⊆ C.block)
       · exact Finset.mem_singleton.mp he
   exact ⟨i, hi, hf, hsupport⟩
 
-abbrev FullNeighbor (j : Fin D.size) := VoronoiInteriorLink.Neighbor C.centers (D.vertex j)
+abbrev FullNeighbor (j : Fin D.size) := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor C.centers (D.vertex j)
 abbrev OwnerNeighbor (j : Fin D.size) := {o : FullNeighbor C D j // o.val ∈ C.owners}
 
 def ownerLink (j : Fin D.size) : SimpleGraph (OwnerNeighbor C D j) :=
@@ -180,8 +180,8 @@ theorem ownerLink_eq (j : Fin D.size) :
 
 theorem rim_adjacent (j : Fin D.size) :
     VoronoiAdjacent C.centers (D.vertex j) (D.vertex (finRotate D.size j)) := by
-  have he := CentralBlockLabels.shell_next_mem_neighbors C D j
-  simpa only [CentralBlockLabels.mem_blockNeighbors, CentralBlockLabels.site_shell] using he
+  have he := DiskCovering.N27.Lower.Classification.CentralBlockLabels.shell_next_mem_neighbors C D j
+  simpa only [DiskCovering.N27.Lower.Classification.CentralBlockLabels.mem_blockNeighbors, DiskCovering.N27.Lower.Classification.CentralBlockLabels.site_shell] using he
 
 def previousNeighbor (j : Fin D.size) : FullNeighbor C D j :=
   ⟨D.vertex (previous D j), by
@@ -194,9 +194,9 @@ theorem support_adjacent (i : Fin D.size) :
     VoronoiAdjacent C.centers (D.vertex i) (D.support i) ∧
       VoronoiAdjacent C.centers (D.vertex (finRotate D.size i)) (D.support i) := by
   constructor
-  · apply VoronoiFourStar.face_edge C.prepared.normalizedCover (D.outsideFace i)
+  · apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover (D.outsideFace i)
       (shell_ne_owner C D i (D.support_outer i)) <;> rw [D.outside_vertices] <;> simp
-  · apply VoronoiFourStar.face_edge C.prepared.normalizedCover (D.outsideFace i)
+  · apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover (D.outsideFace i)
       (shell_ne_owner C D (finRotate D.size i) (D.support_outer i)) <;>
       rw [D.outside_vertices] <;> simp
 
@@ -271,7 +271,7 @@ private theorem previous_next_ne (j : Fin D.size) :
   have htwo : j = finRotate D.size (finRotate D.size j) := by
     rw [← hij, next_previous]
   have hv := congrArg Fin.val htwo
-  simp only [FiniteDirectedCycles.finRotate_val] at hv
+  simp only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at hv
   have hn := D.size_ge_three
   have hj := j.isLt
   by_cases hfirst : j.val+1 < D.size
@@ -437,7 +437,7 @@ theorem equal_support_singleton (ha : C.outsideBlock.card = 0)
     ∀ o : OwnerNeighbor C D j, o = leftSupport C D j := by
   intro o
   by_contra ho
-  have hpos := FiniteLinkMaxDegree.degree_pos_of_connected (ownerLink C D j)
+  have hpos := DiskCovering.Geometry.FiniteComplex.FiniteLinkMaxDegree.degree_pos_of_connected (ownerLink C D j)
     (owner_link_connected C D ha hdeep j) (leftSupport C D j) o (Ne.symm ho)
   have hz : (ownerLink C D j).degree (leftSupport C D j) = 0 := by
     rw [owner_link_degree C D ha hdeep j]
@@ -456,7 +456,7 @@ theorem exists_ordered_outer_link (ha : C.outsideBlock.card = 0)
       (∀ x, x ∈ xs) ∧
       ∀ x y, (ownerLink C D j).Adj x y ↔
         s(x,y) ∈ (xs.zip xs.tail).map (fun ab => s(ab.1,ab.2)) := by
-  apply FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
+  apply DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees
     (ownerLink C D j) (leftSupport C D j) (rightSupport C D j) hne
     (owner_link_connected C D ha hdeep j)
   · rw [owner_link_degree C D ha hdeep j]
@@ -496,9 +496,9 @@ theorem outside_face_cases (ha0 : C.outsideBlock.card = 0)
     exact hoB (C.noOutside_nonowner_mem_block ha0 (mem_interiorSites.mpr hnot))
   obtain ⟨w,hwf,hwv,hwo⟩ := face_exists_third_label f (D.vertex j) o
   have hvo : VoronoiAdjacent C.centers (D.vertex j) o :=
-    VoronoiFourStar.face_edge C.prepared.normalizedCover f (shell_ne_owner C D j ho) hvf hof
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f (shell_ne_owner C D j ho) hvf hof
   have hvw : VoronoiAdjacent C.centers (D.vertex j) w :=
-    VoronoiFourStar.face_edge C.prepared.normalizedCover f hwv.symm hvf hwf
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f hwv.symm hvf hwf
   by_cases hwB : w ∈ C.block
   · obtain ⟨i,hi,hfi,_⟩ := mixed_face_on_rim C D hdeep
       (Finset.mem_inter.mp (D.vertex_mem j)).1 hwB ho hvw f hvf hwf hof
@@ -536,4 +536,4 @@ theorem outside_face_cases (ha0 : C.outsideBlock.card = 0)
 
 
 end
-end DiskCovering.N27.Classification.ActualShellOuterLink
+end DiskCovering.N27.Lower.Classification.ActualShellOuterLink

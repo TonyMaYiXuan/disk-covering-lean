@@ -12,7 +12,7 @@ the original exact interval is retained unless the rational subset test
 accepts the proposal. This changes arithmetic representation, not the real
 set to which a subsequent theorem applies.
 -/
-namespace DiskCovering.Interval.Rounded
+namespace DiskCovering.Exact.Interval.Rounded
 
 /-- Keep a proposal only if it contains the entire original interval. -/
 def accept (original proposed : Bounds) : Bounds :=
@@ -22,7 +22,7 @@ theorem accept_contains (original proposed : Bounds) {x : ℝ}
     (hx : Contains original x) : Contains (accept original proposed) x := by
   unfold accept
   split_ifs with h
-  · exact Interval.subset h hx
+  · exact DiskCovering.Exact.Interval.subset h hx
   · exact hx
 
 /-- Integer division is an untrusted proposal mechanism. Zero scale is
@@ -44,4 +44,4 @@ example : outward 10 ⟨-3/7,3/7⟩=⟨-1/2,1/2⟩ := by decide +kernel
 example : outward 0 ⟨-3/7,3/7⟩=⟨-3/7,3/7⟩ := by decide +kernel
 
 
-end DiskCovering.Interval.Rounded
+end DiskCovering.Exact.Interval.Rounded

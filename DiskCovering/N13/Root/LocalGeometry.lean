@@ -12,6 +12,7 @@ meta import DiskCovering.N13.Root.Equations
 @[expose] public section
 
 namespace DiskCovering.N13.Root.AnchorMatrix
+open Geometry.Basic (sqNorm vsub)
 
 def anchor (a : Anchor) : Fin 32 := ⟨a.val+1, by omega⟩
 
@@ -1098,7 +1099,7 @@ theorem eval_anchor (i : Anchor) (x : Index → ℝ) :
   · exact evalAnchor8 x
 
 theorem curvature_rod (e : Rod) (d : Coordinate → ℝ) :
-    curvature (rodIndex e) d = AnchorIsolation.rodVariation rod sourceNode (nodeAt (exactRoot+extension d)) e := by
+    curvature (rodIndex e) d = Energy.Graph.AnchorIsolation.rodVariation rod sourceNode (nodeAt (exactRoot+extension d)) e := by
   fin_cases e
   · exact curvatureRod0 d
   · exact curvatureRod1 d
@@ -1149,7 +1150,7 @@ theorem curvature_rod (e : Rod) (d : Coordinate → ℝ) :
   · exact curvatureRod46 d
 
 theorem curvature_anchor (i : Anchor) (d : Coordinate → ℝ) :
-    curvature (circleIndex i) d = AnchorIsolation.anchorVariation anchor sourceNode (nodeAt (exactRoot+extension d)) i := by
+    curvature (circleIndex i) d = Energy.Graph.AnchorIsolation.anchorVariation anchor sourceNode (nodeAt (exactRoot+extension d)) i := by
   fin_cases i
   · exact curvatureAnchor0 d
   · exact curvatureAnchor1 d

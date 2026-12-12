@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 /-! Exact transport of a computed oriented boundary through an injective
 vertex labeling, and through an equivalent subtype indexing of faces. -/
 
-namespace DiskCovering.FiniteBoundaryIntegral
+namespace DiskCovering.N23.Lower.Geometry.FiniteBoundaryIntegral
+open DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral (allEdges boundaryEdges)
 
 open scoped Classical
 noncomputable section
@@ -99,4 +100,4 @@ theorem boundaryEdges_finset_subtype {V F : Type*} [DecidableEq V] [DecidableEq 
   rw [hall]
 
 end
-end DiskCovering.FiniteBoundaryIntegral
+end DiskCovering.N23.Lower.Geometry.FiniteBoundaryIntegral

@@ -6,10 +6,14 @@ meta import DiskCovering.N24.Lower.B15.OriginalWord
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.OuterPrices
-open B14 B14.OwnerFan B16 B16.OriginalFacePrice B16.CapRows B16.CapIntervals
-open B13.OriginalTriangle Minimality.B13OwnerArea UnitDiskVoronoi
-open FiniteCyclicWindow VoronoiFaceOrientation VoronoiStarArea SupportCapacityGeometry
+namespace DiskCovering.N24.Lower.B15.OuterPrices
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross length length_nonneg length_sq vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B16 B16.OriginalFacePrice B16.CapRows B16.CapIntervals
+open B13.OriginalTriangle Minimality.B13OwnerArea DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
 open scoped Classical BigOperators
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D)
@@ -20,7 +24,7 @@ def index (p : positions D C) : Fin ((star D C p.1).length-1) :=
   ⟨p.2.val+1,by have := p.2.isLt;omega⟩
 def face (p : positions D C) := (star D C p.1).face (index D C p)
 def label (p : positions D C) (right : Bool) : Fin D.B :=
-  ownerAt D C p.1 (OriginalFans.no_attachment D C H)
+  ownerAt D C p.1 (DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H)
     ⟨p.2.val+(if right then 1 else 0),by have :=p.2.isLt;split_ifs <;> omega⟩
 def ends (p : positions D C) := (label D C H p false,label D C H p true)
 def span (p : positions D C) := forward (ends D C H p).1 (ends D C H p).2
@@ -28,11 +32,11 @@ def angle (p : positions D C) := polar D (ends D C H p).1 (ends D C H p).2
 
 theorem labels (p : positions D C) :
     (face D C p).val={C.rim.vertex p.1,D.boundary.owner (ends D C H p).1,D.boundary.owner (ends D C H p).2} ∧
-    (D.boundary.owner (ends D C H p).1,D.boundary.owner (ends D C H p).2)∈GuardPocket.sides D (face D C p) := by
+    (D.boundary.owner (ends D C H p).1,D.boundary.owner (ends D C H p).2)∈DiskCovering.N24.Lower.Geometry.GuardPocket.sides D (face D C p) := by
   let P := star D C p.1
   let l:=index D C p
   have position : l.val < P.length - 1 := l.isLt
-  let noAttachment := OriginalFans.no_attachment D C H
+  let noAttachment := DiskCovering.N24.Lower.B15.OriginalFans.no_attachment D C H
   have v0 : P.vertex ⟨l.val, by omega⟩ = D.boundary.owner (ends D C H p).1 := by
     symm
     change D.boundary.owner (ownerAt D C p.1 noAttachment _) = _
@@ -54,17 +58,17 @@ theorem labels (p : positions D C) :
   have mem : D.boundary.owner (ends D C H p).2∈(positiveTriangle (P.face l)).vertices := by
     rw [positiveTriangle_vertices,F];simp
   refine ⟨F,?_⟩
-  exact (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) arrow mem (v1 ▸ pin) ne).1
+  exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) arrow mem (v1 ▸ pin) ne).1
 
 theorem short (hr : R≤comparisonRadius) (hb : D.B=15) (p : positions D C) : 1≤span D C H p ∧ span D C H p≤3 := by
   obtain ⟨f,ar⟩:=labels D C H p
-  exact OriginalFans.directed D C H hr hb (face D C p)
-    ⟨_,by rw [f];simp,VoronoiAnnulusLink.vertex_internal C.root C.rim p.1⟩ ar
+  exact DiskCovering.N24.Lower.B15.OriginalFans.directed D C H hr hb (face D C p)
+    ⟨_,by rw [f];simp,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim p.1⟩ ar
 
 theorem endpoint (p : positions D C) : D.boundary.next^[span D C H p] (ends D C H p).1=(ends D C H p).2 := by
   let e:=ends D C H p
   apply Fin.ext
-  rw [GuardPocket.step_val]
+  rw [DiskCovering.N24.Lower.Geometry.GuardPocket.step_val]
   change (e.1.val+forward e.1 e.2)%D.B=e.2.val
   have v:=e.1.isLt
   unfold forward;split_ifs with order
@@ -89,7 +93,7 @@ theorem range (hr : R≤comparisonRadius) (hb : D.B=15) (p : positions D C) :
   have j : D.boundary.owner e.2∈f.val := by rw [show f.val=_ from sh];simp [e]
   have cap:=D.rho_lt.le.trans hr
   have lower (k : Fin D.B) : 1-comparisonRadius≤length (Minimality.B13OwnerArea.p D k) := by
-    have H:=TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
+    have H:=DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
     change 1-D.rho≤length (Minimality.B13OwnerArea.p D k) at H
     linarith only [H,cap]
   have cut:=edgeLength_le_of_common_disk D.radius_nonneg (D.witness_rods f i) (D.witness_rods f j)
@@ -98,8 +102,8 @@ theorem range (hr : R≤comparisonRadius) (hb : D.B=15) (p : positions D C) :
   have sq:=(sq_le_sq₀ (length_nonneg _) ((length_nonneg _).trans upper)).mpr upper
   rw [length_sq] at sq
   have ang:=B14.M23Ear.chord_angle (lower e.1) (lower e.2) sq
-  change |SignedAngle.value (Minimality.B13OwnerArea.p D e.1) (Minimality.B13OwnerArea.p D e.2)|≤_
-  rw [SignedAngle.abs_value]
+  change |DiskCovering.Geometry.Basic.SignedAngle.value (Minimality.B13OwnerArea.p D e.1) (Minimality.B13OwnerArea.p D e.2)|≤_
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_value]
   linarith only [ang,Real.pi_lt_d20]
 
 
@@ -120,7 +124,7 @@ theorem physical (hr : R≤comparisonRadius) (hb : D.B=15) (p : positions D C) :
     have h : q ∈ unitBoundaryCells D.center := by
       rw [eq]
       exact D.boundary.owner_boundary t
-    exact VoronoiAnnulusLink.vertex_internal C.root C.rim p.1 h
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim p.1 h
   obtain ⟨_,_,_,_,ne,_⟩:=directed_edge_owners D.normalizedCover _ ar
   apply reading D hr _ _ f q qs i j (no _) (no _) ne rfl
   apply domain D hr _ _ f i j
@@ -172,11 +176,11 @@ theorem prices (hr : R≤comparisonRadius) (hb : D.B=15) : Prices D C H := by
   · intro one
     rw [one] at dom
     exact (ordinary_line i j (range D C H hr hb p) (by simpa [halfFootprint] using dom)
-      (ChordSupport.halfChord_range X) (by linarith only [X.halfChord_sq])).trans (X.charged _)
+      (B16.ChordSupport.halfChord_range X) (by linarith only [X.halfChord_sq])).trans (X.charged _)
   · intro two
     rw [two] at dom
     exact (ear_line i j (range D C H hr hb p) (by simpa [halfFootprint] using dom)
-      (ChordSupport.halfChord_range X) (by linarith only [X.halfChord_sq])).trans (X.charged _)
+      (B16.ChordSupport.halfChord_range X) (by linarith only [X.halfChord_sq])).trans (X.charged _)
 
 private theorem checkedLong : tree refs .long (5/8) (15/2) (-9/2) 18 0 (2/3)=true := by native_decide
 
@@ -190,20 +194,20 @@ theorem caps (hr : R≤comparisonRadius) (hb : D.B=15) : AllCaps D C H := by
   have price := prices D C H hr hb p 5 9
   by_cases one : span D C H p=1
   · rw [ite_eq_left one]
-    convert price.1 one using 1 <;> norm_num [ids.1] <;> norm_num [CapIntervals.rate,CapIntervals.price]
+    convert price.1 one using 1 <;> norm_num [ids.1] <;> norm_num [B16.CapIntervals.rate,B16.CapIntervals.price]
   rw [ite_eq_right one]
   by_cases two : span D C H p=2
   · rw [ite_eq_left two]
-    convert price.2 two using 1 <;> norm_num [ids.2] <;> norm_num [CapIntervals.rate,CapIntervals.price]
+    convert price.2 two using 1 <;> norm_num [ids.2] <;> norm_num [B16.CapIntervals.rate,B16.CapIntervals.price]
   rw [ite_eq_right two]
   have X:=physical D C H hr hb p
   have dom:=X.feasible
   simp only [halfFootprint,ite_eq_right one,ite_eq_right two] at dom
   have line:=tree_sound refs_valid checkedLong (by simpa using range D C H hr hb p) dom
-      (ChordSupport.halfChord_range X) (by linarith only [X.halfChord_sq])
+      (B16.ChordSupport.halfChord_range X) (by linarith only [X.halfChord_sq])
   have castPrice : ((5 / 8 : ℚ) : ℝ) = 5 / 8 := by norm_num
   rw [castPrice] at line
   convert line.trans (X.charged (5 / 8)) using 1 <;> norm_num [charge]
 
 end
-end DiskCovering.N24.B15.OuterPrices
+end DiskCovering.N24.Lower.B15.OuterPrices

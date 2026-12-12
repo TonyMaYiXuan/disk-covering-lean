@@ -4,7 +4,7 @@ public import DiskCovering.N22.Lower.Residual.ScalarBudget
 
 @[expose] public section
 
-namespace DiskCovering.N22.Residual.InnerEarBudget
+namespace DiskCovering.N22.Lower.Residual.InnerEarBudget
 
 open scoped BigOperators
 
@@ -60,4 +60,4 @@ theorem tail_impossible {n : ℕ} (hn : n=7) (p q : Fin n) (hpq : p≠q)
     hprice hcircle harc hfree hpair
   nlinarith
 
-end DiskCovering.N22.Residual.InnerEarBudget
+end DiskCovering.N22.Lower.Residual.InnerEarBudget

@@ -5,8 +5,8 @@ meta import DiskCovering.Energy.Graph.RoundedSchur
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.SevenResponseData
-open Energy RoundedSchur
+namespace DiskCovering.N24.Lower.B15.Radial.SevenResponseData
+open DiskCovering.Energy Energy.Graph Energy.Graph.RoundedSchur
 open scoped BigOperators
 
 abbrev V := Fin 17
@@ -29,7 +29,7 @@ def stiffness (i : Fin 17) : ℕ := stiffnessTable[i.val]'i.isLt
 def anchor (i : Port) : V := ⟨10+i.val,by omega⟩
 def portPair (q : Pair) := (anchor (pair q).1,anchor (pair q).2)
 
-def net {E : Type} [Fintype E] (e : E → V × V) (w : E → ℕ) : RoundedSchur.Matrix 17 :=
+def net {E : Type} [Fintype E] (e : E → V × V) (w : E → ℕ) : Energy.Graph.RoundedSchur.Matrix 17 :=
   fun i j => ∑ t, if (e t).1=(e t).2 then 0 else
     (if (e t).1=i ∧ (e t).2=j then w t else 0)+(if (e t).1=j ∧ (e t).2=i then w t else 0)
 def input := net rod mass
@@ -42,4 +42,4 @@ def check : Bool := match runIndices order input with
   | some W => decide (∀ i j : V,W i j=boundary i j)
 theorem checked : check=true := by native_decide
 
-end DiskCovering.N24.B15.Radial.SevenResponseData
+end DiskCovering.N24.Lower.B15.Radial.SevenResponseData

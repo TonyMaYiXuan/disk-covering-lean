@@ -3,16 +3,7 @@ module
 public import DiskCovering.Exact.Certificate.FinsetCheck
 public import DiskCovering.N20.Lower.Classification.NormalForms.Model
 public import Mathlib.Data.Finset.Powerset
-
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Certificate.FinsetCheck
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.N20.Lower.Classification.CoreData
-meta import DiskCovering.N20.Lower.Classification.CoreEnumeration
 meta import DiskCovering.N20.Lower.Classification.NormalForms.Model
-meta import DiskCovering.N20.Lower.Classification.NormalForms.Parameters
-meta import DiskCovering.N20.Lower.Forest.RawData
 
 @[expose] public section
 
@@ -22,22 +13,22 @@ The checker only visits pairs present in those faces. Incidence at most two,
 and incidence at most one on the original outer boundary, force disjoint
 original boundary-step sets whenever the two BBI root faces differ. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.CapCompatibility
+namespace DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility
 
-open CoreEnumeration
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 def root (B position : ℕ) (cap : Cap) (owner : ℕ) : Face :=
   triangle position ((position+cap.removed+1)%B) owner
 
-def patch (B position : ℕ) (cap : Cap) (owner : ℕ) : CoreEnumeration.Complex :=
+def patch (B position : ℕ) (cap : Cap) (owner : ℕ) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex :=
   outerCap B position cap ∪ {root B position cap owner}
 
 def steps (B position : ℕ) (cap : Cap) : Finset ℕ :=
   (Finset.range (cap.removed+1)).image (fun t => (position+t)%B)
 
-def pairs (F : CoreEnumeration.Complex) : Finset Face := F.biUnion (fun f => f.powersetCard 2)
+def pairs (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Finset Face := F.biUnion (fun f => f.powersetCard 2)
 
-def incidence (F : CoreEnumeration.Complex) (e : Face) : ℕ := (F.filter (fun f => e ⊆ f)).card
+def incidence (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (e : Face) : ℕ := (F.filter (fun f => e ⊆ f)).card
 
 def OriginalBoundary (B : ℕ) (e : Face) : Prop :=
   ∃ i ∈ Finset.range B,e={i,(i+1)%B}
@@ -46,10 +37,10 @@ instance (B : ℕ) (e : Face) : Decidable (OriginalBoundary B e) := by
   unfold OriginalBoundary
   infer_instance
 
-def IncidenceBounds (B : ℕ) (F : CoreEnumeration.Complex) : Prop :=
+def IncidenceBounds (B : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Prop :=
   ∀ e ∈ pairs F,incidence F e ≤ 2 ∧ (OriginalBoundary B e → incidence F e ≤ 1)
 
-instance (B : ℕ) (F : CoreEnumeration.Complex) : Decidable (IncidenceBounds B F) := by
+instance (B : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) : Decidable (IncidenceBounds B F) := by
   unfold IncidenceBounds
   infer_instance
 
@@ -125,18 +116,18 @@ theorem patch_facts {B p a : ℕ} {cap : Cap}
   simp only [haeq] at h
   exact ⟨h.1,h.2.1,fun i hi => h.2.2 ⟨i,hi⟩⟩
 
-theorem incidence_mono {F H : CoreEnumeration.Complex} (hsub : F ⊆ H) (e : Face) :
+theorem incidence_mono {F H : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex} (hsub : F ⊆ H) (e : Face) :
     incidence F e ≤ incidence H e := by
   apply Finset.card_le_card
   intro f hf
   exact Finset.mem_filter.mpr ⟨hsub (Finset.mem_filter.mp hf).1,(Finset.mem_filter.mp hf).2⟩
 
-theorem pairs_mono {F H : CoreEnumeration.Complex} (hsub : F ⊆ H) : pairs F ⊆ pairs H := by
+theorem pairs_mono {F H : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex} (hsub : F ⊆ H) : pairs F ⊆ pairs H := by
   intro e he
   obtain ⟨f,hf,hef⟩ := Finset.mem_biUnion.mp he
   exact Finset.mem_biUnion.mpr ⟨f,hsub hf,hef⟩
 
-theorem incidenceBounds_mono {B : ℕ} {F H : CoreEnumeration.Complex}
+theorem incidenceBounds_mono {B : ℕ} {F H : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hsub : F ⊆ H) (hH : IncidenceBounds B H) : IncidenceBounds B F := by
   intro e he
   have h := hH e (pairs_mono hsub he)
@@ -146,7 +137,7 @@ theorem incidenceBounds_mono {B : ℕ} {F H : CoreEnumeration.Complex}
 /-- Bridge from the original actual model's pair-incidence theorems.
 Only its real pair counts are used, and every cap patch remains a subset
 of the same complete labelled face set. -/
-theorem incidenceBounds_of_global {B : ℕ} {F H : CoreEnumeration.Complex}
+theorem incidenceBounds_of_global {B : ℕ} {F H : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hsub : F ⊆ H)
     (htwo : ∀ i j,i ≠ j → (H.filter (fun f => i ∈ f ∧ j ∈ f)).card ≤ 2)
     (hone : ∀ i,i < B → (H.filter (fun f => i ∈ f ∧ (i+1)%B ∈ f)).card ≤ 1) :
@@ -177,11 +168,11 @@ structure Record (B : ℕ) where
   valid : cap ∈ capOptions (B-12)
 
 def Record.root {B : ℕ} (r : Record B) : Face := CapCompatibility.root B r.position.val r.cap r.owner.val
-def Record.patch {B : ℕ} (r : Record B) : CoreEnumeration.Complex := CapCompatibility.patch B r.position.val r.cap r.owner.val
+def Record.patch {B : ℕ} (r : Record B) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex := CapCompatibility.patch B r.position.val r.cap r.owner.val
 def Record.steps {B : ℕ} (r : Record B) : Finset ℕ := CapCompatibility.steps B r.position.val r.cap
 
 theorem family_steps_disjoint {B : ℕ} {ι : Type*} (hB : 12 ≤ B ∧ B ≤ 14)
-    (records : ι → Record B) (full : CoreEnumeration.Complex)
+    (records : ι → Record B) (full : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (hinc : IncidenceBounds B full) (hpatch : ∀ i,(records i).patch ⊆ full)
     (hroots : Function.Injective (fun i => (records i).root)) :
     Pairwise (fun i j => Disjoint (records i).steps (records j).steps) := by
@@ -218,7 +209,7 @@ theorem family_steps_cover_of_boundary_faces {B : ℕ} {ι : Type*} [Fintype ι]
 /-- When the actual maximal patches cover every original boundary edge,
 their unshortened step counts sum to the full owner count. -/
 theorem family_full_weight {B : ℕ} {ι : Type*} [Fintype ι]
-    (hB : 12 ≤ B ∧ B ≤ 14) (records : ι → Record B) (full : CoreEnumeration.Complex)
+    (hB : 12 ≤ B ∧ B ≤ 14) (records : ι → Record B) (full : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (hinc : IncidenceBounds B full) (hpatch : ∀ i,(records i).patch ⊆ full)
     (hroots : Function.Injective (fun i => (records i).root))
     (hcover : ∀ i,i < B → ∃ j : ι,∃ f ∈ (records j).patch,{i,(i+1)%B} ⊆ f) :
@@ -241,4 +232,4 @@ theorem family_full_weight {B : ℕ} {ι : Type*} [Fintype ι]
   rw [hu,Finset.card_range] at he
   simpa only [hc] using he.symm
 
-end DiskCovering.N20.Classification.NormalForms.CapCompatibility
+end DiskCovering.N20.Lower.Classification.NormalForms.CapCompatibility

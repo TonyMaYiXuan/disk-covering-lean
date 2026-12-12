@@ -13,10 +13,11 @@ seven-wheel grouping lemmas below expose the proved original fan-map
 injectivity as an ordinary local hypothesis, so another actual cap
 classification can supply it without changing the geometry or prices.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (gapCap)
 
-open UnitDiskVoronoi B15ShortEars
-open OriginEarStar OriginEarStar.NormalOwnerGrouping
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar OriginEarStar.NormalOwnerGrouping
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -107,7 +108,7 @@ theorem b15_seven_wheel_group_good_cap_false (G : NormalOwnerGrouping.Data D S)
     (hB : D.B=15) (hd : D.rootDegree=7)
     (hr : D.centralAngularCycle.repeatedOwners.card=2)
     (K : Finset (Fin D.B)) (hK : K.card=3)
-    (hinter : (G.usedOwners∩K).card≤1) (harc : (∑ o∈K,D.arc o)≤1/6) : False := by
+    (hinter : (G.usedOwners∩K).card≤1) (harc : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤1/6) : False := by
   have hcounts:=b15_seven_wheel_group_two_counts D S G hB hd hr
   have hs : Fintype.card G.SingleOwner=3:=hcounts.1
   have hp : Fintype.card G.PairOwner=2:=hcounts.2.1
@@ -117,8 +118,8 @@ theorem b15_seven_wheel_group_good_cap_false (G : NormalOwnerGrouping.Data D S)
     dsimp only [NormalOwnerGrouping.Data.emptyCapBudget,NormalOwnerGrouping.Data.singleCapBudget,
       NormalOwnerGrouping.Data.pairCapBudget,NormalOwnerGrouping.Data.baseCost] at h
     simp only [hB,hs,hp,hu] at h
-    norm_num [Geometry.RepeatedNormalPriceInput.CE,Geometry.RepeatedNormalPriceInput.CH,
-      Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
+    norm_num [DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CE,DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.CH,
+      DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput.eta,gapCap] at h
 
 end OriginEarStar
 
@@ -192,7 +193,7 @@ theorem b15_no_long_short_ear_selected_le_one (hB : D.B=15)
       simp only [Finset.mem_insert,Finset.mem_singleton] at ho
       rcases ho with rfl | rfl <;> simp [window,advance,Function.iterate_succ_apply']
   have hpair : ({e 0,advance (e 0) 2} : Finset (Fin D.B)).card=2 := by
-    have hn:=(B15LongCaps.middle_distinct_check
+    have hn:=(DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
       ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB (e 0)).1
     simp [hn]
   have hlo:=Finset.card_le_card hsub
@@ -252,9 +253,9 @@ theorem b15_three_cap_no_long_seven_wheel_two_repeat_impossible
   obtain ⟨a,ha,hinter⟩:=D.b15_no_long_short_ear_selected_le_one hB hq hl hshort hone
     G.usedOwners hselected
   have hcard : (window a).card=3 := by
-    rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
+    rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
   exact b15_seven_wheel_group_good_cap_false D S G hB hd hr (window a) hcard hinter
     (D.short_ear_block_short hB ha).le
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

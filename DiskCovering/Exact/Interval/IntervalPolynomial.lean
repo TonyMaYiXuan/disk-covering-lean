@@ -6,8 +6,8 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 
 /-! Horner bounds with interval coefficients.  Each coefficient can retain
 the same additional real parameters throughout a branch. -/
-namespace DiskCovering.IntervalPolynomial
-open DiskCovering.Interval
+namespace DiskCovering.Exact.Interval.IntervalPolynomial
+
 
 def evaluate (coefficients : List ℝ) (x : ℝ) : ℝ :=
   coefficients.foldr (fun c rest => c + x * rest) 0
@@ -28,10 +28,10 @@ def positiveInverse (a : Bounds) : Bounds := ⟨a.hi⁻¹, a.lo⁻¹⟩
 
 theorem positiveInverse_sound {a : Bounds} {x : ℝ}
     (ha : 0 < a.lo) (hx : Contains a x) : Contains (positiveInverse a) x⁻¹ :=
-  Interval.inv ⟨Or.inl ha, le_rfl, le_rfl⟩ hx
+  DiskCovering.Exact.Interval.inv ⟨Or.inl ha, le_rfl, le_rfl⟩ hx
 
 theorem scale_left_sound {a : Bounds} {x : ℝ} (hx : Contains a x) (q : ℚ) :
     Contains (scaleBounds a q) ((q : ℝ) * x) := by
   simpa only [mul_comm] using scaleBounds_contains hx q
 
-end DiskCovering.IntervalPolynomial
+end DiskCovering.Exact.Interval.IntervalPolynomial

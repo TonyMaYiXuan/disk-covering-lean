@@ -8,10 +8,10 @@ public import DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate
 @[expose] public section
 
 /-! Generated from the prescribed 2026-11-21 fixed fan-switch rows. -/
-namespace DiskCovering.N23.Geometry.FanSwitchFlankingData
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.FanSwitchFlankingData
+open Energy.SupportCapacity Exact.Interval
 
-def band00Internal : EarPriceCertificate.Certificate where
+def band00Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (154669 / 2000000)
@@ -30,7 +30,7 @@ def band00Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(244298930502347171 / 100000000000000000), (244298930502347199 / 100000000000000000)⟩
 
-def band00 : FanBandCertificate.Certificate where
+def band00 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := 1
   upper := (19 / 10)
   ratio := (85529 / 100000)
@@ -43,7 +43,7 @@ def band00 : FanBandCertificate.Certificate where
   internalSin := ⟨(5779113533193777 / 25000000000000000), (23116454132775109 / 100000000000000000)⟩
   lensRoot := ⟨(11007283538892429 / 20000000000000000), (687955221180777 / 1250000000000000)⟩
 
-def band00Normal : EarPriceCertificate.Certificate where
+def band00Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (183 / 1000)
   anchor := (12203 / 200000)
@@ -66,9 +66,9 @@ def band00Theta : ℚ := 1
 def band00Weight : ℚ := (183 / 200)
 def band00Limit : ℚ := (3667 / 10000)
 
-def band00Row : FanSwitchPriceCertificate.Flanking := ⟨band00, band00Normal, band00Theta, band00Weight, band00Limit⟩
+def band00Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band00, band00Normal, band00Theta, band00Weight, band00Limit⟩
 
-def band01Internal : EarPriceCertificate.Certificate where
+def band01Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (157231 / 2000000)
@@ -87,7 +87,7 @@ def band01Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(250499025651423939 / 100000000000000000), (25049902565142397 / 10000000000000000)⟩
 
-def band01 : FanBandCertificate.Certificate where
+def band01 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (19 / 10)
   upper := (2041 / 1000)
   ratio := (11533 / 6250)
@@ -100,7 +100,7 @@ def band01 : FanBandCertificate.Certificate where
   internalSin := ⟨(23898772615200609 / 100000000000000000), (2389877261520061 / 10000000000000000)⟩
   lensRoot := ⟨(23992570249353951 / 50000000000000000), (23992570249353961 / 50000000000000000)⟩
 
-def band01Normal : EarPriceCertificate.Certificate where
+def band01Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (183 / 1000)
   anchor := (1487 / 25000)
@@ -123,9 +123,9 @@ def band01Theta : ℚ := 1
 def band01Weight : ℚ := (7 / 8)
 def band01Limit : ℚ := (1489 / 4000)
 
-def band01Row : FanSwitchPriceCertificate.Flanking := ⟨band01, band01Normal, band01Theta, band01Weight, band01Limit⟩
+def band01Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band01, band01Normal, band01Theta, band01Weight, band01Limit⟩
 
-def band02Internal : EarPriceCertificate.Certificate where
+def band02Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (157369 / 2000000)
@@ -144,7 +144,7 @@ def band02Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(125446956024291879 / 50000000000000000), (250893912048583789 / 100000000000000000)⟩
 
-def band02 : FanBandCertificate.Certificate where
+def band02 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (2041 / 1000)
   upper := (41 / 20)
   ratio := (2041 / 1000)
@@ -157,7 +157,7 @@ def band02 : FanBandCertificate.Certificate where
   internalSin := ⟨(5985217015110251 / 25000000000000000), (4788173612088201 / 20000000000000000)⟩
   lensRoot := ⟨(950689825545527 / 2000000000000000), (4753449127727637 / 10000000000000000)⟩
 
-def band02Normal : EarPriceCertificate.Certificate where
+def band02Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (5107060 / 35997117)
   anchor := (15987 / 250000)
@@ -180,9 +180,9 @@ def band02Theta : ℚ := (17637 / 20000)
 def band02Weight : ℚ := (7 / 8)
 def band02Limit : ℚ := (1489 / 4000)
 
-def band02Row : FanSwitchPriceCertificate.Flanking := ⟨band02, band02Normal, band02Theta, band02Weight, band02Limit⟩
+def band02Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band02, band02Normal, band02Theta, band02Weight, band02Limit⟩
 
-def band03Internal : EarPriceCertificate.Certificate where
+def band03Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (79283 / 1000000)
@@ -201,7 +201,7 @@ def band03Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(127375619455349781 / 50000000000000000), (254751238910699597 / 100000000000000000)⟩
 
-def band03 : FanBandCertificate.Certificate where
+def band03 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (41 / 20)
   upper := (1069 / 500)
   ratio := (204999 / 100000)
@@ -214,7 +214,7 @@ def band03 : FanBandCertificate.Certificate where
   internalSin := ⟨(24305810650455301 / 100000000000000000), (12152905325227651 / 50000000000000000)⟩
   lensRoot := ⟨(43135551044268343 / 100000000000000000), (2695971940266773 / 6250000000000000)⟩
 
-def band03Normal : EarPriceCertificate.Certificate where
+def band03Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (2349781700 / 17626429017)
   anchor := (63189 / 1000000)
@@ -237,9 +237,9 @@ def band03Theta : ℚ := (85983 / 100000)
 def band03Weight : ℚ := (83 / 100)
 def band03Limit : ℚ := (37567 / 100000)
 
-def band03Row : FanSwitchPriceCertificate.Flanking := ⟨band03, band03Normal, band03Theta, band03Weight, band03Limit⟩
+def band03Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band03, band03Normal, band03Theta, band03Weight, band03Limit⟩
 
-def band04Internal : EarPriceCertificate.Certificate where
+def band04Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (159109 / 2000000)
@@ -258,7 +258,7 @@ def band04Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(256865632082754303 / 100000000000000000), (128432816041377169 / 50000000000000000)⟩
 
-def band04 : FanBandCertificate.Certificate where
+def band04 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (1069 / 500)
   upper := (1093 / 500)
   ratio := (1069 / 500)
@@ -271,7 +271,7 @@ def band04 : FanBandCertificate.Certificate where
   internalSin := ⟨(4894249606487543 / 20000000000000000), (6117812008109429 / 25000000000000000)⟩
   lensRoot := ⟨(20367097231768991 / 50000000000000000), (40734194463538009 / 100000000000000000)⟩
 
-def band04Normal : EarPriceCertificate.Certificate where
+def band04Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (2459675 / 21527522)
   anchor := (65359 / 1000000)
@@ -294,9 +294,9 @@ def band04Theta : ℚ := (10069 / 12500)
 def band04Weight : ℚ := (83 / 100)
 def band04Limit : ℚ := (37567 / 100000)
 
-def band04Row : FanSwitchPriceCertificate.Flanking := ⟨band04, band04Normal, band04Theta, band04Weight, band04Limit⟩
+def band04Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band04, band04Normal, band04Theta, band04Weight, band04Limit⟩
 
-def band05Internal : EarPriceCertificate.Certificate where
+def band05Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (159467 / 2000000)
@@ -315,7 +315,7 @@ def band05Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(25845966846508369 / 10000000000000000), (129229834232541867 / 50000000000000000)⟩
 
-def band05 : FanBandCertificate.Certificate where
+def band05 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (1093 / 500)
   upper := (1111 / 500)
   ratio := (1093 / 500)
@@ -328,7 +328,7 @@ def band05 : FanBandCertificate.Certificate where
   internalSin := ⟨(24580282006401139 / 100000000000000000), (1229014100320057 / 5000000000000000)⟩
   lensRoot := ⟨(19466716298875923 / 50000000000000000), (38933432597751879 / 100000000000000000)⟩
 
-def band05Normal : EarPriceCertificate.Certificate where
+def band05Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (1780880 / 17008173)
   anchor := (33219 / 500000)
@@ -351,9 +351,9 @@ def band05Theta : ℚ := (15561 / 20000)
 def band05Weight : ℚ := (83 / 100)
 def band05Limit : ℚ := (37567 / 100000)
 
-def band05Row : FanSwitchPriceCertificate.Flanking := ⟨band05, band05Normal, band05Theta, band05Weight, band05Limit⟩
+def band05Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band05, band05Normal, band05Theta, band05Weight, band05Limit⟩
 
-def band06Internal : EarPriceCertificate.Certificate where
+def band06Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (639 / 8000)
@@ -372,7 +372,7 @@ def band06Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(259882662426364357 / 100000000000000000), (51976532485272881 / 20000000000000000)⟩
 
-def band06 : FanBandCertificate.Certificate where
+def band06 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (1111 / 500)
   upper := (1127 / 500)
   ratio := (1111 / 500)
@@ -385,7 +385,7 @@ def band06 : FanBandCertificate.Certificate where
   internalSin := ⟨(12333225835114403 / 50000000000000000), (24666451670228807 / 100000000000000000)⟩
   lensRoot := ⟨(3733588017222801 / 10000000000000000), (2333492510764253 / 6250000000000000)⟩
 
-def band06Normal : EarPriceCertificate.Certificate where
+def band06Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (8246800 / 84248241)
   anchor := (33601 / 500000)
@@ -408,9 +408,9 @@ def band06Theta : ℚ := (75831 / 100000)
 def band06Weight : ℚ := (83 / 100)
 def band06Limit : ℚ := (37567 / 100000)
 
-def band06Row : FanSwitchPriceCertificate.Flanking := ⟨band06, band06Normal, band06Theta, band06Weight, band06Limit⟩
+def band06Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band06, band06Normal, band06Theta, band06Weight, band06Limit⟩
 
-def band07Internal : EarPriceCertificate.Certificate where
+def band07Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (160023 / 2000000)
@@ -429,7 +429,7 @@ def band07Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(130726798666417149 / 50000000000000000), (261453597332834351 / 100000000000000000)⟩
 
-def band07 : FanBandCertificate.Certificate where
+def band07 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (1127 / 500)
   upper := (2289 / 1000)
   ratio := (1127 / 500)
@@ -442,7 +442,7 @@ def band07 : FanBandCertificate.Certificate where
   internalSin := ⟨(4949911598823997 / 20000000000000000), (12374778997059993 / 50000000000000000)⟩
   lensRoot := ⟨(2224165744291307 / 6250000000000000), (17793325954330477 / 50000000000000000)⟩
 
-def band07Normal : EarPriceCertificate.Certificate where
+def band07Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (7690600 / 83547891)
   anchor := (1357 / 20000)
@@ -465,9 +465,9 @@ def band07Theta : ℚ := (74133 / 100000)
 def band07Weight : ℚ := (83 / 100)
 def band07Limit : ℚ := (37567 / 100000)
 
-def band07Row : FanSwitchPriceCertificate.Flanking := ⟨band07, band07Normal, band07Theta, band07Weight, band07Limit⟩
+def band07Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band07, band07Normal, band07Theta, band07Weight, band07Limit⟩
 
-def band08Internal : EarPriceCertificate.Certificate where
+def band08Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (40081 / 500000)
@@ -486,7 +486,7 @@ def band08Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(52710014263870369 / 20000000000000000), (26355007131935191 / 10000000000000000)⟩
 
-def band08 : FanBandCertificate.Certificate where
+def band08 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (2289 / 1000)
   upper := (467 / 200)
   ratio := (2289 / 1000)
@@ -499,7 +499,7 @@ def band08 : FanBandCertificate.Certificate where
   internalSin := ⟨(24841166939508061 / 100000000000000000), (12420583469754031 / 50000000000000000)⟩
   lensRoot := ⟨(33283330158953347 / 100000000000000000), (33283330158953401 / 100000000000000000)⟩
 
-def band08Normal : EarPriceCertificate.Certificate where
+def band08Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (273475 / 3183999)
   anchor := (34263 / 500000)
@@ -522,9 +522,9 @@ def band08Theta : ℚ := (18083 / 25000)
 def band08Weight : ℚ := (83 / 100)
 def band08Limit : ℚ := (37567 / 100000)
 
-def band08Row : FanSwitchPriceCertificate.Flanking := ⟨band08, band08Normal, band08Theta, band08Weight, band08Limit⟩
+def band08Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band08, band08Normal, band08Theta, band08Weight, band08Limit⟩
 
-def band09Internal : EarPriceCertificate.Certificate where
+def band09Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (160717 / 2000000)
@@ -543,7 +543,7 @@ def band09Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(133895360722741337 / 50000000000000000), (133895360722741399 / 50000000000000000)⟩
 
-def band09 : FanBandCertificate.Certificate where
+def band09 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (467 / 200)
   upper := (97 / 40)
   ratio := (467 / 200)
@@ -556,7 +556,7 @@ def band09 : FanBandCertificate.Certificate where
   internalSin := ⟨(3120092814281581 / 12500000000000000), (24960742514252649 / 100000000000000000)⟩
   lensRoot := ⟨(14393256200134601 / 50000000000000000), (1756989282243 / 6103515625000)⟩
 
-def band09Normal : EarPriceCertificate.Certificate where
+def band09Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (2555900 / 32712883)
   anchor := (13873 / 200000)
@@ -579,9 +579,9 @@ def band09Theta : ℚ := (70049 / 100000)
 def band09Weight : ℚ := (83 / 100)
 def band09Limit : ℚ := (37567 / 100000)
 
-def band09Row : FanSwitchPriceCertificate.Flanking := ⟨band09, band09Normal, band09Theta, band09Weight, band09Limit⟩
+def band09Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band09, band09Normal, band09Theta, band09Weight, band09Limit⟩
 
-def band10Internal : EarPriceCertificate.Certificate where
+def band10Internal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := 0
   anchor := (1 / 20)
@@ -600,7 +600,7 @@ def band10Internal : EarPriceCertificate.Certificate where
   priceRoot := ⟨1, (100000000000000001 / 100000000000000000)⟩
   chordRoot := ⟨(39636663487376961 / 20000000000000000), (9909165871844241 / 5000000000000000)⟩
 
-def band10 : FanBandCertificate.Certificate where
+def band10 : DiskCovering.N23.Lower.Geometry.FanBandCertificate.Certificate where
   lower := (97 / 40)
   upper := 3
   ratio := (242499 / 100000)
@@ -613,7 +613,7 @@ def band10 : FanBandCertificate.Certificate where
   internalSin := ⟨0, 0⟩
   lensRoot := ⟨0, 1⟩
 
-def band10Normal : EarPriceCertificate.Certificate where
+def band10Normal : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate where
   kind := .E
   eta := (255132925 / 3990806043)
   anchor := (70853 / 1000000)
@@ -636,12 +636,12 @@ def band10Theta : ℚ := (16457 / 25000)
 def band10Weight : ℚ := (83 / 100)
 def band10Limit : ℚ := (37567 / 100000)
 
-def band10Row : FanSwitchPriceCertificate.Flanking := ⟨band10, band10Normal, band10Theta, band10Weight, band10Limit⟩
+def band10Row : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking := ⟨band10, band10Normal, band10Theta, band10Weight, band10Limit⟩
 
-def row (i : Fin 11) : FanSwitchPriceCertificate.Flanking :=
+def row (i : Fin 11) : DiskCovering.N23.Lower.Geometry.FanSwitchPriceCertificate.Flanking :=
   ![band00Row, band01Row, band02Row, band03Row, band04Row, band05Row, band06Row, band07Row, band08Row, band09Row, band10Row] i
 
 def group (i : Fin 11) : Fin 3 :=
   ![0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2] i
 
-end DiskCovering.N23.Geometry.FanSwitchFlankingData
+end DiskCovering.N23.Lower.Geometry.FanSwitchFlankingData

@@ -9,7 +9,7 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevent
 branch is paid for by the already proved radial curvature T''>2(T')².
 No sampled Hessian, matrix search or derivative certificate is used.
 -/
-namespace DiskCovering.N23.Geometry.MixedCarrierHessian
+namespace DiskCovering.N23.Lower.Geometry.MixedCarrierHessian
 
 noncomputable section
 
@@ -270,4 +270,4 @@ theorem ray_composite_second_nonpos {A H x xx : ℝ}
   nlinarith only [hm,hc]
 
 end
-end DiskCovering.N23.Geometry.MixedCarrierHessian
+end DiskCovering.N23.Lower.Geometry.MixedCarrierHessian

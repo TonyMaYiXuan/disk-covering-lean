@@ -4,8 +4,8 @@ public import DiskCovering.N24.Lower.B16.PhasePayments
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhaseSamples
-open PhaseNetwork PhaseAffine PhaseCurvature PhaseTaylor DiskCovering.Interval
+namespace DiskCovering.N24.Lower.B16.PhaseSamples
+open DiskCovering.N24.Lower.B16.PhaseNetwork DiskCovering.N24.Lower.B16.PhaseAffine DiskCovering.N24.Lower.B16.PhaseCurvature DiskCovering.N24.Lower.B16.PhaseTaylor DiskCovering.Exact.Interval
 open scoped BigOperators
 noncomputable section
 
@@ -44,18 +44,18 @@ theorem le_up (a : ℚ) : a≤up a := by
   have h:=Int.floor_le ((-a)*prec)
   linarith
 
-def sine (u : ℚ) : Bounds := ⟨down (RationalTrig.sinTurnBounds u).1,up (RationalTrig.sinTurnBounds u).2⟩
-def cosUpper (u : ℚ) := up (RationalTrig.cosTurnBounds u).2
+def sine (u : ℚ) : Bounds := ⟨down (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds u).1,up (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds u).2⟩
+def cosUpper (u : ℚ) := up (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds u).2
 
 theorem sine_mem (u : ℚ) (h : 0≤u ∧ u≤1) : Contains (sine u) (Real.sin (2*Real.pi*u)) := by
-  obtain ⟨a,b⟩:=RationalTrig.sinTurn_enclosed u h
-  have lo : ((sine u).lo : ℝ) ≤ ((RationalTrig.sinTurnBounds u).1 : ℝ) := by
-    exact_mod_cast down_le (RationalTrig.sinTurnBounds u).1
-  have hi : ((RationalTrig.sinTurnBounds u).2 : ℝ) ≤ ((sine u).hi : ℝ) := by
-    exact_mod_cast le_up (RationalTrig.sinTurnBounds u).2
+  obtain ⟨a,b⟩:=DiskCovering.Exact.Interval.RationalTrig.sinTurn_enclosed u h
+  have lo : ((sine u).lo : ℝ) ≤ ((DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds u).1 : ℝ) := by
+    exact_mod_cast down_le (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds u).1
+  have hi : ((DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds u).2 : ℝ) ≤ ((sine u).hi : ℝ) := by
+    exact_mod_cast le_up (DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds u).2
   exact ⟨lo.trans a, b.trans hi⟩
 theorem cos_le (u : ℚ) (h : 0≤u ∧ u≤1) : Real.cos (2*Real.pi*u)≤(cosUpper u:ℝ) :=
-  (RationalTrig.cosTurn_enclosed u h).2.trans (by exact_mod_cast le_up (RationalTrig.cosTurnBounds u).2)
+  (DiskCovering.Exact.Interval.RationalTrig.cosTurn_enclosed u h).2.trans (by exact_mod_cast le_up (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds u).2)
 
 structure Sample where
   lower : ℚ
@@ -120,12 +120,12 @@ theorem gradient_mem (n : Net) (a : Axis → ℚ) (h : ordered a=true) (i : Axis
     Finset.sum_le_sum (fun q _ => by simpa [mul_comm,mul_assoc,mul_left_comm] using (one q).2)⟩
 
 theorem linear_eval (n : Net) (a y : Axis → ℝ) :
-    PhaseTaylor.linear n a y = ∑ i,actualDerivative n a i*(y i-a i) := by
+    DiskCovering.N24.Lower.B16.PhaseTaylor.linear n a y = ∑ i,actualDerivative n a i*(y i-a i) := by
   have step (q : Pairs) : angle q y-angle q a = ∑ i,(pairForm q i:ℝ)*(y i-a i) := by
     have applyUnit (p : Port) (u : Axis → ℝ) : (∑ i,(unit p i:ℝ)*u i)=θ u p := by
       cases p using Fin.cases <;> simp [unit,θ,apply_ite,ite_mul]
     simp only [pairForm,Rat.cast_sub,sub_mul,Finset.sum_sub_distrib,mul_sub,applyUnit,angle]
-  simp only [PhaseTaylor.linear,step,Finset.mul_sum,actualDerivative,Finset.sum_mul]
+  simp only [DiskCovering.N24.Lower.B16.PhaseTaylor.linear,step,Finset.mul_sum,actualDerivative,Finset.sum_mul]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i _
@@ -134,4 +134,4 @@ theorem linear_eval (n : Net) (a y : Axis → ℝ) :
   ring
 
 end
-end DiskCovering.N24.B16.PhaseSamples
+end DiskCovering.N24.Lower.B16.PhaseSamples

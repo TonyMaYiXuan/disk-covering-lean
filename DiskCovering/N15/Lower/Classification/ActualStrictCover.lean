@@ -7,7 +7,8 @@ public import DiskCovering.N15.Configuration
 
 /-! Connect the generic strict-cover preparation to the same actual root
 used by the upper bound.  The rational majorant is only an auxiliary bound. -/
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Root (rootRadius rootRadius_nonneg rootRadius_sq)
 
 theorem rootRadius_lt_majorant (z : Root.Vector) (hz : Root.RootSpec z) :
     rootRadius z < radiusMajorant := by
@@ -34,4 +35,4 @@ theorem actual_competitor_boundary {c : Fin 15 → Point} {r : ℝ}
       (∑ i, D.responsibility i) = 1 :=
   strict_cover_has_actual_boundary_data hc hr radius_lt_majorant.le
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

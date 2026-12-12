@@ -11,10 +11,11 @@ same-shallow two-anchor lens. The normal face, the other patch and all
 seven actual charge arcs are retained. Combined with the PP exclusion,
 the complete low-degree residue has a non-root-neighbor cap-base shallow
 point that is the true ear vertex of one original patch. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiStarBudget OriginEarStar SupportCapacity SupportCapacityGeometry
-open Geometry.EarJointEnvelope Geometry.AdjacentCapLensPrice
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.EarJointEnvelope DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -30,13 +31,13 @@ theorem patch_raised_anchor_priced (hz : ShellNeighbors D S)
     (hfar : (1/3 : ℝ)<length (D.center (other f j))) :
     edgeView D S f≤joint eta (max (pairedArc D S hz (f,j)) anchor)
       (pairedArc D S hz (f,k))+eta*edgePhase D S f := by
-  have h:=Geometry.AdjacentNPCapLensPrice.viewShare_le_raisedChord
+  have h:=DiskCovering.N23.Lower.Geometry.AdjacentNPCapLensPrice.viewShare_le_raisedChord
     (pairedArc_mem D S hz (f,j)) (pairedArc_mem D S hz (f,k))
     (paired_radius D S hz (f,j)) hfar (paired_radius D S hz (f,k))
     (chord_phase_reorder D S f j k hjk)
   rw [←edgeView_reorder D S f j k hjk] at h
   have he:=commonChord_le_envelope eta_mem
-    (Geometry.EarMixedPriceCertificate.max_physical
+    (DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate.max_physical
       (pairedArc_mem D S hz (f,j)) anchor_mem)
     (pairedArc_mem D S hz (f,k)) (edgePhase_mem D S f)
   linarith only [h,he]
@@ -48,7 +49,7 @@ theorem patch_joint_priced_reorder (hz : ShellNeighbors D S) {η : ℝ}
     (f : Face D S) (j k : Fin 2) (hjk : j≠k) :
     edgeView D S f≤joint η (pairedArc D S hz (f,j))
       (pairedArc D S hz (f,k))+η*edgePhase D S f := by
-  have h:=Geometry.EarJointGeometry.viewShare_le_commonChord
+  have h:=DiskCovering.N23.Lower.Geometry.EarJointGeometry.viewShare_le_commonChord
     (pairedArc_mem D S hz (f,j)) (pairedArc_mem D S hz (f,k))
     (paired_radius D S hz (f,j)) (paired_radius D S hz (f,k))
     (chord_phase_reorder D S f j k hjk)
@@ -87,18 +88,18 @@ theorem unselected_cap_adjacent_np_impossible (S : OriginStar D)
     (C.outgoing 1) (C.incoming 1) (C.ports_ne 1).symm
   rw [C.paired_left_np,C.paired_left_pp] at h0
   rw [C.paired_right_np,C.paired_right_pp] at h1
-  have hd : 1≤Geometry.AdjacentNPCapLensPrice.capacity (C.arcs hz)+
+  have hd : 1≤DiskCovering.N23.Lower.Geometry.AdjacentNPCapLensPrice.capacity (C.arcs hz)+
       eta*(∑ i : Fin 5,C.phases i) := by
-    rw [Geometry.AdjacentNPCapLensPrice.capacity_eq]
+    rw [DiskCovering.N23.Lower.Geometry.AdjacentNPCapLensPrice.capacity_eq]
     exact C.priced_demand_of_patch_bounds hz eta_mem h0 h1
   have hresource:=P.adjacent_cap_resource S hz hn hp hr hdis fC C
-  have hcap : C.arcs hz 2+C.arcs hz 5+(∑ o∈P.capOwners,D.arc o)≤27/100 := by
+  have hcap : C.arcs hz 2+C.arcs hz 5+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤27/100 := by
     have he:=P.capEndPair_arc_sum hends
-    change C.arcs hz 2+C.arcs hz 5=D.arc (P.index 14)+D.arc (P.index 3) at he
+    change C.arcs hz 2+C.arcs hz 5=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) at he
     have hfive:=P.unselected_full_charge_five_arc_bound S hz hfull hdis
     linarith only [he,hfive]
-  have hb:=Geometry.AdjacentNPCapLensPrice.envelope_bound
-    CapacityBounds.maxArc_le_gapCap (C.arcs_mem hz)
+  have hb:=DiskCovering.N23.Lower.Geometry.AdjacentNPCapLensPrice.envelope_bound
+    DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap (C.arcs_mem hz)
     hresource hcap P.capOwners_arc.le C.phases_sum
   linarith only [hd,hb]
 
@@ -136,5 +137,5 @@ theorem unselected_cap_low_degree_root_neighbor_impossible (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 

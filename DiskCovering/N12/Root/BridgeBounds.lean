@@ -13,9 +13,9 @@ polynomial identity checks. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.RootBridge
+namespace DiskCovering.N12.Root.RootBridge
 
-def forwardBounds (i : Fin 4) : Interval.Bounds :=
+def forwardBounds (i : Fin 4) : Exact.Interval.Bounds :=
   match i.val with
   | 0 => ⟨(1541065506575528247624118414609181862769/2000000000000000000000000000000000000000 : ℚ), (7705327532877641238120592073045909313849/10000000000000000000000000000000000000000 : ℚ)⟩
   | 1 => ⟨(10650272863830821729407271871086528441569/5000000000000000000000000000000000000000 : ℚ), (21300545727661643458814543742173056883143/10000000000000000000000000000000000000000 : ℚ)⟩
@@ -30,29 +30,29 @@ noncomputable def forwardVector (x : Params) (i : Fin 4) : ℝ :=
   | _ => parameterR x
 
 theorem forwardBounds_sound {x : Params} (hb : RootBox x) :
-    ∀ i, Interval.Contains (forwardBounds i) (forwardVector x i) := by
-  have hR : Interval.Contains (forwardBounds 3) (parameterR x) := by
+    ∀ i, Exact.Interval.Contains (forwardBounds i) (forwardVector x i) := by
+  have hR : Exact.Interval.Contains (forwardBounds 3) (parameterR x) := by
     simpa only [parameterR, one_div] using
-      Interval.inv (by native_decide : Interval.CheckInv (kktBounds 0) (forwardBounds 3)) (hb 0)
-  have hA : Interval.Contains (forwardBounds 0) (parameterA x) := by
-    have hraw := Interval.mulBounds_contains (hb 3) hR
-    have h := Interval.subset
-      (by native_decide : Interval.CheckSubset
-        (Interval.mulBounds (kktBounds 3) (forwardBounds 3)) (forwardBounds 0)) hraw
+      Exact.Interval.inv (by native_decide : Exact.Interval.CheckInv (kktBounds 0) (forwardBounds 3)) (hb 0)
+  have hA : Exact.Interval.Contains (forwardBounds 0) (parameterA x) := by
+    have hraw := Exact.Interval.mulBounds_contains (hb 3) hR
+    have h := Exact.Interval.subset
+      (by native_decide : Exact.Interval.CheckSubset
+        (Exact.Interval.mulBounds (kktBounds 3) (forwardBounds 3)) (forwardBounds 0)) hraw
     simpa only [parameterA,parameterR,div_eq_mul_inv,one_mul] using h
-  have hB : Interval.Contains (forwardBounds 1) (parameterB x) := by
-    have hraw := Interval.mulBounds_contains (hb 2) hR
-    have h := Interval.subset
-      (by native_decide : Interval.CheckSubset
-        (Interval.mulBounds (kktBounds 2) (forwardBounds 3)) (forwardBounds 1)) hraw
+  have hB : Exact.Interval.Contains (forwardBounds 1) (parameterB x) := by
+    have hraw := Exact.Interval.mulBounds_contains (hb 2) hR
+    have h := Exact.Interval.subset
+      (by native_decide : Exact.Interval.CheckSubset
+        (Exact.Interval.mulBounds (kktBounds 2) (forwardBounds 3)) (forwardBounds 1)) hraw
     simpa only [parameterB,parameterR,div_eq_mul_inv,one_mul] using h
-  have hQ : Interval.Contains (forwardBounds 2) (parameterQ x) := by
-    have hraw := Interval.mulBounds_contains
-      (Interval.mulBounds_contains (Interval.mulBounds_contains (hb 6) (hb 1)) (hb 5)) hR
-    have h := Interval.subset
-      (by native_decide : Interval.CheckSubset
-        (Interval.mulBounds
-          (Interval.mulBounds (Interval.mulBounds (kktBounds 6) (kktBounds 1)) (kktBounds 5))
+  have hQ : Exact.Interval.Contains (forwardBounds 2) (parameterQ x) := by
+    have hraw := Exact.Interval.mulBounds_contains
+      (Exact.Interval.mulBounds_contains (Exact.Interval.mulBounds_contains (hb 6) (hb 1)) (hb 5)) hR
+    have h := Exact.Interval.subset
+      (by native_decide : Exact.Interval.CheckSubset
+        (Exact.Interval.mulBounds
+          (Exact.Interval.mulBounds (Exact.Interval.mulBounds (kktBounds 6) (kktBounds 1)) (kktBounds 5))
           (forwardBounds 3)) (forwardBounds 2)) hraw
     simpa only [parameterQ,parameterR,div_eq_mul_inv,one_mul] using h
   intro i
@@ -62,8 +62,8 @@ theorem forwardBounds_sound {x : Params} (hb : RootBox x) :
   · exact hQ
   · exact hR
 
-def recoveryLExpr : PolynomialBox.Expr 4 :=
-  (.constant (1) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (-2) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3) + (.constant (3) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (-5) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3) + (.constant (-1) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0) + (.constant (-2) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-3) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (4) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (3) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3) + (.constant (-6) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-11) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (6) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (17) : PolynomialBox.Expr 4)*(.variable 0)*(.variable 3) + (.constant (6) : PolynomialBox.Expr 4)*(.variable 0) + (.constant (1) : PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-1) : PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-8) : PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-6) : PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (7) : PolynomialBox.Expr 4)*(.variable 3)*(.variable 3) + (.constant (11) : PolynomialBox.Expr 4)*(.variable 3) + (.constant (4) : PolynomialBox.Expr 4)
+def recoveryLExpr : DiskCovering.N12.Root.PolynomialBox.Expr 4 :=
+  (.constant (1) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (-2) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3) + (.constant (3) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (-5) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0)*(.variable 3) + (.constant (-1) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 0) + (.constant (-2) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-3) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (4) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (3) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 0)*(.variable 3) + (.constant (-6) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-11) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (6) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 3)*(.variable 3) + (.constant (17) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0)*(.variable 3) + (.constant (6) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 0) + (.constant (1) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-1) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-8) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (-6) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 3)*(.variable 3)*(.variable 3) + (.constant (7) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 3)*(.variable 3) + (.constant (11) : DiskCovering.N12.Root.PolynomialBox.Expr 4)*(.variable 3) + (.constant (4) : DiskCovering.N12.Root.PolynomialBox.Expr 4)
 
 theorem recoveryLExpr_binding (p : Fin 4 → ℝ) :
     PolynomialBox.Expr.eval recoveryLExpr p = L (p 0) (p 1) (p 2) (p 3) := by
@@ -115,4 +115,4 @@ theorem forward_recovery {x : Params} (hx : KKT x) (hb : RootBox x) :
   · apply (eq_div_iff (forward_H1_positive hb).ne').mpr
     nlinarith only [hh]
 
-end DiskCovering.N12.RootBridge
+end DiskCovering.N12.Root.RootBridge

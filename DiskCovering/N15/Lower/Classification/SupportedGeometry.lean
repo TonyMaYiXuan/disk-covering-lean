@@ -14,10 +14,11 @@ use that face's one common witness.  The global input is coverage of rays
 by the actual segments, not an assumed F/G inequality.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (blend length length_nonneg length_sq sqNorm)
 
-open RelativeBoundaryAngle PolarChordDistance
-open DiskCovering.UnitDiskVoronoi
+open Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.PolarChordDistance
+open Geometry.Radial.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 noncomputable section
@@ -37,7 +38,7 @@ theorem disk_turn_interval_with_lower_bound {c : Point} {R t : ℝ}
   have ht0 : 0 < t := lt_of_le_of_lt hR hRt
   have hc0 : 0 < length c := ht0.trans_le htc
   have hRc : R < length c := hRt.trans_le htc
-  obtain ⟨θ, hθ, hc⟩ := FiniteSectorPacking.exists_phase hc0
+  obtain ⟨θ, hθ, hc⟩ := Geometry.FiniteComplex.FiniteSectorPacking.exists_phase hc0
   let H := Real.arcsin (R / t)
   let lo := (θ - H) / (2 * Real.pi)
   let hi := (θ + H) / (2 * Real.pi)
@@ -88,6 +89,7 @@ structure SupportedEdges {ρ : ℝ} (D : ActualBoundaryData ρ) (k : ℕ) where
   guard_mem : ∀ e, D.cycle.owner (guard e) ∈ (face e).val
 
 namespace SupportedEdges
+open Geometry.Basic (blend length length_nonneg length_sq sqNorm)
 
 variable {ρ : ℝ} {D : ActualBoundaryData ρ} {k : ℕ} (E : SupportedEdges D k)
 
@@ -132,7 +134,7 @@ theorem point_within_guard (e : Fin k) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
           (D.prepared.center (D.cycle.owner (E.guard e))) := by unfold sqDist; ring
     rw [he]
     exact h
-  exact TwoDiskFiveCycle.same_disk_sqDist_le hp hguard
+  exact Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hp hguard
 
 theorem single_turn_interval (hρ : ρ < radiusMajorant) (e : Fin k) :
     ∃ lo hi : ℝ,
@@ -290,4 +292,4 @@ theorem counts_of_direction_cover (hρ : ρ < radiusMajorant)
 end SupportedEdges
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

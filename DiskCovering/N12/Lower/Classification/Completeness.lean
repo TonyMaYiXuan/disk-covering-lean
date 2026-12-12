@@ -10,8 +10,8 @@ public import DiskCovering.N12.Lower.Classification.CensusInterface
 actual witness tables.  Every supplied premise is discharged by the original
 finite providers in `LowerWitnesses` and `Complete`. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Energy.Metric DiskCovering.N12.Lower.Energy.Inputs.Metric
 
 theorem small_lower_of_checks
     (table : ℕ → ℕ → List CatalogEntry)
@@ -49,4 +49,4 @@ theorem six_family_complete_of_checks
     (count f) _ hf
   exact bounded_card_upper_of_small_lower smallLower (by cases f <;> decide) f.within_twelve
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

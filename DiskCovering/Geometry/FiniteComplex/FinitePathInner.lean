@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 connected interior block.  If that block has a unique consecutive edge,
 every interior vertex is an endpoint of that edge. -/
 
-namespace DiskCovering.FinitePathInner
+namespace DiskCovering.Geometry.FiniteComplex.FinitePathInner
 
 /-- A listed consecutive pair retains its exact two original positions. -/
 theorem index_of_consecutive_pair {α : Type*} (xs : List α) (a b : α)
@@ -118,4 +118,4 @@ theorem inner_vertices_of_unique_step {α : Type*} (xs : List α) (P : α → Pr
     have h := hsole (p+1) (by omega) hp1 hafter
     omega
 
-end DiskCovering.FinitePathInner
+end DiskCovering.Geometry.FiniteComplex.FinitePathInner

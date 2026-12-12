@@ -8,10 +8,10 @@ public import DiskCovering.Energy.Analytic.BernsteinCosine
 /-! The continuous quadratic-form interface shared by full-index and D8
 representative certificate providers. No reverse implication from positivity
 to an LDL algorithm is used. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
 
 open scoped BigOperators
-open SimplexBernstein
+open Energy.Simplex.SimplexBernstein
 noncomputable section
 
 def reducedFrequency (f : FourierCertificate) (m : Mode) (i : Fin 15) : ℝ :=
@@ -21,34 +21,34 @@ theorem coefficientMatrix_quadratic (c : Certificate) (f : FourierCertificate)
     (t : Index) (h : Direction) :
     quadraticForm ((coefficientMatrix c f t).map ((↑) : ℚ → ℝ)) h =
       ∑ m : Mode, ((coefficientNumerator c m t : ℝ)/(matrixScale : ℝ))*
-        (CosinePolynomial.phase (reducedFrequency f m) h)^2 := by
+        (Energy.Analytic.CosinePolynomial.phase (reducedFrequency f m) h)^2 := by
   have hm : (coefficientMatrix c f t).map ((↑) : ℚ → ℝ) =
       ∑ m : Mode, ((coefficientNumerator c m t : ℝ)/(matrixScale : ℝ)) •
-        BernsteinCosine.rankOne (reducedFrequency f m) := by
+        Energy.Analytic.BernsteinCosine.rankOne (reducedFrequency f m) := by
     ext i j
     simp only [Matrix.map_apply,coefficientMatrix,matrixNumerator,
       Matrix.sum_apply,Matrix.smul_apply,smul_eq_mul,
-      BernsteinCosine.rankOne,reducedFrequency]
+      Energy.Analytic.BernsteinCosine.rankOne,reducedFrequency]
     push_cast
     rw [Finset.sum_div]
     apply Finset.sum_congr rfl
     intro m _
     ring
   rw [hm]
-  simpa only [CosinePolynomial.phase] using
-    BernsteinCosine.quadraticForm_sum_smul
+  simpa only [Energy.Analytic.CosinePolynomial.phase] using
+    Energy.Analytic.BernsteinCosine.quadraticForm_sum_smul
       (fun m : Mode => (coefficientNumerator c m t : ℝ)/(matrixScale : ℝ))
       (reducedFrequency f) h
 
 /-- Any checked rational matrix shift gives its stated real lower bound. -/
 theorem coefficientMatrix_lower_of_check (c : Certificate) (f : FourierCertificate)
     (t : Index) (δ : ℚ)
-    (hcheck : RationalLDL.check
+    (hcheck : Exact.Matrix.RationalLDL.check
       (coefficientMatrix c f t - δ • (1 : Matrix (Fin 15) (Fin 15) ℚ)) = true)
     (h : Direction) :
     (δ : ℝ)*(∑ i : Fin 15, h i^2) ≤
       quadraticForm ((coefficientMatrix c f t).map ((↑) : ℚ → ℝ)) h := by
-  have hpos := RationalLDL.check_sound _ hcheck
+  have hpos := Exact.Matrix.RationalLDL.check_sound _ hcheck
   have hmap :
       ((coefficientMatrix c f t - δ • (1 : Matrix (Fin 15) (Fin 15) ℚ)).map
         ((↑) : ℚ → ℝ)) =
@@ -80,4 +80,4 @@ theorem matrixLower_of_all_checks (c : Certificate) (f : FourierCertificate)
     (gamma+eta) (hc t) h
 
 end
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

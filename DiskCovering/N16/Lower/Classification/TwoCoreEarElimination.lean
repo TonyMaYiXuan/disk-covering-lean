@@ -7,13 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreEarPrices
 /-! Ear exclusions use the original boundary arcs, core winding and the
 net price of the two supported edges. No global bound on ear count is assumed. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -114,4 +114,4 @@ theorem TwoCoreSupportedCycle.four_ear_exactly_one_guard {ρ : ℝ} {s : TwoCore
   norm_num
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

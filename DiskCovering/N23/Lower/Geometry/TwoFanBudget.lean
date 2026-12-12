@@ -7,9 +7,10 @@ public import DiskCovering.N23.Lower.Geometry.SixTwoLongPrice
 /-! Exact summation of the two original fan resources. The intermediate
 normal/port type count is interpolated algebraically between the two
 fixed extreme budgets; no new extremum problem is introduced. -/
-namespace DiskCovering.N23.Geometry.TwoFanBudget
+namespace DiskCovering.N23.Lower.Geometry.TwoFanBudget
+open Root (gapCap)
 
-open SupportCapacity SixTwoLongData
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SixTwoLongData
 open scoped BigOperators
 noncomputable section
 
@@ -78,8 +79,8 @@ theorem cost_budget {ι : Type*} [Fintype ι] [DecidableEq ι]
     have h : ((inside∩normal).card : ℝ) ≤ 4 := by exact_mod_cast hnat
     dsimp only [t]
     linarith only [h]
-  have h₀ := mul_le_mul_of_nonneg_left SixTwoLongPrice.nn_budget.le ht0
-  have h₁ := mul_le_mul_of_nonneg_left SixTwoLongPrice.pp_budget.le (sub_nonneg.mpr ht1)
+  have h₀ := mul_le_mul_of_nonneg_left DiskCovering.N23.Lower.Geometry.SixTwoLongPrice.nn_budget.le ht0
+  have h₁ := mul_le_mul_of_nonneg_left DiskCovering.N23.Lower.Geometry.SixTwoLongPrice.pp_budget.le (sub_nonneg.mpr ht1)
   rw [typed_cost_sum inside normal hcard hin hnormal]
   change t*_+(1-t)*_+_+_+_+_ ≤ _
   nlinarith only [h₀,h₁]
@@ -111,4 +112,4 @@ theorem excludes {ι : Type*} [Fintype ι] [DecidableEq ι]
   nlinarith only [hs,h₀,h₁,hdemand,hc]
 
 end
-end DiskCovering.N23.Geometry.TwoFanBudget
+end DiskCovering.N23.Lower.Geometry.TwoFanBudget

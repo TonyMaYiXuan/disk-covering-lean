@@ -7,22 +7,25 @@ import Std.Data.HashSet.Lemmas
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16CapWords
-open Classification Classification.ActualCentral Classification.Uniform Candidate CompactData
-open B16Uniform B16Ring B16UncappedWords B16PentagonWords CentralRootBlock TwoLayerBoundaryCount
-open B16Caps.Fans
+namespace DiskCovering.N26.Lower.B16.CapWords.Residual.B16CapWords
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (checkFan price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.N26.Lower.Candidate Exact.Certificate.CompactStream
+open Uniform.Residual.B16Uniform Ring.Residual.B16Ring UncappedWords.Residual.B16UncappedWords PentagonWords.Residual.B16PentagonWords DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open Caps.Residual.B16Caps.Fans
 
 abbrev Fan := List (List Nat)
 
 def Key.checkFan (f : Fan) (k : Key) : Bool :=
   let fs := network f k.mask
   match k.terminal with
-  | .path => !Metric.consistent fs
+  | .path => !Ring.Residual.B16Ring.Metric.consistent fs
   | .price i s => match priceArray[i]? with
     | some p => present p.packet (reordered s fs)
     | none => false
   | .window i s => match windowArray[i]? with
-    | some ws => B16DoubleArea.windowFits ws (reordered s fs)
+    | some ws => DoubleArea.Residual.B16DoubleArea.windowFits ws (reordered s fs)
     | none => false
   | .shared .. => k.check (f.map List.sum)
 
@@ -47,7 +50,7 @@ def Program.check (g : Program) : Bool :=
   (g.keys.all (Key.checkFan g.f) && g.pent.all (Mark.ok g.f)) &&
     absoluteCodes.all (fun c => g.keys.any (fun k => includes k.mask c) || (g.pent.map Mark.code).contains c)
 
-private def coreIndices (mask : Nat) : List B16Uniform.Census.Face :=
+private def coreIndices (mask : Nat) : List Uniform.Residual.B16Uniform.Census.Face :=
   if h : mask.log2 < 120 then
     if mask == 2 ^ mask.log2 then [⟨mask.log2,h⟩] else
       (List.finRange 120).filter (fun i => mask.testBit i.val)
@@ -75,7 +78,7 @@ private theorem coreIndices_eq (mask : Nat) :
   · rename_i bound
     split
     · rename_i h
-      let i : B16Uniform.Census.Face := ⟨mask.log2,bound⟩
+      let i : Uniform.Residual.B16Uniform.Census.Face := ⟨mask.log2,bound⟩
       rw [List.filter_congr (fun j _ => by
         rw [beq_iff_eq.mp h, Nat.testBit_two_pow])]
       exact (singletonFilter (a := i) (List.nodup_finRange 120) (List.mem_finRange i)).symm
@@ -83,27 +86,27 @@ private theorem coreIndices_eq (mask : Nat) :
   · rfl
 
 private def coreMasks (mask : Nat) : List Nat :=
-  let encoded := Vector.ofFn (fun f : B16Uniform.Census.Face =>
-    Metric.encode ((B16Uniform.Census.triple f).image B16Ring.centerLabel))
+  let encoded := Vector.ofFn (fun f : Uniform.Residual.B16Uniform.Census.Face =>
+    B16Ring.Metric.encode ((Uniform.Residual.B16Uniform.Census.triple f).image Ring.Residual.B16Ring.centerLabel))
   (coreIndices mask).map encoded.get
 
 private theorem coreMasks_eq (mask : Nat) :
-    coreMasks mask = (B16Ring.coreFaces mask).map Metric.encode := by
-  simp only [coreMasks, coreIndices_eq, B16Ring.coreFaces, List.map_map, FiniteTable.vector_get_ofFn,
+    coreMasks mask = (Ring.Residual.B16Ring.coreFaces mask).map B16Ring.Metric.encode := by
+  simp only [coreMasks, coreIndices_eq, Ring.Residual.B16Ring.coreFaces, List.map_map, DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn,
     Function.comp_def]
 
 private def faceIndex (fs : List (Finset Center)) : Std.HashSet Nat :=
-  Std.HashSet.ofList (fs.map Metric.encode)
+  Std.HashSet.ofList (fs.map B16Ring.Metric.encode)
 
 private theorem mem_faceIndex (fs : List (Finset Center)) (f : Finset Center) :
-    (faceIndex fs).contains (Metric.encode f) = true ↔ f ∈ fs := by
+    (faceIndex fs).contains (B16Ring.Metric.encode f) = true ↔ f ∈ fs := by
   simp only [faceIndex, Std.HashSet.contains_ofList, List.contains_iff_mem, List.mem_map]
-  exact ⟨fun ⟨g,hg,e⟩ => Metric.encode_injective e ▸ hg, fun h => ⟨f,h,rfl⟩⟩
+  exact ⟨fun ⟨g,hg,e⟩ => B16Ring.Metric.encode_injective e ▸ hg, fun h => ⟨f,h,rfl⟩⟩
 
 private def presentCached (fs : List (Finset Center)) (core : List (Finset Center))
     (packet : Packet) : Bool :=
   let index := faceIndex fs
-  packet.faces.all (fun f => index.contains (Metric.encode f) || decide (f ∈ core))
+  packet.faces.all (fun f => index.contains (B16Ring.Metric.encode f) || decide (f ∈ core))
 
 private theorem presentCached_eq (ring core outer : List (Finset Center)) (swap : Bool)
     (packet : Packet) :
@@ -111,7 +114,7 @@ private theorem presentCached_eq (ring core outer : List (Finset Center)) (swap 
       present packet (reordered swap ((ring ++ core) ++ outer)) := by
   rw [Bool.eq_iff_iff]
   cases swap <;> simp only [presentCached, present, reordered, Bool.false_eq_true, ite_false, ite_true,
-    B16DoubleArea.swapped, List.map_append, List.all_eq_true, Bool.or_eq_true,
+    DoubleArea.Residual.B16DoubleArea.swapped, List.map_append, List.all_eq_true, Bool.or_eq_true,
     mem_faceIndex, decide_eq_true_eq, List.mem_append] <;>
     exact forall_congr' (fun _ => imp_congr_right (fun _ => by tauto))
 
@@ -138,7 +141,7 @@ private theorem singleHit (i c : Nat) : (2^i &&& c != 0) = includes (2^i) c := b
       cases hb : c.testBit i <;> simp [Nat.testBit_and, Nat.testBit_two_pow_self, hb]
     · have zero := Nat.testBit_two_pow_of_ne e
       cases hb : c.testBit i <;> simp [Nat.testBit_and, zero]
-  unfold B16UncappedWords.includes
+  unfold UncappedWords.Residual.B16UncappedWords.includes
   rw [hm]
   cases c.testBit i
   · simp [Ne.symm (Nat.ne_of_gt (Nat.two_pow_pos i))]
@@ -169,7 +172,7 @@ private theorem coverMasks_eq (ms : List Nat) (c : Nat) :
       exact congrArg (includes m c || ·) ih
 
 private def coversCached (g : Program) : Bool :=
-  let index := coverMasks (g.keys.map Key.mask)
+  let index := coverMasks (g.keys.map UncappedWords.Residual.B16UncappedWords.Key.mask)
   let marks := g.pent.map Mark.code
   absoluteCodes.all (fun c => index.hits c || marks.contains c)
 
@@ -180,16 +183,16 @@ private theorem coversCached_eq (g : Program) :
 
 @[no_expose] def Program.checkCached (g : Program) : Bool :=
   let word := g.f.map List.sum
-  let ring := B16Ring.ringFaces (B16Ring.wordPins word)
+  let ring := Ring.Residual.B16Ring.ringFaces (Ring.Residual.B16Ring.wordPins word)
   let outer := outerFaces g.f
-  let faces := fun mask => (ring ++ B16Ring.coreFaces mask) ++ outer
-  let ringMasks := ring.map Metric.encode
-  let tailMasks := outer.map Metric.encode ++ (List.ofFn Metric.ends).map Metric.encode
-  let path := fun mask => Metric.consistentMasks (ringMasks ++ coreMasks mask ++ tailMasks)
+  let faces := fun mask => (ring ++ Ring.Residual.B16Ring.coreFaces mask) ++ outer
+  let ringMasks := ring.map B16Ring.Metric.encode
+  let tailMasks := outer.map B16Ring.Metric.encode ++ (List.ofFn Ring.Residual.B16Ring.Metric.ends).map B16Ring.Metric.encode
+  let path := fun mask => B16Ring.Metric.consistentMasks (ringMasks ++ coreMasks mask ++ tailMasks)
   let unreflected := faceIndex (ring ++ outer)
   let reflected := faceIndex (reordered true (ring ++ outer))
   let core := fun mask => (coreIndices mask).map (fun f =>
-    (B16Uniform.Census.triple f).image B16Ring.centerLabel)
+    (Uniform.Residual.B16Uniform.Census.triple f).image Ring.Residual.B16Ring.centerLabel)
   let prices := priceArray
   let windows := windowArray
   (g.keys.all (fun k =>
@@ -199,21 +202,21 @@ private theorem coversCached_eq (g : Program) :
       | some p =>
         let idx := if s then reflected else unreflected
         let fs := reordered s (core k.mask)
-        p.packet.faces.all (fun f => idx.contains (Metric.encode f) || decide (f ∈ fs))
+        p.packet.faces.all (fun f => idx.contains (B16Ring.Metric.encode f) || decide (f ∈ fs))
       | none => false
     | .window i s => match windows[i]? with
-      | some ws => B16DoubleArea.windowFits ws (reordered s (faces k.mask))
+      | some ws => DoubleArea.Residual.B16DoubleArea.windowFits ws (reordered s (faces k.mask))
       | none => false
     | .shared .. => k.check word) &&
     g.pent.all (fun m => (capLayout g.f m.code m.vs m.aps).check (faces m.code))) &&
     coversCached g
 
 private theorem cachedPath_eq (ring outer : List (Finset Center)) (mask : Nat) :
-    Metric.consistentMasks (ring.map Metric.encode ++ coreMasks mask ++
-      (outer.map Metric.encode ++ (List.ofFn Metric.ends).map Metric.encode)) =
-      Metric.consistent ((ring ++ B16Ring.coreFaces mask) ++ outer) := by
-  rw [← Metric.consistentMasks_eq]
-  simp only [Metric.groups, List.map_append, coreMasks_eq, List.append_assoc]
+    B16Ring.Metric.consistentMasks (ring.map B16Ring.Metric.encode ++ coreMasks mask ++
+      (outer.map B16Ring.Metric.encode ++ (List.ofFn Ring.Residual.B16Ring.Metric.ends).map B16Ring.Metric.encode)) =
+      Ring.Residual.B16Ring.Metric.consistent ((ring ++ Ring.Residual.B16Ring.coreFaces mask) ++ outer) := by
+  rw [← B16Ring.Metric.consistentMasks_eq]
+  simp only [Ring.Residual.B16Ring.Metric.groups, List.map_append, coreMasks_eq, List.append_assoc]
 
 theorem Program.checkCached_eq (g : Program) : g.checkCached = g.check := by
   simp only [Program.checkCached, Program.check, cachedPath_eq, coversCached_eq]
@@ -229,15 +232,15 @@ theorem Program.checkCached_eq (g : Program) : g.checkCached = g.check := by
     cases hp : priceArray[i]? with
     | none => rfl
     | some p =>
-      have h := presentCached_eq (B16Ring.ringFaces (B16Ring.wordPins (g.f.map List.sum)))
-        (B16Ring.coreFaces k.mask) (outerFaces g.f) s p.packet
-      cases s <;> simpa [presentCached, B16Ring.coreFaces, coreIndices_eq, B16Caps.Fans.network,
-        B16Ring.centralNet, reordered] using h
+      have h := presentCached_eq (Ring.Residual.B16Ring.ringFaces (Ring.Residual.B16Ring.wordPins (g.f.map List.sum)))
+        (Ring.Residual.B16Ring.coreFaces k.mask) (outerFaces g.f) s p.packet
+      cases s <;> simpa [presentCached, Ring.Residual.B16Ring.coreFaces, coreIndices_eq, Caps.Residual.B16Caps.Fans.network,
+        Ring.Residual.B16Ring.centralNet, reordered] using h
 
 def readMark : Reader Mark := fun t => do
   let (c,t) ← readNat t
-  let (vs,t) ← readList (B16Uniform.index 26) t
-  let (ap,t) ← readList (B16Uniform.index 26) t
+  let (vs,t) ← readList (Uniform.Residual.B16Uniform.index 26) t
+  let (ap,t) ← readList (Uniform.Residual.B16Uniform.index 26) t
   return (⟨c,vs,ap⟩,t)
 
 def readOne : Reader Program := fun t => do
@@ -277,14 +280,14 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho
 include hm hb s8 ten full cap
 theorem program_excludes (g : Program) (eq : g.f=fan D hb A full cut) (ok : g.check=true) : False := by
   let c := centralCode D A hb cut
-  have exactC : c∈absoluteCodes := B16UncappedWords.in_domain (eight_shape_at D A hb cut s8 ten full)
+  have exactC : c∈absoluteCodes := UncappedWords.Residual.B16UncappedWords.in_domain (eight_shape_at D A hb cut s8 ten full)
   obtain ⟨checks,all⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨keys,pent⟩ := Bool.and_eq_true_iff.mp checks
   have actual : ∃ T : RealizationOf D (network g.f c),T.label=label D A hb cut := by
     rw [eq]
     exact realization D A hb full cut cap hm (by omega)
   obtain ⟨T,lab⟩ := actual
-  have name : g.f.map List.sum=B16Ring.word D A hb cut := by
+  have name : g.f.map List.sum=Ring.Residual.B16Ring.word D A hb cut := by
     simpa only [eq] using fan_sums D hb cap hm A full cut
   rcases Bool.or_eq_true_iff.mp (List.all_eq_true.mp all c exactC) with choice|special
   · obtain ⟨k,mem,inc⟩ := List.any_eq_true.mp choice
@@ -299,8 +302,8 @@ theorem program_excludes (g : Program) (eq : g.f=fan D hb A full cut) (ok : g.ch
     let U : RealizationOf D (network g.f k.mask) := ⟨T.arc,T.forward,T.label,T.outer,fun f h => T.faces f (subset f h)⟩
     cases term : k.terminal with
     | path =>
-      have bad : Metric.consistent (network g.f k.mask)=false := by simpa [Key.checkFan,term] using pass
-      exact Bool.noConfusion (bad.symm.trans (Metric.actual_consistent U cap))
+      have bad : Ring.Residual.B16Ring.Metric.consistent (network g.f k.mask)=false := by simpa [Key.checkFan,term] using pass
+      exact Bool.noConfusion (bad.symm.trans (Ring.Residual.B16Ring.Metric.actual_consistent U cap))
     | price i s =>
       cases found : priceArray[i]? with
       | none => simp [Key.checkFan,term,found] at pass
@@ -310,8 +313,8 @@ theorem program_excludes (g : Program) (eq : g.f=fan D hb A full cut) (ok : g.ch
       | none => simp [Key.checkFan,term,found] at pass
       | some p => exact avoid_window U cap s found (by simpa only [Key.checkFan,term,found] using pass)
     | shared f i j a =>
-      have checked : k.check (B16Ring.word D A hb cut)=true := by simpa only [Key.checkFan,term,name] using pass
-      simp only [Key.check,term,pins_eq] at checked
+      have checked : k.check (Ring.Residual.B16Ring.word D A hb cut)=true := by simpa only [Key.checkFan,term,name] using pass
+      simp only [UncappedWords.Residual.B16UncappedWords.Key.check,term,pins_eq] at checked
       obtain ⟨one,guards⟩ := Bool.and_eq_true_iff.mp checked
       obtain ⟨ij,fi,fj,gi,gj,ni,nj⟩ := of_decide_eq_true guards
       exact (eight_shared_chords D A hb cut s8 full f (bit_of inc one) i j ij fi fj a gi gj).elim ni nj
@@ -322,4 +325,4 @@ theorem program_excludes (g : Program) (eq : g.f=fan D hb A full cut) (ok : g.ch
     exact labelled_patch D A hb cut s8 ten full cap T lab _ good
 
 end
-end DiskCovering.N26.Residual.B16CapWords
+end DiskCovering.N26.Lower.B16.CapWords.Residual.B16CapWords

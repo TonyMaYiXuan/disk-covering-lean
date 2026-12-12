@@ -1,10 +1,10 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
 abbrev Face := List Nat
 abbrev Faces := List Face
@@ -35,7 +35,7 @@ structure CensusRoute where
   reflected : Bool
   deriving DecidableEq, Repr
 
-open CompactData
+open DiskCovering.Exact.Certificate.CompactStream
 
 def readGraph : Reader RawGraph := fun c => do
   let (B, c) ← readNat c
@@ -53,4 +53,4 @@ def decodeGraphs (p : Payload) : Option (Array RawGraph) := parse p (readArray r
 
 def decodeRoutes (p : Payload) : Option (Array CensusRoute) := parse p (readArray readRoute)
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 /-! Rational polynomial expressions.  The expression, its formal derivative,
 and its rational evaluation are all ordinary Lean data and pure functions. -/
 
-namespace DiskCovering.PolynomialExpr
+namespace DiskCovering.Exact.Root.PolynomialExpr
 
 inductive Expr (n : ℕ) where
   | const : ℚ → Expr n
@@ -56,4 +56,4 @@ def sq (p : Expr n) : Expr n := p * p
   | mul p q hp hq => simp [eval, hp, hq]
 
 end Expr
-end DiskCovering.PolynomialExpr
+end DiskCovering.Exact.Root.PolynomialExpr

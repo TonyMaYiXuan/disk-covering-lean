@@ -11,10 +11,11 @@ from a complete physical cap/fan model, preserving the one origin-serving
 center and its individual true face witnesses throughout the lens filter.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms
+namespace DiskCovering.N20.Lower.Classification.NormalForms
+open Geometry.Basic (length length_nonneg length_sq vsub)
 
-open CoreEnumeration Forest UnitDiskVoronoi AngularGeometry WindowGeometry RootedGeometry
-open Windows OriginLens
+open DiskCovering.N20.Lower.Classification.CoreEnumeration Residual.Forest Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.AngularGeometry DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry DiskCovering.N20.Lower.Classification.NormalForms.RootedGeometry
+open DiskCovering.N20.Lower.Classification.NormalForms.Windows DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
 noncomputable section
 
 theorem fanOwners_range (B : ℕ) (hB : 0 < B) (position : ℕ) (fan : Fan)
@@ -54,7 +55,7 @@ theorem fanNeighbors_range (B : ℕ) (hB : 0 < B) (fans : FanRow) :
     ∀ ns ∈ fanNeighbors B fans,∀ o ∈ ns,o < B := by
   simpa [fanNeighbors] using neighborRows_range B hB 0 fans
 
-theorem fanOwners_connection (B owner position : ℕ) (fan : Fan) (K : CoreEnumeration.Complex)
+theorem fanOwners_connection (B owner position : ℕ) (fan : Fan) (K : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (hfaces : (capRun B owner position fan).1 ⊆ K)
     (hstart : Connection B K position owner) :
     ∀ o ∈ fanOwners B position fan,∃ f ∈ K,o ∈ f ∧ owner ∈ f := by
@@ -77,7 +78,7 @@ theorem fanOwners_connection (B owner position : ℕ) (fan : Fan) (K : CoreEnume
       exact hstart
     · exact ih (position+cap.removed+1) htail hnext o he
 
-theorem neighborRows_connection (B k index position : ℕ) (fans : FanRow) (K : CoreEnumeration.Complex)
+theorem neighborRows_connection (B k index position : ℕ) (fans : FanRow) (K : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex)
     (hfaces : (annulusRun B k index position fans).1 ⊆ K)
     (j : ℕ) (hj : j < fans.length) :
     ∀ o ∈ (neighborRows B position fans).getD j [],
@@ -210,4 +211,4 @@ theorem originAccept_of_origin_vertex {n k : ℕ} {p : Parameter} {u : Fin n →
   exact originAccept_of_model x hn hu hr hrU j hj hroot M hM hshape
 
 end
-end DiskCovering.N20.Classification.NormalForms
+end DiskCovering.N20.Lower.Classification.NormalForms

@@ -5,11 +5,12 @@ meta import DiskCovering.N25.Lower.B16.Plane.Short.Model
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.Plane.Short.Radial
+namespace DiskCovering.N25.Lower.B16.Plane.Short.Radial
+open DiskCovering.Geometry.Basic (length)
 
-open Classification
+open DiskCovering.N25.Lower.Classification
 
-def data : List RadialPlane.Certificate := [
+def data : List DiskCovering.N25.Lower.Energy.RadialPlane.Certificate := [
   ⟨(139575309/5000000000), 0, (1122089/1000000), 4, 0, ⟨(10948172989/125000000000), (17517076783/200000000000)⟩, ⟨(498078507999/500000000000), (996157016001/1000000000000)⟩, ⟨(111265177551/500000000000), (111265177553/500000000000)⟩, ⟨0, 0⟩, ⟨1, 1⟩, ⟨(999999999999/1000000000000), (1000000000001/1000000000000)⟩⟩,
   ⟨(247547661/5000000000), 0, (920939/1000000), 9, 0, ⟨(484101251/3125000000), (154912400323/1000000000000)⟩, ⟨(123491026257/125000000000), (987928210059/1000000000000)⟩, ⟨(182189754497/1000000000000), (91094877251/500000000000)⟩, ⟨0, 0⟩, ⟨1, 1⟩, ⟨(999999999999/1000000000000), (1000000000001/1000000000000)⟩⟩,
   ⟨(485109111/10000000000), (219448829/10000000000), (27609/31250), 9, 3, ⟨(15181225469/100000000000), (151812254693/1000000000000)⟩, ⟨(197681869611/200000000000), (494204674029/500000000000)⟩, ⟨(18478094529/100000000000), (11548809081/62500000000)⟩, ⟨(137447274787/1000000000000), (13744727479/100000000000)⟩, ⟨(990509084587/1000000000000), (99050908459/100000000000)⟩, ⟨(5911933099/6250000000), (945909295847/1000000000000)⟩⟩,
@@ -21,11 +22,11 @@ def data : List RadialPlane.Certificate := [
   ⟨(20831547/500000000), (170959391/2500000000), (-815121/500000), 16, 40, ⟨(130515064369/1000000000000), (32628766093/250000000000)⟩, ⟨(495723163159/500000000000), (991446326321/1000000000000)⟩, ⟨(2504894471/12500000000), (40078311537/200000000000)⟩, ⟨(13017776039/31250000000), (416568833251/1000000000000)⟩, ⟨(227276044597/250000000000), (909104178391/1000000000000)⟩, ⟨(275262700543/1000000000000), (275262700619/1000000000000)⟩⟩
 ]
 
-def valid (d : RadialPlane.Certificate) : Bool := RadialPlane.check LensEnvelope.U LensEnvelope.A LensEnvelope.B d
+def valid (d : DiskCovering.N25.Lower.Energy.RadialPlane.Certificate) : Bool := DiskCovering.N25.Lower.Energy.RadialPlane.check DiskCovering.N25.Lower.B16.LensEnvelope.U DiskCovering.N25.Lower.B16.LensEnvelope.A DiskCovering.N25.Lower.B16.LensEnvelope.B d
 
 theorem all_checked : data.all valid=true := by native_decide
 
 theorem row_checked (i : Fin data.length) : valid (data.get i)=true :=
   (List.all_eq_true.mp all_checked) _ (List.get_mem data i)
 
-end DiskCovering.N25.B16.Plane.Short.Radial
+end DiskCovering.N25.Lower.B16.Plane.Short.Radial

@@ -10,10 +10,11 @@ public import DiskCovering.N23.Lower.Geometry.CapEndpointStrongPriceInput
 face phases.  Its merged endpoint phase is bounded by half their sum,
 and its radial lower bound uses the full circle footprint of that same
 physical owner. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos gapCap)
 
-open UnitDiskVoronoi SupportCapacity SupportCapacityGeometry
-open Geometry Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
 
@@ -29,8 +30,8 @@ theorem full_footprint_net_bound {η : ℝ} (hη : 0≤η) :
     Ecore (radialT U (D.ownerFootprint P.owner)/2) (Real.pi*P.delta)-2*η*P.delta := by
   rw [P.left_turn,P.right_turn,P.left_phase,P.right_phase]
   have hT : 3<radialT U (D.ownerFootprint P.owner):=
-    (Geometry.EarCurvature.closed_radial (D.ownerFootprint_physical P.owner)).2.2.1
-  exact NNGeometry.net_two_turn_bound U_pos hT hη P.first_in_owner_disk
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial (D.ownerFootprint_physical P.owner)).2.2.1
+  exact DiskCovering.N23.Lower.Geometry.NNGeometry.net_two_turn_bound U_pos hT hη P.first_in_owner_disk
     P.middle_in_owner_disk P.last_in_owner_disk (D.ownerFootprint_radial P.owner)
     P.first_chord P.last_chord
 
@@ -49,14 +50,14 @@ theorem normal_pair_cap_net (C : D.B14Ear) (f : NormalFace D S)
       (D.supportOwner (normalIndex D S f.val f.property)=C.index 2 ∧ P.owner=C.index 0)) :
     edgeTurn D S f.val+edgeTurn D S P.left.val+edgeTurn D S P.right.val-
       (23/100 : ℝ)*(edgePhase D S f.val+edgePhase D S P.left.val+
-        edgePhase D S P.right.val)+(∑ j∈C.capIndices,D.arc j)<9073483567/25000000000 := by
+        edgePhase D S P.right.val)+(∑ j∈C.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)<9073483567/25000000000 := by
   have ht:=edgeTurn_le_edgeView D S f.val
   have hn:=normal_full_footprint_capacity D S f
   have hp:=P.full_footprint_net_bound (show (0 : ℝ)≤23/100 by norm_num)
-  have hm:=CapEndpointStrongPriceInput.mixed_endpoint_bound
+  have hm:=DiskCovering.N23.Lower.Geometry.CapEndpointStrongPriceInput.mixed_endpoint_bound
     (D.ownerFootprint_physical (D.supportOwner (normalIndex D S f.val f.property)))
     (D.ownerFootprint_physical P.owner) (edgePhase_mem D S f.val) P.delta_mem
-  have hcap : (∑ j∈C.capIndices,D.arc j)≤
+  have hcap : (∑ j∈C.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j)≤
       D.ownerEndpointAllowance (D.supportOwner (normalIndex D S f.val f.property))+
         D.ownerEndpointAllowance P.owner := by
     rcases howners with ⟨hf,hp⟩ | ⟨hf,hp⟩
@@ -65,7 +66,7 @@ theorem normal_pair_cap_net (C : D.B14Ear) (f : NormalFace D S)
     · rw [hf,hp,add_comm]
       exact C.cap_endpoint_allowance
   dsimp only [ownerEndpointAllowance,ownerFootprint,
-    Geometry.CapEndpointGeometry.endpointAllowance] at hn hp hm hcap
+    DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.endpointAllowance] at hn hp hm hcap
   linarith only [ht,hn,hp,hm,hcap]
 
 /-- The one-base-face case is now closed whether the unique repeated
@@ -117,7 +118,7 @@ theorem r1_one_collision_cap_base_one_impossible (C : D.B14Ear)
       · exact Or.inr ⟨(G.single_owner a).trans ha,(G.pair_owner b).trans hb⟩
     have hgeom:=normal_pair_cap_net D S C (G.single a) (G.pair b) ho
     have hjoint : G.ownerNet (eta : ℝ) a.val+G.ownerNet (eta : ℝ) b.val+
-        (∑ o∈C.capIndices,D.arc o)<9073483567/25000000000 := by
+        (∑ o∈C.capIndices,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<9073483567/25000000000 := by
       rw [G.ownerNet_single,G.ownerNet_pair]
       unfold NormalOwnerGrouping.Data.singleNet NormalOwnerGrouping.Data.pairNet
       norm_num only [eta,Rat.cast_div,Rat.cast_ofNat]
@@ -187,4 +188,4 @@ theorem r1_one_cap_eight_wheel_no_repeat (C : D.B14Ear)
   exact r1_one_cap_eight_wheel_one_repeat_impossible D S C hs hz hq hd (by omega)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

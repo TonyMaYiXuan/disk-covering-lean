@@ -9,9 +9,10 @@ physical interval. Its radial growth and zero-price envelope bounds
 are proved in the two imported files. No derivative, concavity or
 optimizer premise is supplied by the numerical certificate consumer.
 -/
-namespace DiskCovering.N23.Geometry.R1ClusterCoupledConcavity
+namespace DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity
+open Root (U)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 def g (δ : ℝ) : ℝ := factor δ*F0 (arc δ)
@@ -29,7 +30,7 @@ theorem continuousOn_g : ContinuousOn g domain := by
   have hfactor : Continuous factor := by
     exact continuous_const.sub ((continuous_B.sub (continuous_const (y := epsilon))).const_mul eta)
   have hF : ContinuousOn (fun δ=>F0 (arc δ)) domain :=
-    (EarCurvature.pricedEnvelope_continuousOn .E (by norm_num : (0 : ℝ)≤0)).comp
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_continuousOn .E (by norm_num : (0 : ℝ)≤0)).comp
       continuous_arc.continuousOn (fun δ hδ=>⟨(arc_mem hδ).1,(arc_mem hδ).2.le⟩)
   exact hfactor.continuousOn.mul hF
 
@@ -42,7 +43,7 @@ theorem hasDerivAt_factor {δ : ℝ} (hδ : δ∈Set.Ioo (1/4 : ℝ) upper) :
 theorem hasDerivAt_g {δ : ℝ} (hδ : δ∈Set.Ioo (1/4 : ℝ) upper) :
     HasDerivAt g (gFirst δ) δ := by
   have hphysical := arc_mem ⟨hδ.1.le,hδ.2.le⟩
-  have hF := (EarCurvature.hasDerivAt_pricedEnvelope .E hphysical
+  have hF := (DiskCovering.N23.Lower.Geometry.EarCurvature.hasDerivAt_pricedEnvelope .E hphysical
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10))).comp δ (hasDerivAt_arc δ)
   have h := (hasDerivAt_factor hδ).mul hF
   convert h using 1 <;> first | rfl | (simp only [gFirst,F0,Function.comp_apply];ring)
@@ -50,9 +51,9 @@ theorem hasDerivAt_g {δ : ℝ} (hδ : δ∈Set.Ioo (1/4 : ℝ) upper) :
 theorem hasDerivAt_gFirst {δ : ℝ} (hδ : δ∈Set.Ioo (1/4 : ℝ) upper) :
     HasDerivAt gFirst (gSecond δ) δ := by
   have hphysical := arc_mem ⟨hδ.1.le,hδ.2.le⟩
-  have hF := (EarCurvature.hasDerivAt_pricedEnvelope .E hphysical
+  have hF := (DiskCovering.N23.Lower.Geometry.EarCurvature.hasDerivAt_pricedEnvelope .E hphysical
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10))).comp δ (hasDerivAt_arc δ)
-  have hFfirst := (EarCurvature.hasDerivAt_envelopeFirst .E hphysical
+  have hFfirst := (DiskCovering.N23.Lower.Geometry.EarCurvature.hasDerivAt_envelopeFirst .E hphysical
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10))).comp δ (hasDerivAt_arc δ)
   have h := (((hasDerivAt_BFirst hδ).mul hF).const_mul (-eta)).add
     (((hasDerivAt_factor hδ).mul hFfirst).div_const 2)
@@ -116,4 +117,4 @@ theorem g_le_tangent {δ0 δ : ℝ}
       simp only [he,sub_self,mul_zero,add_zero,le_refl]
 
 end
-end DiskCovering.N23.Geometry.R1ClusterCoupledConcavity
+end DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity

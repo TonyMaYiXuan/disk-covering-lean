@@ -14,7 +14,7 @@ tuples, multinomial multiplicity, or symmetry orbit needs to be trusted:
 all functions Fin d → I occur in the definition.
 -/
 
-namespace DiskCovering.QuarticSimplex
+namespace DiskCovering.Energy.Simplex.QuarticSimplex
 
 open scoped BigOperators
 noncomputable section
@@ -148,10 +148,10 @@ def cosinePolar (z : I → ℝ) (c R : ℝ) (t : Fin 4 → I) : ℝ :=
 theorem cosine_representation (x z : I → ℝ) (hx : ∑ i, x i = 1)
     (c R : ℝ) :
     average x (cosinePolar z c R) =
-      TrigonometricQuartic.cosine c R (∑ i, x i*z i) := by
+      Analytic.TrigonometricQuartic.cosine c R (∑ i, x i*z i) := by
   unfold cosinePolar
   rw [polar_representation x z hx]
-  simp [Fin.sum_univ_succ, cosineCoefficients, TrigonometricQuartic.cosine]
+  simp [Fin.sum_univ_succ, cosineCoefficients, Analytic.TrigonometricQuartic.cosine]
   ring
 
 /-- Entrywise lower bounds produce a lower bound on the full angular domain.
@@ -160,21 +160,21 @@ no continuous-domain assertion is accepted as a finite check. -/
 theorem energy_lower (x z : I → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hsum : ∑ i, x i = 1) (c R : ℝ)
     (lower : (Fin 4 → I) → ℝ) (hz : ∀ i, |z i| ≤ R)
-    (hcoeff : ∀ t, lower t ≤ 1-cosinePolar z c R t-TrigonometricQuartic.error c R) :
+    (hcoeff : ∀ t, lower t ≤ 1-cosinePolar z c R t-Analytic.TrigonometricQuartic.error c R) :
     average x lower ≤ 1-Real.cos (c+∑ i, x i*z i) := by
   have hmono := average_mono x hx lower
-    (fun t => 1-cosinePolar z c R t-TrigonometricQuartic.error c R) hcoeff
+    (fun t => 1-cosinePolar z c R t-Analytic.TrigonometricQuartic.error c R) hcoeff
   have hid : average x
-      (fun t => 1-cosinePolar z c R t-TrigonometricQuartic.error c R) =
-      1-TrigonometricQuartic.cosine c R (∑ i, x i*z i)-
-        TrigonometricQuartic.error c R := by
+      (fun t => 1-cosinePolar z c R t-Analytic.TrigonometricQuartic.error c R) =
+      1-Analytic.TrigonometricQuartic.cosine c R (∑ i, x i*z i)-
+        Analytic.TrigonometricQuartic.error c R := by
     rw [average_sub, average_sub, average_const x hsum,
       average_const x hsum, cosine_representation x z hsum]
   rw [hid] at hmono
-  have he := (abs_le.mp (TrigonometricQuartic.cosine_error c R
+  have he := (abs_le.mp (Analytic.TrigonometricQuartic.cosine_error c R
     (∑ i, x i*z i) (phase_abs_le x z hx hsum R hz))).2
   linarith
 
 
 end
-end DiskCovering.QuarticSimplex
+end DiskCovering.Energy.Simplex.QuarticSimplex

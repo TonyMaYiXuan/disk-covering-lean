@@ -16,7 +16,8 @@ original site lies on an uncancelled directed edge.  This statement does
 not assume a Jordan theorem or a previously identified polygon interior.
 -/
 
-namespace DiskCovering.PlaneTriangleTopology
+namespace DiskCovering.Geometry.Basic.PlaneTriangleTopology
+open DiskCovering.Geometry.Rod (orient orient_cyclic orient_first orient_reverse orient_second triangle_of_halfplanes)
 
 open scoped BigOperators
 noncomputable section
@@ -43,7 +44,7 @@ theorem triangle_isClosed {a b c : Point} (harea : 0 < orient a b c) :
   have he : triangle a b c =
       {p | 0 ≤ orient a b p} ∩ ({p | 0 ≤ orient b c p} ∩ {p | 0 ≤ orient c a p}) := by
     ext p
-    exact ⟨fun h => h.halfplanes harea,
+    exact ⟨fun h => (Rod.InTriangle.halfplanes (hp := h)) harea,
       fun h => triangle_of_halfplanes harea h.1 h.2.1 h.2.2⟩
   rw [he]
   exact (isClosed_le continuous_const (by fun_prop [orient,cross,vsub])).inter
@@ -184,7 +185,7 @@ theorem strictTriangle_meets_open {a b c p : Point} {V : Set Point}
   have htV : blend t z p ∈ V := hball (by
     change dist t 0 < ε
     simpa [Real.dist_eq,abs_of_pos ht] using htε)
-  have hplanes := hp.halfplanes harea
+  have hplanes := (Rod.InTriangle.halfplanes (hp := hp)) harea
   refine ⟨blend t z p,?_,htV⟩
   dsimp [strictTriangle] at hz ⊢
   simp only [orient_blend]
@@ -203,11 +204,12 @@ theorem strictTriangle_meets_open_at_vertex {a b c : Point} {V : Set Point}
     (by rw [← orient_cyclic]; exact harea.le) (by simp)
 
 end
-end DiskCovering.PlaneTriangleTopology
+end DiskCovering.Geometry.Basic.PlaneTriangleTopology
 
-namespace DiskCovering.VoronoiFaceFrontier
+namespace DiskCovering.Geometry.Basic.VoronoiFaceFrontier
+open DiskCovering.Geometry.Rod (orient orient_cyclic)
 
-open UnitDiskVoronoi PlaneTriangleTopology VoronoiFaceOrientation FiniteBoundaryIntegral RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.PlaneTriangleTopology UnitDiskVoronoi.VoronoiFaceOrientation FiniteComplex.FiniteBoundaryIntegral Radial.RadialNormalization
 open scoped BigOperators
 noncomputable section
 
@@ -228,12 +230,12 @@ theorem VoronoiFace.triangle_at_positive_edge {m : ℕ} {centers : Fin m → Poi
     · rw [← orient_cyclic]
       exact harea
     · ext p
-      exact MeshCertificate.triangle_cycle.symm
+      exact Rod.MeshCertificate.triangle_cycle.symm
   · refine ⟨(positiveTriangle f).b,?_,?_⟩
     · rw [orient_cyclic]
       exact harea
     · ext p
-      exact (MeshCertificate.triangle_cycle.trans MeshCertificate.triangle_cycle).symm
+      exact (Rod.MeshCertificate.triangle_cycle.trans Rod.MeshCertificate.triangle_cycle).symm
 
 def triangleUnion {m : ℕ} {centers : Fin m → Point}
     (faces : Finset (VoronoiFace centers)) : Set Point := {p | ∃ f ∈ faces, p ∈ VoronoiFace.closedTriangle f}
@@ -273,7 +275,7 @@ theorem triangleUnion_frontier_edge {m : ℕ} {centers : Fin m → Point}
   let c := (positiveTriangle f).c
   have harea : 0 < orient (centers a) (centers b) (centers c) :=
     positiveTriangle_positive h f
-  have hplanes := hpf.halfplanes harea
+  have hplanes := (Rod.InTriangle.halfplanes (hp := hpf)) harea
   have hezero : ∃ e ∈ directedEdges (positiveTriangle f), orient (centers e.1) (centers e.2) p = 0 := by
     by_cases hab : orient (centers a) (centers b) p = 0
     · exact ⟨(a,b),by simp [directedEdges,a,b],hab⟩
@@ -307,4 +309,4 @@ theorem triangleUnion_frontier_edge {m : ℕ} {centers : Fin m → Point}
   exact ⟨e,Finset.mem_filter.mpr ⟨heall,hreverse⟩,t,ht,ht1,hpt⟩
 
 end
-end DiskCovering.VoronoiFaceFrontier
+end DiskCovering.Geometry.Basic.VoronoiFaceFrontier

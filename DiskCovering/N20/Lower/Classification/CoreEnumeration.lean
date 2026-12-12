@@ -21,7 +21,7 @@ geometric obligation; neither the inductive types nor a successful catalogue
 check asserts that obligation.
 -/
 
-namespace DiskCovering.N20.Classification.CoreEnumeration
+namespace DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 abbrev Face := Finset ℕ
 abbrev Complex := Finset Face
@@ -315,4 +315,4 @@ theorem sound {c : Catalogue} {codes : List Nat} (hc : check c codes = true) {F 
   refine ⟨?_,targetOf c code,hv.2.1,⟨shiftOf c code,hv.2.2.1⟩,reflectedOf code,hv.2.2.2⟩
   simpa only [valid, Finset.checkAll_eq_true, Bool.and_eq_true, decide_eq_true_eq] using hv.1
 
-end DiskCovering.N20.Classification.CoreEnumeration
+end DiskCovering.N20.Lower.Classification.CoreEnumeration

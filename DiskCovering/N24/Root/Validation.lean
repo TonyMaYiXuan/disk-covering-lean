@@ -52,7 +52,7 @@ def checkedRow (i : Fin 42) : Prop :=
   (∑ j : Fin 42, |inverse i j|) ≤ 1000000 ∧
   4 * (∑ j : Fin 42, |leftEntry i j|) ≤ seedDen*jacDen ∧
   4 * (∑ j : Fin 42, |rightEntry i j|) ≤ seedDen*jacDen ∧
-  PolynomialExpr.Expr.curve (equations i) ≤ 1000000000000000000 ∧
+  Exact.Root.PolynomialExpr.Expr.curve (equations i) ≤ 1000000000000000000 ∧
   |Expr.eval (equations i) seed| ≤ boxRadius / 2000000
 
 instance (i : Fin 42) : Decidable (checkedRow i) := by unfold checkedRow; infer_instance
@@ -68,8 +68,8 @@ private theorem residual_sum {Z : Fin 42 → ℤ} {G : Fin 42 → ℚ}
   push_cast at *
   linarith
 
-theorem conditions_of_rows (h : ∀ i, checkedRow i) : PolynomialExprCertificate.Conditions actual := by
-  have hj : PolynomialExprCertificate.jacobian actual = frozenJac := by
+theorem conditions_of_rows (h : ∀ i, checkedRow i) : Exact.Root.PolynomialExprCertificate.Conditions actual := by
+  have hj : Exact.Root.PolynomialExprCertificate.jacobian actual = frozenJac := by
     ext i j
     have hh := (h i).1 j
     rw [Expr.ratJet_eq] at hh
@@ -82,12 +82,12 @@ theorem conditions_of_rows (h : ∀ i, checkedRow i) : PolynomialExprCertificate
   · intro i
     refine residual_sum (Z := leftEntry i) ?_ (h i).2.2.2.1
     intro j
-    rw [PolynomialExprCertificate.leftResidual,hj]
+    rw [Exact.Root.PolynomialExprCertificate.leftResidual,hj]
     exact residual_entry (X := inverseNumerator) (Y := jacNumerator) ds dj i j
   · intro i
     refine residual_sum (Z := rightEntry i) ?_ (h i).2.2.2.2.1
     intro j
-    rw [PolynomialExprCertificate.rightResidual,hj]
+    rw [Exact.Root.PolynomialExprCertificate.rightResidual,hj]
     change (1 - ratioMatrix jacNumerator jacDen * ratioMatrix inverseNumerator seedDen) i j = _
     simpa only [rightEntry,Int.mul_comm jacDen seedDen,mul_comm (jacDen:ℚ) (seedDen:ℚ)] using
       (residual_entry (X := jacNumerator) (Y := inverseNumerator) dj ds i j)

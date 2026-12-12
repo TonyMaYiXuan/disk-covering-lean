@@ -5,9 +5,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixBlock
-open B14 B14.OwnerFan GuardRuns ZeroFans FiniteCyclicWindow UnitDiskVoronoi
-open Radial.SevenGapData SixBlockData PolarChordDistance SignedAngle
+namespace DiskCovering.N24.Lower.B15.Circle.SixBlock
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius comparison_lt_quarter)
+open DiskCovering.Geometry.Basic (dot length length_nonneg length_sq sqDist_eq vsmul)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.GuardRuns DiskCovering.N24.Lower.B15.ZeroFans DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow DiskCovering.Geometry.UnitDiskVoronoi
+open Radial.SevenGapData DiskCovering.N24.Lower.B15.Circle.SixBlockData DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.Basic.SignedAngle
 open scoped BigOperators Classical
 noncomputable section
 
@@ -70,7 +73,7 @@ private def along (i : Fin 8) (k : ℕ) : Fin 8 := ⟨(i.val+k)%8,by omega⟩
 private def path (a b : Fin 8) := (Finset.range (forward a b)).image (along a)
 private theorem step_along (a : Fin 8) (k : ℕ) : along a (k+1)=rot (along a k) := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   dsimp [along];omega
 
 private theorem circle_paths : ∀ a b : Fin 8,a≠b →
@@ -102,7 +105,7 @@ private theorem near_groups (U : Groups D C V) (a b : Fin 8) (ab : a≠b)
   exact le
 
 private theorem mass_path (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.B=15)
-    (six : (SupportCircle.used D C.rim).card=6) (a b : Fin 8) (ab : a≠b)
+    (six : (B14.SupportCircle.used D C.rim).card=6) (a b : Fin 8) (ab : a≠b)
     (ha : a∈groups D C V) (hz : b∈groups D C V) :
     (∑ i∈groups D C V∩path a b,mass D C V i)=∑ i∈path a b,edge D C (V.site i) := by
   let S:=groups D C V
@@ -156,22 +159,22 @@ private theorem phase (hu : D.rho≤comparisonRadius) (a b : Fin 8) (ab : a≠b)
   let t:=(fun i=>edge D C (V.site i))
   let arc (k : ℕ) := ∑ j∈Finset.range k,t (along a j)
   have h0 (i) : 0<length (x i) := by
-    have low:=(Radial.lengths D C.rim (V.site i)).2
+    have low:=(DiskCovering.N24.Lower.B15.Radial.lengths D C.rim (V.site i)).2
     change 1-3*D.rho≤length (x i) at low
     linarith only [hu,comparison_lt_quarter,low]
   have id0 : along a 0=a := Fin.ext (by simp [along])
-  obtain ⟨θ,_,start⟩:=DiskRadialShadow.polar_turn (h0 a)
+  obtain ⟨θ,_,start⟩:=DiskCovering.Geometry.Radial.DiskRadialShadow.polar_turn (h0 a)
   let init:=2*Real.pi*θ
   have pts (k) : x (along a k)=polarPoint (length (x (along a k))) (init+2*Real.pi*arc k) := by
     induction k with
     | zero => simpa [arc,id0,init,polarPoint,vsmul,boundaryPoint] using start
     | succ k ih =>
       let i:=along a k
-      have id : 2*Real.pi*t i=SignedAngle.value (x i) (x (rot i)) := by
-        change 2*Real.pi*(SignedAngle.value _ _/(2*Real.pi))=_
+      have id : 2*Real.pi*t i=DiskCovering.Geometry.Basic.SignedAngle.value (x i) (x (rot i)) := by
+        change 2*Real.pi*(DiskCovering.Geometry.Basic.SignedAngle.value _ _/(2*Real.pi))=_
         rw [mul_div_cancel₀ _ (by positivity : 2*Real.pi≠0)]
-        change SignedAngle.value (x i) (Radial.shell D C.rim (finRotate C.rim.size (V.site i))) = _
-        exact congrArg (fun j => SignedAngle.value (x i) (Radial.shell D C.rim j)) (V.next i).symm
+        change DiskCovering.Geometry.Basic.SignedAngle.value (x i) (DiskCovering.N24.Lower.B15.Radial.shell D C.rim (finRotate C.rim.size (V.site i))) = _
+        exact congrArg (fun j => DiskCovering.Geometry.Basic.SignedAngle.value (x i) (DiskCovering.N24.Lower.B15.Radial.shell D C.rim j)) (V.next i).symm
       have z:=second_endpoint_phase (q:=x (rot i)) (h0 i) ih
       rw [←id] at z
       rw [step_along]
@@ -200,7 +203,7 @@ private theorem phase (hu : D.rho≤comparisonRadius) (a b : Fin 8) (ab : a≠b)
 
 /-- Distinct positive fans that are not consecutive block endpoints cannot be joined by a central chord. -/
 theorem nonlocal (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.B=15)
-    (six : (SupportCircle.used D C.rim).card=6) (a b : Fin 8) (ab : a≠b)
+    (six : (B14.SupportCircle.used D C.rim).card=6) (a b : Fin 8) (ab : a≠b)
     (ha : a∈groups D C V) (hz : b∈groups D C V)
     (l : finish D C V a≠b) (r : finish D C V b≠a) :
     ¬VoronoiAdjacent D.center (C.rim.vertex (V.site a)) (C.rim.vertex (V.site b)) := by
@@ -231,7 +234,7 @@ theorem nonlocal (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.B=15)
   have dot0 : dot (point D C V a) (point D C V b)≤0 := by rw [pos];exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (length_nonneg _) (length_nonneg _)) cs
   have loA:=positive_radius D C V u U a ha
   have loB:=positive_radius D C V u U b hz
-  have h:=BoundaryPathSpan.edge_length D.covering adj
+  have h:=DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length D.covering adj
   have sqm:=pow_le_pow_left₀ (length_nonneg _) h 2
   rw [length_sq] at sqm
   change sqDist (point D C V a) (point D C V b) ≤ (2*D.rho)^2 at sqm
@@ -256,7 +259,7 @@ private theorem no_double_edge (a : Fin 8) (two : twice D C V a=true) :
   let O:=C.rim.support s
   have zm : rot a∈zeros D C V := (Finset.mem_filter.mp (of_decide_eq_true two)).2
   have id : guard D C s=guard D C m := by
-    simpa only [s,m,GuardRuns.value,Equiv.symm_apply_apply] using (Finset.mem_filter.mp zm).2
+    simpa only [s,m,DiskCovering.N24.Lower.B15.GuardRuns.value,Equiv.symm_apply_apply] using (Finset.mem_filter.mp zm).2
   have common : C.rim.support m=O := by
     rw [←guard_label D C m,←id,guard_label]
   have v0 : (C.rim.outsideFace s).val={A,B,O} := by
@@ -269,7 +272,7 @@ private theorem no_double_edge (a : Fin 8) (two : twice D C V a=true) :
   have ae : A≠E := C.rim.vertex.injective.ne (V.site.injective.ne distinct.2.1)
   have be : B≠E := C.rim.vertex.injective.ne (V.site.injective.ne distinct.2.2)
   have no (i : Fin C.rim.size) : C.rim.vertex i≠O := fun e=>
-    VoronoiAnnulusLink.vertex_internal C.root C.rim i (e.symm ▸ C.rim.support_outer s)
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.vertex_internal C.root C.rim i (e.symm ▸ C.rim.support_outer s)
   have na : A ≠ O := no s
   have nb : B ≠ O := no m
   have ne : E ≠ O := no t
@@ -284,7 +287,7 @@ private theorem no_double_edge (a : Fin 8) (two : twice D C V a=true) :
   have BO:=pair (C.rim.outsideFace s) nb (by rw [v0];simp) (by rw [v0];simp)
   have BE:=pair (C.rim.outsideFace m) be (by rw [v1];simp) (by rw [v1];simp)
   have EO:=pair (C.rim.outsideFace m) ne (by rw [v1];simp) (by rw [v1];simp)
-  apply VoronoiNoFourClique.no_four_clique D.normalizedCover D.prepared.private_points ⟨v,inj⟩
+  apply DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique.no_four_clique D.normalizedCover D.prepared.private_points ⟨v,inj⟩
   intro i j neq
   change VoronoiAdjacent D.center (v i) (v j)
   fin_cases i <;> fin_cases j <;>
@@ -304,7 +307,7 @@ private theorem no_double_edge (a : Fin 8) (two : twice D C V a=true) :
     | exact chord.symm
 
 theorem chord (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.B=15)
-    (six : (SupportCircle.used D C.rim).card=6) (a b : Fin 8)
+    (six : (B14.SupportCircle.used D C.rim).card=6) (a b : Fin 8)
     (edge : VoronoiAdjacent D.center (C.rim.vertex (V.site a)) (C.rim.vertex (V.site b)))
     (ab : rot a≠b) (ba : rot b≠a) : a∈zeros D C V ∨ b∈zeros D C V := by
   by_contra absent
@@ -327,10 +330,10 @@ structure Placement : Prop where
     rot a≠b → rot b≠a → a∈zeros D C V ∨ b∈zeros D C V
 
 theorem placement (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.B=15)
-    (six : (SupportCircle.used D C.rim).card=6) : Placement D C V := by
+    (six : (B14.SupportCircle.used D C.rim).card=6) : Placement D C V := by
   have u:=groups_actual D C V H hr hb six
   exact ⟨u,positive_radius D C V (D.rho_lt.le.trans hr) u,chord D C V H hr hb six⟩
 
 end
-end DiskCovering.N24.B15.Circle.SixBlock
+end DiskCovering.N24.Lower.B15.Circle.SixBlock
 

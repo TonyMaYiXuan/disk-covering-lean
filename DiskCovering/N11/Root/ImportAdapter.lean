@@ -1,13 +1,30 @@
 module
 
 public import DiskCovering.Geometry.Circle.CircleIntersection
-public import DiskCovering.N11.Root.RadiusBridge
+public import DiskCovering.N11.Root.ExactRoot
+public import DiskCovering.Exact.Root.PolynomialModel
 public import DiskCovering.N11.Root.ShapeData
 
 @[expose] public section
 
-namespace DiskCovering.N11
+namespace DiskCovering.N11.Root
+open Geometry.Circle (circleDenominator mirror otherCirclePoint otherCirclePoint_incidence sqDist_mirror sqDist_mirror_axis sqDist_scale sqDist_sub_center sqNorm_mirror)
+open Geometry.Basic (common_witness_covers sqNorm vsmul vsub)
 noncomputable section
+
+section RadiusBridge
+open Exact.Root.IntervalHorner Exact.Interval.IntervalHorner
+
+/-- Import adapter only: the covering target remains `radius`. -/
+def inverseRadius : ℝ := 1/radius
+
+theorem inverseRadius_positive : 0 < inverseRadius := one_div_pos.mpr radius_positive
+
+theorem inverse_radius_equation : eval inverseRadiusCoeffs inverseRadius = 0 := by
+  rw [inverse_coefficients]
+  exact reciprocal_root radiusCoeffs radius_positive.ne' radius_equation
+
+end RadiusBridge
 
 structure Parameters where
   x : ℝ
@@ -15,6 +32,8 @@ structure Parameters where
   R : ℝ
 
 namespace Parameters
+open Geometry.Circle (circleDenominator mirror otherCirclePoint otherCirclePoint_incidence sqDist_mirror sqDist_mirror_axis sqDist_scale sqDist_sub_center sqNorm_mirror)
+open Geometry.Basic (common_witness_covers sqNorm vsmul vsub)
 def y (z : Parameters) : ℝ := Real.sqrt (1-z.x^2)
 def e (z : Parameters) : ℝ := (z.R^2-z.b^2-1)/(2*z.b)
 def f (z : Parameters) : ℝ := Real.sqrt (1-z.e^2)
@@ -68,9 +87,7 @@ def witnesses (z : Parameters) : Fin 9 → Point :=
 
 /-- Original 29-node order: anchors, centers, then interior witnesses. -/
 def nodes (z : Parameters) : Fin 29 → Point :=
-  ![z.q0,z.q1,z.q2,z.q3,(-z.R,0),mirror z.q3,mirror z.q2,mirror z.q1,mirror z.q0,
-    z.c0,z.c1,z.c2,z.c3,mirror z.c3,z.c5,mirror z.c5,z.c7,mirror z.c7,z.c9,mirror z.c9,
-    z.p0,mirror z.p0,z.p2,mirror z.p2,z.p4,mirror z.p4,z.p6,mirror z.p6,z.p8]
+  (fun (i : Fin 29) => match i.val with | 0 => z.q0 | 1 => z.q1 | 2 => z.q2 | 3 => z.q3 | 4 => (-z.R,0) | 5 => mirror z.q3 | 6 => mirror z.q2 | 7 => mirror z.q1 | 8 => mirror z.q0 | 9 => z.c0 | 10 => z.c1 | 11 => z.c2 | 12 => z.c3 | 13 => mirror z.c3 | 14 => z.c5 | 15 => mirror z.c5 | 16 => z.c7 | 17 => mirror z.c7 | 18 => z.c9 | 19 => mirror z.c9 | 20 => z.p0 | 21 => mirror z.p0 | 22 => z.p2 | 23 => mirror z.p2 | 24 => z.p4 | 25 => mirror z.p4 | 26 => z.p6 | 27 => mirror z.p6 | _ => z.p8)
 
 def normalizedCenters (z : Parameters) : Fin 11 → Point :=
   fun i => vsmul (1/z.R) (z.centers i)
@@ -292,10 +309,10 @@ end Parameters
 
 /-- Actual shape expressions, not freely chosen center coordinates. -/
 def candidateParameters : Parameters :=
-  ⟨IntervalHorner.eval shapeXCoeffs inverseRadius /
-      (1701*IntervalHorner.eval (IntervalHorner.derivativeCoeffs inverseRadiusCoeffs) inverseRadius),
-   IntervalHorner.eval shapeBCoeffs inverseRadius /
-      (105*IntervalHorner.eval (IntervalHorner.derivativeCoeffs inverseRadiusCoeffs) inverseRadius),
+  ⟨Exact.Interval.IntervalHorner.eval shapeXCoeffs inverseRadius /
+      (1701*Exact.Interval.IntervalHorner.eval (Exact.Interval.IntervalHorner.derivativeCoeffs inverseRadiusCoeffs) inverseRadius),
+   Exact.Interval.IntervalHorner.eval shapeBCoeffs inverseRadius /
+      (105*Exact.Interval.IntervalHorner.eval (Exact.Interval.IntervalHorner.derivativeCoeffs inverseRadiusCoeffs) inverseRadius),
    inverseRadius⟩
 
 def candidateCenters : Fin 11 → Point := candidateParameters.normalizedCenters
@@ -328,4 +345,4 @@ theorem candidate_feasible_of_outer_cover
 
 
 end
-end DiskCovering.N11
+end DiskCovering.N11.Root

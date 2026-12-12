@@ -7,9 +7,12 @@ meta import DiskCovering.Geometry.Basic.PrincipalAngleLift
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle
-open CentralPatchBoundary CentralRootBlock UnitDiskVoronoi SignedAngle
-open CoreLabels CoreCatalogue
+namespace DiskCovering.N24.Lower.B15.Circle
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.SignedAngle
+open DiskCovering.N24.Lower.B15.Circle.CoreLabels DiskCovering.N24.Lower.B15.Circle.CoreCatalogue
 open scoped BigOperators Classical
 
 abbrev Site := Fin 9
@@ -50,15 +53,15 @@ theorem site_act (a : Action) (j : Port) :
 theorem forward_step (a : Action) (h : a.val<8) (j : Port) :
     sitePort a (finRotate 8 j)=finRotate 8 (sitePort a j) := by
   apply Fin.ext
-  simp only [sitePort,ite_eq_left h,FiniteDirectedCycles.finRotate_val]
+  simp only [sitePort,ite_eq_left h,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   omega
 theorem backward_step (a : Action) (h : ¬a.val<8) (j : Port) :
     sitePort a j=finRotate 8 (sitePort a (finRotate 8 j)) := by
   apply Fin.ext
-  simp only [sitePort,ite_eq_right h,FiniteDirectedCycles.finRotate_val]
+  simp only [sitePort,ite_eq_right h,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   omega
 
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
 variable (H : ActualLayer D C) (L : Labels D C) (i : Core) (a : Action)
 variable (familyEq : (family D C L).image vertices=pattern i a)
 
@@ -79,14 +82,14 @@ variable (proj : Point → Point)
 variable {T : ℝ} (contract : ∀ {p q : Point}, sqDist p q≤D.rho^2 → sqDist (proj p) (proj q)≤T)
 noncomputable def positionBy (F : Port → VoronoiFace D.center) (v : V) : Point :=
   if h : v.val<8 then
-    proj (Radial.witness D C.rim (Fin.cast H.shells.symm (edgePort a ⟨v.val,h⟩)))
+    proj (DiskCovering.N24.Lower.B15.Radial.witness D C.rim (Fin.cast H.shells.symm (edgePort a ⟨v.val,h⟩)))
   else if h' : v.val<17 then
     proj (D.center (L.site (act a ⟨v.val-8,by omega⟩)))
   else proj (F ⟨v.val-17,by omega⟩).witness
 
 theorem positionBy_anchor (F : Port → VoronoiFace D.center) (j : Port) :
     positionBy D C H L a proj F (anchor j)=
-      proj (Radial.witness D C.rim (Fin.cast H.shells.symm (edgePort a j))) := by
+      proj (DiskCovering.N24.Lower.B15.Radial.witness D C.rim (Fin.cast H.shells.symm (edgePort a j))) := by
   simp [positionBy,anchor,j.isLt]
 
 theorem positionBy_site (F : Port → VoronoiFace D.center) (v : Site) :
@@ -109,7 +112,7 @@ theorem outside_pair_by (F : Port → VoronoiFace D.center) (j : Port) :
   dsimp only
   rw [positionBy_anchor,positionBy_site,positionBy_site,site_act,site_act,shell_cast D C L H.shells,
     shell_cast D C L H.shells]
-  have h:=Radial.outside_rods D C.rim (Fin.cast H.shells.symm (edgePort a j))
+  have h:=DiskCovering.N24.Lower.B15.Radial.outside_rods D C.rim (Fin.cast H.shells.symm (edgePort a j))
   change sqDist _ (D.center _)≤_ ∧ sqDist _ (D.center _)≤_ ∧ _ at h
   by_cases dir : a.val<8
   · rw [edgePort,ite_eq_left dir,←transport_step D C H.shells,←forward_step a dir] at h
@@ -137,18 +140,18 @@ theorem forty_rods_by :
     · simp only [ite_eq_right ev]; exact (outside_pair_by D C H L a proj contract F _).2
 
 
-noncomputable abbrev position := positionBy D C H L a Radial.project
+noncomputable abbrev position := positionBy D C H L a DiskCovering.N24.Lower.B15.Radial.project
 theorem position_anchor (F : Port → VoronoiFace D.center) (j : Port) :
     position D C H L a F (anchor j)=
-      Radial.project (Radial.witness D C.rim (Fin.cast H.shells.symm (edgePort a j))) :=
-  positionBy_anchor D C H L a Radial.project F j
+      DiskCovering.N24.Lower.B15.Radial.project (DiskCovering.N24.Lower.B15.Radial.witness D C.rim (Fin.cast H.shells.symm (edgePort a j))) :=
+  positionBy_anchor D C H L a DiskCovering.N24.Lower.B15.Radial.project F j
 
 include familyEq in
 theorem forty_rods (hu : D.rho≤comparisonRadius) :
     ∃ F : Port → VoronoiFace D.center,
       (∀ f,F f∈original D C ∧ ∀ k,L.site (act a (corner i f k))∈(F f).val) ∧
       ∀ n : Rod,let z:=position D C H L a F
-                sqDist (z (rod i n).1) (z (rod i n).2)≤Radial.tau^2 :=
-  forty_rods_by D C H L i a familyEq Radial.project (Radial.project_rod D hu)
+                sqDist (z (rod i n).1) (z (rod i n).2)≤DiskCovering.N24.Lower.B15.Radial.tau^2 :=
+  forty_rods_by D C H L i a familyEq DiskCovering.N24.Lower.B15.Radial.project (DiskCovering.N24.Lower.B15.Radial.project_rod D hu)
 
-end DiskCovering.N24.B15.Circle
+end DiskCovering.N24.Lower.B15.Circle

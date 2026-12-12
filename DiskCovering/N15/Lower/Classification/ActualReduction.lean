@@ -8,9 +8,11 @@ public import DiskCovering.N15.Lower.Classification.ActualWinding
 
 /-! The actual target-radius reduction through the first inner cycle.
 The remaining numerical capacity estimates and classification are separate. -/
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open DiskCovering.Proof (StrictCaseCover)
+open Geometry.Basic (blend length)
 
-open FiniteDirectedCycles PolarChordDistance
+open Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 /-- The existing real boundary reduction retains a cycle on the same
@@ -44,4 +46,4 @@ theorem actual_case_cover : StrictCaseCover 15 radius WindingCore := by
   exact ⟨ρ, (), D, slack, below, model⟩
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

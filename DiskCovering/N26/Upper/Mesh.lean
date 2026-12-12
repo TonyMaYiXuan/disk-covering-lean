@@ -5,7 +5,9 @@ public import DiskCovering.N26.Upper.Patches
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
-open MeshCertificate
+open DiskCovering.N26.Root (centersAt anchorsAt)
+open Geometry.Basic (InTriangle cross sqNorm)
+open Geometry.Rod.MeshCertificate
 
 def patches : List Patch :=
   [ .inner 0 1 16,
@@ -157,7 +159,7 @@ def steps : List Step :=
     .merge 24 25 22 42 ]
 
 def initial : List Face :=
-  (List.finRange 16).map (fun i => (Face.mk 42 (26+i.val) (26+(next i).val)).normalize)
+  (List.finRange 16).map (fun i => (Geometry.Rod.MeshCertificate.Face.mk 42 (26+i.val) (26+(next i).val)).normalize)
 
 def terminalCheck : Bool :=
   (run steps initial).all (fun f => (patches.map Patch.face).contains f)
@@ -175,7 +177,7 @@ theorem terminal_represented {f : Face} (hf : f ∈ run steps initial) :
 theorem initial_contains (z : Root.Variables) (i : Fin 16) {p : Point}
     (hp : InTriangle (0,0) (anchorsAt z i) (anchorsAt z (next i)) p) :
     Contains (vertex z) initial p := by
-  refine ⟨(Face.mk 42 (26+i.val) (26+(next i).val)).normalize, ?_, ?_⟩
+  refine ⟨(Geometry.Rod.MeshCertificate.Face.mk 42 (26+i.val) (26+(next i).val)).normalize, ?_, ?_⟩
   · exact List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩
   · simpa only [normalized_vertices, vertex_origin, vertex_anchor] using hp
 
@@ -189,7 +191,7 @@ theorem covers_of_geometric_data (z : Root.Variables) (r : ℝ) (hr : 0 ≤ r)
     (hv : ∀ s ∈ steps, s.Valid (vertex z))
     (hw : ∀ i j k, Patch.inner i j k ∈ patches → InnerWitness z r i j k) :
     covers 26 (centersAt z) r := by
-  apply FiniteRadialFan.covers_of_fan (by decide : 0 < 16) (anchorsAt z) (centersAt z)
+  apply Geometry.FiniteComplex.FiniteRadialFan.covers_of_fan (by decide : 0 < 16) (anchorsAt z) (centersAt z)
     (fun i => owner (next i)) r hr hrsmall 0 5 10 h05 h510 h100 hunit hcross
     (fun i => (endpoints i).2) (fun i => (endpoints (next i)).1)
   intro i p hp

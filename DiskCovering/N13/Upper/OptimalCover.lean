@@ -1,5 +1,6 @@
 module
 
+public import DiskCovering.N13.Configuration
 public import DiskCovering.N13.Upper.Bounds
 public import DiskCovering.N13.Root.Equations
 meta import DiskCovering.N13.Upper.Bounds
@@ -11,12 +12,17 @@ meta import DiskCovering.N13.Root.Polynomial
 meta import DiskCovering.Exact.Interval.IntervalArithmetic
 meta import DiskCovering.Exact.Interval.Interval
 meta import DiskCovering.Geometry.Rod.MeshCertificate
+meta import DiskCovering.N13.Configuration
 
 @[expose] public section
 
 namespace DiskCovering.N13.Upper
+open Root (anchor_sqNorm covers_frame_iff_source rod_sqDist sourceCenter)
+open Geometry.Basic (InTriangle cross disk_contains_barycentric sqNorm switching_triangle_covered)
+open Geometry.Rod (orient orient_reverse triangle_of_halfplanes)
+open Geometry.Circle (CircularCap)
 
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 set_option maxRecDepth 4096
 
@@ -40,7 +46,7 @@ theorem rim {i : Fin 10} : 0 < cross (vertex i.val) (vertex ((i.val+1)%10)) := b
     exact_mod_cast hq).trans_le (cross_mem (vertex_mem _) (vertex_mem _)).1
 
 theorem regions (p : Point) (hp : inUnitDisk p) :
-    MeshCertificate.Contains vertex fan p ∨
+    Geometry.Rod.MeshCertificate.Contains vertex fan p ∨
       ∃ i : Fin 10, CircularCap (vertex i.val) (vertex ((i.val+1)%10)) p := by
   classical
   by_cases hi : ∀ i : Fin 10, 0 ≤ orient (vertex i.val) (vertex ((i.val+1)%10)) p
@@ -49,7 +55,7 @@ theorem regions (p : Point) (hp : inUnitDisk p) :
     have inFan (j k : Nat) (hm : (⟨0,j,k⟩ : Face) ∈ fan)
         (h1 : 0 ≤ orient (vertex 0) (vertex j) p)
         (h2 : 0 ≤ orient (vertex j) (vertex k) p)
-        (h3 : orient (vertex 0) (vertex k) p ≤ 0) : MeshCertificate.Contains vertex fan p := by
+        (h3 : orient (vertex 0) (vertex k) p ≤ 0) : Geometry.Rod.MeshCertificate.Contains vertex fan p := by
       have ha := positive_sound (List.all_eq_true.mp allPos ⟨0,j,k⟩ hm)
       exact ⟨⟨0,j,k⟩,hm,triangle_of_halfplanes ha h1 h2 (by rw [orient_reverse]; linarith)⟩
     have h1 : 0 ≤ orient (vertex 0) (vertex 1) p := hi 0
@@ -93,25 +99,25 @@ theorem cap_covered (i : Fin 10) (p : Point)
       mul_pos (sub_pos.mpr (show radius < 1 by linarith [radius_bounds.2]))
         (show 0 < 1+radius by linarith [radius_bounds.1])]
   fin_cases i
-  · exact ⟨1, CircularCap.distance_le (anchor_sqNorm 0) (anchor_sqNorm 1) small
+  · exact ⟨1, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 0) (anchor_sqNorm 1) small
       (rod_sqDist 1).le (rod_sqDist 2).le h⟩
-  · exact ⟨2, CircularCap.distance_le (anchor_sqNorm 1) (anchor_sqNorm 2) small
+  · exact ⟨2, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 1) (anchor_sqNorm 2) small
       (rod_sqDist 3).le (rod_sqDist 4).le h⟩
-  · exact ⟨3, CircularCap.distance_le (anchor_sqNorm 2) (anchor_sqNorm 3) small
+  · exact ⟨3, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 2) (anchor_sqNorm 3) small
       (rod_sqDist 5).le (rod_sqDist 6).le h⟩
-  · exact ⟨4, CircularCap.distance_le (anchor_sqNorm 3) (anchor_sqNorm 4) small
+  · exact ⟨4, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 3) (anchor_sqNorm 4) small
       (rod_sqDist 7).le (rod_sqDist 8).le h⟩
-  · exact ⟨5, CircularCap.distance_le (anchor_sqNorm 4) (anchor_sqNorm 5) small
+  · exact ⟨5, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 4) (anchor_sqNorm 5) small
       (rod_sqDist 9).le (rod_sqDist 10).le h⟩
-  · exact ⟨6, CircularCap.distance_le (anchor_sqNorm 5) (anchor_sqNorm 6) small
+  · exact ⟨6, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 5) (anchor_sqNorm 6) small
       (rod_sqDist 11).le (rod_sqDist 12).le h⟩
-  · exact ⟨7, CircularCap.distance_le (anchor_sqNorm 6) (anchor_sqNorm 7) small
+  · exact ⟨7, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 6) (anchor_sqNorm 7) small
       (rod_sqDist 13).le (rod_sqDist 14).le h⟩
-  · exact ⟨8, CircularCap.distance_le (anchor_sqNorm 7) (anchor_sqNorm 8) small
+  · exact ⟨8, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 7) (anchor_sqNorm 8) small
       (rod_sqDist 15).le (rod_sqDist 16).le h⟩
-  · exact ⟨9, CircularCap.distance_le (anchor_sqNorm 8) (anchor_sqNorm 9) small
+  · exact ⟨9, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 8) (anchor_sqNorm 9) small
       (rod_sqDist 17).le (rod_sqDist 18).le h⟩
-  · exact ⟨0, CircularCap.distance_le (anchor_sqNorm 9) (anchor_sqNorm 0) small
+  · exact ⟨0, Geometry.Circle.CircularCap.distance_le (anchor_sqNorm 9) (anchor_sqNorm 0) small
       (rod_sqDist 19).le (rod_sqDist 0).le h⟩
 
 def CoveredFace (f : Face) : Prop := ∀ p, f.Contains vertex p →
@@ -147,7 +153,7 @@ private theorem face2 : CoveredFace ⟨0, 11, 10⟩ := by
   intro p hp
   change InTriangle (vertex 0) (vertex 11) (vertex 10) p at hp
   have ht := switching_triangle_covered (rod_sqDist 1).le
-    (rod_sqDist 0).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 0).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨1,h⟩) (fun h => ⟨0,h⟩)
 
 private theorem face3 : CoveredFace ⟨1, 2, 12⟩ := by
@@ -167,7 +173,7 @@ private theorem face4 : CoveredFace ⟨1, 12, 11⟩ := by
   intro p hp
   change InTriangle (vertex 1) (vertex 12) (vertex 11) p at hp
   have ht := switching_triangle_covered (rod_sqDist 3).le
-    (rod_sqDist 2).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 2).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨2,h⟩) (fun h => ⟨1,h⟩)
 
 private theorem face5 : CoveredFace ⟨2, 3, 13⟩ := by
@@ -187,7 +193,7 @@ private theorem face6 : CoveredFace ⟨2, 13, 12⟩ := by
   intro p hp
   change InTriangle (vertex 2) (vertex 13) (vertex 12) p at hp
   have ht := switching_triangle_covered (rod_sqDist 5).le
-    (rod_sqDist 4).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 4).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨3,h⟩) (fun h => ⟨2,h⟩)
 
 private theorem face7 : CoveredFace ⟨3, 4, 14⟩ := by
@@ -207,7 +213,7 @@ private theorem face8 : CoveredFace ⟨3, 14, 13⟩ := by
   intro p hp
   change InTriangle (vertex 3) (vertex 14) (vertex 13) p at hp
   have ht := switching_triangle_covered (rod_sqDist 7).le
-    (rod_sqDist 6).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 6).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨4,h⟩) (fun h => ⟨3,h⟩)
 
 private theorem face9 : CoveredFace ⟨4, 5, 15⟩ := by
@@ -227,7 +233,7 @@ private theorem face10 : CoveredFace ⟨4, 15, 14⟩ := by
   intro p hp
   change InTriangle (vertex 4) (vertex 15) (vertex 14) p at hp
   have ht := switching_triangle_covered (rod_sqDist 9).le
-    (rod_sqDist 8).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 8).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨5,h⟩) (fun h => ⟨4,h⟩)
 
 private theorem face11 : CoveredFace ⟨5, 6, 16⟩ := by
@@ -247,7 +253,7 @@ private theorem face12 : CoveredFace ⟨5, 16, 15⟩ := by
   intro p hp
   change InTriangle (vertex 5) (vertex 16) (vertex 15) p at hp
   have ht := switching_triangle_covered (rod_sqDist 11).le
-    (rod_sqDist 10).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 10).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨6,h⟩) (fun h => ⟨5,h⟩)
 
 private theorem face13 : CoveredFace ⟨6, 7, 17⟩ := by
@@ -267,7 +273,7 @@ private theorem face14 : CoveredFace ⟨6, 17, 16⟩ := by
   intro p hp
   change InTriangle (vertex 6) (vertex 17) (vertex 16) p at hp
   have ht := switching_triangle_covered (rod_sqDist 13).le
-    (rod_sqDist 12).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 12).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨7,h⟩) (fun h => ⟨6,h⟩)
 
 private theorem face15 : CoveredFace ⟨7, 8, 18⟩ := by
@@ -287,7 +293,7 @@ private theorem face16 : CoveredFace ⟨7, 18, 17⟩ := by
   intro p hp
   change InTriangle (vertex 7) (vertex 18) (vertex 17) p at hp
   have ht := switching_triangle_covered (rod_sqDist 15).le
-    (rod_sqDist 14).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 14).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨8,h⟩) (fun h => ⟨7,h⟩)
 
 private theorem face17 : CoveredFace ⟨8, 9, 19⟩ := by
@@ -307,14 +313,14 @@ private theorem face18 : CoveredFace ⟨8, 19, 18⟩ := by
   intro p hp
   change InTriangle (vertex 8) (vertex 19) (vertex 18) p at hp
   have ht := switching_triangle_covered (rod_sqDist 17).le
-    (rod_sqDist 16).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 16).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨9,h⟩) (fun h => ⟨8,h⟩)
 
 private theorem face19 : CoveredFace ⟨9, 10, 19⟩ := by
   intro p hp
   change InTriangle (vertex 9) (vertex 10) (vertex 19) p at hp
   have ht := switching_triangle_covered (rod_sqDist 19).le
-    (rod_sqDist 18).le (MeshCertificate.triangle_cycle.mp hp)
+    (rod_sqDist 18).le (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
   exact ht.elim (fun h => ⟨0,h⟩) (fun h => ⟨9,h⟩)
 
 private theorem face20 : CoveredFace ⟨10, 11, 20⟩ := by
@@ -323,7 +329,7 @@ private theorem face20 : CoveredFace ⟨10, 11, 20⟩ := by
   have h0 := distance_sound (wx := 0.56878191710999470576) (wy := 0.06679623442179143111) (j := 10) (by native_decide)
   have h1 := distance_sound (wx := 0.56878191710999470576) (wy := 0.06679623442179143111) (j := 11) (by native_decide)
   have h2 := distance_sound (wx := 0.56878191710999470576) (wy := 0.06679623442179143111) (j := 20) (by native_decide)
-  rcases QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
   · exact ⟨0, h⟩
   · exact ⟨1, h⟩
   · exact ⟨10, h⟩
@@ -331,7 +337,7 @@ private theorem face20 : CoveredFace ⟨10, 11, 20⟩ := by
 private theorem face21 : CoveredFace ⟨10, 20, 22⟩ := by
   intro p hp
   change InTriangle (vertex 10) (vertex 20) (vertex 22) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 20).le (rod_sqDist 21).le (rod_sqDist 22).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 20).le (rod_sqDist 21).le (rod_sqDist 22).le hp with h | h | h
   · exact ⟨0, h⟩
   · exact ⟨10, h⟩
   · exact ⟨12, h⟩
@@ -342,7 +348,7 @@ private theorem face22 : CoveredFace ⟨10, 22, 19⟩ := by
   have h0 := distance_sound (wx := 0.43033539731774933523) (wy := -0.37787041691514644537) (j := 10) (by native_decide)
   have h1 := distance_sound (wx := 0.43033539731774933523) (wy := -0.37787041691514644537) (j := 22) (by native_decide)
   have h2 := distance_sound (wx := 0.43033539731774933523) (wy := -0.37787041691514644537) (j := 19) (by native_decide)
-  rcases QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
   · exact ⟨0, h⟩
   · exact ⟨12, h⟩
   · exact ⟨9, h⟩
@@ -350,7 +356,7 @@ private theorem face22 : CoveredFace ⟨10, 22, 19⟩ := by
 private theorem face23 : CoveredFace ⟨11, 12, 20⟩ := by
   intro p hp
   change InTriangle (vertex 11) (vertex 12) (vertex 20) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 23).le (rod_sqDist 24).le (rod_sqDist 25).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 23).le (rod_sqDist 24).le (rod_sqDist 25).le hp with h | h | h
   · exact ⟨1, h⟩
   · exact ⟨2, h⟩
   · exact ⟨10, h⟩
@@ -361,7 +367,7 @@ private theorem face24 : CoveredFace ⟨12, 13, 20⟩ := by
   have h0 := distance_sound (wx := 0.22304103736749614217) (wy := 0.50521772187193447756) (j := 12) (by native_decide)
   have h1 := distance_sound (wx := 0.22304103736749614217) (wy := 0.50521772187193447756) (j := 13) (by native_decide)
   have h2 := distance_sound (wx := 0.22304103736749614217) (wy := 0.50521772187193447756) (j := 20) (by native_decide)
-  rcases QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
   · exact ⟨2, h⟩
   · exact ⟨3, h⟩
   · exact ⟨10, h⟩
@@ -369,7 +375,7 @@ private theorem face24 : CoveredFace ⟨12, 13, 20⟩ := by
 private theorem face25 : CoveredFace ⟨13, 14, 21⟩ := by
   intro p hp
   change InTriangle (vertex 13) (vertex 14) (vertex 21) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 26).le (rod_sqDist 27).le (rod_sqDist 28).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 26).le (rod_sqDist 27).le (rod_sqDist 28).le hp with h | h | h
   · exact ⟨3, h⟩
   · exact ⟨4, h⟩
   · exact ⟨11, h⟩
@@ -377,7 +383,7 @@ private theorem face25 : CoveredFace ⟨13, 14, 21⟩ := by
 private theorem face26 : CoveredFace ⟨13, 21, 20⟩ := by
   intro p hp
   change InTriangle (vertex 13) (vertex 21) (vertex 20) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 29).le (rod_sqDist 31).le (rod_sqDist 30).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 29).le (rod_sqDist 31).le (rod_sqDist 30).le hp with h | h | h
   · exact ⟨3, h⟩
   · exact ⟨11, h⟩
   · exact ⟨10, h⟩
@@ -385,7 +391,7 @@ private theorem face26 : CoveredFace ⟨13, 21, 20⟩ := by
 private theorem face27 : CoveredFace ⟨14, 15, 21⟩ := by
   intro p hp
   change InTriangle (vertex 14) (vertex 15) (vertex 21) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 32).le (rod_sqDist 33).le (rod_sqDist 34).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 32).le (rod_sqDist 33).le (rod_sqDist 34).le hp with h | h | h
   · exact ⟨4, h⟩
   · exact ⟨5, h⟩
   · exact ⟨11, h⟩
@@ -393,7 +399,7 @@ private theorem face27 : CoveredFace ⟨14, 15, 21⟩ := by
 private theorem face28 : CoveredFace ⟨15, 16, 21⟩ := by
   intro p hp
   change InTriangle (vertex 15) (vertex 16) (vertex 21) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 35).le (rod_sqDist 36).le (rod_sqDist 37).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 35).le (rod_sqDist 36).le (rod_sqDist 37).le hp with h | h | h
   · exact ⟨5, h⟩
   · exact ⟨6, h⟩
   · exact ⟨11, h⟩
@@ -401,7 +407,7 @@ private theorem face28 : CoveredFace ⟨15, 16, 21⟩ := by
 private theorem face29 : CoveredFace ⟨16, 17, 21⟩ := by
   intro p hp
   change InTriangle (vertex 16) (vertex 17) (vertex 21) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 38).le (rod_sqDist 39).le (rod_sqDist 40).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 38).le (rod_sqDist 39).le (rod_sqDist 40).le hp with h | h | h
   · exact ⟨6, h⟩
   · exact ⟨7, h⟩
   · exact ⟨11, h⟩
@@ -412,7 +418,7 @@ private theorem face30 : CoveredFace ⟨17, 18, 22⟩ := by
   have h0 := distance_sound (wx := -0.10317648754583604032) (wy := -0.54253743028581913332) (j := 17) (by native_decide)
   have h1 := distance_sound (wx := -0.10317648754583604032) (wy := -0.54253743028581913332) (j := 18) (by native_decide)
   have h2 := distance_sound (wx := -0.10317648754583604032) (wy := -0.54253743028581913332) (j := 22) (by native_decide)
-  rcases QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
   · exact ⟨7, h⟩
   · exact ⟨8, h⟩
   · exact ⟨12, h⟩
@@ -420,7 +426,7 @@ private theorem face30 : CoveredFace ⟨17, 18, 22⟩ := by
 private theorem face31 : CoveredFace ⟨17, 22, 21⟩ := by
   intro p hp
   change InTriangle (vertex 17) (vertex 22) (vertex 21) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 41).le (rod_sqDist 43).le (rod_sqDist 42).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 41).le (rod_sqDist 43).le (rod_sqDist 42).le hp with h | h | h
   · exact ⟨7, h⟩
   · exact ⟨12, h⟩
   · exact ⟨11, h⟩
@@ -428,7 +434,7 @@ private theorem face31 : CoveredFace ⟨17, 22, 21⟩ := by
 private theorem face32 : CoveredFace ⟨18, 19, 22⟩ := by
   intro p hp
   change InTriangle (vertex 18) (vertex 19) (vertex 22) p at hp
-  rcases QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 44).le (rod_sqDist 45).le (rod_sqDist 46).le hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness (rod_sqDist 44).le (rod_sqDist 45).le (rod_sqDist 46).le hp with h | h | h
   · exact ⟨8, h⟩
   · exact ⟨9, h⟩
   · exact ⟨12, h⟩
@@ -439,7 +445,7 @@ private theorem face33 : CoveredFace ⟨20, 21, 22⟩ := by
   have h0 := distance_sound (wx := 0.03404965701116063198) (wy := -0.01060132685718953756) (j := 20) (by native_decide)
   have h1 := distance_sound (wx := 0.03404965701116063198) (wy := -0.01060132685718953756) (j := 21) (by native_decide)
   have h2 := distance_sound (wx := 0.03404965701116063198) (wy := -0.01060132685718953756) (j := 22) (by native_decide)
-  rcases QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
+  rcases Geometry.Basic.QuadrilateralFiveDisks.triangle_common_witness h0 h1 h2 hp with h | h | h
   · exact ⟨10, h⟩
   · exact ⟨11, h⟩
   · exact ⟨12, h⟩
@@ -485,12 +491,12 @@ theorem terminal_covered {f : Face} (hf : f ∈ run steps fan) : CoveredFace f :
 
 end DiskCovering.N13.Upper
 
-namespace DiskCovering.N13
+namespace DiskCovering.N13.Upper
 
 /-- The publicly oriented centers cover the unit disk at the isolated radius. -/
 theorem covers_optimal : covers 13 centers radius := by
-  apply covers_iff_source.mpr
-  exact MeshCertificate.covers_of_regions (Real.sqrt_nonneg _) Upper.regions Upper.mesh_valid
+  apply Root.covers_frame_iff_source.mpr
+  exact Geometry.Rod.MeshCertificate.covers_of_regions (Real.sqrt_nonneg _) Upper.regions Upper.mesh_valid
     (fun _ hf => Upper.terminal_covered hf) Upper.cap_covered
 
-end DiskCovering.N13
+end DiskCovering.N13.Upper

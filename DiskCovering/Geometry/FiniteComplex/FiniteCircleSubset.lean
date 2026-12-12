@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCircularSampling
 
 /-! An embedded cycle of length at least three using only edges of a
 larger simple cycle contains every vertex of that larger cycle. -/
-namespace DiskCovering.FiniteDirectedCycles
+namespace DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open Function
 
 theorem cyclic_embedding_surjective {n b : ℕ} (hn : 3≤n)
@@ -24,7 +24,7 @@ theorem cyclic_embedding_surjective {n b : ℕ} (hn : 3≤n)
         have he : v p=v (finRotate n i) := (finRotate b).injective (hpF.trans hb.symm)
         have hi := congrArg (finRotate n) (hinj he)
         rw [hp] at hi
-        exact False.elim (DiskCovering.FiniteCyclicList.rotate_twice_ne hn i hi.symm)
+        exact False.elim (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne hn i hi.symm)
       · rw [hp] at hpB
         exact ⟨p,hpB.symm⟩
   let zero : Fin n := ⟨0,by omega⟩
@@ -45,4 +45,4 @@ theorem ordered_full_value {n b : ℕ} (S : Finset (Fin b)) (hc : S.card=n)
     rw [hs,Fin.card_Iio]
   exact he.symm.trans h
 
-end DiskCovering.FiniteDirectedCycles
+end DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles

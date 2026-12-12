@@ -16,9 +16,10 @@ input.  In all four phase parents the certified support accounting gives
 at least six distinct supporters, while these arcs have at most five
 vertices, so the escape support is automatic.
 -/
-namespace DiskCovering.N27.Residual.OwnerArcFilling
+namespace DiskCovering.N27.Lower.Residual.OwnerArcFilling
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteLinkEuler
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -137,7 +138,7 @@ theorem closedChain_zero_outside (start : Fin C.ownerCycle.count) (length : ℕ)
 def filling (start : Fin C.ownerCycle.count) (length : ℕ)
     (chord : (actualLinkSkeleton C.centers).Adj (site C start 0) (site C start length)) :
     ActualFaceFilling C :=
-  ActualFaceFilling.ofCycle (closedChain C start length chord)
+  DiskCovering.N27.Lower.Residual.ActualFaceFilling.ofCycle (closedChain C start length chord)
     (closedChain_closed C start length chord)
 
 def supporters : Finset (Fin C.siteCount) := Finset.univ.image C.actualBoundary.support
@@ -159,7 +160,7 @@ theorem escape_support (start : Fin C.ownerCycle.count) (length : ℕ)
 premise.  It can be reused outside the four phase parents whenever that
 same geometric premise has been proved. -/
 theorem supported_on_arc_of_connected
-    (hconn : (MixedIncidence.system C).graph.Connected)
+    (hconn : (DiskCovering.N27.Lower.Residual.MixedIncidence.system C).graph.Connected)
     (start : Fin C.ownerCycle.count) (length : ℕ)
     (chord : (actualLinkSkeleton C.centers).Adj (site C start 0) (site C start length))
     (escape : Fin C.actualBoundary.size)
@@ -168,7 +169,7 @@ theorem supported_on_arc_of_connected
   apply (filling C start length chord).support_inside
     (vertices C start length) (vertices_owners C start length)
     (closedChain_zero_outside C start length chord) hconn
-    (MixedIncidence.boundaryFace C escape) (C.actualBoundary.support escape)
+    (DiskCovering.N27.Lower.Residual.MixedIncidence.boundaryFace C escape) (C.actualBoundary.support escape)
     (C.actualBoundary.support_outer escape) ?_ hout
   change C.actualBoundary.support escape∈(C.actualBoundary.outsideFace escape).val
   rw [C.actualBoundary.outside_vertices]
@@ -180,40 +181,40 @@ theorem supported_on_arc (ha : C.outsideBlock.card=0)
     (hcount : length+1<(supporters C).card) :
     ∀ f∈(filling C start length chord).faces, f.val⊆vertices C start length := by
   obtain ⟨escape,hout⟩ := escape_support C start length hcount
-  exact supported_on_arc_of_connected C (MixedIncidence.system_connected C ha)
+  exact supported_on_arc_of_connected C (DiskCovering.N27.Lower.Residual.MixedIncidence.system_connected C ha)
     start length chord escape hout
 
 theorem supporters_card {b k : ℕ} (hB : C.owners.card=b) (hk : C.interfaceShell.card=k) :
-    (supporters C).card=(SupportAccounting.used (BoundaryLabels.support C hB hk)).card := by
+    (supporters C).card=(Classification.SupportAccounting.used (Classification.BoundaryLabels.support C hB hk)).card := by
   let owner : Fin b → Fin C.siteCount := fun i =>
-    C.ownerCycle.owner (BoundaryLabels.ownerIndex C hB i)
+    C.ownerCycle.owner (Classification.BoundaryLabels.ownerIndex C hB i)
   have hinj : Function.Injective owner := by
     intro i j he
     have hi := C.ownerCycle.owner_injective he
-    exact Fin.ext (by simpa only [BoundaryLabels.ownerIndex,Fin.val_cast] using congrArg Fin.val hi)
+    exact Fin.ext (by simpa only [Classification.BoundaryLabels.ownerIndex,Fin.val_cast] using congrArg Fin.val hi)
   have himage : supporters C=
-      (SupportAccounting.used (BoundaryLabels.support C hB hk)).image owner := by
+      (Classification.SupportAccounting.used (Classification.BoundaryLabels.support C hB hk)).image owner := by
     ext v
-    simp only [supporters,SupportAccounting.used,Finset.mem_image,Finset.mem_univ,true_and]
+    simp only [supporters,Classification.SupportAccounting.used,Finset.mem_image,Finset.mem_univ,true_and]
     constructor
     · rintro ⟨j,hj⟩
-      let q := (BoundaryLabels.shellEquiv C hk).symm j
-      refine ⟨BoundaryLabels.support C hB hk q,⟨q,rfl⟩,?_⟩
+      let q := (Classification.BoundaryLabels.shellEquiv C hk).symm j
+      refine ⟨Classification.BoundaryLabels.support C hB hk q,⟨q,rfl⟩,?_⟩
       dsimp [owner]
-      rw [BoundaryLabels.support_label]
+      rw [Classification.BoundaryLabels.support_label]
       simpa only [q,Equiv.apply_symm_apply] using hj
     · rintro ⟨o,⟨j,hj⟩,hv⟩
       subst o
-      refine ⟨BoundaryLabels.shellEquiv C hk j,?_⟩
-      exact (BoundaryLabels.support_label C hB hk j).symm.trans hv
+      refine ⟨Classification.BoundaryLabels.shellEquiv C hk j,?_⟩
+      exact (Classification.BoundaryLabels.support_label C hB hk j).symm.trans hv
   rw [himage,Finset.card_image_of_injective _ hinj]
 
 theorem phase_supporters_ge_six {b k : ℕ}
     (hB : C.owners.card=b) (hk : C.interfaceShell.card=k)
-    (hp : (b,k)∈PhaseSupportDomain.parents) : 6≤(supporters C).card := by
+    (hp : (b,k)∈DiskCovering.N27.Lower.Residual.PhaseSupportDomain.parents) : 6≤(supporters C).card := by
   rw [supporters_card C hB hk]
-  have hc := PhaseSupportDomain.actual_counts C hB hk hp
-  simp only [PhaseSupportDomain.allowedCounts] at hc
+  have hc := DiskCovering.N27.Lower.Residual.PhaseSupportDomain.actual_counts C hB hk hp
+  simp only [DiskCovering.N27.Lower.Residual.PhaseSupportDomain.allowedCounts] at hc
   split_ifs at hc <;>
     simp only [List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hc <;>
     omega
@@ -223,7 +224,7 @@ its original owner labels in its actual selected filling, in all four
 phase parents.  Endpoint and triangle identities are unchanged. -/
 theorem phase_supported_on_arc {b k : ℕ}
     (hB : C.owners.card=b) (hk : C.interfaceShell.card=k)
-    (hp : (b,k)∈PhaseSupportDomain.parents) (ha : C.outsideBlock.card=0)
+    (hp : (b,k)∈DiskCovering.N27.Lower.Residual.PhaseSupportDomain.parents) (ha : C.outsideBlock.card=0)
     (start : Fin C.ownerCycle.count) (length : ℕ) (hlength : length≤4)
     (chord : (actualLinkSkeleton C.centers).Adj (site C start 0) (site C start length)) :
     ∀ f∈(filling C start length chord).faces, f.val⊆vertices C start length := by
@@ -233,4 +234,4 @@ theorem phase_supported_on_arc {b k : ℕ}
 
 
 end
-end DiskCovering.N27.Residual.OwnerArcFilling
+end DiskCovering.N27.Lower.Residual.OwnerArcFilling

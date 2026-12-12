@@ -13,14 +13,15 @@ meta import DiskCovering.Geometry.Basic.GeneralPosition
 consequence of a particular original KKT row.  Intervals are used only for
 strict nonvanishing, never to infer an equality from an interval containing zero. -/
 
-namespace DiskCovering.N21.Upper
+namespace DiskCovering.N21.Root.Upper
+open Geometry.Basic (PerturbationCurve circumcenter sqDist_eq sqNorm vsub)
 noncomputable section
 
-attribute [local simp] Exact.vecCons_eq_fastVecCons Exact.fastVecCons
+attribute [local simp] Exact.Certificate.vecCons_eq_fastVecCons Exact.Certificate.fastVecCons
 
 def trianglePolynomial (a b c : Point) (r : ℝ) : ℝ :=
   sqDist a b * sqDist a c * sqDist b c -
-    4 * r^2 * (DiskCovering.cross (vsub b a) (vsub c a))^2
+    4 * r^2 * (Geometry.Basic.cross (vsub b a) (vsub c a))^2
 
 def boundaryNumerator (a b : Point) (r : ℝ) : Point :=
   let aa := (1 + sqNorm a - r^2) / 2
@@ -28,10 +29,10 @@ def boundaryNumerator (a b : Point) (r : ℝ) : Point :=
   (aa * b.2 - bb * a.2, a.1 * bb - b.1 * aa)
 
 def boundaryPolynomial (a b : Point) (r : ℝ) : ℝ :=
-  sqNorm (boundaryNumerator a b r) - (DiskCovering.cross a b)^2
+  sqNorm (boundaryNumerator a b r) - (Geometry.Basic.cross a b)^2
 
 def boundaryPointOf (a b : Point) (r : ℝ) : Point :=
-  let d := DiskCovering.cross a b
+  let d := Geometry.Basic.cross a b
   let m := boundaryNumerator a b r
   (m.1 / d, m.2 / d)
 
@@ -39,25 +40,25 @@ def trianglePoint (i j k : Fin 21) : Point := circumcenter (centers i) (centers 
 def boundaryPoint (i j : Fin 21) : Point := boundaryPointOf (centers i) (centers j) radius
 
 theorem circumradius_identity (a b c : Point)
-    (hd : DiskCovering.cross (vsub b a) (vsub c a) ≠ 0) :
-    4 * (DiskCovering.cross (vsub b a) (vsub c a))^2 *
+    (hd : Geometry.Basic.cross (vsub b a) (vsub c a) ≠ 0) :
+    4 * (Geometry.Basic.cross (vsub b a) (vsub c a))^2 *
       sqDist (circumcenter a b c) a = sqDist a b * sqDist a c * sqDist b c := by
-  have hd2 : 2 * DiskCovering.cross (vsub b a) (vsub c a) ≠ 0 :=
+  have hd2 : 2 * Geometry.Basic.cross (vsub b a) (vsub c a) ≠ 0 :=
     mul_ne_zero (by norm_num) hd
   dsimp [circumcenter, sqDist]
   field_simp [hd2]
-  dsimp [sqNorm, vsub, DiskCovering.cross]
+  dsimp [sqNorm, vsub, Geometry.Basic.cross]
   ring
 
 theorem triangle_contact_of_polynomial (a b c : Point) (r : ℝ)
-    (hd : DiskCovering.cross (vsub b a) (vsub c a) ≠ 0)
+    (hd : Geometry.Basic.cross (vsub b a) (vsub c a) ≠ 0)
     (he : trianglePolynomial a b c r = 0) :
     sqDist (circumcenter a b c) a = r^2 ∧
     sqDist (circumcenter a b c) b = r^2 ∧
     sqDist (circumcenter a b c) c = r^2 := by
   have hi := circumradius_identity a b c hd
-  have hc := PerturbationCurve.circum_equidistant a b c hd
-  have hmul : 4 * (DiskCovering.cross (vsub b a) (vsub c a))^2 ≠ 0 :=
+  have hc := Geometry.Basic.PerturbationCurve.circum_equidistant a b c hd
+  have hmul : 4 * (Geometry.Basic.cross (vsub b a) (vsub c a))^2 ≠ 0 :=
     mul_ne_zero (by norm_num) (pow_ne_zero 2 hd)
   have ha : sqDist (circumcenter a b c) a = r^2 := by
     apply (mul_left_cancel₀ hmul)
@@ -66,25 +67,25 @@ theorem triangle_contact_of_polynomial (a b c : Point) (r : ℝ)
   exact ⟨ha, hc.1.symm.trans ha, hc.2.symm.trans ha⟩
 
 theorem boundary_contact_of_polynomial (a b : Point) (r : ℝ)
-    (hd : DiskCovering.cross a b ≠ 0) (he : boundaryPolynomial a b r = 0) :
+    (hd : Geometry.Basic.cross a b ≠ 0) (he : boundaryPolynomial a b r = 0) :
     sqNorm (boundaryPointOf a b r) = 1 ∧
     sqDist (boundaryPointOf a b r) a = r^2 ∧
     sqDist (boundaryPointOf a b r) b = r^2 := by
   have hunit : sqNorm (boundaryPointOf a b r) = 1 := by
-    have hm : sqNorm (boundaryNumerator a b r) = (DiskCovering.cross a b)^2 :=
+    have hm : sqNorm (boundaryNumerator a b r) = (Geometry.Basic.cross a b)^2 :=
       sub_eq_zero.mp he
     dsimp [boundaryPointOf, sqNorm] at *
     rw [div_pow, div_pow, ← add_div, hm]
     exact div_self (pow_ne_zero 2 hd)
-  have hda : DiskCovering.dot (boundaryPointOf a b r) a = (1 + sqNorm a - r^2) / 2 := by
-    dsimp [boundaryPointOf, boundaryNumerator, DiskCovering.dot]
+  have hda : Geometry.Basic.dot (boundaryPointOf a b r) a = (1 + sqNorm a - r^2) / 2 := by
+    dsimp [boundaryPointOf, boundaryNumerator, Geometry.Basic.dot]
     field_simp [hd]
-    dsimp [DiskCovering.cross]
+    dsimp [Geometry.Basic.cross]
     ring
-  have hdb : DiskCovering.dot (boundaryPointOf a b r) b = (1 + sqNorm b - r^2) / 2 := by
-    dsimp [boundaryPointOf, boundaryNumerator, DiskCovering.dot]
+  have hdb : Geometry.Basic.dot (boundaryPointOf a b r) b = (1 + sqNorm b - r^2) / 2 := by
+    dsimp [boundaryPointOf, boundaryNumerator, Geometry.Basic.dot]
     field_simp [hd]
-    dsimp [DiskCovering.cross]
+    dsimp [Geometry.Basic.cross]
     ring
   refine ⟨hunit, ?_, ?_⟩
   · rw [sqDist_eq, hunit, hda]; ring
@@ -134,17 +135,17 @@ theorem determinant_conditions :
   of_decide_eq_true actual_determinantCheck
 
 theorem face_determinant_nonzero (f : Fin 14) :
-    DiskCovering.cross (vsub (centers (activeFace f 1)) (centers (activeFace f 0)))
+    Geometry.Basic.cross (vsub (centers (activeFace f 1)) (centers (activeFace f 0)))
       (vsub (centers (activeFace f 2)) (centers (activeFace f 0))) ≠ 0 := by
   have h := Root.Expr.eval_nonzero (determinant_conditions.1 f)
   simpa [faceDetExpr, Root.cross, Root.pointSub, Root.Expr.eval,
-    centers, Root.centersAt, vsub, DiskCovering.cross] using h
+    centers, Root.centersAt, vsub, Geometry.Basic.cross] using h
 
 theorem pair_determinant_nonzero (j : Fin 13) (hj : j ≠ 0) :
-    DiskCovering.cross (centers (contactPair j 0)) (centers (contactPair j 1)) ≠ 0 := by
+    Geometry.Basic.cross (centers (contactPair j 0)) (centers (contactPair j 1)) ≠ 0 := by
   have h := Root.Expr.eval_nonzero (determinant_conditions.2 j hj)
   simpa [pairDetExpr, Root.cross, Root.Expr.eval,
-    centers, Root.centersAt, DiskCovering.cross] using h
+    centers, Root.centersAt, Geometry.Basic.cross] using h
 
 theorem root_triangle_polynomial (f : Fin 14) :
     trianglePolynomial (centers (activeFace f 0)) (centers (activeFace f 1))
@@ -157,7 +158,7 @@ theorem root_triangle_polynomial (f : Fin 14) :
     convert h using 1 <;>
     norm_num [trianglePolynomial, activeFace, centers, Root.centersAt,
       Root.centerExpr, Root.Expr.eval, radius, Root.radius, sqDist, vsub,
-      DiskCovering.cross] <;> ring
+      Geometry.Basic.cross] <;> ring
 
 theorem root_boundary_polynomial (j : Fin 13) (hj : j ≠ 0) :
     boundaryPolynomial (centers (contactPair j 0)) (centers (contactPair j 1)) radius = 0 := by
@@ -168,7 +169,7 @@ theorem root_boundary_polynomial (j : Fin 13) (hj : j ≠ 0) :
       Root.cross, Root.Expr.sq, Root.Expr.eval, Root.radiusExpr, Root.centerExpr] at h
     convert h using 1;
     norm_num [boundaryPolynomial, boundaryNumerator, contactPair, centers, Root.centersAt,
-      Root.centerExpr, Root.Expr.eval, radius, Root.radius, sqNorm, DiskCovering.cross]; ring
+      Root.centerExpr, Root.Expr.eval, radius, Root.radius, sqNorm, Geometry.Basic.cross]; ring
 
 theorem axis_contact : sqDist (1, 0) (centers 0) = radius^2 ∧
     sqDist (1, 0) (centers 10) = radius^2 := by
@@ -205,4 +206,4 @@ theorem root_boundary_contact (j : Fin 13) :
         (pair_determinant_nonzero j hj) (root_boundary_polynomial j hj)
 
 end
-end DiskCovering.N21.Upper
+end DiskCovering.N21.Root.Upper

@@ -18,10 +18,10 @@ inner label.  The unique actual F₂ filling therefore contains only the
 boundary labels of the chain.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiCycleFilling
-open VoronoiFaceCoefficients VoronoiWalkChains
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiCycleFilling
+open Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients Geometry.UnitDiskVoronoi.VoronoiWalkChains
 open scoped BigOperators
 noncomputable section
 
@@ -124,7 +124,7 @@ theorem exists_outer_filling (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14)
     (Q : Finset (Fin D.m)) (hQ : Q⊆D.boundaryOwners)
     (hcard : Q.card<C.K) (cycle : Edge D.center→ZMod 2)
-    (hclosed : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin cycle=0)
+    (hclosed : (Geometry.FiniteComplex.FiniteCycleFilling.incidence Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin cycle=0)
     (hsupport : ∀ e : Edge D.center,¬e.val⊆Q → cycle e=0) :
     ∃ a : D.Face→ZMod 2,
       (∑ f,a f • faceBoundary f)=cycle ∧
@@ -155,13 +155,13 @@ theorem six_le_support_count (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) : 6≤C.K := by
   rcases hB with hB | hB | hB
   · have hh := C.b12_resource_pairs hR hB
-    dsimp [ResourcePairs.Allowed12] at hh
+    dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed12] at hh
     omega
   · have hh := C.b13_resource_pairs hR hB
-    dsimp [ResourcePairs.Allowed13] at hh
+    dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed13] at hh
     omega
   · have hh := C.b14_resource_pairs hR hB
-    dsimp [ResourcePairs.Allowed14] at hh
+    dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed14] at hh
     omega
 
 include C in
@@ -179,4 +179,4 @@ theorem exists_outer_four_label_filling (hR : R≤(upperRadius : ℝ))
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

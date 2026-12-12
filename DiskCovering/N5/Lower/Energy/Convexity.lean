@@ -14,7 +14,7 @@ import Mathlib.Tactic
 
 /-! Lower support for the five-anchor energy on the full angular gap domain. -/
 
-namespace DiskCovering.N5.EnergyConvexity
+namespace DiskCovering.N5.Lower.Energy.EnergyConvexity
 
 open scoped BigOperators
 
@@ -262,4 +262,4 @@ theorem ear_deficit_le_chord_slack {β d e : ℝ} (hβ : β ≤ 4 / 3)
     _ ≤ _ := mul_le_mul_of_nonneg_left hlinear (by linarith)
 
 end
-end DiskCovering.N5.EnergyConvexity
+end DiskCovering.N5.Lower.Energy.EnergyConvexity

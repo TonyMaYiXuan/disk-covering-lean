@@ -7,10 +7,12 @@ meta import DiskCovering.N26.Lower.Minimality.RimCoordinates
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census
-open Classification Classification.Uniform Classification.ActualCentral Candidate
-open UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
-open UnitDiskVoronoi.RadialBoundaryCycle FiniteDirectedCycles Minimality.FullRim
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral DiskCovering.N26.Lower.Candidate
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim
 open scoped Classical BigOperators
 noncomputable section
 
@@ -25,11 +27,11 @@ def arcOf (hb : D.B=16) (b : Fin D.B) : Anchor ≃ Fin D.B :=
 theorem arc_next (hb : D.B=16) (b : Fin D.B) (i : Anchor) :
     arcOf D hb b (finRotate 16 i)=D.boundary.next (arcOf D hb b i) := by
   change rotateAt b (finCongr hb.symm (finRotate 16 i))=D.boundary.next (rotateAt b (finCongr hb.symm i))
-  rw [FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next,D.boundary.next_eq_finRotate]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next,(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)]
 
 theorem arc_iter (hb : D.B=16) (b : Fin D.B) (i : Nat) :
     arcOf D hb b (cyclicPin i)=D.boundary.next^[i] b := by
-  rw [show D.boundary.next=finRotate D.B by funext j; exact D.boundary.next_eq_finRotate j]
+  rw [show D.boundary.next=finRotate D.B by funext j; exact (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary) j]
   apply Fin.ext
   change ((finRotate D.B)^[i%16] b).val=_
   rw [finRotate_iterate_val,finRotate_iterate_val]
@@ -67,9 +69,9 @@ private theorem lab_shell (s8 : A.rim.size=8) (hb : D.B=16) (b : Fin D.B) (i : N
 private def sectorFaces (i : Fin 8) : List (Finset Center) :=
   let a := 2*i.val
   let s := 16+i.val
-  [Uniform.triple (a%16) (16+(i.val+7)%8) s,
-   Uniform.triple (a%16) ((a+1)%16) s,
-   Uniform.triple ((a+1)%16) ((a+2)%16) s]
+  [Classification.Uniform.triple (a%16) (16+(i.val+7)%8) s,
+   Classification.Uniform.triple (a%16) ((a+1)%16) s,
+   Classification.Uniform.triple ((a+1)%16) ((a+2)%16) s]
 
 private theorem ordinary_list : mixed 0=(List.finRange 8).flatMap sectorFaces := by native_decide
 
@@ -80,7 +82,7 @@ theorem uncapped_annulus (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.roo
     (s8 : A.rim.size=8) (uniform : ∀ i,A.advance i=2) (ho : IsEmpty (OwnerFace D.center)) :
     Nonempty (Annulus A s8) := by
   have full : originalBlock A.root=interiorSites D.center := by
-    have budget := D.boundary_add_interior
+    have budget := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at budget
     exact Finset.eq_of_subset_of_card_le (originalBlock_subset A.root) (by omega)
   let b := start A s8
@@ -96,7 +98,7 @@ theorem uncapped_annulus (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.roo
   obtain ⟨i,_,hi⟩ := List.mem_flatMap.mp hf
   let n := i.val
   let k := sector A b n
-  let p := VoronoiAnnulusLink.previous A.rim k
+  let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim k
   have hn : n<8 := i.isLt
   have pp : p=sector A b ((n+7)%8) := by
     apply (finRotate A.rim.size).injective
@@ -123,24 +125,24 @@ theorem uncapped_annulus (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.roo
     simpa only [own,shell,k,first,Fin.val_castSucc,Fin.val_succ,Nat.add_assoc] using h
   have ownAt (i : Nat) : site (modCenter (i%16))=own i := lab_outer D A s8 hb first i
   have shellAt (i : Nat) (hi : i<8) : site (modCenter (16+i))=shell i := lab_shell D A s8 hb first i hi
-  change f∈[Uniform.triple ((2*n)%16) (16+(n+7)%8) (16+n),
-    Uniform.triple ((2*n)%16) ((2*n+1)%16) (16+n),
-    Uniform.triple ((2*n+1)%16) ((2*n+2)%16) (16+n)] at hi
+  change f∈[Classification.Uniform.triple ((2*n)%16) (16+(n+7)%8) (16+n),
+    Classification.Uniform.triple ((2*n)%16) ((2*n+1)%16) (16+n),
+    Classification.Uniform.triple ((2*n+1)%16) ((2*n+2)%16) (16+n)] at hi
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
   rcases hi with rfl|rfl|rfl
   · refine ⟨A.rim.outsideFace p,?_⟩
     intro v hv
-    simp only [Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
+    simp only [Classification.Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
     rcases hv with rfl|rfl|rfl <;> simp [common,ownAt,shellAt,hn,Nat.mod_lt _ (by decide : 0<8)]
   · let j : Fin (A.advance k) := ⟨0,by rw [uniform]; decide⟩
     refine ⟨A.middleFace k j,?_⟩
     intro v hv
-    simp only [Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
+    simp only [Classification.Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
     rcases hv with rfl|rfl|rfl <;> simp [middle j,j,ownAt,shellAt,hn]
   · let j : Fin (A.advance k) := ⟨1,by rw [uniform]; decide⟩
     refine ⟨A.middleFace k j,?_⟩
     intro v hv
-    simp only [Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
+    simp only [Classification.Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
     rcases hv with rfl|rfl|rfl <;> simp [middle j,j,ownAt,shellAt,hn,Nat.add_assoc]
 
 theorem uncapped_uniform_forces (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).card=10)
@@ -152,7 +154,7 @@ theorem uncapped_uniform_forces (hm : D.m=26) (hb : D.B=16) (ten : (originalBloc
 theorem uniform_advance_forces (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).card=10)
     (s8 : A.rim.size=8) (uniform : ∀ i,A.advance i=2) (cap : R≤workingUpper) : Nonempty (CandidateMap D) := by
   have full : originalBlock A.root=interiorSites D.center := by
-    have budget := D.boundary_add_interior
+    have budget := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at budget
     exact Finset.eq_of_subset_of_card_le (originalBlock_subset A.root) (by omega)
   have count := A.advance_sum full
@@ -166,12 +168,12 @@ theorem uniform_advance_forces (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock
 This is the macro-word condition even when a middle owner lies in an ear,
 so no assumption on the number or orientation of ears is used. -/
 theorem support_arc (hb : D.B=16) (s8 : A.rim.size=8) (two : ∀ i, A.supportOwner i = D.boundary.next^[2]
-      (A.supportOwner (VoronoiAnnulusLink.previous A.rim i))) :
+      (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i))) :
     ∃ arc : Anchor ≃ Fin D.B, (∀ i, arc (finRotate 16 i)=D.boundary.next (arc i)) ∧
-      ∀ i : Fin 8,A.supportOwner (VoronoiAnnulusLink.previous A.rim (Fin.cast s8.symm i))=
+      ∀ i : Fin 8,A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (Fin.cast s8.symm i))=
         arc ⟨2*i.val,by omega⟩ := by
   let b := start A s8
-  let prev := VoronoiAnnulusLink.previous A.rim
+  let prev := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim
   let first := A.supportOwner (prev b)
   have coords (j : Nat) : A.supportOwner (prev (sector A b j))=D.boundary.next^[2*j] first := by
     induction j with
@@ -192,7 +194,7 @@ theorem support_arc (hb : D.B=16) (s8 : A.rim.size=8) (two : ∀ i, A.supportOwn
   exact Nat.mod_eq_of_lt (show 2*i.val<16 by omega)
 theorem uniform_support_cores (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).card=10)
     (s8 : A.rim.size=8) (two : ∀ i, A.supportOwner i = D.boundary.next^[2]
-      (A.supportOwner (VoronoiAnnulusLink.previous A.rim i))) (cap : R≤workingUpper) :
+      (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i))) (cap : R≤workingUpper) :
     ∃ (l : Label → Fin D.m) (g : Action), Function.Injective l ∧ Finset.univ.image l=originalBlock A.root ∧
       (∀ i : Fin 8, l (innerIndex i)=A.rim.vertex (Fin.cast s8.symm i)) ∧
       g.reverse=false ∧ encoded g (realFaces (A:=A) l)∈unresolvedCore := by
@@ -200,4 +202,4 @@ theorem uniform_support_cores (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock 
   exact actual_common A hm hb ten s8 arc fn supp cap
 
 end
-end DiskCovering.N26.Residual.B16Uniform.Census
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census

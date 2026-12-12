@@ -12,12 +12,13 @@ coefficient to every block face, forcing every computed rim edge to occur
 in the chosen subcycle.
 -/
 
-namespace DiskCovering.CentralPatchBoundary
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiFaceOrientation
-open VoronoiCycleFilling VoronoiFaceCoefficients VoronoiWalkChains
-open CentralRootBlock CentralBarrier CentralPatchLink CentralPatchIncidence
-open FiniteBoundaryIntegral FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization UnitDiskVoronoi.VoronoiInteriorLink UnitDiskVoronoi.VoronoiFaceOrientation
+open UnitDiskVoronoi.VoronoiCycleFilling UnitDiskVoronoi.VoronoiFaceCoefficients UnitDiskVoronoi.VoronoiWalkChains
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchLink DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open FiniteComplex.FiniteBoundaryIntegral FiniteComplex.FiniteDirectedCycles
 open scoped Classical BigOperators
 noncomputable section
 
@@ -48,6 +49,7 @@ theorem rim_order_of_edge_eq {n : ℕ} {c : Fin n → Point} {r : ℝ}
   · exact False.elim (rim_no_reverse hxy (by simpa only [hh.1, hh.2] using hab))
 
 namespace RimCycle
+open DiskCovering.Geometry.Basic (length)
 
 def edge {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) {Q : Finset (Fin n)}
@@ -93,7 +95,7 @@ theorem chain_support {n : ℕ} {c : Fin n → Point} {r : ℝ}
 theorem chain_closed {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) {Q : Finset (Fin n)}
     (C : SimpleCycle (rim c Q)) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (chain h C) = 0 := by
+    (FiniteComplex.FiniteCycleFilling.incidence UnitDiskVoronoi.VoronoiCycleFilling.Edge.src UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (chain h C) = 0 := by
   rw [chain, map_sum]
   simp_rw [edge, incidence_atom]
   funext v
@@ -197,7 +199,7 @@ theorem rim_cycle_complete {n : ℕ} {c : Fin n → Point} {r : ℝ}
     rw [he]
     norm_num
   have hall (f : VoronoiFace c) (hfQ : f.val ⊆ Q) : a f ≠ 0 :=
-    CentralPatchFacePropagation.all_faces h root hroot hdeep hcard
+    DiskCovering.Geometry.CentralPatch.CentralPatchFacePropagation.all_faces h root hroot hdeep hcard
       (fun f => a f ≠ 0) hpair f0 f hf0Q hfQ hf0nonzero
   apply Finset.Subset.antisymm ?_ C.edges_subset
   rintro ⟨x, y⟩ hxy
@@ -227,4 +229,4 @@ theorem exists_rim_cycle {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralPatchBoundary
+end DiskCovering.Geometry.CentralPatch.CentralPatchBoundary

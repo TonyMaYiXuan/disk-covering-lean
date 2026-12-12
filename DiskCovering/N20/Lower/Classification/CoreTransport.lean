@@ -13,9 +13,9 @@ realization of its full face table; the conclusion is not just a canonical
 code or an equality of counts.
 -/
 
-namespace DiskCovering.N20.Classification.CoreTransport
+namespace DiskCovering.N20.Lower.Classification.CoreTransport
 
-open CoreEnumeration
+open DiskCovering.N20.Lower.Classification.CoreEnumeration
 
 def vertexCount (c : Catalogue) : ℕ := c.circle + if c.deep then 1 else 0
 
@@ -35,22 +35,22 @@ private theorem map_injective {k : Nat} (hk : k = 6 ∨ k = 7 ∨ k = 8)
     split_ifs at he <;> omega
 
 theorem actual_permutation_check (i : Fin 5) :
-    permutationCheck (CoreData.actual i) = true := by
+    permutationCheck (DiskCovering.N20.Lower.Classification.CoreData.actual i) = true := by
   unfold permutationCheck
   apply decide_eq_true
   intro shift reflected
-  have hk : 0 < (CoreData.actual i).circle := Nat.zero_lt_of_lt shift.isLt
+  have hk : 0 < (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle := Nat.zero_lt_of_lt shift.isLt
   constructor
   · intro v
-    by_cases h : v.val < (CoreData.actual i).circle
-    · have hbound : (CoreData.actual i).circle ≤ vertexCount (CoreData.actual i) := by
+    by_cases h : v.val < (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle
+    · have hbound : (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle ≤ vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i) := by
         unfold vertexCount
         omega
       cases reflected <;> simp only [vertexMap, h, ite_true, Bool.false_eq_true, 
         ite_false] <;> exact (Nat.mod_lt _ hk).trans_le hbound
     · simp [vertexMap, h]
   · intro v w he
-    exact Fin.ext (map_injective (CoreData.circle_cases i) shift.val reflected he)
+    exact Fin.ext (map_injective (DiskCovering.N20.Lower.Classification.CoreData.circle_cases i) shift.val reflected he)
 
 theorem permutation_sound {c : Catalogue} (hc : permutationCheck c = true)
     (shift : Fin c.circle) (reflected : Bool) :
@@ -78,7 +78,7 @@ noncomputable def centerEquiv {c : Catalogue} (hc : permutationCheck c = true)
     (centerEquiv hc shift reflected v).val =
       vertexMap c.circle shift.val reflected v.val := rfl
 
-def faceMap {c : Catalogue} {F G : CoreEnumeration.Complex}
+def faceMap {c : Catalogue} {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (shift : Fin c.circle) (reflected : Bool)
     (hmap : mapComplex c.circle shift.val reflected F = G) : F → G :=
   fun f => ⟨f.val.image (vertexMap c.circle shift.val reflected),by
@@ -86,7 +86,7 @@ def faceMap {c : Catalogue} {F G : CoreEnumeration.Complex}
     exact Finset.mem_image.mpr ⟨f.val,f.property,rfl⟩⟩
 
 theorem faceMap_injective {c : Catalogue} (hc : permutationCheck c = true)
-    {F G : CoreEnumeration.Complex}
+    {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hbounded : ∀ f ∈ F, ∀ v ∈ f, v < vertexCount c)
     (shift : Fin c.circle) (reflected : Bool)
     (hmap : mapComplex c.circle shift.val reflected F = G) :
@@ -120,7 +120,7 @@ theorem faceMap_injective {c : Catalogue} (hc : permutationCheck c = true)
     have hval : w = v := congrArg Fin.val hlabel
     simpa [hval] using hw
 
-theorem faceMap_surjective {c : Catalogue} {F G : CoreEnumeration.Complex}
+theorem faceMap_surjective {c : Catalogue} {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (shift : Fin c.circle) (reflected : Bool)
     (hmap : mapComplex c.circle shift.val reflected F = G) :
     Function.Surjective (faceMap shift reflected hmap) := by
@@ -132,7 +132,7 @@ theorem faceMap_surjective {c : Catalogue} {F G : CoreEnumeration.Complex}
   exact ⟨⟨f,hf⟩,Subtype.ext hfg⟩
 
 noncomputable def faceEquiv {c : Catalogue} (hc : permutationCheck c = true)
-    {F G : CoreEnumeration.Complex}
+    {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hbounded : ∀ f ∈ F, ∀ v ∈ f, v < vertexCount c)
     (shift : Fin c.circle) (reflected : Bool)
     (hmap : mapComplex c.circle shift.val reflected F = G) : F ≃ G :=
@@ -141,7 +141,7 @@ noncomputable def faceEquiv {c : Catalogue} (hc : permutationCheck c = true)
       faceMap_surjective shift reflected hmap⟩
 
 @[simp] theorem faceEquiv_val {c : Catalogue} (hc : permutationCheck c = true)
-    {F G : CoreEnumeration.Complex}
+    {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hbounded : ∀ f ∈ F, ∀ v ∈ f, v < vertexCount c)
     (shift : Fin c.circle) (reflected : Bool)
     (hmap : mapComplex c.circle shift.val reflected F = G) (f : F) :
@@ -149,14 +149,14 @@ noncomputable def faceEquiv {c : Catalogue} (hc : permutationCheck c = true)
       f.val.image (vertexMap c.circle shift.val reflected) := rfl
 
 /-- Every face has its own common real witness and all its rods. -/
-structure Realization (n : ℕ) (F : CoreEnumeration.Complex) (r : ℝ) where
+structure Realization (n : ℕ) (F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex) (r : ℝ) where
   center : Fin n → Point
   witness : F → Point
   rod : ∀ f : F, ∀ v : Fin n, v.val ∈ f.val →
     sqDist (witness f) (center v) ≤ r^2
 
 noncomputable def transport {c : Catalogue} (hc : permutationCheck c = true)
-    {F G : CoreEnumeration.Complex}
+    {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hbounded : ∀ f ∈ F, ∀ v ∈ f, v < vertexCount c)
     (shift : Fin c.circle) (reflected : Bool)
     (hmap : mapComplex c.circle shift.val reflected F = G)
@@ -184,7 +184,7 @@ noncomputable def transport {c : Catalogue} (hc : permutationCheck c = true)
     exact x.rod f u' hu
 
 theorem transport_covers {c : Catalogue} (hc : permutationCheck c = true)
-    {F G : CoreEnumeration.Complex}
+    {F G : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex}
     (hbounded : ∀ f ∈ F, ∀ v ∈ f, v < vertexCount c)
     (shift : Fin c.circle) (reflected : Bool)
     (hmap : mapComplex c.circle shift.val reflected F = G)
@@ -199,21 +199,21 @@ theorem transport_covers {c : Catalogue} (hc : permutationCheck c = true)
 
 /-- Concrete semantic exit of the 36-core enumeration.  It carries the full
 real face-witness realization; the same original coordinates are permuted. -/
-theorem actual_complete (i : Fin 5) {F : CoreEnumeration.Complex} {r : ℝ}
-    (hF : CorePresentation (CoreData.actual i).circle (CoreData.actual i).deep F)
-    (x : Realization (vertexCount (CoreData.actual i)) F r) :
-    ∃ G ∈ (CoreData.actual i).representatives,
-      ∃ shift : Fin (CoreData.actual i).circle, ∃ reflected : Bool,
-        ∃ y : Realization (vertexCount (CoreData.actual i)) G r,
-          mapComplex (CoreData.actual i).circle shift.val reflected F = G ∧
+theorem actual_complete (i : Fin 5) {F : DiskCovering.N20.Lower.Classification.CoreEnumeration.Complex} {r : ℝ}
+    (hF : CorePresentation (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep F)
+    (x : Realization (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i)) F r) :
+    ∃ G ∈ (DiskCovering.N20.Lower.Classification.CoreData.actual i).representatives,
+      ∃ shift : Fin (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle, ∃ reflected : Bool,
+        ∃ y : Realization (vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i)) G r,
+          mapComplex (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle shift.val reflected F = G ∧
           ∀ v, y.center (centerEquiv (actual_permutation_check i) shift reflected v) =
             x.center v := by
-  obtain ⟨hvalid,G,hG,shift,reflected,hmap⟩ := CoreData.complete i hF
-  have hbounded : ∀ f ∈ F, ∀ v ∈ f, v < vertexCount (CoreData.actual i) :=
+  obtain ⟨hvalid,G,hG,shift,reflected,hmap⟩ := DiskCovering.N20.Lower.Classification.CoreData.complete i hF
+  have hbounded : ∀ f ∈ F, ∀ v ∈ f, v < vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i) :=
     fun f hf => (hvalid f hf).2
   refine ⟨G,hG,shift,reflected,
     transport (actual_permutation_check i) hbounded shift reflected hmap x,hmap,?_⟩
   intro v
   simp [transport]
 
-end DiskCovering.N20.Classification.CoreTransport
+end DiskCovering.N20.Lower.Classification.CoreTransport

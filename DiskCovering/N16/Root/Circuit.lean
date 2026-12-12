@@ -8,8 +8,10 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 
 namespace DiskCovering.N16.Root.Circuit
-open DiskCovering.Interval
-open scoped DiskCovering.ArithmeticDAG
+open Derivatives.Circuit (d288_0 d288_1 d289_0 d289_1)
+open Ranges.Circuit (range1100 range1107 range1114 range615)
+open Exact.Interval
+open scoped Exact.Interval.ArithmeticDAG
 
 noncomputable def Ft := n275
 noncomputable def T0 := n288
@@ -25,32 +27,32 @@ def a11 : ℚ := ((-1 : ℚ)/100000000000000000000000000000000000000000000000000
 theorem T0_deriv0 (p : Point) (hp : InRootBox p.1 p.2) :
     HasDerivAt (fun u => T0 (u,p.2)) (D00 p) p.1 := d288_0 p hp
 theorem D00_bound (p : Point) (hp : InRootBox p.1 p.2) : |D00 p| ≤ (1:ℝ)/100 := by
-  exact Interval.abs_le (range615 p hp) (by norm_num [b615]) (by norm_num [b615])
+  exact Exact.Interval.abs_le (range615 p hp) (by norm_num [b615]) (by norm_num [b615])
 
 theorem T0_deriv1 (p : Point) (hp : InRootBox p.1 p.2) :
     HasDerivAt (fun u => T0 (p.1,u)) (D01 p) p.2 := d288_1 p hp
 theorem D01_bound (p : Point) (hp : InRootBox p.1 p.2) : |D01 p| ≤ (1:ℝ)/100 := by
-  exact Interval.abs_le (range1100 p hp) (by norm_num [b1100]) (by norm_num [b1100])
+  exact Exact.Interval.abs_le (range1100 p hp) (by norm_num [b1100]) (by norm_num [b1100])
 
 theorem T1_deriv0 (p : Point) (hp : InRootBox p.1 p.2) :
     HasDerivAt (fun u => T1 (u,p.2)) (D10 p) p.1 := d289_0 p hp
 theorem D10_bound (p : Point) (hp : InRootBox p.1 p.2) : |D10 p| ≤ (1:ℝ)/100 := by
-  exact Interval.abs_le (range1107 p hp) (by norm_num [b1107]) (by norm_num [b1107])
+  exact Exact.Interval.abs_le (range1107 p hp) (by norm_num [b1107]) (by norm_num [b1107])
 
 theorem T1_deriv1 (p : Point) (hp : InRootBox p.1 p.2) :
     HasDerivAt (fun u => T1 (p.1,u)) (D11 p) p.2 := d289_1 p hp
 theorem D11_bound (p : Point) (hp : InRootBox p.1 p.2) : |D11 p| ≤ (1:ℝ)/100 := by
-  exact Interval.abs_le (range1114 p hp) (by norm_num [b1114]) (by norm_num [b1114])
+  exact Exact.Interval.abs_le (range1114 p hp) (by norm_num [b1114]) (by norm_num [b1114])
 
 theorem T0_center : |T0 (tCenter,RCenter)-(tCenter:ℝ)| ≤ (boxRadius:ℝ)/100 := by
   change |(tCenter:ℝ)+n281 (tCenter,RCenter)-(tCenter:ℝ)| ≤ _
   rw [add_sub_cancel_left]
-  exact Interval.abs_le centerRange281 (by norm_num [cb281,boxRadius]) (by norm_num [cb281,boxRadius])
+  exact Exact.Interval.abs_le centerRange281 (by norm_num [cb281,boxRadius]) (by norm_num [cb281,boxRadius])
 
 theorem T1_center : |T1 (tCenter,RCenter)-(RCenter:ℝ)| ≤ (boxRadius:ℝ)/100 := by
   change |(RCenter:ℝ)+n287 (tCenter,RCenter)-(RCenter:ℝ)| ≤ _
   rw [add_sub_cancel_left]
-  exact Interval.abs_le centerRange287 (by norm_num [cb287,boxRadius]) (by norm_num [cb287,boxRadius])
+  exact Exact.Interval.abs_le centerRange287 (by norm_num [cb287,boxRadius]) (by norm_num [cb287,boxRadius])
 
 
 end DiskCovering.N16.Root.Circuit

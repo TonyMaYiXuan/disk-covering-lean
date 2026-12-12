@@ -16,9 +16,11 @@ and the original five-owner cap window. Its actual consumer must prove
 that the two window ends are precisely the two selected long-patch
 owners. No seventh distinct owner is introduced.
 -/
-namespace DiskCovering.N23.Geometry.LongPatchRepeatedOwnerPrice
+namespace DiskCovering.N23.Lower.Geometry.LongPatchRepeatedOwnerPrice
+open Root (U gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity SupportCapacityGeometry SixChargeShortEarPrice
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.SixChargeShortEarPrice
 noncomputable section
 
 /-- The E-only zero-price maximum is valid for every R>1. This uses
@@ -26,19 +28,19 @@ the genuine NN optimizer, without applying the stronger-domain shared
 E/J optimizer to the scaled radius R=T/2.
 -/
 theorem zero_envelope_eq {R : ℝ} (hR : 1<R) :
-    NNEnvelope.envelope 0 R=Real.arcsin (1/R)/Real.pi := by
+    DiskCovering.N23.Lower.Geometry.NNEnvelope.envelope 0 R=Real.arcsin (1/R)/Real.pi := by
   have hR0 : 0<R := by linarith
   have hroot : 0<profileRoot 0 1 R :=
     profileRoot_pos (by norm_num) (by simpa only [sub_zero] using hR)
   have hroot2 : (profileRoot 0 1 R)^2=R^2-1 := by
     simpa only [profileRoot,sub_zero,one_pow] using
       Real.sq_sqrt (show 0≤R^2-1 by nlinarith)
-  have hc : Real.cos (NNEnvelope.optimizerAngle 0 R)=1/R := by
-    have h := NNEnvelope.optimizer_cos hR (by norm_num : (0 : ℝ)≤0) (by simp)
-    simpa only [NNEnvelope.phaseCos,zero_mul,mul_zero,zero_add,add_zero,
+  have hc : Real.cos (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizerAngle 0 R)=1/R := by
+    have h := DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizer_cos hR (by norm_num : (0 : ℝ)≤0) (by simp)
+    simpa only [DiskCovering.N23.Lower.Geometry.NNEnvelope.phaseCos,zero_mul,mul_zero,zero_add,add_zero,
       mul_one,one_mul] using h
-  have hs : Real.sin (NNEnvelope.optimizerAngle 0 R)=profileRoot 0 1 R/R := by
-    simp only [NNEnvelope.optimizerAngle,NNEnvelope.phaseCos,zero_mul,mul_zero,
+  have hs : Real.sin (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizerAngle 0 R)=profileRoot 0 1 R/R := by
+    simp only [DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizerAngle,DiskCovering.N23.Lower.Geometry.NNEnvelope.phaseCos,zero_mul,mul_zero,
       zero_add,add_zero,mul_one,Real.sin_arccos]
     simpa only [sub_zero] using arcsin_root_normalize
       (j:=0) (c:=1) (T:=R) (by norm_num) (by simpa only [sub_zero] using hR)
@@ -46,8 +48,8 @@ theorem zero_envelope_eq {R : ℝ} (hR : 1<R) :
     apply (eq_div_iff hR0.ne').mpr
     field_simp [hR0.ne']
     nlinarith only [hroot2]
-  have hquot : Real.sin (NNEnvelope.optimizerAngle 0 R)/
-      (R-Real.cos (NNEnvelope.optimizerAngle 0 R))=1/profileRoot 0 1 R := by
+  have hquot : Real.sin (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizerAngle 0 R)/
+      (R-Real.cos (DiskCovering.N23.Lower.Geometry.NNEnvelope.optimizerAngle 0 R))=1/profileRoot 0 1 R := by
     rw [hs,hc,hden]
     field_simp [hR0.ne',hroot.ne']
   have hx0 : 0<1/R := one_div_pos.mpr hR0
@@ -64,7 +66,7 @@ theorem zero_envelope_eq {R : ℝ} (hR : 1<R) :
   have htan : Real.tan (Real.arcsin (1/R))=1/profileRoot 0 1 R := by
     rw [Real.tan_eq_sin_div_cos,hbs,hbc]
     field_simp [hR0.ne',hroot.ne']
-  rw [NNEnvelope.envelope_eq]
+  rw [DiskCovering.N23.Lower.Geometry.NNEnvelope.envelope_eq]
   simp only [zero_mul,zero_div,sub_zero]
   unfold Ecore
   rw [hquot,←htan,Real.arctan_tan (by linarith [Real.pi_pos]) hb1]
@@ -74,7 +76,7 @@ pi/4. The only algebraic comparison is 625<648 after squaring a
 nonnegative square root; no Taylor grid or new sine certificate appears.
 -/
 theorem arcsin_two_thirds_le : Real.arcsin (2/3 : ℝ)/Real.pi≤6/25 := by
-  have hs := FiniteWheelArea.sin_concaveOn.2
+  have hs := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2
     (show (0 : ℝ)∈Set.Icc (0 : ℝ) Real.pi from ⟨le_rfl,Real.pi_pos.le⟩)
     (show Real.pi/4∈Set.Icc (0 : ℝ) Real.pi from
       ⟨by positivity,by linarith [Real.pi_pos]⟩)
@@ -97,14 +99,14 @@ theorem arcsin_two_thirds_le : Real.arcsin (2/3 : ℝ)/Real.pi≤6/25 := by
   exact (div_le_iff₀ Real.pi_pos).mpr (by linarith only [h])
 
 theorem zero_repeated_bound {a : ℝ} (ha : a∈physicalDomain U) :
-    RepeatedNormalEnvelope.value 0 a≤6/25 := by
-  have hT := (EarCurvature.closed_radial ha).2.2.1
+    DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 a≤6/25 := by
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hT0 : 0<radialT U a/2 := by linarith
   have harg : 1/(radialT U a/2)≤(2/3 : ℝ) := by
     apply (div_le_iff₀ hT0).mpr
     linarith only [hT]
   have hasin := div_le_div_of_nonneg_right (Real.arcsin_le_arcsin harg) Real.pi_pos.le
-  unfold RepeatedNormalEnvelope.value NNEnvelope.H
+  unfold DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value DiskCovering.N23.Lower.Geometry.NNEnvelope.H
   simp only [mul_zero]
   rw [zero_envelope_eq (by linarith : 1<radialT U a/2)]
   exact hasin.trans arcsin_two_thirds_le
@@ -119,8 +121,8 @@ theorem common_outer_view_bound {a b u : ℝ}
     (hs : sqDist o s≤(2*U)^2) (hq : sqDist o q≤(2*U)^2)
     (hrim : viewShare p s≤E U a u) :
     viewShare p q≤1/6+6/25 := by
-  have h := LongEarTriangleEnvelope.common_outer_raw_E hb howner hs hq hrim
-  have hE := AdjacentCapLensPrice.normal_le_sixth ha hu
+  have h := DiskCovering.N23.Lower.Geometry.LongEarTriangleEnvelope.common_outer_raw_E hb howner hs hq hrim
+  have hE := DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice.normal_le_sixth ha hu
   have hH := zero_repeated_bound hb
   linarith only [h,hE,hH]
 
@@ -137,8 +139,8 @@ theorem four_outside_bound {s delta : ℝ}
   have hm := mul_le_mul_of_nonneg_left hs price_nonneg
   have hbudget : 1/6+6/25+2*normalCost+2*patchCost+
       price*(10*(gapCap : ℝ)-1+27/100)≤(499/500 : ℝ) := by
-    norm_num [normalCost,patchCost,price,gapCap,EarSevenPriceInput.normalCost3,
-      EarSevenPriceInput.patchCost3,EarSevenPriceInput.price3]
+    norm_num [normalCost,patchCost,price,gapCap,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,
+      DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3]
   linarith only [hm,hbudget]
 
 theorem four_outside_strict {s delta : ℝ}
@@ -148,4 +150,4 @@ theorem four_outside_strict {s delta : ℝ}
   (four_outside_bound hresource hdelta).trans_lt (by norm_num)
 
 end
-end DiskCovering.N23.Geometry.LongPatchRepeatedOwnerPrice
+end DiskCovering.N23.Lower.Geometry.LongPatchRepeatedOwnerPrice

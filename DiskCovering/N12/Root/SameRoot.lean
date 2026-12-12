@@ -16,17 +16,17 @@ decimal approximations or overlap of root boxes is used as an equality. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12
+namespace DiskCovering.N12.Root
 
-open RootBridge
+open DiskCovering.N12.Root.RootBridge
 
 theorem kkt_radius_polynomial {x : Params} (hx : KKT x) (hb : RootBox x) :
-    IntervalHorner.eval radiusCoeffs (x 0) = 0 := by
+    Exact.Interval.IntervalHorner.eval radiusCoeffs (x 0) = 0 := by
   have hr : x 0 ≠ 0 := (rootBox_positive hb 0).ne'
-  have hi := Elimination.inverse_polynomial_of_kkt hx hb
-  rw [Elimination.evalRPoly_eq_horner, Elimination.inverseRadiusCoeffs_binding] at hi
-  change IntervalHorner.eval radiusCoeffs.reverse (1/x 0) = 0 at hi
-  have he := IntervalHorner.eval_reverse_mul_pow radiusCoeffs (x 0) hr
+  have hi := RootBridge.Elimination.inverse_polynomial_of_kkt hx hb
+  rw [RootBridge.Elimination.evalRPoly_eq_horner, RootBridge.Elimination.inverseRadiusCoeffs_binding] at hi
+  change Exact.Interval.IntervalHorner.eval radiusCoeffs.reverse (1/x 0) = 0 at hi
+  have he := Exact.Root.IntervalHorner.eval_reverse_mul_pow radiusCoeffs (x 0) hr
   rw [hi, zero_mul] at he
   exact (mul_eq_zero.mp he.symm).resolve_left hr
 
@@ -59,4 +59,4 @@ theorem kktRoot_recovery_denominators :
     0 < H1 (parameterA kktRoot) (parameterB kktRoot) (parameterQ kktRoot) (parameterR kktRoot) :=
   ⟨forward_L_negative kktRoot_in_box, forward_H1_positive kktRoot_in_box⟩
 
-end DiskCovering.N12
+end DiskCovering.N12.Root

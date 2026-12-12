@@ -11,13 +11,14 @@ meta import DiskCovering.N25.Lower.Classification.B14FaceBudget
 owner ears. The clipped region is charged only for its remaining original
 triangles. The two circle functionals use the same original gap variables. -/
 
-namespace DiskCovering.N25.B15.TwoEars
+namespace DiskCovering.N25.Lower.B15.TwoEars
+open DiskCovering.Geometry.Basic (cross dot sqNorm)
 
 open Classification.B14OrientedForm
-open OwnerChord (I V T O Z cycle R2 faceCap objective)
+open DiskCovering.N25.Lower.B15.OwnerChord (I V T O Z cycle R2 faceCap objective)
 open scoped BigOperators
 
-def firstArc : RationalArcSupport.Certificate :=
+def firstArc : DiskCovering.Geometry.Circle.RationalArcSupport.Certificate :=
   ⟨192169/5000000,192169/5000000,9709835/10000000,2391464/10000000,9709832/10000000,1/10000000⟩
 
 def onePhase (i : I) : T :=
@@ -64,13 +65,13 @@ def item (d : I) (den : Nat) (q : Array Int) (rule : Rule) : Item 30 :=
     let a : I := if b then d else 0
     ⟨[(1,.rod (O a) (O (a+2)))],4*R2,false,price⟩
   | .clipped => ⟨clipped d,31*faceCap,false,price⟩
-  | .phase true i => ⟨OwnerChord.phase i,-OwnerChord.arc.offset,false,price⟩
+  | .phase true i => ⟨DiskCovering.N25.Lower.B15.OwnerChord.phase i,-DiskCovering.N25.Lower.B15.OwnerChord.arc.offset,false,price⟩
   | .phase false i => ⟨onePhase i,-firstArc.offset,false,price⟩
 
 def check (d : I) (den : Nat) (q : Array Int) : Bool :=
   decide (0<den ∧ q.size=79) && budgetCheck objective (ordered.map (item d den q)) (3567/1000)
 
-theorem circle_checks : RationalArcSupport.check firstArc=true ∧ RationalArcSupport.check OwnerChord.arc=true := by
+theorem circle_checks : DiskCovering.Geometry.Circle.RationalArcSupport.check firstArc=true ∧ DiskCovering.Geometry.Circle.RationalArcSupport.check DiskCovering.N25.Lower.B15.OwnerChord.arc=true := by
   native_decide
 
 noncomputable section
@@ -78,12 +79,12 @@ noncomputable section
 theorem onePhase_eval (p : V → Point) (i : I) : eval p (onePhase i) =
     -(firstArc.normalX:ℝ)*dot (p (Z i)) (p (Z (i+1))) -
       (firstArc.normalY:ℝ)*cross (p (Z i)) (p (Z (i+1))) := by
-  simp only [onePhase,eval,Atom.eval,sqNorm,sqDist,dot,Rat.cast_neg,Rat.cast_div,Rat.cast_ofNat]
+  simp only [onePhase,eval,Classification.B14OrientedForm.Atom.eval,sqNorm,sqDist,dot,Rat.cast_neg,Rat.cast_div,Rat.cast_ofNat]
   ring
 
 theorem triangle_eval (p : V → Point) (i : I) :
     eval p (triangle i)=Classification.B14FaceBudget.triple (p (O i)) (p (O (i+1))) (p (O (i+2))) := by
-  simp only [triangle,eval,Atom.eval,Classification.B14FaceBudget.triple,Rat.cast_div,Rat.cast_one,Rat.cast_ofNat]
+  simp only [triangle,eval,Classification.B14OrientedForm.Atom.eval,Classification.B14FaceBudget.triple,Rat.cast_div,Rat.cast_one,Rat.cast_ofNat]
   ring
 
 structure Realization (d : I) (p : V → Point) : Prop where
@@ -95,7 +96,7 @@ structure Realization (d : I) (p : V → Point) : Prop where
   ear₁ : sqDist (p (O d)) (p (O (d+2)))≤4*(R2:ℝ)
   remaining : eval p (clipped d)≤31*(faceCap:ℝ)
   phase₁ : ∀i, eval p (onePhase i)≤-(firstArc.offset:ℝ)
-  phase₄ : ∀i, eval p (OwnerChord.phase i)≤-(OwnerChord.arc.offset:ℝ)
+  phase₄ : ∀i, eval p (DiskCovering.N25.Lower.B15.OwnerChord.phase i)≤-(DiskCovering.N25.Lower.B15.OwnerChord.arc.offset:ℝ)
 
 theorem excludes {d : I} {den : Nat} {q : Array Int} (gate : check d den q=true)
     (p : V → Point) (h : Realization d p) (lower : (3567/1000:ℝ)<eval p objective) : False := by
@@ -104,19 +105,19 @@ theorem excludes {d : I} {den : Nat} {q : Array Int} (gate : check d den q=true)
       intro t ht
       obtain ⟨r,_,rfl⟩ := List.mem_map.mp ht
       cases r with
-      | left i => simpa [item,Item.Realized,eval,Atom.eval] using h.left i
-      | right i => simpa [item,Item.Realized,eval,Atom.eval] using h.right i
-      | unit i => simpa [item,Item.Realized,eval,Atom.eval] using h.unit i
-      | full => simpa [item,Item.Realized] using h.area
+      | left i => simpa [item,Classification.B14OrientedForm.Item.Realized,eval,Classification.B14OrientedForm.Atom.eval] using h.left i
+      | right i => simpa [item,Classification.B14OrientedForm.Item.Realized,eval,Classification.B14OrientedForm.Atom.eval] using h.right i
+      | unit i => simpa [item,Classification.B14OrientedForm.Item.Realized,eval,Classification.B14OrientedForm.Atom.eval] using h.unit i
+      | full => simpa [item,Classification.B14OrientedForm.Item.Realized] using h.area
       | chord b => cases b
-                   · simpa [item,Item.Realized,eval,Atom.eval] using h.ear₀
-                   · simpa [item,Item.Realized,eval,Atom.eval] using h.ear₁
-      | clipped => simpa [item,Item.Realized] using h.remaining
+                   · simpa [item,Classification.B14OrientedForm.Item.Realized,eval,Classification.B14OrientedForm.Atom.eval] using h.ear₀
+                   · simpa [item,Classification.B14OrientedForm.Item.Realized,eval,Classification.B14OrientedForm.Atom.eval] using h.ear₁
+      | clipped => simpa [item,Classification.B14OrientedForm.Item.Realized] using h.remaining
       | phase b i => cases b
-                     · simpa [item,Item.Realized] using h.phase₁ i
-                     · simpa [item,Item.Realized] using h.phase₄ i)
+                     · simpa [item,Classification.B14OrientedForm.Item.Realized] using h.phase₁ i
+                     · simpa [item,Classification.B14OrientedForm.Item.Realized] using h.phase₄ i)
   norm_num at cap
   linarith
 
 end
-end DiskCovering.N25.B15.TwoEars
+end DiskCovering.N25.Lower.B15.TwoEars

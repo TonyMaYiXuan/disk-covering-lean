@@ -9,18 +9,19 @@ owners.  An original selected packet occurs in exactly one set when the
 sets are disjoint.  Every original responsibility arc is retained.
 The statements are algebraic consequences of the actual exceptional
 budget, not independent numerical or geometric hypotheses. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+open Root (gapCap)
 
-open UnitDiskVoronoi Geometry.RepeatedNormalPriceInput
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Geometry.RepeatedNormalPriceInput
 open scoped BigOperators Classical
 noncomputable section
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 def capCredit (K : Finset (Fin D.B)) : ℝ :=
   (∑ o∈G.exceptionalOwners K,G.ownerCost o)-
     (∑ o∈G.exceptionalOwners K,G.ownerNet (eta : ℝ) o)+
     ((K.card : ℝ)-((G.exceptionalOwners K).card : ℝ))*(gapCap : ℝ)-
-      (∑ o∈K,D.arc o)
+      (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
 
 def ordinaryBudget : ℝ :=
   G.baseCost-1+((D.B : ℝ)-(G.usedOwners.card : ℝ))*(gapCap : ℝ)+2*(eta : ℝ)
@@ -32,7 +33,7 @@ theorem cap_credit_budget (K : Finset (Fin D.B)) :
     1≤G.baseCost-(∑ o∈G.exceptionalOwners K,G.ownerCost o)+
         (∑ o∈G.exceptionalOwners K,G.ownerNet (eta : ℝ) o)-1+
         ((D.B : ℝ)-(G.usedOwners.card : ℝ)+((G.exceptionalOwners K).card : ℝ)-
-          (K.card : ℝ))*(gapCap : ℝ)+(∑ o∈K,D.arc o)+2*(eta : ℝ) := h
+          (K.card : ℝ))*(gapCap : ℝ)+(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+2*(eta : ℝ) := h
     _=G.ordinaryBudget-G.capCredit K := by
       dsimp only [ordinaryBudget,capCredit]
       ring
@@ -65,4 +66,4 @@ theorem two_cap_credit_budget (K L : Finset (Fin D.B)) (hdis : Disjoint K L) :
   linarith only [h]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data

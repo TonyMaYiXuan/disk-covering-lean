@@ -13,12 +13,14 @@ cyclic partition: each single lifted boundary arc contains at most four of
 the points, including when the arc crosses the parameter seam.
 -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
+open DiskCovering.Geometry.Basic (unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell closest_cell_exists unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
 open scoped BigOperators
 
 noncomputable section
@@ -154,4 +156,4 @@ theorem strict_cover_has_six_boundary_cells
   exact ⟨σ, moved, hrσ, hσR, hcover, hnorm, all_cells_meet_boundary hnorm⟩
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

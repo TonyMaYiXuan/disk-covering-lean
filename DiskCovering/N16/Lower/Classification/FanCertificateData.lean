@@ -27,7 +27,7 @@ meta import DiskCovering.N16.Lower.Classification.FanCertificateData.Block009
 
 /-! Direct witnesses adapted from the existing positive-fan certificates. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 def fanCertificateBlocks : List {rows : List FanRow // rows.all fanRowCheck = true} :=
   [⟨FanCertificateData.Block000.rows, FanCertificateData.Block000.checked⟩,
@@ -42,7 +42,7 @@ def fanCertificateBlocks : List {rows : List FanRow // rows.all fanRowCheck = tr
    ⟨FanCertificateData.Block009.rows, FanCertificateData.Block009.checked⟩]
 
 def checkedFanRows :=
-  IndexedBlocks.flattenCheckedLists fanRowCheck fanCertificateBlocks
+  Exact.Certificate.IndexedBlocks.flattenCheckedLists fanRowCheck fanCertificateBlocks
 
 def fanCertificateRows : List FanRow := checkedFanRows.val
 
@@ -101,4 +101,4 @@ theorem fanCertificate_checked : fanCertificateCheck fanCertificateRows = true :
   rw [fanCertificateKeys_correct]
   exact fanCertificateKeys_cover
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

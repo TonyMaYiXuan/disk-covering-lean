@@ -11,10 +11,10 @@ Consequently two different BBI roots cannot give nested caps, and their
 short original-owner arcs have disjoint interiors.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains Geometry.FiniteComplex.FiniteDirectedCycles
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -90,7 +90,7 @@ private theorem sym2_of_pair_set {α : Type*} [DecidableEq α]
 theorem outer_pair_boundary {a b : Nat} (ha : a<P.boundary.count)
     (hb : b<P.boundary.count) (hab : a≠b) :
     boundaryEdge P s(outerNat P a,outerNat P b) ↔
-      ({a,b} : Finset Nat)∈Census.cycleEdgeSet P.boundary.count := by
+      ({a,b} : Finset Nat)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet P.boundary.count := by
   constructor
   · intro he
     obtain ⟨i,_,hi⟩ := Finset.mem_image.mp he
@@ -141,7 +141,7 @@ theorem DecoratedRootCap.faces_literal {f : BBIFace P} (C : DecoratedRootCap P f
       (Finset.univ.filter (fun g : Face P => C.coeff g≠0)).image Subtype.val := by
   rw [C.literal_faces]
   simp only [Census.PositionedCap.faces,DecoratedRootCap.positioned,capActualFaces,
-    Census.tableSets,Census.list_toFinset_map,Finset.image_image]
+    DiskCovering.N18.Lower.Classification.Census.tableSets,DiskCovering.N18.Lower.Classification.Census.list_toFinset_map,Finset.image_image]
   apply Finset.image_congr
   intro s hs
   change (s.toFinset.image (fun j => (C.first.val+j)%P.boundary.count)).image (outerNat P) =
@@ -207,7 +207,7 @@ theorem outer_table_incidence (fs : Finset (Finset Nat))
     (hbounded : ∀ s∈fs, s⊆Finset.range P.boundary.count)
     (hactual : ∀ s∈fs, ∃ g : Face P, BBB P g ∧ g.val=s.image (outerNat P))
     {a b : Nat} (ha : a<P.boundary.count) (hb : b<P.boundary.count) (hab : a≠b) :
-    Census.edgeMultiplicity fs {a,b} ≤
+    DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity fs {a,b} ≤
       (Finset.univ.filter (fun g : Face P =>
         BBB P g ∧ incident P g s(outerNat P a,outerNat P b))).card := by
   obtain ⟨D⟩ := originFace_exists P
@@ -240,7 +240,7 @@ theorem outer_table_incidence (fs : Finset (Finset Nat))
 theorem outer_table_incidence_bound (fs : Finset (Finset Nat))
     (hbounded : ∀ s∈fs, s⊆Finset.range P.boundary.count)
     (hactual : ∀ s∈fs, ∃ g : Face P, BBB P g ∧ g.val=s.image (outerNat P)) :
-    Census.OuterIncidenceBound P.boundary.count fs := by
+    DiskCovering.N18.Lower.Classification.Census.OuterIncidenceBound P.boundary.count fs := by
   intro e he
   obtain ⟨hesub,hecard⟩ := Finset.mem_powersetCard.mp he
   obtain ⟨a,b,hab,rfl⟩ := Finset.card_eq_two.mp hecard
@@ -253,7 +253,7 @@ theorem outer_table_incidence_bound (fs : Finset (Finset Nat))
       incidentFaces (incident P) s(outerNat P a,outerNat P b) := by
     intro g hg
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp hg).2.2⟩
-  by_cases he : ({a,b} : Finset Nat)∈Census.cycleEdgeSet P.boundary.count
+  by_cases he : ({a,b} : Finset Nat)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet P.boundary.count
   · rw [ite_eq_left he]
     have hboundary := (outer_pair_boundary P ha hb hab).2 he
     obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hboundary
@@ -268,8 +268,8 @@ theorem outer_table_active_root_bound (fs : Finset (Finset Nat))
     (hbounded : ∀ s∈fs, s⊆Finset.range P.boundary.count)
     (hactual : ∀ s∈fs, ∃ g : Face P, BBB P g ∧ g.val=s.image (outerNat P))
     (f : BBIFace P) (C : DecoratedRootCap P f) :
-    Census.edgeMultiplicity fs ((C.positioned P).root P.boundary.count) ≤
-      (if (C.positioned P).root P.boundary.count∈Census.cycleEdgeSet P.boundary.count
+    DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity fs ((C.positioned P).root P.boundary.count) ≤
+      (if (C.positioned P).root P.boundary.count∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet P.boundary.count
         then 0 else 1) := by
   rw [C.root_index_pair P]
   let a := f.owner0 P
@@ -296,14 +296,14 @@ theorem outer_table_active_root_bound (fs : Finset (Finset Nat))
   have hglobal := edge_incidence P hadj
   change (incidentFaces (incident P) (f.root P)).card=_ at hglobal
   have hboundary : boundaryEdge P (f.root P) ↔
-      ({a.val,b.val} : Finset Nat)∈Census.cycleEdgeSet P.boundary.count := by
+      ({a.val,b.val} : Finset Nat)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet P.boundary.count := by
     simpa only [hpair] using outer_pair_boundary P a.isLt b.isLt hab
   have hle := hc.trans (Finset.card_le_card hsub)
   rw [herase,hglobal] at hle
-  change Census.edgeMultiplicity fs {a.val,b.val} ≤
+  change DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity fs {a.val,b.val} ≤
     (if boundaryEdge P (f.root P) then 1 else 2)-1 at hle
-  change Census.edgeMultiplicity fs {a.val,b.val} ≤
-    (if ({a.val,b.val} : Finset Nat)∈Census.cycleEdgeSet P.boundary.count then 0 else 1)
+  change DiskCovering.N18.Lower.Classification.Census.edgeMultiplicity fs {a.val,b.val} ≤
+    (if ({a.val,b.val} : Finset Nat)∈DiskCovering.N18.Lower.Classification.Census.cycleEdgeSet P.boundary.count then 0 else 1)
   by_cases hb : boundaryEdge P (f.root P)
   · simp only [ite_eq_left hb] at hle
     simp only [ite_eq_left (hboundary.mp hb)]
@@ -314,7 +314,7 @@ theorem outer_table_active_root_bound (fs : Finset (Finset Nat))
 
 theorem decorated_caps_active_compatible {f g : BBIFace P}
     (C : DecoratedRootCap P f) (D : DecoratedRootCap P g) :
-    Census.ActiveCapCompatible P.boundary.count (C.positioned P) (D.positioned P) := by
+    DiskCovering.N18.Lower.Classification.Census.ActiveCapCompatible P.boundary.count (C.positioned P) (D.positioned P) := by
   let fs := (C.positioned P).faces P.boundary.count ∪ (D.positioned P).faces P.boundary.count
   have hv : ∀ s∈fs, s⊆Finset.range P.boundary.count := by
     intro s hs
@@ -375,12 +375,12 @@ theorem BBI_root_injective (L : RawInnerLabeling P) :
 
 theorem decorated_caps_separate (L : RawInnerLabeling P) {f g : BBIFace P}
     (hfg : f≠g) (C : DecoratedRootCap P f) (D : DecoratedRootCap P g) :
-    Census.SeparateBlocks P.boundary.count (C.positioned P) (D.positioned P) := by
-  rcases Census.active_caps_equal_or_separate (L.boundary_branches P)
+    DiskCovering.N18.Lower.Classification.Census.SeparateBlocks P.boundary.count (C.positioned P) (D.positioned P) := by
+  rcases DiskCovering.N18.Lower.Classification.Census.active_caps_equal_or_separate (L.boundary_branches P)
       (C.positioned_mem P) (D.positioned_mem P)
       (decorated_caps_active_compatible P C D) with h | h
   · have hr : f.root P=g.root P := by
-      have he := congrArg (fun p : Census.PositionedCap =>
+      have he := congrArg (fun p : DiskCovering.N18.Lower.Classification.Census.PositionedCap =>
         (p.root P.boundary.count).image (outerNat P)) h
       rw [C.root_literal P,D.root_literal P] at he
       exact sym2_of_pair_set (P.boundary.owner_injective.ne (f.owner_pair P).1) he
@@ -388,4 +388,4 @@ theorem decorated_caps_separate (L : RawInnerLabeling P) {f g : BBIFace P}
   · exact h
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

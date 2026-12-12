@@ -5,64 +5,66 @@ public import DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Block001
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineWindowTrials
-open Classification Classification.ActualCentral B16Ring B16TrialWindows
-open CentralRootBlock TwoLayerBoundaryCount CompactData
+namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Residual.B16NineWindowTrials
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Ring.Residual.B16Ring TrialWindows.Residual.B16TrialWindows
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount Exact.Certificate.CompactStream
 
-def blocks : List (Subtype (fun p : Payload => B16TrialWindows.checked p=true)) := [
-  ⟨Block000.data,Block000.passed⟩,
-  ⟨Block001.data,Block001.passed⟩,
-  ⟨Block002.data,Block002.passed⟩,
-  ⟨Block003.data,Block003.passed⟩,
-  ⟨Block004.data,Block004.passed⟩,
-  ⟨Block005.data,Block005.passed⟩,
-  ⟨Block006.data,Block006.passed⟩,
-  ⟨Block007.data,Block007.passed⟩,
-  ⟨Block008.data,Block008.passed⟩,
-  ⟨Block009.data,Block009.passed⟩,
-  ⟨Block010.data,Block010.passed⟩,
-  ⟨Block011.data,Block011.passed⟩,
-  ⟨Block012.data,Block012.passed⟩,
-  ⟨Block013.data,Block013.passed⟩,
-  ⟨Block014.data,Block014.passed⟩,
-  ⟨Block015.data,Block015.passed⟩,
-  ⟨Block016.data,Block016.passed⟩,
-  ⟨Block017.data,Block017.passed⟩,
-  ⟨Block018.data,Block018.passed⟩,
-  ⟨Block019.data,Block019.passed⟩,
-  ⟨Block020.data,Block020.passed⟩,
-  ⟨Block021.data,Block021.passed⟩,
-  ⟨Block022.data,Block022.passed⟩,
-  ⟨Block023.data,Block023.passed⟩,
-  ⟨Block024.data,Block024.passed⟩,
-  ⟨Block025.data,Block025.passed⟩,
-  ⟨Block026.data,Block026.passed⟩,
-  ⟨Block027.data,Block027.passed⟩,
-  ⟨Block028.data,Block028.passed⟩,
-  ⟨Block029.data,Block029.passed⟩,
-  ⟨Block030.data,Block030.passed⟩,
-  ⟨Block031.data,Block031.passed⟩,
-  ⟨Block032.data,Block032.passed⟩,
-  ⟨Block033.data,Block033.passed⟩,
-  ⟨Block034.data,Block034.passed⟩,
-  ⟨Block035.data,Block035.passed⟩,
-  ⟨Block036.data,Block036.passed⟩,
-  ⟨Block037.data,Block037.passed⟩,
-  ⟨Block038.data,Block038.passed⟩,
-  ⟨Block039.data,Block039.passed⟩,
-  ⟨Block040.data,Block040.passed⟩,
-  ⟨Block041.data,Block041.passed⟩,
-  ⟨Block042.data,Block042.passed⟩]
+def blocks : List (Subtype (fun p : Payload => TrialWindows.Residual.B16TrialWindows.checked p=true)) := [
+  ⟨Blocks.Residual.B16NineWindowTrials.Block000.data,Blocks.Residual.B16NineWindowTrials.Block000.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block001.data,Blocks.Residual.B16NineWindowTrials.Block001.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block002.data,Blocks.Residual.B16NineWindowTrials.Block002.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block003.data,Blocks.Residual.B16NineWindowTrials.Block003.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block004.data,Blocks.Residual.B16NineWindowTrials.Block004.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block005.data,Blocks.Residual.B16NineWindowTrials.Block005.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block006.data,Blocks.Residual.B16NineWindowTrials.Block006.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block007.data,Blocks.Residual.B16NineWindowTrials.Block007.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block008.data,Blocks.Residual.B16NineWindowTrials.Block008.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block009.data,Blocks.Residual.B16NineWindowTrials.Block009.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block010.data,Blocks.Residual.B16NineWindowTrials.Block010.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block011.data,Blocks.Residual.B16NineWindowTrials.Block011.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block012.data,Blocks.Residual.B16NineWindowTrials.Block012.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block013.data,Blocks.Residual.B16NineWindowTrials.Block013.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block014.data,Blocks.Residual.B16NineWindowTrials.Block014.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block015.data,Blocks.Residual.B16NineWindowTrials.Block015.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block016.data,Blocks.Residual.B16NineWindowTrials.Block016.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block017.data,Blocks.Residual.B16NineWindowTrials.Block017.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block018.data,Blocks.Residual.B16NineWindowTrials.Block018.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block019.data,Blocks.Residual.B16NineWindowTrials.Block019.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block020.data,Blocks.Residual.B16NineWindowTrials.Block020.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block021.data,Blocks.Residual.B16NineWindowTrials.Block021.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block022.data,Blocks.Residual.B16NineWindowTrials.Block022.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block023.data,Blocks.Residual.B16NineWindowTrials.Block023.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block024.data,Blocks.Residual.B16NineWindowTrials.Block024.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block025.data,Blocks.Residual.B16NineWindowTrials.Block025.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block026.data,Blocks.Residual.B16NineWindowTrials.Block026.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block027.data,Blocks.Residual.B16NineWindowTrials.Block027.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block028.data,Blocks.Residual.B16NineWindowTrials.Block028.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block029.data,Blocks.Residual.B16NineWindowTrials.Block029.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block030.data,Blocks.Residual.B16NineWindowTrials.Block030.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block031.data,Blocks.Residual.B16NineWindowTrials.Block031.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block032.data,Blocks.Residual.B16NineWindowTrials.Block032.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block033.data,Blocks.Residual.B16NineWindowTrials.Block033.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block034.data,Blocks.Residual.B16NineWindowTrials.Block034.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block035.data,Blocks.Residual.B16NineWindowTrials.Block035.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block036.data,Blocks.Residual.B16NineWindowTrials.Block036.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block037.data,Blocks.Residual.B16NineWindowTrials.Block037.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block038.data,Blocks.Residual.B16NineWindowTrials.Block038.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block039.data,Blocks.Residual.B16NineWindowTrials.Block039.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block040.data,Blocks.Residual.B16NineWindowTrials.Block040.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block041.data,Blocks.Residual.B16NineWindowTrials.Block041.passed⟩,
+  ⟨Blocks.Residual.B16NineWindowTrials.Block042.data,Blocks.Residual.B16NineWindowTrials.Block042.passed⟩]
 def catalog := blocks.flatMap fun b => systems b.val
 
 theorem original_rows {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=16) (cut : Fin A.rim.size) (s9 : A.rim.size=9)
     (full : originalBlock A.root=interiorSites D.center)
-    (single : CentralBarrier.deepSites D.center={A.root.val}) (cap : R≤workingUpper) :
-    ∀p∈catalog, p.fits (word D A hb cut) (B16Caps.Fans.network
-      (B16Caps.Fans.fan D hb A full cut) (centralCode D A hb cut))≠true := by
+    (single : DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center={A.root.val}) (cap : R≤workingUpper) :
+    ∀p∈catalog, p.fits (word D A hb cut) (Caps.Residual.B16Caps.Fans.network
+      (Caps.Residual.B16Caps.Fans.fan D hb A full cut) (centralCode D A hb cut))≠true := by
   intro p listed
   obtain ⟨b,_,mem⟩ := List.mem_flatMap.mp listed
   exact original D A hm hb cut s9 full single cap p (fromChecked b.property mem)
 
-end DiskCovering.N26.Residual.B16NineWindowTrials
+end DiskCovering.N26.Lower.B16.K9.WindowTrials.Residual.B16NineWindowTrials

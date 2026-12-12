@@ -7,8 +7,11 @@ public import DiskCovering.N24.Configuration
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13
-open UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N24.Lower.B13
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
@@ -30,13 +33,13 @@ theorem impossible {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (hu : R≤compa
   rw [←Finset.sum_div] at upper
   exact (lt_asymm ((div_lt_iff₀ (sq_pos_of_pos hr)).mp upper) lower)
 
-theorem excluded {R : ℝ} (hu : R≤comparisonRadius) : Classification.Excluded R .b13 := by
+theorem excluded {R : ℝ} (hu : R≤comparisonRadius) : DiskCovering.N24.Lower.Classification.Excluded R .b13 := by
   intro ρ D _ real
   exact impossible D hu real.2.1 real.2.2.1
 
-theorem excluded_radius : Classification.Excluded radius .b13 := by
+theorem excluded_radius : DiskCovering.N24.Lower.Classification.Excluded radius .b13 := by
   apply excluded
-  simpa only [comparisonRadius,comparisonQ,Rat.cast_div,Rat.cast_ofNat] using radius_lt_upper.le
+  simpa only [comparisonRadius,comparisonQ,Rat.cast_div,Rat.cast_ofNat] using Root.radius_lt_upper.le
 
 end
-end DiskCovering.N24.B13
+end DiskCovering.N24.Lower.B13

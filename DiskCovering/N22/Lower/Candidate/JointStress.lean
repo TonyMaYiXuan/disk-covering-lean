@@ -11,12 +11,15 @@ face witness, together with the exact radial load b*Q at each real anchor.
 The polynomial checker uses the original 112 rods and the one shared root c.
 -/
 
-namespace DiskCovering.N22.Candidate.Joint
+namespace DiskCovering.N22.Lower.Candidate.Joint
+open Root (anchors cosHalf cosHalf_pos sinHalf)
+open Energy.Graph (divergence scalarDivergence weightedEnergy_le_of_harmonic weightedForce)
+open Geometry.Basic (dot vsmul vsub)
 open scoped BigOperators
 noncomputable section
 
 def netForce (v : Vertex) : Point :=
-  DiskCovering.divergence (fun e => (endpoints e).1) (fun e => (endpoints e).2)
+  Energy.Graph.divergence (fun e => (endpoints e).1) (fun e => (endpoints e).2)
     (weightedForce endpoints weight candidate.realization) v
 
 def radialLoad : Vertex → Point
@@ -25,10 +28,10 @@ def radialLoad : Vertex → Point
 
 private theorem divergence_smul {E V : Type*} [Fintype E] [DecidableEq V]
     (source target : E → V) (F : E → Point) (t : ℝ) (v : V) :
-    DiskCovering.divergence source target (fun e => vsmul t (F e)) v =
-      vsmul t (DiskCovering.divergence source target F v) := by
+    Energy.Graph.divergence source target (fun e => vsmul t (F e)) v =
+      vsmul t (Energy.Graph.divergence source target F v) := by
   apply Prod.ext <;>
-    simp [DiskCovering.divergence,scalarDivergence,vsmul,Finset.mul_sum,
+    simp [Energy.Graph.divergence,scalarDivergence,vsmul,Finset.mul_sum,
       mul_sub,mul_ite]
 
 private theorem edgeForce_binding (e : Rod) :
@@ -130,4 +133,4 @@ theorem boundary_stationary (u : Fin 14 → ℝ) :
   exact anchor_tangential_stationary e (u e)
 
 end
-end DiskCovering.N22.Candidate.Joint
+end DiskCovering.N22.Lower.Candidate.Joint

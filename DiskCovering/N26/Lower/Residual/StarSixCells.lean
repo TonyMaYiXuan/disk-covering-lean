@@ -4,9 +4,10 @@ public import DiskCovering.N26.Lower.Residual.StarSixEnvelope
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Six
+namespace DiskCovering.N26.Lower.Residual.Star.Six
+open DiskCovering.N26.Lower.Exact (workingUpper_pos)
 
-open _root_.DiskCovering.Interval Radical Envelope HarmonicCircleMass VectorAngle
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical DiskCovering.N26.Lower.Residual.Star.Envelope Geometry.Circle.HarmonicCircleMass Geometry.Basic.VectorAngle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -131,14 +132,14 @@ def Row.unusedCheck (r : Row) : Bool :=
 def Row.total (r : Row) : ℚ := 1+r.p+r.μ+∑ i,r.w i
 def Row.piLo : ℚ := 314159265358979323846/10^20
 
-def Row.verify (r : Row) (p : CompactData.Payload) : Bool :=
+def Row.verify (r : Row) (p : Exact.Certificate.CompactStream.Payload) : Bool :=
   decide (r.positive ∧ 6*r.near+2*r.far+9*r.unused<Row.piLo*r.total) &&
   r.unusedCheck &&
-  match CompactData.parse p (readTable 22) with
+  match Exact.Certificate.CompactStream.parse p (readTable 22) with
   | some f => r.verifyTable f (126/100) (427/100)
   | none => false
 
-theorem Row.local_bounds (r : Row) {p : CompactData.Payload} (ok : r.verify p=true) :
+theorem Row.local_bounds (r : Row) {p : Exact.Certificate.CompactStream.Payload} (ok : r.verify p=true) :
     r.positive ∧ 6*r.near+2*r.far+9*r.unused<Row.piLo*r.total ∧
     (∀ O : ℝ,O∈Set.Icc (326/100:ℝ) (427/100) → r.owner O≤(r.unused:ℝ)) ∧
     ∀ a : Association,a.X∈Set.Icc (r.lo:ℝ) (r.hi:ℝ) → r.value a≤(r.limit a.near:ℝ) := by
@@ -151,11 +152,11 @@ theorem Row.local_bounds (r : Row) {p : CompactData.Payload} (ok : r.verify p=tr
     obtain ⟨positive,bound⟩ := of_decide_eq_true h
     exact (r.owner_sound hp positive hx).trans (by exact_mod_cast bound)
   · intro a hx
-    cases he : CompactData.parse p (readTable 22) with
+    cases he : Exact.Certificate.CompactStream.parse p (readTable 22) with
     | none => simp [he] at tree
     | some f =>
       exact r.verifyTable_sound hp f (by simpa [he] using tree) a
         (by simpa only [Contains,Set.mem_Icc,Rat.cast_div,Rat.cast_ofNat] using a.t_range) hx
 
 end
-end DiskCovering.N26.Residual.Star.Six
+end DiskCovering.N26.Lower.Residual.Star.Six

@@ -7,7 +7,7 @@ public import DiskCovering.N14.Lower.Classification.FourCycleWord
 /-! Three distinct changes labelled by the edges of a triangle force
 three complete consecutive blocks. This is a theorem about arbitrary
 finite words; it does not enumerate diagrams or point placements. -/
-namespace DiskCovering.N14.Classification.ThreeCycleWord
+namespace DiskCovering.N14.Lower.Classification.ThreeCycleWord
 
 def next (i : Fin 3) : Fin 3 := ⟨(i.val+1)%3, by omega⟩
 
@@ -46,7 +46,7 @@ theorem positive {j : Fin 3} (hj : j ≠ 2) : 0 < T.position j := by
 theorem constant_between (a b : ℕ) (hab : a ≤ b) (hb : b < B)
     (hguard : ∀ j : Fin 3, ¬(a < T.position j ∧ T.position j ≤ b)) :
     T.word a = T.word b := by
-  apply FourCycleWord.interval_constant T.word a b hab
+  apply DiskCovering.N14.Lower.Classification.FourCycleWord.interval_constant T.word a b hab
   intro i hi hib
   apply T.constant i (by omega) (by omega)
   intro j hj
@@ -146,4 +146,4 @@ theorem lengths_344 (hB : B = 11) (hmax : ∀ j : Fin 3, T.count j ≤ 4) :
   omega
 
 end Data
-end DiskCovering.N14.Classification.ThreeCycleWord
+end DiskCovering.N14.Lower.Classification.ThreeCycleWord

@@ -14,9 +14,10 @@ that true BBI root.  The subsequent cap provider attaches the already
 proved actual BBB decoration to this same physical root edge.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi Fin.NatCast
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Fin.NatCast
 open scoped BigOperators
 noncomputable section
 
@@ -26,7 +27,7 @@ variable {R : ℝ} (D : StrictVoronoiCover R)
 
 theorem annulusOwner_eq_cast (frame : Fin D.B) (reversed : Bool) (p : ℕ) :
     D.annulusOwner frame reversed p=
-      GuardWordReindex.ownerIndex frame reversed (p : Fin D.B) := by
+      DiskCovering.N21.Lower.Classification.GuardWordReindex.ownerIndex frame reversed (p : Fin D.B) := by
   have he : (⟨p%D.B,Nat.mod_lt _ D.boundary.count_pos⟩ : Fin D.B)=(p : Fin D.B) := by
     apply Fin.ext
     rfl
@@ -40,7 +41,7 @@ theorem annulusOwner_add (frame : Fin D.B) (reversed : Bool) (p t : ℕ) :
     apply Fin.ext
     simp [Fin.val_natCast,Fin.val_add,Nat.add_mod]
   simp only [D.annulusOwner_eq_cast,hcast]
-  cases reversed <;> simp only [GuardWordReindex.ownerIndex,
+  cases reversed <;> simp only [DiskCovering.N21.Lower.Classification.GuardWordReindex.ownerIndex,
     Bool.false_eq_true,ite_false,ite_true] <;> abel
 
 namespace ActualAngularCycle.AnnulusDirection
@@ -56,14 +57,14 @@ def fanOwnerAt (i : Fin C.cycle.length) (t : ℕ) : Fin D.B :=
   D.annulusOwner A.frame A.reversed (A.markNat (C.fanPrev i)+t)
 
 def annotation (i : Fin C.cycle.length) : List (Fin D.B×ℕ) :=
-  AnnulusOffsets.annotate A.edgeWeight 0 (C.actualOuterFan hR hB i).owners
+  DiskCovering.N21.Lower.Classification.AnnulusOffsets.annotate A.edgeWeight 0 (C.actualOuterFan hR hB i).owners
 
 def offsets (i : Fin C.cycle.length) : List ℕ :=
-  AnnulusOffsets.offsets A.edgeWeight 0 (C.actualOuterFan hR hB i).owners
+  DiskCovering.N21.Lower.Classification.AnnulusOffsets.offsets A.edgeWeight 0 (C.actualOuterFan hR hB i).owners
 
 theorem support_eq_nat (i : Fin C.cycle.length) :
     (C.support i).owner=D.annulusOwner A.frame A.reversed (A.markNat i) := by
-  simpa only [StrictVoronoiCover.annulusOwner,GuardWordGeometry.mark,markNat]
+  simpa only [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.annulusOwner,DiskCovering.N21.Lower.Classification.GuardWordGeometry.mark,markNat]
     using A.support_eq i
 
 theorem edge_owner_step (i : Fin C.cycle.length) (a b : Fin D.B)
@@ -75,9 +76,9 @@ theorem edge_owner_step (i : Fin C.cycle.length) (a b : Fin D.B)
     rw [A.edgeWeight_cyclicStep i a b hab]
     cases hr : A.reversed
     · simp only [Bool.false_eq_true,ite_false]
-      exact AnnulusPrefix.cyclicStep_cast hB a b
+      exact DiskCovering.N21.Lower.Classification.AnnulusPrefix.cyclicStep_cast hB a b
     · simp only [ite_true]
-      exact AnnulusPrefix.cyclicStep_cast hB b a
+      exact DiskCovering.N21.Lower.Classification.AnnulusPrefix.cyclicStep_cast hB b a
   cases hr : A.reversed <;>
     simp only [hr,Bool.false_eq_true,ite_false,ite_true] at hc ⊢ <;>
     rw [hc] <;> abel
@@ -105,39 +106,39 @@ theorem fan_first_nat (i : Fin C.cycle.length) :
 
 theorem annotation_realizes (i : Fin C.cycle.length) :
     ∀ p∈A.annotation i,p.1=A.fanOwnerAt i p.2 :=
-  AnnulusOffsets.annotate_realizes A.edgeWeight (A.fanOwnerAt i) 0
+  DiskCovering.N21.Lower.Classification.AnnulusOffsets.annotate_realizes A.edgeWeight (A.fanOwnerAt i) 0
     (C.actualOuterFan hR hB i).owners (A.fan_first_nat i) (A.fan_owner_next i)
 
 /-- All actual fan owners are recovered by the one common frame and
 the cumulative original interval weights, in their original fan order. -/
 theorem fan_eq (i : Fin C.cycle.length) :
     (C.actualOuterFan hR hB i).owners=(A.offsets i).map (A.fanOwnerAt i) :=
-  AnnulusOffsets.original_eq_offsets_map A.edgeWeight (A.fanOwnerAt i) 0
+  DiskCovering.N21.Lower.Classification.AnnulusOffsets.original_eq_offsets_map A.edgeWeight (A.fanOwnerAt i) 0
     (C.actualOuterFan hR hB i).owners (A.fan_first_nat i) (A.fan_owner_next i)
 
 theorem offsets_increasing (i : Fin C.cycle.length) :
     (A.offsets i).Pairwise (· < ·) := by
-  apply AnnulusOffsets.offsets_increasing
+  apply DiskCovering.N21.Lower.Classification.AnnulusOffsets.offsets_increasing
   intro a b hab
   exact A.edgeWeight_pos i ((C.mem_fanEdges hR hB i a b).mpr hab)
 
 theorem offsets_first (i : Fin C.cycle.length) : (A.offsets i).head?=some 0 :=
-  AnnulusOffsets.offsets_first A.edgeWeight 0 (C.actualOuterFan hR hB i).nonempty
+  DiskCovering.N21.Lower.Classification.AnnulusOffsets.offsets_first A.edgeWeight 0 (C.actualOuterFan hR hB i).nonempty
 
 theorem offsets_last (i : Fin C.cycle.length) :
     (A.offsets i).getLast?=some (A.step i) := by
-  have hh := AnnulusOffsets.offsets_last A.edgeWeight 0
+  have hh := DiskCovering.N21.Lower.Classification.AnnulusOffsets.offsets_last A.edgeWeight 0
     (C.actualOuterFan hR hB i).nonempty
-  rw [AnnulusOffsets.total_eq_sum A.edgeWeight _ (C.actualOuterFan hR hB i).nodup,
+  rw [DiskCovering.N21.Lower.Classification.AnnulusOffsets.total_eq_sum A.edgeWeight _ (C.actualOuterFan hR hB i).nodup,
     Nat.zero_add] at hh
   exact hh
 
 theorem offsets_bounds (i : Fin C.cycle.length) (t : ℕ) (ht : t∈A.offsets i) :
     t≤A.step i := by
   obtain ⟨p,hp,hpt⟩ := List.mem_map.mp ht
-  have hh := (AnnulusOffsets.annotate_bounds A.edgeWeight 0
+  have hh := (DiskCovering.N21.Lower.Classification.AnnulusOffsets.annotate_bounds A.edgeWeight 0
     (C.actualOuterFan hR hB i).owners p hp).2
-  rw [AnnulusOffsets.total_eq_sum A.edgeWeight _ (C.actualOuterFan hR hB i).nodup,
+  rw [DiskCovering.N21.Lower.Classification.AnnulusOffsets.total_eq_sum A.edgeWeight _ (C.actualOuterFan hR hB i).nodup,
     Nat.zero_add,hpt] at hh
   exact hh
 
@@ -148,19 +149,19 @@ theorem offsets_pair (i : Fin C.cycle.length) (a b : ℕ)
     (A.fanOwnerAt i a,A.fanOwnerAt i b)∈C.fanEdges hR hB i ∧
       A.edgeWeight (A.fanOwnerAt i a,A.fanOwnerAt i b)=b-a := by
   change (a,b)∈((A.annotation i).map Prod.snd).zip ((A.annotation i).map Prod.snd).tail at hab
-  rw [AnnulusOffsets.zip_map] at hab
+  rw [DiskCovering.N21.Lower.Classification.AnnulusOffsets.zip_map] at hab
   obtain ⟨⟨p,q⟩,hpq,hmap⟩ := List.mem_map.mp hab
   have ha : p.2=a := congrArg Prod.fst hmap
   have hb : q.2=b := congrArg Prod.snd hmap
-  have hpqE : (p,q)∈AnnulusPathBoundary.edges (A.annotation i) :=
-    (AnnulusPathBoundary.mem_edges _ _ _).mpr hpq
-  have hp := (AnnulusPathBoundary.endpoints_mem hpqE).1
-  have hq := (AnnulusPathBoundary.endpoints_mem hpqE).2
+  have hpqE : (p,q)∈DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.edges (A.annotation i) :=
+    (DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.mem_edges _ _ _).mpr hpq
+  have hp := (DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.endpoints_mem hpqE).1
+  have hq := (DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.endpoints_mem hpqE).2
   have hpOwner : p.1=A.fanOwnerAt i a := by simpa only [ha] using A.annotation_realizes i p hp
   have hqOwner : q.1=A.fanOwnerAt i b := by simpa only [hb] using A.annotation_realizes i q hq
-  have hreal := AnnulusOffsets.annotate_pair_original A.edgeWeight 0
+  have hreal := DiskCovering.N21.Lower.Classification.AnnulusOffsets.annotate_pair_original A.edgeWeight 0
     (C.actualOuterFan hR hB i).owners hpq
-  have hweight := AnnulusOffsets.annotate_pair_step A.edgeWeight 0
+  have hweight := DiskCovering.N21.Lower.Classification.AnnulusOffsets.annotate_pair_step A.edgeWeight 0
     (C.actualOuterFan hR hB i).owners hpq
   rw [ha,hb,hpOwner,hqOwner] at hweight
   refine ⟨(C.mem_fanEdges hR hB i _ _).mpr ?_,by omega⟩
@@ -169,4 +170,4 @@ theorem offsets_pair (i : Fin C.cycle.length) (a b : ℕ)
 end ActualAngularCycle.AnnulusDirection
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

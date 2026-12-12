@@ -25,31 +25,31 @@ public import DiskCovering.N25.Lower.B15.K8.Annulus.Stars.Block021
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus
 
 def starBlocks : List {rs : List (Fin 342 × Array Star) //
     rs.all (fun p => check (catalog p.1).val p.2) = true} := [
-  ⟨Stars.Block000.rows, Stars.Block000.actual_check⟩,
-  ⟨Stars.Block001.rows, Stars.Block001.actual_check⟩,
-  ⟨Stars.Block002.rows, Stars.Block002.actual_check⟩,
-  ⟨Stars.Block003.rows, Stars.Block003.actual_check⟩,
-  ⟨Stars.Block004.rows, Stars.Block004.actual_check⟩,
-  ⟨Stars.Block005.rows, Stars.Block005.actual_check⟩,
-  ⟨Stars.Block006.rows, Stars.Block006.actual_check⟩,
-  ⟨Stars.Block007.rows, Stars.Block007.actual_check⟩,
-  ⟨Stars.Block008.rows, Stars.Block008.actual_check⟩,
-  ⟨Stars.Block009.rows, Stars.Block009.actual_check⟩,
-  ⟨Stars.Block010.rows, Stars.Block010.actual_check⟩,
-  ⟨Stars.Block011.rows, Stars.Block011.actual_check⟩,
-  ⟨Stars.Block012.rows, Stars.Block012.actual_check⟩,
-  ⟨Stars.Block013.rows, Stars.Block013.actual_check⟩,
-  ⟨Stars.Block014.rows, Stars.Block014.actual_check⟩,
-  ⟨Stars.Block015.rows, Stars.Block015.actual_check⟩,
-  ⟨Stars.Block016.rows, Stars.Block016.actual_check⟩,
-  ⟨Stars.Block017.rows, Stars.Block017.actual_check⟩,
-  ⟨Stars.Block018.rows, Stars.Block018.actual_check⟩,
-  ⟨Stars.Block019.rows, Stars.Block019.actual_check⟩,
-  ⟨Stars.Block020.rows, Stars.Block020.actual_check⟩,
-  ⟨Stars.Block021.rows, Stars.Block021.actual_check⟩]
+  ⟨Stars.EightAnnulus.Block000.rows, Stars.EightAnnulus.Block000.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block001.rows, Stars.EightAnnulus.Block001.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block002.rows, Stars.EightAnnulus.Block002.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block003.rows, Stars.EightAnnulus.Block003.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block004.rows, Stars.EightAnnulus.Block004.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block005.rows, Stars.EightAnnulus.Block005.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block006.rows, Stars.EightAnnulus.Block006.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block007.rows, Stars.EightAnnulus.Block007.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block008.rows, Stars.EightAnnulus.Block008.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block009.rows, Stars.EightAnnulus.Block009.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block010.rows, Stars.EightAnnulus.Block010.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block011.rows, Stars.EightAnnulus.Block011.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block012.rows, Stars.EightAnnulus.Block012.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block013.rows, Stars.EightAnnulus.Block013.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block014.rows, Stars.EightAnnulus.Block014.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block015.rows, Stars.EightAnnulus.Block015.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block016.rows, Stars.EightAnnulus.Block016.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block017.rows, Stars.EightAnnulus.Block017.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block018.rows, Stars.EightAnnulus.Block018.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block019.rows, Stars.EightAnnulus.Block019.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block020.rows, Stars.EightAnnulus.Block020.actual_check⟩,
+  ⟨Stars.EightAnnulus.Block021.rows, Stars.EightAnnulus.Block021.actual_check⟩]
 
-end DiskCovering.N25.B15.EightAnnulus
+end DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus

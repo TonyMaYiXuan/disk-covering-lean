@@ -9,7 +9,10 @@ public import DiskCovering.N15.Configuration
 and oriented halfplanes; it does not assume a PL embedding, a topological
 disk classification, or an unproved winding-number computation. -/
 namespace DiskCovering.N15.Upper
-open MeshCertificate
+open Geometry.Basic (InTriangle common_witness_covers cross disk_contains_barycentric dot sqNorm sqNorm_nonneg switching_triangle_covered vadd vsub)
+open Geometry.Rod (orient orient_reverse triangle_of_halfplanes)
+open Geometry.Circle (CircularCap)
+open Geometry.Rod.MeshCertificate
 
 /-- A single closed disk contains the convex hull of its three vertices. -/
 theorem one_disk_triangle {a b c o p : Point} {r : ℝ}
@@ -28,7 +31,7 @@ theorem one_disk_triangle {a b c o p : Point} {r : ℝ}
 theorem two_disk_triangle {q a b p : Point} {r : ℝ}
     (ha : sqDist q a ≤ r ^ 2) (hb : sqDist q b ≤ r ^ 2)
     (hp : InTriangle q a b p) : sqDist p a ≤ r ^ 2 ∨ sqDist p b ≤ r ^ 2 :=
-  switching_triangle_covered ha hb (MeshCertificate.triangle_cycle.mp hp)
+  switching_triangle_covered ha hb (Geometry.Rod.MeshCertificate.triangle_cycle.mp hp)
 
 /-- The common witness need not be interior to the center triangle. -/
 theorem three_disk_triangle {a b c q p : Point} {r : ℝ}
@@ -82,7 +85,7 @@ theorem initial_fan_contains (z : Root.Vector) (hz : Root.tightBox.Contains z)
     (p : Point)
     (hinside : ∀ i : Fin 11,
       0 ≤ orient (Root.node z i.val) (Root.node z ((i.val + 1) % 11)) p) :
-    MeshCertificate.Contains (Root.node z) initialFaces p := by
+    Geometry.Rod.MeshCertificate.Contains (Root.node z) initialFaces p := by
   have h1 : 0 ≤ orient (Root.node z 0) (Root.node z 1) p := by
     simpa using hinside 0
   have h10 : orient (Root.node z 0) (Root.node z 10) p ≤ 0 := by

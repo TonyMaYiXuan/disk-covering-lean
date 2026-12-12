@@ -5,8 +5,9 @@ meta import DiskCovering.N24.Lower.B15.Stride.RadialCheck
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.RadialCost
-open Cells
+namespace DiskCovering.N24.Lower.B15.Stride.RadialCost
+open DiskCovering.Geometry.Basic (cross length)
+open DiskCovering.N24.Lower.B15.Stride.Cells
 open scoped BigOperators
 
 def cellCheck (c : Cell) := (tuples (degree c) (m c) 0).all (sampleTest c)
@@ -168,4 +169,4 @@ theorem sample (c : Cell) (β : List ℕ) (len : β.length=degree c) (cap : ∀ 
   simpa only [quadratic,co_perm c perm,credit_perm c perm] using h
 
 end
-end DiskCovering.N24.B15.Stride.RadialCost
+end DiskCovering.N24.Lower.B15.Stride.RadialCost

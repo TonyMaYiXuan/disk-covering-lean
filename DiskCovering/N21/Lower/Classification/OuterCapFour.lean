@@ -9,9 +9,9 @@ meta import DiskCovering.N21.Lower.Classification.OuterCapLinks
 triangulations are retained.  In either case both removed original owners
 have no inner neighbor, hence neither can be an III support owner. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
 
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -196,11 +196,11 @@ theorem owners_eq (hB : D.B=14) :
     E.owners={D.capIndex E.first 0,D.capIndex E.first 1,
       D.capIndex E.first 2,D.capIndex E.first 3} := by
   have h : ∀ i : Fin 14,
-      OuterCapGeometry.block i (finRotate 14 (finRotate 14 (finRotate 14 i)))=
+      DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i (finRotate 14 (finRotate 14 (finRotate 14 i)))=
         {i,finRotate 14 i,finRotate 14 (finRotate 14 i),
           finRotate 14 (finRotate 14 (finRotate 14 i))} := by native_decide
   have h' : ∀ (n : ℕ),n=14 → ∀ i : Fin n,
-      OuterCapGeometry.block i (finRotate n (finRotate n (finRotate n i)))=
+      DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i (finRotate n (finRotate n (finRotate n i)))=
         {i,finRotate n i,finRotate n (finRotate n i),
           finRotate n (finRotate n (finRotate n i))} := by
     intro n hn
@@ -219,7 +219,7 @@ theorem owners_card (hB : D.B=14) : E.owners.card=4 := by
   have h23 := hi.ne (by decide : (2 : Fin 4)≠3)
   simp [h01,h02,h03,h12,h13,h23]
 
-theorem actual_arc_sum : (∑ o∈E.owners,D.arc o)<(B14Outer.Data.C4 : ℝ) := E.arc_bound
+theorem actual_arc_sum : (∑ o∈E.owners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)<(B14Outer.Data.C4 : ℝ) := E.arc_bound
 
 theorem middle_no_inner (hB : D.B=14) :
     D.NoInnerNeighbor (D.capIndex E.first 1) ∧
@@ -256,7 +256,7 @@ end FourOwnerCap
 
 theorem fourteen_four_block_gate : ∀ i j : Fin 14,
     i≠j → finRotate 14 i≠j → finRotate 14 j≠i →
-    (OuterCapGeometry.block i j).card≤4 →
+    (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j).card≤4 →
       j=finRotate 14 (finRotate 14 i) ∨
       j=finRotate 14 (finRotate 14 (finRotate 14 i)) := by native_decide
 
@@ -270,7 +270,7 @@ theorem b14_cap_of_actual_pair (hR : R≤(upperRadius : ℝ)) (hB : D.B=14)
     Nonempty C.ThreeOwnerCap ∨ Nonempty C.FourOwnerCap := by
   have gate : ∀ (n : ℕ),n=14 → ∀ a b : Fin n,
       a≠b → finRotate n a≠b → finRotate n b≠a →
-      (OuterCapGeometry.block a b).card≤4 →
+      (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block a b).card≤4 →
         b=finRotate n (finRotate n a) ∨
         b=finRotate n (finRotate n (finRotate n a)) := by
     intro n hn
@@ -282,7 +282,7 @@ theorem b14_cap_of_actual_pair (hR : R≤(upperRadius : ℝ)) (hB : D.B=14)
       (hshort : D.outerArc a b<(B14Outer.Data.C4 : ℝ) ∧
         (D.outerBlock a b).card+10≤D.B) :
       Nonempty C.ThreeOwnerCap ∨ Nonempty C.FourOwnerCap := by
-    have hcard : (OuterCapGeometry.block a b).card≤4 := by
+    have hcard : (DiskCovering.N21.Lower.Classification.OuterCapGeometry.block a b).card≤4 := by
       change (D.outerBlock a b).card≤4
       omega
     have hindex := gate D.B hB a b hab
@@ -330,4 +330,4 @@ theorem b14_cap_of_actual_pair (hR : R≤(upperRadius : ℝ)) (hB : D.B=14)
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.Minimality.OriginalCapacity
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14
-open CentralRootBlock CentralPatchBoundary CentralBarrier TwoLayerBoundaryCount
+namespace DiskCovering.N24.Lower.B14
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
@@ -28,7 +30,7 @@ theorem CentralGeometry.counts {R : ℝ} {D : RadialStrictVoronoiCover 24 R} (C 
   have parts := Finset.card_sdiff_add_card_inter (originalBlock C.root) (shellSites D.center)
   rw [deepEq,←C.rim.size_eq_shell_card] at parts
   have outside := Finset.card_sdiff_add_card_eq_card (originalBlock_subset C.root)
-  have allsites := D.boundary_add_interior
+  have allsites := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card = D.m at allsites
   change (outerNonowners C).card + _ = _ at outside
   exact ⟨Finset.card_pos.mpr ⟨_,hz⟩,by omega,by omega⟩
@@ -66,4 +68,4 @@ theorem ten_of_no_attachment {R : ℝ} {D : RadialStrictVoronoiCover 24 R}
   omega
 
 end
-end DiskCovering.N24.B14
+end DiskCovering.N24.Lower.B14

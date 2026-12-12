@@ -13,33 +13,35 @@ The fan is specified by true site/owner face incidences.  Its two supported
 arcs and its two omitted arcs are spent in one original boundary partition;
 the same radial footprint is paid twice by halves at the common vertex. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open Residual Residual.RadialFootprint Residual.RectangleGate
-open Certificates.LargeFanEndpointRectangles VectorAngle RelativeBoundaryAngle
+open DiskCovering.N22.Lower.Residual Residual.RadialFootprint Residual.Compact.RectangleGate
+open Certificates.LargeFanEndpointRectangles DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 open scoped BigOperators
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
+open Residual.Classification.StrictVoronoiCover.ActualAngularCycle (Endpoint endpointAngle endpointVertex endpointVertex_one endpointVertex_zero endpoints ordinaryEndpointGeometry ordinaryEndpointGeometry_angle)
 
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
-theorem actual_fan_endpoint_support (p : EndpointRectangleCertificate.Parameters)
-    (main tail : EndpointRectangleCertificate.Tree)
-    (hc : EndpointRectangleCertificate.check p main tail=true)
-    (e : C.Endpoint) (hd : (p.minimum:ℝ)≤C.normalizedRadius (C.endpointVertex e)) :
-    C.endpointAngle e+(p.price:ℝ)*D.arc (C.support e.1).owner+
-      (p.radialPrice:ℝ)*paired (C.normalizedRadius (C.endpointVertex e))≤(p.intercept:ℝ) := by
+theorem actual_fan_endpoint_support (p : Residual.EndpointRectangleCertificate.Parameters)
+    (main tail : Residual.EndpointRectangleCertificate.Tree)
+    (hc : Residual.EndpointRectangleCertificate.check p main tail=true)
+    (e : (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.Endpoint C)) (hd : (p.minimum:ℝ)≤C.normalizedRadius ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e)) :
+    (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointAngle C) e+(p.price:ℝ)*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e.1).owner+
+      (p.radialPrice:ℝ)*paired (C.normalizedRadius ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e))≤(p.intercept:ℝ) := by
   obtain ⟨j,hj⟩ := C.support_owner_used e.1
-  have he : e∈C.endpoints j := Finset.mem_product.mpr
+  have he : e∈(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpoints C) j := Finset.mem_product.mpr
     ⟨(C.mem_supportFiber e.1 j).mpr hj.symm,Finset.mem_univ _⟩
-  have h := EndpointRectangleCertificate.check_sound p main tail hc
-    (D.physical_capacity_domain (C.usedOwner j)) hd (C.ordinaryEndpointGeometry j e he)
-  have hangle := C.ordinaryEndpointGeometry_angle j e he
+  have h := Residual.EndpointRectangleCertificate.check_sound p main tail hc
+    (D.physical_capacity_domain (C.usedOwner j)) hd ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.ordinaryEndpointGeometry C) j e he)
+  have hangle := (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.ordinaryEndpointGeometry_angle C) j e he
   calc
-    _ = (C.ordinaryEndpointGeometry j e he).angle+
-        (p.price:ℝ)*D.arc (C.usedOwner j)+
-        (p.radialPrice:ℝ)*paired (C.normalizedRadius (C.endpointVertex e)) := by
+    _ = ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.ordinaryEndpointGeometry C) j e he).angle+
+        (p.price:ℝ)*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)+
+        (p.radialPrice:ℝ)*paired (C.normalizedRadius ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e)) := by
       rw [hangle,hj]
     _ ≤ _ := h
 
@@ -49,17 +51,17 @@ theorem d1_normalizedRadius_gt_one (hB : D.B=13) (hk : C.cycle.length=8)
   change 1<length (C.edgeStart i)/U
   exact (lt_div_iff₀ (by norm_num [U] : 0<U)).mpr (by simpa using h)
 
-theorem fan_ordinary_endpoint (hB : D.B=13) (hk : C.cycle.length=8) (e : C.Endpoint) :
-    C.endpointAngle e+(15/2:ℝ)*D.arc (C.support e.1).owner+
-      (7/50:ℝ)*paired (C.normalizedRadius (C.endpointVertex e))≤73/100 := by
+theorem fan_ordinary_endpoint (hB : D.B=13) (hk : C.cycle.length=8) (e : (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.Endpoint C)) :
+    (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointAngle C) e+(15/2:ℝ)*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e.1).owner+
+      (7/50:ℝ)*paired (C.normalizedRadius ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e))≤73/100 := by
   have h := C.actual_fan_endpoint_support ordinaryParameters ordinaryTree ordinaryTail ordinary_check e
     (by norm_num [ordinaryParameters]; exact (C.d1_normalizedRadius_gt_one hB hk _).le)
   norm_num [ordinaryParameters] at h
   exact h
 
-theorem fan_other_endpoint (hB : D.B=13) (hk : C.cycle.length=8) (e : C.Endpoint) :
-    C.endpointAngle e+(3/2:ℝ)*D.arc (C.support e.1).owner+
-      (7/50:ℝ)*paired (C.normalizedRadius (C.endpointVertex e))≤289/1000 := by
+theorem fan_other_endpoint (hB : D.B=13) (hk : C.cycle.length=8) (e : (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.Endpoint C)) :
+    (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointAngle C) e+(3/2:ℝ)*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e.1).owner+
+      (7/50:ℝ)*paired (C.normalizedRadius ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e))≤289/1000 := by
   have h := C.actual_fan_endpoint_support otherEndpointParameters otherEndpointTree otherEndpointTail
     otherEndpoint_check e
     (by norm_num [otherEndpointParameters]; exact (C.d1_normalizedRadius_gt_one hB hk _).le)
@@ -67,10 +69,10 @@ theorem fan_other_endpoint (hB : D.B=13) (hk : C.cycle.length=8) (e : C.Endpoint
   exact h
 
 theorem fan_shared_endpoint (i : Fin C.cycle.length) (hi : 2*U<length (C.edgeStart i))
-    (e : C.Endpoint) (he : C.endpointVertex e=i) :
-    C.endpointAngle e+(7/10:ℝ)*D.arc (C.support e.1).owner+
-      (7/50:ℝ)*paired (C.normalizedRadius (C.endpointVertex e))≤26/125 := by
-  have hd : (sharedVertexParameters.minimum:ℝ)≤C.normalizedRadius (C.endpointVertex e) := by
+    (e : (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.Endpoint C)) (he : (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e=i) :
+    (Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointAngle C) e+(7/10:ℝ)*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e.1).owner+
+      (7/50:ℝ)*paired (C.normalizedRadius ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e))≤26/125 := by
+  have hd : (sharedVertexParameters.minimum:ℝ)≤C.normalizedRadius ((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex C) e) := by
     rw [he]
     change 2≤length (C.edgeStart i)/U
     exact (le_div_iff₀ (by norm_num [U] : 0<U)).mpr hi.le
@@ -80,18 +82,18 @@ theorem fan_shared_endpoint (i : Fin C.cycle.length) (hi : 2*U<length (C.edgeSta
   exact h
 
 theorem edgeAngularCapacity_le_endpoint_average (i : Fin C.cycle.length) :
-    C.edgeAngularCapacity i≤(C.endpointAngle (i,0)+C.endpointAngle (i,1))/2 := by
+    C.edgeAngularCapacity i≤((Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointAngle C) (i,0)+(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointAngle C) (i,1))/2 := by
   let p := C.edgeStart i
   let q := C.edgeEnd i
   let w := C.outsideWitness i
-  let a := DiskRayCone.phase w
+  let a := DiskCovering.Geometry.CentralPatch.DiskRayCone.phase w
   have hu : 0<U := by norm_num [U]
   have hw : U<length w := C.outside_witness_avoids_origin i
-  have hp := RelativeLiftAngle.projection_pos_of_disk hu.le hw (C.outside_witness_rods i).1
-  have hq := RelativeLiftAngle.projection_pos_of_disk hu.le hw (C.outside_witness_rods i).2.1
-  have heq := ChordAngleCone.angle_eq_lift_difference hp hq
-  have hpa := RelativeLiftAngle.angle_eq_abs_lift (hu.trans hw) hp
-  have hqa := RelativeLiftAngle.angle_eq_abs_lift (hu.trans hw) hq
+  have hp := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hu.le hw (C.outside_witness_rods i).1
+  have hq := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk hu.le hw (C.outside_witness_rods i).2.1
+  have heq := DiskCovering.N22.Lower.Geometry.ChordAngleCone.angle_eq_lift_difference hp hq
+  have hpa := DiskCovering.Geometry.Wheel.RelativeLiftAngle.angle_eq_abs_lift (hu.trans hw) hp
+  have hqa := DiskCovering.Geometry.Wheel.RelativeLiftAngle.angle_eq_abs_lift (hu.trans hw) hq
   have htri : |angleLift p a-angleLift q a|≤|angleLift p a-a|+|angleLift q a-a| := by
     have h := abs_sub_le (angleLift p a) a (angleLift q a)
     simpa only [abs_sub_comm a (angleLift q a)] using h
@@ -112,7 +114,7 @@ def fanEdgeIntercept (i e : Fin C.cycle.length) : ℝ :=
 
 theorem fan_edge_support (hB : D.B=13) (hk : C.cycle.length=8)
     (i : Fin C.cycle.length) (hi : 2*U<length (C.edgeStart i)) (e : Fin C.cycle.length) :
-    C.edgeAngularCapacity e+C.fanEdgePrice i e*D.arc (C.support e).owner+
+    C.edgeAngularCapacity e+C.fanEdgePrice i e*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner+
       (7/100:ℝ)*(paired (C.normalizedRadius e)+
         paired (C.normalizedRadius (finRotate C.cycle.length e)))≤C.fanEdgeIntercept i e := by
   classical
@@ -121,19 +123,19 @@ theorem fan_edge_support (hB : D.B=13) (hk : C.cycle.length=8)
   · subst e
     have hl := C.fan_shared_endpoint i hi (i,0) (by simp [endpointVertex])
     have hr := C.fan_other_endpoint hB hk (i,1)
-    simp only [C.endpointVertex_zero,C.endpointVertex_one] at hl hr
+    simp only [(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex_zero C),(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex_one C)] at hl hr
     simp only [fanEdgePrice,fanEdgeIntercept,or_true,ite_true]
     linarith
   · by_cases hep : e=C.previous i
     · subst e
       have hl := C.fan_other_endpoint hB hk (C.previous i,0)
       have hr := C.fan_shared_endpoint i hi (C.previous i,1) (by simp [endpointVertex,C.next_previous])
-      simp only [C.endpointVertex_zero,C.endpointVertex_one] at hl hr
+      simp only [(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex_zero C),(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex_one C)] at hl hr
       simp only [fanEdgePrice,fanEdgeIntercept,true_or,ite_true]
       linarith
     · have hl := C.fan_ordinary_endpoint hB hk (e,0)
       have hr := C.fan_ordinary_endpoint hB hk (e,1)
-      simp only [C.endpointVertex_zero,C.endpointVertex_one] at hl hr
+      simp only [(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex_zero C),(Residual.Classification.StrictVoronoiCover.ActualAngularCycle.endpointVertex_one C)] at hl hr
       simp only [fanEdgePrice,fanEdgeIntercept,hep,hei,false_or,ite_false]
       linarith
 
@@ -153,13 +155,13 @@ theorem sum_incident_piece (i : Fin C.cycle.length) (f : Fin C.cycle.length → 
   simp
 
 theorem fan_price_sum (i : Fin C.cycle.length) :
-    (∑ e : Fin C.cycle.length,C.fanEdgePrice i e*D.arc (C.support e).owner)=
-      (15/2:ℝ)*(∑ e : Fin C.cycle.length,D.arc (C.support e).owner)-
-      (32/5:ℝ)*(D.arc (C.previousOwner i)+D.arc (C.nextOwner i)) := by
+    (∑ e : Fin C.cycle.length,C.fanEdgePrice i e*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner)=
+      (15/2:ℝ)*(∑ e : Fin C.cycle.length,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner)-
+      (32/5:ℝ)*((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.previousOwner i)+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.nextOwner i)) := by
   have hpoint (e : Fin C.cycle.length) :
-      C.fanEdgePrice i e*D.arc (C.support e).owner=
-        (15/2:ℝ)*D.arc (C.support e).owner-
-          (32/5:ℝ)*(if e=C.previous i ∨ e=i then D.arc (C.support e).owner else 0) := by
+      C.fanEdgePrice i e*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner=
+        (15/2:ℝ)*(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner-
+          (32/5:ℝ)*(if e=C.previous i ∨ e=i then (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner else 0) := by
     dsimp [fanEdgePrice]
     split_ifs <;> ring
   simp only [hpoint,Finset.sum_sub_distrib,← Finset.mul_sum,C.sum_incident_piece]
@@ -176,8 +178,8 @@ theorem fan_intercept_sum (hk : C.cycle.length=8) (i : Fin C.cycle.length) :
 
 theorem d1_large_fan_weighted_budget (hB : D.B=13) (hk : C.cycle.length=8)
     (i : Fin C.cycle.length) (hi : 2*U<length (C.edgeStart i)) :
-    1+(15/2:ℝ)*(∑ e : Fin C.cycle.length,D.arc (C.support e).owner)-
-      (32/5:ℝ)*(D.arc (C.previousOwner i)+D.arc (C.nextOwner i))+
+    1+(15/2:ℝ)*(∑ e : Fin C.cycle.length,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner)-
+      (32/5:ℝ)*((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.previousOwner i)+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.nextOwner i))+
       (7/50:ℝ)*(109/100)≤4877/1000 := by
   have hsum := Finset.sum_le_sum (fun e (_ : e∈(Finset.univ : Finset (Fin C.cycle.length))) =>
     C.fan_edge_support hB hk i hi e)
@@ -193,7 +195,7 @@ theorem d1_large_fan_weighted_budget (hB : D.B=13) (hk : C.cycle.length=8)
   linarith
 
 theorem sum_support_owner_arcs (hcount : C.cycle.length=C.K) :
-    (∑ o∈C.supportOwners,D.arc o)=∑ e : Fin C.cycle.length,D.arc (C.support e).owner := by
+    (∑ o∈C.supportOwners,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=∑ e : Fin C.cycle.length,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner := by
   rw [supportOwners,Finset.sum_image (C.owners_injective_of_equal_count hcount).injOn]
 
 /-- A true four-owner fan has exactly two supported members, the two
@@ -225,9 +227,9 @@ theorem d1_four_owner_fan_impossible (hB : D.B=13) (hk : C.cycle.length=8) (hK :
     rcases hsupport o hoS hoU with hp | hn
     · exact hoP (by simp [P,hp])
     · exact hoP (by simp [P,hn])
-  let Bv : ℝ := ∑ o∈V,D.arc o
-  let Sv : ℝ := D.arc (C.previousOwner i)+D.arc (C.nextOwner i)
-  let Av : ℝ := ∑ e : Fin C.cycle.length,D.arc (C.support e).owner
+  let Bv : ℝ := ∑ o∈V,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o
+  let Sv : ℝ := (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.previousOwner i)+(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.nextOwner i)
+  let Av : ℝ := ∑ e : Fin C.cycle.length,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support e).owner
   have hBbound : Bv≤2*arcCap := by
     calc
       _ ≤ ∑ _o∈V,arcCap := Finset.sum_le_sum (fun o _ => by
@@ -235,9 +237,9 @@ theorem d1_four_owner_fan_impossible (hB : D.B=13) (hk : C.cycle.length=8) (hK :
       _ = _ := by simp [hVcard]
   have hSbound : Sv+Bv≤(fanArcCap:ℝ) := by
     have hupper := D.owner_fan_arc_sum_le (C.vertex_length_pos i) hfan
-    have hsumP : (∑ o∈P,D.arc o)=Sv := by simp [P,Sv,hne]
-    have hsplit : Bv=(∑ o∈S,D.arc o)-Sv := by
-      change (∑ o ∈ S\P,D.arc o) = _
+    have hsumP : (∑ o∈P,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=Sv := by simp [P,Sv,hne]
+    have hsplit : Bv=(∑ o∈S,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-Sv := by
+      change (∑ o ∈ S\P,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o) = _
       rw [Finset.sum_sdiff_eq_sub hP,hsumP]
     linarith
   have hABbound : 1-3*arcCap≤Av+Bv := by
@@ -260,4 +262,4 @@ end StrictVoronoiCover.ActualAngularCycle
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

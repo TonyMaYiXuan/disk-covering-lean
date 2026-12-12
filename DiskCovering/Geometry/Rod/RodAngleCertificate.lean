@@ -5,9 +5,10 @@ public import DiskCovering.Exact.Root.IntegerDifferenceClosure
 
 @[expose] public section
 
-namespace DiskCovering.RodAngleCertificate
+namespace DiskCovering.Geometry.Rod.RodAngleCertificate
+open DiskCovering.Geometry.Basic (length length_vsub_swap sqNorm vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 
 def pathCheck (rods : List (Nat × Nat)) (steps first last : Nat) (path : List Nat) : Bool :=
   decide (path.length = steps + 1) && decide (path.getD 0 0 = first) &&
@@ -36,7 +37,7 @@ theorem path_sound {rods : List (Nat × Nat)} {steps first last : Nat} {path : L
     · exact actual _ forward
     · rw [length_vsub_swap]
       exact actual _ backward
-  have bound := FiniteRodArc.fin_rodPath_distance
+  have bound := FiniteComplex.FiniteRodArc.fin_rodPath_distance
     (fun i : Fin (steps + 1) => point (path.getD i.val 0)) ρ step
   simpa only [Fin.val_zero, Fin.val_last, head, tail] using bound
 
@@ -87,7 +88,7 @@ theorem window_sound {rods : List (Nat × Nat)} {anchorNode : ℤ → Nat} {gap 
   have size : (w.span : ℝ) * (gap : ℝ) < 1 - (w.cap : ℝ) := by
     exact_mod_cast h.2.2.2
   have short : θ w.stop - θ w.start < 1 - (w.cap : ℝ) := span.2.trans_lt size
-  exact (FiniteRodArc.shortArc_of_rod_length w.steps upper (w.cap : ℝ) ρ
+  exact (FiniteComplex.FiniteRodArc.shortArc_of_rod_length w.steps upper (w.cap : ℝ) ρ
     (θ w.start) (θ w.stop) cap0 capHalf hrUpper span.1 (by linarith) short chord
     margin).le
 
@@ -106,7 +107,7 @@ theorem windows_sound {rods : List (Nat × Nat)} {anchorNode : ℤ → Nat} {gap
   have h := List.all_eq_true.mp checked w hw
   exact window_sound h hr hrUpper actual anchors gaps (margin w hw)
 
-open Exact.IntegerDifferenceClosure
+open Exact.Root.IntegerDifferenceClosure
 
 /-- Translate a checked lifted window into an edge on the actual scaled
 coordinates. The offset records the integer turns removed by the lift. -/
@@ -153,4 +154,4 @@ theorem matrix_sound_of_checked_edges {b : Nat} {top : ℤ} {EdgeRow : Type*}
   obtain ⟨row, original, rfl⟩ := List.mem_map.mp mem
   exact edgeSound row original (List.all_eq_true.mp edgesChecked row original)
 
-end DiskCovering.RodAngleCertificate
+end DiskCovering.Geometry.Rod.RodAngleCertificate

@@ -12,9 +12,10 @@ rectangles and trigonometric values at specified rational arguments enter
 the checker; no concavity of an unproved E function is assumed.
 -/
 
-namespace DiskCovering.N21.Classification.B14EarGrid
+namespace DiskCovering.N21.Lower.Classification.B14EarGrid
+open Geometry.Basic (length)
 
-open DiskCovering.Interval Capacity
+open Exact.Interval DiskCovering.N21.Lower.Classification.Capacity
 open Capacity.ScalarPointCertificate
 
 def A : ℚ := 8467/100000
@@ -47,21 +48,21 @@ structure LRow where
   sine : Bounds
 
 def checkArc (i : Fin 64) (c : ArcRow) : Bool :=
-  RationalTrig.checkSinTurn (arcLo i / 2) c.sineLo.lo c.sineLo.hi &&
-  RationalTrig.checkCosTurn (arcHi i / 2) c.cosineHi.lo c.cosineHi.hi &&
+  Exact.Interval.RationalTrig.checkSinTurn (arcLo i / 2) c.sineLo.lo c.sineLo.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn (arcHi i / 2) c.cosineHi.lo c.cosineHi.hi &&
   decide (0 ≤ arcLo i ∧ arcLo i ≤ arcHi i ∧ arcHi i ≤ 1/2 ∧
     0 ≤ c.rootUpper ∧ rationalU^2 - (max 0 c.sineLo.lo)^2 ≤ c.rootUpper^2 ∧
     1 < c.radial ∧ rationalU * (c.radial+1) ≤ c.cosineHi.lo-c.rootUpper)
 
 def checkAngle (c : AngleRow) : Bool :=
-  RationalTrig.checkSinTurn (c.value/2) c.sine.lo c.sine.hi &&
-  RationalTrig.checkCosTurn (c.value/2) c.cosine.lo c.cosine.hi &&
+  Exact.Interval.RationalTrig.checkSinTurn (c.value/2) c.sine.lo c.sine.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn (c.value/2) c.cosine.lo c.cosine.hi &&
   decide (0 ≤ c.value ∧ c.value ≤ 1/2)
 
 def checkL (d : ℚ) (c : LRow) : Bool :=
   decide (1 ≤ d ∧ 0 ≤ c.value ∧ c.value ≤ 1/2) &&
   (decide (c.value = 1/2) ||
-    (RationalTrig.checkSinTurn (c.value/2) c.sine.lo c.sine.hi &&
+    (Exact.Interval.RationalTrig.checkSinTurn (c.value/2) c.sine.lo c.sine.hi &&
       decide (1 ≤ d * c.sine.lo)))
 
 def checkCell (i j : Fin 64) (a : ArcRow) (e : AngleRow) (l : LRow) : Bool :=
@@ -184,7 +185,7 @@ theorem cell_sound (i j : Fin 64) (a : ArcRow) (e : AngleRow) (l : LRow)
     (x w : Point) (hw : ownerDistance arc-1 ≤ length w)
     (hx : (radialLo j : ℝ) ≤ length x ∧ length x ≤ (radialHi j : ℝ))
     (hrod : sqDist x w ≤ 1) :
-    (alpha : ℝ)*(VectorAngle.angle x w/Real.pi) +
+    (alpha : ℝ)*(Geometry.Basic.VectorAngle.angle x w/Real.pi) +
       (1-(alpha : ℝ))*(Real.arcsin (1/length x)/Real.pi) +
         ((price+transfer : ℚ) : ℝ)*arc ≤ (cA : ℝ) := by
   have he := heCheck
@@ -231,7 +232,7 @@ theorem cell_sound (i j : Fin 64) (a : ArcRow) (e : AngleRow) (l : LRow)
       have hm := mul_le_mul_of_nonneg_left hcos.2
         (show 0 ≤ 2*(a.radial : ℝ)*(radialHi j : ℝ) by positivity)
       linarith
-  have heBound := RadialEndpoint.rod_angle_cap hR hD ⟨he0R,he1R⟩
+  have heBound := DiskCovering.N21.Lower.Classification.RadialEndpoint.rod_angle_cap hR hD ⟨he0R,he1R⟩
     ((arc_sound i a haCheck arc harc).trans hw) hx.2 hrod gate
   have hlBound := lower_sound (radialLo j) l hlCheck (length x) hx.1
   have hp : (0 : ℝ) ≤ ((price+transfer : ℚ) : ℝ) := by norm_num [price,transfer]
@@ -327,7 +328,7 @@ theorem sound (c : Certificate) (hc : check c = true)
     (x w : Point) (hw : ownerDistance arc-1 ≤ length w)
     (hx : 1 ≤ length x ∧ length x ≤ 3)
     (hrod : sqDist x w ≤ 1) :
-    (alpha : ℝ)*(VectorAngle.angle x w/Real.pi) +
+    (alpha : ℝ)*(Geometry.Basic.VectorAngle.angle x w/Real.pi) +
       (1-(alpha : ℝ))*(Real.arcsin (1/length x)/Real.pi) +
         ((price+transfer : ℚ) : ℝ)*arc ≤ (cA : ℝ) := by
   obtain ⟨i,hi⟩ := arc_cover arc harc
@@ -337,5 +338,5 @@ theorem sound (c : Certificate) (hc : check c = true)
     (ha i) (he i j).1 (hl j) (he i j).2 arc hi x w hw hj hrod
 
 
-end DiskCovering.N21.Classification.B14EarGrid
+end DiskCovering.N21.Lower.Classification.B14EarGrid
 

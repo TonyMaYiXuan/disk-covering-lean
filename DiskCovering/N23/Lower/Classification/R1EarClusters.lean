@@ -10,8 +10,9 @@ public import DiskCovering.N23.Lower.Geometry.FaceClusterBudget
 The ear fan is positive, its two endpoint fans are disjoint, and the three
 fans together have their exact original-owner union count. The one true
 all-inner ear face witness yields the continuous triple-fan bound. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
-open UnitDiskVoronoi VoronoiStarBudget
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (no_face_owner_cluster)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -56,7 +57,7 @@ theorem ear_endpoints_distinct (hz : D.centralDeep.card=1) (f : PatchFace D S) :
     change finRotate D.centralBoundary.size (earNext D S hz f)=earIndex D S hz f
     rw [←hi]
     exact earPrev_next D S hz f
-  exact FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three _ hh
+  exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three _ hh
 
 theorem r1_ear_fan_positive (hs : D.centralShell.card=8) (hz : D.centralDeep.card=1)
     (hfull : Fintype.card (Charge D S)=8) (hq : D.outsideCentral.card=0)
@@ -165,8 +166,8 @@ theorem r1_ear_fan_sum_le_six (hB : D.B=14) (hs : D.centralShell.card=8)
       D.fanLength (earNext D S hz f)≤6 := by
   by_contra h
   have hc:=earFanOwners_card D S hs hz hfull hq f
-  exact D.no_face_owner_cluster (partner D S f).val (earFanOwners D S hz hq f)
+  exact (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.no_face_owner_cluster D) (partner D S f).val (earFanOwners D S hz hq f)
     (by omega) (earFanOwners_contact D S hs hz hfull hq f)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

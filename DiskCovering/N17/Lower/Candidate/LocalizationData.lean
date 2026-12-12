@@ -11,12 +11,12 @@ meta import DiskCovering.Geometry.Circle.CirclePhaseBall
 Only the final ball transport is proved here; establishing these phase
 bounds from the 26 Gram certificates remains a separate semantic theorem. -/
 
-namespace DiskCovering.N17.Candidate.Localization
+namespace DiskCovering.N17.Lower.Candidate.Localization
 
-open CirclePhaseBall
+open Geometry.Circle.CirclePhaseBall
 open scoped BigOperators
 
-def cert1 : CirclePhaseBall.Certificate where
+def cert1 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (116659 / 2000000)
   hi := (136861 / 2000000)
   cosLo := (115218685807 / 125000000000)
@@ -26,14 +26,14 @@ def cert1 : CirclePhaseBall.Certificate where
   xError := (21888717 / 125000000000)
   yError := (41596529 / 100000000000)
   midpointError := (451321 / 1000000000)
-  sourceX := OriginalData.center 0
-  sourceY := OriginalData.center 1
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 0
+  sourceY := Root.OriginalData.center 1
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert1_check : CirclePhaseBall.check cert1 = true := by
+theorem cert1_check : Geometry.Circle.CirclePhaseBall.check cert1 = true := by
   native_decide
 
-def cert2 : CirclePhaseBall.Certificate where
+def cert2 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (61237 / 400000)
   hi := (327687 / 2000000)
   cosLo := (543929211091 / 1000000000000)
@@ -43,14 +43,14 @@ def cert2 : CirclePhaseBall.Certificate where
   xError := (837730999 / 1000000000000)
   yError := (542428171 / 1000000000000)
   midpointError := (998009 / 1000000000)
-  sourceX := OriginalData.center 2
-  sourceY := OriginalData.center 3
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 2
+  sourceY := Root.OriginalData.center 3
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert2_check : CirclePhaseBall.check cert2 = true := by
+theorem cert2_check : Geometry.Circle.CirclePhaseBall.check cert2 = true := by
   native_decide
 
-def cert3 : CirclePhaseBall.Certificate where
+def cert3 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (493667 / 2000000)
   hi := (515927 / 2000000)
   cosLo := (-15069649529 / 1000000000000)
@@ -60,14 +60,14 @@ def cert3 : CirclePhaseBall.Certificate where
   xError := (13533533 / 20000000000)
   yError := (2085493 / 200000000000)
   midpointError := (676757 / 1000000000)
-  sourceX := OriginalData.center 4
-  sourceY := OriginalData.center 5
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 4
+  sourceY := Root.OriginalData.center 5
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert3_check : CirclePhaseBall.check cert3 = true := by
+theorem cert3_check : Geometry.Circle.CirclePhaseBall.check cert3 = true := by
   native_decide
 
-def cert4 : CirclePhaseBall.Certificate where
+def cert4 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (644161 / 2000000)
   hi := (132331 / 400000)
   cosLo := (-115527863827 / 250000000000)
@@ -77,14 +77,14 @@ def cert4 : CirclePhaseBall.Certificate where
   xError := (286717263 / 200000000000)
   yError := (748497981 / 1000000000000)
   midpointError := (808613 / 500000000)
-  sourceX := OriginalData.center 6
-  sourceY := OriginalData.center 7
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 6
+  sourceY := Root.OriginalData.center 7
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert4_check : CirclePhaseBall.check cert4 = true := by
+theorem cert4_check : Geometry.Circle.CirclePhaseBall.check cert4 = true := by
   native_decide
 
-def cert5 : CirclePhaseBall.Certificate where
+def cert5 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (825069 / 2000000)
   hi := (168747 / 400000)
   cosLo := (-867699177579 / 1000000000000)
@@ -94,14 +94,14 @@ def cert5 : CirclePhaseBall.Certificate where
   xError := (496182737 / 1000000000000)
   yError := (173424003 / 200000000000)
   midpointError := (999047 / 1000000000)
-  sourceX := OriginalData.center 8
-  sourceY := OriginalData.center 9
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 8
+  sourceY := Root.OriginalData.center 9
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert5_check : CirclePhaseBall.check cert5 = true := by
+theorem cert5_check : Geometry.Circle.CirclePhaseBall.check cert5 = true := by
   native_decide
 
-def cert6 : CirclePhaseBall.Certificate where
+def cert6 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (195679 / 400000)
   hi := (997061 / 2000000)
   cosLo := (-999256901049 / 1000000000000)
@@ -111,14 +111,14 @@ def cert6 : CirclePhaseBall.Certificate where
   xError := (42779789 / 1000000000000)
   yError := (273382989 / 250000000000)
   midpointError := (1094369 / 1000000000)
-  sourceX := OriginalData.center 10
-  sourceY := OriginalData.center 11
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 10
+  sourceY := Root.OriginalData.center 11
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert6_check : CirclePhaseBall.check cert6 = true := by
+theorem cert6_check : Geometry.Circle.CirclePhaseBall.check cert6 = true := by
   native_decide
 
-def cert7 : CirclePhaseBall.Certificate where
+def cert7 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (46419 / 80000)
   hi := (1177969 / 2000000)
   cosLo := (-107747954121 / 125000000000)
@@ -128,14 +128,14 @@ def cert7 : CirclePhaseBall.Certificate where
   xError := (866887743 / 1000000000000)
   yError := (1476930613 / 1000000000000)
   midpointError := (428137 / 250000000)
-  sourceX := OriginalData.center 12
-  sourceY := OriginalData.center 13
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 12
+  sourceY := Root.OriginalData.center 13
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert7_check : CirclePhaseBall.check cert7 = true := by
+theorem cert7_check : Geometry.Circle.CirclePhaseBall.check cert7 = true := by
   native_decide
 
-def cert8 : CirclePhaseBall.Certificate where
+def cert8 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (1306203 / 2000000)
   hi := (1328463 / 2000000)
   cosLo := (-542882213689 / 1000000000000)
@@ -145,14 +145,14 @@ def cert8 : CirclePhaseBall.Certificate where
   xError := (129647327 / 200000000000)
   yError := (13106189 / 31250000000)
   midpointError := (772079 / 1000000000)
-  sourceX := OriginalData.center 14
-  sourceY := OriginalData.center 15
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 14
+  sourceY := Root.OriginalData.center 15
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert8_check : CirclePhaseBall.check cert8 = true := by
+theorem cert8_check : Geometry.Circle.CirclePhaseBall.check cert8 = true := by
   native_decide
 
-def cert9 : CirclePhaseBall.Certificate where
+def cert9 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (1494443 / 2000000)
   hi := (303189 / 400000)
   cosLo := (8158354071 / 500000000000)
@@ -162,14 +162,14 @@ def cert9 : CirclePhaseBall.Certificate where
   xError := (546597247 / 500000000000)
   yError := (8620973 / 500000000000)
   midpointError := (1093331 / 1000000000)
-  sourceX := OriginalData.center 16
-  sourceY := OriginalData.center 17
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 16
+  sourceY := Root.OriginalData.center 17
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert9_check : CirclePhaseBall.check cert9 = true := by
+theorem cert9_check : Geometry.Circle.CirclePhaseBall.check cert9 = true := by
   native_decide
 
-def cert10 : CirclePhaseBall.Certificate where
+def cert10 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (1685269 / 2000000)
   hi := (1705471 / 2000000)
   cosLo := (71994483979 / 125000000000)
@@ -179,14 +179,14 @@ def cert10 : CirclePhaseBall.Certificate where
   xError := (223477913 / 500000000000)
   yError := (314719843 / 1000000000000)
   midpointError := (546643 / 1000000000)
-  sourceX := OriginalData.center 18
-  sourceY := OriginalData.center 19
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 18
+  sourceY := Root.OriginalData.center 19
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert10_check : CirclePhaseBall.check cert10 = true := by
+theorem cert10_check : Geometry.Circle.CirclePhaseBall.check cert10 = true := by
   native_decide
 
-def cert11 : CirclePhaseBall.Certificate where
+def cert11 : Geometry.Circle.CirclePhaseBall.Certificate where
   lo := (910203 / 1000000)
   hi := (911927 / 1000000)
   cosLo := (847894529889 / 1000000000000)
@@ -196,14 +196,14 @@ def cert11 : CirclePhaseBall.Certificate where
   xError := (10108013 / 200000000000)
   yError := (40410161 / 500000000000)
   midpointError := (47661 / 500000000)
-  sourceX := OriginalData.center 20
-  sourceY := OriginalData.center 21
-  sourceError := OriginalData.boxRadius
+  sourceX := Root.OriginalData.center 20
+  sourceY := Root.OriginalData.center 21
+  sourceError := Root.OriginalData.boxRadius
 
-theorem cert11_check : CirclePhaseBall.check cert11 = true := by
+theorem cert11_check : Geometry.Circle.CirclePhaseBall.check cert11 = true := by
   native_decide
 
-def actual (i : Fin 11) : CirclePhaseBall.Certificate :=
+def actual (i : Fin 11) : Geometry.Circle.CirclePhaseBall.Certificate :=
   match i.val with
   | 0 => cert1
   | 1 => cert2
@@ -218,7 +218,7 @@ def actual (i : Fin 11) : CirclePhaseBall.Certificate :=
   | 10 => cert11
   | _ => cert1
 
-theorem actual_check (i : Fin 11) : CirclePhaseBall.check (actual i) = true := by
+theorem actual_check (i : Fin 11) : Geometry.Circle.CirclePhaseBall.check (actual i) = true := by
   fin_cases i
   · exact cert1_check
   · exact cert2_check
@@ -234,22 +234,22 @@ theorem actual_check (i : Fin 11) : CirclePhaseBall.check (actual i) = true := b
 
 def budget : ℚ := (65122517999253243 / 6125000000000000000)
 
-theorem actual_budget : (∑ i : Fin 11, CirclePhaseBall.distanceBound (actual i)^2) = budget := by
+theorem actual_budget : (∑ i : Fin 11, Geometry.Circle.CirclePhaseBall.distanceBound (actual i)^2) = budget := by
   native_decide
 
 theorem budget_lt_local : budget < (27/250 : ℚ)^2 := by
   native_decide
 
 theorem actual_sourceX (i : Fin 11) :
-    (actual i).sourceX = OriginalData.center ⟨2*i.val, by omega⟩ := by
+    (actual i).sourceX = Root.OriginalData.center ⟨2*i.val, by omega⟩ := by
   fin_cases i <;> rfl
 
 theorem actual_sourceY (i : Fin 11) :
-    (actual i).sourceY = OriginalData.center ⟨2*i.val+1, by omega⟩ := by
+    (actual i).sourceY = Root.OriginalData.center ⟨2*i.val+1, by omega⟩ := by
   fin_cases i <;> rfl
 
 theorem actual_sourceError (i : Fin 11) :
-    (actual i).sourceError = OriginalData.boxRadius := by
+    (actual i).sourceError = Root.OriginalData.boxRadius := by
   fin_cases i <;> rfl
 
 noncomputable def PhaseBox (u : Fin 11 → ℝ) : Prop :=
@@ -258,23 +258,23 @@ noncomputable def PhaseBox (u : Fin 11 → ℝ) : Prop :=
 /-- Exact bounds for all 11 independent phases and all 22 actual root-box
 coordinates imply the full anchor ball.  No midpoint-only or symmetry
 premise appears in this statement. -/
-theorem final_box_in_ball (x : Fin 157 → ℝ) (hx : OriginalData.Box x)
+theorem final_box_in_ball (x : Fin 157 → ℝ) (hx : Root.OriginalData.Box x)
     (u : Fin 11 → ℝ) (hu : PhaseBox u) :
-    (∑ i : Fin 11, sqDist (CirclePhaseBall.point (u i))
-      (OriginalData.anchors x i.succ)) < (27/250 : ℝ)^2 := by
-  have hp (i : Fin 11) : CirclePhaseBall.SourceContains (actual i)
-      (OriginalData.anchors x i.succ) := by
-    dsimp only [CirclePhaseBall.SourceContains]
+    (∑ i : Fin 11, sqDist (Geometry.Circle.CirclePhaseBall.point (u i))
+      (Root.OriginalData.anchors x i.succ)) < (27/250 : ℝ)^2 := by
+  have hp (i : Fin 11) : Geometry.Circle.CirclePhaseBall.SourceContains (actual i)
+      (Root.OriginalData.anchors x i.succ) := by
+    dsimp only [Geometry.Circle.CirclePhaseBall.SourceContains]
     rw [actual_sourceX, actual_sourceY, actual_sourceError]
     have hindex : i.succ.val ≠ 0 := by simp
-    simpa [OriginalData.anchors, OriginalData.node, hindex] using
+    simpa [Root.OriginalData.anchors, Root.OriginalData.node, hindex] using
       And.intro (hx ⟨2*i.val, by omega⟩) (hx ⟨2*i.val+1, by omega⟩)
-  have he := CirclePhaseBall.sum_sqDist_le actual actual_check u
-    (fun i => OriginalData.anchors x i.succ) hu hp
+  have he := Geometry.Circle.CirclePhaseBall.sum_sqDist_le actual actual_check u
+    (fun i => Root.OriginalData.anchors x i.succ) hu hp
   rw [actual_budget] at he
   have hb : (budget : ℝ) < (((27/250 : ℚ)^2 : ℚ) : ℝ) := by
     exact_mod_cast budget_lt_local
   push_cast at hb
   exact he.trans_lt hb
 
-end DiskCovering.N17.Candidate.Localization
+end DiskCovering.N17.Lower.Candidate.Localization

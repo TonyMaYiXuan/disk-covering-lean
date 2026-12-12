@@ -5,27 +5,28 @@ public import DiskCovering.N26.Lower.Residual.StarFaces
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15Core
-open Classification Classification.ActualCentral Minimality UnitDiskVoronoi CentralRootBlock CentralPatchEuler
-open TwoLayerBoundaryCount InteriorVoronoiDegree CentralBarrier
+namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Minimality DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchEuler
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.CentralPatch.CentralBarrier
 open scoped Classical
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary) (hb : D.B=15)
 
-def label (i : Label) := CoreCode.site D A hb (15+i.val)
+def label (i : Label) := Minimality.CoreCode.site D A hb (15+i.val)
 def original := realFaces (A:=A) (label D A hb)
 
 include hb in
 theorem original_card (hm : D.m=26) (full : originalBlock A.root=interiorSites D.center) :
     (originalBlock A.root).card=11 := by
-  have total := D.boundary_add_interior
+  have total := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at total
   rw [full]
   omega
 
 theorem injective_labels (q : (originalBlock A.root).card=11) : Function.Injective (label D A hb) := by
   intro i j e
-  have h := CoreCode.site_injective D A hb (i:=15+i.val) (j:=15+j.val) (by omega) (by omega) e
+  have h := Minimality.CoreCode.site_injective D A hb (i:=15+i.val) (j:=15+j.val) (by omega) (by omega) e
   exact Fin.ext (by omega)
 
 theorem all_labels (q : (originalBlock A.root).card=11) :
@@ -33,11 +34,11 @@ theorem all_labels (q : (originalBlock A.root).card=11) :
   symm
   apply Finset.eq_of_subset_of_card_le
   · intro x hx
-    obtain ⟨lo,hi,back⟩ := CoreCode.encoded D A hb hx
-    let i : Label := ⟨CoreCode.encode D A x-15,by omega⟩
+    obtain ⟨lo,hi,back⟩ := Minimality.CoreCode.encoded D A hb hx
+    let i : Label := ⟨Minimality.CoreCode.encode D A x-15,by omega⟩
     refine Finset.mem_image.mpr ⟨i,Finset.mem_univ _,?_⟩
-    change CoreCode.site D A hb (15+(CoreCode.encode D A x-15))=x
-    rwa [show 15+(CoreCode.encode D A x-15)=CoreCode.encode D A x by omega]
+    change Minimality.CoreCode.site D A hb (15+(Minimality.CoreCode.encode D A x-15))=x
+    rwa [show 15+(Minimality.CoreCode.encode D A x-15)=Minimality.CoreCode.encode D A x by omega]
   · rw [Finset.card_image_of_injective _ (injective_labels D A hb q),q]
     decide
 
@@ -46,8 +47,8 @@ def rimLabel (i : Fin A.rim.size) : Label := ⟨i.val%11,by omega⟩
 theorem at_rim (small : A.rim.size≤11) (i : Fin A.rim.size) :
     label D A hb (rimLabel D A i)=A.rim.vertex i := by
   have lt : i.val<11 := by omega
-  change CoreCode.site D A hb (15+i.val%11)=_
-  rw [Nat.mod_eq_of_lt lt,CoreCode.site_shallow D A hb (by omega),PhysicalFans.place_shell]
+  change Minimality.CoreCode.site D A hb (15+i.val%11)=_
+  rw [Nat.mod_eq_of_lt lt,Minimality.CoreCode.site_shallow D A hb (by omega),Minimality.PhysicalFans.place_shell]
 
 private theorem at_boundary (q : (originalBlock A.root).card=11) (small : A.rim.size≤11) (e : Edge) :
     boundary A.rim.size e=true ↔ (pair e).image (label D A hb)∈boundaryPairs D.center (originalBlock A.root) := by
@@ -69,13 +70,13 @@ private theorem at_boundary (q : (originalBlock A.root).card=11) (small : A.rim.
 
 theorem at_deep (q : (originalBlock A.root).card=11) (v : Label) (h : A.rim.size≤v.val) :
     label D A hb v∈deepSites D.center := by
-  rw [←CoreCode.rest_deep D A]
-  have n := CoreCode.partition D A
+  rw [←Minimality.CoreCode.rest_deep D A]
+  have n := Minimality.CoreCode.partition D A
   have lo : ¬15+v.val<15+A.rim.size := by omega
-  have upper : 15+v.val-(15+A.rim.size)<(CoreCode.rest D A).card := by omega
-  unfold label CoreCode.site
+  have upper : 15+v.val-(15+A.rim.size)<(Minimality.CoreCode.rest D A).card := by omega
+  unfold label Minimality.CoreCode.site
   rw [ite_eq_right lo,dite_eq_left upper]
-  exact ((CoreCode.rest D A).equivFin.symm _).property
+  exact ((Minimality.CoreCode.rest D A).equivFin.symm _).property
 
 theorem shape (hm : D.m=26) (full : originalBlock A.root=interiorSites D.center)
     (small : A.rim.size≤11) : Shape A.rim.size (original D A hb) := by
@@ -99,4 +100,4 @@ theorem source_complete (hm : D.m=26) (full : originalBlock A.root=interiorSites
   listed (shape D A hb hm full small)
 
 end
-end DiskCovering.N26.Residual.B15Core
+end DiskCovering.N26.Lower.B15.Core.Residual.B15Core

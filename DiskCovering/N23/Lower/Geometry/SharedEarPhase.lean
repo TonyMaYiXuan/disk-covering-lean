@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarShadowConcavity
 quadratic cosine bound on the entire half-turn interval suffices for
 the fixed N23 budgets, so no local maximum search is used. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPhase
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity SupportCapacityGeometry SharedEarShadow
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 theorem sine_concave : ConcaveOn ℝ (Set.Icc (0 : ℝ) (Real.pi/2)) Real.sin := by
@@ -99,7 +101,7 @@ def loss (a : ℝ) : ℝ := (wide a-normal a)/4
 theorem phasePort_le {a p : ℝ} (ha : a ∈ physicalDomain U)
     (hp : p ∈ Set.Icc (0 : ℝ) (1/2)) :
     phasePort a p ≤ port a-(1-Real.sin (Real.pi*p))*loss a := by
-  have hT := (EarCurvature.closed_radial ha).2.2.1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hL : 0 < radialT U a-1 := by linarith only [hT]
   have h1 : 1/(radialT U a-1) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by positivity,(div_le_one hL).mpr (by linarith only [hT])⟩
@@ -114,7 +116,7 @@ theorem phasePort_le {a p : ℝ} (ha : a ∈ physicalDomain U)
       (1+Real.sin (Real.pi*p))/(radialT U a-1) := by ring
   rw [he] at h
   have hd := div_le_div_of_nonneg_right h Real.pi_pos.le
-  simp only [phasePort,port,loss,normal,wide,basicCapacity,BasicKind.shift,BasicKind.span,
+  simp only [phasePort,port,loss,normal,wide,basicCapacity,Energy.SupportCapacity.BasicKind.shift,Energy.SupportCapacity.BasicKind.span,
     Nat.cast_one,Nat.cast_ofNat,profile]
   simp only [add_div,mul_div_assoc] at hd ⊢
   nlinarith only [hd]
@@ -128,8 +130,8 @@ theorem short_ear_phase_bound {A H B W₀ W₁ : Point} {a b p : ℝ}
     (hH₁ : sqDist W₁ H ≤ U^2) (hB : sqDist W₁ B ≤ U^2)
     (hAB : edgeLength A B ≤ 2*U*Real.sin (Real.pi*p)) :
     viewShare A B ≤ phasePort a p+phasePort b p := by
-  have hTa := (EarCurvature.closed_radial ha).2.2.1
-  have hTb := (EarCurvature.closed_radial hb).2.2.1
+  have hTa := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
+  have hTb := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.2.1
   have hs : 0 ≤ Real.sin (Real.pi*p) :=
     Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg Real.pi_pos.le hp.1)
       (by nlinarith only [hp.2,Real.pi_pos])
@@ -147,7 +149,7 @@ theorem short_ear_phase_bound {A H B W₀ W₁ : Point} {a b p : ℝ}
     simpa only [mul_one] using
       (mul_div_mul_left 1 (radialT U x-1) U_pos.ne')
   rw [hrat a,hrat b,hunit a,hunit b] at h
-  simp only [phasePort,normal,basicCapacity,BasicKind.shift,BasicKind.span,Nat.cast_one,profile]
+  simp only [phasePort,normal,basicCapacity,Energy.SupportCapacity.BasicKind.shift,Energy.SupportCapacity.BasicKind.span,Nat.cast_one,profile]
   convert h using 1; field_simp [Real.pi_ne_zero]; ring
 
 theorem phase_price {a b p v η k : ℝ}
@@ -174,4 +176,4 @@ theorem phase_price {a b p v η k : ℝ}
   nlinarith only [hv,hl,hm,hprice]
 
 end
-end DiskCovering.N23.Geometry.SharedEarPhase
+end DiskCovering.N23.Lower.Geometry.SharedEarPhase

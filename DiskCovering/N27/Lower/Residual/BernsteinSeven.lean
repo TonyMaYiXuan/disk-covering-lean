@@ -15,9 +15,9 @@ rectangle. The global eighth/ninth tail is the original Taylor tail.
 All data and checkers are rational; no continuous proposition is stored
 in a certificate. The continuous theorem derives the polynomial bound,
 all subdivision endpoints, and the same anchored remainder inequality. -/
-namespace DiskCovering.N27.Residual.BernsteinSeven
+namespace DiskCovering.N27.Lower.Residual.BernsteinSeven
 
-open DiskCovering.Interval
+open Exact.Interval
 open scoped BigOperators
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -87,9 +87,9 @@ def basis (u : ℝ) (j : Fin 8) : ℝ :=
 
 /-- The entire degree-seven identity, proved algebraically. -/
 theorem representation (c s a b u : ℝ) :
-    AnchoredTaylorSeventh.seventh c s (a+(b-a)*u) =
+    Energy.Analytic.AnchoredTaylorSeventh.seventh c s (a+(b-a)*u) =
       ∑ j : Fin 8, coefficient c s a b j * basis u j := by
-  simp only [AnchoredTaylorSeventh.seventh,coefficient,shiftedPower,power,basis,
+  simp only [Energy.Analytic.AnchoredTaylorSeventh.seventh,coefficient,shiftedPower,power,basis,
     Fin.sum_univ_succ,Fin.reduceSucc,Matrix.cons_val,Nat.choose]
   norm_num ; ring
 
@@ -168,7 +168,7 @@ theorem segment_lower (cosine sine : Bounds) (a b m : ℚ)
       m ≤ coefficient (endpoint cosine pc) (endpoint sine ps) a b j)
     {c s t : ℝ} (hc : Contains cosine c) (hs : Contains sine s)
     (ht : (a : ℝ) ≤ t ∧ t ≤ (b : ℝ)) :
-    (m : ℝ) ≤ AnchoredTaylorSeventh.seventh c s t := by
+    (m : ℝ) ≤ Energy.Analytic.AnchoredTaylorSeventh.seventh c s t := by
   obtain ⟨u,hu0,hu1,he⟩ := unit_parameter ht
   have hj (j : Fin 8) : (m : ℝ) ≤ coefficient c s (a : ℝ) (b : ℝ) j :=
     coefficient_rectangle cosine sine a b m j (fun pc ps => h pc ps j) hc hs
@@ -224,7 +224,7 @@ theorem width_sound (shift : Bounds) {t : ℝ} (ht : Contains shift t) :
     dsimp [width]
     linarith [le_max_left (-shift.lo) shift.hi]
   have hhi : shift.hi ≤ width shift := le_max_right _ _
-  exact Interval.abs_le ht (by exact_mod_cast hlo) (by exact_mod_cast hhi)
+  exact Exact.Interval.abs_le ht (by exact_mod_cast hlo) (by exact_mod_cast hhi)
 
 theorem error_sound (cosine sine shift : Bounds) {c s t : ℝ}
     (hc : Contains cosine c) (hs : Contains sine s) (ht : Contains shift t) :
@@ -252,12 +252,12 @@ theorem check_sound_general (cosine sine shift : Bounds) (m : ℚ)
     (m+error cosine sine shift)
       (fun pc ps j => hall (right,i,pc,ps,j)) hc hs hi
   have herr := error_sound cosine sine shift hc hs ht
-  have hm : (m : ℝ) ≤ AnchoredTaylorSeventh.seventh c s t-
+  have hm : (m : ℝ) ≤ Energy.Analytic.AnchoredTaylorSeventh.seventh c s t-
       (|c| *(width shift : ℝ)^8/1814400+|s| *(width shift : ℝ)^9/19958400) := by
     push_cast at hpoly
     linarith
   exact (mul_le_mul_of_nonneg_right hm (sq_nonneg t)).trans
-    (AnchoredTaylorSeventh.remainder_seventh_lower (width_sound shift ht))
+    (Energy.Analytic.AnchoredTaylorSeventh.remainder_seventh_lower (width_sound shift ht))
 
 /-- Direct consumer API: cosine and sine bounds come from the original
 reference certificate; no new reference circle or geometric frame is
@@ -266,23 +266,23 @@ theorem check_sound (cosine sine shift : Bounds) (m : ℚ)
     (hcheck : check cosine sine shift m=true) {a t : ℝ}
     (hc : Contains cosine (Real.cos a)) (hs : Contains sine (Real.sin a))
     (ht : Contains shift t) :
-    (m : ℝ)*t^2 ≤ AnchoredTaylor.remainder a t := by
-  rw [AnchoredTaylor.remainder_identity]
+    (m : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder a t := by
+  rw [Energy.Analytic.AnchoredTaylor.remainder_identity]
   exact check_sound_general cosine sine shift m hcheck hc hs ht
 
 theorem minorant_sound (cosine sine shift : Bounds)
     (hlo : shift.lo ≤ 0) (hhi : 0 ≤ shift.hi) {a t : ℝ}
     (hc : Contains cosine (Real.cos a)) (hs : Contains sine (Real.sin a))
     (ht : Contains shift t) :
-    (minorant cosine sine shift : ℝ)*t^2 ≤ AnchoredTaylor.remainder a t :=
+    (minorant cosine sine shift : ℝ)*t^2 ≤ Energy.Analytic.AnchoredTaylor.remainder a t :=
   check_sound cosine sine shift _ (minorant_checked cosine sine shift hlo hhi) hc hs ht
 
 end
 
 /-! ## Soundness bridge to `NativeKernel.bernsteinSevenCheck` -/
 
-private theorem rle_eq (a b : ℚ) : Classification.NativeKernel.rle a b = decide (a ≤ b) := by
-  unfold Classification.NativeKernel.rle
+private theorem rle_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rle a b = decide (a ≤ b) := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rle
   by_cases h : b < a
   · have h1 : ¬(a ≤ b) := not_le.mpr h
     have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
@@ -291,16 +291,16 @@ private theorem rle_eq (a b : ℚ) : Classification.NativeKernel.rle a b = decid
     have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h1, h2]
 
-private theorem rmax_eq (a b : ℚ) : Classification.NativeKernel.rmax a b = max a b := by
-  unfold Classification.NativeKernel.rmax
+private theorem rmax_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rmax a b = max a b := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rmax
   by_cases h : b < a
   · have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
     simp [h2, max_eq_left h.le]
   · have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h2, max_eq_right (not_lt.mp h)]
 
-private theorem rabs_eq (a : ℚ) : Classification.NativeKernel.rabs a = |a| := by
-  unfold Classification.NativeKernel.rabs
+private theorem rabs_eq (a : ℚ) : DiskCovering.N27.Lower.NativeKernel.rabs a = |a| := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rabs
   by_cases h : a < 0
   · have h2 : Rat.blt a 0 = true := by change decide (a < 0) = true; simp [h]
     simp [abs_of_neg h, h2]; rfl
@@ -308,8 +308,8 @@ private theorem rabs_eq (a : ℚ) : Classification.NativeKernel.rabs a = |a| := 
     simp [abs_of_nonneg (not_lt.mp h), h2]
 
 private theorem rbAbsUpper_eq (I : Bounds) :
-    Classification.NativeKernel.rbAbsUpper ⟨I.lo, I.hi⟩ = absUpper I := by
-  simp [Classification.NativeKernel.rbAbsUpper, absUpper, rmax_eq, rabs_eq]
+    DiskCovering.N27.Lower.NativeKernel.rbAbsUpper ⟨I.lo, I.hi⟩ = absUpper I := by
+  simp [DiskCovering.N27.Lower.NativeKernel.rbAbsUpper, absUpper, rmax_eq, rabs_eq]
 
 private theorem coefficient_linearQ (c s a b : ℚ) (j : Fin 8) :
     coefficient c s a b j =
@@ -320,7 +320,7 @@ private theorem coefficient_linearQ (c s a b : ℚ) (j : Fin 8) :
     norm_num <;> ring
 
 private theorem buildPows8_get (x : ℚ) (i : Fin 8) :
-    (Classification.NativeKernel.buildPows8 x)[i.val]! = x ^ i.val := by
+    (DiskCovering.N27.Lower.NativeKernel.buildPows8 x)[i.val]! = x ^ i.val := by
   fin_cases i
   · change (1 : ℚ) = x ^ 0; ring
   · change x = x ^ 1; ring
@@ -333,30 +333,30 @@ private theorem buildPows8_get (x : ℚ) (i : Fin 8) :
 
 private theorem chooseTable_get : ∀ (l k : Fin 8),
     k.val ≤ l.val →
-      (Classification.NativeKernel.chooseTable[l.val]!)[k.val]! = (Nat.choose l.val k.val : ℚ) := by
+      (DiskCovering.N27.Lower.NativeKernel.chooseTable[l.val]!)[k.val]! = (Nat.choose l.val k.val : ℚ) := by
   decide +kernel
 
 private theorem choose7_get : ∀ (k : Fin 8),
-    Classification.NativeKernel.choose7[k.val]! = (Nat.choose 7 k.val : ℚ) := by
+    DiskCovering.N27.Lower.NativeKernel.choose7[k.val]! = (Nat.choose 7 k.val : ℚ) := by
   decide +kernel
 
 private theorem bernsteinPowerC_get : ∀ (l : Fin 8),
-    Classification.NativeKernel.bernsteinPowerC[l.val]! = power (1 : ℚ) 0 l := by
+    DiskCovering.N27.Lower.NativeKernel.bernsteinPowerC[l.val]! = power (1 : ℚ) 0 l := by
   decide +kernel
 
 private theorem bernsteinPowerS_get : ∀ (l : Fin 8),
-    Classification.NativeKernel.bernsteinPowerS[l.val]! = power (0 : ℚ) 1 l := by
+    DiskCovering.N27.Lower.NativeKernel.bernsteinPowerS[l.val]! = power (0 : ℚ) 1 l := by
   decide +kernel
 
 private theorem bernsteinShiftedLoop_eq (powTable : Array ℚ) (pf : Fin 8 → ℚ)
     (hp : ∀ l : Fin 8, powTable[l.val]! = pf l) (a b : ℚ) (k : Fin 8) (l : Nat)
     (hkl : k.val ≤ l) (acc : ℚ) :
-    Classification.NativeKernel.bernsteinShiftedLoop powTable
-      (Classification.NativeKernel.buildPows8 a)
-      (Classification.NativeKernel.buildPows8 (b - a)) k.val l acc =
+    DiskCovering.N27.Lower.NativeKernel.bernsteinShiftedLoop powTable
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 a)
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 (b - a)) k.val l acc =
     acc + ∑ j : Fin 8, if l ≤ j.val then
       pf j * (Nat.choose j.val k.val : ℚ) * a ^ (j.val - k.val) * (b - a) ^ k.val else 0 := by
-  unfold Classification.NativeKernel.bernsteinShiftedLoop
+  unfold DiskCovering.N27.Lower.NativeKernel.bernsteinShiftedLoop
   split
   · rename_i hl
     let lf : Fin 8 := ⟨l, hl⟩
@@ -365,9 +365,9 @@ private theorem bernsteinShiftedLoop_eq (powTable : Array ℚ) (pf : Fin 8 → �
     have hstep :
         (if pf lf == 0 then acc
          else Rat.add acc (Rat.mul (Rat.mul (Rat.mul (pf lf)
-           ((Classification.NativeKernel.chooseTable[l]!)[k.val]!))
-           ((Classification.NativeKernel.buildPows8 a)[l - k.val]!))
-           ((Classification.NativeKernel.buildPows8 (b - a))[k.val]!))) =
+           ((DiskCovering.N27.Lower.NativeKernel.chooseTable[l]!)[k.val]!))
+           ((DiskCovering.N27.Lower.NativeKernel.buildPows8 a)[l - k.val]!))
+           ((DiskCovering.N27.Lower.NativeKernel.buildPows8 (b - a))[k.val]!))) =
         acc + pf lf * (Nat.choose l k.val : ℚ) * a ^ (l - k.val) * (b - a) ^ k.val := by
       by_cases hz : pf lf = 0
       · simp [hz]
@@ -409,19 +409,19 @@ private theorem bernsteinShiftedLoop_eq (powTable : Array ℚ) (pf : Fin 8 → �
 termination_by 8 - l
 
 private theorem bernsteinShifted_C (a b : ℚ) (k : Fin 8) :
-    Classification.NativeKernel.bernsteinShiftedLoop
-      Classification.NativeKernel.bernsteinPowerC
-      (Classification.NativeKernel.buildPows8 a)
-      (Classification.NativeKernel.buildPows8 (b - a)) k.val k.val 0 =
+    DiskCovering.N27.Lower.NativeKernel.bernsteinShiftedLoop
+      DiskCovering.N27.Lower.NativeKernel.bernsteinPowerC
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 a)
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 (b - a)) k.val k.val 0 =
       shiftedPower (1 : ℚ) 0 a b k := by
   rw [bernsteinShiftedLoop_eq _ (power 1 0) bernsteinPowerC_get a b k k.val le_rfl 0, zero_add]
   rfl
 
 private theorem bernsteinShifted_S (a b : ℚ) (k : Fin 8) :
-    Classification.NativeKernel.bernsteinShiftedLoop
-      Classification.NativeKernel.bernsteinPowerS
-      (Classification.NativeKernel.buildPows8 a)
-      (Classification.NativeKernel.buildPows8 (b - a)) k.val k.val 0 =
+    DiskCovering.N27.Lower.NativeKernel.bernsteinShiftedLoop
+      DiskCovering.N27.Lower.NativeKernel.bernsteinPowerS
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 a)
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 (b - a)) k.val k.val 0 =
       shiftedPower (0 : ℚ) 1 a b k := by
   rw [bernsteinShiftedLoop_eq _ (power 0 1) bernsteinPowerS_get a b k k.val le_rfl 0, zero_add]
   rfl
@@ -430,12 +430,12 @@ private theorem bernsteinBuildSp_spec (a b : ℚ) (k : Nat) (spC spS : Array ℚ
     (hszC : spC.size = k) (hszS : spS.size = k)
     (hC : ∀ i : Fin 8, i.val < k → spC[i.val]! = shiftedPower 1 0 a b i)
     (hS : ∀ i : Fin 8, i.val < k → spS[i.val]! = shiftedPower 0 1 a b i) :
-    let res := Classification.NativeKernel.bernsteinBuildSp
-      (Classification.NativeKernel.buildPows8 a)
-      (Classification.NativeKernel.buildPows8 (b - a)) k spC spS
+    let res := DiskCovering.N27.Lower.NativeKernel.bernsteinBuildSp
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 a)
+      (DiskCovering.N27.Lower.NativeKernel.buildPows8 (b - a)) k spC spS
     (∀ i : Fin 8, res.1[i.val]! = shiftedPower 1 0 a b i) ∧
     (∀ i : Fin 8, res.2[i.val]! = shiftedPower 0 1 a b i) := by
-  unfold Classification.NativeKernel.bernsteinBuildSp
+  unfold DiskCovering.N27.Lower.NativeKernel.bernsteinBuildSp
   split
   · rename_i hk
     let kf : Fin 8 := ⟨k, hk⟩
@@ -469,13 +469,13 @@ private theorem bernsteinCoeffLoop_eq (a b : ℚ) (spC spS : Array ℚ)
     (hC : ∀ i : Fin 8, spC[i.val]! = shiftedPower 1 0 a b i)
     (hS : ∀ i : Fin 8, spS[i.val]! = shiftedPower 0 1 a b i)
     (j : Fin 8) (k : Nat) (accC accS : ℚ) :
-    Classification.NativeKernel.bernsteinCoeffLoop spC spS
-      (Classification.NativeKernel.chooseTable[j.val]!) j.val k accC accS =
+    DiskCovering.N27.Lower.NativeKernel.bernsteinCoeffLoop spC spS
+      (DiskCovering.N27.Lower.NativeKernel.chooseTable[j.val]!) j.val k accC accS =
     (accC + ∑ i : Fin 8, if k ≤ i.val ∧ i.val ≤ j.val then
         shiftedPower 1 0 a b i * (Nat.choose j.val i.val : ℚ) / (Nat.choose 7 i.val : ℚ) else 0,
      accS + ∑ i : Fin 8, if k ≤ i.val ∧ i.val ≤ j.val then
         shiftedPower 0 1 a b i * (Nat.choose j.val i.val : ℚ) / (Nat.choose 7 i.val : ℚ) else 0) := by
-  unfold Classification.NativeKernel.bernsteinCoeffLoop
+  unfold DiskCovering.N27.Lower.NativeKernel.bernsteinCoeffLoop
   split
   · rename_i hkj
     let kf : Fin 8 := ⟨k, by omega⟩
@@ -519,30 +519,30 @@ private theorem bernsteinCoeffLoop_eq (a b : ℚ) (spC spS : Array ℚ)
 termination_by j.val + 1 - k
 
 private theorem bernsteinCheckPiece_iff (cosine sine : Bounds) (thr a b : ℚ) :
-    Classification.NativeKernel.bernsteinCheckPiece ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
+    DiskCovering.N27.Lower.NativeKernel.bernsteinCheckPiece ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
       thr a b = true ↔
     ∀ (pc ps : Bool) (j : Fin 8),
       thr ≤ coefficient (endpoint cosine pc) (endpoint sine ps) a b j := by
-  let aPows := Classification.NativeKernel.buildPows8 a
-  let dPows := Classification.NativeKernel.buildPows8 (b - a)
+  let aPows := DiskCovering.N27.Lower.NativeKernel.buildPows8 a
+  let dPows := DiskCovering.N27.Lower.NativeKernel.buildPows8 (b - a)
   have hbuild := bernsteinBuildSp_spec a b 0 (Array.mkEmpty 8) (Array.mkEmpty 8)
     (by simp) (by simp) (fun i hi => by omega) (fun i hi => by omega)
-  set built := Classification.NativeKernel.bernsteinBuildSp aPows dPows 0
+  set built := DiskCovering.N27.Lower.NativeKernel.bernsteinBuildSp aPows dPows 0
     (Array.mkEmpty 8) (Array.mkEmpty 8)
   have hcoeff (j : Fin 8) :
-      Classification.NativeKernel.bernsteinCoeffLoop built.1 built.2
-        (Classification.NativeKernel.chooseTable[j.val]!) j.val 0 0 0 =
+      DiskCovering.N27.Lower.NativeKernel.bernsteinCoeffLoop built.1 built.2
+        (DiskCovering.N27.Lower.NativeKernel.chooseTable[j.val]!) j.val 0 0 0 =
       (coefficient 1 0 a b j, coefficient 0 1 a b j) := by
     rw [bernsteinCoeffLoop_eq a b built.1 built.2 hbuild.1 hbuild.2 j 0 0 0]
     simp [coefficient]
   have hfour (j : Fin 8) :
-      (Classification.NativeKernel.rle thr (Rat.add (Rat.mul cosine.lo (coefficient 1 0 a b j))
+      (DiskCovering.N27.Lower.NativeKernel.rle thr (Rat.add (Rat.mul cosine.lo (coefficient 1 0 a b j))
           (Rat.mul sine.lo (coefficient 0 1 a b j))) &&
-       Classification.NativeKernel.rle thr (Rat.add (Rat.mul cosine.lo (coefficient 1 0 a b j))
+       DiskCovering.N27.Lower.NativeKernel.rle thr (Rat.add (Rat.mul cosine.lo (coefficient 1 0 a b j))
           (Rat.mul sine.hi (coefficient 0 1 a b j))) &&
-       Classification.NativeKernel.rle thr (Rat.add (Rat.mul cosine.hi (coefficient 1 0 a b j))
+       DiskCovering.N27.Lower.NativeKernel.rle thr (Rat.add (Rat.mul cosine.hi (coefficient 1 0 a b j))
           (Rat.mul sine.lo (coefficient 0 1 a b j))) &&
-       Classification.NativeKernel.rle thr (Rat.add (Rat.mul cosine.hi (coefficient 1 0 a b j))
+       DiskCovering.N27.Lower.NativeKernel.rle thr (Rat.add (Rat.mul cosine.hi (coefficient 1 0 a b j))
           (Rat.mul sine.hi (coefficient 0 1 a b j)))) = true ↔
       ∀ pc ps : Bool, thr ≤ coefficient (endpoint cosine pc) (endpoint sine ps) a b j := by
     simp only [Bool.and_eq_true, rle_eq, decide_eq_true_eq]
@@ -557,11 +557,11 @@ private theorem bernsteinCheckPiece_iff (cosine sine : Bounds) (thr a b : ℚ) :
       · have h0 := h false true; rw [coefficient_linearQ] at h0; exact h0
       · have h0 := h true false; rw [coefficient_linearQ] at h0; exact h0
       · have h0 := h true true; rw [coefficient_linearQ] at h0; exact h0
-  unfold Classification.NativeKernel.bernsteinCheckPiece
-  change Classification.NativeKernel.bernsteinCheckJLoop ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
+  unfold DiskCovering.N27.Lower.NativeKernel.bernsteinCheckPiece
+  change DiskCovering.N27.Lower.NativeKernel.bernsteinCheckJLoop ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
     thr built.1 built.2 0 = true ↔ _
   have hloop : ∀ k : Nat,
-      Classification.NativeKernel.bernsteinCheckJLoop ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
+      DiskCovering.N27.Lower.NativeKernel.bernsteinCheckJLoop ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
         thr built.1 built.2 k = true ↔
       ∀ j : Fin 8, k ≤ j.val →
         ∀ pc ps : Bool, thr ≤ coefficient (endpoint cosine pc) (endpoint sine ps) a b j := by
@@ -569,12 +569,12 @@ private theorem bernsteinCheckPiece_iff (cosine sine : Bounds) (thr a b : ℚ) :
     induction hrem : 8 - k generalizing k with
     | zero =>
       have hk : ¬(k < 8) := by omega
-      unfold Classification.NativeKernel.bernsteinCheckJLoop
+      unfold DiskCovering.N27.Lower.NativeKernel.bernsteinCheckJLoop
       simp only [hk, ↓reduceIte, true_iff]
       intro j hj; omega
     | succ d ih =>
       have hk : k < 8 := by omega
-      unfold Classification.NativeKernel.bernsteinCheckJLoop
+      unfold DiskCovering.N27.Lower.NativeKernel.bernsteinCheckJLoop
       simp only [hk, ↓reduceIte]
       have hc := hcoeff ⟨k, hk⟩
       dsimp only at hc
@@ -601,21 +601,21 @@ private theorem bernsteinCheckPiece_iff (cosine sine : Bounds) (thr a b : ℚ) :
   · intro h j _ pc ps; exact h pc ps j
 
 private theorem bernsteinSideLoop_iff (cosine sine : Bounds) (thr lo hi : ℚ) (i : Nat) :
-    Classification.NativeKernel.bernsteinSideLoop ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
+    DiskCovering.N27.Lower.NativeKernel.bernsteinSideLoop ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩
       thr lo hi i = true ↔
     ∀ k : Fin 16, i ≤ k.val →
       ∀ (pc ps : Bool) (j : Fin 8),
         thr ≤ coefficient (endpoint cosine pc) (endpoint sine ps)
           (cut lo hi k.val) (cut lo hi (k.val + 1)) j := by
-  unfold Classification.NativeKernel.bernsteinSideLoop
+  unfold DiskCovering.N27.Lower.NativeKernel.bernsteinSideLoop
   split
   · rename_i hi16
-    have ha : Rat.add lo (Rat.div (Rat.mul (Rat.sub hi lo) (Classification.NativeKernel.rnat i))
-        (Classification.NativeKernel.rnat 16)) = cut lo hi i := by
-      unfold cut Classification.NativeKernel.rnat; rfl
-    have hb : Rat.add lo (Rat.div (Rat.mul (Rat.sub hi lo) (Classification.NativeKernel.rnat (i + 1)))
-        (Classification.NativeKernel.rnat 16)) = cut lo hi (i + 1) := by
-      unfold cut Classification.NativeKernel.rnat
+    have ha : Rat.add lo (Rat.div (Rat.mul (Rat.sub hi lo) (DiskCovering.N27.Lower.NativeKernel.rnat i))
+        (DiskCovering.N27.Lower.NativeKernel.rnat 16)) = cut lo hi i := by
+      unfold cut DiskCovering.N27.Lower.NativeKernel.rnat; rfl
+    have hb : Rat.add lo (Rat.div (Rat.mul (Rat.sub hi lo) (DiskCovering.N27.Lower.NativeKernel.rnat (i + 1)))
+        (DiskCovering.N27.Lower.NativeKernel.rnat 16)) = cut lo hi (i + 1) := by
+      unfold cut DiskCovering.N27.Lower.NativeKernel.rnat
       change lo + (hi - lo) * ((i + 1 : Nat) : ℚ) / 16 = _
       push_cast; ring
     dsimp only
@@ -642,41 +642,41 @@ private theorem bernsteinSideLoop_iff (cosine sine : Bounds) (thr lo hi : ℚ) (
 termination_by 16 - i
 
 @[no_expose, noinline] def checkFast (cosine sine shift : Bounds) (m : ℚ) : Bool :=
-  Classification.NativeKernel.bernsteinSevenCheck
+  DiskCovering.N27.Lower.NativeKernel.bernsteinSevenCheck
     ⟨cosine.lo, cosine.hi⟩ ⟨sine.lo, sine.hi⟩ ⟨shift.lo, shift.hi⟩ m
 
 theorem checkFast_eq (cosine sine shift : Bounds) (m : ℚ) :
     checkFast cosine sine shift m = check cosine sine shift m := by
   rw [Bool.eq_iff_iff]
-  unfold checkFast Classification.NativeKernel.bernsteinSevenCheck check
+  unfold checkFast DiskCovering.N27.Lower.NativeKernel.bernsteinSevenCheck check
   rw [decide_eq_true_eq]
   simp only [rle_eq]
   by_cases hbounds : shift.lo ≤ 0 ∧ 0 ≤ shift.hi
   · simp only [hbounds.1, hbounds.2, decide_true, Bool.and_self, Bool.not_true,
       Bool.false_eq_true, ↓reduceIte, true_and]
-    have hw : Classification.NativeKernel.rmax (Rat.neg shift.lo) shift.hi = width shift := by
+    have hw : DiskCovering.N27.Lower.NativeKernel.rmax (Rat.neg shift.lo) shift.hi = width shift := by
       rw [rmax_eq]; rfl
     have herr : Rat.add
-        (Rat.div (Rat.mul (Classification.NativeKernel.rbAbsUpper ⟨cosine.lo, cosine.hi⟩)
+        (Rat.div (Rat.mul (DiskCovering.N27.Lower.NativeKernel.rbAbsUpper ⟨cosine.lo, cosine.hi⟩)
           (Rat.mul (Rat.mul (Rat.mul (width shift) (width shift)) (Rat.mul (width shift) (width shift)))
             (Rat.mul (Rat.mul (width shift) (width shift)) (Rat.mul (width shift) (width shift)))))
-          (Classification.NativeKernel.rnat 1814400))
-        (Rat.div (Rat.mul (Classification.NativeKernel.rbAbsUpper ⟨sine.lo, sine.hi⟩)
+          (DiskCovering.N27.Lower.NativeKernel.rnat 1814400))
+        (Rat.div (Rat.mul (DiskCovering.N27.Lower.NativeKernel.rbAbsUpper ⟨sine.lo, sine.hi⟩)
           (Rat.mul (Rat.mul (Rat.mul (Rat.mul (width shift) (width shift)) (Rat.mul (width shift) (width shift)))
             (Rat.mul (Rat.mul (width shift) (width shift)) (Rat.mul (width shift) (width shift))))
             (width shift)))
-          (Classification.NativeKernel.rnat 19958400)) = error cosine sine shift := by
+          (DiskCovering.N27.Lower.NativeKernel.rnat 19958400)) = error cosine sine shift := by
       rw [rbAbsUpper_eq, rbAbsUpper_eq]
-      unfold error Classification.NativeKernel.rnat
+      unfold error DiskCovering.N27.Lower.NativeKernel.rnat
       change absUpper cosine * (((width shift * width shift) * (width shift * width shift)) *
           ((width shift * width shift) * (width shift * width shift))) / 1814400 +
         absUpper sine * ((((width shift * width shift) * (width shift * width shift)) *
           ((width shift * width shift) * (width shift * width shift))) * width shift) / 19958400 = _
       ring
     rw [hw, herr]
-    change (Classification.NativeKernel.bernsteinSideLoop _ _ (m + error cosine sine shift)
+    change (DiskCovering.N27.Lower.NativeKernel.bernsteinSideLoop _ _ (m + error cosine sine shift)
         shift.lo 0 0 &&
-      Classification.NativeKernel.bernsteinSideLoop _ _ (m + error cosine sine shift)
+      DiskCovering.N27.Lower.NativeKernel.bernsteinSideLoop _ _ (m + error cosine sine shift)
         0 shift.hi 0) = true ↔ _
     rw [Bool.and_eq_true, bernsteinSideLoop_iff, bernsteinSideLoop_iff]
     constructor
@@ -703,4 +703,4 @@ theorem checkFast_eq (cosine sine shift : Bounds) (m : ℚ) :
   funext cosine sine shift m
   exact (checkFast_eq cosine sine shift m).symm
 
-end DiskCovering.N27.Residual.BernsteinSeven
+end DiskCovering.N27.Lower.Residual.BernsteinSeven

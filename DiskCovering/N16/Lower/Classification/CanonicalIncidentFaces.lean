@@ -7,11 +7,11 @@ public import DiskCovering.N16.Lower.Classification.CanonicalFaceBinding
 /-! The face rows incident with a site have exactly the same vertex sets as
 the actual Voronoi faces incident with that site. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -56,4 +56,4 @@ theorem canonicalFaces_incident_vertices {centers : Fin 16 → Point}
     exact hvalues.symm
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

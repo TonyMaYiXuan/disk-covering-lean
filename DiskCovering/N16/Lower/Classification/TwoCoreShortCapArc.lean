@@ -7,11 +7,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreArcBudget
 /-! Arc accounting for an actual four-owner cap and the same four distinct
 core guards. No geometric price is postulated by these identities. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -99,4 +99,4 @@ theorem twoCore_four_cap_outside_guard_lower (ρ : ℝ) (s : TwoCoreInput ρ)
   linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

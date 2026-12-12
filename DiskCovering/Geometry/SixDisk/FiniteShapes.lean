@@ -13,7 +13,7 @@ does not assume that an abstract family is realized by a Voronoi diagram.
 The consumer must separately bind the actual face family to these hypotheses.
 -/
 
-namespace DiskCovering.SixDisk.FiniteShapes
+namespace DiskCovering.Geometry.SixDisk.FiniteShapes
 
 abbrev Vertex := Fin 6
 abbrev Face := Finset Vertex
@@ -137,4 +137,4 @@ theorem classify (faces : Family) (hcard : faces.card = 4)
     (hincidence : Compatible faces) : ThreeTypes faces :=
   check_sound check_actual faces hcard htriangles hincidence
 
-end DiskCovering.SixDisk.FiniteShapes
+end DiskCovering.Geometry.SixDisk.FiniteShapes

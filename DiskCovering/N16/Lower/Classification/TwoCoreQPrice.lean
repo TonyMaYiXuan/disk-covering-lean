@@ -9,12 +9,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreEdge
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -69,4 +70,4 @@ theorem twoCore_price_Q (ρ : ℝ) (s : TwoCoreInput ρ)
     exact hresult
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

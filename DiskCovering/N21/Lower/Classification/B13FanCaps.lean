@@ -17,9 +17,10 @@ of another actual fan.  A cap edge therefore joins that fan's two endpoints
 and its full physical owner list has exactly two members.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators
 noncomputable section
 
@@ -105,8 +106,8 @@ theorem pair_between_endpoints (xs : List α) (hnd : xs.Nodup)
       have hyb : y=b := by
         rcases List.mem_cons.mp hab with he | he
         · exact (congrArg Prod.snd he).symm
-        · exact False.elim (ha (AnnulusPathBoundary.endpoints_mem
-            ((AnnulusPathBoundary.mem_edges (y::ys) a b).mpr he)).1)
+        · exact False.elim (ha (DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.endpoints_mem
+            ((DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.mem_edges (y::ys) a b).mpr he)).1)
       subst y
       cases ys with
       | nil => rfl
@@ -150,7 +151,7 @@ theorem support_on_fan_endpoint (hR : R≤(upperRadius : ℝ))
   have hlast' : F.owners.getLast?≠some o := by
     rw [F.last]
     exact fun he=>hlast (Option.some.inj he).symm
-  obtain ⟨b,hob⟩ := FanPath.successor_of_not_last F.owners ho hlast'
+  obtain ⟨b,hob⟩ := DiskCovering.N21.Lower.Classification.FanPath.successor_of_not_last F.owners ho hlast'
   obtain ⟨j,hj⟩ := (C.mem_supportOwners o).mp hos
   let k := finRotate C.cycle.length j
   let G := C.actualOuterFan hR hB k
@@ -162,7 +163,7 @@ theorem support_on_fan_endpoint (hR : R≤(upperRadius : ℝ))
     have hjk : j=k := C.support_owner_injective_of_K_eq_length hK (hj.trans he)
     have hsites := congrArg C.cycle.vertex hjk
     exact (C.support j).edge_ne hsites
-  obtain ⟨c,hoc⟩ := FanPath.first_pair G.owners hfirst G.last hne
+  obtain ⟨c,hoc⟩ := DiskCovering.N21.Lower.Classification.FanPath.first_pair G.owners hfirst G.last hne
   have hiEdge : (o,b)∈C.fanEdges hR hB i :=
     (C.mem_fanEdges hR hB i o b).mpr hob
   have hkEdge : (o,c)∈C.fanEdges hR hB k :=
@@ -184,14 +185,14 @@ theorem supported_fan_edge_is_whole (hR : R≤(upperRadius : ℝ))
     (C.actualOuterFan hR hB i).owners=[a,b] := by
   let F := C.actualOuterFan hR hB i
   have hpair := (C.mem_fanEdges hR hB i a b).mp hab
-  have hm := AnnulusPathBoundary.endpoints_mem hab
+  have hm := DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.endpoints_mem hab
   have hne := C.fan_edge_ne hR hB i hab
   rcases C.support_on_fan_endpoint hR hB hK i hm.1 ha with ha | ha <;>
     rcases C.support_on_fan_endpoint hR hB hK i hm.2 hb with hb | hb
   · exact False.elim (hne (ha.trans hb.symm))
-  · exact FanPath.pair_between_endpoints F.owners F.nodup
+  · exact DiskCovering.N21.Lower.Classification.FanPath.pair_between_endpoints F.owners F.nodup
       (by simpa only [ha] using F.first) (by simpa only [hb] using F.last) hpair
-  · exact False.elim (FanPath.pair_not_to_first F.owners F.nodup hpair
+  · exact False.elim (DiskCovering.N21.Lower.Classification.FanPath.pair_not_to_first F.owners F.nodup hpair
       (by simpa only [hb] using F.first))
   · exact False.elim (hne (ha.trans hb.symm))
 
@@ -217,12 +218,12 @@ theorem b13_cap_of_pair_with_endpoints (hR : R≤(upperRadius : ℝ))
     | edge he => exact False.elim (hn he.symm)
     | triangle q hq he =>
       have he' : v=D.boundary.next (D.boundary.next u) := by
-        simpa [StrictVoronoiCover.capIndex] using he
+        simpa [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.capIndex] using he
       refine ⟨{first:=u,face:=q,face_eq:=?_,arc_bound:=?_},rfl,he'.symm⟩
-      · simpa [StrictVoronoiCover.capSite,StrictVoronoiCover.capIndex] using hq
+      · simpa [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.capSite,DiskCovering.N21.Lower.Classification.StrictVoronoiCover.capIndex] using hq
       · simpa only [he'] using hs.1
     | quadrilateral q t hh he =>
-      norm_num [StrictVoronoiCover.RootCap.step] at hstep
+      norm_num [DiskCovering.N21.Lower.Classification.StrictVoronoiCover.RootCap.step] at hstep
   rcases D.actual_outer_pair_short hR (by omega) f hab ha hb with hs | hs
   · obtain ⟨E,hE⟩ := build a b hab hnext ha hb hs
     exact ⟨E,Or.inl hE⟩
@@ -263,7 +264,7 @@ theorem b13_nonlocal_fan_is_single_edge (hR : R≤(upperRadius : ℝ))
   have hbf : D.boundary.owner b∈f.val := by rw [hf]; simp
   have hallowed := C.b13_resource_pairs hR hB
   have hK : C.K=6 ∨ C.K=7 := by
-    unfold ResourcePairs.Allowed13 at hallowed
+    unfold DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed13 at hallowed
     omega
   rcases hK with hK | hK
   · rcases C.b13_K6_outer_pair_local hR hB hk hK f hne haf hbf with he | he
@@ -303,4 +304,4 @@ end CompleteWheel
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

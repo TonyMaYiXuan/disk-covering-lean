@@ -12,7 +12,7 @@ their soundness theorems. This is not another interval representation.
 No floor, ceil, midpoint approximation or floating computation appears.
 -/
 
-namespace DiskCovering.Interval
+namespace DiskCovering.Exact.Interval
 
 def pointBounds (q : ℚ) : Bounds := ⟨q,q⟩
 
@@ -99,4 +99,4 @@ theorem absUpper_sound {a : Bounds} {x : ℝ} (hx : Contains a x) :
   exact abs_le hx (by exact_mod_cast hlo) (by exact_mod_cast hhi)
 
 
-end DiskCovering.Interval
+end DiskCovering.Exact.Interval

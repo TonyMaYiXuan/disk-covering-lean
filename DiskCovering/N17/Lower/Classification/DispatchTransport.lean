@@ -17,10 +17,11 @@ explicit subgraph injection.  No witness is replaced by a newly optimized
 point and no omitted node is silently identified with another node.
 -/
 
-namespace DiskCovering.N17.Classification.DispatchTransport
+namespace DiskCovering.N17.Lower.Classification.DispatchTransport
+open Geometry.Basic (length sqNorm vsub)
 
-open DirectCertificate NetworkTransport
-open UnitDiskVoronoi
+open DiskCovering.N17.Lower.Classification.DirectCertificate DiskCovering.N17.Lower.Classification.NetworkTransport
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 def sourceCertificateIndex (i : Fin 37) : Fin 62 := ⟨23+i.val,by omega⟩
@@ -53,7 +54,7 @@ private theorem physical_of_lifted (g : Residual.Roles.Graph) (faces : List Face
   subst b
   subst origins
   subst n
-  let a := BoundaryPhase.gap 12 X.turn
+  let a := Geometry.Radial.BoundaryPhase.gap 12 X.turn
   let q : ℕ → Point := fun i => rotatePoint (-X.turn 0) (X.node i)
   refine ⟨{
     node := q
@@ -71,13 +72,13 @@ private theorem physical_of_lifted (g : Residual.Roles.Graph) (faces : List Face
   · intro i
     have hi : i.val < 12 := i.isLt
     have h := X.arc_upper i.val hi
-    norm_num [a,BoundaryPhase.gap,Residual.Roles.A,arcTurnCap] at ⊢ h
+    norm_num [a,Geometry.Radial.BoundaryPhase.gap,Residual.Roles.A,arcTurnCap] at ⊢ h
     exact h
-  · exact BoundaryPhase.sum_gap_of_period X.period
+  · exact Geometry.Radial.BoundaryPhase.sum_gap_of_period X.period
   · intro i hi
     change rotatePoint (-X.turn 0) (X.node i) = _
     rw [X.anchor i hi]
-    exact BoundaryPhase.rotate_to_prefix 12 X.turn i hi.le
+    exact Geometry.Radial.BoundaryPhase.rotate_to_prefix 12 X.turn i hi.le
   · intro e he
     have hr := X.rod _ (hedges e he)
     rw [sorted_rod_length] at hr
@@ -108,7 +109,7 @@ end
 structure Entry where
   parameter : Parameter
   role : Option (Fin 37)
-  map : NetworkTransport.Map
+  map : DiskCovering.N17.Lower.Classification.NetworkTransport.Map
 
 def lookup (entries : List Entry) (p : Parameter) : Option Entry :=
   entries.find? (fun e => e.parameter == p)
@@ -164,9 +165,9 @@ theorem checked_candidate_excludes (entries : List Entry) (p : Parameter)
         have h : e.role.isNone = true ∧ e.map.check candidateFaces (fullFaces p)=true := by
           simpa only [extraCheck,he,Bool.and_eq_true] using hc
         exact h.2
-      apply Candidate.lifted_candidate_exclusion hρ0 hρ (e.map.transport hm X)
+      apply DiskCovering.N17.Lower.Candidate.lifted_candidate_exclusion hρ0 hρ (e.map.transport hm X)
       have hn := e.map.transport_norm hm X hnorm
       have hlen : candidateFaces.length=20 := by native_decide
       simpa only [hlen,show 29+20=49 from rfl] using hn
 
-end DiskCovering.N17.Classification.DispatchTransport
+end DiskCovering.N17.Lower.Classification.DispatchTransport

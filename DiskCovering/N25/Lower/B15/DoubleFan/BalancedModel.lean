@@ -8,7 +8,7 @@ meta import DiskCovering.N25.Lower.B15.DoubleFan.Actual
 /-! The balanced annulus has one single outer step at shell 3. It fixes the
 reflection on shell sites, owners and switches. Deep labels may be exchanged. -/
 
-namespace DiskCovering.N25.B15.DoubleFan.Balanced
+namespace DiskCovering.N25.Lower.B15.DoubleFan.Balanced
 
 abbrev Shell := Fin 8
 abbrev Width := Fin 5
@@ -70,13 +70,13 @@ def siteEmbedding (r d : Bool) : Site ↪ Site where
 theorem pair_move : ∀ (r d : Bool) (a : Anchor) (i : Site), i ∈ pair a →
     moveSite r d i ∈ pair (moveAnchor r a) := by decide +kernel
 
-def frame (m : BoundaryPhase.CyclicMap 15) (r : Bool) : BoundaryPhase.CyclicMap 15 :=
+def frame (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (r : Bool) : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15 :=
   ⟨⟨m.index (moveAnchor r 0).val,m.index_lt _⟩,Bool.xor m.reversed r⟩
 
-theorem frame_index (m : BoundaryPhase.CyclicMap 15) (r : Bool) (i : Anchor) :
+theorem frame_index (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (r : Bool) (i : Anchor) :
     (frame m r).index i.val = m.index (moveAnchor r i).val := by
   have allIndices : ∀ (a : Anchor) (s r : Bool) (j : Anchor),
-      (frame ⟨a,s⟩ r).index j.val = (BoundaryPhase.CyclicMap.index ⟨a,s⟩ (moveAnchor r j).val) := by
+      (frame ⟨a,s⟩ r).index j.val = (DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index ⟨a,s⟩ (moveAnchor r j).val) := by
     decide +kernel
   exact allIndices m.shift m.reversed r i
 
@@ -90,4 +90,4 @@ def routeCheck (s : Shell) (l : Width) (r : Route) : Bool :=
   (List.finRange 33).all fun j =>
     decide ((canonicalFace r.graph j).image (moveSite r.flip r.swap) ∈ faces s l)
 
-end DiskCovering.N25.B15.DoubleFan.Balanced
+end DiskCovering.N25.Lower.B15.DoubleFan.Balanced

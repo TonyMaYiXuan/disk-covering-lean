@@ -17,20 +17,125 @@ open scoped BigOperators
 abbrev Vector := Fin 36 → ℝ
 abbrev EPoint := Expr 36 × Expr 36
 
-def variableNames : Fin 36 → String := ![
-  "x0", "y0", "x1", "y1", "x2", "y2", "x3", "y3", "x4", "y4",
-  "x5", "y5", "x6", "x11", "y11", "x15", "y15", "x16", "y16", "x17", "r",
-  "lambda0", "lambda1", "lambda2", "lambda3", "lambda4", "lambda5", "lambda6",
-  "lambda7", "lambda8", "lambda9", "lambda10", "lambda11", "lambda12", "lambda13", "lambda14"]
+def variableNamesImpl : Fin 36 → String := (fun k => match k.val with
+  | 0 => "x0"
+  | 1 => "y0"
+  | 2 => "x1"
+  | 3 => "y1"
+  | 4 => "x2"
+  | 5 => "y2"
+  | 6 => "x3"
+  | 7 => "y3"
+  | 8 => "x4"
+  | 9 => "y4"
+  | 10 => "x5"
+  | 11 => "y5"
+  | 12 => "x6"
+  | 13 => "x11"
+  | 14 => "y11"
+  | 15 => "x15"
+  | 16 => "y15"
+  | 17 => "x16"
+  | 18 => "y16"
+  | 19 => "x17"
+  | 20 => "r"
+  | 21 => "lambda0"
+  | 22 => "lambda1"
+  | 23 => "lambda2"
+  | 24 => "lambda3"
+  | 25 => "lambda4"
+  | 26 => "lambda5"
+  | 27 => "lambda6"
+  | 28 => "lambda7"
+  | 29 => "lambda8"
+  | 30 => "lambda9"
+  | 31 => "lambda10"
+  | 32 => "lambda11"
+  | 33 => "lambda12"
+  | 34 => "lambda13"
+  | _ => "lambda14")
+@[simp] theorem variableNamesImpl_0 : variableNamesImpl 0 = "x0" := rfl
+@[simp] theorem variableNamesImpl_1 : variableNamesImpl 1 = "y0" := rfl
+@[simp] theorem variableNamesImpl_2 : variableNamesImpl 2 = "x1" := rfl
+@[simp] theorem variableNamesImpl_3 : variableNamesImpl 3 = "y1" := rfl
+@[simp] theorem variableNamesImpl_4 : variableNamesImpl 4 = "x2" := rfl
+@[simp] theorem variableNamesImpl_5 : variableNamesImpl 5 = "y2" := rfl
+@[simp] theorem variableNamesImpl_6 : variableNamesImpl 6 = "x3" := rfl
+@[simp] theorem variableNamesImpl_7 : variableNamesImpl 7 = "y3" := rfl
+@[simp] theorem variableNamesImpl_8 : variableNamesImpl 8 = "x4" := rfl
+@[simp] theorem variableNamesImpl_9 : variableNamesImpl 9 = "y4" := rfl
+@[simp] theorem variableNamesImpl_10 : variableNamesImpl 10 = "x5" := rfl
+@[simp] theorem variableNamesImpl_11 : variableNamesImpl 11 = "y5" := rfl
+@[simp] theorem variableNamesImpl_12 : variableNamesImpl 12 = "x6" := rfl
+@[simp] theorem variableNamesImpl_13 : variableNamesImpl 13 = "x11" := rfl
+@[simp] theorem variableNamesImpl_14 : variableNamesImpl 14 = "y11" := rfl
+@[simp] theorem variableNamesImpl_15 : variableNamesImpl 15 = "x15" := rfl
+@[simp] theorem variableNamesImpl_16 : variableNamesImpl 16 = "y15" := rfl
+@[simp] theorem variableNamesImpl_17 : variableNamesImpl 17 = "x16" := rfl
+@[simp] theorem variableNamesImpl_18 : variableNamesImpl 18 = "y16" := rfl
+@[simp] theorem variableNamesImpl_19 : variableNamesImpl 19 = "x17" := rfl
+@[simp] theorem variableNamesImpl_20 : variableNamesImpl 20 = "r" := rfl
+@[simp] theorem variableNamesImpl_21 : variableNamesImpl 21 = "lambda0" := rfl
+@[simp] theorem variableNamesImpl_22 : variableNamesImpl 22 = "lambda1" := rfl
+@[simp] theorem variableNamesImpl_23 : variableNamesImpl 23 = "lambda2" := rfl
+@[simp] theorem variableNamesImpl_24 : variableNamesImpl 24 = "lambda3" := rfl
+@[simp] theorem variableNamesImpl_25 : variableNamesImpl 25 = "lambda4" := rfl
+@[simp] theorem variableNamesImpl_26 : variableNamesImpl 26 = "lambda5" := rfl
+@[simp] theorem variableNamesImpl_27 : variableNamesImpl 27 = "lambda6" := rfl
+@[simp] theorem variableNamesImpl_28 : variableNamesImpl 28 = "lambda7" := rfl
+@[simp] theorem variableNamesImpl_29 : variableNamesImpl 29 = "lambda8" := rfl
+@[simp] theorem variableNamesImpl_30 : variableNamesImpl 30 = "lambda9" := rfl
+@[simp] theorem variableNamesImpl_31 : variableNamesImpl 31 = "lambda10" := rfl
+@[simp] theorem variableNamesImpl_32 : variableNamesImpl 32 = "lambda11" := rfl
+@[simp] theorem variableNamesImpl_33 : variableNamesImpl 33 = "lambda12" := rfl
+@[simp] theorem variableNamesImpl_34 : variableNamesImpl 34 = "lambda13" := rfl
+@[simp] theorem variableNamesImpl_35 : variableNamesImpl 35 = "lambda14" := rfl
+def variableNames : Fin 36 → String := variableNamesImpl
 
-def centerExpr : Fin 21 → EPoint := ![
-  (.var 0, .var 1), (.var 2, .var 3), (.var 4, .var 5),
-  (.var 6, .var 7), (.var 8, .var 9), (.var 10, .var 11),
-  (.var 12, 0), (.var 6, -.var 7), (.var 4, -.var 5),
-  (.var 2, -.var 3), (.var 0, -.var 1), (.var 13, .var 14),
-  (.var 17, -.var 18), (.var 15, -.var 16), (.const (43 / 100), 0),
-  (.var 15, .var 16), (.var 17, .var 18), (.var 19, 0),
-  (.var 13, -.var 14), (.var 8, -.var 9), (.var 10, -.var 11)]
+def centerExprImpl : Fin 21 → EPoint := (fun k => match k.val with
+  | 0 => (.var 0, .var 1)
+  | 1 => (.var 2, .var 3)
+  | 2 => (.var 4, .var 5)
+  | 3 => (.var 6, .var 7)
+  | 4 => (.var 8, .var 9)
+  | 5 => (.var 10, .var 11)
+  | 6 => (.var 12, 0)
+  | 7 => (.var 6, -.var 7)
+  | 8 => (.var 4, -.var 5)
+  | 9 => (.var 2, -.var 3)
+  | 10 => (.var 0, -.var 1)
+  | 11 => (.var 13, .var 14)
+  | 12 => (.var 17, -.var 18)
+  | 13 => (.var 15, -.var 16)
+  | 14 => (.const (43 / 100), 0)
+  | 15 => (.var 15, .var 16)
+  | 16 => (.var 17, .var 18)
+  | 17 => (.var 19, 0)
+  | 18 => (.var 13, -.var 14)
+  | 19 => (.var 8, -.var 9)
+  | _ => (.var 10, -.var 11))
+@[simp] theorem centerExprImpl_0 : centerExprImpl 0 = (.var 0, .var 1) := rfl
+@[simp] theorem centerExprImpl_1 : centerExprImpl 1 = (.var 2, .var 3) := rfl
+@[simp] theorem centerExprImpl_2 : centerExprImpl 2 = (.var 4, .var 5) := rfl
+@[simp] theorem centerExprImpl_3 : centerExprImpl 3 = (.var 6, .var 7) := rfl
+@[simp] theorem centerExprImpl_4 : centerExprImpl 4 = (.var 8, .var 9) := rfl
+@[simp] theorem centerExprImpl_5 : centerExprImpl 5 = (.var 10, .var 11) := rfl
+@[simp] theorem centerExprImpl_6 : centerExprImpl 6 = (.var 12, 0) := rfl
+@[simp] theorem centerExprImpl_7 : centerExprImpl 7 = (.var 6, -.var 7) := rfl
+@[simp] theorem centerExprImpl_8 : centerExprImpl 8 = (.var 4, -.var 5) := rfl
+@[simp] theorem centerExprImpl_9 : centerExprImpl 9 = (.var 2, -.var 3) := rfl
+@[simp] theorem centerExprImpl_10 : centerExprImpl 10 = (.var 0, -.var 1) := rfl
+@[simp] theorem centerExprImpl_11 : centerExprImpl 11 = (.var 13, .var 14) := rfl
+@[simp] theorem centerExprImpl_12 : centerExprImpl 12 = (.var 17, -.var 18) := rfl
+@[simp] theorem centerExprImpl_13 : centerExprImpl 13 = (.var 15, -.var 16) := rfl
+@[simp] theorem centerExprImpl_14 : centerExprImpl 14 = (.const (43 / 100), 0) := rfl
+@[simp] theorem centerExprImpl_15 : centerExprImpl 15 = (.var 15, .var 16) := rfl
+@[simp] theorem centerExprImpl_16 : centerExprImpl 16 = (.var 17, .var 18) := rfl
+@[simp] theorem centerExprImpl_17 : centerExprImpl 17 = (.var 19, 0) := rfl
+@[simp] theorem centerExprImpl_18 : centerExprImpl 18 = (.var 13, -.var 14) := rfl
+@[simp] theorem centerExprImpl_19 : centerExprImpl 19 = (.var 8, -.var 9) := rfl
+@[simp] theorem centerExprImpl_20 : centerExprImpl 20 = (.var 10, -.var 11) := rfl
+def centerExpr : Fin 21 → EPoint := centerExprImpl
 
 noncomputable def centersAt (z : Vector) (i : Fin 21) : Point :=
   (Expr.eval (centerExpr i).1 z, Expr.eval (centerExpr i).2 z)

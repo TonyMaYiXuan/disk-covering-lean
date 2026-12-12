@@ -5,9 +5,11 @@ public import DiskCovering.N24.Lower.B14.M23Ledger
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CapAngles
-open UnitDiskVoronoi CentralRootBlock CentralPatchBoundary CentralBarrier TwoLayerBoundaryCount
-open VoronoiStarArea B13.OriginalTriangle CentralStarBudget CapBudget
+namespace DiskCovering.N24.Lower.B16.CapAngles
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea B13.OriginalTriangle DiskCovering.N24.Lower.B16.CentralStarBudget DiskCovering.N24.Lower.B16.CapBudget
 open scoped BigOperators Classical
 noncomputable section
 
@@ -63,7 +65,7 @@ theorem patch_shell_angles : (∑ f∈patch D C,weight D C f)=5*Real.pi := by
         exact outside (star_sub D C (Finset.mem_filter.mpr ⟨Finset.mem_univ _,site⟩)))
     exact eq.trans (sum_star D.normalizedCover (mem_interiorSites.mp C.root.property))
   have byFace := Finset.sum_congr (s₁:=patch D C) rfl (fun f hf=>mass D C hf)
-  have card : (patch D C).card=7 := (B14.central_face_card _ _).trans C.face_count
+  have card : (patch D C).card=7 := (DiskCovering.N24.Lower.B14.central_face_card _ _).trans C.face_count
   rw [Finset.sum_add_distrib,dmass,Finset.sum_const,card,nsmul_eq_mul,Nat.cast_ofNat] at byFace
   linarith only [byFace]
 
@@ -105,10 +107,10 @@ structure Bounds : Prop where
 
 theorem bounds (hu : D.rho≤comparisonRadius) : Bounds D C := by
   have a : 0≤A := by unfold A; positivity
-  have count : (patch D C).card=7 := (B14.central_face_card _ _).trans C.face_count
+  have count : (patch D C).card=7 := (DiskCovering.N24.Lower.B14.central_face_card _ _).trans C.face_count
   constructor
   · apply net_le D C hu (mul_nonneg (by norm_num) a)
-    have g:=Finset.sum_le_sum (s:=patch D C) (fun f _=>B14.original_face_area_le D.normalizedCover f)
+    have g:=Finset.sum_le_sum (s:=patch D C) (fun f _=>DiskCovering.N24.Lower.B14.original_face_area_le D.normalizedCover f)
     rw [Finset.sum_const,count,nsmul_eq_mul,Nat.cast_ofNat] at g
     linarith only [g]
   · intro deg
@@ -127,4 +129,4 @@ theorem cap_sizes (hu : D.rho≤comparisonRadius) {ι : Type*} [Fintype ι] [Dec
     fun d=>degree_five span (ownerLedger.trans (b.five d))⟩
 
 end
-end DiskCovering.N24.B16.CapAngles
+end DiskCovering.N24.Lower.B16.CapAngles

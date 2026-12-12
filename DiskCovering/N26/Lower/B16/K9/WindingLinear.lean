@@ -4,8 +4,11 @@ public import DiskCovering.N26.Lower.B16.K9.RepeatedTurns
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine.WindingLinear
-open OriginalWinding PocketTurns Classification Classification.ActualCentral SupportCapacity
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (edge)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.OriginalWinding DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.PocketTurns DiskCovering.N26.Lower.Classification Classification.ActualCentral Energy.SupportCapacity
 open scoped BigOperators
 
 abbrev V := Fin 27
@@ -86,7 +89,7 @@ def coords (f s a : Shell → ℝ) (i : V) : ℝ :=
   else a ⟨i.val-18,by omega⟩
 
 noncomputable section
-open UnitDiskVoronoi CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (A : Frame D.center D.rho D.boundary) (s9 : A.rim.size=9)
 
 def coord := coords (first A s9) (second A s9) (share A s9)
@@ -118,8 +121,8 @@ theorem real_total (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=16) :
   exact signed_winding A s9 cap hm hb
 
 theorem actual_endpoints (cap : R≤workingUpper) (i : Shell) (left : Bool) :
-    (enter i left).value (coord A s9)=SignedAngle.turn (face A s9 (endFace i left)).witness (site A s9 i) ∧
-    (leave i left).value (coord A s9)=SignedAngle.turn (site A s9 i) (face A s9 (endFace i left)).witness := by
+    (enter i left).value (coord A s9)=DiskCovering.Geometry.Basic.SignedAngle.turn (face A s9 (endFace i left)).witness (site A s9 i) ∧
+    (leave i left).value (coord A s9)=DiskCovering.Geometry.Basic.SignedAngle.turn (site A s9 i) (face A s9 (endFace i left)).witness := by
   cases left
   · have ev := (reversed_edge_halves A s9 cap i).1
     simp [enter,leave,endFace,Lin.value,coord_h,ev,first]
@@ -135,10 +138,10 @@ theorem faces_touch (i : Shell) (side : Bool) : touches (endFace i side) i := by
 
 theorem real_witnesses (cap : R≤workingUpper) (i : Shell) (n : Nat) (l r : Bool) :
     (witnesses i n l r).value (coord A s9)=
-      SignedAngle.turn (face A s9 (endFace i l)).witness (site A s9 i)+along A s9 i n+
-        SignedAngle.turn (site A s9 (walk i n)) (face A s9 (endFace (walk i n) r)).witness := by
+      DiskCovering.Geometry.Basic.SignedAngle.turn (face A s9 (endFace i l)).witness (site A s9 i)+along A s9 i n+
+        DiskCovering.Geometry.Basic.SignedAngle.turn (site A s9 (walk i n)) (face A s9 (endFace (walk i n) r)).witness := by
   simp only [witnesses,Lin.value,(actual_endpoints A s9 cap i l).1,real_path A s9 cap,
     (actual_endpoints A s9 cap (walk i n) r).2]
 
 end
-end DiskCovering.N26.Residual.B16Nine.WindingLinear
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear

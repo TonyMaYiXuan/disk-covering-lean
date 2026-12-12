@@ -7,9 +7,12 @@ public import Mathlib.Data.Finset.Sort
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.OuterEdges
-open UnitDiskVoronoi RadialNormalization RadialStrictVoronoiCover
-open VoronoiInteriorLink BoundaryPathSpan Minimality.SupportPrices
+namespace DiskCovering.N24.Lower.B13.OuterEdges
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization Energy.Analytic.RadialStrictVoronoiCover DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.Radial.BoundaryPathSpan Minimality.SupportPrices
 noncomputable section
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
@@ -21,7 +24,7 @@ theorem adjacent (hR : R≤comparisonRadius) (hb : D.B=13) {i j : Fin D.B}
     (h : VoronoiAdjacent D.center (D.boundary.owner i) (D.boundary.owner j)) :
     D.boundary.next i=j ∨ D.boundary.next j=i := by
   let walk : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) := .cons h .nil
-  have H := BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  have H := DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (M:=10) (ℓ:=1) (θ:=Real.pi/3) (A:=(capQ:ℝ)) (D.rho_lt.le.trans hR) (by norm_num [capQ])
     (fun i => (actual_arc_domain D (D.rho_lt.le.trans hR) i).2.trans coarse_arc_bound)
     (by positivity) (by linarith only [Real.pi_pos])
@@ -60,7 +63,7 @@ theorem two_step_span (hR : R≤comparisonRadius) (hb : D.B=13)
     cyclicSpan i j≤2 := by
   let walk : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) :=
     .cons ((siteGraph D.center).adj_symm hi) (.cons hj .nil)
-  have H := BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  have H := DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (M:=9) (ℓ:=2) (θ:=17/10) (A:=(capQ:ℝ)) (D.rho_lt.le.trans hR) (by norm_num [capQ])
     (fun i => (actual_arc_domain D (D.rho_lt.le.trans hR) i).2.trans coarse_arc_bound)
     (by norm_num) (by linarith only [Real.pi_gt_three])
@@ -76,7 +79,7 @@ theorem two_step_span (hR : R≤comparisonRadius) (hb : D.B=13)
 /-- Four distinct owners cannot all be neighbors of one site, since the
 square of the original thirteen-cycle has clique number three. -/
 theorem owner_neighbors (hR : R≤comparisonRadius) (hb : D.B=13) (v : Fin D.m) :
-    ((InteriorVoronoiDegree.neighbors D.center v) ∩ unitBoundaryCells D.center).card≤3 := by
+    ((DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center v) ∩ unitBoundaryCells D.center).card≤3 := by
   classical
   let S := Finset.univ.filter (fun i : Fin D.B => VoronoiAdjacent D.center v (D.boundary.owner i))
   have small : S.card≤3 := by
@@ -104,13 +107,13 @@ theorem owner_neighbors (hR : R≤comparisonRadius) (hb : D.B=13) (v : Fin D.m) 
     have x₆:=near 2 3
     have b:=bounds 3
     omega
-  have sub : InteriorVoronoiDegree.neighbors D.center v ∩ unitBoundaryCells D.center ⊆
+  have sub : DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center v ∩ unitBoundaryCells D.center ⊆
       S.image D.boundary.owner := by
     intro j hj
     obtain ⟨hi,ho⟩:=Finset.mem_inter.mp hj
     obtain ⟨i, rfl⟩:= (D.owner_iff j).mp ho
     exact Finset.mem_image.mpr ⟨i,Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _,InteriorVoronoiDegree.mem_neighbors.mp hi⟩,rfl⟩
+      ⟨Finset.mem_univ _,DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hi⟩,rfl⟩
   exact (Finset.card_le_card sub).trans (Finset.card_image_le.trans small)
 
 private theorem face_adj (f : VoronoiFace D.center) {i j : Fin D.B} (ij : i≠j)
@@ -153,4 +156,4 @@ theorem face_has_nonowner (hR : R≤comparisonRadius) (hb : D.B=13) (f : Voronoi
   omega
 
 end
-end DiskCovering.N24.B13.OuterEdges
+end DiskCovering.N24.Lower.B13.OuterEdges

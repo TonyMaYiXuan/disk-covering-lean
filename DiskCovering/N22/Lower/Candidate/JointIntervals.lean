@@ -4,50 +4,12 @@ public import DiskCovering.N22.Lower.Candidate.JointSchur
 public import DiskCovering.N22.Lower.Candidate.JointGram
 public import DiskCovering.Exact.Interval.IntervalArithmetic
 import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Energy.Graph.GramDomination
-meta import DiskCovering.Energy.Graph.GraphEnergy
-meta import DiskCovering.Energy.Graph.GraphSchurElimination
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Rod.MeshCertificate
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.RegularWheelUpper
-meta import DiskCovering.N22.Configuration
-meta import DiskCovering.N22.Lower.Candidate.BivariatePolynomial
-meta import DiskCovering.N22.Lower.Candidate.JointAlgebra
-meta import DiskCovering.N22.Lower.Candidate.JointForceCertificate
-meta import DiskCovering.N22.Lower.Candidate.JointGram
-meta import DiskCovering.N22.Lower.Candidate.JointNetwork
-meta import DiskCovering.N22.Lower.Candidate.JointSchur
-meta import DiskCovering.N22.Lower.Candidate.JointStress
-meta import DiskCovering.N22.Lower.Energy.CosineIntegralRemainder
-meta import DiskCovering.N22.Root.Radius
-meta import DiskCovering.N22.Upper.Collar
-meta import DiskCovering.N22.Upper.Coverage
-meta import DiskCovering.N22.Upper.Midpoint
 public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Data.Rat.Floor
 import DiskCovering.Exact.Certificate.FastFin
+meta import DiskCovering.N22.Lower.Candidate.JointSchur
+meta import DiskCovering.N22.Lower.Candidate.JointGram
+meta import DiskCovering.Exact.Interval.IntervalArithmetic
 meta import DiskCovering.Exact.Certificate.FastFin
 
 @[expose] public section
@@ -63,9 +25,11 @@ The checker only bounds the exact response. JointSchur retains that exact
 response in the energy constant and in the first derivative.
 -/
 
-namespace DiskCovering.N22.Candidate.Joint.Intervals
+namespace DiskCovering.N22.Lower.Candidate.Joint.Intervals
+open Root (cosHalf cosineHi cosineLo cosine_bounds)
+open DiskCovering.Energy.Graph (edgeNetwork)
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 def scale : ℚ := 10^40
 
@@ -211,8 +175,8 @@ def initial : Network := fun i j => sumBounds (fun e : Rod =>
     (if (endpoints e).1=j ∧ (endpoints e).2=i then rodBounds e else pointBounds 0)
   else pointBounds 0)
 
-theorem initial_contains (i j : Vertex) : Contains (initial i j) (Schur.network i j) := by
-  unfold initial Schur.network edgeNetwork
+theorem initial_contains (i j : Vertex) : Contains (initial i j) (DiskCovering.N22.Lower.Candidate.Joint.Schur.network i j) := by
+  unfold initial DiskCovering.N22.Lower.Candidate.Joint.Schur.network edgeNetwork
   apply sumBounds_contains
   intro e
   split_ifs <;> first
@@ -227,16 +191,16 @@ def enumerate (i : Fin 64) : Vertex :=
   else if h' : i.val<50 then Sum.inr (Sum.inl ⟨i.val-22,by omega⟩)
   else Sum.inr (Sum.inr ⟨i.val-50,by have := i.isLt; omega⟩)
 
-theorem enumerate_number : ∀ v : Vertex,enumerate (Polynomial.vertexNumber v)=v := by
+theorem enumerate_number : ∀ v : Vertex,enumerate (DiskCovering.N22.Lower.Candidate.Joint.Polynomial.vertexNumber v)=v := by
   decide +kernel
 
 def materialize (W : Network) : Network :=
   let rows := Array.ofFn (fun i : Fin 64 => Array.ofFn (fun j : Fin 64 =>
     W (enumerate i) (enumerate j)))
   fun i j =>
-    (rows[(Polynomial.vertexNumber i).val]'(by
+    (rows[(DiskCovering.N22.Lower.Candidate.Joint.Polynomial.vertexNumber i).val]'(by
       simp [rows]))[
-        (Polynomial.vertexNumber j).val]'(by
+        (DiskCovering.N22.Lower.Candidate.Joint.Polynomial.vertexNumber j).val]'(by
           simp [rows])
 
 theorem materialize_eq (W : Network) : materialize W=W := by
@@ -257,10 +221,10 @@ def run (W : Network) : List Vertex → Option Network
 
 theorem eliminate_contains (W : Network) (R : Vertex → Vertex → ℝ) (p : Vertex)
     (hW : ∀ i j,Contains (W i j) (R i j)) (hp : 0<(total W p).lo) :
-    ∀ i j,Contains (eliminate W p i j) (Energy.schurEliminate R p i j) := by
+    ∀ i j,Contains (eliminate W p i j) (DiskCovering.Energy.Graph.schurEliminate R p i j) := by
   intro i j
   rw [eliminate,materialize_eq]
-  unfold Energy.schurEliminate
+  unfold DiskCovering.Energy.Graph.schurEliminate
   split_ifs
   · exact zero_contains
   · exact addBounds_contains (hW i j)
@@ -270,7 +234,7 @@ theorem eliminate_contains (W : Network) (R : Vertex → Vertex → ℝ) (p : Ve
 theorem run_contains (ps : List Vertex) (W : Network) (R : Vertex → Vertex → ℝ)
     (output : Network) (hW : ∀ i j,Contains (W i j) (R i j))
     (hrun : run W ps=some output) :
-    ∀ i j,Contains (output i j) (Schur.run R ps i j) := by
+    ∀ i j,Contains (output i j) (DiskCovering.N22.Lower.Candidate.Joint.Schur.run R ps i j) := by
   induction ps generalizing W R with
   | nil =>
       simp only [run,Option.some.injEq] at hrun
@@ -283,32 +247,32 @@ theorem run_contains (ps : List Vertex) (W : Network) (R : Vertex → Vertex →
       · simp [run,hp] at hrun
 
 -- Recompile the existing function vectors with the proved FastFin lookup.
-private def conductanceLoAt : Fin 14 → Fin 14 → ℚ := compiledBody% Gram.conductanceLo
-@[local csimp] private theorem conductanceLoAt_eq : Gram.conductanceLo = conductanceLoAt := rfl
+private def conductanceLoAt : Fin 14 → Fin 14 → ℚ := compiledBody% DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceLo
+@[local csimp] private theorem conductanceLoAt_eq : DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceLo = conductanceLoAt := rfl
 
-private def conductanceHiAt : Fin 14 → Fin 14 → ℚ := compiledBody% Gram.conductanceHi
-@[local csimp] private theorem conductanceHiAt_eq : Gram.conductanceHi = conductanceHiAt := rfl
+private def conductanceHiAt : Fin 14 → Fin 14 → ℚ := compiledBody% DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceHi
+@[local csimp] private theorem conductanceHiAt_eq : DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceHi = conductanceHiAt := rfl
 
 def checkOutput : Option Network → Bool
   | none => false
   | some output => (List.finRange 14).all fun i =>
     (List.finRange 14).all fun j =>
       decide (CheckSubset (output (anchorVertex i) (anchorVertex j))
-        ⟨Gram.conductanceLo i j,Gram.conductanceHi i j⟩)
+        ⟨DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceLo i j,DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceHi i j⟩)
 
-def check : Bool := checkOutput (run initial Schur.pivots)
+def check : Bool := checkOutput (run initial DiskCovering.N22.Lower.Candidate.Joint.Schur.pivots)
 
-private abbrev Matrix := FiniteTable.FiniteMatrix Bounds 64 64
+private abbrev Matrix := Exact.Certificate.FiniteTable.FiniteMatrix Bounds 64 64
 
 private def Matrix.network (table : Matrix) : Network :=
-  fun i j => table.get (Polynomial.vertexNumber i) (Polynomial.vertexNumber j)
+  fun i j => table.get (DiskCovering.N22.Lower.Candidate.Joint.Polynomial.vertexNumber i) (DiskCovering.N22.Lower.Candidate.Joint.Polynomial.vertexNumber j)
 
 private def tabulate (W : Network) : Matrix :=
-  FiniteTable.materialize fun i j => W (enumerate i) (enumerate j)
+  Exact.Certificate.FiniteTable.materialize fun i j => W (enumerate i) (enumerate j)
 
 private theorem tabulate_network (W : Network) : (tabulate W).network = W := by
   funext i j
-  simp only [tabulate, Matrix.network, FiniteTable.materialize_get, enumerate_number]
+  simp only [tabulate, Matrix.network, Exact.Certificate.FiniteTable.materialize_get, enumerate_number]
 
 /-- Evaluate each Schur step into a first-order table before the next pivot. -/
 private def eliminateMatrix (table : Matrix) (p : Vertex) (degree : Bounds) : Matrix :=
@@ -340,11 +304,11 @@ private theorem runMatrix_network (table : Matrix) (pivots : List Vertex) :
 
 private def rodInfo (e : Rod) : (Vertex × Vertex) × Bounds := (endpoints e, rodBounds e)
 
-private def faceRods : FiniteTable.FiniteMatrix ((Vertex × Vertex) × Bounds) 28 3 :=
-  FiniteTable.materialize fun f k => rodInfo (.inl (f,k))
+private def faceRods : Exact.Certificate.FiniteTable.FiniteMatrix ((Vertex × Vertex) × Bounds) 28 3 :=
+  Exact.Certificate.FiniteTable.materialize fun f k => rodInfo (.inl (f,k))
 
-private def anchorRods : FiniteTable.FiniteMatrix ((Vertex × Vertex) × Bounds) 14 2 :=
-  FiniteTable.materialize fun e k => rodInfo (.inr (e,k))
+private def anchorRods : Exact.Certificate.FiniteTable.FiniteMatrix ((Vertex × Vertex) × Bounds) 14 2 :=
+  Exact.Certificate.FiniteTable.materialize fun e k => rodInfo (.inr (e,k))
 
 private def initialFrom (getRod : Rod → (Vertex × Vertex) × Bounds) : Network := fun i j =>
   sumBounds fun e =>
@@ -363,7 +327,7 @@ private def initialMatrix : Matrix :=
     | .inr (e,k) => anchors.get e k)
 
 private theorem initialMatrix_network : initialMatrix.network = initial := by
-  simp only [initialMatrix, tabulate_network, faceRods, anchorRods, FiniteTable.materialize_get]
+  simp only [initialMatrix, tabulate_network, faceRods, anchorRods, Exact.Certificate.FiniteTable.materialize_get]
   have h : (fun
       | Sum.inl (f,k) => rodInfo (.inl (f,k))
       | Sum.inr (e,k) => rodInfo (.inr (e,k))) = rodInfo := by
@@ -373,7 +337,7 @@ private theorem initialMatrix_network : initialMatrix.network = initial := by
   rfl
 
 private def checkMatrix : Bool :=
-  checkOutput ((runMatrix initialMatrix Schur.pivots).map Matrix.network)
+  checkOutput ((runMatrix initialMatrix DiskCovering.N22.Lower.Candidate.Joint.Schur.pivots).map Matrix.network)
 
 @[local csimp] private theorem check_eq_matrix : check = checkMatrix := by
   simp only [check, checkMatrix, runMatrix_network, initialMatrix_network]
@@ -384,7 +348,7 @@ theorem check_true : check=true := by native_decide
 
 private theorem checkOutput_sound (output : Network) (hc : checkOutput (some output) = true) :
     ∀ i j : Fin 14, CheckSubset (output (anchorVertex i) (anchorVertex j))
-      ⟨Gram.conductanceLo i j,Gram.conductanceHi i j⟩ := by
+      ⟨DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceLo i j,DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceHi i j⟩ := by
   intro i j
   rw [checkOutput] at hc
   have hi := List.all_eq_true.mp hc i (List.mem_finRange i)
@@ -392,20 +356,20 @@ private theorem checkOutput_sound (output : Network) (hc : checkOutput (some out
 
 /-- Actual conductance enclosure, with no real-matrix hypothesis. -/
 theorem boundary_contains (i j : Fin 14) :
-    (Gram.conductanceLo i j:ℝ) ≤ Schur.boundary i j ∧
-      Schur.boundary i j ≤ (Gram.conductanceHi i j:ℝ) := by
-  have finish (result : Option Network) (hr : run initial Schur.pivots = result)
+    (DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceLo i j:ℝ) ≤ DiskCovering.N22.Lower.Candidate.Joint.Schur.boundary i j ∧
+      DiskCovering.N22.Lower.Candidate.Joint.Schur.boundary i j ≤ (DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceHi i j:ℝ) := by
+  have finish (result : Option Network) (hr : run initial DiskCovering.N22.Lower.Candidate.Joint.Schur.pivots = result)
       (hcheck : checkOutput result = true) :
-      (Gram.conductanceLo i j : ℝ) ≤ Schur.boundary i j ∧
-        Schur.boundary i j ≤ (Gram.conductanceHi i j : ℝ) := by
+      (DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceLo i j : ℝ) ≤ DiskCovering.N22.Lower.Candidate.Joint.Schur.boundary i j ∧
+        DiskCovering.N22.Lower.Candidate.Joint.Schur.boundary i j ≤ (DiskCovering.N22.Lower.Candidate.Joint.Gram.conductanceHi i j : ℝ) := by
     cases result with
     | none =>
       change false = true at hcheck
       contradiction
     | some output =>
       exact subset (checkOutput_sound output hcheck i j)
-        (run_contains Schur.pivots initial Schur.network output initial_contains hr
+        (run_contains DiskCovering.N22.Lower.Candidate.Joint.Schur.pivots initial DiskCovering.N22.Lower.Candidate.Joint.Schur.network output initial_contains hr
           (anchorVertex i) (anchorVertex j))
-  exact finish (run initial Schur.pivots) rfl check_true
+  exact finish (run initial DiskCovering.N22.Lower.Candidate.Joint.Schur.pivots) rfl check_true
 
-end DiskCovering.N22.Candidate.Joint.Intervals
+end DiskCovering.N22.Lower.Candidate.Joint.Intervals

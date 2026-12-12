@@ -6,7 +6,9 @@ public import DiskCovering.N16.Lower.Classification.TripleEdge
 
 /-! Actual shared Voronoi segments and the face witnesses at their ends. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular blend blend_sqNorm dot sqDist_pos sqNorm unitDisk_iff)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -210,9 +212,9 @@ theorem pair_faces_eq_two_of_no_boundary {m : ℕ}
     · exact False.elim (hnot e.maximum h ⟨e.maximum_i, e.maximum_j⟩)
     · exact h
   have hfmem : f.val ∈ voronoiPairFaces centers i j := by
-    simp [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces, f.prop, hfi, hfj]
+    simp [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces, f.prop, hfi, hfj]
   have hgmem : g.val ∈ voronoiPairFaces centers i j := by
-    simp [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces, g.prop, hgi, hgj]
+    simp [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces, g.prop, hgi, hgj]
   have hfg : f.val ≠ g.val := by
     intro heq
     have hfg' : f = g := Subtype.ext heq
@@ -281,4 +283,4 @@ theorem pair_faces_le_one_of_boundary {m : ℕ}
   have hfg := VoronoiFace.witness_injective hnoThree hnoFour hnoBoundary heq
   exact congrArg Subtype.val hfg
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

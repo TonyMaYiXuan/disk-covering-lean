@@ -13,9 +13,13 @@ actual shallow site outside the disk of radius 2 U.  This is a necessary
 condition on the remaining R1 domain, not an exclusion of that domain.
 The old two-anchor cosine certificate is reused without a new record.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_triangle vsub)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -25,18 +29,18 @@ private theorem b14_ownerArcChart_index (hB : D.B=14) (a : Fin D.B) (k : ℕ) :
   apply Fin.ext
   have hh := D.ownerArcChart.index_val ((a.val+k : ℕ) : ℤ)
   change _=((finRotate D.B)^[k] a).val
-  rw [FiniteDirectedCycles.finRotate_iterate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
   simp only [hB] at hh ⊢
   omega
 
 private theorem b14_ownerArcChart_gap (hB : D.B=14) (a : Fin D.B) (k : ℕ) :
     D.ownerArcChart.lift ((a.val+(k+1) : ℕ) : ℤ)-
-      D.ownerArcChart.lift ((a.val+k : ℕ) : ℤ)=D.arc (advance a k) := by
+      D.ownerArcChart.lift ((a.val+k : ℕ) : ℤ)=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (advance a k) := by
   have hi : ((a.val+(k+1) : ℕ) : ℤ)=((a.val+k : ℕ) : ℤ)+1 := by
     push_cast
     ring
   rw [hi,D.ownerArcChart.gap_eq,D.b14_ownerArcChart_index hB]
-  dsimp only [ownerArcChart,RadialStrictVoronoiCover.arc]
+  dsimp only [ownerArcChart,Energy.Analytic.RadialStrictVoronoiCover.arc]
   ring
 
 def fanLiftStart (hq : D.outsideCentral.card=0)
@@ -59,7 +63,7 @@ theorem b14_fan_lift_span (hB : D.B=14)
   let a := D.fanOwner hq i 0
   let u : ℕ→ℝ := fun k=>D.ownerArcChart.lift ((a.val+k : ℕ) : ℤ)
   have he (k : Fin (D.fanLength i+1)) :
-      D.arc (D.fanOwner hq i k)=u (k.val+1)-u k.val := by
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.fanOwner hq i k)=u (k.val+1)-u k.val := by
     rw [D.fanOwner_iterate hq hc]
     exact (D.b14_ownerArcChart_gap hB a k.val).symm
   have hsum : D.threeFanArc hq i=
@@ -95,7 +99,7 @@ theorem b14_fan_lift_right_anchor (hB : D.B=14)
 
 theorem threeFanArc_nonneg (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) : 0≤D.threeFanArc hq i :=
-  Finset.sum_nonneg (fun o _=>(D.arc_pos o).le)
+  Finset.sum_nonneg (fun o _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) o).le)
 
 theorem threeFanArc_lt_half (hq : D.outsideCentral.card=0)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=3) :
@@ -162,7 +166,7 @@ theorem b14_three_fan_shallow_quadratic (hB : D.B=14)
     rw [D.b14_fan_lift_span hB hq hc]
     exact ⟨D.threeFanArc_nonneg hq i,(D.threeFanArc_lt_half hq i hi).le⟩
   have hr0 : 0≤3*D.rho := mul_nonneg (by norm_num) D.radius_nonneg
-  have h := Geometry.TwoAnchorRadial.two_anchor_quadratic_of_rods
+  have h := DiskCovering.N23.Lower.Geometry.TwoAnchorRadial.two_anchor_quadratic_of_rods
     hr0 hspan hrods.1 hrods.2
   rw [D.b14_fan_lift_span hB hq hc,fanShallowChartPoint,D.ownerArcPoint_length] at h
   have hu0 : 0≤3*U := mul_nonneg (by norm_num) U_pos.le
@@ -174,7 +178,7 @@ theorem b14_large_three_fan_shallow_gt_twice (hB : D.B=14)
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=3)
     (hlarge : (13/50 : ℝ)≤D.threeFanArc hq i) :
     2*U<length (D.center (D.centralBoundary.vertex i)) :=
-  Geometry.CapShallowRadiusInput.radius_gt_twice
+  DiskCovering.N23.Lower.Geometry.CapShallowRadiusInput.radius_gt_twice
     (D.b14_three_fan_shallow_quadratic hB hq hc i hi) hlarge
     (D.threeFanArc_lt_half hq i hi).le
 
@@ -196,4 +200,4 @@ theorem r1_two_three_fans_far_shallow (S : OriginStar D)
   · exact ⟨j,Or.inr rfl,hj,hj',D.b14_large_three_fan_shallow_gt_twice hB hq hc j hj hj'.le⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

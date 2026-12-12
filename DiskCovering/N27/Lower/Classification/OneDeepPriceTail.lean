@@ -7,37 +7,38 @@ public import DiskCovering.N27.Lower.Classification.OneDeepPriceChecker
 /-! The exact finite price rectangles extend to every actual shell radius.
 For the outer tail all concentric terms and the endpoint term decrease;
 both the actual and the comparison star terms are identically zero. -/
-namespace DiskCovering.N27.Classification.OneDeepPriceChecker
-open _root_.DiskCovering.Interval OneDeepPriceData OneDeepMass OneDeepTail HarmonicCircleMass
+namespace DiskCovering.N27.Lower.Classification.OneDeepPriceChecker
+open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius)
+open DiskCovering.Exact.Interval DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepMass DiskCovering.N27.Lower.Classification.OneDeepTail DiskCovering.Geometry.Circle.HarmonicCircleMass
 
-theorem outerRadius_cast : (outerRadius : ℝ) = OneDeepMass.outerRadius := by
-  norm_num [outerRadius, OneDeepPriceData.upper, OneDeepMass.outerRadius,
+theorem outerRadius_cast : (outerRadius : ℝ) = DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius := by
+  norm_num [outerRadius, DiskCovering.N27.Lower.Classification.OneDeepPriceData.upper, DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius,
     upperRadius, upperRadiusQ]
-theorem ownerLower_scale : upperRadius * (ownerLower : ℝ) = OneDeepGeometry.tailRadius := by
-  norm_num [ownerLower, outerRadius, OneDeepPriceData.upper,
-    OneDeepGeometry.tailRadius, upperRadius, upperRadiusQ]
-theorem shellLower_cast : (shellLower : ℝ) = OneDeepMass.shellLower := by
-  norm_num [shellLower, outerRadius, OneDeepPriceData.upper, OneDeepMass.shellLower,
-    OneDeepMass.outerRadius, upperRadius, upperRadiusQ]
+theorem ownerLower_scale : upperRadius * (ownerLower : ℝ) = DiskCovering.N27.Lower.Classification.OneDeepGeometry.tailRadius := by
+  norm_num [ownerLower, outerRadius, DiskCovering.N27.Lower.Classification.OneDeepPriceData.upper,
+    DiskCovering.N27.Lower.Classification.OneDeepGeometry.tailRadius, upperRadius, upperRadiusQ]
+theorem shellLower_cast : (shellLower : ℝ) = DiskCovering.N27.Lower.Classification.OneDeepMass.shellLower := by
+  norm_num [shellLower, outerRadius, DiskCovering.N27.Lower.Classification.OneDeepPriceData.upper, DiskCovering.N27.Lower.Classification.OneDeepMass.shellLower,
+    DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius, upperRadius, upperRadiusQ]
 theorem ownerLower_gt_two_add_eccentricity :
-    (2 : ℝ) + OneDeepMass.eccentricity < (ownerLower : ℝ) := by
-  norm_num [ownerLower, outerRadius, OneDeepPriceData.upper,
-    OneDeepMass.eccentricity, OneDeepMass.outerRadius, upperRadius, upperRadiusQ]
+    (2 : ℝ) + DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity < (ownerLower : ℝ) := by
+  norm_num [ownerLower, outerRadius, DiskCovering.N27.Lower.Classification.OneDeepPriceData.upper,
+    DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity, DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius, upperRadius, upperRadiusQ]
 
 theorem endpoint_tail {o t : ℝ} (ho : Contains ownerBox o)
     (ht : (ownerLower : ℝ) ≤ t) : endpoint o t ≤ endpoint o ownerLower := by
   rw [endpoint_scale, endpoint_scale]
-  have ho' : upperRadius * o ∈ Set.Icc OneDeepGeometry.tailRadius 1 := by
+  have ho' : upperRadius * o ∈ Set.Icc DiskCovering.N27.Lower.Classification.OneDeepGeometry.tailRadius 1 := by
     constructor
     · rw [← ownerLower_scale]
       exact mul_le_mul_of_nonneg_left ho.1 upperRadius_pos.le
     · have h := mul_le_mul_of_nonneg_left ho.2 upperRadius_pos.le
       have he : upperRadius * (outerRadius : ℝ) = 1 := by
         rw [outerRadius_cast]
-        unfold OneDeepMass.outerRadius
+        unfold DiskCovering.N27.Lower.Classification.OneDeepMass.outerRadius
         field_simp [upperRadius_pos.ne']
       exact h.trans_eq he
-  have ht' : OneDeepGeometry.tailRadius ≤ upperRadius * t := by
+  have ht' : DiskCovering.N27.Lower.Classification.OneDeepGeometry.tailRadius ≤ upperRadius * t := by
     rw [← ownerLower_scale]
     exact mul_le_mul_of_nonneg_left ht upperRadius_pos.le
   have h := endpointCapacity_tail ho' ht'
@@ -48,7 +49,7 @@ theorem beta_tail {radius t : ℝ} (hr0 : 0 < radius) (hr1 : radius ≤ 17 / 5)
   have hleft : beta radius t = circleHalfCapacity (upperRadius * radius) (upperRadius * t) := by
     simpa [upperRadius_pos.ne'] using beta_scale radius (upperRadius * t)
   have hright : beta radius ownerLower =
-      circleHalfCapacity (upperRadius * radius) OneDeepGeometry.tailRadius := by
+      circleHalfCapacity (upperRadius * radius) DiskCovering.N27.Lower.Classification.OneDeepGeometry.tailRadius := by
     rw [← ownerLower_scale]
     simpa [upperRadius_pos.ne'] using beta_scale radius (upperRadius * (ownerLower : ℝ))
   rw [hleft, hright]
@@ -83,8 +84,8 @@ theorem radial_tail {r : Row} (h : r.check = true) {t : ℝ}
 theorem star_zero_on_tail {r : Row} (h : r.check = true) {t s v : ℝ}
     (ht : (ownerLower : ℝ) ≤ t) (hv : v ≤ (r.high : ℝ))
     (htriangle : |t - s| ≤ v) : capMass r.linear r.quadratic t s (v ^ 2) = 0 := by
-  have he : (r.high : ℝ) ≤ OneDeepMass.eccentricity := by
-    rw [← OneDeepPriceData.eccentricity_cast]
+  have he : (r.high : ℝ) ≤ DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity := by
+    rw [← DiskCovering.N27.Lower.Classification.OneDeepPriceData.eccentricity_cast]
     exact_mod_cast (r.check_sound h).2.2.1
   have hts := (abs_le.mp htriangle).2
   apply capMass_zero
@@ -105,9 +106,9 @@ theorem Certificate.joint_full {r : Row} {c : Certificate}
   obtain ⟨hlow, horder, hhigh, hc, hdensity, houter, hstar,
     hm1, hm1u, hm2, hm2u, hcount, howners, hmass, hbudget⟩ := hrow
   have hv0 : 0 ≤ v := (by exact_mod_cast hlow : (0 : ℝ) ≤ r.low).trans hv.1
-  have he : v ≤ OneDeepMass.eccentricity := by
+  have he : v ≤ DiskCovering.N27.Lower.Classification.OneDeepMass.eccentricity := by
     apply hv.2.trans
-    rw [← OneDeepPriceData.eccentricity_cast]
+    rw [← DiskCovering.N27.Lower.Classification.OneDeepPriceData.eccentricity_cast]
     exact_mod_cast hhigh
   let comparisonS : ℝ := ownerLower - v
   have hs' : 0 < comparisonS := by
@@ -117,11 +118,11 @@ theorem Certificate.joint_full {r : Row} {c : Certificate}
     simp only [comparisonS, sub_sub_cancel, abs_of_nonneg hv0, le_refl]
   have hpoint := c.joint_sound h hm ho
     (show Contains shellBox (ownerLower : ℝ) from
-      ⟨by norm_num [shellBox, shellLower, ownerLower, outerRadius, OneDeepPriceData.upper,
+      ⟨by norm_num [shellBox, shellLower, ownerLower, outerRadius, DiskCovering.N27.Lower.Classification.OneDeepPriceData.upper,
         upperRadiusQ], le_rfl⟩) hv hs' htriangle'
     (show o ≤ (ownerLower : ℝ) + 2 by
       have hq : (outerRadius : ℝ) ≤ (ownerLower : ℝ) + 2 := by
-        norm_num [outerRadius, ownerLower, OneDeepPriceData.upper, upperRadiusQ]
+        norm_num [outerRadius, ownerLower, DiskCovering.N27.Lower.Classification.OneDeepPriceData.upper, upperRadiusQ]
       exact ho.2.trans hq)
   have hz := star_zero_on_tail hr htail hv.2 htriangle
   have hz' := star_zero_on_tail hr le_rfl hv.2 htriangle'
@@ -140,4 +141,4 @@ theorem Certificate.joint_full {r : Row} {c : Certificate}
     linarith
   exact htotal.trans_lt hpoint
 
-end DiskCovering.N27.Classification.OneDeepPriceChecker
+end DiskCovering.N27.Lower.Classification.OneDeepPriceChecker

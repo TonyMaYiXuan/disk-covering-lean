@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreActualEarExit
 /-! Local transitions of the actual boundary word are exactly the
 supported inner edges. The two BBI rows may use an ear base. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -91,7 +92,7 @@ private theorem twoCore_boundary_link_has_inner_step (ρ : ℝ) (s : TwoCoreInpu
       · exact twoCore_boundary_link_middle_inner ρ s (twoCore_no_three_step_chord ρ s)
           a (k.val+1) hindex (by omega) (by change k.val+1+2 < xs.length; omega)
     exact ⟨xs.get k,v,hk,hv,
-      DiskCovering.FinitePathInner.consecutive_pair_at_index xs k.val hindex⟩
+      Geometry.FiniteComplex.FinitePathInner.consecutive_pair_at_index xs k.val hindex⟩
   rcases lt_or_gt_of_ne hne with he | he
   · exact make p q he hpI hqI
   · exact make q p he hqI hpI
@@ -142,11 +143,11 @@ private theorem three_path_neighbors_impossible {α : Type*} (xs : List α)
       ∃ q : Fin xs.length, xs.get q = y ∧ (q.val = p.val+1 ∨ p.val = q.val+1) := by
     rcases hy with hy | hy
     · obtain ⟨j,hj,hxj,hyj⟩ :=
-        DiskCovering.FinitePathInner.index_of_consecutive_pair xs x y hy
+        Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs x y hy
       have hpj : p.val = j := hnodup.getElem_inj_iff.mp (hp.trans hxj.symm)
       exact ⟨⟨j+1,hj⟩,hyj,Or.inl (show j+1 = p.val+1 by omega)⟩
     · obtain ⟨j,hj,hyj,hxj⟩ :=
-        DiskCovering.FinitePathInner.index_of_consecutive_pair xs y x hy
+        Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair xs y x hy
       have hpj : p.val = j+1 := hnodup.getElem_inj_iff.mp (hp.trans hxj.symm)
       exact ⟨⟨j,by omega⟩,hyj,Or.inr hpj⟩
   obtain ⟨i,hi,hip⟩ := hpos a ha
@@ -223,4 +224,4 @@ theorem TwoCoreSupportedCycle.active_guard_changes_word {ρ : ℝ} {s : TwoCoreI
       (ho.ne hab) (hdiff _ _ haB hu) (hdiff _ _ hbB hu) hzu hpa hpb hp'
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

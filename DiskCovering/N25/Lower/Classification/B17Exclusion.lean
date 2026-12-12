@@ -12,10 +12,11 @@ these incidences form the seven-spoke wheel excluded by the common capacity
 theorem. The result implies the B17 exclusion and tightens the other cases.
 -/
 
-namespace DiskCovering.N25.Classification.B17Exclusion
+namespace DiskCovering.N25.Lower.Classification.B17Exclusion
+open Root (radius)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
-open CentralPatchIncidence VoronoiFaceOrientation CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.CentralPatch.CentralPatchIncidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped Classical
 noncomputable section
 
@@ -46,7 +47,7 @@ theorem central_shell_eq_of_seven_one {ρ : ℝ} (C : Prepared25 ρ)
 theorem wheel_conditions_of_seven_one {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock)
     (hS : (shellSites C.center).card = 7) (hD : (deepSites C.center).card = 1) :
-    B17WheelTransport.WheelConditions C D where
+    DiskCovering.N25.Lower.Classification.B17WheelTransport.WheelConditions C D where
   size_seven := by
     have h := D.size_eq_shell_card
     change D.size = C.centralShell.card at h
@@ -54,7 +55,7 @@ theorem wheel_conditions_of_seven_one {ρ : ℝ} (C : Prepared25 ρ)
     exact h
   origin_neighbors_shell := by
     intro j hj
-    have hi := CentralRootBlock.deep_neighbor_interior C.originSite.property
+    have hi := DiskCovering.Geometry.CentralPatch.CentralRootBlock.deep_neighbor_interior C.originSite.property
       (Finset.mem_sdiff.mp C.originSite_deep).2 hj
     have hs : j ∈ shellSites C.center := by
       by_contra hn
@@ -78,7 +79,7 @@ theorem origin_mem_inside_face {ρ : ℝ} (C : Prepared25 ρ)
     rw [deep_singleton_of_one C hD,Finset.mem_singleton] at hdeep
     subst j
     exact hn hj
-  exact B17Projection.no_shell_face_of_seven_shell C hS (D.insideFace i) hsubset
+  exact DiskCovering.N25.Lower.Classification.B17Projection.no_shell_face_of_seven_shell C hS (D.insideFace i) hsubset
 
 theorem actual_all_spokes {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock)
@@ -86,7 +87,7 @@ theorem actual_all_spokes {ρ : ℝ} (C : Prepared25 ρ)
     (i : Fin D.size) : VoronoiAdjacent C.center C.originSite.val (D.vertex i) := by
   obtain ⟨_,_,hleft,_,_,_⟩ := directed_edge_owners C.normalizedCover
     (D.insideFace i) (D.inside_edge i)
-  exact ⟨B17WheelTransport.hub_ne_vertex C D i,(D.insideFace i).witness,
+  exact ⟨DiskCovering.N25.Lower.Classification.B17WheelTransport.hub_ne_vertex C D i,(D.insideFace i).witness,
     (D.insideFace i).witness_mem C.normalizedCover.no_three_collinear _
       (origin_mem_inside_face C D hS hD i),
     (D.insideFace i).witness_mem C.normalizedCover.no_three_collinear _ hleft⟩
@@ -97,7 +98,7 @@ theorem seven_shell_deep_at_least_two {ρ : ℝ} (C : Prepared25 ρ)
   by_contra hn
   have hdpos := Finset.card_pos.mpr C.deep_nonempty
   have hD : (deepSites C.center).card = 1 := by omega
-  exact B17WheelTransport.exclude_full_hub C C.centralBoundary
+  exact DiskCovering.N25.Lower.Classification.B17WheelTransport.exclude_full_hub C C.centralBoundary
     (wheel_conditions_of_seven_one C C.centralBoundary hS hD)
     (actual_all_spokes C C.centralBoundary hS hD)
 
@@ -140,4 +141,4 @@ theorem strict_cover_to_remaining_parents {c : Fin 25 → Point} {r : ℝ}
 
 
 end
-end DiskCovering.N25.Classification.B17Exclusion
+end DiskCovering.N25.Lower.Classification.B17Exclusion

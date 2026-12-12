@@ -4,10 +4,10 @@ public import DiskCovering.N25.Lower.B15.ShellChord.Physical
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.ShellChord.Plane.Angles
+namespace DiskCovering.N25.Lower.B15.ShellChord.Plane.Angles
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi B15.ShellChord.Chart
-open B15.ShellChord.Physical
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.ShellChord.Chart
+open DiskCovering.N25.Lower.B15.ShellChord.Physical
 open scoped BigOperators
 
 section
@@ -157,4 +157,4 @@ theorem at15 : theta P Finset.univ 15=((15/32) + (1/16)*P.X 0 + (1/8)*P.Y 0 + (3
 
 end
 
-end DiskCovering.N25.B15.ShellChord.Plane.Angles
+end DiskCovering.N25.Lower.B15.ShellChord.Plane.Angles

@@ -9,7 +9,7 @@ public import Mathlib.Tactic
 
 noncomputable section
 
-namespace DiskCovering.SmallRingAlgebra
+namespace DiskCovering.Exact.Root.SmallRingAlgebra
 
 def ringRadius (k : ℝ) : ℝ := 1 / (1 + 2 * Real.cos (2 * Real.pi / k))
 
@@ -63,6 +63,6 @@ theorem interval_mul_le {x y : ℝ}
   norm_num at h
   exact h
 
-end DiskCovering.SmallRingAlgebra
+end DiskCovering.Exact.Root.SmallRingAlgebra
 
 end

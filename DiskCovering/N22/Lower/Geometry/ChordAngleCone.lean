@@ -13,9 +13,10 @@ final interface uses only sine/cosine inequalities at rational angles,
 allowing finite exact certificates without an optimization oracle.
 -/
 
-namespace DiskCovering.ChordAngleCone
+namespace DiskCovering.N22.Lower.Geometry.ChordAngleCone
+open DiskCovering.Geometry.Basic (blend dot length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm sqNorm_nonneg vsmul vsub)
 
-open VectorAngle RelativeBoundaryAngle PolarChordDistance
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 def midpoint (p q : Point) : Point := blend (1/2) p q
@@ -114,9 +115,9 @@ theorem angle_lt_pi_div_two_of_far_disk {p q w : Point}
     have hprod := mul_pos (sub_pos.mpr hm)
       (add_pos_of_pos_of_nonneg (hs.1.trans_lt hm) hs.1)
     nlinarith
-  have hpp := RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num)
+  have hpp := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num)
     (show 1<length w by linarith) (by simpa using hp)
-  have hqp := RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num)
+  have hqp := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num)
     (show 1<length w by linarith) (by simpa using hq)
   unfold angle
   exact Real.arccos_lt_pi_div_two.mpr
@@ -172,9 +173,9 @@ theorem angle_le_of_rectangle {p q w : Point} {R ulo uhi cap sHi cHi cCapHi sCap
     angle p q/(2*Real.pi)≤cap := by
   have hu := turn_mem p q
   have hw1 : 1<length w := hR.trans_le hw
-  have hpp := RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num) hw1
+  have hpp := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num) hw1
     (by simpa using hp)
-  have hqp := RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num) hw1
+  have hqp := DiskCovering.Geometry.Wheel.RelativeLiftAngle.projection_pos_of_disk (R := (1:ℝ)) (by norm_num) hw1
     (by simpa using hq)
   have hsinmono : Real.sin (Real.pi*turn p q)≤Real.sin (Real.pi*uhi) := by
     apply Real.sin_le_sin_of_le_of_le_pi_div_two
@@ -208,11 +209,11 @@ theorem angle_le_of_rectangle {p q w : Point} {R ulo uhi cap sHi cHi cCapHi sCap
   nlinarith
 
 theorem normalized_turn (R : ℝ) (hR : 0<R) (p q : Point) :
-    turn (vsmul (1/R) p) (vsmul (1/R) q)=CircleChordBudget.chordTurn R p q := by
+    turn (vsmul (1/R) p) (vsmul (1/R) q)=DiskCovering.N22.Lower.Geometry.CircleChordBudget.chordTurn R p q := by
   have hv : vsub (vsmul (1/R) p) (vsmul (1/R) q)=vsmul (1/R) (vsub p q) := by
     apply Prod.ext <;> dsimp [vsub,vsmul] <;> ring
-  dsimp [turn,halfChord,CircleChordBudget.chordTurn]
-  rw [hv,RelativeLiftAngle.length_smul (by positivity : 0≤1/R)]
+  dsimp [turn,halfChord,DiskCovering.N22.Lower.Geometry.CircleChordBudget.chordTurn]
+  rw [hv,DiskCovering.Geometry.Wheel.RelativeLiftAngle.length_smul (by positivity : 0≤1/R)]
   congr 2
   ring
 
@@ -245,14 +246,14 @@ lifts, including when the segment crosses the artificial turn seam. -/
 theorem segment_cap_of_angle_le {p q : Point} {a t scale u W : ℝ}
     (hp : 0<dot (unitPoint a) p) (hq : 0<dot (unitPoint a) q)
     (ht0 : 0≤t) (ht1 : t≤1) (hscale : 0<scale)
-    (hpoint : blend t p q=vsmul scale (UnitDiskVoronoi.boundaryPoint u))
+    (hpoint : blend t p q=vsmul scale (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u))
     (hangle : angle p q≤2*Real.pi*W) :
-    FiniteCircularCaps.PeriodicCap (AngularSegment.segmentCapCenter p q a) W u := by
-  have hwindow := AngularSegment.lift_blend_midpoint_window hp hq ht0 ht1
+    DiskCovering.Geometry.FiniteComplex.FiniteCircularCaps.PeriodicCap (DiskCovering.Geometry.Rod.AngularSegment.segmentCapCenter p q a) W u := by
+  have hwindow := DiskCovering.Geometry.Rod.AngularSegment.lift_blend_midpoint_window hp hq ht0 ht1
   rw [← angle_eq_lift_difference hp hq] at hwindow
-  apply DiskRayCone.periodicCap_of_phase_normalized
-    (angleLift_represents (AngularSegment.blend_projection_pos hp hq ht0 ht1)) hpoint hscale
+  apply DiskCovering.Geometry.CentralPatch.DiskRayCone.periodicCap_of_phase_normalized
+    (angleLift_represents (DiskCovering.Geometry.Rod.AngularSegment.blend_projection_pos hp hq ht0 ht1)) hpoint hscale
   linarith
 
 end
-end DiskCovering.ChordAngleCone
+end DiskCovering.N22.Lower.Geometry.ChordAngleCone

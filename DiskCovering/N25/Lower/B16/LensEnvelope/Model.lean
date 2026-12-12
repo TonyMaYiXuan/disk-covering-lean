@@ -6,13 +6,14 @@ public import DiskCovering.N25.Lower.Classification.B16CandidateSource
 
 @[expose] public section
 
-namespace DiskCovering.N25.B16.LensEnvelope
+namespace DiskCovering.N25.Lower.B16.LensEnvelope
+open DiskCovering.Geometry.Basic (blend)
 
-open Classification SupportCapacity
+open DiskCovering.N25.Lower.Classification DiskCovering.N25.Lower.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity
 open scoped BigOperators
 
-abbrev U : ℚ := AngularCaps.upper
-abbrev A : ℚ := AngularCaps.cap 0
+abbrev U : ℚ := Classification.AngularCaps.upper
+abbrev A : ℚ := Classification.AngularCaps.cap 0
 abbrev B : ℚ := 1/12
 
 /-- A global radial tangent with both coefficients proportional to the actual
@@ -21,9 +22,9 @@ structure Strip where
   left : ℚ
   right : ℚ
   slope : ℚ
-  plane : RadialPlane.Certificate
-  sinLeft : Interval.Bounds
-  sinRight : Interval.Bounds
+  plane : DiskCovering.N25.Lower.Energy.RadialPlane.Certificate
+  sinLeft : Exact.Interval.Bounds
+  sinRight : Exact.Interval.Bounds
   deriving Repr, DecidableEq
 
 def Strip.facts (s : Strip) (p q b : ℚ) : Prop :=
@@ -38,9 +39,9 @@ instance (s : Strip) (p q b : ℚ) : Decidable (s.facts p q b) := by
   infer_instance
 
 def Strip.check (s : Strip) (p q b : ℚ) : Bool :=
-  decide (s.facts p q b) && RadialPlane.check U A B s.plane &&
-    HighPrecisionTrig.checkSinPi (b-s.left) s.sinLeft &&
-    HighPrecisionTrig.checkSinPi (b-s.right) s.sinRight
+  decide (s.facts p q b) && DiskCovering.N25.Lower.Energy.RadialPlane.check U A B s.plane &&
+    Exact.Interval.HighPrecisionTrig.checkSinPi (b-s.left) s.sinLeft &&
+    Exact.Interval.HighPrecisionTrig.checkSinPi (b-s.right) s.sinRight
 
 def covers (p q b : ℚ) : ℚ → ℚ → List Strip → Bool
   | lo,hi,[] => decide (lo=hi)
@@ -91,7 +92,7 @@ private theorem projected_product {L R b c m y₀ y₁ z s : ℝ}
     · exact mul_nonneg Real.pi_pos.le (by linarith [hv.2,hθ.1])
     · have hh := mul_le_mul_of_nonneg_left (show b-v≤1 by linarith [hv.1,hθ.2]) Real.pi_pos.le
       simpa using hh
-  have chord := FiniteWheelArea.sin_concaveOn.2 (theta L ⟨le_rfl,hI.le⟩)
+  have chord := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_concaveOn.2 (theta L ⟨le_rfl,hI.le⟩)
     (theta R ⟨hI.le,le_rfl⟩) (sub_nonneg.mpr ht.2) ht.1 (show 1-t+t=1 by ring)
   have angle : (1-t)*(Real.pi*(b-L))+t*(Real.pi*(b-R))=Real.pi*(b-z) := by
     rw [←blend]
@@ -112,17 +113,17 @@ private theorem projected_product {L R b c m y₀ y₁ z s : ℝ}
   exact xy.trans (mul_le_mul hs y yy (xx.trans hs))
 
 private theorem strip_sound {p q b : ℚ} {row : Strip} (hc : row.check p q b=true)
-    {a g s : ℝ} (phys : RadialLens.Physical Residual.Capacity.upper a g)
-    (turnB : |g|≤(B:ℝ)) (rad : RadialLens.obstruction Residual.Capacity.upper a g≤s)
+    {a g s : ℝ} (phys : DiskCovering.N25.Lower.Energy.RadialLens.Physical Residual.Capacity.upper a g)
+    (turnB : |g|≤(B:ℝ)) (rad : DiskCovering.N25.Lower.Energy.RadialLens.obstruction Residual.Capacity.upper a g≤s)
     (rpos : 1<s) (z : ℝ) (zeq : z=(p:ℝ)*a+(q:ℝ)*g)
     (hz : (row.left:ℝ)≤z ∧ z≤(row.right:ℝ)) :
     Real.arcsin (1/s)/Real.pi≤(b:ℝ)-z := by
   simp only [Strip.check,Bool.and_eq_true] at hc
   obtain ⟨hi,htR,htL,hm,hp,hq,hy,ho,hx,el,er⟩ := of_decide_eq_true hc.1.1.1
-  have lo := (HighPrecisionTrig.checkSinPi_sound hc.1.2).1
-  have hiSin := (HighPrecisionTrig.checkSinPi_sound hc.2).1
+  have lo := (Exact.Interval.HighPrecisionTrig.checkSinPi_sound hc.1.2).1
+  have hiSin := (Exact.Interval.HighPrecisionTrig.checkSinPi_sound hc.2).1
   push_cast at lo hiSin
-  have ht := (RadialPlane.sound hc.1.1.2 Residual.Capacity.upper_sq
+  have ht := (DiskCovering.N25.Lower.Energy.RadialPlane.sound hc.1.1.2 Residual.Capacity.upper_sq
     Residual.CentralSevenCapacity.maxArc_le phys turnB).trans rad
   rw [hp,hq] at ht
   push_cast at ht
@@ -151,8 +152,8 @@ private theorem strip_sound {p q b : ℚ} {row : Strip} (hc : row.check p q b=tr
   exact (div_le_iff₀ Real.pi_pos).mpr (by linarith)
 
 private theorem covers_sound {p q b hi : ℚ} {a g s z : ℝ}
-    (phys : RadialLens.Physical Residual.Capacity.upper a g)
-    (turnB : |g|≤(B:ℝ)) (rad : RadialLens.obstruction Residual.Capacity.upper a g≤s)
+    (phys : DiskCovering.N25.Lower.Energy.RadialLens.Physical Residual.Capacity.upper a g)
+    (turnB : |g|≤(B:ℝ)) (rad : DiskCovering.N25.Lower.Energy.RadialLens.obstruction Residual.Capacity.upper a g≤s)
     (rpos : 1<s) (zeq : z=(p:ℝ)*a+(q:ℝ)*g) (zh : z≤(hi:ℝ))
     {lo : ℚ} {ss : List Strip} (hc : covers p q b lo hi ss=true)
     (span : lo<hi) (zlo : (lo:ℝ)≤z) : Real.arcsin (1/s)/Real.pi≤(b:ℝ)-z := by
@@ -169,8 +170,8 @@ private theorem covers_sound {p q b hi : ℚ} {a g s z : ℝ}
       exact ih hc.2 (by exact_mod_cast hr) (le_of_lt (lt_of_not_ge inside))
 
 theorem Source.sound (src : Source) (hc : src.check=true) {a g s : ℝ}
-    (phys : RadialLens.Physical Residual.Capacity.upper a g)
-    (turnB : |g|≤(B:ℝ)) (rad : RadialLens.obstruction Residual.Capacity.upper a g≤s)
+    (phys : DiskCovering.N25.Lower.Energy.RadialLens.Physical Residual.Capacity.upper a g)
+    (turnB : |g|≤(B:ℝ)) (rad : DiskCovering.N25.Lower.Energy.RadialLens.obstruction Residual.Capacity.upper a g≤s)
     (rpos : 1<s) (gpos : 0≤g)
     (limit : (src.arcPrice:ℝ)*a+(src.turnPrice:ℝ)*g≤(src.limit:ℝ)) :
     Real.arcsin (1/s)/Real.pi≤
@@ -186,4 +187,4 @@ theorem Source.sound (src : Source) (hc : src.check=true) {a g s : ℝ}
   push_cast
   exact max_le z0 (by linarith)
 
-end DiskCovering.N25.B16.LensEnvelope
+end DiskCovering.N25.Lower.B16.LensEnvelope

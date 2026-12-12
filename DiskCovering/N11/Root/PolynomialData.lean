@@ -4,9 +4,9 @@ public import DiskCovering.Exact.Interval.IntervalHorner
 
 @[expose] public section
 
-namespace DiskCovering.N11
+namespace DiskCovering.N11.Root
 
-open IntervalHorner
+open Exact.Interval.IntervalHorner
 
 -- Exact source: the exact certificate input, ascending coefficients.
 
@@ -438,4 +438,4 @@ theorem interval_in_unit : 0 < lowerNumerator ∧ lowerNumerator < upperNumerato
 
 
 
-end DiskCovering.N11
+end DiskCovering.N11.Root

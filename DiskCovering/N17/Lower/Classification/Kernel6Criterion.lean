@@ -11,10 +11,12 @@ and the complete real II edge set, transported through the actual supported
 Hamiltonian cycle.  The resulting three templates describe all III faces.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteTriangleFan
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteTriangleFan
 open scoped BigOperators Classical
 
 noncomputable section
@@ -46,52 +48,54 @@ theorem inner_boundary_pair_card_one {u v : Fin 17} (he : (u,v) ∈ G.innerBound
 end PreparedCover
 
 namespace SupportedCycle
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G) (h : S.cycle.length = 6)
 
-def sixState : Kernel6Certificate.State := fun j =>
-  if actualInnerFaceState G.centers (S.siteOfLength h) Kernel6Certificate.slots j ≠ 0 then 1 else 0
+def sixState : DiskCovering.N17.Lower.Classification.Kernel6Certificate.State := fun j =>
+  if actualInnerFaceState G.centers (S.siteOfLength h) DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j ≠ 0 then 1 else 0
 
 theorem sixState_present (j : Fin 20) : S.sixState h j ≠ 0 ↔
-    actualInnerFaceState G.centers (S.siteOfLength h) Kernel6Certificate.slots j ≠ 0 := by
+    actualInnerFaceState G.centers (S.siteOfLength h) DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j ≠ 0 := by
   simp [sixState]
 
-theorem six_face_count : Kernel6Certificate.faceCount (S.sixState h) =
+theorem six_face_count : DiskCovering.N17.Lower.Classification.Kernel6Certificate.faceCount (S.sixState h) =
     Fintype.card G.InnerFace := by
   let e : {j : Fin 20 // S.sixState h j ≠ 0} ≃
       {j : Fin 20 // actualInnerFaceState G.centers (S.siteOfLength h)
-        Kernel6Certificate.slots j ≠ 0} :=
+        DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j ≠ 0} :=
     { toFun := fun j => ⟨j.val,(S.sixState_present h j.val).mp j.property⟩
       invFun := fun j => ⟨j.val,(S.sixState_present h j.val).mpr j.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   calc
-    Kernel6Certificate.faceCount (S.sixState h) =
+    DiskCovering.N17.Lower.Classification.Kernel6Certificate.faceCount (S.sixState h) =
         Fintype.card {j : Fin 20 // S.sixState h j ≠ 0} := by
-      unfold Kernel6Certificate.faceCount
+      unfold DiskCovering.N17.Lower.Classification.Kernel6Certificate.faceCount
       symm
       exact Fintype.card_of_subtype _ (by simp)
     _ = Fintype.card {j : Fin 20 // actualInnerFaceState G.centers (S.siteOfLength h)
-        Kernel6Certificate.slots j ≠ 0} := Fintype.card_congr e
+        DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j ≠ 0} := Fintype.card_congr e
     _ = Fintype.card G.InnerFace :=
       Fintype.card_congr (actualInnerSlotsEquiv (S.siteOfLength h)
         (S.siteOfLength_injective h) (S.siteOfLength_covers h)
-        Kernel6Certificate.slots Kernel6Certificate.slots_complete)
+        DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots_complete)
 
 theorem six_multiplicity (u v : Fin 6) :
-    Kernel6Certificate.multiplicity (S.sixState h) u v =
+    DiskCovering.N17.Lower.Classification.Kernel6Certificate.multiplicity (S.sixState h) u v =
       ((innerVoronoiFaces G.centers).filter
         (fun f => S.siteOfLength h u ∈ f.val ∧ S.siteOfLength h v ∈ f.val)).card := by
   have hm := actualInner_edgeMultiplicity (S.siteOfLength h) (S.siteOfLength_injective h)
-    (S.siteOfLength_covers h) Kernel6Certificate.slots Kernel6Certificate.slots_complete u v
-  simpa [Kernel6Certificate.multiplicity,edgeMultiplicity,← S.sixState_present h] using hm
+    (S.siteOfLength_covers h) DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots_complete u v
+  simpa [DiskCovering.N17.Lower.Classification.Kernel6Certificate.multiplicity,edgeMultiplicity,← S.sixState_present h] using hm
 
 theorem siteOfLength_inner {n : ℕ} (hn : S.cycle.length = n) (i : Fin n) :
     G.InnerSite (S.siteOfLength hn i) :=
   S.vertex_inner ((finCongr hn).symm i)
 
 theorem six_adj_iff (u v : Fin 6) :
-    (Kernel6Certificate.graph (S.sixState h)).Adj u v ↔
+    (DiskCovering.N17.Lower.Classification.Kernel6Certificate.graph (S.sixState h)).Adj u v ↔
       VoronoiAdjacent G.centers (S.siteOfLength h u) (S.siteOfLength h v) := by
   let site := S.siteOfLength h
   have hinj := S.siteOfLength_injective h
@@ -99,7 +103,7 @@ theorem six_adj_iff (u v : Fin 6) :
   · rintro ⟨hne,j,hj,hu,hv⟩
     have hp := (S.sixState_present h j).mp hj
     obtain ⟨f,hf,hval⟩ := (actualInnerFaceState_present G.centers site
-      Kernel6Certificate.slots j).mp hp
+      DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j).mp hp
     have huf : site u ∈ f.val := by rw [hval]; exact Finset.mem_image.mpr ⟨u,hu,rfl⟩
     have hvf : site v ∈ f.val := by rw [hval]; exact Finset.mem_image.mpr ⟨v,hv,rfl⟩
     exact ⟨hinj.ne hne,f.witness,G.face_witness_cell f _ huf,G.face_witness_cell f _ hvf⟩
@@ -115,27 +119,27 @@ theorem six_adj_iff (u v : Fin 6) :
     obtain ⟨f,hf,hef⟩ := S.inner_edge_has_face e hei
     have huv := (f.linkTriangle_edge (site u) (site v)).mp hef
     obtain ⟨j,hj,_⟩ := inner_face_unique_slot site hinj (S.siteOfLength_covers h)
-      Kernel6Certificate.slots Kernel6Certificate.slots_complete f hf
-    have hp := (actualInnerFaceState_present G.centers site Kernel6Certificate.slots j).mpr
+      DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots_complete f hf
+    have hp := (actualInnerFaceState_present G.centers site DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j).mpr
       ⟨f,hf,hj⟩
-    have hu : u ∈ vertices (Kernel6Certificate.slots j) := by
+    have hu : u ∈ vertices (DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j) := by
       have huf := huv.2.1
       rw [hj] at huf
       obtain ⟨a,ha,hea⟩ := Finset.mem_image.mp huf
       exact hinj hea ▸ ha
-    have hv : v ∈ vertices (Kernel6Certificate.slots j) := by
+    have hv : v ∈ vertices (DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j) := by
       have hvf := huv.2.2
       rw [hj] at hvf
       obtain ⟨a,ha,hea⟩ := Finset.mem_image.mp hvf
       exact hinj hea ▸ ha
     exact ⟨fun he => hadj.1 (congrArg site he),j,(S.sixState_present h j).mpr hp,hu,hv⟩
 
-def sixEdgeMap (e : (Kernel6Certificate.graph (S.sixState h)).edgeSet) :
+def sixEdgeMap (e : (DiskCovering.N17.Lower.Classification.Kernel6Certificate.graph (S.sixState h)).edgeSet) :
     {d : ActualEdge G.centers // G.InnerEdge d} := by
   let a := e.val.out.1
   let b := e.val.out.2
   have hep : s(a,b) = e.val := e.val.out_eq
-  have hadj : (Kernel6Certificate.graph (S.sixState h)).Adj a b := by
+  have hadj : (DiskCovering.N17.Lower.Classification.Kernel6Certificate.graph (S.sixState h)).Adj a b := by
     have hp := e.property
     rw [← hep] at hp
     simpa only [SimpleGraph.mem_edgeSet] using hp
@@ -151,7 +155,7 @@ def sixEdgeMap (e : (Kernel6Certificate.graph (S.sixState h)).edgeSet) :
   · exact ⟨hs.symm ▸ S.siteOfLength_inner h a,hd.symm ▸ S.siteOfLength_inner h b⟩
   · exact ⟨hs.symm ▸ S.siteOfLength_inner h b,hd.symm ▸ S.siteOfLength_inner h a⟩
 
-theorem sixEdgeMap_val (e : (Kernel6Certificate.graph (S.sixState h)).edgeSet) :
+theorem sixEdgeMap_val (e : (DiskCovering.N17.Lower.Classification.Kernel6Certificate.graph (S.sixState h)).edgeSet) :
     (S.sixEdgeMap h e).val.val = Sym2.map (S.siteOfLength h) e.val := rfl
 
 theorem sixEdgeMap_bijective : Function.Bijective (S.sixEdgeMap h) := by
@@ -169,18 +173,18 @@ theorem sixEdgeMap_bijective : Function.Bijective (S.sixEdgeMap h) := by
     exact congrArg (fun d => d.val.val) heq
   · rintro ⟨d,hd⟩
     have hsrc : ¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell G.centers (actualEdgeSrc d) q := by
-      simpa only [PreparedCover.InnerSite,unitBoundaryCells,Finset.mem_filter,
+      simpa only [DiskCovering.N17.Lower.Classification.PreparedCover.InnerSite,unitBoundaryCells,Finset.mem_filter,
         Finset.mem_univ,true_and] using hd.1
     have hdst : ¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell G.centers (actualEdgeDst d) q := by
-      simpa only [PreparedCover.InnerSite,unitBoundaryCells,Finset.mem_filter,
+      simpa only [DiskCovering.N17.Lower.Classification.PreparedCover.InnerSite,unitBoundaryCells,Finset.mem_filter,
         Finset.mem_univ,true_and] using hd.2
     obtain ⟨a,ha⟩ := S.siteOfLength_covers h _ hsrc
     obtain ⟨b,hb⟩ := S.siteOfLength_covers h _ hdst
-    have hab : (Kernel6Certificate.graph (S.sixState h)).Adj a b := by
+    have hab : (DiskCovering.N17.Lower.Classification.Kernel6Certificate.graph (S.sixState h)).Adj a b := by
       apply (S.six_adj_iff h a b).mpr
       rw [ha,hb]
       exact actualEdge_adj d
-    let e : (Kernel6Certificate.graph (S.sixState h)).edgeSet :=
+    let e : (DiskCovering.N17.Lower.Classification.Kernel6Certificate.graph (S.sixState h)).edgeSet :=
       ⟨s(a,b),by simpa only [SimpleGraph.mem_edgeSet] using hab⟩
     refine ⟨e,?_⟩
     apply Subtype.ext
@@ -189,12 +193,12 @@ theorem sixEdgeMap_bijective : Function.Bijective (S.sixEdgeMap h) := by
     change Sym2.map (S.siteOfLength h) s(a,b) = d.val
     rw [Sym2.map_mk,ha,hb,actualEdge_endpoints]
 
-theorem six_edge_count : Kernel6Certificate.edgeCount (S.sixState h) =
+theorem six_edge_count : DiskCovering.N17.Lower.Classification.Kernel6Certificate.edgeCount (S.sixState h) =
     Fintype.card {e : ActualEdge G.centers // G.InnerEdge e} := by
   have hc := Fintype.card_congr (Equiv.ofBijective (S.sixEdgeMap h) (S.sixEdgeMap_bijective h))
-  simpa only [Kernel6Certificate.edgeCount,SimpleGraph.edgeFinset_card] using hc
+  simpa only [DiskCovering.N17.Lower.Classification.Kernel6Certificate.edgeCount,SimpleGraph.edgeFinset_card] using hc
 
-theorem six_admissible : Kernel6Certificate.Admissible (S.sixState h) := by
+theorem six_admissible : DiskCovering.N17.Lower.Classification.Kernel6Certificate.Admissible (S.sixState h) := by
   refine ⟨?_,?_,?_⟩
   · rw [S.six_face_count h,S.six_edge_count h]
     have he := S.inner_euler
@@ -208,22 +212,22 @@ theorem six_admissible : Kernel6Certificate.Admissible (S.sixState h) := by
       G.normalized.no_three_collinear G.normalized.no_four_cocircular
       G.normalized.no_boundary_circumcenter (S.siteOfLength h)
       (S.siteOfLength_injective h) (S.siteOfLength_covers h)
-      Kernel6Certificate.slots Kernel6Certificate.slots_complete u v huv
+      DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots_complete u v huv
     have hm := actualInner_edgeMultiplicity (S.siteOfLength h) (S.siteOfLength_injective h)
-      (S.siteOfLength_covers h) Kernel6Certificate.slots Kernel6Certificate.slots_complete u v
+      (S.siteOfLength_covers h) DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots_complete u v
     rw [hm] at hbound
     simpa only [S.six_multiplicity h] using hbound
 
 /-- All three six-point templates are realized by their original site
 labels.  The equality contains all actual III faces in both directions. -/
-theorem hexagonal_kernel_of_check (hc : Kernel6Certificate.check = true) :
+theorem hexagonal_kernel_of_check (hc : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) :
     ∃ kind : Fin 3, ∃ shift : Fin 6, ∃ reflected : Bool,
       (innerVoronoiFaces G.centers).image Subtype.val =
         Finset.univ.image (fun k : Fin 4 =>
-          (vertices (Kernel6Certificate.template kind k)).image
-            (S.siteOfLength h ∘ Kernel6Certificate.dihedral shift reflected)) := by
+          (vertices (DiskCovering.N17.Lower.Classification.Kernel6Certificate.template kind k)).image
+            (S.siteOfLength h ∘ DiskCovering.N17.Lower.Classification.Kernel6Certificate.dihedral shift reflected)) := by
   classical
-  obtain ⟨kind,shift,reflected,hmatch⟩ := Kernel6Certificate.sound_of_check hc _ (S.six_admissible h)
+  obtain ⟨kind,shift,reflected,hmatch⟩ := DiskCovering.N17.Lower.Classification.Kernel6Certificate.sound_of_check hc _ (S.six_admissible h)
   refine ⟨kind,shift,reflected,?_⟩
   ext s
   constructor
@@ -231,27 +235,27 @@ theorem hexagonal_kernel_of_check (hc : Kernel6Certificate.check = true) :
     obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp hs
     obtain ⟨j,hj,_⟩ := inner_face_unique_slot (S.siteOfLength h)
       (S.siteOfLength_injective h) (S.siteOfLength_covers h)
-      Kernel6Certificate.slots Kernel6Certificate.slots_complete f hf
+      DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots_complete f hf
     have hp := (S.sixState_present h j).mpr
       ((actualInnerFaceState_present G.centers (S.siteOfLength h)
-        Kernel6Certificate.slots j).mpr ⟨f,hf,hj⟩)
+        DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j).mpr ⟨f,hf,hj⟩)
     obtain ⟨k,hk⟩ := (hmatch j).mp hp
     refine Finset.mem_image.mpr ⟨k,Finset.mem_univ _,?_⟩
     rw [hj,hk,Finset.image_image]
   · intro hs
     obtain ⟨k,_,rfl⟩ := Finset.mem_image.mp hs
-    let vs := (vertices (Kernel6Certificate.template kind k)).image
-      (Kernel6Certificate.dihedral shift reflected)
+    let vs := (vertices (DiskCovering.N17.Lower.Classification.Kernel6Certificate.template kind k)).image
+      (DiskCovering.N17.Lower.Classification.Kernel6Certificate.dihedral shift reflected)
     have hvcard : vs.card = 3 := by
-      rw [Finset.card_image_of_injective _ (Kernel6Certificate.dihedral_injective shift reflected)]
-      exact Kernel6Certificate.template_card kind k
-    obtain ⟨j,hj,_⟩ := Kernel6Certificate.slots_complete vs hvcard
+      rw [Finset.card_image_of_injective _ (DiskCovering.N17.Lower.Classification.Kernel6Certificate.dihedral_injective shift reflected)]
+      exact DiskCovering.N17.Lower.Classification.Kernel6Certificate.template_card kind k
+    obtain ⟨j,hj,_⟩ := DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots_complete vs hvcard
     have hp := (hmatch j).mpr ⟨k,hj⟩
     obtain ⟨f,hf,hval⟩ := (actualInnerFaceState_present G.centers (S.siteOfLength h)
-      Kernel6Certificate.slots j).mp ((S.sixState_present h j).mp hp)
+      DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j).mp ((S.sixState_present h j).mp hp)
     refine Finset.mem_image.mpr ⟨f,hf,?_⟩
     rw [hval,hj,Finset.image_image]
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

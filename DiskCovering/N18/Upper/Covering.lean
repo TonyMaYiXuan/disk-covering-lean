@@ -6,6 +6,9 @@ public import DiskCovering.N18.Configuration
 @[expose] public section
 
 namespace DiskCovering.N18.Upper
+open Root (covers_centers_iff radius_nonneg radius_sq radius_sq_lt_one sourceCenters)
+open Geometry.Basic (InTriangle common_witness_covers disk_contains_barycentric switching_triangle_covered)
+open Geometry.Circle (CircularCap)
 noncomputable section
 
 def boundaryCenter (i : Fin 12) : Fin 18 := ⟨i.val,by omega⟩
@@ -78,7 +81,7 @@ theorem central_covered (i : Fin 22) (hc : (central i).check = true)
     ∃ j : Fin 18, sqDist p (sourceCenters j) ≤ radius^2 := by
   let v : Fin 3 → Point := fun j => sourceCenters ((central i).centers j)
   have hp' : InTriangle (v 0) (v 1) (v 2) p := by
-    simpa [CenterPatch.face,MeshCertificate.Face.Contains,vertex_center,v] using hp
+    simpa [CenterPatch.face,Geometry.Rod.MeshCertificate.Face.Contains,vertex_center,v] using hp
   obtain ⟨w,hw,hs,hx,hy⟩ := hp'
   have hv : ![v 0,v 1,v 2] = v := by
     funext j
@@ -110,7 +113,7 @@ theorem switching_covered (i : Fin 12) {p : Point}
       (sourceCenters (boundaryCenter i)) p := by
     rw [← vertex_center (boundaryCenter (next i)), ← vertex_center (boundaryCenter i)]
     exact hp
-  have ht := MeshCertificate.triangle_cycle.mp hp'
+  have ht := Geometry.Rod.MeshCertificate.triangle_cycle.mp hp'
   obtain h | h := switching_triangle_covered (boundary_right i).le (boundary_left i).le ht
   · exact ⟨boundaryCenter (next i),h⟩
   · exact ⟨boundaryCenter i,h⟩
@@ -131,7 +134,7 @@ theorem cap_covered (i : Fin 12) {p : Point}
     (hp : CircularCap (vertex i.val) (vertex (next i).val) p) :
     ∃ j : Fin 18, sqDist p (sourceCenters j) ≤ radius^2 := by
   refine ⟨boundaryCenter (next i),?_⟩
-  apply CircularCap.distance_le _ _ radius_sq_lt_one
+  apply Geometry.Circle.CircularCap.distance_le _ _ radius_sq_lt_one
     (boundary_right i).le (boundary_left (next i)).le hp
   · rw [vertex_anchor]
     exact Root.anchor_sqNorm i
@@ -140,7 +143,7 @@ theorem cap_covered (i : Fin 12) {p : Point}
 
 /-- Full soundness of the actual finite upper-cover certificate. -/
 theorem sound (hc : check actual = true) : covers 18 sourceCenters radius := by
-  refine MeshCertificate.covers_of_regions radius_nonneg
+  refine Geometry.Rod.MeshCertificate.covers_of_regions radius_nonneg
     (fun _ hp => disk_fan_or_cap hc hp)
     (fun s hm => stepCheck_sound ((check_sound hc).2.1 s hm)) ?_
     (fun i _ hp => cap_covered i hp)
@@ -153,11 +156,11 @@ theorem covers_sourceCenters : covers 18 sourceCenters radius := sound actual_ch
 end
 end DiskCovering.N18.Upper
 
-namespace DiskCovering.N18
+namespace DiskCovering.N18.Upper
 
 /-- The exported configuration and radius come from the same actual
 174-variable root; the public rotation preserves the proved cover. -/
 theorem covers_centers : covers 18 centers radius :=
-  covers_centers_iff.mpr Upper.covers_sourceCenters
+  Root.covers_centers_iff.mpr Upper.covers_sourceCenters
 
-end DiskCovering.N18
+end DiskCovering.N18.Upper

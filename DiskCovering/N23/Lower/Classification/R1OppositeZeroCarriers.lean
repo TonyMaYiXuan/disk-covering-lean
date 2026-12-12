@@ -19,10 +19,12 @@ is therefore obtained from the original fourteen-owner partition.
 This is independent of the deep-point degree and of the outer-cap count.
 It closes one actual subdomain of R1, not the entire R1 parent.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiAnnulusLink FiniteDirectedCycles
-open SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open DiskCovering.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -107,7 +109,7 @@ theorem b14_mixedCarrier_two_zero_arc_resource
     (Z : Finset (Fin D.centralBoundary.size))
     (hZ : ∀ i∈Z,D.fanLength i=0) (hcard : Z.card=2) :
     1-8*(gapCap : ℝ)≤
-      ∑ i∈D.mixedCarrierActiveTransitions Z,D.arc (D.supportOwner i) := by
+      ∑ i∈D.mixedCarrierActiveTransitions Z,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) := by
   let I:=D.mixedCarrierActiveTransitions Z
   have hI : I.card=6 := by
     dsimp only [I,mixedCarrierActiveTransitions]
@@ -121,7 +123,7 @@ theorem b14_mixedCarrier_two_zero_arc_resource
   simp only [hB,hK] at h
   norm_num only [Finset.card_empty,Finset.sum_empty,Nat.cast_ofNat,
     Nat.cast_zero,sub_zero] at h
-  have he : (∑ o∈K,D.arc o)=∑ i∈I,D.arc (D.supportOwner i) := by
+  have he : (∑ o∈K,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=∑ i∈I,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) := by
     dsimp only [K]
     rw [Finset.sum_image]
     exact fun _ hi _ hj he=>hinj hi hj he
@@ -133,24 +135,24 @@ private theorem mixedCarrier_unmarked_half_bound
     (i : Fin D.centralBoundary.size) (hi : i∉D.mixedCarrierMarked Z)
     {p : Point} (hp : sqDist (D.mixedCarrier Z i) p≤U^2) :
     viewShare (D.mixedCarrier Z i) p≤
-      pricedEnvelope .E U 0 (D.arc (D.supportOwner i))/2 := by
+      pricedEnvelope .E U 0 ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))/2 := by
   have ht:=D.owner_radius_gt_three (D.supportOwner i)
-  have hfar : U<U*(radialT U (D.arc (D.supportOwner i))-1) := by
+  have hfar : U<U*(radialT U ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1) := by
     nlinarith only [ht,U_pos]
-  have hlower : U*(radialT U (D.arc (D.supportOwner i))-1)≤
+  have hlower : U*(radialT U ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1)≤
       length (D.mixedCarrier Z i) := by
     rw [D.mixedCarrier_witness Z i hi]
     exact D.rim_outside_witness_radius_lower i
   have h:=disk_center_view_bound U_pos.le hfar hlower hp
-  have ht0 : radialT U (D.arc (D.supportOwner i))-1≠0 := by
+  have ht0 : radialT U ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1≠0 := by
     linarith only [ht]
-  have hratio : U/(U*(radialT U (D.arc (D.supportOwner i))-1))=
-      1/(radialT U (D.arc (D.supportOwner i))-1) := by
+  have hratio : U/(U*(radialT U ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1))=
+      1/(radialT U ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1) := by
     field_simp [U_pos.ne',ht0]
   rw [hratio] at h
-  have he:=Geometry.R1ClusterCoupledConcavity.F0_eq_profile
+  have he:=DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0_eq_profile
     (D.physical_arc (D.supportOwner i))
-  change pricedEnvelope .E U 0 (D.arc (D.supportOwner i))=_ at he
+  change pricedEnvelope .E U 0 ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))=_ at he
   rw [he]
   convert h using 1
   field_simp [Real.pi_ne_zero]
@@ -163,9 +165,9 @@ theorem mixedCarrier_EE_turn_bound
     (hi : i∉D.mixedCarrierMarked Z)
     (hn : finRotate D.centralBoundary.size i∉D.mixedCarrierMarked Z) :
     D.mixedCarrierTurn Z i≤
-      (pricedEnvelope .E U 0 (D.arc (D.supportOwner i))+
+      (pricedEnvelope .E U 0 ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))+
         pricedEnvelope .E U 0
-          (D.arc (D.supportOwner (finRotate D.centralBoundary.size i))))/2 := by
+          ((DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (finRotate D.centralBoundary.size i))))/2 := by
   let p:=D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i))
   have hp : sqDist (D.mixedCarrier Z i) p≤U^2 := by
     have h:=(D.mixedCarrier_rods Z i).2
@@ -175,27 +177,27 @@ theorem mixedCarrier_EE_turn_bound
     simpa only [mixedCarrierRadius,mixedCarrierFactor,ite_eq_right hn,mul_one] using h
   have hleft:=D.mixedCarrier_unmarked_half_bound Z i hi hp
   have hright:=D.mixedCarrier_unmarked_half_bound Z _ hn hq
-  have hl := (le_abs_self (SignedAngle.turn (D.mixedCarrier Z i) p)).trans_eq
-    (SignedAngle.abs_turn _ _)
-  have hr := (le_abs_self (SignedAngle.turn p
+  have hl := (le_abs_self (DiskCovering.Geometry.Basic.SignedAngle.turn (D.mixedCarrier Z i) p)).trans_eq
+    (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
+  have hr := (le_abs_self (DiskCovering.Geometry.Basic.SignedAngle.turn p
     (D.mixedCarrier Z (finRotate D.centralBoundary.size i)))).trans_eq
-    (SignedAngle.abs_turn _ _)
-  change SignedAngle.turn (D.mixedCarrier Z i) p≤
+    (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
+  change DiskCovering.Geometry.Basic.SignedAngle.turn (D.mixedCarrier Z i) p≤
     viewShare (D.mixedCarrier Z i) p at hl
   have hsym : viewShare p (D.mixedCarrier Z (finRotate D.centralBoundary.size i))=
       viewShare (D.mixedCarrier Z (finRotate D.centralBoundary.size i)) p := by
     unfold viewShare
-    rw [VectorAngle.angle_symm]
-  change SignedAngle.turn p (D.mixedCarrier Z (finRotate D.centralBoundary.size i))≤
+    rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
+  change DiskCovering.Geometry.Basic.SignedAngle.turn p (D.mixedCarrier Z (finRotate D.centralBoundary.size i))≤
     viewShare p (D.mixedCarrier Z (finRotate D.centralBoundary.size i)) at hr
   rw [hsym] at hr
-  have he:=CyclicCarrierWinding.carrier_edge_insert
+  have he:=DiskCovering.Geometry.Basic.CyclicCarrierWinding.carrier_edge_insert
     (σ:=finRotate D.centralBoundary.size)
     (p:=fun j=>D.center (D.centralBoundary.vertex j)) (c:=D.mixedCarrier Z)
     (fun j=>(D.mixedCarrier_endpoint_dots Z j).1)
     (fun j=>(D.mixedCarrier_endpoint_dots Z j).2) i
-  change SignedAngle.turn (D.mixedCarrier Z i) p+
-    SignedAngle.turn p (D.mixedCarrier Z (finRotate D.centralBoundary.size i))=
+  change DiskCovering.Geometry.Basic.SignedAngle.turn (D.mixedCarrier Z i) p+
+    DiskCovering.Geometry.Basic.SignedAngle.turn p (D.mixedCarrier Z (finRotate D.centralBoundary.size i))=
       D.mixedCarrierTurn Z i at he
   linarith only [he,hl,hr,hleft,hright]
 
@@ -257,7 +259,7 @@ private theorem opposite_zero_chart_impossible
   have hp3 : D.supportOwner (C 3)=D.supportOwner (C 4) := by
     have h:=(D.fan_zero_iff_support_repeat hq (C 4)).mp h4
     simpa only [←hprev,show (finRotate 8).symm (4 : Fin 8)=3 by decide] using h
-  let a : Fin 8→ℝ:=fun i=>D.arc (D.supportOwner (C i))
+  let a : Fin 8→ℝ:=fun i=>(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (C i))
   let x : Fin 2→ℝ:=![a 0,a 4]
   let b : Fin 4→ℝ:=![a 1,a 2,a 5,a 6]
   have ha (i : Fin 8) : a i∈physicalDomain U:=D.physical_arc _
@@ -270,16 +272,16 @@ private theorem opposite_zero_chart_impossible
       ext i
       simp
     have he:=Equiv.sum_comp C
-      (fun i=>if i∈I then D.arc (D.supportOwner i) else 0)
+      (fun i=>if i∈I then (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) else 0)
     have hright : (∑ i : Fin D.centralBoundary.size,
-        if i∈I then D.arc (D.supportOwner i) else 0)=
-        ∑ i∈I,D.arc (D.supportOwner i) := by
+        if i∈I then (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) else 0)=
+        ∑ i∈I,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) := by
       rw [←Finset.sum_filter,hfilter]
     rw [hright] at he
     have hmem (i : Fin 8) : C i∈I ↔ i≠3 ∧ i≠7:=hactive i
     simp_rw [hmem] at he
     norm_num [Fin.sum_univ_succ] at he
-    change 1-8*(gapCap : ℝ)≤∑ i∈I,D.arc (D.supportOwner i) at h
+    change 1-8*(gapCap : ℝ)≤∑ i∈I,(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i) at h
     have hxsum : (∑ i,x i)=a 0+a 4 := by
       norm_num [x,Fin.sum_univ_succ]
     have hbsum : (∑ i,b i)=a 1+a 2+a 5+a 6 := by
@@ -297,7 +299,7 @@ private theorem opposite_zero_chart_impossible
   have hz7 : t 7=0 := by
     have h:=D.mixedCarrier_zero_transition hq Z (C 0) (by simp [Z]) h0
     simpa only [t,←hprev,show (finRotate 8).symm (0 : Fin 8)=7 by decide] using h
-  have hhe0 : t 0≤Geometry.MixedCarrierCapacity.HE (a 0) (a 1) := by
+  have hhe0 : t 0≤DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 0) (a 1) := by
     have hi : C 0∈D.mixedCarrierMarked Z:=(hmarked 0).mpr (by simp)
     have hn : finRotate D.centralBoundary.size (C 0)∉D.mixedCarrierMarked Z := by
       rw [←hnext]
@@ -307,7 +309,7 @@ private theorem opposite_zero_chart_impossible
     have h:=D.mixedCarrier_turn_le_capacity Z (C 0)
     rw [D.mixedCarrier_capacity_HE Z _ hi hn,←hnext] at h
     simpa only [t,a,show finRotate 8 (0 : Fin 8)=1 by decide] using h
-  have hhe4 : t 4≤Geometry.MixedCarrierCapacity.HE (a 4) (a 5) := by
+  have hhe4 : t 4≤DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 4) (a 5) := by
     have hi : C 4∈D.mixedCarrierMarked Z:=(hmarked 4).mpr (by simp)
     have hn : finRotate D.centralBoundary.size (C 4)∉D.mixedCarrierMarked Z := by
       rw [←hnext]
@@ -317,7 +319,7 @@ private theorem opposite_zero_chart_impossible
     have h:=D.mixedCarrier_turn_le_capacity Z (C 4)
     rw [D.mixedCarrier_capacity_HE Z _ hi hn,←hnext] at h
     simpa only [t,a,show finRotate 8 (4 : Fin 8)=5 by decide] using h
-  have heh2 : t 2≤Geometry.MixedCarrierCapacity.HE (a 4) (a 2) := by
+  have heh2 : t 2≤DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 4) (a 2) := by
     have hi : C 2∉D.mixedCarrierMarked Z := by rw [hmarked];norm_num
     have hn : finRotate D.centralBoundary.size (C 2)∈D.mixedCarrierMarked Z := by
       rw [←hnext]
@@ -326,7 +328,7 @@ private theorem opposite_zero_chart_impossible
     rw [D.mixedCarrier_capacity_EH Z _ hi hn,←hnext,
       show finRotate 8 (2 : Fin 8)=3 by decide,hp3] at h
     exact h
-  have heh6 : t 6≤Geometry.MixedCarrierCapacity.HE (a 0) (a 6) := by
+  have heh6 : t 6≤DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 0) (a 6) := by
     have hi : C 6∉D.mixedCarrierMarked Z := by rw [hmarked];norm_num
     have hn : finRotate D.centralBoundary.size (C 6)∈D.mixedCarrierMarked Z := by
       rw [←hnext]
@@ -355,14 +357,14 @@ private theorem opposite_zero_chart_impossible
     have h:=D.mixedCarrier_EE_turn_bound Z (C 5) hi hn
     rw [←hnext] at h
     exact h
-  have hprice:=Geometry.MixedCarrierTwoGapPriceInput.envelope_bound hx hb hresource
-  norm_num only [Geometry.MixedCarrierTwoGapPriceCertificate.capacity,x,b,
+  have hprice:=DiskCovering.N23.Lower.Geometry.MixedCarrierTwoGapPriceInput.envelope_bound hx hb hresource
+  norm_num only [DiskCovering.N23.Lower.Geometry.MixedCarrierTwoGapPriceCertificate.capacity,x,b,
     Fin.sum_univ_succ,Fin.sum_univ_zero,Matrix.cons_val_zero,Matrix.cons_val_succ,
     add_zero] at hprice
-  change Geometry.MixedCarrierCapacity.HE (a 0) (a 1) +
-    Geometry.MixedCarrierCapacity.HE (a 4) (a 2) +
-    Geometry.MixedCarrierCapacity.HE (a 4) (a 5) +
-    Geometry.MixedCarrierCapacity.HE (a 0) (a 6) +
+  change DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 0) (a 1) +
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 4) (a 2) +
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 4) (a 5) +
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE (a 0) (a 6) +
     (pricedEnvelope .E U 0 (a 1) + (pricedEnvelope .E U 0 (a 2) +
       (pricedEnvelope .E U 0 (a 5) + pricedEnvelope .E U 0 (a 6))))/2 ≤ _ at hprice
   norm_num only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero] at hsum
@@ -386,4 +388,4 @@ theorem b14_opposite_zero_fans_impossible
   · exact hopposite
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -10,9 +10,11 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 
 @[expose] public section
 
-namespace DiskCovering.N24.GuardPocket
-open UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount VoronoiFaceOrientation
-open VoronoiCycleFilling VoronoiFaceCoefficients
+namespace DiskCovering.N24.Lower.Geometry.GuardPocket
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,8 +22,8 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
 
 structure Frame where
   root : InteriorVertex D.center
-  rim : CentralPatchBoundary.Data D.center (originalBlock root)
-  unique_deep : CentralBarrier.deepSites D.center = {root.val}
+  rim : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data D.center (originalBlock root)
+  unique_deep : DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center = {root.val}
   all_interior : originalBlock root = interiorSites D.center
   guardCount : ℕ
   six_le : 6≤guardCount
@@ -67,7 +69,7 @@ theorem shell_zero {S : Finset (Fin D.m)} (few : S.card<C.guardCount) (outer : S
   let k:=j.val+C.rim.size-i.val
   have e : (finRotate C.rim.size)^[k] i=j := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_iterate_val]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     have equal : i.val+k=j.val+C.rim.size := by have:=i.isLt;dsimp [k];omega
     rw [equal,Nat.add_mod_right,Nat.mod_eq_of_lt j.isLt]
   exact e ▸ orbit k
@@ -88,8 +90,8 @@ theorem supported {S : Finset (Fin D.m)} (few : S.card<C.guardCount) (outer : S�
     exact inside e (fun sub=>off (sub he))
   have interior (v : Fin D.m) (iv : v∈interiorSites D.center) (vm : v∈f.val) : v=C.root.val := by
     by_contra ne
-    have dep : v∉CentralBarrier.deepSites D.center := by rw [C.unique_deep];simp [ne]
-    have shellsite : v∈CentralBarrier.shellSites D.center := by
+    have dep : v∉DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center := by rw [C.unique_deep];simp [ne]
+    have shellsite : v∈DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites D.center := by
       by_contra no;exact dep (Finset.mem_sdiff.mpr ⟨iv,no⟩)
     have m : v∈Finset.univ.image C.rim.vertex := by
       rw [C.rim.vertex_image];exact Finset.mem_inter.mpr ⟨C.all_interior.symm ▸ iv,shellsite⟩
@@ -99,8 +101,8 @@ theorem supported {S : Finset (Fin D.m)} (few : S.card<C.guardCount) (outer : S�
   by_cases own : v∈unitBoundaryCells D.center
   · exact guard v own vf
   · have root:=interior v (mem_interiorSites.mpr own) vf
-    have deep : v∈CentralBarrier.deepSites D.center := by rw [C.unique_deep,root];simp
-    have sub := CentralPatchLink.deep_face_subset D.normalizedCover C.root (C.all_interior.symm ▸ (Finset.mem_sdiff.mp deep).1)
+    have deep : v∈DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center := by rw [C.unique_deep,root];simp
+    have sub := DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover C.root (C.all_interior.symm ▸ (Finset.mem_sdiff.mp deep).1)
       (Finset.mem_sdiff.mp deep).2 f vf
     have tiny : f.val⊆{C.root.val} := by
       intro x hx
@@ -112,7 +114,7 @@ theorem supported {S : Finset (Fin D.m)} (few : S.card<C.guardCount) (outer : S�
 
 theorem exists_filling {S : Finset (Fin D.m)} (few : S.card<C.guardCount) (outer : S⊆unitBoundaryCells D.center)
     (cycle : Edge D.center→ZMod 2)
-    (closed : (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin cycle=0)
+    (closed : (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin cycle=0)
     (inside : ∀ e : Edge D.center,¬e.val⊆S → cycle e=0) :
     ∃ a : D.Face→ZMod 2,(∑ f,a f • faceBoundary f)=cycle ∧ ∀ f,a f≠0 → f.val⊆S := by
   obtain ⟨a,fill,_⟩:=existsUnique_actual_filling D.normalizedCover cycle closed
@@ -122,12 +124,12 @@ def atom (e : Edge D.center) : Edge D.center→ZMod 2 := fun q=>if q=e then 1 el
 private def endpoint (x : Fin D.m) : Fin D.m→ZMod 2 := fun v=>if v=x then 1 else 0
 
 private theorem incidence_atom {x y : Fin D.m} (adj : VoronoiAdjacent D.center x y) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (atom D (edgeOfAdjacent adj)) =
+    (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (atom D (edgeOfAdjacent adj)) =
       endpoint D x+endpoint D y := by
   funext v
   simp only [Matrix.mulVecLin_apply,Matrix.mulVec,dotProduct]
-  have H : (∑ e : Edge D.center,FiniteCycleFilling.incidence Edge.src Edge.dst v e*
-      atom D (edgeOfAdjacent adj) e)=FiniteCycleFilling.incidence Edge.src Edge.dst v (edgeOfAdjacent adj) := by
+  have H : (∑ e : Edge D.center,DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst v e*
+      atom D (edgeOfAdjacent adj) e)=DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst v (edgeOfAdjacent adj) := by
     simp [atom]
   rw [H,incidence_entry]
   by_cases ex : v=x
@@ -153,7 +155,7 @@ def arc (i : Fin D.B) : ℕ→Edge D.center→ZMod 2
   | k+1=>arc i k+atom D (edgeOfAdjacent (boundary_adj D i k))
 
 private theorem arc_boundary (i : Fin D.B) (k : ℕ) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (arc D i k) =
+    (DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling.incidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.src DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge.dst).mulVecLin (arc D i k) =
       endpoint D (site D i 0)+endpoint D (site D i k) := by
   induction k with
   | zero => funext v;simp [arc,endpoint]
@@ -164,7 +166,7 @@ private theorem arc_boundary (i : Fin D.B) (k : ℕ) :
     calc
       _=(endpoint D (site D i 0) v+endpoint D (site D i (k+1)) v)+
           (endpoint D (site D i k) v+endpoint D (site D i k) v) := by ring
-      _=_ := by rw [FinitePolygonComplex.Data.add_self,add_zero]
+      _=_ := by rw [DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data.add_self,add_zero]
 
 def pocket (i : Fin D.B) (k : ℕ) (chord : VoronoiAdjacent D.center (site D i 0) (site D i k)) :=
   arc D i k+atom D (edgeOfAdjacent chord)
@@ -201,7 +203,7 @@ theorem actual_filling (i : Fin D.B) (k : ℕ) (short : k≤4)
     exact D.boundary.owner_boundary _
   · rw [pocket,map_add,arc_boundary,incidence_atom]
     funext v
-    simp only [Pi.add_apply,Pi.zero_apply,FinitePolygonComplex.Data.add_self]
+    simp only [Pi.add_apply,Pi.zero_apply,DiskCovering.Geometry.FiniteComplex.FinitePolygonComplex.Data.add_self]
   · intro e he
     have ne : e≠edgeOfAdjacent chord := by
       rintro rfl
@@ -214,8 +216,8 @@ theorem actual_filling (i : Fin D.B) (k : ℕ) (short : k≤4)
 
 theorem step_val (i : Fin D.B) (k : ℕ) :
     (D.boundary.next^[k] i).val=(i.val+k)%D.B := by
-  have E : D.boundary.next=(finRotate D.B : Fin D.B→Fin D.B) := funext D.boundary.next_eq_finRotate
-  rw [E,FiniteDirectedCycles.finRotate_iterate_val]
+  have E : D.boundary.next=(finRotate D.B : Fin D.B→Fin D.B) := funext (DiskCovering.N24.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary)
+  rw [E,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
 
 private theorem index_inj (hb : D.B=15 ∨ D.B=16) (i : Fin D.B) {j k : ℕ} (hj : j≤4) (hk : k≤4)
     (eq : site D i j=site D i k) : j=k := by
@@ -247,27 +249,27 @@ private theorem arc_at_start (hb : D.B=15 ∨ D.B=16) (i : Fin D.B) (e : Edge D.
 private def selected (a : D.Face→ZMod 2) := Finset.univ.filter (fun f=>a f≠0)
 
 private theorem unmatched_nonzero (a : D.Face→ZMod 2) {x y : Fin D.m}
-    (bd : (x,y)∈FiniteBoundaryIntegral.boundaryEdges (selected D a) (sides D))
+    (bd : (x,y)∈DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges (selected D a) (sides D))
     (adj : VoronoiAdjacent D.center x y) : edgeCoefficient a (edgeOfAdjacent adj)≠0 := by
   obtain ⟨edge,norev⟩:=Finset.mem_filter.mp bd
   obtain ⟨f,selectedf,df⟩:=Finset.mem_biUnion.mp edge
   have n:= (Finset.mem_filter.mp selectedf).2
   have iff (g : D.Face) : touch g (edgeOfAdjacent adj) ↔ x∈g.val ∧ y∈g.val := by
     simp [touch,edgeOfAdjacent,Finset.insert_subset_iff,Finset.singleton_subset_iff]
-  obtain ⟨_,_,xf,yf,_⟩:=VoronoiFaceOrientation.directed_edge_owners D.normalizedCover f df
+  obtain ⟨_,_,xf,yf,_⟩:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover f df
   rw [edgeCoefficient_eq_filter,Finset.sum_eq_single_of_mem f
     (Finset.mem_filter.mpr ⟨Finset.mem_univ _,(iff f).mpr ⟨xf,yf⟩⟩)]
   · exact n
   · intro g gm ne
     by_contra nonzero
     obtain ⟨xg,yg⟩:=(iff g).mp (Finset.mem_filter.mp gm).2
-    have direction:=(VoronoiFaceOrientation.directed_or_swap_iff
-      (VoronoiInteriorLink.siteGraph D.center) (VoronoiFaceOrientation.positiveTriangle g)
-      (VoronoiFaceOrientation.positiveTriangle_valid D.normalizedCover g) x y).mpr
-      ⟨adj.1,by rw [VoronoiFaceOrientation.positiveTriangle_vertices];exact xg,
-        by rw [VoronoiFaceOrientation.positiveTriangle_vertices];exact yg⟩
+    have direction:=(DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_or_swap_iff
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center) (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.positiveTriangle g)
+      (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.positiveTriangle_valid D.normalizedCover g) x y).mpr
+      ⟨adj.1,by rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.positiveTriangle_vertices];exact xg,
+        by rw [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.positiveTriangle_vertices];exact yg⟩
     rcases direction with same|reverse
-    · exact ne (VoronoiFaceOrientation.directed_edge_unique D.normalizedCover g f _ same df)
+    · exact ne (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_unique D.normalizedCover g f _ same df)
     · exact norev (Finset.mem_biUnion.mpr ⟨g,Finset.mem_filter.mpr ⟨Finset.mem_univ _,nonzero⟩,reverse⟩)
 
 include C in
@@ -282,13 +284,13 @@ theorem no_backward (hb : D.B=15 ∨ D.B=16) (i : Fin D.B) (k : ℕ) (two : 2≤
   let y:=site D i 1
   let z:=site D i k
   let E:=sides D
-  obtain ⟨_,_,zf,xf,zx,_⟩:=VoronoiFaceOrientation.directed_edge_owners D.normalizedCover f reverse
+  obtain ⟨_,_,zf,xf,zx,_⟩:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover f reverse
   let chord : VoronoiAdjacent D.center x z :=
     ⟨zx.symm,D.witness f,D.witness_nearest f xf,D.witness_nearest f zf⟩
   let first:=boundary_adj D i 0
   obtain ⟨a,fill,support⟩:=actual_filling D C i k short chord
   let F:=selected D a
-  let B:=FiniteBoundaryIntegral.boundaryEdges F E
+  let B:=DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges F E
   have outer (v : Fin D.m) (m : v∈vertices D i k) : v∈unitBoundaryCells D.center := by
     obtain ⟨j,_,rfl⟩:=Finset.mem_image.mp m
     exact D.boundary.owner_boundary _
@@ -309,9 +311,9 @@ theorem no_backward (hb : D.B=15 ∨ D.B=16) (i : Fin D.B) (k : ℕ) (two : 2≤
     rw [edgeCoefficient_of_filling a _ fill]
     simp only [pocket,Pi.add_apply,arc_at_start D hb i _ start_first (by omega : 1≤k) short,
       atom,ite_true,ite_eq_right neq_chord,add_zero]
-  have full : (x,y)∈FiniteBoundaryIntegral.boundaryEdges (Finset.univ : Finset D.Face) E := by
-    rw [show FiniteBoundaryIntegral.boundaryEdges (Finset.univ : Finset D.Face) E=
-      BoundaryFaceOrientation.outerEdges D.boundary from BoundaryFaceOrientation.full_boundary_eq_outer
+  have full : (x,y)∈DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges (Finset.univ : Finset D.Face) E := by
+    rw [show DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges (Finset.univ : Finset D.Face) E=
+      DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary from DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer
         D.boundary D.normalizedCover D.rho_half]
     exact Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩
   have nofull := (Finset.mem_filter.mp full).2
@@ -325,22 +327,22 @@ theorem no_backward (hb : D.B=15 ∨ D.B=16) (i : Fin D.B) (k : ℕ) (two : 2≤
     obtain ⟨g,inc,nz⟩:=nonempty
     have xg : x∈g.val := inc start_first
     have yg : y∈g.val := inc (by change y∈({x,y}:Finset (Fin D.m));simp)
-    have dir : (x,y)∈E g := BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half i g xg yg
+    have dir : (x,y)∈E g := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half i g xg yg
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_biUnion.mpr ⟨g,Finset.mem_filter.mpr ⟨Finset.mem_univ _,nz⟩,dir⟩,?_⟩
     intro rev
     obtain ⟨t,_,tr⟩:=Finset.mem_biUnion.mp rev
     exact nofull (Finset.mem_biUnion.mpr ⟨t,Finset.mem_univ _,tr⟩)
-  have balanced:=FiniteBoundaryIntegral.boundaryEdges_balanced F E
-    (fun g _=>CentralPatchBoundary.positive_edges_balanced D.normalizedCover g)
-    (fun g _ t _ e eg et=>VoronoiFaceOrientation.directed_edge_unique D.normalizedCover g t e eg et)
-  have outpos : 0<(FiniteDirectedCycles.outgoing B x).card :=
+  have balanced:=DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges_balanced F E
+    (fun g _=>DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.positive_edges_balanced D.normalizedCover g)
+    (fun g _ t _ e eg et=>DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_unique D.normalizedCover g t e eg et)
+  have outpos : 0<(DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.outgoing B x).card :=
     Finset.card_pos.mpr ⟨(x,y),Finset.mem_filter.mpr ⟨xy,rfl⟩⟩
-  have ipos : 0<(FiniteDirectedCycles.incoming B x).card := (balanced x) ▸ outpos
+  have ipos : 0<(DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.incoming B x).card := (balanced x) ▸ outpos
   obtain ⟨⟨w,v⟩,wm⟩:=Finset.card_pos.mp ipos
   obtain ⟨wx,rfl⟩:=Finset.mem_filter.mp wm
   obtain ⟨g,gs,dir⟩:=Finset.mem_biUnion.mp (Finset.mem_filter.mp wx).1
-  obtain ⟨_,_,wg,xg,wn,_⟩:=VoronoiFaceOrientation.directed_edge_owners D.normalizedCover g dir
+  obtain ⟨_,_,wg,xg,wn,_⟩:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover g dir
   let adj : VoronoiAdjacent D.center w x := ⟨wn,D.witness g,D.witness_nearest g wg,D.witness_nearest g xg⟩
   have nz:=unmatched_nonzero D a wx adj
   rw [edgeCoefficient_of_filling a _ fill] at nz
@@ -361,7 +363,7 @@ theorem no_backward (hb : D.B=15 ∨ D.B=16) (i : Fin D.B) (k : ℕ) (two : 2≤
     change w∈({x,z}:Finset (Fin D.m)) at member
     have wz : w=z := Finset.mem_singleton.mp ((Finset.mem_insert.mp member).resolve_left wn)
     rw [wz] at dir
-    have same:=VoronoiFaceOrientation.directed_edge_unique D.normalizedCover g f _ dir reverse
+    have same:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_unique D.normalizedCover g f _ dir reverse
     exact (Finset.mem_filter.mp gs).2 (by rw [same];exact fzero)
 
 /-- A two-step chord cuts off the three original owners of the actual ear. -/
@@ -370,9 +372,9 @@ theorem two_face (i : Fin D.B)
     ∃ f : D.Face,f.val={site D i 0,site D i 1,site D i 2} := by
   have count := D.boundary.seven_le_count D.normalizedCover D.rho_half
   have enough : 4≤D.boundary.count := by omega
-  obtain ⟨ear,_,_,owners,_,_⟩:=ShortPocketModTwo.original_ear_fill D.boundary
+  obtain ⟨ear,_,_,owners,_,_⟩:=DiskCovering.Geometry.CentralPatch.ShortPocketModTwo.original_ear_fill D.boundary
     D.normalizedCover D.rho_half D.normalizedCover D.prepared.private_points enough i chord.symm
   exact ⟨ear,owners⟩
 
 end
-end DiskCovering.N24.GuardPocket
+end DiskCovering.N24.Lower.Geometry.GuardPocket

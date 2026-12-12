@@ -11,10 +11,11 @@ the first and last letters are the guards of the two actual BII endpoint
 faces, and each BBI row retains exactly two consecutive owner letters.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Basic (length)
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -253,7 +254,7 @@ theorem bbiFace_vertices (j : Fin (A.bbi P).length) :
   have hinner : L.circle.vertex i∈(A.bbiFace P j).val.val := by
     rw [← A.pathFace_middle P j]
     exact (A.pathFace P j.castSucc.succ).property
-  exact UnitDiskVoronoi.VoronoiFace.eq_three_members (A.bbiFace P j).val
+  exact Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members (A.bbiFace P j).val
     (inner_outer_ne P (L.circle_vertex_inner P i) ((P.boundary.owner_range _).2 ⟨_,rfl⟩))
     (inner_outer_ne P (L.circle_vertex_inner P i) ((P.boundary.owner_range _).2 ⟨_,rfl⟩))
     (P.boundary.owner_injective.ne (A.ownerPath_step_ne P j)) hinner hleft hright
@@ -281,4 +282,4 @@ theorem empty_iff_equal_guards : A.bbi P=[] ↔
 end ActualMixedFan
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

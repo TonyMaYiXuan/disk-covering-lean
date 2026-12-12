@@ -8,11 +8,13 @@ public import DiskCovering.N16.Lower.Classification.PairIncidence
 /-! Every uncanceled III-face edge has an actual opposite face with a
 boundary owner and therefore an origin-free geometric witness. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length length_nonneg length_sq sqNorm vadd vsmul vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
 open DiskCovering.N16.Root
 
-open Classification.Model Classification
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -50,7 +52,7 @@ theorem inner_boundary_has_outer_face {m : ℕ} {centers : Fin m → Point}
     · exact ⟨a, ha, haf⟩
   obtain ⟨s, hs, hsf⟩ := hother
   have hs' : s ∈ voronoiFaces centers ∧ e.1 ∈ s ∧ e.2 ∈ s := by
-    simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hs
+    simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hs
   let g : VoronoiFace centers := ⟨s, hs'.1⟩
   have hgf : f ≠ g := by
     intro heq
@@ -144,4 +146,4 @@ theorem inner_boundary_angle_and_segment {m : ℕ} {centers : Fin m → Point} {
     fun t ht ht1 => segment_avoids_origin_of_common_disk hfar hs1 hs2 t ht ht1⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

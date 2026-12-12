@@ -8,11 +8,11 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency
 /-! The scalar sign records use the original 67-mode input.  Disjointness is
 checked only on their 12 anchor bits; ordered five-tuples need no new gate. -/
 
-namespace DiskCovering.N16.Candidate.QuinticScalarMaskFacts
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarMaskFacts
 
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticScalarFrequency
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticScalarFrequency
 
 def scalarMaskDisjointCheck : Bool :=
   allFin (fun p : ScalarIndex × AnchorIndex =>
@@ -68,4 +68,4 @@ theorem scalarSign_cases (m : ScalarIndex) (i : AnchorIndex) :
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
 
-end DiskCovering.N16.Candidate.QuinticScalarMaskFacts
+end DiskCovering.N16.Lower.Candidate.QuinticScalarMaskFacts

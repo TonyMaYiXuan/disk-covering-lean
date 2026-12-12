@@ -15,18 +15,21 @@ public import DiskCovering.N23.Lower.Geometry.VoronoiAnnulusCutBoundary
 Anchor `i` is the switch from owner `i` to owner `next i`; hence its forward
 gap is the responsibility arc of owner `next i`.  This one-step shift is
 part of the source format and is not discarded by a dihedral reduction. -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Root (gapCap)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped BigOperators Classical
 noncomputable section
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate
     {n : ℕ} {centers : Fin n → Point}
-    (C : UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
+    (C : DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle centers)
     (i : Fin C.count) : C.next i = finRotate C.count i := by
   apply Fin.ext
-  exact (DiskCovering.FiniteDirectedCycles.finRotate_val i).symm
+  exact (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
 
 namespace StrictVoronoiCover
 
@@ -39,7 +42,7 @@ def normalizePoint (p : Point) : Point := rotatePoint (-D.firstSwitchTurn) p
 
 theorem normalize_sqDist (p q : Point) :
     sqDist (D.normalizePoint p) (D.normalizePoint q) = sqDist p q :=
-  BoundaryPhase.sqDist_rotatePoint _ _ _
+  DiskCovering.Geometry.Radial.BoundaryPhase.sqDist_rotatePoint _ _ _
 
 def switchTurn (i : Fin (D.B + 1)) : ℝ :=
   if h : i.val < D.B then
@@ -60,7 +63,7 @@ theorem switchTurn_last : D.switchTurn (Fin.last D.B) = 1 := by
   simp only [switchTurn, Fin.val_last, lt_self_iff_false, dite_false]
 
 theorem switchTurn_gap (i : Fin D.B) :
-    D.switchTurn i.succ - D.switchTurn i.castSucc = D.arc (D.boundary.next i) := by
+    D.switchTurn i.succ - D.switchTurn i.castSucc = (Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.boundary.next i) := by
   rw [D.switchTurn_castSucc]
   by_cases hi : i.val + 1 < D.B
   · have hn : (D.boundary.next i).castSucc = i.succ := by
@@ -72,7 +75,7 @@ theorem switchTurn_gap (i : Fin D.B) :
       change (i.val + 1) % D.B + 1 = _
       rw [Nat.mod_eq_of_lt hi]
     simp only [switchTurn, Fin.val_succ, dite_eq_left hi,
-      RadialStrictVoronoiCover.arc, hn, hn']
+      Energy.Analytic.RadialStrictVoronoiCover.arc, hn, hn']
     ring
   · have hilast : i.val + 1 = D.B := by have h := i.isLt; omega
     have his : i.succ = Fin.last D.B := Fin.ext hilast
@@ -81,10 +84,10 @@ theorem switchTurn_gap (i : Fin D.B) :
       change (i.val + 1) % D.B = 0
       rw [hilast, Nat.mod_self]
     rw [his, D.switchTurn_last, D.boundary.period, hn]
-    dsimp [RadialStrictVoronoiCover.arc, firstSwitchTurn]
+    dsimp [Energy.Analytic.RadialStrictVoronoiCover.arc, firstSwitchTurn]
     ring
 
-def physicalChart : CyclicLift.Chart D.B (gapCap : ℝ) where
+def physicalChart : DiskCovering.N23.Lower.Classification.CyclicLift.Chart D.B (gapCap : ℝ) where
   positive := D.boundary.count_pos
   turn := D.switchTurn
   initial := D.switchTurn_zero
@@ -92,7 +95,7 @@ def physicalChart : CyclicLift.Chart D.B (gapCap : ℝ) where
   adjacent := by
     intro i
     rw [D.switchTurn_gap]
-    exact ⟨(D.arc_pos _).le, (D.arc_lt_gapCap _).le⟩
+    exact ⟨((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le, (D.arc_lt_gapCap _).le⟩
 
 def physicalAnchor (i : Fin D.B) : Point := D.normalizePoint (D.boundary.switch i)
 
@@ -100,7 +103,7 @@ theorem physicalAnchor_eq (i : Fin D.B) :
     D.physicalAnchor i = D.physicalChart.point i := by
   change rotatePoint (-D.firstSwitchTurn)
     (boundaryPoint (D.boundary.turns i.succ)) = boundaryPoint (D.switchTurn i.castSucc)
-  rw [BoundaryPhase.rotate_to_origin, D.switchTurn_castSucc]
+  rw [DiskCovering.Geometry.Radial.BoundaryPhase.rotate_to_origin, D.switchTurn_castSucc]
 
 theorem physicalAnchor_zero : D.physicalAnchor ⟨0, D.boundary.count_pos⟩ = (1, 0) := by
   rw [D.physicalAnchor_eq]
@@ -130,11 +133,11 @@ theorem physical_face_rod (f : D.Face) {i : Fin D.m} (hi : i ∈ f.val) :
   exact D.witness_rods f hi
 
 def supportOwner (i : Fin D.centralBoundary.size) : Fin D.B :=
-  VoronoiAnnulusCut.ownerIndex D.boundary D.centralBoundary i
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusCut.ownerIndex D.boundary D.centralBoundary i
 
 theorem supportOwner_eq (i : Fin D.centralBoundary.size) :
     D.boundary.owner (D.supportOwner i) = D.centralBoundary.support i :=
-  VoronoiAnnulusCut.ownerIndex_eq D.boundary D.centralBoundary i
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusCut.ownerIndex_eq D.boundary D.centralBoundary i
 
 theorem support_face_vertices (i : Fin D.centralBoundary.size) :
     (D.centralBoundary.outsideFace i).val =
@@ -153,7 +156,7 @@ theorem supportOwner_unique (i : Fin D.centralBoundary.size) (f : D.Face)
     D.supportOwner i = o := by
   apply D.owner_injective
   rw [D.supportOwner_eq]
-  exact D.centralBoundary.support_eq_of_outer_face D.normalizedCover
+  exact (DiskCovering.N23.Lower.Geometry.CentralPatchBoundary.Data.support_eq_of_outer_face (D := D.centralBoundary)) D.normalizedCover
     D.centralBlock_interior i f _ (D.boundary.owner_boundary o) ho ha hb
 
 theorem support_rods (i : Fin D.centralBoundary.size) :
@@ -172,8 +175,8 @@ theorem support_rods (i : Fin D.centralBoundary.size) :
 /-- The cut complex contains every actual exterior face.  Its additional
 vertices are copies of the selected real owner and rim vertex only. -/
 def annulusCut (i : Fin D.centralBoundary.size) :
-    VoronoiAnnulusCut.Data D.center (fun f => ¬ f.val ⊆ D.centralBlock) :=
-  VoronoiAnnulusCut.of_actual D.normalizedCover D.centralRoot
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusCut.Data D.center (fun f => ¬ f.val ⊆ D.centralBlock) :=
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusCut.of_actual D.normalizedCover D.centralRoot
     D.centralRoot_not_shell D.all_deep_in_centralBlock
     D.three_le_originalBlock
     D.boundary D.rho_half D.centralBoundary i
@@ -184,9 +187,9 @@ theorem annulus_faces_complete (i : Fin D.centralBoundary.size) :
   convert (D.annulusCut i).faces_complete
 
 theorem annulus_boundary_complete (i : Fin D.centralBoundary.size) :
-    (D.annulusCut i).boundary =
-      VoronoiAnnulusCut.boundaryEdges D.boundary D.centralBoundary i :=
-  VoronoiAnnulusCut.computed_boundary D.normalizedCover D.centralRoot
+    (DiskCovering.N23.Lower.Geometry.VoronoiAnnulusCut.Data.boundary (D.annulusCut i)) =
+      DiskCovering.N23.Lower.Geometry.VoronoiAnnulusCut.boundaryEdges D.boundary D.centralBoundary i :=
+  DiskCovering.N23.Lower.Geometry.VoronoiAnnulusCut.computed_boundary D.normalizedCover D.centralRoot
     D.centralRoot_not_shell D.all_deep_in_centralBlock
     D.three_le_originalBlock
     D.boundary D.rho_half D.centralBoundary i
@@ -194,4 +197,4 @@ theorem annulus_boundary_complete (i : Fin D.centralBoundary.size) :
 end StrictVoronoiCover
 
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

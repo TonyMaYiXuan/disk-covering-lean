@@ -17,9 +17,11 @@ These are continuous necessary capacities. This module introduces no
 numerical certificate and asserts no contradiction for the long-patch
 parent domain.
 -/
-namespace DiskCovering.N23.Geometry.LongEarTriangleEnvelope
+namespace DiskCovering.N23.Lower.Geometry.LongEarTriangleEnvelope
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity SupportCapacityGeometry EarJointEnvelope
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 noncomputable section
 
 def capacity (weight rimPrice patchPrice a b c pairedA pairedC : ℝ) : ℝ :=
@@ -60,10 +62,10 @@ theorem joint_price_bound_of_sum
     (hpatchView : view≤commonChord pairedA pairedC patch) :
     view≤capacity weight rimPrice patchPrice a b c pairedA pairedC+
       starPrice*patch-2*weight*rimPrice*diagonal := by
-  have hblend := EarTriangleJointEnvelope.convex_upper hweight hrimView hpatchView
-  have hE₀ := EarCurvature.pricedEnvelope_maximum .E ha hrim hu
-  have hE₁ := EarCurvature.pricedEnvelope_maximum .E hb hrim hv
-  have hE₂ := EarCurvature.pricedEnvelope_maximum .E hc hrim hw
+  have hblend := DiskCovering.N23.Lower.Geometry.EarTriangleJointEnvelope.convex_upper hweight hrimView hpatchView
+  have hE₀ := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha hrim hu
+  have hE₁ := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E hb hrim hv
+  have hE₂ := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E hc hrim hw
   have hJ := commonChord_le_envelope hpatch hpa hpc hp
   have hEsum : E U a u+E U b v+E U c w≤
       pricedEnvelope .E U rimPrice a+pricedEnvelope .E U rimPrice b+
@@ -135,8 +137,8 @@ theorem half_capacity (eta a b c pairedA pairedC : ℝ) :
 
 theorem view_triangle (p s q : Point) :
     viewShare p q≤viewShare p s+viewShare s q := by
-  have h : VectorAngle.angle p q≤VectorAngle.angle p s+VectorAngle.angle s q := by
-    simp only [CircumcircleChordBudget.angle_eq_inner]
+  have h : DiskCovering.Geometry.Basic.VectorAngle.angle p q≤DiskCovering.Geometry.Basic.VectorAngle.angle p s+DiskCovering.Geometry.Basic.VectorAngle.angle s q := by
+    simp only [Energy.SupportCapacity.CircumcircleChordBudget.angle_eq_inner]
     exact InnerProductGeometry.angle_le_angle_add_angle _ _ _
   have hh := div_le_div_of_nonneg_right h (by positivity : 0≤2*Real.pi)
   simpa only [viewShare,add_div] using hh
@@ -159,12 +161,12 @@ theorem common_outer_merge {b : ℝ} (hb : b∈physicalDomain U)
     {o p s q : Point}
     (howner : U*radialT U b≤length o)
     (hs : sqDist o s≤(2*U)^2) (hq : sqDist o q≤(2*U)^2) :
-    viewShare p q≤viewShare p s+RepeatedNormalEnvelope.value 0 b := by
-  have hT := (EarCurvature.closed_radial hb).2.2.1
-  have hm := NNGeometry.merged_view U_pos hT hs hq howner
-  have hphase : NNGeometry.mergedPhase U s q∈Set.Icc (0 : ℝ) (1/2) :=
-    NNGeometry.phase_mem (mul_pos (by norm_num) U_pos) s q
-  have he := RepeatedNormalEnvelope.maximum hb
+    viewShare p q≤viewShare p s+DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 b := by
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.2.1
+  have hm := DiskCovering.N23.Lower.Geometry.NNGeometry.merged_view U_pos hT hs hq howner
+  have hphase : DiskCovering.N23.Lower.Geometry.NNGeometry.mergedPhase U s q∈Set.Icc (0 : ℝ) (1/2) :=
+    DiskCovering.N23.Lower.Geometry.NNGeometry.phase_mem (mul_pos (by norm_num) U_pos) s q
+  have he := DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.maximum hb
     (by norm_num : (0 : ℝ)∈Set.Icc 0 (3/10)) hphase
   simp only [mul_zero,zero_mul,sub_zero] at he
   exact (view_triangle p s q).trans (add_le_add_right (hm.trans he) _)
@@ -178,8 +180,8 @@ theorem common_outer_raw_E {a b u : ℝ} (hb : b∈physicalDomain U)
     (howner : U*radialT U b≤length o)
     (hs : sqDist o s≤(2*U)^2) (hq : sqDist o q≤(2*U)^2)
     (hrim : viewShare p s≤E U a u) :
-    viewShare p q≤E U a u+RepeatedNormalEnvelope.value 0 b :=
+    viewShare p q≤E U a u+DiskCovering.N23.Lower.Geometry.RepeatedNormalEnvelope.value 0 b :=
   (common_outer_merge hb howner hs hq).trans (add_le_add_left hrim _)
 
 end
-end DiskCovering.N23.Geometry.LongEarTriangleEnvelope
+end DiskCovering.N23.Lower.Geometry.LongEarTriangleEnvelope

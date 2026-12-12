@@ -7,7 +7,8 @@ public import DiskCovering.N17.Upper.Checker
 
 /-! The same-root upper bound in source coordinates and in the public frame. -/
 
-namespace DiskCovering.N17
+namespace DiskCovering.N17.Upper
+open Root (coordinateFrame sourceCenters sourceRoot sourceRoot_box sourceRoot_radius)
 
 theorem source_covers : covers 17 sourceCenters radius := by
   apply Upper.source_cover sourceRoot sourceRoot_box radius Root.radius_positive.le
@@ -19,4 +20,4 @@ theorem construction_covers : covers 17 centers radius :=
   (coordinateFrame.covers_apply sourceCenters radius).mpr source_covers
 
 
-end DiskCovering.N17
+end DiskCovering.N17.Upper

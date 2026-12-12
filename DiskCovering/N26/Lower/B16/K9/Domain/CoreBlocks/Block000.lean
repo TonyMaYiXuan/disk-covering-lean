@@ -17,3 +17,8 @@ public import DiskCovering.N26.Lower.B16.K9.Domain.CoreBlocks.Tapes156
 public import DiskCovering.N26.Lower.B16.K9.Domain.CoreBlocks.Tapes168
 public import DiskCovering.N26.Lower.B16.K9.Domain.CoreBlocks.Tapes180
 public import DiskCovering.N26.Lower.B16.K9.Domain.CoreBlocks.Tapes192
+
+namespace DiskCovering.N26.Lower.B16.K9.Domain.CoreBlocks
+
+
+end DiskCovering.N26.Lower.B16.K9.Domain.CoreBlocks

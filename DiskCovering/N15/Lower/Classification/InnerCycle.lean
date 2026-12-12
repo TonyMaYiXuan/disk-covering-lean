@@ -8,11 +8,13 @@ public import DiskCovering.N15.Lower.Classification.SupportedCycle
 /-! Quantitative capacity consequences of the existing actual winding cycle.
 The winding, face weights, and original-site identity are supplied once by
 `ActualWinding`; this adapter does not redeclare those accepted providers. -/
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
+open Geometry.Basic (blend length)
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles PolarChordDistance
+open Geometry.UnitDiskVoronoi Geometry.Radial.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Wheel.PolarChordDistance
 noncomputable section
 namespace ActualBoundaryData
+open Geometry.Basic (blend length)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 /-- All quantitative and discrete consequences are obtained from the actual
@@ -40,7 +42,7 @@ theorem actual_core_cycle_with_weight (hρ : ρ < radiusMajorant) :
       (guardOwners (D.supportedCycle c).guard).card = c.length ∧
       ((D.boundaryCount = 10 ∧ D.innerCount = 5) ∨
         (D.boundaryCount = 11 ∧ D.innerCount = 4)) ∧
-      (∑ i : Fin c.length,SignedAngle.weight (D.prepared.center (c.vertex i))
+      (∑ i : Fin c.length,DiskCovering.N15.Lower.Classification.SignedAngle.weight (D.prepared.center (c.vertex i))
         (D.prepared.center (c.vertex (finRotate c.length i)))) ≠ 0 ∧
       (∀ θ : ℝ, ∃ i : Fin c.length, ∃ s R : ℝ,
         0 ≤ s ∧ s ≤ 1 ∧ 0 < R ∧
@@ -53,4 +55,4 @@ theorem actual_core_cycle_with_weight (hρ : ρ < radiusMajorant) :
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

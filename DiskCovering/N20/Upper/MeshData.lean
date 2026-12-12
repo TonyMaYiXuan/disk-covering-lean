@@ -11,7 +11,7 @@ so the shared MeshCertificate.run_sound transports coverage forward. -/
 
 namespace DiskCovering.N20.Upper.MeshData
 
-open DiskCovering.MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -217,7 +217,7 @@ theorem trace_endpoint : run steps initial = finalFaces := by decide +kernel
 theorem same_source_faces : finalFaces.toFinset = sourceFaces.toFinset := by decide +kernel
 
 theorem initial_is_fan : initial =
-    (List.range 11).map (fun i => Face.mk 0 (i+1) (i+2)) := by decide +kernel
+    (List.range 11).map (fun i => Geometry.Rod.MeshCertificate.Face.mk 0 (i+1) (i+2)) := by decide +kernel
 
 theorem vertices_bounded : ∀ f ∈ finalFaces, f.a < 33 ∧ f.b < 33 ∧ f.c < 33 := by
   decide +kernel

@@ -13,10 +13,10 @@ below verify the factorization and every pivot before the positivity theorem
 uses it.  Thus a zero pivot or a buggy update cannot enter the semantic layer.
 -/
 
-namespace DiskCovering.RationalLDL
+namespace DiskCovering.Exact.Matrix.RationalLDL
 
-open scoped BigOperators Matrix
-open DiskCovering.FiniteMatrixCertificate
+open scoped BigOperators _root_.Matrix
+open DiskCovering.Exact.Matrix.FiniteMatrixCertificate
 
 structure State (n : ℕ) where
   lower : Matrix (Fin n) (Fin n) ℚ
@@ -120,7 +120,7 @@ theorem checkState_sound {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)
       (s.lower.isUnit_iff_isUnit_det.mp (unitLower_isUnit _ hlower))
   exact rational_ldl_posDef A s.lower s.lower⁻¹ s.pivots hfactor' hinv hpivots
 
-open DiskCovering.FiniteTable
+open Certificate.FiniteTable
 
 @[noinline] def cacheState {n : ℕ} (s : State n) : State n :=
   let lower := materialize s.lower
@@ -220,4 +220,4 @@ theorem checkCached_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) :
   funext n A
   exact (checkCached_eq A).symm
 
-end DiskCovering.RationalLDL
+end DiskCovering.Exact.Matrix.RationalLDL

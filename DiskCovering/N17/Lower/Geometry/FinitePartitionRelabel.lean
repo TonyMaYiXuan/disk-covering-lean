@@ -9,7 +9,7 @@ The construction uses all labels, not a possibly noninjective map into a
 larger physical point set.  It is independent of any point coordinates.
 -/
 
-namespace DiskCovering.FinitePartitionRelabel
+namespace DiskCovering.N17.Lower.Geometry.FinitePartitionRelabel
 
 /-- A map on `Fin n` is injective when its first and second consecutive
 blocks are injective and their physical images are disjoint. -/
@@ -49,11 +49,12 @@ theorem injective_of_blocks {α : Type*} {n b k : ℕ}
       dsimp only [i,j] at he
       omega
 
-end DiskCovering.FinitePartitionRelabel
+end DiskCovering.N17.Lower.Geometry.FinitePartitionRelabel
 
-namespace DiskCovering.FiniteBoundaryShift
+namespace DiskCovering.N17.Lower.Geometry.FiniteBoundaryShift
+open DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift (owner)
 
-open DiskCovering.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 /-- The actual boundary cut is a permutation of all original owner labels.
 The proof is just modular cancellation; no symmetry of the points is used. -/
@@ -79,4 +80,4 @@ theorem owner_injective {b : ℕ} (start : Fin b) :
     · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h
       omega
 
-end DiskCovering.FiniteBoundaryShift
+end DiskCovering.N17.Lower.Geometry.FiniteBoundaryShift

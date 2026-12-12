@@ -8,13 +8,13 @@ meta import DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticTableEnvelope
+namespace DiskCovering.N16.Lower.Candidate.QuinticTableEnvelope
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticTableSemantics
-open DiskCovering.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
+open Exact.Matrix.FiniteMatrixCertificate
 
 def tableEnvelopeCheck : Bool :=
   allFin (fun t : Fin 3 × Fin 6 × Fin 6 =>
@@ -82,4 +82,4 @@ theorem table_sin_abs (r : Fin 3) (p q : Fin 6) :
       simpa [tableEnvelopeCheck] using tableEnvelopeCheck_true) (r, p, q)
   exact h.2.2.2
 
-end DiskCovering.N16.Candidate.QuinticTableEnvelope
+end DiskCovering.N16.Lower.Candidate.QuinticTableEnvelope

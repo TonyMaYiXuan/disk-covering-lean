@@ -10,8 +10,8 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 two neighboring rim edges to the same original owner. The actual capacity
 bound makes that two-element set the complete support fiber. Distinct
 zero fans therefore inject into distinct repeated owners. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
-open UnitDiskVoronoi VoronoiAnnulusLink
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -38,7 +38,7 @@ theorem previous_ne_self (i : Fin D.centralBoundary.size) :
   intro he
   have hn := congrArg (finRotate D.centralBoundary.size) he
   rw [next_previous] at hn
-  exact FiniteCyclicList.rotate_ne (by have h := D.centralBoundary.size_ge_three; omega) i hn.symm
+  exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have h := D.centralBoundary.size_ge_three; omega) i hn.symm
 
 def centralSupportSlot (i : Fin D.centralBoundary.size) : Fin D.centralAngularCycle.K :=
   Classical.choose (D.centralAngularCycle.support_owner_used i)
@@ -102,7 +102,7 @@ theorem zero_support_injective (hq : D.outsideCentral.card = 0)
   · rcases hjm with he₂ | he₂
     · have hn₁ : finRotate D.centralBoundary.size i = j := by rw [he₁,next_previous]
       have hn₂ : finRotate D.centralBoundary.size j = i := by rw [he₂,next_previous]
-      exact (FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three i
+      exact (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_twice_ne D.centralBoundary.size_ge_three i
         (by rw [hn₁,hn₂])).elim
     · exact he₂.symm
   · exact he₁
@@ -137,7 +137,7 @@ theorem no_adjacent_zero_fans (hq : D.outsideCentral.card = 0)
     rw [D.centralSupportSlot_spec,D.centralSupportSlot_spec]
     exact he
   have hn := D.zero_support_injective hq hi hj hs
-  exact FiniteCyclicList.rotate_ne
+  exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne
     (by have h := D.centralBoundary.size_ge_three; omega) i hn.symm
 
 /-- If every fan has a face, its first outer edge gives an injective
@@ -167,4 +167,4 @@ theorem exists_zero_of_support_not_injective (hq : D.outsideCentral.card = 0)
   exact hn (D.support_injective_of_positive_fans hq hc (fun i => Nat.pos_of_ne_zero (he i)))
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

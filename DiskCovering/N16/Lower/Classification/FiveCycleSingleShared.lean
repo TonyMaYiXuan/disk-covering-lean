@@ -13,12 +13,13 @@ individual affine prices.  All prices use the existing actual arc cells. -/
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length_vsub_swap)
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators RealInnerProductSpace
-open DiskCovering DiskCovering.N16.Classification.Model
+open DiskCovering DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -32,7 +33,7 @@ price.  No floating-point values enter this finite acceptance gate. -/
 def singleSharedCellCheck (c : PriceCell) : Bool :=
   decide (0 ≤ singleSharedSin c ∧
     (37/60 : ℚ)^2 < c.radial^2*(singleSharedSin c)^2) &&
-  RationalTrig.checkSinTurn ((43/100-(12/7)*c.hi)/2) (singleSharedSin c) 2
+  Exact.Interval.RationalTrig.checkSinTurn ((43/100-(12/7)*c.hi)/2) (singleSharedSin c) 2
 
 theorem singleSharedCells_checked : ∀ i : Fin 92,
     singleSharedCellCheck (priceTwelveCells i) = true := by
@@ -45,7 +46,7 @@ theorem singleSharedCell_sound (c : PriceCell) (hc : singleSharedCellCheck c = t
       Real.sin (2*Real.pi*(((43/100-(12/7)*c.hi)/2 : ℚ) : ℝ)) := by
   simp only [singleSharedCellCheck, Bool.and_eq_true, decide_eq_true_eq] at hc
   rcases hc with ⟨⟨hs, hm⟩, hsin⟩
-  refine ⟨?_, ?_, (RationalTrig.sinTurnBounds_sound _ _ _ hsin).1⟩
+  refine ⟨?_, ?_, (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin).1⟩
   · exact_mod_cast hs
   · have h' : (((37/60 : ℚ)^2 : ℚ) : ℝ) <
         ((c.radial^2*(singleSharedSin c)^2 : ℚ) : ℝ) := by exact_mod_cast hm
@@ -337,4 +338,4 @@ theorem fiveCycle_not_single_adjacent_shared (s : SmallCycleInput 5)
     (fiveCycle_of_single_adjacent_shared s hB i hs hdist)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -9,7 +9,8 @@ barrier. A nonpositive off-diagonal affine row sends a minimal linear height
 outwards. Strict separation then gives inclusion of the complete convex hull.
 No inverse matrix, iteration, or positive determinant is required. -/
 
-namespace DiskCovering.AffineCornerHull
+namespace DiskCovering.N14.Lower.Geometry.AffineCornerHull
+open DiskCovering.Geometry.Basic (sqNorm weighted_sqDist_identity)
 
 open scoped BigOperators
 noncomputable section
@@ -97,4 +98,4 @@ theorem hull_strictly_inside (s : Finset Point)
   linarith
 
 end
-end DiskCovering.AffineCornerHull
+end DiskCovering.N14.Lower.Geometry.AffineCornerHull

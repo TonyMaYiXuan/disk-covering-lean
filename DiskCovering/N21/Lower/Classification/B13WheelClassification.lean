@@ -9,7 +9,7 @@ meta import DiskCovering.N21.Lower.Residual.B13WheelActual
 
 /-! Finite step words and their binding to the actual B13 wheel certificates. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
 
 open scoped BigOperators
 
@@ -99,4 +99,4 @@ theorem ear_source_regular : ∀ (j : Fin 3) (i : Fin 7),
     Residual.B13WheelActual.earSteps j i = (regular i).val := by native_decide
 
 end B13WheelClassification
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

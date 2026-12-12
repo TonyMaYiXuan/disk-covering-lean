@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
 
 /-! Positive orientations of the actual extracted Voronoi faces. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (cross vsub)
 
 open DiskCovering.N16.Root
 
@@ -101,4 +102,4 @@ theorem VoronoiFace.positive_edges_area {m : ℕ} {centers : Fin m → Point}
   exact f.positive_orientation hnoThree
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

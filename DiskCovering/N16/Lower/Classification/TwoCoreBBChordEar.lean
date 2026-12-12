@@ -6,12 +6,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreBBChordExit
 
 /-! A three-step exclusion converts every real BB chord to an actual ear. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -55,4 +56,4 @@ theorem twoCore_actual_B11_BB_chord_is_ear (ρ : ℝ) (s : TwoCoreInput ρ)
     (twoCore_no_three_step_chord_B11 ρ s hB) a b hedge hboundary
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

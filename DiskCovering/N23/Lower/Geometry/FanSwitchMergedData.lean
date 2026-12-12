@@ -8,10 +8,10 @@ public import DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate
 @[expose] public section
 
 /-! Generated from the prescribed 2026-11-21 fixed fan-switch rows. -/
-namespace DiskCovering.N23.Geometry.FanSwitchMergedData
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.FanSwitchMergedData
+open Energy.SupportCapacity Exact.Interval
 
-def pair00 : RepeatedNormalPointCertificate.Certificate where
+def pair00 : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate where
   eta := (183 / 1000)
   anchor := (39633 / 1000000)
   phase := (9236991909 / 50000000000)
@@ -37,11 +37,11 @@ def pair00Limit : ℚ := (3667 / 5000)
 def pair00Root : Bounds := ⟨1, (100000000000000001 / 100000000000000000)⟩
 def pair00Sine : Bounds := ⟨(33534274775127439 / 100000000000000000), (419178434689093 / 1250000000000000)⟩
 def pair00ViewSine : Bounds := ⟨(16767139413418001 / 25000000000000000), (13413711530734401 / 20000000000000000)⟩
-def pair00Row : FanSwitchMergedCertificate.Certificate :=
+def pair00Row : DiskCovering.N23.Lower.Geometry.FanSwitchMergedCertificate.Certificate :=
   ⟨pair00, pair00Ratio, pair00Theta, pair00Price, pair00Cost, pair00Product,
     pair00Weight, pair00Limit, pair00Root, pair00Sine, pair00ViewSine⟩
 
-def pair01 : RepeatedNormalPointCertificate.Certificate where
+def pair01 : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate where
   eta := (183 / 1000)
   anchor := (18681 / 500000)
   phase := (9216148981 / 50000000000)
@@ -67,11 +67,11 @@ def pair01Limit : ℚ := (14779 / 20000)
 def pair01Root : Bounds := ⟨(137840487520902217 / 100000000000000000), (68920243760451109 / 50000000000000000)⟩
 def pair01Sine : Bounds := ⟨(369789301734141 / 800000000000000), (23111831358383813 / 50000000000000000)⟩
 def pair01ViewSine : Bounds := ⟨(16767139413418001 / 25000000000000000), (13413711530734401 / 20000000000000000)⟩
-def pair01Row : FanSwitchMergedCertificate.Certificate :=
+def pair01Row : DiskCovering.N23.Lower.Geometry.FanSwitchMergedCertificate.Certificate :=
   ⟨pair01, pair01Ratio, pair01Theta, pair01Price, pair01Cost, pair01Product,
     pair01Weight, pair01Limit, pair01Root, pair01Sine, pair01ViewSine⟩
 
-def pair02 : RepeatedNormalPointCertificate.Certificate where
+def pair02 : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate where
   eta := (183 / 1000)
   anchor := (8679 / 250000)
   phase := (183867119749 / 1000000000000)
@@ -97,11 +97,11 @@ def pair02Limit : ℚ := (74237 / 100000)
 def pair02Root : Bounds := ⟨(143178210632763531 / 100000000000000000), (35794552658190883 / 25000000000000000)⟩
 def pair02Sine : Bounds := ⟨(24006773388287453 / 50000000000000000), (48013546776574907 / 100000000000000000)⟩
 def pair02ViewSine : Bounds := ⟨(16767139413418001 / 25000000000000000), (13413711530734401 / 20000000000000000)⟩
-def pair02Row : FanSwitchMergedCertificate.Certificate :=
+def pair02Row : DiskCovering.N23.Lower.Geometry.FanSwitchMergedCertificate.Certificate :=
   ⟨pair02, pair02Ratio, pair02Theta, pair02Price, pair02Cost, pair02Product,
     pair02Weight, pair02Limit, pair02Root, pair02Sine, pair02ViewSine⟩
 
-def pair03 : RepeatedNormalPointCertificate.Certificate where
+def pair03 : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate where
   eta := (2363547100 / 16772061691)
   anchor := (39677 / 1000000)
   phase := (200508451349 / 1000000000000)
@@ -127,11 +127,11 @@ def pair03Limit : ℚ := (1489 / 2000)
 def pair03Root : Bounds := ⟨(19 / 10), (190000000000000001 / 100000000000000000)⟩
 def pair03Sine : Bounds := ⟨(31857434912554167 / 50000000000000000), (12742973965021667 / 20000000000000000)⟩
 def pair03ViewSine : Bounds := ⟨(16767139413418001 / 25000000000000000), (13413711530734401 / 20000000000000000)⟩
-def pair03Row : FanSwitchMergedCertificate.Certificate :=
+def pair03Row : DiskCovering.N23.Lower.Geometry.FanSwitchMergedCertificate.Certificate :=
   ⟨pair03, pair03Ratio, pair03Theta, pair03Price, pair03Cost, pair03Product,
     pair03Weight, pair03Limit, pair03Root, pair03Sine, pair03ViewSine⟩
 
-def pair04 : RepeatedNormalPointCertificate.Certificate where
+def pair04 : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate where
   eta := (910518050 / 8087320467)
   anchor := (40259 / 1000000)
   phase := (6644003717 / 31250000000)
@@ -157,11 +157,11 @@ def pair04Limit : ℚ := (9349 / 12500)
 def pair04Root : Bounds := ⟨(197357543559905507 / 100000000000000000), (49339385889976377 / 25000000000000000)⟩
 def pair04Sine : Bounds := ⟨(66182400003400707 / 100000000000000000), (16545600000850177 / 25000000000000000)⟩
 def pair04ViewSine : Bounds := ⟨(16767139413418001 / 25000000000000000), (13413711530734401 / 20000000000000000)⟩
-def pair04Row : FanSwitchMergedCertificate.Certificate :=
+def pair04Row : DiskCovering.N23.Lower.Geometry.FanSwitchMergedCertificate.Certificate :=
   ⟨pair04, pair04Ratio, pair04Theta, pair04Price, pair04Cost, pair04Product,
     pair04Weight, pair04Limit, pair04Root, pair04Sine, pair04ViewSine⟩
 
-def pair05 : RepeatedNormalPointCertificate.Certificate where
+def pair05 : DiskCovering.N23.Lower.Geometry.RepeatedNormalPointCertificate.Certificate where
   eta := (461793900 / 5216472887)
   anchor := (20131 / 500000)
   phase := (55951135953 / 250000000000)
@@ -187,13 +187,13 @@ def pair05Limit : ℚ := (37567 / 50000)
 def pair05Root : Bounds := ⟨(41 / 20), (205000000000000001 / 100000000000000000)⟩
 def pair05Sine : Bounds := ⟨(13684016618560291 / 20000000000000000), (4276255193300091 / 6250000000000000)⟩
 def pair05ViewSine : Bounds := ⟨(16767139413418001 / 25000000000000000), (13413711530734401 / 20000000000000000)⟩
-def pair05Row : FanSwitchMergedCertificate.Certificate :=
+def pair05Row : DiskCovering.N23.Lower.Geometry.FanSwitchMergedCertificate.Certificate :=
   ⟨pair05, pair05Ratio, pair05Theta, pair05Price, pair05Cost, pair05Product,
     pair05Weight, pair05Limit, pair05Root, pair05Sine, pair05ViewSine⟩
 
-def row (i j : Fin 3) : FanSwitchMergedCertificate.Certificate :=
+def row (i j : Fin 3) : DiskCovering.N23.Lower.Geometry.FanSwitchMergedCertificate.Certificate :=
   ![![pair00Row,pair01Row,pair02Row],
     ![pair01Row,pair03Row,pair04Row],
     ![pair02Row,pair04Row,pair05Row]] i j
 
-end DiskCovering.N23.Geometry.FanSwitchMergedData
+end DiskCovering.N23.Lower.Geometry.FanSwitchMergedData

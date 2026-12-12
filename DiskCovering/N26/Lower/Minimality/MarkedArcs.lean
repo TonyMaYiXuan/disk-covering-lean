@@ -5,8 +5,11 @@ meta import DiskCovering.N26.Lower.Minimality.EightSteps
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.MarkedArcs
-open Classification.ActualCentral UnitDiskVoronoi OwnerCuts EightOrder FiniteDirectedCycles
+namespace DiskCovering.N26.Lower.Minimality.MarkedArcs
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N26.Lower.Minimality.OwnerCuts DiskCovering.N26.Lower.Minimality.EightOrder DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped Classical BigOperators
 noncomputable section
 
@@ -19,30 +22,30 @@ private theorem balance : ∀ a b t : Fin 15,
 private theorem length_check : ∀ a b : Fin 15, (∑ t,bit a b t)=distance a b := by native_decide
 private theorem nonempty_check : ∀ a b : Fin 15, a≠b → bit a b a=1 := by native_decide
 private theorem support_check : ∀ (k K t : Fin 11),
-    Classification.supported 15 k K t=true → 6≤K.val := by native_decide
+    DiskCovering.N26.Lower.Classification.supported 15 k K t=true → 6≤K.val := by native_decide
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary) (hb : D.B=15)
 
 def marks := Finset.univ.image (mark D hb A)
 def live (i : Fin A.rim.size) (t : Fin 15) :=
-  bit (mark D hb A (VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) t
+  bit (mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)) (mark D hb A i) t
 def multiplicity (t : Fin 15) := ∑ i,live D A hb i t
 
 theorem six_marks (hR : R≤workingUpper) (hm : D.m=26) : 6≤(marks D A hb).card := by
-  obtain ⟨X⟩ := Classification.original_cycle D hR
-  have ten := ((Classification.shell_cases X hm).2.1 hb).2
-  have hK := Classification.repeat_budget (C:=X)
-  have all := Classification.actual_supported (D:=Classification.atCap D hR) (C:=X)
-  change Classification.supported D.B X.cycle.length (usedOwners X).card
-    (Classification.repeatedOwners (C:=X)).card=true at all
+  obtain ⟨X⟩ := DiskCovering.N26.Lower.Classification.original_cycle D hR
+  have ten := ((DiskCovering.N26.Lower.Classification.shell_cases X hm).2.1 hb).2
+  have hK := DiskCovering.N26.Lower.Classification.repeat_budget (C:=X)
+  have all := DiskCovering.N26.Lower.Classification.actual_supported (D:=DiskCovering.N26.Lower.Classification.atCap D hR) (C:=X)
+  change DiskCovering.N26.Lower.Classification.supported D.B X.cycle.length (usedOwners X).card
+    (DiskCovering.N26.Lower.Classification.repeatedOwners (C:=X)).card=true at all
   rw [hb] at all
   have lo := support_check ⟨X.cycle.length,by omega⟩ ⟨(usedOwners X).card,by omega⟩
-    ⟨(Classification.repeatedOwners (C:=X)).card,by omega⟩ all
+    ⟨(DiskCovering.N26.Lower.Classification.repeatedOwners (C:=X)).card,by omega⟩ all
   have sub : (usedOwners X).image (finCongr hb) ⊆ marks D A hb := by
     intro z hz
     obtain ⟨o,ho,rfl⟩ := Finset.mem_image.mp hz
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp ho
-    obtain ⟨j,_,_,matchOwner⟩ := EightSupport.edge_identified D hR hm hb A X i
+    obtain ⟨j,_,_,matchOwner⟩ := DiskCovering.N26.Lower.Minimality.EightSupport.edge_identified D hR hm hb A X i
     exact Finset.mem_image.mpr ⟨j,Finset.mem_univ _,congrArg (finCongr hb) matchOwner⟩
   have ct := Finset.card_le_card sub
   have sameCard : ((usedOwners X).image (finCongr hb)).card=(usedOwners X).card :=
@@ -68,7 +71,7 @@ theorem uniform (s t : Fin 15) : multiplicity D A hb s=multiplicity D A hb t := 
 /-- Each nonempty support sector uses at most its initial marked owner.
 Repeated supports do not require injective marking. -/
 theorem at_most_one (i : Fin A.rim.size) : ∑ t∈marks D A hb,live D A hb i t≤1 := by
-  let p := mark D hb A (VoronoiAnnulusLink.previous A.rim i)
+  let p := mark D hb A (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)
   have small (t : Fin 15) (ht : t∈marks D A hb) :
       live D A hb i t ≤ (if t=p then 1 else 0) := by
     by_cases h : t=p
@@ -82,14 +85,14 @@ theorem at_most_one (i : Fin A.rim.size) : ∑ t∈marks D A hb,live D A hb i t�
   simpa only [Finset.sum_ite_eq',pMem,ite_true] using cap
 
 theorem wind_all (hR : R≤workingUpper) (hm : D.m=26) :
-    ∑ i,EightSteps.step D A hb i=15 := by
+    ∑ i,DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb i=15 := by
   let m := mark D hb A
-  let p := VoronoiAnnulusLink.previous A.rim
+  let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim
   let c := multiplicity D A hb 0
   let S := marks D A hb
   have K : 6≤S.card := six_marks D A hb hR hm
-  have total : D.B+(TwoLayerBoundaryCount.interiorSites D.center).card=D.m := D.boundary_add_interior
-  have small := Finset.card_le_card (CentralRootBlock.originalBlock_subset A.root)
+  have total : D.B+(DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center).card=D.m := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
+  have small := Finset.card_le_card (DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock_subset A.root)
   have k := A.root_off_rim
   have ten : A.rim.size≤10 := by omega
   have per (t : Fin 15) : multiplicity D A hb t=c := uniform D A hb t 0
@@ -111,7 +114,7 @@ theorem wind_all (hR : R≤workingUpper) (hm : D.m=26) :
       omega
     let o : Fin A.rim.size := ⟨0,by have := A.seven; omega⟩
     have move (i : Fin A.rim.size) : m (finRotate A.rim.size i)=m i := by
-      simpa only [p,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using (same (finRotate A.rim.size i)).symm
+      simpa only [p,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using (same (finRotate A.rim.size i)).symm
     have loop (n : ℕ) : m ((finRotate A.rim.size)^[n] o)=m o := by
       induction n with
       | zero => rfl
@@ -128,10 +131,10 @@ theorem wind_all (hR : R≤workingUpper) (hm : D.m=26) :
     have h := Nat.mul_le_mul_right c K
     omega
   calc
-    (∑ i,EightSteps.step D A hb i) = ∑ i,∑ t,live D A hb i t :=
+    (∑ i,DiskCovering.N26.Lower.Minimality.EightSteps.step D A hb i) = ∑ i,∑ t,live D A hb i t :=
       Finset.sum_congr rfl (fun i _ => (length_check (m (p i)) (m i)).symm)
     _ = ∑ t : Fin 15,multiplicity D A hb t := Finset.sum_comm
     _ = 15 := by simp [per,one]
 
 end
-end DiskCovering.N26.Minimality.MarkedArcs
+end DiskCovering.N26.Lower.Minimality.MarkedArcs

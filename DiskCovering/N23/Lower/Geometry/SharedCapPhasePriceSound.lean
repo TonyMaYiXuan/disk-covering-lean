@@ -8,37 +8,38 @@ public import DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope
 
 /-! Linear combinations of unchanged E/F/C/D tangent certificates.
 The cap term is the same endpoint's full-footprint allowance. -/
-namespace DiskCovering.N23.Geometry.SharedCapPhasePriceSound
+namespace DiskCovering.N23.Lower.Geometry.SharedCapPhasePriceSound
+open Root (U U_lt_third U_pos gapCap upperRadiusQ)
 
-open SupportCapacity SharedEarShadow
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 def cap (a : ℝ) : ℝ := a/2+basicCapacity .D U a/2
 
 theorem cap_eq (a : ℝ) :
     cap a = a/2+Real.arcsin ((radialT U a)⁻¹)/(2*Real.pi) := by
-  rw [cap,CapEndpointEnvelope.supplement_eq]
+  rw [cap,DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.supplement_eq]
 
-theorem d_affine {d : TangentCertificate.Certificate}
-    (h : TangentCertificate.check upperRadiusQ gapCap d = true) (hk : d.kind = .D)
+theorem d_affine {d : Energy.SupportCapacity.TangentCertificate.Certificate}
+    (h : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d = true) (hk : d.kind = .D)
     {a : ℝ} (ha : a ∈ physicalDomain U) :
     basicCapacity .D U a ≤ (d.intercept : ℝ)-(d.price : ℝ)*a := by
   have hc : ConcaveOn ℝ (physicalDomain U) (basicCapacity d.kind U) := by
     rw [hk]
-    exact ThirdRadius.concaveOn_capacity (by simp [ThirdRadius.Admissible]) U_pos U_lt_third
-  simpa only [hk] using ShadowTangentSound.affine_bound h hc
-    CapEndpointEnvelope.maxArc_le_gapCap ha
+    exact Energy.SupportCapacity.ThirdRadius.concaveOn_capacity (by simp [Energy.SupportCapacity.ThirdRadius.Admissible]) U_pos U_lt_third
+  simpa only [hk] using DiskCovering.N23.Lower.Geometry.ShadowTangentSound.affine_bound h hc
+    DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
 
-theorem normal_endpoint {e : EarPriceCertificate.Certificate}
-    {d : TangentCertificate.Certificate} {price bound : ℚ}
-    (he : EarPriceCertificate.check e = true)
-    (hd : TangentCertificate.check upperRadiusQ gapCap d = true)
+theorem normal_endpoint {e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate}
+    {d : Energy.SupportCapacity.TangentCertificate.Certificate} {price bound : ℚ}
+    (he : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check e = true)
+    (hd : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d = true)
     (hek : e.kind = .E) (hdk : d.kind = .D) (hp : 0 ≤ price)
     (hprice : e.price+price*d.price/2 = price/2)
     (hbound : e.intercept+price*d.intercept/2 ≤ bound)
     {a : ℝ} (ha : a ∈ physicalDomain U) :
     pricedEnvelope .E U e.eta a+(price : ℝ)*cap a ≤ (bound : ℝ) := by
-  have hE := EarPriceCertificate.envelope_sound he CapEndpointEnvelope.maxArc_le_gapCap ha
+  have hE := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_sound he DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
   rw [hek] at hE
   have hD := d_affine hd hdk ha
   have hpriceR : (e.price : ℝ)+(price : ℝ)*(d.price : ℝ)/2 = (price : ℝ)/2 := by
@@ -49,18 +50,18 @@ theorem normal_endpoint {e : EarPriceCertificate.Certificate}
   unfold cap
   linarith only [hE, hm, congrArg (fun x : ℝ => x*a) hpriceR, hboundR]
 
-theorem port_raw {f c : TangentCertificate.Certificate} {price bound : ℚ}
-    (hf : TangentCertificate.check upperRadiusQ gapCap f = true)
-    (hc : TangentCertificate.check upperRadiusQ gapCap c = true)
+theorem port_raw {f c : Energy.SupportCapacity.TangentCertificate.Certificate} {price bound : ℚ}
+    (hf : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap f = true)
+    (hc : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap c = true)
     (hfk : f.kind = .F) (hck : c.kind = .C)
     (hprice : f.price+c.price = 4*price)
     (hbound : f.intercept+c.intercept ≤ 4*bound)
     {a : ℝ} (ha : a ∈ physicalDomain U) :
     port a+(price : ℝ)*a ≤ (bound : ℝ) := by
-  have hF := ShadowTangentSound.affine_bound hf
-    (by simpa only [hfk] using concaveOn_normal) CapEndpointEnvelope.maxArc_le_gapCap ha
-  have hC := ShadowTangentSound.affine_bound hc
-    (by simpa only [hck] using concaveOn_wide) CapEndpointEnvelope.maxArc_le_gapCap ha
+  have hF := DiskCovering.N23.Lower.Geometry.ShadowTangentSound.affine_bound hf
+    (by simpa only [hfk] using concaveOn_normal) DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
+  have hC := DiskCovering.N23.Lower.Geometry.ShadowTangentSound.affine_bound hc
+    (by simpa only [hck] using concaveOn_wide) DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
   rw [hfk] at hF
   rw [hck] at hC
   have hp : (f.price : ℝ)+(c.price : ℝ) = 4*(price : ℝ) := by exact_mod_cast hprice
@@ -70,19 +71,19 @@ theorem port_raw {f c : TangentCertificate.Certificate} {price bound : ℚ}
   unfold port
   linarith only [hF, hC, congrArg (fun x : ℝ => x*a) hp, hb]
 
-theorem port_endpoint {f c d : TangentCertificate.Certificate} {price bound : ℚ}
-    (hf : TangentCertificate.check upperRadiusQ gapCap f = true)
-    (hc : TangentCertificate.check upperRadiusQ gapCap c = true)
-    (hd : TangentCertificate.check upperRadiusQ gapCap d = true)
+theorem port_endpoint {f c d : Energy.SupportCapacity.TangentCertificate.Certificate} {price bound : ℚ}
+    (hf : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap f = true)
+    (hc : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap c = true)
+    (hd : Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d = true)
     (hfk : f.kind = .F) (hck : c.kind = .C) (hdk : d.kind = .D) (hp : 0 ≤ price)
     (hprice : (f.price+c.price)/4+price*d.price/2 = price/2)
     (hbound : (f.intercept+c.intercept)/4+price*d.intercept/2 ≤ bound)
     {a : ℝ} (ha : a ∈ physicalDomain U) :
     port a+(price : ℝ)*cap a ≤ (bound : ℝ) := by
-  have hF := ShadowTangentSound.affine_bound hf
-    (by simpa only [hfk] using concaveOn_normal) CapEndpointEnvelope.maxArc_le_gapCap ha
-  have hC := ShadowTangentSound.affine_bound hc
-    (by simpa only [hck] using concaveOn_wide) CapEndpointEnvelope.maxArc_le_gapCap ha
+  have hF := DiskCovering.N23.Lower.Geometry.ShadowTangentSound.affine_bound hf
+    (by simpa only [hfk] using concaveOn_normal) DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
+  have hC := DiskCovering.N23.Lower.Geometry.ShadowTangentSound.affine_bound hc
+    (by simpa only [hck] using concaveOn_wide) DiskCovering.N23.Lower.Geometry.CapEndpointEnvelope.maxArc_le_gapCap ha
   rw [hfk] at hF
   rw [hck] at hC
   have hD := d_affine hd hdk ha
@@ -97,4 +98,4 @@ theorem port_endpoint {f c d : TangentCertificate.Certificate} {price bound : �
   linarith only [hF, hC, hm, congrArg (fun x : ℝ => x*a) hpriceR, hboundR]
 
 end
-end DiskCovering.N23.Geometry.SharedCapPhasePriceSound
+end DiskCovering.N23.Lower.Geometry.SharedCapPhasePriceSound

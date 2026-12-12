@@ -18,9 +18,10 @@ filling theorem in `OuterCapFilling` consequently applies to these actual
 chords, with every intermediate original owner retained.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -79,9 +80,9 @@ theorem block_telescope {n : ℕ} (t : Fin (n+1)→ℝ) (i j : Fin n) :
     (∑ k ∈ block i j, (t k.succ - t k.castSucc))=
       t j.succ-t i.castSucc+
         (if i.val≤j.val then 0 else t (Fin.last n)-t 0) := by
-  have hi := AnchorTransport.prefix_telescope t i.castSucc
-  have hj := AnchorTransport.prefix_telescope t j.succ
-  have hn := AnchorTransport.prefix_telescope t (Fin.last n)
+  have hi := DiskCovering.N21.Lower.Classification.AnchorTransport.prefix_telescope t i.castSucc
+  have hj := DiskCovering.N21.Lower.Classification.AnchorTransport.prefix_telescope t j.succ
+  have hn := DiskCovering.N21.Lower.Classification.AnchorTransport.prefix_telescope t (Fin.last n)
   have hn' : (∑ k : Fin n, (t k.succ - t k.castSucc))=t (Fin.last n)-t 0 := by
     simpa only [Fin.val_last,Fin.is_lt,ite_true] using hn
   simp only [block,Finset.sum_filter]
@@ -112,11 +113,11 @@ theorem four_rod_chord {rho : ℝ} {p a w b q : Point}
     (hp : sqDist p a≤rho^2) (ha : sqDist w a≤rho^2)
     (hb : sqDist w b≤rho^2) (hq : sqDist q b≤rho^2) :
     sqDist p q≤16*rho^2 := by
-  have hpw := TwoDiskFiveCycle.same_disk_sqDist_le hp ha
-  have hqw := TwoDiskFiveCycle.same_disk_sqDist_le hq hb
+  have hpw := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hp ha
+  have hqw := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hq hb
   have hpw' : sqDist p w≤(2*rho)^2 := by nlinarith
   have hqw' : sqDist q w≤(2*rho)^2 := by nlinarith
-  have hpq := TwoDiskFiveCycle.same_disk_sqDist_le hpw' hqw'
+  have hpq := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hpw' hqw'
   nlinarith
 
 /-- A short chord has a short arc on one side.  The full original turn is
@@ -151,10 +152,10 @@ namespace StrictVoronoiCover
 
 variable {R : ℝ} (D : StrictVoronoiCover R)
 
-def outerBlock (i j : Fin D.B) : Finset (Fin D.B) := OuterCapGeometry.block i j
+def outerBlock (i j : Fin D.B) : Finset (Fin D.B) := DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i j
 def outerLabels (i j : Fin D.B) : Finset (Fin D.m) :=
   (D.outerBlock i j).image D.boundary.owner
-def outerArc (i j : Fin D.B) : ℝ := ∑ k∈D.outerBlock i j,D.arc k
+def outerArc (i j : Fin D.B) : ℝ := ∑ k∈D.outerBlock i j,(Energy.Analytic.RadialStrictVoronoiCover.arc D) k
 
 theorem outerLabels_boundary (i j : Fin D.B) : D.outerLabels i j⊆D.boundaryOwners := by
   intro a ha
@@ -166,13 +167,13 @@ theorem outerLabels_card (i j : Fin D.B) :
   Finset.card_image_of_injective _ D.owner_injective
 
 theorem outerArc_bounds (i j : Fin D.B) : 0≤D.outerArc i j ∧ D.outerArc i j≤1 := by
-  have hpos : 0≤D.outerArc i j := Finset.sum_nonneg (fun k _=>(D.arc_pos k).le)
-  have hcomp : 0≤∑ k∈(Finset.univ\D.outerBlock i j),D.arc k :=
-    Finset.sum_nonneg (fun k _=>(D.arc_pos k).le)
-  have he : (∑ k ∈ (Finset.univ \ D.outerBlock i j), D.arc k) =
-      (∑ k, D.arc k) - ∑ k ∈ D.outerBlock i j, D.arc k :=
+  have hpos : 0≤D.outerArc i j := Finset.sum_nonneg (fun k _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) k).le)
+  have hcomp : 0≤∑ k∈(Finset.univ\D.outerBlock i j),(Energy.Analytic.RadialStrictVoronoiCover.arc D) k :=
+    Finset.sum_nonneg (fun k _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) k).le)
+  have he : (∑ k ∈ (Finset.univ \ D.outerBlock i j), (Energy.Analytic.RadialStrictVoronoiCover.arc D) k) =
+      (∑ k, (Energy.Analytic.RadialStrictVoronoiCover.arc D) k) - ∑ k ∈ D.outerBlock i j, (Energy.Analytic.RadialStrictVoronoiCover.arc D) k :=
     Finset.sum_sdiff_eq_sub (Finset.subset_univ (D.outerBlock i j))
-  rw [D.arc_sum] at he
+  rw [(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)] at he
   rw [he] at hcomp
   change 0 ≤ 1 - D.outerArc i j at hcomp
   exact ⟨hpos,by linarith⟩
@@ -187,8 +188,8 @@ theorem outerArc_card_bound (hR : R≤(upperRadius : ℝ)) (i j : Fin D.B) :
 theorem outerArc_telescope (i j : Fin D.B) :
     D.outerArc i j=D.boundary.turns j.succ-D.boundary.turns i.castSucc+
       (if i.val≤j.val then 0 else 1) := by
-  unfold outerArc outerBlock RadialStrictVoronoiCover.arc
-  rw [OuterCapGeometry.block_telescope,D.boundary.period]
+  unfold outerArc outerBlock Energy.Analytic.RadialStrictVoronoiCover.arc
+  rw [DiskCovering.N21.Lower.Classification.OuterCapGeometry.block_telescope,D.boundary.period]
   congr 1
   split_ifs <;> simp
 
@@ -222,7 +223,7 @@ theorem actual_four_rod_bound (f : D.Face) {i j : Fin D.B}
     (hi : D.boundary.owner i∈f.val) (hj : D.boundary.owner j∈f.val) :
     4*Real.sin (Real.pi*D.outerArc i j)^2≤16*D.rho^2 := by
   rw [←D.outerArc_chord]
-  exact OuterCapGeometry.four_rod_chord (D.anchor_left_rod i)
+  exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.four_rod_chord (D.anchor_left_rod i)
     (D.witness_rods f hi) (D.witness_rods f hj) (D.anchor_right_rod j)
 
 /-- The short original owner block is physically short and leaves at least
@@ -238,7 +239,7 @@ theorem short_outer_block_bound (hR : R≤(upperRadius : ℝ))
   have hc : 0<c ∧ c<1/2 := by norm_num [c,B14Outer.Data.C4]
   have hρ : 2*D.rho<Real.sin (Real.pi*c) := by
     have hh := D.rho_lt.trans_le hR
-    have hs := B14Outer.sin_four_gt
+    have hs := DiskCovering.N21.Lower.Classification.B14Outer.sin_four_gt
     change 2*(upperRadius : ℝ)<Real.sin (Real.pi*c) at hs
     linarith
   have hbound := D.outerArc_card_bound hR i j
@@ -248,7 +249,7 @@ theorem short_outer_block_bound (hR : R≤(upperRadius : ℝ))
   have hlong : c+8*(boundaryArcCap : ℝ)<1 := by
     norm_num [c,B14Outer.Data.C4,boundaryArcCap]
   have hsmall : D.outerArc i j<c := by
-    rcases OuterCapGeometry.chord_short_side (D.outerArc_bounds i j)
+    rcases DiskCovering.N21.Lower.Classification.OuterCapGeometry.chord_short_side (D.outerArc_bounds i j)
       D.radius_nonneg hc hρ (D.actual_four_rod_bound f hi hj) with hs | hs
     · exact hs
     · linarith
@@ -262,15 +263,15 @@ theorem short_outer_block_bound (hR : R≤(upperRadius : ℝ))
     (Finset.card_le_univ _).trans_eq (Fintype.card_fin _)
   by_contra hn
   have hT : T.card≤9 := by omega
-  have hTsum : (∑ k∈T,D.arc k)≤9*(boundaryArcCap : ℝ) := by
+  have hTsum : (∑ k∈T,(Energy.Analytic.RadialStrictVoronoiCover.arc D) k)≤9*(boundaryArcCap : ℝ) := by
     calc
       _ ≤ ∑ _k∈T,(boundaryArcCap : ℝ) :=
         Finset.sum_le_sum (fun k _=>(D.arc_lt_cap hR k).le)
       _ = (T.card : ℝ)*(boundaryArcCap : ℝ) := by simp
       _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hT) hA
-  have hsum : (∑ k∈T,D.arc k)=1-D.outerArc i j := by
-    change (∑ k∈(Finset.univ\D.outerBlock i j),D.arc k)=1-D.outerArc i j
-    rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ _),D.arc_sum]
+  have hsum : (∑ k∈T,(Energy.Analytic.RadialStrictVoronoiCover.arc D) k)=1-D.outerArc i j := by
+    change (∑ k∈(Finset.univ\D.outerBlock i j),(Energy.Analytic.RadialStrictVoronoiCover.arc D) k)=1-D.outerArc i j
+    rw [Finset.sum_sdiff_eq_sub (Finset.subset_univ _),(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
     rfl
   have h9 : c+9*(boundaryArcCap : ℝ)<1 := by
     norm_num [c,B14Outer.Data.C4,boundaryArcCap]
@@ -283,10 +284,10 @@ theorem actual_outer_pair_short (hR : R≤(upperRadius : ℝ)) (hB : D.B≤14)
     (hi : D.boundary.owner i∈f.val) (hj : D.boundary.owner j∈f.val) :
     (D.outerArc i j<(B14Outer.Data.C4 : ℝ) ∧ (D.outerBlock i j).card+10≤D.B) ∨
     (D.outerArc j i<(B14Outer.Data.C4 : ℝ) ∧ (D.outerBlock j i).card+10≤D.B) := by
-  rcases OuterCapGeometry.choose_short_block hB i j hij with hs | hs
+  rcases DiskCovering.N21.Lower.Classification.OuterCapGeometry.choose_short_block hB i j hij with hs | hs
   · exact Or.inl (D.short_outer_block_bound hR f hi hj hs)
   · exact Or.inr (D.short_outer_block_bound hR f hj hi hs)
 
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

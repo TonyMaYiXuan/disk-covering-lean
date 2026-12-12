@@ -5,8 +5,8 @@ public import DiskCovering.Energy.Schur.HermitianSchur
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhaseCurvature
-open PhaseAffine PhaseNetwork CompactData
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork Exact.Certificate.CompactStream
 open scoped BigOperators
 
 abbrev QVec := Axis → ℚ
@@ -37,7 +37,7 @@ def unit (p : Port) (i : Axis) : ℚ := if i.succ=p then 1 else 0
 def pairForm (p : Pairs) (i : Axis) := unit p.2 i-unit p.1 i
 def scaledCurvature (w b : ℚ) := 8*w*b*(if 0≤b then piSqLow else piSqHigh)
 
-def pairsAt (W : Energy.RoundedSchur.Matrix 70) (m : Modes) : List Term :=
+def pairsAt (W : Energy.Graph.RoundedSchur.Matrix 70) (m : Modes) : List Term :=
   (List.finRange 15).flatMap (fun i => (List.finRange 15).map
     (fun j => ⟨scaledCurvature ((if i < j then (W (port i) (port j):ℚ) else 0)/scale)
       (m.lowerCos.getD (j.val-i.val-1) (-1)),pairForm (i,j)⟩))
@@ -53,16 +53,16 @@ def matrix (ts : List Term) (i j : Axis) : ℚ :=
 
 @[inline] def integralGram (d : ℕ) (get : Axis → Axis → ℚ) : Bool :=
   decide (0 < d ∧ ∀ i j, get i j = ((get i j).num : ℚ)) &&
-    Exact.HermitianSchur.checkSymmetricInt (fun i j => (get i j).num)
+    Energy.Schur.Exact.HermitianSchur.checkSymmetricInt (fun i j => (get i j).num)
 
 def gramCheck (ts : List Term) (d : ℕ) : Bool :=
   let a := Array.ofFn (fun i : Axis => Array.ofFn (fun j : Axis => matrix ts i j*d))
   integralGram d (fun i j => (a.getD i.val #[]).getD j.val 0)
 
-def checkAt (W : Energy.RoundedSchur.Matrix 70) (m : Modes) :=
+def checkAt (W : Energy.Graph.RoundedSchur.Matrix 70) (m : Modes) :=
   decide (m.lowerCos.size=14 ∧ m.v₁.size=14 ∧ m.v₂.size=14 ∧ m.v₃.size=14 ∧
     0≤m.b₁ ∧ 0≤m.b₂ ∧ 0≤m.b₃ ∧ 0≤m.shift ∧ ∀ i : Fin 14,
-      CosineCurvature.check (lo (i.val+1)) (hi (i.val+1)) (m.lowerCos.getD i.val (-1))=true) &&
+      Energy.Analytic.CosineCurvature.check (lo (i.val+1)) (hi (i.val+1)) (m.lowerCos.getD i.val (-1))=true) &&
     gramCheck (pairsAt W m ++ penalties m) m.den
 
 def check (n : Net) (m : Modes) := checkAt (result n) m
@@ -95,7 +95,7 @@ theorem gram_sound (ts : List Term) (d : ℕ) (h : gramCheck ts d=true) (x : Axi
     simp [get, rows, Array.getD_eq_getD_getElem?]
   have sound (g : Axis → Axis → ℚ) (ok : integralGram d g = true) :
       (0 < d ∧ ∀ i j, g i j = ((g i j).num : ℚ)) ∧
-        Exact.HermitianSchur.checkSymmetricInt (fun i j => (g i j).num) = true := by
+        Energy.Schur.Exact.HermitianSchur.checkSymmetricInt (fun i j => (g i j).num) = true := by
     unfold integralGram at ok
     have ⟨a, b⟩ := Bool.and_eq_true_iff.mp ok
     exact ⟨of_decide_eq_true a, b⟩
@@ -106,7 +106,7 @@ theorem gram_sound (ts : List Term) (d : ℕ) (h : gramCheck ts d=true) (x : Axi
   have hA : (fun i j => (get i j).num) = A := by
     funext i j
     rw [eq]
-  have hh := Exact.HermitianSchur.checkSymmetricInt_sound A (hA ▸ h₂) x
+  have hh := Energy.Schur.Exact.HermitianSchur.checkSymmetricInt_sound A (hA ▸ h₂) x
   have he (i j) : (A i j:ℝ)=(d:ℝ)*(matrix ts i j:ℝ) := by
     have a := congrArg (fun q : ℚ => (q:ℝ)) (ha i j)
     push_cast at a
@@ -156,7 +156,7 @@ theorem tangent (m : Modes) (n : Net) (ok : check n m=true) (k : Fin 14) (w : �
     2*(w:ℝ)*(1-Real.cos (2*Real.pi*a))+4*Real.pi*w*Real.sin (2*Real.pi*a)*(x-a)+
       (scaledCurvature w c:ℝ)/2*(x-a)^2 ≤ 2*w*(1-Real.cos (2*Real.pi*x)) := by
   obtain ⟨_,_,_,_,_,_,_,_,all⟩ := of_decide_eq_true (Bool.and_eq_true_iff.mp ok).1
-  have a₁ := CosineCurvature.pair_tangent _ _ _ (all k) w a x (by exact_mod_cast hw) ha hx
+  have a₁ := Energy.Analytic.CosineCurvature.pair_tangent _ _ _ (all k) w a x (by exact_mod_cast hw) ha hx
   have a₂ := mul_le_mul_of_nonneg_right (scaled_le w (m.lowerCos.getD k.val (-1)) hw) (sq_nonneg (x-a))
   dsimp
   linarith only [a₁,a₂]
@@ -173,4 +173,4 @@ def read : Reader Modes := fun c => do
   let (d,c) ← readNat c
   return (⟨v.toArray,x.toArray,y.toArray,z.toArray,t,u,w,e,d⟩,c)
 
-end DiskCovering.N24.B15.Rings.Phase.PhaseCurvature
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature

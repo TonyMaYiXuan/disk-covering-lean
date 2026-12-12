@@ -17,9 +17,9 @@ In particular repeated supporters are allowed at nonconsecutive shell slots.
 The resulting raw domain includes folded support sequences and retains the
 actual unoriented short-path and empty-support-interval constraints.
 -/
-namespace DiskCovering.N27.Residual.PhaseSupportDomain
+namespace DiskCovering.N27.Lower.Residual.PhaseSupportDomain
 
-open Classification Classification.SupportAccounting
+open DiskCovering.N27.Lower.Classification Classification.SupportAccounting
 open scoped BigOperators
 
 def parents : List (ℕ × ℕ) := [(16,9),(16,10),(17,8),(17,9)]
@@ -38,8 +38,8 @@ def secondPrice (b K m : ℕ) : ℚ :=
 
 def CountBudget (b k K m : ℕ) : Prop :=
   K+m≤k ∧ m≤K ∧ (K=k ∨ 0<m) ∧
-  (9/5)*PhaseSupportGap.piLower<firstPrice b K m ∧
-  (3/2)*PhaseSupportGap.piLower<secondPrice b K m
+  (9/5)*DiskCovering.N27.Lower.Residual.PhaseSupportGap.piLower<firstPrice b K m ∧
+  (3/2)*DiskCovering.N27.Lower.Residual.PhaseSupportGap.piLower<secondPrice b K m
 
 instance (b k K m : ℕ) : Decidable (CountBudget b k K m) := by
   unfold CountBudget
@@ -135,23 +135,23 @@ noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R) {b k : ℕ}
 
 theorem actual_count_budget (hB : C.owners.card=b) (hk : C.interfaceShell.card=k) :
-    CountBudget b k (used (BoundaryLabels.support C hB hk)).card
-      (repeated (BoundaryLabels.support C hB hk)).card := by
-  let u := BoundaryLabels.support C hB hk
+    CountBudget b k (used (Classification.BoundaryLabels.support C hB hk)).card
+      (repeated (Classification.BoundaryLabels.support C hB hk)).card := by
+  let u := Classification.BoundaryLabels.support C hB hk
   refine ⟨used_add_repeated_le u,repeated_le_used u,?_,?_,?_⟩
   · by_cases he : (used u).card=k
     · exact Or.inl he
     · right
       have hbudget := used_add_repeated_le u
       exact repeated_pos_of_used_lt u (by omega)
-  · have hp := BoundaryLabels.paid_bound C hB hk
-    have hpi := PhaseSupportGap.pi_lower
+  · have hp := Classification.BoundaryLabels.paid_bound C hB hk
+    have hpi := DiskCovering.N27.Lower.Residual.PhaseSupportGap.pi_lower
     refine Rat.cast_lt (K := ℝ).mp ?_
     dsimp [firstPrice]
     push_cast
     linarith
-  · have hp := BoundaryLabels.second_paid_bound C hB hk
-    have hpi := PhaseSupportGap.pi_lower
+  · have hp := Classification.BoundaryLabels.second_paid_bound C hB hk
+    have hpi := DiskCovering.N27.Lower.Residual.PhaseSupportGap.pi_lower
     refine Rat.cast_lt (K := ℝ).mp ?_
     dsimp [secondPrice]
     push_cast
@@ -159,24 +159,24 @@ theorem actual_count_budget (hB : C.owners.card=b) (hk : C.interfaceShell.card=k
 
 theorem actual_counts (hB : C.owners.card=b) (hk : C.interfaceShell.card=k)
     (hp : (b,k)∈parents) :
-    ((used (BoundaryLabels.support C hB hk)).card,
-      (repeated (BoundaryLabels.support C hB hk)).card)∈allowedCounts b k :=
+    ((used (Classification.BoundaryLabels.support C hB hk)).card,
+      (repeated (Classification.BoundaryLabels.support C hB hk)).card)∈allowedCounts b k :=
   counts_of_budget hp (actual_count_budget C hB hk)
 
 theorem actual_multiplicity_le_three (hB : C.owners.card=b) (hk : C.interfaceShell.card=k)
     (hp : (b,k)∈parents) (o : Fin b) :
-    multiplicity (BoundaryLabels.support C hB hk) o≤3 :=
+    multiplicity (Classification.BoundaryLabels.support C hB hk) o≤3 :=
   multiplicity_le_three _ (shell_le_counts_add_one hp (actual_counts C hB hk hp)) o
 
 /-- Entirely necessary conditions on the actual ordered shell slots. The
 span is shortest cyclic span, so this does not select an owner orientation. -/
 def RawDomain {n : ℕ} (u : Fin k → Fin (n+1)) : Prop :=
   ((used u).card,(repeated u).card)∈allowedCounts (n+1) k ∧
-  (∀ o,SupportAccounting.multiplicity u o≤3) ∧
-  (∀ j,ShortPaths.cyclicSpan (u j) (u (finRotate k j))≤n+1-12) ∧
-  (n+1≤16 → ∀ j,ShortPaths.cyclicSpan (u j)
+  (∀ o,Classification.SupportAccounting.multiplicity u o≤3) ∧
+  (∀ j,Classification.ShortPaths.cyclicSpan (u j) (u (finRotate k j))≤n+1-12) ∧
+  (n+1≤16 → ∀ j,Classification.ShortPaths.cyclicSpan (u j)
     (u (finRotate k (finRotate k j)))≤n+1-10) ∧
-  PhaseSupportGap.HitsEvery (n+1-10) u
+  DiskCovering.N27.Lower.Residual.PhaseSupportGap.HitsEvery (n+1-10) u
 
 instance {n : ℕ} (u : Fin k → Fin (n+1)) : Decidable (RawDomain u) := by
   unfold RawDomain
@@ -184,22 +184,22 @@ instance {n : ℕ} (u : Fin k → Fin (n+1)) : Decidable (RawDomain u) := by
 
 theorem actual_raw_domain {n : ℕ} (hB : C.owners.card=n+1)
     (hk : C.interfaceShell.card=k) (hp : (n+1,k)∈parents) :
-    RawDomain (BoundaryLabels.support C hB hk) := by
+    RawDomain (Classification.BoundaryLabels.support C hB hk) := by
   refine ⟨actual_counts C hB hk hp,actual_multiplicity_le_three C hB hk hp,?_,?_,?_⟩
   · intro j
-    exact BoundaryLabels.support_neighbor_span C hB hk j
+    exact Classification.BoundaryLabels.support_neighbor_span C hB hk j
   · intro hn j
-    exact BoundaryLabels.support_two_step_span C hB hn hk j
+    exact Classification.BoundaryLabels.support_two_step_span C hB hn hk j
   · have hBcase : n+1=16 ∨ n+1=17 := by
       simp only [parents,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hp
       rcases hp with hp|hp|hp|hp <;> omega
     rcases hBcase with he|he
     · have hn : n=15 := by omega
       subst n
-      exact PhaseSupportGap.b16_hits_every_six C hB hk
+      exact DiskCovering.N27.Lower.Residual.PhaseSupportGap.b16_hits_every_six C hB hk
     · have hn : n=16 := by omega
       subst n
-      exact PhaseSupportGap.b17_hits_every_seven C hB hk
+      exact DiskCovering.N27.Lower.Residual.PhaseSupportGap.b17_hits_every_seven C hB hk
 
 end
-end DiskCovering.N27.Residual.PhaseSupportDomain
+end DiskCovering.N27.Lower.Residual.PhaseSupportDomain

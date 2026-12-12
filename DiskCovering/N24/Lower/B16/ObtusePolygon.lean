@@ -4,8 +4,8 @@ public import DiskCovering.N24.Lower.B16.ChordSupport
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.ObtusePolygon
-open OriginalFacePrice ChordSupport
+namespace DiskCovering.N24.Lower.B16.ObtusePolygon
+open DiskCovering.N24.Lower.B16.OriginalFacePrice DiskCovering.N24.Lower.B16.ChordSupport
 noncomputable section
 
 def fee (h z : ℝ) := obtuse (Real.sqrt z/2) h
@@ -128,4 +128,4 @@ theorem bounds {P v z q s p h line : ℝ} (hp : h∈Set.Icc (0:ℝ) 1)
   rwa [e₃] at H
 
 end
-end DiskCovering.N24.B16.ObtusePolygon
+end DiskCovering.N24.Lower.B16.ObtusePolygon

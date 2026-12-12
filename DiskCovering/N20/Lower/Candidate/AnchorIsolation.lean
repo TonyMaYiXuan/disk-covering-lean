@@ -17,7 +17,8 @@ No assumption is made that the free centers or face witnesses are close to
 the reference realization.  Only the anchor displacement is bounded.
 -/
 
-namespace DiskCovering.N20.AnchorIsolation
+namespace DiskCovering.N20.Lower.Candidate.AnchorIsolation
+open Geometry.Basic (dot sqNorm vsub)
 
 open scoped BigOperators
 
@@ -79,7 +80,7 @@ theorem realization_eq_of_anchor_ball
     z = zStar := by
   let d := displacement z zStar
   have hd0 : d fixed = (0, 0) := by simp [d, displacement, vsub, hfixed]
-  apply DiskCovering.AnchorIsolation.realization_eq_of_augmented_positive
+  apply Energy.Graph.AnchorIsolation.realization_eq_of_augmented_positive
     (fun e => (tail e, head e)) anchor zStar z w mu t gamma nu lam (radius^2)
     hw hmu hgamma hnu hcontact hrod hunitStar hunit (hstationary d hd0) hball hconstants
   intro hz
@@ -107,4 +108,4 @@ theorem isolation_constants20 :
     (2 : ℝ) * 200 * (9 / 1000 : ℝ) ^ 2 * (11 / 100 : ℝ) ^ 2 < 11 / 25000 := by
   norm_num
 
-end DiskCovering.N20.AnchorIsolation
+end DiskCovering.N20.Lower.Candidate.AnchorIsolation

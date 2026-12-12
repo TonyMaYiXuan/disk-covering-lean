@@ -8,9 +8,11 @@ public import DiskCovering.Geometry.Radial.BoundaryFaceCount
 /-! Counts refer to the complete original Voronoi face family. In
 particular `capCount` counts genuine OOO faces, and a source subnetwork
 cannot silently redefine it. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi CentralBarrier CentralRootBlock TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -30,7 +32,7 @@ theorem mem_outerFaces (f : D.Face) : f ∈ D.outerFaces ↔ f.val ⊆ D.boundar
   simp only [outerFaces, Finset.mem_filter, Finset.mem_univ, true_and]
 
 theorem centralFaces_image : D.centralFaces.image Subtype.val =
-    CentralPatchEuler.faceSets D.center D.centralBlock := by
+    DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center D.centralBlock := by
   ext s
   constructor
   · intro hs
@@ -41,12 +43,12 @@ theorem centralFaces_image : D.centralFaces.image Subtype.val =
     exact Finset.mem_image.mpr ⟨⟨s, hf⟩, (D.mem_centralFaces _).mpr hQ, rfl⟩
 
 theorem centralFaces_card : D.centralFaces.card =
-    (CentralPatchEuler.faceSets D.center D.centralBlock).card := by
+    (DiskCovering.Geometry.CentralPatch.CentralPatchEuler.faceSets D.center D.centralBlock).card := by
   rw [← D.centralFaces_image, Finset.card_image_of_injective _ Subtype.val_injective]
 
 theorem full_face_count : Fintype.card D.Face + D.B + 2 = 2 * D.m := by
   rw [Fintype.card_coe]
-  exact BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  exact DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
 
 theorem central_face_count' : D.centralFaces.card + D.centralShell.card + 2 =
     2 * D.centralBlock.card := by
@@ -137,4 +139,4 @@ theorem unique_deep_radius (hz : D.centralDeep.card = 1)
   simpa [sqDist, sqNorm] using h
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

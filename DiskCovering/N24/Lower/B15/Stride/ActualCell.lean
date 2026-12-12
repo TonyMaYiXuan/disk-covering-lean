@@ -5,8 +5,10 @@ public import DiskCovering.N24.Lower.B15.Stride.ActualFrame
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride
-open Circle CoreLabels CoreCatalogue B14 Rings
+namespace DiskCovering.N24.Lower.B15.Stride
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Circle Circle.CoreLabels Circle.CoreCatalogue DiskCovering.N24.Lower.B14 DiskCovering.N24.Lower.B15.Rings
 open scoped Classical
 
 noncomputable section
@@ -16,7 +18,7 @@ variable (hb : D.B=15) (a : Action) (L : Labels D C) (g : Core)
 /-- Follow the actual prefix angles through the frozen bisections. At the leaf
 the original centers and their energy are reconstructed in those same labels. -/
 theorem actual_cell (hr : R≤comparisonRadius) (classified : (family D C L).image vertices=pattern g a)
-    {index : ℕ} (entry : Layout.Data.stride[index]?=some (g.val*390625+digits 5 (widthAt D C H a))) :
+    {index : ℕ} (entry : Rings.LayoutData.Layout.Data.stride[index]?=some (g.val*390625+digits 5 (widthAt D C H a))) :
     ∃ (c : Cell) (F : Frame D C H hb a L g c),Cells.Realizes (Cells.m c) (Cells.vertex c) F.phase := by
   let k:=Tree.lookup entry
   let seed:=Tree.seed k
@@ -38,4 +40,4 @@ theorem actual_cell (hr : R≤comparisonRadius) (classified : (family D C L).ima
   exact ⟨f,E,angle.symm ▸ leaf⟩
 
 end
-end DiskCovering.N24.B15.Stride
+end DiskCovering.N24.Lower.B15.Stride

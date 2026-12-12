@@ -18,7 +18,10 @@ optimality is included in DistanceInterface.  It records actual distances.
 The sharp lower bound requires additional arguments beyond energy_le.
 -/
 
-namespace DiskCovering.N22.Candidate.Joint
+namespace DiskCovering.N22.Lower.Candidate.Joint
+open Root (anchorOwners anchors cosHalf cosHalf_pos cosHalf_sq_gt cosineHi cosine_bounds denominator denominator_pos faces radius_pos radius_sq_mul_denominator)
+open Energy.Graph (weightedEnergy)
+open Geometry.Basic (sqNorm)
 open scoped BigOperators
 noncomputable section
 
@@ -256,4 +259,4 @@ theorem radius_le_of_energy_lower {r : ℝ} (hr : 0 ≤ r) (D : DistanceInterfac
   nlinarith [radius_pos]
 
 end
-end DiskCovering.N22.Candidate.Joint
+end DiskCovering.N22.Lower.Candidate.Joint

@@ -8,21 +8,21 @@ public import DiskCovering.N15.Root.SparseJacobian
 namespace DiskCovering.N15.Root
 
 def derivativeFold (a : Array ℤ) (p : Quadratic) (x : ℕ → ℤ) (q w : ℤ) : Array ℤ :=
-  let a := p.linear.foldl (fun a t => SparseAccum.sparseAdd a t.2 (w * t.1 * q)) a
+  let a := p.linear.foldl (fun a t => Exact.Matrix.SparseAccum.sparseAdd a t.2 (w * t.1 * q)) a
   p.quadratic.foldl (fun a t =>
-    let a := SparseAccum.sparseAdd a t.2.1 (w * t.1 * x t.2.2)
-    SparseAccum.sparseAdd a t.2.2 (w * t.1 * x t.2.1)) a
+    let a := Exact.Matrix.SparseAccum.sparseAdd a t.2.1 (w * t.1 * x t.2.2)
+    Exact.Matrix.SparseAccum.sparseAdd a t.2.2 (w * t.1 * x t.2.1)) a
 
 theorem derivativeFold_eq_sparseFold (a : Array ℤ) (p : Quadratic)
     (x : ℕ → ℤ) (q w : ℤ) :
-    derivativeFold a p x q w = SparseAccum.sparseFold a (derivativeTerms p x q w) := by
-  simp [derivativeFold, derivativeTerms, SparseAccum.sparseFold,
+    derivativeFold a p x q w = Exact.Matrix.SparseAccum.sparseFold a (derivativeTerms p x q w) := by
+  simp [derivativeFold, derivativeTerms, Exact.Matrix.SparseAccum.sparseFold,
     List.foldl_append, List.foldl_map, List.foldl_flatMap]
 
 @[simp] theorem derivativeFold_size (a : Array ℤ) (p : Quadratic)
     (x : ℕ → ℤ) (q w : ℤ) : (derivativeFold a p x q w).size = a.size := by
   rw [derivativeFold_eq_sparseFold]
-  exact SparseAccum.sparseFold_size a (derivativeTerms p x q w)
+  exact Exact.Matrix.SparseAccum.sparseFold_size a (derivativeTerms p x q w)
 
 theorem derivativeFold_read (a : Array ℤ) (p : Quadratic) (x : ℕ → ℤ)
     (q w : ℤ) (j : ℕ) (hj : j < a.size) :

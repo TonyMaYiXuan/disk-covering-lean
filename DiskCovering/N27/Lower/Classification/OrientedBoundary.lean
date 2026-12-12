@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.ActualFaces
+public import DiskCovering.N27.Lower.Classification.Bundle02
 public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 public import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
 
@@ -10,20 +10,19 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
 Actual positive face orientations and their reduced directed boundary.
 
 These proofs are re-bound to the shared `UnitDiskVoronoi.VoronoiFace` and
-its original circumcenter witness.  The earlier N16 source was inspected
-only as a proof template; this module imports no other disk count and
-inherits none of its numeric or classification assumptions.
-The actual consumer is `BlockBoundary.lean` in the same N27 directory.
+its original circumcenter witness.  This module imports only the N27 boundary definitions and shared geometry library.
 -/
 
-namespace DiskCovering.N27.Classification.ActualFaceGeometry
+namespace DiskCovering.N27.Lower.Classification.ActualFaceGeometry
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve cross dot sqDist_pos sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 set_option maxHeartbeats 0
 
-abbrev Face {m : ℕ} (centers : Fin m → Point) := UnitDiskVoronoi.VoronoiFace centers
+abbrev Face {m : ℕ} (centers : Fin m → Point) := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace centers
 
 private theorem sqDist_difference_change (p q a b : Point) :
     (sqDist q b - sqDist q a) - (sqDist p b - sqDist p a) =
@@ -125,7 +124,7 @@ circumcenter witnesses provide the two exclusive third owners. -/
 theorem Face.shared_pair_opposite {m : ℕ}
     {centers : Fin m → Point} (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -167,7 +166,7 @@ two sites. The third labels are genuine members of the respective faces. -/
 theorem Face.distinct_shared_pair_opposite {m : ℕ}
     {centers : Fin m → Point} (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -236,7 +235,7 @@ theorem Face.positive_labels {m : ℕ} {centers : Fin m → Point}
 
 theorem Face.positive_orientation {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : Face centers) :
     0 < cross (vsub (centers f.positiveSecond) (centers (f.labels 0)))
       (vsub (centers f.positiveThird) (centers (f.labels 0))) := by
@@ -261,7 +260,7 @@ theorem Face.positive_orientation {m : ℕ} {centers : Fin m → Point}
 /-- The shoelace sum of each oriented actual face is strictly positive. -/
 theorem Face.positive_edges_area {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : Face centers) :
     0 < ∑ e ∈ f.positiveEdges, cross (centers e.1) (centers e.2) := by
   classical
@@ -291,7 +290,7 @@ end
 
 theorem Face.positive_edge_side {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : Face centers) (e : Fin m × Fin m) (he : e ∈ f.positiveEdges) :
     e.1 ≠ e.2 ∧ ∃ k, e.1 ≠ k ∧ e.2 ≠ k ∧ e.1 ∈ f.val ∧ e.2 ∈ f.val ∧ k ∈ f.val ∧
       0 < cross (vsub (centers e.2) (centers e.1)) (vsub (centers k) (centers e.1)) := by
@@ -330,7 +329,7 @@ theorem Face.positive_edge_side {m : ℕ} {centers : Fin m → Point}
 theorem positive_actual_edge_unique {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -380,7 +379,7 @@ site pair that occurs in exactly one of those faces. -/
 theorem actual_faces_have_free_edge {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -397,15 +396,15 @@ theorem actual_faces_have_free_edge {m : ℕ} {centers : Fin m → Point}
       e ∈ f.positiveEdges → e ∈ g.positiveEdges → f = g := by
     intro f hf g hg e he1 he2
     exact positive_actual_edge_unique hinj hnoThree hnoFour hnoBoundary f g e he1 he2
-  obtain ⟨e, he, hcount⟩ := FiniteOrientedBoundary.exists_free_edge
+  obtain ⟨e, he, hcount⟩ := DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary.exists_free_edge
     faces Face.positiveEdges centers hne hpositive hunique
   obtain ⟨f, hf, hef⟩ := Finset.mem_biUnion.mp he
   have hdist := (f.positive_edge_side hnoThree e hef).1
   refine ⟨e.1, e.2, hdist, ?_⟩
-  have heq : FiniteOrientedBoundary.incidentFaces faces Face.positiveEdges e =
+  have heq : DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary.incidentFaces faces Face.positiveEdges e =
       faces.filter (fun f => e.1 ∈ f.val ∧ e.2 ∈ f.val) := by
     ext g
-    simp only [FiniteOrientedBoundary.incidentFaces, Finset.mem_filter]
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary.incidentFaces, Finset.mem_filter]
     rw [g.positive_edge_iff_pair e hdist]
   simpa [heq] using hcount
 
@@ -451,7 +450,7 @@ private theorem Face.positive_edges_flow {m : ℕ}
 /-- The reduced directed boundary has no loop and never keeps both directions. -/
 theorem actualDirectedBoundary_simple {m : ℕ} {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (faces : Finset (Face centers)) :
     (∀ e ∈ actualDirectedBoundary faces, e.1 ≠ e.2) ∧
       (∀ e ∈ actualDirectedBoundary faces, e.swap ∉ actualDirectedBoundary faces) := by
@@ -469,7 +468,7 @@ theorem actualDirectedBoundary_simple {m : ℕ} {centers : Fin m → Point}
 theorem actualDirectedBoundary_balanced {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -530,7 +529,7 @@ have canceled. No geometric interpretation of the canceled edges is needed. -/
 theorem actualDirectedBoundary_sum {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      DiskCovering.Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -579,4 +578,4 @@ end
 
 
 
-end DiskCovering.N27.Classification.ActualFaceGeometry
+end DiskCovering.N27.Lower.Classification.ActualFaceGeometry

@@ -16,9 +16,11 @@ coordinate points.  In particular the G estimate uses ONE outer centre for
 every edge charged to that owner; it is not a separate allowance per edge.
 -/
 
-namespace DiskCovering.N20.Classification.CapacityGeometry
+namespace DiskCovering.N20.Lower.Classification.CapacityGeometry
+open Geometry.Radial (length_vsmul_nonneg sqDist_swap)
+open Geometry.Basic (blend cross dot dot_comm dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq sqDist_eq sqNorm sqNorm_pos vadd vsmul vsub)
 
-open CapacityPoints RepeatGap SupportLines VectorAngle RelativeBoundaryAngle
+open DiskCovering.N20.Lower.Classification.CapacityPoints DiskCovering.N20.Lower.Classification.RepeatGap DiskCovering.N20.Lower.Classification.SupportLines Geometry.Basic.VectorAngle Geometry.Wheel.RelativeBoundaryAngle
 
 noncomputable section
 
@@ -84,7 +86,7 @@ theorem responsibility_radial_lower {U a lo hi : ℝ} {b : Point}
     calc
       _ = dot b (vadd (unitPoint lo) (unitPoint hi)) := by unfold dot vadd; ring
       _ = _ := by
-        rw [CircleArcConvexity.unit_pair_sum]
+        rw [Geometry.Circle.CircleArcConvexity.unit_pair_sum]
         have hangle : (hi-lo)/2 = Real.pi*a := by linarith
         rw [hangle]
         unfold dot vsmul
@@ -290,7 +292,7 @@ theorem supported_edge_in_owner_disk {b w x y : Point} {U t : ℝ}
     (hb : sqDist b w ≤ U^2) (hx : sqDist x w ≤ U^2)
     (hy : sqDist y w ≤ U^2) : sqDist (blend t x y) b ≤ (2*U)^2 := by
   have hp := blend_sqDist_le ht0 ht1 hx hy
-  have h := TwoDiskFiveCycle.same_disk_sqDist_le hp hb
+  have h := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hp hb
   nlinarith only [h]
 
 /-- A vertex within U of the origin gives the stronger acos endpoint cap.
@@ -332,7 +334,7 @@ theorem angle_self_of_pos {x : Point} (hx : 0 < length x) : angle x x = 0 := by
 
 theorem angle_zero_of_cross_dot {x y : Point}
     (hc : cross x y = 0) (hd : 0 < dot x y) : angle x y = 0 := by
-  have h := WheelTriangleGeometry.cross_sq_add_dot_sq x y
+  have h := Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq x y
   rw [hc,← length_sq x,← length_sq y] at h
   have hp0 : 0 ≤ length x*length y := mul_nonneg (length_nonneg x) (length_nonneg y)
   have he : dot x y = length x*length y := by nlinarith
@@ -466,7 +468,7 @@ theorem segment_direction_diameter {x y : Point}
   have hy : y ≠ (0,0) := by simpa [blend] using havoid 0 (by norm_num) (by norm_num)
   have hx0 : 0 < length x := Real.sqrt_pos.mpr (sqNorm_pos x hx)
   have hy0 : 0 < length y := Real.sqrt_pos.mpr (sqNorm_pos y hy)
-  have hid := WheelTriangleGeometry.cross_sq_add_dot_sq x y
+  have hid := Geometry.Wheel.WheelTriangleGeometry.cross_sq_add_dot_sq x y
   rw [hc,← length_sq x,← length_sq y] at hid
   have hd : 0 < dot x y := by
     dsimp [SupportedCycle.AngularStep.denominator] at hden
@@ -544,4 +546,4 @@ theorem origin_edge_direction_diameter {b w x y : Point} {U a t s : ℝ}
   linarith
 
 end
-end DiskCovering.N20.Classification.CapacityGeometry
+end DiskCovering.N20.Lower.Classification.CapacityGeometry

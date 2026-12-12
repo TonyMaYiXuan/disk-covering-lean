@@ -7,7 +7,7 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPhaseSharp
 /-! A pair of arbitrary pointwise port allowances is priced at their
 common actual phase. The allowances can include any proved radial or
 same-owner bonus; none is optimized independently of that phase. -/
-namespace DiskCovering.N23.Geometry.SharedEarPhase
+namespace DiskCovering.N23.Lower.Geometry.SharedEarPhase
 
 noncomputable section
 
@@ -31,4 +31,4 @@ theorem port_pair_price {v₀ v₁ b₀ b₁ p k e₀ e₁ η : ℝ}
   nlinarith only [h₀,h₁,hq]
 
 end
-end DiskCovering.N23.Geometry.SharedEarPhase
+end DiskCovering.N23.Lower.Geometry.SharedEarPhase

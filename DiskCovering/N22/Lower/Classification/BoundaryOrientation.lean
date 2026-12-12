@@ -16,10 +16,11 @@ site edge.  The exclusive third site of the same actual face lies on that
 same side.  No radial ordering of the center polygon is assumed.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (cross vsub)
 
-open UnitDiskVoronoi Filter
-open UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.UnitDiskVoronoi Filter
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 open scoped Topology
 noncomputable section
 
@@ -32,7 +33,7 @@ including at the final cyclic seam. -/
 theorem boundary_transition_cross_negative (i : Fin D.B) :
     cross (vsub (D.center (D.boundary.owner (D.boundary.next i)))
       (D.center (D.boundary.owner i))) (D.boundary.switch i)<0 :=
-  BoundaryFaceOrientation.switch_cross_negative D.boundary D.normalizedCover D.rho_half i
+  Geometry.Radial.BoundaryFaceOrientation.switch_cross_negative D.boundary D.normalizedCover D.rho_half i
 
 theorem boundary_face_third_left (i : Fin D.B) (f : D.Face)
     (ha : D.boundary.owner i∈f.val)
@@ -42,7 +43,7 @@ theorem boundary_face_third_left (i : Fin D.B) (f : D.Face)
     0<cross
       (vsub (D.center (D.boundary.owner (D.boundary.next i))) (D.center (D.boundary.owner i)))
       (vsub (D.center k) (D.center (D.boundary.owner i))) :=
-  BoundaryFaceOrientation.boundary_face_third_left D.boundary D.normalizedCover D.rho_half
+  Geometry.Radial.BoundaryFaceOrientation.boundary_face_third_left D.boundary D.normalizedCover D.rho_half
     i f ha hb hk hka hkb
 
 /-- The original counterclockwise owner pair is the positive edge of its
@@ -88,4 +89,4 @@ end StrictVoronoiCover
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

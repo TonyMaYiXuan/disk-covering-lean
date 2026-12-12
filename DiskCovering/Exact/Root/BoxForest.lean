@@ -4,7 +4,7 @@ public import DiskCovering.Exact.Root.ClosedBox
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Exact.Root
 
 /-- A closed-box forest with optional narrowing justified on the actual
 admissible points. Leaves carry the original certificate labels. -/
@@ -69,7 +69,7 @@ theorem excludes {P : (Fin n → ℝ) → Prop}
     exact leaf_sound x hx hp
   | @split b axis cut left right ihl ihr =>
     intro x hx hp ha
-    rcases ClosedBox.split_covers b axis cut hx with hleft | hright
+    rcases DiskCovering.Exact.Root.ClosedBox.split_covers b axis cut hx with hleft | hright
     · exact ihl leaf_sound.1 x hleft hp ha
     · exact ihr leaf_sound.2 x hright hp ha
   | tighten contains _ ih =>
@@ -77,4 +77,4 @@ theorem excludes {P : (Fin n → ℝ) → Prop}
     exact ih leaf_sound x (contains x ha hx) hp ha
 
 end BoxForest
-end DiskCovering
+end DiskCovering.Exact.Root

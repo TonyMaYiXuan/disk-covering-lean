@@ -26,42 +26,42 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.Endpoints.Block022
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.Endpoints
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.Endpoints.NineExterior
 
-open Classification AngularFrame AngularRoles
+open DiskCovering.N25.Lower.Classification DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularRoles
 
 def certified : Fin 23 → {spec : Spec // ∀ {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (P : NineCore.Actual.Parameters C)
-    (_hB : C.boundary.count=15) (m : Map), Domain C D P m spec → False} := ![
-  ⟨Block000.spec, Block000.impossible⟩,
-  ⟨Block001.spec, Block001.impossible⟩,
-  ⟨Block002.spec, Block002.impossible⟩,
-  ⟨Block003.spec, Block003.impossible⟩,
-  ⟨Block004.spec, Block004.impossible⟩,
-  ⟨Block005.spec, Block005.impossible⟩,
-  ⟨Block006.spec, Block006.impossible⟩,
-  ⟨Block007.spec, Block007.impossible⟩,
-  ⟨Block008.spec, Block008.impossible⟩,
-  ⟨Block009.spec, Block009.impossible⟩,
-  ⟨Block010.spec, Block010.impossible⟩,
-  ⟨Block011.spec, Block011.impossible⟩,
-  ⟨Block012.spec, Block012.impossible⟩,
-  ⟨Block013.spec, Block013.impossible⟩,
-  ⟨Block014.spec, Block014.impossible⟩,
-  ⟨Block015.spec, Block015.impossible⟩,
-  ⟨Block016.spec, Block016.impossible⟩,
-  ⟨Block017.spec, Block017.impossible⟩,
-  ⟨Block018.spec, Block018.impossible⟩,
-  ⟨Block019.spec, Block019.impossible⟩,
-  ⟨Block020.spec, Block020.impossible⟩,
-  ⟨Block021.spec, Block021.impossible⟩,
-  ⟨Block022.spec, Block022.impossible⟩]
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (P : Core.NineCore.Actual.Parameters C)
+    (_hB : C.boundary.count=15) (m : Map), Domain C D P m spec → False} := (fun k => match k.val with
+  | 0 => ⟨Block000.spec, Block000.impossible⟩
+  | 1 => ⟨Block001.spec, Block001.impossible⟩
+  | 2 => ⟨Block002.spec, Block002.impossible⟩
+  | 3 => ⟨Block003.spec, Block003.impossible⟩
+  | 4 => ⟨Block004.spec, Block004.impossible⟩
+  | 5 => ⟨Block005.spec, Block005.impossible⟩
+  | 6 => ⟨Block006.spec, Block006.impossible⟩
+  | 7 => ⟨Block007.spec, Block007.impossible⟩
+  | 8 => ⟨Block008.spec, Block008.impossible⟩
+  | 9 => ⟨Block009.spec, Block009.impossible⟩
+  | 10 => ⟨Block010.spec, Block010.impossible⟩
+  | 11 => ⟨Block011.spec, Block011.impossible⟩
+  | 12 => ⟨Block012.spec, Block012.impossible⟩
+  | 13 => ⟨Block013.spec, Block013.impossible⟩
+  | 14 => ⟨Block014.spec, Block014.impossible⟩
+  | 15 => ⟨Block015.spec, Block015.impossible⟩
+  | 16 => ⟨Block016.spec, Block016.impossible⟩
+  | 17 => ⟨Block017.spec, Block017.impossible⟩
+  | 18 => ⟨Block018.spec, Block018.impossible⟩
+  | 19 => ⟨Block019.spec, Block019.impossible⟩
+  | 20 => ⟨Block020.spec, Block020.impossible⟩
+  | 21 => ⟨Block021.spec, Block021.impossible⟩
+  | _ => ⟨Block022.spec, Block022.impossible⟩)
 
-theorem exclude {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data C.center C.centralBlock)
-    (P : NineCore.Actual.Parameters C) (hB : C.boundary.count=15) (k : Fin 23) (m : Map) :
-    «matches» (certified k).val (PhysicalWord.supporter C D P hB) (NineCore.Actual.actualFaces C D P) m=false := by
-  cases h : «matches» (certified k).val (PhysicalWord.supporter C D P hB) (NineCore.Actual.actualFaces C D P) m
+theorem exclude {ρ : ℝ} (C : Prepared25 ρ) (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock)
+    (P : Core.NineCore.Actual.Parameters C) (hB : C.boundary.count=15) (k : Fin 23) (m : Map) :
+    «matches» (certified k).val (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) (Core.NineCore.Actual.actualFaces C D P) m=false := by
+  cases h : «matches» (certified k).val (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.supporter C D P hB) (Core.NineCore.Actual.actualFaces C D P) m
   · rfl
   · exact ((certified k).property C D P hB m (domain C D P m hB _ h)).elim
 
-end DiskCovering.N25.B15.NineExterior.Endpoints
+end DiskCovering.N25.Lower.B15.K9.Exterior.Endpoints.NineExterior

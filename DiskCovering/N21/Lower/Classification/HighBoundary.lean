@@ -5,7 +5,7 @@ public import DiskCovering.N21.Lower.Classification.SixDisk.Geometry
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover
 
 variable {R : ℝ} (D : StrictVoronoiCover R)
     (hR : R ≤ (upperRadius : ℝ))
@@ -19,7 +19,7 @@ theorem boundary_le_fourteen : D.B ≤ 14 := by
   by_contra hnot
   have hB : 15 ≤ D.B := by omega
   obtain ⟨hn,hc,hr⟩ := D.high_boundary_actual_six_cover hR hB
-  have hl := SixDisk.cover_lower_bound_of_le_six hn hc
+  have hl := DiskCovering.N21.Lower.Classification.SixDisk.cover_lower_bound_of_le_six hn hc
   exact (not_lt_of_ge hl) hr
 
 theorem not_boundary_ge_fifteen (hB : 15 ≤ D.B) : False := by
@@ -32,4 +32,4 @@ theorem boundary_cases : D.B = 12 ∨ D.B = 13 ∨ D.B = 14 := by
   have hu := D.boundary_le_fourteen hR
   omega
 
-end DiskCovering.N21.Classification.StrictVoronoiCover
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover

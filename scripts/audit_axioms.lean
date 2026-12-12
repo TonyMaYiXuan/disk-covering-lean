@@ -13,6 +13,30 @@ private meta def caseNumber? (mod : Name) : Option Nat := do
   guard (part == s!"N{n}")
   return n
 
+/-- The namespace part of `name`: the components before its first prefix that is itself declared.
+Identifiers such as `N2Bound` (and auxiliaries such as `N2Bound.eq_1`) are not namespaces. -/
+private meta def namespacePart (declared : Name → Bool) (name : Name) : Name := Id.run do
+  let mut pre := Name.anonymous
+  for c in name.components do
+    let next := pre ++ c
+    if declared next then return pre
+    pre := next
+  return name.getPrefix
+
+/-- A namespace component naming another case (`N<k>` or `N<k>Suffix`, `k ≠ n`). -/
+private meta def foreignCaseTag? (n : Nat) (ns : Name) : Option String :=
+  ns.components.findSome? fun
+    | .str .anonymous tag => do
+      guard (tag.startsWith "N")
+      let chars := (tag.drop 1).toString.toList
+      let digits := chars.takeWhile Char.isDigit
+      let m ← (String.ofList digits).toNat?
+      guard (m != n && digits.head? != some '0')
+      let suffix := chars.drop digits.length
+      guard (suffix.isEmpty || suffix.head?.any Char.isUpper)
+      return tag
+    | _ => none
+
 private meta def sourcePath (mod : Name) : System.FilePath :=
   System.FilePath.mk (mod.toString.replace "." "/" ++ ".lean")
 
@@ -27,6 +51,9 @@ private meta def auditImports (modules : Array Name) : CommandElabM (NameMap (Ar
       if messages.hasErrors then
         let errors ← liftIO <| messages.toList.mapM (m := BaseIO) Message.toString
         throwError "Invalid import header in {path}: {String.intercalate "" errors}"
+      for imp in imports do
+        if imp.importAll then
+          throwError "Forbidden import all in {mod}: {imp.module}"
       if let some n := caseNumber? mod then
         for imp in imports do
           if let some m := caseNumber? imp.module then
@@ -44,10 +71,52 @@ private meta partial def publicModules (headers : NameMap (Array Import))
       seen := publicModules headers imp.module seen
   return seen
 
-private meta def analyticCases : List Nat :=
-  [1, 2, 3, 4, 7, 8, 9, 10, 19, 22, 25]
+private meta def auditContract (env : Environment) (facade : Name) (n : Nat)
+    (headers : NameMap (Array Import)) : CommandElabM Unit := do
+  let upper := facade ++ `Upper.Cover
+  let lower := facade ++ `Lower.Bound
+  let completion := facade ++ `Completion
+  let bounds := facade ++ `Root.RadiusBounds
+  let imports := (headers.find? completion).getD #[]
+  unless imports.any (fun imp => imp.module == upper && imp.isExported && !imp.isMeta) do
+    throwError "{completion} must publicly import {upper}"
+  unless imports.any (fun imp => imp.module == lower && !imp.isExported && !imp.isMeta) do
+    throwError "{completion} must privately import {lower}"
+  let exports := publicModules headers facade {}
+  if exports.contains lower then
+    throwError "{facade} exposes {lower}"
+  let members := [
+    (facade ++ `covers_optimal, upper),
+    (facade ++ `Lower.no_strict_cover, lower),
+    (Name.str facade s!"optimalRadius_{n}", completion),
+    (facade ++ `radius_pos, bounds),
+    (facade ++ `radius_bounds, bounds)]
+  for (decl, expected) in members do
+    let some (.thmInfo _) := env.find? decl | throwError "Missing theorem {decl}"
+    let some idx := env.getModuleIdxFor? decl | throwError "Missing owner for {decl}"
+    let owner := env.allImportedModuleNames[idx.toNat]!
+    unless owner == expected && (expected == lower || exports.contains owner) do
+      throwError "Invalid owner or public visibility for {decl}: expected {expected}, got {owner}"
 
-private meta def auditResults (headers : NameMap (Array Import)) :
+private meta def readAnalyticCases : CommandElabM (Array Nat) := do
+  let text ← liftIO <| IO.FS.readFile (System.FilePath.mk "data/radii.json")
+  let decoded : Except String (Array Nat) := do
+    let json ← Json.parse text
+    let rows ← json.getObjValAs? (Array Json) "cases"
+    let mut out : Array Nat := #[]
+    for row in rows do
+      let n ← row.getObjValAs? Nat "n"
+      match row.getObjVal? "analytic_expression" with
+      | .ok .null => pure ()
+      | .ok (.str _) => out := out.push n
+      | .ok other => throw s!"Unexpected analytic_expression for N{n}: {other}"
+      | .error err => throw s!"Missing analytic_expression for N{n}: {err}"
+    return out
+  match decoded with
+  | .error err => throwError "Invalid data/radii.json: {err}"
+  | .ok cases => return cases
+
+private meta def auditResults (headers : NameMap (Array Import)) (analyticCases : Array Nat) :
     CommandElabM (Array Name) := do
   let env ← getEnv
   let mut results := #[]
@@ -59,7 +128,7 @@ private meta def auditResults (headers : NameMap (Array Import)) :
         throwError "Register {facade} in DiskCovering.Results using a public import of its facade"
       let exports := publicModules headers facade {}
       let result := s!"optimalRadius_{n}"
-      let members := ["radius", "centers", "radius_bounds", "covers_optimal", result]
+      let members := ["radius", "centers", "radius_pos", "radius_bounds", "covers_optimal", result]
       -- These cases have an analytic_expression in data/radii.json.
       let members := if analyticCases.contains n then
         "radius_eq" :: members else members
@@ -134,6 +203,45 @@ private meta def auditNative (mod : Name) (ax : AxiomVal) (source : FileMap) :
   unless hasOwner do
     throwError "No proof owner in {mod} uses {ax.name} at its recorded source range"
 
+private meta def stripLambdas : Expr → Nat → Option Expr
+  | e, 0 => some e
+  | .lam _ _ body _, k + 1 => stripLambdas body k
+  | _, _ => none
+
+/-- Match Lean 4.36's compiler-generated `<Inductive>.ctorIdx._impl` unsafe helper. -/
+private meta def isBuiltinCtorIdxImpl (env : Environment) (mod n : Name) (ci : ConstantInfo) : Bool :=
+  match n with
+  | .str (.str ind "ctorIdx") "_impl" =>
+    match env.find? ind with
+    | some (.inductInfo indVal) =>
+      indVal.numCtors > 1 &&
+      (declRangeExt.find? env n).isNone &&
+      (declRangeExt.find? env (.str ind "ctorIdx")).isNone &&
+      (env.getModuleIdxFor? ind).map (env.allImportedModuleNames[·.toNat]!) == some mod &&
+      ci.isUnsafe &&
+      Lean.Compiler.getImplementedBy? env (.str ind "ctorIdx") == some n &&
+      match ci.value? (allowOpaque := true) with
+      | some v =>
+        match stripLambdas v (indVal.numParams + indVal.numIndices) with
+        | some (.lam _ _ (.app (.app (.const `getObjTagNat _) _) (.bvar 0)) _) => true
+        | _ => false
+      | none => false
+    | _ => false
+  | _ => false
+
+/-- Match Lean 4.36's compiler-generated `<Inductive>.ctorIdx` safe wrapper. -/
+private meta def isBuiltinCtorIdx (env : Environment) (mod n : Name) : Bool :=
+  match n with
+  | .str _ "ctorIdx" =>
+    match Lean.Compiler.getImplementedBy? env n with
+    | some target =>
+      target == .str n "_impl" &&
+      match env.find? target with
+      | some tci => isBuiltinCtorIdxImpl env mod target tci
+      | none => false
+    | none => false
+  | _ => false
+
 private structure PrivateAudit where
   cases : Array Nat := #[]
   modules : NameSet := {}
@@ -143,6 +251,14 @@ private structure PrivateAudit where
 private meta def auditPrivateClosure (env : Environment) (initial : PrivateAudit) :
     CommandElabM PrivateAudit := withEnv env do
   let mut audit := initial
+  -- User names of private declarations anywhere in the closure, so `namespacePart` sees them as declared.
+  let mut privateNames : NameSet := {}
+  for mod in env.allImportedModuleNames, data in env.header.moduleData do
+    if (`DiskCovering).isPrefixOf mod then
+      for info in data.constants do
+        if let some user := privateToUserName? info.name then
+          privateNames := privateNames.insert user
+  let declared := fun n => env.contains n || privateNames.contains n
   for mod in env.allImportedModuleNames, data in env.header.moduleData do
     if (`DiskCovering).isPrefixOf mod && !audit.modules.contains mod then
       audit := { audit with modules := audit.modules.insert mod,
@@ -151,6 +267,13 @@ private meta def auditPrivateClosure (env : Environment) (initial : PrivateAudit
         throwError "Expected module-system artifacts for {mod}"
       let mut source : Option FileMap := none
       for info in data.constants do
+        if let some n := caseNumber? mod then
+          let name := (privateToUserName? info.name).getD info.name
+          if let some tag := foreignCaseTag? n (namespacePart declared name) then
+            throwError "Cross-case namespace tag {tag} in {name} from {mod}"
+          let kernel := (Name.str `DiskCovering s!"N{n}") ++ `Lower.NativeKernel
+          if mod == kernel && (caseNumber? name).isSome && !kernel.isPrefixOf name then
+            throwError "Native kernel declaration {name} is outside {kernel}"
         if let .axiomInfo ax := info then
           let fileMap ← match source with
             | some fileMap => pure fileMap
@@ -159,6 +282,12 @@ private meta def auditPrivateClosure (env : Environment) (initial : PrivateAudit
           source := some fileMap
           auditNative mod ax fileMap
           audit := { audit with nativeAxioms := audit.nativeAxioms.insert ax.name }
+        if info.isUnsafe && !isBuiltinCtorIdxImpl env mod info.name info then
+          throwError "Unsafe declaration {info.name} in {mod}"
+        if Lean.isExtern env info.name then
+          throwError "Forbidden @[extern] declaration {info.name} in {mod}"
+        if (Lean.Compiler.getImplementedBy? env info.name).isSome && !isBuiltinCtorIdx env mod info.name then
+          throwError "Forbidden @[implemented_by] declaration {info.name} in {mod}"
         if info.type.hasSorry || (info.value? (allowOpaque := true)).any Expr.hasSorry then
           throwError "sorryAx occurs in {info.name} from {mod}"
   return audit
@@ -215,6 +344,8 @@ private meta def auditCase (n : Nat) (path : System.FilePath) : CommandElabM Uni
     throwError "Duplicate private audit for N{n}"
   let facade := Name.str `DiskCovering s!"N{n}"
   let env ← liftIO <| importModules #[{ module := facade }] {}
+  let headers ← auditImports env.allImportedModuleNames
+  auditContract env facade n headers
   let audit ← auditPrivateClosure env prior
   unless audit.modules.contains facade do
     throwError "Private audit did not cover {facade}"
@@ -232,7 +363,8 @@ private meta def presentationDeclarations (mod : Name) : CommandElabM (Array Con
   let some (data, _) := parts.back? | throwError "Missing private artifact for {mod}"
   return data.constants
 
-private meta def auditPresentation (results : Array Name) : CommandElabM (Array Name) := do
+private meta def auditPresentation (results : Array Name) (analyticCases : Array Nat) :
+    CommandElabM (Array Name) := do
   unless (← presentationDeclarations `DiskCovering).isEmpty do
     throwError "Expected DiskCovering to be an import-only module"
   let env ← getEnv
@@ -265,10 +397,11 @@ private meta def auditPresentation (results : Array Name) : CommandElabM (Array 
 
 private meta def auditPublic (audit : PrivateAudit) : CommandElabM Unit := do
   let publicEnv ← getEnv
+  let analyticCases ← readAnalyticCases
   let publicHeaders ← auditImports publicEnv.allImportedModuleNames
-  let results ← auditResults publicHeaders
+  let results ← auditResults publicHeaders analyticCases
   let aggregators := #[`DiskCovering, `DiskCovering.Results]
-  let presentation ← auditPresentation results
+  let presentation ← auditPresentation results analyticCases
   unless audit.cases.size == results.size do
     throwError "Expected {results.size} private case audits, got {audit.cases.size}"
   for result in results do

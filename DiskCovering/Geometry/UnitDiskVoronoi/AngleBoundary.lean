@@ -8,10 +8,11 @@ public import DiskCovering.Geometry.Basic.AngleIncrement
 /-! Cancel integer face boundaries before assigning principal angles. The
 shared face set and its genuine witnesses supply all geometric hypotheses. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve length length_nonneg length_sq sqNorm vadd vsmul vsub)
 
 
-open DiskCovering.AngleIncrement
+open Basic.AngleIncrement
 open scoped BigOperators
 
 noncomputable section
@@ -75,7 +76,7 @@ in a short disk away from the origin is zero. -/
 theorem VoronoiFace.boundary_angle_weight_zero {m : ℕ}
     {centers : Fin m → Point}
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (f : VoronoiFace centers) {b : Point} {r : ℝ}
     (hb : r^2 < sqNorm b)
     (hball : ∀ i ∈ f.val, sqDist (centers i) b ≤ r^2) :
@@ -106,7 +107,7 @@ theorem VoronoiFace.boundary_angle_weight_zero_of_contact {m : ℕ}
     {centers : Fin m → Point} {r : ℝ}
     (hcover : covers m centers r)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -138,7 +139,7 @@ is interpreted geometrically. -/
 theorem actualDirectedBoundary_sum_filter {m : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -171,7 +172,7 @@ theorem innerVoronoiFaces_boundary_angle_sum {m : ℕ}
     {centers : Fin m → Point} {r : ℝ}
     (hcover : covers m centers r) (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -194,4 +195,4 @@ theorem innerVoronoiFaces_boundary_angle_sum {m : ℕ}
 
 end
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

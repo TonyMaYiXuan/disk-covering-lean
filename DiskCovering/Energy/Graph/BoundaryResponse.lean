@@ -20,10 +20,11 @@ turn inequalities. It has no radius, feasibility verdict, Schur assumption
 or unproved energy lower bound among its premises.
 -/
 
-namespace DiskCovering.Energy.BoundaryResponse
+namespace DiskCovering.Energy.Graph.BoundaryResponse
+open Geometry.Basic (dot)
 
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 abbrev Matrix (n : Nat) := Fin n → Fin n → ℚ
 
@@ -39,7 +40,7 @@ structure PairSupport (n : Nat) where
   upper : ℚ
   slope : ℚ
   intercept : ℚ
-  support : RoundedSchurAngles.Certificate
+  support : DiskCovering.Energy.Graph.RoundedSchurAngles.Certificate
   deriving Repr, DecidableEq
 
 structure Price (n : Nat) where
@@ -77,7 +78,7 @@ def constant {n : Nat} (c : Certificate n) : ℚ :=
   ∑ p : Fin c.pairs.size, c.pairs[p].intercept
 
 def system {n : Nat} (D : Domain n) (c : Certificate n) :
-    AffineBound.System n c.prices.size :=
+    Exact.Interval.AffineBound.System n c.prices.size :=
   { A := fun r i =>
       (if c.prices[r].source=i then 1 else 0)-(if c.prices[r].target=i then 1 else 0)
     rhs := fun r => -D.upper c.prices[r].source c.prices[r].target
@@ -90,13 +91,13 @@ def residual {n : Nat} (D : Domain n) (c : Certificate n) (i : Fin n) : ℚ :=
   coefficient c i - ∑ r : Fin c.prices.size, price c r * (system D c).A r i
 
 def dual {n : Nat} (D : Domain n) (c : Certificate n) :
-    AffineBound.Certificate n c.prices.size :=
+    Exact.Interval.AffineBound.Certificate n c.prices.size :=
   { price := price c
     payment := fun i => min (residual D c i * (box D i).lo)
       (residual D c i * (box D i).hi) }
 
 def value {n : Nat} (D : Domain n) (c : Certificate n) : ℚ :=
-  constant c + AffineBound.value (system D c) (dual D c)
+  constant c + Exact.Interval.AffineBound.value (system D c) (dual D c)
 
 def Shape {n : Nat} (D : Domain n) (c : Certificate n) : Prop :=
   D.boundary ≤ n ∧ D.base.val < D.boundary ∧
@@ -114,9 +115,9 @@ instance {n : Nat} (D : Domain n) (c : Certificate n) : Decidable (Shape D c) :=
 def check {n : Nat} (D : Domain n) (W : Matrix n) (c : Certificate n) : Bool :=
   ((decide (Shape D c) && decide (∀ i j, pairMatrix W c i j = W i j)) &&
     (List.finRange c.pairs.size).all (fun p =>
-      RoundedSchurAngles.check (pairWeight W c p) c.pairs[p].slope
+      DiskCovering.Energy.Graph.RoundedSchurAngles.check (pairWeight W c p) c.pairs[p].slope
         c.pairs[p].intercept c.pairs[p].lower c.pairs[p].upper c.pairs[p].support)) &&
-    AffineBound.check (system D c) (fun i => pointBounds (coefficient c i)) (dual D c)
+    Exact.Interval.AffineBound.check (system D c) (fun i => pointBounds (coefficient c i)) (dual D c)
 
 noncomputable section
 
@@ -198,13 +199,13 @@ theorem pair_domain {n : Nat} (D : Domain n) (c : Certificate n)
   exact ⟨by linarith,hf.trans hhR⟩
 
 theorem affine_identity {n : Nat} (c : Certificate n) (x : Fin n → ℝ) :
-    (constant c : ℝ)+AffineBound.dot (fun i => (coefficient c i : ℝ)) x =
+    (constant c : ℝ)+Exact.Interval.AffineBound.dot (fun i => (coefficient c i : ℝ)) x =
       ∑ p : Fin c.pairs.size, ((c.pairs[p].slope : ℝ)*
         (x c.pairs[p].last-x c.pairs[p].first)+c.pairs[p].intercept) := by
-  have hgradient : AffineBound.dot (fun i => (coefficient c i : ℝ)) x =
+  have hgradient : Exact.Interval.AffineBound.dot (fun i => (coefficient c i : ℝ)) x =
       ∑ p : Fin c.pairs.size, (c.pairs[p].slope : ℝ)*
         (x c.pairs[p].last-x c.pairs[p].first) := by
-    simp only [AffineBound.dot,coefficient,Rat.cast_sum,Rat.cast_mul,Finset.sum_mul]
+    simp only [Exact.Interval.AffineBound.dot,coefficient,Rat.cast_sum,Rat.cast_mul,Finset.sum_mul]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro p _
@@ -231,15 +232,15 @@ theorem pairs_energy_lower {n : Nat} (D : Domain n) (W : Matrix n)
     (z : Fin n → Point)
     (hanchor : ∀ i, i.val < D.boundary → z i = circlePoint (u i))
     (hangles : (List.finRange c.pairs.size).all (fun p =>
-      RoundedSchurAngles.check (pairWeight W c p) c.pairs[p].slope
+      DiskCovering.Energy.Graph.RoundedSchurAngles.check (pairWeight W c p) c.pairs[p].slope
         c.pairs[p].intercept c.pairs[p].lower c.pairs[p].upper c.pairs[p].support) = true) :
-    (constant c : ℝ)+AffineBound.dot (fun i => (coefficient c i : ℝ)) (coordinates D u) ≤
+    (constant c : ℝ)+Exact.Interval.AffineBound.dot (fun i => (coefficient c i : ℝ)) (coordinates D u) ≤
       networkEnergy (fun i j => (pairMatrix W c i j : ℝ)) z := by
   rw [affine_identity,pairMatrix_binding,networkEnergy_edgeNetwork]
   apply Finset.sum_le_sum
   intro p _
   have hp := (List.all_eq_true.mp hangles) p (by simp)
-  have hb := RoundedSchurAngles.sound (pairWeight W c p) c.pairs[p].slope
+  have hb := DiskCovering.Energy.Graph.RoundedSchurAngles.sound (pairWeight W c p) c.pairs[p].slope
     c.pairs[p].intercept c.pairs[p].lower c.pairs[p].upper c.pairs[p].support hp
     (pair_domain D c hc u hm p)
   have hlast : c.pairs[p].last.val < D.boundary := (hc.2.2.1 p).2.1
@@ -250,7 +251,7 @@ theorem pairs_energy_lower {n : Nat} (D : Domain n) (W : Matrix n)
       coordinates D u c.pairs[p].first)+(c.pairs[p].intercept : ℝ) ≤
     (pairWeight W c p : ℝ)*sqDist (z c.pairs[p].first) (z c.pairs[p].last)
   rw [ha _ hfirst,ha _ hlast,circle_chord]
-  simpa [RoundedSchurAngles.energy,mul_assoc,mul_left_comm,mul_comm] using hb
+  simpa [DiskCovering.Energy.Graph.RoundedSchurAngles.energy,mul_assoc,mul_left_comm,mul_comm] using hb
 
 /-- The finite check controls the complete original turn domain. -/
 theorem check_sound {n : Nat} (D : Domain n) (W : Matrix n) (c : Certificate n)
@@ -263,7 +264,7 @@ theorem check_sound {n : Nat} (D : Domain n) (W : Matrix n) (c : Certificate n)
   have hc : Shape D c := of_decide_eq_true hshape
   have hmat : ∀ i j, pairMatrix W c i j = W i j := of_decide_eq_true hbinding
   have hpairs := pairs_energy_lower D W c hc u hm z hanchor hangles
-  have haffine := AffineBound.check_sound (system D c)
+  have haffine := Exact.Interval.AffineBound.check_sound (system D c)
     (fun i => pointBounds (coefficient c i)) (dual D c) hdual
     (fun i => (coefficient c i : ℝ)) (coordinates D u)
     (fun i => pointBounds_contains (coefficient c i)) (system_holds D c hc u hz hm)
@@ -290,4 +291,4 @@ theorem excludes {n : Nat} (D : Domain n) (W : Matrix n) (c : Certificate n)
 
 end
 
-end DiskCovering.Energy.BoundaryResponse
+end DiskCovering.Energy.Graph.BoundaryResponse

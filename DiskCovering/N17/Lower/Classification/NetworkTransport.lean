@@ -11,9 +11,10 @@ reflection to *all* real nodes; it does not identify a competitor with its
 reflection.  Every rod and every norm is transported by the same isometry.
 -/
 
-namespace DiskCovering.N17.Classification.NetworkTransport
+namespace DiskCovering.N17.Lower.Classification.NetworkTransport
+open Geometry.Basic (length sqNorm)
 
-open DirectCertificate BoundaryPhase
+open DiskCovering.N17.Lower.Classification.DirectCertificate Geometry.Rod.BoundaryPhase Geometry.Radial.BoundaryPhase
 
 noncomputable section
 
@@ -112,4 +113,4 @@ theorem Map.transport_norm {m : Map} {source target : List Face} {ρ : ℝ}
   exact hnorm _ (Map.check_node hc hi)
 
 end
-end DiskCovering.N17.Classification.NetworkTransport
+end DiskCovering.N17.Lower.Classification.NetworkTransport

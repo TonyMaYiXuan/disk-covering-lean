@@ -12,12 +12,14 @@ meta import DiskCovering.Exact.Interval.IntervalArithmetic
 /-! Exact interval evaluation of the actual mesh certificate on the same
 10⁻⁸⁰ root box.  The proof uses the shared rational-interval soundness kernel. -/
 namespace DiskCovering.N15.Upper
-open DiskCovering.Interval MeshCertificate
+open Geometry.Rod (orient)
+open Geometry.Basic (cross vsub)
+open Exact.Interval Geometry.Rod.MeshCertificate
 
 abbrev PointBounds := Bounds × Bounds
 
 def PointContains (b : PointBounds) (p : Point) : Prop :=
-  Interval.Contains b.1 p.1 ∧ Interval.Contains b.2 p.2
+  Exact.Interval.Contains b.1 p.1 ∧ Exact.Interval.Contains b.2 p.2
 
 def coordinateBounds (i : ℕ) : Bounds :=
   if i < 148 then
@@ -45,18 +47,18 @@ def distanceBounds (a b : PointBounds) : Bounds :=
   addBounds (mulBounds d.1 d.1) (mulBounds d.2 d.2)
 
 theorem coordinateBounds_contains (z : Root.Vector) (hz : Root.tightBox.Contains z)
-    (i : ℕ) : Interval.Contains (coordinateBounds i) (Root.extend z i) := by
+    (i : ℕ) : Exact.Interval.Contains (coordinateBounds i) (Root.extend z i) := by
   by_cases hi : i < 148
   · have h := hz ⟨i, hi⟩
     simpa [coordinateBounds, hi, Root.extend, Root.tightBox, Root.box,
-      Root.midpoint, Interval.Contains, Rat.cast_sub, Rat.cast_add,
+      Root.midpoint, Exact.Interval.Contains, Rat.cast_sub, Rat.cast_add,
       Rat.cast_div, Rat.cast_pow] using h
-  · simp [coordinateBounds, Root.extend, hi, pointBounds, Interval.Contains]
+  · simp [coordinateBounds, Root.extend, hi, pointBounds, Exact.Interval.Contains]
 
 theorem nodeBounds_contains (z : Root.Vector) (hz : Root.tightBox.Contains z)
     (i : ℕ) : PointContains (nodeBounds i) (Root.node z i) := by
   by_cases hi : i = 0
-  · simp [nodeBounds, Root.node, hi, PointContains, pointBounds, Interval.Contains]
+  · simp [nodeBounds, Root.node, hi, PointContains, pointBounds, Exact.Interval.Contains]
   · exact ⟨by simpa [nodeBounds, Root.node, hi] using
         coordinateBounds_contains z hz (2 * (i - 1)),
       by simpa [nodeBounds, Root.node, hi] using
@@ -73,17 +75,17 @@ theorem subPoint_contains {a b : PointBounds} {p q : Point}
 
 theorem crossBounds_contains {a b : PointBounds} {p q : Point}
     (hp : PointContains a p) (hq : PointContains b q) :
-    Interval.Contains (crossBounds a b) (cross p q) :=
+    Exact.Interval.Contains (crossBounds a b) (cross p q) :=
   subBounds_contains (mulBounds_contains hp.1 hq.2) (mulBounds_contains hp.2 hq.1)
 
 theorem orientBounds_contains {a b c : PointBounds} {p q r : Point}
     (hp : PointContains a p) (hq : PointContains b q) (hr : PointContains c r) :
-    Interval.Contains (orientBounds a b c) (orient p q r) :=
+    Exact.Interval.Contains (orientBounds a b c) (orient p q r) :=
   crossBounds_contains (subPoint_contains hq hp) (subPoint_contains hr hp)
 
 theorem distanceBounds_contains {a b : PointBounds} {p q : Point}
     (hp : PointContains a p) (hq : PointContains b q) :
-    Interval.Contains (distanceBounds a b) (sqDist p q) := by
+    Exact.Interval.Contains (distanceBounds a b) (sqDist p q) := by
   have h := subPoint_contains hp hq
   simpa only [distanceBounds, sqDist, vsub, pow_two] using
     addBounds_contains (mulBounds_contains h.1 h.1) (mulBounds_contains h.2 h.2)
@@ -158,7 +160,7 @@ theorem mesh_valid (z : Root.Vector) (hz : Root.tightBox.Contains z) :
   exact step_sound z hz s (List.all_eq_true.mp h.1.1.1 s hs)
 
 theorem initial_orientation (z : Root.Vector) (hz : Root.tightBox.Contains z)
-    (f : MeshCertificate.Face) (hf : f ∈ initialFaces) :
+    (f : Geometry.Rod.MeshCertificate.Face) (hf : f ∈ initialFaces) :
     0 < orient (Root.node z f.a) (Root.node z f.b) (Root.node z f.c) := by
   have h := actual_check
   simp only [check, Bool.and_eq_true] at h

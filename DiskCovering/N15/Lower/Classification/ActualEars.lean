@@ -17,10 +17,10 @@ of one of these actual triangles.  No polygon pocket or supplied ear table
 is assumed.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 namespace EarIndices
 
@@ -30,7 +30,7 @@ def triple {B : ℕ} (i : Fin B) : Finset (Fin B) := {prev i,i,finRotate B i}
 def root {B : ℕ} (i : Fin B) : Finset (Fin B) := {prev i,finRotate B i}
 
 def near {B : ℕ} (i j : Fin B) : Prop :=
-  min (OwnerBlocks.distance B i.val j.val) (OwnerBlocks.distance B j.val i.val) ≤ B-9
+  min (DiskCovering.N15.Lower.Classification.OwnerBlocks.distance B i.val j.val) (DiskCovering.N15.Lower.Classification.OwnerBlocks.distance B j.val i.val) ≤ B-9
 
 instance {B : ℕ} (i j : Fin B) : Decidable (near i j) := by
   unfold near
@@ -98,10 +98,10 @@ variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 /-- The actual three outer labels around an ear middle. -/
 def earSites (b : Fin D.boundaryCount) : Finset (Fin D.prepared.m) :=
-  (EarIndices.triple b).image D.cycle.owner
+  (DiskCovering.N15.Lower.Classification.EarIndices.triple b).image D.cycle.owner
 
 def earRoot (b : Fin D.boundaryCount) : Finset (Fin D.prepared.m) :=
-  (EarIndices.root b).image D.cycle.owner
+  (DiskCovering.N15.Lower.Classification.EarIndices.root b).image D.cycle.owner
 
 /-- A deleted owner is detected by the existence of its actual BBB face. -/
 def EarMiddle (b : Fin D.boundaryCount) : Prop :=
@@ -129,11 +129,11 @@ theorem owner_image_injective :
 @[simp] theorem earSites_eq (b : Fin D.boundaryCount) :
     D.earSites b = {D.cycle.owner (D.boundaryPrev b),D.cycle.owner b,
       D.cycle.owner (D.cycle.next b)} := by
-  simp [earSites,EarIndices.triple,EarIndices.prev,boundaryPrev,D.cycle.next_eq_finRotate]
+  simp [earSites,DiskCovering.N15.Lower.Classification.EarIndices.triple,DiskCovering.N15.Lower.Classification.EarIndices.prev,boundaryPrev,(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)]
 
 @[simp] theorem earRoot_eq (b : Fin D.boundaryCount) :
     D.earRoot b = {D.cycle.owner (D.boundaryPrev b),D.cycle.owner (D.cycle.next b)} := by
-  simp [earRoot,EarIndices.root,EarIndices.prev,boundaryPrev,D.cycle.next_eq_finRotate]
+  simp [earRoot,DiskCovering.N15.Lower.Classification.EarIndices.root,DiskCovering.N15.Lower.Classification.EarIndices.prev,boundaryPrev,(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)]
 
 /-- The short-distance theorem is applied to all three pairs of the same
 actual face before the finite consecutive-triple result is consumed. -/
@@ -150,10 +150,10 @@ theorem BBB_is_unique_ear (hρ : ρ < radiusMajorant)
     intro i j hij
     apply f.labels.injective
     rw [←ha i,←ha j,hij]
-  have hnear (i j : Fin 3) : EarIndices.near (a i) (a j) :=
+  have hnear (i j : Fin 3) : DiskCovering.N15.Lower.Classification.EarIndices.near (a i) (a j) :=
     D.actual_outer_face_distance hρ hB f (a i) (a j)
       (by rw [ha]; exact f.labels_mem i) (by rw [ha]; exact f.labels_mem j)
-  obtain ⟨hB11,b,hb,hunique⟩ := EarIndices.triple_of_near hB (a 0) (a 1) (a 2)
+  obtain ⟨hB11,b,hb,hunique⟩ := DiskCovering.N15.Lower.Classification.EarIndices.triple_of_near hB (a 0) (a 1) (a 2)
     (hai.ne (by decide)) (hai.ne (by decide)) (hai.ne (by decide))
     (hnear 0 1) (hnear 1 2) (hnear 0 2)
   have hlabels : f.val = ({a 0,a 1,a 2} : Finset (Fin D.boundaryCount)).image D.cycle.owner := by
@@ -163,7 +163,7 @@ theorem BBB_is_unique_ear (hρ : ρ < radiusMajorant)
   have hfb : f.val = D.earSites b := by rw [hlabels,hb]; rfl
   refine ⟨hB11,b,hfb,?_⟩
   intro c hc
-  apply EarIndices.triple_injective hB11
+  apply DiskCovering.N15.Lower.Classification.EarIndices.triple_injective hB11
   apply D.owner_image_injective
   exact hc.symm.trans hfb
 
@@ -186,13 +186,13 @@ theorem earRoot_subset_earSites (b : Fin D.boundaryCount) : D.earRoot b ⊆ D.ea
   tauto
 
 theorem earRoot_not_boundary (hB : D.boundaryCount = 11) (b : Fin D.boundaryCount) :
-    D.earRoot b ∉ D.cycle.boundaryEdges := by
+    D.earRoot b ∉ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) := by
   intro he
   obtain ⟨i,_,hi⟩ := Finset.mem_image.mp he
-  apply EarIndices.root_not_boundary hB b i
+  apply DiskCovering.N15.Lower.Classification.EarIndices.root_not_boundary hB b i
   apply D.owner_image_injective
   simpa only [earRoot, Finset.image_insert, Finset.image_singleton,
-    RadialBoundaryCycle.BoundaryCycle.boundaryEdge, D.cycle.next_eq_finRotate] using hi.symm
+    DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge, (DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)] using hi.symm
 
 theorem earRoot_is_chord (hB : D.boundaryCount = 11)
     (b : Fin D.boundaryCount) (hb : D.EarMiddle b) : D.earRoot b ∈ D.outerChords := by
@@ -200,7 +200,7 @@ theorem earRoot_is_chord (hB : D.boundaryCount = 11)
   have hsub : D.earRoot b ⊆ f.val := by rw [hf]; exact D.earRoot_subset_earSites b
   have hcard : (D.earRoot b).card = 2 := by
     rw [earRoot,Finset.card_image_of_injective _ D.cycle.owner_injective]
-    exact EarIndices.root_card hB b
+    exact DiskCovering.N15.Lower.Classification.EarIndices.root_card hB b
   apply Finset.mem_sdiff.mpr
   refine ⟨Finset.mem_filter.mpr ⟨D.face_pair_is_actual_edge f _ hsub hcard,?_⟩,
     D.earRoot_not_boundary hB b⟩
@@ -232,7 +232,7 @@ theorem BBB_root_injective (hρ : ρ < radiusMajorant)
   have h11 := (D.BBB_is_unique_ear hρ hB f.val ((D.mem_faceTypes 3 f.val).mp f.prop)).1
   have hroot := congrArg Subtype.val hfg
   have hmid : D.BBB_middle hρ hB f = D.BBB_middle hρ hB g :=
-    EarIndices.root_injective h11 (D.owner_image_injective hroot)
+    DiskCovering.N15.Lower.Classification.EarIndices.root_injective h11 (D.owner_image_injective hroot)
   apply Subtype.ext
   apply Subtype.ext
   rw [D.BBB_middle_spec hρ hB f,D.BBB_middle_spec hρ hB g,hmid]
@@ -306,7 +306,7 @@ private theorem connected_degree_one_pair {V : Type*} [Fintype V] [DecidableEq V
 theorem boundaryPrev_next (b : Fin D.boundaryCount) :
     D.boundaryPrev (D.cycle.next b) = b := by
   change (finRotate D.boundaryCount).symm (D.cycle.next b) = b
-  rw [D.cycle.next_eq_finRotate]
+  rw [(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)]
   exact (finRotate D.boundaryCount).symm_apply_apply b
 
 /-- An actual ear gives an edge directly between the two endpoints of its
@@ -389,7 +389,7 @@ theorem ear_not_next (hρ : ρ < radiusMajorant)
     simp
   have hgb := D.ear_only_face hρ b ⟨f,hf⟩ g hbg
   have he : D.cycle.next b = b :=
-    EarIndices.triple_injective h11 (D.owner_image_injective (hg.symm.trans hgb))
+    DiskCovering.N15.Lower.Classification.EarIndices.triple_injective h11 (D.owner_image_injective (hg.symm.trans hgb))
   exact D.cycle.next_ne_self (by
     have hc : 10 ≤ D.cycle.count := D.ten_le_boundaryCount hρ
     omega) b he
@@ -397,4 +397,4 @@ theorem ear_not_next (hρ : ρ < radiusMajorant)
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

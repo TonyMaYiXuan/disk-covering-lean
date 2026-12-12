@@ -75,66 +75,67 @@ meta import DiskCovering.N21.Lower.Residual.B14SharedChecks.Block032
 anchors. Every original key remains present. Each shared response is the
 coordinatewise minimum of its source responses, so the same closed-domain
 lower bound serves every member with its own original 50-rod budget. -/
-namespace DiskCovering.N21.Residual.B14SharedResponse
+namespace DiskCovering.N21.Lower.Residual.B14SharedResponse
+open Energy.Graph (weightedEnergy)
 open scoped BigOperators
-open B14K7Data
+open DiskCovering.N21.Lower.Residual.B14K7Data B14RoleChecks.B14K7Data
 
 def first : Fin 19800 := 4949
 def second : Fin 19800 := 9899
 def uses (j : Fin 19800) : Bool := decide (j = first ∨ j = second)
 
 def response (k : Fin 91) : ℚ :=
-  B14SharedData.response (B14SharedData.selected first) k
+  DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected first) k
 
-def angles : AngleEnergy.Data 14 14 91 := B14Common.angles response
+def angles : DiskCovering.N21.Lower.Residual.AngleEnergy.Data 14 14 91 := DiskCovering.N21.Lower.Residual.B14Common.angles response
 
-theorem shared_check (i : Fin 16879) : B14SharedChecks.check i = true := by
-  apply B14SharedChecks.checked_of_blocks _ i
+theorem shared_check (i : Fin 16879) : DiskCovering.N21.Lower.Residual.B14SharedChecks.check i = true := by
+  apply DiskCovering.N21.Lower.Residual.B14SharedChecks.checked_of_blocks _ i
   intro s
   fin_cases s
-  · exact B14SharedChecks.block0_checked
-  · exact B14SharedChecks.block1_checked
-  · exact B14SharedChecks.block2_checked
-  · exact B14SharedChecks.block3_checked
-  · exact B14SharedChecks.block4_checked
-  · exact B14SharedChecks.block5_checked
-  · exact B14SharedChecks.block6_checked
-  · exact B14SharedChecks.block7_checked
-  · exact B14SharedChecks.block8_checked
-  · exact B14SharedChecks.block9_checked
-  · exact B14SharedChecks.block10_checked
-  · exact B14SharedChecks.block11_checked
-  · exact B14SharedChecks.block12_checked
-  · exact B14SharedChecks.block13_checked
-  · exact B14SharedChecks.block14_checked
-  · exact B14SharedChecks.block15_checked
-  · exact B14SharedChecks.block16_checked
-  · exact B14SharedChecks.block17_checked
-  · exact B14SharedChecks.block18_checked
-  · exact B14SharedChecks.block19_checked
-  · exact B14SharedChecks.block20_checked
-  · exact B14SharedChecks.block21_checked
-  · exact B14SharedChecks.block22_checked
-  · exact B14SharedChecks.block23_checked
-  · exact B14SharedChecks.block24_checked
-  · exact B14SharedChecks.block25_checked
-  · exact B14SharedChecks.block26_checked
-  · exact B14SharedChecks.block27_checked
-  · exact B14SharedChecks.block28_checked
-  · exact B14SharedChecks.block29_checked
-  · exact B14SharedChecks.block30_checked
-  · exact B14SharedChecks.block31_checked
-  · exact B14SharedChecks.block32_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block0_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block1_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block2_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block3_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block4_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block5_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block6_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block7_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block8_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block9_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block10_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block11_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block12_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block13_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block14_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block15_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block16_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block17_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block18_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block19_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block20_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block21_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block22_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block23_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block24_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block25_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block26_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block27_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block28_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block29_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block30_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block31_checked
+  · exact DiskCovering.N21.Lower.Residual.B14SharedChecks.block32_checked
 
 set_option maxHeartbeats 0 in
-theorem payload_checked : B14SharedData.payloadCheck = true := by native_decide
+theorem payload_checked : DiskCovering.N21.Lower.Residual.B14SharedData.payloadCheck = true := by native_decide
 
 set_option maxHeartbeats 0 in
 theorem membership : ∀ j : Fin 19800,
-    j.val ∈ (B14SharedData.members.getD (B14SharedData.selected j).val #[]).toList := by
+    j.val ∈ (DiskCovering.N21.Lower.Residual.B14SharedData.members.getD (DiskCovering.N21.Lower.Residual.B14SharedData.selected j).val #[]).toList := by
   native_decide
 
-theorem two_sources_same_group : B14SharedData.selected first = B14SharedData.selected second := by
+theorem two_sources_same_group : DiskCovering.N21.Lower.Residual.B14SharedData.selected first = DiskCovering.N21.Lower.Residual.B14SharedData.selected second := by
   native_decide
 
 theorem distinct_networks :
@@ -161,74 +162,74 @@ private theorem fold_min_le_member (xs : List ℕ) (a q : ℕ) (h : q ∈ xs) :
 /-- Dominance is proved for arbitrary member values. This proof replaces
 19800 repeated coefficient-comparison gates and permits identified pins. -/
 theorem response_le (j : Fin 19800) (k : Fin 91) :
-    B14SharedData.response (B14SharedData.selected j) k ≤ B14K7Data.response j k := by
-  let s := B14SharedData.selected j
-  let rows := (B14SharedData.members.getD s.val #[]).toList.map fun q =>
-    if h : q < 19800 then B14K7Data.responseNumerators ⟨q,h⟩ else #[]
-  have hr : B14K7Data.responseNumerators j ∈ rows := by
+    DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j) k ≤ DiskCovering.N21.Lower.Residual.B14K7Data.response j k := by
+  let s := DiskCovering.N21.Lower.Residual.B14SharedData.selected j
+  let rows := (DiskCovering.N21.Lower.Residual.B14SharedData.members.getD s.val #[]).toList.map fun q =>
+    if h : q < 19800 then DiskCovering.N21.Lower.Residual.B14K7Data.responseNumerators ⟨q,h⟩ else #[]
+  have hr : DiskCovering.N21.Lower.Residual.B14K7Data.responseNumerators j ∈ rows := by
     apply List.mem_map.mpr
     refine ⟨j.val,membership j,?_⟩
     simp only [dite_eq_left j.isLt]
-  have hm : (B14K7Data.responseNumerators j).getD k.val 0 ∈
+  have hm : (DiskCovering.N21.Lower.Residual.B14K7Data.responseNumerators j).getD k.val 0 ∈
       rows.map (fun row => row.getD k.val 0) :=
-    List.mem_map.mpr ⟨B14K7Data.responseNumerators j,hr,rfl⟩
+    List.mem_map.mpr ⟨DiskCovering.N21.Lower.Residual.B14K7Data.responseNumerators j,hr,rfl⟩
   have hmin := fold_min_le_member _ ((rows.headD #[]).getD k.val 0) _ hm
-  have hn : (B14SharedData.responseNumerators s).getD k.val 0 ≤
-      (B14K7Data.responseNumerators j).getD k.val 0 := by
-    simpa [B14SharedData.responseNumerators,rows] using hmin
-  unfold B14SharedData.response B14K7Data.response
+  have hn : (DiskCovering.N21.Lower.Residual.B14SharedData.responseNumerators s).getD k.val 0 ≤
+      (DiskCovering.N21.Lower.Residual.B14K7Data.responseNumerators j).getD k.val 0 := by
+    simpa [DiskCovering.N21.Lower.Residual.B14SharedData.responseNumerators,rows] using hmin
+  unfold DiskCovering.N21.Lower.Residual.B14SharedData.response DiskCovering.N21.Lower.Residual.B14K7Data.response
   exact div_le_div_of_nonneg_right (by exact_mod_cast hn) (by norm_num)
 
 /-- Conductances change the energy, not the common fourteen-anchor chart. -/
 private theorem point_independent (c d : Fin 91 → ℚ) :
-    AngleEnergy.point (B14Common.angles c) =
-      AngleEnergy.point (B14Common.angles d) := rfl
+    DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles c) =
+      DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles d) := rfl
 
 private theorem energy_contradiction (j : Fin 19800) (x : Fin 14 → ℝ)
-    (hlower : ((B14Common.U ^ 2 : ℚ) : ℝ) <
-      weightedEnergy B14Common.pairs
-        (fun k => (B14SharedData.response (B14SharedData.selected j) k : ℝ))
-        (AngleEnergy.point (B14Common.angles
-          (B14SharedData.response (B14SharedData.selected j))) x))
-    (z : Fin 47 → Point) (ρ : ℝ) (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hlower : ((DiskCovering.N21.Lower.Residual.B14Common.U ^ 2 : ℚ) : ℝ) <
+      weightedEnergy DiskCovering.N21.Lower.Residual.B14Common.pairs
+        (fun k => (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j) k : ℝ))
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles
+          (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j))) x))
+    (z : Fin 47 → Point) (ρ : ℝ) (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
-      sqDist (z (anchor (B14Common.pairs k).1)) (z (anchor (B14Common.pairs k).2)) =
-      sqDist (AngleEnergy.point (B14K7Data.angles j) x (B14Common.pairs k).1)
-        (AngleEnergy.point (B14K7Data.angles j) x (B14Common.pairs k).2))
+      sqDist (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)) (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2)) =
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14K7Data.angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14K7Data.angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2))
     (hrods : ∀ k, sqDist (z (rods j k).1) (z (rods j k).2) ≤ ρ ^ 2) : False := by
-  have hupper := B14K7Network.energy_le j z (ρ ^ 2) hrods
-  have heq : weightedEnergy B14Common.pairs
-      (fun k => (B14SharedData.response (B14SharedData.selected j) k : ℝ))
-      (AngleEnergy.point (B14Common.angles
-        (B14SharedData.response (B14SharedData.selected j))) x) =
-      weightedEnergy B14Common.pairs
-        (fun k => (B14SharedData.response (B14SharedData.selected j) k : ℝ))
+  have hupper := DiskCovering.N21.Lower.Residual.B14K7Network.energy_le j z (ρ ^ 2) hrods
+  have heq : weightedEnergy DiskCovering.N21.Lower.Residual.B14Common.pairs
+      (fun k => (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j) k : ℝ))
+      (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14Common.angles
+        (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j))) x) =
+      weightedEnergy DiskCovering.N21.Lower.Residual.B14Common.pairs
+        (fun k => (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j) k : ℝ))
         (fun i => z (anchor i)) := by
     unfold weightedEnergy
     apply Finset.sum_congr rfl
     intro k _
     apply congrArg (fun distance : ℝ =>
-      (B14SharedData.response (B14SharedData.selected j) k : ℝ) * distance)
+      (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j) k : ℝ) * distance)
     have hp := congrFun (point_independent
-      (B14SharedData.response (B14SharedData.selected j)) (B14K7Data.response j)) x
+      (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j)) (DiskCovering.N21.Lower.Residual.B14K7Data.response j)) x
     exact (congrArg (fun p : Fin 14 → Point =>
-      sqDist (p (B14Common.pairs k).1) (p (B14Common.pairs k).2)) hp).trans
+      sqDist (p (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1) (p (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2)) hp).trans
         (hanchor k).symm
   rw [heq] at hlower
-  have hmono : weightedEnergy B14Common.pairs
-      (fun k => (B14SharedData.response (B14SharedData.selected j) k : ℝ))
+  have hmono : weightedEnergy DiskCovering.N21.Lower.Residual.B14Common.pairs
+      (fun k => (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j) k : ℝ))
       (fun i => z (anchor i)) ≤
-      weightedEnergy B14Common.pairs (fun k => (B14K7Data.response j k : ℝ))
+      weightedEnergy DiskCovering.N21.Lower.Residual.B14Common.pairs (fun k => (DiskCovering.N21.Lower.Residual.B14K7Data.response j k : ℝ))
         (fun i => z (anchor i)) := by
     apply Finset.sum_le_sum
     intro k _
-    have hw : (B14SharedData.response (B14SharedData.selected j) k : ℝ) ≤
-        (B14K7Data.response j k : ℝ) := by
+    have hw : (DiskCovering.N21.Lower.Residual.B14SharedData.response (DiskCovering.N21.Lower.Residual.B14SharedData.selected j) k : ℝ) ≤
+        (DiskCovering.N21.Lower.Residual.B14K7Data.response j k : ℝ) := by
       exact_mod_cast response_le j k
     apply mul_le_mul_of_nonneg_right hw
     unfold sqDist
     positivity
-  have hsquare : ρ ^ 2 ≤ ((B14Common.U ^ 2 : ℚ) : ℝ) := by
+  have hsquare : ρ ^ 2 ≤ ((DiskCovering.N21.Lower.Residual.B14Common.U ^ 2 : ℚ) : ℝ) := by
     push_cast
     exact pow_le_pow_left₀ hρ hsmall 2
   exact (not_lt_of_ge hsquare) (hlower.trans_le (hmono.trans hupper))
@@ -236,56 +237,56 @@ private theorem energy_contradiction (j : Fin 19800) (x : Fin 14 → ℝ)
 /-- All 19800 original cases, including every cross-vertex pair of the
 closed capped simplex, use their selected shared response. -/
 theorem not_realizable_capped (j : Fin 19800) (x : Fin 14 → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (CappedMatrix.cap : ℝ))
+    (hx : ∀ i, 0 ≤ x i) (hc : ∀ i, x i ≤ (DiskCovering.N21.Lower.Residual.CappedMatrix.cap : ℝ))
     (hs : ∑ i, x i = 1) (z : Fin 47 → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
-      sqDist (z (anchor (B14Common.pairs k).1)) (z (anchor (B14Common.pairs k).2)) =
-      sqDist (AngleEnergy.point (B14K7Data.angles j) x (B14Common.pairs k).1)
-        (AngleEnergy.point (B14K7Data.angles j) x (B14Common.pairs k).2))
+      sqDist (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)) (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2)) =
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14K7Data.angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14K7Data.angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2))
     (hrods : ∀ k, sqDist (z (rods j k).1) (z (rods j k).2) ≤ ρ ^ 2) : False :=
-  energy_contradiction j x (B14SharedChecks.sound _ (shared_check _) x hx hc hs)
+  energy_contradiction j x (DiskCovering.N21.Lower.Residual.B14SharedChecks.sound _ (shared_check _) x hx hc hs)
     z ρ hρ hsmall hanchor hrods
 
 private def specialCoefficientCheck : Bool :=
-  let nums := B14SharedData.responseNumerators (B14SharedData.selected first)
-  AngleEnergy.checkCoefficients (B14Common.angles
+  let nums := DiskCovering.N21.Lower.Residual.B14SharedData.responseNumerators (DiskCovering.N21.Lower.Residual.B14SharedData.selected first)
+  DiskCovering.N21.Lower.Residual.AngleEnergy.checkCoefficients (DiskCovering.N21.Lower.Residual.B14Common.angles
     (fun k => (nums.getD k.val 0 : ℚ) / 10000000000000000))
 
 set_option maxHeartbeats 0 in
 private theorem specialCoefficient_checked : specialCoefficientCheck = true := by native_decide
 
-private theorem checkShape_of_taylor {n a e : ℕ} (d : AngleEnergy.Data n a e)
-    (checked : AngleEnergy.checkTaylor d = true) : AngleEnergy.checkShape d = true := by
-  simp only [AngleEnergy.checkTaylor, decide_eq_true_eq] at checked
-  simp only [AngleEnergy.checkShape, decide_eq_true_eq]
+private theorem checkShape_of_taylor {n a e : ℕ} (d : DiskCovering.N21.Lower.Residual.AngleEnergy.Data n a e)
+    (checked : DiskCovering.N21.Lower.Residual.AngleEnergy.checkTaylor d = true) : DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape d = true := by
+  simp only [DiskCovering.N21.Lower.Residual.AngleEnergy.checkTaylor, decide_eq_true_eq] at checked
+  simp only [DiskCovering.N21.Lower.Residual.AngleEnergy.checkShape, decide_eq_true_eq]
   exact ⟨fun k => (checked.1 k).2, checked.2⟩
 
 /-- Preserve the inherited 4949/9899 stronger, uncapped-simplex outlet.
 The actual array is materialized once in its finite coefficient gate. -/
-theorem angle_check : AngleEnergy.check angles = true := by
+theorem angle_check : DiskCovering.N21.Lower.Residual.AngleEnergy.check angles = true := by
   have hcoeff := specialCoefficient_checked
   unfold specialCoefficientCheck at hcoeff
   have hn (k : Fin 91) : 0 ≤ response k := by
-    unfold response B14SharedData.response
+    unfold response DiskCovering.N21.Lower.Residual.B14SharedData.response
     positivity
-  have htaylor : AngleEnergy.checkTaylor angles = true := B14Common.taylor_check response hn
-  exact AngleEnergy.check_of_parts angles (checkShape_of_taylor angles htaylor) hcoeff
+  have htaylor : DiskCovering.N21.Lower.Residual.AngleEnergy.checkTaylor angles = true := DiskCovering.N21.Lower.Residual.B14Common.taylor_check response hn
+  exact DiskCovering.N21.Lower.Residual.AngleEnergy.check_of_parts angles (checkShape_of_taylor angles htaylor) hcoeff
 
 theorem not_realizable (j : Fin 19800) (hj : uses j = true) (x : Fin 14 → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 1) (z : Fin 47 → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B14Common.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B14Common.U : ℝ))
     (hanchor : ∀ k,
-      sqDist (z (anchor (B14Common.pairs k).1)) (z (anchor (B14Common.pairs k).2)) =
-      sqDist (AngleEnergy.point (B14K7Data.angles j) x (B14Common.pairs k).1)
-        (AngleEnergy.point (B14K7Data.angles j) x (B14Common.pairs k).2))
+      sqDist (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)) (z (anchor (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2)) =
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14K7Data.angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (DiskCovering.N21.Lower.Residual.B14K7Data.angles j) x (DiskCovering.N21.Lower.Residual.B14Common.pairs k).2))
     (hrods : ∀ k, sqDist (z (rods j k).1) (z (rods j k).2) ≤ ρ ^ 2) : False := by
-  have hselected : B14SharedData.selected j = B14SharedData.selected first := by
+  have hselected : DiskCovering.N21.Lower.Residual.B14SharedData.selected j = DiskCovering.N21.Lower.Residual.B14SharedData.selected first := by
     change decide (j = first ∨ j = second) = true at hj
     rcases of_decide_eq_true hj with rfl | rfl
     · rfl
     · exact two_sources_same_group.symm
   apply energy_contradiction j x _ z ρ hρ hsmall hanchor hrods
   rw [hselected]
-  exact AngleEnergy.sound angles angle_check x hx hs
-end DiskCovering.N21.Residual.B14SharedResponse
+  exact DiskCovering.N21.Lower.Residual.AngleEnergy.sound angles angle_check x hx hs
+end DiskCovering.N21.Lower.Residual.B14SharedResponse

@@ -5,7 +5,7 @@ public import DiskCovering.Energy.Graph.RationalGramRemainder
 
 @[expose] public section
 
-namespace DiskCovering.IntegerGram
+namespace DiskCovering.Energy.Graph.IntegerGram
 
 open scoped BigOperators
 
@@ -26,7 +26,7 @@ def slack {d : Nat} (scaleSq : Int) (s : Form d) (cols : List (Vector d)) : Form
 def address {d : Nat} (ij : Fin d × Fin d) : Nat := ij.1.val*d + ij.2.val
 
 def table {d : Nat} (s : Form d) : Array Int :=
-  SparseAccum.sparseFold (Array.replicate (d*d) 0) (s.map fun t => (address t.1,t.2))
+  Exact.Matrix.SparseAccum.sparseFold (Array.replicate (d*d) 0) (s.map fun t => (address t.1,t.2))
 
 def conditions (d : Nat) (a : Array Int) : Bool :=
   let read := fun i j : Fin d => a.getD (address (i,j)) 0
@@ -36,4 +36,4 @@ def conditions (d : Nat) (a : Array Int) : Bool :=
 def check {d : Nat} (scaleSq : Int) (s : Form d) (cols : List (Vector d)) : Bool :=
   decide (0 < scaleSq) && conditions d (table (slack scaleSq s cols))
 
-end DiskCovering.IntegerGram
+end DiskCovering.Energy.Graph.IntegerGram

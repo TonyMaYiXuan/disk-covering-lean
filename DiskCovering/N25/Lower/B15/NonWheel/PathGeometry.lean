@@ -7,9 +7,10 @@ public import DiskCovering.N25.Lower.B15.K8.Annulus.WindowBounds
 
 /-! Short paths through actual centers put pairs of original unit-circle
 switches in one of the two complementary arc intervals. -/
-namespace DiskCovering.N25.B15.NonWheel.PathGeometry
-open Classification UnitDiskVoronoi NineExterior NineExterior.WindowFrame NineExterior.WindowReplay
-open NineExterior.SwitchPaths
+namespace DiskCovering.N25.Lower.B15.NonWheel.PathGeometry
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle sqNorm vsub)
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi K9.Exterior.NineExterior K9.Exterior.NineExterior.WindowFrame K9.Exterior.NineExterior.WindowReplay
+open K9.Exterior.NineExterior.SwitchPaths
 abbrev I := Fin 15
 abbrev Site := Fin 25
 
@@ -34,7 +35,7 @@ noncomputable section
 variable {ρ : ℝ} {C : Prepared25 ρ} {w : Word} {T : SparseOriginal C w}
 
 theorem consecutive (z : Site → Fin C.m) (es : Site→Site→Bool)
-    (real : ∀u v,es u v=true → EightAnnulus.Touch C (z u) (z v))
+    (real : ∀u v,es u v=true → K8.Annulus.EightAnnulus.Touch C (z u) (z v))
     (a : Site) (vs : List Site) (b : Site) (path : follows es a vs b=true) :
     length (vsub (C.center (z a)) (C.center (z b)))≤2*(vs.length:ℝ)*ρ := by
   induction vs generalizing a with
@@ -47,7 +48,7 @@ theorem consecutive (z : Site → Fin C.m) (es : Site→Site→Bool)
     have step : length (vsub (C.center (z a)) (C.center (z h)))≤2*ρ := by
       rcases real _ _ first with eqn|link
       · rw [eqn]; simpa [length,vsub,sqNorm] using (show (0:ℝ)≤2*ρ by linarith only [C.cover.1])
-      · exact BoundaryPathSpan.edge_length C.cover link
+      · exact DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length C.cover link
     have tri := length_vsub_triangle (C.center (z a)) (C.center (z h)) (C.center (z b))
     simp only [List.length_cons,Nat.cast_add,Nat.cast_one]
     linarith only [step,t,tri]
@@ -58,55 +59,55 @@ structure Sites (C : Prepared25 ρ) where
   ownerIndex : I → Fin C.boundary.count
   owner : ∀i,C.boundary.owner (ownerIndex i)=site (out i)
 
-def place (T : SparseOriginal C w) (m : EightAnnulus.Layout.Map) : Sites C where
+def place (T : SparseOriginal C w) (m : K8.Annulus.EightAnnulus.Layout.Map) : Sites C where
   site := fun v=>T.site (m.apply v)
   count := T.count
   ownerIndex := fun i=>T.ownerIndex (image m.owners i)
   owner := by
     intro i
     have h : m.apply (out i)=out (image m.owners i) := by
-      simp [EightAnnulus.Layout.Map.apply,EightAnnulus.Layout.out,out,image,i.isLt]
+      simp [K8.Annulus.EightAnnulus.Layout.Map.apply,K8.Annulus.EightAnnulus.Layout.out,out,image,i.isLt]
     rw [h]
     exact T.owner _
 
-def compose (a b : BoundaryPhase.CyclicMap 15) : BoundaryPhase.CyclicMap 15 :=
+def compose (a b : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15 :=
   ⟨image a b.shift,if a.reversed then !b.reversed else b.reversed⟩
 
-theorem compose_index (a b : BoundaryPhase.CyclicMap 15) (i : I) :
+theorem compose_index (a b : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (i : I) :
     (compose a b).index i.val=a.index (b.index i.val) := by
   have := a.shift.isLt; have := b.shift.isLt; have := i.isLt
   cases ha : a.reversed <;> cases hb : b.reversed <;>
-    simp [compose,image,BoundaryPhase.CyclicMap.index,ha,hb] <;> omega
+    simp [compose,image,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,ha,hb] <;> omega
 
-variable (T : Sites C) (m : BoundaryPhase.CyclicMap 15)
+variable (T : Sites C) (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15)
     (fr : ∀i,(T.ownerIndex i).val=m.index i.val)
-def anchor (a : I) := original C T.count (image (NormalizedWindows.switches m) a)
+def anchor (a : I) := original C T.count (image (K9.Exterior.NineExterior.NormalizedWindows.switches m) a)
 
 include fr in
 theorem rod (a o : I) (h : o=a ∨ o=nextOuter a) :
     length (vsub (C.boundary.switch (anchor T m a)) (C.center (T.site (out o))))≤ρ := by
-  have coord : m.index o.val=(NormalizedWindows.switches m).index a.val ∨
-      m.index o.val=((NormalizedWindows.switches m).index a.val+1)%15 := by
+  have coord : m.index o.val=(K9.Exterior.NineExterior.NormalizedWindows.switches m).index a.val ∨
+      m.index o.val=((K9.Exterior.NineExterior.NormalizedWindows.switches m).index a.val+1)%15 := by
     have := m.shift.isLt; have := a.isLt
     rcases h with rfl|rfl <;> cases hr : m.reversed <;>
-      simp [NormalizedWindows.switches,BoundaryPhase.CyclicMap.index,hr,nextOuter] <;> omega
-  have rods := C.boundary.switch_rods C.cover (anchor T m a)
+      simp [K9.Exterior.NineExterior.NormalizedWindows.switches,DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap.index,hr,nextOuter] <;> omega
+  have rods := (DiskCovering.Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods C.boundary) C.cover (anchor T m a)
   rw [←T.owner]
-  apply TwoLayerBoundaryCount.length_le_radius_of_sqDist_le C.cover.1
+  apply DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.length_le_radius_of_sqDist_le C.cover.1
   rcases coord with l|r
   · have loc : T.ownerIndex o=anchor T m a := Fin.ext ((fr o).trans l)
     simpa only [loc] using rods.1
   · have loc : T.ownerIndex o=C.boundary.next (anchor T m a) := by
       apply Fin.ext
-      simpa only [anchor,original,image,RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,
+      simpa only [anchor,original,image,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,
         Fin.val_cast,T.count] using (fr o).trans r
     simpa only [loc] using rods.2
 
 include fr in
 theorem dichotomy (p : Path) (es : Site→Site→Bool)
-    (real : ∀u v,es u v=true → EightAnnulus.Touch C (T.site u) (T.site v))
+    (real : ∀u v,es u v=true → K8.Annulus.EightAnnulus.Touch C (T.site u) (T.site v))
     (valid : p.valid es=true) :
-    let gapValue := gap (NormalizedWindows.angles C T.count m) p.a p.b
+    let gapValue := gap (K9.Exterior.NineExterior.NormalizedWindows.angles C T.count m) p.a p.b
     gapValue≤(ticks p.cost : ℝ) ∨ (scale:ℝ)-(ticks p.cost : ℝ)<gapValue := by
   obtain ⟨ends,chain⟩ := Bool.and_eq_true_iff.mp valid
   obtain ⟨first,last,count⟩ := of_decide_eq_true ends
@@ -127,7 +128,7 @@ theorem dichotomy (p : Path) (es : Site→Site→Bool)
     change length (vsub B v)≤ρ at bot
     change length (vsub u v)≤_ at row
     linarith only [l,r,top,bot,row]
-  let M := NormalizedWindows.switches m
+  let M := K9.Exterior.NineExterior.NormalizedWindows.switches m
   let i := original C T.count (start M p.a p.b)
   let j := original C T.count (stop M p.a p.b)
   have direct : length (vsub (C.boundary.switch i) (C.boundary.switch j))≤2*((p.cost.val+1:Nat):ℝ)*ρ := by
@@ -136,7 +137,7 @@ theorem dichotomy (p : Path) (es : Site→Site→Bool)
     · simpa only [i,j,start,stop,h,ite_true,A,B,anchor,M] using
         (show length (vsub B A)≤_ by rw [length_vsub_swap]; exact near)
   dsimp only
-  rw [NormalizedWindows.gap_original,ticks_eq]
+  rw [K9.Exterior.NineExterior.NormalizedWindows.gap_original,ticks_eq]
   have dich := angular_gap C p.cost i j (turn_cos C i j) direct
   have hp : (0:ℝ)<(scale:ℝ) := by norm_num [scale]
   rcases dich with a|b
@@ -147,4 +148,4 @@ theorem dichotomy (p : Path) (es : Site→Site→Bool)
     linarith only [payment]
 
 end
-end DiskCovering.N25.B15.NonWheel.PathGeometry
+end DiskCovering.N25.Lower.B15.NonWheel.PathGeometry

@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
 public import Mathlib.Tactic
+meta import DiskCovering.Exact.Interval.RationalTrigBounds
 
 @[expose] public section
 
@@ -11,7 +11,7 @@ These constants bound the root and the geometric reductions; none defines the
 candidate radius.
 -/
 
-namespace DiskCovering.N18
+namespace DiskCovering.N18.Root
 
 def thresholdU : ℚ := 14508385882029 / 50000000000000
 def arcCapA : ℚ := 2343 / 25000
@@ -51,17 +51,17 @@ theorem geometric_budget_constants :
 They are rational witnesses, with the existing generic trigonometric soundness
 theorem as their sole continuous interpretation. -/
 def angleThresholdCheck : Bool :=
-  (RationalTrig.checkSinTurn (arcCapA / 2) (29018 / 100000) (29020 / 100000) &&
-  RationalTrig.checkSinTurn (fourRodCap / 2) (580338 / 1000000) (580340 / 1000000)) &&
-  RationalTrig.checkSinTurn (sixRodCap / 2) (870507 / 1000000) (870510 / 1000000)
+  (Exact.Interval.RationalTrig.checkSinTurn (arcCapA / 2) (29018 / 100000) (29020 / 100000) &&
+  Exact.Interval.RationalTrig.checkSinTurn (fourRodCap / 2) (580338 / 1000000) (580340 / 1000000)) &&
+  Exact.Interval.RationalTrig.checkSinTurn (sixRodCap / 2) (870507 / 1000000) (870510 / 1000000)
 
 theorem angleThresholdCheck_true : angleThresholdCheck = true := by
   native_decide
 
 private theorem sin_pi_rat_lower (a lo hi : ℚ)
-    (h : RationalTrig.checkSinTurn (a / 2) lo hi = true) :
+    (h : Exact.Interval.RationalTrig.checkSinTurn (a / 2) lo hi = true) :
     (lo : ℝ) ≤ Real.sin (Real.pi * (a : ℝ)) := by
-  have hs := (RationalTrig.sinTurnBounds_sound (a / 2) lo hi h).1
+  have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound (a / 2) lo hi h).1
   have heq : 2 * Real.pi * ((a / 2 : ℚ) : ℝ) = Real.pi * (a : ℝ) := by
     push_cast
     ring
@@ -94,4 +94,4 @@ theorem sine_sixRodCap_gt :
     norm_num [thresholdU]
   exact hlo.trans_le hs
 
-end DiskCovering.N18
+end DiskCovering.N18.Root

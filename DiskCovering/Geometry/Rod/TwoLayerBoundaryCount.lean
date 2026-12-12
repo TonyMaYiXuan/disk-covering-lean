@@ -13,10 +13,12 @@ Consequently it covers the CLOSED central disk directly, without interchanging
 an open-disk statement with a closed-disk assertion.
 -/
 
-namespace DiskCovering.TwoLayerBoundaryCount
+namespace DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle restrictCenters sqNorm_scale unitDisk_iff vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
+open Radial.RadialNormalization
+open Radial.UnitDiskVoronoi.RadialBoundaryCycle
 open scoped BigOperators
 noncomputable section
 
@@ -28,7 +30,7 @@ theorem eight_le_of_cover_lt_half {n : ℕ} {c : Fin n → Point} {r : ℝ}
     strict_cover_has_radial_general_position hc hr (by norm_num)
   obtain ⟨C⟩ := boundaryCycle_exists hnorm hσhalf
   have hupper : C.count < n :=
-    UnitDiskVoronoi.RadialArcCapacity.boundary_count_lt_center_count C hnorm hσhalf
+    Radial.UnitDiskVoronoi.RadialArcCapacity.boundary_count_lt_center_count C hnorm hσhalf
   have hsum : (∑ i : Fin C.count, C.halfArc i) <
       (∑ _i : Fin C.count, Real.pi / 6) := by
     apply Finset.sum_lt_sum
@@ -161,4 +163,4 @@ theorem boundary_add_eight_le {n : ℕ} {c : Fin n → Point} {r R : ℝ}
   omega
 
 end
-end DiskCovering.TwoLayerBoundaryCount
+end DiskCovering.Geometry.Rod.TwoLayerBoundaryCount

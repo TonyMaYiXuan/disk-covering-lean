@@ -11,7 +11,7 @@ Rows are actual nonnegative products or squares on a capped simplex. Every
 residual coefficient is paid on its whole interval; no floating optimizer
 or sampled angle is accepted. The separate angular-minorant obligation is
 stated explicitly below and is not inferred from a source key. -/
-namespace DiskCovering.N27.Residual.MomentPhaseBatch
+namespace DiskCovering.N27.Lower.Residual.MomentPhaseBatch
 open scoped BigOperators
 
 structure Affine (n : ℕ) where
@@ -87,7 +87,7 @@ theorem eval_product {n : ℕ} (a b : Affine n) (y : Fin n → ℝ) :
       (a.constant : ℝ)*(∑ i, (b.linear i : ℝ)*y i)+
       (b.constant : ℝ)*(∑ i, (a.linear i : ℝ)*y i) := by
     simp only [add_mul, Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
-  simp only [eval, product, Affine.eval, Rat.cast_mul, Rat.cast_add]
+  simp only [eval, product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval, Rat.cast_mul, Rat.cast_add]
   rw [hlin, hquad]
   ring
 
@@ -203,16 +203,16 @@ theorem polynomial_nonnegative {n paths : ℕ} (H : ℚ) (path : Fin paths → A
     0 ≤ (r.polynomial H path).eval y := by
   have hcap (i : Fin n) : 0 ≤ (H : ℝ)-y i := sub_nonneg.mpr (hy i).2
   cases r with
-  | coordinate i => simpa [polynomial, Polynomial.eval_product, Affine.eval_coordinate, Affine.eval_one] using (hy i).1
-  | complement i => simpa [polynomial, Polynomial.eval_product, Affine.eval_complement, Affine.eval_one] using hcap i
-  | product i j => simpa [polynomial, Polynomial.eval_product, Affine.eval_coordinate] using mul_nonneg (hy i).1 (hy j).1
-  | leftCap i j => simpa [polynomial, Polynomial.eval_product, Affine.eval_coordinate, Affine.eval_complement] using mul_nonneg (hy i).1 (hcap j)
-  | rightCap i j => simpa [polynomial, Polynomial.eval_product, Affine.eval_coordinate, Affine.eval_complement] using mul_nonneg (hy j).1 (hcap i)
-  | bothCaps i j => simpa [polynomial, Polynomial.eval_product, Affine.eval_complement] using mul_nonneg (hcap i) (hcap j)
-  | square a => simpa only [polynomial, Polynomial.eval_product, ← pow_two] using sq_nonneg (a.eval y)
-  | path p => simpa [polynomial, Polynomial.eval_product, Affine.eval_one] using hp p rfl
-  | pathProduct p i => simpa [polynomial, Polynomial.eval_product, Affine.eval_coordinate] using mul_nonneg (hp p rfl) (hy i).1
-  | pathComplement p i => simpa [polynomial, Polynomial.eval_product, Affine.eval_complement] using mul_nonneg (hp p rfl) (hcap i)
+  | coordinate i => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_one] using (hy i).1
+  | complement i => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_complement, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_one] using hcap i
+  | product i j => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_coordinate] using mul_nonneg (hy i).1 (hy j).1
+  | leftCap i j => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_complement] using mul_nonneg (hy i).1 (hcap j)
+  | rightCap i j => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_complement] using mul_nonneg (hy j).1 (hcap i)
+  | bothCaps i j => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_complement] using mul_nonneg (hcap i) (hcap j)
+  | square a => simpa only [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, ← pow_two] using sq_nonneg (a.eval y)
+  | path p => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_one] using hp p rfl
+  | pathProduct p i => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_coordinate] using mul_nonneg (hp p rfl) (hy i).1
+  | pathComplement p i => simpa [polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.eval_complement] using mul_nonneg (hp p rfl) (hcap i)
 end Row
 
 def equality {n : ℕ} (i : Fin (n+1)) : Polynomial n :=
@@ -235,9 +235,9 @@ structure Certificate (n paths rows : ℕ) where
 namespace Certificate
 
 def residue {n p r : ℕ} (c : Certificate n p r) : Polynomial n :=
-  ((Polynomial.matrix c.matrix).sub
-    (Polynomial.weightedSum c.price (fun i => (c.row i).polynomial c.cap c.path))).sub
-      (Polynomial.weightedSum c.equalityPrice equality)
+  ((DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.matrix c.matrix).sub
+    (DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.weightedSum c.price (fun i => (c.row i).polynomial c.cap c.path))).sub
+      (DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.weightedSum c.equalityPrice equality)
 def lower {n p r : ℕ} (c : Certificate n p r) : ℚ := c.residue.symmetrize.lower c.cap
 def check {n p r : ℕ} (c : Certificate n p r) : Bool :=
   decide ((∀ i, 0 ≤ c.price i) ∧ 0 ≤ c.cap ∧ 0 < c.lower)
@@ -255,7 +255,7 @@ noncomputable def Domain {n p r : ℕ} (c : Certificate n p r) (y : Fin n → �
 gives a strict bound over the entire closed capped simplex. -/
 theorem check_sound {n p r : ℕ} (c : Certificate n p r) (hc : c.check = true)
     (y : Fin n → ℝ) (hy : c.Domain y) :
-    0 < GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
+    0 < Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
   have hv : (∀ i, 0 ≤ c.price i) ∧ 0 ≤ c.cap ∧ 0 < c.lower := of_decide_eq_true hc
   have hpositive : 0 ≤ ∑ i, (c.price i : ℝ)*((c.row i).polynomial c.cap c.path).eval y := by
     apply Finset.sum_nonneg
@@ -267,20 +267,20 @@ theorem check_sound {n p r : ℕ} (c : Certificate n p r) (hc : c.check = true)
         · exact (hz he.symm).elim
         · exact hlt
       apply mul_nonneg (Rat.cast_nonneg.mpr (hv.1 i))
-      apply Row.polynomial_nonnegative c.cap c.path (c.row i) y hy.1
+      apply DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial_nonnegative c.cap c.path (c.row i) y hy.1
       intro path hpath
       exact hy.2.2 path ⟨i, hprice, hpath⟩
   have hequality : (∑ i, (c.equalityPrice i : ℝ)*(equality i).eval y) = 0 := by
     apply Finset.sum_eq_zero
     intro i _
     rw [equality_zero i y hy.2.1, mul_zero]
-  have hr := Polynomial.lower_sound c.residue.symmetrize c.cap y hv.2.1 hy.1
-  rw [Polynomial.eval_symmetrize] at hr
-  simp only [residue, Polynomial.eval_sub, Polynomial.eval_weightedSum, hequality, sub_zero] at hr
+  have hr := DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.lower_sound c.residue.symmetrize c.cap y hv.2.1 hy.1
+  rw [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_symmetrize] at hr
+  simp only [residue, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_sub, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval_weightedSum, hequality, sub_zero] at hr
   have hstrict : (0 : ℝ) < c.lower := Rat.cast_pos.mpr hv.2.2
-  have hmatrix : (Polynomial.matrix c.matrix).eval y =
-      GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
-    simp [Polynomial.eval, Polynomial.matrix, GramDomination.quad]
+  have hmatrix : (DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.matrix c.matrix).eval y =
+      Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
+    simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.eval, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.matrix, Energy.Graph.GramDomination.quad]
   rw [hmatrix] at hr
   change (c.lower : ℝ) ≤ _ at hr
   linarith
@@ -288,7 +288,7 @@ theorem check_sound {n p r : ℕ} (c : Certificate n p r) (hc : c.check = true)
 /-- A real positive deficit mass cannot erase the strict LP margin. -/
 theorem scaled_positive {n p r : ℕ} (c : Certificate n p r) (hc : c.check = true)
     (y : Fin n → ℝ) (hy : c.Domain y) (D : ℝ) (hD : 0 < D) :
-    0 < D^2*GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y :=
+    0 < D^2*Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y :=
   mul_pos (sq_pos_of_pos hD) (c.check_sound hc y hy)
 
 /-- A same-placement consumer of the LP. The hypothesis `minorant` is
@@ -300,16 +300,16 @@ theorem excludes_of_same_placement_minorant {n p r actualCount : ℕ}
     (placement : Placement actualCount) (radius target D : ℝ)
     (hp : placement.Premises data C radius) (hbound : radius^2 ≤ target)
     (y : Fin n → ℝ) (hy : c.Domain y) (hD : 0 < D)
-    (minorant : target+D^2*GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
+    (minorant : target+D^2*Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y ≤
       placement.energy data C) : False := by
-  have hupper := Placement.energy_le_sq (Data.check_sound hd) hp
+  have hupper := DiskCovering.N27.Lower.Residual.Placement.energy_le_sq (DiskCovering.N27.Lower.Residual.Data.check_sound hd) hp
   have hstrict := c.scaled_positive hc y hy D hD
   linarith
 
 /-! ## Soundness bridge to `NativeKernel.momentCheckCore` -/
 
-private theorem rle_eq (a b : ℚ) : Classification.NativeKernel.rle a b = decide (a ≤ b) := by
-  unfold Classification.NativeKernel.rle
+private theorem rle_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rle a b = decide (a ≤ b) := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rle
   by_cases h : b < a
   · have h1 : ¬(a ≤ b) := not_le.mpr h
     have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
@@ -318,7 +318,7 @@ private theorem rle_eq (a b : ℚ) : Classification.NativeKernel.rle a b = decid
     have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h1, h2]
 
-private theorem rlt_eq (a b : ℚ) : Classification.NativeKernel.rlt a b = decide (a < b) := rfl
+private theorem rlt_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rlt a b = decide (a < b) := rfl
 
 private def flatMat {n : ℕ} (M : Fin n → Fin n → ℚ) : Array ℚ :=
   Array.ofFn (fun k : Fin (n * n) =>
@@ -372,10 +372,10 @@ private theorem idx_eq_iff {n : ℕ} (i1 j1 i2 j2 : Fin n) :
     exact ⟨Fin.ext hdiv, Fin.ext hmod⟩
   · rintro ⟨rfl, rfl⟩; rfl
 
-private def compileAffine {n : ℕ} (a : Affine n) : Classification.NativeKernel.NativeAffine :=
+private def compileAffine {n : ℕ} (a : Affine n) : DiskCovering.N27.Lower.NativeKernel.NativeAffine :=
   ⟨a.constant, Array.ofFn a.linear⟩
 
-private def compileRow {n p : ℕ} : Row n p → Classification.NativeKernel.NativeRow
+private def compileRow {n p : ℕ} : Row n p → DiskCovering.N27.Lower.NativeKernel.NativeRow
   | .coordinate i => .coordinate i.val
   | .complement i => .complement i.val
   | .product i j => .product i.val j.val
@@ -389,12 +389,12 @@ private def compileRow {n p : ℕ} : Row n p → Classification.NativeKernel.Nat
 
 private theorem momentSubSquareRow_spec {n : ℕ} (wai : ℚ) (a : Affine n) (i : Fin n) (j : Nat)
     (quad : Array ℚ) (hq : quad.size = n * n) :
-    let q' := Classification.NativeKernel.momentSubSquareRow n wai (Array.ofFn a.linear)
+    let q' := DiskCovering.N27.Lower.NativeKernel.momentSubSquareRow n wai (Array.ofFn a.linear)
       (i.val * n) j quad
     q'.size = n * n ∧
     ∀ r c : Fin n, q'[r.val * n + c.val]! =
       quad[r.val * n + c.val]! - (if r = i ∧ j ≤ c.val then wai * a.linear c else 0) := by
-  unfold Classification.NativeKernel.momentSubSquareRow
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSubSquareRow
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
@@ -442,12 +442,12 @@ termination_by n - j
 
 private theorem momentSubSquare_spec {n : ℕ} (w w2ac : ℚ) (a : Affine n) (i : Nat)
     (lin quad : Array ℚ) (hl : lin.size = n) (hq : quad.size = n * n) :
-    let res := Classification.NativeKernel.momentSubSquare n w w2ac (Array.ofFn a.linear) i lin quad
+    let res := DiskCovering.N27.Lower.NativeKernel.momentSubSquare n w w2ac (Array.ofFn a.linear) i lin quad
     res.1.size = n ∧ res.2.size = n * n ∧
     (∀ r : Fin n, res.1[r.val]! = lin[r.val]! - (if i ≤ r.val then w2ac * a.linear r else 0)) ∧
     (∀ r c : Fin n, res.2[r.val * n + c.val]! =
       quad[r.val * n + c.val]! - (if i ≤ r.val then w * a.linear r * a.linear c else 0)) := by
-  unfold Classification.NativeKernel.momentSubSquare
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSubSquare
   split
   · rename_i hi
     let if_ : Fin n := ⟨i, hi⟩
@@ -506,10 +506,10 @@ termination_by n - i
 
 private theorem momentSubPathLin_spec {n : ℕ} (w : ℚ) (a : Affine n) (i : Nat)
     (lin : Array ℚ) (hl : lin.size = n) :
-    let l' := Classification.NativeKernel.momentSubPathLin n w (Array.ofFn a.linear) i lin
+    let l' := DiskCovering.N27.Lower.NativeKernel.momentSubPathLin n w (Array.ofFn a.linear) i lin
     l'.size = n ∧
     ∀ r : Fin n, l'[r.val]! = lin[r.val]! - (if i ≤ r.val then w * a.linear r else 0) := by
-  unfold Classification.NativeKernel.momentSubPathLin
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSubPathLin
   split
   · rename_i hi
     let if_ : Fin n := ⟨i, hi⟩
@@ -548,11 +548,11 @@ termination_by n - i
 
 private theorem momentSubPathProd_spec {n : ℕ} (w : ℚ) (a : Affine n) (i : Fin n) (j : Nat)
     (quad : Array ℚ) (hq : quad.size = n * n) :
-    let q' := Classification.NativeKernel.momentSubPathProd n w (Array.ofFn a.linear) i.val j quad
+    let q' := DiskCovering.N27.Lower.NativeKernel.momentSubPathProd n w (Array.ofFn a.linear) i.val j quad
     q'.size = n * n ∧
     ∀ r c : Fin n, q'[r.val * n + c.val]! =
       quad[r.val * n + c.val]! - (if j ≤ r.val ∧ c = i then w * a.linear r else 0) := by
-  unfold Classification.NativeKernel.momentSubPathProd
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSubPathProd
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
@@ -598,12 +598,12 @@ termination_by n - j
 
 private theorem momentSubPathComp_spec {n : ℕ} (w wCap : ℚ) (a : Affine n) (i : Fin n) (j : Nat)
     (lin quad : Array ℚ) (hl : lin.size = n) (hq : quad.size = n * n) :
-    let res := Classification.NativeKernel.momentSubPathComp n w wCap (Array.ofFn a.linear) i.val j lin quad
+    let res := DiskCovering.N27.Lower.NativeKernel.momentSubPathComp n w wCap (Array.ofFn a.linear) i.val j lin quad
     res.1.size = n ∧ res.2.size = n * n ∧
     (∀ r : Fin n, res.1[r.val]! = lin[r.val]! - (if j ≤ r.val then wCap * a.linear r else 0)) ∧
     (∀ r c : Fin n, res.2[r.val * n + c.val]! =
       quad[r.val * n + c.val]! + (if j ≤ r.val ∧ c = i then w * a.linear r else 0)) := by
-  unfold Classification.NativeKernel.momentSubPathComp
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSubPathComp
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
@@ -673,43 +673,43 @@ termination_by n - j
 private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Affine n)
     (w : ℚ) (row : Row n p) (const : ℚ) (lin quad : Array ℚ)
     (hl : lin.size = n) (hq : quad.size = n * n) :
-    let res := Classification.NativeKernel.momentAccumRow n cap
+    let res := DiskCovering.N27.Lower.NativeKernel.momentAccumRow n cap
       (Array.ofFn (fun q : Fin p => compileAffine (path q))) w (compileRow row) const lin quad
     res.2.1.size = n ∧ res.2.2.size = n * n ∧
     res.1 = const - w * (row.polynomial cap path).constant ∧
     (∀ r : Fin n, res.2.1[r.val]! = lin[r.val]! - w * (row.polynomial cap path).linear r) ∧
     (∀ r c : Fin n, res.2.2[r.val * n + c.val]! =
       quad[r.val * n + c.val]! - w * (row.polynomial cap path).quadratic r c) := by
-  unfold Classification.NativeKernel.momentAccumRow
+  unfold DiskCovering.N27.Lower.NativeKernel.momentAccumRow
   by_cases hw : w = 0
   · simp [hw, hl, hq]
   · simp only [beq_iff_eq, hw, ↓reduceIte]
     cases row with
     | coordinate i =>
-      refine ⟨by simp [compileRow, hl], hq, by simp [compileRow, Row.polynomial, Polynomial.product,
-        Affine.coordinate, Affine.one], fun r => ?_, fun r c => ?_⟩
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.one]
+      refine ⟨by simp [compileRow, hl], hq, by simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product,
+        DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one], fun r => ?_, fun r c => ?_⟩
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
         rw [array_set_get lin i.val r.val _ (by rw [hl]; exact r.isLt)]
         by_cases hr : r = i
         · subst hr; simp; rfl
         · have hne : i.val ≠ r.val := fun h => hr (Fin.ext h.symm)
           simp [hne, hr]
-      · simp [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.one]
+      · simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
     | complement i =>
       refine ⟨by simp [compileRow, hl], hq, ?_, fun r => ?_, fun r c => ?_⟩
-      · simp [compileRow, Row.polynomial, Polynomial.product, Affine.complement, Affine.one]; rfl
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.complement, Affine.one]
+      · simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]; rfl
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
         rw [array_set_get lin i.val r.val _ (by rw [hl]; exact r.isLt)]
         by_cases hr : r = i
         · subst hr; simp; change lin[r.val]! + w = _; ring
         · have hne : i.val ≠ r.val := fun h => hr (Fin.ext h.symm)
           simp [hne, hr]
-      · simp [compileRow, Row.polynomial, Polynomial.product, Affine.complement, Affine.one]
+      · simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
     | product i j =>
-      refine ⟨hl, by simp [compileRow, hq], by simp [compileRow, Row.polynomial, Polynomial.product,
-        Affine.coordinate], fun r => by simp [compileRow, Row.polynomial, Polynomial.product,
-        Affine.coordinate], fun r c => ?_⟩
-      simp only [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate]
+      refine ⟨hl, by simp [compileRow, hq], by simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product,
+        DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate], fun r => by simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product,
+        DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate], fun r c => ?_⟩
+      simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate]
       rw [array_set_get quad (i.val * n + j.val) (r.val * n + c.val) _ (by rw [hq]; exact idx_lt r c)]
       by_cases hrc : r = i ∧ c = j
       · rcases hrc with ⟨rfl, rfl⟩; simp; rfl
@@ -718,15 +718,15 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
         by_cases hr : r = i <;> by_cases hc : c = j <;> simp_all
     | leftCap i j =>
       refine ⟨by simp [compileRow, hl], by simp [compileRow, hq],
-        by simp [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.complement],
+        by simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement],
         fun r => ?_, fun r c => ?_⟩
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.complement]
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]
         rw [array_set_get lin i.val r.val _ (by rw [hl]; exact r.isLt)]
         by_cases hr : r = i
         · subst hr; simp; change lin[r.val]! - w * cap = _; ring
         · have hne : i.val ≠ r.val := fun h => hr (Fin.ext h.symm)
           simp [hne, hr]
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.complement]
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]
         rw [array_set_get quad (i.val * n + j.val) (r.val * n + c.val) _ (by rw [hq]; exact idx_lt r c)]
         by_cases hrc : r = i ∧ c = j
         · rcases hrc with ⟨rfl, rfl⟩; simp; change quad[r.val * n + c.val]! + w = _; ring
@@ -735,15 +735,15 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
           by_cases hr : r = i <;> by_cases hc : c = j <;> simp_all
     | rightCap i j =>
       refine ⟨by simp [compileRow, hl], by simp [compileRow, hq],
-        by simp [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.complement],
+        by simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement],
         fun r => ?_, fun r c => ?_⟩
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.complement]
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]
         rw [array_set_get lin j.val r.val _ (by rw [hl]; exact r.isLt)]
         by_cases hr : r = j
         · subst hr; simp; change lin[r.val]! - w * cap = _; ring
         · have hne : j.val ≠ r.val := fun h => hr (Fin.ext h.symm)
           simp [hne, hr]
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.coordinate, Affine.complement]
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]
         rw [array_set_get quad (j.val * n + i.val) (r.val * n + c.val) _ (by rw [hq]; exact idx_lt r c)]
         by_cases hrc : r = j ∧ c = i
         · rcases hrc with ⟨rfl, rfl⟩; simp; change quad[r.val * n + c.val]! + w = _; ring
@@ -753,9 +753,9 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
     | bothCaps i j =>
       have hl1 : (lin.set! i.val (Rat.add lin[i.val]! (Rat.mul w cap))).size = n := by simp [hl]
       refine ⟨by simp [compileRow, hl], by simp [compileRow, hq],
-        by simp [compileRow, Row.polynomial, Polynomial.product, Affine.complement]; rfl,
+        by simp [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]; rfl,
         fun r => ?_, fun r c => ?_⟩
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.complement]
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]
         rw [array_set_get _ j.val r.val _ (by rw [hl1]; exact r.isLt),
             array_set_get lin i.val r.val _ (by rw [hl]; exact r.isLt)]
         by_cases hrj : r = j
@@ -772,7 +772,7 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
           · subst hri; simp [hnej, hrj]; change lin[r.val]! + w * cap = _; ring
           · have hnei : i.val ≠ r.val := fun h => hri (Fin.ext h.symm)
             simp [hnej, hnei, hrj, hri]
-      · simp only [compileRow, Row.polynomial, Polynomial.product, Affine.complement]
+      · simp only [compileRow, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]
         rw [array_set_get quad (i.val * n + j.val) (r.val * n + c.val) _ (by rw [hq]; exact idx_lt r c)]
         by_cases hrc : r = i ∧ c = j
         · rcases hrc with ⟨rfl, rfl⟩; simp; change quad[r.val * n + c.val]! - w = _; ring
@@ -784,10 +784,10 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
       have hs := momentSubSquare_spec w (Rat.add (Rat.mul w a.constant) (Rat.mul w a.constant))
         a 0 lin quad hl hq
       refine ⟨hs.1, hs.2.1, ?_, fun r => ?_, fun r c => ?_⟩
-      · simp [Row.polynomial, Polynomial.product]; change const - w * a.constant * a.constant = _; ring
-      · rw [hs.2.2.1 r]; simp [Row.polynomial, Polynomial.product]
+      · simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product]; change const - w * a.constant * a.constant = _; ring
+      · rw [hs.2.2.1 r]; simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product]
         change (w * a.constant + w * a.constant) * a.linear r = _; ring
-      · rw [hs.2.2.2 r c]; simp [Row.polynomial, Polynomial.product]; ring
+      · rw [hs.2.2.2 r c]; simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product]; ring
     | path q =>
       have hpq : (Array.ofFn (fun q : Fin p => compileAffine (path q)))[q.val]! = compileAffine (path q) := by
         rw [getElem!_pos _ _ (by simp [q.isLt]), Array.getElem_ofFn]
@@ -796,9 +796,9 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
       dsimp only [compileAffine]
       have hs := momentSubPathLin_spec w (path q) 0 lin hl
       refine ⟨hs.1, hq, ?_, fun r => ?_, fun r c => ?_⟩
-      · simp [Row.polynomial, Polynomial.product, Affine.one]; rfl
-      · rw [hs.2 r]; simp [Row.polynomial, Polynomial.product, Affine.one]
-      · simp [Row.polynomial, Polynomial.product, Affine.one]
+      · simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]; rfl
+      · rw [hs.2 r]; simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
+      · simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
     | pathProduct q i =>
       have hpq : (Array.ofFn (fun q : Fin p => compileAffine (path q)))[q.val]! = compileAffine (path q) := by
         rw [getElem!_pos _ _ (by simp [q.isLt]), Array.getElem_ofFn]
@@ -806,15 +806,15 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
       rw [hpq]
       dsimp only [compileAffine]
       have hs := momentSubPathProd_spec w (path q) i 0 quad hq
-      refine ⟨by simp [hl], hs.1, by simp [Row.polynomial, Polynomial.product, Affine.coordinate],
+      refine ⟨by simp [hl], hs.1, by simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate],
         fun r => ?_, fun r c => ?_⟩
-      · simp only [Row.polynomial, Polynomial.product, Affine.coordinate]
+      · simp only [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate]
         rw [array_set_get lin i.val r.val _ (by rw [hl]; exact r.isLt)]
         by_cases hr : r = i
         · subst hr; simp; rfl
         · have hne : i.val ≠ r.val := fun h => hr (Fin.ext h.symm)
           simp [hne, hr]
-      · rw [hs.2 r c]; simp only [Row.polynomial, Polynomial.product, Affine.coordinate, Nat.zero_le, true_and]
+      · rw [hs.2 r c]; simp only [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, Nat.zero_le, true_and]
         by_cases hc : c = i <;> simp [hc]
     | pathComplement q i =>
       have hpq : (Array.ofFn (fun q : Fin p => compileAffine (path q)))[q.val]! = compileAffine (path q) := by
@@ -826,20 +826,20 @@ private theorem momentAccumRow_spec {n p : ℕ} (cap : ℚ) (path : Fin p → Af
         simp [hl]
       have hs := momentSubPathComp_spec w (Rat.mul w cap) (path q) i 0 _ quad hl0 hq
       refine ⟨hs.1, hs.2.1, ?_, fun r => ?_, fun r c => ?_⟩
-      · simp [Row.polynomial, Polynomial.product, Affine.complement]
+      · simp [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement]
         change const - w * cap * (path q).constant = _; ring
       · rw [hs.2.2.1 r, array_set_get lin i.val r.val _ (by rw [hl]; exact r.isLt)]
-        simp only [Row.polynomial, Polynomial.product, Affine.complement, Nat.zero_le, ↓reduceIte]
+        simp only [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement, Nat.zero_le, ↓reduceIte]
         by_cases hr : r = i
         · subst hr; simp; change lin[r.val]! + w * (path q).constant - w * cap * (path q).linear r = _; ring
         · have hne : i.val ≠ r.val := fun h => hr (Fin.ext h.symm)
           simp [hne, hr]; change w * cap * (path q).linear r = _; ring
-      · rw [hs.2.2.2 r c]; simp only [Row.polynomial, Polynomial.product, Affine.complement, Nat.zero_le, true_and]
+      · rw [hs.2.2.2 r c]; simp only [DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Row.polynomial, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.complement, Nat.zero_le, true_and]
         by_cases hc : c = i <;> simp [hc]
 
 private theorem momentAccumRows_spec {n p r : ℕ} (c : Certificate n p r) (k : Nat)
     (const : ℚ) (lin quad : Array ℚ) (hl : lin.size = n) (hq : quad.size = n * n) :
-    let res := Classification.NativeKernel.momentAccumRows n c.cap
+    let res := DiskCovering.N27.Lower.NativeKernel.momentAccumRows n c.cap
       (Array.ofFn (fun q : Fin p => compileAffine (c.path q)))
       (Array.ofFn (fun t : Fin r => compileRow (c.row t)))
       (Array.ofFn c.price) k const lin quad
@@ -849,7 +849,7 @@ private theorem momentAccumRows_spec {n p r : ℕ} (c : Certificate n p r) (k : 
       ∑ t : Fin r, if k ≤ t.val then c.price t * ((c.row t).polynomial c.cap c.path).linear i else 0) ∧
     (∀ i j : Fin n, res.2.2[i.val * n + j.val]! = quad[i.val * n + j.val]! -
       ∑ t : Fin r, if k ≤ t.val then c.price t * ((c.row t).polynomial c.cap c.path).quadratic i j else 0) := by
-  unfold Classification.NativeKernel.momentAccumRows
+  unfold DiskCovering.N27.Lower.NativeKernel.momentAccumRows
   split
   · rename_i hk
     have hkr : k < r := by simpa using hk
@@ -861,7 +861,7 @@ private theorem momentAccumRows_spec {n p r : ℕ} (c : Certificate n p r) (k : 
     dsimp only
     rw [hp, hr]
     have hstep := momentAccumRow_spec c.cap c.path (c.price kf) (c.row kf) const lin quad hl hq
-    set step := Classification.NativeKernel.momentAccumRow n c.cap
+    set step := DiskCovering.N27.Lower.NativeKernel.momentAccumRow n c.cap
       (Array.ofFn (fun q : Fin p => compileAffine (c.path q))) (c.price kf) (compileRow (c.row kf))
       const lin quad
     have ih := momentAccumRows_spec c (k + 1) step.1 step.2.1 step.2.2 hstep.1 hstep.2.1
@@ -894,9 +894,9 @@ private theorem momentAccumRows_spec {n p r : ℕ} (c : Certificate n p r) (k : 
 termination_by (Array.ofFn (fun t : Fin r => compileRow (c.row t))).size - k
 
 private theorem momentSubEq0Lin_spec {n : ℕ} (e0 : ℚ) (i : Nat) (lin : Array ℚ) (hl : lin.size = n) :
-    let l' := Classification.NativeKernel.momentSubEq0Lin n e0 i lin
+    let l' := DiskCovering.N27.Lower.NativeKernel.momentSubEq0Lin n e0 i lin
     l'.size = n ∧ ∀ r : Fin n, l'[r.val]! = lin[r.val]! - (if i ≤ r.val then e0 else 0) := by
-  unfold Classification.NativeKernel.momentSubEq0Lin
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSubEq0Lin
   split
   · rename_i hi
     have hl1 : (lin.set! i (Rat.sub lin[i]! e0)).size = n := by simp [hl]
@@ -916,10 +916,10 @@ termination_by n - i
 
 private theorem momentSubEqRowQuad_spec {n : ℕ} (ej : ℚ) (j : Fin n) (l : Nat)
     (quad : Array ℚ) (hq : quad.size = n * n) :
-    let q' := Classification.NativeKernel.momentSubEqRowQuad n ej (j.val * n) l quad
+    let q' := DiskCovering.N27.Lower.NativeKernel.momentSubEqRowQuad n ej (j.val * n) l quad
     q'.size = n * n ∧ ∀ r c : Fin n, q'[r.val * n + c.val]! =
       quad[r.val * n + c.val]! - (if r = j ∧ l ≤ c.val then ej else 0) := by
-  unfold Classification.NativeKernel.momentSubEqRowQuad
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSubEqRowQuad
   split
   · rename_i hl
     let lf : Fin n := ⟨l, hl⟩
@@ -950,12 +950,12 @@ termination_by n - l
 
 private theorem momentAccumEqRows_spec {n : ℕ} (eqP : Fin (n + 1) → ℚ) (j : Nat)
     (lin quad : Array ℚ) (hl : lin.size = n) (hq : quad.size = n * n) :
-    let res := Classification.NativeKernel.momentAccumEqRows n (Array.ofFn eqP) j lin quad
+    let res := DiskCovering.N27.Lower.NativeKernel.momentAccumEqRows n (Array.ofFn eqP) j lin quad
     res.1.size = n ∧ res.2.size = n * n ∧
     (∀ r : Fin n, res.1[r.val]! = lin[r.val]! + (if j ≤ r.val then eqP r.succ else 0)) ∧
     (∀ r c : Fin n, res.2[r.val * n + c.val]! =
       quad[r.val * n + c.val]! - (if j ≤ r.val then eqP r.succ else 0)) := by
-  unfold Classification.NativeKernel.momentAccumEqRows
+  unfold DiskCovering.N27.Lower.NativeKernel.momentAccumEqRows
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
@@ -1014,9 +1014,9 @@ termination_by n - j
 
 private theorem momentSumLin_eq {n : ℕ} (cap : ℚ) (lin : Array ℚ) (f : Fin n → ℚ)
     (hf : ∀ i : Fin n, lin[i.val]! = f i) (i : Nat) (acc : ℚ) :
-    Classification.NativeKernel.momentSumLin n cap lin i acc =
+    DiskCovering.N27.Lower.NativeKernel.momentSumLin n cap lin i acc =
       acc + ∑ k : Fin n, if i ≤ k.val then min 0 (f k * cap) else 0 := by
-  unfold Classification.NativeKernel.momentSumLin
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSumLin
   split
   · rename_i hi
     let if_ : Fin n := ⟨i, hi⟩
@@ -1057,17 +1057,17 @@ termination_by n - i
 
 private theorem momentSumQuadRow_eq {n : ℕ} (cap : ℚ) (quad : Array ℚ) (M : Fin n → Fin n → ℚ)
     (hM : ∀ i j : Fin n, quad[i.val * n + j.val]! = M i j) (i : Fin n) (j : Nat) (acc : ℚ) :
-    Classification.NativeKernel.momentSumQuadRow n (Rat.mul cap cap) quad i.val j acc =
+    DiskCovering.N27.Lower.NativeKernel.momentSumQuadRow n (Rat.mul cap cap) quad i.val j acc =
       acc + ∑ k : Fin n, if j ≤ k.val then min 0 (((M i k + M k i) / 2) * cap ^ 2) else 0 := by
-  unfold Classification.NativeKernel.momentSumQuadRow
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSumQuadRow
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
     dsimp only
     rw [hM i jf, hM jf i, rlt_eq]
-    have hq : Rat.mul (Rat.div (Rat.add (M i jf) (M jf i)) (Classification.NativeKernel.rnat 2))
+    have hq : Rat.mul (Rat.div (Rat.add (M i jf) (M jf i)) (DiskCovering.N27.Lower.NativeKernel.rnat 2))
         (Rat.mul cap cap) = ((M i jf + M jf i) / 2) * cap ^ 2 := by
-      unfold Classification.NativeKernel.rnat; change ((M i jf + M jf i) / 2) * (cap * cap) = _; ring
+      unfold DiskCovering.N27.Lower.NativeKernel.rnat; change ((M i jf + M jf i) / 2) * (cap * cap) = _; ring
     rw [hq]
     have hterm : (if decide (((M i jf + M jf i) / 2) * cap ^ 2 < 0) = true then
         Rat.add acc (((M i jf + M jf i) / 2) * cap ^ 2) else acc) =
@@ -1105,10 +1105,10 @@ termination_by n - j
 
 private theorem momentSumQuad_eq {n : ℕ} (cap : ℚ) (quad : Array ℚ) (M : Fin n → Fin n → ℚ)
     (hM : ∀ i j : Fin n, quad[i.val * n + j.val]! = M i j) (i : Nat) (acc : ℚ) :
-    Classification.NativeKernel.momentSumQuad n (Rat.mul cap cap) quad i acc =
+    DiskCovering.N27.Lower.NativeKernel.momentSumQuad n (Rat.mul cap cap) quad i acc =
       acc + ∑ r : Fin n, if i ≤ r.val then
         ∑ c : Fin n, min 0 (((M r c + M c r) / 2) * cap ^ 2) else 0 := by
-  unfold Classification.NativeKernel.momentSumQuad
+  unfold DiskCovering.N27.Lower.NativeKernel.momentSumQuad
   split
   · rename_i hi
     let if_ : Fin n := ⟨i, hi⟩
@@ -1146,9 +1146,9 @@ private theorem momentSumQuad_eq {n : ℕ} (cap : ℚ) (quad : Array ℚ) (M : F
 termination_by n - i
 
 private theorem momentCheckPrices_iff {r : ℕ} (prices : Fin r → ℚ) (k : Nat) :
-    Classification.NativeKernel.momentCheckPrices (Array.ofFn prices) k = true ↔
+    DiskCovering.N27.Lower.NativeKernel.momentCheckPrices (Array.ofFn prices) k = true ↔
       ∀ i : Fin r, k ≤ i.val → 0 ≤ prices i := by
-  unfold Classification.NativeKernel.momentCheckPrices
+  unfold DiskCovering.N27.Lower.NativeKernel.momentCheckPrices
   split
   · rename_i hk
     have hkr : k < r := by simpa using hk
@@ -1176,14 +1176,14 @@ private theorem momentCheckPrices_iff {r : ℕ} (prices : Fin r → ℚ) (k : Na
 termination_by (Array.ofFn prices).size - k
 
 private theorem momentLowerCore_eq {n p r : ℕ} (c : Certificate n p r) :
-    Classification.NativeKernel.momentLowerCore n c.cap (flatMat c.matrix)
+    DiskCovering.N27.Lower.NativeKernel.momentLowerCore n c.cap (flatMat c.matrix)
       (Array.ofFn (fun q : Fin p => compileAffine (c.path q)))
       (Array.ofFn (fun t : Fin r => compileRow (c.row t)))
       (Array.ofFn c.price) (Array.ofFn c.equalityPrice) = c.lower := by
-  unfold Classification.NativeKernel.momentLowerCore
+  unfold DiskCovering.N27.Lower.NativeKernel.momentLowerCore
   have hrows := momentAccumRows_spec c 0 0 (Array.replicate n (0 : ℚ)) (flatMat c.matrix)
     (by simp) (flatMat_size c.matrix)
-  set acc := Classification.NativeKernel.momentAccumRows n c.cap
+  set acc := DiskCovering.N27.Lower.NativeKernel.momentAccumRows n c.cap
     (Array.ofFn (fun q : Fin p => compileAffine (c.path q)))
     (Array.ofFn (fun t : Fin r => compileRow (c.row t)))
     (Array.ofFn c.price) 0 0 (Array.replicate n 0) (flatMat c.matrix)
@@ -1192,7 +1192,7 @@ private theorem momentLowerCore_eq {n p r : ℕ} (c : Certificate n p r) :
     rw [getElem!_pos _ _ (by simp), Array.getElem_ofFn]; rfl
   rw [he0]
   set lin2 := if c.equalityPrice 0 == 0 then acc.2.1
-    else Classification.NativeKernel.momentSubEq0Lin n (c.equalityPrice 0) 0 acc.2.1
+    else DiskCovering.N27.Lower.NativeKernel.momentSubEq0Lin n (c.equalityPrice 0) 0 acc.2.1
   have hlin2_sz : lin2.size = n := by
     dsimp only [lin2]
     split
@@ -1206,20 +1206,20 @@ private theorem momentLowerCore_eq {n p r : ℕ} (c : Certificate n p r) :
       rw [Fin.sum_univ_succ]
       have htail : (∑ j : Fin n, c.equalityPrice j.succ * (equality j.succ).constant) = 0 := by
         apply Finset.sum_eq_zero; intro j _
-        simp [equality, Polynomial.product, Affine.coordinate, Affine.mass]
+        simp [equality, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.mass]
       rw [htail, add_zero]
-      simp [equality, Polynomial.product, Affine.mass, Affine.one]
+      simp [equality, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.mass, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
     have h0 : acc.1 = 0 - ∑ t : Fin r, c.price t * ((c.row t).polynomial c.cap c.path).constant := by
       simpa using hrows.2.2.1
     rw [h0]
-    simp only [residue, Polynomial.sub, Polynomial.matrix, Polynomial.weightedSum, hsum_eq]
+    simp only [residue, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.sub, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.matrix, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.weightedSum, hsum_eq]
     by_cases hz : c.equalityPrice 0 = 0
     · simp [hz]
     · simp only [beq_iff_eq, hz, ↓reduceIte]
       change (0 - ∑ t : Fin r, c.price t * ((c.row t).polynomial c.cap c.path).constant) +
         c.equalityPrice 0 = _
       ring
-  have hlin_eq (i : Fin n) : (Classification.NativeKernel.momentAccumEqRows n
+  have hlin_eq (i : Fin n) : (DiskCovering.N27.Lower.NativeKernel.momentAccumEqRows n
       (Array.ofFn c.equalityPrice) 0 lin2 acc.2.2).1[i.val]! = c.residue.linear i := by
     rw [heqRows.2.2.1 i]
     have hlin2 : lin2[i.val]! =
@@ -1245,17 +1245,17 @@ private theorem momentLowerCore_eq {n p r : ℕ} (c : Certificate n p r) :
         have hfun : (fun j : Fin n => c.equalityPrice j.succ * (equality j.succ).linear i) =
             fun j : Fin n => if i = j then -c.equalityPrice j.succ else 0 := by
           funext j
-          simp only [equality, Fin.cases_succ, Polynomial.product, Affine.coordinate, Affine.mass]
+          simp only [equality, Fin.cases_succ, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.mass]
           by_cases h : i = j <;> simp [h]
         rw [hfun]
         simp
       rw [htail]
-      simp [equality, Polynomial.product, Affine.mass, Affine.one]
+      simp [equality, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.mass, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
       ring
-    simp only [residue, Polynomial.sub, Polynomial.matrix, Polynomial.weightedSum, hsum_eq,
+    simp only [residue, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.sub, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.matrix, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.weightedSum, hsum_eq,
       Nat.zero_le, ↓reduceIte]
     ring
-  have hquad_eq (i j : Fin n) : (Classification.NativeKernel.momentAccumEqRows n
+  have hquad_eq (i j : Fin n) : (DiskCovering.N27.Lower.NativeKernel.momentAccumEqRows n
       (Array.ofFn c.equalityPrice) 0 lin2 acc.2.2).2[i.val * n + j.val]! = c.residue.quadratic i j := by
     rw [heqRows.2.2.2 i j]
     have h1 : acc.2.2[i.val * n + j.val]! =
@@ -1266,41 +1266,41 @@ private theorem momentLowerCore_eq {n p r : ℕ} (c : Certificate n p r) :
         c.equalityPrice i.succ := by
       rw [Fin.sum_univ_succ]
       have h0 : c.equalityPrice 0 * (equality 0).quadratic i j = 0 := by
-        simp [equality, Polynomial.product, Affine.mass, Affine.one]
+        simp [equality, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.mass, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.one]
       have htail : (∑ k : Fin n, c.equalityPrice k.succ * (equality k.succ).quadratic i j) =
           c.equalityPrice i.succ := by
         have hfun : (fun k : Fin n => c.equalityPrice k.succ * (equality k.succ).quadratic i j) =
             fun k : Fin n => if i = k then c.equalityPrice k.succ else 0 := by
           funext k
-          simp only [equality, Fin.cases_succ, Polynomial.product, Affine.coordinate, Affine.mass]
+          simp only [equality, Fin.cases_succ, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.product, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.coordinate, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Affine.mass]
           by_cases h : i = k <;> simp [h]
         rw [hfun]
         simp
       rw [h0, zero_add, htail]
-    simp only [residue, Polynomial.sub, Polynomial.matrix, Polynomial.weightedSum, hsum_eq,
+    simp only [residue, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.sub, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.matrix, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.weightedSum, hsum_eq,
       Nat.zero_le, ↓reduceIte]
   rw [hconst_eq, momentSumLin_eq c.cap _ c.residue.linear hlin_eq 0 0,
       momentSumQuad_eq c.cap _ c.residue.quadratic hquad_eq 0 0]
-  simp only [Nat.zero_le, ↓reduceIte, zero_add, lower, Polynomial.lower, Polynomial.symmetrize]
+  simp only [Nat.zero_le, ↓reduceIte, zero_add, lower, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.lower, DiskCovering.N27.Lower.Residual.MomentPhaseBatch.Polynomial.symmetrize]
   rfl
 
 @[no_expose, noinline] def checkFast {n p r : ℕ} (c : Certificate n p r) : Bool :=
-  Classification.NativeKernel.momentCheckCore n c.cap (flatMat c.matrix)
+  DiskCovering.N27.Lower.NativeKernel.momentCheckCore n c.cap (flatMat c.matrix)
     (Array.ofFn (fun q : Fin p => compileAffine (c.path q)))
     (Array.ofFn (fun t : Fin r => compileRow (c.row t)))
     (Array.ofFn c.price) (Array.ofFn c.equalityPrice)
 
 theorem checkFast_eq {n p r : ℕ} (c : Certificate n p r) : c.checkFast = c.check := by
   rw [Bool.eq_iff_iff]
-  unfold checkFast Classification.NativeKernel.momentCheckCore check
+  unfold checkFast DiskCovering.N27.Lower.NativeKernel.momentCheckCore check
   rw [decide_eq_true_eq, rle_eq, rlt_eq, momentLowerCore_eq c]
   by_cases hcap : 0 ≤ c.cap
   · simp only [hcap, decide_true, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     by_cases hp : ∀ i : Fin r, 0 ≤ c.price i
-    · have hpb : Classification.NativeKernel.momentCheckPrices (Array.ofFn c.price) 0 = true :=
+    · have hpb : DiskCovering.N27.Lower.NativeKernel.momentCheckPrices (Array.ofFn c.price) 0 = true :=
         (momentCheckPrices_iff c.price 0).mpr (fun i _ => hp i)
       simp [hpb, hp]
-    · have hpb : Classification.NativeKernel.momentCheckPrices (Array.ofFn c.price) 0 = false :=
+    · have hpb : DiskCovering.N27.Lower.NativeKernel.momentCheckPrices (Array.ofFn c.price) 0 = false :=
         Bool.eq_false_iff.mpr (fun h => hp (fun i => (momentCheckPrices_iff c.price 0).mp h i (Nat.zero_le _)))
       simp [hpb, hp]
   · simp [hcap]
@@ -1311,4 +1311,4 @@ theorem checkFast_eq {n p r : ℕ} (c : Certificate n p r) : c.checkFast = c.che
 
 end Certificate
 
-end DiskCovering.N27.Residual.MomentPhaseBatch
+end DiskCovering.N27.Lower.Residual.MomentPhaseBatch

@@ -5,10 +5,14 @@ public import DiskCovering.N24.Lower.B15.Radial.SevenRadiusData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial
-open CentralBarrier TwoLayerBoundaryCount UnitDiskVoronoi CentralRootBlock CentralPatchBoundary SignedAngle SupportCapacity
-open RadialNormalization UnitDiskVoronoi.RadialWheelTransport B14.SupportCircle
-open SupportCapacityGeometry SevenGapData
+namespace DiskCovering.N24.Lower.B15.Radial
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
+open DiskCovering.Geometry.Basic (length sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Basic.SignedAngle Energy.SupportCapacity
+open DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport B14.SupportCircle
+open Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N24.Lower.B15.Radial.SevenGapData
 open scoped BigOperators Classical
 noncomputable section
 
@@ -33,18 +37,18 @@ variable {root : InteriorVertex D.center} (P : Data D.center (originalBlock root
 theorem short_face (hu : D.rho≤comparisonRadius) (i : Fin P.size)
     (hs : length (shell D P i)≤3*comparisonRadius/2 ∨
           length (shell D P (finRotate P.size i))≤3*comparisonRadius/2) :
-    turn (shell D P i) (shell D P (finRotate P.size i))+(3/4)*D.arc (owner D P i)≤7/40 := by
+    turn (shell D P i) (shell D P (finRotate P.size i))+(3/4)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D P i)≤7/40 := by
   let j := owner D P i
-  let a := D.arc j
+  let a := (Energy.Analytic.RadialStrictVoronoiCover.arc D) j
   let f := P.outsideFace i
   have cov := covers_mono_radius D.covering hu
-  have ho : D.boundary.owner j=P.support i := D.boundary.owner_ownerIndex _
+  have ho : D.boundary.owner j=P.support i := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _
   have mem : D.boundary.owner j∈f.val := by rw [ho]; dsimp [f]; rw [P.outside_vertices]; simp
   have L (v) (hv : v∈f.val) := cell_distance_le cov (f.witness_mem D.normalizedCover.no_three_collinear v hv)
   obtain ⟨pp,pm⟩ := boundary_arc_endpoint_bounds D.boundary cov j
   have sq : sqNorm (arcMidpoint D.boundary j)=1 := boundaryPoint_sqNorm _
   have rpos : 0<comparisonRadius := by norm_num [comparisonRadius,comparisonQ]
-  have hw := SupportCapacityWitness.witness_lower sq rpos pp pm (L _ mem)
+  have hw := DiskCovering.N24.Lower.Geometry.SupportCapacityWitness.witness_lower sq rpos pp pm (L _ mem)
   have outside (k) (h : P.vertex k∈f.val) : sqDist (shell D P k) f.witness≤comparisonRadius^2 := by
     rw [sqDist_swap]; exact L _ h
   have lx := outside i (by dsimp [f]; rw [P.outside_vertices]; simp)
@@ -55,10 +59,10 @@ theorem short_face (hu : D.rho≤comparisonRadius) (i : Fin P.size)
   have ht : turn (shell D P i) (shell D P (finRotate P.size i)) ≤
       |turn (shell D P i) (shell D P (finRotate P.size i))| := le_abs_self _
   refine (add_le_add ht (le_refl _)).trans ?_
-  rw [SignedAngle.abs_turn]
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn]
   rcases hs with hh|hh
   · exact SevenRadiusCell.angle_sound ck hb hw lx ly hh
-  · rw [VectorAngle.angle_symm]
+  · rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
     exact SevenRadiusCell.angle_sound ck hb hw ly lx hh
 
 /-- A putative short site charges its two adjoining actual edges at the
@@ -71,7 +75,7 @@ theorem seven_radius (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb : D.B=1
   let old := (finRotate P.size).symm i
   let mark : Finset (Fin P.size) := {i,old}
   let s (j) := turn (shell D P j) (shell D P (finRotate P.size j))
-  let a (j) := D.arc (owner D P j)
+  let a (j) := (Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D P j)
   let cost (j) := s j+(3/4)*a j
   let b : ℝ := SevenRadiusData.ordinary.intercept
   have hprev : finRotate P.size old=i := (finRotate P.size).apply_symm_apply i
@@ -87,8 +91,8 @@ theorem seven_radius (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb : D.B=1
     simpa only [used,Finset.card_univ,Fintype.card_fin,h7] using distinct
   have inj : Function.Injective (owner D P) := fun _ _ e =>
     (Finset.card_image_iff.mp hmem) (Finset.mem_univ _) (Finset.mem_univ _) e
-  have resource := D.boundary.subset_arc_lower (used D P) (fun k _ => (arc_domain D hu k).2.trans arc_cap)
-  change 1-((D.B:ℝ)-((used D P).card:ℝ))*(cap:ℝ) ≤ ∑ j∈used D P,D.arc j at resource
+  have resource := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) (used D P) (fun k _ => (arc_domain D hu k).2.trans arc_cap)
+  change 1-((D.B:ℝ)-((used D P).card:ℝ))*(cap:ℝ) ≤ ∑ j∈used D P,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j at resource
   have hB : (D.B : ℝ) = 15 := by exact_mod_cast hb
   have hused : ((used D P).card : ℝ) = 7 := by exact_mod_cast distinct
   rw [hB, hused, used, Finset.sum_image (fun _ _ _ _ e => inj e)] at resource
@@ -96,12 +100,12 @@ theorem seven_radius (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb : D.B=1
     convert resource using 1
     norm_num
   have hc (j) : cost j≤b := by
-    have ordinary := TangentCertificate.sound_third SevenRadiusData.checked
+    have ordinary := Energy.SupportCapacity.TangentCertificate.sound_third SevenRadiusData.checked
       (by norm_num [r]) (Or.inl rfl) arc_cap (arc_domain D hu (owner D P j))
     have p : (SevenRadiusData.ordinary.price:ℝ)=3/4 := by
       change (((750000000000:ℚ)/1000000000000:ℚ):ℝ)=3/4
       norm_num
-    change F comparisonRadius (D.arc (owner D P j)) ≤ b-(SevenRadiusData.ordinary.price:ℝ)*a j at ordinary
+    change F comparisonRadius ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D P j)) ≤ b-(SevenRadiusData.ordinary.price:ℝ)*a j at ordinary
     rw [p] at ordinary
     dsimp [cost,s]
     linarith [face_turn_bound D P hu j]
@@ -139,4 +143,4 @@ theorem seven_physical (h7 : P.size=7) (hu : D.rho≤comparisonRadius) (hb : D.B
   seven_rods D P h7 hu hroot hd hsize (seven_radius D P h7 hu hb hd) (seven_gap D P h7 hu hb hd)
 
 end
-end DiskCovering.N24.B15.Radial
+end DiskCovering.N24.Lower.B15.Radial

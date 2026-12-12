@@ -16,9 +16,10 @@ The radius/determinant identity is a coordinate polynomial identity. It yields
 the sine law for the genuine view angle and hence the inverse-sine lower bound.
 -/
 
-namespace DiskCovering.CircleTriangleSine
+namespace DiskCovering.Geometry.Circle.CircleTriangleSine
+open DiskCovering.Geometry.Basic (cross dot length length_nonneg length_sq sqDist_pos sqNorm vsub)
 
-open PolarChordDistance RelativeBoundaryAngle TwoDiskViewCalculus
+open Wheel.PolarChordDistance Wheel.RelativeBoundaryAngle Wheel.TwoDiskViewCalculus
 noncomputable section
 
 theorem adjugate_gram_identity (c a b : Point) :
@@ -144,10 +145,10 @@ theorem actual_view_le_of_circle_endpoints {p c : Point} {Q x r : ℝ}
     (hA : sqDist (unitPoint Q) c = r^2)
     (hB : sqDist (unitPoint (Q+x)) c = r^2)
     (hcross : 0 ≤ cross (vsub (unitPoint Q) p) (vsub (unitPoint (Q+x)) p)) :
-    view r x ≤ VectorAngle.angle
+    view r x ≤ Basic.VectorAngle.angle
       (vsub (unitPoint Q) p) (vsub (unitPoint (Q+x)) p) :=
   view_le_of_circle_endpoints hr0 hx0 hxpi hpunit hp hA hB
-    (VectorAngle.angle_mem_Icc _ _) (VectorAngle.cross_eq_of_nonneg hcross)
+    (Basic.VectorAngle.angle_mem_Icc _ _) (Basic.VectorAngle.cross_eq_of_nonneg hcross)
 
 end
-end DiskCovering.CircleTriangleSine
+end DiskCovering.Geometry.Circle.CircleTriangleSine

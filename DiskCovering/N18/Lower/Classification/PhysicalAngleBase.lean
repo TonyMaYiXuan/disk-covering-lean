@@ -15,7 +15,7 @@ has the literal coordinate vector `x i = 100000 * theta i`; no independent
 or existential angle assignment is introduced.
 -/
 
-namespace DiskCovering.N18.Classification.Census.PhysicalAngleBase
+namespace DiskCovering.N18.Lower.Classification.Census.PhysicalAngleBase
 
 noncomputable section
 
@@ -265,11 +265,12 @@ def angleRealizationOfTurns (m : NormalForm) (hB : 0<m.kernel.branch.B)
     exact windowEdge_of_lifted_span hB (fun i => turns i.castSucc) w (hwindow w hw)
 
 end
-end DiskCovering.N18.Classification.Census.PhysicalAngleBase
+end DiskCovering.N18.Lower.Classification.Census.PhysicalAngleBase
 
-namespace DiskCovering.N18.Classification.StrictInput
+namespace DiskCovering.N18.Lower.Classification.StrictInput
+open Root (arcCapA)
 
-open Census Census.PhysicalAngleBase
+open DiskCovering.N18.Lower.Classification.Census Census.PhysicalAngleBase
 
 variable {R : ℝ} (P : StrictInput R)
 
@@ -288,4 +289,4 @@ theorem actual_boundary_baseMatrix :
   · norm_num [arcCapA] at hu ⊢
     exact hu
 
-end DiskCovering.N18.Classification.StrictInput
+end DiskCovering.N18.Lower.Classification.StrictInput

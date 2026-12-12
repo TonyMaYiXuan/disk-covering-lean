@@ -11,18 +11,19 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.ModelExpansion
 literal mixed word.  The indexing equivalence below is onto all original
 BBI faces, so no cap is dropped or counted twice. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.CappedWord
+namespace DiskCovering.N20.Lower.Classification.NormalForms.CappedWord
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi SupportedCycle MixedWord ActualCaps
-open FiniteDirectedCycles CoreEnumeration
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.NormalForms.MixedWord DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps
+open Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N20.Lower.Classification.CoreEnumeration
 noncomputable section
 
-variable {R : ℝ} {D : Classification.Data R}
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R}
 
-def OuterStep (W : MixedWord.Order (D:=D)) (i : Fin W.count) : Prop :=
+def OuterStep (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (i : Fin W.count) : Prop :=
   W.outer (W.next.symm i) ≠ W.outer i
 
-def bbiMixed (f : BBIFace D) : MixedFaces.Face D.prepared.center := by
+def bbiMixed (f : BBIFace D) : DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces.Face D.prepared.center := by
   refine ⟨f.val,?_,?_⟩
   · obtain ⟨a,b,v,hab,hv,hf⟩ := f.property
     refine ⟨D.cycle.owner a,?_,(D.cycle.owner_range _).2 ⟨a,rfl⟩⟩
@@ -51,8 +52,9 @@ theorem bbi_inner_unique (f : BBIFace D) (v w : Fin D.prepared.m)
   exact (one v hv hvi).trans (one w hw hwi).symm
 
 namespace Order
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-variable (W : MixedWord.Order (D:=D)) (hRU : R ≤ radiusUpper)
+variable (W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)) (hRU : R ≤ radiusUpper)
 
 def bbiAt (i : Fin W.count) (hi : OuterStep W i) : BBIFace D := by
   have hm := W.endpoint_members i
@@ -61,7 +63,7 @@ def bbiAt (i : Fin W.count) (hi : OuterStep W i) : BBIFace D := by
   · intro he
     exact hi (by rw [←W.outerIndex_owner,←W.outerIndex_owner,he])
   · rw [W.outerIndex_owner,W.outerIndex_owner]
-    exact MixedWord.face_eq_three (W.face i).val _ _ _ hi
+    exact DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.face_eq_three (W.face i).val _ _ _ hi
       (W.outer_ne_inner _ _) (W.outer_ne_inner _ _)
       hm.1 hm.2.2.1 hm.2.2.2
 
@@ -140,7 +142,7 @@ theorem bbiAt_endpoints (E : GuardedCycle D) (i : Fin W.count) (hi : OuterStep W
 def capAt (E : GuardedCycle D) (i : Fin W.count) : Cap := by
   classical
   exact if hi : OuterStep W i then (shortRoot E hRU (bbiAt W i hi)).localCap hRU
-    else SmallCapFilling.emptyCap
+    else DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.emptyCap
 
 theorem capAt_presented (E : GuardedCycle D) (i : Fin W.count) :
     CapPresented (D.cycle.count-12) (capAt W hRU E i) := by
@@ -148,7 +150,7 @@ theorem capAt_presented (E : GuardedCycle D) (i : Fin W.count) :
   unfold capAt
   split_ifs with hi
   · exact (shortRoot E hRU (bbiAt W i hi)).localCap_presented E hRU
-  · exact SmallCapFilling.emptyCap_presented _
+  · exact DiskCovering.N20.Lower.Classification.NormalForms.SmallCapFilling.emptyCap_presented _
 
 theorem capAt_span (E : GuardedCycle D) (i : Fin W.count) (hi : OuterStep W i) :
     (capAt W hRU E i).removed+1=(shortRoot E hRU (bbiAt W i hi)).span := by
@@ -158,14 +160,12 @@ theorem capAt_span (E : GuardedCycle D) (i : Fin W.count) (hi : OuterStep W i) :
 
 end Order
 end
-end DiskCovering.N20.Classification.NormalForms.CappedWord
+end DiskCovering.N20.Lower.Classification.NormalForms.CappedWord
 
-namespace DiskCovering.N20.Classification.NormalForms.MixedWord.Order
+namespace DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order
 
 /- Field-notation aliases keep consumers on the actual `MixedWord.Order`
 type while the cap implementation remains in its own namespace. -/
-export DiskCovering.N20.Classification.NormalForms.CappedWord.Order
-  (bbiAt outerStep_of_bbi outerStep_iff_inner_stays bbiEquiv bbiAt_inner
-    bbiAt_endpoints capAt capAt_presented capAt_span)
+export CappedWord.Order (bbiAt outerStep_of_bbi outerStep_iff_inner_stays bbiEquiv bbiAt_inner bbiAt_endpoints capAt capAt_presented capAt_span)
 
-end DiskCovering.N20.Classification.NormalForms.MixedWord.Order
+end DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order

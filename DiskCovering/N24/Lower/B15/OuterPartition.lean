@@ -5,12 +5,15 @@ public import DiskCovering.N24.Lower.B15.Circle.CoreLabels
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.OuterPartition
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount
-open VoronoiAnnulusLink VoronoiFaceOrientation B14 B14.OwnerFan OuterPrices
+namespace DiskCovering.N24.Lower.B15.OuterPartition
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.OuterPrices
 open B16.FanCount (marks pure)
 open B16.CapBoundary (sides ownerCross ownerSides otherCross edgeCross)
-open VoronoiStarArea
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea
 open scoped Classical BigOperators
 noncomputable section
 
@@ -35,7 +38,7 @@ private theorem original_faces (f : D.Face) :
   have mQ : v∈originalBlock C.root := H.full_patch.symm ▸ mem_interiorSites.mpr hint
   have shell : v∈shellSites D.center := by
     by_contra no
-    exact core (CentralPatchLink.deep_face_subset D.normalizedCover C.root mQ no f hvf)
+    exact core (DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover C.root mQ no f hvf)
   have img : v∈Finset.univ.image C.rim.vertex := C.rim.vertex_image.symm ▸ Finset.mem_inter.mpr ⟨mQ,shell⟩
   obtain ⟨s,_,hs⟩ := Finset.mem_image.mp img
   refine ⟨s,(star D C s).face_complete f core (hs.symm ▸ hvf)⟩
@@ -201,7 +204,7 @@ theorem one_owner_side (p : positions D C) :
     · exact False.elim (ab (es.trans et.symm))
     · exact Finset.mem_singleton.mpr (Prod.ext es et)
     · have rev : (D.boundary.owner e.2,D.boundary.owner e.1)∈sides D f := by simpa only [es,et] using dir
-      exact False.elim (CentralPatchIncidence.positive_no_reverse D.normalizedCover f pos rev)
+      exact False.elim (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f pos rev)
     · exact False.elim (ab (es.trans et.symm))
   · intro eq
     have E:=Finset.mem_singleton.mp eq
@@ -240,4 +243,4 @@ theorem area_balance :
   rw [Finset.sum_sub_distrib,←Finset.sum_div];linarith
 
 end
-end DiskCovering.N24.B15.OuterPartition
+end DiskCovering.N24.Lower.B15.OuterPartition

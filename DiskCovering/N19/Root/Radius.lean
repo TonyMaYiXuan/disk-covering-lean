@@ -4,7 +4,7 @@ public import DiskCovering.Geometry.Basic.Plane
 
 @[expose] public section
 
-namespace DiskCovering.N19
+namespace DiskCovering.N19.Root
 noncomputable section
 
 def radius : ℝ := Real.sqrt (1/13)
@@ -23,7 +23,7 @@ theorem radius_unique {r : ℝ} (hr : 0 ≤ r) (he : 13*r^2-1 = 0) : r = radius 
 
 theorem inverse_radius_sq : inverseRadius^2 = 13 := Real.sq_sqrt (by norm_num)
 
-theorem radius_eq : radius = 1 / Real.sqrt 13 := by
+theorem radius_eq_def : radius = 1 / Real.sqrt 13 := by
   symm
   apply radius_unique (by positivity)
   have hs := inverse_radius_sq
@@ -33,4 +33,4 @@ theorem radius_eq : radius = 1 / Real.sqrt 13 := by
   nlinarith
 
 end
-end DiskCovering.N19
+end DiskCovering.N19.Root

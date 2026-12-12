@@ -8,20 +8,20 @@ public import DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding
 block is chosen using the already proved `Sym` bijection, so neither a
 sorting network nor a `12^5` finite check is needed. -/
 
-namespace DiskCovering.N16.Candidate.QuinticModePolar
+namespace DiskCovering.N16.Lower.Candidate.QuinticModePolar
 
 open DiskCovering.N16.Root
 
 noncomputable section
 open scoped BigOperators
-open DiskCovering.QuinticSimplex
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticPhaseSemantics
-open DiskCovering.N16.Candidate.QuinticPolarPrelude
-open DiskCovering.N16.Candidate.QuinticBernsteinBinding
-open DiskCovering.N16.Candidate.QuinticMatrixBinding
-open DiskCovering.N16.Candidate.QuinticTableSemantics
-open DiskCovering.N16.Candidate.QuinticSemantics
+open Energy.Simplex.QuinticSimplex
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticPolarPrelude
+open DiskCovering.N16.Lower.Candidate.QuinticBernsteinBinding
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixBinding
+open DiskCovering.N16.Lower.Candidate.QuinticTableSemantics
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
 
 abbrev ModeIndex := Fin 2278
 abbrev AnchorIndex := Fin 12
@@ -77,7 +77,7 @@ theorem row_minusCount (m : ModeIndex) (row : Fin 5 → AnchorIndex) :
 
 theorem mode_vertex_sign (m : ModeIndex) (i : AnchorIndex) :
     modeVertex m i = (modeSign m i : ℝ) *
-      (Candidate.simplexSurplus * modeRadius m / 2) := by
+      (DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2) := by
   rw [mode_vertex_scaled]
   simp only [modeSign, Int.cast_ite, Int.cast_one, Int.cast_neg, Int.cast_zero]
 
@@ -90,14 +90,14 @@ theorem mode_polar5_table (m : ModeIndex) (row : Fin 5 → AnchorIndex)
       a * Real.cos c * tablePolynomial (modes m).radius
           (tableP (blockOf (rowSymIndex row)) (modes m))
           (tableQ (blockOf (rowSymIndex row)) (modes m)) 0
-          (Candidate.simplexSurplus * modeRadius m / 2) -
+          (DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2) -
         a * Real.sin c * tablePolynomial (modes m).radius
           (tableP (blockOf (rowSymIndex row)) (modes m))
           (tableQ (blockOf (rowSymIndex row)) (modes m)) 1
-          (Candidate.simplexSurplus * modeRadius m / 2) := by
+          (DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2) := by
   have hv : (fun t => modeVertex m (row t)) =
       fun t => (modeSign m (row t) : ℝ) *
-        (Candidate.simplexSurplus * modeRadius m / 2) := by
+        (DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2) := by
     funext t
     exact mode_vertex_sign m (row t)
   change polar5 (fun t => modeVertex m (row t))
@@ -109,4 +109,4 @@ theorem mode_polar5_table (m : ModeIndex) (row : Fin 5 → AnchorIndex)
   rw [row_plusCount, row_minusCount]
 
 end
-end DiskCovering.N16.Candidate.QuinticModePolar
+end DiskCovering.N16.Lower.Candidate.QuinticModePolar

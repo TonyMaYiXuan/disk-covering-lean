@@ -17,21 +17,23 @@ to the actual complementary labels. No physical general-position premise,
 changed circle radius, or limiting uncovered wedge is used.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialPhysicalIntersections
+namespace DiskCovering.N10.Lower.Geometry.UnitDiskVoronoi.RadialPhysicalIntersections
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.CirclePairInnerPoint
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Circle.CirclePairInnerPoint
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
 
 noncomputable section
 
-def _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection {n : ℕ} {centers : Fin n → Point}
+def _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection {n : ℕ} {centers : Fin n → Point}
     (C : BoundaryCycle centers) (R : ℝ) (i : Fin C.count) : Point :=
   innerPoint (centers (C.owner i)) (centers (C.owner (C.next i))) (C.switch i) R
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection_properties
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection_properties
     {n : ℕ} {centers : Fin n → Point} {σ R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R)
     (hc : covers n centers σ) (hσR : σ < R) (i : Fin C.count) :
@@ -41,7 +43,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.in
   innerPoint_properties (h.radial_wall _) (h.radial_wall _)
     (C.switch_unit i) (C.switch_equidistant i) (C.switch_distance_lt hc hσR i)
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection_other_boundary_distance
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection_other_boundary_distance
     {n : ℕ} {centers : Fin n → Point} {σ R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R) (hR : R < 1/2)
     (hc : covers n centers σ) (hσR : σ < R)
@@ -58,7 +60,7 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.in
     (C.owner_boundary (C.next i)) hj hpair (Ne.symm hjn) (Ne.symm hji)
     (C.innerIntersection R i) ⟨hp.2.1.le,hp.2.2.le,le_of_not_gt hnot⟩
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection_covered_by_complement
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersection_covered_by_complement
     {n : ℕ} {centers : Fin n → Point} {σ R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R) (hR : R < 1/2)
     (hc : covers n centers σ) (hσR : σ < R)
@@ -94,7 +96,7 @@ theorem exists_two_complement_labels
   rw [← hmem, hset]
   simp
 
-theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersections_covered_by_two
+theorem _root_.DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.innerIntersections_covered_by_two
     {n : ℕ} {centers : Fin n → Point} {σ R : ℝ}
     (C : BoundaryCycle centers) (h : NormalizedCover centers R) (hR : R < 1/2)
     (hc : covers n centers σ) (hσR : σ < R) (hcodim : n = C.count+2)
@@ -113,4 +115,4 @@ theorem _root_.DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.in
   · exact Or.inr (by simpa [hright] using hcover)
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialPhysicalIntersections
+end DiskCovering.N10.Lower.Geometry.UnitDiskVoronoi.RadialPhysicalIntersections

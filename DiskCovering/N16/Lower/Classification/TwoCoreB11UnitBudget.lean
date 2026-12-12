@@ -8,11 +8,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreArcBudget
 /-! Apply the original boundary arc budget to the two possible arrangements
 of two unit fans on a five-core. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -105,4 +105,4 @@ theorem TwoCoreSupportedCycle.B11_unit_unique {ρ : ℝ} {s : TwoCoreInput ρ}
   · exact hdisj j hj (h ▸ hi)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

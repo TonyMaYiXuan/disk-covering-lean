@@ -4,11 +4,11 @@ public import DiskCovering.N26.Lower.B16.Ring.AttachmentCostModel
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.AttachmentCosts
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentCosts
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
 
-open AttachmentDomain _root_.DiskCovering.N26.Residual.Star _root_.DiskCovering.Interval VectorAngle HarmonicCircleMass
-open _root_.DiskCovering.N26.Residual.Star.Envelope (Association Table testUp testUp_sound radiusCap radiusCap_sound endpointUp endpointUp_sound
-  smallTree smallTree_sound Q)
+open DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain DiskCovering.N26.Lower.Residual.Star DiskCovering.Exact.Interval DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Circle.HarmonicCircleMass
+open DiskCovering.N26.Lower.Residual.Star.Envelope (Association Table testUp testUp_sound radiusCap radiusCap_sound endpointUp endpointUp_sound smallTree smallTree_sound Q)
 noncomputable section
 
 def phiList (cs : List (Nat × Nat)) (t : Bounds) : ℚ :=
@@ -63,7 +63,7 @@ def cell (p : Prices) (s : Charges) (t : Bounds) (v l h : ℚ) : Bool :=
 
 def checkT (p : Prices) (s : Charges) (xl xh : ℚ) (t : Bounds) (v : Nat) : Bool :=
   let v' : ℚ := v/1000000
-  (decide (2+xh<t.lo) || Star.Six.starCheck p.linear p.quadratic xl xh t v') &&
+  (decide (2+xh<t.lo) || DiskCovering.N26.Lower.Residual.Star.Six.starCheck p.linear p.quadratic xl xh t v') &&
     smallTree (cell p s t v') 21 (326/100) (427/100)
 
 private theorem repeated_cap {l : ℚ} {O : ℝ} (p : 2<l) (lo : (l:ℝ)≤O) :
@@ -90,7 +90,7 @@ theorem checkT_sound (p : Prices) (s : Charges) {xl xh : ℚ} {t : Bounds} {v : 
       · have bad : 2+xh<t.lo := of_decide_eq_true outside
         have z : 2+(xh:ℝ)<(t.lo:ℝ) := by exact_mod_cast bad
         linarith only [z,(a.bridge hn).2,(abs_le.mp a.projected).2,hx.2,ht.1]
-      · exact Star.Six.starCheck_sound gamma xl0 inside a ht hx hn
+      · exact DiskCovering.N26.Lower.Residual.Star.Six.starCheck_sound gamma xl0 inside a ht hx hn
   apply (smallTree_sound (P:=fun o => o=a.O → associationCost p a rep≤
     (if rep then (s.double:ℝ) else (s.single:ℝ))) ?_ ot
     (by simpa only [Contains,Rat.cast_div,Rat.cast_ofNat,Set.mem_Icc] using a.o_range)) rfl
@@ -141,4 +141,4 @@ theorem evalTree_sound (p : Prices) (s : Charges) {xl xh : ℚ} (f : Table) {l h
     · exact jh hr ⟨le_of_not_ge side,ht.2⟩
 
 end
-end DiskCovering.N26.Residual.B16Ring.AttachmentCosts
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentCosts

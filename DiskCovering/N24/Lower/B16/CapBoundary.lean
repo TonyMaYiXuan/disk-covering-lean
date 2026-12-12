@@ -7,9 +7,13 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CapBoundary
-open UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount VoronoiFaceOrientation
-open VoronoiStarArea B13.OriginalTriangle CapAngles CapBudget CentralStarBudget FanCount
+namespace DiskCovering.N24.Lower.B16.CapBoundary
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (cross length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea B13.OriginalTriangle DiskCovering.N24.Lower.B16.CapAngles DiskCovering.N24.Lower.B16.CapBudget DiskCovering.N24.Lower.B16.CentralStarBudget DiskCovering.N24.Lower.B16.FanCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -17,7 +21,7 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : ActualAnnulus D) (hb
 
 def kept := (Finset.univ : Finset D.Face) \ pure D
 def sides (f : D.Face) := directedEdges (positiveTriangle f)
-def cutEdges := FiniteBoundaryIntegral.boundaryEdges (kept D) (sides D)
+def cutEdges := DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges (kept D) (sides D)
 def edgeCross (e : Fin D.m × Fin D.m) := cross (D.center e.1) (D.center e.2)
 def normalized (f : D.Face) := area f/comparisonRadius^2
 def charge (p : Position D C hb) :=
@@ -28,7 +32,7 @@ original faces. Cancellation is valid even if the removed ears meet. -/
 theorem shoelace :
     (∑ e∈cutEdges D,edgeCross D e)/2/comparisonRadius^2 =
       ∑ f∈kept D,normalized D f := by
-  have S := FiniteBoundaryIntegral.sum_faces_eq_boundary (kept D) (sides D) (edgeCross D)
+  have S := DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.sum_faces_eq_boundary (kept D) (sides D) (edgeCross D)
     (fun f _ g _ e fe ge=>directed_edge_unique D.normalizedCover f g e fe ge)
     (fun e _=>by dsimp [edgeCross,cross]; ring)
   change _ = ∑ f∈kept D,(∑ e∈sides D f,edgeCross D e)/2/comparisonRadius^2
@@ -92,7 +96,7 @@ private theorem restrict_weight (f : D.Face) :
 
 private theorem middle_weight (p : Position D C hb) :
     weight D C (middle D C hb p)=corner (middle D C hb p) (C.rim.vertex p.1) := by
-  obtain ⟨i,j,_,shape⟩:=ShellFans.soo D C hb p.1 p.2
+  obtain ⟨i,j,_,shape⟩:=DiskCovering.N24.Lower.B16.ShellFans.soo D C hb p.1 p.2
   let s:=C.rim.vertex p.1
   have sm : s∈shell D C := site_shell D C p.1
   have ni (t : Fin D.B) := owner_out D C _ (D.boundary.owner_boundary t)
@@ -131,7 +135,7 @@ theorem identity :
   have Z : (∑ f∈pure D,weight D C f)=0 := Finset.sum_eq_zero (fun _ m=>pure_weight D C m)
   rw [Z,add_zero] at B
   simp_rw [rim_weight D C,middle_weight D C hb] at B
-  have B' := congrArg (CapBudget.h*·) B
+  have B' := congrArg (DiskCovering.N24.Lower.B16.CapBudget.h*·) B
   simp only [Finset.sum_add_distrib, mul_add] at B'
   rw [shoelace,net]
   simp only [charge,Finset.sum_add_distrib,←Finset.mul_sum]
@@ -165,7 +169,7 @@ theorem split_edges (f : D.Face) :
 /-- The full original boundary only has owner-owner edges. Therefore the
 oriented cross-products on every other edge sum to zero on the full disk. -/
 theorem others_cancel : (∑ f : D.Face,otherCross D f)=0 := by
-  have e := FiniteBoundaryIntegral.sum_faces_eq_boundary (Finset.univ : Finset D.Face) (sides D) (unpriced D)
+  have e := DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.sum_faces_eq_boundary (Finset.univ : Finset D.Face) (sides D) (unpriced D)
     (fun f _ g _ x m k=>directed_edge_unique D.normalizedCover f g x m k)
     (fun x _=>by by_cases b : outerSide D x
                  · have bs : outerSide D x.swap := ⟨b.2,b.1⟩; simp [unpriced,b,bs]
@@ -173,9 +177,9 @@ theorem others_cancel : (∑ f : D.Face,otherCross D f)=0 := by
                    simp only [unpriced,ite_eq_right b,ite_eq_right bs]; dsimp [edgeCross,cross]; ring)
   change _=0
   rw [show (∑ f : D.Face,otherCross D f)=_ from e,
-    show FiniteBoundaryIntegral.boundaryEdges (Finset.univ : Finset D.Face) (sides D)=
-      BoundaryFaceOrientation.outerEdges D.boundary from
-      BoundaryFaceOrientation.full_boundary_eq_outer D.boundary D.normalizedCover D.rho_half]
+    show DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges (Finset.univ : Finset D.Face) (sides D)=
+      DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary from
+      DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer D.boundary D.normalizedCover D.rho_half]
   apply Finset.sum_eq_zero
   intro e he
   obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp he
@@ -245,7 +249,7 @@ theorem middle_shoelace :
   rw [skip,add_zero,full] at split
   have add := Finset.sum_congr (s₁:=kept D) rfl (fun f _=>split_edges D f)
   rw [Finset.sum_add_distrib,split,add_zero,←Finset.mul_sum,kept_owner_sum D C hb] at add
-  have fullCut := FiniteBoundaryIntegral.sum_faces_eq_boundary (kept D) (sides D) (edgeCross D)
+  have fullCut := DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.sum_faces_eq_boundary (kept D) (sides D) (edgeCross D)
     (fun f _ g _ x m k=>directed_edge_unique D.normalizedCover f g x m k)
     (fun x _=>by dsimp [edgeCross,cross];ring)
   have twice : (∑ f∈kept D,∑ e∈sides D f,edgeCross D e)=2*∑ f∈kept D,area f := by
@@ -266,10 +270,10 @@ def PairAt (p : Position D C hb) (e : Fin D.B × Fin D.B) : Prop :=
   (D.boundary.owner e.1,D.boundary.owner e.2)∈sides D (middle D C hb p)
 
 theorem exists_pair (p : Position D C hb) : ∃ e,PairAt D C hb p e := by
-  obtain ⟨u,v,ne,sh⟩:=ShellFans.soo D C hb p.1 p.2
+  obtain ⟨u,v,ne,sh⟩:=DiskCovering.N24.Lower.B16.ShellFans.soo D C hb p.1 p.2
   let f:=middle D C hb p
   have eq : f.val={C.rim.vertex p.1,D.boundary.owner u,D.boundary.owner v} := sh
-  have either := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph D.center) (positiveTriangle f)
+  have either := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center) (positiveTriangle f)
     (positiveTriangle_valid D.normalizedCover f) (D.boundary.owner u) (D.boundary.owner v)).mpr
     ⟨D.owner_injective.ne ne,by rw [positiveTriangle_vertices,eq];simp,by rw [positiveTriangle_vertices,eq];simp⟩
   rcases either with e|e
@@ -307,7 +311,7 @@ theorem one_owner_side (p : Position D C hb) :
     · exact False.elim (ab (es.trans et.symm))
     · exact Finset.mem_singleton.mpr (Prod.ext es et)
     · have rev : (D.boundary.owner e.2,D.boundary.owner e.1)∈sides D f := by simpa only [es,et] using dir
-      exact False.elim (CentralPatchIncidence.positive_no_reverse D.normalizedCover f pos rev)
+      exact False.elim (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f pos rev)
     · exact False.elim (ab (es.trans et.symm))
   · intro eq
     have E:=Finset.mem_singleton.mp eq
@@ -321,15 +325,15 @@ theorem next_of_no_caps (hr : R≤comparisonRadius) (empty : pure D=∅) (p : Po
     D.boundary.next (owners D C hb p).1=(owners D C hb p).2 := by
   let side (p : Position D C hb) := (D.boundary.owner (owners D C hb p).1,
     D.boundary.owner (owners D C hb p).2)
-  let outer:=BoundaryFaceOrientation.outerEdges D.boundary
+  let outer:=DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary
   let mapped:=Finset.univ.image side
   have sub : outer⊆mapped := by
     intro e he
     obtain ⟨i,_,rfl⟩:=Finset.mem_image.mp he
-    obtain ⟨f,dir⟩:=BoundaryFaceOrientation.outer_edge_face D.boundary D.normalizedCover D.rho_half i
+    obtain ⟨f,dir⟩:=DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_edge_face D.boundary D.normalizedCover D.rho_half i
     have om : (D.boundary.owner i,D.boundary.owner (D.boundary.next i))∈ownerSides D f :=
       Finset.mem_filter.mpr ⟨dir,D.boundary.owner_boundary _,D.boundary.owner_boundary _⟩
-    have ff : f∈((CoreLabels.original D C∪rimFaces D C)∪middles D C hb)∪pure D := by
+    have ff : f∈((DiskCovering.N24.Lower.B16.CoreLabels.original D C∪rimFaces D C)∪middles D C hb)∪pure D := by
       rw [partition D C hb];exact Finset.mem_univ _
     rcases Finset.mem_union.mp ff with ff|cap
     · rcases Finset.mem_union.mp ff with ff|mid
@@ -346,7 +350,7 @@ theorem next_of_no_caps (hr : R≤comparisonRadius) (empty : pure D=∅) (p : Po
         rw [one_owner_side D C hb q] at om
         exact Finset.mem_image.mpr ⟨q,Finset.mem_univ _,(Finset.mem_singleton.mp om).symm⟩
     · rw [empty] at cap; exact False.elim (Finset.notMem_empty _ cap)
-  have n:=FanCount.count D C hb hr
+  have n:=DiskCovering.N24.Lower.B16.FanCount.count D C hb hr
   rw [empty,Finset.card_empty,Nat.add_zero] at n
   have positions : Fintype.card (Position D C hb)=16 := by
     simpa only [Position,Fintype.card_sigma,Fintype.card_fin] using n
@@ -367,7 +371,7 @@ theorem next_of_no_caps (hr : R≤comparisonRadius) (empty : pure D=∅) (p : Po
 
 private theorem far_owner {v : Fin D.m} (hv : v∈unitBoundaryCells D.center) :
     D.rho<length (D.center v) := by
-  have lower := TwoLayerBoundaryCount.boundary_center_far D.covering hv
+  have lower := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering hv
   linarith only [lower,D.rho_half]
 
 /-- On the physical SOO owner sides, any edge quantity that reverses sign
@@ -376,12 +380,12 @@ theorem owner_integral (turn : Fin D.m × Fin D.m → ℝ)
     (reverse : ∀ (f : D.Face) (e),e∈sides D f → outerSide D e → turn e+turn e.swap=0)
     (closed : ∀ f∈pure D,(∑ e∈sides D f,turn e)=0) :
     (∑ p : Position D C hb,turn (D.boundary.owner (owners D C hb p).1,
-      D.boundary.owner (owners D C hb p).2))=∑ e∈BoundaryFaceOrientation.outerEdges D.boundary,turn e := by
+      D.boundary.owner (owners D C hb p).2))=∑ e∈DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary,turn e := by
   let price (e : Fin D.m × Fin D.m) : ℝ := if outerSide D e then turn e else 0
   let face (f : D.Face) := ∑ e∈sides D f,price e
   have restricted (f : D.Face) : face f=∑ e∈ownerSides D f,turn e := by
     simp only [face,price,ownerSides,Finset.sum_filter]
-  have integral := FiniteBoundaryIntegral.sum_faces_eq_boundary
+  have integral := DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.sum_faces_eq_boundary
     (Finset.univ : Finset D.Face) (sides D) price
     (fun f _ g _ e fe ge=>directed_edge_unique D.normalizedCover f g e fe ge) (by
       intro e he
@@ -391,12 +395,12 @@ theorem owner_integral (turn : Fin D.m × Fin D.m → ℝ)
         simpa only [price,ite_eq_left own,ite_eq_left rev] using reverse f e ef own
       · have rev : ¬outerSide D e.swap := fun h=>own ⟨h.2,h.1⟩
         simp only [price,ite_eq_right own,ite_eq_right rev,add_zero])
-  have total : (∑ f : D.Face,face f)=∑ e∈BoundaryFaceOrientation.outerEdges D.boundary,turn e := by
+  have total : (∑ f : D.Face,face f)=∑ e∈DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary,turn e := by
     change (∑ f : D.Face,face f)=
-      ∑ e∈FiniteBoundaryIntegral.boundaryEdges Finset.univ (sides D),price e at integral
-    rw [show FiniteBoundaryIntegral.boundaryEdges Finset.univ (sides D)=
-      BoundaryFaceOrientation.outerEdges D.boundary from
-      BoundaryFaceOrientation.full_boundary_eq_outer D.boundary D.normalizedCover D.rho_half] at integral
+      ∑ e∈DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges Finset.univ (sides D),price e at integral
+    rw [show DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral.boundaryEdges Finset.univ (sides D)=
+      DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary from
+      DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer D.boundary D.normalizedCover D.rho_half] at integral
     rw [integral]
     apply Finset.sum_congr rfl
     intro e he
@@ -427,18 +431,18 @@ theorem owner_integral (turn : Fin D.m × Fin D.m → ℝ)
 classifying the number, sizes, or positions of the pure-owner caps. -/
 theorem owner_turn_one :
     (∑ p : Position D C hb,
-      SignedAngle.turn (D.center (D.boundary.owner (owners D C hb p).1))
+      DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (D.boundary.owner (owners D C hb p).1))
         (D.center (D.boundary.owner (owners D C hb p).2)))=1 := by
-  let turn (e : Fin D.m × Fin D.m) := SignedAngle.turn (D.center e.1) (D.center e.2)
+  let turn (e : Fin D.m × Fin D.m) := DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)
   have H:=owner_integral D C hb turn (by
     intro f e ef own
     obtain ⟨_,_,ha,hb',_⟩:=directed_edge_owners D.normalizedCover f ef
-    have neg:=SignedAngle.turn_antisymm_of_common_witness D.radius_nonneg
+    have neg:=DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_common_witness D.radius_nonneg
       (far_owner D own.1) (far_owner D own.2) (D.witness_rods f ha) (D.witness_rods f hb')
     dsimp only [turn,Prod.fst_swap,Prod.snd_swap]
-    linarith only [neg]) (fun f fp=>VoronoiPatchWinding.face_turn_zero D.normalizedCover f
+    linarith only [neg]) (fun f fp=>DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding.face_turn_zero D.normalizedCover f
       (fun i hi=>far_owner D (pure_vertex D fp i hi)))
-  exact H.trans (BoundaryFaceOrientation.outer_turn_one D.boundary D.normalizedCover D.rho_half)
+  exact H.trans (DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_turn_one D.boundary D.normalizedCover D.rho_half)
 
 /-- Per-position normalized cross-minus-SOO price on the exact, positively
 oriented pair of real owner centers. -/
@@ -450,4 +454,4 @@ theorem owner_identity :
   simpa only [ownerCross,one_owner_side,Finset.sum_singleton,edgeCross] using E
 
 end
-end DiskCovering.N24.B16.CapBoundary
+end DiskCovering.N24.Lower.B16.CapBoundary

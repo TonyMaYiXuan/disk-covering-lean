@@ -4,9 +4,10 @@ public import DiskCovering.N26.Lower.Residual.StarTerminalArc
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Terminal
+namespace DiskCovering.N26.Lower.Residual.Star.Terminal
+open DiskCovering.N26.Lower.Exact (workingUpper_pos)
 
-open _root_.DiskCovering.Interval Radical Envelope Six HarmonicCircleMass VectorAngle GroupCircle
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six Geometry.Circle.HarmonicCircleMass Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Residual.Star.GroupCircle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -91,7 +92,7 @@ theorem Tariff.cell_sound (r : Tariff) (good : r.good) {o t : Bounds} {v w : ℚ
   have μ : (0:ℝ)≤r.base.μ := by exact_mod_cast good.1.2.2.2.2.2.1
   have K := mul_le_mul_of_nonneg_left (terminalUp_sound ol tl ho ht) θ
   have E := mul_le_mul_of_nonneg_left a one
-  unfold Price.covered at wide
+  unfold GroupCircle.Price.covered at wide
   have L : (1-(r.mix:ℝ))*angle s.w s.x+r.base.phi s.T+
       7/20*(r.base.owner s.O+(r.group:ℝ)*wideMass (r.base.β:ℝ) (r.base.γ:ℝ) s.O s.delta (s.X^2))+
       (r.mix:ℝ)*aperture s.O s.T≤(q:ℝ) := by
@@ -108,9 +109,9 @@ theorem Tariff.cell_sound (r : Tariff) (good : r.good) {o t : Bounds} {v w : ℚ
   cases hn : s.near with
   | false =>
     have hc : s.common=false := by cases hc : s.common <;> simp_all [s.commonNear]
-    have zero : r.base.star s.toAssociation=0 := by simp [Row.star,hn]
+    have zero : r.base.star s.toAssociation=0 := by simp [Six.Row.star,hn]
     cases hr : s.repeated <;> cases hg : s.guarded <;>
-      simp only [Tariff.cost,Tariff.cap,Source.role,hn,hc,hg,hr,zero,mul_zero,
+      simp only [Tariff.cost,Tariff.cap,GroupCircle.Source.role,hn,hc,hg,hr,zero,mul_zero,
         Bool.false_eq_true,ite_false,ite_true,Bool.and_false,add_zero] <;> linarith only [nor,nf,L,lf]
   | true =>
     rcases near with outside|⟨c0,c1,c3,c5⟩
@@ -123,9 +124,9 @@ theorem Tariff.cell_sound (r : Tariff) (good : r.good) {o t : Bounds} {v w : ℚ
     have paid := mul_le_mul_of_nonneg_left (star hn) μ
     have both := mul_le_mul_of_nonneg_left (star hn) (add_nonneg μ g)
     cases hr : s.repeated <;> cases hg : s.guarded <;> cases hc : s.common <;>
-      simp only [Tariff.cost,Tariff.cap,Source.role,hn,hg,hr,hc,
+      simp only [Tariff.cost,Tariff.cap,GroupCircle.Source.role,hn,hg,hr,hc,
         Bool.false_eq_true,ite_false,ite_true,Bool.and_false,Bool.and_true] <;>
       linarith only [nor,o0,o1,L,M,o3,o5,paid,both]
 
 end
-end DiskCovering.N26.Residual.Star.Terminal
+end DiskCovering.N26.Lower.Residual.Star.Terminal

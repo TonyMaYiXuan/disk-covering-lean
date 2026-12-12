@@ -14,9 +14,11 @@ has a genuine free edge.  Neither a supplied embedding nor a supplied
 orientation is part of the interface.
 -/
 
-namespace DiskCovering.VoronoiFaceOrientation
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.Basic (cross vsub)
+open DiskCovering.Geometry.Rod (orient)
 
-open UnitDiskVoronoi RadialNormalization FiniteLinkEuler VoronoiInteriorLink
+open Radial.RadialNormalization FiniteComplex.FiniteLinkEuler DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped Classical BigOperators
 noncomputable section
 
@@ -40,7 +42,7 @@ theorem positiveTriangle_vertices {n : ℕ} {c : Fin n → Point} (f : VoronoiFa
   ext i
   rw [f.mem_iff_labels]
   unfold positiveTriangle
-  split_ifs <;> simp [Triangle.vertices,or_comm]
+  split_ifs <;> simp [FiniteComplex.FiniteLinkEuler.Triangle.vertices,or_comm]
 
 theorem positiveTriangle_positive {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (h : NormalizedCover c r) (f : VoronoiFace c) :
@@ -76,7 +78,7 @@ theorem directed_or_swap_iff {V : Type*} [DecidableEq V]
   have hab := ht.1.ne
   have hbc := ht.2.1.ne
   have hca := ht.2.2.ne
-  simp only [directedEdges,Triangle.vertices,Finset.mem_insert,
+  simp only [directedEdges,FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,
     Finset.mem_singleton,Prod.mk.injEq]
   constructor
   · rintro (he | he) <;> rcases he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
@@ -93,9 +95,9 @@ theorem directed_edge_owners {n : ℕ} {c : Fin n → Point} {r : ℝ}
   let t := positiveTriangle f
   have hpos := positiveTriangle_positive h f
   have ht := positiveTriangle_valid h f
-  have ha : t.a∈f.val := by rw [←positiveTriangle_vertices f]; simp [t,Triangle.vertices]
-  have hb : t.b∈f.val := by rw [←positiveTriangle_vertices f]; simp [t,Triangle.vertices]
-  have hd : t.c∈f.val := by rw [←positiveTriangle_vertices f]; simp [t,Triangle.vertices]
+  have ha : t.a∈f.val := by rw [←positiveTriangle_vertices f]; simp [t,FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+  have hb : t.b∈f.val := by rw [←positiveTriangle_vertices f]; simp [t,FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+  have hd : t.c∈f.val := by rw [←positiveTriangle_vertices f]; simp [t,FiniteComplex.FiniteLinkEuler.Triangle.vertices]
   change (a,b)∈directedEdges t at hab
   simp only [directedEdges,Finset.mem_insert,Finset.mem_singleton,Prod.mk.injEq] at hab
   rcases hab with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
@@ -163,7 +165,7 @@ theorem directed_edge_unique {n : ℕ} {c : Fin n → Point} {r : ℝ}
   have hfAD := le_antisymm (hfa.2 d) (hfd.2 a)
   have hgAB := le_antisymm (hga.2 b) (hgb.2 a)
   have hgAE := le_antisymm (hga.2 e) (hge.2 a)
-  have hid := VoronoiNoSeparatingTriangle.bisector_gap_relation
+  have hid := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.bisector_gap_relation
     (c := c d) (d := c e) hgAB hfAB
   rw [hfAD,hgAE] at hid
   have hnegative : orient (c a) (c b) (c d)*
@@ -203,10 +205,10 @@ theorem exists_free_directed_edge {n : ℕ} {c : Fin n → Point} {r : ℝ}
     ∃ e∈S.biUnion (fun f=>directedEdges (positiveTriangle f)),
       (S.filter (fun f=>e∈directedEdges (positiveTriangle f) ∨
         e.swap∈directedEdges (positiveTriangle f))).card=1 := by
-  exact FiniteOrientedBoundary.exists_free_edge S
+  exact FiniteComplex.FiniteOrientedBoundary.exists_free_edge S
     (fun f=>directedEdges (positiveTriangle f)) c hS
     (fun f _=>directed_area_positive h f)
     (fun f _ g _ e hf hg=>directed_edge_unique h f g e hf hg)
 
 end
-end DiskCovering.VoronoiFaceOrientation
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation

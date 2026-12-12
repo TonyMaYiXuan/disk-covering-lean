@@ -13,10 +13,11 @@ the interior graph; an actual cyclic neighbor link supplies precisely it.
 The block, its separators, and branch replacement are not input fields.
 -/
 
-namespace DiskCovering.CentralRootBlock
+namespace DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount StarBoundaryCover
-open CentralPatchBarrier
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.StarBoundaryCover
+open DiskCovering.Geometry.CentralPatch.CentralPatchBarrier
 open scoped Classical
 noncomputable section
 
@@ -31,11 +32,11 @@ theorem adj_symm {n : ℕ} (c : Fin n → Point) (a b : InteriorVertex c)
   exact ⟨hne.symm,p,hb,ha⟩
 
 def originalBlock {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c) : Finset (Fin n) :=
-  (RootBlock.block (adj c) root).image Subtype.val
+  (Combinatorics.RootBlock.block (adj c) root).image Subtype.val
 
 theorem mem_originalBlock {n : ℕ} {c : Fin n → Point}
     (root v : InteriorVertex c) :
-    v.val∈originalBlock root ↔ v∈RootBlock.block (adj c) root := by
+    v.val∈originalBlock root ↔ v∈Combinatorics.RootBlock.block (adj c) root := by
   simp only [originalBlock,Finset.mem_image]
   constructor
   · rintro ⟨w,hw,hwe⟩
@@ -52,7 +53,7 @@ theorem originalBlock_subset {n : ℕ} {c : Fin n → Point} (root : InteriorVer
 
 theorem origin_mem {n : ℕ} {c : Fin n → Point} (root : InteriorVertex c) :
     root.val∈originalBlock root :=
-  (mem_originalBlock root root).mpr (RootBlock.root_mem (adj c) root)
+  (mem_originalBlock root root).mpr (Combinatorics.RootBlock.root_mem (adj c) root)
 
 theorem deep_neighbor_interior {n : ℕ} {c : Fin n → Point}
     {i j : Fin n} (hi : i∈interiorSites c) (hdeep : i∉shellSites c)
@@ -62,23 +63,23 @@ theorem deep_neighbor_interior {n : ℕ} {c : Fin n → Point}
   exact hdeep (Finset.mem_filter.mpr ⟨hi,j,hj,hij⟩)
 
 def DeepBypass {n : ℕ} (c : Fin n → Point) : Prop :=
-  ∀ s : InteriorVertex c, s.val∉shellSites c → RootBlock.NonCut (adj c) s
+  ∀ s : InteriorVertex c, s.val∉shellSites c → Combinatorics.RootBlock.NonCut (adj c) s
 
 /-- Actual neighbor links supply all the local bypasses.  The property is
 therefore proved for the normalized covering, rather than carried as an
 unproved field of its central block. -/
 theorem deep_bypass {n : ℕ} {c : Fin n → Point} {r : ℝ}
-    (h : RadialNormalization.NormalizedCover c r) : DeepBypass c := by
+    (h : Radial.RadialNormalization.NormalizedCover c r) : DeepBypass c := by
   intro s hs
-  apply RootBlock.noncut_of_neighbor_paths (adj c)
+  apply Combinatorics.RootBlock.noncut_of_neighbor_paths (adj c)
     (fun v hv => hv.1 rfl) (adj_symm c) s
   intro a b hsa hsb
-  let f : VoronoiInteriorLink.Neighbor c s.val → InteriorVertex c := fun v =>
+  let f : UnitDiskVoronoi.VoronoiInteriorLink.Neighbor c s.val → InteriorVertex c := fun v =>
     ⟨v.val,deep_neighbor_interior s.property hs v.property⟩
-  have hpath := VoronoiInteriorLink.actual_neighbor_link_reachable_map h
-    (mem_interiorSites.mp s.property) (RootBlock.edgeWithout (adj c) s) f
-    (fun x y hxy => show RootBlock.edgeWithout (adj c) s (f x) (f y) from by
-      obtain ⟨hxs,hys,hxy'⟩ := VoronoiInteriorLink.activeLink_edge_sites h hxy
+  have hpath := UnitDiskVoronoi.VoronoiInteriorLink.actual_neighbor_link_reachable_map h
+    (mem_interiorSites.mp s.property) (Combinatorics.RootBlock.edgeWithout (adj c) s) f
+    (fun x y hxy => show Combinatorics.RootBlock.edgeWithout (adj c) s (f x) (f y) from by
+      obtain ⟨hxs,hys,hxy'⟩ := UnitDiskVoronoi.VoronoiInteriorLink.activeLink_edge_sites h hxy
       exact ⟨fun he => hxs (congrArg Subtype.val he),
         fun he => hys (congrArg Subtype.val he),hxy'⟩)
     ⟨a.val,hsa⟩ ⟨b.val,hsb⟩
@@ -93,7 +94,7 @@ theorem block_deep_neighbors {n : ℕ} {c : Fin n → Point}
   let vi : InteriorVertex c := ⟨i,originalBlock_subset root hi⟩
   let vj : InteriorVertex c := ⟨j,deep_neighbor_interior vi.property hdeep hij⟩
   exact (mem_originalBlock root vj).mpr
-    (RootBlock.noncut_neighbor_mem (adj c)
+    (Combinatorics.RootBlock.noncut_neighbor_mem (adj c)
       ((mem_originalBlock root vi).mp hi) (hbypass vi hdeep) hij)
 
 theorem block_shell_nonempty {n : ℕ} {c : Fin n → Point}
@@ -119,9 +120,9 @@ private theorem liftLabel_of_interior {n : ℕ} {c : Fin n → Point}
 
 theorem interior_path {n : ℕ} {c : Fin n → Point}
     (root s a b : InteriorVertex c)
-    (h : Relation.ReflTransGen (CutBranchReplacement.edgeWithout c s.val) a.val b.val) :
+    (h : Relation.ReflTransGen (DiskCovering.Geometry.CentralPatch.CutBranchReplacement.edgeWithout c s.val) a.val b.val) :
     Relation.ReflTransGen (adj c) a b := by
-  have hm := RootBlock.reachable_map (CutBranchReplacement.edgeWithout c s.val)
+  have hm := Combinatorics.RootBlock.reachable_map (DiskCovering.Geometry.CentralPatch.CutBranchReplacement.edgeWithout c s.val)
     (adj c) (liftLabel root)
     (fun x y hxy => show adj c (liftLabel root x) (liftLabel root y) from by
       simpa [liftLabel,hxy.1,hxy.2.1,adj] using hxy.2.2.2.2) h
@@ -129,12 +130,12 @@ theorem interior_path {n : ℕ} {c : Fin n → Point}
 
 theorem interior_avoid {n : ℕ} {c : Fin n → Point}
     (root s a b : InteriorVertex c) (ha : a≠s) (hb : b≠s)
-    (h : Relation.ReflTransGen (CutBranchReplacement.edgeWithout c s.val) a.val b.val) :
-    RootBlock.Avoid (adj c) s a b := by
+    (h : Relation.ReflTransGen (DiskCovering.Geometry.CentralPatch.CutBranchReplacement.edgeWithout c s.val) a.val b.val) :
+    Combinatorics.RootBlock.Avoid (adj c) s a b := by
   refine ⟨ha,hb,?_⟩
-  have hm := RootBlock.reachable_map (CutBranchReplacement.edgeWithout c s.val)
-    (RootBlock.edgeWithout (adj c) s) (liftLabel root)
-    (fun x y hxy => show RootBlock.edgeWithout (adj c) s
+  have hm := Combinatorics.RootBlock.reachable_map (DiskCovering.Geometry.CentralPatch.CutBranchReplacement.edgeWithout c s.val)
+    (Combinatorics.RootBlock.edgeWithout (adj c) s) (liftLabel root)
+    (fun x y hxy => show Combinatorics.RootBlock.edgeWithout (adj c) s
         (liftLabel root x) (liftLabel root y) from by
       have hx : liftLabel root x=⟨x,hxy.1⟩ := by simp [liftLabel,hxy.1]
       have hy : liftLabel root y=⟨y,hxy.2.1⟩ := by simp [liftLabel,hxy.2.1]
@@ -151,10 +152,10 @@ theorem block_separator {n : ℕ} {c : Fin n → Point}
     (hbypass : DeepBypass c) {j : Fin n} (hj : j∈interiorSites c)
     (hjout : j∉originalBlock root) :
     ∃ s∈originalBlock root, s∈shellSites c ∧
-      ¬Relation.ReflTransGen (CutBranchReplacement.edgeWithout c s) j root.val := by
+      ¬Relation.ReflTransGen (DiskCovering.Geometry.CentralPatch.CutBranchReplacement.edgeWithout c s) j root.val := by
   let vj : InteriorVertex c := ⟨j,hj⟩
   by_cases hreach : Relation.ReflTransGen (adj c) root vj
-  · obtain ⟨s,hs,hsroot,hsv,hsep,hnoncut⟩ := RootBlock.separator_in_block
+  · obtain ⟨s,hs,hsroot,hsv,hsep,hnoncut⟩ := Combinatorics.RootBlock.separator_in_block
       (adj c) hreach (fun hv => hjout ((mem_originalBlock root vj).mpr hv))
     have hsS : s.val∈shellSites c := by
       by_contra hnot
@@ -168,7 +169,7 @@ theorem block_separator {n : ℕ} {c : Fin n → Point}
     let vs : InteriorVertex c := ⟨s,originalBlock_subset root hsQ⟩
     refine ⟨s,hsQ,hsS,?_⟩
     intro hp
-    exact hreach (RootBlock.reachable_symm (adj c) (adj_symm c)
+    exact hreach (Combinatorics.RootBlock.reachable_symm (adj c) (adj_symm c)
       (interior_path root vs vj root hp))
 
 def cutData {n : ℕ} {c : Fin n → Point}
@@ -185,4 +186,4 @@ def cutData {n : ℕ} {c : Fin n → Point}
 
 
 end
-end DiskCovering.CentralRootBlock
+end DiskCovering.Geometry.CentralPatch.CentralRootBlock

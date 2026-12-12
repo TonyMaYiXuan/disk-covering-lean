@@ -7,11 +7,12 @@ public import DiskCovering.N16.Lower.Classification.EulerFace
 
 /-! Relate boundary edges in the anchor-aligned slots to the real owner ring. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -29,7 +30,7 @@ theorem CyclicBoundaryOwnerWalk.reindexed_boundary_edge_iff
   let b := model.boundaryCycleSiteIndex
   let nextIndex := model.nextEntryIndex
   let slot : Fin B → Fin 16 := fun i => ⟨i.val, lt_of_lt_of_le i.isLt hB⟩
-  have hnext (i : Fin B) : Classification.Model.next i = nextIndex i := by apply Fin.ext; rfl
+  have hnext (i : Fin B) : Model.next i = nextIndex i := by apply Fin.ext; rfl
   have hidx (i : Fin B) : e (slot i) = b (nextIndex i) := by
     apply model.normalized_cover_and_private.2.2.2
     exact (hfirst i).trans (model.anchorOwner_eq_center i)
@@ -80,4 +81,4 @@ theorem CyclicBoundaryOwnerWalk.reindexed_boundary_edge_iff
     · exact (hne (e.injective (hu.trans hv.symm))).elim
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -7,11 +7,12 @@ meta import DiskCovering.N16.Lower.Classification.TwoCoreNineOwner
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 private structure Layout where
   key : FanKey
@@ -97,4 +98,4 @@ theorem fan_nine_owner_excluded (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12)
     exact hr _ hright
   · exact hr _ hrv
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

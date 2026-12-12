@@ -1,41 +1,43 @@
 module
 
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block000
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block001
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block002
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block003
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block004
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block005
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block006
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block007
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block008
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block009
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block010
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block011
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block012
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block013
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block014
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block015
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block016
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block017
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block018
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block019
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block020
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block021
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block022
-public import DiskCovering.N25.Lower.B15.K8.Annulus.Block023
-public import DiskCovering.N25.Lower.B15.K9.Exterior.Block000
-public import DiskCovering.N25.Lower.B15.K9.Exterior.Block001
-public import DiskCovering.N25.Lower.B15.K9.Exterior.Block002
-public import DiskCovering.N25.Lower.B15.K9.Exterior.Block003
-public import DiskCovering.N25.Lower.B15.K9.Exterior.Block004
-public import DiskCovering.N25.Lower.B15.K9.Exterior.Block005
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block000
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block001
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block002
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block003
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block004
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block005
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block006
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block007
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block008
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block009
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block010
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block011
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block012
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block013
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block014
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block015
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block016
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block017
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block018
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block019
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block020
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block021
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block022
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.Block023
+public import DiskCovering.N25.Lower.B15.K9.Exterior.Blocks.Block000
+public import DiskCovering.N25.Lower.B15.K9.Exterior.Blocks.Block001
+public import DiskCovering.N25.Lower.B15.K9.Exterior.Blocks.Block002
+public import DiskCovering.N25.Lower.B15.K9.Exterior.Blocks.Block003
+public import DiskCovering.N25.Lower.B15.K9.Exterior.Blocks.Block004
+public import DiskCovering.N25.Lower.B15.K9.Exterior.Blocks.Block005
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus
+open DiskCovering.N25.Lower.B15.K8.Annulus.Blocks.EightAnnulus
+open DiskCovering.Geometry.Basic (length)
 
-open NineExterior
+open K9.Exterior.NineExterior
 
 /-- Locate the checked row before evaluating its harmonic response. -/
 private inductive Address where
@@ -71,36 +73,36 @@ private inductive Address where
   | nineExterior005 (i : Fin 12)
 
 private def Address.resolve : Address → {r : Entry // entryCheck r = true}
-  | .eightAnnulus000 i => DiskCovering.N25.B15.EightAnnulus.Block000.item i
-  | .eightAnnulus001 i => DiskCovering.N25.B15.EightAnnulus.Block001.item i
-  | .eightAnnulus002 i => DiskCovering.N25.B15.EightAnnulus.Block002.item i
-  | .eightAnnulus003 i => DiskCovering.N25.B15.EightAnnulus.Block003.item i
-  | .eightAnnulus004 i => DiskCovering.N25.B15.EightAnnulus.Block004.item i
-  | .eightAnnulus005 i => DiskCovering.N25.B15.EightAnnulus.Block005.item i
-  | .eightAnnulus006 i => DiskCovering.N25.B15.EightAnnulus.Block006.item i
-  | .eightAnnulus007 i => DiskCovering.N25.B15.EightAnnulus.Block007.item i
-  | .eightAnnulus008 i => DiskCovering.N25.B15.EightAnnulus.Block008.item i
-  | .eightAnnulus009 i => DiskCovering.N25.B15.EightAnnulus.Block009.item i
-  | .eightAnnulus010 i => DiskCovering.N25.B15.EightAnnulus.Block010.item i
-  | .eightAnnulus011 i => DiskCovering.N25.B15.EightAnnulus.Block011.item i
-  | .eightAnnulus012 i => DiskCovering.N25.B15.EightAnnulus.Block012.item i
-  | .eightAnnulus013 i => DiskCovering.N25.B15.EightAnnulus.Block013.item i
-  | .eightAnnulus014 i => DiskCovering.N25.B15.EightAnnulus.Block014.item i
-  | .eightAnnulus015 i => DiskCovering.N25.B15.EightAnnulus.Block015.item i
-  | .eightAnnulus016 i => DiskCovering.N25.B15.EightAnnulus.Block016.item i
-  | .eightAnnulus017 i => DiskCovering.N25.B15.EightAnnulus.Block017.item i
-  | .eightAnnulus018 i => DiskCovering.N25.B15.EightAnnulus.Block018.item i
-  | .eightAnnulus019 i => DiskCovering.N25.B15.EightAnnulus.Block019.item i
-  | .eightAnnulus020 i => DiskCovering.N25.B15.EightAnnulus.Block020.item i
-  | .eightAnnulus021 i => DiskCovering.N25.B15.EightAnnulus.Block021.item i
-  | .eightAnnulus022 i => DiskCovering.N25.B15.EightAnnulus.Block022.item i
-  | .eightAnnulus023 i => DiskCovering.N25.B15.EightAnnulus.Block023.item i
-  | .nineExterior000 i => DiskCovering.N25.B15.NineExterior.Block000.item i
-  | .nineExterior001 i => DiskCovering.N25.B15.NineExterior.Block001.item i
-  | .nineExterior002 i => DiskCovering.N25.B15.NineExterior.Block002.item i
-  | .nineExterior003 i => DiskCovering.N25.B15.NineExterior.Block003.item i
-  | .nineExterior004 i => DiskCovering.N25.B15.NineExterior.Block004.item i
-  | .nineExterior005 i => DiskCovering.N25.B15.NineExterior.Block005.item i
+  | .eightAnnulus000 i => Block000.item i
+  | .eightAnnulus001 i => Block001.item i
+  | .eightAnnulus002 i => Block002.item i
+  | .eightAnnulus003 i => Block003.item i
+  | .eightAnnulus004 i => Block004.item i
+  | .eightAnnulus005 i => Block005.item i
+  | .eightAnnulus006 i => Block006.item i
+  | .eightAnnulus007 i => Block007.item i
+  | .eightAnnulus008 i => Block008.item i
+  | .eightAnnulus009 i => Block009.item i
+  | .eightAnnulus010 i => Block010.item i
+  | .eightAnnulus011 i => Block011.item i
+  | .eightAnnulus012 i => Block012.item i
+  | .eightAnnulus013 i => Block013.item i
+  | .eightAnnulus014 i => Block014.item i
+  | .eightAnnulus015 i => Block015.item i
+  | .eightAnnulus016 i => Block016.item i
+  | .eightAnnulus017 i => Block017.item i
+  | .eightAnnulus018 i => Block018.item i
+  | .eightAnnulus019 i => Block019.item i
+  | .eightAnnulus020 i => Block020.item i
+  | .eightAnnulus021 i => Block021.item i
+  | .eightAnnulus022 i => Block022.item i
+  | .eightAnnulus023 i => Block023.item i
+  | .nineExterior000 i => K9.Exterior.Blocks.NineExterior.Block000.item i
+  | .nineExterior001 i => K9.Exterior.Blocks.NineExterior.Block001.item i
+  | .nineExterior002 i => K9.Exterior.Blocks.NineExterior.Block002.item i
+  | .nineExterior003 i => K9.Exterior.Blocks.NineExterior.Block003.item i
+  | .nineExterior004 i => K9.Exterior.Blocks.NineExterior.Block004.item i
+  | .nineExterior005 i => K9.Exterior.Blocks.NineExterior.Block005.item i
 
 private def providers00 : List Address := [
   .nineExterior000 8,
@@ -491,4 +493,4 @@ private theorem catalog_eq_mapped (k : Fin 342) :
 
 attribute [irreducible] addressTable catalog
 
-end DiskCovering.N25.B15.EightAnnulus
+end DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus

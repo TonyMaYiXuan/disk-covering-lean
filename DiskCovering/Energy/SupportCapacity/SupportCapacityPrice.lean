@@ -6,7 +6,7 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacity
 
 /-! The exact common price range and the derivative ratio of the two
 priced envelopes. No envelope maximum or concavity is assumed here. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 inductive PricedKind where
   | E | J
@@ -170,4 +170,4 @@ theorem hasDerivAt_pricedFirst {j γ η T : ℝ} (hy : 1 < T-j)
   ring
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

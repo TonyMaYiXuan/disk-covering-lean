@@ -1,15 +1,11 @@
 module
 
-public import DiskCovering.N6.Configuration
-import DiskCovering.N6.Upper.Cover
+public import DiskCovering.N6.Upper.Cover
 import DiskCovering.N6.Lower.Bound
 import DiskCovering.Proof.Optimality
 
 namespace DiskCovering.N6
-
-/-- The stated centers cover the unit disk at the optimal radius. -/
-public theorem covers_optimal : covers 6 centers radius :=
-  Upper.centers_cover
+open DiskCovering.Proof (optimalRadius_eq_of_cover_of_no_strict_cover)
 
 /-- The minimum radius for covering the unit disk by 6 congruent disks. -/
 public theorem optimalRadius_6 : optimalRadius 6 = radius :=

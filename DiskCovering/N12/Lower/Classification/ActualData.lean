@@ -23,13 +23,15 @@ with one of the finite enumerated triangulated disks.  That independent
 topological/enumerative step has not been hidden in this structure.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (PreparedRadialCover Rotation prepare_strict_radial_cover sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.RelativeBoundaryAngle
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.Wheel.RelativeBoundaryAngle
 open scoped BigOperators
 
 noncomputable section
@@ -62,6 +64,8 @@ theorem strict_cover_actualData {c : Fin 12 → Point} {r target arcCap : ℝ}
   exact ⟨⟨ρ, P, hρt, C, hB, hI, hcaps⟩, hrρ⟩
 
 namespace ActualCoverData
+open Geometry.Basic (Rotation sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le unitBoundaryCells)
 
 variable {target arcCap : ℝ} (D : ActualCoverData target arcCap)
 
@@ -118,7 +122,7 @@ theorem center_injective : Function.Injective D.center := by
   intro i j hij
   apply D.prepared.general_position.injective
   have h := congrArg D.alignment.inverse.apply hij
-  simpa only [center, Rotation.inverse_apply] using h
+  simpa only [center, Geometry.Basic.Rotation.inverse_apply] using h
 
 def θ (i : Fin (D.B + 1)) : ℝ :=
   2 * Real.pi * (D.cycle.turns i - D.originTurn)
@@ -146,7 +150,7 @@ theorem theta_mem (i : Fin (D.B + 1)) : D.θ i ∈ Set.Icc 0 (2 * Real.pi) := by
 def gap (i : Fin D.B) : ℝ := D.θ i.succ - D.θ i.castSucc
 
 theorem gap_eq_two_halfArc (i : Fin D.B) : D.gap i = 2 * D.cycle.halfArc i := by
-  dsimp [gap, θ, BoundaryCycle.halfArc]
+  dsimp [gap, θ, Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc]
   ring
 
 theorem gap_pos (i : Fin D.B) : 0 < D.gap i := by
@@ -179,8 +183,8 @@ theorem alignment_boundaryPoint (t : ℝ) :
     D.alignment.apply (boundaryPoint t) =
       unitPoint (2 * Real.pi * (t - D.originTurn)) := by
   apply Prod.ext <;>
-    simp only [alignment, Rotation.apply, boundaryPoint, unitPoint,
-      PolarChordDistance.polarPoint, one_mul, mul_sub, Real.cos_sub, Real.sin_sub]
+    simp only [alignment, Geometry.Basic.Rotation.apply, boundaryPoint, unitPoint,
+      Geometry.Wheel.PolarChordDistance.polarPoint, one_mul, mul_sub, Real.cos_sub, Real.sin_sub]
   · ring
   · ring
 
@@ -190,7 +194,7 @@ theorem anchorLift_eq (i : Fin (D.B + 1)) :
   rfl
 
 theorem anchorLift_unit (i : Fin (D.B + 1)) : sqNorm (D.anchorLift i) = 1 := by
-  rw [D.anchorLift_eq, Rotation.sqNorm_apply]
+  rw [D.anchorLift_eq, Geometry.Basic.Rotation.sqNorm_apply]
   exact boundaryPoint_sqNorm _
 
 theorem anchor_unit (i : Fin D.B) : sqNorm (D.anchor i) = 1 :=
@@ -199,7 +203,7 @@ theorem anchor_unit (i : Fin D.B) : sqNorm (D.anchor i) = 1 :=
 theorem anchorLift_last_eq_first :
     D.anchorLift (Fin.last D.B) = D.anchorLift ⟨0, by omega⟩ := by
   simp only [anchorLift, D.theta_last, D.theta_zero, unitPoint,
-    PolarChordDistance.polarPoint, one_mul, Real.cos_two_pi,
+    Geometry.Wheel.PolarChordDistance.polarPoint, one_mul, Real.cos_two_pi,
     Real.sin_two_pi, Real.cos_zero, Real.sin_zero]
 
 def owner (i : Fin D.B) : Fin D.N := D.cycle.owner i
@@ -218,11 +222,11 @@ theorem boundary_rods (i : Fin D.B) :
   constructor
   · rw [D.anchorLift_eq]
     change sqDist (D.alignment.apply _) (D.alignment.apply _) ≤ D.ρ^2
-    rw [Rotation.sqDist_apply]
+    rw [Geometry.Basic.Rotation.sqDist_apply]
     exact cell_distance_le D.prepared.cover he.1
   · rw [D.anchorLift_eq]
     change sqDist (D.alignment.apply _) (D.alignment.apply _) ≤ D.ρ^2
-    rw [Rotation.sqDist_apply]
+    rw [Geometry.Basic.Rotation.sqDist_apply]
     exact cell_distance_le D.prepared.cover he.2
 
 abbrev Face := VoronoiFace D.prepared.center
@@ -236,7 +240,7 @@ theorem face_card (f : D.Face) : f.val.card = 3 := f.card
 theorem faceWitness_rods (f : D.Face) {i : Fin D.N} (hi : i ∈ f.val) :
     sqDist (D.faceWitness f) (D.center i) ≤ D.ρ^2 := by
   change sqDist (D.alignment.apply _) (D.alignment.apply _) ≤ D.ρ^2
-  rw [Rotation.sqDist_apply]
+  rw [Geometry.Basic.Rotation.sqDist_apply]
   exact D.prepared.toPreparedCover.faceWitness_rods f hi
 
 theorem faceWitness_in_disk (f : D.Face) : inUnitDisk (D.faceWitness f) := by
@@ -249,15 +253,15 @@ theorem faceWitness_equal_distance (f : D.Face) {i j : Fin D.N}
       sqDist (D.faceWitness f) (D.center j) := by
   change sqDist (D.alignment.apply _) (D.alignment.apply _) =
     sqDist (D.alignment.apply _) (D.alignment.apply _)
-  simp only [Rotation.sqDist_apply]
+  simp only [Geometry.Basic.Rotation.sqDist_apply]
   exact D.prepared.toPreparedCover.faceWitness_equal_distance f hi hj
 
 theorem faceWitness_injective : Function.Injective D.faceWitness := by
   intro f g hfg
-  apply VoronoiFace.witness_injective D.prepared.general_position.no_three
+  apply Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective D.prepared.general_position.no_three
     D.prepared.general_position.no_four D.prepared.general_position.no_boundary_three
   have h := congrArg D.alignment.inverse.apply hfg
-  simpa only [faceWitness, Rotation.inverse_apply] using h
+  simpa only [faceWitness, Geometry.Basic.Rotation.inverse_apply] using h
 
 /-- The face set is the complete geometric triple-owner set. -/
 theorem face_mem_iff (s : Finset (Fin D.N)) :
@@ -274,4 +278,4 @@ end ActualCoverData
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

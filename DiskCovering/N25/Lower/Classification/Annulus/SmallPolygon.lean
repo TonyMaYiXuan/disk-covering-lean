@@ -9,9 +9,10 @@ Every boundary edge has a third vertex in the polygon by local filling.
 In a pentagon without a fan the diagonal edges form a matching and their
 ear triangles can cover at most four of the five boundary edges. -/
 
-namespace DiskCovering.N25.Classification.Annulus.SmallPolygon
+namespace DiskCovering.N25.Lower.Classification.Annulus.SmallPolygon
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount CentralPatchBoundary
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 
 def step {n : Nat} (i : Fin n) (k : Nat) : Fin n := ⟨(i.val+k)%n,Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
 def bitEdge {n : Nat} (d : Fin n → Bool) (i j : Fin n) : Bool :=
@@ -39,7 +40,7 @@ theorem pentagon : DistanceCover 5 ∧ ∀ d : Fin 5 → Bool,Third d → Fan d 
 
 theorem next_eq {n : Nat} (i : Fin n) : step i 1=finRotate n i := by
   apply Fin.ext
-  simp only [step,FiniteDirectedCycles.finRotate_val,Fin.val_mk]
+  simp only [step,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Fin.val_mk]
 
 variable {ρ : ℝ} (C : Prepared25 ρ) {n : Nat} (V : Fin n ↪ Fin C.m)
 variable (sides : ∀ i, VoronoiAdjacent C.center (V i) (V (finRotate n i)))
@@ -48,7 +49,7 @@ variable (sides : ∀ i, VoronoiAdjacent C.center (V i) (V (finRotate n i)))
 include sides in
 theorem actual (size : n=4 ∨ n=5) (full : C.centralBlock=interiorSites C.center)
     (outer : ∀ i, V i∈unitBoundaryCells C.center ∨ V (finRotate n i)∈unitBoundaryCells C.center)
-    (D : Data C.center C.centralBlock) (t : Fin D.size) (remote : D.support t∉LocalFilling.vertices C V) :
+    (D : Data C.center C.centralBlock) (t : Fin D.size) (remote : D.support t∉DiskCovering.N25.Lower.Classification.Annulus.LocalFilling.vertices C V) :
     ∃ i,∀ j,j≠i → VoronoiAdjacent C.center (V i) (V j) := by
   classical
   obtain ⟨dist,fan,period⟩ : DistanceCover n ∧ (∀ d : Fin n → Bool,Third d → Fan d) ∧
@@ -75,8 +76,8 @@ theorem actual (size : n=4 ∨ n=5) (full : C.centralBlock=interiorSites C.cente
       · exact Or.inr (Or.inr (Or.inr ⟨e,decide_eq_true (e ▸ h.symm)⟩))
   obtain ⟨i,hi⟩ := fan d (by
     intro x
-    obtain ⟨j,h,k⟩ := LocalFilling.third C V sides full outer D t remote period x
+    obtain ⟨j,h,k⟩ := DiskCovering.N25.Lower.Classification.Annulus.LocalFilling.third C V sides full outer D t remote period x
     exact ⟨j,(encode _ _).mpr h,(encode _ _).mpr (by rwa [next_eq])⟩)
   exact ⟨i,fun j hj => (encode i j).mp (hi j hj)⟩
 
-end DiskCovering.N25.Classification.Annulus.SmallPolygon
+end DiskCovering.N25.Lower.Classification.Annulus.SmallPolygon

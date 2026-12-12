@@ -13,11 +13,11 @@ public import DiskCovering.N16.Lower.Classification.CaseAngleGates.Block005
 
 /-! Bounded Lean gates for the 34 actual original angular matrices. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
-open DiskCovering.N16.Residual.Forest
 
-open DiskCovering.N16.Classification
+
+
 
 private def caseAngleBlocks : List {rows : List (Fin 176) // rows.all caseAngleCheck = true} :=
   [⟨actual34.take 6, CaseAngleGates.Block000.checked⟩,
@@ -26,10 +26,10 @@ private def caseAngleBlocks : List {rows : List (Fin 176) // rows.all caseAngleC
    ⟨(actual34.drop 18).take 6, CaseAngleGates.Block003.checked⟩,
    ⟨(actual34.drop 24).take 6, CaseAngleGates.Block004.checked⟩,
    ⟨(actual34.drop 30).take 3, CaseAngleGates.Block005.checked⟩,
-   ⟨[Classification.Input.candidateCase], by simpa using candidate_caseAngle_checked⟩]
+   ⟨[Input.candidateCase], by simpa using candidate_caseAngle_checked⟩]
 
 private def checkedAngles :=
-  IndexedBlocks.flattenCheckedLists caseAngleCheck caseAngleBlocks
+  Exact.Certificate.IndexedBlocks.flattenCheckedLists caseAngleCheck caseAngleBlocks
 
 private theorem actual34_eq_checked_rows : actual34 = checkedAngles.val := by
   decide +kernel
@@ -40,4 +40,4 @@ theorem caseAngle_all_actual34 : actual34.all caseAngleCheck = true :=
 theorem caseAngle_of_actual34 (k : Fin 176) (hk : k ∈ actual34) : caseAngleCheck k = true :=
   (List.all_eq_true.mp caseAngle_all_actual34) k hk
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

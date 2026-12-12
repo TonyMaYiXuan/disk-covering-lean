@@ -9,9 +9,11 @@ public import DiskCovering.N20.Configuration
 only a genuine competing realization and its actual LOCAL angular box.
 -/
 
-namespace DiskCovering.N20.Candidate
+namespace DiskCovering.N20.Lower.Candidate
+open Geometry.Basic (sqNorm)
+open Root (radius_pos radius_sq)
 
-open DiskCovering.Interval DiskCovering.UnitDiskVoronoi
+open Exact.Interval Geometry.UnitDiskVoronoi
 
 theorem actualRoot_inTinyBox : ActualCandidate.InTinyBox Root.actualRoot := by
   intro i
@@ -22,8 +24,8 @@ theorem realization_eq (z : Root.Vertex → Point)
     (hrod : ∀ e, sqDist (z (Root.edges e).1) (z (Root.edges e).2) ≤ radius^2)
     (hunit : ∀ a, sqNorm (z (Root.anchor a)) = 1)
     (hfixed : z 0 = (1, 0))
-    (hball : AnchorIsolation.anchorSquare CoordinateRows.anchor
-      (AnchorIsolation.displacement z (Root.nodePos Root.actualRoot)) ≤ (11/100 : ℝ)^2) :
+    (hball : DiskCovering.N20.Lower.Candidate.AnchorIsolation.anchorSquare CoordinateRows.anchor
+      (DiskCovering.N20.Lower.Candidate.AnchorIsolation.displacement z (Root.nodePos Root.actualRoot)) ≤ (11/100 : ℝ)^2) :
     z = Root.nodePos Root.actualRoot := by
   apply ActualCandidate.realization_eq Root.actualRoot actualRoot_inTinyBox
     Root.actualRoot_equations z
@@ -56,9 +58,9 @@ theorem no_strict_local_realization (k : Fin 102) (u : Fin 12 → ℝ)
     (hrod : ∀ e, sqDist (z (Root.edges e).1) (z (Root.edges e).2) ≤ s^2) : False := by
   have hsq : s^2 < Root.radiusSq Root.actualRoot := by
     rw [← radius_sq]
-    have hmul := mul_pos (sub_pos.mpr hs) (add_pos_of_pos_of_nonneg DiskCovering.N20.radius_pos hs0)
+    have hmul := mul_pos (sub_pos.mpr hs) (add_pos_of_pos_of_nonneg radius_pos hs0)
     nlinarith only [hmul]
   exact ActualCandidate.no_strict_local_realization Root.actualRoot actualRoot_inTinyBox
     Root.actualRoot_equations k u hu z hanchor hfixed (s^2) hsq hrod
 
-end DiskCovering.N20.Candidate
+end DiskCovering.N20.Lower.Candidate

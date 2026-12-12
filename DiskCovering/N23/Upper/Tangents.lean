@@ -4,7 +4,7 @@ public import DiskCovering.N23.Upper.Contacts
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! Physical chart velocities.  They are derivatives of the same algebraic
 configuration, and all contact-length derivatives vanish in the three shape
@@ -12,6 +12,8 @@ directions.  These statements are the geometric input to the KKT left-kernel
 construction; they do not assert a numerical stress is an exact stress. -/
 
 namespace DiskCovering.N23.Upper
+open Root (boundary boundaryAt realization realizationAt)
+open Geometry.Basic (dot sqNorm vsub)
 
 noncomputable def realizationDerivative (z : Root.Vector) (j : Fin 4)
     (i : Fin 61) : Point :=

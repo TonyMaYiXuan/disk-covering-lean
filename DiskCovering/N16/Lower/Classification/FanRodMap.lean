@@ -8,9 +8,9 @@ public import DiskCovering.N16.Lower.Classification.RodTable
 
 /-! Direct target-to-source auxiliary-rod transport for the fan maps. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
-open DiskCovering.N16
+
 
 /-- The forward map follows the checked site and face rows.  Reversing the
     boundary changes an anchor to the image of its following owner. -/
@@ -45,14 +45,14 @@ def fanRowRodCheck (row : FanRow) : Bool :=
     with the orientation allowed to reverse. -/
 theorem fanRodMapCheck_sound (key : FanKey) (m : FanMap) (hi : m.caseIndex < 176)
     (h : fanRodMapCheck key m = true) :
-    ∀ e ∈ auxiliary (Classification.Input.caseBoundary ⟨m.caseIndex, hi⟩)
-        (Classification.Input.caseFaces ⟨m.caseIndex, hi⟩),
+    ∀ e ∈ auxiliary (Input.caseBoundary ⟨m.caseIndex, hi⟩)
+        (Input.caseFaces ⟨m.caseIndex, hi⟩),
       (fanInverseNode key m e.1, fanInverseNode key m e.2) ∈ auxiliary key.boundary (fanFaces key) ∨
       (fanInverseNode key m e.2, fanInverseNode key m e.1) ∈ auxiliary key.boundary (fanFaces key) := by
   simp only [fanRodMapCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h with ⟨⟨⟨htarget, hB⟩, _⟩, hedges⟩
   obtain ⟨_, hfaces, hboundary⟩ := fanTarget_binding m.caseIndex htarget
-  have hB' : key.boundary = Classification.Input.caseBoundary ⟨m.caseIndex, hi⟩ := by
+  have hB' : key.boundary = Input.caseBoundary ⟨m.caseIndex, hi⟩ := by
     rw [← hboundary]
     exact hB
   intro e he
@@ -60,4 +60,4 @@ theorem fanRodMapCheck_sound (key : FanKey) (m : FanMap) (hi : m.caseIndex < 176
   have h' := (List.all_eq_true.mp hedges) e he
   simpa only [Bool.or_eq_true, List.contains_iff_mem] using h'
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

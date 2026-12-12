@@ -1,10 +1,10 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.InnerDiskFinite
-meta import DiskCovering.N18.Lower.Classification.InnerDiskFinite
 public import DiskCovering.N18.Lower.Classification.NormalForms
-meta import DiskCovering.N18.Lower.Classification.NormalForms
 public import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+meta import DiskCovering.N18.Lower.Classification.InnerDiskFinite
+meta import DiskCovering.N18.Lower.Classification.NormalForms
 meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 @[expose] public section
@@ -19,9 +19,9 @@ dissection and laminarity, using only the actual one- and two-face incidence
 limits.  No convex quadrilateral premise is used.
 -/
 
-namespace DiskCovering.N18.Classification.Census
+namespace DiskCovering.N18.Lower.Classification.Census
 
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 def polygonBoundary (n : Nat) : Finset (Finset Nat) :=
   if n<3 then ∅ else cycleEdgeSet n
@@ -254,4 +254,4 @@ theorem active_caps_equal_or_separate {B : Nat}
   simpa only [hcompatible,decide_true,Bool.not_true,Bool.false_or,
     decide_eq_true_eq] using h2
 
-end DiskCovering.N18.Classification.Census
+end DiskCovering.N18.Lower.Classification.Census

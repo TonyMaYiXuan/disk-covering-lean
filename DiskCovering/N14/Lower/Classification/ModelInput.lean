@@ -12,9 +12,10 @@ anchor and rod-node maps; inverse maps are checked, not trusted.  Finite
 model correctness is separate from the real geometric normal-form theorem.
 -/
 
-namespace DiskCovering.N14.Classification.ModelInput
+namespace DiskCovering.N14.Lower.Classification.ModelInput
+open Geometry.Basic (length vsub)
 
-open ModelTransport
+open DiskCovering.N14.Lower.Classification.ModelTransport
 
 def fanFaces (k : List ℕ) : List (List ℕ) :=
   [[10, 11, 12], [10, 12, 13]] ++ (List.range 4).flatMap (fun j =>
@@ -450,7 +451,7 @@ theorem active_rods (point : ℕ → Point) (ρ : ℝ)
   · exact h _ hr
   · have hs : length (vsub (point (labelAt activeIntoFull e.1)) (point (labelAt activeIntoFull e.2))) =
         length (vsub (point (labelAt activeIntoFull e.2)) (point (labelAt activeIntoFull e.1))) :=
-      BoundaryPhase.length_vsub_eq_of_sqDist_eq (by unfold sqDist; ring)
+      Geometry.Radial.BoundaryPhase.length_vsub_eq_of_sqDist_eq (by unfold sqDist; ring)
     exact hs.le.trans (h _ hr)
 
-end DiskCovering.N14.Classification.ModelInput
+end DiskCovering.N14.Lower.Classification.ModelInput

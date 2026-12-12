@@ -10,7 +10,7 @@ The proof uses the positive reciprocal form of the inner quadratic root;
 there are no derivatives at the zero-square-root endpoint.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 noncomputable section
 
@@ -184,4 +184,4 @@ theorem mergedCapacity_lt {a : ℝ} (ha : PhysicalResponsibility a) :
   exact (mergedCapacity_antitone hz ha ha.1).trans_lt mergedCapacity_zero_lt
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

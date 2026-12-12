@@ -4,31 +4,15 @@ public import DiskCovering.N22.Lower.Residual.MarkedCalculus
 public import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 meta import DiskCovering.N22.Lower.Residual.MarkedCalculus
 meta import DiskCovering.N22.Lower.Residual.ScalarPointCertificate
-meta import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacity
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityAlgebra
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityConcavityTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityMarkedTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityPointCertificate
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadial
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityRadialTwoSevenths
-meta import DiskCovering.Energy.SupportCapacity.SupportCapacityTangent
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Exact.Interval.ScalarTrigInterval
-meta import DiskCovering.N22.Lower.Residual.ScalarBudget
 
 @[expose] public section
 
-namespace DiskCovering.N22.Residual.IncidentOwnerBound
+namespace DiskCovering.N22.Lower.Residual.IncidentOwnerBound
 
-open RadialCalculus MarkedCalculus ScalarPointCertificate
+open DiskCovering.N22.Lower.Residual.RadialCalculus DiskCovering.N22.Lower.Residual.MarkedCalculus DiskCovering.N22.Lower.Residual.ScalarPointCertificate
 open scoped BigOperators
 
-def certificate : ScalarPointCertificate.Certificate :=
+def certificate : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.Certificate :=
   { repeated := false
     reference := (29267 / 1000000)
     price := 0
@@ -40,7 +24,7 @@ def certificate : ScalarPointCertificate.Certificate :=
     valueHi := (833333309350159 / 5000000000000000)
     sinValue := ⟨(4999999869497999 / 10000000000000000), (2499999934749001 / 5000000000000000)⟩ }
 
-theorem certificate_check : ScalarPointCertificate.check certificate = true := by native_decide
+theorem certificate_check : DiskCovering.N22.Lower.Residual.ScalarPointCertificate.check certificate = true := by native_decide
 
 def thresholdCheck : Bool := decide (3 < (distance certificate).lo)
 
@@ -78,4 +62,4 @@ theorem two_incident_owners_excluded (a : ArcPartition 13 2)
   norm_num [Fin.sum_univ_succ, arcCap] at hbudget
   linarith
 
-end DiskCovering.N22.Residual.IncidentOwnerBound
+end DiskCovering.N22.Lower.Residual.IncidentOwnerBound

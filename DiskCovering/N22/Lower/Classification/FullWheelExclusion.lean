@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N22.Lower.Classification.FullWheelChord
 public import DiskCovering.N22.Lower.Classification.ActualEdgeAngles
-public import DiskCovering.N22.Lower.Compact.Certificates.FullWheelChordRectangles
+public import DiskCovering.N22.Lower.Residual.Compact.Certificates.FullWheelChordRectangles
 
 @[expose] public section
 
@@ -12,10 +12,11 @@ physical owner arc.  The K=7 branch retains the same repeated owner in
 both of its edge inequalities; its G resource is the actual owner cone.
 The only wheel hypothesis is presence of the corresponding actual faces. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length vsmul)
 
-open Residual Residual.ChordRectangleCertificate
-open Certificates.FullWheelChordRectangles
+open DiskCovering.N22.Lower.Residual Residual.Compact.ChordRectangleCertificate
+open Residual.Compact.Certificates.FullWheelChordRectangles
 open scoped BigOperators
 noncomputable section
 
@@ -26,42 +27,42 @@ variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 theorem chord_support_of_check (p : Parameters) (tree : Tree)
     (hcheck : check p tree=true) (i : Fin C.cycle.length) :
     (p.edgeWeight:ℝ)*C.edgeAngularCapacity i+
-      (p.ownerWeight:ℝ)*capacity .repeated (D.arc (C.support i).owner)+
-      (p.arcPrice:ℝ)*D.arc (C.support i).owner-
+      (p.ownerWeight:ℝ)*capacity .repeated ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)+
+      (p.arcPrice:ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner-
         (p.chordPrice:ℝ)*C.edgeChordTurn i≤(p.intercept:ℝ) := by
   have hu : 0<U := by norm_num [U]
   have hi : 0<1/U := by positivity
   have rods := C.outside_witness_rods i
   have hnorm {p : Point} (hp : sqDist p (C.outsideWitness i)≤U^2) :
       sqDist (vsmul (1/U) p) (vsmul (1/U) (C.outsideWitness i))≤1 := by
-    rw [DiskRayCone.sqDist_smul]
+    rw [DiskCovering.Geometry.CentralPatch.DiskRayCone.sqDist_smul]
     calc
       _ ≤ (1/U)^2*U^2 := mul_le_mul_of_nonneg_left hp (sq_nonneg _)
       _ = 1 := by field_simp [hu.ne']
-  have hw : ownerDistance (D.arc (C.support i).owner)-1≤
+  have hw : ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1≤
       length (vsmul (1/U) (C.outsideWitness i)) := by
-    rw [RelativeLiftAngle.length_smul hi.le]
+    rw [DiskCovering.Geometry.Wheel.RelativeLiftAngle.length_smul hi.le]
     have h := mul_le_mul_of_nonneg_left (C.outside_witness_length_lower i) hi.le
-    have he : (1/U)*(U*(ownerDistance (D.arc (C.support i).owner)-1))=
-        ownerDistance (D.arc (C.support i).owner)-1 := by field_simp [hu.ne']
+    have he : (1/U)*(U*(ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1))=
+        ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1 := by field_simp [hu.ne']
     rwa [he] at h
-  have h := ChordRectangleCertificate.check_sound p tree hcheck
+  have h := Residual.Compact.ChordRectangleCertificate.check_sound p tree hcheck
     (D.physical_capacity_domain (C.support i).owner)
     (hnorm rods.1) (hnorm rods.2.1) hw
-  rw [RelativeLiftAngle.angle_smul hi hi (C.edge_endpoint_lengths_positive i).1
+  rw [DiskCovering.Geometry.Wheel.RelativeLiftAngle.angle_smul hi hi (C.edge_endpoint_lengths_positive i).1
     (C.edge_endpoint_lengths_positive i).2,
-    ChordAngleCone.normalized_turn U hu] at h
+    DiskCovering.N22.Lower.Geometry.ChordAngleCone.normalized_turn U hu] at h
   exact h
 
 theorem eight_chord_support (i : Fin C.cycle.length) :
-    C.edgeAngularCapacity i+(77/50:ℝ)*D.arc (C.support i).owner-
+    C.edgeAngularCapacity i+(77/50:ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner-
       (1/5:ℝ)*C.edgeChordTurn i≤1889/10000 := by
   have h := C.chord_support_of_check eightParameters eightTree eight_check i
   norm_num [eightParameters] at h
   exact sub_le_iff_le_add.mpr h
 
 theorem seven_single_chord_support (i : Fin C.cycle.length) :
-    C.edgeAngularCapacity i+(3/2:ℝ)*D.arc (C.support i).owner-
+    C.edgeAngularCapacity i+(3/2:ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner-
       (7/50:ℝ)*C.edgeChordTurn i≤101/500 := by
   have h := C.chord_support_of_check sevenSingleParameters sevenSingleTree sevenSingle_check i
   norm_num [sevenSingleParameters] at h
@@ -69,8 +70,8 @@ theorem seven_single_chord_support (i : Fin C.cycle.length) :
 
 theorem seven_repeat_chord_support (i : Fin C.cycle.length) :
     (3/5:ℝ)*C.edgeAngularCapacity i+
-      (7/10:ℝ)*capacity .repeated (D.arc (C.support i).owner)+
-      (3/2:ℝ)*D.arc (C.support i).owner-
+      (7/10:ℝ)*capacity .repeated ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)+
+      (3/2:ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner-
         (7/25:ℝ)*C.edgeChordTurn i≤53/200 := by
   have h := C.chord_support_of_check sevenRepeatParameters sevenRepeatTree sevenRepeat_check i
   norm_num [sevenRepeatParameters] at h
@@ -107,8 +108,8 @@ theorem seven_double_owner_chord_support {j : Fin C.K} (hj : C.multiplicity j=2)
   have hcard : (C.supportFiber j).card=2 := hj
   have heq : (∑ i ∈ C.supportFiber j,
       ((3/5:ℝ)*C.edgeAngularCapacity i+
-        (7/10:ℝ)*capacity .repeated (D.arc (C.usedOwner j))+
-        (3/2:ℝ)*D.arc (C.usedOwner j)-(7/25:ℝ)*C.edgeChordTurn i))=
+        (7/10:ℝ)*capacity .repeated ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j))+
+        (3/2:ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner j)-(7/25:ℝ)*C.edgeChordTurn i))=
       (3/5:ℝ)*C.ownerEdgeCapacity j+
         2*((7/10:ℝ)*capacity .repeated (C.arcPartition.usedArc j))+
         2*((3/2:ℝ)*C.arcPartition.usedArc j)-(7/25:ℝ)*C.ownerChordTurn j := by
@@ -194,7 +195,7 @@ There is no assumed angular optimization bound in this interface. -/
 theorem d1_full_wheel_impossible (hB : D.B=13) (hk : C.cycle.length=8)
     (hWheel : C.FullWheel) : False := by
   have hc := C.actual_scalar_census
-  unfold CountClassification.Survives at hc
+  unfold Residual.CountClassification.Survives at hc
   have hKr : 7≤C.K ∧ C.K≤8 := by omega
   have hcases : C.K=7 ∨ C.K=8 := by omega
   rcases hcases with hK | hK
@@ -205,4 +206,4 @@ end StrictVoronoiCover.ActualAngularCycle
 
 
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

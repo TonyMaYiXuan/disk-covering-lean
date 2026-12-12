@@ -7,11 +7,16 @@ public import DiskCovering.N12.Upper.GeometryRanges.Block007
 
 set_option maxHeartbeats 1000000
 
-namespace DiskCovering.N12.Upper.GeometryBounds
-open DiskCovering.Interval
+namespace DiskCovering.N12.Upper.GeometrySigns.GeometryBounds
+open GeometryRanges.GeometryBounds (range149 range164 range184 range212 range226 range243 range245 range251 range254 range270 range273 range279 range286 range287 range299 range306 range317 range321 range327 range330 range333 range336 range339 range70 range74)
+open Root (Params RootBox activeWitnesses anchors centersAt)
+open DiskCovering.N12.Upper.GeometryBounds (b149 b164 b184 b212 b226 b243 b245 b251 b254 b270 b273 b279 b286 b287 b299 b306 b317 b321 b327 b330 b333 b336 b339 b70 b74 f1 f105 f107 f108 f11 f110 f111 f113 f114 f116 f117 f118 f119 f121 f122 f124 f125 f127 f128 f130 f131 f133 f134 f146 f147 f148 f149 f150 f151 f152 f153 f154 f155 f156 f157 f158 f159 f160 f161 f162 f163 f164 f178 f179 f180 f181 f182 f183 f184 f187 f188 f19 f190 f194 f195 f2 f203 f204 f205 f206 f207 f208 f209 f210 f211 f212 f219 f226 f228 f242 f243 f244 f245 f246 f247 f248 f249 f250 f251 f252 f253 f254 f255 f256 f257 f258 f259 f260 f261 f262 f263 f264 f265 f266 f267 f268 f269 f270 f271 f272 f273 f274 f275 f276 f277 f278 f279 f280 f281 f282 f283 f284 f285 f286 f287 f288 f289 f290 f291 f292 f293 f294 f295 f296 f297 f298 f299 f3 f300 f301 f302 f303 f304 f305 f306 f307 f308 f309 f310 f311 f312 f313 f314 f315 f316 f317 f318 f319 f320 f321 f322 f323 f324 f325 f326 f327 f328 f329 f330 f331 f332 f333 f334 f335 f336 f337 f338 f339 f35 f4 f5 f55 f56 f57 f58 f59 f6 f60 f61 f62 f63 f64 f65 f66 f67 f68 f69 f70 f71 f72 f73 f74 f82 f86 f88 f95)
+open Geometry.Rod (orient)
+open Geometry.Basic (cross vsub)
+open Exact.Interval
 noncomputable section
 
-attribute [local simp] Exact.vecCons_eq_fastVecCons Exact.fastVecCons
+attribute [local simp] Exact.Certificate.vecCons_eq_fastVecCons Exact.Certificate.fastVecCons
 
 theorem mesh_13_0 (x : Params) (hx : RootBox x) :
     0 < orient (vertices x 13) (vertices x 21) (vertices x 1) := by
@@ -493,4 +498,4 @@ theorem mesh_25_1 (x : Params) (hx : RootBox x) :
     norm_num [vertices, centersAt, anchors, coreWitnesses, activeWitnesses, orient, cross, vsub, sqDist]; ring
   simpa only [he] using h
 end
-end DiskCovering.N12.Upper.GeometryBounds
+end DiskCovering.N12.Upper.GeometrySigns.GeometryBounds

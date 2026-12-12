@@ -16,10 +16,12 @@ one. The ear site is not substituted for a patch endpoint. This file
 provides an actual geometric consumer of the joint price identity; it
 does not assert that any chosen numerical price excludes a parent case.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length_vsub_swap)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity SupportCapacityGeometry
-open Geometry.EarJointEnvelope Geometry.EarTriangleJointEnvelope
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.EarJointEnvelope DiskCovering.N23.Lower.Geometry.EarTriangleJointEnvelope
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -30,7 +32,7 @@ def earRimPhase (f : PatchFace D S) (j : Fin 2) : ℝ :=
 
 theorem earRimPhase_mem (f : PatchFace D S) (j : Fin 2) :
     earRimPhase D S f j∈Set.Icc (0 : ℝ) (1/2) := by
-  exact TriangleChordAngles.phase_mem U_pos _ _
+  exact DiskCovering.Geometry.Basic.TriangleChordAngles.phase_mem U_pos _ _
 
 private theorem ear_other_ne (f : PatchFace D S) (j : Fin 2) :
     other f.val j≠earVertex D S f := by
@@ -44,7 +46,7 @@ theorem phaseOf_swap (p q : Point) : phaseOf p q=phaseOf q p := by
 
 theorem viewShare_swap (p q : Point) : viewShare p q=viewShare q p := by
   unfold viewShare
-  rw [VectorAngle.angle_symm]
+  rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
 
 /-- Both original port edges are genuine rim edges incident to this
 same ear. No independently chosen supporting face is used here. -/
@@ -94,7 +96,7 @@ theorem ear_triangle_phase_budget (f : PatchFace D S) :
     have hm := mul_nonneg (sub_nonneg.mpr D.rho_lt.le)
       (show 0≤U+D.rho by linarith [U_pos,D.radius_nonneg])
     nlinarith only [hm]
-  have h := CircumcircleChordBudget.three_chords U_pos
+  have h := Energy.SupportCapacity.CircumcircleChordBudget.three_chords U_pos
     (D.witness_equal_distance g hA hT) (D.witness_equal_distance g hA hB)
     ((D.witness_rods g hA).trans hr)
   rw [length_vsub_swap (D.center (earVertex D S f)) (D.center (other f.val 1)),
@@ -116,8 +118,8 @@ theorem ear_triangle_phase_budget_reorder (f : PatchFace D S)
 
 theorem viewShare_triangle (p q t : Point) :
     viewShare p q≤viewShare p t+viewShare t q := by
-  have h : VectorAngle.angle p q≤VectorAngle.angle p t+VectorAngle.angle t q := by
-    simp only [CircumcircleChordBudget.angle_eq_inner]
+  have h : DiskCovering.Geometry.Basic.VectorAngle.angle p q≤DiskCovering.Geometry.Basic.VectorAngle.angle p t+DiskCovering.Geometry.Basic.VectorAngle.angle t q := by
+    simp only [Energy.SupportCapacity.CircumcircleChordBudget.angle_eq_inner]
     exact InnerProductGeometry.angle_le_angle_add_angle _ _ _
   have hd := div_le_div_of_nonneg_right h (by positivity : 0≤2*Real.pi)
   simpa only [viewShare,add_div] using hd
@@ -143,7 +145,7 @@ private theorem original_common_patch_reorder (hshell : ShellNeighbors D S)
     edgeView D S f.val≤commonChord (pairedArc D S hshell (f.val,j))
       (pairedArc D S hshell (f.val,k)) (edgePhase D S f.val) := by
   rw [edgeView_reorder D S f.val j k hjk]
-  exact Geometry.EarJointGeometry.viewShare_le_commonChord
+  exact DiskCovering.N23.Lower.Geometry.EarJointGeometry.viewShare_le_commonChord
     (pairedArc_mem D S hshell (f.val,j)) (pairedArc_mem D S hshell (f.val,k))
     (paired_radius D S hshell (f.val,j)) (paired_radius D S hshell (f.val,k))
     (chord_phase_reorder D S f.val j k hjk)
@@ -162,11 +164,11 @@ theorem full_charge_ear_joint_priced (hz : D.centralDeep.card=1)
     (hpatch : patchPrice∈Set.Icc (0 : ℝ) (3/10))
     (hbalance : (1-weight)*patchPrice=starPrice+weight*rimPrice) :
     edgeView D S f.val≤
-      Geometry.EarTriangleJointEnvelope.capacity weight rimPrice patchPrice
+      DiskCovering.N23.Lower.Geometry.EarTriangleJointEnvelope.capacity weight rimPrice patchPrice
         (portArc D S hshell (f.val,j)) (portArc D S hshell (f.val,k))
         (pairedArc D S hshell (f.val,j)) (pairedArc D S hshell (f.val,k))+
       starPrice*edgePhase D S f.val := by
-  exact Geometry.EarTriangleJointEnvelope.joint_price_bound hweight hrim hpatch hbalance
+  exact DiskCovering.N23.Lower.Geometry.EarTriangleJointEnvelope.joint_price_bound hweight hrim hpatch hbalance
     (portArc_mem D S hshell (f.val,j)) (portArc_mem D S hshell (f.val,k))
     (pairedArc_mem D S hshell (f.val,j)) (pairedArc_mem D S hshell (f.val,k))
     (earRimPhase_mem D S f j) (earRimPhase_mem D S f k) (edgePhase_mem D S f.val)
@@ -175,4 +177,4 @@ theorem full_charge_ear_joint_priced (hz : D.centralDeep.card=1)
     (original_common_patch_reorder D S hshell f j k hjk)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

@@ -7,9 +7,9 @@ meta import DiskCovering.Exact.Certificate.FastFin
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
+namespace DiskCovering.N24.Lower.Candidate
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 -- Recompile the original finite tables so each interval check uses indexed rows.
 private def rodAtRows : Vector (RodAddress) 90 :=
   Vector.ofFn (compiledBody% rodAddress)
@@ -86,4 +86,4 @@ theorem weight_sum : ∑ e, criticalWeight e = 1 := by
     _ = 1 := Root.orbitWeight_sum
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate

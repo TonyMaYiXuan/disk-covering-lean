@@ -5,9 +5,13 @@ public import DiskCovering.N26.Lower.Residual.StarCircleCheck
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.AttachmentDomain
-open Classification.ActualCentral CentralPatchBarrier CentralRootBlock CentralBarrier UnitDiskVoronoi
-open TwoLayerBoundaryCount RadialNormalization PolarChordDistance InteriorVoronoiDegree HarmonicCircleMass _root_.DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper noStrictCover_of_le_count)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle restrictCenters sqNorm sqNorm_scale unitDisk_iff vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
+open Classification.ActualCentral DiskCovering.Geometry.CentralPatch.CentralPatchBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.Circle.HarmonicCircleMass DiskCovering.N26.Lower.Residual.Star
 open scoped Classical BigOperators
 noncomputable section
 
@@ -67,7 +71,7 @@ theorem nine_site_radius (cap : R≤workingUpper) (nine : (originalBlock A.root)
     rw [sc,div_pow]
     exact div_le_div_of_nonneg_right rod (sq_nonneg L)
   have ratio : D.rho/L<4/9 := (div_lt_iff₀ hL).mpr (by norm_num [L,workingUpper] at hρ ⊢; linarith)
-  exact noStrictCover_of_le_count hQ Minimality.noStrictCover_eight_four_ninths _ _ cov ratio
+  exact noStrictCover_of_le_count hQ DiskCovering.N26.Lower.Minimality.noStrictCover_eight_four_ninths _ _ cov ratio
 
 private theorem aperture_nonneg {r t : ℝ} : 0≤testAperture r t := by
   unfold testAperture
@@ -198,4 +202,4 @@ theorem actual_paid_circles (cap : R≤workingUpper) : paidCircles D A :=
     fun _ extra _ hr inside => attached_circle D A extra cap hr inside⟩
 
 end
-end DiskCovering.N26.Residual.B16Ring.AttachmentDomain
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain

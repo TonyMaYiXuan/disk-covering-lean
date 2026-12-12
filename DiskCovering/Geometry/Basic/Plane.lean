@@ -6,7 +6,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Geometry.Basic
 
 def dot (p q : Point) : ℝ := p.1 * q.1 + p.2 * q.2
 def vsub (p q : Point) : Point := (p.1 - q.1, p.2 - q.2)
@@ -100,4 +100,4 @@ theorem common_witness_covers {ι : Type*} (s : Finset ι)
   rw [← Finset.sum_mul, hsum, one_mul] at hstrict
   exact (not_lt_of_ge hupper) hstrict
 
-end DiskCovering
+end DiskCovering.Geometry.Basic

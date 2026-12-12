@@ -14,16 +14,19 @@ space with the independent original III face boundaries.  The dimension
 identity gives Euler directly, retaining all original labels.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteCycleFilling
-open DiskCovering.FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteCycleFilling
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators Classical
 
 noncomputable section
 
 namespace PreparedCover
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -59,6 +62,7 @@ theorem inner_vertex_card : Fintype.card G.InnerVertex = G.innerCount := by
 end PreparedCover
 
 namespace SupportedCycle
+open Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -164,7 +168,7 @@ theorem inner_euler_for (pe : ActualEdge G.centers → Prop) [DecidablePred pe]
         exact hs e (fun hep => he (hends e hep))
       obtain ⟨c,hc,_⟩ := G.inner_cycle_filling z hz hsII
       exact ⟨c,hc⟩)
-  simpa only [PreparedCover.InnerFace,Fintype.card_coe,G.inner_vertex_card] using h
+  simpa only [DiskCovering.N17.Lower.Classification.PreparedCover.InnerFace,Fintype.card_coe,G.inner_vertex_card] using h
 
 include S in
 theorem inner_euler :
@@ -209,4 +213,4 @@ theorem inner_edge_has_face (e : ActualEdge G.centers) (he : G.InnerEdge e) :
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

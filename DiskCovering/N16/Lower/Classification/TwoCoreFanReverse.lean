@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreWActual
 /-! A unit-fan price applies in either orientation of the actual core
 ring. Its two supporting faces justify reversal of the principal angles. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -87,4 +88,4 @@ theorem twoCore_unit_fan_L_price_reverse (ρ : ℝ) (s : TwoCoreInput ρ)
   exact hp
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

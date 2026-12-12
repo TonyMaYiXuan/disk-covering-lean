@@ -15,10 +15,11 @@ all and only the original shell edges occur, each once. The common finite
 ring-word theorem therefore gives one direction for every nonstationary
 step. No polar sorting or supplied cyclic order of support owners occurs.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
-open CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R) (ha : C.outsideBlock.card=0)
@@ -149,7 +150,7 @@ theorem inner_steps_unique (i j : Fin (actualMixedCycle C ha).length)
       s(innerWord C ha j,innerWord C ha (finRotate (actualMixedCycle C ha).length j))) : i=j := by
   obtain ⟨a,hfa,hpairA⟩ := transition_nonstationary C ha i hi
   obtain ⟨b,hfb,hpairB⟩ := transition_nonstationary C ha j hj
-  have hab : a=b := FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three
+  have hab : a=b := DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.pair_index_injective C.actualBoundary.size_ge_three
     (hpairA.symm.trans (he.trans hpairB))
   exact cycleFace_injective C ha (hfa.trans (by rw [hab]; exact hfb.symm))
 
@@ -176,4 +177,4 @@ theorem inner_orientation :
     (inner_steps C ha) (inner_steps_unique C ha) (inner_steps_cover C ha)
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

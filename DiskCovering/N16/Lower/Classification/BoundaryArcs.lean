@@ -15,18 +15,22 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-! N16 short-contact arcs and boundary-owner walks. Pure unit-circle tie
 and sorted-cut geometry is provided by Geometry.UnitDiskVoronoi.Boundary. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (radius)
+open Geometry.Circle (CircularCap)
+open Geometry.Basic (BoundaryCircumcenter length sqNorm unitDisk_iff)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses VoronoiCell closest_cell_exists unitBoundaryCells)
 
 open DiskCovering.N16.Root
 set_option maxHeartbeats 0
 
 noncomputable abbrev boundaryCellParamSet {n : ℕ} (centers : Fin n → Point)
     (i : Fin n) : Set ℝ :=
-  DiskCovering.UnitDiskVoronoi.boundaryCellParamSet (n := n) (centers := centers) (i := i)
+  Geometry.UnitDiskVoronoi.boundaryCellParamSet (n := n) (centers := centers) (i := i)
 
 noncomputable abbrev boundaryCellContactTurns {n : ℕ} (centers : Fin n → Point)
     (i : Fin n) : Set ℝ :=
-  DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns (n := n) (centers := centers) (i := i)
+  Geometry.UnitDiskVoronoi.boundaryCellContactTurns (n := n) (centers := centers) (i := i)
 
 noncomputable def boundaryCellLiftedTurns {n : ℕ} (centers : Fin n → Point)
     (i : Fin n) (anchor : ℝ) : Set ℝ :=
@@ -35,25 +39,25 @@ noncomputable def boundaryCellLiftedTurns {n : ℕ} (centers : Fin n → Point)
 
 theorem exists_boundary_turn_param {p : Point} (hp : sqNorm p = 1) :
     ∃ u, u ∈ Set.Icc (0 : ℝ) 1 ∧ boundaryPoint u = p := by
-  exact DiskCovering.UnitDiskVoronoi.exists_boundary_turn_param
+  exact Geometry.UnitDiskVoronoi.exists_boundary_turn_param
      (p := p) (hp := hp)
 
 theorem boundaryCellParamSet_isClosed {n : ℕ}
     (centers : Fin n → Point) (i : Fin n) :
     IsClosed (boundaryCellParamSet centers i) := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryCellParamSet_isClosed
+  exact Geometry.UnitDiskVoronoi.boundaryCellParamSet_isClosed
      (n := n) (centers := centers) (i := i)
 
 theorem boundaryCellContactTurns_isClosed {n : ℕ}
     (centers : Fin n → Point) (i : Fin n) :
     IsClosed (boundaryCellContactTurns centers i) := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns_isClosed
+  exact Geometry.UnitDiskVoronoi.boundaryCellContactTurns_isClosed
      (n := n) (centers := centers) (i := i)
 
 theorem boundaryCellContactTurns_isCompact {n : ℕ}
     (centers : Fin n → Point) (i : Fin n) :
     IsCompact (boundaryCellContactTurns centers i) := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns_isCompact
+  exact Geometry.UnitDiskVoronoi.boundaryCellContactTurns_isCompact
      (n := n) (centers := centers) (i := i)
 
 theorem boundaryCellLiftedTurns_isCompact {n : ℕ}
@@ -88,7 +92,7 @@ theorem boundaryCellLiftedTurns_is_interval {n : ℕ}
         (anchor+(boundaryArcTurns : ℝ)) ∩ boundaryCellParamSet centers i
     constructor
     · constructor <;> linarith [hc0]
-    · simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hanchor
+    · simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hanchor
   have hScompact : IsCompact S := boundaryCellLiftedTurns_isCompact centers i anchor
   have hId : ContinuousOn (fun x : ℝ => x) S := continuousOn_id
   obtain ⟨lo, hloMem, hloMin⟩ := hScompact.exists_isMinOn hSne hId
@@ -114,9 +118,9 @@ theorem boundaryCellLiftedTurns_is_interval {n : ℕ}
   have hhiBand : anchor-(boundaryArcTurns : ℝ) ≤ hi ∧
       hi ≤ anchor+(boundaryArcTurns : ℝ) := hhiPair.1
   have hloCell : VoronoiCell centers i (boundaryPoint lo) := by
-    simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hloPair.2
+    simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hloPair.2
   have hhiCell : VoronoiCell centers i (boundaryPoint hi) := by
-    simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hhiPair.2
+    simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hhiPair.2
   have hlohi : lo ≤ hi := hloMin' hi hhiMem
   have hspan : hi-lo < 1/2 := by
     have hle : hi-lo ≤ 2*(boundaryArcTurns : ℝ) := by
@@ -136,7 +140,7 @@ theorem boundaryCellLiftedTurns_is_interval {n : ℕ}
       constructor <;> linarith [hx.1, hx.2, hloBand.1, hhiBand.2]
     change x ∈ boundaryCellLiftedTurns centers i anchor
     exact (Set.mem_inter_iff x _ _).2 ⟨hxBand,
-      by simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hxCell⟩
+      by simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hxCell⟩
   exact ⟨lo, hi, hlohi, hspan, Set.Subset.antisymm hsubset hreverse⟩
 
 theorem boundaryCellContactTurns_has_lifted_representative {n : ℕ}
@@ -163,7 +167,7 @@ theorem boundaryCellContactTurns_has_lifted_representative {n : ℕ}
     have hband := abs_le.mp habs
     exact (Set.mem_inter_iff v _ _).2
       ⟨by constructor <;> linarith [hband.1, hband.2],
-        by simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hvCell⟩
+        by simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hvCell⟩
   by_cases hnear : d ≤ 1-d
   · have hmin : min d (1-d) = d := min_eq_left hnear
     rw [hmin] at hdiam
@@ -366,9 +370,9 @@ theorem boundaryCellContactTurns_is_single_cyclic_arc {n : ℕ}
     have hband := hhiParts.1.2
     nlinarith [hanchorBounds.2,hcap]
   have hcellLo : VoronoiCell centers i (boundaryPoint lo) := by
-    simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hloParts.2
+    simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hloParts.2
   have hcellHi : VoronoiCell centers i (boundaryPoint hi) := by
-    simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hhiParts.2
+    simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hhiParts.2
   obtain ⟨u,v,hu,hv,hpointU,hpointV,hdistance⟩ :=
     canonical_turn_distance_of_short_lift hlohi hspan hloLower hhiUpper
   have hcellU : VoronoiCell centers i (boundaryPoint u) := by
@@ -400,7 +404,7 @@ theorem boundaryCellContactTurns_is_single_cyclic_arc {n : ℕ}
         v ∈ boundaryCellParamSet centers i := by
       simpa only [boundaryCellLiftedTurns, Set.mem_inter_iff] using hvLifted
     have hvCell : VoronoiCell centers i (boundaryPoint v) := by
-      simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hvParts.2
+      simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hvParts.2
     have hpoint : boundaryPoint v = boundaryPoint u := by
       rcases hshift with h | h | h
       · subst v
@@ -520,7 +524,7 @@ theorem boundary_contact_overlap_connected {n : ℕ} [NeZero n]
         (⋃ i ∈ S, boundaryCellParamSet centers i)
       refine ⟨hu, ?_⟩
       simp only [Set.mem_iUnion]
-      exact ⟨i, his, by simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hcell⟩
+      exact ⟨i, his, by simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hcell⟩
     · right
       change u ∈ Set.Icc (0 : ℝ) 1 ∩
         (⋃ i ∈ unitBoundaryCells centers \ S,
@@ -528,7 +532,7 @@ theorem boundary_contact_overlap_connected {n : ℕ} [NeZero n]
       refine ⟨hu, ?_⟩
       simp only [Set.mem_iUnion]
       exact ⟨i, Finset.mem_sdiff.mpr ⟨hi, his⟩,
-        by simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hcell⟩
+        by simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hcell⟩
   have hAne : (Set.Icc (0 : ℝ) 1 ∩ A).Nonempty := by
     obtain ⟨i, his⟩ := hS
     have hiB := hsub his
@@ -541,7 +545,7 @@ theorem boundary_contact_overlap_connected {n : ℕ} [NeZero n]
       boundaryCellParamSet centers i
     refine ⟨hu, ?_⟩
     simp only [Set.mem_iUnion]
-    exact ⟨i, his, by simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet, hpoint] using hcell⟩
+    exact ⟨i, his, by simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet, hpoint] using hcell⟩
   have hDne : (Set.Icc (0 : ℝ) 1 ∩ D).Nonempty := by
     obtain ⟨i, his⟩ := hother
     have hiB := (Finset.mem_sdiff.mp his).1
@@ -554,7 +558,7 @@ theorem boundary_contact_overlap_connected {n : ℕ} [NeZero n]
       ⋃ i ∈ unitBoundaryCells centers \ S, boundaryCellParamSet centers i
     refine ⟨hu, ?_⟩
     simp only [Set.mem_iUnion]
-    exact ⟨i, his, by simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet, hpoint] using hcell⟩
+    exact ⟨i, his, by simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet, hpoint] using hcell⟩
   obtain ⟨u, hu, huAD⟩ := isPreconnected_closed_iff.mp
       (isPreconnected_Icc (a := (0 : ℝ)) (b := 1)) A D hAclosed hDclosed
       hcover hAne hDne
@@ -569,8 +573,8 @@ theorem boundary_contact_overlap_connected {n : ℕ} [NeZero n]
   obtain ⟨i, his, hiCell⟩ := hiUnion
   obtain ⟨j, hjs, hjCell⟩ := hjUnion
   refine ⟨i, his, j, hjs, u, hu, ?_, ?_⟩
-  · simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hiCell
-  · simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hjCell
+  · simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hiCell
+  · simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hjCell
 
 /-- Two distinct centers can share at most two points of the unit boundary.
 The conclusion counts geometric points, so it includes all ties in a
@@ -584,24 +588,24 @@ theorem boundary_contact_pair_at_most_two {n : ℕ}
     (hpi : VoronoiCell centers i p) (hpj : VoronoiCell centers j p)
     (hqi : VoronoiCell centers i q) (hqj : VoronoiCell centers j q)
     (hri : VoronoiCell centers i r) (hrj : VoronoiCell centers j r) : False := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_contact_pair_at_most_two
+  exact Geometry.UnitDiskVoronoi.boundary_contact_pair_at_most_two
      (n := n) (centers := centers) (i := i) (j := j) (hcenters := hcenters) (p := p) (q := q)
      (r := r) (hp := hp) (hq := hq) (hr := hr) (hpq := hpq) (hpr := hpr) (hqr := hqr)
      (hpi := hpi) (hpj := hpj) (hqi := hqi) (hqj := hqj) (hri := hri) (hrj := hrj)
 
 noncomputable abbrev boundaryPairTiePoints {n : ℕ} (centers : Fin n → Point)
     (i j : Fin n) : Set Point :=
-  DiskCovering.UnitDiskVoronoi.boundaryPairTiePoints (n := n) (centers := centers) (i := i) (j := j)
+  Geometry.UnitDiskVoronoi.boundaryPairTiePoints (n := n) (centers := centers) (i := i) (j := j)
 
 noncomputable abbrev boundaryTiePoints {n : ℕ} (centers : Fin n → Point) : Set Point :=
-  DiskCovering.UnitDiskVoronoi.boundaryTiePoints (n := n) (centers := centers)
+  Geometry.UnitDiskVoronoi.boundaryTiePoints (n := n) (centers := centers)
 
 /-- With distinct centers, the set of all pairwise boundary ties is finite;
 its points include all multi-cell ties. -/
 theorem boundaryTiePoints_finite {n : ℕ}
     (centers : Fin n → Point) (hcenters : Function.Injective centers) :
     (boundaryTiePoints centers).Finite := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTiePoints_finite
+  exact Geometry.UnitDiskVoronoi.boundaryTiePoints_finite
      (n := n) (centers := centers) (hcenters := hcenters)
 
 /-- Each fixed pair of distinct centers contributes at most two geometric
@@ -610,7 +614,7 @@ theorem boundaryPairTiePoints_ncard_le_two {n : ℕ}
     (centers : Fin n → Point) (hcenters : Function.Injective centers)
     (i j : Fin n) :
     (boundaryPairTiePoints centers i j).ncard ≤ 2 := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPairTiePoints_ncard_le_two
+  exact Geometry.UnitDiskVoronoi.boundaryPairTiePoints_ncard_le_two
      (n := n) (centers := centers) (hcenters := hcenters) (i := i) (j := j)
 
 /-- For an injective set of `n` centers, at most `2 n²` boundary-turn
@@ -618,7 +622,7 @@ geometric tie events occur before identifying duplicate pair descriptions. -/
 theorem boundaryTiePoints_ncard_le_two_mul_sq {n : ℕ}
     (centers : Fin n → Point) (hcenters : Function.Injective centers) :
     (boundaryTiePoints centers).ncard ≤ 2*n^2 := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTiePoints_ncard_le_two_mul_sq
+  exact Geometry.UnitDiskVoronoi.boundaryTiePoints_ncard_le_two_mul_sq
      (n := n) (centers := centers) (hcenters := hcenters)
 
 /-- Away from the finite pairwise-tie set, a boundary point belongs to a
@@ -627,7 +631,7 @@ theorem boundary_cell_unique_off_ties {n : ℕ} [NeZero n]
     (centers : Fin n → Point) {p : Point} (hp : sqNorm p=1)
     (hnot : p ∉ boundaryTiePoints centers) :
     ∃! i, VoronoiCell centers i p := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_cell_unique_off_ties
+  exact Geometry.UnitDiskVoronoi.boundary_cell_unique_off_ties
      (n := n) (centers := centers) (p := p) (hp := hp) (hnot := hnot)
 
 /-- On any lifted boundary-turn interval containing no pairwise contact, its
@@ -639,7 +643,7 @@ theorem boundary_owner_constant_on_tie_free_interval {n : ℕ} [NeZero n]
       boundaryPoint u ∉ boundaryTiePoints centers)
     (hstart : VoronoiCell centers i (boundaryPoint a)) :
     ∀ u, u ∈ Set.Icc a b → VoronoiCell centers i (boundaryPoint u) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_owner_constant_on_tie_free_interval
+  exact Geometry.UnitDiskVoronoi.boundary_owner_constant_on_tie_free_interval
      (n := n) (centers := centers) (a := a) (b := b) (hab := hab) (i := i)
      (hnot := hnot) (hstart := hstart)
 
@@ -688,7 +692,7 @@ theorem boundaryPoint_eq_turn_period {u v : ℝ}
     (hu : u ∈ Set.Icc (0 : ℝ) 1) (hv : v ∈ Set.Icc (0 : ℝ) 1)
     (heq : boundaryPoint u = boundaryPoint v) :
     u=v ∨ (u=0 ∧ v=1) ∨ (u=1 ∧ v=0) := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_eq_turn_period
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_eq_turn_period
      (u := u) (v := v) (hu := hu) (hv := hv) (heq := heq)
 
 /-- The 4,000-point mesh has no duplicated circle points; it omits turn 1. -/
@@ -1013,7 +1017,7 @@ theorem boundaryTiePoints_ncard_le_twice_boundary_cells_of_arcs {n : ℕ}
     intro p hp
     change p ∈ ⋃ ij : Fin n × Fin n,
       boundaryPairTiePoints centers ij.1 ij.2 at hp
-    simp only [Set.mem_iUnion, boundaryPairTiePoints, DiskCovering.UnitDiskVoronoi.boundaryPairTiePoints, Set.mem_ofPred_eq] at hp
+    simp only [Set.mem_iUnion, boundaryPairTiePoints, Geometry.UnitDiskVoronoi.boundaryPairTiePoints, Set.mem_ofPred_eq] at hp
     obtain ⟨⟨i,j⟩,hij,hpUnit,hpi,hpj⟩ := hp
     have hib : i ∈ unitBoundaryCells centers := by
       simp only [unitBoundaryCells, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -1157,25 +1161,25 @@ theorem boundary_arc_positive_cells_card_ge_eleven {n : ℕ} [NeZero n]
 
 theorem boundaryPoint_fiber_finite (p : Point) :
     {u | u ∈ Set.Icc (0 : ℝ) 1 ∧ boundaryPoint u=p}.Finite := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_fiber_finite
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_fiber_finite
      (p := p)
 
 /-- Any fixed boundary point has at most two turn representatives in
 `[0,1]`, counting the duplicated endpoint if it is `(1,0)`. -/
 theorem boundaryPoint_fiber_ncard_le_two (p : Point) :
     {u | u ∈ Set.Icc (0 : ℝ) 1 ∧ boundaryPoint u=p}.ncard ≤ 2 := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryPoint_fiber_ncard_le_two
+  exact Geometry.UnitDiskVoronoi.boundaryPoint_fiber_ncard_le_two
      (p := p)
 
 noncomputable abbrev boundaryTieTurns {n : ℕ} (centers : Fin n → Point) : Set ℝ :=
-  DiskCovering.UnitDiskVoronoi.boundaryTieTurns (n := n) (centers := centers)
+  Geometry.UnitDiskVoronoi.boundaryTieTurns (n := n) (centers := centers)
 
 /-- The boundary's tie events form a finite set of turns as well as a finite
 set of geometric points. -/
 theorem boundaryTieTurns_finite {n : ℕ}
     (centers : Fin n → Point) (hcenters : Function.Injective centers) :
     (boundaryTieTurns centers).Finite := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTieTurns_finite
+  exact Geometry.UnitDiskVoronoi.boundaryTieTurns_finite
      (n := n) (centers := centers) (hcenters := hcenters)
 
 /-- The finite geometric tie set induces at most twice as many `[0,1]` turn
@@ -1184,7 +1188,7 @@ theorem boundaryTieTurns_ncard_le_twice_tiePoints {n : ℕ}
     (centers : Fin n → Point) (hcenters : Function.Injective centers) :
     (boundaryTieTurns centers).ncard ≤
       2*(boundaryTiePoints centers).ncard := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTieTurns_ncard_le_twice_tiePoints
+  exact Geometry.UnitDiskVoronoi.boundaryTieTurns_ncard_le_twice_tiePoints
      (n := n) (centers := centers) (hcenters := hcenters)
 
 /-- The finite tie-turn set admits a strictly increasing event list with no
@@ -1195,7 +1199,7 @@ theorem boundaryTieTurns_sorted_events {n : ℕ}
       events.SortedLT ∧
       (∀ u, u ∈ events ↔ u ∈ boundaryTieTurns centers) ∧
       events.length=(boundaryTieTurns centers).ncard := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTieTurns_sorted_events
+  exact Geometry.UnitDiskVoronoi.boundaryTieTurns_sorted_events
      (n := n) (centers := centers) (hcenters := hcenters)
 
 /-- Add the duplicated circle endpoints as cuts and sort the resulting finite
@@ -1207,7 +1211,7 @@ theorem boundaryTieTurns_sorted_cuts {n : ℕ}
       (∀ u, u ∈ cuts ↔
         u=0 ∨ u=1 ∨ u ∈ boundaryTieTurns centers) ∧
       cuts.length ≤ (boundaryTieTurns centers).ncard+2 := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTieTurns_sorted_cuts
+  exact Geometry.UnitDiskVoronoi.boundaryTieTurns_sorted_cuts
      (n := n) (centers := centers) (hcenters := hcenters)
 
 /-- Between consecutive sorted tie/end cuts, a single Voronoi cell owns the
@@ -1220,7 +1224,7 @@ theorem boundary_cut_gap_owner_constant {n : ℕ} [NeZero n]
     (hgap : ∀ x, x ∈ cuts → x ≤ a ∨ b ≤ x) :
     ∃ i, ∀ u, u ∈ Set.Ioo a b →
       VoronoiCell centers i (boundaryPoint u) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_cut_gap_owner_constant
+  exact Geometry.UnitDiskVoronoi.boundary_cut_gap_owner_constant
      (n := n) (centers := centers) (cuts := cuts) (hcuts := hcuts) (a := a)
      (b := b) (ha := ha) (hb := hb) (hab := hab) (hgap := hgap)
 
@@ -1236,7 +1240,7 @@ theorem boundary_turn_is_cut_or_constant_owner_gap {n : ℕ} [NeZero n]
       (∀ x, x∈cuts → x≤a ∨ b≤x) ∧
       (∀ v, v ∈ Set.Ioo a b →
         VoronoiCell centers i (boundaryPoint v)) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_turn_is_cut_or_constant_owner_gap
+  exact Geometry.UnitDiskVoronoi.boundary_turn_is_cut_or_constant_owner_gap
      (n := n) (centers := centers) (cuts := cuts) (hcuts := hcuts) (u := u)
      (hu := hu)
 
@@ -1246,7 +1250,7 @@ private theorem sorted_cut_pair_is_consecutive {cuts : List ℝ}
     (hgap : ∀ x, x∈cuts → x≤a ∨ b≤x) :
     ∃ (k : ℕ) (hk : k+1<cuts.length),
       cuts.get ⟨k,by omega⟩=a ∧ cuts.get ⟨k+1,hk⟩=b := by
-  exact DiskCovering.UnitDiskVoronoi.sorted_cut_pair_is_consecutive
+  exact Geometry.UnitDiskVoronoi.sorted_cut_pair_is_consecutive
      (cuts := cuts) (hsorted := hsorted) (a := a) (b := b) (ha := ha) (hb := hb) (hab := hab)
      (hgap := hgap)
 
@@ -1275,7 +1279,7 @@ theorem boundary_positive_arc_cell_owns_indexed_gap {n : ℕ} [NeZero n]
     have hlt : (boundaryArcTurns : ℝ)<1/10 := by
       norm_num [boundaryArcTurns]
     exact hArc.2.1.trans hlt
-  obtain ⟨a,b,ha0,hab,hb1,hsubArc⟩ := DiskCovering.UnitDiskVoronoi.exists_canonical_open_turn_subinterval
+  obtain ⟨a,b,ha0,hab,hb1,hsubArc⟩ := Geometry.UnitDiskVoronoi.exists_canonical_open_turn_subinterval
     (c := 1/10) hpos hspan (by norm_num) (hband i hib).1
     (by linarith [(hband i hib).2])
   have hsubContact : Set.Ioo a b ⊆ boundaryCellContactTurns centers i := by
@@ -1286,7 +1290,7 @@ theorem boundary_positive_arc_cell_owns_indexed_gap {n : ℕ} [NeZero n]
     have huCell : VoronoiCell centers i (boundaryPoint u) :=
       (hArc.2.2 u huBounds).2 ⟨v,hv,hshift⟩
     change u∈Set.Icc (0:ℝ) 1 ∩ boundaryCellParamSet centers i
-    exact ⟨huBounds,by simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using huCell⟩
+    exact ⟨huBounds,by simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using huCell⟩
   have hInfinite : (boundaryCellContactTurns centers i).Infinite :=
     (Set.Infinite.mono hsubContact) (Set.Ioo_infinite hab)
   obtain ⟨u,huContact,huNotCutSet⟩ :=
@@ -1297,9 +1301,9 @@ theorem boundary_positive_arc_cell_owns_indexed_gap {n : ℕ} [NeZero n]
     simpa using huMem
   have huParts : u∈Set.Icc (0:ℝ) 1 ∧
       u∈boundaryCellParamSet centers i := by
-    simpa [boundaryCellContactTurns, DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns] using huContact
+    simpa [boundaryCellContactTurns, Geometry.UnitDiskVoronoi.boundaryCellContactTurns] using huContact
   have huCell : VoronoiCell centers i (boundaryPoint u) := by
-    simpa [boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using huParts.2
+    simpa [boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using huParts.2
   rcases boundary_turn_is_cut_or_constant_owner_gap centers cuts hcuts
       ⟨huParts.1.1,huParts.1.2⟩ with hcut |
         ⟨a',b',j,ha',hb',hnotcut,hau,hub,hgap',howner⟩
@@ -1435,7 +1439,7 @@ theorem boundary_sorted_cut_gap_owner {n : ℕ} [NeZero n]
     ∃ i, ∀ u, u ∈ Set.Ioo (cuts.get ⟨k, by omega⟩)
         (cuts.get ⟨k+1,hk⟩) →
       VoronoiCell centers i (boundaryPoint u) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_sorted_cut_gap_owner
+  exact Geometry.UnitDiskVoronoi.boundary_sorted_cut_gap_owner
      (n := n) (centers := centers) (cuts := cuts) (hsorted := hsorted)
      (hcuts := hcuts) (k := k) (hk := hk)
 
@@ -1452,7 +1456,7 @@ theorem boundary_sorted_cut_gap_owner_unique {n : ℕ} [NeZero n]
     (hj : ∀ u, u∈Set.Ioo (cuts.get ⟨k,by omega⟩)
         (cuts.get ⟨k+1,hk⟩) → VoronoiCell centers j (boundaryPoint u)) :
     i=j := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_sorted_cut_gap_owner_unique
+  exact Geometry.UnitDiskVoronoi.boundary_sorted_cut_gap_owner_unique
      (n := n) (centers := centers) (cuts := cuts) (hsorted := hsorted)
      (hcuts := hcuts) (k := k) (hk := hk) (i := i) (j := j) (hi := hi) (hj := hj)
 
@@ -1464,7 +1468,7 @@ theorem boundary_gap_owner_touches_endpoints {n : ℕ}
       VoronoiCell centers i (boundaryPoint u)) :
     VoronoiCell centers i (boundaryPoint a) ∧
     VoronoiCell centers i (boundaryPoint b) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_gap_owner_touches_endpoints
+  exact Geometry.UnitDiskVoronoi.boundary_gap_owner_touches_endpoints
      (n := n) (centers := centers) (a := a) (b := b) (hab := hab) (i := i) (howner := howner)
 
 /-- Each indexed open sector's owner participates in the Voronoi contact at
@@ -1477,7 +1481,7 @@ theorem boundary_sorted_cut_gap_touches_endpoints {n : ℕ} [NeZero n]
     (k : ℕ) (hk : k+1<cuts.length) :
     ∃ i, VoronoiCell centers i (boundaryPoint (cuts.get ⟨k,by omega⟩)) ∧
       VoronoiCell centers i (boundaryPoint (cuts.get ⟨k+1,hk⟩)) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_sorted_cut_gap_touches_endpoints
+  exact Geometry.UnitDiskVoronoi.boundary_sorted_cut_gap_touches_endpoints
      (n := n) (centers := centers) (cuts := cuts) (hsorted := hsorted)
      (hcuts := hcuts) (k := k) (hk := hk)
 
@@ -1486,13 +1490,13 @@ theorem boundaryTiePoints_of_two_cells {n : ℕ}
     {p : Point} (hp : sqNorm p=1)
     (hi : VoronoiCell centers i p) (hj : VoronoiCell centers j p) :
     p ∈ boundaryTiePoints centers := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTiePoints_of_two_cells
+  exact Geometry.UnitDiskVoronoi.boundaryTiePoints_of_two_cells
      (n := n) (centers := centers) (i := i) (j := j) (hij := hij) (p := p) (hp := hp) (hi := hi)
      (hj := hj)
 
 theorem boundaryTiePoints_unit {n : ℕ} {centers : Fin n → Point} {p : Point}
     (hp : p ∈ boundaryTiePoints centers) : sqNorm p = 1 := by
-  exact DiskCovering.UnitDiskVoronoi.boundaryTiePoints_unit
+  exact Geometry.UnitDiskVoronoi.boundaryTiePoints_unit
      (n := n) (centers := centers) (p := p) (hp := hp)
 
 /-- Under the generic-position condition excluding boundary circumcenters, each
@@ -1504,7 +1508,7 @@ theorem boundary_tie_has_exactly_two_owners {n : ℕ}
     {p : Point} (hp : p ∈ boundaryTiePoints centers) :
     ∃ i j, i ≠ j ∧ VoronoiCell centers i p ∧ VoronoiCell centers j p ∧
       ∀ k, VoronoiCell centers k p → k = i ∨ k = j := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_tie_has_exactly_two_owners
+  exact Geometry.UnitDiskVoronoi.boundary_tie_has_exactly_two_owners
      (n := n) (centers := centers) (hnoBoundary := hnoBoundary) (p := p) (hp := hp)
 
 /-- Adjacent gap owners either agree or meet in a boundary tie at their
@@ -1524,7 +1528,7 @@ theorem boundary_sorted_cut_owner_transition {n : ℕ} [NeZero n]
         VoronoiCell centers j (boundaryPoint u)) ∧
       (i=j ∨ boundaryPoint (cuts.get ⟨k+1,by omega⟩) ∈
         boundaryTiePoints centers) := by
-  exact DiskCovering.UnitDiskVoronoi.boundary_sorted_cut_owner_transition
+  exact Geometry.UnitDiskVoronoi.boundary_sorted_cut_owner_transition
      (n := n) (centers := centers) (cuts := cuts) (hsorted := hsorted)
      (hcuts := hcuts) (k := k) (hk := hk)
 
@@ -1838,7 +1842,7 @@ theorem small_cover_positive_boundary_arcs_cover_circle
     apply (boundaryPoint_fiber_finite (boundaryPoint (lo i))).subset
     intro u hu
     have hcell : VoronoiCell d i (boundaryPoint u) := by
-      simpa [boundaryCellContactTurns, DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns,boundaryCellParamSet, DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using hu.2
+      simpa [boundaryCellContactTurns, Geometry.UnitDiskVoronoi.boundaryCellContactTurns,boundaryCellParamSet, Geometry.UnitDiskVoronoi.boundaryCellParamSet] using hu.2
     obtain ⟨v,hv,hshift⟩ := ((harc i hib).2.2 u hu.1).1 hcell
     rcases hv with ⟨hlo,hhi⟩
     rw [← hdeg] at hhi
@@ -2055,4 +2059,4 @@ theorem small_cover_reduces_to_indexed_owner_gaps
     cuts,hsorted,hmem,hcutlen,hgapOwner,hgapTouches,htransitions,
     hboundary,hboundaryCells⟩
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

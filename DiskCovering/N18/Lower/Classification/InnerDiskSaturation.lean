@@ -15,10 +15,10 @@ this cycle into a chain with two odd endpoints.  This replaces the exterior
 pocket argument and does not use a second planar complex.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 
 variable {R : ℝ} (P : StrictInput R)
@@ -30,7 +30,7 @@ theorem III_vertex_inner (f : Face P) (hf : III P f) (v : Vertex P) (hv : v∈f.
     v∈P.innerSites := by
   have hn : v∉P.diagram.toPreparedCover.boundaryOwners :=
     fun hb => Finset.disjoint_left.mp hf hv hb
-  simp [StrictInput.innerSites,hn]
+  simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,hn]
 
 theorem retained_edge_inner (coeff : Face P → ZMod 2)
     (hIII : ∀ f, coeff f≠0 → III P f)
@@ -132,8 +132,8 @@ theorem all_II_edges_retained (coeff : Face P → ZMod 2)
   obtain ⟨q,hq,hqboundary⟩ := walk_chain (retainedEdge P coeff) (src P) (dst P)
     (fun a => (edge_adj P a).ne) p
   let cycle := edgeUnit e+q
-  have hcycle : (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin cycle=0 := by
-    change (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (edgeUnit e+q)=0
+  have hcycle : (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin cycle=0 := by
+    change (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin (edgeUnit e+q)=0
     rw [LinearMap.map_add,incidence_edgeUnit (src P) (dst P)
       (fun a => (edge_adj P a).ne),hqboundary]
     funext v
@@ -142,7 +142,7 @@ theorem all_II_edges_retained (coeff : Face P → ZMod 2)
     intro a ha
     obtain ⟨v,hvouter,hva⟩ := ha
     have hvaInner : v∉P.innerSites := by
-      simp [StrictInput.innerSites,hvouter]
+      simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,hvouter]
     have hane : a≠e := by
       intro hae
       subst a
@@ -153,7 +153,7 @@ theorem all_II_edges_retained (coeff : Face P → ZMod 2)
     simp [cycle,edgeUnit,hane,hq a hnotretained]
   obtain ⟨fill,⟨hfillcycle,hfillIII⟩,_⟩ := existsUnique_III_filling P cycle hcycle hcycleII
   have hprojection_closed :
-      (FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin
+      (Geometry.FiniteComplex.FiniteCycleFilling.incidence (src P) (dst P)).mulVecLin
         (project (retainedEdge P coeff) cycle)=0 := by
     rw [← hfillcycle,map_sum,map_sum]
     apply Finset.sum_eq_zero
@@ -197,4 +197,4 @@ theorem all_III_faces_selected (coeff : Face P → ZMod 2)
     (ii_filling_only_III P coeff c hfill hII) hsupport f hf hfzero e hincident hretained
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

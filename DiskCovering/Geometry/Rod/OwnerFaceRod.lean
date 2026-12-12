@@ -7,7 +7,7 @@ public import DiskCovering.Geometry.Basic.Plane
 /-! Physical endpoints of a rod identified by an owner or a face incidence.
 The point associated with a face is fixed before inspecting any rod. -/
 
-namespace DiskCovering.OwnerFaceRod
+namespace DiskCovering.Geometry.Rod.OwnerFaceRod
 
 inductive Vertex (Anchor Site Face : Type*) where
   | anchor : Anchor → Vertex Anchor Site Face
@@ -37,4 +37,4 @@ theorem bound {Anchor Site Face Point : Type*} {owns : Anchor → Site → Prop}
   · rw [swap]; exact faceBound _ _ h
   · exact faceBound _ _ h
 
-end DiskCovering.OwnerFaceRod
+end DiskCovering.Geometry.Rod.OwnerFaceRod

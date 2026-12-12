@@ -8,7 +8,9 @@ public import DiskCovering.N16.Lower.Classification.EulerFace
 /-! Bind the reduced boundary of the actual positive face set to exactly the
 real cyclic boundary-owner edges. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -37,7 +39,7 @@ private theorem positive_face_pair_mem {m : ℕ} {centers : Fin m → Point}
     (f : VoronoiFace centers) (e : Fin m × Fin m) (he : e ∈ f.positiveEdges) :
     f.val ∈ voronoiPairFaces centers e.1 e.2 := by
   obtain ⟨_, _, _, _, hi, hj, _, _⟩ := f.positive_edge_side hnoThree e he
-  simp [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces,
+  simp [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces,
     f.prop, hi, hj]
 
 /-- A retained directed edge occurs in exactly one actual triangular face. -/
@@ -61,7 +63,7 @@ private theorem actual_boundary_incident_one {m : ℕ} {centers : Fin m → Poin
   · exact positive_face_pair_mem hnoThree f e hef
   · intro s hs
     have hs' : s ∈ voronoiFaces centers ∧ e.1 ∈ s ∧ e.2 ∈ s := by
-      simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hs
+      simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hs
     let g : VoronoiFace centers := ⟨s, hs'.1⟩
     rcases (g.positive_edge_iff_pair e hne).mpr ⟨hs'.2.1, hs'.2.2⟩ with hg | hg
     · exact congrArg Subtype.val
@@ -81,7 +83,7 @@ private theorem incident_one_actual_boundary {m : ℕ} {centers : Fin m → Poin
   obtain ⟨s, hs⟩ := Finset.card_eq_one.mp hone
   have hsmem : s ∈ voronoiPairFaces centers e.1 e.2 := by rw [hs]; simp
   have hs' : s ∈ voronoiFaces centers ∧ e.1 ∈ s ∧ e.2 ∈ s := by
-    simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hsmem
+    simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hsmem
   let f : VoronoiFace centers := ⟨s, hs'.1⟩
   have hunique (d : Fin m × Fin m) (hd : d ∈ f.positiveEdges)
       (hpairs : d.1 = e.1 ∧ d.2 = e.2 ∨ d.1 = e.2 ∧ d.2 = e.1) :
@@ -94,7 +96,7 @@ private theorem incident_one_actual_boundary {m : ℕ} {centers : Fin m → Poin
     have hgm' : g.val ∈ voronoiPairFaces centers e.1 e.2 := by
       rcases hpairs with h | h
       · simpa [h.1, h.2, voronoiPairFaces,
-          DiskCovering.UnitDiskVoronoi.voronoiPairFaces, and_comm] using hgm
+          Geometry.UnitDiskVoronoi.voronoiPairFaces, and_comm] using hgm
       · simpa [h.1, h.2] using hgm
     rw [hs] at hgm'
     have hraw : g.val = f.val := by
@@ -132,13 +134,13 @@ theorem CyclicBoundaryOwnerWalk.actual_boundary_edge_support
             hnoFour hnoBoundary (u,v) h
         · have hr := actual_boundary_incident_one model.centers_injective hnoThree
             hnoFour hnoBoundary (v,u) h
-          simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces,
+          simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces,
             and_comm] using hr
       by_contra hb
       obtain ⟨s, hs⟩ := Finset.card_eq_one.mp hone
       have hsmem : s ∈ voronoiPairFaces centers u v := by rw [hs]; simp
       have hs' : s ∈ voronoiFaces centers ∧ u ∈ s ∧ v ∈ s := by
-        simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hsmem
+        simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hsmem
       let f : VoronoiFace centers := ⟨s, hs'.1⟩
       have hcommon : ∃ p, VoronoiCell centers u p ∧ VoronoiCell centers v p :=
         ⟨f.witness, f.witness_mem hnoThree u hs'.2.1, f.witness_mem hnoThree v hs'.2.2⟩
@@ -171,4 +173,4 @@ theorem CyclicBoundaryOwnerWalk.actual_boundary_edge_support
       exact (hb h).elim
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -4,6 +4,7 @@ public import DiskCovering.N8.Root.ExactRoot
 import Mathlib.Tactic.NormNum
 
 namespace DiskCovering.N8
+open Root (radius radius_coarse_bounds radius_equation scalar scalar_strictAntiOn)
 
 /-- Closed bounds for the optimal radius with the exact atlas endpoints. -/
 public theorem radius_bounds :
@@ -29,5 +30,9 @@ public theorem radius_bounds :
 /-- The exact formula for the optimal radius. -/
 public theorem radius_eq : radius = 1 / (1 + 2 * Real.cos (2 * Real.pi / 7)) :=
   rfl
+
+/-- The optimal radius is strictly positive. -/
+public theorem radius_pos : 0 < radius :=
+  (by norm_num : (0 : ℝ) < 1 / 3).trans radius_coarse_bounds.1
 
 end DiskCovering.N8

@@ -6,15 +6,17 @@ public import DiskCovering.N11.Lower.Exact.QuadraticNorm
 
 @[expose] public section
 
-namespace DiskCovering.N11
-open MeshCertificate
+namespace DiskCovering.N11.Upper
+open Root (active_face_contacts anchors boundaryOrder candidateParameters sourceEdges source_contacts triangleFaces vertex_origin vertices witnesses)
+open Geometry.Basic (InTriangle common_witness_covers cross disk_contains_barycentric switching_triangle_covered)
+open Geometry.Rod.MeshCertificate
 noncomputable section
 
 /-- The external exact verifier is responsible for these explicit statements
 about the actual radius-defined vertices. No external PASS flag is a premise. -/
 structure ExactUpperFacts : Prop where
   regular : candidateParameters.Regular
-  closure_certificate : QuadraticNorm.ClosureCertificate candidateParameters.closure
+  closure_certificate : Lower.Exact.QuadraticNorm.ClosureCertificate candidateParameters.closure
   mesh : ∀ s ∈ UpperInput.steps, s.Valid vertices
   fan : ∀ i : Fin 9, 0 < cross (anchors i) (anchors (UpperInput.next i))
   first : 0 < (anchors 0).1 ∧ 0 < (anchors 0).2
@@ -22,7 +24,7 @@ structure ExactUpperFacts : Prop where
     (centers (UpperInput.slackCenters k j)) ≤ radius^2
 
 theorem ExactUpperFacts.closure (h : ExactUpperFacts) : candidateParameters.closure = 0 :=
-  QuadraticNorm.closure_zero h.closure_certificate
+  Lower.Exact.QuadraticNorm.closure_zero h.closure_certificate
 
 private theorem common_face (f : Face) (ci : Fin 3 → Fin 11) (q p : Point)
     (hv : ∀ j, vertices (f.vertex j) = centers (ci j))
@@ -33,7 +35,7 @@ private theorem common_face (f : Face) (ci : Fin 3 → Fin 11) (q p : Point)
       fun j => centers (ci j) := by
     funext j
     have h := hv j
-    fin_cases j <;> simpa [Face.vertex] using h
+    fin_cases j <;> simpa [Geometry.Rod.MeshCertificate.Face.vertex] using h
   rw [he] at hx hy
   obtain ⟨j,_,hj⟩ := common_witness_covers Finset.univ w (fun j => centers (ci j))
     q p radius (fun j _ => hw j) hs hx hy (fun j _ => hc j)
@@ -71,7 +73,7 @@ theorem boundary_contacts (h : ExactUpperFacts) (i : Fin 9) (side : Fin 2) :
 theorem switch_face_cover (h : ExactUpperFacts) (i : Fin 9) {p : Point}
     (hp : (UpperInput.switchFaces i).Contains vertices p) :
     ∃ j, sqDist p (centers j) ≤ radius^2 := by
-  rw [UpperInput.switch_shape,Face.contains_normalize] at hp
+  rw [UpperInput.switch_shape,Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (anchors i) (centers (boundaryOrder (UpperInput.next i)))
     (centers (boundaryOrder i)) p at hp
   have hp' := triangle_reverse.mp hp
@@ -85,7 +87,7 @@ theorem switch_face_cover (h : ExactUpperFacts) (i : Fin 9) {p : Point}
 theorem cap_face_cover (h : ExactUpperFacts) (i : Fin 9) {p : Point}
     (hp : (UpperInput.capFaces i).Contains vertices p) :
     ∃ j, sqDist p (centers j) ≤ radius^2 := by
-  rw [UpperInput.cap_shape,Face.contains_normalize] at hp
+  rw [UpperInput.cap_shape,Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   change InTriangle (centers (boundaryOrder i)) (anchors (UpperInput.prev i)) (anchors i) p at hp
   obtain ⟨w,hw,hs,hx,hy⟩ := hp
   refine ⟨boundaryOrder i,?_⟩
@@ -101,7 +103,7 @@ theorem cap_face_cover (h : ExactUpperFacts) (i : Fin 9) {p : Point}
   · simpa [boundaryPair] using (boundary_contacts h i 0).le
 
 theorem final_regions_cover (h : ExactUpperFacts) {p : Point}
-    (hp : MeshCertificate.Contains vertices UpperInput.final p) :
+    (hp : Geometry.Rod.MeshCertificate.Contains vertices UpperInput.final p) :
     ∃ i, sqDist p (centers i) ≤ radius^2 := by
   obtain ⟨f,hf,hp⟩ := hp
   have hh := UpperInput.final_faces.mem_iff.mp hf
@@ -115,11 +117,11 @@ theorem final_regions_cover (h : ExactUpperFacts) {p : Point}
 theorem fan_triangle_cover (h : ExactUpperFacts) (i : Fin 9) {p : Point}
     (hp : InTriangle (0,0) (anchors i) (anchors (UpperInput.next i)) p) :
     ∃ j, sqDist p (centers j) ≤ radius^2 := by
-  have hinit : MeshCertificate.Contains vertices UpperInput.initial p := by
+  have hinit : Geometry.Rod.MeshCertificate.Contains vertices UpperInput.initial p := by
     rw [UpperInput.initial_faces]
-    refine ⟨(Face.mk 29 (UpperInput.prev (UpperInput.next i)).val (UpperInput.next i).val).normalize,
+    refine ⟨(Geometry.Rod.MeshCertificate.Face.mk 29 (UpperInput.prev (UpperInput.next i)).val (UpperInput.next i).val).normalize,
       List.mem_ofFn.mpr ⟨UpperInput.next i,rfl⟩,?_⟩
-    rw [Face.contains_normalize,UpperInput.next_prev]
+    rw [Geometry.Rod.MeshCertificate.Face.contains_normalize,UpperInput.next_prev]
     change InTriangle (vertices 29) (anchors i) (anchors (UpperInput.next i)) p
     simpa [vertex_origin] using hp
   have hf := run_sound UpperInput.steps vertices h.mesh UpperInput.initial hinit
@@ -128,4 +130,4 @@ theorem fan_triangle_cover (h : ExactUpperFacts) (i : Fin 9) {p : Point}
 
 
 end
-end DiskCovering.N11
+end DiskCovering.N11.Upper

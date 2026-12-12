@@ -3,9 +3,9 @@ module
 public import DiskCovering.Exact.Certificate.CheckedArrayBlocks
 public import Mathlib.Tactic
 public import Mathlib.Analysis.Real.Pi.Bounds
-public import DiskCovering.N11.Lower.Targets
+public import DiskCovering.N11.Lower.Classification.Targets
 public import DiskCovering.N11.Lower.Classification.CensusTypes
-public import DiskCovering.N11.Lower.Classification.CensusData.Rows91.Block000
+public import DiskCovering.N11.Lower.Classification.CensusData.Rows91
 public import DiskCovering.N11.Lower.Classification.CensusData.Rows92.Block000
 public import DiskCovering.N11.Lower.Classification.CensusData.Rows92.Block001
 public import DiskCovering.N11.Lower.Classification.CensusData.Rows92.Block002
@@ -13,7 +13,7 @@ public import DiskCovering.N11.Lower.Classification.CensusData.Rows92.Block003
 public import DiskCovering.N11.Lower.Classification.CensusData.Rows92.Block004
 public import DiskCovering.N11.Lower.Classification.CensusData.Rows101.Block000
 public import DiskCovering.N11.Lower.Classification.CensusData.Rows101.Block001
-public import DiskCovering.N11.Lower.Classification.CensusData.FarkasRows91.Block000
+public import DiskCovering.N11.Lower.Classification.CensusData.FarkasRows91
 public import DiskCovering.N11.Lower.Classification.CensusData.FarkasRows92.Block000
 public import DiskCovering.N11.Lower.Classification.CensusData.FarkasRows92.Block001
 public import DiskCovering.N11.Lower.Classification.CensusData.FarkasRows101.Block000
@@ -22,9 +22,15 @@ public import DiskCovering.N11.Lower.Classification.CensusData.FarkasRows101.Blo
 
 @[expose] public section
 
-namespace DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification
+open DiskCovering.N11.Lower.Classification.CensusData (censusFarkasRows91Block000 censusRows91Block000)
+open CensusData.Rows92 (censusRows92Block000 censusRows92Block001 censusRows92Block002 censusRows92Block003 censusRows92Block004)
+open CensusData.Rows101 (censusRows101Block000 censusRows101Block001)
+open CensusData.FarkasRows92 (censusFarkasRows92Block000 censusFarkasRows92Block001)
+open CensusData.FarkasRows101 (censusFarkasRows101Block000 censusFarkasRows101Block001 censusFarkasRows101Block002)
+open Geometry.Basic (length)
 
-open DiskCovering.N11
+open Root
 open scoped BigOperators
 noncomputable section
 
@@ -462,12 +468,12 @@ def checkFarkasForState (r : FarkasRow11) (s : CensusState11) : Bool :=
       distanceAt r i j < nodeCount s) ∧
     distanceMatrixCheck s r = true)
 
-def residualState (c : ResidualGeometry.CaseData) : CensusState11 :=
+def residualState (c : Residual.ResidualGeometry.CaseData) : CensusState11 :=
   ⟨c.boundaryCount, c.interiorCount, c.orbit, c.faces.map
     (fun f => orderedFace f.1 f.2.1 f.2.2)⟩
 
-def actualCaseList11 : List ResidualGeometry.CaseData :=
-  (List.finRange 54).map ResidualGeometry.actualCases
+def actualCaseList11 : List Residual.ResidualGeometry.CaseData :=
+  (List.finRange 54).map Residual.ResidualGeometry.actualCases
 
 def actualSurvivors91 : List CensusState11 :=
   (actualCaseList11.filter fun c => c.boundaryCount = 9 &&
@@ -481,7 +487,7 @@ def actualSurvivors101 : List CensusState11 :=
   (actualCaseList11.filter fun c => c.boundaryCount = 10 &&
     c.interiorCount = 1).map residualState
 
-def actualCandidateState : CensusState11 := residualState ResidualGeometry.candidateCase
+def actualCandidateState : CensusState11 := residualState Residual.ResidualGeometry.candidateCase
 
 def survivorMem (s : CensusState11) (rows : List CensusState11) : Bool :=
   rows.any (faceStateEqual s)
@@ -674,7 +680,7 @@ theorem farkas_gap_excludes
         lambdaReal r p.1 p.2 * rightEntry r p.1 p.2) < 2 * Real.pi := by
     rw [← farkasCostQ_cast r]
     exact farkasCost_lt_two_pi r hdualCost.2
-  exact LowerTargets.farkas_gap_contradiction
+  exact DiskCovering.N11.Lower.Classification.LowerTargets.farkas_gap_contradiction
     (I := Fin r.boundaryCount)
     (J := Fin r.boundaryCount × Fin r.boundaryCount)
     (A := fun p h => matrixEntry r p.1 p.2 h)
@@ -686,12 +692,12 @@ theorem farkas_gap_excludes
 classification and Farkas checks that consume each complete table. -/
 def censusData11 : CensusCertificate11 where
   rows91 := censusRows91Block000
-  rows92 := IndexedBlocks.concatArrays [censusRows92Block000, censusRows92Block001,
+  rows92 := Exact.Certificate.IndexedBlocks.concatArrays [censusRows92Block000, censusRows92Block001,
     censusRows92Block002, censusRows92Block003, censusRows92Block004]
-  rows101 := IndexedBlocks.concatArrays [censusRows101Block000, censusRows101Block001]
+  rows101 := Exact.Certificate.IndexedBlocks.concatArrays [censusRows101Block000, censusRows101Block001]
   farkas91 := censusFarkasRows91Block000
-  farkas92 := IndexedBlocks.concatArrays [censusFarkasRows92Block000, censusFarkasRows92Block001]
-  farkas101 := IndexedBlocks.concatArrays [censusFarkasRows101Block000, censusFarkasRows101Block001,
+  farkas92 := Exact.Certificate.IndexedBlocks.concatArrays [censusFarkasRows92Block000, censusFarkasRows92Block001]
+  farkas101 := Exact.Certificate.IndexedBlocks.concatArrays [censusFarkasRows101Block000, censusFarkasRows101Block001,
     censusFarkasRows101Block002]
 
 def actualCensus11 : CensusCertificate11 := censusData11
@@ -700,5 +706,5 @@ def actualCheckCensus11 : Bool := checkCensus11 actualCensus11
 
 
 end
-end DiskCovering.N11.Classification
+end DiskCovering.N11.Lower.Classification
 

@@ -12,10 +12,11 @@ already proved real inner-link connectivity makes that component complete.
 No ear-degree assumption is added to the geometric classification.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink CentralPatchLink
-open CentralPatchBoundary CentralPatchIncidence
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.CentralPatch.CentralPatchLink
+open Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralPatchIncidence
 noncomputable section
 
 namespace StrictVoronoiCover.ActualAngularCycle
@@ -25,7 +26,7 @@ variable {R : ℝ} {D : StrictVoronoiCover R} (C : D.ActualAngularCycle)
 /-- The complete III family has exactly one face on a selected rim edge;
 both faces here retain their original labels. -/
 theorem cycle_inside_face_unique (i : Fin C.cycle.length)
-    (f g : D.Face) (hf : f∈D.IIIfaces) (hg : g∈D.IIIfaces)
+    (f g : D.Face) (hf : f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D)) (hg : g∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D))
     (hif : C.cycle.vertex i∈f.val)
     (hnf : C.cycle.vertex (finRotate C.cycle.length i)∈f.val)
     (hig : C.cycle.vertex i∈g.val)
@@ -64,10 +65,10 @@ theorem right_inner : E.rightSite∈D.interiorSites :=
 
 theorem left_adjacent : VoronoiAdjacent D.center E.middleSite E.leftSite :=
   (siteGraph D.center).adj_symm
-    (D.IIIboundary_actual_edge _ (C.cycle.edge_mem E.start))
+    ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem E.start))
 
 theorem right_adjacent : VoronoiAdjacent D.center E.middleSite E.rightSite :=
-  D.IIIboundary_actual_edge _
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _
     (C.cycle.edge_mem (finRotate C.cycle.length E.start))
 
 theorem left_support_inside : (C.support E.start).inside=E.face := by
@@ -93,7 +94,7 @@ theorem inner_link_step {x y : Fin D.m}
     (hx : x=E.leftSite ∨ x=E.rightSite) :
     y=E.leftSite ∨ y=E.rightSite := by
   obtain ⟨hxyne,hxm,hym,f,hmf,hxf,hyf,hfI⟩ := hxy
-  have hf : f∈D.IIIfaces := (D.mem_IIIfaces_iff_subset f).mpr hfI
+  have hf : f∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) := (D.mem_IIIfaces_iff_subset f).mpr hfI
   have hfe : f=E.face := by
     rcases hx with rfl | rfl
     · exact C.cycle_inside_face_unique E.start f E.face hf E.faceIII
@@ -143,4 +144,4 @@ theorem interior_neighbors_eq (hR : R≤(upperRadius : ℝ))
 end ActualInnerEar
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

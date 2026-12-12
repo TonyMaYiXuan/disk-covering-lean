@@ -10,7 +10,7 @@ the offline certificate generator.
 Each finite gate is interpreted by `affineCheck_sound`; no external
 verification result is a proof premise. -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 def triangleEnvelope : AffineCapacityCertificate :=
   {
@@ -275,4 +275,4 @@ theorem fourGuardTenEnvelope_upper {a : ℝ} (ha : PhysicalResponsibility a) :
   simpa only [fourGuardTenEnvelope, Rat.cast_div, Rat.cast_ofNat] using
     (affineCheck_sound fourGuardTenEnvelope fourGuardTenEnvelope_check ha)
 
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

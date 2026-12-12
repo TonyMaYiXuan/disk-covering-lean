@@ -4,8 +4,8 @@ public import DiskCovering.Energy.SupportCapacity.PolygonRayCover
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.OrientedSectorCover
-open FiniteCircularCaps DiskRayCone
+namespace DiskCovering.N24.Lower.B14.OrientedSectorCover
+open Geometry.FiniteComplex.FiniteCircularCaps Geometry.CentralPatch.DiskRayCone
 open scoped BigOperators Classical
 
 /-- A positive lift shorter than half a turn cannot cross between two
@@ -39,7 +39,7 @@ theorem one_le_sum {n : ℕ} {ι : Type*} [Fintype ι] (v : ℕ → ℝ)
       PeriodicCap (center (owner i)) (width (owner i)) (v i.val) ∧
       PeriodicCap (center (owner i)) (width (owner i)) (v (i.val+1))) :
     1≤∑ j,width j := by
-  apply FiniteCircularCaps.one_le_sum_widths (fun j=>normalizeCenter (center j)) width
+  apply Geometry.FiniteComplex.FiniteCircularCaps.one_le_sum_widths (fun j=>normalizeCenter (center j)) width
     (fun j => normalizeCenter_mem _) (fun j=>⟨(size j).1,(size j).2.trans (by norm_num)⟩)
   intro t _ht
   let k : ℤ := ⌊v 0-t⌋+1
@@ -53,7 +53,7 @@ theorem one_le_sum {n : ℕ} {ι : Type*} [Fintype ι] (v : ℕ → ℝ)
     dsimp only [k]
     push_cast
     linarith
-  obtain ⟨u,hu,l,h⟩ := PolygonRayCover.upcross v (t+k) n k₁ k₂
+  obtain ⟨u,hu,l,h⟩ := Energy.SupportCapacity.PolygonRayCover.upcross v (t+k) n k₁ k₂
   let i : Fin n := ⟨u,hu⟩
   obtain ⟨pl,pr⟩ := ends i (l.trans_le h)
   obtain ⟨j,hit⟩ := between (size (owner i)).2 (short i) l h pl pr
@@ -61,4 +61,4 @@ theorem one_le_sum {n : ℕ} {ι : Type*} [Fintype ι] (v : ℕ → ℝ)
   rw [Int.cast_sub]
   rwa [show t-center (owner i)-((j:ℝ)-(k:ℝ))=t+(k:ℝ)-center (owner i)-(j:ℝ) by ring]
 
-end DiskCovering.N24.B14.OrientedSectorCover
+end DiskCovering.N24.Lower.B14.OrientedSectorCover

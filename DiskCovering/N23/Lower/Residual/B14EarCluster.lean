@@ -11,10 +11,11 @@ meta import DiskCovering.N23.Lower.Geometry.BoundaryClusterBudget
 radial cluster. No rejected short-arc DBM row is accepted. The two adjacent
 fans share their original OII face witness, and the original ear tip is
 joined through its original cap edge. Reflection transports all labels. -/
-namespace DiskCovering.N23.Residual.B14EarCluster
+namespace DiskCovering.N23.Lower.Residual.B14EarCluster
+open DiskCovering.Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open B14EarCatalogue
+open DiskCovering.N23.Lower.Classification DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.N23.Lower.Residual.B14EarCatalogue
 open scoped BigOperators Classical
 noncomputable section
 
@@ -68,7 +69,7 @@ private theorem prefix_last (f : Fan) : «prefix» f 6+f 6=∑ i,f i := by
   omega
 
 namespace Data
-variable {D : StrictVoronoiCover} (P : B14ActualEar.Data D)
+variable {D : StrictVoronoiCover} (P : DiskCovering.N23.Lower.Residual.B14ActualEar.Data D)
 
 theorem cluster_incidence (rev : Bool) (hshape : Shape P.fan P.offset rev)
     (j : Fin 14) (hj : j∈cluster rev) :
@@ -87,7 +88,7 @@ theorem cluster_incidence (rev : Bool) (hshape : Shape P.fan P.offset rev)
       omega
     fin_cases j <;>
       norm_num [cluster] at hj <;>
-      norm_num [bridgeRole,carrierRole,contactLabel,Role.Valid,Role.face,
+      norm_num [bridgeRole,carrierRole,contactLabel,B14EarCatalogue.Role.Valid,B14EarCatalogue.Role.face,
         vertices,outerIndex,prefix_zero,h0,hs,hoff,hp6]
   | true =>
     change P.fan 1=3 at hs
@@ -98,7 +99,7 @@ theorem cluster_incidence (rev : Bool) (hshape : Shape P.fan P.offset rev)
       simpa only [prefix_zero,h0,zero_add] using h
     fin_cases j <;>
       norm_num [cluster] at hj <;>
-      norm_num [bridgeRole,carrierRole,contactLabel,Role.Valid,Role.face,
+      norm_num [bridgeRole,carrierRole,contactLabel,B14EarCatalogue.Role.Valid,B14EarCatalogue.Role.face,
         vertices,outerIndex,prefix_zero,h0,hs,hoff,hp1]
 
 theorem role_mem (r : Role) (hr : r.Valid P.fan) {v : ℕ}
@@ -144,9 +145,9 @@ theorem excludes_shape (rev : Bool) (hshape : Shape P.fan P.offset rev) : False 
   have hK : K.card=7 := by
     dsimp only [K]
     rw [Finset.card_image_of_injective _ P.ear.index_injective,cluster_card]
-  have hw:=D.boundary_face_witness_radial (bridgeFace P rev)
+  have hw:=(DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.boundary_face_witness_radial D) (bridgeFace P rev)
     (P.ear.index (if rev then 2 else 0)) (bridge_owner P rev hshape)
-  apply D.b14_no_radial_seven_cluster P.ear.boundary K hK
+  apply (DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.b14_no_radial_seven_cluster D) P.ear.boundary K hK
     (D.witness (bridgeFace P rev)) hw
   intro o ho
   obtain ⟨j,hj,rfl⟩:=Finset.mem_image.mp ho
@@ -159,4 +160,4 @@ theorem excludes : False := by
 
 end Data
 end
-end DiskCovering.N23.Residual.B14EarCluster
+end DiskCovering.N23.Lower.Residual.B14EarCluster

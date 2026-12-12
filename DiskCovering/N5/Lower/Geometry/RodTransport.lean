@@ -12,18 +12,19 @@ import Mathlib.Tactic
 Start the lift at the first owner of the middle face, so its three owners
 have indices 0, 2, 4. All rod bounds retain the same smaller cover radius. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Lower.Geometry
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open RadialNormalization UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryAdjacency
-open PolarChordDistance RelativeBoundaryAngle
+open DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency
+open DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
 
 noncomputable section
 
 /-- Actual distances supplied by a five-disk cover with radius `σ`. -/
 structure RodConfiguration (σ R : ℝ) where
   angle : Fin 5 → ℝ
-  admissible : EnergyConvexity.Admissible (2 * Real.arcsin R) angle
+  admissible : DiskCovering.N5.Lower.Energy.EnergyConvexity.Admissible (2 * Real.arcsin R) angle
   c₀ : Point
   c₂ : Point
   c₄ : Point
@@ -119,16 +120,16 @@ private def actualAngles {c : Fin 5 → Point} (C : BoundaryCycle c)
 
 private theorem actual_gap {c : Fin 5 → Point} (C : BoundaryCycle c)
     (hcount : C.count = 5) (l : Fin 5) (i : Fin 5) :
-    EnergyConvexity.gap (actualAngles C hcount l) i =
+    DiskCovering.N5.Lower.Energy.EnergyConvexity.gap (actualAngles C hcount l) i =
       2 * C.halfArc (cycleIndex C hcount (l.val + i.val)) := by
   have hh : cycleTurn C hcount (l.val + 5) = cycleTurn C hcount (l.val + 0) + 1 := by
     simpa only [Nat.add_zero] using cycleTurn_add_five C hcount l.val
-  rw [BoundaryCycle.halfArc, ← cycleTurn_step]
-  fin_cases i <;> simp [EnergyConvexity.gap, actualAngles, Nat.add_assoc, hh] <;> ring
+  rw [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.halfArc, ← cycleTurn_step]
+  fin_cases i <;> simp [DiskCovering.N5.Lower.Energy.EnergyConvexity.gap, actualAngles, Nat.add_assoc, hh] <;> ring
 
 private theorem actual_admissible {c : Fin 5 → Point} {R : ℝ} (C : BoundaryCycle c)
     (hcount : C.count = 5) (l : Fin 5) (h : covers 5 c R) (hR : R < 1) :
-    EnergyConvexity.Admissible (2 * Real.arcsin R) (actualAngles C hcount l) := by
+    DiskCovering.N5.Lower.Energy.EnergyConvexity.Admissible (2 * Real.arcsin R) (actualAngles C hcount l) := by
   intro i
   rw [actual_gap]
   exact ⟨mul_nonneg (by norm_num) (C.halfArc_pos _).le,
@@ -185,11 +186,11 @@ theorem strict_cover_rods {c : Fin 5 → Point} {ρ R : ℝ}
     bottom_first := cell_distance_le hmoved (hlift 4).1
     bottom_second := cell_distance_le hmoved (hlift 4).2
     bottom_hub := cell_distance_le hmoved h₄
-    ear_first := TwoDiskFiveCycle.same_disk_sqDist_le
+    ear_first := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
       (cell_distance_le hmoved (hlift 1).1) (cell_distance_le hmoved (hlift 1).2)
-    ear_second := TwoDiskFiveCycle.same_disk_sqDist_le
+    ear_second := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
       (cell_distance_le hmoved (hlift 3).1) (cell_distance_le hmoved (hlift 3).2)
   }⟩⟩
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Lower.Geometry

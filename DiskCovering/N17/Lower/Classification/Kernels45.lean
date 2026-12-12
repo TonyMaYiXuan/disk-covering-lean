@@ -14,10 +14,12 @@ shared finite oriented triangle checks.  They contain no symmetry premise
 on center positions.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteTriangleFan
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteTriangleFan
 open scoped BigOperators
 
 noncomputable section
@@ -65,6 +67,8 @@ theorem actual_inner_fan_exact {n t m : ℕ} {centers : Fin m → Point}
     exact Finset.mem_image.mpr ⟨f,hf,by rw [hv,hj]⟩
 
 namespace SupportedCycle
+open Geometry.Basic (length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -79,7 +83,7 @@ theorem siteOfLength_covers {n : ℕ} (h : S.cycle.length = n) (v : Fin 17)
     (hv : ¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell G.centers v q) :
     ∃ i, S.siteOfLength h i = v := by
   have hin : G.InnerSite v := by
-    simpa only [PreparedCover.InnerSite,unitBoundaryCells,Finset.mem_filter,
+    simpa only [DiskCovering.N17.Lower.Classification.PreparedCover.InnerSite,unitBoundaryCells,Finset.mem_filter,
       Finset.mem_univ,true_and] using hv
   obtain ⟨i,hi⟩ := S.all_inner_sites v hin
   refine ⟨finCongr h i,?_⟩
@@ -92,7 +96,7 @@ theorem siteOfLength_boundary {n : ℕ} (h : S.cycle.length = n) (i : Fin n) :
   have hr : (finCongr h).symm (finRotate n i) =
       finRotate S.cycle.length ((finCongr h).symm i) :=
     finCongr_rotate h.symm i
-  simpa only [siteOfLength,hr,PreparedCover.innerBoundary] using he
+  simpa only [siteOfLength,hr,DiskCovering.N17.Lower.Classification.PreparedCover.innerBoundary] using he
 
 theorem quadrilateral_kernel (h : S.cycle.length = 4) :
     ∃ pivot : Fin 4,
@@ -136,4 +140,4 @@ theorem pentagonal_kernel (h : S.cycle.length = 5) :
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

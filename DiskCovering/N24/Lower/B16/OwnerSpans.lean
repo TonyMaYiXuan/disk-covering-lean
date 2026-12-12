@@ -5,8 +5,12 @@ public import DiskCovering.N24.Lower.B16.ShortOwnerPocket
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.OwnerSpans
-open UnitDiskVoronoi VoronoiFaceOrientation CapBoundary FanCount
+namespace DiskCovering.N24.Lower.B16.OwnerSpans
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.N24.Lower.B16.CapBoundary DiskCovering.N24.Lower.B16.FanCount
 open scoped BigOperators Classical
 noncomputable section
 
@@ -19,12 +23,12 @@ private theorem antisymm (i j : Fin 16) : step i j+step j i=0 := by
   unfold step;split_ifs <;> omega
 
 private theorem triangle (a b c : Fin 16)
-    (ab : BoundaryPathSpan.cyclicSpan a b≤4) (bc : BoundaryPathSpan.cyclicSpan b c≤4)
-    (ca : BoundaryPathSpan.cyclicSpan c a≤4) : step a b+step b c+step c a=0 := by
+    (ab : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan a b≤4) (bc : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan b c≤4)
+    (ca : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan c a≤4) : step a b+step b c+step c a=0 := by
   have ha:=a.isLt
   have hb':=b.isLt
   have hc:=c.isLt
-  dsimp only [BoundaryPathSpan.cyclicSpan] at ab bc ca
+  dsimp only [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan] at ab bc ca
   unfold step
   split_ifs <;> omega
 
@@ -32,14 +36,14 @@ private theorem triangle (a b c : Fin 16)
 steps (up to reversal), by applying the two endpoint responsibility arcs. -/
 theorem face_span (hb : D.B=16) (hr : R≤comparisonRadius) (f : D.Face) (i j : Fin D.B)
     (fi : D.boundary.owner i∈f.val) (fj : D.boundary.owner j∈f.val) :
-    BoundaryPathSpan.cyclicSpan i j≤4 := by
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j≤4 := by
   by_cases ij : i=j
-  · subst j;simp [BoundaryPathSpan.cyclicSpan]
+  · subst j;simp [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan]
   have edge : VoronoiAdjacent D.center (D.boundary.owner i) (D.boundary.owner j) :=
     ⟨D.owner_injective.ne ij,D.witness f,D.witness_nearest f fi,D.witness_nearest f fj⟩
-  let w : (VoronoiInteriorLink.siteGraph D.center).Walk
+  let w : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center).Walk
       (D.boundary.owner i) (D.boundary.owner j) := .cons edge .nil
-  have H:=BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  have H:=DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (M:=10) (ℓ:=1) (θ:=Real.pi/3) (A:=(Minimality.SupportPrices.capQ:ℝ))
     (D.rho_lt.le.trans hr) (by norm_num [Minimality.SupportPrices.capQ])
     (fun k=>(Minimality.SupportPrices.actual_arc_domain D (D.rho_lt.le.trans hr) k).2.trans
@@ -48,24 +52,24 @@ theorem face_span (hb : D.B=16) (hr : R≤comparisonRadius) (f : D.Face) (i j : 
     (by rw [show Real.pi/3/2=Real.pi/6 by ring,Real.sin_pi_div_six];norm_num [comparisonRadius,comparisonQ])
     (by norm_num [Minimality.SupportPrices.capQ];linarith only [Real.pi_pos])
     (by change 10+2≤D.B;omega) (by change D.B≤2*10;omega) w (by simp [w, SimpleGraph.Walk.length])
-  change BoundaryPathSpan.cyclicSpan i j≤D.B-10-2 at H
+  change DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j≤D.B-10-2 at H
   exact H.trans (by omega)
 
 def span (p : Position D C hb) : ℤ :=
   step ((owners D C hb p).1.cast hb) ((owners D C hb p).2.cast hb)
 
 private def index (v : Fin D.m) : Fin 16 :=
-  if h : v∈unitBoundaryCells D.center then (D.boundary.ownerIndex ⟨v,h⟩).cast hb else 0
+  if h : v∈unitBoundaryCells D.center then ((Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex D.boundary) ⟨v,h⟩).cast hb else 0
 
 private theorem index_owner (i : Fin D.B) : index D hb (D.boundary.owner i)=i.cast hb := by
   rw [index,dite_eq_left (D.boundary.owner_boundary i)]
-  have eq : D.boundary.ownerIndex ⟨D.boundary.owner i,D.boundary.owner_boundary i⟩=i :=
-    D.owner_injective (D.boundary.owner_ownerIndex _)
+  have eq : (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex D.boundary) ⟨D.boundary.owner i,D.boundary.owner_boundary i⟩=i :=
+    D.owner_injective ((Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _)
   rw [eq]
 
 private theorem cast_span (i j : Fin D.B) :
-    BoundaryPathSpan.cyclicSpan (i.cast hb) (j.cast hb)=BoundaryPathSpan.cyclicSpan i j := by
-  unfold BoundaryPathSpan.cyclicSpan
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (i.cast hb) (j.cast hb)=DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j := by
+  unfold DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan
   simp only [Fin.val_cast,hb]
 
 theorem abs_span (hr : R≤comparisonRadius) (p : Position D C hb) : |span D C hb p|≤4 := by
@@ -75,11 +79,11 @@ theorem abs_span (hr : R≤comparisonRadius) (p : Position D C hb) : |span D C h
   rw [←cast_span D hb] at H
   let i:=(owners D C hb p).1.cast hb
   let j:=(owners D C hb p).2.cast hb
-  change BoundaryPathSpan.cyclicSpan i j≤4 at H
+  change DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j≤4 at H
   have hi:=i.isLt
   have hj:=j.isLt
   change |step i j|≤4
-  dsimp only [BoundaryPathSpan.cyclicSpan] at H
+  dsimp only [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan] at H
   rw [abs_le]
   unfold step;split_ifs <;> omega
 
@@ -102,35 +106,35 @@ theorem positive (hr : R≤comparisonRadius) (p : Position D C hb) : 0<span D C 
     simp only [step,Fin.val_cast] at neg small
     dsimp only [k]
     split_ifs at neg <;> split_ifs at small <;> omega
-  have last : ShortOwnerPocket.site D e.2 k=D.boundary.owner e.1 := by
+  have last : DiskCovering.N24.Lower.B16.ShortOwnerPocket.site D e.2 k=D.boundary.owner e.1 := by
     apply congrArg D.boundary.owner
     apply Fin.ext
-    simp only [ShortOwnerPocket.step_val, hb]
+    simp only [DiskCovering.N24.Lower.B16.ShortOwnerPocket.step_val, hb]
     dsimp only [k];omega
-  have backward : (ShortOwnerPocket.site D e.2 k,ShortOwnerPocket.site D e.2 0)∈sides D f := by
+  have backward : (DiskCovering.N24.Lower.B16.ShortOwnerPocket.site D e.2 k,DiskCovering.N24.Lower.B16.ShortOwnerPocket.site D e.2 0)∈sides D f := by
     rw [last];exact arrow
   by_cases single : k=1
-  · have last1 : D.boundary.owner (D.boundary.next e.2)=D.boundary.owner e.1 := by simpa [single,ShortOwnerPocket.site] using last
+  · have last1 : D.boundary.owner (D.boundary.next e.2)=D.boundary.owner e.1 := by simpa [single,DiskCovering.N24.Lower.B16.ShortOwnerPocket.site] using last
     have left : D.boundary.owner e.2∈f.val := by rw [show f.val=_ from sh];simp [e]
     have right : D.boundary.owner (D.boundary.next e.2)∈f.val := by rw [last1,show f.val=_ from sh];simp [e]
-    have forward := BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half e.2 f left right
+    have forward := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half e.2 f left right
     rw [last1] at forward
-    exact CentralPatchIncidence.positive_no_reverse D.normalizedCover f arrow forward
-  · apply ShortOwnerPocket.no_backward D C hb e.2 k (by omega) bounds.2 f _ backward
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f arrow forward
+  · apply DiskCovering.N24.Lower.B16.ShortOwnerPocket.no_backward D C hb e.2 k (by omega) bounds.2 f _ backward
     refine ⟨C.rim.vertex p.1,?_,?_⟩
     · rw [show f.val=_ from sh];simp
-    · exact TwoLayerBoundaryCount.mem_interiorSites.mp (CentralRootBlock.originalBlock_subset C.root
+    · exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock_subset C.root
         (Finset.mem_inter.mp (C.rim.vertex_mem p.1)).1)
 
 /-- The canonical advance recovers the very same endpoint on the original
 boundary cycle, including for a step that crosses label zero. -/
 theorem endpoint (p : Position D C hb) (pos : 0<span D C hb p) :
-    ShortOwnerPocket.site D (owners D C hb p).1 (span D C hb p).toNat=
+    DiskCovering.N24.Lower.B16.ShortOwnerPocket.site D (owners D C hb p).1 (span D C hb p).toNat=
       D.boundary.owner (owners D C hb p).2 := by
   let e:=owners D C hb p
   apply congrArg D.boundary.owner
   apply Fin.ext
-  simp only [ShortOwnerPocket.step_val, hb]
+  simp only [DiskCovering.N24.Lower.B16.ShortOwnerPocket.step_val, hb]
   have ir : e.1.val<16 := hb ▸ e.1.isLt
   have jr : e.2.val<16 := hb ▸ e.2.isLt
   change (e.1.val+(step (e.1.cast hb) (e.2.cast hb)).toNat)%16=e.2.val
@@ -148,14 +152,14 @@ theorem span_sum (hr : R≤comparisonRadius) : (∑ p : Position D C hb,span D C
     change (step (index D hb e.1) (index D hb e.2) : ℝ) +
       (step (index D hb e.2) (index D hb e.1) : ℝ) = 0
     exact_mod_cast antisymm (index D hb e.1) (index D hb e.2)
-  have closed (f : D.Face) (fp : f∈FanCount.pure D) : (∑ e∈sides D f,value e)=0 := by
+  have closed (f : D.Face) (fp : f∈DiskCovering.N24.Lower.B16.FanCount.pure D) : (∑ e∈sides D f,value e)=0 := by
     let t:=positiveTriangle f
     have valid:=positiveTriangle_valid D.normalizedCover f
-    have az : t.a∈f.val := by rw [←positiveTriangle_vertices f];simp [t,FiniteLinkEuler.Triangle.vertices]
-    have bz : t.b∈f.val := by rw [←positiveTriangle_vertices f];simp [t,FiniteLinkEuler.Triangle.vertices]
-    have cz : t.c∈f.val := by rw [←positiveTriangle_vertices f];simp [t,FiniteLinkEuler.Triangle.vertices]
+    have az : t.a∈f.val := by rw [←positiveTriangle_vertices f];simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+    have bz : t.b∈f.val := by rw [←positiveTriangle_vertices f];simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
+    have cz : t.c∈f.val := by rw [←positiveTriangle_vertices f];simp [t,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
     have short (a b : Fin D.m) (ha : a∈f.val) (hb' : b∈f.val) :
-        BoundaryPathSpan.cyclicSpan (index D hb a) (index D hb b)≤4 := by
+        DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (index D hb a) (index D hb b)≤4 := by
       obtain ⟨i,hi⟩:=(D.owner_iff a).mp (pure_vertex D fp a ha)
       obtain ⟨j,hj⟩:=(D.owner_iff b).mp (pure_vertex D fp b hb')
       rw [←hi,←hj,index_owner,index_owner,cast_span D hb]
@@ -171,8 +175,8 @@ theorem span_sum (hr : R≤comparisonRadius) : (∑ p : Position D C hb,span D C
       step (index D hb t.a) (index D hb t.b)+(step (index D hb t.b) (index D hb t.c)+
         step (index D hb t.c) (index D hb t.a))=0)
   have H:=owner_integral D C hb value rev closed
-  have border : (∑ e∈BoundaryFaceOrientation.outerEdges D.boundary,value e)=16 := by
-    rw [BoundaryFaceOrientation.outerEdges,Finset.sum_image
+  have border : (∑ e∈DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary,value e)=16 := by
+    rw [DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges,Finset.sum_image
       (fun _ _ _ _ eq=>D.owner_injective (congrArg Prod.fst eq))]
     have one (i : Fin D.B) : value (D.boundary.owner i,D.boundary.owner (D.boundary.next i))=1 := by
       simp only [value,index_owner]
@@ -187,4 +191,4 @@ theorem span_sum (hr : R≤comparisonRadius) : (∑ p : Position D C hb,span D C
   exact_mod_cast H
 
 end
-end DiskCovering.N24.B16.OwnerSpans
+end DiskCovering.N24.Lower.B16.OwnerSpans

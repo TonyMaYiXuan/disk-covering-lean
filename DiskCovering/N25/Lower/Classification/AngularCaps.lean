@@ -14,7 +14,8 @@ N25.radius as the construction.  These statements are quantitative bounds,
 not assertions that an arbitrary graph has the required short paths.
 -/
 
-namespace DiskCovering.N25.Classification.AngularCaps
+namespace DiskCovering.N25.Lower.Classification.AngularCaps
+open Root (radius radius_lt_quarter radius_lt_upper)
 
 def upper : ℚ := 23914631173811 / 100000000000000
 
@@ -37,19 +38,19 @@ def check : Bool :=
   decide (∀ k : Fin 4,
     0 < cap k ∧ cap k < 1/2 ∧ ((k.val + 1 : ℕ) : ℚ) * upper < sineLo k) &&
   (List.finRange 4).all (fun k =>
-    RationalTrig.checkSinTurn (cap k / 2) (sineLo k) (sineHi k))
+    Exact.Interval.RationalTrig.checkSinTurn (cap k / 2) (sineLo k) (sineHi k))
 
 /-- Actual rational arithmetic only: no real-valued predicate is evaluated. -/
 theorem actual_check : check = true := by decide +kernel
 
 theorem cap_budget : 13 * cap 0 < 1 := by decide +kernel
 
-theorem candidate_cap_binding : Candidate.gapCap = cap 0 := by decide +kernel
+theorem candidate_cap_binding : DiskCovering.N25.Lower.Candidate.gapCap = cap 0 := by decide +kernel
 
 theorem upper_lt_quarter : upper < 1/4 := by decide +kernel
 
 theorem sine_check (k : Fin 4) :
-    RationalTrig.checkSinTurn (cap k / 2) (sineLo k) (sineHi k) = true := by
+    Exact.Interval.RationalTrig.checkSinTurn (cap k / 2) (sineLo k) (sineHi k) = true := by
   have h := (Bool.and_eq_true_iff.mp actual_check).2
   exact List.all_eq_true.mp h k (by simp)
 
@@ -65,7 +66,7 @@ theorem sine_margin (k : Fin 4) :
   have hfinite := (finite_facts k).2.2
   have hfiniteR : ((k.val + 1 : ℕ) : ℝ) * (upper : ℝ) < (sineLo k : ℝ) := by
     exact_mod_cast hfinite
-  have hsin := (RationalTrig.sinTurnBounds_sound (cap k / 2)
+  have hsin := (Exact.Interval.RationalTrig.sinTurnBounds_sound (cap k / 2)
     (sineLo k) (sineHi k) (sine_check k)).1
   have harg : 2 * Real.pi * ((cap k / 2 : ℚ) : ℝ) = Real.pi * (cap k : ℝ) := by
     push_cast
@@ -102,4 +103,4 @@ theorem thirteen_arcsin_lt_pi {r : ℝ} (hr : 0 ≤ r) (hradius : r < radius) :
   have hmul := mul_lt_mul_of_pos_left hbudget Real.pi_pos
   nlinarith
 
-end DiskCovering.N25.Classification.AngularCaps
+end DiskCovering.N25.Lower.Classification.AngularCaps

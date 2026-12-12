@@ -1,6 +1,6 @@
 module
 
-import all Init.Data.Array.BinSearch
+import DiskCovering.N24.Lower.Exact.SortedArraySearch
 public import DiskCovering.N24.Lower.B13.CoreDirectory
 public import DiskCovering.N24.Lower.NativeKernel
 meta import DiskCovering.N24.Lower.B13.CoreDirectory
@@ -8,9 +8,12 @@ meta import DiskCovering.N24.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.CoreCatalogue
-open CoreExtension CoreLabels CoreBounds CoreDirectory
-open DiskCovering.N24.NativeKernel
+namespace DiskCovering.N24.Lower.B13.CoreCatalogue
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B13.CoreExtension DiskCovering.N24.Lower.B13.CoreLabels DiskCovering.N24.Lower.B13.CoreBounds DiskCovering.N24.Lower.B13.CoreDirectory
+open DiskCovering.N24.Lower.NativeKernel
 open scoped BigOperators
 
 /-! ### Bitmask and edge-order helpers -/
@@ -473,7 +476,7 @@ private theorem choose3_eq {n : Nat} (hn : n < 11) :
   interval_cases n <;> decide
 
 private theorem b13Rank3_eq (a b c : Fin 11) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    b13Rank3 a.val b.val c.val = CoreDirectory.rank (triangle (a, b) c) := by
+    b13Rank3 a.val b.val c.val = DiskCovering.N24.Lower.B13.CoreDirectory.rank (triangle (a, b) c) := by
   have h1 : a.val ≠ b.val := fun h => hab (Fin.ext h)
   have h2 : a.val ≠ c.val := fun h => hac (Fin.ext h)
   have h3 : b.val ≠ c.val := fun h => hbc (Fin.ext h)
@@ -485,7 +488,7 @@ private theorem b13Rank3_eq (a b c : Fin 11) (hab : a ≠ b) (hac : a ≠ c) (hb
   have hsum : ∑ v ∈ ({a, b, c} : Finset (Fin 11)), v.val = a.val + b.val + c.val := by
     rw [Finset.sum_insert (by simp [hab, hac]), Finset.sum_insert (by simp [hbc]),
       Finset.sum_singleton, Nat.add_assoc]
-  unfold CoreDirectory.rank b13Rank3
+  unfold DiskCovering.N24.Lower.B13.CoreDirectory.rank b13Rank3
   dsimp only
   rw [vertices_triangle, hsup, hsupInv, hsum]
   have ha10 : a.val ≤ 10 := by omega
@@ -552,13 +555,13 @@ private theorem foldl_add_eq_sum {α : Type*} (l : List α) (f : α → Nat) (ac
 
 private theorem b13KeyOfFaces_eq {faces : List (Nat × Nat × Nat)} {P : Family (Fin 11)}
     (hF : FaceListOk faces P) :
-    b13KeyOfFaces faces = CoreDirectory.key P := by
+    b13KeyOfFaces faces = DiskCovering.N24.Lower.B13.CoreDirectory.key P := by
   rcases hF with ⟨hValid, hNodup, hSet⟩
-  unfold b13KeyOfFaces CoreDirectory.key
+  unfold b13KeyOfFaces DiskCovering.N24.Lower.B13.CoreDirectory.key
   rw [foldl_add_eq_sum, Nat.zero_add]
   have hmap :
       faces.map (fun t => 1 <<< b13Rank3 t.1 t.2.1 t.2.2) =
-        (faces.map toFace).map (fun f => 2 ^ CoreDirectory.rank f) := by
+        (faces.map toFace).map (fun f => 2 ^ DiskCovering.N24.Lower.B13.CoreDirectory.rank f) := by
     rw [List.map_map]
     apply List.map_congr_left
     intro t ht
@@ -722,10 +725,10 @@ private theorem b13MoveWord_eq (actCode : Fin 36) (raw : Nat) :
 
 private theorem b13PatternMasks_go_mem (patIdx : Fin 52) (actCode : Fin 36) (m : Nat) :
     ∀ r ≤ 11,
-      m ∈ b13PatternMasks.go CoreData.patterns patIdx.val actCode.val r ↔
+      m ∈ b13PatternMasks.go DiskCovering.N24.Lower.B13.CoreData.patterns patIdx.val actCode.val r ↔
         ∃ j : Fin 11, 11 - r ≤ j.val ∧
           m = maskOfSet (((Finset.univ : Finset (Fin 11)).filter (fun v =>
-            (CoreData.patterns.getD (patIdx.val * 11 + j.val) 0).toNat.testBit v.val)).image (act actCode)) := by
+            (DiskCovering.N24.Lower.B13.CoreData.patterns.getD (patIdx.val * 11 + j.val) 0).toNat.testBit v.val)).image (act actCode)) := by
   intro r hr
   induction r with
   | zero =>
@@ -792,11 +795,11 @@ private theorem array_binSearchAux_eq_some_of_mem {α : Type} (keyOf : α → Na
     (idx : Nat) (hidx : idx < as.size) (hKey : keyOf as[idx] = keyOf target)
     (lo : Fin (as.size + 1)) (hi : Fin as.size) (hle : lo.val ≤ hi.val)
     (hLo : lo.val ≤ idx) (hHi : idx ≤ hi.val) :
-    Array.binSearchAux (fun x y => decide (keyOf x < keyOf y)) id as target lo hi hle =
+    DiskCovering.N24.Lower.Exact.SortedArraySearch.searchRange (fun x y => decide (keyOf x < keyOf y)) as target lo hi hle =
       some as[idx] := by
   induction hd : hi.val - lo.val using Nat.strong_induction_on generalizing lo hi with
   | _ d ih =>
-      rw [Array.binSearchAux.eq_1]
+      rw [DiskCovering.N24.Lower.Exact.SortedArraySearch.searchRange.eq_1]
       split
       · next hltD =>
           have hlt : keyOf as[(lo.val + hi.val) / 2] < keyOf target := of_decide_eq_true hltD
@@ -841,25 +844,24 @@ private theorem array_binSearchAux_eq_some_of_mem {α : Type} (keyOf : α → Na
                 · exact False.elim (Nat.ne_of_lt (hStrict _ idx hlt' hidx) hEqKey)
                 · exact heq
                 · exact False.elim (Nat.ne_of_gt (hStrict idx _ hgt' hm_lt) hEqKey)
-              dsimp only [id_eq]
               congr 1
               simp only [hEqIdx]
 
 private theorem directory_strict_adj :
-    (List.range (CoreData.directory.size - 1)).all (fun i =>
-      decide ((CoreData.directory.getD i 0).toNat / 4096 <
-              (CoreData.directory.getD (i + 1) 0).toNat / 4096)) = true := by
+    (List.range (DiskCovering.N24.Lower.B13.CoreData.directory.size - 1)).all (fun i =>
+      decide ((DiskCovering.N24.Lower.B13.CoreData.directory.getD i 0).toNat / 4096 <
+              (DiskCovering.N24.Lower.B13.CoreData.directory.getD (i + 1) 0).toNat / 4096)) = true := by
   native_decide
 
 private theorem directory_strict_sorted :
-    ∀ i j, (hij : i < j) → (hj : j < CoreData.directory.size) →
-      (CoreData.directory[i]'(by omega)).toNat / 4096 < CoreData.directory[j].toNat / 4096 := by
-  have hadj : ∀ k, (hk : k + 1 < CoreData.directory.size) →
-      (CoreData.directory[k]'(by omega)).toNat / 4096 < CoreData.directory[k + 1].toNat / 4096 := by
+    ∀ i j, (hij : i < j) → (hj : j < DiskCovering.N24.Lower.B13.CoreData.directory.size) →
+      (DiskCovering.N24.Lower.B13.CoreData.directory[i]'(by omega)).toNat / 4096 < DiskCovering.N24.Lower.B13.CoreData.directory[j].toNat / 4096 := by
+  have hadj : ∀ k, (hk : k + 1 < DiskCovering.N24.Lower.B13.CoreData.directory.size) →
+      (DiskCovering.N24.Lower.B13.CoreData.directory[k]'(by omega)).toNat / 4096 < DiskCovering.N24.Lower.B13.CoreData.directory[k + 1].toNat / 4096 := by
     intro k hk
-    have hmem : k ∈ List.range (CoreData.directory.size - 1) := List.mem_range.mpr (by omega)
+    have hmem : k ∈ List.range (DiskCovering.N24.Lower.B13.CoreData.directory.size - 1) := List.mem_range.mpr (by omega)
     have h := of_decide_eq_true (List.all_eq_true.mp directory_strict_adj k hmem)
-    simpa [Array.getD, show k < CoreData.directory.size by omega, hk] using h
+    simpa [Array.getD, show k < DiskCovering.N24.Lower.B13.CoreData.directory.size by omega, hk] using h
   intro i j hij hj
   induction j with
   | zero => omega
@@ -870,43 +872,42 @@ private theorem directory_strict_sorted :
 
 private theorem b13Lookup_sound {faces : List (Nat × Nat × Nat)} {P : Family (Fin 11)}
     (hF : FaceListOk faces P)
-    (hL : b13Lookup CoreData.patterns CoreData.routing CoreData.directory faces = true) :
-    CoreDirectory.lookup P = true := by
+    (hL : b13Lookup DiskCovering.N24.Lower.B13.CoreData.patterns DiskCovering.N24.Lower.B13.CoreData.routing DiskCovering.N24.Lower.B13.CoreData.directory faces = true) :
+    DiskCovering.N24.Lower.B13.CoreDirectory.lookup P = true := by
   unfold b13Lookup at hL
   dsimp only at hL
   rw [b13KeyOfFaces_eq hF] at hL
-  cases hbs : b13BinSearch CoreData.directory (CoreDirectory.key P) with
+  cases hbs : b13BinSearch DiskCovering.N24.Lower.B13.CoreData.directory (DiskCovering.N24.Lower.B13.CoreDirectory.key P) with
   | none =>
       rw [hbs] at hL; contradiction
   | some row =>
       rw [hbs] at hL
-      obtain ⟨idx, hidx, hdirEq, hrowKey⟩ := b13BinSearch_some CoreData.directory _ row hbs
+      obtain ⟨idx, hidx, hdirEq, hrowKey⟩ := b13BinSearch_some DiskCovering.N24.Lower.B13.CoreData.directory _ row hbs
       have hArrBin :
-          CoreData.directory.binSearch (Int.ofNat (4096 * CoreDirectory.key P))
+          DiskCovering.N24.Lower.Exact.SortedArraySearch.search DiskCovering.N24.Lower.B13.CoreData.directory (Int.ofNat (4096 * DiskCovering.N24.Lower.B13.CoreDirectory.key P))
             (fun x y => decide (x.toNat / 4096 < y.toNat / 4096)) = some row := by
-        unfold Array.binSearch
-        have hpos : 0 < CoreData.directory.size := by omega
-        have hhi : CoreData.directory.size - 1 < CoreData.directory.size := by omega
-        simp only [hpos, hhi, ↓reduceDIte, ↓reduceIte, Nat.zero_le]
-        have hkeyEq : CoreData.directory[idx].toNat / 4096 =
-            (Int.ofNat (4096 * CoreDirectory.key P)).toNat / 4096 := by
+        unfold DiskCovering.N24.Lower.Exact.SortedArraySearch.search
+        have hpos : 0 < DiskCovering.N24.Lower.B13.CoreData.directory.size := by omega
+        simp only [hpos, ↓reduceDIte]
+        have hkeyEq : DiskCovering.N24.Lower.B13.CoreData.directory[idx].toNat / 4096 =
+            (Int.ofNat (4096 * DiskCovering.N24.Lower.B13.CoreDirectory.key P)).toNat / 4096 := by
           rw [hdirEq, hrowKey]
-          change CoreDirectory.key P = (4096 * CoreDirectory.key P) / 4096
+          change DiskCovering.N24.Lower.B13.CoreDirectory.key P = (4096 * DiskCovering.N24.Lower.B13.CoreDirectory.key P) / 4096
           omega
         rw [array_binSearchAux_eq_some_of_mem (fun x : Int => x.toNat / 4096)
-          CoreData.directory (Int.ofNat (4096 * CoreDirectory.key P))
+          DiskCovering.N24.Lower.B13.CoreData.directory (Int.ofNat (4096 * DiskCovering.N24.Lower.B13.CoreDirectory.key P))
           directory_strict_sorted idx hidx hkeyEq _ _ _
           (by dsimp only; omega) (by dsimp only; omega), hdirEq]
-      unfold CoreDirectory.lookup
+      unfold DiskCovering.N24.Lower.B13.CoreDirectory.lookup
       rw [hArrBin]
       dsimp only at hL
       split at hL
       · next hk =>
-          unfold CoreDirectory.matchRow
+          unfold DiskCovering.N24.Lower.B13.CoreDirectory.matchRow
           simp only [hk, ↓reduceDIte, decide_eq_true_eq]
           simp only [Bool.and_eq_true, List.all_eq_true, List.contains_eq_mem, decide_eq_true_eq] at hL
           rcases hL with ⟨hfp, hpf⟩
-          let r := (CoreData.routing.getD (row.toNat % 4096) 0).toNat
+          let r := (DiskCovering.N24.Lower.B13.CoreData.routing.getD (row.toNat % 4096) 0).toNat
           let patIdx : Fin 52 := ⟨r / 36 % 52, Nat.mod_lt _ (by decide)⟩
           let actCode : Fin 36 := ⟨r % 36, Nat.mod_lt _ (by decide)⟩
           have hfMasks : ∀ m,
@@ -932,13 +933,13 @@ private theorem b13Lookup_sound {faces : List (Nat × Nat × Nat)} {P : Family (
               simp only [toFace, h1, h2, h3, and_self, ↓reduceDIte]
               exact b13FaceMask_eq ⟨t.1, h1⟩ ⟨t.2.1, h2⟩ ⟨t.2.2, h3⟩
           have hpMasks : ∀ m,
-              m ∈ b13PatternMasks CoreData.patterns patIdx.val actCode.val ↔
-                m ∈ (CoreDirectory.shapeAt ⟨row.toNat % 4096, hk⟩).image maskOfSet := by
+              m ∈ b13PatternMasks DiskCovering.N24.Lower.B13.CoreData.patterns patIdx.val actCode.val ↔
+                m ∈ (DiskCovering.N24.Lower.B13.CoreDirectory.shapeAt ⟨row.toNat % 4096, hk⟩).image maskOfSet := by
             intro m
             unfold b13PatternMasks
             rw [b13PatternMasks_go_mem patIdx actCode m 11 (le_refl _)]
-            simp only [Nat.sub_self, Nat.zero_le, true_and, CoreDirectory.shapeAt,
-              CoreDirectory.pattern, CoreDirectory.route, Finset.mem_image, Finset.mem_univ,
+            simp only [Nat.sub_self, Nat.zero_le, true_and, DiskCovering.N24.Lower.B13.CoreDirectory.shapeAt,
+              DiskCovering.N24.Lower.B13.CoreDirectory.pattern, DiskCovering.N24.Lower.B13.CoreDirectory.route, Finset.mem_image, Finset.mem_univ,
               true_and]
             constructor
             · rintro ⟨j, rfl⟩
@@ -946,7 +947,7 @@ private theorem b13Lookup_sound {faces : List (Nat × Nat × Nat)} {P : Family (
             · rintro ⟨s, ⟨j, rfl⟩, rfl⟩
               exact ⟨j, rfl⟩
           have himgEq : (P.image vertices).image maskOfSet =
-              (CoreDirectory.shapeAt ⟨row.toNat % 4096, hk⟩).image maskOfSet := by
+              (DiskCovering.N24.Lower.B13.CoreDirectory.shapeAt ⟨row.toNat % 4096, hk⟩).image maskOfSet := by
             ext m
             constructor
             · intro hm
@@ -1094,7 +1095,7 @@ private theorem b13AddTriangle_inv {usedLo usedHi revLo revHi : UInt64} {inc : A
 private theorem b13Search_sound :
     ∀ n usedLo usedHi revLo revHi inc faces P,
       B13Inv usedLo usedHi revLo revHi inc faces P →
-      b13Search CoreData.patterns CoreData.routing CoreData.directory
+      b13Search DiskCovering.N24.Lower.B13.CoreData.patterns DiskCovering.N24.Lower.B13.CoreData.routing DiskCovering.N24.Lower.B13.CoreData.directory
         n usedLo usedHi revLo revHi inc faces = true →
       check (List.finRange 11) nineRim keep lookup n P = true := by
   intro n
@@ -1145,7 +1146,7 @@ private theorem b13Search_sound :
       · simp only [hk, Bool.false_eq_true, ↓reduceIte]
 
 private theorem b13CheckAll_native :
-    b13CheckAll CoreData.patterns CoreData.routing CoreData.directory = true := by
+    b13CheckAll DiskCovering.N24.Lower.B13.CoreData.patterns DiskCovering.N24.Lower.B13.CoreData.routing DiskCovering.N24.Lower.B13.CoreData.directory = true := by
   native_decide
 
 theorem checked : check (List.finRange 11) nineRim keep lookup 11 ∅ = true := by
@@ -1163,14 +1164,14 @@ theorem checked : check (List.finRange 11) nineRim keep lookup 11 ∅ = true := 
     · refine ⟨by simp, by simp, by simp⟩
   exact b13Search_sound 11 0 0 0 0 (Array.replicate 11 0) [] ∅ hInit b13CheckAll_native
 
-theorem actual {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : Central.Patch D)
+theorem actual {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B13.Central.Patch D)
     (L : Labels D C) (hu : R ≤ comparisonRadius) (hb : D.B = 13) (hm : D.m = 24) :
     ∃ i : Fin 52, ∃ a : Fin 36, (family D C L).image vertices = pattern i a := by
   exact lookup_sound (transfers D C L hu hb hm lookup checked)
 
-theorem actual_index {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : Central.Patch D)
+theorem actual_index {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B13.Central.Patch D)
     (L : Labels D C) (hu : R ≤ comparisonRadius) (hb : D.B = 13) (hm : D.m = 24) :
     ∃ k : Fin 1728, (family D C L).image vertices = shapeAt k :=
   lookup_index (transfers D C L hu hb hm lookup checked)
 
-end DiskCovering.N24.B13.CoreCatalogue
+end DiskCovering.N24.Lower.B13.CoreCatalogue

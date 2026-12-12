@@ -28,9 +28,9 @@ public import DiskCovering.N25.Lower.B15.K8.Annulus.Shells.Block024
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus.Shells
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.Shells.EightAnnulus
 
-theorem covers (a b : Fin 5) : Enumeration.Covers a.val b.val := by
+theorem covers (a b : Fin 5) : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Enumeration.Covers a.val b.val := by
   fin_cases a <;> fin_cases b
   · exact Block000.covers
   · exact Block001.covers
@@ -58,4 +58,4 @@ theorem covers (a b : Fin 5) : Enumeration.Covers a.val b.val := by
   · exact Block023.covers
   · exact Block024.covers
 
-end DiskCovering.N25.B15.EightAnnulus.Shells
+end DiskCovering.N25.Lower.B15.K8.Annulus.Shells.EightAnnulus

@@ -6,13 +6,14 @@ public import DiskCovering.Geometry.Rod.IndexedRodTable
 @[expose] public section
 
 namespace DiskCovering.N14.Root.RodBinding
+open Geometry.Basic (length)
 
 structure Certificate where
   faces : List (List ℕ)
   edges : List (ℕ × ℕ)
 
 def orderedEdges (faces : List (List ℕ)) : List (ℕ × ℕ) :=
-  IndexedRodTable.orderedEdges 10 14 faces id (fun a b => (a, b))
+  Geometry.Rod.IndexedRodTable.orderedEdges 10 14 faces id (fun a b => (a, b))
 
 def check (c : Certificate) : Bool :=
   decide (c.edges = orderedEdges c.faces ∧

@@ -13,7 +13,7 @@ stationarity assumption or an assumption of optimality. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.RootBridge
+namespace DiskCovering.N12.Root.RootBridge
 noncomputable section
 
 def parameterA (x : Params) : ℝ := x 3/x 0
@@ -238,4 +238,4 @@ theorem forward_jacobian_zero {x : Params} (hx : KKT x) (hb : RootBox x) :
   exact (mul_eq_zero.mp hm).resolve_left hT
 
 end
-end DiskCovering.N12.RootBridge
+end DiskCovering.N12.Root.RootBridge

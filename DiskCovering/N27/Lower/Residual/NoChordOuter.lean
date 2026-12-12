@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N27.Lower.Residual.MixedOuterBoundary
 public import DiskCovering.Geometry.FiniteComplex.FiniteCircleSubset
-public import DiskCovering.N27.Lower.Geometry.FiniteCollarRelabel
+public import DiskCovering.N27.Lower.Geometry.Bundle00
 
 @[expose] public section
 
@@ -10,14 +10,14 @@ public import DiskCovering.N27.Lower.Geometry.FiniteCollarRelabel
 original owner circle.  A finite color-boundary check therefore produces
 the complete actual OOI fan directly in the original owner coordinates.
 This is the common no-chord outlet used by the B14 boundary families. -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
 variable {R : ℝ} (C : ActualCompetitor R) (ha : C.outsideBlock.card=0)
-variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(OwnerArcFilling.supporters C).card)
+variable (hB : C.ownerCycle.count≤17) (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card)
 
 def NoOwnerChord : Prop := ∀ a b : Fin C.ownerCycle.count,
   VoronoiAdjacent C.centers (C.ownerCycle.owner a) (C.ownerCycle.owner b) →
@@ -35,7 +35,7 @@ theorem active_univ_of_no_chord (hno : NoOwnerChord C) : active C=Finset.univ :=
         C.ownerCycle.owner (activeOrder C (finRotate (active C).card a)) := by
       intro he
       have hi := (activeOrder C).injective (C.ownerCycle.owner_injective he)
-      exact FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a hi.symm
+      exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have := active_card_ge_three C hcount; omega) a hi.symm
     exact hno _ _ (C.face_adjacency f.val
       (by rw [outerFace_vertices]; simp) (by rw [outerFace_vertices]; simp) hne)
   rw [← activeOrder_image C]
@@ -215,4 +215,4 @@ theorem no_chord_owner_shell_adj_iff (hno : NoOwnerChord C)
 
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

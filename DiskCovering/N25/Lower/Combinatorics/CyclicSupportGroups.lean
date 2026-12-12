@@ -15,7 +15,7 @@ one singleton or one consecutive pair. All grouping and counting results
 below are then proved for the actual support map, not for a supplied list
 of supposedly exhaustive support roles. -/
 
-namespace DiskCovering.CyclicSupportGroups
+namespace DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups
 
 open scoped BigOperators
 
@@ -355,4 +355,4 @@ theorem partition_shape (owner : Fin 8→α) (hq : Quota owner)
     exact Or.inr ⟨i,partition_double owner hq ha i hi,hna.trans hia.symm⟩
 
 
-end DiskCovering.CyclicSupportGroups
+end DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups

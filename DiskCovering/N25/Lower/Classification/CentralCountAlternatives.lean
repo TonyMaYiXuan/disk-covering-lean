@@ -11,9 +11,9 @@ one-site-outside possibilities are retained explicitly. No assertion that all
 small-boundary covers have 25 essential disks is used here.
 -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 
 theorem Prepared25.central_shell_at_least_eight {ρ : ℝ} (C : Prepared25 ρ) :
@@ -130,4 +130,4 @@ theorem Prepared25.b14_nine_two_full {ρ : ℝ} (C : Prepared25 ρ)
   C.full_central_of_budget (by omega)
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

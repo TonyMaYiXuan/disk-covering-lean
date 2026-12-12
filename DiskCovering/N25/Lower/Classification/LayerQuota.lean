@@ -7,9 +7,13 @@ public import DiskCovering.N25.Lower.Geometry.ProjectedNeighborCount
 
 /-! The shell degree quota on the original physical Voronoi graph. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
+open Root (radius_lt_upper)
+open DiskCovering.Geometry.Basic (length radialProjection sqNorm vsmul)
+open DiskCovering.Geometry.Radial (length_radialProjection length_vsmul_nonneg radialProjectionAt radialProjectionAt_rescale radialProjection_nonexpansive sqDist_swap sqDist_vsmul)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 noncomputable section
 
@@ -19,8 +23,8 @@ def projectedSite {ρ : ℝ} (C : Prepared25 ρ) (i : Fin C.m) : Point :=
   radialProjection (vsmul (1/(centralRadius : ℝ)) (C.center i))
 
 theorem central_ratio_conditions :
-    ProjectedNeighborCount.RadiusConditions (centralRatio : ℝ) := by
-  norm_num [ProjectedNeighborCount.RadiusConditions, centralRatio,
+    DiskCovering.N25.Lower.Geometry.ProjectedNeighborCount.RadiusConditions (centralRatio : ℝ) := by
+  norm_num [DiskCovering.N25.Lower.Geometry.ProjectedNeighborCount.RadiusConditions, centralRatio,
     centralRadius, AngularCaps.upper]
 
 theorem Prepared25.projected_shell_cover {ρ : ℝ} (C : Prepared25 ρ) :
@@ -88,7 +92,7 @@ theorem Prepared25.projected_adjacent_close {ρ : ℝ} (C : Prepared25 ρ)
     simpa only [sqDist_swap] using cell_distance_le C.cover hxi
   have hjx : sqDist (C.center j) x ≤ ρ^2 := by
     simpa only [sqDist_swap] using cell_distance_le C.cover hxj
-  have hraw := CircleSampleCount.same_disk_distance hix hjx
+  have hraw := DiskCovering.Geometry.Circle.CircleSampleCount.same_disk_distance hix hjx
   have hp := radialProjection_nonexpansive
     (vsmul (1/(centralRadius : ℝ)) (C.center i))
     (vsmul (1/(centralRadius : ℝ)) (C.center j))
@@ -109,7 +113,7 @@ theorem Prepared25.shell_neighbor_quota {ρ : ℝ} (C : Prepared25 ρ)
     {i : Fin C.m} (hi : i∈shellSites C.center) :
     ((shellSites C.center).filter (VoronoiAdjacent C.center i)).card+4 ≤
       (shellSites C.center).card := by
-  apply ProjectedNeighborCount.neighbor_quota
+  apply DiskCovering.N25.Lower.Geometry.ProjectedNeighborCount.neighbor_quota
     (shellSites C.center) (projectedSite C) (VoronoiAdjacent C.center)
     central_ratio_conditions C.projected_shell_cover
   · intro j hj
@@ -121,4 +125,4 @@ theorem Prepared25.shell_neighbor_quota {ρ : ℝ} (C : Prepared25 ρ)
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

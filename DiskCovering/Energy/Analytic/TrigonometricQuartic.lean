@@ -15,7 +15,7 @@ The independent rational reader verifies all coefficients
 using exactly the error formula below.
 -/
 
-namespace DiskCovering.TrigonometricQuartic
+namespace DiskCovering.Energy.Analytic.TrigonometricQuartic
 
 open Set
 noncomputable section
@@ -175,4 +175,4 @@ theorem weighted_cosine_error (a c R z : ℝ) (hz : |z| ≤ R) :
 
 
 end
-end DiskCovering.TrigonometricQuartic
+end DiskCovering.Energy.Analytic.TrigonometricQuartic

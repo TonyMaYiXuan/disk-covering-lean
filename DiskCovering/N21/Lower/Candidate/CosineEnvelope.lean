@@ -11,7 +11,7 @@ public import Mathlib.Tactic
 the separation-three envelope is proved concave on the full interval crossing
 π/2; positivity at a list of angles is not used as a substitute for concavity. -/
 
-namespace DiskCovering.N21.Candidate.CosineEnvelope
+namespace DiskCovering.N21.Lower.Candidate.CosineEnvelope
 
 open Set
 noncomputable section
@@ -252,4 +252,4 @@ theorem tangent_le_cos_extended (lo t x : ℝ)
     exact hlow.trans hc
 
 end
-end DiskCovering.N21.Candidate.CosineEnvelope
+end DiskCovering.N21.Lower.Candidate.CosineEnvelope

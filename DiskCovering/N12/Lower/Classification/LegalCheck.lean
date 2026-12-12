@@ -4,9 +4,10 @@ public import DiskCovering.N12.Lower.Classification.LegalDisk
 
 @[expose] public section
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.N12.Metric
+open DiskCovering.N12.Lower.Energy.Metric
 
 namespace FiniteConnectivity
 
@@ -73,4 +74,4 @@ theorem legalCheck_sound {B I : ℕ} {fs : List Face}
     FiniteConnectivity.check_sound _ h.1.2,
     fun v => FiniteConnectivity.check_sound _ (h.2 v),hEuler⟩
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

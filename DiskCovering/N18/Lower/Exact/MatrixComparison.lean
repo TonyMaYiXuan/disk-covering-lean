@@ -1,15 +1,14 @@
 module
 
 public import DiskCovering.Exact.Root.IntegerDifferenceBounds
-meta import DiskCovering.Exact.Root.IntegerDifferenceBounds
 public import Mathlib.Data.Rat.Defs
 
 @[expose] public section
 
 /-! Compare a transformed integer matrix with rational bounds. Materialize
 both inputs outside the finite pair loop, retaining the original predicate. -/
-namespace DiskCovering.MatrixComparison
-open IntegerDifferenceBounds
+namespace DiskCovering.N18.Lower.Exact.MatrixComparison
+open DiskCovering.Exact.Root.IntegerDifferenceBounds
 
 def check {n : Nat} (source : Matrix n) (target : Fin n → Fin n → ℚ)
     (transform : Matrix n → Fin n → Fin n → ℚ) : Bool :=
@@ -27,4 +26,4 @@ def checkCached {n : Nat} (source : Matrix n) (target : Fin n → Fin n → ℚ)
   apply Bool.eq_iff_iff.mpr
   simp [check, checkCached, List.all_eq_true, view_ofMatrix, Array.getD]
 
-end DiskCovering.MatrixComparison
+end DiskCovering.N18.Lower.Exact.MatrixComparison

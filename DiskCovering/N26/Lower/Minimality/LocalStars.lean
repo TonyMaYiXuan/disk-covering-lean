@@ -6,12 +6,14 @@ public import DiskCovering.Geometry.Radial.BoundaryPathSpan
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.LocalStars
+namespace DiskCovering.N26.Lower.Minimality.LocalStars
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
-open VoronoiFaceOrientation VoronoiPositiveStar VoronoiInteriorLink InteriorVoronoiDegree
-open FiniteDirectedCycles CentralRootBlock TwoLayerBoundaryCount
-open Residual FanTopology RimSelection
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPositiveStar DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.N26.Lower.Residual Residual.FanTopology DiskCovering.N26.Lower.Minimality.RimSelection
 open scoped Classical
 noncomputable section
 
@@ -28,7 +30,7 @@ theorem TrueFace.rotate {a b c : Fin D.m} (h : TrueFace D a b c) : TrueFace D b 
   subst v
   have m : c∈(positiveTriangle f).vertices := (positiveTriangle_vertices f).symm ▸ hv
   exact ⟨f,hf.trans (by ext z; simp [or_comm,or_left_comm]),
-    (VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover f) edge m hav.symm hbv.symm).1⟩
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover f) edge m hav.symm hbv.symm).1⟩
 
 theorem TrueFace.adjacent {a b c : Fin D.m} (h : TrueFace D a b c) : VoronoiAdjacent D.center a b := by
   obtain ⟨f,_,e⟩ := h
@@ -38,20 +40,20 @@ theorem TrueFace.adjacent {a b c : Fin D.m} (h : TrueFace D a b c) : VoronoiAdja
 
 theorem next_owner {z : Fin D.m} {a b : Fin D.B} (hR : R≤workingUpper) (hb : D.B=14)
     (h : TrueFace D (D.boundary.owner a) (D.boundary.owner b) z) : b=D.boundary.next a := by
-  rcases BoundaryCaps26.fourteen_no_owner_chord D hR D.within_budget hb a b (h.adjacent D) with e|e
+  rcases DiskCovering.N26.Lower.Minimality.BoundaryCaps26.fourteen_no_owner_chord D hR D.within_budget hb a b (h.adjacent D) with e|e
   · exact e
   · obtain ⟨f,hf,dir⟩ := h
     have ha : D.boundary.owner a∈f.val := by rw [hf]; simp
     have hb' : D.boundary.owner b∈f.val := by rw [hf]; simp
-    have back := BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half b f
+    have back := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary D.normalizedCover D.rho_half b f
       hb' (e ▸ ha)
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover f dir (e.symm ▸ back)).elim
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f dir (e.symm ▸ back)).elim
 
 /-- Two actual spokes to the same site support at most three original owner
 steps. This also excludes two length-two arms on one triangular attachment. -/
 theorem span_two {z : Fin D.m} (hR : R≤workingUpper) (hb : D.B=14)
     {i j : Fin D.B} (iz : VoronoiAdjacent D.center (D.boundary.owner i) z)
-    (zj : VoronoiAdjacent D.center z (D.boundary.owner j)) : BoundaryPathSpan.cyclicSpan i j≤3 := by
+    (zj : VoronoiAdjacent D.center z (D.boundary.owner j)) : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j≤3 := by
   let p : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) :=
     .cons iz (.cons zj .nil)
   have cut : (3:ℝ)*workingUpper < Real.sin ((Real.pi/2)/2) := by
@@ -59,12 +61,12 @@ theorem span_two {z : Fin D.m} (hR : R≤workingUpper) (hb : D.B=14)
     have two := Real.sq_sqrt (show (0:ℝ)≤2 by norm_num)
     dsimp [workingUpper]
     nlinarith only [two,Real.sqrt_nonneg 2]
-  have hs (a : Fin D.B) : D.boundary.arcShare a≤(76/1000 : ℝ) := by
-    have h := D.boundary.arcShare_physical D.normalizedCover D.rho_half
-      (RadialNormalization.covers_mono_radius D.covering (D.rho_lt.trans_le hR).le) a
+  have hs (a : Fin D.B) : (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare D.boundary) a≤(76/1000 : ℝ) := by
+    have h := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical D.boundary) D.normalizedCover D.rho_half
+      (DiskCovering.Geometry.Radial.RadialNormalization.covers_mono_radius D.covering (D.rho_lt.trans_le hR).le) a
     exact h.2.trans (Classification.SupportTangents.max_arc_le.trans (by norm_num [Classification.SupportTangents.arcCap]))
   have hc : D.boundary.count = D.B := rfl
-  have lim := BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  have lim := DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (U:=workingUpper) (A:=76/1000) (θ:=Real.pi/2) (ℓ:=2) (M:=9)
     (D.rho_lt.trans_le hR).le (by norm_num) hs (by positivity) (by linarith [Real.pi_pos])
     (by rw [show (((2:ℕ):ℝ)+1)=3 by norm_num]; exact cut)
@@ -75,7 +77,7 @@ theorem span_two {z : Fin D.m} (hR : R≤workingUpper) (hb : D.B=14)
 steps. This bound uses the original fifteen-owner cycle. -/
 theorem span_two_fifteen {z : Fin D.m} (hR : R≤workingUpper) (hb : D.B=15)
     {i j : Fin D.B} (iz : VoronoiAdjacent D.center (D.boundary.owner i) z)
-    (zj : VoronoiAdjacent D.center z (D.boundary.owner j)) : BoundaryPathSpan.cyclicSpan i j≤4 := by
+    (zj : VoronoiAdjacent D.center z (D.boundary.owner j)) : DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j≤4 := by
   let p : (siteGraph D.center).Walk (D.boundary.owner i) (D.boundary.owner j) :=
     .cons iz (.cons zj .nil)
   have cut : (3:ℝ)*workingUpper < Real.sin ((Real.pi/2)/2) := by
@@ -83,12 +85,12 @@ theorem span_two_fifteen {z : Fin D.m} (hR : R≤workingUpper) (hb : D.B=15)
     have two := Real.sq_sqrt (show (0:ℝ)≤2 by norm_num)
     dsimp [workingUpper]
     nlinarith only [two,Real.sqrt_nonneg 2]
-  have hs (a : Fin D.B) : D.boundary.arcShare a≤(76/1000 : ℝ) := by
-    have h := D.boundary.arcShare_physical D.normalizedCover D.rho_half
-      (RadialNormalization.covers_mono_radius D.covering (D.rho_lt.trans_le hR).le) a
+  have hs (a : Fin D.B) : (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare D.boundary) a≤(76/1000 : ℝ) := by
+    have h := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical D.boundary) D.normalizedCover D.rho_half
+      (DiskCovering.Geometry.Radial.RadialNormalization.covers_mono_radius D.covering (D.rho_lt.trans_le hR).le) a
     exact h.2.trans (Classification.SupportTangents.max_arc_le.trans (by norm_num [Classification.SupportTangents.arcCap]))
   have hc : D.boundary.count = D.B := rfl
-  have lim := BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
+  have lim := DiskCovering.Geometry.Radial.BoundaryPathSpan.BoundaryCycle.owner_path_span D.boundary D.covering
     (U:=workingUpper) (A:=76/1000) (θ:=Real.pi/2) (ℓ:=2) (M:=9)
     (D.rho_lt.trans_le hR).le (by norm_num) hs (by positivity) (by linarith [Real.pi_pos])
     (by rw [show (((2:ℕ):ℝ)+1)=3 by norm_num]; exact cut)
@@ -101,7 +103,7 @@ structure Star (z : Fin D.m) where
   four : 4≤size
   vertex : Fin size ↪ Fin D.m
   adjacent : ∀ i,VoronoiAdjacent D.center z (vertex i)
-  face : Fin size ≃ VoronoiStarBudget.IncidentFace D.center z
+  face : Fin size ≃ DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget.IncidentFace D.center z
   vertices : ∀ i,(face i).val.val={z,vertex i,vertex (finRotate size i)}
   radial : ∀ i,(z,vertex i)∈directedEdges (positiveTriangle (face i).val)
 
@@ -109,7 +111,7 @@ theorem star_exists {z : Fin D.m} (zi : z∈interiorSites D.center) : Nonempty (
   let k := (neighbors D.center z).card
   have hz := mem_interiorSites.mp zi
   have low := interior_degree_at_least_four D.normalizedCover D.prepared.private_points z hz
-  obtain ⟨v,F,cycle⟩ := VoronoiFullStar.exists_cycle (k:=k) D.normalizedCover hz rfl
+  obtain ⟨v,F,cycle⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFullStar.exists_cycle (k:=k) D.normalizedCover hz rfl
   let w := fun j : Fin k => (v j).val
   have inject : Function.Injective w := by
     intro i j eq
@@ -152,10 +154,10 @@ theorem third_after {i : Fin S.size} {b c : Fin D.m} (eq : S.vertex i=b)
   have same := directed_edge_unique D.normalizedCover f (S.face i).val (z,b) edge (eq ▸ S.radial i)
   have mem : S.vertex (finRotate S.size i)∈f.val := by rw [same,S.vertices]; simp
   have e : VoronoiAdjacent D.center z (S.vertex (finRotate S.size i)) := S.adjacent _
-  have n₂ : S.vertex (finRotate S.size i)≠b := fun h => (FiniteCyclicList.rotate_ne
+  have n₂ : S.vertex (finRotate S.size i)≠b := fun h => (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne
     (by have := S.four; omega) i) (S.vertex.injective (h.trans eq.symm))
   simpa only [hf,Finset.mem_insert,Finset.mem_singleton,e.1.symm,n₂,false_or] using mem
 
 end Star
 end
-end DiskCovering.N26.Minimality.LocalStars
+end DiskCovering.N26.Lower.Minimality.LocalStars

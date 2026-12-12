@@ -13,12 +13,13 @@ and net+endpointAllowance-cost <= 2619/100000. NN is better than N in both
 margins, so no five-way N/NN endpoint catalogue is necessary. The actual
 short cap has zero, one or two selected endpoints, never its original tip.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+open Root (U gapCap)
 
-open UnitDiskVoronoi SupportCapacity B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 def sevenMixedCost (o : Fin D.B) : ℝ :=
   if o∈G.repeatedOwners then 43/200 else 3317/20000
@@ -38,12 +39,12 @@ theorem seven_mixed_cost_sum :
   exact h.symm
 
 theorem seven_mixed_owner_price (o : Fin D.B) (ho : o∈G.usedOwners) :
-    G.ownerNet (1/8 : ℝ) o+D.arc o≤G.sevenMixedCost o := by
+    G.ownerNet (1/8 : ℝ) o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) o≤G.sevenMixedCost o := by
   by_cases hr : o∈G.repeatedOwners
   · let p : G.PairOwner:=⟨o,hr⟩
     rw [show G.ownerNet (1/8 : ℝ) o=G.pairNet (1/8 : ℝ) p from G.ownerNet_pair _ p]
     have hg:=(G.pair p).geometric_net_bound (show (0 : ℝ)≤1/8 by norm_num)
-    have hp:=Geometry.SevenWheelRepeatedPriceInput.ordinary_bound
+    have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelRepeatedPriceInput.ordinary_bound
       (G.pair p).physical_arc (G.pair p).delta_mem
     rw [G.pair_arc] at hg hp
     unfold pairNet
@@ -56,9 +57,9 @@ theorem seven_mixed_owner_price (o : Fin D.B) (ho : o∈G.usedOwners) :
     have ho' : D.supportOwner (normalIndex D S (G.single p).val (G.single p).property)=o :=
       G.single_owner p
     rw [ho'] at hc
-    have hp:=Geometry.OneCapPriceInput.ordinary_bound
+    have hp:=DiskCovering.N23.Lower.Geometry.OneCapPriceInput.ordinary_bound
       (D.physical_arc o) (edgePhase_mem D S (G.single p).val)
-    change edgeView D S (G.single p).val≤E U (D.arc o)
+    change edgeView D S (G.single p).val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
       (edgePhase D S (G.single p).val) at hc
     unfold singleNet
     simp only [sevenMixedCost,ite_eq_right hr]
@@ -72,7 +73,7 @@ theorem seven_mixed_zero_margin (o : Fin D.B) (ho : o∈G.usedOwners) :
   · let p : G.PairOwner:=⟨o,hr⟩
     rw [show G.ownerNet (1/8 : ℝ) o=G.pairNet (1/8 : ℝ) p from G.ownerNet_pair _ p]
     have hg:=(G.pair p).geometric_net_bound (show (0 : ℝ)≤1/8 by norm_num)
-    have hp:=Geometry.SevenWheelRepeatedPriceInput.zero_bound
+    have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelRepeatedPriceInput.zero_bound
       (G.pair p).physical_arc (G.pair p).delta_mem
     unfold pairNet
     simp only [sevenMixedCost,ite_eq_left hr]
@@ -84,9 +85,9 @@ theorem seven_mixed_zero_margin (o : Fin D.B) (ho : o∈G.usedOwners) :
     have ho' : D.supportOwner (normalIndex D S (G.single p).val (G.single p).property)=o :=
       G.single_owner p
     rw [ho'] at hc
-    have hp:=Geometry.SevenWheelPriceInput.zero_bound
+    have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelPriceInput.zero_bound
       (D.physical_arc o) (edgePhase_mem D S (G.single p).val)
-    change edgeView D S (G.single p).val≤E U (D.arc o)
+    change edgeView D S (G.single p).val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
       (edgePhase D S (G.single p).val) at hc
     unfold singleNet
     simp only [sevenMixedCost,ite_eq_right hr]
@@ -100,11 +101,11 @@ theorem seven_mixed_endpoint_margin (o : Fin D.B) (ho : o∈G.usedOwners) :
   · let p : G.PairOwner:=⟨o,hr⟩
     rw [show G.ownerNet (1/8 : ℝ) o=G.pairNet (1/8 : ℝ) p from G.ownerNet_pair _ p]
     have hg:=(G.pair p).full_footprint_net_bound (show (0 : ℝ)≤1/8 by norm_num)
-    have hp:=Geometry.SevenWheelRepeatedPriceInput.endpoint_bound
+    have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelRepeatedPriceInput.endpoint_bound
       (D.ownerFootprint_physical (G.pair p).owner) (G.pair p).delta_mem
     rw [G.pair_owner] at hg hp
     dsimp only [ownerEndpointAllowance,ownerFootprint,
-      Geometry.CapEndpointGeometry.endpointAllowance] at hg hp ⊢
+      DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.endpointAllowance] at hg hp ⊢
     unfold pairNet
     simp only [sevenMixedCost,ite_eq_left hr]
     linarith only [hg,hp]
@@ -115,10 +116,10 @@ theorem seven_mixed_endpoint_margin (o : Fin D.B) (ho : o∈G.usedOwners) :
     have ho' : D.supportOwner (normalIndex D S (G.single p).val (G.single p).property)=o :=
       G.single_owner p
     rw [ho'] at hc
-    have hp:=Geometry.SevenWheelPriceInput.endpoint_bound
+    have hp:=DiskCovering.N23.Lower.Geometry.SevenWheelPriceInput.endpoint_bound
       (D.ownerFootprint_physical o) (edgePhase_mem D S (G.single p).val)
     dsimp only [ownerEndpointAllowance,ownerFootprint,
-      Geometry.CapEndpointGeometry.endpointAllowance] at hc hp ⊢
+      DiskCovering.N23.Lower.Geometry.CapEndpointGeometry.endpointAllowance] at hc hp ⊢
     unfold singleNet
     simp only [sevenMixedCost,ite_eq_right hr]
     linarith only [ht,hc,hp]
@@ -127,7 +128,7 @@ def sevenMixedCredit (K : Finset (Fin D.B)) : ℝ :=
   (∑ o∈G.exceptionalOwners K,G.sevenMixedCost o)-
     (∑ o∈G.exceptionalOwners K,G.ownerNet (1/8 : ℝ) o)+
     ((K.card : ℝ)-((G.exceptionalOwners K).card : ℝ))*(gapCap : ℝ)-
-      (∑ o∈K,D.arc o)
+      (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
 
 def sevenMixedBudget : ℝ :=
   G.sevenMixedBaseCost-1+((D.B : ℝ)-(G.usedOwners.card : ℝ))*(gapCap : ℝ)+1/4
@@ -170,19 +171,19 @@ theorem seven_mixed_credit_budget (K : Finset (Fin D.B)) :
   have hp:=Finset.sum_le_sum (s:=T)
     (fun o ho=>G.seven_mixed_owner_price o (Finset.mem_sdiff.mp ho).1)
   rw [Finset.sum_add_distrib] at hp
-  have ha:=NormalOwnerGrouping.disjoint_arc_lower D T K hdis
+  have ha:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D T K hdis
   dsimp only [sevenMixedBudget,sevenMixedCredit]
   change 1≤G.sevenMixedBaseCost-1+
     ((D.B : ℝ)-(G.usedOwners.card : ℝ))*(gapCap : ℝ)+1/4-
       ((∑ o∈J,G.sevenMixedCost o)-(∑ o∈J,G.ownerNet (1/8 : ℝ) o)+
-        ((K.card : ℝ)-(J.card : ℝ))*(gapCap : ℝ)-(∑ o∈K,D.arc o))
+        ((K.card : ℝ)-(J.card : ℝ))*(gapCap : ℝ)-(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o))
   have hcard : (T.card : ℝ)=(G.usedOwners.card : ℝ)-(J.card : ℝ) := by linarith only [hcR]
   rw [hcard] at ha
   linarith only [hn,hp,ha,hcost]
 
 theorem seven_mixed_small_inter_credit (K : Finset (Fin D.B)) (hk : K.card=3)
     (hj : (G.exceptionalOwners K).card≤1)
-    (ha : (∑ o∈K,D.arc o)≤1/6) : (7/250 : ℝ)≤G.sevenMixedCredit K := by
+    (ha : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤1/6) : (7/250 : ℝ)≤G.sevenMixedCredit K := by
   have hn : (0 : ℝ)≤((G.exceptionalOwners K).card : ℝ):=Nat.cast_nonneg _
   have hn1 : ((G.exceptionalOwners K).card : ℝ)≤1 := by exact_mod_cast hj
   have hz:=Finset.sum_le_sum (s:=G.exceptionalOwners K)
@@ -203,11 +204,11 @@ same endpoint margin is valid for N and NN. -/
 theorem seven_mixed_short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0)
     {a : Fin D.B} (ha : a∈D.shortEarStarts) : (7/250 : ℝ)≤G.sevenMixedCredit (window a) := by
   have hk : (window a).card=3 := by
-    rw [←B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
+    rw [←DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq,D.ownerArcBlock_card hB a 3 (by omega)]
   by_cases hj : (G.exceptionalOwners (window a)).card≤1
   · exact G.seven_mixed_small_inter_credit (window a) hk hj
       (D.short_ear_block_short hB ha).le
-  have hne : a≠advance a 2:=(B15LongCaps.middle_distinct_check
+  have hne : a≠advance a 2:=(DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a).1
   have hjset : G.exceptionalOwners (window a)={a,advance a 2} := by
     apply Finset.eq_of_subset_of_card_le (G.short_cap_exceptional_subset hq ha)
@@ -222,19 +223,19 @@ theorem seven_mixed_short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0
     exact (Finset.mem_inter.mp h).1
   have hp:=G.seven_mixed_endpoint_margin a hu0
   have hq':=G.seven_mixed_endpoint_margin (advance a 2) hu2
-  have hcap : (∑ o∈window a,D.arc o)≤
+  have hcap : (∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤
       D.ownerEndpointAllowance a+D.ownerEndpointAllowance (advance a 2) := by
-    simpa only [B15Caps.short_window_eq] using
+    simpa only [DiskCovering.N23.Lower.Classification.B15Caps.short_window_eq] using
       D.b15_owner_block_endpoint_allowance hB a 3 (Or.inl rfl)
         (D.short_ear_base_adjacent hB ha)
   have hnet : G.ownerNet (1/8 : ℝ) a+G.ownerNet (1/8 : ℝ) (advance a 2)+
-      (∑ o∈window a,D.arc o)≤
+      (∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)≤
         G.sevenMixedCost a+G.sevenMixedCost (advance a 2)+2*(2619/100000) := by
     linarith only [hp,hq',hcap]
   have hcredit : G.sevenMixedCredit (window a)=
       G.sevenMixedCost a+G.sevenMixedCost (advance a 2)-
       G.ownerNet (1/8 : ℝ) a-G.ownerNet (1/8 : ℝ) (advance a 2)+
-        (gapCap : ℝ)-(∑ o∈window a,D.arc o) := by
+        (gapCap : ℝ)-(∑ o∈window a,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     simp [sevenMixedCredit,hjset,hk,hne]
     ring
   rw [hcredit]
@@ -242,4 +243,4 @@ theorem seven_mixed_short_cap_credit (hB : D.B=15) (hq : D.outsideCentral.card=0
   linarith only [hnet]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data

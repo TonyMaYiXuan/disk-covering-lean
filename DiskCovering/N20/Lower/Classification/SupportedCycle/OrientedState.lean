@@ -13,9 +13,10 @@ All cardinalities, signed edge counts, and the hereditary free-edge theorem
 are transported from the original face family.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.OrientedState
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState
+open Geometry.Basic (PreparedCover)
 
-open UnitDiskVoronoi FiniteCoreBridge
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.FiniteCoreBridge
 noncomputable section
 
 def rotateMin (a b c : ℕ) : Tri :=
@@ -68,7 +69,7 @@ theorem code_sites (f : ActualFace center) : sites (code label f)=f.val.image la
 theorem code_edges (f : ActualFace center) :
     directedEdges (code label f)=f.positiveEdges.image (edgeMap label) := by
   rw [code,rotateMin_edges]
-  simp [ActualFace.positiveEdges,edgeMap]
+  simp [DiskCovering.N20.Lower.Classification.SupportedCycle.ActualFace.positiveEdges,edgeMap]
 
 theorem code_valid (hl : Function.Injective label) {n : ℕ} (f : ActualFace center)
     (hn : ∀ v ∈ f.val,label v<n) : code label f ∈ «universe» n := by
@@ -130,9 +131,9 @@ theorem code_edge_iff (hl : Function.Injective label) (f : ActualFace center)
 theorem positive_edge_no_reverse (f : ActualFace center) (e : Fin m × Fin m)
     (he : e ∈ f.positiveEdges) : e.swap ∉ f.positiveEdges := by
   have h := f.positive_labels
-  simp only [ActualFace.positiveEdges,Finset.mem_insert,Finset.mem_singleton] at he
+  simp only [DiskCovering.N20.Lower.Classification.SupportedCycle.ActualFace.positiveEdges,Finset.mem_insert,Finset.mem_singleton] at he
   rcases he with rfl | rfl | rfl
-  all_goals simp [ActualFace.positiveEdges,h.1,h.2.1,h.2.2.1,
+  all_goals simp [DiskCovering.N20.Lower.Classification.SupportedCycle.ActualFace.positiveEdges,h.1,h.2.1,h.2.2.1,
     Ne.symm h.1,Ne.symm h.2.1,Ne.symm h.2.2.1]
 
 def state (F : Finset (ActualFace center)) : State := F.image (code label)
@@ -154,7 +155,7 @@ theorem faceImage_mem (hl : Function.Injective label)
     exact Finset.mem_image.mpr ⟨f,hf,rfl⟩
 
 theorem shared_pair (hl : Function.Injective label)
-    (f g : ActualFace center) (e : CoreEnumeration.Face) (he : e.card=2)
+    (f g : ActualFace center) (e : DiskCovering.N20.Lower.Classification.CoreEnumeration.Face) (he : e.card=2)
     (hef : e ⊆ f.val.image label) (heg : e ⊆ g.val.image label) :
     ∃ i j : Fin m,i≠j ∧ i ∈ f.val ∧ j ∈ f.val ∧ i ∈ g.val ∧ j ∈ g.val := by
   let p : Fin 2 ↪o ℕ := e.orderEmbOfFin he
@@ -406,4 +407,4 @@ theorem state_flag (n : ℕ) (F : Finset (ActualFace C.center))
   simp [hval,hxa,hyb,hzc,sites]
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.OrientedState
+end DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState

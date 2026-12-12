@@ -8,12 +8,13 @@ public import DiskCovering.N16.Lower.Classification.PriceGFull
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_nonneg length_sq length_vsub_triangle sqNorm unitDisk_iff vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -245,4 +246,4 @@ theorem twoCore_owner_footprint_price (ρ : ℝ) (s : TwoCoreInput ρ)
     exact h
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

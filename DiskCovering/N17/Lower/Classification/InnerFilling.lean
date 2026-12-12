@@ -11,11 +11,13 @@ The proof propagates the actual F₂ coefficients through the connected
 neighbor link at each outer owner and reads zero at a real boundary edge.
 -/
 
-namespace DiskCovering.N17.Classification.PreparedCover
+namespace DiskCovering.N17.Lower.Classification.PreparedCover
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteCycleFilling
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 
 noncomputable section
@@ -40,7 +42,7 @@ is the already proved actual neighbor link, not an added link axiom. -/
 theorem actualFace_labels_at_vertex
     {ρ : ℝ} {A : Type*} (P : PreparedCover ρ)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (P.centers i) (P.centers j) (P.centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (P.centers i) (P.centers j) (P.centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (P.centers i) (P.centers j) (P.centers k) (P.centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -208,4 +210,4 @@ theorem inner_cycle_filling (G : PreparedCover ρ) (z : ActualEdge G.centers →
   exact hunique d hd.1
 
 end
-end DiskCovering.N17.Classification.PreparedCover
+end DiskCovering.N17.Lower.Classification.PreparedCover

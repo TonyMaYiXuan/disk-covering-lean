@@ -4,9 +4,8 @@ public import DiskCovering.Basic
 
 @[expose] public section
 
-/-! Generated from the offline certificate generator and
-symmetric_root17.json.  See the offline certificate generator.  These definitions
-specify the input; they do not prove root existence or uniqueness. -/
+/-! Generated actual 81-coordinate input data. These definitions specify the
+input; they do not prove root existence or uniqueness. -/
 
 namespace DiskCovering.N17.Root
 

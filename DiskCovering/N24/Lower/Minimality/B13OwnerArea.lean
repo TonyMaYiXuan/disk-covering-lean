@@ -10,14 +10,17 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.B13OwnerArea
-open UnitDiskVoronoi RadialNormalization UnitDiskVoronoi.RadialBoundaryCycle
-open BoundaryCenterWinding UnitCircleFootprint SignedAngle VectorAngle
-open VoronoiFaceOrientation VoronoiStarBudget FiniteBoundaryIntegral BoundaryFaceOrientation
+namespace DiskCovering.N24.Lower.Minimality.B13OwnerArea
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (cross length length_nonneg length_sq sqDist_eq sqNorm)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.BoundaryCenterWinding Energy.SupportCapacity.UnitCircleFootprint Geometry.Basic.SignedAngle Geometry.Basic.VectorAngle
+open Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.FiniteComplex.FiniteBoundaryIntegral Geometry.Radial.BoundaryFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 
-private theorem asin_cap : InverseTrigUpper.asinCheck comparisonQ (31/125) = true := by decide +kernel
+private theorem asin_cap : Exact.Interval.InverseTrigUpper.asinCheck comparisonQ (31/125) = true := by decide +kernel
 
 /-- An exact tangent at the rational Pythagorean unit vector (40,9)/41. -/
 private theorem disk_support {x y : ℝ} (h : x^2+y^2=1) : 40*x+9*y ≤ 41 := by
@@ -61,7 +64,7 @@ variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 abbrev p (i : Fin D.B) := D.center (D.boundary.owner i)
 def a (i : Fin D.B) := halfAngle D.rho (p D i)
 private def d (i : Fin D.B) := length (p D i)/D.rho
-def gap (i : Fin D.B) := SignedAngle.value (p D i) (p D (D.boundary.next i))
+def gap (i : Fin D.B) := Geometry.Basic.SignedAngle.value (p D i) (p D (D.boundary.next i))
 
 private theorem rho_pos : 0 < D.rho := by
   let i : Fin D.B := ⟨0,D.boundary.count_pos⟩
@@ -71,7 +74,7 @@ private theorem rho_pos : 0 < D.rho := by
 private theorem length_near {q p : Point} (hq : sqNorm q=1) (hp : sqDist q p ≤ D.rho^2) :
     |length p-1| ≤ D.rho := by
   have hl : length q=1 := by simp [length,hq]
-  have hdot := VectorAngle.gram q p
+  have hdot := Geometry.Basic.VectorAngle.gram q p
   rw [hl,one_mul] at hdot
   have cc := mul_le_mul_of_nonneg_left (Real.cos_le_one (angle q p)) (length_nonneg p)
   rw [sqDist_eq,hq,← length_sq p,hdot] at hp
@@ -88,8 +91,8 @@ theorem angle_bounds (hR : R ≤ comparisonRadius) (i : Fin D.B) :
     0 ≤ a D i ∧ a D i ≤ 31/125 := by
   obtain ⟨hp,hn⟩ := physical_owner D i
   have h1 : D.rho<1 := by linarith [D.rho_half]
-  have hh := UnitCircleFootprint.angle_mem D.radius_nonneg h1 hp hn
-  have eqn := UnitCircleFootprint.circle_identity D.radius_nonneg h1 hp hn
+  have hh := Energy.SupportCapacity.UnitCircleFootprint.angle_mem D.radius_nonneg h1 hp hn
+  have eqn := Energy.SupportCapacity.UnitCircleFootprint.circle_identity D.radius_nonneg h1 hp hn
   change a D i ∈ Set.Ico 0 (Real.pi / 2) at hh
   change (length (p D i) - Real.cos (a D i))^2 + Real.sin (a D i)^2 = D.rho^2 at eqn
   have hs : Real.sin (a D i) ≤ D.rho := by
@@ -98,7 +101,7 @@ theorem angle_bounds (hR : R ≤ comparisonRadius) (i : Fin D.B) :
     nlinarith only [mul,eqn,sq_nonneg (length (p D i)-Real.cos (a D i))]
   have hs' := Real.arcsin_le_arcsin hs
   rw [Real.arcsin_sin (by linarith [hh.1,Real.pi_pos]) hh.2.le] at hs'
-  have hcap := InverseTrigUpper.asin_sound asin_cap (D.rho_lt.le.trans hR)
+  have hcap := Exact.Interval.InverseTrigUpper.asin_sound asin_cap (D.rho_lt.le.trans hR)
   exact ⟨hh.1, hs'.trans (by simpa only [Rat.cast_div, Rat.cast_ofNat] using hcap)⟩
 
 private theorem physical_prices (hR : R ≤ comparisonRadius) (i : Fin D.B) :
@@ -110,7 +113,7 @@ private theorem physical_prices (hR : R ≤ comparisonRadius) (i : Fin D.B) :
     simpa [comparisonRadius,comparisonQ] using h
   have hq : (1019/250:ℝ) ≤ 1/D.rho := (le_div_iff₀ hr).mpr (by linarith)
   obtain ⟨ha,hb⟩ := angle_bounds D hR i
-  have hid := UnitCircleFootprint.circle_identity D.radius_nonneg (by linarith [D.rho_half] : D.rho<1) hp hn
+  have hid := Energy.SupportCapacity.UnitCircleFootprint.circle_identity D.radius_nonneg (by linarith [D.rho_half] : D.rho<1) hp hn
   have hnormalized : ((1/D.rho)*Real.sin (a D i))^2 +
       ((1/D.rho)*Real.cos (a D i)-d D i)^2=1 := by
     dsimp [d,a] at *
@@ -120,7 +123,7 @@ private theorem physical_prices (hR : R ≤ comparisonRadius) (i : Fin D.B) :
   linarith [(abs_le.mp hn).1]
 
 theorem gap_sum : (∑ i : Fin D.B, gap D i)=2*Real.pi := by
-  have h := BoundaryCenterWinding.boundary_centers_turn_one D.boundary D.normalizedCover D.rho_half
+  have h := Geometry.Radial.BoundaryCenterWinding.boundary_centers_turn_one D.boundary D.normalizedCover D.rho_half
   change (∑ i : Fin D.B,gap D i/(2*Real.pi))=1 at h
   rw [← Finset.sum_div] at h
   have hh := (div_eq_iff (by positivity : (2:ℝ)*Real.pi ≠ 0)).mp h
@@ -133,16 +136,16 @@ theorem gap_bound (i : Fin D.B) : gap D i ≤ a D i + a D (D.boundary.next i) :=
   obtain ⟨hi,hn⟩ := physical_owner D i
   obtain ⟨hj,hm⟩ := physical_owner D j
   have hu : D.rho<1 := by linarith [D.rho_half]
-  have h₁ := UnitCircleFootprint.covered_angle D.radius_nonneg hu hi hn (D.boundary.switch_unit i)
+  have h₁ := Energy.SupportCapacity.UnitCircleFootprint.covered_angle D.radius_nonneg hu hi hn (D.boundary.switch_unit i)
     (cell_distance_le D.covering hd.1)
-  have h₂ := UnitCircleFootprint.covered_angle D.radius_nonneg hu hj hm (D.boundary.switch_unit i)
+  have h₂ := Energy.SupportCapacity.UnitCircleFootprint.covered_angle D.radius_nonneg hu hj hm (D.boundary.switch_unit i)
     (cell_distance_le D.covering hd.2)
-  have hs := BoundaryCenterWinding.center_edge_turn D.boundary D.normalizedCover D.rho_half i
-  change gap D i/(2*Real.pi)=SignedAngle.value (p D i) q/(2*Real.pi)+SignedAngle.value q (p D j)/(2*Real.pi) at hs
+  have hs := Geometry.Radial.BoundaryCenterWinding.center_edge_turn D.boundary D.normalizedCover D.rho_half i
+  change gap D i/(2*Real.pi)=Geometry.Basic.SignedAngle.value (p D i) q/(2*Real.pi)+Geometry.Basic.SignedAngle.value q (p D j)/(2*Real.pi) at hs
   field_simp [Real.pi_ne_zero] at hs
-  have h₃ := (le_abs_self (SignedAngle.value (p D i) q)).trans_eq (SignedAngle.abs_value _ _)
-  have h₄ := (le_abs_self (SignedAngle.value q (p D j))).trans_eq (SignedAngle.abs_value _ _)
-  rw [VectorAngle.angle_symm q (p D j)] at h₄
+  have h₃ := (le_abs_self (Geometry.Basic.SignedAngle.value (p D i) q)).trans_eq (Geometry.Basic.SignedAngle.abs_value _ _)
+  have h₄ := (le_abs_self (Geometry.Basic.SignedAngle.value q (p D j))).trans_eq (Geometry.Basic.SignedAngle.abs_value _ _)
+  rw [Geometry.Basic.VectorAngle.angle_symm q (p D j)] at h₄
   change gap D i ≤ halfAngle D.rho (p D i)+halfAngle D.rho (p D j)
   linarith
 
@@ -170,7 +173,7 @@ private theorem owner_area (hR : R ≤ comparisonRadius) (hb : D.B=13) :
     have h := edge_price h₁.1 h₂.1 h₁.2 h₂.2 (gap_positive D hR hb i) hc g
     have eqn : v i = d D i*d D j*Real.sin (gap D i)/2 := by
       dsimp [v,d,gap,j]
-      rw [SignedAngle.cross_value]
+      rw [Geometry.Basic.SignedAngle.cross_value]
       ring
     rw [eqn]; exact h
   have ha := Finset.sum_le_sum (s:=Finset.univ) (fun i _=>hp i)
@@ -181,7 +184,7 @@ private theorem owner_area (hR : R ≤ comparisonRadius) (hb : D.B=13) :
   linarith only [ha,Real.pi_gt_d20]
 
 theorem area_identity :
-    (∑ f : VoronoiFace D.center, VoronoiStarArea.area f) =
+    (∑ f : VoronoiFace D.center, Geometry.UnitDiskVoronoi.VoronoiStarArea.area f) =
       ∑ i : Fin D.B, cross (p D i) (p D (D.boundary.next i))/2 := by
   let E := fun f : VoronoiFace D.center => directedEdges (positiveTriangle f)
   let w := fun e : Fin D.m × Fin D.m => cross (D.center e.1) (D.center e.2)
@@ -199,7 +202,7 @@ theorem area_identity :
 of their center radii through the geometric-mean lens. Summation uses the
 actual signed turn of this same outer boundary. -/
 theorem sharp_area (hR : R≤comparisonRadius) (hb : D.B=13) :
-    (42219/1000)*comparisonRadius^2 < ∑ f : VoronoiFace D.center, VoronoiStarArea.area f := by
+    (42219/1000)*comparisonRadius^2 < ∑ f : VoronoiFace D.center, Geometry.UnitDiskVoronoi.VoronoiStarArea.area f := by
   let U := comparisonRadius
   have uP : 0<U := by norm_num [U,comparisonRadius,comparisonQ]
   have hρ : D.rho≤U := D.rho_lt.le.trans hR
@@ -220,19 +223,19 @@ theorem sharp_area (hR : R≤comparisonRadius) (hb : D.B=13) :
     have cp : 0≤Real.cos (gap D i/2) := Real.cos_nonneg_of_mem_Icc
       ⟨by linarith [Real.pi_pos],by linarith [Real.pi_gt_three]⟩
     have hmin (k : Fin D.B) : U≤length (p D k) := by
-      have H := TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
+      have H := Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far D.covering (D.boundary.owner_boundary k)
       linarith only [H,hρ,comparison_lt_quarter]
-    have hl := Minimality.SevenLens.geometric_mean_lens uP h1 h2
+    have hl := DiskCovering.N24.Lower.Minimality.SevenLens.geometric_mean_lens uP h1 h2
       (by change gap D i=2*(gap D i/2); ring) cp (hmin i) (hmin j)
     have hw0 : 0≤length w/U := div_nonneg (length_nonneg _) uP.le
     have hz0 : 0≤z := Real.sqrt_nonneg _
-    have hsides := Minimality.SevenLens.lower_root hw0 hz0 cp (Real.sin_sq_add_cos_sq _) hl.1 hl.2
+    have hsides := DiskCovering.N24.Lower.Minimality.SevenLens.lower_root hw0 hz0 cp (Real.sin_sq_add_cos_sq _) hl.1 hl.2
     rw [hw,qeq] at hsides
     have hp := B13.AreaPrice.tree_sound B13.AreaPrice.accepted (x:=gap D i) (z:=z)
       ⟨by simpa using gm,by norm_num; linarith only [gc]⟩ hz0 hsides.1 hsides.2
     have hprod : e i=z^2*Real.sin (gap D i)/2 := by
       dsimp only [e,z,gap,j]
-      rw [SignedAngle.cross_value,Real.sq_sqrt
+      rw [Geometry.Basic.SignedAngle.cross_value,Real.sq_sqrt
         (mul_nonneg (div_nonneg (length_nonneg _) uP.le) (div_nonneg (length_nonneg _) uP.le))]
       ring
     exact hp.trans_eq hprod.symm
@@ -246,28 +249,28 @@ theorem sharp_area (hR : R≤comparisonRadius) (hb : D.B=13) :
 
 /-- Radius-normalized area bound, retaining the actual radius of each triangle. -/
 theorem sharp_area_actual (hR : R≤comparisonRadius) (hb : D.B=13) :
-    (42219/1000)*D.rho^2 < ∑ f : VoronoiFace D.center, VoronoiStarArea.area f := by
+    (42219/1000)*D.rho^2 < ∑ f : VoronoiFace D.center, Geometry.UnitDiskVoronoi.VoronoiStarArea.area f := by
   have hu := D.rho_lt.le.trans hR
   have hs := (sq_le_sq₀ D.radius_nonneg (D.radius_nonneg.trans hu)).mpr hu
   exact (mul_le_mul_of_nonneg_left hs (by norm_num)).trans_lt (sharp_area D hR hb)
 
 private theorem face_area_upper (f : VoronoiFace D.center) :
-    VoronoiStarArea.area f ≤ D.rho^2 * (3*Real.sqrt 3/4) := by
+    Geometry.UnitDiskVoronoi.VoronoiStarArea.area f ≤ D.rho^2 * (3*Real.sqrt 3/4) := by
   obtain ⟨z,hz⟩ := Finset.card_pos.mp (show 0<f.val.card by rw [f.card]; decide)
   let s : IncidentFace D.center z := ⟨f,hz⟩
-  have hu := (VoronoiStarArea.area_at_site D.normalizedCover s).trans
-    (VoronoiStarArea.one_triangle D.normalizedCover s)
+  have hu := (Geometry.UnitDiskVoronoi.VoronoiStarArea.area_at_site D.normalizedCover s).trans
+    (Geometry.UnitDiskVoronoi.VoronoiStarArea.one_triangle D.normalizedCover s)
   have h₁ : Real.pi/3∈Set.Icc (0:ℝ) (Real.pi/3) := by constructor <;> linarith [Real.pi_pos]
   have h₂ : faceAngle s∈Set.Icc (0:ℝ) Real.pi := angle_mem_Icc _ _
-  have hh := VoronoiStarArea.supporting h₁ h₂
-  norm_num [VoronoiStarArea.slope,VoronoiStarArea.height,Real.cos_pi_div_three,Real.sin_pi_div_three] at hh
+  have hh := Geometry.UnitDiskVoronoi.VoronoiStarArea.supporting h₁ h₂
+  norm_num [Geometry.UnitDiskVoronoi.VoronoiStarArea.slope,Geometry.UnitDiskVoronoi.VoronoiStarArea.height,Real.cos_pi_div_three,Real.sin_pi_div_three] at hh
   exact hu.trans (mul_le_mul_of_nonneg_left (by linarith only [hh]) (sq_nonneg D.rho))
 
 /-- Every normalized competitor with thirteen original boundary owners needs 24 disks.
 The signed integral is over the true exposed Voronoi triangles and the full owner cycle. -/
 theorem twenty_four_le (hR : R ≤ comparisonRadius) (hb : D.B=13) : 24≤D.m := by
   by_contra! hm
-  have count := BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  have count := Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   have hF : Fintype.card (VoronoiFace D.center)≤31 := by
     rw [Fintype.card_coe]
     change (voronoiFaces D.center).card + D.B + 2 = 2*D.m at count
@@ -285,4 +288,4 @@ theorem twenty_four_le (hR : R ≤ comparisonRadius) (hb : D.B=13) : 24≤D.m :=
   nlinarith only [hl',hu,hh',sq_pos_of_pos hr,mul_lt_mul_of_pos_left h₃ (sq_pos_of_pos hr)]
 
 end
-end DiskCovering.N24.Minimality.B13OwnerArea
+end DiskCovering.N24.Lower.Minimality.B13OwnerArea

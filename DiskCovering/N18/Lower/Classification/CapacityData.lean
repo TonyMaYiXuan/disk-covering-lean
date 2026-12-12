@@ -11,9 +11,9 @@ by the proved capacity concavity.
 Source SHA256: 84efd93fa5b2d1f57ae6edfdaddfd2b9c3cb10e595bb95b17c736b49fbad1335
 -/
 
-namespace DiskCovering.N18.Classification.CapacityData
+namespace DiskCovering.N18.Lower.Classification.CapacityData
 
-open Capacity
+open DiskCovering.N18.Lower.Classification.Capacity
 
 def line0 : Line where
   kind := .F
@@ -199,4 +199,4 @@ theorem line3_sound :
   simpa only [line3, Rat.cast_div, Rat.cast_ofNat] using
     line3.sound line3_check (actual_concavity .J)
 
-end DiskCovering.N18.Classification.CapacityData
+end DiskCovering.N18.Lower.Classification.CapacityData

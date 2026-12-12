@@ -5,6 +5,8 @@ public import DiskCovering.N26.Configuration
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
+open DiskCovering.N26.Root (reflectX reflectY antipode)
+open Geometry.Basic (cross dot sqNorm vadd vsmul vsub)
 noncomputable section
 
 theorem dist_comm (p q : Point) : sqDist p q = sqDist q p := by unfold sqDist; ring

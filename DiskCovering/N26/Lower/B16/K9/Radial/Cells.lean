@@ -5,10 +5,12 @@ public import DiskCovering.N26.Lower.Residual.StarSixBudget
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineRadial
+namespace DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial
+open DiskCovering.N26.Lower.Exact (workingUpper_pos)
+open DiskCovering.N26.Lower.Residual (price)
 
-open B16Ring.AttachmentDomain B16Ring.AttachmentCosts _root_.DiskCovering.N26.Residual.Star _root_.DiskCovering.Interval VectorAngle HarmonicCircleMass
-open _root_.DiskCovering.N26.Residual.Star.Envelope (Association Table smallTree smallTree_sound Q testUp endpointUp endpointUp_sound E readTable)
+open Ring.Residual.B16Ring.AttachmentDomain Ring.Residual.B16Ring.AttachmentCosts DiskCovering.N26.Lower.Residual.Star DiskCovering.Exact.Interval DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.Circle.HarmonicCircleMass
+open DiskCovering.N26.Lower.Residual.Star.Envelope (Association Table smallTree smallTree_sound Q testUp endpointUp endpointUp_sound E readTable)
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,7 +22,7 @@ structure Row where
   far : Nat
   unused : Nat
 
-def Row.starRow (r : Row) : Star.Six.Row :=
+def Row.starRow (r : Row) : DiskCovering.N26.Lower.Residual.Star.Six.Row :=
   ⟨r.lo,r.hi,r.price.linear,r.price.quadratic,0,0,fun _ => 0,0,0,0⟩
 
 def Row.limit (r : Row) (n : Bool) : ℝ := if n then r.near else r.far
@@ -31,7 +33,7 @@ def Row.cell (r : Row) (t : Bounds) (v l h : ℚ) : Bool :=
   decide (t.hi<l-2 ∨ (2<l ∧ 1<t.lo ∧ f≤r.far ∧ (2+r.hi<t.lo ∨ f+p.star*v≤r.near)))
 
 def Row.checkT (r : Row) (t : Bounds) (v : ℚ) : Bool :=
-  (decide (2+r.hi<t.lo) || Star.Six.starCheck r.price.linear r.price.quadratic r.lo r.hi t v) &&
+  (decide (2+r.hi<t.lo) || DiskCovering.N26.Lower.Residual.Star.Six.starCheck r.price.linear r.price.quadratic r.lo r.hi t v) &&
     smallTree (r.cell t v) 21 (326/100) (427/100)
 
 theorem Row.checkT_sound (r : Row) (hp : r.starRow.positive)
@@ -67,7 +69,7 @@ theorem Row.checkT_sound (r : Row) (hp : r.starRow.positive)
     have star : capMass (r.price.linear:ℝ) (r.price.quadratic:ℝ) a.T a.S (a.X^2)≤(v:ℝ) := by
       rcases Bool.or_eq_true_iff.mp sc with out|pass
       · exact False.elim (cant hn (of_decide_eq_true out))
-      · exact Star.Six.starCheck_sound gamma hp.1 pass a ht hx hn
+      · exact DiskCovering.N26.Lower.Residual.Star.Six.starCheck_sound gamma hp.1 pass a ht hx hn
     have bound := near.resolve_left (fun h => cant hn h)
     have limit : 1000000*(endpointUp ⟨l,h⟩ t:ℝ)+(phiList r.price.circles t:ℝ)+
         (ownUp r.price ⟨l,h⟩:ℝ)+(r.price.star:ℝ)*(v:ℝ)≤(r.near:ℝ) := by exact_mod_cast bound
@@ -95,8 +97,8 @@ def Row.measure (r : Row) (q : Nat × Nat) : Prop :=
 
 instance (r : Row) (q : Nat × Nat) : Decidable (r.measure q) := by unfold Row.measure; infer_instance
 
-def Row.ok (r : Row) (code : CompactData.Payload) : Bool :=
-  match CompactData.parse code (readTable 22) with
+def Row.ok (r : Row) (code : Exact.Certificate.CompactStream.Payload) : Bool :=
+  match Exact.Certificate.CompactStream.parse code (readTable 22) with
   | none => false
   | some t =>
     decide (r.starRow.positive ∧ r.far≤r.near ∧
@@ -113,11 +115,11 @@ structure Accepted (r : Row) : Prop extends CircleInputs r where
   higher : r.far≤r.near
   gap : (5*r.near+4*r.far+7*r.unused:ℚ)<
     piLower*(1000000+r.price.outer+r.price.star+weight r.price.circles)
-  owner : ∀ o∈Set.Icc (326/100:ℝ) (427/100),B16Ring.AttachmentCosts.ownerCost r.price o≤(r.unused:ℝ)
+  owner : ∀ o∈Set.Icc (326/100:ℝ) (427/100),Ring.Residual.B16Ring.AttachmentCosts.ownerCost r.price o≤(r.unused:ℝ)
   association : ∀ a : Association,a.X∈Set.Icc (r.lo:ℝ) (r.hi:ℝ) → associationCost r.price a false≤r.limit a.near
 
-theorem Row.accepted {r : Row} {c : CompactData.Payload} (ok : r.ok c=true) : Accepted r := by
-  cases tree : CompactData.parse c (readTable 22) with
+theorem Row.accepted {r : Row} {c : Exact.Certificate.CompactStream.Payload} (ok : r.ok c=true) : Accepted r := by
+  cases tree : Exact.Certificate.CompactStream.parse c (readTable 22) with
   | none => simp [Row.ok,tree] at ok
   | some t =>
     simp only [Row.ok,tree,Bool.and_eq_true,decide_eq_true_eq] at ok
@@ -127,7 +129,7 @@ theorem Row.accepted {r : Row} {c : CompactData.Payload} (ok : r.ok c=true) : Ac
       List.all_eq_true.mpr (fun q hq => decide_eq_true ((good q hq).1))
     refine ⟨⟨pos,good⟩,higher,gap,?_,?_⟩
     · intro o ho
-      apply smallTree_sound (P:=fun y => B16Ring.AttachmentCosts.ownerCost r.price y≤(r.unused:ℝ)) (fun chk y hy => ?_) owners
+      apply smallTree_sound (P:=fun y => Ring.Residual.B16Ring.AttachmentCosts.ownerCost r.price y≤(r.unused:ℝ)) (fun chk y hy => ?_) owners
         (by simpa only [Contains,Set.mem_Icc,Rat.cast_div,Rat.cast_ofNat] using ho)
       obtain ⟨h,u⟩ := of_decide_eq_true chk
       exact (own_sound r.price valid h hy).trans (by exact_mod_cast u)
@@ -136,4 +138,4 @@ theorem Row.accepted {r : Row} {c : CompactData.Payload} (ok : r.ok c=true) : Ac
         (by simpa only [Contains,Set.mem_Icc,Rat.cast_div,Rat.cast_ofNat] using a.t_range) hx
 
 end
-end DiskCovering.N26.Residual.B16NineRadial
+end DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial

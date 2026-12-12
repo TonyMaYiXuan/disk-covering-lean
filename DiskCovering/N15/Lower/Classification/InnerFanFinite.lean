@@ -12,9 +12,9 @@ triangle ordering, every endpoint pair, and every absent/oriented state.
 They contain no geometric classifier assumption.
 -/
 
-namespace DiskCovering.N15.Classification.InnerFanFinite
+namespace DiskCovering.N15.Lower.Classification.InnerFanFinite
 
-open DiskCovering.FiniteTriangleFan
+open Geometry.FiniteComplex.FiniteTriangleFan
 open Function
 
 def orientationState {n : ℕ} (canonical actual : Triangle n) : Fin 3 :=
@@ -126,4 +126,4 @@ theorem signed_incidence_bounds {positive negative : ℕ}
       (positive : ℤ) - (negative : ℤ) ≤ 1 := by
   omega
 
-end DiskCovering.N15.Classification.InnerFanFinite
+end DiskCovering.N15.Lower.Classification.InnerFanFinite

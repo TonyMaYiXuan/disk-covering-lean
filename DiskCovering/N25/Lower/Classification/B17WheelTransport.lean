@@ -14,11 +14,13 @@ star used by the existing seven-wheel capacity theorem and transports its
 signed turn from the actual central boundary.
 -/
 
-namespace DiskCovering.N25.Classification.B17WheelTransport
+namespace DiskCovering.N25.Lower.Classification.B17WheelTransport
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Rod (orient)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralPatchBoundary
-open CentralPatchIncidence VoronoiFaceOrientation VoronoiInteriorLink VoronoiStarBudget
-open B17CoreCatalog CapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.CentralPatch.CentralPatchIncidence DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open DiskCovering.N25.Lower.Classification.B17CoreCatalog DiskCovering.N25.Lower.Classification.CapacityGeometry
 open scoped Classical BigOperators
 noncomputable section
 
@@ -46,8 +48,8 @@ structure WheelConditions {ρ : ℝ} (C : Prepared25 ρ)
 theorem b17_conditions {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (hB : C.boundary.count = 17) :
     WheelConditions C D where
-  size_seven := B17CoreActual.boundary_size C D hB
-  origin_neighbors_shell := B17CoreActual.origin_neighbors_shell C hB
+  size_seven := DiskCovering.N25.Lower.Classification.B17CoreActual.boundary_size C D hB
+  origin_neighbors_shell := DiskCovering.N25.Lower.Classification.B17CoreActual.origin_neighbors_shell C hB
 
 theorem inside_vertices {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (_W : WheelConditions C D)
@@ -62,7 +64,7 @@ theorem inside_vertices {ρ : ℝ} (C : Prepared25 ρ)
     SimpleGraph.Adj.symm (G := siteGraph C.center) (hHub (finRotate D.size i))
   let g : VoronoiFace C.center :=
     ⟨{C.originSite.val, D.vertex i, D.vertex (finRotate D.size i)},
-      VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover
         C.private_points (hHub i) hLR hRH⟩
   have hg : g ∈ pairFaces C.center C.centralBlock (D.vertex i) (D.vertex (finRotate D.size i)) := by
     apply mem_pairFaces.mpr
@@ -118,9 +120,9 @@ theorem wheelFace_injective {ρ : ℝ} (C : Prepared25 ρ)
     · exact hub_ne_vertex C D j hm
     · exact hub_ne_vertex C D (finRotate D.size j) hm
   rw [Finset.erase_insert hni, Finset.erase_insert hnj] at hp
-  have hedge : VoronoiCycleFilling.edgeOfAdjacent
+  have hedge : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent
       (rim_endpoints C.normalizedCover (edge_mem_rim C D i)).2.2 =
-      VoronoiCycleFilling.edgeOfAdjacent
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent
       (rim_endpoints C.normalizedCover (edge_mem_rim C D j)).2.2 := by
     apply Subtype.ext
     exact hp
@@ -146,7 +148,7 @@ theorem wheelFace_surjective {ρ : ℝ} (C : Prepared25 ρ)
   have hnext : finRotate D.size j = i := (finRotate D.size).apply_symm_apply i
   have hij : i ≠ j := by
     intro he
-    exact Data.consecutive_ne C.normalizedCover D j
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data.consecutive_ne C.normalizedCover D j
       (congrArg D.vertex (he.symm.trans hnext.symm))
   let fi := wheelFace C D W hHub i
   let fj := wheelFace C D W hHub j
@@ -165,7 +167,7 @@ theorem wheelFace_surjective {ρ : ℝ} (C : Prepared25 ρ)
   have hfg : fi.val ≠ fj.val := by
     intro he
     exact hij (wheelFace_injective C D W hHub (Subtype.ext he))
-  have hTcard : T.card = 2 := VoronoiInteriorLink.interior_pair_faces_card
+  have hTcard : T.card = 2 := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.interior_pair_faces_card
     C.normalizedCover (mem_interiorSites.mp C.originSite.property) hHa
   have hT : T = {fi.val, fj.val} := by
     have hsub : ({fi.val, fj.val} : Finset _) ⊆ T := by
@@ -230,7 +232,7 @@ theorem wheel_face_turn {ρ : ℝ} (C : Prepared25 ρ)
     (hHub : ∀ i, VoronoiAdjacent C.center C.originSite.val (D.vertex i))
     (i : Fin D.size) :
     starTurn C C.originSite.val (wheelFace C D W hHub i) =
-      SignedAngle.turn (C.center (D.vertex i)) (C.center (D.vertex (finRotate D.size i))) := by
+      DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (D.vertex i)) (C.center (D.vertex (finRotate D.size i))) := by
   let f := wheelFace C D W hHub i
   obtain ⟨d, hd, _, _, _, hrd, hld, hpos⟩ := directed_edge_owners C.normalizedCover
     (D.insideFace i) (D.inside_edge i)
@@ -289,22 +291,22 @@ theorem exclude_full_hub {ρ : ℝ} (C : Prepared25 ρ)
 
 theorem exclude_role {ρ : ℝ} (C : Prepared25 ρ)
     (D : Data C.center C.centralBlock) (hB : C.boundary.count = 17)
-    (hrole : SameRole 2 (pullChords (B17CoreActual.graph C D hB))
-      (pullNeighbors (B17CoreActual.graph C D hB))) : False := by
+    (hrole : SameRole 2 (pullChords (DiskCovering.N25.Lower.Classification.B17CoreActual.graph C D hB))
+      (pullNeighbors (DiskCovering.N25.Lower.Classification.B17CoreActual.graph C D hB))) : False := by
   obtain ⟨shift, reverse, _, hN⟩ := hrole
   have hEars : roleEars 2 = ∅ := by decide +kernel
-  have hall (v : Shell) : B17CoreActual.graph C D hB 7 (shellVertex v) := by
-    have hv : v ∈ pullNeighbors (B17CoreActual.graph C D hB) := by
+  have hall (v : Shell) : DiskCovering.N25.Lower.Classification.B17CoreActual.graph C D hB 7 (shellVertex v) := by
+    have hv : v ∈ pullNeighbors (DiskCovering.N25.Lower.Classification.B17CoreActual.graph C D hB) := by
       rw [hN]
       obtain ⟨w, hw⟩ := (turnVertex_bijective shift reverse).2 v
       exact Finset.mem_image.mpr ⟨w, by simp [roleNeighbors,hEars], hw⟩
     exact (Finset.mem_filter.mp hv).2
   apply exclude_full_hub C D (b17_conditions C D hB)
   intro i
-  have hi := hall (Fin.cast (B17CoreActual.boundary_size C D hB) i)
-  simpa only [B17CoreActual.graph, B17CoreActual.label_hub,
-    B17CoreActual.label_shell, B17CoreActual.shellLabel_cast] using hi
+  have hi := hall (Fin.cast (DiskCovering.N25.Lower.Classification.B17CoreActual.boundary_size C D hB) i)
+  simpa only [DiskCovering.N25.Lower.Classification.B17CoreActual.graph, DiskCovering.N25.Lower.Classification.B17CoreActual.label_hub,
+    DiskCovering.N25.Lower.Classification.B17CoreActual.label_shell, DiskCovering.N25.Lower.Classification.B17CoreActual.shellLabel_cast] using hi
 
 
 end
-end DiskCovering.N25.Classification.B17WheelTransport
+end DiskCovering.N25.Lower.Classification.B17WheelTransport

@@ -5,8 +5,8 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
-open FiniteBoundaryIntegral
+namespace DiskCovering.N26.Lower.Residual.Star
+open Geometry.FiniteComplex.FiniteBoundaryIntegral
 open scoped Classical BigOperators
 noncomputable section
 
@@ -71,4 +71,4 @@ theorem sum_ge_boundary (unique : ∀ f g e, e∈edges f → e∈edges g → f=g
   linarith only [outside,inside,split]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

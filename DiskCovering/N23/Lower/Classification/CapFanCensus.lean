@@ -7,9 +7,10 @@ public import DiskCovering.N23.Lower.Classification.FanPaths
 /-! The original exterior face census with arbitrary outer caps.
 Completeness comes from each actual exterior star path. It does not
 assume that the remaining outer boundary has already been relabelled. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi CentralBarrier
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -40,7 +41,7 @@ theorem nonouter_exterior_has_shallow (hq : D.outsideCentral.card=0)
     ⟨hvo,D.witness f,D.witness_nearest f hvf,D.witness_nearest f hof⟩
   have hs : v∈D.centralShell := by
     refine Finset.mem_inter.mpr ⟨hvQ,?_⟩
-    exact Finset.mem_filter.mpr ⟨TwoLayerBoundaryCount.mem_interiorSites.mpr hv,⟨o,ho,hadj⟩⟩
+    exact Finset.mem_filter.mpr ⟨DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mpr hv,⟨o,ho,hadj⟩⟩
   change v ∈ D.centralBlock ∩ shellSites D.center at hs
   rw [←D.centralBoundary.vertex_image] at hs
   obtain ⟨i,_,hi⟩:=Finset.mem_image.mp hs
@@ -58,7 +59,7 @@ theorem exterior_face_fan_or_rim_or_cap (hq : D.outsideCentral.card=0)
   obtain ⟨j,hj⟩:=S.face_complete f ((D.mem_exteriorFaces f).mp hf) hi
   by_cases hj0 : j.val=0
   · have he : j=⟨0,by have h:=D.externalStar_three_le i;omega⟩ := Fin.ext hj0
-    refine Or.inr (Or.inl ⟨VoronoiAnnulusLink.previous D.centralBoundary i,?_⟩)
+    refine Or.inr (Or.inl ⟨DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous D.centralBoundary i,?_⟩)
     rw [←D.externalStar_first_face,←he]
     exact hj
   · by_cases hjlast : j.val=S.length-2
@@ -211,4 +212,4 @@ theorem b15_three_caps_fan_sum (hB : D.B=15) (hc : D.capCount=3)
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

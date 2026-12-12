@@ -9,16 +9,18 @@ Repeated supports are handled by the net angle of a whole chain.  No sum
 of absolute edge angles is substituted for that net-angle estimate.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
-open DiskCovering.AngleIncrement
-open DiskCovering.UnitDiskVoronoi
+open Geometry.Basic.AngleIncrement
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators RealInnerProductSpace
 open InnerProductGeometry
 
 noncomputable section
 
 namespace PreparedCover
+open Geometry.Basic (length length_nonneg length_sq length_vsub_triangle sqNorm vsub)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -133,6 +135,7 @@ theorem owner_three_chain {j : Fin G.boundary.count} {w x y z : Point}
 end PreparedCover
 
 namespace LocalCycle
+open Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} {k : ℕ} (L : LocalCycle G k)
 
@@ -200,15 +203,15 @@ theorem increment_abs_lt (i : Fin k) : |L.increment i| < 2 * Real.pi / 3 := by
 
 theorem unit_price (i : Fin k) : |L.increment i| <
     2 * Real.pi * (149 / 500 - G.arc (L.support i)) := by
-  simpa only [increment, SmallCyclePrice.unitSlopePrice, Rat.cast_one, Rat.cast_div,
+  simpa only [increment, DiskCovering.N17.Lower.Classification.SmallCyclePrice.unitSlopePrice, Rat.cast_one, Rat.cast_div,
     Rat.cast_ofNat, one_mul] using SmallCyclePrice.Price.edge_price
-      SmallCyclePrice.unitSlopePrice SmallCyclePrice.unitSlopePrice_checked L i
+      DiskCovering.N17.Lower.Classification.SmallCyclePrice.unitSlopePrice DiskCovering.N17.Lower.Classification.SmallCyclePrice.unitSlopePrice_checked L i
 
 theorem seven_fifths_price (i : Fin k) : |L.increment i| <
     2 * Real.pi * (3177 / 10000 - (7 / 5) * G.arc (L.support i)) := by
-  simpa only [increment, SmallCyclePrice.sevenFifthsPrice, Rat.cast_div,
+  simpa only [increment, DiskCovering.N17.Lower.Classification.SmallCyclePrice.sevenFifthsPrice, Rat.cast_div,
     Rat.cast_ofNat] using SmallCyclePrice.Price.edge_price
-      SmallCyclePrice.sevenFifthsPrice SmallCyclePrice.sevenFifthsPrice_checked L i
+      DiskCovering.N17.Lower.Classification.SmallCyclePrice.sevenFifthsPrice DiskCovering.N17.Lower.Classification.SmallCyclePrice.sevenFifthsPrice_checked L i
 
 def reindex (τ : Equiv.Perm (Fin k))
     (hτ : ∀ i, τ (finRotate k i) = finRotate k (τ i)) : LocalCycle G k where
@@ -229,4 +232,4 @@ theorem angleSum_reindex (τ : Equiv.Perm (Fin k))
 
 end LocalCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

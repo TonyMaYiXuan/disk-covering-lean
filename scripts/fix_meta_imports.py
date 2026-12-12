@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add Lean 4.36 meta imports for native decisions in selected DiskCovering cases."""
+"""Add Lean 4.36.0 meta imports for native decisions in selected DiskCovering cases."""
 
 import argparse
 from collections.abc import Iterable, Iterator
@@ -280,7 +280,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", nargs="+", type=int, metavar="N", help="case number to scan (repeatable)")
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1],
-                        help="Lean 4.36 repository root (defaults to this script's repository)")
+                        help="Lean 4.36.0 repository root (defaults to this script's repository)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="preview imports without writing")
     mode.add_argument("--check", action="store_true", help="exit 1 if any imports would be added")

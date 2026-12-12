@@ -9,7 +9,7 @@ meta import DiskCovering.N15.Upper.Data
 the original contact edges and the four retained rational slack witnesses;
 it does not duplicate the face list or any coordinate table. -/
 namespace DiskCovering.N15.Upper
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
 /-- The equal-node case is included so that a center covers itself. -/
 def linked (a b : ℕ) : Bool :=

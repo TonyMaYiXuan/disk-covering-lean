@@ -13,7 +13,8 @@ unused boundary owner never disappears from the total budget.  Both lists
 are restrictions of the one physical boundary-cycle arc function.
 -/
 
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -111,24 +112,24 @@ theorem used_omitted_disjoint (i : Fin C.K) (j : Fin (D.B-C.K)) :
   exact (Finset.mem_sdiff.mp (C.omittedOwner_mem j)).2 hi
 
 theorem actual_arc_partition_sum :
-    (∑ i : Fin C.K, D.arc (C.usedOwner i)) +
-      (∑ j : Fin (D.B-C.K), D.arc (C.omittedOwner j)) = 1 := by
-  have hu : (∑ i : Fin C.K, D.arc (C.usedOwner i)) =
-      ∑ j ∈ C.supportOwners, D.arc j := by
+    (∑ i : Fin C.K, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)) +
+      (∑ j : Fin (D.B-C.K), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.omittedOwner j)) = 1 := by
+  have hu : (∑ i : Fin C.K, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)) =
+      ∑ j ∈ C.supportOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     unfold usedOwner K
-    exact sum_finset_enumeration C.supportOwners C.supportOwners.equivFin D.arc
-  have ho : (∑ j : Fin (D.B-C.K), D.arc (C.omittedOwner j)) =
-      ∑ j ∈ C.omittedOwners, D.arc j := by
+    exact sum_finset_enumeration C.supportOwners C.supportOwners.equivFin (Energy.Analytic.RadialStrictVoronoiCover.arc D)
+  have ho : (∑ j : Fin (D.B-C.K), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.omittedOwner j)) =
+      ∑ j ∈ C.omittedOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     unfold omittedOwner
     exact sum_finset_enumeration C.omittedOwners
-      (Finset.equivFinOfCardEq C.omitted_card) D.arc
+      (Finset.equivFinOfCardEq C.omitted_card) (Energy.Analytic.RadialStrictVoronoiCover.arc D)
   rw [hu, ho]
-  have hs : (∑ j ∈ C.omittedOwners, D.arc j) =
-      (∑ j, D.arc j) - ∑ j ∈ C.supportOwners, D.arc j := by
+  have hs : (∑ j ∈ C.omittedOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j) =
+      (∑ j, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j) - ∑ j ∈ C.supportOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     exact Finset.sum_sdiff_eq_sub (Finset.subset_univ C.supportOwners)
-  rw [hs, D.arc_sum]
+  rw [hs, (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
   ring
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

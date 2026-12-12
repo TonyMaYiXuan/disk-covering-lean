@@ -5,7 +5,8 @@ meta import DiskCovering.N26.Lower.Classification.UniformTransport
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification.Uniform
+namespace DiskCovering.N26.Lower.Classification.Uniform
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
 def transportEntries : List Entry := [
   ⟨179559334430869551681107918976,0,false,3,1,24,19⟩,
@@ -101,4 +102,4 @@ theorem entry_map {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     Nonempty (CandidateMap D) :=
   sound D e (List.all_eq_true.mp transport_checked e he) p
 
-end DiskCovering.N26.Classification.Uniform
+end DiskCovering.N26.Lower.Classification.Uniform

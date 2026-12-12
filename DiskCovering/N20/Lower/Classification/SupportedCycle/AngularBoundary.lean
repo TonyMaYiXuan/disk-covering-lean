@@ -16,9 +16,11 @@ edges stay at distance at least 1-3ρ from zero, so the angular sum is continuou
 there.  This handles a site or an internal III edge passing through zero.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Rod (orient)
+open Geometry.Basic (InTriangle PreparedCover cross length length_le_of_sq_le sqNorm vsub)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount AngularStep
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep
 open scoped BigOperators
 noncomputable section
 
@@ -138,8 +140,8 @@ theorem boundaryAngle_at_probe (hρ : ρ < 1/3) {x : Point}
     (hxsmall : sqNorm x ≤ (1/10 : ℝ)^2) (hxmargin : 3*ρ+length x < 1) :
     2*Real.pi ≤ boundaryAngle C x := by
   classical
-  obtain ⟨f,hftri⟩ := OriginFace.nearby_actual_face C hρ x hxsmall
-  have hinner := OriginFace.containing_face_all_inner C f x hftri hxmargin
+  obtain ⟨f,hftri⟩ := DiskCovering.N20.Lower.Classification.OriginFace.nearby_actual_face C hρ x hxsmall
+  have hinner := DiskCovering.N20.Lower.Classification.OriginFace.containing_face_all_inner C f x hftri hxmargin
   have hf : f ∈ innerFaces C.center := mem_innerFaces.mpr (fun i hi =>
     mem_interiorSites.mpr (hinner i hi))
   have hsum : faceAngle f x ≤ ∑ g ∈ innerFaces C.center, faceAngle g x :=
@@ -174,7 +176,7 @@ theorem boundaryAngle_at_origin (hρ : ρ < 1/3) :
 the correct original interior labels.  Every edge carries an actual BII
 guard by innerBoundary_actual_guard. -/
 theorem exists_actual_angular_cycle (hρ : ρ < 1/3) :
-    ∃ cycle : FiniteDirectedCycles.SimpleCycle (innerBoundary C.center),
+    ∃ cycle : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle (innerBoundary C.center),
       3 ≤ cycle.length ∧ cycle.length ≤ (interiorSites C.center).card ∧
       (∑ i : Fin cycle.length,
         step (C.center (cycle.vertex i))
@@ -190,4 +192,4 @@ theorem exists_actual_angular_cycle (hρ : ρ < 1/3) :
   rwa [h] at hne
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

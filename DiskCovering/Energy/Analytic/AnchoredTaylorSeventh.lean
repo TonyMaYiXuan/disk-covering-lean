@@ -9,7 +9,7 @@ remainder. Taylor orders nine and ten at zero retain the first vanishing
 coefficient and give exactly the two tails used by the original angular
 remainder checker. The proof holds on the whole real line and includes
 t=0; no removable quotient or strict subdivision boundary is used. -/
-namespace DiskCovering.AnchoredTaylorSeventh
+namespace DiskCovering.Energy.Analytic.AnchoredTaylorSeventh
 
 open Set
 noncomputable section
@@ -160,10 +160,10 @@ theorem remainder_seventh_lower {c s T t : ℝ} (hT : |t|≤T) :
 theorem anchored_remainder_seventh_lower {a T t : ℝ} (hT : |t|≤T) :
     (seventh (Real.cos a) (Real.sin a) t-
       (|Real.cos a| *T^8/1814400+|Real.sin a| *T^9/19958400))*t^2 ≤
-      AnchoredTaylor.remainder a t := by
-  rw [AnchoredTaylor.remainder_identity]
+      DiskCovering.Energy.Analytic.AnchoredTaylor.remainder a t := by
+  rw [DiskCovering.Energy.Analytic.AnchoredTaylor.remainder_identity]
   exact remainder_seventh_lower hT
 
 
 end
-end DiskCovering.AnchoredTaylorSeventh
+end DiskCovering.Energy.Analytic.AnchoredTaylorSeventh

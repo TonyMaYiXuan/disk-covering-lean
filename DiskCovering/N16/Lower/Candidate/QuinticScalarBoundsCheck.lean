@@ -10,10 +10,10 @@ meta import DiskCovering.N16.Lower.NativeKernel
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticScalarFastBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding
 
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticMatrixFastBinding
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticMatrixFastBinding
 open DiskCovering.N16.Lower.NativeKernel
 
 private theorem array_ofFn_get! {α : Type} [Inhabited α] {n : Nat}
@@ -57,22 +57,22 @@ private theorem maskCount5_eq_fastMaskCount (mask b : Nat) :
 private theorem scalarUpperLoop_eq (b e m : Nat) (acc : Int)
     (he : e < 54) (hm : m ≤ 67) :
     scalarUpperLoop
-      (buildScalarU QuinticData.words)
-      (buildScalarV QuinticData.words)
-      (buildScalarRem QuinticData.words)
-      (buildBlockTc QuinticData.words (buildScalarMeta QuinticData.words)
+      (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildBlockTc DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
         (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
-      (buildBlockTs QuinticData.words (buildScalarMeta QuinticData.words)
+      (buildBlockTs DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
         (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
       (e * 67) m acc = scalarUpperFast.loop b e m acc := by
   have aux : ∀ r, m + r = 67 →
       scalarUpperLoop
-        (buildScalarU QuinticData.words)
-        (buildScalarV QuinticData.words)
-        (buildScalarRem QuinticData.words)
-        (buildBlockTc QuinticData.words (buildScalarMeta QuinticData.words)
+        (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildBlockTc DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
           (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
-        (buildBlockTs QuinticData.words (buildScalarMeta QuinticData.words)
+        (buildBlockTs DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
           (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
         (e * 67) m acc = scalarUpperFast.loop b e m acc := by
     intro r
@@ -89,70 +89,70 @@ private theorem scalarUpperLoop_eq (b e m : Nat) (acc : Int)
         have hidx : e * 67 + m < 54 * 67 := by omega
         have hdiv : (e * 67 + m) / 67 = e := by omega
         have hmod : (e * 67 + m) % 67 = m := by omega
-        have hu : (buildScalarU QuinticData.words)[e * 67 + m]! =
+        have hu : (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)[e * 67 + m]! =
             intAt (scalarOffset + 165 * m + 3 + 3 * e) := by
           rw [buildScalarU]
           have h := array_ofFn_get! (n := 54 * 67)
-            (fun idx => wAt QuinticData.words (scalarOff + 165 * (idx.val % 67) + 3 + 3 * (idx.val / 67)))
+            (fun idx => wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (scalarOff + 165 * (idx.val % 67) + 3 + 3 * (idx.val / 67)))
             ⟨e * 67 + m, hidx⟩
           rw [h]
           dsimp only
           rw [hdiv, hmod]
           rfl
-        have hv : (buildScalarV QuinticData.words)[e * 67 + m]! =
+        have hv : (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)[e * 67 + m]! =
             intAt (scalarOffset + 165 * m + 4 + 3 * e) := by
           rw [buildScalarV]
           have h := array_ofFn_get! (n := 54 * 67)
-            (fun idx => wAt QuinticData.words (scalarOff + 165 * (idx.val % 67) + 4 + 3 * (idx.val / 67)))
+            (fun idx => wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (scalarOff + 165 * (idx.val % 67) + 4 + 3 * (idx.val / 67)))
             ⟨e * 67 + m, hidx⟩
           rw [h]
           dsimp only
           rw [hdiv, hmod]
           rfl
-        have hrem : (buildScalarRem QuinticData.words)[e * 67 + m]! =
+        have hrem : (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)[e * 67 + m]! =
             intAt (scalarOffset + 165 * m + 5 + 3 * e) * 100000000 := by
           rw [buildScalarRem]
           have h := array_ofFn_get! (n := 54 * 67)
-            (fun idx => wAt QuinticData.words (scalarOff + 165 * (idx.val % 67) + 5 + 3 * (idx.val / 67)) * 100000000)
+            (fun idx => wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (scalarOff + 165 * (idx.val % 67) + 5 + 3 * (idx.val / 67)) * 100000000)
             ⟨e * 67 + m, hidx⟩
           rw [h]
           dsimp only
           rw [hdiv, hmod]
           rfl
-        have hmeta : (buildScalarMeta QuinticData.words)[m]! =
+        have hmeta : (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)[m]! =
             { r36 := (intAt (scalarOffset + 165 * m)).toNat * 36
               posMask := (intAt (scalarOffset + 165 * m + 1)).toNat
               negMask := (intAt (scalarOffset + 165 * m + 2)).toNat } := by
           rw [buildScalarMeta]
           exact array_ofFn_get! _ ⟨m, hlt⟩
-        have htc : (buildBlockTc QuinticData.words (buildScalarMeta QuinticData.words)
+        have htc : (buildBlockTc DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
               (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))[m]! =
             intAt (2 * ((intAt (scalarOffset + 165 * m)).toNat * 36 +
               fastMaskCount (intAt (scalarOffset + 165 * m + 1)).toNat b * 6 +
               fastMaskCount (intAt (scalarOffset + 165 * m + 2)).toNat b)) := by
           rw [buildBlockTc]
           have h := array_ofFn_get! (n := 67) (fun k : Fin 67 =>
-            let sm := (buildScalarMeta QuinticData.words)[k.val]!
+            let sm := (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)[k.val]!
             let p := maskCount5 sm.posMask (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4)
             let q := maskCount5 sm.negMask (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4)
-            wAt QuinticData.words (2 * (sm.r36 + p * 6 + q))) ⟨m, hlt⟩
+            wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (2 * (sm.r36 + p * 6 + q))) ⟨m, hlt⟩
           rw [h]
           dsimp only
           rw [hmeta]
           dsimp only
           rw [maskCount5_eq_fastMaskCount, maskCount5_eq_fastMaskCount]
           rfl
-        have hts : (buildBlockTs QuinticData.words (buildScalarMeta QuinticData.words)
+        have hts : (buildBlockTs DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
               (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))[m]! =
             intAt (2 * ((intAt (scalarOffset + 165 * m)).toNat * 36 +
               fastMaskCount (intAt (scalarOffset + 165 * m + 1)).toNat b * 6 +
               fastMaskCount (intAt (scalarOffset + 165 * m + 2)).toNat b) + 1) := by
           rw [buildBlockTs]
           have h := array_ofFn_get! (n := 67) (fun k : Fin 67 =>
-            let sm := (buildScalarMeta QuinticData.words)[k.val]!
+            let sm := (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)[k.val]!
             let p := maskCount5 sm.posMask (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4)
             let q := maskCount5 sm.negMask (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4)
-            wAt QuinticData.words (2 * (sm.r36 + p * 6 + q) + 1)) ⟨m, hlt⟩
+            wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (2 * (sm.r36 + p * 6 + q) + 1)) ⟨m, hlt⟩
           rw [h]
           dsimp only
           rw [hmeta]
@@ -160,13 +160,13 @@ private theorem scalarUpperLoop_eq (b e m : Nat) (acc : Int)
           rw [maskCount5_eq_fastMaskCount, maskCount5_eq_fastMaskCount]
           rfl
         have hterm :
-            (buildScalarU QuinticData.words)[e * 67 + m]! *
-              (buildBlockTc QuinticData.words (buildScalarMeta QuinticData.words)
+            (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)[e * 67 + m]! *
+              (buildBlockTc DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
                 (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))[m]! +
-            (buildScalarV QuinticData.words)[e * 67 + m]! *
-              (buildBlockTs QuinticData.words (buildScalarMeta QuinticData.words)
+            (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)[e * 67 + m]! *
+              (buildBlockTs DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
                 (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))[m]! +
-            (buildScalarRem QuinticData.words)[e * 67 + m]! = scalarCoefficientFast b m e := by
+            (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)[e * 67 + m]! = scalarCoefficientFast b m e := by
           rw [hu, hv, hrem, htc, hts]
           rfl
         dsimp only
@@ -176,24 +176,24 @@ private theorem scalarUpperLoop_eq (b e m : Nat) (acc : Int)
 
 private theorem scalarLoopE_eq (b e : Nat) (he : e ≤ 54) :
     scalarLoopE
-      (buildScalarU QuinticData.words)
-      (buildScalarV QuinticData.words)
-      (buildScalarRem QuinticData.words)
-      (buildScalarBounds QuinticData.words)
-      (buildBlockTc QuinticData.words (buildScalarMeta QuinticData.words)
+      (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarBounds DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildBlockTc DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
         (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
-      (buildBlockTs QuinticData.words (buildScalarMeta QuinticData.words)
+      (buildBlockTs DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
         (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
       e = allScalarBoundsCheckFast.loopB.loopE b e := by
   have aux : ∀ r, e + r = 54 →
       scalarLoopE
-        (buildScalarU QuinticData.words)
-        (buildScalarV QuinticData.words)
-        (buildScalarRem QuinticData.words)
-        (buildScalarBounds QuinticData.words)
-        (buildBlockTc QuinticData.words (buildScalarMeta QuinticData.words)
+        (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarBounds DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildBlockTc DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
           (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
-        (buildBlockTs QuinticData.words (buildScalarMeta QuinticData.words)
+        (buildBlockTs DiskCovering.N16.Lower.Candidate.QuinticData.words (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
           (fastIndex b 0) (fastIndex b 1) (fastIndex b 2) (fastIndex b 3) (fastIndex b 4))
         e = allScalarBoundsCheckFast.loopB.loopE b e := by
     intro r
@@ -208,7 +208,7 @@ private theorem scalarLoopE_eq (b e : Nat) (he : e ≤ 54) :
         intro hr
         have hlt : e < 54 := by omega
         rw [scalarLoopE.eq_def, ite_eq_left hlt, allScalarBoundsCheckFast.loopB.loopE, dite_eq_left hlt]
-        have hbnd : (buildScalarBounds QuinticData.words)[e]! = scalarBoundFast e := by
+        have hbnd : (buildScalarBounds DiskCovering.N16.Lower.Candidate.QuinticData.words)[e]! = scalarBoundFast e := by
           rw [buildScalarBounds]
           exact array_ofFn_get! _ ⟨e, hlt⟩
         have hup := scalarUpperLoop_eq b e 0 0 hlt (by omega)
@@ -218,20 +218,20 @@ private theorem scalarLoopE_eq (b e : Nat) (he : e ≤ 54) :
   exact aux (54 - e) (by omega)
 
 private theorem scalarLoopB_eq (b : Nat) (hb : b ≤ 4368) :
-    scalarLoopB QuinticData.words
-      (buildScalarMeta QuinticData.words)
-      (buildScalarU QuinticData.words)
-      (buildScalarV QuinticData.words)
-      (buildScalarRem QuinticData.words)
-      (buildScalarBounds QuinticData.words) b =
+    scalarLoopB DiskCovering.N16.Lower.Candidate.QuinticData.words
+      (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)
+      (buildScalarBounds DiskCovering.N16.Lower.Candidate.QuinticData.words) b =
       allScalarBoundsCheckFast.loopB b := by
   have aux : ∀ r, b + r = 4368 →
-      scalarLoopB QuinticData.words
-        (buildScalarMeta QuinticData.words)
-        (buildScalarU QuinticData.words)
-        (buildScalarV QuinticData.words)
-        (buildScalarRem QuinticData.words)
-        (buildScalarBounds QuinticData.words) b =
+      scalarLoopB DiskCovering.N16.Lower.Candidate.QuinticData.words
+        (buildScalarMeta DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarU DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarV DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarRem DiskCovering.N16.Lower.Candidate.QuinticData.words)
+        (buildScalarBounds DiskCovering.N16.Lower.Candidate.QuinticData.words) b =
         allScalarBoundsCheckFast.loopB b := by
     intro r
     induction r generalizing b with
@@ -245,26 +245,26 @@ private theorem scalarLoopB_eq (b : Nat) (hb : b ≤ 4368) :
         intro hr
         have hlt : b < 4368 := by omega
         rw [scalarLoopB.eq_def, ite_eq_left hlt, allScalarBoundsCheckFast.loopB, dite_eq_left hlt]
-        have hi0 : (wAt QuinticData.words (indexOff + 5 * b)).toNat = fastIndex b 0 := rfl
-        have hi1 : (wAt QuinticData.words (indexOff + 5 * b + 1)).toNat = fastIndex b 1 := rfl
-        have hi2 : (wAt QuinticData.words (indexOff + 5 * b + 2)).toNat = fastIndex b 2 := rfl
-        have hi3 : (wAt QuinticData.words (indexOff + 5 * b + 3)).toNat = fastIndex b 3 := rfl
-        have hi4 : (wAt QuinticData.words (indexOff + 5 * b + 4)).toNat = fastIndex b 4 := rfl
+        have hi0 : (wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (indexOff + 5 * b)).toNat = fastIndex b 0 := rfl
+        have hi1 : (wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (indexOff + 5 * b + 1)).toNat = fastIndex b 1 := rfl
+        have hi2 : (wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (indexOff + 5 * b + 2)).toNat = fastIndex b 2 := rfl
+        have hi3 : (wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (indexOff + 5 * b + 3)).toNat = fastIndex b 3 := rfl
+        have hi4 : (wAt DiskCovering.N16.Lower.Candidate.QuinticData.words (indexOff + 5 * b + 4)).toNat = fastIndex b 4 := rfl
         dsimp only
         rw [hi0, hi1, hi2, hi3, hi4, scalarLoopE_eq b 0 (by omega), ih (b + 1) (by omega) (by omega)]
         cases allScalarBoundsCheckFast.loopB.loopE b 0 <;> rfl
   exact aux (4368 - b) (by omega)
 
 private theorem allScalarBoundsCheckNative_eq :
-    allScalarBoundsCheckNative QuinticData.words = allScalarBoundsCheckFast := by
+    allScalarBoundsCheckNative DiskCovering.N16.Lower.Candidate.QuinticData.words = allScalarBoundsCheckFast := by
   unfold allScalarBoundsCheckNative allScalarBoundsCheckFast
   exact scalarLoopB_eq 0 (by omega)
 
 private theorem allScalarBoundsCheckNative_true :
-    allScalarBoundsCheckNative QuinticData.words = true := by
+    allScalarBoundsCheckNative DiskCovering.N16.Lower.Candidate.QuinticData.words = true := by
   native_decide
 
 theorem allScalarBoundsCheckFast_true : allScalarBoundsCheckFast = true :=
   allScalarBoundsCheckNative_eq.symm.trans allScalarBoundsCheckNative_true
 
-end DiskCovering.N16.Candidate.QuinticScalarFastBinding
+end DiskCovering.N16.Lower.Candidate.QuinticScalarFastBinding

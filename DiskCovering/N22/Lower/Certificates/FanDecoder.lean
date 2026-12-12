@@ -1,13 +1,13 @@
 module
 
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 public import DiskCovering.N22.Lower.Residual.RepeatedEndpointRectangleCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N22.FanDecoder
+namespace DiskCovering.N22.Lower.Certificates.FanDecoder
 
-open CompactData
+open Exact.Certificate.CompactStream
 
 def readScaled (d : ℕ) : Reader ℚ := fun c => do
   let (value, next) ← readNat c
@@ -20,7 +20,7 @@ def readFlag : Reader Bool := fun c => do
   | 1 => return (true, next)
   | _ => none
 
-def readResource : Reader Residual.RectangleGate.ResourceCap := fun c => do
+def readResource : Reader Residual.Compact.RectangleGate.ResourceCap := fun c => do
   let (first, c) ← readScaled (10^12) c
   let (second, c) ← readScaled (10^12) c
   return (⟨first, second⟩, c)
@@ -87,4 +87,4 @@ theorem accepted {T : Type} (check : T → T → Bool) (fallback : T) (data : Op
   | none => simp [accept] at h
   | some pair => cases pair; exact h
 
-end DiskCovering.N22.FanDecoder
+end DiskCovering.N22.Lower.Certificates.FanDecoder

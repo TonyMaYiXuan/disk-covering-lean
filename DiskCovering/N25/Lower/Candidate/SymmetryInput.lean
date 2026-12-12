@@ -11,18 +11,18 @@ public import DiskCovering.N25.Lower.Candidate.PhaseData
 its checker facts. This module checks the complete input/consumer interface
 without evaluating the 3,504 representative matrices. All original scalar,
 identity, coverage, and matrix predicates remain in the gate. -/
-namespace DiskCovering.N25.Candidate.Sixth.Dihedral
+namespace DiskCovering.N25.Lower.Candidate.Sixth.Dihedral
 
-def inputOf (a : Array (Array Int)) : Sixth.Certificate × Certificate :=
+def inputOf (a : Array (Array Int)) : DiskCovering.N25.Lower.Candidate.Sixth.Certificate × Certificate :=
   let rounded := a[0]?.getD #[]
   let tables := a[1]?.getD #[]
-  let scalar : Sixth.Certificate :=
-    { phase := PhaseData.phaseWords,
+  let scalar : DiskCovering.N25.Lower.Candidate.Sixth.Certificate :=
+    { phase := DiskCovering.N25.Lower.Candidate.PhaseData.phaseWords,
       rounded := Array.ofFn (fun m : Mode =>
         (rounded[3*m.val]?.getD 0,rounded[3*m.val+1]?.getD 0,rounded[3*m.val+2]?.getD 0)),
       tables := Array.ofFn (fun k : Fin 147 =>
         (tables[2*k.val]?.getD 0,tables[2*k.val+1]?.getD 0)),
-      trig := PhaseData.trigWords }
+      trig := DiskCovering.N25.Lower.Candidate.PhaseData.trigWords }
   let transport : Certificate :=
     { modes := (a[2]?.getD #[]).map Int.toNat,
       frequencyFlips := (a[3]?.getD #[]).map (fun n => decide (n < 0)),
@@ -31,25 +31,25 @@ def inputOf (a : Array (Array Int)) : Sixth.Certificate × Certificate :=
       representatives := (a[6]?.getD #[]).map Int.toNat }
   (scalar, transport)
 
-def actualInput : Sixth.Certificate × Certificate := inputOf SymmetryData.arrays
-def symmetricActual : Sixth.Certificate := actualInput.1
+def actualInput : DiskCovering.N25.Lower.Candidate.Sixth.Certificate × Certificate := inputOf DiskCovering.N25.Lower.Candidate.Sixth.SymmetryData.arrays
+def symmetricActual : DiskCovering.N25.Lower.Candidate.Sixth.Certificate := actualInput.1
 def actualTransport : Certificate := actualInput.2
 
 theorem inputOf_phase (a : Array (Array Int)) :
-    (inputOf a).1.phase = PhaseData.phaseWords := by
+    (inputOf a).1.phase = DiskCovering.N25.Lower.Candidate.PhaseData.phaseWords := by
   simp only [inputOf]
 
 theorem inputOf_trig (a : Array (Array Int)) :
-    (inputOf a).1.trig = PhaseData.trigWords := by
+    (inputOf a).1.trig = DiskCovering.N25.Lower.Candidate.PhaseData.trigWords := by
   simp only [inputOf]
 
-theorem phase_identity_preserved : symmetricActual.phase = PhaseData.phaseWords :=
-  inputOf_phase SymmetryData.arrays
+theorem phase_identity_preserved : symmetricActual.phase = DiskCovering.N25.Lower.Candidate.PhaseData.phaseWords :=
+  inputOf_phase DiskCovering.N25.Lower.Candidate.Sixth.SymmetryData.arrays
 
-theorem trig_identity_preserved : symmetricActual.trig = PhaseData.trigWords :=
-  inputOf_trig SymmetryData.arrays
+theorem trig_identity_preserved : symmetricActual.trig = DiskCovering.N25.Lower.Candidate.PhaseData.trigWords :=
+  inputOf_trig DiskCovering.N25.Lower.Candidate.Sixth.SymmetryData.arrays
 
-def check (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Bool :=
+def check (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Bool :=
   ((((checkPhase c f && checkTrig c) && checkTables c) && checkRounded c f) && checkBudget c f) &&
     ((checkSymmetry c f s && checkCover s) && checkRepresentatives c f s)
 
@@ -72,7 +72,7 @@ def checkEncodedShape (a : Array (Array Int)) : Bool :=
     (a[6]?.getD #[])[j.val]?.getD 16 < 16)
 
 /-- Facts certified by the unchanged scalar, orbit, and matrix predicates. -/
-def CheckFacts (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Prop :=
+def CheckFacts (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate) : Prop :=
     ((((checkPhase c f = true ∧
       checkTrig c = true) ∧ checkTables c = true) ∧
       checkRounded c f = true) ∧
@@ -81,7 +81,7 @@ def CheckFacts (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate
       checkCover s = true) ∧
       checkRepresentatives c f s = true)
 
-theorem check_facts (c : Sixth.Certificate) (f : FourierCertificate) (s : Certificate)
+theorem check_facts (c : DiskCovering.N25.Lower.Candidate.Sixth.Certificate) (f : FourierCertificate) (s : Certificate)
     (h : check c f s = true) : CheckFacts c f s := by
   simpa only [CheckFacts, check, Bool.and_eq_true_iff] using h
 
@@ -95,12 +95,12 @@ theorem gate_facts (a : Array (Array Int)) (f : FourierCertificate)
   unfold gateOf at h
   exact check_facts (inputOf a).1 f (inputOf a).2 (Bool.and_eq_true_iff.mp h).2
 
-def actualGate : Bool := gateOf SymmetryData.arrays actualFourier
+def actualGate : Bool := gateOf DiskCovering.N25.Lower.Candidate.Sixth.SymmetryData.arrays actualFourier
 
 /-- Check the actual aliases before the expensive finite gate is evaluated. -/
 theorem actual_facts_of_gate (h : actualGate = true) :
     CheckFacts symmetricActual actualFourier actualTransport :=
-  gate_facts SymmetryData.arrays actualFourier h
+  gate_facts DiskCovering.N25.Lower.Candidate.Sixth.SymmetryData.arrays actualFourier h
 
 /-- The complete actual matrix consumer, checked before numerical acceptance. -/
 theorem matrix_lower_of_gate (h : actualGate = true) :
@@ -109,4 +109,4 @@ theorem matrix_lower_of_gate (h : actualGate = true) :
   exact representatives_sound symmetricActual actualFourier actualTransport
     facts.2.1.1 facts.2.1.2 facts.2.2
 
-end DiskCovering.N25.Candidate.Sixth.Dihedral
+end DiskCovering.N25.Lower.Candidate.Sixth.Dihedral

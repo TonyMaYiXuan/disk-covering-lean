@@ -15,7 +15,7 @@ inputs are the original normalized strict competitor and its actual
 angular cycle, with the stated coarse radius bound and boundary count.
 -/
 
-namespace DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+namespace DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle
 
 noncomputable section
 variable {R : ℝ} {D : StrictVoronoiCover R} (C : D.ActualAngularCycle)
@@ -51,4 +51,4 @@ theorem b14_impossible (hB : D.B=14) : False := by
       (C.actual_mixed_annulus hR (Or.inr (Or.inr hB)))
 
 end
-end DiskCovering.N21.Classification.StrictVoronoiCover.ActualAngularCycle
+end DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle

@@ -6,7 +6,9 @@ public import DiskCovering.N24.Lower.Minimality.B15Area
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality
+namespace DiskCovering.N24.Lower.Minimality
+open DiskCovering.Proof (NoStrictCover lower_bound_of_no_strict_cover)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
 
 theorem fewer_cases_14_15 {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (hR : R ≤ comparisonRadius) (hm : D.m ≤ 23) : D.B = 14 ∨ D.B = 15 := by
@@ -61,4 +63,4 @@ theorem radius23_of_b14 (h : SmallBranchExcluded 14) : comparisonRadius ≤ opti
     have := D.within_budget
     omega)
 
-end DiskCovering.N24.Minimality
+end DiskCovering.N24.Lower.Minimality

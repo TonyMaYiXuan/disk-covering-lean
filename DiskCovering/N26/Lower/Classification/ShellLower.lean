@@ -5,23 +5,27 @@ public import DiskCovering.N26.Lower.Classification.GlobalLower
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open Minimality CentralBarrier UnitDiskVoronoi
+open DiskCovering.N26.Lower.Minimality DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 /-- Residual providers receive the winding cycle of the same diagram, after the
     independent source counts and grouped-support prices have been applied. -/
 structure ShellBounds (R : ℝ) (hR : R ≤ workingUpper) : Prop where
-  fourteen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (atCap D hR).ActualAngularCycle),
+  fourteen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D hR))),
     D.m=26 → D.B=14 → 9 ≤ C.cycle.length → C.cycle.length ≤ 11 → False
-  fifteen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (atCap D hR).ActualAngularCycle),
+  fifteen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D hR))),
     D.m=26 → D.B=15 → 8 ≤ C.cycle.length → C.cycle.length ≤ 10 → False
-  sixteen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (atCap D hR).ActualAngularCycle),
+  sixteen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D hR))),
     D.m=26 → D.B=16 → 8 ≤ C.cycle.length → C.cycle.length ≤ 9 →
     ¬ Nonempty (CandidateMap D) → False
   candidate : ∀ (D : RadialStrictVoronoiCover 26 R), CandidateMap D → R ≤ D.rho
-  seventeen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (atCap D hR).ActualAngularCycle)
+  seventeen : ∀ (D : RadialStrictVoronoiCover 26 R) (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D hR)))
     (z : Fin D.m), D.m=26 → D.B=17 → C.cycle.length=8 →
     (((usedOwners C).card=7 ∧ (repeatedOwners C).card=1) ∨
      ((usedOwners C).card=8 ∧ (repeatedOwners C).card=0)) →
@@ -50,4 +54,4 @@ theorem ShellBounds.toBranchBounds {R : ℝ} {hR : R ≤ workingUpper}
     exact s.seventeen D C z hm hb h8 roles hz h0 hall
 
 end
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

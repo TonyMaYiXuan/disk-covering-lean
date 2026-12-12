@@ -5,8 +5,8 @@ public import DiskCovering.Energy.Schur.HermitianSchur
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.PhaseCurvature
-open PhaseAffine PhaseNetwork CompactData
+namespace DiskCovering.N24.Lower.B16.PhaseCurvature
+open DiskCovering.N24.Lower.B16.PhaseAffine DiskCovering.N24.Lower.B16.PhaseNetwork Exact.Certificate.CompactStream
 open scoped BigOperators
 
 abbrev QVec := Axis → ℚ
@@ -35,12 +35,12 @@ def unit (p : Port) (i : Axis) : ℚ := if i.succ=p then 1 else 0
 def pairForm (p : Pairs) (i : Axis) := unit p.2 i-unit p.1 i
 def scaledCurvature (w b : ℚ) := 8*w*b*(if 0≤b then piSqLow else piSqHigh)
 
-@[noinline] def pairTerms (W : Energy.RoundedSchur.Matrix 70) (m : Modes) : List Term :=
+@[noinline] def pairTerms (W : Energy.Graph.RoundedSchur.Matrix 70) (m : Modes) : List Term :=
   (List.finRange 16).flatMap (fun i => (List.finRange 16).map
     (fun j => ⟨scaledCurvature ((if i < j then (W (port i) (port j):ℚ) else 0)/scale)
       (m.lowerCos.getD (j.val-i.val-1) (-1)),pairForm (i,j)⟩))
 
-def pairs (n : Net) (m : Modes) : List Term := pairTerms (Energy.RoundedSchur.tableView (resultRows n)) m
+def pairs (n : Net) (m : Modes) : List Term := pairTerms (Energy.Graph.RoundedSchur.tableView (resultRows n)) m
 
 def penalties (m : Modes) : List Term :=
   [⟨m.b₁,fun i => m.v₁.getD i.val 0⟩,⟨m.b₂,fun i => m.v₂.getD i.val 0⟩] ++
@@ -51,7 +51,7 @@ def matrix (ts : List Term) (i j : Axis) : ℚ :=
 
 @[inline] def integralGram (d : ℕ) (get : Axis → Axis → ℚ) : Bool :=
   decide (0 < d ∧ ∀ i j, get i j = ((get i j).num : ℚ)) &&
-    Exact.HermitianSchur.checkSymmetricInt (fun i j => (get i j).num)
+    Energy.Schur.Exact.HermitianSchur.checkSymmetricInt (fun i j => (get i j).num)
 
 def gramCheck (ts : List Term) (d : ℕ) : Bool :=
   let a := Array.ofFn (fun i : Axis => Array.ofFn (fun j : Axis => matrix ts i j*d))
@@ -60,7 +60,7 @@ def gramCheck (ts : List Term) (d : ℕ) : Bool :=
 def check (n : Net) (m : Modes) :=
   decide (m.lowerCos.size=15 ∧ m.v₁.size=15 ∧ m.v₂.size=15 ∧
     0≤m.b₁ ∧ 0≤m.b₂ ∧ 0≤m.shift ∧ ∀ i : Fin 15,
-      CosineCurvature.check (lo (i.val+1)) (hi (i.val+1)) (m.lowerCos.getD i.val (-1))=true) &&
+      Energy.Analytic.CosineCurvature.check (lo (i.val+1)) (hi (i.val+1)) (m.lowerCos.getD i.val (-1))=true) &&
     gramCheck (pairs n m ++ penalties m) m.den
 
 noncomputable def value (ts : List Term) (x : Axis → ℝ) : ℝ :=
@@ -91,7 +91,7 @@ theorem gram_sound (ts : List Term) (d : ℕ) (h : gramCheck ts d=true) (x : Axi
     simp [get, rows, Array.getD_eq_getD_getElem?]
   have sound (g : Axis → Axis → ℚ) (ok : integralGram d g = true) :
       (0 < d ∧ ∀ i j, g i j = ((g i j).num : ℚ)) ∧
-        Exact.HermitianSchur.checkSymmetricInt (fun i j => (g i j).num) = true := by
+        Energy.Schur.Exact.HermitianSchur.checkSymmetricInt (fun i j => (g i j).num) = true := by
     unfold integralGram at ok
     have ⟨a, b⟩ := Bool.and_eq_true_iff.mp ok
     exact ⟨of_decide_eq_true a, b⟩
@@ -102,7 +102,7 @@ theorem gram_sound (ts : List Term) (d : ℕ) (h : gramCheck ts d=true) (x : Axi
   have hA : (fun i j => (get i j).num) = A := by
     funext i j
     rw [eq]
-  have hh := Exact.HermitianSchur.checkSymmetricInt_sound A (hA ▸ h₂) x
+  have hh := Energy.Schur.Exact.HermitianSchur.checkSymmetricInt_sound A (hA ▸ h₂) x
   have he (i j) : (A i j:ℝ)=(d:ℝ)*(matrix ts i j:ℝ) := by
     have a := congrArg (fun q : ℚ => (q:ℝ)) (ha i j)
     push_cast at a
@@ -151,19 +151,19 @@ theorem tangent (m : Modes) (n : Net) (ok : check n m=true) (k : Fin 15) (w : �
     2*(w:ℝ)*(1-Real.cos (2*Real.pi*a))+4*Real.pi*w*Real.sin (2*Real.pi*a)*(x-a)+
       (scaledCurvature w c:ℝ)/2*(x-a)^2 ≤ 2*w*(1-Real.cos (2*Real.pi*x)) := by
   obtain ⟨_,_,_,_,_,_,all⟩ := of_decide_eq_true (Bool.and_eq_true_iff.mp ok).1
-  have a₁ := CosineCurvature.pair_tangent _ _ _ (all k) w a x (by exact_mod_cast hw) ha hx
+  have a₁ := Energy.Analytic.CosineCurvature.pair_tangent _ _ _ (all k) w a x (by exact_mod_cast hw) ha hx
   have a₂ := mul_le_mul_of_nonneg_right (scaled_le w (m.lowerCos.getD k.val (-1)) hw) (sq_nonneg (x-a))
   dsimp
   linarith only [a₁,a₂]
 
 def read : Reader Modes := fun c => do
-  let (v,c) ← readMany StressPacket.readRat 15 c
-  let (x,c) ← readMany StressPacket.readRat 15 c
-  let (y,c) ← readMany StressPacket.readRat 15 c
-  let (u,c) ← StressPacket.readRat c
-  let (w,c) ← StressPacket.readRat c
-  let (e,c) ← StressPacket.readRat c
+  let (v,c) ← readMany DiskCovering.N24.Lower.B16.StressPacket.readRat 15 c
+  let (x,c) ← readMany DiskCovering.N24.Lower.B16.StressPacket.readRat 15 c
+  let (y,c) ← readMany DiskCovering.N24.Lower.B16.StressPacket.readRat 15 c
+  let (u,c) ← DiskCovering.N24.Lower.B16.StressPacket.readRat c
+  let (w,c) ← DiskCovering.N24.Lower.B16.StressPacket.readRat c
+  let (e,c) ← DiskCovering.N24.Lower.B16.StressPacket.readRat c
   let (d,c) ← readNat c
   return (⟨v.toArray,x.toArray,y.toArray,u,w,e,d⟩,c)
 
-end DiskCovering.N24.B16.PhaseCurvature
+end DiskCovering.N24.Lower.B16.PhaseCurvature

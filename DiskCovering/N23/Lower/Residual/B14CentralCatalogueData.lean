@@ -7,7 +7,7 @@ public import DiskCovering.N23.Lower.Residual.DeepEdgeContraction
 /-! The thirty supplied B14 central diagrams, copied without change.
 Regenerate with the offline certificate generator.
 These are input diagrams; geometric completeness is proved separately. -/
-namespace DiskCovering.N23.Residual.B14CentralCatalogue
+namespace DiskCovering.N23.Lower.Residual.B14CentralCatalogue
 
 abbrev Diagram:=Finset (Finset (Fin 9))
 def representatives : Finset Diagram := {
@@ -42,4 +42,4 @@ def representatives : Finset Diagram := {
   {{0,1,7},{0,6,7},{1,2,7},{2,3,7},{3,4,7},{4,5,8},{4,7,8},{5,6,8},{6,7,8}},
   {{0,1,7},{0,6,7},{1,2,7},{2,3,7},{3,4,8},{3,7,8},{4,5,8},{5,6,8},{6,7,8}}}
 
-end DiskCovering.N23.Residual.B14CentralCatalogue
+end DiskCovering.N23.Lower.Residual.B14CentralCatalogue

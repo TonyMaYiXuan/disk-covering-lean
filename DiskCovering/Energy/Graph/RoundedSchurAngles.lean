@@ -17,10 +17,10 @@ Positive and negative response coefficients are both accepted.  Every
 sine, cosine and slope enclosure is checked by exact rational arithmetic.
 -/
 
-namespace DiskCovering.Energy.RoundedSchurAngles
+namespace DiskCovering.Energy.Graph.RoundedSchurAngles
 
 open scoped BigOperators
-open Set DiskCovering.Interval
+open Set Exact.Interval
 
 inductive Region where
   | first
@@ -71,7 +71,7 @@ private theorem derivative_hasDeriv (k x : ℝ) :
 
 private theorem cos_first {x : ℝ} (hx : x ∈ Icc (0 : ℝ) (1/4)) :
     0 ≤ Real.cos (2*Real.pi*x) := by
-  have h := CosineCurvature.turn_antitone hx.1 hx.2 (by norm_num : (1/4 : ℝ) ≤ 1/2)
+  have h := Analytic.CosineCurvature.turn_antitone hx.1 hx.2 (by norm_num : (1/4 : ℝ) ≤ 1/2)
   have he : 2*Real.pi*(1/4 : ℝ) = Real.pi/2 := by ring
   simpa only [he, Real.cos_pi_div_two] using h
 
@@ -79,18 +79,18 @@ private theorem cos_middle {x : ℝ} (hx : x ∈ Icc (1/4 : ℝ) (3/4)) :
     Real.cos (2*Real.pi*x) ≤ 0 := by
   have hhalf {y : ℝ} (hy : y ∈ Icc (1/4 : ℝ) (1/2)) :
       Real.cos (2*Real.pi*y) ≤ 0 := by
-    have h := CosineCurvature.turn_antitone (by norm_num : (0 : ℝ) ≤ 1/4) hy.1 hy.2
+    have h := Analytic.CosineCurvature.turn_antitone (by norm_num : (0 : ℝ) ≤ 1/4) hy.1 hy.2
     have he : 2*Real.pi*(1/4 : ℝ) = Real.pi/2 := by ring
     simpa only [he, Real.cos_pi_div_two] using h
   by_cases hh : x ≤ 1/2
   · exact hhalf ⟨hx.1, hh⟩
   · have hy := hhalf (y := 1-x) ⟨by linarith [hx.2], by linarith⟩
-    simpa only [CosineCurvature.turn_reflect] using hy
+    simpa only [Analytic.CosineCurvature.turn_reflect] using hy
 
 private theorem cos_last {x : ℝ} (hx : x ∈ Icc (3/4 : ℝ) (1 : ℝ)) :
     0 ≤ Real.cos (2*Real.pi*x) := by
   have h := cos_first (x := 1-x) ⟨by linarith [hx.2], by linarith [hx.1]⟩
-  simpa only [CosineCurvature.turn_reflect] using h
+  simpa only [Analytic.CosineCurvature.turn_reflect] using h
 
 private theorem convex_region (r : Region) (k : ℝ)
     (hk : if r = .middle then k ≤ 0 else 0 ≤ k) :
@@ -180,21 +180,21 @@ structure Sample where
   deriving DecidableEq, Repr
 
 def Sample.check (t : Sample) : Bool :=
-  RationalTrig.checkSinTurn t.argument t.sine.lo t.sine.hi &&
-  RationalTrig.checkCosTurn t.argument t.cosine.lo t.cosine.hi
+  Exact.Interval.RationalTrig.checkSinTurn t.argument t.sine.lo t.sine.hi &&
+  Exact.Interval.RationalTrig.checkCosTurn t.argument t.cosine.lo t.cosine.hi
 
 theorem Sample.sound (t : Sample) (h : t.check = true) :
     Contains t.sine (Real.sin (2*Real.pi*t.argument)) ∧
       Contains t.cosine (Real.cos (2*Real.pi*t.argument)) := by
   obtain ⟨hs,hc⟩ := Bool.and_eq_true_iff.mp h
-  exact ⟨RationalTrig.sinTurnBounds_sound _ _ _ hs,
-    RationalTrig.cosTurnBounds_sound _ _ _ hc⟩
+  exact ⟨Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hs,
+    Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hc⟩
 
 def valueBounds (k : ℚ) (t : Sample) : Bounds :=
   scaleBounds (subBounds (pointBounds 1) t.cosine) (2*k)
 
 def slopeBounds (k : ℚ) (t : Sample) : Bounds :=
-  scaleBounds (mulBounds ScalarTrigInterval.piBounds t.sine) (4*k)
+  scaleBounds (mulBounds Exact.Interval.ScalarTrigInterval.piBounds t.sine) (4*k)
 
 theorem valueBounds_sound (k : ℚ) (t : Sample) (h : t.check = true) :
     Contains (valueBounds k t) (energy k t.argument) := by
@@ -207,7 +207,7 @@ theorem slopeBounds_sound (k : ℚ) (t : Sample) (h : t.check = true) :
     Contains (slopeBounds k t) (derivative k t.argument) := by
   have hs := (t.sound h).1
   have hv := scaleBounds_contains
-    (mulBounds_contains ScalarTrigInterval.pi_contains hs) (4*k)
+    (mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains hs) (4*k)
   convert hv using 1 <;> simp [slopeBounds,derivative]; ring
 
 structure Piece where
@@ -327,4 +327,4 @@ theorem sound (k slope intercept lo hi : ℚ) (c : Certificate)
       refine ⟨?_,hx.2⟩
       simpa using (show max (lo : ℝ) (3/4) ≤ x from max_le hx.1 (le_of_not_ge hthree))
 
-end DiskCovering.Energy.RoundedSchurAngles
+end DiskCovering.Energy.Graph.RoundedSchurAngles

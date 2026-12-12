@@ -4,7 +4,7 @@ public import DiskCovering.N14.Lower.Residual.B11PolynomialCertificate
 meta import DiskCovering.N14.Lower.Residual.B11PolynomialCertificate
 
 @[expose] public section
-namespace DiskCovering.N14.Residual.B11Polynomial.Model222142
+namespace DiskCovering.N14.Lower.Residual.B11Polynomial.Model222142
 
 -- SOURCE_SHA256: f3f99e6d297fd88d452995d2dccc86742f5cb2ca4acb756fd80fd35cbeb60218
 -- Original 66 Taylor lower coefficients, with only the constant decreased
@@ -22,4 +22,4 @@ theorem whole_closed_domain (y : Fin 11 → ℝ)
     (hslack : ∀ i, 0 ≤ linear (actual.slack i) y) :
     0 ≤ evaluate actual y := sound actual actual_check y hslack
 
-end DiskCovering.N14.Residual.B11Polynomial.Model222142
+end DiskCovering.N14.Lower.Residual.B11Polynomial.Model222142

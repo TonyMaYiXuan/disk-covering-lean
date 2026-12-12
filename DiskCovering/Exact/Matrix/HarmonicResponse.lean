@@ -13,9 +13,9 @@ rectangular response matrices. No assertion about a numerical residual is
 used as an equality. The conclusions concern the inverse and response of the
 *true* matrix, not the rational proposal. -/
 
-namespace DiskCovering.HarmonicResponse
-open scoped BigOperators Matrix
-open Matrix
+namespace DiskCovering.Exact.Matrix.HarmonicResponse
+open scoped BigOperators _root_.Matrix
+open _root_.Matrix
 
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
 attribute [local instance] Matrix.linftyOpNormedRing
@@ -154,4 +154,4 @@ theorem response_error (A Abar Y : Matrix n n ℝ) (F Fbar Tbar : Matrix n k ℝ
   exact (rowNorm_mul _ _).trans
     (mul_le_mul hinv hr (rowNorm_nonneg _) ((rowNorm_nonneg _).trans hinv))
 
-end DiskCovering.HarmonicResponse
+end DiskCovering.Exact.Matrix.HarmonicResponse

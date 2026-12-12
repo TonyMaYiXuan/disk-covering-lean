@@ -8,7 +8,8 @@ meta import DiskCovering.N14.Lower.Residual.ProposalFourier
 meta import DiskCovering.N14.Lower.Residual.SecondOrder
 
 @[expose] public section
-namespace DiskCovering.N14.Residual.ProposalFourier.Model555423
+namespace DiskCovering.N14.Lower.Residual.ProposalFourier.Model555423
+open DiskCovering.Energy.Graph (weightedEnergy)
 
 -- All pair frequencies in the same lexicographic order as the source.
 -- Coefficients are computed from the actual rod proposal, not duplicated.
@@ -21,7 +22,7 @@ def actual : Modes 10 46 where
 theorem actual_check : check actual = true := by native_decide
 
 def coefficient (k : Fin 46) : ℚ :=
-  ProposalFourier.coefficient Proposal.Model555423.actual actual k
+  DiskCovering.N14.Lower.Residual.ProposalFourier.coefficient Proposal.Model555423.actual actual k
 
 def constantLower : Fin 46 → ℚ := (fun i => match i.val with | 0 => (mkRat (-58670437963) 200000000000) | 1 => (mkRat (10858552323) 500000000000) | 2 => (mkRat (15480971449) 1000000000000) | 3 => (mkRat (597054049) 500000000000) | 4 => (mkRat (4535349111) 250000000000) | 5 => (mkRat (131521809) 250000000000) | 6 => (mkRat (-19190707) 12500000000) | 7 => (mkRat (12257701009) 500000000000) | 8 => (mkRat (492041441) 1000000000000) | 9 => (mkRat (-537470959) 500000000000) | 10 => (mkRat (-3145215463) 1000000000000) | 11 => (mkRat (3509696539) 200000000000) | 12 => (mkRat (49305723) 200000000000) | 13 => (mkRat (-119471949) 1000000000000) | 14 => (mkRat (-325367529) 1000000000000) | 15 => (mkRat (-512626623) 1000000000000) | 16 => (mkRat (8001428631) 500000000000) | 17 => (mkRat (395918731) 500000000000) | 18 => (mkRat (-1096999669) 1000000000000) | 19 => (mkRat (-563524987) 1000000000000) | 20 => (mkRat (-830227379) 1000000000000) | 21 => (mkRat (-1074451293) 1000000000000) | 22 => (mkRat (94389389) 4000000000) | 23 => (mkRat (65531317) 100000000000) | 24 => (mkRat (-1710179033) 1000000000000) | 25 => (mkRat (-594373449) 200000000000) | 26 => (mkRat (-183972281) 200000000000) | 27 => (mkRat (-1122760463) 1000000000000) | 28 => (mkRat (-782417107) 1000000000000) | 29 => (mkRat (11681860871) 500000000000) | 30 => (mkRat (195469883) 1000000000000) | 31 => (mkRat (-342923) 3125000000) | 32 => (mkRat (-706779431) 1000000000000) | 33 => (mkRat (-716105681) 1000000000000) | 34 => (mkRat (-280895829) 1000000000000) | 35 => (mkRat (-47317637) 250000000000) | 36 => (mkRat (132244151) 1000000000000) | 37 => (mkRat (12033239681) 500000000000) | 38 => (mkRat (1027046769) 1000000000000) | 39 => (mkRat (-336805387) 1000000000000) | 40 => (mkRat (-189578017) 1000000000000) | 41 => (mkRat (-164371621) 250000000000) | 42 => (mkRat (-54719583) 100000000000) | 43 => (mkRat (-115577287) 1000000000000) | 44 => (mkRat (78082273) 1000000000000) | _ => (mkRat (200885791) 500000000000))
 
@@ -30,10 +31,10 @@ def baseTurn : Fin 10 → ℚ := (fun i => match i.val with | 0 => (mkRat (0) 1)
 theorem actual_energy (theta : Fin 10 → ℝ) :
     weightedEnergy Proposal.Model555423.actual.edges
       (fun k => (Proposal.Model555423.actual.weight k : ℝ))
-      (Proposal.point Proposal.Model555423.actual
+      (DiskCovering.N14.Lower.Residual.Proposal.point Proposal.Model555423.actual
         (fun j => (Real.cos (theta j), Real.sin (theta j)))) =
-    CosinePolynomial.evaluate (fun k j => (actual.frequency k j : ℝ))
+    DiskCovering.Energy.Analytic.CosinePolynomial.evaluate (fun k j => (actual.frequency k j : ℝ))
       (fun k => (coefficient k : ℝ)) theta :=
   energy_eq Proposal.Model555423.actual actual actual_check theta
 
-end DiskCovering.N14.Residual.ProposalFourier.Model555423
+end DiskCovering.N14.Lower.Residual.ProposalFourier.Model555423

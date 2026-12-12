@@ -9,18 +9,18 @@ public import DiskCovering.N25.Lower.Exact.PolarLinearCertificate
 same actual ray. Its product coordinate is its actual radius times its
 unwrapped signed angle. -/
 
-namespace DiskCovering.N25.B16.Plane.Contraction.AngularSector
+namespace DiskCovering.N25.Lower.B16.Plane.Contraction.AngularSector
 
-open Classification Classification.B16CandidateSource Entrance UnitDiskVoronoi
-open _root_.DiskCovering.Interval _root_.DiskCovering.PolarLinearCertificate
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Entrance DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi
+open DiskCovering.Exact.Interval DiskCovering.N25.Lower.Exact.PolarLinearCertificate
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
     {P : CatalogPlacement C hB} {g : Family} (H : Chart P g)
 
-def slope (s : Short.Sector) : ℚ := (s.last-s.first)/(s.hi-s.lo)
-def intercept (s : Short.Sector) : ℚ := s.first-slope s*s.lo
+def slope (s : DiskCovering.N25.Lower.B16.Plane.Short.Sector) : ℚ := (s.last-s.first)/(s.hi-s.lo)
+def intercept (s : DiskCovering.N25.Lower.B16.Plane.Short.Sector) : ℚ := s.first-slope s*s.lo
 
-theorem affine (v : Ray) (s : Short.Sector) (hc : s.check=true) {r₀ : ℝ}
+theorem affine (v : Ray) (s : DiskCovering.N25.Lower.B16.Plane.Short.Sector) (hc : s.check=true) {r₀ : ℝ}
     (lower : r₀≤v.rad (P:=P))
     (range : (s.lo:ℝ)≤v.phase H ∧ v.phase H≤(s.hi:ℝ)) :
     -(s.x:ℝ)*(point H v.knot).1-(s.y:ℝ)*(point H v.knot).2+
@@ -33,7 +33,7 @@ theorem affine (v : Ray) (s : Short.Sector) (hc : s.check=true) {r₀ : ℝ}
   push_cast at h ⊢
   linarith only [h]
 
-theorem product (v : Ray) (s : Short.Sector) (hc : s.check=true)
+theorem product (v : Ray) (s : DiskCovering.N25.Lower.B16.Plane.Short.Sector) (hc : s.check=true)
     (range : (s.lo:ℝ)≤v.phase H ∧ v.phase H≤(s.hi:ℝ)) :
     -(s.x:ℝ)*(point H v.knot).1-(s.y:ℝ)*(point H v.knot).2+
     (intercept s:ℝ)*v.rad (P:=P)+(slope s:ℝ)*(v.rad (P:=P)*v.phase H)≤32/10^8 := by
@@ -77,10 +77,10 @@ theorem Tangent.sound (t : Tangent) {H : Chart P g} (v : Ray) (hc : t.check=true
      by simpa [radialBounds] using v.rad_le_five (P:=P)⟩
   have bt : Contains (productBounds t) (v.rad (P:=P)*v.phase H) :=
     mulBounds_contains br (show Contains ⟨t.cert.lower,t.cert.upper⟩ (v.phase H) from range)
-  have paid := Polar.rounded_row hc' (v.polar H) (v.rad_nonnegative (P:=P)) range
+  have paid := DiskCovering.N25.Lower.Exact.PolarLinearCertificate.Polar.rounded_row hc' (v.polar H) (v.rad_nonnegative (P:=P)) range
     (box b.1) (box b.2) br bt t.x t.y (-t.intercept) (-t.slope) (32/10^8)
     (of_decide_eq_true c.2)
   push_cast at paid
   linarith only [paid]
 
-end DiskCovering.N25.B16.Plane.Contraction.AngularSector
+end DiskCovering.N25.Lower.B16.Plane.Contraction.AngularSector

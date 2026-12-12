@@ -15,10 +15,12 @@ it is not part of an assumed planar-complex record.  The small barycentric
 interface avoids importing any theorem about an abstract Delaunay complex.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Geometry.Rod (orient)
+open Geometry.Basic (dot sqNorm)
 
 open scoped BigOperators
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 
 noncomputable section
 set_option maxHeartbeats 0
@@ -255,9 +257,9 @@ theorem shared_edge_opposite_sides (f g : Face P) {i j k l : Vertex P}
     (hl : l ∈ g.val) (hlf : l ∉ f.val) :
     orient (P.diagram.center i) (P.diagram.center j) (P.diagram.center k) *
       orient (P.diagram.center i) (P.diagram.center j) (P.diagram.center l) < 0 := by
-  exact VoronoiFace.shared_pair_opposite P.diagram.general_position.injective
+  exact Geometry.UnitDiskVoronoi.VoronoiFace.shared_pair_opposite P.diagram.general_position.injective
     P.diagram.general_position.no_three P.diagram.general_position.no_four
     P.diagram.general_position.no_boundary_three f g hij hi hj hk hi' hj' hl hlf hkg
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

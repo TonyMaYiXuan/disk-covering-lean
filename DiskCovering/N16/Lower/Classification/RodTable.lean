@@ -5,19 +5,20 @@ public import DiskCovering.N16.Lower.Classification.FaceSlots
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 /-- The two anchor blocks followed by three rods for each face witness, in
 the original certificate order. -/
 def auxiliary (boundary : ℕ) (faces : List Face) : List (ℕ × ℕ) :=
-  IndexedRodTable.orderedEdges boundary 16 faces Face.sites Prod.mk
+  Geometry.Rod.IndexedRodTable.orderedEdges boundary 16 faces Face.sites Prod.mk
 
 theorem mem_auxiliary {b : ℕ} {faces : List Face} {e : ℕ × ℕ} :
     e ∈ auxiliary b faces ↔
       (∃ i : Fin b, e = (i.val, b + i) ∨ e = (i.val, b + (i + 1) % b)) ∨
       ∃ (i : Fin faces.length) (v : ℕ), v ∈ Face.sites faces[i] ∧
         e = (b + 16 + i, b + v) := by
-  rw [auxiliary, IndexedRodTable.mem_orderedEdges]
+  rw [auxiliary, Geometry.Rod.IndexedRodTable.mem_orderedEdges]
   apply or_congr_right
   constructor
   · intro h
@@ -44,4 +45,4 @@ theorem auxiliary_witness_mem (b : ℕ) (faces : List Face) (i : Fin faces.lengt
     (b + 16 + i, b + v) ∈ auxiliary b faces :=
   mem_auxiliary.mpr (Or.inr ⟨i, v, hv, rfl⟩)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

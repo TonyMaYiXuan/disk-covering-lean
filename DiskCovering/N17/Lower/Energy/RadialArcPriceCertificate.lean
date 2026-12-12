@@ -10,9 +10,10 @@ public import DiskCovering.N17.Lower.Geometry.WeightedAnchorAngle
 /-! A checked three-point bracket for the price of a pair of angular caps.
 Every proposal is rational. Soundness retains the full weighted hypothesis. -/
 
-namespace DiskCovering.RadialArcPrice
+namespace DiskCovering.N17.Lower.Energy.RadialArcPrice
+open DiskCovering.Energy.Graph.RadialArcPrice (Branch cap capCos capCos_range capacity capacity_antitone score score_le_bracket)
 
-open DiskCovering.Interval Set
+open Exact.Interval Set
 
 /-- The norm bound coming from arbitrary convex combinations of the two
 unit anchors. The near and far distance caps are independent parameters. -/
@@ -37,7 +38,7 @@ theorem cap_pair_of_weighted {u v cut h R : ℝ} (b : Branch u v cut)
   have hv := capCos_range (b.near_pos.le.trans b.near_le_far) b.far_lt
     ⟨by linarith [hR.1, b.near_le_far], hR.2.trans b.cut_le_one⟩
   have hθ : 2*Real.pi*h < Real.pi/2 := by nlinarith [Real.pi_pos]
-  have H := WeightedAnchorAngle.le_add hθ
+  have H := Geometry.WeightedAnchorAngle.le_add hθ
     (Real.arccos_nonneg (capCos u R)) (Real.arccos_nonneg (capCos v R)) ?_
   · unfold cap
     apply (le_div_iff₀ (by norm_num : (0:ℝ) < 2)).2
@@ -58,7 +59,7 @@ theorem cap_pair_of_weighted {u v cut h R : ℝ} (b : Branch u v cut)
 /-- A normalized arccosine interval, checked by monotonicity of cosine. -/
 def angleCheck (x : ℚ) (a : Bounds) : Bool := decide
   (0 ≤ a.lo ∧ a.lo ≤ a.hi ∧ a.hi ≤ 1/2 ∧
-    (RationalTrig.cosTurnBounds (a.hi/2)).2 ≤ x ∧ x ≤ (RationalTrig.cosTurnBounds (a.lo/2)).1)
+    (Exact.Interval.RationalTrig.cosTurnBounds (a.hi/2)).2 ≤ x ∧ x ≤ (Exact.Interval.RationalTrig.cosTurnBounds (a.lo/2)).1)
 
 theorem angleCheck_sound {x : ℚ} {a : Bounds} (h : angleCheck x a = true) :
     Contains a (Real.arccos (x:ℝ) / Real.pi) := by
@@ -69,15 +70,15 @@ theorem angleCheck_sound {x : ℚ} {a : Bounds} (h : angleCheck x a = true) :
     norm_num at h ⊢
     exact h
   have hlh' : (a.lo:ℝ) ≤ a.hi := by exact_mod_cast hlh
-  have hcl := (RationalTrig.cosTurn_enclosed (a.lo/2) (by constructor <;> linarith)).1
-  have hch := (RationalTrig.cosTurn_enclosed (a.hi/2) (by constructor <;> linarith)).2
+  have hcl := (Exact.Interval.RationalTrig.cosTurn_enclosed (a.lo/2) (by constructor <;> linarith)).1
+  have hch := (Exact.Interval.RationalTrig.cosTurn_enclosed (a.hi/2) (by constructor <;> linarith)).2
   have hcl' : (x:ℝ) ≤ Real.cos (Real.pi*(a.lo:ℝ)) := by
-    have hc : (x:ℝ) ≤ ((RationalTrig.cosTurnBounds (a.lo/2)).1:ℝ) := by exact_mod_cast hc2
+    have hc : (x:ℝ) ≤ ((Exact.Interval.RationalTrig.cosTurnBounds (a.lo/2)).1:ℝ) := by exact_mod_cast hc2
     have he : 2*Real.pi*((a.lo/2:ℚ):ℝ) = Real.pi*(a.lo:ℝ) := by push_cast; ring
     rw [he] at hcl
     exact hc.trans hcl
   have hch' : Real.cos (Real.pi*(a.hi:ℝ)) ≤ (x:ℝ) := by
-    have hc : ((RationalTrig.cosTurnBounds (a.hi/2)).2:ℝ) ≤ (x:ℝ) := by exact_mod_cast hc1
+    have hc : ((Exact.Interval.RationalTrig.cosTurnBounds (a.hi/2)).2:ℝ) ≤ (x:ℝ) := by exact_mod_cast hc1
     have he : 2*Real.pi*((a.hi/2:ℚ):ℝ) = Real.pi*(a.hi:ℝ) := by push_cast; ring
     rw [he] at hch
     exact hch.trans hc
@@ -219,4 +220,4 @@ theorem sound {c : Certificate} {u v cut hcap p limit : ℚ}
       exact h
     linarith [he.1]
 
-end DiskCovering.RadialArcPrice
+end DiskCovering.N17.Lower.Energy.RadialArcPrice

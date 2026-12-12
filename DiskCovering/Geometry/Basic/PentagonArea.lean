@@ -10,9 +10,9 @@ right inverse of its unit-lower factor `L` computed and checked over `ℚ`.
 The theorem binds the checked matrix to five actual plane vertices.
 No global covering claim or unproved geometric oracle is present. -/
 
-namespace DiskCovering.PentagonArea
+namespace DiskCovering.Geometry.Basic.PentagonArea
 
-open Matrix FiniteMatrixCertificate
+open Matrix Exact.Matrix.FiniteMatrixCertificate
 open scoped Matrix
 
 /-- All entries are discrete exact input; the finite check verifies the factor. -/
@@ -69,7 +69,7 @@ theorem matrix_area_identity (p0 p1 p2 p3 p4 : Point) :
         longWeight * sqDist p4 p0 - signedArea p0 p1 p2 p3 p4 := by
   dsimp [translatedCoordinates]
   norm_num [dotProduct, Matrix.mulVec, Fin.sum_univ_succ,
-    FiniteMatrixCertificate.realMatrix, actual, shortWeight, longWeight,
+    Exact.Matrix.FiniteMatrixCertificate.realMatrix, actual, shortWeight, longWeight,
     sqDist, signedArea, cross]; ring
 
 theorem signedArea_le_weighted_edges (p0 p1 p2 p3 p4 : Point) :
@@ -141,4 +141,4 @@ theorem absoluteArea_le_of_edge_bounds (p0 p1 p2 p3 p4 : Point) (r : ℝ)
   exact abs_le.mpr ⟨by linarith, hp⟩
 
 end
-end DiskCovering.PentagonArea
+end DiskCovering.Geometry.Basic.PentagonArea

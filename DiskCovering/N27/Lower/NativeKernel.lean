@@ -14,7 +14,7 @@ tail-recursive function so that both C code generation and consumer
 equivalence proofs stay direct and transparent.
 -/
 
-namespace DiskCovering.N27.Classification.NativeKernel
+namespace DiskCovering.N27.Lower.NativeKernel
 
 /-! ## Section 0: Exact `Init` rational and interval primitives -/
 
@@ -1183,4 +1183,136 @@ def nJointTreeCheck (outerRadius rOuter rStar mixVal limitVal : Rat)
       nJointTreeCheck outerRadius rOuter rStar mixVal limitVal rRadial
         starShells starBounds m o (rbRight t) b
 
-end DiskCovering.N27.Classification.NativeKernel
+/-! ## Section 4: Nine-shell two-deep candidate enumeration kernel (`TwoDeepCatalogue`) -/
+
+def tdChordA : Array Nat :=
+  #[0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6]
+
+def tdChordB : Array Nat :=
+  #[2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 4, 5, 6, 7, 8, 5, 6, 7, 8, 6, 7, 8, 7, 8, 8]
+
+@[inline] def tdRim (a b : Nat) : Bool := ((a + 1) % 9 == b) || ((b + 1) % 9 == a)
+
+@[inline] def tdTarget (a b : Nat) : Nat := if tdRim a b then 1 else 2
+
+@[inline] def tdPop9 (m : UInt32) : Nat :=
+  let n := m.toNat &&& 511
+  b15Pop4[n &&& 15]! + b15Pop4[(n >>> 4) &&& 15]! + (n >>> 8)
+
+def tdAllAux (p : Nat → Bool) : Nat → Bool
+  | 0 => true
+  | k + 1 => p k && tdAllAux p k
+
+def tdAllPairsAux (p : Nat → Nat → Bool) : Nat → Bool
+  | 0 => true
+  | k + 1 => p (k / 9) (k % 9) && tdAllPairsAux p k
+
+def tdMask9Aux (p : Nat → Bool) : Nat → UInt32 → UInt32
+  | 0, acc => acc
+  | b + 1, acc =>
+      let acc' := if p b then acc ||| b15Bit32 b else acc
+      tdMask9Aux p b acc'
+
+def tdRimAdj : Array UInt32 :=
+  #[tdMask9Aux (tdRim 0) 9 0, tdMask9Aux (tdRim 1) 9 0, tdMask9Aux (tdRim 2) 9 0,
+    tdMask9Aux (tdRim 3) 9 0, tdMask9Aux (tdRim 4) 9 0, tdMask9Aux (tdRim 5) 9 0,
+    tdMask9Aux (tdRim 6) 9 0, tdMask9Aux (tdRim 7) 9 0, tdMask9Aux (tdRim 8) 9 0]
+
+def tdBetween : Array UInt32 :=
+  Array.ofFn fun i : Fin 27 =>
+    let u := tdChordA[i.val]!; let v := tdChordB[i.val]!
+    tdMask9Aux (fun c => decide (u < c) && decide (c < v)) 9 0
+
+def tdOutside : Array UInt32 :=
+  Array.ofFn fun i : Fin 27 =>
+    let u := tdChordA[i.val]!; let v := tdChordB[i.val]!
+    tdMask9Aux (fun d => decide (d < u) || decide (v < d)) 9 0
+
+def tdRowAdjLoop (fmask : UInt32) (a : Nat) : Nat → UInt32 → UInt32
+  | 0, acc => acc
+  | i + 1, acc =>
+      let acc' :=
+        if b15HasBit32 fmask i then
+          let u := tdChordA[i]!; let v := tdChordB[i]!
+          if a == u then acc ||| b15Bit32 v
+          else if a == v then acc ||| b15Bit32 u
+          else acc
+        else acc
+      tdRowAdjLoop fmask a i acc'
+
+@[inline] def tdRowAdj (fmask : UInt32) (a : Nat) : UInt32 :=
+  tdRowAdjLoop fmask a 27 (tdRimAdj[a]!)
+
+def tdBuildAdj (fmask : UInt32) : Array UInt32 :=
+  #[tdRowAdj fmask 0, tdRowAdj fmask 1, tdRowAdj fmask 2,
+    tdRowAdj fmask 3, tdRowAdj fmask 4, tdRowAdj fmask 5,
+    tdRowAdj fmask 6, tdRowAdj fmask 7, tdRowAdj fmask 8]
+
+def tdBuildThirds (adj : Array UInt32) : Array Nat :=
+  Array.ofFn fun idx : Fin 81 =>
+    tdPop9 (adj[idx.val / 9]! &&& adj[idx.val % 9]!)
+
+def tdSkeletonGood (adj : Array UInt32) (thirds : Array Nat) : Bool :=
+  tdAllPairsAux (fun a b => !b15HasBit32 adj[a]! b || decide (thirds[a * 9 + b]! ≤ tdTarget a b)) 81
+
+def tdRWithLeft (adj : Array UInt32) (thirds : Array Nat) : Array UInt32 :=
+  Array.ofFn fun a : Fin 9 =>
+    tdMask9Aux (fun b => b15HasBit32 adj[a.val]! b && (thirds[a.val * 9 + b]! + 2 == tdTarget a.val b)) 9 0
+
+def tdRWithoutLeft (adj : Array UInt32) (thirds : Array Nat) : Array UInt32 :=
+  Array.ofFn fun a : Fin 9 =>
+    tdMask9Aux (fun b => b15HasBit32 adj[a.val]! b && (thirds[a.val * 9 + b]! + 1 == tdTarget a.val b)) 9 0
+
+@[inline] def tdRecoverRight (lmask : UInt32) (rWL rWNL : Array UInt32) : UInt32 :=
+  tdMask9Aux (fun a =>
+    if b15HasBit32 lmask a then
+      (((rWL[a]! &&& lmask) ||| (rWNL[a]! &&& ((511 : UInt32) ^^^ lmask))) != (0 : UInt32))
+    else
+      (rWNL[a]! != (0 : UInt32))) 9 0
+
+@[inline] def tdNoSplitAll (fmask m : UInt32) : Bool :=
+  tdAllAux (fun i =>
+    !b15HasBit32 fmask i ||
+    !(((m &&& tdBetween[i]!) != (0 : UInt32)) && ((m &&& tdOutside[i]!) != (0 : UInt32)))) 27
+
+@[inline] def tdCoreGoodBody (adj : Array UInt32) (thirds : Array Nat)
+    (lmask rmask : UInt32) (joined : Bool) : Bool :=
+  let jBit := if joined then 1 else 0
+  decide (4 ≤ tdPop9 lmask + jBit) &&
+  decide (4 ≤ tdPop9 rmask + jBit) &&
+  (!joined || (tdPop9 (lmask &&& rmask) == 2)) &&
+  tdAllAux (fun a =>
+    !b15HasBit32 lmask a ||
+    (tdPop9 (adj[a]! &&& lmask) + (if joined && b15HasBit32 rmask a then 1 else 0) == 2)) 9 &&
+  tdAllAux (fun a =>
+    !b15HasBit32 rmask a ||
+    (tdPop9 (adj[a]! &&& rmask) + (if joined && b15HasBit32 lmask a then 1 else 0) == 2)) 9 &&
+  tdAllPairsAux (fun a b =>
+    !b15HasBit32 adj[a]! b ||
+    (thirds[a * 9 + b]! +
+      (if b15HasBit32 lmask a && b15HasBit32 lmask b then 1 else 0) +
+      (if b15HasBit32 rmask a && b15HasBit32 rmask b then 1 else 0) == tdTarget a b)) 81
+
+def tdCandidatesAux (fmask : UInt32) (adj rWL rWNL : Array UInt32) (thirds : Array Nat) :
+    Nat → Nat → Array Nat → Array Nat
+  | 0, _, acc => acc
+  | fuel + 1, x, acc =>
+      let lmask := x.toUInt32
+      let rmask := tdRecoverRight lmask rWL rWNL
+      let acc1 :=
+        if decide (lmask.toNat ≤ rmask.toNat) && tdNoSplitAll fmask lmask && tdNoSplitAll fmask rmask then
+          let acc0 := if tdCoreGoodBody adj thirds lmask rmask false then acc.push (2 * x) else acc
+          if tdCoreGoodBody adj thirds lmask rmask true then acc0.push (2 * x + 1) else acc0
+        else acc
+      tdCandidatesAux fmask adj rWL rWNL thirds fuel (x + 1) acc1
+
+def twoDeepCandidates (fmask : UInt32) : Array Nat :=
+  let adj := tdBuildAdj fmask
+  let thirds := tdBuildThirds adj
+  if tdSkeletonGood adj thirds then
+    let rWL := tdRWithLeft adj thirds
+    let rWNL := tdRWithoutLeft adj thirds
+    tdCandidatesAux fmask adj rWL rWNL thirds 512 0 #[]
+  else #[]
+
+end DiskCovering.N27.Lower.NativeKernel

@@ -8,11 +8,12 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
 /-! A real side whose mod-two boundary is one simple ring has that same
 ring as its positively oriented boundary, forward or backward. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve)
 
 open DiskCovering
-open UnitDiskVoronoi
-open DiskCovering.FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open Function
 open scoped BigOperators
 
@@ -21,7 +22,7 @@ noncomputable section
 theorem actualSide_mod_ring_is_directed_ring {m n : ℕ} {centers : Fin m → Point}
     (hinj : Function.Injective centers)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -111,4 +112,4 @@ theorem actualSide_mod_ring_is_directed_ring {m n : ℕ} {centers : Fin m → Po
       simpa only [hi] using hr i
 
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

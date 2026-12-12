@@ -7,7 +7,7 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityAngular
 /-! Explicit optimizers for the E and J prices. Their membership, stationarity,
 and global maximality are proved for the full physical chord-angle interval.
 The definition of an envelope is thus an actual attained maximum. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 noncomputable section
 
@@ -269,4 +269,4 @@ theorem envelopeProfile_J (η : ℝ) : envelopeProfile .J η = fun T =>
   ring
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

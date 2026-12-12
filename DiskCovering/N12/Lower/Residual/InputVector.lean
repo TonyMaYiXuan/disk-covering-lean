@@ -16,7 +16,7 @@ denominator.  The mathematical row/leaf checks are separate from these format
 checks and are still executed on the decoded values.
 -/
 
-namespace DiskCovering.N12.Residual
+namespace DiskCovering.N12.Lower.Residual
 
 def vectorOfList? {α : Type} (n : ℕ) (xs : List α) :
     Option (Fin n → α) :=
@@ -26,8 +26,8 @@ def vectorOfList? {α : Type} (n : ℕ) (xs : List α) :
       simpa only [values, List.size_toArray, h] using i.isLt))
   else none
 
-def readIndex (bound : ℕ) : CompactData.Reader (Fin bound) := fun c => do
-  let (value, next) ← CompactData.readNat c
+def readIndex (bound : ℕ) : Exact.Certificate.CompactData.Reader (Fin bound) := fun c => do
+  let (value, next) ← Exact.Certificate.CompactData.readNat c
   if h : value < bound then some (⟨value, h⟩, next) else none
 
 /-- The bound is part of the type and is checked before constructing `Fin`. -/
@@ -36,8 +36,8 @@ structure IndexInput (n bound : ℕ) where
 
 def IndexInput.decode {n bound : ℕ} (input : IndexInput n bound) :
     Option (Fin n → Fin bound) := do
-  let values ← CompactData.parse ⟨n, input.encoded⟩
-    (CompactData.readMany (readIndex bound) n)
+  let values ← Exact.Certificate.CompactData.parse ⟨n, input.encoded⟩
+    (Exact.Certificate.CompactData.readMany (readIndex bound) n)
   vectorOfList? n values
 
 /-- Either original scaled integers or indices in one shared rational table.
@@ -49,8 +49,8 @@ inductive VectorInput (n : ℕ) where
 def VectorInput.decode {n : ℕ} : VectorInput n → Option (Fin n → ℚ)
   | .scaled denominator encoded => do
       if denominator = 0 then none else
-        let raw ← CompactData.parse ⟨n, encoded⟩
-          (CompactData.readMany CompactData.readInt n)
+        let raw ← Exact.Certificate.CompactData.parse ⟨n, encoded⟩
+          (Exact.Certificate.CompactData.readMany Exact.Certificate.CompactData.readInt n)
         let values ← vectorOfList? n raw
         some (fun i => (values i : ℚ) / denominator)
   | .lookup _ table indices => do
@@ -82,4 +82,4 @@ theorem VectorInput.accepted {n : ℕ} (input : VectorInput n)
 def rationalVector (n : ℕ) (denominator : ℕ) (encoded : String) : VectorInput n :=
   .scaled denominator encoded
 
-end DiskCovering.N12.Residual
+end DiskCovering.N12.Lower.Residual

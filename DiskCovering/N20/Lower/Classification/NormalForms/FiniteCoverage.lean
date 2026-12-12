@@ -1,16 +1,17 @@
 module
 
 public import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverageCheck
-import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverageBranch0
-import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverageBranch1
-import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverageBranch2
-import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverageBranch3
-import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverageBranch4
+import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverage.Branch00
+import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverage.Branch01
+import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverage.Branch02
+import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverage.Branch03
+import DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverage.Branch04
 
 @[expose] public section
 
-namespace DiskCovering.N20.Classification.NormalForms
-open CoreEnumeration Forest LiteralTransport
+namespace DiskCovering.N20.Lower.Classification.NormalForms
+open DiskCovering.N20.Lower.Classification.NormalForms.FiniteCoverage
+open DiskCovering.N20.Lower.Classification.CoreEnumeration Residual.Forest DiskCovering.N20.Lower.Classification.LiteralTransport
 
 theorem branchCheck_true (branch : Fin 5) : branchCheck branch = true := by
   have casesBranch : ∀ i : Fin 5, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by
@@ -24,15 +25,15 @@ theorem branchCheck_true (branch : Fin 5) : branchCheck branch = true := by
 
 theorem surviving_labelled_presentation_matches (branch : Fin 5) (p : Parameter)
     (hp : LabelledPresentation branch p) (M : RawMatrix)
-    (hwindow : Windows.run (CoreData.actual branch).boundary p.fans = some M)
-    (hirred : Irredundant (CoreData.actual branch).boundary
-      (model (CoreData.actual branch).boundary (CoreData.actual branch).circle p))
-    (horigin : (CoreData.actual branch).deep = true ∨
-      OriginLens.originAccept (CoreData.actual branch).boundary
-        (Windows.fanNeighbors (CoreData.actual branch).boundary p.fans) M = true) :
+    (hwindow : Windows.run (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans = some M)
+    (hirred : Irredundant (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+      (model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p))
+    (horigin : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true ∨
+      OriginLens.originAccept (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+        (Windows.fanNeighbors (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans) M = true) :
     modelBindingCheck branch p = true ∧
-      Matching.check ((CoreData.actual branch).boundary-1) (modelRow branch p) = true := by
-  let c := CoreData.actual branch
+      Matching.check ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) (modelRow branch p) = true := by
+  let c := DiskCovering.N20.Lower.Classification.CoreData.actual branch
   change Windows.run c.boundary p.fans = some M at hwindow
   cases hb : Windows.base c.boundary with
   | none => simp [Windows.run, hb] at hwindow
@@ -67,84 +68,84 @@ theorem surviving_labelled_presentation_matches (branch : Fin 5) (p : Parameter)
 
 theorem surviving_presentation_matches (branch : Fin 5) (p : Parameter)
     (hp : Presentation branch p) (M : RawMatrix)
-    (hwindow : Windows.run (CoreData.actual branch).boundary p.fans = some M)
-    (hirred : Irredundant (CoreData.actual branch).boundary
-      (model (CoreData.actual branch).boundary (CoreData.actual branch).circle p))
-    (horigin : (CoreData.actual branch).deep = true ∨
-      OriginLens.originAccept (CoreData.actual branch).boundary
-        (Windows.fanNeighbors (CoreData.actual branch).boundary p.fans) M = true) :
+    (hwindow : Windows.run (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans = some M)
+    (hirred : Irredundant (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+      (model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p))
+    (horigin : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true ∨
+      OriginLens.originAccept (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+        (Windows.fanNeighbors (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans) M = true) :
     modelBindingCheck branch p = true ∧
-      Matching.check ((CoreData.actual branch).boundary-1) (modelRow branch p) = true := by
+      Matching.check ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) (modelRow branch p) = true := by
   exact surviving_labelled_presentation_matches branch p hp.labelled M hwindow hirred horigin
 
 theorem surviving_presentation_transports (branch : Fin 5) (p : Parameter)
     (hp : Presentation branch p) (M : RawMatrix)
-    (hwindow : Windows.run (CoreData.actual branch).boundary p.fans = some M)
-    (hirred : Irredundant (CoreData.actual branch).boundary
-      (model (CoreData.actual branch).boundary (CoreData.actual branch).circle p))
-    (horigin : (CoreData.actual branch).deep = true ∨
-      OriginLens.originAccept (CoreData.actual branch).boundary
-        (Windows.fanNeighbors (CoreData.actual branch).boundary p.fans) M = true)
-    (hs : (modelRow branch p).ValidAt ((CoreData.actual branch).boundary-1))
-    {r : ℝ} (x : Realization (networkAt ((CoreData.actual branch).boundary-1)
+    (hwindow : Windows.run (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans = some M)
+    (hirred : Irredundant (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+      (model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p))
+    (horigin : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true ∨
+      OriginLens.originAccept (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+        (Windows.fanNeighbors (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans) M = true)
+    (hs : (modelRow branch p).ValidAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1))
+    {r : ℝ} (x : Realization (networkAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1)
       (modelRow branch p) hs) r) :
-    ∃ (index : ℕ) (target : Forest.RawRecord), Matching.targets[index]? = some target ∧
-      ∃ ht : target.ValidAt ((CoreData.actual branch).boundary-1),
-        Nonempty (Realization (networkAt ((CoreData.actual branch).boundary-1) target ht) r) := by
+    ∃ (index : ℕ) (target : Residual.Forest.RawRecord), Matching.targets[index]? = some target ∧
+      ∃ ht : target.ValidAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1),
+        Nonempty (Realization (networkAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) target ht) r) := by
   have hm := (surviving_presentation_matches branch p hp M hwindow hirred horigin).2
-  exact Matching.transports ((CoreData.actual branch).boundary-1) (modelRow branch p) hs hm x
+  exact Matching.transports ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) (modelRow branch p) hs hm x
 
 /-- The surviving parameter has the complete generated face table and a
 literal full-network binding to an actual supplied target.  All finite label
 and dimension obligations are discharged by the same actual checking gate. -/
 theorem surviving_presentation_binding (branch : Fin 5) (p : Parameter)
     (hp : Presentation branch p) (M : RawMatrix)
-    (hwindow : Windows.run (CoreData.actual branch).boundary p.fans = some M)
-    (hirred : Irredundant (CoreData.actual branch).boundary
-      (model (CoreData.actual branch).boundary (CoreData.actual branch).circle p))
-    (horigin : (CoreData.actual branch).deep = true ∨
-      OriginLens.originAccept (CoreData.actual branch).boundary
-        (Windows.fanNeighbors (CoreData.actual branch).boundary p.fans) M = true) :
+    (hwindow : Windows.run (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans = some M)
+    (hirred : Irredundant (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+      (model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p))
+    (horigin : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true ∨
+      OriginLens.originAccept (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+        (Windows.fanNeighbors (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary p.fans) M = true) :
     rowsComplex (modelRow branch p).faces =
-        model (CoreData.actual branch).boundary (CoreData.actual branch).circle p ∧
-    ∃ hs : (modelRow branch p).ValidAt ((CoreData.actual branch).boundary-1),
-      ∃ (index : ℕ) (target : Forest.RawRecord), Matching.targets[index]? = some target ∧
-        ∃ ht : target.ValidAt ((CoreData.actual branch).boundary-1),
-          Nonempty (Binding (networkAt ((CoreData.actual branch).boundary-1) (modelRow branch p) hs)
-            (networkAt ((CoreData.actual branch).boundary-1) target ht)) := by
+        model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p ∧
+    ∃ hs : (modelRow branch p).ValidAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1),
+      ∃ (index : ℕ) (target : Residual.Forest.RawRecord), Matching.targets[index]? = some target ∧
+        ∃ ht : target.ValidAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1),
+          Nonempty (Binding (networkAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) (modelRow branch p) hs)
+            (networkAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) target ht)) := by
   obtain ⟨hmodel,hmatch⟩ := surviving_presentation_matches branch p hp M hwindow hirred horigin
-  have hs := Matching.valid_of_check ((CoreData.actual branch).boundary-1) (modelRow branch p) hmatch
+  have hs := Matching.valid_of_check ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) (modelRow branch p) hmatch
   exact ⟨modelBinding_sound branch p hmodel,hs,
-    Matching.check_sound ((CoreData.actual branch).boundary-1) (modelRow branch p) hs hmatch⟩
+    Matching.check_sound ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) (modelRow branch p) hs hmatch⟩
 
 /-- The window hypothesis of the finite theorem is discharged from the
 actual complete physical model.  Only the independently named irredundancy
 and common-origin obligations remain at this interface. -/
 theorem realized_presentation_binding (branch : Fin 5) (p : Parameter)
     (hp : Presentation branch p) {n F : ℕ}
-    (hB : (CoreData.actual branch).boundary = n+1)
+    (hB : (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary = n+1)
     {u : Fin n → ℝ} {r : ℝ} (G : Network 20 (n+1) F)
     (x : Realization G r) (hr : 0 ≤ r) (hrU : r ≤ radiusUpper)
     (howner : ∀ i, (G.owner i).val = i.val)
-    (hangle : ∀ i, x.anchor i = UnitDiskVoronoi.boundaryPoint (fullAngle u i))
-    (hu : AngularGeometry.OrderedAngles u)
-    (hfaces : model (n+1) (CoreData.actual branch).circle p ⊆ WindowGeometry.networkFaces G)
-    (hirred : Irredundant (CoreData.actual branch).boundary
-      (model (CoreData.actual branch).boundary (CoreData.actual branch).circle p))
+    (hangle : ∀ i, x.anchor i = Geometry.UnitDiskVoronoi.boundaryPoint (fullAngle u i))
+    (hu : DiskCovering.N20.Lower.Classification.AngularGeometry.OrderedAngles u)
+    (hfaces : model (n+1) (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p ⊆ WindowGeometry.networkFaces G)
+    (hirred : Irredundant (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary
+      (model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p))
     (horigin : ∀ M, OriginLens.Realizes (n+1) M (WindowGeometry.phase u) →
-      OriginLens.MatrixShape (n+1) M → (CoreData.actual branch).deep = true ∨
+      OriginLens.MatrixShape (n+1) M → (DiskCovering.N20.Lower.Classification.CoreData.actual branch).deep = true ∨
         OriginLens.originAccept (n+1) (Windows.fanNeighbors (n+1) p.fans) M = true) :
     rowsComplex (modelRow branch p).faces =
-        model (CoreData.actual branch).boundary (CoreData.actual branch).circle p ∧
-    ∃ hs : (modelRow branch p).ValidAt ((CoreData.actual branch).boundary-1),
-      ∃ (index : ℕ) (target : Forest.RawRecord), Matching.targets[index]? = some target ∧
-        ∃ ht : target.ValidAt ((CoreData.actual branch).boundary-1),
-          Nonempty (Binding (networkAt ((CoreData.actual branch).boundary-1) (modelRow branch p) hs)
-            (networkAt ((CoreData.actual branch).boundary-1) target ht)) := by
+        model (DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary (DiskCovering.N20.Lower.Classification.CoreData.actual branch).circle p ∧
+    ∃ hs : (modelRow branch p).ValidAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1),
+      ∃ (index : ℕ) (target : Residual.Forest.RawRecord), Matching.targets[index]? = some target ∧
+        ∃ ht : target.ValidAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1),
+          Nonempty (Binding (networkAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) (modelRow branch p) hs)
+            (networkAt ((DiskCovering.N20.Lower.Classification.CoreData.actual branch).boundary-1) target ht)) := by
   obtain ⟨M,hwindow,hvalid,_⟩ := WindowGeometry.windows_of_network hp hB G x hr hrU
     howner hangle hu hfaces
   have hmshape := Windows.run_shape _ _ hwindow
   have ho := horigin M (by simpa [hB] using hvalid) (by simpa [hB] using hmshape)
   exact surviving_presentation_binding branch p hp M hwindow hirred (by simpa [hB] using ho)
 
-end DiskCovering.N20.Classification.NormalForms
+end DiskCovering.N20.Lower.Classification.NormalForms

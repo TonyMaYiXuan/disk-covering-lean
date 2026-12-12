@@ -6,13 +6,13 @@ public import DiskCovering.Geometry.SixDisk.ShapeTransport
 
 @[expose] public section
 
-namespace DiskCovering.N21.SixDisk.Geometry.ShapeTransport
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry.ShapeTransport
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.SixDisk
-open DiskCovering.SixDisk.FiniteShapes ArcCoordinates
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.SixDisk
+open DiskCovering.Geometry.SixDisk.FiniteShapes DiskCovering.N21.Lower.Classification.SixDisk.Geometry.ArcCoordinates
 noncomputable section
 
 /-- The complete real cover supplies one of all three certified rod systems.
@@ -33,4 +33,4 @@ theorem strict_cover_has_canonical_rods
       (ears_rods_of_actual_shape hnorm hcover C hcount (actual_arc_le_asin hnorm C) offset reversed hears))
 
 end
-end DiskCovering.N21.SixDisk.Geometry.ShapeTransport
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry.ShapeTransport

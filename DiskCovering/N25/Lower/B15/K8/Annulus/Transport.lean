@@ -7,9 +7,10 @@ meta import DiskCovering.N25.Lower.B15.K8.Annulus.WindowBounds
 @[expose] public section
 
 /-! Sparse reuse and the full balanced ring use the same genuine vertices. -/
-namespace DiskCovering.N25.B15.EightAnnulus.Transport
-open Classification UnitDiskVoronoi Layout
-open NineExterior hiding out inner
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Transport
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout
+open K9.Exterior.NineExterior hiding out inner
 open DoubleFan.Balanced (Site Shell Anchor)
 open scoped BigOperators
 
@@ -24,7 +25,7 @@ def Scope.fits (p : Pattern) : Scope → Prop
   | .marked m => p.marked=m
   | .central m s l => p.marked=m ∧ p.cap=s ∧ p.length=l
 
-def Scope.edge (w : Layout.Word) : Scope → Site → Site → Bool
+def Scope.edge (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) : Scope → Site → Site → Bool
   | .sparse,u,v =>
     decide (u=v) || match decode u,decode v with
     | .outside a,.outside b => decide (b=a+1 ∨ a=b+1)
@@ -33,11 +34,11 @@ def Scope.edge (w : Layout.Word) : Scope → Site → Site → Bool
     | _,_ => false
   | .marked m,u,v =>
     decide (u=v) || match decode u,decode v with
-    | .outside a,.outside b => (Pattern.mk w m 0 0).ownerEdge a b
-    | .shell i,.outside a | .outside a,.shell i => (Pattern.mk w m 0 0).onFan i a
+    | .outside a,.outside b => (Layout.Pattern.mk w m 0 0).ownerEdge a b
+    | .shell i,.outside a | .outside a,.shell i => (Layout.Pattern.mk w m 0 0).onFan i a
     | .shell i,.shell j => decide (j=i+1 ∨ i=j+1)
     | _,_ => false
-  | .central m s l,u,v => (Pattern.mk w m s l).edge u v
+  | .central m s l,u,v => (Layout.Pattern.mk w m s l).edge u v
 
 theorem Scope.sound (p : Pattern) (s : Scope) (fits : s.fits p) {u v : Site}
     (ok : s.edge p.word u v=true) : p.edge u v=true := by
@@ -49,22 +50,22 @@ theorem Scope.sound (p : Pattern) (s : Scope) (fits : s.fits p) {u v : Site}
     change p.marked=m at fits
     subst m
     by_cases h : u=v
-    · simp [Pattern.edge,h]
+    · simp [Layout.Pattern.edge,h]
     cases hu : decode u <;> cases hv : decode v <;>
-      simp [Scope.edge,Pattern.edge,Pattern.onFan,Pattern.ownerEdge,h,hu,hv] at ok ⊢ <;> tauto
+      simp [Scope.edge,Layout.Pattern.edge,Layout.Pattern.onFan,Layout.Pattern.ownerEdge,h,hu,hv] at ok ⊢ <;> tauto
   | sparse =>
     by_cases h : u=v
-    · simp [Pattern.edge,h]
+    · simp [Layout.Pattern.edge,h]
     cases hu : decode u <;> cases hv : decode v <;>
-      simp [Scope.edge,Pattern.edge,Pattern.onFan,Pattern.ownerEdge,h,hu,hv] at ok ⊢ <;> tauto
+      simp [Scope.edge,Layout.Pattern.edge,Layout.Pattern.onFan,Layout.Pattern.ownerEdge,h,hu,hv] at ok ⊢ <;> tauto
 
-def «matches» (w : Layout.Word) (s : Scope) (m : Layout.Map) : Star → Bool
+def «matches» (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) (s : Scope) (m : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Map) : Star → Bool
   | .empty | .single _ => true
   | .edge a b => s.edge w (m.apply a) (m.apply b)
   | .triangle a b c => s.edge w (m.apply a) (m.apply b) &&
       s.edge w (m.apply b) (m.apply c) && s.edge w (m.apply c) (m.apply a)
 
-theorem matches_sound (p : Pattern) (s : Scope) (fits : s.fits p) (m : Layout.Map) (t : Star)
+theorem matches_sound (p : Pattern) (s : Scope) (fits : s.fits p) (m : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Map) (t : Star)
     (h : «matches» p.word s m t=true) : good p m t=true := by
   cases t with
   | empty | single _ => rfl
@@ -75,40 +76,40 @@ theorem matches_sound (p : Pattern) (s : Scope) (fits : s.fits p) (m : Layout.Ma
       ⟨s.sound p fits h.1.1,s.sound p fits h.1.2⟩,s.sound p fits h.2⟩
 
 def spectrum (k : Fin 536) : {e : Entry // entryCheck e=true} :=
-  if h : k.val<342 then EightAnnulus.catalog ⟨k.val,h⟩
-  else NineExterior.catalog ⟨k.val-342,by have := k.isLt; omega⟩
+  if h : k.val<342 then DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.catalog ⟨k.val,h⟩
+  else K9.Exterior.NineExterior.catalog ⟨k.val-342,by have := k.isLt; omega⟩
 
 structure Header where
   source : Fin 536
   stars : Array Star
 
-def Header.check (h : Header) := EightAnnulus.check (spectrum h.source).val h.stars
+def Header.check (h : Header) := DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.check (spectrum h.source).val h.stars
 abbrev Certified := {h : Header // h.check=true}
 
 def certify (rows : List Header) (ok : rows.all Header.check=true) : List Certified :=
   rows.attach.map fun r => ⟨r.val,List.all_eq_true.mp ok r.val r.property⟩
 
-def headerFits (row : Certified) (w : Layout.Word) (s : Scope) (m : Layout.Map) : Bool :=
+def headerFits (row : Certified) (w : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word) (s : Scope) (m : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Map) : Bool :=
   (List.finRange row.val.stars.size).all fun i=>«matches» w s m row.val.stars[i.val]!
 
 theorem header_impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {p : Pattern}
     (D : Realized C hB p) (row : Certified) (s : Scope) (fits : s.fits p)
-    (m : Layout.Map) (ok : headerFits row p.word s m=true) : False := by
+    (m : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Map) (ok : headerFits row p.word s m=true) : False := by
   apply spectrum_impossible D m (spectrum row.val.source).property row.property
   apply List.all_eq_true.mpr
   intro i hi
   exact matches_sound p s fits m _ (List.all_eq_true.mp ok i hi)
 
-def balancedWord : Layout.Word := ![1,2,2,2,2,2,2,2]
+def balancedWord : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Word := ![1,2,2,2,2,2,2,2]
 
 def rotateSite (v : Site) : Site := match decode v with
   | .outside a => out (a+11)
-  | .shell i => Windows.shellCode (i-3)
+  | .shell i => DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Windows.shellCode (i-3)
   | .deep _ => v
 
 private theorem rotateInj : Function.Injective rotateSite := by decide +kernel
 
-def balancedMap : Layout.Map := ⟨⟨11,false⟩,Array.ofFn (fun i : Fin 10=>rotateSite (inner i))⟩
+def balancedMap : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Map := ⟨⟨11,false⟩,Array.ofFn (fun i : Fin 10=>rotateSite (inner i))⟩
 
 theorem rotate_mapping : ∀ i : Site,balancedMap.apply i=rotateSite i := by decide +kernel
 
@@ -153,7 +154,7 @@ theorem balanced_impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.coun
     have gate := List.all_eq_true.mp (List.all_eq_true.mp balanced_faces p.cap (List.mem_finRange _))
       p.length (List.mem_finRange _)
     have check := (Finset.checkAll_eq_true _ _).mp gate f hf
-    have eqn : Pattern.mk balancedWord none p.cap p.length=p := by
+    have eqn : Layout.Pattern.mk balancedWord none p.cap p.length=p := by
       cases p; simp_all
     rw [eqn] at check
     obtain ⟨a,b,c,rfl,ab,bc,ca,u,v,w⟩ := face_form p f check
@@ -161,11 +162,11 @@ theorem balanced_impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.coun
         VoronoiAdjacent C.center (sites a) (sites b) := (D.edges _ _ h).resolve_left
           (fun he => ne (sites.injective he))
     let triangle : VoronoiFace C.center := ⟨{sites a,sites b,sites c},
-      VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
         (adj ab u) (adj bc v) (adj ca w)⟩
     refine ⟨triangle,?_⟩
     intro i hi
     simp only [Finset.mem_insert,Finset.mem_singleton] at hi
     rcases hi with rfl|rfl|rfl <;> simp [triangle]
 
-end DiskCovering.N25.B15.EightAnnulus.Transport
+end DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Transport

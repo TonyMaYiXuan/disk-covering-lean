@@ -4,7 +4,7 @@ public import DiskCovering.N15.Root.Chosen
 
 @[expose] public section
 
-namespace DiskCovering.N15
+namespace DiskCovering.N15.Root
 
 noncomputable def rootRadius (z : Root.Vector) : ℝ := Real.sqrt (z 76)
 
@@ -40,4 +40,4 @@ theorem radius_sq : radius ^ 2 = Root.rootPoint 76 :=
 theorem radius_sq_lt_one : radius ^ 2 < 1 :=
   rootRadius_sq_lt_one _ Root.rootPoint_spec
 
-end DiskCovering.N15
+end DiskCovering.N15.Root

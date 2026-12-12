@@ -8,9 +8,11 @@ public import DiskCovering.N25.Lower.B16.Plane.Contraction.Diameter
 /-! Immutable coordinate and contraction-window names. Repetitions of a
 name in two inequalities or epochs evaluate at the same original frame. -/
 
-namespace DiskCovering.N25.B16.Plane.Contraction
+namespace DiskCovering.N25.Lower.B16.Plane.Contraction
+open Root (radius)
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.B16CandidateSource Entrance
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.N25.Lower.B16.Plane.Entrance
 open scoped BigOperators
 
 inductive Column where
@@ -91,10 +93,10 @@ variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
 
 noncomputable def Column.val : Column → ℝ
   | .scalar q => (q:ℝ)
-  | .half i => Plane.half P i.val
+  | .half i => DiskCovering.N25.Lower.B16.Plane.half P i.val
   | .arc i => P.arc i
-  | .chord i j => Faces.chord P i j
-  | .angle i j => Faces.angle P i j
+  | .chord i j => DiskCovering.N25.Lower.B16.Plane.Faces.chord P i j
+  | .angle i j => DiskCovering.N25.Lower.B16.Plane.Faces.angle P i j
   | .x v => (point H v).1
   | .y v => (point H v).2
   | .radius v => v.rad (P:=P)
@@ -109,9 +111,9 @@ def Ready (w : Array Limit) : Prop := ∀ j : Fin w.size,(w[j]).contains H
 noncomputable def coordinates (cols : Array Column) (j : Nat) : ℝ :=
   (fastGetD (.scalar 0) cols.toList j).val H
 
-theorem product_box (a b : Interval.Bounds) {r θ : ℝ}
-    (hr : Interval.Contains a r) (ht : Interval.Contains b θ) :
-    Interval.Contains (Interval.mulBounds a b) (r*θ) :=
-  Interval.mulBounds_contains hr ht
+theorem product_box (a b : DiskCovering.Exact.Interval.Bounds) {r θ : ℝ}
+    (hr : DiskCovering.Exact.Interval.Contains a r) (ht : DiskCovering.Exact.Interval.Contains b θ) :
+    DiskCovering.Exact.Interval.Contains (DiskCovering.Exact.Interval.mulBounds a b) (r*θ) :=
+  DiskCovering.Exact.Interval.mulBounds_contains hr ht
 
-end DiskCovering.N25.B16.Plane.Contraction
+end DiskCovering.N25.Lower.B16.Plane.Contraction

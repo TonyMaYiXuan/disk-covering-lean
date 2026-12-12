@@ -5,9 +5,11 @@ public import DiskCovering.N23.Lower.Classification.CentralCount
 
 @[expose] public section
 
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators
 noncomputable section
 
@@ -70,4 +72,4 @@ theorem length_add_boundary_le_twenty_two : C.cycle.length + D.B ≤ 22 := by
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

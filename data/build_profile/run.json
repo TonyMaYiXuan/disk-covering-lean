@@ -1,0 +1,9 @@
+{
+  "command": "lake --wfail build DiskCovering",
+  "date": "2026-12-12",
+  "exit": 0,
+  "machine": "Google Cloud c4d-standard-96 Spot, AMD EPYC 9B45, 96 vCPU, 366 GiB RAM",
+  "cpus": 96,
+  "lean_num_threads": "48",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+}

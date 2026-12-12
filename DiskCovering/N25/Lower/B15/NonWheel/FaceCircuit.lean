@@ -7,29 +7,29 @@ public import DiskCovering.N25.Lower.B15.NonWheel.Source
 /-! A short negative circuit can mix true extremal arcs of central
 triangles with the original exterior shoulder bounds. The numeric cost
 depends only on the typed directed steps of the circuit. -/
-namespace DiskCovering.N25.B15.NonWheel.FaceCircuit
-open NineExterior NineExterior.WindowProgram NineExterior.WindowReplay NineExterior.WindowFrame
+namespace DiskCovering.N25.Lower.B15.NonWheel.FaceCircuit
+open K9.Exterior.NineExterior K9.Exterior.NineExterior.WindowProgram K9.Exterior.NineExterior.WindowReplay K9.Exterior.NineExterior.WindowFrame
 open scoped BigOperators
 
-abbrev Triangle := NineCore.Face
+abbrev Triangle := K9.Core.NineCore.Face
 inductive Leg where
   | shoulder (r : Row)
   | original (f : Triangle) (a b : Fin 15)
   deriving Inhabited
 
-def Leg.edge : Leg → IntegerDifferenceBounds.Edge 15
+def Leg.edge : Leg → DiskCovering.Exact.Root.IntegerDifferenceBounds.Edge 15
   | .shoulder r=>r.edge
-  | .original _ a b=>FaceProgram.edge (a,b)
+  | .original _ a b=>K9.Exterior.NineExterior.FaceProgram.edge (a,b)
 
 def Leg.applicable (w : Word) : Leg → Bool
-  | .shoulder r=>(NormalizedWindows.normalized w ∅ ∅).admits r
+  | .shoulder r=>(K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅).admits r
   | .original f a b=>
-    let s := FaceProgram.anchors (NormalizedWindows.normalized w ∅ ∅) (NineCore.faceVertices f)
-    decide (1<s.card) && FaceGap.certifiedEnd s a b
+    let s := K9.Exterior.NineExterior.FaceProgram.anchors (K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅) (K9.Core.NineCore.faceVertices f)
+    decide (1<s.card) && K9.Exterior.NineExterior.FaceGap.certifiedEnd s a b
 
 def Leg.presentIn (fs : Finset (Finset Nat)) : Leg → Bool
   | .shoulder _=>true
-  | .original f _ _=>decide (NineCore.faceVertices f∈fs)
+  | .original f _ _=>decide (K9.Core.NineCore.faceVertices f∈fs)
 
 def Leg.present (core : Core) (r : Leg) : Bool := r.presentIn core.faces
 
@@ -49,19 +49,19 @@ inductive Obstruction where
 
 def Obstruction.test (w : Word) : Obstruction → Bool
   | .empty f=>
-    let s := FaceProgram.anchors (NormalizedWindows.normalized w ∅ ∅) (NineCore.faceVertices f)
-    decide (1<s.card ∧ FaceGap.endpoints s=∅)
+    let s := K9.Exterior.NineExterior.FaceProgram.anchors (K9.Exterior.NineExterior.NormalizedWindows.normalized w ∅ ∅) (K9.Core.NineCore.faceVertices f)
+    decide (1<s.card ∧ K9.Exterior.NineExterior.FaceGap.endpoints s=∅)
   | .walk d=>d.closed && d.steps.all (Leg.applicable w)
 
 def Obstruction.presentIn (fs : Finset (Finset Nat)) : Obstruction → Bool
-  | .empty f=>decide (NineCore.faceVertices f∈fs)
+  | .empty f=>decide (K9.Core.NineCore.faceVertices f∈fs)
   | .walk d=>d.steps.all (Leg.presentIn fs)
 
 def Obstruction.present (core : Core) (o : Obstruction) : Bool := o.presentIn core.faces
 
 noncomputable section
 
-theorem Leg.bound {w : Word} {t : Core} {x : Fin 15→ℝ} (physical : FaceWindows.Feasible w t x)
+theorem Leg.bound {w : Word} {t : Core} {x : Fin 15→ℝ} (physical : DiskCovering.N25.Lower.B15.NonWheel.FaceWindows.Feasible w t x)
     (r : Leg) (ok : r.applicable w=true) (present : r.present t=true) :
     x r.edge.target-x r.edge.source≤(r.edge.weight : ℝ) := by
   cases r with
@@ -76,7 +76,7 @@ theorem Leg.bound {w : Word} {t : Core} {x : Fin 15→ℝ} (physical : FaceWindo
     dsimp only [gap] at cost
     linarith only [cost]
 
-theorem excludes {w : Word} {t : Core} {x : Fin 15→ℝ} (physical : FaceWindows.Feasible w t x)
+theorem excludes {w : Word} {t : Core} {x : Fin 15→ℝ} (physical : DiskCovering.N25.Lower.B15.NonWheel.FaceWindows.Feasible w t x)
     (o : Obstruction) (check : o.test w=true) (used : o.present t=true) : False := by
   cases o with
   | empty f=>
@@ -106,13 +106,13 @@ structure RowEntry where
   rules : List Obstruction
 
 def RowEntry.checked (e : RowEntry) : Bool :=
-  e.rules.all (Obstruction.test (WheelAtlas.word e.wordIndex))
+  e.rules.all (Obstruction.test (K9.Exterior.NineExterior.WheelAtlas.word e.wordIndex))
 
 def RowEntry.blocks (e : RowEntry) (i : Fin 674) (t : Core) : Bool :=
   decide (e.wordIndex=i) && e.rules.any (Obstruction.present t)
 
 theorem RowEntry.sound (e : RowEntry) {w : Word} {t : Core} {x : Fin 15→ℝ}
-    (h : FaceWindows.Feasible w t x) (i : Fin 674) (ident : w=WheelAtlas.word i)
+    (h : DiskCovering.N25.Lower.B15.NonWheel.FaceWindows.Feasible w t x) (i : Fin 674) (ident : w=K9.Exterior.NineExterior.WheelAtlas.word i)
     (ok : e.checked=true) (blocked : e.blocks i t=true) : False := by
   obtain ⟨k,hit⟩ := Bool.and_eq_true_iff.mp blocked
   have same : e.wordIndex=i := of_decide_eq_true k
@@ -122,4 +122,4 @@ theorem RowEntry.sound (e : RowEntry) {w : Word} {t : Core} {x : Fin 15→ℝ}
   exact excludes h o tested applies
 
 end
-end DiskCovering.N25.B15.NonWheel.FaceCircuit
+end DiskCovering.N25.Lower.B15.NonWheel.FaceCircuit

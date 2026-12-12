@@ -12,9 +12,10 @@ that the central block contains every interior site.  It is exactly the
 global face-completeness fact needed by the one-deep star consumers.
 -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped Classical
 noncomputable section
 
@@ -54,7 +55,7 @@ theorem Prepared25.internal_face_subset_of_outside_le_one {ρ : ℝ}
     refine ⟨(Finset.mem_erase.mp hb).1.symm,f.witness,?_,?_⟩
     · exact f.witness_mem C.normalizedCover.no_three_collinear v hv
     · exact f.witness_mem C.normalizedCover.no_three_collinear b (Finset.mem_erase.mp hb).2
-  have hm := RootBlock.mem_of_two_neighbors (adj C.center) (adj_symm C.center)
+  have hm := Combinatorics.RootBlock.mem_of_two_neighbors (adj C.center) (adj_symm C.center)
     ((mem_originalBlock C.originSite ai).mp (hother a ha))
     ((mem_originalBlock C.originSite bi).mp (hother b hb))
     (fun he => hab (congrArg Subtype.val he)) va vb
@@ -80,4 +81,4 @@ theorem Prepared25.b14_internal_face_subset_of_nine {ρ : ℝ} (C : Prepared25 �
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

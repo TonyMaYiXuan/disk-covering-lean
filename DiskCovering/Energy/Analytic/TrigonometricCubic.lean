@@ -11,7 +11,7 @@ This is the analytic meaning of the cubic tables used by the candidate
 Bernstein checker. The centre and displacement are real; rational rounding
 is a separate, finite error budget. -/
 
-namespace DiskCovering.TrigonometricCubic
+namespace DiskCovering.Energy.Analytic.TrigonometricCubic
 open scoped BigOperators
 open Set
 noncomputable section
@@ -76,4 +76,4 @@ theorem rounded_cosine_error (a c y u v eu ev : ℝ)
       (mul_le_mul_of_nonneg_right hv (abs_nonneg _)))
 
 end
-end DiskCovering.TrigonometricCubic
+end DiskCovering.Energy.Analytic.TrigonometricCubic

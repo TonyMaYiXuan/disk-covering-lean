@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.ActualSectorLabels
+public import DiskCovering.N27.Lower.Classification.Bundle04
 
 @[expose] public section
 
@@ -8,28 +8,28 @@ public import DiskCovering.N27.Lower.Classification.ActualSectorLabels
 gate. A finite clique is realized by its original Voronoi face. Positive
 directions of those same faces, not a chosen abstract planar embedding,
 give the orientability gate. -/
-namespace DiskCovering.N27.Classification.ActualOuterFaceTransport
+namespace DiskCovering.N27.Lower.Classification.ActualOuterFaceTransport
 
-open UnitDiskVoronoi VoronoiInteriorLink VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped Classical
 noncomputable section
 
-def vertices {n : ℕ} (t : OuterFanGrammar.Triangle n) : Finset (Fin n) :=
+def vertices {n : ℕ} (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) : Finset (Fin n) :=
   {t.1,t.2.1,t.2.2}
 
-def Ordered {n : ℕ} (t : OuterFanGrammar.Triangle n) : Prop :=
+def Ordered {n : ℕ} (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) : Prop :=
   t.1 < t.2.1 ∧ t.2.1 < t.2.2
 
-theorem ordered_vertices_injective {n : ℕ} (a b : OuterFanGrammar.Triangle n)
+theorem ordered_vertices_injective {n : ℕ} (a b : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n)
     (ha : Ordered a) (hb : Ordered b) (he : vertices a = vertices b) : a = b := by
-  have hlo (t : OuterFanGrammar.Triangle n) (ht : Ordered t)
+  have hlo (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) (ht : Ordered t)
       (v : Fin n) (hv : v ∈ vertices t) : t.1 ≤ v := by
     simp only [vertices,Finset.mem_insert,Finset.mem_singleton] at hv
     rcases hv with rfl | rfl | rfl
     · exact le_rfl
     · exact ht.1.le
     · exact (ht.1.trans ht.2).le
-  have hhi (t : OuterFanGrammar.Triangle n) (ht : Ordered t)
+  have hhi (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) (ht : Ordered t)
       (v : Fin n) (hv : v ∈ vertices t) : v ≤ t.2.2 := by
     simp only [vertices,Finset.mem_insert,Finset.mem_singleton] at hv
     rcases hv with rfl | rfl | rfl
@@ -54,7 +54,7 @@ theorem ordered_vertices_injective {n : ℕ} (a b : OuterFanGrammar.Triangle n)
 /-- On three distinct labels there are exactly two cyclic directions.
 This statement concerns a genuine directed triangle, not just its parity. -/
 theorem triangle_direction_choice {V : Type*} [DecidableEq V]
-    (t : FiniteLinkEuler.Triangle V) (a b c : V)
+    (t : DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle V) (a b c : V)
     (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (htab : t.a ≠ t.b) (htbc : t.b ≠ t.c) (htac : t.a ≠ t.c)
     (hv : t.vertices = {a,b,c}) :
@@ -62,13 +62,13 @@ theorem triangle_direction_choice {V : Type*} [DecidableEq V]
       if reverse then {(a,c),(c,b),(b,a)} else {(a,b),(b,c),(c,a)} := by
   rcases t with ⟨x,y,z⟩
   have hx : x = a ∨ x = b ∨ x = c := by
-    have hm : x ∈ ({a,b,c} : Finset V) := by rw [←hv]; simp [FiniteLinkEuler.Triangle.vertices]
+    have hm : x ∈ ({a,b,c} : Finset V) := by rw [←hv]; simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
     simpa only [Finset.mem_insert,Finset.mem_singleton] using hm
   have hy : y = a ∨ y = b ∨ y = c := by
-    have hm : y ∈ ({a,b,c} : Finset V) := by rw [←hv]; simp [FiniteLinkEuler.Triangle.vertices]
+    have hm : y ∈ ({a,b,c} : Finset V) := by rw [←hv]; simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
     simpa only [Finset.mem_insert,Finset.mem_singleton] using hm
   have hz : z = a ∨ z = b ∨ z = c := by
-    have hm : z ∈ ({a,b,c} : Finset V) := by rw [←hv]; simp [FiniteLinkEuler.Triangle.vertices]
+    have hm : z ∈ ({a,b,c} : Finset V) := by rw [←hv]; simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]
     simpa only [Finset.mem_insert,Finset.mem_singleton] using hm
   rcases hx with rfl | rfl | rfl <;>
     rcases hy with rfl | rfl | rfl <;> rcases hz with rfl | rfl | rfl
@@ -94,10 +94,10 @@ theorem triangle_direction_choice {V : Type*} [DecidableEq V]
 variable {R : ℝ} (C : ActualCompetitor R)
 
 theorem face_orientation_choice {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (hφ : Function.Injective φ) (t : OuterFanGrammar.Triangle n) (ht : Ordered t)
+    (hφ : Function.Injective φ) (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) (ht : Ordered t)
     (f : C.Face) (hf : f.val = {φ t.1,φ t.2.1,φ t.2.2}) :
     ∃ reverse : Bool,
-      (OuterFanGrammar.directed t reverse).image (fun e => (φ e.1,φ e.2)) =
+      (DiskCovering.N27.Lower.Classification.OuterFanGrammar.directed t reverse).image (fun e => (φ e.1,φ e.2)) =
         directedEdges (positiveTriangle f) := by
   have valid := positiveTriangle_valid C.prepared.normalizedCover f
   obtain ⟨reverse,hr⟩ := triangle_direction_choice (positiveTriangle f)
@@ -107,25 +107,25 @@ theorem face_orientation_choice {n : ℕ} (φ : Fin n → Fin C.siteCount)
     ((positiveTriangle_vertices f).trans hf)
   refine ⟨reverse,?_⟩
   rw [hr]
-  cases reverse <;> simp [OuterFanGrammar.directed]
+  cases reverse <;> simp [DiskCovering.N27.Lower.Classification.OuterFanGrammar.directed]
 
 theorem actual_orientable {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (hφ : Function.Injective φ) (F : OuterFanGrammar.Faces n)
+    (hφ : Function.Injective φ) (F : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Faces n)
     (horder : ∀ t ∈ F, Ordered t)
     (face : ↥F → C.Face)
     (hface : ∀ t : ↥F, (face t).val = {φ t.val.1,φ t.val.2.1,φ t.val.2.2}) :
-    OuterFanGrammar.orientable F = true := by
+    DiskCovering.N27.Lower.Classification.OuterFanGrammar.orientable F = true := by
   let reverse (t : ↥F) := (face_orientation_choice C φ hφ t.val
     (horder t.val t.property) (face t) (hface t)).choose
   have hreverse (t : ↥F) :
-      (OuterFanGrammar.directed t.val (reverse t)).image (fun e => (φ e.1,φ e.2)) =
+      (DiskCovering.N27.Lower.Classification.OuterFanGrammar.directed t.val (reverse t)).image (fun e => (φ e.1,φ e.2)) =
         directedEdges (positiveTriangle (face t)) :=
     (face_orientation_choice C φ hφ t.val
       (horder t.val t.property) (face t) (hface t)).choose_spec
   let flips := F.filter (fun t => if ht : t ∈ F then reverse ⟨t,ht⟩ else false)
   have hflip (t : ↥F) : decide (t.val ∈ flips) = reverse t := by
     cases hr : reverse t <;> simp [flips,t.property,hr]
-  apply OuterFanGrammar.orientable_of_directions F flips (Finset.filter_subset _ _)
+  apply DiskCovering.N27.Lower.Classification.OuterFanGrammar.orientable_of_directions F flips (Finset.filter_subset _ _)
   intro e
   apply Finset.card_le_one.mpr
   intro a ha b hb
@@ -153,31 +153,31 @@ theorem actual_orientable {n : ℕ} (φ : Fin n → Fin C.siteCount)
   exact ordered_vertices_injective a b (horder a haF) (horder b hbF) hv'
 
 theorem cliques_have_original_faces {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (G : OuterFanGrammar.Graph n)
+    (G : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Graph n)
     (hG : ∀ e ∈ G, VoronoiAdjacent C.centers (φ e.1) (φ e.2))
-    (t : OuterFanGrammar.Triangle n) (ht : t ∈ OuterFanGrammar.triangles G) :
+    (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) (ht : t ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangles G) :
     ∃ f : C.Face, f.val = {φ t.1,φ t.2.1,φ t.2.2} := by
   obtain ⟨hab,hbc,hedges⟩ := (Finset.mem_filter.mp ht).2
   have hac := hab.trans hbc
-  have hAB := hG (OuterFanGrammar.edge t.1 t.2.1) (hedges (by simp [OuterFanGrammar.triangleEdges]))
-  have hBC := hG (OuterFanGrammar.edge t.2.1 t.2.2) (hedges (by simp [OuterFanGrammar.triangleEdges]))
-  have hAC := hG (OuterFanGrammar.edge t.1 t.2.2) (hedges (by simp [OuterFanGrammar.triangleEdges]))
+  have hAB := hG (DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge t.1 t.2.1) (hedges (by simp [DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges]))
+  have hBC := hG (DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge t.2.1 t.2.2) (hedges (by simp [DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges]))
+  have hAC := hG (DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge t.1 t.2.2) (hedges (by simp [DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges]))
   have hAB' : VoronoiAdjacent C.centers (φ t.1) (φ t.2.1) := by
-    simpa only [OuterFanGrammar.edge,min_eq_left hab.le,max_eq_right hab.le] using hAB
+    simpa only [DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge,min_eq_left hab.le,max_eq_right hab.le] using hAB
   have hBC' : VoronoiAdjacent C.centers (φ t.2.1) (φ t.2.2) := by
-    simpa only [OuterFanGrammar.edge,min_eq_left hbc.le,max_eq_right hbc.le] using hBC
+    simpa only [DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge,min_eq_left hbc.le,max_eq_right hbc.le] using hBC
   have hAC' : VoronoiAdjacent C.centers (φ t.1) (φ t.2.2) := by
-    simpa only [OuterFanGrammar.edge,min_eq_left hac.le,max_eq_right hac.le] using hAC
+    simpa only [DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge,min_eq_left hac.le,max_eq_right hac.le] using hAC
   exact C.clique_has_actual_face hAB' hBC' (((siteGraph C.centers).adj_comm _ _).mp hAC')
 
 /-- In particular every selected subset of the original local clique
 graph passes the orientability gate. This removes the nonorientable
 seven-vertex false candidate using original physical face directions. -/
 theorem actual_clique_subset_orientable {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (hφ : Function.Injective φ) (G : OuterFanGrammar.Graph n)
+    (hφ : Function.Injective φ) (G : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Graph n)
     (hG : ∀ e ∈ G, VoronoiAdjacent C.centers (φ e.1) (φ e.2))
-    (F : OuterFanGrammar.Faces n) (hF : F ⊆ OuterFanGrammar.triangles G) :
-    OuterFanGrammar.orientable F = true := by
+    (F : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Faces n) (hF : F ⊆ DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangles G) :
+    DiskCovering.N27.Lower.Classification.OuterFanGrammar.orientable F = true := by
   let face (t : ↥F) := (cliques_have_original_faces C φ G hG t.val (hF t.property)).choose
   apply actual_orientable C φ hφ F
     (fun t ht => ⟨((Finset.mem_filter.mp (hF ht)).2).1,
@@ -186,7 +186,7 @@ theorem actual_clique_subset_orientable {n : ℕ} (φ : Fin n → Fin C.siteCoun
   exact (cliques_have_original_faces C φ G hG t.val (hF t.property)).choose_spec
 
 theorem labeled_faces_injective {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (hφ : Function.Injective φ) (F : OuterFanGrammar.Faces n)
+    (hφ : Function.Injective φ) (F : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Faces n)
     (horder : ∀ t ∈ F, Ordered t) (face : ↥F → C.Face)
     (hface : ∀ t : ↥F, (face t).val = {φ t.val.1,φ t.val.2.1,φ t.val.2.2}) :
     Function.Injective face := by
@@ -202,22 +202,22 @@ theorem labeled_faces_injective {n : ℕ} (φ : Fin n → Fin C.siteCount)
     (horder a.val a.property) (horder b.val b.property) hv')
 
 theorem original_face_contains_edge {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (t : OuterFanGrammar.Triangle n) (ht : Ordered t) (f : C.Face)
+    (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) (ht : Ordered t) (f : C.Face)
     (hf : f.val = {φ t.1,φ t.2.1,φ t.2.2})
-    (e : OuterFanGrammar.Edge n) (he : e ∈ OuterFanGrammar.triangleEdges t) :
+    (e : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Edge n) (he : e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges t) :
     φ e.1 ∈ f.val ∧ φ e.2 ∈ f.val := by
   have hac := ht.1.trans ht.2
   rw [hf]
-  simp only [OuterFanGrammar.triangleEdges,Finset.mem_insert,Finset.mem_singleton] at he
+  simp only [DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges,Finset.mem_insert,Finset.mem_singleton] at he
   rcases he with rfl | rfl | rfl <;>
-    simp [OuterFanGrammar.edge,min_eq_left ht.1.le,max_eq_right ht.1.le,
+    simp [DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge,min_eq_left ht.1.le,max_eq_right ht.1.le,
       min_eq_left ht.2.le,max_eq_right ht.2.le,min_eq_left hac.le,max_eq_right hac.le]
 
 theorem original_face_contains_edge_iff {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (hφ : Function.Injective φ) (t : OuterFanGrammar.Triangle n) (ht : Ordered t)
+    (hφ : Function.Injective φ) (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) (ht : Ordered t)
     (f : C.Face) (hf : f.val = {φ t.1,φ t.2.1,φ t.2.2})
-    (e : OuterFanGrammar.Edge n) (he : e.1 < e.2) :
-    e ∈ OuterFanGrammar.triangleEdges t ↔ φ e.1 ∈ f.val ∧ φ e.2 ∈ f.val := by
+    (e : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Edge n) (he : e.1 < e.2) :
+    e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges t ↔ φ e.1 ∈ f.val ∧ φ e.2 ∈ f.val := by
   constructor
   · exact original_face_contains_edge C φ t ht f hf e
   · intro hh
@@ -230,38 +230,38 @@ theorem original_face_contains_edge_iff {n : ℕ} (φ : Fin n → Fin C.siteCoun
     all_goals try exact False.elim (not_lt_of_ge ht.1.le he)
     all_goals try exact False.elim (not_lt_of_ge ht.2.le he)
     all_goals try exact False.elim (not_lt_of_ge (ht.1.trans ht.2).le he)
-    all_goals simp [OuterFanGrammar.triangleEdges,OuterFanGrammar.edge,
+    all_goals simp [DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges,DiskCovering.N27.Lower.Classification.OuterFanGrammar.edge,
       min_eq_left ht.1.le,max_eq_right ht.1.le,min_eq_left ht.2.le,max_eq_right ht.2.le,
       min_eq_left (ht.1.trans ht.2).le,max_eq_right (ht.1.trans ht.2).le]
 
 /-- The finite clique count inherits the ORIGINAL global two-face bound
 without assuming planarity of an abstract finite graph. -/
 theorem actual_triangle_count_le_two {n : ℕ} (φ : Fin n → Fin C.siteCount)
-    (hφ : Function.Injective φ) (G : OuterFanGrammar.Graph n)
+    (hφ : Function.Injective φ) (G : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Graph n)
     (hG : ∀ e ∈ G, VoronoiAdjacent C.centers (φ e.1) (φ e.2))
-    (e : OuterFanGrammar.Edge n) (he : e ∈ OuterFanGrammar.allEdges n) :
-    OuterFanGrammar.count (OuterFanGrammar.triangles G) e ≤ 2 := by
-  let T := (OuterFanGrammar.triangles G).filter (fun t => e ∈ OuterFanGrammar.triangleEdges t)
+    (e : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Edge n) (he : e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.allEdges n) :
+    DiskCovering.N27.Lower.Classification.OuterFanGrammar.count (DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangles G) e ≤ 2 := by
+  let T := (DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangles G).filter (fun t => e ∈ DiskCovering.N27.Lower.Classification.OuterFanGrammar.triangleEdges t)
   let face (t : ↥T) := (cliques_have_original_faces C φ G hG t.val
     (Finset.mem_filter.mp t.property).1).choose
   have hface (t : ↥T) : (face t).val = {φ t.val.1,φ t.val.2.1,φ t.val.2.2} :=
     (cliques_have_original_faces C φ G hG t.val
       (Finset.mem_filter.mp t.property).1).choose_spec
-  have horder (t : OuterFanGrammar.Triangle n) (ht : t ∈ T) : Ordered t := by
+  have horder (t : DiskCovering.N27.Lower.Classification.OuterFanGrammar.Triangle n) (ht : t ∈ T) : Ordered t := by
     have hh := (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).2
     exact ⟨hh.1,hh.2.1⟩
-  let P := CentralPatchIncidence.pairFaces C.centers Finset.univ (φ e.1) (φ e.2)
+  let P := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pairFaces C.centers Finset.univ (φ e.1) (φ e.2)
   have hmem (t : ↥T) : face t ∈ P := by
     have hh := original_face_contains_edge C φ t.val (horder t.val t.property)
       (face t) (hface t) e (Finset.mem_filter.mp t.property).2
-    exact CentralPatchIncidence.mem_pairFaces.mpr ⟨Finset.subset_univ _,hh⟩
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.mem_pairFaces.mpr ⟨Finset.subset_univ _,hh⟩
   let f : ↥T → ↥P := fun t => ⟨face t,hmem t⟩
   have hinj : Function.Injective f := by
     intro a b hab
     exact labeled_faces_injective C φ hφ T horder face hface (congrArg Subtype.val hab)
   have hc := Fintype.card_le_of_injective f hinj
   have hne : φ e.1 ≠ φ e.2 := hφ.ne ((Finset.mem_filter.mp he).2).ne
-  have htwo := CentralPatchIncidence.pair_card_le_two C.prepared.normalizedCover
+  have htwo := DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.pair_card_le_two C.prepared.normalizedCover
     Finset.univ hne
   have hcard : T.card ≤ P.card := by simpa using hc
   exact hcard.trans htwo
@@ -274,4 +274,4 @@ theorem actual_triangle_count_le_two {n : ℕ} (φ : Fin n → Fin C.siteCount)
 
 
 end
-end DiskCovering.N27.Classification.ActualOuterFaceTransport
+end DiskCovering.N27.Lower.Classification.ActualOuterFaceTransport

@@ -2,123 +2,8 @@ module
 
 public import DiskCovering.N20.Lower.Classification.SupportedCycle.CycleFilling
 public import DiskCovering.N20.Lower.Classification.SupportedCycle.OwnerBudget
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIndependence
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleFilling
-meta import DiskCovering.Geometry.FiniteComplex.FiniteCycleOrientation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Geometry.FiniteComplex.FiniteFaceCount
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLink
-meta import DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteOrientedBoundary
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.BoundaryFaceIncidence
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryAdjacency
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialProjectionNonexpansive
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.ActualDiagram
-meta import DiskCovering.Geometry.UnitDiskVoronoi.ActualLinks
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.BoundaryCycleIncidence
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.DirectedBoundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.FaceSides
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.FiniteComplex
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Orientation
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OrientedFaces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.PairIncidence
-meta import DiskCovering.Geometry.UnitDiskVoronoi.TripleEdge
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N20.Lower.Classification.ActualEntrance
-meta import DiskCovering.N20.Lower.Classification.AffineBudget
-meta import DiskCovering.N20.Lower.Classification.CapacityGeometry
-meta import DiskCovering.N20.Lower.Classification.CapacityLedger
-meta import DiskCovering.N20.Lower.Classification.CapacityPoints
-meta import DiskCovering.N20.Lower.Classification.CentralSix
-meta import DiskCovering.N20.Lower.Classification.OriginFace
-meta import DiskCovering.N20.Lower.Classification.RepeatGap
-meta import DiskCovering.N20.Lower.Classification.SupportLineActual
-meta import DiskCovering.N20.Lower.Classification.SupportLineData
-meta import DiskCovering.N20.Lower.Classification.SupportLines
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualCycle
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualFaceLinks
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ActualFilling
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.AngularBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep
 meta import DiskCovering.N20.Lower.Classification.SupportedCycle.CycleFilling
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.DirectedBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.DirectionCover
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.FaceSides
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.FreeEdges
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.GenericProbe
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.InnerBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.InnerFilling
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedFaces
 meta import DiskCovering.N20.Lower.Classification.SupportedCycle.OwnerBudget
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.PairIncidence
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.ShadowBudget
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.SideModBoundary
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.SideRing
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.TripleEdge
 
 @[expose] public section
 
@@ -127,9 +12,9 @@ Voronoi graph. If the genuine triangle lay outside the filling, all three
 of its edges would lie on the selected simple boundary ring, impossible
 for the actual six-, seven- or eight-vertex ring. -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle
 
-open UnitDiskVoronoi FiniteLinkEuler
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler
 noncomputable section
 
 def RingEdge {k m : ℕ} (v : Fin k → Fin m) (a b : Fin m) : Prop :=
@@ -246,4 +131,4 @@ theorem filling_clique_closed (hRU : R ≤ radiusUpper)
 
 end GuardedCycle
 end
-end DiskCovering.N20.Classification.SupportedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle

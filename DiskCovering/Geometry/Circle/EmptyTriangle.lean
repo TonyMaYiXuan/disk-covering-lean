@@ -18,7 +18,9 @@ The proof uses the orthocenter `a+b+c-2*o`. Under the contrary radius
 inequality it belongs strictly to all three actual empty witness disks.
 An orthocenter fan then contradicts the presence of the actual inner site.
 -/
-namespace DiskCovering.EmptyTriangle
+namespace DiskCovering.Geometry.Circle.EmptyTriangle
+open DiskCovering.Geometry.Rod (orient orient_cyclic triangle_insert triangle_of_halfplanes)
+open DiskCovering.Geometry.Basic (InTriangle PerturbationCurve circumcenter common_witness_covers cross dot vsub weighted_sqDist_identity)
 
 open scoped BigOperators
 noncomputable section
@@ -236,7 +238,7 @@ theorem circumradius_le {n : ℕ} {v : Fin n → Point} {i j k z : Fin n} {r : �
   let o := circumcenter a b c
   let H := orthocenter a b c o
   have hnon : cross (vsub b a) (vsub c a) ≠ 0 := habc.ne'
-  have he := PerturbationCurve.circum_equidistant a b c hnon
+  have he := Basic.PerturbationCurve.circum_equidistant a b c hnon
   have eab : sqDist o a = sqDist o b := he.1
   have eac : sqDist o a = sqDist o c := he.2
   have ebc : sqDist o b = sqDist o c := eab.symm.trans eac
@@ -351,4 +353,4 @@ theorem covered_of_circumradius {a b c o p : Point} {r : ℝ}
 
 
 end
-end DiskCovering.EmptyTriangle
+end DiskCovering.Geometry.Circle.EmptyTriangle

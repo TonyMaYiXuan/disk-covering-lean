@@ -8,7 +8,7 @@ meta import DiskCovering.N17.Lower.Residual.CosineActual
 /-! The original 160 family line aliases and 743 candidate line records.
 The exact original domain, slope, lower and upper bound are retained. -/
 
-namespace DiskCovering.N17.Residual.CosineEnvelope.Actual
+namespace DiskCovering.N17.Lower.Residual.CosineEnvelope.Actual
 
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
@@ -1051,4 +1051,4 @@ theorem source_sound (i : Fin 903) {x : ℝ}
   (sourceEnvelope i).sound certificate
     (actual_checks (sourceEnvelope i).canonical) (source_checks i) hx
 
-end DiskCovering.N17.Residual.CosineEnvelope.Actual
+end DiskCovering.N17.Lower.Residual.CosineEnvelope.Actual

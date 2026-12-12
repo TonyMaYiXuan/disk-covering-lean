@@ -16,7 +16,8 @@ public import DiskCovering.N25.Lower.B14.Annulus.Block011
 
 @[expose] public section
 
-namespace DiskCovering.N25.B14.Annulus
+namespace DiskCovering.N25.Lower.B14.Annulus
+open Geometry.Basic (length)
 
 abbrev Row := Classification.B14AnnularForm.Row
 abbrev accept : Row → Bool := Classification.B14AnnularForm.check
@@ -41,7 +42,7 @@ def blocks : List {rows : List Row // rows.all accept = true} := [
   ⟨Block011.publication.val.rows,Block011.publication.val.checked⟩]
 
 /-- Use the original list for consumers that locate rows by membership or key. -/
-private def checkedRows := IndexedBlocks.flattenCheckedLists accept blocks
+private def checkedRows := Exact.Certificate.IndexedBlocks.flattenCheckedLists accept blocks
 
 @[no_expose] def actual : List Row := checkedRows.val
 
@@ -53,17 +54,17 @@ theorem checked_of_mem (row : Row) (member : row ∈ actual) :
     accept row = true := List.all_eq_true.mp all_checked row member
 
 /-- Use the same ordered blocks when consumers take an original row index. -/
-def checkedTable : IndexedBlocks.Checked (fun row => accept row = true) :=
-  IndexedBlocks.ofCheckedLists accept blocks
+def checkedTable : Exact.Certificate.IndexedBlocks.Checked (fun row => accept row = true) :=
+  Exact.Certificate.IndexedBlocks.ofCheckedLists accept blocks
 
 /-- Use the individual block lengths to recover a fixed source row count. -/
 theorem checkedTable_size :
     checkedTable.val.size = (blocks.map (List.length ∘ Subtype.val)).sum :=
-  IndexedBlocks.ofCheckedLists_size accept blocks
+  Exact.Certificate.IndexedBlocks.ofCheckedLists_size accept blocks
 
 /-- Relate the indexed table size directly to `actual.length` without unfolding rows. -/
 theorem checkedTable_size_actual : checkedTable.val.size = actual.length :=
-  IndexedBlocks.ofCheckedLists_size_eq accept blocks checkedTable rfl actual rfl
+  Exact.Certificate.IndexedBlocks.ofCheckedLists_size_eq accept blocks checkedTable rfl actual rfl
 
 theorem actual_check (i : Fin checkedTable.val.size) :
     accept (checkedTable.val.get i) = true := checkedTable.property i
@@ -72,7 +73,7 @@ theorem row_binding (i : Fin checkedTable.val.size) :
     actual[i.val]? = some (checkedTable.val.get i) := by
   have hrows : actual = (blocks.map Subtype.val).flatten := rfl
   rw [hrows, ← List.map_id (blocks.map Subtype.val).flatten]
-  exact IndexedBlocks.ofCheckedLists_getElem?_map accept blocks id i
+  exact Exact.Certificate.IndexedBlocks.ofCheckedLists_getElem?_map accept blocks id i
 
 open Classification.B14AnnularForm (PublicBlock Shape footprint)
 
@@ -95,19 +96,19 @@ def publicBlocks : List PublicBlock := [
   Block011.publication.val]
 
 private theorem aligned : ∀ (bs : List PublicBlock),
-    (bs.flatMap PublicBlock.rows).map footprint=bs.flatMap PublicBlock.shapes := by
+    (bs.flatMap Classification.B14AnnularForm.PublicBlock.rows).map footprint=bs.flatMap Classification.B14AnnularForm.PublicBlock.shapes := by
   intro bs
   induction bs with
   | nil => rfl
   | cons b rest ih => simp only [List.flatMap_cons,List.map_append,b.aligned,ih]
 
 theorem shape_exists {s : Shape} (h : s∈shapes) : ∃ r,Listed r ∧ footprint r=s := by
-  have ha : actual=publicBlocks.flatMap PublicBlock.rows := rfl
-  have hp : publicBlocks.flatMap PublicBlock.shapes=shapes := by
+  have ha : actual=publicBlocks.flatMap Classification.B14AnnularForm.PublicBlock.rows := rfl
+  have hp : publicBlocks.flatMap Classification.B14AnnularForm.PublicBlock.shapes=shapes := by
     simp only [publicBlocks,shapes,List.flatMap_cons,List.flatMap_nil,List.flatten_cons,List.flatten_nil,
       Block000.publication.property, Block001.publication.property, Block002.publication.property, Block003.publication.property, Block004.publication.property, Block005.publication.property, Block006.publication.property, Block007.publication.property, Block008.publication.property, Block009.publication.property, Block010.publication.property, Block011.publication.property]
   have hlist : actual.map footprint=shapes := by rw [ha,aligned,hp]
   rw [←hlist] at h
   exact List.mem_map.mp h
 
-end DiskCovering.N25.B14.Annulus
+end DiskCovering.N25.Lower.B14.Annulus

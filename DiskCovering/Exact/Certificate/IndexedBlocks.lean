@@ -5,7 +5,7 @@ public import Mathlib.Data.List.Basic
 @[expose] public section
 
 /-! Finite tables assembled from independently checked, ordered blocks. -/
-namespace DiskCovering.IndexedBlocks
+namespace DiskCovering.Exact.Certificate.IndexedBlocks
 
 universe u
 
@@ -57,4 +57,4 @@ theorem all_concat {α : Type u} {p : α → Prop} {bs : List (Block α)}
       exact Block.all_append (h b List.mem_cons_self)
         (ih fun c hc => h c (List.mem_cons_of_mem _ hc))
 
-end DiskCovering.IndexedBlocks
+end DiskCovering.Exact.Certificate.IndexedBlocks

@@ -7,7 +7,8 @@ public import DiskCovering.N21.Lower.Classification.SupportedCore
 /-! A complete physical wheel records the original inner sites and the
 triangles incident to its central site. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
 namespace StrictVoronoiCover.ActualAngularCycle
 
@@ -41,4 +42,4 @@ theorem central_rods (i : Fin C.cycle.length) :
 end CompleteWheel
 end StrictVoronoiCover.ActualAngularCycle
 
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

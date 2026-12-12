@@ -12,12 +12,14 @@ inside the circle on its side of the chord and outside the other circle.
 This does not follow from three independent rods to an arbitrary point.
 -/
 
-namespace DiskCovering.FixedChordLune
+namespace DiskCovering.Geometry.Circle.FixedChordLune
+open DiskCovering.Geometry.Rod (orient)
+open DiskCovering.Geometry.Basic (cross length length_sq sqNorm vadd vsmul vsub)
 
-open WheelTriangleGeometry
+open Wheel.WheelTriangleGeometry
 noncomputable section
 
-def midpoint (u w : Point) : Point := CircleCenterBranch.midpoint u w
+def midpoint (u w : Point) : Point := DiskCovering.Geometry.Circle.CircleCenterBranch.midpoint u w
 def offset (u w : Point) : ℝ := Real.sqrt (1 / sqDist w u - 1 / 4)
 def center (u w : Point) (k : ℝ) : Point :=
   vadd (midpoint u w) (vsmul k (quarterTurn (vsub w u)))
@@ -27,7 +29,7 @@ def upper (u w : Point) : Point := center u w (offset u w)
 theorem upper_eq_opposite (u w : Point) :
     upper u w = (u.1 + w.1 - (lower u w).1, u.2 + w.2 - (lower u w).2) := by
   apply Prod.ext <;>
-    dsimp [upper, lower, center, midpoint, CircleCenterBranch.midpoint, vadd, vsmul,
+    dsimp [upper, lower, center, midpoint, DiskCovering.Geometry.Circle.CircleCenterBranch.midpoint, vadd, vsmul,
       quarterTurn, vsub] <;> ring
 
 theorem offset_sq {u w : Point} (hD : 0 < sqDist w u) (hD4 : sqDist w u ≤ 4) :
@@ -46,8 +48,8 @@ theorem offset_identity {u w : Point} (hD : 0 < sqDist w u) (hD4 : sqDist w u �
 theorem unit_endpoints {u w : Point} (hD : 0 < sqDist w u) (hD4 : sqDist w u ≤ 4) :
     sqDist u (lower u w) = 1 ∧ sqDist w (lower u w) = 1 ∧
     sqDist u (upper u w) = 1 ∧ sqDist w (upper u w) = 1 := by
-  have hm := CircleCenterBranch.offset_distance u w (-offset u w)
-  have hp := CircleCenterBranch.offset_distance u w (offset u w)
+  have hm := DiskCovering.Geometry.Circle.CircleCenterBranch.offset_distance u w (-offset u w)
+  have hp := DiskCovering.Geometry.Circle.CircleCenterBranch.offset_distance u w (offset u w)
   have hi := offset_identity hD hD4
   have hboth := And.intro hm.1 (And.intro hm.2 (And.intro hp.1 hp.2))
   simpa only [lower, upper, center, midpoint, neg_sq, hi] using hboth
@@ -58,16 +60,16 @@ theorem circle_coefficient {u w c : Point} (hD : 0 < sqDist w u)
   let r := length (vsub u c)
   have hu : sqDist u c = r ^ 2 := (length_sq (vsub u c)).symm
   have hw : sqDist w c = r ^ 2 := heq.symm.trans hu
-  have horth := (CircleCenterBranch.circle_offset hu hw).1
-  have hrec := CircleCenterBranch.perpendicular_reconstruction horth
-  let k := CircleCenterBranch.coefficient u w c / sqDist w u
+  have horth := (DiskCovering.Geometry.Circle.CircleCenterBranch.circle_offset hu hw).1
+  have hrec := DiskCovering.Geometry.Circle.CircleCenterBranch.perpendicular_reconstruction horth
+  let k := DiskCovering.Geometry.Circle.CircleCenterBranch.coefficient u w c / sqDist w u
   refine ⟨k, ?_⟩
   have hx := congrArg Prod.fst hrec
   have hy := congrArg Prod.snd hrec
   change sqDist w u * (c.1 - (midpoint u w).1) =
-    CircleCenterBranch.coefficient u w c * (quarterTurn (vsub w u)).1 at hx
+    DiskCovering.Geometry.Circle.CircleCenterBranch.coefficient u w c * (quarterTurn (vsub w u)).1 at hx
   change sqDist w u * (c.2 - (midpoint u w).2) =
-    CircleCenterBranch.coefficient u w c * (quarterTurn (vsub w u)).2 at hy
+    DiskCovering.Geometry.Circle.CircleCenterBranch.coefficient u w c * (quarterTurn (vsub w u)).2 at hy
   apply Prod.ext <;> dsimp [center, vadd, vsmul, k]
   · field_simp [hD.ne']
     nlinarith [hx]
@@ -78,7 +80,7 @@ theorem power_difference (u v w : Point) (k t : ℝ) :
     (sqDist v (center u w k) - sqDist u (center u w k)) -
       (sqDist v (center u w t) - sqDist u (center u w t)) =
       2 * (k - t) * orient u v w := by
-  dsimp [center, midpoint, CircleCenterBranch.midpoint, vadd, vsmul, quarterTurn,
+  dsimp [center, midpoint, DiskCovering.Geometry.Circle.CircleCenterBranch.midpoint, vadd, vsmul, quarterTurn,
     vsub, sqDist, orient, cross]
   ring
 
@@ -90,7 +92,7 @@ theorem lune {u v w c : Point} (hD : 0 < sqDist w u)
     sqDist u (lower u w) = 1 ∧ sqDist w (lower u w) = 1 ∧
       sqDist v (lower u w) ≤ 1 ∧ 1 ≤ sqDist v (upper u w) := by
   obtain ⟨k, hc⟩ := circle_coefficient hD huw
-  have hk := (CircleCenterBranch.offset_distance u w k).1
+  have hk := (DiskCovering.Geometry.Circle.CircleCenterBranch.offset_distance u w k).1
   change sqDist u (center u w k) = (1 / 4 + k ^ 2) * sqDist w u at hk
   rw [hc, hk] at hcap
   have hnonneg : 0 ≤ k ^ 2 * sqDist w u := mul_nonneg (sq_nonneg k) hD.le
@@ -125,7 +127,7 @@ theorem lower_coordinates (r s θ : ℝ) :
     (lower (r, 0) (s * Real.cos θ, s * Real.sin θ)).2 =
       s * Real.sin θ / 2 - offset (r, 0) (s * Real.cos θ, s * Real.sin θ) *
         (s * Real.cos θ - r) := by
-  constructor <;> dsimp [lower, center, midpoint, CircleCenterBranch.midpoint,
+  constructor <;> dsimp [lower, center, midpoint, DiskCovering.Geometry.Circle.CircleCenterBranch.midpoint,
     vadd, vsmul, quarterTurn, vsub] <;> ring
 
 /-- This signed sine identity is used unchanged on both sides of the
@@ -148,4 +150,4 @@ theorem lower_norm (r s θ : ℝ)
   ring
 
 end
-end DiskCovering.FixedChordLune
+end DiskCovering.Geometry.Circle.FixedChordLune

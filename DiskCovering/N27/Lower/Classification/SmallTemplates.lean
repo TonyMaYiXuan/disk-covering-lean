@@ -11,8 +11,8 @@ meta import DiskCovering.Exact.Certificate.FastFin
 /-! Fixed finite obstructions, realized by actual continuous face witnesses.
 The arithmetic checks describe only the small templates; their geometric
 soundness is supplied by the preceding continuous deletion theorems. -/
-namespace DiskCovering.N27.Classification.SmallTemplates
-open UnitDiskVoronoi QuadrilateralRegion
+namespace DiskCovering.N27.Lower.Classification.SmallTemplates
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Circle.QuadrilateralRegion
 open scoped Classical
 noncomputable section
 
@@ -31,7 +31,7 @@ four faces have no free edge, contradicting positive oriented area. -/
 theorem no_four_clique {R : ℝ} (C : ActualCompetitor R)
     (v : Fin 4 → Fin C.siteCount) (hinj : Function.Injective v)
     (hadj : ∀a b, a≠b → VoronoiAdjacent C.centers (v a) (v b)) : False := by
-  let I := FaceRealization.ofTriples C v hinj tetra tetra_vertex_distinct
+  let I := DiskCovering.N27.Lower.Classification.FaceRealization.ofTriples C v hinj tetra tetra_vertex_distinct
     tetra_face_distinct (fun f a b hab => hadj _ _
       (fun h => hab (tetra_vertex_distinct f h)))
   exact I.reject_closed_faces Finset.univ ⟨0,Finset.mem_univ _⟩ tetra_closed
@@ -67,7 +67,7 @@ theorem no_double_fan {R : ℝ} (C : ActualCompetitor R)
     (v : Fin 6 → Fin C.siteCount) (hinj : Function.Injective v)
     (hadj : ∀f a b, a≠b →
       VoronoiAdjacent C.centers (v (doubleFan f a)) (v (doubleFan f b))) : False := by
-  let I := FaceRealization.ofTriples C v hinj doubleFan fan_vertex_distinct
+  let I := DiskCovering.N27.Lower.Classification.FaceRealization.ofTriples C v hinj doubleFan fan_vertex_distinct
     fan_face_distinct hadj
   apply I.reject_four_cycle_cut Finset.univ 0 1 2 3
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -77,4 +77,4 @@ theorem no_double_fan {R : ℝ} (C : ActualCompetitor R)
 end
 
 
-end DiskCovering.N27.Classification.SmallTemplates
+end DiskCovering.N27.Lower.Classification.SmallTemplates

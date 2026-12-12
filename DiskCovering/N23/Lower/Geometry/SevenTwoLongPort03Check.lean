@@ -6,10 +6,10 @@ meta import DiskCovering.N23.Lower.Geometry.SevenTwoLongPort03Data
 @[expose] public section
 
 /-! Generated from the twelve prescribed seven-root radial bands. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongPort03Check
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongPort03Check
+open Energy.SupportCapacity Exact.Interval
 
-theorem checked : PortSecantCertificate.check SevenTwoLongPort03Data.value = true := by
+theorem checked : DiskCovering.N23.Lower.Geometry.PortSecantCertificate.check DiskCovering.N23.Lower.Geometry.SevenTwoLongPort03Data.value = true := by
   native_decide
 
-end DiskCovering.N23.Geometry.SevenTwoLongPort03Check
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongPort03Check

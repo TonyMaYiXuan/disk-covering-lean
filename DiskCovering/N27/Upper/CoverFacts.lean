@@ -8,17 +8,19 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
 
 namespace DiskCovering.N27.Upper
+open Geometry.Basic (cross)
+open Geometry.Rod (orient)
 noncomputable section
-open Configuration Chart MeshCertificate
+open DiskCovering.N27.Upper.Configuration Root.Chart Geometry.Rod.MeshCertificate
 
 def centerFace (k : Fin 37) : Face :=
   ⟨(centerIndices k 0).val,(centerIndices k 1).val,(centerIndices k 2).val⟩
 
 def switchFace (i : Fin 15) : Face :=
-  (Face.mk i.val (27+i.val) (next i).val).normalize
+  (Geometry.Rod.MeshCertificate.Face.mk i.val (27+i.val) (next i).val).normalize
 
 def capFace (i : Fin 15) : Face :=
-  (Face.mk i.val (27+(prev i).val) (27+i.val)).normalize
+  (Geometry.Rod.MeshCertificate.Face.mk i.val (27+(prev i).val) (27+i.val)).normalize
 
 def allFaces : List Face :=
   List.ofFn centerFace ++ List.ofFn switchFace ++ List.ofFn capFace

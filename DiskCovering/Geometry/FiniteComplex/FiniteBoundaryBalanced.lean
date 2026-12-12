@@ -10,9 +10,9 @@ directed edge is repeated. Cancelling opposite pairs preserves balance.
 The boundary here is the boundary computed from the complete face family,
 not a separately supplied cycle. -/
 
-namespace DiskCovering.FiniteBoundaryIntegral
+namespace DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
 
-open FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 variable {V F : Type*} [DecidableEq V] [DecidableEq F]
 
@@ -94,4 +94,4 @@ theorem boundaryEdges_balanced (S : Finset F) (E : F → Finset (V × V))
   exact balanced_sdiff (allEdges_balanced S E hfaces hunique)
     (pairedEdges_balanced _) (Finset.filter_subset _ _)
 
-end DiskCovering.FiniteBoundaryIntegral
+end DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral

@@ -6,11 +6,12 @@ public import DiskCovering.Exact.Interval.Interval
 @[expose] public section
 
 namespace DiskCovering.N16.Root.RadiusBox
+open Exact.Root (preconditioned)
 
-open DiskCovering.Interval BoxContraction
+open Exact.Interval Exact.Root.BoxContraction
 
 -- BEGIN PUBLISHED BOX DATA
-def radiusBounds : Interval.Bounds :=
+def radiusBounds : Exact.Interval.Bounds :=
   ⟨0.3082198018986178488701032692218148320061064207175961711836933, 0.3082198018986178488701032692218148320061064207175961711836934⟩
 -- END PUBLISHED BOX DATA
 
@@ -35,7 +36,7 @@ theorem radius_mem : Contains radiusBounds radius := by
     change |exactRoot.R - (RCenter : ℝ)| ≤ (boxRadius : ℝ)/98 at hs
     rcases abs_le.mp hs with ⟨hl, hu⟩
     constructor <;> push_cast <;> linarith
-  have hr := Interval.inv
+  have hr := Exact.Interval.inv
     (by decide +kernel : CheckInv
       ⟨RCenter - boxRadius/98, RCenter + boxRadius/98⟩ radiusBounds) hR
   simpa only [radius, ExactRoot.radius, one_div] using hr

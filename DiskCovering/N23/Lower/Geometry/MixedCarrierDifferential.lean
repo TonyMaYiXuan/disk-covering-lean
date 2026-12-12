@@ -10,9 +10,9 @@ angle formulas. Both candidate formulas are smooth throughout the
 radial rectangle, including the other branch. Only their curvature
 signs depend on the branch. This is what permits the Dini gluing lemma.
 -/
-namespace DiskCovering.N23.Geometry.MixedCarrierDifferential
+namespace DiskCovering.N23.Lower.Geometry.MixedCarrierDifferential
 
-open MixedCarrierHessian
+open DiskCovering.N23.Lower.Geometry.MixedCarrierHessian
 noncomputable section
 
 def cosine (A B : ℝ) : ℝ := C A B/(2*A*B)
@@ -281,7 +281,7 @@ theorem safeAngle_continuousAt {a b : ℝ→ℝ} {t : ℝ}
       ((ha.const_mul 2).mul hb) (by positivity : 2*a t*b t≠0)
   have hr : ContinuousAt (fun z=>rayAngle (a z)) t :=
     Real.continuous_arcsin.continuousAt.comp (continuousAt_const.div ha hA.ne')
-  exact TwoBranchConcavity.continuousAt_choose hq hc hr (seam_value h)
+  exact DiskCovering.N23.Lower.Energy.TwoBranchConcavity.continuousAt_choose hq hc hr (seam_value h)
 
 theorem hasDerivAt_safeAngle {a b : ℝ→ℝ} {t da db : ℝ}
     (ha : HasDerivAt a da t) (hb : HasDerivAt b db t) (h : Rect (a t) (b t)) :
@@ -293,7 +293,7 @@ theorem hasDerivAt_safeAngle {a b : ℝ→ℝ} {t da db : ℝ}
   have hq : ContinuousAt (fun z=>Q (a z) (b z)) t := by
     unfold Q
     exact (continuousAt_const.sub (ha.continuousAt.pow 2)).add (hb.continuousAt.pow 2)
-  exact TwoBranchConcavity.hasDerivAt_choose
+  exact DiskCovering.N23.Lower.Energy.TwoBranchConcavity.hasDerivAt_choose
     (df := fun z => firstA (a z) (b z) (gram (a z) (b z))*da+
       firstB (a z) (b z) (gram (a z) (b z))*db)
     (dg := fun z => rayFirst (a z) (rayRoot (a z))*da)
@@ -304,4 +304,4 @@ theorem hasDerivAt_safeAngle {a b : ℝ→ℝ} {t da db : ℝ}
       rw [h₁,h₂,zero_mul,add_zero])
 
 end
-end DiskCovering.N23.Geometry.MixedCarrierDifferential
+end DiskCovering.N23.Lower.Geometry.MixedCarrierDifferential

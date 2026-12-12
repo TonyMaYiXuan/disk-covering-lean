@@ -5,7 +5,10 @@ public import DiskCovering.Proof.CaseCover
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper)
+open DiskCovering.Proof (NoStrictCover StrictCaseCover)
+open Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
 
 inductive BoundaryCase
   | fourteen | fifteen | sixteen | seventeen
@@ -23,9 +26,9 @@ def Realizes (R ρ : ℝ) (k : BoundaryCase) (D : RadialStrictVoronoiCover 26 R)
 
 theorem boundary_le_seventeen {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (hR : R ≤ workingUpper) : D.B ≤ 17 := by
-  have hi := Minimality.nine_le_interior_count D.covering (D.rho_lt.trans_le hR)
+  have hi := DiskCovering.N26.Lower.Minimality.nine_le_interior_count D.covering (D.rho_lt.trans_le hR)
   have hi' : 9 ≤ D.interiorSites.card := hi
-  have hb := D.boundary_add_interior
+  have hb := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   have hm := D.within_budget
   omega
 
@@ -44,4 +47,4 @@ theorem case_cover {R : ℝ} (hR : R ≤ workingUpper)
   · exact ⟨D.rho, .sixteen, D, hrρ, D.rho_lt, rfl, hk, hm⟩
   · exact ⟨D.rho, .seventeen, D, hrρ, D.rho_lt, rfl, hk, hm⟩
 
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification

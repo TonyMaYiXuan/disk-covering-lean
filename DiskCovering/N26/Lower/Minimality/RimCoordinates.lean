@@ -5,10 +5,10 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.FullRim
+namespace DiskCovering.N26.Lower.Minimality.FullRim
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
-open CentralRootBlock TwoLayerBoundaryCount FiniteDirectedCycles VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Classification.ActualCentral
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
 open scoped BigOperators Classical
 noncomputable section
 
@@ -23,7 +23,7 @@ private theorem sector_succ (start : Fin A.rim.size) (j : ℕ) :
 
 private theorem next_iter_nat (i : Fin C.count) (k : ℕ) :
     C.next^[k] i = (finRotate C.count)^[k] i := by
-  rw [show C.next=finRotate C.count by funext v; exact C.next_eq_finRotate v]
+  rw [show C.next=finRotate C.count by funext v; exact (DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate C) v]
 
 def ownerArc {m : ℕ} {c : Fin m → Point} (B : BoundaryCycle c) (hb : B.count=14)
     (first : Fin B.count) : Fin 14 ≃ Fin B.count :=
@@ -39,7 +39,7 @@ theorem ownerArc_next {m : ℕ} {c : Fin m → Point} (B : BoundaryCycle c) (hb 
     ownerArc B hb first (finRotate 14 i)=B.next (ownerArc B hb first i) := by
   change rotateAt first (finCongr hb.symm (finRotate 14 i))=
     B.next (rotateAt first (finCongr hb.symm i))
-  rw [FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next,B.next_eq_finRotate]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate,rotateAt_next,(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate B)]
 
 theorem ownerArc_mod {m : ℕ} {c : Fin m → Point} (B : BoundaryCycle c) (hb : B.count=14)
     (first : Fin B.count) (t : ℕ) :
@@ -59,7 +59,7 @@ theorem cumulative_first (full : originalBlock A.root=interiorSites d) (ho : IsE
   | zero => rfl
   | succ j ih =>
     let i := sector A start j
-    have next : VoronoiAnnulusLink.previous A.rim (finRotate A.rim.size i)=i :=
+    have next : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (finRotate A.rim.size i)=i :=
       (finRotate A.rim.size).symm_apply_apply i
     have he := A.support_advance full ho i
     have hstart := A.ownerAt_first full i
@@ -116,4 +116,4 @@ theorem join_address (full : originalBlock A.root=interiorSites d) (ho : IsEmpty
     join_triangle A (sector A start j)
 
 end
-end DiskCovering.N26.Minimality.FullRim
+end DiskCovering.N26.Lower.Minimality.FullRim

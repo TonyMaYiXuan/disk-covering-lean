@@ -1,0 +1,15 @@
+module
+
+public import DiskCovering.N30.Lower.B17.FullStars.Faces.FullStarFaceBank
+public import DiskCovering.N30.Lower.B18.K10.Stars.FaceBank.Block000
+public import DiskCovering.N30.Lower.B18.K10.Stars.FaceBank.Block001
+public import DiskCovering.N30.Lower.B18.K10.Stars.FaceBank.Block002
+public import DiskCovering.N30.Lower.B18.K10.Stars.FaceBank.Block003
+public import DiskCovering.N30.Lower.B18.K10.Stars.FaceBank.Block004
+public import DiskCovering.N30.Lower.B18.K10.Stars.FaceBank.Block005
+
+@[expose] public section
+namespace DiskCovering.N30.Lower.B18.K10.Stars.B18Actual.TenStarFaceBank
+open B17.FullStars.Faces
+def all:=Exact.Certificate.IndexedBlocks.flattenCheckedLists B17.FullStars.Faces.FullFaceGrid.check [B17.FullStars.Faces.FullStarFaceBank.all,FaceBank.B18Actual.TenStarFace0.rows,FaceBank.B18Actual.TenStarFace1.rows,FaceBank.B18Actual.TenStarFace2.rows,FaceBank.B18Actual.TenStarFace3.rows,FaceBank.B18Actual.TenStarFace4.rows,FaceBank.B18Actual.TenStarFace5.rows,FaceBank.B18Actual.TenStarFace6.rows,FaceBank.B18Actual.TenStarFace7.rows,FaceBank.B18Actual.TenStarFace8.rows,FaceBank.B18Actual.TenStarFace9.rows,FaceBank.B18Actual.TenStarFace10.rows,FaceBank.B18Actual.TenStarFace11.rows,FaceBank.B18Actual.TenStarFace12.rows,FaceBank.B18Actual.TenStarFace13.rows,FaceBank.B18Actual.TenStarFace14.rows,FaceBank.B18Actual.TenStarFace15.rows,FaceBank.B18Actual.TenStarFace16.rows,FaceBank.B18Actual.TenStarFace17.rows,FaceBank.B18Actual.TenStarFace18.rows,FaceBank.B18Actual.TenStarFace19.rows,FaceBank.B18Actual.TenStarFace20.rows,FaceBank.B18Actual.TenStarFace21.rows,FaceBank.B18Actual.TenStarFace22.rows,FaceBank.B18Actual.TenStarFace23.rows,FaceBank.B18Actual.TenStarFace24.rows,FaceBank.B18Actual.TenStarFace25.rows,FaceBank.B18Actual.TenStarFace26.rows,FaceBank.B18Actual.TenStarFace27.rows,FaceBank.B18Actual.TenStarFace28.rows,FaceBank.B18Actual.TenStarFace29.rows,FaceBank.B18Actual.TenStarFace30.rows,FaceBank.B18Actual.TenStarFace31.rows,FaceBank.B18Actual.TenStarFace32.rows,FaceBank.B18Actual.TenStarFace33.rows,FaceBank.B18Actual.TenStarFace34.rows,FaceBank.B18Actual.TenStarFace35.rows,FaceBank.B18Actual.TenStarFace36.rows,FaceBank.B18Actual.TenStarFace37.rows,FaceBank.B18Actual.TenStarFace38.rows,FaceBank.B18Actual.TenStarFace39.rows,FaceBank.B18Actual.TenStarFace40.rows,FaceBank.B18Actual.TenStarFace41.rows,FaceBank.B18Actual.TenStarFace42.rows,FaceBank.B18Actual.TenStarFace43.rows,FaceBank.B18Actual.TenStarFace44.rows,FaceBank.B18Actual.TenStarFace45.rows,FaceBank.B18Actual.TenStarFace46.rows,FaceBank.B18Actual.TenStarFace47.rows,FaceBank.B18Actual.TenStarFace48.rows,FaceBank.B18Actual.TenStarFace49.rows,FaceBank.B18Actual.TenStarFace50.rows,FaceBank.B18Actual.TenStarFace51.rows,FaceBank.B18Actual.TenStarFace52.rows,FaceBank.B18Actual.TenStarFace53.rows,FaceBank.B18Actual.TenStarFace54.rows,FaceBank.B18Actual.TenStarFace55.rows,FaceBank.B18Actual.TenStarFace56.rows,FaceBank.B18Actual.TenStarFace57.rows,FaceBank.B18Actual.TenStarFace58.rows]
+end DiskCovering.N30.Lower.B18.K10.Stars.B18Actual.TenStarFaceBank

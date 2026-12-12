@@ -10,9 +10,10 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityAngular
 only for one explicit one-variable function. Three elementary tangent
 identities then yield ML, LL and special-edge supports. Summing first and
 charging the combined gradient preserves cancellations at shared vertices. -/
-namespace DiskCovering.N23.SeamSupport
+namespace DiskCovering.N23.Lower.Geometry.SeamSupport
+open Root (U U_lt_half U_pos upperRadiusQ)
 
-open Set B13FanPrice
+open Set DiskCovering.N23.Lower.Geometry.B13FanPrice
 open scoped BigOperators
 noncomputable section
 
@@ -63,7 +64,7 @@ theorem hasDerivAt_angle (x : ℝ) : HasDerivAt angle (angleFirst x) x := by
     (Real.hasDerivAt_sin x).const_mul U
   have hg : HasDerivAt (fun t : ℝ => 1-U*Real.cos t) (U*Real.sin x) x :=
     (((Real.hasDerivAt_cos x).const_mul U).const_sub 1).congr_deriv (by ring)
-  have hh := SupportCapacity.arctan_quotient_deriv hf hg (ne_of_gt (angle_den_pos x))
+  have hh := Energy.SupportCapacity.arctan_quotient_deriv hf hg (ne_of_gt (angle_den_pos x))
   rw [← denominator_identity] at hh
   refine (hh.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => rfl)).congr_deriv ?_
   unfold angleFirst
@@ -174,7 +175,7 @@ private theorem sine_support {a b x y : ℝ}
     (ha : a∈domain) (hb : b∈domain) (hx : x∈domain) (hy : y∈domain) :
     -U^2/2*Real.sin (a+b)-U^2/2*Real.cos (a+b)*((x-a)+(y-b))≤
       -U^2/2*Real.sin (x+y) := by
-  have hh := FiniteWheelArea.sin_le_tangent
+  have hh := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     (show a+b∈Icc (0 : ℝ) Real.pi by
       constructor <;> linarith [(domain_half ha).1,(domain_half ha).2,(domain_half hb).1,(domain_half hb).2])
     (show x+y∈Icc (0 : ℝ) Real.pi by
@@ -200,19 +201,19 @@ theorem ll_tangent {a b x y : ℝ}
   unfold ll llLeft llRight
   nlinarith
 
-def H1 (x : ℝ) : ℝ := StarPrice.F x+x/2
+def H1 (x : ℝ) : ℝ := DiskCovering.N23.Lower.Geometry.StarPrice.F x+x/2
 def H1First (x : ℝ) : ℝ := Real.cos x+Real.cos (2*x)+1/2
 
 theorem H1_tangent {a x : ℝ}
     (ha : a∈Icc (0 : ℝ) (Real.pi/2)) (hx : x∈Icc (0 : ℝ) (Real.pi/2)) :
     H1 x≤H1 a+H1First a*(x-a) := by
-  have h1 := FiniteWheelArea.sin_le_tangent
+  have h1 := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     ⟨ha.1,by linarith [ha.2,Real.pi_pos]⟩ ⟨hx.1,by linarith [hx.2,Real.pi_pos]⟩
-  have h2 := FiniteWheelArea.sin_le_tangent
+  have h2 := DiskCovering.Geometry.Wheel.FiniteWheelArea.sin_le_tangent
     (show 2*a∈Icc (0 : ℝ) Real.pi by constructor <;> linarith [ha.1,ha.2])
     (show 2*x∈Icc (0 : ℝ) Real.pi by constructor <;> linarith [hx.1,hx.2])
   unfold H1 H1First
-  rw [StarPrice.F_sine x,StarPrice.F_sine a]
+  rw [DiskCovering.N23.Lower.Geometry.StarPrice.F_sine x,DiskCovering.N23.Lower.Geometry.StarPrice.F_sine a]
   nlinarith
 
 def special (x y : ℝ) : ℝ := ll x y-U^2*H1 ((x+y)/2)
@@ -333,4 +334,4 @@ theorem whole_box_lower {n m : ℕ} (edges : Fin m→Edge n) (a x : Fin n→ℝ)
   nlinarith
 
 end
-end DiskCovering.N23.SeamSupport
+end DiskCovering.N23.Lower.Geometry.SeamSupport

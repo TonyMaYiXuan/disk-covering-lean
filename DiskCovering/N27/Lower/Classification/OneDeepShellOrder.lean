@@ -2,8 +2,8 @@ module
 
 public import DiskCovering.Exact.Certificate.FinsetCheck
 meta import DiskCovering.Exact.Certificate.FinsetCheck
-public import DiskCovering.N27.Lower.Classification.OneDeepActualStar
-meta import DiskCovering.N27.Lower.Classification.OneDeepActualStar
+public import DiskCovering.N27.Lower.Classification.Bundle01
+meta import DiskCovering.N27.Lower.Classification.Bundle01
 public import DiskCovering.N27.Lower.Classification.ShellChordFilling
 meta import DiskCovering.N27.Lower.Classification.ShellChordFilling
 
@@ -22,10 +22,10 @@ ordering is supplied as a hypothesis.
 
 The two small finite gates concern only subsets of Fin 9 and Fin 10.
 -/
-namespace DiskCovering.N27.Classification.OneDeepShellOrder
+namespace DiskCovering.N27.Lower.Classification.OneDeepShellOrder
 
-open UnitDiskVoronoi CentralPatchBoundary CentralBarrier TwoLayerBoundaryCount
-open VoronoiInteriorLink InteriorVoronoiDegree ShellArcData
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.N27.Lower.Classification.ShellArcData
 
 def EmptyArc {n : ℕ} (S : Finset (Fin n)) (a b : Fin n) : Prop :=
   ∀ v ∈ S, ¬ between a (position a b) v
@@ -151,7 +151,7 @@ theorem actual_link_consecutive (hdeep : deepSites C.centers ⊆ C.block)
     apply hne
     exact congrArg (physicalNeighbor C D) (Subtype.ext he)
   have hedge : VoronoiAdjacent C.centers (D.vertex a.val) (D.vertex b.val) :=
-    VoronoiFourStar.face_edge C.prepared.normalizedCover f
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f
       (fun he => hab' (D.vertex.injective he)) ha hb
   refine ⟨a.property, b.property, hab', ?_⟩
   by_cases hforward : EmptyArc (Neighbors C D) a.val b.val
@@ -161,7 +161,7 @@ theorem actual_link_consecutive (hdeep : deepSites C.centers ⊆ C.block)
         between a.val (position a.val b.val) v := by
       simpa only [EmptyArc, not_forall, not_not, exists_prop] using hforward
     intro w hw hbw
-    exact ShellChordFilling.no_deep_neighbors_on_opposite_arcs C D hdeep
+    exact DiskCovering.N27.Lower.Classification.ShellChordFilling.no_deep_neighbors_on_opposite_arcs C D hdeep
       a.val b.val v w hedge C.originLabel_mem_blockDeep hav hbw
       (Finset.mem_filter.mp hv).2 (Finset.mem_filter.mp hw).2
 
@@ -213,9 +213,9 @@ theorem actual_face_iff_consecutive (hd : C.blockDeep.card = 1)
     have ha : D.vertex a ∈ f.val := by rw [hf]; simp
     have hb : D.vertex b ∈ f.val := by rw [hf]; simp
     have hna : a ∈ Neighbors C D := Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      VoronoiFourStar.face_edge C.prepared.normalizedCover f (root_ne_shell C D a) hr ha⟩
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f (root_ne_shell C D a) hr ha⟩
     have hnb : b ∈ Neighbors C D := Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      VoronoiFourStar.face_edge C.prepared.normalizedCover f (root_ne_shell C D b) hr hb⟩
+      DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f (root_ne_shell C D b) hr hb⟩
     let a' : ShellNeighbor C D := ⟨a, hna⟩
     let b' : ShellNeighbor C D := ⟨b, hnb⟩
     apply actual_link_consecutive C D hdeep a' b'
@@ -240,8 +240,8 @@ theorem every_incident_face_has_consecutive_pair (hd : C.blockDeep.card = 1)
       f.val = {C.originLabel, D.vertex a, D.vertex b} := by
   obtain ⟨v, hv, hvr, _⟩ := face_exists_third_label f C.originLabel C.originLabel
   obtain ⟨w, hw, hwr, hwv⟩ := face_exists_third_label f C.originLabel v
-  have hrv := VoronoiFourStar.face_edge C.prepared.normalizedCover f hvr.symm hr hv
-  have hrw := VoronoiFourStar.face_edge C.prepared.normalizedCover f hwr.symm hr hw
+  have hrv := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f hvr.symm hr hv
+  have hrw := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge C.prepared.normalizedCover f hwr.symm hr hw
   obtain ⟨a, ha⟩ := physicalNeighbor_surjective C D hd ⟨v, hrv⟩
   obtain ⟨b, hb⟩ := physicalNeighbor_surjective C D hd ⟨w, hrw⟩
   have hva : D.vertex a.val = v := congrArg Subtype.val ha
@@ -259,4 +259,4 @@ theorem every_incident_face_has_consecutive_pair (hd : C.blockDeep.card = 1)
 
 
 end
-end DiskCovering.N27.Classification.OneDeepShellOrder
+end DiskCovering.N27.Lower.Classification.OneDeepShellOrder

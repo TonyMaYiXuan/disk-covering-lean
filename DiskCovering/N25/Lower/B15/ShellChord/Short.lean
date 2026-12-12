@@ -10,9 +10,9 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique
 
 /-! Reflection across the original ear interchanges its two ends. All three
 marked angular prices are applied only once in their canonical orientation. -/
-namespace DiskCovering.N25.B15.ShellChord
+namespace DiskCovering.N25.Lower.B15.ShellChord
 
-open Classification UnitDiskVoronoi Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi Classification.B16CandidateSource
 open scoped Classical
 noncomputable section
 
@@ -24,8 +24,8 @@ def flip : Frame C :=
 
 private theorem index_flip (i : Fin 8) : P.flip.shellIndex i=P.shellIndex (2-i) := by
   have h : ∀ (s i : Fin 8) (r : Bool),
-      B16CoreModel.turnVertex (if r then (s - 2 : Fin 8) else (s + 2 : Fin 8)).val (!r) i.val =
-      B16CoreModel.turnVertex s.val r (2 - i).val := by decide
+      Classification.B16CoreModel.turnVertex (if r then (s - 2 : Fin 8) else (s + 2 : Fin 8)).val (!r) i.val =
+      Classification.B16CoreModel.turnVertex s.val r (2 - i).val := by decide
   exact Fin.ext (h P.shift i P.reversed)
 
 theorem shell_flip (i : Fin 8) : P.flip.shell i=P.shell (2-i) := by
@@ -83,7 +83,7 @@ theorem unsupported_ear_tip (ear : P.Ear 0) (h : (1:Fin 8)∈P.repeats) : False 
     ⟨P.shell_injective.ne ne,f.witness,f.witness_mem C.general_position.no_three _ hi,
       f.witness_mem C.general_position.no_three _ hj⟩
   change f.val={P.shell 0,P.shell 1,P.shell 2} at hf
-  exact VoronoiNoFourClique.not_four_adjacent C.normalizedCover C.private_points a b c
+  exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoFourClique.not_four_adjacent C.normalizedCover C.private_points a b c
     (adj 0 1 (by decide) (by rw [hf]; simp) (by rw [hf]; simp))
     (adj 0 2 (by decide) (by rw [hf]; simp) (by rw [hf]; simp))
     (adj 1 2 (by decide) (by rw [hf]; simp) (by rw [hf]; simp))
@@ -107,10 +107,10 @@ theorem remaining (ear : P.Ear 0) : ∃Q : Frame C,Q.Ear 0 ∧ (Q.repeats=∅ �
 end Frame
 
 theorem actual_short_remaining {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15)
-    (hd : (CentralBarrier.deepSites C.center).card=2) (chord : DoubleFan.Central.Chord C hB hd) :
+    (hd : (DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites C.center).card=2) (chord : DoubleFan.Central.Chord C hB hd) :
     ∃P : Frame C,P.Ear 0 ∧ (P.repeats=∅ ∨ P.repeats={0}) := by
   obtain ⟨s,h⟩ := chord_ear C hB hd chord
   exact (source C hB hd s false).remaining h
 
 end
-end DiskCovering.N25.B15.ShellChord
+end DiskCovering.N25.Lower.B15.ShellChord

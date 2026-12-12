@@ -12,9 +12,10 @@ it crosses the unique removed ear tip.  These formulas keep the same
 physical owner labels for the finite network consumers.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -166,4 +167,4 @@ theorem actual_fan_face_original (hcount : C.cycle.length=C.K)
 
 end StrictVoronoiCover.ActualAngularCycle.D3Annulus
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

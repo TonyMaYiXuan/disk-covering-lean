@@ -7,7 +7,7 @@ public import DiskCovering.Energy.Simplex.SimplexBernstein
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Hessian
+namespace DiskCovering.N26.Lower.Candidate.Hessian
 open scoped BigOperators
 noncomputable section
 
@@ -19,7 +19,7 @@ def cappedAngles (A S : ℝ) (x : Anchor → ℝ) (j : Anchor) : ℝ :=
 /-- The phase center and half-width use the tail sums of this same frequency. -/
 theorem phase_reduction (α x ε : Anchor → ℝ) (A S m r : ℝ)
     (hx : ∑ i, x i = 1) (ht : ∀ i, tail α i = m - (r/2)*ε i) :
-    CosinePolynomial.phase α (cappedAngles A S x) =
+    Energy.Analytic.CosinePolynomial.phase α (cappedAngles A S x) =
       2*Real.pi*(A*(∑ j, j.val*α j)-S*m) + (Real.pi*S*r)*(∑ i, x i*ε i) := by
   have exchange : (∑ j, α j * ∑ i, if i < j then x i else 0) =
       ∑ i, x i*tail α i := by
@@ -44,7 +44,7 @@ theorem phase_reduction (α x ε : Anchor → ℝ) (A S m r : ℝ)
         (2*Real.pi*S)*(α j * (∑ i, if i < j then x i else 0)) := by
     unfold cappedAngles
     ring
-  unfold CosinePolynomial.phase
+  unfold Energy.Analytic.CosinePolynomial.phase
   simp_rw [expand]
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, exchange, centers]
   ring
@@ -82,7 +82,7 @@ theorem rounding_lower (u v tc ts : ℤ) (mc ms : ℕ) (a b p q : ℝ)
     (hc : |(tc:ℝ)| ≤ (mc:ℝ)) (hs : |(ts:ℝ)| ≤ (ms:ℝ)) :
     ((u:ℝ)*tc+(v:ℝ)*ts)/10^18 -
       ((mc:ℝ)+(ms:ℝ)+2+|(u:ℝ)|+|(v:ℝ)|)/10^18 ≤ a*p+b*q := by
-  have h := RoundedProduct.rounded_pair_error (10^11) (10^7) a b p q u v tc ts mc ms
+  have h := DiskCovering.N26.Lower.Exact.RoundedProduct.rounded_pair_error (10^11) (10^7) a b p q u v tc ts mc ms
     (by norm_num) (by norm_num) hu hv hp hq hc hs
   have upper := (abs_le.mp h).2
   norm_num at upper ⊢
@@ -123,4 +123,4 @@ theorem elevated_nonneg {x y a b c d e : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
   exact nonneg_of_mul_nonneg_right hmul positive
 
 end
-end DiskCovering.N26.Candidate.Hessian
+end DiskCovering.N26.Lower.Candidate.Hessian

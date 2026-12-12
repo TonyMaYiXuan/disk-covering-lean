@@ -6,8 +6,10 @@ public import DiskCovering.N24.Lower.Candidate.CenterBalance.WorkTable
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate
-open VirtualWork
+namespace DiskCovering.N24.Lower.Candidate.CenterBalance
+open Geometry.Basic (cross sqNorm vsmul vsub)
+open Geometry.Rod (orient)
+open DiskCovering.N24.Lower.Candidate.VirtualWork
 open scoped BigOperators
 noncomputable section
 
@@ -131,34 +133,34 @@ private theorem pairValue_eq (a b : Fin 24) (first : Bool) :
   cases first <;> rfl
 
 private theorem reflect_center_0 : reflect (centers 0) = centers 0 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_1 : reflect (centers 1) = centers 3 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_4 : reflect (centers 4) = centers 5 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_7 : reflect (centers 7) = centers 7 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_8 : reflect (centers 8) = centers 6 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_9 : reflect (centers 9) = centers 10 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_10 : reflect (centers 10) = centers 9 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_11 : reflect (centers 11) = centers 12 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_12 : reflect (centers 12) = centers 11 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 private theorem reflect_center_19 : reflect (centers 19) = centers 19 := by
-  simp [reflect, centers, centersAt, Root.centerExpr, Root.Expr.eval]
+  simp [reflect, DiskCovering.N24.Root.centers, DiskCovering.N24.Root.centersAt, Root.centerExpr, Root.Expr.eval]
 
 theorem mirror_0_3_1 : (port 0).2 = -(port 3).2 := by
   have h := triValue_reflect (centers 0) (centers 1) (centers 8) 0
@@ -239,4 +241,4 @@ theorem mirror_68_69_1 : (port 68).2 = -(port 69).2 := by
   linarith only [y]
 
 end
-end DiskCovering.N24.Candidate
+end DiskCovering.N24.Lower.Candidate.CenterBalance

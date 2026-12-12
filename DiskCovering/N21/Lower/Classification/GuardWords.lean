@@ -5,9 +5,9 @@ meta import DiskCovering.N21.Lower.Classification.GuardWordData
 
 @[expose] public section
 /-! Complete original word lookup, checked over every bounded input. -/
-namespace DiskCovering.N21.Classification.GuardWords
+namespace DiskCovering.N21.Lower.Classification.GuardWords
 open scoped BigOperators
-open Residual
+open DiskCovering.N21.Lower.Residual
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
@@ -38,7 +38,7 @@ def check (index : Array ℕ) : Bool :=
   decide (index.size=65536 ∧
     ∀ c : Fin 65536, Valid (decode c) →
       index.getD c.val 0 < 6888 ∧
-      ∀ i : Fin 8, B13SeparatorData.steps (lookup index c) i=decode c i)
+      ∀ i : Fin 8, Residual.B13SeparatorData.steps (lookup index c) i=decode c i)
 
 /-- Accepted lookups preserve their original raw index. The modulus in
 the total lookup cannot hide an out-of-range certificate entry. -/
@@ -49,7 +49,7 @@ theorem lookup_val_of_check (index : Array ℕ) (hc : check index=true)
 
 theorem check_sound (index : Array ℕ) (hc : check index=true)
     (s : Fin 8 → ℕ) (hrange : ∀ i,s i<4) (hs : Valid s) :
-    ∃ j : Fin 6888, ∀ i, B13SeparatorData.steps j i=s i := by
+    ∃ j : Fin 6888, ∀ i, Residual.B13SeparatorData.steps j i=s i := by
   let bounded : Fin 8 → Fin 4 := fun i => ⟨s i,hrange i⟩
   let c : Fin 65536 := ⟨encode bounded,(encode_spec bounded).1⟩
   have he : decode c=s := by
@@ -59,11 +59,11 @@ theorem check_sound (index : Array ℕ) (hc : check index=true)
   have h := ((of_decide_eq_true hc).2 c hv).2
   exact ⟨lookup index c,by simpa only [he] using h⟩
 
-theorem actual_check : check Data.separatorIndex=true := by native_decide
+theorem actual_check : check DiskCovering.N21.Lower.Classification.GuardWords.Data.separatorIndex=true := by native_decide
 
 theorem complete (s : Fin 8 → ℕ) (hrange : ∀ i,s i<4) (hs : Valid s) :
-    ∃ j : Fin 6888, ∀ i, B13SeparatorData.steps j i=s i :=
-  check_sound Data.separatorIndex actual_check s hrange hs
+    ∃ j : Fin 6888, ∀ i, Residual.B13SeparatorData.steps j i=s i :=
+  check_sound DiskCovering.N21.Lower.Classification.GuardWords.Data.separatorIndex actual_check s hrange hs
 
 end Separator
 
@@ -94,7 +94,7 @@ def check (index : Array ℕ) : Bool :=
   decide (index.size=16384 ∧
     ∀ c : Fin 16384, Valid (decode c) →
       index.getD c.val 0 < 1113 ∧
-      ∀ i : Fin 7, B13EarData.steps (lookup index c) i=decode c i)
+      ∀ i : Fin 7, Residual.B13EarData.steps (lookup index c) i=decode c i)
 
 /-- Accepted lookups preserve their original raw index. The modulus in
 the total lookup cannot hide an out-of-range certificate entry. -/
@@ -105,7 +105,7 @@ theorem lookup_val_of_check (index : Array ℕ) (hc : check index=true)
 
 theorem check_sound (index : Array ℕ) (hc : check index=true)
     (s : Fin 7 → ℕ) (hrange : ∀ i,s i<4) (hs : Valid s) :
-    ∃ j : Fin 1113, ∀ i, B13EarData.steps j i=s i := by
+    ∃ j : Fin 1113, ∀ i, Residual.B13EarData.steps j i=s i := by
   let bounded : Fin 7 → Fin 4 := fun i => ⟨s i,hrange i⟩
   let c : Fin 16384 := ⟨encode bounded,(encode_spec bounded).1⟩
   have he : decode c=s := by
@@ -115,11 +115,11 @@ theorem check_sound (index : Array ℕ) (hc : check index=true)
   have h := ((of_decide_eq_true hc).2 c hv).2
   exact ⟨lookup index c,by simpa only [he] using h⟩
 
-theorem actual_check : check Data.earIndex=true := by native_decide
+theorem actual_check : check DiskCovering.N21.Lower.Classification.GuardWords.Data.earIndex=true := by native_decide
 
 theorem complete (s : Fin 7 → ℕ) (hrange : ∀ i,s i<4) (hs : Valid s) :
-    ∃ j : Fin 1113, ∀ i, B13EarData.steps j i=s i :=
-  check_sound Data.earIndex actual_check s hrange hs
+    ∃ j : Fin 1113, ∀ i, Residual.B13EarData.steps j i=s i :=
+  check_sound DiskCovering.N21.Lower.Classification.GuardWords.Data.earIndex actual_check s hrange hs
 
 end Ear
 
@@ -150,7 +150,7 @@ def check (index : Array ℕ) : Bool :=
   decide (index.size=78125 ∧
     ∀ c : Fin 78125, Valid (decode c) →
       index.getD c.val 0 < 4950 ∧
-      ∀ i : Fin 7, B14K7Data.steps (lookup index c) i=decode c i)
+      ∀ i : Fin 7, Residual.B14K7Data.steps (lookup index c) i=decode c i)
 
 /-- Accepted lookups preserve their original raw index. The modulus in
 the total lookup cannot hide an out-of-range certificate entry. -/
@@ -161,7 +161,7 @@ theorem lookup_val_of_check (index : Array ℕ) (hc : check index=true)
 
 theorem check_sound (index : Array ℕ) (hc : check index=true)
     (s : Fin 7 → ℕ) (hrange : ∀ i,s i<5) (hs : Valid s) :
-    ∃ j : Fin 4950, ∀ i, B14K7Data.steps j i=s i := by
+    ∃ j : Fin 4950, ∀ i, Residual.B14K7Data.steps j i=s i := by
   let bounded : Fin 7 → Fin 5 := fun i => ⟨s i,hrange i⟩
   let c : Fin 78125 := ⟨encode bounded,(encode_spec bounded).1⟩
   have he : decode c=s := by
@@ -171,12 +171,12 @@ theorem check_sound (index : Array ℕ) (hc : check index=true)
   have h := ((of_decide_eq_true hc).2 c hv).2
   exact ⟨lookup index c,by simpa only [he] using h⟩
 
-theorem actual_check : check Data.b14sevenIndex=true := by native_decide
+theorem actual_check : check DiskCovering.N21.Lower.Classification.GuardWords.Data.b14sevenIndex=true := by native_decide
 
 theorem complete (s : Fin 7 → ℕ) (hrange : ∀ i,s i<5) (hs : Valid s) :
-    ∃ j : Fin 4950, ∀ i, B14K7Data.steps j i=s i :=
-  check_sound Data.b14sevenIndex actual_check s hrange hs
+    ∃ j : Fin 4950, ∀ i, Residual.B14K7Data.steps j i=s i :=
+  check_sound DiskCovering.N21.Lower.Classification.GuardWords.Data.b14sevenIndex actual_check s hrange hs
 
 end B14Seven
 
-end DiskCovering.N21.Classification.GuardWords
+end DiskCovering.N21.Lower.Classification.GuardWords

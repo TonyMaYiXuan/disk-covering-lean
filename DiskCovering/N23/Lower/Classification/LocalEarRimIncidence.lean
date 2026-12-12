@@ -11,9 +11,9 @@ A patch partner has two exactly when it is the local ShortPatch from
 CP042. These are finite incidence and orientation statements, with no
 triangulation catalogue and no full-charge hypothesis.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget VoronoiFaceOrientation FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -177,7 +177,7 @@ theorem partner_two_rim_inside (hd : D.centralDeep.card=1)
       intro h
       have hp := (finRotate D.centralBoundary.size).apply_symm_apply (earIndex D S hd f)
       rw [h] at hp
-      exact FiniteCyclicList.rotate_ne (by have hsize:=D.centralBoundary.size_ge_three; omega) _ hp
+      exact DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by have hsize:=D.centralBoundary.size_ge_three; omega) _ hp
     apply Finset.eq_of_subset_of_card_le hsub
     rw [hc,Finset.card_pair hne]
   constructor
@@ -215,4 +215,4 @@ theorem shortPatch_iff_partner_two_rim (hz : ShellNeighbors D S)
     · rw [hk];exact hi.2
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

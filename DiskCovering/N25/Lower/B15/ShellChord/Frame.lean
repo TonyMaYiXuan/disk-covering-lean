@@ -8,9 +8,11 @@ public import DiskCovering.N25.Lower.Classification.B16CandidateSource
 /-! The eight actual rim edges, their exterior Voronoi triangles and the
 shared responsibility arcs. No vertex in the interior of the rim is selected. -/
 
-namespace DiskCovering.N25.B15.ShellChord
+namespace DiskCovering.N25.Lower.B15.ShellChord
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open Classification UnitDiskVoronoi Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi Classification.B16CandidateSource
 open scoped BigOperators
 noncomputable section
 open scoped Classical
@@ -32,11 +34,11 @@ theorem shell_card : C.centralShell.card=8 := C.centralBoundary.size_eq_shell_ca
 
 private theorem index_next (i : Fin 8) : P.index (nextShell i)=finRotate C.centralBoundary.size (P.index i) := by
   apply Fin.ext
-  simp only [index,nextShell,Fin.val_cast,FiniteDirectedCycles.finRotate_val,P.size]
+  simp only [index,nextShell,Fin.val_cast,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,P.size]
 
 def shellIndex (i : Fin 8) : Fin 8 :=
-  ⟨B16CoreModel.turnVertex P.shift.val P.reversed i.val,by
-    cases hr : P.reversed <;> simp [B16CoreModel.turnVertex,i.isLt] <;> omega⟩
+  ⟨Classification.B16CoreModel.turnVertex P.shift.val P.reversed i.val,by
+    cases hr : P.reversed <;> simp [Classification.B16CoreModel.turnVertex,i.isLt] <;> omega⟩
 
 def edgeStart (i : Fin 8) : Fin 8 :=
   if P.reversed then P.shellIndex (nextShell i) else P.shellIndex i
@@ -47,7 +49,7 @@ private theorem reverse_next (hr : P.reversed=true) (i : Fin 8) :
   have hs := P.shift.isLt
   have hi := i.isLt
   have hn := (nextShell i).isLt
-  simp only [shellIndex,B16CoreModel.turnVertex,hr,ite_true,Fin.val_mk,nextShell]
+  simp only [shellIndex,Classification.B16CoreModel.turnVertex,hr,ite_true,Fin.val_mk,nextShell]
   split_ifs <;> omega
 
 private theorem forward_next (hr : P.reversed=false) (i : Fin 8) :
@@ -56,7 +58,7 @@ private theorem forward_next (hr : P.reversed=false) (i : Fin 8) :
   have hs := P.shift.isLt
   have hi := i.isLt
   have hn := (nextShell i).isLt
-  simp only [shellIndex,B16CoreModel.turnVertex,hr,Bool.false_eq_true,ite_false,Fin.val_mk,nextShell]
+  simp only [shellIndex,Classification.B16CoreModel.turnVertex,hr,Bool.false_eq_true,ite_false,Fin.val_mk,nextShell]
   split_ifs <;> omega
 
 noncomputable def shell (i : Fin 8) : Fin C.m :=
@@ -96,56 +98,56 @@ theorem originalRods (i : Fin 8) :
     sqDist (P.outside i).witness (C.center (P.shell (nextShell i))) ≤ ρ^2 ∧
     sqDist (P.outside i).witness (C.center (C.boundary.owner (P.ownerIndex i))) ≤ ρ^2 := by
   have rod (v : Fin C.m) (hv : v∈(P.outside i).val) :=
-    (P.outside i).witness_rod C.cover C.general_position.no_three hv
+    (DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod (P.outside i)) C.cover C.general_position.no_three hv
   exact ⟨rod _ (by rw [P.outside_vertices]; simp),
     rod _ (by rw [P.outside_vertices]; simp),rod _ (by rw [P.outside_vertices]; simp)⟩
 
 /-- Both signed halfsteps are evaluated at the same OSS witness, including
 when the chosen catalogue frame reverses the actual shell order. -/
 theorem halfsteps_eq (i : Fin 8) :
-    SignedAngle.turn (C.center (P.shell i)) (P.outside i).witness +
-      SignedAngle.turn (P.outside i).witness (C.center (P.shell (nextShell i))) =
-        SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))) := by
-  exact SupportCapacityGeometry.boundary_face_turn_add C.boundary C.normalizedCover
-    (CapacityGeometry.radius_lt_half C) (CapacityGeometry.cover_upper C)
+    DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell i)) (P.outside i).witness +
+      DiskCovering.Geometry.Basic.SignedAngle.turn (P.outside i).witness (C.center (P.shell (nextShell i))) =
+        DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))) := by
+  exact DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.boundary_face_turn_add C.boundary C.normalizedCover
+    (Classification.CapacityGeometry.radius_lt_half C) (Classification.CapacityGeometry.cover_upper C)
     Residual.Capacity.upper_pos Residual.Capacity.upper_sq (P.ownerIndex i) (P.outside i)
     (by rw [P.outside_vertices]; simp) _ _
     (by rw [P.outside_vertices]; simp) (by rw [P.outside_vertices]; simp)
 
 theorem halfstep_cap (i : Fin 8) {v : Fin C.m} (hv : v∈(P.outside i).val) :
-    |SignedAngle.turn (P.outside i).witness (C.center v)| ≤
-      SupportCapacity.F Residual.Capacity.upper (C.boundary.arcShare (P.ownerIndex i))/2 := by
-  rw [SignedAngle.abs_turn]
-  exact SupportCapacityGeometry.boundary_face_half_F C.boundary C.normalizedCover
-    (CapacityGeometry.radius_lt_half C) (CapacityGeometry.cover_upper C)
+    |DiskCovering.Geometry.Basic.SignedAngle.turn (P.outside i).witness (C.center v)| ≤
+      DiskCovering.Energy.SupportCapacity.F Residual.Capacity.upper ((DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (P.ownerIndex i))/2 := by
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn]
+  exact DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.boundary_face_half_F C.boundary C.normalizedCover
+    (Classification.CapacityGeometry.radius_lt_half C) (Classification.CapacityGeometry.cover_upper C)
     Residual.Capacity.upper_pos Residual.Capacity.upper_sq (P.ownerIndex i)
     (P.outside i) (by rw [P.outside_vertices]; simp) v hv
 
 theorem shell_far (i : Fin 8) {v : Fin C.m} (hv : v∈(P.outside i).val) :
     Residual.Capacity.upper < length (C.center v) := by
   let U := Residual.Capacity.upper
-  let a := C.boundary.arcShare (P.ownerIndex i)
-  have hphys := C.boundary.arcShare_physical C.normalizedCover
-    (CapacityGeometry.radius_lt_half C) (CapacityGeometry.cover_upper C) (P.ownerIndex i)
-  have ht : 3<SupportCapacity.radialT U a :=
-    (SupportCapacity.radial_bounds Residual.Capacity.upper_pos Residual.Capacity.upper_sq hphys).2.2.2.2
-  have hlow : U*(SupportCapacity.radialT U a-2)≤length (C.center v) :=
-    SupportCapacityGeometry.boundary_face_center_radial C.boundary
-      (CapacityGeometry.cover_upper C) Residual.Capacity.upper_pos C.general_position.no_three
+  let a := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (P.ownerIndex i)
+  have hphys := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C.boundary) C.normalizedCover
+    (Classification.CapacityGeometry.radius_lt_half C) (Classification.CapacityGeometry.cover_upper C) (P.ownerIndex i)
+  have ht : 3<DiskCovering.Energy.SupportCapacity.radialT U a :=
+    (DiskCovering.Energy.SupportCapacity.radial_bounds Residual.Capacity.upper_pos Residual.Capacity.upper_sq hphys).2.2.2.2
+  have hlow : U*(DiskCovering.Energy.SupportCapacity.radialT U a-2)≤length (C.center v) :=
+    DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry.boundary_face_center_radial C.boundary
+      (Classification.CapacityGeometry.cover_upper C) Residual.Capacity.upper_pos C.general_position.no_three
       (P.ownerIndex i) (P.outside i) (by rw [P.outside_vertices]; simp) v hv
   change U<_
   nlinarith only [hlow,mul_pos (show 0<U from Residual.Capacity.upper_pos)
-    (show 0<SupportCapacity.radialT U a-3 by linarith)]
+    (show 0<DiskCovering.Energy.SupportCapacity.radialT U a-3 by linarith)]
 
 private theorem reverse_turn (i : Fin 8) :
-    SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))) =
-      -SignedAngle.turn (C.center (P.shell (nextShell i))) (C.center (P.shell i)) := by
+    DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))) =
+      -DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell (nextShell i))) (C.center (P.shell i)) := by
   have member₁ : P.shell i∈(P.outside i).val := by rw [P.outside_vertices]; simp
   have member₂ : P.shell (nextShell i)∈(P.outside i).val := by rw [P.outside_vertices]; simp
-  exact SignedAngle.turn_antisymm_of_common_witness Residual.Capacity.upper_pos.le
+  exact DiskCovering.Geometry.Basic.SignedAngle.turn_antisymm_of_common_witness Residual.Capacity.upper_pos.le
     (P.shell_far i member₁) (P.shell_far i member₂)
-    ((P.outside i).witness_rod (CapacityGeometry.cover_upper C) C.general_position.no_three member₁)
-    ((P.outside i).witness_rod (CapacityGeometry.cover_upper C) C.general_position.no_three member₂)
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod (P.outside i)) (Classification.CapacityGeometry.cover_upper C) C.general_position.no_three member₁)
+    ((DiskCovering.Geometry.Rod.UnitDiskVoronoi.VoronoiFace.witness_rod (P.outside i)) (Classification.CapacityGeometry.cover_upper C) C.general_position.no_three member₂)
 
 private theorem edgeStart_injective : Function.Injective P.edgeStart := by
   intro i j he
@@ -157,17 +159,17 @@ private theorem edgeStart_injective : Function.Injective P.edgeStart := by
   have hnj := (nextShell j).isLt
   apply Fin.ext
   cases hr : P.reversed <;>
-    simp only [edgeStart,shellIndex,B16CoreModel.turnVertex,hr,Bool.false_eq_true,
+    simp only [edgeStart,shellIndex,Classification.B16CoreModel.turnVertex,hr,Bool.false_eq_true,
       ite_false,ite_true,Fin.val_mk,nextShell] at hv <;>
     split_ifs at hv <;> omega
 
 /-- The signed halfsteps in every transported row wind exactly once. -/
 theorem winding_one :
     (∑ i : Fin 8, (if P.reversed then (-1:ℝ) else 1) *
-      (SignedAngle.turn (C.center (P.shell i)) (P.outside i).witness +
-        SignedAngle.turn (P.outside i).witness (C.center (P.shell (nextShell i)))))=1 := by
+      (DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell i)) (P.outside i).witness +
+        DiskCovering.Geometry.Basic.SignedAngle.turn (P.outside i).witness (C.center (P.shell (nextShell i)))))=1 := by
   let raw := fun j : Fin C.centralBoundary.size =>
-    SignedAngle.turn (C.center (C.centralBoundary.vertex j))
+    DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (C.centralBoundary.vertex j))
       (C.center (C.centralBoundary.vertex (finRotate C.centralBoundary.size j)))
   let σ : Fin 8 ≃ Fin 8 := Equiv.ofBijective P.edgeStart
     ⟨P.edgeStart_injective,Finite.surjective_of_injective P.edgeStart_injective⟩
@@ -187,8 +189,8 @@ theorem winding_one :
       | true =>
         have ha := P.reverse_turn i
         simp only [hr,ite_true,neg_one_mul,edgeStart,P.reverse_next hr]
-        change -SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))) =
-          SignedAngle.turn (C.center (P.shell (nextShell i))) (C.center (P.shell i))
+        change -DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell i)) (C.center (P.shell (nextShell i))) =
+          DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (P.shell (nextShell i))) (C.center (P.shell i))
         linarith
     _ = ∑ j : Fin C.centralBoundary.size, raw j := Equiv.sum_comp e raw
     _ = 1 := C.centralBoundary_turn_one
@@ -201,7 +203,7 @@ theorem shell_injective : Function.Injective P.shell := by
   have hs := P.shift.isLt
   apply Fin.ext
   cases hr : P.reversed <;>
-    simp only [Frame.index,shellIndex,B16CoreModel.turnVertex,hr,hi,hj,
+    simp only [Frame.index,shellIndex,Classification.B16CoreModel.turnVertex,hr,hi,hj,
       Fin.val_cast,ite_eq_left,Bool.false_eq_true,ite_false] at hv <;> omega
 
 noncomputable def usedOwners : Finset (Fin C.boundary.count) :=
@@ -220,7 +222,7 @@ theorem owner_adj (i : Fin 8) {k : Fin 8} (hk : k=i ∨ k=nextShell i) :
     have hin := (Finset.mem_inter.mp (C.centralBoundary.vertex_mem (P.index (P.shellIndex k)))).1
     have hmem : P.shell k ∈ unitBoundaryCells C.center := by
       rw [← hh]; exact C.boundary.owner_boundary _
-    exact (TwoLayerBoundaryCount.mem_interiorSites.mp (C.centralCutData.interior hin)) hmem
+    exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (C.centralCutData.interior hin)) hmem
   have ho : C.boundary.owner (P.ownerIndex i)∈(P.outside i).val := by
     rw [P.outside_vertices]; simp
   have hp : P.shell k∈(P.outside i).val := by
@@ -327,8 +329,8 @@ private theorem sum_fibers (v : Fin 8 → ℝ) :
 /-- Every re-rooted shell retains all original supporters. -/
 
 theorem owner_count : 7≤P.usedOwners.card := by
-  have raw := ShellChord.seven C C.centralBoundary P.size P.boundary_count
-  have hu : P.usedOwners=CyclicSupportGroups.supports (support C C.centralBoundary P.size) := by
+  have raw := DiskCovering.N25.Lower.B15.ShellChord.seven C C.centralBoundary P.size P.boundary_count
+  have hu : P.usedOwners=DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.supports (support C C.centralBoundary P.size) := by
     ext v
     constructor
     · rintro hv
@@ -463,11 +465,11 @@ theorem representative_image : P.representatives.image P.ownerIndex=P.usedOwners
 physical edge representatives are used in the singleton or the double case. -/
 theorem original_arc_budget :
     1-((C.boundary.count : ℝ)-(P.representatives.card : ℝ))*(768676/10000000) ≤
-      ∑ i∈P.representatives,C.boundary.arcShare (P.ownerIndex i) := by
+      ∑ i∈P.representatives,(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (P.ownerIndex i) := by
   classical
-  have h := C.boundary.subset_arc_lower P.usedOwners (A:=(768676/10000000:ℝ)) (fun i _ => by
-    have hp := C.boundary.arcShare_physical C.normalizedCover (CapacityGeometry.radius_lt_half C)
-      (CapacityGeometry.cover_upper C) i
+  have h := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower C.boundary P.usedOwners (A:=(768676/10000000:ℝ))) (fun i _ => by
+    have hp := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C.boundary) C.normalizedCover (Classification.CapacityGeometry.radius_lt_half C)
+      (Classification.CapacityGeometry.cover_upper C) i
     have hmax := Residual.CentralSevenCapacity.maxArc_le
     norm_num [Residual.CapacityWheel.arcCap, Classification.AngularCaps.cap] at hmax ⊢
     exact hp.2.trans hmax)
@@ -477,11 +479,11 @@ theorem original_arc_budget :
 
 theorem representative_arc_budget :
     1-(16-(P.representatives.card : ℝ))*(768676/10000000) ≤
-      ∑ i∈P.representatives,C.boundary.arcShare (P.ownerIndex i) := by
+      ∑ i∈P.representatives,(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (P.ownerIndex i) := by
   have hmax : C.boundary.count≤16 := by rw [P.boundary_count]; decide
   have hb : (C.boundary.count : ℝ)≤16 := by exact_mod_cast hmax
   linarith only [P.original_arc_budget,hb]
 
 end Frame
 end
-end DiskCovering.N25.B15.ShellChord
+end DiskCovering.N25.Lower.B15.ShellChord

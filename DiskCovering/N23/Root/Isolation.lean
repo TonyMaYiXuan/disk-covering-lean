@@ -54,7 +54,7 @@ private noncomputable def lowerCorner (i : Fin 4) : ℝ := midpoint i - halfWidt
 private noncomputable def upperCorner (i : Fin 4) : ℝ := midpoint i + halfWidth
 
 private theorem coordinateBox_iff (z : Vector) :
-    BoxCoordinateMeanValue.InBox lowerCorner upperCorner z ↔ z ∈ RootBox := by
+    Exact.Root.BoxCoordinateMeanValue.InBox lowerCorner upperCorner z ↔ z ∈ RootBox := by
   constructor
   · intro h i
     have hi := h i
@@ -71,7 +71,7 @@ theorem contractionMap_coordinate_bound {x y : Vector}
       (4 * (derivativeCapQ : ℝ)) * ‖x-y‖ := by
   have hn : (0 : ℝ) ≤ (derivativeCapQ : ℝ) := by
     exact_mod_cast (show (0 : ℚ) ≤ derivativeCapQ by decide +kernel)
-  exact BoxCoordinateMeanValue.abs_sub_le
+  exact Exact.Root.BoxCoordinateMeanValue.abs_sub_le
     (f := fun z => contractionMap z i)
     (d := fun j z => Program.residual z i j) hn
     (fun z hz j => contractionMap_derivative z ((coordinateBox_iff z).mp hz) i j)
@@ -92,11 +92,13 @@ theorem exists_unique_root : ∃! z : Vector, IsRoot z := by
       (widthQ : ℝ) ≤ (widthQ : ℝ)
     exact_mod_cast (show correctionCapQ + (4 * derivativeCapQ) * widthQ ≤ widthQ
       by decide +kernel)
-  obtain ⟨z, hz, heq, huniq⟩ := BoxContraction.exists_zero_and_unique
+  obtain ⟨z, hz, heq, huniq⟩ := Exact.Root.BoxContraction.exists_zero_and_unique
     equation preconditioner midpoint halfWidth (correctionCapQ : ℝ)
     (4 * (derivativeCapQ : ℝ)) hw he hq hq1 hbudget preconditioner_injective
     Program.correction_bound
     (fun x hx y hy i => contractionMap_coordinate_bound hx hy i)
   exact ⟨z, ⟨hz, heq⟩, fun y hy => huniq y hy.1 hy.2⟩
+
+theorem root_exists_unique : ∃! z : Vector, IsRoot z := exists_unique_root
 
 end DiskCovering.N23.Root

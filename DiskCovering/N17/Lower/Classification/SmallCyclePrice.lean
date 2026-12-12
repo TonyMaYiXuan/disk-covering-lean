@@ -13,10 +13,11 @@ continuous soundness uses the two actual anchor rods and the actual BII
 witness. No global concavity of F or G is required by this route.
 -/
 
-namespace DiskCovering.N17.Classification.SmallCyclePrice
+namespace DiskCovering.N17.Lower.Classification.SmallCyclePrice
+open Geometry.Basic (length_vsub_swap vsub)
 
-open DiskCovering.AngleIncrement
-open DiskCovering.UnitDiskVoronoi
+open Geometry.Basic.AngleIncrement
+open Geometry.UnitDiskVoronoi
 open scoped BigOperators RealInnerProductSpace
 open InnerProductGeometry
 
@@ -33,8 +34,8 @@ def Cell.check (p q : ℚ) (c : Cell) : Bool :=
     0 ≤ c.sinLower ∧ 2 * (14927 / 50000 : ℚ) < c.radial ∧ c.radial ≤ c.cosUpper ∧
     (14927 / 50000 : ℚ)^2 < 1 + c.radial^2 - 2 * c.cosUpper * c.radial ∧
     (14927 / 50000 : ℚ)^2 < (c.radial - 14927 / 50000)^2 * c.sinLower^2) &&
-  RationalTrig.checkCosTurn (c.lo / 2) (-2) c.cosUpper &&
-  RationalTrig.checkSinTurn ((q - p * c.hi) / 2) c.sinLower 2
+  Exact.Interval.RationalTrig.checkCosTurn (c.lo / 2) (-2) c.cosUpper &&
+  Exact.Interval.RationalTrig.checkSinTurn ((q - p * c.hi) / 2) c.sinLower 2
 
 structure Price where
   slope : ℚ
@@ -87,8 +88,8 @@ theorem Cell.sound (c : Cell) (p q : ℚ) (h : c.check p q = true) :
       exact_mod_cast hang
     push_cast at ht
     exact ht
-  · exact (RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
-  · exact (RationalTrig.sinTurnBounds_sound _ _ _ hsin).1
+  · exact (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
+  · exact (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin).1
 
 theorem finite_grid_cover (n : ℕ) (hn : 0 < n) (d a : ℝ)
     (ha : 0 ≤ a) (hb : a ≤ (n : ℝ) * d) :
@@ -142,7 +143,7 @@ theorem owner_norm_above_cell {ρ : ℝ} (G : PreparedCover ρ)
   let v := 2 * Real.pi * G.boundary.turns j.succ
   let a := G.arc j
   have ha : 0 ≤ a ∧ a ≤ arcTurnCap := ⟨(G.arc_pos j).le, (G.arc_lt_cap j).le⟩
-  have haEq : 2 * Real.pi * a = v - u := by dsimp [a, u, v, PreparedCover.arc]; ring
+  have haEq : 2 * Real.pi * a = v - u := by dsimp [a, u, v, DiskCovering.N17.Lower.Classification.PreparedCover.arc]; ring
   have hgap0 : 0 ≤ v - u := by
     rw [← haEq]
     exact mul_nonneg (by positivity) ha.1
@@ -280,4 +281,4 @@ theorem Price.edge_price (P : Price) (h : P.check = true)
     (P.cell k) (P.cell_checked h k) hlo hhi
 
 end
-end DiskCovering.N17.Classification.SmallCyclePrice
+end DiskCovering.N17.Lower.Classification.SmallCyclePrice

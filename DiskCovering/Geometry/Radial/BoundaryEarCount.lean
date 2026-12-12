@@ -15,7 +15,7 @@ embedding. Applying the count to an actual Voronoi dual requires proving
 disjointness from its geometry.
 -/
 
-namespace DiskCovering.BoundaryEarCount
+namespace DiskCovering.Geometry.Radial.BoundaryEarCount
 
 /-- The exact finite pigeonhole argument. `next` is the actual successor
 map on the boundary labels and need only be injective. -/
@@ -51,4 +51,4 @@ theorem nine_boundary_ears_le_four
   have h := twice_card_le_of_no_adjacent ears next hinj hseparate
   omega
 
-end DiskCovering.BoundaryEarCount
+end DiskCovering.Geometry.Radial.BoundaryEarCount

@@ -21,6 +21,7 @@ derived from the strict `I - YJ` row bound, rather than assumed.
 -/
 
 namespace DiskCovering.N15.Root
+open Exact.Root (exists_unique_zero_of_contraction preconditioned)
 set_option maxRecDepth 10000
 
 open scoped BigOperators NNReal

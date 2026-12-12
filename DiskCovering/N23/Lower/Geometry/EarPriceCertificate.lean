@@ -11,10 +11,11 @@ of a rational trial phase.  The arc tangent then uses the proved N23 E/J
 concavity.  Only rational arithmetic, square-root gates and the shared
 rational trigonometric checks occur in `check`.
 -/
-namespace DiskCovering.N23.Geometry.EarPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.EarPriceCertificate
+open Root (U gapCap upperRadiusQ)
 
-open SupportCapacity DiskCovering.Interval
-open SupportCapacity.TangentCertificate
+open Energy.SupportCapacity Exact.Interval
+open Energy.SupportCapacity.TangentCertificate
 
 structure Certificate where
   kind : PricedKind
@@ -134,15 +135,15 @@ theorem anchor_mem {d : Certificate} (h : check d = true) :
     simpa only [maxArc, mul_comm] using hn
   have hh := Real.sin_le_sin_of_le_of_le_pi_div_two (Real.neg_pi_div_two_le_arcsin U)
     (by nlinarith [Real.pi_pos] : Real.pi*(d.anchor : ℝ) ≤ Real.pi/2) he
-  rw [Real.sin_arcsin (by linarith [EarCurvature.upper_pos])
-    (by linarith [EarCurvature.upper_lt_quarter])] at hh
+  rw [Real.sin_arcsin (by linarith [DiskCovering.N23.Lower.Geometry.EarCurvature.upper_pos])
+    (by linarith [DiskCovering.N23.Lower.Geometry.EarCurvature.upper_lt_quarter])] at hh
   linarith
 
 theorem radial_sound {d : Certificate} (h : check d = true) :
     Contains (radial d) (radialT U d.anchor) ∧ Contains d.root (radialRoot U d.anchor) := by
   obtain ⟨hη0,hη1,ha0,ha1,hu0,hu1,hv0,hv1,hs0,hsU,hroot,hrest⟩ := check_facts h
   have ht := trig_sound h
-  have hr := Interval.sqrt hroot (subBounds_contains (pointBounds_contains (upperRadiusQ^2))
+  have hr := Exact.Interval.sqrt hroot (subBounds_contains (pointBounds_contains (upperRadiusQ^2))
     (nonnegativePowBounds_contains hs0 ht.1 2))
   have hr' : Contains d.root (radialRoot U d.anchor) := by
     simpa only [radicand, radialRoot, U, Rat.cast_pow] using hr
@@ -156,24 +157,24 @@ theorem shifted_sound {d : Certificate} (h : check d = true) :
     subBounds_contains (radial_sound h).1 (pointBounds_contains (d.kind.shift : ℚ))
 
 theorem roots_sound {d : Certificate} (h : check d = true) :
-    Contains d.profileRoot (SupportCapacity.profileRoot d.kind.shift 1 (radialT U d.anchor)) ∧
-    Contains d.priceRoot (SupportCapacity.priceRoot d.kind.shift
+    Contains d.profileRoot (Energy.SupportCapacity.profileRoot d.kind.shift 1 (radialT U d.anchor)) ∧
+    Contains d.priceRoot (Energy.SupportCapacity.priceRoot d.kind.shift
       ((priceFactor d.kind d.eta)^2) d.eta (radialT U d.anchor)) ∧
     Contains d.chordRoot (Jroot (radialT U d.anchor-(d.kind.shift : ℝ)) (Real.pi*d.phase)) := by
   obtain ⟨hη0,hη1,ha0,ha1,hu0,hu1,hv0,hv1,hs0,hsU,hroot,hr0,hX,hprof,hprice,hsp,hchord,hrest⟩ :=
     check_facts h
   have hX0 : 0 ≤ (shifted d).lo := by linarith
   have hx := nonnegativePowBounds_contains hX0 (shifted_sound h) 2
-  have hp := Interval.sqrt hprof (subBounds_contains hx (pointBounds_contains 1))
+  have hp := Exact.Interval.sqrt hprof (subBounds_contains hx (pointBounds_contains 1))
   have hfactor : ((factor d : ℚ) : ℝ) = priceFactor d.kind (d.eta : ℝ) := by
     cases hk : d.kind <;> simp [factor, hk, priceFactor]
-  have hz := Interval.sqrt hprice
+  have hz := Exact.Interval.sqrt hprice
     (subBounds_contains (pointBounds_contains ((factor d)^2)) (scaleBounds_contains hx (d.eta^2)))
-  have hc := Interval.sqrt hchord (subBounds_contains hx
+  have hc := Exact.Interval.sqrt hchord (subBounds_contains hx
     (nonnegativePowBounds_contains hsp (trig_sound h).2.2.1 2))
   refine ⟨?_,?_,?_⟩
-  · simpa only [profileRadicand, SupportCapacity.profileRoot, Rat.cast_one, one_pow] using hp
-  · simpa only [priceRadicand, SupportCapacity.priceRoot, Rat.cast_pow, hfactor,
+  · simpa only [profileRadicand, Energy.SupportCapacity.profileRoot, Rat.cast_one, one_pow] using hp
+  · simpa only [priceRadicand, Energy.SupportCapacity.priceRoot, Rat.cast_pow, hfactor,
       mul_comm] using hz
   · simpa only [chordRadicand, Jroot] using hc
 
@@ -192,12 +193,12 @@ theorem phaseSlope_sound {d : Certificate} (h : check d = true) :
   | E =>
     have hh := mulBounds_contains (subBounds_contains hprod (pointBounds_contains 1))
       (positiveInvBounds_contains hden hd)
-    simpa [phaseSlope, hk, angularFirst, Eden, phaseDen, PricedKind.shift,
+    simpa [phaseSlope, hk, angularFirst, Eden, phaseDen, Energy.SupportCapacity.PricedKind.shift,
       div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using hh
   | J =>
     have hh := mulBounds_contains ht.2.2.2.1
       (positiveInvBounds_contains hc0 (roots_sound h).2.2)
-    simpa [phaseSlope, hk, angularFirst, PricedKind.shift, div_eq_mul_inv] using hh
+    simpa [phaseSlope, hk, angularFirst, Energy.SupportCapacity.PricedKind.shift, div_eq_mul_inv] using hh
 
 theorem negativeSlope_sound {d : Certificate} (h : check d = true) :
     Contains (negativeSlope d) (-envelopeFirst d.kind U d.eta d.anchor) := by
@@ -217,10 +218,10 @@ theorem negativeSlope_sound {d : Certificate} (h : check d = true) :
   have hwR := profileRoot_pos (j := d.kind.shift) (c := 1)
     (T := radialT U d.anchor) (by norm_num) hXR
   have hid :
-      SupportCapacity.priceRoot d.kind.shift ((priceFactor d.kind d.eta)^2) d.eta
+      Energy.SupportCapacity.priceRoot d.kind.shift ((priceFactor d.kind d.eta)^2) d.eta
         (radialT U d.anchor) * Real.sin (Real.pi*(d.anchor : ℝ)) * radialT U d.anchor *
         (radialRoot U d.anchor * (radialT U d.anchor-(d.kind.shift : ℝ)) *
-          SupportCapacity.profileRoot d.kind.shift 1 (radialT U d.anchor))⁻¹ =
+          Energy.SupportCapacity.profileRoot d.kind.shift 1 (radialT U d.anchor))⁻¹ =
       -envelopeFirst d.kind U d.eta d.anchor := by
     unfold envelopeFirst pricedFirst profileFirst radialFirst
     field_simp [Real.pi_ne_zero, hrootR.ne', hwR.ne', show
@@ -250,7 +251,7 @@ theorem value_upper {d : Certificate} (h : check d = true) :
       exact_mod_cast hv
     have hq : (0 : ℝ) < (shifted d).lo-(d.cosPhase.hi : ℝ) := by exact_mod_cast hquot
     have hpos : 0 < radialT U d.anchor - 1 - Real.cos (Real.pi * (d.phase : ℝ)) := by
-      simpa [hk, PricedKind.shift] using hq.trans_le (sub_le_sub hx.1 ht.2.2.2.1.2)
+      simpa [hk, Energy.SupportCapacity.PricedKind.shift] using hq.trans_le (sub_le_sub hx.1 ht.2.2.2.1.2)
     have harg : Real.sin (Real.pi*(d.phase : ℝ)) /
         (radialT U d.anchor-1-Real.cos (Real.pi*(d.phase : ℝ))) ≤
         Real.tan (Real.pi*(d.value : ℝ)) := by
@@ -260,7 +261,7 @@ theorem value_upper {d : Certificate} (h : check d = true) :
         hcos0.le ((hsphaseR.trans ht.2.2.1.1).trans ht.2.2.1.2)
       have hright := mul_le_mul ht.2.2.2.2.1.1
         (sub_le_sub hx.1 ht.2.2.2.1.2) hq.le hsin0
-      simpa [hk, PricedKind.shift] using hleft.trans (hval.trans hright)
+      simpa [hk, Energy.SupportCapacity.PricedKind.shift] using hleft.trans (hval.trans hright)
     have hh := Real.arctan_mono harg
     rw [Real.arctan_tan (by nlinarith [Real.pi_pos] : -(Real.pi/2) < Real.pi*(d.value : ℝ))
       (by nlinarith [Real.pi_pos] : Real.pi*(d.value : ℝ) < Real.pi/2)] at hh
@@ -273,9 +274,9 @@ theorem value_upper {d : Certificate} (h : check d = true) :
       exact_mod_cast hv
     have harg : Real.sin (Real.pi*(d.phase : ℝ))/(radialT U d.anchor-2) ≤
         Real.sin (Real.pi*(d.value : ℝ)) := by
-      apply (div_le_iff₀ (by simpa [hk,PricedKind.shift] using hX0.trans_le hx.1)).mpr
+      apply (div_le_iff₀ (by simpa [hk,Energy.SupportCapacity.PricedKind.shift] using hX0.trans_le hx.1)).mpr
       have hm := mul_le_mul hx.1 ht.2.2.2.2.1.1 hsvR (hX0.le.trans hx.1)
-      simpa [hk,PricedKind.shift,mul_comm] using ht.2.2.1.2.trans (hval.trans hm)
+      simpa [hk,Energy.SupportCapacity.PricedKind.shift,mul_comm] using ht.2.2.1.2.trans (hval.trans hm)
     have hh := Real.arcsin_le_arcsin harg
     rw [Real.arcsin_sin (by nlinarith [Real.pi_pos] : -(Real.pi/2) ≤ Real.pi*(d.value : ℝ))
       (by nlinarith [Real.pi_pos] : Real.pi*(d.value : ℝ) ≤ Real.pi/2)] at hh
@@ -288,8 +289,8 @@ theorem envelope_upper {d : Certificate} (h : check d = true) :
   have hf := check_facts h
   have ha := anchor_mem h
   have hη := eta_mem h
-  have hT := (EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
-  have hp := (EarCurvature.local_price ⟨ha.1,ha.2.le⟩ hη).le
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
+  have hp := (DiskCovering.N23.Lower.Geometry.EarCurvature.local_price ⟨ha.1,ha.2.le⟩ hη).le
   have hu := optimizer_mem d.kind hT hη.1 hp
   have hu₀ : (d.phase : ℝ) ∈ Set.Icc (0 : ℝ) (1/2) :=
     ⟨by exact_mod_cast hf.2.2.2.2.1, by simpa using (Rat.cast_le (K := ℝ)).mpr hf.2.2.2.2.2.1⟩
@@ -313,7 +314,7 @@ theorem sound {d : Certificate} (h : check d = true)
     (ha : a ∈ physicalDomain U) (hu : u ∈ Set.Icc (0 : ℝ) (1/2)) :
     chordCapacity d.kind U a u ≤
       (d.intercept : ℝ)-(d.price : ℝ)*a+(d.eta : ℝ)*u := by
-  have ht := EarCurvature.chordCapacity_le_tangent d.kind (eta_mem h) (anchor_mem h) ha hu
+  have ht := DiskCovering.N23.Lower.Geometry.EarCurvature.chordCapacity_le_tangent d.kind (eta_mem h) (anchor_mem h) ha hu
   have hv := envelope_upper h
   have hs := subBounds_contains (pointBounds_contains d.price) (negativeSlope_sound h)
   have hr : Contains ⟨-d.anchor,gapCap-d.anchor⟩ (a-(d.anchor : ℝ)) := by
@@ -332,9 +333,9 @@ theorem sound {d : Certificate} (h : check d = true)
 theorem envelope_sound {d : Certificate} (h : check d = true)
     (hA : maxArc U ≤ (gapCap : ℝ)) {a : ℝ} (ha : a ∈ physicalDomain U) :
     pricedEnvelope d.kind U d.eta a ≤ (d.intercept : ℝ)-(d.price : ℝ)*a := by
-  have hT := (EarCurvature.closed_radial ha).2.2.1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
   have hη := eta_mem h
-  have hu := optimizer_mem d.kind hT hη.1 (EarCurvature.local_price ha hη).le
+  have hu := optimizer_mem d.kind hT hη.1 (DiskCovering.N23.Lower.Geometry.EarCurvature.local_price ha hη).le
   have hh := sound h hA ha hu
   change chordCapacity d.kind U a (optimizer d.kind d.eta (radialT U a))-
     (d.eta : ℝ)*optimizer d.kind d.eta (radialT U a) ≤ _
@@ -347,7 +348,7 @@ theorem linear_envelope {d : Certificate} (h : check d = true) {a : ℝ}
     pricedEnvelope d.kind U d.eta a ≤
       (d.value : ℝ)-(d.eta : ℝ)*(d.phase : ℝ)+((phaseError d).hi : ℝ)+
       ((negativeSlope d).hi : ℝ)*(d.anchor : ℝ)-((negativeSlope d).lo : ℝ)*a := by
-  have ht := EarCurvature.pricedEnvelope_le_tangent d.kind (eta_mem h) (anchor_mem h) ha
+  have ht := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_le_tangent d.kind (eta_mem h) (anchor_mem h) ha
   have hv := envelope_upper h
   have hd := negativeSlope_sound h
   have h₀ := mul_le_mul_of_nonneg_right hd.1 ha.1
@@ -355,4 +356,4 @@ theorem linear_envelope {d : Certificate} (h : check d = true) {a : ℝ}
   nlinarith only [ht,hv,h₀,h₁]
 
 end
-end DiskCovering.N23.Geometry.EarPriceCertificate
+end DiskCovering.N23.Lower.Geometry.EarPriceCertificate

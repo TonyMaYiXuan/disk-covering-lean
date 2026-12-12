@@ -4,18 +4,18 @@ public import DiskCovering.N26.Lower.Minimality.NoOwnerTriangle
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
 
-open EndpointPrices UnitDiskVoronoi RadialNormalization
-open UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.N26.Lower.Minimality.EndpointPrices Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
 noncomputable section
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem angular_checks :
-    RationalTrig.checkSinRadian (315/1000) (3098/10000) 1 = true ∧
-    RationalTrig.checkCosRadian (315/1000) (95/100) 1 = true ∧
-    RationalTrig.checkSinRadian (63/100) (588/1000) 1 = true := by decide +kernel
+    Exact.Interval.RationalTrig.checkSinRadian (315/1000) (3098/10000) 1 = true ∧
+    Exact.Interval.RationalTrig.checkCosRadian (315/1000) (95/100) 1 = true ∧
+    Exact.Interval.RationalTrig.checkSinRadian (63/100) (588/1000) 1 = true := by decide +kernel
 
 private theorem upper_normalized_radius : (q:ℝ) ≤ 4261/1000 := by norm_num [q]
 
@@ -37,7 +37,7 @@ theorem chord_short_span_sharp {u v δ : ℝ} (hu : (q:ℝ)-1 ≤ u) (hv : (q:�
   rw [id] at chord
   have hp := mul_le_mul hu hv mpos (mpos.trans hu)
   by_contra! large
-  have htr := (RationalTrig.sinRadianBounds_sound (312/1000) (3068/10000) 1 (by decide +kernel)).1
+  have htr := (Exact.Interval.RationalTrig.sinRadianBounds_sound (312/1000) (3068/10000) 1 (by decide +kernel)).1
   push_cast at htr
   have hs := Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos] : -(Real.pi/2)≤312/1000)
     (by linarith [hδ.2] : δ/2 ≤ Real.pi/2) (by linarith : (312:ℝ)/1000≤δ/2)
@@ -102,8 +102,8 @@ theorem original_chord_refund {u v y z δ : ℝ}
   have hd := chord_short_span hu.1 hv.1 hδ chord
   have s0 : 0 ≤ Real.sin (δ/2) := Real.sin_nonneg_of_nonneg_of_le_pi
     (by linarith [hδ.1]) (by linarith [hδ.2,Real.pi_pos])
-  obtain ⟨hsi,_⟩ := RationalTrig.sinRadianBounds_sound _ _ _ angular_checks.1
-  obtain ⟨hco,_⟩ := RationalTrig.cosRadianBounds_sound _ _ _ angular_checks.2.1
+  obtain ⟨hsi,_⟩ := Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ angular_checks.1
+  obtain ⟨hco,_⟩ := Exact.Interval.RationalTrig.cosRadianBounds_sound _ _ _ angular_checks.2.1
   push_cast at hsi hco
   have hsin := trig_price_between (a := 1017/1000) (b := 0) (t := 1) (d := 0)
     (floor := 0) (h := 315/1000) (x := δ/2) (by norm_num) (by norm_num)
@@ -151,4 +151,4 @@ theorem original_chord_refund {u v y z δ : ℝ}
   nlinarith only [fac,hsin]
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

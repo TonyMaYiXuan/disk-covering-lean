@@ -9,8 +9,8 @@ public import DiskCovering.N12.Lower.Classification.LowerWitnessData
 root-face recurrence.  These tables need only contain enough distinct
 legal disks; no search-completeness assertion is used. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Energy.Inputs.Metric DiskCovering.N12.Lower.Energy.Metric
 
 def smallWitnessTable : ℕ → ℕ → List CatalogEntry
   | 3,0 => smallWitness3_0
@@ -91,5 +91,5 @@ theorem bounded_card_upper {B I : ℕ} (hI : I ≤ 3) (hN : B+I ≤ 12) :
   bounded_card_upper_of_small_lower small_lower hI hN
 
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification
 

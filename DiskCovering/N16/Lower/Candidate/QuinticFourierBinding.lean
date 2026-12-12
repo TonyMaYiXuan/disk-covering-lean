@@ -12,19 +12,19 @@ meta import DiskCovering.Exact.Certificate.FastFin
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticFourierBinding
+namespace DiskCovering.N16.Lower.Candidate.QuinticFourierBinding
 
 open DiskCovering.N16.Root
 
 noncomputable section
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.IntegerCertificate
-open DiskCovering.N16.Candidate.IntegerInput
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticCoefficientFast
-open DiskCovering.HarmonicFourier
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerInput
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
+open Energy.Harmonic.HarmonicFourier
 
 abbrev ModeIndex := Fin 2278
 abbrev AnchorIndex := Fin 12
@@ -38,7 +38,7 @@ def rationalDifference (e : EdgeIndex) (i : AnchorIndex) : ℚ :=
   (deltaInt e i : ℚ) / (scaleInt : ℚ)
 
 def rationalTarget : ℚ :=
-  (Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)
+  (DiskCovering.N16.Lower.Candidate.IntegerInput.target : ℚ) / (scaleInt : ℚ)
 
 def rationalPairWork (i j : AnchorIndex) : ℚ :=
   ∑ e : EdgeIndex, rationalWeight e * rationalDifference e i * rationalDifference e j
@@ -50,22 +50,22 @@ def rationalQuarticWork (i j k l : AnchorIndex) : ℚ :=
 
 def pairGrouped (m : ModeIndex) : Int :=
   ∑ i : AnchorIndex, ∑ j : AnchorIndex,
-    if modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency i j) = m.val
+    if modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency i j) = m.val
     then pairWork i j else 0
 
 def quarticGrouped (m : ModeIndex) : Int :=
   ∑ i : AnchorIndex, ∑ j : AnchorIndex, ∑ k : AnchorIndex, ∑ l : AnchorIndex,
-    if modeIndexOf (Candidate.QuinticCoefficientFast.quarticFrequency i j k l) = m.val
+    if modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency i j k l) = m.val
     then quarticWork i j k l else 0
 
 def groupedCoefficient (m : ModeIndex) : ℚ :=
   (7/10 : ℚ) *
       ∑ i : AnchorIndex, ∑ j : AnchorIndex,
-        if Candidate.QuinticCoefficientFast.pairFrequency i j =
+        if DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency i j =
             (modes m).frequency then rationalPairWork i j else 0 +
     (3/20 : ℚ) / rationalTarget *
       ∑ i : AnchorIndex, ∑ j : AnchorIndex, ∑ k : AnchorIndex, ∑ l : AnchorIndex,
-        if Candidate.QuinticCoefficientFast.quarticFrequency i j k l =
+        if DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency i j k l =
             (modes m).frequency then rationalQuarticWork i j k l else 0
 
 noncomputable def fourierCoefficients : (Fin 12 → Int) →₀ ℚ :=
@@ -79,9 +79,9 @@ def modeMatchesNat (a : AnchorIndex → Int) (n : Nat) : Bool :=
 
 def groupingCheck : Bool :=
   allFin (fun p : AnchorIndex × AnchorIndex =>
-    decide (modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2) < 2278 ∧
-      modeMatchesNat (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)
-        (modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)) = true))
+    decide (modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2) < 2278 ∧
+      modeMatchesNat (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)
+        (modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)) = true))
 
 def accumulatorCheck : Bool :=
   allFin (fun m : ModeIndex => decide (pairNumerators[m.val]! = pairGrouped m))
@@ -90,22 +90,22 @@ theorem groupingCheck_true : groupingCheck = true := by
   native_decide
 
 theorem pair_mode_index_lt (i j : AnchorIndex) :
-    modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency i j) < 2278 := by
+    modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency i j) < 2278 := by
   have h := (allFin_eq_true_iff (P := fun p : AnchorIndex × AnchorIndex =>
-      modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2) < 2278 ∧
-        modeMatchesNat (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)
-          (modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)) = true)).mp
+      modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2) < 2278 ∧
+        modeMatchesNat (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)
+          (modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)) = true)).mp
     (by simpa [groupingCheck] using groupingCheck_true) (i, j)
   exact h.1
 
 theorem pair_frequency_has_mode (i j : AnchorIndex) :
-    modeMatches (Candidate.QuinticCoefficientFast.pairFrequency i j)
-      ⟨modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency i j),
+    modeMatches (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency i j)
+      ⟨modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency i j),
         pair_mode_index_lt i j⟩ = true := by
   have h := (allFin_eq_true_iff (P := fun p : AnchorIndex × AnchorIndex =>
-      modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2) < 2278 ∧
-        modeMatchesNat (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)
-          (modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)) = true)).mp
+      modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2) < 2278 ∧
+        modeMatchesNat (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)
+          (modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency p.1 p.2)) = true)).mp
     (by simpa [groupingCheck] using groupingCheck_true) (i, j)
   simpa [modeMatchesNat, h.1] using h.2
 
@@ -139,7 +139,7 @@ private theorem pairLoopJ_size (i : Nat) (hi : i < 12) (j : Nat) (acc : Array In
 
 private def pairTerm (i j : Nat) (m : Nat) : Int :=
   if h : i < 12 ∧ j < 12 then
-    if modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency ⟨i, h.1⟩ ⟨j, h.2⟩) = m
+    if modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency ⟨i, h.1⟩ ⟨j, h.2⟩) = m
     then pairWork ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
   else 0
 
@@ -172,7 +172,7 @@ private theorem pairLoopJ_get (i : Nat) (hi : i < 12) (j : Nat) (acc : Array Int
         rw [hsum]
         unfold addPair
         dsimp only
-        by_cases heq : modeIndexOf (Candidate.QuinticCoefficientFast.pairFrequency ⟨i, hi⟩ ⟨j, hlt⟩) = m.val
+        by_cases heq : modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.pairFrequency ⟨i, hi⟩ ⟨j, hlt⟩) = m.val
         · rw [heq, Array.getElem!_set!_self acc m.val _ hm]
           have ht : pairTerm i j m.val = pairWork ⟨i, hi⟩ ⟨j, hlt⟩ := by
             simp [pairTerm, hi, hlt, heq]
@@ -242,4 +242,4 @@ theorem accumulatorCheck_true : accumulatorCheck = true := by
       (fun m => decide_eq_true (pair_accumulator_binding m))
 
 end
-end DiskCovering.N16.Candidate.QuinticFourierBinding
+end DiskCovering.N16.Lower.Candidate.QuinticFourierBinding

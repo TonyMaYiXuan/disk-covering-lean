@@ -12,10 +12,10 @@ one deleted ear.  Each active edge has exactly one BBI face, and every BBI
 face is obtained this way.  No mixed-face table is an input.
 -/
 
-namespace DiskCovering.N15.Classification
+namespace DiskCovering.N15.Lower.Classification
 
 open scoped BigOperators
-open UnitDiskVoronoi FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 
 noncomputable section
 
@@ -76,7 +76,7 @@ theorem activeEdge_is_BB (hρ : ρ < radiusMajorant)
     apply Finset.mem_image.mpr
     exact ⟨b, Finset.mem_univ _, by
       simp only [activeEdge, nextActiveOwner, ite_eq_right he,
-        RadialBoundaryCycle.BoundaryCycle.boundaryEdge]⟩
+        DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge]⟩
 
 theorem activeEdge_active (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11)
@@ -95,14 +95,14 @@ theorem activeBBEdge_is_activeEdge (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11)
     (e : Finset (Fin D.prepared.m)) (he : D.ActiveBBEdge e) :
     ∃ b : Fin D.boundaryCount, D.IsActiveOwner b ∧ e = D.activeEdge b := by
-  by_cases hout : e ∈ D.cycle.boundaryEdges
+  by_cases hout : e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle)
   · obtain ⟨b,_,hb⟩ := Finset.mem_image.mp hout
-    have hactive := he.2 b (by rw [←hb]; simp [RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
-    have hnext := he.2 (D.cycle.next b) (by rw [←hb]; simp [RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
+    have hactive := he.2 b (by rw [←hb]; simp [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
+    have hnext := he.2 (D.cycle.next b) (by rw [←hb]; simp [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
     refine ⟨b,hactive,?_⟩
     rw [←hb]
     simp only [activeEdge, nextActiveOwner, ite_eq_right hnext,
-      RadialBoundaryCycle.BoundaryCycle.boundaryEdge]
+      DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge]
   · have hc : e ∈ D.outerChords := Finset.mem_sdiff.mpr ⟨he.1,hout⟩
     obtain ⟨a,ha,hea⟩ := D.every_outer_chord_is_ear hρ hB e hc
     let b := D.boundaryPrev a
@@ -204,7 +204,7 @@ theorem active_pair_in_BBB_is_root (hρ : ρ < radiusMajorant)
     ((mem_voronoiEdges_iff D.prepared.center e).mp (Finset.mem_filter.mp he.1).1).1
   have hr : (D.earRoot b).card = 2 := by
     rw [earRoot,Finset.card_image_of_injective _ D.cycle.owner_injective]
-    exact EarIndices.root_card h11 b
+    exact DiskCovering.N15.Lower.Classification.EarIndices.root_card h11 b
   exact ⟨b,hb,Finset.eq_of_subset_of_card_le hsub (by rw [hr,hc])⟩
 
 /-- Among the real incident faces of an active edge, the BBB incidence is
@@ -213,9 +213,9 @@ theorem active_BBB_incidence (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11)
     (e : Finset (Fin D.prepared.m)) (he : D.ActiveBBEdge e) :
     ((D.incidentFaces e).filter (fun f => D.faceOuterCount f = 3)).card =
-      if e ∈ D.cycle.boundaryEdges then 0 else 1 := by
+      if e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) then 0 else 1 := by
   classical
-  by_cases hout : e ∈ D.cycle.boundaryEdges
+  by_cases hout : e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle)
   · simp only [hout,ite_true]
     apply Finset.card_eq_zero.mpr
     apply Finset.eq_empty_iff_forall_notMem.mpr
@@ -238,7 +238,7 @@ theorem active_BBB_incidence (hρ : ρ < radiusMajorant)
         have h := Finset.mem_filter.mp hg
         obtain ⟨a,hga,hea⟩ := D.active_pair_in_BBB_is_root hρ hB e he g h.2
           (Finset.mem_filter.mp h.1).2
-        have hab : a = b := EarIndices.root_injective h11
+        have hab : a = b := DiskCovering.N15.Lower.Classification.EarIndices.root_injective h11
           (D.owner_image_injective (hea.symm.trans heb))
         apply Finset.mem_singleton.mpr
         apply Subtype.ext
@@ -281,12 +281,12 @@ theorem activeBBEdge_unique_BBI (hρ : ρ < radiusMajorant)
       · exact Or.inr ⟨hf,ht⟩
   have hcard := Finset.card_union_of_disjoint hdisj
   rw [hunion] at hcard
-  have htotal : S.card = if e ∈ D.cycle.boundaryEdges then 1 else 2 :=
+  have htotal : S.card = if e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) then 1 else 2 :=
     D.edge_face_incidence hρ e (Finset.mem_filter.mp he.1).1
-  have hthree : S₃.card = if e ∈ D.cycle.boundaryEdges then 0 else 1 :=
+  have hthree : S₃.card = if e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) then 0 else 1 :=
     D.active_BBB_incidence hρ hB e he
   have htwo : S₂.card = 1 := by
-    by_cases hb : e ∈ D.cycle.boundaryEdges <;>
+    by_cases hb : e ∈ (DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdges D.cycle) <;>
       simp only [hb,ite_true,ite_false] at htotal hthree <;> omega
   have hu := Finset.card_eq_one_iff_existsUnique.mp htwo
   simpa only [S₂,S,incidentFaces,Finset.mem_filter,Finset.mem_univ,true_and,and_comm] using hu
@@ -351,7 +351,7 @@ def earMask (b : Fin D.boundaryCount) : Bool := by
   simp [earMask,IsActiveOwner]
 
 theorem earMask_valid (hρ : ρ < radiusMajorant)
-    (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) : FiniteActiveCycle.Valid D.earMask := by
+    (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) : DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.Valid D.earMask := by
   constructor
   · intro h10 b
     apply (D.earMask_false_iff b).mpr
@@ -364,31 +364,31 @@ theorem earMask_valid (hρ : ρ < radiusMajorant)
   · intro b hb
     apply (D.earMask_false_iff _).mpr
     have he := D.ear_not_next hρ hB b ((D.earMask_true_iff b).mp hb)
-    simpa only [D.cycle.next_eq_finRotate,IsActiveOwner] using he
+    simpa only [(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle),IsActiveOwner] using he
 
-def activeCount : ℕ := FiniteActiveCycle.count D.earMask
+def activeCount : ℕ := DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.count D.earMask
 
 def activeOwnerIndex (i : Fin D.activeCount) : Fin D.boundaryCount :=
-  FiniteActiveCycle.enum D.earMask i
+  DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.enum D.earMask i
 
-def activeCircleStep (i : Fin D.activeCount) : ℕ := FiniteActiveCycle.step D.earMask i
+def activeCircleStep (i : Fin D.activeCount) : ℕ := DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step D.earMask i
 
-def activeCirclePrefix (i : Fin D.activeCount) : ℕ := FiniteActiveCycle.prefix D.earMask i
+def activeCirclePrefix (i : Fin D.activeCount) : ℕ := DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.prefix D.earMask i
 
 theorem activeCount_ge_six (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) : 6 ≤ D.activeCount :=
-  FiniteActiveCycle.count_ge_six hB (D.earMask_valid hρ hB)
+  DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.count_ge_six hB (D.earMask_valid hρ hB)
 
 theorem activeOwnerIndex_injective (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) :
     Function.Injective D.activeOwnerIndex :=
-  FiniteActiveCycle.enum_injective hB (D.earMask_valid hρ hB)
+  DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.enum_injective hB (D.earMask_valid hρ hB)
 
 theorem activeOwnerIndex_range (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) (b : Fin D.boundaryCount) :
     (∃ i : Fin D.activeCount,D.activeOwnerIndex i = b) ↔ D.IsActiveOwner b := by
   rw [←D.earMask_false_iff b]
-  exact FiniteActiveCycle.enum_range hB (D.earMask_valid hρ hB) b
+  exact DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.enum_range hB (D.earMask_valid hρ hB) b
 
 theorem activeOwnerIndex_active (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) (i : Fin D.activeCount) :
@@ -399,29 +399,29 @@ theorem activeOwnerIndex_next (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) (i : Fin D.activeCount) :
     D.activeOwnerIndex (finRotate D.activeCount i) =
       D.nextActiveOwner (D.activeOwnerIndex i) := by
-  have hn := FiniteActiveCycle.enum_next hB (D.earMask_valid hρ hB) i
+  have hn := DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.enum_next hB (D.earMask_valid hρ hB) i
   change D.activeOwnerIndex (finRotate D.activeCount i) =
-    (finRotate D.boundaryCount)^[FiniteActiveCycle.step D.earMask i] (D.activeOwnerIndex i) at hn
+    (finRotate D.boundaryCount)^[DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step D.earMask i] (D.activeOwnerIndex i) at hn
   rw [hn]
   by_cases he : D.EarMiddle (D.cycle.next (D.activeOwnerIndex i))
   · have hm : D.earMask (finRotate D.boundaryCount (D.activeOwnerIndex i)) = true := by
       apply (D.earMask_true_iff _).mpr
-      simpa only [D.cycle.next_eq_finRotate] using he
-    have hs : FiniteActiveCycle.step D.earMask i = 2 :=
-      (FiniteActiveCycle.step_eq_two_iff D.earMask i).mpr hm
+      simpa only [(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)] using he
+    have hs : DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step D.earMask i = 2 :=
+      (DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step_eq_two_iff D.earMask i).mpr hm
     rw [hs]
     change finRotate D.boundaryCount (finRotate D.boundaryCount (D.activeOwnerIndex i)) =
       D.nextActiveOwner (D.activeOwnerIndex i)
-    rw [nextActiveOwner,ite_eq_left he,D.cycle.next_eq_finRotate,D.cycle.next_eq_finRotate]
+    rw [nextActiveOwner,ite_eq_left he,(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle),(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)]
   · have hm : D.earMask (finRotate D.boundaryCount (D.activeOwnerIndex i)) = false := by
       apply (D.earMask_false_iff _).mpr
-      simpa only [D.cycle.next_eq_finRotate,IsActiveOwner] using he
-    have hs : FiniteActiveCycle.step D.earMask i = 1 :=
-      (FiniteActiveCycle.step_eq_one_iff D.earMask i).mpr hm
+      simpa only [(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle),IsActiveOwner] using he
+    have hs : DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step D.earMask i = 1 :=
+      (DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step_eq_one_iff D.earMask i).mpr hm
     rw [hs]
     change finRotate D.boundaryCount (D.activeOwnerIndex i) =
       D.nextActiveOwner (D.activeOwnerIndex i)
-    rw [nextActiveOwner,ite_eq_right he,D.cycle.next_eq_finRotate]
+    rw [nextActiveOwner,ite_eq_right he,(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)]
 
 theorem activeCircleStep_eq (i : Fin D.activeCount) :
     D.activeCircleStep i = D.activeStep (D.activeOwnerIndex i) := by
@@ -429,34 +429,34 @@ theorem activeCircleStep_eq (i : Fin D.activeCount) :
   by_cases he : D.EarMiddle (D.cycle.next (D.activeOwnerIndex i))
   · have hm : D.earMask (finRotate D.boundaryCount (D.activeOwnerIndex i)) = true := by
       apply (D.earMask_true_iff _).mpr
-      simpa only [D.cycle.next_eq_finRotate] using he
-    have hs := (FiniteActiveCycle.step_eq_two_iff D.earMask i).mpr hm
-    change FiniteActiveCycle.step D.earMask i = D.activeStep (D.activeOwnerIndex i)
+      simpa only [(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle)] using he
+    have hs := (DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step_eq_two_iff D.earMask i).mpr hm
+    change DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step D.earMask i = D.activeStep (D.activeOwnerIndex i)
     rw [hs,activeStep,ite_eq_left he]
   · have hm : D.earMask (finRotate D.boundaryCount (D.activeOwnerIndex i)) = false := by
       apply (D.earMask_false_iff _).mpr
-      simpa only [D.cycle.next_eq_finRotate,IsActiveOwner] using he
-    have hs := (FiniteActiveCycle.step_eq_one_iff D.earMask i).mpr hm
-    change FiniteActiveCycle.step D.earMask i = D.activeStep (D.activeOwnerIndex i)
+      simpa only [(DiskCovering.N15.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.cycle),IsActiveOwner] using he
+    have hs := (DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step_eq_one_iff D.earMask i).mpr hm
+    change DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step D.earMask i = D.activeStep (D.activeOwnerIndex i)
     rw [hs,activeStep,ite_eq_right he]
 
 theorem activeCircleStep_sum (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) :
     (∑ i : Fin D.activeCount,D.activeCircleStep i) = D.boundaryCount :=
-  FiniteActiveCycle.sum_step hB (D.earMask_valid hρ hB)
+  DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.sum_step hB (D.earMask_valid hρ hB)
 
 theorem activeCircleStep_one_or_two (i : Fin D.activeCount) :
     D.activeCircleStep i = 1 ∨ D.activeCircleStep i = 2 :=
-  FiniteActiveCycle.step_one_or_two D.earMask i
+  DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.step_one_or_two D.earMask i
 
 theorem activeOwnerIndex_prefix (hρ : ρ < radiusMajorant)
     (hB : D.boundaryCount = 10 ∨ D.boundaryCount = 11) (i : Fin D.activeCount) :
     (D.activeOwnerIndex i).val =
       ((D.activeOwnerIndex ⟨0,by have := D.activeCount_ge_six hρ hB; omega⟩).val +
         D.activeCirclePrefix i) % D.boundaryCount :=
-  FiniteActiveCycle.enum_prefix hB (D.earMask_valid hρ hB)
+  DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.enum_prefix hB (D.earMask_valid hρ hB)
     (by
-      have hc : 6 ≤ FiniteActiveCycle.count D.earMask := D.activeCount_ge_six hρ hB
+      have hc : 6 ≤ DiskCovering.N15.Lower.Geometry.FiniteActiveCycle.count D.earMask := D.activeCount_ge_six hρ hB
       omega) i
 
 def activeCircleFace (hρ : ρ < radiusMajorant)
@@ -516,7 +516,7 @@ private theorem rotate_twice_ne {n : ℕ} (hn : 3 ≤ n) (i : Fin n) :
   intro he
   have hv := congrArg Fin.val he
   have hiter : ((finRotate n)^[2] i).val = (i.val+2)%n :=
-    DiskCovering.FiniteDirectedCycles.finRotate_iterate_val 2 i
+    DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val 2 i
   have hnum : (i.val+2)%n = i.val := by
     simpa only [Function.iterate_succ_apply',Function.iterate_zero_apply] using hiter.symm.trans hv
   by_cases hi : i.val+2 < n
@@ -532,7 +532,7 @@ private theorem ring_pairs_injective {n : ℕ} (hn : 3 ≤ n)
     Function.Injective (fun i => ({v i,v (finRotate n i)} : Finset (Fin D.prepared.m))) := by
   intro i j he
   have hs : s(v i,v (finRotate n i)) = s(v j,v (finRotate n j)) := by
-    apply UnitDiskVoronoi.sym2SiteSet_injective
+    apply DiskCovering.Geometry.UnitDiskVoronoi.sym2SiteSet_injective
     simpa only [Sym2.toFinset_mk_eq] using he
   rcases Sym2.eq_iff.mp hs with ⟨hs,_⟩ | ⟨h₁,h₂⟩
   · exact hv hs
@@ -611,4 +611,4 @@ theorem BI_face_type (f : D.ActualFace) (b : Fin D.boundaryCount)
 end ActualBoundaryData
 
 end
-end DiskCovering.N15.Classification
+end DiskCovering.N15.Lower.Classification

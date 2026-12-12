@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N21.Lower.Residual.B13EarActual.Source.Block000
-meta import DiskCovering.N21.Lower.Residual.B13EarActual.Source.Block000
+public import DiskCovering.N21.Lower.Residual.B13EarActual.Source
+meta import DiskCovering.N21.Lower.Residual.B13EarActual.Source
 public import DiskCovering.N21.Lower.Residual.B13EarActual.Block000
 meta import DiskCovering.N21.Lower.Residual.B13EarActual.Block000
 public import DiskCovering.N21.Lower.Residual.B13EarActual.Block001
@@ -26,10 +26,11 @@ meta import DiskCovering.N21.Lower.Classification.GuardWords
 @[expose] public section
 
 
-namespace DiskCovering.N21.Residual.B13EarActual
+namespace DiskCovering.N21.Lower.Residual.B13EarActual
+open Energy.Graph (weightedEnergy)
 
 open scoped BigOperators
-open B13EarData
+open DiskCovering.N21.Lower.Residual.B13EarData
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -65,14 +66,14 @@ theorem ear_rods_binding : ∀ j : Fin 1113,
   native_decide
 
 /-- Every original index is included in one bounded evaluation chunk. -/
-theorem source_check_all (s : Fin 62) : Network.check (roleCertificate s) = true := by
+theorem source_check_all (s : Fin 62) : DiskCovering.N21.Lower.Residual.Network.check (roleCertificate s) = true := by
   have h : (List.finRange 1).all sourceBlockCheck = true := by
     apply List.all_eq_true.mpr
     intro i _
     fin_cases i
     · exact source_block_0
   unfold sourceBlockCheck at h
-  rw [FiniteBucketCheck.check_all] at h
+  rw [Exact.Certificate.FiniteBucketCheck.check_all] at h
   have hc := (List.all_eq_true.mp h) s (List.mem_finRange s)
   exact (Bool.and_eq_true_iff.mp hc).2
 
@@ -92,24 +93,24 @@ theorem actual_check_all (j : Fin 1113) : actualCheck j = true := by
     · exact actual_block_7
     · exact actual_block_8
   unfold actualBlockCheck at h
-  rw [FiniteBucketCheck.check_all] at h
+  rw [Exact.Certificate.FiniteBucketCheck.check_all] at h
   have hc := (List.all_eq_true.mp h) j (List.mem_finRange j)
   exact hc
 
-theorem actual_taylor_check (j : Fin 1113) : AngleEnergy.checkTaylor (angles j) = true := by
-  apply AngleEnergy.checkTaylor_of_shape (angles j)
-    (B13SeparatorData.shape_check (response j))
+theorem actual_taylor_check (j : Fin 1113) : DiskCovering.N21.Lower.Residual.AngleEnergy.checkTaylor (angles j) = true := by
+  apply DiskCovering.N21.Lower.Residual.AngleEnergy.checkTaylor_of_shape (angles j)
+    (DiskCovering.N21.Lower.Residual.B13SeparatorData.shape_check (response j))
   intro p
   change (responseNums j p : ℚ) / 10000000000000000 ≥ 0
   exact div_nonneg (by positivity) (by norm_num)
 
 theorem actual_quadratic_check (j : Fin 1113) :
-    QuadraticWitness.check (witness j) (AngleEnergy.lowerMatrix (angles j))
+    DiskCovering.N21.Lower.Residual.QuadraticWitness.check (witness j) (DiskCovering.N21.Lower.Residual.AngleEnergy.lowerMatrix (angles j))
       (angles j).target (angles j).margin = true := by
   have h := arithmetic_of_check j (actual_check_all j)
-  have he : B13Integer.matrix (responseNums j) = AngleEnergy.lowerMatrix (angles j) :=
-    B13Integer.matrix_eq (responseNums j)
-  change QuadraticWitness.check (witness j) (B13Integer.matrix (responseNums j))
+  have he : DiskCovering.N21.Lower.Residual.B13Integer.matrix (responseNums j) = DiskCovering.N21.Lower.Residual.AngleEnergy.lowerMatrix (angles j) :=
+    DiskCovering.N21.Lower.Residual.B13Integer.matrix_eq (responseNums j)
+  change DiskCovering.N21.Lower.Residual.QuadraticWitness.check (witness j) (DiskCovering.N21.Lower.Residual.B13Integer.matrix (responseNums j))
     (angles j).target (angles j).margin = true at h
   rwa [he] at h
 
@@ -118,33 +119,33 @@ responsibility angles lie in the original full closed simplex. -/
 theorem not_realizable (j : Fin 1113) (x : Fin 13 → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 1)
     (z : Fin 41 → Point) (ρ : ℝ)
-    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (B13SeparatorData.U : ℝ))
+    (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (DiskCovering.N21.Lower.Residual.B13SeparatorData.U : ℝ))
     (hanchor : ∀ k,
-      sqDist (z (anchor (B13SeparatorData.pairs k).1))
-        (z (anchor (B13SeparatorData.pairs k).2)) =
-      sqDist (AngleEnergy.point (angles j) x (B13SeparatorData.pairs k).1)
-        (AngleEnergy.point (angles j) x (B13SeparatorData.pairs k).2))
+      sqDist (z (anchor (DiskCovering.N21.Lower.Residual.B13SeparatorData.pairs k).1))
+        (z (anchor (DiskCovering.N21.Lower.Residual.B13SeparatorData.pairs k).2)) =
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x (DiskCovering.N21.Lower.Residual.B13SeparatorData.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x (DiskCovering.N21.Lower.Residual.B13SeparatorData.pairs k).2))
     (hrods : ∀ k, sqDist (z (rods j k).1) (z (rods j k).2) ≤ ρ ^ 2) :
     False := by
   have hu := response_upper j (actual_check_all j) (source_check_all (sourceIndex j))
     z (ρ ^ 2) hrods
-  have heq : weightedEnergy B13SeparatorData.pairs (fun p => (response j p : ℝ))
+  have heq : weightedEnergy DiskCovering.N21.Lower.Residual.B13SeparatorData.pairs (fun p => (response j p : ℝ))
       (fun i => z (anchor i)) =
-      weightedEnergy B13SeparatorData.pairs (fun p => (response j p : ℝ))
-        (AngleEnergy.point (angles j) x) := by
+      weightedEnergy DiskCovering.N21.Lower.Residual.B13SeparatorData.pairs (fun p => (response j p : ℝ))
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x) := by
     unfold weightedEnergy
     apply Finset.sum_congr rfl
     intro p _
     rw [hanchor p]
   rw [heq] at hu
-  have hl := (QuadraticWitness.sound (witness j) (AngleEnergy.lowerMatrix (angles j))
+  have hl := (DiskCovering.N21.Lower.Residual.QuadraticWitness.sound (witness j) (DiskCovering.N21.Lower.Residual.AngleEnergy.lowerMatrix (angles j))
     (angles j).target (angles j).margin (actual_quadratic_check j)
     x hx hs (fun k => Fin.elim0 k) (fun k => Fin.elim0 k)).trans_le
-      (AngleEnergy.lower_bound (angles j) (actual_taylor_check j) x hx hs)
-  have he : ((B13SeparatorData.U ^ 2 : ℚ) : ℝ) < ρ ^ 2 := hl.trans_le hu
-  have hsquare : ρ ^ 2 ≤ ((B13SeparatorData.U ^ 2 : ℚ) : ℝ) := by
+      (DiskCovering.N21.Lower.Residual.AngleEnergy.lower_bound (angles j) (actual_taylor_check j) x hx hs)
+  have he : ((DiskCovering.N21.Lower.Residual.B13SeparatorData.U ^ 2 : ℚ) : ℝ) < ρ ^ 2 := hl.trans_le hu
+  have hsquare : ρ ^ 2 ≤ ((DiskCovering.N21.Lower.Residual.B13SeparatorData.U ^ 2 : ℚ) : ℝ) := by
     push_cast
     exact pow_le_pow_left₀ hρ hsmall 2
   exact (not_lt_of_ge hsquare) he
 
-end DiskCovering.N21.Residual.B13EarActual
+end DiskCovering.N21.Lower.Residual.B13EarActual

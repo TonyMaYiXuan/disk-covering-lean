@@ -6,7 +6,7 @@ public import DiskCovering.N26.Root.CenterRows
 @[expose] public section
 
 namespace DiskCovering.N26.Root.Tape
-open _root_.DiskCovering.Interval
+open Exact.Interval
 noncomputable section
 
 set_option maxRecDepth 8192

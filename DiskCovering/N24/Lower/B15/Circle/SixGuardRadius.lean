@@ -5,9 +5,12 @@ meta import DiskCovering.N24.Lower.B15.Circle.SixGuardRods
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixGuardRadius
-open SupportCapacity SupportCapacityGeometry UnitDiskVoronoi RadialNormalization
-open Radial.DirectPrice PolarChordDistance
+namespace DiskCovering.N24.Lower.B15.Circle.SixGuardRadius
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (length vsmul)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover length_vsmul_nonneg radialProjectionAt radialProjectionAt_nonexpansive sqDist_vsmul)
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization
+open Radial.DirectPrice DiskCovering.Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 def cut := Real.sqrt (1-comparisonRadius^2)
@@ -18,13 +21,13 @@ private theorem cpos : 0<cut := Real.sqrt_pos.mpr (by norm_num [comparisonRadius
 
 theorem length_clip (p : Point) : length (clip p)=normRadius p := by
   have hu := upos
-  rw [clip,length_vsmul_nonneg _ _ (by positivity),Radial.projected_length_at cpos,normRadius]
+  rw [clip,length_vsmul_nonneg _ _ (by positivity),DiskCovering.N24.Lower.B15.Radial.projected_length_at cpos,normRadius]
   ring
 
 theorem polar {p : Point} (t : ℝ) (hp : p=polarPoint (length p) t) :
     clip p=polarPoint (normRadius p) t := by
-  have h := Radial.clip_polar_at cpos t hp
-  rw [Radial.projected_length_at cpos] at h
+  have h := DiskCovering.N24.Lower.B15.Radial.clip_polar_at cpos t hp
+  rw [DiskCovering.N24.Lower.B15.Radial.projected_length_at cpos] at h
   unfold clip
   rw [h]
   apply Prod.ext <;> dsimp [vsmul,polarPoint,normRadius] <;> ring
@@ -43,16 +46,16 @@ private theorem fits : ∀ k : Bin,
 
 theorem actual {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (hu : D.rho≤comparisonRadius)
     (j : Fin D.B) :
-    ∃ k : Bin, (low k:ℝ)≤D.arc j ∧ D.arc j≤(high k:ℝ) ∧
+    ∃ k : Bin, (low k:ℝ)≤(Energy.Analytic.RadialStrictVoronoiCover.arc D) j ∧ (Energy.Analytic.RadialStrictVoronoiCover.arc D) j≤(high k:ℝ) ∧
       1+(tmin k:ℝ)≤normRadius (D.center (D.boundary.owner j)) ∧
       normRadius (D.center (D.boundary.owner j))≤cut/comparisonRadius := by
-  have dom := Radial.arc_domain D hu j
+  have dom := DiskCovering.N24.Lower.B15.Radial.arc_domain D hu j
   obtain ⟨k,hk⟩ := choose_bin dom
   have grid := grid_floor dom k hk
   obtain ⟨hp,hm⟩ := boundary_arc_endpoint_bounds D.boundary (covers_mono_radius D.covering hu) j
   have lower := arc_center_norm (boundaryPoint_sqNorm _) hp hm
-  have rad : 1+(tmin k:ℝ)≤outerRadius comparisonRadius (D.arc j)/comparisonRadius := by
-    change (tmin k:ℝ)≤outerRadius comparisonRadius (D.arc j)/comparisonRadius-1 at grid
+  have rad : 1+(tmin k:ℝ)≤outerRadius comparisonRadius ((Energy.Analytic.RadialStrictVoronoiCover.arc D) j)/comparisonRadius := by
+    change (tmin k:ℝ)≤outerRadius comparisonRadius ((Energy.Analytic.RadialStrictVoronoiCover.arc D) j)/comparisonRadius-1 at grid
     linarith
   have bound : comparisonRadius*(1+(tmin k:ℝ))≤cut := by
     have e : (comparisonRadius*(1+(tmin k:ℝ)))^2≤1-comparisonRadius^2 := by
@@ -69,4 +72,4 @@ theorem actual {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (hu : D.rho≤compa
   simpa [mul_comm] using bound
 
 end
-end DiskCovering.N24.B15.Circle.SixGuardRadius
+end DiskCovering.N24.Lower.B15.Circle.SixGuardRadius

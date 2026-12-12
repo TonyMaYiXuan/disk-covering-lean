@@ -5,9 +5,10 @@ public import DiskCovering.N27.Lower.Classification.NativeKernelBridge
 
 @[expose] public section
 
-namespace DiskCovering.N27.Residual.PhaseLeaf
+namespace DiskCovering.N27.Lower.Residual.PhaseLeaf
+open Geometry.Basic (dot)
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 
 structure Correction (n q : ℕ) where
   vector : Fin q → QVec n
@@ -56,14 +57,14 @@ theorem value_le_penalty {n q : ℕ} (c : Correction n q) (x : RVec n)
 CURRENT leaf box, so every leaf pays its own full half-width cost. -/
 theorem expansion {n q : ℕ} (c : Correction n q) (p : QVec n) (x : RVec n) :
     c.value x = (c.pointValue p : ℝ) +
-      AffineBound.dot (fun i => (c.shift p i : ℝ)) (fun i => x i-(p i : ℝ)) +
+      Exact.Interval.AffineBound.dot (fun i => (c.shift p i : ℝ)) (fun i => x i-(p i : ℝ)) +
       (1/2 : ℝ)*∑ j, (c.beta j : ℝ)*
         (dotR (c.vector j) (fun i => x i-(p i : ℝ)))^2 := by
   let δ : RVec n := fun i => x i-(p i : ℝ)
-  have hlin : AffineBound.dot (fun i => (c.shift p i : ℝ)) δ =
+  have hlin : Exact.Interval.AffineBound.dot (fun i => (c.shift p i : ℝ)) δ =
       ∑ j, (c.beta j : ℝ)*((dotQ (c.vector j) p : ℝ)-(c.middle j : ℝ))*
         dotR (c.vector j) δ := by
-    simp only [AffineBound.dot, shift, Rat.cast_sum, Rat.cast_mul,
+    simp only [Exact.Interval.AffineBound.dot, shift, Rat.cast_sum, Rat.cast_mul,
       Rat.cast_sub, Finset.sum_mul, dotR, Finset.mul_sum]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
@@ -104,25 +105,25 @@ theorem correctedGradientBounds_sound {n e q : ℕ} (d : CosineData n e)
   addBounds_contains (d.gradientBounds_sound h i) (pointBounds_contains _)
 
 theorem corrected_quad_nonneg {n e q r : ℕ} (d : CosineData n e)
-    (c : Correction n q) (factor : GramDomination.Certificate n r)
-    (h : GramDomination.check (d.correctedMatrix c) factor = true) (y : RVec n) :
+    (c : Correction n q) (factor : Energy.Graph.GramDomination.Certificate n r)
+    (h : Energy.Graph.GramDomination.check (d.correctedMatrix c) factor = true) (y : RVec n) :
     0 ≤ (∑ j, (d.hessianWeight j : ℝ)*(dotR (d.frequency j) y)^2) +
       ∑ j, (c.beta j : ℝ)*(dotR (c.vector j) y)^2 := by
-  have hM := GramDomination.check_sound (d.correctedMatrix c) factor h y
-  have hH : GramDomination.quad (fun i j => (d.hessianMatrix i j : ℝ)) y =
+  have hM := Energy.Graph.GramDomination.check_sound (d.correctedMatrix c) factor h y
+  have hH : Energy.Graph.GramDomination.quad (fun i j => (d.hessianMatrix i j : ℝ)) y =
       ∑ j, (d.hessianWeight j : ℝ)*(dotR (d.frequency j) y)^2 := by
-    apply GramDomination.quad_gram_identity
+    apply Energy.Graph.GramDomination.quad_gram_identity
     intro i j
     simp only [hessianMatrix, Rat.cast_sum, Rat.cast_mul]
-  have hC : GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y =
+  have hC : Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y =
       ∑ j, (c.beta j : ℝ)*(dotR (c.vector j) y)^2 := by
-    apply GramDomination.quad_gram_identity
+    apply Energy.Graph.GramDomination.quad_gram_identity
     intro i j
-    simp only [Correction.matrix, Rat.cast_sum, Rat.cast_mul]
-  have hsplit : GramDomination.quad (fun i j => (d.correctedMatrix c i j : ℝ)) y =
-      GramDomination.quad (fun i j => (d.hessianMatrix i j : ℝ)) y +
-      GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
-    simp only [correctedMatrix, Rat.cast_add, GramDomination.quad,
+    simp only [DiskCovering.N27.Lower.Residual.PhaseLeaf.Correction.matrix, Rat.cast_sum, Rat.cast_mul]
+  have hsplit : Energy.Graph.GramDomination.quad (fun i j => (d.correctedMatrix c i j : ℝ)) y =
+      Energy.Graph.GramDomination.quad (fun i j => (d.hessianMatrix i j : ℝ)) y +
+      Energy.Graph.GramDomination.quad (fun i j => (c.matrix i j : ℝ)) y := by
+    simp only [correctedMatrix, Rat.cast_add, Energy.Graph.GramDomination.quad,
       add_mul, Finset.sum_add_distrib]
   rwa [hsplit, hH, hC] at hM
 
@@ -130,19 +131,19 @@ theorem corrected_quad_nonneg {n e q r : ℕ} (d : CosineData n e)
 curvature and a checked factorization. Singular rotation kernels are
 allowed: the Gram certificate may have fewer rows than columns. -/
 theorem corrected_tangent {n e q r : ℕ} (d : CosineData n e)
-    (c : Correction n q) (factor : GramDomination.Certificate n r)
-    (hd : d.check = true) (hf : GramDomination.check (d.correctedMatrix c) factor = true)
+    (c : Correction n q) (factor : Energy.Graph.GramDomination.Certificate n r)
+    (hd : d.check = true) (hf : Energy.Graph.GramDomination.check (d.correctedMatrix c) factor = true)
     (x : RVec n) (hx : d.Domain x) :
     d.energy (fun i => (d.point i : ℝ))+(c.pointValue d.point : ℝ) +
-      AffineBound.dot (d.correctedGradient c) (fun i => x i-(d.point i : ℝ)) ≤
+      Exact.Interval.AffineBound.dot (d.correctedGradient c) (fun i => x i-(d.point i : ℝ)) ≤
       d.energy x+c.value x := by
   have ht := d.quadratic_tangent hd x hx
   have hq := d.corrected_quad_nonneg c factor hf (fun i => x i-(d.point i : ℝ))
   have he := c.expansion d.point x
-  have hg : AffineBound.dot (d.correctedGradient c) (fun i => x i-(d.point i : ℝ)) =
-      AffineBound.dot d.gradient (fun i => x i-(d.point i : ℝ)) +
-      AffineBound.dot (fun i => (c.shift d.point i : ℝ)) (fun i => x i-(d.point i : ℝ)) := by
-    simp only [correctedGradient, AffineBound.dot, add_mul, Finset.sum_add_distrib]
+  have hg : Exact.Interval.AffineBound.dot (d.correctedGradient c) (fun i => x i-(d.point i : ℝ)) =
+      Exact.Interval.AffineBound.dot d.gradient (fun i => x i-(d.point i : ℝ)) +
+      Exact.Interval.AffineBound.dot (fun i => (c.shift d.point i : ℝ)) (fun i => x i-(d.point i : ℝ)) := by
+    simp only [correctedGradient, Exact.Interval.AffineBound.dot, add_mul, Finset.sum_add_distrib]
   rw [hg]
   linarith
 
@@ -151,11 +152,11 @@ end CosineData
 structure Leaf (n e q r m : ℕ) where
   cosine : CosineData n e
   correction : Correction n q
-  gram : GramDomination.Certificate n r
-  system : AffineBound.System n m
-  lowerProjection : Fin q → AffineBound.Certificate n m
-  upperProjection : Fin q → AffineBound.Certificate n m
-  tangentDual : AffineBound.Certificate n m
+  gram : Energy.Graph.GramDomination.Certificate n r
+  system : Exact.Interval.AffineBound.System n m
+  lowerProjection : Fin q → Exact.Interval.AffineBound.Certificate n m
+  upperProjection : Fin q → Exact.Interval.AffineBound.Certificate n m
+  tangentDual : Exact.Interval.AffineBound.Certificate n m
 
 namespace Leaf
 
@@ -164,18 +165,18 @@ def gradientPointBounds {n e q r m : ℕ} (c : Leaf n e q r m) : Bounds :=
 
 def lowerValue {n e q r m : ℕ} (c : Leaf n e q r m) : ℚ :=
   c.cosine.energyAtBounds.lo+c.correction.pointValue c.cosine.point-
-    c.gradientPointBounds.hi+AffineBound.value c.system c.tangentDual-c.correction.penalty
+    c.gradientPointBounds.hi+Exact.Interval.AffineBound.value c.system c.tangentDual-c.correction.penalty
 
 def check {n e q r m : ℕ} (c : Leaf n e q r m) (target : ℚ) : Bool :=
-  c.cosine.check && GramDomination.check (c.cosine.correctedMatrix c.correction) c.gram &&
+  c.cosine.check && Energy.Graph.GramDomination.check (c.cosine.correctedMatrix c.correction) c.gram &&
   decide (∀ j, 0 ≤ c.correction.beta j ∧ c.correction.lo j ≤ c.correction.hi j ∧
-    AffineBound.check c.system (fun i => pointBounds (c.correction.vector j i))
+    Exact.Interval.AffineBound.check c.system (fun i => pointBounds (c.correction.vector j i))
       (c.lowerProjection j) = true ∧
-    AffineBound.check c.system (fun i => pointBounds (-c.correction.vector j i))
+    Exact.Interval.AffineBound.check c.system (fun i => pointBounds (-c.correction.vector j i))
       (c.upperProjection j) = true ∧
-    c.correction.lo j ≤ AffineBound.value c.system (c.lowerProjection j) ∧
-    -c.correction.hi j ≤ AffineBound.value c.system (c.upperProjection j)) &&
-  AffineBound.check c.system (c.cosine.correctedGradientBounds c.correction) c.tangentDual &&
+    c.correction.lo j ≤ Exact.Interval.AffineBound.value c.system (c.lowerProjection j) ∧
+    -c.correction.hi j ≤ Exact.Interval.AffineBound.value c.system (c.upperProjection j)) &&
+  Exact.Interval.AffineBound.check c.system (c.cosine.correctedGradientBounds c.correction) c.tangentDual &&
   decide (target < c.lowerValue)
 
 /-- Every point in the closed continuous leaf domain has energy strictly
@@ -186,15 +187,15 @@ theorem check_sound {n e q r m : ℕ} (c : Leaf n e q r m) (target : ℚ)
     (hphase : c.cosine.Domain x) (hx : c.system.Holds x) :
     (target : ℝ) < c.cosine.energy x := by
   have hc : c.cosine.check = true ∧
-      GramDomination.check (c.cosine.correctedMatrix c.correction) c.gram = true ∧
+      Energy.Graph.GramDomination.check (c.cosine.correctedMatrix c.correction) c.gram = true ∧
       (∀ j, 0 ≤ c.correction.beta j ∧ c.correction.lo j ≤ c.correction.hi j ∧
-        AffineBound.check c.system (fun i => pointBounds (c.correction.vector j i))
+        Exact.Interval.AffineBound.check c.system (fun i => pointBounds (c.correction.vector j i))
           (c.lowerProjection j) = true ∧
-        AffineBound.check c.system (fun i => pointBounds (-c.correction.vector j i))
+        Exact.Interval.AffineBound.check c.system (fun i => pointBounds (-c.correction.vector j i))
           (c.upperProjection j) = true ∧
-        c.correction.lo j ≤ AffineBound.value c.system (c.lowerProjection j) ∧
-        -c.correction.hi j ≤ AffineBound.value c.system (c.upperProjection j)) ∧
-      AffineBound.check c.system (c.cosine.correctedGradientBounds c.correction) c.tangentDual = true ∧
+        c.correction.lo j ≤ Exact.Interval.AffineBound.value c.system (c.lowerProjection j) ∧
+        -c.correction.hi j ≤ Exact.Interval.AffineBound.value c.system (c.upperProjection j)) ∧
+      Exact.Interval.AffineBound.check c.system (c.cosine.correctedGradientBounds c.correction) c.tangentDual = true ∧
       target < c.lowerValue := by
     simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
   have he0 := (c.cosine.energyAtBounds_sound hc.1).1
@@ -202,31 +203,31 @@ theorem check_sound {n e q r m : ℕ} (c : Leaf n e q r m) (target : ℚ)
   have hproj (j : Fin q) : (c.correction.lo j : ℝ) ≤ dotR (c.correction.vector j) x ∧
       dotR (c.correction.vector j) x ≤ (c.correction.hi j : ℝ) := by
     have hj := hc.2.2.1 j
-    exact AffineBound.projection_bounds c.system (c.correction.vector j)
+    exact Exact.Interval.AffineBound.projection_bounds c.system (c.correction.vector j)
       (c.lowerProjection j) (c.upperProjection j) (c.correction.lo j) (c.correction.hi j)
       hj.2.2.1 hj.2.2.2.1 hj.2.2.2.2.1 hj.2.2.2.2.2 hx
   have hpen := c.correction.value_le_penalty x (fun j => (hc.2.2.1 j).1) hproj
-  have hdual := AffineBound.check_sound c.system (c.cosine.correctedGradientBounds c.correction)
+  have hdual := Exact.Interval.AffineBound.check_sound c.system (c.cosine.correctedGradientBounds c.correction)
     c.tangentDual hc.2.2.2.1 (c.cosine.correctedGradient c.correction) x
     (c.cosine.correctedGradientBounds_sound c.correction hc.1) hx
   have hgp : Contains c.gradientPointBounds
-      (AffineBound.dot (c.cosine.correctedGradient c.correction)
+      (Exact.Interval.AffineBound.dot (c.cosine.correctedGradient c.correction)
         (fun i => (c.cosine.point i : ℝ))) := by
     apply sumBounds_sound
     intro i
     exact scaleBounds_contains
       (c.cosine.correctedGradientBounds_sound c.correction hc.1 i) (c.cosine.point i)
-  have hdot : AffineBound.dot (c.cosine.correctedGradient c.correction)
+  have hdot : Exact.Interval.AffineBound.dot (c.cosine.correctedGradient c.correction)
       (fun i => x i-(c.cosine.point i : ℝ)) =
-      AffineBound.dot (c.cosine.correctedGradient c.correction) x -
-      AffineBound.dot (c.cosine.correctedGradient c.correction)
+      Exact.Interval.AffineBound.dot (c.cosine.correctedGradient c.correction) x -
+      Exact.Interval.AffineBound.dot (c.cosine.correctedGradient c.correction)
         (fun i => (c.cosine.point i : ℝ)) := by
-    simp only [AffineBound.dot, mul_sub, Finset.sum_sub_distrib]
+    simp only [Exact.Interval.AffineBound.dot, mul_sub, Finset.sum_sub_distrib]
   rw [hdot] at ht
   have hv : (target : ℝ) < c.lowerValue := by exact_mod_cast hc.2.2.2.2
   have hval : (c.lowerValue : ℝ) =
       (c.cosine.energyAtBounds.lo : ℝ)+(c.correction.pointValue c.cosine.point : ℝ)-
-        (c.gradientPointBounds.hi : ℝ)+(AffineBound.value c.system c.tangentDual : ℝ)-
+        (c.gradientPointBounds.hi : ℝ)+(Exact.Interval.AffineBound.value c.system c.tangentDual : ℝ)-
         (c.correction.penalty : ℝ) := by simp only [lowerValue, Rat.cast_sub, Rat.cast_add]
   rw [hval] at hv
   linarith [hgp.2]
@@ -235,7 +236,7 @@ theorem check_sound {n e q r m : ℕ} (c : Leaf n e q r m) (target : ℚ)
   let sysA := Classification.NativeKernelBridge.flatMat c.system.A
   let sysBox := Array.ofFn (fun i => Classification.NativeKernelBridge.toRB (c.system.box i))
   let sysRhs := Array.ofFn c.system.rhs
-  let corrMat := Classification.NativeKernel.correctedMatrixCore n e q
+  let corrMat := DiskCovering.N27.Lower.NativeKernel.correctedMatrixCore n e q
     (Array.ofFn c.cosine.hessianWeight)
     (Classification.NativeKernelBridge.flatMat c.cosine.frequency)
     (Array.ofFn c.correction.beta)
@@ -243,26 +244,26 @@ theorem check_sound {n e q r m : ℕ} (c : Leaf n e q r m) (target : ℚ)
   let corrGrad := Array.ofFn (fun i => c.cosine.correctedGradientBounds c.correction i)
   let gradPtHi := (sumBounds fun i => scaleBounds (corrGrad[i.val]'(by rw [Array.size_ofFn]; exact i.isLt)) (c.cosine.point i)).hi
   c.cosine.check &&
-  Classification.NativeKernel.gramCheckCore n r corrMat
+  DiskCovering.N27.Lower.NativeKernel.gramCheckCore n r corrMat
     (Classification.NativeKernelBridge.flatMat c.gram.factor)
     (Array.ofFn c.gram.pivot) &&
   decide (∀ j, 0 ≤ c.correction.beta j ∧ c.correction.lo j ≤ c.correction.hi j ∧
-    Classification.NativeKernel.affineBoundCheckCore n m sysA sysBox
+    DiskCovering.N27.Lower.NativeKernel.affineBoundCheckCore n m sysA sysBox
       (Array.ofFn (fun i => Classification.NativeKernelBridge.toRB (pointBounds (c.correction.vector j i))))
       (Array.ofFn (c.lowerProjection j).price) (Array.ofFn (c.lowerProjection j).payment) = true ∧
-    Classification.NativeKernel.affineBoundCheckCore n m sysA sysBox
+    DiskCovering.N27.Lower.NativeKernel.affineBoundCheckCore n m sysA sysBox
       (Array.ofFn (fun i => Classification.NativeKernelBridge.toRB (pointBounds (-c.correction.vector j i))))
       (Array.ofFn (c.upperProjection j).price) (Array.ofFn (c.upperProjection j).payment) = true ∧
-    c.correction.lo j ≤ Classification.NativeKernel.affineBoundValueCore n m sysRhs
+    c.correction.lo j ≤ DiskCovering.N27.Lower.NativeKernel.affineBoundValueCore n m sysRhs
       (Array.ofFn (c.lowerProjection j).price) (Array.ofFn (c.lowerProjection j).payment) ∧
-    -c.correction.hi j ≤ Classification.NativeKernel.affineBoundValueCore n m sysRhs
+    -c.correction.hi j ≤ DiskCovering.N27.Lower.NativeKernel.affineBoundValueCore n m sysRhs
       (Array.ofFn (c.upperProjection j).price) (Array.ofFn (c.upperProjection j).payment)) &&
-  Classification.NativeKernel.affineBoundCheckCore n m sysA sysBox
+  DiskCovering.N27.Lower.NativeKernel.affineBoundCheckCore n m sysA sysBox
     (Array.ofFn (fun i => Classification.NativeKernelBridge.toRB (corrGrad[i.val]'(by rw [Array.size_ofFn]; exact i.isLt))))
     (Array.ofFn c.tangentDual.price) (Array.ofFn c.tangentDual.payment) &&
   decide (target < c.cosine.energyAtBounds.lo + c.correction.pointValue c.cosine.point -
     gradPtHi +
-    Classification.NativeKernel.affineBoundValueCore n m sysRhs
+    DiskCovering.N27.Lower.NativeKernel.affineBoundValueCore n m sysRhs
       (Array.ofFn c.tangentDual.price) (Array.ofFn c.tangentDual.payment) -
     c.correction.penalty)
 
@@ -271,7 +272,7 @@ theorem checkFast_eq {n e q r m : ℕ} (c : Leaf n e q r m) (target : ℚ) :
   unfold checkFast check lowerValue gradientPointBounds
   dsimp only
   simp only [Array.getElem_ofFn]
-  have hmat : Classification.NativeKernel.correctedMatrixCore n e q
+  have hmat : DiskCovering.N27.Lower.NativeKernel.correctedMatrixCore n e q
       (Array.ofFn c.cosine.hessianWeight)
       (Classification.NativeKernelBridge.flatMat c.cosine.frequency)
       (Array.ofFn c.correction.beta)
@@ -290,4 +291,4 @@ theorem checkFast_eq {n e q r m : ℕ} (c : Leaf n e q r m) (target : ℚ) :
 
 end Leaf
 
-end DiskCovering.N27.Residual.PhaseLeaf
+end DiskCovering.N27.Lower.Residual.PhaseLeaf

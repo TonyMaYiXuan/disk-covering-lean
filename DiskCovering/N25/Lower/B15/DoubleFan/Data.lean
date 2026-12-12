@@ -1,12 +1,12 @@
 module
 
-public import DiskCovering.Certificate.Matrix.HarmonicReplay
+public import DiskCovering.Energy.Harmonic.HarmonicReplay
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.DoubleFan
+namespace DiskCovering.N25.Lower.B15.DoubleFan
 
-open DiskCovering.Exact
+open DiskCovering.Exact Exact.Certificate
 
 structure Row where
   rods : Array (Fin 73 × Fin 73)
@@ -53,11 +53,11 @@ def weight (k : Fin 12) (e : Fin 129) : ℚ :=
 
 def pair (i : Fin 105) : Fin 15 × Fin 15 := pairs[i.val]!
 
-def order : List Nat := HarmonicReplay.faceFirstOrder 25 58
+def order : List Nat := Energy.Harmonic.Exact.HarmonicReplay.faceFirstOrder 25 58
 
-def certificate (k : Fin 12) : RationalHarmonicCertificate.Certificate 15 58 129 105 :=
-  HarmonicReplay.propose (ends k) (weight k) pair order
+def certificate (k : Fin 12) : Energy.Harmonic.RationalHarmonicCertificate.Certificate 15 58 129 105 :=
+  Energy.Harmonic.Exact.HarmonicReplay.propose (ends k) (weight k) pair order
 
 attribute [irreducible] rows pairs
 
-end DiskCovering.N25.B15.DoubleFan
+end DiskCovering.N25.Lower.B15.DoubleFan

@@ -1,11 +1,11 @@
 module
 
-public import DiskCovering.N24.Lower.Kernels.TriangleCertificate
+public import DiskCovering.N24.Lower.Exact.Kernels.TriangleCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.StarPrices
-open Kernels.TrianglePrice
+namespace DiskCovering.N24.Lower.B13.StarPrices
+open DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice
 
 def positive : Certificate := ⟨⟨(2/5),(1/2),⟨(951056516295153572116439/1000000000000000000000000),(23776412907378839302911/25000000000000000000000)⟩,⟨(-404508497187473712051147/500000000000000000000000),(-809016994374947424102293/1000000000000000000000000)⟩⟩,
   ⟨(3/10),0,⟨(809016994374947424102293/1000000000000000000000000),(404508497187473712051147/500000000000000000000000)⟩,⟨(-154508497187473712051147/500000000000000000000000),(-309016994374947424102293/1000000000000000000000000)⟩⟩,
@@ -21,4 +21,4 @@ def negative : Certificate := ⟨⟨(1370935573/5000000000),(-1/2),⟨(948431195
   (411145033391/500000000000)⟩
 theorem negative_checked : negative.check=true := by decide +kernel
 
-end DiskCovering.N24.B13.StarPrices
+end DiskCovering.N24.Lower.B13.StarPrices

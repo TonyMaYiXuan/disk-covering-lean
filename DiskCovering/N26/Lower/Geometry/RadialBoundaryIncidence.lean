@@ -9,9 +9,10 @@ public import DiskCovering.Geometry.Radial.RadialBoundaryAdjacency
 transverse pair bisector and the original no-boundary-circumcenter
 condition.  It does not assume that the finite model is a triangulation. -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+namespace DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle (BoundaryCycle)
 
-open DiskCovering.RadialNormalization
+open DiskCovering.Geometry.Radial.RadialNormalization
 
 noncomputable section
 variable {n : ℕ} {centers : Fin n → Point} {R : ℝ} (C : BoundaryCycle centers)
@@ -52,4 +53,4 @@ theorem exists_owning_closed_arc {u : ℝ}
     exact (lt_of_not_ge hj).le
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle
+end DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle

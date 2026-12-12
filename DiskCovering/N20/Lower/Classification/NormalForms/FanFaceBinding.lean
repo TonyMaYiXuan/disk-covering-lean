@@ -11,15 +11,16 @@ public import DiskCovering.N20.Lower.Classification.NormalForms.FanPositions
 the same faces under one site bijection.  Core faces, BII guards, BBI roots,
 and every BBB cap face are all transported through that same bijection. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.FanAssembly.Normalization
+namespace DiskCovering.N20.Lower.Classification.NormalForms.FanAssembly.Normalization
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi SupportedCycle MixedWord CappedWord ActualCaps
-open FiniteDirectedCycles CoreEnumeration
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.NormalForms.MixedWord DiskCovering.N20.Lower.Classification.NormalForms.CappedWord DiskCovering.N20.Lower.Classification.NormalForms.ActualCaps
+open Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.N20.Lower.Classification.CoreEnumeration
 open scoped BigOperators
 noncomputable section
 
-variable {R : ℝ} {D : Classification.Data R}
-  {W : MixedWord.Order (D:=D)} {E : GuardedCycle D} {hRU : R ≤ radiusUpper}
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R}
+  {W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)} {E : GuardedCycle D} {hRU : R ≤ radiusUpper}
   (N : Normalization W E hRU)
 
 def outerStart : Fin D.cycle.count := W.outerIndex N.data.start
@@ -28,7 +29,7 @@ def labels : Fin D.prepared.m ≃ Fin 20 := E.cycleLabels hRU N.outerStart N.ref
 
 def label (v : Fin D.prepared.m) : ℕ := (N.labels v).val
 
-def labelFace (f : ActualFace D.prepared.center) : CoreEnumeration.Face := f.val.image N.label
+def labelFace (f : ActualFace D.prepared.center) : DiskCovering.N20.Lower.Classification.CoreEnumeration.Face := f.val.image N.label
 
 def parameter : Parameter := ⟨E.cycleCore N.reflected,N.fans⟩
 
@@ -49,7 +50,7 @@ theorem label_inner (i : Fin W.count) :
   change (E.cycleLabels hRU N.outerStart N.reflected
     (E.vertex (W.innerIndex E hRU i))).val=D.cycle.count+(N.data.word i).val
   rw [E.cycleLabels_cycle,N.word_eq]
-  cases N.reflected <;> simp [ForwardWord.reversal]
+  cases N.reflected <;> simp [DiskCovering.N20.Lower.Classification.NormalForms.ForwardWord.reversal]
 
 theorem owners_iterate (i : Fin D.cycle.count) : ∀ t : ℕ,
     E.cycleOwners N.outerStart ((finRotate D.cycle.count)^[t] i)=
@@ -72,14 +73,14 @@ theorem previous_val {k : ℕ} (j : Fin k) :
     ((finRotate k).symm j).val=(j.val+k-1)%k := by
   have hk : 0<k := Nat.zero_lt_of_lt j.isLt
   by_cases hj : j.val=0
-  · rw [WordRuns.previous_of_zero j hj]
+  · rw [DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.previous_of_zero j hj]
     simp only [hj,zero_add]
     rw [Nat.mod_eq_of_lt (by omega)]
-  · rw [WordRuns.previous_of_pos j (by omega)]
+  · rw [DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.previous_of_pos j (by omega)]
     have he : j.val+k-1=(j.val-1)+k := by omega
     rw [he,Nat.add_mod_right,Nat.mod_eq_of_lt (by have := j.isLt; omega)]
 
-theorem guard_labels (hForward : OuterOrientation.Forward W E hRU) (j : Fin E.k) :
+theorem guard_labels (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU) (j : Fin E.k) :
     N.labelFace (N.guardFace j)=
       triangle (rowStart N.fans j.val%D.cycle.count)
         (D.cycle.count+(j.val+E.k-1)%E.k) (D.cycle.count+j.val) := by
@@ -95,18 +96,18 @@ theorem guard_labels (hForward : OuterOrientation.Forward W E hRU) (j : Fin E.k)
     · exact h.2
     · exact False.elim (h.2 hout)
   have hf : (N.guardFace j).val={W.outer i,W.inner (W.next.symm i),W.inner i} :=
-    MixedWord.face_eq_three (W.face i).val _ _ _
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.face_eq_three (W.face i).val _ _ _
       (W.outer_ne_inner _ _) (W.outer_ne_inner _ _) hin
       hm.2.2.1 hm.2.1 hm.2.2.2
-  have hcurrent : N.data.word i=j := WordRuns.word_first N.data.ordered
+  have hcurrent : N.data.word i=j := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.word_first N.data.ordered
     N.data.ordered_monotone N.data.ordered_surjective j
   have hprevious : N.data.word (W.next.symm i)=(finRotate E.k).symm j := by
     change N.data.word (W.next.symm (N.data.index
-      (WordRuns.first N.data.ordered N.data.ordered_monotone N.data.ordered_surjective j)))=_
+      (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone N.data.ordered_surjective j)))=_
     rw [←N.data.previous_ordered]
-    exact WordRuns.word_first_predecessor N.data.ordered N.data.ordered_monotone
+    exact DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.word_first_predecessor N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j
-  have ho := FanPositions.guard_position_value N hForward j
+  have ho := DiskCovering.N20.Lower.Classification.NormalForms.FanPositions.guard_position_value N hForward j
   unfold labelFace
   rw [hf]
   simp only [Finset.image_insert,Finset.image_singleton,N.label_outer,N.label_inner,
@@ -117,7 +118,7 @@ theorem guard_labels (hForward : OuterOrientation.Forward W E hRU) (j : Fin E.k)
     rowStart N.fans j.val%D.cycle.count at ho
   rw [ho]
 
-theorem root_labels (hForward : OuterOrientation.Forward W E hRU)
+theorem root_labels (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU)
     (j : Fin E.k) (t : Fin (N.capCount j)) :
     N.labelFace (N.rootFace j t)=
       triangle ((rowStart N.fans j.val+capStart (N.fan j) t.val)%D.cycle.count)
@@ -129,13 +130,13 @@ theorem root_labels (hForward : OuterOrientation.Forward W E hRU)
   have hi := N.capPosition_outerStep j t
   have hm := W.endpoint_members i
   have hf : (N.rootFace j t).val={W.outer (W.next.symm i),W.outer i,W.inner i} :=
-    MixedWord.face_eq_three (W.face i).val _ _ _ hi
+    DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.face_eq_three (W.face i).val _ _ _ hi
       (W.outer_ne_inner _ _) (W.outer_ne_inner _ _)
       hm.1 hm.2.2.1 hm.2.2.2
   have hcurrent : N.data.word i=j :=
-    (WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone N.data.ordered_surjective j t).1
-  have hs := FanPositions.cap_position_start N hForward j t
-  have ht := FanPositions.cap_position_finish N hForward j t
+    (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex_labels N.data.ordered N.data.ordered_monotone N.data.ordered_surjective j t).1
+  have hs := DiskCovering.N20.Lower.Classification.NormalForms.FanPositions.cap_position_start N hForward j t
+  have ht := DiskCovering.N20.Lower.Classification.NormalForms.FanPositions.cap_position_finish N hForward j t
   unfold labelFace
   rw [hf]
   simp only [Finset.image_insert,Finset.image_singleton,N.label_outer,N.label_inner,hcurrent]
@@ -147,7 +148,7 @@ theorem root_labels (hForward : OuterOrientation.Forward W E hRU)
 
 /-- The complete local cap filling is transported point by point through
 the same outer rotation, including its internal diagonal. -/
-theorem cap_labels (hForward : OuterOrientation.Forward W E hRU)
+theorem cap_labels (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU)
     (j : Fin E.k) (t : Fin (N.capCount j)) :
     (N.capFaces j t).image N.labelFace=
       outerCap D.cycle.count (rowStart N.fans j.val+capStart (N.fan j) t.val)
@@ -162,7 +163,7 @@ theorem cap_labels (hForward : OuterOrientation.Forward W E hRU)
   have hpos : (E.cycleOwners N.outerStart s.start).val=
       (rowStart N.fans j.val+capStart (N.fan j) t.val)%D.cycle.count := by
     rw [hstart]
-    exact FanPositions.cap_position_start N hForward j t
+    exact DiskCovering.N20.Lower.Classification.NormalForms.FanPositions.cap_position_start N hForward j t
   have hpoint (v : ℕ) : N.label (arcSite s.start v)=
       (rowStart N.fans j.val+capStart (N.fan j) t.val+v)%D.cycle.count := by
     rw [N.label_arcSite,hpos,Nat.mod_add_mod]
@@ -180,7 +181,7 @@ theorem cap_labels (hForward : OuterOrientation.Forward W E hRU)
   rw [hc]
   exact hb.symm
 
-theorem guard_label_mem_annulus (hForward : OuterOrientation.Forward W E hRU)
+theorem guard_label_mem_annulus (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU)
     (j : Fin E.k) : N.labelFace (N.guardFace j) ∈
       (annulusRun D.cycle.count E.k 0 0 N.fans).1 := by
   apply (annulusRun_mem _ _ _ _ _ _).2
@@ -193,7 +194,7 @@ private theorem get_eq_of_list_eq {xs ys : List Cap} (h : xs=ys)
   subst ys
   rw [Fin.ext hij]
 
-theorem root_label_mem_annulus (hForward : OuterOrientation.Forward W E hRU)
+theorem root_label_mem_annulus (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU)
     (j : Fin E.k) (t : Fin (N.capCount j)) : N.labelFace (N.rootFace j t) ∈
       (annulusRun D.cycle.count E.k 0 0 N.fans).1 := by
   apply (annulusRun_mem _ _ _ _ _ _).2
@@ -207,7 +208,7 @@ theorem root_label_mem_annulus (hForward : OuterOrientation.Forward W E hRU)
   rw [hcap,congrArg (fun fan => capStart fan u.val) hget]
   simpa only [i,u,Fin.val_cast,zero_add,add_zero] using N.root_labels hForward j t
 
-theorem cap_label_mem_annulus (hForward : OuterOrientation.Forward W E hRU)
+theorem cap_label_mem_annulus (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU)
     (j : Fin E.k) (t : Fin (N.capCount j)) (f : ActualFace D.prepared.center)
     (hf : f ∈ N.capFaces j t) : N.labelFace f ∈
       (annulusRun D.cycle.count E.k 0 0 N.fans).1 := by
@@ -224,7 +225,7 @@ theorem cap_label_mem_annulus (hForward : OuterOrientation.Forward W E hRU)
   rw [←N.cap_labels hForward j t]
   exact Finset.mem_image.mpr ⟨f,hf,rfl⟩
 
-theorem annulus_labels (hForward : OuterOrientation.Forward W E hRU) :
+theorem annulus_labels (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU) :
     N.actualFaces.image N.labelFace=(annulusRun D.cycle.count E.k 0 0 N.fans).1 := by
   classical
   apply Finset.Subset.antisymm
@@ -273,11 +274,11 @@ theorem core_labels : E.filling.image N.labelFace=
 bijection. All geometry and all original face witnesses are preserved.
 The three position formulas used above are actual theorems, so this exit
 has no supplied face identity, window success, or census premise. -/
-theorem actual_model_eq (hForward : OuterOrientation.Forward W E hRU) :
-    ActualModel.faces D N.labels=model D.cycle.count E.k N.parameter := by
+theorem actual_model_eq (hForward : DiskCovering.N20.Lower.Classification.NormalForms.OuterOrientation.Forward W E hRU) :
+    DiskCovering.N20.Lower.Classification.NormalForms.ActualModel.faces D N.labels=model D.cycle.count E.k N.parameter := by
   change (Finset.univ.image N.labelFace)=_
   rw [N.all_actual_faces,Finset.image_union,N.core_labels,N.annulus_labels hForward]
   rfl
 
 end
-end DiskCovering.N20.Classification.NormalForms.FanAssembly.Normalization
+end DiskCovering.N20.Lower.Classification.NormalForms.FanAssembly.Normalization

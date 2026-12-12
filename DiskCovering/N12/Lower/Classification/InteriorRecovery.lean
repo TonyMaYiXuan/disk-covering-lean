@@ -13,7 +13,7 @@ permutation of the entire original face list.  Consequently equal child
 states and equal original interior labels give equal parent states.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 
 open scoped Classical
 
@@ -22,14 +22,14 @@ noncomputable section
 def renameLabel {M N : ℕ} (e : Fin M ≃ Fin N) (v : ℕ) : ℕ :=
   if hv : v < M then (e ⟨v,hv⟩).val else v
 
-def renameFace {M N : ℕ} (e : Fin M ≃ Fin N) (f : Metric.Face) : Metric.Face :=
+def renameFace {M N : ℕ} (e : Fin M ≃ Fin N) (f : DiskCovering.N12.Lower.Energy.Metric.Face) : DiskCovering.N12.Lower.Energy.Metric.Face :=
   sortedFace (renameLabel e f.a) (renameLabel e f.b) (renameLabel e f.c)
 
 theorem renameLabel_of_lt {M N : ℕ} (e : Fin M ≃ Fin N) (v : Fin M) :
     renameLabel e v.val = (e v).val := by
   simp only [renameLabel,dite_eq_left v.is_lt]
 
-theorem renameFace_members {M N : ℕ} (e : Fin M ≃ Fin N) (f : Metric.Face)
+theorem renameFace_members {M N : ℕ} (e : Fin M ≃ Fin N) (f : DiskCovering.N12.Lower.Energy.Metric.Face)
     (hf : f.a < M ∧ f.b < M ∧ f.c < M) (x : Fin N) :
     x.val ∈ faceVertices (renameFace e f) ↔
       (e.symm x).val ∈ faceVertices f := by
@@ -48,7 +48,7 @@ theorem renameFace_members {M N : ℕ} (e : Fin M ≃ Fin N) (f : Metric.Face)
   simp only [faceVertices,Finset.mem_insert,
     Finset.mem_singleton,hm _ hf.1,hm _ hf.2.1,hm _ hf.2.2]
 
-theorem renameFace_sorted {M N : ℕ} (e : Fin M ≃ Fin N) (f : Metric.Face)
+theorem renameFace_sorted {M N : ℕ} (e : Fin M ≃ Fin N) (f : DiskCovering.N12.Lower.Energy.Metric.Face)
     (hf : f.a < f.b ∧ f.b < f.c ∧ f.c < M) :
     (renameFace e f).a < (renameFace e f).b ∧
     (renameFace e f).b < (renameFace e f).c ∧ (renameFace e f).c < N := by
@@ -75,7 +75,7 @@ theorem renameFace_sorted {M N : ℕ} (e : Fin M ≃ Fin N) (f : Metric.Face)
     change f.a = f.c at hv
     omega
 
-theorem sorted_face_eq_of_vertices {f g : Metric.Face}
+theorem sorted_face_eq_of_vertices {f g : DiskCovering.N12.Lower.Energy.Metric.Face}
     (hf : f.a < f.b ∧ f.b < f.c) (hg : g.a < g.b ∧ g.b < g.c)
     (heq : faceVertices f = faceVertices g) : f = g := by
   have ha : f.a ∈ faceVertices g := by rw [← heq]; simp [faceVertices]
@@ -90,10 +90,10 @@ theorem sorted_face_eq_of_vertices {f g : Metric.Face}
   have h2 : f.c = g.c := by omega
   cases f
   cases g
-  simp only [Metric.Face.mk.injEq]
+  simp only [DiskCovering.N12.Lower.Energy.Metric.Face.mk.injEq]
   exact ⟨h0,h1,h2⟩
 
-theorem renameFace_inverse {M N : ℕ} (e : Fin M ≃ Fin N) (f : Metric.Face)
+theorem renameFace_inverse {M N : ℕ} (e : Fin M ≃ Fin N) (f : DiskCovering.N12.Lower.Energy.Metric.Face)
     (hf : f.a < f.b ∧ f.b < f.c ∧ f.c < M) :
     renameFace e.symm (renameFace e f) = f := by
   have hs := renameFace_sorted e f hf
@@ -116,7 +116,7 @@ theorem renameFace_inverse {M N : ℕ} (e : Fin M ≃ Fin N) (f : Metric.Face)
 
 namespace InteriorRoot
 
-variable {B I : ℕ} {fs : List Metric.Face} {h : LegalDisk B I fs}
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {h : LegalDisk B I fs}
   (r : InteriorRoot h)
 
 theorem childRow_eq_rename (k : r.RemainingFace) :
@@ -124,7 +124,7 @@ theorem childRow_eq_rename (k : r.RemainingFace) :
   have hk := h.sorted_faces (fs.get k.val) (List.get_mem fs k.val)
   have ha := hk.1.trans (hk.2.1.trans hk.2.2)
   have hb := hk.2.1.trans hk.2.2
-  simp only [childRow,LegalDisk.triangle,renameFace,renameLabel,
+  simp only [childRow,DiskCovering.N12.Lower.Classification.LegalDisk.triangle,renameFace,renameLabel,
     dite_eq_left ha,dite_eq_left hb,dite_eq_left hk.2.2]
 
 theorem restore_childRow (k : r.RemainingFace) :
@@ -133,7 +133,7 @@ theorem restore_childRow (k : r.RemainingFace) :
   simpa only [Equiv.symm_symm] using renameFace_inverse r.newLabels.symm (fs.get k.val)
     (h.sorted_faces (fs.get k.val) (List.get_mem fs k.val))
 
-def restoredFaces : List Metric.Face :=
+def restoredFaces : List DiskCovering.N12.Lower.Energy.Metric.Face :=
   List.ofFn (fun k : Fin (Fintype.card r.RemainingFace) => fs.get (r.childEnum k).val)
 
 theorem restore_map : r.childFaces.map (renameFace r.newLabels) = r.restoredFaces := by
@@ -182,7 +182,7 @@ theorem restore_perm : fs.Perm
 
 end InteriorRoot
 
-theorem interior_labels_eq_of_vertex {B I : ℕ} {fs gs : List Metric.Face}
+theorem interior_labels_eq_of_vertex {B I : ℕ} {fs gs : List DiskCovering.N12.Lower.Energy.Metric.Face}
     {hf : LegalDisk B I fs} {hg : LegalDisk B I gs}
     (r : InteriorRoot hf) (s : InteriorRoot hg) (hv : r.vertex.val = s.vertex.val) :
     r.newLabels = s.newLabels := by
@@ -194,7 +194,7 @@ theorem interior_labels_eq_of_vertex {B I : ℕ} {fs gs : List Metric.Face}
 
 /-- The interior deletion map is injective on complete face-set states
 after retaining the original interior label of the third root vertex. -/
-theorem interior_recovery {B I : ℕ} {fs gs : List Metric.Face}
+theorem interior_recovery {B I : ℕ} {fs gs : List DiskCovering.N12.Lower.Energy.Metric.Face}
     {hf : LegalDisk B I fs} {hg : LegalDisk B I gs}
     (r : InteriorRoot hf) (s : InteriorRoot hg) (hv : r.vertex.val = s.vertex.val)
     (hc : r.childFaces.Perm s.childFaces) : fs.Perm gs := by
@@ -203,9 +203,9 @@ theorem interior_recovery {B I : ℕ} {fs gs : List Metric.Face}
   have hp :
       (⟨0,B-1,r.vertex.val⟩ :: r.childFaces.map (renameFace r.newLabels)).Perm
       (⟨0,B-1,s.vertex.val⟩ :: s.childFaces.map (renameFace s.newLabels)) := by
-    simpa only [he,hv] using List.Perm.cons (⟨0,B-1,r.vertex.val⟩ : Metric.Face) hm
+    simpa only [he,hv] using List.Perm.cons (⟨0,B-1,r.vertex.val⟩ : DiskCovering.N12.Lower.Energy.Metric.Face) hm
   exact r.restore_perm.trans (hp.trans s.restore_perm.symm)
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

@@ -14,7 +14,7 @@ This is a real algebraic inequality.  It has no disk count, radius, angle,
 or root-box dependency; the consumer supplies the covariance and budget.
 -/
 
-namespace DiskCovering.ThreeWeightComparison
+namespace DiskCovering.N6.Lower.Energy.ThreeWeightComparison
 
 theorem weighted_average_bound
     (u0 u1 u2 E D z0 z1 z2 w0 w1 w2 : ℝ)
@@ -77,4 +77,4 @@ theorem weighted_average_bound
   have hUEw := congrArg (fun x : ℝ => x*(w0+w1+w2)) hUE
   nlinarith [hperturb,href,hfinish,hUEw]
 
-end DiskCovering.ThreeWeightComparison
+end DiskCovering.N6.Lower.Energy.ThreeWeightComparison

@@ -7,7 +7,7 @@ meta import DiskCovering.N16.Lower.Classification.FanCertificateData
 
 @[expose] public section
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 /-- First check a single actual original-model map before the full family. -/
 theorem fanRodMap_representative :
@@ -25,4 +25,4 @@ theorem fanRodMap_of_row (row : FanRow) (m : FanMap)
   have h := (List.all_eq_true.mp fanRodMaps_checked) row hrow
   simpa [fanRowRodCheck, hmodel] using h
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

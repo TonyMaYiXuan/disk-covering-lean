@@ -10,10 +10,10 @@ system is expanded exactly at its rational center; the only analytic step
 is Banach's theorem on a closed ball.  Both inverse residuals are checked:
 the right residual proves that the preconditioner is injective. -/
 
-namespace DiskCovering.PolynomialContraction
+namespace DiskCovering.Exact.Root.PolynomialContraction
 
-open scoped BigOperators Matrix NNReal
-open Matrix
+open scoped BigOperators _root_.Matrix NNReal
+open _root_.Matrix
 
 variable {n : ℕ}
 
@@ -35,9 +35,9 @@ theorem matrixLinear_apply (Y : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) 
 
 theorem preconditioner_injective
     (Y J : Matrix (Fin n) (Fin n) ℝ)
-    (hres : HarmonicResponse.rowNorm (1 - J * Y) ≤ (1 : ℝ) / 4) :
+    (hres : Matrix.HarmonicResponse.rowNorm (1 - J * Y) ≤ (1 : ℝ) / 4) :
     Function.Injective (matrixLinear Y) := by
-  have hu := HarmonicResponse.isUnit_of_inverse_residual Y J hres
+  have hu := Matrix.HarmonicResponse.isUnit_of_inverse_residual Y J hres
     (by norm_num : (1 : ℝ) / 4 < 1)
   exact Matrix.mulVec_injective_iff_isUnit.mpr hu
 
@@ -72,8 +72,8 @@ theorem lipschitz_on_ball
     (c : Fin n → ℝ) (J Y : Matrix (Fin n) (Fin n) ℝ)
     (ρ M L : ℝ)
     (hexpand : ∀ h, F (c + h) = F c + J *ᵥ h + Q h)
-    (hleft : HarmonicResponse.rowNorm (1 - Y * J) ≤ (1 : ℝ) / 4)
-    (hY : HarmonicResponse.rowNorm Y ≤ M)
+    (hleft : Matrix.HarmonicResponse.rowNorm (1 - Y * J) ≤ (1 : ℝ) / 4)
+    (hY : Matrix.HarmonicResponse.rowNorm Y ≤ M)
     (_hL : 0 ≤ L)
     (hbudget : (1 : ℝ) / 4 + M * L ≤ 1 / 2)
     (hquad : ∀ h k, ‖h‖ ≤ ρ → ‖k‖ ≤ ρ →
@@ -87,14 +87,14 @@ theorem lipschitz_on_ball
   have hq := hquad (x - c) (y - c) hx' hy'
   have hdiff : (x - c) - (y - c) = x - y := by abel
   rw [hdiff] at hq
-  have hM : 0 ≤ M := (HarmonicResponse.rowNorm_nonneg Y).trans hY
+  have hM : 0 ≤ M := (Matrix.HarmonicResponse.rowNorm_nonneg Y).trans hY
   rw [map_difference F Q c J Y hexpand]
   calc
     ‖(1 - Y * J) *ᵥ (x - y) - Y *ᵥ (Q (x - c) - Q (y - c))‖ ≤
         ‖(1 - Y * J) *ᵥ (x - y)‖ + ‖Y *ᵥ (Q (x - c) - Q (y - c))‖ :=
       norm_sub_le _ _
-    _ ≤ HarmonicResponse.rowNorm (1 - Y * J) * ‖x - y‖ +
-        HarmonicResponse.rowNorm Y * ‖Q (x - c) - Q (y - c)‖ :=
+    _ ≤ Matrix.HarmonicResponse.rowNorm (1 - Y * J) * ‖x - y‖ +
+        Matrix.HarmonicResponse.rowNorm Y * ‖Q (x - c) - Q (y - c)‖ :=
       add_le_add (Matrix.linfty_opNorm_mulVec _ _) (Matrix.linfty_opNorm_mulVec _ _)
     _ ≤ ((1 : ℝ) / 4) * ‖x - y‖ + M * (L * ‖x - y‖) :=
       add_le_add (mul_le_mul_of_nonneg_right hleft (norm_nonneg _))
@@ -110,9 +110,9 @@ theorem exists_unique_zero
     (c : Fin n → ℝ) (J Y : Matrix (Fin n) (Fin n) ℝ)
     (ρ M L : ℝ) (hρ : 0 ≤ ρ)
     (hexpand : ∀ h, F (c + h) = F c + J *ᵥ h + Q h)
-    (hleft : HarmonicResponse.rowNorm (1 - Y * J) ≤ (1 : ℝ) / 4)
-    (hright : HarmonicResponse.rowNorm (1 - J * Y) ≤ (1 : ℝ) / 4)
-    (hY : HarmonicResponse.rowNorm Y ≤ M)
+    (hleft : Matrix.HarmonicResponse.rowNorm (1 - Y * J) ≤ (1 : ℝ) / 4)
+    (hright : Matrix.HarmonicResponse.rowNorm (1 - J * Y) ≤ (1 : ℝ) / 4)
+    (hY : Matrix.HarmonicResponse.rowNorm Y ≤ M)
     (hL : 0 ≤ L)
     (hbudget : (1 : ℝ) / 4 + M * L ≤ 1 / 2)
     (hquad : ∀ h k, ‖h‖ ≤ ρ → ‖k‖ ≤ ρ →
@@ -151,4 +151,4 @@ theorem exists_unique_zero
   intro y hy
   exact congrArg Subtype.val (hu ⟨y, hy.1⟩ hy.2)
 
-end DiskCovering.PolynomialContraction
+end DiskCovering.Exact.Root.PolynomialContraction

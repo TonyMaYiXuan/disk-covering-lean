@@ -8,9 +8,10 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.FaceSides
 
 /-! Completing the two real incident faces of an edge in an interior
 degree-four star. All faces and labels are taken from the original cover. -/
-namespace DiskCovering.VoronoiFourStar
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar
+open DiskCovering.Geometry.Rod (orient orient_reverse)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink InteriorVoronoiDegree
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 noncomputable section
 
 theorem face_edge {n : ℕ} {c : Fin n → Point} {r : ℝ}
@@ -121,7 +122,7 @@ theorem exists_fourth_neighbor_faces {n : ℕ} {c : Fin n → Point} {r : ℝ}
   obtain ⟨_, fb, hxb, hkb', hbb⟩ := (activeLink_adj_iff K B).mp hKB
   have hside : ¬ VoronoiAdjacent c y k := by
     intro hyk
-    obtain ⟨f, hF⟩ := VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face h hprivate
+    obtain ⟨f, hF⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face h hprivate
       hy hyk (((siteGraph c).adj_comm _ _).mp (mem_neighbors.mp hk))
     exact hYK ((activeLink_adj_iff Y K).mpr
       ⟨fun he => hky (congrArg Subtype.val he).symm, f,
@@ -133,4 +134,4 @@ theorem exists_fourth_neighbor_faces {n : ℕ} {c : Fin n → Point} {r : ℝ}
     exact fb.prop
 
 end
-end DiskCovering.VoronoiFourStar
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFourStar

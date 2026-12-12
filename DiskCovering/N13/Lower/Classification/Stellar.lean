@@ -4,9 +4,11 @@ public import DiskCovering.N13.Lower.Classification.Geometry
 
 @[expose] public section
 
-namespace DiskCovering.N13.Reduction
+namespace DiskCovering.N13.Lower.Classification.Reduction
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length sqNorm)
 
-open UnitDiskVoronoi
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi
 
 /-- A center face with its original, shared physical point. -/
 structure WitnessFace (m : Nat) where
@@ -42,7 +44,7 @@ noncomputable def actualMesh {R : ℝ} (D : RadialStrictVoronoiCover 13 R) :
   let row (f : D.Face) : WitnessFace D.m :=
     ⟨f.labels 0,f.labels 1,f.labels 2,D.witness f⟩
   refine ⟨D.center,D.boundary.owner,D.owner_injective,D.boundary.switch,D.boundary.next,
-    D.boundary.switch_unit,D.boundary.switch_rods D.covering,List.ofFn (fun i => row (enum i)),?_,?_⟩
+    D.boundary.switch_unit,(Geometry.Rod.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch_rods D.boundary) D.covering,List.ofFn (fun i => row (enum i)),?_,?_⟩
   · intro f hf
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hf
     exact ⟨D.witness_rods (enum i) ((enum i).labels_mem 0),
@@ -150,4 +152,4 @@ theorem thirteen_site_realization {centers : Fin 13 → Point} {r : ℝ}
     exact ⟨T,hsmall,hfam,h₁,h₂,by omega,ht⟩
   exact ⟨D,finish _ N (Nat.add_sub_of_le D.within_budget) ha hn history⟩
 
-end DiskCovering.N13.Reduction
+end DiskCovering.N13.Lower.Classification.Reduction

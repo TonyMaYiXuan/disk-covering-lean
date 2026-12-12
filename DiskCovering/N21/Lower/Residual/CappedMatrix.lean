@@ -13,10 +13,11 @@ the continuous domain by samples. The finite vertex array has 1092 rows;
 the ordering selected by the executable producer is independently checked.
 -/
 
-namespace DiskCovering.N21.Residual.CappedMatrix
+namespace DiskCovering.N21.Lower.Residual.CappedMatrix
+open Energy.Graph (weightedEnergy)
 
 open scoped BigOperators
-open DiskCovering.QuadraticSimplex
+open Energy.Analytic.QuadraticSimplex
 
 def cap : ℚ := 84661117 / 185255638
 def remainder : ℚ := 1 - 2 * cap
@@ -219,8 +220,8 @@ theorem coefficientCheck_eq (M : Fin 14 → Fin 14 → ℚ) (v : Fin 1092)
   exact congrArg (fun f => minimumCheck f bound) hread
 
 def check (M : Fin 14 → Fin 14 → ℚ) (target margin : ℚ) : Bool :=
-  let entries := IntervalMatrixPositive.matrixData M
-  let A : Network.Mat 14 := IntervalMatrixPositive.matrixRead 0 entries
+  let entries := Energy.Graph.IntervalMatrixPositive.matrixData M
+  let A : DiskCovering.N21.Lower.Residual.Network.Mat 14 := Energy.Graph.IntervalMatrixPositive.matrixRead 0 entries
   decide (0 < margin ∧
     ((∀ i j, target + margin ≤ A i j) ∨
       (∀ v : Fin 1092, coefficientCheck A v (target + margin) = true)))
@@ -232,7 +233,7 @@ theorem sound (M : Fin 14 → Fin 14 → ℚ) (target margin : ℚ)
   have hh : 0 < margin ∧
       ((∀ i j, target + margin ≤ M i j) ∨
         (∀ v : Fin 1092, minimumCheck (coefficients M v) (target + margin) = true)) := by
-    simpa only [check, Network.read_matrixData, coefficientCheck_eq,
+    simpa only [check, DiskCovering.N21.Lower.Residual.Network.read_matrixData, coefficientCheck_eq,
       decide_eq_true_eq] using h
   have hm : (0 : ℝ) < margin := by exact_mod_cast hh.1
   have hgoal : ((target + margin : ℚ) : ℝ) ≤
@@ -262,8 +263,8 @@ theorem sound (M : Fin 14 → Fin 14 → ℚ) (target margin : ℚ)
   linarith
 
 def certificateCheck {n r p : ℕ} (c : Certificate n 14 r p) : Bool :=
-  Network.check (networkCertificate c) && AngleEnergy.checkTaylor c.angles &&
-    check (AngleEnergy.lowerMatrix c.angles) c.angles.target c.angles.margin
+  DiskCovering.N21.Lower.Residual.Network.check (networkCertificate c) && DiskCovering.N21.Lower.Residual.AngleEnergy.checkTaylor c.angles &&
+    check (DiskCovering.N21.Lower.Residual.AngleEnergy.lowerMatrix c.angles) c.angles.target c.angles.margin
 
 theorem certificate_sound {n r p : ℕ} (c : Certificate n 14 r p)
     (h : certificateCheck c = true) (x : Fin 14 → ℝ)
@@ -271,21 +272,21 @@ theorem certificate_sound {n r p : ℕ} (c : Certificate n 14 r p)
     (z : Fin n → Point) (t : ℝ)
     (hanchor : ∀ k,
       sqDist (z (c.anchor (c.angles.pairs k).1)) (z (c.anchor (c.angles.pairs k).2)) =
-      sqDist (AngleEnergy.point c.angles x (c.angles.pairs k).1)
-        (AngleEnergy.point c.angles x (c.angles.pairs k).2))
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point c.angles x (c.angles.pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point c.angles x (c.angles.pairs k).2))
     (hrods : ∀ k, sqDist (z (c.rods k).1) (z (c.rods k).2) ≤ t) :
     (c.angles.target : ℝ) < t := by
   obtain ⟨hab,hquadratic⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨hnetwork,htaylor⟩ := Bool.and_eq_true_iff.mp hab
-  have hupper := Network.sound (networkCertificate c) hnetwork z t hrods
+  have hupper := DiskCovering.N21.Lower.Residual.Network.sound (networkCertificate c) hnetwork z t hrods
   have hlower := (sound _ _ _ hquadratic x hx hc hs).trans_le
-    (AngleEnergy.lower_bound c.angles htaylor x hx hs)
-  have heq : Energy.networkEnergy (Network.castMat (networkCertificate c).lower) z =
+    (DiskCovering.N21.Lower.Residual.AngleEnergy.lower_bound c.angles htaylor x hx hs)
+  have heq : Energy.Graph.networkEnergy (DiskCovering.N21.Lower.Residual.Network.castMat (networkCertificate c).lower) z =
       weightedEnergy c.angles.pairs (fun k => (c.angles.weights k : ℝ))
-        (AngleEnergy.point c.angles x) := by
-    change Energy.networkEnergy
-      (Network.castMat (Network.edgeMatrix (anchorPairs c) c.angles.weights)) z = _
-    rw [Network.edgeMatrix_cast, Energy.networkEnergy_edgeNetwork]
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point c.angles x) := by
+    change Energy.Graph.networkEnergy
+      (DiskCovering.N21.Lower.Residual.Network.castMat (DiskCovering.N21.Lower.Residual.Network.edgeMatrix (anchorPairs c) c.angles.weights)) z = _
+    rw [DiskCovering.N21.Lower.Residual.Network.edgeMatrix_cast, Energy.Graph.networkEnergy_edgeNetwork]
     unfold weightedEnergy
     apply Finset.sum_congr rfl
     intro k _
@@ -294,4 +295,4 @@ theorem certificate_sound {n r p : ℕ} (c : Certificate n 14 r p)
   rw [heq] at hupper
   exact hlower.trans_le hupper
 
-end DiskCovering.N21.Residual.CappedMatrix
+end DiskCovering.N21.Lower.Residual.CappedMatrix

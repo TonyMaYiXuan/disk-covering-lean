@@ -9,7 +9,7 @@ public import DiskCovering.Energy.Analytic.ConcaveSupportCertificate
 All angles in this file are radians. The two sine factors may be scaled
 or held at pi/2: their zero endpoint derivative is retained explicitly.
 This file contains continuous real proofs and no finite matrix data. -/
-namespace DiskCovering.N23.Geometry.NormalHomogeneous
+namespace DiskCovering.N23.Lower.Geometry.NormalHomogeneous
 
 noncomputable section
 
@@ -26,7 +26,7 @@ theorem cosine_nonneg {x : ℝ} (hx : x ∈ halfDomain) : 0 ≤ Real.cos x :=
 
 theorem sine_tangent {a x : ℝ} (ha : a ∈ halfDomain) (hx : x ∈ halfDomain) :
     Real.sin x ≤ Real.sin a + Real.cos a * (x - a) :=
-  ConcaveSupportCertificate.le_tangent SharedEarPhase.sine_concave ha hx
+  Energy.Analytic.ConcaveSupportCertificate.le_tangent DiskCovering.N23.Lower.Geometry.SharedEarPhase.sine_concave ha hx
     (Real.hasDerivAt_sin a)
 
 theorem elastic_nonneg {x : ℝ} (hx : x ∈ positiveHalfDomain) : 0 ≤ elastic x :=
@@ -272,4 +272,4 @@ theorem angle_ratio_derivative_nonneg {a b da db x : ℝ}
   exact (le_div_iff₀ hroot).mpr hscaled
 
 end
-end DiskCovering.N23.Geometry.NormalHomogeneous
+end DiskCovering.N23.Lower.Geometry.NormalHomogeneous

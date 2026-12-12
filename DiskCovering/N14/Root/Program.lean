@@ -9,6 +9,7 @@ public import DiskCovering.N14.Root.RodBinding
 node labels and original 44 edge order. Every equality is constructed from
 these tables, rather than supplied as an unrelated zero polynomial. -/
 namespace DiskCovering.N14.Root.Program
+open Geometry.Basic (length)
 open PolynomialSemantics
 
 def z : Expr := .atom [0,1]

@@ -5,7 +5,7 @@ public import DiskCovering.N23.Upper.RodIdentities
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! Exact, same-root contact binding.  The 99 rods are reduced to seventeen
 primitive lengths.  Sixteen are algebraic circle identities throughout the
@@ -13,6 +13,9 @@ root box; the last is the actual seam equation.  No interval containing zero
 is ever used as an equality proof. -/
 
 namespace DiskCovering.N23.Upper
+open Root (boundary boundaryAt centersAt realization realizationAt reflectedCenter)
+open Geometry.Circle (mirror sqNorm_mirror)
+open Geometry.Basic (sqNorm vadd vsmul vsub)
 
 theorem centersAt_reflection (z : Root.Vector) (i : Fin 23) :
     centersAt z (reflectedCenter i) = mirror (centersAt z i) := by

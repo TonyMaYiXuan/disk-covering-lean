@@ -5,10 +5,10 @@ public import DiskCovering.N23.Lower.Geometry.SevenTwoLongMData
 @[expose] public section
 
 /-! Generated from the twelve prescribed seven-root radial bands. -/
-namespace DiskCovering.N23.Geometry.SevenTwoLongMCoverage
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.SevenTwoLongMCoverage
+open Energy.SupportCapacity Exact.Interval
 
-open SevenTwoLongMData
+open DiskCovering.N23.Lower.Geometry.SevenTwoLongMData
 noncomputable section
 
 theorem cover {s : ℝ} (hs : s ∈ Set.Icc (1 : ℝ) 5) :
@@ -26,4 +26,4 @@ theorem cover {s : ℝ} (hs : s ∈ Set.Icc (1 : ℝ) 5) :
   exact ⟨(lt_of_not_ge h0).le,hs.2⟩
 
 end
-end DiskCovering.N23.Geometry.SevenTwoLongMCoverage
+end DiskCovering.N23.Lower.Geometry.SevenTwoLongMCoverage

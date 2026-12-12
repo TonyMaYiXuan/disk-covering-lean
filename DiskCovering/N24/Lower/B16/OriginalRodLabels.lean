@@ -5,10 +5,13 @@ public import DiskCovering.N24.Lower.B16.ActualAnnulus
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.OriginalRodLabels
-open UnitDiskVoronoi PathExclusion
-open Kernels.SignedBudget
-abbrev V := StressPacket.V
+namespace DiskCovering.N24.Lower.B16.OriginalRodLabels
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B16.PathExclusion
+open DiskCovering.N24.Lower.Exact.Kernels.SignedBudget
+abbrev V := DiskCovering.N24.Lower.B16.StressPacket.V
 abbrev Site := Fin 24
 abbrev Port := Fin 16
 abbrev Face := Fin 40
@@ -16,7 +19,7 @@ abbrev Face := Fin 40
 def siteNode (j : Site) : V := ⟨j.val,by omega⟩
 def faceNode (f : Face) : V := ⟨40+f.val,by omega⟩
 def ownerNode (i : Port) : Site := ⟨i.val,by omega⟩
-def rodList (r : StressPacket.Row) : List (V×V) :=
+def rodList (r : DiskCovering.N24.Lower.B16.StressPacket.Row) : List (V×V) :=
   r.groups.flatMap (fun g => g.prices.map (fun x => (g.witness,x.1)))
 
 def legal (e : V×V) : Bool := decide (24≤e.1.val ∧ e.2.val<24 ∧
@@ -59,9 +62,9 @@ private theorem pin_end {k : Port} {v : V}
     rw [e,at_site,X.owners];exact Or.inl rfl
   · have e : v=siteNode (ownerNode (finRotate 16 k)) := Fin.ext (by
       change v.val = (finRotate 16 k).val
-      rw [FiniteDirectedCycles.finRotate_val]
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       simpa [pin] using a)
-    rw [e,at_site,X.owners,OriginalSwitchEnergy.next_port];exact Or.inr rfl
+    rw [e,at_site,X.owners,DiskCovering.N24.Lower.B16.OriginalSwitchEnergy.next_port];exact Or.inr rfl
 
 private theorem face_end {f : Face} {v : V} (h : legal (faceNode f,v)=true)
     (he : (faceNode f,v)∈es) : ∃ j∈(X.faces f).val,X.place v=D.center j := by
@@ -95,7 +98,7 @@ theorem physical_rod (hlegal : es.all legal=true) (e : V×V) (he : e∈es) :
     exact D.witness_rods _ hj
 end Match
 
-theorem group_pins (r : StressPacket.Row) (X : Match D hb (rodList r))
+theorem group_pins (r : DiskCovering.N24.Lower.B16.StressPacket.Row) (X : Match D hb (rodList r))
     (ok : (rodList r).all legal=true) (g : Group 80) (mem : g∈r.groups)
     (nonempty : g.prices≠[]) : PinsOnCover D X.place g := by
   have inc (v p) (h : (v,p)∈g.prices) : (g.witness,v)∈rodList r :=
@@ -119,8 +122,8 @@ theorem group_pins (r : StressPacket.Row) (X : Match D hb (rodList r))
     rw [eq] at m a
     exact X.face_end a m
 
-theorem path_excludes (hu : D.rho≤comparisonRadius) (r : PathExclusion.Row)
+theorem path_excludes (hu : D.rho≤comparisonRadius) (r : DiskCovering.N24.Lower.B16.PathExclusion.Row)
     (hr : r.check=true) (legal_rods : r.rods.all legal=true) (X : Match D hb r.rods) : False :=
-  PathExclusion.refutes_original D hb hu r hr X.place X.at_pin (X.physical_rod legal_rods)
+  DiskCovering.N24.Lower.B16.PathExclusion.refutes_original D hb hu r hr X.place X.at_pin (X.physical_rod legal_rods)
 
-end DiskCovering.N24.B16.OriginalRodLabels
+end DiskCovering.N24.Lower.B16.OriginalRodLabels

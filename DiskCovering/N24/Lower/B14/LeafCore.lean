@@ -6,9 +6,11 @@ public import DiskCovering.N24.Lower.B14.OwnerFan
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafCore
-open UnitDiskVoronoi CentralRootBlock CentralPatchBoundary CentralPatchIncidence CentralBarrier
-open InteriorVoronoiDegree TwoLayerBoundaryCount VoronoiFaceOrientation VoronoiStarBudget
+namespace DiskCovering.N24.Lower.B14.LeafCore
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.CentralPatch.CentralPatchIncidence DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 
 noncomputable section
 open scoped Classical
@@ -17,14 +19,14 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D)
 
 theorem guards_and_degree (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
     (hd : (deepSites D.center).card=1) :
-    (SupportCircle.used D C.rim).card=8 ∧ ∀ v∈deepSites D.center,(neighbors D.center v).card=6 := by
-  have lo := (OwnerFan.support_count D hR hb C).1 hk
-  have hi : (SupportCircle.used D C.rim).card ≤ 8 :=
+    (DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim).card=8 ∧ ∀ v∈deepSites D.center,(neighbors D.center v).card=6 := by
+  have lo := (DiskCovering.N24.Lower.B14.OwnerFan.support_count D hR hb C).1 hk
+  have hi : (DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim).card ≤ 8 :=
     (Minimality.OriginalCapacity.groups_le_shells D C.rim).trans_eq hk
-  have exclusion : (SupportCircle.used D C.rim).card ≠ 7 :=
-    SevenGuards.exclude D C hR hb hk hd
-  have eight : (SupportCircle.used D C.rim).card=8 := by omega
-  exact ⟨eight,SingleDeepArea.degree_six_eight_guards D C hR hb hk hd eight⟩
+  have exclusion : (DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim).card ≠ 7 :=
+    DiskCovering.N24.Lower.B14.SevenGuards.exclude D C hR hb hk hd
+  have eight : (DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim).card=8 := by omega
+  exact ⟨eight,DiskCovering.N24.Lower.B14.SingleDeepArea.degree_six_eight_guards D C hR hb hk hd eight⟩
 
 def shellOnly :=
   (faces D.center (originalBlock C.root)).filter (fun f => C.root.val∉f.val)
@@ -39,11 +41,11 @@ theorem two_shell_faces (hR : R≤comparisonRadius) (hb : D.B=14)
     ext f
     simp only [Finset.mem_filter,Finset.mem_univ,true_and]
     exact ⟨And.right,fun m=>⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      CentralPatchLink.deep_face_subset D.normalizedCover C.root (C.allDeep deep) C.rootDeep f m⟩,m⟩⟩
+      DiskCovering.Geometry.CentralPatch.CentralPatchLink.deep_face_subset D.normalizedCover C.root (C.allDeep deep) C.rootDeep f m⟩,m⟩⟩
   have n := incident_card_eq_neighbor_card D.normalizedCover (mem_interiorSites.mp C.root.property)
   rw [Fintype.card_subtype,sc] at n
   have eq := Finset.card_filter_add_card_filter_not (s:=Q) (fun f=>C.root.val∈f.val)
-  rw [full,n,SingleDeepArea.card_eight D C hk hd] at eq
+  rw [full,n,DiskCovering.N24.Lower.B14.SingleDeepArea.card_eight D C hk hd] at eq
   change (Q.filter (fun f=>C.root.val∉f.val)).card=2
   omega
 
@@ -163,7 +165,7 @@ private theorem pair_rim (hk : C.rim.size=8) {i j : Fin 8} (ne : i≠j) :
   have un (k : Fin 8) : (finRotate 8 k).cast hk.symm=finRotate C.rim.size (k.cast hk.symm) := by
     apply Fin.ext
     change (finRotate 8 k).val=(finRotate C.rim.size _).val
-    rw [FiniteDirectedCycles.finRotate_val,FiniteDirectedCycles.finRotate_val]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     change (k.val+1)%8=(k.val+1)%C.rim.size
     rw [hk]
   constructor
@@ -220,7 +222,7 @@ theorem original_pairs (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.siz
     have split := Finset.card_filter_add_card_filter_not (s:=faces D.center (originalBlock C.root))
       (fun f=>C.root.val∈f.val)
     change S.card+(shellOnly D C).card=_ at split
-    rw [two_shell_faces D C hR hb hk hd,SingleDeepArea.card_eight D C hk hd] at split
+    rw [two_shell_faces D C hR hb hk hd,DiskCovering.N24.Lower.B14.SingleDeepArea.card_eight D C hk hd] at split
     omega
   have injective : Set.InjOn L (↑S) := by
     intro a ha b hb eq
@@ -283,4 +285,4 @@ theorem original_pairs (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.siz
     by rw [same,Finset.card_image_iff.mpr injective,sc],same⟩
 
 end
-end DiskCovering.N24.B14.LeafCore
+end DiskCovering.N24.Lower.B14.LeafCore

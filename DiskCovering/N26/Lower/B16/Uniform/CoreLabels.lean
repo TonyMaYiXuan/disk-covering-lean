@@ -4,8 +4,9 @@ public import DiskCovering.N26.Lower.Classification.ActualCentral
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census
-open Classification.ActualCentral UnitDiskVoronoi CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralRootBlock
 open scoped Classical
 noncomputable section
 
@@ -65,4 +66,4 @@ theorem labelsForRim (index : Fin 8 ≃ Fin A.rim.size) (ten : (originalBlock A.
         simp [assign,i,j,free,w]
 
 end
-end DiskCovering.N26.Residual.B16Uniform.Census
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census

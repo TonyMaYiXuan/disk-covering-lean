@@ -13,14 +13,16 @@ cells; boundary and interior incidence are derived from their real witnesses.
 No abstract triangulated-disc hypothesis is used.
 -/
 
-namespace DiskCovering.N21.SixDisk.Geometry
+namespace DiskCovering.N21.Lower.Classification.SixDisk.Geometry
+open DiskCovering.Geometry.Basic (sqNorm unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence
-open DiskCovering.UnitDiskVoronoi.RadialFaceExtension
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension
 
 noncomputable section
 
@@ -215,10 +217,10 @@ theorem actual_faces_card_eq_four {centers : Fin 6 → Point}
       simp only [hb, ite_false]
       exact interior_pair_faces_card_two h hij hadj.2 hnot
   have heuler := voronoi_dual_euler centers hcenters h.no_four_cocircular
-  have htotal := FiniteFaceCount.face_count_from_euler 6 (voronoiEdges centers)
+  have htotal := DiskCovering.Geometry.FiniteComplex.FiniteFaceCount.face_count_from_euler 6 (voronoiEdges centers)
     (voronoiFaces centers) (actualBoundaryEdges C) hedge hface hpair hboundary hinc heuler
   have hbcard := actualBoundaryEdges_card C hthree
   omega
 
 end
-end DiskCovering.N21.SixDisk.Geometry
+end DiskCovering.N21.Lower.Classification.SixDisk.Geometry

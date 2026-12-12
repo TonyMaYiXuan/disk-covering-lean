@@ -4,10 +4,13 @@ public import DiskCovering.N26.Lower.Minimality.Leaf
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.LocalStars
-open Classification.ActualCentral UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle
-open CentralRootBlock TwoLayerBoundaryCount AttachmentGraph FoldChart InteriorVoronoiDegree
-open VoronoiFaceOrientation VoronoiPositiveStar VoronoiInteriorLink
+namespace DiskCovering.N26.Lower.Minimality.LocalStars
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N26.Lower.Minimality.AttachmentGraph DiskCovering.N26.Lower.Minimality.FoldChart DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPositiveStar DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped Classical
 noncomputable section
 
@@ -26,7 +29,7 @@ theorem TrueFace.unique {a b x y : Fin D.m} (h : TrueFace D a b x) (k : TrueFace
 theorem Star.corner {x p y : Fin D.m} (S : Star D x) (h : TrueFace D x y p) :
     ∃ i,S.node i 0=y ∧ S.node i 1=p := by
   obtain ⟨f,ff,edge⟩ := h
-  let F : VoronoiStarBudget.IncidentFace D.center x := ⟨f,by rw [ff]; simp⟩
+  let F : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget.IncidentFace D.center x := ⟨f,by rw [ff]; simp⟩
   obtain ⟨i,hi⟩ := S.face.surjective F
   have ef : (S.face i).val=f := congrArg Subtype.val hi
   have rad := S.radial i
@@ -82,4 +85,4 @@ theorem org_rebase {hb : D.B=14} {a b : Fin D.B} {s : ℕ}
   rw [D.boundary.owner_injective h,Nat.add_comm s t,Function.iterate_add_apply]
 
 end
-end DiskCovering.N26.Minimality.LocalStars
+end DiskCovering.N26.Lower.Minimality.LocalStars

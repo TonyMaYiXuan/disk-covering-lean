@@ -11,10 +11,12 @@ normalized covering and complete face table are equal to those carried by
 the interface.  In particular its coefficient-one source edges really
 belong to the computed III rim. -/
 
-namespace DiskCovering.N19.Classification.RawGeometry
+namespace DiskCovering.N19.Lower.Classification.RawGeometry
+open Geometry.Basic (PerturbationCurve SiteGeneralPosition cross length sqNorm unitDisk_iff vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.N19.Model UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount
-open VoronoiFaceOrientation FiniteBoundaryIntegral FiniteDirectedCycles
+open DiskCovering.N19.Lower.Classification.Model Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Rod.TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.FiniteComplex.FiniteBoundaryIntegral Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical BigOperators
 noncomputable section
 
@@ -22,7 +24,7 @@ theorem generalPosition {ρ : ℝ} (raw : RawCircle ρ) : SiteGeneralPosition ra
   injective := raw.sites_injective
   no_three := by
     intro i j k hij hjk hik
-    simpa only [PerturbationCurve.orientation, Model.orientation, cross, vsub]
+    simpa only [Geometry.Basic.PerturbationCurve.orientation, DiskCovering.N19.Lower.Classification.Model.orientation, cross, vsub]
       using raw.no_three_collinear i j k hij hjk hik
   no_four := raw.no_four_cocircular
   no_boundary_three := by
@@ -58,16 +60,16 @@ theorem interior_iff {ρ : ℝ} (raw : RawCircle ρ) (i : Fin (raw.B + raw.I)) :
   exact not_lt
 
 theorem faces_eq {ρ : ℝ} (raw : RawCircle ρ) :
-    raw.faces = FaceTable.actualFaces raw.sites := by
+    raw.faces = DiskCovering.N19.Lower.Classification.FaceTable.actualFaces raw.sites := by
   apply Finset.Subset.antisymm
   · intro f hf
-    exact (FaceTable.actualFaces_complete raw.covering (generalPosition raw) f
+    exact (DiskCovering.N19.Lower.Classification.FaceTable.actualFaces_complete raw.covering (generalPosition raw) f
       (raw.faces_ordered f hf)).mpr
       ((raw.faces_complete f (raw.faces_ordered f hf)).mp hf)
   · intro f hf
-    have ho := FaceTable.actualFaces_ordered hf
+    have ho := DiskCovering.N19.Lower.Classification.FaceTable.actualFaces_ordered hf
     exact (raw.faces_complete f ho).mpr
-      ((FaceTable.actualFaces_complete raw.covering (generalPosition raw) f ho).mp hf)
+      ((DiskCovering.N19.Lower.Classification.FaceTable.actualFaces_complete raw.covering (generalPosition raw) f ho).mp hf)
 
 theorem next_eq_rotate {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
     raw.next j = finRotate raw.k j := by
@@ -108,13 +110,13 @@ theorem cycleSiteIndex_surjective {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k 
 theorem inner_coefficient {ρ : ℝ} (raw : RawCircle ρ)
     (u v : Fin (raw.B + raw.I)) :
     (∑ f ∈ innerFaces raw.faces, ccwFaceCoefficient raw.sites f u v) =
-      (if (u, v) ∈ CentralPatchBoundary.rim raw.sites (interiorSites raw.sites)
+      (if (u, v) ∈ Geometry.CentralPatch.CentralPatchBoundary.rim raw.sites (interiorSites raw.sites)
         then (1 : ℤ) else 0) -
-      (if (v, u) ∈ CentralPatchBoundary.rim raw.sites (interiorSites raw.sites)
+      (if (v, u) ∈ Geometry.CentralPatch.CentralPatchBoundary.rim raw.sites (interiorSites raw.sites)
         then (1 : ℤ) else 0) := by
-  rw [faces_eq raw, FaceTable.sum_innerFaces (interior_iff raw)]
-  simp_rw [FaceTable.ccw_triple]
-  let fs := CentralPatchBoundary.faces raw.sites (interiorSites raw.sites)
+  rw [faces_eq raw, DiskCovering.N19.Lower.Classification.FaceTable.sum_innerFaces (interior_iff raw)]
+  simp_rw [DiskCovering.N19.Lower.Classification.FaceTable.ccw_triple]
+  let fs := Geometry.CentralPatch.CentralPatchBoundary.faces raw.sites (interiorSites raw.sites)
   let es := allEdges fs (fun f => directedEdges (positiveTriangle f))
   have hcount (a b : Fin (raw.B + raw.I)) :
       (∑ f ∈ fs, if (a, b) ∈ directedEdges (positiveTriangle f)
@@ -151,7 +153,7 @@ theorem inner_coefficient {ρ : ℝ} (raw : RawCircle ρ)
 
 theorem cycle_edge_rim {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
     (raw.cycleSiteIndex j, raw.cycleSiteIndex (raw.next j)) ∈
-      CentralPatchBoundary.rim raw.sites (interiorSites raw.sites) := by
+      Geometry.CentralPatch.CentralPatchBoundary.rim raw.sites (interiorSites raw.sites) := by
   have hc := raw.cycle_source j
   change (∑ f ∈ innerFaces raw.faces, ccwFaceCoefficient raw.sites f
     (raw.cycleSiteIndex j) (raw.cycleSiteIndex (raw.next j))) = 1 at hc
@@ -161,7 +163,7 @@ theorem cycle_edge_rim {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
   split_ifs at hc <;> norm_num at hc
 
 def cycle {ρ : ℝ} (raw : RawCircle ρ) :
-    SimpleCycle (CentralPatchBoundary.rim raw.sites (interiorSites raw.sites)) where
+    SimpleCycle (Geometry.CentralPatch.CentralPatchBoundary.rim raw.sites (interiorSites raw.sites)) where
   length := raw.k
   length_pos := by have := raw.cycle_min; omega
   vertex := raw.cycleSiteIndex
@@ -174,13 +176,13 @@ def cycle {ρ : ℝ} (raw : RawCircle ρ) :
 theorem interior_walk {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
     {a b : Fin (raw.B + raw.I)}
     (ha : a ∈ interiorSites raw.sites) (hb : b ∈ interiorSites raw.sites) :
-    ∃ p : (VoronoiInteriorLink.siteGraph raw.sites).Walk a b,
+    ∃ p : (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph raw.sites).Walk a b,
       ∀ z ∈ p.support, z ∈ interiorSites raw.sites := by
   obtain ⟨ia, rfl⟩ := cycleSiteIndex_surjective raw hall a ha
   obtain ⟨ib, rfl⟩ := cycleSiteIndex_surjective raw hall b hb
-  obtain ⟨p, hp⟩ := CycleWalks.path (by have := raw.cycle_min; omega)
-    (VoronoiInteriorLink.siteGraph raw.sites) raw.cycleSiteIndex
-    (fun j => (CentralPatchBoundary.rim_endpoints (normalized raw) ((cycle raw).edge_mem j)).2.2)
+  obtain ⟨p, hp⟩ := DiskCovering.N19.Lower.Classification.CycleWalks.path (by have := raw.cycle_min; omega)
+    (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph raw.sites) raw.cycleSiteIndex
+    (fun j => (Geometry.CentralPatch.CentralPatchBoundary.rim_endpoints (normalized raw) ((cycle raw).edge_mem j)).2.2)
     ia ib
   refine ⟨p, ?_⟩
   intro z hz
@@ -192,16 +194,16 @@ theorem avoiding_walk {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
     (hv : v ∈ interiorSites raw.sites)
     (ha : a ∈ interiorSites raw.sites) (hb : b ∈ interiorSites raw.sites)
     (hav : a ≠ v) (hbv : b ≠ v) :
-    ∃ p : (VoronoiInteriorLink.siteGraph raw.sites).Walk a b,
+    ∃ p : (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph raw.sites).Walk a b,
       (∀ z ∈ p.support, z ∈ interiorSites raw.sites) ∧ v ∉ p.support := by
   obtain ⟨iv, rfl⟩ := cycleSiteIndex_surjective raw hall v hv
   obtain ⟨ia, rfl⟩ := cycleSiteIndex_surjective raw hall a ha
   obtain ⟨ib, rfl⟩ := cycleSiteIndex_surjective raw hall b hb
-  obtain ⟨p, hp, hvp⟩ := CycleWalks.avoiding_path
+  obtain ⟨p, hp, hvp⟩ := DiskCovering.N19.Lower.Classification.CycleWalks.avoiding_path
     (by have := raw.cycle_min; omega)
-    (VoronoiInteriorLink.siteGraph raw.sites) raw.cycleSiteIndex
+    (Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph raw.sites) raw.cycleSiteIndex
     (cycleSiteIndex_injective raw)
-    (fun j => (CentralPatchBoundary.rim_endpoints (normalized raw) ((cycle raw).edge_mem j)).2.2)
+    (fun j => (Geometry.CentralPatch.CentralPatchBoundary.rim_endpoints (normalized raw) ((cycle raw).edge_mem j)).2.2)
     iv ia ib (fun he => hav (congrArg raw.cycleSiteIndex he))
     (fun he => hbv (congrArg raw.cycleSiteIndex he))
   refine ⟨p, ?_, hvp⟩
@@ -210,4 +212,4 @@ theorem avoiding_walk {ρ : ℝ} (raw : RawCircle ρ) (hall : raw.k = raw.I)
   exact cycleSiteIndex_mem raw i
 
 end
-end DiskCovering.N19.Classification.RawGeometry
+end DiskCovering.N19.Lower.Classification.RawGeometry

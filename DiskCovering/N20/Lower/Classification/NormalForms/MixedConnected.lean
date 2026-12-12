@@ -10,9 +10,11 @@ remaining inner boundary is the supported simple ring and has one constant
 coefficient.  Subtracting that coefficient and using actual site-link
 connectivity forces the same label on every mixed face. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.MixedFaces
+namespace DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount SupportedCycle FiniteLinkEuler FiniteCycleFilling
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.SupportedCycle Geometry.FiniteComplex.FiniteLinkEuler Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -97,7 +99,7 @@ theorem ring_chain_constant (chain : ActualEdge D.prepared.center → ZMod 2)
   let zero : Fin E.k := ⟨0,by have := E.k_lower; omega⟩
   have hzero (i : Fin E.k) : E.next^[i.val] zero=i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_iterate_val]
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val]
     simp [zero,Nat.mod_eq_of_lt i.isLt]
   intro i j
   have hi := hiter zero i.val
@@ -162,11 +164,11 @@ theorem actual_labels_constant (hRU : R ≤ radiusUpper)
       by_cases hbv : b=v
       · exact ⟨c,hc,by intro hcv; exact hbc (hbv.trans hcv.symm)⟩
       · exact ⟨b,hb,hbv⟩
-    have hadjA : (UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj v a :=
+    have hadjA : (Geometry.UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj v a :=
       ⟨hav.symm,f.val.witness,
         f.val.witness_mem D.prepared.general_position.no_three v hvf,
         f.val.witness_mem D.prepared.general_position.no_three a haf⟩
-    have hadjB : (UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj v b :=
+    have hadjB : (Geometry.UnitDiskVoronoi.actualLinkSkeleton D.prepared.center).Adj v b :=
       ⟨hbv.symm,g.witness,
         g.witness_mem D.prepared.general_position.no_three v hvg,
         g.witness_mem D.prepared.general_position.no_three b hbg⟩
@@ -213,7 +215,7 @@ theorem all_mixed_faces_form_one_cycle (hRU : R ≤ radiusUpper)
     ∃ xs : List (Face D.prepared.center), xs.Nodup ∧ 3 ≤ xs.length ∧
       (∀ f, f ∈ xs) ∧
       ∀ f g,(graph D.prepared.center).Adj f g ↔
-        s(f,g) ∈ (FiniteLinkOrder.cyclePairs xs).map (fun fg => s(fg.1,fg.2)) :=
+        s(f,g) ∈ (Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map (fun fg => s(fg.1,fg.2)) :=
   actual_ordered_cycle (D.boundaryModel hRU) (actual_connected E hRU hcomplete)
 
 theorem actual_iii_complete (hRU : R ≤ radiusUpper)
@@ -233,8 +235,8 @@ theorem actual_mixed_cycle (hRU : R ≤ radiusUpper) :
     ∃ xs : List (Face D.prepared.center), xs.Nodup ∧ 3 ≤ xs.length ∧
       (∀ f, f ∈ xs) ∧
       ∀ f g,(graph D.prepared.center).Adj f g ↔
-        s(f,g) ∈ (FiniteLinkOrder.cyclePairs xs).map (fun fg => s(fg.1,fg.2)) :=
+        s(f,g) ∈ (Geometry.FiniteComplex.FiniteLinkOrder.cyclePairs xs).map (fun fg => s(fg.1,fg.2)) :=
   all_mixed_faces_form_one_cycle E hRU (actual_iii_complete E hRU)
 
 end
-end DiskCovering.N20.Classification.NormalForms.MixedFaces
+end DiskCovering.N20.Lower.Classification.NormalForms.MixedFaces

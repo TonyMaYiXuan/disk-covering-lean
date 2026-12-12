@@ -5,16 +5,18 @@ public import DiskCovering.N26.Lower.B16.Ring.Ordinary
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16CapFree
-open B16Ring B16Ring.Metric B16Uniform B16Spatial Classification.Uniform Classification.ActualCentral
-open Candidate CompactData UnitDiskVoronoi CentralRootBlock TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.CapFree.Residual.B16CapFree
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric Uniform.Residual.B16Uniform Spatial.Residual.B16Spatial Classification.Uniform Classification.ActualCentral
+open DiskCovering.N26.Lower.Candidate Exact.Certificate.CompactStream DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 structure Entry where
   word : List Nat
   rows : Array (Constraint × Nat)
 
 def Entry.faces (e : Entry) := ringFaces (wordPins e.word) ++ ordinaryFaces e.word
-def Entry.system (e : Entry) : B16Spatial.System := ⟨e.faces,e.rows⟩
+def Entry.system (e : Entry) : Spatial.Residual.B16Spatial.System := ⟨e.faces,e.rows⟩
 def Entry.check (e : Entry) : Bool := if e.rows.isEmpty then !consistent e.faces else e.system.ok
 
 def readEntry : Reader Entry := fun c => do
@@ -36,7 +38,7 @@ theorem valid_entry (code : Payload) (ok : valid code=true) (e : Entry) (h : e�
 theorem sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hb : D.B=16) (full : originalBlock A.root=interiorSites D.center) (uncap : IsEmpty (OwnerFace D.center))
     (small : A.rim.size≤10) (cut : Fin A.rim.size) (cap : R≤workingUpper) (e : Entry)
-    (ok : e.check=true) (hit : e.word=B16Ring.word D A hb cut) : False := by
+    (ok : e.check=true) (hit : e.word=Ring.Residual.B16Ring.word D A hb cut) : False := by
   have sub : ∀f∈e.faces, f∈centralNet (positions D A hb cut) (centralCode D A hb cut) ++
       fanFaces D A hb full cut := by
     intro f hf
@@ -51,4 +53,4 @@ theorem sound {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center 
     simp only [yes,Bool.not_true,Bool.false_eq_true] at ok
   · exact system_excludes e.system T cap ok
 
-end DiskCovering.N26.Residual.B16CapFree
+end DiskCovering.N26.Lower.B16.CapFree.Residual.B16CapFree

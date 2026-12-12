@@ -4,10 +4,10 @@ public import DiskCovering.N26.Lower.Candidate.StationaryLiftData
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.StationaryLift
 
 open scoped BigOperators Matrix
-open _root_.DiskCovering.Interval IntervalMatrixPositive
+open Exact.Interval Energy.Graph.IntervalMatrixPositive
 noncomputable section
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
 attribute [local instance] Matrix.linftyOpNormedRing
@@ -47,8 +47,8 @@ theorem bounds_check : (∀ i : Orbit, ∑ j, absUpper (defectBox i j) ≤ 1/2) 
     (∀ i : Orbit, absUpper (correctedShift i) ≤ 1/10^33) := by decide +kernel
 
 theorem defect_small :
-    HarmonicResponse.rowNorm (1-Y*frame Root.coordinates) ≤ 1/2 := by
-  apply HarmonicResponse.rowNorm_le _ (by norm_num)
+    Exact.Matrix.HarmonicResponse.rowNorm (1-Y*frame Root.coordinates) ≤ 1/2 := by
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by norm_num)
   intro i
   calc
     ∑ j, |(1-Y*frame Root.coordinates) i j| ≤ ∑ j, (absUpper (defectBox i j) : ℝ) :=
@@ -98,4 +98,4 @@ theorem multipliers_sum : ∑ j, multipliers j = 1 := by
   simp [multipliers,contactOrbit,Fin.sum_univ_succ]; ring
 
 end
-end DiskCovering.N26.Candidate.StationaryLift
+end DiskCovering.N26.Lower.Candidate.StationaryLift

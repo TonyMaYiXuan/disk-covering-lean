@@ -7,14 +7,15 @@ import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Lower.Candidate
+open Root (boundary_contact halfChord halfChord_in_branch_box radius radius_in_branch_box)
 
-open Construction
+open Root.Construction
 
 noncomputable section
 
 /-- The sum of the nine disk-rod budgets and two diameter budgets. -/
-def rodBudget (S : Network.Stress) (r : ℝ) : ℝ :=
+def rodBudget (S : DiskCovering.N5.Lower.Energy.Network.Stress) (r : ℝ) : ℝ :=
   (2 + 2*S.rightOuter + 2*S.rightInner + 2*S.leftOuter + S.leftInner + 8*S.ear) * r^2
 
 private theorem reflect_sqDist (p c : Point) :
@@ -28,8 +29,8 @@ private theorem sqDist_comm (p c : Point) : sqDist p c = sqDist c p := by
   ring
 
 /-- All nine center-to-contact distances and both diameter bounds are tight. -/
-theorem candidate_rod_budget (S : Network.Stress) :
-    Network.rodEnergy S candidateAnchors (right radius halfChord) (left radius halfChord)
+theorem candidate_rod_budget (S : DiskCovering.N5.Lower.Energy.Network.Stress) :
+    DiskCovering.N5.Lower.Energy.Network.rodEnergy S candidateAnchors (right radius halfChord) (left radius halfChord)
       (reflect (right radius halfChord)) (inner halfChord) = rodBudget S radius := by
   let r := radius
   let u := halfChord
@@ -44,12 +45,12 @@ theorem candidate_rod_budget (S : Network.Stress) :
   have hL3 := left_join3 hu0 hur hu1 hr1 boundary_contact
   have hS2 := (shoulder_contacts hu0 hur hu1 hr1).1
   have hChord : sqDist (join2 r u) (join3 r u) = 4*r^2 := by
-    have h := (CirclePairInnerPoint.midpoint_distance (join2 r u) (join3 r u)).1
+    have h := (Geometry.Circle.CirclePairInnerPoint.midpoint_distance (join2 r u) (join3 r u)).1
     change sqDist (shoulder r u) (join2 r u) = _ at h
     rw [sqDist_comm (shoulder r u)] at h
     linarith only [h, hS2]
   have hflip1 : reflect (1,0) = (1,0) := by simp [reflect]
-  have hflipi : reflect (inner u) = inner u := by simp [reflect, Construction.inner]
+  have hflipi : reflect (inner u) = inner u := by simp [reflect, Root.Construction.inner]
   have hflipL : reflect (left r u) = left r u := by simp [reflect, left]
   have hL3' : sqDist (reflect (join3 r u)) (left r u) = r^2 := by
     rw [← hflipL, reflect_sqDist]
@@ -62,11 +63,11 @@ theorem candidate_rod_budget (S : Network.Stress) :
     exact hRi
   have hChord' : sqDist (join3 r u) (join2 r u) = 4*r^2 := by
     exact (sqDist_comm _ _).trans hChord
-  unfold Network.rodEnergy rodBudget
+  unfold DiskCovering.N5.Lower.Energy.Network.rodEnergy rodBudget
   dsimp only [r, u] at hR1 hR2 hRi hLi hL3 hL3' hR1' hRi' hChord hChord'
   simp [candidateAnchors, reflect_sqDist, hR1, hR2, hRi, hLi, hL3, hL3', hR1',
     hRi', hChord, hChord']
   ring
 
 end
-end DiskCovering.N5
+end DiskCovering.N5.Lower.Candidate

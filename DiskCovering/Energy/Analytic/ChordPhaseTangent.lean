@@ -13,9 +13,9 @@ sample of lengths.  The separate finite perimeter gate checks the actual
 quantity 2 k sin(2π/k), in the same normalized length units.
 -/
 
-namespace DiskCovering.ChordPhaseCertificate
+namespace DiskCovering.Energy.Analytic.ChordPhaseCertificate
 
-open DiskCovering.Interval
+open Exact.Interval
 
 noncomputable def value (ℓ : ℝ) : ℝ := Real.arcsin (ℓ/2)/Real.pi
 noncomputable def phaseRoot (ℓ : ℝ) : ℝ := Real.sqrt (4-ℓ^2)
@@ -90,9 +90,9 @@ theorem hasDerivAt_value {ℓ : ℝ} (hℓ : ℓ∈Set.Ioo (0 : ℝ) 2) :
   have hh := ((Real.hasDerivAt_arcsin (by linarith [hℓ.1] : ℓ/2≠-1)
     (by linarith [hℓ.2] : ℓ/2≠1)).comp ℓ ((hasDerivAt_id ℓ).div_const 2)).div_const Real.pi
   have hroot : Real.sqrt (1-(ℓ/2)^2)=phaseRoot ℓ/2 := by
-    have h := SupportCapacity.arcsin_root_normalize (j := 0) (c := ℓ) (T := 2)
+    have h := DiskCovering.Energy.SupportCapacity.arcsin_root_normalize (j := 0) (c := ℓ) (T := 2)
       hℓ.1 (by simpa using hℓ.2)
-    norm_num [SupportCapacity.profileRoot] at h
+    norm_num [DiskCovering.Energy.SupportCapacity.profileRoot] at h
     simpa [phaseRoot] using h
   have hpos := phaseRoot_pos hℓ
   convert hh using 1 <;> try rfl
@@ -153,7 +153,7 @@ theorem root_contains {c : Certificate} (h : check c=true) :
     have hh := pointBounds_contains (4-c.anchor^2)
     push_cast at hh
     exact hh
-  exact Interval.sqrt hroot ha
+  exact Exact.Interval.sqrt hroot ha
 
 theorem derivative_contains {c : Certificate} (h : check c=true) :
     Contains (derivativeBox c) (first c.anchor) := by
@@ -216,4 +216,4 @@ theorem perimeter_sound {c : PerimeterCertificate} (h : checkPerimeter c=true) :
 
 
 end
-end DiskCovering.ChordPhaseCertificate
+end DiskCovering.Energy.Analytic.ChordPhaseCertificate

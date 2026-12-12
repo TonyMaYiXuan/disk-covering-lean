@@ -4,9 +4,10 @@ public import DiskCovering.N26.Lower.Residual.StarEarArc
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.EarArc
+namespace DiskCovering.N26.Lower.Residual.Star.EarArc
+open DiskCovering.N26.Lower.Exact (workingUpper_pos)
 
-open _root_.DiskCovering.Interval Radical Envelope Six HarmonicCircleMass VectorAngle
+open DiskCovering.Exact.Interval DiskCovering.N26.Lower.Residual.Star.Radical DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six Geometry.Circle.HarmonicCircleMass Geometry.Basic.VectorAngle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -21,7 +22,7 @@ def Price.cap (r : Price) (marked near : Bool) : ℚ :=
   if near then (if marked then r.shoulder else r.near) else r.far
 
 def Price.cost (r : Price) (marked : Bool) (a : Association) : ℝ :=
-  let angle := VectorAngle.angle a.w a.x
+  let angle := Geometry.Basic.VectorAngle.angle a.w a.x
   let paid := r.phi a.T
   let star := (r.μ:ℝ)*r.star a
   let own := r.owner a.O
@@ -39,7 +40,7 @@ def Price.cell (r : Price) (t : Bounds) (v lo hi : ℚ) : Bool :=
     (e+sh+r.μ*v+p≤r.near ∧ f+r.μ*v+3/2*p+r.mix*radiusCap t.lo≤r.shoulder))))
 
 def Price.checkT (r : Price) (t : Bounds) (v : ℚ) : Bool :=
-  (decide (2+r.hi<t.lo) || Six.starCheck r.β r.γ r.lo r.hi t v) &&
+  (decide (2+r.hi<t.lo) || DiskCovering.N26.Lower.Residual.Star.Six.starCheck r.β r.γ r.lo r.hi t v) &&
     smallTree (r.cell t v) 21 (326/100) (427/100)
 
 theorem Price.checkT_sound (r : Price) (hp : r.good) {t : Bounds} {v : ℚ}
@@ -53,8 +54,8 @@ theorem Price.checkT_sound (r : Price) (hp : r.good) {t : Bounds} {v : ℚ}
   have sc (hn : a.near=true) : r.star a≤(v:ℝ) := by
     rcases Bool.or_eq_true_iff.mp st with erased|tree
     · exact False.elim (cant hn (of_decide_eq_true erased))
-    · rw [Row.star,ite_eq_left hn]
-      exact Six.starCheck_sound hp.1.2.2.2.1.le hp.1.1 tree a ht hx hn
+    · rw [Six.Row.star,ite_eq_left hn]
+      exact DiskCovering.N26.Lower.Residual.Star.Six.starCheck_sound hp.1.2.2.2.1.le hp.1.1 tree a ht hx hn
   refine (smallTree_sound (P:=fun o => o=a.O → r.cost m a≤(r.cap m a.near:ℝ)) ?_ ot
     (by
       have bounds : (326/100:ℝ)≤a.O ∧ a.O≤(427/100:ℝ) := a.o_range
@@ -80,7 +81,7 @@ theorem Price.checkT_sound (r : Price) (hp : r.good) {t : Bounds} {v : ℚ}
   have costF : (1-(r.mix:ℝ))*(endpointUp O t:ℝ)+(r.phiUp t:ℝ)+(r.ownerUp O:ℝ)/2≤(r.far:ℝ) := by exact_mod_cast far
   cases h : a.near with
   | false =>
-    have z : r.star a=0 := by simp [Row.star,h]
+    have z : r.star a=0 := by simp [Six.Row.star,h]
     rw [middle h]
     simp only [Price.cost,Price.cap,h,z,ite_true,Bool.false_eq_true,ite_false,mul_zero,add_zero]
     linarith only [mixE,sh,op,costF]
@@ -114,14 +115,14 @@ theorem Price.verifyTable_sound (r : Price) (hp : r.good) (f : Table) {l h : ℚ
     · exact ihl lc ⟨ht.1,cut⟩
     · exact ihr rc ⟨le_of_not_ge cut,ht.2⟩
 
-def Price.verify (r : Price) (code : CompactData.Payload) : Bool :=
-  decide r.good && decide (6*r.near+r.shoulder+r.far+9*r.unused<Row.piLo*r.total) && r.unusedCheck &&
-    match CompactData.parse code (readTable 22) with
+def Price.verify (r : Price) (code : Exact.Certificate.CompactStream.Payload) : Bool :=
+  decide r.good && decide (6*r.near+r.shoulder+r.far+9*r.unused<Six.Row.piLo*r.total) && r.unusedCheck &&
+    match Exact.Certificate.CompactStream.parse code (readTable 22) with
     | some f => r.verifyTable f (126/100) (427/100)
     | none => false
 
-theorem Price.bounds (r : Price) {code : CompactData.Payload} (ok : r.verify code=true) :
-    r.good ∧ 6*r.near+r.shoulder+r.far+9*r.unused<Row.piLo*r.total ∧
+theorem Price.bounds (r : Price) {code : Exact.Certificate.CompactStream.Payload} (ok : r.verify code=true) :
+    r.good ∧ 6*r.near+r.shoulder+r.far+9*r.unused<Six.Row.piLo*r.total ∧
     (∀ o : ℝ,o∈Set.Icc (326/100:ℝ) (427/100) → r.owner o≤(r.unused:ℝ)) ∧
     ∀ a : Association,a.X∈Set.Icc (r.lo:ℝ) (r.hi:ℝ) → ∀ m : Bool,(a.near=false → m=true) →
       r.cost m a≤(r.cap m a.near:ℝ) := by
@@ -136,7 +137,7 @@ theorem Price.bounds (r : Price) {code : CompactData.Payload} (ok : r.verify cod
     obtain ⟨pos,u⟩ := of_decide_eq_true h
     exact (r.owner_sound good.1 pos hx).trans (by exact_mod_cast u)
   · intro a hx m mid
-    cases he : CompactData.parse code (readTable 22) with
+    cases he : Exact.Certificate.CompactStream.parse code (readTable 22) with
     | none => simp [he] at tree
     | some f =>
       have bounds : (126/100:ℝ)≤a.T ∧ a.T≤(427/100:ℝ) := a.t_range
@@ -145,4 +146,4 @@ theorem Price.bounds (r : Price) {code : CompactData.Payload} (ok : r.verify cod
       exact r.verifyTable_sound good f (by simpa [he] using tree) a inside hx m mid
 
 end
-end DiskCovering.N26.Residual.Star.EarArc
+end DiskCovering.N26.Lower.Residual.Star.EarArc

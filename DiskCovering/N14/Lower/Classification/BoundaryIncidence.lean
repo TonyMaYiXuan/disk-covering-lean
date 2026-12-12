@@ -10,10 +10,12 @@ one-face pairs are precisely the cyclic outer edges and every other real
 pair has two actual faces. The cycle's given arcs are proved exhaustive here
 from their strict order and period; no exactness field is postulated. -/
 
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (Rotation sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 noncomputable section
 
 private theorem consecutive_interval {n : ℕ} (hn : 0 < n)
@@ -39,6 +41,8 @@ private theorem consecutive_interval {n : ℕ} (hn : 0 < n)
       exact ⟨i.succ, hi0, hi1⟩
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (Rotation sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
@@ -116,12 +120,12 @@ theorem boundary_pair_is_switch (hρ : ρ < radiusMajorant)
       rw [D.next_previous] at he
       rw [he, ← hleft]
       exact hup.symm
-    · exact ⟨k, by simpa only [BoundaryCycle.switch, hright] using hup.symm⟩
+    · exact ⟨k, by simpa only [DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch, hright] using hup.symm⟩
   obtain ⟨a, hpa⟩ := hpSwitch
   have ha := D.cycle.switch_cells a
   have hcount : 2 ≤ D.boundaryCount := by have := D.ten_le_boundaryCount hρ; omega
   have hne := D.cycle.neighbor_labels_ne hcount a
-  have howners := RadialBoundaryVertices.boundary_switch_owners D.prepared.normalizedCover
+  have howners := DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices.boundary_switch_owners D.prepared.normalizedCover
     hne (D.cycle.switch_unit a) ha.1 ha.2
   have hiowners := howners i (by simpa only [hpa] using hi)
   have hjowners := howners j (by simpa only [hpa] using hj)
@@ -138,7 +142,7 @@ theorem outer_edge_unique_face (hρ : ρ < radiusMajorant) (k : Fin D.boundaryCo
   have hcount : 2 ≤ D.boundaryCount := by have := D.ten_le_boundaryCount hρ; omega
   have hhalf : ρ < 1 / 2 := hρ.trans
     (radiusMajorant_lt_one_third.trans (by norm_num))
-  exact BoundaryPairFaces.unique_face_of_boundary_contact D.prepared hhalf
+  exact DiskCovering.N14.Lower.Geometry.BoundaryPairFaces.unique_face_of_boundary_contact D.prepared hhalf
     (D.cycle.neighbor_labels_ne hcount k) (D.cycle.switch k) (D.cycle.switch_unit k)
     (D.cycle.switch_cells k).1 (D.cycle.switch_cells k).2
 
@@ -149,11 +153,11 @@ theorem other_pair_two_faces (hρ : ρ < radiusMajorant)
          (j = D.cycle.owner k ∧ i = D.cycle.owner (D.cycle.next k)))) :
     ∃ f g : D.prepared.toPreparedCover.Face,
       f ≠ g ∧ i ∈ f.val ∧ j ∈ f.val ∧ i ∈ g.val ∧ j ∈ g.val := by
-  apply ActualPairSupport.two_faces_of_no_boundary_pair D.prepared.toPreparedCover hedge
+  apply DiskCovering.N14.Lower.Geometry.ActualPairSupport.two_faces_of_no_boundary_pair D.prepared.toPreparedCover hedge
   intro p hp hcells
   obtain ⟨k, _, hk⟩ := D.boundary_pair_is_switch hρ hedge.1 p hp hcells.1 hcells.2
   exact hnot k hk
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

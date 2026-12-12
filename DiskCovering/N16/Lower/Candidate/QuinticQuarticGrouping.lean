@@ -10,15 +10,15 @@ meta import DiskCovering.N16.Lower.NativeKernel
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticQuarticGrouping
+namespace DiskCovering.N16.Lower.Candidate.QuinticQuarticGrouping
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticCoefficientFast
-open DiskCovering.N16.Candidate.QuinticFourierBinding
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast
+open DiskCovering.N16.Lower.Candidate.QuinticFourierBinding
 
 abbrev AnchorIndex := Fin 12
 abbrev ModeIndex := Fin 2278
@@ -42,7 +42,7 @@ theorem quartic_flat_lt (p : QuarticIndex) : quarticFlat p < 20736 := by
 
 def quarticModeIndices : Array Nat :=
   Array.ofFn (fun n : Fin 20736 =>
-    modeIndexOf (Candidate.QuinticCoefficientFast.quarticFrequency
+    modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
       (quarticDecode n).1.1 (quarticDecode n).1.2
       (quarticDecode n).2.1 (quarticDecode n).2.2))
 
@@ -62,7 +62,7 @@ def quarticModeCheck : Bool :=
     let p := quarticDecode n
     decide (quarticModeIndices[n.val]! < 2278 ∧
       modeMatchesNat
-        (Candidate.QuinticCoefficientFast.quarticFrequency
+        (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
           p.1.1 p.1.2 p.2.1 p.2.2)
         (quarticModeIndices[n.val]!) = true))
 
@@ -100,10 +100,10 @@ private theorem quarticDecode_flat (p : QuarticIndex) :
 
 private theorem quarticModeIndices_get_flat (i j k l : AnchorIndex) :
     quarticModeIndices[quarticFlat ((i, j), (k, l))]! =
-      modeIndexOf (Candidate.QuinticCoefficientFast.quarticFrequency i j k l) := by
+      modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency i j k l) := by
   let n : Fin 20736 := ⟨quarticFlat ((i, j), (k, l)), quartic_flat_lt ((i, j), (k, l))⟩
   have h := array_ofFn_get! (fun n : Fin 20736 =>
-    modeIndexOf (Candidate.QuinticCoefficientFast.quarticFrequency
+    modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
       (quarticDecode n).1.1 (quarticDecode n).1.2
       (quarticDecode n).2.1 (quarticDecode n).2.2)) n
   have hdec : quarticDecode n = ((i, j), (k, l)) := quarticDecode_flat ((i, j), (k, l))
@@ -188,7 +188,7 @@ private theorem quarticLoopL_eq_range (i j k l : Nat)
         have hdec : quarticDecode ⟨idx, hidx⟩ = ((⟨i, hi⟩, ⟨j, hj⟩), (⟨k, hk⟩, ⟨l, hlt⟩)) := by
           simpa [hflat] using quarticDecode_flat ((⟨i, hi⟩, ⟨j, hj⟩), (⟨k, hk⟩, ⟨l, hlt⟩))
         have hkey : quarticModeIndices[idx]! =
-            modeIndexOf (Candidate.QuinticCoefficientFast.quarticFrequency
+            modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
               ⟨i, hi⟩ ⟨j, hj⟩ ⟨k, hk⟩ ⟨l, hlt⟩) := by
           simpa [hflat] using quarticModeIndices_get_flat ⟨i, hi⟩ ⟨j, hj⟩ ⟨k, hk⟩ ⟨l, hlt⟩
         have hstep : addQuartic ⟨i, hi⟩ ⟨j, hj⟩ ⟨k, hk⟩ ⟨l, hlt⟩ acc =
@@ -310,7 +310,7 @@ private theorem quartic_accumulator_binding_core :
 private def quarticPosOk (pos : ModeIndex) : Bool :=
   let m := sortedModeIndices[pos.val]!
   if hm : m < 2278 then
-    let f := (QuinticData.modes ⟨m, hm⟩).frequency
+    let f := (DiskCovering.N16.Lower.Candidate.QuinticData.modes ⟨m, hm⟩).frequency
     decide (sortedModeKeys[pos.val]! = frequencyKey f ∧
       ∀ d : AnchorIndex, -2 ≤ f d ∧ f d ≤ 2)
   else false
@@ -324,10 +324,10 @@ private theorem quarticPosCheck_true : quarticPosCheck = true := by
 private theorem quarticPos_sound (pos : ModeIndex) :
     ∃ (hm : sortedModeIndices[pos.val]! < 2278),
       sortedModeKeys[pos.val]! =
-        frequencyKey (QuinticData.modes ⟨sortedModeIndices[pos.val]!, hm⟩).frequency ∧
+        frequencyKey (DiskCovering.N16.Lower.Candidate.QuinticData.modes ⟨sortedModeIndices[pos.val]!, hm⟩).frequency ∧
       ∀ d : AnchorIndex,
-        -2 ≤ (QuinticData.modes ⟨sortedModeIndices[pos.val]!, hm⟩).frequency d ∧
-          (QuinticData.modes ⟨sortedModeIndices[pos.val]!, hm⟩).frequency d ≤ 2 := by
+        -2 ≤ (DiskCovering.N16.Lower.Candidate.QuinticData.modes ⟨sortedModeIndices[pos.val]!, hm⟩).frequency d ∧
+          (DiskCovering.N16.Lower.Candidate.QuinticData.modes ⟨sortedModeIndices[pos.val]!, hm⟩).frequency d ≤ 2 := by
   have h := (allFin_eq_true_iff _).mp (by simpa [quarticPosCheck] using quarticPosCheck_true) pos
   dsimp only [quarticPosOk] at h
   split_ifs at h with hm
@@ -481,29 +481,29 @@ private theorem firstSignAux_pm_one (a : AnchorIndex → Int) (n : Nat) :
     exact Or.inl rfl
 
 private theorem quarticFrequency_bounds (i j k l d : AnchorIndex) :
-    -2 ≤ Candidate.QuinticCoefficientFast.quarticFrequency i j k l d ∧
-      Candidate.QuinticCoefficientFast.quarticFrequency i j k l d ≤ 2 := by
-  unfold Candidate.QuinticCoefficientFast.quarticFrequency
-    Candidate.QuinticCoefficientFast.canonicalFrequency
+    -2 ≤ DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency i j k l d ∧
+      DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency i j k l d ≤ 2 := by
+  unfold DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
+    DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.canonicalFrequency
   rcases firstSignAux_pm_one (rawQuarticFrequency i j k l) 0 with hs | hs <;>
     · rw [hs]
-      unfold Candidate.QuinticCoefficientFast.rawQuarticFrequency
+      unfold DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.rawQuarticFrequency
       split_ifs <;> omega
 
 section
-attribute [local irreducible] QuinticData.words QuinticData.modes
-  Candidate.QuinticCoefficientFast.sortedModeKeys
-  Candidate.QuinticCoefficientFast.sortedModeIndices
-  Candidate.QuinticCoefficientFast.quarticFrequency
+attribute [local irreducible] DiskCovering.N16.Lower.Candidate.QuinticData.words DiskCovering.N16.Lower.Candidate.QuinticData.modes
+  DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.sortedModeKeys
+  DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.sortedModeIndices
+  DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
 
 private theorem modeMatches_complete (a : AnchorIndex → Int) (m : ModeIndex)
-    (h : ∀ i : AnchorIndex, (QuinticData.modes m).frequency i = a i) :
+    (h : ∀ i : AnchorIndex, (DiskCovering.N16.Lower.Candidate.QuinticData.modes m).frequency i = a i) :
     modeMatches a m = true := by
   unfold modeMatches
   exact decide_eq_true h
 
 private theorem modeMatchesNat_complete (a : AnchorIndex → Int) (n : Nat) (hn : n < 2278)
-    (h : ∀ i : AnchorIndex, (QuinticData.modes ⟨n, hn⟩).frequency i = a i) :
+    (h : ∀ i : AnchorIndex, (DiskCovering.N16.Lower.Candidate.QuinticData.modes ⟨n, hn⟩).frequency i = a i) :
     modeMatchesNat a n = true := by
   unfold modeMatchesNat
   rw [dite_eq_left hn]
@@ -512,12 +512,12 @@ private theorem modeMatchesNat_complete (a : AnchorIndex → Int) (n : Nat) (hn 
 private theorem quarticModeEntry_ok (n : Fin 20736) :
     quarticModeIndices[n.val]! < 2278 ∧
       modeMatchesNat
-        (Candidate.QuinticCoefficientFast.quarticFrequency
+        (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
           (quarticDecode n).1.1 (quarticDecode n).1.2
           (quarticDecode n).2.1 (quarticDecode n).2.2)
         quarticModeIndices[n.val]! = true := by
   have hmIdx : quarticModeIndices[n.val]! =
-      modeIndexOf (Candidate.QuinticCoefficientFast.quarticFrequency
+      modeIndexOf (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
         (quarticDecode n).1.1 (quarticDecode n).1.2
         (quarticDecode n).2.1 (quarticDecode n).2.2) := by
     unfold quarticModeIndices
@@ -540,8 +540,8 @@ private theorem quarticModeEntry_ok (n : Fin 20736) :
   rcases hpos with ⟨hm, hposKey, hposBd⟩
   refine ⟨hm, modeMatchesNat_complete _ _ hm ?_⟩
   have hkeyEq :
-      frequencyKey (QuinticData.modes ⟨sortedModeIndices[pos]!, hm⟩).frequency =
-        frequencyKey (Candidate.QuinticCoefficientFast.quarticFrequency
+      frequencyKey (DiskCovering.N16.Lower.Candidate.QuinticData.modes ⟨sortedModeIndices[pos]!, hm⟩).frequency =
+        frequencyKey (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency
           (quarticDecode n).1.1 (quarticDecode n).1.2
           (quarticDecode n).2.1 (quarticDecode n).2.2) := by
     rw [← hposKey, hhit.2]
@@ -581,12 +581,12 @@ private theorem mode_decide_projection (keys : Array Nat) (test : Fin 20736 → 
 private abbrev quarticModeTest (n : Fin 20736) (m : Nat) : Bool :=
   let p := quarticDecode n
   modeMatchesNat
-    (Candidate.QuinticCoefficientFast.quarticFrequency p.1.1 p.1.2 p.2.1 p.2.2) m
+    (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency p.1.1 p.1.2 p.2.1 p.2.2) m
 
 private theorem mode_matches_at (keys : Array Nat)
     (accepted : ∀ n : Fin 20736, keys[n.val]! < 2278 ∧ quarticModeTest n keys[n.val]! = true)
     (i j k l : AnchorIndex) :
-    modeMatches (Candidate.QuinticCoefficientFast.quarticFrequency i j k l)
+    modeMatches (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency i j k l)
       ⟨keys[quarticFlat ((i,j),(k,l))]!,
         (accepted ⟨quarticFlat ((i,j),(k,l)), quartic_flat_lt ((i,j),(k,l))⟩).1⟩ = true := by
   let n : Fin 20736 :=
@@ -621,7 +621,7 @@ theorem quartic_mode_index_lt (n : Fin 20736) :
   (quartic_mode_entry_checked n).1
 
 theorem quartic_mode_has_mode (i j k l : AnchorIndex) :
-    modeMatches (Candidate.QuinticCoefficientFast.quarticFrequency i j k l)
+    modeMatches (DiskCovering.N16.Lower.Candidate.QuinticCoefficientFast.quarticFrequency i j k l)
       ⟨quarticModeIndices[quarticFlat ((i,j),(k,l))]!, by
         exact quartic_mode_index_lt
           ⟨quarticFlat ((i,j),(k,l)), quartic_flat_lt ((i,j),(k,l))⟩⟩ = true :=
@@ -634,4 +634,4 @@ theorem quartic_accumulator_binding :
   exact arrayEqualityCheck_sound quarticNumerators (quarticReferenceArray quarticModeIndices) check
 
 end
-end DiskCovering.N16.Candidate.QuinticQuarticGrouping
+end DiskCovering.N16.Lower.Candidate.QuinticQuarticGrouping

@@ -9,8 +9,10 @@ public import DiskCovering.N14.Lower.Geometry.BoundaryArcChain
 Only the actual endpoints are supplied.  The consecutive physical gap
 bounds join their polar-angle lifts, so an intervening isolated ear does
 not have to be assigned a fictitious inner neighbour. -/
-namespace DiskCovering.N14.Classification
-open UnitDiskVoronoi RelativeBoundaryAngle PolarChordDistance
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.PolarChordDistance
 noncomputable section
 
 theorem boundaryPoint_unitPoint (t : ℝ) :
@@ -40,7 +42,7 @@ theorem boundary_footprint_span {r : ℝ} (p : Point) (t : ℕ→ℝ) (n : ℕ)
     dsimp only [q]
     rw [boundaryPoint_unitPoint]
     nlinarith
-  have h := BoundaryArcChain.span_le q n (by linarith : 0≤r/2)
+  have h := DiskCovering.N14.Lower.Geometry.BoundaryArcChain.span_le q n (by linarith : 0≤r/2)
     (by linarith : r/2<1/2) hstep hd
   rw [show 2*(r/2)=r by ring] at h
   apply (le_div_iff₀ Real.pi_pos).2
@@ -76,6 +78,8 @@ theorem arcsin_three_rods_lt {ρ : ℝ} (hρ0 : 0≤ρ) (hρ : ρ<radiusMajorant
   linarith [three_radiusMajorant_lt_sin_threeRodFootprintCap]
 
 namespace ActualBoundaryData
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 variable {ρ : ℝ} (D : ActualBoundaryData ρ)
 
 theorem cyclic_footprint_span (hρ : ρ<radiusMajorant)
@@ -192,4 +196,4 @@ theorem fan_block_cap (hρ : ρ<radiusMajorant)
 
 end ActualBoundaryData
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

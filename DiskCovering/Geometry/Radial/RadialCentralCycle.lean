@@ -20,12 +20,15 @@ indices before the clockwise finite area convention is a separate transport.
 No angle sum or WheelGeometry premise is supplied here.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialCentralCycle
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralCycle
+open DiskCovering.Geometry.UnitDiskVoronoi (pair_shared_edge_strict_interior_has_exactly_two_owners shared_pair_cell_is_segment triple_voronoi_tie_is_trivalent_interior)
+open DiskCovering.Geometry.Basic (blend blend_distance_difference circumcenter sqDist_pos sqNorm vsmul vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_blend unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
-open DiskCovering.UnitDiskVoronoi.RadialCycleNeighbors
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCycleNeighbors
 
 noncomputable section
 
@@ -337,4 +340,4 @@ theorem central_open_edge_positive_rays_disjoint
   · exact (C.next_injective (C.owner_injective hji)).symm
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialCentralCycle
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialCentralCycle

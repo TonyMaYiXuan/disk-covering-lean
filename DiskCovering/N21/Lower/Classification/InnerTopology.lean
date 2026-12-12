@@ -14,9 +14,10 @@ The wheel/ear conclusion is transported back to the actual common faces,
 including the already selected inside face on every supported rim edge.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink CentralPatchBoundary CentralPatchIncidence
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralPatchIncidence
 open scoped BigOperators
 noncomputable section
 
@@ -62,7 +63,7 @@ variable {C} (S : C.InnerSkeleton)
 theorem actual_graph_goal (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14)
     (hsize : C.cycle.length=6 ∨ C.cycle.length=7 ∨ C.cycle.length=8) :
-    SmallInnerGraph.Goal C.cycle.length S.hasExtra S.labeling.graph := by
+    DiskCovering.N21.Lower.Classification.SmallInnerGraph.Goal C.cycle.length S.hasExtra S.labeling.graph := by
   apply small_graph_goal S.hasExtra S.labeling.graph
     (S.actual_graph_valid hR hB hsize) rfl hsize
   rw [S.size_eq_interior]
@@ -72,7 +73,7 @@ end InnerSkeleton
 
 theorem actual_inner_face_count (hR : R≤(upperRadius : ℝ))
     (hB : D.B=12 ∨ D.B=13 ∨ D.B=14) :
-    D.IIIfaces.card+C.cycle.length+2=2*D.I := by
+    (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D).card+C.cycle.length+2=2*D.I := by
   obtain ⟨hsize,⟨S⟩⟩ := C.inner_skeleton_exists hR hB
   have hf := (S.actual_graph_goal hR hB hsize).1
   rw [← S.labeling.faceFamily_eq_triangles,S.labeling.faceFamily_card] at hf
@@ -106,8 +107,8 @@ theorem third_mem : C.cycle.vertex
   rw [E.face_eq]
   simp
 
-theorem faceIII : E.face∈D.IIIfaces := by
-  apply (D.mem_IIIfaces E.face).mpr
+theorem faceIII : E.face∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) := by
+  apply ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) E.face).mpr
   intro i hi
   rw [E.face_eq] at hi
   simp only [Finset.mem_insert,Finset.mem_singleton] at hi
@@ -119,23 +120,23 @@ namespace InnerLabeling
 
 variable {C} {n : ℕ} (L : C.InnerLabeling n)
 
-theorem ear_transport (h : SmallInnerGraph.HasEar C.cycle.length L.graph) :
+theorem ear_transport (h : DiskCovering.N21.Lower.Classification.SmallInnerGraph.HasEar C.cycle.length L.graph) :
     Nonempty C.ActualInnerEar := by
   obtain ⟨i,j,l,hij,hjl,hijG,hjlG,hilG⟩ := h
   let q : Fin C.cycle.length := ⟨i.val,hij.1⟩
   have hqi : L.ring q=i := Fin.ext (L.ring_val q)
   have hqj : L.ring (finRotate C.cycle.length q)=j := by
     apply Fin.ext
-    rw [L.ring_val,FiniteDirectedCycles.finRotate_val]
+    rw [L.ring_val,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     exact hij.2.symm
   have hql : L.ring (finRotate C.cycle.length (finRotate C.cycle.length q))=l := by
     apply Fin.ext
-    rw [L.ring_val,FiniteDirectedCycles.finRotate_val]
+    rw [L.ring_val,Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     have hqjv := congrArg Fin.val hqj
     rw [L.ring_val] at hqjv
     rw [hqjv]
     exact hjl.2.symm
-  obtain ⟨f,hf⟩ := VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
+  obtain ⟨f,hf⟩ := Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
     D.normalizedCover D.prepared.private_points
     ((L.graph_iff i j).mp hijG) ((L.graph_iff j l).mp hjlG)
     (SimpleGraph.Adj.symm (G:=siteGraph D.center) ((L.graph_iff i l).mp hilG))
@@ -143,7 +144,7 @@ theorem ear_transport (h : SmallInnerGraph.HasEar C.cycle.length L.graph) :
   rw [← L.ring_eq,← L.ring_eq,← L.ring_eq,hqi,hqj,hql]
   exact hf
 
-theorem wheel_transport (h : SmallInnerGraph.FullWheel C.cycle.length L.graph) :
+theorem wheel_transport (h : DiskCovering.N21.Lower.Classification.SmallInnerGraph.FullWheel C.cycle.length L.graph) :
     Nonempty C.CompleteWheel := by
   obtain ⟨v,hv,hspokes⟩ := h
   have hoff (i : Fin C.cycle.length) : L.label v≠C.cycle.vertex i := by
@@ -165,8 +166,8 @@ theorem wheel_transport (h : SmallInnerGraph.FullWheel C.cycle.length L.graph) :
     rwa [L.ring_eq] at hh
   have hcycle : VoronoiAdjacent D.center (C.cycle.vertex i)
       (C.cycle.vertex (finRotate C.cycle.length i)) :=
-    D.IIIboundary_actual_edge _ (C.cycle.edge_mem i)
-  obtain ⟨f,hf⟩ := VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
+    (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem i)
+  obtain ⟨f,hf⟩ := Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face
     D.normalizedCover D.prepared.private_points hcycle
     (SimpleGraph.Adj.symm (G:=siteGraph D.center) (hspoke (finRotate C.cycle.length i)))
     (hspoke i)
@@ -233,4 +234,4 @@ theorem b14_six_complete_wheel_or_inner_ear (hR : R≤(upperRadius : ℝ))
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

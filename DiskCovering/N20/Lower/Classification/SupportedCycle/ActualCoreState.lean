@@ -16,9 +16,10 @@ sites receive distinct labels above k.  Thus encoding does not merge any
 physical site, face, edge, or common face witness.
 -/
 
-namespace DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+namespace DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi TwoLayerBoundaryCount FiniteCoreBridge
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount DiskCovering.N20.Lower.Classification.FiniteCoreBridge
 noncomputable section
 
 variable {R : ℝ} {D : Data R} (E : GuardedCycle D)
@@ -189,27 +190,27 @@ theorem coreSite_coreLabel (hRU : R ≤ radiusUpper)
   apply E.coreLabel_injective hRU
   exact E.coreLabel_coreSite hRU _
 
-def coreState : State := OrientedState.state E.coreLabel E.filling
-def innerState : State := OrientedState.state E.coreLabel (innerFaces D.prepared.center)
+def coreState : State := DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state E.coreLabel E.filling
+def innerState : State := DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state E.coreLabel (innerFaces D.prepared.center)
 
 theorem coreState_valid (hRU : R ≤ radiusUpper) :
     E.coreState ⊆ «universe» (interiorSites D.prepared.center).card := by
-  apply OrientedState.state_valid E.coreLabel (E.coreLabel_injective hRU)
+  apply DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_valid E.coreLabel (E.coreLabel_injective hRU)
   intro f hf v hv
   exact E.coreLabel_inner_lt v (mem_interiorSites.mpr (E.filling_all_inner hRU hf v hv))
 
 theorem coreState_unique (hRU : R ≤ radiusUpper) :
     Unique (interiorSites D.prepared.center).card E.coreState :=
-  OrientedState.state_unique D.prepared.toPreparedCover E.coreLabel
+  DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_unique D.prepared.toPreparedCover E.coreLabel
     (E.coreLabel_injective hRU) _ E.filling
 
 theorem coreState_free (hRU : R ≤ radiusUpper) :
     Free (interiorSites D.prepared.center).card E.coreState :=
-  OrientedState.state_free D.prepared.toPreparedCover E.coreLabel
+  DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_free D.prepared.toPreparedCover E.coreLabel
     (E.coreLabel_injective hRU) E.filling (E.coreState_valid hRU)
 
 theorem relabeled_filling_boundary (hRU : R ≤ radiusUpper) :
-    (actualDirectedBoundary E.filling).image (OrientedState.edgeMap E.coreLabel)=ring E.k := by
+    (actualDirectedBoundary E.filling).image (DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.edgeMap E.coreLabel)=ring E.k := by
   rw [E.filling_boundary_forward hRU,Finset.image_image]
   ext e
   constructor
@@ -217,19 +218,19 @@ theorem relabeled_filling_boundary (hRU : R ≤ radiusUpper) :
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp he
     apply Finset.mem_image.mpr
     refine ⟨i.val,Finset.mem_range.mpr i.isLt,?_⟩
-    simp only [Function.comp_def,OrientedState.edgeMap,E.coreLabel_cycle]
-    exact Prod.ext rfl (FiniteDirectedCycles.finRotate_val i).symm
+    simp only [Function.comp_def,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.edgeMap,E.coreLabel_cycle]
+    exact Prod.ext rfl (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
   · intro he
     obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp he
     let j : Fin E.k := ⟨i,Finset.mem_range.mp hi⟩
     apply Finset.mem_image.mpr
     refine ⟨j,Finset.mem_univ _,?_⟩
-    simp only [Function.comp_def,OrientedState.edgeMap,E.coreLabel_cycle]
-    exact Prod.ext rfl (FiniteDirectedCycles.finRotate_val j)
+    simp only [Function.comp_def,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.edgeMap,E.coreLabel_cycle]
+    exact Prod.ext rfl (Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val j)
 
 theorem coreState_boundary (hRU : R ≤ radiusUpper) :
     Boundary (interiorSites D.prepared.center).card E.k E.coreState :=
-  OrientedState.state_boundary D.prepared.toPreparedCover E.coreLabel
+  DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_boundary D.prepared.toPreparedCover E.coreLabel
     (E.coreLabel_injective hRU) _ E.k E.filling (E.relabeled_filling_boundary hRU)
 
 theorem coreState_noReverse (hRU : R ≤ radiusUpper) : NoReverse E.k E.coreState :=
@@ -237,23 +238,23 @@ theorem coreState_noReverse (hRU : R ≤ radiusUpper) : NoReverse E.k E.coreStat
 
 theorem coreState_flag (hRU : R ≤ radiusUpper) :
     Flag (interiorSites D.prepared.center).card E.coreState := by
-  apply OrientedState.state_flag D.prepared.toPreparedCover E.coreLabel
+  apply DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_flag D.prepared.toPreparedCover E.coreLabel
     (E.coreLabel_injective hRU)
   intro a b c hab hbc hac hAB hBC hCA
   obtain ⟨fAB,hfAB,haAB,hbAB⟩ := hAB
   obtain ⟨fBC,hfBC,hbBC,hcBC⟩ := hBC
   obtain ⟨fCA,hfCA,hcCA,haCA⟩ := hCA
   exact E.filling_clique_closed hRU
-    (fun a b c _ _ _ hab hbc hca => IrredundantTriangles.actual_three_clique_face D hRU a b c hab hbc hca)
+    (fun a b c _ _ _ hab hbc hca => DiskCovering.N20.Lower.Classification.IrredundantTriangles.actual_three_clique_face D hRU a b c hab hbc hca)
     a b c hab hbc hac fAB fBC fCA
     hfAB hfBC hfCA haAB hbAB hbBC hcBC hcCA haCA
 
 theorem actual_catalogue_exists (hRU : R ≤ radiusUpper) :
-    ∃ i : Fin 5,D.cycle.count=(CoreData.actual i).boundary ∧
-      E.k=(CoreData.actual i).circle ∧
+    ∃ i : Fin 5,D.cycle.count=(DiskCovering.N20.Lower.Classification.CoreData.actual i).boundary ∧
+      E.k=(DiskCovering.N20.Lower.Classification.CoreData.actual i).circle ∧
       (interiorSites D.prepared.center).card=
-        vertexCount (CoreData.actual i).circle (CoreData.actual i).deep ∧
-      (CoreData.actual i).minimumGuards ≤ E.usedOwners.card := by
+        vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle (DiskCovering.N20.Lower.Classification.CoreData.actual i).deep ∧
+      (DiskCovering.N20.Lower.Classification.CoreData.actual i).minimumGuards ≤ E.usedOwners.card := by
   obtain ⟨_,hcases⟩ := E.count_twenty hRU
   rcases hcases with h | h | h | h | h
   · exact ⟨0,h.1,h.2.2.1,h.2.1,h.2.2.2⟩
@@ -269,21 +270,21 @@ theorem actual_catalogue_exists (hRU : R ≤ radiusUpper) :
 def catalogueIndex (hRU : R ≤ radiusUpper) : Fin 5 := Classical.choose (E.actual_catalogue_exists hRU)
 
 theorem catalogue_boundary (hRU : R ≤ radiusUpper) :
-    D.cycle.count=(CoreData.actual (E.catalogueIndex hRU)).boundary :=
+    D.cycle.count=(DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).boundary :=
   (Classical.choose_spec (E.actual_catalogue_exists hRU)).1
 
 theorem catalogue_circle (hRU : R ≤ radiusUpper) :
-    E.k=(CoreData.actual (E.catalogueIndex hRU)).circle :=
+    E.k=(DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle :=
   (Classical.choose_spec (E.actual_catalogue_exists hRU)).2.1
 
 theorem catalogue_vertices (hRU : R ≤ radiusUpper) :
     (interiorSites D.prepared.center).card=
-      vertexCount (CoreData.actual (E.catalogueIndex hRU)).circle
-        (CoreData.actual (E.catalogueIndex hRU)).deep :=
+      vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle
+        (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).deep :=
   (Classical.choose_spec (E.actual_catalogue_exists hRU)).2.2.1
 
 theorem catalogue_guards (hRU : R ≤ radiusUpper) :
-    (CoreData.actual (E.catalogueIndex hRU)).minimumGuards ≤ E.usedOwners.card :=
+    (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).minimumGuards ≤ E.usedOwners.card :=
   (Classical.choose_spec (E.actual_catalogue_exists hRU)).2.2.2
 
 theorem relabeled_neighbors (hRU : R ≤ radiusUpper) (v : Fin D.prepared.m) :
@@ -291,7 +292,7 @@ theorem relabeled_neighbors (hRU : R ≤ radiusUpper) (v : Fin D.prepared.m) :
       (E.fillingNeighbors v).image E.coreLabel := by
   classical
   have hl := E.coreLabel_injective hRU
-  rw [coreState,OrientedState.state_faces]
+  rw [coreState,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces]
   ext a
   constructor
   · intro ha
@@ -320,8 +321,8 @@ theorem relabeled_neighbors (hRU : R ≤ radiusUpper) (v : Fin D.prepared.m) :
     exact Finset.mem_erase.mpr ⟨hl.ne hvw.symm,Finset.mem_image.mpr ⟨w,hwf,rfl⟩⟩
 
 theorem coreState_deep_degree (hRU : R ≤ radiusUpper)
-    (hdeep : (CoreData.actual (E.catalogueIndex hRU)).deep=true) :
-    4 ≤ (deepNeighbors (CoreData.actual (E.catalogueIndex hRU)).circle
+    (hdeep : (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).deep=true) :
+    4 ≤ (deepNeighbors (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle
       (faceSet E.coreState)).card := by
   classical
   have hkI : E.k < (interiorSites D.prepared.center).card := by
@@ -344,9 +345,9 @@ theorem coreState_deep_degree (hRU : R ≤ radiusUpper)
 /-- An actual geometric cover, with its genuine selected face family,
 now supplies every premise of the finite oriented-face completeness proof. -/
 theorem core_presentation (hRU : R ≤ radiusUpper) :
-    CoreEnumeration.CorePresentation (CoreData.actual (E.catalogueIndex hRU)).circle
-      (CoreData.actual (E.catalogueIndex hRU)).deep (faceSet E.coreState) := by
-  apply FiniteCoreBridge.actual_presentation (E.catalogueIndex hRU)
+    DiskCovering.N20.Lower.Classification.CoreEnumeration.CorePresentation (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle
+      (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).deep (faceSet E.coreState) := by
+  apply DiskCovering.N20.Lower.Classification.FiniteCoreBridge.actual_presentation (E.catalogueIndex hRU)
   · simpa only [← E.catalogue_vertices hRU] using E.coreState_valid hRU
   · simpa only [← E.catalogue_vertices hRU] using E.coreState_unique hRU
   · simpa only [← E.catalogue_circle hRU] using E.coreState_noReverse hRU
@@ -357,10 +358,10 @@ theorem core_presentation (hRU : R ≤ radiusUpper) :
   · exact E.coreState_deep_degree hRU
 
 theorem core_member (hRU : R ≤ radiusUpper) :
-    faceSet E.coreState ∈ CoreEnumeration.cores
-      (CoreData.actual (E.catalogueIndex hRU)).circle
-      (CoreData.actual (E.catalogueIndex hRU)).deep :=
-  CoreEnumeration.cores_complete
+    faceSet E.coreState ∈ DiskCovering.N20.Lower.Classification.CoreEnumeration.cores
+      (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle
+      (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).deep :=
+  DiskCovering.N20.Lower.Classification.CoreEnumeration.cores_complete
     (by rw [← E.catalogue_circle hRU]; have := E.k_lower; omega) (E.core_presentation hRU)
 
 /-- A total decoder is useful for finite connectivity.  Its values outside
@@ -386,7 +387,7 @@ theorem filling_graph_connected (hRU : R ≤ radiusUpper)
   have hfaces : ∀ f ∈ faceSet E.coreState,∀ a ∈ f,∀ b ∈ f,
       G.Reachable (E.coreNatSite hRU a) (E.coreNatSite hRU b) := by
     intro f hf a ha b hb
-    rw [coreState,OrientedState.state_faces] at hf
+    rw [coreState,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces] at hf
     obtain ⟨g,hg,rfl⟩ := Finset.mem_image.mp hf
     obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp ha
     obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hb
@@ -397,7 +398,7 @@ theorem filling_graph_connected (hRU : R ≤ radiusUpper)
       exact hrefl _
     · have hxy' : G.Adj x y := ⟨hxy,g,hg,hx,hy⟩
       exact hxy'.reachable
-  have hp := FiniteCoreBridge.connected_sound (E.catalogueIndex hRU) (E.core_member hRU)
+  have hp := DiskCovering.N20.Lower.Classification.FiniteCoreBridge.connected_sound (E.catalogueIndex hRU) (E.core_member hRU)
     (E.coreNatSite hRU) G.Reachable hrefl
     (fun _ _ _ h₁ h₂ => h₁.trans h₂) hfaces (E.coreLabel v) (E.coreLabel w)
     (by simpa only [← E.catalogue_vertices hRU] using E.coreLabel_inner_lt v hv)
@@ -406,7 +407,7 @@ theorem filling_graph_connected (hRU : R ≤ radiusUpper)
 
 theorem innerState_flag (hRU : R ≤ radiusUpper) :
     Flag (interiorSites D.prepared.center).card E.innerState := by
-  apply OrientedState.state_flag D.prepared.toPreparedCover E.coreLabel
+  apply DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_flag D.prepared.toPreparedCover E.coreLabel
     (E.coreLabel_injective hRU)
   intro a b c hab hbc hac hAB hBC hCA
   obtain ⟨fAB,hfAB,haAB,hbAB⟩ := hAB
@@ -417,7 +418,7 @@ theorem innerState_flag (hRU : R ≤ radiusUpper) :
       VoronoiAdjacent D.prepared.center a b :=
     ⟨h,f.witness,f.witness_mem D.prepared.general_position.no_three a ha,
       f.witness_mem D.prepared.general_position.no_three b hb⟩
-  obtain ⟨f,hf⟩ := IrredundantTriangles.actual_three_clique_face D hRU a b c
+  obtain ⟨f,hf⟩ := DiskCovering.N20.Lower.Classification.IrredundantTriangles.actual_three_clique_face D hRU a b c
     (hadj hab fAB haAB hbAB) (hadj hbc fBC hbBC hcBC) (hadj hac.symm fCA hcCA haCA)
   refine ⟨f,mem_innerFaces.mpr ?_,hf⟩
   intro v hv
@@ -431,7 +432,7 @@ theorem innerState_flag (hRU : R ≤ radiusUpper) :
 theorem innerState_faces_valid (hRU : R ≤ radiusUpper) :
     faceSet E.innerState ⊆ unorderedTriangles (interiorSites D.prepared.center).card := by
   intro f hf
-  rw [innerState,OrientedState.state_faces] at hf
+  rw [innerState,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces] at hf
   obtain ⟨g,hg,rfl⟩ := Finset.mem_image.mp hf
   apply Finset.mem_powersetCard.mpr
   refine ⟨?_,?_⟩
@@ -484,34 +485,34 @@ theorem extra_inner_face_shares_no_pair (hRU : R ≤ radiusUpper)
   exact hgout (heq ▸ hf)
 
 theorem innerState_new_disjoint (hRU : R ≤ radiusUpper)
-    (g : CoreEnumeration.Face) (hg : g ∈ faceSet E.innerState)
+    (g : DiskCovering.N20.Lower.Classification.CoreEnumeration.Face) (hg : g ∈ faceSet E.innerState)
     (hgout : g ∉ faceSet E.coreState) : Disjoint (g.powersetCard 2) (edges (faceSet E.coreState)) := by
   classical
-  rw [innerState,OrientedState.state_faces] at hg
+  rw [innerState,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces] at hg
   obtain ⟨G,hG,heqG⟩ := Finset.mem_image.mp hg
   subst g
   have hgn : G ∉ E.filling := by
     intro hmem
-    exact hgout ((OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU) E.filling G).2 hmem)
+    exact hgout ((DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU) E.filling G).2 hmem)
   apply Finset.disjoint_left.mpr
   intro e heg heF
   obtain ⟨f,hf,hef⟩ := Finset.mem_biUnion.mp heF
-  rw [coreState,OrientedState.state_faces] at hf
+  rw [coreState,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces] at hf
   obtain ⟨F,hF,heq⟩ := Finset.mem_image.mp hf
   rw [← heq] at hef
   have hegf := Finset.mem_powersetCard.mp heg
   have heff := Finset.mem_powersetCard.mp hef
-  obtain ⟨i,j,hij,hif,hjf,hig,hjg⟩ := OrientedState.shared_pair E.coreLabel
+  obtain ⟨i,j,hij,hif,hjf,hig,hjg⟩ := DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.shared_pair E.coreLabel
     (E.coreLabel_injective hRU) F G e hegf.2 heff.1 hegf.1
   exact E.extra_inner_face_shares_no_pair hRU F G hF hG hgn i j hij hif hjf hig hjg
 
 theorem innerState_eq_coreState_faces (hRU : R ≤ radiusUpper) :
     faceSet E.innerState=faceSet E.coreState := by
-  apply FiniteCoreBridge.no_extension (E.catalogueIndex hRU) (E.core_member hRU)
+  apply DiskCovering.N20.Lower.Classification.FiniteCoreBridge.no_extension (E.catalogueIndex hRU) (E.core_member hRU)
   · intro f hf
-    rw [coreState,OrientedState.state_faces] at hf
+    rw [coreState,DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces] at hf
     obtain ⟨g,hg,rfl⟩ := Finset.mem_image.mp hf
-    apply (OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU)
+    apply (DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU)
       (innerFaces D.prepared.center) g).2
     exact mem_innerFaces.mpr (fun v hv => mem_interiorSites.mpr (E.filling_all_inner hRU hg v hv))
   · simpa only [← E.catalogue_vertices hRU] using E.innerState_faces_valid hRU
@@ -531,11 +532,11 @@ theorem filling_eq_innerFaces (hRU : R ≤ radiusUpper) :
   · intro hf
     exact mem_innerFaces.mpr (fun v hv => mem_interiorSites.mpr (E.filling_all_inner hRU hf v hv))
   · intro hf
-    have hm := (OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU)
+    have hm := (DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU)
       (innerFaces D.prepared.center) f).2 hf
     change f.val.image E.coreLabel ∈ faceSet E.innerState at hm
     rw [E.innerState_eq_coreState_faces hRU] at hm
-    exact (OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU) E.filling f).1 hm
+    exact (DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU) E.filling f).1 hm
 
 /-- All genuine II adjacencies belong to the same complete core.  This
 uses a real F₂ path-plus-edge filling, not a missing-edge clique heuristic. -/
@@ -555,21 +556,21 @@ theorem actual_inner_edge_in_core (hRU : R ≤ radiusUpper)
 
 def coreFaceMap (hRU : R ≤ radiusUpper) : E.filling → faceSet E.coreState := fun f =>
   ⟨f.val.val.image E.coreLabel,
-    (OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU) E.filling f.val).2 f.property⟩
+    (DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.faceImage_mem E.coreLabel (E.coreLabel_injective hRU) E.filling f.val).2 f.property⟩
 
 theorem coreFaceMap_injective (hRU : R ≤ radiusUpper) :
     Function.Injective (E.coreFaceMap hRU) := by
   intro f g h
   apply Subtype.ext
-  exact OrientedState.faceImage_injective E.coreLabel (E.coreLabel_injective hRU)
+  exact DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.faceImage_injective E.coreLabel (E.coreLabel_injective hRU)
     (congrArg Subtype.val h)
 
 theorem coreFaceMap_surjective (hRU : R ≤ radiusUpper) :
     Function.Surjective (E.coreFaceMap hRU) := by
   intro f
   have hstate : faceSet E.coreState = E.filling.image (fun g => g.val.image E.coreLabel) :=
-    OrientedState.state_faces E.coreLabel E.filling
-  have hf := Eq.mp (congrArg (fun s : Finset CoreEnumeration.Face => f.val ∈ s) hstate) f.property
+    DiskCovering.N20.Lower.Classification.SupportedCycle.OrientedState.state_faces E.coreLabel E.filling
+  have hf := Eq.mp (congrArg (fun s : Finset DiskCovering.N20.Lower.Classification.CoreEnumeration.Face => f.val ∈ s) hstate) f.property
   obtain ⟨g,hg,hgf⟩ := Finset.mem_image.mp hf
   exact ⟨⟨g,hg⟩,Subtype.ext hgf⟩
 
@@ -581,26 +582,26 @@ def coreFaceEquiv (hRU : R ≤ radiusUpper) : E.filling ≃ faceSet E.coreState 
     (E.coreFaceEquiv hRU f).val=f.val.val.image E.coreLabel := rfl
 
 def catalogueSite (hRU : R ≤ radiusUpper)
-    (j : Fin (CoreTransport.vertexCount (CoreData.actual (E.catalogueIndex hRU)))) :
+    (j : Fin (DiskCovering.N20.Lower.Classification.CoreTransport.vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)))) :
     Fin D.prepared.m :=
   E.coreSite hRU ⟨j.val,by
     have hn := E.catalogue_vertices hRU
     change (interiorSites D.prepared.center).card=
-      CoreTransport.vertexCount (CoreData.actual (E.catalogueIndex hRU)) at hn
+      DiskCovering.N20.Lower.Classification.CoreTransport.vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)) at hn
     simpa only [hn] using j.isLt⟩
 
 theorem catalogueSite_inner (hRU : R ≤ radiusUpper)
-    (j : Fin (CoreTransport.vertexCount (CoreData.actual (E.catalogueIndex hRU)))) :
+    (j : Fin (DiskCovering.N20.Lower.Classification.CoreTransport.vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)))) :
     E.catalogueSite hRU j ∈ interiorSites D.prepared.center := E.coreSite_inner hRU _
 
 @[simp] theorem coreLabel_catalogueSite (hRU : R ≤ radiusUpper)
-    (j : Fin (CoreTransport.vertexCount (CoreData.actual (E.catalogueIndex hRU)))) :
+    (j : Fin (DiskCovering.N20.Lower.Classification.CoreTransport.vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)))) :
     E.coreLabel (E.catalogueSite hRU j)=j.val := E.coreLabel_coreSite hRU _
 
 /-- The centers and witnesses are the original physical points.  One
 common original Voronoi witness is retained for every complete face. -/
 def coreRealization (hRU : R ≤ radiusUpper) :
-    CoreTransport.Realization (CoreTransport.vertexCount (CoreData.actual (E.catalogueIndex hRU)))
+    DiskCovering.N20.Lower.Classification.CoreTransport.Realization (DiskCovering.N20.Lower.Classification.CoreTransport.vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)))
       (faceSet E.coreState) D.workingRadius where
   center := fun j => D.prepared.center (E.catalogueSite hRU j)
   witness := fun f => ((E.coreFaceEquiv hRU).symm f).val.witness
@@ -621,17 +622,17 @@ def coreRealization (hRU : R ≤ radiusUpper) :
 /-- A cover reaches one of the literal 36 full core tables, with a single
 dihedral label map and every original common face witness transported. -/
 theorem actual_core_complete (hRU : R ≤ radiusUpper) :
-    ∃ G ∈ (CoreData.actual (E.catalogueIndex hRU)).representatives,
-      ∃ shift : Fin (CoreData.actual (E.catalogueIndex hRU)).circle, ∃ reflected : Bool,
-        ∃ y : CoreTransport.Realization
-          (CoreTransport.vertexCount (CoreData.actual (E.catalogueIndex hRU))) G D.workingRadius,
-          CoreEnumeration.mapComplex (CoreData.actual (E.catalogueIndex hRU)).circle
+    ∃ G ∈ (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).representatives,
+      ∃ shift : Fin (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle, ∃ reflected : Bool,
+        ∃ y : DiskCovering.N20.Lower.Classification.CoreTransport.Realization
+          (DiskCovering.N20.Lower.Classification.CoreTransport.vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU))) G D.workingRadius,
+          DiskCovering.N20.Lower.Classification.CoreEnumeration.mapComplex (DiskCovering.N20.Lower.Classification.CoreData.actual (E.catalogueIndex hRU)).circle
             shift.val reflected (faceSet E.coreState)=G ∧
-          ∀ v,y.center (CoreTransport.centerEquiv
-            (CoreTransport.actual_permutation_check (E.catalogueIndex hRU)) shift reflected v)=
+          ∀ v,y.center (DiskCovering.N20.Lower.Classification.CoreTransport.centerEquiv
+            (DiskCovering.N20.Lower.Classification.CoreTransport.actual_permutation_check (E.catalogueIndex hRU)) shift reflected v)=
               D.prepared.center (E.catalogueSite hRU v) := by
-  exact CoreTransport.actual_complete (E.catalogueIndex hRU) (E.core_presentation hRU)
+  exact DiskCovering.N20.Lower.Classification.CoreTransport.actual_complete (E.catalogueIndex hRU) (E.core_presentation hRU)
     (E.coreRealization hRU)
 
 end
-end DiskCovering.N20.Classification.SupportedCycle.GuardedCycle
+end DiskCovering.N20.Lower.Classification.SupportedCycle.GuardedCycle

@@ -5,7 +5,8 @@ public import DiskCovering.Energy.Harmonic.HarmonicFourier
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate
+namespace DiskCovering.N26.Lower.Candidate
+open Geometry.Basic (cross dot sqNorm)
 open scoped BigOperators
 noncomputable section
 
@@ -27,9 +28,9 @@ theorem four_directions (q z : Point) (x y : ℝ) (hu : sqNorm q = 1)
   nlinarith
 
 theorem parallel_component (D θ : Anchor → ℝ) (a : ℝ) :
-    dot (HarmonicFourier.point D θ) (unitAt a) =
+    dot (Energy.Harmonic.HarmonicFourier.point D θ) (unitAt a) =
       ∑ j, D j * Real.cos (θ j - a) := by
-  dsimp [dot, HarmonicFourier.point, unitAt]
+  dsimp [dot, Energy.Harmonic.HarmonicFourier.point, unitAt]
   rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j _
@@ -37,9 +38,9 @@ theorem parallel_component (D θ : Anchor → ℝ) (a : ℝ) :
   ring
 
 theorem perpendicular_component (D θ : Anchor → ℝ) (a : ℝ) :
-    cross (unitAt a) (HarmonicFourier.point D θ) =
+    cross (unitAt a) (Energy.Harmonic.HarmonicFourier.point D θ) =
       ∑ j, D j * Real.sin (θ j - a) := by
-  dsimp [cross, HarmonicFourier.point, unitAt]
+  dsimp [cross, Energy.Harmonic.HarmonicFourier.point, unitAt]
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro j _
@@ -55,7 +56,7 @@ theorem response_square_of_projections (D θ : Anchor → ℝ) (ref : Anchor)
     (hd : ∀ j, -(D j * Real.sin (θ j - θ ref)) ≤ down j)
     (hrX : (∑ j, right j) ≤ X) (hlX : (∑ j, left j) ≤ X)
     (huY : (∑ j, up j) ≤ Y) (hdY : (∑ j, down j) ≤ Y) :
-    sqNorm (HarmonicFourier.point D θ) ≤ X^2 + Y^2 := by
+    sqNorm (Energy.Harmonic.HarmonicFourier.point D θ) ≤ X^2 + Y^2 := by
   apply four_directions (unitAt (θ ref)) _ X Y (unitAt_norm _)
   · rw [parallel_component]
     exact le_trans (Finset.sum_le_sum (fun j _ => hr j)) hrX
@@ -71,4 +72,4 @@ theorem variance_guard {r l : ℝ} (h : l^2 ≤ (27/10 : ℝ) * r^2) :
   nlinarith [sq_nonneg (l - 5*r/3), sq_nonneg r]
 
 end
-end DiskCovering.N26.Candidate
+end DiskCovering.N26.Lower.Candidate

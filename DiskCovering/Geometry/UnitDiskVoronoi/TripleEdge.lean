@@ -7,7 +7,8 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.FaceSides
 /-! Nondegeneracy of actual common Voronoi cells, including an edge first
 encountered at a three-owner vertex. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve cross dot sqNorm unitDisk_iff vadd vsmul vsub)
 
 private def tripleSafeDomain {m : ℕ} (centers : Fin m → Point)
     (i j k : Fin m) : Set Point :=
@@ -44,7 +45,7 @@ pair bisector with exactly the two selected owners. -/
 theorem triple_tie_has_nearby_two_owner_point {m : ℕ}
     (centers : Fin m → Point)
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -75,8 +76,8 @@ theorem triple_tie_has_nearby_two_owner_point {m : ℕ}
   let n := pairNormal (centers i) (centers j)
   let h := dot (vsub (centers k) (centers i)) n
   have hne : h ≠ 0 := by
-    have heq : h = PerturbationCurve.orientation (centers i) (centers j) (centers k) := by
-      dsimp [h, n, dot, vsub, pairNormal, PerturbationCurve.orientation, cross]
+    have heq : h = Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) := by
+      dsimp [h, n, dot, vsub, pairNormal, Basic.PerturbationCurve.orientation, cross]
       ring
     rw [heq]
     exact hnoThree i j k hij hjk hik
@@ -158,7 +159,7 @@ theorem actual_pair_cell_nontrivial {m : ℕ}
     (centers : Fin m → Point) (hinj : Function.Injective centers)
     (hcenters : ∀ i, inUnitDisk (centers i))
     (hnoThree : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
-      PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
+      Basic.PerturbationCurve.orientation (centers i) (centers j) (centers k) ≠ 0)
     (hnoFour : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
@@ -204,4 +205,4 @@ theorem actual_pair_cell_nontrivial {m : ℕ}
         shared_pair_two_owner_interior_point_extends centers hinj hij hpInside hip hjp howners
       exact ⟨p, q, hqp.symm, hip, hjp, hqi, hqj⟩
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

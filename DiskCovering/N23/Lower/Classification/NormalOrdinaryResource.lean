@@ -9,20 +9,21 @@ It permits a proved full-domain price to change without changing the
 physical faces, phase sum, selected owners or original boundary arcs.
 This is a consequence of those actual quantities, not a new exclusion
 assumption or a stand-alone numerical certificate. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+open Root (gapCap)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
-variable {D : StrictVoronoiCover} {S : OriginStar D} (G : NormalOwnerGrouping.Data D S)
+variable {D : StrictVoronoiCover} {S : OriginStar D} (G : DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data D S)
 
 theorem ordinary_resource_budget {η C : ℝ} (hη : 0≤η)
-    (hprice : ∀ o∈G.usedOwners,G.ownerNet η o+D.arc o≤C)
+    (hprice : ∀ o∈G.usedOwners,G.ownerNet η o+(Energy.Analytic.RadialStrictVoronoiCover.arc D) o≤C)
     (K : Finset (Fin D.B)) :
     1≤((G.usedOwners.card : ℝ)-((G.exceptionalOwners K).card : ℝ))*C+
       (∑ o∈G.exceptionalOwners K,G.ownerNet η o)-1+
       ((D.B : ℝ)-(G.usedOwners.card : ℝ)+((G.exceptionalOwners K).card : ℝ)-
-        (K.card : ℝ))*(gapCap : ℝ)+(∑ o∈K,D.arc o)+2*η := by
+        (K.card : ℝ))*(gapCap : ℝ)+(∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+2*η := by
   let T:=G.usedOwners\K
   let J:=G.exceptionalOwners K
   have hdis : Disjoint T K := by
@@ -56,14 +57,14 @@ theorem ordinary_resource_budget {η C : ℝ} (hη : 0≤η)
   have hp:=Finset.sum_le_sum (s:=T)
     (fun o ho=>hprice o (Finset.mem_sdiff.mp ho).1)
   simp only [Finset.sum_add_distrib,Finset.sum_const,nsmul_eq_mul] at hp
-  have ha:=NormalOwnerGrouping.disjoint_arc_lower D T K hdis
+  have ha:=DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.disjoint_arc_lower D T K hdis
   have hcard : (T.card : ℝ)=(G.usedOwners.card : ℝ)-(J.card : ℝ) := by linarith only [hcR]
   rw [hcard] at hp ha
   change 1≤((G.usedOwners.card : ℝ)-(J.card : ℝ))*C+
     (∑ o∈J,G.ownerNet η o)-1+
     ((D.B : ℝ)-(G.usedOwners.card : ℝ)+(J.card : ℝ)-(K.card : ℝ))*(gapCap : ℝ)+
-      (∑ o∈K,D.arc o)+2*η
+      (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+2*η
   linarith only [hn,hp,ha]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.NormalOwnerGrouping.Data

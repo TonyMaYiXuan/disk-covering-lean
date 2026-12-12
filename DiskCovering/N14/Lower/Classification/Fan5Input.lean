@@ -7,7 +7,7 @@ meta import DiskCovering.N14.Lower.Classification.Constants
 /-! Actual fixed endpoints of the two wide intervals in the three-witness
 Fan5 exclusion.  Every enclosure is checked by the shared 25-term Taylor
 checker.  No value of D is evaluated at the external upper endpoint H1. -/
-namespace DiskCovering.N14.Classification.Fan5Input
+namespace DiskCovering.N14.Lower.Classification.Fan5Input
 def angle : Fin 5 → ℚ := ![2309/5000,467/1000,293/625,
   1-467/1000-4*responsibilityCapRat,1-293/625-4*responsibilityCapRat]
 def sinLo : Fin 5 → ℚ := ![(15512618400545778520323 / 15625000000000000000000), (19892616239828647037193 / 20000000000000000000000), (199040022178186681895697 / 200000000000000000000000), (158149077318091387238191 / 500000000000000000000000), (31092858105771092144559 / 100000000000000000000000)]
@@ -18,8 +18,8 @@ def rootUpper : Fin 5 → ℚ := ![(17320508075688773 / 10000000000000000), (562
 
 def check : Bool := decide (
   (∀ i, 0 ≤ angle i ∧ angle i ≤ 1/2 ∧
-    RationalTrig.checkSinTurn (angle i/2) (sinLo i) (sinHi i)=true ∧
-    RationalTrig.checkCosTurn (angle i/2) (cosLo i) (cosHi i)=true) ∧
+    Exact.Interval.RationalTrig.checkSinTurn (angle i/2) (sinLo i) (sinHi i)=true ∧
+    Exact.Interval.RationalTrig.checkCosTurn (angle i/2) (cosLo i) (cosHi i)=true) ∧
   (∀ i, 0 < rootUpper i) ∧ 3 ≤ (rootUpper 0)^2 ∧
   (∀ j : Fin 2, radiusMajorantRat < sinLo ⟨j.val,by omega⟩ ∧
     sinHi ⟨j.val,by omega⟩ < 3*radiusMajorantRat ∧
@@ -45,12 +45,12 @@ theorem trig (i : Fin 5) :
     (cosLo i : ℝ) ≤ Real.cos (Real.pi*(angle i : ℝ)) ∧
     Real.cos (Real.pi*(angle i : ℝ)) ≤ (cosHi i : ℝ) := by
   have h := (of_decide_eq_true check_true).1 i
-  have hs := RationalTrig.sinTurnBounds_sound _ _ _ h.2.2.1
-  have hc := RationalTrig.cosTurnBounds_sound _ _ _ h.2.2.2
+  have hs := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.2.2.1
+  have hc := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ h.2.2.2
   have he : 2*Real.pi*((angle i/2 : ℚ) : ℝ)=Real.pi*(angle i : ℝ) := by
     push_cast
     ring
   rw [he] at hs hc
   exact ⟨hs.1,hs.2,hc.1,hc.2⟩
 
-end DiskCovering.N14.Classification.Fan5Input
+end DiskCovering.N14.Lower.Classification.Fan5Input

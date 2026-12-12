@@ -14,10 +14,13 @@ the other endpoint. Thus boundary-edge incidence is derived from the actual
 cover and is not supplied as an abstract triangulated-disk assumption.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiFace face_exists_third_label pair_shared_edge_strict_interior_has_exactly_two_owners shared_pair_cell_is_segment triple_voronoi_tie_is_trivalent_interior)
+open DiskCovering.Geometry.Basic (blend blend_sqNorm sqDist_pos sqNorm unitDisk_iff)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 noncomputable section
 
 private theorem blend_self (a : ℝ) (p : Point) : blend a p p = p := by
@@ -117,8 +120,8 @@ theorem boundary_pair_face_unique {n : ℕ} {centers : Fin n → Point} {R : ℝ
         · exact (hgne (hgA.trans hqA.symm)).elim
         · exact (hfne (hfB.trans hqB.symm)).elim
       · exact hfB.trans hgB.symm
-  exact VoronoiFace.witness_injective h.no_three_collinear h.no_four_cocircular
+  exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective h.no_three_collinear h.no_four_cocircular
     h.no_boundary_circumcenter hpoint
 
 end
-end DiskCovering.UnitDiskVoronoi.BoundaryFaceIncidence
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence

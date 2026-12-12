@@ -5,11 +5,12 @@ public import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
 
 @[expose] public section
 
-namespace DiskCovering.FiniteIntervalCover
+namespace DiskCovering.Geometry.Radial.FiniteIntervalCover
+open FiniteComplex.FiniteIntervalCover (length_le_sum)
 open scoped BigOperators
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.UnitDiskVoronoi
+open UnitDiskVoronoi.RadialBoundaryRegularity
 
 /-- Each supplied arc is an actual image of its interval under boundaryPoint.
 The harmless [-1,2] window permits any centered half-width at most 1/2.
@@ -64,4 +65,4 @@ theorem circle_length_budget {ι : Type*} [Fintype ι]
   have hbound := hN N
   nlinarith only [hmul,hbound]
 
-end DiskCovering.FiniteIntervalCover
+end DiskCovering.Geometry.Radial.FiniteIntervalCover

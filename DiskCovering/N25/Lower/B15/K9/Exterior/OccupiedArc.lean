@@ -8,8 +8,9 @@ public import DiskCovering.Geometry.Basic.PrincipalAngleLift
 /-! Extremal switches on one actual covered arc. A complementary gap is
 between consecutive occupied labels and has enough original arc capacity. -/
 
-namespace DiskCovering.N25.B15.NineExterior.OccupiedArc
-open Classification CentralPatchBoundary SwitchPaths WindowReplay UnitDiskVoronoi
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.OccupiedArc
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi
 open scoped BigOperators
 
 noncomputable section
@@ -61,11 +62,11 @@ private theorem integer_shift {z : Fin C.boundary.count} {u : ℝ}
     (h : boundaryPoint u=C.boundary.switch z) : ∃k : ℤ, u-phase C z=(k : ℝ) := by
   let q := C.boundary.switch z
   have one : length q=1 := by simp [length,q,C.boundary.switch_unit]
-  apply PrincipalAngleLift.polar_phase_difference_integer (p:=q) (by linarith)
+  apply DiskCovering.Geometry.Basic.PrincipalAngleLift.polar_phase_difference_integer (p:=q) (by linarith)
   · rw [one]
-    simpa only [q,boundaryPoint,PolarChordDistance.polarPoint,one_mul] using h.symm
+    simpa only [q,boundaryPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,one_mul] using h.symm
   · rw [one]
-    simp [q,phase,RadialBoundaryCycle.BoundaryCycle.switch,boundaryPoint,PolarChordDistance.polarPoint]
+    simp [q,phase,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.switch,boundaryPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint]
 
 private theorem unique_turn {a b : Fin C.boundary.count} {u v : ℝ} (lo : 0≤v-u) (hi : v-u<1)
     (ua : boundaryPoint u=C.boundary.switch a) (vb : boundaryPoint v=C.boundary.switch b) :
@@ -105,7 +106,7 @@ theorem extremal (S : Finset (Fin C.boundary.count)) (nonempty : S.Nonempty)
     (distinct : ∃i∈S, ∃j∈S,i≠j) {φ L : ℝ} (bound : L<1)
     (common : ∀i∈S, ∃u, boundaryPoint u=C.boundary.switch i ∧ |u-φ|<L/2) :
     ∃a∈S, ∃b∈S, a≠b ∧ turn C a b<L ∧ (∀z∈S,width a z≤width a b) ∧
-      1-L<(complementWidth a b : ℝ)*(AngularCaps.cap 0 : ℝ) := by
+      1-L<(complementWidth a b : ℝ)*(Classification.AngularCaps.cap 0 : ℝ) := by
   classical
   let lift := fun i => if hi : i∈S then Classical.choose (common i hi) else 0
   have record (i : Fin C.boundary.count) (hi : i∈S) :
@@ -138,4 +139,4 @@ theorem extremal (S : Finset (Fin C.boundary.count)) (nonempty : S.Nonempty)
   exact ⟨a,ha,b,hb,diff,upper,within,by linarith [comp.1]⟩
 
 end
-end DiskCovering.N25.B15.NineExterior.OccupiedArc
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.OccupiedArc

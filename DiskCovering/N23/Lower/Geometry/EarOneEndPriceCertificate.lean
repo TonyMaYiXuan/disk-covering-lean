@@ -6,12 +6,13 @@ public import DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate
 
 /-! A fixed E/J tangent pair for one normal/patch endpoint. Its two-arc
 domain is eliminated by the two elementary lower bounds for `max`. -/
-namespace DiskCovering.N23.Geometry.EarOneEndPriceCertificate
-open SupportCapacity DiskCovering.Interval EarPriceCertificate EarMixedPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.EarOneEndPriceCertificate
+open Root (U gapCap)
+open Energy.SupportCapacity Exact.Interval DiskCovering.N23.Lower.Geometry.EarPriceCertificate DiskCovering.N23.Lower.Geometry.EarMixedPriceCertificate
 
 structure Certificate where
-  e : EarPriceCertificate.Certificate
-  j : EarPriceCertificate.Certificate
+  e : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  j : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   price : ℚ
   intercept : ℚ
   deriving DecidableEq, Repr
@@ -28,10 +29,10 @@ def Facts (d : Certificate) : Prop :=
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts; infer_instance
 
 def check (d : Certificate) : Bool :=
-  EarPriceCertificate.check d.e && EarPriceCertificate.check d.j && decide (Facts d)
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.e && DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.j && decide (Facts d)
 
 theorem check_facts {d : Certificate} (h : check d = true) :
-    EarPriceCertificate.check d.e = true ∧ EarPriceCertificate.check d.j = true ∧ Facts d := by
+    DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.e = true ∧ DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check d.j = true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1,h.1.2,of_decide_eq_true h.2⟩
@@ -44,8 +45,8 @@ theorem sound {d : Certificate} (h : check d = true)
     pricedEnvelope .E U d.e.eta c+pricedEnvelope .J U d.e.eta (max c b)/2 ≤
       (d.intercept : ℝ)-(d.price : ℝ)*(c+b) := by
   obtain ⟨he,hj,hekind,hjkind,hη,ha,hq,hEl,hJl,hfinal⟩ := check_facts h
-  have Hc := EarPriceCertificate.linear_envelope he hc
-  have Hb := EarPriceCertificate.linear_envelope hj (max_physical hc hb)
+  have Hc := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope he hc
+  have Hb := DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hj (max_physical hc hb)
   have hqR : (0 : ℝ) ≤ d.price := by exact_mod_cast hq
   have hJ : 2*(d.price : ℝ) ≤ ((negativeSlope d.j).lo : ℝ) := by exact_mod_cast hJl
   have hp := mul_le_mul_of_nonneg_left (le_max_right c b) hqR
@@ -79,4 +80,4 @@ theorem sound {d : Certificate} (h : check d = true)
   linarith only [Hc,Hb,hp,hm,hm₀,hm₁,hf,hcomb]
 
 end
-end DiskCovering.N23.Geometry.EarOneEndPriceCertificate
+end DiskCovering.N23.Lower.Geometry.EarOneEndPriceCertificate

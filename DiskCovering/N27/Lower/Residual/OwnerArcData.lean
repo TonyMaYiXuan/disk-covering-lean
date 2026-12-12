@@ -2,8 +2,8 @@ module
 
 public import DiskCovering.N27.Lower.Geometry.FiniteTriangleFilling
 meta import DiskCovering.N27.Lower.Geometry.FiniteTriangleFilling
-public import DiskCovering.N27.Lower.Geometry.FiniteOrderedCircle
-meta import DiskCovering.N27.Lower.Geometry.FiniteOrderedCircle
+public import DiskCovering.N27.Lower.Geometry.Bundle00
+meta import DiskCovering.N27.Lower.Geometry.Bundle00
 public import DiskCovering.Exact.Certificate.FastFin
 meta import DiskCovering.Exact.Certificate.FastFin
 public import DiskCovering.N27.Lower.Classification.ShortPathBounds
@@ -15,9 +15,10 @@ meta import DiskCovering.N27.Lower.Classification.ShortPathBounds
 /-! Small exact cyclic identities for the literal owner arcs.  The gates
 check indices and F₂ edge coordinates only; actual geometry is supplied
 by OwnerArcFilling and its consumers. -/
-namespace DiskCovering.N27.Residual.OwnerArcData
+namespace DiskCovering.N27.Lower.Residual.OwnerArcData
+open DiskCovering.Geometry.Basic (length)
 
-open FiniteTriangleFan
+open DiskCovering.N27.Lower.Geometry.FiniteTriangleFan DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 
 def point {b : ℕ} (start : Fin b) (j : ℕ) : Fin b :=
   (finRotate b)^[j] start
@@ -50,7 +51,7 @@ def edgeCheck : Bool := decide (∀ b : Fin 19,∀ start : Fin b.val,
 
 def betweenCheck : Bool := decide (∀ b : Fin 19,∀ start : Fin b.val,
   ∀ length : Fin 5,0<length.val → length.val<b.val → ∀ v : Fin b.val,
-    FiniteDirectedCycles.cyclicBetween start (point start length.val) v ↔
+    DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles.cyclicBetween start (point start length.val) v ↔
       ∃ j : Fin 5,0<j.val ∧ j.val<length.val ∧ point start j.val=v)
 
 def spanCheck : Bool := decide (∀ b : Fin 19,14≤b.val → ∀ u v : Fin b.val,
@@ -87,7 +88,7 @@ theorem ring_edge_cases {b length : ℕ} (hb : b≤18) (hl : length≤4)
 
 theorem between_iff {b length : ℕ} (hb : b≤18) (hl : length≤4)
     (hlower : 0<length) (hlt : length<b) (start v : Fin b) :
-    FiniteDirectedCycles.cyclicBetween start (point start length) v ↔
+    DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles.cyclicBetween start (point start length) v ↔
       ∃ j : Fin 5,0<j.val ∧ j.val<length ∧ point start j.val=v :=
   (of_decide_eq_true betweenCheck_true) ⟨b,by omega⟩ start
     ⟨length,by omega⟩ hlower hlt v
@@ -98,4 +99,4 @@ theorem short_arc {b : ℕ} (hb : b≤18) (hlower : 14≤b)
       (point u length.val=v ∨ point v length.val=u) :=
   (of_decide_eq_true spanCheck_true) ⟨b,by omega⟩ hlower u v huv hspan
 
-end DiskCovering.N27.Residual.OwnerArcData
+end DiskCovering.N27.Lower.Residual.OwnerArcData

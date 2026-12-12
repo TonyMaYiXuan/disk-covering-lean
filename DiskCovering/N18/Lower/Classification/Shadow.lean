@@ -9,10 +9,13 @@ public import DiskCovering.Geometry.Rod.AngularWitness
 Voronoi-face witness. The J bound keeps the identity of the origin-covering
 endpoint; it is not an independent scalar resource for each edge. -/
 
-namespace DiskCovering.N18.Classification.StrictInput
+namespace DiskCovering.N18.Lower.Classification.StrictInput
+open Root (origin_capacity_radius_domain thresholdU thresholdU_lt_half thresholdU_pos)
+open Geometry.Basic (length length_le_of_sq_le length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open Capacity VectorAngle AngularWitness UnitDiskVoronoi
-open UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.N18.Lower.Classification.Capacity Geometry.Basic.VectorAngle Geometry.Rod.AngularWitness Geometry.UnitDiskVoronoi
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
 
 noncomputable section
 
@@ -183,4 +186,4 @@ theorem origin_shadow_and_domain (i : Fin P.boundary.count) (f : P.Face)
     P.origin_shadow i f x y hi hx hy horigin⟩
 
 end
-end DiskCovering.N18.Classification.StrictInput
+end DiskCovering.N18.Lower.Classification.StrictInput

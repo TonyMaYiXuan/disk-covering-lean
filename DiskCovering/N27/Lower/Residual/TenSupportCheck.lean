@@ -1,12 +1,12 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.SupportAccounting
+public import DiskCovering.N27.Lower.Classification.Bundle00
 public import DiskCovering.N27.Lower.Residual.MixedSupportOrder
 public import DiskCovering.N27.Lower.Residual.PhaseSupportGap
 
 @[expose] public section
 
-namespace DiskCovering.N27.Residual.TenSupportCheck
+namespace DiskCovering.N27.Lower.Residual.TenSupportCheck
 
 open Classification.SupportAccounting
 open scoped BigOperators
@@ -121,7 +121,7 @@ def ordered {b : ℕ} (u : Fin 10 → Fin b) : Bool :=
     decide ((List.finRange 10).countP (fun i => decide (u i < u (finRotate 10 i))) ≤ 1)
 
 theorem ordered_eq {b : ℕ} (u : Fin 10 → Fin b) :
-    ordered u = decide (MixedSupportOrder.CyclicOrdered u) := by
+    ordered u = decide (DiskCovering.N27.Lower.Residual.MixedSupportOrder.CyclicOrdered u) := by
   have forward (s : Fin 10) :
       Monotone (fun j => u (rotate s j)) ↔
         ∀ j : Fin 9, ¬u (finRotate 10 (rotate s j.castSucc)) < u (rotate s j.castSucc) := by
@@ -131,10 +131,10 @@ theorem ordered_eq {b : ℕ} (u : Fin 10 → Fin b) :
         ∀ j : Fin 9, ¬u (rotate s j.castSucc) < u (finRotate 10 (rotate s j.castSucc)) := by
     simp only [Fin.antitone_iff_succ_le, rotate_next, not_lt]
   apply Bool.eq_iff_iff.mpr
-  rw [show (decide (MixedSupportOrder.CyclicOrdered u) = true) = MixedSupportOrder.CyclicOrdered u
+  rw [show (decide (DiskCovering.N27.Lower.Residual.MixedSupportOrder.CyclicOrdered u) = true) = DiskCovering.N27.Lower.Residual.MixedSupportOrder.CyclicOrdered u
     from decide_eq_true_eq]
   simp only [ordered, Bool.or_eq_true, decide_eq_true_eq, one_change, ← forward, ← backward]
-  unfold MixedSupportOrder.CyclicOrdered
+  unfold DiskCovering.N27.Lower.Residual.MixedSupportOrder.CyclicOrdered
   constructor
   · rintro (⟨s,h⟩ | ⟨s,h⟩)
     · exact ⟨s, Or.inl (Or.inl h)⟩
@@ -155,12 +155,12 @@ private def crossesOrigin (base a : Fin 15) : ℤ :=
 private def descent (a b : Fin 15) : ℤ := if b < a then 1 else 0
 
 private theorem descent_shift (base a b : Fin 15) :
-    descent (PhaseSupportGap.shift base a) (PhaseSupportGap.shift base b) =
+    descent (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base a) (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base b) =
       descent a b + crossesOrigin base b - crossesOrigin base a := by
   have ha := a.isLt
   have hb := b.isLt
   have hc := base.isLt
-  unfold descent crossesOrigin PhaseSupportGap.shift
+  unfold descent crossesOrigin DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift
   simp only [Fin.lt_def]
   split <;> split <;> split <;> split <;> omega
 
@@ -171,33 +171,33 @@ private theorem countP_int (p : Fin 10 → Prop) [DecidablePred p] :
 
 /-- Rotating the owner origin balances the added and removed descents around the cycle. -/
 theorem ordered_shift (base : Fin 15) (u : Fin 10 → Fin 15) :
-    ordered (fun j => PhaseSupportGap.shift base (u j)) = ordered u := by
+    ordered (fun j => DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u j)) = ordered u := by
   have reorder :
       (∑ i : Fin 10, crossesOrigin base (u (finRotate 10 i))) =
         ∑ i : Fin 10, crossesOrigin base (u i) :=
     Equiv.sum_comp (finRotate 10) (fun i => crossesOrigin base (u i))
   have down :
       (List.finRange 10).countP (fun i => decide
-        (PhaseSupportGap.shift base (u (finRotate 10 i)) < PhaseSupportGap.shift base (u i))) =
+        (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u (finRotate 10 i)) < DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u i))) =
       (List.finRange 10).countP (fun i => decide (u (finRotate 10 i) < u i)) := by
     apply Int.ofNat_inj.mp
     simp only [countP_int]
-    change (∑ i : Fin 10, descent (PhaseSupportGap.shift base (u i))
-      (PhaseSupportGap.shift base (u (finRotate 10 i)))) = ∑ i : Fin 10, descent (u i) (u (finRotate 10 i))
+    change (∑ i : Fin 10, descent (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u i))
+      (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u (finRotate 10 i)))) = ∑ i : Fin 10, descent (u i) (u (finRotate 10 i))
     simp_rw [descent_shift]
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, reorder]
     ring
   have up :
       (List.finRange 10).countP (fun i => decide
-        (PhaseSupportGap.shift base (u i) < PhaseSupportGap.shift base (u (finRotate 10 i)))) =
+        (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u i) < DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u (finRotate 10 i)))) =
       (List.finRange 10).countP (fun i => decide (u i < u (finRotate 10 i))) := by
     apply Int.ofNat_inj.mp
     simp only [countP_int]
-    change (∑ i : Fin 10, descent (PhaseSupportGap.shift base (u (finRotate 10 i)))
-      (PhaseSupportGap.shift base (u i))) = ∑ i : Fin 10, descent (u (finRotate 10 i)) (u i)
+    change (∑ i : Fin 10, descent (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u (finRotate 10 i)))
+      (DiskCovering.N27.Lower.Residual.PhaseSupportGap.shift base (u i))) = ∑ i : Fin 10, descent (u (finRotate 10 i)) (u i)
     simp_rw [descent_shift]
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, reorder]
     ring
   simp only [ordered, down, up]
 
-end DiskCovering.N27.Residual.TenSupportCheck
+end DiskCovering.N27.Lower.Residual.TenSupportCheck

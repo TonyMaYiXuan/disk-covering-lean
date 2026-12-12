@@ -11,9 +11,9 @@ Only the positions of its one four and two zeros are checked below:
 there are 6*5*4 = 120 distinct labelled choices. No triangulations,
 weights, or continuous parameters are enumerated.
 -/
-namespace DiskCovering.N23.Geometry.SevenFanCapSeparation
+namespace DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation
 
-open FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 abbrev Fan := Fin 7 → ℕ
@@ -161,4 +161,4 @@ theorem separated (f : Fan) (hbase : f 0=1) (hsum : (∑ i,f i)=14)
   subst f
   exact ⟨q,by simp [word,hq0],word_separated q z w hq0 hz0 hw0 hqz hqw hzw hnozero hnext⟩
 
-end DiskCovering.N23.Geometry.SevenFanCapSeparation
+end DiskCovering.N23.Lower.Geometry.SevenFanCapSeparation

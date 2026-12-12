@@ -9,10 +9,12 @@ public import DiskCovering.N22.Lower.Classification.FillingInterior
 /-! Exact one/two face incidence in the complete actual center complex.
 The boundary edges are precisely the original consecutive owner pairs. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open UnitDiskVoronoi FiniteDirectedCycles
-open UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 open scoped Classical BigOperators
 noncomputable section
 
@@ -80,7 +82,7 @@ theorem boundary_pair_faces_card {i j : Fin D.m} (hij : i≠j)
     simp only [D.mem_pairFaces,Finset.mem_singleton]
     constructor
     · rintro ⟨hgi,hgj⟩
-      exact BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
+      exact DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover
         hij hp hi hj g f hgi hgj hfi hfj
     · intro hg
       subst g
@@ -92,7 +94,7 @@ theorem nonboundary_pair_faces_card {i j : Fin D.m}
     (hn : ¬∃ p : Point,sqNorm p=1 ∧ VoronoiCell D.center i p ∧ VoronoiCell D.center j p) :
     (D.pairFaces i j).card=2 := by
   obtain ⟨f,hfi,hfj⟩ := D.actual_edge_has_face h
-  have hsecond := RadialFaceExtension.face_pair_boundary_or_second
+  have hsecond := DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second
     D.normalizedCover f hfi hfj h.1
   rcases hsecond with hb | ⟨g,hgf,hgi,hgj⟩
   · exact (hn hb).elim
@@ -117,7 +119,7 @@ theorem actual_pair_incidence (i j : Fin D.m)
   have heq : Finset.univ.filter (fun f : D.Face => s(i,j)∈f.linkTriangle.edges)=
       D.pairFaces i j := by
     ext f
-    simp [pairFaces,ActualFace.linkTriangle_edge,h.1]
+    simp [pairFaces,DiskCovering.N22.Lower.Classification.ActualFace.linkTriangle_edge,h.1]
   rw [heq]
   by_cases hb : s(i,j)∈D.ownerBoundaryEdges
   · obtain ⟨p,hp,hi,hj⟩ := (D.pair_mem_ownerBoundaryEdges_iff i j h.1).mp hb
@@ -181,11 +183,11 @@ theorem boundaryFace_unique (i : Fin D.B) (f : D.Face)
     (hf : s(D.boundary.owner i,D.boundary.owner (D.boundary.next i))∈f.linkTriangle.edges) :
     f=D.boundaryFace i := by
   have hp := (f.linkTriangle_edge _ _).mp hf
-  exact BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover hp.1
+  exact DiskCovering.Geometry.Radial.UnitDiskVoronoi.BoundaryFaceIncidence.boundary_pair_face_unique D.normalizedCover hp.1
     (D.boundary.switch_unit i) (D.boundary.switch_cells i).1 (D.boundary.switch_cells i).2
     f (D.boundaryFace i) hp.2.1 hp.2.2
       (D.boundaryFace_members i).1 (D.boundaryFace_members i).2
 
 end StrictVoronoiCover
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

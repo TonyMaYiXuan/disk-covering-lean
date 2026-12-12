@@ -12,9 +12,10 @@ same global direction.  The other direction is excluded on the genuine
 active ring, whose size is at least six.  This binds the discrete root
 weight to the full original face decoration. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.Rod.UnitDiskVoronoi Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -43,12 +44,12 @@ theorem next_active_step (hB : D.B=12 ∨ D.B=13 ∨ D.B=14)
     (he : D.activeOrder b=D.boundary.next (D.activeOrder a)) :
     b=finRotate D.activeCount a := by
   have hgate : ∀ n : ℕ,(n=12 ∨ n=13 ∨ n=14) → ∀ i : Fin n,
-      OuterCapGeometry.block i (finRotate n i)={i,finRotate n i} := by
+      DiskCovering.N21.Lower.Classification.OuterCapGeometry.block i (finRotate n i)={i,finRotate n i} := by
     intro n hn
     rcases hn with rfl | rfl | rfl <;> native_decide
   apply D.active_block_consecutive hab
   rw [he,D.next_eq_rotate]
-  change OuterCapGeometry.block _ _ ∩ D.activeOwners = _
+  change DiskCovering.N21.Lower.Classification.OuterCapGeometry.block _ _ ∩ D.activeOwners = _
   rw [hgate D.B hB]
   apply Finset.inter_eq_left.mpr
   intro o ho
@@ -75,7 +76,7 @@ theorem directed_root_cap (hR : R≤(upperRadius : ℝ))
     intro he
     have ht : finRotate D.activeCount (finRotate D.activeCount a)=a := by
       rw [←hdir,←he]
-    exact OuterCapGeometry.rotate_two_ne hmany a ht
+    exact DiskCovering.N21.Lower.Classification.OuterCapGeometry.rotate_two_ne hmany a ht
   rcases hB with hB | hB
   · rcases D.b12_outer_pair_local hR hB f (D.activeOrder.injective.ne hab) ha hb
       with he | he
@@ -96,7 +97,7 @@ theorem pair_root_nonempty (i : Fin C.cycle.length) (a b : Fin D.B)
     (hab : (a,b)∈C.fanEdges hR hB i) :
     Nonempty (D.AnnulusRoot (C.cycle.vertex i) A.reversed a b) := by
   obtain ⟨f,hf⟩ := (C.actualOuterFan hR hB i).pair_face a b
-    (by simpa [fanEdges,AnnulusPathBoundary.edges] using hab)
+    (by simpa [fanEdges,DiskCovering.N21.Lower.Classification.AnnulusPathBoundary.edges] using hab)
   have hactive := C.fan_edge_active hR hB i hab
   have hrank := A.pair_rank i a b hab
   have hab' : C.annulusRank hR hB a≠C.annulusRank hR hB b := by
@@ -134,7 +135,7 @@ theorem pairRoot_step (i : Fin C.cycle.length) (a b : Fin D.B)
     (hab : (a,b)∈C.fanEdges hR hB i) :
     (A.pairRoot i a b hab).step=A.edgeWeight (a,b) := by
   rw [A.edgeWeight_cyclicStep i a b hab]
-  unfold StrictVoronoiCover.AnnulusRoot.step
+  unfold DiskCovering.N21.Lower.Classification.StrictVoronoiCover.AnnulusRoot.step
   split_ifs with hr
   · exact (show D.RootCap b a from by
         simpa only [hr,ite_true] using (A.pairRoot i a b hab).cap).step_eq_cyclicStep_of_lt
@@ -150,11 +151,11 @@ theorem pairRoot_step (i : Fin C.cycle.length) (a b : Fin D.B)
 theorem edgeWeight_le_three (i : Fin C.cycle.length) {a b : Fin D.B}
     (hab : (a,b)∈C.fanEdges hR hB i) : A.edgeWeight (a,b)≤3 := by
   rw [←A.pairRoot_step i a b hab]
-  unfold StrictVoronoiCover.AnnulusRoot.step
-  split_ifs <;> exact (StrictVoronoiCover.RootCap.step_bounds _).2
+  unfold DiskCovering.N21.Lower.Classification.StrictVoronoiCover.AnnulusRoot.step
+  split_ifs <;> exact (DiskCovering.N21.Lower.Classification.StrictVoronoiCover.RootCap.step_bounds _).2
 
 end AnnulusDirection
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

@@ -9,9 +9,9 @@ public import DiskCovering.N23.Lower.Classification.B15TwoShortCapBudget
 reductions.  These conclusions retain the actual residual configurations;
 they do not provide an instance of the general outer-cap exclusion goal.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open B15ShortEars
+open DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -47,4 +47,4 @@ theorem b15_seven_wheel_one_repeat_short_caps_not_disjoint
   exact D.b15_two_disjoint_short_seven_wheel_one_repeat_impossible hB hd hr ha hb hdis
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

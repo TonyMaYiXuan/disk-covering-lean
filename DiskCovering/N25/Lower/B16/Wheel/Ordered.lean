@@ -9,15 +9,16 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.SupportOrder.Lift
 seven-support bound rules out a long complementary step without any new
 enumeration. The wheel row supplies all eight original hub faces. -/
 
-namespace DiskCovering.N25.B16.Wheel
+namespace DiskCovering.N25.Lower.B16.Wheel
+open DiskCovering.Geometry.Basic (length)
 
-open Classification Classification.B16CandidateSource UnitDiskVoronoi
-open B15.NineExterior.SupportOrder
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
+open B15.K9.Exterior.SupportOrder.NineExterior
 open scoped BigOperators Classical
 noncomputable section
 
-instance : NeZero B16CoreData.actual.size :=
-  ⟨by rw [B16CoreData.actual_size]; decide⟩
+instance : NeZero Classification.B16CoreData.actual.size :=
+  ⟨by rw [Classification.B16CoreData.actual_size]; decide⟩
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=16)
 
@@ -27,8 +28,8 @@ def support (i : Fin 8) : Fin 16 :=
 private theorem source_next (i : Fin 8) :
     sourceIndex C hB (finRotate 8 i)=finRotate C.centralBoundary.size (sourceIndex C hB i) := by
   apply Fin.ext
-  simp only [sourceIndex,FiniteDirectedCycles.finRotate_val,Fin.val_cast,
-    B16CoreActual.boundary_size C C.centralBoundary hB]
+  simp only [sourceIndex,DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Fin.val_cast,
+    Classification.B16CoreActual.boundary_size C C.centralBoundary hB]
 
 private theorem prev_next (i : Fin 8) : previousShell (nextShell i)=i := by
   apply Fin.ext
@@ -38,7 +39,7 @@ private theorem prev_next (i : Fin 8) : previousShell (nextShell i)=i := by
 
 private theorem next_prev (i : Fin 8) : finRotate 8 (previousShell i)=i := by
   apply Fin.ext
-  rw [FiniteDirectedCycles.finRotate_val]
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   change ((i.val+7)%8+1)%8=i.val
   have := i.isLt
   omega
@@ -48,11 +49,11 @@ private theorem separation : SupportSeparation (support C hB) := by
   let e := sourceIndex C hB
   let s := support C hB
   have H := actual_support_separation C D
-  have hp (i j : Fin 8) : Arc.position (e i) (e j) = Arc.position i j := by
-    simp [e,sourceIndex,Arc.position,B16CoreActual.boundary_size C D hB,D]
-  have ho (i j : Fin 8) : Arc.position (C.centralSupporter D (e i)) (C.centralSupporter D (e j)) =
-      Arc.position (s i) (s j) := by
-    simp [Arc.position,s,support,e,hB,D]
+  have hp (i j : Fin 8) : B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (e i) (e j) = B15.K9.Exterior.SupportOrder.NineExterior.Arc.position i j := by
+    simp [e,sourceIndex,B15.K9.Exterior.SupportOrder.NineExterior.Arc.position,Classification.B16CoreActual.boundary_size C D hB,D]
+  have ho (i j : Fin 8) : B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (C.centralSupporter D (e i)) (C.centralSupporter D (e j)) =
+      B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s j) := by
+    simp [B15.K9.Exterior.SupportOrder.NineExterior.Arc.position,s,support,e,hB,D]
   constructor
   · intro a b i j hi hj
     have h := H.outside_arc (e a) (e b) (e i) (e j)
@@ -91,7 +92,7 @@ private theorem nonconstant (P : CatalogPlacement C hB) :
   omega
 
 private theorem two_edge (i : Fin 8) :
-    BoundaryPathSpan.cyclicSpan (support C hB i) (support C hB (finRotate 8 i)) ≤ 5 := by
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (support C hB i) (support C hB (finRotate 8 i)) ≤ 5 := by
   let D := C.centralBoundary
   let j := sourceIndex C hB i
   let k := finRotate D.size j
@@ -101,30 +102,30 @@ private theorem two_edge (i : Fin 8) :
   have b : VoronoiAdjacent C.center (D.vertex k) (C.boundary.owner (C.centralSupporter D k)) := by
     rw [C.centralSupporter_owner]
     exact (C.central_support_left_adj D k).symm
-  let p : (VoronoiInteriorLink.siteGraph C.center).Walk
+  let p : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center).Walk
       (C.boundary.owner (C.centralSupporter D j)) (C.boundary.owner (C.centralSupporter D k)) :=
     .cons a (.cons b .nil)
-  have span := BoundaryArcBounds.two_step_owner_span C p (show p.length≤2 from le_rfl)
-  change BoundaryPathSpan.cyclicSpan (Fin.cast hB (C.centralSupporter D j))
+  have span := Classification.BoundaryArcBounds.two_step_owner_span C p (show p.length≤2 from le_rfl)
+  change DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (Fin.cast hB (C.centralSupporter D j))
     (Fin.cast hB (C.centralSupporter D (sourceIndex C hB (finRotate 8 i))))≤5
   rw [source_next]
-  simpa only [BoundaryPathSpan.cyclicSpan,Fin.val_cast,hB] using span
+  simpa only [DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan,Fin.val_cast,hB] using span
 
-private theorem five_steps (P : CatalogPlacement C hB) (L : Lift.CyclicLift (support C hB))
+private theorem five_steps (P : CatalogPlacement C hB) (L : B15.K9.Exterior.SupportOrder.NineExterior.Lift.CyclicLift (support C hB))
     (i : Fin 8) : L.increment i≤5 := by
   let s := support C hB
   let q := if L.reverse then s i else s (finRotate 8 i)
-  have complement (j : Fin 8) : Arc.position q (s j) ≤ 16-L.increment i := by
+  have complement (j : Fin 8) : B15.K9.Exterior.SupportOrder.NineExterior.Arc.position q (s j) ≤ 16-L.increment i := by
     have h := L.complement_arc_bound i j
     cases hr : L.reverse <;> simpa only [s,q,hr,Bool.false_eq_true,ite_false,ite_true] using h
   have noLong : L.increment i≤10 := by
     by_contra! larger
-    have sub : Finset.univ.image s ⊆ (Finset.range 6).image (Arc.point q) := by
+    have sub : Finset.univ.image s ⊆ (Finset.range 6).image (B15.K9.Exterior.SupportOrder.NineExterior.Arc.point q) := by
       intro v hv
       obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hv
       have := complement j
-      exact Finset.mem_image.mpr ⟨Arc.position q (s j),Finset.mem_range.mpr (by omega),Arc.point_position q _⟩
-    have imageBound : ((Finset.range 6).image (Arc.point q)).card≤(Finset.range 6).card := Finset.card_image_le
+      exact Finset.mem_image.mpr ⟨B15.K9.Exterior.SupportOrder.NineExterior.Arc.position q (s j),Finset.mem_range.mpr (by omega),B15.K9.Exterior.SupportOrder.NineExterior.Arc.point_position q _⟩
+    have imageBound : ((Finset.range 6).image (B15.K9.Exterior.SupportOrder.NineExterior.Arc.point q)).card≤(Finset.range 6).card := Finset.card_image_le
     have bound := (Finset.card_le_card sub).trans imageBound
     have := seven C hB P
     simp only [Finset.card_range] at bound
@@ -134,11 +135,11 @@ private theorem five_steps (P : CatalogPlacement C hB) (L : Lift.CyclicLift (sup
   have span := two_edge C hB i
   have := (s i).isLt
   have := (s (finRotate 8 i)).isLt
-  change BoundaryPathSpan.cyclicSpan (s i) (s (finRotate 8 i))≤5 at span
-  change (if L.reverse then Arc.position (s (finRotate 8 i)) (s i) else Arc.position (s i) (s (finRotate 8 i)))≤10 at noLong
-  change (if L.reverse then Arc.position (s (finRotate 8 i)) (s i) else Arc.position (s i) (s (finRotate 8 i)))≤5
+  change DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan (s i) (s (finRotate 8 i))≤5 at span
+  change (if L.reverse then B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s (finRotate 8 i)) (s i) else B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s (finRotate 8 i)))≤10 at noLong
+  change (if L.reverse then B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s (finRotate 8 i)) (s i) else B15.K9.Exterior.SupportOrder.NineExterior.Arc.position (s i) (s (finRotate 8 i)))≤5
   cases h : L.reverse <;> simp only [h,Bool.false_eq_true,ite_false,ite_true,
-    Arc.position,BoundaryPathSpan.cyclicSpan] at noLong span ⊢ <;> omega
+    B15.K9.Exterior.SupportOrder.NineExterior.Arc.position,DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan] at noLong span ⊢ <;> omega
 
 structure Ordered where
   reverse : Bool
@@ -150,7 +151,7 @@ structure Ordered where
 
 theorem ordered (P : CatalogPlacement C hB) : Nonempty (Ordered C hB) := by
   let s := support C hB
-  obtain ⟨L⟩ := Lift.exists_cyclic_lift s (separation C hB) (nonconstant C hB P)
+  obtain ⟨L⟩ := B15.K9.Exterior.SupportOrder.NineExterior.Lift.exists_cyclic_lift s (separation C hB) (nonconstant C hB P)
   have perm (i : Fin 8) : (finRotate 8).symm i=previousShell i := by
     apply (finRotate 8).injective
     rw [Equiv.apply_symm_apply,next_prev]
@@ -166,12 +167,12 @@ theorem ordered (P : CatalogPlacement C hB) : Nonempty (Ordered C hB) := by
     have := (s i).isLt
     have := (s j).isLt
     cases hr : L.reverse <;> simp only [Bool.false_eq_true,ite_false,ite_true,moveOwner,
-      Arc.position,Fin.val_mk] <;> omega
+      B15.K9.Exterior.SupportOrder.NineExterior.Arc.position,Fin.val_mk] <;> omega
 
 theorem wheel_neighbors (P : CatalogPlacement C hB) (core : P.row=21) :
-    (B16CoreActual.neighbors C C.centralBoundary hB).card=8 := by
+    (Classification.B16CoreActual.neighbors C C.centralBoundary hB).card=8 := by
   have spokeFaces : ∀ i : Fin 8,
-      {8,i.val,(nextShell i).val}∈B16CoreModel.catalogFaces B16CoreData.actual 21 := by
+      {8,i.val,(nextShell i).val}∈Classification.B16CoreModel.catalogFaces Classification.B16CoreData.actual 21 := by
     decide +kernel
   have perm : Function.Injective P.shellIndex := by
     intro i j he
@@ -180,25 +181,25 @@ theorem wheel_neighbors (P : CatalogPlacement C hB) (core : P.row=21) :
     have hi := i.isLt
     have hj := j.isLt
     apply Fin.ext
-    cases v : P.reversed <;> simp [CatalogPlacement.shellIndex,B16CoreModel.turnVertex,v,hi,hj] at h <;> omega
-  have allHub (v : Fin 8) : B16CoreActual.graph C C.centralBoundary hB 8 (B16CoreModel.shellVertex v) := by
+    cases v : P.reversed <;> simp [Classification.B16CandidateSource.CatalogPlacement.shellIndex,Classification.B16CoreModel.turnVertex,v,hi,hj] at h <;> omega
+  have allHub (v : Fin 8) : Classification.B16CoreActual.graph C C.centralBoundary hB 8 (Classification.B16CoreModel.shellVertex v) := by
     obtain ⟨i,rfl⟩ := Finite.surjective_of_injective perm v
     let f : Finset Nat := {8,i.val,(nextShell i).val}
     obtain ⟨F,_,hf⟩ := P.originalFace f (by rw [core]; exact spokeFaces i)
-    have hi := hf (B16CoreModel.shellVertex i) (by change i.val∈f; simp [f])
+    have hi := hf (Classification.B16CoreModel.shellVertex i) (by change i.val∈f; simp [f])
     have hd := hf 8 (by change 8∈f; simp [f])
-    have hn : P.site 8≠P.site (B16CoreModel.shellVertex i) := by
+    have hn : P.site 8≠P.site (Classification.B16CoreModel.shellVertex i) := by
       intro e
-      have hv := congrArg Fin.val ((B16CoreActual.label C C.centralBoundary hB).injective e)
+      have hv := congrArg Fin.val ((Classification.B16CoreActual.label C C.centralBoundary hB).injective e)
       change 8=(P.shellIndex i).val at hv
       have := (P.shellIndex i).isLt
       omega
     exact ⟨hn,F.witness,F.witness_mem C.general_position.no_three _ hd,F.witness_mem C.general_position.no_three _ hi⟩
-  have full : B16CoreModel.pullHub (B16CoreActual.graph C C.centralBoundary hB)=Finset.univ := by
+  have full : Classification.B16CoreModel.pullHub (Classification.B16CoreActual.graph C C.centralBoundary hB)=Finset.univ := by
     ext i
-    simp only [B16CoreModel.pullHub,Finset.mem_filter,Finset.mem_univ,true_and,iff_true]
+    simp only [Classification.B16CoreModel.pullHub,Finset.mem_filter,Finset.mem_univ,true_and,iff_true]
     exact allHub i
-  rw [B16CoreActual.neighbors,B16CoreModel.pullNeighbors_card,full,Finset.card_univ]; rfl
+  rw [Classification.B16CoreActual.neighbors,Classification.B16CoreModel.pullNeighbors_card,full,Finset.card_univ]; rfl
 
 private theorem prev_ne (i : Fin 8) : previousShell i≠i := by
   intro eqn
@@ -289,9 +290,9 @@ theorem Ordered.mask (A : Ordered C hB) :
 /-- When the measured word is uniform and every original owner edge has
 span one, the original annular link supplies the middle owner at every shell. -/
 theorem uniform_of_steps (P : CatalogPlacement C hB) (hw : P.row=21) (A : Ordered C hB)
-    (simple : Annulus.SingleSteps C) (flat : ∀ i,A.steps i=2) :
+    (simple : Classification.Annulus.SingleSteps C) (flat : ∀ i,A.steps i=2) :
     UniformTwoSteps C hB :=
-  UniformWord.uniform C hB ⟨wheel_neighbors C hB P hw,simple,A.reverse,fun i => by simpa only [flat] using A.advance i⟩
+  DiskCovering.N25.Lower.B16.UniformWord.uniform C hB ⟨wheel_neighbors C hB P hw,simple,A.reverse,fun i => by simpa only [flat] using A.advance i⟩
 
 end
-end DiskCovering.N25.B16.Wheel
+end DiskCovering.N25.Lower.B16.Wheel

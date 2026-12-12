@@ -9,15 +9,18 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarShadowPrice
 faces and their original outside witnesses. This interface works for
 any origin star whose specified patches are short. -/
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le vsub)
 
-open SupportCapacity SupportCapacityGeometry VoronoiStarBudget
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
 
 theorem support_witness_shadow_radius (i : Fin D.centralBoundary.size) :
-    U*(radialT U (D.arc (D.supportOwner i))-1) ≤
+    U*(radialT U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))-1) ≤
       length (D.witness (D.centralBoundary.outsideFace i)) := by
   have ho : D.boundary.owner (D.supportOwner i) ∈
       (D.centralBoundary.outsideFace i).val := by
@@ -35,8 +38,8 @@ theorem support_witness_shadow_radius (i : Fin D.centralBoundary.size) :
 theorem rim_shared_normal_shadow (i : Fin D.centralBoundary.size) :
     viewShare (D.center (D.centralBoundary.vertex i))
       (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i))) ≤
-      Geometry.SharedEarShadow.normal (D.arc (D.supportOwner i)) := by
-  apply Geometry.SharedEarShadow.normal_bound (D.physical_arc _)
+      DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)) := by
+  apply DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal_bound (D.physical_arc _)
     (D.support_witness_shadow_radius i)
   · apply D.witness_rod_upper
     rw [D.support_face_vertices]
@@ -49,16 +52,16 @@ namespace OriginEarStar
 variable (S : OriginStar D)
 
 theorem shared_normal_shadow (f : NormalFace D S) :
-    edgeView D S f.val ≤ Geometry.SharedEarShadow.normal
-      (D.arc (D.supportOwner (normalIndex D S f.val f.property))) := by
+    edgeView D S f.val ≤ DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal
+      ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (normalIndex D S f.val f.property))) := by
   rw [edgeView_opposite,normal_opposite D S f.val f.property]
   exact D.rim_shared_normal_shadow _
 
 theorem shared_short_patch_shadow (hz : ShellNeighbors D S)
     (f : PatchFace D S) (hf : ShortPatch D S hz f) :
     edgeView D S f.val ≤
-      Geometry.SharedEarShadow.port (portArc D S hz (f.val,0))+
-      Geometry.SharedEarShadow.port (portArc D S hz (f.val,1)) := by
+      DiskCovering.N23.Lower.Geometry.SharedEarShadow.port (portArc D S hz (f.val,0))+
+      DiskCovering.N23.Lower.Geometry.SharedEarShadow.port (portArc D S hz (f.val,1)) := by
   let g := fun j : Fin 2 => D.centralBoundary.outsideFace (portEdge D S hz f.val j)
   have hend (j : Fin 2) : other f.val j ∈ (g j).val := by
     dsimp only [g]
@@ -78,7 +81,7 @@ theorem shared_short_patch_shadow (hz : ShellNeighbors D S)
     change edgeLength (D.center (other f.val 0)) (D.center (other f.val 1)) ≤
       2*D.rho at h
     linarith only [h,D.rho_lt]
-  exact Geometry.SharedEarShadow.short_ear_bound
+  exact DiskCovering.N23.Lower.Geometry.SharedEarShadow.short_ear_bound
     (portArc_mem D S hz (f.val,0)) (portArc_mem D S hz (f.val,1))
     (D.support_witness_shadow_radius (portEdge D S hz f.val 0))
     (D.support_witness_shadow_radius (portEdge D S hz f.val 1))
@@ -94,11 +97,11 @@ theorem shared_shadow_budget (hz : ShellNeighbors D S)
         2*(Fintype.card (PatchFace D S) : ℝ))*(gapCap : ℝ) := by
   have hn := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset (NormalFace D S))) =>
     (shared_normal_shadow D S f).trans
-      (Geometry.SharedEarShadow.normal_affine (D.physical_arc _)))
+      (DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal_affine (D.physical_arc _)))
   have hp := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset (PatchFace D S))) =>
     (shared_short_patch_shadow D S hz f (hshort f)).trans
-      (add_le_add (Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,0)))
-        (Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,1)))))
+      (add_le_add (DiskCovering.N23.Lower.Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,0)))
+        (DiskCovering.N23.Lower.Geometry.SharedEarShadow.port_affine (portArc_mem D S hz (f.val,1)))))
   have hd := edgeView_demand D S hz
   rw [sum_faces D S] at hd
   have ha := charged_deficit D S hz hinj
@@ -110,4 +113,4 @@ theorem shared_shadow_budget (hz : ShellNeighbors D S)
 
 end OriginEarStar
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

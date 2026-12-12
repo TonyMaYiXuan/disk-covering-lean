@@ -8,9 +8,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-! The continuous F/G/Q statements consumed by the actual geometry. -/
 
-namespace DiskCovering.N17.Classification.ActualPrice
+namespace DiskCovering.N17.Lower.Classification.ActualPrice
 
-open DirectCertificate
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 def U : ℚ := 14927 / 50000
 
@@ -59,4 +59,4 @@ theorem weighted_anchor_quadratic
   have hm := mul_le_mul_of_nonneg_right hsum (norm_nonneg b)
   nlinarith
 
-end DiskCovering.N17.Classification.ActualPrice
+end DiskCovering.N17.Lower.Classification.ActualPrice

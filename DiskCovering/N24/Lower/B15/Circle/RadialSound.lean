@@ -4,8 +4,8 @@ public import DiskCovering.N24.Lower.B15.Circle.RadialTangent
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.RadiusPrice
-open QuinticSimplex
+namespace DiskCovering.N24.Lower.B15.Circle.RadiusPrice
+open Energy.Simplex.QuinticSimplex
 open scoped BigOperators
 noncomputable section
 
@@ -28,7 +28,7 @@ theorem mean_lower (m : Trial) {z : V → Point} (F : RadialFrame (required m) z
     1+1/100000 ≤ ∑ p,(weight m p:ℝ)*sqDist (z (anchor (pair p).1)) (z (anchor (pair p).2)) := by
   let x:=F.x
   let gap := fun i j k l n : Port => (margin m (tuple i j k l n):ℝ)
-  have hgap := RaisedEnvelope.positive m x F.nonneg F.total
+  have hgap := DiskCovering.N24.Lower.B15.Circle.RaisedEnvelope.positive m x F.nonneg F.total
   rw [Radial.DirectPrice.expect_five] at hgap
   change 1 ≤ average5 x gap at hgap
   have base:=average5_mono x F.nonneg (fun i j k l n => (1:ℝ)+(1/100000)*gap i j k l n)
@@ -60,4 +60,4 @@ theorem mean_lower (m : Trial) {z : V → Point} (F : RadialFrame (required m) z
   exact add_le_add (le_refl _) (mul_le_mul_of_nonneg_left lo hn)
 
 end
-end DiskCovering.N24.B15.Circle.RadiusPrice
+end DiskCovering.N24.Lower.B15.Circle.RadiusPrice

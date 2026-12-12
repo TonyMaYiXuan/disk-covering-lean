@@ -1,12 +1,14 @@
 module
 
 public import DiskCovering.N24.Lower.B14.EncodedFace
-public import DiskCovering.N24.Lower.B14.Annular.Catalogue
+public import DiskCovering.N24.Lower.B14.Annular
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.NoAttachment
-open UnitDiskVoronoi OwnerFan Footprint VoronoiAnnulusLink AnnularPacket PlacedStress
+namespace DiskCovering.N24.Lower.B14.NoAttachment
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.N24.Lower.B14.Footprint DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.N24.Lower.B14.AnnularPacket DiskCovering.N24.Lower.B14.PlacedStress
 open scoped Classical
 noncomputable section
 
@@ -35,7 +37,7 @@ private theorem prev_num (s : Fin C.rim.size) :
   have hi : s.val<n := s.isLt
   have hp : (previous C.rim s).val<n := (previous C.rim s).isLt
   have eq := congrArg Fin.val (next_previous C.rim s)
-  rw [FiniteDirectedCycles.finRotate_val] at eq
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at eq
   change ((previous C.rim s).val+1)%n=s.val at eq
   by_cases h : (previous C.rim s).val+1<n
   · rw [Nat.mod_eq_of_lt h] at eq
@@ -49,7 +51,7 @@ private theorem prev_num (s : Fin C.rim.size) :
 
 private theorem rim_code {t : Ticket} {P : Placement D C} (ch : Chart t P)
     (L : Labels D C P.O P.S) (s : Fin C.rim.size) :
-    AnnularPacket.code ((startAt t s.val)%14) (14+(s.val+t.size-1)%t.size) (14+s.val)∈source D C L := by
+    DiskCovering.N24.Lower.B14.AnnularPacket.code ((startAt t s.val)%14) (14+(s.val+t.size-1)%t.size) (14+s.val)∈source D C L := by
   let q := previous C.rim s
   have a := ch.vertex_eq s 0 (Nat.zero_le _)
   have n := P.shell_next q
@@ -154,9 +156,9 @@ private theorem strip_source {t : Ticket} {P : Placement D C} (ch : Chart t P)
     change x ∈ (if t.ear = (o (h+1)).val+1 then _ else
       if t.ear = (o h).val+1 then [] else _) at mem
     rw [ite_eq_right mid,ite_eq_right left] at mem
-    have same : x = AnnularPacket.code (o h).val (o (h+1)).val (14+s.val) := List.mem_singleton.mp mem
+    have same : x = DiskCovering.N24.Lower.B14.AnnularPacket.code (o h).val (o (h+1)).val (14+s.val) := List.mem_singleton.mp mem
     have hit := code_in_source D C L (a := ownerId (o h)) (b := ownerId (o (h+1))) (c := d) face
-    change AnnularPacket.code (o h).val (o (h+1)).val (14+s.val) ∈ source D C L at hit
+    change DiskCovering.N24.Lower.B14.AnnularPacket.code (o h).val (o (h+1)).val (14+s.val) ∈ source D C L at hit
     exact same.symm ▸ hit
 
 /-- Every face regenerated from the wire word is an original face of
@@ -196,11 +198,11 @@ theorem Chart.no_ear_source {t : Ticket} {P : Placement D C} (ch : Chart t P) (n
 /-- A physical chart for any one of the 2,795 checked annular tickets
 alone excludes the original cover. No named-face or matrix hypotheses
 are needed by the caller. -/
-theorem annular_terminal (i : Fin 2795) (P : Placement D C) (ch : Chart (Annular.ticket i) P)
+theorem annular_terminal (i : Fin 2795) (P : Placement D C) (ch : Chart (DiskCovering.N24.Lower.B14.Annular.ticket i) P)
     (L : Labels D C P.O P.S) (hb : D.B=14) (hm : D.m=24) (ha : (outerNonowners C).card=0)
     (hR : R≤comparisonRadius) : False :=
-  (Annular.ticket i).sound (Annular.ok i) D C ch.size_eq hb hm ha (D.rho_lt.le.trans hR)
-    P L (ch.source (Annular.ok i) L hR hb ha)
+  (DiskCovering.N24.Lower.B14.Annular.ticket i).sound (DiskCovering.N24.Lower.B14.Annular.ok i) D C ch.size_eq hb hm ha (D.rho_lt.le.trans hR)
+    P L (ch.source (DiskCovering.N24.Lower.B14.Annular.ok i) L hR hb ha)
 
 end
-end DiskCovering.N24.B14.NoAttachment
+end DiskCovering.N24.Lower.B14.NoAttachment

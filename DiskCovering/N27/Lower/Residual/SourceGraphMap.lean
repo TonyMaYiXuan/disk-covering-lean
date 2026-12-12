@@ -17,9 +17,9 @@ Voronoi adjacency. The common-cell and complete-domain energy proofs are
 derived in the consumer. This is not a Boolean assertion that a real graph
 belongs to an enumerated census.
 -/
-namespace DiskCovering.N27.Residual.SourceGraphMap
+namespace DiskCovering.N27.Lower.Residual.SourceGraphMap
 
-open Classification CompetitorGeometry UnitDiskVoronoi
+open DiskCovering.N27.Lower.Classification DiskCovering.N27.Lower.Residual.CompetitorGeometry DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
 
 structure Graph (B N : ℕ) where
   owner : Fin B → Fin 2 → Fin N
@@ -60,7 +60,7 @@ theorem check_valid {B N : ℕ} (mapping : Map N) (g : Graph B N) (d : Data)
     (h : mapping.check g d=true) : d.WellFormed ∧ mapping.Valid g d := by
   have h : d.check=true ∧ decide (mapping.Valid g d)=true := by
     simpa only [check,Bool.and_eq_true] using h
-  exact ⟨Data.check_sound h.1,of_decide_eq_true h.2⟩
+  exact ⟨DiskCovering.N27.Lower.Residual.Data.check_sound h.1,of_decide_eq_true h.2⟩
 
 end Map
 
@@ -80,16 +80,16 @@ The graph's continuous interpretation is adjacency, never a stored rod bound. -/
 structure Realization (hcount : C.ownerCycle.count=n+1) (g : Graph (n+1) N) where
   vertex : Fin N → Fin C.siteCount
   owner : ∀ i,
-    vertex (g.owner i 0)=CompetitorGeometry.owner C hcount i ∧
-    vertex (g.owner i 1)=CompetitorGeometry.owner C hcount (SourcePathDomain.Cyclic.next i)
+    vertex (g.owner i 0)=DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner C hcount i ∧
+    vertex (g.owner i 1)=DiskCovering.N27.Lower.Residual.CompetitorGeometry.owner C hcount (SourcePathDomain.Cyclic.next i)
   adjacency : ∀ a b, g.adjacency a b=true →
-    SourceIncidence.Related C (vertex a) (vertex b)
+    DiskCovering.N27.Lower.Residual.SourceIncidence.Related C (vertex a) (vertex b)
 
 namespace Realization
 variable {C} {hcount : C.ownerCycle.count=n+1} {g : Graph (n+1) N}
 
 theorem related (actual : Realization C hcount g) {a b : Fin N}
-    (h : g.Related a b) : SourceIncidence.Related C (actual.vertex a) (actual.vertex b) := by
+    (h : g.Related a b) : DiskCovering.N27.Lower.Residual.SourceIncidence.Related C (actual.vertex a) (actual.vertex b) := by
   rcases h with h | h
   · exact Or.inl (congrArg actual.vertex h)
   · exact actual.adjacency a b h
@@ -103,7 +103,7 @@ def image (actual : Realization C hcount g) (mapping : Map N) (d : Data)
 source. All inactive hubs use one harmless actual cell; no face existence is
 required for arms that positive scope has omitted. -/
 def generalIncidence (actual : Realization C hcount g) (mapping : Map N) (d : Data)
-    (checked : mapping.check g d=true) : SourceIncidence.GeneralIncidence C hcount d where
+    (checked : mapping.check g d=true) : DiskCovering.N27.Lower.Residual.SourceIncidence.GeneralIncidence C hcount d where
   center := fun v => actual.vertex (mapping.center v)
   image := actual.image mapping d
   clique := by
@@ -120,7 +120,7 @@ def generalIncidence (actual : Realization C hcount g) (mapping : Map N) (d : Da
       have hrelated := actual.related (hv.2 i j)
       simpa only [image,ite_eq_left hactive] using hrelated
     · simp only [image,ite_eq_right active]
-      exact SourceIncidence.related_self C _
+      exact DiskCovering.N27.Lower.Residual.SourceIncidence.related_self C _
   arm_binding := by
     intro e he
     have hv := (mapping.check_valid g d checked).2 e he
@@ -143,7 +143,7 @@ def generalIncidence (actual : Realization C hcount g) (mapping : Map N) (d : Da
         simpa only [image,ite_eq_left active] using congrArg actual.vertex hj
 
 def incidence (actual : Realization C hcount g) (mapping : Map N) (d : Data)
-    (checked : mapping.check g d=true) : CompetitorGeometry.Incidence C hcount d :=
+    (checked : mapping.check g d=true) : DiskCovering.N27.Lower.Residual.CompetitorGeometry.Incidence C hcount d :=
   (actual.generalIncidence mapping d checked).toIncidence
 
 @[simp] theorem incidence_center (actual : Realization C hcount g)
@@ -160,4 +160,4 @@ end Realization
 
 
 end
-end DiskCovering.N27.Residual.SourceGraphMap
+end DiskCovering.N27.Lower.Residual.SourceGraphMap

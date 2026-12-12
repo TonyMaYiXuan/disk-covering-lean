@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N27.Lower.Classification.OneDeepFamily
-public import DiskCovering.N27.Lower.PhaseClosure.CompactSourcesCodec
+public import DiskCovering.N27.Lower.Residual.PhaseClosure.CompactSourcesCodec
 public import Mathlib.Data.Nat.Sqrt
 
 @[expose] public section
@@ -22,10 +22,10 @@ The exported soundness theorems return the original certificate type and
 the original complete checker; every existing actual-geometry consumer is
 therefore unchanged.
 -/
-namespace DiskCovering.N27.Classification.CompactPrices
+namespace DiskCovering.N27.Lower.Classification.CompactPrices
 
-open _root_.DiskCovering.Interval HarmonicCapTree OneDeepPriceData OneDeepPriceChecker
-open PhaseClosure.CompactSourcesCodec
+open DiskCovering.Exact.Interval DiskCovering.Geometry.Circle.HarmonicCapTree DiskCovering.N27.Lower.Classification.OneDeepPriceData DiskCovering.N27.Lower.Classification.OneDeepPriceChecker
+open Residual.PhaseClosure.CompactSourcesCodec
 
 def gridAngle : Parser ℚ := do
   return (← nat : ℕ) / (10 ^ 9 : ℚ)
@@ -61,13 +61,13 @@ def readStarTree : ℕ → Bounds → Parser Tree
         return .leaf .decreasing (valueAt (pointBounds box.lo) (← gridAngle))
       else reject
 
-def readStar (r : Row) : Parser OneDeepStarChecker.Certificate := do
+def readStar (r : Row) : Parser DiskCovering.N27.Lower.Classification.OneDeepStarChecker.Certificate := do
   let shell ← readBounds
   let bound ← rat
-  let a ← option (readStarTree 128 (OneDeepStarChecker.branchBox r shell 0))
-  let b ← option (readStarTree 128 (OneDeepStarChecker.branchBox r shell 1))
-  let c ← option (readStarTree 128 (OneDeepStarChecker.branchBox r shell 2))
-  let d ← option (readStarTree 128 (OneDeepStarChecker.branchBox r shell 3))
+  let a ← option (readStarTree 128 (DiskCovering.N27.Lower.Classification.OneDeepStarChecker.branchBox r shell 0))
+  let b ← option (readStarTree 128 (DiskCovering.N27.Lower.Classification.OneDeepStarChecker.branchBox r shell 1))
+  let c ← option (readStarTree 128 (DiskCovering.N27.Lower.Classification.OneDeepStarChecker.branchBox r shell 2))
+  let d ← option (readStarTree 128 (DiskCovering.N27.Lower.Classification.OneDeepStarChecker.branchBox r shell 3))
   return ⟨shell, bound, ![a, b, c, d]⟩
 
 def entry {α : Type} (table : Array α) : Parser α := do
@@ -114,7 +114,7 @@ def readOuterTree (owners : Array OwnerCertificate) : ℕ → Parser OuterTree
       | _ => reject
 
 structure Payload where
-  stars : Array OneDeepStarChecker.Certificate
+  stars : Array DiskCovering.N27.Lower.Classification.OneDeepStarChecker.Certificate
   single : Option JointTree
   double : Option JointTree
   triple : Option JointTree
@@ -136,15 +136,15 @@ def readPayload (r : Row) : Parser Payload := do
     let auxiliary ← list gridAngle
     return ⟨stars, single, double, triple, quadruple, outer, auxiliary⟩
 
-def decodeRow (r : Row) (text : String) : Option OneDeepPriceChecker.Certificate := do
+def decodeRow (r : Row) (text : String) : Option DiskCovering.N27.Lower.Classification.OneDeepPriceChecker.Certificate := do
   let p ← parseCompressed (readPayload r) text
   let single ← p.single
   if p.triple.isNone && p.quadruple.isNone && p.auxiliary.isEmpty then
     some ⟨p.stars, single, p.double, p.outer⟩
   else none
 
-def decodeFamily (f : OneDeepFamily.Family) (text : String) :
-    Option OneDeepFamily.Certificate := do
+def decodeFamily (f : DiskCovering.N27.Lower.Classification.OneDeepFamily.Family) (text : String) :
+    Option DiskCovering.N27.Lower.Classification.OneDeepFamily.Certificate := do
   let p ← parseCompressed (readPayload f.base) text
   some ⟨p.stars, ![p.single, p.double, p.triple, p.quadruple], p.outer, p.auxiliary⟩
 
@@ -153,21 +153,21 @@ def checkRow (r : Row) (text : String) : Bool :=
   | none => false
   | some c => c.check r
 
-def checkFamily (f : OneDeepFamily.Family) (text : String) : Bool :=
+def checkFamily (f : DiskCovering.N27.Lower.Classification.OneDeepFamily.Family) (text : String) : Bool :=
   match decodeFamily f text with
   | none => false
   | some c => c.check f
 
 theorem row_sound {r : Row} {text : String} (h : checkRow r text = true) :
-    ∃ c : OneDeepPriceChecker.Certificate, c.check r = true := by
+    ∃ c : DiskCovering.N27.Lower.Classification.OneDeepPriceChecker.Certificate, c.check r = true := by
   unfold checkRow at h
   cases hc : decodeRow r text with
   | none => simp [hc] at h
   | some c => exact ⟨c, by simpa only [hc] using h⟩
 
-theorem family_sound {f : OneDeepFamily.Family} {text : String}
+theorem family_sound {f : DiskCovering.N27.Lower.Classification.OneDeepFamily.Family} {text : String}
     (h : checkFamily f text = true) :
-    ∃ c : OneDeepFamily.Certificate, c.check f = true := by
+    ∃ c : DiskCovering.N27.Lower.Classification.OneDeepFamily.Certificate, c.check f = true := by
   unfold checkFamily at h
   cases hc : decodeFamily f text with
   | none => simp [hc] at h
@@ -175,4 +175,4 @@ theorem family_sound {f : OneDeepFamily.Family} {text : String}
 
 
 
-end DiskCovering.N27.Classification.CompactPrices
+end DiskCovering.N27.Lower.Classification.CompactPrices

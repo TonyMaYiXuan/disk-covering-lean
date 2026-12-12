@@ -11,8 +11,8 @@ choice of disjoint responsibility arcs is needed.  The cover theorem
 retains the actual endpoints and charges a cap crossing the angle seam
 exactly once.  The primitive and its period law are continuous mathematics,
 not fields of a finite certificate. -/
-namespace DiskCovering.WeightedCircularCaps
-open FiniteIntervalCover
+namespace DiskCovering.Geometry.Circle.WeightedCircularCaps
+open FiniteComplex.FiniteIntervalCover
 open scoped BigOperators
 
 theorem mass_le_sum {ι : Type*} (s : Finset ι) (F : ℝ → ℝ)
@@ -202,4 +202,4 @@ theorem pi_le_sum_halfMass {ι : Type*} (s : Finset ι)
   rw [← Finset.sum_div]
   linarith
 
-end DiskCovering.WeightedCircularCaps
+end DiskCovering.Geometry.Circle.WeightedCircularCaps

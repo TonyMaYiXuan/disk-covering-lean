@@ -1,14 +1,16 @@
 module
 
-public import DiskCovering.N18.Lower.Forest.Model
+public import DiskCovering.N18.Lower.Residual.Model
 public import DiskCovering.N18.Root.Definition
 public import DiskCovering.Exact.Interval.IntervalArithmetic
 public import DiskCovering.Geometry.UnitDiskVoronoi.Circle
 
 @[expose] public section
 
-namespace DiskCovering.N18.Candidate
-open Forest RationalBoxTree
+namespace DiskCovering.N18.Lower.Candidate
+open Geometry.Circle (CircularCap)
+open Geometry.Basic (sqNorm)
+open Residual.Forest DiskCovering.N18.Lower.Exact.RationalBoxTree
 open scoped BigOperators
 
 def isolationRadius : ℚ := 7/60
@@ -16,56 +18,56 @@ def isolationRadius : ℚ := 7/60
 noncomputable def referenceAnchor (i : Fin 11) : Point :=
   (Root.vector ⟨2*i.val,by omega⟩, Root.vector ⟨2*i.val+1,by omega⟩)
 
-def referenceX (i : Fin 11) : Interval.Bounds :=
+def referenceX (i : Fin 11) : DiskCovering.Exact.Interval.Bounds :=
   ⟨Root.x0Q ⟨2*i.val,by omega⟩-Root.innerRadius,
     Root.x0Q ⟨2*i.val,by omega⟩+Root.innerRadius⟩
 
-def referenceY (i : Fin 11) : Interval.Bounds :=
+def referenceY (i : Fin 11) : DiskCovering.Exact.Interval.Bounds :=
   ⟨Root.x0Q ⟨2*i.val+1,by omega⟩-Root.innerRadius,
     Root.x0Q ⟨2*i.val+1,by omega⟩+Root.innerRadius⟩
 
 theorem referenceX_contains (i : Fin 11) :
-    Interval.Contains (referenceX i) (referenceAnchor i).1 := by
-  simpa [referenceX,referenceAnchor,Interval.Contains] using
+    DiskCovering.Exact.Interval.Contains (referenceX i) (referenceAnchor i).1 := by
+  simpa [referenceX,referenceAnchor,DiskCovering.Exact.Interval.Contains] using
     Root.coordinate_bounds ⟨2*i.val,by omega⟩
 
 theorem referenceY_contains (i : Fin 11) :
-    Interval.Contains (referenceY i) (referenceAnchor i).2 := by
-  simpa [referenceY,referenceAnchor,Interval.Contains] using
+    DiskCovering.Exact.Interval.Contains (referenceY i) (referenceAnchor i).2 := by
+  simpa [referenceY,referenceAnchor,DiskCovering.Exact.Interval.Contains] using
     Root.coordinate_bounds ⟨2*i.val+1,by omega⟩
 
 structure TrigPointBounds where
-  x : Interval.Bounds
-  y : Interval.Bounds
+  x : DiskCovering.Exact.Interval.Bounds
+  y : DiskCovering.Exact.Interval.Bounds
 
 def TrigPointBounds.check (p : TrigPointBounds) (u : ℚ) : Bool :=
-  RationalTrig.checkCosTurn u p.x.lo p.x.hi &&
-  RationalTrig.checkSinTurn u p.y.lo p.y.hi
+  DiskCovering.Exact.Interval.RationalTrig.checkCosTurn u p.x.lo p.x.hi &&
+  DiskCovering.Exact.Interval.RationalTrig.checkSinTurn u p.y.lo p.y.hi
 
 theorem TrigPointBounds.contains (p : TrigPointBounds) (u : ℚ)
     (hc : p.check u = true) :
-    Interval.Contains p.x (turnPoint (u : ℝ)).1 ∧
-    Interval.Contains p.y (turnPoint (u : ℝ)).2 := by
-  have hh : RationalTrig.checkCosTurn u p.x.lo p.x.hi = true ∧
-      RationalTrig.checkSinTurn u p.y.lo p.y.hi = true := by
+    DiskCovering.Exact.Interval.Contains p.x (turnPoint (u : ℝ)).1 ∧
+    DiskCovering.Exact.Interval.Contains p.y (turnPoint (u : ℝ)).2 := by
+  have hh : DiskCovering.Exact.Interval.RationalTrig.checkCosTurn u p.x.lo p.x.hi = true ∧
+      DiskCovering.Exact.Interval.RationalTrig.checkSinTurn u p.y.lo p.y.hi = true := by
     simpa only [TrigPointBounds.check,Bool.and_eq_true] using hc
-  exact ⟨RationalTrig.cosTurnBounds_sound _ _ _ hh.1,
-    RationalTrig.sinTurnBounds_sound _ _ _ hh.2⟩
+  exact ⟨DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hh.1,
+    DiskCovering.Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hh.2⟩
 
-def endpointDistance (i : Fin 11) (p : TrigPointBounds) : Interval.Bounds :=
-  let dx := Interval.subBounds p.x (referenceX i)
-  let dy := Interval.subBounds p.y (referenceY i)
-  Interval.addBounds (Interval.mulBounds dx dx) (Interval.mulBounds dy dy)
+def endpointDistance (i : Fin 11) (p : TrigPointBounds) : DiskCovering.Exact.Interval.Bounds :=
+  let dx := DiskCovering.Exact.Interval.subBounds p.x (referenceX i)
+  let dy := DiskCovering.Exact.Interval.subBounds p.y (referenceY i)
+  DiskCovering.Exact.Interval.addBounds (DiskCovering.Exact.Interval.mulBounds dx dx) (DiskCovering.Exact.Interval.mulBounds dy dy)
 
 theorem endpointDistance_contains (i : Fin 11) (p : TrigPointBounds) (u : ℚ)
     (hc : p.check u = true) :
-    Interval.Contains (endpointDistance i p)
+    DiskCovering.Exact.Interval.Contains (endpointDistance i p)
       (sqDist (turnPoint (u : ℝ)) (referenceAnchor i)) := by
   have hh := p.contains u hc
-  have hx := Interval.subBounds_contains hh.1 (referenceX_contains i)
-  have hy := Interval.subBounds_contains hh.2 (referenceY_contains i)
-  have hd := Interval.addBounds_contains (Interval.mulBounds_contains hx hx)
-    (Interval.mulBounds_contains hy hy)
+  have hx := DiskCovering.Exact.Interval.subBounds_contains hh.1 (referenceX_contains i)
+  have hy := DiskCovering.Exact.Interval.subBounds_contains hh.2 (referenceY_contains i)
+  have hd := DiskCovering.Exact.Interval.addBounds_contains (DiskCovering.Exact.Interval.mulBounds_contains hx hx)
+    (DiskCovering.Exact.Interval.mulBounds_contains hy hy)
   simpa only [endpointDistance,sqDist,pow_two] using hd
 
 /-- Every point of a short closed arc obeys a common squared-distance bound
@@ -81,8 +83,8 @@ theorem short_arc_distance_le {lo hi t d : ℝ} {p : Point}
     simp [turnPoint,sqNorm,Real.cos_sq_add_sin_sq]
   have hsqrt : (Real.sqrt d)^2 = d := Real.sq_sqrt hd0
   have hcap : CircularCap (turnPoint lo) (turnPoint hi) (turnPoint t) :=
-    UnitDiskVoronoi.boundaryPoint_short_arc_cap ht.1 ht.2 hspan
-  have h := CircularCap.distance_le (r := Real.sqrt d) (hnorm lo) (hnorm hi)
+    Geometry.UnitDiskVoronoi.boundaryPoint_short_arc_cap ht.1 ht.2 hspan
+  have h := Geometry.Circle.CircularCap.distance_le (r := Real.sqrt d) (hnorm lo) (hnorm hi)
     (by simpa only [hsqrt] using hd1)
     (by simpa only [hsqrt] using hl)
     (by simpa only [hsqrt] using hh) hcap
@@ -142,4 +144,4 @@ theorem AnchorBallCertificate.sound (c : AnchorBallCertificate) (b : QBox 12)
 noncomputable def anchorDistance (point : Vertex → Point) : ℝ :=
   ∑ i : Fin 11, sqDist (point (vertex i.succ.val)) (referenceAnchor i)
 
-end DiskCovering.N18.Candidate
+end DiskCovering.N18.Lower.Candidate

@@ -5,9 +5,10 @@ meta import DiskCovering.N26.Lower.B16.K9.Census
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine
-open B16Uniform.Census Classification Classification.ActualCentral UnitDiskVoronoi
-open CentralRootBlock CentralBarrier CentralPatchEuler InteriorVoronoiDegree TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchEuler DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 
 noncomputable section
@@ -51,7 +52,7 @@ theorem label_range (ten : (originalBlock A.root).card=10) :
 private theorem boundary (e : Edge) : rimEdge e=true ↔
     (pair e).image (label A s9)∈boundaryPairs D.center (originalBlock A.root) := by
   have step (i : Fin 9) : Fin.cast s9.symm (finRotate 9 i)=finRotate A.rim.size (Fin.cast s9.symm i) :=
-    FiniteCyclicRecurrence.finCongr_rotate s9.symm i
+    DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate s9.symm i
   have labPair (i : Fin 9) :
       ({shellLabel i,shellLabel (finRotate 9 i)}:Finset Label).image (label A s9) =
       {A.rim.vertex (Fin.cast s9.symm i),A.rim.vertex (finRotate A.rim.size (Fin.cast s9.symm i))} := by
@@ -76,7 +77,7 @@ abbrev actualFaces := realFaces (A:=A) (label A s9)
 theorem shape_of_actual (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).card=10) :
     Shape (actualFaces A s9) := by
   have full : originalBlock A.root=interiorSites D.center := by
-    have budget := D.boundary_add_interior
+    have budget := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at budget
     exact Finset.eq_of_subset_of_card_le (originalBlock_subset A.root) (by omega)
   let il := labels_inj A s9
@@ -109,14 +110,14 @@ theorem physical_spoke (ten : (originalBlock A.root).card=10) (i : Shell) :
   constructor
   · rintro ⟨e,_,h⟩
     obtain ⟨p,used⟩ := of_decide_eq_true h
-    have edge := (B16Uniform.Census.adjacent ll il hl ne e p).mp used
+    have edge := (Uniform.Residual.B16Uniform.Census.adjacent ll il hl ne e p).mp used
     dsimp only [ll] at edge
     rw [at_root,at_shell] at edge
     obtain ⟨dn,v,hv,hu⟩ := edge
     exact ⟨dn.symm,v,hu,hv⟩
   · rintro ⟨dn,v,hu,hv⟩
     obtain ⟨e,he⟩ := finiteShape.2.2.2.2.1 ({shellLabel i,9}:Finset Label) (Finset.card_pair ne)
-    refine ⟨e,List.mem_finRange _,decide_eq_true ⟨he,(B16Uniform.Census.adjacent ll il hl ne e he).mpr ?_⟩⟩
+    refine ⟨e,List.mem_finRange _,decide_eq_true ⟨he,(Uniform.Residual.B16Uniform.Census.adjacent ll il hl ne e he).mpr ?_⟩⟩
     simpa only [ll,at_root,at_shell] using (show VoronoiAdjacent D.center
       (A.rim.vertex (Fin.cast s9.symm i)) A.root.val from ⟨dn.symm,v,hv,hu⟩)
 
@@ -133,4 +134,4 @@ theorem classified (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).car
     physical_spoke A s9 ten⟩
 
 end
-end DiskCovering.N26.Residual.B16Nine
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine

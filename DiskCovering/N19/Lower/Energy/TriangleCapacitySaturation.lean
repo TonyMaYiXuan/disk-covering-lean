@@ -12,13 +12,15 @@ the saturated cap branch.  The latter conclusion is proved through an
 actual intermediate-value seam with matching value and derivative.
 -/
 
-namespace DiskCovering.TriangleCapacity.Radial
+namespace DiskCovering.N19.Lower.Energy.TriangleCapacity.Radial
+open DiskCovering.Energy.Analytic.TriangleCapacity (Physical b cap eFirst_eq_profileFirst_at_contact e_eq_cap_at_contact e_le_cap hasDerivAt_cap lower_gt_one lower_le_upper lower_lt_upper mem_physicalDomain_iff physicalDomain transfer_tangent_left)
+open DiskCovering.Energy.Analytic.TriangleCapacity.Radial (argument argument_monotoneOn body bodyFirst body_concaveOn continuous_argument hasDerivAt_argument hasDerivAt_body)
 
 noncomputable section
 
 def branchDomain (r shift scale d : ℝ) : Set ℝ :=
-  {a ∈ SupportCapacity.physicalDomain r |
-    argument r shift scale a ∈ TriangleCapacity.physicalDomain d}
+  {a ∈ DiskCovering.Energy.SupportCapacity.physicalDomain r |
+    argument r shift scale a ∈ DiskCovering.Energy.Analytic.TriangleCapacity.physicalDomain d}
 
 def capArgument (r shift scale a : ℝ) : ℝ := cap (argument r shift scale a)
 
@@ -31,7 +33,7 @@ theorem branchDomain_convex {r shift scale d : ℝ}
     Convex ℝ (branchDomain r shift scale d) := by
   have hm := argument_monotoneOn (shift := shift) hr hr' hscale
   intro x hx y hy a b ha hb hab
-  have hz : a • x + b • y ∈ SupportCapacity.physicalDomain r :=
+  have hz : a • x + b • y ∈ DiskCovering.Energy.SupportCapacity.physicalDomain r :=
     (convex_Icc _ _) hx.1 hy.1 ha hb hab
   refine ⟨hz, ?_⟩
   rcases le_total x y with hxy | hyx
@@ -52,14 +54,14 @@ theorem body_concaveOn_branch {r shift scale d : ℝ}
 
 theorem body_le_tangent_of_physical {r shift scale d a₀ a : ℝ}
     (hr : 0 < r) (hr' : r ≤ 2 / 7) (hscale : 0 < scale) (hd : 0 < d)
-    (ha₀ : a₀ ∈ interior (SupportCapacity.physicalDomain r))
-    (ha : a ∈ SupportCapacity.physicalDomain r)
+    (ha₀ : a₀ ∈ interior (DiskCovering.Energy.SupportCapacity.physicalDomain r))
+    (ha : a ∈ DiskCovering.Energy.SupportCapacity.physicalDomain r)
     (hp₀ : Physical (argument r shift scale a₀) d)
     (hp : Physical (argument r shift scale a) d)
     (hstrict : argument r shift scale a₀ < d + 1) :
     body r shift scale d a ≤
       body r shift scale d a₀ + bodyFirst r shift scale d a₀ * (a - a₀) := by
-  exact ConcaveSupportCertificate.le_tangent (body_concaveOn_branch hr hr' hscale hd)
+  exact DiskCovering.Energy.Analytic.ConcaveSupportCertificate.le_tangent (body_concaveOn_branch hr hr' hscale hd)
     ⟨interior_subset ha₀, (mem_physicalDomain_iff hd).mpr hp₀⟩
     ⟨ha, (mem_physicalDomain_iff hd).mpr hp⟩ (hasDerivAt_body hr hr' ha₀ hp₀ hstrict)
 
@@ -77,7 +79,7 @@ theorem saturated_eq_body {r shift scale d a : ℝ} (hd : 0 < d)
 
 theorem hasDerivAt_capArgument_at_contact {r shift scale d a : ℝ}
     (hr : 0 < r) (hr' : r ≤ 2 / 7) (hd : 0 < d)
-    (ha : a ∈ interior (SupportCapacity.physicalDomain r))
+    (ha : a ∈ interior (DiskCovering.Energy.SupportCapacity.physicalDomain r))
     (hcontact : argument r shift scale a = Real.sqrt (d ^ 2 + 1)) :
     HasDerivAt (capArgument r shift scale) (bodyFirst r shift scale d a) a := by
   have hu : 1 < argument r shift scale a := by rw [hcontact]; exact lower_gt_one hd
@@ -93,9 +95,9 @@ theorem hasDerivAt_capArgument_at_contact {r shift scale d a : ℝ}
 including targets on the opposite side of its saturation seam. -/
 theorem saturated_le_body_tangent {r shift scale d a₀ a : ℝ}
     (hr : 0 < r) (hr' : r ≤ 2 / 7) (hscale : 0 < scale) (hd : 0 < d)
-    (hcap : ConcaveOn ℝ (SupportCapacity.physicalDomain r) (capArgument r shift scale))
-    (ha₀ : a₀ ∈ interior (SupportCapacity.physicalDomain r))
-    (ha : a ∈ SupportCapacity.physicalDomain r)
+    (hcap : ConcaveOn ℝ (DiskCovering.Energy.SupportCapacity.physicalDomain r) (capArgument r shift scale))
+    (ha₀ : a₀ ∈ interior (DiskCovering.Energy.SupportCapacity.physicalDomain r))
+    (ha : a ∈ DiskCovering.Energy.SupportCapacity.physicalDomain r)
     (hp₀ : Physical (argument r shift scale a₀) d)
     (hstrict : argument r shift scale a₀ < d + 1)
     (hfeasible : argument r shift scale a ≤ d + 1) :
@@ -113,7 +115,7 @@ theorem saturated_le_body_tangent {r shift scale d a₀ a : ℝ}
     rw [saturated, ite_eq_left hleft.le]
     by_cases hcontact : argument r shift scale a₀ = Real.sqrt (d ^ 2 + 1)
     · have hd₀ := hasDerivAt_capArgument_at_contact hr hr' hd ha₀ hcontact
-      have hline := ConcaveSupportCertificate.le_tangent hcap ha₀closed ha hd₀
+      have hline := DiskCovering.Energy.Analytic.ConcaveSupportCertificate.le_tangent hcap ha₀closed ha hd₀
       have hvalue : capArgument r shift scale a₀ = body r shift scale d a₀ := by
         apply (e_eq_cap_at_contact hp₀.1 hd ?_).symm
         rw [hcontact, Real.sq_sqrt (by positivity : 0 ≤ d ^ 2 + 1)]
@@ -129,10 +131,10 @@ theorem saturated_le_body_tangent {r shift scale d a₀ a : ℝ}
           (show Real.sqrt (d ^ 2 + 1) ∈
             Set.Ioo (argument r shift scale a) (argument r shift scale a₀) from
               ⟨hleft, hright⟩)
-      have ha₀' : 0 < a₀ ∧ a₀ < SupportCapacity.maxArc r := by
-        simpa only [SupportCapacity.physicalDomain, interior_Icc, Set.mem_Ioo] using ha₀
-      have hsint : seam ∈ interior (SupportCapacity.physicalDomain r) := by
-        rw [SupportCapacity.physicalDomain, interior_Icc]
+      have ha₀' : 0 < a₀ ∧ a₀ < DiskCovering.Energy.SupportCapacity.maxArc r := by
+        simpa only [DiskCovering.Energy.SupportCapacity.physicalDomain, interior_Icc, Set.mem_Ioo] using ha₀
+      have hsint : seam ∈ interior (DiskCovering.Energy.SupportCapacity.physicalDomain r) := by
+        rw [DiskCovering.Energy.SupportCapacity.physicalDomain, interior_Icc]
         exact ⟨ha.1.trans_lt hs.1, hs.2.trans ha₀'.2⟩
       have hpseam : Physical (argument r shift scale seam) d := by
         apply (mem_physicalDomain_iff hd).mp
@@ -161,4 +163,4 @@ theorem saturated_le_capArgument {r shift scale d a : ℝ} (hd : 0 < d)
   · exact e_le_cap ((mem_physicalDomain_iff hd).mp ⟨(lt_of_not_ge h).le, hfeasible⟩)
 
 end
-end DiskCovering.TriangleCapacity.Radial
+end DiskCovering.N19.Lower.Energy.TriangleCapacity.Radial

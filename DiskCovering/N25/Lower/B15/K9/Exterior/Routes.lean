@@ -3,13 +3,13 @@ module
 public import DiskCovering.N25.Lower.B15.K9.Exterior.CoreCatalog
 public import DiskCovering.N25.Lower.B15.K9.Exterior.Relabel
 public import DiskCovering.N25.Lower.B15.K9.Exterior.FaceProgram
-public import DiskCovering.N25.Lower.B15.K9.Exterior.TransportChecks.Block000
+public import DiskCovering.N25.Lower.B15.K9.Exterior.TransportChecks
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior
 
-open Classification
+open DiskCovering.N25.Lower.Classification
 
 /-- Each represented word uses the original OSS faces and the OOS face of a
 single step. All additional stars and center images are selected by the route. -/
@@ -25,9 +25,9 @@ theorem impossible_on_word {ρ : ℝ} {C : Prepared25 ρ}
 /-- For a physical patch the only data needed for this source lookup are the
 nine actual outside-face owner indices. -/
 theorem exterior_supports_impossible {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (P : NineCore.Actual.Parameters C)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (P : Core.NineCore.Actual.Parameters C)
     (hB : C.boundary.count = 15) {r : Route} (listed : r∈routes)
-    (m : BoundaryPhase.CyclicMap 15)
+    (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15)
     (support : ∀j, m.index (fanEnd r.word j).val = (PhysicalWord.supporter C D P hB j).val) :
     False :=
   impossible_on_word listed (PhysicalWord.attached C D P hB _ m support)
@@ -35,21 +35,21 @@ theorem exterior_supports_impossible {ρ : ℝ} (C : Prepared25 ρ)
 /-- The same nine physical support indices and the actual central face list
 suffice when a certificate also charges central pairs or triples. -/
 theorem central_supports_impossible {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (P : NineCore.Actual.Parameters C)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (P : Core.NineCore.Actual.Parameters C)
     (hB : C.boundary.count = 15) {r : Route} (listed : CoreHit r)
-    (m : BoundaryPhase.CyclicMap 15)
+    (m : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15)
     (support : ∀j, m.index (fanEnd r.word j).val = (PhysicalWord.supporter C D P hB j).val)
-    (fits : r.fitsCore (NineCore.Actual.actualFaces C D P) = true) : False := by
+    (fits : r.fitsCore (Core.NineCore.Actual.actualFaces C D P) = true) : False := by
   apply impossible_on_core_word listed (PhysicalWord.attached C D P hB _ m support)
     (PhysicalWord.attachedLabels C D P hB _ m support)
   rwa [PhysicalWord.attached_faces]
 
 theorem relabeled_supports_impossible {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (P : NineCore.Actual.Parameters C)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (P : Core.NineCore.Actual.Parameters C)
     (hB : C.boundary.count=15) {r : Route}
-    (outer : BoundaryPhase.CyclicMap 15) (shells : BoundaryPhase.CyclicMap 9)
+    (outer : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15) (shells : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9)
     (support : Relabel.Matches C D P hB r.word outer shells)
-    (listed : r∈routes ∨ CoreHit r ∧ r.fitsCore ((NineCore.Actual.actualFaces C D P).image
+    (listed : r∈routes ∨ CoreHit r ∧ r.fitsCore ((Core.NineCore.Actual.actualFaces C D P).image
       (Relabel.pullFace shells))=true) : False := by
   let T := Relabel.original C D P hB r.word outer shells support
   rcases listed with h | ⟨h,fit⟩
@@ -85,10 +85,10 @@ theorem lookup_sound (w : Word) (faces : Finset (Finset Nat)) (hit : lookup w fa
 /-- The only discrete lookup input is computed from the original cover: a
 shell reindexing and an orientation suffice to reconstruct its outer frame. -/
 theorem impossible_of_lookup {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (P : NineCore.Actual.Parameters C)
-    (hB : C.boundary.count=15) (shells : BoundaryPhase.CyclicMap 9) (rev : Bool)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (P : Core.NineCore.Actual.Parameters C)
+    (hB : C.boundary.count=15) (shells : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 9) (rev : Bool)
     (hit : lookup (Relabel.word C D P hB shells rev)
-      ((NineCore.Actual.actualFaces C D P).image (Relabel.pullFace shells))=true) : False := by
+      ((Core.NineCore.Actual.actualFaces C D P).image (Relabel.pullFace shells))=true) : False := by
   obtain ⟨r,eqn,listed⟩ := lookup_sound _ _ hit
   apply relabeled_supports_impossible C D P hB
     (PhysicalWord.order (Relabel.supports C D P hB shells) rev) shells (r:=r)
@@ -96,4 +96,4 @@ theorem impossible_of_lookup {ρ : ℝ} (C : Prepared25 ρ)
     exact Relabel.matches_word C D P hB shells rev
   · exact listed
 
-end DiskCovering.N25.B15.NineExterior
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior

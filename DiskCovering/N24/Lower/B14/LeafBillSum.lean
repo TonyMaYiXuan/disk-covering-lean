@@ -4,8 +4,11 @@ public import DiskCovering.N24.Lower.B14.LeafBillPhysical
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafBill
-open LeafLayouts UnitDiskVoronoi PlacedStress TwoLayerBoundaryCount Minimality.B13OwnerArea B13.OriginalTriangle
+namespace DiskCovering.N24.Lower.B14.LeafBill
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross length)
+open DiskCovering.N24.Lower.B14.LeafLayouts DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.Geometry.Rod.TwoLayerBoundaryCount Minimality.B13OwnerArea B13.OriginalTriangle
 open scoped Classical BigOperators
 noncomputable section
 def outerSite (t : Triple) : Fin 10 := ⟨(t.c-14)%10,by omega⟩
@@ -36,21 +39,21 @@ theorem flatten_sum {α β : Type*} (xs : List α) (f : α→List β) (g : β→
   | cons x xs ih => simp [ih]
 
 theorem inner_bound (hu : R≤comparisonRadius) (g : Fin 40) (sig left : ℕ) {q : LeafRow}
-    (checked : leafCheck Leaf.actual q=true) (terms : q.terms=LeafRoutes.terms g)
+    (checked : leafCheck DiskCovering.N24.Lower.B14.Leaf.actual q=true) (terms : q.terms=DiskCovering.N24.Lower.B14.LeafRoutes.terms g)
     (ok : (List.ofFn (payment g sig left)).all Payment.valid=true)
     (real : ∀ v∈(List.ofFn (payment g sig left)).flatMap Payment.faces,HasOriginalFace D site v) :
     (((List.ofFn (payment g sig left)).flatMap Payment.faces).map (charge D site hb q)).sum*scale≤
-      (faceTotal Leaf.actual q:ℝ) := by
+      (faceTotal DiskCovering.N24.Lower.B14.Leaf.actual q:ℝ) := by
   let ps := List.ofFn (payment g sig left)
   let af (p : Payment) := (p.faces.map (charge D site hb q)).sum
-  let nums (p : Payment) := termValue Leaf.actual q p.t
+  let nums (p : Payment) := termValue DiskCovering.N24.Lower.B14.Leaf.actual q p.t
   have h := map_sum_le ps (fun p=>af p*scale) (fun p=>(nums p:ℝ)) (by
     intro p m
     have v := paid D site hb hu checked (List.all_eq_true.mp ok p m)
       (fun k km=>real k (List.mem_flatMap.mpr ⟨p,m,km⟩))
     change af p≤(nums p:ℝ)/10^12 at v
     unfold scale;linarith only [v])
-  have num : ps.map nums=q.terms.map (termValue Leaf.actual q) := by
+  have num : ps.map nums=q.terms.map (termValue DiskCovering.N24.Lower.B14.Leaf.actual q) := by
     rw [terms]
     apply List.ext_getElem <;> simp [ps,nums,payment]
   have sc : (ps.map fun p=>af p*scale).sum=(ps.map af).sum*scale := by
@@ -67,12 +70,12 @@ theorem inner_bound (hu : R≤comparisonRadius) (g : Fin 40) (sig left : ℕ) {q
 
 def normalizedEdge (i : Fin D.B) := cross (p D i) (p D (D.boundary.next i))/2/comparisonRadius^2
 
-theorem one_edge (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Leaf.actual q=true)
+theorem one_edge (lines : DiskCovering.N24.Lower.B14.LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck DiskCovering.N24.Lower.B14.Leaf.actual q=true)
     (t : Triple) (valid : t.valid=true) (ab : t.b=(t.a+1)%14) (short : t.a<14) (lo : 14≤t.c) (hi : t.c<24)
     (notDeep : t.c≠22) (real : HasOriginalFace D site t.id)
     (owners : ∀ i : Fin 14,site (ownerId i)=D.boundary.owner (P.O i)) :
-    (Leaf.actual.intercept q.slopeIndex (q.index (outerSite t)):ℝ)/10^12+
-      LeafRounding.slope q*gap D (edgeAt P t)≤normalizedEdge D (edgeAt P t)-charge D site hb q t.id := by
+    (DiskCovering.N24.Lower.B14.Leaf.actual.intercept q.slopeIndex (q.index (outerSite t)):ℝ)/10^12+
+      DiskCovering.N24.Lower.B14.LeafRounding.slope q*gap D (edgeAt P t)≤normalizedEdge D (edgeAt P t)-charge D site hb q t.id := by
   have f := triangle D site hb t valid real
   let F := face D site hb t.id
   let a := siteLabel t.a
@@ -84,7 +87,7 @@ theorem one_edge (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Le
   have bOwn : site b=D.boundary.owner (P.O (finRotate 14 (ringLabel t.a))) := by
     rw [←owners];congr 1;apply Fin.ext
     change t.b % 24 = (finRotate 14 (ringLabel t.a)).val
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     change t.b % 24 = (t.a % 14 + 1) % 14
     rw [Nat.mod_eq_of_lt short,Nat.mod_eq_of_lt (show t.b<24 by omega),ab]
   have nz : c≠22 := by
@@ -92,14 +95,14 @@ theorem one_edge (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Le
     have v:=congrArg Fin.val e
     change t.c%24=22 at v
     omega
-  have id : LeafFaceCharge.idx q c=q.index (outerSite t) := by
-    dsimp only [LeafFaceCharge.idx,c,siteLabel]
+  have id : DiskCovering.N24.Lower.B14.LeafFaceCharge.idx q c=q.index (outerSite t) := by
+    dsimp only [DiskCovering.N24.Lower.B14.LeafFaceCharge.idx,c,siteLabel]
     simp only [Nat.mod_eq_of_lt hi,dite_eq_left lo]
     congr 1;apply Fin.ext
     simp [outerSite,Nat.mod_eq_of_lt (show t.c-14<10 by omega)]
   let k : Fin 6 := ⟨q.slopeIndex,(of_decide_eq_true ok).1⟩
-  let w : Fin 11 := ⟨q.index (outerSite t),id ▸ LeafFaceCharge.index_shell ok c nz⟩
-  have fee := LeafFaceCharge.original_amount D site q f
+  let w : Fin 11 := ⟨q.index (outerSite t),id ▸ DiskCovering.N24.Lower.B14.LeafFaceCharge.index_shell ok c nz⟩
+  have fee := DiskCovering.N24.Lower.B14.LeafFaceCharge.original_amount D site q f
   have pair : a≠b := by
     intro e
     have n:=congrArg Fin.val e
@@ -107,11 +110,11 @@ theorem one_edge (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Le
     omega
   have ac : a≠c := by intro e;have n:=congrArg Fin.val e;change t.a%24=t.c%24 at n;omega
   have bc : b≠c := by intro e;have n:=congrArg Fin.val e;change t.b%24=t.c%24 at n;omega
-  have an : LeafFaceCharge.weight q a=0 := by simp [LeafFaceCharge.weight,LeafFaceCharge.idx,a,siteLabel,Nat.mod_eq_of_lt (show t.a<24 by omega),Nat.not_le_of_lt short,SharedPacket.price]
-  have bn : LeafFaceCharge.weight q b=0 := by simp [LeafFaceCharge.weight,LeafFaceCharge.idx,b,siteLabel,Nat.mod_eq_of_lt (show t.b<24 by omega),Nat.not_le_of_lt b14,SharedPacket.price]
+  have an : DiskCovering.N24.Lower.B14.LeafFaceCharge.weight q a=0 := by simp [DiskCovering.N24.Lower.B14.LeafFaceCharge.weight,DiskCovering.N24.Lower.B14.LeafFaceCharge.idx,a,siteLabel,Nat.mod_eq_of_lt (show t.a<24 by omega),Nat.not_le_of_lt short,DiskCovering.N24.Lower.B14.SharedPacket.price]
+  have bn : DiskCovering.N24.Lower.B14.LeafFaceCharge.weight q b=0 := by simp [DiskCovering.N24.Lower.B14.LeafFaceCharge.weight,DiskCovering.N24.Lower.B14.LeafFaceCharge.idx,b,siteLabel,Nat.mod_eq_of_lt (show t.b<24 by omega),Nat.not_le_of_lt b14,DiskCovering.N24.Lower.B14.SharedPacket.price]
   have paid := fee pair ac bc
-  change _= _ +LeafFaceCharge.weight q a*_ +LeafFaceCharge.weight q b*_ + LeafFaceCharge.weight q c*_ at paid
-  rw [an,bn,zero_mul,zero_mul,add_zero,add_zero,LeafFaceCharge.weight,id] at paid
+  change _= _ +DiskCovering.N24.Lower.B14.LeafFaceCharge.weight q a*_ +DiskCovering.N24.Lower.B14.LeafFaceCharge.weight q b*_ + DiskCovering.N24.Lower.B14.LeafFaceCharge.weight q c*_ at paid
+  rw [an,bn,zero_mul,zero_mul,add_zero,add_zero,DiskCovering.N24.Lower.B14.LeafFaceCharge.weight,id] at paid
   have form : F.val={site a,site b,site c} := f
   have endp := P.anchor_ends (ringLabel t.a)
   change (P.O (ringLabel t.a) = edgeAt P t ∧
@@ -131,11 +134,11 @@ theorem one_edge (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Le
     · exact ⟨by rw [←x,←aOwn]; simp, by rw [←y,←bOwn]; simp⟩
     · exact ⟨by rw [←x,←bOwn]; simp, by rw [←y,←aOwn]; simp⟩
   have bill := lines.edge (edgeAt P t) F (site c) (by rw [form];simp) sites.1 sites.2 si sj k w
-  simp only [B16.CapIntervals.ordinaryIntercept,B16.CapIntervals.rate,B16.CapIntervals.price,LeafBoundary.cost,
+  simp only [B16.CapIntervals.ordinaryIntercept,B16.CapIntervals.rate,B16.CapIntervals.price,DiskCovering.N24.Lower.B14.LeafBoundary.cost,
     Rat.cast_div,Rat.cast_add,Rat.cast_intCast,Rat.cast_natCast,Rat.cast_ofNat,Rat.cast_pow] at bill
-  change _≤normalizedEdge D (edgeAt P t)-LeafFaceCharge.amount D site q F
-  rw [paid];dsimp only [LeafRounding.slope,normalizedEdge]
-  push_cast [SharedPacket.price]
+  change _≤normalizedEdge D (edgeAt P t)-DiskCovering.N24.Lower.B14.LeafFaceCharge.amount D site q F
+  rw [paid];dsimp only [DiskCovering.N24.Lower.B14.LeafRounding.slope,normalizedEdge]
+  push_cast [DiskCovering.N24.Lower.B14.SharedPacket.price]
   dsimp only [k,w,F,c] at bill
   rw [sub_div] at bill
   push_cast at bill
@@ -144,7 +147,7 @@ theorem one_edge (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Le
 theorem owner_reindex {ms : List Triple} (starts : (ms.map Triple.a).mergeSort (·≤·)=List.range 14)
     (f : Fin D.B→ℝ) : (ms.map (fun t=>f (edgeAt P t))).sum=∑ i,f i := by
   let A := if P.rev then (finRotate 14).trans P.O else P.O
-  have anchor (i : Fin 14) : A i=P.anchor i := by cases h : P.rev <;> simp [A,Placement.anchor,h]
+  have anchor (i : Fin 14) : A i=P.anchor i := by cases h : P.rev <;> simp [A,PlacedStress.Placement.anchor,h]
   let g (i : ℕ) := f (P.anchor (ringLabel i))
   have perm : (ms.map Triple.a).Perm (List.range 14) := starts ▸ (List.mergeSort_perm _ _).symm
   have h := (perm.map g).sum_eq
@@ -187,15 +190,15 @@ theorem count_prices (ms : List Triple) (h : ∀ t∈ms,14≤t.c ∧ t.c<24)
 def outerBalance (q : LeafRow) (ms : List Triple) : ℝ :=
   (∑ i : Fin D.B,normalizedEdge D i)-(ms.map (fun t=>charge D site hb q t.id)).sum
 
-theorem owner_bound (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck Leaf.actual q=true)
+theorem owner_bound (lines : DiskCovering.N24.Lower.B14.LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck DiskCovering.N24.Lower.B14.Leaf.actual q=true)
     {ms : List Triple} (good : ms.all (fun f=>f.valid && decide (f.a<14 ∧ f.b=(f.a+1)%14 ∧ 14≤f.c ∧ f.c<24 ∧ f.c≠22))=true)
     (real : ∀ t∈ms,HasOriginalFace D site t.id) (owners : ∀ i : Fin 14,site (ownerId i)=D.boundary.owner (P.O i))
     (starts : (ms.map Triple.a).mergeSort (·≤·)=List.range 14)
     (counts : ∀ j : Fin 10,(ms.filter (fun f=>f.c==14+j.val)).length=q.fan j) (cap : q.cap=none) :
-    ((ordinaryTotal Leaf.actual q+capAdjustment Leaf.actual q:ℤ):ℝ)+
-      LeafRounding.slope q*((2*Real.pi)*scale)≤outerBalance D site hb q ms*scale := by
-  let money (j : Fin 10) := (Leaf.actual.intercept q.slopeIndex (q.index j):ℝ)/10^12
-  let rate := LeafRounding.slope q
+    ((ordinaryTotal DiskCovering.N24.Lower.B14.Leaf.actual q+capAdjustment DiskCovering.N24.Lower.B14.Leaf.actual q:ℤ):ℝ)+
+      DiskCovering.N24.Lower.B14.LeafRounding.slope q*((2*Real.pi)*scale)≤outerBalance D site hb q ms*scale := by
+  let money (j : Fin 10) := (DiskCovering.N24.Lower.B14.Leaf.actual.intercept q.slopeIndex (q.index j):ℝ)/10^12
+  let rate := DiskCovering.N24.Lower.B14.LeafRounding.slope q
   have entry (t) (h : t∈ms) := Bool.and_eq_true_iff.mp (List.all_eq_true.mp good t h)
   have row (t) (h : t∈ms) :
       money (outerSite t)+rate*gap D (edgeAt P t)≤normalizedEdge D (edgeAt P t)-charge D site hb q t.id := by
@@ -208,17 +211,17 @@ theorem owner_bound (lines : LeafBoundary.Lines D) {q : LeafRow} (ok : leafCheck
     have h:=(of_decide_eq_true (entry t m).2);exact ⟨h.2.2.1,h.2.2.2.1⟩) money
   simp_rw [counts] at paid
   rw [paid] at costs
-  have numerator : (∑ j : Fin 10,(q.fan j:ℝ)*money j)=(ordinaryTotal Leaf.actual q:ℝ)/10^12 := by
+  have numerator : (∑ j : Fin 10,(q.fan j:ℝ)*money j)=(ordinaryTotal DiskCovering.N24.Lower.B14.Leaf.actual q:ℝ)/10^12 := by
     simp only [money,ordinaryTotal,Int.cast_sum,Int.cast_mul,Int.cast_natCast,mul_div_assoc,Finset.sum_div]
   rw [numerator] at costs
   dsimp only [outerBalance,capAdjustment];rw [cap];push_cast
   unfold scale;dsimp only [rate] at costs;linarith only [costs]
 
 
-theorem complete_stars (q : LeafRow) (ins : ∀ j : Fin 10,site (LeafFaceCharge.label j)∈interiorSites D.center) :
-    (∑ f : D.Face,LeafFaceCharge.amount D site q f)=(∑ i : Fin D.B,normalizedEdge D i)+
-      pricedStars D (fun j=>site (LeafFaceCharge.label j)) (LeafRounding.weight q) := by
-  unfold LeafFaceCharge.amount
+theorem complete_stars (q : LeafRow) (ins : ∀ j : Fin 10,site (DiskCovering.N24.Lower.B14.LeafFaceCharge.label j)∈interiorSites D.center) :
+    (∑ f : D.Face,DiskCovering.N24.Lower.B14.LeafFaceCharge.amount D site q f)=(∑ i : Fin D.B,normalizedEdge D i)+
+      pricedStars D (fun j=>site (DiskCovering.N24.Lower.B14.LeafFaceCharge.label j)) (DiskCovering.N24.Lower.B14.LeafRounding.weight q) := by
+  unfold DiskCovering.N24.Lower.B14.LeafFaceCharge.amount
   rw [Finset.sum_add_distrib,
     actual_stars D _ _ (fun i=>mem_interiorSites.mp (ins i))]
   congr 1
@@ -232,13 +235,13 @@ include hb in
 uses the original owner winding and the ten corner terms use complete
 original interior stars, with both faces of each paired edge paid together. -/
 theorem excludes (hR : R≤comparisonRadius) (g : Fin 40) (sig left : ℕ) (q : LeafRow)
-    (ok : leafCheck Leaf.actual q=true) (terms : q.terms=LeafRoutes.terms g)
+    (ok : leafCheck DiskCovering.N24.Lower.B14.Leaf.actual q=true) (terms : q.terms=DiskCovering.N24.Lower.B14.LeafRoutes.terms g)
     (fanEq : ∀ j : Fin 10,q.fan j=fan sig j.val) (cap : q.cap=none) (matched : noEar g sig left=true)
     (owners : ∀ i : Fin 14,site (ownerId i)=D.boundary.owner (P.O i))
     (ins : ∀ j : Fin 10,site (Fin.natAdd 14 j)∈interiorSites D.center)
-    (real : ∀ t∈LeafLayouts.core g++strips (LeafRoutes.root g) sig left,HasOriginalFace D site t) : False := by
+    (real : ∀ t∈DiskCovering.N24.Lower.B14.LeafLayouts.core g++strips (DiskCovering.N24.Lower.B14.LeafRoutes.root g) sig left,HasOriginalFace D site t) : False := by
   let ps := List.ofFn (payment g sig left)
-  let ms := middle (LeafRoutes.root g) sig left
+  let ms := middle (DiskCovering.N24.Lower.B14.LeafRoutes.root g) sig left
   let innerCodes := ps.flatMap Payment.faces
   let fs := innerCodes++ms.map Triple.id
   obtain ⟨abcde,cs⟩ := Bool.and_eq_true_iff.mp matched
@@ -260,7 +263,7 @@ theorem excludes (hR : R≤comparisonRadius) (g : Fin 40) (sig left : ℕ) (q : 
   have stars := complete_stars D site q ins
   let sumInner := (innerCodes.map (charge D site hb q)).sum
   have outer : outerBalance D site hb q ms+
-      pricedStars D (fun j=>site (Fin.natAdd 14 j)) (LeafRounding.weight q)=sumInner := by
+      pricedStars D (fun j=>site (Fin.natAdd 14 j)) (DiskCovering.N24.Lower.B14.LeafRounding.weight q)=sumInner := by
     rw [stars] at all
     change ((innerCodes++ms.map Triple.id).map (charge D site hb q)).sum=_ at all
     rw [List.map_append,List.sum_append,List.map_map] at all
@@ -269,15 +272,15 @@ theorem excludes (hR : R≤comparisonRadius) (g : Fin 40) (sig left : ℕ) (q : 
     change sumInner+(ms.map (fun t=>charge D site hb q t.id)).sum=_ at all
     change sumInner + (ms.map (fun t=>charge D site hb q t.id)).sum =
       (∑ i, normalizedEdge D i) + pricedStars D (fun j=>site (Fin.natAdd 14 j))
-        (LeafRounding.weight q) at all
+        (DiskCovering.N24.Lower.B14.LeafRounding.weight q) at all
     linarith only [all]
   have inner := inner_bound D site hb hR g sig left ok terms PV
     (fun t m=>realizes t (List.mem_append_left _ m))
-  have top := owner_bound D P site hb (LeafBoundary.actual D hR hb) ok MV
+  have top := owner_bound D P site hb (DiskCovering.N24.Lower.B14.LeafBoundary.actual D hR hb) ok MV
     (fun t m=>realizes _ (List.mem_append_right _ (List.mem_map.mpr ⟨t,m,rfl⟩))) owners (beq_iff_eq.mp starts)
     (fun j=>(of_decide_eq_true (List.all_eq_true.mp cs j.val (List.mem_range.mpr j.isLt))).trans (fanEq j).symm) cap
-  exact LeafRounding.pays q ok D _ ins sumInner (outerBalance D site hb q ms) inner top outer.le
+  exact DiskCovering.N24.Lower.B14.LeafRounding.pays q ok D _ ins sumInner (outerBalance D site hb q ms) inner top outer.le
 
 
 end
-end DiskCovering.N24.B14.LeafBill
+end DiskCovering.N24.Lower.B14.LeafBill

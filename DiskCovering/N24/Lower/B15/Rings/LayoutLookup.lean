@@ -5,8 +5,9 @@ meta import DiskCovering.N24.Lower.B15.Rings.LayoutData.Block000
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Layout
-open Data
+namespace DiskCovering.N24.Lower.B15.Rings.Layout
+open DiskCovering.Geometry.Basic (length)
+open LayoutData.Layout.Data
 
 def radix : ℕ := 3000000000
 def rowKey (g : Fin 39) (p : ℕ) := g.val*radix+p
@@ -31,7 +32,7 @@ theorem selection_profile {g : Fin 39} {p : ℕ} {s : Selection} (hit : selectio
   | none => simp [choice] at hit
   | some b =>
     simp only [choice,Option.bind_some] at hit
-    unfold Batch.selection at hit
+    unfold DiskCovering.N24.Lower.B15.Rings.Batch.selection at hit
     cases atRow:b.locate p 24 0 b.rows.size with
     | none => simp [atRow] at hit
     | some pos =>
@@ -54,7 +55,7 @@ theorem zero_row {g : Fin 39} {p : ℕ} (sel : selection g p=some ⟨p,none⟩) 
     have belongs:=List.mem_of_find?_eq_some eq
     have group : b.group=g := beq_iff_eq.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp bind).1).1
     simp only [eq,Option.bind_some] at sel
-    unfold Batch.selection at sel
+    unfold DiskCovering.N24.Lower.B15.Rings.Batch.selection at sel
     cases atRow:b.locate p 24 0 b.rows.size with
     | none => simp [atRow] at sel
     | some pos =>
@@ -90,4 +91,4 @@ theorem zero_row {g : Fin 39} {p : ℕ} (sel : selection g p=some ⟨p,none⟩) 
             · contradiction
         · cases e : b.codes[b.rows[pos.val] % 2048 - 1]? <;> simp [e] at sel
 
-end DiskCovering.N24.B15.Rings.Layout
+end DiskCovering.N24.Lower.B15.Rings.Layout

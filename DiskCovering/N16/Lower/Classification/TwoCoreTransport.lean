@@ -8,14 +8,15 @@ public import DiskCovering.N16.Lower.Classification.CaseRealization
 
 /-! Generic transport of actual source rods to an original case model. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.N16.Classification
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+
 
 noncomputable section
 
@@ -26,10 +27,10 @@ theorem twoCore_case_of_node_transport (ρ : ℝ) (s : TwoCoreInput ρ)
     (k : Fin 176) (u : Fin 16 → ℝ) (sourceNode : ℕ → ℕ) (T : Point → Point)
     (hangular : CaseAngularDomain k u)
     (hisometry : ∀ p q, length (vsub (T p) (T q)) = length (vsub p q))
-    (hanchor : ∀ i : Fin 16, i.val < Classification.Input.caseBoundary k →
+    (hanchor : ∀ i : Fin 16, i.val < Input.caseBoundary k →
       T (twoCoreNode ρ s (sourceNode i.val)) =
         (Real.cos (2*Real.pi*u i), Real.sin (2*Real.pi*u i)))
-    (hedges : ∀ e ∈ auxiliary (Classification.Input.caseBoundary k) (Classification.Input.caseFaces k),
+    (hedges : ∀ e ∈ auxiliary (Input.caseBoundary k) (Input.caseFaces k),
       (sourceNode e.1, sourceNode e.2) ∈ auxiliary s.B s.faces ∨
       (sourceNode e.2, sourceNode e.1) ∈ auxiliary s.B s.faces) :
     CaseRealization k u (fun i => T (twoCoreNode ρ s (sourceNode i))) ρ := by
@@ -42,4 +43,4 @@ theorem twoCore_case_of_node_transport (ρ : ℝ) (s : TwoCoreInput ρ)
     exact twoCoreAuxiliary_rods ρ s _ hreverse
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -2485,6 +2485,6 @@ def jacNumerator (i j : Fin 42) : ℤ :=
   ((jacNum[i.val]!.find? (fun pair => pair.1 == j.val)).getD (0,0)).2
 def frozenJac (i j : Fin 42) : ℚ := (jacNumerator i j : ℚ) / (jacDen : ℚ)
 
-def actual : PolynomialExprCertificate.Data 42 := ⟨equations,seed,inverse,boxRadius⟩
+def actual : Exact.Root.PolynomialExprCertificate.Data 42 := ⟨equations,seed,inverse,boxRadius⟩
 
 end DiskCovering.N24.Root

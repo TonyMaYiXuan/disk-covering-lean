@@ -7,7 +7,7 @@ meta import DiskCovering.Exact.Matrix.RationalLDL
 
 @[expose] public section
 
-namespace DiskCovering.N16.Candidate.Materialized
+namespace DiskCovering.N16.Lower.Candidate.Materialized
 open scoped Matrix
 
 /-! The first Bernstein block, reconstructed from the exact generated input.
@@ -29,7 +29,7 @@ def actualMatrix0 : Matrix (Fin 11) (Fin 11) ℚ :=
   ![(-1925270720285459 : ℚ),(-1027934856569604 : ℚ),(1081425717699 : ℚ),(763838091795987 : ℚ),(607166879033529 : ℚ),(147557821286466 : ℚ),(314137942538478 : ℚ),(55879786224364 : ℚ),(-416120467414014 : ℚ),(-32204069301162046 : ℚ),(49877676086613554 : ℚ)]
 ]
 
-def actualState0 : DiskCovering.RationalLDL.State 11 where
+def actualState0 : Exact.Matrix.RationalLDL.State 11 where
   lower :=
 ![
   ![(1 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ),(0 : ℚ)],
@@ -50,7 +50,7 @@ def actualState0 : DiskCovering.RationalLDL.State 11 where
 def runtimeMatrix0 : Matrix (Fin 11) (Fin 11) ℚ :=
   compiledBody% actualMatrix0
 
-def runtimeState0 : DiskCovering.RationalLDL.State 11 :=
+def runtimeState0 : Exact.Matrix.RationalLDL.State 11 :=
   compiledBody% actualState0
 
 @[csimp] theorem actualMatrix0_eq_runtimeMatrix0 :
@@ -60,12 +60,12 @@ def runtimeState0 : DiskCovering.RationalLDL.State 11 :=
     actualState0 = runtimeState0 := rfl
 
 def check0 : Bool :=
-  DiskCovering.RationalLDL.checkState runtimeMatrix0 runtimeState0
+  Exact.Matrix.RationalLDL.checkState runtimeMatrix0 runtimeState0
 
 theorem check0_true : check0 = true := by
   native_decide
 
 theorem positive0 : (runtimeMatrix0.map ((↑) : ℚ → ℝ)).PosDef := by
-  exact DiskCovering.RationalLDL.checkState_sound runtimeMatrix0 runtimeState0 check0_true
+  exact Exact.Matrix.RationalLDL.checkState_sound runtimeMatrix0 runtimeState0 check0_true
 
-end DiskCovering.N16.Candidate.Materialized
+end DiskCovering.N16.Lower.Candidate.Materialized

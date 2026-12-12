@@ -7,11 +7,11 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreB11UnitBudget
 
 /-! The actual eleven-owner fan belongs to the certified finite domain. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 
 theorem b11_fan_source (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 11) :
     ∃ (key : FanKey) (source : ℕ → ℕ) (start : ℕ),
@@ -34,4 +34,4 @@ theorem b11_fan_source (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 11) :
     exact fanDomain_b11_complete _ hlen hbound hsum hcount
   exact ⟨key,source,start,hkey,hkb.trans hB.symm,hstart,hanchor,hrod⟩
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

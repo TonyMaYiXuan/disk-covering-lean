@@ -11,10 +11,12 @@ five-arc span, that point supplies a fixed stronger radius to both
 whole patch capacities. For the longer span, each patch view is strictly
 below a quarter turn. All seven original charges and five actual phases
 are retained until their exact resource and phase bounds are consumed. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiStarBudget OriginEarStar SupportCapacity SupportCapacityGeometry
-open Geometry.EarJointEnvelope Geometry.AdjacentCapLensPrice
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.EarJointEnvelope DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -43,7 +45,7 @@ theorem patch_view_lt_quarter_at_far_endpoint (hz : ShellNeighbors D S)
     (f : Face D S) (j k : Fin 2) (hjk : j≠k)
     (hfar : 2*U<length (D.center (other f k))) :
     edgeView D S f<1/4 := by
-  have hT:=(Geometry.EarCurvature.closed_radial (pairedArc_mem D S hz (f,j))).2.2.1
+  have hT:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial (pairedArc_mem D S hz (f,j))).2.2.1
   have hp0 : 0<U*(radialT U (pairedArc D S hz (f,j))-2) :=
     mul_pos U_pos (by linarith only [hT])
   have hp : 0<length (D.center (other f j)) :=
@@ -53,7 +55,7 @@ theorem patch_view_lt_quarter_at_far_endpoint (hz : ShellNeighbors D S)
     change edgeLength (D.center (other f j)) (D.center (other f k))≤2*D.rho at h
     exact h.trans (mul_le_mul_of_nonneg_left D.rho_lt.le (by norm_num))
   rw [edgeView_reorder D S f j k hjk]
-  exact Geometry.EarChordDistance.viewShare_lt_quarter_of_far hp hfar hd
+  exact DiskCovering.N23.Lower.Geometry.EarChordDistance.viewShare_lt_quarter_of_far hp hfar hd
 
 end OriginEarStar
 
@@ -71,7 +73,7 @@ theorem unselected_full_charge_shallow_gt_third (S : OriginStar D)
   have hquad:=P.unselected_full_charge_shallow_quadratic S hz hfull hdis
   have hsmall:=P.unselected_full_charge_five_arc_bound S hz hfull hdis
   change P.capFiveArc<27/100 at hsmall
-  exact Geometry.CapShallowRadiusInput.radius_gt_third
+  exact DiskCovering.N23.Lower.Geometry.CapShallowRadiusInput.radius_gt_third
     hquad P.capFiveArc_lower (by linarith only [hsmall])
 
 private theorem sum_five (v : Fin 5→ℝ) :
@@ -122,18 +124,18 @@ theorem unselected_cap_adjacent_pp_impossible (S : OriginStar D)
     have hresource:=P.adjacent_cap_resource S hz hn hp hr hdis fC C
     rw [sum_seven] at hresource
     have he:=P.capEndPair_arc_sum hends
-    change C.arcs hz 3+C.arcs hz 4=D.arc (P.index 14)+D.arc (P.index 3) at he
-    have hspan : C.arcs hz 3+C.arcs hz 4+(∑ o∈P.capOwners,D.arc o)=P.capFiveArc := by
+    change C.arcs hz 3+C.arcs hz 4=(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3) at he
+    have hspan : C.arcs hz 3+C.arcs hz 4+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=P.capFiveArc := by
       dsimp only [capFiveArc]
       linarith only [he]
     have hfive : 1-5*(gapCap : ℝ)-P.capFiveArc≤
         C.arcs hz 0+C.arcs hz 1+C.arcs hz 2+C.arcs hz 5+C.arcs hz 6 := by
       linarith only [hresource,hspan]
-    have hb:=small_budget_strict CapacityBounds.maxArc_le_gapCap
+    have hb:=small_budget_strict DiskCovering.N23.Lower.Classification.CapacityBounds.maxArc_le_gapCap
       (C.arcs_mem hz) hfive hcut C.phases_sum
     exact (not_lt_of_ge hd') hb
   · have hfar : 2*U<length (D.center (P.third 0)) :=
-      Geometry.CapShallowRadiusInput.radius_gt_twice hquad
+      DiskCovering.N23.Lower.Geometry.CapShallowRadiusInput.radius_gt_twice hquad
         (le_of_not_ge hcut) (by linarith only [hsmall])
     have h0:=patch_view_lt_quarter_at_far_endpoint D S hz (C.face 0)
       (C.incoming 0) (C.outgoing 0) (C.ports_ne 0)
@@ -150,5 +152,5 @@ theorem unselected_cap_adjacent_pp_impossible (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 

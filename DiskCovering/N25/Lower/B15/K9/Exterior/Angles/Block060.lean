@@ -5,9 +5,9 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.AngularRoles
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.NineExterior.Angles.Block060
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.Angles.NineExterior.Block060
 
-open Classification AngularFrame AngularRoles
+open DiskCovering.N25.Lower.Classification DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularRoles
 open scoped BigOperators
 
 def spec : Spec := ⟨![0, 1, 1, 1, 4, 4, 6, 6, 6], []⟩
@@ -15,12 +15,12 @@ def spec : Spec := ⟨![0, 1, 1, 1, 4, 4, 6, 6, 6], []⟩
 theorem actual_check : ((fun q : ℚ => decide (q<1))) ((96115539/125000000)) = true := by
   decide +kernel
 
-theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data C.center C.centralBlock)
-    (P : NineCore.Actual.Parameters C) (hB : C.boundary.count=15) (m : Map)
+theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock)
+    (P : Core.NineCore.Actual.Parameters C) (hB : C.boundary.count=15) (m : Map)
     (src : Domain C D P m spec) : False := by
   classical
-  let a := AngularFrame.arc C D P m
-  let t := AngularFrame.step C D P m
+  let a := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.arc C D P m
+  let t := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.step C D P m
   have r2 : a 2=a 1 := arc_eq C D P m src _ _ (by rfl)
   have r3 : a 3=a 1 := arc_eq C D P m src _ _ (by rfl)
   have r5 : a 5=a 4 := arc_eq C D P m src _ _ (by rfl)
@@ -31,7 +31,7 @@ theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data
     have hcard : ({0, 1, 4, 6} : Finset (Fin 9)).card = 4 := by decide
     have hsum : ∑ i ∈ ({0, 1, 4, 6} : Finset (Fin 9)), arc C D P m i = a 0 + a 1 + a 4 + a 6 := by simp [a, add_assoc]
     rw [hcard, hsum] at u
-    norm_num [AngularCaps.cap] at u
+    norm_num [Classification.AngularCaps.cap] at u
     linarith only [u]
   have q1 : 1*(t 0) + (21/100)*(a 0) ≤ (80157/1000000) := by
     have u := half_price C D P m 2 rfl 0 true true
@@ -43,18 +43,18 @@ theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data
     linarith only [u]
   have q3 : 1*(t 2) + 1*(t 3) + 1*(t 4) + 1*(t 5) + 1*(t 6) + 1*(t 7) + (21/50)*(a 1) ≤ (112247/500000) := by
     have u := group_price C D P m src 1 3 (by decide) (by decide) (by decide +kernel) 34 true true rfl
-    change (AngularFrame.run C D P m 1 0 6) + (((21/50) : ℚ) : ℝ)*a 1 ≤ (((112247/500000) : ℚ) : ℝ) at u
-    norm_num [AngularFrame.run, Finset.sum_range_succ, Finset.sum_range_zero] at u
+    change (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.run C D P m 1 0 6) + (((21/50) : ℚ) : ℝ)*a 1 ≤ (((112247/500000) : ℚ) : ℝ) at u
+    norm_num [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.run, Finset.sum_range_succ, Finset.sum_range_zero] at u
     linarith only [u]
   have q4 : 1*(t 8) + 1*(t 9) + 1*(t 10) + 1*(t 11) + (21/50)*(a 4) ≤ (112247/500000) := by
     have u := group_price C D P m src 4 2 (by decide) (by decide) (by decide +kernel) 34 true true rfl
-    change (AngularFrame.run C D P m 4 0 4) + (((21/50) : ℚ) : ℝ)*a 4 ≤ (((112247/500000) : ℚ) : ℝ) at u
-    norm_num [AngularFrame.run, Finset.sum_range_succ, Finset.sum_range_zero] at u
+    change (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.run C D P m 4 0 4) + (((21/50) : ℚ) : ℝ)*a 4 ≤ (((112247/500000) : ℚ) : ℝ) at u
+    norm_num [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.run, Finset.sum_range_succ, Finset.sum_range_zero] at u
     linarith only [u]
   have q5 : 1*(t 12) + 1*(t 13) + 1*(t 14) + 1*(t 15) + 1*(t 16) + 1*(t 17) + (21/50)*(a 6) ≤ (112247/500000) := by
     have u := group_price C D P m src 6 3 (by decide) (by decide) (by decide +kernel) 34 true true rfl
-    change (AngularFrame.run C D P m 6 0 6) + (((21/50) : ℚ) : ℝ)*a 6 ≤ (((112247/500000) : ℚ) : ℝ) at u
-    norm_num [AngularFrame.run, Finset.sum_range_succ, Finset.sum_range_zero] at u
+    change (DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.run C D P m 6 0 6) + (((21/50) : ℚ) : ℝ)*a 6 ≤ (((112247/500000) : ℚ) : ℝ) at u
+    norm_num [DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.run, Finset.sum_range_succ, Finset.sum_range_zero] at u
     linarith only [u]
   have aggregate := (add_le_add (add_le_add (mul_le_mul_of_nonneg_left q0 (by norm_num : (0 : ℝ) ≤ (21/50)))
       (add_le_add (mul_le_mul_of_nonneg_left q1 (by norm_num : (0 : ℝ) ≤ 1))
@@ -62,11 +62,11 @@ theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data
       (add_le_add (mul_le_mul_of_nonneg_left q3 (by norm_num : (0 : ℝ) ≤ 1))
       (add_le_add (mul_le_mul_of_nonneg_left q4 (by norm_num : (0 : ℝ) ≤ 1))
       (mul_le_mul_of_nonneg_left q5 (by norm_num : (0 : ℝ) ≤ 1)))))
-  have turns := AngularFrame.winding C D P m
+  have turns := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.AngularFrame.winding C D P m
   rw [Fin.sum_univ_castSucc, Fin.sum_univ_eight] at turns
   norm_num at turns
   have upper : (1:ℝ)≤(96115539/125000000) := by linarith only [aggregate,turns]
   have strict : ((96115539/125000000):ℝ)<1 := by simpa using Rat.cast_lt (K := ℝ).mpr (of_decide_eq_true actual_check)
   exact (not_lt_of_ge upper) strict
 
-end DiskCovering.N25.B15.NineExterior.Angles.Block060
+end DiskCovering.N25.Lower.B15.K9.Exterior.Angles.NineExterior.Block060

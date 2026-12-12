@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N27.Lower.NativeKernel
 public import DiskCovering.Exact.Interval.QuadraticCircleCap
-public import DiskCovering.Certificate.Interval.HarmonicCapTree
+public import DiskCovering.Geometry.Circle.HarmonicCapTree
 public import DiskCovering.Exact.Interval.AffineBound
 public import DiskCovering.Energy.Graph.GramDomination
 public import DiskCovering.Energy.Analytic.CosineCurvature
@@ -10,17 +10,17 @@ public import DiskCovering.Energy.Analytic.CosineCurvature
 @[expose] public section
 
 /-! Soundness bridges connecting the pure `Init`-only precompiled checkers in
-`DiskCovering.N27.Classification.NativeKernel` to the shared exact rational,
+`DiskCovering.N27.DiskCovering.N27.Lower.NativeKernel` to the shared exact rational,
 trigonometric, interval, Gram, affine-dual, and harmonic-cap specifications. -/
-namespace DiskCovering.N27.Classification.NativeKernelBridge
+namespace DiskCovering.N27.Lower.Classification.NativeKernelBridge
 
 open scoped BigOperators
-open _root_.DiskCovering.Interval
+open Exact.Interval
 
 /-! ## Exact rational & interval primitive bridges -/
 
-theorem rle_eq (a b : ℚ) : NativeKernel.rle a b = decide (a ≤ b) := by
-  unfold NativeKernel.rle
+theorem rle_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rle a b = decide (a ≤ b) := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rle
   by_cases h : b < a
   · have h1 : ¬(a ≤ b) := not_le.mpr h
     have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
@@ -29,73 +29,73 @@ theorem rle_eq (a b : ℚ) : NativeKernel.rle a b = decide (a ≤ b) := by
     have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h1, h2]
 
-theorem rlt_eq (a b : ℚ) : NativeKernel.rlt a b = decide (a < b) := rfl
+theorem rlt_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rlt a b = decide (a < b) := rfl
 
-theorem rmin_eq (a b : ℚ) : NativeKernel.rmin a b = min a b := by
-  unfold NativeKernel.rmin
+theorem rmin_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rmin a b = min a b := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rmin
   by_cases h : b < a
   · have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
     simp [h2, min_eq_right h.le]
   · have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h2, min_eq_left (not_lt.mp h)]
 
-theorem rmax_eq (a b : ℚ) : NativeKernel.rmax a b = max a b := by
-  unfold NativeKernel.rmax
+theorem rmax_eq (a b : ℚ) : DiskCovering.N27.Lower.NativeKernel.rmax a b = max a b := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rmax
   by_cases h : b < a
   · have h2 : Rat.blt b a = true := by change decide (b < a) = true; simp [h]
     simp [h2, max_eq_left h.le]
   · have h2 : Rat.blt b a = false := by change decide (b < a) = false; simp [h]
     simp [h2, max_eq_right (not_lt.mp h)]
 
-theorem rabs_eq (a : ℚ) : NativeKernel.rabs a = |a| := by
-  unfold NativeKernel.rabs
+theorem rabs_eq (a : ℚ) : DiskCovering.N27.Lower.NativeKernel.rabs a = |a| := by
+  unfold DiskCovering.N27.Lower.NativeKernel.rabs
   by_cases h : a < 0
   · have h2 : Rat.blt a 0 = true := by change decide (a < 0) = true; simp [h]
     simp [abs_of_neg h, h2]; rfl
   · have h2 : Rat.blt a 0 = false := by change decide (a < 0) = false; simp [h]
     simp [abs_of_nonneg (not_lt.mp h), h2]
 
-@[inline] def toRB (b : Bounds) : NativeKernel.RBounds := ⟨b.lo, b.hi⟩
+@[inline] def toRB (b : Bounds) : DiskCovering.N27.Lower.NativeKernel.RBounds := ⟨b.lo, b.hi⟩
 
-theorem rbPoint_eq (q : ℚ) : NativeKernel.rbPoint q = toRB (pointBounds q) := rfl
+theorem rbPoint_eq (q : ℚ) : DiskCovering.N27.Lower.NativeKernel.rbPoint q = toRB (pointBounds q) := rfl
 
 theorem rbAdd_eq (a b : Bounds) :
-    NativeKernel.rbAdd (toRB a) (toRB b) = toRB (addBounds a b) := rfl
+    DiskCovering.N27.Lower.NativeKernel.rbAdd (toRB a) (toRB b) = toRB (addBounds a b) := rfl
 
 theorem rbNeg_eq (a : Bounds) :
-    NativeKernel.rbNeg (toRB a) = toRB (negBounds a) := rfl
+    DiskCovering.N27.Lower.NativeKernel.rbNeg (toRB a) = toRB (negBounds a) := rfl
 
 theorem rbSub_eq (a b : Bounds) :
-    NativeKernel.rbSub (toRB a) (toRB b) = toRB (subBounds a b) := rfl
+    DiskCovering.N27.Lower.NativeKernel.rbSub (toRB a) (toRB b) = toRB (subBounds a b) := rfl
 
 theorem rbMul_eq (a b : Bounds) :
-    NativeKernel.rbMul (toRB a) (toRB b) = toRB (mulBounds a b) := by
-  simp only [NativeKernel.rbMul, toRB, mulBounds, rmin_eq, rmax_eq]
+    DiskCovering.N27.Lower.NativeKernel.rbMul (toRB a) (toRB b) = toRB (mulBounds a b) := by
+  simp only [DiskCovering.N27.Lower.NativeKernel.rbMul, toRB, mulBounds, rmin_eq, rmax_eq]
   rfl
 
 theorem rbScale_eq (a : Bounds) (q : ℚ) :
-    NativeKernel.rbScale (toRB a) q = toRB (scaleBounds a q) := by
-  rw [NativeKernel.rbScale, rbPoint_eq, rbMul_eq]; rfl
+    DiskCovering.N27.Lower.NativeKernel.rbScale (toRB a) q = toRB (scaleBounds a q) := by
+  rw [DiskCovering.N27.Lower.NativeKernel.rbScale, rbPoint_eq, rbMul_eq]; rfl
 
 theorem rbPosInv_eq (a : Bounds) :
-    NativeKernel.rbPosInv (toRB a) = toRB (IntervalPolynomial.positiveInverse a) := rfl
+    DiskCovering.N27.Lower.NativeKernel.rbPosInv (toRB a) = toRB (Exact.Interval.IntervalPolynomial.positiveInverse a) := rfl
 
 theorem rbMid_eq (a : Bounds) :
-    NativeKernel.rbMid (toRB a) = HarmonicCapTree.midpoint a := rfl
+    DiskCovering.N27.Lower.NativeKernel.rbMid (toRB a) = Geometry.Circle.HarmonicCapTree.midpoint a := rfl
 
 theorem rbLeft_eq (a : Bounds) :
-    NativeKernel.rbLeft (toRB a) = toRB (HarmonicCapTree.leftHalf a) := rfl
+    DiskCovering.N27.Lower.NativeKernel.rbLeft (toRB a) = toRB (Geometry.Circle.HarmonicCapTree.leftHalf a) := rfl
 
 theorem rbRight_eq (a : Bounds) :
-    NativeKernel.rbRight (toRB a) = toRB (HarmonicCapTree.rightHalf a) := rfl
+    DiskCovering.N27.Lower.NativeKernel.rbRight (toRB a) = toRB (Geometry.Circle.HarmonicCapTree.rightHalf a) := rfl
 
 theorem rbEnclose_eq (coeffs : List Bounds) (x : Bounds) :
-    NativeKernel.rbEnclose (coeffs.map toRB) (toRB x) =
-      toRB (IntervalPolynomial.enclose coeffs x) := by
+    DiskCovering.N27.Lower.NativeKernel.rbEnclose (coeffs.map toRB) (toRB x) =
+      toRB (Exact.Interval.IntervalPolynomial.enclose coeffs x) := by
   induction coeffs with
   | nil => rfl
   | cons c cs ih =>
-    simp only [NativeKernel.rbEnclose, IntervalPolynomial.enclose, List.map_cons,
+    simp only [DiskCovering.N27.Lower.NativeKernel.rbEnclose, Exact.Interval.IntervalPolynomial.enclose, List.map_cons,
       List.foldr_cons] at ih ⊢
     rw [ih, rbMul_eq, rbAdd_eq]
 
@@ -103,17 +103,17 @@ theorem rbEnclose_eq (coeffs : List Bounds) (x : Bounds) :
 
 private theorem cosTaylorHorner_spec (p : ℤ) (q : ℕ) (hq : 0 < q) :
     ∀ (k : ℕ) (num : ℤ) (den : ℕ), 0 < den →
-      let res := NativeKernel.cosTaylorHorner (p * p) (q * q) k num den
+      let res := DiskCovering.N27.Lower.NativeKernel.cosTaylorHorner (p * p) (q * q) k num den
       0 < res.2 ∧
       (res.1 : ℚ) / (res.2 : ℚ) =
-        (RationalTrig.cosTaylorState ((p : ℚ) / q) k).2 -
-        (RationalTrig.cosTaylorState ((p : ℚ) / q) k).1 +
-        (RationalTrig.cosTaylorState ((p : ℚ) / q) k).1 * ((num : ℚ) / den)
+        (Exact.Interval.RationalTrig.cosTaylorState ((p : ℚ) / q) k).2 -
+        (Exact.Interval.RationalTrig.cosTaylorState ((p : ℚ) / q) k).1 +
+        (Exact.Interval.RationalTrig.cosTaylorState ((p : ℚ) / q) k).1 * ((num : ℚ) / den)
   | 0, num, den, hden => by
     refine ⟨hden, ?_⟩
-    simp [NativeKernel.cosTaylorHorner, RationalTrig.cosTaylorState]
+    simp [DiskCovering.N27.Lower.NativeKernel.cosTaylorHorner, Exact.Interval.RationalTrig.cosTaylorState]
   | k + 1, num, den, hden => by
-    unfold NativeKernel.cosTaylorHorner
+    unfold DiskCovering.N27.Lower.NativeKernel.cosTaylorHorner
     set m : ℕ := (2 * k + 1) * (2 * k + 2) * (q * q)
     have hm : 0 < m := by positivity
     have hden' : 0 < den * m := Nat.mul_pos hden hm
@@ -125,25 +125,25 @@ private theorem cosTaylorHorner_spec (p : ℤ) (q : ℕ) (hq : 0 < q) :
     have hd0 : (den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hden)
     have h1 : (2 * (k : ℚ) + 1) ≠ 0 := by positivity
     have h2 : (2 * (k : ℚ) + 2) ≠ 0 := by positivity
-    simp only [RationalTrig.cosTaylorState, m]
+    simp only [Exact.Interval.RationalTrig.cosTaylorState, m]
     push_cast
     field_simp
     ring
 
 private theorem sinTaylorHorner_spec (p : ℤ) (q : ℕ) (hq : 0 < q) :
     ∀ (k : ℕ) (num : ℤ) (den : ℕ), 0 < den →
-      let res := NativeKernel.sinTaylorHorner (p * p) (q * q) k num den
+      let res := DiskCovering.N27.Lower.NativeKernel.sinTaylorHorner (p * p) (q * q) k num den
       0 < res.2 ∧
       (res.1 : ℚ) * ((p : ℚ) / q) / (res.2 : ℚ) =
-        (RationalTrig.sinTaylorState ((p : ℚ) / q) k).2 -
-        (RationalTrig.sinTaylorState ((p : ℚ) / q) k).1 +
-        (RationalTrig.sinTaylorState ((p : ℚ) / q) k).1 * ((num : ℚ) / den)
+        (Exact.Interval.RationalTrig.sinTaylorState ((p : ℚ) / q) k).2 -
+        (Exact.Interval.RationalTrig.sinTaylorState ((p : ℚ) / q) k).1 +
+        (Exact.Interval.RationalTrig.sinTaylorState ((p : ℚ) / q) k).1 * ((num : ℚ) / den)
   | 0, num, den, hden => by
     refine ⟨hden, ?_⟩
-    simp only [NativeKernel.sinTaylorHorner, RationalTrig.sinTaylorState]
+    simp only [DiskCovering.N27.Lower.NativeKernel.sinTaylorHorner, Exact.Interval.RationalTrig.sinTaylorState]
     ring
   | k + 1, num, den, hden => by
-    unfold NativeKernel.sinTaylorHorner
+    unfold DiskCovering.N27.Lower.NativeKernel.sinTaylorHorner
     set m : ℕ := (2 * k + 2) * (2 * k + 3) * (q * q)
     have hm : 0 < m := by positivity
     have hden' : 0 < den * m := Nat.mul_pos hden hm
@@ -155,50 +155,50 @@ private theorem sinTaylorHorner_spec (p : ℤ) (q : ℕ) (hq : 0 < q) :
     have hd0 : (den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hden)
     have h1 : (2 * (k : ℚ) + 2) ≠ 0 := by positivity
     have h2 : (2 * (k : ℚ) + 3) ≠ 0 := by positivity
-    simp only [RationalTrig.sinTaylorState, m]
+    simp only [Exact.Interval.RationalTrig.sinTaylorState, m]
     push_cast
     field_simp
     ring
 
 private theorem cosTaylorFrac_spec (x : ℚ) :
-    0 < (NativeKernel.cosTaylorFrac x.num x.den).2 ∧
-    ((NativeKernel.cosTaylorFrac x.num x.den).1 : ℚ) /
-      ((NativeKernel.cosTaylorFrac x.num x.den).2 : ℚ) = RationalTrig.cosTaylor x := by
-  unfold NativeKernel.cosTaylorFrac
+    0 < (DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac x.num x.den).2 ∧
+    ((DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac x.num x.den).1 : ℚ) /
+      ((DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac x.num x.den).2 : ℚ) = Exact.Interval.RationalTrig.cosTaylor x := by
+  unfold DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac
   obtain ⟨hpos, hval⟩ := cosTaylorHorner_spec x.num x.den x.den_pos 24 1 1 Nat.one_pos
   refine ⟨hpos, ?_⟩
   rw [hval, Rat.num_div_den x]
-  simp [RationalTrig.cosTaylor]
+  simp [Exact.Interval.RationalTrig.cosTaylor]
 
 private theorem sinTaylorFrac_spec (x : ℚ) :
-    0 < (NativeKernel.sinTaylorFrac x.num x.den).2 ∧
-    ((NativeKernel.sinTaylorFrac x.num x.den).1 : ℚ) /
-      ((NativeKernel.sinTaylorFrac x.num x.den).2 : ℚ) = RationalTrig.sinTaylor x := by
-  unfold NativeKernel.sinTaylorFrac
+    0 < (DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac x.num x.den).2 ∧
+    ((DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac x.num x.den).1 : ℚ) /
+      ((DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac x.num x.den).2 : ℚ) = Exact.Interval.RationalTrig.sinTaylor x := by
+  unfold DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac
   obtain ⟨hpos, hval⟩ := sinTaylorHorner_spec x.num x.den x.den_pos 24 1 1 Nat.one_pos
   dsimp only
   refine ⟨Nat.mul_pos hpos x.den_pos, ?_⟩
-  have hrew : (((NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).1 * x.num : ℤ) : ℚ) /
-      (((NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).2 * x.den : ℕ) : ℚ) =
-      ((NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).1 : ℚ) *
+  have hrew : (((DiskCovering.N27.Lower.NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).1 * x.num : ℤ) : ℚ) /
+      (((DiskCovering.N27.Lower.NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).2 * x.den : ℕ) : ℚ) =
+      ((DiskCovering.N27.Lower.NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).1 : ℚ) *
         ((x.num : ℚ) / (x.den : ℚ)) /
-        ((NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).2 : ℚ) := by
+        ((DiskCovering.N27.Lower.NativeKernel.sinTaylorHorner (x.num * x.num) (x.den * x.den) 24 1 1).2 : ℚ) := by
     push_cast; ring
   rw [hrew, hval, Rat.num_div_den x]
-  simp [RationalTrig.sinTaylor]
+  simp [Exact.Interval.RationalTrig.sinTaylor]
 
-private theorem piApprox_eq : NativeKernel.piApprox = RationalTrig.piApprox := by
-  unfold NativeKernel.piApprox RationalTrig.piApprox
+private theorem piApprox_eq : DiskCovering.N27.Lower.NativeKernel.piApprox = Exact.Interval.RationalTrig.piApprox := by
+  unfold DiskCovering.N27.Lower.NativeKernel.piApprox Exact.Interval.RationalTrig.piApprox
   rw [Rat.divInt_eq_div]; norm_num
 
-private theorem threeHalves_eq : NativeKernel.threeHalves = (3 / 2 : ℚ) := by
-  unfold NativeKernel.threeHalves
+private theorem threeHalves_eq : DiskCovering.N27.Lower.NativeKernel.threeHalves = (3 / 2 : ℚ) := by
+  unfold DiskCovering.N27.Lower.NativeKernel.threeHalves
   rw [Rat.divInt_eq_div]; norm_num
 
 private theorem fracLeRat_eq (num : ℤ) (den : ℕ) (hden : 0 < den) (r : ℚ) :
-    NativeKernel.fracLeRat num den r = decide ((num : ℚ) / (den : ℚ) ≤ r) := by
+    DiskCovering.N27.Lower.NativeKernel.fracLeRat num den r = decide ((num : ℚ) / (den : ℚ) ≤ r) := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.fracLeRat
+  unfold DiskCovering.N27.Lower.NativeKernel.fracLeRat
   simp only [decide_eq_true_eq]
   have hd : (0 : ℚ) < (den : ℚ) := Nat.cast_pos.mpr hden
   have hr : (0 : ℚ) < (r.den : ℚ) := Nat.cast_pos.mpr r.den_pos
@@ -207,9 +207,9 @@ private theorem fracLeRat_eq (num : ℤ) (den : ℕ) (hden : 0 < den) (r : ℚ) 
   constructor <;> (intro h; exact_mod_cast h)
 
 private theorem ratLeFrac_eq (r : ℚ) (num : ℤ) (den : ℕ) (hden : 0 < den) :
-    NativeKernel.ratLeFrac r num den = decide (r ≤ (num : ℚ) / (den : ℚ)) := by
+    DiskCovering.N27.Lower.NativeKernel.ratLeFrac r num den = decide (r ≤ (num : ℚ) / (den : ℚ)) := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.ratLeFrac
+  unfold DiskCovering.N27.Lower.NativeKernel.ratLeFrac
   simp only [decide_eq_true_eq]
   have hd : (0 : ℚ) < (den : ℚ) := Nat.cast_pos.mpr hden
   have hr : (0 : ℚ) < (r.den : ℚ) := Nat.cast_pos.mpr r.den_pos
@@ -218,96 +218,96 @@ private theorem ratLeFrac_eq (r : ℚ) (num : ℤ) (den : ℕ) (hden : 0 < den) 
   constructor <;> (intro h; exact_mod_cast h)
 
 theorem checkSinRadian_eq (x lo hi : ℚ) :
-    NativeKernel.checkSinRadian x lo hi = RationalTrig.checkSinRadian x lo hi := by
+    DiskCovering.N27.Lower.NativeKernel.checkSinRadian x lo hi = Exact.Interval.RationalTrig.checkSinRadian x lo hi := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.checkSinRadian RationalTrig.checkSinRadian RationalTrig.sinRadianBounds
+  unfold DiskCovering.N27.Lower.NativeKernel.checkSinRadian Exact.Interval.RationalTrig.checkSinRadian Exact.Interval.RationalTrig.sinRadianBounds
   dsimp only
   simp only [rabs_eq, rle_eq]
   obtain ⟨hpos, hval⟩ := sinTaylorFrac_spec x
-  set cn := (NativeKernel.sinTaylorFrac x.num x.den).1
-  set cd := (NativeKernel.sinTaylorFrac x.num x.den).2
-  have hE : 0 < NativeKernel.radErrDen := by decide
-  have hdE : 0 < cd * NativeKernel.radErrDen := Nat.mul_pos hpos hE
+  set cn := (DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac x.num x.den).1
+  set cd := (DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac x.num x.den).2
+  have hE : 0 < DiskCovering.N27.Lower.NativeKernel.radErrDen := by decide
+  have hdE : 0 < cd * DiskCovering.N27.Lower.NativeKernel.radErrDen := Nat.mul_pos hpos hE
   have hcd0 : (cd : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos)
-  have hE0 : (NativeKernel.radErrDen : ℚ) ≠ 0 := by
-    unfold NativeKernel.radErrDen; norm_num
-  have hlo : ((cn * (NativeKernel.radErrDen : ℤ) - (cd : ℤ) : ℤ) : ℚ) /
-      ((cd * NativeKernel.radErrDen : ℕ) : ℚ) = RationalTrig.sinTaylor x - RationalTrig.radianError := by
-    rw [← hval]; unfold RationalTrig.radianError NativeKernel.radErrDen
+  have hE0 : (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℚ) ≠ 0 := by
+    unfold DiskCovering.N27.Lower.NativeKernel.radErrDen; norm_num
+  have hlo : ((cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) - (cd : ℤ) : ℤ) : ℚ) /
+      ((cd * DiskCovering.N27.Lower.NativeKernel.radErrDen : ℕ) : ℚ) = Exact.Interval.RationalTrig.sinTaylor x - Exact.Interval.RationalTrig.radianError := by
+    rw [← hval]; unfold Exact.Interval.RationalTrig.radianError DiskCovering.N27.Lower.NativeKernel.radErrDen
     push_cast; field_simp
-  have hhi : ((cn * (NativeKernel.radErrDen : ℤ) + (cd : ℤ) : ℤ) : ℚ) /
-      ((cd * NativeKernel.radErrDen : ℕ) : ℚ) = RationalTrig.sinTaylor x + RationalTrig.radianError := by
-    rw [← hval]; unfold RationalTrig.radianError NativeKernel.radErrDen
+  have hhi : ((cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) + (cd : ℤ) : ℤ) : ℚ) /
+      ((cd * DiskCovering.N27.Lower.NativeKernel.radErrDen : ℕ) : ℚ) = Exact.Interval.RationalTrig.sinTaylor x + Exact.Interval.RationalTrig.radianError := by
+    rw [← hval]; unfold Exact.Interval.RationalTrig.radianError DiskCovering.N27.Lower.NativeKernel.radErrDen
     push_cast; field_simp
   rw [ratLeFrac_eq lo _ _ hdE, fracLeRat_eq _ _ hdE hi, hlo, hhi]
-  change (if decide (|x| ≤ 7) then decide (lo ≤ RationalTrig.sinTaylor x - RationalTrig.radianError) &&
-      decide (RationalTrig.sinTaylor x + RationalTrig.radianError ≤ hi) else false) = true ↔ _
+  change (if decide (|x| ≤ 7) then decide (lo ≤ Exact.Interval.RationalTrig.sinTaylor x - Exact.Interval.RationalTrig.radianError) &&
+      decide (Exact.Interval.RationalTrig.sinTaylor x + Exact.Interval.RationalTrig.radianError ≤ hi) else false) = true ↔ _
   by_cases hx : |x| ≤ 7 <;> simp [hx]
 
 theorem checkCosRadian_eq (x lo hi : ℚ) :
-    NativeKernel.checkCosRadian x lo hi = RationalTrig.checkCosRadian x lo hi := by
+    DiskCovering.N27.Lower.NativeKernel.checkCosRadian x lo hi = Exact.Interval.RationalTrig.checkCosRadian x lo hi := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.checkCosRadian RationalTrig.checkCosRadian RationalTrig.cosRadianBounds
+  unfold DiskCovering.N27.Lower.NativeKernel.checkCosRadian Exact.Interval.RationalTrig.checkCosRadian Exact.Interval.RationalTrig.cosRadianBounds
   dsimp only
   simp only [rabs_eq, rle_eq]
   obtain ⟨hpos, hval⟩ := cosTaylorFrac_spec x
-  set cn := (NativeKernel.cosTaylorFrac x.num x.den).1
-  set cd := (NativeKernel.cosTaylorFrac x.num x.den).2
-  have hE : 0 < NativeKernel.radErrDen := by decide
-  have hdE : 0 < cd * NativeKernel.radErrDen := Nat.mul_pos hpos hE
+  set cn := (DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac x.num x.den).1
+  set cd := (DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac x.num x.den).2
+  have hE : 0 < DiskCovering.N27.Lower.NativeKernel.radErrDen := by decide
+  have hdE : 0 < cd * DiskCovering.N27.Lower.NativeKernel.radErrDen := Nat.mul_pos hpos hE
   have hcd0 : (cd : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos)
-  have hE0 : (NativeKernel.radErrDen : ℚ) ≠ 0 := by
-    unfold NativeKernel.radErrDen; norm_num
-  have hlo : ((cn * (NativeKernel.radErrDen : ℤ) - (cd : ℤ) : ℤ) : ℚ) /
-      ((cd * NativeKernel.radErrDen : ℕ) : ℚ) = RationalTrig.cosTaylor x - RationalTrig.radianError := by
-    rw [← hval]; unfold RationalTrig.radianError NativeKernel.radErrDen
+  have hE0 : (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℚ) ≠ 0 := by
+    unfold DiskCovering.N27.Lower.NativeKernel.radErrDen; norm_num
+  have hlo : ((cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) - (cd : ℤ) : ℤ) : ℚ) /
+      ((cd * DiskCovering.N27.Lower.NativeKernel.radErrDen : ℕ) : ℚ) = Exact.Interval.RationalTrig.cosTaylor x - Exact.Interval.RationalTrig.radianError := by
+    rw [← hval]; unfold Exact.Interval.RationalTrig.radianError DiskCovering.N27.Lower.NativeKernel.radErrDen
     push_cast; field_simp
-  have hhi : ((cn * (NativeKernel.radErrDen : ℤ) + (cd : ℤ) : ℤ) : ℚ) /
-      ((cd * NativeKernel.radErrDen : ℕ) : ℚ) = RationalTrig.cosTaylor x + RationalTrig.radianError := by
-    rw [← hval]; unfold RationalTrig.radianError NativeKernel.radErrDen
+  have hhi : ((cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) + (cd : ℤ) : ℤ) : ℚ) /
+      ((cd * DiskCovering.N27.Lower.NativeKernel.radErrDen : ℕ) : ℚ) = Exact.Interval.RationalTrig.cosTaylor x + Exact.Interval.RationalTrig.radianError := by
+    rw [← hval]; unfold Exact.Interval.RationalTrig.radianError DiskCovering.N27.Lower.NativeKernel.radErrDen
     push_cast; field_simp
   rw [ratLeFrac_eq lo _ _ hdE, fracLeRat_eq _ _ hdE hi, hlo, hhi]
-  change (if decide (|x| ≤ 7) then decide (lo ≤ RationalTrig.cosTaylor x - RationalTrig.radianError) &&
-      decide (RationalTrig.cosTaylor x + RationalTrig.radianError ≤ hi) else false) = true ↔ _
+  change (if decide (|x| ≤ 7) then decide (lo ≤ Exact.Interval.RationalTrig.cosTaylor x - Exact.Interval.RationalTrig.radianError) &&
+      decide (Exact.Interval.RationalTrig.cosTaylor x + Exact.Interval.RationalTrig.radianError ≤ hi) else false) = true ↔ _
   by_cases hx : |x| ≤ 7 <;> simp [hx]
 
 theorem checkSinTurn_eq (u lo hi : ℚ) :
-    NativeKernel.checkSinTurn u lo hi = RationalTrig.checkSinTurn u lo hi := by
+    DiskCovering.N27.Lower.NativeKernel.checkSinTurn u lo hi = Exact.Interval.RationalTrig.checkSinTurn u lo hi := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.checkSinTurn RationalTrig.checkSinTurn RationalTrig.sinTurnBounds
-    RationalTrig.sinTurnCenter RationalTrig.turnError
+  unfold DiskCovering.N27.Lower.NativeKernel.checkSinTurn Exact.Interval.RationalTrig.checkSinTurn Exact.Interval.RationalTrig.sinTurnBounds
+    Exact.Interval.RationalTrig.sinTurnCenter Exact.Interval.RationalTrig.turnError
   dsimp only
   simp only [piApprox_eq, rle_eq]
-  have harg : Rat.mul (Rat.mul (NativeKernel.rnat 2) RationalTrig.piApprox) u =
-      2 * RationalTrig.piApprox * u := rfl
+  have harg : Rat.mul (Rat.mul (DiskCovering.N27.Lower.NativeKernel.rnat 2) Exact.Interval.RationalTrig.piApprox) u =
+      2 * Exact.Interval.RationalTrig.piApprox * u := rfl
   rw [harg]
-  set x := 2 * RationalTrig.piApprox * u
+  set x := 2 * Exact.Interval.RationalTrig.piApprox * u
   obtain ⟨hpos, hval⟩ := sinTaylorFrac_spec x
-  set cn := (NativeKernel.sinTaylorFrac x.num x.den).1
-  set cd := (NativeKernel.sinTaylorFrac x.num x.den).2
-  have hE : 0 < NativeKernel.radErrDen := by decide
-  have heDen : 0 < NativeKernel.radErrDen * u.den := Nat.mul_pos hE u.den_pos
-  have hdE : 0 < cd * (NativeKernel.radErrDen * u.den) := Nat.mul_pos hpos heDen
+  set cn := (DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac x.num x.den).1
+  set cd := (DiskCovering.N27.Lower.NativeKernel.sinTaylorFrac x.num x.den).2
+  have hE : 0 < DiskCovering.N27.Lower.NativeKernel.radErrDen := by decide
+  have heDen : 0 < DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den := Nat.mul_pos hE u.den_pos
+  have hdE : 0 < cd * (DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den) := Nat.mul_pos hpos heDen
   have hcd0 : (cd : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos)
   have hu0 : (u.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt u.den_pos)
   have herr : (((10 : ℤ) * u.num + (u.den : ℤ) : ℤ) : ℚ) /
-      ((NativeKernel.radErrDen * u.den : ℕ) : ℚ) =
+      ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℚ) =
       u / 100000000000000000000 + 1 / 1000000000000000000000 := by
     conv_rhs => rw [← Rat.num_div_den u]
-    unfold NativeKernel.radErrDen; push_cast; field_simp; ring
-  have hlo : ((cn * ((NativeKernel.radErrDen * u.den : ℕ) : ℤ) -
+    unfold DiskCovering.N27.Lower.NativeKernel.radErrDen; push_cast; field_simp; ring
+  have hlo : ((cn * ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℤ) -
         (cd : ℤ) * ((10 : ℤ) * u.num + (u.den : ℤ)) : ℤ) : ℚ) /
-      ((cd * (NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
-      RationalTrig.sinTaylor x - (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
+      ((cd * (DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
+      Exact.Interval.RationalTrig.sinTaylor x - (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
     rw [← hval, ← herr]
-    have h0 : ((NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
+    have h0 : ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
     push_cast; field_simp
-  have hhi : ((cn * ((NativeKernel.radErrDen * u.den : ℕ) : ℤ) +
+  have hhi : ((cn * ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℤ) +
         (cd : ℤ) * ((10 : ℤ) * u.num + (u.den : ℤ)) : ℤ) : ℚ) /
-      ((cd * (NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
-      RationalTrig.sinTaylor x + (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
+      ((cd * (DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
+      Exact.Interval.RationalTrig.sinTaylor x + (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
     rw [← hval, ← herr]
-    have h0 : ((NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
+    have h0 : ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
     push_cast; field_simp
   rw [ratLeFrac_eq lo _ _ hdE, fracLeRat_eq _ _ hdE hi, hlo, hhi]
   by_cases h0 : 0 ≤ u ∧ u ≤ 1
@@ -320,42 +320,42 @@ theorem checkSinTurn_eq (u lo hi : ℚ) :
     exact h0 ⟨h1, h2⟩
 
 theorem checkCosTurn_eq (u lo hi : ℚ) :
-    NativeKernel.checkCosTurn u lo hi = RationalTrig.checkCosTurn u lo hi := by
+    DiskCovering.N27.Lower.NativeKernel.checkCosTurn u lo hi = Exact.Interval.RationalTrig.checkCosTurn u lo hi := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.checkCosTurn RationalTrig.checkCosTurn RationalTrig.cosTurnBounds
-    RationalTrig.cosTurnCenter RationalTrig.turnError
+  unfold DiskCovering.N27.Lower.NativeKernel.checkCosTurn Exact.Interval.RationalTrig.checkCosTurn Exact.Interval.RationalTrig.cosTurnBounds
+    Exact.Interval.RationalTrig.cosTurnCenter Exact.Interval.RationalTrig.turnError
   dsimp only
   simp only [piApprox_eq, rle_eq]
-  have harg : Rat.mul (Rat.mul (NativeKernel.rnat 2) RationalTrig.piApprox) u =
-      2 * RationalTrig.piApprox * u := rfl
+  have harg : Rat.mul (Rat.mul (DiskCovering.N27.Lower.NativeKernel.rnat 2) Exact.Interval.RationalTrig.piApprox) u =
+      2 * Exact.Interval.RationalTrig.piApprox * u := rfl
   rw [harg]
-  set x := 2 * RationalTrig.piApprox * u
+  set x := 2 * Exact.Interval.RationalTrig.piApprox * u
   obtain ⟨hpos, hval⟩ := cosTaylorFrac_spec x
-  set cn := (NativeKernel.cosTaylorFrac x.num x.den).1
-  set cd := (NativeKernel.cosTaylorFrac x.num x.den).2
-  have hE : 0 < NativeKernel.radErrDen := by decide
-  have heDen : 0 < NativeKernel.radErrDen * u.den := Nat.mul_pos hE u.den_pos
-  have hdE : 0 < cd * (NativeKernel.radErrDen * u.den) := Nat.mul_pos hpos heDen
+  set cn := (DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac x.num x.den).1
+  set cd := (DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac x.num x.den).2
+  have hE : 0 < DiskCovering.N27.Lower.NativeKernel.radErrDen := by decide
+  have heDen : 0 < DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den := Nat.mul_pos hE u.den_pos
+  have hdE : 0 < cd * (DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den) := Nat.mul_pos hpos heDen
   have hcd0 : (cd : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos)
   have hu0 : (u.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt u.den_pos)
   have herr : (((10 : ℤ) * u.num + (u.den : ℤ) : ℤ) : ℚ) /
-      ((NativeKernel.radErrDen * u.den : ℕ) : ℚ) =
+      ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℚ) =
       u / 100000000000000000000 + 1 / 1000000000000000000000 := by
     conv_rhs => rw [← Rat.num_div_den u]
-    unfold NativeKernel.radErrDen; push_cast; field_simp; ring
-  have hlo : ((cn * ((NativeKernel.radErrDen * u.den : ℕ) : ℤ) -
+    unfold DiskCovering.N27.Lower.NativeKernel.radErrDen; push_cast; field_simp; ring
+  have hlo : ((cn * ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℤ) -
         (cd : ℤ) * ((10 : ℤ) * u.num + (u.den : ℤ)) : ℤ) : ℚ) /
-      ((cd * (NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
-      RationalTrig.cosTaylor x - (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
+      ((cd * (DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
+      Exact.Interval.RationalTrig.cosTaylor x - (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
     rw [← hval, ← herr]
-    have h0 : ((NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
+    have h0 : ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
     push_cast; field_simp
-  have hhi : ((cn * ((NativeKernel.radErrDen * u.den : ℕ) : ℤ) +
+  have hhi : ((cn * ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℤ) +
         (cd : ℤ) * ((10 : ℤ) * u.num + (u.den : ℤ)) : ℤ) : ℚ) /
-      ((cd * (NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
-      RationalTrig.cosTaylor x + (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
+      ((cd * (DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den) : ℕ) : ℚ) =
+      Exact.Interval.RationalTrig.cosTaylor x + (u / 100000000000000000000 + 1 / 1000000000000000000000) := by
     rw [← hval, ← herr]
-    have h0 : ((NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
+    have h0 : ((DiskCovering.N27.Lower.NativeKernel.radErrDen * u.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt heDen)
     push_cast; field_simp
   rw [ratLeFrac_eq lo _ _ hdE, fracLeRat_eq _ _ hdE hi, hlo, hhi]
   by_cases h0 : 0 ≤ u ∧ u ≤ 1
@@ -368,14 +368,14 @@ theorem checkCosTurn_eq (u lo hi : ℚ) :
     exact h0 ⟨h1, h2⟩
 
 theorem cosineCurvature_check_eq (lo hi lower : ℚ) :
-    (NativeKernel.rle 0 lo && NativeKernel.rle lo hi && NativeKernel.rle hi 1 &&
-      (if NativeKernel.rle hi (Rat.divInt 1 2) then NativeKernel.checkCosTurn hi lower 2
-       else if NativeKernel.rle (Rat.divInt 1 2) lo then NativeKernel.checkCosTurn lo lower 2
-       else NativeKernel.rle lower (-1))) =
-    CosineCurvature.check lo hi lower := by
+    (DiskCovering.N27.Lower.NativeKernel.rle 0 lo && DiskCovering.N27.Lower.NativeKernel.rle lo hi && DiskCovering.N27.Lower.NativeKernel.rle hi 1 &&
+      (if DiskCovering.N27.Lower.NativeKernel.rle hi (Rat.divInt 1 2) then DiskCovering.N27.Lower.NativeKernel.checkCosTurn hi lower 2
+       else if DiskCovering.N27.Lower.NativeKernel.rle (Rat.divInt 1 2) lo then DiskCovering.N27.Lower.NativeKernel.checkCosTurn lo lower 2
+       else DiskCovering.N27.Lower.NativeKernel.rle lower (-1))) =
+    Energy.Analytic.CosineCurvature.check lo hi lower := by
   have hhalf : Rat.divInt 1 2 = (1 / 2 : ℚ) := by rw [Rat.divInt_eq_div]; norm_num
   simp only [hhalf, checkCosTurn_eq, rle_eq]
-  unfold CosineCurvature.check
+  unfold Energy.Analytic.CosineCurvature.check
   rw [Bool.eq_iff_iff]
   by_cases hbox : 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ 1
   · simp only [hbox.1, hbox.2.1, hbox.2.2, decide_true, Bool.and_self, Bool.true_and, and_self]
@@ -392,8 +392,8 @@ theorem cosineCurvature_check_eq (lo hi lower : ℚ) :
     simp [hf, hbox]
 
 theorem acosCheck_eq (lower angle : ℚ) :
-    NativeKernel.acosCheck lower angle = InverseTrigUpper.acosCheck lower angle := by
-  unfold NativeKernel.acosCheck InverseTrigUpper.acosCheck
+    DiskCovering.N27.Lower.NativeKernel.acosCheck lower angle = Exact.Interval.InverseTrigUpper.acosCheck lower angle := by
+  unfold DiskCovering.N27.Lower.NativeKernel.acosCheck Exact.Interval.InverseTrigUpper.acosCheck
   simp only [rle_eq, threeHalves_eq, checkCosRadian_eq]
   by_cases h1 : 1 ≤ lower
   · simp [h1]
@@ -402,16 +402,16 @@ theorem acosCheck_eq (lower angle : ℚ) :
     simp [Bool.and_eq_true, and_assoc]
 
 theorem asinCheck_eq (upper angle : ℚ) :
-    NativeKernel.asinCheck upper angle = InverseTrigUpper.asinCheck upper angle := by
-  unfold NativeKernel.asinCheck InverseTrigUpper.asinCheck
+    DiskCovering.N27.Lower.NativeKernel.asinCheck upper angle = Exact.Interval.InverseTrigUpper.asinCheck upper angle := by
+  unfold DiskCovering.N27.Lower.NativeKernel.asinCheck Exact.Interval.InverseTrigUpper.asinCheck
   simp only [rle_eq, threeHalves_eq, checkSinRadian_eq]
   rw [Bool.eq_iff_iff]
   simp [Bool.and_eq_true, and_assoc]
 
 private theorem quadMinNonnegFrac_eq (radius : ℚ) (qn : ℤ) (qd : ℕ) (hqd : 0 < qd) (lo hi : ℚ) :
-    NativeKernel.quadMinNonnegFrac radius qn qd lo hi =
-      decide (0 ≤ QuadraticCircleCap.quadraticMinimum radius ((qn : ℚ) / qd) lo hi) := by
-  unfold NativeKernel.quadMinNonnegFrac QuadraticCircleCap.quadraticMinimum
+    DiskCovering.N27.Lower.NativeKernel.quadMinNonnegFrac radius qn qd lo hi =
+      decide (0 ≤ Exact.Interval.QuadraticCircleCap.quadraticMinimum radius ((qn : ℚ) / qd) lo hi) := by
+  unfold DiskCovering.N27.Lower.NativeKernel.quadMinNonnegFrac Exact.Interval.QuadraticCircleCap.quadraticMinimum
   dsimp only
   have hrqD : 0 < radius.den * qd := Nat.mul_pos radius.den_pos hqd
   have hrq : ((radius.num * qn : ℤ) : ℚ) / ((radius.den * qd : ℕ) : ℚ) =
@@ -438,7 +438,7 @@ private theorem quadMinNonnegFrac_eq (radius : ℚ) (qn : ℤ) (qd : ℕ) (hqd :
       push_cast; ring
     rw [hlhs] at hcmp
     conv_rhs at hcmp => rw [hbase]
-    change NativeKernel.fracLeRat ((2 : ℤ) * (radius.num * qn) * lo.num)
+    change DiskCovering.N27.Lower.NativeKernel.fracLeRat ((2 : ℤ) * (radius.num * qn) * lo.num)
       (radius.den * qd * lo.den) base = _
     rw [hcmp, Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq]
     constructor <;> intro h <;> linarith
@@ -456,7 +456,7 @@ private theorem quadMinNonnegFrac_eq (radius : ℚ) (qn : ℤ) (qd : ℕ) (hqd :
         push_cast; ring
       rw [hlhs] at hcmp
       conv_rhs at hcmp => rw [hbase]
-      change NativeKernel.fracLeRat ((2 : ℤ) * (radius.num * qn) * hi.num)
+      change DiskCovering.N27.Lower.NativeKernel.fracLeRat ((2 : ℤ) * (radius.num * qn) * hi.num)
         (radius.den * qd * hi.den) base = _
       rw [hcmp, Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq]
       constructor <;> intro h <;> linarith
@@ -471,56 +471,56 @@ private theorem quadMinNonnegFrac_eq (radius : ℚ) (qn : ℤ) (qd : ℕ) (hqd :
         rw [← hrq]; push_cast; ring
       rw [hlhs] at hcmp
       conv_rhs at hcmp => rw [hr2m1]
-      change NativeKernel.fracLeRat ((radius.num * qn) * (radius.num * qn))
+      change DiskCovering.N27.Lower.NativeKernel.fracLeRat ((radius.num * qn) * (radius.num * qn))
         ((radius.den * qd) * (radius.den * qd)) r2m1 = _
       rw [hcmp, Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq]
       constructor <;> intro h <;> linarith
 
 theorem quadCircleCapCheck_eq (radius : ℚ) (box : Bounds) (angle : ℚ) :
-    NativeKernel.quadCircleCapCheck radius (toRB box) angle =
-      QuadraticCircleCap.check radius box angle := by
+    DiskCovering.N27.Lower.NativeKernel.quadCircleCapCheck radius (toRB box) angle =
+      Exact.Interval.QuadraticCircleCap.check radius box angle := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.quadCircleCapCheck QuadraticCircleCap.check RationalTrig.checkCosRadian
-    RationalTrig.cosRadianBounds
+  unfold DiskCovering.N27.Lower.NativeKernel.quadCircleCapCheck Exact.Interval.QuadraticCircleCap.check Exact.Interval.RationalTrig.checkCosRadian
+    Exact.Interval.RationalTrig.cosRadianBounds
   dsimp only
   simp only [threeHalves_eq, rlt_eq, rle_eq, rabs_eq, toRB]
   obtain ⟨hpos, hval⟩ := cosTaylorFrac_spec angle
-  set cn := (NativeKernel.cosTaylorFrac angle.num angle.den).1
-  set cd := (NativeKernel.cosTaylorFrac angle.num angle.den).2
-  have hE : 0 < NativeKernel.radErrDen := by decide
-  have hdE : 0 < cd * NativeKernel.radErrDen := Nat.mul_pos hpos hE
+  set cn := (DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac angle.num angle.den).1
+  set cd := (DiskCovering.N27.Lower.NativeKernel.cosTaylorFrac angle.num angle.den).2
+  have hE : 0 < DiskCovering.N27.Lower.NativeKernel.radErrDen := by decide
+  have hdE : 0 < cd * DiskCovering.N27.Lower.NativeKernel.radErrDen := Nat.mul_pos hpos hE
   have hcd0 : (cd : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos)
-  have hE0 : (NativeKernel.radErrDen : ℚ) ≠ 0 := by
-    unfold NativeKernel.radErrDen; norm_num
-  have hlo : ((cn * (NativeKernel.radErrDen : ℤ) - (cd : ℤ) : ℤ) : ℚ) /
-      ((cd * NativeKernel.radErrDen : ℕ) : ℚ) =
-      RationalTrig.cosTaylor angle - RationalTrig.radianError := by
-    rw [← hval]; unfold RationalTrig.radianError NativeKernel.radErrDen
+  have hE0 : (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℚ) ≠ 0 := by
+    unfold DiskCovering.N27.Lower.NativeKernel.radErrDen; norm_num
+  have hlo : ((cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) - (cd : ℤ) : ℤ) : ℚ) /
+      ((cd * DiskCovering.N27.Lower.NativeKernel.radErrDen : ℕ) : ℚ) =
+      Exact.Interval.RationalTrig.cosTaylor angle - Exact.Interval.RationalTrig.radianError := by
+    rw [← hval]; unfold Exact.Interval.RationalTrig.radianError DiskCovering.N27.Lower.NativeKernel.radErrDen
     push_cast; field_simp
-  have hhi : ((cn * (NativeKernel.radErrDen : ℤ) + (cd : ℤ) : ℤ) : ℚ) /
-      ((cd * NativeKernel.radErrDen : ℕ) : ℚ) =
-      RationalTrig.cosTaylor angle + RationalTrig.radianError := by
-    rw [← hval]; unfold RationalTrig.radianError NativeKernel.radErrDen
+  have hhi : ((cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) + (cd : ℤ) : ℤ) : ℚ) /
+      ((cd * DiskCovering.N27.Lower.NativeKernel.radErrDen : ℕ) : ℚ) =
+      Exact.Interval.RationalTrig.cosTaylor angle + Exact.Interval.RationalTrig.radianError := by
+    rw [← hval]; unfold Exact.Interval.RationalTrig.radianError DiskCovering.N27.Lower.NativeKernel.radErrDen
     push_cast; field_simp
-  have hneg1 : decide (-((cd * NativeKernel.radErrDen : ℕ) : ℤ) ≤
-        cn * (NativeKernel.radErrDen : ℤ) - (cd : ℤ)) =
-      decide ((-1 : ℚ) ≤ RationalTrig.cosTaylor angle - RationalTrig.radianError) := by
-    have h := ratLeFrac_eq (-1 : ℚ) (cn * (NativeKernel.radErrDen : ℤ) - (cd : ℤ))
-      (cd * NativeKernel.radErrDen) hdE
+  have hneg1 : decide (-((cd * DiskCovering.N27.Lower.NativeKernel.radErrDen : ℕ) : ℤ) ≤
+        cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) - (cd : ℤ)) =
+      decide ((-1 : ℚ) ≤ Exact.Interval.RationalTrig.cosTaylor angle - Exact.Interval.RationalTrig.radianError) := by
+    have h := ratLeFrac_eq (-1 : ℚ) (cn * (DiskCovering.N27.Lower.NativeKernel.radErrDen : ℤ) - (cd : ℤ))
+      (cd * DiskCovering.N27.Lower.NativeKernel.radErrDen) hdE
     rw [hlo] at h
-    unfold NativeKernel.ratLeFrac at h
+    unfold DiskCovering.N27.Lower.NativeKernel.ratLeFrac at h
     have hnum : (-1 : ℚ).num = -1 := rfl
     have hden1 : (-1 : ℚ).den = 1 := rfl
     simpa only [hnum, hden1, Nat.cast_one, mul_one, neg_mul, one_mul] using h
   rw [hneg1, quadMinNonnegFrac_eq radius _ _ hdE box.lo box.hi, hhi]
   by_cases hpre : 0 < radius ∧ 0 < box.lo ∧ box.lo ≤ box.hi ∧ 0 ≤ angle ∧ angle ≤ 3 / 2 ∧ |angle| ≤ 7
   · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hpre
-    have h6' : decide (|angle| ≤ NativeKernel.rnat 7) = true := by
+    have h6' : decide (|angle| ≤ DiskCovering.N27.Lower.NativeKernel.rnat 7) = true := by
       rw [decide_eq_true_eq]; exact h6
     simp only [h1, h2, h3, h4, h5, h6, h6', decide_true, Bool.and_self, ↓reduceIte,
       Bool.and_eq_true, decide_eq_true_eq, and_self, true_and, and_true, le_refl]
   · have hf : (decide (0 < radius) && decide (0 < box.lo) && decide (box.lo ≤ box.hi) &&
-        decide (0 ≤ angle) && decide (angle ≤ 3 / 2) && decide (|angle| ≤ NativeKernel.rnat 7)) = false := by
+        decide (0 ≤ angle) && decide (angle ≤ 3 / 2) && decide (|angle| ≤ DiskCovering.N27.Lower.NativeKernel.rnat 7)) = false := by
       apply Bool.eq_false_iff.mpr; intro h
       simp only [Bool.and_eq_true, decide_eq_true_eq] at h
       exact hpre ⟨h.1.1.1.1.1, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -530,34 +530,34 @@ theorem quadCircleCapCheck_eq (radius : ℚ) (box : Bounds) (angle : ℚ) :
 
 /-! ## Harmonic cap tree bridge (`OneDeepStarChecker`) -/
 
-def compileCapMode : HarmonicCapTree.Mode → NativeKernel.CapMode
+def compileCapMode : Geometry.Circle.HarmonicCapTree.Mode → DiskCovering.N27.Lower.NativeKernel.CapMode
   | .direct => .direct
   | .increasing => .increasing
   | .decreasing => .decreasing
 
-def compileCapTree : HarmonicCapTree.Tree → NativeKernel.CapTree
+def compileCapTree : Geometry.Circle.HarmonicCapTree.Tree → DiskCovering.N27.Lower.NativeKernel.CapTree
   | .leaf mode v => .leaf (compileCapMode mode) v.angle (toRB v.root)
   | .split l r => .split (compileCapTree l) (compileCapTree r)
 
-private theorem capValueCheck_eq (v : HarmonicCapTree.ValueCertificate)
+private theorem capValueCheck_eq (v : Geometry.Circle.HarmonicCapTree.ValueCertificate)
     (a : Fin 4 → Bounds) (z s : Bounds) (bound : ℚ) :
-    NativeKernel.capValueCheck v.angle (toRB v.root)
+    DiskCovering.N27.Lower.NativeKernel.capValueCheck v.angle (toRB v.root)
       (toRB (a 0)) (toRB (a 1)) (toRB (a 2)) (toRB (a 3)) (toRB z) (toRB s) bound =
     v.check a z s bound := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.capValueCheck HarmonicCapTree.ValueCertificate.check
-  have hpoly : NativeKernel.rbEnclose [toRB (a 0), toRB (a 1), toRB (a 2), toRB (a 3)] (toRB s) =
-      toRB (IntervalPolynomial.enclose (HarmonicCapTree.coefficients a) s) :=
+  unfold DiskCovering.N27.Lower.NativeKernel.capValueCheck Geometry.Circle.HarmonicCapTree.ValueCertificate.check
+  have hpoly : DiskCovering.N27.Lower.NativeKernel.rbEnclose [toRB (a 0), toRB (a 1), toRB (a 2), toRB (a 3)] (toRB s) =
+      toRB (Exact.Interval.IntervalPolynomial.enclose (Geometry.Circle.HarmonicCapTree.coefficients a) s) :=
     rbEnclose_eq [a 0, a 1, a 2, a 3] s
-  have hser : NativeKernel.rbAdd (toRB (IntervalPolynomial.enclose (HarmonicCapTree.coefficients a) s))
-      (NativeKernel.rbMul (toRB z) (NativeKernel.rbPosInv (toRB s))) =
-      toRB (HarmonicCapTree.seriesBounds a z s) := by
+  have hser : DiskCovering.N27.Lower.NativeKernel.rbAdd (toRB (Exact.Interval.IntervalPolynomial.enclose (Geometry.Circle.HarmonicCapTree.coefficients a) s))
+      (DiskCovering.N27.Lower.NativeKernel.rbMul (toRB z) (DiskCovering.N27.Lower.NativeKernel.rbPosInv (toRB s))) =
+      toRB (Geometry.Circle.HarmonicCapTree.seriesBounds a z s) := by
     rw [rbPosInv_eq, rbMul_eq, rbAdd_eq]; rfl
-  have hprod : NativeKernel.rbMul (toRB v.root) (toRB (HarmonicCapTree.seriesBounds a z s)) =
-      toRB (mulBounds v.root (HarmonicCapTree.seriesBounds a z s)) := rbMul_eq _ _
+  have hprod : DiskCovering.N27.Lower.NativeKernel.rbMul (toRB v.root) (toRB (Geometry.Circle.HarmonicCapTree.seriesBounds a z s)) =
+      toRB (mulBounds v.root (Geometry.Circle.HarmonicCapTree.seriesBounds a z s)) := rbMul_eq _ _
   have hpow (q : ℚ) : Rat.mul q q = q ^ 2 := by change q * q = q ^ 2; ring
-  have hr4 : NativeKernel.rnat 4 = (4 : ℚ) := rfl
-  have hr2 : NativeKernel.rnat 2 = (2 : ℚ) := rfl
+  have hr4 : DiskCovering.N27.Lower.NativeKernel.rnat 4 = (4 : ℚ) := rfl
+  have hr2 : DiskCovering.N27.Lower.NativeKernel.rnat 2 = (2 : ℚ) := rfl
   dsimp only
   rw [hpoly, hser, hprod]
   simp only [hr4, hr2, toRB, hpow, rlt_eq, rle_eq, acosCheck_eq]
@@ -568,11 +568,11 @@ private theorem capValueCheck_eq (v : HarmonicCapTree.ValueCertificate)
         decide (0 ≤ v.root.lo) && decide (0 ≤ v.root.hi) &&
         decide (v.root.lo ^ 2 ≤ 1 - s.hi ^ 2 / 4) &&
         decide (1 - s.lo ^ 2 / 4 ≤ v.root.hi ^ 2)) then false
-      else if !decide (v.angle + (mulBounds v.root (HarmonicCapTree.seriesBounds a z s)).hi ≤ bound)
-        then false else InverseTrigUpper.acosCheck (s.lo / 2) v.angle) = true ↔ _
+      else if !decide (v.angle + (mulBounds v.root (Geometry.Circle.HarmonicCapTree.seriesBounds a z s)).hi ≤ bound)
+        then false else Exact.Interval.InverseTrigUpper.acosCheck (s.lo / 2) v.angle) = true ↔ _
     simp only [c1, c2, c3, c4, c5, c6, c7, decide_true, Bool.and_self, Bool.not_true,
       Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq, true_and]
-    by_cases h2 : v.angle + (mulBounds v.root (HarmonicCapTree.seriesBounds a z s)).hi ≤ bound <;>
+    by_cases h2 : v.angle + (mulBounds v.root (Geometry.Circle.HarmonicCapTree.seriesBounds a z s)).hi ≤ bound <;>
       simp [h2]
   · change (if !(decide (0 < s.lo) && decide (s.lo ≤ s.hi) && decide (s.hi ≤ 2) &&
         decide (0 ≤ v.root.lo) && decide (0 ≤ v.root.hi) &&
@@ -591,10 +591,10 @@ private theorem capValueCheck_eq (v : HarmonicCapTree.ValueCertificate)
     exact h1 ⟨c1, c2, c3, c4, c5, c6, c7⟩
 
 private theorem capTreeCheckAux_eq (a : Fin 4 → Bounds) (z s : Bounds) (bound : ℚ)
-    (t : HarmonicCapTree.Tree) :
-    NativeKernel.capTreeCheckAux
+    (t : Geometry.Circle.HarmonicCapTree.Tree) :
+    DiskCovering.N27.Lower.NativeKernel.capTreeCheckAux
       (toRB (a 0)) (toRB (a 1)) (toRB (a 2)) (toRB (a 3)) (toRB z)
-      ((HarmonicCapTree.derivativeCoefficients a z).map toRB) bound (toRB s) (compileCapTree t) =
+      ((Geometry.Circle.HarmonicCapTree.derivativeCoefficients a z).map toRB) bound (toRB s) (compileCapTree t) =
     t.check a z s bound := by
   induction t generalizing s with
   | leaf mode v =>
@@ -602,64 +602,64 @@ private theorem capTreeCheckAux_eq (a : Fin 4 → Bounds) (z s : Bounds) (bound 
     | direct =>
       exact capValueCheck_eq v a z s bound
     | increasing =>
-      unfold compileCapTree compileCapMode NativeKernel.capTreeCheckAux HarmonicCapTree.Tree.check
+      unfold compileCapTree compileCapMode DiskCovering.N27.Lower.NativeKernel.capTreeCheckAux Geometry.Circle.HarmonicCapTree.Tree.check
       rw [rbEnclose_eq, rbPoint_eq, capValueCheck_eq, rlt_eq, rle_eq, rle_eq, rle_eq]
       rw [Bool.eq_iff_iff]
       by_cases hc : 0 < s.lo ∧ s.lo ≤ s.hi ∧ s.hi ≤ 2 ∧
-          0 ≤ (HarmonicCapTree.derivativeBounds a z s).lo
+          0 ≤ (Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).lo
       · obtain ⟨h1, h2, h3, h4⟩ := hc
         change (if decide (0 < s.lo) && decide (s.lo ≤ s.hi) && decide (s.hi ≤ 2) &&
-            decide (0 ≤ (HarmonicCapTree.derivativeBounds a z s).lo) then _ else false) = true ↔ _
+            decide (0 ≤ (Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).lo) then _ else false) = true ↔ _
         simp [h1, h2, h3, h4, toRB]
       · change (if decide (0 < s.lo) && decide (s.lo ≤ s.hi) && decide (s.hi ≤ 2) &&
-            decide (0 ≤ (HarmonicCapTree.derivativeBounds a z s).lo) then _ else false) = true ↔ _
+            decide (0 ≤ (Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).lo) then _ else false) = true ↔ _
         have hf : (decide (0 < s.lo) && decide (s.lo ≤ s.hi) && decide (s.hi ≤ 2) &&
-            decide (0 ≤ (HarmonicCapTree.derivativeBounds a z s).lo)) = false := by
+            decide (0 ≤ (Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).lo)) = false := by
           apply Bool.eq_false_iff.mpr; intro h
           simp only [Bool.and_eq_true, decide_eq_true_eq] at h
           exact hc ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
         simp [hf, hc]
     | decreasing =>
-      unfold compileCapTree compileCapMode NativeKernel.capTreeCheckAux HarmonicCapTree.Tree.check
+      unfold compileCapTree compileCapMode DiskCovering.N27.Lower.NativeKernel.capTreeCheckAux Geometry.Circle.HarmonicCapTree.Tree.check
       rw [rbEnclose_eq, rbPoint_eq, capValueCheck_eq, rlt_eq, rle_eq, rle_eq, rle_eq]
       rw [Bool.eq_iff_iff]
       by_cases hc : 0 < s.lo ∧ s.lo ≤ s.hi ∧ s.hi ≤ 2 ∧
-          (HarmonicCapTree.derivativeBounds a z s).hi ≤ 0
+          (Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).hi ≤ 0
       · obtain ⟨h1, h2, h3, h4⟩ := hc
         change (if decide (0 < s.lo) && decide (s.lo ≤ s.hi) && decide (s.hi ≤ 2) &&
-            decide ((HarmonicCapTree.derivativeBounds a z s).hi ≤ 0) then _ else false) = true ↔ _
+            decide ((Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).hi ≤ 0) then _ else false) = true ↔ _
         simp [h1, h2, h3, h4, toRB]
       · change (if decide (0 < s.lo) && decide (s.lo ≤ s.hi) && decide (s.hi ≤ 2) &&
-            decide ((HarmonicCapTree.derivativeBounds a z s).hi ≤ 0) then _ else false) = true ↔ _
+            decide ((Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).hi ≤ 0) then _ else false) = true ↔ _
         have hf : (decide (0 < s.lo) && decide (s.lo ≤ s.hi) && decide (s.hi ≤ 2) &&
-            decide ((HarmonicCapTree.derivativeBounds a z s).hi ≤ 0)) = false := by
+            decide ((Geometry.Circle.HarmonicCapTree.derivativeBounds a z s).hi ≤ 0)) = false := by
           apply Bool.eq_false_iff.mpr; intro h
           simp only [Bool.and_eq_true, decide_eq_true_eq] at h
           exact hc ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
         simp [hf, hc]
   | split l r ihl ihr =>
-    unfold compileCapTree NativeKernel.capTreeCheckAux HarmonicCapTree.Tree.check
+    unfold compileCapTree DiskCovering.N27.Lower.NativeKernel.capTreeCheckAux Geometry.Circle.HarmonicCapTree.Tree.check
     rw [rbLeft_eq, rbRight_eq, ihl, ihr]
 
 theorem capTreeCheck_eq (a : Fin 4 → Bounds) (z s : Bounds) (bound : ℚ)
-    (t : HarmonicCapTree.Tree) :
-    NativeKernel.capTreeCheck
+    (t : Geometry.Circle.HarmonicCapTree.Tree) :
+    DiskCovering.N27.Lower.NativeKernel.capTreeCheck
       (toRB (a 0)) (toRB (a 1)) (toRB (a 2)) (toRB (a 3)) (toRB z) (toRB s) bound
       (compileCapTree t) =
     t.check a z s bound := by
-  unfold NativeKernel.capTreeCheck
+  unfold DiskCovering.N27.Lower.NativeKernel.capTreeCheck
   have hd :
-      [NativeKernel.rbScale (toRB z) (-4),
-       NativeKernel.rbPoint 0,
-       NativeKernel.rbSub (NativeKernel.rbScale (toRB (a 1)) (NativeKernel.rnat 4))
-         (NativeKernel.rbPoint (NativeKernel.rnat 2)),
-       NativeKernel.rbSub (NativeKernel.rbScale (toRB (a 2)) (NativeKernel.rnat 8)) (toRB (a 0)),
-       NativeKernel.rbSub (NativeKernel.rbScale (toRB (a 3)) (NativeKernel.rnat 12))
-         (NativeKernel.rbScale (toRB (a 1)) (NativeKernel.rnat 2)),
-       NativeKernel.rbScale (toRB (a 2)) (-3),
-       NativeKernel.rbScale (toRB (a 3)) (-4)] =
-      (HarmonicCapTree.derivativeCoefficients a z).map toRB := by
-    simp only [HarmonicCapTree.derivativeCoefficients, List.map_cons, List.map_nil,
+      [DiskCovering.N27.Lower.NativeKernel.rbScale (toRB z) (-4),
+       DiskCovering.N27.Lower.NativeKernel.rbPoint 0,
+       DiskCovering.N27.Lower.NativeKernel.rbSub (DiskCovering.N27.Lower.NativeKernel.rbScale (toRB (a 1)) (DiskCovering.N27.Lower.NativeKernel.rnat 4))
+         (DiskCovering.N27.Lower.NativeKernel.rbPoint (DiskCovering.N27.Lower.NativeKernel.rnat 2)),
+       DiskCovering.N27.Lower.NativeKernel.rbSub (DiskCovering.N27.Lower.NativeKernel.rbScale (toRB (a 2)) (DiskCovering.N27.Lower.NativeKernel.rnat 8)) (toRB (a 0)),
+       DiskCovering.N27.Lower.NativeKernel.rbSub (DiskCovering.N27.Lower.NativeKernel.rbScale (toRB (a 3)) (DiskCovering.N27.Lower.NativeKernel.rnat 12))
+         (DiskCovering.N27.Lower.NativeKernel.rbScale (toRB (a 1)) (DiskCovering.N27.Lower.NativeKernel.rnat 2)),
+       DiskCovering.N27.Lower.NativeKernel.rbScale (toRB (a 2)) (-3),
+       DiskCovering.N27.Lower.NativeKernel.rbScale (toRB (a 3)) (-4)] =
+      (Geometry.Circle.HarmonicCapTree.derivativeCoefficients a z).map toRB := by
+    simp only [Geometry.Circle.HarmonicCapTree.derivativeCoefficients, List.map_cons, List.map_nil,
       rbScale_eq, rbPoint_eq, rbSub_eq]
     rfl
   dsimp only
@@ -699,9 +699,9 @@ private theorem array_set_get {α : Type} [Inhabited α] (arr : Array α) (idx k
     Array.getElem_setIfInBounds]
 
 private theorem gramCheckPivots_iff {r : ℕ} (pivot : Fin r → ℚ) (k : Nat) :
-    NativeKernel.gramCheckPivots (Array.ofFn pivot) r k = true ↔
+    DiskCovering.N27.Lower.NativeKernel.gramCheckPivots (Array.ofFn pivot) r k = true ↔
       ∀ j : Fin r, k ≤ j.val → 0 ≤ pivot j := by
-  unfold NativeKernel.gramCheckPivots
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckPivots
   split
   · rename_i hk
     have hp : (Array.ofFn pivot)[k]! = pivot ⟨k, hk⟩ := by
@@ -730,9 +730,9 @@ termination_by r - k
 
 private theorem gramDot_eq {n r : ℕ} (factor : Fin r → Fin n → ℚ) (pivot : Fin r → ℚ)
     (i j : Fin n) (k : Nat) (acc : ℚ) :
-    NativeKernel.gramDot n r (flatMat factor) (Array.ofFn pivot) i.val j.val k acc =
+    DiskCovering.N27.Lower.NativeKernel.gramDot n r (flatMat factor) (Array.ofFn pivot) i.val j.val k acc =
       acc + ∑ t : Fin r, if k ≤ t.val then pivot t * factor t i * factor t j else 0 := by
-  unfold NativeKernel.gramDot
+  unfold DiskCovering.N27.Lower.NativeKernel.gramDot
   split
   · rename_i hk
     let kf : Fin r := ⟨k, hk⟩
@@ -780,12 +780,12 @@ private theorem gramDot_eq {n r : ℕ} (factor : Fin r → Fin n → ℚ) (pivot
 termination_by r - k
 
 private theorem gramCheckRow_iff {n r : ℕ} (A : Fin n → Fin n → ℚ)
-    (cert : GramDomination.Certificate n r) (i : Fin n) (j : Nat) :
-    NativeKernel.gramCheckRow n r (flatMat A) (flatMat cert.factor)
+    (cert : Energy.Graph.GramDomination.Certificate n r) (i : Fin n) (j : Nat) :
+    DiskCovering.N27.Lower.NativeKernel.gramCheckRow n r (flatMat A) (flatMat cert.factor)
       (Array.ofFn cert.pivot) i.val j = true ↔
     ∀ k : Fin n, j ≤ k.val →
       A i k = ∑ t, cert.pivot t * cert.factor t i * cert.factor t k := by
-  unfold NativeKernel.gramCheckRow
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckRow
   split
   · rename_i hj
     let jf : Fin n := ⟨j, hj⟩
@@ -814,12 +814,12 @@ private theorem gramCheckRow_iff {n r : ℕ} (A : Fin n → Fin n → ℚ)
 termination_by n - j
 
 private theorem gramCheckLoop_iff {n r : ℕ} (A : Fin n → Fin n → ℚ)
-    (cert : GramDomination.Certificate n r) (i : Nat) :
-    NativeKernel.gramCheckLoop n r (flatMat A) (flatMat cert.factor)
+    (cert : Energy.Graph.GramDomination.Certificate n r) (i : Nat) :
+    DiskCovering.N27.Lower.NativeKernel.gramCheckLoop n r (flatMat A) (flatMat cert.factor)
       (Array.ofFn cert.pivot) i = true ↔
     ∀ a : Fin n, i ≤ a.val → ∀ b : Fin n,
       A a b = ∑ t, cert.pivot t * cert.factor t a * cert.factor t b := by
-  unfold NativeKernel.gramCheckLoop
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckLoop
   split
   · rename_i hi
     let af : Fin n := ⟨i, hi⟩
@@ -845,11 +845,11 @@ private theorem gramCheckLoop_iff {n r : ℕ} (A : Fin n → Fin n → ℚ)
 termination_by n - i
 
 theorem gramCheckCore_eq {n r : ℕ} (A : Fin n → Fin n → ℚ)
-    (cert : GramDomination.Certificate n r) :
-    NativeKernel.gramCheckCore n r (flatMat A) (flatMat cert.factor) (Array.ofFn cert.pivot) =
-      GramDomination.check A cert := by
+    (cert : Energy.Graph.GramDomination.Certificate n r) :
+    DiskCovering.N27.Lower.NativeKernel.gramCheckCore n r (flatMat A) (flatMat cert.factor) (Array.ofFn cert.pivot) =
+      Energy.Graph.GramDomination.check A cert := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.gramCheckCore GramDomination.check
+  unfold DiskCovering.N27.Lower.NativeKernel.gramCheckCore Energy.Graph.GramDomination.check
   rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq,
       gramCheckPivots_iff, gramCheckLoop_iff]
   constructor
@@ -859,9 +859,9 @@ theorem gramCheckCore_eq {n r : ℕ} (A : Fin n → Fin n → ℚ)
     exact ⟨fun k _ => hp k, fun a _ b => hf a b⟩
 
 private theorem affineCheckPrices_iff {m : ℕ} (price : Fin m → ℚ) (j : Nat) :
-    NativeKernel.affineCheckPrices (Array.ofFn price) m j = true ↔
+    DiskCovering.N27.Lower.NativeKernel.affineCheckPrices (Array.ofFn price) m j = true ↔
       ∀ k : Fin m, j ≤ k.val → 0 ≤ price k := by
-  unfold NativeKernel.affineCheckPrices
+  unfold DiskCovering.N27.Lower.NativeKernel.affineCheckPrices
   split
   · rename_i hj
     have hp : (Array.ofFn price)[j]! = price ⟨j, hj⟩ := by
@@ -890,10 +890,10 @@ termination_by m - j
 
 private theorem affineAddPricedRow_spec {n m : ℕ} (pj : ℚ) (A : Fin m → Fin n → ℚ)
     (j : Fin m) (i : Nat) (priced : Array ℚ) (hp : priced.size = n) :
-    let p' := NativeKernel.affineAddPricedRow n pj (flatMat A) (j.val * n) i priced
+    let p' := DiskCovering.N27.Lower.NativeKernel.affineAddPricedRow n pj (flatMat A) (j.val * n) i priced
     p'.size = n ∧
     ∀ r : Fin n, p'[r.val]! = priced[r.val]! + (if i ≤ r.val then pj * A j r else 0) := by
-  unfold NativeKernel.affineAddPricedRow
+  unfold DiskCovering.N27.Lower.NativeKernel.affineAddPricedRow
   split
   · rename_i hi
     let if_ : Fin n := ⟨i, hi⟩
@@ -932,11 +932,11 @@ termination_by n - i
 
 private theorem affineAccumPriced_spec {n m : ℕ} (A : Fin m → Fin n → ℚ)
     (price : Fin m → ℚ) (j : Nat) (priced : Array ℚ) (hp : priced.size = n) :
-    let p' := NativeKernel.affineAccumPriced n m (flatMat A) (Array.ofFn price) j priced
+    let p' := DiskCovering.N27.Lower.NativeKernel.affineAccumPriced n m (flatMat A) (Array.ofFn price) j priced
     p'.size = n ∧
     ∀ r : Fin n, p'[r.val]! = priced[r.val]! +
       ∑ k : Fin m, if j ≤ k.val then price k * A k r else 0 := by
-  unfold NativeKernel.affineAccumPriced
+  unfold DiskCovering.N27.Lower.NativeKernel.affineAccumPriced
   split
   · rename_i hj
     let jf : Fin m := ⟨j, hj⟩
@@ -979,17 +979,17 @@ private theorem affineAccumPriced_spec {n m : ℕ} (A : Fin m → Fin n → ℚ)
     rw [hzero, add_zero]
 termination_by m - j
 
-private theorem affineCheckPayments_iff {n m : ℕ} (S : AffineBound.System n m)
-    (g : Fin n → Bounds) (c : AffineBound.Certificate n m) (priced : Array ℚ)
+private theorem affineCheckPayments_iff {n m : ℕ} (S : Exact.Interval.AffineBound.System n m)
+    (g : Fin n → Bounds) (c : Exact.Interval.AffineBound.Certificate n m) (priced : Array ℚ)
     (hpr : ∀ i : Fin n, priced[i.val]! = ∑ j, c.price j * S.A j i) (i : Nat) :
-    NativeKernel.affineCheckPayments n (Array.ofFn fun r => toRB (S.box r))
+    DiskCovering.N27.Lower.NativeKernel.affineCheckPayments n (Array.ofFn fun r => toRB (S.box r))
       (Array.ofFn fun r => toRB (g r)) priced (Array.ofFn c.payment) i = true ↔
     ∀ r : Fin n, i ≤ r.val →
-      c.payment r ≤ (AffineBound.residual S g c r).lo * (S.box r).lo ∧
-      c.payment r ≤ (AffineBound.residual S g c r).lo * (S.box r).hi ∧
-      c.payment r ≤ (AffineBound.residual S g c r).hi * (S.box r).lo ∧
-      c.payment r ≤ (AffineBound.residual S g c r).hi * (S.box r).hi := by
-  unfold NativeKernel.affineCheckPayments
+      c.payment r ≤ (Exact.Interval.AffineBound.residual S g c r).lo * (S.box r).lo ∧
+      c.payment r ≤ (Exact.Interval.AffineBound.residual S g c r).lo * (S.box r).hi ∧
+      c.payment r ≤ (Exact.Interval.AffineBound.residual S g c r).hi * (S.box r).lo ∧
+      c.payment r ≤ (Exact.Interval.AffineBound.residual S g c r).hi * (S.box r).hi := by
+  unfold DiskCovering.N27.Lower.NativeKernel.affineCheckPayments
   split
   · rename_i hi
     let rf : Fin n := ⟨i, hi⟩
@@ -1006,11 +1006,11 @@ private theorem affineCheckPayments_iff {n m : ℕ} (S : AffineBound.System n m)
          decide (c.payment rf ≤ Rat.mul (Rat.sub (g rf).lo (∑ j, c.price j * S.A j rf)) (S.box rf).hi) &&
          decide (c.payment rf ≤ Rat.mul (Rat.sub (g rf).hi (∑ j, c.price j * S.A j rf)) (S.box rf).lo) &&
          decide (c.payment rf ≤ Rat.mul (Rat.sub (g rf).hi (∑ j, c.price j * S.A j rf)) (S.box rf).hi)) = true ↔
-        (c.payment rf ≤ (AffineBound.residual S g c rf).lo * (S.box rf).lo ∧
-         c.payment rf ≤ (AffineBound.residual S g c rf).lo * (S.box rf).hi ∧
-         c.payment rf ≤ (AffineBound.residual S g c rf).hi * (S.box rf).lo ∧
-         c.payment rf ≤ (AffineBound.residual S g c rf).hi * (S.box rf).hi) := by
-      simp only [Bool.and_eq_true, decide_eq_true_eq, AffineBound.residual, and_assoc]
+        (c.payment rf ≤ (Exact.Interval.AffineBound.residual S g c rf).lo * (S.box rf).lo ∧
+         c.payment rf ≤ (Exact.Interval.AffineBound.residual S g c rf).lo * (S.box rf).hi ∧
+         c.payment rf ≤ (Exact.Interval.AffineBound.residual S g c rf).hi * (S.box rf).lo ∧
+         c.payment rf ≤ (Exact.Interval.AffineBound.residual S g c rf).hi * (S.box rf).hi) := by
+      simp only [Bool.and_eq_true, decide_eq_true_eq, Exact.Interval.AffineBound.residual, and_assoc]
       rfl
     have ih := affineCheckPayments_iff S g c priced hpr (i + 1)
     split
@@ -1033,38 +1033,38 @@ private theorem affineCheckPayments_iff {n m : ℕ} (S : AffineBound.System n m)
     intro r hle; omega
 termination_by n - i
 
-theorem affineBoundCheckCore_eq {n m : ℕ} (S : AffineBound.System n m)
-    (g : Fin n → Bounds) (c : AffineBound.Certificate n m) :
-    NativeKernel.affineBoundCheckCore n m (flatMat S.A)
+theorem affineBoundCheckCore_eq {n m : ℕ} (S : Exact.Interval.AffineBound.System n m)
+    (g : Fin n → Bounds) (c : Exact.Interval.AffineBound.Certificate n m) :
+    DiskCovering.N27.Lower.NativeKernel.affineBoundCheckCore n m (flatMat S.A)
       (Array.ofFn fun r => toRB (S.box r)) (Array.ofFn fun r => toRB (g r))
       (Array.ofFn c.price) (Array.ofFn c.payment) =
-    AffineBound.check S g c := by
+    Exact.Interval.AffineBound.check S g c := by
   rw [Bool.eq_iff_iff]
-  unfold NativeKernel.affineBoundCheckCore AffineBound.check
+  unfold DiskCovering.N27.Lower.NativeKernel.affineBoundCheckCore Exact.Interval.AffineBound.check
   rw [decide_eq_true_eq]
   have hpr := affineAccumPriced_spec S.A c.price 0 (Array.replicate n (0 : ℚ)) (by simp)
   have hpr_eq (r : Fin n) :
-      (NativeKernel.affineAccumPriced n m (flatMat S.A) (Array.ofFn c.price) 0
+      (DiskCovering.N27.Lower.NativeKernel.affineAccumPriced n m (flatMat S.A) (Array.ofFn c.price) 0
         (Array.replicate n 0))[r.val]! = ∑ j, c.price j * S.A j r := by
     have hrep : (Array.replicate n (0 : ℚ))[r.val]! = 0 := by
       rw [getElem!_pos _ _ (by simp [r.isLt]), Array.getElem_replicate]
     simpa [hrep] using hpr.2 r
   by_cases hp : ∀ j : Fin m, 0 ≤ c.price j
-  · have hpb : NativeKernel.affineCheckPrices (Array.ofFn c.price) m 0 = true :=
+  · have hpb : DiskCovering.N27.Lower.NativeKernel.affineCheckPrices (Array.ofFn c.price) m 0 = true :=
       (affineCheckPrices_iff c.price 0).mpr (fun j _ => hp j)
     simp only [hpb, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hp, implies_true, true_and]
     rw [affineCheckPayments_iff S g c _ hpr_eq 0]
     constructor
     · intro h r; exact h r (Nat.zero_le _)
     · intro h r _; exact h r
-  · have hpb : NativeKernel.affineCheckPrices (Array.ofFn c.price) m 0 = false :=
+  · have hpb : DiskCovering.N27.Lower.NativeKernel.affineCheckPrices (Array.ofFn c.price) m 0 = false :=
       Bool.eq_false_iff.mpr (fun h => hp (fun j => (affineCheckPrices_iff c.price 0).mp h j (Nat.zero_le _)))
     simp [hpb, hp]
 
 private theorem affineSumPriceRhs_eq {m : ℕ} (rhs price : Fin m → ℚ) (j : Nat) (acc : ℚ) :
-    NativeKernel.affineSumPriceRhs m (Array.ofFn rhs) (Array.ofFn price) j acc =
+    DiskCovering.N27.Lower.NativeKernel.affineSumPriceRhs m (Array.ofFn rhs) (Array.ofFn price) j acc =
       acc + ∑ k : Fin m, if j ≤ k.val then price k * rhs k else 0 := by
-  unfold NativeKernel.affineSumPriceRhs
+  unfold DiskCovering.N27.Lower.NativeKernel.affineSumPriceRhs
   split
   · rename_i hj
     let jf : Fin m := ⟨j, hj⟩
@@ -1104,9 +1104,9 @@ private theorem affineSumPriceRhs_eq {m : ℕ} (rhs price : Fin m → ℚ) (j : 
 termination_by m - j
 
 private theorem affineSumPayments_eq {n : ℕ} (payment : Fin n → ℚ) (i : Nat) (acc : ℚ) :
-    NativeKernel.affineSumPayments n (Array.ofFn payment) i acc =
+    DiskCovering.N27.Lower.NativeKernel.affineSumPayments n (Array.ofFn payment) i acc =
       acc + ∑ k : Fin n, if i ≤ k.val then payment k else 0 := by
-  unfold NativeKernel.affineSumPayments
+  unfold DiskCovering.N27.Lower.NativeKernel.affineSumPayments
   split
   · rename_i hi
     let if_ : Fin n := ⟨i, hi⟩
@@ -1138,11 +1138,11 @@ private theorem affineSumPayments_eq {n : ℕ} (payment : Fin n → ℚ) (i : Na
     rw [hzero, add_zero]
 termination_by n - i
 
-theorem affineBoundValueCore_eq {n m : ℕ} (S : AffineBound.System n m)
-    (c : AffineBound.Certificate n m) :
-    NativeKernel.affineBoundValueCore n m (Array.ofFn S.rhs) (Array.ofFn c.price)
-      (Array.ofFn c.payment) = AffineBound.value S c := by
-  unfold NativeKernel.affineBoundValueCore AffineBound.value
+theorem affineBoundValueCore_eq {n m : ℕ} (S : Exact.Interval.AffineBound.System n m)
+    (c : Exact.Interval.AffineBound.Certificate n m) :
+    DiskCovering.N27.Lower.NativeKernel.affineBoundValueCore n m (Array.ofFn S.rhs) (Array.ofFn c.price)
+      (Array.ofFn c.payment) = Exact.Interval.AffineBound.value S c := by
+  unfold DiskCovering.N27.Lower.NativeKernel.affineBoundValueCore Exact.Interval.AffineBound.value
   rw [affineSumPriceRhs_eq S.rhs c.price 0 0, affineSumPayments_eq c.payment 0 0]
   simp only [Nat.zero_le, ↓reduceIte, zero_add]
   rfl
@@ -1150,8 +1150,8 @@ theorem affineBoundValueCore_eq {n m : ℕ} (S : AffineBound.System n m)
 /-! ## Rank-1 outer-product sum bridge (`CorrectedLeaf.correctedMatrix`) -/
 
 private theorem addOuterRow_size (n : ℕ) (w : ℚ) (v : Array ℚ) (base i j : ℕ) (mat : Array ℚ) :
-    (NativeKernel.addOuterRow n w v base i j mat).size = mat.size := by
-  unfold NativeKernel.addOuterRow
+    (DiskCovering.N27.Lower.NativeKernel.addOuterRow n w v base i j mat).size = mat.size := by
+  unfold DiskCovering.N27.Lower.NativeKernel.addOuterRow
   split
   · dsimp only
     rw [addOuterRow_size n w v base i (j + 1)]
@@ -1161,10 +1161,10 @@ termination_by n - j
 
 private theorem addOuterRow_get {n : ℕ} (w : ℚ) (v : Array ℚ) (base : ℕ) (i : Fin n) (j : ℕ)
     (mat : Array ℚ) (hsz : mat.size = n * n) (a b : Fin n) :
-    (NativeKernel.addOuterRow n w v base i.val j mat)[a.val * n + b.val]! =
+    (DiskCovering.N27.Lower.NativeKernel.addOuterRow n w v base i.val j mat)[a.val * n + b.val]! =
       mat[a.val * n + b.val]! +
         if a = i ∧ j ≤ b.val then w * v[base + b.val]! else 0 := by
-  unfold NativeKernel.addOuterRow
+  unfold DiskCovering.N27.Lower.NativeKernel.addOuterRow
   split
   · rename_i hj
     have hidx : i.val * n + j < n * n := by
@@ -1230,8 +1230,8 @@ private theorem addOuterRow_get {n : ℕ} (w : ℚ) (v : Array ℚ) (base : ℕ)
 termination_by n - j
 
 private theorem addOuterLoop_size (n : ℕ) (wk : ℚ) (v : Array ℚ) (base i : ℕ) (mat : Array ℚ) :
-    (NativeKernel.addOuterLoop n wk v base i mat).size = mat.size := by
-  unfold NativeKernel.addOuterLoop
+    (DiskCovering.N27.Lower.NativeKernel.addOuterLoop n wk v base i mat).size = mat.size := by
+  unfold DiskCovering.N27.Lower.NativeKernel.addOuterLoop
   split
   · dsimp only
     rw [addOuterLoop_size n wk v base (i + 1)]
@@ -1243,22 +1243,22 @@ termination_by n - i
 
 private theorem addOuterLoop_get {n : ℕ} (wk : ℚ) (v : Array ℚ) (base i : ℕ)
     (mat : Array ℚ) (hsz : mat.size = n * n) (a b : Fin n) :
-    (NativeKernel.addOuterLoop n wk v base i mat)[a.val * n + b.val]! =
+    (DiskCovering.N27.Lower.NativeKernel.addOuterLoop n wk v base i mat)[a.val * n + b.val]! =
       mat[a.val * n + b.val]! +
         if i ≤ a.val then wk * v[base + a.val]! * v[base + b.val]! else 0 := by
-  unfold NativeKernel.addOuterLoop
+  unfold DiskCovering.N27.Lower.NativeKernel.addOuterLoop
   split
   · rename_i hi
     let if_ : Fin n := ⟨i, hi⟩
     have hsz' : (if v[base + i]! == 0 then mat
-        else NativeKernel.addOuterRow n (Rat.mul wk (v[base + i]!)) v base i 0 mat).size = n * n := by
+        else DiskCovering.N27.Lower.NativeKernel.addOuterRow n (Rat.mul wk (v[base + i]!)) v base i 0 mat).size = n * n := by
       split
       · exact hsz
       · rw [addOuterRow_size, hsz]
     dsimp only
     rw [addOuterLoop_get wk v base (i + 1) _ hsz' a b]
     have hstep : (if v[base + i]! == 0 then mat
-        else NativeKernel.addOuterRow n (Rat.mul wk (v[base + i]!)) v base i 0 mat)[a.val * n + b.val]! =
+        else DiskCovering.N27.Lower.NativeKernel.addOuterRow n (Rat.mul wk (v[base + i]!)) v base i 0 mat)[a.val * n + b.val]! =
         mat[a.val * n + b.val]! + if a = if_ then wk * v[base + i]! * v[base + b.val]! else 0 := by
       by_cases hv0 : v[base + i]! = 0
       · simp [hv0]
@@ -1279,8 +1279,8 @@ private theorem addOuterLoop_get {n : ℕ} (wk : ℚ) (v : Array ℚ) (base i : 
 termination_by n - i
 
 private theorem addOuterSumAux_size (n m : ℕ) (w v : Array ℚ) (k : ℕ) (mat : Array ℚ) :
-    (NativeKernel.addOuterSumAux n m w v k mat).size = mat.size := by
-  unfold NativeKernel.addOuterSumAux
+    (DiskCovering.N27.Lower.NativeKernel.addOuterSumAux n m w v k mat).size = mat.size := by
+  unfold DiskCovering.N27.Lower.NativeKernel.addOuterSumAux
   split
   · dsimp only
     rw [addOuterSumAux_size n m w v (k + 1)]
@@ -1292,24 +1292,24 @@ termination_by m - k
 
 private theorem addOuterSumAux_get {n m : ℕ} (w : Fin m → ℚ) (v : Fin m → Fin n → ℚ) (k : ℕ)
     (mat : Array ℚ) (hsz : mat.size = n * n) (a b : Fin n) :
-    (NativeKernel.addOuterSumAux n m (Array.ofFn w) (flatMat v) k mat)[a.val * n + b.val]! =
+    (DiskCovering.N27.Lower.NativeKernel.addOuterSumAux n m (Array.ofFn w) (flatMat v) k mat)[a.val * n + b.val]! =
       mat[a.val * n + b.val]! +
         ∑ t : Fin m, if k ≤ t.val then w t * v t a * v t b else 0 := by
-  unfold NativeKernel.addOuterSumAux
+  unfold DiskCovering.N27.Lower.NativeKernel.addOuterSumAux
   split
   · rename_i hk
     let kf : Fin m := ⟨k, hk⟩
     have hwk : (Array.ofFn w)[k]! = w kf := by
       rw [getElem!_pos _ _ (by simp [hk]), Array.getElem_ofFn]
     have hsz' : (if (Array.ofFn w)[k]! == 0 then mat
-        else NativeKernel.addOuterLoop n ((Array.ofFn w)[k]!) (flatMat v) (k * n) 0 mat).size = n * n := by
+        else DiskCovering.N27.Lower.NativeKernel.addOuterLoop n ((Array.ofFn w)[k]!) (flatMat v) (k * n) 0 mat).size = n * n := by
       split
       · exact hsz
       · rw [addOuterLoop_size, hsz]
     dsimp only
     rw [addOuterSumAux_get w v (k + 1) _ hsz' a b]
     have hstep : (if (Array.ofFn w)[k]! == 0 then mat
-        else NativeKernel.addOuterLoop n ((Array.ofFn w)[k]!) (flatMat v) (k * n) 0 mat)[a.val * n + b.val]! =
+        else DiskCovering.N27.Lower.NativeKernel.addOuterLoop n ((Array.ofFn w)[k]!) (flatMat v) (k * n) 0 mat)[a.val * n + b.val]! =
         mat[a.val * n + b.val]! + w kf * v kf a * v kf b := by
       rw [hwk]
       by_cases hw0 : w kf = 0
@@ -1346,18 +1346,18 @@ termination_by m - k
 theorem correctedMatrixCore_eq_flatMat {n e q : ℕ}
     (hWeight : Fin e → ℚ) (freq : Fin e → Fin n → ℚ)
     (beta : Fin q → ℚ) (vec : Fin q → Fin n → ℚ) :
-    NativeKernel.correctedMatrixCore n e q
+    DiskCovering.N27.Lower.NativeKernel.correctedMatrixCore n e q
       (Array.ofFn hWeight) (flatMat freq) (Array.ofFn beta) (flatMat vec) =
     flatMat (fun i j =>
       (∑ k : Fin e, hWeight k * freq k i * freq k j) +
       (∑ k : Fin q, beta k * vec k i * vec k j)) := by
-  unfold NativeKernel.correctedMatrixCore
+  unfold DiskCovering.N27.Lower.NativeKernel.correctedMatrixCore
   have hsz0 : (Array.replicate (n * n) (0 : ℚ)).size = n * n := Array.size_replicate
-  have hsz1 : (NativeKernel.addOuterSumAux n e (Array.ofFn hWeight) (flatMat freq) 0
+  have hsz1 : (DiskCovering.N27.Lower.NativeKernel.addOuterSumAux n e (Array.ofFn hWeight) (flatMat freq) 0
       (Array.replicate (n * n) 0)).size = n * n := by
     rw [addOuterSumAux_size, hsz0]
-  have hsz2 : (NativeKernel.addOuterSumAux n q (Array.ofFn beta) (flatMat vec) 0
-      (NativeKernel.addOuterSumAux n e (Array.ofFn hWeight) (flatMat freq) 0
+  have hsz2 : (DiskCovering.N27.Lower.NativeKernel.addOuterSumAux n q (Array.ofFn beta) (flatMat vec) 0
+      (DiskCovering.N27.Lower.NativeKernel.addOuterSumAux n e (Array.ofFn hWeight) (flatMat freq) 0
         (Array.replicate (n * n) 0))).size = n * n := by
     rw [addOuterSumAux_size, hsz1]
   apply Array.ext
@@ -1372,8 +1372,8 @@ theorem correctedMatrixCore_eq_flatMat {n e q : ℕ}
     let b : Fin n := ⟨idx % n, Nat.mod_lt _ hn⟩
     have hdecomp : a.val * n + b.val = idx := by
       dsimp [a, b]; rw [Nat.mul_comm]; exact Nat.div_add_mod idx n
-    let lhsArr := NativeKernel.addOuterSumAux n q (Array.ofFn beta) (flatMat vec) 0
-      (NativeKernel.addOuterSumAux n e (Array.ofFn hWeight) (flatMat freq) 0
+    let lhsArr := DiskCovering.N27.Lower.NativeKernel.addOuterSumAux n q (Array.ofFn beta) (flatMat vec) 0
+      (DiskCovering.N27.Lower.NativeKernel.addOuterSumAux n e (Array.ofFn hWeight) (flatMat freq) 0
         (Array.replicate (n * n) 0))
     let rhsArr := flatMat (fun i j =>
       (∑ k : Fin e, hWeight k * freq k i * freq k j) +
@@ -1391,4 +1391,4 @@ theorem correctedMatrixCore_eq_flatMat {n e q : ℕ}
       rw [getElem!_pos _ _ (by omega)]; simp
     simp only [h0, Nat.zero_le, ↓reduceIte, zero_add]
 
-end DiskCovering.N27.Classification.NativeKernelBridge
+end DiskCovering.N27.Lower.Classification.NativeKernelBridge

@@ -4,14 +4,17 @@ public import DiskCovering.N26.Lower.Residual.StarGroupData
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.GroupCircle
+namespace DiskCovering.N26.Lower.Residual.Star.GroupCircle
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsmul vsub)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle HarmonicCircleMass Envelope Six ShellTurns RepeatArc
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle Geometry.Circle.HarmonicCircleMass DiskCovering.N26.Lower.Residual.Star.Envelope DiskCovering.N26.Lower.Residual.Star.Six DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.RepeatArc
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def flag (o : Fin D.B) (i : Fin C.cycle.length) : Bool := decide (ownerLabel C i=o)
 def guardSites (o : Fin D.B) : Finset (Fin D.m) :=
@@ -96,7 +99,7 @@ theorem true_group (r : Price) (good : r.good) {z : Fin D.m} (hz : deepSites D.c
       simp [f,T,G,Price.outside,mark,bound]
     · have out := (guard_mem C o i).not.mpr mark
       by_cases inside : C.cycle.vertex i∈neighbors D.center z <;>
-        simp [f,T,G,Price.outside,mark,out,Row.mass,inside,originalMass]
+        simp [f,T,G,Price.outside,mark,out,Six.Row.mass,inside,originalMass]
   simp_rw [same] at collapse
   rw [collapse]
   have zin : z∈deepSites D.center := by rw [hz]; simp
@@ -118,4 +121,4 @@ theorem true_group (r : Price) (good : r.good) {z : Fin D.m} (hz : deepSites D.c
     gp ((length_nonneg _).trans hx.2) sq ds
 
 end
-end DiskCovering.N26.Residual.Star.GroupCircle
+end DiskCovering.N26.Lower.Residual.Star.GroupCircle

@@ -19,24 +19,25 @@ The only new finite gate concerns 15 * 15 * 2 = 450 labelled positions
 of one short window and one four-owner window.  It checks a boundary-edge
 conflict, not a fan word, triangulation, or geometric certificate search.
 -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 
 namespace B15ThreeCapOwners
 
 def threeShapes {b : ℕ} (a c : Fin b) (t : Fin 2) : Fin 4 → Finset (Fin b) :=
-  ![B15LongCaps.shape a t 0, B15LongCaps.shape a t 1, window c, window c]
+  ![DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 0, DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1, window c, window c]
 
 /-- The fourth entry repeats the third solely to use the existing
 four-face conflict consumer.  There are only three actual faces. -/
 theorem short_long_overlap_check : ∀ b : Fin 16, b.val = 15 →
     ∀ a c : Fin b.val, ∀ t : Fin 2,
-      window c ≠ B15LongCaps.shape a t 0 →
-      2 ≤ (B15ArcBlocks.window a 4 ∩ window c).card →
-      B15LongCaps.BoundaryConflict (threeShapes a c t) := by
+      window c ≠ DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 0 →
+      2 ≤ (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 ∩ window c).card →
+      DiskCovering.N23.Lower.Classification.B15LongCaps.BoundaryConflict (threeShapes a c t) := by
   native_decide
 
 /-- Propagate an actual face-component predicate along the complete
@@ -119,11 +120,11 @@ theorem owner_star_constant_short_tip (hB : D.B = 15) (j c : Fin D.B)
       ⟨Q.length - 1, by have h := Q.length_ge_two; omega⟩ := Fin.ext (by change (1 : ℕ) = Q.length - 1; omega)
   have hvertices : F.val = {D.boundary.owner j,
       D.boundary.owner (D.boundary.next j),
-      D.boundary.owner (VoronoiBoundaryLink.prev D.boundary j)} := by
+      D.boundary.owner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary j)} := by
     rw [←hall k, Q.face_vertices]
     change {D.boundary.owner j, Q.vertex ⟨0, _⟩, Q.vertex ⟨1, _⟩} = _
     rw [Q.first_eq, hlast, Q.last_eq]
-  let b := VoronoiBoundaryLink.prev D.boundary j
+  let b := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary j
   have hbn : finRotate D.B b = j := (finRotate D.B).apply_symm_apply j
   have hindices : D.outerIndices F = window b := by
     ext o
@@ -131,7 +132,7 @@ theorem owner_star_constant_short_tip (hB : D.B = 15) (j c : Fin D.B)
     simp only [window, hbn, D.boundary.next_eq_finRotate,
       D.owner_injective.eq_iff, Finset.mem_insert, Finset.mem_singleton, b]
     tauto
-  have hbc : b = c := (B15Caps.shape_unique_check
+  have hbc : b = c := (DiskCovering.N23.Lower.Classification.B15Caps.shape_unique_check
     ⟨D.B, by have h := D.boundary_le_fifteen; omega⟩ hB).1 b c
       (hindices.symm.trans hF)
   simpa only [hbc, advance, Function.iterate_succ_apply',
@@ -141,12 +142,12 @@ namespace LongCap
 variable {D} {a : Fin D.B} (P : D.LongCap a)
 
 theorem member_indices_subset_window (f : D.Face) (hf : f = P.ear ∨ f = P.outer) :
-    D.outerIndices f ⊆ B15ArcBlocks.window a 4 := by
+    D.outerIndices f ⊆ DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 := by
   rcases hf with rfl | rfl
-  · rw [show D.outerIndices P.ear = B15LongCaps.shape a P.diagonal 0 from P.face_indices 0]
-    exact B15TwoCapOwners.shape_subset_window a P.diagonal 0
-  · rw [show D.outerIndices P.outer = B15LongCaps.shape a P.diagonal 1 from P.face_indices 1]
-    exact B15TwoCapOwners.shape_subset_window a P.diagonal 1
+  · rw [show D.outerIndices P.ear = DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal 0 from P.face_indices 0]
+    exact DiskCovering.N23.Lower.Classification.B15TwoCapOwners.shape_subset_window a P.diagonal 0
+  · rw [show D.outerIndices P.outer = DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal 1 from P.face_indices 1]
+    exact DiskCovering.N23.Lower.Classification.B15TwoCapOwners.shape_subset_window a P.diagonal 1
 
 /-- Every other original outer face is short: a second long face would
 have the same three-step chord and hence be the same actual face. -/
@@ -159,7 +160,7 @@ theorem other_outer_face_short (hB : D.B = 15) (F : D.Face)
     have hc := D.long_shape_chord hB F ht
     have hac := Finset.card_le_one.mp (D.b15_long_chord_count_le_one hB) a ha c hc
     subst c
-    have hval : F.val = (B15LongCaps.shape a t 1).image D.boundary.owner := by
+    have hval : F.val = (DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t 1).image D.boundary.owner := by
       rw [←D.outerIndices_image F hF, ht]
     obtain ⟨Q, hQ, _⟩ := D.long_cap_from_face hB a t F hval
     exact (hne ((D.long_cap_outer_unique hB P Q).trans hQ).symm).elim
@@ -167,18 +168,18 @@ theorem other_outer_face_short (hB : D.B = 15) (F : D.Face)
 theorem extra_short_window_inter_le_one (hB : D.B = 15) (c : Fin D.B)
     (F : D.Face) (hF : D.outerIndices F = window c) (hne : F ≠ P.ear)
     (hFo : F ∈ D.outerFaces) :
-    (B15ArcBlocks.window a 4 ∩ window c).card ≤ 1 := by
-  have hshape : window c ≠ B15LongCaps.shape a P.diagonal 0 := by
+    (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 ∩ window c).card ≤ 1 := by
+  have hshape : window c ≠ DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal 0 := by
     intro he
     apply hne
     apply Subtype.ext
     rw [←D.outerIndices_image F hFo, hF, he]
     exact P.ear_vertices.symm
   by_contra hn
-  have hconf := B15ThreeCapOwners.short_long_overlap_check
+  have hconf := DiskCovering.N23.Lower.Classification.B15ThreeCapOwners.short_long_overlap_check
     ⟨D.B, by have h := D.boundary_le_fifteen; omega⟩ hB a c P.diagonal hshape (by omega)
   apply D.actual_four_faces_no_conflict ![P.ear, P.outer, F, F]
-    (B15ThreeCapOwners.threeShapes a c P.diagonal) ?_ (Or.inl hconf)
+    (DiskCovering.N23.Lower.Classification.B15ThreeCapOwners.threeShapes a c P.diagonal) ?_ (Or.inl hconf)
   intro i
   fin_cases i
   · exact P.face_indices 0
@@ -191,7 +192,7 @@ theorem three_cap_third_ear (hB : D.B = 15) (hc : D.capCount = 3) :
     ∃ c : Fin D.B, ∃ F : D.Face, F ∈ D.outerFaces ∧
       D.outerIndices F = window c ∧ F ≠ P.ear ∧ F ≠ P.outer ∧
       D.outerFaces = {P.ear, P.outer, F} ∧
-      (B15ArcBlocks.window a 4 ∩ window c).card ≤ 1 := by
+      (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 ∩ window c).card ≤ 1 := by
   have hex : ∃ F ∈ D.outerFaces, F ≠ P.ear ∧ F ≠ P.outer := by
     by_contra hn
     have hs : D.outerFaces ⊆ {P.ear, P.outer} := by
@@ -240,7 +241,7 @@ theorem owner_star_long_middle (hB : D.B = 15) (j : Fin D.B)
     (hbn ▸ (D.boundaryFace_contains b).2)
   have hs := P.member_indices_subset_window (D.boundaryFace j) (hk ▸ hall k)
   have ht := P.member_indices_subset_window (D.boundaryFace b) (hl ▸ hall l)
-  apply B15TwoCapOwners.four_window_middle_check
+  apply DiskCovering.N23.Lower.Classification.B15TwoCapOwners.four_window_middle_check
     ⟨D.B, by have h := D.boundary_le_fifteen; omega⟩ hB a j
   · exact hs ((D.mem_outerIndices _ _).mpr (D.boundaryFace_contains j).1)
   · apply hs
@@ -254,7 +255,7 @@ theorem missed_owner_component (hq : D.outsideCentral.card = 0)
     {j : Fin D.B} (hj : j ∈ D.missedFanOwners hq)
     (c : Fin D.B) (F : D.Face) (hF : D.outerIndices F = window c)
     (hcomplete : D.outerFaces = {P.ear, P.outer, F})
-    (hover : (B15ArcBlocks.window a 4 ∩ window c).card ≤ 1) :
+    (hover : (DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 ∩ window c).card ≤ 1) :
     (∀ k, (D.ownerStar j).face k = F) ∨
       (∀ k, (D.ownerStar j).face k = P.ear ∨ (D.ownerStar j).face k = P.outer) := by
   let Q := D.ownerStar j
@@ -274,7 +275,7 @@ theorem missed_owner_component (hq : D.outsideCentral.card = 0)
       (hk : Q.face k = F) (hl : Q.face l ≠ F) : False := by
     have hs := P.member_indices_subset_window (Q.face l) (hlong l hl)
     have hsub : D.outerIndices (Q.face k) ∩ D.outerIndices (Q.face l) ⊆
-        B15ArcBlocks.window a 4 ∩ window c := by
+        DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 ∩ window c := by
       intro o ho
       rcases Finset.mem_inter.mp ho with ⟨ho0, ho1⟩
       exact Finset.mem_inter.mpr ⟨hs ho1, by simpa only [hk, hF] using ho0⟩
@@ -291,7 +292,7 @@ theorem missed_owner_component (hq : D.outsideCentral.card = 0)
       by_contra hn
       apply hbad _ _ (by simpa only [Finset.inter_comm] using hcard) he hn
   have hpos : 0 < Q.length - 1 := by have h := Q.length_ge_two; omega
-  have hconstant := B15ThreeCapOwners.path_predicate_constant hpos
+  have hconstant := DiskCovering.N23.Lower.Classification.B15ThreeCapOwners.path_predicate_constant hpos
     (fun k => Q.face k = F) hstep
   by_cases hzero : Q.face ⟨0, hpos⟩ = F
   · exact Or.inl (fun k => (hconstant k).mpr hzero)
@@ -398,4 +399,4 @@ end LongCap
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

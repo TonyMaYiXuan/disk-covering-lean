@@ -5,9 +5,9 @@ meta import DiskCovering.N21.Lower.Residual.B13SeparatorChecks
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B13SeparatorActual
+namespace DiskCovering.N21.Lower.Residual.B13SeparatorActual
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem actual_block_27 : actualBlockCheck 27 = true := by
   native_decide
-end DiskCovering.N21.Residual.B13SeparatorActual
+end DiskCovering.N21.Lower.Residual.B13SeparatorActual

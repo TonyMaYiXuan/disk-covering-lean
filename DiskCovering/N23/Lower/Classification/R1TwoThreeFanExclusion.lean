@@ -15,10 +15,12 @@ face. The two three-fan endpoint pairs and the four outside owners are
 disjoint parts of this same demand; no new phases or shallow sites are
 introduced by the partition.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length length_nonneg length_vsub_swap)
 
-open UnitDiskVoronoi VoronoiAnnulusLink OriginEarStar SupportCapacity SupportCapacityGeometry
-open Geometry.R1ClusterCoupledConcavity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -93,12 +95,12 @@ theorem fullWheelNet_regular (hz : D.centralDeep.card=1)
     (hinj : Function.Injective D.supportOwner) {η : ℝ}
     (hη : η∈Set.Icc (0 : ℝ) (3/10)) {o : Fin D.B}
     (ho : o∈D.fullSupportOwners) :
-    fullWheelNet D S hz hm η o≤pricedEnvelope .E U η (D.arc o) := by
+    fullWheelNet D S hz hm η o≤pricedEnvelope .E U η ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
   obtain ⟨i,_,rfl⟩:=Finset.mem_image.mp ho
   rw [fullWheelNet_support D S hz hm hinj η]
   have hc:=normal_capacity D S (wheelNormalFace D S hz hm i)
   rw [wheelNormalFace_index] at hc
-  have he:=Geometry.EarCurvature.pricedEnvelope_maximum .E
+  have he:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
     (D.physical_arc (D.supportOwner i)) hη
     (edgePhase_mem D S (wheelNormalFace D S hz hm i).val)
   linarith only [hc,he]
@@ -108,7 +110,7 @@ end OriginEarStar
 private theorem wheel_rim_chord_le (i : Fin D.centralBoundary.size) :
     edgeLength (D.center (D.centralBoundary.vertex i))
       (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))≤2*U := by
-  obtain ⟨_,_,hp,hq,_,_⟩:=VoronoiFaceOrientation.directed_edge_owners D.normalizedCover
+  obtain ⟨_,_,hp,hq,_,_⟩:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners D.normalizedCover
     (D.centralBoundary.insideFace i) (D.centralBoundary.inside_edge i)
   have h:=D.face_edge_length (D.centralBoundary.insideFace i) hp hq
   change edgeLength (D.center (D.centralBoundary.vertex i))
@@ -160,8 +162,8 @@ theorem cluster_two_endpoint_F0 {δ a b : ℝ} (hδ : δ∈domain)
     (hresource : δ-2*(gapCap : ℝ)≤a+b) :
     factor δ*F0 a+factor δ*F0 b≤2*g δ := by
   have hη : (0 : ℝ)∈Set.Icc (0 : ℝ) (3/10) := by norm_num
-  have h₁:=Geometry.EarCurvature.pricedEnvelope_le_tangent .E hη (arc_mem hδ) ha
-  have h₂:=Geometry.EarCurvature.pricedEnvelope_le_tangent .E hη (arc_mem hδ) hb
+  have h₁:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_le_tangent .E hη (arc_mem hδ) ha
+  have h₂:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_le_tangent .E hη (arc_mem hδ) hb
   have hsum : 2*arc δ≤a+b := by dsimp only [arc];linarith only [hresource]
   have hm:=mul_nonpos_of_nonpos_of_nonneg (F0_first_nonpos (arc_mem hδ))
     (sub_nonneg.mpr hsum)
@@ -184,21 +186,21 @@ private theorem cluster_normal_net {p q : Point} {δ a u : ℝ}
     (hE : viewShare p q≤E U a u)
     (hphase : Real.sin (Real.pi*u)=edgeLength p q/(2*U)) :
     viewShare p q-eta*u≤factor δ*F0 a := by
-  let β:=Geometry.R1LargeClusterPriceInput.beta
+  let β:=DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.beta
   let M:=max β (B δ)
-  have hβ : β≤2:=Geometry.R1LargeClusterPriceInput.beta_le_two
+  have hβ : β≤2:=DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.beta_le_two
   have hβeps : (3/2 : ℝ)≤β-epsilon := by
-    simpa only [β,epsilon,Geometry.R1LargeClusterPriceInput.epsilon_eq] using
-      Geometry.R1LargeClusterPriceInput.beta_sub_epsilon_ge
+    simpa only [β,epsilon,DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.epsilon_eq] using
+      DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.beta_sub_epsilon_ge
   have hbase : (β-epsilon)*Real.pi/6≤Real.arcsin (Real.sqrt 3*β/4) := by
-    simpa only [β,epsilon,Geometry.R1LargeClusterPriceInput.epsilon_eq] using
-      Geometry.R1LargeClusterPriceInput.loss_base
+    simpa only [β,epsilon,DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.epsilon_eq] using
+      DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.loss_base
   have hhalf : δ≤1/2 := by have h:=hδ.2.trans_lt upper_lt;linarith only [h]
   have hβrad : U*β≤length p :=
-    (Geometry.R1LargeClusterPriceInput.radius_gt_beta hquad hδ.1 hhalf).le
+    (DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.radius_gt_beta hquad hδ.1 hhalf).le
   have hprofile : U*B δ≤length p := by
-    have h:=(Geometry.TwoAnchorRadialProfile.radial_bounds hquad).1
-    have he : U*B δ=Geometry.TwoAnchorRadialProfile.radialLower (3*U) δ := by
+    have h:=(DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile.radial_bounds hquad).1
+    have he : U*B δ=DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile.radialLower (3*U) δ := by
       unfold B
       field_simp [U_pos.ne']
     rw [he]
@@ -212,7 +214,7 @@ private theorem cluster_normal_net {p q : Point} {δ a u : ℝ}
     dsimp only [eta,epsilon]
     linarith only [hM]
   have hη : 0≤eta := by norm_num [eta]
-  have h:=Geometry.FarNormalPhase.normal_net_of_radial
+  have h:=DiskCovering.N23.Lower.Geometry.FarNormalPhase.normal_net_of_radial
     (by norm_num [epsilon] : 0≤epsilon) hβeps hβ hbase
     (show β≤M from le_max_left _ _) hη ht ha hu hMrad hE hphase
   have hfactor : 1-eta*(M-epsilon)≤factor δ := by
@@ -237,9 +239,9 @@ theorem fullWheelNet_three_fan_endpoints
     (i : Fin D.centralBoundary.size) (hi : D.fanLength i=3)
     (hδ : D.threeFanArc hq i∈domain) :
     fullWheelNet D S hz hm eta (D.supportOwner (previous D.centralBoundary i))≤
-        factor (D.threeFanArc hq i)*F0 (D.arc (D.supportOwner (previous D.centralBoundary i))) ∧
+        factor (D.threeFanArc hq i)*F0 ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (previous D.centralBoundary i))) ∧
       fullWheelNet D S hz hm eta (D.supportOwner i)≤
-        factor (D.threeFanArc hq i)*F0 (D.arc (D.supportOwner i)) := by
+        factor (D.threeFanArc hq i)*F0 ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)) := by
   have hquad:=D.b14_three_fan_shallow_quadratic hB hq hc i hi
   constructor
   · let k:=previous D.centralBoundary i
@@ -251,12 +253,12 @@ theorem fullWheelNet_three_fan_endpoints
         viewShare (D.center (D.centralBoundary.vertex i)) (D.center (D.centralBoundary.vertex k)) := by
       rw [show f=(wheelNormalFace D S hz hm k).val by rfl,wheelNormalFace_view,hk]
       unfold viewShare
-      rw [VectorAngle.angle_symm]
+      rw [DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
     have hcap:=normal_capacity D S (wheelNormalFace D S hz hm k)
     rw [wheelNormalFace_index] at hcap
     have hE : viewShare (D.center (D.centralBoundary.vertex i))
         (D.center (D.centralBoundary.vertex k))≤
-          E U (D.arc (D.supportOwner k)) (edgePhase D S f) := by
+          E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner k)) (edgePhase D S f) := by
       rw [←hv]
       exact hcap
     have hphase : Real.sin (Real.pi*edgePhase D S f)=
@@ -280,7 +282,7 @@ theorem fullWheelNet_three_fan_endpoints
     rw [wheelNormalFace_index] at hcap
     have hE : viewShare (D.center (D.centralBoundary.vertex i))
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))≤
-          E U (D.arc (D.supportOwner i)) (edgePhase D S f) := by
+          E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i)) (edgePhase D S f) := by
       rw [←hv]
       exact hcap
     have hphase : Real.sin (Real.pi*edgePhase D S f)=
@@ -365,13 +367,13 @@ theorem r1_two_three_fans_impossible (S : OriginStar D)
   let O:=D.fullSupportOwners\D.threeFanPairOwners hq i j
   have hO : O.card=4:=D.threeFanPair_outside_card hB hs hq hc hpos i j hne hi hj
   have hresource : 1-D.threeFanArc hq i-D.threeFanArc hq j-2*(gapCap : ℝ)≤
-      ∑ o∈O,D.arc o:=D.two_three_fan_outside_arc_resource hB hs hq hc hpos i j hne hi hj
-  have hprice:=Geometry.R1LargeClusterPriceInput.finset_bound hδi hδj O hO
-    (a:=D.arc) (fun o _=>D.physical_arc o) hresource
+      ∑ o∈O,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o:=D.two_three_fan_outside_arc_resource hB hs hq hc hpos i j hne hi hj
+  have hprice:=DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput.finset_bound hδi hδj O hO
+    (a:=(Energy.Analytic.RadialStrictVoronoiCover.arc D)) (fun o _=>D.physical_arc o) hresource
   have hleft:=fullWheelNet_three_fan_pair D S hB hz hm hq hc hpos i hi hδi
   have hright:=fullWheelNet_three_fan_pair D S hB hz hm hq hc hpos j hj hδj
   have hout : (∑ o∈O,fullWheelNet D S hz hm eta o)≤
-      ∑ o∈O,pricedEnvelope .E U eta (D.arc o) := by
+      ∑ o∈O,pricedEnvelope .E U eta ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     apply Finset.sum_le_sum
     intro o ho
     exact fullWheelNet_regular D S hz hm hinj
@@ -443,4 +445,4 @@ theorem r1_positive_eight_wheel_frequencies (S : OriginStar D)
   · omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -6,8 +6,9 @@ meta import DiskCovering.N24.Lower.B15.Radial.DirectCheck
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Radial.DirectPrice
-open SevenResponseData SevenHessian QuinticSimplex
+namespace DiskCovering.N24.Lower.B15.Radial.DirectPrice
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B15.Radial.SevenResponseData DiskCovering.N24.Lower.B15.Radial.SevenHessian Energy.Simplex.QuinticSimplex
 open scoped BigOperators
 noncomputable section
 
@@ -129,4 +130,4 @@ theorem top_majorizes (x : Port → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i=1)
   linarith only [q]
 
 end
-end DiskCovering.N24.B15.Radial.DirectPrice
+end DiskCovering.N24.Lower.B15.Radial.DirectPrice

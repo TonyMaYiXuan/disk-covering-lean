@@ -4,9 +4,10 @@ public import DiskCovering.N24.Lower.B15.Rings.Phase.Samples
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhaseTransfer
-open PhaseNetwork PhaseAffine PhaseCurvature PhaseTaylor PhaseDomain PhaseSamples
-open PhasePayments (T charge fee)
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTransfer
+open DiskCovering.Geometry.Basic (dot)
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor DiskCovering.N24.Lower.B15.Rings.Phase.PhaseDomain DiskCovering.N24.Lower.B15.Rings.Phase.PhaseSamples
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments (T charge fee)
 open scoped BigOperators
 noncomputable section
 
@@ -16,20 +17,20 @@ structure Frame where
 
 def a (f : Frame) (i : Axis) := f.atPoint.getD i.val 0
 
-def planes (m : Modes) (c : Cell) (f : Frame) : List PhasePayments.Plane :=
+def planes (m : Modes) (c : Cell) (f : Frame) : List DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments.Plane :=
   [⟨⟨m.b₁,fun i=>m.v₁.getD i.val 0⟩,f.slopes.getD 0 0,(channel c 0).lower,(channel c 0).upper⟩,
    ⟨⟨m.b₂,fun i=>m.v₂.getD i.val 0⟩,f.slopes.getD 1 0,(channel c 1).lower,(channel c 1).upper⟩,
    ⟨⟨m.b₃,fun i=>m.v₃.getD i.val 0⟩,f.slopes.getD 2 0,(channel c 2).lower,(channel c 2).upper⟩] ++
     (List.finRange 14).map (fun j => ⟨⟨m.shift,fun i=>if i=j then 1 else 0⟩,
       f.slopes.getD (3+j.val) 0,lo (j.val+1),hi (j.val+1)⟩)
 
-def feeQ (p : PhasePayments.Plane) (α : Axis → ℚ) :=
+def feeQ (p : DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments.Plane) (α : Axis → ℚ) :=
   let v:=∑ i,p.term.form i*α i
   max (p.term.weight*(p.lo-v)^2-p.slope*p.lo) (p.term.weight*(p.hi-v)^2-p.slope*p.hi)
-def sumSlope (ps : List PhasePayments.Plane) (i : Axis) := (ps.map (fun p=>p.slope*p.term.form i)).sum
-def sumFee (ps : List PhasePayments.Plane) (α : Axis → ℚ) := (ps.map (fun p=>feeQ p α)).sum
+def sumSlope (ps : List DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments.Plane) (i : Axis) := (ps.map (fun p=>p.slope*p.term.form i)).sum
+def sumFee (ps : List DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments.Plane) (α : Axis → ℚ) := (ps.map (fun p=>feeQ p α)).sum
 
-def checkAt (W : Energy.RoundedSchur.Table) (m : Modes) (c : Cell) (f : Frame) :=
+def checkAt (W : DiskCovering.Energy.Graph.RoundedSchur.Table) (m : Modes) (c : Cell) (f : Frame) :=
   let α:=a f
   let ps:=planes m c f
   let sm:=packetFor W α
@@ -43,11 +44,11 @@ def checkAt (W : Energy.RoundedSchur.Table) (m : Modes) (c : Cell) (f : Frame) :
 
 def check (n : Net) := checkAt (response n)
 
-private theorem fee_cast (p : PhasePayments.Plane) (α : Axis → ℚ) :
+private theorem fee_cast (p : DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments.Plane) (α : Axis → ℚ) :
     (feeQ p α:ℝ)=fee p (fun i=>(α i:ℝ)) := by
   simp [feeQ,fee,T]
 
-private theorem charge_sum (ps : List PhasePayments.Plane) (α : Axis → ℚ) (y : Axis → ℝ) :
+private theorem charge_sum (ps : List DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments.Plane) (α : Axis → ℚ) (y : Axis → ℝ) :
     (ps.map (fun p=>charge p (fun i=>(α i:ℝ)) y)).sum =
       (∑ i,(sumSlope ps i:ℝ)*y i)+(sumFee ps α:ℝ) := by
   induction ps with
@@ -74,7 +75,7 @@ private theorem combine_price (claimed terms gradient upper slope residual base 
     (d : start + gradient - (slope + fee) / 2 ≤ finish) :
     claimed + terms ≤ finish := by linarith
 
-theorem sound_at (n : Net) (m : Modes) (hm : PhaseCurvature.check n m=true)
+theorem sound_at (n : Net) (m : Modes) (hm : DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature.check n m=true)
     (c : Cell) (f : Frame) (hf : check n m c f=true) (y : Axis → ℝ)
     (range : InRange y) (bounds : ∀ j,y j∈Set.Icc (0:ℝ) 1) (hp : Projected c y) :
     support c y≤E n y := by
@@ -103,13 +104,13 @@ theorem sound_at (n : Net) (m : Modes) (hm : PhaseCurvature.check n m=true)
     rcases List.mem_append.mp h with h|h
     · simp only [List.mem_cons,List.not_mem_nil,or_false] at h
       rcases h with rfl|rfl|rfl
-      · simpa [T,AffineBound.dot,h₁] using hp (0:Fin 3)
-      · simpa [T,AffineBound.dot,h₂] using hp (1:Fin 3)
-      · simpa [T,AffineBound.dot,h₃] using hp (2:Fin 3)
+      · simpa [T,DiskCovering.Exact.Interval.AffineBound.dot,h₁] using hp (0:Fin 3)
+      · simpa [T,DiskCovering.Exact.Interval.AffineBound.dot,h₂] using hp (1:Fin 3)
+      · simpa [T,DiskCovering.Exact.Interval.AffineBound.dot,h₃] using hp (2:Fin 3)
     · obtain ⟨j,_,rfl⟩:=List.mem_map.mp h
       have b:=range ((0:Port),j.succ) (by change 0<j.val+1; omega)
-      simpa [T, PhaseTaylor.angle, θ, apply_ite, ite_mul] using b
-  have B:=PhasePayments.lower n m hm (fun i=>(α i:ℝ)) y (PhaseSamples.in_range α ord) range
+      simpa [T, DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor.angle, θ, apply_ite, ite_mul] using b
+  have B:=DiskCovering.N24.Lower.B15.Rings.Phase.PhasePayments.lower n m hm (fun i=>(α i:ℝ)) y (DiskCovering.N24.Lower.B15.Rings.Phase.PhaseSamples.in_range α ord) range
     ps hsame weightpos box
   rw [charge_sum,linear_eval] at B
   have q := energy_bound n α ord
@@ -140,4 +141,4 @@ theorem sound_at (n : Net) (m : Modes) (hm : PhaseCurvature.check n m=true)
     (energyLower sm : ℝ) (sumFee ps α : ℝ) (E n (fun i => (α i : ℝ))) (E n y) all cmpR q B
 
 end
-end DiskCovering.N24.B15.Rings.Phase.PhaseTransfer
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTransfer

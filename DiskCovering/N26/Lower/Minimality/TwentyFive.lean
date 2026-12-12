@@ -7,10 +7,13 @@ meta import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper_pos workingUpper noStrictCover_of_le_count)
+open DiskCovering.Geometry.Basic (cross dot length length_sq sqNorm)
+open DiskCovering.Proof (NoStrictCover)
 
-open EndpointPrices EarRows UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation VoronoiStarArea
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.N26.Lower.Minimality.EndpointPrices DiskCovering.N26.Lower.Minimality.EarRows DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 open scoped Classical BigOperators
 noncomputable section
 
@@ -33,15 +36,15 @@ theorem ear_area_at {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (B : BoundaryCycl
   let e := B.owner (B.next (B.next i))
   let t := positiveTriangle f
   have labels := distinct_four hb i
-  simp only [←B.next_eq_finRotate] at labels
+  simp only [←(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate B)] at labels
   have ab : a≠b := B.owner_injective.ne labels.2.2.2.1
   have ae : a≠e := B.owner_injective.ne labels.2.2.2.2.1
   have be : b≠e := B.owner_injective.ne labels.2.2.2.2.2
   have ha : a∈f.val := by rw [hface]; simp [a]
   have hbb : b∈f.val := by rw [hface]; simp [b]
   have he : e∈t.vertices := by rw [positiveTriangle_vertices,hface]; simp [e]
-  have edge : (a,b)∈directedEdges t := BoundaryFaceOrientation.boundary_face_directed B h hsmall i f ha hbb
-  obtain ⟨edge₂,edge₃⟩ := VoronoiOrientedStarPath.following_edges (positiveTriangle_valid h f) edge he ae.symm be.symm
+  have edge : (a,b)∈directedEdges t := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed B h hsmall i f ha hbb
+  obtain ⟨edge₂,edge₃⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid h f) edge he ae.symm be.symm
   let S := ({(a,b),(b,e),(e,a)} : Finset (Fin n × Fin n))
   have sub : S ⊆ directedEdges t := by
     intro z hz
@@ -74,13 +77,13 @@ theorem ear_area {n : ℕ} {c : Fin n → Point} (B : BoundaryCycle c)
       cross (c (B.owner (B.next (B.next i)))) (c (B.owner i)))/2 := ear_area_at B h workingUpper_lt_half hb i f hface
 
 theorem skip_cross {a b c : Point} (hb : 0 < length b) :
-    cross a c=length a*length c*Real.sin (SignedAngle.value a b+SignedAngle.value b c) := by
+    cross a c=length a*length c*Real.sin (DiskCovering.Geometry.Basic.SignedAngle.value a b+DiskCovering.Geometry.Basic.SignedAngle.value b c) := by
   have prod : (length b)^2*cross a c=dot a b*cross b c+cross a b*dot b c := by
     rw [length_sq]
     dsimp [cross,dot,sqNorm]
     ring
-  rw [SignedAngle.gram_value a b,SignedAngle.gram_value b c,SignedAngle.cross_value a b,
-    SignedAngle.cross_value b c] at prod
+  rw [DiskCovering.Geometry.Basic.SignedAngle.gram_value a b,DiskCovering.Geometry.Basic.SignedAngle.gram_value b c,DiskCovering.Geometry.Basic.SignedAngle.cross_value a b,
+    DiskCovering.Geometry.Basic.SignedAngle.cross_value b c] at prod
   apply mul_left_cancel₀ (pow_ne_zero 2 hb.ne')
   rw [Real.sin_add]
   nlinarith only [prod]
@@ -97,10 +100,10 @@ theorem no_single_owner_ear {n : ℕ} {c : Fin n → Point} (B : BoundaryCycle c
   let k := B.next j
   let four := ({p,i,j,k} : Finset (Fin B.count))
   let rest := Finset.univ \ four
-  have prev : B.next p=i := by rw [B.next_eq_finRotate]; exact (finRotate B.count).apply_symm_apply _
+  have prev : B.next p=i := by rw [(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate B)]; exact (finRotate B.count).apply_symm_apply _
   have labels := distinct_four (Or.inr hb) i
   have ne : p≠i ∧ p≠j ∧ p≠k ∧ i≠j ∧ i≠k ∧ j≠k := by
-    simpa only [p,j,k,B.next_eq_finRotate] using labels
+    simpa only [p,j,k,(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate B)] using labels
   obtain ⟨hpi,hpj,hpk,hij,hik,hjk⟩ := ne
   have four_card : four.card=4 := by simp [four,hpi,hpj,hpk,hij,hik,hjk]
   have rest_card : rest.card=B.count-4 := by
@@ -133,7 +136,7 @@ theorem no_single_owner_ear {n : ℕ} {c : Fin n → Point} (B : BoundaryCycle c
   have sc := original_chord_refund (y_mem B h i) (y_mem B h k) (r_mem B h i) (r_mem B h k)
     (r_sq B h i) (r_sq B h k) δdom actual
   have bpos : 0 < length (c (B.owner j)) := lt_of_lt_of_le (by norm_num [workingUpper])
-    (TwoLayerBoundaryCount.boundary_center_far h.covering ((B.owner_range _).2 ⟨j,rfl⟩))
+    (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.boundary_center_far h.covering ((B.owner_range _).2 ⟨j,rfl⟩))
   have capEq : cap=r B i*r B k*Real.sin δ/2 := by
     dsimp only [cap,r,δ,θ]
     rw [skip_cross (a := c (B.owner i)) (b := c (B.owner j)) (c := c (B.owner k)) bpos]
@@ -191,4 +194,4 @@ theorem noStrictCover_at_most_twenty_five {m : ℕ} (hm : m≤25) :
   noStrictCover_of_le_count hm noStrictCover_twenty_five
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

@@ -5,6 +5,9 @@ public import DiskCovering.N18.Upper.Check
 @[expose] public section
 
 namespace DiskCovering.N18.Upper
+open Geometry.Rod (orient orient_reverse triangle_of_halfplanes)
+open Geometry.Basic (cross dot sqNorm vadd vsub)
+open Geometry.Circle (CircularCap)
 noncomputable section
 
 theorem sign_transition (f : ℕ → ℝ) (n : ℕ)
@@ -24,7 +27,7 @@ q₀ fan.  This is a geometric filling argument, independent of Euler counts. -/
 theorem in_initial_fan {p : Point}
     (harea : ∀ i : Fin 10, 0 < orient (vertex 0) (vertex (i.val+1)) (vertex (i.val+2)))
     (hside : ∀ i : Fin 12, 0 ≤ orient (vertex i.val) (vertex (next i).val) p) :
-    MeshCertificate.Contains vertex initialFaces p := by
+    Geometry.Rod.MeshCertificate.Contains vertex initialFaces p := by
   have h0 : 0 ≤ orient (vertex 0) (vertex 1) p := by
     simpa [next] using hside 0
   have hlast : orient (vertex 0) (vertex 11) p ≤ 0 := by
@@ -76,7 +79,7 @@ theorem vertex_anchor (i : Fin 12) : vertex i.val = Root.anchor Root.vector i :=
 /-- The whole target disk is covered by the polygon fan and the twelve
 short circular caps, with endpoints belonging to the same certified root. -/
 theorem disk_fan_or_cap (hc : check actual = true) {p : Point} (hp : inUnitDisk p) :
-    MeshCertificate.Contains vertex initialFaces p ∨
+    Geometry.Rod.MeshCertificate.Contains vertex initialFaces p ∨
       ∃ i : Fin 12, CircularCap (vertex i.val) (vertex (next i).val) p := by
   classical
   by_cases hcap : ∃ i : Fin 12, CircularCap (vertex i.val) (vertex (next i).val) p
@@ -102,15 +105,15 @@ theorem disk_fan_or_cap (hc : check actual = true) {p : Point} (hp : inUnitDisk 
         exact Root.anchor_sqNorm (next i)
 
 /-- Each terminal face belongs to the original checked covering patch table. -/
-theorem terminal_patch (hc : check actual = true) (face : MeshCertificate.Face)
-    (hf : face ∈ MeshCertificate.run steps initialFaces) {p : Point}
+theorem terminal_patch (hc : check actual = true) (face : Geometry.Rod.MeshCertificate.Face)
+    (hf : face ∈ Geometry.Rod.MeshCertificate.run steps initialFaces) {p : Point}
     (hp : face.Contains vertex p) :
     ∃ i : Fin 46, (patchFace i).Contains vertex p := by
   obtain ⟨_,_,hr,hrows,_,_⟩ := check_sound hc
   rw [hr] at hf
   obtain ⟨row,hrow,heq⟩ := List.mem_map.mp hf
   subst face
-  rw [hrows row hrow,MeshCertificate.Face.contains_normalize] at hp
+  rw [hrows row hrow,Geometry.Rod.MeshCertificate.Face.contains_normalize] at hp
   exact ⟨row.2,hp⟩
 
 end

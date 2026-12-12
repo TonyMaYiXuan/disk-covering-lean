@@ -4,8 +4,9 @@ public import DiskCovering.N24.Lower.Minimality.TangentData
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.SupportPrices
-open DiskCovering.SupportCapacity
+namespace DiskCovering.N24.Lower.Minimality.SupportPrices
+open TangentData.SupportPrices (capacityCheck_sound capacityRow tangent)
+open Energy.SupportCapacity
 open scoped BigOperators
 
 /-- The multiplicity may be strictly smaller than its integer upper
@@ -22,8 +23,8 @@ theorem excludes_capacity_row (i : Fin 68) {s t : ℕ} (a : Fin s → ℝ) (b : 
   let g := tangent d.repeated
   let m := min d.groups (d.shells-d.groups)
   obtain ⟨hF,hG,hp,hp0,hstrict⟩ := capacityCheck_sound d f g (prices_checked i)
-  have hf j := line_sound (tangent_checked d.single) (show ThirdRadius.Admissible f.kind from Or.inl hF) (ha j)
-  have hg j := line_sound (tangent_checked d.repeated) (show ThirdRadius.Admissible g.kind from Or.inr (Or.inl hG)) (hb j)
+  have hf j := line_sound (tangent_checked d.single) (show Energy.SupportCapacity.ThirdRadius.Admissible f.kind from Or.inl hF) (ha j)
+  have hg j := line_sound (tangent_checked d.repeated) (show Energy.SupportCapacity.ThirdRadius.Admissible g.kind from Or.inr (Or.inl hG)) (hb j)
   let top : ℝ := max (f.intercept:ℝ) (g.intercept:ℝ)
   refine mixed_exclusion a b (f := (f.intercept:ℝ)) (g := top)
     (price := (f.price:ℝ)) (by exact_mod_cast hp0) ?_ ?_ hm hc ?_
@@ -49,4 +50,4 @@ theorem excludes_capacity_row (i : Fin 68) {s t : ℕ} (a : Fin s → ℝ) (b : 
       simpa only [Rat.cast_sub, Rat.cast_add, Rat.cast_mul, Rat.cast_one, Rat.cast_natCast, Rat.cast_max, top] using cast
     nlinarith only [hs', delta, congrArg (fun x : ℝ => x*(f.intercept:ℝ)) (hst.trans heR.symm)]
 
-end DiskCovering.N24.Minimality.SupportPrices
+end DiskCovering.N24.Lower.Minimality.SupportPrices

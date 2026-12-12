@@ -6,7 +6,9 @@ public import DiskCovering.Energy.Graph.GraphEnergy
 
 /-! Edge-vector uniqueness for positive-weight harmonic extensions. -/
 
-namespace DiskCovering
+namespace DiskCovering.Energy.Harmonic
+open DiskCovering.Energy.Graph (divergence weightedEnergy weightedEnergy_expansion weightedEnergy_le_of_harmonic weightedEnergy_nonneg weightedForce)
+open Geometry.Basic (dot vsub)
 open scoped BigOperators
 
 /-- Two positive-weight harmonic extensions of the same boundary have the
@@ -74,4 +76,4 @@ theorem harmonic_edge_difference_unique
       ((z (edges e).2).1-(a (edges e).2).1))]
   apply Prod.ext <;> simp only [vsub] <;> linarith
 
-end DiskCovering
+end DiskCovering.Energy.Harmonic

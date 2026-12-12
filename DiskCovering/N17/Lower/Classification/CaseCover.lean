@@ -5,7 +5,9 @@ public import DiskCovering.Proof.BranchRefutation
 
 @[expose] public section
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Root (radius)
+open DiskCovering.Proof (StrictCaseCover)
 
 abbrev SupportedCover (ρ : ℝ) := Σ G : PreparedCover ρ, SupportedCycle G
 
@@ -27,11 +29,11 @@ theorem prepared_cover_enters_branch (ρ : ℝ) (G : PreparedCover ρ) :
   exact ⟨k, S, h⟩
 
 theorem actual_case_cover : StrictCaseCover 17 radius BoundaryRealization := by
-  apply BranchRefutation.caseCover_of_prepared
+  apply Proof.BranchRefutation.caseCover_of_prepared
   · intro c r hc hr
     obtain ⟨ρ, hrρ, ⟨G⟩⟩ := strict_cover_to_prepared hc hr
     obtain ⟨S⟩ := G.supported_cycle_exists
     exact ⟨ρ, ⟨G, S⟩, hrρ, G.radius_lt⟩
   · exact fun ρ M _ => supported_cover_enters_branch ρ M
 
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

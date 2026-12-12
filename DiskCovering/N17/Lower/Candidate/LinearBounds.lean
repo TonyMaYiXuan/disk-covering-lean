@@ -13,10 +13,10 @@ whole-circle equality is allowed either sign.  This replaces repeated
 path telescoping and endpoint-domain proofs without assuming symmetry.
 -/
 
-namespace DiskCovering.N17.Candidate.LinearBounds
+namespace DiskCovering.N17.Lower.Candidate.LinearBounds
 
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 open Classification.DirectCertificate
 
 noncomputable def linear (c : Fin 12 → ℚ) (a : Fin 12 → ℝ) : ℝ :=
@@ -62,21 +62,21 @@ def Atom.coefficient : Atom → Fin 12 → ℚ
   | .centeredUpper i, j => (Stages.Claim.mk (some i) true 0).coefficient j.val
   | .rodArc e, j => «prefix» e.target j-«prefix» e.source j
 
-def Atom.rhs (s : Stages.State) : Atom → ℚ
+def Atom.rhs (s : DiskCovering.N17.Lower.Candidate.Stages.State) : Atom → ℚ
   | .gapLower _ => 0
-  | .gapUpper _ => Candidate.gapUpper
+  | .gapUpper _ => DiskCovering.N17.Lower.Candidate.gapUpper
   | .phaseLower i => -(s.phase i).lo
   | .phaseUpper i => (s.phase i).hi
   | .centeredLower i => -(s.centered i).lo
   | .centeredUpper i => (s.centered i).hi
   | .rodArc e => (e.weight : ℚ)/100000
 
-def Atom.check (s : Stages.State) : Atom → Bool
+def Atom.check (s : DiskCovering.N17.Lower.Candidate.Stages.State) : Atom → Bool
   | .centeredLower _ | .centeredUpper _ => s.useCentered
   | .rodArc e => differenceEdgeCheck candidateFaces e
   | _ => true
 
-theorem Atom.sound (s : Stages.State) (X : PhysicalRealization)
+theorem Atom.sound (s : DiskCovering.N17.Lower.Candidate.Stages.State) (X : PhysicalRealization)
     (hs : s.Holds (phase X.gap)) (a : Atom) (ha : a.check s = true) :
     linear a.coefficient X.gap ≤ (a.rhs s : ℝ) := by
   cases a with
@@ -87,7 +87,7 @@ theorem Atom.sound (s : Stages.State) (X : PhysicalRealization)
       rw [linear_neg, linear_basis]
       linarith [X.gap_nonneg i]
   | gapUpper i =>
-      change linear (basis i) X.gap ≤ (Candidate.gapUpper : ℝ)
+      change linear (basis i) X.gap ≤ (DiskCovering.N17.Lower.Candidate.gapUpper : ℝ)
       rw [linear_basis]
       exact X.gap_upper i
   | phaseLower i =>
@@ -120,9 +120,9 @@ theorem Atom.sound (s : Stages.State) (X : PhysicalRealization)
       have htgt : e.target<12 := hindices.1.2
       have h := checked_edge_bound X.lifted
         (by norm_num [localizationRadiusUpper])
-        (by norm_num [localizationRadiusUpper,Classification.structuralUpper]) e hcheck
+        (by norm_num [localizationRadiusUpper,DiskCovering.N17.Lower.Classification.structuralUpper]) e hcheck
       change 100000*X.turnNat e.target-100000*X.turnNat e.source ≤ (e.weight : ℝ) at h
-      simp only [PhysicalRealization.turnNat,dite_eq_left hsrc,dite_eq_left htgt] at h
+      simp only [DiskCovering.N17.Lower.Candidate.PhysicalRealization.turnNat,dite_eq_left hsrc,dite_eq_left htgt] at h
       change linear (fun j => «prefix» e.target j-«prefix» e.source j) X.gap ≤
         (((e.weight : ℚ)/100000 : ℚ) : ℝ)
       rw [linear_sub,linear_prefix (⟨e.target,htgt⟩ : Fin 12),
@@ -134,13 +134,13 @@ structure Combination (m : ℕ) where
   weight : Fin m → ℚ
   whole : ℚ
 
-def Combination.check {m : ℕ} (s : Stages.State) (atoms : Fin m → Atom)
+def Combination.check {m : ℕ} (s : DiskCovering.N17.Lower.Candidate.Stages.State) (atoms : Fin m → Atom)
     (c : Combination m) (target : Fin 12 → ℚ) (rhs : ℚ) : Bool := decide (
   (∀ k, 0 ≤ c.weight k) ∧
   (∀ j, target j = c.whole + ∑ k, c.weight k*(atoms k).coefficient j) ∧
   c.whole + (∑ k, c.weight k*(atoms k).rhs s) ≤ rhs)
 
-theorem Combination.sound {m : ℕ} (s : Stages.State) (atoms : Fin m → Atom)
+theorem Combination.sound {m : ℕ} (s : DiskCovering.N17.Lower.Candidate.Stages.State) (atoms : Fin m → Atom)
     (c : Combination m) (hatoms : ∀ k, c.weight k ≠ 0 → (atoms k).check s = true)
     (target : Fin 12 → ℚ) (rhs : ℚ) (hc : c.check s atoms target rhs = true)
     (X : PhysicalRealization) (hs : s.Holds (phase X.gap)) :
@@ -176,4 +176,4 @@ theorem Combination.sound {m : ℕ} (s : Stages.State) (atoms : Fin m → Atom)
   rw [hid]
   linarith
 
-end DiskCovering.N17.Candidate.LinearBounds
+end DiskCovering.N17.Lower.Candidate.LinearBounds

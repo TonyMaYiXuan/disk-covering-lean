@@ -8,7 +8,7 @@ public import Mathlib.Basic.Real.Basic
 
 /-! Soundness of the finite fan coverage and of closed difference bounds. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 noncomputable section
 
@@ -17,7 +17,7 @@ theorem fanPermCheck_sound (n : ℕ) (p : List ℕ) (h : fanPermCheck n p = true
   simp only [fanPermCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   exact ⟨h.1, fun j hj => h.2 j (List.mem_range.mpr hj)⟩
 
-theorem fanSameFace_sound (p : List ℕ) (f g : DiskCovering.N16.Face)
+theorem fanSameFace_sound (p : List ℕ) (f g : Classification.Face)
     (h : fanSameFace p f g = true) :
     ∀ j < 16, ((Face.sites f).map (fanGet p)).count j = (Face.sites g).count j := by
   simp only [fanSameFace, List.all_eq_true, beq_iff_eq] at h
@@ -27,29 +27,29 @@ theorem fanSameFace_sound (p : List ℕ) (f g : DiskCovering.N16.Face)
     boundary action, and the checked face multiplicities in the actual table. -/
 theorem fanMapCheck_sound (key : FanKey) (m : FanMap) (hi : m.caseIndex < 176)
     (h : fanMapCheck key m = true) :
-    key.boundary = DiskCovering.N16.Classification.Input.caseBoundary ⟨m.caseIndex, hi⟩ ∧
+    key.boundary = Input.caseBoundary ⟨m.caseIndex, hi⟩ ∧
     m.rotation < key.boundary ∧
     (m.site.length = 16 ∧ ∀ j < 16, m.site.count j = 1) ∧
     (m.face.length = (fanFaces key).length ∧
       ∀ j < (fanFaces key).length, m.face.count j = 1) ∧
     (fanFaces key).length =
-      (DiskCovering.N16.Classification.Input.caseFaces ⟨m.caseIndex, hi⟩).length ∧
+      (Input.caseFaces ⟨m.caseIndex, hi⟩).length ∧
     (∀ j < key.boundary, fanGet m.site j =
       if m.reverse then (m.rotation+key.boundary-j)%key.boundary
       else (m.rotation+j)%key.boundary) ∧
     (∀ i < (fanFaces key).length, ∀ j < 16,
       ((Face.sites (((fanFaces key)[i]?).getD (0,0,0))).map (fanGet m.site)).count j =
         (Face.sites
-          (((DiskCovering.N16.Classification.Input.caseFaces ⟨m.caseIndex, hi⟩)[fanGet m.face i]?).getD
+          (((Input.caseFaces ⟨m.caseIndex, hi⟩)[fanGet m.face i]?).getD
             (0,0,0))).count j) := by
   simp only [fanMapCheck, hi, ite_true, Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h with ⟨⟨⟨⟨⟨⟨⟨htarget, hB⟩, hr⟩, hs⟩, hf⟩, hl⟩, hb⟩, hm⟩
   obtain ⟨_, hfaces, hboundary⟩ := fanTarget_binding m.caseIndex htarget
-  have hB' : key.boundary = DiskCovering.N16.Classification.Input.caseBoundary ⟨m.caseIndex, hi⟩ := by
+  have hB' : key.boundary = Input.caseBoundary ⟨m.caseIndex, hi⟩ := by
     rw [← hboundary]
     exact hB
   have hl' : (fanFaces key).length =
-      (DiskCovering.N16.Classification.Input.caseFaces ⟨m.caseIndex, hi⟩).length := by
+      (Input.caseFaces ⟨m.caseIndex, hi⟩).length := by
     rw [← hfaces]
     exact hl
   refine ⟨hB', hr, fanPermCheck_sound _ _ hs, fanPermCheck_sound _ _ hf, hl', ?_, ?_⟩
@@ -108,4 +108,4 @@ theorem fanCertificateCheck_sound (rows : List FanRow)
   exact ⟨row, hr, he, (List.all_eq_true.mp hrows) row hr⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

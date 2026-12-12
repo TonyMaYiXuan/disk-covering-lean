@@ -7,8 +7,8 @@ public import DiskCovering.N27.Lower.Classification.OneDeepDiagram
 /-! The complete one-deep face grammar projected to its exact common
 physical edge set.  Only this proved projection is used by central
 responsibility clauses; actual face witnesses are recovered upstream. -/
-namespace DiskCovering.N27.Classification.OneDeepGraph
-open OneDeepCentralGenerator OneDeepDiagram UnitDiskVoronoi
+namespace DiskCovering.N27.Lower.Classification.OneDeepGraph
+open DiskCovering.N27.Lower.Classification.OneDeepCentralGenerator DiskCovering.N27.Lower.Classification.OneDeepDiagram DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi
 
 abbrev Graph (k : ℕ) := Finset (Label k×Label k)
 
@@ -26,16 +26,16 @@ theorem mem_iff {k : ℕ} (T : Complex k) (a b : Label k) :
     exact ⟨f,hf,Finset.mem_product.mpr ⟨ha,hb⟩,hlt⟩
 
 def family (k : ℕ) (hk : k≤12) : Finset (Graph k) :=
-  (OneDeepCentralGenerator.all hk 4).image ofComplex
+  (DiskCovering.N27.Lower.Classification.OneDeepCentralGenerator.all hk 4).image ofComplex
 
 def neighbors {k : ℕ} (G : Graph k) : Finset (Fin k) :=
   Finset.univ.filter (fun j => (shellLabel j,deepLabel k)∈G)
 
 theorem neighbors_complex {k : ℕ} (T : Complex k) :
-    neighbors (ofComplex T)=OneDeepDiagram.neighbors T := by
+    neighbors (ofComplex T)=DiskCovering.N27.Lower.Classification.OneDeepDiagram.neighbors T := by
   ext j
-  simp only [neighbors,OneDeepDiagram.neighbors,Finset.mem_filter,Finset.mem_univ,
-    true_and,mem_iff,OneDeepDiagram.adjacent,Bool.and_eq_true,Finset.checkAny_eq_true,decide_eq_true_eq]
+  simp only [neighbors,DiskCovering.N27.Lower.Classification.OneDeepDiagram.neighbors,Finset.mem_filter,Finset.mem_univ,
+    true_and,mem_iff,DiskCovering.N27.Lower.Classification.OneDeepDiagram.adjacent,Bool.and_eq_true,Finset.checkAny_eq_true,decide_eq_true_eq]
   have hlt : shellLabel j<deepLabel k := by
     change j.val<k
     exact j.isLt
@@ -50,22 +50,22 @@ noncomputable section
 variable {R : ℝ} {b k : ℕ} {C : ActualCompetitor R} {u : Fin k → Fin b}
 variable (D : ActualBoundaryDiagram C u) (hdeep : C.blockDeep.card=1)
 
-def actual : Graph k := ofComplex (OneDeepDiagram.complex D hdeep)
+def actual : Graph k := ofComplex (DiskCovering.N27.Lower.Classification.OneDeepDiagram.complex D hdeep)
 
-theorem actual_mem (hk : k≤12) (hcheck : OneDeepCentralReindex.check k hk=true) :
+theorem actual_mem (hk : k≤12) (hcheck : DiskCovering.N27.Lower.Classification.OneDeepCentralReindex.check k hk=true) :
     actual D hdeep∈family k hk :=
-  Finset.mem_image.mpr ⟨_,OneDeepDiagram.complex_mem D hdeep hk hcheck,rfl⟩
+  Finset.mem_image.mpr ⟨_,DiskCovering.N27.Lower.Classification.OneDeepDiagram.complex_mem D hdeep hk hcheck,rfl⟩
 
 theorem actual_edge (a c : Label k) (h : (a,c)∈actual D hdeep) :
-    VoronoiAdjacent C.centers (OneDeepDiagram.center D a) (OneDeepDiagram.center D c) := by
+    VoronoiAdjacent C.centers (DiskCovering.N27.Lower.Classification.OneDeepDiagram.center D a) (DiskCovering.N27.Lower.Classification.OneDeepDiagram.center D c) := by
   obtain ⟨hlt,f,hf,ha,hc⟩ := (mem_iff _ _ _).mp h
-  apply (OneDeepDiagram.adjacent_exact D hdeep a c).mp
-  simpa only [OneDeepDiagram.adjacent,Bool.and_eq_true,Finset.checkAny_eq_true,decide_eq_true_eq] using
-    (show a≠c ∧ ∃ f∈OneDeepDiagram.complex D hdeep,a∈f ∧ c∈f from
+  apply (DiskCovering.N27.Lower.Classification.OneDeepDiagram.adjacent_exact D hdeep a c).mp
+  simpa only [DiskCovering.N27.Lower.Classification.OneDeepDiagram.adjacent,Bool.and_eq_true,Finset.checkAny_eq_true,decide_eq_true_eq] using
+    (show a≠c ∧ ∃ f∈DiskCovering.N27.Lower.Classification.OneDeepDiagram.complex D hdeep,a∈f ∧ c∈f from
       ⟨ne_of_lt hlt,f,hf,ha,hc⟩)
 
 theorem actual_neighbors_card : (neighbors (actual D hdeep)).card=C.deepNeighbors.card := by
-  rw [actual,neighbors_complex,OneDeepDiagram.neighbors_card D hdeep]
+  rw [actual,neighbors_complex,DiskCovering.N27.Lower.Classification.OneDeepDiagram.neighbors_card D hdeep]
 
 end
-end DiskCovering.N27.Classification.OneDeepGraph
+end DiskCovering.N27.Lower.Classification.OneDeepGraph

@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-! Actual one-variable derivatives of asin(c/(T−j))/π. The outer profile
 is decreasing and convex; its exact derivative ratio is what the radial
 curvature theorem dominates. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 noncomputable section
 
@@ -103,4 +103,4 @@ theorem hasDerivAt_profileFirst {j c T : ℝ} (hc : 0 < c) (hT : c < T-j) :
   ring
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

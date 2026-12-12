@@ -4,10 +4,13 @@ public import DiskCovering.N26.Lower.Residual.StarSevenRepeat
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star.Terminal
+namespace DiskCovering.N26.Lower.Residual.Star.Terminal
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (dot length length_sq sqDist_eq sqNorm)
+open Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
 
-open Classification UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier InteriorVoronoiDegree
-open VectorAngle ShellTurns Envelope AngleIncrement RadialEndpointCapacity RepeatArc
+open DiskCovering.N26.Lower.Classification Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.Envelope Energy.SupportCapacity.AngleIncrement Geometry.Basic.AngleIncrement Energy.Analytic.RadialEndpointCapacity DiskCovering.N26.Lower.Residual.Star.RepeatArc
 open scoped Classical BigOperators
 noncomputable section
 
@@ -31,7 +34,7 @@ theorem aperture_sound {O P : Point} (op : 0<length O) (pp : 0<length P)
   apply (div_le_div_iff₀ (by positivity) (by positivity)).2
   nlinarith only [mul_le_mul_of_nonneg_right numerator (mul_nonneg op.le pp.le)]
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def term (o : Fin D.B) (j : Fin C.cycle.length) :=
   aperture (ownerRadius (D:=D) o) (shellRadius C j)
@@ -48,7 +51,7 @@ private theorem endcap (o : Fin D.B) (i : Fin C.cycle.length) (h : ownerLabel C 
     linarith only [h0,workingUpper_pos]
   rw [abs_signedIncrement pos (shell_positive C _)]
   have physical := aperture_sound pos (shell_positive C _) (marked_rods C i h d)
-  simpa only [term,ownerRadius,shellRadius,scaled_length,ShellTurns.site] using physical
+  simpa only [term,ownerRadius,shellRadius,scaled_length,DiskCovering.N26.Lower.Residual.ShellTurns.site] using physical
 
 /-- Two physically consecutive edges charged to their common owner telescope
 through the middle shell point. Each exposed end pays its own radial angular
@@ -85,7 +88,7 @@ theorem terminal_winding (o : Fin D.B) (i : Fin C.cycle.length)
   change |signedIncrement O (v next)|≤term C o next at ar
   have pair : delta p+delta i≤term C o p+term C o next := by
     linarith only [l,h,neg_abs_le (signedIncrement O (v p)),le_abs_self (signedIncrement O (v next)),al,ar]
-  have wind := mul_le_mul_of_nonneg_right (ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
+  have wind := mul_le_mul_of_nonneg_right (DiskCovering.N26.Lower.Residual.ShellTurns.winding C) (by positivity : 0≤2*Real.pi)
   rw [one_mul,Finset.sum_mul] at wind
   simp_rw [←physical_delta C] at wind
   change 2*Real.pi≤∑ j,delta j at wind
@@ -105,4 +108,4 @@ theorem terminal_winding (o : Fin D.B) (i : Fin C.cycle.length)
   linarith only [wind,pair,rest,decomp]
 
 end
-end DiskCovering.N26.Residual.Star.Terminal
+end DiskCovering.N26.Lower.Residual.Star.Terminal

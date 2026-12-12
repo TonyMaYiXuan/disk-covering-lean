@@ -13,9 +13,10 @@ and common-face-witness coordinates.  The finite gate only certifies
 permutations and incidences.  The continuous rod and circle statements are
 transported by the proofs below. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length sqNorm)
 open scoped BigOperators
-open DiskCovering.N12.Metric
+open DiskCovering.N12.Lower.Energy.Metric
 
 structure LabelTransport (B I : ℕ) where
   reflected : Bool
@@ -170,6 +171,7 @@ theorem graphAssembly_face {B I : ℕ} (fs : List Face) (A : Fin B → Point)
   simp [graphAssembly,faceVertex,h1,h2]
 
 namespace Realization
+open Geometry.Basic (length)
 variable {B I : ℕ} {fs : List Face} {r : ℝ} (R : Realization B I fs r)
 
 theorem transported_boundary_rods (d : LabelTransport B I) (hd : d.Correct)
@@ -200,11 +202,11 @@ theorem transported_circleStep (d : LabelTransport B I) (hd : d.Correct)
   have hg' := hgi i
   cases he : d.reflected
   · simp only [he,Bool.false_eq_true,ite_false] at hn' hg'
-    simp only [LabelTransport.space,he,Bool.false_eq_true,ite_false]
+    simp only [DiskCovering.N12.Lower.Classification.LabelTransport.space,he,Bool.false_eq_true,ite_false]
     rw [hn',hg']
     exact R.circleStep (d.anchor i)
   · simp only [he,ite_true] at hn' hg'
-    simp only [LabelTransport.space,he,ite_true]
+    simp only [DiskCovering.N12.Lower.Classification.LabelTransport.space,he,ite_true]
     have hstep := R.circleStep (d.anchor (cyclicNext i))
     change R.anchor (cyclicNext (d.anchor (cyclicNext i))) =
       turn (R.gap (d.anchor (cyclicNext i))) (R.anchor (d.anchor (cyclicNext i))) at hstep
@@ -384,4 +386,4 @@ theorem realization_of_orbit (f : Family) {fs gs : List Face} {r : ℝ}
   exact hp.mem_iff.mpr (List.mem_map.mpr ⟨q,hq,rfl⟩)
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

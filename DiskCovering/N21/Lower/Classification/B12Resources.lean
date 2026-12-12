@@ -11,10 +11,11 @@ label, so the ordinary resource classification forces k=K=8 and m=21.
 Locating this extra vertex in the bounded side of the core is a subsequent
 face-filling theorem, not part of this counting argument. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length length_vsub_triangle sqNorm unitDisk_iff)
 
 open scoped BigOperators
-open UnitDiskVoronoi TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount
 noncomputable section
 
 namespace StrictVoronoiCover
@@ -23,22 +24,22 @@ variable {R : ℝ} (D : StrictVoronoiCover R) (hR : R ≤ (upperRadius : ℝ))
 
 include hR in
 theorem actual_arc_lower (o : Fin D.B) :
-    1-((D.B-1 : ℕ) : ℝ)*(boundaryArcCap : ℝ) ≤ D.arc o := by
+    1-((D.B-1 : ℕ) : ℝ)*(boundaryArcCap : ℝ) ≤ (Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
   classical
-  have hother : (∑ j ∈ Finset.univ.erase o, D.arc j) ≤
+  have hother : (∑ j ∈ Finset.univ.erase o, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j) ≤
       ((D.B-1 : ℕ) : ℝ)*(boundaryArcCap : ℝ) := by
     calc
       _ ≤ ∑ _j ∈ Finset.univ.erase o, (boundaryArcCap : ℝ) :=
         Finset.sum_le_sum (fun j _ => (D.arc_lt_cap hR j).le)
       _ = _ := by simp
-  have hsum := Finset.sum_erase_add Finset.univ D.arc (Finset.mem_univ o)
-  rw [D.arc_sum] at hsum
+  have hsum := Finset.sum_erase_add Finset.univ (Energy.Analytic.RadialStrictVoronoiCover.arc D) (Finset.mem_univ o)
+  rw [(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)] at hsum
   linarith
 
-private theorem sine_min_check : RationalTrig.checkSinTurn
+private theorem sine_min_check : Exact.Interval.RationalTrig.checkSinTurn
     ((6863/100000 : ℚ)/2) (21/100) (22/100) = true := by native_decide
 
-private theorem cosine_max_check : RationalTrig.checkCosTurn
+private theorem cosine_max_check : Exact.Interval.RationalTrig.checkCosTurn
     ((8467/100000 : ℚ)/2) (24/25) (97/100) = true := by native_decide
 
 include hR in
@@ -48,10 +49,10 @@ theorem b12_owner_length_lower (hB : D.B=12) (o : Fin D.B) :
     (4/5 : ℝ) ≤ length (D.center (D.boundary.owner o)) := by
   have ha := D.actual_arc_lower hR o
   rw [hB] at ha
-  have ha0 : (6863/100000 : ℝ) ≤ D.arc o := by
+  have ha0 : (6863/100000 : ℝ) ≤ (Energy.Analytic.RadialStrictVoronoiCover.arc D) o := by
     norm_num [boundaryArcCap] at ha
     linarith
-  have ha1 : D.arc o ≤ (8467/100000 : ℝ) := by
+  have ha1 : (Energy.Analytic.RadialStrictVoronoiCover.arc D) o ≤ (8467/100000 : ℝ) := by
     have hh := (D.arc_lt_cap hR o).le
     norm_num [boundaryArcCap] at hh
     linarith
@@ -60,33 +61,33 @@ theorem b12_owner_length_lower (hB : D.B=12) (o : Fin D.B) :
   have hcos0 := (Capacity.ScalarPointCertificate.cos_pi_contains
     (8467/100000) ⟨24/25, 97/100⟩ cosine_max_check).1
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hsin0 hcos0
-  have hsin : (21/100 : ℝ) ≤ Real.sin (Real.pi*D.arc o) := by
+  have hsin : (21/100 : ℝ) ≤ Real.sin (Real.pi*(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     apply hsin0.trans
     apply Real.sin_le_sin_of_le_of_le_pi_div_two
     · nlinarith [Real.pi_pos]
     · have hh := D.halfArc_lt_pi_div_six o
-      rw [D.halfArc_eq_pi_mul] at hh
+      rw [(Energy.Analytic.RadialStrictVoronoiCover.halfArc_eq_pi_mul D)] at hh
       linarith [Real.pi_pos]
     · exact mul_le_mul_of_nonneg_left ha0 Real.pi_pos.le
-  have hcos : (24/25 : ℝ) ≤ Real.cos (Real.pi*D.arc o) := by
+  have hcos : (24/25 : ℝ) ≤ Real.cos (Real.pi*(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     apply hcos0.trans
     apply Real.cos_le_cos_of_nonneg_of_le_pi
-    · exact mul_nonneg Real.pi_pos.le (D.arc_pos o).le
+    · exact mul_nonneg Real.pi_pos.le ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) o).le
     · nlinarith [Real.pi_pos]
     · exact mul_le_mul_of_nonneg_left ha1 Real.pi_pos.le
-  have hroot : Real.sqrt (Capacity.U^2-Real.sin (Real.pi*D.arc o)^2) ≤ (4/25 : ℝ) := by
-    have harg : Capacity.U^2-Real.sin (Real.pi*D.arc o)^2 ≤ (4/25 : ℝ)^2 := by
-      norm_num [Capacity.U]
+  have hroot : Real.sqrt (DiskCovering.N21.Lower.Classification.Capacity.U^2-Real.sin (Real.pi*(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)^2) ≤ (4/25 : ℝ) := by
+    have harg : DiskCovering.N21.Lower.Classification.Capacity.U^2-Real.sin (Real.pi*(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)^2 ≤ (4/25 : ℝ)^2 := by
+      norm_num [DiskCovering.N21.Lower.Classification.Capacity.U]
       nlinarith
     have hh := Real.sqrt_le_sqrt harg
     norm_num only [Real.sqrt_sq_eq_abs, abs_of_pos (by norm_num : (0 : ℝ)<4/25)] at hh
     exact hh
   have hlower := D.actual_owner_radial_lower hR o
-  have heq : Capacity.U*Capacity.ownerDistance (D.arc o) =
-      Real.cos (Real.pi*D.arc o)-
-        Real.sqrt (Capacity.U^2-Real.sin (Real.pi*D.arc o)^2) := by
-    dsimp [Capacity.ownerDistance]
-    field_simp [show Capacity.U ≠ 0 by norm_num [Capacity.U]]
+  have heq : DiskCovering.N21.Lower.Classification.Capacity.U*DiskCovering.N21.Lower.Classification.Capacity.ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o) =
+      Real.cos (Real.pi*(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)-
+        Real.sqrt (DiskCovering.N21.Lower.Classification.Capacity.U^2-Real.sin (Real.pi*(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)^2) := by
+    dsimp [DiskCovering.N21.Lower.Classification.Capacity.ownerDistance]
+    field_simp [show DiskCovering.N21.Lower.Classification.Capacity.U ≠ 0 by norm_num [DiskCovering.N21.Lower.Classification.Capacity.U]]
   rw [heq] at hlower
   linarith
 
@@ -174,4 +175,4 @@ theorem b12_exact_resources (hB : D.B=12) :
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

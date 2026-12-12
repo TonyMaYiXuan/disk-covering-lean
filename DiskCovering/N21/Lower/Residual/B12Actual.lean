@@ -20,9 +20,9 @@ meta import DiskCovering.N21.Lower.Residual.B12Sound
 /-! Actual finite B12 evaluation gates and the resulting whole-angle
 43-rod obstruction. -/
 
-namespace DiskCovering.N21.Residual.B12Actual
+namespace DiskCovering.N21.Lower.Residual.B12Actual
 
-open B12Data
+open DiskCovering.N21.Lower.Residual.B12Data
 open scoped BigOperators
 
 set_option maxRecDepth 100000 in
@@ -59,13 +59,13 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem actual_rods_binding : ∀ (j : Fin 38) (k : Fin 43),
     ((rods j k).1.val, (rods j k).2.val) =
-      PhysicalGraphs.b12Rod (zeroSet j) k.val := by
+      DiskCovering.N21.Lower.Residual.PhysicalGraphs.b12Rod (zeroSet j) k.val := by
   native_decide
 
-theorem actual_check_all : ∀ j : Fin 38, B12Data.check j = true :=
+theorem actual_check_all : ∀ j : Fin 38, DiskCovering.N21.Lower.Residual.B12Data.check j = true :=
   check_of_blocks block0_checked block1_checked block2_checked block3_checked block4_checked
 
-theorem actual_check (j : Fin 38) : B12Data.check j = true :=
+theorem actual_check (j : Fin 38) : DiskCovering.N21.Lower.Residual.B12Data.check j = true :=
   actual_check_all j
 
 /-- For every one of the 38 physical anchor maps and every point of its
@@ -75,21 +75,21 @@ theorem not_realizable (j : Fin 38) (x : Fin 12 → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 1)
     (z : Fin 37 → Point) (ρ : ℝ)
     (hρ : 0 ≤ ρ) (hsmall : ρ ≤ (U : ℝ))
-    (hanchor : ∀ i, z ((actual j).anchor i) = AngleEnergy.point (angles j) x i)
+    (hanchor : ∀ i, z ((actual j).anchor i) = DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x i)
     (hrods : ∀ k, sqDist (z (rods j k).1) (z (rods j k).2) ≤ ρ ^ 2) : False := by
   have hanchors : ∀ k : Fin 66,
       sqDist (z (anchor (pairs k).1)) (z (anchor (pairs k).2)) =
-      sqDist (AngleEnergy.point (angles j) x (pairs k).1)
-        (AngleEnergy.point (angles j) x (pairs k).2) := by
+      sqDist (DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x (pairs k).1)
+        (DiskCovering.N21.Lower.Residual.AngleEnergy.point (angles j) x (pairs k).2) := by
     intro k
     change sqDist (z ((actual j).anchor (pairs k).1))
       (z ((actual j).anchor (pairs k).2)) = _
     rw [hanchor,hanchor]
-  have h := B12Sound.sound_distances j (actual_check j) x hx hs z (ρ^2) hanchors hrods
+  have h := DiskCovering.N21.Lower.Residual.B12Sound.sound_distances j (actual_check j) x hx hs z (ρ^2) hanchors hrods
   have hsmall' : ρ^2 ≤ ((angles j).target : ℝ) := by
     change ρ^2 ≤ ((U^2 : ℚ) : ℝ)
     push_cast
     exact pow_le_pow_left₀ hρ hsmall 2
   exact (not_lt_of_ge hsmall') h
 
-end DiskCovering.N21.Residual.B12Actual
+end DiskCovering.N21.Lower.Residual.B12Actual

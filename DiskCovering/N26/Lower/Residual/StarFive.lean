@@ -5,22 +5,25 @@ public import DiskCovering.N26.Lower.Residual.StarFiveData
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Basic (length length_sq)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Minimality UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier
-open InteriorVoronoiDegree VectorAngle ShellTurns Envelope
+open DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Residual.Star.Envelope
 open scoped Classical BigOperators
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 private theorem source_row {z : Fin D.m} (hz : deepSites D.center={z}) (i : Fin C.cycle.length)
     (d : Bool) {m : ℕ} (hM : m=1 ∨ m=2) :
     let j := shellSlot C i d
     angle (witness C i) (site C j)+shellCharge C z j+ownerCost (ownerRadius (D:=D) (ownerLabel C i))/m
       ≤(shellLimit (nearFlag C z j):ℝ)+(if m=2 then (repeatFix:ℝ)/2 else 0) := by
-  have row := verifyCode_sound FiveData.accepted (originalAssociation C hz i d) hM
-  dsimp [Association.value,originalAssociation,Association.star,shellCharge,testCost,deepCost,nearFlag,
+  have row := verifyCode_sound Envelope.FiveData.accepted (originalAssociation C hz i d) hM
+  dsimp [Envelope.Association.value,originalAssociation,Envelope.Association.star,shellCharge,testCost,deepCost,nearFlag,
     deepDist,shellRadius] at row ⊢
   rw [length_sq] at row
   simp only [decide_eq_true_eq] at row
@@ -117,4 +120,4 @@ theorem five_impossible (hm : D.m=26) (hb : D.B=17) {z : Fin D.m} (hz : deepSite
     linarith only [fund,sum,un,os,lower,Real.pi_gt_d20]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

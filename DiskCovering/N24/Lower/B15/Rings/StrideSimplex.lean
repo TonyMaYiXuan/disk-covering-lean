@@ -4,7 +4,7 @@ public import DiskCovering.N24.Lower.B15.Rings.StrideGeometry
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.StrideGeometry
+namespace DiskCovering.N24.Lower.B15.Rings.StrideGeometry
 open scoped BigOperators
 noncomputable section
 
@@ -51,4 +51,4 @@ theorem simplex {K : ℕ} (pos : 0<K) (c g : Fin K→ℝ) (paid : ∀ j,g j≤c 
   simp only [vertex,mul_sub,Finset.sum_sub_distrib,←Finset.sum_mul,total,one_mul,weighted,mul_comm (excess c)]
 
 end
-end DiskCovering.N24.B15.Rings.StrideGeometry
+end DiskCovering.N24.Lower.B15.Rings.StrideGeometry

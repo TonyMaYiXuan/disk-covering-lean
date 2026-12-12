@@ -10,11 +10,12 @@ public import DiskCovering.N25.Lower.B15.K9.Exterior.WindowFrame
 edge is either a genuine original incidence or equality of its endpoints.
 The two original owner rods always use the same outside orientation. -/
 
-namespace DiskCovering.N25.B15.EightAnnulus.Layout
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi NineExterior
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi K9.Exterior.NineExterior
 open DoubleFan.Balanced (Site Shell Anchor)
-open NineExterior.SupportOrder
+open K9.Exterior.SupportOrder.NineExterior
 
 abbrev Word := Shell → Nat
 
@@ -48,7 +49,7 @@ structure Pattern where
 def Pattern.side (p : Pattern) (i : Shell) : Bool := decide (p.length.val+2≤(i-p.cap).val)
 def Pattern.onFan (p : Pattern) (i : Shell) (a : Anchor) : Bool := decide
   (a=left p.word i ∨ a=right p.word i ∨
-    Arc.position (left p.word i) a≤p.word i ∧ p.marked≠some a)
+    K9.Exterior.SupportOrder.NineExterior.Arc.position (left p.word i) a≤p.word i ∧ p.marked≠some a)
 
 def Pattern.ownerEdge (p : Pattern) (a b : Anchor) : Bool := decide
   (b=a+1 ∨ a=b+1 ∨
@@ -64,14 +65,14 @@ def Pattern.edge (p : Pattern) (u v : Site) : Bool :=
   | _,_ => false
 
 structure Realized {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=15) (p : Pattern) where
-  frame : BoundaryPhase.CyclicMap 15
+  frame : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15
   sites : Site ↪ Fin C.m
   owners : ∀i, sites (out i)=C.boundary.owner (Fin.cast hB.symm
     (⟨frame.index i.val,frame.index_lt _⟩ : Fin 15))
-  edges : ∀ i j, p.edge i j=true → EightAnnulus.Touch C (sites i) (sites j)
+  edges : ∀ i j, p.edge i j=true → DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Touch C (sites i) (sites j)
 
 structure Map where
-  owners : BoundaryPhase.CyclicMap 15
+  owners : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15
   centers : Array Site
 
 instance : Inhabited Map := ⟨⟨⟨0,false⟩,#[]⟩⟩
@@ -101,7 +102,7 @@ theorem good_sound {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {p 
 noncomputable section
 
 theorem mapped_owner {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
-    (sites : Site → Fin C.m) (frame : BoundaryPhase.CyclicMap 15)
+    (sites : Site → Fin C.m) (frame : DiskCovering.Geometry.Rod.BoundaryPhase.CyclicMap 15)
     (owners : ∀ i : Anchor,sites (out i)=C.boundary.owner (Fin.cast hB.symm
       (⟨frame.index i.val,frame.index_lt _⟩ : Fin 15))) (m : Map) (a : Anchor) (i : Site) (hi : i∈ownerPair a) :
     DoubleFan.Balanced.HasOwner C (originalIndex C hB (switchFrame frame m.owners) a) (sites (m.apply i)) := by
@@ -119,7 +120,7 @@ theorem mapped_owner {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     · right
       apply congrArg C.boundary.owner
       apply Fin.ext
-      simpa only [originalIndex,RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,Fin.val_cast,hB] using h
+      simpa only [originalIndex,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,Fin.val_cast,hB] using h
   · obtain rfl := Finset.mem_singleton.mp hr
     let j := nextOuter a
     have hj : (a.val + 1) % 15 < 15 := Nat.mod_lt _ (by decide)
@@ -132,7 +133,7 @@ theorem mapped_owner {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     · right
       apply congrArg C.boundary.owner
       apply Fin.ext
-      simpa only [originalIndex,RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,Fin.val_cast,hB] using h
+      simpa only [originalIndex,DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next,Fin.val_mk,Fin.val_cast,hB] using h
 
 theorem endpoint_owner {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15} {p : Pattern}
     (D : Realized C hB p) (m : Map) (a : Anchor) (i : Site) (hi : i∈ownerPair a) :
@@ -141,9 +142,9 @@ theorem endpoint_owner {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
 
 theorem spectrum_impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
     {p : Pattern} (D : Realized C hB p) (m : Map) {entry : Entry}
-    (harmonic : entry.stress.check=true) {stars : Array Star} (costed : EightAnnulus.check entry stars=true)
+    (harmonic : entry.stress.check=true) {stars : Array Star} (costed : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.check entry stars=true)
     (matchAll : (List.finRange stars.size).all (fun i=>good p m stars[i.val]!)=true) : False := by
-  apply NineExterior.impossible entry.pairs harmonic
+  apply K9.Exterior.NineExterior.impossible entry.pairs harmonic
   apply ofNeighbors C hB entry stars costed (switchFrame D.frame m.owners)
     (fun i=>D.sites (m.apply i)) (endpoint_owner D m)
   intro f
@@ -154,4 +155,4 @@ theorem spectrum_impossible {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.coun
   exact good_sound D m _ (List.all_eq_true.mp matchAll i (List.mem_finRange i))
 
 end
-end DiskCovering.N25.B15.EightAnnulus.Layout
+end DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout

@@ -2,17 +2,17 @@ module
 
 public import DiskCovering.N16.Lower.Classification.Input
 public import DiskCovering.N16.Lower.Classification.FanFloydArray
-public import DiskCovering.N16.Lower.Residual.Forest.RuntimeInput
+public import DiskCovering.N16.Lower.Residual.RuntimeInput
 
 @[expose] public section
 
 /-! Pure construction of checked 2/4/6-rod angle bounds for an original case. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
-open DiskCovering.N16.Residual.Forest
 
-open DiskCovering.N16
+
+
 
 /-- There are 46 source slots in every original auxiliary case input. -/
 def caseRodAdj (B : ℕ) (faces : List Face) : Array (Array Bool) :=
@@ -90,11 +90,11 @@ def caseAngleCheck (k : Fin 176) : Bool :=
 including the same default at an out-of-range index. -/
 theorem caseAngleRuntime_difference (k : Fin 176) (i j : ℕ) :
     (((Residual.Forest.RuntimeInput.rowAt k).differenceNumerators.getD i #[]).getD j 0) =
-      (((Classification.Input.caseDifferenceNumerators k).getD i []).getD j 0) := by
+      (((Input.caseDifferenceNumerators k).getD i []).getD j 0) := by
   have h := (Residual.Forest.RuntimeInput.rowAt_binding k).2.2
   rw [←h]
   simp only [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD,
     List.getElem?_map, Array.getElem?_toList]
   cases (Residual.Forest.RuntimeInput.rowAt k).differenceNumerators[i]? <;> simp
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

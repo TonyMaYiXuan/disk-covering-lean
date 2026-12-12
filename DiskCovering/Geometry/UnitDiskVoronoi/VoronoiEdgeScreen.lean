@@ -8,9 +8,10 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 /-! A loop of retained edges screens the cells of sites on its winding side.
 The strict pair witnesses let us compare the turns at a deleted center and
 at a point in its cell that misses the retained disks. -/
-namespace DiskCovering.VoronoiEdgeScreen
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiEdgeScreen
+open DiskCovering.Geometry.Basic (blend dot sqNorm vsub)
 
-open SignedAngle UnitDiskVoronoi RadialNormalization VoronoiInteriorLink
+open Basic.SignedAngle Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators
 noncomputable section
 
@@ -21,12 +22,12 @@ theorem exists_strict_edge_witness {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (hi : i ∉ unitBoundaryCells c) (hij : (siteGraph c).Adj i j) :
     ∃ w, VoronoiCell c i w ∧ VoronoiCell c j w ∧
       ∀ k, k ≠ i → k ≠ j → sqDist w (c i) < sqDist w (c k) := by
-  obtain ⟨f, hfi, hfj⟩ := InteriorVoronoiDegree.neighbor_has_face h hi
-    (InteriorVoronoiDegree.mem_neighbors.mpr hij)
-  obtain ⟨g, hgf, hgi, hgj⟩ := InteriorVoronoiDegree.interior_edge_second_face h hi
+  obtain ⟨f, hfi, hfj⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbor_has_face h hi
+    (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hij)
+  obtain ⟨g, hgf, hgi, hgj⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face h hi
     f hfi hfj hij.1
   have hfg : f.witness ≠ g.witness := fun he =>
-    hgf ((VoronoiFace.witness_injective h.no_three_collinear h.no_four_cocircular
+    hgf ((DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.witness_injective h.no_three_collinear h.no_four_cocircular
       h.no_boundary_circumcenter he).symm)
   obtain ⟨hwi, hwj, htwo⟩ := pair_shared_edge_strict_interior_has_exactly_two_owners
     c h.no_three_collinear hij.1 hfg (f.witness_mem h.no_three_collinear i hfi) (f.witness_mem h.no_three_collinear j hfj)
@@ -46,10 +47,10 @@ def cycleTurn {n : ℕ} (a : Fin n → Point) (next : Equiv.Perm (Fin n)) (x : P
   ∑ i, edgeTurn x (a i) (a (next i))
 
 private theorem distance_nonneg (a b : Point) : 0 ≤ sqDist a b :=
-  RadialCapCore.sqDist_nonneg a b
+  Radial.RadialCapCore.sqDist_nonneg a b
 
 private theorem distance_self (a : Point) : sqDist a a = 0 :=
-  (RadialCapCore.sqDist_eq_zero_iff a a).mpr rfl
+  (Radial.RadialCapCore.sqDist_eq_zero_iff a a).mpr rfl
 
 private theorem disk_halfPlane {q x v : Point} (h : sqDist q v < sqDist x q) :
     0 < dot (vsub q x) (vsub v x) := by
@@ -161,7 +162,7 @@ theorem cycleTurn_eq_of_uncovered {n : ℕ} {a w : Fin n → Point}
     rw [distance_self]
     apply lt_of_le_of_ne (distance_nonneg (a i) z)
     intro he
-    have heq := (RadialCapCore.sqDist_eq_zero_iff _ _).mp he.symm
+    have heq := (Radial.RadialCapCore.sqDist_eq_zero_iff _ _).mp he.symm
     exact (ne_of_lt (hstrict i)) (congrArg (sqDist (w i)) heq)
   have hz (i : Fin n) : sqDist z z ≤ sqDist z (a i) := by
     rw [distance_self]
@@ -198,4 +199,4 @@ theorem cycleTurn_eq_of_uncovered {n : ℕ} {a w : Fin n → Point}
   simp only [hedge, Finset.sum_sub_distrib, Equiv.sum_comp next offset, sub_self]
 
 end
-end DiskCovering.VoronoiEdgeScreen
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiEdgeScreen

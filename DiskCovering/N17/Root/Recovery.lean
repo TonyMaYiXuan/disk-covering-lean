@@ -10,6 +10,7 @@ public import DiskCovering.N17.Root.Bounds
 provides the centers, rods, anchors, squared radius and multipliers. -/
 
 namespace DiskCovering.N17.Root
+open Geometry.Basic (sqNorm)
 
 open SparseQuadratic
 

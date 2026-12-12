@@ -7,13 +7,13 @@ public import DiskCovering.Exact.Root.IntegerDifferenceBoundsSound
 
 /-! Negative circuits on fifteen ordered, real switch phases. -/
 
-namespace DiskCovering.N25.B15.NineExterior.WindowReplay
+namespace DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay
 
-open Classification CentralPatchBoundary SwitchPaths IntegerDifferenceBounds
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.SwitchPaths Exact.Root.IntegerDifferenceBounds
 noncomputable section
 
 variable {ρ : ℝ} (C : Prepared25 ρ) (D : Data C.center C.centralBlock)
-    (P : NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
+    (P : Core.NineCore.Actual.Parameters C) (hB : C.boundary.count=15)
 
 def original (j : Fin 15) : Fin C.boundary.count := Fin.cast hB.symm j
 def angle (j : Fin 15) : ℝ := (scale : ℝ)*C.boundary.turns (original C hB j).succ
@@ -45,14 +45,14 @@ def Row.edge (row : Row) : Edge 15 :=
 def Role (s : ∀i : Fin D.size, Sector C D i) (row : Row) : Prop :=
   let a := original C hB row.a
   let b := original C hB row.b
-  let v := PhysicalWord.edge C D P
+  let v := DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.PhysicalWord.edge C D P
   match row.kind with
   | .rise => width row.a row.b ≤ 1
   | .monotone => True
   | .same i => row.budget=true ∧
-      Sector.sees C D (s (v i)) a ∧ Sector.sees C D (s (v i)) b
-  | .linked i j => row.budget=true ∧ UnitDiskVoronoi.VoronoiAdjacent C.center (D.vertex (v i)) (D.vertex (v j)) ∧
-      Sector.sees C D (s (v i)) a ∧ Sector.sees C D (s (v j)) b
+      SwitchPaths.Sector.sees C D (s (v i)) a ∧ SwitchPaths.Sector.sees C D (s (v i)) b
+  | .linked i j => row.budget=true ∧ DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAdjacent C.center (D.vertex (v i)) (D.vertex (v j)) ∧
+      SwitchPaths.Sector.sees C D (s (v i)) a ∧ SwitchPaths.Sector.sees C D (s (v j)) b
 
 private theorem unwrap (a b : Fin 15) :
     angle C hB b-angle C hB a=(scale : ℝ)*turn C (original C hB a) (original C hB b)-(seam a b : ℝ) := by
@@ -65,7 +65,7 @@ private theorem width_original (a b : Fin 15) :
 
 private theorem minor {row : Row} (h : row.budget=true)
     (short : ShortTurn C row.cap (original C hB row.a) (original C hB row.b)) :
-    turn C (original C hB row.a) (original C hB row.b)≤(AngularCaps.cap row.cap : ℝ) := by
+    turn C (original C hB row.a) (original C hB row.b)≤(Classification.AngularCaps.cap row.cap : ℝ) := by
   have cost : (width row.a row.b : ℝ)*(ticks 0 : ℝ)+(ticks row.cap : ℝ)≤(scale : ℝ) := by
     exact_mod_cast (of_decide_eq_true h :
         (width row.a row.b : Int)*ticks 0+ticks row.cap≤scale)
@@ -83,7 +83,7 @@ theorem edge_bound (steps : TwoSteps C) (s : ∀i : Fin D.size,Sector C D i) (ro
   have full := (C.full_central_of_budget (by rw [hB,P.shell,P.deep])).2
   let a := original C hB row.a
   let b := original C hB row.b
-  have rewriteUp (h : turn C a b≤(AngularCaps.cap row.cap : ℝ)) :
+  have rewriteUp (h : turn C a b≤(Classification.AngularCaps.cap row.cap : ℝ)) :
       angle C hB row.b-angle C hB row.a≤((ticks row.cap-seam row.a row.b : Int) : ℝ) := by
     rw [unwrap,Int.cast_sub,ticks_eq]
     exact sub_le_sub_right (mul_le_mul_of_nonneg_left h (by norm_num [scale])) _
@@ -103,7 +103,7 @@ theorem edge_bound (steps : TwoSteps C) (s : ∀i : Fin D.size,Sector C D i) (ro
     have wid : width a b≤1 := by simpa only [a,b,width_original] using valid
     have wid' : (width a b : ℝ)≤1 := by exact_mod_cast wid
     simp only [Row.cap,eqn]
-    have pos : 0≤(AngularCaps.cap 0 : ℝ) := by norm_num [AngularCaps.cap]
+    have pos : 0≤(Classification.AngularCaps.cap 0 : ℝ) := by norm_num [Classification.AngularCaps.cap]
     exact bnd.trans (by simpa using mul_le_mul_of_nonneg_right wid' pos)
   | same i =>
     simp only [Role,eqn] at valid
@@ -156,4 +156,4 @@ theorem impossible (steps : TwoSteps C) (s : ∀i : Fin D.size,Sector C D i) (ro
   simp [fails,eqn] at checked
 
 end
-end DiskCovering.N25.B15.NineExterior.WindowReplay
+end DiskCovering.N25.Lower.B15.K9.Exterior.NineExterior.WindowReplay

@@ -18,9 +18,9 @@ Every accepted row is checked face by face against the full physical wheel
 formula. No claim that a source has a matching fan word is used as a
 substitute for checking its actual original-label face triples.
 -/
-namespace DiskCovering.N23.Candidate.WheelCatalogue
+namespace DiskCovering.N23.Lower.Candidate.WheelCatalogue
 open scoped BigOperators
-open Residual
+open DiskCovering.N23.Lower.Residual
 
 abbrev Fan := Fin 7 → ℕ
 
@@ -183,4 +183,4 @@ theorem classification (f : Fan) (hf : Admissible f) :
 theorem bad_source_rejected : matchCheck (fun _ => 2) ⟨0,false⟩
     ⟨3,0,15,22,[2,2,2,2,2,2,2],0,[(0,0,0)]⟩ = false := by native_decide
 
-end DiskCovering.N23.Candidate.WheelCatalogue
+end DiskCovering.N23.Lower.Candidate.WheelCatalogue

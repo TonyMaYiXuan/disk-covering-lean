@@ -8,8 +8,8 @@ meta import DiskCovering.N23.Lower.Classification.EarSevenBudget
 /-! Ordering the actual degree-five origin star. Two adjacent patch faces
 occupy the last two places after a rotation; no triangulation is enumerated.
 All five original faces and all ten physical endpoint incidences remain. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
-open UnitDiskVoronoi VoronoiStarBudget FiniteCyclicList
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -194,4 +194,4 @@ def patchEquiv : Fin 2 ≃ PatchFace D S := Equiv.ofBijective C.patchFace (by
 
 end AdjacentCycle
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

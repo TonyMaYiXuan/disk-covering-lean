@@ -12,11 +12,12 @@ same incidence cycle; the optional inner reflection only relabels inner
 vertices.  Neither operation assumes a reflection symmetry of the points.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteDirectedCycles
-open DiskCovering.FiniteCyclicList
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 open scoped BigOperators
 
 noncomputable section
@@ -216,8 +217,9 @@ theorem edgeIndex_bijective {L n : ℕ} (hn : 3 ≤ n) (w : Fin L → Fin n)
 end MixedWordIndex
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
-open MixedWordIndex
+open DiskCovering.N17.Lower.Classification.MixedWordIndex
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G) (R : G.OuterRingData)
 
@@ -246,7 +248,7 @@ theorem mixed_word_length : S.edgeCycle.length = R.count + S.cycle.length := by
     invFun := fun t => ⟨t.val, (hcomp t.val).mpr t.property⟩
     left_inv := by intro t; rfl
     right_inv := by intro t; rfl }
-  apply FiniteAnnularWord.length_of_partition_bijections P
+  apply DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord.length_of_partition_bijections P
     (edgeIndex (S.outerWord R) (S.outer_projection_step R))
     (fun t => edgeIndex S.innerWord (S.inner_projection_step R) (eqInner t))
   · exact edgeIndex_bijective R.count_ge_three (S.outerWord R)
@@ -313,6 +315,7 @@ theorem forwardFrame_exists : Nonempty (S.ForwardFrame R) := by
         inner_forward := reverse_of_backward S.innerWord hi }⟩
 
 namespace ForwardFrame
+open DiskCovering.Geometry.Basic (length)
 
 variable {S R} (F : S.ForwardFrame R)
 
@@ -502,7 +505,7 @@ end ForwardFrame
 is a bijection onto *all* actual mixed faces.  Coordinate relabellings are
 recorded explicitly so the consumer can build the same actual rods. -/
 structure NormalizedMixedWord where
-  word : FiniteAnnularWord.OrderedWord R.count S.cycle.length
+  word : DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord.OrderedWord R.count S.cycle.length
   length_eq : word.length = S.edgeCycle.length
   outerLabel : Equiv.Perm (Fin R.count)
   outerLabel_forward : ∀ i, outerLabel (finRotate R.count i) = finRotate R.count (outerLabel i)
@@ -555,7 +558,7 @@ def normalizedMixedWord : S.NormalizedMixedWord R := by
       dsimp only [out, inn]
       rw [hcutNext, ho, hi]
       exact ⟨rfl, rfl⟩
-  let W : FiniteAnnularWord.OrderedWord R.count S.cycle.length := {
+  let W : DiskCovering.Geometry.FiniteComplex.FiniteAnnularWord.OrderedWord R.count S.cycle.length := {
     outer_pos := by have := R.count_ge_three; omega
     inner_ge_two := by have := S.length_ge_three; omega
     length := S.edgeCycle.length
@@ -587,6 +590,7 @@ def normalizedMixedWord : S.NormalizedMixedWord R := by
   simpa only [out, inn, Equiv.apply_symm_apply, hcutNext] using hm
 
 namespace NormalizedMixedWord
+open DiskCovering.Geometry.Basic (length)
 
 variable {S R} (N : S.NormalizedMixedWord R)
 
@@ -666,4 +670,4 @@ end NormalizedMixedWord
 end SupportedCycle
 
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

@@ -17,9 +17,9 @@ listed interval contains a root is needed: every real root is transported
 into one of the retained intervals by `root_covered`.
 -/
 
-namespace DiskCovering.PositiveBasisRootCover
+namespace DiskCovering.N23.Lower.Exact.PositiveBasisRootCover
 
-open PolynomialListCertificate
+open DiskCovering.Exact.Root.PolynomialListCertificate
 
 abbrev Poly := List ℚ
 
@@ -238,4 +238,4 @@ theorem root_covered {p : Poly} {start finish : ℚ} {segments : List Segment}
         exact ⟨t,by simp [ht],hret,hxt⟩
 
 
-end DiskCovering.PositiveBasisRootCover
+end DiskCovering.N23.Lower.Exact.PositiveBasisRootCover

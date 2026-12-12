@@ -12,7 +12,7 @@ Vertices 0..15 are anchors; 16..40 are centers; 41..72 are common face
 witnesses. The 128 oriented rods are exactly the original JSON input.
 This module has no radius, harmonic, or lower-bound assumptions. -/
 
-namespace DiskCovering.N25.Candidate
+namespace DiskCovering.N25.Lower.Candidate
 
 abbrev Anchor := Fin 16
 abbrev Vertex := Fin 73
@@ -215,4 +215,4 @@ structure Realization (θ : Angle) (z : Vertex → Point) (ρ : ℝ) : Prop wher
   anchor : ∀ i : Anchor, z (Fin.castAdd 57 i) = circlePoint (θ i)
   rods : ∀ e : Edge, sqDist (z (edges e).1) (z (edges e).2) ≤ ρ ^ 2
 
-end DiskCovering.N25.Candidate
+end DiskCovering.N25.Lower.Candidate

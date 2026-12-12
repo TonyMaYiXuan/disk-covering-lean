@@ -9,15 +9,15 @@ public import DiskCovering.Exact.Interval.IntervalArithmetic
 Only the two rational endpoints and the possible half-turn minimum occur.
 This is an analytic interval theorem, not a sampling argument. -/
 
-namespace DiskCovering.UnitTurnCosine
-open DiskCovering.Interval
+namespace DiskCovering.Exact.Interval.UnitTurnCosine
+
 
 def bounds (lo hi : ℚ) : Bounds :=
   ⟨if lo ≤ 1/2 ∧ 1/2 ≤ hi then -1
-    else min (RationalTrig.cosTurnBounds lo).1
-      (RationalTrig.cosTurnBounds hi).1,
-   max (RationalTrig.cosTurnBounds lo).2
-     (RationalTrig.cosTurnBounds hi).2⟩
+    else min (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds lo).1
+      (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds hi).1,
+   max (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds lo).2
+     (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds hi).2⟩
 
 def check (lo hi lower upper : ℚ) : Bool :=
   decide (0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ 1 ∧
@@ -56,15 +56,15 @@ theorem bounds_sound (lo hi : ℚ)
   have hloR : (0 : ℝ) ≤ lo := by exact_mod_cast hlo
   have hhiR : (hi : ℝ) ≤ 1 := by exact_mod_cast hhi
   have hlohi : (lo : ℝ) ≤ hi := by exact_mod_cast horder
-  have cl := RationalTrig.cosTurn_enclosed lo ⟨hlo, horder.trans hhi⟩
-  have ch := RationalTrig.cosTurn_enclosed hi ⟨hlo.trans horder, hhi⟩
+  have cl := DiskCovering.Exact.Interval.RationalTrig.cosTurn_enclosed lo ⟨hlo, horder.trans hhi⟩
+  have ch := DiskCovering.Exact.Interval.RationalTrig.cosTurn_enclosed hi ⟨hlo.trans horder, hhi⟩
   constructor
   · by_cases hm : lo ≤ 1/2 ∧ 1/2 ≤ hi
     · simpa [bounds, hm, ← one_div] using Real.neg_one_le_cos (2 * Real.pi * u)
-    · have hlower : (bounds lo hi).lo ≤ (RationalTrig.cosTurnBounds lo).1 := by
+    · have hlower : (bounds lo hi).lo ≤ (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds lo).1 := by
         simp only [bounds, hm, ↓reduceIte]
         exact min_le_left _ _
-      have hupper : (bounds lo hi).lo ≤ (RationalTrig.cosTurnBounds hi).1 := by
+      have hupper : (bounds lo hi).lo ≤ (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds hi).1 := by
         simp only [bounds, hm, ↓reduceIte]
         exact min_le_right _ _
       by_cases hh : hi ≤ 1/2
@@ -73,7 +73,7 @@ theorem bounds_sound (lo hi : ℚ)
           norm_num at hhR ⊢
           exact hhR
         exact (show ((bounds lo hi).lo : ℝ) ≤
-          (RationalTrig.cosTurnBounds hi).1 by exact_mod_cast hupper).trans
+          (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds hi).1 by exact_mod_cast hupper).trans
           (ch.1.trans (antitone_half (hloR.trans hu.1) hu.2 hhR))
       · have hl : 1/2 ≤ lo := by
           have hnot : ¬ lo ≤ 1/2 := fun h => hm ⟨h, le_of_not_ge hh⟩
@@ -83,11 +83,11 @@ theorem bounds_sound (lo hi : ℚ)
           norm_num at hlR ⊢
           exact hlR
         exact (show ((bounds lo hi).lo : ℝ) ≤
-          (RationalTrig.cosTurnBounds lo).1 by exact_mod_cast hlower).trans
+          (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds lo).1 by exact_mod_cast hlower).trans
           (cl.1.trans (monotone_half hlR hu.1 (hu.2.trans hhiR)))
-  · have hlower : (RationalTrig.cosTurnBounds lo).2 ≤ (bounds lo hi).hi :=
+  · have hlower : (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds lo).2 ≤ (bounds lo hi).hi :=
       le_max_left _ _
-    have hupper : (RationalTrig.cosTurnBounds hi).2 ≤ (bounds lo hi).hi :=
+    have hupper : (DiskCovering.Exact.Interval.RationalTrig.cosTurnBounds hi).2 ≤ (bounds lo hi).hi :=
       le_max_right _ _
     by_cases hm : u ≤ 1/2
     · exact (antitone_half hloR hu.1 hm).trans
@@ -118,4 +118,4 @@ theorem negative_sound (lo hi lower upper : ℚ)
   simpa only [mul_neg, Real.cos_neg] using sound (-hi) (-lo) lower upper h (-u) hn
 
 end
-end DiskCovering.UnitTurnCosine
+end DiskCovering.Exact.Interval.UnitTurnCosine

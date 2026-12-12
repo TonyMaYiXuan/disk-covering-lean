@@ -14,9 +14,11 @@ public import DiskCovering.N25.Lower.Classification.BoundaryArcBounds
 block. The degree counts distinct actual neighbors, and every pair of outer
 neighbors retains its original cyclic span. -/
 
-namespace DiskCovering.N25.Classification.B14Satellite
+namespace DiskCovering.N25.Lower.Classification.B14Satellite
+open DiskCovering.Geometry.Basic (cross sqNorm sqNorm_nonneg vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open TwoLayerBoundaryCount UnitDiskVoronoi CentralRootBlock InteriorVoronoiDegree
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators Classical
 noncomputable section
 
@@ -26,7 +28,7 @@ theorem at_most_one_inner_neighbor {ρ : ℝ} (C : Prepared25 ρ)
     ((neighbors C.center y)\unitBoundaryCells C.center).card≤1 := by
   classical
   let v : InteriorVertex C.center := ⟨y,(Finset.mem_sdiff.mp hy).1⟩
-  have hv : v∉RootBlock.block (adj C.center) C.originSite :=
+  have hv : v∉Combinatorics.RootBlock.block (adj C.center) C.originSite :=
     fun h => (Finset.mem_sdiff.mp hy).2 ((mem_originalBlock C.originSite v).mpr h)
   have inner {a : Fin C.m} (ha : a∈neighbors C.center y\unitBoundaryCells C.center) :
       a∈C.centralBlock := by
@@ -39,7 +41,7 @@ theorem at_most_one_inner_neighbor {ρ : ℝ} (C : Prepared25 ρ)
   intro a ha b hb
   let A : InteriorVertex C.center := ⟨a,C.centralCutData.interior (inner ha)⟩
   let B : InteriorVertex C.center := ⟨b,C.centralCutData.interior (inner hb)⟩
-  have he := RootBlock.outside_neighbor_unique (adj C.center) (adj_symm C.center) hv
+  have he := Combinatorics.RootBlock.outside_neighbor_unique (adj C.center) (adj_symm C.center) hv
     ((mem_originalBlock C.originSite A).mp (inner ha)) ((mem_originalBlock C.originSite B).mp (inner hb))
     (mem_neighbors.mp (Finset.mem_sdiff.mp ha).1) (mem_neighbors.mp (Finset.mem_sdiff.mp hb).1)
   exact congrArg Subtype.val he
@@ -48,7 +50,7 @@ theorem outer_neighbor_count {ρ : ℝ} (C : Prepared25 ρ)
     (hp : (interiorSites C.center\C.centralBlock).card=1) {y : Fin C.m}
     (hy : y∈interiorSites C.center\C.centralBlock) :
     3≤((neighbors C.center y)∩unitBoundaryCells C.center).card := by
-  have cnt := InteriorVoronoiDegree.interior_degree_at_least_four C.normalizedCover C.private_points y
+  have cnt := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_degree_at_least_four C.normalizedCover C.private_points y
     (mem_interiorSites.mp (Finset.mem_sdiff.mp hy).1)
   have h := Finset.card_sdiff_add_card_inter (neighbors C.center y) (unitBoundaryCells C.center)
   have hi := at_most_one_inner_neighbor C hp hy
@@ -58,31 +60,31 @@ theorem outer_pair_span {ρ : ℝ} (C : Prepared25 ρ) (hb : C.boundary.count=14
     {y : Fin C.m} {i j : Fin C.boundary.count}
     (hi : C.boundary.owner i∈neighbors C.center y)
     (hj : C.boundary.owner j∈neighbors C.center y) :
-    BoundaryPathSpan.cyclicSpan i j≤3 := by
-  let G := VoronoiInteriorLink.siteGraph C.center
+    DiskCovering.Geometry.Radial.BoundaryPathSpan.cyclicSpan i j≤3 := by
+  let G := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.center
   have ei : G.Adj y (C.boundary.owner i) := mem_neighbors.mp hi
   have ej : G.Adj y (C.boundary.owner j) := mem_neighbors.mp hj
   let path : G.Walk (C.boundary.owner i) (C.boundary.owner j) := .cons ei.symm (.cons ej .nil)
-  have h := BoundaryArcBounds.two_step_owner_span C path (by simp [path])
+  have h := DiskCovering.N25.Lower.Classification.BoundaryArcBounds.two_step_owner_span C path (by simp [path])
   omega
 
 def outerIndices {ρ : ℝ} (C : Prepared25 ρ) (y : Fin C.m) : Finset (Fin C.boundary.count) :=
   Finset.univ.filter fun i => C.boundary.owner i ∈ neighbors C.center y
 
-private theorem window_check : FiniteCyclicWindow.check 14 3=true := by
+private theorem window_check : DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.check 14 3=true := by
   apply decide_eq_true
   intro c a b ha hb hab hh
   have hc := c.isLt
   have h1 := a.isLt
   have h2 := b.isLt
-  simp only [FiniteCyclicWindow.distance,FiniteCyclicWindow.lift,FiniteCyclicWindow.forward] at *
+  simp only [DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.distance,DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.lift,DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward] at *
   split_ifs at * <;> omega
 
 theorem outer_window {ρ : ℝ} (C : Prepared25 ρ) (hb : C.boundary.count=14) (y : Fin C.m) :
-    ∃ a : Fin C.boundary.count, ∀i∈outerIndices C y,FiniteCyclicWindow.forward a i≤3 := by
+    ∃ a : Fin C.boundary.count, ∀i∈outerIndices C y,DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward a i≤3 := by
   classical
-  have hC : FiniteCyclicWindow.check C.boundary.count 3=true := by rw [hb]; exact window_check
-  apply FiniteCyclicWindow.common_window hC C.boundary.count_pos
+  have hC : DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.check C.boundary.count 3=true := by rw [hb]; exact window_check
+  apply DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.common_window hC C.boundary.count_pos
   intro i hi j hj
   exact outer_pair_span C hb (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2
 
@@ -108,15 +110,15 @@ theorem three_or_four {ρ : ℝ} (C : Prepared25 ρ) (hb : C.boundary.count=14)
   have low := outer_neighbor_count C hp hy
   rw [← outer_image C y,Finset.card_image_of_injective _ C.boundary.owner_injective] at low
   obtain ⟨a,hw⟩ := outer_window C hb y
-  have inj : Function.Injective (FiniteCyclicWindow.forward a) := by
+  have inj : Function.Injective (DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward a) := by
     intro i j he
     apply Fin.ext
     have h1 := i.isLt
     have h2 := j.isLt
     have h3 := a.isLt
-    simp only [FiniteCyclicWindow.forward] at he
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward] at he
     split_ifs at he <;> omega
-  have sub : (outerIndices C y).image (FiniteCyclicWindow.forward a)⊆Finset.range 4 := by
+  have sub : (outerIndices C y).image (DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward a)⊆Finset.range 4 := by
     intro i hi
     obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hi
     exact Finset.mem_range.mpr (by have := hw j hj; omega)
@@ -131,17 +133,17 @@ theorem link_pair {ρ : ℝ} (C : Prepared25 ρ) {y v : Fin C.m}
     ∃ a b : Fin C.m, a≠b ∧ a∈neighbors C.center y ∧ b∈neighbors C.center y ∧
       VoronoiAdjacent C.center v a ∧ VoronoiAdjacent C.center v b := by
   classical
-  let V : VoronoiInteriorLink.Neighbor C.center y := ⟨v,mem_neighbors.mp hv⟩
-  let G := VoronoiInteriorLink.activeLink C.center y
+  let V : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.Neighbor C.center y := ⟨v,mem_neighbors.mp hv⟩
+  let G := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink C.center y
   have card : (G.neighborFinset V).card=2 := by
     rw [G.card_neighborFinset_eq_degree]
-    exact VoronoiInteriorLink.activeLink_degree_two C.normalizedCover (mem_interiorSites.mp hy) V
+    exact DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_degree_two C.normalizedCover (mem_interiorSites.mp hy) V
   obtain ⟨a,b,hne,he⟩ := Finset.card_eq_two.mp card
   have ha : G.Adj V a := (G.mem_neighborFinset _ _).mp (by rw [he]; simp)
   have hb : G.Adj V b := (G.mem_neighborFinset _ _).mp (by rw [he]; simp)
   exact ⟨a.val,b.val,fun h => hne (Subtype.ext h),mem_neighbors.mpr a.property,
-    mem_neighbors.mpr b.property,(VoronoiInteriorLink.activeLink_edge_sites C.normalizedCover ha).2.2,
-    (VoronoiInteriorLink.activeLink_edge_sites C.normalizedCover hb).2.2⟩
+    mem_neighbors.mpr b.property,(DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_edge_sites C.normalizedCover ha).2.2,
+    (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.activeLink_edge_sites C.normalizedCover hb).2.2⟩
 
 /-- Every outer position in the link must have an adjacent occupied outer
 position: two inner link neighbors would contradict the root-block closure. -/
@@ -183,15 +185,15 @@ theorem endpoint_inner {ρ : ℝ} (C : Prepared25 ρ) {y : Fin C.m}
     · exact ⟨b,Finset.mem_sdiff.mpr ⟨hb,hB⟩,hvb⟩
   · exact ⟨a,Finset.mem_sdiff.mpr ⟨ha,hA⟩,hva⟩
 
-open FiniteBoundaryShift
+open DiskCovering.Geometry.FiniteComplex.FiniteBoundaryShift
 
 private theorem offset_forward {n : ℕ} (hn : n=14) (a b : Fin n) :
-    owner a (FiniteCyclicWindow.forward a b)=b := by
+    owner a (DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward a b)=b := by
   subst n
   apply Fin.ext
   have ha := a.isLt
   have hb := b.isLt
-  simp only [owner,FiniteCyclicWindow.forward,Fin.val_mk]
+  simp only [owner,DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward,Fin.val_mk]
   split_ifs <;> omega
 
 private theorem offset_injective {n : ℕ} (hn : n=14) (a : Fin n) {j k : Nat}
@@ -234,7 +236,7 @@ theorem position_shape {ρ : ℝ} (C : Prepared25 ρ) (hb : C.boundary.count=14)
   let S := shortPositions C y w
   have cover (i : Fin C.boundary.count) (hi : i∈outerIndices C y) :
       ∃ j∈S,owner w j.val=i := by
-    let j : Fin 4 := ⟨FiniteCyclicWindow.forward w i,by have := window i hi; omega⟩
+    let j : Fin 4 := ⟨DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.forward w i,by have := window i hi; omega⟩
     have hj : owner w j.val=i := offset_forward hb w i
     exact ⟨j,Finset.mem_filter.mpr ⟨Finset.mem_univ _,by rw [hj]; exact hi⟩,hj⟩
   have himage : S.image (fun j:Fin 4 => owner w j.val)=outerIndices C y := by
@@ -328,16 +330,16 @@ theorem outer_step (j : Nat) : VoronoiAdjacent C.center (S.outer j) (S.outer (j+
 
 theorem outer_face (j : Nat) (hj : j<S.size) :
     ({S.outer j,S.outer (j+1),y} : Finset (Fin C.m))∈voronoiFaces C.center :=
-  VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
     (S.outer_step j) (S.near (j+1) (by omega)).symm (S.near j (by omega))
 
 theorem first_face : ({S.bridge,S.outer 0,y} : Finset (Fin C.m))∈voronoiFaces C.center :=
-  VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
     (by simpa only [outer,Nat.add_zero] using S.bridge_first.symm) (S.near 0 (by omega)).symm
     (mem_neighbors.mp (Finset.mem_sdiff.mp S.bridge_mem).1)
 
 theorem last_face : ({S.outer S.size,S.bridge,y} : Finset (Fin C.m))∈voronoiFaces C.center :=
-  VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces C.normalizedCover C.private_points
     S.bridge_last (mem_neighbors.mp (Finset.mem_sdiff.mp S.bridge_mem).1).symm (S.near _ le_rfl)
 
 end Run
@@ -386,4 +388,4 @@ theorem edge_area_price (w a b c : Point) {r : ℝ}
     _ = _ := by ring
 
 end
-end DiskCovering.N25.Classification.B14Satellite
+end DiskCovering.N25.Lower.Classification.B14Satellite

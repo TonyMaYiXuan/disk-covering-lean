@@ -6,9 +6,10 @@ public import DiskCovering.Geometry.Rod.MeshCertificate
 @[expose] public section
 
 namespace DiskCovering.N22.Upper
+open Geometry.Basic (InTriangle blend common_witness_covers disk_contains_barycentric)
 noncomputable section
 
-open Construction
+open DiskCovering.N22.Root.Construction
 
 def LocalCovered (c s r : ℝ) (p : Point) : Prop :=
   ∃ i : Fin 6, sqDist p (localCenters c s r i) ≤ r^2

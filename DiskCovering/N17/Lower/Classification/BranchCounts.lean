@@ -9,15 +9,18 @@ Hamiltonian cycle are consequences of an arbitrary strict competitor.
 The remaining kernel and collar classification starts from this theorem.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.AngleIncrement
+open Geometry.UnitDiskVoronoi
+open Geometry.Basic.AngleIncrement
 open scoped BigOperators
 
 noncomputable section
 
 namespace SupportedCycle
+open Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -69,6 +72,8 @@ theorem branch_counts :
 end PreparedCover
 
 namespace SupportedCycle
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -111,4 +116,4 @@ theorem all_inner_sites (i : Fin 17) (hi : G.InnerSite i) :
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

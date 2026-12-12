@@ -12,10 +12,10 @@ which vanishes on every actual patch face therefore has zero integral on
 every original closed walk supported in that patch.
 -/
 
-namespace DiskCovering.VoronoiWalkChains
+namespace DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink
-open VoronoiCycleFilling VoronoiFaceCoefficients CentralBarrier TwoLayerBoundaryCount
+open Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceCoefficients CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -44,13 +44,13 @@ def endpoint {n : ℕ} (x : Fin n) : Fin n → ZMod 2 :=
 
 theorem incidence_atom {n : ℕ} {c : Fin n → Point} {x y : Fin n}
     (hxy : VoronoiAdjacent c x y) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin
+    (FiniteComplex.FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src VoronoiCycleFilling.Edge.dst).mulVecLin
       (atom (edgeOfAdjacent hxy)) = endpoint x + endpoint y := by
   funext v
   simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct]
   have he : (∑ e : Edge c,
-      FiniteCycleFilling.incidence Edge.src Edge.dst v e * atom (edgeOfAdjacent hxy) e) =
-      FiniteCycleFilling.incidence Edge.src Edge.dst v (edgeOfAdjacent hxy) := by
+      FiniteComplex.FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src VoronoiCycleFilling.Edge.dst v e * atom (edgeOfAdjacent hxy) e) =
+      FiniteComplex.FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src VoronoiCycleFilling.Edge.dst v (edgeOfAdjacent hxy) := by
     simp [atom]
   rw [he, incidence_entry]
   by_cases hvx : v = x
@@ -63,14 +63,14 @@ theorem incidence_atom {n : ℕ} {c : Fin n → Point} {x y : Fin n}
 
 theorem walkChain_boundary {n : ℕ} {c : Fin n → Point} {x y : Fin n}
     (p : (siteGraph c).Walk x y) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (walkChain p) =
+    (FiniteComplex.FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src VoronoiCycleFilling.Edge.dst).mulVecLin (walkChain p) =
       endpoint x + endpoint y := by
   induction p with
   | nil =>
     funext v
     simp
   | @cons x z y hxz p ih =>
-    change (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin
+    change (FiniteComplex.FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src VoronoiCycleFilling.Edge.dst).mulVecLin
       (atom (edgeOfAdjacent hxz) + walkChain p) = endpoint x + endpoint y
     rw [map_add, incidence_atom hxz, ih]
     funext v
@@ -81,7 +81,7 @@ theorem walkChain_boundary {n : ℕ} {c : Fin n → Point} {x y : Fin n}
 
 theorem closedWalk_cycle {n : ℕ} {c : Fin n → Point} {x : Fin n}
     (p : (siteGraph c).Walk x x) :
-    (FiniteCycleFilling.incidence Edge.src Edge.dst).mulVecLin (walkChain p) = 0 := by
+    (FiniteComplex.FiniteCycleFilling.incidence VoronoiCycleFilling.Edge.src VoronoiCycleFilling.Edge.dst).mulVecLin (walkChain p) = 0 := by
   rw [walkChain_boundary]
   funext v
   simp
@@ -189,4 +189,4 @@ theorem closed_integral_zero {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.VoronoiWalkChains
+end DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains

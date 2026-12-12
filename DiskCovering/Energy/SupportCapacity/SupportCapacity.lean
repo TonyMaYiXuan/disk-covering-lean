@@ -9,7 +9,7 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityProfile
 All five functions use the same actual radial coordinate. The physical
 right endpoint is included through proved continuity; finite tangent anchors
 range over the differentiable half-open interval, including a=0. -/
-namespace DiskCovering.SupportCapacity
+namespace DiskCovering.Energy.SupportCapacity
 
 open scoped BigOperators
 noncomputable section
@@ -198,4 +198,4 @@ theorem basicCapacity_right_continuous (kind : BasicKind) {r : ℝ}
 
 
 end
-end DiskCovering.SupportCapacity
+end DiskCovering.Energy.SupportCapacity

@@ -13,9 +13,10 @@ decomposition is asserted by this module.
 
 -/
 
-namespace DiskCovering.WheelTriangleGeometry
+namespace DiskCovering.Geometry.Wheel.WheelTriangleGeometry
+open DiskCovering.Geometry.Basic (cross dot length length_le_of_sq_le length_nonneg length_sq sqNorm vadd vsmul vsub)
 
-open WheelAreaCalculus WheelPriceSupport WheelAnchor
+open DiskCovering.Geometry.Wheel.WheelAreaCalculus DiskCovering.Geometry.Wheel.WheelPriceSupport DiskCovering.Geometry.Wheel.WheelAnchor
 noncomputable section
 
 def triangleArea (center p q : Point) : ℝ :=
@@ -256,8 +257,8 @@ theorem arcContribution_le_regular_support {r t alpha u : ℝ} {e center p q : P
     rw [← hpFrame, ← hqFrame, ← frame_sub, ← frame_sub,
       frame_dot he, frame_length he, frame_length he]
     exact hGram
-  exact WheelAnchor.arcContribution_le_regular_support hrlo hrhalf ht0 hthi hroot
+  exact DiskCovering.Geometry.Wheel.WheelAnchor.arcContribution_le_regular_support hrlo hrhalf ht0 hthi hroot
     ha0 hapi hu0 huhalf hnorm' hp' hq' hGram'
 
 end
-end DiskCovering.WheelTriangleGeometry
+end DiskCovering.Geometry.Wheel.WheelTriangleGeometry

@@ -4,14 +4,18 @@ public import DiskCovering.N26.Lower.Residual.StarMultiplicity
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle vsub)
+open Geometry.Radial (RadialStrictVoronoiCover sqDist_swap)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open N26.Residual.ShellTurns N26.Classification N26.Minimality UnitDiskVoronoi
-open Envelope CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree VectorAngle
+open DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.N26.Lower.Classification DiskCovering.N26.Lower.Minimality Geometry.UnitDiskVoronoi
+open DiskCovering.N26.Lower.Residual.Star.Envelope Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.InteriorVoronoiDegree Geometry.Basic.VectorAngle
 open scoped Classical BigOperators
 noncomputable section
 
-variable {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper} (C : D.ActualAngularCycle)
+variable {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper} (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 def ownerLabel (i : Fin C.cycle.length) := (C.support i).owner
 def shellRadius (i : Fin C.cycle.length) := length (scaledSite D.center (C.cycle.vertex i))
@@ -57,7 +61,7 @@ def shellSlot (i : Fin C.cycle.length) (second : Bool) : Fin C.cycle.length :=
 theorem three_rods (i : Fin C.cycle.length) (d : Bool) :
     sqDist (site C (shellSlot C i d)) (witness C i) ≤ workingUpper^2 ∧
       sqDist (D.center (D.boundary.owner (ownerLabel C i))) (witness C i) ≤ workingUpper^2 := by
-  let cov := RadialNormalization.covers_mono_radius D.covering D.rho_lt.le
+  let cov := Geometry.Radial.RadialNormalization.covers_mono_radius D.covering D.rho_lt.le
   constructor <;> rw [sqDist_swap] <;> apply cell_distance_le cov <;>
     apply (C.support i).outside.witness_mem D.normalizedCover.no_three_collinear <;>
     rw [(C.support i).outside_eq] <;> cases d <;> simp [shellSlot,ownerLabel]
@@ -113,11 +117,11 @@ def originalAssociation {z : Fin D.m} (hz : deepSites D.center={z}) (i : Fin C.c
 theorem endpoint_winding :
     2*Real.pi ≤ ∑ i : Fin C.cycle.length,
       (angle (witness C i) (site C i)+angle (witness C i) (site C (finRotate _ i))) := by
-  have W := ShellTurns.winding C
-  have compare (x y : Point) : SignedAngle.turn x y*(2*Real.pi)≤angle x y := by
-    unfold SignedAngle.turn
+  have W := DiskCovering.N26.Lower.Residual.ShellTurns.winding C
+  have compare (x y : Point) : Geometry.Basic.SignedAngle.turn x y*(2*Real.pi)≤angle x y := by
+    unfold Geometry.Basic.SignedAngle.turn
     rw [div_mul_cancel₀ _ (by positivity : (2*Real.pi)≠0)]
-    rw [←SignedAngle.abs_value]
+    rw [←Geometry.Basic.SignedAngle.abs_value]
     exact le_abs_self _
   have each (i : Fin C.cycle.length) :
       (first C i+second C i)*(2*Real.pi) ≤ angle (witness C i) (site C i)+
@@ -129,4 +133,4 @@ theorem endpoint_winding :
   linarith only [sum,mul_le_mul_of_nonneg_right W (by positivity : 0≤2*Real.pi)]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

@@ -8,9 +8,10 @@ public import DiskCovering.N12.Lower.Classification.OrbitCheck
 order.  Equality of these integers is thus an equality of the actual finite
 complexes; no hash collision or unproved data-decoding convention is used. -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.N12.Metric
+open DiskCovering.N12.Lower.Energy.Metric
 
 def littleEndian (base : ℕ) : List ℕ → ℕ
   | [] => 0
@@ -148,4 +149,4 @@ theorem stateCode_eq_implies_perm {B I : ℕ} {fs gs : List Face}
   rw [decode_map_faces hN fs hf',decode_map_faces hN gs hg'] at hd
   exact hd
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

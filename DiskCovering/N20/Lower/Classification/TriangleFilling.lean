@@ -12,9 +12,12 @@ face, whereas an omitted boundary owner's actual link has coefficient zero.
 Together with the three-disk argument and private frontier this proves that
 every actual three-clique has no other actual site strictly inside it. -/
 
-namespace DiskCovering.N20.Classification.IrredundantTriangles
+namespace DiskCovering.N20.Lower.Classification.IrredundantTriangles
+open Geometry.Basic (PreparedCover blend cross vsub)
+open Geometry.Rod (orient)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi SupportedCycle SupportedCycle.AngularStep
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle SupportedCycle.AngularStep
 open scoped BigOperators
 noncomputable section
 
@@ -42,9 +45,9 @@ variable {N : ℕ} {r : ℝ} (C : PreparedCover N r) (a b c : Fin C.m)
     (hca : VoronoiAdjacent C.center c a)
 
 theorem triangleRing_boundary :
-    SupportedCycle.actualDirectedBoundary (triangleRing C a b c hab hbc hca).filling=
+    DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary (triangleRing C a b c hab hbc hca).filling=
       {(a,b),(b,c),(c,a)} ∨
-    SupportedCycle.actualDirectedBoundary (triangleRing C a b c hab hbc hca).filling=
+    DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary (triangleRing C a b c hab hbc hca).filling=
       {(b,a),(c,b),(a,c)} := by
   have hh := (triangleRing C a b c hab hbc hca).oriented_boundary
   have hu : (Finset.univ : Finset (Fin 3)) = {0,1,2} := by decide
@@ -104,7 +107,7 @@ theorem triangleRing_boundary_avoids {p : Point}
     (hp : 0 < orient (C.center a) (C.center b) p ∧
       0 < orient (C.center b) (C.center c) p ∧
       0 < orient (C.center c) (C.center a) p) :
-    ∀ e ∈ SupportedCycle.actualDirectedBoundary (triangleRing C a b c hab hbc hca).filling,
+    ∀ e ∈ DiskCovering.N20.Lower.Classification.SupportedCycle.actualDirectedBoundary (triangleRing C a b c hab hbc hca).filling,
       ∀ t : ℝ,0 ≤ t → t ≤ 1 → blend t (C.center e.1) (C.center e.2) ≠ p := by
   have havoid {x y : Point} (hxy : 0 < orient x y p) (t : ℝ) : blend t x y ≠ p := by
     intro he
@@ -165,7 +168,7 @@ theorem triangleInside_no_boundary {R : ℝ} (D : Data R) (hRU : R ≤ radiusUpp
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_self b _)
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_singleton_self c))
     exact hnot (hi ▸ hsite)
-  have hzero := ActualRing.outer_face_zero D hRU E p hpouter hoff f hpf
+  have hzero := SupportedCycle.ActualRing.outer_face_zero D hRU E p hpouter hoff f hpf
   exact (Finset.mem_filter.mp hf).2 hzero
 
 theorem actual_three_clique_inside_empty {R : ℝ} (D : Data R) (hRU : R ≤ radiusUpper)
@@ -178,4 +181,4 @@ theorem actual_three_clique_inside_empty {R : ℝ} (D : Data R) (hRU : R ≤ rad
     (triangleInside_no_boundary D hRU a b c hab hbc hca)
 
 end
-end DiskCovering.N20.Classification.IrredundantTriangles
+end DiskCovering.N20.Lower.Classification.IrredundantTriangles

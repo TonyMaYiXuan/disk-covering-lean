@@ -4,9 +4,13 @@ public import DiskCovering.N26.Lower.B16.K9.WindingPacket
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine.WindingLinear
-open OriginalWinding PocketTurns Classification Classification.ActualCentral SupportCapacity
-open UnitDiskVoronoi CentralRootBlock
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.N26.Lower.Residual (edge endpoints price)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.OriginalWinding DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.PocketTurns DiskCovering.N26.Lower.Classification Classification.ActualCentral Energy.SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped Classical BigOperators
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R}
@@ -16,19 +20,19 @@ include cap in
 theorem real_line (i : Shell) (kind : BasicKind) (k : Fin 8) :
     basicCapacity kind workingUpper (share A s9 i)+(lineFor kind k).price*(share A s9 i)≤
       ((lineFor kind k).intercept:ℝ) := by
-  have phys := D.boundary.arcShare_physical D.normalizedCover D.rho_half
-    (RadialNormalization.covers_mono_radius D.covering (D.rho_lt.le.trans cap)) (owner A s9 i)
+  have phys := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical D.boundary) D.normalizedCover D.rho_half
+    (DiskCovering.Geometry.Radial.RadialNormalization.covers_mono_radius D.covering (D.rho_lt.le.trans cap)) (owner A s9 i)
   have paid := priced kind (share A s9 i) phys k
   cases kind <;> exact paid
 
 include cap in
-private theorem share_cap (o : Fin D.B) : D.boundary.arcShare o≤(SupportTangents.arcCap:ℝ) :=
-  (D.boundary.arcShare_physical D.normalizedCover D.rho_half
-    (RadialNormalization.covers_mono_radius D.covering (D.rho_lt.le.trans cap)) o).2.trans SupportTangents.max_arc_le
+private theorem share_cap (o : Fin D.B) : (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare D.boundary) o≤(Classification.SupportTangents.arcCap:ℝ) :=
+  ((Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical D.boundary) D.normalizedCover D.rho_half
+    (DiskCovering.Geometry.Radial.RadialNormalization.covers_mono_radius D.covering (D.rho_lt.le.trans cap)) o).2.trans Classification.SupportTangents.max_arc_le
 
 include cap in
 private theorem share_lower (r : Role) (fit : r.fits A s9) (hb : D.B=16) :
-    1-(16-(r.reps.length:ℝ))*(SupportTangents.arcCap:ℝ) ≤
+    1-(16-(r.reps.length:ℝ))*(Classification.SupportTangents.arcCap:ℝ) ≤
       (sum (r.reps.map aVar)).value (coord A s9) := by
   classical
   let s := r.reps.toFinset
@@ -36,7 +40,7 @@ private theorem share_lower (r : Role) (fit : r.fits A s9) (hb : D.B=16) :
   have inj : Set.InjOn (owner A s9) ↑s := by
     intro i hi j hj eq
     exact fit.2.2 i (List.mem_toFinset.mp hi) j (List.mem_toFinset.mp hj) eq
-  have h := D.boundary.subset_arc_lower (s.image (owner A s9)) (A:=(SupportTangents.arcCap:ℝ))
+  have h := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary (s.image (owner A s9)) (A:=(Classification.SupportTangents.arcCap:ℝ)))
     (fun o _ => share_cap (D:=D) cap o)
   rw [Finset.sum_image inj,Finset.card_image_of_injOn inj] at h
   have count : s.card=r.reps.length := List.toFinset_card_of_nodup nd
@@ -78,7 +82,7 @@ theorem actual_row_on (hb : D.B=16) (r : Role) (fit : (r.atCover A s9).fits A s9
   cases kind with
   | totalShare =>
     have low := share_lower A s9 cap (r.atCover A s9) fit hb
-    change 1-(16-(r.reps.length:ℝ))*(SupportTangents.arcCap:ℝ)≤(sum (r.reps.map aVar)).value _ at low
+    change 1-(16-(r.reps.length:ℝ))*(Classification.SupportTangents.arcCap:ℝ)≤(sum (r.reps.map aVar)).value _ at low
     simp [RowDesc.lhs,RowDesc.arcTerms,RowDesc.rhs,Lin.value]
     push_cast at *
     linarith
@@ -112,7 +116,7 @@ theorem actual_row_on (hb : D.B=16) (r : Role) (fit : (r.atCover A s9).fits A s9
       cases sg <;> norm_num at b ⊢ <;> linarith only [b,p]
     | have b := simple _ _ rows.2
       have p := line i .D k
-      change SupportCapacity.D _ _ + _ ≤ _ at p
+      change Energy.SupportCapacity.D _ _ + _ ≤ _ at p
       change (↑(if sg then (-1:ℚ) else 1):ℝ)*(witnesses i n.val false true).value (coord A s9) +
         ↑((lineFor .D k).price/1)*(aVar (r.rep i)).value (coord A s9)≤↑((lineFor .D k).intercept/1)
       simp only [div_one]
@@ -130,7 +134,7 @@ theorem actual_row_on (hb : D.B=16) (r : Role) (fit : (r.atCover A s9).fits A s9
     | have b := simple _ _ rows.witnesses
       have p := line (endFace i l) .C k
       have q := line (endFace (walk i n.val) h) .C k
-      change SupportCapacity.C _ _ + _ ≤ _ at p q
+      change Energy.SupportCapacity.C _ _ + _ ≤ _ at p q
       simp [RowDesc.lhs,RowDesc.angle,RowDesc.arcTerms,RowDesc.kind,RowDesc.rhs,Lin.value,repr,
         real_witnesses A s9 cap,pathEq,rows.extendedArc]
       split_ifs at * <;> linarith
@@ -170,7 +174,7 @@ theorem coordinate_bound (i : V) (d : ℚ) :
   · let j : Shell := ⟨i.val/2,by omega⟩
     have hF := real_line A s9 cap j .F 0
     have height : F workingUpper (share A s9 j)≤(18231:ℝ)/125000 := by
-      simpa [lineFor,SupportTangents.linesF] using hF
+      simpa [lineFor,Classification.SupportTangents.linesF] using hF
     have halves := half_bounds A s9 cap j
     have limit : |coord A s9 i|≤1/12 := by
       change |coords _ _ _ i|≤_
@@ -187,7 +191,7 @@ theorem coordinate_bound (i : V) (d : ℚ) :
          _ ≤ _ := by rw [abs_mul]; linarith
   · let j : Shell := ⟨i.val-18,by omega⟩
     have eq : coord A s9 i=share A s9 j := by simp [coord,coords,h,j]
-    have low := (D.boundary.arcShare_pos (owner A s9 j)).le
+    have low := ((Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_pos D.boundary) (owner A s9 j)).le
     have high := share_cap (D:=D) cap (owner A s9 j)
     change 0≤share A s9 j at low
     change share A s9 j≤_ at high
@@ -217,4 +221,4 @@ theorem excludes (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).card=
   linarith
 
 end
-end DiskCovering.N26.Residual.B16Nine.WindingLinear
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear

@@ -1,12 +1,17 @@
 module
 
 public import DiskCovering.N14.Upper.GeometryInput
+public import DiskCovering.N14.Configuration
 meta import DiskCovering.N14.Upper.GeometryInput
+meta import DiskCovering.N14.Configuration
 
 @[expose] public section
 namespace DiskCovering.N14.Upper
+open Root (chartVariable)
+open Geometry.Basic (cross vsmul vsub)
+open Geometry.Rod (orient)
 open Root.PolynomialSemantics
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
  theorem mesh_positive_check : checkLower 0 meshPositive = true := by native_decide
  theorem mesh_zero_check :

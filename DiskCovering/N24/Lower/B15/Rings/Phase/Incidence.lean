@@ -5,8 +5,10 @@ public import DiskCovering.N24.Lower.B15.Rings.Angles
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase
-open PhaseNetwork B14.PlacedStress UnitDiskVoronoi
+namespace DiskCovering.N24.Lower.B15.Rings.Phase
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork B14.PlacedStress DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi
 
 def edgesCheck (fs : List ℕ) (e : Edge) :=
   let a:=e.a.val
@@ -65,7 +67,7 @@ theorem physical_rod (e : Edge) (ok : edgesCheck fs e=true) :
       rcases corner with eq|eq|eq <;> rw [eq] <;> tauto
 
 theorem upper (n : Net) (rn : PhaseNetwork.check n=true) (heads : n.rods.all (edgesCheck fs)=true) :
-    boundaryEnergy n (fun k=>Rings.angle P k.val)≤D.rho^2 := by
+    boundaryEnergy n (fun k=>DiskCovering.N24.Lower.B15.Rings.angle P k.val)≤D.rho^2 := by
   apply PhaseNetwork.sound n rn (sq_nonneg _) _ (fun v=>view P.reversed (raw P v))
   · intro i
     have present : ¬ 55 + i.val < 24 := by omega
@@ -78,4 +80,4 @@ theorem upper (n : Net) (rn : PhaseNetwork.check n=true) (heads : n.rods.all (ed
     exact physical_rod P _ (Array.all_eq_true.mp heads k.val k.isLt)
 
 end
-end DiskCovering.N24.B15.Rings.Phase
+end DiskCovering.N24.Lower.B15.Rings.Phase

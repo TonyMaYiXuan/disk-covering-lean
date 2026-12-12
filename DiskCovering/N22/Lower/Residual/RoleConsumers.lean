@@ -4,7 +4,7 @@ public import DiskCovering.N22.Lower.Residual.MarkedCounts
 
 @[expose] public section
 
-namespace DiskCovering.N22.Residual.RoleConsumers
+namespace DiskCovering.N22.Lower.Residual.RoleConsumers
 
 open scoped BigOperators
 open CapacityKind
@@ -51,88 +51,88 @@ private theorem sum_twoMarked {K : ℕ} (j l : Fin K) (hne : j ≠ l)
 theorem b15_seven_excluded_at (a : ArcPartition 15 7) (j l : Fin 7) (hne : j ≠ l)
     (hdomain : ∀ i, capacityDomain (twoMarked j l markedSingle markedSingle i) (a.usedArc i))
     (hcycle : 1 ≤ ∑ i, capacity (twoMarked j l markedSingle markedSingle i) (a.usedArc i)) : False := by
-  refine exclude_priced a (twoMarked j l markedSingle markedSingle) (9 / 10) B15.sevenIntercept
+  refine exclude_priced a (twoMarked j l markedSingle markedSingle) (9 / 10) DiskCovering.N22.Lower.Residual.B15.sevenIntercept
     (by norm_num) hdomain ?_ hcycle ?_
   · intro i
     simp only [twoMarked]
-    split_ifs <;> simp only [B15.sevenIntercept] <;>
+    split_ifs <;> simp only [DiskCovering.N22.Lower.Residual.B15.sevenIntercept] <;>
       first
-      | exact ScalarLines.mark7_F
-      | exact MarkedLines.mark7_J
-  · rw [sum_twoMarked j l hne markedSingle markedSingle B15.sevenIntercept]
-    norm_num [B15.sevenIntercept, arcCap]
+      | exact DiskCovering.N22.Lower.Residual.ScalarLines.mark7_F
+      | exact DiskCovering.N22.Lower.Residual.MarkedLines.mark7_J
+  · rw [sum_twoMarked j l hne markedSingle markedSingle DiskCovering.N22.Lower.Residual.B15.sevenIntercept]
+    norm_num [DiskCovering.N22.Lower.Residual.B15.sevenIntercept, arcCap]
 
 theorem b15_same_excluded_at (a : ArcPartition 15 6) (j : Fin 6)
     (hdomain : ∀ i, capacityDomain (oneMarked j markedDouble i) (a.usedArc i))
     (hcycle : 1 ≤ ∑ i, capacity (oneMarked j markedDouble i) (a.usedArc i)) : False := by
-  refine exclude_priced a (oneMarked j markedDouble) (16 / 25) B15.sameIntercept
+  refine exclude_priced a (oneMarked j markedDouble) (16 / 25) DiskCovering.N22.Lower.Residual.B15.sameIntercept
     (by norm_num) hdomain ?_ hcycle ?_
   · intro i
     simp only [oneMarked]
-    split_ifs <;> simp only [B15.sameIntercept] <;>
+    split_ifs <;> simp only [DiskCovering.N22.Lower.Residual.B15.sameIntercept] <;>
       first
-      | exact ScalarLines.mark6same_F
-      | exact MarkedLines.mark6same_M
-  · rw [sum_oneMarked j markedDouble B15.sameIntercept]
-    norm_num [B15.sameIntercept, arcCap]
+      | exact DiskCovering.N22.Lower.Residual.ScalarLines.mark6same_F
+      | exact DiskCovering.N22.Lower.Residual.MarkedLines.mark6same_M
+  · rw [sum_oneMarked j markedDouble DiskCovering.N22.Lower.Residual.B15.sameIntercept]
+    norm_num [DiskCovering.N22.Lower.Residual.B15.sameIntercept, arcCap]
 
 theorem b15_different_excluded_at (a : ArcPartition 15 6) (j l : Fin 6) (hne : j ≠ l)
     (hdomain : ∀ i, capacityDomain (twoMarked j l repeated markedSingle i) (a.usedArc i))
     (hcycle : 1 ≤ ∑ i, capacity (twoMarked j l repeated markedSingle i) (a.usedArc i)) : False := by
-  refine exclude_priced a (twoMarked j l repeated markedSingle) (3 / 4) B15.differentIntercept
+  refine exclude_priced a (twoMarked j l repeated markedSingle) (3 / 4) DiskCovering.N22.Lower.Residual.B15.differentIntercept
     (by norm_num) hdomain ?_ hcycle ?_
   · intro i
     simp only [twoMarked]
-    split_ifs <;> simp only [B15.differentIntercept] <;>
+    split_ifs <;> simp only [DiskCovering.N22.Lower.Residual.B15.differentIntercept] <;>
       first
-      | exact ScalarLines.mark6different_F
-      | exact ScalarLines.mark6different_G
-      | exact MarkedLines.mark6different_J
-  · rw [sum_twoMarked j l hne repeated markedSingle B15.differentIntercept]
-    norm_num [B15.differentIntercept, arcCap]
+      | exact DiskCovering.N22.Lower.Residual.ScalarLines.mark6different_F
+      | exact DiskCovering.N22.Lower.Residual.ScalarLines.mark6different_G
+      | exact DiskCovering.N22.Lower.Residual.MarkedLines.mark6different_J
+  · rw [sum_twoMarked j l hne repeated markedSingle DiskCovering.N22.Lower.Residual.B15.differentIntercept]
+    norm_num [DiskCovering.N22.Lower.Residual.B15.differentIntercept, arcCap]
 
 theorem b13_eight_seven_excluded_at (a : ArcPartition 13 7) (j : Fin 7)
     (hdomain : ∀ i, capacityDomain (oneMarked j markedDouble i) (a.usedArc i))
     (hcycle : 1 ≤ ∑ i, capacity (oneMarked j markedDouble i) (a.usedArc i)) : False := by
-  refine exclude_priced a (oneMarked j markedDouble) (4) MarkedCounts.thirteenIntercept
+  refine exclude_priced a (oneMarked j markedDouble) (4) DiskCovering.N22.Lower.Residual.MarkedCounts.thirteenIntercept
     (by norm_num) hdomain ?_ hcycle ?_
   · intro i
     simp only [oneMarked]
-    split_ifs <;> simp only [MarkedCounts.thirteenIntercept] <;>
+    split_ifs <;> simp only [DiskCovering.N22.Lower.Residual.MarkedCounts.thirteenIntercept] <;>
       first
-      | exact ScalarLines.mark13_F
-      | exact MarkedLines.mark13_M
-  · rw [sum_oneMarked j markedDouble MarkedCounts.thirteenIntercept]
-    norm_num [MarkedCounts.thirteenIntercept, arcCap]
+      | exact DiskCovering.N22.Lower.Residual.ScalarLines.mark13_F
+      | exact DiskCovering.N22.Lower.Residual.MarkedLines.mark13_M
+  · rw [sum_oneMarked j markedDouble DiskCovering.N22.Lower.Residual.MarkedCounts.thirteenIntercept]
+    norm_num [DiskCovering.N22.Lower.Residual.MarkedCounts.thirteenIntercept, arcCap]
 
 theorem b14_seven_excluded_at (a : ArcPartition 14 7) (j l : Fin 7) (hne : j ≠ l)
     (hdomain : ∀ i, capacityDomain (twoMarked j l markedSingle markedSingle i) (a.usedArc i))
     (hcycle : 1 ≤ ∑ i, capacity (twoMarked j l markedSingle markedSingle i) (a.usedArc i)) : False := by
-  refine exclude_priced a (twoMarked j l markedSingle markedSingle) (9 / 10) B15.sevenIntercept
+  refine exclude_priced a (twoMarked j l markedSingle markedSingle) (9 / 10) DiskCovering.N22.Lower.Residual.B15.sevenIntercept
     (by norm_num) hdomain ?_ hcycle ?_
   · intro i
     simp only [twoMarked]
-    split_ifs <;> simp only [B15.sevenIntercept] <;>
+    split_ifs <;> simp only [DiskCovering.N22.Lower.Residual.B15.sevenIntercept] <;>
       first
-      | exact ScalarLines.mark7_F
-      | exact MarkedLines.mark7_J
-  · rw [sum_twoMarked j l hne markedSingle markedSingle B15.sevenIntercept]
-    norm_num [B15.sevenIntercept, arcCap]
+      | exact DiskCovering.N22.Lower.Residual.ScalarLines.mark7_F
+      | exact DiskCovering.N22.Lower.Residual.MarkedLines.mark7_J
+  · rw [sum_twoMarked j l hne markedSingle markedSingle DiskCovering.N22.Lower.Residual.B15.sevenIntercept]
+    norm_num [DiskCovering.N22.Lower.Residual.B15.sevenIntercept, arcCap]
 
 theorem b14_eight_excluded_at (a : ArcPartition 14 8) (j l : Fin 8) (hne : j ≠ l)
     (hdomain : ∀ i, capacityDomain (twoMarked j l markedSingle markedSingle i) (a.usedArc i))
     (hcycle : 1 ≤ ∑ i, capacity (twoMarked j l markedSingle markedSingle i) (a.usedArc i)) : False := by
-  refine exclude_priced a (twoMarked j l markedSingle markedSingle) (9 / 5) MarkedCounts.fourteenIntercept
+  refine exclude_priced a (twoMarked j l markedSingle markedSingle) (9 / 5) DiskCovering.N22.Lower.Residual.MarkedCounts.fourteenIntercept
     (by norm_num) hdomain ?_ hcycle ?_
   · intro i
     simp only [twoMarked]
-    split_ifs <;> simp only [MarkedCounts.fourteenIntercept] <;>
+    split_ifs <;> simp only [DiskCovering.N22.Lower.Residual.MarkedCounts.fourteenIntercept] <;>
       first
-      | exact ScalarLines.mark14_F
-      | exact MarkedLines.mark14_J
-  · rw [sum_twoMarked j l hne markedSingle markedSingle MarkedCounts.fourteenIntercept]
-    norm_num [MarkedCounts.fourteenIntercept, arcCap]
+      | exact DiskCovering.N22.Lower.Residual.ScalarLines.mark14_F
+      | exact DiskCovering.N22.Lower.Residual.MarkedLines.mark14_J
+  · rw [sum_twoMarked j l hne markedSingle markedSingle DiskCovering.N22.Lower.Residual.MarkedCounts.fourteenIntercept]
+    norm_num [DiskCovering.N22.Lower.Residual.MarkedCounts.fourteenIntercept, arcCap]
 
 end
 
-end DiskCovering.N22.Residual.RoleConsumers
+end DiskCovering.N22.Lower.Residual.RoleConsumers

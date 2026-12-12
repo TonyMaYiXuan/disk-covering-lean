@@ -27,9 +27,9 @@ The adapter consumes both original Boolean goals; their implementation and
 splitting are independent of this mathematical statement.
 -/
 
-namespace DiskCovering.N11.CandidateSixthEntry11
+namespace DiskCovering.N11.Lower.Candidate.CandidateSixthEntry11
 
-open Candidate CandidateBridgeContracts11
+open DiskCovering.N11.Lower.Candidate.CandidateBridgeContracts11
 noncomputable section
 
 /-- This is the original CandidateLowerGoal consumed by the compressed
@@ -38,12 +38,12 @@ same root used for all weights, anchors, contacts and KKT balances. -/
 theorem candidate_lower_of_fixed_checks
     (w : Edge → ℝ) (θstar : Angle) (zstar : Node → Point)
     (hroot : RootHypotheses w θstar zstar)
-    (hresponse : CandidateResponse11.checkResponse11 CandidateResponse11.actual = true)
-    (hfinite : CandidateSixthSchema11.checkSixth11 CandidateSixthData11.actual = true) :
+    (hresponse : DiskCovering.N11.Lower.Candidate.CandidateResponse11.checkResponse11 DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual = true)
+    (hfinite : DiskCovering.N11.Lower.Candidate.CandidateSixthSchema11.checkSixth11 DiskCovering.N11.Lower.Candidate.CandidateSixthData11.actual = true) :
     CandidateLowerGoal := by
-  exact CandidateExtension11.candidate_lower_of_parts w θstar zstar hroot hresponse
-    (CandidateSixthSound11.checkSixth11_sound CandidateSixthData11.actual hfinite)
+  exact DiskCovering.N11.Lower.Candidate.CandidateExtension11.candidate_lower_of_parts w θstar zstar hroot hresponse
+    (DiskCovering.N11.Lower.Candidate.CandidateSixthSound11.checkSixth11_sound DiskCovering.N11.Lower.Candidate.CandidateSixthData11.actual hfinite)
 
 
 end
-end DiskCovering.N11.CandidateSixthEntry11
+end DiskCovering.N11.Lower.Candidate.CandidateSixthEntry11

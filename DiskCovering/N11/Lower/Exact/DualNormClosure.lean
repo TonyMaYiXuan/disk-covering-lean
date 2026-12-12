@@ -13,7 +13,7 @@ theorem.  N11 uses the two proportional seeds (dx,db)=(x,0),(0,b), matching
 the three already generated identities N=x*N_x=b*N_b=0 directly.
 -/
 
-namespace DiskCovering.DualNormClosure
+namespace DiskCovering.N11.Lower.Exact.DualNormClosure
 
 noncomputable section
 
@@ -125,4 +125,4 @@ theorem recover_two_axis_forces
 
 end
 
-end DiskCovering.DualNormClosure
+end DiskCovering.N11.Lower.Exact.DualNormClosure

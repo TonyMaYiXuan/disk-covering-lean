@@ -7,7 +7,7 @@ public import DiskCovering.N24.Lower.Exact.SparseTrivariate
 /-! Executable sparse arithmetic over the single trivariate term format.
 Soundness does not assume sorted input. Sorting only controls cost; every
 merge branch preserves the polynomial value over every commutative ring. -/
-namespace DiskCovering.SparseTrivariate
+namespace DiskCovering.N24.Lower.Exact.SparseTrivariate
 
 namespace Term
 
@@ -149,4 +149,4 @@ theorem equalCheck_sound {R : Type*} [CommRing R] {p q : List Term}
   exact sub_eq_zero.mp hz
 
 
-end DiskCovering.SparseTrivariate
+end DiskCovering.N24.Lower.Exact.SparseTrivariate

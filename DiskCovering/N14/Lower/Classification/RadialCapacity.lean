@@ -11,9 +11,11 @@ public import DiskCovering.Geometry.Radial.SmallCarrierRadial
 /-! Capacity inputs are real BII faces of the original prepared covering.
 Each edge and each repeated-owner block is contained in one actual disk;
 the universal direction budget is proved from its radial cover. -/
-namespace DiskCovering.N14.Classification
+namespace DiskCovering.N14.Lower.Classification
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 open scoped BigOperators
-open UnitDiskVoronoi SmallCarrierRadial
+open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.SmallCarrierRadial
 noncomputable section
 
 structure GuardedEdge {ρ : ℝ} (D : ActualBoundaryData ρ) where
@@ -43,6 +45,8 @@ theorem rods (E : GuardedEdge D) :
 end GuardedEdge
 
 namespace RadialCapacity
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 
 theorem owner_norm_basic (D : ActualBoundaryData ρ) (j : Fin D.boundaryCount) :
@@ -87,11 +91,11 @@ theorem witness_segment (hρ : ρ<radiusMajorant) (E : GuardedEdge D)
     sqDist p E.witness≤radiusMajorant^2 := by
   obtain ⟨s,hs,rfl⟩ := hp
   have hu : ρ^2≤radiusMajorant^2 := pow_le_pow_left₀ D.prepared.cover.1 hρ.le 2
-  apply DiskRadialShadow.blend_in_disk hs.1 hs.2
+  apply DiskCovering.Geometry.Radial.DiskRadialShadow.blend_in_disk hs.1 hs.2
   · have h := E.rods.1.trans hu
-    convert! h using 1; simp only [GuardedEdge.edgePoint,sqDist]; ring
+    convert! h using 1; simp only [DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint,sqDist]; ring
   · have h := E.rods.2.1.trans hu
-    convert! h using 1; simp only [GuardedEdge.edgePoint,sqDist]; ring
+    convert! h using 1; simp only [DiskCovering.N14.Lower.Classification.GuardedEdge.edgePoint,sqDist]; ring
 
 theorem owner_segment (hρ : ρ<radiusMajorant) (E : GuardedEdge D)
     {p : Point} (hp : OnSegment E.edgePoint.1 E.edgePoint.2 p) :
@@ -104,9 +108,9 @@ theorem owner_segment (hρ : ρ<radiusMajorant) (E : GuardedEdge D)
     convert E.rods.2.1 using 1; unfold sqDist; ring
   have ho0 : sqDist E.owner E.witness≤ρ^2 := by
     convert E.rods.2.2 using 1; unfold sqDist; ring
-  have hl := TwoDiskFiveCycle.same_disk_sqDist_le hl0 ho0
-  have hr := TwoDiskFiveCycle.same_disk_sqDist_le hr0 ho0
-  apply DiskRadialShadow.blend_in_disk hs.1 hs.2
+  have hl := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hl0 ho0
+  have hr := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hr0 ho0
+  apply DiskCovering.Geometry.Radial.DiskRadialShadow.blend_in_disk hs.1 hs.2
   · change sqDist (D.prepared.center E.left) E.owner≤_
     have he : sqDist (D.prepared.center E.left) E.owner=
         sqDist E.owner (D.prepared.center E.left) := by unfold sqDist; ring
@@ -152,7 +156,7 @@ theorem Piece.segment (P : Piece D) (hρ : ρ<radiusMajorant)
   | guard j =>
     change E.guard=j at hs
     have h := owner_segment hρ E hp
-    simpa only [Piece.point,Piece.diskRadius,GuardedEdge.owner,hs] using h
+    simpa only [Piece.point,Piece.diskRadius,DiskCovering.N14.Lower.Classification.GuardedEdge.owner,hs] using h
 
 /-- The finite disk family is proved to cover the radial directions from
 the actual external edges. The radial cover itself has a geometric producer
@@ -162,7 +166,7 @@ theorem piece_budget {n k : ℕ} (hρ : ρ<radiusMajorant)
     (hcover : RadialCover (List.ofFn (fun i => (E i).edgePoint)))
     (hassignment : ∀ i, ∃ j, (P j).supports (E i)) :
     1≤∑ j, (P j).capacity := by
-  apply DiskRadialShadow.direction_budget (fun j => (P j).point)
+  apply DiskCovering.Geometry.Radial.DiskRadialShadow.direction_budget (fun j => (P j).point)
     (fun j => (P j).diskRadius)
   · intro j
     cases P j with
@@ -184,34 +188,34 @@ theorem edge_budget {n : ℕ} (hρ : ρ<radiusMajorant)
   piece_budget hρ E (fun i => Piece.edge (E i)) hcover (fun i => ⟨i,rfl⟩)
 
 theorem edge_capacity_le_F (hρ : ρ<radiusMajorant) (E : GuardedEdge D) :
-    (Piece.edge E).capacity≤CapacityScalar.F radiusMajorant (D.responsibility E.guard) := by
+    (Piece.edge E).capacity≤DiskCovering.N14.Lower.Classification.CapacityScalar.F radiusMajorant (D.responsibility E.guard) := by
   have ha := D.responsibility_physical_domain hρ E.guard
   have ht := D.owner_norm_lower hρ E.guard
-  change CapacityScalar.t radiusMajorant (D.responsibility E.guard)≤length E.owner at ht
-  have htwo := CapacityScalar.t_gt_two radiusMajorant_pos radiusMajorant_lt_one_third ha
-  have hden : 0<CapacityScalar.t radiusMajorant (D.responsibility E.guard)-radiusMajorant := by
+  change DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant (D.responsibility E.guard)≤length E.owner at ht
+  have htwo := DiskCovering.N14.Lower.Classification.CapacityScalar.t_gt_two radiusMajorant_pos radiusMajorant_lt_one_third ha
+  have hden : 0<DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant (D.responsibility E.guard)-radiusMajorant := by
     linarith [radiusMajorant_pos]
   have hw : 0<length E.witness := radiusMajorant_pos.trans (witness_outside hρ E)
   have hlink := witness_owner_distance E
-  have hlow : CapacityScalar.t radiusMajorant (D.responsibility E.guard)-radiusMajorant≤
+  have hlow : DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant (D.responsibility E.guard)-radiusMajorant≤
       length E.witness := by linarith
   have hratio : radiusMajorant/length E.witness≤
-      radiusMajorant/(CapacityScalar.t radiusMajorant (D.responsibility E.guard)-radiusMajorant) := by
+      radiusMajorant/(DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant (D.responsibility E.guard)-radiusMajorant) := by
     apply (div_le_div_iff₀ hw hden).mpr
     exact mul_le_mul_of_nonneg_left hlow radiusMajorant_pos.le
   exact div_le_div_of_nonneg_right (Real.arcsin_le_arcsin hratio) Real.pi_pos.le
 
 theorem guard_capacity_le_G (hρ : ρ<radiusMajorant) (j : Fin D.boundaryCount) :
-    (Piece.guard j : Piece D).capacity≤CapacityScalar.G radiusMajorant (D.responsibility j) := by
+    (Piece.guard j : Piece D).capacity≤DiskCovering.N14.Lower.Classification.CapacityScalar.G radiusMajorant (D.responsibility j) := by
   have ha := D.responsibility_physical_domain hρ j
   have ht := D.owner_norm_lower hρ j
-  change CapacityScalar.t radiusMajorant (D.responsibility j)≤
+  change DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant (D.responsibility j)≤
     length (D.prepared.center (D.cycle.owner j)) at ht
-  have htwo := CapacityScalar.t_gt_two radiusMajorant_pos radiusMajorant_lt_one_third ha
-  have hden : 0<CapacityScalar.t radiusMajorant (D.responsibility j) := by linarith [radiusMajorant_pos]
+  have htwo := DiskCovering.N14.Lower.Classification.CapacityScalar.t_gt_two radiusMajorant_pos radiusMajorant_lt_one_third ha
+  have hden : 0<DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant (D.responsibility j) := by linarith [radiusMajorant_pos]
   have hw := hden.trans_le ht
   have hratio : 2*radiusMajorant/length (D.prepared.center (D.cycle.owner j))≤
-      2*radiusMajorant/CapacityScalar.t radiusMajorant (D.responsibility j) := by
+      2*radiusMajorant/DiskCovering.N14.Lower.Classification.CapacityScalar.t radiusMajorant (D.responsibility j) := by
     apply (div_le_div_iff₀ hw hden).mpr
     exact mul_le_mul_of_nonneg_left ht (mul_nonneg (by norm_num) radiusMajorant_pos.le)
   exact div_le_div_of_nonneg_right (Real.arcsin_le_arcsin hratio) Real.pi_pos.le
@@ -220,11 +224,11 @@ theorem Piece.capacity_lt_half (P : Piece D) (hρ : ρ<radiusMajorant) : P.capac
   cases P with
   | edge E =>
     exact (edge_capacity_le_F hρ E).trans_lt
-      (CapacityScalar.FG_range radiusMajorant_pos radiusMajorant_lt_one_third
+      (DiskCovering.N14.Lower.Classification.CapacityScalar.FG_range radiusMajorant_pos radiusMajorant_lt_one_third
         (D.responsibility_physical_domain hρ E.guard)).2.1
   | guard j =>
     exact (guard_capacity_le_G hρ j).trans_lt
-      (CapacityScalar.FG_range radiusMajorant_pos radiusMajorant_lt_one_third
+      (DiskCovering.N14.Lower.Classification.CapacityScalar.FG_range radiusMajorant_pos radiusMajorant_lt_one_third
         (D.responsibility_physical_domain hρ j)).2.2.2
 
 theorem two_guards_impossible {n : ℕ} (hρ : ρ<radiusMajorant)
@@ -245,4 +249,4 @@ theorem two_guards_impossible {n : ℕ} (hρ : ρ<radiusMajorant)
 
 end RadialCapacity
 end
-end DiskCovering.N14.Classification
+end DiskCovering.N14.Lower.Classification

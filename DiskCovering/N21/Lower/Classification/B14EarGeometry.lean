@@ -13,10 +13,12 @@ same inner-face witness supplies all three rods.  No hypothetical ear
 angles, endpoint radii, or replacement sites are introduced.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Radial (sqDist_swap sqDist_vsmul)
+open Geometry.Basic (cross length vsmul)
 
 open scoped BigOperators
-open VectorAngle Capacity
+open Geometry.Basic.VectorAngle DiskCovering.N21.Lower.Classification.Capacity
 noncomputable section
 
 namespace StrictVoronoiCover
@@ -29,12 +31,12 @@ theorem unitScale_length (p : Point) : length (D.unitScale p)=length p/D.rho := 
   have hscale : 0 ≤ 1/D.rho := by
     have h := D.radius_strictly_positive
     positivity
-  rw [unitScale,RelativeLiftAngle.length_smul hscale]
+  rw [unitScale,Geometry.Wheel.RelativeLiftAngle.length_smul hscale]
   ring
 
 theorem unitScale_angle {p q : Point} (hp : 0 < length p) (hq : 0 < length q) :
     angle (D.unitScale p) (D.unitScale q)=angle p q :=
-  RelativeLiftAngle.angle_smul (by have := D.radius_strictly_positive; positivity)
+  Geometry.Wheel.RelativeLiftAngle.angle_smul (by have := D.radius_strictly_positive; positivity)
     (by have := D.radius_strictly_positive; positivity) hp hq
 
 theorem unitScale_rod {p q : Point} (h : sqDist p q ≤ D.rho^2) :
@@ -59,12 +61,12 @@ include hR in
 /-- The owner's actual endpoint lens supplies the normalized radial bound
 for this very supporting face witness.  No monotonicity of E is used. -/
 theorem support_unitScale_lower (i : Fin C.cycle.length) :
-    ownerDistance (D.arc (C.support i).owner)-1 ≤
+    ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner)-1 ≤
       length (D.unitScale (D.witness (C.support i).outside)) := by
   have hρ : D.rho ≤ U := by
     rw [U_eq_upperRadius]
     exact (D.rho_lt.trans_le hR).le
-  have hT : 0 ≤ ownerDistance (D.arc (C.support i).owner) := by
+  have hT : 0 ≤ ownerDistance ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner) := by
     linarith [D.actual_ownerDistance_lower hR (C.support i).owner]
   have hscale := mul_le_mul_of_nonneg_right hρ hT
   have hl := D.actual_owner_radial_lower hR (C.support i).owner
@@ -91,8 +93,8 @@ theorem b14_no_inner_ear (hB : D.B=14) (hk : C.cycle.length=6)
   let w := D.center (C.cycle.vertex k)
   let P := D.witness (C.support i).outside
   let Q := D.witness (C.support j).outside
-  let a := D.arc (C.support i).owner
-  let b := D.arc (C.support j).owner
+  let a := (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support i).owner
+  let b := (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support j).owner
   have hρ := D.radius_strictly_positive
   have hfaru : D.rho < length u := C.b14_six_no_origin hR hB hk i
   have hfarv : D.rho < length v := C.b14_six_no_origin hR hB hk j
@@ -103,16 +105,16 @@ theorem b14_no_inner_ear (hB : D.B=14) (hk : C.cycle.length=6)
   have hP0 : 0 < length P := hρ.trans (C.support_witness_far hR i)
   have hQ0 : 0 < length Q := hρ.trans (C.support_witness_far hR j)
   have hres := C.b14_resource_pairs hR hB
-  have hK : C.K=6 := by dsimp [ResourcePairs.Allowed14] at hres; omega
+  have hK : C.K=6 := by dsimp [DiskCovering.N21.Lower.Classification.ResourcePairs.Allowed14] at hres; omega
   have hfull : C.K=C.cycle.length := by omega
   have huvCross : 0 < cross u v := C.b14_strictly_star_shaped hR hB hk hK i
   have hvwCross : 0 < cross v w := C.b14_strictly_star_shaped hR hB hk hK j
   have hinneru : sqDist (D.witness f) u ≤ D.rho^2 := D.witness_rods f hu
   have hinnerv : sqDist (D.witness f) v ≤ D.rho^2 := D.witness_rods f hv
   have hinnerw : sqDist (D.witness f) w ≤ D.rho^2 := D.witness_rods f hw
-  have hangleAdd := RadialEndpoint.common_face_angle_add hρ.le hfaru hfarv hfarw
+  have hangleAdd := DiskCovering.N21.Lower.Classification.RadialEndpoint.common_face_angle_add hρ.le hfaru hfarv hfarw
     hinneru hinnerv hinnerw huvCross hvwCross
-  have hinner := RadialEndpoint.common_face_angle_cap hρ hfaru.le hfarw.le
+  have hinner := DiskCovering.N21.Lower.Classification.RadialEndpoint.common_face_angle_cap hρ hfaru.le hfarw.le
     hinneru hinnerw
   have hUP : sqDist u P ≤ D.rho^2 := by
     rw [sqDist_swap]
@@ -138,20 +140,20 @@ theorem b14_no_inner_ear (hB : D.B=14) (hk : C.cycle.length=6)
   have hwn : 1 ≤ length (D.unitScale w) := by
     rw [D.unitScale_length]
     exact (one_le_div hρ).2 hfarw.le
-  have hAu := B14EarGrid.A_line ha hun (C.support_unitScale_lower hR i)
+  have hAu := DiskCovering.N21.Lower.Classification.B14EarGrid.A_line ha hun (C.support_unitScale_lower hR i)
     (D.unitScale_rod hUP)
-  have hAv := B14EarGrid.B_line ha (C.support_unitScale_lower hR i)
+  have hAv := DiskCovering.N21.Lower.Classification.B14EarGrid.B_line ha (C.support_unitScale_lower hR i)
     (D.unitScale_rod hVP)
-  have hBv := B14EarGrid.B_line hb (C.support_unitScale_lower hR j)
+  have hBv := DiskCovering.N21.Lower.Classification.B14EarGrid.B_line hb (C.support_unitScale_lower hR j)
     (D.unitScale_rod hVQ)
-  have hBw := B14EarGrid.A_line hb hwn (C.support_unitScale_lower hR j)
+  have hBw := DiskCovering.N21.Lower.Classification.B14EarGrid.A_line hb hwn (C.support_unitScale_lower hR j)
     (D.unitScale_rod hWQ)
   rw [D.unitScale_angle hu0 hP0,D.unitScale_inverse_length hu0] at hAu
   rw [D.unitScale_angle hv0 hP0] at hAv
   rw [D.unitScale_angle hv0 hQ0] at hBv
   rw [D.unitScale_angle hw0 hQ0,D.unitScale_inverse_length hw0] at hBw
-  have htri₁ := RadialEndpoint.angle_triangle hu0 hP0 hv0
-  have htri₂ := RadialEndpoint.angle_triangle hv0 hQ0 hw0
+  have htri₁ := DiskCovering.N21.Lower.Classification.RadialEndpoint.angle_triangle hu0 hP0 hv0
+  have htri₂ := DiskCovering.N21.Lower.Classification.RadialEndpoint.angle_triangle hv0 hQ0 hw0
   rw [angle_symm P v] at htri₁
   rw [angle_symm Q w] at htri₂
   let ear := C.edgeShare i+C.edgeShare j
@@ -175,12 +177,12 @@ theorem b14_no_inner_ear (hB : D.B=14) (hk : C.cycle.length=6)
       Real.arcsin (D.rho/length w)/Real.pi := by
     rw [hear,hangleAdd]
     simpa only [add_div] using div_le_div_of_nonneg_right hinner Real.pi_pos.le
-  have hα : 0 ≤ (B14EarGrid.alpha : ℝ) := by norm_num [B14EarGrid.alpha]
-  have hβ : 0 ≤ 1-(B14EarGrid.alpha : ℝ) := by norm_num [B14EarGrid.alpha]
+  have hα : 0 ≤ (DiskCovering.N21.Lower.Classification.B14EarGrid.alpha : ℝ) := by norm_num [DiskCovering.N21.Lower.Classification.B14EarGrid.alpha]
+  have hβ : 0 ≤ 1-(DiskCovering.N21.Lower.Classification.B14EarGrid.alpha : ℝ) := by norm_num [DiskCovering.N21.Lower.Classification.B14EarGrid.alpha]
   have houter' := mul_le_mul_of_nonneg_left houter hα
   have hinner' := mul_le_mul_of_nonneg_left hinterior hβ
-  have hearPrice : ear+(B14EarGrid.price : ℝ)*(a+b) ≤
-      (B14EarGrid.cA : ℝ)+(B14EarGrid.cB : ℝ) := by
+  have hearPrice : ear+(DiskCovering.N21.Lower.Classification.B14EarGrid.price : ℝ)*(a+b) ≤
+      (DiskCovering.N21.Lower.Classification.B14EarGrid.cA : ℝ)+(DiskCovering.N21.Lower.Classification.B14EarGrid.cB : ℝ) := by
     push_cast at hAu hAv hBv hBw
     nlinarith
   have hij : i ≠ j := by
@@ -188,14 +190,14 @@ theorem b14_no_inner_ear (hB : D.B=14) (hk : C.cycle.length=6)
     have he := congrArg Fin.val heq
     have hi := i.isLt
     dsimp [j] at he
-    rw [FiniteDirectedCycles.finRotate_val] at he
+    rw [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at he
     have hmod := congrArg (fun n : ℕ => (i.val + 1) % n) hk
     rw [hmod] at he
     have hi' : i.val < 6 := hi.trans_eq hk
     omega
   let S : Finset (Fin C.cycle.length) := Finset.univ \ {i,j}
   let ordinary := ∑ t ∈ S, C.edgeShare t
-  let support := ∑ t : Fin C.cycle.length, D.arc (C.support t).owner
+  let support := ∑ t : Fin C.cycle.length, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support t).owner
   have hcard : S.card=4 := by
     dsimp [S]
     rw [Finset.card_sdiff_of_subset
@@ -206,7 +208,7 @@ theorem b14_no_inner_ear (hB : D.B=14) (hk : C.cycle.length=6)
     rw [Finset.sum_sdiff_eq_sub
       (Finset.subset_univ ({i,j} : Finset (Fin C.cycle.length)))]
     simp [ear,hij]
-  have harcSplit : (∑ t ∈ S, D.arc (C.support t).owner)=support-(a+b) := by
+  have harcSplit : (∑ t ∈ S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support t).owner)=support-(a+b) := by
     dsimp [S]
     rw [Finset.sum_sdiff_eq_sub
       (Finset.subset_univ ({i,j} : Finset (Fin C.cycle.length)))]
@@ -215,33 +217,33 @@ theorem b14_no_inner_ear (hB : D.B=14) (hk : C.cycle.length=6)
     have h := C.edge_share_sum_lower hR
     linarith
   have hordinaryLine (t : Fin C.cycle.length) :
-      C.edgeShare t+(B14EarGrid.price : ℝ)*D.arc (C.support t).owner ≤
-        (B14EarGrid.cF : ℝ) := by
+      C.edgeShare t+(DiskCovering.N21.Lower.Classification.B14EarGrid.price : ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support t).owner ≤
+        (DiskCovering.N21.Lower.Classification.B14EarGrid.cF : ℝ) := by
     have hd := D.actual_arc_capacity_domain hR (C.support t).owner
-    have hf := B14EarGrid.F_line (D.arc (C.support t).owner)
+    have hf := DiskCovering.N21.Lower.Classification.B14EarGrid.F_line ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.support t).owner)
       ⟨hd.1,hd.2,by simp⟩
     linarith [C.edge_share_le_single hR t]
   have hord := Finset.sum_le_sum (fun t (_ : t ∈ S) => hordinaryLine t)
   rw [Finset.sum_add_distrib,← Finset.mul_sum] at hord
-  have hconst : (∑ _t ∈ S, (B14EarGrid.cF : ℝ)) = 4*(B14EarGrid.cF : ℝ) := by
+  have hconst : (∑ _t ∈ S, (DiskCovering.N21.Lower.Classification.B14EarGrid.cF : ℝ)) = 4*(DiskCovering.N21.Lower.Classification.B14EarGrid.cF : ℝ) := by
     simp [hcard]
   rw [hconst,harcSplit] at hord
-  change ordinary+(B14EarGrid.price : ℝ)*(support-(a+b)) ≤ _ at hord
-  have hprice : ordinary+ear+(B14EarGrid.price : ℝ)*support ≤
-      4*(B14EarGrid.cF : ℝ)+(B14EarGrid.cA : ℝ)+(B14EarGrid.cB : ℝ) := by
+  change ordinary+(DiskCovering.N21.Lower.Classification.B14EarGrid.price : ℝ)*(support-(a+b)) ≤ _ at hord
+  have hprice : ordinary+ear+(DiskCovering.N21.Lower.Classification.B14EarGrid.price : ℝ)*support ≤
+      4*(DiskCovering.N21.Lower.Classification.B14EarGrid.cF : ℝ)+(DiskCovering.N21.Lower.Classification.B14EarGrid.cA : ℝ)+(DiskCovering.N21.Lower.Classification.B14EarGrid.cB : ℝ) := by
     nlinarith only [hord, hearPrice]
-  have hsupport : 1-8*(B14EarGrid.A : ℝ) ≤ support := by
+  have hsupport : 1-8*(DiskCovering.N21.Lower.Classification.B14EarGrid.A : ℝ) ≤ support := by
     have hs := C.selected_edge_arc_lower hR hfull Finset.univ
-    have hcap : (boundaryArcCap : ℝ) ≤ (B14EarGrid.A : ℝ) := by
-      norm_num [boundaryArcCap,B14EarGrid.A]
+    have hcap : (boundaryArcCap : ℝ) ≤ (DiskCovering.N21.Lower.Classification.B14EarGrid.A : ℝ) := by
+      norm_num [boundaryArcCap,DiskCovering.N21.Lower.Classification.B14EarGrid.A]
     have hucard : (Finset.univ : Finset (Fin C.cycle.length)).card=6 := by simp [hk]
     rw [hucard,hB] at hs
     norm_num only [Nat.reduceSub,Nat.cast_ofNat] at hs
     change 1-8*(boundaryArcCap : ℝ) ≤ support at hs
     linarith
-  exact B14EarGrid.exclude_priced_ear ordinary ear support hcover hsupport hprice
+  exact DiskCovering.N21.Lower.Classification.B14EarGrid.exclude_priced_ear ordinary ear support hcover hsupport hprice
 
 end ActualAngularCycle
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

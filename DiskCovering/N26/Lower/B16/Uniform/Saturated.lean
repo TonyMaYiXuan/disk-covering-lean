@@ -7,11 +7,15 @@ meta import DiskCovering.N26.Lower.B16.Uniform.Macro
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform.Census.Macro
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census.Macro
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open Classification Classification.Uniform Classification.ActualCentral Candidate
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount VoronoiFaceOrientation
-open UnitDiskVoronoi.RadialBoundaryCycle
+open DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral DiskCovering.N26.Lower.Candidate
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle
 open scoped Classical BigOperators
 
 def ownerIndex (v : Site) : Anchor := ⟨v.val%16,by omega⟩
@@ -31,7 +35,7 @@ variable {A : Frame D.center D.rho D.boundary} {s8 : A.rim.size=8}
 structure Outer (A : Frame D.center D.rho D.boundary) (s8 : A.rim.size=8) where
   arc : Anchor ≃ Fin D.B
   forward : ∀ i,arc (finRotate 16 i)=D.boundary.next (arc i)
-  start : ∀ i : Sector, A.supportOwner (VoronoiAnnulusLink.previous A.rim (Fin.cast s8.symm i))=
+  start : ∀ i : Sector, A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (Fin.cast s8.symm i))=
     arc (ownerIndex (even i))
 
 variable (B : Outer A s8)
@@ -39,12 +43,12 @@ def atSector (i : Sector) := Fin.cast s8.symm i
 
 private theorem cyc (i : Sector) :
     atSector (A:=A) (s8:=s8) (following i)=finRotate A.rim.size (atSector (A:=A) (s8:=s8) i) :=
-  FiniteCyclicRecurrence.finCongr_rotate s8.symm i
+  DiskCovering.Geometry.FiniteComplex.FiniteCyclicRecurrence.finCongr_rotate s8.symm i
 
 private theorem prevCyc (i : Sector) :
-    atSector (A:=A) (s8:=s8) (preceding i)=VoronoiAnnulusLink.previous A.rim (atSector (A:=A) (s8:=s8) i) := by
+    atSector (A:=A) (s8:=s8) (preceding i)=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (atSector (A:=A) (s8:=s8) i) := by
   apply (finRotate A.rim.size).injective
-  rw [←cyc,VoronoiAnnulusLink.next_previous]
+  rw [←cyc,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.next_previous]
   exact congrArg (atSector (A:=A) (s8:=s8)) ((finRotate 8).apply_symm_apply i)
 
 private theorem endOwner (i : Sector) :
@@ -105,8 +109,8 @@ private theorem ordinaryRemaining (full : originalBlock A.root=interiorSites D.c
     ∃ x : Remaining A, toFace A x=ordinary A i := by
   let f := ordinary A i
   have hf := ordinary_pair A i
-  have own : D.boundary.owner i∈f.val := hf (by simp [BoundaryCycle.boundaryEdge])
-  have nxt : D.boundary.owner (D.boundary.next i)∈f.val := hf (by simp [BoundaryCycle.boundaryEdge])
+  have own : D.boundary.owner i∈f.val := hf (by simp [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
+  have nxt : D.boundary.owner (D.boundary.next i)∈f.val := hf (by simp [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge])
   have out : ¬ f.val⊆originalBlock A.root := fun h =>
     (mem_interiorSites.mp (originalBlock_subset A.root (h own))) (D.boundary.owner_boundary i)
   rcases A.exterior_cases full f out with pure|⟨j,hj⟩|⟨j,k,hk⟩
@@ -126,9 +130,9 @@ private theorem ordinary_side (full : originalBlock A.root=interiorSites D.cente
   have h := ordinary_pair A i
   refine ⟨x,?_⟩
   rw [eq]
-  exact BoundaryFaceOrientation.boundary_face_directed D.boundary A.diagram.normalized
-    A.diagram.radius_lt_half i (ordinary A i) (h (by simp [BoundaryCycle.boundaryEdge]))
-      (h (by simp [BoundaryCycle.boundaryEdge]))
+  exact DiskCovering.Geometry.Radial.BoundaryFaceOrientation.boundary_face_directed D.boundary A.diagram.normalized
+    A.diagram.radius_lt_half i (ordinary A i) (h (by simp [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge]))
+      (h (by simp [DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.boundaryEdge]))
 
 include B in
 private theorem positive (full : originalBlock A.root=interiorSites D.center) (i : Sector) :
@@ -138,7 +142,7 @@ private theorem positive (full : originalBlock A.root=interiorSites D.center) (i
   have zero : A.advance k=0 := Nat.eq_zero_of_le_zero h
   have same : (0 : Fin (A.advance k+1))=Fin.last (A.advance k) := Fin.ext zero.symm
   have eq := congrArg (A.ownerAt full k) same
-  have start : A.supportOwner (VoronoiAnnulusLink.previous A.rim k)=B.arc (ownerIndex (even i)) := B.start i
+  have start : A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim k)=B.arc (ownerIndex (even i)) := B.start i
   have finish : A.supportOwner k=B.arc (ownerIndex (even (following i))) := endOwner B i
   rw [A.ownerAt_first,A.ownerAt_last,start,finish] at eq
   have oo := congrArg Fin.val (B.arc.injective eq)
@@ -168,14 +172,14 @@ private theorem rim_sides (full : originalBlock A.root=interiorSites D.center) (
       change j.val+1+1=j.val+1 at h
       omega
     rw [A.ownerAt_eq,A.ownerAt_eq]
-    exact ⟨dir,(VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) dir v (P.vertex_ne r) ne).2⟩
+    exact ⟨dir,(DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges (positiveTriangle_valid D.normalizedCover _) dir v (P.vertex_ne r) ne).2⟩
   let j0 : Fin (A.advance k) := ⟨0,hn⟩
   let jN : Fin (A.advance k) := ⟨A.advance k-1,by omega⟩
   have last : jN.succ=Fin.last (A.advance k) := by apply Fin.ext; dsimp [jN]; omega
   obtain ⟨left,_⟩ := turn j0
   obtain ⟨_,right⟩ := turn jN
   change (A.rim.vertex k,D.boundary.owner (A.ownerAt full k 0))∈_ at left
-  have start : A.supportOwner (VoronoiAnnulusLink.previous A.rim k)=B.arc (ownerIndex (even i)) := B.start i
+  have start : A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim k)=B.arc (ownerIndex (even i)) := B.start i
   have finish : A.supportOwner k=B.arc (ownerIndex (even (following i))) := endOwner B i
   rw [A.ownerAt_first,start] at left
   rw [last,A.ownerAt_last,finish] at right
@@ -249,14 +253,14 @@ theorem diagonal (full : originalBlock A.root=interiorSites D.center) (hb : D.B=
   · exact Or.inl (incident_adj B (diff i).1 f first.1 (take (i,1) cap).2)
   · exact Or.inr (incident_adj B (diff i).2.1 f first.2 (take (i,3) fan).1)
   · let a := B.arc (ownerIndex (even i))
-    let P := VoronoiOrientedStarPath.outer D.boundary D.normalizedCover A.diagram.radius_lt_half a
-    have pre : B.arc (ownerIndex (odd (preceding i)))=VoronoiBoundaryLink.prev D.boundary a := by
+    let P := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.outer D.boundary D.normalizedCover A.diagram.radius_lt_half a
+    have pre : B.arc (ownerIndex (odd (preceding i)))=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary a := by
       apply (finRotate D.B).injective
-      simp only [←D.boundary.next_eq_finRotate,VoronoiBoundaryLink.next_prev]
+      simp only [←(DiskCovering.N26.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.next_prev]
       rw [←B.forward,←(indexes i).2.2.1]
     have own : val B (even i)=D.boundary.owner a := atEven B i
     have nxt : val B (odd i)=D.boundary.owner (D.boundary.next a) := by rw [atOdd,(indexes i).1,B.forward]
-    have prv : val B (odd (preceding i))=D.boundary.owner (VoronoiBoundaryLink.prev D.boundary a) := by rw [atOdd,pre]
+    have prv : val B (odd (preceding i))=D.boundary.owner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary a) := by rw [atOdd,pre]
     let t := H.place (H.select (i,3))
     have tip : val B (odd (preceding i))∈f.val := (take (preceding i,1) ear).1
     have contact : val B (shell i)∈t.val ∧ val B (even i)∈t.val := ends_mem B full hb (i,3)
@@ -283,7 +287,7 @@ private theorem sector_mask : ∀ bits : Fin 8 → Bool, ∃m : Fin 256, ∀ i :
 
 private theorem original_of_adj (x y z : Site) (xy : Adj B x y) (yz : Adj B y z) (zx : Adj B z x) :
     ∃t : D.Face, ∀v∈originals x y z,val B v∈t.val := by
-  refine ⟨⟨{val B x,val B y,val B z},VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
+  refine ⟨⟨{val B x,val B y,val B z},DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_mem_faces
     D.normalizedCover D.prepared.private_points xy yz zx⟩,?_⟩
   intro v hv
   simp only [originals,Finset.mem_insert,Finset.mem_singleton] at hv
@@ -292,7 +296,7 @@ private theorem original_of_adj (x y z : Site) (xy : Adj B x y) (yz : Adj B y z)
 private theorem sector_rows (full : originalBlock A.root=interiorSites D.center) (hb : D.B=16) (i : Sector) :
     ∀f∈rowsAt (decide (Adj B (even i) (even (following i)))) i,∃t : D.Face,∀v∈f,val B v∈t.val := by
   let k := atSector (A:=A) (s8:=s8) i
-  let p := VoronoiAnnulusLink.previous A.rim k
+  let p := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim k
   have common : ∃t : D.Face,∀v∈originals (even i) (shell (preceding i)) (shell i),val B v∈t.val := by
     refine ⟨A.rim.outsideFace p,?_⟩
     have supp : A.rim.support p=val B (even i) := by
@@ -345,10 +349,10 @@ forces the sharp candidate, including all possible configurations of true
 owner caps. No outer triangulation or cap bound is prescribed. -/
 theorem uniform_support_forces (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).card=10) (s8 : A.rim.size=8)
-    (two : ∀ i,A.supportOwner i=D.boundary.next^[2] (A.supportOwner (VoronoiAnnulusLink.previous A.rim i)))
+    (two : ∀ i,A.supportOwner i=D.boundary.next^[2] (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim i)))
     (cap : R≤workingUpper) : Nonempty (CandidateMap D) := by
   have full : originalBlock A.root=interiorSites D.center := by
-    have budget := D.boundary_add_interior
+    have budget := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
     change D.B+(interiorSites D.center).card=D.m at budget
     exact Finset.eq_of_subset_of_card_le (originalBlock_subset A.root) (by omega)
   obtain ⟨arc,fn,supp⟩ := support_arc D A hb s8 two
@@ -358,4 +362,4 @@ theorem uniform_support_forces (D : RadialStrictVoronoiCover 26 R) (A : Frame D.
   exact of_annulus ann hm hb ten cap
 
 end
-end DiskCovering.N26.Residual.B16Uniform.Census.Macro
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform.Census.Macro

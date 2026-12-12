@@ -12,9 +12,9 @@ identification transports the three local graph deletions to the actual
 links computed from the remaining faces; every other link is unchanged.
 -/
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
 
-open DiskCovering.FiniteGraphDeletion
+open DiskCovering.N12.Lower.Geometry.FiniteGraphDeletion
 
 open scoped Classical
 
@@ -22,7 +22,7 @@ noncomputable section
 
 namespace InteriorRoot
 
-variable {B I : ℕ} {fs : List Metric.Face} {h : LegalDisk B I fs}
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {h : LegalDisk B I fs}
   (r : InteriorRoot h)
 
 def RootPair (_r : InteriorRoot h) (u v : Fin (B+I)) : Prop :=
@@ -253,4 +253,4 @@ end InteriorRoot
 
 
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

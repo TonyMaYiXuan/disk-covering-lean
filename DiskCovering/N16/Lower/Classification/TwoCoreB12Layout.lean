@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreB12Runs
 /-! Normalize the active indices against the original twelve-owner circle.
 The finite identities cover the closing edge when the ear tip has label 11. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
-open DiskCovering.FiniteDirectedCycles
+open Root DiskCovering.N16.Lower.Classification.Model
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 def b12RelativeTip (ear : Fin 12) (first : Fin 11) : Fin 12 :=
   ⟨((finRotate 12 ear).val + 12 - (activeAfterEar ear first).val) % 12,by omega⟩
@@ -126,4 +127,4 @@ theorem twoCore_B12_key_mem (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12)
         exact congrArg (fun x : Fin s.B => x.val) (hguard'.symm.trans (he.trans hcast))
       simpa [fanEarMask,hp,g] using hs.2 hbase
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

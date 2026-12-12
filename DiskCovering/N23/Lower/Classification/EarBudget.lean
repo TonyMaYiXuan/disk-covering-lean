@@ -19,11 +19,15 @@ face use distinct unused rim edges.  The no-separating-triangle theorem
 prevents a collision at the two ends of a rim edge.  Thus no order of ears,
 subsequence theorem, ear-tree enumeration, or supplied matching is needed.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.EarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.EarStar
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (length length_nonneg length_vsub_swap vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount CentralRootBlock
-open VoronoiFaceOrientation VoronoiStarBudget FiniteBoundaryIntegral
-open SupportCapacity SupportCapacityGeometry
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteBoundaryIntegral
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry
 open scoped BigOperators Classical
 noncomputable section
 
@@ -49,7 +53,7 @@ theorem endpoint_neighbor (f : Face D) (j : Fin 2) :
 theorem endpoint_shell (hz : D.centralDeep.card = 1) (f : Face D) (j : Fin 2) :
     other f j ∈ D.centralShell :=
   D.rootNeighbors_centralShell hz
-    (InteriorVoronoiDegree.mem_neighbors.mpr (endpoint_neighbor D f j))
+    (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr (endpoint_neighbor D f j))
 
 theorem endpoint_mem_image (hz : D.centralDeep.card = 1) (f : Face D) (j : Fin 2) :
     other f j ∈ Finset.univ.image D.centralBoundary.vertex := by
@@ -70,7 +74,7 @@ def forward (f : Face D) (j : Fin 2) : Prop :=
 theorem reverse_of_not_forward (f : Face D) (j : Fin 2)
     (h : ¬ forward D f j) :
     (other f j, D.centralRoot.val) ∈ directedEdges (positiveTriangle f.val) := by
-  have hh := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph D.center)
+  have hh := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center)
     (positiveTriangle f.val) (positiveTriangle_valid D.normalizedCover f.val)
     D.centralRoot.val (other f j)).mpr
     ⟨(other_ne f j).symm,
@@ -107,7 +111,7 @@ theorem port_forward_iff (hz : D.centralDeep.card = 1) (f : Face D) (j : Fin 2) 
         (finRotate D.centralBoundary.size (portEdge D hz f j)) := by
       simp only [portEdge, ite_eq_right hn, Equiv.apply_symm_apply]
       exact (endpointIndex_eq D hz f j).symm
-    exact CentralPatchBoundary.Data.consecutive_ne D.normalizedCover
+    exact DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data.consecutive_ne D.normalizedCover
       D.centralBoundary _ (h.symm.trans he)
 
 def normalEdge (i : Fin D.centralBoundary.size) : Prop :=
@@ -131,7 +135,7 @@ theorem normal_spokes {i : Fin D.centralBoundary.size} (hi : normalEdge D i) :
     (D.centralBoundary.vertex (finRotate D.centralBoundary.size i), D.centralRoot.val) ∈
       directedEdges (positiveTriangle (D.centralBoundary.insideFace i)) := by
   unfold normalEdge at hi
-  have hh := VoronoiOrientedStarPath.following_edges
+  have hh := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
     (positiveTriangle_valid D.normalizedCover _)
     (D.centralBoundary.inside_edge i)
     (by simpa only [positiveTriangle_vertices] using hi)
@@ -141,7 +145,7 @@ theorem normal_spokes {i : Fin D.centralBoundary.size} (hi : normalEdge D i) :
 theorem normal_index_unique {i k : Fin D.centralBoundary.size}
     (hi : normalEdge D i) (hk : normalEdge D k)
     (h : D.centralBoundary.insideFace i = D.centralBoundary.insideFace k) : i = k := by
-  have he := VoronoiOrientedStarPath.outgoing_unique
+  have he := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.outgoing_unique
     (positiveTriangle_valid D.normalizedCover (D.centralBoundary.insideFace k))
     (h ▸ (normal_spokes D hi).1) (normal_spokes D hk).1
   exact D.centralBoundary.vertex.injective he
@@ -317,15 +321,15 @@ theorem starBoundary_nonroot {e : Fin D.m × Fin D.m} (he : e ∈ starBoundary D
     obtain ⟨g, hgf, hga, hgb⟩ :
         ∃ g : D.Face, g ≠ f ∧ e.1 ∈ g.val ∧ e.2 ∈ g.val := by
       rcases hi with hi | hi
-      · exact InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover hi f ha hb hab
-      · obtain ⟨g,hgf,hgb,hga⟩ := InteriorVoronoiDegree.interior_edge_second_face
+      · exact DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face D.normalizedCover hi f ha hb hab
+      · obtain ⟨g,hgf,hgb,hga⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face
           D.normalizedCover hi f hb ha hab.symm
         exact ⟨g,hgf,hga,hgb⟩
     have hgr : D.centralRoot.val ∈ g.val := by
       rcases hroot with h | h
       · rwa [h]
       · rwa [h]
-    have hor := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph D.center)
+    have hor := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center)
       (positiveTriangle g) (positiveTriangle_valid D.normalizedCover g) e.1 e.2).mpr
       ⟨hab, by simpa only [positiveTriangle_vertices] using hga,
         by simpa only [positiveTriangle_vertices] using hgb⟩
@@ -347,12 +351,12 @@ theorem starBoundary_reverse_outside (hz : D.centralDeep.card = 1)
     ⟨hna.symm, f.witness, f.witness_mem D.prepared.general_position.no_three _ hfroot,
       f.witness_mem D.prepared.general_position.no_three _ ha⟩
   have hs := D.rootNeighbors_centralShell hz
-    (InteriorVoronoiDegree.mem_neighbors.mpr hneighbor)
+    (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mpr hneighbor)
   have hi : e.1 ∉ unitBoundaryCells D.center := mem_interiorSites.mp
     (D.centralBlock_interior (Finset.mem_inter.mp hs).1)
-  obtain ⟨g,hgf,hga,hgb⟩ := InteriorVoronoiDegree.interior_edge_second_face
+  obtain ⟨g,hgf,hga,hgb⟩ := DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face
     D.normalizedCover hi f ha hb hab
-  have hor := (directed_or_swap_iff (VoronoiInteriorLink.siteGraph D.center)
+  have hor := (directed_or_swap_iff (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph D.center)
     (positiveTriangle g) (positiveTriangle_valid D.normalizedCover g) e.1 e.2).mpr
     ⟨hab, by simpa only [positiveTriangle_vertices] using hga,
       by simpa only [positiveTriangle_vertices] using hgb⟩
@@ -365,9 +369,9 @@ theorem starBoundary_reverse_outside (hz : D.centralDeep.card = 1)
     ⟨g, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgr⟩, hrev⟩
 
 theorem starBoundary_turn_one (hz : D.centralDeep.card = 1) :
-    (∑ e ∈ starBoundary D, SignedAngle.turn (D.center e.1) (D.center e.2)) = 1 := by
+    (∑ e ∈ starBoundary D, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)) = 1 := by
   let E : D.Face → Finset (Fin D.m × Fin D.m) := fun f => directedEdges (positiveTriangle f)
-  let v : Fin D.m × Fin D.m → ℝ := fun e => SignedAngle.turn (D.center e.1) (D.center e.2)
+  let v : Fin D.m × Fin D.m → ℝ := fun e => DiskCovering.Geometry.Basic.SignedAngle.turn (D.center e.1) (D.center e.2)
   have hdis : Disjoint (allEdges (starFaces D) E) (allEdges (outsideFaces D) E) := by
     apply Finset.disjoint_left.mpr
     intro e he hg
@@ -381,9 +385,9 @@ theorem starBoundary_turn_one (hz : D.centralDeep.card = 1) :
     by_cases h : D.centralRoot.val ∈ f.val <;> simp [starFaces, outsideFaces, h]
   have hp := boundary_partition (starFaces D) (outsideFaces D) E hdis
     (fun e he => starBoundary_reverse_outside D hz he)
-  rw [hpartition, BoundaryFaceOrientation.full_boundary_eq_outer D.boundary
+  rw [hpartition, DiskCovering.Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer D.boundary
     D.normalizedCover D.rho_half] at hp
-  have hzout := VoronoiPatchWinding.boundary_turn_zero D.normalizedCover
+  have hzout := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding.boundary_turn_zero D.normalizedCover
     (outsideFaces D) (fun f hf a ha => outside_vertex_far D hz f hf ha)
   change (∑ e ∈ boundaryEdges (outsideFaces D) E, v e) = 0 at hzout
   have hreverse : (∑ e ∈ (starBoundary D).image Prod.swap, v e) =
@@ -392,14 +396,14 @@ theorem starBoundary_turn_one (hz : D.centralDeep.card = 1) :
     · rw [← Finset.sum_neg_distrib]
       apply Finset.sum_congr rfl
       intro e he
-      have hh := VoronoiPatchWinding.edge_turn_antisymm D.normalizedCover (outsideFaces D)
+      have hh := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPatchWinding.edge_turn_antisymm D.normalizedCover (outsideFaces D)
         (fun f hf a ha => outside_vertex_far D hz f hf ha) e.swap
         (starBoundary_reverse_outside D hz he)
       change v e.swap + v e = 0 at hh
       linarith
     · exact fun _ _ _ _ he => Prod.swap_injective he
-  have hout := BoundaryFaceOrientation.outer_turn_one D.boundary D.normalizedCover D.rho_half
-  change (∑ e ∈ BoundaryFaceOrientation.outerEdges D.boundary, v e) = 1 at hout
+  have hout := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outer_turn_one D.boundary D.normalizedCover D.rho_half
+  change (∑ e ∈ DiskCovering.Geometry.Radial.BoundaryFaceOrientation.outerEdges D.boundary, v e) = 1 at hout
   change boundaryEdges (outsideFaces D) E = _ ∧ _ at hp
   change (∑ e ∈ Finset.image Prod.swap (boundaryEdges (starFaces D) E), v e) =
     -(∑ e ∈ starBoundary D, v e) at hreverse
@@ -424,11 +428,11 @@ theorem opposite_direction (f : Face D) :
     opposite D f ∈ directedEdges (positiveTriangle f.val) := by
   unfold opposite
   split_ifs with h
-  · exact (VoronoiOrientedStarPath.following_edges
+  · exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
       (positiveTriangle_valid D.normalizedCover f.val) h
       (by simpa only [positiveTriangle_vertices] using other_mem f 1)
       (other_ne f 1) (other_distinct f).symm).1
-  · exact (VoronoiOrientedStarPath.following_edges
+  · exact (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.following_edges
       (positiveTriangle_valid D.normalizedCover f.val) (reverse_of_not_forward D f 0 h)
       (by simpa only [positiveTriangle_vertices] using other_mem f 1)
       (other_distinct f).symm (other_ne f 1)).2
@@ -454,7 +458,7 @@ theorem opposite_eq_of_mem (f : Face D) {e : Fin D.m × Fin D.m}
   · exact Prod.ext h₀ h₃
   · have hr : e = (opposite D f).swap := Prod.ext h₁ h₂
     rw [hr] at he
-    exact (CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val
+    exact (DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val
       (opposite_direction D f) he).elim
   · exact (hab (h₁.trans h₃.symm)).elim
 
@@ -478,7 +482,7 @@ theorem opposite_boundary (f : Face D) : opposite D f ∈ starBoundary D := by
     (opposite_members D f).2.2.2.2 g'.property hgb hga
   have hfg : f.val = g := Subtype.ext (hfv.trans hgv.symm)
   rw [← hfg] at hge
-  exact CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val
+  exact DiskCovering.Geometry.CentralPatch.CentralPatchIncidence.positive_no_reverse D.normalizedCover f.val
     (opposite_direction D f) hge
 
 theorem starBoundary_image : starBoundary D = Finset.univ.image (opposite D) := by
@@ -499,7 +503,7 @@ def edgeView (f : Face D) : ℝ := viewShare (D.center (other f 0)) (D.center (o
 theorem edgeView_opposite (f : Face D) :
     edgeView D f = viewShare (D.center (opposite D f).1) (D.center (opposite D f).2) := by
   unfold opposite edgeView
-  split_ifs <;> simp only [viewShare, VectorAngle.angle_symm]
+  split_ifs <;> simp only [viewShare, DiskCovering.Geometry.Basic.VectorAngle.angle_symm]
 
 /-- The actual star demand follows by cancellation in the complementary
 face family.  In particular the origin may be a center or lie on a spoke;
@@ -512,7 +516,7 @@ theorem edgeView_demand (hz : D.centralDeep.card = 1) :
     apply Finset.sum_le_sum
     intro f _
     rw [edgeView_opposite]
-    exact (le_abs_self _).trans_eq (SignedAngle.abs_turn _ _)
+    exact (le_abs_self _).trans_eq (DiskCovering.Geometry.Basic.SignedAngle.abs_turn _ _)
   · exact fun _ _ _ _ he => opposite_injective D he
 
 def phaseOf (p q : Point) : ℝ := Real.arcsin (edgeLength p q/(2*U))/Real.pi
@@ -591,7 +595,7 @@ theorem viewShare_le_J {p q : Point} {T₀ T₁ : ℝ}
 theorem rim_E (i : Fin D.centralBoundary.size) :
     viewShare (D.center (D.centralBoundary.vertex i))
       (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i))) ≤
-    chordCapacity .E U (D.arc (D.supportOwner i))
+    chordCapacity .E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner i))
       (phaseOf (D.center (D.centralBoundary.vertex i))
         (D.center (D.centralBoundary.vertex (finRotate D.centralBoundary.size i)))) := by
   let C := D.centralAngularCycle
@@ -601,7 +605,7 @@ theorem rim_E (i : Fin D.centralBoundary.size) :
     (by simpa only [sqDist_swap] using hrod.1)
     (by simpa only [sqDist_swap] using hrod.2.1) hfar
   rw [show (C.support i).owner = D.supportOwner i from D.centralAngularCycle_support i] at h
-  dsimp only [C, ActualAngularCycle.edgeStart, ActualAngularCycle.edgeEnd,
+  dsimp only [C, DiskCovering.N23.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.edgeStart, DiskCovering.N23.Lower.Classification.StrictVoronoiCover.ActualAngularCycle.edgeEnd,
     centralAngularCycle, centralSimpleCycle] at h
   unfold chordCapacity
   exact h
@@ -618,12 +622,12 @@ theorem normal_opposite (f : Face D) (hf : normal D f) :
 
 theorem normal_capacity (f : NormalFace D) :
     edgeView D f.val ≤ chordCapacity .E U
-      (D.arc (D.supportOwner (normalIndex D f.val f.property))) (edgePhase D f.val) := by
+      ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (normalIndex D f.val f.property))) (edgePhase D f.val) := by
   rw [edgeView_opposite, edgePhase_opposite, normal_opposite D f.val f.property]
   exact rim_E D _
 
 theorem port_radius (hz : D.centralDeep.card = 1) (f : Face D) (j : Fin 2) :
-    U*(radialT U (D.arc (D.supportOwner (portEdge D hz f j)))-2) ≤
+    U*(radialT U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D hz f j)))-2) ≤
       length (D.center (other f j)) := by
   let i := portEdge D hz f j
   let g := D.centralBoundary.outsideFace i
@@ -642,8 +646,8 @@ theorem port_radius (hz : D.centralDeep.card = 1) (f : Face D) (j : Fin 2) :
 
 theorem patch_capacity (hz : D.centralDeep.card = 1) (f : PatchFace D) :
     edgeView D f.val ≤
-      (chordCapacity .J U (D.arc (D.supportOwner (portEdge D hz f.val 0))) (edgePhase D f.val) +
-       chordCapacity .J U (D.arc (D.supportOwner (portEdge D hz f.val 1))) (edgePhase D f.val))/2 := by
+      (chordCapacity .J U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D hz f.val 0))) (edgePhase D f.val) +
+       chordCapacity .J U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D hz f.val 1))) (edgePhase D f.val))/2 := by
   have hl : edgeLength (D.center (other f.val 0)) (D.center (other f.val 1)) ≤ 2*U := by
     have hh := D.face_edge_length f.val.val (other_mem f.val 0) (other_mem f.val 1)
     change length (vsub _ _) ≤ _
@@ -673,21 +677,21 @@ def chargeOwner (hz : D.centralDeep.card = 1) (c : Charge D) : Fin D.B :=
   D.supportOwner (chargeEdge D hz c)
 
 def chargeCost (hz : D.centralDeep.card = 1) (c : Charge D) : ℝ :=
-  (Geometry.EarPriceInput.cost : ℝ)+(Geometry.EarPriceInput.price : ℝ)*
-    ((gapCap : ℝ)-D.arc (chargeOwner D hz c))
+  (DiskCovering.N23.Lower.Geometry.EarPriceInput.cost : ℝ)+(DiskCovering.N23.Lower.Geometry.EarPriceInput.price : ℝ)*
+    ((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D hz c))
 
 theorem normal_priced (hz : D.centralDeep.card = 1) (f : NormalFace D) :
     edgeView D f.val ≤ chargeCost D hz (.inl f)+
-      (Geometry.EarPriceInput.eta : ℝ)*edgePhase D f.val :=
+      (DiskCovering.N23.Lower.Geometry.EarPriceInput.eta : ℝ)*edgePhase D f.val :=
   (normal_capacity D f).trans
-    (Geometry.EarPrice.normal_bound (D.physical_arc _) (edgePhase_mem D f.val))
+    (DiskCovering.N23.Lower.Geometry.EarPrice.normal_bound (D.physical_arc _) (edgePhase_mem D f.val))
 
 theorem patch_priced (hz : D.centralDeep.card = 1) (f : PatchFace D) :
     edgeView D f.val ≤ (∑ j : Fin 2, chargeCost D hz (.inr (f,j)))+
-      (Geometry.EarPriceInput.eta : ℝ)*edgePhase D f.val := by
-  have h₀ := Geometry.EarPrice.patch_bound
+      (DiskCovering.N23.Lower.Geometry.EarPriceInput.eta : ℝ)*edgePhase D f.val := by
+  have h₀ := DiskCovering.N23.Lower.Geometry.EarPrice.patch_bound
     (D.physical_arc (D.supportOwner (portEdge D hz f.val 0))) (edgePhase_mem D f.val)
-  have h₁ := Geometry.EarPrice.patch_bound
+  have h₁ := DiskCovering.N23.Lower.Geometry.EarPrice.patch_bound
     (D.physical_arc (D.supportOwner (portEdge D hz f.val 1))) (edgePhase_mem D f.val)
   have hc := patch_capacity D hz f
   simp only [Fin.sum_univ_two, chargeCost, chargeOwner, chargeEdge]
@@ -697,7 +701,7 @@ theorem patch_priced (hz : D.centralDeep.card = 1) (f : PatchFace D) :
 owner count is simplified.  In particular each omitted owner contributes
 only its nonnegative *actual* gap deficit in the next theorem. -/
 theorem priced_demand (hz : D.centralDeep.card = 1) :
-    1 ≤ (∑ c : Charge D, chargeCost D hz c)+2*(Geometry.EarPriceInput.eta : ℝ) := by
+    1 ≤ (∑ c : Charge D, chargeCost D hz c)+2*(DiskCovering.N23.Lower.Geometry.EarPriceInput.eta : ℝ) := by
   have hn := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset (NormalFace D))) =>
     normal_priced D hz f)
   have hp := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset (PatchFace D))) =>
@@ -706,7 +710,7 @@ theorem priced_demand (hz : D.centralDeep.card = 1) :
   rw [sum_faces] at hd
   have hr := edgePhase_budget D
   rw [sum_faces] at hr
-  have hη : 0 ≤ (Geometry.EarPriceInput.eta : ℝ) := by norm_num [Geometry.EarPriceInput.eta]
+  have hη : 0 ≤ (DiskCovering.N23.Lower.Geometry.EarPriceInput.eta : ℝ) := by norm_num [DiskCovering.N23.Lower.Geometry.EarPriceInput.eta]
   have hm := mul_le_mul_of_nonneg_left hr hη
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hn hp
   rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
@@ -714,11 +718,11 @@ theorem priced_demand (hz : D.centralDeep.card = 1) :
 
 theorem charged_deficit (hz : D.centralDeep.card = 1)
     (hinj : Function.Injective D.supportOwner) :
-    (∑ c : Charge D, ((gapCap : ℝ)-D.arc (chargeOwner D hz c))) ≤
+    (∑ c : Charge D, ((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D hz c))) ≤
       (D.B : ℝ)*(gapCap : ℝ)-1 := by
   have hc : Function.Injective (chargeOwner D hz) := hinj.comp (chargeEdge_injective D hz)
-  have hs : (∑ c : Charge D, ((gapCap : ℝ)-D.arc (chargeOwner D hz c))) =
-      ∑ o ∈ Finset.univ.image (chargeOwner D hz), ((gapCap : ℝ)-D.arc o) := by
+  have hs : (∑ c : Charge D, ((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D hz c))) =
+      ∑ o ∈ Finset.univ.image (chargeOwner D hz), ((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o) := by
     rw [Finset.sum_image]
     exact fun _ _ _ _ h => hc h
   rw [hs]
@@ -726,15 +730,15 @@ theorem charged_deficit (hz : D.centralDeep.card = 1)
     (Finset.subset_univ (Finset.univ.image (chargeOwner D hz)))
     (fun o _ _ => sub_nonneg.mpr (D.arc_lt_gapCap o).le)
   simpa only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, D.arc_sum] using hh
+    Fintype.card_fin, nsmul_eq_mul, (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)] using hh
 
 theorem actual_ear_budget (hz : D.centralDeep.card = 1)
     (hinj : Function.Injective D.supportOwner) :
-    1 ≤ (Fintype.card (Charge D) : ℝ)*(Geometry.EarPriceInput.cost : ℝ)+
-      (Geometry.EarPriceInput.price : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1)+
-      2*(Geometry.EarPriceInput.eta : ℝ) := by
+    1 ≤ (Fintype.card (Charge D) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarPriceInput.cost : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarPriceInput.price : ℝ)*((D.B : ℝ)*(gapCap : ℝ)-1)+
+      2*(DiskCovering.N23.Lower.Geometry.EarPriceInput.eta : ℝ) := by
   have hh := priced_demand D hz
-  have hp : 0 ≤ (Geometry.EarPriceInput.price : ℝ) := by norm_num [Geometry.EarPriceInput.price]
+  have hp : 0 ≤ (DiskCovering.N23.Lower.Geometry.EarPriceInput.price : ℝ) := by norm_num [DiskCovering.N23.Lower.Geometry.EarPriceInput.price]
   have hm := mul_le_mul_of_nonneg_left (charged_deficit D hz hinj) hp
   simp only [chargeCost, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul, ← Finset.mul_sum] at hh
@@ -762,11 +766,11 @@ theorem b13_single_deep_eight_false (hB : D.B = 13)
   have hcount' : Fintype.card (Charge D) ≤ 8 := by
     simpa only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Nat.mul_comm, hs] using hcount
   have hm : (Fintype.card (Charge D) : ℝ) ≤ 8 := by exact_mod_cast hcount'
-  have hc : 0 ≤ (Geometry.EarPriceInput.cost : ℝ) := by norm_num [Geometry.EarPriceInput.cost]
+  have hc : 0 ≤ (DiskCovering.N23.Lower.Geometry.EarPriceInput.cost : ℝ) := by norm_num [DiskCovering.N23.Lower.Geometry.EarPriceInput.cost]
   have hle := mul_le_mul_of_nonneg_right hm hc
   rw [hB] at h
   norm_num only [Nat.cast_ofNat] at h
-  linarith only [h,hle,Geometry.EarPrice.eight_budget_strict]
+  linarith only [h,hle,DiskCovering.N23.Lower.Geometry.EarPrice.eight_budget_strict]
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.EarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.EarStar

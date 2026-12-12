@@ -10,9 +10,9 @@ list of occurrences is postulated.  The dependent sum of all runs is
 bijective with the original positions, including the cyclic predecessor
 at each run boundary. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.WordRuns
+namespace DiskCovering.N20.Lower.Classification.NormalForms.WordRuns
 
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
@@ -357,4 +357,4 @@ theorem sum_capPositions_length (hmono : Monotone word)
     _ = m := sum_runLength word hmono hsurj
 
 end
-end DiskCovering.N20.Classification.NormalForms.WordRuns
+end DiskCovering.N20.Lower.Classification.NormalForms.WordRuns

@@ -6,9 +6,11 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open VoronoiStarBudget VoronoiStarArea Minimality VectorAngle
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper_pos workingUpper)
+open Geometry.Basic (cross length length_sq sqDist_eq)
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea DiskCovering.N26.Lower.Minimality Geometry.Basic.VectorAngle
 open scoped BigOperators Classical
 noncomputable section
 
@@ -20,8 +22,8 @@ theorem radius_lower_of_le {n : ℕ} {c : Fin n → Point} {ρ : ℝ} (C : Bound
   have ht := Finset.sum_le_sum (s:=Finset.univ) (fun (i:Fin C.count) _ => C.halfArc_le_arcsin h hρ i)
   rw [C.halfArc_sum,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at ht
   by_contra! hn
-  have check : InverseTrigUpper.asinCheck (18/100) (183/1000)=true := by decide +kernel
-  have hasin := InverseTrigUpper.asin_sound check
+  have check : Exact.Interval.InverseTrigUpper.asinCheck (18/100) (183/1000)=true := by decide +kernel
+  have hasin := Exact.Interval.InverseTrigUpper.asin_sound check
     (show ρ≤((18/100:ℚ):ℝ) by simpa only [Rat.cast_div,Rat.cast_ofNat] using hn)
   push_cast at hasin
   have cg : (C.count:ℝ)≤17 := by exact_mod_cast hB
@@ -140,7 +142,7 @@ theorem internal_owner_face_of_le {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
     (C : BoundaryCycle c) (h : NormalizedCover c ρ) (hρ : ρ≤workingUpper) (hB : C.count≤17)
     (i j : Fin C.count) {z : Fin n} (f : IncidentFace c z)
     (link : (oppositeLength f)^2 = sqDist (c (C.owner i)) (c (C.owner j))) :
-    (circlePrice:ℝ)*SignedAngle.value (c (C.owner i)) (c (C.owner j)) -2*(taxT:ℝ) ≤
+    (circlePrice:ℝ)*Geometry.Basic.SignedAngle.value (c (C.owner i)) (c (C.owner j)) -2*(taxT:ℝ) ≤
       cross (c (C.owner i)) (c (C.owner j))/(2*workingUpper^2)-area f.val/workingUpper^2 := by
   let p := c (C.owner i)
   let q := c (C.owner j)
@@ -202,30 +204,30 @@ theorem internal_owner_face_of_le {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
     exact (face_le_equilateral h f.val).trans
       ((mul_le_mul_of_nonneg_right rr area_bounds.1).trans_eq (mul_comm _ _))
   obtain ⟨pos,neg⟩ := signed_chord_price hXb ht circle ha side cup cap
-  have hw : cross p q/(2*workingUpper^2)=X^2*Real.sin (SignedAngle.value p q)/2 := by
-    rw [SignedAngle.cross_value,hX]
+  have hw : cross p q/(2*workingUpper^2)=X^2*Real.sin (Geometry.Basic.SignedAngle.value p q)/2 := by
+    rw [Geometry.Basic.SignedAngle.cross_value,hX]
     dsimp [u,v]
     field_simp [hU.ne']
-  change (circlePrice:ℝ)*SignedAngle.value p q-2*(taxT:ℝ) ≤ cross p q/(2*workingUpper^2)-_
+  change (circlePrice:ℝ)*Geometry.Basic.SignedAngle.value p q-2*(taxT:ℝ) ≤ cross p q/(2*workingUpper^2)-_
   rw [hw]
-  by_cases hs : 0≤SignedAngle.value p q
-  · have eq := SignedAngle.abs_value p q
+  by_cases hs : 0≤Geometry.Basic.SignedAngle.value p q
+  · have eq := Geometry.Basic.SignedAngle.abs_value p q
     rw [abs_of_nonneg hs] at eq
     rw [eq]
     linarith only [pos]
-  · have eq := SignedAngle.abs_value p q
+  · have eq := Geometry.Basic.SignedAngle.abs_value p q
     rw [abs_of_neg (lt_of_not_ge hs)] at eq
-    have eq' : SignedAngle.value p q = -a := by linarith only [eq]
+    have eq' : Geometry.Basic.SignedAngle.value p q = -a := by linarith only [eq]
     rw [eq',Real.sin_neg]
     linarith only [neg]
 theorem internal_owner_face_support {n : ℕ} {c : Fin n → Point} {ρ : ℝ}
     (C : BoundaryCycle c) (h : NormalizedCover c ρ) (hρ : ρ≤workingUpper) (hB : C.count=17)
     (i j : Fin C.count) {z : Fin n} (f : IncidentFace c z)
     (link : (oppositeLength f)^2 = sqDist (c (C.owner i)) (c (C.owner j))) :
-    (circlePrice:ℝ)*SignedAngle.value (c (C.owner i)) (c (C.owner j)) -2*(taxT:ℝ) ≤
+    (circlePrice:ℝ)*Geometry.Basic.SignedAngle.value (c (C.owner i)) (c (C.owner j)) -2*(taxT:ℝ) ≤
       cross (c (C.owner i)) (c (C.owner j))/(2*workingUpper^2)-area f.val/workingUpper^2 :=
   internal_owner_face_of_le C h hρ hB.le i j f link
 
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

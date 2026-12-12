@@ -12,11 +12,11 @@ exactly two faces off the rim. Those faces are the two sides of the edge
 between the original deep sites.
 -/
 
-namespace DiskCovering.N24.B15.Radial.SevenTopology
+namespace DiskCovering.N24.Lower.B15.Radial.SevenTopology
 
-open UnitDiskVoronoi RadialNormalization TwoLayerBoundaryCount
-open CentralPatchBoundary CentralPatchIncidence CentralRootBlock CentralBarrier
-open VoronoiFaceOrientation VoronoiCycleFilling VoronoiStarBudget
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.Rod.TwoLayerBoundaryCount
+open Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralPatchIncidence Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier
+open Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.UnitDiskVoronoi.VoronoiCycleFilling Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped Classical
 noncomputable section
 
@@ -135,13 +135,13 @@ variable (nine : (originalBlock root).card = 9)
 
 include h hroot deep nine in
 private theorem central_card (h7 : D.size = 7) : (faces c (originalBlock root)).card = 9 := by
-  let e : ↑(faces c (originalBlock root)) ≃ CentralPatchEuler.PatchFace c (originalBlock root) :=
+  let e : ↑(faces c (originalBlock root)) ≃ Geometry.CentralPatch.CentralPatchEuler.PatchFace c (originalBlock root) :=
     ⟨fun f => ⟨f.val, (Finset.mem_filter.mp f.property).2⟩,
       fun f => ⟨f.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, f.property⟩⟩,
       fun _ => rfl, fun _ => rfl⟩
   have he := Fintype.card_congr e
-  rw [Fintype.card_coe, CentralPatchEuler.face_card] at he
-  have hf := CentralPatchEuler.face_count h root hroot deep (by omega) D
+  rw [Fintype.card_coe, Geometry.CentralPatch.CentralPatchEuler.face_card] at he
+  have hf := Geometry.CentralPatch.CentralPatchEuler.face_count h root hroot deep (by omega) D
   omega
 
 theorem rimFaces_subset : rimFaces D ⊆ faces c (originalBlock root) := by
@@ -413,4 +413,4 @@ theorem four_at_one (h7 : D.size=7) {a : Fin n} (hd : deepSites c={a}) :
 
 end Chordless
 end
-end DiskCovering.N24.B15.Radial.SevenTopology
+end DiskCovering.N24.Lower.B15.Radial.SevenTopology

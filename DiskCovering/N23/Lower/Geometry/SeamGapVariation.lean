@@ -8,9 +8,11 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-! Fixed-radius variation of a genuine polar gap. All derivatives below
 are derivatives of the displayed elementary functions. The domain consists
 only of physical norm, gap and common-lens inequalities. -/
-namespace DiskCovering.N23.SeamGapVariation
+namespace DiskCovering.N23.Lower.Geometry.SeamGapVariation
+open Root (U U_lt_half U_pos upperRadiusQ)
+open DiskCovering.Geometry.Basic (length length_sq sqDist_eq sqNorm)
 
-open Set SeamGeometry B13FanPrice
+open Set DiskCovering.N23.Lower.Geometry.SeamGeometry DiskCovering.N23.Lower.Geometry.B13FanPrice
 noncomputable section
 
 def chordSq (d e t : ℝ) : ℝ := d^2+e^2-2*d*e*Real.cos t
@@ -131,7 +133,7 @@ theorem hasDerivAt_gamma {d e t : ℝ} (h : Domain d e t) :
   have hf : HasDerivAt (fun x : ℝ => d-e*Real.cos x) (e*Real.sin t) t :=
     (((Real.hasDerivAt_cos t).const_mul e).const_sub d).congr_deriv (by ring)
   have hg := (Real.hasDerivAt_sin t).const_mul e
-  have hh := SupportCapacity.arctan_quotient_deriv hf hg (mul_pos h.right_pos h.sin_pos).ne'
+  have hh := Energy.SupportCapacity.arctan_quotient_deriv hf hg (mul_pos h.right_pos h.sin_pos).ne'
   have hden : (e*Real.sin t)^2+(d-e*Real.cos t)^2=chordSq d e t := by
     rw [chordSq_identity]
     ring
@@ -200,14 +202,14 @@ theorem gammaFirst_upper {d e t : ℝ} (h : Domain d e t) :
   linarith
 
 def ml (d e t : ℝ) : ℝ :=
-  d*e*Real.sin t/2+p*U^2*beta d e t+q*U^2*gamma d e t-SeamSupport.lambda*t
-def ll (d e t : ℝ) : ℝ := d*e*Real.sin t/2-SeamSupport.lambda*t
+  d*e*Real.sin t/2+p*U^2*beta d e t+q*U^2*gamma d e t-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda*t
+def ll (d e t : ℝ) : ℝ := d*e*Real.sin t/2-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda*t
 def special (d e t : ℝ) : ℝ :=
-  d*e*Real.sin t/2-U^2*SeamSupport.H1 (beta d e t)-SeamSupport.lambda*t
+  d*e*Real.sin t/2-U^2*DiskCovering.N23.Lower.Geometry.SeamSupport.H1 (beta d e t)-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda*t
 
 theorem ml_price_margin :
-    1/2+p+q*U^2/2*(1/sinGapLower-1)<SeamSupport.lambda := by
-  norm_num [p,q,U,upperRadiusQ,sinGapLower,SeamSupport.lambda]
+    1/2+p+q*U^2/2*(1/sinGapLower-1)<DiskCovering.N23.Lower.Geometry.SeamSupport.lambda := by
+  norm_num [p,q,U,upperRadiusQ,sinGapLower,DiskCovering.N23.Lower.Geometry.SeamSupport.lambda]
 
 theorem area_first_upper {d e t : ℝ} (h : Domain d e t) : d*e*Real.cos t/2≤1/2 := by
   have hprod : d*e≤1 := by nlinarith [h.left.2,h.right.2,h.left_pos,h.right_pos]
@@ -216,18 +218,18 @@ theorem area_first_upper {d e t : ℝ} (h : Domain d e t) : d*e*Real.cos t/2≤1
 
 theorem hasDerivAt_ml {d e t : ℝ} (h : Domain d e t) :
     HasDerivAt (ml d e)
-      (d*e*Real.cos t/2+p*U^2*betaFirst d e t+q*U^2*gammaFirst d e t-SeamSupport.lambda) t := by
+      (d*e*Real.cos t/2+p*U^2*betaFirst d e t+q*U^2*gammaFirst d e t-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda) t := by
   have harea := ((Real.hasDerivAt_sin t).const_mul (d*e)).div_const 2
   have hb := (hasDerivAt_beta h).const_mul (p*U^2)
   have hg := (hasDerivAt_gamma h).const_mul (q*U^2)
-  have hsum := ((harea.add hb).add hg).sub ((hasDerivAt_id t).const_mul SeamSupport.lambda)
+  have hsum := ((harea.add hb).add hg).sub ((hasDerivAt_id t).const_mul DiskCovering.N23.Lower.Geometry.SeamSupport.lambda)
   refine (hsum.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun x => by
       unfold ml; simp only [Pi.sub_apply, Pi.add_apply, id_eq])).congr_deriv ?_
   ring
 
 theorem ml_first_neg {d e t : ℝ} (h : Domain d e t) :
-    d*e*Real.cos t/2+p*U^2*betaFirst d e t+q*U^2*gammaFirst d e t-SeamSupport.lambda<0 := by
+    d*e*Real.cos t/2+p*U^2*betaFirst d e t+q*U^2*gammaFirst d e t-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda<0 := by
   have hp : 0≤p := by norm_num [p]
   have hq : 0≤q*U^2 := by norm_num [q,U,upperRadiusQ]
   have hb := mul_le_mul_of_nonneg_left (betaFirst_upper h) hp
@@ -235,52 +237,52 @@ theorem ml_first_neg {d e t : ℝ} (h : Domain d e t) :
   nlinarith [area_first_upper h,ml_price_margin]
 
 theorem hasDerivAt_ll (d e t : ℝ) :
-    HasDerivAt (ll d e) (d*e*Real.cos t/2-SeamSupport.lambda) t := by
+    HasDerivAt (ll d e) (d*e*Real.cos t/2-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda) t := by
   have hh := (((Real.hasDerivAt_sin t).const_mul (d*e)).div_const 2).sub
-    ((hasDerivAt_id t).const_mul SeamSupport.lambda)
+    ((hasDerivAt_id t).const_mul DiskCovering.N23.Lower.Geometry.SeamSupport.lambda)
   refine (hh.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun x => by
       unfold ll; simp only [Pi.sub_apply, id_eq])).congr_deriv ?_
   ring
 
 theorem hasDerivAt_H1 (x : ℝ) :
-    HasDerivAt SeamSupport.H1 (SeamSupport.H1First x) x := by
+    HasDerivAt DiskCovering.N23.Lower.Geometry.SeamSupport.H1 (DiskCovering.N23.Lower.Geometry.SeamSupport.H1First x) x := by
   have hh := ((Real.hasDerivAt_sin x).add
     ((((hasDerivAt_id x).const_mul 2).sin).div_const 2)).add ((hasDerivAt_id x).div_const 2)
   refine (hh.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun t => by
-      unfold SeamSupport.H1
-      rw [StarPrice.F_sine]
+      unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1
+      rw [DiskCovering.N23.Lower.Geometry.StarPrice.F_sine]
       simp only [Pi.add_apply, id_eq])).congr_deriv ?_
-  unfold SeamSupport.H1First
+  unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1First
   simp only [id_eq]
   ring
 
 theorem H1First_lower {x : ℝ} (hx : x∈Icc (0 : ℝ) (Real.pi/2)) :
-    -(1/2 : ℝ)≤SeamSupport.H1First x := by
+    -(1/2 : ℝ)≤DiskCovering.N23.Lower.Geometry.SeamSupport.H1First x := by
   have hc := Real.cos_nonneg_of_mem_Icc
     (show x∈Icc (-(Real.pi/2)) (Real.pi/2) from ⟨by linarith [hx.1,Real.pi_pos],hx.2⟩)
-  unfold SeamSupport.H1First
+  unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1First
   linarith [Real.neg_one_le_cos (2*x)]
 
 theorem hasDerivAt_special {d e t : ℝ} (h : Domain d e t) :
     HasDerivAt (special d e)
-      (d*e*Real.cos t/2-U^2*SeamSupport.H1First (beta d e t)*betaFirst d e t-SeamSupport.lambda) t := by
+      (d*e*Real.cos t/2-U^2*DiskCovering.N23.Lower.Geometry.SeamSupport.H1First (beta d e t)*betaFirst d e t-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda) t := by
   have hh := ((Real.hasDerivAt_sin t).const_mul (d*e)).div_const 2
   have hb := ((hasDerivAt_H1 (beta d e t)).comp t (hasDerivAt_beta h)).const_mul (U^2)
-  have hsub := (hh.sub hb).sub ((hasDerivAt_id t).const_mul SeamSupport.lambda)
+  have hsub := (hh.sub hb).sub ((hasDerivAt_id t).const_mul DiskCovering.N23.Lower.Geometry.SeamSupport.lambda)
   refine (hsub.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun x => by
       unfold special Function.comp; simp only [Pi.sub_apply, id_eq])).congr_deriv ?_
   ring
 
 theorem special_first_neg {d e t : ℝ} (h : Domain d e t) :
-    d*e*Real.cos t/2-U^2*SeamSupport.H1First (beta d e t)*betaFirst d e t-SeamSupport.lambda<0 := by
+    d*e*Real.cos t/2-U^2*DiskCovering.N23.Lower.Geometry.SeamSupport.H1First (beta d e t)*betaFirst d e t-DiskCovering.N23.Lower.Geometry.SeamSupport.lambda<0 := by
   have hh := mul_le_mul_of_nonneg_right (H1First_lower h.beta_mem)
     (mul_nonneg (sq_nonneg U) (betaFirst_nonneg h))
   have hb := betaFirst_upper h
   have ha := area_first_upper h
-  have hl : (1 : ℝ)<SeamSupport.lambda := by norm_num [SeamSupport.lambda]
+  have hl : (1 : ℝ)<DiskCovering.N23.Lower.Geometry.SeamSupport.lambda := by norm_num [DiskCovering.N23.Lower.Geometry.SeamSupport.lambda]
   nlinarith
 
 theorem ml_decreases {d e a b : ℝ} (hb : Domain d e b) (ha : minGap≤a) (hab : a≤b) :
@@ -302,7 +304,7 @@ theorem ll_decreases {d e a b : ℝ} (hb : Domain d e b) (ha : minGap≤a) (hab 
       intro x hx
       rw [(hasDerivAt_ll d e x).deriv]
       have hh := area_first_upper (hb.segment ha hab (interior_subset hx))
-      norm_num [SeamSupport.lambda]
+      norm_num [DiskCovering.N23.Lower.Geometry.SeamSupport.lambda]
       linarith)
   exact hanti.antitoneOn ⟨le_rfl,hab⟩ ⟨hab,le_rfl⟩ hab
 
@@ -318,8 +320,8 @@ theorem special_decreases {d e a b : ℝ} (hb : Domain d e b) (ha : minGap≤a) 
   exact hanti.antitoneOn ⟨le_rfl,hab⟩ ⟨hab,le_rfl⟩ hab
 
 theorem actual_chordSq (p q : Point) :
-    chordSq (length p) (length q) (VectorAngle.angle p q)=sqDist p q := by
-  rw [sqDist_eq,←length_sq p,←length_sq q,VectorAngle.gram p q]
+    chordSq (length p) (length q) (DiskCovering.Geometry.Basic.VectorAngle.angle p q)=sqDist p q := by
+  rw [sqDist_eq,←length_sq p,←length_sq q,DiskCovering.Geometry.Basic.VectorAngle.gram p q]
   unfold chordSq
   ring
 
@@ -329,12 +331,12 @@ an input. -/
 theorem actual_domain {p q w : Point}
     (hp : sqNorm p≤1) (hq : sqNorm q≤1) (hw : sqNorm w=1)
     (hpw : sqDist w p≤U^2) (hqw : sqDist w q≤U^2)
-    (hgap : minGap≤VectorAngle.angle p q) :
-    Domain (length p) (length q) (VectorAngle.angle p q) := by
+    (hgap : minGap≤DiskCovering.Geometry.Basic.VectorAngle.angle p q) :
+    Domain (length p) (length q) (DiskCovering.Geometry.Basic.VectorAngle.angle p q) := by
   have hpd := radial_mem_of_unit_witness hp hw hpw
   have hqd := radial_mem_of_unit_witness hq hw hqw
   have hbound := physical_angle_le hp hq hw hpw hqw
-  have hhalf : VectorAngle.angle p q<Real.pi/2 := by
+  have hhalf : DiskCovering.Geometry.Basic.VectorAngle.angle p q<Real.pi/2 := by
     linarith [phase_lt_quarter (parameter (length p)),phase_lt_quarter (parameter (length q))]
   refine ⟨hpd,hqd,hgap,hhalf,?_⟩
   rw [actual_chordSq]
@@ -342,4 +344,4 @@ theorem actual_domain {p q w : Point}
     (by unfold sqDist at hqw ⊢; linarith)
 
 end
-end DiskCovering.N23.SeamGapVariation
+end DiskCovering.N23.Lower.Geometry.SeamGapVariation

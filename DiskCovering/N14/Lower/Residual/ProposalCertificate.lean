@@ -4,7 +4,9 @@ public import DiskCovering.Energy.Analytic.DirectResidual
 
 @[expose] public section
 
-namespace DiskCovering.N14.Residual.Proposal
+namespace DiskCovering.N14.Lower.Residual.Proposal
+open Energy.Graph (divergence scalarDivergence weightedEnergy weightedEnergy_le weightedForce)
+open Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 open scoped BigOperators
 
 /-- Pure data for one retained actual subgraph. The original node labels
@@ -44,7 +46,7 @@ def check {b n e : ℕ} (c : Certificate b n e) : Bool := decide (
 
 noncomputable def point {b n e : ℕ} (c : Certificate b n e)
     (q : Fin b → Point) (v : Fin n) : Point :=
-  DirectResidual.combination (fun j => (c.response v j : ℝ)) q
+  Energy.Analytic.DirectResidual.combination (fun j => (c.response v j : ℝ)) q
 
 noncomputable def anchorSet {b n e : ℕ} (c : Certificate b n e) : Finset (Fin n) :=
   Finset.univ.image c.anchor
@@ -56,11 +58,11 @@ theorem residual_cast {b n e : ℕ} (c : Certificate b n e)
     (q : Fin b → Point) (v : Fin n) :
     divergence (fun k => (c.edges k).1) (fun k => (c.edges k).2)
       (weightedForce c.edges (fun k => (c.weight k : ℝ)) (point c q)) v =
-      DirectResidual.combination (fun j => (residual c v j : ℝ)) q := by
+      Energy.Analytic.DirectResidual.combination (fun j => (residual c v j : ℝ)) q := by
   change divergence (fun k => (c.edges k).1) (fun k => (c.edges k).2)
       (weightedForce c.edges (fun k => (c.weight k : ℝ))
-        (fun v => DirectResidual.combination (fun j => (c.response v j : ℝ)) q)) v = _
-  rw [DirectResidual.proposal_residual_identity]
+        (fun v => Energy.Analytic.DirectResidual.combination (fun j => (c.response v j : ℝ)) q)) v = _
+  rw [Energy.Analytic.DirectResidual.proposal_residual_identity]
   congr 1
   funext j
   simp [residual, scalarDivergence, Rat.cast_sub, Rat.cast_sum, Rat.cast_mul, apply_ite]
@@ -78,9 +80,9 @@ theorem energy_lower {b n e : ℕ} (c : Certificate b n e) (hc : check c = true)
     weightedEnergy c.edges (fun k => (c.weight k : ℝ)) actual := by
   obtain ⟨hsource, hinj, hw, hsum, hz, hzsum, hza, hpaths, hloss⟩ := of_decide_eq_true hc
   have hpointAnchor (j : Fin b) : point c q (c.anchor j)=q j := by
-    apply Prod.ext <;> simp [point, DirectResidual.combination, hza, apply_ite]
+    apply Prod.ext <;> simp [point, Energy.Analytic.DirectResidual.combination, hza, apply_ite]
   have hpointBound (v : Fin n) : length (point c q v) ≤ 1 := by
-    apply DirectResidual.combination_unit_bound
+    apply Energy.Analytic.DirectResidual.combination_unit_bound
     · intro j
       exact_mod_cast hz v j
     · exact_mod_cast hzsum v
@@ -88,7 +90,7 @@ theorem energy_lower {b n e : ℕ} (c : Certificate b n e) (hc : check c = true)
   have hactualBound (v : Fin n) :
       length (actual v) ≤ 1+(c.maxPath : ℝ)/3 := by
     obtain ⟨hfirst, ⟨j, hlast⟩, hlen, hsteps⟩ := hpaths v
-    have hpath := DirectResidual.path_distance actual rho (c.path v) v (c.anchor j)
+    have hpath := Energy.Analytic.DirectResidual.path_distance actual rho (c.path v) v (c.anchor j)
       hfirst hlast (by
         intro pair hpair
         obtain ⟨k,hk|hk⟩ := hsteps pair hpair
@@ -118,10 +120,10 @@ theorem energy_lower {b n e : ℕ} (c : Certificate b n e) (hc : check c = true)
     rw [residual_cast]
     have hn : ¬∃ j, c.anchor j=v := by simpa only [mem_anchorSet] using hv
     simpa [rowError, hn, Rat.cast_sum, Rat.cast_abs] using
-      DirectResidual.combination_residual_bound (fun j => (residual c v j : ℝ)) q hq
+      Energy.Analytic.DirectResidual.combination_residual_bound (fun j => (residual c v j : ℝ)) q hq
   have hdis (v : Fin n) (_hv : v ∉ anchorSet c) :
       length (vsub (actual v) (point c q v)) ≤ 2+(c.maxPath : ℝ)/3 := by
-    apply DirectResidual.displacement_bound
+    apply Energy.Analytic.DirectResidual.displacement_bound
       (rho := (1:ℝ)/3) (L := c.maxPath)
     · simpa only [div_eq_mul_inv, one_mul] using hactualBound v
     · exact hpointBound v
@@ -130,7 +132,7 @@ theorem energy_lower {b n e : ℕ} (c : Certificate b n e) (hc : check c = true)
   have hanchorEq (v : Fin n) (hv : v ∈ anchorSet c) : actual v=point c q v := by
     obtain ⟨j,rfl⟩ := (mem_anchorSet c v).mp hv
     rw [hanchor j, hpointAnchor]
-  have hl := DirectResidual.energy_lower c.edges (fun k => (c.weight k : ℝ))
+  have hl := Energy.Analytic.DirectResidual.energy_lower c.edges (fun k => (c.weight k : ℝ))
     (point c q) actual (anchorSet c) (fun v => (rowError c v : ℝ))
     (2+(c.maxPath : ℝ)/3) (fun k => by exact_mod_cast hw k) heps (by positivity)
     hanchorEq hres hdis
@@ -171,4 +173,4 @@ theorem excludes {b n e : ℕ} (c : Certificate b n e) (hc : check c=true)
       nlinarith)
   nlinarith
 
-end DiskCovering.N14.Residual.Proposal
+end DiskCovering.N14.Lower.Residual.Proposal

@@ -4,7 +4,7 @@ public import DiskCovering.Exact.Certificate.IndexedBlocks
 
 @[expose] public section
 
-namespace DiskCovering.IndexedBlocks
+namespace DiskCovering.Exact.Certificate.IndexedBlocks
 
 /-- Keep the checked blocks in their original order. This list is also
 available to consumers that locate an original row by key or membership. -/
@@ -94,4 +94,4 @@ theorem ofCheckedLists_project_getElem? {α β : Type*} (accept : α → Bool)
   rw [hmap, Fin.val_cast] at h
   exact Option.some.inj (hlhs.trans h)
 
-end DiskCovering.IndexedBlocks
+end DiskCovering.Exact.Certificate.IndexedBlocks

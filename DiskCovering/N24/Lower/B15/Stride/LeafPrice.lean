@@ -6,12 +6,13 @@ public import DiskCovering.N24.Lower.B15.Stride.Angular
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride
-open Cells Rings RadialCost
+namespace DiskCovering.N24.Lower.B15.Stride
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Stride.Cells DiskCovering.N24.Lower.B15.Rings DiskCovering.N24.Lower.B15.Stride.RadialCost
 open scoped BigOperators
 noncomputable section
-variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : B14.CentralGeometry D} {H : ActualLayer D C}
-variable {hb : D.B=15} {a : Circle.Action} {L : Circle.CoreLabels.Labels D C} {g : Circle.Core} {c : Cell}
+variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : DiskCovering.N24.Lower.B14.CentralGeometry D} {H : ActualLayer D C}
+variable {hb : D.B=15} {a : DiskCovering.N24.Lower.B15.Circle.Action} {L : Circle.CoreLabels.Labels D C} {g : DiskCovering.N24.Lower.B15.Circle.Core} {c : Cell}
 
 theorem leaf_excludes (F : Frame D C H hb a L g c) (V : Realizes (m c) (vertex c) F.phase)
     (paid : ∀ β : Fin (degree c)→Fin (m c),
@@ -27,7 +28,7 @@ theorem leaf_excludes (F : Frame D C H hb a L g c) (V : Realizes (m c) (vertex c
   · intro i
     have mean:=Angular.mean_gap c F.phase x total rep i.val
     have eq : F.phase (i.val+1)-F.phase i.val=F.gap i := by
-      rw [F.phase_eq,F.phase_eq,StrideGeometry.prefix_succ];ring
+      rw [F.phase_eq,F.phase_eq,Rings.StrideGeometry.prefix_succ];ring
     exact mean.symm.trans eq
   · intro β
     have q:=paid β
@@ -42,13 +43,13 @@ theorem leaf_excludes (F : Frame D C H hb a L g c) (V : Realizes (m c) (vertex c
       ring
     rw [expansion] at q
     have cre : (credit c (Angular.labels β):ℝ)=
-        (globalPrice c:ℝ)*(1-(15-(m c:ℝ))*StrideGeometry.arcMax)+∑ i,(nu c i:ℝ)*
-          ((gapSample c (Angular.labels β) i:ℝ)-((steps c i.val-1:ℕ):ℝ)*StrideGeometry.arcMax) := by
+        (globalPrice c:ℝ)*(1-(15-(m c:ℝ))*Rings.StrideGeometry.arcMax)+∑ i,(nu c i:ℝ)*
+          ((gapSample c (Angular.labels β) i:ℝ)-((steps c i.val-1:ℕ):ℝ)*Rings.StrideGeometry.arcMax) := by
       unfold credit
       push_cast
-      norm_num [StrideGeometry.arcMax]
+      norm_num [Rings.StrideGeometry.arcMax]
     rw [cre] at q
     simpa only [price,Rat.cast_add,Rat.cast_div,Rat.cast_ofNat] using q
 
 end
-end DiskCovering.N24.B15.Stride
+end DiskCovering.N24.Lower.B15.Stride

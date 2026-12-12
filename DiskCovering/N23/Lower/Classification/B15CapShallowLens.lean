@@ -11,9 +11,12 @@ separately retains a lens constraint that is lost by using only their
 six-radius endpoint path. The original cap tip and its whole arc remain
 between these anchors. A common rotation is used only for the existing
 ownerArcChart, with every distance and the shallow norm preserved. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos gapCap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_triangle sqNorm vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open UnitDiskVoronoi OriginEarStar B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -28,7 +31,7 @@ variable {D} (P : D.B15Ear)
 def capLiftStart : ℝ := D.ownerArcChart.lift ((P.index 14).val : ℤ)
 def capLiftEnd : ℝ := D.ownerArcChart.lift (((P.index 14).val+5 : ℕ) : ℤ)
 def capFiveArc : ℝ :=
-  D.arc (P.index 14)+(∑ o∈P.capOwners,D.arc o)+D.arc (P.index 3)
+  (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 14)+(∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 3)
 def capShallowChartPoint : Point := D.ownerArcPoint (D.center (P.third 0))
 
 private theorem index_rotate_iterate (j : Fin 15) (n : ℕ) :
@@ -68,8 +71,8 @@ theorem cap_lift_span : P.capLiftEnd-P.capLiftStart=P.capFiveArc := by
   have h4:=D.ownerArcChart_gap P.boundary (P.index 14) 4
   simp only [P.advance14_zero,P.advance14_one,P.advance14_two,P.advance14_three,
     P.advance14_four,Nat.add_zero,Nat.reduceAdd] at h0 h1 h2 h3 h4
-  have hcap : (∑ o∈P.capOwners,D.arc o)=
-      D.arc (P.index 0)+D.arc (P.index 1)+D.arc (P.index 2) := by
+  have hcap : (∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=
+      (Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 0)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 1)+(Energy.Analytic.RadialStrictVoronoiCover.arc D) (P.index 2) := by
     simp [capOwners,P.index_injective.ne (by decide : (0 : Fin 15)≠1),
       P.index_injective.ne (by decide : (0 : Fin 15)≠2),
       P.index_injective.ne (by decide : (1 : Fin 15)≠2),add_assoc]
@@ -88,10 +91,10 @@ theorem cap_lift_right_anchor :
   rw [←D.ownerArcChart.anchors,D.ownerArcChart_index P.boundary,P.advance14_five]
 
 theorem capFiveArc_pos : 0<P.capFiveArc := by
-  have hc : 0≤∑ o∈P.capOwners,D.arc o :=
-    Finset.sum_nonneg (fun o _=>(D.arc_pos o).le)
-  have hl:=D.arc_pos (P.index 14)
-  have hr:=D.arc_pos (P.index 3)
+  have hc : 0≤∑ o∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o :=
+    Finset.sum_nonneg (fun o _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) o).le)
+  have hl:=(Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) (P.index 14)
+  have hr:=(Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) (P.index 3)
   dsimp only [capFiveArc]
   linarith only [hc,hl,hr]
 
@@ -101,14 +104,14 @@ theorem capFiveArc_lower : 1-10*(gapCap : ℝ)≤P.capFiveArc := by
   let K : Finset (Fin D.B):=
     {P.index 14,P.index 0,P.index 1,P.index 2,P.index 3}
   have hKcard : K.card=5 := by simp [K,P.index_injective.eq_iff]
-  have hKsum : (∑ o∈K,D.arc o)=P.capFiveArc := by
+  have hKsum : (∑ o∈K,(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)=P.capFiveArc := by
     simp [K,capFiveArc,capOwners,P.index_injective.eq_iff,add_assoc]
   have h:=Finset.sum_le_sum_of_subset_of_nonneg
-    (f:=fun o : Fin D.B=>(gapCap : ℝ)-D.arc o)
+    (f:=fun o : Fin D.B=>(gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) o)
     (Finset.subset_univ K)
     (fun o _ _=>sub_nonneg.mpr (D.arc_lt_gapCap o).le)
   simp only [Finset.sum_sub_distrib,Finset.sum_const,nsmul_eq_mul,
-    Finset.card_univ,Fintype.card_fin,hKcard,hKsum,P.boundary,D.arc_sum,
+    Finset.card_univ,Fintype.card_fin,hKcard,hKsum,P.boundary,(Energy.Analytic.RadialStrictVoronoiCover.arc_sum D),
     Nat.cast_ofNat] at h
   linarith only [h]
 
@@ -155,11 +158,11 @@ theorem unselected_full_charge_shallow_anchor_rods (S : OriginStar D)
   have hlEdge : length (vsub (D.ownerArcPoint (D.center (D.boundary.owner (P.index 14))))
       P.capShallowChartPoint)≤2*D.rho := by
     rw [capShallowChartPoint,D.ownerArcPoint_distance]
-    exact BoundaryPathSpan.edge_length D.covering (voronoiDualGraph_symmetric D.center hl)
+    exact DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length D.covering (voronoiDualGraph_symmetric D.center hl)
   have hrEdge : length (vsub (D.ownerArcPoint (D.center (D.boundary.owner (P.index 3))))
       P.capShallowChartPoint)≤2*D.rho := by
     rw [capShallowChartPoint,D.ownerArcPoint_distance]
-    exact BoundaryPathSpan.edge_length D.covering (voronoiDualGraph_symmetric D.center hr)
+    exact DiskCovering.Geometry.Radial.BoundaryPathSpan.edge_length D.covering (voronoiDualGraph_symmetric D.center hr)
   have hlt:=length_vsub_triangle (boundaryPoint P.capLiftStart)
     (D.ownerArcPoint (D.center (D.boundary.owner (P.index 14)))) P.capShallowChartPoint
   have hrt:=length_vsub_triangle (boundaryPoint P.capLiftEnd)
@@ -203,7 +206,7 @@ theorem unselected_full_charge_shallow_quadratic (S : OriginStar D)
     rw [P.cap_lift_span]
     exact ⟨P.capFiveArc_pos.le,by linarith only [hsmall]⟩
   have hr0 : 0≤3*D.rho:=mul_nonneg (by norm_num) D.radius_nonneg
-  have h:=Geometry.TwoAnchorRadial.two_anchor_quadratic_of_rods
+  have h:=DiskCovering.N23.Lower.Geometry.TwoAnchorRadial.two_anchor_quadratic_of_rods
     hr0 hspan hrods.1 hrods.2
   rw [P.cap_lift_span,P.cap_shallow_chart_length] at h
   have hu0 : 0≤3*U:=mul_nonneg (by norm_num) U_pos.le
@@ -212,5 +215,5 @@ theorem unselected_full_charge_shallow_quadratic (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 

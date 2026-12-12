@@ -7,9 +7,9 @@ public import DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 
 /-! Construct the actual ordered central boundary of a prepared 25-cover. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
 
-open CentralBarrier CentralRootBlock CentralPatchBoundary
+open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 noncomputable section
 
 def Prepared25.centralBoundary {ρ : ℝ} (C : Prepared25 ρ) :
@@ -32,4 +32,4 @@ theorem Prepared25.centralBoundary_size_seven {ρ : ℝ} (C : Prepared25 ρ) :
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

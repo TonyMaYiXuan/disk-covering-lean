@@ -4,9 +4,12 @@ public import DiskCovering.N24.Lower.B14.SingleDeepArea
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.SevenGuards
-open UnitDiskVoronoi CentralRootBlock CentralBarrier CentralPatchBoundary TwoLayerBoundaryCount
-open SupportCircle Minimality.SupportPrices
+namespace DiskCovering.N24.Lower.B14.SevenGuards
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open DiskCovering.N24.Lower.B14.SupportCircle Minimality.SupportPrices Minimality.TangentData.SupportPrices
 open scoped BigOperators Classical
 noncomputable section
 
@@ -42,11 +45,11 @@ private theorem duplicates (hk : C.rim.size=8) (h7 : (used D C.rim).card=7) :
   exact ⟨x,y,ne,eq,inj ne eq,inj ne.symm eq.symm,image ne.symm eq.symm⟩
 
 private theorem repeated_cap (hu : D.rho≤comparisonRadius) (k : Fin D.B) :
-    SupportCapacity.G (rQ:ℝ) (D.arc k) ≤
-      253652255039/1000000000000 - (841376/1000000)*D.arc k := by
+    Energy.SupportCapacity.G (rQ:ℝ) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) k) ≤
+      253652255039/1000000000000 - (841376/1000000)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) k := by
   have cert := line_sound (tangent_checked 37) (Or.inr (Or.inl rfl)) (actual_arc_domain D hu k)
-  change SupportCapacity.G (rQ:ℝ) (D.arc k)≤
-    ((tangent 37).intercept:ℝ)-((tangent 37).price:ℝ)*D.arc k at cert
+  change Energy.SupportCapacity.G (rQ:ℝ) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) k)≤
+    ((tangent 37).intercept:ℝ)-((tangent 37).price:ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) k at cert
   have b : (tangent 37).intercept=253652255039/1000000000000 := by decide +kernel
   have p : (tangent 37).price=841376/1000000 := by decide +kernel
   simpa only [b,p,Rat.cast_div,Rat.cast_ofNat] using cert
@@ -57,26 +60,26 @@ positive turn. -/
 private theorem clipped {x y : Fin C.rim.size} (ne : x≠y) (eq : owner D C.rim x=owner D C.rim y)
     (inj : Set.InjOn (owner D C.rim) (↑(Finset.univ.erase y)))
     (image : (Finset.univ.erase y).image (owner D C.rim)=used D C.rim) (hu : D.rho≤comparisonRadius) :
-    let t := fun i => SignedAngle.turn (D.center (C.rim.vertex i))
+    let t := fun i => DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (C.rim.vertex i))
       (D.center (C.rim.vertex (finRotate C.rim.size i)))
     1≤(∑ i∈(Finset.univ.erase y).erase x,max 0 (t i))+
-      SupportCapacity.G (rQ:ℝ) (D.arc (owner D C.rim x)) := by
+      Energy.SupportCapacity.G (rQ:ℝ) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (owner D C.rim x)) := by
   let j := owner D C.rim
   let E := (Finset.univ : Finset (Fin C.rim.size)).erase y
   let I := E.erase x
-  let t := fun i => SignedAngle.turn (D.center (C.rim.vertex i))
+  let t := fun i => DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (C.rim.vertex i))
     (D.center (C.rim.vertex (finRotate C.rim.size i)))
   have holds (k) : j k∈used D C.rim := Finset.mem_image_of_mem _ (Finset.mem_univ k)
   let weight (o : Fin D.B) := if h : o∈used D C.rim then
     (if (hits D C.rim o).card=1 then max 0 (t (oneEdge D C.rim ⟨o,h⟩))
-      else SupportCapacity.G (rQ:ℝ) (D.arc o)) else 0
+      else Energy.SupportCapacity.G (rQ:ℝ) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) o)) else 0
   have base := mixed_positive_widths D C.rim hu (C.winding hu)
   have amounts : 1≤∑ o∈used D C.rim,weight o := by
     rw [←Finset.sum_coe_sort (used D C.rim) weight]
     simpa [weight,t] using base
   rw [←image,Finset.sum_image inj] at amounts
   have xin : x∈E := Finset.mem_erase.mpr ⟨ne,Finset.mem_univ _⟩
-  have wx : weight (j x)=SupportCapacity.G (rQ:ℝ) (D.arc (j x)) := by
+  have wx : weight (j x)=Energy.SupportCapacity.G (rQ:ℝ) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (j x)) := by
     have bad : (hits D C.rim (j x)).card≠1 := by
       intro h
       exact ne (Finset.card_le_one.mp h.le x (by simp [hits,j]) y (by simp [hits,j,eq]))
@@ -114,13 +117,13 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
   let E := (Finset.univ : Finset (Fin C.rim.size)).erase y
   let I := E.erase x
   let j := owner D C.rim
-  let a := fun i => D.arc (j i)
+  let a := fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (j i)
   let p := fun i => D.center (C.rim.vertex i)
   let next := finRotate C.rim.size
-  let t := fun i => SignedAngle.turn (p i) (p (next i))
-  let δ := fun i => SignedAngle.value (p i) (p (next i))
+  let t := fun i => DiskCovering.Geometry.Basic.SignedAngle.turn (p i) (p (next i))
+  let δ := fun i => DiskCovering.Geometry.Basic.SignedAngle.value (p i) (p (next i))
   let area := fun i => cross (p i) (p (next i))/2/(250/1019:ℝ)^2
-  let G := SupportCapacity.G (rQ:ℝ) (a x)
+  let G := Energy.SupportCapacity.G (rQ:ℝ) (a x)
   have hu := D.rho_lt.le.trans hR
   have xm : x∈E := Finset.mem_erase.mpr ⟨ne,Finset.mem_univ _⟩
   have ec : E.card=7 := by simp [E,Finset.card_erase_of_mem,hk]
@@ -129,10 +132,10 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
     rw [Finset.sum_erase_add E _ xm,Finset.sum_erase_add Finset.univ _ (Finset.mem_univ y)]
   have capValue : (B15.Radial.SevenGapData.cap : ℝ) = 9861 / 125000 := by
     norm_num [B15.Radial.SevenGapData.cap]
-  have arc (k : Fin D.B) : D.arc k ≤ 9861 / 125000 := by
+  have arc (k : Fin D.B) : (Energy.Analytic.RadialStrictVoronoiCover.arc D) k ≤ 9861 / 125000 := by
     rw [← capValue]
     exact (B15.Radial.arc_domain D hu k).2.trans B15.Radial.arc_cap
-  have mass := D.boundary.subset_arc_lower (used D C.rim) (fun i _ => arc i)
+  have mass := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) (used D C.rim) (fun i _ => arc i)
   change 1-((D.B:ℝ)-((used D C.rim).card:ℝ))*(9861/125000)≤_ at mass
   have ownerCount : (D.B : ℝ) = 14 := by exact_mod_cast hb
   have guardCount : ((used D C.rim).card : ℝ) = 7 := by exact_mod_cast h7
@@ -144,7 +147,7 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
   change 1≤(∑ i∈I,max 0 (t i))+G at phys
   have g : G≤253652255039/1000000000000-(841376/1000000)*a x := repeated_cap D hu (j x)
   have f (i : Fin C.rim.size) : max 0 (t i)≤184551/1000000-(3/4)*a i := by
-    have tang := SupportCapacity.TangentCertificate.sound_third B15.Radial.SevenRadiusData.checked
+    have tang := Energy.SupportCapacity.TangentCertificate.sound_third B15.Radial.SevenRadiusData.checked
       (by norm_num [B15.Radial.SevenGapData.r]) (Or.inl rfl)
       B15.Radial.arc_cap (B15.Radial.arc_domain D hu (j i))
     have bound := (B15.Radial.face_turn_bound D C.rim hu i).trans tang
@@ -160,7 +163,7 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
       simpa only [price, Rat.cast_div, Rat.cast_ofNat] using bound
     have cap : a i≤9861/125000 := arc (j i)
     exact max_le (by linarith only [cap]) (by linarith)
-  have ax : 0≤a x := (D.arc_pos (j x)).le
+  have ax : 0≤a x := ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) (j x)).le
   have positive (k : Fin C.rim.size) (m : k∈I) : 0<t k := by
     by_contra! bad
     have P := phys
@@ -179,8 +182,8 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
   change (∑ i,t i)=1 at wt
   rw [split t] at wt
   have pair : t x+t y≤G := by linarith
-  have tx := SingleDeepArea.turn_lower_of_seven_distinct D C hu hb hk x ix
-  have ty := SingleDeepArea.turn_lower_of_seven_distinct D C hu hb hk y iy
+  have tx := DiskCovering.N24.Lower.B14.SingleDeepArea.turn_lower_of_seven_distinct D C hu hb hk x ix
+  have ty := DiskCovering.N24.Lower.B14.SingleDeepArea.turn_lower_of_seven_distinct D C hu hb hk y iy
   change (43984480561/1000000000000:ℝ)≤t x at tx
   change (43984480561/1000000000000:ℝ)≤t y at ty
   have posGap (i : Fin C.rim.size) (h : 0≤t i) : 0≤δ i := by
@@ -188,22 +191,22 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
     simpa using (le_div_iff₀ (by positivity : 0<2*Real.pi)).mp h
   have one (i : Fin C.rim.size) (m : i∈I) :
       (6548/100)*a i+(849/100)*δ i-9815/1000≤area i :=
-    Minimality.B15Area.sector_price D C.rim (EightAreaGrid.planeFor .single)
-      (fun hi hp => EightAreaGrid.tree_sound EightAreaGrid.single_accepted hi hp) hR i
+    Minimality.B15Area.sector_price D C.rim (DiskCovering.N24.Lower.B14.EightAreaGrid.planeFor .single)
+      (fun hi hp => DiskCovering.N24.Lower.B14.EightAreaGrid.tree_sound DiskCovering.N24.Lower.B14.EightAreaGrid.single_accepted hi hp) hR i
       (posGap i (positive i m).le)
   have two (i : Fin C.rim.size) (h : 0≤t i) :
       (1502/100)*a i+(179/100)*δ i-1325/1000≤area i :=
-    Minimality.B15Area.sector_price D C.rim (EightAreaGrid.planeFor .double)
-      (fun hi hp => EightAreaGrid.tree_sound EightAreaGrid.double_accepted hi hp) hR i (posGap i h)
+    Minimality.B15Area.sector_price D C.rim (DiskCovering.N24.Lower.B14.EightAreaGrid.planeFor .double)
+      (fun hi hp => DiskCovering.N24.Lower.B14.EightAreaGrid.tree_sound DiskCovering.N24.Lower.B14.EightAreaGrid.double_accepted hi hp) hR i (posGap i h)
   have s := Finset.sum_le_sum (s:=I) one
   simp only [Finset.sum_sub_distrib,Finset.sum_add_distrib,←Finset.mul_sum,
     Finset.sum_const,ic,nsmul_eq_mul] at s
   have X := two x (by linarith only [tx])
   have Y := two y (by linarith only [ty])
-  have ay : a y=a x := congrArg D.arc eq.symm
+  have ay : a y=a x := congrArg (Energy.Analytic.RadialStrictVoronoiCover.arc D) eq.symm
   rw [ay] at Y
   have e (i : Fin C.rim.size) : δ i=(2*Real.pi)*t i := by
-    dsimp only [δ,t,SignedAngle.turn]; field_simp [Real.pi_ne_zero]
+    dsimp only [δ,t,DiskCovering.Geometry.Basic.SignedAngle.turn]; field_simp [Real.pi_ne_zero]
   have fullGap : (∑ i∈I,δ i)+δ x+δ y=2*Real.pi := by
     simp only [e,←Finset.mul_sum]; linear_combination (2*Real.pi)*wt
   have bound : δ x+δ y ≤ (2*Real.pi)*(253652255039/1000000000000-(841376/1000000)*a x) := by
@@ -220,11 +223,11 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
     have ac : a x≤9861/125000 := arc (j x)
     linarith only [s,X,Y,mass,fullGap,bound,comp,ac,ax,Real.pi_gt_d20,Real.pi_lt_d20]
   have upper := actual_shell_area D.normalizedCover C.rim
-  rw [SingleDeepArea.card_eight D C hk hd] at upper
+  rw [DiskCovering.N24.Lower.B14.SingleDeepArea.card_eight D C hk hd] at upper
   have rh : D.rho≤250/1019 := hu.trans (by norm_num [comparisonRadius,comparisonQ])
   have sq := (sq_le_sq₀ D.radius_nonneg (by norm_num : 0≤(250/1019:ℝ))).mpr rh
-  have hfac : 0≤8*VoronoiStarArea.A := by dsimp [VoronoiStarArea.A]; positivity
-  have hi : (∑ i,area i)≤8*VoronoiStarArea.A := by
+  have hfac : 0≤8*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A := by dsimp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A]; positivity
+  have hi : (∑ i,area i)≤8*DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A := by
     dsimp only [area,p,next]
     rw [←Finset.sum_div,←Finset.sum_div]
     apply (div_le_iff₀ (by norm_num)).mpr
@@ -232,4 +235,4 @@ theorem exclude (hR : R≤comparisonRadius) (hb : D.B=14) (hk : C.rim.size=8)
   linarith only [low,hi,coarse_A]
 
 end
-end DiskCovering.N24.B14.SevenGuards
+end DiskCovering.N24.Lower.B14.SevenGuards

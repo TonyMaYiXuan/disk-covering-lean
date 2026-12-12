@@ -4,8 +4,8 @@ public import DiskCovering.N24.Lower.B15.Stride.PriceTerms
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.RadialCost
-open Cells
+namespace DiskCovering.N24.Lower.B15.Stride.RadialCost
+open DiskCovering.N24.Lower.B15.Stride.Cells
 open scoped BigOperators
 
 abbrev MatrixTable := Array (Array Int)
@@ -19,18 +19,18 @@ theorem atMaterialized (c : Cell) (β : List ℕ) : get (n:=m c) (materialize c 
 
 def positive {n : ℕ} (A : Fin n→Fin n→Int) :=
   decide ((∀ i j,A i j=A j i) ∧ ∀ i,(∑ j,if i=j then 0 else |A i j|)≤A i i) ||
-    Exact.HermitianSchur.checkSymmetricInt A
+    DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt A
 
 theorem gram_pos {n : ℕ} (A : Fin n→Fin n→Int) (ok : positive A=true) (v : Fin n→ℝ) :
     0≤quadraticQ A v := by
   rcases Bool.or_eq_true_iff.mp ok with dd|p
   · obtain ⟨sym,dom⟩:=of_decide_eq_true dd
-    apply Energy.RationalGramRemainder.real_dd_nonneg
+    apply DiskCovering.Energy.Graph.RationalGramRemainder.real_dd_nonneg
     · intro i j;rw [sym i j]
     · intro i
       have d:=dom i
       exact_mod_cast d
-  · exact Exact.HermitianSchur.checkSymmetricInt_sound _ p _
+  · exact DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt_sound _ p _
 
 theorem symmetric {n : ℕ} (A : Fin n→Fin n→Int) (ok : positive A=true) : ∀ i j,A i j=A j i := by
   rcases Bool.or_eq_true_iff.mp ok with a|p
@@ -132,10 +132,10 @@ theorem tangent (c : Cell) (β : List ℕ) (s : Array ℚ) (v : Port c→ℝ)
   rw [expand A v σ (symmetric A ok),quadratic_gram] at ps
   let h (i : Port c):ℝ:=derivative A s i
   have bind (i : Port c) : (matrixScale:ℝ)*h i=2*∑ j,(A i j:ℝ)*σ j := by
-    dsimp [h,derivative,σ];push_cast;field_simp [matrixScale,Circle.massScale,cosUnit]
+    dsimp [h,derivative,σ];push_cast;field_simp [matrixScale,DiskCovering.N24.Lower.B15.Circle.massScale,cosUnit]
   have eq (u : Port c→ℝ) : (matrixScale:ℝ)*(∑ i,h i*u i)=2*∑ i,(∑ j,(A i j:ℝ)*σ j)*u i := by
     simp only [Finset.mul_sum];apply Finset.sum_congr rfl;intro i _;rw [←mul_assoc,bind];ring
-  have pos : (0:ℝ)<matrixScale:=by norm_num [matrixScale,Circle.massScale,cosUnit]
+  have pos : (0:ℝ)<matrixScale:=by norm_num [matrixScale,DiskCovering.N24.Lower.B15.Circle.massScale,cosUnit]
   change (∑ i,h i*v i)-(∑ i,h i*σ i/2)≤_
   rw [←Finset.sum_div]
   apply (mul_le_mul_iff_right₀ pos).mp
@@ -167,4 +167,4 @@ theorem checked_sample (c : Cell) (β : List ℕ) (ok : sampleTest c β=true) (r
   linarith only [real,paidSum,t]
 
 end
-end DiskCovering.N24.B15.Stride.RadialCost
+end DiskCovering.N24.Lower.B15.Stride.RadialCost

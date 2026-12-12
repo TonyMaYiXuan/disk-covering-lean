@@ -5,9 +5,11 @@ public import DiskCovering.N26.Lower.B16.Ring.Central
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16CoreSpatial
-open B16Ring B16Ring.Metric B16Uniform B16Spatial Classification.Uniform Candidate
-open CompactData UnitDiskVoronoi
+namespace DiskCovering.N26.Lower.B16.CoreSpatial.Residual.B16CoreSpatial
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Ring.Residual.B16Ring Ring.Residual.B16Ring.Metric Uniform.Residual.B16Uniform Spatial.Residual.B16Spatial Classification.Uniform DiskCovering.N26.Lower.Candidate
+open Exact.Certificate.CompactStream DiskCovering.Geometry.UnitDiskVoronoi
 
 structure Entry where
   ps : List Anchor
@@ -17,7 +19,7 @@ structure Entry where
 def subset (smaller larger : Nat) : Bool := (List.finRange 120).all fun i =>
   !smaller.testBit i.val || larger.testBit i.val
 
-def Entry.system (e : Entry) : B16Spatial.System := ⟨centralNet e.ps e.required,e.rows⟩
+def Entry.system (e : Entry) : Spatial.Residual.B16Spatial.System := ⟨centralNet e.ps e.required,e.rows⟩
 
 def Entry.ok (e : Entry) : Bool :=
   if e.rows.isEmpty then !consistent (centralNet e.ps e.required) else e.system.ok
@@ -26,8 +28,8 @@ def Entry.fits (e : Entry) (ps : List Anchor) (full : Nat) : Bool :=
   decide (e.ps=ps) && subset e.required full
 
 def readEntry : Reader Entry := fun c => do
-  let (ps,c) ← readList (index 16) c
-  let (fs,c) ← readList (index 120) c
+  let (ps,c) ← readList (DiskCovering.N26.Lower.Residual.index 16) c
+  let (fs,c) ← readList (DiskCovering.N26.Lower.Residual.index 120) c
   let (rows,c) ← readArray readConstraint c
   return (⟨ps,fs.foldl (fun v i => v ||| (1 <<< i.val)) 0,rows⟩,c)
 
@@ -75,4 +77,4 @@ theorem sound {R : ℝ} {D : RadialStrictVoronoiCover 26 R} (e : Entry) (ok : e.
     simp [net,hc] at ok
   · exact system_excludes e.system S cap ok
 
-end DiskCovering.N26.Residual.B16CoreSpatial
+end DiskCovering.N26.Lower.B16.CoreSpatial.Residual.B16CoreSpatial

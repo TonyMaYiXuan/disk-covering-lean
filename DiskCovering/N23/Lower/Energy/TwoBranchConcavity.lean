@@ -12,7 +12,7 @@ At a switching point both possible derivatives of the first derivative
 are nonpositive. The right-slope fencing theorem therefore proves its
 antitonicity without differentiating the switch itself.
 -/
-namespace DiskCovering.TwoBranchConcavity
+namespace DiskCovering.N23.Lower.Energy.TwoBranchConcavity
 
 open Filter Set
 open scoped Topology
@@ -163,4 +163,4 @@ theorem concaveOn_choose {q f g df dg ddf ddg : ℝ→ℝ} {l r : ℝ}
     · exact ⟨hxy,le_rfl⟩
 
 end
-end DiskCovering.TwoBranchConcavity
+end DiskCovering.N23.Lower.Energy.TwoBranchConcavity

@@ -4,7 +4,9 @@ public import DiskCovering.N24.Lower.Candidate.WitnessBalance
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.VirtualWork
+namespace DiskCovering.N24.Lower.Candidate.VirtualWork
+open Geometry.Basic (cross dot sqNorm vsmul vsub)
+open Geometry.Rod (orient)
 noncomputable section
 
 /-- Directional derivative of the actual squared-norm radical-axis residual.
@@ -133,4 +135,4 @@ theorem triangle_work (a b c u v w : Point) (t : ℝ) (hd : orient a b c ≠ 0)
   ring
 
 end
-end DiskCovering.N24.Candidate.VirtualWork
+end DiskCovering.N24.Lower.Candidate.VirtualWork

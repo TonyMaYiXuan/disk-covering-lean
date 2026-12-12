@@ -4,8 +4,11 @@ public import DiskCovering.N24.Lower.B15.Rings.StridePorts
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.StrideGeometry
-open B14 Circle ActualClock UnitDiskVoronoi SignedAngle PolarChordDistance Minimality.B13OwnerArea
+namespace DiskCovering.N24.Lower.B15.Rings.StrideGeometry
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length vsmul)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14 DiskCovering.N24.Lower.B15.Circle DiskCovering.N24.Lower.B15.Rings.ActualClock DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.Basic.SignedAngle DiskCovering.Geometry.Wheel.PolarChordDistance Minimality.B13OwnerArea
 open scoped Classical BigOperators
 noncomputable section
 
@@ -17,7 +20,7 @@ def rootUnits {K : ℕ} (n : Fin K→ℕ) (h : Fin K) (j : ℕ) : ℤ :=
 theorem cap_units (n : ℕ) : capUnits n=10000000*(cap n:ℝ) := by
   change ((min 2260001 (788880*(n:ℤ)):ℤ):ℝ)=_
   rw [Int.cast_min,Int.cast_mul,Int.cast_natCast]
-  simp only [cap,arcMax,GuardAngles.cap,Rat.cast_div,Rat.cast_ofNat]
+  simp only [cap,arcMax,Circle.GuardAngles.cap,Rat.cast_div,Rat.cast_ofNat]
   rw [mul_min_of_nonneg _ _ (by norm_num : (0:ℝ)≤10000000)]
   apply congrArg₂ min <;> push_cast <;> ring
 
@@ -41,14 +44,14 @@ variable (a : Action) {K : ℕ} (P : Ports (width D C H a) K)
 theorem polar_frame (hu : D.rho≤comparisonRadius) (pos : 0<K) (G : Physical D C H a P) :
     ∃ theta : ℝ,∀ j : Fin K,
       let u:=p D (anchor D C H a P j)
-      SixGuardRadius.clip u=polarPoint (SixGuardRadius.normRadius u)
+      Circle.SixGuardRadius.clip u=polarPoint (Circle.SixGuardRadius.normRadius u)
         (theta+(if flip a then -1 else 1)*(2*Real.pi)*phasePrefix (gain D C H a P) j.val) := by
   let : NeZero K:=⟨Nat.ne_of_gt pos⟩
   let pt (i : Fin K):=p D (anchor D C H a P i)
   let g:=gain D C H a P
   let z:ℝ:=if flip a then -1 else 1
   have hp (i) : 0<length (pt i) := (range_of_owner D hu _).1
-  obtain ⟨b,_,rep⟩:=DiskRadialShadow.polar_turn (hp 0)
+  obtain ⟨b,_,rep⟩:=DiskCovering.Geometry.Radial.DiskRadialShadow.polar_turn (hp 0)
   let theta:=2*Real.pi*b
   have base : pt 0=polarPoint (length (pt 0)) theta := by
     simpa only [theta,polarPoint,boundaryPoint,vsmul] using rep
@@ -65,7 +68,7 @@ theorem polar_frame (hu : D.rho≤comparisonRadius) (pos : 0<K) (G : Physical D 
       | zero=>simpa [phasePrefix] using base
       | succ i ih=>
         have next : finRotate (k+1) i.castSucc=i.succ:=Fin.ext (by
-          rw [FiniteDirectedCycles.finRotate_val]; exact Nat.mod_eq_of_lt i.succ.isLt)
+          rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]; exact Nat.mod_eq_of_lt i.succ.isLt)
         have b:=second_endpoint_phase (q:=pt i.succ) (hp i.castSucc) ih
         have δ:=angles i.castSucc;rw [next] at δ;rw [δ] at b
         have step:=prefix_succ g i.castSucc
@@ -73,7 +76,7 @@ theorem polar_frame (hu : D.rho≤comparisonRadius) (pos : 0<K) (G : Physical D 
         rw [step]
         convert b using 2
         ring
-  exact ⟨theta,fun j=>SixGuardRadius.polar _ (lift j)⟩
+  exact ⟨theta,fun j=>Circle.SixGuardRadius.polar _ (lift j)⟩
 
 end
-end DiskCovering.N24.B15.Rings.StrideGeometry
+end DiskCovering.N24.Lower.B15.Rings.StrideGeometry

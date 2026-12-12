@@ -11,7 +11,7 @@ Only the branch contact needs a derivative.  In particular the degenerate
 triangle endpoint is not assumed differentiable.
 -/
 
-namespace DiskCovering.TriangleCapacity
+namespace DiskCovering.Energy.Analytic.TriangleCapacity
 
 noncomputable section
 
@@ -23,12 +23,12 @@ theorem lower_lt_upper {d : ℝ} (hd : 0 < d) : Real.sqrt (d ^ 2 + 1) < d + 1 :=
   nlinarith
 
 theorem hasDerivAt_cap {u : ℝ} (hu : 1 < u) :
-    HasDerivAt cap (SupportCapacity.profileFirst 0 1 u) u := by
-  have h := SupportCapacity.hasDerivAt_profile (j := 0) (c := 1)
+    HasDerivAt cap (DiskCovering.Energy.SupportCapacity.profileFirst 0 1 u) u := by
+  have h := DiskCovering.Energy.SupportCapacity.hasDerivAt_profile (j := 0) (c := 1)
     (T := u) (by norm_num) (by simpa using hu)
-  have hf : SupportCapacity.profile 0 1 = cap := by
+  have hf : DiskCovering.Energy.SupportCapacity.profile 0 1 = cap := by
     funext x
-    simp only [SupportCapacity.profile, sub_zero, cap]
+    simp only [DiskCovering.Energy.SupportCapacity.profile, sub_zero, cap]
   rwa [hf] at h
 
 theorem e_eq_cap_at_contact {u d : ℝ}
@@ -53,7 +53,7 @@ theorem e_eq_cap_at_contact {u d : ℝ}
 
 theorem eFirst_eq_profileFirst_at_contact {u d : ℝ}
     (hu : 1 < u) (hd : 0 < d) (hcontact : u ^ 2 = d ^ 2 + 1) :
-    eFirst u d = SupportCapacity.profileFirst 0 1 u := by
+    eFirst u d = DiskCovering.Energy.SupportCapacity.profileFirst 0 1 u := by
   have hu0 : 0 < u := by linarith
   have hb : b u d = 0 := by dsimp [b]; linarith
   have hΔ : delta u d = (2 * d) ^ 2 := by unfold delta; rw [hb]; ring
@@ -61,8 +61,8 @@ theorem eFirst_eq_profileFirst_at_contact {u d : ℝ}
     rw [hΔ, Real.sqrt_sq (by positivity : 0 ≤ 2 * d)]
   have hroot : Real.sqrt (u ^ 2 - 1) = d := by
     rw [show u ^ 2 - 1 = d ^ 2 by linarith, Real.sqrt_sq hd.le]
-  simp only [eFirst, hb, zero_add, hq, SupportCapacity.profileFirst,
-    SupportCapacity.profileRoot, sub_zero, one_pow, hroot]
+  simp only [eFirst, hb, zero_add, hq, DiskCovering.Energy.SupportCapacity.profileFirst,
+    DiskCovering.Energy.SupportCapacity.profileRoot, sub_zero, one_pow, hroot]
   field_simp [hu0.ne', hd.ne', Real.pi_ne_zero]
 
 theorem e_le_cap {u d : ℝ} (h : Physical u d) : e u d ≤ cap u := by
@@ -104,8 +104,8 @@ theorem transfer_tangent_left {S U : Set ℝ} {f g : ℝ → ℝ}
     (hfd : HasDerivAt f seamSlope seam) (hgd : HasDerivAt g seamSlope seam)
     (had : HasDerivAt g anchorSlope anchor) :
     f x ≤ g anchor + anchorSlope * (x - anchor) := by
-  have hfline := ConcaveSupportCertificate.le_tangent hf hs hx hfd
-  have hgline := ConcaveSupportCertificate.le_tangent hg hga hgs had
+  have hfline := DiskCovering.Energy.Analytic.ConcaveSupportCertificate.le_tangent hf hs hx hfd
+  have hgline := DiskCovering.Energy.Analytic.ConcaveSupportCertificate.le_tangent hg hga hgs had
   have hds : anchorSlope ≤ seamSlope :=
     (hg.le_slope_of_hasDerivAt hgs hga hsa had).trans
       (hg.slope_le_of_hasDerivAt hgs hga hsa hgd)
@@ -115,4 +115,4 @@ theorem transfer_tangent_left {S U : Set ℝ} {f g : ℝ → ℝ}
 
 
 end
-end DiskCovering.TriangleCapacity
+end DiskCovering.Energy.Analytic.TriangleCapacity

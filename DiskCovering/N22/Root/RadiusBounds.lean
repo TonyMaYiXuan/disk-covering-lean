@@ -1,14 +1,16 @@
 module
 
-public import DiskCovering.N22.Root.Radius
+public import DiskCovering.N22.Configuration
 import Mathlib.Tactic.LinearCombination
 
-@[expose] public section
-
 namespace DiskCovering.N22
+open Root (cosHalf cosHalf_pos denominator halfAngle radius_decimal_bounds radius_sq_mul_denominator)
+
+/-- Positivity of the optimal radius for 22 disks. -/
+public theorem radius_pos : 0 < radius := Root.radius_pos
 
 /-- The elementary expression used by the seven-sector construction. -/
-theorem radius_eq : radius = 1 / Real.sqrt
+public theorem radius_eq : radius = 1 / Real.sqrt
     (32 * Real.cos (Real.pi / 7) ^ 4 - 8 * Real.cos (Real.pi / 7) ^ 2 + 1) := rfl
 
 /-- Eliminate twice the heptagonal cosine using the supplementary angles
@@ -53,7 +55,7 @@ private theorem cubic_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y �
   nlinarith only [h]
 
 /-- Adjacent exact decimal endpoints in the disk-covering atlas. -/
-theorem radius_bounds :
+public theorem radius_bounds :
     0.25325145983509235807 ≤ radius ∧
       radius ≤ 0.25325145983509235808 := by
   let lo : ℝ := 0.25325145983509235807

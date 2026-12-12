@@ -8,7 +8,7 @@ meta import DiskCovering.N25.Lower.Candidate.SixthSchema
 /-! A finite sign identity converts the complete ordered six-index
 polarization to the original (positive-count,negative-count) table. The
 identity ranges over all 3^6 sign vectors. It has no geometric hypotheses. -/
-namespace DiskCovering.N25.Candidate.Sixth
+namespace DiskCovering.N25.Lower.Candidate.Sixth
 
 open scoped BigOperators
 
@@ -64,15 +64,15 @@ theorem powerExpr_eval (k : ℕ) (R : ℝ) :
     (powerExpr k).eval (fun _ => R) = R^k := by
   induction k with
   | zero => simp [powerExpr]
-  | succ k ih => simp [powerExpr,FiniteChecks.Expr.eval,ih,pow_succ,mul_comm]
+  | succ k ih => simp [powerExpr,Exact.Certificate.FiniteChecks.Expr.eval,ih,pow_succ,mul_comm]
 
 private theorem polynomialExpr_fold (xs : List (Fin 7)) (a : Fin 7 → ℚ) (R : ℝ) :
-    ((xs.map (fun k => FiniteChecks.Expr.mul (.rational (a k)) (powerExpr k.val))).foldr
-      FiniteChecks.Expr.add (.rational 0)).eval (fun _ => R) =
+    ((xs.map (fun k => Exact.Certificate.FiniteChecks.Expr.mul (.rational (a k)) (powerExpr k.val))).foldr
+      Exact.Certificate.FiniteChecks.Expr.add (.rational 0)).eval (fun _ => R) =
         (xs.map (fun k => (a k : ℝ)*R^k.val)).sum := by
   induction xs with
   | nil => simp
-  | cons k xs ih => simp [List.map_cons,List.foldr_cons,FiniteChecks.Expr.eval,powerExpr_eval,ih]
+  | cons k xs ih => simp [List.map_cons,List.foldr_cons,Exact.Certificate.FiniteChecks.Expr.eval,powerExpr_eval,ih]
 
 theorem polynomialExpr_eval (a : Fin 7 → ℚ) (R : ℝ) :
     (polynomialExpr a).eval (fun _ => R) = ∑ k : Fin 7, (a k : ℝ)*R^k.val := by
@@ -87,9 +87,9 @@ theorem oddExpr_eval (p n : ℕ) (R : ℝ) :
 private theorem signed_monomial {I : Type*} [Fintype I]
     (z : I → ℝ) (R : ℝ) (t : Fin 6 → I) (s : Fin 6 → Fin 3)
     (hs : ∀ j, z (t j) = R*(signValue (s j) : ℝ)) (a : Finset (Fin 6)) :
-    QuarticSimplex.monomial z a t =
+    Energy.Simplex.QuarticSimplex.monomial z a t =
       R^a.card*((∏ j ∈ a, signValue (s j) : ℤ) : ℝ) := by
-  unfold QuarticSimplex.monomial
+  unfold Energy.Simplex.QuarticSimplex.monomial
   simp_rw [hs]
   rw [Finset.prod_mul_distrib]
   simp [Finset.prod_const,Int.cast_prod]
@@ -98,7 +98,7 @@ private theorem signed_elementary {I : Type*} [Fintype I]
     (z : I → ℝ) (R : ℝ) (t : Fin 6 → I) (s : Fin 6 → Fin 3)
     (hs : ∀ j, z (t j) = R*(signValue (s j) : ℝ)) (k : Fin 7) :
     (∑ a ∈ (Finset.univ : Finset (Fin 6)).powersetCard k.val,
-      QuarticSimplex.monomial z a t) =
+      Energy.Simplex.QuarticSimplex.monomial z a t) =
         R^k.val*(signedCoefficient (positiveSigns s) (negativeSigns s) k.val : ℝ) := by
   calc
     _ = ∑ a ∈ (Finset.univ : Finset (Fin 6)).powersetCard k.val,
@@ -115,12 +115,12 @@ private theorem signed_elementary {I : Type*} [Fintype I]
 theorem polar_signed {I : Type*} [Fintype I]
     (z : I → ℝ) (R μ : ℝ) (t : Fin 6 → I) (s : Fin 6 → Fin 3)
     (hs : ∀ j, z (t j) = R*(signValue (s j) : ℝ)) :
-    TrigonometricSixth.polar z μ t =
+    Energy.Analytic.TrigonometricSixth.polar z μ t =
       Real.cos μ*evenPolynomial R (positiveSigns s) (negativeSigns s) -
         Real.sin μ*oddPolynomial R (positiveSigns s) (negativeSigns s) := by
-  unfold TrigonometricSixth.polar QuarticSimplex.polar
+  unfold Energy.Analytic.TrigonometricSixth.polar Energy.Simplex.QuarticSimplex.polar
   simp_rw [signed_elementary z R t s hs]
-  simp [Fin.sum_univ_succ,TrigonometricSixth.coefficients,evenPolynomial,oddPolynomial,
+  simp [Fin.sum_univ_succ,Energy.Analytic.TrigonometricSixth.coefficients,evenPolynomial,oddPolynomial,
     evenCoefficient,oddCoefficient,Nat.factorial,Nat.choose]
   ring
 
@@ -168,7 +168,7 @@ theorem counts_tuple_le (c : Certificate) (f : FourierCertificate)
 
 theorem polar_table (c : Certificate) (f : FourierCertificate)
     (hc : checkPhase c f = true) (m : Mode) (t : Fin 6 → Anchor) :
-    TrigonometricSixth.polar (vertexOffset c m) (center c m) t =
+    Energy.Analytic.TrigonometricSixth.polar (vertexOffset c m) (center c m) t =
       Real.cos (center c m)*evenPolynomial (radius c m)
         (positiveCount c m (tupleIndex t)) (negativeCount c m (tupleIndex t)) -
       Real.sin (center c m)*oddPolynomial (radius c m)
@@ -183,4 +183,4 @@ theorem polar_table (c : Certificate) (f : FourierCertificate)
   simpa only [hp,hn] using h
 
 end
-end DiskCovering.N25.Candidate.Sixth
+end DiskCovering.N25.Lower.Candidate.Sixth

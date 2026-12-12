@@ -8,8 +8,8 @@ public import DiskCovering.N24.Lower.B15.Stresses.Block004
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stresses
-open Packet
+namespace DiskCovering.N24.Lower.B15.Stresses
+open DiskCovering.N24.Lower.B15.Packet
 
 def tables : List {rs : List Row // rs.all check = true} := [
   ⟨Block000.rows,Block000.accepted⟩,
@@ -19,5 +19,5 @@ def tables : List {rs : List Row // rs.all check = true} := [
   ⟨Block004.rows,Block004.accepted⟩
 ]
 
-def checkedRows := IndexedBlocks.ofCheckedLists check tables
-end DiskCovering.N24.B15.Stresses
+def checkedRows := DiskCovering.Exact.Certificate.IndexedBlocks.ofCheckedLists check tables
+end DiskCovering.N24.Lower.B15.Stresses

@@ -8,12 +8,14 @@ public import DiskCovering.N16.Lower.Classification.SmallCycle
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -130,7 +132,7 @@ theorem twoCore_right_anchor_near (ρ : ℝ) (s : TwoCoreInput ρ)
     (s.witness_rods h owner hi) (s.witness_rods h v hv)
 
 theorem twoCore_radius_le_sharp (ρ : ℝ) (s : TwoCoreInput ρ) : ρ ≤ 37/120 := by
-  have hf := DiskCovering.N16.exactRoot.radius_lt_force_upper
+  have hf := Root.exactRoot.radius_lt_force_upper
   have hn : (30821980189863 : ℝ)/10^14 < 37/120 := by norm_num
   exact le_of_lt (s.radius_lt.trans (hf.trans hn))
 
@@ -154,4 +156,4 @@ theorem twoCore_right_anchor_arg (ρ : ℝ) (s : TwoCoreInput ρ)
     (twoCore_right_anchor_near ρ s i v h hi hv)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

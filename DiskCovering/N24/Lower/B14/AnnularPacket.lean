@@ -1,12 +1,14 @@
 module
 
 public import DiskCovering.N24.Lower.B14.StressTerminal
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.AnnularPacket
-open StressTerminal CompactData NoAttachment PlacedStress
+namespace DiskCovering.N24.Lower.B14.AnnularPacket
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14.StressTerminal Exact.Certificate.CompactStream DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.PlacedStress
 
 structure Ticket where
   size : ℕ
@@ -62,7 +64,7 @@ theorem Ticket.sound (t : Ticket) (ok : t.check=true) {R : ℝ} (D : RadialStric
     (C : CentralGeometry D) (hs : t.size=C.rim.size) (hb : D.B=14)
     (hm : D.m=24) (ha : (outerNonowners C).card=0) (hr : D.rho≤comparisonRadius)
     (P : Placement D C) (L : Labels D C P.O P.S) (actual : ∀ a∈t.faces,a∈source D C L) : False :=
-  StressTerminal.sound D C t.stress hs hb hm ha hr P L t.faces actual (Bool.and_eq_true_iff.mp ok).2
+  DiskCovering.N24.Lower.B14.StressTerminal.sound D C t.stress hs hb hm ha hr P L t.faces actual (Bool.and_eq_true_iff.mp ok).2
 
 end
-end DiskCovering.N24.B14.AnnularPacket
+end DiskCovering.N24.Lower.B14.AnnularPacket

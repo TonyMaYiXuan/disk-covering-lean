@@ -7,8 +7,8 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityTangentCertific
 
 /-! One fixed phase tangent and fixed radial threshold gates. All
 acceptance arithmetic uses rational sine, cosine and square roots. -/
-namespace DiskCovering.N23.Geometry.TallFanPhaseCertificate
-open SupportCapacity DiskCovering.Interval
+namespace DiskCovering.N23.Lower.Geometry.TallFanPhaseCertificate
+open Energy.SupportCapacity Exact.Interval
 
 structure Certificate where
   phase : ℚ
@@ -36,13 +36,13 @@ def Facts (d : Certificate) : Prop :=
 instance (d : Certificate) : Decidable (Facts d) := by unfold Facts;infer_instance
 
 def check (d : Certificate) : Bool :=
-  decide (Facts d) && TangentCertificate.checkSinPi d.phase d.sinPhase &&
-    TangentCertificate.checkCosPi d.phase d.cosPhase &&
-    TangentCertificate.checkSinPi d.value d.sinValue
+  decide (Facts d) && Energy.SupportCapacity.TangentCertificate.checkSinPi d.phase d.sinPhase &&
+    Energy.SupportCapacity.TangentCertificate.checkCosPi d.phase d.cosPhase &&
+    Energy.SupportCapacity.TangentCertificate.checkSinPi d.value d.sinValue
 
 theorem check_facts {d : Certificate} (h : check d=true) : Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact of_decide_eq_true h.1.1.1
 
-end DiskCovering.N23.Geometry.TallFanPhaseCertificate
+end DiskCovering.N23.Lower.Geometry.TallFanPhaseCertificate

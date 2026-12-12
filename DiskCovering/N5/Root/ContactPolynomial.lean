@@ -9,7 +9,7 @@ import Mathlib.Tactic
 divisibility identities for the rationally recovered double root. Each
 quotient is a certificate for an explicit polynomial identity. -/
 
-namespace DiskCovering.N5
+namespace DiskCovering.N5.Root
 
 def contactPolynomial (r u : ℝ) : ℝ :=
     (16)*u^6
@@ -61,10 +61,10 @@ set_option maxHeartbeats 3000000 in
 theorem contactPolynomial_zero {r : ℝ} (hr : radiusPolynomial r = 0) :
     contactPolynomial r (halfChordAt r) = 0 := by
   have h : (10995822625600 : ℝ)^6 * contactPolynomial r (halfChordAt r) =
-      16 * radiusPolynomial r * IntervalHorner.eval contactPolynomialQuotient r := by
+      16 * radiusPolynomial r * Exact.Interval.IntervalHorner.eval contactPolynomialQuotient r := by
     rw [radiusPolynomial_expand]
     unfold contactPolynomial halfChordAt halfChordCoefficients contactPolynomialQuotient
-    simp only [IntervalHorner.eval, Int.cast_ofNat, Int.cast_neg]
+    simp only [Exact.Interval.IntervalHorner.eval, Int.cast_ofNat, Int.cast_neg]
     ring
   rw [hr, mul_zero, zero_mul] at h
   exact (mul_eq_zero.mp h).resolve_left (by norm_num)
@@ -111,12 +111,12 @@ set_option maxHeartbeats 3000000 in
 theorem contactPolynomialPartialU_zero {r : ℝ} (hr : radiusPolynomial r = 0) :
     contactPolynomialPartialU r (halfChordAt r) = 0 := by
   have h : (10995822625600 : ℝ)^5 * contactPolynomialPartialU r (halfChordAt r) =
-      32 * radiusPolynomial r * IntervalHorner.eval contactPolynomialPartialUQuotient r := by
+      32 * radiusPolynomial r * Exact.Interval.IntervalHorner.eval contactPolynomialPartialUQuotient r := by
     rw [radiusPolynomial_expand]
     unfold contactPolynomialPartialU halfChordAt halfChordCoefficients contactPolynomialPartialUQuotient
-    simp only [IntervalHorner.eval, Int.cast_ofNat, Int.cast_neg]
+    simp only [Exact.Interval.IntervalHorner.eval, Int.cast_ofNat, Int.cast_neg]
     ring
   rw [hr, mul_zero, zero_mul] at h
   exact (mul_eq_zero.mp h).resolve_left (by norm_num)
 
-end DiskCovering.N5
+end DiskCovering.N5.Root

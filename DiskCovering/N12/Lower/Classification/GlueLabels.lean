@@ -8,7 +8,7 @@ public import DiskCovering.N12.Lower.Classification.LegalDisk
 their common edge.  The new boundary is `0,...,B`; the former root edge
 `{0,B-1}` is an interior edge. -/
 
-namespace DiskCovering.N12.Classification.BadGlueLabels
+namespace DiskCovering.N12.Lower.Classification.BadGlueLabels
 
 def leftNat (B x : ℕ) : ℕ :=
   if x = 0 then 0 else if x = 1 then B else if x = 2 then B-1 else B+x-2
@@ -155,4 +155,4 @@ theorem oldRootEdge_not_boundary {B u v : ℕ} (hB : 3 ≤ B)
   unfold oldRootEdge at h
   omega
 
-end DiskCovering.N12.Classification.BadGlueLabels
+end DiskCovering.N12.Lower.Classification.BadGlueLabels

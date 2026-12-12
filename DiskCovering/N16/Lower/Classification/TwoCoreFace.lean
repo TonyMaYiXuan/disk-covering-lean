@@ -8,13 +8,15 @@ public import DiskCovering.N16.Lower.Classification.CommonAnchor
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
+open Geometry.Basic (length length_vsub_swap)
 
 open DiskCovering.N16.Root
 
 open scoped RealInnerProductSpace
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
@@ -73,7 +75,7 @@ theorem twoCore_face_edge_sharp (ρ : ℝ) (s : TwoCoreInput ρ)
     rw [he] at ht
     linarith
   have hr : ρ ≤ 37/120 := by
-    have hf := DiskCovering.N16.exactRoot.radius_lt_force_upper
+    have hf := Root.exactRoot.radius_lt_force_upper
     have hn : (30821980189863 : ℝ)/10^14 < 37/120 := by norm_num
     exact le_of_lt (s.radius_lt.trans (hf.trans hn))
   have hp0 : 0 < ‖p‖ := by nlinarith [s.radius_nonneg]
@@ -97,4 +99,4 @@ theorem twoCore_face_edge_sharp (ρ : ℝ) (s : TwoCoreInput ρ)
   exact hang
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

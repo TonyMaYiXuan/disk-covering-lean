@@ -8,7 +8,8 @@ public import DiskCovering.N16.Lower.Classification.Edge
 /-! Rotation and a bijective site reindexing preserve actual Voronoi faces
 and pair-face multiplicities. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -97,7 +98,7 @@ theorem voronoiPairFaces_rotate_reindex_card (centers : Fin 16 → Point)
     · intro hs
       obtain ⟨t, ht, rfl⟩ := Finset.mem_map.mp hs
       have ht' : t ∈ voronoiFaces c ∧ i ∈ t ∧ j ∈ t := by
-        simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using ht
+        simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using ht
       have hs' : t.map e.toEmbedding ∈ voronoiFaces centers ∧
           e i ∈ t.map e.toEmbedding ∧ e j ∈ t.map e.toEmbedding := by
         exact ⟨(voronoiFaces_rotate_reindex_iff centers turn e t).mp ht'.1,
@@ -108,7 +109,7 @@ theorem voronoiPairFaces_rotate_reindex_card (centers : Fin 16 → Point)
       exact Finset.mem_filter.mpr hs'
     · intro hs
       have hs' : s ∈ voronoiFaces centers ∧ e i ∈ s ∧ e j ∈ s := by
-        simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using hs
+        simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using hs
       let t := s.map e.symm.toEmbedding
       have htmap : t.map e.toEmbedding = s := transportFace_inverse e s
       have hti : i ∈ t := by
@@ -120,7 +121,7 @@ theorem voronoiPairFaces_rotate_reindex_card (centers : Fin 16 → Point)
       have ht : t ∈ voronoiPairFaces c i j := by
         have hface : t ∈ voronoiFaces c :=
           (voronoiFaces_rotate_reindex_iff centers turn e t).mpr (by simpa [htmap] using hs'.1)
-        simpa [voronoiPairFaces, DiskCovering.UnitDiskVoronoi.voronoiPairFaces] using
+        simpa [voronoiPairFaces, Geometry.UnitDiskVoronoi.voronoiPairFaces] using
           And.intro hface (And.intro hti htj)
       exact Finset.mem_map.mpr ⟨t, ht, htmap⟩
   have hcard : ((voronoiPairFaces c i j).map (transportFace e)).card =
@@ -129,4 +130,4 @@ theorem voronoiPairFaces_rotate_reindex_card (centers : Fin 16 → Point)
   exact hcard.symm
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

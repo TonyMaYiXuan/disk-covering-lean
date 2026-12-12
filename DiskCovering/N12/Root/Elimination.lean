@@ -20,9 +20,9 @@ or external successful run is assumed by the proof. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N12.RootBridge.Elimination
+namespace DiskCovering.N12.Root.RootBridge.Elimination
 
-open BivariatePolynomial
+open Lower.Exact.BivariatePolynomial
 
 structure Step where
   multiplier : RPoly
@@ -49,11 +49,11 @@ theorem checkStep_sound {A B : BPoly} (s : Step) (hc : checkStep A B s = true)
   exact (mul_eq_zero.mp he.symm).resolve_left hn
 
 theorem evalRPoly_eq_horner (p : RPoly) (R : ℝ) :
-    evalRPoly p R = IntervalHorner.eval p R := by
+    evalRPoly p R = Exact.Interval.IntervalHorner.eval p R := by
   induction p with
   | nil => rfl
   | cons c cs ih =>
-      change (c : ℝ)+R*evalRPoly cs R = (c : ℝ)+R*IntervalHorner.eval cs R
+      change (c : ℝ)+R*evalRPoly cs R = (c : ℝ)+R*Exact.Interval.IntervalHorner.eval cs R
       rw [ih]
 
 def rangeScale : ℤ := 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
@@ -68,17 +68,17 @@ def InRange (R : ℝ) : Prop :=
 theorem rangeScale_positive : (0 : ℤ) < rangeScale := by norm_num [rangeScale]
 
 def checkPositive (p : RPoly) : Bool :=
-  IntervalHorner.computedCheck rangeScale rangeLeft rangeRight p &&
-  decide (0 < (IntervalHorner.computedTrace rangeScale rangeLeft rangeRight p).1.lower)
+  Lower.Exact.IntervalHorner.computedCheck rangeScale rangeLeft rangeRight p &&
+  decide (0 < (Lower.Exact.IntervalHorner.computedTrace rangeScale rangeLeft rangeRight p).1.lower)
 
 theorem checkPositive_sound (p : RPoly) (hc : checkPositive p = true)
     {R : ℝ} (hR : InRange R) : 0 < evalRPoly p R := by
-  have hh : IntervalHorner.computedCheck rangeScale rangeLeft rangeRight p = true ∧
-      0 < (IntervalHorner.computedTrace rangeScale rangeLeft rangeRight p).1.lower := by
+  have hh : Lower.Exact.IntervalHorner.computedCheck rangeScale rangeLeft rangeRight p = true ∧
+      0 < (Lower.Exact.IntervalHorner.computedTrace rangeScale rangeLeft rangeRight p).1.lower := by
     simpa only [checkPositive,Bool.and_eq_true,decide_eq_true_eq] using hc
-  have hb := IntervalHorner.computedCheck_sound rangeScale_positive p hh.1 hR
+  have hb := Lower.Exact.IntervalHorner.computedCheck_sound rangeScale_positive p hh.1 hR
   have hlo : (0 : ℝ) <
-      (IntervalHorner.computedTrace rangeScale rangeLeft rangeRight p).1.lower := by
+      (Lower.Exact.IntervalHorner.computedTrace rangeScale rangeLeft rangeRight p).1.lower := by
     exact_mod_cast hh.2
   rw [evalRPoly_eq_horner]
   exact (mul_pos_iff_of_pos_left (by exact_mod_cast rangeScale_positive)).mp (hlo.trans_le hb.1)
@@ -122,19 +122,19 @@ def FaData : BPoly := [
 
 theorem FaData_derivative : FaData = derivativeRows FData := by decide +kernel
 
-theorem FData_binding (a b q R : ℝ) : evalBPoly FData a R = RootBridge.F a b q R := by
-  norm_num [FData,evalBPoly,evalRPoly,dataListEval,RootBridge.F]
+theorem FData_binding (a b q R : ℝ) : evalBPoly FData a R = DiskCovering.N12.Root.RootBridge.F a b q R := by
+  norm_num [FData,evalBPoly,evalRPoly,dataListEval,DiskCovering.N12.Root.RootBridge.F]
   ring
 
-theorem FaData_binding (a b q R : ℝ) : evalBPoly FaData a R = RootBridge.Fa a b q R := by
-  norm_num [FaData,evalBPoly,evalRPoly,dataListEval,RootBridge.Fa]
+theorem FaData_binding (a b q R : ℝ) : evalBPoly FaData a R = DiskCovering.N12.Root.RootBridge.Fa a b q R := by
+  norm_num [FaData,evalBPoly,evalRPoly,dataListEval,DiskCovering.N12.Root.RootBridge.Fa]
   ring
 
 theorem Fa_is_derivative (a b q R : ℝ) :
-    HasDerivAt (fun t => RootBridge.F t b q R) (RootBridge.Fa a b q R) a := by
+    HasDerivAt (fun t => DiskCovering.N12.Root.RootBridge.F t b q R) (DiskCovering.N12.Root.RootBridge.Fa a b q R) a := by
   have h := hasDerivAt_evalBPoly FData a R
   rw [← FaData_derivative,FaData_binding a b q R] at h
-  have he : (fun t : ℝ => evalBPoly FData t R) = (fun t => RootBridge.F t b q R) :=
+  have he : (fun t : ℝ => evalBPoly FData t R) = (fun t => DiskCovering.N12.Root.RootBridge.F t b q R) :=
     funext (fun t => FData_binding t b q R)
   rwa [he] at h
 
@@ -304,7 +304,7 @@ theorem terminal_factor_checked :
 theorem terminalUnit_positive_checked : checkPositive terminalUnit = true := by native_decide
 
 theorem inverse_polynomial_of_stationary {a b q R : ℝ}
-    (hR : InRange R) (hF : RootBridge.F a b q R = 0) (hFa : RootBridge.Fa a b q R = 0) :
+    (hR : InRange R) (hF : DiskCovering.N12.Root.RootBridge.F a b q R = 0) (hFa : DiskCovering.N12.Root.RootBridge.Fa a b q R = 0) :
     evalRPoly inverseRadiusCoeffs R = 0 := by
   have h0 : evalBPoly FData a R = 0 := (FData_binding a b q R).trans hF
   have h1 : evalBPoly FaData a R = 0 := (FaData_binding a b q R).trans hFa
@@ -337,4 +337,4 @@ theorem inverse_polynomial_of_kkt {x : Params} (hx : KKT x) (hb : RootBox x) :
   obtain ⟨hF,hFa⟩ := forward_F_Fa hx hb
   exact inverse_polynomial_of_stationary (forward_in_range hb) hF hFa
 
-end DiskCovering.N12.RootBridge.Elimination
+end DiskCovering.N12.Root.RootBridge.Elimination

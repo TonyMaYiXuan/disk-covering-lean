@@ -13,10 +13,11 @@ of their physical owner arcs is proved from the zero fan, not imposed
 as an equality between free scalar variables. All eight original ports
 and both ports of each original short patch are retained.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (U)
 
-open UnitDiskVoronoi VoronoiStarBudget FiniteCyclicList FiniteDirectedCycles
-open VoronoiAnnulusLink SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.FiniteComplex.FiniteCyclicList DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -87,7 +88,7 @@ private theorem reverse_next (j : Fin 4) :
 
 end FourPatchRepeatedCycle
 
-open FourPatchRepeatedCycle
+open DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.FourPatchRepeatedCycle
 
 /-- Produced from the actual star and the specified physical zero.
 The all-patch assertion follows from the original eight-charge count.
@@ -269,8 +270,8 @@ theorem rawArc_mem (j : Fin 8) : C.rawArc j∈physicalDomain U := by
   · exact C.outgoingArc_mem 3
 
 theorem raw_zero_eq_last (hq : D.outsideCentral.card=0) : C.rawArc 0=C.rawArc 7 := by
-  change D.arc (D.supportOwner (portEdge D S hz (C.face 0) (C.incoming 0)))=
-    D.arc (D.supportOwner (portEdge D S hz (C.face 3) (C.outgoing 3)))
+  change (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D S hz (C.face 0) (C.incoming 0)))=
+    (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (D.supportOwner (portEdge D S hz (C.face 3) (C.outgoing 3)))
   rw [C.zero_incoming_edge,C.zero_outgoing_edge,
     (D.fan_zero_iff_support_repeat hq i).mp C.zero_fan]
 
@@ -334,14 +335,14 @@ next rim. Their far capacities retain the other original mate via max.
 -/
 theorem incoming_bound (j : Fin 4) :
     C.turn j+C.rimOut ((finRotate 4).symm j)≤
-      Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc ((finRotate 4).symm j))
+      DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.outgoingArc ((finRotate 4).symm j))
         (max (C.outgoingArc j) (C.incomingArc (finRotate 4 j))) := by
   have h:=patch_mate_rim_turn_bound D S hz ⟨C.face j,C.patch_all j⟩
     (C.incoming j) (C.outgoing j) (C.ports_ne j)
   change edgeTurn D S (C.face j)+
       rimTurn D (portEdge D S hz (mate D S (C.face j,C.incoming j)).1
         (mate D S (C.face j,C.incoming j)).2)≤
-      Geometry.RimPatchTurnGeometry.capacity
+      DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity
         (portArc D S hz (mate D S (C.face j,C.incoming j)))
         (pairedArc D S hz (C.face j,C.outgoing j)) at h
   rw [C.mate_incoming,C.paired_outgoing] at h
@@ -349,14 +350,14 @@ theorem incoming_bound (j : Fin 4) :
 
 theorem outgoing_bound (j : Fin 4) :
     C.turn j+C.rimIn (finRotate 4 j)≤
-      Geometry.RimPatchTurnGeometry.capacity (C.incomingArc (finRotate 4 j))
+      DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity (C.incomingArc (finRotate 4 j))
         (max (C.incomingArc j) (C.outgoingArc ((finRotate 4).symm j))) := by
   have h:=patch_mate_rim_turn_bound D S hz ⟨C.face j,C.patch_all j⟩
     (C.outgoing j) (C.incoming j) (C.ports_ne j).symm
   change edgeTurn D S (C.face j)+
       rimTurn D (portEdge D S hz (mate D S (C.face j,C.outgoing j)).1
         (mate D S (C.face j,C.outgoing j)).2)≤
-      Geometry.RimPatchTurnGeometry.capacity
+      DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry.capacity
         (portArc D S hz (mate D S (C.face j,C.outgoing j)))
         (pairedArc D S hz (C.face j,C.incoming j)) at h
   rw [C.mate_outgoing,C.paired_incoming] at h
@@ -365,4 +366,4 @@ theorem outgoing_bound (j : Fin 4) :
 end FourPatchRepeatedCycle
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

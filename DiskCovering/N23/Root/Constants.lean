@@ -4,7 +4,7 @@ public import DiskCovering.Exact.Interval.RationalTrigBounds
 
 @[expose] public section
 
-namespace DiskCovering.N23
+namespace DiskCovering.N23.Root
 
 /-- The comparison threshold belongs to the small-radius variable. -/
 def upperRadiusQ : ℚ := 249953777 / 10^9
@@ -32,7 +32,7 @@ def boundarySineLo : ℚ := 12497689004818739 / 50000000000000000
 def boundarySineHi : ℚ := 249953780096374781 / 10^18
 
 theorem boundary_sine_check :
-    RationalTrig.checkSinTurn (gapCap / 2) boundarySineLo boundarySineHi = true := by
+    Exact.Interval.RationalTrig.checkSinTurn (gapCap / 2) boundarySineLo boundarySineHi = true := by
   decide +kernel
 
-end DiskCovering.N23
+end DiskCovering.N23.Root

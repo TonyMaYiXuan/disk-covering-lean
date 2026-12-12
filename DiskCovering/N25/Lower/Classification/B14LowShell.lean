@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N25.Lower.B14.ShortEndpoint.Block000
-public import DiskCovering.N25.Lower.B14.SupportTangents.Block000
+public import DiskCovering.N25.Lower.B14.ShortEndpoint
+public import DiskCovering.N25.Lower.B14.SupportTangents
 public import DiskCovering.N25.Lower.Classification.CentralCountAlternatives
 public import DiskCovering.Energy.SupportCapacity.ComplexVectorAngle
 public import DiskCovering.Energy.Analytic.RadialEndpointCapacity
@@ -15,9 +15,13 @@ public import DiskCovering.Geometry.Wheel.PolarChordDistance
 points can be rotated together, so the sharp circle obstruction requires
 neither finitely sampled directions nor an angular measure approximation. -/
 
-namespace DiskCovering.N25.Classification.B14LowShell
+namespace DiskCovering.N25.Lower.Classification.B14LowShell
+open Root (radius_lt_upper)
+open DiskCovering.Geometry.Basic (length length_sq length_vsub_swap length_vsub_triangle sqDist_eq sqNorm)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.UnitDiskVoronoi (cell_distance_le unitBoundaryCells)
 
-open UnitDiskVoronoi PolarChordDistance CentralPatchBarrier TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.Geometry.CentralPatch.CentralPatchBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical
 
 noncomputable section
@@ -49,7 +53,7 @@ theorem three_cover {n : ℕ} (c : Fin n → Point) (S : Finset (Fin n)) {R r : 
   have distinct {x y : Point} {i j : Fin n} (hd : 4*r^2<sqDist x y)
       (hx : sqDist x (c i) ≤ r^2) (hy : sqDist y (c j) ≤ r^2) : i≠j := by
     rintro rfl
-    exact (not_lt_of_ge (CircleSampleCount.same_disk_distance hx hy)) hd
+    exact (not_lt_of_ge (DiskCovering.Geometry.Circle.CircleSampleCount.same_disk_distance hx hy)) hd
   obtain ⟨a,ha,h0⟩ := hc 0
   obtain ⟨b,hb,h1⟩ := hc (0+α)
   have hab := distinct (far 0) h0 h1
@@ -115,9 +119,9 @@ theorem actual_small_shell {ρ : ℝ} (C : Prepared25 ρ) (hs : C.centralShell.c
   have ht (t : ℝ) : length (polarPoint L t) = L := by
     rw [length,sqNorm_polarPoint,Real.sqrt_sq hL0.le]
   have hcov (t : ℝ) : ∃ i ∈ S, sqDist (polarPoint L t) (C.center i) ≤ ρ^2 := by
-    have hregion := CentralBarrier.central_disk_subset C.cover (show L≤1 by norm_num [L])
+    have hregion := DiskCovering.Geometry.CentralPatch.CentralBarrier.central_disk_subset C.cover (show L≤1 by norm_num [L])
       (show L+2*ρ<1 by dsimp [L]; linarith) (ht t).le
-    obtain ⟨i,hi,hcell⟩ := CentralBarrier.mem_interiorRegion.mp hregion
+    obtain ⟨i,hi,hcell⟩ := DiskCovering.Geometry.CentralPatch.CentralBarrier.mem_interiorRegion.mp hregion
     have hr := cell_distance_le C.cover hcell
     have hn : i ∉ C.centralShell := by
       intro hmem
@@ -135,21 +139,21 @@ theorem actual_small_shell {ρ : ℝ} (C : Prepared25 ρ) (hs : C.centralShell.c
 
 /-- Keep the true eight-edge source order. The boundary rotation commutes
 with transport of the proved cardinal equality, including at the seam. -/
-def supporter {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data C.center C.centralBlock)
+def supporter {ρ : ℝ} (C : Prepared25 ρ) (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock)
     (hs : D.size=8) (i : Fin 8) : Fin C.boundary.count := C.centralSupporter D (Fin.cast hs.symm i)
 
 private theorem cast_eight_step {n : ℕ} (hn : n=8) (i : Fin 8) :
-    Fin.cast hn.symm (CyclicSupportGroups.next i) = finRotate n (Fin.cast hn.symm i) := by
+    Fin.cast hn.symm (DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.next i) = finRotate n (Fin.cast hn.symm i) := by
   subst n
   apply Fin.ext
-  exact (FiniteDirectedCycles.finRotate_val i).symm
+  exact (DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val i).symm
 
-theorem actual_support_quota {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data C.center C.centralBlock)
-    (hs : D.size=8) : CyclicSupportGroups.Quota (supporter C D hs) := by
+theorem actual_support_quota {ρ : ℝ} (C : Prepared25 ρ) (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock)
+    (hs : D.size=8) : DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.Quota (supporter C D hs) := by
   classical
   intro a ha
-  let T := CyclicSupportGroups.fiber (supporter C D hs) a
-  let E := CyclicSupportGroups.endpoints T
+  let T := DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.fiber (supporter C D hs) a
+  let E := DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.endpoints T
   let N := C.centralShell.filter (VoronoiAdjacent C.center (C.boundary.owner a))
   let label := fun i : Fin 8 => D.vertex (Fin.cast hs.symm i)
   obtain ⟨i,_,hi⟩ := Finset.mem_image.mp ha
@@ -162,13 +166,13 @@ theorem actual_support_quota {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBou
   change N.card+5 ≤ C.centralShell.card at hquota
   have hcard : C.centralShell.card=8 := D.size_eq_shell_card.symm.trans hs
   have left (j : Fin 8) (member : j∈T) : label j ∈ N := by
-    have he := (CyclicSupportGroups.mem_fiber (supporter C D hs) a j).mp member
+    have he := (DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.mem_fiber (supporter C D hs) a j).mp member
     have he' : D.support (Fin.cast hs.symm j)=C.boundary.owner a :=
       (C.centralSupporter_owner D _).symm.trans (congrArg C.boundary.owner he)
     exact Finset.mem_filter.mpr ⟨D.vertex_mem _,he' ▸ C.central_support_left_adj D _⟩
-  have right (j : Fin 8) (member : j∈T) : label (CyclicSupportGroups.next j) ∈ N := by
-    have he := (CyclicSupportGroups.mem_fiber (supporter C D hs) a j).mp member
-    change D.vertex (Fin.cast hs.symm (CyclicSupportGroups.next j)) ∈ N
+  have right (j : Fin 8) (member : j∈T) : label (DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.next j) ∈ N := by
+    have he := (DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.mem_fiber (supporter C D hs) a j).mp member
+    change D.vertex (Fin.cast hs.symm (DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.next j)) ∈ N
     rw [cast_eight_step hs]
     have he' : D.support (Fin.cast hs.symm j)=C.boundary.owner a :=
       (C.centralSupporter_owner D _).symm.trans (congrArg C.boundary.owner he)
@@ -189,36 +193,36 @@ theorem actual_support_quota {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBou
   omega
 
 theorem actual_support_shapes {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (hs : D.size=8)
-    {a : Fin C.boundary.count} (ha : a∈CyclicSupportGroups.supports (supporter C D hs)) :
-    (∃ i, CyclicSupportGroups.fiber (supporter C D hs) a={i}) ∨
-      ∃ i, CyclicSupportGroups.fiber (supporter C D hs) a={i,CyclicSupportGroups.next i} :=
-  CyclicSupportGroups.fiber_shape _ (actual_support_quota C D hs) ha
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (hs : D.size=8)
+    {a : Fin C.boundary.count} (ha : a∈DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.supports (supporter C D hs)) :
+    (∃ i, DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.fiber (supporter C D hs) a={i}) ∨
+      ∃ i, DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.fiber (supporter C D hs) a={i,DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.next i} :=
+  DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups.fiber_shape _ (actual_support_quota C D hs) ha
 
-open Residual SupportCapacity SupportCapacityGeometry CapacityGeometry
-open AngleIncrement
+open DiskCovering.N25.Lower.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N25.Lower.Classification.CapacityGeometry
+open DiskCovering.Energy.SupportCapacity.AngleIncrement DiskCovering.Geometry.Basic.AngleIncrement
 
-private theorem capacity_lines {a : ℝ} (ha : a ∈ physicalDomain Capacity.upper) :
-    F Capacity.upper a ≤ 9647613/50000000-(50297/50000)*a ∧
-    G Capacity.upper a ≤ 25508141/100000000-(50297/50000)*a ∧
-    F Capacity.upper a ≤ 10066211/50000000-(56491/50000)*a :=
-  B14SupportPrice.lines (B14.SupportTangents.Block000.row_checked 0) ha
+private theorem capacity_lines {a : ℝ} (ha : a ∈ physicalDomain Residual.Capacity.upper) :
+    F Residual.Capacity.upper a ≤ 9647613/50000000-(50297/50000)*a ∧
+    G Residual.Capacity.upper a ≤ 25508141/100000000-(50297/50000)*a ∧
+    F Residual.Capacity.upper a ≤ 10066211/50000000-(56491/50000)*a :=
+  DiskCovering.N25.Lower.Classification.B14SupportPrice.lines (B14.SupportTangents.Block000.row_checked 0) ha
 
-private theorem physical_arc_bound {a : ℝ} (ha : a ∈ physicalDomain Capacity.upper) :
+private theorem physical_arc_bound {a : ℝ} (ha : a ∈ physicalDomain Residual.Capacity.upper) :
     a ≤ 768676/10000000 := by
-  have cap : (CapacityWheel.arcCap : ℝ) ≤ 768676/10000000 := by
-    norm_num [CapacityWheel.arcCap, AngularCaps.cap]
-  exact ha.2.trans (CentralSevenCapacity.maxArc_le.trans cap)
+  have cap : (Residual.CapacityWheel.arcCap : ℝ) ≤ 768676/10000000 := by
+    norm_num [Residual.CapacityWheel.arcCap, DiskCovering.N25.Lower.Classification.AngularCaps.cap]
+  exact ha.2.trans (Residual.CentralSevenCapacity.maxArc_le.trans cap)
 
-def arc {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data C.center C.centralBlock)
-    (i : Fin D.size) : ℝ := C.boundary.arcShare (C.centralSupporter D i)
+def arc {ρ : ℝ} (C : Prepared25 ρ) (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock)
+    (i : Fin D.size) : ℝ := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (C.centralSupporter D i)
 
-def rimTurn {ρ : ℝ} (C : Prepared25 ρ) (D : CentralPatchBoundary.Data C.center C.centralBlock)
+def rimTurn {ρ : ℝ} (C : Prepared25 ρ) (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock)
     (i : Fin D.size) : ℝ :=
-  SignedAngle.turn (C.center (D.vertex i)) (C.center (D.vertex (finRotate D.size i)))
+  DiskCovering.Geometry.Basic.SignedAngle.turn (C.center (D.vertex i)) (C.center (D.vertex (finRotate D.size i)))
 
 theorem single_prices {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (i : Fin D.size) :
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (i : Fin D.size) :
     rimTurn C D i ≤ 9647613/50000000-(50297/50000)*arc C D i ∧
     rimTurn C D i ≤ 10066211/50000000-(56491/50000)*arc C D i := by
   let k := C.centralSupporter D i
@@ -229,12 +233,12 @@ theorem single_prices {ρ : ℝ} (C : Prepared25 ρ)
   have hl : D.vertex i ∈ (D.outsideFace i).val := by rw [D.outside_vertices]; simp
   have hr : D.vertex (finRotate D.size i) ∈ (D.outsideFace i).val := by rw [D.outside_vertices]; simp
   have hF := boundary_face_basic_F C.boundary C.normalizedCover (radius_lt_half C)
-    (cover_upper C) Capacity.upper_pos Capacity.upper_sq k (D.outsideFace i) hs _ _ hl hr
-  have hphysical : a ∈ physicalDomain Capacity.upper :=
-    C.boundary.arcShare_physical C.normalizedCover (radius_lt_half C) (cover_upper C) k
+    (cover_upper C) Residual.Capacity.upper_pos Residual.Capacity.upper_sq k (D.outsideFace i) hs _ _ hl hr
+  have hphysical : a ∈ physicalDomain Residual.Capacity.upper :=
+    (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C.boundary) C.normalizedCover (radius_lt_half C) (cover_upper C) k
   have hh := le_abs_self (rimTurn C D i)
-  rw [rimTurn,SignedAngle.abs_turn] at hh
-  have bound : rimTurn C D i ≤ F Capacity.upper a := hh.trans hF
+  rw [rimTurn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn] at hh
+  have bound : rimTurn C D i ≤ F Residual.Capacity.upper a := hh.trans hF
   have lines := capacity_lines hphysical
   exact ⟨bound.trans lines.1,bound.trans lines.2.2⟩
 
@@ -245,7 +249,7 @@ private theorem common_owner_turn {r a : ℝ} {o p q v : Point}
     (ho : r*radialT r a ≤ length o)
     (hp : sqDist p o ≤ (2*r)^2) (hq : sqDist q o ≤ (2*r)^2)
     (hv : sqDist v o ≤ (2*r)^2) :
-    SignedAngle.turn p q+SignedAngle.turn q v ≤ G r a := by
+    DiskCovering.Geometry.Basic.SignedAngle.turn p q+DiskCovering.Geometry.Basic.SignedAngle.turn q v ≤ G r a := by
   have ht := (radial_bounds hr hR ha).2.2.2.2
   have htwo : 2*r < length o := by
     have hm := mul_lt_mul_of_pos_left ht hr
@@ -255,11 +259,11 @@ private theorem common_owner_turn {r a : ℝ} {o p q v : Point}
     rw [← length_sq]
     nlinarith only [mul_pos (sub_pos.mpr htwo) (show 0<length o+2*r by linarith)]
   have h0 : 0 ≤ 2*r := by positivity
-  have near {z : Point} (h : sqDist z o ≤ (2*r)^2) := AngularWitness.endpoint_length_pos h0 htwo h
+  have near {z : Point} (h : sqDist z o ≤ (2*r)^2) := DiskCovering.Geometry.Rod.AngularWitness.endpoint_length_pos h0 htwo h
   have hprice (z : Point) (h : sqDist z o ≤ (2*r)^2) :
       |signedIncrement o z| ≤ Real.arcsin (2/radialT r a) := by
     rw [abs_signedIncrement hO (near h)]
-    apply (RadialEndpointCapacity.rod_angle_cap h0 htwo h).trans
+    apply (DiskCovering.Energy.Analytic.RadialEndpointCapacity.rod_angle_cap h0 htwo h).trans
     apply Real.arcsin_le_arcsin
     apply (div_le_div_iff₀ hO (by linarith : 0<radialT r a)).mpr
     nlinarith only [ho]
@@ -267,66 +271,66 @@ private theorem common_owner_turn {r a : ℝ} {o p q v : Point}
   have h2 := signedIncrement_common_disk hwr hq hv
   change signedIncrement p q = signedIncrement o q-signedIncrement o p at h1
   change signedIncrement q v = signedIncrement o v-signedIncrement o q at h2
-  simp only [SignedAngle.turn,signed_value_eq_increment (near hp) (near hq),
+  simp only [DiskCovering.Geometry.Basic.SignedAngle.turn,signed_value_eq_increment (near hp) (near hq),
     signed_value_eq_increment (near hq) (near hv),h1,h2]
   have cap : G r a = Real.arcsin (2/radialT r a)/Real.pi := by
-    norm_num [basicCapacity, BasicKind.shift, BasicKind.span, profile]
+    norm_num [basicCapacity, DiskCovering.Energy.SupportCapacity.BasicKind.shift, DiskCovering.Energy.SupportCapacity.BasicKind.span, profile]
   rw [cap,← add_div]
   apply (div_le_div_iff₀ (show 0<2*Real.pi by positivity) Real.pi_pos).mpr
   have hdiff := sub_le_sub (abs_le.mp (hprice v hv)).2 (abs_le.mp (hprice p hp)).1
   nlinarith only [mul_le_mul_of_nonneg_right hdiff Real.pi_pos.le]
 
 theorem double_price {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (i : Fin D.size)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (i : Fin D.size)
     (hs : D.support (finRotate D.size i) = D.support i) :
     rimTurn C D i+rimTurn C D (finRotate D.size i) ≤
       25508141/100000000-(50297/50000)*arc C D i := by
   let k := C.centralSupporter D i
   have ho : C.boundary.owner k = D.support i := C.centralSupporter_owner D i
-  have physical := C.boundary.arcShare_physical C.normalizedCover
+  have physical := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C.boundary) C.normalizedCover
     (radius_lt_half C) (cover_upper C) k
   have ends := boundary_arc_endpoint_bounds C.boundary (cover_upper C) k
   have radial := arc_center_norm (boundaryPoint_sqNorm _) ends.1 ends.2
   rw [ho] at radial
-  have hr : Capacity.upper*radialT Capacity.upper (arc C D i) ≤ length (C.center (D.support i)) := by
-    change Capacity.upper*(outerRadius Capacity.upper (C.boundary.arcShare k)/Capacity.upper) ≤ _
-    have he : Capacity.upper*(outerRadius Capacity.upper (C.boundary.arcShare k)/Capacity.upper) =
-        outerRadius Capacity.upper (C.boundary.arcShare k) := by field_simp [Capacity.upper_pos.ne']
+  have hr : Residual.Capacity.upper*radialT Residual.Capacity.upper (arc C D i) ≤ length (C.center (D.support i)) := by
+    change Residual.Capacity.upper*(outerRadius Residual.Capacity.upper ((DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) k)/Residual.Capacity.upper) ≤ _
+    have he : Residual.Capacity.upper*(outerRadius Residual.Capacity.upper ((DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) k)/Residual.Capacity.upper) =
+        outerRadius Residual.Capacity.upper ((DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) k) := by field_simp [Residual.Capacity.upper_pos.ne']
     rw [he]
     exact radial
   have dist {u : Fin C.m} (h : VoronoiAdjacent C.center (D.support i) u) :
-      sqDist (C.center u) (C.center (D.support i)) ≤ (2*Capacity.upper)^2 := by
+      sqDist (C.center u) (C.center (D.support i)) ≤ (2*Residual.Capacity.upper)^2 := by
     obtain ⟨_,w,hw1,hw2⟩ := h
-    have d := CircleSampleCount.same_disk_distance
-      (p := C.center u) (q := C.center (D.support i)) (c := w) (r := Capacity.upper)
+    have d := DiskCovering.Geometry.Circle.CircleSampleCount.same_disk_distance
+      (p := C.center u) (q := C.center (D.support i)) (c := w) (r := Residual.Capacity.upper)
       (by simpa only [sqDist_swap] using cell_distance_le (cover_upper C) hw2)
       (by simpa only [sqDist_swap] using cell_distance_le (cover_upper C) hw1)
     linarith only [d]
   have side := C.central_support_right_adj D (finRotate D.size i)
   rw [hs] at side
-  have raw := common_owner_turn Capacity.upper_pos Capacity.upper_sq physical hr
+  have raw := common_owner_turn Residual.Capacity.upper_pos Residual.Capacity.upper_sq physical hr
     (dist (C.central_support_left_adj D i)) (dist (C.central_support_right_adj D i)) (dist side)
   exact raw.trans (capacity_lines physical).2.1
 
-open CyclicSupportGroups
+open DiskCovering.N25.Lower.Combinatorics.CyclicSupportGroups
 
 /-- Eight actual shell edges force eight distinct original boundary arcs.
 A repeated owner services two successive turns in its own polar chart,
 for which the intermediate shell endpoint cancels. -/
 theorem grouped_price {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (hs : D.size=8) :
-    1+(50297/50000)*(∑ a∈supports (supporter C D hs),C.boundary.arcShare a)≤
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (hs : D.size=8) :
+    1+(50297/50000)*(∑ a∈supports (supporter C D hs),(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) a)≤
       (1242583/20000000)*8+((supports (supporter C D hs)).card:ℝ)*(13082311/100000000) := by
   classical
   let o := supporter C D hs
   let t (i : Fin 8) := rimTurn C D (Fin.cast hs.symm i)
   have pointwise (a) (ha : a∈supports o) :
-      (∑ i∈fiber o a,t i)+(50297/50000)*C.boundary.arcShare a ≤
+      (∑ i∈fiber o a,t i)+(50297/50000)*(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) a ≤
         (1242583/20000000)*(fiber o a).card+13082311/100000000 := by
     rcases fiber_shape o (actual_support_quota C D hs) ha with ⟨i,hi⟩ | ⟨i,hi⟩
     · have hm : i∈fiber o a := by rw [hi]; simp
       have hb := (single_prices C D (Fin.cast hs.symm i)).1
-      change t i ≤ 9647613/50000000-(50297/50000)*C.boundary.arcShare (o i) at hb
+      change t i ≤ 9647613/50000000-(50297/50000)*(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (o i) at hb
       rw [(mem_fiber o a i).mp hm] at hb
       rw [hi]
       simp only [Finset.sum_singleton,Finset.card_singleton,Nat.cast_one,mul_one]
@@ -343,7 +347,7 @@ theorem grouped_price {ρ : ℝ} (C : Prepared25 ρ)
       have hb := double_price C D (Fin.cast hs.symm i) he
       rw [←cast_eight_step hs i] at hb
       change t i+t (next i) ≤ 25508141/100000000-
-        (50297/50000)*C.boundary.arcShare (o i) at hb
+        (50297/50000)*(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (o i) at hb
       rw [hmi] at hb
       rw [hi,Finset.sum_pair (next_ne i),Finset.card_pair (next_ne i)]
       norm_num at hb ⊢; linarith only [hb]
@@ -364,13 +368,13 @@ theorem grouped_price {ρ : ℝ} (C : Prepared25 ρ)
   exact sumPoints
 
 theorem distinct_supports {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (hs : D.size=8) :
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (hs : D.size=8) :
     (supports (supporter C D hs)).card=8 := by
   classical
   let o := supporter C D hs
   have sumPoints := grouped_price C D hs
-  have hres := C.boundary.subset_arc_lower (supports o) (A:=(768676/10000000:ℝ)) (fun i _ => by
-    have hp := C.boundary.arcShare_physical C.normalizedCover (radius_lt_half C) (cover_upper C) i
+  have hres := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower C.boundary (supports o) (A:=(768676/10000000:ℝ))) (fun i _ => by
+    have hp := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C.boundary) C.normalizedCover (radius_lt_half C) (cover_upper C) i
     exact physical_arc_bound hp)
   have hcount : (C.boundary.count:ℝ)=14 := by exact_mod_cast hB
   rw [hcount] at hres
@@ -382,7 +386,7 @@ theorem distinct_supports {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=
   linarith only [sumPoints,hres,smallR]
 
 private theorem short_price {ρ : ℝ} (C : Prepared25 ρ)
-    (D : CentralPatchBoundary.Data C.center C.centralBlock) (i : Fin D.size)
+    (D : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data C.center C.centralBlock) (i : Fin D.size)
     (hsmall : length (C.center (D.vertex i))≤515289/1000000 ∨
       length (C.center (D.vertex (finRotate D.size i)))≤515289/1000000) :
     rimTurn C D i+(56491/50000)*arc C D i≤2003/10000 := by
@@ -395,18 +399,18 @@ private theorem short_price {ρ : ℝ} (C : Prepared25 ρ)
   have h2 : D.vertex (finRotate D.size i)∈f.val := by rw [D.outside_vertices]; simp
   have rods (j) (h : j∈f.val) := cell_distance_le (cover_upper C)
     (f.witness_mem C.normalizedCover.no_three_collinear j h)
-  have ha := C.boundary.arcShare_physical C.normalizedCover (radius_lt_half C) (cover_upper C) k
+  have ha := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C.boundary) C.normalizedCover (radius_lt_half C) (cover_upper C) k
   have ends := boundary_arc_endpoint_bounds C.boundary (cover_upper C) k
-  have hw := arc_witness_norm (boundaryPoint_sqNorm _) Capacity.upper_pos.le ends.1 ends.2 (rods _ ho)
-  have hx : sqDist (C.center (D.vertex i)) f.witness≤Capacity.upper^2 := by
+  have hw := arc_witness_norm (boundaryPoint_sqNorm _) Residual.Capacity.upper_pos.le ends.1 ends.2 (rods _ ho)
+  have hx : sqDist (C.center (D.vertex i)) f.witness≤Residual.Capacity.upper^2 := by
     rw [sqDist_swap]; exact rods _ h1
-  have hy : sqDist (C.center (D.vertex (finRotate D.size i))) f.witness≤Capacity.upper^2 := by
+  have hy : sqDist (C.center (D.vertex (finRotate D.size i))) f.witness≤Residual.Capacity.upper^2 := by
     rw [sqDist_swap]; exact rods _ h2
-  have hs : length (C.center (D.vertex i))≤(B14Clipped.short:ℝ) ∨
-      length (C.center (D.vertex (finRotate D.size i)))≤(B14Clipped.short:ℝ) := by
-    simpa [B14Clipped.short] using hsmall
-  have hb := B14Clipped.sound (B14.ShortEndpoint.Block000.row_checked 0) ha hw hx hy hs
-  simpa only [rimTurn,arc,k,B14Clipped.q,B14Clipped.p,Rat.cast_div,Rat.cast_ofNat] using hb
+  have hs : length (C.center (D.vertex i))≤(DiskCovering.N25.Lower.Classification.B14Clipped.short:ℝ) ∨
+      length (C.center (D.vertex (finRotate D.size i)))≤(DiskCovering.N25.Lower.Classification.B14Clipped.short:ℝ) := by
+    simpa [DiskCovering.N25.Lower.Classification.B14Clipped.short] using hsmall
+  have hb := DiskCovering.N25.Lower.Classification.B14Clipped.sound (B14.ShortEndpoint.Block000.row_checked 0) ha hw hx hy hs
+  simpa only [rimTurn,arc,k,DiskCovering.N25.Lower.Classification.B14Clipped.q,DiskCovering.N25.Lower.Classification.B14Clipped.p,Rat.cast_div,Rat.cast_ofNat] using hb
 
 /-- The two edges incident to the same short shell vertex count twice against
 the mixed price. The remaining six consume their own distinct original arcs. -/
@@ -429,16 +433,16 @@ theorem at_least_nine {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) 
     have h : o (Fin.cast hs i)=o (Fin.cast hs j) := by
       simpa [o,supporter] using hij
     exact (Fin.cast_inj hs).mp (hinj h)
-  have harcs := C.boundary.selected_arc_lower (C.centralSupporter D) hinj'
-    (A:=(768676/10000000:ℝ)) (fun i => by
-      have hp := C.boundary.arcShare_physical C.normalizedCover (radius_lt_half C) (cover_upper C) i
+  have harcs := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.selected_arc_lower C.boundary (C.centralSupporter D) hinj'
+    (A:=(768676/10000000:ℝ))) (fun i => by
+      have hp := (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C.boundary) C.normalizedCover (radius_lt_half C) (cover_upper C) i
       exact physical_arc_bound hp)
   change 1-((C.boundary.count:ℝ)-(D.size:ℝ))*(768676/10000000)≤∑ i,arc C D i at harcs
   have countR : (C.boundary.count : ℝ) = 14 := by exact_mod_cast hB
   have sizeR : (D.size : ℝ) = 8 := by exact_mod_cast hs
   rw [countR,sizeR] at harcs
   obtain ⟨z,hz,hshort⟩ := actual_small_shell C hshell
-  change z∈C.centralBlock∩CentralBarrier.shellSites C.center at hz
+  change z∈C.centralBlock∩DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites C.center at hz
   rw [←D.vertex_image] at hz
   obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hz
   have hsmall : length (C.center (D.vertex j))≤515289/1000000 := by rw [hj]; exact hshort
@@ -475,4 +479,4 @@ theorem at_least_nine {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count=14) 
   linarith only [total,harcs]
 
 end
-end DiskCovering.N25.Classification.B14LowShell
+end DiskCovering.N25.Lower.Classification.B14LowShell

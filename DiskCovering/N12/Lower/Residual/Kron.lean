@@ -9,7 +9,8 @@ public import DiskCovering.Exact.Interval.GapAngleBox
 contains rational graph weights and vertex numbers only.  All positivity,
 symmetry, pivot and equality tests are executable finite rational tests. -/
 
-namespace DiskCovering.N12.Residual
+namespace DiskCovering.N12.Lower.Residual
+open Energy.Graph (edgeNetwork)
 open scoped BigOperators
 open DiskCovering
 
@@ -81,34 +82,34 @@ theorem networkValid_sound {n : ℕ} {W : QNetwork n}
     exact_mod_cast hn i j
 
 theorem realNetwork_qSchur {n : ℕ} (W : QNetwork n) (p : Fin n) :
-    realNetwork (qSchur W p) = Energy.schurEliminate (realNetwork W) p := by
+    realNetwork (qSchur W p) = Energy.Graph.schurEliminate (realNetwork W) p := by
   funext i j
   by_cases h : i = p ∨ j = p ∨ i = j
-  · simp [qSchur, realNetwork, Energy.schurEliminate, h]
-  · simp [qSchur, realNetwork, Energy.schurEliminate, qTotal,
-      Energy.networkTotal, h, Rat.cast_sum, div_eq_mul_inv]
+  · simp [qSchur, realNetwork, Energy.Graph.schurEliminate, h]
+  · simp [qSchur, realNetwork, Energy.Graph.schurEliminate, qTotal,
+      Energy.Graph.networkTotal, h, Rat.cast_sum, div_eq_mul_inv]
 
 theorem qEliminate_energy_le {n : ℕ} (W : QNetwork n) (p : Fin n)
     (z : Fin n → Point) (hvalid : networkValid W = true)
     (hpivot : qTotal W p = 0 ∨ 0 < qTotal W p) :
-    Energy.networkEnergy (realNetwork (qEliminate W p)) z ≤
-      Energy.networkEnergy (realNetwork W) z := by
+    Energy.Graph.networkEnergy (realNetwork (qEliminate W p)) z ≤
+      Energy.Graph.networkEnergy (realNetwork W) z := by
   by_cases hz : qTotal W p = 0
   · simp [qEliminate, hz]
   · have hp : 0 < qTotal W p := hpivot.resolve_left hz
-    have hpR : 0 < Energy.networkTotal (realNetwork W) p := by
+    have hpR : 0 < Energy.Graph.networkTotal (realNetwork W) p := by
       have h : (0 : ℝ) < (qTotal W p : ℝ) := by exact_mod_cast hp
-      simpa [qTotal, Energy.networkTotal, realNetwork] using h
+      simpa [qTotal, Energy.Graph.networkTotal, realNetwork] using h
     obtain ⟨hs,hd,hn⟩ := networkValid_sound hvalid
     rw [qEliminate, ite_eq_right hz, freeze_eq, realNetwork_qSchur]
-    exact Energy.schurEliminate_energy_le _ _ _ hs hd hn hpR
+    exact Energy.Graph.schurEliminate_energy_le _ _ _ hs hd hn hpR
 
 /-- Every accepted rational elimination chain lowers the actual geometric
 network energy for every position map, not merely for sampled anchors. -/
 theorem replay_energy_le {n : ℕ} (W : QNetwork n) (ps : List (Fin n))
     (hcheck : replayCheck W ps = true) (z : Fin n → Point) :
-    Energy.networkEnergy (realNetwork (replay W ps)) z ≤
-      Energy.networkEnergy (realNetwork W) z := by
+    Energy.Graph.networkEnergy (realNetwork (replay W ps)) z ≤
+      Energy.Graph.networkEnergy (realNetwork W) z := by
   induction ps generalizing W with
   | nil => exact le_rfl
   | cons p ps ih =>
@@ -130,9 +131,9 @@ def edgeNetworkQ {n e : ℕ} (edges : Fin e → Fin n × Fin n)
 theorem realNetwork_edgeNetworkQ {n e : ℕ}
     (edges : Fin e → Fin n × Fin n) (weight : Fin e → ℚ) :
     realNetwork (edgeNetworkQ edges weight) =
-      DiskCovering.edgeNetwork edges (fun k => (weight k : ℝ)) := by
+      Energy.Graph.edgeNetwork edges (fun k => (weight k : ℝ)) := by
   funext i j
-  simp only [realNetwork, edgeNetworkQ, DiskCovering.edgeNetwork, Rat.cast_sum]
+  simp only [realNetwork, edgeNetworkQ, Energy.Graph.edgeNetwork, Rat.cast_sum]
   apply Finset.sum_congr rfl
   intro k _
   split_ifs <;> push_cast <;> rfl
@@ -144,8 +145,8 @@ theorem network_energy_le_rod_bound {n e : ℕ}
     (z : Fin n → Point) (s : ℝ)
     (hweights : (∀ k, 0 ≤ weight k) ∧ ∑ k, weight k = 1)
     (hrods : ∀ k, sqDist (z (edges k).1) (z (edges k).2) ≤ s^2) :
-    Energy.networkEnergy (realNetwork (edgeNetworkQ edges weight)) z ≤ s^2 := by
-  rw [realNetwork_edgeNetworkQ, Energy.networkEnergy_edgeNetwork]
+    Energy.Graph.networkEnergy (realNetwork (edgeNetworkQ edges weight)) z ≤ s^2 := by
+  rw [realNetwork_edgeNetworkQ, Energy.Graph.networkEnergy_edgeNetwork]
   have hsum : (∑ k, (weight k : ℝ)) = 1 := by exact_mod_cast hweights.2
   calc
     _ ≤ ∑ k, (weight k : ℝ) * s^2 := by
@@ -161,8 +162,8 @@ theorem replay_energy_le_rod_bound {n e : ℕ}
     (hcheck : replayCheck (edgeNetworkQ edges weight) ps = true)
     (hweights : (∀ k, 0 ≤ weight k) ∧ ∑ k, weight k = 1)
     (hrods : ∀ k, sqDist (z (edges k).1) (z (edges k).2) ≤ s^2) :
-    Energy.networkEnergy (realNetwork (replay (edgeNetworkQ edges weight) ps)) z ≤ s^2 :=
+    Energy.Graph.networkEnergy (realNetwork (replay (edgeNetworkQ edges weight) ps)) z ≤ s^2 :=
   (replay_energy_le _ _ hcheck z).trans
     (network_energy_le_rod_bound edges weight z s hweights hrods)
 
-end DiskCovering.N12.Residual
+end DiskCovering.N12.Lower.Residual

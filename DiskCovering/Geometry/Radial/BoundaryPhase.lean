@@ -4,9 +4,10 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.Circle
 
 @[expose] public section
 
-namespace DiskCovering.BoundaryPhase
+namespace DiskCovering.Geometry.Radial.BoundaryPhase
+open DiskCovering.Geometry.Basic (length sqNorm vsub)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 
 noncomputable section
@@ -49,4 +50,4 @@ theorem length_vsub_eq_of_sqDist_eq {p q a b : Point} (h : sqDist p q = sqDist a
   congrArg Real.sqrt h
 
 end
-end DiskCovering.BoundaryPhase
+end DiskCovering.Geometry.Radial.BoundaryPhase

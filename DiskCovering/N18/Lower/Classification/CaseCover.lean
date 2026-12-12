@@ -10,9 +10,10 @@ public import DiskCovering.Proof.RadialCaseCover
 
 @[expose] public section
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
+open Root (radius_nonneg)
 
-open Census Census.PhysicalAngleBase
+open DiskCovering.N18.Lower.Classification.Census Census.PhysicalAngleBase
 
 noncomputable section
 
@@ -39,11 +40,13 @@ def modelRealization (hkernel : (⟨L.branch,L.core P⟩ : Kernel)∈kernels) :
 end RawCapFanLabeling
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (radius radius_lt_U thresholdU_lt_half)
+open DiskCovering.Proof (StrictCaseCover)
 
-open Census
+open DiskCovering.N18.Lower.Classification.Census
 
 abbrev CapFanCover (ρ : ℝ) := Σ m : NormalForm, ModelRealization m ρ
 
@@ -58,10 +61,10 @@ theorem classified_cap_fan_cover (P : StrictInput radius) (C : ActualClassificat
     rfl, C.annulus.model_admissible C.kernel_mem⟩
 
 theorem actual_case_cover : StrictCaseCover 18 radius CapFanRealization := by
-  apply StrictCaseCover.of_prepared_radial (radius_lt_U.trans (by linarith [thresholdU_lt_half]))
+  apply Proof.StrictCaseCover.of_prepared_radial (radius_lt_U.trans (by linarith [thresholdU_lt_half]))
   intro ρ cover below
   let P : StrictInput radius := ⟨ρ, cover, below, below.trans radius_lt_U⟩
   obtain ⟨C⟩ := actual_classification P
   exact classified_cap_fan_cover P C
 
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

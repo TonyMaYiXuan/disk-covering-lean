@@ -9,14 +9,16 @@ public import DiskCovering.Proof.CaseCover
 /-! Transport an actual strict cover to one of the 34 retained fan targets,
 retaining the case identity for the downstream exclusions. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (radius)
+open DiskCovering.Proof (StrictCaseCover)
 
-open DiskCovering.N16.Root DiskCovering.N16.Residual.Forest
+open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
-open DiskCovering.N16.Classification
+open Root
+open DiskCovering.N16.Lower.Classification.Model
+
 
 noncomputable section
 
@@ -54,4 +56,4 @@ theorem case_cover_of_fan_source (prepare : GeometryGoal) (smallCycle : SmallCyc
   exact ⟨ρ, k, (u, z), hrρ, hρ, htarget, hcase⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

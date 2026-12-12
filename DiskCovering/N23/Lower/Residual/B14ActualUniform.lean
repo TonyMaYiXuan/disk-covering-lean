@@ -11,15 +11,16 @@ certificates.  The central disk is obtained by deep-edge contraction and
 inverse splitting; the annulus and the circle chart retain the same
 original cover labels.  A dihedral action on the central disk is extended
 to the fourteen original owners before any certificate is consumed. -/
-namespace DiskCovering.N23.Residual.B14ActualUniform
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
-open B14AnnulusCatalogue B14UniformSources
+namespace DiskCovering.N23.Lower.Residual.B14ActualUniform
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue DiskCovering.N23.Lower.Residual.B14UniformSources
 open scoped Classical
 noncomputable section
 
 structure Data (D : StrictVoronoiCover) where
-  annulus : B14ActualAnnulus.Data D
-  core : B14DoubleCore.Data D
+  annulus : DiskCovering.N23.Lower.Residual.B14ActualAnnulus.Data D
+  core : DiskCovering.N23.Lower.Residual.B14DoubleCore.Data D
   uniform : ∀ i,annulus.fan i=2
 
 namespace Data
@@ -40,28 +41,28 @@ theorem baseLabel_central (i : Fin 9) :
       B14ActualAnnulus.Data.rimIndex,B14DoubleCore.Data.rimIndex]
 
 def sourceLabel (a : Symmetry) (swap : Bool) (v : ℕ) : Fin D.m :=
-  P.baseLabel (B14UniformSources.label a swap v)
+  P.baseLabel (DiskCovering.N23.Lower.Residual.B14UniformSources.label a swap v)
 
 theorem sourceLabel_central (a : Symmetry) (swap : Bool) (i : Fin 9) :
     P.sourceLabel a swap (14+i.val)=
-      P.core.vertex (B14CentralCatalogue.label a.shift a.reversed swap i) := by
-  rw [sourceLabel,B14UniformSources.label_central,P.baseLabel_central]
+      P.core.vertex (DiskCovering.N23.Lower.Residual.B14CentralCatalogue.label a.shift a.reversed swap i) := by
+  rw [sourceLabel,DiskCovering.N23.Lower.Residual.B14UniformSources.label_central,P.baseLabel_central]
 
 theorem sourceLabel_owner (a : Symmetry) (swap : Bool) (i : Fin 14) :
     P.sourceLabel a swap i.val=
       D.framedOwner (P.annulus.frame a) (Fin.cast P.annulus.boundary.symm i) := by
-  rw [sourceLabel,B14UniformSources.label_outer a swap i.isLt,←P.fan_eq]
+  rw [sourceLabel,DiskCovering.N23.Lower.Residual.B14UniformSources.label_outer a swap i.isLt,←P.fan_eq]
   have hh : a.label P.annulus.fan i.val<21 := by
-    rw [Symmetry.label,dite_eq_left i.isLt]
+    rw [B14AnnulusCatalogue.Symmetry.label,dite_eq_left i.isLt]
     have h14 : outerMap (a.boundaryShift P.annulus.fan) a.reversed i.val<14 := by
       unfold outerMap
       split_ifs <;> exact Nat.mod_lt _ (by decide)
     omega
   rw [P.baseLabel_annulus hh,P.annulus.label_source_owner]
 
-variable {q : B14CentralCatalogue.Diagram} {s : Source} {a : Symmetry} {swap : Bool}
-  (M : B14UniformSources.Matching q s)
-  (hq : B14CentralCatalogue.relabel a.shift a.reversed swap q=P.core.originalDisk)
+variable {q : DiskCovering.N23.Lower.Residual.B14CentralCatalogue.Diagram} {s : Source} {a : Symmetry} {swap : Bool}
+  (M : DiskCovering.N23.Lower.Residual.B14UniformSources.Matching q s)
+  (hq : DiskCovering.N23.Lower.Residual.B14CentralCatalogue.relabel a.shift a.reversed swap q=P.core.originalDisk)
 
 include M hq in
 /-- Every source face is an original face.  The central equality is a
@@ -70,20 +71,20 @@ literal face identity independent of all numerical certificates. -/
 theorem face_exists (t : Face) (ht : t∈s.faces) :
     ∃ f : D.Face,f.val=(vertices t).image (P.sourceLabel a swap) := by
   rcases (M.face t ht).2.2.2 with ⟨r,hr,he⟩ | ⟨u,hu,he⟩
-  · obtain ⟨r',hr',hmap⟩:=B14UniformSources.role_transport a swap hr
+  · obtain ⟨r',hr',hmap⟩:=DiskCovering.N23.Lower.Residual.B14UniformSources.role_transport a swap hr
     have hv : r'.Valid P.annulus.fan := by
       rw [P.fan_eq]
       exact role_valid_of_mem hr'
     refine ⟨P.annulus.roleFace r' hv,?_⟩
     have htransport : (vertices t).image (P.sourceLabel a swap)=
         (vertices (r'.face uniformFan)).image P.baseLabel := by
-      change (vertices t).image (P.baseLabel ∘ B14UniformSources.label a swap)=_
+      change (vertices t).image (P.baseLabel ∘ DiskCovering.N23.Lower.Residual.B14UniformSources.label a swap)=_
       rw [←Finset.image_image,he,hmap]
     rw [htransport,P.annulus.role_vertices,P.fan_eq]
     apply Finset.image_congr
     intro v hv
-    exact (P.baseLabel_annulus (B14UniformSources.role_bound r' hr' v hv)).symm
-  · let u' := u.image (B14CentralCatalogue.label a.shift a.reversed swap)
+    exact (P.baseLabel_annulus (DiskCovering.N23.Lower.Residual.B14UniformSources.role_bound r' hr' v hv)).symm
+  · let u' := u.image (DiskCovering.N23.Lower.Residual.B14CentralCatalogue.label a.shift a.reversed swap)
     have hu' : u'∈P.core.originalDisk := by
       rw [←hq]
       exact Finset.mem_image.mpr ⟨u,hu,rfl⟩
@@ -94,7 +95,7 @@ theorem face_exists (t : Face) (ht : t∈s.faces) :
     have htransport : (vertices t).image (P.sourceLabel a swap)=u'.image P.core.vertex := by
       rw [he,centralVertices,Finset.image_image]
       change u.image (fun v=>P.sourceLabel a swap (14+v.val))=
-        (u.image (B14CentralCatalogue.label a.shift a.reversed swap)).image P.core.vertex
+        (u.image (DiskCovering.N23.Lower.Residual.B14CentralCatalogue.label a.shift a.reversed swap)).image P.core.vertex
       rw [Finset.image_image]
       apply Finset.image_congr
       intro v _
@@ -136,7 +137,7 @@ theorem source_face_vertices (k : Fin s.faces.length) (v : ℕ)
   simpa only [vertices,Finset.mem_insert,Finset.mem_singleton,
     List.mem_cons,List.not_mem_nil,or_false] using hv
 
-def sourceBinding : Candidate.PhysicalSourceBinding D s where
+def sourceBinding : DiskCovering.N23.Lower.Candidate.PhysicalSourceBinding D s where
   boundary_eq:=M.boundary.trans P.annulus.boundary.symm
   boundary_le_centers:=by rw [M.boundary,M.centers];omega
   frame:=P.annulus.frame a
@@ -149,22 +150,22 @@ include P in
 theorem excludes : False := by
   obtain ⟨q₀,hq₀,shift,rev,sw,hcore⟩:=P.core.original_representative
   let a₀ : Symmetry:=⟨shift,rev⟩
-  obtain ⟨s₀,hs₀,M₀⟩:=B14UniformSources.matched q₀ hq₀
-  obtain ⟨record,hcheck,hsource⟩:=Directory.all_sources_certified s₀ hs₀
-  apply Residual.excludes record hcheck D.radius_nonneg D.rho_lt.le
+  obtain ⟨s₀,hs₀,M₀⟩:=DiskCovering.N23.Lower.Residual.B14UniformSources.matched q₀ hq₀
+  obtain ⟨record,hcheck,hsource⟩:=DiskCovering.N23.Lower.Residual.Directory.all_sources_certified s₀ hs₀
+  apply DiskCovering.N23.Lower.Residual.excludes record hcheck D.radius_nonneg D.rho_lt.le
   rw [hsource]
   exact (P.sourceBinding (a:=a₀) (swap:=sw) M₀ hcore).geometry
 
 end Data
 
 end
-end DiskCovering.N23.Residual.B14ActualUniform
+end DiskCovering.N23.Lower.Residual.B14ActualUniform
 
-namespace DiskCovering.N23.Residual.B14ActualAnnulus.Data
-open Classification Classification.StrictVoronoiCover B14AnnulusCatalogue
+namespace DiskCovering.N23.Lower.Residual.B14ActualAnnulus.Data
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover DiskCovering.N23.Lower.Residual.B14AnnulusCatalogue
 open scoped Classical
 noncomputable section
-variable {D : StrictVoronoiCover} (P : B14ActualAnnulus.Data D)
+variable {D : StrictVoronoiCover} (P : DiskCovering.N23.Lower.Residual.B14ActualAnnulus.Data D)
 
 /-- All thirty uniform full-central rows have now been consumed on the
 actual cover.  The fourteen original unsafe nonuniform DBM words remain
@@ -173,9 +174,9 @@ theorem nonuniform_remaining (hz : D.centralDeep.card=2) :
     (selectSymmetry P.fan).word P.fan∈unclosedWords := by
   rcases P.remaining_word with hu | h
   · have hs : D.centralShell.card=7:=D.centralBoundary_size.symm.trans P.rim
-    obtain ⟨C⟩:=B14DoubleCore.data_exists D P.boundary hs hz
-    exact (B14ActualUniform.Data.excludes (⟨P,C,hu⟩ : B14ActualUniform.Data D)).elim
+    obtain ⟨C⟩:=DiskCovering.N23.Lower.Residual.B14DoubleCore.data_exists D P.boundary hs hz
+    exact (B14ActualUniform.Data.excludes (⟨P,C,hu⟩ : DiskCovering.N23.Lower.Residual.B14ActualUniform.Data D)).elim
   · exact h
 
 end
-end DiskCovering.N23.Residual.B14ActualAnnulus.Data
+end DiskCovering.N23.Lower.Residual.B14ActualAnnulus.Data

@@ -14,9 +14,9 @@ L counts the actual nonshort patches.
 This is an incidence proof on the original embedded triangulation.
 No labelled fan words, triangulations, or geometric samples are listed.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi VoronoiStarBudget
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -141,4 +141,4 @@ theorem eight_rim_seven_charge_three_patch_two_short (hz : ShellNeighbors D S)
   exact ⟨f,g,hfg,(Finset.mem_filter.mp hf).2,(Finset.mem_filter.mp hg).2⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

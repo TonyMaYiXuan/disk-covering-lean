@@ -11,15 +11,15 @@ These identities match the original word positions to the literal prefix
 positions in the full cap/fan model.
 -/
 
-namespace DiskCovering.N20.Classification.NormalForms.FanPrefix
+namespace DiskCovering.N20.Lower.Classification.NormalForms.FanPrefix
 
-open UnitDiskVoronoi SupportedCycle MixedWord CappedWord FanAssembly
-open FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi DiskCovering.N20.Lower.Classification.SupportedCycle DiskCovering.N20.Lower.Classification.NormalForms.MixedWord DiskCovering.N20.Lower.Classification.NormalForms.CappedWord DiskCovering.N20.Lower.Classification.NormalForms.FanAssembly
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 noncomputable section
 
-variable {R : ℝ} {D : Classification.Data R} {W : MixedWord.Order (D:=D)}
-  {E : GuardedCycle D} {hRU : R≤radiusUpper} (N : FanAssembly.Normalization W E hRU)
+variable {R : ℝ} {D : DiskCovering.N20.Lower.Classification.Data R} {W : DiskCovering.N20.Lower.Classification.NormalForms.MixedWord.Order (D:=D)}
+  {E : GuardedCycle D} {hRU : R≤radiusUpper} (N : DiskCovering.N20.Lower.Classification.NormalForms.FanAssembly.Normalization W E hRU)
 
 def stepWeight (i : Fin W.count) : ℕ := by
   classical
@@ -53,21 +53,21 @@ theorem prefix_succ (q : ℕ) (hq : q<W.count) :
   simp
 
 theorem step_guard (j : Fin E.k) :
-    stepWeight N (WordRuns.first N.data.ordered N.data.ordered_monotone
+    stepWeight N (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j)=0 := by
   unfold stepWeight
   have h := N.guardPosition_not_outerStep j
-  change ¬OuterStep W (N.data.index (WordRuns.first N.data.ordered
+  change ¬OuterStep W (N.data.index (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered
     N.data.ordered_monotone N.data.ordered_surjective j)) at h
   exact ite_eq_right h
 
 theorem step_cap (j : Fin E.k) (t : Fin (N.capCount j)) :
-    stepWeight N (WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+    stepWeight N (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j t)=
       (W.capAt hRU E (N.capPosition j t)).removed+1 := by
   unfold stepWeight
   have h := N.capPosition_outerStep j t
-  change OuterStep W (N.data.index (WordRuns.capIndex N.data.ordered
+  change OuterStep W (N.data.index (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered
     N.data.ordered_monotone N.data.ordered_surjective j t)) at h
   exact ite_eq_left h
 
@@ -88,22 +88,22 @@ theorem prefix_run (j : Fin E.k) (q : ℕ) (hq : q≤N.capCount j) :
   induction q with
   | zero =>
     intro hq
-    let first := WordRuns.first N.data.ordered N.data.ordered_monotone
+    let first := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j
     have h := prefix_succ N first.val first.isLt
     have hz : stepWeight N first=0 := step_guard N j
     change prefixWeight N (first.val+1)=prefixWeight N first.val+stepWeight N first at h
     rw [hz,Nat.add_zero] at h
-    simpa only [first,WordRuns.first_val,Nat.add_zero,capStart_zero] using h
+    simpa only [first,DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first_val,Nat.add_zero,capStart_zero] using h
   | succ q ih =>
     intro hq
     have hq' : q<N.capCount j := by omega
     let t : Fin (N.capCount j) := ⟨q,hq'⟩
-    let i := WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+    let i := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j t
     have hi : i.val=orderedWordPrefix N.data.ordered j.val+1+q := by
       have hv : i.val=orderedWordPrefix N.data.ordered j.val+q+1 :=
-        WordRuns.capIndex_val N.data.ordered N.data.ordered_monotone
+        DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex_val N.data.ordered N.data.ordered_monotone
           N.data.ordered_surjective j t
       omega
     have hnext : orderedWordPrefix N.data.ordered j.val+1+(q+1)=i.val+1 := by omega
@@ -129,11 +129,11 @@ theorem prefix_run_end (j : Fin E.k) :
     prefixWeight N (orderedWordPrefix N.data.ordered (j.val+1))=
       prefixWeight N (orderedWordPrefix N.data.ordered j.val)+weight (N.fan j) := by
   have h := prefix_run N j (N.capCount j) le_rfl
-  have hpos := WordRuns.prefix_step_lt N.data.ordered N.data.ordered_monotone
+  have hpos := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.prefix_step_lt N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective j
   have he : orderedWordPrefix N.data.ordered j.val+1+N.capCount j=
       orderedWordPrefix N.data.ordered (j.val+1) := by
-    dsimp only [Normalization.capCount,WordRuns.runLength]
+    dsimp only [FanAssembly.Normalization.capCount,DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.runLength]
     omega
   rw [he] at h
   have hc : capStart (N.fan j) (N.capCount j)=weight (N.fan j) := by
@@ -165,15 +165,15 @@ theorem prefix_run_start (j : ℕ) (hj : j≤E.k) :
     exact hrun.trans hrow.symm
 
 theorem prefix_guard (j : Fin E.k) :
-    prefixWeight N (WordRuns.first N.data.ordered N.data.ordered_monotone
+    prefixWeight N (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j).val=rowStart N.fans j.val := by
-  rw [WordRuns.first_val]
+  rw [DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first_val]
   exact prefix_run_start N j.val j.isLt.le
 
 theorem prefix_guard_after (j : Fin E.k) :
-    prefixWeight N ((WordRuns.first N.data.ordered N.data.ordered_monotone
+    prefixWeight N ((DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j).val+1)=rowStart N.fans j.val := by
-  let first := WordRuns.first N.data.ordered N.data.ordered_monotone
+  let first := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.first N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective j
   have h := prefix_succ N first.val first.isLt
   have hz : stepWeight N first=0 := step_guard N j
@@ -181,23 +181,23 @@ theorem prefix_guard_after (j : Fin E.k) :
   simpa only [hz,hs,Nat.add_zero] using h
 
 theorem prefix_cap (j : Fin E.k) (t : Fin (N.capCount j)) :
-    prefixWeight N (WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+    prefixWeight N (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j t).val=
       rowStart N.fans j.val+capStart (N.fan j) t.val := by
-  have he : (WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+  have he : (DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j t).val=
       orderedWordPrefix N.data.ordered j.val+1+t.val := by
-    have hv := WordRuns.capIndex_val N.data.ordered N.data.ordered_monotone
+    have hv := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex_val N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j t
     omega
   rw [he,prefix_run N j t.val t.isLt.le,prefix_run_start N j.val j.isLt.le]
 
 theorem prefix_cap_after (j : Fin E.k) (t : Fin (N.capCount j)) :
-    prefixWeight N ((WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+    prefixWeight N ((DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
       N.data.ordered_surjective j t).val+1)=
       rowStart N.fans j.val+capStart (N.fan j) t.val+
         (W.capAt hRU E (N.capPosition j t)).removed+1 := by
-  let i := WordRuns.capIndex N.data.ordered N.data.ordered_monotone
+  let i := DiskCovering.N20.Lower.Classification.NormalForms.WordRuns.capIndex N.data.ordered N.data.ordered_monotone
     N.data.ordered_surjective j t
   have h := prefix_succ N i.val i.isLt
   have hw : stepWeight N i=(W.capAt hRU E (N.capPosition j t)).removed+1 := step_cap N j t
@@ -214,4 +214,4 @@ theorem prefix_full : prefixWeight N W.count=D.cycle.count := by
   simpa only [(orderedWordPrefix_ends N.data.ordered).2,hs] using h
 
 end
-end DiskCovering.N20.Classification.NormalForms.FanPrefix
+end DiskCovering.N20.Lower.Classification.NormalForms.FanPrefix

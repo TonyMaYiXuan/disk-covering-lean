@@ -11,24 +11,24 @@ meta import DiskCovering.N23.Lower.Classification.EarAdjacentBudget
 120-disk one-root catalogue. The root-face count is an exact original-star
 identity, so neither a prescribed root fan nor a planar-catalogue premise
 is introduced. -/
-namespace DiskCovering.N23.Residual.B14DoubleCore
+namespace DiskCovering.N23.Lower.Residual.B14DoubleCore
 
-open Classification Classification.StrictVoronoiCover UnitDiskVoronoi
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 
 namespace Data
-variable {D : StrictVoronoiCover} (P : B14DoubleCore.Data D)
+variable {D : StrictVoronoiCover} (P : DiskCovering.N23.Lower.Residual.B14DoubleCore.Data D)
 
 private theorem root_image : ∀ s : Finset (Fin 9),
-    (7 : Fin 8)∈s.image DeepEdgeContraction.collapse ↔ (7 : Fin 9)∈s ∨ 8∈s := by
+    (7 : Fin 8)∈s.image DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse ↔ (7 : Fin 9)∈s ∨ 8∈s := by
   native_decide
 
 theorem root_mem_contracted (f : P.ContractedFace) :
     Candidate.CentralCatalogue.root∈(P.contractedTri f).vertices ↔
       P.x∈f.val.val.val ∨ P.y∈f.val.val.val := by
   rw [P.contractedTri_vertices]
-  change (7 : Fin 8)∈(P.faceLabels f.val.val).image DeepEdgeContraction.collapse ↔ _
+  change (7 : Fin 8)∈(P.faceLabels f.val.val).image DiskCovering.N23.Lower.Residual.DeepEdgeContraction.collapse ↔ _
   rw [root_image]
   simp only [faceLabels,Finset.mem_filter,Finset.mem_univ,true_and,P.vertex_x,P.vertex_y]
 
@@ -52,7 +52,7 @@ theorem originalLabel_injective : Function.Injective P.originalLabel := by
   intro f g h
   exact Subtype.ext (Subtype.ext h)
 
-theorem rootFaces_image : (ContractedRootCut.rootFaces P.cutData).image P.originalLabel=
+theorem rootFaces_image : (DiskCovering.N23.Lower.Residual.ContractedRootCut.rootFaces P.cutData).image P.originalLabel=
     P.exclusiveDeepFaces := by
   ext f
   constructor
@@ -62,8 +62,8 @@ theorem rootFaces_image : (ContractedRootCut.rootFaces P.cutData).image P.origin
     have hgRet:=(Finset.mem_filter.mp g.property).2
     refine Finset.mem_sdiff.mpr ⟨?_,(Finset.mem_sdiff.mp hgRet).2⟩
     rcases hgRoot with hx | hy
-    · exact Finset.mem_union_left _ ((D.mem_starFaces _ _).mpr hx)
-    · exact Finset.mem_union_right _ ((D.mem_starFaces _ _).mpr hy)
+    · exact Finset.mem_union_left _ (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mpr hx)
+    · exact Finset.mem_union_right _ (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mpr hy)
   · intro hf
     obtain ⟨hfUnion,hfNot⟩:=Finset.mem_sdiff.mp hf
     have hfC : f∈D.centralFaces := by
@@ -75,17 +75,17 @@ theorem rootFaces_image : (ContractedRootCut.rootFaces P.cutData).image P.origin
     refine Finset.mem_image.mpr ⟨g,Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩,rfl⟩
     apply (P.root_mem_contracted g).mpr
     rcases Finset.mem_union.mp hfUnion with hx | hy
-    · exact Or.inl ((D.mem_starFaces _ _).mp hx)
-    · exact Or.inr ((D.mem_starFaces _ _).mp hy)
+    · exact Or.inl (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mp hx)
+    · exact Or.inr (((DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.mem_starFaces D) _ _).mp hy)
 
-theorem root_face_count : (ContractedRootCut.rootFaces P.cutData).card+4=
+theorem root_face_count : (DiskCovering.N23.Lower.Residual.ContractedRootCut.rootFaces P.cutData).card+4=
     D.degree P.x+D.degree P.y := by
   have hh:=congrArg Finset.card P.rootFaces_image
   rw [Finset.card_image_of_injective _ P.originalLabel_injective] at hh
   rw [hh]
   exact P.exclusiveDeepFaces_card
 
-theorem root_faces_four : 4≤(ContractedRootCut.rootFaces P.cutData).card := by
+theorem root_faces_four : 4≤(DiskCovering.N23.Lower.Residual.ContractedRootCut.rootFaces P.cutData).card := by
   have hx:=D.interior_degree_four P.x (D.centralDeep_inner P.x_deep)
   have hy:=D.interior_degree_four P.y (D.centralDeep_inner P.y_deep)
   have hc:=P.root_face_count
@@ -96,7 +96,7 @@ theorem root_faces_four : 4≤(ContractedRootCut.rootFaces P.cutData).card := by
 /-- The complete actual one-root contraction lies in the existing small
 Catalan catalogue. No extra drawing, root-face or topology premise. -/
 theorem contracted_mem_catalogue : P.cutData.faces∈Candidate.CentralCatalogue.catalogue :=
-  ContractedRootCut.mem_catalogue P.cutData P.root_faces_four
+  DiskCovering.N23.Lower.Residual.ContractedRootCut.mem_catalogue P.cutData P.root_faces_four
 
 end Data
 
@@ -104,7 +104,7 @@ end Data
 pair, so adjacency is not an unproved assumption of the B14 branch. -/
 theorem data_exists (D : StrictVoronoiCover) (hB : D.B=14)
     (hs : D.centralShell.card=7) (hz : D.centralDeep.card=2) : Nonempty (Data D) := by
-  obtain ⟨x,hx,y,hy,hxy⟩:=OriginEarStar.b14_seven_deep_edge_exists D hB hs
+  obtain ⟨x,hx,y,hy,hxy⟩:=Classification.StrictVoronoiCover.OriginEarStar.b14_seven_deep_edge_exists D hB hs
   exact ⟨⟨D.centralBoundary_size.trans hs,hz,x,y,hx,hy,hxy⟩⟩
 
 theorem actual_contracted_catalogue (D : StrictVoronoiCover) (hB : D.B=14)
@@ -114,4 +114,4 @@ theorem actual_contracted_catalogue (D : StrictVoronoiCover) (hB : D.B=14)
   exact ⟨P,P.contracted_mem_catalogue⟩
 
 end
-end DiskCovering.N23.Residual.B14DoubleCore
+end DiskCovering.N23.Lower.Residual.B14DoubleCore

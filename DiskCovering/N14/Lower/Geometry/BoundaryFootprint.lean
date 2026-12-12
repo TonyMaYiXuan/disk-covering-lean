@@ -8,8 +8,9 @@ public import DiskCovering.Geometry.Basic.CoverStability
 /-! The sharp lower bound for the norm of a disk centre covering the two
 endpoints of a given short responsibility arc. This starts from the two
 actual endpoint rods; no assumed angle of the centre enters. -/
-namespace DiskCovering.BoundaryFootprint
-open UnitDiskVoronoi
+namespace DiskCovering.N14.Lower.Geometry.BoundaryFootprint
+open DiskCovering.Geometry.Basic (dot dot_le_length_mul length length_sq sqDist_eq sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 theorem endpoint_sum (o : Point) (mid a : ℝ) :
@@ -55,4 +56,4 @@ theorem norm_lower_endpoints (o : Point) (lo hi U : ℝ)
   · simpa only [show (lo+hi)/2+(hi-lo)/2=hi by ring] using hr
 
 end
-end DiskCovering.BoundaryFootprint
+end DiskCovering.N14.Lower.Geometry.BoundaryFootprint

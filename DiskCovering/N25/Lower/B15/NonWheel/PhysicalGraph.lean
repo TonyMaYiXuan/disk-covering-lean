@@ -8,9 +8,9 @@ public import DiskCovering.N25.Lower.B15.K8.Annulus.Layout
 /-! The full 15-plus-10 labels of a marked nine-shell fan may also serve as
 images of the centers of a different stress. Equalities and true graph
 adjacencies suffice for every active pair or triple. -/
-namespace DiskCovering.N25.B15.NonWheel.PhysicalGraph
-open Classification CentralPatchBoundary UnitDiskVoronoi NineExterior
-open EightAnnulus (Star Touch)
+namespace DiskCovering.N25.Lower.B15.NonWheel.PhysicalGraph
+open DiskCovering.N25.Lower.Classification DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi K9.Exterior.NineExterior
+open K8.Annulus.EightAnnulus (Star Touch)
 open scoped Classical
 
 inductive Vertex
@@ -35,8 +35,8 @@ def ownerEdge (tip : Option (Fin 15)) (a b : Fin 15) : Bool := decide
 def fan (w : Word) (tip : Option (Fin 15)) (o : Fin 15) (v : Fin 10) : Bool :=
   if h : v.val<9 then
     let j : Fin 9 := ⟨v.val,h⟩
-    CommonSupport.seesEnd w o j ||
-      decide (SupportOrder.Arc.position (fanStart w j) o≤w j ∧ tip≠some o)
+    K9.Exterior.NineExterior.CommonSupport.seesEnd w o j ||
+      decide (K9.Exterior.SupportOrder.NineExterior.Arc.position (fanStart w j) o≤w j ∧ tip≠some o)
   else false
 
 abbrev InnerTest := Fin 10 → Fin 10 → Bool
@@ -51,25 +51,25 @@ def edge (w : Word) (core : InnerTest) (tip : Option (Fin 15)) (a b : Fin 25) : 
 
 noncomputable section
 variable {ρ : ℝ} {C : Prepared25 ρ} {w : Word} {T : SparseOriginal C w}
-variable (B : FanBook.Book C T) {core : InnerTest}
+variable (B : K9.Exterior.NineExterior.FanBook.Book C T) {core : InnerTest}
     (fits : ∀a b,core a b=true → VoronoiAdjacent C.center (T.site (inner a)) (T.site (inner b)))
 
 theorem owners {a b : Fin 15} (ok : ownerEdge B.mark a b=true) :
     VoronoiAdjacent C.center (T.site (out a)) (T.site (out b)) := by
-  have prev (p : Fin 15) : FanBook.prev (nextOuter p)=p := by
+  have prev (p : Fin 15) : K9.Exterior.NineExterior.FanBook.prev (nextOuter p)=p := by
     apply Fin.ext
     have := p.isLt
-    simp only [FanBook.prev,nextOuter,Fin.val_mk]; omega
+    simp only [K9.Exterior.NineExterior.FanBook.prev,nextOuter,Fin.val_mk]; omega
   obtain h|h|⟨mark,h⟩|⟨mark,h⟩ := of_decide_eq_true ok
   · exact h ▸ T.owner_adj a
   · exact h ▸ (T.owner_adj b).symm
   · subst b
     have h := B.skip _ mark
-    change VoronoiAdjacent C.center (T.site (out (FanBook.prev (nextOuter a)))) _ at h
+    change VoronoiAdjacent C.center (T.site (out (K9.Exterior.NineExterior.FanBook.prev (nextOuter a)))) _ at h
     simpa only [prev] using h
   · subst a
     have h := B.skip _ mark
-    change VoronoiAdjacent C.center (T.site (out (FanBook.prev (nextOuter b)))) _ at h
+    change VoronoiAdjacent C.center (T.site (out (K9.Exterior.NineExterior.FanBook.prev (nextOuter b)))) _ at h
     simpa only [prev] using h.symm
 
 theorem fans {o : Fin 15} {v : Fin 10} (ok : fan w B.mark o v=true) :
@@ -81,12 +81,12 @@ theorem fans {o : Fin 15} {v : Fin 10} (ok : fan w B.mark o v=true) :
     obtain e|m := Bool.or_eq_true_iff.mp ok
     · exact shoulder T e
     · obtain ⟨mem,kept⟩ := of_decide_eq_true m
-      have eqn := SupportOrder.Arc.point_position (fanStart w i) o
-      have found : FanBook.slot w i (SupportOrder.Arc.position (fanStart w i) o)=o := eqn
-      have keepSlot : B.mark ≠ some (FanBook.slot w i (SupportOrder.Arc.position (fanStart w i) o)) := by
+      have eqn := K9.Exterior.SupportOrder.NineExterior.Arc.point_position (fanStart w i) o
+      have found : K9.Exterior.NineExterior.FanBook.slot w i (K9.Exterior.SupportOrder.NineExterior.Arc.position (fanStart w i) o)=o := eqn
+      have keepSlot : B.mark ≠ some (K9.Exterior.NineExterior.FanBook.slot w i (K9.Exterior.SupportOrder.NineExterior.Arc.position (fanStart w i) o)) := by
         rw [found]
         exact kept
-      have adjacent := B.kept i (SupportOrder.Arc.position (fanStart w i) o) mem keepSlot
+      have adjacent := B.kept i (K9.Exterior.SupportOrder.NineExterior.Arc.position (fanStart w i) o) mem keepSlot
       rw [found] at adjacent
       exact adjacent
   · simp [fan,small] at ok
@@ -108,14 +108,14 @@ theorem genuine (u v : Fin 25) (ok : edge w core B.mark u v=true) :
     | outer b=>exact (fans B (by simpa only [hu,hv,typed] using adj)).symm
     | center b=>exact fits a b (by simpa only [hu,hv,typed] using adj)
 
-def test (w : Word) (core : InnerTest) (tip : Option (Fin 15)) (m : EightAnnulus.Layout.Map) : Star → Bool
+def test (w : Word) (core : InnerTest) (tip : Option (Fin 15)) (m : K8.Annulus.EightAnnulus.Layout.Map) : Star → Bool
   | .empty | .single _=>true
   | .edge a b=>edge w core tip (m.apply a) (m.apply b)
   | .triangle a b c=>edge w core tip (m.apply a) (m.apply b) &&
     edge w core tip (m.apply b) (m.apply c) && edge w core tip (m.apply c) (m.apply a)
 
 include fits in
-theorem paid (m : EightAnnulus.Layout.Map) (star : Star) (ok : test w core B.mark m star=true) :
+theorem paid (m : K8.Annulus.EightAnnulus.Layout.Map) (star : Star) (ok : test w core B.mark m star=true) :
     star.Actual C (fun v=>T.site (m.apply v)) := by
   cases star with
   | empty | single _=>trivial
@@ -127,19 +127,19 @@ theorem paid (m : EightAnnulus.Layout.Map) (star : Star) (ok : test w core B.mar
 
 include fits in
 theorem impossible (e : Entry) (price : entryCheck e=true) (stars : Array Star)
-    (header : EightAnnulus.check e stars=true) (m : EightAnnulus.Layout.Map)
+    (header : K8.Annulus.EightAnnulus.check e stars=true) (m : K8.Annulus.EightAnnulus.Layout.Map)
     (actual : (List.finRange stars.size).all (fun i=>test w core B.mark m stars[i.val]!)=true) : False := by
   obtain ⟨frame,placed⟩ := T.order
   have bind (a : Fin 15) : T.site (out a)=C.boundary.owner
       (Fin.cast T.count.symm (⟨frame.index a.val,frame.index_lt _⟩ : Fin 15)) :=
     (T.owner a).symm.trans (congrArg C.boundary.owner (Fin.ext (placed a)))
-  apply NineExterior.impossible e.pairs price
-  apply EightAnnulus.ofNeighbors C T.count e stars header (switchFrame frame m.owners)
-    (fun i=>T.site (m.apply i)) (EightAnnulus.Layout.mapped_owner T.site frame bind m)
+  apply K9.Exterior.NineExterior.impossible e.pairs price
+  apply K8.Annulus.EightAnnulus.ofNeighbors C T.count e stars header (switchFrame frame m.owners)
+    (fun i=>T.site (m.apply i)) (K8.Annulus.EightAnnulus.Layout.mapped_owner T.site frame bind m)
   intro f
   have count : stars.size=e.stars := of_decide_eq_true (Bool.and_eq_true_iff.mp header).1
   let i : Fin stars.size := ⟨f.val,count.symm ▸ f.isLt⟩
   exact paid B fits m stars[i.val]! (List.all_eq_true.mp actual i (List.mem_finRange _))
 
 end
-end DiskCovering.N25.B15.NonWheel.PhysicalGraph
+end DiskCovering.N25.Lower.B15.NonWheel.PhysicalGraph

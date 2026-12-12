@@ -4,16 +4,20 @@ public import DiskCovering.N26.Lower.B16.K9.Radial.Cells
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineRadial
+namespace DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open DiskCovering.N26.Lower.Residual (price)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq)
 
-open Classification UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree
-open B16Ring.AttachmentDomain B16Ring.AttachmentCosts
-open _root_.DiskCovering.N26.Residual.Star.Envelope (Q)
-open _root_.DiskCovering.N26.Residual.Star VectorAngle ShellTurns HarmonicCircleMass
+open DiskCovering.N26.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open Ring.Residual.B16Ring.AttachmentDomain Ring.Residual.B16Ring.AttachmentCosts
+open DiskCovering.N26.Lower.Residual.Star.Envelope (Q)
+open DiskCovering.N26.Lower.Residual.Star DiskCovering.Geometry.Basic.VectorAngle DiskCovering.N26.Lower.Residual.ShellTurns DiskCovering.Geometry.Circle.HarmonicCircleMass
 open scoped BigOperators Classical
 noncomputable section
 
-variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : D.ActualAngularCycle)
+variable {D : RadialStrictVoronoiCover 26 workingUpper} (C : (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D))
 
 private theorem commute {ι : Type*} [Fintype ι] {κ : Type*} (cs : List κ)
     (f : κ → ι → ℝ) : (cs.map (fun q => ∑ i,f q i)).sum=∑ i,(cs.map (fun q => f q i)).sum := by
@@ -92,25 +96,25 @@ theorem paid (r : Row) (ok : CircleInputs r) {z : Fin D.m}
     (single : deepSites D.center={z}) (shell : Finset.univ.image C.cycle.vertex=shellSites D.center)
     (hx : length (scaledSite D.center z)∈Set.Icc (r.lo:ℝ) (r.hi:ℝ)) :
     Real.pi*((r.price.outer:ℝ)+(r.price.star:ℝ)+(r.price.circles.map (fun q => (q.2:ℝ))).sum) ≤
-      (∑ o : Fin D.B,B16Ring.AttachmentCosts.ownerCost r.price (ownerRadius (D:=D) o))+∑ i,charge C r z i := by
+      (∑ o : Fin D.B,Ring.Residual.B16Ring.AttachmentCosts.ownerCost r.price (ownerRadius (D:=D) o))+∑ i,charge C r z i := by
   have zin : z∈deepSites D.center := by rw [single]; simp
   have near : neighbors D.center z⊆Finset.univ.image C.cycle.vertex := by
     rw [shell]
     intro v hv
     have adj := mem_neighbors.mp hv
-    have vint : v∈interiorSites D.center := mem_interiorSites.mpr (Star.deep_neighbor_interior zin adj)
+    have vint : v∈interiorSites D.center := mem_interiorSites.mpr (DiskCovering.N26.Lower.Residual.Star.deep_neighbor_interior zin adj)
     by_contra off
     have vd : v∈deepSites D.center := Finset.mem_sdiff.mpr ⟨vint,off⟩
     rw [single,Finset.mem_singleton] at vd
     exact adj.1 vd.symm
-  have sh := mul_le_mul_of_nonneg_left (Star.Six.mass_lower C r.starRow ok.positive single near hx)
+  have sh := mul_le_mul_of_nonneg_left (DiskCovering.N26.Lower.Residual.Star.Six.mass_lower C r.starRow ok.positive single near hx)
     (Nat.cast_nonneg r.price.star : (0:ℝ)≤r.price.star)
-  have ow := mul_le_mul_of_nonneg_left (Star.outer_apertures (D:=D))
+  have ow := mul_le_mul_of_nonneg_left (DiskCovering.N26.Lower.Residual.Star.outer_apertures (D:=D))
     (Nat.cast_nonneg r.price.outer : (0:ℝ)≤r.price.outer)
   have Qeq : (Q:ℝ)=1/workingUpper := by norm_num [Q,workingUpper]
   rw [Qeq] at ow
   have co := all_circles C r ok single shell hx
-  simp only [charge,B16Ring.AttachmentCosts.ownerCost,Finset.sum_add_distrib,←Finset.mul_sum]
+  simp only [charge,Ring.Residual.B16Ring.AttachmentCosts.ownerCost,Finset.sum_add_distrib,←Finset.mul_sum]
   nlinarith only [co,ow,sh]
 
 private theorem each (r : Row) (ok : Accepted r) {z : Fin D.m} (single : deepSites D.center={z})
@@ -118,9 +122,9 @@ private theorem each (r : Row) (ok : Accepted r) {z : Fin D.m} (single : deepSit
     (i : Fin C.cycle.length) (d : Bool) :
     let j := shellSlot C i d
     1000000*angle (witness C i) (site C j)+charge C r z j+
-      B16Ring.AttachmentCosts.ownerCost r.price (ownerRadius (D:=D) (ownerLabel C i))≤r.limit (nearFlag C z j) := by
+      Ring.Residual.B16Ring.AttachmentCosts.ownerCost r.price (ownerRadius (D:=D) (ownerLabel C i))≤r.limit (nearFlag C z j) := by
   have row := ok.association (originalAssociation C single i d) hx
-  dsimp only [associationCost,originalAssociation,charge,Star.Six.Row.mass,Row.starRow,deepDist,
+  dsimp only [associationCost,originalAssociation,charge,DiskCovering.N26.Lower.Residual.Star.Six.Row.mass,Row.starRow,deepDist,
     shellRadius,nearFlag] at row ⊢
   rw [length_sq] at row
   simpa only [Bool.false_eq_true,ite_false,decide_eq_true_eq,add_assoc] using row
@@ -159,7 +163,7 @@ theorem excludes (r : Row) (ok : Accepted r) (hb : D.B=16) (nine : C.cycle.lengt
     (five : (neighbors D.center z).card≤5) (distinct : (used (ownerLabel C)).card=9)
     (hx : length (scaledSite D.center z)∈Set.Icc (r.lo:ℝ) (r.hi:ℝ)) : False := by
   let O := ownerLabel C
-  let f := fun o : Fin D.B => B16Ring.AttachmentCosts.ownerCost r.price (ownerRadius (D:=D) o)
+  let f := fun o : Fin D.B => Ring.Residual.B16Ring.AttachmentCosts.ownerCost r.price (ownerRadius (D:=D) o)
   let H := fun (i : Fin C.cycle.length) => r.limit (nearFlag C z i)
   have mult : (Finset.univ.image O).card=(Finset.univ : Finset (Fin C.cycle.length)).card := by
     change (used (ownerLabel C)).card=(Finset.univ : Finset (Fin C.cycle.length)).card
@@ -196,4 +200,4 @@ theorem excludes (r : Row) (ok : Accepted r) (hb : D.B=16) (nine : C.cycle.lengt
   nlinarith only [sum,low,winding,cap,unused,partition,final]
 
 end
-end DiskCovering.N26.Residual.B16NineRadial
+end DiskCovering.N26.Lower.B16.K9.Radial.Residual.B16NineRadial

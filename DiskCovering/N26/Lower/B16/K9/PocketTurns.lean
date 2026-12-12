@@ -6,9 +6,12 @@ meta import DiskCovering.N26.Lower.B16.K9.SpokeRoles
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine.PocketTurns
-open B16Uniform.Census Classification Classification.ActualCentral
-open UnitDiskVoronoi CentralRootBlock CentralBarrier
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.PocketTurns
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Basic (dot length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Classification Classification.ActualCentral
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier
 open scoped BigOperators
 
 def walk (i : Shell) (n : Nat) : Shell := (finRotate 9)^[n] i
@@ -50,7 +53,7 @@ private theorem present_edge {c : Nat} {i j k : Shell} (tri : present c i j k=tr
   | none => simp [idx] at tri
   | some f =>
     have bit : c.testBit f.val=true := by simpa only [idx,Option.any_some] using tri
-    simp only [index3,FiniteTable.vector_get_ofFn] at idx
+    simp only [index3,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn] at idx
     have ids : triple f={shellLabel i,shellLabel j,shellLabel k} :=
       of_decide_eq_true (List.find?_some (p := fun g : Face => decide (triple g={shellLabel i,shellLabel j,shellLabel k})) idx)
     exact List.any_eq_true.mpr ⟨f,List.mem_finRange _,Bool.and_eq_true_iff.mpr
@@ -74,7 +77,7 @@ variable {R : ℝ} {D : RadialStrictVoronoiCover 26 R}
 variable (A : Frame D.center D.rho D.boundary) (s9 : A.rim.size=9)
 
 def site (i : Shell) := D.center (physicalSite A s9 i)
-def turn (i j : Shell) := SignedAngle.turn (site A s9 i) (site A s9 j)
+def turn (i j : Shell) := DiskCovering.Geometry.Basic.SignedAngle.turn (site A s9 i) (site A s9 j)
 
 def along (i : Shell) (n : Nat) :=
   ∑ k∈Finset.range n,turn A s9 (walk i k) (walk i (k+1))
@@ -91,7 +94,7 @@ private theorem split_chord (cap : R≤workingUpper) {i j k : Shell}
   | none => simp [idx] at yes
   | some f =>
     have bit : (code (actualFaces A s9)).testBit f.val=true := by simpa only [idx,Option.any_some] using yes
-    simp only [index3,FiniteTable.vector_get_ofFn] at idx
+    simp only [index3,DiskCovering.Exact.Certificate.FiniteTable.vector_get_ofFn] at idx
     have ids : triple f={shellLabel i,shellLabel j,shellLabel k} :=
       of_decide_eq_true (List.find?_some (p := fun g : Face => decide (triple g={shellLabel i,shellLabel j,shellLabel k})) idx)
     have used := (Finset.mem_filter.mp ((bit_faces _ _).mp bit)).2
@@ -107,8 +110,8 @@ private theorem split_chord (cap : R≤workingUpper) {i j k : Shell}
         change physicalSite A s9 q∈(triple f).image (label A s9)
         rw [← show label A s9 (shellLabel q)=physicalSite A s9 q from at_shell A s9 q]
         exact Finset.mem_image_of_mem _ hq
-      exact SignedAngle.dot_pos_of_common_disk D.radius_nonneg (far q) (D.witness_rods F inFace)
-    exact SignedAngle.turn_add_of_halfPlane (dotAt i (by simp [ids])) (dotAt j (by simp [ids])) (dotAt k (by simp [ids]))
+      exact DiskCovering.Geometry.Basic.SignedAngle.dot_pos_of_common_disk D.radius_nonneg (far q) (D.witness_rods F inFace)
+    exact DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane (dotAt i (by simp [ids])) (dotAt j (by simp [ids])) (dotAt k (by simp [ids]))
 
 theorem cut_sound (cap : R≤workingUpper) (fuel : Nat) (i : Shell) (n : Nat)
     (hc : cut (code (actualFaces A s9)) fuel i n=true) : along A s9 i n=turn A s9 i (walk i n) := by
@@ -143,4 +146,4 @@ theorem actual_turn (hm : D.m=26) (hb : D.B=16) (ten : (originalBlock A.root).ca
   exact cut_sound A s9 cap 9 i n.val (by simpa only [h,Bool.not_true,Bool.false_or] using p)
 
 end
-end DiskCovering.N26.Residual.B16Nine.PocketTurns
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.PocketTurns

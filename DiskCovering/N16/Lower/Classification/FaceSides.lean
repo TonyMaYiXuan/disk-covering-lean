@@ -8,7 +8,9 @@ public import DiskCovering.N16.Lower.Classification.Edge
 The proof is local: it uses the nearest-site inequalities at the two
 vertices and an exact two-dimensional determinant identity. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular cross dot sqDist_pos sqNorm vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
@@ -185,4 +187,4 @@ theorem VoronoiFace.distinct_shared_pair_opposite {m : ℕ}
   exact f.shared_pair_opposite hinj hnoThree hnoFour hnoBoundary g hij
     hif hjf hkf hig hjg hlg hlf hkg
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

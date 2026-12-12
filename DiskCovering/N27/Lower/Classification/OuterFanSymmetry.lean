@@ -12,9 +12,9 @@ meta import DiskCovering.Exact.Certificate.FinsetCheck
 an outer sector. The shell head stays fixed and the complete closed owner
 arc is reversed. This finite gate also binds every transformed triangle's
 three physical labels, rather than checking only a Catalan count. -/
-namespace DiskCovering.N27.Classification.OuterFanSymmetry
+namespace DiskCovering.N27.Lower.Classification.OuterFanSymmetry
 
-open OuterFanGrammar OuterFanProduct
+open DiskCovering.N27.Lower.Classification.OuterFanGrammar DiskCovering.N27.Lower.Classification.OuterFanProduct
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
@@ -110,4 +110,4 @@ theorem transport_catalog {α β : Type*} [DecidableEq α] {n : ℕ}
 
 
 
-end DiskCovering.N27.Classification.OuterFanSymmetry
+end DiskCovering.N27.Lower.Classification.OuterFanSymmetry

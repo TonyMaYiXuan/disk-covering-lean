@@ -7,9 +7,11 @@ public import DiskCovering.Energy.Harmonic.HarmonicRawPolynomial
 
 /-! Exact Fourier expansion with the 99 individual penalties retained.
 No rounding, mode enumeration, or matrix proposal enters these identities. -/
-namespace DiskCovering.N23.Candidate.VariableFourier
+namespace DiskCovering.N23.Lower.Candidate.VariableFourier
+open Energy.Graph (divergence weightedEnergy weightedForce)
+open Geometry.Basic (dot)
 open scoped BigOperators
-open HarmonicFourier
+open Energy.Harmonic.HarmonicFourier
 noncomputable section
 
 variable {n : ℕ} {E V : Type*} [Fintype E]
@@ -25,10 +27,10 @@ def constant (w : E → ℝ) (r : ℝ) (c : E → ℝ) : ℝ :=
 
 theorem raw_evaluate (w : E → ℝ) (D : E → Fin n → ℝ)
     (r : ℝ) (c : E → ℝ) (θ : Fin n → ℝ) :
-    CosinePolynomial.evaluate rawFrequencyReal (coefficient w D r c) θ =
+    Energy.Analytic.CosinePolynomial.evaluate rawFrequencyReal (coefficient w D r c) θ =
       (∑ e, w e*(1-2*c e)*quadratic (D e) θ) +
       ∑ e, w e*(c e/r^2)*quartic (D e) θ := by
-  unfold CosinePolynomial.evaluate coefficient
+  unfold Energy.Analytic.CosinePolynomial.evaluate coefficient
   rw [Fintype.sum_sum_type]
   simp only [Sum.elim_inl, Sum.elim_inr, raw_phase_pair, raw_phase_fourth,
     Finset.sum_mul]
@@ -59,8 +61,8 @@ theorem raw_evaluate (w : E → ℝ) (D : E → Fin n → ℝ)
 theorem expansion (edges : E → V × V) (w : E → ℝ)
     (T : V → Fin n → ℝ) (θ : Fin n → ℝ) (r : ℝ) (c : E → ℝ)
     (hr : r ≠ 0) :
-    VariablePenalty.gap edges w (realization T θ) r c =
-      CosinePolynomial.evaluate rawFrequencyReal
+    DiskCovering.N23.Lower.Candidate.VariablePenalty.gap edges w (realization T θ) r c =
+      Energy.Analytic.CosinePolynomial.evaluate rawFrequencyReal
         (coefficient w (difference edges T) r c) θ + constant w r c := by
   have ht (e : E) :
       w e*quadratic (difference edges T e) θ +
@@ -71,7 +73,7 @@ theorem expansion (edges : E → V × V) (w : E → ℝ)
     field_simp [hr]
     ring
   rw [raw_evaluate]
-  unfold VariablePenalty.gap weightedEnergy
+  unfold DiskCovering.N23.Lower.Candidate.VariablePenalty.gap weightedEnergy
   simp_rw [rod_quadratic]
   calc
     _ = (∑ e, (w e*quadratic (difference edges T e) θ +
@@ -93,37 +95,37 @@ theorem first_zero [Fintype V] [DecidableEq V]
     (hwork : ∀ v, dot
       (divergence (fun e => (edges e).1) (fun e => (edges e).2)
         (weightedForce edges w (realization T θ)) v) (velocity T θ h v) = 0) :
-    CosinePolynomial.first rawFrequencyReal
+    Energy.Analytic.CosinePolynomial.first rawFrequencyReal
       (coefficient w (difference edges T) r c) θ h = 0 := by
   have hg : HasDerivAt
-      (fun s => VariablePenalty.gap edges w
-        (realization T (CosinePolynomial.line θ h s)) r c) 0 0 := by
-    apply VariablePenalty.deriv_of_contacts_zero edges w
-      (fun s => realization T (CosinePolynomial.line θ h s))
+      (fun s => DiskCovering.N23.Lower.Candidate.VariablePenalty.gap edges w
+        (realization T (Energy.Analytic.CosinePolynomial.line θ h s)) r c) 0 0 := by
+    apply DiskCovering.N23.Lower.Candidate.VariablePenalty.deriv_of_contacts_zero edges w
+      (fun s => realization T (Energy.Analytic.CosinePolynomial.line θ h s))
       (velocity T θ h) 0 r c
     · exact realization_line_zero_deriv_x T θ h
     · exact realization_line_zero_deriv_y T θ h
-    · simpa only [CosinePolynomial.line_zero] using hcontact
-    · simpa only [CosinePolynomial.line_zero] using hwork
-  have hf := (CosinePolynomial.evaluate_line_deriv rawFrequencyReal
+    · simpa only [Energy.Analytic.CosinePolynomial.line_zero] using hcontact
+    · simpa only [Energy.Analytic.CosinePolynomial.line_zero] using hwork
+  have hf := (Energy.Analytic.CosinePolynomial.evaluate_line_deriv rawFrequencyReal
     (coefficient w (difference edges T) r c) θ h 0).add_const (constant w r c)
-  have heq : (fun s => VariablePenalty.gap edges w
-      (realization T (CosinePolynomial.line θ h s)) r c) =
-      (fun s => CosinePolynomial.evaluate rawFrequencyReal
-        (coefficient w (difference edges T) r c) (CosinePolynomial.line θ h s) +
+  have heq : (fun s => DiskCovering.N23.Lower.Candidate.VariablePenalty.gap edges w
+      (realization T (Energy.Analytic.CosinePolynomial.line θ h s)) r c) =
+      (fun s => Energy.Analytic.CosinePolynomial.evaluate rawFrequencyReal
+        (coefficient w (difference edges T) r c) (Energy.Analytic.CosinePolynomial.line θ h s) +
         constant w r c) := by
     funext s
-    exact expansion edges w T (CosinePolynomial.line θ h s) r c hr
+    exact expansion edges w T (Energy.Analytic.CosinePolynomial.line θ h s) r c hr
   rw [heq] at hg
-  simpa only [CosinePolynomial.line_zero] using hf.unique hg
+  simpa only [Energy.Analytic.CosinePolynomial.line_zero] using hf.unique hg
 
 /-- Tensor coefficient error controls the complete continuous Hessian.
 The bound is uniform in all real angles and does not presume symmetry. -/
 theorem second_error (C Cbar : RawMode n → ℝ) (θ h : Fin n → ℝ) :
-    |CosinePolynomial.second rawFrequencyReal C θ h -
-      CosinePolynomial.second rawFrequencyReal Cbar θ h| ≤
-        16*HarmonicTensorBounds.mass (C-Cbar)*(∑ i, h i^2) :=
-  HarmonicFourier.raw_second_error C Cbar θ h
+    |Energy.Analytic.CosinePolynomial.second rawFrequencyReal C θ h -
+      Energy.Analytic.CosinePolynomial.second rawFrequencyReal Cbar θ h| ≤
+        16*Energy.Harmonic.HarmonicTensorBounds.mass (C-Cbar)*(∑ i, h i^2) :=
+  Energy.Harmonic.HarmonicFourier.raw_second_error C Cbar θ h
 
 end
-end DiskCovering.N23.Candidate.VariableFourier
+end DiskCovering.N23.Lower.Candidate.VariableFourier

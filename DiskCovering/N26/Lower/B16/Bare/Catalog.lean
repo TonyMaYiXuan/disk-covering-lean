@@ -1,16 +1,18 @@
 module
 
-public import DiskCovering.N26.Lower.B16.Bare.Blocks.Block000
-meta import DiskCovering.N26.Lower.B16.Bare.Blocks.Block000
+public import DiskCovering.N26.Lower.B16.Bare.Blocks
+meta import DiskCovering.N26.Lower.B16.Bare.Blocks
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Bare
+namespace DiskCovering.N26.Lower.B16.Bare.Residual.B16Bare
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.ActualCentral Classification.Uniform CentralRootBlock TwoLayerBoundaryCount
-open B16Ring FiniteDirectedCycles Minimality.FullRim
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral Classification.Uniform DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
+open Ring.Residual.B16Ring DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim
 
-def blocks : List (Subtype (fun p : CompactData.Payload => (listNames p).all accepted=true)) := [
+def blocks : List (Subtype (fun p : Exact.Certificate.CompactStream.Payload => (listNames p).all accepted=true)) := [
   ⟨Block000.code,Block000.checked⟩,
   ⟨Block001.code,Block001.checked⟩,
   ⟨Block002.code,Block002.checked⟩,
@@ -80,7 +82,7 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 private theorem source_covered :
     routeList domain.toArray (sourceWords 8)
-      ((CompactData.parse Block060.code (CompactData.readList readRoute)).getD [])=true := by native_decide
+      ((Exact.Certificate.CompactStream.parse Block060.code (Exact.Certificate.CompactStream.readList readRoute)).getD [])=true := by native_decide
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -128,4 +130,4 @@ theorem uncapped_forces {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame
   · exact sharp
   · simp [remaining] at missing
 
-end DiskCovering.N26.Residual.B16Bare
+end DiskCovering.N26.Lower.B16.Bare.Residual.B16Bare

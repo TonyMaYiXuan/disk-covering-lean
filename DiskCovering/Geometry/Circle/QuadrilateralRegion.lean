@@ -7,8 +7,10 @@ public import DiskCovering.Geometry.CentralPatch.CompactStarEnclosure
 
 /-! Closed quadrilateral regions, their common diagonal kernel, and exact
 strict membership away from the four vertices and all side lines. -/
-namespace DiskCovering.QuadrilateralRegion
-open EmptyQuadrilateral
+namespace DiskCovering.Geometry.Circle.QuadrilateralRegion
+open DiskCovering.Geometry.Rod (orient triangle_of_halfplanes)
+open DiskCovering.Geometry.Basic (InTriangle blend cross vsub)
+open DiskCovering.Geometry.Circle.EmptyQuadrilateral
 noncomputable section
 open scoped Classical
 
@@ -20,8 +22,8 @@ theorem triangle_blend {a b c p q : Point} {t : ℝ}
     (harea : 0<orient a b c) (hp : InTriangle a b c p)
     (hq : InTriangle a b c q) (ht : 0≤t) (ht1 : t≤1) :
     InTriangle a b c (blend t p q) := by
-  have hp' := hp.halfplanes harea
-  have hq' := hq.halfplanes harea
+  have hp' := (Rod.InTriangle.halfplanes (hp := hp)) harea
+  have hq' := (Rod.InTriangle.halfplanes (hp := hq)) harea
   have h1 : 0≤1-t := sub_nonneg.mpr ht1
   apply triangle_of_halfplanes harea
   · rw [orient_blend]
@@ -90,11 +92,11 @@ theorem edge_mem_region {a b c d u v : Point} {t : ℝ}
   have hrev (x y : Point) : blend t y x=blend (1-t) x y := by
     apply Prod.ext <;> dsimp [blend] <;> ring
   have hbca : InTriangle a b c (blend t b c) :=
-    MeshCertificate.triangle_cycle.mpr (triangle_edge ht ht1)
+    Rod.MeshCertificate.triangle_cycle.mpr (triangle_edge ht ht1)
   have hcd : InTriangle a c d (blend t c d) :=
-    MeshCertificate.triangle_cycle.mpr (triangle_edge ht ht1)
+    Rod.MeshCertificate.triangle_cycle.mpr (triangle_edge ht ht1)
   have hda : InTriangle a c d (blend t d a) :=
-    MeshCertificate.triangle_cycle.mp (triangle_edge ht ht1)
+    Rod.MeshCertificate.triangle_cycle.mp (triangle_edge ht ht1)
   simp only [edges,Finset.mem_insert,Finset.mem_singleton,Sym2.eq_iff] at he
   rcases he with h | h | h | h
   all_goals rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
@@ -102,15 +104,15 @@ theorem edge_mem_region {a b c d u v : Point} {t : ℝ}
   · rw [hrev]; exact Or.inl (triangle_edge (by linarith) (by linarith))
   · exact Or.inl hbca
   · rw [hrev]
-    exact Or.inl (MeshCertificate.triangle_cycle.mpr
+    exact Or.inl (Rod.MeshCertificate.triangle_cycle.mpr
       (triangle_edge (by linarith) (by linarith)))
   · exact Or.inr hcd
   · rw [hrev]
-    exact Or.inr (MeshCertificate.triangle_cycle.mpr
+    exact Or.inr (Rod.MeshCertificate.triangle_cycle.mpr
       (triangle_edge (by linarith) (by linarith)))
   · exact Or.inr hda
   · rw [hrev]
-    exact Or.inr (MeshCertificate.triangle_cycle.mp
+    exact Or.inr (Rod.MeshCertificate.triangle_cycle.mp
       (triangle_edge (by linarith) (by linarith)))
 
 theorem strict_of_region {a b c d p : Point}
@@ -120,16 +122,16 @@ theorem strict_of_region {a b c d p : Point}
     (hcd : orient c d p≠0) (hda : orient d a p≠0)
     (hac : orient a c p≠0) : p∈strictRegion a b c d := by
   rcases hp with hp | hp
-  · have hh := hp.halfplanes habc
+  · have hh := (Rod.InTriangle.halfplanes (hp := hp)) habc
     have hca : orient c a p≠0 := by
       have he : orient c a p= -orient a c p := by
         dsimp [orient,cross,vsub]; ring
       simpa only [he,neg_ne_zero] using hac
     exact Or.inl ⟨lt_of_le_of_ne hh.1 hab.symm,
       lt_of_le_of_ne hh.2.1 hbc.symm,lt_of_le_of_ne hh.2.2 hca.symm⟩
-  · have hh := hp.halfplanes hacd
+  · have hh := (Rod.InTriangle.halfplanes (hp := hp)) hacd
     exact Or.inr ⟨lt_of_le_of_ne hh.1 hac.symm,
       lt_of_le_of_ne hh.2.1 hcd.symm,lt_of_le_of_ne hh.2.2 hda.symm⟩
 
 end
-end DiskCovering.QuadrilateralRegion
+end DiskCovering.Geometry.Circle.QuadrilateralRegion

@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 cos(2πt) on [lo,hi] is at the appropriate endpoint, unless the interval
 crosses one half-turn, in which case -1 is used. Checking a few sampled
 interior points is never substituted for this theorem. -/
-namespace DiskCovering.CosineCurvature
+namespace DiskCovering.Energy.Analytic.CosineCurvature
 
 noncomputable section
 
@@ -36,24 +36,24 @@ end
 
 def check (lo hi lower : ℚ) : Bool :=
   decide (0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ 1) &&
-    (if hi ≤ 1/2 then RationalTrig.checkCosTurn hi lower 2
-     else if 1/2 ≤ lo then RationalTrig.checkCosTurn lo lower 2
+    (if hi ≤ 1/2 then Exact.Interval.RationalTrig.checkCosTurn hi lower 2
+     else if 1/2 ≤ lo then Exact.Interval.RationalTrig.checkCosTurn lo lower 2
      else decide (lower ≤ -1))
 
 theorem check_sound (lo hi lower : ℚ) (h : check lo hi lower = true)
     {x : ℝ} (hx : (lo : ℝ) ≤ x ∧ x ≤ (hi : ℝ)) :
     (lower : ℝ) ≤ Real.cos (2*Real.pi*x) := by
   have hsplit : decide (0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ 1) = true ∧
-      (if hi ≤ 1/2 then RationalTrig.checkCosTurn hi lower 2
-       else if 1/2 ≤ lo then RationalTrig.checkCosTurn lo lower 2
+      (if hi ≤ 1/2 then Exact.Interval.RationalTrig.checkCosTurn hi lower 2
+       else if 1/2 ≤ lo then Exact.Interval.RationalTrig.checkCosTurn lo lower 2
        else decide (lower ≤ -1)) = true := by
     simpa only [check, Bool.and_eq_true] using h
   have hbox : 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ 1 := by
     simpa only [decide_eq_true_eq] using hsplit.1
   by_cases hh : hi ≤ 1/2
-  · have hc : RationalTrig.checkCosTurn hi lower 2 = true := by
+  · have hc : Exact.Interval.RationalTrig.checkCosTurn hi lower 2 = true := by
       simpa only [check, ite_eq_left hh] using hsplit.2
-    have hbase := (RationalTrig.cosTurnBounds_sound hi lower 2 hc).1
+    have hbase := (Exact.Interval.RationalTrig.cosTurnBounds_sound hi lower 2 hc).1
     have hl0 : (0 : ℝ) ≤ lo := by exact_mod_cast hbox.1
     have hhR : (hi : ℝ) ≤ 1/2 := by
       have hcast : (hi : ℝ) ≤ ((1/2 : ℚ) : ℝ) := by exact_mod_cast hh
@@ -61,9 +61,9 @@ theorem check_sound (lo hi lower : ℚ) (h : check lo hi lower = true)
       exact hcast
     exact hbase.trans (turn_antitone (hl0.trans hx.1) hx.2 hhR)
   · by_cases hl : 1/2 ≤ lo
-    · have hc : RationalTrig.checkCosTurn lo lower 2 = true := by
+    · have hc : Exact.Interval.RationalTrig.checkCosTurn lo lower 2 = true := by
         simpa only [check, ite_eq_right hh, ite_eq_left hl] using hsplit.2
-      have hbase := (RationalTrig.cosTurnBounds_sound lo lower 2 hc).1
+      have hbase := (Exact.Interval.RationalTrig.cosTurnBounds_sound lo lower 2 hc).1
       have hh1 : (hi : ℝ) ≤ 1 := by exact_mod_cast hbox.2.2
       have hlR : (1/2 : ℝ) ≤ lo := by
         have hcast : ((1/2 : ℚ) : ℝ) ≤ (lo : ℝ) := by exact_mod_cast hl
@@ -102,7 +102,7 @@ theorem pair_tangent (lo hi lower : ℚ) (h : check lo hi lower = true)
       (8*Real.pi^2*k*(lower : ℝ)/2)*(x-a)^2 ≤
     2*k*(1-Real.cos (2*Real.pi*x)) := by
   have hp : 0 ≤ 2*Real.pi := by positivity
-  have ht := Energy.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
+  have ht := DiskCovering.Energy.Analytic.RadianCosineEnvelope.oneSubCos_ge_tangent_of_interval_curvature
     (mul_le_mul_of_nonneg_left ha.1 hp) (mul_le_mul_of_nonneg_left ha.2 hp)
     (mul_le_mul_of_nonneg_left hx.1 hp) (mul_le_mul_of_nonneg_left hx.2 hp)
     (fun y hy => radian_check_sound lo hi lower h hy)
@@ -116,4 +116,4 @@ theorem pair_tangent (lo hi lower : ℚ) (h : check lo hi lower = true)
         (lower : ℝ)/2*(2*Real.pi*x-2*Real.pi*a)^2) := by ring
     _ ≤ 2*k*(1-Real.cos (2*Real.pi*x)) := hm
 
-end DiskCovering.CosineCurvature
+end DiskCovering.Energy.Analytic.CosineCurvature

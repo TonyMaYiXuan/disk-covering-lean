@@ -6,8 +6,9 @@ public import DiskCovering.N24.Lower.B15.Rings.ProfileDomain
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Layout
-open CompactData OriginalMesh Footprints
+namespace DiskCovering.N24.Lower.B15.Rings.Layout
+open DiskCovering.Geometry.Basic (length)
+open Exact.Certificate.CompactStream DiskCovering.N24.Lower.B15.Rings.OriginalMesh DiskCovering.N24.Lower.B15.Rings.Footprints
 
 def strip (p ear : ℕ) (i : Fin 8) := (List.range (tDigit p i.val)).map
   (fun j=>if ear=1+4*i.val+j then 2 else 1)
@@ -39,7 +40,7 @@ structure Outlet where
   deriving Inhabited
 
 def readRow : Reader LayoutRow := fun c=>do
-  let (g,c) ← SharpPacket.readFin 39 c
+  let (g,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 39 c
   let (p,c) ← readNat c
   let (h,c) ← readNat c
   let (v,c) ← readList readNat c
@@ -49,8 +50,8 @@ def readOutlet : Reader Outlet := fun c=>do
   let (t,c) ← readNat c
   let (i,c) ← readNat c
   let (r,c) ← readNat c
-  let (v,c) ← SharpPacket.readFin 15 c
-  let (s,c) ← SharpPacket.readFin 8 c
+  let (v,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 15 c
+  let (s,c) ← DiskCovering.N24.Lower.B15.SharpPacket.readFin 8 c
   let (k,c) ← readNat c
   let (a,c) ← readNat c
   let (l,c) ← readNat c
@@ -71,8 +72,8 @@ def early (strides : Array ℕ) (r : LayoutRow) : Bool :=
     preserves r.core a && decide (strides[index]? = some (r.core.val*390625+strideWord a r.profile))
 
 def outletOK (fs : List ℕ) (W : Fans) (t : Outlet) :=
-  if t.tag=0 then Footprints.quota W fs t.a t.b
-  else if h : t.index<2463 then transfers fs (Targets.index ⟨_,h⟩).faces t.move else false
+  if t.tag=0 then DiskCovering.N24.Lower.B15.Rings.Footprints.quota W fs t.a t.b
+  else if h : t.index<2463 then transfers fs (DiskCovering.N24.Lower.B15.Rings.Targets.index ⟨_,h⟩).faces t.move else false
 
 def check (outlets : Array Outlet) (strides : Array ℕ) (r : LayoutRow) : Bool :=
   if 0<r.head then early strides r
@@ -84,4 +85,4 @@ def check (outlets : Array Outlet) (strides : Array ℕ) (r : LayoutRow) : Bool 
       let W:=strip r.profile ear
       (outlets[k]?).any (outletOK (codes r.core W) W)
 
-end DiskCovering.N24.B15.Rings.Layout
+end DiskCovering.N24.Lower.B15.Rings.Layout

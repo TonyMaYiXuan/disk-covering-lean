@@ -6,22 +6,25 @@ public import DiskCovering.N26.Lower.Minimality.RimCoordinates
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
 
-open B16Uniform B16Uniform.Census Classification Classification.Uniform Classification.ActualCentral
-open Candidate UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle FiniteDirectedCycles Minimality.FullRim
+open Uniform.Residual.B16Uniform Uniform.Residual.B16Uniform.Census DiskCovering.N26.Lower.Classification Classification.Uniform Classification.ActualCentral
+open DiskCovering.N26.Lower.Candidate DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles Minimality.FullRim
 open scoped Classical BigOperators
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : Frame D.center D.rho D.boundary)
 
 def firstOwner (cut : Fin A.rim.size) : Fin D.B :=
-  A.supportOwner (VoronoiAnnulusLink.previous A.rim cut)
+  A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim cut)
 
 def positions (hb : D.B=16) (cut : Fin A.rim.size) : List Anchor :=
   List.ofFn fun j : Fin A.rim.size =>
     (arcOf D hb (firstOwner (D:=D) A cut)).symm
-      (A.supportOwner (VoronoiAnnulusLink.previous A.rim (sector A cut j.val)))
+      (A.supportOwner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (sector A cut j.val)))
 
 def cutIndex (cut : Fin A.rim.size) (s8 : A.rim.size=8) : Fin 8 ≃ Fin A.rim.size :=
   (finCongr s8.symm).trans (Equiv.ofBijective (rotateAt cut) (rotateAt_bijective cut))
@@ -29,7 +32,7 @@ def cutIndex (cut : Fin A.rim.size) (s8 : A.rim.size=8) : Fin 8 ≃ Fin A.rim.si
 def label (hb : D.B=16) (cut : Fin A.rim.size) (v : Center) : Fin D.m :=
   if v.val<16 then D.boundary.owner (arcOf D hb (firstOwner (D:=D) A cut) (outer v))
   else if v.val<16+A.rim.size then A.rim.vertex (sector A cut (v.val-16))
-  else if h : A.rim.size=8 ∧ (CentralRootBlock.originalBlock A.root).card=10 then
+  else if h : A.rim.size=8 ∧ (DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock A.root).card=10 then
     (labelsForRim A (cutIndex (D:=D) A cut h.1) h.2).choose
       ⟨v.val-16,by have := v.isLt; omega⟩
   else A.root.val
@@ -45,7 +48,7 @@ theorem lab_shell (hb : D.B=16) (cut : Fin A.rim.size) (small : A.rim.size≤10)
   simp [label,modCenter,Nat.mod_eq_of_lt (show 16+i<26 by omega),show 16+i<16+A.rim.size by omega]
 
 theorem previous_sector (b : Fin A.rim.size) (i : Nat) :
-    VoronoiAnnulusLink.previous A.rim (sector A b i)=sector A b ((i+A.rim.size-1)%A.rim.size) := by
+    DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim (sector A b i)=sector A b ((i+A.rim.size-1)%A.rim.size) := by
   let k := A.rim.size
   have hk : 0<k := by dsimp [k]; have := A.seven; omega
   apply (finRotate A.rim.size).injective
@@ -71,7 +74,7 @@ theorem labelled_ring (hb : D.B=16) (small : A.rim.size≤10) (cut : Fin A.rim.s
   have hit : i<p.length := List.mem_range.mp hi
   have h : i<A.rim.size := len ▸ hit
   let s := sector A cut i
-  let prev := VoronoiAnnulusLink.previous A.rim s
+  let prev := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous A.rim s
   let j := (i+A.rim.size-1)%A.rim.size
   have hj : j<A.rim.size := Nat.mod_lt _ (by have := A.seven; omega)
   have psite : prev=sector A cut j := previous_sector (D:=D) A cut i
@@ -85,9 +88,9 @@ theorem labelled_ring (hb : D.B=16) (small : A.rim.size≤10) (cut : Fin A.rim.s
   rw [next] at bridge
   refine ⟨A.rim.outsideFace prev,?_⟩
   intro v hv
-  change v∈Uniform.triple (p.getD i 0).val (16+(i+p.length-1)%p.length) (16+i) at hv
+  change v∈Classification.Uniform.triple (p.getD i 0).val (16+(i+p.length-1)%p.length) (16+i) at hv
   rw [len] at hv
-  simp only [Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
+  simp only [Classification.Uniform.triple,Finset.mem_insert,Finset.mem_singleton] at hv
   rcases hv with rfl|rfl|rfl
   · rw [lab_outer,show arcOf D hb (firstOwner (D:=D) A cut) (p.getD i 0)=A.supportOwner prev from pos,bridge]
     simp
@@ -106,4 +109,4 @@ theorem actual_word_excluded (hb : D.B=16) (small : A.rim.size≤10) (cut : Fin 
   exact fun h => excludes_list h T cap
 
 end
-end DiskCovering.N26.Residual.B16Ring
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring

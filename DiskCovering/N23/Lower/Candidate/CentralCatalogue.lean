@@ -23,9 +23,9 @@ root degree below four are removed.
 decomposition. In particular a literal full-graph certificate row is
 never used as a purported complete catalogue.
 -/
-namespace DiskCovering.N23.Candidate.CentralCatalogue
+namespace DiskCovering.N23.Lower.Candidate.CentralCatalogue
 
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 abbrev Vertex := Fin 8
@@ -74,12 +74,12 @@ theorem cut_label_two (i : Fin 7) : cutLabel i 2 = rim (finRotate 7 i) := by
 
 def rootFace (i : Fin 7) : Face := {root,rim i,rim (finRotate 7 i)}
 
-def polygonFace (i : Fin 7) (t : PolygonTriangulation.Triangle) : Face :=
+def polygonFace (i : Fin 7) (t : Combinatorics.PolygonTriangulation.Triangle) : Face :=
   {cutLabel i ⟨t.first%8,Nat.mod_lt _ (by decide)⟩,
    cutLabel i ⟨t.middle%8,Nat.mod_lt _ (by decide)⟩,
    cutLabel i ⟨t.last%8,Nat.mod_lt _ (by decide)⟩}
 
-def close (i : Fin 7) (F : Finset PolygonTriangulation.Triangle) : Disk :=
+def close (i : Fin 7) (F : Finset Combinatorics.PolygonTriangulation.Triangle) : Disk :=
   insert (rootFace i) (F.image (polygonFace i))
 
 def adjacent (q : Disk) (a b : Vertex) : Prop :=
@@ -94,17 +94,17 @@ def neighbors (q : Disk) (a : Vertex) : Finset Vertex :=
 
 def degree (q : Disk) (a : Vertex) : ℕ := (neighbors q a).card
 
-def catalogueOf (polygons : Finset (Finset PolygonTriangulation.Triangle)) : Finset Disk :=
+def catalogueOf (polygons : Finset (Finset Combinatorics.PolygonTriangulation.Triangle)) : Finset Disk :=
   (Finset.univ.biUnion (fun i : Fin 7 => polygons.image (close i))).filter
     (fun q => 4 ≤ degree q root)
 
-def catalogue : Finset Disk := catalogueOf (PolygonTriangulation.enumerate 8 0 7)
+def catalogue : Finset Disk := catalogueOf (Combinatorics.PolygonTriangulation.enumerate 8 0 7)
 
 attribute [irreducible] catalogue
-attribute [local irreducible] PolygonTriangulation.enumerate
+attribute [local irreducible] Combinatorics.PolygonTriangulation.enumerate
 
-private theorem mem_of_cut {polygons : Finset (Finset PolygonTriangulation.Triangle)}
-    {q : Disk} {i : Fin 7} {F : Finset PolygonTriangulation.Triangle}
+private theorem mem_of_cut {polygons : Finset (Finset Combinatorics.PolygonTriangulation.Triangle)}
+    {q : Disk} {i : Fin 7} {F : Finset Combinatorics.PolygonTriangulation.Triangle}
     (hF : F ∈ polygons) (he : close i F = q) (hd : 4 ≤ degree q root) :
     q ∈ catalogueOf polygons := by
   unfold catalogueOf
@@ -112,15 +112,15 @@ private theorem mem_of_cut {polygons : Finset (Finset PolygonTriangulation.Trian
   exact ⟨i, Finset.mem_univ i, Finset.mem_image.mpr ⟨F, hF, he⟩⟩
 
 theorem mem_of_root_cut (q : Disk) (i : Fin 7)
-    (F : Finset PolygonTriangulation.Triangle)
-    (hF : PolygonTriangulation.Triangulates 0 7 F)
+    (F : Finset Combinatorics.PolygonTriangulation.Triangle)
+    (hF : Combinatorics.PolygonTriangulation.Triangulates 0 7 F)
     (he : close i F = q) (hd : 4 ≤ degree q root) : q ∈ catalogue := by
   rw [catalogue]
-  exact mem_of_cut (polygons := PolygonTriangulation.enumerate 8 0 7)
+  exact mem_of_cut (polygons := Combinatorics.PolygonTriangulation.enumerate 8 0 7)
     (q := q) (i := i) (F := F)
-    (PolygonTriangulation.enumerate_complete 8 0 7 hF (by decide)) he hd
+    (Combinatorics.PolygonTriangulation.enumerate_complete 8 0 7 hF (by decide)) he hd
 
-theorem polygon_completion_count : (PolygonTriangulation.enumerate 8 0 7).card=132 := by
+theorem polygon_completion_count : (Combinatorics.PolygonTriangulation.enumerate 8 0 7).card=132 := by
   native_decide
 
 theorem catalogue_count : catalogue.card=120 := by native_decide
@@ -169,4 +169,4 @@ theorem dihedral_closed (q : Disk) (hq : q ∈ catalogue) (i : Fin 7) (rev : Boo
 theorem four_neighbors_have_consecutive :
     ∀ S : Finset (Fin 7), 4≤S.card → ∃ i∈S, finRotate 7 i∈S := by native_decide
 
-end DiskCovering.N23.Candidate.CentralCatalogue
+end DiskCovering.N23.Lower.Candidate.CentralCatalogue

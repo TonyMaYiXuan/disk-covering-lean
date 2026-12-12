@@ -5,7 +5,9 @@ public import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
 
 @[expose] public section
 
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open Root (U U_lt_half U_lt_quarter U_lt_third)
+open Geometry.Radial (RadialStrictVoronoiCover reduce_strict_radial_voronoi_cover)
 
 /-- The cardinality remains the actual number of irredundant sites, at most 23.
 It is never padded back to 23.  The original private witnesses, all actual
@@ -36,4 +38,4 @@ theorem rho_third (D : StrictVoronoiCover) : D.rho < 1 / 3 :=
   D.rho_lt.trans U_lt_third
 
 end StrictVoronoiCover
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

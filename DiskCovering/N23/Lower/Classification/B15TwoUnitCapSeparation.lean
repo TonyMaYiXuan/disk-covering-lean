@@ -15,9 +15,9 @@ It cannot contain either unit fan; hence it would have to reach the two
 outer support owners across a gap of three original shallow positions.
 Two adjacent fans cannot do that. No fan words are enumerated.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi B15ShortEars VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -151,7 +151,7 @@ theorem distinct_caps_unit_fans_distinct (hB : D.B=15)
       simp only [Finset.mem_insert,Finset.mem_singleton] at ho
       rcases ho with rfl|rfl <;> simp [window,advance,Function.iterate_succ_apply']
   have hcard := Finset.card_le_card hsub
-  have hne : a≠advance a 2 := (B15LongCaps.middle_distinct_check
+  have hne : a≠advance a 2 := (DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a).1
   rw [Finset.card_pair hne] at hcard
   have hle:=D.short_ear_inter_le_one hB ha hb hab
@@ -244,7 +244,7 @@ theorem seven_small_rotation_ne (hsize : D.centralBoundary.size=7)
     (finRotate D.centralBoundary.size)^[n] i≠i := by
   intro he
   have hv:=congrArg Fin.val he
-  rw [FiniteDirectedCycles.finRotate_iterate_val] at hv
+  rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_iterate_val] at hv
   have hi:=i.isLt
   simp only [hsize] at hv hi
   omega
@@ -363,4 +363,4 @@ theorem b15_two_cap_seven_wheel_adjacent_fan_sum_le_five
   exact D.b15_two_cap_seven_wheel_no_adjacent_three hB hc hd i (by omega) (by omega)
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -5,8 +5,11 @@ public import DiskCovering.N24.Lower.B15.Rings.Shadows.Catalog
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Layout
-open Footprints OriginalMesh ActualClock Layout.Data
+namespace DiskCovering.N24.Lower.B15.Rings.Layout
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length sqNorm)
+open DiskCovering.N24.Lower.B15.Rings.Footprints DiskCovering.N24.Lower.B15.Rings.OriginalMesh DiskCovering.N24.Lower.B15.Rings.ActualClock LayoutData.Layout.Data
 
 def Scheduled (r : LayoutRow) : Prop :=
   guardCount r.profile=6 ∨
@@ -30,9 +33,9 @@ noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {hb : D.B=15}
 
 def ActualPhase : Prop := ∃ j : Fin 2463,
-  (((Targets.index j).kind=2 ∧ (Targets.index j).index<36) ∨
-    ((Targets.index j).kind=3 ∧ (Targets.index j).index<54)) ∧
-  ∃ Q : Placed D hb (Targets.index j).faces,sqNorm (D.center (Q.site 23))≤D.rho^2
+  (((DiskCovering.N24.Lower.B15.Rings.Targets.index j).kind=2 ∧ (DiskCovering.N24.Lower.B15.Rings.Targets.index j).index<36) ∨
+    ((DiskCovering.N24.Lower.B15.Rings.Targets.index j).kind=3 ∧ (DiskCovering.N24.Lower.B15.Rings.Targets.index j).index<54)) ∧
+  ∃ Q : Placed D hb (DiskCovering.N24.Lower.B15.Rings.Targets.index j).faces,sqNorm (D.center (Q.site 23))≤D.rho^2
 
 theorem source_exit (r : LayoutRow) (valid : check outlets stride r=true)
     (W : Fans) (P : Placed D hb (codes r.core W))
@@ -71,20 +74,20 @@ theorem source_exit (r : LayoutRow) (valid : check outlets stride r=true)
         have real : sqNorm (D.center (Q.site 23))≤D.rho^2 := by
           rw [hQ]
           simpa only [Function.comp_apply,origin_fixed] using deep
-        exact Or.inr ⟨i,Targets.residual i Q (D.rho_lt.le.trans hR) below real,Q,real⟩
+        exact Or.inr ⟨i,DiskCovering.N24.Lower.B15.Rings.Targets.residual i Q (D.rho_lt.le.trans hR) below real,Q,real⟩
       · contradiction
 
-theorem real_separate (C : B14.CentralGeometry D) (H : ActualLayer D C)
-    (L : Circle.CoreLabels.Labels D C) (g : Circle.Core) (a : Circle.Action)
-    (P : Placed D hb (codes g (ActualClock.row D C H a)))
-    (eq : P.site=site D C H hb a L) : separate g (ActualClock.row D C H a) P := by
+theorem real_separate (C : DiskCovering.N24.Lower.B14.CentralGeometry D) (H : ActualLayer D C)
+    (L : Circle.CoreLabels.Labels D C) (g : DiskCovering.N24.Lower.B15.Circle.Core) (a : DiskCovering.N24.Lower.B15.Circle.Action)
+    (P : Placed D hb (codes g (DiskCovering.N24.Lower.B15.Rings.ActualClock.row D C H a)))
+    (eq : P.site=site D C H hb a L) : separate g (DiskCovering.N24.Lower.B15.Rings.ActualClock.row D C H a) P := by
   intro s j same
   have own:=P.owner j
   rw [←same] at own
   rw [eq,show shell s=sh (Fin.castAdd 1 s) from rfl,inner_site] at own
-  have interior : L.site (Circle.CoreCatalogue.act a (Fin.castAdd 1 s)) ∈ TwoLayerBoundaryCount.interiorSites D.center :=
-    CentralRootBlock.originalBlock_subset C.root (Circle.CoreIncidence.site_mem D C L _)
-  exact (TwoLayerBoundaryCount.mem_interiorSites.mp interior) (by rw [own];exact D.boundary.owner_boundary _)
+  have interior : L.site (Circle.CoreCatalogue.act a (Fin.castAdd 1 s)) ∈ DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.interiorSites D.center :=
+    DiskCovering.Geometry.CentralPatch.CentralRootBlock.originalBlock_subset C.root (Circle.CoreIncidence.site_mem D C L _)
+  exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp interior) (by rw [own];exact D.boundary.owner_boundary _)
 
 end
-end DiskCovering.N24.B15.Rings.Layout
+end DiskCovering.N24.Lower.B15.Rings.Layout

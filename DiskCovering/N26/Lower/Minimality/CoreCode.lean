@@ -4,10 +4,11 @@ public import DiskCovering.N26.Lower.Minimality.OriginalAreaLedger
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.CoreCode
-open Classification.ActualCentral UnitDiskVoronoi VoronoiFaceOrientation
-open CentralRootBlock CentralPatchBoundary TwoLayerBoundaryCount VoronoiStarArea
-open OriginalAreaLedger PhysicalFans Residual Residual.FanTopology
+namespace DiskCovering.N26.Lower.Minimality.CoreCode
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open Classification.ActualCentral DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea
+open DiskCovering.N26.Lower.Minimality.OriginalAreaLedger DiskCovering.N26.Lower.Minimality.PhysicalFans DiskCovering.N26.Lower.Residual Residual.FanTopology
 open scoped Classical
 noncomputable section
 
@@ -24,7 +25,7 @@ theorem partition : (rest D A).card+A.rim.size=(originalBlock A.root).card := by
   have deck : (shell D A).card=A.rim.size := by rw [shell,Finset.card_image_of_injective _ A.rim.vertex.injective]; simp
   simpa only [rest,deck] using count
 
-theorem rest_deep : rest D A=CentralBarrier.deepSites D.center := by
+theorem rest_deep : rest D A=DiskCovering.Geometry.CentralPatch.CentralBarrier.deepSites D.center := by
   ext x
   rw [rest,shell,A.rim.vertex_image]
   constructor
@@ -97,9 +98,9 @@ def form (f : D.Face) : Face :=
   let t := positiveTriangle f
   ⟨encode D A t.a,encode D A t.b,encode D A t.c⟩
 
-def faces := (FiniteLabels.members (core D A)).map (form D A)
+def faces := (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (core D A)).map (form D A)
 
-theorem length : (faces D A).length=(core D A).card := by simp [faces,FiniteLabels.members]
+theorem length : (faces D A).length=(core D A).card := by simp [faces,DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members]
 
 theorem decode (f : D.Face) (hf : f∈core D A) :
     let t := form D A f
@@ -108,23 +109,23 @@ theorem decode (f : D.Face) (hf : f∈core D A) :
   let t := positiveTriangle f
   have vertices : t.vertices=f.val := positiveTriangle_vertices _
   have inside : t.vertices⊆originalBlock A.root := vertices.symm ▸ (Finset.mem_filter.mp hf).2
-  have a := (encoded D A hb (inside (show t.a∈t.vertices by simp [FiniteLinkEuler.Triangle.vertices]))).2.2
-  have b := (encoded D A hb (inside (show t.b∈t.vertices by simp [FiniteLinkEuler.Triangle.vertices]))).2.2
-  have c := (encoded D A hb (inside (show t.c∈t.vertices by simp [FiniteLinkEuler.Triangle.vertices]))).2.2
+  have a := (encoded D A hb (inside (show t.a∈t.vertices by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]))).2.2
+  have b := (encoded D A hb (inside (show t.b∈t.vertices by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]))).2.2
+  have c := (encoded D A hb (inside (show t.c∈t.vertices by simp [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices]))).2.2
   change f.val={site D A hb (encode D A t.a),site D A hb (encode D A t.b),site D A hb (encode D A t.c)} ∧
     (site D A hb (encode D A t.a),site D A hb (encode D A t.b))∈directedEdges t
   rw [a,b,c]
   exact ⟨vertices.symm,by simp [directedEdges]⟩
 
 include hb in
-theorem nodup : ((faces D A).map FoldChart.ids).Nodup := by
-  let F := fun f : ↥(core D A) => FoldChart.ids (form D A f.val)
+theorem nodup : ((faces D A).map DiskCovering.N26.Lower.Minimality.FoldChart.ids).Nodup := by
+  let F := fun f : ↥(core D A) => DiskCovering.N26.Lower.Minimality.FoldChart.ids (form D A f.val)
   have im (f : ↥(core D A)) : (F f).image (site D A hb)=f.val.val := by
     rw [(decode D A hb f.val f.prop).1]
-    simp [F,FoldChart.ids]
+    simp [F,DiskCovering.N26.Lower.Minimality.FoldChart.ids]
   have inj : Function.Injective F := fun f g eq => Subtype.ext (Subtype.ext ((im f).symm.trans ((congrArg (Finset.image (site D A hb)) eq).trans (im g))))
   have recur (ls : List D.Face) (nd : ls.Nodup) (sub : ∀ f∈ls, f∈core D A) :
-      (ls.map (fun f => FoldChart.ids (form D A f))).Nodup := by
+      (ls.map (fun f => DiskCovering.N26.Lower.Minimality.FoldChart.ids (form D A f))).Nodup := by
     induction ls with
     | nil => simp
     | cons f tail ih =>
@@ -137,11 +138,11 @@ theorem nodup : ((faces D A).map FoldChart.ids).Nodup := by
         exact neq (eq ▸ hg)
       · exact ih nodup (fun x hx => sub x (.tail _ hx))
   simpa only [faces,List.map_map,Function.comp_def] using
-    recur (FiniteLabels.members (core D A)) (FiniteLabels.nodup_members _) (fun _ mem => FiniteLabels.mem_members.mp mem)
+    recur (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.members (core D A)) (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.nodup_members _) (fun _ mem => DiskCovering.N26.Lower.Combinatorics.FiniteLabels.mem_members.mp mem)
 
 theorem all_inside {f : Face} (hf : f∈faces D A) : trueRow D (site D A hb) f := by
   obtain ⟨g,hg,rfl⟩ := List.mem_map.mp hf
-  exact ⟨g,decode D A hb g (FiniteLabels.mem_members.mp hg)⟩
+  exact ⟨g,decode D A hb g (DiskCovering.N26.Lower.Combinatorics.FiniteLabels.mem_members.mp hg)⟩
 
 /- One root-wide code covers both possible nine-shell deep counts and the
 single deep ten-shell case. All labels below 15 are reserved for owners. -/
@@ -151,14 +152,14 @@ theorem counts (hm : D.m=26) (hsize : A.rim.size=9 ∨ A.rim.size=10) :
     (faces D A).length=2*(rest D A).card+A.rim.size-2 ∧
     (rest D A).card=if A.rim.size=10 then 1 else if originalBlock A.root=interiorSites D.center then 2 else 1 := by
   have part := partition D A
-  have total := D.boundary_add_interior
+  have total := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at total
   have bound := Finset.card_le_card (originalBlock_subset A.root)
   have c := core_euler D A
   refine ⟨by omega,by rw [length]; omega,?_⟩
   rcases hsize with nine|ten
   · rw [ite_eq_right (by omega : A.rim.size≠10)]
-    rcases NineRings.block_cases D A hb hm nine with ⟨full,_⟩|⟨_,_,size,_⟩
+    rcases DiskCovering.N26.Lower.Minimality.NineRings.block_cases D A hb hm nine with ⟨full,_⟩|⟨_,_,size,_⟩
     · rw [ite_eq_left full]
       have countEq : (originalBlock A.root).card=(interiorSites D.center).card :=
         congrArg Finset.card full
@@ -171,4 +172,4 @@ theorem counts (hm : D.m=26) (hsize : A.rim.size=9 ∨ A.rim.size=10) :
     omega
 
 end
-end DiskCovering.N26.Minimality.CoreCode
+end DiskCovering.N26.Lower.Minimality.CoreCode

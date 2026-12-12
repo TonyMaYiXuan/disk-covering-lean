@@ -7,7 +7,7 @@ public import Mathlib.Tactic
 
 /-! Ordered paths and cycles for finite connected graphs with link degrees. -/
 
-namespace DiskCovering.FiniteLinkOrder
+namespace DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder
 
 open SimpleGraph
 
@@ -131,4 +131,4 @@ theorem exists_spanning_cycle_of_degree_two (G : SimpleGraph V) [DecidableRel G.
     rw [hfull x]
     exact (G.mem_neighborSet x y).mpr hxy
 
-end DiskCovering.FiniteLinkOrder
+end DiskCovering.Geometry.FiniteComplex.FiniteLinkOrder

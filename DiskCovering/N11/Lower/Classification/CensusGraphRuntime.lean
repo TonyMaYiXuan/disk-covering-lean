@@ -8,7 +8,7 @@ public import DiskCovering.N11.Lower.Classification.CensusDispositionRuntime
 original neighbor lists once per graph, retaining their exact order, and reuse
 them for every queue step and source. All definitions agree with the original
 BFS for arbitrary states and queues, without a graph-validity assumption. -/
-namespace DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification
 
 def graphNeighbors (s : CensusState11) : Array (List Nat) :=
   let edges := graphEdges s
@@ -68,4 +68,4 @@ theorem graphAnchorDistanceMatrixMemo_eq :
   simp only [graphAnchorDistanceMatrixMemo, graphAnchorDistanceMatrix,
     bfsDistancesMemo_eq, bfsDistances]
 
-end DiskCovering.N11.Classification
+end DiskCovering.N11.Lower.Classification

@@ -6,7 +6,7 @@ public import Mathlib.Data.List.FinRange
 
 /-! Integer difference-bound closure. The logical interface uses finite
 matrices; the proved compiler view carries an array through every update. -/
-namespace DiskCovering.IntegerDifferenceBounds
+namespace DiskCovering.Exact.Root.IntegerDifferenceBounds
 
 abbrev Matrix (n : Nat) := Fin n → Fin n → Int
 
@@ -91,4 +91,4 @@ def closeFast {n : Nat} (es : List (Edge n)) (m : Matrix n) : Option (Matrix n) 
   funext n es m
   simp only [closeFast, closeTable_binding, view_ofMatrix]
 
-end DiskCovering.IntegerDifferenceBounds
+end DiskCovering.Exact.Root.IntegerDifferenceBounds

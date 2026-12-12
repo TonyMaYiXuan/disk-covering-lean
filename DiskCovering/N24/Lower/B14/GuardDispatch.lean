@@ -5,9 +5,11 @@ meta import DiskCovering.N24.Lower.B14.GuardDispatchData
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.GuardDispatch
+namespace DiskCovering.N24.Lower.B14.GuardDispatch
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open NoAttachment OwnerFan PlacedStress CanonicalGuard AnnularPacket Exact.BoundedCompositions
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.CanonicalGuard DiskCovering.N24.Lower.B14.AnnularPacket DiskCovering.Exact.Root.BoundedCompositions
 open scoped BigOperators
 
 def proposed {n : ℕ} (w : Fin n → ℕ) : Option (Fin n × Bool × Fin canonical.size) :=
@@ -49,8 +51,8 @@ def same (r : Necklace) (e : ℕ) (t : Ticket) : Bool :=
 def bound (r : Necklace) (e : ℕ) : Bool :=
   if allows r e then
     match outlet r e with
-    | some (.standard i) => same r e (Annular.ticket i)
-    | some (.tightened i) => same r e (GuardTickets.ticket i)
+    | some (.standard i) => same r e (DiskCovering.N24.Lower.B14.Annular.ticket i)
+    | some (.tightened i) => same r e (DiskCovering.N24.Lower.B14.GuardTickets.ticket i)
     | some (.central i) => decide (e=0 ∧ residual[i.val]?=some (r.size,r.digits))
     | none => false
   else true
@@ -61,7 +63,7 @@ noncomputable section
 
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D}
 
-def raw (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) := OwnerFan.span D C
+def raw (D : RadialStrictVoronoiCover 24 R) (C : CentralGeometry D) := DiskCovering.N24.Lower.B14.OwnerFan.span D C
 
 private theorem cut_eq (hb : D.B=14) (c : Cut C) :
     digits hb c=List.ofFn (cutDigit (raw D C) c.1 c.2) := by
@@ -156,8 +158,8 @@ theorem hard_of_allows (hR : R≤comparisonRadius) (hb : D.B=14) (hm : D.m=24)
     | tightened i =>
       simp only [which,same,decide_eq_true_eq] at q
       let P := frame hb c
-      have ch := chart_at hR hb ha c (t:=GuardTickets.ticket i) (q.1.trans hs) (q.2.1.trans hw) q.2.2
-      exact False.elim ((GuardTickets.absent hR hb hm ha c.1 c.2 i) ⟨ch.size_eq,ch.width_eq,q.2.2⟩)
+      have ch := chart_at hR hb ha c (t:=DiskCovering.N24.Lower.B14.GuardTickets.ticket i) (q.1.trans hs) (q.2.1.trans hw) q.2.2
+      exact False.elim ((DiskCovering.N24.Lower.B14.GuardTickets.absent hR hb hm ha c.1 c.2 i) ⟨ch.size_eq,ch.width_eq,q.2.2⟩)
 
 end
-end DiskCovering.N24.B14.GuardDispatch
+end DiskCovering.N24.Lower.B14.GuardDispatch

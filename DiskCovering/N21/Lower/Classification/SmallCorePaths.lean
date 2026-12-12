@@ -12,7 +12,7 @@ checked, and the semantic theorem transports the whole route through one
 map into the original physical adjacency graph.
 -/
 
-namespace DiskCovering.N21.Classification.SmallCorePaths
+namespace DiskCovering.N21.Lower.Classification.SmallCorePaths
 
 open Relation SimpleGraph
 
@@ -93,4 +93,4 @@ theorem route_sound (G : SimpleGraph V) (label : ℕ→V)
   exact ⟨t,(hh.2.2.1 t ht).1,(hh.2.2.1 t ht).2,htv⟩
 
 end Sound
-end DiskCovering.N21.Classification.SmallCorePaths
+end DiskCovering.N21.Lower.Classification.SmallCorePaths

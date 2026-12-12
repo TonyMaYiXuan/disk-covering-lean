@@ -10,9 +10,11 @@ faces are kept as six original faces of the same diagram.  In particular
 the shallow point and deep point in the three bridge inequalities below
 are shared physical points.  No joint-envelope inequality is postulated.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover (shared_edge_energy)
+open DiskCovering.Geometry.Basic (length vsub)
 
-open UnitDiskVoronoi VoronoiAnnulusLink
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink
 open scoped BigOperators Classical
 noncomputable section
 variable {D : StrictVoronoiCover}
@@ -45,12 +47,12 @@ theorem baseFan_one_supports (hq : D.outsideCentral.card=0)
   constructor
   · apply D.owner_injective
     rw [←D.fanOwner_first hq i,←E.fanOwner_label,h0]
-    change E.original (PeeledFourteen.gamma 0)=E.original 0
-    rw [show PeeledFourteen.gamma (0 : Fin 13)=0 by decide]
+    change E.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 0)=E.original 0
+    rw [show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (0 : Fin 13)=0 by decide]
   · apply D.owner_injective
     rw [←D.fanOwner_last hq i,←E.fanOwner_label,h2]
-    change E.original (PeeledFourteen.gamma 1)=E.original 2
-    rw [show PeeledFourteen.gamma (1 : Fin 13)=2 by decide]
+    change E.original (DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma 1)=E.original 2
+    rw [show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (1 : Fin 13)=2 by decide]
 
 theorem baseFan_one_face_vertices (hq : D.outsideCentral.card=0)
     (_hf : D.fanLength (E.baseFan hq)=1) :
@@ -63,8 +65,8 @@ theorem baseFan_one_face_vertices (hq : D.outsideCentral.card=0)
   have hv:=E.fanFace_vertices hq i k
   rw [he,h0,h1] at hv
   simpa only [baseShallow,i,owner,
-    show PeeledFourteen.gamma (0 : Fin 13)=0 by decide,
-    show PeeledFourteen.gamma (1 : Fin 13)=2 by decide] using hv
+    show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (0 : Fin 13)=0 by decide,
+    show DiskCovering.N23.Lower.Classification.PeeledFourteen.gamma (1 : Fin 13)=2 by decide] using hv
 
 theorem baseFan_one_support_face_vertices (hq : D.outsideCentral.card=0)
     (hf : D.fanLength (E.baseFan hq)=1) :
@@ -162,7 +164,7 @@ theorem capBaseEnergy_le (hq : D.outsideCentral.card=0)
   have hright:=D.rim_bridge_energy (E.baseFan hq)
   rw [D.wheel_rimInsideThird hz hm,hsupport.1,next_previous] at hleft
   rw [D.wheel_rimInsideThird hz hm,hsupport.2] at hright
-  have hbase:=D.shared_edge_energy (E.face 0) E.cap
+  have hbase:=(DiskCovering.N23.Lower.Geometry.Classification.StrictVoronoiCover.shared_edge_energy D) (E.face 0) E.cap
     (show E.original 0∈(E.face 0).val by rw [E.baseFan_one_face_vertices hq hf];simp)
     (show E.original 2∈(E.face 0).val by rw [E.baseFan_one_face_vertices hq hf];simp)
     (show E.baseShallow hq∈(E.face 0).val by rw [E.baseFan_one_face_vertices hq hf];simp)
@@ -176,4 +178,4 @@ theorem capBaseEnergy_le (hq : D.outsideCentral.card=0)
 end B14Ear
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

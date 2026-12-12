@@ -21,8 +21,9 @@ No triangulated polygon, list of Voronoi vertices, cyclic order, or degree
 bound is taken as a geometric input.
 -/
 
-namespace DiskCovering.InteriorVoronoiDegree
-open UnitDiskVoronoi RadialNormalization ThreeNeighborDisks
+namespace DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
+open DiskCovering.Geometry.Basic (cross sqNorm unitDisk_iff vsub)
+open Radial.RadialNormalization Circle.ThreeNeighborDisks
 noncomputable section
 
 /-- Actual adjacency through a common clipped Voronoi point. -/
@@ -133,7 +134,7 @@ theorem neighbor_disks_not_common {n : ℕ} {centers : Fin n → Point} {r : ℝ
     (i : Fin n) (hi : i ∉ unitBoundaryCells centers) :
     ¬ ∃ u : Point, ∀ j ∈ neighbors centers i, sqDist u (centers j) ≤ r^2 := by
   rintro ⟨u, hu⟩
-  exact StarBoundaryCover.private_cell_frontier_not_covered hprivate i
+  exact CentralPatch.StarBoundaryCover.private_cell_frontier_not_covered hprivate i
     (neighbors centers i) (self_not_neighbor centers i) u hu (frontier_neighbor_cover hc hi)
 
 theorem neighbors_nonempty {n : ℕ} {centers : Fin n → Point} {r : ℝ}
@@ -141,8 +142,8 @@ theorem neighbors_nonempty {n : ℕ} {centers : Fin n → Point} {r : ℝ}
     (hi : i ∉ unitBoundaryCells centers) : (neighbors centers i).Nonempty := by
   obtain ⟨p, hp, hpi, hpother⟩ := hprivate i
   have hpCell : VoronoiCell centers i p := private_point_cell hp hpi hpother
-  obtain ⟨x, hx⟩ := StarBoundaryCover.frontier_nonempty
-    (StarBoundaryCover.voronoiCell_isCompact centers i) ⟨p, hpCell⟩
+  obtain ⟨x, hx⟩ := CentralPatch.StarBoundaryCover.frontier_nonempty
+    (CentralPatch.StarBoundaryCover.voronoiCell_isCompact centers i) ⟨p, hpCell⟩
   obtain ⟨j, hj, _⟩ := frontier_has_neighbor hi hx
   exact ⟨j, hj⟩
 
@@ -186,7 +187,7 @@ theorem interior_edge_second_face {n : ℕ} {centers : Fin n → Point} {r : ℝ
     (hi : i ∉ unitBoundaryCells centers) (f : VoronoiFace centers)
     (hif : i ∈ f.val) (hjf : j ∈ f.val) (hij : i ≠ j) :
     ∃ g : VoronoiFace centers, g ≠ f ∧ i ∈ g.val ∧ j ∈ g.val := by
-  rcases RadialFaceExtension.face_pair_boundary_or_second h f hif hjf hij with hb | hg
+  rcases Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second h f hif hjf hij with hb | hg
   · obtain ⟨q, hqUnit, hqi, _hqj⟩ := hb
     have hstrict := cell_strict_unit hi hqi
     linarith
@@ -296,4 +297,4 @@ theorem interior_degree_at_least_four {n : ℕ} {centers : Fin n → Point} {r :
   rcases hj with rfl | rfl | rfl <;> assumption
 
 end
-end DiskCovering.InteriorVoronoiDegree
+end DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree

@@ -14,9 +14,9 @@ inner curvature theorem comes from `RadialCalculus`, and the outer curvature
 comparison is a rational inequality with a positive-denominator proof.
 -/
 
-namespace DiskCovering.SupportCapacity.CapacityCalculus
+namespace DiskCovering.Energy.SupportCapacity.CapacityCalculus
 
-open RadialCalculus
+open DiskCovering.Energy.SupportCapacity.RadialCalculus
 
 noncomputable section
 
@@ -29,38 +29,38 @@ def outerSecond (b z : ℝ) : ℝ :=
 
 /-- The outer formulas are the zero-shift instance of the maintained
 profile provider.  All derivative proofs below call that provider. -/
-theorem outer_eq_profile (b z : ℝ) : outer b z = SupportCapacity.profile 0 b z := by
-  simp only [outer, SupportCapacity.profile, sub_zero]
+theorem outer_eq_profile (b z : ℝ) : outer b z = DiskCovering.Energy.SupportCapacity.profile 0 b z := by
+  simp only [outer, DiskCovering.Energy.SupportCapacity.profile, sub_zero]
 
 theorem outerFirst_eq_profileFirst (b z : ℝ) :
-    outerFirst b z = SupportCapacity.profileFirst 0 b z := by
-  simp only [outerFirst, SupportCapacity.profileFirst, SupportCapacity.profileRoot, sub_zero]
+    outerFirst b z = DiskCovering.Energy.SupportCapacity.profileFirst 0 b z := by
+  simp only [outerFirst, DiskCovering.Energy.SupportCapacity.profileFirst, DiskCovering.Energy.SupportCapacity.profileRoot, sub_zero]
 
 theorem hasDerivAt_outer {b z : ℝ} (hb : 0 < b) (hbz : b < z) :
     HasDerivAt (outer b) (outerFirst b z) z := by
-  have h := SupportCapacity.hasDerivAt_profile (j := 0) hb (by simpa using hbz)
-  have hf : SupportCapacity.profile 0 b = outer b := by
+  have h := DiskCovering.Energy.SupportCapacity.hasDerivAt_profile (j := 0) hb (by simpa using hbz)
+  have hf : DiskCovering.Energy.SupportCapacity.profile 0 b = outer b := by
     funext x
-    simp [SupportCapacity.profile, outer]
+    simp [DiskCovering.Energy.SupportCapacity.profile, outer]
   rw [hf] at h
-  simpa only [SupportCapacity.profileFirst, SupportCapacity.profileRoot,
+  simpa only [DiskCovering.Energy.SupportCapacity.profileFirst, DiskCovering.Energy.SupportCapacity.profileRoot,
     sub_zero, outerFirst] using h
 
 theorem hasDerivAt_outerFirst {b z : ℝ} (hb : 0 < b) (hbz : b < z) :
     HasDerivAt (outerFirst b) (outerSecond b z) z := by
-  have h := SupportCapacity.hasDerivAt_profileFirst (j := 0) hb (by simpa using hbz)
-  have hf : SupportCapacity.profileFirst 0 b = outerFirst b := by
+  have h := DiskCovering.Energy.SupportCapacity.hasDerivAt_profileFirst (j := 0) hb (by simpa using hbz)
+  have hf : DiskCovering.Energy.SupportCapacity.profileFirst 0 b = outerFirst b := by
     funext x
-    simp [SupportCapacity.profileFirst, SupportCapacity.profileRoot, outerFirst]
+    simp [DiskCovering.Energy.SupportCapacity.profileFirst, DiskCovering.Energy.SupportCapacity.profileRoot, outerFirst]
   rw [hf] at h
   have hz : z ≠ 0 := ne_of_gt (lt_trans hb hbz)
   have hrad : 0 < z ^ 2 - b ^ 2 := by nlinarith
   have hq : Real.sqrt (z ^ 2 - b ^ 2) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hrad)
   have hq2 := Real.sq_sqrt hrad.le
-  have hratio := SupportCapacity.profileRatio_alternative (j := 0) hb (by simpa using hbz)
-  have heq : SupportCapacity.profileSecond 0 b z = outerSecond b z := by
-    rw [SupportCapacity.profileSecond, hratio]
-    simp only [SupportCapacity.profileFirst, SupportCapacity.profileRoot, sub_zero,
+  have hratio := DiskCovering.Energy.SupportCapacity.profileRatio_alternative (j := 0) hb (by simpa using hbz)
+  have heq : DiskCovering.Energy.SupportCapacity.profileSecond 0 b z = outerSecond b z := by
+    rw [DiskCovering.Energy.SupportCapacity.profileSecond, hratio]
+    simp only [DiskCovering.Energy.SupportCapacity.profileFirst, DiskCovering.Energy.SupportCapacity.profileRoot, sub_zero,
       outerSecond]
     field_simp [hz, hq, Real.pi_ne_zero]
     nlinarith [hq2]
@@ -127,24 +127,24 @@ def repeatedSecond (r a : ℝ) : ℝ :=
 /-- The broad-domain provider is an adapter to the existing mathematical
 capacity definitions, not a replacement radius or a second capacity model. -/
 theorem single_eq_basicCapacity (r a : ℝ) :
-    single r a = SupportCapacity.basicCapacity .F r a := by
-  simp [single, outer, SupportCapacity.basicCapacity, SupportCapacity.profile,
-    SupportCapacity.BasicKind.shift, SupportCapacity.BasicKind.span]
+    single r a = DiskCovering.Energy.SupportCapacity.basicCapacity .F r a := by
+  simp [single, outer, DiskCovering.Energy.SupportCapacity.basicCapacity, DiskCovering.Energy.SupportCapacity.profile,
+    DiskCovering.Energy.SupportCapacity.BasicKind.shift, DiskCovering.Energy.SupportCapacity.BasicKind.span]
 
 theorem repeated_eq_basicCapacity (r a : ℝ) :
-    repeated r a = SupportCapacity.basicCapacity .G r a := by
-  simp [repeated, outer, SupportCapacity.basicCapacity, SupportCapacity.profile,
-    SupportCapacity.BasicKind.shift, SupportCapacity.BasicKind.span]
+    repeated r a = DiskCovering.Energy.SupportCapacity.basicCapacity .G r a := by
+  simp [repeated, outer, DiskCovering.Energy.SupportCapacity.basicCapacity, DiskCovering.Energy.SupportCapacity.profile,
+    DiskCovering.Energy.SupportCapacity.BasicKind.shift, DiskCovering.Energy.SupportCapacity.BasicKind.span]
 
 theorem singleFirst_eq_basicFirst (r a : ℝ) :
-    singleFirst r a = SupportCapacity.basicFirst .F r a := by
-  simp [singleFirst, outerFirst, SupportCapacity.basicFirst, SupportCapacity.profileFirst,
-    SupportCapacity.profileRoot, SupportCapacity.BasicKind.shift, SupportCapacity.BasicKind.span]
+    singleFirst r a = DiskCovering.Energy.SupportCapacity.basicFirst .F r a := by
+  simp [singleFirst, outerFirst, DiskCovering.Energy.SupportCapacity.basicFirst, DiskCovering.Energy.SupportCapacity.profileFirst,
+    DiskCovering.Energy.SupportCapacity.profileRoot, DiskCovering.Energy.SupportCapacity.BasicKind.shift, DiskCovering.Energy.SupportCapacity.BasicKind.span]
 
 theorem repeatedFirst_eq_basicFirst (r a : ℝ) :
-    repeatedFirst r a = SupportCapacity.basicFirst .G r a := by
-  simp [repeatedFirst, outerFirst, SupportCapacity.basicFirst, SupportCapacity.profileFirst,
-    SupportCapacity.profileRoot, SupportCapacity.BasicKind.shift, SupportCapacity.BasicKind.span]
+    repeatedFirst r a = DiskCovering.Energy.SupportCapacity.basicFirst .G r a := by
+  simp [repeatedFirst, outerFirst, DiskCovering.Energy.SupportCapacity.basicFirst, DiskCovering.Energy.SupportCapacity.profileFirst,
+    DiskCovering.Energy.SupportCapacity.profileRoot, DiskCovering.Energy.SupportCapacity.BasicKind.shift, DiskCovering.Energy.SupportCapacity.BasicKind.span]
 
 theorem hasDerivAt_single {r a : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7)
     (ha : a ∈ interior (Set.Icc (0 : ℝ) (Real.arcsin r / Real.pi))) :
@@ -169,7 +169,7 @@ theorem hasDerivAt_singleFirst {r a : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7)
   have ht := radial_lower hr hr' hc.le hrad.le
   have houter := (hasDerivAt_outerFirst (b := 1) (by norm_num) (by linarith)).comp a
     ((hasDerivAt_radial (ne_of_gt hr) hrad).sub_const 1)
-  have hd := houter.mul (RadialCalculus.hasDerivAt_radialFirst (ne_of_gt hr) hrad)
+  have hd := houter.mul (DiskCovering.Energy.SupportCapacity.RadialCalculus.hasDerivAt_radialFirst (ne_of_gt hr) hrad)
   convert hd using 1 <;> try rfl
   dsimp [singleSecond]
   ring
@@ -181,7 +181,7 @@ theorem hasDerivAt_repeatedFirst {r a : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7)
   have ht := radial_lower hr hr' hc.le hrad.le
   have houter := (hasDerivAt_outerFirst (b := 2) (by norm_num) (by linarith)).comp a
     (hasDerivAt_radial (ne_of_gt hr) hrad)
-  have hd := houter.mul (RadialCalculus.hasDerivAt_radialFirst (ne_of_gt hr) hrad)
+  have hd := houter.mul (DiskCovering.Energy.SupportCapacity.RadialCalculus.hasDerivAt_radialFirst (ne_of_gt hr) hrad)
   convert hd using 1 <;> try rfl
   dsimp [repeatedSecond]
   ring
@@ -273,4 +273,4 @@ theorem repeated_concaveOn {r : ℝ} (hr : 0 < r) (hr' : r ≤ 2 / 7) :
 
 end
 
-end DiskCovering.SupportCapacity.CapacityCalculus
+end DiskCovering.Energy.SupportCapacity.CapacityCalculus

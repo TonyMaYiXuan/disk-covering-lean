@@ -4,13 +4,15 @@ public import DiskCovering.N24.Lower.B14.LeafEarMesh
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.LeafLive
-open NoAttachment LeafArc LeafEarFrame LeafLayouts PlacedStress UnitDiskVoronoi OwnerFan TwoLayerBoundaryCount
+namespace DiskCovering.N24.Lower.B14.LeafLive
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.LeafArc DiskCovering.N24.Lower.B14.LeafEarFrame DiskCovering.N24.Lower.B14.LeafLayouts DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.Geometry.Radial.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N24.Lower.B14.OwnerFan DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D} (P : Placement D C)
 
-structure ChartSpans (T : AnnularPacket.Ticket) (hk : C.rim.size=8) (mid : ℕ) : Prop where
+structure ChartSpans (T : DiskCovering.N24.Lower.B14.AnnularPacket.Ticket) (hk : C.rim.size=8) (mid : ℕ) : Prop where
   lo : 0<mid
   hi : mid<14
   length : T.word.length=8
@@ -21,7 +23,7 @@ structure ChartSpans (T : AnnularPacket.Ticket) (hk : C.rim.size=8) (mid : ℕ) 
   counts : ∀ (j : Fin 8) (n : ℕ),n≤3 →
     endAt P (P.S (j.cast hk.symm))=live P mid (shrink mid (before T.word j.val)+n) → count T.word mid j.val=n
 
-theorem chart_spans {T : AnnularPacket.Ticket} (ch : Chart T P) (hk : C.rim.size=8)
+theorem chart_spans {T : DiskCovering.N24.Lower.B14.AnnularPacket.Ticket} (ch : Chart T P) (hk : C.rim.size=8)
     (hb : D.B=14) {e : Fin D.B} (ear : Ear D e) (total : (∑ s,span D C s)=14)
     (size : ∀ s, 0<span D C s ∧ span D C s≤3) :
     ChartSpans P T hk (P.O.symm (D.boundary.next e)).val := by
@@ -87,4 +89,4 @@ theorem chart_spans {T : AnnularPacket.Ticket} (ch : Chart T P) (hk : C.rim.size
     split_ifs at * <;> omega
 
 end
-end DiskCovering.N24.B14.LeafLive
+end DiskCovering.N24.Lower.B14.LeafLive

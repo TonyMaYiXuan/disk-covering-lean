@@ -14,9 +14,9 @@ cannot both be the unique one-face shallow fan.
 All short-ear starts, cap faces, fan endpoints and supporter labels below
 are original labels. In particular no cap tip is removed from the cover.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi B15ShortEars FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.B15ShortEars DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -49,20 +49,20 @@ theorem short_ear_base_fan_of_no_long (hB : D.B=15) (hq : D.outsideCentral.card=
       ({a,advance a 2} : Finset (Fin D.B))=
         {D.fanOwner hq i k.castSucc,D.fanOwner hq i k.succ} := by
   obtain ⟨f,hf⟩:=D.short_ear_vertices ha
-  have hne : a≠advance a 2:=(B15LongCaps.middle_distinct_check
+  have hne : a≠advance a 2:=(DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a).1
   have h0 : D.boundary.owner a∈f.val := by rw [hf];simp
   have h2 : D.boundary.owner (advance a 2)∈f.val := by rw [hf];simp
   have hsecond : ∃ g : D.Face,g≠f ∧ D.boundary.owner a∈g.val ∧
       D.boundary.owner (advance a 2)∈g.val := by
-    rcases RadialFaceExtension.face_pair_boundary_or_second D.normalizedCover f h0 h2
+    rcases DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialFaceExtension.face_pair_boundary_or_second D.normalizedCover f h0 h2
       (D.owner_injective.ne hne) with hunit | hg
     · obtain ⟨p,hp,hp0,hp2⟩:=hunit
       rcases D.boundary.shared_unit_indices_adjacent D.normalizedCover D.rho_half
         a (advance a 2) hne hp hp0 hp2 with he | he
       · rw [D.boundary.next_eq_finRotate] at he
         have hh : a=finRotate D.B a := (finRotate D.B).injective he
-        exact (FiniteCyclicList.rotate_ne (by omega) a hh.symm).elim
+        exact (DiskCovering.Geometry.FiniteComplex.FiniteCyclicList.rotate_ne (by omega) a hh.symm).elim
       · have hh : advance a 3=a := by
           simpa only [D.boundary.next_eq_finRotate,advance,
             Function.iterate_succ_apply',Function.iterate_zero_apply] using he
@@ -98,7 +98,7 @@ theorem short_ear_base_fan_of_no_long (hB : D.B=15) (hq : D.outsideCentral.card=
   have hgext : g∈D.exteriorFaces := by
     apply (D.mem_exteriorFaces g).mpr
     intro hsub
-    exact TwoLayerBoundaryCount.mem_interiorSites.mp (D.centralBlock_interior (hsub hg0))
+    exact DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (D.centralBlock_interior (hsub hg0))
       (D.boundary.owner_boundary a)
   obtain ⟨i,k,hg⟩ | ⟨i,hg⟩ | hg:=D.exterior_face_fan_or_rim_or_cap hq g hgext
   · refine ⟨i,k,?_⟩
@@ -229,7 +229,7 @@ theorem two_cap_short_ear_selected_le_one (hB : D.B=15) (hc : D.capCount=2)
       apply (D.mem_shortEarStarts a).mpr
       refine ⟨P.ear,P.face_outer 0,?_⟩
       change D.outerIndices (P.face 0)=window a
-      simpa only [B15LongCaps.shape,ht,ite_true] using P.face_indices 0
+      simpa only [DiskCovering.N23.Lower.Classification.B15LongCaps.shape,ht,ite_true] using P.face_indices 0
     refine ⟨a,ha,?_⟩
     have hsub : T∩window a⊆{a} := by
       intro o ho
@@ -247,7 +247,7 @@ theorem two_cap_short_ear_selected_le_one (hB : D.B=15) (hc : D.capCount=2)
       apply (D.mem_shortEarStarts _).mpr
       refine ⟨P.ear,P.face_outer 0,?_⟩
       change D.outerIndices (P.face 0)=window (advance a 1)
-      simpa only [B15LongCaps.shape,ht,ite_true,ite_eq_right (by decide : (1 : Fin 2)≠0)]
+      simpa only [DiskCovering.N23.Lower.Classification.B15LongCaps.shape,ht,ite_true,ite_eq_right (by decide : (1 : Fin 2)≠0)]
         using P.face_indices 0
     refine ⟨advance a 1,ha,?_⟩
     have hsub : T∩window (advance a 1)⊆{advance a 3} := by
@@ -309,7 +309,7 @@ theorem b15_two_cap_short_ear_selected_le_one (hB : D.B=15) (hc : D.capCount=2)
         simp only [Finset.mem_insert,Finset.mem_singleton] at ho
         rcases ho with rfl | rfl <;> simp [window,advance,Function.iterate_succ_apply']
     have hpair : ({e 0,advance (e 0) 2} : Finset (Fin D.B)).card=2 := by
-      have hn:=(B15LongCaps.middle_distinct_check
+      have hn:=(DiskCovering.N23.Lower.Classification.B15LongCaps.middle_distinct_check
         ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB (e 0)).1
       simp [hn]
     have hlo:=Finset.card_le_card hsub
@@ -320,4 +320,4 @@ theorem b15_two_cap_short_ear_selected_le_one (hB : D.B=15) (hc : D.capCount=2)
     exact P.two_cap_short_ear_selected_le_one hB hc hq T hT
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

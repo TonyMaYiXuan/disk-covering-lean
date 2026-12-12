@@ -4,8 +4,9 @@ public import DiskCovering.N26.Lower.B16.K9.WindingSound
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Nine.WindingLinear
-open CompactData
+namespace DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear
+open DiskCovering.N26.Lower.Residual (endpoints)
+open Exact.Certificate.CompactStream
 
 def roleOf (m t : Nat) : Role :=
   ⟨⟨m%512,by omega⟩,Vector.ofFn fun i => ⟨(t/9^i.val)%9,by omega⟩⟩
@@ -44,4 +45,4 @@ theorem Part.sound (b : Part) {p : Packet} (mem : p∈fromData b.data) : p.check
     have ok : rows.all Packet.check=true := (Bool.and_eq_true_iff.mp (by simpa only [dataOK,eq] using h)).2
     exact List.all_eq_true.mp ok _ (by simpa only [fromData,eq,Option.getD_some] using mem)
 
-end DiskCovering.N26.Residual.B16Nine.WindingLinear
+end DiskCovering.N26.Lower.B16.K9.Residual.B16Nine.WindingLinear

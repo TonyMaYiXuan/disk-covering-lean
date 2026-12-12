@@ -11,9 +11,10 @@ paired support arcs. They are not identified or substituted for each other.
 The actual consumer supplies both geometric bounds and the one three-side
 phase budget from the same original ear face. This file proves the joint
 pricing identity, not a numerical exclusion of the remaining ear domain. -/
-namespace DiskCovering.N23.Geometry.EarTriangleJointEnvelope
+namespace DiskCovering.N23.Lower.Geometry.EarTriangleJointEnvelope
+open Root (U)
 
-open SupportCapacity EarJointEnvelope
+open Energy.SupportCapacity DiskCovering.N23.Lower.Geometry.EarJointEnvelope
 noncomputable section
 
 def capacity (weight rimPrice patchPrice a b pairedA pairedB : ℝ) : ℝ :=
@@ -48,8 +49,8 @@ theorem joint_price_bound
     (hpatchView : view≤commonChord pairedA pairedB p) :
     view≤capacity weight rimPrice patchPrice a b pairedA pairedB+starPrice*p := by
   have hblend := convex_upper hweight hrimView hpatchView
-  have hE0 := EarCurvature.pricedEnvelope_maximum .E ha hrim hu
-  have hE1 := EarCurvature.pricedEnvelope_maximum .E hb hrim hv
+  have hE0 := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha hrim hu
+  have hE1 := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E hb hrim hv
   have hJ := commonChord_le_envelope hpatch hpa hpb hp
   have hEsum : E U a u+E U b v≤
       pricedEnvelope .E U rimPrice a+pricedEnvelope .E U rimPrice b+
@@ -82,4 +83,4 @@ theorem half_price_balance (starPrice : ℝ) :
     (1-(1/2 : ℝ))*(3*starPrice)=starPrice+(1/2)*starPrice := by ring
 
 end
-end DiskCovering.N23.Geometry.EarTriangleJointEnvelope
+end DiskCovering.N23.Lower.Geometry.EarTriangleJointEnvelope

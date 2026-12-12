@@ -16,7 +16,9 @@ The Boolean checker checks finite data only. It proves normalization and
 well-formed indices, and does not assert any trigonometric lower bound or
 that the required physical faces occur in an arbitrary cover.
 -/
-namespace DiskCovering.N27.Residual
+namespace DiskCovering.N27.Lower.Residual
+open Energy.Graph (weightedEnergy)
+open DiskCovering.Geometry.Basic (length)
 open scoped BigOperators
 
 inductive Hub where
@@ -44,7 +46,7 @@ def endpoints (g : Geometry) (e : g.Rod) : (Hub ⊕ ℕ) × (Hub ⊕ ℕ) :=
   (.inl (g.rods.get e).1, .inr (g.rods.get e).2)
 
 /-- Original source tags adapt to the common roles without reindexing rods. -/
-def vertex : Hub ⊕ ℕ → OwnerFaceRod.Vertex ℕ ℕ ℕ
+def vertex : Hub ⊕ ℕ → DiskCovering.Geometry.Rod.OwnerFaceRod.Vertex ℕ ℕ ℕ
   | .inl (.anchor i) => .anchor i
   | .inl (.face f) => .face f
   | .inr i => .center i
@@ -123,7 +125,7 @@ namespace Placement
 
 variable {actualCount : ℕ}
 
-abbrev RodVertex := OwnerFaceRod.Vertex ℕ ℕ ℕ
+abbrev RodVertex := DiskCovering.Geometry.Rod.OwnerFaceRod.Vertex ℕ ℕ ℕ
 
 /-- Interpret the common rod roles with the original source's one placement. -/
 def point (p : Placement actualCount) (C : Fin actualCount → Point) : RodVertex → Point
@@ -133,7 +135,7 @@ def point (p : Placement actualCount) (C : Fin actualCount → Point) : RodVerte
 
 /-- There is one physical interpretation; the old sum type only stores tags. -/
 def position (p : Placement actualCount) (C : Fin actualCount → Point)
-    (v : Hub ⊕ ℕ) : Point := p.point C (Geometry.vertex v)
+    (v : Hub ⊕ ℕ) : Point := p.point C (DiskCovering.N27.Lower.Residual.Geometry.vertex v)
 
 /-- All rods of the geometry share these anchor, center, and witness
 functions. This predicate is independent of the chosen leaf weights. -/
@@ -164,13 +166,13 @@ theorem premises_of_incidence (p : Placement actualCount) (d : Data)
   have swap (u v : Point) : sqDist u v = sqDist v u := by
     dsimp [sqDist]
     ring
-  have hi : OwnerFaceRod.Incidence owns member
-      (Geometry.vertex (d.geometry.endpoints e).1)
-      (Geometry.vertex (d.geometry.endpoints e).2) := by
+  have hi : DiskCovering.Geometry.Rod.OwnerFaceRod.Incidence owns member
+      (DiskCovering.N27.Lower.Residual.Geometry.vertex (d.geometry.endpoints e).1)
+      (DiskCovering.N27.Lower.Residual.Geometry.vertex (d.geometry.endpoints e).2) := by
     rcases hrow : d.geometry.rods.get e with ⟨hub, v⟩
     cases hub <;>
-      simpa only [Geometry.endpoints, hrow, Geometry.vertex, OwnerFaceRod.Incidence] using binding
-  exact OwnerFaceRod.bound (p.point C) sqDist swap anchorBound faceBound hi
+      simpa only [DiskCovering.N27.Lower.Residual.Geometry.endpoints, hrow, DiskCovering.N27.Lower.Residual.Geometry.vertex, DiskCovering.Geometry.Rod.OwnerFaceRod.Incidence] using binding
+  exact DiskCovering.Geometry.Rod.OwnerFaceRod.bound (p.point C) sqDist swap anchorBound faceBound hi
 
 theorem premises_of_full {p : Placement actualCount} {d : Data} {C : Fin actualCount → Point} {s : ℝ}
     (h : p.FullPremises d.geometry C s) : p.Premises d C s := by
@@ -203,14 +205,14 @@ theorem energy_le_sq {p : Placement actualCount} {d : Data} {C : Fin actualCount
       d.weight e * sqDist (p.position C (d.geometry.endpoints e).1)
         (p.position C (d.geometry.endpoints e).2) ≤ d.weight e * s^2 := by
     by_cases he : d.weightNat e = 0
-    · simp [Data.weight, he]
+    · simp [DiskCovering.N27.Lower.Residual.Data.weight, he]
     · have hepos : 0 < d.weightNat e := Nat.pos_of_ne_zero he
       exact mul_le_mul_of_nonneg_left (h e (Or.inr hepos)) (d.weight_nonneg e)
   calc
     p.energy d C ≤ ∑ e, d.weight e * s^2 := by
       unfold energy weightedEnergy
       exact Finset.sum_le_sum (fun e _ => hterm e)
-    _ = s^2 := by rw [← Finset.sum_mul, Data.weight_sum hd, one_mul]
+    _ = s^2 := by rw [← Finset.sum_mul, DiskCovering.N27.Lower.Residual.Data.weight_sum hd, one_mul]
 
 theorem excluded_of_energy_lower {p : Placement actualCount} {d : Data}
     {C : Fin actualCount → Point} {s U : ℝ}
@@ -303,4 +305,4 @@ theorem mapped_three_common_witness {actualCount : ℕ}
 
 
 
-end DiskCovering.N27.Residual
+end DiskCovering.N27.Lower.Residual

@@ -11,7 +11,8 @@ byte tables are computed from the original definitions; the kernel proofs below
 cover every natural mask and width, including truncation and bit order.
 Only the compiled search is replaced. Its logical Bool and all leaves remain
 the original checker, with no external code or new acceptance assumption. -/
-namespace DiskCovering.N11.Frontier11
+namespace DiskCovering.N11.Lower.Classification.Frontier11
+open Frontier.Frontier11 (MaskState bitIndices edgeFaceMasks faceEdgeMasks faceVertexMasks oneBit)
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 4096
@@ -179,4 +180,4 @@ theorem searchFuelBytes_eq (accept : Nat → Bool) (fuel : Nat) (s : MaskState) 
   funext accept fuel s
   exact (searchFuelBytes_eq accept fuel s).symm
 
-end DiskCovering.N11.Frontier11
+end DiskCovering.N11.Lower.Classification.Frontier11

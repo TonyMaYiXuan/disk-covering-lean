@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 @[expose] public section
 
 namespace DiskCovering.N26.Root
+open Geometry.Basic (cross dot vadd vsmul vsub)
 
 noncomputable section
 
@@ -19,7 +20,7 @@ def midpoint : Variables :=
 
 def halfWidth : ℝ := 1 / 10^30
 
-abbrev box := BoxContraction.box midpoint halfWidth
+abbrev box := Exact.Root.BoxContraction.box midpoint halfWidth
 
 def axisReflection (c q : Point) : Point :=
   vsub (vsmul (2 * dot c q / dot c c) c) q

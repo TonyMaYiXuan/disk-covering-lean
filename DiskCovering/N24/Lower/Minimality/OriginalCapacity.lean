@@ -8,13 +8,14 @@ meta import DiskCovering.N24.Lower.Minimality.CapacityBounds
 
 @[expose] public section
 
-namespace DiskCovering.N24.Minimality.OriginalCapacity
-open B14.SupportCircle SupportPrices DiskCovering.SupportCapacity
+namespace DiskCovering.N24.Lower.Minimality.OriginalCapacity
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open B14.SupportCircle DiskCovering.N24.Lower.Minimality.SupportPrices TangentData.SupportPrices Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
-variable {Q : Finset (Fin D.m)} (S : CentralPatchBoundary.Data D.center Q)
+variable {Q : Finset (Fin D.m)} (S : DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data D.center Q)
 
 private theorem groups_pos : 0 < (used D S).card := by
   apply Finset.card_pos.mpr
@@ -49,19 +50,19 @@ theorem repeat_count : (repeated D S).card ≤ min (used D S).card (S.size-(used
 
 /-- The arcs in the resource budget belong to the very same boundary owners used by the rim. -/
 theorem used_arc_budget (hr : D.rho ≤ comparisonRadius) :
-    ((max 0 (1-(D.B-(used D S).card:ℕ)*capQ):ℚ):ℝ) ≤ ∑ j∈used D S, D.arc j := by
+    ((max 0 (1-(D.B-(used D S).card:ℕ)*capQ):ℚ):ℝ) ≤ ∑ j∈used D S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
   have hc : (used D S).card ≤ D.B := by simpa using Finset.card_le_univ (used D S)
-  have hlo := D.boundary.subset_arc_lower (used D S)
+  have hlo := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) (used D S)
     (fun j _ => (actual_arc_domain D hr j).2.trans coarse_arc_bound)
-  have hpos : 0 ≤ ∑ j∈used D S, D.arc j :=
-    Finset.sum_nonneg (fun j _ => (D.arc_pos j).le)
+  have hpos : 0 ≤ ∑ j∈used D S, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j :=
+    Finset.sum_nonneg (fun j _ => ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) j).le)
   simp only [Rat.cast_max, Rat.cast_zero, Rat.cast_sub, Rat.cast_one, Rat.cast_mul,
     Rat.cast_natCast, Nat.cast_sub hc]
   exact max_le hpos hlo
 
 /-- Every numeric row applies to the actual outside-face owner map, including nonconsecutive repetitions. -/
 theorem excludes_with_repetitions (hr : D.rho ≤ comparisonRadius)
-    (hw : (∑ i : Fin S.size, SignedAngle.turn (D.center (S.vertex i))
+    (hw : (∑ i : Fin S.size, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (S.vertex i))
       (D.center (S.vertex (finRotate S.size i)))) = 1)
     (i : Fin 68) (hb : D.B ≤ (capacityRow i).B) 
     (hc : (capacityRow i).groups = (used D S).card)
@@ -79,8 +80,8 @@ theorem excludes_with_repetitions (hr : D.rho ≤ comparisonRadius)
   change (d.groups - N : ℕ) * f.intercept + (N : ℚ) * max f.intercept g.intercept -
     f.price * M < 1 at hnum
   have hphys := mixed_widths D S hr hw
-  have hpoint j : (if (hits D S j).card = 1 then F (rQ:ℝ) (D.arc j) else G (rQ:ℝ) (D.arc j)) ≤
-      (A + (if (hits D S j).card ≠ 1 then H-A else 0)) - P*D.arc j := by
+  have hpoint j : (if (hits D S j).card = 1 then F (rQ:ℝ) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) j) else G (rQ:ℝ) ((Energy.Analytic.RadialStrictVoronoiCover.arc D) j)) ≤
+      (A + (if (hits D S j).card ≠ 1 then H-A else 0)) - P*(Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     by_cases h : (hits D S j).card = 1
     · simp only [h,ite_true,ne_eq,not_true_eq_false,ite_false,add_zero]
       have l := line_sound (tangent_checked d.single) (Or.inl hf) (actual_arc_domain D hr j)
@@ -88,13 +89,13 @@ theorem excludes_with_repetitions (hr : D.rho ≤ comparisonRadius)
       rwa [hf] at l
     · simp only [h,ite_false,ne_eq,not_false_eq_true,ite_true,add_sub_cancel]
       have l := line_sound (tangent_checked d.repeated) (Or.inr (Or.inl hg)) (actual_arc_domain D hr j)
-      change basicCapacity g.kind _ _ ≤ (g.intercept:ℝ)-(g.price:ℝ)*D.arc j at l
+      change basicCapacity g.kind _ _ ≤ (g.intercept:ℝ)-(g.price:ℝ)*(Energy.Analytic.RadialStrictVoronoiCover.arc D) j at l
       rw [hg,←hp] at l
       exact l.trans (sub_le_sub_right (le_max_right _ _) _)
   have hs := hphys.trans (Finset.sum_le_sum (fun j _ => hpoint j))
   rw [Finset.sum_sub_distrib,Finset.sum_add_distrib,←Finset.sum_filter,←Finset.mul_sum] at hs
   simp only [Finset.sum_const,nsmul_eq_mul] at hs
-  have hpay : (M:ℝ) ≤ ∑ j∈used D S,D.arc j := by
+  have hpay : (M:ℝ) ≤ ∑ j∈used D S,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     have count : ((D.B-(used D S).card:ℕ):ℚ) ≤ ((d.B-d.groups:ℕ):ℚ) := by
       rw [←hc]
       exact_mod_cast Nat.sub_le_sub_right hb d.groups
@@ -117,7 +118,7 @@ theorem excludes_with_repetitions (hr : D.rho ≤ comparisonRadius)
   linarith only [hs,ht,hcost,hbudget,sub_mul (d.groups:ℝ) (N:ℝ) A]
 
 theorem excludes_le (hr : D.rho ≤ comparisonRadius)
-    (hw : (∑ i : Fin S.size, SignedAngle.turn (D.center (S.vertex i))
+    (hw : (∑ i : Fin S.size, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (S.vertex i))
       (D.center (S.vertex (finRotate S.size i)))) = 1)
     (i : Fin 68) (hb : D.B ≤ (capacityRow i).B) (hk : (capacityRow i).shells = S.size)
     (hc : (capacityRow i).groups = (used D S).card) : False := by
@@ -125,7 +126,7 @@ theorem excludes_le (hr : D.rho ≤ comparisonRadius)
     simpa only [hc,hk] using repeat_count D S)
 
 theorem excludes (hr : D.rho ≤ comparisonRadius)
-    (hw : (∑ i : Fin S.size, SignedAngle.turn (D.center (S.vertex i))
+    (hw : (∑ i : Fin S.size, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (S.vertex i))
       (D.center (S.vertex (finRotate S.size i)))) = 1)
     (i : Fin 68) (hb : (capacityRow i).B = D.B) (hk : (capacityRow i).shells = S.size)
     (hc : (capacityRow i).groups = (used D S).card) : False :=
@@ -144,7 +145,7 @@ private theorem seven_table_fifteen (g : Fin 7) (hg : 0 < g.val) :
   exact t g hg
 
 theorem fourteen_no_seven (hr : D.rho ≤ comparisonRadius) (hb : D.B=14) (hk : S.size=7)
-    (hw : (∑ i : Fin S.size, SignedAngle.turn (D.center (S.vertex i))
+    (hw : (∑ i : Fin S.size, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (S.vertex i))
       (D.center (S.vertex (finRotate S.size i)))) = 1) : False := by
   have h := groups_le_shells D S
   let g : Fin 8 := ⟨(used D S).card,by omega⟩
@@ -152,7 +153,7 @@ theorem fourteen_no_seven (hr : D.rho ≤ comparisonRadius) (hb : D.B=14) (hk : 
   exact excludes D S hr hw i (hi.trans hb.symm) (hj.trans hk.symm) hl
 
 theorem fifteen_seven_distinct (hr : D.rho ≤ comparisonRadius) (hb : D.B=15) (hk : S.size=7)
-    (hw : (∑ i : Fin S.size, SignedAngle.turn (D.center (S.vertex i))
+    (hw : (∑ i : Fin S.size, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (S.vertex i))
       (D.center (S.vertex (finRotate S.size i)))) = 1) : (used D S).card=7 := by
   have h := groups_le_shells D S
   by_contra hn
@@ -167,7 +168,7 @@ private theorem seven_table_sixteen (g : Fin 7) (hg : 0 < g.val) :
   exact t g hg
 
 theorem sixteen_seven_distinct (hr : D.rho ≤ comparisonRadius) (hb : D.B=16) (hk : S.size=7)
-    (hw : (∑ i : Fin S.size, SignedAngle.turn (D.center (S.vertex i))
+    (hw : (∑ i : Fin S.size, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (S.vertex i))
       (D.center (S.vertex (finRotate S.size i)))) = 1) : (used D S).card=7 := by
   have h := groups_le_shells D S
   by_contra hn
@@ -176,4 +177,4 @@ theorem sixteen_seven_distinct (hr : D.rho ≤ comparisonRadius) (hb : D.B=16) (
   exact excludes D S hr hw i (hi.trans hb.symm) (hj.trans hk.symm) hl
 
 end
-end DiskCovering.N24.Minimality.OriginalCapacity
+end DiskCovering.N24.Lower.Minimality.OriginalCapacity

@@ -8,13 +8,15 @@ public import DiskCovering.N16.Lower.Classification.BoundaryRodCap
 
 /-! Four actual rods bound the exposed width of a shared-owner face. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
+open Geometry.Basic (length length_nonneg length_sq length_vsub_swap length_vsub_triangle sqNorm vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -75,9 +77,9 @@ theorem twoCore_shared_face_short_width (ρ : ℝ) (s : TwoCoreInput ρ)
     Real.sin_nonneg_of_mem_Icc ⟨by positivity, by nlinarith [Real.pi_pos]⟩
   have hlen0 := length_nonneg (vsub q t)
   have hsinLen : 2*Real.sin (Real.pi*a) ≤ length (vsub q t) := by nlinarith
-  have hρ : ρ ≤ (Classification.Input.forceUpper : ℝ) := by
+  have hρ : ρ ≤ (Input.forceUpper : ℝ) := by
     have h := s.radius_lt.trans exactRoot.radius_lt_force_upper
-    simpa [Classification.Input.forceUpper] using le_of_lt h
+    simpa [Input.forceUpper] using le_of_lt h
   have hm := fourRod_sine_margin
   have hρ4 := mul_le_mul_of_nonneg_left hρ (show (0 : ℝ) ≤ 4 by norm_num)
   have hsin : Real.sin (Real.pi*a) < Real.sin (Real.pi*(21143/100000)) := by linarith
@@ -85,4 +87,4 @@ theorem twoCore_shared_face_short_width (ρ : ℝ) (s : TwoCoreInput ρ)
     ha0 ha1 hbranch hsin
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

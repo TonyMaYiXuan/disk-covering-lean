@@ -10,15 +10,15 @@ by `LegalDisk`: actual face adjacency and every actual vertex link are
 connected. The link conclusion follows from the already proved free-edge
 and Euler identities, rather than from an assumed planar embedding. -/
 
-namespace DiskCovering.N12.Classification.BoundaryRoot
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification.BoundaryRoot
+open DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 variable {B I : ℕ} {fs : List Face} {D : LegalDisk B I fs} (r : BoundaryRoot D)
 
 theorem sideFaceGraph_eq_complex (side : Bool) :
-    r.sideFaceGraph side=FiniteComplexGlue.faceGraph (r.sideFaces side) := by
+    r.sideFaceGraph side=DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.faceGraph (r.sideFaces side) := by
   ext f g
   constructor
   · intro hfg
@@ -61,13 +61,13 @@ private theorem triangle_pair_iff {V : Type*} [Fintype V] [DecidableEq V]
   · intro h
     exact ⟨t.edge_endpoint_mem h (by simp),t.edge_endpoint_mem h (by simp)⟩
   · rintro ⟨hx,hy⟩
-    simp only [Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hx hy
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hx hy
     rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
-      simp_all [Triangle.edges,Sym2.eq_swap]
+      simp_all [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges,Sym2.eq_swap]
 
 theorem side_edgeFaceGraph_eq_complex (side : Bool) :
-    DiskCovering.FiniteLinkGraph.faceGraph (fun f e => e ∈ (r.sideTriangle side f).edges)=
-      FiniteComplexGlue.faceGraph (r.sideFaces side) := by
+    DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph (fun f e => e ∈ (r.sideTriangle side f).edges)=
+      DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.faceGraph (r.sideFaces side) := by
   ext f g
   constructor
   · rintro ⟨hne,e,hef,heg⟩
@@ -89,13 +89,13 @@ theorem proper_side_nonempty (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount 
   exact ⟨f⟩
 
 theorem proper_side_faces_connected (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount side) :
-    (FiniteComplexGlue.faceGraph (r.sideFaces side)).Connected := by
+    (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.faceGraph (r.sideFaces side)).Connected := by
   rw [← r.sideFaceGraph_eq_complex]
   exact r.side_faces_connected side (r.proper_side_nonempty side hproper)
 
 theorem side_linkGraph_eq_active (side : Bool) (v : r.SideVertex side) :
-    FiniteComplexGlue.linkGraph (r.sideFaces side) v =
-      activeLinkGraph (r.sideTriangle side) (FiniteComplexGlue.siteGraph (r.sideFaces side)) v := by
+    DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.linkGraph (r.sideFaces side) v =
+      activeLinkGraph (r.sideTriangle side) (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph (r.sideFaces side)) v := by
   ext a b
   constructor
   · rintro ⟨hne,f,hv,ha,hb⟩
@@ -106,8 +106,8 @@ theorem side_linkGraph_eq_active (side : Bool) (v : r.SideVertex side) :
 /-- Euler characteristic one and free-edge elimination rule out a
 nontrivial split of any vertex link in either proper child. -/
 theorem proper_side_links_connected (side : Bool) (hproper : 3 ≤ r.sideBoundaryCount side)
-    (v : r.SideVertex side) : (FiniteComplexGlue.linkGraph (r.sideFaces side) v).Connected := by
-  let G := FiniteComplexGlue.siteGraph (r.sideFaces side)
+    (v : r.SideVertex side) : (DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.linkGraph (r.sideFaces side) v).Connected := by
+  let G := DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.siteGraph (r.sideFaces side)
   have hvalid : ∀ f, (r.sideTriangle side f).Valid G := by
     intro f
     rw [show G=r.sideGraph side from (r.sideGraph_eq_faces side hproper).symm]
@@ -119,7 +119,7 @@ theorem proper_side_links_connected (side : Bool) (hproper : 3 ≤ r.sideBoundar
     intro x y hxy
     obtain ⟨_,f,hx,hy⟩ := hxy
     exact ⟨f,hx,hy⟩
-  have hfaces : (DiskCovering.FiniteLinkGraph.faceGraph
+  have hfaces : (DiskCovering.Geometry.FiniteComplex.FiniteLinkGraph.faceGraph
       (fun f e => e ∈ (r.sideTriangle side f).edges)).Connected := by
     rw [r.side_edgeFaceGraph_eq_complex]
     exact r.proper_side_faces_connected side hproper
@@ -132,7 +132,7 @@ theorem proper_side_links_connected (side : Bool) (hproper : 3 ≤ r.sideBoundar
   have hneighbor : ∃ x, G.Adj v x := by
     obtain ⟨f,hf⟩ := hvertex v
     have ht := hvalid f
-    simp only [Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hf
+    simp only [DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,Finset.mem_insert,Finset.mem_singleton] at hf
     rcases hf with rfl | rfl | rfl
     · exact ⟨(r.sideTriangle side f).b,ht.1⟩
     · exact ⟨(r.sideTriangle side f).c,ht.2.1⟩
@@ -141,4 +141,4 @@ theorem proper_side_links_connected (side : Bool) (hproper : 3 ≤ r.sideBoundar
   exact activeLinkGraph_connected (r.sideTriangle side) G hvalid v hneighbor hreach
 
 end
-end DiskCovering.N12.Classification.BoundaryRoot
+end DiskCovering.N12.Lower.Classification.BoundaryRoot

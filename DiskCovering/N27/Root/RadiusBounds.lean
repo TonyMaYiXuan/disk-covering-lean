@@ -1,10 +1,12 @@
 module
 
-public import DiskCovering.N27.Root.Target
-import all DiskCovering.N27.Root.Target
-import DiskCovering.N27.Root.Existence
+public import DiskCovering.N27.Configuration
+import DiskCovering.N27.Root.Radius
+import DiskCovering.N27.Root.Isolation
 
 namespace DiskCovering.N27
+
+public theorem radius_pos : 0 < radius := Root.radius_pos
 
 /-- Closed bounds obtained from the radius coordinate of the certified root box. -/
 public theorem radius_bounds : 0.23079558957419143670 ≤ radius ∧

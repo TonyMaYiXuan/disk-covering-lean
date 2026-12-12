@@ -5,7 +5,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.QuarticSimplex
+namespace DiskCovering.Energy.Simplex.QuarticSimplex
 
 open scoped BigOperators
 
@@ -128,4 +128,4 @@ theorem midpointMap_cover (a b : I) (hab : a ≠ b) (x : I → ℝ)
 
 end
 end Midpoint
-end DiskCovering.QuarticSimplex
+end DiskCovering.Energy.Simplex.QuarticSimplex

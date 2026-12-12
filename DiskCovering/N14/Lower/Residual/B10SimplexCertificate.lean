@@ -4,7 +4,7 @@ public import DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage
 
 @[expose] public section
 
-namespace DiskCovering.N14.Residual.B10Simplex
+namespace DiskCovering.N14.Lower.Residual.B10Simplex
 open scoped BigOperators
 
 -- A single fixed index map reads exactly the original 55 signed entries.
@@ -44,13 +44,13 @@ theorem coefficient_symm (c : Certificate) (i j : Fin 10) :
 all 55 pairs for the positive case. It proves the whole closed simplex. -/
 theorem sound (c : Certificate) (hc : check c = true)
     (x : Fin 10 → ℝ) (hx0 : ∀ i, 0 ≤ x i) (hx : ∑ i, x i = 1) :
-    (margin : ℝ) ≤ QuadraticSimplexAverage.evaluate
+    (margin : ℝ) ≤ DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage.evaluate
       (fun i j => (coefficient c i j : ℝ)) x := by
   cases hb : c.cubic with
   | false =>
       simp only [check, hb, Bool.false_eq_true, ite_false] at hc
       have hchecked := of_decide_eq_true hc
-      apply QuadraticSimplexAverage.lower _ x _ hx0 hx
+      apply DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage.lower _ x _ hx0 hx
       intro i j
       by_cases hij : i ≤ j
       · exact_mod_cast hchecked i j hij
@@ -59,11 +59,11 @@ theorem sound (c : Certificate) (hc : check c = true)
   | true =>
       simp only [check, hb, ite_true] at hc
       have hchecked := of_decide_eq_true hc
-      apply QuadraticSimplexAverage.triple_lower _ x _ hx0 hx
-      apply QuadraticSimplexAverage.all_triples_of_sorted
+      apply DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage.triple_lower _ x _ hx0 hx
+      apply DiskCovering.N14.Lower.Energy.QuadraticSimplexAverage.all_triples_of_sorted
       · intro i j
         exact_mod_cast coefficient_symm c i j
       · intro i j k hij hjk
         exact_mod_cast hchecked i j k hij hjk
 
-end DiskCovering.N14.Residual.B10Simplex
+end DiskCovering.N14.Lower.Residual.B10Simplex

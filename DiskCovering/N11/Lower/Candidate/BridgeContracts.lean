@@ -11,9 +11,11 @@ root or Bernstein input satisfies them. RootHypotheses contains explicit
 same-root hypotheses. ProposalDomainBounds is a continuous theorem output,
 never a field of a finite numerical certificate. -/
 
-namespace DiskCovering.N11.CandidateBridgeContracts11
+namespace DiskCovering.N11.Lower.Candidate.CandidateBridgeContracts11
+open Geometry.Basic (dot)
+open Energy.Graph (divergence weightedForce)
 open scoped BigOperators
-open Candidate CandidateSemantics11 CandidatePerturbation11
+open DiskCovering.N11.Lower.Candidate.CandidateSemantics11 DiskCovering.N11.Lower.Candidate.CandidatePerturbation11
 noncomputable section
 
 /-- The root layer must prove these facts for one and the same weighted
@@ -23,7 +25,7 @@ structure RootHypotheses (w : Edge → ℝ) (θstar : Angle) (zstar : Node → P
   weight_pos : ∀ e, 0 < w e
   weight_sum : ∑ e, w e = 1
   weight_enclosure : ∀ e,
-    |w e - CandidateResponse11.weights CandidateResponse11.actual e| ≤ 1/10^35
+    |w e - DiskCovering.N11.Lower.Candidate.CandidateResponse11.weights DiskCovering.N11.Lower.Candidate.CandidateResponse11.actual e| ≤ 1/10^35
   target_enclosure : |radius^2 - (proposalSquaredRadius : ℝ)| ≤ 1/10^20
   domain : OrderedDomain θstar
   anchors : AnchorAgreement zstar θstar
@@ -41,11 +43,11 @@ CandidatePerturbation11. -/
 structure ProposalDomainBounds : Prop where
   curvature : ∀ θ : Angle, OrderedDomain θ → ∀ h : Fin 8 → ℝ,
     (1/10000 : ℝ) * (∑ i, h i^2) ≤
-      SimplexBernstein.quadraticForm (hessian proposalRawCoefficients θ) h
+      Energy.Simplex.SimplexBernstein.quadraticForm (hessian proposalRawCoefficients θ) h
   rods : ∀ θ : Angle, OrderedDomain θ → ∀ e : Edge,
     sqDist (realization proposalResponse θ (edges e).1)
       (realization proposalResponse θ (edges e).2) ≤
         rodSquaredFactor * (proposalSquaredRadius : ℝ) - 1/1000
 
 end
-end DiskCovering.N11.CandidateBridgeContracts11
+end DiskCovering.N11.Lower.Candidate.CandidateBridgeContracts11

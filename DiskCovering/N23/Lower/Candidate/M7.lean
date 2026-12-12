@@ -6,7 +6,7 @@ public import DiskCovering.N23.Lower.Residual.Directory.Checked
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! The complete B15 cap-free seven-spoke branch.
 
@@ -16,17 +16,18 @@ annulus or wheel source. Its original rods are then realized by the same
 physical centers, face witnesses and common circle frame. The remaining
 fan pattern goes to the full-angle-domain 99-rod lower theorem.
 -/
-namespace DiskCovering.N23.Candidate
-open Classification Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Candidate
+open Root (boundary)
+open DiskCovering.N23.Lower.Classification Classification.StrictVoronoiCover
 noncomputable section
 
 namespace ActualWheelDiagram.Data
-variable {D : StrictVoronoiCover} (P : ActualWheelDiagram.Data D)
+variable {D : StrictVoronoiCover} (P : DiskCovering.N23.Lower.Candidate.ActualWheelDiagram.Data D)
 
 include P in
 theorem radius_le : radius ≤ D.rho := by
-  rcases WheelCatalogue.classification P.fan P.fan_admissible with hf | ⟨s,hs,M⟩
-  · apply ActualWheel.radius_le_of_m7 D P.boundary P.rim P.deep P.outside P.caps P.degree
+  rcases DiskCovering.N23.Lower.Candidate.WheelCatalogue.classification P.fan P.fan_admissible with hf | ⟨s,hs,M⟩
+  · apply DiskCovering.N23.Lower.Candidate.ActualWheel.radius_le_of_m7 D P.boundary P.rim P.deep P.outside P.caps P.degree
     intro i
     have h := hf (Fin.cast P.rim i)
     have he : P.rimIndex (Fin.cast P.rim i) = i := Fin.ext rfl
@@ -35,7 +36,7 @@ theorem radius_le : radius ≤ D.rho := by
     exact h
   · obtain ⟨record,hchecked,hsource⟩ := Residual.Directory.all_sources_certified s hs
     have impossible : False := by
-      apply Residual.excludes record hchecked D.radius_nonneg D.rho_lt.le
+      apply DiskCovering.N23.Lower.Residual.excludes record hchecked D.radius_nonneg D.rho_lt.le
       rw [hsource]
       exact P.sourceGeometry M
     exact impossible.elim
@@ -56,4 +57,4 @@ theorem b15_m7_strict_impossible (D : StrictVoronoiCover)
   (not_le_of_gt hρ) (radius_le_of_b15_m7 D hB hc hm)
 
 end
-end DiskCovering.N23.Candidate
+end DiskCovering.N23.Lower.Candidate

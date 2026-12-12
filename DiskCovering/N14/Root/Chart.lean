@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N14.Root.Isolation
-public import DiskCovering.N14.Configuration
+public import DiskCovering.N14.Root.Frame
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 

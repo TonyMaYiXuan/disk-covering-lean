@@ -7,7 +7,9 @@ public import DiskCovering.Energy.Graph.GraphEnergy
 
 /-! Direct Gram identity -> actual auxiliary-rod lower bound.
 No elimination, inverse, connectivity, or strict pivot condition is used. -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
+open DiskCovering.Energy.Graph (weightedEnergy weightedEnergy_le)
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsub)
 open scoped BigOperators
 
 noncomputable section
@@ -87,9 +89,9 @@ theorem anchorIncidence_sum {B : ℕ} (hB : B ≤ 31)
     _ = _ := by simp [Finset.sum_sub_distrib, Finset.sum_ite_eq']
 
 theorem graphMatrix_quad {B : ℕ} (g : GraphCertificate B) (x : Node → ℝ) :
-    GramDomination.quad (fun i j => (graphMatrix g i j : ℝ)) x =
+    DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (graphMatrix g i j : ℝ)) x =
       ∑ e, (g.weight e : ℝ)*(x (g.edges e).1-x (g.edges e).2)^2 := by
-  have h := GramDomination.quad_gram_identity
+  have h := DiskCovering.Energy.Graph.GramDomination.quad_gram_identity
     (fun i j => (graphMatrix g i j : ℝ))
     (fun e i => (incidence g e i : ℝ)) (fun e => (g.weight e : ℝ))
     (by intro i j; simp [graphMatrix]) x
@@ -97,10 +99,10 @@ theorem graphMatrix_quad {B : ℕ} (g : GraphCertificate B) (x : Node → ℝ) :
 
 theorem anchorMatrix_quad {B : ℕ} (hB : B ≤ 31)
     (g : GraphCertificate B) (x : Node → ℝ) :
-    GramDomination.quad (fun i j => (anchorMatrix g i j : ℝ)) x =
+    DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (anchorMatrix g i j : ℝ)) x =
       ∑ a, ∑ b, ((g.conductance a b : ℝ)/2)*
         (x (graphSoundAnchorNode hB a)-x (graphSoundAnchorNode hB b))^2 := by
-  have h := GramDomination.quad_gram_identity
+  have h := DiskCovering.Energy.Graph.GramDomination.quad_gram_identity
     (fun i j => (anchorMatrix g i j : ℝ))
     (fun ab : Fin B × Fin B => fun i => (anchorIncidence ab.1 ab.2 i : ℝ))
     (fun ab : Fin B × Fin B => (g.conductance ab.1 ab.2 : ℝ)/2)
@@ -112,7 +114,7 @@ theorem checkGraph_parts {B : ℕ} (g : GraphCertificate B)
     (((∀ e, 0 ≤ g.weight e) ∧ (∑ e, g.weight e = 1)) ∧
       (∀ a b, 0 ≤ g.conductance a b ∧
         (¬ a.val < b.val → g.conductance a b = 0))) ∧
-      GramDomination.check (fun i j => graphMatrix g i j-anchorMatrix g i j)
+      DiskCovering.Energy.Graph.GramDomination.check (fun i j => graphMatrix g i j-anchorMatrix g i j)
         g.gram = true := by
   have hparts : checkGraphShape g = true ∧ checkGraphMatrix g = true := by
     simpa only [checkGraph, Bool.and_eq_true] using hc
@@ -267,9 +269,9 @@ theorem checkGraph_parts {B : ℕ} (g : GraphCertificate B)
     simpa only [decide_eq_true_eq] using hfactor
   have hpivotBool : decide (∀ k, 0 ≤ g.gram.pivot k) = true := by
     simpa only [decide_eq_true_eq] using hpivot
-  have hgramCheck : GramDomination.check
+  have hgramCheck : DiskCovering.Energy.Graph.GramDomination.check
       (fun i j => graphMatrix g i j-anchorMatrix g i j) g.gram = true := by
-    simp [GramDomination.check, hfactorBool, hpivotBool]
+    simp [DiskCovering.Energy.Graph.GramDomination.check, hfactorBool, hpivotBool]
   exact ⟨⟨⟨hweights, hweightSum⟩, hconductance⟩, hgramCheck⟩
 
 theorem checkGraph_gram_sound {B : ℕ} (hB : B ≤ 31)
@@ -280,9 +282,9 @@ theorem checkGraph_gram_sound {B : ℕ} (hB : B ≤ 31)
       (∑ a, ∑ b, ((g.conductance a b : ℝ)/2)*
         (x (graphSoundAnchorNode hB a)-x (graphSoundAnchorNode hB b))^2) ≤
       ∑ e, (g.weight e : ℝ)*(x (g.edges e).1-x (g.edges e).2)^2 := by
-    have h := GramDomination.check_sound _ g.gram hp.2 x
+    have h := DiskCovering.Energy.Graph.GramDomination.check_sound _ g.gram hp.2 x
     simp only [Rat.cast_sub] at h
-    rw [GramDomination.quad_sub, graphMatrix_quad, anchorMatrix_quad hB] at h
+    rw [DiskCovering.Energy.Graph.GramDomination.quad_sub, graphMatrix_quad, anchorMatrix_quad hB] at h
     exact sub_nonneg.mp h
   have hx := hcoord (fun i => (z i).1)
   have hy := hcoord (fun i => (z i).2)
@@ -318,17 +320,17 @@ theorem graphEnergy_le {B : ℕ} (g : GraphCertificate B)
 /-- Every positive edge is checked against the actual completeEdges list.
 The source's natural indices are used literally, with no modulo wrapping. -/
 theorem realized_anchorEnergy_le {B : ℕ} (hB : B ≤ 31)
-    (c : ResidualGeometry.CaseData) (g : GraphCertificate B)
+    (c : DiskCovering.N11.Lower.Residual.ResidualGeometry.CaseData) (g : GraphCertificate B)
     (hb : checkBinding c g = true) (hg : checkGraph g = true)
-    (θ : ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
-    (hr : ResidualGeometry.Realization c θ z ρ) :
+    (θ : DiskCovering.N11.Lower.Residual.ResidualGeometry.Angle) (z : ℕ → Point) (ρ : ℝ)
+    (hr : DiskCovering.N11.Lower.Residual.ResidualGeometry.Realization c θ z ρ) :
     anchorEnergy hB g (fun i => z i.val) ≤ ρ^2 := by
-  have he : (c.boundaryCount = B ∧ ResidualGeometry.nodeCount c = 31) ∧
+  have he : (c.boundaryCount = B ∧ DiskCovering.N11.Lower.Residual.ResidualGeometry.nodeCount c = 31) ∧
       (∀ e, ((g.edges e).1.val,(g.edges e).2.val) ∈
-        ResidualGeometry.completeEdges c) := by
+        DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges c) := by
     simpa only [checkBinding, Bool.and_eq_true, decide_eq_true_eq] using hb
   exact (checkGraph_gram_sound hB g hg _).trans
     (graphEnergy_le g hg _ ρ hr.1 (fun e => hr.2.2.2 _ (he.2 e)))
 
 end
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

@@ -10,8 +10,8 @@ Recovery uses only the root label, the interior subset, and the two complete
 child face sets. Thus it is independent of the component construction and
 of the order chosen to enumerate faces. -/
 
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification
+open DiskCovering.N12.Lower.Energy.Metric
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -125,7 +125,7 @@ theorem child_face_restored (side : Bool) (f : r.SideFace side) :
       faceVertices (fs.get f.val) := by
   have hmap : (r.childFaceSets side f).image (fun x => (r.sideOldLabels side x).val) =
       (r.sideFaces side f).image (fun x => (r.sideCollapse side x).val) := by
-    rw [childFaceSets,FiniteComplexGlue.mappedFaces,Finset.map_eq_image,Finset.image_image]
+    rw [childFaceSets,DiskCovering.N12.Lower.Geometry.FiniteComplexGlue.mappedFaces,Finset.map_eq_image,Finset.image_image]
     apply congrArg (fun g : r.SideVertex side → ℕ => (r.sideFaces side f).image g)
     funext x
     change (r.sideCollapse side ((r.sideLabelEquiv side)
@@ -138,7 +138,7 @@ theorem child_face_restored (side : Bool) (f : r.SideFace side) :
       rfl
     _ = _ := by
       rw [r.sideFaces_collapse_image]
-      simp [LegalDisk.triangle,DiskCovering.FiniteLinkEuler.Triangle.vertices,faceVertices]
+      simp [DiskCovering.N12.Lower.Classification.LegalDisk.triangle,DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.vertices,faceVertices]
 
 theorem childRows_restored_image (side : Bool) :
     mappedFaceImage (r.sideOldLabels side) (r.childRows side) =
@@ -209,4 +209,4 @@ theorem restore_pure_labels : faceImage fs =
 
 end BoundaryRoot
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

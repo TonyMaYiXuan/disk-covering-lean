@@ -9,12 +9,12 @@ meta import DiskCovering.N16.Lower.Classification.WeightedAnchor
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -36,8 +36,8 @@ def qCellCheck (c : QCell) : Bool :=
     c.weight^2+(1-c.weight)^2+2*c.weight*(1-c.weight)*c.cosUpper ≤ c.normUpper^2 ∧
     (9-8*c.weight)*(37/120 : ℚ)^2 < 1+c.radial^2-2*c.normUpper*c.radial ∧
     (37/120 : ℚ)^2 < (c.radial-37/120)^2*c.sinLower^2) &&
-  RationalTrig.checkCosTurn c.lo (-2) c.cosUpper &&
-  RationalTrig.checkSinTurn ((865/1000-3*c.hi)/2) c.sinLower 2
+  Exact.Interval.RationalTrig.checkCosTurn c.lo (-2) c.cosUpper &&
+  Exact.Interval.RationalTrig.checkSinTurn ((865/1000-3*c.hi)/2) c.sinLower 2
 
 def qCells (i : Fin 28) : QCell :=
   match i.val with
@@ -121,8 +121,8 @@ theorem qCell_sound (c : QCell) (h : qCellCheck c = true) :
     push_cast at h'
     norm_num at h' ⊢
     exact h'
-  · exact (RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
-  · exact (RationalTrig.sinTurnBounds_sound _ _ _ hsin).1
+  · exact (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ hcos).2
+  · exact (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hsin).1
 
 theorem qCells_cover (a : ℝ) (ha : 113/600 ≤ a) (hb : a ≤ 21143/100000) :
     ∃ i : Fin 28, ((qCells i).lo : ℝ) ≤ a ∧ a ≤ ((qCells i).hi : ℝ) := by
@@ -183,4 +183,4 @@ theorem qCells_cover (a : ℝ) (ha : 113/600 ≤ a) (hb : a ≤ 21143/100000) :
   · refine ⟨27, ?_, ?_⟩ <;> norm_num [qCells] <;> linarith
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

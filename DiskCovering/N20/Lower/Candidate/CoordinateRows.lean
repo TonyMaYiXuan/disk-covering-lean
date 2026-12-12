@@ -9,11 +9,12 @@ Every free Cartesian coordinate is retained.  No modulo indexing or geometric
 normalization is used to identify two different vertices.
 -/
 
-namespace DiskCovering.N20.CoordinateRows
+namespace DiskCovering.N20.Lower.Candidate.CoordinateRows
+open Geometry.Basic (dot sqNorm vsub)
 
 open scoped BigOperators Matrix
-open DiskCovering.N20
-open DiskCovering.Interval
+
+open Exact.Interval
 
 abbrev Vertex := Fin 52
 abbrev Coord := Fin 102
@@ -112,32 +113,32 @@ noncomputable def anchorJacobian (z : Vertex → Point) (a : Anchor) (j : Coord)
 theorem rodJacobian_action (edges : Rod → Vertex × Vertex) (z : Vertex → Point)
     (e : Rod) (x : Coord → ℝ) :
     (∑ j, rodJacobian edges z e j * x j) =
-      AnchorIsolation.rodDerivative (fun e => (edges e).1) (fun e => (edges e).2)
+      DiskCovering.N20.Lower.Candidate.AnchorIsolation.rodDerivative (fun e => (edges e).1) (fun e => (edges e).2)
         z (lift x) e := by
   simp only [rodJacobian, add_mul, mul_assoc, Finset.sum_add_distrib,
     ← Finset.mul_sum, rodRow_action]
-  dsimp [AnchorIsolation.rodDerivative, dot, vsub, lift]
+  dsimp [DiskCovering.N20.Lower.Candidate.AnchorIsolation.rodDerivative, dot, vsub, lift]
 
 theorem anchorJacobian_action (z : Vertex → Point) (a : Anchor) (x : Coord → ℝ) :
     (∑ j, anchorJacobian z a j * x j) =
-      AnchorIsolation.anchorDerivative anchor z (lift x) a := by
+      DiskCovering.N20.Lower.Candidate.AnchorIsolation.anchorDerivative anchor z (lift x) a := by
   simp only [anchorJacobian, add_mul, mul_assoc, Finset.sum_add_distrib,
     ← Finset.mul_sum]
-  dsimp [AnchorIsolation.anchorDerivative, dot, lift, linear, anchorRow]
+  dsimp [DiskCovering.N20.Lower.Candidate.AnchorIsolation.anchorDerivative, dot, lift, linear, anchorRow]
 
 noncomputable def matrix (edges : Rod → Vertex × Vertex) (z : Vertex → Point)
     (w : Rod → ℝ) (mu : Anchor → ℝ) : Matrix Coord Coord ℝ :=
-  GramBounds.augmentedMatrix
+  DiskCovering.N20.Lower.Candidate.GramBounds.augmentedMatrix
     (fun e j => (rodRow edges 0 e j : ℝ)) (fun e j => (rodRow edges 1 e j : ℝ))
     (fun a j => (anchorRow 0 a j : ℝ)) (fun a j => (anchorRow 1 a j : ℝ))
     (rodJacobian edges z) (anchorJacobian z) w mu (9/1000) 200 (11/25000)
 
 theorem matrix_represents (edges : Rod → Vertex × Vertex) (z : Vertex → Point)
     (w : Rod → ℝ) (mu : Anchor → ℝ) (x : Coord → ℝ) :
-    IntervalPositive.quadratic (matrix edges z w mu) x =
-      AnchorIsolation.augmentedForm (fun e => (edges e).1) (fun e => (edges e).2)
+    DiskCovering.N20.Lower.Candidate.IntervalPositive.quadratic (matrix edges z w mu) x =
+      DiskCovering.N20.Lower.Candidate.AnchorIsolation.augmentedForm (fun e => (edges e).1) (fun e => (edges e).2)
         anchor z w mu (9/1000) 200 (11/25000) (lift x) := by
-  apply GramBounds.augmentedMatrix_represents
+  apply DiskCovering.N20.Lower.Candidate.GramBounds.augmentedMatrix_represents
   · intro e; exact rodRow_action edges 0 e x
   · intro e; exact rodRow_action edges 1 e x
   · intro a; rfl
@@ -146,9 +147,9 @@ theorem matrix_represents (edges : Rod → Vertex × Vertex) (z : Vertex → Poi
   · intro a; exact anchorJacobian_action z a x
 
 theorem positive_augmented_of_matrix (edges : Rod → Vertex × Vertex) (z : Vertex → Point)
-    (w : Rod → ℝ) (mu : Anchor → ℝ) (h : IntervalPositive.Positive (matrix edges z w mu)) :
+    (w : Rod → ℝ) (mu : Anchor → ℝ) (h : DiskCovering.N20.Lower.Candidate.IntervalPositive.Positive (matrix edges z w mu)) :
     ∀ d : Vertex → Point, d 0 = (0, 0) → d ≠ 0 →
-      0 < AnchorIsolation.augmentedForm (fun e => (edges e).1) (fun e => (edges e).2)
+      0 < DiskCovering.N20.Lower.Candidate.AnchorIsolation.augmentedForm (fun e => (edges e).1) (fun e => (edges e).2)
         anchor z w mu (9/1000) 200 (11/25000) d := by
   intro d hd0 hd
   have hp := h (vectorOf d) (vectorOf_ne_zero d hd0 hd)
@@ -169,7 +170,7 @@ def anchorJacobianBounds (z : Vertex → Fin 2 → Bounds) (a : Anchor) (j : Coo
 
 def matrixBounds (edges : Rod → Vertex × Vertex) (z : Vertex → Fin 2 → Bounds)
     (w : Rod → Bounds) (mu : Anchor → Bounds) : Matrix Coord Coord Bounds :=
-  GramBounds.augmentedBounds
+  DiskCovering.N20.Lower.Candidate.GramBounds.augmentedBounds
     (fun e j => pointBounds (rodRow edges 0 e j))
     (fun e j => pointBounds (rodRow edges 1 e j))
     (fun a j => pointBounds (anchorRow 0 a j))
@@ -198,7 +199,7 @@ theorem matrixBounds_contains (edges : Rod → Vertex × Vertex)
       (scaleBounds_contains (hzx (anchor a)) (anchorRow 0 a j))
       (scaleBounds_contains (hzy (anchor a)) (anchorRow 1 a j))) 2
     simpa only [anchorJacobianBounds, anchorJacobian, Rat.cast_ofNat, mul_comm] using h
-  have hh := GramBounds.augmentedBounds_contains
+  have hh := DiskCovering.N20.Lower.Candidate.GramBounds.augmentedBounds_contains
     (fun e j => pointBounds (rodRow edges 0 e j))
     (fun e j => pointBounds (rodRow edges 1 e j))
     (fun a j => pointBounds (anchorRow 0 a j))
@@ -215,7 +216,7 @@ theorem matrixBounds_contains (edges : Rod → Vertex × Vertex)
 def certificate (edges : Rod → Vertex × Vertex) (zb : Vertex → Fin 2 → Bounds)
     (wb : Rod → Bounds) (mb : Anchor → Bounds) (R : Matrix Coord Coord ℚ)
     (L : Matrix Coord Coord Bounds) :
-    IntervalPositive.Certificate 102 :=
+    DiskCovering.N20.Lower.Candidate.IntervalPositive.Certificate 102 :=
   ⟨matrixBounds edges zb wb mb, R, L⟩
 
 /-- End-to-end semantic consumer for a candidate isolation certificate.
@@ -229,7 +230,7 @@ theorem certified_isolation
     (hzx : ∀ v, Contains (zb v 0) (zStar v).1)
     (hzy : ∀ v, Contains (zb v 1) (zStar v).2)
     (hwb : ∀ e, Contains (wb e) (w e)) (hmb : ∀ a, Contains (mb a) (mu a))
-    (hc : IntervalPositive.check (certificate edges zb wb mb R L) = true)
+    (hc : DiskCovering.N20.Lower.Candidate.IntervalPositive.check (certificate edges zb wb mb R L) = true)
     (hcontact : ∀ e, sqDist (zStar (edges e).1) (zStar (edges e).2) = t)
     (hrod : ∀ e, sqDist (z (edges e).1) (z (edges e).2) ≤ t)
     (hunitStar : ∀ a, sqNorm (zStar (anchor a)) = 1)
@@ -237,19 +238,19 @@ theorem certified_isolation
     (hfixed : z 0 = zStar 0)
     (hw : ∀ e, 0 ≤ w e) (hm : ∀ a, -(9/1000 : ℝ) ≤ mu a)
     (hs : ∀ d : Vertex → Point, d 0 = (0, 0) →
-      (∑ e, w e * AnchorIsolation.rodDerivative
+      (∑ e, w e * DiskCovering.N20.Lower.Candidate.AnchorIsolation.rodDerivative
         (fun e => (edges e).1) (fun e => (edges e).2) zStar d e) +
-      (∑ a, mu a * AnchorIsolation.anchorDerivative anchor zStar d a) = 0)
-    (hball : AnchorIsolation.anchorSquare anchor (AnchorIsolation.displacement z zStar)
+      (∑ a, mu a * DiskCovering.N20.Lower.Candidate.AnchorIsolation.anchorDerivative anchor zStar d a) = 0)
+    (hball : DiskCovering.N20.Lower.Candidate.AnchorIsolation.anchorSquare anchor (DiskCovering.N20.Lower.Candidate.AnchorIsolation.displacement z zStar)
       ≤ (11/100 : ℝ)^2) : z = zStar := by
-  have hmpos : IntervalPositive.Positive (matrix edges zStar w mu) :=
-    IntervalPositive.check_sound (certificate edges zb wb mb R L) (matrix edges zStar w mu)
+  have hmpos : DiskCovering.N20.Lower.Candidate.IntervalPositive.Positive (matrix edges zStar w mu) :=
+    DiskCovering.N20.Lower.Candidate.IntervalPositive.check_sound (certificate edges zb wb mb R L) (matrix edges zStar w mu)
       (matrixBounds_contains edges zb wb mb zStar w mu hzx hzy hwb hmb) hc
-  exact AnchorIsolation.realization_eq_of_anchor_ball
+  exact DiskCovering.N20.Lower.Candidate.AnchorIsolation.realization_eq_of_anchor_ball
     (fun e => (edges e).1) (fun e => (edges e).2) anchor 0 zStar z w mu
     t (9/1000) 200 (11/25000) (11/100)
     hcontact hrod hunitStar hunit hfixed hw hm (by norm_num) (by norm_num) hs
     (positive_augmented_of_matrix edges zStar w mu hmpos) hball
-    AnchorIsolation.isolation_constants20.le
+    DiskCovering.N20.Lower.Candidate.AnchorIsolation.isolation_constants20.le
 
-end DiskCovering.N20.CoordinateRows
+end DiskCovering.N20.Lower.Candidate.CoordinateRows

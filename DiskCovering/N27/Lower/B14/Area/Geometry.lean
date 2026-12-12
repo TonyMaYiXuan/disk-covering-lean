@@ -1,12 +1,13 @@
 module
 
 public import DiskCovering.Energy.Graph.PhysicalGram
-public import DiskCovering.N27.Lower.Constants
+public import DiskCovering.N27.Root.Constants
 public import DiskCovering.Geometry.Basic.Planar
 
 @[expose] public section
 
-namespace DiskCovering.N27.Area.B14
+namespace DiskCovering.N27.Lower.B14.Area.B14Part
+open Geometry.Basic (cross length)
 
 def triangleQ : ℚ := 12990381057/10000000000
 def lowerQ : ℚ := 30323/10000
@@ -30,9 +31,9 @@ def rods (strip : Bool) (word : List Nat) : List (Nat × Nat) :=
   let boundary := (List.range 14).flatMap fun i => [(i,14+i),(i,14+(i+1)%14)]
   boundary ++ ((faces strip word).zipIdx.flatMap fun f => f.1.map fun v => (28+k+f.2,v))
 
-def labels (e : Physical.Edge 80) : Nat × Nat := (e.1.val,e.2.val)
+def labels (e : Energy.Graph.Physical.Edge 80) : Nat × Nat := (e.1.val,e.2.val)
 
 noncomputable def polygon (count first : Nat) (z : Nat → Point) : ℝ :=
   ((cycleEdges count first).map (fun e => cross (z e.1) (z e.2))).sum/2
 
-end DiskCovering.N27.Area.B14
+end DiskCovering.N27.Lower.B14.Area.B14Part

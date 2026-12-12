@@ -17,10 +17,11 @@ can be chosen with both footprints nontrivial; the zero case belongs to the
 continuous maximization reduction, not to the circle-triangle identity.
 -/
 
-namespace DiskCovering.TouchingTwoDiskArc
+namespace DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
+open DiskCovering.Geometry.Basic (cross length sqNorm vsub)
 
-open RelativeBoundaryAngle CircleTriangleSine UnitArcView
-open VectorAngle TwoDiskViewCalculus TwoDiskArcCalculus
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle Circle.CircleTriangleSine DiskCovering.Geometry.Wheel.UnitArcView
+open Basic.VectorAngle DiskCovering.Geometry.Wheel.TwoDiskViewCalculus DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
 noncomputable section
 
 theorem smaller_chord_of_behind {p : Point} {x theta : ℝ}
@@ -102,4 +103,4 @@ theorem height_le_length_of_longer_touching_pair {p cL cR : Point} {Q x y theta 
     hpunit hpL hpR hA hJL hJR hB)
 
 end
-end DiskCovering.TouchingTwoDiskArc
+end DiskCovering.Geometry.Wheel.TouchingTwoDiskArc

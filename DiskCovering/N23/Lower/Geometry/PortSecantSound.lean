@@ -9,14 +9,15 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPhase
 /-! Complete phase and physical-arc soundness of the fixed port table.
 Convexity in the true sine value extends the nine node bounds, and a
 concave sine tangent bounds every phase in each of the eight segments. -/
-namespace DiskCovering.N23.Geometry.PortSecantCertificate
+namespace DiskCovering.N23.Lower.Geometry.PortSecantCertificate
+open Root (U)
 
-open SupportCapacity DiskCovering.Interval SupportCapacity.TangentCertificate
+open Energy.SupportCapacity Exact.Interval Energy.SupportCapacity.TangentCertificate
 noncomputable section
 
 def shadow (d : Certificate) (a t : ℝ) : ℝ :=
-  ((d.coefficient : ℝ)*VariableShadow.value (1+t) a+
-    (d.narrow : ℝ)*VariableShadow.value 1 a)/4+(d.constant : ℝ)+(d.sineTerm : ℝ)*t
+  ((d.coefficient : ℝ)*DiskCovering.N23.Lower.Geometry.VariableShadow.value (1+t) a+
+    (d.narrow : ℝ)*DiskCovering.N23.Lower.Geometry.VariableShadow.value 1 a)/4+(d.constant : ℝ)+(d.sineTerm : ℝ)*t
 
 theorem nonnegative {d : Certificate} (h : check d = true) :
     (0 : ℝ) ≤ d.coefficient ∧ (0 : ℝ) ≤ d.narrow ∧ (0 : ℝ) ≤ d.sineTerm := by
@@ -45,9 +46,9 @@ theorem node_bound {d : Certificate} (h : check d = true) (i : Fin 9)
     have hc' : (1 : ℝ)+(sineUpper (d.nodes i) : ℝ) ≤ ((d.nodes i).wide.span : ℝ) := by
       exact_mod_cast hc
     linarith only [hclip,hc']
-  have hwide := (VariableShadow.mono_span ha hspan').trans
-    (VariableShadowCertificate.affine_bound hw ha)
-  have hnarrow := VariableShadowCertificate.affine_bound hN ha
+  have hwide := (DiskCovering.N23.Lower.Geometry.VariableShadow.mono_span ha hspan').trans
+    (DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.affine_bound hw ha)
+  have hnarrow := DiskCovering.N23.Lower.Geometry.VariableShadowCertificate.affine_bound hN ha
   rw [hspan] at hnarrow
   have hnn := nonnegative h
   have hw' := mul_le_mul_of_nonneg_left hwide hnn.1
@@ -73,20 +74,20 @@ theorem shadow_secant {d : Certificate} (h : check d = true)
   let L := radialT U a-1
   have hL : 2 < L := by
     dsimp only [L]
-    linarith only [(EarCurvature.closed_radial ha).2.2.1]
+    linarith only [(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1]
   have hx : (1+t₀)/L ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨div_nonneg (by linarith only [ht₀.1]) (by linarith only [hL]),
       (div_le_one (by linarith only [hL])).mpr (by linarith only [ht₀.2,hL])⟩
   have hy : (1+t₁)/L ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨div_nonneg (by linarith only [ht₁.1]) (by linarith only [hL]),
       (div_le_one (by linarith only [hL])).mpr (by linarith only [ht₁.2,hL])⟩
-  have hm := SharedEarPhase.arcsin_mix hx hy hu
+  have hm := DiskCovering.N23.Lower.Geometry.SharedEarPhase.arcsin_mix hx hy hu
   have he : (1-u)*((1+t₀)/L)+u*((1+t₁)/L) = (1+t)/L := by rw [ht]; ring
   rw [he] at hm
   have hv := div_le_div_of_nonneg_right hm Real.pi_pos.le
-  have hval : VariableShadow.value (1+t) a ≤
-      (1-u)*VariableShadow.value (1+t₀) a+u*VariableShadow.value (1+t₁) a := by
-    simpa only [VariableShadow.value,profile,L,add_div,mul_div_assoc] using hv
+  have hval : DiskCovering.N23.Lower.Geometry.VariableShadow.value (1+t) a ≤
+      (1-u)*DiskCovering.N23.Lower.Geometry.VariableShadow.value (1+t₀) a+u*DiskCovering.N23.Lower.Geometry.VariableShadow.value (1+t₁) a := by
+    simpa only [DiskCovering.N23.Lower.Geometry.VariableShadow.value,profile,L,add_div,mul_div_assoc] using hv
   have hc := mul_le_mul_of_nonneg_left hval (nonnegative h).1
   unfold shadow
   rw [ht] at hc ⊢
@@ -115,7 +116,7 @@ theorem segment_phase_bound {d : Certificate} (h : check d = true) (i : Fin 8)
     have hlo : (knot i.val : ℝ) ≤ ((d.segments i).anchor : ℝ) := by exact_mod_cast ha₀
     have hhi : ((d.segments i).anchor : ℝ) ≤ (knot (i.val+1) : ℝ) := by exact_mod_cast ha₁
     exact ⟨h0.trans hlo,hhi.trans h1⟩
-  have htangent := ConcaveSupportCertificate.le_tangent SharedEarPhase.sine_concave
+  have htangent := Energy.Analytic.ConcaveSupportCertificate.le_tangent DiskCovering.N23.Lower.Geometry.SharedEarPhase.sine_concave
     (show Real.pi*((d.segments i).anchor : ℝ) ∈ Set.Icc (0 : ℝ) (Real.pi/2) by
       constructor <;> nlinarith only [hanchor.1,hanchor.2,Real.pi_pos])
     (show Real.pi*p ∈ Set.Icc (0 : ℝ) (Real.pi/2) by
@@ -124,7 +125,7 @@ theorem segment_phase_bound {d : Certificate} (h : check d = true) (i : Fin 8)
   have hsl' : (0 : ℝ) ≤ (d.segments i).slope := by exact_mod_cast hsl
   have hm := mul_le_mul_of_nonneg_left htangent hsl'
   have hd := subBounds_contains
-    (scaleBounds_contains (mulBounds_contains ScalarTrigInterval.pi_contains hcos) (d.segments i).slope)
+    (scaleBounds_contains (mulBounds_contains Exact.Interval.ScalarTrigInterval.pi_contains hcos) (d.segments i).slope)
     (pointBounds_contains (d.eta/2))
   have hv := subBounds_contains
     (addBounds_contains (pointBounds_contains (d.segments i).intercept)
@@ -241,4 +242,4 @@ theorem bound {d : Certificate} (h : check d = true) {a p : ℝ}
   nlinarith only [hc,hl,hr,hb,hweight]
 
 end
-end DiskCovering.N23.Geometry.PortSecantCertificate
+end DiskCovering.N23.Lower.Geometry.PortSecantCertificate

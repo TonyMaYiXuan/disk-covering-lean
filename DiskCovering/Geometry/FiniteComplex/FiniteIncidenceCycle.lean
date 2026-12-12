@@ -10,10 +10,10 @@ system.  Its transitions are in bijection with the original faces.
 This is the finite core of the mixed-annulus parameter extraction.
 -/
 
-namespace DiskCovering.FiniteTwoIncidence.System
+namespace DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence.System
 
-open SimpleGraph DiskCovering.FiniteCyclicList
-open DiskCovering.FiniteDirectedCycles
+open SimpleGraph DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 
 noncomputable section
@@ -150,4 +150,4 @@ def transitionEquiv : Fin C.length ≃ F :=
     ⟨S.transitionFace_injective C,S.transitionFace_surjective C⟩
 
 end
-end DiskCovering.FiniteTwoIncidence.System
+end DiskCovering.Geometry.FiniteComplex.FiniteTwoIncidence.System

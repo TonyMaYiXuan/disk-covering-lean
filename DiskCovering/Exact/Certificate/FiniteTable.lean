@@ -7,7 +7,7 @@ public import Mathlib.Data.Matrix.Basic
 
 /-! A finite matrix may be evaluated once and read by its original indices.
 The representation is generic; it supplies no mathematical assumption. -/
-namespace DiskCovering.FiniteTable
+namespace DiskCovering.Exact.Certificate.FiniteTable
 universe u
 
 structure FiniteMatrix (α : Type u) (m n : ℕ) where
@@ -34,4 +34,4 @@ theorem vector_get_ofFn {α : Type u} {n : ℕ} (v : Fin n → α) :
   apply Fin.ext
   rfl
 
-end DiskCovering.FiniteTable
+end DiskCovering.Exact.Certificate.FiniteTable

@@ -5,7 +5,10 @@ public import DiskCovering.Energy.Harmonic.HarmonicFlow
 
 @[expose] public section
 
-namespace DiskCovering.N16.Candidate
+namespace DiskCovering.N16.Lower.Candidate
+open Energy.Harmonic (harmonic_variance_lower_bound targetVarianceGap targetVarianceGap_nonneg_of_energy_lower variance_three_twentieths_condition weightedRodLength weightedRodLength_pos_of_edge)
+open Energy.Graph (divergence weightedEnergy weightedForce)
+open Geometry.Basic (length length_nonneg vsub)
 
 open DiskCovering.N16.Root
 
@@ -19,17 +22,17 @@ theorem harmonic_core_lower
     (hw : ∀ e, 0 ≤ w e) (hsum : ∑ e, w e = 1)
     (hanchors : ∀ v ∈ Candidate.anchorSet, a v = z v)
     (hfree : ∀ v ∉ Candidate.anchorSet,
-      divergence (fun e => (Candidate.Input.edges e).1)
-        (fun e => (Candidate.Input.edges e).2)
-        (weightedForce Candidate.Input.edges w a) v = (0,0))
+      divergence (fun e => (Input.edges e).1)
+        (fun e => (Input.edges e).2)
+        (weightedForce Input.edges w a) v = (0,0))
     (hc : ∀ e, c *
-      (length (vsub (a (Candidate.Input.edges e).1)
-        (a (Candidate.Input.edges e).2)) + radius)^2 ≤ radius^2)
-    (hgap : 0 ≤ targetVarianceGap Candidate.Input.edges w a radius c)
-    (hpositive : 0 < weightedRodLength Candidate.Input.edges w a)
+      (length (vsub (a (Input.edges e).1)
+        (a (Input.edges e).2)) + radius)^2 ≤ radius^2)
+    (hgap : 0 ≤ targetVarianceGap Input.edges w a radius c)
+    (hpositive : 0 < weightedRodLength Input.edges w a)
     (hrods : Candidate.CoreRods z ρ) :
     radius ≤ ρ := by
-  apply harmonic_variance_lower_bound Candidate.Input.edges w a z Candidate.anchorSet
+  apply harmonic_variance_lower_bound Input.edges w a z Candidate.anchorSet
     hr hw hsum hanchors hfree hc hgap hpositive
   exact hrods
 
@@ -39,27 +42,27 @@ theorem harmonic_core_lower_from_energy
     (hw : ∀ e, 0 ≤ w e) (hsum : ∑ e, w e = 1)
     (hanchors : ∀ v ∈ Candidate.anchorSet, a v = z v)
     (hfree : ∀ v ∉ Candidate.anchorSet,
-      divergence (fun e => (Candidate.Input.edges e).1)
-        (fun e => (Candidate.Input.edges e).2)
-        (weightedForce Candidate.Input.edges w a) v = (0,0))
-    (hrod_sq : ∀ e, length (vsub (a (Candidate.Input.edges e).1)
-      (a (Candidate.Input.edges e).2))^2 ≤ 2*radius^2)
-    (henergy : radius^2 ≤ weightedEnergy Candidate.Input.edges w a)
+      divergence (fun e => (Input.edges e).1)
+        (fun e => (Input.edges e).2)
+        (weightedForce Input.edges w a) v = (0,0))
+    (hrod_sq : ∀ e, length (vsub (a (Input.edges e).1)
+      (a (Input.edges e).2))^2 ≤ 2*radius^2)
+    (henergy : radius^2 ≤ weightedEnergy Input.edges w a)
     (e₀ : Candidate.Edge) (hweight : 0 < w e₀)
-    (hdistinct : a (Candidate.Input.edges e₀).1 ≠ a (Candidate.Input.edges e₀).2)
+    (hdistinct : a (Input.edges e₀).1 ≠ a (Input.edges e₀).2)
     (hrods : Candidate.CoreRods z ρ) :
     radius ≤ ρ := by
   have hc : ∀ e, (3/20 : ℝ) *
-      (length (vsub (a (Candidate.Input.edges e).1)
-        (a (Candidate.Input.edges e).2)) + radius)^2 ≤ radius^2 := by
+      (length (vsub (a (Input.edges e).1)
+        (a (Input.edges e).2)) + radius)^2 ≤ radius^2 := by
     intro e
     exact variance_three_twentieths_condition
       (length_nonneg _) radius_positive (hrod_sq e)
-  have hgap : 0 ≤ targetVarianceGap Candidate.Input.edges w a radius (3/20 : ℝ) :=
-    targetVarianceGap_nonneg_of_energy_lower Candidate.Input.edges w a
+  have hgap : 0 ≤ targetVarianceGap Input.edges w a radius (3/20 : ℝ) :=
+    targetVarianceGap_nonneg_of_energy_lower Input.edges w a
       radius_positive (by norm_num) hw henergy
-  have hpositive : 0 < weightedRodLength Candidate.Input.edges w a :=
-    weightedRodLength_pos_of_edge Candidate.Input.edges w a e₀ hw hweight hdistinct
+  have hpositive : 0 < weightedRodLength Input.edges w a :=
+    weightedRodLength_pos_of_edge Input.edges w a e₀ hw hweight hdistinct
   exact harmonic_core_lower a z w (3/20 : ℝ) ρ radius_positive hw hsum
     hanchors hfree hc hgap hpositive hrods
 
@@ -72,14 +75,14 @@ theorem harmonic_core_lower_from_anchor_models
     (hz : Candidate.AnchorAgreement z θ)
     (hw : ∀ e, 0 ≤ w e) (hsum : ∑ e, w e = 1)
     (hfree : ∀ v ∉ Candidate.anchorSet,
-      divergence (fun e => (Candidate.Input.edges e).1)
-        (fun e => (Candidate.Input.edges e).2)
-        (weightedForce Candidate.Input.edges w a) v = (0,0))
+      divergence (fun e => (Input.edges e).1)
+        (fun e => (Input.edges e).2)
+        (weightedForce Input.edges w a) v = (0,0))
     (hc : ∀ e, c *
-      (length (vsub (a (Candidate.Input.edges e).1)
-        (a (Candidate.Input.edges e).2)) + radius)^2 ≤ radius^2)
-    (hgap : 0 ≤ targetVarianceGap Candidate.Input.edges w a radius c)
-    (hpositive : 0 < weightedRodLength Candidate.Input.edges w a)
+      (length (vsub (a (Input.edges e).1)
+        (a (Input.edges e).2)) + radius)^2 ≤ radius^2)
+    (hgap : 0 ≤ targetVarianceGap Input.edges w a radius c)
+    (hpositive : 0 < weightedRodLength Input.edges w a)
     (hrods : Candidate.CoreRods z ρ) :
     radius ≤ ρ := by
   apply harmonic_core_lower a z w c ρ hr hw hsum
@@ -96,14 +99,14 @@ structure HarmonicCertificate : Prop where
     ∃ a : Candidate.Node → Point,
       Candidate.AnchorAgreement a θ ∧
       (∀ v ∉ Candidate.anchorSet,
-        divergence (fun e => (Candidate.Input.edges e).1)
-          (fun e => (Candidate.Input.edges e).2)
-          (weightedForce Candidate.Input.edges Root.StressModel.weights a) v = (0,0)) ∧
+        divergence (fun e => (Input.edges e).1)
+          (fun e => (Input.edges e).2)
+          (weightedForce Input.edges Root.StressModel.weights a) v = (0,0)) ∧
       (∀ e : Candidate.Edge, (3/20 : ℝ) *
-        (length (vsub (a (Candidate.Input.edges e).1)
-          (a (Candidate.Input.edges e).2)) + radius)^2 ≤ radius^2) ∧
-      0 ≤ targetVarianceGap Candidate.Input.edges Root.StressModel.weights a radius (3/20 : ℝ) ∧
-      0 < weightedRodLength Candidate.Input.edges Root.StressModel.weights a
+        (length (vsub (a (Input.edges e).1)
+          (a (Input.edges e).2)) + radius)^2 ≤ radius^2) ∧
+      0 ≤ targetVarianceGap Input.edges Root.StressModel.weights a radius (3/20 : ℝ) ∧
+      0 < weightedRodLength Input.edges Root.StressModel.weights a
 
 abbrev ExactCandidateFacts := HarmonicCertificate
 
@@ -135,4 +138,4 @@ theorem full_candidate_of_core (h : CandidateLowerGoal) : FullCandidateLowerGoal
     (Candidate.core_rods_of_full hrods)
 
 end
-end DiskCovering.N16.Candidate
+end DiskCovering.N16.Lower.Candidate

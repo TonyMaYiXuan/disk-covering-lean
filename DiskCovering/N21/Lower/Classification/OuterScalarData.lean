@@ -5,7 +5,7 @@ meta import DiskCovering.N21.Lower.Classification.ScalarPointCertificate
 
 @[expose] public section
 
-namespace DiskCovering.N21.Classification.B14Outer.Data
+namespace DiskCovering.N21.Lower.Classification.B14Outer.Data
 open Capacity.ScalarPointCertificate
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
@@ -110,8 +110,8 @@ theorem budget_checks : ∀ j : Fin 6,
     (insideCount j : ℚ)*flat.intercept+
       ((6-insideCount j : ℕ) : ℚ)*(line j).intercept-
         (line j).price*outsideRequired j < 1 := by native_decide
-def fourSine : Interval.Bounds := ⟨(262846593562434861 / 500000000000000000), (525693187124869723 / 1000000000000000000)⟩
-theorem four_check : RationalTrig.checkSinTurn (C4/2) fourSine.lo fourSine.hi = true := by native_decide
-def sixSine : Interval.Bounds := ⟨(49283668963074903 / 62500000000000000), (788538703409198449 / 1000000000000000000)⟩
-theorem six_check : RationalTrig.checkSinTurn (C6/2) sixSine.lo sixSine.hi = true := by native_decide
-end DiskCovering.N21.Classification.B14Outer.Data
+def fourSine : Exact.Interval.Bounds := ⟨(262846593562434861 / 500000000000000000), (525693187124869723 / 1000000000000000000)⟩
+theorem four_check : Exact.Interval.RationalTrig.checkSinTurn (C4/2) fourSine.lo fourSine.hi = true := by native_decide
+def sixSine : Exact.Interval.Bounds := ⟨(49283668963074903 / 62500000000000000), (788538703409198449 / 1000000000000000000)⟩
+theorem six_check : Exact.Interval.RationalTrig.checkSinTurn (C6/2) sixSine.lo sixSine.hi = true := by native_decide
+end DiskCovering.N21.Lower.Classification.B14Outer.Data

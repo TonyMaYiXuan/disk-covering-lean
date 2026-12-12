@@ -2,28 +2,30 @@ module
 
 public import DiskCovering.N14.Lower.Candidate.Response
 public import DiskCovering.N14.Lower.Candidate.CoefficientBounds
+public import DiskCovering.N14.Configuration
 meta import DiskCovering.N14.Lower.Candidate.Response
 meta import DiskCovering.N14.Lower.Candidate.CoefficientBounds
+meta import DiskCovering.N14.Configuration
 
 @[expose] public section
 /-! Direct interval control of the explicit response replaces the inverse
 norm and residual-error argument. The interval is the original root box. -/
-namespace DiskCovering.N14.Candidate.Response
+namespace DiskCovering.N14.Lower.Candidate.Response
 open scoped BigOperators
-open Root.PolynomialSemantics DiskCovering.Interval
-open DiskCovering.HarmonicTensorBounds
+open Root.PolynomialSemantics Exact.Interval
+open Energy.Harmonic.HarmonicTensorBounds
 
 def epsilon : ℚ := 1/10^16
 
 def proposal (v : Vertex) (j : Anchor) : ℚ :=
   if v.val < 10 then (if v.val=j.val then 1 else 0)
-  else ((ResponseData.proposalRows[v.val-10]!)[j.val]! : ℚ)/ResponseData.proposalScale
+  else ((DiskCovering.N14.Lower.Candidate.ResponseData.proposalRows[v.val-10]!)[j.val]! : ℚ)/DiskCovering.N14.Lower.Candidate.ResponseData.proposalScale
 
 def proposalWeight (e : Edge) : ℚ :=
-  (ResponseData.proposalWeights[e.val]! : ℚ)/ResponseData.proposalScale
+  (DiskCovering.N14.Lower.Candidate.ResponseData.proposalWeights[e.val]! : ℚ)/DiskCovering.N14.Lower.Candidate.ResponseData.proposalScale
 
 def proposalTarget : ℚ :=
-  (ResponseData.proposalTarget : ℚ)/ResponseData.proposalScale
+  (DiskCovering.N14.Lower.Candidate.ResponseData.proposalTarget : ℚ)/DiskCovering.N14.Lower.Candidate.ResponseData.proposalScale
 
 def radiusBox : Bounds := ⟨Root.Input.radiusLo,Root.Input.radiusHi⟩
 
@@ -143,8 +145,8 @@ theorem difference_mass (e : Edge) : mass (difference e) ≤ 3 := by
   linarith
 
 theorem coefficient_error :
-    mass (CoefficientBounds.strengthenedCoefficients weight difference (radius^2)-
-      CoefficientBounds.strengthenedCoefficients
+    mass (DiskCovering.N14.Lower.Candidate.CoefficientBounds.strengthenedCoefficients weight difference (radius^2)-
+      DiskCovering.N14.Lower.Candidate.CoefficientBounds.strengthenedCoefficients
         (fun e => (proposalWeight e : ℝ))
         (fun e j => (proposalDifference e j : ℝ)) proposalTarget) ≤ 1/10^12 := by
   have hw (e : Edge) : 0 ≤ weight e := by
@@ -152,7 +154,7 @@ theorem coefficient_error :
     change (1:ℝ)/200 < weight e at h
     linarith
   have hs : ∑ e : Edge, weight e=1 := Root.Realization.weights_sum_fin
-  have he := CoefficientBounds.strengthened_coefficient_error weight
+  have he := DiskCovering.N14.Lower.Candidate.CoefficientBounds.strengthened_coefficient_error weight
     (fun e => (proposalWeight e : ℝ)) difference
     (fun e j => (proposalDifference e j : ℝ)) radius proposalTarget epsilon
     (by decide) (by norm_num [epsilon]) (by norm_num [epsilon])
@@ -160,4 +162,4 @@ theorem coefficient_error :
     target_bounds.1 target_bounds.2.1 target_bounds.2.2
   exact he.trans (by norm_num [epsilon])
 
-end DiskCovering.N14.Candidate.Response
+end DiskCovering.N14.Lower.Candidate.Response

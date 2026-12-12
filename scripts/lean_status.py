@@ -51,5 +51,5 @@ def verified_cases(results: Path) -> frozenset[int]:
 
 def case_status(n: int, verified: frozenset[int], facade_exists: bool) -> dict[str, str]:
     if n in verified:
-        return {"status": "verified", "label": "Verified (Lean 4.36)"}
+        return {"status": "verified", "label": "Verified (Lean 4.36.0)"}
     return {"status": "pending_migration", "label": "Pending migration" if facade_exists else "Pending"}

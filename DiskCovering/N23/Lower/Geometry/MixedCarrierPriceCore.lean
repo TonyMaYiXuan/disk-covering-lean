@@ -11,10 +11,11 @@ Only finitely many prescribed anchor points are checked. Global validity
 comes from MixedCarrierConcavity.HE_le_tangent on the complete physical
 domain, including the ray branch. This core deliberately contains no
 incidence count, owner resource, or branch exclusion. -/
-namespace DiskCovering.N23.Geometry.MixedCarrierPriceCore
+namespace DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore
+open Root (U U_pos upperRadiusQ)
 
-open SupportCapacity DiskCovering.Interval
-open SupportCapacity.TangentCertificate
+open DiskCovering.Energy.SupportCapacity Exact.Interval
+open DiskCovering.Energy.SupportCapacity.TangentCertificate
 open scoped BigOperators
 
 structure RadialPoint where
@@ -173,7 +174,7 @@ theorem radial_mem {p : RadialPoint} (h : radialCheck p=true) :
     (Real.neg_pi_div_two_le_arcsin U)
     (by nlinarith [Real.pi_pos] : Real.pi*(p.anchor : ℝ)≤Real.pi/2) he
   rw [Real.sin_arcsin (by linarith [U_pos])
-    (by linarith [EarCurvature.upper_lt_quarter])] at hh
+    (by linarith [DiskCovering.N23.Lower.Geometry.EarCurvature.upper_lt_quarter])] at hh
   linarith only [hh,hsin]
 
 theorem radial_sound {p : RadialPoint} (h : radialCheck p=true) :
@@ -181,7 +182,7 @@ theorem radial_sound {p : RadialPoint} (h : radialCheck p=true) :
       Contains p.root (radialRoot U p.anchor) := by
   obtain ⟨hf,_,_⟩:=radial_parts h
   have ht:=radial_trig h
-  have hr:=Interval.sqrt hf.2.2.2.2.1
+  have hr:=Exact.Interval.sqrt hf.2.2.2.2.1
     (subBounds_contains (pointBounds_contains (upperRadiusQ^2))
       (nonnegativePowBounds_contains hf.2.2.1 ht.1 2))
   have hr' : Contains p.root (radialRoot U p.anchor) := by
@@ -200,11 +201,11 @@ theorem endpoints_sound {d : Certificate} (h : check d=true) :
 
 theorem polynomial_sound {d : Certificate} (h : check d=true) :
     Contains (cosineNumerator d)
-      (MixedCarrierHessian.C (radialT U d.left.anchor) (radialT U d.right.anchor-1)) ∧
+      (DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.C (radialT U d.left.anchor) (radialT U d.right.anchor-1)) ∧
     Contains (positiveLeft d)
-      (MixedCarrierHessian.P (radialT U d.left.anchor) (radialT U d.right.anchor-1)) ∧
+      (DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.P (radialT U d.left.anchor) (radialT U d.right.anchor-1)) ∧
     Contains (positiveRight d)
-      (MixedCarrierHessian.Q (radialT U d.left.anchor) (radialT U d.right.anchor-1)) := by
+      (DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.Q (radialT U d.left.anchor) (radialT U d.right.anchor-1)) := by
   have hf:=(check_parts h).1
   have hr:=endpoints_sound h
   have hA:=nonnegativePowBounds_contains hf.2.2.1.1.le hr.1 2
@@ -218,24 +219,24 @@ theorem anchor_gate {d : Certificate} (h : check d=true) :
   have hf:=(check_parts h).1
   have hq0 : (0 : ℝ)≤(positiveRight d).lo := by exact_mod_cast hf.2.2.1.2.2.2
   have hq:=hq0.trans (polynomial_sound h).2.2.1
-  dsimp only [MixedCarrierHessian.Q] at hq
+  dsimp only [DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.Q] at hq
   linarith only [hq]
 
 theorem roots_sound {d : Certificate} (h : check d=true) :
     Contains d.gramRoot
-      (MixedCarrierHessian.gram (radialT U d.left.anchor) (radialT U d.right.anchor-1)) ∧
+      (DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.gram (radialT U d.left.anchor) (radialT U d.right.anchor-1)) ∧
     Contains d.normalRoot (profileRoot 1 1 (radialT U d.right.anchor)) := by
   have hf:=(check_parts h).1
   have hr:=endpoints_sound h
   have hA:=nonnegativePowBounds_contains hf.2.2.1.1.le hr.1 2
   have hB:=nonnegativePowBounds_contains hf.2.2.1.2.1.le hr.2 2
   have hC:=nonnegativePowBounds_contains hf.2.2.1.2.2.1 (polynomial_sound h).1 2
-  have hg:=Interval.sqrt hf.2.2.2.1.1
+  have hg:=Exact.Interval.sqrt hf.2.2.2.1.1
     (subBounds_contains (scaleBounds_contains (mulBounds_contains hA hB) 4) hC)
-  have hn:=Interval.sqrt hf.2.2.2.1.2.2.1
+  have hn:=Exact.Interval.sqrt hf.2.2.2.1.2.2.1
     (subBounds_contains hB (pointBounds_contains 1))
   refine ⟨?_,?_⟩
-  · simpa only [gramRadicand,MixedCarrierHessian.gram,MixedCarrierHessian.gramSq,
+  · simpa only [gramRadicand,DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.gram,DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.gramSq,
       Rat.cast_ofNat,mul_comm,mul_left_comm,mul_assoc] using hg
   · simpa only [normalRadicand,profileRoot,one_pow,Rat.cast_one] using! hn
 
@@ -248,11 +249,11 @@ theorem cosine_sound {d : Certificate} (h : check d=true) :
   have hd:=scaleBounds_contains (mulBounds_contains hr.1 hr.2) 2
   have hc:=mulBounds_contains (polynomial_sound h).1
     (positiveInvBounds_contains hf.2.2.2.2.1.1 hd)
-  simpa only [cosineBound,cosineDenominator,MixedCarrierHessian.C,div_eq_mul_inv,
+  simpa only [cosineBound,cosineDenominator,DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.C,div_eq_mul_inv,
     Rat.cast_ofNat,mul_comm,mul_left_comm,mul_assoc] using hc
 
 theorem values_upper {d : Certificate} (h : check d=true) :
-    MixedCarrierCapacity.HE d.left.anchor d.right.anchor≤(d.heValue : ℝ) ∧
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE d.left.anchor d.right.anchor≤(d.heValue : ℝ) ∧
       pricedEnvelope .E U 0 d.right.anchor≤(d.normalValue : ℝ) := by
   obtain ⟨hf,hl,hr,hcos,hsin⟩:=check_parts h
   have ha:=radial_mem hl
@@ -282,7 +283,7 @@ theorem values_upper {d : Certificate} (h : check d=true) :
     have hh:=Real.arccos_le_arccos hc
     rw [Real.arccos_cos (by positivity : 0≤Real.pi*(2*(d.heValue : ℝ)))
       (by nlinarith only [hv1,Real.pi_pos] : Real.pi*(2*(d.heValue : ℝ))≤Real.pi)] at hh
-    rw [MixedCarrierCapacity.HE_cosine_branch haph hbph (anchor_gate h)]
+    rw [DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE_cosine_branch haph hbph (anchor_gate h)]
     apply (div_le_iff₀ (by positivity : 0<2*Real.pi)).mpr
     nlinarith only [hh]
   · have ht:=checkSinPi_sound hsin
@@ -295,58 +296,58 @@ theorem values_upper {d : Certificate} (h : check d=true) :
     have hh:=Real.arcsin_le_arcsin harg
     rw [Real.arcsin_sin (by nlinarith only [hw0,Real.pi_pos])
       (by nlinarith only [hw1,Real.pi_pos])] at hh
-    have he:=R1ClusterCoupledConcavity.F0_eq_profile hbph
+    have he:=DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0_eq_profile hbph
     change pricedEnvelope .E U 0 d.right.anchor=_ at he
     rw [he]
     apply (div_le_iff₀ Real.pi_pos).mpr
     nlinarith only [hh]
 
 private theorem negativeLeft_formula {d : Certificate} (h : check d=true) :
-    -MixedCarrierConcavity.HEFirstA d.left.anchor d.right.anchor=
-      MixedCarrierHessian.P (radialT U d.left.anchor) (radialT U d.right.anchor-1)*
+    -DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity.HEFirstA d.left.anchor d.right.anchor=
+      DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.P (radialT U d.left.anchor) (radialT U d.right.anchor-1)*
         Real.sin (Real.pi*(d.left.anchor : ℝ))/
         (2*radialRoot U d.left.anchor*
-          MixedCarrierHessian.gram (radialT U d.left.anchor) (radialT U d.right.anchor-1)) := by
+          DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.gram (radialT U d.left.anchor) (radialT U d.right.anchor-1)) := by
   have hl:=(check_parts h).2.1
   have ha:=radial_mem hl
   have hT : radialT U d.left.anchor≠0 := by
-    have ht:=(EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
+    have ht:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1.le,ha.2.le⟩).2.2.1
     linarith only [ht]
   have hr : radialRoot U d.left.anchor≠0 :=
-    (Real.sqrt_pos.mpr (EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).ne'
-  have hg : MixedCarrierHessian.gram (radialT U d.left.anchor)
+    (Real.sqrt_pos.mpr (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ⟨ha.1.le,ha.2⟩)).ne'
+  have hg : DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.gram (radialT U d.left.anchor)
       (radialT U d.right.anchor-1)≠0 := by
     have hf:=(check_parts h).1
     have hlo : (0 : ℝ)<d.gramRoot.lo := by exact_mod_cast hf.2.2.2.1.2.1
     exact (hlo.trans_le (roots_sound h).1.1).ne'
-  rw [MixedCarrierConcavity.HEFirstA_cosine (anchor_gate h)]
+  rw [DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity.HEFirstA_cosine (anchor_gate h)]
   unfold radialFirst
   field_simp [Real.pi_ne_zero,hT,hr,hg]
 
 private theorem negativeRight_formula {d : Certificate} (h : check d=true) :
-    -MixedCarrierConcavity.HEFirstB d.left.anchor d.right.anchor=
-      MixedCarrierHessian.Q (radialT U d.left.anchor) (radialT U d.right.anchor-1)*
+    -DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity.HEFirstB d.left.anchor d.right.anchor=
+      DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.Q (radialT U d.left.anchor) (radialT U d.right.anchor-1)*
         Real.sin (Real.pi*(d.right.anchor : ℝ))*radialT U d.right.anchor/
         (2*radialRoot U d.right.anchor*(radialT U d.right.anchor-1)*
-          MixedCarrierHessian.gram (radialT U d.left.anchor) (radialT U d.right.anchor-1)) := by
+          DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.gram (radialT U d.left.anchor) (radialT U d.right.anchor-1)) := by
   have hb:=radial_mem (check_parts h).2.2.1
   have hr : radialRoot U d.right.anchor≠0 :=
-    (Real.sqrt_pos.mpr (EarCurvature.radicand_pos ⟨hb.1.le,hb.2⟩)).ne'
+    (Real.sqrt_pos.mpr (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ⟨hb.1.le,hb.2⟩)).ne'
   have hB : radialT U d.right.anchor-1≠0 := by
-    have ht:=(EarCurvature.closed_radial ⟨hb.1.le,hb.2.le⟩).2.2.1
+    have ht:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨hb.1.le,hb.2.le⟩).2.2.1
     linarith only [ht]
-  have hg : MixedCarrierHessian.gram (radialT U d.left.anchor)
+  have hg : DiskCovering.N23.Lower.Geometry.MixedCarrierHessian.gram (radialT U d.left.anchor)
       (radialT U d.right.anchor-1)≠0 := by
     have hf:=(check_parts h).1
     have hlo : (0 : ℝ)<d.gramRoot.lo := by exact_mod_cast hf.2.2.2.1.2.1
     exact (hlo.trans_le (roots_sound h).1.1).ne'
-  rw [MixedCarrierConcavity.HEFirstB_cosine (anchor_gate h)]
+  rw [DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity.HEFirstB_cosine (anchor_gate h)]
   unfold radialFirst
   field_simp [Real.pi_ne_zero,hr,hB,hg]
 
 theorem slopes_sound {d : Certificate} (h : check d=true) :
-    Contains d.leftSlope (-MixedCarrierConcavity.HEFirstA d.left.anchor d.right.anchor) ∧
-    Contains d.rightSlope (-MixedCarrierConcavity.HEFirstB d.left.anchor d.right.anchor) ∧
+    Contains d.leftSlope (-DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity.HEFirstA d.left.anchor d.right.anchor) ∧
+    Contains d.rightSlope (-DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity.HEFirstB d.left.anchor d.right.anchor) ∧
     Contains d.normalSlope (-envelopeFirst .E U 0 d.right.anchor) := by
   obtain ⟨hf,hl,hr,_,_⟩:=check_parts h
   have hL:=radial_sound hl
@@ -378,18 +379,18 @@ theorem slopes_sound {d : Certificate} (h : check d=true) :
     simpa only [negativeRight,rightDenominator,Rat.cast_ofNat,div_eq_mul_inv,
       mul_comm,mul_left_comm,mul_assoc] using hnr
   · have hb:=radial_mem hr
-    rw [R1ClusterCoupledConcavity.F0_first_formula ⟨hb.1.le,hb.2⟩]
+    rw [DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0_first_formula ⟨hb.1.le,hb.2⟩]
     simpa only [negativeNormal,normalDenominator,div_eq_mul_inv,
       mul_comm,mul_left_comm,mul_assoc] using hnn
 
 theorem he_line {d : Certificate} (h : check d=true) {a b : ℝ}
     (ha : a∈physicalDomain U) (hb : b∈physicalDomain U) :
-    MixedCarrierCapacity.HE a b≤(heIntercept d : ℝ)-
+    DiskCovering.N23.Lower.Geometry.MixedCarrierCapacity.HE a b≤(heIntercept d : ℝ)-
       (d.leftSlope.lo : ℝ)*a-(d.rightSlope.lo : ℝ)*b := by
   have hp:=check_parts h
   have hal:=radial_mem hp.2.1
   have hbr:=radial_mem hp.2.2.1
-  have ht:=MixedCarrierConcavity.HE_le_tangent hal hbr ha hb
+  have ht:=DiskCovering.N23.Lower.Geometry.MixedCarrierConcavity.HE_le_tangent hal hbr ha hb
   have hv:=(values_upper h).1
   have hs:=slopes_sound h
   have h₁:=mul_le_mul_of_nonneg_right hs.1.2 hal.1.le
@@ -403,7 +404,7 @@ theorem normal_line {d : Certificate} (h : check d=true) {b : ℝ}
     (hb : b∈physicalDomain U) :
     pricedEnvelope .E U 0 b≤(normalIntercept d : ℝ)-(d.normalSlope.lo : ℝ)*b := by
   have hbr:=radial_mem (check_parts h).2.2.1
-  have ht:=EarCurvature.pricedEnvelope_le_tangent .E
+  have ht:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_le_tangent .E
     (show (0 : ℝ)∈Set.Icc (0 : ℝ) (3/10) by norm_num) ⟨hbr.1.le,hbr.2⟩ hb
   have hv:=(values_upper h).2
   have hs:=(slopes_sound h).2.2
@@ -413,4 +414,4 @@ theorem normal_line {d : Certificate} (h : check d=true) {b : ℝ}
   nlinarith only [ht,hv,h₁,h₂]
 
 end
-end DiskCovering.N23.Geometry.MixedCarrierPriceCore
+end DiskCovering.N23.Lower.Geometry.MixedCarrierPriceCore

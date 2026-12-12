@@ -10,13 +10,15 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreAux
 
 /-! Negative-cycle certificates exclude the same actual geometric fan. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Root (exactRoot)
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -49,9 +51,9 @@ theorem fanCycle_actual_excludes (ρ : ℝ) (s : TwoCoreInput ρ)
     · rw [length_vsub_swap]
       exact twoCoreAuxiliary_rods ρ s _ hf
     · exact twoCoreAuxiliary_rods ρ s _ hr
-  have hrUpper : ρ ≤ (Classification.Input.forceUpper : ℝ) := by
+  have hrUpper : ρ ≤ (Input.forceUpper : ℝ) := by
     have h := s.radius_lt.trans exactRoot.radius_lt_force_upper
-    simpa [Classification.Input.forceUpper] using le_of_lt h
+    simpa [Input.forceUpper] using le_of_lt h
   apply fanCycleCheck_excludes key cycle (fun i => 100000*u i) hcheck
   intro e he
   have hs := hcheck
@@ -70,4 +72,4 @@ theorem fanCycle_actual_excludes (ρ : ℝ) (s : TwoCoreInput ρ)
   · simp [fanEdgeCheck,h0,h1,h2] at hedge
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

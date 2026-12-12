@@ -1,11 +1,11 @@
 module
 
 public import DiskCovering.N27.Lower.Residual.GeneralOrdinaryPhysical
-public import DiskCovering.Certificate.Matrix.HarmonicReplay
-public import DiskCovering.N27.Lower.PhaseClosure.CompactSourcesCodec
-public import DiskCovering.Certificate.Matrix.RationalHarmonicCertificate
+public import DiskCovering.Energy.Harmonic.HarmonicReplay
+public import DiskCovering.N27.Lower.Residual.PhaseClosure.CompactSourcesCodec
+public import DiskCovering.Energy.Harmonic.RationalHarmonicCertificate
 public import DiskCovering.Exact.Certificate.FastFin
-public import DiskCovering.N27.Lower.Constants
+public import DiskCovering.N27.Root.Constants
 
 @[expose] public section
 
@@ -21,9 +21,11 @@ No decoded value is accepted without the original mathematical checker.
 The parser rejects bad tags, bad finite indices, zero rational denominators,
 truncated vectors and unused trailing words.  It never reads external files.
 -/
-namespace DiskCovering.N27.Residual.CompactGeneralOrdinary
+namespace DiskCovering.N27.Lower.Residual.CompactGeneralOrdinary
+open DiskCovering.N27.Root (upperRadiusQ)
+open DiskCovering.Geometry.Basic (length)
 open PhaseClosure.CompactSourcesCodec
-open GeneralOrdinaryPhysical OrdinaryEnergy DiskCovering.Interval
+open DiskCovering.N27.Lower.Residual.GeneralOrdinaryPhysical DiskCovering.N27.Lower.Residual.OrdinaryEnergy DiskCovering.Exact.Interval
 open scoped BigOperators
 
 /-- Array storage avoids nested function-vector reconstruction at every lookup. -/
@@ -48,7 +50,7 @@ def scaledBounds : Parser Bounds := do
   let b ← int
   pure ⟨(a : Rat)/(10^20 : Rat),(b : Rat)/(10^20 : Rat)⟩
 
-def parseTree : Nat → Parser ScalarRemainder.Tree
+def parseTree : Nat → Parser DiskCovering.N27.Lower.Residual.ScalarRemainder.Tree
   | 0 => reject
   | fuel+1 => do
       match ← nat with
@@ -57,7 +59,7 @@ def parseTree : Nat → Parser ScalarRemainder.Tree
       | 2 => return .split (← rat) (← parseTree fuel) (← parseTree fuel)
       | _ => reject
 
-def scalar : Parser (Option ScalarRemainder.Certificate) := option do
+def scalar : Parser (Option DiskCovering.N27.Lower.Residual.ScalarRemainder.Certificate) := option do
   let coefficient ← rat
   let depth ← nat
   let tree ← parseTree depth
@@ -82,7 +84,7 @@ def inverseMass (B : Nat) : Bounds :=
 /-- Both endpoints include zero and the complete original cyclic gap domain. -/
 def shiftBounds {B : Nat} (p : Fin B × Fin B) (reference : Rat) : Bounds :=
   let steps : Rat := (p.2.val : Rat)-(p.1.val : Rat)
-  let pi := ScalarTrigInterval.piBounds
+  let pi := DiskCovering.Exact.Interval.ScalarTrigInterval.piBounds
   ⟨min 0 (max 0 (2*pi.lo-((B : Rat)-steps)*cap)-reference),
     max 0 (min (steps*cap) (2*pi.hi)-reference)⟩
 
@@ -94,26 +96,26 @@ def upperTau {B : Nat} (p : Fin B × Fin B) : Rat :=
 
 /-- Materialized reconstruction of the exact original homogeneous lower matrix. -/
 @[noinline] def quadraticMatrixTable {B k : Nat} (d : Model B k 2) (target : Rat) :
-    FiniteTable.FiniteMatrix Rat B B :=
+    DiskCovering.Exact.Certificate.FiniteTable.FiniteMatrix Rat B B :=
   let base := d.fullBase
   let linear := Vector.ofFn d.fullLinear
   let quadratic := d.fastMatrix
   let inv := inverseMass B
   let inv2 := mulBounds inv inv
-  FiniteTable.materialize (fun i j : Fin B =>
+  DiskCovering.Exact.Certificate.FiniteTable.materialize (fun i j : Fin B =>
     rounded (10^18) (quadratic.get i j +
       (scaleBounds inv ((linear.get i + linear.get j)/2)).lo +
       (scaleBounds inv2 (base-target)).lo))
 
 /-- Every model field depending cheaply on the original pair is reconstructed. -/
 def parseModel {B free rods pairs : Nat}
-    (h : RationalHarmonicCertificate.Certificate B free rods pairs) :
+    (h : DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.Certificate B free rods pairs) :
     Parser (Model B pairs 2) := do
   let reference ← vector pairs rat
   let cosine ← vector pairs scaledBounds
   let sine ← vector pairs scaledBounds
   let scalarWitness ← vector pairs scalar
-  let freq := FiniteTable.materialize (fun j => frequency (h.pairs j))
+  let freq := DiskCovering.Exact.Certificate.FiniteTable.materialize (fun j => frequency (h.pairs j))
   let consts := Vector.ofFn (fun j => constant (h.pairs j))
   let bounds := Vector.ofFn (fun j => enclosure (h.coefficients j))
   let shifts := Vector.ofFn (fun j => shiftBounds (h.pairs j) (reference j))
@@ -139,7 +141,7 @@ def parseModel {B free rods pairs : Nat}
     (scaleBounds (initial.weightBounds j) (initial.minorant j)).lo)
   pure { initial with coefficient := coefficient.get }
 
-def momentRow (B : Nat) : Parser (Exact.CappedSimplexQuadratic.Row B) := do
+def momentRow (B : Nat) : Parser (DiskCovering.N27.Lower.Exact.CappedSimplexQuadratic.Row B) := do
   match ← nat with
   | 0 => return .lower (← fin B)
   | 1 => return .upper (← fin B)
@@ -187,8 +189,8 @@ def parseEvidence {B k : Nat} (model : Model B k 2) (target : Rat) : Parser (Evi
       else
         let P ← matrix rank
         let groupIndex ← vector B (fin rank)
-        let gramState := RationalLDL.final P
-        let fac := GramDomination.cacheCertificate
+        let gramState := DiskCovering.Exact.Matrix.RationalLDL.final P
+        let fac := DiskCovering.Energy.Graph.GramDomination.cacheCertificate
           ⟨fun k i => gramState.lower (groupIndex i) k, gramState.pivots⟩
         pure (.homogeneous rank {
           mass := massBounds B
@@ -206,7 +208,7 @@ structure Network (B : Nat) where
   rods : Nat
   pairs : Nat
   data : Data
-  harmonic : RationalHarmonicCertificate.Certificate B free rods pairs
+  harmonic : DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.Certificate B free rods pairs
   rawRod : Fin rods → data.Rod
   vertex : Fin (B+free) → Hub ⊕ Nat
   model : Model B pairs 2
@@ -222,9 +224,9 @@ def parseNetwork (B : Nat) (sources : Nat → Option Data) : Parser (Network B) 
     (fun r => decide (0 < d.weightNat r))).toArray
   let e := raw.size
   let rawRod : Fin e → d.Rod := fun i => raw[i.val]'i.isLt
-  let table := OrdinaryRodTable.materialize d.geometry
+  let table := DiskCovering.N27.Lower.Residual.OrdinaryRodTable.materialize d.geometry
   let edgesList ← (List.finRange e).mapM (fun i => do
-    let endpoints := OrdinaryRodTable.ends table (rawRod i)
+    let endpoints := DiskCovering.N27.Lower.Residual.OrdinaryRodTable.ends table (rawRod i)
     let a ← checkedFin (B+free) (label B d.geometry.N endpoints.1)
     let b ← checkedFin (B+free) (label B d.geometry.N endpoints.2)
     pure (a,b))
@@ -237,8 +239,8 @@ def parseNetwork (B : Nat) (sources : Nat → Option Data) : Parser (Network B) 
     let weights := weightsV.get
     let k ← nat
     let pairs ← vector k (pair (fin B) (fin B))
-    let harmonic := Exact.HarmonicReplay.propose edges weights pairs
-      (Exact.HarmonicReplay.faceFirstOrder d.geometry.N free)
+    let harmonic := DiskCovering.Energy.Harmonic.Exact.HarmonicReplay.propose edges weights pairs
+      (DiskCovering.Energy.Harmonic.Exact.HarmonicReplay.faceFirstOrder d.geometry.N free)
     let model ← parseModel harmonic
     let vertex : Fin (B+free) → Hub ⊕ Nat := Fin.addCases
       (fun i => .inl (.anchor i.val))
@@ -308,4 +310,4 @@ theorem checked_excluded {B actualCount : Nat} {rows : List (Entry B)}
   r.certificate.sound_framed (upperRadiusQ^2) (checked_member h r hr)
     C p s x origin reverse hp ha hx hs
 
-end DiskCovering.N27.Residual.CompactGeneralOrdinary
+end DiskCovering.N27.Lower.Residual.CompactGeneralOrdinary

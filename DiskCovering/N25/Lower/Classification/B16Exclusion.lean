@@ -15,24 +15,24 @@ public import DiskCovering.N25.Lower.B16.Plane.Short.Block003
 lower bound. Every nonwheel advances through its signed angular or physical
 Cartesian bounds on the same classified frame. -/
 
-namespace DiskCovering.N25.Classification.B16Exclusion
+namespace DiskCovering.N25.Lower.Classification.B16Exclusion
 
 theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count = 16) : False := by
   classical
-  have leave (h : B16CandidateSource.UniformTwoSteps C hB) : False := by
-    obtain ⟨m,coreOrder,rows⟩ := B16CandidateSource.uniformFaces_of_outer C hB
-      (B16CandidateSource.uniformOuter_of_fans C hB (B16CandidateSource.uniformFans_of_adjacency C hB
-        (B16CandidateSource.uniformAdjacency_of_twoSteps C hB h)))
-    exact (B16CandidateSource.ofFaceRows C hB m coreOrder rows).impossible
+  have leave (h : DiskCovering.N25.Lower.Classification.B16CandidateSource.UniformTwoSteps C hB) : False := by
+    obtain ⟨m,coreOrder,rows⟩ := DiskCovering.N25.Lower.Classification.B16CandidateSource.uniformFaces_of_outer C hB
+      (DiskCovering.N25.Lower.Classification.B16CandidateSource.uniformOuter_of_fans C hB (DiskCovering.N25.Lower.Classification.B16CandidateSource.uniformFans_of_adjacency C hB
+        (DiskCovering.N25.Lower.Classification.B16CandidateSource.uniformAdjacency_of_twoSteps C hB h)))
+    exact (DiskCovering.N25.Lower.Classification.B16CandidateSource.ofFaceRows C hB m coreOrder rows).impossible
   by_cases word : B16.UniformWord.Occurs C hB
   · exact leave (B16.UniformWord.uniform C hB word)
-  by_cases h : B16CandidateSource.UniformTwoSteps C hB
+  by_cases h : DiskCovering.N25.Lower.Classification.B16CandidateSource.UniformTwoSteps C hB
   · exact leave h
-  · obtain ⟨P⟩ := B16CandidateSource.catalogPlacement_nonempty C hB
+  · obtain ⟨P⟩ := DiskCovering.N25.Lower.Classification.B16CandidateSource.catalogPlacement_nonempty C hB
     obtain ⟨Q,role⟩ := B16.Roles.locate P B16.Roles.lookup
       (of_decide_eq_true B16.Roles.Block000.actual_check)
-    suffices geometric : ∀ T : B16CandidateSource.CatalogPlacement C hB,
-        B16.Plane.Remaining T → B16.Plane.Traced T ∨ B16CandidateSource.UniformTwoSteps C hB by
+    suffices geometric : ∀ T : DiskCovering.N25.Lower.Classification.B16CandidateSource.CatalogPlacement C hB,
+        B16.Plane.Remaining T → B16.Plane.Traced T ∨ DiskCovering.N25.Lower.Classification.B16CandidateSource.UniformTwoSteps C hB by
       rcases geometric Q (B16.Plane.remaining_of_roles Q role) with trace | uniform
       · exact B16.Plane.traced_impossible Q trace
       · exact h uniform
@@ -74,10 +74,10 @@ theorem impossible {ρ : ℝ} (C : Prepared25 ρ) (hB : C.boundary.count = 16) :
 
 theorem remaining_boundary {ρ : ℝ} (C : Prepared25 ρ) :
     C.boundary.count = 14 ∨ C.boundary.count = 15 := by
-  rcases B17Exclusion.boundary_parent C with h14 | h15 | h16
+  rcases DiskCovering.N25.Lower.Classification.B17Exclusion.boundary_parent C with h14 | h15 | h16
   · exact Or.inl h14
   · exact Or.inr h15
   · exact False.elim (impossible C h16)
 
 
-end DiskCovering.N25.Classification.B16Exclusion
+end DiskCovering.N25.Lower.Classification.B16Exclusion

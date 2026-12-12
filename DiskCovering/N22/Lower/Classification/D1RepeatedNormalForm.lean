@@ -9,9 +9,10 @@ public import DiskCovering.N22.Lower.Classification.RepeatedLargeFanExclusion
 large-fan theorem.  The repeated owner is the same original center on its
 two consecutive support occurrences. -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open FiniteDirectedCycles
+open DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
@@ -56,4 +57,4 @@ theorem thirteen_repeated_actual_normal_form
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

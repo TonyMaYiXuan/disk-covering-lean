@@ -2,13 +2,16 @@ module
 
 public import DiskCovering.Geometry.Radial.CapRadialTransport
 public import DiskCovering.Geometry.Radial.RadialStrictVoronoiCover
-public import DiskCovering.N26.Lower.Threshold
+public import DiskCovering.N26.Lower.Exact.Threshold
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (PreparedRadialCover SiteGeneralPosition covers_restrict exists_irredundant_subcover private_restrict restrictCenters sqNorm unitDisk_iff)
 
-open RadialNormalization
+open Geometry.Radial.RadialNormalization
 open scoped Classical
 noncomputable section
 
@@ -20,7 +23,7 @@ theorem strict_competitor_fixed_diagram {n : ℕ} {c : Fin n → Point} {r : ℝ
     ∃ D : RadialStrictVoronoiCover n workingUpper,
       r < D.rho ∧ NormalizedCover D.center workingUpper := by
   obtain ⟨ρ,d,hrρ,hρ,cov,hd,_⟩ :=
-    CapRadialTransport.prepare_fixed hc hr (by norm_num [workingUpper])
+    Geometry.Radial.CapRadialTransport.prepare_fixed hc hr (by norm_num [workingUpper])
   obtain ⟨s,hs,hsn,hsc,hsp⟩ := exists_irredundant_subcover cov
   let f := fun i : Fin s.card => (s.equivFin.symm i).val
   have hf : Function.Injective f := by
@@ -49,4 +52,4 @@ theorem strict_competitor_fixed_diagram {n : ℕ} {c : Fin n → Point} {r : ℝ
     gp'.no_three,gp'.no_four,gp'.no_boundary_three⟩⟩
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

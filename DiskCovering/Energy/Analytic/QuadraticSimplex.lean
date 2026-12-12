@@ -6,7 +6,7 @@ public import DiskCovering.Energy.Analytic.TrigonometricQuadratic
 
 /-! No degree-three indices or multiplicities. -/
 
-namespace DiskCovering.QuadraticSimplex
+namespace DiskCovering.Energy.Analytic.QuadraticSimplex
 
 open scoped BigOperators
 noncomputable section
@@ -96,10 +96,10 @@ def cosinePolar (z : I → ℝ) (a c R : ℝ) (i j : I) : ℝ :=
 theorem cosine_representation (x z : I → ℝ) (hx : ∑ i, x i = 1)
     (a c R : ℝ) :
     average x (cosinePolar z a c R) =
-      a*TrigonometricQuadratic.cosine c R (∑ i, x i*z i) := by
+      a*DiskCovering.Energy.Analytic.TrigonometricQuadratic.cosine c R (∑ i, x i*z i) := by
   unfold cosinePolar
   rw [polar_representation x z hx]
-  unfold TrigonometricQuadratic.cosine
+  unfold DiskCovering.Energy.Analytic.TrigonometricQuadratic.cosine
   ring
 
 /-- Only individual coefficient bounds occur in the hypotheses. All-domain
@@ -108,21 +108,21 @@ theorem cosine_lower (x z : I → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hsum : ∑ i, x i = 1) (a c R : ℝ) (lower : I → I → ℝ)
     (hz : ∀ i, |z i| ≤ R)
     (hlower : ∀ i j, lower i j ≤
-      cosinePolar z a c R i j - |a| * TrigonometricQuadratic.error c R) :
+      cosinePolar z a c R i j - |a| * DiskCovering.Energy.Analytic.TrigonometricQuadratic.error c R) :
     average x lower ≤ a*Real.cos (c+∑ i, x i*z i) := by
   have havg := average_mono x hx lower
-    (fun i j => cosinePolar z a c R i j - |a| * TrigonometricQuadratic.error c R) hlower
+    (fun i j => cosinePolar z a c R i j - |a| * DiskCovering.Energy.Analytic.TrigonometricQuadratic.error c R) hlower
   have hid : average x
-      (fun i j => cosinePolar z a c R i j - |a| * TrigonometricQuadratic.error c R) =
-      a*TrigonometricQuadratic.cosine c R (∑ i, x i*z i) -
-        |a| * TrigonometricQuadratic.error c R := by
+      (fun i j => cosinePolar z a c R i j - |a| * DiskCovering.Energy.Analytic.TrigonometricQuadratic.error c R) =
+      a*DiskCovering.Energy.Analytic.TrigonometricQuadratic.cosine c R (∑ i, x i*z i) -
+        |a| * DiskCovering.Energy.Analytic.TrigonometricQuadratic.error c R := by
     simp only [sub_eq_add_neg, average_add, average_const x hsum,
       cosine_representation x z hsum]
   rw [hid] at havg
-  have he := (abs_le.mp (TrigonometricQuadratic.weighted_cosine_error
+  have he := (abs_le.mp (DiskCovering.Energy.Analytic.TrigonometricQuadratic.weighted_cosine_error
     a c R (∑ i, x i*z i) (phase_abs_le x z hx hsum R hz))).1
   linarith
 
 
 end
-end DiskCovering.QuadraticSimplex
+end DiskCovering.Energy.Analytic.QuadraticSimplex

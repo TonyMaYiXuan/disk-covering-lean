@@ -2,12 +2,13 @@ module
 
 public import DiskCovering.N24.Lower.Candidate.Fourier
 public import DiskCovering.Energy.Schur.TwoCurrentParallelKernel
-public import DiskCovering.Exact.Certificate.CompactData
+public import DiskCovering.Exact.Certificate.CompactStream
 public import DiskCovering.Energy.Simplex.QuinticSimplex
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.Bernstein
+namespace DiskCovering.N24.Lower.Candidate.Bernstein
+open Geometry.Basic (length)
 open scoped BigOperators
 open DiskCovering.Exact
 abbrev Direction := Fin 14
@@ -94,7 +95,7 @@ def scalar (s : Source) (β : Index) (e : Rod) : Int :=
 def checkCached (s : Source) (p : Cells) (β : Index) : Bool :=
   let A := matrixTable p (modeValues s β)
   let U := scalarTable s β
-  TwoCurrentParallelKernel.positiveCheck (atEntry A) safety &&
+  DiskCovering.Energy.Schur.TwoCurrentParallelKernel.positiveCheck (atEntry A) safety &&
     decide (∀ e : Rod, U.getD e.val 0 ≤ rodLimit)
 
 def check (s : Source) (β : Index) : Bool := checkCached s (prepareCells s) β
@@ -107,12 +108,12 @@ theorem check_sound (s : Source) (β : Index) (ok : check s β = true) :
   dsimp only at ok
   obtain ⟨sch,cap⟩ := Bool.and_eq_true_iff.mp ok
   refine ⟨fun d => ?_,of_decide_eq_true cap⟩
-  have h := TwoCurrentParallelKernel.positive_sound (a := matrix s β) (margin := safety) sch d
-  have hnorm : TwoCurrentParallelKernel.normSquared d = ∑ i, d i^2 := by
-    simp only [TwoCurrentParallelKernel.normSquared, dotProduct, pow_two]
-  have henergy : TwoCurrentParallelKernel.energy (matrix s β) d =
+  have h := DiskCovering.Energy.Schur.TwoCurrentParallelKernel.positive_sound (a := matrix s β) (margin := safety) sch d
+  have hnorm : DiskCovering.Energy.Schur.TwoCurrentParallelKernel.normSquared d = ∑ i, d i^2 := by
+    simp only [DiskCovering.Energy.Schur.TwoCurrentParallelKernel.normSquared, dotProduct, pow_two]
+  have henergy : DiskCovering.Energy.Schur.TwoCurrentParallelKernel.energy (matrix s β) d =
       ∑ i, ∑ j, (matrix s β i j : ℝ) * d i * d j := by
-    unfold TwoCurrentParallelKernel.energy TwoCurrentParallelKernel.castMatrix
+    unfold DiskCovering.Energy.Schur.TwoCurrentParallelKernel.energy DiskCovering.Energy.Schur.TwoCurrentParallelKernel.castMatrix
     rw [Matrix.dot_mulVec_eq_sum_sum, Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _
@@ -122,4 +123,4 @@ theorem check_sound (s : Source) (β : Index) (ok : check s β = true) :
     ring
   simpa only [hnorm, henergy] using h
 
-end DiskCovering.N24.Candidate.Bernstein
+end DiskCovering.N24.Lower.Candidate.Bernstein

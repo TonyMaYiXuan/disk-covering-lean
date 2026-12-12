@@ -4,9 +4,11 @@ public import DiskCovering.N26.Lower.Residual.StarFaces
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiStarBudget
-open VoronoiStarArea VoronoiPositiveStar CentralBarrier TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiPositiveStar Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators Classical
 noncomputable section
 
@@ -28,7 +30,7 @@ private theorem pieces_disjoint :
   have hzG : z∈g.val := he ▸ f.property
   exact (partner h hp hz i).outside (hi.symm ▸ hzG)
 
-theorem paired_card : (pairedFaces h hp hz).card=2*(InteriorVoronoiDegree.neighbors c z).card := by
+theorem paired_card : (pairedFaces h hp hz).card=2*(Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c z).card := by
   rw [pairedFaces,Finset.card_union_of_disjoint (pieces_disjoint h hp hz),
     Finset.card_image_of_injective _ Subtype.val_injective,
     Finset.card_image_of_injective _ (partner_injective h hp hz),
@@ -54,7 +56,7 @@ theorem two_interior {f : VoronoiFace c} (hf : f ∈ pairedFaces h hp hz) :
     exact ⟨other p 0,by simp,other p 1,by simp,other_distinct p,
       deep_neighbor_interior hz (neighbor_of_corner h p 0),deep_neighbor_interior hz (neighbor_of_corner h p 1)⟩
 
-theorem paired_four (hr : r ≤ workingUpper) (hd : (InteriorVoronoiDegree.neighbors c z).card=4) :
+theorem paired_four (hr : r ≤ workingUpper) (hd : (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c z).card=4) :
     (∑ f ∈ pairedFaces h hp hz, area f)/workingUpper^2 ≤ 4*(4301/2000) := by
   have hzi := mem_interiorSites.mp (Finset.mem_sdiff.mp hz).1
   have H := four_star_original h hzi hd
@@ -72,14 +74,14 @@ theorem paired_four (hr : r ≤ workingUpper) (hd : (InteriorVoronoiDegree.neigh
   norm_num at cap factor ⊢
   linarith only [cap,factor]
 
-theorem paired_eight (hr : r ≤ workingUpper) (hd : (InteriorVoronoiDegree.neighbors c z).card=8) :
+theorem paired_eight (hr : r ≤ workingUpper) (hd : (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors c z).card=8) :
     (∑ f ∈ pairedFaces h hp hz, area f)/workingUpper^2 ≤ 8*(1+Real.sqrt 2) := by
   have hzi := mem_interiorSites.mp (Finset.mem_sdiff.mp hz).1
   have k : Fintype.card (IncidentFace c z)=8 := (incident_card_eq_neighbor_card h hzi).trans hd
   let a := Real.pi/4
   have ha : a∈Set.Icc (0:ℝ) (Real.pi/3) := ⟨by dsimp [a]; positivity,by dsimp [a]; linarith [Real.pi_pos]⟩
   have hp' : slope a=Real.sqrt 2/2 := by
-    dsimp [VoronoiStarArea.slope,a]; rw [Real.cos_pi_div_four]
+    dsimp [Geometry.UnitDiskVoronoi.VoronoiStarArea.slope,a]; rw [Real.cos_pi_div_four]
     nlinarith only [Real.sq_sqrt (by norm_num : (0:ℝ)≤2)]
   have hh : height a=(1+Real.sqrt 2)/2 := by
     dsimp [height,a]; rw [Real.sin_pi_div_four,Real.cos_pi_div_four]
@@ -98,4 +100,4 @@ theorem paired_eight (hr : r ≤ workingUpper) (hd : (InteriorVoronoiDegree.neig
   linarith only [bs]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

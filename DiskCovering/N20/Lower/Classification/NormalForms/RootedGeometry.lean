@@ -3,100 +3,8 @@ module
 public import DiskCovering.N20.Lower.Classification.NormalForms.RootedLineData
 public import DiskCovering.N20.Lower.Classification.CapacityGeometry
 public import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-
-meta import DiskCovering.Basic
-meta import DiskCovering.Energy.Graph.Force
-meta import DiskCovering.Geometry.Wheel.DirectArcArea
-meta import DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
-meta import DiskCovering.Geometry.Wheel.TwoDiskViewCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAnchor
-meta import DiskCovering.Geometry.Wheel.WheelArcCalculus
-meta import DiskCovering.Geometry.Wheel.WheelAreaCalculus
-meta import DiskCovering.Geometry.Wheel.WheelPriceSupport
-meta import DiskCovering.Geometry.Wheel.WheelScalarAlgebra
-meta import DiskCovering.Exact.Certificate.CompactData
-meta import DiskCovering.Exact.Certificate.FiniteTable
-meta import DiskCovering.Exact.Interval.Interval
-meta import DiskCovering.Exact.Interval.IntervalArithmetic
-meta import DiskCovering.Exact.Interval.IntervalHorner
-meta import DiskCovering.Exact.Interval.RationalTrigBounds
-meta import DiskCovering.Geometry.Basic.CoverStability
-meta import DiskCovering.Geometry.Basic.GeneralPosition
-meta import DiskCovering.Geometry.Basic.Irredundant
-meta import DiskCovering.Geometry.Basic.Normalization
-meta import DiskCovering.Geometry.Basic.Planar
-meta import DiskCovering.Geometry.Basic.Plane
-meta import DiskCovering.Geometry.Basic.PreparedCover
-meta import DiskCovering.Geometry.Basic.Projection
-meta import DiskCovering.Geometry.Basic.Rotation
-meta import DiskCovering.Geometry.Basic.TriangleCoverage
-meta import DiskCovering.Geometry.Basic.VectorAngle
-meta import DiskCovering.Geometry.CentralPatch.StarBoundaryCover
-meta import DiskCovering.Geometry.Circle.CircleArcConvexity
-meta import DiskCovering.Geometry.Circle.CircleCenterBranch
-meta import DiskCovering.Geometry.Circle.CircleIntersection
-meta import DiskCovering.Geometry.Circle.CircleSampleCount
-meta import DiskCovering.Geometry.Circle.CircleTriangleSine
-meta import DiskCovering.Geometry.Circle.CircularCap
-meta import DiskCovering.Geometry.Circle.ClippedChord
-meta import DiskCovering.Geometry.Circle.ThreeNeighborDisks
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexEuler
-meta import DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
-meta import DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
-meta import DiskCovering.Geometry.FiniteComplex.FiniteIntervalPacking
-meta import DiskCovering.Geometry.Radial.BoundaryArcCapacity
-meta import DiskCovering.Geometry.Radial.BoundaryDirectionCap
-meta import DiskCovering.Geometry.Radial.RadialArcCapacity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryArc
-meta import DiskCovering.Geometry.Radial.RadialBoundaryCycle
-meta import DiskCovering.Geometry.Radial.RadialBoundaryPartition
-meta import DiskCovering.Geometry.Radial.RadialBoundaryRegularity
-meta import DiskCovering.Geometry.Radial.RadialBoundaryVertices
-meta import DiskCovering.Geometry.Radial.RadialCapCore
-meta import DiskCovering.Geometry.Radial.RadialCycleNeighbors
-meta import DiskCovering.Geometry.Radial.RadialFaceExtension
-meta import DiskCovering.Geometry.Radial.RadialNormalization
-meta import DiskCovering.Geometry.Radial.RadialProjectionNonexpansive
-meta import DiskCovering.Geometry.Rod.Triangulation
-meta import DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Boundary
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Cells
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Circle
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Edges
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Euler
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Faces
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Graph
-meta import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
-meta import DiskCovering.Geometry.UnitDiskVoronoi.OwnerIntervals
-meta import DiskCovering.Geometry.UnitDiskVoronoi.Voronoi
-meta import DiskCovering.Geometry.Wheel.PolarChordDistance
-meta import DiskCovering.Geometry.Wheel.RelativeBoundaryAngle
-meta import DiskCovering.Geometry.Wheel.TouchingTwoDiskArc
-meta import DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
-meta import DiskCovering.Geometry.Wheel.UnitArcView
-meta import DiskCovering.Geometry.Wheel.WheelTriangleGeometry
-meta import DiskCovering.N20.Lower.Classification.ActualEntrance
-meta import DiskCovering.N20.Lower.Classification.CapacityGeometry
-meta import DiskCovering.N20.Lower.Classification.CapacityPoints
-meta import DiskCovering.N20.Lower.Classification.CentralSix
-meta import DiskCovering.N20.Lower.Classification.LiteralTransport
-meta import DiskCovering.N20.Lower.Classification.NormalForms.OriginLens
 meta import DiskCovering.N20.Lower.Classification.NormalForms.RootedLineData
-meta import DiskCovering.N20.Lower.Classification.NormalForms.RootedLines
-meta import DiskCovering.N20.Lower.Classification.RepeatGap
-meta import DiskCovering.N20.Lower.Classification.SupportLines
-meta import DiskCovering.N20.Lower.Classification.SupportedCycle.AngularStep
-meta import DiskCovering.N20.Lower.Forest.ArcCaps
-meta import DiskCovering.N20.Lower.Forest.Domain
-meta import DiskCovering.N20.Lower.Forest.ForceBuilder
-meta import DiskCovering.N20.Lower.Forest.ForceCertificate
-meta import DiskCovering.N20.Lower.Forest.ForceSoundness
-meta import DiskCovering.N20.Lower.Forest.Network
-meta import DiskCovering.N20.Lower.Forest.RawData
-meta import DiskCovering.N20.Lower.Forest.RawTreeAdapter
-meta import DiskCovering.N20.Lower.Forest.Transport
-meta import DiskCovering.N20.Lower.Forest.Tree
-meta import DiskCovering.N20.Lower.Forest.WeightedForce
+meta import DiskCovering.N20.Lower.Classification.CapacityGeometry
 
 @[expose] public section
 
@@ -105,18 +13,19 @@ actual outer center and one actual face witness.  The root center is a
 parameter shared by the entire family; it is never chosen separately for
 different neighbors or for different supporting lines. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.RootedGeometry
+namespace DiskCovering.N20.Lower.Classification.NormalForms.RootedGeometry
+open Geometry.Basic (dot dot_comm length length_le_of_sq_le length_nonneg length_sq sqDist_eq sqNorm vsub)
 
-open UnitDiskVoronoi RelativeBoundaryAngle PolarChordDistance VectorAngle
-open RootedLines CapacityGeometry
+open Geometry.UnitDiskVoronoi Geometry.Wheel.RelativeBoundaryAngle Geometry.Wheel.PolarChordDistance Geometry.Basic.VectorAngle
+open DiskCovering.N20.Lower.Classification.NormalForms.RootedLines DiskCovering.N20.Lower.Classification.CapacityGeometry
 
-noncomputable def arcCap : ℝ := (OriginLens.AO : ℝ)/OriginLens.D
-noncomputable def coneCap : ℝ := (OriginLens.CO : ℝ)/OriginLens.D
+noncomputable def arcCap : ℝ := (DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.AO : ℝ)/DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D
+noncomputable def coneCap : ℝ := (DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.CO : ℝ)/DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D
 
 def constantsCheck : Bool := decide (
-  (RationalTrig.cosTurnBounds ((OriginLens.AO : ℚ)/(2*OriginLens.D))).2 <
+  (Exact.Interval.RationalTrig.cosTurnBounds ((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.AO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D))).2 <
     alphaArg radiusUpperQ (3*radiusUpperQ) ∧
-  (RationalTrig.cosTurnBounds ((OriginLens.CO : ℚ)/(2*OriginLens.D))).2 <
+  (Exact.Interval.RationalTrig.cosTurnBounds ((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.CO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D))).2 <
     (1-8*radiusUpperQ^2)/(2*radiusUpperQ))
 
 theorem constants_checked : constantsCheck = true := by native_decide
@@ -129,19 +38,19 @@ private theorem distance_swap (p q : Point) : sqDist p q = sqDist q p := by
 
 theorem cap_constants : 0 < arcCap ∧ arcCap < 1/4 ∧
     0 < coneCap ∧ coneCap < 1/4 := by
-  norm_num [arcCap,coneCap,OriginLens.AO,OriginLens.CO,OriginLens.D]
+  norm_num [arcCap,coneCap,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.AO,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.CO,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D]
 
 theorem alpha_top : alpha (3*U) ≤ Real.pi*arcCap := by
   have hc := constants_checked
   unfold constantsCheck at hc
   have h := (of_decide_eq_true hc).1
-  have hc := (RationalTrig.cosTurn_enclosed
-    ((OriginLens.AO : ℚ)/(2*OriginLens.D)) (by norm_num [OriginLens.AO,OriginLens.D])).2
-  have he : 2*Real.pi*(((OriginLens.AO : ℚ)/(2*OriginLens.D) : ℚ) : ℝ) =
-      Real.pi*arcCap := by norm_num [arcCap,OriginLens.D]; ring
+  have hc := (Exact.Interval.RationalTrig.cosTurn_enclosed
+    ((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.AO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D)) (by norm_num [DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.AO,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D])).2
+  have he : 2*Real.pi*(((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.AO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D) : ℚ) : ℝ) =
+      Real.pi*arcCap := by norm_num [arcCap,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D]; ring
   rw [he] at hc
-  have hR : ((RationalTrig.cosTurnBounds
-      ((OriginLens.AO : ℚ)/(2*OriginLens.D))).2 : ℝ) < alphaArg U (3*U) := by
+  have hR : ((Exact.Interval.RationalTrig.cosTurnBounds
+      ((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.AO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D))).2 : ℝ) < alphaArg U (3*U) := by
     have hcast := Rat.cast_lt (K := ℝ).mpr h
     push_cast [alphaArg] at hcast
     exact hcast
@@ -154,13 +63,13 @@ theorem cone_top : Real.arccos ((1-8*U^2)/(2*U)) ≤ Real.pi*coneCap := by
   have hc := constants_checked
   unfold constantsCheck at hc
   have h := (of_decide_eq_true hc).2
-  have hc := (RationalTrig.cosTurn_enclosed
-    ((OriginLens.CO : ℚ)/(2*OriginLens.D)) (by norm_num [OriginLens.CO,OriginLens.D])).2
-  have he : 2*Real.pi*(((OriginLens.CO : ℚ)/(2*OriginLens.D) : ℚ) : ℝ) =
-      Real.pi*coneCap := by norm_num [coneCap,OriginLens.D]; ring
+  have hc := (Exact.Interval.RationalTrig.cosTurn_enclosed
+    ((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.CO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D)) (by norm_num [DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.CO,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D])).2
+  have he : 2*Real.pi*(((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.CO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D) : ℚ) : ℝ) =
+      Real.pi*coneCap := by norm_num [coneCap,DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D]; ring
   rw [he] at hc
-  have hR : ((RationalTrig.cosTurnBounds
-      ((OriginLens.CO : ℚ)/(2*OriginLens.D))).2 : ℝ) < (1-8*U^2)/(2*U) := by
+  have hR : ((Exact.Interval.RationalTrig.cosTurnBounds
+      ((DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.CO : ℚ)/(2*DiskCovering.N20.Lower.Classification.NormalForms.OriginLens.D))).2 : ℝ) < (1-8*U^2)/(2*U) := by
     have hcast := Rat.cast_lt (K := ℝ).mpr h
     push_cast at hcast
     exact hcast
@@ -272,14 +181,15 @@ structure RootArc (c : Point) (ρ : ℝ) where
   right_rod : sqDist (boundaryPoint hi) outer ≤ ρ^2
 
 namespace RootArc
+open Geometry.Basic (dot length length_le_of_sq_le length_nonneg length_sq sqDist_eq vsub)
 
 variable {c : Point} {ρ : ℝ} (a : RootArc c ρ)
 
 /-- Bind an annulus neighbor to one literal face of the actual network.
 The left endpoint is the preceding switch and the right endpoint is the
 current switch; both rods therefore end at the same outer owner. -/
-def ofRealization {B F : ℕ} (G : LiteralTransport.Network 20 B F) {ρ : ℝ}
-    (x : LiteralTransport.Realization G ρ) (root : Fin 20) (o : Fin B)
+def ofRealization {B F : ℕ} (G : DiskCovering.N20.Lower.Classification.LiteralTransport.Network 20 B F) {ρ : ℝ}
+    (x : DiskCovering.N20.Lower.Classification.LiteralTransport.Realization G ρ) (root : Fin 20) (o : Fin B)
     (f : Fin F) (rootSlot outerSlot : Fin 3)
     (hroot : G.face f rootSlot = root) (houter : G.face f outerSlot = G.owner o)
     (lo hi : ℝ) (hlo : x.anchor ((finRotate B).symm o) = boundaryPoint lo)
@@ -302,7 +212,7 @@ theorem outer_root_distance (hρ : 0 ≤ ρ) (hρU : ρ ≤ U) :
     rw [distance_swap]; exact a.outer_rod
   have hc : sqDist c a.witness ≤ ρ^2 := by
     rw [distance_swap]; exact a.root_rod
-  have h := TwoDiskFiveCycle.same_disk_sqDist_le ho hc
+  have h := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le ho hc
   have hs : ρ^2 ≤ U^2 := by nlinarith [parameter_facts.1]
   nlinarith
 
@@ -333,14 +243,14 @@ theorem root_endpoint_distance (hρ : 0 ≤ ρ) (hρU : ρ ≤ U)
     (θ : ℝ) (hθ : θ=a.lo ∨ θ=a.hi) : sqDist c (boundaryPoint θ) ≤ (3*U)^2 := by
   have hU0 := parameter_facts.1
   have hbc : length (vsub c a.outer) ≤ 2*U := by
-    rw [Forest.point_distance_comm]
+    rw [Residual.Forest.point_distance_comm]
     exact length_le_of_sq_le (by positivity) (a.outer_root_distance hρ hρU)
   have hqo : length (vsub (boundaryPoint θ) a.outer) ≤ U := by
     apply length_le_of_sq_le hU0.le
     change sqDist (boundaryPoint θ) a.outer ≤ U^2
     rcases hθ with rfl | rfl <;> nlinarith [a.left_rod,a.right_rod]
-  have ht := Forest.point_distance_triangle c a.outer (boundaryPoint θ)
-  rw [Forest.point_distance_comm a.outer (boundaryPoint θ)] at ht
+  have ht := Residual.Forest.point_distance_triangle c a.outer (boundaryPoint θ)
+  rw [Residual.Forest.point_distance_comm a.outer (boundaryPoint θ)] at ht
   have hlen : length (vsub c (boundaryPoint θ)) ≤ 3*U := by linarith
   have hn := length_nonneg (vsub c (boundaryPoint θ))
   have hs := length_sq (vsub c (boundaryPoint θ))
@@ -446,16 +356,16 @@ theorem arc_bound (hρ : 0 ≤ ρ) (hρU : ρ ≤ U) (hc : length c ≤ ρ) :
 /-- The midpoint inequality keeps the SAME root phase for both endpoints.
 It is stronger than a pair of independent endpoint angle estimates. -/
 theorem midpoint_line (hρ : 0 ≤ ρ) (hρU : ρ ≤ U) (hc : length c ≤ ρ)
-    (line : RootedLines.Certificate) (hline : RootedLines.check line = true) :
+    (line : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.Certificate) (hline : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.check line = true) :
     2*|(a.lo+a.hi)/2-a.rootPhase/(2*Real.pi)|+
       ((line.slope : ℝ)+1)*(a.hi-a.lo) ≤ line.price := by
   have hQ : 0 ≤ (line.slope : ℝ) := by
     have hcLine := hline
-    unfold RootedLines.check at hcLine
+    unfold DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.check at hcLine
     have h := (of_decide_eq_true hcLine).1
     exact_mod_cast h
   have hb := a.radial hρ hρU hc
-  have hweighted := RootedLines.check_sound line hline (length a.outer) hb
+  have hweighted := DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.check_sound line hline (length a.outer) hb
   obtain ⟨hl,hh⟩ := a.endpoint_phase hρ hρU hc
   have hcphase := a.center_phase hρ hρU hc
   let mid := Real.pi*(a.lo+a.hi)
@@ -477,7 +387,7 @@ theorem midpoint_line (hρ : 0 ≤ ρ) (hρU : ρ ≤ U) (hc : length c ≤ ρ)
   have hhalf : half ≤ alpha (length a.outer) := by linarith [abs_nonneg (mid-a.outerPhase)]
   have hQhalf := mul_le_mul_of_nonneg_left hhalf hQ
   have hmain : |mid-a.rootPhase|+((line.slope : ℝ)+1)*half ≤ Real.pi*line.price := by
-    unfold RootedLines.weighted at hweighted
+    unfold DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.weighted at hweighted
     nlinarith
   have he : mid-a.rootPhase = (2*Real.pi)*((a.lo+a.hi)/2-a.rootPhase/(2*Real.pi)) := by
     dsimp [mid]
@@ -524,7 +434,7 @@ theorem endpoint_cone (hρ : 0 ≤ ρ) (hρU : ρ ≤ U) (hc : length c ≤ ρ)
   nlinarith [Real.pi_pos]
 
 theorem endpoint_line (hρ : 0 ≤ ρ) (hρU : ρ ≤ U) (hc : length c ≤ ρ)
-    (line : RootedLines.Certificate) (hline : RootedLines.check line = true)
+    (line : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.Certificate) (hline : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.check line = true)
     (θ : ℝ) (hθ : θ=a.lo ∨ θ=a.hi) :
     2*|θ-a.rootPhase/(2*Real.pi)|+(line.slope : ℝ)*(a.hi-a.lo) ≤ line.price := by
   have hm := a.midpoint_line hρ hρU hc line hline
@@ -566,7 +476,7 @@ theorem common_phase {ι : Type*} [Nonempty ι] {c : Point} {ρ : ℝ}
         (arcs i).hi-(arcs i).lo ≤ arcCap ∧
         2*|((arcs i).lo-(shift i : ℝ))-ζ| ≤ coneCap ∧
         2*|((arcs i).hi-(shift i : ℝ))-ζ| ≤ coneCap ∧
-        ∀ line : RootedLines.Certificate, RootedLines.check line = true →
+        ∀ line : DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.Certificate, DiskCovering.N20.Lower.Classification.NormalForms.RootedLines.check line = true →
           2*|(((arcs i).lo-(shift i : ℝ))+((arcs i).hi-(shift i : ℝ)))/2-ζ|+
             ((line.slope : ℝ)+1)*((arcs i).hi-(arcs i).lo) ≤ line.price := by
   classical
@@ -578,9 +488,9 @@ theorem common_phase {ι : Type*} [Nonempty ι] {c : Point} {ρ : ℝ}
     intro i
     have he := same_polar_direction hc0 ((arcs i).root_represents hρ hρU hc)
       ((arcs base).root_represents hρ hρU hc)
-    rw [CircleArcConvexity.unitPoint_eq_boundaryPoint,
-      CircleArcConvexity.unitPoint_eq_boundaryPoint] at he
-    exact UnitDiskVoronoi.RadialBoundaryRegularity.boundaryPoint_eq_implies_int_turn he
+    rw [Geometry.Circle.CircleArcConvexity.unitPoint_eq_boundaryPoint,
+      Geometry.Circle.CircleArcConvexity.unitPoint_eq_boundaryPoint] at he
+    exact Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity.boundaryPoint_eq_implies_int_turn he
   choose shift hshift using hshift
   refine ⟨ζ,shift,?_,?_⟩
   · have he : 2*Real.pi*ζ = (arcs base).rootPhase := by
@@ -626,4 +536,4 @@ theorem midpoint_of_endpoint_cones {a b ζ C : ℝ} (_hab : a ≤ b)
     linarith
 
 end
-end DiskCovering.N20.Classification.NormalForms.RootedGeometry
+end DiskCovering.N20.Lower.Classification.NormalForms.RootedGeometry

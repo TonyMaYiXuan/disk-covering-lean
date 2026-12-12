@@ -4,20 +4,23 @@ public import DiskCovering.N24.Lower.B14.FanSteps
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.OwnerFan
-open UnitDiskVoronoi CentralPatchBoundary FiniteCyclicWindow VoronoiInteriorLink
-open VoronoiAnnulusLink FiniteDirectedCycles
+namespace DiskCovering.N24.Lower.B14.OwnerFan
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink
+open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles DiskCovering.Geometry.Rod.FiniteDirectedCycles
 open scoped BigOperators Classical
 noncomputable section
 
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R)
 
-def guard (C : CentralGeometry D) (s : Fin C.rim.size) := SupportCircle.owner D C.rim s
+def guard (C : CentralGeometry D) (s : Fin C.rim.size) := DiskCovering.N24.Lower.B14.SupportCircle.owner D C.rim s
 def span (C : CentralGeometry D) (s : Fin C.rim.size) :=
   forward (guard D C (previous C.rim s)) (guard D C s)
 
 theorem guard_label (C : CentralGeometry D) (s : Fin C.rim.size) :
-    D.boundary.owner (guard D C s)=C.rim.support s := D.boundary.owner_ownerIndex _
+    D.boundary.owner (guard D C s)=C.rim.support s := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _
 
 def midIndex (C : CentralGeometry D) (s : Fin C.rim.size)
     (j : Fin ((star D C s).length-2)) : Fin (star D C s).length :=
@@ -208,7 +211,7 @@ private theorem varying_guard (hR : R≤comparisonRadius) (hb : D.B=14) (C : Cen
       simp [z,Nat.mod_eq_of_lt i.isLt]
     rw [←reaches]
     exact walk _
-  have sub : SupportCircle.used D C.rim ⊆ {guard D C z} := by
+  have sub : DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim ⊆ {guard D C z} := by
     intro j hj
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hj
     exact Finset.mem_singleton.mpr (same i)
@@ -257,10 +260,10 @@ theorem span_sum (hR : R≤comparisonRadius) (hb : D.B=14) (C : CentralGeometry 
 occurrences had the same predecessor, that one guard would fill the cycle. -/
 theorem positive_spans (hR : R≤comparisonRadius) (hb : D.B=14) (C : CentralGeometry D)
     (hk : C.rim.size=8 ∨ C.rim.size=9) :
-    (SupportCircle.used D C.rim).card ≤ (Finset.univ.filter (fun s=>0<span D C s)).card := by
+    (DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim).card ≤ (Finset.univ.filter (fun s=>0<span D C s)).card := by
   let g := guard D C
   let S := Finset.univ.filter (fun s => 0<span D C s)
-  have sub : SupportCircle.used D C.rim ⊆ S.image g := by
+  have sub : DiskCovering.N24.Lower.B14.SupportCircle.used D C.rim ⊆ S.image g := by
     intro j hj
     obtain ⟨t,_,ht⟩ := Finset.mem_image.mp hj
     change g t=j at ht
@@ -289,4 +292,4 @@ theorem positive_spans (hR : R≤comparisonRadius) (hb : D.B=14) (C : CentralGeo
   exact (Finset.card_le_card sub).trans Finset.card_image_le
 
 end
-end DiskCovering.N24.B14.OwnerFan
+end DiskCovering.N24.Lower.B14.OwnerFan

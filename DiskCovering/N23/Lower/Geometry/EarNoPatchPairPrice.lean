@@ -7,7 +7,7 @@ public import DiskCovering.N23.Lower.Geometry.EarPortPrice
 /-! Finite paired-incidence bookkeeping when every patch port meets a
 normal face. The scalar group price can depend on the number of patch
 faces, and its transition term may have either sign. -/
-namespace DiskCovering.N23.Geometry.EarNoPatchPairPrice
+namespace DiskCovering.N23.Lower.Geometry.EarNoPatchPairPrice
 open scoped BigOperators Classical
 noncomputable section
 
@@ -16,8 +16,8 @@ variable (mate : (F × Fin 2) ≃ (F × Fin 2)) (hinv : Function.Involutive mate
 variable (normal : F → Prop) [DecidablePred normal]
 include hinv
 theorem mixed_card (hnop : ∀ p : F × Fin 2, ¬normal p.1 → normal (mate p).1) :
-    (EarPortPrice.mixed mate normal).card = 2*Fintype.card {f : F // ¬normal f} := by
-  have he : (EarPortPrice.mixed mate normal).image mate =
+    (DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed mate normal).card = 2*Fintype.card {f : F // ¬normal f} := by
+  have he : (DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed mate normal).image mate =
       Finset.univ.filter (fun p : F × Fin 2 => ¬normal p.1) := by
     ext p
     constructor
@@ -33,7 +33,7 @@ theorem mixed_card (hnop : ∀ p : F × Fin 2, ¬normal p.1 → normal (mate p).
       (Finset.univ.filter (fun f : F => ¬normal f)) ×ˢ (Finset.univ : Finset (Fin 2)) := by
     ext p
     simp
-  have hc := Finset.card_image_of_injective (EarPortPrice.mixed mate normal) mate.injective
+  have hc := Finset.card_image_of_injective (DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed mate normal) mate.injective
   rw [he,hh,Finset.card_product,Finset.card_univ,Fintype.card_fin] at hc
   have hn : (Finset.univ.filter (fun f : F => ¬normal f)).card =
       Fintype.card {f : F // ¬normal f} := by simp only [Fintype.card_subtype]
@@ -57,7 +57,7 @@ theorem budget (value : F × Fin 2 → ℝ) (normalValue normalCost : F → ℝ)
       2*(Fintype.card {f : F // ¬normal f} : ℝ)*δ := by
   have hvalue : (∑ p : F × Fin 2, if normal p.1 ∧ ¬normal (mate p).1 then value p else 0) =
       ∑ p : F × Fin 2, if ¬normal p.1 then value p else 0 := by
-    rw [← EarPortPrice.sum_mate mate (fun p =>
+    rw [← DiskCovering.N23.Lower.Geometry.EarPortPrice.sum_mate mate (fun p =>
       if normal p.1 ∧ ¬normal (mate p).1 then value p else 0)]
     apply Finset.sum_congr rfl
     intro p _
@@ -68,7 +68,7 @@ theorem budget (value : F × Fin 2 → ℝ) (normalValue normalCost : F → ℝ)
   have hcost : (∑ p : F × Fin 2,
       if normal p.1 ∧ ¬normal (mate p).1 then portCost (mate p) else 0) =
       ∑ p : F × Fin 2, if ¬normal p.1 then portCost p else 0 := by
-    rw [← EarPortPrice.sum_mate mate (fun p =>
+    rw [← DiskCovering.N23.Lower.Geometry.EarPortPrice.sum_mate mate (fun p =>
       if normal p.1 ∧ ¬normal (mate p).1 then portCost (mate p) else 0)]
     apply Finset.sum_congr rfl
     intro p _
@@ -117,9 +117,9 @@ theorem budget (value : F × Fin 2 → ℝ) (normalValue normalCost : F → ℝ)
         intro f _
         by_cases hn : normal f <;> simp [hn]
   simp only [Finset.sum_sub_distrib,← Finset.sum_mul] at hsum
-  rw [left_eq,right_eq,EarPortPrice.mixed_count mate normal,
+  rw [left_eq,right_eq,DiskCovering.N23.Lower.Geometry.EarPortPrice.mixed_count mate normal,
     mixed_card mate hinv normal hnop] at hsum
   simpa only [Nat.cast_mul,Nat.cast_ofNat,mul_assoc] using hsum
 
 end
-end DiskCovering.N23.Geometry.EarNoPatchPairPrice
+end DiskCovering.N23.Lower.Geometry.EarNoPatchPairPrice

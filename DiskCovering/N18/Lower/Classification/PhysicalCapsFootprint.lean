@@ -17,9 +17,13 @@ unwrapped span is on the short chord branch, and its two endpoint rods give
 the strict C6 bound.  No prior cap/fan size truncation is used here.
 -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
+open Root (arcCapA sine_sixRodCap_gt sixRodCap thresholdU thresholdU_pos)
+open Geometry.Circle (CircularCap)
+open Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_swap vsub)
+open Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 noncomputable section
 
 theorem short_turn_interval_mem_disk {u v t r : ℝ} {c : Point}
@@ -27,7 +31,7 @@ theorem short_turn_interval_mem_disk {u v t r : ℝ} {c : Point}
     (hu : sqDist (boundaryPoint u) c≤r^2)
     (hv : sqDist (boundaryPoint v) c≤r^2) :
     sqDist (boundaryPoint t) c≤r^2 := by
-  exact CircularCap.distance_le (boundaryPoint_sqNorm u) (boundaryPoint_sqNorm v)
+  exact Geometry.Circle.CircularCap.distance_le (boundaryPoint_sqNorm u) (boundaryPoint_sqNorm v)
     hr hu hv (boundaryPoint_short_arc_cap hut htv hspan)
 
 /-- A sequence of short closed subarcs fills its entire unwrapped interval.
@@ -59,7 +63,7 @@ theorem interval_disk_span_lt_half {u v r : ℝ} {c : Point}
   have hspan : 1/2≤v-u := le_of_not_gt hn
   have hfirst := hinterval u le_rfl (by linarith)
   have hopposite := hinterval (u+1/2) (by linarith) (by linarith)
-  have hchord := TwoDiskFiveCycle.same_disk_sqDist_le hfirst hopposite
+  have hchord := Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hfirst hopposite
   have hid : sqDist (boundaryPoint u) (boundaryPoint (u+1/2))=4 := by
     rw [boundaryPoint_chord_sq,
       show Real.pi*(u-(u+1/2))=-(Real.pi/2) by ring,
@@ -245,4 +249,4 @@ theorem owner_run_weight_bound {n : Nat} (position : Fin (n+1) → ℤ)
 
 end StrictInput
 end
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

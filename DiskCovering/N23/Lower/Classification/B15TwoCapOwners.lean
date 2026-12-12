@@ -16,9 +16,10 @@ most two original owners can be absent. The proof distinguishes the
 already classified short ears and the two faces of a genuine long cap;
 no owner is deleted from the covering and no peeled graph is assumed.
 -/
-namespace DiskCovering.N23.Classification
+namespace DiskCovering.N23.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi InteriorVoronoiDegree B15ShortEars
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.N23.Lower.Classification.B15ShortEars
 open scoped BigOperators Classical
 noncomputable section
 
@@ -27,13 +28,13 @@ namespace B15TwoCapOwners
 /-- A fixed four-position interval has only two interior positions.
 This is an identity of original cyclic indices, not a cap catalogue. -/
 theorem four_window_middle_check : ∀ b : Fin 16,b.val=15 → ∀ a j : Fin b.val,
-    j∈B15ArcBlocks.window a 4 → finRotate b.val j∈B15ArcBlocks.window a 4 →
-    (finRotate b.val).symm j∈B15ArcBlocks.window a 4 →
+    j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 → finRotate b.val j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 →
+    (finRotate b.val).symm j∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 →
     j=advance a 1 ∨ j=advance a 2 := by native_decide
 
 theorem shape_subset_window {b : ℕ} (a : Fin b) (t side : Fin 2) :
-    B15LongCaps.shape a t side⊆B15ArcBlocks.window a 4 := by
-  have hmem (k : Fin 4) : advance a k.val∈B15ArcBlocks.window a 4 :=
+    DiskCovering.N23.Lower.Classification.B15LongCaps.shape a t side⊆DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 := by
+  have hmem (k : Fin 4) : advance a k.val∈DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 :=
     Finset.mem_image.mpr ⟨k,Finset.mem_univ _,rfl⟩
   have h0:=hmem 0
   have h1:=hmem 1
@@ -41,28 +42,28 @@ theorem shape_subset_window {b : ℕ} (a : Fin b) (t side : Fin 2) :
   have h3:=hmem 3
   have cases₂ : ∀ j : Fin 2, j=0 ∨ j=1 := by decide
   rcases cases₂ t with rfl | rfl <;> rcases cases₂ side with rfl | rfl
-  · rw [B15LongCaps.shape_zero_zero]
+  · rw [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_zero]
     intro o ho
     simp only [window,Finset.mem_insert,Finset.mem_singleton] at ho
     rcases ho with rfl | rfl | rfl
     · exact h0
     · exact h1
     · exact h2
-  · rw [B15LongCaps.shape_zero_one]
+  · rw [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_one]
     intro o ho
     simp only [Finset.mem_insert,Finset.mem_singleton] at ho
     rcases ho with rfl | rfl | rfl
     · exact h0
     · exact h2
     · exact h3
-  · rw [B15LongCaps.shape_one_zero]
+  · rw [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_zero]
     intro o ho
     simp only [window,Finset.mem_insert,Finset.mem_singleton] at ho
     rcases ho with rfl | rfl | rfl
     · exact h1
     · exact h2
     · exact h3
-  · rw [B15LongCaps.shape_one_one]
+  · rw [DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_one]
     intro o ho
     simp only [Finset.mem_insert,Finset.mem_singleton] at ho
     rcases ho with rfl | rfl | rfl
@@ -96,7 +97,7 @@ theorem mem_fanOwnerUnion_iff_shell_neighbor (hq : D.outsideCentral.card=0) (o :
     refine ⟨D.centralBoundary.vertex i,?_,D.fanOwners_adjacent hq i o hi⟩
     exact D.centralBoundary.vertex_mem i
   · rintro ⟨v,hv,hadj⟩
-    change v ∈ D.centralBlock ∩ CentralBarrier.shellSites D.center at hv
+    change v ∈ D.centralBlock ∩ DiskCovering.Geometry.CentralPatch.CentralBarrier.shellSites D.center at hv
     rw [←D.centralBoundary.vertex_image] at hv
     obtain ⟨i,_,rfl⟩:=Finset.mem_image.mp hv
     obtain ⟨k,hk⟩:=D.outer_neighbor_in_fan hq i (mem_neighbors.mpr hadj)
@@ -112,7 +113,7 @@ theorem missed_owner_faces_outer (hq : D.outsideCentral.card=0) {j : Fin D.B}
   have hf : f∈D.exteriorFaces := by
     apply (D.mem_exteriorFaces f).mpr
     intro hsub
-    exact (TwoLayerBoundaryCount.mem_interiorSites.mp (D.centralBlock_interior (hsub hmem)))
+    exact (DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp (D.centralBlock_interior (hsub hmem)))
       (D.boundary.owner_boundary j)
   obtain ⟨i,hi⟩:=D.nonouter_exterior_has_shallow hq f hf hn
   have hne : D.centralBoundary.vertex i≠D.boundary.owner j := by
@@ -126,7 +127,7 @@ theorem missed_owner_faces_outer (hq : D.outsideCentral.card=0) {j : Fin D.B}
   exact ⟨i,Finset.mem_image.mpr ⟨k,Finset.mem_univ _,(D.owner_injective hk).symm⟩⟩
 
 def ownerStar (j : Fin D.B) :=
-  VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half j
+  DiskCovering.Geometry.UnitDiskVoronoi.VoronoiOrientedStarPath.outer D.boundary D.normalizedCover D.rho_half j
 
 theorem ownerStar_face_outer (hq : D.outsideCentral.card=0) {j : Fin D.B}
     (hj : j∈D.missedFanOwners hq) (k : Fin ((D.ownerStar j).length-1)) :
@@ -204,11 +205,11 @@ theorem missed_owner_is_short_tip (hB : D.B=15) (hq : D.outsideCentral.card=0)
   have hlast : (⟨1,by have h:=P.length_ge_two;omega⟩ : Fin P.length)=
       ⟨P.length-1,by have h:=P.length_ge_two;omega⟩ := Fin.ext (by change 1=P.length-1; change P.length=2 at hlen; omega)
   have hvertices : (P.face k).val={D.boundary.owner j,D.boundary.owner (D.boundary.next j),
-      D.boundary.owner (VoronoiBoundaryLink.prev D.boundary j)} := by
+      D.boundary.owner (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary j)} := by
     rw [P.face_vertices]
     change {D.boundary.owner j,P.vertex ⟨0,_⟩,P.vertex ⟨1,_⟩}=_
     rw [P.first_eq,hlast,P.last_eq]
-  let a:=VoronoiBoundaryLink.prev D.boundary j
+  let a:=DiskCovering.Geometry.UnitDiskVoronoi.VoronoiBoundaryLink.prev D.boundary j
   have han : finRotate D.B a=j:=(finRotate D.B).apply_symm_apply j
   have hindices : D.outerIndices (P.face k)=window a := by
     ext o
@@ -231,20 +232,20 @@ variable {D} {a : Fin D.B} (P : D.LongCap a)
 
 theorem ear_ne_outer (hB : D.B=15) : P.ear≠P.outer := by
   intro he
-  have hindices : B15LongCaps.shape a P.diagonal 0=B15LongCaps.shape a P.diagonal 1 := by
+  have hindices : DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal 0=DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal 1 := by
     rw [←P.face_indices 0,←P.face_indices 1]
     exact congrArg D.outerIndices he
-  have hcheck:=B15Caps.shape_unique_check
+  have hcheck:=DiskCovering.N23.Lower.Classification.B15Caps.shape_unique_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB
   have ht : P.diagonal=0 ∨ P.diagonal=1 := by
     have h : ∀ t : Fin 2,t=0 ∨ t=1 := by decide
     exact h P.diagonal
   rcases ht with ht | ht
   · apply hcheck.2.2 a a P.diagonal
-    simpa only [ht,B15LongCaps.shape_zero_zero,B15LongCaps.shape_zero_one]
+    simpa only [ht,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_zero,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_zero_one]
       using hindices
   · apply hcheck.2.2 (advance a 1) a P.diagonal
-    simpa only [ht,B15LongCaps.shape_one_zero,B15LongCaps.shape_one_one]
+    simpa only [ht,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_zero,DiskCovering.N23.Lower.Classification.B15LongCaps.shape_one_one]
       using hindices
 
 theorem two_cap_faces_complete (hB : D.B=15) (hc : D.capCount=2) :
@@ -261,14 +262,14 @@ theorem two_cap_faces_complete (hB : D.B=15) (hc : D.capCount=2) :
 
 include P in
 theorem two_cap_outer_indices_subset (hB : D.B=15) (hc : D.capCount=2)
-    (f : D.Face) (hf : f∈D.outerFaces) : D.outerIndices f⊆B15ArcBlocks.window a 4 := by
+    (f : D.Face) (hf : f∈D.outerFaces) : D.outerIndices f⊆DiskCovering.N23.Lower.Classification.B15ArcBlocks.window a 4 := by
   rw [P.two_cap_faces_complete hB hc] at hf
   simp only [Finset.mem_insert,Finset.mem_singleton] at hf
   rcases hf with rfl | rfl
-  · rw [show D.outerIndices P.ear=B15LongCaps.shape a P.diagonal 0 from P.face_indices 0]
-    exact B15TwoCapOwners.shape_subset_window a P.diagonal 0
-  · rw [show D.outerIndices P.outer=B15LongCaps.shape a P.diagonal 1 from P.face_indices 1]
-    exact B15TwoCapOwners.shape_subset_window a P.diagonal 1
+  · rw [show D.outerIndices P.ear=DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal 0 from P.face_indices 0]
+    exact DiskCovering.N23.Lower.Classification.B15TwoCapOwners.shape_subset_window a P.diagonal 0
+  · rw [show D.outerIndices P.outer=DiskCovering.N23.Lower.Classification.B15LongCaps.shape a P.diagonal 1 from P.face_indices 1]
+    exact DiskCovering.N23.Lower.Classification.B15TwoCapOwners.shape_subset_window a P.diagonal 1
 
 include P in
 theorem two_cap_missed_owner_middle (hB : D.B=15) (hc : D.capCount=2)
@@ -283,7 +284,7 @@ theorem two_cap_missed_owner_middle (hB : D.B=15) (hc : D.capCount=2)
     (hkn ▸ (D.boundaryFace_contains k).2)
   have hs:=P.two_cap_outer_indices_subset hB hc (D.boundaryFace j) hf
   have ht:=P.two_cap_outer_indices_subset hB hc (D.boundaryFace k) hg
-  apply B15TwoCapOwners.four_window_middle_check
+  apply DiskCovering.N23.Lower.Classification.B15TwoCapOwners.four_window_middle_check
     ⟨D.B,by have h:=D.boundary_le_fifteen;omega⟩ hB a j
   · exact hs ((D.mem_outerIndices _ _).mpr (D.boundaryFace_contains j).1)
   · apply hs
@@ -325,4 +326,4 @@ theorem b15_two_cap_fanOwnerUnion_card (hB : D.B=15) (hc : D.capCount=2)
 
 end StrictVoronoiCover
 end
-end DiskCovering.N23.Classification
+end DiskCovering.N23.Lower.Classification

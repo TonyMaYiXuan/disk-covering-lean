@@ -13,7 +13,7 @@ both rational and real instances of the theorem.  In geometric applications,
 rational certificate data can be cast to `ℝ` before applying it.
 -/
 
-namespace DiskCovering.Exact
+namespace DiskCovering.Exact.Interval
 
 /-- The lower bound obtained from a scalar multiplier for the sum constraint.
 For each coordinate, the minimum is the exact minimum of the residual linear
@@ -122,4 +122,4 @@ theorem boxSlabDualBreakpointsMax_sound {n : ℕ}
     hlo hhi hsumLo hsumHi
 
 
-end DiskCovering.Exact
+end DiskCovering.Exact.Interval

@@ -1,8 +1,8 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.CapFanLabeling
-meta import DiskCovering.N18.Lower.Classification.CapFanLabeling
 public import DiskCovering.N18.Lower.Classification.KernelRelabeling
+meta import DiskCovering.N18.Lower.Classification.CapFanLabeling
 meta import DiskCovering.N18.Lower.Classification.KernelRelabeling
 
 @[expose] public section
@@ -12,9 +12,9 @@ The same III face family and the same physical circle are retained.  A
 reflection changes the direction of the label cycle and is carried to the
 outer-owner order by the subsequent annulus extraction. -/
 
-namespace DiskCovering.N18.Classification
+namespace DiskCovering.N18.Lower.Classification
 open scoped BigOperators
-open FiniteDirectedCycles
+open Geometry.FiniteComplex.FiniteDirectedCycles
 
 namespace SupportedCircle
 noncomputable section
@@ -227,12 +227,12 @@ private theorem reindex_circle_orientation {k : Nat} (C : SupportedCircle P k)
     · left; simpa [S,hr] using hn'
 
 namespace RawInnerLabeling
-variable (L : RawInnerLabeling P) (t : Census.InnerRelabel L.branch (L.core P))
+variable (L : RawInnerLabeling P) (t : DiskCovering.N18.Lower.Classification.Census.InnerRelabel L.branch (L.core P))
 
 def kernelLabels : Fin (L.branch.k+L.branch.deep) ≃ InnerVertex P :=
   t.vertexEquiv.symm.trans L.innerLabel
 
-def kernelCircle (t : Census.InnerRelabel L.branch (L.core P)) : SupportedCircle P L.branch.k :=
+def kernelCircle (t : DiskCovering.N18.Lower.Classification.Census.InnerRelabel L.branch (L.core P)) : SupportedCircle P L.branch.k :=
   L.circle.reindex (t.circleEquiv L.branch_mem).symm
 
 theorem kernelCircle_orientation : (L.kernelCircle t).next=finRotate L.branch.k ∨
@@ -249,14 +249,14 @@ theorem kernelLabels_circle (i : Fin L.branch.k) :
 
 theorem kernelLabelValue (v : Vertex P) (hv : v∈P.innerSites) :
     innerLabelValue P (L.kernelLabels t) v =
-      Census.actVertex L.branch.k t.action (innerLabelValue P L.innerLabel v) := by
+      DiskCovering.N18.Lower.Classification.Census.actVertex L.branch.k t.action (innerLabelValue P L.innerLabel v) := by
   simp only [innerLabelValue,dite_eq_left hv,kernelLabels,Equiv.symm_trans,
     Equiv.trans_apply,Equiv.symm_symm]
   exact t.vertexEquiv_val _
 
 theorem kernelFaceSets : actualInnerFaceSets P (L.kernelLabels t) =
     (actualInnerFaceSets P L.innerLabel).image
-      (fun f => f.image (Census.actVertex L.branch.k t.action)) := by
+      (fun f => f.image (DiskCovering.N18.Lower.Classification.Census.actVertex L.branch.k t.action)) := by
   unfold actualInnerFaceSets
   rw [Finset.image_image]
   apply Finset.image_congr
@@ -268,15 +268,15 @@ theorem kernelFaceSets : actualInnerFaceSets P (L.kernelLabels t) =
   intro v hv
   have hn : v∉P.diagram.toPreparedCover.boundaryOwners := fun hh =>
     Finset.disjoint_left.mp hIII hv hh
-  exact L.kernelLabelValue t v (by simp [StrictInput.innerSites,hn])
+  exact L.kernelLabelValue t v (by simp [DiskCovering.N18.Lower.Classification.StrictInput.innerSites,hn])
 
-theorem kernel_core_eq : Census.finiteFaceTable (actualInnerFaceSets P (L.kernelLabels t)) =
+theorem kernel_core_eq : DiskCovering.N18.Lower.Classification.Census.finiteFaceTable (actualInnerFaceSets P (L.kernelLabels t)) =
     t.kernel.faces := by
   rw [L.kernelFaceSets t]
   have ht := t.transported_table L.branch_mem L.dissection
-  change Census.finiteFaceTable ((Census.tableSets (Census.finiteFaceTable
+  change DiskCovering.N18.Lower.Classification.Census.finiteFaceTable ((DiskCovering.N18.Lower.Classification.Census.tableSets (DiskCovering.N18.Lower.Classification.Census.finiteFaceTable
     (actualInnerFaceSets P L.innerLabel))).image _) = _ at ht
-  rw [Census.tableSets_finiteFaceTable] at ht
+  rw [DiskCovering.N18.Lower.Classification.Census.tableSets_finiteFaceTable] at ht
   exact ht
 
 theorem kernel_boundary_edges (e : Edge P) :
@@ -288,11 +288,11 @@ theorem kernel_boundary_edges (e : Edge P) :
   constructor
   · rintro ⟨i,hi⟩
     refine ⟨(t.circleEquiv L.branch_mem).symm i,?_⟩
-    simpa only [kernelCircle,SupportedCircle.reindex,Function.comp_apply,
+    simpa only [kernelCircle,DiskCovering.N18.Lower.Classification.SupportedCircle.reindex,Function.comp_apply,
       Equiv.trans_apply,Equiv.symm_symm,Equiv.symm_apply_apply] using hi
   · rintro ⟨i,hi⟩
     refine ⟨t.circleEquiv L.branch_mem i,?_⟩
-    simpa only [kernelCircle,SupportedCircle.reindex,Function.comp_apply,
+    simpa only [kernelCircle,DiskCovering.N18.Lower.Classification.SupportedCircle.reindex,Function.comp_apply,
       Equiv.trans_apply,Equiv.apply_symm_apply,Equiv.symm_apply_apply] using hi
 
 def normalizeKernel : RawInnerLabeling P where
@@ -307,18 +307,18 @@ def normalizeKernel : RawInnerLabeling P where
   circle_label := L.kernelLabels_circle t
   dissection := by
     rw [L.kernel_core_eq t]
-    have hc := List.all_eq_true.mp Census.kernelMembershipCheck_ok t.kernel t.kernel_mem
-    have hm : t.kernel.faces ∈ Census.diskGenerate L.branch.k L.branch.deep := by
+    have hc := List.all_eq_true.mp DiskCovering.N18.Lower.Classification.Census.kernelMembershipCheck_ok t.kernel t.kernel_mem
+    have hm : t.kernel.faces ∈ DiskCovering.N18.Lower.Classification.Census.diskGenerate L.branch.k L.branch.deep := by
       simpa only [List.contains_iff_mem,t.branch_eq] using hc
-    exact Census.diskGenerate_sound hm
+    exact DiskCovering.N18.Lower.Classification.Census.diskGenerate_sound hm
   connected := L.connected
   boundary_exact := by
     intro e
     simpa only [L.kernel_boundary_edges t] using L.boundary_exact e
 
 theorem normalizeKernel_mem :
-    (⟨(L.normalizeKernel t).branch,(L.normalizeKernel t).core P⟩ : Census.Kernel)∈Census.kernels := by
-  have heq : (⟨(L.normalizeKernel t).branch,(L.normalizeKernel t).core P⟩ : Census.Kernel) = t.kernel := by
+    (⟨(L.normalizeKernel t).branch,(L.normalizeKernel t).core P⟩ : DiskCovering.N18.Lower.Classification.Census.Kernel)∈DiskCovering.N18.Lower.Classification.Census.kernels := by
+  have heq : (⟨(L.normalizeKernel t).branch,(L.normalizeKernel t).core P⟩ : DiskCovering.N18.Lower.Classification.Census.Kernel) = t.kernel := by
     calc
       _ = ⟨t.kernel.branch,t.kernel.faces⟩ :=
         congrArg₂ Census.Kernel.mk t.branch_eq.symm (L.kernel_core_eq t)
@@ -331,14 +331,14 @@ end RawInnerLabeling
 /-- Every actual labelled inner disk has a normalized actual labelled disk;
 the existence of the original disk remains supplied by the geometric chain. -/
 theorem normalize_actual_inner_disk (L : RawInnerLabeling P) :
-    ∃ K : RawInnerLabeling P, (⟨K.branch,K.core P⟩ : Census.Kernel)∈Census.kernels := by
+    ∃ K : RawInnerLabeling P, (⟨K.branch,K.core P⟩ : DiskCovering.N18.Lower.Classification.Census.Kernel)∈DiskCovering.N18.Lower.Classification.Census.kernels := by
   have hk : 0<L.branch.k := by
     have hb := L.branch_mem
-    simp only [Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
+    simp only [DiskCovering.N18.Lower.Classification.Census.branches,List.mem_cons,List.not_mem_nil,or_false] at hb
     rcases hb with h | h | h | h | h <;> rw [h] <;> norm_num
-  obtain ⟨t⟩ := Census.inner_relabel_exists L.branch_mem hk L.dissection
+  obtain ⟨t⟩ := DiskCovering.N18.Lower.Classification.Census.inner_relabel_exists L.branch_mem hk L.dissection
   exact ⟨L.normalizeKernel t,L.normalizeKernel_mem t⟩
 
 end
 end ActualDisk
-end DiskCovering.N18.Classification
+end DiskCovering.N18.Lower.Classification

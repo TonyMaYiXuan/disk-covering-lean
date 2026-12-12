@@ -10,7 +10,7 @@ public import Mathlib.Topology.Order.Compact
 proof uses a common right-hand probe for the finitely many interval endpoints;
 the planar result follows by applying it to vertical fibers and projections. -/
 
-namespace DiskCovering.FiniteConvexValuation
+namespace DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation
 
 open scoped BigOperators
 noncomputable section
@@ -204,4 +204,4 @@ theorem finite_compact_convex_indicator_relation_plane {α : Type*} [Fintype α]
   simpa [nonemptyIndicator, P] using h
 
 end
-end DiskCovering.FiniteConvexValuation
+end DiskCovering.Geometry.FiniteComplex.FiniteConvexValuation

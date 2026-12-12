@@ -14,10 +14,10 @@ A case adapter binds these estimates to its raw Fourier function and
 finite table to obtain bounds on the proposal domain.
 -/
 
-namespace DiskCovering.QuadraticCosine
+namespace DiskCovering.Energy.Analytic.QuadraticCosine
 
 open scoped BigOperators
-open QuadraticSimplex
+open DiskCovering.Energy.Analytic.QuadraticSimplex
 noncomputable section
 
 variable {I M D : Type*} [Fintype I] [Fintype M] [Fintype D]
@@ -44,7 +44,7 @@ theorem quadratic_lower
     (hvertex : ∀ m i, |vertex m i| ≤ R m)
     (hmode : ∀ m i j, lower m i j ≤
       cosinePolar (vertex m) (a m) (center m) (R m) i j -
-        |a m| * TrigonometricQuadratic.error (center m) (R m))
+        |a m| * DiskCovering.Energy.Analytic.TrigonometricQuadratic.error (center m) (R m))
     (hcoeff : ∀ i j, γ*(∑ d, h d^2) ≤
       ∑ m, lower m i j*(∑ d, freq m d*h d)^2) :
     γ*(∑ d, h d^2) ≤
@@ -81,7 +81,7 @@ theorem affine_scalar_upper
     a m*Real.cos (center m) - a m*Real.sin (center m)*vertex m i +
       |a m| * (R m)^2/2
   have hid (m : M) : (∑ i, x i*coeff m i) =
-      a m*TrigonometricQuadratic.affine (center m) (∑ i, x i*vertex m i) +
+      a m*DiskCovering.Energy.Analytic.TrigonometricQuadratic.affine (center m) (∑ i, x i*vertex m i) +
         |a m| * (R m)^2/2 := by
     have ht (i : I) : x i*coeff m i =
         (a m*Real.cos (center m) + |a m| * (R m)^2/2)*x i -
@@ -89,11 +89,11 @@ theorem affine_scalar_upper
       dsimp [coeff]
       ring
     simp_rw [ht, Finset.sum_sub_distrib, ← Finset.mul_sum, hsum]
-    unfold TrigonometricQuadratic.affine
+    unfold DiskCovering.Energy.Analytic.TrigonometricQuadratic.affine
     ring
   have hm (m : M) : a m*Real.cos (center m+∑ i, x i*vertex m i) ≤
       ∑ i, x i*coeff m i := by
-    have he := (abs_le.mp (TrigonometricQuadratic.weighted_affine_error
+    have he := (abs_le.mp (DiskCovering.Energy.Analytic.TrigonometricQuadratic.weighted_affine_error
       (a m) (center m) (R m) (∑ i, x i*vertex m i)
       (phase_abs_le x (vertex m) hx hsum (R m) (hvertex m)))).2
     rw [hid]
@@ -117,34 +117,34 @@ def coefficientMatrix (freq : M → D → ℚ) (lower : M → I → I → ℚ)
 omit [Fintype I] in
 theorem coefficientMatrix_quadratic
     (freq : M → D → ℚ) (lower : M → I → I → ℚ) (i j : I) (h : D → ℝ) :
-    GramDomination.quad (fun u v => (coefficientMatrix freq lower i j u v : ℝ)) h =
+    Graph.GramDomination.quad (fun u v => (coefficientMatrix freq lower i j u v : ℝ)) h =
       ∑ m, (lower m i j : ℝ)*(∑ d, (freq m d : ℝ)*h d)^2 := by
-  apply GramDomination.quad_gram_identity
+  apply Graph.GramDomination.quad_gram_identity
   intro u v
   simp [coefficientMatrix, Rat.cast_sum, Rat.cast_mul]
 
 /-- Given rational Gram coefficients certify a diagonal curvature margin.
 No algorithm, inverse, strict pivot or nonsingularity is required. -/
 theorem rational_gram_lower {n rank : ℕ}
-    (A : Fin n → Fin n → ℚ) (γ : ℚ) (cert : GramDomination.Certificate n rank)
-    (hcheck : GramDomination.check
+    (A : Fin n → Fin n → ℚ) (γ : ℚ) (cert : Graph.GramDomination.Certificate n rank)
+    (hcheck : Graph.GramDomination.check
       (fun i j => A i j - if i = j then γ else 0) cert = true)
     (h : Fin n → ℝ) :
-    (γ : ℝ)*(∑ i, h i^2) ≤ GramDomination.quad (fun i j => (A i j : ℝ)) h := by
-  have hn := GramDomination.check_sound
+    (γ : ℝ)*(∑ i, h i^2) ≤ Graph.GramDomination.quad (fun i j => (A i j : ℝ)) h := by
+  have hn := Graph.GramDomination.check_sound
     (fun i j => A i j - if i = j then γ else 0) cert hcheck h
   have hcast : (fun i j => ((A i j - if i = j then γ else 0 : ℚ) : ℝ)) =
       fun i j => (A i j : ℝ) - if i = j then (γ : ℝ) else 0 := by
     funext i j
     by_cases hij : i = j <;> simp [hij]
-  rw [hcast, GramDomination.quad_sub] at hn
-  have hdiag : GramDomination.quad
+  rw [hcast, Graph.GramDomination.quad_sub] at hn
+  have hdiag : Graph.GramDomination.quad
       (fun i j : Fin n => if i = j then (γ : ℝ) else 0) h =
       (γ : ℝ)*(∑ i, h i^2) := by
     have hrow (i : Fin n) :
         (∑ j, (if i = j then (γ : ℝ) else 0)*h i*h j) = (γ : ℝ)*h i^2 := by
       simp [pow_two]; ring
-    unfold GramDomination.quad
+    unfold Graph.GramDomination.quad
     calc
       _ = ∑ i, (γ : ℝ)*h i^2 := by
         apply Finset.sum_congr rfl
@@ -155,4 +155,4 @@ theorem rational_gram_lower {n rank : ℕ}
   linarith
 
 end
-end DiskCovering.QuadraticCosine
+end DiskCovering.Energy.Analytic.QuadraticCosine

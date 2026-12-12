@@ -4,7 +4,10 @@ public import DiskCovering.N26.Lower.Candidate.StationaryLiftWork
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.StationaryLift
+namespace DiskCovering.N26.Lower.Candidate.StationaryLift
+open DiskCovering.N26.Root (reflectX reflectY antipode centersAt anchorsAt)
+open Root (coordinates_spec)
+open Geometry.Basic (cross dot vsmul vsub)
 open scoped BigOperators Matrix
 noncomputable section
 
@@ -14,6 +17,59 @@ def extract (v : Center → Point) : Section :=
   ![(v 0).1,(v 1).1,(v 1).2,(v 2).1,(v 2).2,(v 3).1,(v 3).2,
     (v 4).2,(v 16).1,(v 17).1,(v 17).2,(v 18).2,(v 24).1]
 
+def sectionVelocityImpl (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : Center → Point := (fun k => match k.val with
+  | 0 => c0
+  | 1 => c1
+  | 2 => c2
+  | 3 => c3
+  | 4 => c4
+  | 5 => reflectY c3
+  | 6 => reflectY c2
+  | 7 => reflectY c1
+  | 8 => reflectY c0
+  | 9 => antipode c1
+  | 10 => antipode c2
+  | 11 => antipode c3
+  | 12 => reflectX c4
+  | 13 => reflectX c3
+  | 14 => reflectX c2
+  | 15 => reflectX c1
+  | 16 => c16
+  | 17 => c17
+  | 18 => c18
+  | 19 => reflectY c17
+  | 20 => reflectY c16
+  | 21 => antipode c17
+  | 22 => reflectX c18
+  | 23 => reflectX c17
+  | 24 => c24
+  | _ => reflectY c24)
+@[simp] theorem sectionVelocityImpl_0 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 0 = c0 := rfl
+@[simp] theorem sectionVelocityImpl_1 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 1 = c1 := rfl
+@[simp] theorem sectionVelocityImpl_2 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 2 = c2 := rfl
+@[simp] theorem sectionVelocityImpl_3 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 3 = c3 := rfl
+@[simp] theorem sectionVelocityImpl_4 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 4 = c4 := rfl
+@[simp] theorem sectionVelocityImpl_5 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 5 = reflectY c3 := rfl
+@[simp] theorem sectionVelocityImpl_6 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 6 = reflectY c2 := rfl
+@[simp] theorem sectionVelocityImpl_7 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 7 = reflectY c1 := rfl
+@[simp] theorem sectionVelocityImpl_8 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 8 = reflectY c0 := rfl
+@[simp] theorem sectionVelocityImpl_9 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 9 = antipode c1 := rfl
+@[simp] theorem sectionVelocityImpl_10 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 10 = antipode c2 := rfl
+@[simp] theorem sectionVelocityImpl_11 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 11 = antipode c3 := rfl
+@[simp] theorem sectionVelocityImpl_12 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 12 = reflectX c4 := rfl
+@[simp] theorem sectionVelocityImpl_13 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 13 = reflectX c3 := rfl
+@[simp] theorem sectionVelocityImpl_14 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 14 = reflectX c2 := rfl
+@[simp] theorem sectionVelocityImpl_15 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 15 = reflectX c1 := rfl
+@[simp] theorem sectionVelocityImpl_16 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 16 = c16 := rfl
+@[simp] theorem sectionVelocityImpl_17 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 17 = c17 := rfl
+@[simp] theorem sectionVelocityImpl_18 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 18 = c18 := rfl
+@[simp] theorem sectionVelocityImpl_19 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 19 = reflectY c17 := rfl
+@[simp] theorem sectionVelocityImpl_20 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 20 = reflectY c16 := rfl
+@[simp] theorem sectionVelocityImpl_21 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 21 = antipode c17 := rfl
+@[simp] theorem sectionVelocityImpl_22 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 22 = reflectX c18 := rfl
+@[simp] theorem sectionVelocityImpl_23 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 23 = reflectX c17 := rfl
+@[simp] theorem sectionVelocityImpl_24 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 24 = c24 := rfl
+@[simp] theorem sectionVelocityImpl_25 (c0 c1 c2 c3 c4 c16 c17 c18 c24 : Point) : sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24 25 = reflectY c24 := rfl
 def sectionVelocity (u : Section) : Center → Point :=
   let c0 : Point := (u 0,0)
   let c1 : Point := (u 1,u 2)
@@ -24,9 +80,7 @@ def sectionVelocity (u : Section) : Center → Point :=
   let c17 : Point := (u 9,u 10)
   let c18 : Point := (0,u 11)
   let c24 : Point := (u 12,0)
-  ![c0,c1,c2,c3,c4,reflectY c3,reflectY c2,reflectY c1,reflectY c0,antipode c1,
-    antipode c2,antipode c3,reflectX c4,reflectX c3,reflectX c2,reflectX c1,
-    c16,c17,c18,reflectY c17,reflectY c16,antipode c17,reflectX c18,reflectX c17,c24,reflectY c24]
+  sectionVelocityImpl c0 c1 c2 c3 c4 c16 c17 c18 c24
 
 def coefficient (z : Root.Variables) (q : Fin 13) (s : Orbit) : ℝ :=
   extract (fun i => representativeReaction z i s) q
@@ -135,4 +189,4 @@ theorem section_balanced (u : Section) :
   simp [all_section_forces]
 
 end
-end DiskCovering.N26.Candidate.StationaryLift
+end DiskCovering.N26.Lower.Candidate.StationaryLift

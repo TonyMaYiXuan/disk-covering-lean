@@ -11,22 +11,22 @@ meta import DiskCovering.N16.Lower.Candidate.IntegerCertificate
 No real inverse, root, or continuous geometry is evaluated by this checker.
 Fast input functions are obtained from the original declarations, not copied. -/
 
-namespace DiskCovering.N16.Candidate.ResponseFinite
+namespace DiskCovering.N16.Lower.Candidate.ResponseFinite
 
 open scoped BigOperators
-open Candidate.IntegerCertificate
+open DiskCovering.N16.Lower.Candidate.IntegerCertificate
 
-def runtimeWeights := compiledBody% Candidate.IntegerInput.weights
-def runtimeInverse := compiledBody% Candidate.IntegerInput.inverse
-def runtimeResponse := compiledBody% Candidate.IntegerInput.response
-def runtimeEdges := compiledBody% Candidate.IntegerTopologyInput.edges
+def runtimeWeights := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.weights
+def runtimeInverse := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.inverse
+def runtimeResponse := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerInput.response
+def runtimeEdges := compiledBody% DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.edges
 
 def runtimeActual : ScaledCertificate where
-  order := Candidate.IntegerTopologyInput.centerOrder
-  faces := Candidate.IntegerTopologyInput.activeFaces
+  order := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.centerOrder
+  faces := DiskCovering.N16.Lower.Candidate.IntegerTopologyInput.activeFaces
   edges := runtimeEdges
   weights := runtimeWeights
-  target := Candidate.IntegerInput.target
+  target := DiskCovering.N16.Lower.Candidate.IntegerInput.target
   inverse := runtimeInverse
   response := runtimeResponse
 
@@ -60,4 +60,4 @@ theorem facts_actual : Facts actual := by
   rw [runtimeActual_eq] at h
   exact h
 
-end DiskCovering.N16.Candidate.ResponseFinite
+end DiskCovering.N16.Lower.Candidate.ResponseFinite

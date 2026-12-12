@@ -14,12 +14,16 @@ constant-owner gaps. This constructs the partition for any finite cover
 satisfying the stated geometric hypotheses.
 -/
 
-namespace DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition
+namespace DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition
+open DiskCovering.Geometry.UnitDiskVoronoi (boundaryCellContactTurns boundaryCellParamSet boundaryPoint boundaryPoint_period_one boundaryPoint_short_arc_cap boundaryPoint_sqNorm boundaryTiePoints boundaryTiePoints_of_two_cells boundaryTieTurns boundaryTieTurns_sorted_cuts boundary_cell_unique_off_ties boundary_gap_owner_touches_endpoints boundary_sorted_cut_gap_owner boundary_sorted_cut_gap_owner_unique boundary_turn_is_cut_or_constant_owner_gap exists_canonical_open_turn_subinterval same_owner_gaps_form_cyclic_interval sorted_cut_pair_is_consecutive)
+open DiskCovering.Geometry.Circle (CircularCap)
+open DiskCovering.Geometry.Basic (length sqNorm)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell unitBoundaryCells)
 
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryArc
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryRegularity
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryVertices
+open DiskCovering.Geometry.Radial.RadialNormalization
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryArc
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryRegularity
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 
 noncomputable section
 
@@ -52,12 +56,12 @@ private theorem boundaryOwner_owns_sorted_gap
     (hηQuarter : η < 1/4)
     (cuts : List ℝ) (hsorted : cuts.SortedLT)
     (hcuts : ∀ u, u ∈ cuts ↔
-      u = 0 ∨ u = 1 ∨ u ∈ DiskCovering.UnitDiskVoronoi.boundaryTieTurns centers)
+      u = 0 ∨ u = 1 ∨ u ∈ DiskCovering.Geometry.UnitDiskVoronoi.boundaryTieTurns centers)
     {i : Fin n} (arc : BoundaryArcWitness centers η i) :
     ∃ k, ∃ hk : k + 1 < cuts.length,
       ∀ u, u ∈ Set.Ioo (cuts.get ⟨k, by omega⟩)
           (cuts.get ⟨k + 1, hk⟩) →
-        VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
+        VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) := by
   classical
   have hcap1 : η < 1 := by linarith
   have hloBand : -η ≤ arc.lo := by
@@ -82,7 +86,7 @@ private theorem boundaryOwner_owns_sorted_gap
     exists_canonical_open_turn_subinterval arc.lo_lt_hi arc.span_lt
       hcap1 hloBand hhiBand
   have hsubContact : Set.Ioo a b ⊆
-      DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns centers i := by
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryCellContactTurns centers i := by
     intro u hu
     have huBounds : u ∈ Set.Icc (0 : ℝ) 1 :=
       ⟨ha0.trans hu.1.le, hu.2.le.trans hb1⟩
@@ -102,12 +106,12 @@ private theorem boundaryOwner_owns_sorted_gap
         rw [hp]
         exact hvCell
     change u ∈ Set.Icc (0 : ℝ) 1 ∩
-      DiskCovering.UnitDiskVoronoi.boundaryCellParamSet centers i
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryCellParamSet centers i
     refine ⟨huBounds, ?_⟩
-    change VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint u)
+    change VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)
     exact huCell
   have hInfinite :
-      (DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns centers i).Infinite :=
+      (DiskCovering.Geometry.UnitDiskVoronoi.boundaryCellContactTurns centers i).Infinite :=
     Set.Infinite.mono hsubContact (Set.Ioo_infinite hab)
   obtain ⟨u, huContact, huNotCutSet⟩ :=
     hInfinite.exists_notMem_finite cuts.toFinset.finite_toSet
@@ -116,23 +120,23 @@ private theorem boundaryOwner_owns_sorted_gap
     apply huNotCutSet
     simpa using hu
   have huParts : u ∈ Set.Icc (0 : ℝ) 1 ∧
-      u ∈ DiskCovering.UnitDiskVoronoi.boundaryCellParamSet centers i := by
-    simpa [DiskCovering.UnitDiskVoronoi.boundaryCellContactTurns] using huContact
+      u ∈ DiskCovering.Geometry.UnitDiskVoronoi.boundaryCellParamSet centers i := by
+    simpa [DiskCovering.Geometry.UnitDiskVoronoi.boundaryCellContactTurns] using huContact
   have huCell : VoronoiCell centers i
-      (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
-    simpa [DiskCovering.UnitDiskVoronoi.boundaryCellParamSet] using huParts.2
-  rcases DiskCovering.UnitDiskVoronoi.boundary_turn_is_cut_or_constant_owner_gap
+      (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) := by
+    simpa [DiskCovering.Geometry.UnitDiskVoronoi.boundaryCellParamSet] using huParts.2
+  rcases DiskCovering.Geometry.UnitDiskVoronoi.boundary_turn_is_cut_or_constant_owner_gap
       centers cuts hcuts huParts.1 with hcut |
         ⟨a', b', j, ha', hb', _hnotcut, hau, hub, hgap', howner⟩
   · exact False.elim (huNotCut hcut)
-  · have hnotTie : DiskCovering.UnitDiskVoronoi.boundaryPoint u ∉
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+  · have hnotTie : DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u ∉
+        DiskCovering.Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
       intro htie
       apply huNotCut
       exact (hcuts u).2 (Or.inr (Or.inr ⟨huParts.1, htie⟩))
     obtain ⟨owner, _howner, hunique⟩ :=
-      DiskCovering.UnitDiskVoronoi.boundary_cell_unique_off_ties centers
-        (DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm u) hnotTie
+      DiskCovering.Geometry.UnitDiskVoronoi.boundary_cell_unique_off_ties centers
+        (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm u) hnotTie
     have hiOwner := hunique i huCell
     have hjOwner := hunique j (howner u ⟨hau, hub⟩)
     have hji : j = i := hjOwner.trans hiOwner.symm
@@ -153,7 +157,7 @@ structure BoundaryPartition {n : ℕ} (centers : Fin n → Point) where
   cuts : List ℝ
   cuts_sorted : cuts.SortedLT
   cuts_exact : ∀ u, u ∈ cuts ↔
-    u = 0 ∨ u = 1 ∨ u ∈ DiskCovering.UnitDiskVoronoi.boundaryTieTurns centers
+    u = 0 ∨ u = 1 ∨ u ∈ DiskCovering.Geometry.UnitDiskVoronoi.boundaryTieTurns centers
   cuts_lower : 2 ≤ cuts.length
   first_cut_zero : cuts.get ⟨0, by omega⟩ = 0
   last_cut_one : cuts.get ⟨cuts.length - 1, by omega⟩ = 1
@@ -162,29 +166,29 @@ structure BoundaryPartition {n : ℕ} (centers : Fin n → Point) where
       (hk : k.val + 1 < cuts.length) u,
     u ∈ Set.Ioo (cuts.get ⟨k.val, by omega⟩)
       (cuts.get ⟨k.val + 1, by omega⟩) →
-      VoronoiCell centers (gapOwner k) (DiskCovering.UnitDiskVoronoi.boundaryPoint u)
+      VoronoiCell centers (gapOwner k) (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)
   gap_owner_unique : ∀ (k : Fin (cuts.length - 1))
       (hk : k.val + 1 < cuts.length) {i j : Fin n},
     (∀ u, u ∈ Set.Ioo (cuts.get ⟨k.val, by omega⟩)
         (cuts.get ⟨k.val + 1, by omega⟩) →
-      VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint u)) →
+      VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)) →
     (∀ u, u ∈ Set.Ioo (cuts.get ⟨k.val, by omega⟩)
         (cuts.get ⟨k.val + 1, by omega⟩) →
-      VoronoiCell centers j (DiskCovering.UnitDiskVoronoi.boundaryPoint u)) → i = j
+      VoronoiCell centers j (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)) → i = j
   gap_endpoints : ∀ (k : Fin (cuts.length - 1))
       (hk : k.val + 1 < cuts.length),
     VoronoiCell centers (gapOwner k)
-      (DiskCovering.UnitDiskVoronoi.boundaryPoint (cuts.get ⟨k.val, by omega⟩)) ∧
+      (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (cuts.get ⟨k.val, by omega⟩)) ∧
     VoronoiCell centers (gapOwner k)
-      (DiskCovering.UnitDiskVoronoi.boundaryPoint (cuts.get ⟨k.val + 1, by omega⟩))
+      (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (cuts.get ⟨k.val + 1, by omega⟩))
   adjacent_transition : ∀ k (hk : k + 2 < cuts.length),
     gapOwner ⟨k, by omega⟩ = gapOwner ⟨k + 1, by omega⟩ ∨
-      DiskCovering.UnitDiskVoronoi.boundaryPoint (cuts.get ⟨k + 1, by omega⟩) ∈
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint (cuts.get ⟨k + 1, by omega⟩) ∈
+        DiskCovering.Geometry.UnitDiskVoronoi.boundaryTiePoints centers
   wrap_transition :
     gapOwner ⟨0, by omega⟩ = gapOwner ⟨cuts.length - 2, by omega⟩ ∨
-      DiskCovering.UnitDiskVoronoi.boundaryPoint 0 ∈
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint 0 ∈
+        DiskCovering.Geometry.UnitDiskVoronoi.boundaryTiePoints centers
   boundarySector : BoundaryOwner centers → Fin (cuts.length - 1)
   boundarySector_injective : Function.Injective boundarySector
   boundarySector_owner : ∀ i, gapOwner (boundarySector i) = i.val
@@ -208,12 +212,12 @@ theorem boundaryPartition_exists_of_sin_bound
       BoundaryArcWitness centers η i.val := fun i =>
     Classical.choice (boundaryArcWitness_exists h hηpos hηQuarter hsin i.val i.prop)
   obtain ⟨cuts, hsorted, hcuts, _hcutUpper⟩ :=
-    DiskCovering.UnitDiskVoronoi.boundaryTieTurns_sorted_cuts centers h.distinct
+    DiskCovering.Geometry.UnitDiskVoronoi.boundaryTieTurns_sorted_cuts centers h.distinct
   have hfindSector (i : BoundaryOwner centers) :
       ∃ k, ∃ hk : k + 1 < cuts.length,
         ∀ u, u ∈ Set.Ioo (cuts.get ⟨k, by omega⟩)
             (cuts.get ⟨k + 1, hk⟩) →
-          VoronoiCell centers i.val (DiskCovering.UnitDiskVoronoi.boundaryPoint u) :=
+          VoronoiCell centers i.val (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) :=
     boundaryOwner_owns_sorted_gap hηQuarter cuts hsorted hcuts (arc i)
   let sector : BoundaryOwner centers → Fin (cuts.length - 1) := fun i =>
     ⟨Classical.choose (hfindSector i), by
@@ -227,7 +231,7 @@ theorem boundaryPartition_exists_of_sin_bound
   have hsectorOwner : ∀ (i : BoundaryOwner centers) u,
       u ∈ Set.Ioo (cuts.get ⟨(sector i).val, by omega⟩)
           (cuts.get ⟨(sector i).val + 1, hsectorNext i⟩) →
-        VoronoiCell centers i.val (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
+        VoronoiCell centers i.val (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) := by
     intro i u hu
     obtain ⟨_hk, hown⟩ := Classical.choose_spec (hfindSector i)
     exact hown u (by simpa [sector] using hu)
@@ -237,11 +241,11 @@ theorem boundaryPartition_exists_of_sin_bound
     have hjOwner : ∀ u, u ∈ Set.Ioo
         (cuts.get ⟨(sector i).val, by omega⟩)
         (cuts.get ⟨(sector i).val + 1, hsectorNext i⟩) →
-        VoronoiCell centers j.val (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
+        VoronoiCell centers j.val (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) := by
       intro u hu
       apply hsectorOwner j u
       simpa [hij] using hu
-    exact DiskCovering.UnitDiskVoronoi.boundary_sorted_cut_gap_owner_unique
+    exact DiskCovering.Geometry.UnitDiskVoronoi.boundary_sorted_cut_gap_owner_unique
       centers cuts hsorted hcuts (sector i).val (hsectorNext i)
         (hsectorOwner i) hjOwner
   have hcardBound : (unitBoundaryCells centers).card ≤ cuts.length - 1 := by
@@ -265,9 +269,9 @@ theorem boundaryPartition_exists_of_sin_bound
   have hgapOwner : ∀ k (hk : k + 1 < cuts.length),
       ∃ i, ∀ u, u ∈ Set.Ioo (cuts.get ⟨k, by omega⟩)
           (cuts.get ⟨k + 1, hk⟩) →
-        VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
+        VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) := by
     intro k hk
-    exact DiskCovering.UnitDiskVoronoi.boundary_sorted_cut_gap_owner
+    exact DiskCovering.Geometry.UnitDiskVoronoi.boundary_sorted_cut_gap_owner
       centers cuts hsorted hcuts k hk
   let owner : Fin (cuts.length - 1) → Fin n := fun k =>
     Classical.choose (hgapOwner k.val (by omega))
@@ -276,7 +280,7 @@ theorem boundaryPartition_exists_of_sin_bound
       u ∈ Set.Ioo (cuts.get ⟨k.val, by omega⟩)
         (cuts.get ⟨k.val + 1, by omega⟩) →
         VoronoiCell centers (owner k)
-          (DiskCovering.UnitDiskVoronoi.boundaryPoint u) := by
+          (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u) := by
     intro k hk u hu
     have hs := Classical.choose_spec (hgapOwner k.val hk)
     simpa [owner] using hs u (by simpa using hu)
@@ -284,20 +288,20 @@ theorem boundaryPartition_exists_of_sin_bound
       (hk : k.val + 1 < cuts.length) {i j : Fin n},
       (∀ u, u ∈ Set.Ioo (cuts.get ⟨k.val, by omega⟩)
         (cuts.get ⟨k.val + 1, by omega⟩) →
-        VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint u)) →
+        VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)) →
       (∀ u, u ∈ Set.Ioo (cuts.get ⟨k.val, by omega⟩)
         (cuts.get ⟨k.val + 1, by omega⟩) →
-        VoronoiCell centers j (DiskCovering.UnitDiskVoronoi.boundaryPoint u)) → i = j := by
+        VoronoiCell centers j (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)) → i = j := by
     intro k hk i j hi hj
-    exact DiskCovering.UnitDiskVoronoi.boundary_sorted_cut_gap_owner_unique
+    exact DiskCovering.Geometry.UnitDiskVoronoi.boundary_sorted_cut_gap_owner_unique
       centers cuts hsorted hcuts k.val hk (by simpa using hi) (by simpa using hj)
   have hownerEnds : ∀ (k : Fin (cuts.length - 1))
       (hk : k.val + 1 < cuts.length),
       VoronoiCell centers (owner k)
-          (DiskCovering.UnitDiskVoronoi.boundaryPoint
+          (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint
             (cuts.get ⟨k.val, by omega⟩)) ∧
         VoronoiCell centers (owner k)
-          (DiskCovering.UnitDiskVoronoi.boundaryPoint
+          (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint
             (cuts.get ⟨k.val + 1, by omega⟩)) := by
     intro k hk
     have hab : cuts.get ⟨k.val, by omega⟩ <
@@ -306,7 +310,7 @@ theorem boundaryPartition_exists_of_sin_bound
       let kb : Fin cuts.length := ⟨k.val + 1, hk⟩
       have hkab : ka < kb := Fin.lt_def.mpr (Nat.lt_succ_self k.val)
       simpa [ka, kb] using hsorted.strictMono_get hkab
-    exact DiskCovering.UnitDiskVoronoi.boundary_gap_owner_touches_endpoints
+    exact DiskCovering.Geometry.UnitDiskVoronoi.boundary_gap_owner_touches_endpoints
       centers hab (owner k) (by simpa using howner k hk)
   have hfirstCut : cuts.get ⟨0, by omega⟩ = 0 := by
     have hzero : (0 : ℝ) ∈ cuts := (hcuts 0).2 (Or.inl rfl)
@@ -356,9 +360,9 @@ theorem boundaryPartition_exists_of_sin_bound
       linarith [hlastBounds.2]
   have hadjacent : ∀ k (hk : k + 2 < cuts.length),
       owner ⟨k, by omega⟩ = owner ⟨k + 1, by omega⟩ ∨
-        DiskCovering.UnitDiskVoronoi.boundaryPoint
+        DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint
           (cuts.get ⟨k + 1, by omega⟩) ∈
-          DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+          DiskCovering.Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
     intro k hk
     have hleft := hownerEnds
       (⟨k, by omega⟩ : Fin (cuts.length - 1)) (by omega)
@@ -366,13 +370,13 @@ theorem boundaryPartition_exists_of_sin_bound
       (⟨k + 1, by omega⟩ : Fin (cuts.length - 1)) (by omega)
     by_cases heq : owner ⟨k, by omega⟩ = owner ⟨k + 1, by omega⟩
     · exact Or.inl heq
-    · exact Or.inr (DiskCovering.UnitDiskVoronoi.boundaryTiePoints_of_two_cells
-        centers heq (DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm _)
+    · exact Or.inr (DiskCovering.Geometry.UnitDiskVoronoi.boundaryTiePoints_of_two_cells
+        centers heq (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm _)
           hleft.2 hright.1)
   have hwrap : owner ⟨0, by omega⟩ =
         owner ⟨cuts.length - 2, by omega⟩ ∨
-      DiskCovering.UnitDiskVoronoi.boundaryPoint 0 ∈
-        DiskCovering.UnitDiskVoronoi.boundaryTiePoints centers := by
+      DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint 0 ∈
+        DiskCovering.Geometry.UnitDiskVoronoi.boundaryTiePoints centers := by
     have hfirst := hownerEnds
       (⟨0, by omega⟩ : Fin (cuts.length - 1)) (by omega)
     have hlast := hownerEnds
@@ -381,23 +385,23 @@ theorem boundaryPartition_exists_of_sin_bound
     · exact Or.inl heq
     · have hlastAtZero : VoronoiCell centers
           (owner ⟨cuts.length - 2, by omega⟩)
-            (DiskCovering.UnitDiskVoronoi.boundaryPoint 0) := by
+            (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint 0) := by
         have h := hlast.2
         have hidxValue : cuts.length - 2 + 1 = cuts.length - 1 := by omega
         have hidx : (⟨cuts.length - 2 + 1, by omega⟩ : Fin cuts.length) =
             ⟨cuts.length - 1, by omega⟩ := Fin.ext hidxValue
         rw [hidx, hlastCut] at h
-        have hperiod : DiskCovering.UnitDiskVoronoi.boundaryPoint 1 =
-            DiskCovering.UnitDiskVoronoi.boundaryPoint 0 := by
-          simpa using DiskCovering.UnitDiskVoronoi.boundaryPoint_period_one 0
+        have hperiod : DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint 1 =
+            DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint 0 := by
+          simpa using DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_period_one 0
         rwa [hperiod] at h
       have hfirstAtZero : VoronoiCell centers (owner ⟨0, by omega⟩)
-          (DiskCovering.UnitDiskVoronoi.boundaryPoint 0) := by
+          (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint 0) := by
         have h := hfirst.1
         rw [hfirstCut] at h
         exact h
-      exact Or.inr (DiskCovering.UnitDiskVoronoi.boundaryTiePoints_of_two_cells
-        centers (Ne.symm heq) (DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm 0)
+      exact Or.inr (DiskCovering.Geometry.UnitDiskVoronoi.boundaryTiePoints_of_two_cells
+        centers (Ne.symm heq) (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm 0)
           hlastAtZero hfirstAtZero)
   have hsectorOwn : ∀ i, owner (sector i) = i.val := by
     intro i
@@ -443,17 +447,17 @@ theorem BoundaryPartition.cell_on_short_turn_interval
     {n : ℕ} {centers : Fin n → Point} {R : ℝ}
     (_model : BoundaryPartition centers) (h : NormalizedCover centers R)
     (i : Fin n) {u v : ℝ} (hspan : v - u ≤ 1 / 2)
-    (hcellU : VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint u))
-    (hcellV : VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint v)) :
+    (hcellU : VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u))
+    (hcellV : VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint v)) :
     ∀ x, x ∈ Set.Icc u v →
-      VoronoiCell centers i (DiskCovering.UnitDiskVoronoi.boundaryPoint x) := by
+      VoronoiCell centers i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint x) := by
   intro x hx
-  exact (no_return_all h) i (DiskCovering.UnitDiskVoronoi.boundaryPoint u)
-    (DiskCovering.UnitDiskVoronoi.boundaryPoint v)
-    (DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm u)
-    (DiskCovering.UnitDiskVoronoi.boundaryPoint_sqNorm v) hcellU hcellV
-    (DiskCovering.UnitDiskVoronoi.boundaryPoint x)
-    (DiskCovering.UnitDiskVoronoi.boundaryPoint_short_arc_cap hx.1 hx.2 hspan)
+  exact (no_return_all h) i (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint u)
+    (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint v)
+    (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm u)
+    (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_sqNorm v) hcellU hcellV
+    (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint x)
+    (DiskCovering.Geometry.UnitDiskVoronoi.boundaryPoint_short_arc_cap hx.1 hx.2 hspan)
 
 theorem BoundaryPartition.cut_get_le
     {n : ℕ} {centers : Fin n → Point}
@@ -497,10 +501,10 @@ theorem BoundaryPartition.same_owner_gaps_form_cyclic_interval
         model.gapOwner ⟨j, by omega⟩ = i) ∧
       (∀ j (_hlj : l < j) (hjvalid : j + 1 < model.cuts.length),
         model.gapOwner ⟨j, by omega⟩ = i)) :=
-  DiskCovering.UnitDiskVoronoi.same_owner_gaps_form_cyclic_interval
+  DiskCovering.Geometry.UnitDiskVoronoi.same_owner_gaps_form_cyclic_interval
     model.cuts model.cuts_sorted model.cut_get_bounds model.gapOwner
     model.gap_owner model.gap_owner_unique (model.cell_on_short_turn_interval h)
     k l hk hl hkl i hki hli
 
 end
-end DiskCovering.UnitDiskVoronoi.RadialBoundaryPartition
+end DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryPartition

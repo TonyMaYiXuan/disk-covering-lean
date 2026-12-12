@@ -6,7 +6,8 @@ public import DiskCovering.Energy.Harmonic.DirichletResponse
 
 /-! Scaling all edge weights preserves a Dirichlet response equation. -/
 
-namespace DiskCovering.DirichletResponse
+namespace DiskCovering.N6.Lower.Energy.DirichletResponse
+open DiskCovering.Energy.Harmonic.DirichletResponse (boundaryBlock freeLaplacian laplacian)
 open scoped BigOperators Matrix
 noncomputable section
 
@@ -49,4 +50,4 @@ theorem normalize_matrix_balance {a f : ℕ} {E : Type*} [Fintype E]
     _ = 0 := by rw [hraw]; ring
 
 end
-end DiskCovering.DirichletResponse
+end DiskCovering.N6.Lower.Energy.DirichletResponse

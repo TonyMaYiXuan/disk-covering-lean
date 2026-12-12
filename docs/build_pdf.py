@@ -2,6 +2,7 @@
 """Build docs/disk-covering-lean.pdf using LuaLaTeX and live repository data."""
 
 import argparse
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -30,7 +31,7 @@ def verified_case_numbers():
 def verified_shared_closure(cases):
     """Return relative paths under DiskCovering/ of Shared modules transitively imported by verified cases."""
     dc = ROOT / "DiskCovering"
-    imp_re = re.compile(r"^\s*(?:public\s+|meta\s+)*import\s+(DiskCovering\.[^\s]+)", re.M)
+    imp_re = re.compile(r"^\s*(?:public\s+|meta\s+)*import\s+(?:all\s+)?(DiskCovering\.[^\s]+)", re.M)
     visited = set()
     stack = [f"DiskCovering.N{n}" for n in cases]
     while stack:
@@ -49,31 +50,19 @@ def verified_shared_closure(cases):
         parts = mod.split(".")[1:]
         if not parts:
             continue
-        if parts[0] in ("Basic", "Exact", "Combinatorics", "Geometry", "Energy", "Certificate", "Proof"):
+        if parts[0] in ("Basic", "Exact", "Combinatorics", "Geometry", "Energy", "Proof"):
             p = dc.joinpath(*parts).with_suffix(".lean")
             if p.is_file():
                 shared.add(p)
     return shared
 
 
-def analyze_file(path: Path) -> dict:
-    raw = path.read_text(encoding="utf-8", errors="ignore")
-    nbytes = path.stat().st_size
-    raw_lines = raw.splitlines()
-    cleaned = repo_stats.strip_comments(raw)
-    code_lines = [l for l in cleaned.splitlines() if l.strip()]
-    role = repo_stats.classify_file(path, cleaned, code_lines, nbytes)
-    rel_root = path.relative_to(ROOT)
-    has_olean = (repo_stats.BUILD_LEAN / rel_root.with_suffix(".olean")).is_file()
-    return {
-        "bytes": nbytes,
-        "raw_lines": len(raw_lines),
-        "code_lines": len(code_lines),
-        "is_data": role != "proof_logic",
-        "native_decide": len(repo_stats.NATIVE_RE.findall(cleaned)),
-        "decide_kernel": len(repo_stats.KERNEL_DECIDE_RE.findall(cleaned)),
-        "has_olean": int(has_olean),
-    }
+def citation_version() -> str:
+    text = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    m = re.search(r'^version:\s*["\']?([^"\'\s#]+)["\']?', text, re.M)
+    if not m:
+        raise RuntimeError("CITATION.cff is missing a version field")
+    return m.group(1)
 
 
 def collect_stats():
@@ -87,10 +76,10 @@ def collect_stats():
     shared_agg = repo_stats._empty_group()
     shared_dirs = {
         k: {"files": 0, "bytes": 0}
-        for k in ("Basic", "Exact", "Combinatorics", "Geometry", "Energy", "Certificate", "Proof")
+        for k in ("Basic", "Exact", "Combinatorics", "Geometry", "Energy", "Proof")
     }
     for f in sorted(shared_used):
-        st = analyze_file(f)
+        st = repo_stats.analyze_file(f)
         rel_parts = f.relative_to(ROOT / "DiskCovering").parts
         bucket = "Basic" if rel_parts[0] == "Basic.lean" else rel_parts[0]
         shared_dirs[bucket]["files"] += 1
@@ -102,7 +91,7 @@ def collect_stats():
         shared_agg["code_lines"] += st["code_lines"]
         shared_agg["native_decide"] += st["native_decide"]
         shared_agg["decide_kernel"] += st["decide_kernel"]
-        if st["is_data"]:
+        if st["role"] != "proof_logic":
             shared_agg["data_files"] += 1
             shared_agg["data_bytes"] += st["bytes"]
             shared_agg["data_code_lines"] += st["code_lines"]
@@ -115,7 +104,7 @@ def collect_stats():
     for f in (ROOT / "DiskCovering.lean", ROOT / "DiskCovering" / "Results.lean"):
         if not f.is_file():
             continue
-        st = analyze_file(f)
+        st = repo_stats.analyze_file(f)
         top_agg["files"] += 1
         top_agg["oleans"] += st["has_olean"]
         top_agg["bytes"] += st["bytes"]
@@ -131,6 +120,10 @@ def collect_stats():
     groups_dict["Shared"] = shared_agg
     groups_dict["Top"] = top_agg
     return {
+        "meta": {
+            "version": citation_version(),
+            "date": datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d"),
+        },
         "groups": groups_dict,
         "roles": dict(roles),
         "shared_dirs": shared_dirs,
@@ -194,7 +187,7 @@ def build():
             raise RuntimeError(f"expected {expected_pages} PDF pages (6 front + {verified_n} plates), got {got}")
 
         shutil.copyfile(work / "disk-covering-lean.pdf", OUTPUT)
-        print(f"Wrote {OUTPUT.relative_to(ROOT)} ({expected_pages} pages, {verified_n} verified Lean 4.36 cases)")
+        print(f"Wrote {OUTPUT.relative_to(ROOT)} ({expected_pages} pages, {verified_n} verified Lean 4.36.0 cases)")
 
 
 def main():

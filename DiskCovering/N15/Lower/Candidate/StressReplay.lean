@@ -5,7 +5,7 @@ meta import DiskCovering.N15.Lower.Candidate.StressData
 
 @[expose] public section
 
-namespace DiskCovering.N15.Candidate
+namespace DiskCovering.N15.Lower.Candidate
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -64,9 +64,9 @@ Both the root-box-to-Q15 inclusion and the entire interval congruence are
 finite checks of the literal input. -/
 theorem actual_stress_positive (z : Root.Vector) (hz : Root.RootSpec z)
     (d : Fin 76 → ℝ) (hd : d ≠ 0) :
-    0 < FiniteQuadraticForm.quad (stressMatrix z) d := by
+    0 < Exact.Matrix.FiniteQuadraticForm.quad (stressMatrix z) d := by
   have h := actual_stress_check
   simp only [actualStressCheck,Bool.and_eq_true_iff] at h
   exact stressCheck_sound h.2 (actualStress_contains_root z hz) d hd
 
-end DiskCovering.N15.Candidate
+end DiskCovering.N15.Lower.Candidate

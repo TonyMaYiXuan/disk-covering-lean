@@ -1,8 +1,7 @@
 module
 
-public import DiskCovering.N13.Root.InverseBlock000
-public import DiskCovering.N13.Root.InverseBlock001
-public import DiskCovering.N13.Root.InverseBlock002
+public import DiskCovering.N13.Root.Inverse.Block000
+public import DiskCovering.N13.Root.Inverse.Block001
 public import DiskCovering.N13.Root.Polynomial
 
 @[expose] public section
@@ -251,7 +250,7 @@ def midpointDigits : Array Int := #[
   -67819782964295452399986349331679590980698576120017478066714355574609151621061267866357,
   -132526737077882048827133784139453523856006905073965282732202353623745350891852216991004]
 
-def inverseDigits : Array Int := inversePart0 ++ inversePart1 ++ inversePart2
+def inverseDigits : Array Int := Inverse.inversePart0 ++ Inverse.inversePart1
 
 def midpointScale : ℚ := 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 def inverseScale : ℚ := 2000000000000000000000000000000000000000000000000000000000000000000000000000000

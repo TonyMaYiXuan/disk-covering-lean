@@ -7,12 +7,13 @@ public import DiskCovering.N17.Lower.Classification.OuterChords
 /-! An actual all-outer triangle with a nonboundary chord contains an
 actual all-outer face; the inner graph is not cut by the outer cycle. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteCycleFilling
-open DiskCovering.FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi
+open Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteCycleFilling
+open Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 noncomputable section
@@ -20,6 +21,7 @@ noncomputable section
 open scoped Classical
 
 namespace PreparedCover
+open Geometry.Basic (length)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -208,4 +210,4 @@ end PreparedCover
 
 end
 
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

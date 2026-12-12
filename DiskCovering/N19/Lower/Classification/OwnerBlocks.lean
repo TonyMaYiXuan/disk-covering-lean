@@ -11,16 +11,16 @@ two edges.  The connected actual BII link prevents two such edges from
 being disjoint.  The original cyclic index is retained in the resulting
 block description, including a block crossing the chosen seam. -/
 
-namespace DiskCovering.N19.Classification.OwnerBlocks
+namespace DiskCovering.N19.Lower.Classification.OwnerBlocks
 
-open DiskCovering.N19.Model UnitDiskVoronoi TwoLayerBoundaryCount
-open VoronoiInteriorLink CentralPatchLink
+open DiskCovering.N19.Lower.Classification.Model Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.Rod.TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.CentralPatch.CentralPatchLink
 open scoped Classical BigOperators
 noncomputable section
 
 theorem supportCount_lower {ρ : ℝ} (base : ScalarBase) (raw : RawCircle ρ) :
     raw.k ≤ raw.supportCount + 1 := by
-  have hf := GeometryCensus.numerical_families base raw
+  have hf := DiskCovering.N19.Lower.Classification.GeometryCensus.numerical_families base raw
   rcases hf with (h | h | h | h) | h
   all_goals
     rcases h with ⟨hB, hI, hk, hK⟩
@@ -40,7 +40,7 @@ theorem multiplicity_le_two {ρ : ℝ} (base : ScalarBase) (raw : RawCircle ρ)
         _ ≤ _ := Finset.sum_le_sum (fun i hi => hpos i (Finset.mem_erase.mp hi).2)
     have hsum : (∑ i ∈ S.erase o, raw.supportMultiplicity i) + raw.supportMultiplicity o = raw.k := by
       rw [Finset.sum_erase_add _ _ ho]
-      exact GeometryCensus.sum_multiplicity_used raw
+      exact DiskCovering.N19.Lower.Classification.GeometryCensus.sum_multiplicity_used raw
     have hcard : (S.erase o).card = raw.supportCount - 1 := by
       rw [Finset.card_erase_of_mem ho]
       rfl
@@ -62,14 +62,14 @@ def endpoints {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
 theorem support_owner_adjacent {ρ : ℝ} (raw : RawCircle ρ) (j : Fin raw.k) :
     VoronoiAdjacent raw.sites
       (boundaryIndex raw.B raw.I (raw.supportOwner j)) (raw.cycleSiteIndex j) := by
-  obtain ⟨f, hf⟩ := OwnerGeometry.support_face raw j
+  obtain ⟨f, hf⟩ := DiskCovering.N19.Lower.Classification.OwnerGeometry.support_face raw j
   have hne : boundaryIndex raw.B raw.I (raw.supportOwner j) ≠ raw.cycleSiteIndex j := by
     intro he
-    exact OwnerGeometry.boundary_not_interior raw (raw.supportOwner j)
-      (he.symm ▸ RawGeometry.cycleSiteIndex_mem raw j)
+    exact DiskCovering.N19.Lower.Classification.OwnerGeometry.boundary_not_interior raw (raw.supportOwner j)
+      (he.symm ▸ DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_mem raw j)
   exact ⟨hne, f.witness,
-    f.witness_mem (RawGeometry.normalized raw).no_three_collinear _ (by rw [hf]; simp),
-    f.witness_mem (RawGeometry.normalized raw).no_three_collinear _ (by rw [hf]; simp)⟩
+    f.witness_mem (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw).no_three_collinear _ (by rw [hf]; simp),
+    f.witness_mem (DiskCovering.N19.Lower.Classification.RawGeometry.normalized raw).no_three_collinear _ (by rw [hf]; simp)⟩
 
 theorem repeated_edges_meet {ρ : ℝ} (base : ScalarBase) (raw : RawCircle ρ)
     (hall : raw.k = raw.I) {j l : Fin raw.k} (hjl : j ≠ l)
@@ -96,9 +96,9 @@ theorem repeated_edges_meet {ρ : ℝ} (base : ScalarBase) (raw : RawCircle ρ)
     simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   intro hdisj
   have hstable {a b : Fin (raw.B + raw.I)} (ha : a ∈ endpoints raw j)
-      (hab : (link raw.sites (OwnerGeometry.ownerPatch raw o)
+      (hab : (link raw.sites (DiskCovering.N19.Lower.Classification.OwnerGeometry.ownerPatch raw o)
         (boundaryIndex raw.B raw.I o)).Adj a b) : b ∈ endpoints raw j := by
-    obtain ⟨t, hto, ht⟩ := OwnerGeometry.owner_link_edge raw hall o hab
+    obtain ⟨t, hto, ht⟩ := DiskCovering.N19.Lower.Classification.OwnerGeometry.owner_link_edge raw hall o hab
     rcases howner t hto with htj | htl
     · subst t
       rcases ht with ⟨ha', hb'⟩ | ⟨ha', hb'⟩
@@ -114,10 +114,10 @@ theorem repeated_edges_meet {ρ : ℝ} (base : ScalarBase) (raw : RawCircle ρ)
   have hladj : VoronoiAdjacent raw.sites (boundaryIndex raw.B raw.I o)
       (raw.cycleSiteIndex l) := by
     simpa only [o, hsame] using support_owner_adjacent raw l
-  obtain ⟨p⟩ := OwnerGeometry.owner_link_reachable raw hall o
-    (RawGeometry.cycleSiteIndex_mem raw j) (RawGeometry.cycleSiteIndex_mem raw l) hjadj hladj
+  obtain ⟨p⟩ := DiskCovering.N19.Lower.Classification.OwnerGeometry.owner_link_reachable raw hall o
+    (DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_mem raw j) (DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_mem raw l) hjadj hladj
   have along : ∀ {a b : Fin (raw.B + raw.I)},
-      (link raw.sites (OwnerGeometry.ownerPatch raw o)
+      (link raw.sites (DiskCovering.N19.Lower.Classification.OwnerGeometry.ownerPatch raw o)
         (boundaryIndex raw.B raw.I o)).Walk a b →
       a ∈ endpoints raw j → b ∈ endpoints raw j := by
     intro a b q
@@ -135,11 +135,11 @@ theorem repeated_adjacent {ρ : ℝ} (base : ScalarBase) (raw : RawCircle ρ)
     (repeated_edges_meet base raw hall hjl hsame)
   simp only [endpoints, Finset.mem_insert, Finset.mem_singleton] at hvj hvl
   rcases hvj with hvj | hvj <;> rcases hvl with hvl | hvl
-  · exact False.elim (hjl (RawGeometry.cycleSiteIndex_injective raw (hvj.symm.trans hvl)))
-  · exact Or.inr (RawGeometry.cycleSiteIndex_injective raw (hvl.symm.trans hvj))
-  · exact Or.inl (RawGeometry.cycleSiteIndex_injective raw (hvj.symm.trans hvl))
-  · have hh := RawGeometry.cycleSiteIndex_injective raw (hvj.symm.trans hvl)
-    rw [RawGeometry.next_eq_rotate, RawGeometry.next_eq_rotate] at hh
+  · exact False.elim (hjl (DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_injective raw (hvj.symm.trans hvl)))
+  · exact Or.inr (DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_injective raw (hvl.symm.trans hvj))
+  · exact Or.inl (DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_injective raw (hvj.symm.trans hvl))
+  · have hh := DiskCovering.N19.Lower.Classification.RawGeometry.cycleSiteIndex_injective raw (hvj.symm.trans hvl)
+    rw [DiskCovering.N19.Lower.Classification.RawGeometry.next_eq_rotate, DiskCovering.N19.Lower.Classification.RawGeometry.next_eq_rotate] at hh
     exact False.elim (hjl ((finRotate raw.k).injective hh))
 
 private theorem one_block {k : ℕ} (_hk : 0 < k) (s j : Fin k) :
@@ -204,4 +204,4 @@ theorem owner_blocks {ρ : ℝ} (base : ScalarBase) (raw : RawCircle ρ)
     simpa only [Finset.mem_insert, Finset.mem_singleton, ← hts'] using two_block raw t j
 
 end
-end DiskCovering.N19.Classification.OwnerBlocks
+end DiskCovering.N19.Lower.Classification.OwnerBlocks

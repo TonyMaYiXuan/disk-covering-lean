@@ -4,8 +4,8 @@ public import DiskCovering.N23.Lower.Geometry.FanSwitchFlankingData
 
 @[expose] public section
 
-namespace DiskCovering.N23.Geometry.FanSwitchFlankingCoverage
-open FanSwitchFlankingData
+namespace DiskCovering.N23.Lower.Geometry.FanSwitchFlankingCoverage
+open DiskCovering.N23.Lower.Geometry.FanSwitchFlankingData
 noncomputable section
 
 theorem radius_cover {s : ℝ} (hs : s ∈ Set.Icc (1 : ℝ) 3) :
@@ -78,4 +78,4 @@ theorem radius_cover {s : ℝ} (hs : s ∈ Set.Icc (1 : ℝ) 3) :
   exact ⟨(lt_of_not_ge h9).le,hs.2⟩
 
 end
-end DiskCovering.N23.Geometry.FanSwitchFlankingCoverage
+end DiskCovering.N23.Lower.Geometry.FanSwitchFlankingCoverage

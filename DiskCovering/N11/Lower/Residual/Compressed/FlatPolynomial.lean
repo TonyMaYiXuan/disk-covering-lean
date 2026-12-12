@@ -12,7 +12,7 @@ The semantic map to `MvPolynomial` is used only in proofs. Actual data and
 coefficient checks use lists and a hash map, avoiding MvPolynomial's
 noncomputable generic additive instance.
 -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 
 abbrev Monomial (B : ℕ) := Fin B → ℕ
 abbrev FlatPoly (B : ℕ) := List (Monomial B × ℚ)
@@ -237,4 +237,4 @@ theorem flatCheckCoefficients_sound {B : ℕ} (p : FlatPoly B)
     · rw [flatCoeffList_eq_zero_of_no_match p m hm]
   exact hcoeff
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

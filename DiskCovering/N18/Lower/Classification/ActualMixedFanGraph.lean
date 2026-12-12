@@ -10,10 +10,10 @@ description gives fan words directly and avoids introducing an additional
 annular embedding or proving a separate projection-winding theorem.
 -/
 
-namespace DiskCovering.N18.Classification.ActualDisk
+namespace DiskCovering.N18.Lower.Classification.ActualDisk
 
 open scoped BigOperators Classical
-open UnitDiskVoronoi InnerDiskChains
+open Geometry.UnitDiskVoronoi DiskCovering.N18.Lower.Classification.InnerDiskChains
 noncomputable section
 set_option maxHeartbeats 0
 
@@ -28,9 +28,9 @@ theorem common_vertex_on_shared_edge (f g : Face P) (hfg : f≠g)
   have hgm := (pair_incident_iff P g a b).1 hg
   have hva : a≠v := by intro h; subst a; exact hv (by simp)
   have hvb : b≠v := by intro h; subst b; exact hv (by simp)
-  have hfeq := UnitDiskVoronoi.VoronoiFace.eq_three_members f hfm.1 hva hvb
+  have hfeq := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members f hfm.1 hva hvb
     hfm.2.1 hfm.2.2 hvf
-  have hgeq := UnitDiskVoronoi.VoronoiFace.eq_three_members g hgm.1 hva hvb
+  have hgeq := Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members g hgm.1 hva hvb
     hgm.2.1 hgm.2.2 hvg
   exact hfg (Subtype.ext (hfeq.trans hgeq.symm))
 
@@ -76,7 +76,7 @@ theorem circleSupport_vertices (i : Fin L.branch.k) :
   let q := L.circleSupportDatum P i
   have hb : P.boundary.owner q.guard∈P.diagram.toPreparedCover.boundaryOwners :=
     (P.boundary.owner_range _).2 ⟨q.guard,rfl⟩
-  exact UnitDiskVoronoi.VoronoiFace.eq_three_members q.face
+  exact Geometry.UnitDiskVoronoi.VoronoiFace.eq_three_members q.face
     (L.circle_vertex_forward_ne P i)
     (inner_outer_ne P (L.circle_vertex_inner P i) hb)
     (inner_outer_ne P (L.circle_vertex_inner P (finRotate L.branch.k i)) hb)
@@ -103,7 +103,7 @@ theorem circle_forward_two_ne (i : Fin L.branch.k) :
   intro h
   have hv : (i.val+2)%L.branch.k=i.val := by
     have hh := congrArg Fin.val h
-    simpa only [FiniteDirectedCycles.finRotate_val,Nat.mod_add_mod,
+    simpa only [Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,Nat.mod_add_mod,
       Nat.add_assoc,show (1 : Nat)+1=2 by omega] using hh
   have hk := L.circle_length_ge_five P
   have hi := i.isLt
@@ -188,7 +188,7 @@ theorem mixed_inner_on_circle (f : MixedFace P) {v : Vertex P}
           intro hab
           exact hne (ha.symm.trans (congrArg Subtype.val hab))
     obtain ⟨g,hg,_⟩ := htransport q hpath
-    exact IsMixed.not_III P g.property (hg.symm ▸ hqIII)
+    exact DiskCovering.N18.Lower.Classification.ActualDisk.IsMixed.not_III P g.property (hg.symm ▸ hqIII)
   obtain ⟨g,_,hg,hvg⟩ := hreach
   obtain ⟨i,rfl⟩ := (L.BII_iff_circleSupport P g).1 hg
   rcases (L.circleSupport_inner_iff P i v).1 ⟨hvg,hvi⟩ with h | h
@@ -275,4 +275,4 @@ theorem fan_BII_degree (i : Fin L.branch.k) (f : L.FanFace P i)
 end RawInnerLabeling
 
 end
-end DiskCovering.N18.Classification.ActualDisk
+end DiskCovering.N18.Lower.Classification.ActualDisk

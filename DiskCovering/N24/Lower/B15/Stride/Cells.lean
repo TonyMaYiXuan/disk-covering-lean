@@ -7,8 +7,9 @@ meta import DiskCovering.N24.Lower.B15.Rings.StridePorts
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.Cells
-open Rings
+namespace DiskCovering.N24.Lower.B15.Stride.Cells
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B15.Rings
 open scoped BigOperators
 
 def m (c : Cell) := retained (cellModel c)
@@ -81,4 +82,4 @@ theorem bisect {K : ℕ} {V : Chart} {y : ℕ→ℝ} (a b : Fin K) (diff : a≠b
     exact Or.inr (eq ▸ h)
 
 end
-end DiskCovering.N24.B15.Stride.Cells
+end DiskCovering.N24.Lower.B15.Stride.Cells

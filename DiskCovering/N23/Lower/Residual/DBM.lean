@@ -11,9 +11,11 @@ meta import DiskCovering.N23.Lower.Residual.Source
 and seven indexed gaps is NOT automatically a short oriented arc.  The
 strict complementary-arc guard is part of `WindowData.check`. -/
 
-namespace DiskCovering.N23.Residual.DBM
+namespace DiskCovering.N23.Lower.Residual.DBM
+open Root (U gapCap upperRadiusQ)
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq vsub)
 
-open Exact.IntegerDifferenceClosure UnitDiskVoronoi
+open Exact.Root.IntegerDifferenceClosure DiskCovering.Geometry.UnitDiskVoronoi
 
 def cap (steps : ℕ) : ℚ := (capNumerator steps : ℚ) / angleDenominator
 
@@ -21,7 +23,7 @@ def sineLo (steps : ℕ) : ℚ :=
   (steps : ℚ) * upperRadiusQ / 2 + 1 / 10^14
 
 def constantCheck : Bool :=
-  [2, 4, 6, 8].all (fun steps => RationalTrig.checkSinTurn (cap steps / 2) (sineLo steps) 1)
+  [2, 4, 6, 8].all (fun steps => Exact.Interval.RationalTrig.checkSinTurn (cap steps / 2) (sineLo steps) 1)
 
 theorem constants_checked : constantCheck = true := by native_decide
 
@@ -30,13 +32,13 @@ def orderEdges (s : Source) : List Edge :=
     (List.range i).map fun j => ⟨i, j, 0⟩
 
 def edges (s : Source) (windows : List WindowData) : List Edge :=
-  orderEdges s ++ windows.map WindowData.toEdge
+  orderEdges s ++ windows.map DiskCovering.N23.Lower.Residual.WindowData.toEdge
 
 def closed (s : Source) (windows : List WindowData) : Array (Array ℤ) :=
   run (B := s.boundary) angleDenominator (edges s windows)
 
 def check (s : Source) (windows : List WindowData) : Bool :=
-  s.check && decide (0 < s.boundary) && windows.all (WindowData.check s) &&
+  s.check && decide (0 < s.boundary) && windows.all (DiskCovering.N23.Lower.Residual.WindowData.check s) &&
   decide (∃ i : Fin s.boundary,
     matrixGet (angleDenominator : ℤ) (closed s windows) i i < 0)
 
@@ -67,7 +69,7 @@ theorem rod_margin {m : ℕ} (hm : m = 2 ∨ m = 4 ∨ m = 6 ∨ m = 8) :
     (m : ℝ) * U < 2 * Real.sin (Real.pi * (cap m : ℝ)) := by
   have member : m ∈ [2, 4, 6, 8] := by rcases hm with rfl | rfl | rfl | rfl <;> simp
   have checked := List.all_eq_true.mp constants_checked m member
-  have lower := (RationalTrig.sinTurnBounds_sound (cap m / 2) (sineLo m) 1 checked).1
+  have lower := (Exact.Interval.RationalTrig.sinTurnBounds_sound (cap m / 2) (sineLo m) 1 checked).1
   have he : 2 * Real.pi * ((cap m / 2 : ℚ) : ℝ) = Real.pi * (cap m : ℝ) := by
     push_cast
     ring
@@ -93,9 +95,9 @@ private theorem window_edge_bound {s : Source} {r : ℝ} (G : Geometry s r)
         w.source + w.span = w.target + w.wrap * s.boundary ∧
         (w.steps = 2 ∨ w.steps = 4 ∨ w.steps = 6 ∨ w.steps = 8) ∧
         w.capNumerator = capNumerator w.steps) ∧
-      RodAngleCertificate.pathCheck s.rods w.steps w.source w.target w.path = true ∧
+      DiskCovering.Geometry.Rod.RodAngleCertificate.pathCheck s.rods w.steps w.source w.target w.path = true ∧
       (w.span : ℚ) * gapCap < 1 - (w.capNumerator : ℚ) / angleDenominator := by
-    simpa only [WindowData.check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using checked
+    simpa only [DiskCovering.N23.Lower.Residual.WindowData.check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using checked
   rcases h with ⟨⟨hsrc, htgt, hspan0, hspan, hwrap, hsum, hm, hcap⟩, hpath, hguard⟩
   have hstart : G.anchorNode w.toWindow.start = w.source := G.anchor_base ⟨w.source, hsrc⟩
   have hstop : w.toWindow.stop = (w.target : ℤ) + (w.wrap : ℤ) * (s.boundary : ℤ) := by
@@ -116,22 +118,22 @@ private theorem window_edge_bound {s : Source} {r : ℝ} (G : Geometry s r)
     · simp [ho, G.period]
   have hwindow : w.toWindow.check s.rods G.anchorNode gapCap = true := by
     have hcapRange := cap_range hm
-    simp only [RodAngleCertificate.Window.check, Bool.and_eq_true, decide_eq_true_eq]
+    simp only [DiskCovering.Geometry.Rod.RodAngleCertificate.Window.check, Bool.and_eq_true, decide_eq_true_eq]
     constructor
-    · change RodAngleCertificate.pathCheck s.rods w.steps
+    · change DiskCovering.Geometry.Rod.RodAngleCertificate.pathCheck s.rods w.steps
         (G.anchorNode w.toWindow.start) (G.anchorNode w.toWindow.stop) w.path = true
       rwa [hstart, hnode]
-    · simpa only [WindowData.toWindow, hcap, cap] using
+    · simpa only [DiskCovering.N23.Lower.Residual.WindowData.toWindow, hcap, cap] using
         (show 0 ≤ cap w.steps ∧ cap w.steps ≤ 1 / 2 ∧
           (w.span : ℚ) * gapCap < 1 - cap w.steps from
           ⟨hcapRange.1, hcapRange.2, by simpa only [cap, hcap] using hguard⟩)
-  have hbound := RodAngleCertificate.window_sound hwindow hr hrU
+  have hbound := DiskCovering.Geometry.Rod.RodAngleCertificate.window_sound hwindow hr hrU
     (length_rods G hr) G.anchors G.gaps (by
-      simpa only [WindowData.toWindow, hcap, cap] using rod_margin hm)
+      simpa only [DiskCovering.N23.Lower.Residual.WindowData.toWindow, hcap, cap] using rod_margin hm)
   rw [hlift] at hbound
   have hscaled := mul_le_mul_of_nonneg_left hbound
     (show (0 : ℝ) ≤ angleDenominator by norm_num [angleDenominator])
-  simp only [WindowData.toWindow, WindowData.toEdge, Rat.cast_div, Rat.cast_natCast,
+  simp only [DiskCovering.N23.Lower.Residual.WindowData.toWindow, DiskCovering.N23.Lower.Residual.WindowData.toEdge, Rat.cast_div, Rat.cast_natCast,
     Int.cast_sub, Int.cast_mul, Int.cast_natCast] at hscaled ⊢
   norm_num [angleDenominator] at hscaled ⊢
   nlinarith
@@ -141,7 +143,7 @@ theorem excludes (s : Source) (windows : List WindowData)
     (checked : check s windows = true) {r : ℝ}
     (hr : 0 ≤ r) (hrU : r ≤ U) (G : Geometry s r) : False := by
   have h : s.check = true ∧ 0 < s.boundary ∧
-      windows.all (WindowData.check s) = true ∧
+      windows.all (DiskCovering.N23.Lower.Residual.WindowData.check s) = true ∧
       ∃ i : Fin s.boundary, matrixGet (angleDenominator : ℤ) (closed s windows) i i < 0 := by
     simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using checked
   let theta : ℕ → ℝ := fun i => (angleDenominator : ℝ) * G.lift (i : ℤ)
@@ -157,7 +159,7 @@ theorem excludes (s : Source) (windows : List WindowData)
     · obtain ⟨i, hi, he⟩ := List.mem_flatMap.mp order
       obtain ⟨j, hj, rfl⟩ := List.mem_map.mp he
       have hji : j < i := List.mem_range.mp hj
-      have hgap := RodAngleCertificate.lift_span G.lift (gapCap : ℝ) G.gaps (j : ℤ) (i - j)
+      have hgap := DiskCovering.Geometry.Rod.RodAngleCertificate.lift_span G.lift (gapCap : ℝ) G.gaps (j : ℤ) (i - j)
       have hsum : (j : ℤ) + ((i - j : ℕ) : ℤ) = (i : ℤ) := by omega
       rw [hsum] at hgap
       dsimp [theta]
@@ -165,7 +167,7 @@ theorem excludes (s : Source) (windows : List WindowData)
       nlinarith [hgap.1]
     · obtain ⟨w, hw, rfl⟩ := List.mem_map.mp window
       exact window_edge_bound G hr hrU w (List.all_eq_true.mp h.2.2.1 w hw)
-  have hclosed := Exact.IntegerDifferenceClosure.sound (B := s.boundary)
+  have hclosed := Exact.Root.IntegerDifferenceClosure.sound (B := s.boundary)
     (angleDenominator : ℤ) (edges s windows) theta seed edgeBounds
   obtain ⟨i, hi⟩ := h.2.2.2
   have hnonneg := hclosed i i
@@ -176,4 +178,4 @@ theorem excludes (s : Source) (windows : List WindowData)
   linarith
 
 end
-end DiskCovering.N23.Residual.DBM
+end DiskCovering.N23.Lower.Residual.DBM

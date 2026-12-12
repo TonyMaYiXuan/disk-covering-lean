@@ -5,10 +5,12 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality.AttachmentGraph
+namespace DiskCovering.N26.Lower.Minimality.AttachmentGraph
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open UnitDiskVoronoi CentralRootBlock Classification.ActualCentral CentralBarrier
-open TwoLayerBoundaryCount RootBlock InteriorVoronoiDegree
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock Classification.ActualCentral DiskCovering.Geometry.CentralPatch.CentralBarrier
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount Combinatorics.RootBlock DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical
 noncomputable section
 
@@ -112,7 +114,7 @@ theorem leaf_or_triangle {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R�
       from fun h => hn (Finset.Subset.antisymm (originalBlock_subset A.root) h))
     obtain ⟨x,xi,xn⟩ := missing
     exact ⟨x,Finset.mem_sdiff.mpr ⟨xi,xn⟩⟩
-  have cnt := (BlockCycle.attachment_counts D hR hm hb A hn).2
+  have cnt := (DiskCovering.N26.Lower.Minimality.BlockCycle.attachment_counts D hR hm hb A hn).2
   have ec : E.card=2 := by
     obtain ⟨x,hx⟩ := epos
     have hi : (innerNeighbors D.center x).card ≤ E.card := low_degree A.root hx
@@ -162,9 +164,9 @@ theorem leaf_or_triangle {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (hR : R�
     exact xn (distinct_roots_absorb A.root x' y' p' q' (adj_symm _ _ _ ax) (adj_symm _ _ _ ay)
       ax' yn pQ qQ (fun hh => ne (congrArg Subtype.val hh)))
   subst q
-  obtain ⟨f,ff⟩ := VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face D.normalizedCover
+  obtain ⟨f,ff⟩ := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiNoSeparatingTriangle.normalized_three_cycle_is_face D.normalizedCover
     D.prepared.private_points (adj_symm D.center ⟨x,xi⟩ ⟨p,originalBlock_subset A.root pQ⟩ ax) ax' ay
   exact ⟨x,y,p,hE,xy,pQ,hp,hq,f,ff⟩
 
 end
-end DiskCovering.N26.Minimality.AttachmentGraph
+end DiskCovering.N26.Lower.Minimality.AttachmentGraph

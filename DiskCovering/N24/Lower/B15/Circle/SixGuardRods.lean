@@ -5,8 +5,10 @@ public import Mathlib.Data.Finset.Sort
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixGuardRods
-open CoreLabels CoreCatalogue B14.SupportCircle
+namespace DiskCovering.N24.Lower.B15.Circle.SixGuardRods
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B15.Circle.CoreLabels DiskCovering.N24.Lower.B15.Circle.CoreCatalogue B14.SupportCircle
 open scoped BigOperators
 
 abbrev Node := Fin 31
@@ -29,7 +31,7 @@ def edge (i : Core) (g : Port → Fin 6) (e : Fin 48) : Node × Node :=
       (embed (rod i n).1,embed (rod i n).2)
 
 noncomputable section
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : B14.CentralGeometry D)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B14.CentralGeometry D)
 variable (H : ActualLayer D C) (L : Labels D C) (i : Core) (a : Action)
 
 def rimEdge (j : Port) : Fin C.rim.size := Fin.cast H.shells.symm (edgePort a j)
@@ -38,14 +40,14 @@ structure Realization where
   owners : Fin 6 ↪o Fin D.B
   guard : Port → Fin 6
   guard_id : ∀ j, owners (guard j) = owner D C.rim (rimEdge D C H a j)
-  witness : Port → UnitDiskVoronoi.VoronoiFace D.center
+  witness : Port → DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace D.center
   original_faces : ∀ f, witness f ∈ original D C ∧
     ∀ k, L.site (act a (corner i f k)) ∈ (witness f).val
   points : Node → Point
   owners_at : ∀ t : Fin 6, points (t.castLE (by decide)) = D.center (D.boundary.owner (owners t))
   retained : ∀ v : V, points (embed v) = positionBy D C H L a id witness v
   rod_bound : ∀ e : Fin 48, sqDist (points (edge i guard e).1) (points (edge i guard e).2) ≤ D.rho^2
-  responsibility : 1-(15-6:ℝ)*(Radial.SevenGapData.cap:ℝ) ≤ ∑ t,D.arc (owners t)
+  responsibility : 1-(15-6:ℝ)*(Radial.SevenGapData.cap:ℝ) ≤ ∑ t,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (owners t)
 
 theorem actual (hit : (family D C L).image vertices = pattern i a)
     (hb : D.B=15) (hr : D.rho≤comparisonRadius) (hk : (used D C.rim).card = 6) :
@@ -70,16 +72,16 @@ theorem actual (hit : (family D C L).image vertices = pattern i a)
         show v.val-2+2=v.val by omega]
   have zo (t : Fin 6) : z (t.castLE (by decide)) = D.center (D.boundary.owner (owners t)) := by
     simp [z,t.isLt]
-  have arcs := D.boundary.subset_arc_lower (used D C.rim)
-    (fun j _ => (Radial.arc_domain D hr j).2.trans Radial.arc_cap)
+  have arcs := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) (used D C.rim)
+    (fun j _ => (DiskCovering.N24.Lower.B15.Radial.arc_domain D hr j).2.trans DiskCovering.N24.Lower.B15.Radial.arc_cap)
   change 1-((D.B:ℝ)-((used D C.rim).card:ℝ))*(Radial.SevenGapData.cap:ℝ)
-    ≤ ∑ j∈used D C.rim,D.arc j at arcs
+    ≤ ∑ j∈used D C.rim,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j at arcs
   rw [show (D.B:ℝ)=15 by exact_mod_cast hb,
     show ((used D C.rim).card:ℝ)=6 by exact_mod_cast hk] at arcs
-  have esum : (∑ t,D.arc (owners t)) = ∑ j∈used D C.rim,D.arc j := by
+  have esum : (∑ t,(Energy.Analytic.RadialStrictVoronoiCover.arc D) (owners t)) = ∑ j∈used D C.rim,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     calc
-      _ = ∑ j : (used D C.rim),D.arc j.val :=
-        Equiv.sum_comp order.toEquiv (fun j => D.arc j.val)
+      _ = ∑ j : (used D C.rim),(Energy.Analytic.RadialStrictVoronoiCover.arc D) j.val :=
+        Equiv.sum_comp order.toEquiv (fun j => (Energy.Analytic.RadialStrictVoronoiCover.arc D) j.val)
       _ = _ := Finset.sum_coe_sort _ _
   refine ⟨⟨owners,g,hg,F,hF,z,zo,ze,?_,by simpa only [esum] using arcs⟩⟩
   intro e
@@ -92,13 +94,13 @@ theorem actual (hit : (family D C L).image vertices = pattern i a)
       simp only [edge,dite_eq_right h,ite_eq_left last,ze,zo]
       change sqDist (positionBy D C H L a id F (anchor j)) (D.center (D.boundary.owner (owners (g j)))) ≤ _
       rw [positionBy_anchor,hg]
-      have ownerSite : D.boundary.owner (owner D C.rim (rimEdge D C H a j)) = C.rim.support (rimEdge D C H a j) := D.boundary.owner_ownerIndex _
+      have ownerSite : D.boundary.owner (owner D C.rim (rimEdge D C H a j)) = C.rim.support (rimEdge D C H a j) := (Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _
       rw [ownerSite]
-      change sqDist (Radial.witness D C.rim (rimEdge D C H a j))
+      change sqDist (DiskCovering.N24.Lower.B15.Radial.witness D C.rim (rimEdge D C H a j))
         (D.center (C.rim.support (rimEdge D C H a j))) ≤ D.rho^2
-      exact (Radial.outside_rods D C.rim (rimEdge D C H a j)).2.2
+      exact (DiskCovering.N24.Lower.B15.Radial.outside_rods D C.rim (rimEdge D C H a j)).2.2
     · simp only [edge,dite_eq_right h,ite_eq_right last,ze]
       exact hrods _
 
 end
-end DiskCovering.N24.B15.Circle.SixGuardRods
+end DiskCovering.N24.Lower.B15.Circle.SixGuardRods

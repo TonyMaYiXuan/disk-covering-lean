@@ -4,8 +4,10 @@ public import DiskCovering.N24.Lower.B16.FanGeometry
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.FanExit
-open RoutedFans ProfileDirectory CoreFamilies OriginalRodLabels CapRows FanCount ShellFans
+namespace DiskCovering.N24.Lower.B16.FanExit
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B16.RoutedFans DiskCovering.N24.Lower.B16.ProfileDirectory DiskCovering.N24.Lower.B16.CoreFamilies DiskCovering.N24.Lower.B16.OriginalRodLabels DiskCovering.N24.Lower.B16.CapRows DiskCovering.N24.Lower.B16.FanCount DiskCovering.N24.Lower.B16.ShellFans
 open scoped BigOperators Classical
 noncomputable section
 variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (hb : D.B=16) (C : ActualAnnulus D)
@@ -13,17 +15,17 @@ variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (hb : D.B=16) (C : Actual
 
 private abbrev ord := shellOrder (D:=D) (C:=C) G.action
 private abbrev len (i : Fin 7) := steps D C hb (ord D hb C G i)
-private abbrev flip := Geometry.reverse D hb C G
-private abbrev offset := Geometry.selectedOffset D hb C G
+private abbrev flip := DiskCovering.N24.Lower.B16.FanExit.Geometry.reverse D hb C G
+private abbrev offset := DiskCovering.N24.Lower.B16.FanExit.Geometry.selectedOffset D hb C G
 
 private def physical (i : Fin 7) (j : ℕ) (hj : j<len D hb C G i) : Position D C hb :=
   ⟨ord D hb C G i,⟨if flip D hb C G then len D hb C G i-1-j else j,by dsimp only [len] at hj ⊢; split <;> omega⟩⟩
 
 private def actualNode (i : Fin 7) (j : ℕ) (hj : j≤len D hb C G i) :=
-  FanPath.node D C hb (ord D hb C G i) ⟨if flip D hb C G then len D hb C G i-j else j,by dsimp only [len] at hj ⊢; split <;> omega⟩
+  DiskCovering.N24.Lower.B16.FanPath.node D C hb (ord D hb C G i) ⟨if flip D hb C G then len D hb C G i-j else j,by dsimp only [len] at hj ⊢; split <;> omega⟩
 
 private def nodeIndex (i : Fin 7) (j : ℕ) (hj : j≤len D hb C G i) : Port :=
-  (D.boundary.ownerIndex ⟨actualNode D hb C G i j hj,FanPath.node_boundary D C hb _ _⟩).cast hb
+  ((DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.ownerIndex D.boundary) ⟨actualNode D hb C G i j hj,DiskCovering.N24.Lower.B16.FanPath.node_boundary D C hb _ _⟩).cast hb
 
 private def signedStep (rev : Bool) (n : ℕ) : Port := if rev then -(Fin.ofNat 16 n) else Fin.ofNat 16 n
 
@@ -35,18 +37,18 @@ private theorem signed_add (rev : Bool) (m n : ℕ) :
   cases rev <;> simp only [signedStep,Bool.false_eq_true,ite_false,ite_true,add,neg_add]
 
 private theorem at_index (i : Fin 7) (j : ℕ) (hj : j≤len D hb C G i) :
-    D.boundary.owner (PathExclusion.port D hb (nodeIndex D hb C G i j hj))=actualNode D hb C G i j hj :=
-  D.boundary.owner_ownerIndex _
+    D.boundary.owner (DiskCovering.N24.Lower.B16.PathExclusion.port D hb (nodeIndex D hb C G i j hj))=actualNode D hb C G i j hj :=
+  (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.owner_ownerIndex D.boundary) _
 
 private theorem movement (hr : R≤comparisonRadius) (i : Fin 7) (j : ℕ) (hj : j<len D hb C G i) :
     nodeIndex D hb C G i (j+1) hj=nodeIndex D hb C G i j hj.le+
       signedStep (flip D hb C G) (physicalSpan D C hb (physical D hb C G i j hj)) := by
   let p:=physical D hb C G i j hj
-  obtain ⟨left,right⟩:=FanPath.endpoints D C hb p
-  have adv:=OwnerSpans.endpoint D C hb p (OwnerSpans.positive D C hb hr p)
+  obtain ⟨left,right⟩:=DiskCovering.N24.Lower.B16.FanPath.endpoints D C hb p
+  have adv:=DiskCovering.N24.Lower.B16.OwnerSpans.endpoint D C hb p (DiskCovering.N24.Lower.B16.OwnerSpans.positive D C hb hr p)
   have end_idx:=congrArg Fin.val (D.owner_injective adv)
-  change (D.boundary.next^[physicalSpan D C hb p] (CapBoundary.owners D C hb p).1).val=(CapBoundary.owners D C hb p).2.val at end_idx
-  rw [GuardPocket.step_val] at end_idx
+  change (D.boundary.next^[physicalSpan D C hb p] (DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).1).val=(DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).2.val at end_idx
+  rw [DiskCovering.N24.Lower.Geometry.GuardPocket.step_val] at end_idx
   simp only [hb] at end_idx
   have first:=at_index D hb C G i j hj.le
   have last:=at_index D hb C G i (j+1) hj
@@ -54,20 +56,20 @@ private theorem movement (hr : R≤comparisonRadius) (i : Fin 7) (j : ℕ) (hj :
   let v:=nodeIndex D hb C G i (j+1) hj
   let n:=physicalSpan D C hb p
   by_cases rev : flip D hb C G=true
-  · have ordA : actualNode D hb C G i j hj.le=FanPath.node D C hb p.1 p.2.succ := by
-      apply congrArg (FanPath.node D C hb _)
+  · have ordA : actualNode D hb C G i j hj.le=DiskCovering.N24.Lower.B16.FanPath.node D C hb p.1 p.2.succ := by
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _)
       apply Fin.ext
       simp only [physical,p,rev,ite_true,Fin.val_succ]
       omega
-    have ordB : actualNode D hb C G i (j+1) hj=FanPath.node D C hb p.1 p.2.castSucc := by
-      apply congrArg (FanPath.node D C hb _)
+    have ordB : actualNode D hb C G i (j+1) hj=DiskCovering.N24.Lower.B16.FanPath.node D C hb p.1 p.2.castSucc := by
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _)
       apply Fin.ext
       simp only [physical,p,rev,ite_true,Fin.val_castSucc]
       omega
     have U:=congrArg Fin.val (D.owner_injective ((first.trans ordA).trans right.symm))
     have V:=congrArg Fin.val (D.owner_injective ((last.trans ordB).trans left.symm))
-    change u.val=(CapBoundary.owners D C hb p).2.val at U
-    change v.val=(CapBoundary.owners D C hb p).1.val at V
+    change u.val=(DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).2.val at U
+    change v.val=(DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).1.val at V
     change v=u+signedStep (flip D hb C G) n
     rw [signedStep,ite_eq_left rev,←sub_eq_add_neg]
     apply Fin.ext
@@ -76,16 +78,16 @@ private theorem movement (hr : R≤comparisonRadius) (i : Fin 7) (j : ℕ) (hj :
     have uv:=u.isLt
     have vv:=v.isLt
     omega
-  · have ordA : actualNode D hb C G i j hj.le=FanPath.node D C hb p.1 p.2.castSucc := by
-      apply congrArg (FanPath.node D C hb _);apply Fin.ext
+  · have ordA : actualNode D hb C G i j hj.le=DiskCovering.N24.Lower.B16.FanPath.node D C hb p.1 p.2.castSucc := by
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _);apply Fin.ext
       simp [p,physical,rev]
-    have ordB : actualNode D hb C G i (j+1) hj=FanPath.node D C hb p.1 p.2.succ := by
-      apply congrArg (FanPath.node D C hb _);apply Fin.ext
+    have ordB : actualNode D hb C G i (j+1) hj=DiskCovering.N24.Lower.B16.FanPath.node D C hb p.1 p.2.succ := by
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _);apply Fin.ext
       simp [p,physical,rev]
     have U:=congrArg Fin.val (D.owner_injective ((first.trans ordA).trans left.symm))
     have V:=congrArg Fin.val (D.owner_injective ((last.trans ordB).trans right.symm))
-    change u.val=(CapBoundary.owners D C hb p).1.val at U
-    change v.val=(CapBoundary.owners D C hb p).2.val at V
+    change u.val=(DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).1.val at U
+    change v.val=(DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).2.val at V
     change v=u+signedStep (flip D hb C G) n
     rw [signedStep,ite_eq_right rev]
     apply Fin.ext
@@ -93,18 +95,18 @@ private theorem movement (hr : R≤comparisonRadius) (i : Fin 7) (j : ℕ) (hj :
     change (_+n)%16=_ at end_idx
     omega
 
-private def progress (p : Profile.Row) (k : ℕ) (i : Fin 7) (j : ℕ) :=
+private def progress (p : DiskCovering.N24.Lower.B16.Profile.Row) (k : ℕ) (i : Fin 7) (j : ℕ) :=
   j+(if 0<digit p.y i.val ∧ k<j then 1 else 0)
 
-private theorem marked (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (hj : j<len D hb C G i) :
+private theorem marked (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (hj : j<len D hb C G i) :
     physicalSpan D C hb (physical D hb C G i j hj)=2 ↔ 0<digit p.y i.val ∧ j=offset D hb C G := by
-  let E:=CapBudget.ears (physicalSpan D C hb)
+  let E:=DiskCovering.N24.Lower.B16.CapBudget.ears (physicalSpan D C hb)
   let s:=ord D hb C G i
   let v:=physical D hb C G i j hj
   have l : E.card≤1:=G.earCount.symm.trans_le one
-  have dit:=(Geometry.digits D hb C G hr p pt py i).2
+  have dit:=(DiskCovering.N24.Lower.B16.FanExit.Geometry.digits D hb C G hr p pt py i).2
   have active : 0<digit p.y i.val ↔ ∃ k : Fin (steps D C hb s),physicalSpan D C hb ⟨s,k⟩=2 := by
     rw [dit,fanEars,Finset.card_pos]
     constructor
@@ -150,8 +152,8 @@ private theorem marked (hr : R≤comparisonRadius) (p : Profile.Row)
 private theorem base_node (i : Fin 7) :
     actualNode D hb C G i 0 (Nat.zero_le _)=
       if flip D hb C G then C.rim.support (ord D hb C G i)
-      else C.rim.support (VoronoiAnnulusLink.previous C.rim (ord D hb C G i)) := by
-  obtain ⟨first,last⟩:=FanPath.ends D C hb (ord D hb C G i)
+      else C.rim.support (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim (ord D hb C G i)) := by
+  obtain ⟨first,last⟩:=DiskCovering.N24.Lower.B16.FanPath.ends D C hb (ord D hb C G i)
   by_cases rev : flip D hb C G=true
   · simpa only [actualNode,rev,ite_true,Nat.sub_zero,Fin.last,len] using last
   · simp only [actualNode,rev,Bool.false_eq_true,ite_false]
@@ -161,9 +163,9 @@ private theorem base_node (i : Fin 7) :
 
 private theorem end_node (i : Fin 7) :
     actualNode D hb C G i (len D hb C G i) le_rfl=
-      if flip D hb C G then C.rim.support (VoronoiAnnulusLink.previous C.rim (ord D hb C G i))
+      if flip D hb C G then C.rim.support (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim (ord D hb C G i))
       else C.rim.support (ord D hb C G i) := by
-  obtain ⟨first,last⟩:=FanPath.ends D C hb (ord D hb C G i)
+  obtain ⟨first,last⟩:=DiskCovering.N24.Lower.B16.FanPath.ends D C hb (ord D hb C G i)
   by_cases rev : flip D hb C G=true
   · simp only [actualNode,rev,ite_true,Nat.sub_self]
     convert first using 2
@@ -179,11 +181,11 @@ private theorem joins (i : Fin 7) :
     rw [base_node,end_node]
     by_cases fw : G.action.val<7
     · simp only [ite_eq_left fw] at move
-      have rev : flip D hb C G=false:=by simp only [flip,Geometry.reverse,decide_eq_false_iff_not];omega
+      have rev : flip D hb C G=false:=by simp only [flip,DiskCovering.N24.Lower.B16.FanExit.Geometry.reverse,decide_eq_false_iff_not];omega
       simp only [rev,Bool.false_eq_true,ite_false]
       exact congrArg C.rim.support (by rw [←move];exact (finRotate C.rim.size).symm_apply_apply _)
     · simp only [ite_eq_right fw] at move
-      have rev : flip D hb C G=true:=by simp only [flip,Geometry.reverse,decide_eq_true_eq];omega
+      have rev : flip D hb C G=true:=by simp only [flip,DiskCovering.N24.Lower.B16.FanExit.Geometry.reverse,decide_eq_true_eq];omega
       simp only [rev,ite_true]
       exact congrArg C.rim.support (by rw [←move];exact ((finRotate C.rim.size).symm_apply_apply _).symm)
   have ports:=D.owner_injective (((at_index D hb C G n 0 (Nat.zero_le _)).trans same).trans
@@ -192,11 +194,11 @@ private theorem joins (i : Fin 7) :
   have values := congrArg Fin.val ports
   exact values
 
-private theorem local_count (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) (i : Fin 7) :
+private theorem local_count (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) (i : Fin 7) :
     progress p (offset D hb C G) i (len D hb C G i)=digit p.t i.val+digit p.y i.val := by
-  obtain ⟨dt,dy⟩:=Geometry.digits D hb C G hr p pt py i
+  obtain ⟨dt,dy⟩:=DiskCovering.N24.Lower.B16.FanExit.Geometry.digits D hb C G hr p pt py i
   have all:=ear_partition_public D hb C
   have yb:=Finset.single_le_sum (f:=fanEars D hb C) (fun v _=>Nat.zero_le (fanEars D hb C v)) (Finset.mem_univ (ord D hb C G i))
   rw [all,←G.earCount,←dy] at yb
@@ -225,9 +227,9 @@ private theorem local_count (hr : R≤comparisonRadius) (p : Profile.Row)
     dsimp only [len,ord] at *
     omega
 
-private theorem local_index (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (bound : j≤len D hb C G i) :
+private theorem local_index (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (bound : j≤len D hb C G i) :
     nodeIndex D hb C G i j bound=nodeIndex D hb C G i 0 (Nat.zero_le _)+
       signedStep (flip D hb C G) (progress p (offset D hb C G) i j) := by
   induction j with
@@ -237,7 +239,7 @@ private theorem local_index (hr : R≤comparisonRadius) (p : Profile.Row)
     have step:=movement D hb C G hr i j bound
     have marked':=marked D hb C G hr p one pt py i j bound
     have small:=G.short f
-    have positive:=OwnerSpans.positive D C hb hr f
+    have positive:=DiskCovering.N24.Lower.B16.OwnerSpans.positive D C hb hr f
     have one_or_two : physicalSpan D C hb f=1 ∨ physicalSpan D C hb f=2 := by
       dsimp only [physicalSpan] at small ⊢
       omega
@@ -255,18 +257,18 @@ private theorem local_index (hr : R≤comparisonRadius) (p : Profile.Row)
         split_ifs <;> omega
     rw [step,ih (by omega),exactStep,signed_add,add_assoc]
 
-private theorem global_index (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) (i : Fin 7) :
-    nodeIndex D hb C G i 0 (Nat.zero_le _)=Geometry.base D hb C G+
+private theorem global_index (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) (i : Fin 7) :
+    nodeIndex D hb C G i 0 (Nat.zero_le _)=DiskCovering.N24.Lower.B16.FanExit.Geometry.base D hb C G+
       signedStep (flip D hb C G) (start p i.val) := by
   refine Fin.induction ?_ (fun k ih=>?_) i
-  · have eq : nodeIndex D hb C G 0 0 (Nat.zero_le _)=Geometry.base D hb C G := by
-      by_cases rev : flip D hb C G=true <;> simp [nodeIndex,actualNode,Geometry.base,rev,flip,Fin.last]
+  · have eq : nodeIndex D hb C G 0 0 (Nat.zero_le _)=DiskCovering.N24.Lower.B16.FanExit.Geometry.base D hb C G := by
+      by_cases rev : flip D hb C G=true <;> simp [nodeIndex,actualNode,DiskCovering.N24.Lower.B16.FanExit.Geometry.base,rev,flip,Fin.last]
     simpa [start,signedStep] using eq
   · have rot : finRotate 7 k.castSucc=k.succ := by
       apply Fin.ext
-      rw [FiniteDirectedCycles.finRotate_val]
+      rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
       exact Nat.mod_eq_of_lt k.succ.isLt
     have endIdx:=local_index D hb C G hr p one pt py k.castSucc (len D hb C G k.castSucc) le_rfl
     rw [local_count D hb C G hr p one pt py,ih] at endIdx
@@ -277,47 +279,47 @@ private theorem global_index (hr : R≤comparisonRadius) (p : Profile.Row)
     have val : k.castSucc.val = k.val := rfl
     rw [seam,endIdx,next,val,add_assoc,←signed_add]
 
-private def ownerAt (n : ℕ) := D.boundary.owner (PathExclusion.port D hb
-  (Geometry.base D hb C G+signedStep (flip D hb C G) n))
+private def ownerAt (n : ℕ) := D.boundary.owner (DiskCovering.N24.Lower.B16.PathExclusion.port D hb
+  (DiskCovering.N24.Lower.B16.FanExit.Geometry.base D hb C G+signedStep (flip D hb C G) n))
 
-private theorem label_owner (n : ℕ) : Geometry.address D hb C G (n%16)=ownerAt D hb C G n := by
-  rw [Geometry.address,dite_eq_left (Nat.mod_lt _ (by decide : 0<16))]
+private theorem label_owner (n : ℕ) : DiskCovering.N24.Lower.B16.FanExit.Geometry.address D hb C G (n%16)=ownerAt D hb C G n := by
+  rw [DiskCovering.N24.Lower.B16.FanExit.Geometry.address,dite_eq_left (Nat.mod_lt _ (by decide : 0<16))]
   apply congrArg D.boundary.owner
   apply Fin.ext
   by_cases rev : flip D hb C G=true
-  · change (CyclicClock.owner (Geometry.base D hb C G) (flip D hb C G) ⟨n%16,_⟩).val=_
-    simp only [signedStep,rev,ite_true,←sub_eq_add_neg,PathExclusion.port,Fin.val_cast,
-      Fin.val_sub,Fin.val_ofNat,CyclicClock.owner]
+  · change (DiskCovering.N24.Lower.B16.CyclicClock.owner (DiskCovering.N24.Lower.B16.FanExit.Geometry.base D hb C G) (flip D hb C G) ⟨n%16,_⟩).val=_
+    simp only [signedStep,rev,ite_true,←sub_eq_add_neg,DiskCovering.N24.Lower.B16.PathExclusion.port,Fin.val_cast,
+      Fin.val_sub,Fin.val_ofNat,DiskCovering.N24.Lower.B16.CyclicClock.owner]
     omega
-  · change (CyclicClock.owner (Geometry.base D hb C G) (flip D hb C G) ⟨n%16,_⟩).val=_
-    simp only [signedStep,rev,Bool.false_eq_true,ite_false,PathExclusion.port,Fin.val_cast,
-      Fin.val_add,Fin.val_ofNat,CyclicClock.owner]
+  · change (DiskCovering.N24.Lower.B16.CyclicClock.owner (DiskCovering.N24.Lower.B16.FanExit.Geometry.base D hb C G) (flip D hb C G) ⟨n%16,_⟩).val=_
+    simp only [signedStep,rev,Bool.false_eq_true,ite_false,DiskCovering.N24.Lower.B16.PathExclusion.port,Fin.val_cast,
+      Fin.val_add,Fin.val_ofNat,DiskCovering.N24.Lower.B16.CyclicClock.owner]
 
-private theorem label_node (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (bound : j≤len D hb C G i) :
+private theorem label_node (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (bound : j≤len D hb C G i) :
     ownerAt D hb C G (start p i.val+progress p (offset D hb C G) i j)=actualNode D hb C G i j bound := by
   have step:=local_index D hb C G hr p one pt py i j bound
   rw [global_index D hb C G hr p one pt py,add_assoc,←signed_add] at step
   rw [ownerAt,←step]
   exact at_index D hb C G i j bound
 private theorem label_shell (i : Fin 7) :
-    Geometry.address D hb C G (16+i.val)=C.rim.vertex (ord D hb C G i) :=
+    DiskCovering.N24.Lower.B16.FanExit.Geometry.address D hb C G (16+i.val)=C.rim.vertex (ord D hb C G i) :=
   (innerAddress D hb C G (Fin.castAdd 1 i)).trans (shellSlot D C G.labels G.action i)
 
 private theorem triple_image {α : Type*} [DecidableEq α] (f : ℕ→α) (x y z : ℕ) :
     (triple x y z).image f={f x,f y,f z} := by simp [triple]
 
-private theorem header (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) (i : Fin 7) :
-    (triple ((start p i.val)%16) (16+(i.val+6)%7) (16+i.val)).image (Geometry.address D hb C G)∈FanPath.faces D C hb := by
+private theorem header (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) (i : Fin 7) :
+    (triple ((start p i.val)%16) (16+(i.val+6)%7) (16+i.val)).image (DiskCovering.N24.Lower.B16.FanExit.Geometry.address D hb C G)∈DiskCovering.N24.Lower.B16.FanPath.faces D C hb := by
   let z : Fin 7:=⟨(i.val+6)%7,by omega⟩
   let s:=ord D hb C G i
   let t:=ord D hb C G z
   have next : finRotate 7 z=i := by
     apply Fin.ext
-    rw [FiniteDirectedCycles.finRotate_val]
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
     dsimp only [z]
     have:=i.isLt
     omega
@@ -329,63 +331,63 @@ private theorem header (hr : R≤comparisonRadius) (p : Profile.Row)
   apply Finset.mem_union_left
   by_cases fw : G.action.val<7
   · simp only [ite_eq_left fw,next] at rel
-    have rev : flip D hb C G=false:=by simp only [flip,Geometry.reverse,decide_eq_false_iff_not];omega
-    have prev : VoronoiAnnulusLink.previous C.rim s=t := by
+    have rev : flip D hb C G=false:=by simp only [flip,DiskCovering.N24.Lower.B16.FanExit.Geometry.reverse,decide_eq_false_iff_not];omega
+    have prev : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous C.rim s=t := by
       change (finRotate C.rim.size).symm _=_
       have advance : finRotate C.rim.size t = s := rel
       exact (congrArg (finRotate C.rim.size).symm advance.symm).trans
         ((finRotate C.rim.size).symm_apply_apply t)
     apply Finset.mem_image.mpr
     refine ⟨t,Finset.mem_univ _,?_⟩
-    simp only [FanPath.rim,rev,ite_false,Bool.false_eq_true,rel,prev,t,s]
+    simp only [DiskCovering.N24.Lower.B16.FanPath.rim,rev,ite_false,Bool.false_eq_true,rel,prev,t,s]
     ext v;simp only [Finset.mem_insert,Finset.mem_singleton];tauto
   · simp only [ite_eq_right fw,next] at rel
-    have rev : flip D hb C G=true:=by simp only [flip,Geometry.reverse,decide_eq_true_eq];omega
+    have rev : flip D hb C G=true:=by simp only [flip,DiskCovering.N24.Lower.B16.FanExit.Geometry.reverse,decide_eq_true_eq];omega
     apply Finset.mem_image.mpr
     refine ⟨s,Finset.mem_univ _,?_⟩
-    simp only [FanPath.rim,rev,ite_true,rel,s]
+    simp only [DiskCovering.N24.Lower.B16.FanPath.rim,rev,ite_true,rel,s]
     ext v;simp only [Finset.mem_insert,Finset.mem_singleton];tauto
 
 private theorem strip_shape (hr : R≤comparisonRadius) (p : Position D C hb) :
-    FanPath.strip D C hb p={C.rim.vertex p.1,D.boundary.owner (CapBoundary.owners D C hb p).1,
-      D.boundary.owner (CapBoundary.owners D C hb p).2} := by
-  obtain ⟨left,right⟩:=FanPath.endpoints D C hb p
-  have a : FanPath.node D C hb p.1 p.2.castSucc = FanPath.atStep D C hb p.1 p.2.val :=
-    FanPath.node_eq D C hb hr p.1 p.2.val p.2.isLt.le
-  have b : FanPath.node D C hb p.1 p.2.succ = FanPath.atStep D C hb p.1 (p.2.val+1) :=
-    FanPath.node_eq D C hb hr p.1 (p.2.val+1) p.2.isLt
+    DiskCovering.N24.Lower.B16.FanPath.strip D C hb p={C.rim.vertex p.1,D.boundary.owner (DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).1,
+      D.boundary.owner (DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb p).2} := by
+  obtain ⟨left,right⟩:=DiskCovering.N24.Lower.B16.FanPath.endpoints D C hb p
+  have a : DiskCovering.N24.Lower.B16.FanPath.node D C hb p.1 p.2.castSucc = DiskCovering.N24.Lower.B16.FanPath.atStep D C hb p.1 p.2.val :=
+    DiskCovering.N24.Lower.B16.FanPath.node_eq D C hb hr p.1 p.2.val p.2.isLt.le
+  have b : DiskCovering.N24.Lower.B16.FanPath.node D C hb p.1 p.2.succ = DiskCovering.N24.Lower.B16.FanPath.atStep D C hb p.1 (p.2.val+1) :=
+    DiskCovering.N24.Lower.B16.FanPath.node_eq D C hb hr p.1 (p.2.val+1) p.2.isLt
   rw [left,right,a,b]
   rfl
 
 private theorem physical_pair (i : Fin 7) (j : ℕ) (hj : j<len D hb C G i) :
     let pos:=physical D hb C G i j hj
-    let a:=D.boundary.owner (CapBoundary.owners D C hb pos).1
-    let b:=D.boundary.owner (CapBoundary.owners D C hb pos).2
+    let a:=D.boundary.owner (DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb pos).1
+    let b:=D.boundary.owner (DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb pos).2
     (if flip D hb C G then b else a)=actualNode D hb C G i j hj.le ∧
       (if flip D hb C G then a else b)=actualNode D hb C G i (j+1) hj := by
   let f:=physical D hb C G i j hj
-  obtain ⟨left,right⟩:=FanPath.endpoints D C hb f
+  obtain ⟨left,right⟩:=DiskCovering.N24.Lower.B16.FanPath.endpoints D C hb f
   by_cases rev : flip D hb C G=true
   · simp only [rev,ite_true]
     constructor
     · apply right.trans
-      apply congrArg (FanPath.node D C hb _)
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _)
       apply Fin.ext
       simp only [physical,f,rev,ite_true,Fin.val_succ]
       omega
     · apply left.trans
-      apply congrArg (FanPath.node D C hb _)
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _)
       apply Fin.ext
       simp only [physical,f,rev,ite_true,Fin.val_castSucc]
       omega
   · simp only [rev,Bool.false_eq_true,ite_false]
     constructor
     · apply left.trans
-      apply congrArg (FanPath.node D C hb _)
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _)
       apply Fin.ext
       simp [physical,f,rev]
     · apply right.trans
-      apply congrArg (FanPath.node D C hb _)
+      apply congrArg (DiskCovering.N24.Lower.B16.FanPath.node D C hb _)
       apply Fin.ext
       simp [physical,f,rev]
 
@@ -394,29 +396,29 @@ private theorem middle_owner {i : Fin D.B} (n : ℕ)
     D.boundary.owner (D.boundary.next i)=ownerAt D hb C G (n+1) := by
   apply congrArg D.boundary.owner
   apply Fin.ext
-  rw [D.boundary.next_eq_finRotate,FiniteDirectedCycles.finRotate_val]
+  rw [(DiskCovering.N24.Lower.Geometry.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.next_eq_finRotate D.boundary),DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val]
   simp only [hb]
   by_cases rev : flip D hb C G=true
   · simp only [rev,ite_true] at hi
     have U:=congrArg Fin.val (D.owner_injective hi)
-    simp only [PathExclusion.port,Fin.val_cast,rev,signedStep,ite_true,←sub_eq_add_neg,
+    simp only [DiskCovering.N24.Lower.B16.PathExclusion.port,Fin.val_cast,rev,signedStep,ite_true,←sub_eq_add_neg,
       Fin.val_sub,Fin.val_ofNat] at U ⊢
     omega
   · simp only [rev,Bool.false_eq_true,ite_false] at hi
     have U:=congrArg Fin.val (D.owner_injective hi)
-    simp only [PathExclusion.port,Fin.val_cast,rev,signedStep,Bool.false_eq_true,ite_false,
+    simp only [DiskCovering.N24.Lower.B16.PathExclusion.port,Fin.val_cast,rev,signedStep,Bool.false_eq_true,ite_false,
       Fin.val_add,Fin.val_ofNat] at U ⊢
     omega
 
-private theorem segment (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (hj : j<len D hb C G i) :
+private theorem segment (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) (i : Fin 7) (j : ℕ) (hj : j<len D hb C G i) :
     let k:=offset D hb C G
     let n:=start p i.val+j+(if 0<digit p.y i.val ∧ k<j then 1 else 0)
     let ear:=0<digit p.y i.val ∧ j=k
     let face:=triple (16+i.val) (n%16) ((n+(if ear then 2 else 1))%16)
-    face.image (Geometry.address D hb C G)∈FanPath.faces D C hb ∧
-      (ear → (triple (n%16) ((n+1)%16) ((n+2)%16)).image (Geometry.address D hb C G)∈FanPath.faces D C hb) := by
+    face.image (DiskCovering.N24.Lower.B16.FanExit.Geometry.address D hb C G)∈DiskCovering.N24.Lower.B16.FanPath.faces D C hb ∧
+      (ear → (triple (n%16) ((n+1)%16) ((n+2)%16)).image (DiskCovering.N24.Lower.B16.FanExit.Geometry.address D hb C G)∈DiskCovering.N24.Lower.B16.FanPath.faces D C hb) := by
   let k:=offset D hb C G
   let n:=start p i.val+j+(if 0<digit p.y i.val ∧ k<j then 1 else 0)
   let ear:=0<digit p.y i.val ∧ j=k
@@ -430,8 +432,8 @@ private theorem segment (hr : R≤comparisonRadius) (p : Profile.Row)
   have begin : ownerAt D hb C G n=actualNode D hb C G i j hj.le := by rw [n0]; exact left0
   have finish : ownerAt D hb C G (n+(if ear then 2 else 1))=actualNode D hb C G i (j+1) hj := by rw [n1]; exact right0
   obtain ⟨first,second⟩:=physical_pair D hb C G i j hj
-  let a:=(CapBoundary.owners D C hb f).1
-  let b:=(CapBoundary.owners D C hb f).2
+  let a:=(DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb f).1
+  let b:=(DiskCovering.N24.Lower.B16.CapBoundary.owners D C hb f).2
   have m0 : (if flip D hb C G then D.boundary.owner b else D.boundary.owner a)=ownerAt D hb C G n:=first.trans begin.symm
   have m1 : (if flip D hb C G then D.boundary.owner a else D.boundary.owner b)=
       ownerAt D hb C G (n+(if ear then 2 else 1)):=second.trans finish.symm
@@ -449,7 +451,7 @@ private theorem segment (hr : R≤comparisonRadius) (p : Profile.Row)
       (ext v; simp only [Finset.mem_insert,Finset.mem_singleton]; tauto)
   · intro jump
     have cap:=(marked D hb C G hr p one pt py i j hj).mpr jump
-    have inc : f∈CapBudget.ears (physicalSpan D C hb):=Finset.mem_filter.mpr ⟨Finset.mem_univ _,cap⟩
+    have inc : f∈DiskCovering.N24.Lower.B16.CapBudget.ears (physicalSpan D C hb):=Finset.mem_filter.mpr ⟨Finset.mem_univ _,cap⟩
     rw [ite_eq_left jump] at m1
     have start : D.boundary.owner a=if flip D hb C G then ownerAt D hb C G (n+2) else ownerAt D hb C G n := by
       by_cases rev : flip D hb C G=true
@@ -467,15 +469,15 @@ private theorem segment (hr : R≤comparisonRadius) (p : Profile.Row)
 
 /-- Transport every row in the zero-price fan roster using its actual
 indexed nodes and its unique physical ear offset in the common shell chart. -/
-theorem Geometry.alignment (hr : R≤comparisonRadius) (p : Profile.Row)
-    (one : (source G.family).ears≤1) (pt : p.t=encode (Geometry.counts D hb C G))
-    (py : p.y=encode (Geometry.earCounts D hb C G)) : Geometry.aligned D hb C G p := by
+theorem Geometry.alignment (hr : R≤comparisonRadius) (p : DiskCovering.N24.Lower.B16.Profile.Row)
+    (one : (source G.family).ears≤1) (pt : p.t=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.counts D hb C G))
+    (py : p.y=encode (DiskCovering.N24.Lower.B16.FanExit.Geometry.earCounts D hb C G)) : DiskCovering.N24.Lower.B16.FanExit.Geometry.aligned D hb C G p := by
   intro i tri ht
   rcases List.mem_cons.mp ht with rfl|tail
   · exact header D hb C G hr p one pt py i
   · obtain ⟨j,hj,inc⟩:=List.mem_flatMap.mp tail
     have bound:=List.mem_range.mp hj
-    rw [(Geometry.digits D hb C G hr p pt py i).1] at bound
+    rw [(DiskCovering.N24.Lower.B16.FanExit.Geometry.digits D hb C G hr p pt py i).1] at bound
     have rows:=segment D hb C G hr p one pt py i j bound
     let k:=offset D hb C G
     by_cases ear : 0<digit p.y i.val ∧ j=k
@@ -491,4 +493,4 @@ theorem Geometry.alignment (hr : R≤comparisonRadius) (p : Profile.Row)
 
 
 end
-end DiskCovering.N24.B16.FanExit
+end DiskCovering.N24.Lower.B16.FanExit

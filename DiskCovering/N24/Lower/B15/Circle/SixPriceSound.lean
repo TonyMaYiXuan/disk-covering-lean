@@ -13,28 +13,29 @@ meta import DiskCovering.N24.Lower.NativeKernel
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixPrice
-open SixGuardEnergy QuinticSimplex
-open DiskCovering.N24.NativeKernel
-open DiskCovering.N24.B15.Circle.RadMinPayBridge
+namespace DiskCovering.N24.Lower.B15.Circle.SixPrice
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B15.Circle.SixGuardEnergy DiskCovering.Energy.Simplex.QuinticSimplex
+open DiskCovering.N24.Lower.NativeKernel
+open DiskCovering.N24.Lower.B15.Circle.RadMinPayBridge
 open scoped BigOperators
 
 private def sixPairEnds : Array (Nat × Nat) :=
   Array.ofFn (n := 15) fun p => ((ends p).1.val, (ends p).2.val)
 
 private theorem envTable_strict_adj :
-    (List.range (SixEnvelope.table.size - 1)).all (fun i =>
-      decide ((SixEnvelope.table.getD i 0).toNat / 200000 <
-              (SixEnvelope.table.getD (i + 1) 0).toNat / 200000)) = true := by
+    (List.range (DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table.size - 1)).all (fun i =>
+      decide ((DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table.getD i 0).toNat / 200000 <
+              (DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table.getD (i + 1) 0).toNat / 200000)) = true := by
   native_decide
 
-private theorem envTable_size_lt : SixEnvelope.table.size < 2 ^ 30 := by
+private theorem envTable_size_lt : DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table.size < 2 ^ 30 := by
   native_decide
 
 private theorem sixPriceCheckAll_native :
     sixPriceCheckAll loTable hiTable sixPairEnds
-      SixPriceData.registry SixPriceData.seeds SixPriceData.chords
-      SixEnvelope.table SixGuardData.words
+      DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords
+      DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table DiskCovering.N24.Lower.B15.Circle.SixGuardData.words
       (Rat.ofInt (Int.ofNat massScale))
       (Rat.ofInt (Int.ofNat (2 * coeffScale)))
       (1 - 9 * Radial.SevenGapData.cap) = true := by
@@ -42,20 +43,20 @@ private theorem sixPriceCheckAll_native :
 
 noncomputable section
 
-abbrev Trial := SixEnvelope.Trial
-abbrev Bin := RadiusPrice.Bin
-def mark (m : Trial) : Mark := ⟨(SixPriceData.registry.getD (3*m.val) 0).toNat%37,by omega⟩
-def price (m : Trial) : ℚ := (SixPriceData.registry.getD (3*m.val+1) 0:ℚ) /
-    (SixPriceData.registry.getD (3*m.val+2) 0:ℚ)
+abbrev Trial := DiskCovering.N24.Lower.B15.Circle.SixEnvelope.Trial
+abbrev Bin := DiskCovering.N24.Lower.B15.Circle.RadiusPrice.Bin
+def mark (m : Trial) : Mark := ⟨(DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry.getD (3*m.val) 0).toNat%37,by omega⟩
+def price (m : Trial) : ℚ := (DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry.getD (3*m.val+1) 0:ℚ) /
+    (DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry.getD (3*m.val+2) 0:ℚ)
 def weight (m : Trial) (p : PairId) : ℚ := (stiff (mark m) p:ℚ)/massScale
 def co (v : Idx) (p : PairId) : ℚ := 1-(chord p (count v p):ℚ)/(2*coeffScale)
 abbrev tuple (a b c d e : Fin 6) : Idx := ![a,b,c,d,e]
 def reference (m : Trial) (v : Idx) (j : Fin 6) : ℚ :=
   let rank := ∑ t : Fin 5, ((v t).val+t.val).choose (t.val+1)
-  (SixPriceData.seeds.getD (6*(252*m.val+rank)+j.val) 0:ℚ)/10000
-def lo (k : Bin) := 1+RadiusPrice.lo k
-abbrev hi := RadiusPrice.hi
-abbrev coarse := RadiusPrice.coarse
+  (DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds.getD (6*(252*m.val+rank)+j.val) 0:ℚ)/10000
+def lo (k : Bin) := 1+DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo k
+abbrev hi := DiskCovering.N24.Lower.B15.Circle.RadiusPrice.hi
+abbrev coarse := DiskCovering.N24.Lower.B15.Circle.RadiusPrice.coarse
 def slope (m : Trial) (v : Idx) (s : Fin 6 → ℚ) (i : Fin 6) : ℚ :=
   ∑ p : PairId,
     let l := (ends p).1
@@ -66,13 +67,13 @@ def deviation (s : ℚ) := max (s-3) (4-s)
 def loss (m : Trial) (v : Idx) (s : Fin 6→ℚ) :=
   2*∑ p,weight m p*(max 0 (|co v p|-1)*deviation (s (ends p).1)*deviation (s (ends p).2))
 def cost (q h : ℚ) (k : Bin) := 2*h*(if 0≤h then lo k else 4)-q*hi k
-def minPay (q h : ℚ) := RadiusPrice.minPay q h + 2*h
+def minPay (q h : ℚ) := DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay q h + 2*h
 def need (_ : Trial) : ℚ := 1-9*Radial.SevenGapData.cap
 def score (m : Trial) (v : Idx) (s : Fin 6 → ℚ) :=
   (∑ i : Fin 6,
     let h := slope m v s i
     minPay (price m) h-h*s i)-loss m v s+price m*need m
-def margin (m : Trial) (v : Idx) := SixEnvelope.lower m 5 (CountEnvelope.counts v)
+def margin (m : Trial) (v : Idx) := DiskCovering.N24.Lower.B15.Circle.SixEnvelope.lower m 5 (DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts v)
 def test (m : Trial) (v : Idx) :=
   let s:=reference m v
   decide (0≤price m ∧ (∀ i, 3≤s i ∧ s i≤4) ∧ 1+(margin m v:ℚ)/100000≤score m v s)
@@ -120,18 +121,18 @@ private theorem sixCount_eq (p : PairId) (a b c d e : Fin 6) :
 private theorem countKey_eq (a b c d e : Fin 6) :
     (1 <<< (5 * a.val)) + (1 <<< (5 * b.val)) + (1 <<< (5 * c.val)) +
       (1 <<< (5 * d.val)) + (1 <<< (5 * e.val)) =
-      ∑ p : Fin 6, CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val := by
+      ∑ p : Fin 6, DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val := by
   have hpow : ∀ x : Nat, 1 <<< (5 * x) = 32 ^ x := by
     intro x
     rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.pow_mul]
   have hsum :
-      ∑ p : Fin 6, CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val =
+      ∑ p : Fin 6, DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val =
         ∑ t : Fin 5, 32 ^ (tuple a b c d e t).val := by
     have hinner : ∀ p : Fin 6,
-        CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val =
+        DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val =
           ∑ t : Fin 5, if tuple a b c d e t = p then 32 ^ p.val else 0 := by
       intro p
-      unfold CountEnvelope.counts
+      unfold DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts
       rw [Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro t _
@@ -145,21 +146,21 @@ private theorem countKey_eq (a b c d e : Fin 6) :
   simp only [tuple, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, hpow]
 
 private theorem sixMargin_eq (m : Trial) (a b c d e : Fin 6) :
-    sixMargin SixEnvelope.table m.val a.val b.val c.val d.val e.val =
+    sixMargin DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table m.val a.val b.val c.val d.val e.val =
       margin m (tuple a b c d e) := by
-  unfold sixMargin margin SixEnvelope.lower
+  unfold sixMargin margin DiskCovering.N24.Lower.B15.Circle.SixEnvelope.lower
   dsimp only
   have hkey :
       (m.val * 32 + 5) * 1073741824 +
           ((1 <<< (5 * a.val)) + (1 <<< (5 * b.val)) + (1 <<< (5 * c.val)) +
             (1 <<< (5 * d.val)) + (1 <<< (5 * e.val))) =
         (m.val * 32 + 5) * 32 ^ 6 +
-          ∑ p : Fin 6, CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val := by
+          ∑ p : Fin 6, DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts (tuple a b c d e) p * 32 ^ p.val := by
     rw [← countKey_eq a b c d e]
     norm_num
   rw [hkey]
-  have hstrict := strict_sorted_of_adj SixEnvelope.table 200000 envTable_strict_adj
-  rw [sixEnvBinSearch_eq_binSearch SixEnvelope.table _ hstrict envTable_size_lt]
+  have hstrict := strict_sorted_of_adj DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table 200000 envTable_strict_adj
+  rw [sixEnvBinSearch_eq_binSearch DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table _ hstrict envTable_size_lt]
   rfl
 
 private theorem sixDev_eq (s : ℚ) : sixDev s = deviation s := by
@@ -320,7 +321,7 @@ private theorem sixEvalTuple_sound (m : Trial) (wArr : Array Rat)
     (hw : ∀ p : PairId, wArr.getD p.val 0 = weight m p)
     (a b c d e : Fin 6)
     (h : sixEvalTuple loTable hiTable sixPairEnds
-      SixPriceData.seeds SixPriceData.chords SixEnvelope.table
+      DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table
       (Rat.ofInt (Int.ofNat (2 * coeffScale))) (1 - 9 * Radial.SevenGapData.cap)
       (price m) wArr m.val a.val b.val c.val d.val e.val = true) :
     test m (tuple a b c d e) = true := by
@@ -334,7 +335,7 @@ private theorem sixEvalTuple_sound (m : Trial) (wArr : Array Rat)
       Fin.val_zero, Fin.val_one, Fin.val_two, Nat.add_zero]
     rfl
   let sArr : Array Rat := Array.ofFn (n := 6) fun j =>
-    Rat.ofInt (SixPriceData.seeds.getD (6 * (252 * m.val + rank5 a.val b.val c.val d.val e.val) + j.val) 0) /
+    Rat.ofInt (DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds.getD (6 * (252 * m.val + rank5 a.val b.val c.val d.val e.val) + j.val) 0) /
       Rat.ofInt 10000
   have hsArr : ∀ j : Fin 6, sArr.getD j.val 0 = reference m v j := by
     intro j
@@ -346,7 +347,7 @@ private theorem sixEvalTuple_sound (m : Trial) (wArr : Array Rat)
   let coArr : Array Rat := Array.ofFn (n := 15) fun p =>
     let lr := sixPairEnds.getD p.val (0, 0)
     let cnt := sixCount lr.1 lr.2 a.val b.val c.val d.val e.val
-    let ch := SixPriceData.chords.getD (6 * (lr.2 - lr.1 - 1) + cnt) 0
+    let ch := DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords.getD (6 * (lr.2 - lr.1 - 1) + cnt) 0
     1 - Rat.ofInt ch / Rat.ofInt (Int.ofNat (2 * coeffScale))
   have hcoArr : ∀ p : PairId, coArr.getD p.val 0 = co v p := by
     intro p
@@ -379,7 +380,7 @@ private theorem sixCheckTrial_goE_sound (m : Trial) (wArr : Array Rat)
     (a b c d : Fin 6) :
     ∀ r ≤ 6,
       sixCheckTrial.goE loTable hiTable sixPairEnds
-        SixPriceData.seeds SixPriceData.chords SixEnvelope.table
+        DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table
         (Rat.ofInt (Int.ofNat (2 * coeffScale))) (1 - 9 * Radial.SevenGapData.cap)
         m.val (price m) wArr a.val b.val c.val d.val r = true →
       ∀ e : Fin 6, 6 - r ≤ e.val → d ≤ e → test m (tuple a b c d e) = true := by
@@ -405,7 +406,7 @@ private theorem sixCheckTrial_goD_sound (m : Trial) (wArr : Array Rat)
     (a b c : Fin 6) :
     ∀ r ≤ 6,
       sixCheckTrial.goD loTable hiTable sixPairEnds
-        SixPriceData.seeds SixPriceData.chords SixEnvelope.table
+        DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table
         (Rat.ofInt (Int.ofNat (2 * coeffScale))) (1 - 9 * Radial.SevenGapData.cap)
         m.val (price m) wArr a.val b.val c.val r = true →
       ∀ d e : Fin 6, 6 - r ≤ d.val → c ≤ d → d ≤ e → test m (tuple a b c d e) = true := by
@@ -432,7 +433,7 @@ private theorem sixCheckTrial_goC_sound (m : Trial) (wArr : Array Rat)
     (a b : Fin 6) :
     ∀ r ≤ 6,
       sixCheckTrial.goC loTable hiTable sixPairEnds
-        SixPriceData.seeds SixPriceData.chords SixEnvelope.table
+        DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table
         (Rat.ofInt (Int.ofNat (2 * coeffScale))) (1 - 9 * Radial.SevenGapData.cap)
         m.val (price m) wArr a.val b.val r = true →
       ∀ c d e : Fin 6, 6 - r ≤ c.val → b ≤ c → c ≤ d → d ≤ e → test m (tuple a b c d e) = true := by
@@ -459,7 +460,7 @@ private theorem sixCheckTrial_goB_sound (m : Trial) (wArr : Array Rat)
     (a : Fin 6) :
     ∀ r ≤ 6,
       sixCheckTrial.goB loTable hiTable sixPairEnds
-        SixPriceData.seeds SixPriceData.chords SixEnvelope.table
+        DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table
         (Rat.ofInt (Int.ofNat (2 * coeffScale))) (1 - 9 * Radial.SevenGapData.cap)
         m.val (price m) wArr a.val r = true →
       ∀ b c d e : Fin 6, 6 - r ≤ b.val → a ≤ b → b ≤ c → c ≤ d → d ≤ e →
@@ -486,7 +487,7 @@ private theorem sixCheckTrial_goA_sound (m : Trial) (wArr : Array Rat)
     (hw : ∀ p : PairId, wArr.getD p.val 0 = weight m p) :
     ∀ r ≤ 6,
       sixCheckTrial.goA loTable hiTable sixPairEnds
-        SixPriceData.seeds SixPriceData.chords SixEnvelope.table
+        DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table
         (Rat.ofInt (Int.ofNat (2 * coeffScale))) (1 - 9 * Radial.SevenGapData.cap)
         m.val (price m) wArr r = true →
       ∀ a b c d e : Fin 6, 6 - r ≤ a.val → a ≤ b → b ≤ c → c ≤ d → d ≤ e →
@@ -508,8 +509,8 @@ private theorem sixCheckTrial_goA_sound (m : Trial) (wArr : Array Rat)
 
 private theorem sixCheckTrial_sound (m : Trial)
     (h : sixCheckTrial loTable hiTable sixPairEnds
-      SixPriceData.registry SixPriceData.seeds SixPriceData.chords
-      SixEnvelope.table SixGuardData.words
+      DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords
+      DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table DiskCovering.N24.Lower.B15.Circle.SixGuardData.words
       (Rat.ofInt (Int.ofNat massScale))
       (Rat.ofInt (Int.ofNat (2 * coeffScale)))
       (1 - 9 * Radial.SevenGapData.cap) m.val = true) :
@@ -517,12 +518,12 @@ private theorem sixCheckTrial_sound (m : Trial)
       test m (tuple a b c d e) = true := by
   unfold sixCheckTrial at h
   dsimp only at h
-  have hq : Rat.ofInt (SixPriceData.registry.getD (3 * m.val + 1) 0) /
-      Rat.ofInt (SixPriceData.registry.getD (3 * m.val + 2) 0) = price m := by
+  have hq : Rat.ofInt (DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry.getD (3 * m.val + 1) 0) /
+      Rat.ofInt (DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry.getD (3 * m.val + 2) 0) = price m := by
     unfold price
     rw [Rat.ofInt_eq_cast, Rat.ofInt_eq_cast]
   let wArr : Array Rat := Array.ofFn (n := 15) fun p =>
-    Rat.ofInt (Int.ofNat (SixGuardData.words.getD (72 * ((SixPriceData.registry.getD (3 * m.val) 0).toNat % 37) + 57 + p.val) 0).toNat) /
+    Rat.ofInt (Int.ofNat (DiskCovering.N24.Lower.B15.Circle.SixGuardData.words.getD (72 * ((DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry.getD (3 * m.val) 0).toNat % 37) + 57 + p.val) 0).toNat) /
       Rat.ofInt (Int.ofNat massScale)
   have hwArr : ∀ p : PairId, wArr.getD p.val 0 = weight m p := by
     intro p
@@ -537,8 +538,8 @@ private theorem sixCheckTrial_sound (m : Trial)
 private theorem sixPriceCheckAll_go_sound :
     ∀ r ≤ 37,
       sixPriceCheckAll.go loTable hiTable sixPairEnds
-        SixPriceData.registry SixPriceData.seeds SixPriceData.chords
-        SixEnvelope.table SixGuardData.words
+        DiskCovering.N24.Lower.B15.Circle.SixPriceData.registry DiskCovering.N24.Lower.B15.Circle.SixPriceData.seeds DiskCovering.N24.Lower.B15.Circle.SixPriceData.chords
+        DiskCovering.N24.Lower.B15.Circle.SixEnvelope.table DiskCovering.N24.Lower.B15.Circle.SixGuardData.words
         (Rat.ofInt (Int.ofNat massScale))
         (Rat.ofInt (Int.ofNat (2 * coeffScale)))
         (1 - 9 * Radial.SevenGapData.cap) r = true →
@@ -580,20 +581,20 @@ theorem priced (m : Trial) (v : Idx) : ∃ s : Fin 6 → ℚ, 0≤price m ∧
       cases h3 : inside p (w 3) <;> cases h4 : inside p (w 4) <;> simp [h0,h1,h2,h3,h4]
   have cn : count (sorted v)=count v := by
     funext p; rw [tallyEq,tallyEq]; exact ((sorted_perm v).filter _).length_eq.symm
-  have hs : CountEnvelope.counts (sorted v)=CountEnvelope.counts v := by
+  have hs : DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts (sorted v)=DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts v := by
     funext p
     let f := fun q : Fin 6 => if q=p then 1 else (0:ℕ)
     have eq:=((sorted_perm v).map f).sum_eq.symm
-    simpa only [List.map_ofFn, List.sum_ofFn, Function.comp_apply, CountEnvelope.counts, f] using eq
+    simpa only [List.map_ofFn, List.sum_ofFn, Function.comp_apply, DiskCovering.N24.Lower.B15.Circle.CountEnvelope.counts, f] using eq
   refine ⟨reference m (sorted v),?_⟩
   simpa only [test,decide_eq_true_eq,score,loss,slope,co,cn,margin,hs] using tr
 
 theorem minPay_le (q h : ℚ) (k : Bin) : minPay q h≤cost q h k := by
-  have hc : cost q h k = RadiusPrice.cost q h k + 2 * h := by
-    unfold cost RadiusPrice.cost lo
+  have hc : cost q h k = DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost q h k + 2 * h := by
+    unfold cost DiskCovering.N24.Lower.B15.Circle.RadiusPrice.cost lo
     split_ifs <;> ring
   rw [minPay, hc]
-  exact add_le_add (RadiusPrice.minPay_le q h k) le_rfl
+  exact add_le_add (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.minPay_le q h k) le_rfl
 
 structure Domain (x r a : Fin 6 → ℝ) (dist : PairId → ℝ) : Prop where
   nonneg : ∀ j,0≤x j
@@ -674,9 +675,9 @@ theorem accepted (m : Trial) (v : Idx) {x r a : Fin 6 → ℝ} {dist : PairId �
       (minPay (price m) (slope m v s i):ℝ)≤
         2*(slope m v s i:ℝ)*r i-(price m:ℝ)*a i := by
     obtain ⟨k,hk,ha⟩:=F.bins i
-    have t:=RadiusPrice.grid k
+    have t:=DiskCovering.N24.Lower.B15.Circle.RadiusPrice.grid k
     have a : a i≤(hi (coarse k):ℝ) := ha.trans (by exact_mod_cast t.2)
-    have bottom : (RadiusPrice.lo (coarse k) : ℝ) ≤ (Radial.DirectPrice.tmin k : ℝ) :=
+    have bottom : (DiskCovering.N24.Lower.B15.Circle.RadiusPrice.lo (coarse k) : ℝ) ≤ (Radial.DirectPrice.tmin k : ℝ) :=
       (Rat.cast_le (K := ℝ)).mpr t.1
     have raised : (lo (coarse k) : ℝ) ≤ 1 + (Radial.DirectPrice.tmin k : ℝ) := by
       unfold lo
@@ -708,7 +709,7 @@ theorem mean_lower (m : Trial) {x r a : Fin 6 → ℝ} {dist : PairId → ℝ} (
     1+1/100000 ≤ ∑ p,(weight m p:ℝ)*dist p := by
   
   let gap := fun i j k l n : Fin 6 => (margin m (tuple i j k l n):ℝ)
-  have hgap := SixEnvelope.positive m x F.nonneg F.total
+  have hgap := DiskCovering.N24.Lower.B15.Circle.SixEnvelope.positive m x F.nonneg F.total
   rw [Radial.DirectPrice.expect_five] at hgap
   change 1 ≤ average5 x gap at hgap
   have base:=average5_mono x F.nonneg (fun i j k l n => (1:ℝ)+(1/100000)*gap i j k l n)
@@ -741,4 +742,4 @@ theorem mean_lower (m : Trial) {x r a : Fin 6 → ℝ} {dist : PairId → ℝ} (
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left lo hn)
 
 end
-end DiskCovering.N24.B15.Circle.SixPrice
+end DiskCovering.N24.Lower.B15.Circle.SixPrice

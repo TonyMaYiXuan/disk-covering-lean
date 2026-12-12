@@ -21,9 +21,10 @@ All lists below retain original owner labels and all original BBI faces.
 No annular embedding or prescribed fan connectivity is an input.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
 
-open UnitDiskVoronoi VoronoiInteriorLink
+open Geometry.Rod.UnitDiskVoronoi Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 open scoped BigOperators
 noncomputable section
 
@@ -120,7 +121,7 @@ theorem ordered_complement (G : SimpleGraph V) [DecidableRel G.Adj]
         have hh := hdegree A
         simp [A,hab] at hh
         omega
-      apply FiniteLinkGraph.reachable_of_only_two_odd H A B
+      apply Geometry.FiniteComplex.FiniteLinkGraph.reachable_of_only_two_odd H A B
       · rw [hda]
         decide
       · intro x hx
@@ -168,7 +169,7 @@ theorem ordered_complement (G : SimpleGraph V) [DecidableRel G.Adj]
     have hall : ∀ x : {z // P z},x=A := by
       intro x
       by_contra hx
-      have hh := DiskCovering.FiniteLinkMaxDegree.degree_pos_of_connected
+      have hh := Geometry.FiniteComplex.FiniteLinkMaxDegree.degree_pos_of_connected
         H hHconn A x (Ne.symm hx)
       omega
     refine ⟨[A],by simp,by simp,by simp [A],?_,?_,?_⟩
@@ -193,7 +194,7 @@ theorem ordered_complement (G : SimpleGraph V) [DecidableRel G.Adj]
       have hxbv : x.val≠b := fun he=>hxb (Subtype.ext he)
       simpa [hxav,hxbv] using hdegree x
     obtain ⟨xs,hnd,hlen,hfirst,hlast,hall,hedges⟩ :=
-      FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees H A B hABne
+      Geometry.FiniteComplex.FiniteLinkOrder.exists_ordered_path_of_endpoint_degrees H A B hABne
         hHconn hda hdb hrest
     refine ⟨xs,hnd,?_,hfirst,hlast,hall,hedges⟩
     intro he
@@ -203,7 +204,7 @@ end LinkCut
 
 namespace StrictVoronoiCover.ActualAngularCycle
 
-open CentralPatchBoundary CentralPatchIncidence FiniteDirectedCycles
+open Geometry.CentralPatch.CentralPatchBoundary Geometry.CentralPatch.CentralPatchIncidence Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles
 
 variable {R : ℝ} {D : StrictVoronoiCover R} (C : D.ActualAngularCycle)
 
@@ -241,7 +242,7 @@ theorem fanPrev_ne_next (i : Fin C.cycle.length) :
   have hleft := C.cycle.edge_mem (C.fanPrev i)
   have hright := C.cycle.edge_mem i
   rw [C.next_fanPrev] at hleft
-  apply D.IIIboundary_simple.2 _ hleft
+  apply (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_simple D).2 _ hleft
   simpa only [Prod.swap_prod_mk,he] using hright
 
 theorem support_inside_ne_outside (i : Fin C.cycle.length) :
@@ -250,13 +251,13 @@ theorem support_inside_ne_outside (i : Fin C.cycle.length) :
   have ho : D.boundary.owner (C.support i).owner∈(C.support i).inside.val := by
     rw [he,(C.support i).outside_eq]
     simp
-  exact (D.mem_IIIfaces _).mp (C.support i).insideIII _ ho
+  exact ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) _).mp (C.support i).insideIII _ ho
     ((D.owner_iff _).mpr ⟨(C.support i).owner,rfl⟩)
 
 /-- The second real face of a rim edge is its selected physical IIO
 support.  This is uniqueness in the complete actual face family. -/
 theorem cycle_outside_face_unique (i : Fin C.cycle.length)
-    (f : D.Face) (hf : f∉D.IIIfaces)
+    (f : D.Face) (hf : f∉(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D))
     (hi : C.cycle.vertex i∈f.val)
     (hn : C.cycle.vertex (finRotate C.cycle.length i)∈f.val) :
     f=(C.support i).outside := by
@@ -286,9 +287,9 @@ theorem mixed_face_is_support (hR : R≤(upperRadius : ℝ))
   classical
   have hv : C.cycle.vertex i∈D.interiorSites :=
     Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,C.vertex_is_interior i⟩
-  have hfo : f∉D.IIIfaces := by
+  have hfo : f∉(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIfaces D) := by
     intro hf
-    exact (D.mem_IIIfaces f).mp hf _ hof ((D.owner_iff _).mpr ⟨o,rfl⟩)
+    exact ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) f).mp hf _ hof ((D.owner_iff _).mpr ⟨o,rfl⟩)
   obtain ⟨g,hvg,hag,hg⟩ := C.actual_inner_edge_has_face hR hB hv ha hva
   have hgf : g≠f := fun he=>hfo (he ▸ hg)
   have hpair : pairFaces D.center D.interiorSites (C.cycle.vertex i) a={g} := by
@@ -308,10 +309,10 @@ theorem mixed_face_is_support (hR : R≤(upperRadius : ℝ))
     (by rw [hpair]; simp)
   have hboundary :
       (C.cycle.vertex i,a)∈C.cycle.edges ∨ (a,C.cycle.vertex i)∈C.cycle.edges := by
-    have hrim' : (C.cycle.vertex i,a)∈D.IIIboundary ∨
-        (a,C.cycle.vertex i)∈D.IIIboundary := by
+    have hrim' : (C.cycle.vertex i,a)∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D) ∨
+        (a,C.cycle.vertex i)∈(Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D) := by
       simpa only [D.III_boundary_eq_rim] using hrim
-    have hsub : D.IIIboundary ⊆ C.cycle.edges :=
+    have hsub : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D) ⊆ C.cycle.edges :=
       (C.inner_patch_complete hR hB).subset
     exact hrim'.imp (fun h => hsub h) (fun h => hsub h)
   have howner {j : Fin C.cycle.length} (he : f=(C.support j).outside) :
@@ -347,13 +348,13 @@ theorem mixed_face_is_support (hR : R≤(upperRadius : ℝ))
 
 def fanLeftInner (i : Fin C.cycle.length) : Neighbor D.center (C.cycle.vertex i) :=
   ⟨C.cycle.vertex (C.fanPrev i),by
-    have hh := D.IIIboundary_actual_edge _ (C.cycle.edge_mem (C.fanPrev i))
+    have hh := (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem (C.fanPrev i))
     rw [C.next_fanPrev] at hh
     exact (siteGraph D.center).adj_symm hh⟩
 
 def fanRightInner (i : Fin C.cycle.length) : Neighbor D.center (C.cycle.vertex i) :=
   ⟨C.cycle.vertex (finRotate C.cycle.length i),
-    D.IIIboundary_actual_edge _ (C.cycle.edge_mem i)⟩
+    (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_actual_edge D) _ (C.cycle.edge_mem i)⟩
 
 theorem support_owner_adjacent_left (i : Fin C.cycle.length) :
     VoronoiAdjacent D.center (C.cycle.vertex i)
@@ -442,7 +443,7 @@ theorem actual_outer_fan_exists (hR : R≤(upperRadius : ℝ))
   let L : Y := ⟨C.fanLeftGuard i,hleft⟩
   let Q : Y := ⟨C.fanRightGuard i,hright⟩
   obtain ⟨xs,hnd,hne,hfirst,hlast,hall,hedges⟩ :=
-    LinkCut.ordered_complement (activeLink D.center (C.cycle.vertex i))
+    DiskCovering.N21.Lower.Classification.LinkCut.ordered_complement (activeLink D.center (C.cycle.vertex i))
       (activeLink_connected D.normalizedCover (C.vertex_is_interior i))
       (activeLink_degree_two D.normalizedCover (C.vertex_is_interior i))
       P (C.fanLeftGuard i) (C.fanRightGuard i) (C.fanLeftInner i) (C.fanRightInner i)
@@ -529,7 +530,7 @@ theorem actual_outer_fan_exists (hR : R≤(upperRadius : ℝ))
     obtain ⟨x,y,hxy,hxa,hyb⟩ := hpairlift hab
     obtain ⟨hne,f,hvf,hxf,hyf⟩ := (activeLink_adj_iff x.val y.val).mp (hlink hxy)
     have hsites : x.val.val≠y.val.val := fun he=>hne (Subtype.ext he)
-    have hf := ActualFace.eq_three_members f x.val.property.1 y.val.property.1
+    have hf := DiskCovering.N21.Lower.Classification.ActualFace.eq_three_members f x.val.property.1 y.val.property.1
       hsites hvf hxf hyf
     have hxs : x.val.val=D.boundary.owner a := by rw [←owner_spec x,hxa]
     have hys : y.val.val=D.boundary.owner b := by rw [←owner_spec y,hyb]
@@ -568,4 +569,4 @@ def actualOuterFan (hR : R≤(upperRadius : ℝ))
 end StrictVoronoiCover.ActualAngularCycle
 
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

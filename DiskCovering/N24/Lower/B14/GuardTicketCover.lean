@@ -5,9 +5,11 @@ public import DiskCovering.N24.Lower.B14.NormalChart
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.GuardTickets
+namespace DiskCovering.N24.Lower.B14.GuardTickets
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open NoAttachment PlacedStress AnnularPacket OwnerFan
+open DiskCovering.N24.Lower.B14.NoAttachment DiskCovering.N24.Lower.B14.PlacedStress DiskCovering.N24.Lower.B14.AnnularPacket DiskCovering.N24.Lower.B14.OwnerFan
 noncomputable section
 
 variable {R : ℝ} {D : RadialStrictVoronoiCover 24 R} {C : CentralGeometry D}
@@ -28,4 +30,4 @@ theorem absent (hR : R≤comparisonRadius) (hb : D.B=14) (hm : D.m=24)
     P L (ch.source (checked i) L hR hb ha)
 
 end
-end DiskCovering.N24.B14.GuardTickets
+end DiskCovering.N24.Lower.B14.GuardTickets

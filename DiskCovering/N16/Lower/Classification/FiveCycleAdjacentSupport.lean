@@ -12,20 +12,21 @@ constants use the existing exact sine checker rather than a parameter grid. -/
 
 set_option maxHeartbeats 0
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length_vsub_swap)
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators RealInnerProductSpace
-open DiskCovering DiskCovering.N16.Classification.Model
+open DiskCovering DiskCovering.N16.Lower.Classification.Model
 open InnerProductGeometry
 
 noncomputable section
 
 private theorem sin_owner_threshold :
     (74/83 : ℝ) < Real.sin (Real.pi*(351/1000)) := by
-  have hc : RationalTrig.checkSinTurn (351/2000) (223/250) 2 = true := by native_decide
-  have h := (RationalTrig.sinTurnBounds_sound (351/2000) (223/250) 2 hc).1
+  have hc : Exact.Interval.RationalTrig.checkSinTurn (351/2000) (223/250) 2 = true := by native_decide
+  have h := (Exact.Interval.RationalTrig.sinTurnBounds_sound (351/2000) (223/250) 2 hc).1
   norm_num at h
   have he : 2*Real.pi*(351/2000 : ℝ) = Real.pi*(351/1000) := by ring
   rw [he] at h
@@ -33,8 +34,8 @@ private theorem sin_owner_threshold :
 
 private theorem sin_edge_threshold :
     (37/46 : ℝ) < Real.sin (Real.pi*(149/500)) := by
-  have hc : RationalTrig.checkSinTurn (149/1000) (161/200) 2 = true := by native_decide
-  have h := (RationalTrig.sinTurnBounds_sound (149/1000) (161/200) 2 hc).1
+  have hc : Exact.Interval.RationalTrig.checkSinTurn (149/1000) (161/200) 2 = true := by native_decide
+  have h := (Exact.Interval.RationalTrig.sinTurnBounds_sound (149/1000) (161/200) 2 hc).1
   norm_num at h
   have he : 2*Real.pi*(149/1000 : ℝ) = Real.pi*(149/500) := by ring
   rw [he] at h
@@ -185,4 +186,4 @@ theorem fiveCycle_not_two_adjacent_shared (s : SmallCycleInput 5)
     (fiveCycle_of_two_adjacent_shared s i hfirst hsecond)
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

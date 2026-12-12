@@ -5,8 +5,8 @@ public import DiskCovering.N24.Lower.B15.Rings.Phase.Domain
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings.Phase.PhaseTaylor
-open PhaseNetwork PhaseAffine PhaseCurvature
+namespace DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor
+open DiskCovering.N24.Lower.B15.Rings.Phase.PhaseNetwork DiskCovering.N24.Lower.B15.Rings.Phase.PhaseAffine DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature
 open scoped BigOperators
 noncomputable section
 
@@ -64,7 +64,7 @@ private theorem delta (a y : Axis → ℝ) (q : Pairs) :
 
 /-- A single tangent on a common physical phase vector. Only the three
 explicit projections and the isotropic term can decrease its affine bound. -/
-theorem lower (n : Net) (m : Modes) (ok : PhaseCurvature.check n m=true)
+theorem lower (n : Net) (m : Modes) (ok : DiskCovering.N24.Lower.B15.Rings.Phase.PhaseCurvature.check n m=true)
     (a y : Axis → ℝ) (ha : InRange a) (hy : InRange y) :
     E n a+linear n a y - value (penalties m) (fun i=>y i-a i)/2 ≤ E n y := by
   have h (q : Pairs) :
@@ -89,4 +89,4 @@ theorem lower (n : Net) (m : Modes) (ok : PhaseCurvature.check n m=true)
   linarith only [rhs,paid]
 
 end
-end DiskCovering.N24.B15.Rings.Phase.PhaseTaylor
+end DiskCovering.N24.Lower.B15.Rings.Phase.PhaseTaylor

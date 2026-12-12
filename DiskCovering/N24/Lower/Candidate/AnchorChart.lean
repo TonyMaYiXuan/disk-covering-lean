@@ -6,9 +6,10 @@ public import DiskCovering.Geometry.Rod.AngularHolonomy
 
 @[expose] public section
 
-namespace DiskCovering.N24.Candidate.AnchorChart
+namespace DiskCovering.N24.Lower.Candidate.AnchorChart
+open Geometry.Basic (cross dot length sqNorm)
 open scoped BigOperators
-open GapChart VectorAngle
+open DiskCovering.N24.Lower.Candidate.GapChart Geometry.Basic.VectorAngle
 noncomputable section
 
 def circle (t : ℝ) : Point := (Real.cos t,Real.sin t)
@@ -38,9 +39,9 @@ theorem gap_parameters (p : Fin 15 → Point) (hu : ∀ i, sqNorm (p i)=1)
     rw [Real.arccos_cos (by norm_num [cap]) (by dsimp [cap]; linarith [Real.pi_gt_three])] at h
     simpa [gap,angle,hlen] using h
   refine ⟨bounds,?_⟩
-  obtain ⟨k,hk⟩ := AngularHolonomy.angular_sum_integer p (fun i => by rw [hlen]; norm_num)
+  obtain ⟨k,hk⟩ := Geometry.Rod.AngularHolonomy.angular_sum_integer p (fun i => by rw [hlen]; norm_num)
     (fun i h => ((hc i).ne' h).elim)
-  simp only [fun i => AngularHolonomy.signedAngle_of_pos (hc i)] at hk
+  simp only [fun i => Geometry.Rod.AngularHolonomy.signedAngle_of_pos (hc i)] at hk
   change ∑ i, gap p i = (k:ℝ)*(2*Real.pi) at hk
   have hpos := Finset.sum_pos (s:=Finset.univ) (fun i _ => (bounds i).1) (Finset.univ_nonempty)
   have hle := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => (bounds i).2)
@@ -139,8 +140,8 @@ private theorem anchor_bound (i : Anchor) : (rawBox i).Holds (rootAnchor i) := b
   rw [pairSource_eq]
   exact Upper.anchorB_sound (Upper.center_mem _) (Upper.center_mem _) Upper.radius_mem (pair_nonzero i)
 
-private def dotB (a b : Upper.PointBounds) : Interval.Bounds :=
-  Interval.addBounds (Interval.mulBounds a.1 b.1) (Interval.mulBounds a.2 b.2)
+private def dotB (a b : Upper.PointBounds) : Exact.Interval.Bounds :=
+  Exact.Interval.addBounds (Exact.Interval.mulBounds a.1 b.1) (Exact.Interval.mulBounds a.2 b.2)
 
 private theorem box_check (i : Anchor) :
     0 < (Upper.detB (rawBox i) (rawBox (finRotate 15 i))).lo ∧
@@ -152,17 +153,17 @@ theorem root_cross (i : Anchor) : 0 < cross (rootAnchor i) (rootAnchor (finRotat
   Upper.pos_sound (Upper.detB_sound (anchor_bound i) (anchor_bound _)) (box_check i).1
 
 private theorem cos_cap : Real.cos cap ≤ 881/1000 := by
-  have h := (abs_le.mp (AnchoredTaylorSeventh.cosine_error cap)).2
-  norm_num [cap,AnchoredTaylorSeventh.cosinePolynomial] at h ⊢
+  have h := (abs_le.mp (Energy.Analytic.AnchoredTaylorSeventh.cosine_error cap)).2
+  norm_num [cap,Energy.Analytic.AnchoredTaylorSeventh.cosinePolynomial] at h ⊢
   linarith
 
 theorem root_gaps : (∀ i, 0 < gap rootAnchor i ∧ gap rootAnchor i ≤ cap) ∧
     ∑ i, gap rootAnchor i = 2*Real.pi := by
   apply gap_parameters rootAnchor root_unit root_cross
   intro i
-  have := Interval.addBounds_contains
-    (Interval.mulBounds_contains (anchor_bound i).1 (anchor_bound (finRotate 15 i)).1)
-    (Interval.mulBounds_contains (anchor_bound i).2 (anchor_bound (finRotate 15 i)).2)
+  have := Exact.Interval.addBounds_contains
+    (Exact.Interval.mulBounds_contains (anchor_bound i).1 (anchor_bound (finRotate 15 i)).1)
+    (Exact.Interval.mulBounds_contains (anchor_bound i).2 (anchor_bound (finRotate 15 i)).2)
   have h : ((dotB (rawBox i) (rawBox (finRotate 15 i))).lo : ℝ) ≤
       dot (rootAnchor i) (rootAnchor (finRotate 15 i)) := this.1
   exact cos_cap.trans ((show (881/1000 : ℝ) ≤ _ by
@@ -174,4 +175,4 @@ theorem actual_angles (i : Anchor) : circle (rootAngle i) = rootAnchor i :=
   lift_values _ root_unit root_cross _ (initial_spec _ (root_unit 0)) i
 
 end
-end DiskCovering.N24.Candidate.AnchorChart
+end DiskCovering.N24.Lower.Candidate.AnchorChart

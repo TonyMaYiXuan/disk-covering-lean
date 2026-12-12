@@ -10,8 +10,8 @@ meta import DiskCovering.Exact.Interval.IntervalArithmetic
 
 @[expose] public section
 
-namespace DiskCovering.N26.Candidate.Response
-open _root_.DiskCovering.Interval
+namespace DiskCovering.N26.Lower.Candidate.Response
+open Exact.Interval
 open scoped BigOperators
 
 def cap : ℚ := 37705402307/500000000000
@@ -21,7 +21,7 @@ def arc (k : Anchor) : Bounds :=
 
 def sample (t : ℚ) : Bounds :=
   let mid := (6283185307/10^9 : ℚ)*t
-  ⟨RationalTrig.cosTaylor mid-1/10^8,RationalTrig.cosTaylor mid+1/10^8⟩
+  ⟨Exact.Interval.RationalTrig.cosTaylor mid-1/10^8,Exact.Interval.RationalTrig.cosTaylor mid+1/10^8⟩
 
 theorem sample_contains {t : ℚ} (ht : 0 ≤ t ∧ t ≤ 1/2) :
     Contains (sample t) (Real.cos (2*Real.pi*(t:ℝ))) := by
@@ -34,7 +34,7 @@ theorem sample_contains {t : ℚ} (ht : 0 ≤ t ∧ t ≤ 1/2) :
     rw [abs_of_nonneg hq0]
     dsimp only [q]
     linarith only [ht.2]
-  have error := RationalTrig.cosRadian_enclosed q hq
+  have error := Exact.Interval.RationalTrig.cosRadian_enclosed q hq
   have hoff₀ : 0 ≤ 2*Real.pi - 6283185307/10^9 := by linarith only [Real.pi_gt_d20]
   have hoff₁ : 2*Real.pi - 6283185307/10^9 ≤ 2/10^9 := by linarith only [Real.pi_lt_d20]
   have hscale₀ := mul_nonneg hoff₀ hr0
@@ -46,8 +46,8 @@ theorem sample_contains {t : ℚ} (ht : 0 ≤ t ∧ t ≤ 1/2) :
     apply _root_.abs_le.mpr
     constructor <;> nlinarith only [hscale₀,hscale₁,hscale₂]
   have h := _root_.abs_le.mp ((Real.abs_cos_sub_cos_le _ _).trans hd)
-  change ((RationalTrig.cosTaylor q-1/10^8 : ℚ):ℝ) ≤ _ ∧ _ ≤ ((RationalTrig.cosTaylor q+1/10^8 : ℚ):ℝ)
-  dsimp [RationalTrig.cosRadianBounds,RationalTrig.radianError] at error
+  change ((Exact.Interval.RationalTrig.cosTaylor q-1/10^8 : ℚ):ℝ) ≤ _ ∧ _ ≤ ((Exact.Interval.RationalTrig.cosTaylor q+1/10^8 : ℚ):ℝ)
+  dsimp [Exact.Interval.RationalTrig.cosRadianBounds,Exact.Interval.RationalTrig.radianError] at error
   push_cast at error ⊢
   constructor <;> linarith [error.1,error.2,h.1,h.2]
 
@@ -153,10 +153,11 @@ theorem trigWindow_sound (k : Anchor) (t : ℝ) (ht : Contains (arc k) t) :
   rw [arg,Real.cos_sub,Real.cos_pi_div_two,Real.sin_pi_div_two,mul_zero,mul_one,zero_add] at hs
   exact ⟨hc,hs⟩
 
-end DiskCovering.N26.Candidate.Response
+end DiskCovering.N26.Lower.Candidate.Response
 
-namespace DiskCovering.N26.Candidate.Response
-open _root_.DiskCovering.Interval
+namespace DiskCovering.N26.Lower.Candidate.Response
+open Geometry.Basic (sqNorm)
+open Exact.Interval
 open scoped BigOperators
 
 def relative (ref j : Anchor) : Anchor :=
@@ -214,7 +215,7 @@ private theorem all_terms {p : Packet} {e : Rod} {D θ : Anchor → ℝ}
 
 theorem rod_cap (e : Rod) (D θ : Anchor → ℝ) (s : ℝ) (hs : (11/200 : ℝ) ≤ s)
     (hb : ∀ j, Contains (responseBounds proposal e j) (D j)) (ht : ArcDifferences θ) :
-    sqNorm (HarmonicFourier.point D θ) ≤ (27/10:ℝ)*s := by
+    sqNorm (Energy.Harmonic.HarmonicFourier.point D θ) ≤ (27/10:ℝ)*s := by
   let r := reference proposal e
   let E := term proposal e
   have hsides := all_terms hb ht
@@ -239,4 +240,4 @@ theorem rod_cap (e : Rod) (D θ : Anchor → ℝ) (s : ℝ) (hs : (11/200 : ℝ)
   exact hbound.trans (hR.trans (mul_le_mul_of_nonneg_left hs (by norm_num)))
 
 end
-end DiskCovering.N26.Candidate.Response
+end DiskCovering.N26.Lower.Candidate.Response

@@ -13,9 +13,9 @@ faces give at most two colour transitions.  This finite cyclic fact
 forces the two four-edge intervals.  A distinguished nonjunction vertex
 then has the two positions used by the analytic unique-five theorem.
 No triangulation, geometric position, area, or matrix is enumerated. -/
-namespace DiskCovering.N23.Classification.B13CyclicWords
+namespace DiskCovering.N23.Lower.Classification.B13CyclicWords
 
-open B13RingPrice
+open DiskCovering.N23.Lower.Geometry.B13RingPrice
 open scoped BigOperators
 
 def map8 (shift : Fin 8) (reversed : Bool) (i : Fin 8) : Fin 8 :=
@@ -147,4 +147,4 @@ theorem middle_members (p : UniquePosition) (j : Fin 13) :
   simp only [middleIndex, «prefix», Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
   cases p <;> fin_cases j <;> decide
 
-end DiskCovering.N23.Classification.B13CyclicWords
+end DiskCovering.N23.Lower.Classification.B13CyclicWords

@@ -8,12 +8,13 @@ public import DiskCovering.Geometry.Basic.AngleIncrement
 
 /-! Actual adjacent-fan endpoints consume one 0.7-turn angular budget. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16.Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 open scoped RealInnerProductSpace
 open InnerProductGeometry
 
@@ -98,7 +99,7 @@ theorem shared_anchor_lift (p : ℂ) (hp : p ≠ 0) (a b : ℝ)
     change - (2 * Real.pi / 5) < x ∧ x < 2 * Real.pi / 5 at hx
     change - (2 * Real.pi / 5) < y ∧ y < 2 * Real.pi / 5 at hy
     constructor <;> linarith [hx.1, hx.2, hy.1, hy.2, Real.pi_pos]
-  exact sub_eq_zero.mp (AngleIncrement.angle_zero_of_abs_lt_two_pi hmod hshort)
+  exact sub_eq_zero.mp (Geometry.Basic.AngleIncrement.angle_zero_of_abs_lt_two_pi hmod hshort)
 
 /-- Four adjacent fans use one real lift for all the supported edges. The
 last anchor is the first anchor one turn later, and the fifth point repeats
@@ -176,4 +177,4 @@ theorem twoCore_nine_owner_shared_anchor_false (ρ : ℝ) (s : TwoCoreInput ρ)
   nlinarith [mul_lt_mul_of_pos_left h (show 0 < 2 * Real.pi by positivity)]
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

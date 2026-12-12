@@ -5,9 +5,11 @@ public import DiskCovering.N12.Root.Thresholds
 
 @[expose] public section
 
-namespace DiskCovering.N12.Classification
+namespace DiskCovering.N12.Lower.Classification
+open Root (angleCap)
+open Geometry.Basic (Rotation dot length sqNorm)
 open scoped BigOperators
-open DiskCovering.Exact.GapAngleBox
+open Exact.Interval.GapAngleBox
 
 def cyclicNext {B : ℕ} (i : Fin B) : Fin B :=
   ⟨(i.val+1)%B,Nat.mod_lt _ (by have h := i.isLt; omega)⟩
@@ -24,14 +26,14 @@ def turn (t : ℝ) (p : Point) : Point := (angleRotation t).apply p
 
 def mirror (p : Point) : Point := (p.1,-p.2)
 
-theorem turn_zero (p : Point) : turn 0 p = p := by simp [turn,angleRotation,Rotation.apply]
+theorem turn_zero (p : Point) : turn 0 p = p := by simp [turn,angleRotation,Geometry.Basic.Rotation.apply]
 
 theorem turn_add (s t : ℝ) (p : Point) : turn s (turn t p) = turn (s+t) p := by
-  apply Prod.ext <;> simp only [turn,angleRotation,Rotation.apply,
+  apply Prod.ext <;> simp only [turn,angleRotation,Geometry.Basic.Rotation.apply,
     Real.sin_add,Real.cos_add] <;> ring
 
 theorem mirror_turn (t : ℝ) (p : Point) : mirror (turn t p) = turn (-t) (mirror p) := by
-  apply Prod.ext <;> simp only [turn,angleRotation,Rotation.apply,mirror,
+  apply Prod.ext <;> simp only [turn,angleRotation,Geometry.Basic.Rotation.apply,mirror,
     Real.sin_neg,Real.cos_neg] <;> ring
 
 theorem mirror_reverse_step (t : ℝ) (p : Point) :
@@ -48,16 +50,16 @@ theorem mirror_sqNorm (p : Point) : sqNorm (mirror p) = sqNorm p := by
   ring
 
 theorem turn_unitPoint (t a : ℝ) :
-    turn t (RelativeBoundaryAngle.unitPoint a) = RelativeBoundaryAngle.unitPoint (t+a) := by
-  apply Prod.ext <;> simp only [turn,angleRotation,Rotation.apply,
-    RelativeBoundaryAngle.unitPoint,PolarChordDistance.polarPoint,one_mul,
+    turn t (Geometry.Wheel.RelativeBoundaryAngle.unitPoint a) = Geometry.Wheel.RelativeBoundaryAngle.unitPoint (t+a) := by
+  apply Prod.ext <;> simp only [turn,angleRotation,Geometry.Basic.Rotation.apply,
+    Geometry.Wheel.RelativeBoundaryAngle.unitPoint,Geometry.Wheel.PolarChordDistance.polarPoint,one_mul,
     Real.cos_add,Real.sin_add]
 
 theorem turn_chord {p : Point} (hp : sqNorm p = 1) (a b : ℝ) :
     sqDist (turn a p) (turn b p) = 2*(1-Real.cos (b-a)) := by
   have hdot : dot (turn a p) (turn b p) = Real.cos (b-a)*sqNorm p := by
     rw [Real.cos_sub]
-    unfold turn angleRotation Rotation.apply dot sqNorm
+    unfold turn angleRotation Geometry.Basic.Rotation.apply dot sqNorm
     ring
   have hid : sqDist (turn a p) (turn b p) =
       sqNorm (turn a p)+sqNorm (turn b p)-2*dot (turn a p) (turn b p) := by
@@ -66,7 +68,7 @@ theorem turn_chord {p : Point} (hp : sqNorm p = 1) (a b : ℝ) :
   rw [hid,hdot]
   change sqNorm ((angleRotation a).apply p)+sqNorm ((angleRotation b).apply p)-
     2*(Real.cos (b-a)*sqNorm p) = _
-  rw [Rotation.sqNorm_apply,Rotation.sqNorm_apply,hp]
+  rw [Geometry.Basic.Rotation.sqNorm_apply,Geometry.Basic.Rotation.sqNorm_apply,hp]
   ring
 
 def gapPrefix {B : ℕ} (g : Fin B → ℝ) (k : ℕ) : ℝ :=
@@ -129,7 +131,7 @@ theorem circle_steps_chord {B : ℕ} (hB : 0 < B) (A : Fin B → Point)
 /-- A geometric realization of the literal topology graph.  All fields
 are actual positions, gaps, and local circle equations; no lower-bound or
 certificate conclusion is supplied as data. -/
-structure Realization (B I : ℕ) (fs : List Metric.Face) (r : ℝ) where
+structure Realization (B I : ℕ) (fs : List DiskCovering.N12.Lower.Energy.Metric.Face) (r : ℝ) where
   boundary_pos : 0 < B
   radius_nonneg : 0 ≤ r
   face_bounds : ∀ f ∈ fs, f.a < f.b ∧ f.b < f.c ∧ f.c < B+I
@@ -146,7 +148,8 @@ structure Realization (B I : ℕ) (fs : List Metric.Face) (r : ℝ) where
       sqDist (point ⟨e.1,h1⟩) (point ⟨e.2,h2⟩) ≤ r^2
 
 namespace Realization
-variable {B I : ℕ} {fs : List Metric.Face} {r : ℝ} (R : Realization B I fs r)
+open Geometry.Basic (length)
+variable {B I : ℕ} {fs : List DiskCovering.N12.Lower.Energy.Metric.Face} {r : ℝ} (R : Realization B I fs r)
 
 def anchor (i : Fin B) : Point := R.point (anchorVertex B I fs i)
 def center (i : Fin (B+I)) : Point := R.point (centerVertex B I fs i)
@@ -200,6 +203,7 @@ theorem face_rods (k : Fin fs.length) (v : Fin (B+I))
 end Realization
 
 namespace ActualCoverData
+open Root (angleCap)
 variable {target : ℝ} (D : ActualCoverData target (angleCap : ℝ))
 
 theorem metric_circle_step (i : Fin D.B) :
@@ -224,7 +228,7 @@ theorem metric_circle_step (i : Fin D.B) :
     have ht : 2*Real.pi-D.metricAngle i.castSucc+D.metricAngle i.castSucc =
         2*Real.pi := by ring
     rw [ht]
-    simp [RelativeBoundaryAngle.unitPoint,PolarChordDistance.polarPoint,
+    simp [Geometry.Wheel.RelativeBoundaryAngle.unitPoint,Geometry.Wheel.PolarChordDistance.polarPoint,
       Real.cos_two_pi,Real.sin_two_pi]
 
 def realization : Realization D.B D.I D.faceRows D.ρ where
@@ -239,7 +243,7 @@ def realization : Realization D.B D.I D.faceRows D.ρ where
   anchors_unit := by
     intro i
     rw [D.graphPoint_anchor,D.metricAnchor_eq]
-    exact RelativeBoundaryAngle.unitPoint_sqNorm _
+    exact Geometry.Wheel.RelativeBoundaryAngle.unitPoint_sqNorm _
   circleStep := by
     intro i
     simp only [D.graphPoint_anchor]
@@ -248,4 +252,4 @@ def realization : Realization D.B D.I D.faceRows D.ρ where
 
 end ActualCoverData
 end
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification

@@ -12,9 +12,9 @@ proved independent from its original filling coefficients; it is not an
 assumed topological hole count.
 -/
 
-namespace DiskCovering.N22.Classification.SubgraphChains
+namespace DiskCovering.N22.Lower.Classification.SubgraphChains
 
-open DiskCovering.FiniteCycleFilling
+open Geometry.FiniteComplex.FiniteCycleFilling
 open scoped BigOperators Classical
 noncomputable section
 
@@ -149,4 +149,4 @@ theorem withSubfamilySum_independent (v : F → E → K)
 
 end Augment
 end
-end DiskCovering.N22.Classification.SubgraphChains
+end DiskCovering.N22.Lower.Classification.SubgraphChains

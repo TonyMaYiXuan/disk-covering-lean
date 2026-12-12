@@ -13,6 +13,9 @@ assumed planar embedding, winding number, or global triangulation theorem.
 -/
 
 namespace DiskCovering.N20.Upper.Polygon
+open Geometry.Rod (orient orient_reverse triangle_of_halfplanes)
+open Geometry.Basic (cross dot sqNorm sqNorm_nonneg vadd vsub)
+open Geometry.Circle (CircularCap)
 
 theorem cap_of_outer_halfplane {a b p : Point}
     (ha : sqNorm a = 1) (hb : sqNorm b = 1)
@@ -56,11 +59,11 @@ theorem adjacent_sign_change (n : ℕ) (hn : 0 < n) (f : ℕ → ℝ)
       · simpa [Nat.add_assoc] using hi1
 
 /-- The fan is an exact finite list, not an abstract coverage premise. -/
-def fan (n : ℕ) : List MeshCertificate.Face :=
+def fan (n : ℕ) : List Geometry.Rod.MeshCertificate.Face :=
   (List.range (n-2)).map (fun i => ⟨0, i+1, i+2⟩)
 
 theorem fan_mem (n i : ℕ) (hi : i < n-2) :
-    (⟨0, i+1, i+2⟩ : MeshCertificate.Face) ∈ fan n := by
+    (⟨0, i+1, i+2⟩ : Geometry.Rod.MeshCertificate.Face) ∈ fan n := by
   exact List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩
 
 /-- For arbitrary unit anchors satisfying the stated finite orientation
@@ -72,7 +75,7 @@ theorem disk_partition (n : ℕ) (hn : 3 ≤ n) (q : ℕ → Point)
     (hedge : ∀ i, i < n → 0 < cross (q i) (q ((i+1)%n)))
     (hfan : ∀ i, i < n-2 → 0 < orient (q 0) (q (i+1)) (q (i+2)))
     (p : Point) (hp : inUnitDisk p) :
-    MeshCertificate.Contains q (fan n) p ∨
+    Geometry.Rod.MeshCertificate.Contains q (fan n) p ∨
       ∃ i : Fin n, CircularCap (q i.val) (q ((i.val+1)%n)) p := by
   classical
   by_cases hout : ∃ i : Fin n, orient (q i.val) (q ((i.val+1)%n)) p ≤ 0

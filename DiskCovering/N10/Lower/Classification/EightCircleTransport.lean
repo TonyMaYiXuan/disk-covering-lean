@@ -13,9 +13,11 @@ three-distance and h-bound premises are derived here from those real data.
 The final input contains no residual-point direction or separation claim.
 -/
 
-namespace DiskCovering.N10.EightCircleTransport
+namespace DiskCovering.N10.Lower.Classification.EightCircleTransport
+open Root (radius radius_coarse_bounds)
+open DiskCovering.Geometry.Basic (length sqNorm)
 
-open RelativeBoundaryAngle TwoDiskArcCalculus
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
 noncomputable section
 
 def next (i : Fin 8) : Fin 8 := ⟨(i.val+1)%8,by omega⟩
@@ -63,7 +65,7 @@ def boundary (D : Data) (z : ℤ) : ℝ :=
 
 theorem unitPoint_int_period (a : ℝ) (k : ℤ) :
     unitPoint (a+(k : ℝ)*(2*Real.pi)) = unitPoint a := by
-  simp only [unitPoint,PolarChordDistance.polarPoint,Real.cos_add_int_mul_two_pi,
+  simp only [unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,Real.cos_add_int_mul_two_pi,
     Real.sin_add_int_mul_two_pi]
 
 theorem point_period (D : Data) (z : ℤ) : point D (z+8) = point D z := by
@@ -112,7 +114,7 @@ theorem gap_positive {D : Data} (h : Geometry D) (z : ℤ) :
   exact h.gap_positive _
 
 theorem gap_cap {D : Data} (h : Geometry D) (z : ℤ) :
-    boundary D (z+1)-boundary D z ≤ 2*ScalarGates.a := by
+    boundary D (z+1)-boundary D z ≤ 2*DiskCovering.N10.Lower.Classification.ScalarGates.a := by
   rw [gap_identity h]
   exact h.gap_cap _
 
@@ -149,18 +151,18 @@ theorem boundary_right_distance {D : Data} (h : Geometry D) (z : ℤ) :
   rw [unit_boundary,index_next]
   exact h.endpoint_right _
 
-def input {D : Data} (h : Geometry D) : BoundaryResidualTransport.Input where
+def input {D : Data} (h : Geometry D) : DiskCovering.N10.Lower.Classification.BoundaryResidualTransport.Input where
   point := point D
   boundary := boundary D
   point_period := point_period D
   boundary_period := boundary_period D
   gap_nonneg z := (gap_positive h z).le
   gap_cap := gap_cap h
-  close_central z := TwoDiskFiveCycle.same_disk_sqDist_le
+  close_central z := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
     (h.point_left (index z)).le (boundary_center_left_distance h z)
-  close_previous z := TwoDiskFiveCycle.same_disk_sqDist_le
+  close_previous z := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
     (h.point_left (index z)).le (boundary_left_distance h z)
-  close_next z := TwoDiskFiveCycle.same_disk_sqDist_le
+  close_next z := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le
     (h.point_right (index z)).le (boundary_right_distance h z)
 
 /-- The h input of the finite obstruction is a consequence of actual two
@@ -173,8 +175,8 @@ theorem height_lower {D : Data} (h : Geometry D) (z : ℤ) :
   rw [show z-1+1=z by ring] at hleft hleftCap
   have hright := gap_positive h z
   have hrightCap := gap_cap h z
-  have ha : ScalarGates.a ≤ Real.pi/2 := Real.arcsin_le_pi_div_two radius
-  exact TwoDiskCommonPoint.height_le_length_of_two_arcs
+  have ha : DiskCovering.N10.Lower.Classification.ScalarGates.a ≤ Real.pi/2 := Real.arcsin_le_pi_div_two radius
+  exact DiskCovering.N10.Lower.Geometry.TwoDiskCommonPoint.height_le_length_of_two_arcs
     hr0 radius_coarse_bounds.2 (h.point_unit (index z))
     (by linarith) (by linarith) (by linarith) (by linarith)
     (h.point_left (index z)) (h.point_right (index z))
@@ -186,7 +188,7 @@ theorem no_two_disks {D : Data} (h : Geometry D) :
     ¬ ∃ centers : Fin 2 → Point, ∀ i : Fin 8, ∃ j : Fin 2,
       sqDist (D.point i) (centers j) ≤ radius^2 := by
   intro hc
-  apply BoundaryResidualTransport.no_two_inner_disks_from_boundary_data (input h)
+  apply DiskCovering.N10.Lower.Classification.BoundaryResidualTransport.no_two_inner_disks_from_boundary_data (input h)
     (height_lower h)
   obtain ⟨centers,hcover⟩ := hc
   refine ⟨centers,?_⟩
@@ -194,4 +196,4 @@ theorem no_two_disks {D : Data} (h : Geometry D) :
   simpa only [input,point,index_nat_cast] using hcover i
 
 end
-end DiskCovering.N10.EightCircleTransport
+end DiskCovering.N10.Lower.Classification.EightCircleTransport

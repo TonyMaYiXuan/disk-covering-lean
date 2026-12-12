@@ -17,7 +17,7 @@ transport from an actual support cycle, and the analytic support lines, are
 separate hypotheses at the point at which they are needed.
 -/
 
-namespace DiskCovering.N21.Classification.Capacity
+namespace DiskCovering.N21.Lower.Classification.Capacity
 
 open scoped BigOperators
 
@@ -146,4 +146,4 @@ theorem ordinaryBudget_mono_owners {B k K K' : ℕ} {price f g : ℝ}
 
 end
 
-end DiskCovering.N21.Classification.Capacity
+end DiskCovering.N21.Lower.Classification.Capacity

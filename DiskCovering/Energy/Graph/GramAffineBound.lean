@@ -17,7 +17,7 @@ budget is `n * ridge`, where `n` is the number of original nodes, including the
 eliminated centres and witnesses.
 -/
 
-namespace DiskCovering.GramAffineBound
+namespace DiskCovering.Energy.Graph.GramAffineBound
 
 open scoped BigOperators
 
@@ -88,10 +88,10 @@ theorem linear_matrix {n b : ℕ} (A : Fin n → Fin n → ℚ)
     (x y : Fin n → ℝ) (phase : Fin b → ℝ) :
     linear (fun i => (matrixCoefficient (b := b) A i : ℝ))
         (coordinates x y phase) =
-      GramDomination.quad (fun i j => (A i j : ℝ)) x +
-        GramDomination.quad (fun i j => (A i j : ℝ)) y := by
+      DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (A i j : ℝ)) x +
+        DiskCovering.Energy.Graph.GramDomination.quad (fun i j => (A i j : ℝ)) y := by
   simp [linear, matrixCoefficient, coordinates, Fintype.sum_sum_type,
-    Fintype.sum_prod_type, GramDomination.quad, mul_add,
+    Fintype.sum_prod_type, DiskCovering.Energy.Graph.GramDomination.quad, mul_add,
     Finset.sum_add_distrib, mul_assoc]
 
 structure DualCertificate (n b inequalities equalities rank : ℕ) where
@@ -101,7 +101,7 @@ structure DualCertificate (n b inequalities equalities rank : ℕ) where
   constant : ℚ
   ridge : ℚ
   bound : ℚ
-  gram : GramDomination.Certificate n rank
+  gram : DiskCovering.Energy.Graph.GramDomination.Certificate n rank
 
 namespace DualCertificate
 
@@ -126,7 +126,7 @@ def checkBudget (P : Problem n b ni ne) (c : DualCertificate n b ni ne rank) : B
     c.weightedRhs P + c.ridge * n + c.constant ≤ c.bound)
 
 def check (P : Problem n b ni ne) (c : DualCertificate n b ni ne rank) : Bool :=
-  c.checkBudget P && GramDomination.check (c.matrix P) c.gram
+  c.checkBudget P && DiskCovering.Energy.Graph.GramDomination.check (c.matrix P) c.gram
 
 theorem combined_identity (P : Problem n b ni ne)
     (c : DualCertificate n b ni ne rank) (v : Variable n b → ℝ) :
@@ -136,7 +136,7 @@ theorem combined_identity (P : Problem n b ni ne)
       c.objective.eval v + (c.ridge : ℝ) *
         linear (fun i => (traceCoefficient n b i : ℝ)) v := by
   simp only [combinedCoefficient, Rat.cast_add, Rat.cast_sub, Rat.cast_mul,
-    Rat.cast_sum, linear_add, linear_sub, linear_sum, linear_smul, Row.eval]
+    Rat.cast_sum, linear_add, linear_sub, linear_sum, linear_smul, DiskCovering.Energy.Graph.GramAffineBound.Row.eval]
 
 /-- Exact dual soundness.  The hypotheses quantify over the actual complete row
 families and all original node coordinates.  Neither a symmetry assumption nor
@@ -150,7 +150,7 @@ theorem check_sound (P : Problem n b ni ne)
     (hnorm : ∀ i, (x i)^2 + (y i)^2 ≤ 1) :
     c.objective.eval (coordinates x y phase) + (c.constant : ℝ) ≤ c.bound := by
   have checks : c.checkBudget P = true ∧
-      GramDomination.check (c.matrix P) c.gram = true := by
+      DiskCovering.Energy.Graph.GramDomination.check (c.matrix P) c.gram = true := by
     simpa only [check, Bool.and_eq_true] using hc
   have budget : (∀ k, 0 ≤ c.leMultiplier k) ∧ 0 ≤ c.ridge ∧
       (∀ a, c.combinedCoefficient P (.inr a) = 0) ∧
@@ -162,8 +162,8 @@ theorem check_sound (P : Problem n b ni ne)
     | inl ij => rfl
     | inr a => exact budget.2.2.1 a
   have hpsd := add_nonneg
-    (GramDomination.check_sound (c.matrix P) c.gram checks.2 x)
-    (GramDomination.check_sound (c.matrix P) c.gram checks.2 y)
+    (DiskCovering.Energy.Graph.GramDomination.check_sound (c.matrix P) c.gram checks.2 x)
+    (DiskCovering.Energy.Graph.GramDomination.check_sound (c.matrix P) c.gram checks.2 y)
   rw [← linear_matrix (c.matrix P) x y phase, ← hcoeff,
     combined_identity, linear_trace] at hpsd
   have hweightedLe :
@@ -207,7 +207,7 @@ theorem exclusion_sound (P : Problem n b ni ne)
     (hnorm : ∀ i, (x i)^2 + (y i)^2 ≤ 1) : False := by
   have h := c.check_sound P hc x y phase hle heq hnorm
   have hzero : c.objective.eval (coordinates x y phase) = 0 := by
-    simp [Row.eval, linear, hobj]
+    simp [DiskCovering.Energy.Graph.GramAffineBound.Row.eval, linear, hobj]
   rw [hzero, hconstant] at h
   have hnegative : (c.bound : ℝ) < 0 := by exact_mod_cast hbound
   norm_num at h
@@ -215,4 +215,4 @@ theorem exclusion_sound (P : Problem n b ni ne)
 
 end DualCertificate
 
-end DiskCovering.GramAffineBound
+end DiskCovering.Energy.Graph.GramAffineBound

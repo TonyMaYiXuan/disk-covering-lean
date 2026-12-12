@@ -11,11 +11,13 @@ and an original unit-boundary supporter.  The simple cycle and its exact
 block-shell image are conclusions of the preceding actual-geometry chain.
 -/
 
-namespace DiskCovering.CentralPatchBoundary
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiFaceOrientation
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount CentralPatchIncidence
-open FiniteBoundaryIntegral FiniteDirectedCycles
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization UnitDiskVoronoi.VoronoiInteriorLink UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
+open FiniteComplex.FiniteBoundaryIntegral FiniteComplex.FiniteDirectedCycles
 open scoped Classical
 noncomputable section
 
@@ -29,7 +31,7 @@ theorem rim_outside_face {n : ℕ} {c : Fin n → Point} {r : ℝ}
   obtain ⟨_, _, haf, hbf, hab, _⟩ := directed_edge_owners h f hfe
   have haI := originalBlock_subset root haQ
   have hbI := originalBlock_subset root hbQ
-  obtain ⟨g, hgf, hag, hbg⟩ := InteriorVoronoiDegree.interior_edge_second_face h
+  obtain ⟨g, hgf, hag, hbg⟩ := UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face h
     (mem_interiorSites.mp haI) f haf hbf hab
   have hge : (b, a) ∈ directedEdges (positiveTriangle g) := by
     rcases (directed_or_swap_iff (siteGraph c) (positiveTriangle g)
@@ -51,15 +53,15 @@ theorem rim_outside_face {n : ℕ} {c : Fin n → Point} {r : ℝ}
     let va : InteriorVertex c := ⟨a, haI⟩
     let vb : InteriorVertex c := ⟨b, hbI⟩
     let vo : InteriorVertex c := ⟨o, hoI⟩
-    have hva : va ∈ RootBlock.block (adj c) root := (mem_originalBlock root va).mp haQ
-    have hvb : vb ∈ RootBlock.block (adj c) root := (mem_originalBlock root vb).mp hbQ
+    have hva : va ∈ Combinatorics.RootBlock.block (adj c) root := (mem_originalBlock root va).mp haQ
+    have hvb : vb ∈ Combinatorics.RootBlock.block (adj c) root := (mem_originalBlock root vb).mp hbQ
     have hvoa : adj c vo va := ⟨hoa, g.witness,
       g.witness_mem h.no_three_collinear _ hog,
       g.witness_mem h.no_three_collinear _ hag⟩
     have hvob : adj c vo vb := ⟨hob, g.witness,
       g.witness_mem h.no_three_collinear _ hog,
       g.witness_mem h.no_three_collinear _ hbg⟩
-    have hvo := RootBlock.mem_of_two_neighbors (adj c) (adj_symm c) hva hvb
+    have hvo := Combinatorics.RootBlock.mem_of_two_neighbors (adj c) (adj_symm c) hva hvb
       (fun hh => hab (congrArg Subtype.val hh)) hvoa hvob
     have hoQ : o ∈ originalBlock root := (mem_originalBlock root vo).mpr hvo
     apply hgnot
@@ -125,4 +127,4 @@ def of_normalizedCover {n : ℕ} {c : Fin n → Point} {r : ℝ}
 
 
 end
-end DiskCovering.CentralPatchBoundary
+end DiskCovering.Geometry.CentralPatch.CentralPatchBoundary

@@ -8,7 +8,7 @@ public import DiskCovering.N11.Lower.Classification.Frontier.FiniteChecks
 is reused by many classified states. Cache graph adjacency and reachability
 layers, and inherit Farkas arithmetic from the already checked table. The
 kernel refinement below still proves the original `classifyRows` Bool. -/
-namespace DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification
 
 set_option maxHeartbeats 0
 
@@ -178,4 +178,4 @@ theorem classifyRowsMemo_sound (rows : Array CensusState11) (keys : Array (Array
           simpa only [hr, hk] using classifyOneMemo_sound s key farkas survivors B expected ht
             (by simpa only [hr, hk] using hrow)
 
-end DiskCovering.N11.Classification
+end DiskCovering.N11.Lower.Classification

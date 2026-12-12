@@ -14,9 +14,10 @@ jointly with the two normal capacities, never subtracted as omitted
 selected owners. No claim is made that every root neighbor has two
 normal incident charges.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U gapCap)
 
-open UnitDiskVoronoi OriginEarStar SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -45,13 +46,13 @@ theorem two_normal_replacement_demand (hz : ShellNeighbors D S)
         linarith only [h₁]
       · simp only [ite_eq_right hl,ite_eq_right hr,add_zero]
         exact (normal_capacity D S f).trans
-          (Geometry.EarSevenPrice.normal3_bound (D.physical_arc _) (edgePhase_mem D S f.val))
+          (DiskCovering.N23.Lower.Geometry.EarSevenPrice.normal3_bound (D.physical_arc _) (edgePhase_mem D S f.val))
   have hp (f : PatchFace D S) : edgeView D S f.val≤
       ∑ j : Fin 2,coarseCost D S hz (.inr (f,j)) := by
     have h := patch_capacity D S hz f
-    have h₀ := Geometry.EarSevenPrice.patch3_bound
+    have h₀ := DiskCovering.N23.Lower.Geometry.EarSevenPrice.patch3_bound
       (D.physical_arc (D.supportOwner (portEdge D S hz f.val 0))) (edgePhase_mem D S f.val)
-    have h₁ := Geometry.EarSevenPrice.patch3_bound
+    have h₁ := DiskCovering.N23.Lower.Geometry.EarSevenPrice.patch3_bound
       (D.physical_arc (D.supportOwner (portEdge D S hz f.val 1))) (edgePhase_mem D S f.val)
     simp only [Fin.sum_univ_two,coarseCost,chargeOwner,chargeEdge]
     linarith only [h,h₀,h₁]
@@ -70,24 +71,24 @@ theorem two_normal_replacement_demand (hz : ShellNeighbors D S)
 
 private theorem coarseCost_sum_exact (hz : ShellNeighbors D S) :
     (∑ c : Charge D S,coarseCost D S hz c)=
-      (Fintype.card (NormalFace D S) : ℝ)*(Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
-      (Geometry.EarSevenPriceInput.price3 : ℝ)*
+      (Fintype.card (NormalFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)+
+      (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
         (∑ c : Charge D S,ownerDeficit D (chargeOwner D S hz c)) := by
   simp only [coarseCost,Finset.sum_add_distrib,←Finset.mul_sum]
   have hconst : (∑ c : Charge D S,(match c with
-      | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-      | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ)))=
-      (Fintype.card (NormalFace D S) : ℝ)*(Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
-      2*(Fintype.card (PatchFace D S) : ℝ)*(Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
+      | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+      | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ)))=
+      (Fintype.card (NormalFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)+
+      2*(Fintype.card (PatchFace D S) : ℝ)*(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ) := by
     rw [Fintype.sum_sum_type,Fintype.sum_prod_type]
     simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
     ring
   change (∑ c : Charge D S,match c with
-    | .inl _ => (Geometry.EarSevenPriceInput.normalCost3 : ℝ)
-    | .inr _ => (Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
-    (Geometry.EarSevenPriceInput.price3 : ℝ)*
-      (∑ c : Charge D S,((gapCap : ℝ)-D.arc (chargeOwner D S hz c)))=_
+    | .inl _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3 : ℝ)
+    | .inr _ => (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3 : ℝ))+
+    (DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ)*
+      (∑ c : Charge D S,((gapCap : ℝ)-(Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz c)))=_
   rw [hconst]
   rfl
 
@@ -119,30 +120,30 @@ theorem unselected_cap_two_normal_ends_impossible (S : OriginStar D)
       ((congrArg (fun f : NormalFace D S=>chargeOwner D S hz (.inl f)) h).trans hright)
     exact P.index_injective.ne (by decide : (14 : Fin 15)≠3) hi
   have h₀ := normal_capacity D S l
-  change edgeView D S l.val≤E U (D.arc (chargeOwner D S hz (.inl l)))
+  change edgeView D S l.val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inl l)))
     (edgePhase D S l.val) at h₀
   rw [hl] at h₀
   have h₁ := normal_capacity D S r
-  change edgeView D S r.val≤E U (D.arc (chargeOwner D S hz (.inl r)))
+  change edgeView D S r.val≤E U ((Energy.Analytic.RadialStrictVoronoiCover.arc D) (chargeOwner D S hz (.inl r)))
     (edgePhase D S r.val) at h₁
   rw [hright] at h₁
   have hd := two_normal_replacement_demand D S hz l r hne h₀ h₁
   rw [coarseCost_sum_exact D S hz,hn,hp] at hd
   have hdef := selected_deficit_disjoint_zero_repeat D S hz hr P.capOwners hdis
   simp only [P.boundary,P.capOwners_card] at hdef
-  have hq : (0 : ℝ)≤(Geometry.EarSevenPriceInput.price3 : ℝ) := by
-    norm_num [Geometry.EarSevenPriceInput.price3]
+  have hq : (0 : ℝ)≤(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3 : ℝ) := by
+    norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3]
   have hdefq := mul_le_mul_of_nonneg_left hdef hq
-  have hγ0 : 0≤∑ j∈P.capOwners,D.arc j :=
-    Finset.sum_nonneg (fun j _=>(D.arc_pos j).le)
+  have hγ0 : 0≤∑ j∈P.capOwners,(Energy.Analytic.RadialStrictVoronoiCover.arc D) j :=
+    Finset.sum_nonneg (fun j _=>((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) j).le)
   have hfive := P.unselected_full_charge_five_arc_bound S hz hfull hdis
-  have hj := Geometry.FiveArcNormalPriceInput.joint_bound
+  have hj := DiskCovering.N23.Lower.Geometry.FiveArcNormalPriceInput.joint_bound
     (D.physical_arc (P.index 14)) (D.physical_arc (P.index 3))
     (edgePhase_mem D S l.val) (edgePhase_mem D S r.val)
     hγ0 P.capOwners_arc.le (by linarith only [hfive])
   simp only [coarseCost,hl,hright] at hd
-  norm_num [Geometry.EarSevenPriceInput.normalCost3,Geometry.EarSevenPriceInput.patchCost3,
-    Geometry.EarSevenPriceInput.price3,gapCap] at hd hdefq
+  norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.normalCost3,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.patchCost3,
+    DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price3,gapCap] at hd hdefq
   norm_num at hj
   linarith only [hd,hdefq,hj]
 
@@ -176,4 +177,4 @@ theorem unselected_cap_at_least_one_patch_end (S : OriginStar D)
 
 end B15Ear
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

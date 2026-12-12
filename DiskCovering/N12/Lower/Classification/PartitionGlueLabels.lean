@@ -10,9 +10,9 @@ public import DiskCovering.N12.Lower.Geometry.FiniteComplexEmbedding
 an arbitrary subset of the original interior labels.  No enumeration or
 face data is part of these maps. -/
 
-namespace DiskCovering.N12.Classification.PartitionGlueLabels
-open PartitionLabels BadGlueLabels
-open DiskCovering.FiniteComplexGlue
+namespace DiskCovering.N12.Lower.Classification.PartitionGlueLabels
+open DiskCovering.N12.Lower.Classification.PartitionLabels DiskCovering.N12.Lower.Classification.BadGlueLabels
+open DiskCovering.N12.Lower.Geometry.FiniteComplexGlue
 noncomputable section
 variable {B K i : ℕ} (S : Finset (Fin K)) (hS : S.card=i)
 
@@ -294,7 +294,7 @@ theorem left_boundary_pair (hB : 3 ≤ B) (x y : Fin (3+i)) :
   by_cases hx : x.val < 3
   · by_cases hy : y.val < 3
     · rw [left_boundary_value S hS hB x hx,left_boundary_value S hS hB y hy]
-      exact BadGlueLabels.left_boundary_pair hB x y
+      exact DiskCovering.N12.Lower.Classification.BadGlueLabels.left_boundary_pair hB x y
     · exact iff_of_false (fun h => hy h.2.1)
         (large_not_boundary (left_interior_value S hS hB y (by omega)))
   · exact iff_of_false (fun h => hx h.1)
@@ -310,8 +310,8 @@ theorem right_boundary_pair (hB : 3 ≤ B) (x y : Fin (B+(K-i))) :
   by_cases hx : x.val < B
   · by_cases hy : y.val < B
     · rw [right_boundary_value S hS x hx,right_boundary_value S hS y hy]
-      simpa only [BadGlueLabels.right_boundary hx,BadGlueLabels.right_boundary hy] using
-        (BadGlueLabels.right_boundary_pair (i:=0) hB x y)
+      simpa only [DiskCovering.N12.Lower.Classification.BadGlueLabels.right_boundary hx,DiskCovering.N12.Lower.Classification.BadGlueLabels.right_boundary hy] using
+        (DiskCovering.N12.Lower.Classification.BadGlueLabels.right_boundary_pair (i:=0) hB x y)
     · exact iff_of_false (fun h => hy h.2.1)
         (large_not_boundary (right_interior_value S hS y (by omega)))
   · exact iff_of_false (fun h => hx h.1)
@@ -383,4 +383,4 @@ theorem boundary_union (hB : 3 ≤ B) (u v : Fin ((B+1)+K)) :
       fun he => oldRootEdge_not_boundary hB he hb⟩
 
 end
-end DiskCovering.N12.Classification.PartitionGlueLabels
+end DiskCovering.N12.Lower.Classification.PartitionGlueLabels

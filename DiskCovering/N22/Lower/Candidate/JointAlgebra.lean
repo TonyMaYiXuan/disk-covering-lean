@@ -15,9 +15,12 @@ c^2+s^2=1 and 64*c^6-80*c^4+24*c^2-1=0.  This permits exact force balances,
 including the wrap from sector 6 to sector 0, without an interval equality.
 -/
 
-namespace DiskCovering.N22.Candidate.Joint
+namespace DiskCovering.N22.Lower.Candidate.Joint
+open Root (anchors angleRotation cosHalf cosHalf_pos halfAngle halfAngle_unit orbit orbit_anchorAfter orbit_succ orbit_zero sinHalf sinHalf_pos)
+open Energy.Graph (divergence scalarDivergence weightedForce)
+open Geometry.Basic (Rotation vsmul vsub)
 open scoped BigOperators
-open DiskCovering.N22.Candidate.BivariatePolynomial
+open DiskCovering.N22.Lower.Candidate.BivariatePolynomial
 
 namespace Polynomial
 
@@ -182,54 +185,54 @@ theorem orbit_eq_realRotate (j : ℕ) (p : Point) :
       have hc := Real.cos_two_mul halfAngle
       have hs := Real.sin_two_mul halfAngle
       apply Prod.ext <;>
-        (simp [angleRotation,Rotation.apply,realStep,hc,hs,cosHalf,sinHalf]; ring_nf; simp)
+        (simp [angleRotation,Geometry.Basic.Rotation.apply,realStep,hc,hs,cosHalf,sinHalf]; ring_nf; simp)
 
 theorem eval_localCenter (k : Fin 6) (c s : ℝ) :
-    evalPoint (localCenter k) c s=Construction.localCenters c s 1 k := by
+    evalPoint (localCenter k) c s=Root.Construction.localCenters c s 1 k := by
   fin_cases k <;> apply Prod.ext <;>
-    norm_num [evalPoint,localCenter,xx,Construction.localCenters,Construction.a0,
-      Construction.a1,Construction.b0,Construction.b1,Construction.mid]
+    norm_num [evalPoint,localCenter,xx,Root.Construction.localCenters,Root.Construction.a0,
+      Root.Construction.a1,Root.Construction.b0,Root.Construction.b1,Root.Construction.mid]
 
 theorem eval_localWitness (k : Fin 4) (c s : ℝ) :
-    evalPoint (localWitness k) c s=Construction.witness c s 1 k := by
+    evalPoint (localWitness k) c s=Root.Construction.witness c s 1 k := by
   fin_cases k <;> apply Prod.ext <;>
-    norm_num [evalPoint,localWitness,xx,Construction.witness]
+    norm_num [evalPoint,localWitness,xx,Root.Construction.witness]
 
 theorem localCenter_smul (k : Fin 6) (c s r : ℝ) :
-    vsmul r (Construction.localCenters c s 1 k)=Construction.localCenters c s r k := by
+    vsmul r (Root.Construction.localCenters c s 1 k)=Root.Construction.localCenters c s r k := by
   fin_cases k <;> apply Prod.ext <;>
-    norm_num [vsmul,Construction.localCenters,Construction.a0,Construction.a1,
-      Construction.b0,Construction.b1,Construction.mid] <;> ring
+    norm_num [vsmul,Root.Construction.localCenters,Root.Construction.a0,Root.Construction.a1,
+      Root.Construction.b0,Root.Construction.b1,Root.Construction.mid] <;> ring
 
 theorem localWitness_smul (k : Fin 4) (c s r : ℝ) :
-    vsmul r (Construction.witness c s 1 k)=Construction.witness c s r k := by
-  fin_cases k <;> apply Prod.ext <;> norm_num [vsmul,Construction.witness] <;> ring
+    vsmul r (Root.Construction.witness c s 1 k)=Root.Construction.witness c s r k := by
+  fin_cases k <;> apply Prod.ext <;> norm_num [vsmul,Root.Construction.witness] <;> ring
 
 theorem eval_localAnchor (c s r : ℝ) :
-    vsmul r (evalPoint localAnchor c s)=Construction.anchor c s r := by
-  apply Prod.ext <;> simp [evalPoint,localAnchor,xx,vsmul,Construction.anchor] <;> ring
+    vsmul r (evalPoint localAnchor c s)=Root.Construction.anchor c s r := by
+  apply Prod.ext <;> simp [evalPoint,localAnchor,xx,vsmul,Root.Construction.anchor] <;> ring
 
 theorem eval_localAnchorAfter (c s r : ℝ) :
-    vsmul r (evalPoint localAnchorAfter c s)=Construction.anchorAfter c s r := by
+    vsmul r (evalPoint localAnchorAfter c s)=Root.Construction.anchorAfter c s r := by
   apply Prod.ext <;> simp [evalPoint,localAnchorAfter,xx,vsmul,
-    Construction.anchorAfter] <;> ring
+    Root.Construction.anchorAfter] <;> ring
 
 /-- Exact binding of all polynomial coordinates to the already proved cover. -/
 theorem position_binding (v : Vertex) :
     vsmul radius (evalPoint (position v) cosHalf sinHalf)=candidate.realization v := by
   rcases v with i | (f | e)
-  · dsimp [position,candidate,DistanceInterface.realization]
-    unfold centers
+  · dsimp [position,candidate,DiskCovering.N22.Lower.Candidate.Joint.DistanceInterface.realization]
+    unfold centers Root.centers
     split_ifs
     · simp [evalPoint,vsmul,localCenter]
     all_goals
       rw [eval_rotate,eval_localCenter,← realRotate_smul,localCenter_smul,← orbit_eq_realRotate]
       rfl
-  · dsimp [position,candidate,DistanceInterface.realization,Upper.faceWitness]
+  · dsimp [position,candidate,DiskCovering.N22.Lower.Candidate.Joint.DistanceInterface.realization,Upper.faceWitness]
     rw [eval_rotate,eval_localWitness,← realRotate_smul,localWitness_smul,
       ← orbit_eq_realRotate]
     rfl
-  · dsimp [position,candidate,DistanceInterface.realization]
+  · dsimp [position,candidate,DiskCovering.N22.Lower.Candidate.Joint.DistanceInterface.realization]
     unfold anchors
     split_ifs with he
     · rw [eval_rotate,← realRotate_smul,eval_localAnchor,← orbit_eq_realRotate]
@@ -254,12 +257,12 @@ private theorem eval_ite (h : Prop) [Decidable h] (p q : BPoly) (c s : ℝ) :
 
 /-- Evaluation of polynomial divergence is divergence of the very same rods. -/
 theorem divergence_eval (v : Vertex) (c s : ℝ) :
-    evalPoint (divergence v) c s = DiskCovering.divergence
+    evalPoint (divergence v) c s = Energy.Graph.divergence
       (fun e => (endpoints e).1) (fun e => (endpoints e).2)
       (weightedForce endpoints (fun e => eval (scaledWeight e) c s)
         (fun u => evalPoint (position u) c s)) v := by
   apply Prod.ext <;>
-    simp [evalPoint,divergence,eval_sumRods,edgeForce,DiskCovering.divergence,
+    simp [evalPoint,divergence,eval_sumRods,edgeForce,Energy.Graph.divergence,
       scalarDivergence,weightedForce,vsmul,vsub,eval_ite]
 
 theorem circleRelation_zero : eval circleRelation cosHalf sinHalf=0 := by
@@ -302,4 +305,4 @@ theorem cosineRelation_zero : eval cosineRelation cosHalf sinHalf=0 := by
   nlinarith
 
 end Polynomial
-end DiskCovering.N22.Candidate.Joint
+end DiskCovering.N22.Lower.Candidate.Joint

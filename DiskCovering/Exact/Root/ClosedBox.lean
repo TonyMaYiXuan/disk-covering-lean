@@ -4,7 +4,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Exact.Root
 
 structure ClosedBox (n : ℕ) where
   lower : Fin n → ℝ
@@ -80,4 +80,4 @@ theorem difference_negative_cycle {n : ℕ} {M : Fin n → Fin n → ℝ}
   have := hm i i
   linarith
 
-end DiskCovering
+end DiskCovering.Exact.Root

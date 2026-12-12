@@ -1,15 +1,16 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.SupportPaidBound
-public import DiskCovering.N27.Lower.Classification.SupportPrices
-public import DiskCovering.N27.Lower.Classification.ParentReduction
+public import DiskCovering.N27.Lower.Classification.Bundle00
+public import DiskCovering.N27.Lower.Classification.Bundle04
+public import DiskCovering.N27.Lower.Classification.Bundle06
 
 @[expose] public section
 
 /-! Arbitrary nonnegative outer prices on the already certified 512
 physical radial cells.  A scalar line is a pure rational certificate. -/
-namespace DiskCovering.N27.Classification.ScalarSupportLines
-open SupportPriceData
+namespace DiskCovering.N27.Lower.Classification.ScalarSupportLines
+open DiskCovering.N27.Root (upperRadius)
+open DiskCovering.N27.Lower.Classification.SupportPriceData
 
 structure Line where
   outer : ℚ
@@ -27,15 +28,15 @@ def Line.check (l : Line) : Bool := decide (0 ≤ l.outer ∧
 theorem Line.sound {l : Line} (h : l.check = true)
     {d : ℝ} (hd : d ∈ Set.Icc (1 - upperRadius) 1) :
     (0 : ℝ) ≤ l.outer ∧ 0 < (l.single : ℝ) - l.outer * l.cap ∧
-      SupportPrices.footprint d ≤ l.cap ∧
-      SupportPrices.singleCapacity d + (l.outer : ℝ) * SupportPrices.footprint d < l.single ∧
-      SupportPrices.multipleCapacity d + (l.outer : ℝ) * SupportPrices.footprint d < l.multiple := by
+      DiskCovering.N27.Lower.Classification.SupportPrices.footprint d ≤ l.cap ∧
+      DiskCovering.N27.Lower.Classification.SupportPrices.singleCapacity d + (l.outer : ℝ) * DiskCovering.N27.Lower.Classification.SupportPrices.footprint d < l.single ∧
+      DiskCovering.N27.Lower.Classification.SupportPrices.multipleCapacity d + (l.outer : ℝ) * DiskCovering.N27.Lower.Classification.SupportPrices.footprint d < l.multiple := by
   obtain ⟨hp, hsave, hcells⟩ := of_decide_eq_true h
   have hpR : (0 : ℝ) ≤ l.outer := by exact_mod_cast hp
-  obtain ⟨i, hi⟩ := SupportPrices.exists_cell hd
-  obtain ⟨hs, hm, hb⟩ := SupportPrices.cell_enclosures hi
+  obtain ⟨i, hi⟩ := DiskCovering.N27.Lower.Classification.SupportPrices.exists_cell hd
+  obtain ⟨hs, hm, hb⟩ := DiskCovering.N27.Lower.Classification.SupportPrices.cell_enclosures hi
   have hc := hcells i
-  have hcap : SupportPrices.footprint d ≤ (l.cap : ℝ) :=
+  have hcap : DiskCovering.N27.Lower.Classification.SupportPrices.footprint d ≤ (l.cap : ℝ) :=
     hb.trans (by exact_mod_cast hc.1)
   have hscaled := mul_le_mul_of_nonneg_left hb hpR
   refine ⟨hpR, by exact_mod_cast hsave, hcap, ?_, ?_⟩
@@ -46,10 +47,10 @@ theorem Line.sound {l : Line} (h : l.check = true)
       exact_mod_cast hc.2.2
     linarith
 
-end DiskCovering.N27.Classification.ScalarSupportLines
+end DiskCovering.N27.Lower.Classification.ScalarSupportLines
 
-namespace DiskCovering.N27.Classification.ActualCompetitor
-open SupportAccounting ScalarSupportLines
+namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
+open DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.N27.Lower.Classification.ScalarSupportLines
 open scoped BigOperators
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
@@ -62,9 +63,9 @@ theorem physical_support_line (l : Line) (hl : l.check = true) :
   have hp : (0 : ℝ) ≤ l.outer := by
     exact_mod_cast (of_decide_eq_true hl :
       0 ≤ l.outer ∧ 0 < l.single - l.outer * l.cap ∧
-      ∀ i : Fin 512, (SupportPriceData.angles i).beta ≤ l.cap ∧
-        (SupportPriceData.angles i).single + l.outer * (SupportPriceData.angles i).beta < l.single ∧
-        (SupportPriceData.angles i).multiple + l.outer * (SupportPriceData.angles i).beta < l.multiple).1
+      ∀ i : Fin 512, (DiskCovering.N27.Lower.Classification.SupportPriceData.angles i).beta ≤ l.cap ∧
+        (DiskCovering.N27.Lower.Classification.SupportPriceData.angles i).single + l.outer * (DiskCovering.N27.Lower.Classification.SupportPriceData.angles i).beta < l.single ∧
+        (DiskCovering.N27.Lower.Classification.SupportPriceData.angles i).multiple + l.outer * (DiskCovering.N27.Lower.Classification.SupportPriceData.angles i).beta < l.multiple).1
   apply paid_bound_general C.cycleSupportOwner C.physicalSupportCharge C.ownerHalfAngle
     l.outer l.single l.multiple l.cap hp C.physical_direction_budget C.ownerHalfAngle_sum.ge
   · intro o
@@ -84,4 +85,4 @@ theorem physical_support_line (l : Line) (hl : l.check = true) :
     linarith
 
 end
-end DiskCovering.N27.Classification.ActualCompetitor
+end DiskCovering.N27.Lower.Classification.ActualCompetitor

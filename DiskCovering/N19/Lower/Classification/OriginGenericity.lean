@@ -11,16 +11,18 @@ and the origin.  We keep the origin as an additional, unmoved site throughout
 the finite extension.  It is removed before the covering budget is counted.
 -/
 
-namespace DiskCovering.N19.Classification.OriginGenericity
+namespace DiskCovering.N19.Lower.Classification.OriginGenericity
+open Root (radius)
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular PerturbationCurve PreparedRadialCover SiteGeneralPosition covers_restrict covers_stable_under_center_moves cross exists_general_position_extension_within_disk exists_irredundant_subcover length length_le_of_sq_le length_nonneg length_sq length_vsub_swap length_vsub_triangle private_restrict restrictCenters sqNorm unitDisk_iff vsub)
 
-open DiskCovering.N19.Model
+open DiskCovering.N19.Lower.Classification.Model
 noncomputable section
 
 private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
     (h : SiteGeneralPosition c) (p : Point)
     (hpDistinct : ∀ i, p ≠ c i)
     (hpNoThree : ∀ i j, i ≠ j →
-      PerturbationCurve.orientation (c i) (c j) p ≠ 0)
+      Geometry.Basic.PerturbationCurve.orientation (c i) (c j) p ≠ 0)
     (hpNoFour : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ FourPointCocircular (c i) (c j) (c k) p)
     (hpNoBoundary : ∀ i j, i ≠ j → ¬ BoundaryCircumcenter (c i) (c j) p) :
@@ -51,7 +53,7 @@ private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
             | zero => exact (hik rfl).elim
             | succ k =>
                 have hjk' : j ≠ k := by simpa using hjk
-                rw [PerturbationCurve.orientation_cyclic]
+                rw [Geometry.Basic.PerturbationCurve.orientation_cyclic]
                 simpa [refined] using hpNoThree j k hjk'
     | succ i =>
         cases j using Fin.cases with
@@ -60,8 +62,8 @@ private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
             | zero => exact (hjk rfl).elim
             | succ k =>
                 have hik' : i ≠ k := by simpa using hik
-                rw [PerturbationCurve.orientation_cyclic,
-                  PerturbationCurve.orientation_cyclic]
+                rw [Geometry.Basic.PerturbationCurve.orientation_cyclic,
+                  Geometry.Basic.PerturbationCurve.orientation_cyclic]
                 simpa [refined] using hpNoThree k i (Ne.symm hik')
         | succ j =>
             cases k using Fin.cases with
@@ -88,7 +90,7 @@ private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
                     have hjk' : j ≠ k := by simpa using hjk
                     have hjl' : j ≠ l := by simpa using hjl
                     have hkl' : k ≠ l := by simpa using hkl
-                    have hrot := FourPointCocircular.rotate hbad
+                    have hrot := Geometry.Basic.FourPointCocircular.rotate hbad
                     exact hpNoFour j k l hjk' hkl' hjl' (by
                       simpa [refined] using hrot)
     | succ i =>
@@ -103,7 +105,7 @@ private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
                     have hkl' : k ≠ l := by simpa using hkl
                     have hki : k ≠ i := by simpa using hik.symm
                     have hli : l ≠ i := by simpa using hil.symm
-                    have hrot := (FourPointCocircular.rotate hbad).rotate
+                    have hrot := (Geometry.Basic.FourPointCocircular.rotate hbad).rotate
                     exact hpNoFour k l i hkl' hli hki (by
                       simpa [refined] using hrot)
         | succ j =>
@@ -115,7 +117,7 @@ private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
                     have hij' : i ≠ j := by simpa using hij
                     have hil' : i ≠ l := by simpa using hil
                     have hjl' : j ≠ l := by simpa using hjl
-                    have hrot := ((FourPointCocircular.rotate hbad).rotate).rotate
+                    have hrot := ((Geometry.Basic.FourPointCocircular.rotate hbad).rotate).rotate
                     exact hpNoFour l i j hil'.symm hij' hjl'.symm (by
                       simpa [refined] using hrot)
             | succ k =>
@@ -146,7 +148,7 @@ private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
             | succ k =>
                 have hjk' : j ≠ k := by simpa using hjk
                 exact hpNoBoundary j k hjk'
-                  (BoundaryCircumcenter.rotate hboundary)
+                  (Geometry.Basic.BoundaryCircumcenter.rotate hboundary)
     | succ i =>
         cases j using Fin.cases with
         | zero =>
@@ -155,7 +157,7 @@ private theorem generalPosition_cons {n : ℕ} {c : Fin n → Point}
             | succ k =>
                 have hki : k ≠ i := by simpa using hik.symm
                 exact hpNoBoundary k i hki
-                  ((BoundaryCircumcenter.rotate hboundary).rotate)
+                  ((Geometry.Basic.BoundaryCircumcenter.rotate hboundary).rotate)
         | succ j =>
             cases k using Fin.cases with
             | zero =>
@@ -240,7 +242,7 @@ theorem exists_origin_generic_perturbation {n : ℕ} (centers : Fin n → Point)
     have h := hgp.no_three (Fin.last n) i.castSucc j.castSucc
       (Fin.castSucc_ne_last i).symm hne (Fin.castSucc_ne_last j).symm
     rw [horigin] at h
-    simpa only [orientation, PerturbationCurve.orientation, cross, vsub, moved] using h
+    simpa only [orientation, Geometry.Basic.PerturbationCurve.orientation, cross, vsub, moved] using h
 
 /-- Fixed-ceiling radial normalization leaves enough room to impose origin
 genericity while keeping the covering radius strictly below the SAME ceiling.
@@ -248,11 +250,11 @@ No new site is used to cover the disk. -/
 theorem strict_cover_origin_normalized {n : ℕ} {centers : Fin n → Point} {r R : ℝ}
     (hc : covers n centers r) (hrR : r < R) (hR : R < 1) :
     ∃ (ρ : ℝ) (moved : Fin n → Point), r < ρ ∧ ρ < R ∧
-      RadialNormalization.NormalizedCover moved ρ ∧
+      Geometry.Radial.RadialNormalization.NormalizedCover moved ρ ∧
       (∀ i, moved i ≠ (0, 0)) ∧
       (∀ i j, i ≠ j → orientation (0, 0) (moved i) (moved j) ≠ 0) := by
   obtain ⟨σ, old, hrσ, hσR, hold, hnormal⟩ :=
-    RadialNormalization.strict_cover_has_fixed_radial_general_position hc hrR hR
+    Geometry.Radial.RadialNormalization.strict_cover_has_fixed_radial_general_position hc hrR hR
   have hR0 : 0 < R := hc.1.trans_lt hrR
   let ρ := (σ + R) / 2
   have hσρ : σ < ρ := by dsimp [ρ]; linarith
@@ -287,8 +289,8 @@ theorem strict_cover_origin_normalized {n : ℕ} {centers : Fin n → Point} {r 
     have holdLen : length (old i) ≤ L :=
       length_le_of_sq_le hL0 (by rw [hLsq]; exact (hnormal.radial_wall i).le)
     have htriangle := length_vsub_triangle (moved i) (old i) (0, 0)
-    rw [TwoLayerBoundaryCount.length_vsub_zero,
-      TwoLayerBoundaryCount.length_vsub_zero,
+    rw [Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
+      Geometry.Rod.TwoLayerBoundaryCount.length_vsub_zero,
       length_vsub_swap (moved i) (old i)] at htriangle
     have hlen : length (moved i) < M := by linarith [hmove i]
     nlinarith [length_nonneg (moved i), length_sq (moved i)]
@@ -306,7 +308,7 @@ theorem prepare_origin_generic {centers : Fin 19 → Point} {r : ℝ}
         (∀ i j, i ≠ j → orientation (0, 0) (C.center i) (C.center j) ≠ 0) := by
   classical
   obtain ⟨ρ, d, hrρ, hρ, hd, hd0, hdorigin⟩ :=
-    strict_cover_origin_normalized hc hr Scalar.BasicBounds.radius_lt_one
+    strict_cover_origin_normalized hc hr DiskCovering.N19.Lower.Energy.Scalar.BasicBounds.radius_lt_one
   obtain ⟨s, hs, hsn, hscover, hsprivate⟩ := exists_irredundant_subcover hd.covering
   let f : Fin s.card → Fin 19 := fun i => (s.equivFin.symm i).val
   have hf : Function.Injective f := by
@@ -334,4 +336,4 @@ theorem prepare_origin_generic {centers : Fin 19 → Point} {r : ℝ}
     exact hdorigin (f i) (f j) (hf.ne hij)
 
 end
-end DiskCovering.N19.Classification.OriginGenericity
+end DiskCovering.N19.Lower.Classification.OriginGenericity

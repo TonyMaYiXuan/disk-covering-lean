@@ -6,6 +6,7 @@ public import DiskCovering.Geometry.Basic.Planar
 @[expose] public section
 
 namespace DiskCovering.N18.Root
+open Geometry.Basic (dot sqNorm vadd vsub)
 open scoped BigOperators
 noncomputable section
 

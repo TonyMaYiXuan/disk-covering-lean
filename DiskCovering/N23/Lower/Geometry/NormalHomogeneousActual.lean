@@ -8,9 +8,11 @@ public import DiskCovering.N23.Lower.Geometry.NormalFanPhase
 /-! The homogeneous angle estimate is applied to the same endpoint and
 the same chord phase as the original normal face. No independent radial
 or angular variable is substituted for a physical point. -/
-namespace DiskCovering.N23.Geometry.NormalHomogeneous
+namespace DiskCovering.N23.Lower.Geometry.NormalHomogeneous
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity SupportCapacityGeometry SharedEarShadow
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.N23.Lower.Geometry.SharedEarShadow
 noncomputable section
 
 theorem actual_normal {A B : Point} {a p q y : ℝ}
@@ -30,12 +32,12 @@ theorem actual_normal {A B : Point} {a p q y : ℝ}
   have hv : Real.pi*p ∈ halfDomain := by
     constructor <;> nlinarith only [hp.1,hp.2,Real.pi_pos]
   have hview : viewShare A B ∈ Set.Icc (0 : ℝ) (1/6) :=
-    ⟨div_nonneg (VectorAngle.angle_mem_Icc A B).1 (by positivity),
-      hE.trans (AdjacentCapLensPrice.normal_le_sixth ha hp)⟩
+    ⟨div_nonneg (DiskCovering.Geometry.Basic.VectorAngle.angle_mem_Icc A B).1 (by positivity),
+      hE.trans (DiskCovering.N23.Lower.Geometry.AdjacentCapLensPrice.normal_le_sixth ha hp)⟩
   have hw : Real.pi*viewShare A B ∈ Set.Icc (0 : ℝ) (Real.pi/6) := by
     constructor <;> nlinarith only [hview.1,hview.2,Real.pi_pos]
-  have hproj := NormalFanPhase.endpoint_projection A B
-  have hangle : 2*(Real.pi*viewShare A B) = VectorAngle.angle A B := by
+  have hproj := DiskCovering.N23.Lower.Geometry.NormalFanPhase.endpoint_projection A B
+  have hangle : 2*(Real.pi*viewShare A B) = DiskCovering.Geometry.Basic.VectorAngle.angle A B := by
     unfold viewShare
     field_simp [Real.pi_ne_zero]
   have hs : Real.sin (2*(Real.pi*viewShare A B)) ≤
@@ -56,7 +58,7 @@ theorem mixed_normal_net {v a p x β γ η e μ B : ℝ}
     (hx : 0 ≤ x) (hβ : β ≤ B) (hbalance : (1-μ)*e+μ*γ ≤ η)
     (hE : v ≤ E U a p) (hradial : v ≤ β*x+γ*p) :
     v-η*p ≤ (1-μ)*pricedEnvelope .E U e a+μ*B*x := by
-  have hmax := EarCurvature.pricedEnvelope_maximum .E ha he hp
+  have hmax := DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha he hp
   have hnet : v-e*p ≤ pricedEnvelope .E U e a := by linarith only [hE,hmax]
   have h₀ := mul_le_mul_of_nonneg_left hnet (sub_nonneg.mpr hμ.2)
   have h₁ := mul_le_mul_of_nonneg_left hradial hμ.1
@@ -66,4 +68,4 @@ theorem mixed_normal_net {v a p x β γ η e μ B : ℝ}
   nlinarith only [h₀,h₁,h₃,h₄]
 
 end
-end DiskCovering.N23.Geometry.NormalHomogeneous
+end DiskCovering.N23.Lower.Geometry.NormalHomogeneous

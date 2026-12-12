@@ -6,15 +6,18 @@ public import DiskCovering.N23.Lower.Candidate.KKTCompletion
 
 @[expose] public section
 
-open DiskCovering.N23.Internal (radius centers)
+open DiskCovering.N23.Root.Internal (radius centers)
 
 /-! Exact transfer from 38 normalized physical multipliers to the actual
 99-rod stress.  The input is an ordinary positive solution of A μ = b.
 The omitted rotational coordinate is restored by the torque identity; no
 symmetry of μ, numerical stress, or additional balance assumption is used. -/
 
-namespace DiskCovering.N23.Candidate.RootStress
-open ContactMechanics Network
+namespace DiskCovering.N23.Lower.Candidate.RootStress
+open Root (boundary faceWitness realization realizationAt_boundary realizationAt_center realizationAt_face)
+open Energy.Graph (divergence force_work_identity weightedForce)
+open Geometry.Basic (dot vsmul vsub)
+open DiskCovering.N23.Lower.Candidate.ContactMechanics DiskCovering.N23.Lower.Candidate.Network
 open scoped BigOperators Matrix
 noncomputable section
 
@@ -91,8 +94,8 @@ theorem positive_weights (μ : Fin 38 → ℝ) (hμ : ∀ k, 0 < μ k) (e : Rod)
     0 < weight μ e := by
   unfold weight
   rcases rodEquiv.symm e with ⟨f,j⟩ | ⟨b,j⟩
-  · exact mul_pos (hμ _) (ContactBounds.facePrice_positive Root.exactRoot Root.exactRoot_isRoot.1 f j)
-  · exact mul_pos (hμ _) (ContactBounds.outerPrice_positive Root.exactRoot Root.exactRoot_isRoot.1 b j)
+  · exact mul_pos (hμ _) (DiskCovering.N23.Lower.Candidate.ContactBounds.facePrice_positive Root.exactRoot Root.exactRoot_isRoot.1 f j)
+  · exact mul_pos (hμ _) (DiskCovering.N23.Lower.Candidate.ContactBounds.outerPrice_positive Root.exactRoot Root.exactRoot_isRoot.1 b j)
 
 theorem face_prices_sum (f : Fin 23) : ∑ j, facePrices centers faceWitness f j = 1 :=
   barycentric_sum _ _ _ _
@@ -106,51 +109,51 @@ theorem weights_sum_eq (μ : Fin 38 → ℝ) : (∑ e, weight μ e) = ∑ k, μ 
   exact (Fin.sum_univ_add (a := 23) (b := 15) μ).symm
 
 def FullSystem (μ : Fin 38 → ℝ) : Prop :=
-  ∀ i : Fin 46, ∑ k, augmented centers faceWitness boundary i k*μ k = Constraints.target i
+  ∀ i : Fin 46, ∑ k, augmented centers faceWitness boundary i k*μ k = DiskCovering.N23.Lower.Candidate.Constraints.target i
 
 theorem weights_sum (μ : Fin 38 → ℝ) (hμ : FullSystem μ) : ∑ e, weight μ e = 1 := by
   rw [weights_sum_eq]
-  simpa [augmented,Constraints.target] using hμ 45
+  simpa [augmented,DiskCovering.N23.Lower.Candidate.Constraints.target] using hμ 45
 
 def totalGradient (μ : Fin 38 → ℝ) (i : Fin 23) : Point :=
   (∑ k, μ k*(gradient centers faceWitness boundary k i).1,
    ∑ k, μ k*(gradient centers faceWitness boundary k i).2)
 
 private theorem rigid_rod (a b : Point) :
-    dot (vsub a b) (vsub (Stationarity.tangent a) (Stationarity.tangent b)) = 0 := by
-  dsimp [dot,vsub,Stationarity.tangent]
+    dot (vsub a b) (vsub (Energy.Graph.Stationarity.tangent a) (Energy.Graph.Stationarity.tangent b)) = 0 := by
+  dsimp [dot,vsub,Energy.Graph.Stationarity.tangent]
   ring
 
 theorem gradient_rotation (k : Fin 38) :
-    (∑ i, dot (gradient centers faceWitness boundary k i) (Stationarity.tangent (centers i))) = 0 := by
+    (∑ i, dot (gradient centers faceWitness boundary k i) (Energy.Graph.Stationarity.tangent (centers i))) = 0 := by
   unfold gradient
   split_ifs with hk
   · let f : Fin 23 := ⟨k.val,hk⟩
     rw [face_gradient_work]
     have h := face_work (centers (faceOwner f 0)) (centers (faceOwner f 1))
       (centers (faceOwner f 2)) (faceWitness f)
-      (Stationarity.tangent (centers (faceOwner f 0)))
-      (Stationarity.tangent (centers (faceOwner f 1)))
-      (Stationarity.tangent (centers (faceOwner f 2))) (Stationarity.tangent (faceWitness f))
-      (ContactBounds.face_nonzero Root.exactRoot Root.exactRoot_isRoot.1 f)
+      (Energy.Graph.Stationarity.tangent (centers (faceOwner f 0)))
+      (Energy.Graph.Stationarity.tangent (centers (faceOwner f 1)))
+      (Energy.Graph.Stationarity.tangent (centers (faceOwner f 2))) (Energy.Graph.Stationarity.tangent (faceWitness f))
+      (DiskCovering.N23.Lower.Candidate.ContactBounds.face_nonzero Root.exactRoot Root.exactRoot_isRoot.1 f)
       (rigid_rod _ _) (rigid_rod _ _) (rigid_rod _ _)
     have hz : (∑ j : Fin 3, facePrices centers faceWitness f j*
         dot (vsub (centers (faceOwner f j)) (faceWitness f))
-          (Stationarity.tangent (centers (faceOwner f j)))) = 0 := by
+          (Energy.Graph.Stationarity.tangent (centers (faceOwner f j)))) = 0 := by
       simpa [facePrices,Fin.sum_univ_succ] using h
     rw [hz,mul_zero]
   · let b : Fin 15 := ⟨k.val-23,by omega⟩
     rw [outer_gradient_work]
-    have hu : dot (boundary b) (Stationarity.tangent (boundary b)) = 0 := by
-      dsimp [dot,Stationarity.tangent]; ring
+    have hu : dot (boundary b) (Energy.Graph.Stationarity.tangent (boundary b)) = 0 := by
+      dsimp [dot,Energy.Graph.Stationarity.tangent]; ring
     have h := boundary_work (centers (boundaryOwner b 0)) (centers (boundaryOwner b 1))
-      (boundary b) (Stationarity.tangent (centers (boundaryOwner b 0)))
-      (Stationarity.tangent (centers (boundaryOwner b 1))) (Stationarity.tangent (boundary b))
-      (ContactBounds.outer_nonzero Root.exactRoot Root.exactRoot_isRoot.1 b)
+      (boundary b) (Energy.Graph.Stationarity.tangent (centers (boundaryOwner b 0)))
+      (Energy.Graph.Stationarity.tangent (centers (boundaryOwner b 1))) (Energy.Graph.Stationarity.tangent (boundary b))
+      (DiskCovering.N23.Lower.Candidate.ContactBounds.outer_nonzero Root.exactRoot Root.exactRoot_isRoot.1 b)
       (Upper.boundary_unit b) hu (rigid_rod _ _) (rigid_rod _ _)
     have hz : (∑ j : Fin 2, outerPrices centers boundary b j*
         dot (vsub (centers (boundaryOwner b j)) (boundary b))
-          (Stationarity.tangent (centers (boundaryOwner b j)))) = 0 := by
+          (Energy.Graph.Stationarity.tangent (centers (boundaryOwner b j)))) = 0 := by
       simpa [outerPrices,Fin.sum_univ_succ] using h
     rw [hz,mul_zero]
 
@@ -166,75 +169,75 @@ theorem total_gradient_work (μ : Fin 38 → ℝ) (v : Fin 23 → Point) :
   ring
 
 theorem total_gradient_rotation (μ : Fin 38 → ℝ) :
-    (∑ i, dot (totalGradient μ i) (Stationarity.tangent (centers i))) = 0 := by
+    (∑ i, dot (totalGradient μ i) (Energy.Graph.Stationarity.tangent (centers i))) = 0 := by
   rw [total_gradient_work]
   simp only [gradient_rotation,mul_zero,Finset.sum_const_zero]
 
 theorem total_gradient_x (μ : Fin 38 → ℝ) (hμ : FullSystem μ) (i : Fin 23) :
     (totalGradient μ i).1 = 0 := by
   fin_cases i
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 0
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 2
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 4
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 5
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 7
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 9
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 11
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 13
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 15
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 17
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 19
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 21
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 23
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 25
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 27
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 29
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 31
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 33
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 35
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 37
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 39
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 41
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 43
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 0
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 2
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 4
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 5
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 7
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 9
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 11
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 13
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 15
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 17
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 19
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 21
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 23
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 25
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 27
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 29
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 31
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 33
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 35
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 37
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 39
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 41
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 43
 
  theorem total_gradient_y_except (μ : Fin 38 → ℝ) (hμ : FullSystem μ)
     (i : Fin 23) (hi : i ≠ 2) : (totalGradient μ i).2 = 0 := by
   fin_cases i
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 1
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 3
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 1
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 3
   · exact False.elim (hi rfl)
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 6
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 8
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 10
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 12
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 14
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 16
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 18
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 20
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 22
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 24
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 26
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 28
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 30
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 32
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 34
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 36
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 38
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 40
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 42
-  · simpa [totalGradient,augmented,Constraints.flatten,Constraints.sourceCoordinate,Constraints.target,mul_comm] using hμ 44
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 6
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 8
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 10
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 12
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 14
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 16
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 18
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 20
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 22
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 24
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 26
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 28
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 30
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 32
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 34
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 36
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 38
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 40
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 42
+  · simpa [totalGradient,augmented,DiskCovering.N23.Lower.Candidate.Constraints.flatten,DiskCovering.N23.Lower.Candidate.Constraints.sourceCoordinate,DiskCovering.N23.Lower.Candidate.Constraints.target,mul_comm] using hμ 44
 
  theorem total_gradient_zero (μ : Fin 38 → ℝ) (hμ : FullSystem μ) (i : Fin 23) :
     totalGradient μ i = (0,0) := by
   have hy : (totalGradient μ 2).2 = 0 := by
     have ht := total_gradient_rotation μ
     have he (j : Fin 23) :
-        dot (totalGradient μ j) (Stationarity.tangent (centers j)) =
+        dot (totalGradient μ j) (Energy.Graph.Stationarity.tangent (centers j)) =
           if j = 2 then (totalGradient μ 2).2*(centers 2).1 else 0 := by
       by_cases hj : j = 2
       · subst j
-        simp [dot,Stationarity.tangent,total_gradient_x μ hμ]
-      · simp [dot,Stationarity.tangent,total_gradient_x μ hμ,
+        simp [dot,Energy.Graph.Stationarity.tangent,total_gradient_x μ hμ]
+      · simp [dot,Energy.Graph.Stationarity.tangent,total_gradient_x μ hμ,
           total_gradient_y_except μ hμ j hj,hj]
     simp_rw [he] at ht
     simp only [Finset.sum_ite_eq',Finset.mem_univ,ite_true] at ht
@@ -272,7 +275,7 @@ theorem total_gradient_x (μ : Fin 38 → ℝ) (hμ : FullSystem μ) (i : Fin 23
       ∑ i, dot (faceGradient centers faceWitness f i) (V (rawCenter i)) := by
   have hb := barycentric_balance (centers (faceOwner f 0)) (centers (faceOwner f 1))
     (centers (faceOwner f 2)) (faceWitness f)
-    (ContactBounds.face_nonzero Root.exactRoot Root.exactRoot_isRoot.1 f)
+    (DiskCovering.N23.Lower.Candidate.ContactBounds.face_nonzero Root.exactRoot Root.exactRoot_isRoot.1 f)
   have hx : (∑ j : Fin 3, facePrices centers faceWitness f j*
       (vsub (centers (faceOwner f j)) (faceWitness f)).1) = 0 := by
     simpa [facePrices,Fin.sum_univ_succ] using hb.1
@@ -416,9 +419,9 @@ theorem total_gradient_x (μ : Fin 38 → ℝ) (hμ : FullSystem μ) (i : Fin 23
   omega
 
  theorem boundary_tangent_zero (μ : Fin 38 → ℝ) (_hμ : FullSystem μ) (b : Fin 15) :
-    dot (force μ (rawAnchor b)) (Stationarity.tangent (boundary b)) = 0 := by
+    dot (force μ (rawAnchor b)) (Energy.Graph.Stationarity.tangent (boundary b)) = 0 := by
   let V : Vertex → Point := fun v =>
-    if v = rawAnchor b then Stationarity.tangent (boundary b) else (0,0)
+    if v = rawAnchor b then Energy.Graph.Stationarity.tangent (boundary b) else (0,0)
   have hcenter (i : Fin 23) : V (rawCenter i) = (0,0) := by
     have hn : rawCenter i ≠ rawAnchor b := by
       intro he
@@ -427,20 +430,20 @@ theorem total_gradient_x (μ : Fin 38 → ℝ) (hμ : FullSystem μ) (i : Fin 23
       omega
     simp only [V,hn,ite_false]
   have hb (j : Fin 15) : V (rawAnchor j) =
-      if j = b then Stationarity.tangent (boundary b) else (0,0) := by
+      if j = b then Energy.Graph.Stationarity.tangent (boundary b) else (0,0) := by
     simp only [V,rawAnchor_injective.eq_iff]
   have hforce := boundary_tangent_balance (centers (boundaryOwner b 0))
     (centers (boundaryOwner b 1)) (boundary b)
-    (ContactBounds.outer_nonzero Root.exactRoot Root.exactRoot_isRoot.1 b)
+    (DiskCovering.N23.Lower.Candidate.ContactBounds.outer_nonzero Root.exactRoot Root.exactRoot_isRoot.1 b)
   have hsum : (∑ j, μ (outerIndex j)*dot
       (boundaryForce (centers (boundaryOwner j 0)) (centers (boundaryOwner j 1)) (boundary j))
-      (if j = b then Stationarity.tangent (boundary b) else (0,0))) = 0 := by
+      (if j = b then Energy.Graph.Stationarity.tangent (boundary b) else (0,0))) = 0 := by
     have ht (j : Fin 15) : μ (outerIndex j)*dot
         (boundaryForce (centers (boundaryOwner j 0)) (centers (boundaryOwner j 1)) (boundary j))
-        (if j = b then Stationarity.tangent (boundary b) else (0,0)) =
+        (if j = b then Energy.Graph.Stationarity.tangent (boundary b) else (0,0)) =
         if j = b then μ (outerIndex b)*dot
           (boundaryForce (centers (boundaryOwner b 0)) (centers (boundaryOwner b 1)) (boundary b))
-          (Stationarity.tangent (boundary b)) else 0 := by
+          (Energy.Graph.Stationarity.tangent (boundary b)) else 0 := by
       by_cases hj : j = b
       · simp only [hj,ite_true]
       · simp [hj,dot]
@@ -454,31 +457,31 @@ theorem total_gradient_x (μ : Fin 38 → ℝ) (hμ : FullSystem μ) (i : Fin 23
   have hw : (∑ v, dot (force μ v) (V v)) = 0 := by linarith only [hh]
   simpa only [V,delta_work] using hw
 
-theorem multiplier_fullSystem : FullSystem KKTCompletion.multiplier := by
+theorem multiplier_fullSystem : FullSystem DiskCovering.N23.Lower.Candidate.KKTCompletion.multiplier := by
   intro i
-  have ht : KKTCompletion.target i = Constraints.target i := by
+  have ht : DiskCovering.N23.Lower.Candidate.KKTCompletion.target i = DiskCovering.N23.Lower.Candidate.Constraints.target i := by
     fin_cases i <;> rfl
-  have h := congrFun KKTCompletion.full_equation i
-  simpa only [KKTCompletion.A,Matrix.mulVec,dotProduct,ht] using h
+  have h := congrFun DiskCovering.N23.Lower.Candidate.KKTCompletion.full_equation i
+  simpa only [DiskCovering.N23.Lower.Candidate.KKTCompletion.A,Matrix.mulVec,dotProduct,ht] using h
 
-def exactWeight : Rod → ℝ := weight KKTCompletion.multiplier
+def exactWeight : Rod → ℝ := weight DiskCovering.N23.Lower.Candidate.KKTCompletion.multiplier
 
 theorem exactWeight_positive (e : Rod) : 0 < exactWeight e :=
-  positive_weights KKTCompletion.multiplier KKTCompletion.multiplier_positive e
+  positive_weights DiskCovering.N23.Lower.Candidate.KKTCompletion.multiplier DiskCovering.N23.Lower.Candidate.KKTCompletion.multiplier_positive e
 
 theorem exactWeight_sum : ∑ e, exactWeight e = 1 :=
-  weights_sum KKTCompletion.multiplier multiplier_fullSystem
+  weights_sum DiskCovering.N23.Lower.Candidate.KKTCompletion.multiplier multiplier_fullSystem
 
 theorem exact_free_balance (v : Vertex) (hv : v.val < 46) :
     divergence (fun e : Rod => (rawEdge e).1) (fun e => (rawEdge e).2)
       (weightedForce rawEdge exactWeight realization) v = (0,0) :=
-  free_balance KKTCompletion.multiplier multiplier_fullSystem v hv
+  free_balance DiskCovering.N23.Lower.Candidate.KKTCompletion.multiplier multiplier_fullSystem v hv
 
 theorem exact_boundary_tangent (b : Fin 15) :
     dot (divergence (fun e : Rod => (rawEdge e).1) (fun e => (rawEdge e).2)
       (weightedForce rawEdge exactWeight realization) (rawAnchor b))
-      (Stationarity.tangent (boundary b)) = 0 :=
-  boundary_tangent_zero KKTCompletion.multiplier multiplier_fullSystem b
+      (Energy.Graph.Stationarity.tangent (boundary b)) = 0 :=
+  boundary_tangent_zero DiskCovering.N23.Lower.Candidate.KKTCompletion.multiplier multiplier_fullSystem b
 
 end
-end DiskCovering.N23.Candidate.RootStress
+end DiskCovering.N23.Lower.Candidate.RootStress

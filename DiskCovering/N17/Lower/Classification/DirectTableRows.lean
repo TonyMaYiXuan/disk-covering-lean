@@ -13,9 +13,10 @@ Voronoi face.  This avoids relying on a face-sort implementation in the
 geometric argument and retains every actual witness row.
 -/
 
-namespace DiskCovering.N17.Classification.DirectTableRows
+namespace DiskCovering.N17.Lower.Classification.DirectTableRows
+open DiskCovering.Geometry.Basic (length)
 
-open DirectCertificate
+open DiskCovering.N17.Lower.Classification.DirectCertificate
 
 inductive Row where
   | ear (e : ℕ)
@@ -38,7 +39,7 @@ def rows (p : Parameter) : List Row :=
     (List.range (p.fan[i]?.getD 0)).map (Row.bbi i) ++ [.bii i]) ++
   (List.range 3).map Row.core
 
-def check : Bool := ExpandedDomain.physicalDomain.all (fun p =>
+def check : Bool := DiskCovering.N17.Lower.Classification.ExpandedDomain.physicalDomain.all (fun p =>
   decide ((fullFaces p).length=20) &&
   (fullFaces p).all (fun f => decide (faceWellFormed f) &&
     (rows p).any (fun r => decide (rowFace p r=f))))
@@ -46,7 +47,7 @@ def check : Bool := ExpandedDomain.physicalDomain.all (fun p =>
 set_option maxHeartbeats 0 in
 theorem checked : check = true := by native_decide
 
-theorem face_constructor {p : Parameter} (hp : p∈ExpandedDomain.physicalDomain)
+theorem face_constructor {p : Parameter} (hp : p∈DiskCovering.N17.Lower.Classification.ExpandedDomain.physicalDomain)
     {f : Face} (hf : f∈fullFaces p) :
     faceWellFormed f ∧ ∃ r∈rows p,rowFace p r=f := by
   have h := (Bool.and_eq_true_iff.mp (List.all_eq_true.mp checked p hp)).2
@@ -68,4 +69,4 @@ theorem vertices_lt {f : Face} (hf : faceWellFormed f) {v : ℕ}
   simp only [faceVertices,List.mem_cons,List.not_mem_nil,or_false] at hv
   rcases hv with rfl | rfl | rfl <;> rcases hf with ⟨h0,h1,h2⟩ <;> omega
 
-end DiskCovering.N17.Classification.DirectTableRows
+end DiskCovering.N17.Lower.Classification.DirectTableRows

@@ -4,8 +4,8 @@ public import DiskCovering.N11.Lower.Residual.CertificateTypes
 
 @[expose] public section
 
-namespace DiskCovering.N11.ResidualCert
-open CompactData
+namespace DiskCovering.N11.Lower.Residual.ResidualCert
+open DiskCovering.Exact.Certificate.CompactStream
 
 def readFace : Reader (Nat × Nat × Nat) := fun c => do
   let (a, c) ← readNat c
@@ -78,4 +78,4 @@ def ordinaryCertificateFromCompact11 (p : Payload) : OrdinaryCertificate11 :=
   (parse p readOrdinaryCertificate11).getD
     ⟨0, 0, 0, 0, #[], #[], 0, 0, 0, #[], #[], #[]⟩
 
-end DiskCovering.N11.ResidualCert
+end DiskCovering.N11.Lower.Residual.ResidualCert

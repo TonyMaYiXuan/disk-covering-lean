@@ -6,25 +6,27 @@ meta import DiskCovering.N24.Lower.B13.Decorated
 
 @[expose] public section
 
-namespace DiskCovering.N24.B13.FaceTransport
-open CoreLabels CoreBounds CoreDirectory CoreExtension AnnularLedger DecorationChecks Decorated
-open UnitDiskVoronoi CentralRootBlock CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree
+namespace DiskCovering.N24.Lower.B13.FaceTransport
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B13.CoreLabels DiskCovering.N24.Lower.B13.CoreBounds DiskCovering.N24.Lower.B13.CoreDirectory DiskCovering.N24.Lower.B13.CoreExtension DiskCovering.N24.Lower.B13.AnnularLedger DiskCovering.N24.Lower.B13.DecorationChecks DiskCovering.N24.Lower.B13.Decorated
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped BigOperators
 
 def single (i : Fin 9) : Finset (Fin 11) := {Fin.castAdd 2 i}
 def pair (i : Fin 9) : Finset (Fin 11) := {Fin.castAdd 2 i,Fin.castAdd 2 (finRotate 9 i)}
 
 def census (j : Fin 14) : Multiset (Finset (Fin 11)) :=
-  ((Finset.univ : Finset (Fin 9)).val.bind (fun i=>Multiset.replicate (DualShapes.fan j i) (single i))) +
-  (Finset.univ : Finset (Fin 9)).val.map pair + (DualShapes.central j).val
+  ((Finset.univ : Finset (Fin 9)).val.bind (fun i=>Multiset.replicate (DiskCovering.N24.Lower.B13.DualShapes.fan j i) (single i))) +
+  (Finset.univ : Finset (Fin 9)).val.map pair + (DiskCovering.N24.Lower.B13.DualShapes.central j).val
 
 theorem census_checked : ∀ j : Fin 14,
-    (Finset.univ : Finset (Fin 33)).val.map (DualShapes.tag j)=census j := by native_decide
+    (Finset.univ : Finset (Fin 33)).val.map (DiskCovering.N24.Lower.B13.DualShapes.tag j)=census j := by native_decide
 
 private theorem canonical_sum (j : Fin 14) (p : Finset (Fin 11)→ℕ) :
-    (∑ q,p (DualShapes.tag j q))=
-      (∑ i : Fin 9,DualShapes.fan j i*p (single i))+(∑ i : Fin 9,p (pair i))+
-      ∑ t∈DualShapes.central j,p t := by
+    (∑ q,p (DiskCovering.N24.Lower.B13.DualShapes.tag j q))=
+      (∑ i : Fin 9,DiskCovering.N24.Lower.B13.DualShapes.fan j i*p (single i))+(∑ i : Fin 9,p (pair i))+
+      ∑ t∈DiskCovering.N24.Lower.B13.DualShapes.central j,p t := by
   have H:=congrArg (fun s : Multiset (Finset (Fin 11))=>(s.map p).sum) (census_checked j)
   simpa only [census,Multiset.map_add,Multiset.sum_add,Multiset.map_bind,Multiset.sum_bind,
     Multiset.map_replicate,Multiset.sum_replicate,nsmul_eq_mul,Multiset.map_map,
@@ -48,11 +50,11 @@ theorem edge_transport (t : Fin 36) (i : Fin 9) :
   by_cases eq : t.val/18=0
   · have h : finRotate 9 (shellAct t i)=shellAct t (finRotate 9 i) := by
       apply Fin.ext
-      simp only [FiniteDirectedCycles.finRotate_val,shellAct,eq,ite_true]; omega
+      simp only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,shellAct,eq,ite_true]; omega
     simp only [focal,ite_eq_left eq,h]
   · have h : finRotate 9 (shellAct t (finRotate 9 i))=shellAct t i := by
       apply Fin.ext
-      simp only [FiniteDirectedCycles.finRotate_val,shellAct,ite_eq_right eq]
+      simp only [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val,shellAct,ite_eq_right eq]
       have := i.isLt
       have := Nat.mod_lt (t.val/2) (by decide : 0<9)
       omega
@@ -60,7 +62,7 @@ theorem edge_transport (t : Fin 36) (i : Fin 9) :
 
 open scoped Classical
 noncomputable section
-variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : Central.Patch D) (L : Labels D C)
+variable {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : DiskCovering.N24.Lower.B13.Central.Patch D) (L : Labels D C)
 
 def physicalTag (t : Fin 36) (f : VoronoiFace D.center) : Finset (Fin 11) :=
   Finset.univ.filter (fun v=>L.site (act t v)∈f.val)
@@ -77,8 +79,8 @@ theorem restored (t : Fin 36) (f : VoronoiFace D.center) :
     exact Finset.mem_image.mpr ⟨_,Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp hv).2⟩,rfl⟩
 
 private theorem original_tags (t : Fin 36) (j : Fin 14)
-    (core : (original D C).image (onFace D C L)=(DualShapes.central j).image (fun f=>f.image (act t))) :
-    (original D C).image (physicalTag D C L t)=DualShapes.central j := by
+    (core : (original D C).image (onFace D C L)=(DiskCovering.N24.Lower.B13.DualShapes.central j).image (fun f=>f.image (act t))) :
+    (original D C).image (physicalTag D C L t)=DiskCovering.N24.Lower.B13.DualShapes.central j := by
   apply Finset.image_injective (Finset.image_injective (act_injective t))
   rw [Finset.image_image]
   simpa only [Function.comp_def,restored] using core
@@ -112,11 +114,11 @@ private theorem rim_tag (nine : C.rim.size=9) (t : Fin 36) (i : Fin 9) :
   simp only [EmbeddingLike.apply_eq_iff_eq, w]
 
 theorem actual_sum (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (t : Fin 36) (j : Fin 14)
-    (core : (original D C).image (onFace D C L)=(DualShapes.central j).image (fun f=>f.image (act t)))
-    (fansEq : ∀ i : Fin 9,(fans D C L (shellAct t i)).card=DualShapes.fan j i)
+    (core : (original D C).image (onFace D C L)=(DiskCovering.N24.Lower.B13.DualShapes.central j).image (fun f=>f.image (act t)))
+    (fansEq : ∀ i : Fin 9,(fans D C L (shellAct t i)).card=DiskCovering.N24.Lower.B13.DualShapes.fan j i)
     (p : Finset (Fin 11)→ℕ) :
-    (∑ f : VoronoiFace D.center,p (physicalTag D C L t f))=(∑ q : Fin 33,p (DualShapes.tag j q)) := by
-  have nine:=(Central.nine_shells D hu hb hm C).1
+    (∑ f : VoronoiFace D.center,p (physicalTag D C L t f))=(∑ q : Fin 33,p (DiskCovering.N24.Lower.B13.DualShapes.tag j q)) := by
+  have nine:=(DiskCovering.N24.Lower.B13.Central.nine_shells D hu hb hm C).1
   let slot : Fin 9 ≃ Fin C.rim.size := (Equiv.ofBijective (focal t) (focal_bijective t)).trans (finCongr nine.symm)
   have rim : (∑ k : Fin C.rim.size,p (physicalTag D C L t (C.rim.outsideFace k)))=∑ i : Fin 9,p (pair i) := by
     rw [←Equiv.sum_comp slot (fun k=>p (physicalTag D C L t (C.rim.outsideFace k)))]
@@ -136,13 +138,13 @@ theorem actual_sum (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (t : 
     · intro h
       exact (shell_injective t) (Fin.ext (congrArg (fun k : Fin 11 => k.val) (L.site.injective h)))
   have out : (∑ q : Fin D.B,p (physicalTag D C L t (B14.M23Ledger.outer D q)))=
-      ∑ i : Fin 9,DualShapes.fan j i*p (single i) := by
+      ∑ i : Fin 9,DiskCovering.N24.Lower.B13.DualShapes.fan j i*p (single i) := by
     have point q:=outer_tag D C L t (s q) q (hsite q)
     simp_rw [point]
     rw [←Finset.sum_fiberwise_of_maps_to' (s:=Finset.univ) (t:=Finset.univ) (g:=s)
       (fun _ _=>Finset.mem_univ _) (fun i=>p (single i))]
     simp only [Finset.sum_const,nsmul_eq_mul,same,fansEq,Nat.cast_id]
-  have center : (∑ f∈original D C,p (physicalTag D C L t f))=∑ S∈DualShapes.central j,p S := by
+  have center : (∑ f∈original D C,p (physicalTag D C L t f))=∑ S∈DiskCovering.N24.Lower.B13.DualShapes.central j,p S := by
     rw [←original_tags D C L t j core,Finset.sum_image]
     exact original_inj D C L t
   rw [canonical_sum,partition_sum D C L hu hb hm,rim,out,center]
@@ -151,9 +153,9 @@ theorem actual_sum (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) (t : 
 nonowner tag on all 33 genuine faces suffices for the priced angle ledger. -/
 theorem aligned (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
     ∃ j : Fin 14,∃ t : Fin 36,∃ e : Fin 33 ≃ VoronoiFace D.center,
-      ∀ q v,L.site (act t v)∈(e q).val ↔ v∈DualShapes.tag j q := by
-  obtain ⟨j,t,core,fan⟩:=Decorated.actual D C L hu hb hm
-  have size (S : Finset (Fin 11)) : Fintype.card {q : Fin 33 // DualShapes.tag j q=S}=
+      ∀ q v,L.site (act t v)∈(e q).val ↔ v∈DiskCovering.N24.Lower.B13.DualShapes.tag j q := by
+  obtain ⟨j,t,core,fan⟩:=DiskCovering.N24.Lower.B13.Decorated.actual D C L hu hb hm
+  have size (S : Finset (Fin 11)) : Fintype.card {q : Fin 33 // DiskCovering.N24.Lower.B13.DualShapes.tag j q=S}=
       Fintype.card {f : VoronoiFace D.center // physicalTag D C L t f=S} := by
     have h := actual_sum D C L hu hb hm t j core fan (fun w=>if w=S then 1 else 0)
     rw [Fintype.card_subtype,Fintype.card_subtype]
@@ -165,4 +167,4 @@ theorem aligned (hu : R≤comparisonRadius) (hb : D.B=13) (hm : D.m=24) :
   simpa only [physicalTag,Finset.mem_filter,Finset.mem_univ,true_and] using h
 
 end
-end DiskCovering.N24.B13.FaceTransport
+end DiskCovering.N24.Lower.B13.FaceTransport

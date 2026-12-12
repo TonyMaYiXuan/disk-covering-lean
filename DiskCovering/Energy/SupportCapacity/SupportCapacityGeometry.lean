@@ -17,19 +17,21 @@ lens bound gives E; endpoint radial bounds give J.  No independent edge
 length, polar-angle variable, or circumcenter is introduced by transport.
 -/
 
-namespace DiskCovering.SupportCapacityGeometry
+namespace DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
+open Geometry.Basic (dot dot_le_length_mul length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqDist_eq sqNorm vsub)
+open Geometry.UnitDiskVoronoi (cell_distance_le)
 
-open DiskCovering.WheelTriangleGeometry DiskCovering.SupportCapacity
-open DiskCovering.UnitDiskVoronoi DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialWheelTransport
+open Geometry.Wheel.WheelTriangleGeometry
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport
 
 noncomputable section
 
 def edgeMidpoint (p q : Point) : Point := ((p.1+q.1)/2,(p.2+q.2)/2)
 def edgeLength (p q : Point) : ℝ := length (vsub p q)
 def normalizedLength (r : ℝ) (p q : Point) : ℝ := edgeLength p q/r
-def viewShare (p q : Point) : ℝ := VectorAngle.angle p q/(2*Real.pi)
+def viewShare (p q : Point) : ℝ := Geometry.Basic.VectorAngle.angle p q/(2*Real.pi)
 
 theorem midpoint_dot (p q : Point) :
     dot p q=(length (edgeMidpoint p q))^2-(edgeLength p q/2)^2 := by
@@ -125,7 +127,7 @@ The proof uses the actual vector Gram identity and the arithmetic--geometric
 mean bound on its two endpoint lengths. -/
 theorem angle_le_midpoint_arctan {p q : Point}
     (hfar : edgeLength p q/2<length (edgeMidpoint p q)) :
-    VectorAngle.angle p q≤
+    Geometry.Basic.VectorAngle.angle p q≤
       2*Real.arctan ((edgeLength p q/2)/length (edgeMidpoint p q)) := by
   let m := length (edgeMidpoint p q)
   let s := edgeLength p q/2
@@ -141,18 +143,18 @@ theorem angle_le_midpoint_arctan {p q : Point}
   have hamgm : length p*length q≤m^2+s^2 := by
     change (length p)^2+(length q)^2=2*(m^2+s^2) at hpar
     nlinarith [sq_nonneg (length p-length q)]
-  have hcos : 0≤Real.cos (VectorAngle.angle p q) := by
+  have hcos : 0≤Real.cos (Geometry.Basic.VectorAngle.angle p q) := by
     by_contra hbad
-    have hn : Real.cos (VectorAngle.angle p q)≤0 := (lt_of_not_ge hbad).le
+    have hn : Real.cos (Geometry.Basic.VectorAngle.angle p q)≤0 := (lt_of_not_ge hbad).le
     have hmul := mul_nonpos_of_nonneg_of_nonpos
       (mul_nonneg (length_nonneg p) (length_nonneg q)) hn
-    rw [←VectorAngle.gram p q] at hmul
+    rw [←Geometry.Basic.VectorAngle.gram p q] at hmul
     linarith
   have hd : 0<m^2+s^2 := add_pos_of_pos_of_nonneg (sq_pos_of_pos hm) (sq_nonneg s)
-  have hcomparison : (m^2-s^2)/(m^2+s^2)≤Real.cos (VectorAngle.angle p q) := by
+  have hcomparison : (m^2-s^2)/(m^2+s^2)≤Real.cos (Geometry.Basic.VectorAngle.angle p q) := by
     apply (div_le_iff₀ hd).2
     have hh := mul_le_mul_of_nonneg_right hamgm hcos
-    rw [←VectorAngle.gram p q] at hh
+    rw [←Geometry.Basic.VectorAngle.gram p q] at hh
     change dot p q=m^2-s^2 at hdot
     nlinarith
   rw [←cos_two_arctan_ratio hs hm] at hcomparison
@@ -160,8 +162,8 @@ theorem angle_le_midpoint_arctan {p q : Point}
   have hφ0 : 0≤Real.arctan (s/m) := by
     have hh := Real.arctan_mono (div_nonneg hs hm.le)
     simpa only [Real.arctan_zero] using hh
-  rw [Real.arccos_cos (VectorAngle.angle_mem_Icc p q).1
-    (VectorAngle.angle_mem_Icc p q).2,
+  rw [Real.arccos_cos (Geometry.Basic.VectorAngle.angle_mem_Icc p q).1
+    (Geometry.Basic.VectorAngle.angle_mem_Icc p q).2,
     Real.arccos_cos (by linarith : 0≤2*Real.arctan (s/m))
       (by linarith [Real.arctan_lt_pi_div_two (s/m)] :
         2*Real.arctan (s/m)≤Real.pi)] at hangle
@@ -169,7 +171,7 @@ theorem angle_le_midpoint_arctan {p q : Point}
 
 theorem angle_le_of_midpoint_lower {p q : Point} {b : ℝ}
     (hb : edgeLength p q/2<b) (hmid : b≤length (edgeMidpoint p q)) :
-    VectorAngle.angle p q≤2*Real.arctan ((edgeLength p q/2)/b) := by
+    Geometry.Basic.VectorAngle.angle p q≤2*Real.arctan ((edgeLength p q/2)/b) := by
   have hs : 0≤edgeLength p q/2 := div_nonneg (length_nonneg _) (by norm_num)
   have hb0 := hs.trans_lt hb
   have hratio := div_le_div_of_nonneg_left hs hb0 hmid
@@ -181,10 +183,10 @@ theorem angle_le_of_midpoint_lower {p q : Point} {b : ℝ}
 the same chord length.  No equality of endpoint radii is required. -/
 theorem angle_le_of_endpoint_lower {p q : Point} {b : ℝ}
     (hb : 0<b) (hp : b≤length p) (hq : b≤length q) :
-    VectorAngle.angle p q≤2*Real.arcsin ((edgeLength p q/2)/b) := by
-  let θ := VectorAngle.angle p q
+    Geometry.Basic.VectorAngle.angle p q≤2*Real.arcsin ((edgeLength p q/2)/b) := by
+  let θ := Geometry.Basic.VectorAngle.angle p q
   let s := Real.sin (θ/2)
-  have hθ := VectorAngle.angle_mem_Icc p q
+  have hθ := Geometry.Basic.VectorAngle.angle_mem_Icc p q
   have hs : 0≤s := Real.sin_nonneg_of_nonneg_of_le_pi
     (by linarith [hθ.1]) (by linarith [hθ.2,Real.pi_pos])
   have hcos : Real.cos θ=1-2*s^2 := by
@@ -192,7 +194,7 @@ theorem angle_le_of_endpoint_lower {p q : Point} {b : ℝ}
   have hid : (edgeLength p q)^2=(length p-length q)^2+
       4*(length p*length q)*s^2 := by
     have hh := sqDist_eq p q
-    rw [←length_sq p,←length_sq q,VectorAngle.gram p q,hcos] at hh
+    rw [←length_sq p,←length_sq q,Geometry.Basic.VectorAngle.gram p q,hcos] at hh
     have hlen : (edgeLength p q)^2=sqDist p q := length_sq _
     nlinarith
   have hpq : b^2≤length p*length q := by
@@ -227,7 +229,7 @@ The comparison reduces to the nonnegative square of two projected heights.
 theorem angle_le_arcsin_endpoints {p q : Point}
     (hp : 0<length p) (hq : 0<length q)
     (hsp : edgeLength p q/2≤length p) (hsq : edgeLength p q/2≤length q) :
-    VectorAngle.angle p q≤Real.arcsin ((edgeLength p q/2)/length p)+
+    Geometry.Basic.VectorAngle.angle p q≤Real.arcsin ((edgeLength p q/2)/length p)+
       Real.arcsin ((edgeLength p q/2)/length q) := by
   let s := edgeLength p q/2
   let α := Real.arcsin (s/length p)
@@ -262,26 +264,26 @@ theorem angle_le_arcsin_endpoints {p q : Point}
   have hsumcos : length p*length q*Real.cos (α+β)=x*y-s^2 := by
     rw [Real.cos_add,hca,hcb,hsa,hsb]
     field_simp [hp.ne',hq.ne']
-  have hactual : 2*(length p*length q)*Real.cos (VectorAngle.angle p q)=
+  have hactual : 2*(length p*length q)*Real.cos (Geometry.Basic.VectorAngle.angle p q)=
       (length p)^2+(length q)^2-4*s^2 := by
     have hh := sqDist_eq p q
-    rw [←length_sq p,←length_sq q,VectorAngle.gram p q] at hh
+    rw [←length_sq p,←length_sq q,Geometry.Basic.VectorAngle.gram p q] at hh
     have hlen : (edgeLength p q)^2=sqDist p q := length_sq _
     dsimp only [s]
     nlinarith
-  have hcos : Real.cos (α+β)≤Real.cos (VectorAngle.angle p q) := by
+  have hcos : Real.cos (α+β)≤Real.cos (Geometry.Basic.VectorAngle.angle p q) := by
     apply le_of_mul_le_mul_left ?_ (mul_pos hp hq)
     nlinarith [sq_nonneg (x-y)]
   have hh := Real.arccos_le_arccos hcos
-  rw [Real.arccos_cos (VectorAngle.angle_mem_Icc p q).1
-    (VectorAngle.angle_mem_Icc p q).2,
+  rw [Real.arccos_cos (Geometry.Basic.VectorAngle.angle_mem_Icc p q).1
+    (Geometry.Basic.VectorAngle.angle_mem_Icc p q).2,
     Real.arccos_cos (by linarith : 0≤α+β) (by linarith : α+β≤Real.pi)] at hh
   exact hh
 
 theorem angle_le_of_asymmetric_lower {p q : Point} {b₀ b₁ : ℝ}
     (hb₀ : 0<b₀) (hb₁ : 0<b₁) (hp : b₀≤length p) (hq : b₁≤length q)
     (hs₀ : edgeLength p q/2≤b₀) (hs₁ : edgeLength p q/2≤b₁) :
-    VectorAngle.angle p q≤Real.arcsin ((edgeLength p q/2)/b₀)+
+    Geometry.Basic.VectorAngle.angle p q≤Real.arcsin ((edgeLength p q/2)/b₀)+
       Real.arcsin ((edgeLength p q/2)/b₁) := by
   have h := angle_le_arcsin_endpoints (hb₀.trans_le hp) (hb₁.trans_le hq)
     (hs₀.trans hp) (hs₁.trans hq)
@@ -326,7 +328,7 @@ theorem arc_witness_norm {e c w : Point} {r a : ℝ}
     (hp : sqDist (arcPlus e (Real.pi*a)) c≤r^2)
     (hm : sqDist (arcMinus e (Real.pi*a)) c≤r^2)
     (hw : sqDist w c≤r^2) : outerRadius r a-r≤length w := by
-  have h := ArcCommonPoint.common_point_projection he hr hp hm hw
+  have h := Geometry.Circle.ArcCommonPoint.common_point_projection he hr hp hm hw
   have he1 : length e=1 := by unfold length; rw [he]; norm_num
   have hdot := dot_le_length_mul w e
   rw [he1,mul_one] at hdot
@@ -419,7 +421,7 @@ theorem arc_segment_F {e c w p q : Point} {r a : ℝ}
     (hw : sqDist w c≤r^2) (hp : sqDist w p≤r^2) (hq : sqDist w q≤r^2) :
     viewShare p q≤F r a := by
   apply (arc_segment_E he hr hbound ha hplus hminus hw hp hq).trans
-  simpa [F,basicCapacity,BasicKind.shift,BasicKind.span] using
+  simpa [F,basicCapacity,DiskCovering.Energy.SupportCapacity.BasicKind.shift,DiskCovering.Energy.SupportCapacity.BasicKind.span] using
     (lengthE_le_profile (radial_bounds hr hbound ha).2.2.2.2
       (normalizedLength_mem hr hp hq))
 
@@ -442,19 +444,19 @@ theorem arc_segment_H {e c w p q : Point} {r a : ℝ}
     (show normalizedLength r p q/2≤1 by linarith [hℓ.2]) hH
   have hchord := lengthJ_le_chord hT hℓ
   have h := arc_segment_J he hr hbound ha hplus hminus hw hp hq
-  simp only [H,basicCapacity,BasicKind.shift,BasicKind.span,Nat.cast_ofNat,Nat.cast_one]
+  simp only [H,basicCapacity,DiskCovering.Energy.SupportCapacity.BasicKind.shift,DiskCovering.Energy.SupportCapacity.BasicKind.span,Nat.cast_ofNat,Nat.cast_one]
   nlinarith
 
 theorem boundary_arc_endpoint_bounds
     {n : ℕ} {centers : Fin n → Point} {r : ℝ}
     (C : BoundaryCycle centers) (hc : covers n centers r) (i : Fin C.count) :
-    sqDist (arcPlus (arcMidpoint C i) (Real.pi*C.arcShare i)) (centers (C.owner i))≤r^2 ∧
-    sqDist (arcMinus (arcMidpoint C i) (Real.pi*C.arcShare i)) (centers (C.owner i))≤r^2 := by
+    sqDist (arcPlus (arcMidpoint C i) (Real.pi*(UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)) (centers (C.owner i))≤r^2 ∧
+    sqDist (arcMinus (arcMidpoint C i) (Real.pi*(UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)) (centers (C.owner i))≤r^2 := by
   constructor
-  · dsimp only [arcMidpoint,BoundaryCycle.arcShare]
+  · dsimp only [arcMidpoint,UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare]
     rw [←arc_plus_midpoint]
     exact cell_distance_le hc (C.arc_endpoints i).2
-  · dsimp only [arcMidpoint,BoundaryCycle.arcShare]
+  · dsimp only [arcMidpoint,UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare]
     rw [←arc_minus_midpoint]
     exact cell_distance_le hc (C.arc_endpoints i).1
 
@@ -465,13 +467,13 @@ theorem boundary_neighbor_radial
     {n : ℕ} {centers : Fin n → Point} {r : ℝ}
     (C : BoundaryCycle centers) (hc : covers n centers r) (hr : 0<r)
     (i : Fin C.count) (j : Fin n) (hij : VoronoiAdjacent centers (C.owner i) j) :
-    r*(radialT r (C.arcShare i)-2)≤length (centers j) := by
+    r*(radialT r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)-2)≤length (centers j) := by
   obtain ⟨_,w,hwo,hwj⟩ := hij
   have hend := boundary_arc_endpoint_bounds C hc i
   have hwfar := arc_witness_norm (boundaryPoint_sqNorm _) hr.le hend.1 hend.2
     (cell_distance_le hc hwo)
   have hj := length_lower_of_near hwfar (length_le_of_sq_le hr.le (cell_distance_le hc hwj))
-  have ht : outerRadius r (C.arcShare i)=r*radialT r (C.arcShare i) := by
+  have ht : outerRadius r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)=r*radialT r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i) := by
     unfold radialT
     field_simp [hr.ne']
   rw [ht] at hj
@@ -489,12 +491,12 @@ theorem boundary_chord_capacity_J
     (hjq : VoronoiAdjacent centers (C.owner j) q)
     (hpq : VoronoiAdjacent centers p q) :
     viewShare (centers p) (centers q)≤
-      (lengthCapacity .J (radialT r (C.arcShare i)) (normalizedLength r (centers p) (centers q))+
-       lengthCapacity .J (radialT r (C.arcShare j)) (normalizedLength r (centers p) (centers q)))/2 := by
-  let T₀ := radialT r (C.arcShare i)
-  let T₁ := radialT r (C.arcShare j)
-  have hT₀ : 3<T₀ := (radial_bounds hr hbound (C.arcShare_physical h hR hc i)).2.2.2.2
-  have hT₁ : 3<T₁ := (radial_bounds hr hbound (C.arcShare_physical h hR hc j)).2.2.2.2
+      (lengthCapacity .J (radialT r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)) (normalizedLength r (centers p) (centers q))+
+       lengthCapacity .J (radialT r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) j)) (normalizedLength r (centers p) (centers q)))/2 := by
+  let T₀ := radialT r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)
+  let T₁ := radialT r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) j)
+  have hT₀ : 3<T₀ := (radial_bounds hr hbound ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C) h hR hc i)).2.2.2.2
+  have hT₁ : 3<T₁ := (radial_bounds hr hbound ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C) h hR hc j)).2.2.2.2
   have hbp := boundary_neighbor_radial C hc hr i p hip
   have hbq := boundary_neighbor_radial C hc hr j q hjq
   obtain ⟨_,w,hwp,hwq⟩ := hpq
@@ -534,22 +536,22 @@ theorem boundary_face_capacity
     (i : Fin C.count) (f : VoronoiFace centers) (hi : C.owner i∈f.val)
     (a b : Fin n) (ha : a∈f.val) (hb : b∈f.val) (kind : PricedKind) :
     viewShare (centers a) (centers b)≤
-      lengthCapacity kind (radialT r (C.arcShare i))
+      lengthCapacity kind (radialT r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i))
         (normalizedLength r (centers a) (centers b)) := by
   let e := boundaryPoint ((C.turns i.castSucc+C.turns i.succ)/2)
   have he : sqNorm e=1 := boundaryPoint_sqNorm _
-  have hplus : sqDist (arcPlus e (Real.pi*C.arcShare i)) (centers (C.owner i))≤r^2 := by
-    dsimp only [e,BoundaryCycle.arcShare]
+  have hplus : sqDist (arcPlus e (Real.pi*(UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)) (centers (C.owner i))≤r^2 := by
+    dsimp only [e,UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare]
     rw [←arc_plus_midpoint]
     exact cell_distance_le hc (C.arc_endpoints i).2
-  have hminus : sqDist (arcMinus e (Real.pi*C.arcShare i)) (centers (C.owner i))≤r^2 := by
-    dsimp only [e,BoundaryCycle.arcShare]
+  have hminus : sqDist (arcMinus e (Real.pi*(UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i)) (centers (C.owner i))≤r^2 := by
+    dsimp only [e,UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare]
     rw [←arc_minus_midpoint]
     exact cell_distance_le hc (C.arc_endpoints i).1
   have hw := cell_distance_le hc (f.witness_mem h.no_three_collinear _ hi)
   have hpa := cell_distance_le hc (f.witness_mem h.no_three_collinear a ha)
   have hpb := cell_distance_le hc (f.witness_mem h.no_three_collinear b hb)
-  have haDomain := C.arcShare_physical h hR hc i
+  have haDomain := (UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C) h hR hc i
   cases kind
   · exact arc_segment_E he hr hbound haDomain hplus hminus hw hpa hpb
   · exact arc_segment_J he hr hbound haDomain hplus hminus hw hpa hpb
@@ -560,14 +562,14 @@ theorem boundary_face_basic_F
     (hc : covers n centers r) (hr : 0<r) (hbound : 17*r^2≤1)
     (i : Fin C.count) (f : VoronoiFace centers) (hi : C.owner i∈f.val)
     (a b : Fin n) (ha : a∈f.val) (hb : b∈f.val) :
-    viewShare (centers a) (centers b)≤F r (C.arcShare i) := by
+    viewShare (centers a) (centers b)≤F r ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C) i) := by
   have hpa := cell_distance_le hc (f.witness_mem h.no_three_collinear a ha)
   have hpb := cell_distance_le hc (f.witness_mem h.no_three_collinear b hb)
   apply (boundary_face_capacity C h hR hc hr hbound i f hi a b ha hb .E).trans
-  simpa [F,basicCapacity,BasicKind.shift,BasicKind.span] using
-    (lengthE_le_profile (radial_bounds hr hbound (C.arcShare_physical h hR hc i)).2.2.2.2
+  simpa [F,basicCapacity,DiskCovering.Energy.SupportCapacity.BasicKind.shift,DiskCovering.Energy.SupportCapacity.BasicKind.span] using
+    (lengthE_le_profile (radial_bounds hr hbound ((UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare_physical C) h hR hc i)).2.2.2.2
       (normalizedLength_mem hr hpa hpb))
 
 
 end
-end DiskCovering.SupportCapacityGeometry
+end DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry

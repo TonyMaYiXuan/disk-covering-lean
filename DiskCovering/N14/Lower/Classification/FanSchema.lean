@@ -7,8 +7,9 @@ meta import DiskCovering.N14.Lower.Classification.ModelInput
 /-! A pure finite bridge from the proved four contiguous fan blocks to
 their complete original semantic face tables. This checker handles only
 the ten already retained semantic rows, not geometric configurations. -/
-namespace DiskCovering.N14.Classification.FanSchema
-open ModelTransport ModelInput
+namespace DiskCovering.N14.Lower.Classification.FanSchema
+open Geometry.Basic (length)
+open DiskCovering.N14.Lower.Classification.ModelTransport DiskCovering.N14.Lower.Classification.ModelInput
 
 def blockPrefix (k : List ℕ) (j : ℕ) : ℕ := (k.take j).sum
 
@@ -51,4 +52,4 @@ theorem target_cases {row : FanRow} (hrow : row∈fanRows) :
     native_decide
   exact of_decide_eq_true (List.all_eq_true.mp h row hrow)
 
-end DiskCovering.N14.Classification.FanSchema
+end DiskCovering.N14.Lower.Classification.FanSchema

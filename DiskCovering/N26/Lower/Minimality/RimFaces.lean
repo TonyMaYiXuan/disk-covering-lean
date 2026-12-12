@@ -5,10 +5,12 @@ public import DiskCovering.N26.Lower.Minimality.OwnerTurns
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open Geometry.Basic (cross)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiFaceOrientation
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
 open scoped BigOperators Classical
 noncomputable section
 
@@ -16,13 +18,13 @@ noncomputable section
 def outerFace {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (C : BoundaryCycle c) (h : NormalizedCover c r) (hr : r < 1/2)
     (i : Fin C.count) : VoronoiFace c :=
-  (BoundaryFaceOrientation.outer_edge_face C h hr i).choose
+  (Geometry.Radial.BoundaryFaceOrientation.outer_edge_face C h hr i).choose
 
 theorem edge_in_outerFace {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (C : BoundaryCycle c) (h : NormalizedCover c r) (hr : r < 1/2)
     (i : Fin C.count) :
     (C.owner i,C.owner (C.next i)) ∈ directedEdges (positiveTriangle (outerFace C h hr i)) :=
-  (BoundaryFaceOrientation.outer_edge_face C h hr i).choose_spec
+  (Geometry.Radial.BoundaryFaceOrientation.outer_edge_face C h hr i).choose_spec
 
 /-- If every triangle has an interior site, different boundary edges are assigned
 different actual faces. This condition holds in particular in the chord-free case. -/
@@ -78,10 +80,10 @@ theorem fifteen_original_rim_angle_gap {n : ℕ} {c : Fin n → Point} {r : ℝ}
     (hB : C.count = 15)
     (hinner : ∀ f : VoronoiFace c, ∃ z ∈ f.val, z ∉ unitBoundaryCells c) :
     (∑ f ∈ originalRimFaces C h hr,
-      ∑ z ∈ TwoLayerBoundaryCount.interiorSites c, corner z f) -
+      ∑ z ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites c, corner z f) -
       (∑ f ∈ (Finset.univ \ originalRimFaces C h hr), (Real.pi -
-        ∑ z ∈ TwoLayerBoundaryCount.interiorSites c, corner z f)) = 2 * Real.pi :=
+        ∑ z ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites c, corner z f)) = 2 * Real.pi :=
   fifteen_rim_angle_gap C h hr hB _ ((originalRimFaces_card C h hr hinner).trans hB)
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

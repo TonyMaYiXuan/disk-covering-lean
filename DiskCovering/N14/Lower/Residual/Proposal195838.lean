@@ -6,7 +6,9 @@ meta import DiskCovering.N14.Lower.Residual.ProposalCertificate
 meta import DiskCovering.Geometry.Rod.IndexedRodTable
 
 @[expose] public section
-namespace DiskCovering.N14.Residual.Proposal.Model195838
+namespace DiskCovering.N14.Lower.Residual.Proposal.Model195838
+open Geometry.Basic (length length_vsub_swap vsub)
+open Energy.Graph (weightedEnergy)
 
 -- SOURCE_SHA256: b509c5797f9680bc28cc893e550034a32fef4d8d9e7edd7a259faf0becce5971
 -- Anchor rows are the identity; every other row is the original exact
@@ -27,8 +29,8 @@ theorem actual_check : check actual = true := by native_decide
 theorem source_binding : ∀ k,
     let pair := ((actual.sourceNode (actual.edges k).1).val,
       (actual.sourceNode (actual.edges k).2).val)
-    pair ∈ IndexedRodTable.orderedEdges 11 14 faces id (fun u v => (u,v)) ∨
-    (pair.2,pair.1) ∈ IndexedRodTable.orderedEdges 11 14 faces id (fun u v => (u,v)) := by
+    pair ∈ Geometry.Rod.IndexedRodTable.orderedEdges 11 14 faces id (fun u v => (u,v)) ∨
+    (pair.2,pair.1) ∈ Geometry.Rod.IndexedRodTable.orderedEdges 11 14 faces id (fun u v => (u,v)) := by
   native_decide
 
 theorem anchor_binding : ∀ j, (actual.sourceNode (actual.anchor j)).val = j.val := by
@@ -54,14 +56,14 @@ theorem source_energy_lower (source : ℕ → Point) (rho : ℝ)
     rw [anchor_binding]
   · intro k
     have htable (pair : ℕ × ℕ)
-        (hp : pair ∈ IndexedRodTable.orderedEdges 11 14 faces id (fun u v => (u,v))) :
+        (hp : pair ∈ Geometry.Rod.IndexedRodTable.orderedEdges 11 14 faces id (fun u v => (u,v))) :
         length (vsub (source pair.1) (source pair.2)) ≤ rho :=
-      IndexedRodTable.length_le 11 14 faces id (fun u v => (u,v)) source rho
+      Geometry.Rod.IndexedRodTable.length_le 11 14 faces id (fun u v => (u,v)) source rho
         (fun _ _ => rfl) owner nextOwner face
-        ((IndexedRodTable.mem_orderedEdges 11 14 faces id (fun u v => (u,v)) pair).mp hp)
+        ((Geometry.Rod.IndexedRodTable.mem_orderedEdges 11 14 faces id (fun u v => (u,v)) pair).mp hp)
     rcases source_binding k with h | h
     · exact htable _ h
     · rw [length_vsub_swap]
       exact htable _ h
 
-end DiskCovering.N14.Residual.Proposal.Model195838
+end DiskCovering.N14.Lower.Residual.Proposal.Model195838

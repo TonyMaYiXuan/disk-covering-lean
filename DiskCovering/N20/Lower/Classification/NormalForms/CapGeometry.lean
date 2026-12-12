@@ -9,9 +9,10 @@ responsibility block and its full complementary block are counted.  These
 lemmas precede outer-cap extraction: they do not assume a finite cap word,
 a normal-form table, or the desired maximum number of deleted owners. -/
 
-namespace DiskCovering.N20.Classification.NormalForms.WindowGeometry
+namespace DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry
+open Geometry.Basic (dot dot_le_length_mul length vsub)
 
-open UnitDiskVoronoi Forest AngularGeometry
+open Geometry.UnitDiskVoronoi Residual.Forest DiskCovering.N20.Lower.Classification.AngularGeometry
 
 theorem complement_budget {n : ℕ} (u : Fin n → ℝ)
     (hn : 11 ≤ n ∧ n ≤ 13) (hu : OrderedAngles u) (p : ℤ) (span : ℕ)
@@ -117,4 +118,4 @@ theorem cap_owner_positive {lo hi t r : ℝ} {center : Point}
   have hrhalf : radiusUpper < 1/2 := radiusUpper_lt_half
   linarith
 
-end DiskCovering.N20.Classification.NormalForms.WindowGeometry
+end DiskCovering.N20.Lower.Classification.NormalForms.WindowGeometry

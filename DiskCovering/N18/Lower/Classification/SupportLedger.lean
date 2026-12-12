@@ -1,14 +1,13 @@
 module
 
 public import DiskCovering.N18.Lower.Classification.SupportLedgerData
-meta import DiskCovering.N18.Lower.Classification.SupportLedgerData
 public import DiskCovering.N18.Lower.Classification.SupportLedgerLow
-meta import DiskCovering.N18.Lower.Classification.SupportLedgerLow
 public import DiskCovering.N18.Lower.Classification.SupportLedgerHigh
-meta import DiskCovering.N18.Lower.Classification.SupportLedgerHigh
 public import DiskCovering.N18.Lower.Classification.CapacityData
-meta import DiskCovering.N18.Lower.Classification.CapacityData
 public import DiskCovering.N18.Lower.Classification.StructureArithmetic
+meta import DiskCovering.N18.Lower.Classification.SupportLedgerData
+meta import DiskCovering.N18.Lower.Classification.SupportLedgerLow
+meta import DiskCovering.N18.Lower.Classification.SupportLedgerHigh
 meta import DiskCovering.N18.Lower.Classification.StructureArithmetic
 
 @[expose] public section
@@ -20,10 +19,11 @@ Each affine bound holds on the entire physical F domain. The final finite
 check ranges over integer counts and uses the bounds on the actual angles.
 -/
 
-namespace DiskCovering.N18.Classification.SupportLedger
+namespace DiskCovering.N18.Lower.Classification.SupportLedger
+open Root (arcCapA)
 
 open scoped BigOperators
-open Capacity
+open DiskCovering.N18.Lower.Classification.Capacity
 
 def linePrice : Fin 4 → ℚ := ![0,7/10,3/2,2]
 def lineIntercept : Fin 4 → ℚ := ![12151/50000,129/500,3053/10000,173/500]
@@ -34,10 +34,10 @@ theorem linePrice_nonneg (line : Fin 4) : 0≤linePrice line := by
 theorem line_support (line : Fin 4) (a : ℝ) (ha : a∈domain .F) :
     value .F a+(linePrice line : ℝ)*a<(lineIntercept line : ℝ) := by
   fin_cases line
-  · simpa [linePrice,lineIntercept] using SupportLedgerData.F_global_upper a ha
-  · simpa [linePrice,lineIntercept] using SupportLedgerLow.support a ha
-  · simpa [linePrice,lineIntercept] using CapacityData.line0_sound a ha
-  · simpa [linePrice,lineIntercept] using SupportLedgerHigh.support a ha
+  · simpa [linePrice,lineIntercept] using DiskCovering.N18.Lower.Classification.SupportLedgerData.F_global_upper a ha
+  · simpa [linePrice,lineIntercept] using DiskCovering.N18.Lower.Classification.SupportLedgerLow.support a ha
+  · simpa [linePrice,lineIntercept] using DiskCovering.N18.Lower.Classification.CapacityData.line0_sound a ha
+  · simpa [linePrice,lineIntercept] using DiskCovering.N18.Lower.Classification.SupportLedgerHigh.support a ha
 
 /-- The selected owners are a set, so their boundary responsibility is
 charged once. `k-K` bounds the number of repeated owners; it is not the
@@ -124,4 +124,4 @@ theorem strict_count_bound {B k : ℕ}
   rw [hcast]
   linarith
 
-end DiskCovering.N18.Classification.SupportLedger
+end DiskCovering.N18.Lower.Classification.SupportLedger

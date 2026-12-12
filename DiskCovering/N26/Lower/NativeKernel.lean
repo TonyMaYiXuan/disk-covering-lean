@@ -8,7 +8,7 @@ module
 3. Exact integer Hermitian Schur checker (`B16.K9.Signed.Model` and friends).
 -/
 
-namespace DiskCovering.N26.NativeKernel
+namespace DiskCovering.N26.Lower.NativeKernel
 
 /-! ## Part 1: B16 Ring Metric (26-vertex Bitmask BFS + 16×16 Floyd-Warshall) -/
 
@@ -656,4 +656,4 @@ def ldlCheck15 (a : Array Int) : Bool :=
   let st := ldlRun15Aux A 15 (initL, initD)
   ldlCheckUnitLowerAux st.1 15 && ldlCheckFactorAux A st.1 st.2 15 && ldlCheckPivotsAux st.2 15
 
-end DiskCovering.N26.NativeKernel
+end DiskCovering.N26.Lower.NativeKernel

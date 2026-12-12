@@ -8,8 +8,10 @@ public import DiskCovering.N14.Lower.Classification.FanArc
 /-! The complete virtual inner word on the original eleven-owner circle.
 The two edge slots around an isolated ear carry the same bridge inner label.
 Exactly the three actual BII guards change the word. -/
-namespace DiskCovering.N14.Classification.B11MixedWord
-open UnitDiskVoronoi SmallCore B11Faces
+namespace DiskCovering.N14.Lower.Classification.B11MixedWord
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_vsub_swap length_vsub_triangle vsub)
+open DiskCovering.Geometry.UnitDiskVoronoi (VoronoiCell cell_distance_le)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N14.Lower.Classification.SmallCore DiskCovering.N14.Lower.Classification.B11Faces
 noncomputable section
 variable {ρ : ℝ} {D : ActualBoundaryData ρ}
 variable (K : TriangleCore D) (hρ : ρ<radiusMajorant) (hB : D.boundaryCount=11)
@@ -28,7 +30,7 @@ theorem guard_inner_options (j : Fin 3) {x : Fin D.prepared.m}
   have hxi : x≠D.cycle.owner i := by
     intro he
     exact hx (he.symm ▸ D.cycle.owner_boundary i)
-  obtain ⟨f,hfg,hxf',hif⟩ := ActualPairSupport.other_face_of_inner
+  obtain ⟨f,hfg,hxf',hif⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.other_face_of_inner
     D.prepared.toPreparedCover (guardFace K j) hxi hxf (K.edge j).guard_mem hx
   rcases D.mixed_face_options K hρ hB i f hx hxf' hif with ⟨k,hk⟩ | hk | hk
   · have hkj : k=j := guard_unique_at_owner K hρ i
@@ -71,7 +73,7 @@ theorem change_has_guard (i : Fin D.boundaryCount)
   have hxi : word hρ hB i≠D.cycle.owner i := by
     intro he
     exact hxinner (he.symm ▸ D.cycle.owner_boundary i)
-  obtain ⟨f,hfi,hxf,hif⟩ := ActualPairSupport.other_face_of_inner
+  obtain ⟨f,hfi,hxf,hif⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.other_face_of_inner
     D.prepared.toPreparedCover (D.ringFace hρ hB i) hxi
     (D.ringInner_mem hρ hB i) (D.ringFace_left hρ hB i hni) hxinner
   rcases D.mixed_face_options K hρ hB i f hxinner hxf hif with ⟨j,hj⟩ | hj | hj
@@ -99,9 +101,9 @@ theorem all_inner_neighbors (i : Fin D.boundaryCount) {x : Fin D.prepared.m}
     (hx : x∉D.prepared.toPreparedCover.boundaryOwners)
     (hadj : VoronoiAdjacent D.prepared.center x (D.cycle.owner i)) :
     x=word hρ hB (D.previous i) ∨ x=word hρ hB i := by
-  obtain ⟨f,_,_,hxf,hif,_,_⟩ := ActualPairSupport.two_faces_of_no_boundary_pair
+  obtain ⟨f,_,_,hxf,hif,_,_⟩ := DiskCovering.N14.Lower.Geometry.ActualPairSupport.two_faces_of_no_boundary_pair
     D.prepared.toPreparedCover hadj
-    (ActualPairSupport.no_boundary_pair_of_inner D.prepared.toPreparedCover hx)
+    (DiskCovering.N14.Lower.Geometry.ActualPairSupport.no_boundary_pair_of_inner D.prepared.toPreparedCover hx)
   rcases D.mixed_face_options K hρ hB i f hx hxf hif with ⟨j,hj⟩ | hj | hj
   · have hi' := (guardFace_outer_members K j i).1 (hj ▸ hif)
     simpa only [← hi'] using guard_inner_options K hρ hB j hx (hj ▸ hxf)
@@ -175,14 +177,14 @@ theorem word_three_anchors (i : Fin D.boundaryCount) :
       exact h
   by_cases hi : D.IsEar i
   · have hf : D.ringFace hρ hB i=D.bridgeFace hρ hB i hi := by
-      simp only [ActualBoundaryData.ringFace,dite_eq_left hi]
+      simp only [DiskCovering.N14.Lower.Classification.ActualBoundaryData.ringFace,dite_eq_left hi]
     have hp := near (D.previous i) (by rw [hf]; exact (D.bridgeFace_spec hρ hB i hi).2.1)
     have hn := near (D.cycle.next i) (by rw [hf]; exact (D.bridgeFace_spec hρ hB i hi).2.2)
     rw [D.next_previous] at hp
     exact ⟨hp.2,hn.1,hn.2⟩
   by_cases hn : D.IsEar (D.cycle.next i)
   · have hf : D.ringFace hρ hB i=D.bridgeFace hρ hB (D.cycle.next i) hn := by
-      simp only [ActualBoundaryData.ringFace,dite_eq_right hi,dite_eq_left hn]
+      simp only [DiskCovering.N14.Lower.Classification.ActualBoundaryData.ringFace,dite_eq_right hi,dite_eq_left hn]
     have hp := near i (by
       rw [hf]
       simpa only [D.previous_next] using (D.bridgeFace_spec hρ hB _ hn).2.1)
@@ -194,4 +196,4 @@ theorem word_three_anchors (i : Fin D.boundaryCount) :
     exact ⟨hp.1,hq.1,hq.2⟩
 
 end
-end DiskCovering.N14.Classification.B11MixedWord
+end DiskCovering.N14.Lower.Classification.B11MixedWord

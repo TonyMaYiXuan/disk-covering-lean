@@ -8,9 +8,9 @@ public import DiskCovering.N23.Lower.Classification.B14PeeledFans
 /-! Repeated supports are adjacent also when B14 has an outer cap.
 Only the noncap fan-edge indexing is peeled.  The physical labels and all
 fourteen original circle-owner arcs remain unchanged. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -28,7 +28,7 @@ theorem peeled_support_equal_after_positive_fans (E : D.B14Ear)
   have hl0 : kj.castSucc=0 := Fin.ext rfl
   have horiginal : D.fanOwner hq ni ki.castSucc=D.fanOwner hq nj kj.castSucc := by
     rw [hk0,hl0,D.fanOwner_first,D.fanOwner_first]
-    simpa only [ni,nj,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
+    simpa only [ni,nj,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
   have hpeeled : E.fanPosition hq ⟨ni,ki⟩=E.fanPosition hq ⟨nj,kj⟩ := by
     apply E.owner_injective
     change E.owner (E.fanOwner hq ni ki.castSucc)=E.owner (E.fanOwner hq nj kj.castSucc)
@@ -93,4 +93,4 @@ theorem normalPair_of_collision_b14 (hz : ShellNeighbors D S)
     exact ⟨P,Or.inr ⟨rfl,rfl⟩⟩
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

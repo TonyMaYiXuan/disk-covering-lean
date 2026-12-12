@@ -4,7 +4,7 @@ public import DiskCovering.Exact.Root.ClosedBox
 
 @[expose] public section
 
-namespace DiskCovering.ClosedBox
+namespace DiskCovering.Exact.Root.ClosedBox
 
 /-- Interpret the endpoints of a rational certificate box in the real domain. -/
 def ofRat {n : ℕ} (lo hi : Fin n → ℚ) : ClosedBox n :=
@@ -30,4 +30,4 @@ theorem ofRat_split_covers {n : ℕ} (lo hi : Fin n → ℚ) (axis : Fin n) (cut
   rw [ofRat_left, ofRat_right]
   exact (ofRat lo hi).split_covers axis (cut : ℝ) hx
 
-end DiskCovering.ClosedBox
+end DiskCovering.Exact.Root.ClosedBox

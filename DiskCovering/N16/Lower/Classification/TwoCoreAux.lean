@@ -8,13 +8,14 @@ public import DiskCovering.Geometry.Rod.OwnerFaceRod
 
 /-! Every source auxiliary edge is an actual anchor or face-witness rod. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length length_vsub_swap vsub)
 
 open DiskCovering.N16.Root
 
 open DiskCovering
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -34,15 +35,15 @@ theorem twoCoreAuxiliary_rods (ρ : ℝ) (s : TwoCoreInput ρ) :
     ∀ e ∈ auxiliary s.B s.faces,
       length (vsub (twoCoreNode ρ s e.1) (twoCoreNode ρ s e.2)) ≤ ρ := by
   intro e he
-  let slot : OwnerFaceRod.Vertex (Fin s.B) ℕ (Fin s.faces.length) → ℕ
+  let slot : Geometry.Rod.OwnerFaceRod.Vertex (Fin s.B) ℕ (Fin s.faces.length) → ℕ
     | .anchor i => i.val
     | .center v => s.B + v
     | .face i => s.B + 16 + i.val
   let owns (i : Fin s.B) (v : ℕ) := v = i.val ∨ v = (next i).val
   let member (i : Fin s.faces.length) (v : ℕ) := v ∈ faceVertices (s.faces.get i)
-  have physical {a b} (h : OwnerFaceRod.Incidence owns member a b) :
+  have physical {a b} (h : Geometry.Rod.OwnerFaceRod.Incidence owns member a b) :
       length (vsub (twoCoreNode ρ s (slot a)) (twoCoreNode ρ s (slot b))) ≤ ρ := by
-    refine OwnerFaceRod.bound (twoCoreNode ρ s ∘ slot) (fun p q => length (vsub p q))
+    refine Geometry.Rod.OwnerFaceRod.bound (twoCoreNode ρ s ∘ slot) (fun p q => length (vsub p q))
       length_vsub_swap ?_ (twoCoreNode_face_nat_rod ρ s) h
     intro i v hv
     change v = i.val ∨ v = (next i).val at hv
@@ -57,4 +58,4 @@ theorem twoCoreAuxiliary_rods (ρ : ℝ) (s : TwoCoreInput ρ) :
     simpa [Face.sites, faceVertices] using hv
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

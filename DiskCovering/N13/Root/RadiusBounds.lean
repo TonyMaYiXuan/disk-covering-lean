@@ -1,15 +1,15 @@
 module
 
-public import DiskCovering.N13.Root.Existence
+public import DiskCovering.N13.Configuration
 meta import DiskCovering.N13.Root.Checker
 meta import DiskCovering.N13.Root.Input
 meta import DiskCovering.N13.Root.Existence
+meta import DiskCovering.N13.Root.Isolation
+meta import DiskCovering.N13.Configuration
 
 @[expose] public section
 
 namespace DiskCovering.N13
-
-noncomputable def radius : ℝ := Real.sqrt (Root.exactRoot 62)
 
 private theorem interval_square :
     ((34664545692738964346786973819387878953718745 : ℚ) / 10^44)^2 ≤ Root.midpointQ 62 - Root.boxWidth ∧
@@ -31,6 +31,10 @@ theorem radius_bounds :
   have hu := Real.sqrt_le_sqrt square_bounds.2
   rw [Real.sqrt_sq (by norm_num)] at hl hu
   exact ⟨le_trans (by norm_num) hl, le_trans hu (by norm_num)⟩
+
+/-- Positivity of the optimal covering radius. -/
+public theorem radius_pos : 0 < radius :=
+  lt_of_lt_of_le (by norm_num : (0 : ℝ) < 0.34664545692738964346) radius_bounds.1
 
 theorem radius_sq : radius ^ 2 = Root.exactRoot 62 :=
   Real.sq_sqrt ((sq_nonneg _).trans square_bounds.1)

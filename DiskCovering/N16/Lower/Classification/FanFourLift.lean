@@ -10,11 +10,12 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreAnchorWindow
 guards. A certificate may also name an anchor reached from either incident
 owner, as long as it stays in the checked span of the same fan. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -184,4 +185,4 @@ theorem fan_four_lift (ρ : ℝ) (s : TwoCoreInput ρ) (hB : s.B = 12)
         (37566/200000)*(2*Real.pi) by linarith [hw])
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

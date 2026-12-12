@@ -11,9 +11,10 @@ one endpoint to use a sharper marked estimate without charging a second
 full disk cap.  Negative traversal and zero angular increment are included.
 -/
 
-namespace DiskCovering.AngularSegment
+namespace DiskCovering.Geometry.Rod.AngularSegment
+open DiskCovering.Geometry.Basic (blend blend_linear cross dot length length_nonneg vsmul)
 
-open PolarChordDistance RelativeBoundaryAngle DiskRayCone UnitDiskVoronoi
+open Wheel.PolarChordDistance Wheel.RelativeBoundaryAngle CentralPatch.DiskRayCone DiskCovering.Geometry.UnitDiskVoronoi
 noncomputable section
 
 theorem lift_open_window {p : Point} {a : ℝ}
@@ -45,7 +46,7 @@ theorem cross_nonneg_of_lift_le {p q : Point} {a : ℝ}
   have ht : angleLift q a-angleLift p a ∈ Set.Icc (0 : ℝ) Real.pi :=
     ⟨sub_nonneg.mpr horder, by linarith [hpw.1,hqw.2]⟩
   have hs := Real.sin_nonneg_of_nonneg_of_le_pi ht.1 ht.2
-  rw [angleLift_represents hp, angleLift_represents hq, FiniteSectorPacking.cross_polar]
+  rw [angleLift_represents hp, angleLift_represents hq, FiniteComplex.FiniteSectorPacking.cross_polar]
   exact mul_nonneg (mul_nonneg (length_nonneg p) (length_nonneg q)) hs
 
 theorem lift_le_of_cross_nonneg {p q : Point} {a : ℝ}
@@ -65,7 +66,7 @@ theorem lift_le_of_cross_nonneg {p q : Point} {a : ℝ}
   have hformula : cross p q=length p*length q*
       Real.sin (angleLift q a-angleLift p a) := by
     conv_lhs => rw [angleLift_represents hp, angleLift_represents hq,
-      FiniteSectorPacking.cross_polar]
+      FiniteComplex.FiniteSectorPacking.cross_polar]
   have hprod : 0 < length p*length q :=
     mul_pos (length_pos_of_projection hp) (length_pos_of_projection hq)
   have hnegative := mul_neg_of_pos_of_neg hprod hsinneg
@@ -150,7 +151,7 @@ theorem segment_cap {p q : Point} {a t scale u A B W : ℝ}
     (hray : blend t p q=vsmul scale (boundaryPoint u))
     (hpA : |angleLift p a-a| ≤ A) (hqB : |angleLift q a-a| ≤ B)
     (hwidth : A+B ≤ 2*Real.pi*W) :
-    FiniteCircularCaps.PeriodicCap (segmentCapCenter p q a) W u := by
+    FiniteComplex.FiniteCircularCaps.PeriodicCap (segmentCapCenter p q a) W u := by
   have hdiff : |angleLift p a-angleLift q a| ≤ A+B := by
     calc
       _ = |(angleLift p a-a)+(a-angleLift q a)| := by congr 1; ring
@@ -164,4 +165,4 @@ theorem segment_cap {p q : Point} {a t scale u A B W : ℝ}
     (angleLift_represents (blend_projection_pos hp hq ht0 ht1)) hray hscale hwindow
 
 end
-end DiskCovering.AngularSegment
+end DiskCovering.Geometry.Rod.AngularSegment

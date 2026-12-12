@@ -9,10 +9,10 @@ cosine domain.  Atoms are genuine gap bounds and checked original rod paths.
 The whole-circle equality is retained with an unrestricted rational multiplier.
 -/
 
-namespace DiskCovering.N17.Residual.Roles
+namespace DiskCovering.N17.Lower.Residual.Roles
 
 open scoped BigOperators
-open DiskCovering.Exact.SparseGram
+open Energy.Graph.Exact.SparseGram
 
 noncomputable def linear {b : Nat} (c : Fin b → ℚ) (gap : Fin b → ℝ) : ℝ :=
   ∑ j,(c j : ℝ)*gap j
@@ -162,4 +162,4 @@ theorem Bundle.bound_sound (B : Bundle) (input : Input) (hB : B.check input=true
   rw [he] at h
   exact h.trans (by exact_mod_cast hrhs)
 
-end DiskCovering.N17.Residual.Roles
+end DiskCovering.N17.Lower.Residual.Roles

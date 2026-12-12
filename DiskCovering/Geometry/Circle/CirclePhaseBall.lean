@@ -10,7 +10,8 @@ rationally checked midpoint per arc and a global chord bound.  It does not
 assume that the reference point is on the circle or that distinct phases
 are correlated. -/
 
-namespace DiskCovering.CirclePhaseBall
+namespace DiskCovering.Geometry.Circle.CirclePhaseBall
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqNorm vsub)
 
 open scoped BigOperators
 
@@ -101,8 +102,8 @@ instance (c : Certificate) : Decidable (scalarCheck c) :=
   by unfold scalarCheck; infer_instance
 
 def check (c : Certificate) : Bool :=
-  RationalTrig.checkCosTurn (midpoint c) c.cosLo c.cosHi &&
-  RationalTrig.checkSinTurn (midpoint c) c.sinLo c.sinHi &&
+  Exact.Interval.RationalTrig.checkCosTurn (midpoint c) c.cosLo c.cosHi &&
+  Exact.Interval.RationalTrig.checkSinTurn (midpoint c) c.sinLo c.sinHi &&
   decide (scalarCheck c)
 
 noncomputable def SourceContains (c : Certificate) (p : Point) : Prop :=
@@ -115,8 +116,8 @@ theorem check_midpoint_sound (c : Certificate) (hc : check c = true)
   have h := hc
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h with ⟨⟨hcos, hsin⟩, hscalar⟩
-  have hcR := RationalTrig.cosTurnBounds_sound (midpoint c) c.cosLo c.cosHi hcos
-  have hsR := RationalTrig.sinTurnBounds_sound (midpoint c) c.sinLo c.sinHi hsin
+  have hcR := Exact.Interval.RationalTrig.cosTurnBounds_sound (midpoint c) c.cosLo c.cosHi hcos
+  have hsR := Exact.Interval.RationalTrig.sinTurnBounds_sound (midpoint c) c.sinLo c.sinHi hsin
   rcases hscalar with ⟨_, _, _, _, hx0, hy0, hm0, hxl, hxh, hyl, hyh, hsq⟩
   rcases hp with ⟨hpx, hpy⟩
   have hpx' := abs_le.mp hpx
@@ -193,4 +194,4 @@ theorem sum_sqDist_le {n : ℕ} (c : Fin n → Certificate)
   push_cast
   exact Finset.sum_le_sum (fun i _ => check_sound (c i) (hc i) (u i) (hu i) (p i) (hp i))
 
-end DiskCovering.CirclePhaseBall
+end DiskCovering.Geometry.Circle.CirclePhaseBall

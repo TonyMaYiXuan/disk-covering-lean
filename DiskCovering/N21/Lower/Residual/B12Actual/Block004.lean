@@ -1,14 +1,14 @@
 module
 
-public import DiskCovering.N21.Lower.Residual.B12Checks
-meta import DiskCovering.N21.Lower.Residual.B12Checks
+public import DiskCovering.N21.Lower.Residual.B12Actual.Bucket
+meta import DiskCovering.N21.Lower.Residual.B12Actual.Bucket
 
 @[expose] public section
 
-namespace DiskCovering.N21.Residual.B12Actual
+namespace DiskCovering.N21.Lower.Residual.B12Actual
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem block4_checked : blockCheck 4 = true := by native_decide
 
-end DiskCovering.N21.Residual.B12Actual
+end DiskCovering.N21.Lower.Residual.B12Actual

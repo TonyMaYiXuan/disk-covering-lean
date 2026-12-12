@@ -5,7 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 @[expose] public section
 
-namespace DiskCovering.Interval
+namespace DiskCovering.Exact.Interval
 
 /-- Exact rational endpoints. Arithmetic checkers accept proposed outward
 bounds; their correctness never depends on the program proposing them. -/
@@ -102,4 +102,4 @@ theorem abs_le {a : Bounds} {x M : ℝ} (hx : Contains a x)
     (hl : -M ≤ (a.lo : ℝ)) (hu : (a.hi : ℝ) ≤ M) : |x| ≤ M :=
   _root_.abs_le.mpr ⟨hl.trans hx.1, hx.2.trans hu⟩
 
-end DiskCovering.Interval
+end DiskCovering.Exact.Interval

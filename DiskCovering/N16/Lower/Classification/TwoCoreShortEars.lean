@@ -7,12 +7,13 @@ public import DiskCovering.N16.Lower.Classification.TwoCoreBoundaryWeight
 
 /-! Exact actual-face contents of 2/3-step short caps. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16
-open DiskCovering.N16.Classification.Model
+open Root
+open DiskCovering.N16.Lower.Classification.Model
 open scoped BigOperators
 
 noncomputable section
@@ -428,4 +429,4 @@ theorem twoCoreShort_mid_no_inner_neighbor3 (ρ : ℝ) (s : TwoCoreInput ρ)
   norm_num at hzero
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

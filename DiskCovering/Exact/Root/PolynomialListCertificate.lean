@@ -11,7 +11,7 @@ public import Mathlib.Data.Bool.Basic
 Horner polynomial; finite list equality therefore certifies a polynomial
 identity without compiling Mathlib's noncomputable polynomial operations. -/
 
-namespace DiskCovering.PolynomialListCertificate
+namespace DiskCovering.Exact.Root.PolynomialListCertificate
 
 open Polynomial
 
@@ -127,4 +127,4 @@ theorem coeffEq_sound {R : Type*} [CommSemiring R] [DecidableEq R]
   have hpoly := congrArg denote heq
   simpa only [denote_append_zeros] using hpoly
 
-end DiskCovering.PolynomialListCertificate
+end DiskCovering.Exact.Root.PolynomialListCertificate

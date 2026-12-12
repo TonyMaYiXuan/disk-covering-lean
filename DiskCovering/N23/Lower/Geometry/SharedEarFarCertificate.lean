@@ -8,12 +8,13 @@ public import DiskCovering.Energy.SupportCapacity.SupportCapacityTangentCertific
 /-! One fixed-parameter profile: asin(3/(T+1/2))/pi. Its exact
 point and derivative gates reuse the supplied physical radial anchor. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarFarCertificate
+namespace DiskCovering.N23.Lower.Geometry.SharedEarFarCertificate
+open Root (gapCap upperRadiusQ)
 
-open SupportCapacity DiskCovering.Interval
+open Energy.SupportCapacity Exact.Interval
 
 structure Certificate where
-  base : TangentCertificate.Certificate
+  base : Energy.SupportCapacity.TangentCertificate.Certificate
   value : ℚ
   price : ℚ
   intercept : ℚ
@@ -22,7 +23,7 @@ structure Certificate where
   deriving DecidableEq,Repr
 
 def shifted (d : Certificate) : Bounds :=
-  addBounds (TangentCertificate.radial upperRadiusQ d.base) (pointBounds (1/2))
+  addBounds (Energy.SupportCapacity.TangentCertificate.radial upperRadiusQ d.base) (pointBounds (1/2))
 
 def radicand (d : Certificate) : Bounds :=
   subBounds (nonnegativePowBounds (shifted d) 2) (pointBounds 9)
@@ -31,7 +32,7 @@ def denominator (d : Certificate) : Bounds := mulBounds (mulBounds d.base.root (
 
 def negativeSlope (d : Certificate) : Bounds :=
   mulBounds (scaleBounds (mulBounds d.base.sinAnchor
-    (TangentCertificate.radial upperRadiusQ d.base)) 3) (positiveInvBounds (denominator d))
+    (Energy.SupportCapacity.TangentCertificate.radial upperRadiusQ d.base)) 3) (positiveInvBounds (denominator d))
 
 def slopeError (d : Certificate) : Bounds :=
   mulBounds (subBounds (pointBounds d.price) (negativeSlope d))
@@ -48,14 +49,14 @@ instance (d : Certificate) : Decidable (Facts d) := by
   infer_instance
 
 def check (d : Certificate) : Bool :=
-  TangentCertificate.check upperRadiusQ gapCap d.base &&
-    TangentCertificate.checkSinPi d.value d.sinValue && decide (Facts d)
+  Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d.base &&
+    Energy.SupportCapacity.TangentCertificate.checkSinPi d.value d.sinValue && decide (Facts d)
 
 theorem check_parts {d : Certificate} (h : check d=true) :
-    TangentCertificate.check upperRadiusQ gapCap d.base=true ∧
-    TangentCertificate.checkSinPi d.value d.sinValue=true ∧ Facts d := by
+    Energy.SupportCapacity.TangentCertificate.check upperRadiusQ gapCap d.base=true ∧
+    Energy.SupportCapacity.TangentCertificate.checkSinPi d.value d.sinValue=true ∧ Facts d := by
   unfold check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1,h.1.2,of_decide_eq_true h.2⟩
 
-end DiskCovering.N23.Geometry.SharedEarFarCertificate
+end DiskCovering.N23.Lower.Geometry.SharedEarFarCertificate

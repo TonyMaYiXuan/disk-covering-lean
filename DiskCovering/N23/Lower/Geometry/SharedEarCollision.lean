@@ -12,9 +12,11 @@ one physical point. The far aperture is then joined to the same far
 outside witness, so its radial denominator is not used independently.
 -/
 
-namespace DiskCovering.N23.Geometry.SharedEarCollision
+namespace DiskCovering.N23.Lower.Geometry.SharedEarCollision
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le sqNorm vsub)
 
-open SupportCapacity SupportCapacityGeometry VectorAngle
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Basic.VectorAngle
 noncomputable section
 
 theorem normal_patch_split {O Y S H B Wz Wb : Point}
@@ -28,8 +30,8 @@ theorem normal_patch_split {O Y S H B Wz Wb : Point}
     (hWzY : sqDist Wz Y ≤ r^2) (hWzS : sqDist Wz S ≤ r^2)
     (hWbH : sqDist Wb H ≤ r^2) (hWbB : sqDist Wb B ≤ r^2)
     (hSB : edgeLength S B ≤ p+q)
-    (hear : SignedAngle.turn S H+SignedAngle.turn H B=SignedAngle.turn S B) :
-    |SignedAngle.turn Y S+SignedAngle.turn S B| ≤
+    (hear : DiskCovering.Geometry.Basic.SignedAngle.turn S H+DiskCovering.Geometry.Basic.SignedAngle.turn H B=DiskCovering.Geometry.Basic.SignedAngle.turn S B) :
+    |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤
       (2*Real.arcsin (r/dz)+2*Real.arcsin (2*r/dO)+
         Real.arcsin (p/dS)+Real.arcsin ((r+q)/db)+Real.arcsin (r/db))/(4*Real.pi) := by
   have hpi : 0 < 2*Real.pi := by positivity
@@ -37,7 +39,7 @@ theorem normal_patch_split {O Y S H B Wz Wb : Point}
   have hBnear := length_lower_of_near (le_refl (length Wb))
     (length_le_of_sq_le hr.le hWbB)
   have hBq : q < length B := by linarith only [hBnear,hWb,hdb]
-  have hchord := SharedEarCone.chord_split_angle hp hq hpq (hdS.trans_le hS) hBq hSB
+  have hchord := DiskCovering.N23.Lower.Geometry.SharedEarCone.chord_split_angle hp hq hpq (hdS.trans_le hS) hBq hSB
   have hSratio := Real.arcsin_le_arcsin
     (div_le_div_of_nonneg_left hp hSO hS)
   have hnormal := disk_view_bound hr.le hdz hWz hWzY hWzS
@@ -47,16 +49,16 @@ theorem normal_patch_split {O Y S H B Wz Wb : Point}
     have he : (Real.arcsin (r/dz)/Real.pi)*(2*Real.pi)=
         2*Real.arcsin (r/dz) := by field_simp [Real.pi_ne_zero]
     rwa [he] at h
-  have hfirst := abs_add_le (SignedAngle.turn Y S) (SignedAngle.turn S B)
-  rw [SignedAngle.abs_turn,SignedAngle.abs_turn] at hfirst
-  change |SignedAngle.turn Y S+SignedAngle.turn S B| ≤
+  have hfirst := abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn Y S) (DiskCovering.Geometry.Basic.SignedAngle.turn S B)
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn] at hfirst
+  change |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤
     angle Y S/(2*Real.pi)+angle S B/(2*Real.pi) at hfirst
   rw [← add_div] at hfirst
   have hfirst' := (le_div_iff₀ hpi).mp hfirst
-  have hturn := SharedEarCone.merge_turns (by positivity : 0 ≤ 2*r)
+  have hturn := DiskCovering.N23.Lower.Geometry.SharedEarCone.merge_turns (by positivity : 0 ≤ 2*r)
     (hdO.trans_le hO) hOY hOS hOH
-  have hmerged : SignedAngle.turn Y S+SignedAngle.turn S B=
-      SignedAngle.turn Y H+SignedAngle.turn H B := by
+  have hmerged : DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B=
+      DiskCovering.Geometry.Basic.SignedAngle.turn Y H+DiskCovering.Geometry.Basic.SignedAngle.turn H B := by
     rw [←hear,←add_assoc,hturn]
   have howner := disk_view_bound (by positivity : 0 ≤ 2*r) hdO hO hOY hOH
   have howner' : angle Y H ≤ 2*Real.arcsin (2*r/dO) := by
@@ -65,9 +67,9 @@ theorem normal_patch_split {O Y S H B Wz Wb : Point}
     have he : (Real.arcsin (2*r/dO)/Real.pi)*(2*Real.pi)=
         2*Real.arcsin (2*r/dO) := by field_simp [Real.pi_ne_zero]
     rwa [he] at h
-  have hsecond := abs_add_le (SignedAngle.turn Y H) (SignedAngle.turn H B)
-  rw [←hmerged,SignedAngle.abs_turn,SignedAngle.abs_turn] at hsecond
-  change |SignedAngle.turn Y S+SignedAngle.turn S B| ≤
+  have hsecond := abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn Y H) (DiskCovering.Geometry.Basic.SignedAngle.turn H B)
+  rw [←hmerged,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn] at hsecond
+  change |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤
     angle Y H/(2*Real.pi)+angle H B/(2*Real.pi) at hsecond
   rw [←add_div] at hsecond
   have hsecond' := (le_div_iff₀ hpi).mp hsecond
@@ -75,18 +77,18 @@ theorem normal_patch_split {O Y S H B Wz Wb : Point}
     rw [angle_symm H Wb]
     have h := disk_center_view_bound hr.le (by linarith only [hdb,hq]) hWb hWbH
     exact (div_le_div_iff_of_pos_right hpi).mp h
-  have hcone := SharedEarCone.angle_add_aperture_le hr hq (hdb.trans_le hWb) hWbB
+  have hcone := DiskCovering.N23.Lower.Geometry.SharedEarCone.angle_add_aperture_le hr hq (hdb.trans_le hWb) hWbB
   have hconeRatio := Real.arcsin_le_arcsin
     (div_le_div_of_nonneg_left (by positivity : 0 ≤ r+q)
       (by linarith only [hr,hq,hdb] : 0 < db) hWb)
-  have hpath := DiskConeInclusion.angle_triangle H B Wb
+  have hpath := DiskCovering.N23.Lower.Geometry.DiskConeInclusion.angle_triangle H B Wb
   apply (le_div_iff₀ (by positivity : 0 < 4*Real.pi)).mpr
   nlinarith only [hfirst',hsecond',hnormal',howner',hchord,hSratio,
     hHb,hcone,hconeRatio,hpath]
 
 def normalPatch (z b : ℝ) : ℝ :=
-  (2*SharedEarShadow.normal z+2*basicCapacity .G U z+
-    2*SharedEarJoint.value (3/2) z b+SharedEarShadow.normal b)/4
+  (2*DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal z+2*basicCapacity .G U z+
+    2*DiskCovering.N23.Lower.Geometry.SharedEarJoint.value (3/2) z b+DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal b)/4
 
 private theorem ratio_scale {r : ℝ} (hr : 0 < r) (x y : ℝ) :
     (r*x)/(r*y)=x/y := by
@@ -102,16 +104,16 @@ theorem normal_patch_bound {O Y S H B Wz Wb : Point} {z b : ℝ}
     (hWzY : sqDist Wz Y ≤ U^2) (hWzS : sqDist Wz S ≤ U^2)
     (hWbH : sqDist Wb H ≤ U^2) (hWbB : sqDist Wb B ≤ U^2)
     (hSB : edgeLength S B ≤ 2*U)
-    (hear : SignedAngle.turn S H+SignedAngle.turn H B=SignedAngle.turn S B) :
-    |SignedAngle.turn Y S+SignedAngle.turn S B| ≤ normalPatch z b := by
+    (hear : DiskCovering.Geometry.Basic.SignedAngle.turn S H+DiskCovering.Geometry.Basic.SignedAngle.turn H B=DiskCovering.Geometry.Basic.SignedAngle.turn S B) :
+    |DiskCovering.Geometry.Basic.SignedAngle.turn Y S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤ normalPatch z b := by
   let T := radialT U z
   let V := radialT U b
   let d := T+V-3
   let p := 3*(T-2)/d
   let q := 2-p
-  have hT : 3 < T := (EarCurvature.closed_radial hz).2.2.1
-  have hTup : T < 31/8 := (EarCurvature.closed_radial hz).2.1
-  have hV : 3 < V := (EarCurvature.closed_radial hb).2.2.1
+  have hT : 3 < T := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hz).2.2.1
+  have hTup : T < 31/8 := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hz).2.1
+  have hV : 3 < V := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.2.1
   have hd : 3 < d := by dsimp only [d]; linarith only [hT,hV]
   have hp : 0 ≤ p := div_nonneg (by linarith only [hT]) (by linarith only [hd])
   have hp2 : p < 2 := by
@@ -161,7 +163,7 @@ theorem normal_patch_bound {O Y S H B Wz Wb : Point} {z b : ℝ}
     field_simp [show T+V-3 ≠ 0 by linarith only [hT,hV],
       show V-1 ≠ 0 by linarith only [hV]]
     ring
-  have hjoint : (3/2)/(SharedEarJoint.mean (3/2) z b-0)=3/d := by
+  have hjoint : (3/2)/(DiskCovering.N23.Lower.Geometry.SharedEarJoint.mean (3/2) z b-0)=3/d := by
     change (3/2)/(((T-3/2)+(V-3/2))/2-0)=3/d
     rw [show ((T-3/2)+(V-3/2))/2-0=d/2 by dsimp only [d]; ring]
     field_simp [show d ≠ 0 by linarith only [hd]]
@@ -176,11 +178,11 @@ theorem normal_patch_bound {O Y S H B Wz Wb : Point} {z b : ℝ}
     exact ratio_scale U_pos (1+q) (V-1)
   rw [h1z,h2z,ratio_scale U_pos p (T-2),hpRatio,hqr,hqRatio,h1b] at h
   convert h using 1
-  unfold normalPatch SharedEarShadow.normal basicCapacity SharedEarJoint.value profile
+  unfold normalPatch DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal basicCapacity DiskCovering.N23.Lower.Geometry.SharedEarJoint.value profile
   rw [hjoint]
-  norm_num only [BasicKind.shift,BasicKind.span,sub_zero]
+  norm_num only [Energy.SupportCapacity.BasicKind.shift,Energy.SupportCapacity.BasicKind.span,sub_zero]
   dsimp only [T,V]
   ring
 
 end
-end DiskCovering.N23.Geometry.SharedEarCollision
+end DiskCovering.N23.Lower.Geometry.SharedEarCollision

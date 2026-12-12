@@ -5,8 +5,12 @@ meta import DiskCovering.N26.Lower.B16.Ring.AttachmentCircles
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Ring.AttachmentDomain
-open Sources _root_.DiskCovering.N26.Residual.Star CentralBarrier CentralRootBlock TwoLayerBoundaryCount UnitDiskVoronoi
+namespace DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length length_nonneg)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.N26.Lower.Residual.Sources DiskCovering.N26.Lower.Residual.Star DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi
 open Classification.ActualCentral
 open scoped BigOperators
 
@@ -117,4 +121,4 @@ theorem actual_weighted {u : Fin D.m} (extra : interiorSites D.center\originalBl
     linarith only [one,two,all,mul_comm Real.pi (p.outer:ℝ),mul_comm Real.pi (p.star:ℝ)]
 
 end
-end DiskCovering.N26.Residual.B16Ring.AttachmentDomain
+end DiskCovering.N26.Lower.B16.Ring.Residual.B16Ring.AttachmentDomain

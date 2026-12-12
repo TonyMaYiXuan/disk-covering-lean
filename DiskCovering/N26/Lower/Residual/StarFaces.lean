@@ -7,9 +7,11 @@ public import DiskCovering.Geometry.CentralPatch.CentralBarrier
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
-open UnitDiskVoronoi RadialNormalization VoronoiInteriorLink VoronoiStarBudget
-open VoronoiStarArea VoronoiPositiveStar VoronoiFaceOrientation CentralBarrier TwoLayerBoundaryCount
+namespace DiskCovering.N26.Lower.Residual.Star
+open Geometry.Basic (length_nonneg vsub)
+open Geometry.UnitDiskVoronoi (PrivateWitnesses unitBoundaryCells)
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiInteriorLink Geometry.UnitDiskVoronoi.VoronoiStarBudget
+open Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiPositiveStar Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 open scoped BigOperators Classical
 noncomputable section
 
@@ -17,7 +19,7 @@ variable {n : ℕ} {c : Fin n → Point} {r : ℝ} {z : Fin n}
 
 theorem neighbor_of_corner (h : NormalizedCover c r) (f : IncidentFace c z)
     (i : Fin 2) : VoronoiAdjacent c z (other f i) :=
-  VoronoiFourStar.face_edge h f.val (other_ne f i).symm f.property (other_mem f i)
+  Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge h f.val (other_ne f i).symm f.property (other_mem f i)
 
 theorem deep_neighbor_interior (hz : z∈deepSites c) {a : Fin n} (ha : VoronoiAdjacent c z a) :
     a∉unitBoundaryCells c := by
@@ -45,7 +47,7 @@ theorem exists_across (h : NormalizedCover c r) (hp : PrivateWitnesses c r)
   have hab : a≠b := other_distinct f
   have hza : VoronoiAdjacent c z a := neighbor_of_corner h f 0
   have hzb : VoronoiAdjacent c z b := neighbor_of_corner h f 1
-  obtain ⟨g,hg,hga,hgb⟩ := InteriorVoronoiDegree.interior_edge_second_face h
+  obtain ⟨g,hg,hga,hgb⟩ := Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_edge_second_face h
     (deep_neighbor_interior hz hza) f.val ha hb hab
   have hout : z∉g.val := by
     intro hzg
@@ -55,10 +57,10 @@ theorem exists_across (h : NormalizedCover c r) (hp : PrivateWitnesses c r)
   obtain ⟨p,hgp,hpa,hpb⟩ := face_exists_third_label g a b
   refine ⟨⟨g,p,face_vertices_of_three h g hpa hpb hab hgp hga hgb,hout,hpa,hpb,?_⟩⟩
   intro hzp
-  exact VoronoiNoFourClique.not_four_adjacent h hp hza hzb hzp
-    (VoronoiFourStar.face_edge h g hab hga hgb)
-    (VoronoiFourStar.face_edge h g hpa.symm hga hgp)
-    (VoronoiFourStar.face_edge h g hpb.symm hgb hgp)
+  exact Geometry.UnitDiskVoronoi.VoronoiNoFourClique.not_four_adjacent h hp hza hzb hzp
+    (Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge h g hab hga hgb)
+    (Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge h g hpa.symm hga hgp)
+    (Geometry.UnitDiskVoronoi.VoronoiFourStar.face_edge h g hpb.symm hgb hgp)
 
 def partner (h : NormalizedCover c r) (hp : PrivateWitnesses c r)
     (hz : z∈deepSites c) (f : IncidentFace c z) : Across f :=
@@ -71,8 +73,8 @@ def Across.incident {f : IncidentFace c z} (g : Across f) : IncidentFace c g.ape
 
 theorem Across.shared {f : IncidentFace c z} (g : Across f) :
     oppositeLength g.incident=oppositeLength f := by
-  have hi := Minimality.opposite_sq_of_labels f (other_ne f 0) (other_ne f 1) (other_distinct f) (face_eq f)
-  have ho := Minimality.opposite_sq_of_labels g.incident g.first.symm g.second.symm (other_distinct f) g.shape
+  have hi := DiskCovering.N26.Lower.Minimality.opposite_sq_of_labels f (other_ne f 0) (other_ne f 1) (other_distinct f) (face_eq f)
+  have ho := DiskCovering.N26.Lower.Minimality.opposite_sq_of_labels g.incident g.first.symm g.second.symm (other_distinct f) g.shape
   have h₁ := length_nonneg (vsub (c (other g.incident 0)) (c (other g.incident 1)))
   have h₂ := length_nonneg (vsub (c (other f 0)) (c (other f 1)))
   change 0≤oppositeLength g.incident at h₁
@@ -96,4 +98,4 @@ theorem partner_injective (h : NormalizedCover c r) (hp : PrivateWitnesses c r) 
   rw [←(partner h hp hz f).recovers h,←(partner h hp hz g).recovers h,he]
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

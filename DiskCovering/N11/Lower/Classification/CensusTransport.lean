@@ -9,11 +9,11 @@ meta import DiskCovering.N11.Lower.Residual.Data
 
 @[expose] public section
 
-namespace DiskCovering.N11.ProofTasks
+namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
-open DiskCovering.N11.Classification
-open DiskCovering.N11.Frontier11
-open DiskCovering.N11.ResidualGeometry
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
+open DiskCovering.N11.Lower.Classification.Frontier11
+open Residual.ResidualGeometry
 
 noncomputable section
 
@@ -88,4 +88,4 @@ theorem rows101_transportCheck11 :
   native_decide
 
 end
-end DiskCovering.N11.ProofTasks
+end DiskCovering.N11.Lower.Classification.ProofTasks

@@ -4,8 +4,11 @@ public import DiskCovering.N24.Lower.B15.Circle.SixBlock
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.SixBlock
-open B14 B14.OwnerFan GuardRuns ZeroFans Radial.SevenGapData SixBlockData
+namespace DiskCovering.N24.Lower.B15.Circle.SixBlock
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.N24.Lower.B14 B14.OwnerFan DiskCovering.N24.Lower.B15.GuardRuns DiskCovering.N24.Lower.B15.ZeroFans Radial.SevenGapData DiskCovering.N24.Lower.B15.Circle.SixBlockData
 open scoped BigOperators Classical
 noncomputable section
 
@@ -17,8 +20,8 @@ def doubles := (groups D C V).filter (fun i=>rot i∈zeros D C V)
 def twice (i : Fin 8) := decide (i∈doubles D C V)
 def finish (i : Fin 8) := if twice D C V i then rot (rot i) else rot i
 def mass (i : Fin 8) := amount D C (V.site i) (twice D C V i)
-def arc (i : Fin 8) := D.arc (value D C V i)
-def point (i : Fin 8) := Radial.shell D C.rim (V.site i)
+def arc (i : Fin 8) := (DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) (value D C V i)
+def point (i : Fin 8) := DiskCovering.N24.Lower.B15.Radial.shell D C.rim (V.site i)
 
 structure Groups : Prop where
   six : (groups D C V).card=6
@@ -31,7 +34,7 @@ structure Groups : Prop where
   resource : ∀ T⊆groups D C V,1-(15-(T.card:ℝ))*(cap:ℝ)≤∑ i∈T,arc D C V i
 
 theorem groups_actual (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.B=15)
-    (six : (SupportCircle.used D C.rim).card=6) : Groups D C V := by
+    (six : (B14.SupportCircle.used D C.rim).card=6) : Groups D C V := by
   let Z:=zeros D C V
   let S:=groups D C V
   let T:=doubles D C V
@@ -64,7 +67,7 @@ theorem groups_actual (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.
     omega
   have equal (i) (m : rot i∈Z) : value D C V i=value D C V (rot i) := by
     simpa only [Equiv.symm_apply_apply] using (Finset.mem_filter.mp m).2
-  have img : S.image (value D C V)=SupportCircle.used D C.rim := by
+  have img : S.image (value D C V)=B14.SupportCircle.used D C.rim := by
     ext y
     constructor
     · intro h
@@ -139,11 +142,11 @@ theorem groups_actual (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.
   · intro P sub
     let W:=P.image (value D C V)
     have card : W.card=P.card:=Finset.card_image_of_injOn (fun _ i _ j eq=>inj (sub i) (sub j) eq)
-    have a:=D.boundary.subset_arc_lower W (fun i _=>(Radial.arc_domain D (D.rho_lt.le.trans hr) i).2.trans Radial.arc_cap)
+    have a:=(DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.subset_arc_lower D.boundary) W (fun i _=>(DiskCovering.N24.Lower.B15.Radial.arc_domain D (D.rho_lt.le.trans hr) i).2.trans DiskCovering.N24.Lower.B15.Radial.arc_cap)
     change 1-((D.B:ℝ)-(W.card:ℝ))*(cap:ℝ)≤_ at a
     have n : (D.B : ℝ) = 15 := by exact_mod_cast hb
     rw [n, card] at a
-    change _≤∑ i∈P.image (value D C V),D.arc i at a
+    change _≤∑ i∈P.image (value D C V),(DiskCovering.Energy.Analytic.RadialStrictVoronoiCover.arc D) i at a
     rw [Finset.sum_image (fun _ i _ j eq=>inj (sub i) (sub j) eq)] at a
     exact a
 
@@ -183,8 +186,8 @@ theorem positive_radius (hu : D.rho≤comparisonRadius) (U : Groups D C V)
     change mass D C V k+67/100*arc D C V k≤_ at pay
     by_cases both : k∈pair
     · have which : k=i ∨ k=j := by simpa only [pair,Finset.mem_insert,Finset.mem_singleton] using both
-      have short : length (Radial.shell D C.rim (V.site k))≤(8/5)*comparisonRadius ∨
-          length (Radial.shell D C.rim (last C (V.site k) (twice D C V k)))≤(8/5)*comparisonRadius := by
+      have short : length (DiskCovering.N24.Lower.B15.Radial.shell D C.rim (V.site k))≤(8/5)*comparisonRadius ∨
+          length (DiskCovering.N24.Lower.B15.Radial.shell D C.rim (last C (V.site k) (twice D C V k)))≤(8/5)*comparisonRadius := by
         rcases which with rfl|rfl
         · exact Or.inl sh
         · right
@@ -223,5 +226,5 @@ theorem positive_radius (hu : D.rho≤comparisonRadius) (U : Groups D C V)
   linarith only [sums, res, impossible, wind]
 
 end
-end DiskCovering.N24.B15.Circle.SixBlock
+end DiskCovering.N24.Lower.B15.Circle.SixBlock
 

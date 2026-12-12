@@ -9,7 +9,8 @@ public import DiskCovering.Energy.Harmonic.HarmonicFourier
 matrix equation is solved. All graph identities are proved with abstract
 indices, before any actual matrix or coefficient table is substituted. -/
 
-namespace DiskCovering.DirichletResponse
+namespace DiskCovering.Energy.Harmonic.DirichletResponse
+open DiskCovering.Energy.Graph (divergence scalarDivergence weightedForce)
 
 open scoped BigOperators Matrix
 noncomputable section
@@ -76,9 +77,9 @@ theorem incidence_row_sum (edges : E → V × V) (e : E) :
 
 theorem laplacian_perturbation (edges : E → V × V) (w wbar : E → ℝ) {δ : ℝ}
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ) :
-    HarmonicResponse.rowNorm (laplacian edges w - laplacian edges wbar) ≤
+    Exact.Matrix.HarmonicResponse.rowNorm (laplacian edges w - laplacian edges wbar) ≤
       (2 * Fintype.card E : ℝ) * δ := by
-  apply HarmonicResponse.rowNorm_le _ (by positivity)
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by positivity)
   intro v
   have hid (u : V) : (laplacian edges w - laplacian edges wbar) v u =
       ∑ e, (w e - wbar e) * incidence edges e v * incidence edges e u := by
@@ -132,12 +133,12 @@ theorem realization_anchor (T : Matrix (Fin f) (Fin a) ℝ) (θ : Fin a → ℝ)
 theorem freeLaplacian_perturbation
     (edges : E → Fin (a + f) × Fin (a + f)) (w wbar : E → ℝ) {δ : ℝ}
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ) :
-    HarmonicResponse.rowNorm
+    Exact.Matrix.HarmonicResponse.rowNorm
       (freeLaplacian edges w - freeLaplacian edges wbar) ≤
         (2 * Fintype.card E : ℝ) * δ := by
-  apply HarmonicResponse.rowNorm_le _ (by positivity)
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by positivity)
   intro i
-  have h := (HarmonicResponse.row_sum_le
+  have h := (Exact.Matrix.HarmonicResponse.row_sum_le
     (laplacian edges w - laplacian edges wbar) (Fin.natAdd a i)).trans
       (laplacian_perturbation edges w wbar hδ hw)
   rw [Fin.sum_univ_add] at h
@@ -150,12 +151,12 @@ theorem freeLaplacian_perturbation
 theorem boundaryBlock_perturbation
     (edges : E → Fin (a + f) × Fin (a + f)) (w wbar : E → ℝ) {δ : ℝ}
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ) :
-    HarmonicResponse.rowNorm
+    Exact.Matrix.HarmonicResponse.rowNorm
       (boundaryBlock edges w - boundaryBlock edges wbar) ≤
         (2 * Fintype.card E : ℝ) * δ := by
-  apply HarmonicResponse.rowNorm_le _ (by positivity)
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by positivity)
   intro i
-  have h := (HarmonicResponse.row_sum_le
+  have h := (Exact.Matrix.HarmonicResponse.row_sum_le
     (laplacian edges w - laplacian edges wbar) (Fin.natAdd a i)).trans
       (laplacian_perturbation edges w wbar hδ hw)
   rw [Fin.sum_univ_add] at h
@@ -229,23 +230,23 @@ theorem response_bound (edges : E → Fin (a + f) × Fin (a + f))
     (w wbar : E → ℝ) (Y : Matrix (Fin f) (Fin f) ℝ)
     (Tbar : Matrix (Fin f) (Fin a) ℝ) (δ y resA resT ε : ℝ)
     (hδ : 0 ≤ δ) (hw : ∀ e, |w e - wbar e| ≤ δ)
-    (hy : HarmonicResponse.rowNorm Y ≤ y)
-    (hresA : HarmonicResponse.rowNorm (1 - Y * freeLaplacian edges wbar) ≤ resA)
-    (hresT : HarmonicResponse.rowNorm
+    (hy : Exact.Matrix.HarmonicResponse.rowNorm Y ≤ y)
+    (hresA : Exact.Matrix.HarmonicResponse.rowNorm (1 - Y * freeLaplacian edges wbar) ≤ resA)
+    (hresT : Exact.Matrix.HarmonicResponse.rowNorm
       (freeLaplacian edges wbar * Tbar + boundaryBlock edges wbar) ≤ resT)
     (hη : resA + y * ((2 * Fintype.card E : ℝ) * δ) < 1)
     (hbudget : y / (1 - (resA + y * ((2 * Fintype.card E : ℝ) * δ))) *
-      (resT + ((2 * Fintype.card E : ℝ) * δ) * HarmonicResponse.rowNorm Tbar +
+      (resT + ((2 * Fintype.card E : ℝ) * δ) * Exact.Matrix.HarmonicResponse.rowNorm Tbar +
         (2 * Fintype.card E : ℝ) * δ) ≤ ε) :
     IsUnit (freeLaplacian edges w) ∧
-      HarmonicResponse.rowNorm
-        (HarmonicResponse.response (freeLaplacian edges w) (boundaryBlock edges w) - Tbar)
+      Exact.Matrix.HarmonicResponse.rowNorm
+        (Exact.Matrix.HarmonicResponse.response (freeLaplacian edges w) (boundaryBlock edges w) - Tbar)
         ≤ ε := by
   have hA := freeLaplacian_perturbation edges w wbar hδ hw
   have hF := boundaryBlock_perturbation edges w wbar hδ hw
-  have hres := HarmonicResponse.perturbed_inverse_residual
+  have hres := Exact.Matrix.HarmonicResponse.perturbed_inverse_residual
     (freeLaplacian edges w) (freeLaplacian edges wbar) Y hresA hy hA
-  exact HarmonicResponse.response_error
+  exact Exact.Matrix.HarmonicResponse.response_error
     (freeLaplacian edges w) (freeLaplacian edges wbar) Y
     (boundaryBlock edges w) (boundaryBlock edges wbar) Tbar
     hres hη hy hA hF hresT hbudget
@@ -254,11 +255,11 @@ end Blocks
 
 theorem rowNorm_ratCast_le {I J : Type*} [Fintype I] [Fintype J]
     (A : Matrix I J ℚ) {b : ℚ} (hb : 0 ≤ b) (h : ∀ i, ∑ j, |A i j| ≤ b) :
-    HarmonicResponse.rowNorm (A.map ((↑) : ℚ → ℝ)) ≤ (b : ℝ) := by
-  apply HarmonicResponse.rowNorm_le _ (by exact_mod_cast hb)
+    Exact.Matrix.HarmonicResponse.rowNorm (A.map ((↑) : ℚ → ℝ)) ≤ (b : ℝ) := by
+  apply Exact.Matrix.HarmonicResponse.rowNorm_le _ (by exact_mod_cast hb)
   intro i
   change ∑ j, |(A i j : ℝ)| ≤ (b : ℝ)
   exact_mod_cast h i
 
 end
-end DiskCovering.DirichletResponse
+end DiskCovering.Energy.Harmonic.DirichletResponse

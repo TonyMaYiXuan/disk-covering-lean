@@ -8,20 +8,21 @@ public import DiskCovering.N27.Lower.Residual.PhysicalPositions
 /-! Physical harmonic upper energy, independent of the lower-bound
 backend and of any additional angular domain. Every positive source rod
 uses the same center map and the same witness. -/
-namespace DiskCovering.N27.Residual.GeneralOrdinaryNetwork
-open GeneralOrdinaryPhysical OrdinaryEnergy
+namespace DiskCovering.N27.Lower.Residual.GeneralOrdinaryNetwork
+open DiskCovering.Energy.Graph (weightedEnergy)
+open DiskCovering.N27.Lower.Residual.GeneralOrdinaryPhysical DiskCovering.N27.Lower.Residual.OrdinaryEnergy
 open scoped BigOperators
 
 structure Certificate (B free rods pairs : ℕ) where
   data : Data
-  harmonic : RationalHarmonicCertificate.Certificate B free rods pairs
+  harmonic : DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.Certificate B free rods pairs
   rawRod : Fin rods → data.Rod
   vertex : Fin (B+free) → Hub ⊕ ℕ
   model : Model B pairs 2
 
 namespace Certificate
 def check {B f e k : ℕ} (c : Certificate B f e k) : Bool :=
-  c.data.check && RationalHarmonicCertificate.check c.harmonic && decide (
+  c.data.check && DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.check c.harmonic && decide (
     c.data.geometry.B=B ∧
     (∀ e,(c.vertex (c.harmonic.edges e).1,c.vertex (c.harmonic.edges e).2)=
       c.data.geometry.endpoints (c.rawRod e) ∧ c.data.Required (c.rawRod e) ∧
@@ -37,7 +38,7 @@ theorem energy_upper {B f e k actualCount : ℕ} (c : Certificate B f e k)
     (hanchors : ∀ i : Fin B,p.anchors i.val=
       (Real.cos (framedAngle origin reverse (angles x i)),
        Real.sin (framedAngle origin reverse (angles x i)))) : c.model.energy x≤s^2 := by
-  have hh : c.data.check=true ∧ RationalHarmonicCertificate.check c.harmonic=true ∧ (
+  have hh : c.data.check=true ∧ DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.check c.harmonic=true ∧ (
       c.data.geometry.B=B ∧
       (∀ e,(c.vertex (c.harmonic.edges e).1,c.vertex (c.harmonic.edges e).2)=
         c.data.geometry.endpoints (c.rawRod e) ∧ c.data.Required (c.rawRod e) ∧
@@ -60,21 +61,21 @@ theorem energy_upper {B f e k actualCount : ℕ} (c : Certificate B f e k)
   have hb (i : Fin B) : z (Fin.castAdd f i)=
       (Real.cos (framedAngle origin reverse (angles x i)),
        Real.sin (framedAngle origin reverse (angles x i))) := by
-    simpa only [z,hboundary i,Placement.position_roles] using hanchors i
-  have hu := RationalHarmonicCertificate.sound c.harmonic hH
+    simpa only [z,hboundary i,DiskCovering.N27.Lower.Residual.Placement.position_roles] using hanchors i
+  have hu := DiskCovering.Energy.Harmonic.RationalHarmonicCertificate.sound c.harmonic hH
     (fun i => framedAngle origin reverse (angles x i)) z (s^2) hb hz
   have heq : weightedEnergy c.harmonic.pairs (fun e => (c.harmonic.coefficients e : ℝ))
       (fun i => (Real.cos (framedAngle origin reverse (angles x i)),
                  Real.sin (framedAngle origin reverse (angles x i))))=c.model.energy x := by
-    unfold weightedEnergy Model.energy
+    unfold weightedEnergy OrdinaryEnergy.Model.energy
     apply Finset.sum_congr rfl
     intro e _
     rw [GeneralOrdinaryPhysical.Certificate.circle_chord_framed,← phase_identity]
-    simp only [Model.phase,(hmodel e).1,(hmodel e).2.1,(hmodel e).2.2]
+    simp only [OrdinaryEnergy.Model.phase,(hmodel e).1,(hmodel e).2.1,(hmodel e).2.2]
     ring
   rw [heq] at hu
   exact hu
 
 end Certificate
 
-end DiskCovering.N27.Residual.GeneralOrdinaryNetwork
+end DiskCovering.N27.Lower.Residual.GeneralOrdinaryNetwork

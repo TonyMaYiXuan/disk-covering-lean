@@ -15,7 +15,8 @@ the finite evaluator: the geometric consumer must prove those separately.
 The four representatives are bound to the original B14 certificate labels.
 -/
 
-namespace DiskCovering.N21.Classification.SevenShapes
+namespace DiskCovering.N21.Lower.Classification.SevenShapes
+open Geometry.Basic (length)
 
 abbrev Vertex := Fin 7
 abbrev Face := Finset Vertex
@@ -125,5 +126,5 @@ theorem classify_original (faces : Family)
   obtain ⟨g,offset,reversed,h⟩ := classify faces hcard htriangles hincidence
   exact ⟨g,offset,reversed,by simpa only [kernel_original g] using h⟩
 
-end DiskCovering.N21.Classification.SevenShapes
+end DiskCovering.N21.Lower.Classification.SevenShapes
 

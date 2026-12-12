@@ -20,10 +20,11 @@ ring-word theorem gives one direction around the whole outer circle.
 This derives owner order from actual faces, rather than assuming the
 planar order of a proposed annular diagram.
 -/
-namespace DiskCovering.N27.Residual.MixedIncidence
+namespace DiskCovering.N27.Lower.Residual.MixedIncidence
+open DiskCovering.Geometry.Basic (length)
 
-open Classification UnitDiskVoronoi ActualFaceGeometry FiniteDirectedCycles
-open OwnerArcFilling
+open DiskCovering.N27.Lower.Classification DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi Classification.ActualFaceGeometry DiskCovering.N27.Lower.Geometry.FiniteDirectedCycles DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles
+open DiskCovering.N27.Lower.Residual.OwnerArcFilling
 open scoped Classical
 noncomputable section
 set_option maxHeartbeats 0
@@ -67,12 +68,12 @@ theorem active_edge (j : Fin (active C).card) :
   obtain ⟨e,_he,he⟩ := Finset.mem_image.mp hm
   exact ⟨e,(outerIndex_spec C e).symm.trans (congrArg C.ownerCycle.owner he)⟩
 
-theorem supporters_card_le_active : (OwnerArcFilling.supporters C).card≤(active C).card := by
-  have hsub : OwnerArcFilling.supporters C⊆(active C).image C.ownerCycle.owner := by
+theorem supporters_card_le_active : (DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card≤(active C).card := by
+  have hsub : DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C⊆(active C).image C.ownerCycle.owner := by
     intro o ho
     obtain ⟨j,_hj,rfl⟩ := Finset.mem_image.mp ho
     let v := C.actualBoundary.vertex j
-    have hv : v∉C.owners := TwoLayerBoundaryCount.mem_interiorSites.mp
+    have hv : v∉C.owners := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.mem_interiorSites.mp
       (C.block_subset_nonowners (Finset.mem_inter.mp (C.actualBoundary.vertex_mem j)).1)
     let f := C.actualBoundary.outsideFace j
     have hoF : C.actualBoundary.support j∈f.val := by rw [C.actualBoundary.outside_vertices]; simp
@@ -90,7 +91,7 @@ theorem supporters_card_le_active : (OwnerArcFilling.supporters C).card≤(activ
 active-owner subset.  Missing original owners are exactly the harmless
 strict interior labels of its short-side filling. -/
 theorem active_neighbors_of_adj (hB : C.ownerCycle.count≤17)
-    (ha : C.outsideBlock.card=0) (hcount : 6≤(OwnerArcFilling.supporters C).card)
+    (ha : C.outsideBlock.card=0) (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card)
     (i j : Fin (active C).card)
     (hadj : VoronoiAdjacent C.centers
       (C.ownerCycle.owner (activeOrder C i)) (C.ownerCycle.owner (activeOrder C j))) :
@@ -104,18 +105,18 @@ theorem active_neighbors_of_adj (hB : C.ownerCycle.count≤17)
     omega
   have hB18 : C.ownerCycle.count≤18 := by omega
   have no_between (a b : Fin (active C).card)
-      (he : OwnerArcData.point (activeOrder C a) length.val=activeOrder C b)
+      (he : DiskCovering.N27.Lower.Residual.OwnerArcData.point (activeOrder C a) length.val=activeOrder C b)
       (hu : InteriorUnused C (activeOrder C a) length.val) :
       ∀ k : Fin (active C).card,¬cyclicBetween (activeOrder C a) (activeOrder C b) (activeOrder C k) := by
     intro k hk
     have hk' : cyclicBetween (activeOrder C a)
-        (OwnerArcData.point (activeOrder C a) length.val) (activeOrder C k) := by
+        (DiskCovering.N27.Lower.Residual.OwnerArcData.point (activeOrder C a) length.val) (activeOrder C k) := by
       rw [he]
       exact hk
     obtain ⟨q,hq0,hql,hq⟩ :=
-      (OwnerArcData.between_iff hB18 hl hpos hlt (activeOrder C a) (activeOrder C k)).mp hk'
+      (DiskCovering.N27.Lower.Residual.OwnerArcData.between_iff hB18 hl hpos hlt (activeOrder C a) (activeOrder C k)).mp hk'
     obtain ⟨e,heowner⟩ := active_edge C k
-    have howner : C.ownerCycle.owner (OwnerArcData.point (activeOrder C a) q.val)=e.val.1 :=
+    have howner : C.ownerCycle.owner (DiskCovering.N27.Lower.Residual.OwnerArcData.point (activeOrder C a) q.val)=e.val.1 :=
       (congrArg C.ownerCycle.owner hq).trans heowner.symm
     apply hu q.val hq0 hql e.val.2 e.property.2.1
     rw [howner]
@@ -143,7 +144,7 @@ theorem outerWord_surjective : Function.Surjective (outerWord C ha) := by
   rw [outerWord_spec,hi,he]
 
 theorem outer_steps (hB : C.ownerCycle.count≤17)
-    (hcount : 6≤(OwnerArcFilling.supporters C).card)
+    (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card)
     (i : Fin (actualMixedCycle C ha).length) :
     outerWord C ha i=outerWord C ha (finRotate (actualMixedCycle C ha).length i) ∨
     outerWord C ha (finRotate (actualMixedCycle C ha).length i)=
@@ -172,7 +173,7 @@ theorem outer_steps (hB : C.ownerCycle.count≤17)
     · exact Or.inr (Or.inr h.symm)
 
 theorem outer_steps_unique (hB : C.ownerCycle.count≤17)
-    (hcount : 6≤(OwnerArcFilling.supporters C).card)
+    (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card)
     (i j : Fin (actualMixedCycle C ha).length)
     (hi : outerWord C ha i≠outerWord C ha (finRotate (actualMixedCycle C ha).length i))
     (_hj : outerWord C ha j≠outerWord C ha (finRotate (actualMixedCycle C ha).length j))
@@ -207,8 +208,8 @@ theorem outer_steps_unique (hB : C.ownerCycle.count≤17)
     · simpa only [b,K,h₁] using hj₀
   have hab : a≠b := (activeOrder C).injective.ne hi
   have hadj := C.face_adjacency f.val hfa hfb (C.ownerCycle.owner_injective.ne hab)
-  have hspan : ShortPaths.cyclicSpan a b≤4 := by
-    have hadj' : (VoronoiInteriorLink.siteGraph C.centers).Adj
+  have hspan : Classification.ShortPaths.cyclicSpan a b≤4 := by
+    have hadj' : (DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink.siteGraph C.centers).Adj
         (C.ownerCycle.owner a) (C.ownerCycle.owner b) := hadj
     have h := C.owner_one_edge_span (SimpleGraph.Walk.cons hadj' SimpleGraph.Walk.nil) (by simp)
     have hc := C.ownerCycle_count
@@ -220,7 +221,7 @@ theorem outer_steps_unique (hB : C.ownerCycle.count≤17)
 This theorem retains all OII stationary transitions and every actual OOI
 face; no source word or asserted annular order is an input. -/
 theorem outer_orientation (hB : C.ownerCycle.count≤17)
-    (hcount : 6≤(OwnerArcFilling.supporters C).card) :
+    (hcount : 6≤(DiskCovering.N27.Lower.Residual.OwnerArcFilling.supporters C).card) :
     (∀ i,outerWord C ha i=outerWord C ha (finRotate (actualMixedCycle C ha).length i) ∨
       outerWord C ha (finRotate (actualMixedCycle C ha).length i)=
         finRotate (active C).card (outerWord C ha i)) ∨
@@ -236,4 +237,4 @@ theorem outer_orientation (hB : C.ownerCycle.count≤17)
 
 
 end
-end DiskCovering.N27.Residual.MixedIncidence
+end DiskCovering.N27.Lower.Residual.MixedIncidence

@@ -12,7 +12,8 @@ a pentagon with two colors. The gate is proved by Lean kernel evaluation,
 and its geometric semantics are explicit. A five-cycle supplies the odd cycle needed for the obstruction.
 -/
 
-namespace DiskCovering.TwoDiskFiveCycle
+namespace DiskCovering.Geometry.Wheel.TwoDiskFiveCycle
+open DiskCovering.Geometry.Basic (sqNorm sqNorm_nonneg vadd vsmul vsub)
 
 /-- Exact squared diameter bound for two points belonging to one disk. -/
 theorem same_disk_sqDist_le {r : ℝ} {p q c : Point}
@@ -87,4 +88,4 @@ theorem no_two_disk_cover_eight_residual_points {r : ℝ} (p : Fin 8 → Point)
   · simpa [q] using hcover 1
   · simpa [q] using hcover 4
 
-end DiskCovering.TwoDiskFiveCycle
+end DiskCovering.Geometry.Wheel.TwoDiskFiveCycle

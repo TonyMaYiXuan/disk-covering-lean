@@ -15,10 +15,12 @@ identity; no principal-angle lift is assumed.
 This is a geometric capacity kernel. It is not a claim of joint
 concavity or an exclusion of the remaining C7 parent.
 -/
-namespace DiskCovering.N23.Geometry.RimPatchTurnGeometry
+namespace DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (dot dot_comm dot_self length length_le_of_sq_le length_nonneg length_sq length_vsub_triangle sqDist_eq sqNorm vadd vsmul vsub)
 
-open SupportCapacity SupportCapacityGeometry UnitDiskVoronoi
-open EarChordDistance
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.N23.Lower.Geometry.EarChordDistance
 noncomputable section
 
 /-- If A lies in the radius-r circle about E, D is within 2r of A,
@@ -75,7 +77,7 @@ theorem shared_endpoint_halfPlane {r : ℝ} (hr : 0<r) {E A D : Point}
         ring
       _=2*L*B*(L*B+dot E D) := by rw [hEeq,hDeq];ring
   have hpositive : 0<L*B+dot E D := by
-    have hw:=SignedAngle.norm_pos_of_dot_pos hwA
+    have hw:=DiskCovering.Geometry.Basic.SignedAngle.norm_pos_of_dot_pos hwA
     rw [hnorm] at hw
     by_contra! hn
     have hm:=mul_nonpos_of_nonneg_of_nonpos
@@ -98,17 +100,17 @@ theorem shared_endpoint_turn_identity {r : ℝ} (hr : 0<r) {E Y A D : Point}
     (hE : 2*r<length E) (hD : r<length D)
     (hEY : sqDist E Y≤r^2) (hEA : sqDist E A≤r^2)
     (hAD : sqDist A D≤(2*r)^2) :
-    SignedAngle.turn Y A+SignedAngle.turn A D=
-      SignedAngle.turn Y E+SignedAngle.turn E D := by
+    DiskCovering.Geometry.Basic.SignedAngle.turn Y A+DiskCovering.Geometry.Basic.SignedAngle.turn A D=
+      DiskCovering.Geometry.Basic.SignedAngle.turn Y E+DiskCovering.Geometry.Basic.SignedAngle.turn E D := by
   have hrE : r<length E:=by linarith only [hE,hr]
-  have hEYdot:=NNGeometry.owner_dot_positive hr.le hrE hEY
-  have hEAdot:=NNGeometry.owner_dot_positive hr.le hrE hEA
+  have hEYdot:=DiskCovering.N23.Lower.Geometry.NNGeometry.owner_dot_positive hr.le hrE hEY
+  have hEAdot:=DiskCovering.N23.Lower.Geometry.NNGeometry.owner_dot_positive hr.le hrE hEA
   have hEself : 0<dot E E := by
     rw [dot_self]
-    exact SignedAngle.norm_pos_of_dot_pos hEAdot
-  have hnormal:=SignedAngle.turn_add_of_halfPlane hEYdot hEself hEAdot
+    exact DiskCovering.Geometry.Basic.SignedAngle.norm_pos_of_dot_pos hEAdot
+  have hnormal:=DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane hEYdot hEself hEAdot
   obtain ⟨w,hwE,hwA,hwD⟩:=shared_endpoint_halfPlane hr hE hD hEA hAD
-  have hpatch:=SignedAngle.turn_add_of_halfPlane hwE hwA hwD
+  have hpatch:=DiskCovering.Geometry.Basic.SignedAngle.turn_add_of_halfPlane hwE hwA hwD
   linarith only [hnormal,hpatch]
 
 /-- The original common point supplies the 3r witness-to-endpoint
@@ -119,7 +121,7 @@ theorem shared_endpoint_turn_bound {r L B : ℝ} (hr : 0<r)
     (hE : r*L≤length E) (hD : r*B≤length D)
     (hEY : sqDist E Y≤r^2) (hEA : sqDist E A≤r^2)
     (hAD : sqDist A D≤(2*r)^2) :
-    |SignedAngle.turn Y A+SignedAngle.turn A D|≤
+    |DiskCovering.Geometry.Basic.SignedAngle.turn Y A+DiskCovering.Geometry.Basic.SignedAngle.turn A D|≤
       Real.arcsin (1/L)/(2*Real.pi)+radialChordAngle L B 3/(2*Real.pi) := by
   have hL0 : 0<L:=by linarith only [hL]
   have hB0 : 0<B:=by linarith only [hB]
@@ -147,9 +149,9 @@ theorem shared_endpoint_turn_bound {r L B : ℝ} (hr : 0<r)
   have hview : viewShare E D≤radialChordAngle L B 3/(2*Real.pi) :=
     div_le_div_of_nonneg_right hangle (by positivity)
   rw [shared_endpoint_turn_identity hr hEfar hDfar hEY hEA hAD]
-  have habs:=abs_add_le (SignedAngle.turn Y E) (SignedAngle.turn E D)
-  rw [SignedAngle.abs_turn,SignedAngle.abs_turn,VectorAngle.angle_symm Y E] at habs
-  change |SignedAngle.turn Y E+SignedAngle.turn E D|≤viewShare E Y+viewShare E D at habs
+  have habs:=abs_add_le (DiskCovering.Geometry.Basic.SignedAngle.turn Y E) (DiskCovering.Geometry.Basic.SignedAngle.turn E D)
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.VectorAngle.angle_symm Y E] at habs
+  change |DiskCovering.Geometry.Basic.SignedAngle.turn Y E+DiskCovering.Geometry.Basic.SignedAngle.turn E D|≤viewShare E Y+viewShare E D at habs
   exact habs.trans (add_le_add hcenter hview)
 
 /-- The actual N23 physical arcs remain the unique radial variables.
@@ -166,11 +168,11 @@ theorem physical_turn_bound {a b : ℝ}
     (hD : U*(radialT U b-2)≤length D)
     (hEY : sqDist E Y≤U^2) (hEA : sqDist E A≤U^2)
     (hAD : sqDist A D≤(2*U)^2) :
-    |SignedAngle.turn Y A+SignedAngle.turn A D|≤capacity a b := by
-  have hta:=(EarCurvature.closed_radial ha).2.2.1
-  have htb:=(EarCurvature.closed_radial hb).2.2.1
+    |DiskCovering.Geometry.Basic.SignedAngle.turn Y A+DiskCovering.Geometry.Basic.SignedAngle.turn A D|≤capacity a b := by
+  have hta:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
+  have htb:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb).2.2.1
   exact shared_endpoint_turn_bound U_pos (by linarith only [hta])
     (by linarith only [htb]) hE hD hEY hEA hAD
 
 end
-end DiskCovering.N23.Geometry.RimPatchTurnGeometry
+end DiskCovering.N23.Lower.Geometry.RimPatchTurnGeometry

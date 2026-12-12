@@ -13,7 +13,8 @@ public import Mathlib.Analysis.Calculus.DerivativeTest
 
 /-! Finite unit-circle ties and their exact sorted turn cuts; no mesh or numerical arc cap. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Basic (BoundaryCircumcenter cross dot length no_bisector_tangent_to_unit_boundary sqDist_eq sqNorm unitDisk_iff vsub)
 
 noncomputable section
 
@@ -1474,4 +1475,4 @@ theorem exists_positive_side_of_boundary_tie {n : ℕ}
   exact ⟨v,hnear,hpositive⟩
 
 end
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

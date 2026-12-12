@@ -15,7 +15,8 @@ unused boundary owner never disappears from the total budget.  Both lists
 are restrictions of the one physical boundary-cycle arc function.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open Geometry.Basic (length)
 
 open scoped BigOperators
 noncomputable section
@@ -113,56 +114,56 @@ theorem used_omitted_disjoint (i : Fin C.K) (j : Fin (D.B-C.K)) :
   exact (Finset.mem_sdiff.mp (C.omittedOwner_mem j)).2 hi
 
 theorem actual_arc_partition_sum :
-    (∑ i : Fin C.K, D.arc (C.usedOwner i)) +
-      (∑ j : Fin (D.B-C.K), D.arc (C.omittedOwner j)) = 1 := by
-  have hu : (∑ i : Fin C.K, D.arc (C.usedOwner i)) =
-      ∑ j ∈ C.supportOwners, D.arc j := by
+    (∑ i : Fin C.K, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)) +
+      (∑ j : Fin (D.B-C.K), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.omittedOwner j)) = 1 := by
+  have hu : (∑ i : Fin C.K, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)) =
+      ∑ j ∈ C.supportOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     unfold usedOwner K
-    exact sum_finset_enumeration C.supportOwners C.supportOwners.equivFin D.arc
-  have ho : (∑ j : Fin (D.B-C.K), D.arc (C.omittedOwner j)) =
-      ∑ j ∈ C.omittedOwners, D.arc j := by
+    exact sum_finset_enumeration C.supportOwners C.supportOwners.equivFin (Energy.Analytic.RadialStrictVoronoiCover.arc D)
+  have ho : (∑ j : Fin (D.B-C.K), (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.omittedOwner j)) =
+      ∑ j ∈ C.omittedOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     unfold omittedOwner
     exact sum_finset_enumeration C.omittedOwners
-      (Finset.equivFinOfCardEq C.omitted_card) D.arc
+      (Finset.equivFinOfCardEq C.omitted_card) (Energy.Analytic.RadialStrictVoronoiCover.arc D)
   rw [hu, ho]
-  have hs : (∑ j ∈ C.omittedOwners, D.arc j) =
-      (∑ j, D.arc j) - ∑ j ∈ C.supportOwners, D.arc j := by
+  have hs : (∑ j ∈ C.omittedOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j) =
+      (∑ j, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j) - ∑ j ∈ C.supportOwners, (Energy.Analytic.RadialStrictVoronoiCover.arc D) j := by
     exact Finset.sum_sdiff_eq_sub (Finset.subset_univ C.supportOwners)
-  rw [hs, D.arc_sum]
+  rw [hs, (Energy.Analytic.RadialStrictVoronoiCover.arc_sum D)]
   ring
 
 /-- This is the scalar budget used by B15 and D1--D4, with every real arc
 transported from its original physical owner.  Its cycle has the proved angular resource at the target origin.
 -/
-def arcPartition : Residual.ArcPartition D.B C.K where
+def arcPartition : DiskCovering.N22.Lower.Residual.ArcPartition D.B C.K where
   used_le := C.used_count_le_boundary
-  usedArc := fun i => D.arc (C.usedOwner i)
-  omittedArc := fun j => D.arc (C.omittedOwner j)
-  used_nonneg := fun i => (D.arc_pos _).le
+  usedArc := fun i => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i)
+  omittedArc := fun j => (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.omittedOwner j)
+  used_nonneg := fun i => ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le
   used_le_cap := fun i => by
     have h := (D.arc_lt_cap (C.usedOwner i)).le
-    norm_num [Residual.arcCap, boundaryArcCap] at h ⊢
+    norm_num [DiskCovering.N22.Lower.Residual.arcCap, boundaryArcCap] at h ⊢
     exact h
-  omitted_nonneg := fun j => (D.arc_pos _).le
+  omitted_nonneg := fun j => ((Energy.Analytic.RadialStrictVoronoiCover.arc_pos D) _).le
   omitted_le_cap := fun j => by
     have h := (D.arc_lt_cap (C.omittedOwner j)).le
-    norm_num [Residual.arcCap, boundaryArcCap] at h ⊢
+    norm_num [DiskCovering.N22.Lower.Residual.arcCap, boundaryArcCap] at h ⊢
     exact h
   sum_one := C.actual_arc_partition_sum
 
 theorem arcPartition_used (i : Fin C.K) :
-    C.arcPartition.usedArc i = D.arc (C.usedOwner i) := rfl
+    C.arcPartition.usedArc i = (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i) := rfl
 
 theorem arcPartition_omitted (j : Fin (D.B-C.K)) :
-    C.arcPartition.omittedArc j = D.arc (C.omittedOwner j) := rfl
+    C.arcPartition.omittedArc j = (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.omittedOwner j) := rfl
 
 /-- The omitted-owner resource lower bound is now a theorem about the
 actual selected cycle, not an independent list of arc variables. -/
 theorem actual_used_arc_lower :
-    1 - ((D.B-C.K : ℕ) : ℝ)*Residual.arcCap ≤
-      ∑ i : Fin C.K, D.arc (C.usedOwner i) :=
+    1 - ((D.B-C.K : ℕ) : ℝ)*DiskCovering.N22.Lower.Residual.arcCap ≤
+      ∑ i : Fin C.K, (Energy.Analytic.RadialStrictVoronoiCover.arc D) (C.usedOwner i) :=
   C.arcPartition.used_sum_lower
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

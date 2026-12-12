@@ -8,13 +8,13 @@ meta import DiskCovering.N21.Lower.Classification.B12CyclicTransport
 /-! Completeness of the original 38 B12 patterns, with the exact step
 convention and the guard shift induced by reflecting an inner ear. -/
 
-namespace DiskCovering.N21.Classification.B12Words
+namespace DiskCovering.N21.Lower.Classification.B12Words
 
 open scoped BigOperators
-open Residual
+open DiskCovering.N21.Lower.Residual
 
 def step (j : Fin 38) (i : Fin 8) : ℕ :=
-  if i ∈ B12Data.zeroSet j then 1 else 2
+  if i ∈ Residual.B12Data.zeroSet j then 1 else 2
 
 def relabel (reversed : Bool) (i : Fin 8) : Fin 8 :=
   if reversed then -i else i
@@ -40,7 +40,7 @@ theorem complete (s : Fin 8 → ℕ)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem source_mark_binding : ∀ (j : Fin 38) (i : Fin 8),
-    B12CyclicTransport.guardIndex j i=mark (step j) i := by
+    DiskCovering.N21.Lower.Classification.B12CyclicTransport.guardIndex j i=mark (step j) i := by
   native_decide
 
 set_option maxRecDepth 100000 in
@@ -62,4 +62,4 @@ theorem reflected_mark (s : Fin 8 → ℕ)
   exact reflected_mark_finite w
     (fun i => by have h:=hrange i;change 0<s i;omega) hsum i
 
-end DiskCovering.N21.Classification.B12Words
+end DiskCovering.N21.Lower.Classification.B12Words

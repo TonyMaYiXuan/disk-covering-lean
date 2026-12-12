@@ -16,9 +16,10 @@ assumption. Full charge is a conclusion here, not a new input goal.
 It recovers all original rim edges, positivity of all fans and the
 local short geometry of every actual patch.
 -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
+open Root (gapCap)
 
-open UnitDiskVoronoi VoronoiStarBudget SupportCapacity
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget Energy.SupportCapacity
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover) (S : OriginStar D)
@@ -63,7 +64,7 @@ theorem two_normal_two_patch_short_pair_impossible (hB : D.B=15)
   have hcard : Fintype.card (ShortPairECharge D S)=4 := by
     simp only [ShortPairECharge,Fintype.card_sum,Fintype.card_fin,hn]
   have hsum := short_pair_arc_resource D S hB hz hn hp hr f g hfg
-  have hbudget := Geometry.SixChargePairedShortPrice.envelope_strict
+  have hbudget := DiskCovering.N23.Lower.Geometry.SixChargePairedShortPrice.envelope_strict
     hcard (shortPairMateIndex D S f) (shortPairMateIndex_injective D S hp f g hfg)
     (shortPairArc D S hz g) (fun j=>portArc D S hz (f.val,j))
     (shortPairArc_mem D S hz g) (fun j=>portArc_mem D S hz (f.val,j)) hsum
@@ -86,27 +87,27 @@ theorem b15_at_most_six_charge_zero_repeat_impossible
     by_contra h
     have hp : Fintype.card (PatchFace D S)≤1 := by omega
     have hb := selected_no_pair_budget_with_repeat D S hz
-      (η:=(Geometry.EarSevenPriceInput.eta1 : ℝ))
-      (c:=(Geometry.EarSevenPriceInput.cost1 : ℝ))
-      (q:=(Geometry.EarSevenPriceInput.price1 : ℝ))
-      (δ:=Geometry.EarSevenPrice.delta1)
-      (by norm_num [Geometry.EarSevenPriceInput.eta1])
-      (by norm_num [Geometry.EarSevenPriceInput.price1])
+      (η:=(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1 : ℝ))
+      (c:=(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost1 : ℝ))
+      (q:=(DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1 : ℝ))
+      (δ:=DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta1)
+      (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1])
+      (by norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1])
       (noPatchPairs_of_card_le_one D S hp) (by
         intro f _
-        have hb := Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hz (f,0))
+        have hb := DiskCovering.N23.Lower.Geometry.EarSevenPrice.normal_ends1 (portArc_mem D S hz (f,0))
           (fun j=>portArc D S hz (mate D S (f,j))) (fun j=>portArc_mem D S hz _)
           (patchEnds D S f) (patchEnds_card_le_one D S hp f)
-        simpa only [Geometry.EarSevenPrice.E1,Geometry.EarSevenPrice.J1,
-          Geometry.EarSevenPrice.line1,Finset.sum_div] using hb)
+        simpa only [DiskCovering.N23.Lower.Geometry.EarSevenPrice.E1,DiskCovering.N23.Lower.Geometry.EarSevenPrice.J1,
+          DiskCovering.N23.Lower.Geometry.EarSevenPrice.line1,Finset.sum_div] using hb)
     rw [hc',hB,selectedRepeatDeficit_eq_zero D S hz hr] at hb
     have hsplit := Fintype.card_congr (faceSplit D S)
     simp only [Fintype.card_sum] at hsplit
     have hpR : ((Fintype.card (Face D S)-Fintype.card (NormalFace D S) : ℕ) : ℝ)≤1 := by
       exact_mod_cast (show Fintype.card (Face D S)-Fintype.card (NormalFace D S)≤1 by omega)
-    norm_num [Geometry.EarSevenPriceInput.eta1,Geometry.EarSevenPriceInput.price1,
-      Geometry.EarSevenPriceInput.cost1,Geometry.EarSevenPriceInput.npCost1,
-      Geometry.EarSevenPrice.delta1,gapCap] at hb
+    norm_num [DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.eta1,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.price1,
+      DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.cost1,DiskCovering.N23.Lower.Geometry.EarSevenPriceInput.npCost1,
+      DiskCovering.N23.Lower.Geometry.EarSevenPrice.delta1,gapCap] at hb
     linarith only [hb,hpR]
   rw [charge_card D S] at hc'
   have hfaces := normal_patch_four D S
@@ -211,4 +212,4 @@ theorem b15_zero_repeat_face_counts
   omega
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover.OriginEarStar
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar

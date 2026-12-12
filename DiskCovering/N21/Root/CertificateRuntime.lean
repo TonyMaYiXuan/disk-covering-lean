@@ -22,21 +22,7 @@ namespace DiskCovering.N21.Root.Certificate
 
 open scoped BigOperators Matrix
 
-export DiskCovering.PolynomialExprCertificate (
-  Data
-  jacobian
-  leftResidual
-  rightResidual
-  Conditions
-  check
-  conditions_of_check
-  realCenter
-  realInverse
-  realJacobian
-  system
-  remainder
-  sound
-)
+export Exact.Root.PolynomialExprCertificate (Data jacobian leftResidual rightResidual Conditions check conditions_of_check realCenter realInverse realJacobian system remainder sound)
 
 variable {n : ℕ}
 
@@ -103,7 +89,7 @@ def freeze (a : Data n) : Frozen n :=
     jacobian := _root_.Vector.ofFn (fun i =>
       let row := rows.get i
       _root_.Vector.ofFn (fun j => (valuePartial j row center.get).2))
-    curves := _root_.Vector.ofFn (fun i => PolynomialExpr.Expr.curve (rows.get i)) }
+    curves := _root_.Vector.ofFn (fun i => Exact.Root.PolynomialExpr.Expr.curve (rows.get i)) }
 
 def Frozen.inverseFn (v : Frozen n) : Matrix (Fin n) (Fin n) ℚ :=
   fun i j => (v.inverse.get i).get j
@@ -119,7 +105,7 @@ theorem freeze_values (a : Data n) (i : Fin n) :
   simp only [freeze, read_ofFn, read_ofFn_fun]
 
 theorem freeze_curves (a : Data n) (i : Fin n) :
-    (freeze a).curves.get i = PolynomialExpr.Expr.curve (a.rows i) := by
+    (freeze a).curves.get i = Exact.Root.PolynomialExpr.Expr.curve (a.rows i) := by
   simp only [freeze, read_ofFn]
 
 theorem freeze_inverse (a : Data n) : (freeze a).inverseFn = a.inverse := by

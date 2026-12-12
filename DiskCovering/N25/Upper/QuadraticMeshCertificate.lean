@@ -12,24 +12,26 @@ transported through the exact quadratic-pair interpretation and, separately,
 through an arbitrary positive scaling.  There is no disk-specific input.
 -/
 
-namespace DiskCovering.QuadraticMeshCertificate
+namespace DiskCovering.N25.Upper.QuadraticMeshCertificate
+open Geometry.Rod (orient)
+open Geometry.Basic (cross sqNorm vsmul vsub)
 
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 
-abbrev QPoint := QuadraticPair.Data × QuadraticPair.Data
+abbrev QPoint := DiskCovering.N25.Upper.QuadraticPair.Data × DiskCovering.N25.Upper.QuadraticPair.Data
 
 noncomputable def denote (p : QPoint) : Point :=
-  (QuadraticPair.real p.1, QuadraticPair.real p.2)
+  (DiskCovering.N25.Upper.QuadraticPair.real p.1, DiskCovering.N25.Upper.QuadraticPair.real p.2)
 
-def normQ (p : QPoint) : QuadraticPair.Data :=
-  QuadraticPair.mul 2 p.1 p.1 + QuadraticPair.mul 2 p.2 p.2
+def normQ (p : QPoint) : DiskCovering.N25.Upper.QuadraticPair.Data :=
+  DiskCovering.N25.Upper.QuadraticPair.mul 2 p.1 p.1 + DiskCovering.N25.Upper.QuadraticPair.mul 2 p.2 p.2
 
-def distQ (p q : QPoint) : QuadraticPair.Data := normQ (p - q)
+def distQ (p q : QPoint) : DiskCovering.N25.Upper.QuadraticPair.Data := normQ (p - q)
 
-def crossQ (p q : QPoint) : QuadraticPair.Data :=
-  QuadraticPair.mul 2 p.1 q.2 - QuadraticPair.mul 2 p.2 q.1
+def crossQ (p q : QPoint) : DiskCovering.N25.Upper.QuadraticPair.Data :=
+  DiskCovering.N25.Upper.QuadraticPair.mul 2 p.1 q.2 - DiskCovering.N25.Upper.QuadraticPair.mul 2 p.2 q.1
 
-def orientQ (a b c : QPoint) : QuadraticPair.Data := crossQ (b - a) (c - a)
+def orientQ (a b c : QPoint) : DiskCovering.N25.Upper.QuadraticPair.Data := crossQ (b - a) (c - a)
 
 @[simp] theorem denote_zero : denote (0 : QPoint) = (0, 0) := by
   simp [denote]
@@ -43,36 +45,36 @@ def orientQ (a b c : QPoint) : QuadraticPair.Data := crossQ (b - a) (c - a)
   simp [denote, vsmul]
 
 @[simp] theorem normQ_sound (p : QPoint) :
-    QuadraticPair.real (normQ p) = sqNorm (denote p) := by
+    DiskCovering.N25.Upper.QuadraticPair.real (normQ p) = sqNorm (denote p) := by
   simp [normQ, sqNorm, denote, pow_two]
 
 @[simp] theorem distQ_sound (p q : QPoint) :
-    QuadraticPair.real (distQ p q) = sqDist (denote p) (denote q) := by
+    DiskCovering.N25.Upper.QuadraticPair.real (distQ p q) = sqDist (denote p) (denote q) := by
   simp [distQ, sqDist, sqNorm, vsub]
 
 @[simp] theorem crossQ_sound (p q : QPoint) :
-    QuadraticPair.real (crossQ p q) = cross (denote p) (denote q) := by
+    DiskCovering.N25.Upper.QuadraticPair.real (crossQ p q) = cross (denote p) (denote q) := by
   simp [crossQ, cross, denote]
 
 @[simp] theorem orientQ_sound (a b c : QPoint) :
-    QuadraticPair.real (orientQ a b c) = orient (denote a) (denote b) (denote c) := by
+    DiskCovering.N25.Upper.QuadraticPair.real (orientQ a b c) = orient (denote a) (denote b) (denote c) := by
   simp [orientQ, orient]
 
 /-- A sufficient sign condition using only exact rational arithmetic. -/
-def Positive (q : QuadraticPair.Data) : Prop :=
-  0 < (QuadraticPair.bounds QuadraticPair.sqrtTwoBounds q).lo
+def Positive (q : DiskCovering.N25.Upper.QuadraticPair.Data) : Prop :=
+  0 < (DiskCovering.N25.Upper.QuadraticPair.bounds DiskCovering.N25.Upper.QuadraticPair.sqrtTwoBounds q).lo
 
-instance (q : QuadraticPair.Data) : Decidable (Positive q) := by
+instance (q : DiskCovering.N25.Upper.QuadraticPair.Data) : Decidable (Positive q) := by
   unfold Positive
   infer_instance
 
-theorem positive_sound {q : QuadraticPair.Data} (h : Positive q) :
-    0 < QuadraticPair.real q := by
-  have hq : 0 < (QuadraticPair.bounds QuadraticPair.sqrtTwoBounds q).lo := h
+theorem positive_sound {q : DiskCovering.N25.Upper.QuadraticPair.Data} (h : Positive q) :
+    0 < DiskCovering.N25.Upper.QuadraticPair.real q := by
+  have hq : 0 < (DiskCovering.N25.Upper.QuadraticPair.bounds DiskCovering.N25.Upper.QuadraticPair.sqrtTwoBounds q).lo := h
   have hr : (0 : ℝ) <
-      ((QuadraticPair.bounds QuadraticPair.sqrtTwoBounds q).lo : ℝ) := by
+      ((DiskCovering.N25.Upper.QuadraticPair.bounds DiskCovering.N25.Upper.QuadraticPair.sqrtTwoBounds q).lo : ℝ) := by
     exact_mod_cast hq
-  exact hr.trans_le (QuadraticPair.real_bounds q).1
+  exact hr.trans_le (DiskCovering.N25.Upper.QuadraticPair.real_bounds q).1
 
 theorem orient_positive {a b c : QPoint} (h : Positive (orientQ a b c)) :
     0 < orient (denote a) (denote b) (denote c) := by
@@ -80,7 +82,7 @@ theorem orient_positive {a b c : QPoint} (h : Positive (orientQ a b c)) :
 
 theorem orient_zero {a b c : QPoint} (h : orientQ a b c = 0) :
     orient (denote a) (denote b) (denote c) = 0 := by
-  rw [← orientQ_sound, h, QuadraticPair.real_zero]
+  rw [← orientQ_sound, h, DiskCovering.N25.Upper.QuadraticPair.real_zero]
 
 def checkStep (v : ℕ → QPoint) : Step → Bool
   | .insert a b c u => decide (
@@ -142,7 +144,7 @@ theorem scaled_orient (r : ℝ) (a b c : Point) :
 theorem valid_scaled (s : Step) (v : ℕ → Point) {r : ℝ}
     (hr : 0 < r) (h : s.Valid v) : s.Valid (fun i => vsmul r (v i)) := by
   have hr2 : 0 < r ^ 2 := sq_pos_of_pos hr
-  cases s <;> simp only [Step.Valid, scaled_orient] at h ⊢
+  cases s <;> simp only [Geometry.Rod.MeshCertificate.Step.Valid, scaled_orient] at h ⊢
   · exact ⟨mul_pos hr2 h.1, mul_pos hr2 h.2.1,
       mul_pos hr2 h.2.2.1, mul_pos hr2 h.2.2.2⟩
   · exact ⟨mul_pos hr2 h.1, mul_pos hr2 h.2.1,
@@ -166,4 +168,4 @@ theorem check_scaled_sound (v : ℕ → QPoint) (steps : List Step) {r : ℝ}
   intro s hs
   exact valid_scaled s _ hr (check_sound v steps h s hs)
 
-end DiskCovering.QuadraticMeshCertificate
+end DiskCovering.N25.Upper.QuadraticMeshCertificate

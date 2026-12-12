@@ -4,12 +4,15 @@ public import DiskCovering.N26.Lower.Residual.StarLedger
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.Star
+namespace DiskCovering.N26.Lower.Residual.Star
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi UnitDiskVoronoi.RadialBoundaryCycle RadialNormalization
-open N26.Classification N26.Classification.ActualCentral N26.Minimality N26.Minimality.EarRows
-open FiniteBoundaryIntegral VoronoiFaceOrientation VoronoiStarArea
-open CentralRootBlock CentralBarrier TwoLayerBoundaryCount
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.RadialNormalization
+open DiskCovering.N26.Lower.Classification Classification.ActualCentral DiskCovering.N26.Lower.Minimality Minimality.EarRows
+open Geometry.FiniteComplex.FiniteBoundaryIntegral Geometry.UnitDiskVoronoi.VoronoiFaceOrientation Geometry.UnitDiskVoronoi.VoronoiStarArea
+open Geometry.CentralPatch.CentralRootBlock Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount
 open scoped Classical BigOperators
 noncomputable section
 
@@ -21,7 +24,7 @@ private theorem boundary_count (C : BoundaryCycle c) (h : NormalizedCover c ρ)
     (hr : ρ<1/2) :
     (boundaryEdges Finset.univ (faceEdges (c:=c))).card=C.count := by
   change (boundaryEdges Finset.univ (fun f : VoronoiFace c => directedEdges (positiveTriangle f))).card=_
-  rw [BoundaryFaceOrientation.full_boundary_eq_outer C h hr,BoundaryFaceOrientation.outerEdges,
+  rw [Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer C h hr,Geometry.Radial.BoundaryFaceOrientation.outerEdges,
     Finset.card_image_of_injective,Finset.card_univ,Fintype.card_fin]
   exact fun _ _ he => C.owner_injective (congrArg Prod.fst he)
 
@@ -37,13 +40,13 @@ private theorem total_potential (C : BoundaryCycle c) (h : NormalizedCover c ρ)
       exact sidePotential_swap h hr f hf)]
   change (∑ e∈boundaryEdges Finset.univ (fun f : VoronoiFace c => directedEdges (positiveTriangle f)),
     sidePotential c e)=_
-  rw [BoundaryFaceOrientation.full_boundary_eq_outer C h hr,BoundaryFaceOrientation.outerEdges,
+  rw [Geometry.Radial.BoundaryFaceOrientation.full_boundary_eq_outer C h hr,Geometry.Radial.BoundaryFaceOrientation.outerEdges,
     Finset.sum_image]
   · have on (k : Fin C.count) : C.owner k∈unitBoundaryCells c := (C.owner_range _).2 ⟨k,rfl⟩
     have cost (i : Fin C.count) :
         sidePotential c (C.owner i,C.owner (C.next i))=W C i-(circlePrice:ℝ)*θ C i := by
       simp [sidePotential,ownerSide,on,W,θ]
-    simp only [cost,Finset.sum_sub_distrib,←Finset.mul_sum,RawRows.shoelace C h hρ,RawRows.angle_total C h hρ]
+    simp only [cost,Finset.sum_sub_distrib,←Finset.mul_sum,Minimality.RawRows.shoelace C h hρ,Minimality.RawRows.angle_total C h hρ]
   · exact fun _ _ _ _ he => C.owner_injective (congrArg Prod.fst he)
 
 /-- Lower bound on the sixteen original central and shell faces. Each internal
@@ -60,9 +63,9 @@ theorem full_pool_lower {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R�
   have hB : C.count=D.B := rfl
   have pe := pool_exact A
   rw [full] at pe
-  have ni := D.boundary_add_interior
+  have ni := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at ni
-  have fc := RawRows.count_faces C h hρ
+  have fc := Minimality.RawRows.count_faces C h hρ
   have rest : (Finset.univ \ pool A).card=D.B := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),Finset.card_univ]
     omega
@@ -108,8 +111,8 @@ branch, for every realization of the original owner caps. -/
 theorem seventeen_degree_four_eight {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
     (cap : R≤workingUpper) (hm : D.m=26) (hb : D.B=17)
     {z : Fin D.m} (hz : z∈deepSites D.center)
-    (hd : (InteriorVoronoiDegree.neighbors D.center z).card=4 ∨
-      (InteriorVoronoiDegree.neighbors D.center z).card=8) : False := by
+    (hd : (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center z).card=4 ∨
+      (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center z).card=8) : False := by
   obtain ⟨A⟩ := frame_of_competitor D cap
   have lower := seventeen_lower D cap A hb hm
   have upper := seventeen_upper D cap A hb hm hz hd
@@ -119,4 +122,4 @@ theorem seventeen_degree_four_eight {R : ℝ} (D : RadialStrictVoronoiCover 26 R
   · exact (not_lt_of_ge (lower.trans upper)) ((le_max_right _ _).trans_lt strict)
 
 end
-end DiskCovering.N26.Residual.Star
+end DiskCovering.N26.Lower.Residual.Star

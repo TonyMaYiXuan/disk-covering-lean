@@ -11,7 +11,7 @@ meta import DiskCovering.N17.Lower.Candidate.StageInput
 Discovery is untrusted.  Every atom, coefficient and budget is checked
 in Lean against the same frozen state and actual 84-rod graph. -/
 
-namespace DiskCovering.N17.Candidate.LinearBounds.Input
+namespace DiskCovering.N17.Lower.Candidate.LinearBounds.Input
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -610,4 +610,4 @@ theorem record_sound (i : Fin recordCount) (X : PhysicalRealization)
     linear (records i).target X.gap ≤ ((records i).rhs : ℝ) :=
   (records i).sound (all_records_checked i) X hs
 
-end DiskCovering.N17.Candidate.LinearBounds.Input
+end DiskCovering.N17.Lower.Candidate.LinearBounds.Input

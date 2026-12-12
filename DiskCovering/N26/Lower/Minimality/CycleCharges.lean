@@ -5,9 +5,12 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteCyclicList
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper)
+open Geometry.Basic (length)
+open Geometry.Radial (RadialStrictVoronoiCover)
 
-open FiniteDirectedCycles UnitDiskVoronoi VoronoiStarArea
+open Geometry.FiniteComplex.FiniteDirectedCycles Geometry.Rod.FiniteDirectedCycles Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiStarArea
 open scoped Classical BigOperators
 noncomputable section
 
@@ -50,7 +53,7 @@ private theorem cycle_internal_count {k : ℕ} {V : Type*} [DecidableEq V]
 /-- A true III triangle is the backside of at most two edges of a long
 simple cycle. This remains valid at all shell chords and deep-site choices. -/
 theorem inside_at_most_two {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (C : D.ActualAngularCycle) (hk : 4 ≤ C.cycle.length) (f : D.Face) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (hk : 4 ≤ C.cycle.length) (f : D.Face) :
     (Finset.univ.filter (fun i => (C.support i).inside=f)).card ≤ 2 := by
   have hh := cycle_internal_count C.cycle.vertex C.cycle.vertex_injective f.val
     (Finset.univ.filter (fun i => (C.support i).inside=f)) (m := 3) (by
@@ -60,7 +63,7 @@ theorem inside_at_most_two {n : ℕ} {D : RadialStrictVoronoiCover n workingUppe
   omega
 
 theorem outside_at_most_one {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (C : D.ActualAngularCycle) (hk : 3 ≤ C.cycle.length) (f : D.Face) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (hk : 3 ≤ C.cycle.length) (f : D.Face) :
     (Finset.univ.filter (fun i => (C.support i).outside=f)).card ≤ 1 := by
   let I := Finset.univ.filter (fun i => (C.support i).outside=f)
   change I.card ≤ 1
@@ -89,7 +92,7 @@ theorem outside_at_most_one {n : ℕ} {D : RadialStrictVoronoiCover n workingUpp
   · simp [Finset.not_nonempty_iff_eq_empty.mp hi]
 
 theorem owner_of_outside {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (C : D.ActualAngularCycle) (i : Fin C.cycle.length) (v : Fin D.m)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (i : Fin C.cycle.length) (v : Fin D.m)
     (hv : v ∈ D.boundaryOwners) (hf : v ∈ (C.support i).outside.val) :
     v = D.boundary.owner (C.support i).owner := by
   rw [(C.support i).outside_eq] at hf
@@ -100,17 +103,17 @@ theorem owner_of_outside {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
   · exact h
 
 theorem inside_ne_outside {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (C : D.ActualAngularCycle) (i j : Fin C.cycle.length) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (i j : Fin C.cycle.length) :
     (C.support i).inside ≠ (C.support j).outside := by
   intro e
   let o := D.boundary.owner (C.support j).owner
   have hf : o ∈ (C.support i).inside.val := by rw [e,(C.support j).outside_eq]; simp [o]
-  exact (D.mem_IIIfaces _).mp (C.support i).insideIII o hf ((D.owner_iff o).2 ⟨_,rfl⟩)
+  exact ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) _).mp (C.support i).insideIII o hf ((D.owner_iff o).2 ⟨_,rfl⟩)
 
 /-- Neither face in an actual III/OII support can carry a boundary rim edge,
 which has two distinct genuine boundary owners. -/
 theorem support_disjoint_rim {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (C : D.ActualAngularCycle) (h : RadialNormalization.NormalizedCover D.center workingUpper)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (h : Geometry.Radial.RadialNormalization.NormalizedCover D.center workingUpper)
     (i : Fin C.cycle.length) :
     (C.support i).inside ∉ originalRimFaces D.boundary h workingUpper_lt_half ∧
     (C.support i).outside ∉ originalRimFaces D.boundary h workingUpper_lt_half := by
@@ -119,7 +122,7 @@ theorem support_disjoint_rim {n : ℕ} {D : RadialStrictVoronoiCover n workingUp
       let a := D.boundary.owner j
       let b := D.boundary.owner (D.boundary.next j)
       a ∈ f.val ∧ b ∈ f.val ∧ a ≠ b := by
-    obtain ⟨_,_,ha,hb,hab,_,_,_⟩ := VoronoiFaceOrientation.directed_edge_owners h _
+    obtain ⟨_,_,ha,hb,hab,_,_,_⟩ := Geometry.UnitDiskVoronoi.VoronoiFaceOrientation.directed_edge_owners h _
       (edge_in_outerFace D.boundary h workingUpper_lt_half j)
     exact ⟨ha,hb,hab⟩
   have own (k : Fin D.B) : D.boundary.owner k ∈ D.boundaryOwners :=
@@ -129,7 +132,7 @@ theorem support_disjoint_rim {n : ℕ} {D : RadialStrictVoronoiCover n workingUp
     obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hi
     have ha := (members j).1
     rw [hj] at ha
-    exact (D.mem_IIIfaces _).mp (C.support i).insideIII _ ha (own j)
+    exact ((Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.mem_IIIfaces D) _).mp (C.support i).insideIII _ ha (own j)
   · intro hi
     obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hi
     obtain ⟨ha,hb,hab⟩ := members j
@@ -138,4 +141,4 @@ theorem support_disjoint_rim {n : ℕ} {D : RadialStrictVoronoiCover n workingUp
       (owner_of_outside C i _ (own _) hb).symm)
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

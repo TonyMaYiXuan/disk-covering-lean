@@ -10,16 +10,16 @@ public import DiskCovering.N25.Lower.B15.K8.One.Block001
 site lies outside it. The sharper sum of owner arcs removes two of the
 five exceptional nonwheel frames. -/
 
-namespace DiskCovering.N25.B15.EightOne
+namespace DiskCovering.N25.Lower.B15.K8.One.EightOne
 
-open Classification Classification.B16CandidateSource
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=15}
 
-def Remaining {frame : EightHub.Source C 15} (P : CatalogPlacement C hB frame) : Prop :=
+def Remaining {frame : Classification.EightHub.Source C 15} (P : CatalogPlacement C hB frame) : Prop :=
   (P.row=17 ∧ P.repeats={0}) ∨ (P.row=20 ∧ (P.repeats=∅ ∨ P.repeats={0})) ∨ P.row=21
 
-theorem locate (p : EightOneCoreActual.Parameters C) :
+theorem locate (p : Classification.EightOneCoreActual.Parameters C) :
     ∃ Q : CatalogPlacement C hB (.fifteen p), Remaining Q := by
   classical
   obtain ⟨P⟩ := catalogPlacement_of_source C hB (.fifteen p)
@@ -52,4 +52,4 @@ theorem locate (p : EightOneCoreActual.Parameters C) :
       fin_cases i <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hi <;> first | contradiction | (dsimp only [B16.Roles.ear, B16.Roles.faces]; decide +kernel)
   · exact Or.inr (Or.inr hw)
 
-end DiskCovering.N25.B15.EightOne
+end DiskCovering.N25.Lower.B15.K8.One.EightOne

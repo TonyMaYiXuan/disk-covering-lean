@@ -8,9 +8,10 @@ public import DiskCovering.N23.Lower.Geometry.R1ClusterRadialProfile
 the short arc interval forced by a three-fan cluster. These bounds are
 proved for the entire interval, without numerical derivative inputs.
 -/
-namespace DiskCovering.N23.Geometry.R1ClusterCoupledConcavity
+namespace DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity
+open Root (U upperRadiusQ)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 def F0 (a : ℝ) : ℝ := pricedEnvelope .E U 0 a
@@ -62,10 +63,10 @@ theorem zero_envelopeProfile_eq {T : ℝ} (hT : 3<T) :
 
 theorem F0_eq_profile {a : ℝ} (ha : a∈physicalDomain U) :
     F0 a=Real.arcsin (1/(radialT U a-1))/Real.pi := by
-  exact zero_envelopeProfile_eq (EarCurvature.closed_radial ha).2.2.1
+  exact zero_envelopeProfile_eq (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1
 
 theorem F0_lower {a : ℝ} (ha : a∈physicalDomain U) : 1/10≤F0 a := by
-  have hT := EarCurvature.closed_radial ha
+  have hT := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha
   have hz : 0<radialT U a-1 := by linarith [hT.2.2.1]
   have hx0 : 0≤1/(radialT U a-1) := (one_div_pos.mpr hz).le
   have hx1 : 1/(radialT U a-1)≤1 := (div_le_one hz).mpr (by linarith [hT.2.2.1])
@@ -86,21 +87,21 @@ theorem F0_first_formula {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
     -envelopeFirst .E U 0 a=
       Real.sin (Real.pi*a)*radialT U a/
         (radialRoot U a*(radialT U a-1)*profileRoot 1 1 (radialT U a)) := by
-  have ht := (EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
+  have ht := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨ha.1,ha.2.le⟩).2.2.1
   have hz : 0<radialT U a-1 := by linarith
   have hp : 0<profileRoot 1 1 (radialT U a) :=
     profileRoot_pos (by norm_num) (by linarith)
-  have hq : 0<radialRoot U a := Real.sqrt_pos.mpr (EarCurvature.radicand_pos ha)
+  have hq : 0<radialRoot U a := Real.sqrt_pos.mpr (DiskCovering.N23.Lower.Geometry.EarCurvature.radicand_pos ha)
   unfold envelopeFirst pricedFirst priceRoot profileFirst radialFirst
-  simp only [PricedKind.shift,priceFactor,Nat.cast_one,add_zero,one_pow]
+  simp only [Energy.SupportCapacity.PricedKind.shift,priceFactor,Nat.cast_one,add_zero,one_pow]
   field_simp [Real.pi_ne_zero,hz.ne',hp.ne',hq.ne']
   simp
 
 theorem F0_first_nonpos {a : ℝ} (ha : a∈Set.Ico 0 (maxArc U)) :
     envelopeFirst .E U 0 a≤0 := by
   have hphysical : a∈physicalDomain U := ⟨ha.1,ha.2.le⟩
-  have hs := (EarCurvature.closed_trig hphysical).1
-  have hT := (EarCurvature.closed_radial hphysical).2.2.1
+  have hs := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_trig hphysical).1
+  have hT := (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hphysical).2.2.1
   have hp : 0<profileRoot 1 1 (radialT U a) :=
     profileRoot_pos (by norm_num) (by linarith)
   have hq : 0≤radialRoot U a := Real.sqrt_nonneg _
@@ -121,8 +122,8 @@ theorem F0_first_lower {a : ℝ}
   let T := radialT U a
   let p := profileRoot 1 1 T
   have hs := small_arc_sine ha
-  have hroot := EarCurvature.root_bounds ⟨hphysical.1,hphysical.2.le⟩
-  have hT := EarCurvature.closed_radial ⟨hphysical.1,hphysical.2.le⟩
+  have hroot := DiskCovering.N23.Lower.Geometry.EarCurvature.root_bounds ⟨hphysical.1,hphysical.2.le⟩
+  have hT := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ⟨hphysical.1,hphysical.2.le⟩
   have hq0 : 0≤q := hroot.1
   have hq2 : q^2=U^2-s^2 := hroot.2.2
   have hU : (49/800 : ℝ)<U^2 := by norm_num [U,upperRadiusQ]
@@ -160,7 +161,7 @@ theorem F0_first_lower {a : ℝ}
 
 theorem F0_second_nonpos {a : ℝ} (ha : a∈Set.Ioo 0 (maxArc U)) :
     envelopeSecond .E U 0 a≤0 :=
-  (EarCurvature.envelopeSecond_neg .E ha (by norm_num)).le
+  (DiskCovering.N23.Lower.Geometry.EarCurvature.envelopeSecond_neg .E ha (by norm_num)).le
 
 end
-end DiskCovering.N23.Geometry.R1ClusterCoupledConcavity
+end DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity

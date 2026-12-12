@@ -5,11 +5,12 @@ public import DiskCovering.Proof.StrictCompetitor
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.Proof
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialBoundaryVertices
-open UnitDiskVoronoi.RadialWheelTransport FiniteWheelArea
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle Geometry.Radial.UnitDiskVoronoi.RadialBoundaryVertices
+open Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport Geometry.Wheel.FiniteWheelArea
 
 /-- The actual normalized wheel keeps its boundary labels and the smaller
 covering radius until the finite wheel theorem consumes it. -/
@@ -32,4 +33,4 @@ theorem no_strict_cover_of_wheel {n k : ℕ} {R : ℝ} {hk : 0 < k} (half : R < 
     exact exclude W hW
   exact reject count D geometry
 
-end DiskCovering
+end DiskCovering.Proof

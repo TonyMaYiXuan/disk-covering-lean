@@ -5,9 +5,11 @@ public import DiskCovering.N26.Lower.Minimality.RimFaces
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_pos workingUpper)
+open Geometry.Basic (cross dot length length_sq sqNorm vsub)
 
-open UnitDiskVoronoi RadialNormalization VoronoiStarBudget VoronoiStarArea VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.Basic.VectorAngle
 noncomputable section
 
 abbrev basePrice : ℝ := 24224/100000
@@ -16,7 +18,7 @@ private def areaSlope (x : ℝ) := Real.sin x/(4*(1-Real.cos x))
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem end_sine_check : RationalTrig.checkSinRadian (5/2) 0 (3/5) = true := by
+private theorem end_sine_check : Exact.Interval.RationalTrig.checkSinRadian (5/2) 0 (3/5) = true := by
   decide +kernel
 
 private theorem scalar_apex_price {x z D : ℝ} (hx : x ∈ Set.Ioo (0:ℝ) Real.pi)
@@ -75,7 +77,7 @@ private theorem scalar_apex_price {x z D : ℝ} (hx : x ∈ Set.Ioo (0:ℝ) Real
       by_cases hb : basePrice ≤ k
       · apply hsmall _ hb
         by_contra! hlarge
-        have hsmallSin := (RationalTrig.sinRadianBounds_sound _ _ _ end_sine_check).2
+        have hsmallSin := (Exact.Interval.RationalTrig.sinRadianBounds_sound _ _ _ end_sine_check).2
         push_cast at hsmallSin
         have hval : Real.sin x ≤ Real.sin (5/2:ℝ) := by
           rw [← Real.sin_pi_sub x,← Real.sin_pi_sub (5/2:ℝ)]
@@ -153,7 +155,7 @@ theorem triangle_own_radius {n : ℕ} {c : Fin n → Point} {R : ℝ}
 its true angle at the named site. Both terms are normalized by the same fixed radius. -/
 theorem original_triangle_price {n : ℕ} {c : Fin n → Point}
     (h : NormalizedCover c workingUpper) {o : Fin n} (f : IncidentFace c o) :
-    VoronoiStarArea.area f.val/workingUpper^2+faceAngle f/2 ≤
+    Geometry.UnitDiskVoronoi.VoronoiStarArea.area f.val/workingUpper^2+faceAngle f/2 ≤
       max (constantPrice+basePrice*(oppositeLength f)^2/workingUpper^2) (Real.pi/2) := by
   let x := faceAngle f
   let z := (oppositeLength f)^2/workingUpper^2
@@ -173,4 +175,4 @@ theorem original_triangle_price {n : ℕ} {c : Fin n → Point}
   simpa only [x,z,mul_div_assoc] using hfin
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

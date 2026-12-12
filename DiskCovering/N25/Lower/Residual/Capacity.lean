@@ -12,9 +12,10 @@ pretend that the separate E/J phase-price envelopes or their geometric
 responsibility assignments have already been proved.
 -/
 
-namespace DiskCovering.N25.Residual.Capacity
+namespace DiskCovering.N25.Lower.Residual.Capacity
+open Root (radius radius_lt_upper)
 
-open SupportCapacity
+open Energy.SupportCapacity
 open scoped BigOperators
 
 theorem upper_parameters :
@@ -84,4 +85,4 @@ theorem exclude_of_resource_budget {n : ℕ} (kind : BasicKind) {a₀ budget : �
 
 
 end
-end DiskCovering.N25.Residual.Capacity
+end DiskCovering.N25.Lower.Residual.Capacity

@@ -15,7 +15,7 @@ inequality.  In particular an owner of multiplicity three is not charged
 three independent copies of G.
 -/
 
-namespace DiskCovering.N22.Residual.ScalarReduction
+namespace DiskCovering.N22.Lower.Residual.ScalarReduction
 
 open scoped BigOperators
 
@@ -71,30 +71,30 @@ theorem survives_of_groups {B k K : ℕ} (a : ArcPartition B K)
     (hphysical : ∀ i, a.usedArc i ≤ Real.arcsin U / Real.pi)
     (hcycle : 1 ≤ ∑ i, capacity (groupKind (multiplicity i)) (a.usedArc i))
     (hB : 13 ≤ B) (hB' : B ≤ 15) (hk : k ≤ 22 - B) :
-    CountClassification.Survives B k K := by
+    DiskCovering.N22.Lower.Residual.CountClassification.Survives B k K := by
   have hKk : K ≤ k := by
     have hh : (∑ _i : Fin K, (1 : ℕ)) ≤ ∑ i, multiplicity i :=
       Finset.sum_le_sum (fun i _ => hm i)
     simpa [hcount] using hh
-  apply CountClassification.survives_of_real_budget B k K hB hB' hKk hk
+  apply DiskCovering.N22.Lower.Residual.CountClassification.survives_of_real_budget B k K hB hB' hKk hk
   interval_cases B
   · have hh := ordinary_budget_of_groups a multiplicity hm hcount hphysical hcycle
       (by norm_num : (0 : ℝ) ≤ 7 / 5)
       (by norm_num : (2387681 / 10000000 : ℝ) ≤ 1510523 / 5000000)
-      ScalarLines.top13_F ScalarLines.top13_G
-    simpa [CountClassification.price, CountClassification.singleIntercept,
-      CountClassification.repeatedIntercept] using hh
+      DiskCovering.N22.Lower.Residual.ScalarLines.top13_F DiskCovering.N22.Lower.Residual.ScalarLines.top13_G
+    simpa [DiskCovering.N22.Lower.Residual.CountClassification.price, DiskCovering.N22.Lower.Residual.CountClassification.singleIntercept,
+      DiskCovering.N22.Lower.Residual.CountClassification.repeatedIntercept] using hh
   · have hh := ordinary_budget_of_groups a multiplicity hm hcount hphysical hcycle
       (by norm_num : (0 : ℝ) ≤ 4 / 5)
       (by norm_num : (494403 / 2500000 : ℝ) ≤ 656359 / 2500000)
-      ScalarLines.top14_F ScalarLines.top14_G
-    simpa [CountClassification.price, CountClassification.singleIntercept,
-      CountClassification.repeatedIntercept] using hh
+      DiskCovering.N22.Lower.Residual.ScalarLines.top14_F DiskCovering.N22.Lower.Residual.ScalarLines.top14_G
+    simpa [DiskCovering.N22.Lower.Residual.CountClassification.price, DiskCovering.N22.Lower.Residual.CountClassification.singleIntercept,
+      DiskCovering.N22.Lower.Residual.CountClassification.repeatedIntercept] using hh
   · have hh := ordinary_budget_of_groups a multiplicity hm hcount hphysical hcycle
       (by norm_num : (0 : ℝ) ≤ 3 / 5)
       (by norm_num : (1868873 / 10000000 : ℝ) ≤ 1260657 / 5000000)
-      ScalarLines.top15_F ScalarLines.top15_G
-    simpa [CountClassification.price, CountClassification.singleIntercept,
-      CountClassification.repeatedIntercept] using hh
+      DiskCovering.N22.Lower.Residual.ScalarLines.top15_F DiskCovering.N22.Lower.Residual.ScalarLines.top15_G
+    simpa [DiskCovering.N22.Lower.Residual.CountClassification.price, DiskCovering.N22.Lower.Residual.CountClassification.singleIntercept,
+      DiskCovering.N22.Lower.Residual.CountClassification.repeatedIntercept] using hh
 
-end DiskCovering.N22.Residual.ScalarReduction
+end DiskCovering.N22.Lower.Residual.ScalarReduction

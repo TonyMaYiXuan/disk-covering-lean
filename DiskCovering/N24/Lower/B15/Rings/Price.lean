@@ -8,8 +8,9 @@ public import DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Rings
-open B14
+namespace DiskCovering.N24.Lower.B15.Rings
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.N24.Lower.B14
 open scoped BigOperators
 
 /-- The first eight price digits belong to the shell; the ninth to the unique
@@ -46,29 +47,29 @@ def charges (core : Fin 39) : List Charge :=
     if ts.any (fun q=>q.paired && q.a==a && q.b==b) then none else some ⟨false,a,b,9⟩
 
 def faceValue (code : ℕ) (q : Charge) : ℤ :=
-  let f:=if q.paired then Leaf.actual.shared else Leaf.actual.triangle
+  let f:=if q.paired then B14.Leaf.actual.shared else B14.Leaf.actual.triangle
   f (slot code q.a) (slot code q.b) (slot code q.c)
 
 def facePrice (core : Fin 39) (code : ℕ) := ((charges core).map (faceValue code)).sum
-def starPrice (code : ℕ) := ∑ i : Fin 9, Leaf.actual.unary (slot code i.val)
+def starPrice (code : ℕ) := ∑ i : Fin 9, B14.Leaf.actual.unary (slot code i.val)
 
 def wedgePrice (code profile : ℕ) : ℤ :=
   ((List.range 8).map fun j =>
-    let o:=Leaf.actual.intercept (rateId code) (slot code j)
-    let e:=Leaf.actual.cut (rateId code) (slot code j)
+    let o:=B14.Leaf.actual.intercept (rateId code) (slot code j)
+    let e:=B14.Leaf.actual.cut (rateId code) (slot code j)
     (tDigit profile j : ℤ)*o+(earDigit profile j : ℤ)*(e-o)).sum
 
 def validCode (code : ℕ) :=
   decide (rateId code<6) && (List.range 9).all (fun j=>decide (slot code j < if j=8 then 14 else 11))
 
 def strict (core : Fin 39) (profile code : ℕ) : Prop :=
-  facePrice core code + Leaf.actual.circle (rateId code) + starPrice code < wedgePrice code profile
+  facePrice core code + B14.Leaf.actual.circle (rateId code) + starPrice code < wedgePrice code profile
 
 noncomputable section
-open UnitDiskVoronoi VoronoiPositiveStar VoronoiStarBudget TwoLayerBoundaryCount
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiPositiveStar DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 
 def slope (code : ℕ) : ℝ := (10+(rateId code:ℝ))/2
-def weight (code j : ℕ) : ℝ := SharedPacket.price (slot code j)
+def weight (code j : ℕ) : ℝ := B14.SharedPacket.price (slot code j)
 
 /-- The same nine physical interior stars occur wherever the fixed cut is
 used. Their total contributes exactly nine full turns with their own prices. -/
@@ -83,24 +84,24 @@ theorem price_excludes {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
   obtain ⟨rid,slots⟩ := Bool.and_eq_true_iff.mp valid
   have rid' : rateId code<6 := of_decide_eq_true rid
   have un (i : Fin 9) :
-      -(weight code i.val*(2*Real.pi))*scale ≤ (Leaf.actual.unary (slot code i.val):ℝ) := by
+      -(weight code i.val*(2*Real.pi))*scale ≤ (B14.Leaf.actual.unary (slot code i.val):ℝ) := by
     have s := of_decide_eq_true (List.all_eq_true.mp slots i.val (List.mem_range.mpr i.isLt))
     have small : slot code i.val<14 := by split at s <;> omega
     let j : Fin 14 := ⟨_,small⟩
-    have lattice := LeafRounding.rounding.2 j
-    change LeafRounding.negTurnUpper (SharedPacket.price (slot code i.val)) ≤
-      (Leaf.actual.unary (slot code i.val):ℚ)/10^12 at lattice
-    have a := (LeafRounding.negTurn_le (SharedPacket.price (slot code i.val))).trans
-      (show (LeafRounding.negTurnUpper (SharedPacket.price (slot code i.val)):ℝ) ≤
-          (Leaf.actual.unary (slot code i.val):ℝ)/10^12 by exact_mod_cast lattice)
+    have lattice := B14.LeafRounding.rounding.2 j
+    change B14.LeafRounding.negTurnUpper (B14.SharedPacket.price (slot code i.val)) ≤
+      (B14.Leaf.actual.unary (slot code i.val):ℚ)/10^12 at lattice
+    have a := (B14.LeafRounding.negTurn_le (B14.SharedPacket.price (slot code i.val))).trans
+      (show (B14.LeafRounding.negTurnUpper (B14.SharedPacket.price (slot code i.val)):ℝ) ≤
+          (B14.Leaf.actual.unary (slot code i.val):ℝ)/10^12 by exact_mod_cast lattice)
     unfold weight scale
     linarith only [a]
-  have circle : -(slope code*(2*Real.pi))*scale ≤ (Leaf.actual.circle (rateId code):ℝ) := by
+  have circle : -(slope code*(2*Real.pi))*scale ≤ (B14.Leaf.actual.circle (rateId code):ℝ) := by
     let c : Fin 6 := ⟨_,rid'⟩
-    have a := (LeafRounding.negTurn_le (LeafRounding.rate c)).trans
-      (show (LeafRounding.negTurnUpper (LeafRounding.rate c):ℝ)≤
-        (Leaf.actual.circle (rateId code):ℝ)/10^12 by exact_mod_cast LeafRounding.rounding.1 c)
-    have eq : (LeafRounding.rate c:ℝ)=slope code := by simp [LeafRounding.rate,slope,c]
+    have a := (B14.LeafRounding.negTurn_le (B14.LeafRounding.rate c)).trans
+      (show (B14.LeafRounding.negTurnUpper (B14.LeafRounding.rate c):ℝ)≤
+        (B14.Leaf.actual.circle (rateId code):ℝ)/10^12 by exact_mod_cast B14.LeafRounding.rounding.1 c)
+    have eq : (B14.LeafRounding.rate c:ℝ)=slope code := by simp [B14.LeafRounding.rate,slope,c]
     rw [eq] at a
     unfold scale
     linarith only [a]
@@ -108,13 +109,13 @@ theorem price_excludes {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
     (mem_interiorSites.mp (inside i))
   simp only [full] at balance
   have u := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => un i)
-  have bill : ∑ i : Fin 9,(Leaf.actual.unary (slot code i.val):ℝ)=(starPrice code:ℝ) := by
+  have bill : ∑ i : Fin 9,(B14.Leaf.actual.unary (slot code i.val):ℝ)=(starPrice code:ℝ) := by
     simp [starPrice]
   rw [bill,←Finset.sum_mul,Finset.sum_neg_distrib] at u
   have b := mul_le_mul_of_nonneg_right balance (show 0≤scale by norm_num [scale])
-  have cost : (facePrice core code:ℝ)+(Leaf.actual.circle (rateId code):ℝ)+(starPrice code:ℝ)<
+  have cost : (facePrice core code:ℝ)+(B14.Leaf.actual.circle (rateId code):ℝ)+(starPrice code:ℝ)<
       (wedgePrice code profile:ℝ) := by exact_mod_cast negative
   nlinarith only [b,u,circle,faces,wedges,cost]
 
 end
-end DiskCovering.N24.B15.Rings
+end DiskCovering.N24.Lower.B15.Rings

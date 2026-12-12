@@ -5,9 +5,13 @@ public import DiskCovering.N26.Lower.Minimality.FixedDiagram
 
 @[expose] public section
 
-namespace DiskCovering.N26.Minimality
+namespace DiskCovering.N26.Lower.Minimality
+open DiskCovering.N26.Lower.Exact (workingUpper_lt_half workingUpper_pos workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi RadialNormalization VoronoiStarArea VoronoiStarBudget VectorAngle
+open Geometry.UnitDiskVoronoi Geometry.Radial.RadialNormalization Geometry.UnitDiskVoronoi.VoronoiStarArea Geometry.UnitDiskVoronoi.VoronoiStarBudget Geometry.Basic.VectorAngle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -15,7 +19,7 @@ def ownerAngles {n : ℕ} {c : Fin n → Point} (f : VoronoiFace c) : ℝ :=
   ∑ v ∈ unitBoundaryCells c, corner v f
 
 def innerAngles {n : ℕ} {c : Fin n → Point} (f : VoronoiFace c) : ℝ :=
-  ∑ v ∈ TwoLayerBoundaryCount.interiorSites c, corner v f
+  ∑ v ∈ Geometry.Rod.TwoLayerBoundaryCount.interiorSites c, corner v f
 
 def areaLoss {n : ℕ} {c : Fin n → Point} (f : VoronoiFace c) : ℝ :=
   A-area f/workingUpper^2
@@ -48,7 +52,7 @@ private theorem area_loss_nonneg {n : ℕ} {c : Fin n → Point}
   simpa only [mul_comm] using face_le_equilateral h f
 
 private theorem outside_angles {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (C : D.ActualAngularCycle) (i : Fin C.cycle.length) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (i : Fin C.cycle.length) :
     ownerAngles (C.support i).outside = corner (D.boundary.owner (C.support i).owner) (C.support i).outside := by
   let o := D.boundary.owner (C.support i).owner
   have ho : o ∈ unitBoundaryCells D.center := (D.owner_iff o).2 ⟨_,rfl⟩
@@ -78,7 +82,7 @@ private theorem hits_zero {I F : Type*} [Fintype I] [DecidableEq F]
 faces is at least 0.4920 per edge, including at repeated support owners.
 The inside multiplicity bound allows at most two half-deficits per III face. -/
 theorem original_inner_reserve {n : ℕ} {D : RadialStrictVoronoiCover n workingUpper}
-    (C : D.ActualAngularCycle) (h : NormalizedCover D.center workingUpper)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle D)) (h : NormalizedCover D.center workingUpper)
     (hk : 4 ≤ C.cycle.length) :
     (C.cycle.length:ℝ)*(4920/10000) ≤
       ∑ f ∈ (Finset.univ \ originalRimFaces D.boundary h workingUpper_lt_half),
@@ -133,4 +137,4 @@ theorem original_inner_reserve {n : ℕ} {D : RadialStrictVoronoiCover n working
     using hrow.trans hall
 
 end
-end DiskCovering.N26.Minimality
+end DiskCovering.N26.Lower.Minimality

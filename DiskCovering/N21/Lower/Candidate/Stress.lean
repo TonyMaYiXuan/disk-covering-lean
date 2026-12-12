@@ -8,7 +8,8 @@ public import DiskCovering.Energy.Graph.RodBudget
 
 /-! Normalization and energy of the same 68 physical rods. -/
 
-namespace DiskCovering.N21.Candidate.Stress
+namespace DiskCovering.N21.Lower.Candidate.Stress
+open Energy.Graph (weightedEnergy weighted_rod_budget)
 
 open scoped BigOperators
 open Root
@@ -36,40 +37,40 @@ theorem weight_sum : ∑ k : Fin 68, weight k = 1 := by
   simpa only [weight, hs', add_zero] using hn
 
 noncomputable def rootRealization : Fin 47 → Point :=
-  Bridge.realization centers Upper.anchor Upper.witness
+  DiskCovering.N21.Lower.Candidate.Bridge.realization centers Root.Upper.anchor Root.Upper.witness
 
 theorem root_rod_contact (k : Fin 68) :
-    sqDist (rootRealization (Data.rod k).1)
-      (rootRealization (Data.rod k).2) = radius ^ 2 := by
-  have hinc := Data.rod_incidence k
-  by_cases h : (Data.rodEndpoint k).val < 13
+    sqDist (rootRealization (DiskCovering.N21.Lower.Candidate.Data.rod k).1)
+      (rootRealization (DiskCovering.N21.Lower.Candidate.Data.rod k).2) = radius ^ 2 := by
+  have hinc := DiskCovering.N21.Lower.Candidate.Data.rod_incidence k
+  by_cases h : (DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val < 13
   · rw [dite_eq_left h] at hinc
     obtain ⟨s, hs⟩ := hinc
-    have hb := Upper.root_boundary_contact ⟨(Data.rodEndpoint k).val, h⟩
-    have hb' : sqDist (centers (Data.boundaryPair ⟨(Data.rodEndpoint k).val, h⟩ s))
-        (Upper.anchor ⟨(Data.rodEndpoint k).val, h⟩) = radius ^ 2 := by
+    have hb := Root.Upper.root_boundary_contact ⟨(DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val, h⟩
+    have hb' : sqDist (centers (DiskCovering.N21.Lower.Candidate.Data.boundaryPair ⟨(DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val, h⟩ s))
+        (Root.Upper.anchor ⟨(DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val, h⟩) = radius ^ 2 := by
       rw [root_label_binding.2]
       fin_cases s
       · rw [sqDist_reverse]
         exact hb.2.1
       · rw [sqDist_reverse]
         exact hb.2.2
-    simpa only [rootRealization, Data.rod, Data.endpointNode, dite_eq_left h,
-      Bridge.realization_center, Bridge.realization_anchor, ← hs] using hb'
+    simpa only [rootRealization, DiskCovering.N21.Lower.Candidate.Data.rod, DiskCovering.N21.Lower.Candidate.Data.endpointNode, dite_eq_left h,
+      DiskCovering.N21.Lower.Candidate.Bridge.realization_center, DiskCovering.N21.Lower.Candidate.Bridge.realization_anchor, ← hs] using hb'
   · rw [dite_eq_right h] at hinc
     obtain ⟨s, hs⟩ := hinc
-    have hb := Upper.root_triangle_contact
-      ⟨(Data.rodEndpoint k).val - 13, by omega⟩ s
+    have hb := Root.Upper.root_triangle_contact
+      ⟨(DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val - 13, by omega⟩ s
     rw [← root_label_binding.1] at hb
-    have hb' : sqDist (centers (Data.activeFace
-        ⟨(Data.rodEndpoint k).val - 13, by omega⟩ s))
-        (Upper.witness ⟨(Data.rodEndpoint k).val - 13, by omega⟩) = radius ^ 2 := by
+    have hb' : sqDist (centers (DiskCovering.N21.Lower.Candidate.Data.activeFace
+        ⟨(DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val - 13, by omega⟩ s))
+        (Root.Upper.witness ⟨(DiskCovering.N21.Lower.Candidate.Data.rodEndpoint k).val - 13, by omega⟩) = radius ^ 2 := by
       rw [sqDist_reverse]
       exact hb
-    simpa only [rootRealization, Data.rod, Data.endpointNode, dite_eq_right h,
-      Bridge.realization_center, Bridge.realization_witness, ← hs] using hb'
+    simpa only [rootRealization, DiskCovering.N21.Lower.Candidate.Data.rod, DiskCovering.N21.Lower.Candidate.Data.endpointNode, dite_eq_right h,
+      DiskCovering.N21.Lower.Candidate.Bridge.realization_center, DiskCovering.N21.Lower.Candidate.Bridge.realization_witness, ← hs] using hb'
 
-theorem root_energy : weightedEnergy Data.rod weight rootRealization = radius ^ 2 := by
+theorem root_energy : weightedEnergy DiskCovering.N21.Lower.Candidate.Data.rod weight rootRealization = radius ^ 2 := by
   unfold weightedEnergy
   simp_rw [root_rod_contact]
   rw [← Finset.sum_mul, weight_sum, one_mul]
@@ -77,11 +78,11 @@ theorem root_energy : weightedEnergy Data.rod weight rootRealization = radius ^ 
 /-- The stress upper bound already applies to every physical realization of
 the 68 rods; it has no symmetry or root-coordinate premise on the competitor. -/
 theorem competitor_energy_le (z : Fin 47 → Point) (ρ : ℝ)
-    (hrod : ∀ k : Fin 68, sqDist (z (Data.rod k).1) (z (Data.rod k).2) ≤ ρ ^ 2) :
-    weightedEnergy Data.rod weight z ≤ ρ ^ 2 := by
+    (hrod : ∀ k : Fin 68, sqDist (z (DiskCovering.N21.Lower.Candidate.Data.rod k).1) (z (DiskCovering.N21.Lower.Candidate.Data.rod k).2) ≤ ρ ^ 2) :
+    weightedEnergy DiskCovering.N21.Lower.Candidate.Data.rod weight z ≤ ρ ^ 2 := by
   have h := weighted_rod_budget weight
-    (fun k => sqDist (z (Data.rod k).1) (z (Data.rod k).2)) (fun _ => 1)
+    (fun k => sqDist (z (DiskCovering.N21.Lower.Candidate.Data.rod k).1) (z (DiskCovering.N21.Lower.Candidate.Data.rod k).2)) (fun _ => 1)
     (ρ ^ 2) (fun k => (weight_positive k).le) (fun k => by simpa using hrod k)
   simpa only [weightedEnergy, mul_one, weight_sum] using h
 
-end DiskCovering.N21.Candidate.Stress
+end DiskCovering.N21.Lower.Candidate.Stress

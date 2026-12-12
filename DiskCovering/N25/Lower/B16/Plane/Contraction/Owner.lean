@@ -7,11 +7,13 @@ public import DiskCovering.N25.Lower.B16.Plane.Contraction.Geometry
 /-! The two marked exterior faces have one and the same original owner.
 Its polar lift uses the gauge of the sixteen face endpoints. The integers
 relating the five local principal angles follow from the entrance windows. -/
-namespace DiskCovering.N25.B16.Plane.Contraction.Owner
-open Classification Classification.B16CandidateSource UnitDiskVoronoi
-open PolarChordDistance SupportCapacity SupportCapacityGeometry
-open UnitDiskVoronoi.RadialBoundaryCycle UnitDiskVoronoi.RadialWheelTransport
-open Entrance Contraction
+namespace DiskCovering.N25.Lower.B16.Plane.Contraction.Owner
+open DiskCovering.Geometry.Basic (length length_nonneg length_sq)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.N25.Lower.Classification Classification.B16CandidateSource DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.Basic.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.Geometry.Wheel.PolarChordDistance DiskCovering.N25.Lower.Energy.SupportCapacity DiskCovering.Energy.SupportCapacity DiskCovering.N25.Lower.Geometry.SupportCapacityGeometry DiskCovering.Energy.SupportCapacity.SupportCapacityGeometry
+open DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle DiskCovering.Geometry.Radial.UnitDiskVoronoi.RadialWheelTransport
+open DiskCovering.N25.Lower.B16.Plane.Entrance
 
 variable {ρ : ℝ} {C : Prepared25 ρ} {hB : C.boundary.count=16}
   {P : CatalogPlacement C hB} {g : Family} (H : Chart P g)
@@ -26,19 +28,19 @@ noncomputable def endpt (h : Fin 16) := place P H.frame.phase (node P h.val)
 noncomputable def radial := length (C.center (C.boundary.owner (P.ownerIndex 0)))/U
 noncomputable def size (h : Fin 16) : ℝ := if h.val%2=0 then 2 else 1
 noncomputable def cap (h : Fin 16) : ℝ :=
-  if h.val%2=0 then SupportCapacity.G U (P.arc 0)/2 else SupportCapacity.D U (P.arc 0)/2
+  if h.val%2=0 then DiskCovering.Energy.SupportCapacity.G U (P.arc 0)/2 else DiskCovering.Energy.SupportCapacity.D U (P.arc 0)/2
 
 include H in
 theorem arc_eq (paired : g≠.distinct) : P.arc 7=P.arc 0 := by
   have marked : (0:Fin 8)∈P.repeats := by
     rw [H.marked]
     cases g <;> first | decide | contradiction
-  exact congrArg C.boundary.arcShare (C.boundary.owner_injective ((P.mem_repeats 0).mp marked))
+  exact congrArg (DiskCovering.Energy.SupportCapacity.UnitDiskVoronoi.RadialBoundaryCycle.BoundaryCycle.arcShare C.boundary) (C.boundary.owner_injective ((P.mem_repeats 0).mp marked))
 
 theorem radial_window :
     1/U-1≤radial (P:=P) ∧ radialT U (P.arc 0)≤radial (P:=P) ∧ radial (P:=P)≤1/U := by
   have u : 0<U := Residual.Capacity.upper_pos
-  have ends := boundary_arc_endpoint_bounds C.boundary (CapacityGeometry.cover_upper C) (P.ownerIndex 0)
+  have ends := boundary_arc_endpoint_bounds C.boundary (Classification.CapacityGeometry.cover_upper C) (P.ownerIndex 0)
   have rr := arc_center_norm (boundaryPoint_sqNorm _) ends.1 ends.2
   have lower : radialT U (P.arc 0)≤radial (P:=P) :=
     div_le_div_of_nonneg_right rr u.le
@@ -93,12 +95,12 @@ private theorem cap_eq (h : Fin 16) : cap (P:=P) h =
     Real.arcsin (size h/radialT U (P.arc 0))/(2*Real.pi) := by
   by_cases even : h.val%2=0
   all_goals
-    simp [cap,size,even,SupportCapacity.G,SupportCapacity.D,basicCapacity,profile,
-      BasicKind.shift,BasicKind.span]
+    simp [cap,size,even,DiskCovering.Energy.SupportCapacity.G,DiskCovering.Energy.SupportCapacity.D,basicCapacity,profile,
+      DiskCovering.Energy.SupportCapacity.BasicKind.shift,DiskCovering.Energy.SupportCapacity.BasicKind.span]
     field_simp [Real.pi_ne_zero]
 
 theorem actual_cap (paired : g≠.distinct) (h : Fin 16) (act : active h) :
-    |SignedAngle.turn (endpt H h) (located H)|≤cap (P:=P) h := by
+    |DiskCovering.Geometry.Basic.SignedAngle.turn (endpt H h) (located H)|≤cap (P:=P) h := by
   have large : 3 < radialT U (P.arc 0) :=
     (radial_bounds Residual.Capacity.upper_pos Residual.Capacity.upper_sq (P.arc_physical 0)).2.2.2.2
   have r : 0≤size h ∧ size h≤2 := by dsimp only [size]; split <;> norm_num
@@ -106,11 +108,11 @@ theorem actual_cap (paired : g≠.distinct) (h : Fin 16) (act : active h) :
     rw [located_length]; exact (radial_window (P:=P)).2.1
   have bound := disk_center_view_bound r.1 (by linarith : size h<radialT U (P.arc 0)) far
     (actual_distance H paired h act)
-  rw [SignedAngle.abs_turn,VectorAngle.angle_symm,cap_eq]
+  rw [DiskCovering.Geometry.Basic.SignedAngle.abs_turn,DiskCovering.Geometry.Basic.VectorAngle.angle_symm,cap_eq]
   exact bound
 
 noncomputable def liftAt (h : Fin 16) : ℝ :=
-  theta P g.gauge h.val+SignedAngle.turn (endpt H h) (located H)
+  theta P g.gauge h.val+DiskCovering.Geometry.Basic.SignedAngle.turn (endpt H h) (located H)
 
 theorem polarAt (h : Fin 16) :
     located H=polarPoint (length (located H)) (2*Real.pi*liftAt H h) := by
@@ -119,10 +121,10 @@ theorem polarAt (h : Fin 16) :
   have pos : 0<length (endpt H h) := by
     rw [endpt,place_length]
     exact div_pos (node_positive P h.val) Residual.Capacity.upper_pos
-  have formula := SignedAngle.second_endpoint_phase (q:=located H) pos rep
+  have formula := DiskCovering.Geometry.Basic.SignedAngle.second_endpoint_phase (q:=located H) pos rep
   have eqn : 2*Real.pi*liftAt H h=2*Real.pi*theta P g.gauge h.val+
-      SignedAngle.value (endpt H h) (located H) := by
-    dsimp only [liftAt,SignedAngle.turn]
+      DiskCovering.Geometry.Basic.SignedAngle.value (endpt H h) (located H) := by
+    dsimp only [liftAt,DiskCovering.Geometry.Basic.SignedAngle.turn]
     field_simp [Real.pi_ne_zero]
   simpa only [eqn] using formula
 
@@ -147,8 +149,8 @@ theorem polar : located H=polarPoint (radial (P:=P)) (2*Real.pi*zeta H) := by
   simpa only [located_length,zeta] using polarAt H 1
 
 theorem calibrated_turn (paired : g≠.distinct) (h : Fin 16) (a : active h) :
-    zeta H-(theta P g.gauge h.val+(wrap h:ℝ))=SignedAngle.turn (endpt H h) (located H) := by
-  have small (j : Fin 16) (b : active j) : |SignedAngle.turn (endpt H j) (located H)|≤1/4 := by
+    zeta H-(theta P g.gauge h.val+(wrap h:ℝ))=DiskCovering.Geometry.Basic.SignedAngle.turn (endpt H h) (located H) := by
+  have small (j : Fin 16) (b : active j) : |DiskCovering.Geometry.Basic.SignedAngle.turn (endpt H j) (located H)|≤1/4 := by
     have bound := actual_cap H paired j b
     rw [cap_eq] at bound
     apply bound.trans
@@ -170,7 +172,7 @@ theorem calibrated_turn (paired : g≠.distinct) (h : Fin 16) (a : active h) :
     (radial_bounds Residual.Capacity.upper_pos Residual.Capacity.upper_sq (P.arc_physical 0)).2.2.2.2
   have pos : 0<length (located H) := by
     rw [located_length]; linarith only [large,(radial_window (P:=P)).2.1]
-  obtain ⟨k,hk⟩ := PrincipalAngleLift.polar_phase_difference_integer pos (polarAt H 1) (polarAt H h)
+  obtain ⟨k,hk⟩ := DiskCovering.Geometry.Basic.PrincipalAngleLift.polar_phase_difference_integer pos (polarAt H 1) (polarAt H h)
   dsimp only [liftAt] at hk
   have kb : (-1:ℝ)<((k-wrap h:ℤ):ℝ) ∧ ((k-wrap h:ℤ):ℝ)<1 := by
     push_cast
@@ -178,7 +180,7 @@ theorem calibrated_turn (paired : g≠.distinct) (h : Fin 16) (a : active h) :
   have kl : (-1:ℤ)<k-wrap h := by exact_mod_cast kb.1
   have ku : k-wrap h<1 := by exact_mod_cast kb.2
   have eqn : k=wrap h := by omega
-  have delta : zeta H-(theta P g.gauge h.val+(wrap h:ℝ))=SignedAngle.turn (endpt H h) (located H) := by
+  have delta : zeta H-(theta P g.gauge h.val+(wrap h:ℝ))=DiskCovering.Geometry.Basic.SignedAngle.turn (endpt H h) (located H) := by
     rw [eqn] at hk
     dsimp only [zeta,liftAt]; linarith only [hk]
   exact delta
@@ -188,4 +190,4 @@ theorem calibrated (paired : g≠.distinct) (h : Fin 16) (a : active h) :
   rw [calibrated_turn H paired h a]
   exact actual_cap H paired h a
 
-end DiskCovering.N25.B16.Plane.Contraction.Owner
+end DiskCovering.N25.Lower.B16.Plane.Contraction.Owner

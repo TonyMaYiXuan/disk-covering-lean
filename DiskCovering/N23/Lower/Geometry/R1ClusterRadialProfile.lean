@@ -11,15 +11,16 @@ The radius here is 3 U; its differentiations use only a positive square
 root and do not invoke the old 17 r^2 condition. All numerical bounds
 below are elementary uniform inequalities, not sampled derivative gates.
 -/
-namespace DiskCovering.N23.Geometry.R1ClusterCoupledConcavity
+namespace DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity
+open Root (U U_pos gapCap upperRadiusQ)
 
-open SupportCapacity
+open Energy.SupportCapacity
 noncomputable section
 
 def upper : ℝ := Real.arcsin (3*U)/Real.pi
 def domain : Set ℝ := Set.Icc (1/4 : ℝ) upper
 def arc (δ : ℝ) : ℝ := (δ-2*(gapCap : ℝ))/2
-def B (δ : ℝ) : ℝ := TwoAnchorRadialProfile.radialLower (3*U) δ/U
+def B (δ : ℝ) : ℝ := DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile.radialLower (3*U) δ/U
 def BFirst (δ : ℝ) : ℝ :=
   Real.pi*Real.sin (Real.pi*δ)*B δ/radialRoot (3*U) δ
 def BSecond (δ : ℝ) : ℝ := 3*radialSecond (3*U) δ
@@ -39,7 +40,7 @@ theorem upper_lt : upper<27/100 := by
       constructor <;> linarith [triple_radius_bounds.1,triple_radius_bounds.2])
     (show Real.pi*(27/100)∈Set.Icc (-(Real.pi/2)) (Real.pi/2) by
       constructor <;> nlinarith [Real.pi_pos])).mpr
-  have h := Classification.six_rod_window_sine
+  have h := DiskCovering.N23.Lower.Classification.six_rod_window_sine
   convert h using 1; ring
 
 theorem angle_bounds {δ : ℝ} (hδ : δ∈domain) :
@@ -114,7 +115,7 @@ theorem cluster_radicand_pos {δ : ℝ}
   nlinarith only [hm]
 
 theorem B_eq_radial (δ : ℝ) : B δ=3*radialT (3*U) δ := by
-  unfold B TwoAnchorRadialProfile.radialLower radialT outerRadius radialRoot
+  unfold B DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile.radialLower radialT outerRadius radialRoot
   field_simp [U_pos.ne']
 
 theorem BFirst_eq_radial (δ : ℝ) : BFirst δ=3*radialFirst (3*U) δ := by
@@ -151,13 +152,13 @@ theorem BFirst_nonneg {δ : ℝ} (hδ : δ∈domain) : 0≤BFirst δ := by
 
 theorem hasDerivAt_B {δ : ℝ} (hδ : δ∈Set.Ioo (1/4 : ℝ) upper) :
     HasDerivAt B (BFirst δ) δ := by
-  have h := (SupportCapacity.hasDerivAt_radialT
+  have h := (Energy.SupportCapacity.hasDerivAt_radialT
     triple_radius_bounds.1.ne' (cluster_radicand_pos hδ)).const_mul 3
   simpa only [←B_eq_radial,←BFirst_eq_radial] using h
 
 theorem hasDerivAt_BFirst {δ : ℝ} (hδ : δ∈Set.Ioo (1/4 : ℝ) upper) :
     HasDerivAt BFirst (BSecond δ) δ := by
-  have h := (SupportCapacity.hasDerivAt_radialFirst
+  have h := (Energy.SupportCapacity.hasDerivAt_radialFirst
     triple_radius_bounds.1.ne' (cluster_radicand_pos hδ)).const_mul 3
   simpa only [←BFirst_eq_radial,BSecond] using h
 
@@ -243,7 +244,7 @@ theorem t_nonneg {δ : ℝ} (hδ : δ∈domain) : 0≤factor δ := by
   linarith only [hB]
 
 theorem continuous_B : Continuous B := by
-  fun_prop [B,TwoAnchorRadialProfile.radialLower]
+  fun_prop [B,DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile.radialLower]
 
 theorem continuous_arc : Continuous arc := by fun_prop [arc]
 
@@ -252,4 +253,4 @@ theorem hasDerivAt_arc (δ : ℝ) : HasDerivAt arc (1/2) δ := by
     (((hasDerivAt_id δ).sub_const (2*(gapCap : ℝ))).div_const 2)
 
 end
-end DiskCovering.N23.Geometry.R1ClusterCoupledConcavity
+end DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity

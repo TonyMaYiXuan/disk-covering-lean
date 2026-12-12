@@ -15,25 +15,25 @@ Actual finite residual certificate schema. There are 21 ordinary patterns on
 Fin 9, 17 ordinary patterns on Fin 10, and one wheel on Fin 10. Every graph
 has Fin 31 nodes. No continuous analytic assertion is certificate data.
 -/
-namespace DiskCovering.N11.ResidualCompressed11
+namespace DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11
 open scoped BigOperators
-open DiskCovering.Interval
+open Exact.Interval
 open MvPolynomial
 
 abbrev Node := Fin 31
-abbrev Poly (B : ℕ) := CappedPolynomial.Poly B
+abbrev Poly (B : ℕ) := DiskCovering.N11.Lower.Energy.CappedPolynomial.Poly B
 
-def cap : ℚ := GapSimplex.gapCap
+def cap : ℚ := DiskCovering.Energy.Analytic.GapSimplex.gapCap
 def target : ℚ := 1443877286317993/10^16
 def margin : ℚ := 1/2500
 def threshold : ℚ := target+margin
 
 def radiusBounds (B : ℕ) : Bounds :=
-  ⟨((B : ℚ)*cap-2*GapSimplex.piUpper)/2,
-   ((B : ℚ)*cap-2*GapSimplex.piLower)/2⟩
+  ⟨((B : ℚ)*cap-2*DiskCovering.Energy.Analytic.GapSimplex.piUpper)/2,
+   ((B : ℚ)*cap-2*DiskCovering.Energy.Analytic.GapSimplex.piLower)/2⟩
 
 def coordinateCap (B : ℕ) : ℚ :=
-  cap/((B : ℚ)*cap-2*GapSimplex.piUpper)
+  cap/((B : ℚ)*cap-2*DiskCovering.Energy.Analytic.GapSimplex.piUpper)
 
 /-! Each graph is checked over one common integer scale.  The JSON input
 stores exact fractions, so the exporter chooses `scale` divisible by every
@@ -69,7 +69,7 @@ def weight {B : ℕ} (g : GraphCertificate B) (e : Fin g.edgeCount) : ℚ :=
 def conductance {B : ℕ} (g : GraphCertificate B) (a b : Fin B) : ℚ :=
   2 * (g.integerData.anchorNumerator a b : ℚ) / g.integerData.scale
 
-def gram {B : ℕ} (g : GraphCertificate B) : GramDomination.Certificate 31 g.rank where
+def gram {B : ℕ} (g : GraphCertificate B) : DiskCovering.Energy.Graph.GramDomination.Certificate 31 g.rank where
   factor k i := (g.integerData.factorNumerator k i : ℚ) /
     g.integerData.factorDenominator k
   pivot k := (g.integerData.pivotNumerator k : ℚ) /
@@ -79,11 +79,11 @@ end GraphCertificate
 
 /-- The same sparse positive edges may bind to different complete face lists.
 This is precisely the sharing used for the thirteen old slots 4 through 16. -/
-def checkBinding {B : ℕ} (c : ResidualGeometry.CaseData)
+def checkBinding {B : ℕ} (c : DiskCovering.N11.Lower.Residual.ResidualGeometry.CaseData)
     (g : GraphCertificate B) : Bool :=
-  decide (c.boundaryCount = B ∧ ResidualGeometry.nodeCount c = 31) &&
+  decide (c.boundaryCount = B ∧ DiskCovering.N11.Lower.Residual.ResidualGeometry.nodeCount c = 31) &&
   decide (∀ e, ((g.edges e).1.val,(g.edges e).2.val) ∈
-    ResidualGeometry.completeEdges c)
+    DiskCovering.N11.Lower.Residual.ResidualGeometry.completeEdges c)
 
 def incidence {B : ℕ} (g : GraphCertificate B)
     (e : Fin g.edgeCount) (i : Node) : ℚ :=
@@ -258,11 +258,11 @@ def rationalCenter (B distance : ℕ) : ℚ :=
   ((distance : ℚ)-(B : ℚ)/2)*cap
 
 def cosineBounds (B distance : ℕ) : Bounds :=
-  let z := RationalTrig.cosRadianBounds (rationalCenter B distance)
+  let z := Exact.Interval.RationalTrig.cosRadianBounds (rationalCenter B distance)
   negBounds ⟨z.1,z.2⟩
 
 def sineBounds (B distance : ℕ) : Bounds :=
-  let z := RationalTrig.sinRadianBounds (rationalCenter B distance)
+  let z := Exact.Interval.RationalTrig.sinRadianBounds (rationalCenter B distance)
   negBounds ⟨z.1,z.2⟩
 
 def cosineCoefficient (B degree k : ℕ) : Bounds :=
@@ -383,7 +383,7 @@ def ordinary9Ref (k : Fin 33) : Fin 21 :=
   if h : k.val < 13 then 0 else ⟨k.val-12, by omega⟩
 
 noncomputable def semanticPolynomialTerm {B : ℕ} (t : PolynomialTerm B) :
-    CappedPolynomial.Term B where
+    DiskCovering.N11.Lower.Energy.CappedPolynomial.Term B where
   weight := t.weight
   factor := flatToMv t.factor
   cap := t.cap
@@ -393,16 +393,16 @@ def checkActualGraphs (cert : Certificate) : Bool :=
   decide (∀ k, checkGraph (cert.ordinary10 k).graph = true) &&
   checkGraph cert.wheelGraph &&
   decide (∀ k : Fin 33, checkBinding
-    (ResidualGeometry.actualCases ⟨k.val+4, by omega⟩)
+    (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases ⟨k.val+4, by omega⟩)
     (cert.ordinary9 (ordinary9Ref k)).graph = true) &&
   decide (∀ k : Fin 17, checkBinding
-    (ResidualGeometry.actualCases ⟨k.val+37, by omega⟩)
+    (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases ⟨k.val+37, by omega⟩)
     (cert.ordinary10 k).graph = true) &&
-  checkBinding (ResidualGeometry.actualCases 0) cert.wheelGraph
+  checkBinding (DiskCovering.N11.Lower.Residual.ResidualGeometry.actualCases 0) cert.wheelGraph
 
 noncomputable def checkPolynomial {B degree : ℕ} (g : GraphCertificate B)
     (t : ScalarTable B degree) (p : PolynomialCertificate B) : Bool :=
-  CappedPolynomial.check (coordinateCap B) threshold degree
+  DiskCovering.N11.Lower.Energy.CappedPolynomial.check (coordinateCap B) threshold degree
     (lowerPolynomial g t) (fun k => semanticPolynomialTerm (p.terms k))
 
 noncomputable def checkActualPolynomials (cert : Certificate) : Bool :=
@@ -414,4 +414,4 @@ noncomputable def checkActualPolynomials (cert : Certificate) : Bool :=
     (cert.ordinary10 k).polynomial = true) &&
   checkPolynomial cert.wheelGraph cert.wheelTable cert.wheelPolynomial
 
-end DiskCovering.N11.ResidualCompressed11
+end DiskCovering.N11.Lower.Residual.Compressed.ResidualCompressed11

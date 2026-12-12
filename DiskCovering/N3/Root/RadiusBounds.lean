@@ -4,6 +4,14 @@ public import DiskCovering.N3.Root.ExactRoot
 import Mathlib.Tactic.NormNum
 
 namespace DiskCovering.N3
+open Root (radius)
+
+public theorem radius_eq : radius = Real.sqrt 3 / 2 := Root.radius_eq_def
+
+/-- Positivity of the optimal radius. -/
+public theorem radius_pos : 0 < radius := by
+  rw [radius_eq]
+  positivity
 
 /-- Closed 20-decimal-place bounds for the optimal radius. -/
 public theorem radius_bounds :

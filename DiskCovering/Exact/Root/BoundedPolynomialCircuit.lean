@@ -4,7 +4,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace DiskCovering.BoundedPolynomialCircuit
+namespace DiskCovering.Exact.Root.BoundedPolynomialCircuit
 
 namespace Coefficients
 
@@ -127,18 +127,18 @@ inductive Expr where
 namespace Expr
 def coefficients : Expr → List ℤ
   | atom cs => cs
-  | add p q => Coefficients.add p.coefficients q.coefficients
-  | mul p q => Coefficients.mul p.coefficients q.coefficients
-  | neg p => Coefficients.scale (-1) p.coefficients
+  | add p q => DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.add p.coefficients q.coefficients
+  | mul p q => DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.mul p.coefficients q.coefficients
+  | neg p => DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.scale (-1) p.coefficients
 
 def bound : Expr → ℕ
-  | atom cs => Coefficients.mass cs
+  | atom cs => DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.mass cs
   | add p q => p.bound+q.bound
   | mul p q => p.bound*q.bound
   | neg p => p.bound
 
 def evaluate {R : Type*} [Ring R] : Expr → R → R
-  | atom cs, x => Coefficients.evaluate cs x
+  | atom cs, x => DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate cs x
   | add p q, x => p.evaluate x+q.evaluate x
   | mul p q, x => p.evaluate x*q.evaluate x
   | neg p, x => -p.evaluate x
@@ -148,24 +148,24 @@ def pow (p : Expr) : ℕ → Expr
   | n+1 => mul p (pow p n)
 
 theorem evaluate_coefficients {R : Type*} [CommRing R] (p : Expr) (x : R) :
-    Coefficients.evaluate p.coefficients x = p.evaluate x := by
+    DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate p.coefficients x = p.evaluate x := by
   induction p with
   | atom cs => rfl
-  | add p q ihp ihq => simp [coefficients,evaluate,Coefficients.evaluate_add,ihp,ihq]
-  | mul p q ihp ihq => simp [coefficients,evaluate,Coefficients.evaluate_mul,ihp,ihq]
-  | neg p ih => simp [coefficients,evaluate,Coefficients.evaluate_scale,ih]
+  | add p q ihp ihq => simp [coefficients,evaluate,DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_add,ihp,ihq]
+  | mul p q ihp ihq => simp [coefficients,evaluate,DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_mul,ihp,ihq]
+  | neg p ih => simp [coefficients,evaluate,DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_scale,ih]
 
-theorem mass_le_bound (p : Expr) : Coefficients.mass p.coefficients ≤ p.bound := by
+theorem mass_le_bound (p : Expr) : DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.mass p.coefficients ≤ p.bound := by
   induction p with
   | atom cs => exact le_rfl
-  | add p q ihp ihq => exact (Coefficients.mass_add _ _).trans (Nat.add_le_add ihp ihq)
-  | mul p q ihp ihq => exact (Coefficients.mass_mul _ _).trans (Nat.mul_le_mul ihp ihq)
-  | neg p ih => simpa [coefficients,bound,Coefficients.mass_scale] using ih
+  | add p q ihp ihq => exact (DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.mass_add _ _).trans (Nat.add_le_add ihp ihq)
+  | mul p q ihp ihq => exact (DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.mass_mul _ _).trans (Nat.mul_le_mul ihp ihq)
+  | neg p ih => simpa [coefficients,bound,DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.mass_scale] using ih
 
 theorem evaluate_pow {R : Type*} [Ring R] (p : Expr) (n : ℕ) (x : R) :
     (p.pow n).evaluate x = (p.evaluate x)^n := by
   induction n with
-  | zero => simp [pow,evaluate,Coefficients.evaluate]
+  | zero => simp [pow,evaluate,DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate]
   | succ n ih => simp [pow,evaluate,ih,pow_succ'];
 
 /-- Exact arithmetic at one large integer base plus a strict coefficient bound
@@ -174,12 +174,12 @@ theorem identically_zero_of_checked_evaluation {R : Type*} [CommRing R]
     (p : Expr) (B : ℕ) (hB : 0 < B) (hbound : p.bound < B)
     (hcheck : p.evaluate (B : ℤ) = 0) (x : R) : p.evaluate x = 0 := by
   have hc : ∀ a ∈ p.coefficients, a = 0 :=
-    Coefficients.zero_coefficients_of_small_evaluation B hB p.coefficients
+    DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.zero_coefficients_of_small_evaluation B hB p.coefficients
       ((mass_le_bound p).trans_lt hbound) (by rw [evaluate_coefficients]; exact hcheck)
   rw [← evaluate_coefficients]
-  exact Coefficients.evaluate_zero_coefficients p.coefficients hc x
+  exact DiskCovering.Exact.Root.BoundedPolynomialCircuit.Coefficients.evaluate_zero_coefficients p.coefficients hc x
 
 end Expr
 
 
-end DiskCovering.BoundedPolynomialCircuit
+end DiskCovering.Exact.Root.BoundedPolynomialCircuit

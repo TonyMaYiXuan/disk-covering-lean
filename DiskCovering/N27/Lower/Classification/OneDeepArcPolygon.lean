@@ -9,23 +9,24 @@ public import DiskCovering.N27.Lower.Classification.OneDeepArcCoordinates
 finite Catalan generator.  Each polygon label is a position in the same
 original shell cycle; its triangle set is the entire selected actual face
 family, not a supplied triangulation. -/
-namespace DiskCovering.N27.Classification.OneDeepArcPolygon
-open UnitDiskVoronoi ActualFaceGeometry
-open OneDeepPolygon
+namespace DiskCovering.N27.Lower.Classification.OneDeepArcPolygon
+open DiskCovering.Geometry.Basic (length)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.N27.Lower.Classification.ActualFaceGeometry
+open DiskCovering.N27.Lower.Classification.OneDeepPolygon
 open scoped BigOperators Classical
 noncomputable section
 set_option maxHeartbeats 0
 variable {R : ℝ} (C : ActualCompetitor R)
 
-abbrev Index := ShellChordFilling.Index C.actualBoundary
+abbrev Index := DiskCovering.N27.Lower.Classification.ShellChordFilling.Index C.actualBoundary
 
 def height (length : Index C) : Vertex :=
-  OneDeepArcCoordinates.height (ShellChordFilling.shell_size_le_twelve C C.actualBoundary) length
+  DiskCovering.N27.Lower.Classification.OneDeepArcCoordinates.height (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary) length
 
 def positions (length : Index C) : Finset Vertex := interval 0 (height C length)
 
 def label (start : Index C) (j : Vertex) : Fin C.siteCount :=
-  ShellChordFilling.site C.actualBoundary start j.val
+  DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start j.val
 
 theorem mem_positions (length : Index C) (j : Vertex) :
     j∈positions C length ↔ j.val≤length.val := by
@@ -39,21 +40,21 @@ theorem label_injective_on (start length : Index C) :
   have hj' := (mem_positions C length j).mp hj
   let i' : Index C := ⟨i.val,by have := length.isLt; omega⟩
   let j' : Index C := ⟨j.val,by have := length.isLt; omega⟩
-  have hpoint : ShellArcData.point start i'.val=ShellArcData.point start j'.val :=
+  have hpoint : DiskCovering.N27.Lower.Classification.ShellArcData.point start i'.val=DiskCovering.N27.Lower.Classification.ShellArcData.point start j'.val :=
     C.actualBoundary.vertex.injective hij
-  have he := ShellArcData.point_injective
-    (ShellChordFilling.shell_size_le_twelve C C.actualBoundary) start hpoint
+  have he := DiskCovering.N27.Lower.Classification.ShellArcData.point_injective
+    (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary) start hpoint
   have hval : i'.val = j'.val := congrArg Fin.val he
   exact Fin.ext hval
 
 theorem positions_image (start length : Index C) :
     (positions C length).image (label C start)=
-      (ShellArcData.vertices start length.val).image C.actualBoundary.vertex := by
+      (DiskCovering.N27.Lower.Classification.ShellArcData.vertices start length.val).image C.actualBoundary.vertex := by
   ext v
   constructor
   · intro hv
     obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hv
-    exact Finset.mem_image.mpr ⟨ShellArcData.point start i.val,
+    exact Finset.mem_image.mpr ⟨DiskCovering.N27.Lower.Classification.ShellArcData.point start i.val,
       Finset.mem_image.mpr ⟨i.val,Finset.mem_range.mpr (by
         have := (mem_positions C length i).mp hi; omega),rfl⟩,rfl⟩
   · intro hv
@@ -62,7 +63,7 @@ theorem positions_image (start length : Index C) :
     have hj' : j≤length.val := by have := Finset.mem_range.mp hj; omega
     let i : Vertex := ⟨j,by
       have hlen := length.isLt
-      have hn := ShellChordFilling.shell_size_le_twelve C C.actualBoundary
+      have hn := DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary
       omega⟩
     exact Finset.mem_image.mpr ⟨i,(mem_positions C length i).mpr hj',rfl⟩
 
@@ -114,19 +115,19 @@ theorem normalizedFace_injective_on (start length : Index C) (F : Finset C.Face)
 
 def faces (start length : Index C)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary start 0)
-      (ShellChordFilling.site C.actualBoundary start length.val)) :
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start length.val)) :
     Finset Triangle :=
-  (OneDeepCentralActual.fillingFaces C
-    (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord)).image
+  (DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C
+    (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord)).image
     (normalizedFace C start length)
 
 theorem faces_metadata (start length : Index C)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary start 0)
-      (ShellChordFilling.site C.actualBoundary start length.val))
-    (hsupport : ∀ f∈OneDeepCentralActual.fillingFaces C
-        (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start length.val))
+    (hsupport : ∀ f∈DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C
+        (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
       f.val⊆(positions C length).image (label C start)) :
     ∀ f∈faces C start length chord,
       f∈allTriangles ∧ f⊆interval 0 (height C length) := by
@@ -147,54 +148,54 @@ theorem actual_edge (start length : Index C) (f : C.Face) (e : Edge)
 
 private theorem linear_crossing_false (start : Index C)
     (a v b w : Index C) (hav : a.val < v.val) (hvb : v.val < b.val) (hbw : b.val < w.val)
-    (hab : VoronoiAdjacent C.centers (C.actualBoundary.vertex (ShellArcData.point start a.val))
-      (C.actualBoundary.vertex (ShellArcData.point start b.val)))
-    (hvw : VoronoiAdjacent C.centers (C.actualBoundary.vertex (ShellArcData.point start v.val))
-      (C.actualBoundary.vertex (ShellArcData.point start w.val))) : False := by
-  have hn := ShellChordFilling.shell_size_le_twelve C C.actualBoundary
+    (hab : VoronoiAdjacent C.centers (C.actualBoundary.vertex (DiskCovering.N27.Lower.Classification.ShellArcData.point start a.val))
+      (C.actualBoundary.vertex (DiskCovering.N27.Lower.Classification.ShellArcData.point start b.val)))
+    (hvw : VoronoiAdjacent C.centers (C.actualBoundary.vertex (DiskCovering.N27.Lower.Classification.ShellArcData.point start v.val))
+      (C.actualBoundary.vertex (DiskCovering.N27.Lower.Classification.ShellArcData.point start w.val))) : False := by
+  have hn := DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary
   have hn3 := C.actualBoundary.size_ge_three
-  let pa := ShellArcData.point start a.val
-  let pb := ShellArcData.point start b.val
-  let pv := ShellArcData.point start v.val
-  let pw := ShellArcData.point start w.val
-  let len := ShellArcData.endpoint pa pb
-  have hend : ShellArcData.point pa len.val = pb :=
-    ShellArcData.endpoint_point hn hn3 pa pb
+  let pa := DiskCovering.N27.Lower.Classification.ShellArcData.point start a.val
+  let pb := DiskCovering.N27.Lower.Classification.ShellArcData.point start b.val
+  let pv := DiskCovering.N27.Lower.Classification.ShellArcData.point start v.val
+  let pw := DiskCovering.N27.Lower.Classification.ShellArcData.point start w.val
+  let len := DiskCovering.N27.Lower.Classification.ShellArcData.endpoint pa pb
+  have hend : DiskCovering.N27.Lower.Classification.ShellArcData.point pa len.val = pb :=
+    DiskCovering.N27.Lower.Classification.ShellArcData.endpoint_point hn hn3 pa pb
   have chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary pa 0)
-      (ShellChordFilling.site C.actualBoundary pa len.val) := by
-    simpa only [ShellChordFilling.site, ShellArcData.point_zero, hend] using hab
-  have hpv : ShellArcData.position pa pv = v.val - a.val :=
-    ShellArcData.position_relative hn start a v (Nat.le_of_lt hav)
-  have hpb : ShellArcData.position pa pb = b.val - a.val :=
-    ShellArcData.position_relative hn start a b (Nat.le_of_lt (lt_trans hav hvb))
-  have hpw : ShellArcData.position pa pw = w.val - a.val :=
-    ShellArcData.position_relative hn start a w (Nat.le_of_lt (lt_trans (lt_trans hav hvb) hbw))
-  have hvbetween : ShellArcData.between pa len.val pv := by
-    have hlt1 : 0 < ShellArcData.position pa pv := by
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary pa 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary pa len.val) := by
+    simpa only [DiskCovering.N27.Lower.Classification.ShellChordFilling.site, DiskCovering.N27.Lower.Classification.ShellArcData.point_zero, hend] using hab
+  have hpv : DiskCovering.N27.Lower.Classification.ShellArcData.position pa pv = v.val - a.val :=
+    DiskCovering.N27.Lower.Classification.ShellArcData.position_relative hn start a v (Nat.le_of_lt hav)
+  have hpb : DiskCovering.N27.Lower.Classification.ShellArcData.position pa pb = b.val - a.val :=
+    DiskCovering.N27.Lower.Classification.ShellArcData.position_relative hn start a b (Nat.le_of_lt (lt_trans hav hvb))
+  have hpw : DiskCovering.N27.Lower.Classification.ShellArcData.position pa pw = w.val - a.val :=
+    DiskCovering.N27.Lower.Classification.ShellArcData.position_relative hn start a w (Nat.le_of_lt (lt_trans (lt_trans hav hvb) hbw))
+  have hvbetween : DiskCovering.N27.Lower.Classification.ShellArcData.between pa len.val pv := by
+    have hlt1 : 0 < DiskCovering.N27.Lower.Classification.ShellArcData.position pa pv := by
       rw [hpv]
       omega
-    have hlt2 : ShellArcData.position pa pv < len.val := by
-      change ShellArcData.position pa pv < ShellArcData.position pa pb
+    have hlt2 : DiskCovering.N27.Lower.Classification.ShellArcData.position pa pv < len.val := by
+      change DiskCovering.N27.Lower.Classification.ShellArcData.position pa pv < DiskCovering.N27.Lower.Classification.ShellArcData.position pa pb
       rw [hpv, hpb]
       omega
     exact ⟨hlt1, hlt2⟩
-  have hwbetween : ¬ShellArcData.between pa len.val pw := by
+  have hwbetween : ¬DiskCovering.N27.Lower.Classification.ShellArcData.between pa len.val pw := by
     intro h
-    have hlt : ShellArcData.position pa pw < len.val := h.2
-    change ShellArcData.position pa pw < ShellArcData.position pa pb at hlt
+    have hlt : DiskCovering.N27.Lower.Classification.ShellArcData.position pa pw < len.val := h.2
+    change DiskCovering.N27.Lower.Classification.ShellArcData.position pa pw < DiskCovering.N27.Lower.Classification.ShellArcData.position pa pb at hlt
     rw [hpw, hpb] at hlt
     omega
   have hw0 : pw ≠ pa := by
     intro he
-    have he' : w.val = a.val := congrArg Fin.val (ShellArcData.point_injective hn start he)
+    have he' : w.val = a.val := congrArg Fin.val (DiskCovering.N27.Lower.Classification.ShellArcData.point_injective hn start he)
     omega
-  have hwl : pw ≠ ShellArcData.point pa len.val := by
+  have hwl : pw ≠ DiskCovering.N27.Lower.Classification.ShellArcData.point pa len.val := by
     rw [hend]
     intro he
-    have he' : w.val = b.val := congrArg Fin.val (ShellArcData.point_injective hn start he)
+    have he' : w.val = b.val := congrArg Fin.val (DiskCovering.N27.Lower.Classification.ShellArcData.point_injective hn start he)
     omega
-  exact ShellChordFilling.no_interleaving_chord C C.actualBoundary C.all_deep_in_block
+  exact DiskCovering.N27.Lower.Classification.ShellChordFilling.no_interleaving_chord C C.actualBoundary C.all_deep_in_block
     pa len pv pw chord hvbetween hwbetween hw0 hwl hvw
 
 theorem noncrossing (start length : Index C) (F : Finset C.Face) :
@@ -233,34 +234,34 @@ theorem edge_membership (start length : Index C) (e : Edge)
   have hp1 : e.1 ∈ positions C length := he.2.1
   have hp2 : e.2 ∈ positions C length := he.2.2
   simp only [edges,Finset.mem_filter,Finset.mem_univ,true_and,
-    mem_normalizedFace,Face.linkTriangle_edge,he.1,hp1,hp2]
+    mem_normalizedFace,ActualFaceGeometry.Face.linkTriangle_edge,he.1,hp1,hp2]
   exact ⟨fun h => ⟨hne, h⟩, fun h => h.2⟩
 
 theorem boundary_at_actual_edge (start length : Index C)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary start 0)
-      (ShellChordFilling.site C.actualBoundary start length.val))
-    (hsupport : ∀ f∈OneDeepCentralActual.fillingFaces C
-        (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start length.val))
+    (hsupport : ∀ f∈DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C
+        (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
       f.val⊆(positions C length).image (label C start))
     (e : Edge) (he : InsideEdge 0 (height C length) e)
     (hadj : VoronoiAdjacent C.centers (label C start e.1) (label C start e.2)) :
     boundary (faces C start length chord) e=polygonBoundary 0 (height C length) e := by
-  let F := ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord
-  let a : VoronoiCycleFilling.Edge C.centers := VoronoiCycleFilling.edgeOfAdjacent hadj
+  let F := DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord
+  let a : DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.Edge C.centers := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent hadj
   have hinj := normalizedFace_injective_on C start length
-    (OneDeepCentralActual.fillingFaces C F) hsupport
+    (DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C F) hsupport
   have htouch (f : C.Face) :
       s(label C start e.1,label C start e.2)∈f.linkTriangle.edges ↔
-        VoronoiCycleFilling.touch f a := by
+        DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch f a := by
     rw [f.linkTriangle_edge]
-    simp [VoronoiCycleFilling.touch,a,VoronoiCycleFilling.edgeOfAdjacent,hadj.1,
+    simp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch,a,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent,hadj.1,
       Finset.insert_subset_iff,Finset.singleton_subset_iff]
   have hcard :
       ((faces C start length chord).filter (fun f => e∈edges f)).card=
-        ((OneDeepCentralActual.fillingFaces C F).filter
-          (fun f => VoronoiCycleFilling.touch f a)).card := by
-    change (((OneDeepCentralActual.fillingFaces C F).image (normalizedFace C start length)).filter
+        ((DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C F).filter
+          (fun f => DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.touch f a)).card := by
+    change (((DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C F).image (normalizedFace C start length)).filter
       (fun f => e∈edges f)).card=_
     rw [Finset.filter_image,Finset.card_image_of_injOn
       (fun f hf g hg hfg => hinj (Finset.mem_filter.mp hf).1 (Finset.mem_filter.mp hg).1 hfg)]
@@ -271,21 +272,21 @@ theorem boundary_at_actual_edge (start length : Index C)
       (((faces C start length chord).filter (fun f => e∈edges f)).card : ZMod 2) := by
     simp only [boundary,triangleBoundary,← Finset.sum_filter,Finset.sum_const,
       nsmul_eq_mul,mul_one]
-  rw [hsum,hcard,OneDeepCentralActual.fillingFaces_edge_parity C F a]
-  change ShellChordFilling.closedChain C C.actualBoundary start length.val chord a=_
-  rw [ShellChordFilling.closed_eval C C.actualBoundary start length.val chord
-    (ShellArcData.point start e.1.val) (ShellArcData.point start e.2.val) a
-    (by simp [a,VoronoiCycleFilling.edgeOfAdjacent,label,ShellChordFilling.site])]
-  exact OneDeepArcCoordinates.coefficient_identity
-    (ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
+  rw [hsum,hcard,DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces_edge_parity C F a]
+  change DiskCovering.N27.Lower.Classification.ShellChordFilling.closedChain C C.actualBoundary start length.val chord a=_
+  rw [DiskCovering.N27.Lower.Classification.ShellChordFilling.closed_eval C C.actualBoundary start length.val chord
+    (DiskCovering.N27.Lower.Classification.ShellArcData.point start e.1.val) (DiskCovering.N27.Lower.Classification.ShellArcData.point start e.2.val) a
+    (by simp [a,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling.edgeOfAdjacent,label,DiskCovering.N27.Lower.Classification.ShellChordFilling.site])]
+  exact DiskCovering.N27.Lower.Classification.OneDeepArcCoordinates.coefficient_identity
+    (DiskCovering.N27.Lower.Classification.ShellChordFilling.shell_size_le_twelve C C.actualBoundary)
     C.actualBoundary.size_ge_three start length e.1 e.2
     ((mem_positions C length e.1).mp he.2.1)
     ((mem_positions C length e.2).mp he.2.2) he.1
 
 theorem boundary_without_actual_edge (start length : Index C)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary start 0)
-      (ShellChordFilling.site C.actualBoundary start length.val))
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start length.val))
     (e : Edge)
     (hadj : ¬VoronoiAdjacent C.centers (label C start e.1) (label C start e.2)) :
     boundary (faces C start length chord) e=polygonBoundary 0 (height C length) e := by
@@ -299,25 +300,25 @@ theorem boundary_without_actual_edge (start length : Index C)
   rw [hzero]
   symm
   by_contra hn
-  rcases OneDeepArcCoordinates.boundary_edge_cases (height C length) e hn with hstep | hend
+  rcases DiskCovering.N27.Lower.Classification.OneDeepArcCoordinates.boundary_edge_cases (height C length) e hn with hstep | hend
   · apply hadj
-    have ha := ShellChordFilling.step_adjacent C C.actualBoundary start e.1.val
+    have ha := DiskCovering.N27.Lower.Classification.ShellChordFilling.step_adjacent C C.actualBoundary start e.1.val
     simpa only [label,hstep] using ha
   · apply hadj
-    simpa only [label,hend.1,hend.2,height,OneDeepArcCoordinates.height,Fin.val_zero] using chord
+    simpa only [label,hend.1,hend.2,height,DiskCovering.N27.Lower.Classification.OneDeepArcCoordinates.height,Fin.val_zero] using chord
 
 /-- Exact finite semantics of the complete actual filling. -/
 theorem valid (start length : Index C)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary start 0)
-      (ShellChordFilling.site C.actualBoundary start length.val))
-    (hsupport : ∀ f∈OneDeepCentralActual.fillingFaces C
-        (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start length.val))
+    (hsupport : ∀ f∈DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C
+        (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
       f.val⊆(positions C length).image (label C start)) :
     Valid 0 (height C length) (faces C start length chord) := by
   refine ⟨faces_metadata C start length chord hsupport,
-    noncrossing C start length (OneDeepCentralActual.fillingFaces C
-      (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord)),?_⟩
+    noncrossing C start length (DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord)),?_⟩
   intro e
   by_cases he : InsideEdge 0 (height C length) e
   · by_cases hadj : VoronoiAdjacent C.centers (label C start e.1) (label C start e.2)
@@ -329,10 +330,10 @@ theorem valid (start length : Index C)
 
 theorem triangulations_actual (start length : Index C)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary start 0)
-      (ShellChordFilling.site C.actualBoundary start length.val))
-    (hsupport : ∀ f∈OneDeepCentralActual.fillingFaces C
-        (ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary start length.val))
+    (hsupport : ∀ f∈DiskCovering.N27.Lower.Classification.OneDeepCentralActual.fillingFaces C
+        (DiskCovering.N27.Lower.Classification.ShellChordFilling.filling C C.actualBoundary C.all_deep_in_block start length.val chord),
       f.val⊆(positions C length).image (label C start)) :
     faces C start length chord∈triangulations 12 0 (height C length) := by
   apply triangulations_complete
@@ -344,18 +345,18 @@ theorem triangulations_actual (start length : Index C)
 premise.  The output retains every original face on an empty neighbor arc. -/
 theorem empty_arc_triangulations (hdeep : C.blockDeep.card=1)
     (a b : Index C)
-    (hempty : OneDeepCentralData.openArc (OneDeepCentralActual.neighborIndices C) a b=∅)
+    (hempty : DiskCovering.N27.Lower.Classification.OneDeepCentralData.openArc (DiskCovering.N27.Lower.Classification.OneDeepCentralActual.neighborIndices C) a b=∅)
     (chord : VoronoiAdjacent C.centers
-      (ShellChordFilling.site C.actualBoundary a 0)
-      (ShellChordFilling.site C.actualBoundary a (ShellArcData.position a b))) :
-    faces C a (ShellArcData.endpoint a b) chord∈
-      triangulations 12 0 (height C (ShellArcData.endpoint a b)) := by
-  apply triangulations_actual C a (ShellArcData.endpoint a b) chord
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a 0)
+      (DiskCovering.N27.Lower.Classification.ShellChordFilling.site C.actualBoundary a (DiskCovering.N27.Lower.Classification.ShellArcData.position a b))) :
+    faces C a (DiskCovering.N27.Lower.Classification.ShellArcData.endpoint a b) chord∈
+      triangulations 12 0 (height C (DiskCovering.N27.Lower.Classification.ShellArcData.endpoint a b)) := by
+  apply triangulations_actual C a (DiskCovering.N27.Lower.Classification.ShellArcData.endpoint a b) chord
   intro f hf
-  rw [positions_image C a (ShellArcData.endpoint a b)]
-  exact OneDeepCentralActual.empty_arc_faces_supported C hdeep a b hempty chord f hf
+  rw [positions_image C a (DiskCovering.N27.Lower.Classification.ShellArcData.endpoint a b)]
+  exact DiskCovering.N27.Lower.Classification.OneDeepCentralActual.empty_arc_faces_supported C hdeep a b hempty chord f hf
 
 
 
 end
-end DiskCovering.N27.Classification.OneDeepArcPolygon
+end DiskCovering.N27.Lower.Classification.OneDeepArcPolygon

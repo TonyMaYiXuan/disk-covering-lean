@@ -9,19 +9,19 @@ public import DiskCovering.N26.Lower.B16.K9.Stars.Blocks.Block005
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16NineStars
+namespace DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars
 
 structure Block where
-  code : CompactData.Payload
+  code : Exact.Certificate.CompactStream.Payload
   checked : accepted code=true
 
 def blocks : List Block := [
-  ⟨Blocks.Block000.code,Blocks.Block000.checked⟩,
-  ⟨Blocks.Block001.code,Blocks.Block001.checked⟩,
-  ⟨Blocks.Block002.code,Blocks.Block002.checked⟩,
-  ⟨Blocks.Block003.code,Blocks.Block003.checked⟩,
-  ⟨Blocks.Block004.code,Blocks.Block004.checked⟩,
-  ⟨Blocks.Block005.code,Blocks.Block005.checked⟩
+  ⟨Blocks.Residual.B16NineStars.Block000.code,Blocks.Residual.B16NineStars.Block000.checked⟩,
+  ⟨Blocks.Residual.B16NineStars.Block001.code,Blocks.Residual.B16NineStars.Block001.checked⟩,
+  ⟨Blocks.Residual.B16NineStars.Block002.code,Blocks.Residual.B16NineStars.Block002.checked⟩,
+  ⟨Blocks.Residual.B16NineStars.Block003.code,Blocks.Residual.B16NineStars.Block003.checked⟩,
+  ⟨Blocks.Residual.B16NineStars.Block004.code,Blocks.Residual.B16NineStars.Block004.checked⟩,
+  ⟨Blocks.Residual.B16NineStars.Block005.code,Blocks.Residual.B16NineStars.Block005.checked⟩
 ]
 
 def systems := blocks.flatMap (fun b => rows b.code)
@@ -30,4 +30,4 @@ theorem certified {s : System} (member : s∈systems) : s.valid=true := by
   obtain ⟨b,_,entry⟩ := List.mem_flatMap.mp member
   exact checked_system b.checked entry
 
-end DiskCovering.N26.Residual.B16NineStars
+end DiskCovering.N26.Lower.B16.K9.Stars.Residual.B16NineStars

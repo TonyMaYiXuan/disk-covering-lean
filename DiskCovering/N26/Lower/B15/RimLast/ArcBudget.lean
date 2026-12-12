@@ -8,7 +8,7 @@ public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B15RimLast.ArcBudget
+namespace DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ArcBudget
 
 /-- Exact folding maps a rational angle fraction to the cosine double angle. -/
 def fold (p : ℚ) : ℚ := if p ≤ 1/2 then 2*p else 2-2*p
@@ -361,5 +361,5 @@ theorem radius_lt_sin_cap : (234700091/10^9 : ℝ) < Real.sin (Real.pi*(arcCap:�
   push_cast at casted
   exact lt_of_lt_of_le casted h
 
-end DiskCovering.N26.Residual.B15RimLast.ArcBudget
+end DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ArcBudget
 

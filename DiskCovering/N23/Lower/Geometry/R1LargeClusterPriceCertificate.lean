@@ -12,9 +12,11 @@ derivative. Its full-domain tangent is an analytic theorem, not a
 sampled assumption. The two resulting total-span lines have opposite
 slopes and an exact rational convex combination below one.
 -/
-namespace DiskCovering.N23.Geometry.R1LargeClusterPriceCertificate
+namespace DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate
+open Root (U U_pos gapCap upperRadiusQ)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity DiskCovering.Interval SupportCapacity.TangentCertificate
+open Energy.SupportCapacity Exact.Interval Energy.SupportCapacity.TangentCertificate
 open scoped BigOperators
 
 def etaQ : ℚ := 23/100
@@ -26,8 +28,8 @@ def basePower : ℚ := 1+baseRadius^2-(3*upperRadiusQ)^2
 
 structure Point where
   delta : ℚ
-  zero : EarPriceCertificate.Certificate
-  outside : EarPriceCertificate.Certificate
+  zero : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
+  outside : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.Certificate
   zeroLower : ℚ
   sinLower : Bounds
   cosLower : Bounds
@@ -36,26 +38,26 @@ structure Point where
   lensRoot : Bounds
   deriving DecidableEq, Repr
 
-def outsideSlope (p : Point) : ℚ := (EarPriceCertificate.negativeSlope p.outside).lo
+def outsideSlope (p : Point) : ℚ := (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope p.outside).lo
 def outsideIntercept (p : Point) : ℚ :=
-  p.outside.value-p.outside.eta*p.outside.phase+(EarPriceCertificate.phaseError p.outside).hi+
-    (EarPriceCertificate.negativeSlope p.outside).hi*p.outside.anchor
+  p.outside.value-p.outside.eta*p.outside.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError p.outside).hi+
+    (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope p.outside).hi*p.outside.anchor
 def lensRadicand (p : Point) : Bounds :=
   subBounds (pointBounds ((3*upperRadiusQ)^2)) (nonnegativePowBounds p.sinDelta 2)
 def radialBounds (p : Point) : Bounds :=
   scaleBounds (subBounds p.cosDelta p.lensRoot) upperRadiusQ⁻¹
 def radialFirstBounds (p : Point) : Bounds :=
-  mulBounds (mulBounds (mulBounds ChordPhaseCertificate.piBounds p.sinDelta)
+  mulBounds (mulBounds (mulBounds Energy.Analytic.ChordPhaseCertificate.piBounds p.sinDelta)
     (radialBounds p)) (positiveInvBounds p.lensRoot)
 def zeroBounds (p : Point) : Bounds :=
-  ⟨p.zeroLower,p.zero.value-p.zero.eta*p.zero.phase+(EarPriceCertificate.phaseError p.zero).hi⟩
+  ⟨p.zeroLower,p.zero.value-p.zero.eta*p.zero.phase+(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.phaseError p.zero).hi⟩
 def factorBounds (p : Point) : Bounds :=
   subBounds (pointBounds 1) (scaleBounds
     (subBounds (radialBounds p) (pointBounds epsilonQ)) etaQ)
 def gBounds (p : Point) : Bounds := mulBounds (factorBounds p) (zeroBounds p)
 def gFirstBounds (p : Point) : Bounds :=
   addBounds (scaleBounds (mulBounds (radialFirstBounds p) (zeroBounds p)) (-etaQ))
-    (scaleBounds (mulBounds (factorBounds p) (EarPriceCertificate.negativeSlope p.zero)) (-1/2))
+    (scaleBounds (mulBounds (factorBounds p) (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope p.zero)) (-1/2))
 def lineSlope (p : Point) : ℚ := 2*(gFirstBounds p).hi+outsideSlope p
 def lineIntercept (p : Point) : ℚ :=
   4*(gBounds p).hi-4*p.delta*(gFirstBounds p).lo+4*outsideIntercept p-
@@ -73,7 +75,7 @@ def DomainFacts (p : Point) : Prop :=
 
 def LowerFacts (p : Point) : Prop :=
   0≤p.zeroLower ∧ p.zeroLower<1/2 ∧ 0≤p.sinLower.lo ∧ 0<p.cosLower.lo ∧
-  p.sinLower.hi*((EarPriceCertificate.shifted p.zero).hi-p.zero.cosPhase.lo)≤
+  p.sinLower.hi*((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.shifted p.zero).hi-p.zero.cosPhase.lo)≤
     p.zero.sinPhase.lo*p.cosLower.lo
 
 def PointFacts (p : Point) : Prop :=
@@ -84,14 +86,14 @@ instance (p : Point) : Decidable (PointFacts p) := by
   infer_instance
 
 def pointCheck (p : Point) : Bool :=
-  EarPriceCertificate.check p.zero && (EarPriceCertificate.check p.outside &&
+  DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.zero && (DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.outside &&
     (checkSinPi p.delta p.sinDelta && (checkCosPi p.delta p.cosDelta &&
     (checkSinPi p.zeroLower p.sinLower && (checkCosPi p.zeroLower p.cosLower &&
       decide (PointFacts p))))))
 
 structure AcceptedPoint (p : Point) : Prop where
-  zero : EarPriceCertificate.check p.zero=true
-  outside : EarPriceCertificate.check p.outside=true
+  zero : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.zero=true
+  outside : DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check p.outside=true
   sinDelta : checkSinPi p.delta p.sinDelta=true
   cosDelta : checkCosPi p.delta p.cosDelta=true
   sinLower : checkSinPi p.zeroLower p.sinLower=true
@@ -146,7 +148,7 @@ theorem check_parts {d : Certificate} (h : check d=true) :
 noncomputable section
 
 theorem point_delta_mem {p : Point} (h : pointCheck p=true) :
-    (p.delta : ℝ)∈Set.Ioo (1/4) R1ClusterCoupledConcavity.upper := by
+    (p.delta : ℝ)∈Set.Ioo (1/4) DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.upper := by
   obtain ⟨hd0,hd1,hs0,hsU,_,_⟩:=(point_parts h).domain
   have hdR0 : (1/4 : ℝ)<p.delta := by
     simpa only [Rat.cast_div,Rat.cast_one,Rat.cast_ofNat] using (Rat.cast_lt (K:=ℝ)).mpr hd0
@@ -162,31 +164,31 @@ theorem point_delta_mem {p : Point} (h : pointCheck p=true) :
   have he : Real.arcsin (3*U)≤Real.pi*(p.delta : ℝ) := by
     change Real.arcsin (3*U)/Real.pi≤(p.delta : ℝ) at hn
     apply (div_le_iff₀ Real.pi_pos).mp at hn
-    simpa only [R1ClusterCoupledConcavity.upper,mul_comm] using hn
+    simpa only [DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.upper,mul_comm] using hn
   have hh:=Real.sin_le_sin_of_le_of_le_pi_div_two
     (Real.neg_pi_div_two_le_arcsin (3*U))
     (by nlinarith [Real.pi_pos] : Real.pi*(p.delta : ℝ)≤Real.pi/2) he
   rw [Real.sin_arcsin (by linarith [U_pos] : -1≤3*U)
-    (by linarith [EarCurvature.upper_lt_quarter] : 3*U≤1)] at hh
+    (by linarith [DiskCovering.N23.Lower.Geometry.EarCurvature.upper_lt_quarter] : 3*U≤1)] at hh
   linarith only [hsin,hh]
 
 theorem zero_anchor_eq {p : Point} (h : pointCheck p=true) :
-    (p.zero.anchor : ℝ)=R1ClusterCoupledConcavity.arc p.delta := by
+    (p.zero.anchor : ℝ)=DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.arc p.delta := by
   have ht:=(point_parts h).tags.2.2.2.2.1
-  dsimp only [R1ClusterCoupledConcavity.arc]
+  dsimp only [DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.arc]
   exact_mod_cast ht
 
 /-- An independent lower point bound is evaluated at the one original
 rational trial phase. It is never asserted to be the exact optimizer.
 -/
 theorem zero_lower {p : Point} (h : pointCheck p=true) :
-    (p.zeroLower : ℝ)≤R1ClusterCoupledConcavity.F0 (R1ClusterCoupledConcavity.arc p.delta) := by
+    (p.zeroLower : ℝ)≤DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0 (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.arc p.delta) := by
   have hp:=point_parts h
   obtain ⟨hkind,hprice,_,_,_,_⟩:=hp.tags
   obtain ⟨hl0,hl1,hsl,hcl,hgate⟩:=hp.lower
-  have ht:=EarPriceCertificate.trig_sound hp.zero
-  have hx:=EarPriceCertificate.shifted_sound hp.zero
-  simp only [hkind,PricedKind.shift,Nat.cast_one] at hx
+  have ht:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.trig_sound hp.zero
+  have hx:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.shifted_sound hp.zero
+  simp only [hkind,Energy.SupportCapacity.PricedKind.shift,Nat.cast_one] at hx
   have hs:=checkSinPi_sound hp.sinLower
   have hc:=checkCosPi_sound hp.cosLower
   have hs0 : 0≤Real.sin (Real.pi*(p.zeroLower : ℝ)) :=
@@ -194,11 +196,11 @@ theorem zero_lower {p : Point} (h : pointCheck p=true) :
   have hc0 : 0<Real.cos (Real.pi*(p.zeroLower : ℝ)) :=
     (show (0 : ℝ) < p.cosLower.lo by exact_mod_cast hcl).trans_le hc.1
   have hd0 : 0<radialT U p.zero.anchor-1-Real.cos (Real.pi*(p.zero.phase : ℝ)) := by
-    have hrad:=(EarCurvature.closed_radial
-      ⟨(EarPriceCertificate.anchor_mem hp.zero).1,(EarPriceCertificate.anchor_mem hp.zero).2.le⟩).2.2.1
+    have hrad:=(DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial
+      ⟨(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hp.zero).1,(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hp.zero).2.le⟩).2.2.1
     linarith [Real.cos_le_one (Real.pi*(p.zero.phase : ℝ))]
   have hsinp0 : 0≤Real.sin (Real.pi*(p.zero.phase : ℝ)) := by
-    have hf:=EarPriceCertificate.check_facts hp.zero
+    have hf:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check_facts hp.zero
     obtain ⟨_,_,_,_,hu0,hu1,_⟩:=hf
     exact Real.sin_nonneg_of_nonneg_of_le_pi
       (mul_nonneg Real.pi_pos.le (by exact_mod_cast hu0))
@@ -208,7 +210,7 @@ theorem zero_lower {p : Point} (h : pointCheck p=true) :
         nlinarith only [huR,Real.pi_pos])
   have hden := sub_le_sub hx.2 ht.2.2.2.1.1
   have hg : (p.sinLower.hi : ℝ)*
-      ((EarPriceCertificate.shifted p.zero).hi-p.zero.cosPhase.lo)≤
+      ((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.shifted p.zero).hi-p.zero.cosPhase.lo)≤
       (p.zero.sinPhase.lo : ℝ)*p.cosLower.lo := by exact_mod_cast hgate
   have hlhs:=mul_le_mul hs.2 hden hd0.le (hs0.trans hs.2)
   have hrhs:=mul_le_mul ht.2.2.1.1 hc.1
@@ -219,7 +221,7 @@ theorem zero_lower {p : Point} (h : pointCheck p=true) :
     rw [Real.tan_eq_sin_div_cos]
     apply (div_le_div_iff₀ hc0 hd0).mpr
     have hh:=hlhs.trans (hg.trans hrhs)
-    simpa only [hkind,PricedKind.shift,Nat.cast_one] using hh
+    simpa only [hkind,Energy.SupportCapacity.PricedKind.shift,Nat.cast_one] using hh
   have hat:=Real.arctan_mono harg
   rw [Real.arctan_tan
     (by have hl : (0 : ℝ)≤p.zeroLower := by exact_mod_cast hl0
@@ -231,86 +233,86 @@ theorem zero_lower {p : Point} (h : pointCheck p=true) :
   have hv : (p.zeroLower : ℝ)≤E U p.zero.anchor p.zero.phase := by
     change _≤Real.arctan _/Real.pi
     exact (le_div_iff₀ Real.pi_pos).mpr (by nlinarith only [hat])
-  have hf:=EarPriceCertificate.check_facts hp.zero
+  have hf:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.check_facts hp.zero
   have hphase : (p.zero.phase : ℝ)∈Set.Icc (0 : ℝ) (1/2) :=
     ⟨by exact_mod_cast hf.2.2.2.2.1,by
       simpa only [Rat.cast_div,Rat.cast_one,Rat.cast_ofNat] using
         (Rat.cast_le (K:=ℝ)).mpr hf.2.2.2.2.2.1⟩
-  have hm:=EarCurvature.pricedEnvelope_maximum .E
-    ⟨(EarPriceCertificate.anchor_mem hp.zero).1,(EarPriceCertificate.anchor_mem hp.zero).2.le⟩
+  have hm:=DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E
+    ⟨(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hp.zero).1,(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.anchor_mem hp.zero).2.le⟩
     (by norm_num : (0 : ℝ)∈Set.Icc (0 : ℝ) (3/10)) hphase
   rw [←zero_anchor_eq h]
-  dsimp only [R1ClusterCoupledConcavity.F0]
+  dsimp only [DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0]
   have hm' : E U p.zero.anchor p.zero.phase≤pricedEnvelope .E U 0 p.zero.anchor := by
     simpa only [zero_mul,sub_zero] using hm
   exact hv.trans hm'
 
 theorem zero_contains {p : Point} (h : pointCheck p=true) :
     Contains (zeroBounds p)
-      (R1ClusterCoupledConcavity.F0 (R1ClusterCoupledConcavity.arc p.delta)) := by
+      (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0 (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.arc p.delta)) := by
   have hp:=point_parts h
-  have hu:=EarPriceCertificate.envelope_upper hp.zero
+  have hu:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.envelope_upper hp.zero
   rw [hp.tags.1,hp.tags.2.1,Rat.cast_zero,zero_anchor_eq h] at hu
-  exact ⟨zero_lower h,by simpa only [zeroBounds,R1ClusterCoupledConcavity.F0,
+  exact ⟨zero_lower h,by simpa only [zeroBounds,DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0,
     Rat.cast_sub,Rat.cast_mul,Rat.cast_add,hp.tags.2.1,Rat.cast_zero] using hu⟩
 
 theorem radial_contains {p : Point} (h : pointCheck p=true) :
-    Contains (radialBounds p) (R1ClusterCoupledConcavity.B p.delta) ∧
+    Contains (radialBounds p) (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.B p.delta) ∧
     Contains p.lensRoot (Real.sqrt ((3*U)^2-(Real.sin (Real.pi*(p.delta : ℝ)))^2)) := by
   have hp:=point_parts h
   obtain ⟨_,_,hs0,_,hroot,_⟩:=hp.domain
   have hs:=checkSinPi_sound hp.sinDelta
   have hc:=checkCosPi_sound hp.cosDelta
-  have hr:=Interval.sqrt hroot (subBounds_contains (pointBounds_contains ((3*upperRadiusQ)^2))
+  have hr:=Exact.Interval.sqrt hroot (subBounds_contains (pointBounds_contains ((3*upperRadiusQ)^2))
     (nonnegativePowBounds_contains hs0 hs 2))
   have hr' : Contains p.lensRoot (Real.sqrt ((3*U)^2-(Real.sin (Real.pi*(p.delta : ℝ)))^2)) := by
     simpa only [lensRadicand,U,Rat.cast_pow,Rat.cast_mul,Rat.cast_ofNat] using hr
   refine ⟨?_,hr'⟩
   have hb:=scaleBounds_contains (subBounds_contains hc hr') upperRadiusQ⁻¹
-  simpa only [radialBounds,R1ClusterCoupledConcavity.B,
-    TwoAnchorRadialProfile.radialLower,U,div_eq_mul_inv,Rat.cast_inv] using hb
+  simpa only [radialBounds,DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.B,
+    DiskCovering.N23.Lower.Geometry.TwoAnchorRadialProfile.radialLower,U,div_eq_mul_inv,Rat.cast_inv] using hb
 
 theorem radialFirst_contains {p : Point} (h : pointCheck p=true) :
-    Contains (radialFirstBounds p) (R1ClusterCoupledConcavity.BFirst p.delta) := by
+    Contains (radialFirstBounds p) (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.BFirst p.delta) := by
   have hp:=point_parts h
   have hr:=radial_contains h
   have hh:=mulBounds_contains (mulBounds_contains
-    (mulBounds_contains ChordPhaseCertificate.piBounds_contains
+    (mulBounds_contains Energy.Analytic.ChordPhaseCertificate.piBounds_contains
       (checkSinPi_sound hp.sinDelta)) hr.1)
     (positiveInvBounds_contains hp.domain.2.2.2.2.2 hr.2)
-  simpa only [radialFirstBounds,R1ClusterCoupledConcavity.BFirst,radialRoot,div_eq_mul_inv] using hh
+  simpa only [radialFirstBounds,DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.BFirst,radialRoot,div_eq_mul_inv] using hh
 
 theorem factor_contains {p : Point} (h : pointCheck p=true) :
-    Contains (factorBounds p) (R1ClusterCoupledConcavity.factor p.delta) := by
+    Contains (factorBounds p) (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.factor p.delta) := by
   have hh:=subBounds_contains (pointBounds_contains 1)
     (scaleBounds_contains (subBounds_contains (radial_contains h).1
       (pointBounds_contains epsilonQ)) etaQ)
-  simpa only [factorBounds,R1ClusterCoupledConcavity.factor,
-    R1ClusterCoupledConcavity.eta,R1ClusterCoupledConcavity.epsilon,
+  simpa only [factorBounds,DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.factor,
+    DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.eta,DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.epsilon,
     etaQ,epsilonQ,Rat.cast_div,Rat.cast_one,Rat.cast_ofNat,mul_comm] using hh
 
 theorem g_contains {p : Point} (h : pointCheck p=true) :
-    Contains (gBounds p) (R1ClusterCoupledConcavity.g p.delta) := by
-  simpa only [gBounds,R1ClusterCoupledConcavity.g] using
+    Contains (gBounds p) (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g p.delta) := by
+  simpa only [gBounds,DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g] using
     mulBounds_contains (factor_contains h) (zero_contains h)
 
 theorem gFirst_contains {p : Point} (h : pointCheck p=true) :
-    Contains (gFirstBounds p) (R1ClusterCoupledConcavity.gFirst p.delta) := by
+    Contains (gFirstBounds p) (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.gFirst p.delta) := by
   have hp:=point_parts h
-  have hn:=EarPriceCertificate.negativeSlope_sound hp.zero
+  have hn:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.negativeSlope_sound hp.zero
   rw [hp.tags.1,hp.tags.2.1,Rat.cast_zero,zero_anchor_eq h] at hn
   have h₁:=scaleBounds_contains
     (mulBounds_contains (radialFirst_contains h) (zero_contains h)) (-etaQ)
   have h₂:=scaleBounds_contains (mulBounds_contains (factor_contains h) hn) (-1/2)
   have hh:=addBounds_contains h₁ h₂
   have hid :
-      (R1ClusterCoupledConcavity.BFirst p.delta*
-        R1ClusterCoupledConcavity.F0 (R1ClusterCoupledConcavity.arc p.delta))*(-(etaQ : ℝ))+
-      (R1ClusterCoupledConcavity.factor p.delta*
-        (-envelopeFirst .E U 0 (R1ClusterCoupledConcavity.arc p.delta)))*(-(1/2) : ℝ)=
-      R1ClusterCoupledConcavity.gFirst p.delta := by
-    unfold R1ClusterCoupledConcavity.gFirst
-    simp only [etaQ,R1ClusterCoupledConcavity.eta,Rat.cast_div,Rat.cast_ofNat]
+      (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.BFirst p.delta*
+        DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.F0 (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.arc p.delta))*(-(etaQ : ℝ))+
+      (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.factor p.delta*
+        (-envelopeFirst .E U 0 (DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.arc p.delta)))*(-(1/2) : ℝ)=
+      DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.gFirst p.delta := by
+    unfold DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.gFirst
+    simp only [etaQ,DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.eta,Rat.cast_div,Rat.cast_ofNat]
     ring
   change Contains (gFirstBounds p) _ at hh
   norm_num only [Rat.cast_neg,Rat.cast_div,Rat.cast_one,Rat.cast_ofNat] at hh
@@ -322,10 +324,10 @@ directions: lower derivative at the nonnegative fixed anchor, upper
 derivative at the nonnegative live span.
 -/
 theorem g_line {p : Point} (h : pointCheck p=true) {δ : ℝ}
-    (hδ : δ∈R1ClusterCoupledConcavity.domain) :
-    R1ClusterCoupledConcavity.g δ≤(gBounds p).hi-
+    (hδ : δ∈DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.domain) :
+    DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g δ≤(gBounds p).hi-
       (p.delta : ℝ)*(gFirstBounds p).lo+((gFirstBounds p).hi : ℝ)*δ := by
-  have ht:=R1ClusterCoupledConcavity.g_le_tangent (point_delta_mem h) hδ
+  have ht:=DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g_le_tangent (point_delta_mem h) hδ
   have hv:=(g_contains h).2
   have hs:=gFirst_contains h
   have hδ0 : (0 : ℝ)≤δ := by
@@ -343,17 +345,17 @@ theorem outside_line {p : Point} (h : pointCheck p=true) {a : ℝ}
     pricedEnvelope .E U (etaQ : ℝ) a≤
       (outsideIntercept p : ℝ)-(outsideSlope p : ℝ)*a := by
   have hp:=point_parts h
-  have hh:=EarPriceCertificate.linear_envelope hp.outside ha
+  have hh:=DiskCovering.N23.Lower.Geometry.EarPriceCertificate.linear_envelope hp.outside ha
   rw [hp.tags.2.2.1,hp.tags.2.2.2.1] at hh
   simpa only [outsideIntercept,outsideSlope,hp.tags.2.2.2.1,Rat.cast_add,Rat.cast_sub,Rat.cast_mul] using hh
 
 theorem point_line_bound {p : Point} (h : pointCheck p=true)
-    {δ₁ δ₂ : ℝ} (hδ₁ : δ₁∈R1ClusterCoupledConcavity.domain)
-    (hδ₂ : δ₂∈R1ClusterCoupledConcavity.domain)
+    {δ₁ δ₂ : ℝ} (hδ₁ : δ₁∈DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.domain)
+    (hδ₂ : δ₂∈DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.domain)
     {ι : Type*} [DecidableEq ι] (O : Finset ι) (hO : O.card=4) {a : ι→ℝ}
     (ha : ∀i∈O,a i∈physicalDomain U)
     (hout : 1-δ₁-δ₂-2*(gapCap : ℝ)≤∑i∈O,a i) :
-    2*R1ClusterCoupledConcavity.g δ₁+2*R1ClusterCoupledConcavity.g δ₂+
+    2*DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g δ₁+2*DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g δ₂+
       (∑i∈O,pricedEnvelope .E U (etaQ : ℝ) (a i))+2*(etaQ : ℝ)≤
       (lineIntercept p : ℝ)+(lineSlope p : ℝ)*(δ₁+δ₂) := by
   have h₁:=g_line h hδ₁
@@ -370,12 +372,12 @@ theorem point_line_bound {p : Point} (h : pointCheck p=true)
   nlinarith only [h₁,h₂,ho',hr]
 
 theorem finset_bound {d : Certificate} (h : check d=true)
-    {δ₁ δ₂ : ℝ} (hδ₁ : δ₁∈R1ClusterCoupledConcavity.domain)
-    (hδ₂ : δ₂∈R1ClusterCoupledConcavity.domain)
+    {δ₁ δ₂ : ℝ} (hδ₁ : δ₁∈DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.domain)
+    (hδ₂ : δ₂∈DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.domain)
     {ι : Type*} [DecidableEq ι] (O : Finset ι) (hO : O.card=4) {a : ι→ℝ}
     (ha : ∀i∈O,a i∈physicalDomain U)
     (hout : 1-δ₁-δ₂-2*(gapCap : ℝ)≤∑i∈O,a i) :
-    2*R1ClusterCoupledConcavity.g δ₁+2*R1ClusterCoupledConcavity.g δ₂+
+    2*DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g δ₁+2*DiskCovering.N23.Lower.Geometry.R1ClusterCoupledConcavity.g δ₂+
       (∑i∈O,pricedEnvelope .E U (etaQ : ℝ) (a i))+2*(etaQ : ℝ)≤(limit : ℝ) := by
   obtain ⟨h₀,h₁,_,_,_,_,_,_,hw0,hw1,hw,hbudget⟩:=check_parts h
   have hL:=point_line_bound h₀ hδ₁ hδ₂ O hO ha hout
@@ -443,7 +445,7 @@ theorem radius_gt_beta {d : Certificate} (h : check d=true)
     rw [hproduct]
     exact hPsq
   have hg : (3*U)^2<1+b^2-2*b*C := by linarith only [hlt]
-  have hh:=TwoAnchorRadial.radius_gt_of_quadratic hquad hb0.le hbC hc hg
+  have hh:=DiskCovering.N23.Lower.Geometry.TwoAnchorRadial.radius_gt_of_quadratic hquad hb0.le hbC hc hg
   simpa only [b,mul_comm] using hh
 
 /-- The one checked endpoint sine inequality supplies the full far-ray
@@ -484,4 +486,4 @@ theorem loss_base {d : Certificate} (h : check d=true) :
   ring
 
 end
-end DiskCovering.N23.Geometry.R1LargeClusterPriceCertificate
+end DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceCertificate

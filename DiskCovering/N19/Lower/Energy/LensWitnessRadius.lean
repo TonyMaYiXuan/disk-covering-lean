@@ -11,7 +11,8 @@ branch uses B ≥ 2, and the linked branch uses B ≥ C ≥ 2.  Continuity retai
 the degenerate left endpoint, where the derivative need not exist.
 -/
 
-namespace DiskCovering.TriangleCapacity.WitnessRadius
+namespace DiskCovering.N19.Lower.Energy.TriangleCapacity.WitnessRadius
+open DiskCovering.Energy.Analytic.TriangleCapacity (Physical b cap cosine cosine_mem_interior delta delta_nonneg delta_pos e eFirst e_eq_cap_at_contact hasDerivAt_cap hasDerivAt_cosine hasDerivAt_e lower_gt_one root_normalize)
 
 noncomputable section
 
@@ -61,7 +62,7 @@ theorem hasDerivAt_inner {u s : ℝ} (h : Physical u s) (hstrict : u < s + 1) :
 
 theorem lens_slope_nonneg {u s : ℝ} (h : Physical u s)
     (hs : 1 < s) (hstrict : u < s + 1) (hb : 2 ≤ b u s) :
-    0 ≤ innerFirst u s + SupportCapacity.profileFirst 0 1 s := by
+    0 ≤ innerFirst u s + DiskCovering.Energy.SupportCapacity.profileFirst 0 1 s := by
   let X := Real.sqrt (delta u s)
   let Y := Real.sqrt (s ^ 2 - 1)
   have hX : 0 < X := Real.sqrt_pos.mpr (delta_pos h hstrict)
@@ -77,9 +78,9 @@ theorem lens_slope_nonneg {u s : ℝ} (h : Physical u s)
   have hnonneg : 0 ≤ (b u s * Y) ^ 2 - X ^ 2 := by rw [hdiff]; exact hprod
   have hBY : 0 ≤ b u s * Y := mul_nonneg (by linarith) hY.le
   have hbound : X ≤ b u s * Y := by nlinarith
-  have heq : innerFirst u s + SupportCapacity.profileFirst 0 1 s =
+  have heq : innerFirst u s + DiskCovering.Energy.SupportCapacity.profileFirst 0 1 s =
       (b u s * Y - X) / (Real.pi * s * X * Y) := by
-    simp only [innerFirst, SupportCapacity.profileFirst, SupportCapacity.profileRoot,
+    simp only [innerFirst, DiskCovering.Energy.SupportCapacity.profileFirst, DiskCovering.Energy.SupportCapacity.profileRoot,
       sub_zero, one_pow, b]
     change (u ^ 2 - s ^ 2 - 1) / (Real.pi * s * X) +
       -(1 : ℝ) / (Real.pi * s * Y) = _
@@ -141,7 +142,7 @@ theorem lens_monotone {u D : ℝ} (hu : 2 < u) (hD : D ^ 2 + 3 ≤ u ^ 2) :
       nlinarith
     exact ⟨by linarith, hs0, by linarith, by linarith [hs.1]⟩
   apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc _ _)
-    (f' := fun s => innerFirst u s + SupportCapacity.profileFirst 0 1 s)
+    (f' := fun s => innerFirst u s + DiskCovering.Energy.SupportCapacity.profileFirst 0 1 s)
   · intro s hs
     have hs0 : s ≠ 0 := (hphys hs).2.1.ne'
     exact ((continuousAt_e hu0.ne' hs0).add (continuousAt_cap hs0)).continuousWithinAt
@@ -232,4 +233,4 @@ theorem nested_bound {u s D d : ℝ} (hu : 2 < u) (hd : 0 < d)
       ⟨le_rfl, hsD⟩ ⟨hsD, le_rfl⟩ hsD
 
 end
-end DiskCovering.TriangleCapacity.WitnessRadius
+end DiskCovering.N19.Lower.Energy.TriangleCapacity.WitnessRadius

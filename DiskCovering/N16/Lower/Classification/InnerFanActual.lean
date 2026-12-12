@@ -6,11 +6,13 @@ public import DiskCovering.N16.Lower.Classification.InnerFanFiniteBridge
 
 /-! The finite fan theorem applies to the original Voronoi faces. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 /-- A finite fan on an injectively enumerated set of inner sites is exactly
 the same family as the original inner Voronoi faces. -/
@@ -18,10 +20,10 @@ theorem actualInner_fan_of_isFan {m n t : ℕ} {centers : Fin m → Point}
     (hn : 3 ≤ n) (site : Fin n → Fin m) (hsite : Function.Injective site)
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, site i = v)
-    (slots : Fin t → FiniteTriangleFan.Triangle n)
+    (slots : Fin t → Geometry.FiniteComplex.FiniteTriangleFan.Triangle n)
     (hslots : ∀ s : Finset (Fin n), s.card = 3 →
-      ∃! j, FiniteTriangleFan.vertices (slots j) = s)
-    (hfan : FiniteTriangleFan.IsFan slots (actualInnerFaceState centers site slots)) :
+      ∃! j, Geometry.FiniteComplex.FiniteTriangleFan.vertices (slots j) = s)
+    (hfan : Geometry.FiniteComplex.FiniteTriangleFan.IsFan slots (actualInnerFaceState centers site slots)) :
     ∃ pivot : Fin n, ∀ s : Finset (Fin m),
       (∃ f : VoronoiFace centers, f ∈ innerVoronoiFaces centers ∧ f.val = s) ↔
         ∃ k : Fin (n - 2),
@@ -114,7 +116,7 @@ theorem actualInner_cycle_fan {m : ℕ} {centers : Fin m → Point}
       ¬ FourPointCocircular (centers i) (centers j) (centers k) (centers l))
     (hnoBoundary : ∀ i j k, i ≠ j → j ≠ k → i ≠ k →
       ¬ BoundaryCircumcenter (centers i) (centers j) (centers k))
-    (c : FiniteDirectedCycles.SimpleCycle
+    (c : Geometry.FiniteComplex.FiniteDirectedCycles.SimpleCycle
       (actualDirectedBoundary (innerVoronoiFaces centers)))
     (hcover : ∀ v, (¬ ∃ q, sqNorm q = 1 ∧ VoronoiCell centers v q) →
       ∃ i, c.vertex i = v)
@@ -129,17 +131,17 @@ theorem actualInner_cycle_fan {m : ℕ} {centers : Fin m → Point}
   rcases hlen with h4 | h5
   · subst n
     have hr := actualInner_ringInput hinj hnoThree hnoFour hnoBoundary
-      site hsite hcover FiniteTriangleFan.triangles4 FiniteTriangleFan.triangles4_slots
-      FiniteTriangleFan.triangles4_frame_edge_match hedges
+      site hsite hcover Geometry.FiniteComplex.FiniteTriangleFan.triangles4 Geometry.FiniteComplex.FiniteTriangleFan.triangles4_slots
+      Geometry.FiniteComplex.FiniteTriangleFan.triangles4_frame_edge_match hedges
     exact actualInner_fan_of_isFan (by decide) site hsite hcover
-      FiniteTriangleFan.triangles4 FiniteTriangleFan.triangles4_slots
-      (FiniteTriangleFan.ringInput4_isFan _ hr)
+      Geometry.FiniteComplex.FiniteTriangleFan.triangles4 Geometry.FiniteComplex.FiniteTriangleFan.triangles4_slots
+      (Geometry.FiniteComplex.FiniteTriangleFan.ringInput4_isFan _ hr)
   · subst n
     have hr := actualInner_ringInput hinj hnoThree hnoFour hnoBoundary
-      site hsite hcover FiniteTriangleFan.triangles5 FiniteTriangleFan.triangles5_slots
-      FiniteTriangleFan.triangles5_frame_edge_match hedges
+      site hsite hcover Geometry.FiniteComplex.FiniteTriangleFan.triangles5 Geometry.FiniteComplex.FiniteTriangleFan.triangles5_slots
+      Geometry.FiniteComplex.FiniteTriangleFan.triangles5_frame_edge_match hedges
     exact actualInner_fan_of_isFan (by decide) site hsite hcover
-      FiniteTriangleFan.triangles5 FiniteTriangleFan.triangles5_slots
-      (FiniteTriangleFan.ringInput5_isFan _ hr)
+      Geometry.FiniteComplex.FiniteTriangleFan.triangles5 Geometry.FiniteComplex.FiniteTriangleFan.triangles5_slots
+      (Geometry.FiniteComplex.FiniteTriangleFan.ringInput5_isFan _ hr)
 
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

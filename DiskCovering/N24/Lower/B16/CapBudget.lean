@@ -6,8 +6,10 @@ public import DiskCovering.N24.Lower.B13.OriginalTriangle
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.CapBudget
-open UnitDiskVoronoi VoronoiFaceOrientation CentralRootBlock TwoLayerBoundaryCount VoronoiStarArea B13.OriginalTriangle
+namespace DiskCovering.N24.Lower.B16.CapBudget
+open DiskCovering.N24.Lower.Minimality (comparisonRadius)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea B13.OriginalTriangle
 open scoped Classical BigOperators
 noncomputable section
 
@@ -41,8 +43,8 @@ theorem rim_face {R : ℝ} (D : RadialStrictVoronoiCover 24 R) (C : ActualAnnulu
     ext x; simp only [Finset.mem_insert,Finset.mem_singleton]; tauto
   have ang:=sum_angles D.normalizedCover shape (ne i) (ne _) bc
   have pay:=certificate D.normalizedCover (B13.Degree.positive_radius D) shape (ne i) (ne _) bc
-    CapSupport.row CapSupport.checked
-  norm_num [CapSupport.row] at pay
+    DiskCovering.N24.Lower.B16.CapSupport.row DiskCovering.N24.Lower.B16.CapSupport.checked
+  norm_num [DiskCovering.N24.Lower.B16.CapSupport.row] at pay
   change area f / D.rho^2+h*(corner f b+corner f c)≤Real.pi*h+J
   unfold h J
   linarith only [pay,ang]
@@ -70,8 +72,8 @@ theorem margins : allCap-baseline<971/1000 ∧ baseline-fourCap>225/1000 ∧
     fiveCap-baseline<701/1000 := by
   dsimp [allCap,fourCap,fiveCap,baseline,common,h,J,slope]
   constructor
-  · linarith only [B14.coarse_A,Real.pi_gt_d20]
-  constructor <;> linarith only [B14.coarse_A,Real.pi_gt_d20]
+  · linarith only [DiskCovering.N24.Lower.B14.coarse_A,Real.pi_gt_d20]
+  constructor <;> linarith only [DiskCovering.N24.Lower.B14.coarse_A,Real.pi_gt_d20]
 
 /-- Gain above one ordinary edge charge per crossed boundary gap. -/
 def gain (m : ℕ) : ℝ :=
@@ -135,4 +137,4 @@ theorem degree_five (ledger : baseline+total span≤fiveCap) : (ears span).card�
   linarith only [ledger,margins.2.2,ear_gain span,a]
 
 end
-end DiskCovering.N24.B16.CapBudget
+end DiskCovering.N24.Lower.B16.CapBudget

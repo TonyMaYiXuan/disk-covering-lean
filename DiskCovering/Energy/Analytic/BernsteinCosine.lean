@@ -11,9 +11,10 @@ their representation is proved here, rather than assumed by the caller.
 Taylor remainders are already subtracted in the finite matrices, while
 coefficient rounding spends an explicit operator-norm margin. -/
 
-namespace DiskCovering.BernsteinCosine
+namespace DiskCovering.Energy.Analytic.BernsteinCosine
+open Exact.Matrix (rational_ldl_posDef)
 open scoped BigOperators
-open CubicSimplex SimplexBernstein
+open DiskCovering.Energy.Analytic.CubicSimplex Simplex.CubicSimplex Simplex.SimplexBernstein
 noncomputable section
 
 variable {I M D : Type*} [Fintype I] [Fintype M] [Fintype D]
@@ -231,4 +232,4 @@ theorem quadratic_lower_of_ldl
   linarith
 
 end
-end DiskCovering.BernsteinCosine
+end DiskCovering.Energy.Analytic.BernsteinCosine

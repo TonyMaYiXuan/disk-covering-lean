@@ -1,13 +1,13 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.BoundaryLabels
+public import DiskCovering.N27.Lower.Classification.Bundle06
 
 @[expose] public section
 
 /-! Complete multiplicity constraints for nine shell edges and fifteen
 physical owners. Repeated occurrences need not be consecutive. The proof
 uses the actual scalar price budget and the exact fiber cardinalities. -/
-namespace DiskCovering.N27.Classification.SupportAccounting
+namespace DiskCovering.N27.Lower.Classification.SupportAccounting
 
 open scoped BigOperators
 
@@ -118,11 +118,11 @@ theorem nine_fifteen_multiplicity_patterns (owner : Fin 9 → Fin 15)
     right
     constructor <;> omega
 
-end DiskCovering.N27.Classification.SupportAccounting
+end DiskCovering.N27.Lower.Classification.SupportAccounting
 
-namespace DiskCovering.N27.Classification.BoundaryLabels
+namespace DiskCovering.N27.Lower.Classification.BoundaryLabels
 
-open SupportAccounting ShortPaths
+open DiskCovering.N27.Lower.Classification.SupportAccounting DiskCovering.N27.Lower.Classification.ShortPaths
 noncomputable section
 variable {R : ℝ} (C : ActualCompetitor R)
 
@@ -130,7 +130,7 @@ variable {R : ℝ} (C : ActualCompetitor R)
 are unoriented, so it includes every folded support sequence. -/
 theorem fifteen_nine_raw_conditions (hB : C.owners.card = 15)
     (hk : C.interfaceShell.card = 9) :
-    (∀ o, SupportAccounting.multiplicity (support C hB hk) o ≤ 2) ∧
+    (∀ o, DiskCovering.N27.Lower.Classification.SupportAccounting.multiplicity (support C hB hk) o ≤ 2) ∧
     (((singles (support C hB hk)).card = 9 ∧
         (repeated (support C hB hk)).card = 0) ∨
       ((singles (support C hB hk)).card = 7 ∧
@@ -147,4 +147,4 @@ theorem fifteen_nine_raw_conditions (hB : C.owners.card = 15)
     exact support_two_step_span C hB (by decide) hk j
 
 end
-end DiskCovering.N27.Classification.BoundaryLabels
+end DiskCovering.N27.Lower.Classification.BoundaryLabels

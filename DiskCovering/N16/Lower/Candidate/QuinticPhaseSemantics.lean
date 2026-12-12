@@ -13,17 +13,17 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-namespace DiskCovering.N16.Candidate.QuinticPhaseSemantics
+namespace DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics
 
 open DiskCovering.N16.Root
 
 noncomputable section
 
 open scoped BigOperators
-open DiskCovering.FiniteMatrixCertificate
-open DiskCovering.N16.Candidate.Input
-open DiskCovering.N16.Candidate.QuinticData
-open DiskCovering.N16.Candidate.QuinticSemantics
+open Exact.Matrix.FiniteMatrixCertificate
+open DiskCovering.N16.Lower.Candidate.Input
+open DiskCovering.N16.Lower.Candidate.QuinticData
+open DiskCovering.N16.Lower.Candidate.QuinticSemantics
 
 abbrev ModeIndex := Fin 2278
 abbrev AnchorIndex := Fin 12
@@ -46,7 +46,7 @@ def modeCenter (m : ModeIndex) : ℚ :=
   ((modeTailMin m : ℚ) + modeTailMax m) / 2
 
 def modePhase (m : ModeIndex) : ℚ :=
-  (Candidate.Input.cap : ℚ) *
+  (DiskCovering.N16.Lower.Candidate.Input.cap : ℚ) *
     (∑ i : AnchorIndex, (i.val : ℚ) * (modes m).frequency i -
       12 * modeCenter m)
 
@@ -54,7 +54,7 @@ def modeParitySign (m : ModeIndex) : Int :=
   if (modeTailMin m + modeTailMax m) % 2 = 0 then 1 else -1
 
 def modeVertex (m : ModeIndex) (i : AnchorIndex) : ℝ :=
-  Candidate.simplexSurplus *
+  DiskCovering.N16.Lower.Candidate.simplexSurplus *
     ((modeCenter m : ℝ) - (modeTail m i : ℝ))
 
 def modeRadius (m : ModeIndex) : ℝ := (modeRadiusNat m : ℝ)
@@ -184,17 +184,17 @@ theorem mode_vertex_shape (m : ModeIndex) (i : AnchorIndex) :
       nlinarith [hR]
 
 theorem mode_vertex_bound (m : ModeIndex) (i : AnchorIndex) :
-    |modeVertex m i| ≤ Candidate.simplexSurplus * modeRadius m / 2 := by
-  have hs : 0 ≤ Candidate.simplexSurplus := by
-    dsimp [Candidate.simplexSurplus, Candidate.Input.cap]
+    |modeVertex m i| ≤ DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2 := by
+  have hs : 0 ≤ DiskCovering.N16.Lower.Candidate.simplexSurplus := by
+    dsimp [DiskCovering.N16.Lower.Candidate.simplexSurplus, DiskCovering.N16.Lower.Candidate.Input.cap]
     have hpi := Real.pi_lt_d20
     nlinarith
   rw [modeVertex]
   rw [abs_mul, abs_of_nonneg hs]
   calc
-    _ ≤ Candidate.simplexSurplus * (modeRadius m / 2) :=
+    _ ≤ DiskCovering.N16.Lower.Candidate.simplexSurplus * (modeRadius m / 2) :=
       mul_le_mul_of_nonneg_left (mode_vertex_half_radius m i) hs
-    _ = Candidate.simplexSurplus * modeRadius m / 2 := by ring
+    _ = DiskCovering.N16.Lower.Candidate.simplexSurplus * modeRadius m / 2 := by ring
 
 theorem prefix_sum (f : AnchorIndex → ℝ) (j : AnchorIndex) :
     (∑ i : AnchorIndex, if i.val < j.val then f i else 0) =
@@ -210,31 +210,31 @@ theorem prefix_sum (f : AnchorIndex → ℝ) (j : AnchorIndex) :
   have hj := j.isLt
   omega
 
-theorem angle_reconstruction (θ : Candidate.Angle) (hzero : θ 0 = 0)
+theorem angle_reconstruction (θ : DiskCovering.N16.Lower.Candidate.Angle) (hzero : θ 0 = 0)
     (j : AnchorIndex) :
-    θ j = (j.val : ℝ) * (Candidate.Input.cap : ℝ) -
-      Candidate.simplexSurplus *
+    θ j = (j.val : ℝ) * (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) -
+      DiskCovering.N16.Lower.Candidate.simplexSurplus *
         ∑ i : AnchorIndex,
-          if i.val < j.val then Candidate.simplexCoordinate θ i else 0 := by
-  have hgap := Candidate.gap_sum θ hzero
-  have hsurplus : 0 < Candidate.simplexSurplus := by
-    dsimp [Candidate.simplexSurplus, Candidate.Input.cap]
+          if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0 := by
+  have hgap := DiskCovering.N16.Lower.Candidate.gap_sum θ hzero
+  have hsurplus : 0 < DiskCovering.N16.Lower.Candidate.simplexSurplus := by
+    dsimp [DiskCovering.N16.Lower.Candidate.simplexSurplus, DiskCovering.N16.Lower.Candidate.Input.cap]
     have hpi := Real.pi_lt_d20
     nlinarith
   have hangle : θ j =
-      ∑ i : AnchorIndex, if i.val < j.val then Candidate.gap θ i else 0 := by
-    have hprefix := prefix_sum (fun k : AnchorIndex => Candidate.gap θ k) j
+      ∑ i : AnchorIndex, if i.val < j.val then DiskCovering.N16.Lower.Candidate.gap θ i else 0 := by
+    have hprefix := prefix_sum (fun k : AnchorIndex => DiskCovering.N16.Lower.Candidate.gap θ k) j
     rw [hprefix]
     have hsub : ∀ i : AnchorIndex,
-        Candidate.gap θ i = Candidate.extendedAngle θ (i.val+1) -
-          Candidate.extendedAngle θ i.val := by
+        DiskCovering.N16.Lower.Candidate.gap θ i = DiskCovering.N16.Lower.Candidate.extendedAngle θ (i.val+1) -
+          DiskCovering.N16.Lower.Candidate.extendedAngle θ i.val := by
       intro i; rfl
     simp_rw [hsub]
     let diffCast : Nat → ℝ := fun i =>
-      Candidate.extendedAngle θ (↑(Fin.ofNat 12 i) + 1) -
-        Candidate.extendedAngle θ ↑(Fin.ofNat 12 i)
+      DiskCovering.N16.Lower.Candidate.extendedAngle θ (↑(Fin.ofNat 12 i) + 1) -
+        DiskCovering.N16.Lower.Candidate.extendedAngle θ ↑(Fin.ofNat 12 i)
     let diffNat : Nat → ℝ := fun i =>
-      Candidate.extendedAngle θ (i + 1) - Candidate.extendedAngle θ i
+      DiskCovering.N16.Lower.Candidate.extendedAngle θ (i + 1) - DiskCovering.N16.Lower.Candidate.extendedAngle θ i
     have hsumcast :
         (∑ i ∈ Finset.range j.val, diffCast i) =
         ∑ i ∈ Finset.range j.val, diffNat i := by
@@ -243,24 +243,24 @@ theorem angle_reconstruction (θ : Candidate.Angle) (hzero : θ 0 = 0)
       have hi12 : i < 12 := lt_trans (Finset.mem_range.mp hi) j.isLt
       simp [diffCast, diffNat, Fin.ofNat, Nat.mod_eq_of_lt hi12]
     rw [hsumcast, Finset.sum_range_sub]
-    simp [Candidate.extendedAngle, hzero, j.isLt]
+    simp [DiskCovering.N16.Lower.Candidate.extendedAngle, hzero, j.isLt]
   have hcap : (∑ i : AnchorIndex,
-      if i.val < j.val then (Candidate.Input.cap : ℝ) else 0) =
-      (j.val : ℝ) * (Candidate.Input.cap : ℝ) := by
-    rw [prefix_sum (fun _ : AnchorIndex => (Candidate.Input.cap : ℝ)) j]
+      if i.val < j.val then (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) else 0) =
+      (j.val : ℝ) * (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) := by
+    rw [prefix_sum (fun _ : AnchorIndex => (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ)) j]
     simp
   rw [hangle]
   let gapTerm : AnchorIndex → ℝ := fun i =>
-    (if i.val < j.val then (Candidate.Input.cap : ℝ) else 0) -
-      Candidate.simplexSurplus *
-        (if i.val < j.val then Candidate.simplexCoordinate θ i else 0)
+    (if i.val < j.val then (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) else 0) -
+      DiskCovering.N16.Lower.Candidate.simplexSurplus *
+        (if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)
   calc
     _ = ∑ i : AnchorIndex, gapTerm i := by
       apply Finset.sum_congr rfl
       intro i _
       by_cases h : i.val < j.val
-      · simp only [gapTerm, ite_eq_left h, Candidate.simplexCoordinate]
-        dsimp [Candidate.gap]
+      · simp only [gapTerm, ite_eq_left h, DiskCovering.N16.Lower.Candidate.simplexCoordinate]
+        dsimp [DiskCovering.N16.Lower.Candidate.gap]
         field_simp [ne_of_gt hsurplus]
         ring
       · simp only [gapTerm, ite_eq_right h]
@@ -268,25 +268,25 @@ theorem angle_reconstruction (θ : Candidate.Angle) (hzero : θ 0 = 0)
     _ = _ := by
       rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hcap]
 
-theorem mode_phase_affine (m : ModeIndex) (θ : Candidate.Angle)
-    (hθ : Candidate.OrderedDomain θ) :
+theorem mode_phase_affine (m : ModeIndex) (θ : DiskCovering.N16.Lower.Candidate.Angle)
+    (hθ : DiskCovering.N16.Lower.Candidate.OrderedDomain θ) :
     ∑ i : AnchorIndex, ((modes m).frequency i : ℝ) * θ i =
-      (Candidate.Input.cap : ℝ) *
+      (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) *
           ∑ i : AnchorIndex, ((modes m).frequency i : ℝ) * (i.val : ℝ) -
-        Candidate.simplexSurplus * (modeCenter m : ℝ) +
-        ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * modeVertex m i := by
+        DiskCovering.N16.Lower.Candidate.simplexSurplus * (modeCenter m : ℝ) +
+        ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * modeVertex m i := by
   have hzero := hθ.1
   have hsum := (mode_metadata m).1
   have hrecon := fun i => angle_reconstruction θ hzero i
-  have hsurplus : 0 < Candidate.simplexSurplus := by
-    dsimp [Candidate.simplexSurplus, Candidate.Input.cap]
+  have hsurplus : 0 < DiskCovering.N16.Lower.Candidate.simplexSurplus := by
+    dsimp [DiskCovering.N16.Lower.Candidate.simplexSurplus, DiskCovering.N16.Lower.Candidate.Input.cap]
     have hpi := Real.pi_lt_d20
     nlinarith
   have hswap :
       (∑ j : AnchorIndex, ((modes m).frequency j : ℝ) *
         (∑ i : AnchorIndex,
-          if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) =
-      ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * modeTail m i := by
+          if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) =
+      ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * modeTail m i := by
     simp only [Finset.mul_sum]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
@@ -294,61 +294,61 @@ theorem mode_phase_affine (m : ModeIndex) (θ : Candidate.Angle)
     simp [modeTail, Finset.mul_sum, mul_ite, ite_mul, mul_comm]
   have hscaled :
       (∑ j : AnchorIndex, ((modes m).frequency j : ℝ) *
-        (Candidate.simplexSurplus *
+        (DiskCovering.N16.Lower.Candidate.simplexSurplus *
           ∑ i : AnchorIndex,
-            if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) =
-      Candidate.simplexSurplus *
+            if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) =
+      DiskCovering.N16.Lower.Candidate.simplexSurplus *
         (∑ j : AnchorIndex, ((modes m).frequency j : ℝ) *
           (∑ i : AnchorIndex,
-            if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) := by
+            if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) := by
     calc
-      _ = ∑ j : AnchorIndex, Candidate.simplexSurplus *
+      _ = ∑ j : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexSurplus *
           (((modes m).frequency j : ℝ) *
             (∑ i : AnchorIndex,
-              if i.val < j.val then Candidate.simplexCoordinate θ i else 0)) := by
+              if i.val < j.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i else 0)) := by
         apply Finset.sum_congr rfl
         intro j _
         ring
       _ = _ := by rw [Finset.mul_sum]
   have hfirst :
       (∑ i : AnchorIndex, ((modes m).frequency i : ℝ) *
-        ((i.val : ℝ) * (Candidate.Input.cap : ℝ))) =
-      (Candidate.Input.cap : ℝ) *
+        ((i.val : ℝ) * (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ))) =
+      (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) *
         ∑ i : AnchorIndex, ((modes m).frequency i : ℝ) * (i.val : ℝ) := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
     ring
-  have hsimplex := (Candidate.outer_to_simplex
-    hsurplus (Candidate.ordered_in_outer hθ)).2
+  have hsimplex := (DiskCovering.N16.Lower.Candidate.outer_to_simplex
+    hsurplus (DiskCovering.N16.Lower.Candidate.ordered_in_outer hθ)).2
   calc
     _ = ∑ i : AnchorIndex, ((modes m).frequency i : ℝ) *
-        ((i.val : ℝ) * (Candidate.Input.cap : ℝ) -
-          Candidate.simplexSurplus *
+        ((i.val : ℝ) * (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) -
+          DiskCovering.N16.Lower.Candidate.simplexSurplus *
             ∑ j : AnchorIndex,
-              if j.val < i.val then Candidate.simplexCoordinate θ j else 0) := by
+              if j.val < i.val then DiskCovering.N16.Lower.Candidate.simplexCoordinate θ j else 0) := by
       apply Finset.sum_congr rfl
       intro i _
       rw [hrecon i]
-    _ = (Candidate.Input.cap : ℝ) *
+    _ = (DiskCovering.N16.Lower.Candidate.Input.cap : ℝ) *
           ∑ i : AnchorIndex, ((modes m).frequency i : ℝ) * (i.val : ℝ) -
-        Candidate.simplexSurplus *
-          ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i * modeTail m i := by
+        DiskCovering.N16.Lower.Candidate.simplexSurplus *
+          ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i * modeTail m i := by
       simp_rw [mul_sub]
       rw [Finset.sum_sub_distrib, hfirst, hscaled, hswap]
     _ = _ := by
       simp_rw [modeVertex, mul_sub]
       have hcenter :
-          (∑ i : AnchorIndex, Candidate.simplexCoordinate θ i *
-            (Candidate.simplexSurplus * (modeCenter m : ℝ))) =
-          Candidate.simplexSurplus * (modeCenter m : ℝ) := by
+          (∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i *
+            (DiskCovering.N16.Lower.Candidate.simplexSurplus * (modeCenter m : ℝ))) =
+          DiskCovering.N16.Lower.Candidate.simplexSurplus * (modeCenter m : ℝ) := by
         rw [← Finset.sum_mul, hsimplex]
         ring
       have htail :
-          (∑ i : AnchorIndex, Candidate.simplexCoordinate θ i *
-            (Candidate.simplexSurplus * (modeTail m i : ℝ))) =
-          Candidate.simplexSurplus *
-            ∑ i : AnchorIndex, Candidate.simplexCoordinate θ i *
+          (∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i *
+            (DiskCovering.N16.Lower.Candidate.simplexSurplus * (modeTail m i : ℝ))) =
+          DiskCovering.N16.Lower.Candidate.simplexSurplus *
+            ∑ i : AnchorIndex, DiskCovering.N16.Lower.Candidate.simplexCoordinate θ i *
               (modeTail m i : ℝ) := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
@@ -358,4 +358,4 @@ theorem mode_phase_affine (m : ModeIndex) (θ : Candidate.Angle)
       ring
 
 end
-end DiskCovering.N16.Candidate.QuinticPhaseSemantics
+end DiskCovering.N16.Lower.Candidate.QuinticPhaseSemantics

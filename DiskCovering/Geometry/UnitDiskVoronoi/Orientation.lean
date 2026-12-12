@@ -11,7 +11,7 @@ This entry point retains only the additional reverse-edge lemma, avoiding
 duplicate declarations when the generic finite-complex and radial-diagram
 constructions are imported together. -/
 
-namespace DiskCovering.UnitDiskVoronoi
+namespace DiskCovering.Geometry.UnitDiskVoronoi
 
 theorem VoronoiFace.positive_edge_not_reverse {m : ℕ}
     {centers : Fin m → Point} (f : VoronoiFace centers) (e : Fin m × Fin m)
@@ -30,4 +30,4 @@ theorem VoronoiFace.positive_edge_not_reverse {m : ℕ}
     simp [VoronoiFace.positiveEdges, a, b, c,
       hab, hab.symm, hbc, hbc.symm, hac, hac.symm]
 
-end DiskCovering.UnitDiskVoronoi
+end DiskCovering.Geometry.UnitDiskVoronoi

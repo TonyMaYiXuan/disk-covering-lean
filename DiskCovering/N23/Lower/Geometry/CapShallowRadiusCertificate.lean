@@ -10,10 +10,12 @@ five-owner cap interval.  The lower span comes from the other ten original
 owner arc caps.  The larger-span gate forces radius above 2 U; the smaller
 gate forces radius above 1/3, enough for an already certified adjacent-face
 supporting plane.  No new E/J anchor, phase, or optimization is introduced. -/
-namespace DiskCovering.N23.Geometry.CapShallowRadiusCertificate
+namespace DiskCovering.N23.Lower.Geometry.CapShallowRadiusCertificate
+open Root (U U_pos gapCap upperRadiusQ)
+open DiskCovering.Geometry.Basic (length)
 
-open UnitDiskVoronoi SupportCapacity DiskCovering.Interval
-open SupportCapacity.TangentCertificate
+open DiskCovering.Geometry.UnitDiskVoronoi Energy.SupportCapacity Exact.Interval
+open Energy.SupportCapacity.TangentCertificate
 
 def minimumSpan : ℚ := 1-10*gapCap
 def splitSpan : ℚ := 13/50
@@ -28,7 +30,7 @@ def Facts (d : Certificate) : Prop :=
   2*upperRadiusQ≤d.splitCos.hi ∧
   9*upperRadiusQ^2<1+(1/3 : ℚ)^2-2*(1/3)*d.minimumCos.hi ∧
   9*upperRadiusQ^2<1+(2*upperRadiusQ)^2-2*(2*upperRadiusQ)*d.splitCos.hi ∧
-  upperRadiusQ*((EarPriceCertificate.radial EarAdjacentPriceInput.side).hi-2)<1/3
+  upperRadiusQ*((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.side).hi-2)<1/3
 
 instance (d : Certificate) : Decidable (Facts d) := by
   unfold Facts
@@ -84,7 +86,7 @@ theorem radius_gt_third {d : Certificate} (h : check d=true)
         Rat.cast_mul, Rat.cast_div, Rat.cast_pow] at castBound ⊢
       exact castBound
     nlinarith only [hh]
-  exact TwoAnchorRadial.radius_gt_of_quadratic hquad (by norm_num) hC' hcos hg
+  exact DiskCovering.N23.Lower.Geometry.TwoAnchorRadial.radius_gt_of_quadratic hquad (by norm_num) hC' hcos hg
 
 theorem radius_gt_twice {d : Certificate} (h : check d=true)
     {p : Point} {δ : ℝ}
@@ -108,13 +110,13 @@ theorem radius_gt_twice {d : Certificate} (h : check d=true)
         Rat.cast_mul, Rat.cast_div, Rat.cast_pow] at castBound ⊢
       exact castBound
     nlinarith only [hh]
-  exact TwoAnchorRadial.radius_gt_of_quadratic hquad (mul_nonneg (by norm_num) U_pos.le) hC' hcos hg
+  exact DiskCovering.N23.Lower.Geometry.TwoAnchorRadial.radius_gt_of_quadratic hquad (mul_nonneg (by norm_num) U_pos.le) hC' hcos hg
 
 theorem old_side_radius_lt_third {d : Certificate} (h : check d=true) :
-    U*(radialT U (EarAdjacentPriceInput.side.anchor : ℝ)-2)<1/3 := by
-  have hr:=(EarPriceCertificate.radial_sound EarAdjacentPriceInput.side_checked).1.2
+    U*(radialT U (DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.side.anchor : ℝ)-2)<1/3 := by
+  have hr:=(DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial_sound DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.side_checked).1.2
   have hg:=(check_facts h).2.2.2.2
-  have hg' : U*((EarPriceCertificate.radial EarAdjacentPriceInput.side).hi-2 : ℝ)<1/3 := by
+  have hg' : U*((DiskCovering.N23.Lower.Geometry.EarPriceCertificate.radial DiskCovering.N23.Lower.Geometry.EarAdjacentPriceInput.side).hi-2 : ℝ)<1/3 := by
     have castBound := (Rat.cast_lt (K:=ℝ)).mpr hg
     norm_num only [U, Rat.cast_zero, Rat.cast_one, Rat.cast_ofNat, Rat.cast_add, Rat.cast_sub,
       Rat.cast_mul, Rat.cast_div, Rat.cast_pow] at castBound ⊢
@@ -123,4 +125,4 @@ theorem old_side_radius_lt_third {d : Certificate} (h : check d=true) :
   exact hm.trans_lt hg'
 
 end
-end DiskCovering.N23.Geometry.CapShallowRadiusCertificate
+end DiskCovering.N23.Lower.Geometry.CapShallowRadiusCertificate

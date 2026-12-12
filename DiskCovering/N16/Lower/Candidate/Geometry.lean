@@ -9,7 +9,10 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 @[expose] public section
 
-namespace DiskCovering.N16.Candidate
+namespace DiskCovering.N16.Lower.Candidate
+open Root (ImportRegular exactRoot import_B_contacts import_C_contacts import_I_contacts import_J_contacts import_Q_contacts import_outer_circles)
+open Geometry.Circle (mirror sqDist_mirror sqDist_scale)
+open Geometry.Basic (length length_nonneg length_sq sqNorm vsmul vsub)
 
 open DiskCovering.N16.Root
 open scoped BigOperators
@@ -23,7 +26,7 @@ def anchorSet : Finset Node := Finset.univ.filter (fun i => i.val < 12)
 def rotateRight (p : Point) : Point := (p.2,-p.1)
 
 def starCenter (i : Fin 16) : Point :=
-  rotateRight (normalizedCenters exactRoot (Candidate.Input.centerOrder i))
+  rotateRight (normalizedCenters exactRoot (Input.centerOrder i))
 
 /-- Same contact points as the imported construction, rotated and reflected.
 The correspondence to the outer-intersection formulas is a named open goal. -/
@@ -57,15 +60,15 @@ def gap (θ : Angle) (i : Anchor) : ℝ :=
 
 /-- Closed necessary angle domain; zero gaps are allowed after padding. -/
 def OrderedDomain (θ : Angle) : Prop :=
-  θ 0 = 0 ∧ ∀ i, 0 ≤ gap θ i ∧ gap θ i ≤ (Candidate.Input.cap : ℝ)
+  θ 0 = 0 ∧ ∀ i, 0 ≤ gap θ i ∧ gap θ i ≤ (Input.cap : ℝ)
 
 /-- Larger convex domain. Its simplex vertices may have negative gaps. -/
 def OuterDomain (θ : Angle) : Prop :=
-  θ 0 = 0 ∧ ∀ i, gap θ i ≤ (Candidate.Input.cap : ℝ)
+  θ 0 = 0 ∧ ∀ i, gap θ i ≤ (Input.cap : ℝ)
 
-def simplexSurplus : ℝ := 12*(Candidate.Input.cap : ℝ)-2*Real.pi
+def simplexSurplus : ℝ := 12*(Input.cap : ℝ)-2*Real.pi
 def simplexCoordinate (θ : Angle) (i : Anchor) : ℝ :=
-  ((Candidate.Input.cap : ℝ)-gap θ i)/simplexSurplus
+  ((Input.cap : ℝ)-gap θ i)/simplexSurplus
 def InSimplex (x : Anchor → ℝ) : Prop := (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1
 
 def starAngles : Angle :=
@@ -77,11 +80,11 @@ def starAngles : Angle :=
     Real.pi+av,Real.pi+aw,3*Real.pi/2,2*Real.pi-aw,2*Real.pi-av]
 
 def CoreRods (z : Node → Point) (ρ : ℝ) : Prop :=
-  ∀ e : Edge, length (vsub (z (Candidate.Input.edges e).1) (z (Candidate.Input.edges e).2)) ≤ ρ
+  ∀ e : Edge, length (vsub (z (Input.edges e).1) (z (Input.edges e).2)) ≤ ρ
 def FullRods (z : Fin 46 → Point) (ρ : ℝ) : Prop :=
-  ∀ e : Fin 78, length (vsub (z (Candidate.Input.fullEdges e).1)
-    (z (Candidate.Input.fullEdges e).2)) ≤ ρ
-def Restriction (z : Fin 46 → Point) : Node → Point := fun i => z (Candidate.Input.nodeMap i)
+  ∀ e : Fin 78, length (vsub (z (Input.fullEdges e).1)
+    (z (Input.fullEdges e).2)) ≤ ρ
+def Restriction (z : Fin 46 → Point) : Node → Point := fun i => z (Input.nodeMap i)
 def AnchorAgreement (z : Node → Point) (θ : Angle) : Prop :=
   ∀ i, z (anchorNode i) = circlePoint θ i
 
@@ -129,10 +132,10 @@ theorem outer_to_simplex {θ : Angle}
   · unfold simplexCoordinate simplexSurplus
     rw [← Finset.sum_div]
     have hsum := gap_sum θ hθ.1
-    have hden : 12 * (Candidate.Input.cap : ℝ) - 2 * Real.pi ≠ 0 :=
+    have hden : 12 * (Input.cap : ℝ) - 2 * Real.pi ≠ 0 :=
       ne_of_gt hsurplus
-    have hnum : ∑ i : Anchor, ((Candidate.Input.cap : ℝ) - gap θ i) =
-        12 * (Candidate.Input.cap : ℝ) - 2 * Real.pi := by
+    have hnum : ∑ i : Anchor, ((Input.cap : ℝ) - gap θ i) =
+        12 * (Input.cap : ℝ) - 2 * Real.pi := by
       rw [Finset.sum_sub_distrib, hsum]
       norm_num
     rw [hnum]
@@ -142,23 +145,23 @@ theorem outer_to_simplex {θ : Angle}
 theorem core_rods_of_full {z : Fin 46 → Point} {ρ : ℝ} (h : FullRods z ρ) :
     CoreRods (Restriction z) ρ := by
   intro e
-  have hp := Candidate.Input.core_edge_binding e
+  have hp := Input.core_edge_binding e
   have hs := congrArg Prod.fst hp
   have ht := congrArg Prod.snd hp
-  change Candidate.Input.nodeMap (Candidate.Input.edges e).1 =
-    (Candidate.Input.fullEdges (Candidate.Input.edgeMap e)).1 at hs
-  change Candidate.Input.nodeMap (Candidate.Input.edges e).2 =
-    (Candidate.Input.fullEdges (Candidate.Input.edgeMap e)).2 at ht
-  change length (vsub (z (Candidate.Input.nodeMap (Candidate.Input.edges e).1))
-    (z (Candidate.Input.nodeMap (Candidate.Input.edges e).2))) ≤ ρ
+  change Input.nodeMap (Input.edges e).1 =
+    (Input.fullEdges (Input.edgeMap e)).1 at hs
+  change Input.nodeMap (Input.edges e).2 =
+    (Input.fullEdges (Input.edgeMap e)).2 at ht
+  change length (vsub (z (Input.nodeMap (Input.edges e).1))
+    (z (Input.nodeMap (Input.edges e).2))) ≤ ρ
   rw [hs,ht]
-  exact h (Candidate.Input.edgeMap e)
+  exact h (Input.edgeMap e)
 
 theorem restricted_anchors {z : Fin 46 → Point} {θ : Angle}
     (h : ∀ i : Anchor, z ⟨i.val,by omega⟩ = circlePoint θ i) :
     AnchorAgreement (Restriction z) θ := by
   intro i
-  simpa only [Restriction,anchorNode,Candidate.Input.anchor_node_binding] using h i
+  simpa only [Restriction,anchorNode,Input.anchor_node_binding] using h i
 
 theorem rotateRight_sqDist (p q : Point) :
     sqDist (rotateRight p) (rotateRight q) = sqDist p q := by
@@ -180,7 +183,7 @@ theorem starAnchor_sqNorm (h : ImportRegular exactRoot) (i : Anchor) :
   have hw := (import_outer_circles exactRoot h).1
   have hv := (import_outer_circles exactRoot h).2
   have hr : radius * exactRoot.R = 1 := by
-    simpa only [radius] using exactRoot.radius_mul_R
+    simpa only [radius, Root.radius] using exactRoot.radius_mul_R
   have hr2 : radius^2 * exactRoot.R^2 = 1 := by
     rw [← mul_pow, hr]
     norm_num
@@ -190,19 +193,19 @@ theorem starAnchor_sqNorm (h : ImportRegular exactRoot) (i : Anchor) :
     nlinarith [hr2, hw, hv]
 
 theorem star_edge_zero_contact (h : ImportRegular exactRoot) :
-    sqDist (star (Candidate.Input.edges 0).1)
-      (star (Candidate.Input.edges 0).2) = radius^2 := by
+    sqDist (star (Input.edges 0).1)
+      (star (Input.edges 0).2) = radius^2 := by
   have hc := (import_C_contacts exactRoot h).2.2.2
   have hr : radius * exactRoot.R = 1 := by
-    simpa only [radius] using exactRoot.radius_mul_R
-  have ha : star (Candidate.Input.edges 0).1 =
+    simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+  have ha : star (Input.edges 0).1 =
       vsmul radius (rotateRight (pointE exactRoot)) := by
-    simp [star, Candidate.Input.edges, starAnchor, pointE, vsmul,
+    simp [star, Input.edges, starAnchor, pointE, vsmul,
       rotateRight, hr]
-  have hb : star (Candidate.Input.edges 0).2 =
+  have hb : star (Input.edges 0).2 =
       vsmul radius (rotateRight (outerC exactRoot)) := by
-    simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder,
-      normalizedCenters, rawCenters, outerC, rotateRight, vsmul, radius]
+    simp [star, Input.edges, starCenter, Input.centerOrder,
+      normalizedCenters, rawCenters, outerC, rotateRight, vsmul, radius, Root.radius]
   calc
     _ = sqDist (vsmul radius (rotateRight (pointE exactRoot)))
         (vsmul radius (rotateRight (outerC exactRoot))) := by rw [ha, hb]
@@ -213,16 +216,16 @@ theorem star_edge_zero_contact (h : ImportRegular exactRoot) :
     _ = radius^2 := by rw [hc]; ring
 
 theorem star_edge_zero_length (h : ImportRegular exactRoot) :
-    length (vsub (star (Candidate.Input.edges 0).1)
-      (star (Candidate.Input.edges 0).2)) = radius := by
+    length (vsub (star (Input.edges 0).1)
+      (star (Input.edges 0).2)) = radius := by
   have hc := star_edge_zero_contact h
-  let d := vsub (star (Candidate.Input.edges 0).1)
-      (star (Candidate.Input.edges 0).2)
+  let d := vsub (star (Input.edges 0).1)
+      (star (Input.edges 0).2)
   have hsq : length d ^ 2 = radius^2 := by
     calc
       length d ^ 2 = sqNorm d := length_sq d
-      _ = sqDist (star (Candidate.Input.edges 0).1)
-          (star (Candidate.Input.edges 0).2) := by
+      _ = sqDist (star (Input.edges 0).1)
+          (star (Input.edges 0).2) := by
         simp [d, sqNorm, sqDist, vsub]
       _ = radius^2 := hc
   have hr := radius_positive
@@ -281,314 +284,314 @@ theorem sqDist_negateSwap (p q : Point) :
   rw [sqDist_negatePoint, sqDist_swapPoint]
 
 theorem boundary_rods_contact (h : ImportRegular exactRoot) :
-    ∀ e : Fin 24, sqDist (star (Candidate.Input.edges ⟨e.val,by omega⟩).1)
-      (star (Candidate.Input.edges ⟨e.val,by omega⟩).2) = radius^2 := by
+    ∀ e : Fin 24, sqDist (star (Input.edges ⟨e.val,by omega⟩).1)
+      (star (Input.edges ⟨e.val,by omega⟩).2) = radius^2 := by
   intro e
   fin_cases e
   · have hc := (import_C_contacts exactRoot h).2.2.2
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 0).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 0).1 =
         vsmul radius (rotateRight (pointE exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointE, vsmul, rotateRight, hr]
-    have hb : star (Candidate.Input.edges 0).2 =
+      simp [star, Input.edges, starAnchor, pointE, vsmul, rotateRight, hr]
+    have hb : star (Input.edges 0).2 =
         vsmul radius (rotateRight (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 0).1)
-        (star (Candidate.Input.edges 0).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 0).1)
+        (star (Input.edges 0).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 1).1 =
+    have ha : star (Input.edges 1).1 =
         vsmul radius (swapPoint (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 1).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 1).2 =
         vsmul radius (swapPoint (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 1).1)
-        (star (Candidate.Input.edges 1).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 1).1)
+        (star (Input.edges 1).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 2).1 =
+    have ha : star (Input.edges 2).1 =
         vsmul radius (swapPoint (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 2).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 2).2 =
         vsmul radius (swapPoint (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 2).1)
-        (star (Candidate.Input.edges 2).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 2).1)
+        (star (Input.edges 2).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.1
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 3).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 3).1 =
         vsmul radius (swapPoint (pointA exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointA, vsmul, swapPoint, hr]
-    have hb : star (Candidate.Input.edges 3).2 =
+      simp [star, Input.edges, starAnchor, pointA, vsmul, swapPoint, hr]
+    have hb : star (Input.edges 3).2 =
         vsmul radius (swapPoint (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 3).1)
-        (star (Candidate.Input.edges 3).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 3).1)
+        (star (Input.edges 3).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 4).1 =
+    have ha : star (Input.edges 4).1 =
         vsmul radius (rotateLeft (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 4).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 4).2 =
         vsmul radius (rotateLeft (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateLeft, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 4).1)
-        (star (Candidate.Input.edges 4).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 4).1)
+        (star (Input.edges 4).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.2
-    have ha : star (Candidate.Input.edges 5).1 =
+    have ha : star (Input.edges 5).1 =
         vsmul radius (rotateLeft (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 5).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 5).2 =
         vsmul radius (rotateLeft (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateLeft, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 5).1)
-        (star (Candidate.Input.edges 5).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 5).1)
+        (star (Input.edges 5).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).2.2.2
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 6).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 6).1 =
         vsmul radius (negateRotateRight (pointE exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointE, vsmul, negateRotateRight, negatePoint, rotateRight, hr]
-    have hb : star (Candidate.Input.edges 6).2 =
+      simp [star, Input.edges, starAnchor, pointE, vsmul, negateRotateRight, negatePoint, rotateRight, hr]
+    have hb : star (Input.edges 6).2 =
         vsmul radius (negateRotateRight (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, negateRotateRight, negatePoint, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 6).1)
-        (star (Candidate.Input.edges 6).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, negateRotateRight, negatePoint, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 6).1)
+        (star (Input.edges 6).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateRotateRight hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 7).1 =
+    have ha : star (Input.edges 7).1 =
         vsmul radius (negateSwap (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 7).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 7).2 =
         vsmul radius (negateSwap (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 7).1)
-        (star (Candidate.Input.edges 7).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 7).1)
+        (star (Input.edges 7).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 8).1 =
+    have ha : star (Input.edges 8).1 =
         vsmul radius (negateSwap (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 8).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 8).2 =
         vsmul radius (negateSwap (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 8).1)
-        (star (Candidate.Input.edges 8).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 8).1)
+        (star (Input.edges 8).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.1
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 9).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 9).1 =
         vsmul radius (negateSwap (pointA exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointA, vsmul, negateSwap, negatePoint, swapPoint, hr]
-    have hb : star (Candidate.Input.edges 9).2 =
+      simp [star, Input.edges, starAnchor, pointA, vsmul, negateSwap, negatePoint, swapPoint, hr]
+    have hb : star (Input.edges 9).2 =
         vsmul radius (negateSwap (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 9).1)
-        (star (Candidate.Input.edges 9).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 9).1)
+        (star (Input.edges 9).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 10).1 =
+    have ha : star (Input.edges 10).1 =
         vsmul radius (rotateRight (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 10).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 10).2 =
         vsmul radius (rotateRight (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 10).1)
-        (star (Candidate.Input.edges 10).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 10).1)
+        (star (Input.edges 10).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.2
-    have ha : star (Candidate.Input.edges 11).1 =
+    have ha : star (Input.edges 11).1 =
         vsmul radius (rotateRight (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 11).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 11).2 =
         vsmul radius (rotateRight (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 11).1)
-        (star (Candidate.Input.edges 11).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 11).1)
+        (star (Input.edges 11).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).2.2.2
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 12).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 12).1 =
         vsmul radius (swapPoint (pointE exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointE, vsmul, swapPoint, hr]
-    have hb : star (Candidate.Input.edges 12).2 =
+      simp [star, Input.edges, starAnchor, pointE, vsmul, swapPoint, hr]
+    have hb : star (Input.edges 12).2 =
         vsmul radius (swapPoint (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 12).1)
-        (star (Candidate.Input.edges 12).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 12).1)
+        (star (Input.edges 12).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.2
-    have ha : star (Candidate.Input.edges 13).1 =
+    have ha : star (Input.edges 13).1 =
         vsmul radius (swapPoint (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 13).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 13).2 =
         vsmul radius (swapPoint (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 13).1)
-        (star (Candidate.Input.edges 13).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 13).1)
+        (star (Input.edges 13).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 14).1 =
+    have ha : star (Input.edges 14).1 =
         vsmul radius (swapPoint (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 14).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 14).2 =
         vsmul radius (swapPoint (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 14).1)
-        (star (Candidate.Input.edges 14).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 14).1)
+        (star (Input.edges 14).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.1
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 15).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 15).1 =
         vsmul radius (rotateLeft (pointA exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointA, vsmul, rotateLeft, rotateRight, hr]
-    have hb : star (Candidate.Input.edges 15).2 =
+      simp [star, Input.edges, starAnchor, pointA, vsmul, rotateLeft, rotateRight, hr]
+    have hb : star (Input.edges 15).2 =
         vsmul radius (rotateLeft (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateLeft, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 15).1)
-        (star (Candidate.Input.edges 15).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 15).1)
+        (star (Input.edges 15).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 16).1 =
+    have ha : star (Input.edges 16).1 =
         vsmul radius (rotateLeft (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 16).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 16).2 =
         vsmul radius (rotateLeft (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateLeft, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 16).1)
-        (star (Candidate.Input.edges 16).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 16).1)
+        (star (Input.edges 16).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 17).1 =
+    have ha : star (Input.edges 17).1 =
         vsmul radius (rotateLeft (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 17).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 17).2 =
         vsmul radius (rotateLeft (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateLeft, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 17).1)
-        (star (Candidate.Input.edges 17).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateLeft, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 17).1)
+        (star (Input.edges 17).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).2.2.2
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 18).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 18).1 =
         vsmul radius (negateSwap (pointE exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointE, vsmul, negateSwap, negatePoint, swapPoint, hr]
-    have hb : star (Candidate.Input.edges 18).2 =
+      simp [star, Input.edges, starAnchor, pointE, vsmul, negateSwap, negatePoint, swapPoint, hr]
+    have hb : star (Input.edges 18).2 =
         vsmul radius (negateSwap (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 18).1)
-        (star (Candidate.Input.edges 18).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 18).1)
+        (star (Input.edges 18).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.2
-    have ha : star (Candidate.Input.edges 19).1 =
+    have ha : star (Input.edges 19).1 =
         vsmul radius (negateSwap (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 19).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 19).2 =
         vsmul radius (negateSwap (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 19).1)
-        (star (Candidate.Input.edges 19).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 19).1)
+        (star (Input.edges 19).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 20).1 =
+    have ha : star (Input.edges 20).1 =
         vsmul radius (negateSwap (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 20).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 20).2 =
         vsmul radius (negateSwap (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 20).1)
-        (star (Candidate.Input.edges 20).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 20).1)
+        (star (Input.edges 20).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).2.1
     have hr : radius * exactRoot.R = 1 := by
-      simpa only [radius] using exactRoot.radius_mul_R
-    have ha : star (Candidate.Input.edges 21).1 =
+      simpa only [radius, Root.radius] using exactRoot.radius_mul_R
+    have ha : star (Input.edges 21).1 =
         vsmul radius (rotateRight (pointA exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointA, vsmul, rotateRight, hr]
-    have hb : star (Candidate.Input.edges 21).2 =
+      simp [star, Input.edges, starAnchor, pointA, vsmul, rotateRight, hr]
+    have hb : star (Input.edges 21).2 =
         vsmul radius (rotateRight (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 21).1)
-        (star (Candidate.Input.edges 21).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 21).1)
+        (star (Input.edges 21).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 22).1 =
+    have ha : star (Input.edges 22).1 =
         vsmul radius (rotateRight (pointW exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointW, vsmul, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 22).2 =
+      simp [star, Input.edges, starAnchor, pointW, vsmul, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 22).2 =
         vsmul radius (rotateRight (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 22).1)
-        (star (Candidate.Input.edges 22).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 22).1)
+        (star (Input.edges 22).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 23).1 =
+    have ha : star (Input.edges 23).1 =
         vsmul radius (rotateRight (pointV exactRoot)) := by
-      simp [star, Candidate.Input.edges, starAnchor, pointV, vsmul, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 23).2 =
+      simp [star, Input.edges, starAnchor, pointV, vsmul, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 23).2 =
         vsmul radius (rotateRight (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 23).1)
-        (star (Candidate.Input.edges 23).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 23).1)
+        (star (Input.edges 23).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
 
 def mirrorRotateRight (p : Point) : Point := mirror (rotateRight p)
 def mirrorRotateLeft (p : Point) : Point := mirror (rotateLeft p)
@@ -610,374 +613,374 @@ theorem sqDist_mirrorSwap (p q : Point) :
   rw [sqDist_mirror, sqDist_swapPoint]
 
 theorem face_rods_contact (h : ImportRegular exactRoot) :
-    ∀ e : Fin 30, sqDist (star (Candidate.Input.edges ⟨24+e.val,by omega⟩).1)
-      (star (Candidate.Input.edges ⟨24+e.val,by omega⟩).2) = radius^2 := by
+    ∀ e : Fin 30, sqDist (star (Input.edges ⟨24+e.val,by omega⟩).1)
+      (star (Input.edges ⟨24+e.val,by omega⟩).2) = radius^2 := by
   intro e
   fin_cases e
   · have hc := (import_C_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 24).1 =
+    have ha : star (Input.edges 24).1 =
         vsmul radius (rotateRight (pointS exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointS, vsmul, rotateRight, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 24).2 =
+      simp [star, Input.edges, starWitness, pointS, vsmul, rotateRight, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 24).2 =
         vsmul radius (rotateRight (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 24).1)
-        (star (Candidate.Input.edges 24).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 24).1)
+        (star (Input.edges 24).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 25).1 =
+    have ha : star (Input.edges 25).1 =
         vsmul radius (mirrorRotateRight (pointS exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointS, vsmul, mirrorRotateRight, mirrorRotateRight, mirror, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 25).2 =
+      simp [star, Input.edges, starWitness, pointS, vsmul, mirrorRotateRight, mirrorRotateRight, mirror, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 25).2 =
         vsmul radius (mirrorRotateRight (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, mirrorRotateRight, radius, mirror]
-    have hk : sqDist (star (Candidate.Input.edges 25).1)
-        (star (Candidate.Input.edges 25).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, mirrorRotateRight, radius, Root.radius, mirror]
+    have hk : sqDist (star (Input.edges 25).1)
+        (star (Input.edges 25).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_mirrorRotateRight hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).2.2.2
-    have ha : star (Candidate.Input.edges 26).1 =
+    have ha : star (Input.edges 26).1 =
         vsmul radius (rotateRight (pointS exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointS, vsmul, rotateRight, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 26).2 =
+      simp [star, Input.edges, starWitness, pointS, vsmul, rotateRight, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 26).2 =
         vsmul radius (rotateRight (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 26).1)
-        (star (Candidate.Input.edges 26).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 26).1)
+        (star (Input.edges 26).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 27).1 =
+    have ha : star (Input.edges 27).1 =
         vsmul radius (swapPoint (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, swapPoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 27).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, swapPoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 27).2 =
         vsmul radius (swapPoint (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 27).1)
-        (star (Candidate.Input.edges 27).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 27).1)
+        (star (Input.edges 27).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 28).1 =
+    have ha : star (Input.edges 28).1 =
         vsmul radius (swapPoint (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, swapPoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 28).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, swapPoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 28).2 =
         vsmul radius (swapPoint (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 28).1)
-        (star (Candidate.Input.edges 28).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 28).1)
+        (star (Input.edges 28).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 29).1 =
+    have ha : star (Input.edges 29).1 =
         vsmul radius (swapPoint (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, swapPoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 29).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, swapPoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 29).2 =
         vsmul radius (swapPoint (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 29).1)
-        (star (Candidate.Input.edges 29).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 29).1)
+        (star (Input.edges 29).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 30).1 =
+    have ha : star (Input.edges 30).1 =
         vsmul radius (swapPoint (pointT exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointT, vsmul, swapPoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 30).2 =
+      simp [star, Input.edges, starWitness, pointT, vsmul, swapPoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 30).2 =
         vsmul radius (swapPoint (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 30).1)
-        (star (Candidate.Input.edges 30).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 30).1)
+        (star (Input.edges 30).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 31).1 =
+    have ha : star (Input.edges 31).1 =
         vsmul radius (rotateLeft (pointT exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointT, vsmul, rotateLeft, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 31).2 =
+      simp [star, Input.edges, starWitness, pointT, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 31).2 =
         vsmul radius (rotateLeft (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 31).1)
-        (star (Candidate.Input.edges 31).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 31).1)
+        (star (Input.edges 31).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 32).1 =
+    have ha : star (Input.edges 32).1 =
         vsmul radius (swapPoint (pointT exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointT, vsmul, swapPoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 32).2 =
+      simp [star, Input.edges, starWitness, pointT, vsmul, swapPoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 32).2 =
         vsmul radius (swapPoint (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, swapPoint, radius]
-    have hk : sqDist (star (Candidate.Input.edges 32).1)
-        (star (Candidate.Input.edges 32).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, swapPoint, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 32).1)
+        (star (Input.edges 32).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_swapPoint hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 33).1 =
+    have ha : star (Input.edges 33).1 =
         vsmul radius (rotateLeft (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, rotateLeft, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 33).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 33).2 =
         vsmul radius (rotateLeft (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 33).1)
-        (star (Candidate.Input.edges 33).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 33).1)
+        (star (Input.edges 33).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 34).1 =
+    have ha : star (Input.edges 34).1 =
         vsmul radius (rotateLeft (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, rotateLeft, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 34).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 34).2 =
         vsmul radius (rotateLeft (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 34).1)
-        (star (Candidate.Input.edges 34).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 34).1)
+        (star (Input.edges 34).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 35).1 =
+    have ha : star (Input.edges 35).1 =
         vsmul radius (rotateLeft (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, rotateLeft, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 35).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 35).2 =
         vsmul radius (rotateLeft (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 35).1)
-        (star (Candidate.Input.edges 35).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 35).1)
+        (star (Input.edges 35).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 36).1 =
+    have ha : star (Input.edges 36).1 =
         vsmul radius (rotateLeft (pointS exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointS, vsmul, rotateLeft, rotateLeft, rotateRight, radius]; ring
-    have hb : star (Candidate.Input.edges 36).2 =
+      simp [star, Input.edges, starWitness, pointS, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]; ring
+    have hb : star (Input.edges 36).2 =
         vsmul radius (rotateLeft (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 36).1)
-        (star (Candidate.Input.edges 36).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 36).1)
+        (star (Input.edges 36).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_C_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 37).1 =
+    have ha : star (Input.edges 37).1 =
         vsmul radius (mirrorRotateLeft (pointS exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointS, vsmul, mirrorRotateLeft, mirrorRotateLeft, mirror, rotateLeft, rotateRight, radius]; ring
-    have hb : star (Candidate.Input.edges 37).2 =
+      simp [star, Input.edges, starWitness, pointS, vsmul, mirrorRotateLeft, mirrorRotateLeft, mirror, rotateLeft, rotateRight, radius, Root.radius]; ring
+    have hb : star (Input.edges 37).2 =
         vsmul radius (mirrorRotateLeft (outerC exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, mirrorRotateLeft, radius, mirror, rotateLeft]
-    have hk : sqDist (star (Candidate.Input.edges 37).1)
-        (star (Candidate.Input.edges 37).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerC, rotateRight, vsmul, mirrorRotateLeft, radius, Root.radius, mirror, rotateLeft]
+    have hk : sqDist (star (Input.edges 37).1)
+        (star (Input.edges 37).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_mirrorRotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).2.2.2
-    have ha : star (Candidate.Input.edges 38).1 =
+    have ha : star (Input.edges 38).1 =
         vsmul radius (rotateLeft (pointS exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointS, vsmul, rotateLeft, rotateLeft, rotateRight, radius]; ring
-    have hb : star (Candidate.Input.edges 38).2 =
+      simp [star, Input.edges, starWitness, pointS, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]; ring
+    have hb : star (Input.edges 38).2 =
         vsmul radius (rotateLeft (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 38).1)
-        (star (Candidate.Input.edges 38).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 38).1)
+        (star (Input.edges 38).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 39).1 =
+    have ha : star (Input.edges 39).1 =
         vsmul radius (negateSwap (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 39).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 39).2 =
         vsmul radius (negateSwap (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, negateSwap, radius, negatePoint, swapPoint]
-    have hk : sqDist (star (Candidate.Input.edges 39).1)
-        (star (Candidate.Input.edges 39).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, negateSwap, radius, Root.radius, negatePoint, swapPoint]
+    have hk : sqDist (star (Input.edges 39).1)
+        (star (Input.edges 39).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 40).1 =
+    have ha : star (Input.edges 40).1 =
         vsmul radius (negateSwap (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 40).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 40).2 =
         vsmul radius (negateSwap (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, negateSwap, radius, negatePoint, swapPoint]
-    have hk : sqDist (star (Candidate.Input.edges 40).1)
-        (star (Candidate.Input.edges 40).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, negateSwap, radius, Root.radius, negatePoint, swapPoint]
+    have hk : sqDist (star (Input.edges 40).1)
+        (star (Input.edges 40).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 41).1 =
+    have ha : star (Input.edges 41).1 =
         vsmul radius (negateSwap (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 41).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 41).2 =
         vsmul radius (negateSwap (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, negateSwap, radius, negatePoint, swapPoint]
-    have hk : sqDist (star (Candidate.Input.edges 41).1)
-        (star (Candidate.Input.edges 41).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, negateSwap, radius, Root.radius, negatePoint, swapPoint]
+    have hk : sqDist (star (Input.edges 41).1)
+        (star (Input.edges 41).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 42).1 =
+    have ha : star (Input.edges 42).1 =
         vsmul radius (negateSwap (pointT exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointT, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius]; ring
-    have hb : star (Candidate.Input.edges 42).2 =
+      simp [star, Input.edges, starWitness, pointT, vsmul, negateSwap, negateSwap, negatePoint, swapPoint, radius, Root.radius]; ring
+    have hb : star (Input.edges 42).2 =
         vsmul radius (negateSwap (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, negateSwap, radius, negatePoint, swapPoint]
-    have hk : sqDist (star (Candidate.Input.edges 42).1)
-        (star (Candidate.Input.edges 42).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, negateSwap, radius, Root.radius, negatePoint, swapPoint]
+    have hk : sqDist (star (Input.edges 42).1)
+        (star (Input.edges 42).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_negateSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_B_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 43).1 =
+    have ha : star (Input.edges 43).1 =
         vsmul radius (rotateRight (pointT exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointT, vsmul, rotateRight, rotateRight, radius]; ring
-    have hb : star (Candidate.Input.edges 43).2 =
+      simp [star, Input.edges, starWitness, pointT, vsmul, rotateRight, rotateRight, radius, Root.radius]; ring
+    have hb : star (Input.edges 43).2 =
         vsmul radius (rotateRight (outerB exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 43).1)
-        (star (Candidate.Input.edges 43).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, outerB, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 43).1)
+        (star (Input.edges 43).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 44).1 =
+    have ha : star (Input.edges 44).1 =
         vsmul radius (rotateRight (pointT exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointT, vsmul, rotateRight, rotateRight, radius]; ring
-    have hb : star (Candidate.Input.edges 44).2 =
+      simp [star, Input.edges, starWitness, pointT, vsmul, rotateRight, rotateRight, radius, Root.radius]; ring
+    have hb : star (Input.edges 44).2 =
         vsmul radius (rotateRight (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 44).1)
-        (star (Candidate.Input.edges 44).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 44).1)
+        (star (Input.edges 44).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_Q_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 45).1 =
+    have ha : star (Input.edges 45).1 =
         vsmul radius (mirrorSwap (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, mirrorSwap, mirrorSwap, mirror, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 45).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, mirrorSwap, mirrorSwap, mirror, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 45).2 =
         vsmul radius (mirrorSwap (centerQ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, mirrorSwap, radius, mirror, swapPoint]
-    have hk : sqDist (star (Candidate.Input.edges 45).1)
-        (star (Candidate.Input.edges 45).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, centerQ, rotateRight, vsmul, mirrorSwap, radius, Root.radius, mirror, swapPoint]
+    have hk : sqDist (star (Input.edges 45).1)
+        (star (Input.edges 45).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_mirrorSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).2.1
-    have ha : star (Candidate.Input.edges 46).1 =
+    have ha : star (Input.edges 46).1 =
         vsmul radius (mirrorSwap (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, mirrorSwap, mirrorSwap, mirror, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 46).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, mirrorSwap, mirrorSwap, mirror, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 46).2 =
         vsmul radius (mirrorSwap (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, mirrorSwap, radius, mirror, swapPoint]
-    have hk : sqDist (star (Candidate.Input.edges 46).1)
-        (star (Candidate.Input.edges 46).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, mirrorSwap, radius, Root.radius, mirror, swapPoint]
+    have hk : sqDist (star (Input.edges 46).1)
+        (star (Input.edges 46).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_mirrorSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.1
-    have ha : star (Candidate.Input.edges 47).1 =
+    have ha : star (Input.edges 47).1 =
         vsmul radius (mirrorSwap (pointP exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointP, vsmul, mirrorSwap, mirrorSwap, mirror, swapPoint, radius]
-    have hb : star (Candidate.Input.edges 47).2 =
+      simp [star, Input.edges, starWitness, pointP, vsmul, mirrorSwap, mirrorSwap, mirror, swapPoint, radius, Root.radius]
+    have hb : star (Input.edges 47).2 =
         vsmul radius (mirrorSwap (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, mirrorSwap, radius, mirror, swapPoint]
-    have hk : sqDist (star (Candidate.Input.edges 47).1)
-        (star (Candidate.Input.edges 47).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, mirrorSwap, radius, Root.radius, mirror, swapPoint]
+    have hk : sqDist (star (Input.edges 47).1)
+        (star (Input.edges 47).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_mirrorSwap hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 48).1 =
+    have ha : star (Input.edges 48).1 =
         vsmul radius (rotateRight (pointZ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointZ, vsmul, rotateRight, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 48).2 =
+      simp [star, Input.edges, starWitness, pointZ, vsmul, rotateRight, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 48).2 =
         vsmul radius (rotateRight (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 48).1)
-        (star (Candidate.Input.edges 48).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 48).1)
+        (star (Input.edges 48).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.2.1
-    have ha : star (Candidate.Input.edges 49).1 =
+    have ha : star (Input.edges 49).1 =
         vsmul radius (mirrorRotateRight (pointZ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointZ, vsmul, mirrorRotateRight, mirrorRotateRight, mirror, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 49).2 =
+      simp [star, Input.edges, starWitness, pointZ, vsmul, mirrorRotateRight, mirrorRotateRight, mirror, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 49).2 =
         vsmul radius (mirrorRotateRight (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, mirrorRotateRight, radius, mirror]
-    have hk : sqDist (star (Candidate.Input.edges 49).1)
-        (star (Candidate.Input.edges 49).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, mirrorRotateRight, radius, Root.radius, mirror]
+    have hk : sqDist (star (Input.edges 49).1)
+        (star (Input.edges 49).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_mirrorRotateRight hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.2.1
-    have ha : star (Candidate.Input.edges 50).1 =
+    have ha : star (Input.edges 50).1 =
         vsmul radius (rotateRight (pointZ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointZ, vsmul, rotateRight, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 50).2 =
+      simp [star, Input.edges, starWitness, pointZ, vsmul, rotateRight, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 50).2 =
         vsmul radius (rotateRight (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateRight, radius]
-    have hk : sqDist (star (Candidate.Input.edges 50).1)
-        (star (Candidate.Input.edges 50).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateRight, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 50).1)
+        (star (Input.edges 50).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateRight' hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.2.1
-    have ha : star (Candidate.Input.edges 51).1 =
+    have ha : star (Input.edges 51).1 =
         vsmul radius (rotateLeft (pointZ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointZ, vsmul, rotateLeft, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 51).2 =
+      simp [star, Input.edges, starWitness, pointZ, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 51).2 =
         vsmul radius (rotateLeft (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 51).1)
-        (star (Candidate.Input.edges 51).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 51).1)
+        (star (Input.edges 51).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_J_contacts exactRoot h).1
-    have ha : star (Candidate.Input.edges 52).1 =
+    have ha : star (Input.edges 52).1 =
         vsmul radius (rotateLeft (pointZ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointZ, vsmul, rotateLeft, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 52).2 =
+      simp [star, Input.edges, starWitness, pointZ, vsmul, rotateLeft, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 52).2 =
         vsmul radius (rotateLeft (innerJ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateLeft, radius]
-    have hk : sqDist (star (Candidate.Input.edges 52).1)
-        (star (Candidate.Input.edges 52).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerJ, rotateRight, vsmul, rotateLeft, radius, Root.radius]
+    have hk : sqDist (star (Input.edges 52).1)
+        (star (Input.edges 52).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_rotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
   · have hc := (import_I_contacts exactRoot h).2.2.2.1
-    have ha : star (Candidate.Input.edges 53).1 =
+    have ha : star (Input.edges 53).1 =
         vsmul radius (mirrorRotateLeft (pointZ exactRoot)) := by
-      simp [star, Candidate.Input.edges, starWitness, pointZ, vsmul, mirrorRotateLeft, mirrorRotateLeft, mirror, rotateLeft, rotateRight, radius]
-    have hb : star (Candidate.Input.edges 53).2 =
+      simp [star, Input.edges, starWitness, pointZ, vsmul, mirrorRotateLeft, mirrorRotateLeft, mirror, rotateLeft, rotateRight, radius, Root.radius]
+    have hb : star (Input.edges 53).2 =
         vsmul radius (mirrorRotateLeft (innerI exactRoot)) := by
-      simp [star, Candidate.Input.edges, starCenter, Candidate.Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, mirrorRotateLeft, radius, mirror, rotateLeft]
-    have hk : sqDist (star (Candidate.Input.edges 53).1)
-        (star (Candidate.Input.edges 53).2) = radius^2 := by
+      simp [star, Input.edges, starCenter, Input.centerOrder, normalizedCenters, rawCenters, innerI, rotateRight, vsmul, mirrorRotateLeft, radius, Root.radius, mirror, rotateLeft]
+    have hk : sqDist (star (Input.edges 53).1)
+        (star (Input.edges 53).2) = radius^2 := by
       rw [ha, hb]
       exact scaled_unit_contact sqDist_mirrorRotateLeft hc
-    simpa [Candidate.Input.edges] using hk
+    simpa [Input.edges] using hk
 
 theorem core_rods_contact (h : ImportRegular exactRoot) :
-    ∀ e : Edge, sqDist (star (Candidate.Input.edges e).1)
-      (star (Candidate.Input.edges e).2) = radius^2 := by
+    ∀ e : Edge, sqDist (star (Input.edges e).1)
+      (star (Input.edges e).2) = radius^2 := by
   intro e
   by_cases he : e.val < 24
   · let i : Fin 24 := ⟨e.val, he⟩
@@ -993,17 +996,17 @@ theorem core_rods_contact (h : ImportRegular exactRoot) :
     simpa [j, hidx] using hf
 
 theorem core_rods_length (h : ImportRegular exactRoot) :
-    ∀ e : Edge, length (vsub (star (Candidate.Input.edges e).1)
-      (star (Candidate.Input.edges e).2)) = radius := by
+    ∀ e : Edge, length (vsub (star (Input.edges e).1)
+      (star (Input.edges e).2)) = radius := by
   intro e
   have hc := core_rods_contact h e
-  let d := vsub (star (Candidate.Input.edges e).1)
-      (star (Candidate.Input.edges e).2)
+  let d := vsub (star (Input.edges e).1)
+      (star (Input.edges e).2)
   have hsq : length d ^ 2 = radius^2 := by
     calc
       length d ^ 2 = sqNorm d := length_sq d
-      _ = sqDist (star (Candidate.Input.edges e).1)
-          (star (Candidate.Input.edges e).2) := by
+      _ = sqDist (star (Input.edges e).1)
+          (star (Input.edges e).2) := by
         simp [d, sqNorm, sqDist, vsub]
       _ = radius^2 := hc
   have hr := radius_positive
@@ -1078,4 +1081,4 @@ theorem star_anchor_index (i : Anchor) : star (anchorNode i) = starAnchor i := b
   simp [star,anchorNode,i.isLt]
 
 end
-end DiskCovering.N16.Candidate
+end DiskCovering.N16.Lower.Candidate

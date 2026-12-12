@@ -16,9 +16,10 @@ here.  Each resource is therefore an honest circle-covering inequality for
 the same cycle vertex radii, including its origin-covering vertex.
 -/
 
-namespace DiskCovering.N22.Classification
+namespace DiskCovering.N22.Lower.Classification
+open DiskCovering.Geometry.Basic (blend length vsmul)
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators
 noncomputable section
 
@@ -27,21 +28,21 @@ namespace StrictVoronoiCover.ActualAngularCycle
 variable {D : StrictVoronoiCover} (C : D.ActualAngularCycle)
 
 def normalizedRadius (i : Fin C.cycle.length) : ℝ :=
-  length (D.center (C.cycle.vertex i))/Residual.U
+  length (D.center (C.cycle.vertex i))/DiskCovering.N22.Lower.Residual.U
 
 theorem vertex_length_lower (i : Fin C.cycle.length) :
     1-3*D.rho ≤ length (D.center (C.cycle.vertex i)) := by
-  have h := D.IIIboundary_distance_lower _ (C.cycle.edge_mem i)
-    (t := (1 : ℝ)) (by norm_num) (by norm_num)
+  have h := (DiskCovering.Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_distance_lower D _ (C.cycle.edge_mem i)
+    (t := (1 : ℝ))) (by norm_num) (by norm_num)
   simpa [blend] using h
 
 theorem normalizedRadius_lower (i : Fin C.cycle.length) :
     (Residual.RadialFootprint.radialFloor : ℝ) ≤ C.normalizedRadius i := by
-  have hu : 0 < Residual.U := by norm_num [Residual.U]
+  have hu : 0 < DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
   have hh := C.vertex_length_lower i
   rw [Residual.RadialFootprint.radialFloor_eq]
   apply (le_div_iff₀ hu).2
-  have he : (Residual.U⁻¹-3)*Residual.U=1-3*Residual.U := by
+  have he : (DiskCovering.N22.Lower.Residual.U⁻¹-3)*DiskCovering.N22.Lower.Residual.U=1-3*DiskCovering.N22.Lower.Residual.U := by
     field_simp [hu.ne']
   rw [he]
   linarith [D.rho_lt_U]
@@ -50,27 +51,27 @@ theorem vertex_length_pos (i : Fin C.cycle.length) :
     0 < length (D.center (C.cycle.vertex i)) := by
   have h := C.vertex_length_lower i
   have hρ := D.rho_lt_U
-  norm_num [Residual.U] at hρ
+  norm_num [DiskCovering.N22.Lower.Residual.U] at hρ
   linarith
 
 theorem actual_circle_cover (hcount : C.cycle.length=D.I)
     {q : ℝ} (hq : 0 < q) (hq' : q ≤ 11/10) (t : ℝ) :
     ∃ i : Fin C.cycle.length,
-      sqDist (vsmul (q*Residual.U) (boundaryPoint t))
-        (D.center (C.cycle.vertex i)) ≤ Residual.U^2 := by
-  have hu : 0 < Residual.U := by norm_num [Residual.U]
-  have hL1 : q*Residual.U ≤ 1 := by
+      sqDist (vsmul (q*DiskCovering.N22.Lower.Residual.U) (boundaryPoint t))
+        (D.center (C.cycle.vertex i)) ≤ DiskCovering.N22.Lower.Residual.U^2 := by
+  have hu : 0 < DiskCovering.N22.Lower.Residual.U := by norm_num [DiskCovering.N22.Lower.Residual.U]
+  have hL1 : q*DiskCovering.N22.Lower.Residual.U ≤ 1 := by
     have hmul := mul_le_mul_of_nonneg_right hq' hu.le
-    norm_num [Residual.U] at hmul ⊢
+    norm_num [DiskCovering.N22.Lower.Residual.U] at hmul ⊢
     linarith
-  have hmargin : q*Residual.U+2*D.rho < 1 := by
+  have hmargin : q*DiskCovering.N22.Lower.Residual.U+2*D.rho < 1 := by
     have hmul := mul_le_mul_of_nonneg_right hq' hu.le
     have hρ := D.rho_lt_U
-    norm_num [Residual.U] at hmul hρ ⊢
+    norm_num [DiskCovering.N22.Lower.Residual.U] at hmul hρ ⊢
     linarith
-  have hlen : length (vsmul (q*Residual.U) (boundaryPoint t))=q*Residual.U :=
-    DiskRayCone.length_positive_ray (mul_pos hq hu) t
-  obtain ⟨j,hj,hrod⟩ := TwoLayerBoundaryCount.central_point_has_interior_owner
+  have hlen : length (vsmul (q*DiskCovering.N22.Lower.Residual.U) (boundaryPoint t))=q*DiskCovering.N22.Lower.Residual.U :=
+    DiskCovering.Geometry.CentralPatch.DiskRayCone.length_positive_ray (mul_pos hq hu) t
+  obtain ⟨j,hj,hrod⟩ := DiskCovering.Geometry.Rod.TwoLayerBoundaryCount.central_point_has_interior_owner
     D.covering hL1 hmargin (le_of_eq hlen)
   have hmem : j ∈ D.interiorSites :=
     Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hj⟩
@@ -84,11 +85,11 @@ theorem actual_circle_cover (hcount : C.cycle.length=D.I)
 theorem actual_circle_resource (hcount : C.cycle.length=D.I)
     {q : ℝ} (hq : 0 < q) (hq' : q ≤ 11/10) :
     1 ≤ ∑ i,Residual.RadialFootprint.footprint q (C.normalizedRadius i) := by
-  have h := CircleFootprintCaps.one_le_sum_footprints
+  have h := DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.one_le_sum_footprints
     (fun i : Fin C.cycle.length => D.center (C.cycle.vertex i)) hq
-    (by norm_num [Residual.U] : 0 < Residual.U) C.vertex_length_pos
+    (by norm_num [DiskCovering.N22.Lower.Residual.U] : 0 < DiskCovering.N22.Lower.Residual.U) C.vertex_length_pos
     (fun t _ => C.actual_circle_cover hcount hq hq' t)
-  simpa only [CircleFootprintCaps.footprint, Residual.RadialFootprint.footprint,
+  simpa only [DiskCovering.N22.Lower.Geometry.CircleFootprintCaps.footprint, Residual.RadialFootprint.footprint,
     Residual.BallEndpoint.cosLaw, normalizedRadius, one_pow] using h
 
 theorem actual_paired_resource (hcount : C.cycle.length=D.I) :
@@ -110,4 +111,4 @@ theorem actual_small_resource (hcount : C.cycle.length=D.I) :
 
 end StrictVoronoiCover.ActualAngularCycle
 end
-end DiskCovering.N22.Classification
+end DiskCovering.N22.Lower.Classification

@@ -11,30 +11,31 @@ public import DiskCovering.Energy.Harmonic.HarmonicRawPolynomial
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-namespace DiskCovering.N16.Candidate.QuinticResponseAnalysis
+namespace DiskCovering.N16.Lower.Candidate.QuinticResponseAnalysis
+open Energy.Harmonic (targetVarianceGap)
 
-open DiskCovering.N16.Classification
+
 
 open DiskCovering.N16.Root
 
 open scoped BigOperators Matrix
-open DiskCovering.N16.Candidate
-open DiskCovering.HarmonicTensorBounds
-open DiskCovering.HarmonicFourier
-open DiskCovering.CosinePolynomial
-open DiskCovering.N16.Candidate.Extension
 
-abbrev Edge := Candidate.Edge
-abbrev Anchor := Candidate.Anchor
-abbrev Node := Candidate.Node
-abbrev RawMode := HarmonicFourier.RawMode 12
+open Energy.Harmonic.HarmonicTensorBounds
+open Energy.Harmonic.HarmonicFourier
+open Energy.Analytic.CosinePolynomial
+open DiskCovering.N16.Lower.Candidate.Extension
+
+abbrev Edge := DiskCovering.N16.Lower.Candidate.Edge
+abbrev Anchor := DiskCovering.N16.Lower.Candidate.Anchor
+abbrev Node := DiskCovering.N16.Lower.Candidate.Node
+abbrev RawMode := Energy.Harmonic.HarmonicFourier.RawMode 12
 
 noncomputable def actualDifference (e : Edge) : Anchor → ℝ :=
-  HarmonicFourier.difference Candidate.Input.edges
+  Energy.Harmonic.HarmonicFourier.difference DiskCovering.N16.Lower.Candidate.Input.edges
     (fullResponse actualResponse) e
 
 noncomputable def proposalDifference (e : Edge) : Anchor → ℝ :=
-  HarmonicFourier.difference Candidate.Input.edges
+  Energy.Harmonic.HarmonicFourier.difference DiskCovering.N16.Lower.Candidate.Input.edges
     (fullResponse proposalResponse) e
 
 noncomputable def candidateRawCoefficients (w : Edge → ℝ) (D : Edge → Anchor → ℝ)
@@ -45,59 +46,59 @@ noncomputable def candidateRawCoefficients (w : Edge → ℝ) (D : Edge → Anch
 
 theorem candidateRawCoefficients_eval (w : Edge → ℝ)
     (D : Edge → Anchor → ℝ) (target : ℝ) (θ : Anchor → ℝ) :
-    CosinePolynomial.evaluate HarmonicFourier.rawFrequencyReal
+    Energy.Analytic.CosinePolynomial.evaluate Energy.Harmonic.HarmonicFourier.rawFrequencyReal
         (candidateRawCoefficients w D target) θ =
       (7/10 : ℝ) *
-        (∑ e, w e * HarmonicFourier.quadratic (D e) θ) +
+        (∑ e, w e * Energy.Harmonic.HarmonicFourier.quadratic (D e) θ) +
       ((3/20 : ℝ) / target) *
-        (∑ e, w e * HarmonicFourier.quartic (D e) θ) := by
+        (∑ e, w e * Energy.Harmonic.HarmonicFourier.quartic (D e) θ) := by
   have hpair :
       (∑ p : Anchor × Anchor,
         ((7/10 : ℝ) * quadraticMoment w D p) *
-          Real.cos (CosinePolynomial.phase
-            (HarmonicFourier.rawFrequencyReal (Sum.inl p)) θ)) =
-        (7/10 : ℝ) * (∑ e, w e * HarmonicFourier.quadratic (D e) θ) := by
+          Real.cos (Energy.Analytic.CosinePolynomial.phase
+            (Energy.Harmonic.HarmonicFourier.rawFrequencyReal (Sum.inl p)) θ)) =
+        (7/10 : ℝ) * (∑ e, w e * Energy.Harmonic.HarmonicFourier.quadratic (D e) θ) := by
     calc
       _ = (7/10 : ℝ) *
           ∑ p : Anchor × Anchor,
-            HarmonicTensorBounds.weighted w
-              (fun e => HarmonicTensorBounds.quadratic (D e)) p *
-              Real.cos (CosinePolynomial.phase
-                (HarmonicFourier.rawFrequencyReal (Sum.inl p)) θ) := by
-          simp only [HarmonicTensorBounds.quadraticMoment]
+            Energy.Harmonic.HarmonicTensorBounds.weighted w
+              (fun e => Energy.Harmonic.HarmonicTensorBounds.quadratic (D e)) p *
+              Real.cos (Energy.Analytic.CosinePolynomial.phase
+                (Energy.Harmonic.HarmonicFourier.rawFrequencyReal (Sum.inl p)) θ) := by
+          simp only [Energy.Harmonic.HarmonicTensorBounds.quadraticMoment]
           rw [Finset.mul_sum]
           apply Finset.sum_congr rfl
           intro p _
           ring
       _ = (7/10 : ℝ) *
           ∑ e, w e * ∑ p : Anchor × Anchor,
-            HarmonicTensorBounds.quadratic (D e) p *
-              Real.cos (CosinePolynomial.phase
-                (HarmonicFourier.rawFrequencyReal (Sum.inl p)) θ) := by
-          rw [HarmonicFourier.weighted_pairing]
+            Energy.Harmonic.HarmonicTensorBounds.quadratic (D e) p *
+              Real.cos (Energy.Analytic.CosinePolynomial.phase
+                (Energy.Harmonic.HarmonicFourier.rawFrequencyReal (Sum.inl p)) θ) := by
+          rw [Energy.Harmonic.HarmonicFourier.weighted_pairing]
       _ = _ := by
           congr 1
           apply Finset.sum_congr rfl
           intro e _
-          simp [HarmonicFourier.raw_phase_pair,
-            HarmonicTensorBounds.quadratic, HarmonicTensorBounds.tensor,
-            HarmonicFourier.quadratic, Fintype.sum_prod_type]
+          simp [Energy.Harmonic.HarmonicFourier.raw_phase_pair,
+            Energy.Harmonic.HarmonicTensorBounds.quadratic, Energy.Harmonic.HarmonicTensorBounds.tensor,
+            Energy.Harmonic.HarmonicFourier.quadratic, Fintype.sum_prod_type]
   have hquartic :
       (∑ p : (Anchor × Anchor) × (Anchor × Anchor),
         (((3/20 : ℝ) / target) * quarticMoment w D p) *
-          Real.cos (CosinePolynomial.phase
-            (HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ)) =
+          Real.cos (Energy.Analytic.CosinePolynomial.phase
+            (Energy.Harmonic.HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ)) =
         ((3/20 : ℝ) / target) *
-          (∑ e, w e * HarmonicFourier.quartic (D e) θ) := by
+          (∑ e, w e * Energy.Harmonic.HarmonicFourier.quartic (D e) θ) := by
     have hinner (e : Edge) :
         (∑ p : (Anchor × Anchor) × (Anchor × Anchor),
-          HarmonicTensorBounds.quartic (D e) p *
-            Real.cos (CosinePolynomial.phase
-              (HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ)) =
-          HarmonicFourier.quartic (D e) θ := by
-      simp only [HarmonicFourier.raw_phase_fourth,
-        HarmonicTensorBounds.quartic, HarmonicTensorBounds.quadratic,
-        HarmonicTensorBounds.tensor, HarmonicFourier.quartic,
+          Energy.Harmonic.HarmonicTensorBounds.quartic (D e) p *
+            Real.cos (Energy.Analytic.CosinePolynomial.phase
+              (Energy.Harmonic.HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ)) =
+          Energy.Harmonic.HarmonicFourier.quartic (D e) θ := by
+      simp only [Energy.Harmonic.HarmonicFourier.raw_phase_fourth,
+        Energy.Harmonic.HarmonicTensorBounds.quartic, Energy.Harmonic.HarmonicTensorBounds.quadratic,
+        Energy.Harmonic.HarmonicTensorBounds.tensor, Energy.Harmonic.HarmonicFourier.quartic,
         Fintype.sum_prod_type]
       apply Finset.sum_congr rfl
       intro i _
@@ -111,27 +112,27 @@ theorem candidateRawCoefficients_eval (w : Edge → ℝ)
     calc
       _ = ((3/20 : ℝ) / target) *
           ∑ p : (Anchor × Anchor) × (Anchor × Anchor),
-            HarmonicTensorBounds.weighted w
-              (fun e => HarmonicTensorBounds.quartic (D e)) p *
-              Real.cos (CosinePolynomial.phase
-                (HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ) := by
-          simp only [HarmonicTensorBounds.quarticMoment]
+            Energy.Harmonic.HarmonicTensorBounds.weighted w
+              (fun e => Energy.Harmonic.HarmonicTensorBounds.quartic (D e)) p *
+              Real.cos (Energy.Analytic.CosinePolynomial.phase
+                (Energy.Harmonic.HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ) := by
+          simp only [Energy.Harmonic.HarmonicTensorBounds.quarticMoment]
           rw [Finset.mul_sum]
           apply Finset.sum_congr rfl
           intro p _
           ring
       _ = ((3/20 : ℝ) / target) *
           ∑ e, w e * ∑ p : (Anchor × Anchor) × (Anchor × Anchor),
-            HarmonicTensorBounds.quartic (D e) p *
-              Real.cos (CosinePolynomial.phase
-                (HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ) := by
-          rw [HarmonicFourier.weighted_pairing]
+            Energy.Harmonic.HarmonicTensorBounds.quartic (D e) p *
+              Real.cos (Energy.Analytic.CosinePolynomial.phase
+                (Energy.Harmonic.HarmonicFourier.rawFrequencyReal (Sum.inr p)) θ) := by
+          rw [Energy.Harmonic.HarmonicFourier.weighted_pairing]
       _ = _ := by
           apply congrArg (fun z : ℝ => ((3/20 : ℝ) / target) * z)
           apply Finset.sum_congr rfl
           intro e _
           rw [hinner e]
-  unfold CosinePolynomial.evaluate candidateRawCoefficients
+  unfold Energy.Analytic.CosinePolynomial.evaluate candidateRawCoefficients
   rw [Fintype.sum_sum_type]
   simp only [Sum.elim_inl, Sum.elim_inr, Pi.smul_apply, smul_eq_mul]
   exact congrArg₂ (· + ·) hpair hquartic
@@ -139,25 +140,25 @@ theorem candidateRawCoefficients_eval (w : Edge → ℝ)
 theorem targetVarianceGap_rawRepresentation
     (w : Edge → ℝ) (T : Node → Anchor → ℝ) (θ : Anchor → ℝ) (r : ℝ)
     (hr : r ≠ 0) (hsum : ∑ e, w e = 1) :
-    targetVarianceGap Candidate.Input.edges w
-        (HarmonicFourier.realization T θ) r (3/20 : ℝ) =
-      CosinePolynomial.evaluate HarmonicFourier.rawFrequencyReal
+    targetVarianceGap DiskCovering.N16.Lower.Candidate.Input.edges w
+        (Energy.Harmonic.HarmonicFourier.realization T θ) r (3/20 : ℝ) =
+      Energy.Analytic.CosinePolynomial.evaluate Energy.Harmonic.HarmonicFourier.rawFrequencyReal
         (candidateRawCoefficients w
-          (HarmonicFourier.difference Candidate.Input.edges T) (r^2)) θ +
+          (Energy.Harmonic.HarmonicFourier.difference DiskCovering.N16.Lower.Candidate.Input.edges T) (r^2)) θ +
         ((3/20 : ℝ)-1)*r^2 := by
-  rw [HarmonicFourier.targetVariance_expansion Candidate.Input.edges w T θ r
+  rw [Energy.Harmonic.HarmonicFourier.targetVariance_expansion DiskCovering.N16.Lower.Candidate.Input.edges w T θ r
     (3/20 : ℝ) hr hsum]
   rw [candidateRawCoefficients_eval]
   norm_num
 
 private theorem fullResponse_mass_le_one (T : Matrix (Fin 26) Anchor ℝ)
-    (hT : HarmonicResponse.rowNorm T ≤ 1) (v : Node) :
+    (hT : Exact.Matrix.HarmonicResponse.rowNorm T ≤ 1) (v : Node) :
     mass (fullResponse T v) ≤ 1 := by
   refine Fin.addCases (m := 12) (n := 26) (fun i => ?_) (fun i => ?_) v
   · have hfull : fullResponse T (Fin.castAdd 26 i) =
         fun j : Anchor => if i = j then 1 else 0 := by
       funext j
-      simp [fullResponse, DiskCovering.DirichletResponse.fullResponse]
+      simp [fullResponse, Energy.Harmonic.DirichletResponse.fullResponse]
     rw [hfull]
     change (∑ j : Anchor, |if i = j then (1:ℝ) else 0|) ≤ 1
     calc
@@ -169,20 +170,20 @@ private theorem fullResponse_mass_le_one (T : Matrix (Fin 26) Anchor ℝ)
       _ ≤ 1 := le_rfl
   · have hfull : fullResponse T (Fin.natAdd 12 i) = T i := by
       funext j
-      simp [fullResponse, DiskCovering.DirichletResponse.fullResponse]
+      simp [fullResponse, Energy.Harmonic.DirichletResponse.fullResponse]
     rw [hfull]
-    have h := HarmonicResponse.row_sum_le T i
+    have h := Exact.Matrix.HarmonicResponse.row_sum_le T i
     simpa [mass] using h.trans hT
 
 private theorem fullResponse_error_mass (T Tbar : Matrix (Fin 26) Anchor ℝ)
     {ε : ℝ} (hε : 0 ≤ ε)
-    (hT : HarmonicResponse.rowNorm (T - Tbar) ≤ ε) (v : Node) :
+    (hT : Exact.Matrix.HarmonicResponse.rowNorm (T - Tbar) ≤ ε) (v : Node) :
     mass (fullResponse T v - fullResponse Tbar v) ≤ ε := by
   refine Fin.addCases (m := 12) (n := 26) (fun i => ?_) (fun i => ?_) v
   · have hfull : fullResponse T (Fin.castAdd 26 i) -
         fullResponse Tbar (Fin.castAdd 26 i) = 0 := by
       funext j
-      simp [fullResponse, DiskCovering.DirichletResponse.fullResponse]
+      simp [fullResponse, Energy.Harmonic.DirichletResponse.fullResponse]
     rw [hfull]
     unfold mass
     simp
@@ -190,42 +191,42 @@ private theorem fullResponse_error_mass (T Tbar : Matrix (Fin 26) Anchor ℝ)
   · have hfull : fullResponse T (Fin.natAdd 12 i) -
         fullResponse Tbar (Fin.natAdd 12 i) = T i - Tbar i := by
       funext j
-      simp [fullResponse, DiskCovering.DirichletResponse.fullResponse]
+      simp [fullResponse, Energy.Harmonic.DirichletResponse.fullResponse]
     rw [hfull]
-    have h := HarmonicResponse.row_sum_le (T - Tbar) i
+    have h := Exact.Matrix.HarmonicResponse.row_sum_le (T - Tbar) i
     simpa [mass] using h.trans hT
 
 private theorem actual_difference_error (root : RootFiniteFacts) (e : Edge) :
     mass (actualDifference e - proposalDifference e) ≤ 2*(1/10^20 : ℝ) := by
   have hresp := actual_response_bounds root |>.2
   have hsrc := fullResponse_error_mass actualResponse proposalResponse
-    (by norm_num) hresp (Candidate.Input.edges e).1
+    (by norm_num) hresp (DiskCovering.N16.Lower.Candidate.Input.edges e).1
   have htgt := fullResponse_error_mass actualResponse proposalResponse
-    (by norm_num) hresp (Candidate.Input.edges e).2
+    (by norm_num) hresp (DiskCovering.N16.Lower.Candidate.Input.edges e).2
   have hid : actualDifference e - proposalDifference e =
-      (fullResponse actualResponse (Candidate.Input.edges e).1 -
-        fullResponse proposalResponse (Candidate.Input.edges e).1) -
-      (fullResponse actualResponse (Candidate.Input.edges e).2 -
-        fullResponse proposalResponse (Candidate.Input.edges e).2) := by
+      (fullResponse actualResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).1 -
+        fullResponse proposalResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).1) -
+      (fullResponse actualResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).2 -
+        fullResponse proposalResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).2) := by
     funext i
-    simp only [actualDifference, proposalDifference, HarmonicFourier.difference,
+    simp only [actualDifference, proposalDifference, Energy.Harmonic.HarmonicFourier.difference,
       Pi.sub_apply]
     ring
   rw [hid]
   calc
-    _ ≤ mass (fullResponse actualResponse (Candidate.Input.edges e).1 -
-          fullResponse proposalResponse (Candidate.Input.edges e).1) +
-        mass (fullResponse actualResponse (Candidate.Input.edges e).2 -
-          fullResponse proposalResponse (Candidate.Input.edges e).2) := mass_sub_le _ _
+    _ ≤ mass (fullResponse actualResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).1 -
+          fullResponse proposalResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).1) +
+        mass (fullResponse actualResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).2 -
+          fullResponse proposalResponse (DiskCovering.N16.Lower.Candidate.Input.edges e).2) := mass_sub_le _ _
     _ ≤ 2*(1/10^20 : ℝ) := by linarith
 
 private theorem proposal_difference_mass (e : Edge) :
     mass (proposalDifference e) ≤ 2 := by
-  have hrow := Candidate.ResponseBounds.response_bound
+  have hrow := DiskCovering.N16.Lower.Candidate.ResponseBounds.response_bound
   have hsrc := fullResponse_mass_le_one proposalResponse hrow
-    (Candidate.Input.edges e).1
+    (DiskCovering.N16.Lower.Candidate.Input.edges e).1
   have htgt := fullResponse_mass_le_one proposalResponse hrow
-    (Candidate.Input.edges e).2
+    (DiskCovering.N16.Lower.Candidate.Input.edges e).2
   exact (mass_sub_le _ _).trans (by linarith)
 
 private theorem actual_difference_mass (root : RootFiniteFacts) (e : Edge) :
@@ -248,15 +249,15 @@ private theorem weighted_moment_errors54
     mass (quadraticMoment w D-quadraticMoment wbar Dbar) ≤ 190*ε ∧
     mass (quarticMoment w D-quarticMoment wbar Dbar) ≤ 850*ε ∧
     mass (quarticMoment wbar Dbar) ≤ 32 := by
-  have he e := HarmonicTensorBounds.rod_tensor_errors (D e) (Dbar e) ε hε
+  have he e := Energy.Harmonic.HarmonicTensorBounds.rod_tensor_errors (D e) (Dbar e) ε hε
     (hD e) (hbar e) (hdiff e)
-  have hq e : mass (HarmonicTensorBounds.quadratic (Dbar e)) ≤ 4 := by
-    rw [HarmonicTensorBounds.mass_quadratic]
+  have hq e : mass (Energy.Harmonic.HarmonicTensorBounds.quadratic (Dbar e)) ≤ 4 := by
+    rw [Energy.Harmonic.HarmonicTensorBounds.mass_quadratic]
     have hb := hbar e
     have h0 := mass_nonneg (Dbar e)
     nlinarith
-  have hk e : mass (HarmonicTensorBounds.quartic (Dbar e)) ≤ 16 := by
-    rw [HarmonicTensorBounds.mass_quartic]
+  have hk e : mass (Energy.Harmonic.HarmonicTensorBounds.quartic (Dbar e)) ≤ 16 := by
+    rw [Energy.Harmonic.HarmonicTensorBounds.mass_quartic]
     have hm := pow_le_pow_left₀ (mass_nonneg (Dbar e)) (hbar e) 4
     norm_num at hm
     exact hm
@@ -275,13 +276,13 @@ private theorem weighted_moment_errors54
         _ = 54*η := by simp
     have hm := mass_le_mass_sub_add wbar w
     nlinarith
-  have hQ := HarmonicTensorBounds.weighted_error w wbar
-    (fun e => HarmonicTensorBounds.quadratic (D e))
-    (fun e => HarmonicTensorBounds.quadratic (Dbar e))
+  have hQ := Energy.Harmonic.HarmonicTensorBounds.weighted_error w wbar
+    (fun e => Energy.Harmonic.HarmonicTensorBounds.quadratic (D e))
+    (fun e => Energy.Harmonic.HarmonicTensorBounds.quadratic (Dbar e))
     η (10*ε) 4 hη hw hsum hdw (fun e => (he e).1) hq
-  have hK := HarmonicTensorBounds.weighted_error w wbar
-    (fun e => HarmonicTensorBounds.quartic (D e))
-    (fun e => HarmonicTensorBounds.quartic (Dbar e))
+  have hK := Energy.Harmonic.HarmonicTensorBounds.weighted_error w wbar
+    (fun e => Energy.Harmonic.HarmonicTensorBounds.quartic (D e))
+    (fun e => Energy.Harmonic.HarmonicTensorBounds.quartic (Dbar e))
     η (130*ε) 16 hη hw hsum hdw (fun e => (he e).2) hk
   have hcard : (Fintype.card Edge : ℝ) = 54 := by norm_num
   rw [hcard] at hQ hK
@@ -295,7 +296,7 @@ private theorem weighted_moment_errors54
       _ ≤ 130*ε + 54*η*16 := hK
       _ ≤ 850*ε := by nlinarith [hεsmall, hηsmall]
   · calc
-      _ ≤ ∑ e, |wbar e| * mass (HarmonicTensorBounds.quartic (Dbar e)) := mass_weighted _ _
+      _ ≤ ∑ e, |wbar e| * mass (Energy.Harmonic.HarmonicTensorBounds.quartic (Dbar e)) := mass_weighted _ _
       _ ≤ ∑ e, |wbar e| * 16 := Finset.sum_le_sum
         (fun e _ => mul_le_mul_of_nonneg_left (hk e) (abs_nonneg _))
       _ = mass wbar * 16 := by rw [← Finset.sum_mul]; rfl
@@ -304,15 +305,15 @@ private theorem weighted_moment_errors54
 theorem actualRawCoefficient_error (root : RootFiniteFacts) (balance : RootBalanceFacts) :
     mass (candidateRawCoefficients Root.StressModel.weights actualDifference (radius^2) -
       candidateRawCoefficients proposalWeights proposalDifference
-        (Candidate.Input.proposedRadiusSquared : ℝ)) ≤ (3000 : ℝ) / 10^20 := by
+        (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ)) ≤ (3000 : ℝ) / 10^20 := by
   let ε : ℝ := 1/10^20
-  let target : ℝ := (Candidate.Input.proposedRadiusSquared : ℝ)
+  let target : ℝ := (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ)
   have hw (e : Edge) : 0 ≤ Root.StressModel.weights e :=
     (root_weights_positive_of_facts root e).le
   have hsum : ∑ e, Root.StressModel.weights e = 1 :=
     root_weight_sum_of_multiplier_sum balance.multiplier_sum
   have hdw (e : Edge) :
-      |Root.StressModel.weights e - proposalWeights e| ≤ (Candidate.Input.weightDelta : ℝ) := by
+      |Root.StressModel.weights e - proposalWeights e| ≤ (DiskCovering.N16.Lower.Candidate.Input.weightDelta : ℝ) := by
     have h := root.weight_enclosure e
     simpa [proposalWeights] using h
   have hD (e : Edge) : mass (actualDifference e) ≤ 3 :=
@@ -324,19 +325,19 @@ theorem actualRawCoefficient_error (root : RootFiniteFacts) (balance : RootBalan
   have hmoment := weighted_moment_errors54
     (w := Root.StressModel.weights) (wbar := proposalWeights)
     (D := actualDifference) (Dbar := proposalDifference)
-    (ε := ε) (η := (Candidate.Input.weightDelta : ℝ))
-    (by norm_num [ε]) (by norm_num [ε]) (by norm_num [Candidate.Input.weightDelta])
-    (by norm_num [ε, Candidate.Input.weightDelta])
+    (ε := ε) (η := (DiskCovering.N16.Lower.Candidate.Input.weightDelta : ℝ))
+    (by norm_num [ε]) (by norm_num [ε]) (by norm_num [DiskCovering.N16.Lower.Candidate.Input.weightDelta])
+    (by norm_num [ε, DiskCovering.N16.Lower.Candidate.Input.weightDelta])
     hw hsum hdw hD hbar hdiff
   rcases hmoment with ⟨hQ, hK, hKbar⟩
   have htgtStrong : (94/1000 : ℝ) ≤ target := by
-    norm_num [target, Candidate.Input.proposedRadiusSquared]
+    norm_num [target, DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared]
   have htgt : (9/100 : ℝ) ≤ target := by linarith [htgtStrong]
   have hr2 : (9/100 : ℝ) ≤ radius^2 := by
     have h := (abs_le.mp root.target_enclosure).1
-    have htgt' : (94/1000 : ℝ) ≤ (Candidate.Input.proposedRadiusSquared : ℝ) := by
+    have htgt' : (94/1000 : ℝ) ≤ (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ) := by
       simpa [target] using htgtStrong
-    norm_num [Candidate.Input.targetDelta] at h
+    norm_num [DiskCovering.N16.Lower.Candidate.Input.targetDelta] at h
     linarith
   let α : ℝ := (3/20 : ℝ)/radius^2
   let β : ℝ := (3/20 : ℝ)/target
@@ -346,7 +347,7 @@ theorem actualRawCoefficient_error (root : RootFiniteFacts) (balance : RootBalan
     apply (div_le_iff₀ hr).2
     norm_num
     nlinarith [hr2]
-  have hαβ : |α - β| ≤ 20 * (Candidate.Input.targetDelta : ℝ) := by
+  have hαβ : |α - β| ≤ 20 * (DiskCovering.N16.Lower.Candidate.Input.targetDelta : ℝ) := by
     have hr : 0 < radius^2 := by linarith
     have ht : 0 < target := by linarith
     have hid0 : (3/20 : ℝ)/radius^2 - (3/20 : ℝ)/target =
@@ -360,24 +361,24 @@ theorem actualRawCoefficient_error (root : RootFiniteFacts) (balance : RootBalan
         (radius^2*target) := by simpa [α, β] using hid0
     rw [hid, abs_div, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ (3/20 : ℝ)),
       abs_of_pos (mul_pos hr ht)]
-    have htargetErr : |target-radius^2| ≤ (Candidate.Input.targetDelta : ℝ) := by
+    have htargetErr : |target-radius^2| ≤ (DiskCovering.N16.Lower.Candidate.Input.targetDelta : ℝ) := by
       simpa [target, abs_sub_comm] using root.target_enclosure
     have hden : (9/100:ℝ)^2 ≤ radius^2*target := by
       have hm := mul_le_mul hr2 htgt
         (by norm_num : (0:ℝ) ≤ (9/100:ℝ)) (by linarith [htgt])
       nlinarith
     have hbound : (3/20:ℝ)*|target-radius^2| ≤
-        (3/20:ℝ)*(Candidate.Input.targetDelta:ℝ) :=
+        (3/20:ℝ)*(DiskCovering.N16.Lower.Candidate.Input.targetDelta:ℝ) :=
       mul_le_mul_of_nonneg_left htargetErr (by norm_num)
     have hratio : ((3/20:ℝ)*|target-radius^2|)/(radius^2*target) ≤
-        ((3/20:ℝ)*(Candidate.Input.targetDelta:ℝ))/(9/100:ℝ)^2 := by
+        ((3/20:ℝ)*(DiskCovering.N16.Lower.Candidate.Input.targetDelta:ℝ))/(9/100:ℝ)^2 := by
       apply (div_le_iff₀ (mul_pos hr ht)).2
       have hden' := hden
-      norm_num [Candidate.Input.targetDelta] at hbound ⊢
+      norm_num [DiskCovering.N16.Lower.Candidate.Input.targetDelta] at hbound ⊢
       nlinarith
-    have hnum : ((3/20:ℝ)*(Candidate.Input.targetDelta:ℝ))/(9/100:ℝ)^2 ≤
-        20*(Candidate.Input.targetDelta:ℝ) := by
-      norm_num [Candidate.Input.targetDelta]
+    have hnum : ((3/20:ℝ)*(DiskCovering.N16.Lower.Candidate.Input.targetDelta:ℝ))/(9/100:ℝ)^2 ≤
+        20*(DiskCovering.N16.Lower.Candidate.Input.targetDelta:ℝ) := by
+      norm_num [DiskCovering.N16.Lower.Candidate.Input.targetDelta]
     exact hratio.trans hnum
   have hquartic : mass (α • quarticMoment Root.StressModel.weights actualDifference -
       β • quarticMoment proposalWeights proposalDifference) ≤
@@ -434,7 +435,7 @@ theorem actualRawCoefficient_error (root : RootFiniteFacts) (balance : RootBalan
   have hfinal : (7 / 10 : ℝ) * (190*ε) + |α| * (850*ε) + (|α - β|) * (32 : ℝ) ≤
       (3000 : ℝ)/(10^20 : ℝ) := by
     rw [show ε=(1/10^20:ℝ) by rfl]
-    have hdel : (Candidate.Input.targetDelta:ℝ)=1/10^35 := by norm_num [Candidate.Input.targetDelta]
+    have hdel : (DiskCovering.N16.Lower.Candidate.Input.targetDelta:ℝ)=1/10^35 := by norm_num [DiskCovering.N16.Lower.Candidate.Input.targetDelta]
     rw [hdel] at hαβ
     norm_num at hαβ
     have hα' : |α| ≤ 2 := hα.trans (by norm_num)
@@ -446,29 +447,29 @@ theorem actualRawCoefficient_error (root : RootFiniteFacts) (balance : RootBalan
 
 theorem actualRawSecond_error (root : RootFiniteFacts) (balance : RootBalanceFacts)
     (θ h : Anchor → ℝ) :
-    |CosinePolynomial.second HarmonicFourier.rawFrequencyReal
+    |Energy.Analytic.CosinePolynomial.second Energy.Harmonic.HarmonicFourier.rawFrequencyReal
         (candidateRawCoefficients Root.StressModel.weights actualDifference (radius^2)) θ h -
-      CosinePolynomial.second HarmonicFourier.rawFrequencyReal
+      Energy.Analytic.CosinePolynomial.second Energy.Harmonic.HarmonicFourier.rawFrequencyReal
         (candidateRawCoefficients proposalWeights proposalDifference
-          (Candidate.Input.proposedRadiusSquared : ℝ)) θ h| ≤
+          (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ)) θ h| ≤
       (1/10^14 : ℝ) * ∑ i, h i^2 := by
-  have hraw := HarmonicFourier.raw_second_error
+  have hraw := Energy.Harmonic.HarmonicFourier.raw_second_error
     (candidateRawCoefficients Root.StressModel.weights actualDifference (radius^2))
     (candidateRawCoefficients proposalWeights proposalDifference
-      (Candidate.Input.proposedRadiusSquared : ℝ)) θ h
+      (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ)) θ h
   have hcoef := actualRawCoefficient_error root balance
   have hsum : 0 ≤ ∑ i, h i^2 := Finset.sum_nonneg (fun i _ => sq_nonneg (h i))
   have hcoef' : 16 * mass
       (candidateRawCoefficients Root.StressModel.weights actualDifference (radius^2) -
         candidateRawCoefficients proposalWeights proposalDifference
-          (Candidate.Input.proposedRadiusSquared : ℝ)) ≤ (1/10^14 : ℝ) := by
+          (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ)) ≤ (1/10^14 : ℝ) := by
     norm_num at hcoef ⊢
     nlinarith
   calc
     _ ≤ 16 * mass
         (candidateRawCoefficients Root.StressModel.weights actualDifference (radius^2) -
           candidateRawCoefficients proposalWeights proposalDifference
-            (Candidate.Input.proposedRadiusSquared : ℝ)) * ∑ i, h i^2 := hraw
+            (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ)) * ∑ i, h i^2 := hraw
     _ ≤ (1/10^14 : ℝ) * ∑ i, h i^2 :=
       mul_le_mul_of_nonneg_right hcoef' hsum
 
@@ -490,12 +491,12 @@ theorem anchoredDirection_eq_of_zero (h : Anchor → ℝ) (hz : h 0 = 0) :
 
 theorem actualRawSecond_error_anchored (root : RootFiniteFacts) (balance : RootBalanceFacts)
     (θ : Anchor → ℝ) (h : Fin 11 → ℝ) :
-    |CosinePolynomial.second HarmonicFourier.rawFrequencyReal
+    |Energy.Analytic.CosinePolynomial.second Energy.Harmonic.HarmonicFourier.rawFrequencyReal
         (candidateRawCoefficients Root.StressModel.weights actualDifference (radius^2))
           θ (anchoredDirection h) -
-      CosinePolynomial.second HarmonicFourier.rawFrequencyReal
+      Energy.Analytic.CosinePolynomial.second Energy.Harmonic.HarmonicFourier.rawFrequencyReal
         (candidateRawCoefficients proposalWeights proposalDifference
-          (Candidate.Input.proposedRadiusSquared : ℝ)) θ (anchoredDirection h)| ≤
+          (DiskCovering.N16.Lower.Candidate.Input.proposedRadiusSquared : ℝ)) θ (anchoredDirection h)| ≤
       (1/10^14 : ℝ) * ∑ d, h d^2 := by
   simpa only [anchoredDirection_sq_sum] using
     actualRawSecond_error root balance θ (anchoredDirection h)
@@ -503,31 +504,31 @@ theorem actualRawSecond_error_anchored (root : RootFiniteFacts) (balance : RootB
 /-- A uniform rod-square response error, reusable by the independent scalar
 task without exposing or reproving the private response-row estimates. -/
 theorem actualRodSquared_error (root : RootFiniteFacts) (θ : Anchor → ℝ) (e : Edge) :
-    |sqDist (realization θ (Candidate.Input.edges e).1)
-        (realization θ (Candidate.Input.edges e).2) -
-      HarmonicFourier.quadratic (proposalDifference e) θ| ≤ 10*(1/10^20 : ℝ) := by
+    |sqDist (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).1)
+        (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).2) -
+      Energy.Harmonic.HarmonicFourier.quadratic (proposalDifference e) θ| ≤ 10*(1/10^20 : ℝ) := by
   have hcoeff := (rod_tensor_errors (actualDifference e) (proposalDifference e)
     (1/10^20 : ℝ) (by norm_num) (actual_difference_mass root e)
     (proposal_difference_mass e) (actual_difference_error root e)).1
   have hpair := pairing_bound
-    (HarmonicTensorBounds.quadratic (actualDifference e) -
-      HarmonicTensorBounds.quadratic (proposalDifference e))
+    (Energy.Harmonic.HarmonicTensorBounds.quadratic (actualDifference e) -
+      Energy.Harmonic.HarmonicTensorBounds.quadratic (proposalDifference e))
     (fun p : Anchor × Anchor => Real.cos (θ p.1 - θ p.2)) 1
     (fun p => Real.abs_cos_le_one _)
-  have hdiff : HarmonicFourier.quadratic (actualDifference e) θ -
-      HarmonicFourier.quadratic (proposalDifference e) θ =
+  have hdiff : Energy.Harmonic.HarmonicFourier.quadratic (actualDifference e) θ -
+      Energy.Harmonic.HarmonicFourier.quadratic (proposalDifference e) θ =
       ∑ p : Anchor × Anchor,
-        (HarmonicTensorBounds.quadratic (actualDifference e) -
-          HarmonicTensorBounds.quadratic (proposalDifference e)) p *
+        (Energy.Harmonic.HarmonicTensorBounds.quadratic (actualDifference e) -
+          Energy.Harmonic.HarmonicTensorBounds.quadratic (proposalDifference e)) p *
           Real.cos (θ p.1 - θ p.2) := by
-    simp only [HarmonicFourier.quadratic, HarmonicTensorBounds.quadratic,
-      HarmonicTensorBounds.tensor, Pi.sub_apply, sub_mul,
+    simp only [Energy.Harmonic.HarmonicFourier.quadratic, Energy.Harmonic.HarmonicTensorBounds.quadratic,
+      Energy.Harmonic.HarmonicTensorBounds.tensor, Pi.sub_apply, sub_mul,
       Finset.sum_sub_distrib, Fintype.sum_prod_type]
-  have hrod : sqDist (realization θ (Candidate.Input.edges e).1)
-      (realization θ (Candidate.Input.edges e).2) =
-      HarmonicFourier.quadratic (actualDifference e) θ :=
-    HarmonicFourier.rod_quadratic Candidate.Input.edges (fullResponse actualResponse) θ e
+  have hrod : sqDist (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).1)
+      (realization θ (DiskCovering.N16.Lower.Candidate.Input.edges e).2) =
+      Energy.Harmonic.HarmonicFourier.quadratic (actualDifference e) θ :=
+    Energy.Harmonic.HarmonicFourier.rod_quadratic DiskCovering.N16.Lower.Candidate.Input.edges (fullResponse actualResponse) θ e
   rw [hrod, hdiff]
   exact hpair.trans (by simpa only [mul_one] using hcoeff)
 
-end DiskCovering.N16.Candidate.QuinticResponseAnalysis
+end DiskCovering.N16.Lower.Candidate.QuinticResponseAnalysis

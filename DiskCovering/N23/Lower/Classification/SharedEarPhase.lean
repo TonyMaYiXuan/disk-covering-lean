@@ -10,9 +10,12 @@ public import DiskCovering.N23.Lower.Geometry.SharedEarPhaseLower
 The per-owner arc may be the original responsibility arc or that same
 owner's full footprint; its actual radial inequality is kept explicit. -/
 
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
+open Root (U U_pos)
+open DiskCovering.Geometry.Radial (sqDist_swap)
+open DiskCovering.Geometry.Basic (length length_le_of_sq_le vsub)
 
-open SupportCapacity SupportCapacityGeometry VoronoiStarBudget
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarBudget
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -53,13 +56,13 @@ theorem normal_phase_shadow_at (f : NormalFace D S) {a η : ℝ}
     apply D.witness_rod_upper
     rw [D.support_face_vertices]
     simp
-  have h := viewShare_le_E (Geometry.EarCurvature.closed_radial ha).2.2.1 hA hB
+  have h := viewShare_le_E (DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial ha).2.2.1 hA hB
     (D.support_witness_shadow_radius_at i hrad)
   have hc : edgeView D S f.val ≤ E U a (edgePhase D S f.val) := by
     rw [edgeView_opposite,edgePhase_opposite,normal_opposite D S f.val f.property]
     exact h
   exact (sub_le_sub_right hc _).trans
-    (Geometry.EarCurvature.pricedEnvelope_maximum .E ha hη (edgePhase_mem D S f.val))
+    (DiskCovering.N23.Lower.Geometry.EarCurvature.pricedEnvelope_maximum .E ha hη (edgePhase_mem D S f.val))
 
 theorem short_patch_phase_shadow_at (hz : ShellNeighbors D S)
     (f : PatchFace D S) (hf : ShortPatch D S hz f) {a b : ℝ}
@@ -68,8 +71,8 @@ theorem short_patch_phase_shadow_at (hz : ShellNeighbors D S)
       (D.boundary.owner (D.supportOwner (portEdge D S hz f.val 0)))))
     (hrad₁ : U*radialT U b ≤ length (D.center
       (D.boundary.owner (D.supportOwner (portEdge D S hz f.val 1))))) :
-    edgeView D S f.val ≤ Geometry.SharedEarPhase.phasePort a (edgePhase D S f.val)+
-      Geometry.SharedEarPhase.phasePort b (edgePhase D S f.val) := by
+    edgeView D S f.val ≤ DiskCovering.N23.Lower.Geometry.SharedEarPhase.phasePort a (edgePhase D S f.val)+
+      DiskCovering.N23.Lower.Geometry.SharedEarPhase.phasePort b (edgePhase D S f.val) := by
   let g := fun j : Fin 2 => D.centralBoundary.outsideFace (portEdge D S hz f.val j)
   have hend (j : Fin 2) : other f.val j ∈ (g j).val := by
     dsimp only [g]
@@ -88,7 +91,7 @@ theorem short_patch_phase_shadow_at (hz : ShellNeighbors D S)
     rw [chord_phase_reorder D S f.val 0 1 (by decide)]
     field_simp [U_pos.ne']
     exact le_rfl
-  exact Geometry.SharedEarPhase.short_ear_phase_bound ha hb (edgePhase_mem D S f.val)
+  exact DiskCovering.N23.Lower.Geometry.SharedEarPhase.short_ear_phase_bound ha hb (edgePhase_mem D S f.val)
     (D.support_witness_shadow_radius_at _ hrad₀) (D.support_witness_shadow_radius_at _ hrad₁)
     (D.witness_rod_upper (g 0) (hend 0)) (D.witness_rod_upper (g 0) (hear 0))
     (D.witness_rod_upper (g 1) (hear 1)) (D.witness_rod_upper (g 1) (hend 1)) hrod
@@ -101,9 +104,9 @@ theorem short_patch_phase_price_at (hz : ShellNeighbors D S)
     (hrad₁ : U*radialT U b ≤ length (D.center
       (D.boundary.owner (D.supportOwner (portEdge D S hz f.val 1))))) :
     edgeView D S f.val-η*edgePhase D S f.val ≤
-      Geometry.SharedEarShadow.port a+Geometry.SharedEarShadow.port b-
+      DiskCovering.N23.Lower.Geometry.SharedEarShadow.port a+DiskCovering.N23.Lower.Geometry.SharedEarShadow.port b-
         η/2+η^2/(16*(8/125 : ℝ)) :=
-  Geometry.SharedEarPhase.uniform_phase_price ha hb (edgePhase_mem D S f.val)
+  DiskCovering.N23.Lower.Geometry.SharedEarPhase.uniform_phase_price ha hb (edgePhase_mem D S f.val)
     (short_patch_phase_shadow_at D S hz f hf ha hb hrad₀ hrad₁)
 
 theorem shared_phase_budget (hz : ShellNeighbors D S)
@@ -114,8 +117,8 @@ theorem shared_phase_budget (hz : ShellNeighbors D S)
     1 ≤ (∑ f : NormalFace D S,pricedEnvelope .E U η
         (a (D.supportOwner (normalIndex D S f.val f.property))))+
       (∑ f : PatchFace D S,
-        (Geometry.SharedEarShadow.port (a (D.supportOwner (portEdge D S hz f.val 0)))+
-         Geometry.SharedEarShadow.port (a (D.supportOwner (portEdge D S hz f.val 1)))))+
+        (DiskCovering.N23.Lower.Geometry.SharedEarShadow.port (a (D.supportOwner (portEdge D S hz f.val 0)))+
+         DiskCovering.N23.Lower.Geometry.SharedEarShadow.port (a (D.supportOwner (portEdge D S hz f.val 1)))))+
       (2-(Fintype.card (PatchFace D S) : ℝ)/2)*η+
       (Fintype.card (PatchFace D S) : ℝ)*η^2/(16*(8/125 : ℝ)) := by
   have hn := Finset.sum_le_sum (fun f (_ : f ∈ (Finset.univ : Finset (NormalFace D S))) =>
@@ -137,4 +140,4 @@ theorem shared_phase_budget (hz : ShellNeighbors D S)
 
 end OriginEarStar
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

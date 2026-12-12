@@ -5,8 +5,8 @@ meta import DiskCovering.N24.Lower.B15.Stride.AngularBoxes
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Stride.Angular
-open Cells RadialCost
+namespace DiskCovering.N24.Lower.B15.Stride.Angular
+open DiskCovering.N24.Lower.B15.Stride.Cells DiskCovering.N24.Lower.B15.Stride.RadialCost
 open scoped BigOperators
 noncomputable section
 
@@ -15,13 +15,13 @@ def gapSample (c : Cell) (β : List ℕ) (j : ℕ) :=
   (β.map (fun h=>vertex c h (j+1)-vertex c h j)).sum/(degree c:ℚ)
 
 private theorem avg_add {d m : ℕ} (x : Fin m→ℝ) (f g : (Fin d→Fin m)→ℝ) :
-    Polar.average x (fun s=>f s+g s)=Polar.average x f+Polar.average x g := by
-  simp [Polar.average,mul_add,Finset.sum_add_distrib]
+    DiskCovering.N24.Lower.B15.Stride.Polar.average x (fun s=>f s+g s)=DiskCovering.N24.Lower.B15.Stride.Polar.average x f+DiskCovering.N24.Lower.B15.Stride.Polar.average x g := by
+  simp [DiskCovering.N24.Lower.B15.Stride.Polar.average,mul_add,Finset.sum_add_distrib]
 
 theorem mean_upper (c : Cell) (y : ℕ→ℝ) (x : Fin (m c)→ℝ) (positive : ∀ h,0≤x h)
     (total : ∑ h,x h=1) (rep : ∀ j,y j=∑ h,x h*(vertex c h.val j:ℝ)) (p : Pair) :
     Real.cos (2*Real.pi*(y (ports c p).2-y (ports c p).1))≤
-      Polar.average (d:=degree c) x (fun s=>(co c (labels s) p:ℝ)) := by
+      DiskCovering.N24.Lower.B15.Stride.Polar.average (d:=degree c) x (fun s=>(co c (labels s) p:ℝ)) := by
   let t:=template c p
   let q:=fun h : Fin (m c)=>middle t (classOf c p h.val)
   let U:ℝ:=Real.pi*(origin t:ℝ)
@@ -45,19 +45,19 @@ theorem mean_upper (c : Cell) (y : ℕ→ℝ) (x : Fin (m c)→ℝ) (positive : 
       ←rep r,←rep l,mul_one]
     ring
   rw [←phaseForm]
-  apply (Polar.mean_upper (d:=degree c) x v positive total U R hR hr).trans
-  have narrow:=Polar.mono x positive (fun s=>sample_bound c p s)
-  rw [avg_add,Polar.constant x total] at narrow
+  apply (DiskCovering.N24.Lower.B15.Stride.Polar.mean_upper (d:=degree c) x v positive total U R hR hr).trans
+  have narrow:=DiskCovering.N24.Lower.B15.Stride.Polar.mono x positive (fun s=>sample_bound c p s)
+  rw [avg_add,DiskCovering.N24.Lower.B15.Stride.Polar.constant x total] at narrow
   exact narrow
 
 private theorem coordinate {m d : ℕ} (x : Fin m→ℝ) (total : ∑ i,x i=1)
     (f : Fin m→ℝ) (k : Fin d) :
-    Polar.average x (fun s=>f (s k))=∑ j,x j*f j := by
+    DiskCovering.N24.Lower.B15.Stride.Polar.average x (fun s=>f (s k))=∑ j,x j*f j := by
   let g (i : Fin d) (j : Fin m):=if i=k then f j else 1
   have left (s : Fin d→Fin m) : (∏ i,g i (s i))=f (s k) := by simp [g]
   have right (i : Fin d) : (∑ j,x j*g i j)=if i=k then ∑ j,x j*f j else 1 := by
     by_cases h:i=k <;> simp [g,h,total]
-  have E:=Polar.expectation_mul x g
+  have E:=DiskCovering.N24.Lower.B15.Stride.Polar.expectation_mul x g
   simp_rw [left,right] at E
   simpa [Finset.prod_ite] using E
 
@@ -65,7 +65,7 @@ private theorem positiveDegree : ∀ c : Cell,0<degree c := by native_decide
 
 theorem mean_gap (c : Cell) (y : ℕ→ℝ) (x : Fin (m c)→ℝ) (total : ∑ i,x i=1)
     (rep : ∀ j,y j=∑ h,x h*(vertex c h.val j:ℝ)) (j : ℕ) :
-    y (j+1)-y j=Polar.average (d:=degree c) x (fun β=>(gapSample c (labels β) j:ℝ)) := by
+    y (j+1)-y j=DiskCovering.N24.Lower.B15.Stride.Polar.average (d:=degree c) x (fun β=>(gapSample c (labels β) j:ℝ)) := by
   let f (h : Fin (m c)) : ℝ := (vertex c h.val (j+1):ℝ)-(vertex c h.val j:ℝ)
   have one (β : Fin (degree c)→Fin (m c)) :
       (gapSample c (labels β) j:ℝ)=(1/(degree c:ℝ))*(∑ k,f (β k)) := by
@@ -74,10 +74,10 @@ theorem mean_gap (c : Cell) (y : ℕ→ℝ) (x : Fin (m c)→ℝ) (total : ∑ i
   have eliminate : (∑ h,x h*f h)=y (j+1)-y j := by
     simp [f,mul_sub,Finset.sum_sub_distrib,←rep]
   simp_rw [one]
-  rw [Polar.scale,Polar.sum_average]
+  rw [DiskCovering.N24.Lower.B15.Stride.Polar.scale,DiskCovering.N24.Lower.B15.Stride.Polar.sum_average]
   simp_rw [coordinate x total f]
   rw [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,eliminate]
   field_simp [d0]
 
 end
-end DiskCovering.N24.B15.Stride.Angular
+end DiskCovering.N24.Lower.B15.Stride.Angular

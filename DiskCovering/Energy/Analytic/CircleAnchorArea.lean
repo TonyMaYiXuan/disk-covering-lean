@@ -10,10 +10,11 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-! Area of an ordered unit-circle anchor cycle, with a lower bound from
 closed angle gaps and an upper bound from a signed diagonal price. -/
 
-namespace DiskCovering.CircleAnchorArea
+namespace DiskCovering.Energy.Analytic.CircleAnchorArea
+open Geometry.Basic (cross sqNorm)
 
 open scoped BigOperators
-open Energy GramDomination
+open DiskCovering.Energy.Graph Graph.GramDomination
 
 variable {b : ℕ}
 
@@ -410,4 +411,4 @@ theorem area_le_of_quad (next : Fin b → Fin b) (scale : ℚ)
 
 
 end
-end DiskCovering.CircleAnchorArea
+end DiskCovering.Energy.Analytic.CircleAnchorArea

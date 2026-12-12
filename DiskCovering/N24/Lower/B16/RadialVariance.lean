@@ -5,8 +5,8 @@ meta import DiskCovering.N24.Lower.B16.RadialTensor
 
 @[expose] public section
 
-namespace DiskCovering.N24.B16.RadialVariance
-open SparseTrivariate
+namespace DiskCovering.N24.Lower.B16.RadialVariance
+open DiskCovering.N24.Lower.Exact.SparseTrivariate
 
 abbrev Poly := List Term
 private def H : Poly := [⟨1,1,0,0⟩]
@@ -35,8 +35,8 @@ private theorem factor_sign : equalCheck N (mul (mul (pow H 2) S) N₀)=true := 
 private theorem factor_square : equalCheck B
     (mul (mul (mul (pow H 4) (pow S 2)) (pow (sub (constant 1) T) 2)) P)=true := by native_decide
 
-private theorem sign_tensor : RadialTensor.check N₀ 6 5 5=true := by native_decide
-private theorem square_tensor : RadialTensor.check P 10 10 80=true := by native_decide
+private theorem sign_tensor : DiskCovering.N24.Lower.B16.RadialTensor.check N₀ 6 5 5=true := by native_decide
+private theorem square_tensor : DiskCovering.N24.Lower.B16.RadialTensor.check P 10 10 80=true := by native_decide
 
 section Formulas
 variable {K : Type*} [CommRing K]
@@ -52,13 +52,13 @@ end Formulas
 private theorem sign_value (h s t : ℝ) :
     eval N h s t=signPoly ((1+h)^2) (1+h*s) (1+h*s*t) := by
   simp [N,coefA,mid,U,V,Q,H,S,T,uv,signPoly,A,middle,eval_add,eval_sub,eval_mul,eval_pow,
-    eval_constant,eval,Term.eval]; ring
+    eval_constant,eval,DiskCovering.N24.Lower.Exact.SparseTrivariate.Term.eval]; ring
 
 private theorem square_value (h s t : ℝ) :
     eval B h s t=squarePoly ((1+h)^2) (1+h*s) (1+h*s*t) := by
   rw [B,eval_sub,eval_pow,sign_value]
   simp [squarePoly,mid,U,V,Q,H,S,T,side,uv,middle,radicand,eval_add,eval_sub,eval_mul,eval_pow,
-    eval_constant,eval,Term.eval]; ring
+    eval_constant,eval,DiskCovering.N24.Lower.Exact.SparseTrivariate.Term.eval]; ring
 
 /-- Entire tensor, including boundary points h=0, s=0 and t=1. The checked
 factorization removes their forced zero factors before testing positivity. -/
@@ -67,15 +67,15 @@ theorem whole_box {h s t : ℝ} (hh : h∈Set.Icc (0:ℝ) (2/7))
     0≤signPoly ((1+h)^2) (1+h*s) (1+h*s*t) ∧
     0≤squarePoly ((1+h)^2) (1+h*s) (1+h*s*t) := by
   have Hbox : (7/2)*h∈Set.Icc (0:ℝ) 1 := ⟨by linarith [hh.1],by linarith [hh.2]⟩
-  have pos₁:=RadialTensor.sound _ _ _ _ sign_tensor Hbox hs ht
-  have pos₂:=RadialTensor.sound _ _ _ _ square_tensor Hbox hs ht
+  have pos₁:=DiskCovering.N24.Lower.B16.RadialTensor.sound _ _ _ _ sign_tensor Hbox hs ht
+  have pos₂:=DiskCovering.N24.Lower.B16.RadialTensor.sound _ _ _ _ square_tensor Hbox hs ht
   rw [show (2/7:ℝ)*(7/2*h)=h by ring] at pos₁ pos₂
   have E₁:=equalCheck_sound factor_sign h s t
   have E₂:=equalCheck_sound factor_square h s t
   simp only [eval_mul,eval_pow,eval_sub,eval_constant] at E₁ E₂
-  have eh : eval H h s t=h := by simp [H,eval,Term.eval]
-  have es : eval S h s t=s := by simp [S,eval,Term.eval]
-  have et : eval T h s t=t := by simp [T,eval,Term.eval]
+  have eh : eval H h s t=h := by simp [H,eval,DiskCovering.N24.Lower.Exact.SparseTrivariate.Term.eval]
+  have es : eval S h s t=s := by simp [S,eval,DiskCovering.N24.Lower.Exact.SparseTrivariate.Term.eval]
+  have et : eval T h s t=t := by simp [T,eval,DiskCovering.N24.Lower.Exact.SparseTrivariate.Term.eval]
   rw [eh,es,sign_value] at E₁
   rw [eh,es,et,square_value] at E₂
   constructor
@@ -101,4 +101,4 @@ theorem ordered {h u v : ℝ} (hh : 0<h) (hu : h≤2/7) (low : 1≤v) (order : v
     have b : 1+h*s*t=v := by dsimp [s,t];field_simp [hh.ne',uh.ne'];ring
     simpa only [a,b] using whole_box (h:=h) ⟨hh.le,hu⟩ sb tb
 
-end DiskCovering.N24.B16.RadialVariance
+end DiskCovering.N24.Lower.B16.RadialVariance

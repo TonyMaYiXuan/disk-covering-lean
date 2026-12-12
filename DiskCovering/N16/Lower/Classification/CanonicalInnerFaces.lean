@@ -10,11 +10,13 @@ public import DiskCovering.N16.Lower.Classification.BoundaryAngleWeight
 /-! Canonical internal face rows are exactly the original actual III faces,
 transported through the anchor-aligned site bijection. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (BoundaryCircumcenter FourPointCocircular length sqNorm)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
 open DiskCovering.N16.Root
 
-open Classification.Model
+open DiskCovering.N16.Lower.Classification.Model
 
 noncomputable section
 
@@ -146,4 +148,4 @@ theorem CyclicBoundaryOwnerWalk.canonical_inner_faces_reindex
     exact hvalues.symm
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

@@ -5,8 +5,8 @@ public import DiskCovering.Exact.Root.BoundedCompositions
 
 @[expose] public section
 
-namespace DiskCovering.N24.B15.Circle.CountEnvelope
-open Exact.BoundedCompositions
+namespace DiskCovering.N24.Lower.B15.Circle.CountEnvelope
+open Exact.Root.BoundedCompositions
 open scoped BigOperators
 variable {ports : ℕ}
 
@@ -92,4 +92,4 @@ theorem positive (lower : ℕ → (Fin ports → ℕ) → ℤ) (depth : ℕ)
   rw [expect_const x h1] at htop
   exact htop.trans (chain _ le_rfl)
 
-end DiskCovering.N24.B15.Circle.CountEnvelope
+end DiskCovering.N24.Lower.B15.Circle.CountEnvelope

@@ -9,9 +9,11 @@ public import DiskCovering.N23.Lower.Geometry.SharedOwnerLens
 chord. The two arcsines are angles of one triangle with sides s,l,3;
 the common altitude proves their exact arccosine sum. -/
 
-namespace DiskCovering.N23.Geometry.SharedEarTriangleSplit
+namespace DiskCovering.N23.Lower.Geometry.SharedEarTriangleSplit
+open Root (U U_pos)
+open DiskCovering.Geometry.Basic (length)
 
-open SupportCapacity SupportCapacityGeometry VectorAngle
+open Energy.SupportCapacity Energy.SupportCapacity.SupportCapacityGeometry DiskCovering.Geometry.Basic.VectorAngle
 noncomputable section
 
 def nearPart (s l : ℝ) : ℝ := (9+s^2-l^2)/6
@@ -77,7 +79,7 @@ theorem arcsin_sum {s l : ℝ} (hs : 1 < s) (hsup : s ≤ 3/2)
   exact he.symm
 
 def capacity (s t b c : ℝ) : ℝ :=
-  (2*Real.arcsin (SharedOwnerLens.ratio s t)+
+  (2*Real.arcsin (DiskCovering.N23.Lower.Geometry.SharedOwnerLens.ratio s t)+
     triangleAngle s (radialT U b-1)+Real.arcsin (1/(radialT U b-1))+
     triangleAngle s (radialT U c-1)+Real.arcsin (1/(radialT U c-1)))/(4*Real.pi)
 
@@ -92,12 +94,12 @@ theorem bound {O A H S K B W₀ W₁ : Point} {s t b c : ℝ}
     (hW₀A : sqDist W₀ A ≤ U^2) (hW₀H : sqDist W₀ H ≤ U^2)
     (hW₁K : sqDist W₁ K ≤ U^2) (hW₁B : sqDist W₁ B ≤ U^2)
     (hAS : edgeLength S A ≤ 2*U) (hSB : edgeLength S B ≤ 2*U)
-    (hleft : SignedAngle.turn A H+SignedAngle.turn H S=SignedAngle.turn A S)
-    (hright : SignedAngle.turn S K+SignedAngle.turn K B=SignedAngle.turn S B)
-    (hmerge : angle H K ≤ 2*Real.arcsin (SharedOwnerLens.ratio s t)) :
-    |SignedAngle.turn A S+SignedAngle.turn S B| ≤ capacity s t b c := by
-  have hTb := EarCurvature.closed_radial hb
-  have hTc := EarCurvature.closed_radial hc
+    (hleft : DiskCovering.Geometry.Basic.SignedAngle.turn A H+DiskCovering.Geometry.Basic.SignedAngle.turn H S=DiskCovering.Geometry.Basic.SignedAngle.turn A S)
+    (hright : DiskCovering.Geometry.Basic.SignedAngle.turn S K+DiskCovering.Geometry.Basic.SignedAngle.turn K B=DiskCovering.Geometry.Basic.SignedAngle.turn S B)
+    (hmerge : angle H K ≤ 2*Real.arcsin (DiskCovering.N23.Lower.Geometry.SharedOwnerLens.ratio s t)) :
+    |DiskCovering.Geometry.Basic.SignedAngle.turn A S+DiskCovering.Geometry.Basic.SignedAngle.turn S B| ≤ capacity s t b c := by
+  have hTb := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hb
+  have hTc := DiskCovering.N23.Lower.Geometry.EarCurvature.closed_radial hc
   have hLb : 2 < radialT U b-1 := by linarith only [hTb.2.2.1]
   have hLc : 2 < radialT U c-1 := by linarith only [hTc.2.2.1]
   have hLbup : radialT U b-1 < 23/8 := by linarith only [hTb.2.1]
@@ -106,7 +108,7 @@ theorem bound {O A H S K B W₀ W₁ : Point} {s t b c : ℝ}
   obtain ⟨hp₁,hpS₁,hq₁,_,hqL₁⟩ := split_bounds hs hsup hLc hLcup
   have hqScaled₀ := mul_lt_mul_of_pos_left hqL₀ U_pos
   have hqScaled₁ := mul_lt_mul_of_pos_left hqL₁ U_pos
-  have h := SharedEarPatchPair.split_bound U_pos
+  have h := DiskCovering.N23.Lower.Geometry.SharedEarPatchPair.split_bound U_pos
     (mul_nonneg U_pos.le hp₀.le) (mul_nonneg U_pos.le hq₀.le)
     (mul_nonneg U_pos.le hp₁.le) (mul_nonneg U_pos.le hq₁.le)
     (show 0 < U*nearPart s (radialT U b-1)+U*(2-nearPart s (radialT U b-1)) by nlinarith only [U_pos])
@@ -134,4 +136,4 @@ theorem bound {O A H S K B W₀ W₁ : Point} {s t b c : ℝ}
   linarith only [hbAngle,hcAngle]
 
 end
-end DiskCovering.N23.Geometry.SharedEarTriangleSplit
+end DiskCovering.N23.Lower.Geometry.SharedEarTriangleSplit

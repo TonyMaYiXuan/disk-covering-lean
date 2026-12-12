@@ -13,15 +13,17 @@ support face of one ring edge.  The finite checks below concern only the
 already proved four/five/six vertex templates; no position, orientation,
 or symmetry condition is imposed on the centers of a competitor. -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open DiskCovering.Geometry.Basic (length)
 
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.FiniteTriangleFan
+open DiskCovering.Geometry.UnitDiskVoronoi
+open DiskCovering.N17.Lower.Geometry.FiniteTriangleFan DiskCovering.Geometry.FiniteComplex.FiniteTriangleFan
 open scoped BigOperators Classical
 
 noncomputable section
 
 namespace SupportedCycle
+open DiskCovering.Geometry.Basic (length)
 
 variable {ρ : ℝ} {G : PreparedCover ρ} (S : SupportedCycle G)
 
@@ -69,23 +71,23 @@ private theorem five_pair_one_iff (h : S.cycle.length = 5) (u v : Fin 5)
     (S.siteOfLength_covers h) triangles5 triangles5_slots u v,hm]
   exact fanMultiplicity5_one pivot u v hne
 
-private theorem six_pair_one_iff_of_check (hc : Kernel6Certificate.check = true) (h : S.cycle.length = 6) (u v : Fin 6)
+private theorem six_pair_one_iff_of_check (hc : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) (h : S.cycle.length = 6) (u v : Fin 6)
     (hne : u ≠ v) :
     (((innerVoronoiFaces G.centers).filter
       (fun f => S.siteOfLength h u ∈ f.val ∧ S.siteOfLength h v ∈ f.val)).card = 1 ↔
       u = finRotate 6 v ∨ v = finRotate 6 u) := by
   obtain ⟨kind,shift,reflected,hmatch⟩ :=
-    Kernel6Certificate.sound_of_check hc _ (S.six_admissible h)
-  have hm : Kernel6Certificate.multiplicity (S.sixState h) u v =
-      Kernel6Certificate.multiplicity (templateState kind shift reflected) u v := by
-    unfold Kernel6Certificate.multiplicity
+    DiskCovering.N17.Lower.Classification.Kernel6Certificate.sound_of_check hc _ (S.six_admissible h)
+  have hm : DiskCovering.N17.Lower.Classification.Kernel6Certificate.multiplicity (S.sixState h) u v =
+      DiskCovering.N17.Lower.Classification.Kernel6Certificate.multiplicity (templateState kind shift reflected) u v := by
+    unfold DiskCovering.N17.Lower.Classification.Kernel6Certificate.multiplicity
     apply congrArg Finset.card
     apply Finset.filter_congr
     intro j _
     have hp : templateState kind shift reflected j ≠ 0 ↔ S.sixState h j ≠ 0 := by
-      by_cases ht : ∃ k : Fin 4, vertices (Kernel6Certificate.slots j) =
-          (vertices (Kernel6Certificate.template kind k)).image
-            (Kernel6Certificate.dihedral shift reflected)
+      by_cases ht : ∃ k : Fin 4, vertices (DiskCovering.N17.Lower.Classification.Kernel6Certificate.slots j) =
+          (vertices (DiskCovering.N17.Lower.Classification.Kernel6Certificate.template kind k)).image
+            (DiskCovering.N17.Lower.Classification.Kernel6Certificate.dihedral shift reflected)
       · simp [templateState,ht,(hmatch j).mpr ht]
       · have hs : ¬ S.sixState h j ≠ 0 := fun hs => ht ((hmatch j).mp hs)
         simp [templateState,ht,hs]
@@ -95,7 +97,7 @@ private theorem six_pair_one_iff_of_check (hc : Kernel6Certificate.check = true)
 
 /-- A pair of distinct inner sites has exactly one actual III face if and
 only if it is an edge of this competitor's supported Hamiltonian ring. -/
-theorem inner_pair_one_iff_of_check (hc : Kernel6Certificate.check = true) (u v : Fin S.cycle.length) (hne : u ≠ v) :
+theorem inner_pair_one_iff_of_check (hc : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) (u v : Fin S.cycle.length) (hne : u ≠ v) :
     (((innerVoronoiFaces G.centers).filter
       (fun f => S.cycle.vertex u ∈ f.val ∧ S.cycle.vertex v ∈ f.val)).card = 1 ↔
       u = finRotate S.cycle.length v ∨ v = finRotate S.cycle.length u) := by
@@ -120,7 +122,7 @@ theorem inner_pair_one_iff_of_check (hc : Kernel6Certificate.check = true) (u v 
   · have ht := S.six_pair_one_iff_of_check hc h (finCongr h u) (finCongr h v) (cast_ne h)
     simpa only [siteOfLength,Equiv.symm_apply_apply,cast_adj h] using ht
 
-theorem inner_boundary_on_ring_of_check (hc : Kernel6Certificate.check = true) {u v : Fin 17} (he : (u,v) ∈ G.innerBoundary) :
+theorem inner_boundary_on_ring_of_check (hc : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) {u v : Fin 17} (he : (u,v) ∈ G.innerBoundary) :
     ∃ i : Fin S.cycle.length,
       s(u,v) = s(S.cycle.vertex i,S.cycle.vertex (finRotate S.cycle.length i)) := by
   obtain ⟨hu,hv⟩ := G.inner_boundary_vertices he
@@ -140,7 +142,7 @@ theorem inner_boundary_on_ring_of_check (hc : Kernel6Certificate.check = true) {
 
 /-- The full reduced III boundary is exactly the chosen original directed
 cycle, including its orientation.  Extra boundary components are excluded. -/
-theorem inner_boundary_eq_cycle_of_check (hc : Kernel6Certificate.check = true) :
+theorem inner_boundary_eq_cycle_of_check (hc : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) :
     G.innerBoundary = Finset.univ.image (fun i : Fin S.cycle.length =>
       (S.cycle.vertex i,S.cycle.vertex (finRotate S.cycle.length i))) := by
   ext e
@@ -265,7 +267,7 @@ def supportMixed (i : Fin S.cycle.length) : G.MixedFace :=
     ⟨G.boundary.owner (S.support i),S.owner_mem i,S.support_owner_outer i⟩⟩
 
 /-- Every BII face, with its original witness, is one selected support. -/
-theorem outer_face_inner_edge_is_support_of_check (hc : Kernel6Certificate.check = true) (g : G.Face)
+theorem outer_face_inner_edge_is_support_of_check (hc : DiskCovering.N17.Lower.Classification.Kernel6Certificate.check = true) (g : G.Face)
     (hg : g ∉ innerVoronoiFaces G.centers) (u v : Fin 17)
     (hu : G.InnerSite u) (hv : G.InnerSite v) (hne : u ≠ v)
     (hug : u ∈ g.val) (hvg : v ∈ g.val) :
@@ -288,4 +290,4 @@ theorem outer_face_inner_edge_is_support_of_check (hc : Kernel6Certificate.check
 
 end SupportedCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

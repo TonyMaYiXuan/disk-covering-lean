@@ -8,11 +8,12 @@ public import DiskCovering.Geometry.FiniteComplex.FinitePathInner
 /-! Relate original actual face rows to consecutive vertices of the same
 input's boundary-neighbor path. -/
 
-namespace DiskCovering.N16.Classification
+namespace DiskCovering.N16.Lower.Classification
+open Geometry.Basic (length)
 
 open DiskCovering.N16.Root
 
-open DiskCovering.N16 DiskCovering.N16.Classification.Model
+open Root DiskCovering.N16.Lower.Classification.Model
 open scoped Classical
 
 noncomputable section
@@ -98,7 +99,7 @@ theorem twoCore_guard_inner_link_pair (ρ : ℝ) (s : TwoCoreInput ρ)
         {twoCoreInnerSite ρ s n hn i,twoCoreInnerSite ρ s n hn (next i)} := by
   classical
   obtain ⟨k,hk,ha',hb'⟩ :=
-    DiskCovering.FinitePathInner.index_of_consecutive_pair (s.link v) a b hpair
+    Geometry.FiniteComplex.FinitePathInner.index_of_consecutive_pair (s.link v) a b hpair
   have hne : a ≠ b := by
     intro he
     have hget : (s.link v)[k]'(by omega) = (s.link v)[k+1]'hk :=
@@ -127,4 +128,4 @@ theorem twoCore_guard_inner_link_pair (ρ : ℝ) (s : TwoCoreInput ρ)
   exact ⟨h,hj,hface,hset⟩
 
 end
-end DiskCovering.N16.Classification
+end DiskCovering.N16.Lower.Classification

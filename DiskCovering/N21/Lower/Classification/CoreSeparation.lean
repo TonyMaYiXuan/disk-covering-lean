@@ -14,18 +14,19 @@ other side of each edge.  A point too close to the origin would force that
 same face to be III by its common circumcenter disk, a contradiction.
 -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (blend length)
 
-open UnitDiskVoronoi
+open Geometry.UnitDiskVoronoi
 noncomputable section
 
 namespace StrictVoronoiCover
 
 theorem IIIboundary_segment_ne_origin {R : ℝ} (D : StrictVoronoiCover R)
     (hR : R ≤ (upperRadius : ℝ)) (e : Fin D.m × Fin D.m)
-    (he : e ∈ D.IIIboundary) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    (he : e ∈ (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary D)) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     blend t (D.center e.1) (D.center e.2) ≠ (0,0) :=
-  D.IIIboundary_segment_ne_origin_of_third (D.rho_third hR) e he ht0 ht1
+  (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.IIIboundary_segment_ne_origin_of_third D) (D.rho_third hR) e he ht0 ht1
 
 namespace ActualSupportedCycle
 
@@ -48,4 +49,4 @@ end ActualSupportedCycle
 
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification

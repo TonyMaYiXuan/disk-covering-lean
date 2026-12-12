@@ -11,10 +11,10 @@ has a patch face, all other edges have two.  The proof uses the true
 empty-circle orientation and the complete original face set.
 -/
 
-namespace DiskCovering.CentralPatchIncidence
+namespace DiskCovering.Geometry.CentralPatch.CentralPatchIncidence
 
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation
-open CentralPatchBoundary FiniteBoundaryIntegral
+open DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization UnitDiskVoronoi.VoronoiFaceOrientation
+open DiskCovering.Geometry.CentralPatch.CentralPatchBoundary FiniteComplex.FiniteBoundaryIntegral
 open scoped Classical
 noncomputable section
 
@@ -68,7 +68,7 @@ theorem pair_card_one_of_rim {n : ℕ} {c : Fin n→Point} {r : ℝ}
     constructor
     · intro hg
       have hh:=Finset.mem_filter.mp hg
-      have hor:= (directed_or_swap_iff (VoronoiInteriorLink.siteGraph c)
+      have hor:= (directed_or_swap_iff (UnitDiskVoronoi.VoronoiInteriorLink.siteGraph c)
         (positiveTriangle g) (positiveTriangle_valid h g) a b).mpr
         ⟨hab,by simpa only [positiveTriangle_vertices] using hh.2.1,
           by simpa only [positiveTriangle_vertices] using hh.2.2⟩
@@ -94,7 +94,7 @@ theorem rim_of_pair_card_one {n : ℕ} {c : Fin n→Point} {r : ℝ}
   obtain ⟨f,hf⟩:=Finset.card_eq_one.mp hc
   have hfm : f∈pairFaces c Q a b := by rw [hf]; simp
   have hfm':=Finset.mem_filter.mp hfm
-  have hor:= (directed_or_swap_iff (VoronoiInteriorLink.siteGraph c)
+  have hor:= (directed_or_swap_iff (UnitDiskVoronoi.VoronoiInteriorLink.siteGraph c)
     (positiveTriangle f) (positiveTriangle_valid h f) a b).mpr
     ⟨hab,by simpa only [positiveTriangle_vertices] using hfm'.2.1,
       by simpa only [positiveTriangle_vertices] using hfm'.2.2⟩
@@ -141,7 +141,7 @@ theorem pair_card {n : ℕ} {c : Fin n→Point} {r : ℝ}
     have hu:=pair_card_le_two h Q hab
     omega
 
-theorem _root_.DiskCovering.CentralPatchBoundary.Data.rim_pair_iff_cycle
+theorem _root_.DiskCovering.Geometry.CentralPatch.CentralPatchBoundary.Data.rim_pair_iff_cycle
     {n : ℕ} {c : Fin n→Point} {Q : Finset (Fin n)}
     (D : Data c Q) (a b : Fin n) :
     ((a,b)∈rim c Q ∨ (b,a)∈rim c Q) ↔
@@ -162,4 +162,4 @@ abbrev Data.rim_pair_iff_cycle := @CentralPatchBoundary.Data.rim_pair_iff_cycle
 
 
 end
-end DiskCovering.CentralPatchIncidence
+end DiskCovering.Geometry.CentralPatch.CentralPatchIncidence

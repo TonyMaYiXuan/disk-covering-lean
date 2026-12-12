@@ -5,6 +5,8 @@ public import DiskCovering.N26.Upper.Transport
 @[expose] public section
 
 namespace DiskCovering.N26.Upper
+open DiskCovering.N26.Root (centersAt anchorsAt configuration)
+open Geometry.Basic (sqNorm)
 noncomputable section
 
 def base (s : Fin 4) : Fin 16 := ⟨s.val,by omega⟩

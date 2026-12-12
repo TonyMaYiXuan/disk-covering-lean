@@ -8,9 +8,12 @@ public import DiskCovering.Geometry.Circle.CircleIntersection
 @[expose] public section
 
 namespace DiskCovering.N16.Upper
+open Root (ImportRegular exactRoot import_B_contacts import_C_contacts import_I_contacts import_J_contacts import_Q_contacts import_outer_circles)
+open Geometry.Basic (InTriangle cross disk_contains_barycentric sqNorm sqNorm_scale vsmul)
+open Geometry.Circle (sqDist_scale)
 
 open DiskCovering.N16.Root
-open MeshCertificate
+open Geometry.Rod.MeshCertificate
 noncomputable section
 
 def rawVertices (root : ExactRoot) : Fin 11 → Point :=
@@ -35,11 +38,11 @@ theorem vertex_origin : vertices 0 = (0,0) := by
   simp [vertices,rawVertices,pointO,vsmul]
 
 theorem anchor_axis_A : anchors 0 = (1,0) := by
-  have hr : radius*exactRoot.R = 1 := by simpa only [radius] using exactRoot.radius_mul_R
+  have hr : radius*exactRoot.R = 1 := by simpa only [radius, Root.radius] using exactRoot.radius_mul_R
   simp [anchors,Input.quarterAnchors,vertices,rawVertices,pointA,vsmul,hr]
 
 theorem anchor_axis_E : anchors 3 = (0,1) := by
-  have hr : radius*exactRoot.R = 1 := by simpa only [radius] using exactRoot.radius_mul_R
+  have hr : radius*exactRoot.R = 1 := by simpa only [radius, Root.radius] using exactRoot.radius_mul_R
   simp [anchors,Input.quarterAnchors,vertices,rawVertices,pointE,vsmul,hr]
 
 private theorem normalized_bound {p q : Point} (hp : sqDist p q ≤ 1) :
@@ -50,7 +53,7 @@ private theorem normalized_bound {p q : Point} (hp : sqDist p q ≤ 1) :
 theorem anchors_unit (h : ExactUpperFacts) (i : Fin 4) : sqNorm (anchors i) = 1 := by
   have hw := (import_outer_circles exactRoot h.regular).1
   have hv := (import_outer_circles exactRoot h.regular).2
-  have hr : radius*exactRoot.R = 1 := by simpa only [radius] using exactRoot.radius_mul_R
+  have hr : radius*exactRoot.R = 1 := by simpa only [radius, Root.radius] using exactRoot.radius_mul_R
   fin_cases i
   · change sqNorm (anchors 0) = 1
     rw [anchor_axis_A]; norm_num [sqNorm]
@@ -113,7 +116,7 @@ theorem region_vertex_bounds (h : ExactUpperFacts) (k : Fin 12) (j : Fin 3) :
   have hqL := h.slack 1
   simp only [Input.slackVertices] at hqU hqL
   fin_cases k <;> fin_cases j <;>
-    simp [Input.faces,Input.owners,Face.vertex,vertices,rawVertices,
+    simp [Input.faces,Input.owners,Geometry.Rod.MeshCertificate.Face.vertex,vertices,rawVertices,
       centers,rawCenters] at *
   all_goals first
     | simpa only [innerI] using hiT
@@ -140,7 +143,7 @@ theorem region_vertex_bounds (h : ExactUpperFacts) (k : Fin 12) (j : Fin 3) :
     | exact hqL
 
 theorem final_regions_cover (h : ExactUpperFacts) {p : Point}
-    (hp : MeshCertificate.Contains vertices Input.final p) :
+    (hp : Geometry.Rod.MeshCertificate.Contains vertices Input.final p) :
     ∃ i, sqDist p (centers i) ≤ radius^2 := by
   obtain ⟨f,hf,hp⟩ := hp
   rw [Input.final_faces] at hf
@@ -153,15 +156,15 @@ theorem final_regions_cover (h : ExactUpperFacts) {p : Point}
     p (centers (Input.owners k)) radius hw hs hx hy
   intro j
   have hh := region_vertex_bounds h k j
-  fin_cases j <;> simpa [Face.vertex] using hh
+  fin_cases j <;> simpa [Geometry.Rod.MeshCertificate.Face.vertex] using hh
 
 theorem fan_triangle_mem_initial (i : Fin 3) {p : Point}
     (hp : InTriangle (0,0) (anchors ⟨i.val,by omega⟩) (anchors ⟨i.val+1,by omega⟩) p) :
-    MeshCertificate.Contains vertices Input.initial p := by
+    Geometry.Rod.MeshCertificate.Contains vertices Input.initial p := by
   fin_cases i
-  · exact ⟨⟨0,7,9⟩,by simp [Input.initial],by simpa [Face.Contains,anchors,Input.quarterAnchors,vertex_origin] using hp⟩
-  · exact ⟨⟨0,9,10⟩,by simp [Input.initial],by simpa [Face.Contains,anchors,Input.quarterAnchors,vertex_origin] using hp⟩
-  · exact ⟨⟨0,10,8⟩,by simp [Input.initial],by simpa [Face.Contains,anchors,Input.quarterAnchors,vertex_origin] using hp⟩
+  · exact ⟨⟨0,7,9⟩,by simp [Input.initial],by simpa [Geometry.Rod.MeshCertificate.Face.Contains,anchors,Input.quarterAnchors,vertex_origin] using hp⟩
+  · exact ⟨⟨0,9,10⟩,by simp [Input.initial],by simpa [Geometry.Rod.MeshCertificate.Face.Contains,anchors,Input.quarterAnchors,vertex_origin] using hp⟩
+  · exact ⟨⟨0,10,8⟩,by simp [Input.initial],by simpa [Geometry.Rod.MeshCertificate.Face.Contains,anchors,Input.quarterAnchors,vertex_origin] using hp⟩
 
 
 end

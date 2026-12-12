@@ -7,9 +7,11 @@ meta import DiskCovering.N26.Lower.Classification.UniformTable
 
 @[expose] public section
 
-namespace DiskCovering.N26.Residual.B16Uniform
+namespace DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
 
-open Classification Classification.Uniform
+open DiskCovering.N26.Lower.Classification Classification.Uniform
 
 def coreOptions : List Nat := [
   19343108261743679697879168,
@@ -595,4 +597,4 @@ theorem uniform_forces_candidate {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {
   · exact entry_map D e hi T
   · exact Classification.Uniform.sound D e (List.all_eq_true.mp quad_checked _ hi) T
 
-end DiskCovering.N26.Residual.B16Uniform
+end DiskCovering.N26.Lower.B16.Uniform.Residual.B16Uniform

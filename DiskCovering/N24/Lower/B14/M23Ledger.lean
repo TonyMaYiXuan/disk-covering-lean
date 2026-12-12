@@ -6,9 +6,14 @@ public import DiskCovering.N24.Lower.B13.OriginalTriangle
 
 @[expose] public section
 
-namespace DiskCovering.N24.B14.M23Ledger
-open UnitDiskVoronoi RadialNormalization VoronoiFaceOrientation BoundaryFaceOrientation
-open TwoLayerBoundaryCount CentralRootBlock CentralPatchBoundary B13.OriginalTriangle
+namespace DiskCovering.N24.Lower.B14.M23Ledger
+open DiskCovering.N24.Lower.Minimality (comparisonQ comparisonRadius)
+open DiskCovering.Geometry.Basic (cross)
+open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)
+open DiskCovering.Geometry.UnitDiskVoronoi (unitBoundaryCells)
+open DiskCovering.Geometry.Rod (orient)
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Radial.RadialNormalization DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFaceOrientation DiskCovering.Geometry.Radial.BoundaryFaceOrientation
+open DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralRootBlock DiskCovering.Geometry.CentralPatch.CentralPatchBoundary B13.OriginalTriangle
 open Minimality.B13OwnerArea
 open scoped BigOperators Classical
 noncomputable section
@@ -42,8 +47,8 @@ theorem distinct (i : Fin D.B) :
   ⟨(Classical.choose_spec (data D i)).2.2.2.1,(Classical.choose_spec (data D i)).2.2.2.2.1,
     (Classical.choose_spec (data D i)).2.2.2.2.2.1⟩
 
-def edge (i : Fin D.B) := cross (p D i) (p D (D.boundary.next i))/2 * M23Edge.scale^2
-def realArea (f : VoronoiFace D.center) := VoronoiStarArea.area f*M23Edge.scale^2
+def edge (i : Fin D.B) := cross (p D i) (p D (D.boundary.next i))/2 * DiskCovering.N24.Lower.B14.M23Edge.scale^2
+def realArea (f : VoronoiFace D.center) := DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.area f*DiskCovering.N24.Lower.B14.M23Edge.scale^2
 def innerAngle (f : VoronoiFace D.center) := ∑ j∈interiorSites D.center,corner f j
 def pointCost (f : VoronoiFace D.center) := realArea D f+(3/5)*innerAngle D f
 
@@ -89,13 +94,13 @@ theorem gross (hρ : D.rho≤comparisonRadius) (f : VoronoiFace D.center) :
     realArea D f≤1299039/1000000 := by
   have hp : 0<comparisonRadius := by norm_num [comparisonRadius,comparisonQ]
   have hs := (sq_le_sq₀ D.radius_nonneg hp.le).mpr hρ
-  have hf := (B14.original_face_area_le D.normalizedCover f).trans
-    (mul_le_mul_of_nonneg_left hs (show 0≤VoronoiStarArea.A by dsimp [VoronoiStarArea.A]; positivity))
-  have h := mul_le_mul_of_nonneg_right hf (sq_nonneg M23Edge.scale)
-  have norm : comparisonRadius^2*M23Edge.scale^2=1 := by
-    dsimp [M23Edge.scale]; field_simp [hp.ne']
+  have hf := (DiskCovering.N24.Lower.B14.original_face_area_le D.normalizedCover f).trans
+    (mul_le_mul_of_nonneg_left hs (show 0≤DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A by dsimp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiStarArea.A]; positivity))
+  have h := mul_le_mul_of_nonneg_right hf (sq_nonneg DiskCovering.N24.Lower.B14.M23Edge.scale)
+  have norm : comparisonRadius^2*DiskCovering.N24.Lower.B14.M23Edge.scale^2=1 := by
+    dsimp [DiskCovering.N24.Lower.B14.M23Edge.scale]; field_simp [hp.ne']
   rw [mul_assoc,norm,mul_one] at h
-  exact h.trans (B14.coarse_A.trans (by norm_num))
+  exact h.trans (DiskCovering.N24.Lower.B14.coarse_A.trans (by norm_num))
 
 theorem regular (hρ : D.rho≤comparisonRadius) (f : VoronoiFace D.center) :
     pointCost D f≤3*Real.pi/5+1299039/1000000 := by
@@ -116,7 +121,7 @@ theorem regular (hρ : D.rho≤comparisonRadius) (f : VoronoiFace D.center) :
 
 private theorem total_cost (hb : D.B=14) (hm : D.m=23) :
     (∑ f : VoronoiFace D.center,pointCost D f)=(∑ i : Fin D.B,edge D i)+(3/5)*(9*(2*Real.pi)) := by
-  have sites := D.boundary_add_interior
+  have sites := (Energy.Analytic.RadialStrictVoronoiCover.boundary_add_interior D)
   change D.B+(interiorSites D.center).card=D.m at sites
   have nine : (interiorSites D.center).card=9 := by omega
   have mass : (∑ f : VoronoiFace D.center,innerAngle D f)=9*(2*Real.pi) := by
@@ -172,7 +177,7 @@ theorem rim_inj (hQI : Q⊆interiorSites D.center) :
   rcases at_rim h₂ with b|b
   · have A := congrArg Fin.val a
     have B := congrArg Fin.val b
-    rw [FiniteDirectedCycles.finRotate_val] at A B
+    rw [DiskCovering.Geometry.FiniteComplex.FiniteDirectedCycles.finRotate_val] at A B
     have mod : (k.val+2)%S.size=k.val := by
       rw [show k.val+2=k.val+1+1 by omega,←Nat.mod_add_mod,←A,B]
     have ksmall := k.isLt
@@ -194,7 +199,7 @@ theorem disjoint_images (hQI : Q⊆interiorSites D.center) :
     (one_outer D S hQI k b (D.boundary.owner_boundary _)).symm)
 
 private theorem face_count (hb : D.B=14) (hm : D.m=23) : Fintype.card (VoronoiFace D.center)=30 := by
-  have h := BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
+  have h := DiskCovering.Geometry.Radial.BoundaryFaceOrientation.face_count D.boundary D.normalizedCover D.rho_half
   change (voronoiFaces D.center).card+D.B+2=2*D.m at h
   rw [Fintype.card_coe]; omega
 
@@ -246,8 +251,8 @@ theorem ear (hR : R≤comparisonRadius) (hb : D.B=14) (hm : D.m=23)
   classical
   obtain ⟨i,k,he,hik⟩ : ∃ i k, outer D i=outer D k ∧ i≠k := by
     by_contra! h; exact houter (fun i k e => h i k e)
-  obtain ⟨t,ha,hb',hc⟩ := M23Ear.collision D (ends D) hik he
-  have cap := M23Ear.two_step D hR t (outer D t) ha hb' hc
+  obtain ⟨t,ha,hb',hc⟩ := DiskCovering.N24.Lower.B14.M23Ear.collision D (ends D) hik he
+  have cap := DiskCovering.N24.Lower.B14.M23Ear.two_step D hR t (outer D t) ha hb' hc
   let s : Finset (Fin D.B) := {t,D.boundary.next t}
   let rest := Finset.univ\s
   have dif := (D.boundary.next_ne_self (by omega : 2≤D.B) t).symm
@@ -269,4 +274,4 @@ theorem ear (hR : R≤comparisonRadius) (hb : D.B=14) (hm : D.m=23)
   linarith only [ssum,rsum,sca,G,E,gross_all,Real.pi_gt_d20,Real.pi_lt_d20]
 
 end
-end DiskCovering.N24.B14.M23Ledger
+end DiskCovering.N24.Lower.B14.M23Ledger

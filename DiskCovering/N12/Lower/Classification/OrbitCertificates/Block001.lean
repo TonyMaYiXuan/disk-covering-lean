@@ -2,14 +2,14 @@ module
 
 public import DiskCovering.N12.Lower.Classification.OrbitCheck
 public import DiskCovering.N12.Lower.Classification.RootCounts
-public import DiskCovering.N12.Lower.Metric.Catalog9_2.Inputs
+public import DiskCovering.N12.Lower.Energy.Inputs.Catalog9_2
 meta import DiskCovering.N12.Lower.Classification.OrbitCheck
 meta import DiskCovering.N12.Lower.Classification.RootCounts
-meta import DiskCovering.N12.Lower.Metric.Catalog9_2.Inputs
+meta import DiskCovering.N12.Lower.Energy.Inputs.Catalog9_2
 
 @[expose] public section
-namespace DiskCovering.N12.Classification
-open DiskCovering.N12.Metric
+namespace DiskCovering.N12.Lower.Classification.OrbitCertificates
+open DiskCovering.N12.Lower.Energy.Inputs.Metric DiskCovering.N12.Lower.Energy.Metric
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
@@ -28,4 +28,4 @@ theorem catalog9_2_count_matches : orbitTotal 9 2 catalog9_2 = rootedCount 9 2 :
   simp only [List.cons.injEq] at values
   exact catalog9_2_orbit_total.trans values.2.1.symm
 
-end DiskCovering.N12.Classification
+end DiskCovering.N12.Lower.Classification.OrbitCertificates

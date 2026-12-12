@@ -2,24 +2,23 @@ module
 
 public import DiskCovering.N7.Configuration
 public import DiskCovering.Proof.StrictCompetitor
-public import DiskCovering.Geometry.Radial.RadialArcCapacity
+import DiskCovering.Geometry.Radial.RadialArcCapacity
 
-@[expose] public section
+namespace DiskCovering.N7.Lower
+open DiskCovering.Proof (NoStrictCover lower_bound_of_no_strict_cover)
 
-namespace DiskCovering.N7
-
-open DiskCovering.UnitDiskVoronoi
-open DiskCovering.RadialNormalization
-open DiskCovering.UnitDiskVoronoi.RadialBoundaryCycle
-open DiskCovering.UnitDiskVoronoi.RadialArcCapacity
+open Geometry.UnitDiskVoronoi
+open Geometry.Radial.RadialNormalization
+open Geometry.Radial.UnitDiskVoronoi.RadialBoundaryCycle
+open Geometry.Radial.UnitDiskVoronoi.RadialArcCapacity
 
 /-- A strictly smaller covering would require more than six boundary cells,
 while one of the seven Voronoi cells must miss the boundary. -/
-theorem not_covers_of_lt {c : Fin 7 → Point} {r : ℝ}
+private theorem not_covers_of_lt {c : Fin 7 → Point} {r : ℝ}
     (hc : covers 7 c r) (hr : r < radius) : False := by
   obtain ⟨σ, moved, _, hσ, hnorm⟩ :=
-    strict_cover_has_radial_general_position hc hr (by norm_num [radius])
-  have hσhalf : σ < 1 / 2 := by simpa [radius] using hσ
+    strict_cover_has_radial_general_position hc hr (by norm_num [radius, Root.radius])
+  have hσhalf : σ < 1 / 2 := by simpa [radius, Root.radius] using hσ
   obtain ⟨cycle⟩ := boundaryCycle_exists hnorm hσhalf
   have ha : Real.arcsin σ < Real.pi / 6 := by
     have hs := Real.arcsin_lt_arcsin (by linarith [hnorm.covering.1] : -1 ≤ σ)
@@ -30,10 +29,7 @@ theorem not_covers_of_lt {c : Fin 7 → Point} {r : ℝ}
   have hhi := boundary_count_lt_center_count cycle hnorm hσhalf
   omega
 
-theorem no_strict_cover : NoStrictCover 7 radius :=
+public theorem no_strict_cover : NoStrictCover 7 radius :=
   fun _ _ hc hr => not_covers_of_lt hc hr
 
-theorem lower {r : ℝ} (h : feasible 7 r) : radius ≤ r :=
-  lower_bound_of_no_strict_cover no_strict_cover h
-
-end DiskCovering.N7
+end DiskCovering.N7.Lower

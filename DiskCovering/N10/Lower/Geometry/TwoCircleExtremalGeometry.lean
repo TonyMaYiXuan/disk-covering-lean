@@ -13,10 +13,11 @@ circle. The outer endpoints and contact point are proved to lie on the
 respective physical circles.
 -/
 
-namespace DiskCovering.TwoCircleExtremalGeometry
+namespace DiskCovering.N10.Lower.Geometry.TwoCircleExtremalGeometry
+open DiskCovering.Geometry.Basic (dot length sqDist_eq sqNorm sqNorm_eq_zero_iff vadd vsmul vsub)
 
-open RelativeBoundaryAngle CircleCenterBranch CircleArcConvexity
-open TwoCircleCompactMaximum TwoDiskArcCalculus
+open DiskCovering.Geometry.Wheel.RelativeBoundaryAngle DiskCovering.Geometry.Circle.CircleCenterBranch DiskCovering.Geometry.Circle.CircleArcConvexity
+open DiskCovering.N10.Lower.Geometry.TwoCircleCompactMaximum DiskCovering.Geometry.Wheel.TwoDiskArcCalculus
 noncomputable section
 
 def Maximal (p : Point) (r : ℝ) (S : Config) : Prop :=
@@ -36,11 +37,11 @@ theorem angle_interior_of_covered {c : Point} {t r a : ℝ}
     (ha : a ∈ Set.Icc (-(Real.pi/2)) (Real.pi/2))
     (hp : sqDist (t,0) c = r^2) (hA : sqDist (unitPoint a) c ≤ r^2) :
     a ∈ Set.Ioo (-(Real.pi/2)) (Real.pi/2) := by
-  have hd := TwoDiskFiveCycle.same_disk_sqDist_le hp.le hA
-  have hproj := RelativeBoundaryAngle.projection_pos_of_close
+  have hd := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hp.le hA
+  have hproj := DiskCovering.Geometry.Wheel.RelativeBoundaryAngle.projection_pos_of_close
     (p := (t,0)) (Q := a) hr0 hrhalf hd
   have hpositive : 0 < t*Real.cos a := by
-    simpa only [unitPoint,PolarChordDistance.polarPoint,dot,one_mul,mul_zero,zero_mul,add_zero,mul_comm] using hproj
+    simpa only [unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,dot,one_mul,mul_zero,zero_mul,add_zero,mul_comm] using hproj
   constructor
   · by_contra! hbad
     have heq : a = -(Real.pi/2) := le_antisymm hbad ha.1
@@ -108,8 +109,8 @@ theorem diameter_center {p A c : Point} {r : ℝ}
 theorem radial_midpoint_gap (t a : ℝ) :
     sqDist (unitPoint 0) (midpoint (t,0) (unitPoint a)) -
       sqDist (unitPoint a) (t,0)/4 = (1-t)*(1-Real.cos a) := by
-  simp only [unitPoint,PolarChordDistance.polarPoint,Real.cos_zero,Real.sin_zero,one_mul]
-  unfold sqDist CircleCenterBranch.midpoint vsmul vadd
+  simp only [unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,Real.cos_zero,Real.sin_zero,one_mul]
+  unfold sqDist DiskCovering.Geometry.Circle.CircleCenterBranch.midpoint vsmul vadd
   ring
 
 /-- At a maximum, a shared strict interior unit point would force each
@@ -135,7 +136,7 @@ theorem no_common_strict_interior_at_maximum {t r : ℝ} {S : Config}
     rw [heq,hBR] at hjR
     linarith
   have hDleft : sqDist (unitPoint S.lo) (t,0) = 4*r^2 := by
-    have hle := TwoDiskFiveCycle.same_disk_sqDist_le hS.endpoint_left hS.point_left.le
+    have hle := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hS.endpoint_left hS.point_left.le
     apply le_antisymm hle
     by_contra! hlt
     obtain ⟨hleft,_⟩ := two_sided_extension hpunit hS.point_left hAL hlt hjL hlo hlojoin
@@ -148,7 +149,7 @@ theorem no_common_strict_interior_at_maximum {t r : ℝ} {S : Config}
     dsimp [width,T] at hm
     linarith
   have hDright : sqDist (unitPoint S.hi) (t,0) = 4*r^2 := by
-    have hle := TwoDiskFiveCycle.same_disk_sqDist_le hS.endpoint_right hS.point_right.le
+    have hle := DiskCovering.Geometry.Wheel.TwoDiskFiveCycle.same_disk_sqDist_le hS.endpoint_right hS.point_right.le
     apply le_antisymm hle
     by_contra! hlt
     obtain ⟨_,hright⟩ := two_sided_extension hpunit hS.point_right hBR hlt hjR hjoinhi hhi
@@ -165,7 +166,7 @@ theorem no_common_strict_interior_at_maximum {t r : ℝ} {S : Config}
   have hdistFormula (a : ℝ) :
       sqDist (unitPoint a) (t,0) = 1+t^2-2*t*Real.cos a := by
     rw [sqDist_eq,unitPoint_sqNorm]
-    simp only [sqNorm,dot,unitPoint,PolarChordDistance.polarPoint,one_mul,mul_zero,
+    simp only [sqNorm,dot,unitPoint,DiskCovering.Geometry.Wheel.PolarChordDistance.polarPoint,one_mul,mul_zero,
       add_zero]
     ring
   have hcosEqual : Real.cos S.lo = Real.cos S.hi := by
@@ -309,7 +310,7 @@ theorem height_le_length_principal {t r : ℝ}
     simp [length, sqNorm, Real.sqrt_sq_eq_abs, abs_of_pos ht0]
   have hjoinId : S.lo+(S.join-S.lo) = S.join := by ring
   have hhiId : S.lo+(S.join-S.lo)+(S.hi-S.join) = S.hi := by ring
-  have hbound := TouchingTwoDiskArc.height_le_length_of_longer_touching_pair
+  have hbound := DiskCovering.Geometry.Wheel.TouchingTwoDiskArc.height_le_length_of_longer_touching_pair
     (p := (t,0)) (cL := S.left) (cR := S.right)
     (Q := S.lo) (x := S.join-S.lo) (y := S.hi-S.join) (theta := width initial)
     hr0 hrhalf hwidth.le
@@ -322,4 +323,4 @@ theorem height_le_length_principal {t r : ℝ}
   simpa only [hlength] using hbound
 
 end
-end DiskCovering.TwoCircleExtremalGeometry
+end DiskCovering.N10.Lower.Geometry.TwoCircleExtremalGeometry

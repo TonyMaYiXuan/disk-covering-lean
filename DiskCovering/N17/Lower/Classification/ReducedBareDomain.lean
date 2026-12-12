@@ -13,7 +13,8 @@ obtained separately from injectivity of actual support owners. The full
 18,032-row table is retained for archival replay; no original role or
 scalar certificate is changed by this restriction. -/
 
-namespace DiskCovering.N17.Classification.BareRoles
+namespace DiskCovering.N17.Lower.Classification.BareRoles
+open Geometry.Basic (length)
 
 /-- The bounds actually forced by the common-footprint theorem. -/
 def physicalFanCheck (p : Parameter) : Bool :=
@@ -47,4 +48,4 @@ theorem reducedDomain_eleven_count :
 theorem reducedDomain_thirteen_count :
     (reducedDomain.filter (fun p => p.b == 13)).length = 80 := by native_decide
 
-end DiskCovering.N17.Classification.BareRoles
+end DiskCovering.N17.Lower.Classification.BareRoles

@@ -12,9 +12,9 @@ length four or five.  Its proof works for arbitrary support labels.  The
 geometric bounds apply to whole chains within a common owner ball.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
 
-open DiskCovering.AngleIncrement
+open Geometry.Basic.AngleIncrement
 open scoped BigOperators
 
 namespace SmallCycleRotations
@@ -184,8 +184,8 @@ theorem four_opposite (L : LocalCycle G 4) (h : L.support 0 = L.support 2) :
 
 theorem four_repeated (L : LocalCycle G 4) (h : ¬ Function.Injective L.support) :
     |L.angleSum| < 2 * Real.pi := by
-  obtain ⟨s, hs⟩ := SmallCycleRotations.four_repeated L.support h
-  let M := L.reindex (SmallCycleRotations.four s) (SmallCycleRotations.four_commute s)
+  obtain ⟨s, hs⟩ := DiskCovering.N17.Lower.Classification.SmallCycleRotations.four_repeated L.support h
+  let M := L.reindex (DiskCovering.N17.Lower.Classification.SmallCycleRotations.four s) (DiskCovering.N17.Lower.Classification.SmallCycleRotations.four_commute s)
   have hsum : M.angleSum = L.angleSum := L.angleSum_reindex _ _
   rw [← hsum]
   rcases hs with hs | hs
@@ -274,8 +274,8 @@ theorem five_adjacent (L : LocalCycle G 5) (hB : G.boundary.count ≤ 11)
 
 theorem five_repeated (L : LocalCycle G 5) (hB : G.boundary.count ≤ 11)
     (h : ¬ Function.Injective L.support) : |L.angleSum| < 2 * Real.pi := by
-  obtain ⟨s, hs⟩ := SmallCycleRotations.five_repeated L.support h
-  let M := L.reindex (SmallCycleRotations.five s) (SmallCycleRotations.five_commute s)
+  obtain ⟨s, hs⟩ := DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_repeated L.support h
+  let M := L.reindex (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five s) (DiskCovering.N17.Lower.Classification.SmallCycleRotations.five_commute s)
   have hsum : M.angleSum = L.angleSum := L.angleSum_reindex _ _
   rw [← hsum]
   rcases hs with hs | hs
@@ -308,4 +308,4 @@ theorem capacity_of_length {k : ℕ} (L : LocalCycle G k)
 
 end LocalCycle
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

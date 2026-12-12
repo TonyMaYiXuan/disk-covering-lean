@@ -16,9 +16,9 @@ cover or an independently labelled polygon after removing cap tips.
 The image statement and the cardinality-to-injectivity bridge apply to
 any cap count. Only the proved thirteen-owner lower bound specializes
 the final corollaries to two caps. -/
-namespace DiskCovering.N23.Classification.StrictVoronoiCover
+namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover
 
-open UnitDiskVoronoi
+open DiskCovering.Geometry.UnitDiskVoronoi
 open scoped BigOperators Classical
 noncomputable section
 variable (D : StrictVoronoiCover)
@@ -146,7 +146,7 @@ theorem support_equal_after_positive_fans_of_injective (hq : D.outsideCentral.ca
   have hp : D.fanPosition hq ⟨ni,ki⟩=D.fanPosition hq ⟨nj,kj⟩ := by
     change D.fanOwner hq ni ki.castSucc=D.fanOwner hq nj kj.castSucc
     rw [hk0,hl0,D.fanOwner_first,D.fanOwner_first]
-    simpa only [ni,nj,VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
+    simpa only [ni,nj,DiskCovering.Geometry.UnitDiskVoronoi.VoronoiAnnulusLink.previous,Equiv.symm_apply_apply] using he
   exact (finRotate D.centralBoundary.size).injective (congrArg Sigma.fst (hinj hp))
 
 theorem support_collision_zero_of_injective (hq : D.outsideCentral.card=0)
@@ -233,4 +233,4 @@ theorem b15TwoCapNormalGrouping_two_counts (hB : D.B=15) (hc : D.capCount=2)
 end OriginEarStar
 
 end
-end DiskCovering.N23.Classification.StrictVoronoiCover
+end DiskCovering.N23.Lower.Classification.StrictVoronoiCover

@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 
 @[expose] public section
 
-namespace DiskCovering
+namespace DiskCovering.N6.Root
 
 /-- Three real coordinates with the product maximum norm. -/
 abbrev Point3 := Point × ℝ
@@ -111,4 +111,4 @@ theorem box3_mem_of_norm_le {center p : Point3} {eps : ℝ}
   obtain ⟨hz1,hz2⟩ := abs_le.mp hz
   exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
 
-end DiskCovering
+end DiskCovering.N6.Root

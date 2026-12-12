@@ -9,9 +9,9 @@ public import DiskCovering.Geometry.CentralPatch.CentralBlockContainment
 Only the proved eleven-point interior bound and four-neighbor geometry are
 used; no separate outer-block topology is assumed. -/
 
-namespace DiskCovering.N25.Classification
+namespace DiskCovering.N25.Lower.Classification
 
-open UnitDiskVoronoi TwoLayerBoundaryCount CentralBarrier CentralRootBlock
+open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralRootBlock
 open scoped Classical
 noncomputable section
 
@@ -63,4 +63,4 @@ theorem Prepared25.outside_centralBlock_at_most_three {ρ : ℝ} (C : Prepared25
 
 
 end
-end DiskCovering.N25.Classification
+end DiskCovering.N25.Lower.Classification

@@ -11,7 +11,7 @@ set_option maxHeartbeats 800000
 /-! The explicit six-center construction and its contact identities.
 Root-box existence, whole-disk coverage, and global optimality are separate goals. -/
 
-namespace DiskCovering.N6
+namespace DiskCovering.N6.Root
 
 noncomputable section
 
@@ -99,4 +99,4 @@ theorem actual_contact_identities {a b r : ℝ}
   · linarith only [hg]
 
 end
-end DiskCovering.N6
+end DiskCovering.N6.Root

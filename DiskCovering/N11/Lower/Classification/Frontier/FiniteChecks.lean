@@ -12,8 +12,9 @@ once/twice C++ enumerator. Its Finset/bitmask refinement and the two actual true
 values are explicit G2 work, not silently trusted external computations.
 Each cache hit checks the FULL transformed original face list; a hash or row id
 alone never establishes membership. -/
-namespace DiskCovering.N11.Frontier11
-open DiskCovering.N11.Classification
+namespace DiskCovering.N11.Lower.Classification.Frontier.Frontier11
+open Geometry.Basic (length)
+open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101
 
 def oneBit (i : ℕ) : ℕ := Nat.shiftLeft 1 i
 def bitIndices (m width : ℕ) : List ℕ := (List.range width).filter (Nat.testBit m)
@@ -140,4 +141,4 @@ def fixedChecks : Bool := enumeration92Check && enumeration101Check &&
   checkFarkasTable actualCensus11.farkas101 10 271
 
 def FixedChecksGoal : Prop := fixedChecks = true
-end DiskCovering.N11.Frontier11
+end DiskCovering.N11.Lower.Classification.Frontier.Frontier11

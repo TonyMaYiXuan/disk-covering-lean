@@ -23,10 +23,10 @@ No assertion of existence of such an embedding is hidden in this module.
 Source authored without a Lean execution environment.
 -/
 
-namespace DiskCovering.N22.Certificates.ActualNetworkTransport
+namespace DiskCovering.N22.Lower.Certificates.ActualNetworkTransport
 
 open scoped BigOperators
-open Classification UnitDiskVoronoi
+open DiskCovering.N22.Lower.Classification Geometry.UnitDiskVoronoi
 
 inductive NodeRole (pins centers faces : ℕ) where
   | pin : Fin pins → NodeRole pins centers faces
@@ -42,8 +42,8 @@ def orderedRoles (pins centers faces : ℕ) (i : Fin (pins+centers+faces)) :
   else .witness ⟨i.val-pins-centers, by omega⟩
 
 def layoutCheck {v r t n f k c q p b : ℕ}
-    (E : EnergyInterface.Certificate v r t n f k)
-    (F : FaceRodTransport.Certificate v r c q p b)
+    (E : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate v r t n f k)
+    (F : DiskCovering.N22.Lower.Certificates.FaceRodTransport.Certificate v r c q p b)
     (role : Fin v → NodeRole p c q) : Bool :=
   decide ((∀ i, role (F.center i)=.center i) ∧
     (∀ i, role (F.witness i)=.witness i) ∧
@@ -64,13 +64,13 @@ structure CheckedInterface where
   faces : ℕ
   pins : ℕ
   boundaryRods : ℕ
-  energy : EnergyInterface.Certificate vertices rods terms coordinates facets rank
-  face : FaceRodTransport.Certificate vertices rods centers faces pins boundaryRods
-  angle : AngleTransport.Certificate energy
+  energy : DiskCovering.N22.Lower.Certificates.EnergyInterface.Certificate vertices rods terms coordinates facets rank
+  face : DiskCovering.N22.Lower.Certificates.FaceRodTransport.Certificate vertices rods centers faces pins boundaryRods
+  angle : DiskCovering.N22.Lower.Certificates.AngleTransport.Certificate energy
   role : Fin vertices → NodeRole pins centers faces
-  energy_checked : EnergyInterface.check energy=true
-  faces_checked : FaceRodTransport.check energy.rod face=true
-  angles_checked : AngleTransport.check energy angle=true
+  energy_checked : DiskCovering.N22.Lower.Certificates.EnergyInterface.check energy=true
+  faces_checked : DiskCovering.N22.Lower.Certificates.FaceRodTransport.check energy.rod face=true
+  angles_checked : DiskCovering.N22.Lower.Certificates.AngleTransport.check energy angle=true
   layout_checked : layoutCheck energy face role=true
   cap_eq : energy.cap=63312864959/250000000000
 
@@ -86,9 +86,9 @@ theorem layout (T : CheckedInterface) :
   unfold layoutCheck at h
   exact of_decide_eq_true h
 
-theorem cap_real (T : CheckedInterface) : (T.energy.cap : ℝ)=Residual.U := by
+theorem cap_real (T : CheckedInterface) : (T.energy.cap : ℝ)=DiskCovering.N22.Lower.Residual.U := by
   rw [T.cap_eq]
-  norm_num [Residual.U]
+  norm_num [DiskCovering.N22.Lower.Residual.U]
 
 end CheckedInterface
 
@@ -118,7 +118,7 @@ def EndpointOf (D : StrictVoronoiCover) (p : Fin (D.B+1)) (i : Fin D.m) : Prop :
 
 theorem endpoint_rod (D : StrictVoronoiCover) {p : Fin (D.B+1)} {i : Fin D.m}
     (h : EndpointOf D p i) :
-    sqDist (boundaryPoint (D.boundary.turns p)) (D.center i) ≤ Residual.U^2 := by
+    sqDist (boundaryPoint (D.boundary.turns p)) (D.center i) ≤ DiskCovering.N22.Lower.Residual.U^2 := by
   rcases h with ⟨k, hi, hp | hp⟩
   · rw [hi, hp]
     exact (D.pin_rods_U k).1
@@ -177,7 +177,7 @@ theorem boundary_rods (reverse : Bool) (e : Fin T.boundaryRods) :
 theorem all_rods (reverse : Bool) (e : Fin T.rods) :
     sqDist (A.realization reverse (T.energy.rod e).source)
       (A.realization reverse (T.energy.rod e).target) ≤ (T.energy.cap : ℝ)^2 :=
-  FaceRodTransport.rods_from_faces T.energy.rod T.face T.faces_checked
+  DiskCovering.N22.Lower.Certificates.FaceRodTransport.rods_from_faces T.energy.rod T.face T.faces_checked
     (A.realization reverse) (T.energy.cap : ℝ)
     (A.face_rods reverse) (A.boundary_rods reverse) e
 
@@ -189,8 +189,8 @@ theorem excludes (reverse : Bool) (rotation : ℝ) (x : Fin T.coordinates → �
     (hfacet : ∀ p, 0 ≤ ∑ i, (T.energy.facet p i : ℝ)*x i)
     (hphase : ∀ v i, T.role v=.pin i →
       mirror reverse (boundaryPoint (D.boundary.turns (A.pin i)))=
-        AngleTransport.pinPoint T.angle rotation x v) : False := by
-  apply AngleTransport.excludes T.energy T.energy_checked T.angle T.angles_checked
+        DiskCovering.N22.Lower.Certificates.AngleTransport.pinPoint T.angle rotation x v) : False := by
+  apply DiskCovering.N22.Lower.Certificates.AngleTransport.excludes T.energy T.energy_checked T.angle T.angles_checked
     (A.realization reverse) rotation x (A.all_rods reverse) hx hsum hfacet
   intro e
   obtain ⟨i, hi⟩ := (T.layout).2.2.2.1 e
@@ -208,16 +208,16 @@ theorem phase_of_integer_turn (reverse : Bool) (rotation : ℝ)
     (z : ℤ)
     (h : (if reverse then -(D.boundary.turns (A.pin i))
           else D.boundary.turns (A.pin i)) =
-      rotation/(2*Real.pi)+AngleTransport.pinTurn T.angle x v+(z : ℝ)) :
+      rotation/(2*Real.pi)+DiskCovering.N22.Lower.Certificates.AngleTransport.pinTurn T.angle x v+(z : ℝ)) :
     mirror reverse (boundaryPoint (D.boundary.turns (A.pin i)))=
-      AngleTransport.pinPoint T.angle rotation x v := by
-  rw [mirror_boundaryPoint, h, RadialBoundaryAdjacency.boundaryPoint_int_shift]
+      DiskCovering.N22.Lower.Certificates.AngleTransport.pinPoint T.angle rotation x v := by
+  rw [mirror_boundaryPoint, h, Geometry.Radial.UnitDiskVoronoi.RadialBoundaryAdjacency.boundaryPoint_int_shift]
   have hπ : 2*Real.pi ≠ 0 := by positivity
-  have he : 2*Real.pi*(rotation/(2*Real.pi)+AngleTransport.pinTurn T.angle x v)=
-      rotation+2*Real.pi*AngleTransport.pinTurn T.angle x v := by
+  have he : 2*Real.pi*(rotation/(2*Real.pi)+DiskCovering.N22.Lower.Certificates.AngleTransport.pinTurn T.angle x v)=
+      rotation+2*Real.pi*DiskCovering.N22.Lower.Certificates.AngleTransport.pinTurn T.angle x v := by
     field_simp [hπ]
-  simp only [boundaryPoint, AngleTransport.pinPoint, he]
+  simp only [boundaryPoint, DiskCovering.N22.Lower.Certificates.AngleTransport.pinPoint, he]
 
 end ActualData
 end
-end DiskCovering.N22.Certificates.ActualNetworkTransport
+end DiskCovering.N22.Lower.Certificates.ActualNetworkTransport

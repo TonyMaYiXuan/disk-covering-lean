@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Ring
 /-! Exact error propagation for products of independently rounded integer
 amplitudes and trigonometric table entries. -/
 
-namespace DiskCovering.RoundedProduct
+namespace DiskCovering.N26.Lower.Exact.RoundedProduct
 
 private theorem table_abs_bound (T C : ℝ) (t : ℤ) (m : ℕ)
     (hT : 0 < T) (ht : |(t : ℝ) / T - C| ≤ 1 / T)
@@ -102,4 +102,4 @@ theorem rounded_pair_error (U T A B C S : ℝ)
     _ = _ := by field_simp [ne_of_gt hU, ne_of_gt hT]; ring
 
 
-end DiskCovering.RoundedProduct
+end DiskCovering.N26.Lower.Exact.RoundedProduct

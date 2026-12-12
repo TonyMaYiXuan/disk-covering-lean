@@ -43,41 +43,43 @@ meta import DiskCovering.N25.Lower.B15.K8.Annulus.Dispatch.Block019
 
 @[expose] public section
 
-namespace DiskCovering.N25.B15.EightAnnulus.Dispatch
+namespace DiskCovering.N25.Lower.B15.K8.Annulus.Dispatch.EightAnnulus
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus (check)
+open DiskCovering.Geometry.Basic (length)
 
-open Routing
+open DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Routing
 
-def entries : Array {r : Spelling // r.check Headers.bank=true} := ([
-  certifiedRows Headers.bank Block000.rows Block000.actual_check,
-  certifiedRows Headers.bank Block001.rows Block001.actual_check,
-  certifiedRows Headers.bank Block002.rows Block002.actual_check,
-  certifiedRows Headers.bank Block003.rows Block003.actual_check,
-  certifiedRows Headers.bank Block004.rows Block004.actual_check,
-  certifiedRows Headers.bank Block005.rows Block005.actual_check,
-  certifiedRows Headers.bank Block006.rows Block006.actual_check,
-  certifiedRows Headers.bank Block007.rows Block007.actual_check,
-  certifiedRows Headers.bank Block008.rows Block008.actual_check,
-  certifiedRows Headers.bank Block009.rows Block009.actual_check,
-  certifiedRows Headers.bank Block010.rows Block010.actual_check,
-  certifiedRows Headers.bank Block011.rows Block011.actual_check,
-  certifiedRows Headers.bank Block012.rows Block012.actual_check,
-  certifiedRows Headers.bank Block013.rows Block013.actual_check,
-  certifiedRows Headers.bank Block014.rows Block014.actual_check,
-  certifiedRows Headers.bank Block015.rows Block015.actual_check,
-  certifiedRows Headers.bank Block016.rows Block016.actual_check,
-  certifiedRows Headers.bank Block017.rows Block017.actual_check,
-  certifiedRows Headers.bank Block018.rows Block018.actual_check,
-  certifiedRows Headers.bank Block019.rows Block019.actual_check] : List (List {r : Spelling // r.check Headers.bank=true})).flatten.toArray
+def entries : Array {r : Spelling // r.check Headers.EightAnnulus.bank=true} := ([
+  certifiedRows Headers.EightAnnulus.bank Block000.rows Block000.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block001.rows Block001.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block002.rows Block002.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block003.rows Block003.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block004.rows Block004.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block005.rows Block005.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block006.rows Block006.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block007.rows Block007.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block008.rows Block008.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block009.rows Block009.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block010.rows Block010.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block011.rows Block011.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block012.rows Block012.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block013.rows Block013.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block014.rows Block014.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block015.rows Block015.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block016.rows Block016.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block017.rows Block017.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block018.rows Block018.actual_check,
+  certifiedRows Headers.EightAnnulus.bank Block019.rows Block019.actual_check] : List (List {r : Spelling // r.check Headers.EightAnnulus.bank=true})).flatten.toArray
 
 theorem count : entries.size=955 := by native_decide
 
-def spelling (k : Fin 955) : {r : Spelling // r.check Headers.bank=true} := entries[k.val]'(count.symm ▸ k.isLt)
+def spelling (k : Fin 955) : {r : Spelling // r.check Headers.EightAnnulus.bank=true} := entries[k.val]'(count.symm ▸ k.isLt)
 
-theorem impossible {ρ : ℝ} {C : Classification.Prepared25 ρ} {hB : C.boundary.count=15} {p : Layout.Pattern}
-    (D : Layout.Realized C hB p) (k : Fin 955) (word : p.word=digits (spelling k).val.key)
+theorem impossible {ρ : ℝ} {C : DiskCovering.N25.Lower.Classification.Prepared25 ρ} {hB : C.boundary.count=15} {p : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Pattern}
+    (D : DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Layout.Realized C hB p) (k : Fin 955) (word : p.word=digits (spelling k).val.key)
     (short : ∀i,p.word i≤4) (shallow : p.length.val≤2) (ear : eligible p.word p.marked=true) : False := by
-  apply AtWord.sound D Headers.bank (spelling k).val.route _ short shallow ear
+  apply DiskCovering.N25.Lower.B15.K8.Annulus.EightAnnulus.Routing.AtWord.sound D Headers.EightAnnulus.bank (spelling k).val.route _ short shallow ear
   rw [word]
   exact (spelling k).property
 
-end DiskCovering.N25.B15.EightAnnulus.Dispatch
+end DiskCovering.N25.Lower.B15.K8.Annulus.Dispatch.EightAnnulus

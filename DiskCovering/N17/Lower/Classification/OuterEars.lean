@@ -15,10 +15,12 @@ This file supplies the new three-arc bounds, actual endpoint rod paths,
 and uniqueness of the retained active-ring mixed face.
 -/
 
-namespace DiskCovering.N17.Classification
+namespace DiskCovering.N17.Lower.Classification
+open Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open DiskCovering.UnitDiskVoronoi DiskCovering.FiniteLinkEuler
-open DiskCovering.FiniteCycleFilling DiskCovering.FiniteDirectedCycles
+open Geometry.UnitDiskVoronoi Geometry.FiniteComplex.FiniteLinkEuler
+open Geometry.FiniteComplex.FiniteCycleFilling Geometry.FiniteComplex.FiniteDirectedCycles
 open scoped BigOperators
 
 namespace OuterEarIndices
@@ -38,6 +40,8 @@ noncomputable section
 open scoped Classical
 
 namespace PreparedCover
+open Geometry.Basic (length length_vsub_swap length_vsub_triangle vsub)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
 variable {ρ : ℝ} (G : PreparedCover ρ)
 
@@ -65,7 +69,7 @@ theorem three_arc_forward (hB : G.boundary.count = 12) (i : Fin G.boundary.count
       G.forwardTurn i (G.next (G.next (G.next i))) := by
   rw [← G.forwardTurn_next_eq_arc, ← G.forwardTurn_next_eq_arc, ← G.forwardTurn_next_eq_arc]
   let j : Fin 12 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-  have hw := OuterEarIndices.three_wraps j
+  have hw := DiskCovering.N17.Lower.Classification.OuterEarIndices.three_wraps j
   have hw' :
       (if (G.next i).val < i.val then (1 : ℝ) else 0) +
         (if (G.next (G.next i)).val < (G.next i).val then 1 else 0) +
@@ -76,7 +80,7 @@ theorem three_arc_forward (hB : G.boundary.count = 12) (i : Fin G.boundary.count
           (if (G.next (G.next i)).val < (G.next i).val then 1 else 0) +
           (if (G.next (G.next (G.next i))).val < (G.next (G.next i)).val then 1 else 0) =
           if (G.next (G.next (G.next i))).val < i.val then 1 else 0 := by
-      simp only [next, Fin.val_mk, hB, OuterEarIndices.next12, j] at hw ⊢
+      simp only [next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, j] at hw ⊢
       exact hw
     exact_mod_cast hnat
   dsimp only [forwardTurn]
@@ -89,9 +93,9 @@ theorem ear_arc_bound (hB : G.boundary.count = 12)
   apply G.four_rods_forward_short i (G.next (G.next (G.next i)))
     (G.outer_edge_four_rods i (G.next (G.next i)) hear)
   let j : Fin 12 := ⟨i.val, by simpa only [hB] using i.isLt⟩
-  have h := OuterEarIndices.three_arc_count j
+  have h := DiskCovering.N17.Lower.Classification.OuterEarIndices.three_arc_count j
   have hc : G.forwardCount i (G.next (G.next (G.next i))) = 3 := by
-    simpa only [forwardCount, next, Fin.val_mk, hB, OuterEarIndices.next12, j] using h
+    simpa only [forwardCount, next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, j] using h
   omega
 
 /-- Both choices of ear endpoint are supplied.  The far anchor uses the
@@ -179,18 +183,18 @@ theorem outer_face_at_boundary_edge_middle (hB : G.boundary.count = 12)
   have hki : k'.val ≠ i'.val := by
     intro he
     exact hik.1 (congrArg G.boundary.owner (Fin.ext he.symm))
-  have hkn : k'.val ≠ OuterEarIndices.next12 i'.val := by
+  have hkn : k'.val ≠ DiskCovering.N17.Lower.Classification.OuterEarIndices.next12 i'.val := by
     intro he
     have he' : k = G.next i := Fin.ext (by simpa only [next, Fin.val_mk, hB,
-      OuterEarIndices.next12, i', k'] using he)
+      DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, i', k'] using he)
     exact hnk.1 (congrArg G.boundary.owner he'.symm)
-  have hcommon := OuterEarIndices.common_neighbor_one i' k' hki hkn
+  have hcommon := DiskCovering.N17.Lower.Classification.OuterEarIndices.common_neighbor_one i' k' hki hkn
     (by simpa only [hB, i', k'] using G.outer_edge_twoNear hB i k hik)
-    (by simpa only [hB, next, Fin.val_mk, OuterEarIndices.next12, i', k'] using
+    (by simpa only [hB, next, Fin.val_mk, DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, i', k'] using
       G.outer_edge_twoNear hB (G.next i) k hnk)
   rcases hcommon with h | h
   · have he : G.next k = i := Fin.ext
-      (by simpa only [next, Fin.val_mk, hB, OuterEarIndices.next12, i', k'] using h)
+      (by simpa only [next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, i', k'] using h)
     have hear : G.IsEar k := by
       change VoronoiAdjacent G.centers (G.boundary.owner k)
         (G.boundary.owner (G.next (G.next k)))
@@ -198,7 +202,7 @@ theorem outer_face_at_boundary_edge_middle (hB : G.boundary.count = 12)
       exact voronoiDualGraph_symmetric G.centers hnk
     exact Or.inl ⟨k, hear, he⟩
   · have he : k = G.next (G.next i) := Fin.ext
-      (by simpa only [next, Fin.val_mk, hB, OuterEarIndices.next12, i', k'] using h)
+      (by simpa only [next, Fin.val_mk, hB, DiskCovering.N17.Lower.Classification.OuterEarIndices.next12, i', k'] using h)
     have hear : G.IsEar i := by
       change VoronoiAdjacent G.centers (G.boundary.owner i)
         (G.boundary.owner (G.next (G.next i)))
@@ -277,4 +281,4 @@ theorem active_edge_unique_mixed_face (hB : G.boundary.count = 12)
 
 end PreparedCover
 end
-end DiskCovering.N17.Classification
+end DiskCovering.N17.Lower.Classification

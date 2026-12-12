@@ -23,7 +23,7 @@ In particular the prefix statement keeps the first actual surviving label;
 it does not silently rotate or replace the input cycle.
 -/
 
-namespace DiskCovering.FiniteActiveCycle
+namespace DiskCovering.N15.Lower.Geometry.FiniteActiveCycle
 
 open scoped BigOperators
 open Function
@@ -274,4 +274,4 @@ theorem count_ten {ear : Fin 10 → Bool} (h : Valid ear) : count ear = 10 := by
   have he : ear = (fun _ => false) := funext (h.1 rfl)
   simp [count,activeOwners,he]
 
-end DiskCovering.FiniteActiveCycle
+end DiskCovering.N15.Lower.Geometry.FiniteActiveCycle

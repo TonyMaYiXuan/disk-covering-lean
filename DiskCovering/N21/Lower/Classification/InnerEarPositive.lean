@@ -9,9 +9,11 @@ public import DiskCovering.Geometry.FiniteComplex.FiniteLinkMaxDegree
 Otherwise its three actual faces close a three-neighbor interior star,
 contradicting the actual irredundant-cover minimum degree. -/
 
-namespace DiskCovering.N21.Classification
+namespace DiskCovering.N21.Lower.Classification
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (unitBoundaryCells)
 
-open UnitDiskVoronoi VoronoiInteriorLink
+open Geometry.UnitDiskVoronoi Geometry.UnitDiskVoronoi.VoronoiInteriorLink
 noncomputable section
 
 namespace TriangleLink
@@ -60,7 +62,7 @@ theorem spans {V : Type*} [Fintype V] [DecidableEq V]
   intro v
   have hv : v∈S := by
     by_contra hn
-    obtain ⟨x,hx,y,hy,hxy⟩ := FiniteLinkMaxDegree.exists_cross_edge G hc S
+    obtain ⟨x,hx,y,hy,hxy⟩ := Geometry.FiniteComplex.FiniteLinkMaxDegree.exists_cross_edge G hc S
       (show a∈S by simp [S]) hn
     exact hy (closed hx hxy)
   simpa only [S,Finset.mem_insert,Finset.mem_singleton] using hv
@@ -98,20 +100,20 @@ theorem no_three_face_star {v a b c : Fin D.m}
   have hPAe : (activeLink D.center v).Adj P A :=
     (activeLink_adj_iff P A).mpr ⟨hPA,h,hvh,hch,hah⟩
   have hvi : v∉unitBoundaryCells D.center := hv
-  have hspan := TriangleLink.spans (activeLink D.center v)
+  have hspan := DiskCovering.N21.Lower.Classification.TriangleLink.spans (activeLink D.center v)
     (activeLink_connected D.normalizedCover hvi)
     (activeLink_degree_two D.normalizedCover hvi)
     A B P hAB hBP hPA hABe hBPe hPAe
-  have hsub : InteriorVoronoiDegree.neighbors D.center v⊆({a,b,c} : Finset (Fin D.m)) := by
+  have hsub : Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center v⊆({a,b,c} : Finset (Fin D.m)) := by
     intro w hw
-    let W : Neighbor D.center v := ⟨w,InteriorVoronoiDegree.mem_neighbors.mp hw⟩
+    let W : Neighbor D.center v := ⟨w,Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.mem_neighbors.mp hw⟩
     rcases hspan W with he | he | he <;>
       have hh := congrArg Subtype.val he <;> simp only [A,B,P,W] at hh <;>
       simp [hh]
-  have hupper : (InteriorVoronoiDegree.neighbors D.center v).card≤3 := by
+  have hupper : (Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors D.center v).card≤3 := by
     have hcard := Finset.card_le_card hsub
     simpa [hab,hbc,hca,hca.symm] using hcard
-  have hlower := InteriorVoronoiDegree.interior_degree_at_least_four
+  have hlower := Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.interior_degree_at_least_four
     D.normalizedCover D.prepared.private_points v hvi
   omega
 
@@ -163,5 +165,5 @@ theorem support_owners_ne :
 end ActualAngularCycle.ActualInnerEar
 end StrictVoronoiCover
 end
-end DiskCovering.N21.Classification
+end DiskCovering.N21.Lower.Classification
 

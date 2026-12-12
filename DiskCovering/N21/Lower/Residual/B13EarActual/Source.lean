@@ -1,0 +1,13 @@
+module
+
+public import DiskCovering.N21.Lower.Residual.B13EarChecks
+meta import DiskCovering.N21.Lower.Residual.B13EarChecks
+
+@[expose] public section
+
+namespace DiskCovering.N21.Lower.Residual.B13EarActual
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem source_block_0 : sourceBlockCheck 0 = true := by
+  native_decide
+end DiskCovering.N21.Lower.Residual.B13EarActual

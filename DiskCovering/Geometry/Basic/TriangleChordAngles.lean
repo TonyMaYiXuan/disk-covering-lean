@@ -13,9 +13,9 @@ is subadditivity of `asin(t*sin a)` for `0≤t≤1`; it is proved directly from
 sine addition and the genuine principal-arcsine branch.
 -/
 
-namespace DiskCovering.TriangleChordAngles
+namespace DiskCovering.Geometry.Basic.TriangleChordAngles
 
-open VectorAngle UnitDiskVoronoi RadialNormalization
+open DiskCovering.Geometry.Basic.VectorAngle DiskCovering.Geometry.UnitDiskVoronoi Radial.RadialNormalization
 noncomputable section
 
 def scaledAngle (t a : ℝ) : ℝ := Real.arcsin (t*Real.sin a)
@@ -106,11 +106,11 @@ theorem triangle_angle_sum {a b c : Point}
     angle (vsub b a) (vsub c a)+angle (vsub c b) (vsub a b)+
       angle (vsub a c) (vsub b c)=Real.pi := by
   by_cases hp : 0<cross (vsub b a) (vsub c a)
-  · exact ThreeNeighborDisks.triangle_angle_sum hp
+  · exact Circle.ThreeNeighborDisks.triangle_angle_sum hp
   · have hs : cross (vsub c a) (vsub b a)= -cross (vsub b a) (vsub c a) := by
       dsimp [cross]
       ring
-    have hh:=ThreeNeighborDisks.triangle_angle_sum (a:=a) (b:=c) (c:=b)
+    have hh:=Circle.ThreeNeighborDisks.triangle_angle_sum (a:=a) (b:=c) (c:=b)
       (by rw [hs]; exact neg_pos.mpr (lt_of_le_of_ne (le_of_not_gt hp) hne))
     rw [angle_symm (vsub c a) (vsub b a),angle_symm (vsub b c) (vsub a c),
       angle_symm (vsub a b) (vsub c b)] at hh
@@ -122,7 +122,7 @@ theorem actual_sine {a b c o : Point} {R : ℝ} (hR : 0≤R)
     length (vsub b c)=2*R*Real.sin (angle (vsub b a) (vsub c a)) := by
   by_cases hp : 0<cross (vsub b a) (vsub c a)
   · have hl:=lengths_pos_of_cross_pos hp
-    exact CircleTriangleSine.chord_eq_two_radius_sine hR ha hb hc hl.1 hl.2
+    exact Circle.CircleTriangleSine.chord_eq_two_radius_sine hR ha hb hc hl.1 hl.2
       (angle_mem_Icc _ _) (cross_eq_of_nonneg hp.le)
   · have hs : cross (vsub c a) (vsub b a)= -cross (vsub b a) (vsub c a) := by
       dsimp [cross]
@@ -131,7 +131,7 @@ theorem actual_sine {a b c o : Point} {R : ℝ} (hR : 0≤R)
       rw [hs]
       exact neg_pos.mpr (lt_of_le_of_ne (le_of_not_gt hp) hne)
     have hl:=lengths_pos_of_cross_pos hp'
-    have hh:=CircleTriangleSine.chord_eq_two_radius_sine hR ha hc hb hl.1 hl.2
+    have hh:=Circle.CircleTriangleSine.chord_eq_two_radius_sine hR ha hc hb hl.1 hl.2
       (angle_mem_Icc _ _) (cross_eq_of_nonneg hp'.le)
     simpa only [length_vsub_swap,angle_symm] using hh
 
@@ -252,25 +252,25 @@ theorem spoke_pair_le {a b c o : Point} {R U : ℝ}
 distances and their radius bound come from its original common witness. -/
 theorem actual_face_constraints {n : ℕ} {c : Fin n→Point} {r U : ℝ}
     (h : NormalizedCover c r) (hU : 0<U) (hrU : r≤U)
-    {z : Fin n} (f : VoronoiStarBudget.IncidentFace c z) :
-    Constraints U (c z) (c (VoronoiStarBudget.other f 0))
-      (c (VoronoiStarBudget.other f 1)) := by
-  obtain ⟨hz,ha,hb⟩:=VoronoiStarBudget.face_equidistances h f
-  exact circle_constraints (VoronoiStarBudget.radius_bound h f).1 hU
-    ((VoronoiStarBudget.radius_bound h f).2.trans hrU) hz ha hb
-    (VoronoiStarBudget.face_cross_ne h f)
+    {z : Fin n} (f : UnitDiskVoronoi.VoronoiStarBudget.IncidentFace c z) :
+    Constraints U (c z) (c (UnitDiskVoronoi.VoronoiStarBudget.other f 0))
+      (c (UnitDiskVoronoi.VoronoiStarBudget.other f 1)) := by
+  obtain ⟨hz,ha,hb⟩:=UnitDiskVoronoi.VoronoiStarBudget.face_equidistances h f
+  exact circle_constraints (UnitDiskVoronoi.VoronoiStarBudget.radius_bound h f).1 hU
+    ((UnitDiskVoronoi.VoronoiStarBudget.radius_bound h f).2.trans hrU) hz ha hb
+    (UnitDiskVoronoi.VoronoiStarBudget.face_cross_ne h f)
 
 theorem actual_spoke_pair_le {n : ℕ} {c : Fin n→Point} {r U : ℝ}
     (h : NormalizedCover c r) (hU : 0<U) (hrU : r≤U)
-    {z : Fin n} (f : VoronoiStarBudget.IncidentFace c z) :
-    phase U (c z) (c (VoronoiStarBudget.other f 0))+
-      phase U (c z) (c (VoronoiStarBudget.other f 1))≤
-      1-VoronoiStarBudget.faceAngle f/Real.pi := by
-  obtain ⟨hz,ha,hb⟩:=VoronoiStarBudget.face_equidistances h f
-  exact spoke_pair_le (VoronoiStarBudget.radius_bound h f).1 hU
-    ((VoronoiStarBudget.radius_bound h f).2.trans hrU) hz ha hb
-    (VoronoiStarBudget.face_cross_ne h f)
+    {z : Fin n} (f : UnitDiskVoronoi.VoronoiStarBudget.IncidentFace c z) :
+    phase U (c z) (c (UnitDiskVoronoi.VoronoiStarBudget.other f 0))+
+      phase U (c z) (c (UnitDiskVoronoi.VoronoiStarBudget.other f 1))≤
+      1-UnitDiskVoronoi.VoronoiStarBudget.faceAngle f/Real.pi := by
+  obtain ⟨hz,ha,hb⟩:=UnitDiskVoronoi.VoronoiStarBudget.face_equidistances h f
+  exact spoke_pair_le (UnitDiskVoronoi.VoronoiStarBudget.radius_bound h f).1 hU
+    ((UnitDiskVoronoi.VoronoiStarBudget.radius_bound h f).2.trans hrU) hz ha hb
+    (UnitDiskVoronoi.VoronoiStarBudget.face_cross_ne h f)
 
 
 end
-end DiskCovering.TriangleChordAngles
+end DiskCovering.Geometry.Basic.TriangleChordAngles

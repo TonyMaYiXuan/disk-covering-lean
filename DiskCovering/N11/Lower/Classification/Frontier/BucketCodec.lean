@@ -9,7 +9,7 @@ Decode the table once and pass its entries into a search. Decoding inside
 `acceptMask` would parse the same bucket again at every matching leaf.
 Malformed lengths, digits and trailing words reject the table.
 -/
-namespace DiskCovering.N11.Frontier11.BucketCodec
+namespace DiskCovering.N11.Lower.Classification.Frontier.Frontier11.BucketCodec
 
 def digit (c : Char) : Option Nat :=
   if '0' ≤ c && c ≤ '9' then some (c.toNat - '0'.toNat)
@@ -42,4 +42,4 @@ def decodeBucket (encoded : String) : Option (List (Nat × Nat)) :=
 def decodeTable (encoded : Array String) : Option (Array (List (Nat × Nat))) :=
   encoded.mapM decodeBucket
 
-end DiskCovering.N11.Frontier11.BucketCodec
+end DiskCovering.N11.Lower.Classification.Frontier.Frontier11.BucketCodec

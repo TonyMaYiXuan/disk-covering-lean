@@ -6,16 +6,20 @@ public import DiskCovering.N26.Lower.Residual.StarEarBudget
 
 @[expose] public section
 
-namespace DiskCovering.N26.Classification
+namespace DiskCovering.N26.Lower.Classification
+open DiskCovering.N26.Lower.Exact (workingUpper)
+open Geometry.Radial (RadialStrictVoronoiCover)
+open Geometry.Basic (length)
+open Geometry.UnitDiskVoronoi (VoronoiCell)
 
-open UnitDiskVoronoi CentralBarrier TwoLayerBoundaryCount InteriorVoronoiDegree
+open Geometry.UnitDiskVoronoi Geometry.CentralPatch.CentralBarrier Geometry.Rod.TwoLayerBoundaryCount Geometry.UnitDiskVoronoi.InteriorVoronoiDegree
 open scoped Classical
 noncomputable section
 
 /-- The original eight labelled shell sites and their physical deep-star
 adjacencies, after applying the global area bounds in the same diagram. -/
 theorem seventeen_remaining_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (hm : D.m=26) (hb : D.B=17) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (hm : D.m=26) (hb : D.B=17) :
     ∃ z : Fin D.m, deepSites D.center={z} ∧ VoronoiCell D.center z (0,0) ∧
       Finset.univ.image C.cycle.vertex=shellSites D.center ∧
       ∃ mask : Finset (Fin C.cycle.length), mask.image C.cycle.vertex=neighbors D.center z ∧
@@ -35,7 +39,7 @@ theorem seventeen_remaining_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (
 /-- Both possible support multiplicities obey the same radial price. On the
 actual eight-site ring only the six- and seven-neighbor masks can remain. -/
 theorem seventeen_six_seven_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (hm : D.m=26) (hb : D.B=17) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (hm : D.m=26) (hb : D.B=17) :
     ∃ z : Fin D.m, deepSites D.center={z} ∧ VoronoiCell D.center z (0,0) ∧
       Finset.univ.image C.cycle.vertex=shellSites D.center ∧
       ∃ mask : Finset (Fin C.cycle.length), mask.image C.cycle.vertex=neighbors D.center z ∧
@@ -53,7 +57,7 @@ theorem seventeen_six_seven_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (
 owners. The eight-owner alternative contradicts the four physical concentric
 circle budgets, the outer boundary and the translated deep-neighbor budget. -/
 theorem seventeen_six_forces_repeat {R : ℝ} (D : RadialStrictVoronoiCover 26 R)
-    (cap : R≤workingUpper) (C : (atCap D cap).ActualAngularCycle) (hm : D.m=26)
+    (cap : R≤workingUpper) (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (hm : D.m=26)
     (hb : D.B=17) {z : Fin D.m} (hz : deepSites D.center={z})
     (shell : Finset.univ.image C.cycle.vertex=shellSites D.center)
     (six : (neighbors D.center z).card=6) :
@@ -67,7 +71,7 @@ theorem seventeen_six_forces_repeat {R : ℝ} (D : RadialStrictVoronoiCover 26 R
 /-- The six-neighbor case is also excluded for a genuinely repeated owner,
 by coalescing all of its guarded neighbors on the translated deep circle. -/
 theorem seventeen_seven_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (hm : D.m=26) (hb : D.B=17) :
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (hm : D.m=26) (hb : D.B=17) :
     ∃ z : Fin D.m,deepSites D.center={z} ∧ VoronoiCell D.center z (0,0) ∧
       Finset.univ.image C.cycle.vertex=shellSites D.center ∧
       ∃ mask : Finset (Fin C.cycle.length),mask.image C.cycle.vertex=neighbors D.center z ∧
@@ -85,7 +89,7 @@ theorem seventeen_seven_mask {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap 
 deep spoke has an actual ear. Its two incident rim edges share that very
 face, and its base forms the seventh original deep triangle. -/
 theorem seventeen_actual_ear {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (A : ActualCentral.Frame D.center D.rho D.boundary)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (A : ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=17) : ∃ i,Residual.Star.SevenEar.Ear A i := by
   obtain ⟨z,hz,_,shell,m,eq,seven,_⟩ := seventeen_seven_mask D cap C hm hb
   have root : A.root.val∈deepSites D.center := Finset.mem_sdiff.mpr ⟨A.root.property,A.rootDeep⟩
@@ -99,7 +103,7 @@ theorem seventeen_actual_ear {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap 
 /-- In the seven-owner case the repeated label occurs on the two sides
 of a genuine deep neighbor at one base vertex of the sole shell ear. -/
 theorem seventeen_repeated_ear {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (A : ActualCentral.Frame D.center D.rho D.boundary)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (A : ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=17) {z : Fin D.m} (hz : deepSites D.center={z})
     (shell : Finset.univ.image C.cycle.vertex=shellSites D.center)
     (h7 : (neighbors D.center z).card=7) (seven : (Residual.Star.used (Residual.Star.ownerLabel C)).card=7) :
@@ -113,7 +117,7 @@ theorem seventeen_repeated_ear {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (ca
 /-- The physical two-terminal angular cap excludes the last genuine
 seven-owner ear. All eight positive shell edges have distinct owners. -/
 theorem seventeen_distinct_supports {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (A : ActualCentral.Frame D.center D.rho D.boundary)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (A : ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=17) {z : Fin D.m} (hz : deepSites D.center={z})
     (shell : Finset.univ.image C.cycle.vertex=shellSites D.center)
     (h7 : (neighbors D.center z).card=7) :
@@ -127,7 +131,7 @@ theorem seventeen_distinct_supports {R : ℝ} (D : RadialStrictVoronoiCover 26 R
 common to its three shell sites. The positive winding pays only the two
 exposed angles on this pair of consecutive edges. -/
 theorem seventeen_winding_ear {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap : R≤workingUpper)
-    (C : (atCap D cap).ActualAngularCycle) (A : ActualCentral.Frame D.center D.rho D.boundary)
+    (C : (Geometry.UnitDiskVoronoi.RadialStrictVoronoiCover.ActualAngularCycle (atCap D cap))) (A : ActualCentral.Frame D.center D.rho D.boundary)
     (hm : D.m=26) (hb : D.B=17) {z : Fin D.m} (hz : deepSites D.center={z})
     (shell : Finset.univ.image C.cycle.vertex=shellSites D.center)
     (degree : (neighbors D.center z).card=7) : ∃ (i : Fin C.cycle.length)
@@ -187,4 +191,4 @@ theorem seventeen_impossible {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (cap 
   exact Residual.Star.EarArc.excludes C hz shell all eight hb distinct i T masks
 
 end
-end DiskCovering.N26.Classification
+end DiskCovering.N26.Lower.Classification
